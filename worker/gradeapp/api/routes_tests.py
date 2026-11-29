@@ -212,18 +212,30 @@ def _check_layout(body: LayoutIn, sizes: list[tuple[float, float]]) -> None:
 
 
 @router.put("/api/tests/{test_id}/layout")
-def put_layout(test_id: UUID, body: LayoutIn, conn=Depends(tx)):
+def put_layout(test_id: UUID, body: LayoutIn, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
     # Lock first. A print job that already holds the lock commits "printed" before we read it.
     test = _load_test(conn, test_id, for_update=True)
     if test["status"] != "draft":
         raise HTTPException(status_code=409, detail=PRINTED_MSG)
     _check_layout(body, _page_sizes(get_store().get(test["master_pdf_file"])))
-    have = {r["id"] for r in conn.execute("select id from questions where test_id = %s", (test_id,))}
+    have = {r["id"]: r for r in conn.execute(
+        "select id, type, points, comparable_question_id from questions where test_id = %s", (test_id,))}
     ids = [q.id for q in body.questions if q.id is not None]
     if any(i not in have for i in ids):
         raise HTTPException(status_code=422, detail="A question id does not belong to this test")
     if len(set(ids)) != len(ids):
         raise HTTPException(status_code=422, detail="A question id is used twice")
+    # Check everything before the first write.
+    for q in body.questions:
+        old = have.get(q.id) if q.id else None
+        if old is None or float(old["points"]) == q.points:
+            continue
+        parts = conn.execute("select name from rubric_parts where question_id = %s", (q.id,)).fetchall()
+        if not (len(parts) == 1 and parts[0]["name"] == "Answer"):
+            raise HTTPException(
+                status_code=422,
+                detail="This question has rubric parts. Change their points on the key page first.",
+            )
     # Questions that are not in the body are removed. Boxes and parts cascade.
     conn.execute("delete from questions where test_id = %s and not (id = any(%s))", (test_id, ids))
     for pos, q in enumerate(body.questions):
@@ -240,6 +252,18 @@ def put_layout(test_id: UUID, body: LayoutIn, conn=Depends(tx)):
             )
         else:
             qid = q.id
+            old = have[qid]
+            if old["type"] != q.type:
+                # A link must join questions of one type. Clear this question's link and all links to it.
+                inbound = conn.execute(
+                    "select id from questions where comparable_question_id = %s", (qid,)).fetchall()
+                for r in inbound:
+                    conn.execute("update questions set comparable_question_id = null where id = %s", (r["id"],))
+                    audit.log(conn, actor, "question", r["id"], "comparable_question_id", str(qid), None)
+                if old["comparable_question_id"] is not None:
+                    conn.execute("update questions set comparable_question_id = null where id = %s", (qid,))
+                    audit.log(conn, actor, "question", qid, "comparable_question_id",
+                              str(old["comparable_question_id"]), None)
             conn.execute(
                 "update questions set label = %s, group_label = %s, position = %s, type = %s, points = %s "
                 "where id = %s",

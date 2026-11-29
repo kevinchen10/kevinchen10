@@ -151,3 +151,55 @@ def test_resave_refuses_a_foreign_id(two):
     assert r.status_code == 422 and "does not belong" in r.json()["detail"]
     with admin_tx() as c:
         assert c.execute("select count(*) n from questions where test_id = %s", (t1,)).fetchone()["n"] == 4
+
+
+def _points_and_type(body, qid, **kw):
+    for q in body["questions"]:
+        if q["id"] == qid:
+            q.update(kw)
+
+
+def test_resave_points_change_with_custom_parts_is_refused(two):
+    w, t1, a, b = _draft_pair(two)
+    with admin_tx() as c:
+        c.execute("update rubric_parts set name = 'Setup' where question_id = %s", (a["2"],))
+    r = _resave(w, t1, lambda body: _points_and_type(body, a["2"], points=9))
+    assert r.status_code == 422 and "rubric parts" in r.json()["detail"]
+    with admin_tx() as c:
+        q = c.execute("select points from questions where id = %s", (a["2"],)).fetchone()
+        p = c.execute("select points from rubric_parts where question_id = %s", (a["2"],)).fetchone()
+    assert float(q["points"]) == float(p["points"]) != 9
+
+
+def test_resave_points_change_with_default_part_updates_it(two):
+    w, t1, a, b = _draft_pair(two)
+    r = _resave(w, t1, lambda body: _points_and_type(body, a["2"], points=9))
+    assert r.status_code == 200, r.text
+    with admin_tx() as c:
+        p = c.execute("select points from rubric_parts where question_id = %s", (a["2"],)).fetchone()
+    assert float(p["points"]) == 9
+
+
+def test_resave_type_change_clears_links_with_audit(two):
+    w, t1, a, b = _draft_pair(two)  # b1 -> a1 (inbound to a1)
+    with admin_tx() as c:
+        c.execute("update questions set comparable_question_id = %s where id = %s", (b["3"], a["3"]))
+    assert patch(w, b["1"], a["1"]).status_code == 200
+
+    def mutate(body):
+        for q in body["questions"]:
+            if q["id"] == a["1"]:  # mc -> computational: needs a final box
+                q["type"] = "computational"
+                q["boxes"] = [dict(q["boxes"][0], kind="final")]
+            if q["id"] == a["3"]:
+                q["type"] = "computational"
+                q["boxes"] = [dict(q["boxes"][0], kind="final")]
+
+    r = _resave(w, t1, mutate)
+    assert r.status_code == 200, r.text
+    with admin_tx() as c:
+        inbound = c.execute("select comparable_question_id from questions where id = %s", (b["1"],)).fetchone()
+        outbound = c.execute("select comparable_question_id from questions where id = %s", (a["3"],)).fetchone()
+    assert inbound["comparable_question_id"] is None and outbound["comparable_question_id"] is None
+    assert [(x["old_value"], x["new_value"]) for x in audit_rows(b["1"])][-1] == (a["1"], None)
+    assert [(x["old_value"], x["new_value"]) for x in audit_rows(a["3"])] == [(b["3"], None)]
