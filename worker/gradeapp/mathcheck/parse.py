@@ -120,38 +120,67 @@ def _plain_symbols(expr: sympy.Basic, pi_used: bool) -> sympy.Basic:
 
 
 _BIG_INT = re.compile(r"\d{16,}")
-_EXPONENT = re.compile(r"\^\s*\{?\s*(-?\d+)")
 _MIXED = re.compile(r"(?<![\w^.{}_\\])(\d+)\s*(\\frac\s*\{\d+\}\s*\{\d+\})")
+_TOKEN = re.compile(r"\d+|[A-Za-z]|\\[A-Za-z]+")
+_INT_FRACTION = re.compile(r"^-?\s*(?:\\frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}|(\d+)\s*/\s*(\d+))$")
+_MAX_CARETS = 3
+_MAX_EXPONENT = 100
+
+
+def _exponent_group(s: str, i: int) -> str:
+    """Text of the exponent after the `^` at index i (braced group or one token)."""
+    j = i + 1
+    while j < len(s) and s[j] == " ":
+        j += 1
+    if j < len(s) and s[j] == "{":
+        grp = _braced(s, j)
+        if grp is None:
+            raise MathParseError("unbalanced braces")
+        return grp[0]
+    m = re.compile(r"-?(?:\d+|[A-Za-z]|\\[A-Za-z]+)").match(s, j)
+    return m.group(0) if m else ""
+
+
+def _check_exponent(exp: str) -> None:
+    exp = exp.strip()
+    if "^" in exp:
+        raise MathParseError("power inside an exponent")
+    frac = _INT_FRACTION.match(exp)
+    if frac:
+        nums = [int(g) for g in frac.groups() if g is not None]
+        if any(n > _MAX_EXPONENT for n in nums):
+            raise MathParseError("exponent is too large")
+        return
+    ints = re.findall(r"\d+", exp)
+    if len(ints) > 1 or any(int(n) > _MAX_EXPONENT for n in ints):
+        raise MathParseError("exponent is too complex or too large")
+    if len(_TOKEN.findall(exp)) > 3:
+        raise MathParseError("exponent is too long")
 
 
 def _check_size(s: str) -> None:
-    """Reject input that would make SymPy slow or huge."""
+    """Reject input that would make SymPy slow or huge. High-school answers never need it."""
     if _BIG_INT.search(s):
         raise MathParseError("number is too large")
-    for m in _EXPONENT.finditer(s):
-        if abs(int(m.group(1))) > 100:
-            raise MathParseError("exponent is too large")
-    depth = 0
-    stack: list[bool] = []  # one flag for each open brace: is it a power group?
-    i = 0
-    while i < len(s):
-        c = s[i]
+    if "!" in s or r"\binom" in s:
+        raise MathParseError("factorial and binomial are not supported")
+    if s.count("^") > _MAX_CARETS:
+        raise MathParseError("too many powers")
+    for i, c in enumerate(s):
         if c == "^":
-            j = i + 1
-            while j < len(s) and s[j] == " ":
-                j += 1
-            if j < len(s) and s[j] == "{":
-                stack.append(True)
-                depth += 1
-                if depth > 1:
-                    raise MathParseError("nested powers")
-                i = j
-        elif c == "{" and (i == 0 or s[i - 1] != "^"):
-            stack.append(False)
-        elif c == "}" and stack:
-            if stack.pop():
-                depth -= 1
-        i += 1
+            _check_exponent(_exponent_group(s, i))
+    # A power of a group that holds a power, such as (9^{100})^{100}, grows too fast.
+    pairs = {")": "(", "}": "{"}
+    stack: list[tuple[str, int]] = []
+    for i, c in enumerate(s):
+        if c in "({":
+            stack.append((c, i))
+        elif c in pairs and stack and stack[-1][0] == pairs[c]:
+            _o, start = stack.pop()
+            if "^" in s[start:i] and s[i + 1 : i + 3].lstrip().startswith("^"):
+                raise MathParseError("power of a power")
+            if "^" in s[start:i] and s[i + 1 :].lstrip().startswith("^"):
+                raise MathParseError("power of a power")
 
 
 def parse_math(latex: str) -> sympy.Expr:
@@ -167,6 +196,10 @@ def parse_math(latex: str) -> sympy.Expr:
         raise MathParseError(f"cannot parse {latex!r}: {type(exc).__name__}") from exc
     if not isinstance(expr, sympy.Expr):
         raise MathParseError(f"not an expression: {latex!r}")
+    for num in expr.atoms(sympy.Number):
+        parts = (num.p, num.q) if isinstance(num, sympy.Rational) else ()
+        if any(len(str(abs(int(x)))) > 30 for x in parts):
+            raise MathParseError("number is too large")
     if expr.has(sympy.zoo, sympy.oo, -sympy.oo, sympy.nan, sympy.I):
         raise MathParseError(f"not a finite real value: {latex!r}")
     return _plain_symbols(expr, _PI in s)

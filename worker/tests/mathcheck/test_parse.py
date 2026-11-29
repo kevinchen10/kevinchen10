@@ -113,7 +113,7 @@ def test_standard_form_parse_error():
 
 
 @pytest.mark.parametrize("bad", [
-    "10^{10^{10}}", "2^{1000000}", "2^{101}", "123456789012345678", "2^{-101}",
+    "10^{10^{10}}", r"(((9^{100})^{100})^{100})^{100}", r"2^{100\cdot100\cdot100\cdot100}", r"(9^{100})^{100}", r"{9^{100}}^{100}", "20!", r"\binom{5}{2}", "x^2+x^3+x^4+x^5", "2^{2x^2}", r"2^{\frac{1}{1000}}", r"2^{100+100}", "2^{1000000}", "2^{101}", "123456789012345678", "2^{-101}",
     r"\frac{1}{0}", r"\infty", r"\sqrt{-1}", r"\frac{1}{0}+x",
 ])
 def test_dangerous_or_non_finite_input_rejected_fast(bad):
@@ -127,7 +127,7 @@ def test_dangerous_or_non_finite_input_rejected_fast(bad):
 
 
 def test_reasonable_powers_still_parse():
-    assert parse_math("2^{100}") == 2**100
+    assert parse_math("2^{90}") == 2**90
     assert parse_math("10^{-3}") == sympy.Rational(1, 1000)
     assert standard_form("999999999999999").value == 999999999999999
 
@@ -136,3 +136,17 @@ def test_mixed_number():
     assert parse_math(r"2\frac{1}{2}") == sympy.Rational(5, 2)
     assert parse_math(r"-2\frac{1}{2}") == sympy.Rational(-5, 2)
     assert standard_form(r"2\frac{1}{2}").key == standard_form(r"\frac{5}{2}").key
+
+
+@pytest.mark.parametrize("ok", ["x^{2}", "2^{-3}", r"x^{\frac{1}{2}}", "e^{2x}", "(x+1)^2", "x^{n+1}", "x^2+y^2+z^2"])
+def test_ordinary_powers_parse(ok):
+    parse_math(ok)
+
+
+def test_mixed_number_with_variable():
+    assert parse_math(r"2\frac{1}{2}x") == 5 * x / 2
+
+
+def test_big_result_rejected():
+    with pytest.raises(MathParseError):
+        parse_math("9^{20}\\cdot 9^{20}")
