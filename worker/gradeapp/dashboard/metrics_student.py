@@ -10,7 +10,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Iterable
 
-from .metrics import Cell, ScoreRow, dec, pct, skill_cell
+from .metrics import Cell, ScoreRow, dec, pct, skill_cell, test_order
 
 
 @dataclass(frozen=True)
@@ -62,34 +62,47 @@ def student_errors(obs: Iterable[ErrorObs], max_crops: int = 3) -> list[dict]:
 def _side(rows: list[ScoreRow]) -> dict:
     e = sum((dec(r.earned) for r in rows), Decimal(0))
     p = sum((dec(r.possible) for r in rows), Decimal(0))
-    return {"test_id": rows[0].test_id, "date": rows[0].test_date, "earned": e, "possible": p,
+    return {"test_id": rows[0].test_id, "date": rows[0].test_date, "date_source": rows[0].date_source,
+            "version": rows[0].test_version, "earned": e, "possible": p,
             "score_pct": pct(e, p), "items": len({r.question_id for r in rows})}
 
 
 def earlier_vs_latest(skill_rows: list[ScoreRow], evidence_min: int) -> dict | None:
     """Growth, only on questions linked as comparable. Use the earliest and the latest test
-    that share a linked question, and only those questions. None if there is no such pair."""
+    that share a linked question, and only those questions. None if there is no such pair.
+    `growth` is None when either side has fewer items than the evidence minimum."""
     linked = [r for r in skill_rows if r.comparable_key is not None]
-    tests = sorted({(r.test_date, r.test_id) for r in linked})
-    keys = {t: {r.comparable_key for r in linked if (r.test_date, r.test_id) == t} for t in tests}
+    tests = [r.test_id for r in test_order(linked)]
+    keys = {t: {r.comparable_key for r in linked if r.test_id == t} for t in tests}
     for i, early in enumerate(tests):
         for late in reversed(tests[i + 1:]):
             common = keys[early] & keys[late]
             if not common:
                 continue
-            a = _side([r for r in linked if (r.test_date, r.test_id) == early and r.comparable_key in common])
-            b = _side([r for r in linked if (r.test_date, r.test_id) == late and r.comparable_key in common])
-            growth = None if a["score_pct"] is None or b["score_pct"] is None else b["score_pct"] - a["score_pct"]
-            return {"earlier": a, "latest": b, "growth": growth,
-                    "limited": min(a["items"], b["items"]) < evidence_min}
+            a = _side([r for r in linked if r.test_id == early and r.comparable_key in common])
+            b = _side([r for r in linked if r.test_id == late and r.comparable_key in common])
+            limited = min(a["items"], b["items"]) < evidence_min
+            growth = None
+            if not limited and a["score_pct"] is not None and b["score_pct"] is not None:
+                growth = b["score_pct"] - a["score_pct"]
+            return {"earlier": a, "latest": b, "growth": growth, "limited": limited}
     return None
+
+
+@dataclass(frozen=True)
+class HistoryEntry:
+    test_id: str
+    date: date
+    date_source: str
+    version: int
+    cell: Cell
 
 
 @dataclass(frozen=True)
 class SkillView:
     skill_id: str
     latest: Cell                       # all selected tests together
-    history: list[tuple[str, date, Cell]]   # one cell per test, oldest first
+    history: list[HistoryEntry]        # one cell per test, oldest first
 
 
 @dataclass(frozen=True)
@@ -115,9 +128,10 @@ def student_profile(rows: Iterable[ScoreRow], skills: list[str], target_pct, evi
     views, growth, history_only = [], [], []
     for sk in skills:
         srows = [r for r in rows if r.skill_id == sk]
-        tests = sorted({(r.test_date, r.test_id) for r in srows})
-        history = [(t, d, skill_cell([r for r in srows if r.test_id == t], target_pct, evidence_min, band_pct))
-                   for d, t in tests]
+        tests = test_order(srows)
+        history = [HistoryEntry(f.test_id, f.test_date, f.date_source, f.test_version,
+                                skill_cell([r for r in srows if r.test_id == f.test_id], target_pct, evidence_min, band_pct))
+                   for f in tests]
         views.append(SkillView(sk, skill_cell(srows, target_pct, evidence_min, band_pct), history))
         ev = earlier_vs_latest(srows, evidence_min)
         if ev:
@@ -132,8 +146,10 @@ def student_profile(rows: Iterable[ScoreRow], skills: list[str], target_pct, evi
     sufficient = [v for v in views if v.latest.evidence == "sufficient" and v.latest.score_pct is not None]
     if sufficient:
         low = min(sufficient, key=lambda v: (v.latest.score_pct, v.latest.earned, v.skill_id))
-        if low.latest.earned < low.latest.possible:   # nothing lost: no target to name
+        # Only a skill below the target, and never a listed strength.
+        if low.latest.status in ("developing", "review") and low.skill_id not in {v.skill_id for v in strong}:
             qs: dict[str, dict] = {}
+            order = {f.test_id: i for i, f in enumerate(test_order(rows))}
             for r in rows:
                 if r.skill_id == low.skill_id:
                     q = qs.setdefault(r.question_id, {"question_id": r.question_id, "test_id": r.test_id,
@@ -142,7 +158,7 @@ def student_profile(rows: Iterable[ScoreRow], skills: list[str], target_pct, evi
                     q["earned"] += dec(r.earned)
                     q["possible"] += dec(r.possible)
             nxt = {"skill_id": low.skill_id, "score_pct": low.latest.score_pct,
-                   "questions": sorted(qs.values(), key=lambda d: (d["test_id"], d["question_label"]))}
+                   "questions": sorted(qs.values(), key=lambda d: (order[d["test_id"]], d["question_label"]))}
 
     rve = None
     if any(r.part_kind for r in rows):

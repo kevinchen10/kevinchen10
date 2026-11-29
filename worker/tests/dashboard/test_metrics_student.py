@@ -8,9 +8,9 @@ from gradeapp.dashboard.metrics_student import (ErrorObs, class_error_patterns, 
 D1, D2, D3 = date(2026, 9, 1), date(2026, 10, 1), date(2026, 11, 1)
 
 
-def r(skill, q, test, d, e, p=1, key=None, kind=None, label=None):
+def r(skill, q, test, d, e, p=1, key=None, kind=None, label=None, rank=0):
     return ScoreRow("s", skill, f"part-{q}-{skill}", q, test, D(e), D(p), d, part_kind=kind,
-                    question_label=label or q, comparable_key=key)
+                    question_label=label or q, comparable_key=key, test_rank=rank)
 
 
 def rows_for(skill, n, e, p=1, test="t1", d=D1):
@@ -44,18 +44,44 @@ def test_next_target_none_when_nothing_was_lost_or_no_sufficient_skill():
 def test_history_has_one_cell_per_test_oldest_first():
     rows = rows_for("a", 3, 1, test="t2", d=D2) + rows_for("a", 3, 0, test="t1", d=D1)
     [v] = student_profile(rows, ["a"], 80, 3).skills
-    assert [(t, c.status) for t, d, c in v.history] == [("t1", "review"), ("t2", "met")]
+    assert [(h.test_id, h.cell.status) for h in v.history] == [("t1", "review"), ("t2", "met")]
     assert v.latest.items == 6 and v.latest.assessments == 2
 
 
 def test_growth_only_on_comparable_questions():
-    rows = [r("a", "q1", "t1", D1, 0, key="K"), r("a", "q2", "t1", D1, 1),
-            r("a", "q3", "t2", D2, 1, key="K"), r("a", "q4", "t2", D2, 0)]
+    rows = [r("a", f"q{i}", "t1", D1, 0, key=f"K{i}") for i in range(3)] + [r("a", "x", "t1", D1, 1)] + \
+           [r("a", f"n{i}", "t2", D2, 1, key=f"K{i}") for i in range(3)] + [r("a", "y", "t2", D2, 0)]
     ev = earlier_vs_latest(rows, 3)
     assert ev["earlier"]["score_pct"] == 0 and ev["latest"]["score_pct"] == 100 and ev["growth"] == 100
-    assert ev["earlier"]["items"] == 1 and ev["limited"] is True       # one item: not precise
+    assert ev["limited"] is False and ev["earlier"]["items"] == 3
     p = student_profile(rows, ["a"], 80, 3)
     assert p.growth_available and p.assessment_history == []
+
+
+def test_growth_is_null_when_evidence_is_limited_but_flag_stays():
+    rows = [r("a", "q1", "t1", D1, 0, key="K"), r("a", "q3", "t2", D2, 1, key="K")]
+    ev = earlier_vs_latest(rows, 3)
+    assert ev["growth"] is None and ev["limited"] is True and ev["latest"]["score_pct"] == 100
+
+
+def test_same_day_tests_follow_rank_not_id():
+    # 'tz' was given first (rank 1) although its id sorts last. Growth must be positive.
+    rows = [r("a", "q1", "tz", D1, 0, key="K", rank=1), r("a", "q2", "ta", D1, 1, key="K", rank=2)]
+    ev = earlier_vs_latest(rows, 1)
+    assert ev["earlier"]["test_id"] == "tz" and ev["latest"]["test_id"] == "ta" and ev["growth"] == 100
+    rows = [r("a", "q1", "tz", D1, 0, rank=2), r("a", "q2", "ta", D1, 1, rank=1)]
+    [v] = student_profile(rows, ["a"], 80, 1).skills
+    assert [h.test_id for h in v.history] == ["ta", "tz"]
+
+
+def test_next_target_only_below_target_and_not_without_target():
+    low = rows_for("a", 3, 1, 2)
+    assert student_profile(low, ["a"], 80, 3).next_target["skill_id"] == "a"
+    assert student_profile(low, ["a"], None, 3).next_target is None           # no target: no status
+    met = rows_for("a", 3, 9, 10)                                              # 90%, lost points but met
+    assert student_profile(met, ["a"], 80, 3).next_target is None
+    both = rows_for("a", 3, 9, 10) + rows_for("b", 3, 7, 10)                   # b is developing
+    assert student_profile(both, ["a", "b"], 80, 3).next_target["skill_id"] == "b"
 
 
 def test_no_link_means_assessment_history_not_growth():

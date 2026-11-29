@@ -79,18 +79,47 @@ def test_question_stats_no_answers():
     assert st.mean_points is None and st.mean_pct is None and st.scored == 0
 
 
-def _r(student, test, d, q, key, e=1, p=1, skill="k"):
-    return ScoreRow(student, skill, f"p{q}", q, test, D(e), D(p), d, comparable_key=key)
+def _r(student, test, d, q, key, e=1, p=1, skill="k", rank=0, label=None):
+    return ScoreRow(student, skill, f"p{q}", q, test, D(e), D(p), d, question_label=label or q,
+                    comparable_key=key, test_rank=rank)
 
 
-def test_progress_uses_only_linked_questions_and_empty_when_none():
+def test_progress_one_series_per_comparable_group_never_mixed():
     d1, d2 = date(2026, 9, 1), date(2026, 10, 1)
-    rows = [_r("a", "t2", d2, "q3", "K", 1, 1), _r("b", "t2", d2, "q3", "K", 1, 1),
-            _r("a", "t1", d1, "q1", "K", 0, 1), _r("b", "t1", d1, "q1", "K", 1, 1),
-            _r("a", "t1", d1, "q2", None, 1, 1)]          # no link: not in the series
+    rows = [_r("a", "t1", d1, "q1", "K1", 0, 1, rank=1), _r("b", "t1", d1, "q1", "K1", 1, 1, rank=1),
+            _r("a", "t2", d2, "q3", "K1", 1, 1, rank=2), _r("b", "t2", d2, "q3", "K1", 1, 1, rank=2),
+            _r("a", "t1", d1, "q2", "K2", 1, 1, rank=1), _r("a", "t2", d2, "q4", "K2", 0, 1, rank=2),
+            _r("a", "t1", d1, "q9", None, 1, 1, rank=1)]       # no link: in no series
     out = progress(rows, ["k", "other"])
-    assert [(p.test_id, p.mean_pct, p.n) for p in out["k"]] == [("t1", D(50), 2), ("t2", D(100), 2)]
+    assert len(out["k"]) == 2
+    k1 = next(g for g in out["k"] if g.group_key == "K1")
+    assert [(p.test_id, p.mean_pct, p.n) for p in k1.points] == [("t1", D(50), 2), ("t2", D(100), 2)]
+    assert k1.group_label == "q1 \u2192 q3"
+    k2 = next(g for g in out["k"] if g.group_key == "K2")
+    assert [p.mean_pct for p in k2.points] == [D(100), D(0)]
     assert out["other"] == []
+
+
+def test_progress_needs_a_group_in_two_tests():
+    d1 = date(2026, 9, 1)
+    rows = [_r("a", "t1", d1, "q1", "K", rank=1), _r("a", "t1", d1, "q2", "K2", rank=1)]
+    assert progress(rows, ["k"]) == {"k": []}
+    assert progress([], ["k"]) == {"k": []}
+
+
+def test_progress_same_day_follows_rank_not_id():
+    d = date(2026, 9, 1)
+    rows = [_r("a", "tz", d, "q1", "K", 0, 1, rank=1), _r("a", "ta", d, "q2", "K", 1, 1, rank=2)]
+    [g] = progress(rows, ["k"])["k"]
+    assert [p.test_id for p in g.points] == ["tz", "ta"]       # 'tz' is first by rank, last by id
+
+
+def test_students_with_missing():
+    from gradeapp.dashboard.metrics_assessment import students_with_missing
+    q = QuestionInfo("q", "1", "computational", [PA])
+    ans = {"q": [AnswerInfo("s1", "read", None, {"pa": D(1)}), AnswerInfo("s2", "read", None, {}),
+                 AnswerInfo("s2", "read", None, {})]}
+    assert students_with_missing([q], ans) == 1
 
 
 def test_skill_questions_aggregate():

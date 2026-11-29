@@ -33,7 +33,8 @@ def build(client):
         def test(title, status, when):
             tid = ins("insert into tests (teacher_id, class_id, title, status, created_at) values (%s,%s,%s,%s,%s)",
                       t, w.cid, title, status, when)
-            batch = ins("insert into batches (teacher_id, test_id, status) values (%s,%s,'graded')", t, tid)
+            batch = ins("insert into batches (teacher_id, test_id, status, created_at) values (%s,%s,'graded',%s)",
+                        t, tid, when)
             return tid, batch
 
         def question(tid, label, pos, parts, typ="computational", link=None):
@@ -217,10 +218,84 @@ def test_errors(w):
     assert sorted(e["example_crop_ids"]) == sorted(w.crop.values())
 
 
-def test_progress_only_over_comparable_questions(w):
+def test_progress_one_series_per_comparable_group(w):
     series = {s["name"]: s["series"] for s in w.client.get(url(w, "progress")).json()["skills"]}
-    assert [(p["mean_pct"], p["n"]) for p in series["Alg"]] == [(33.3, 3), (100.0, 3)]
+    [g] = series["Alg"]
+    assert g["group_label"] == "1 \u2192 5"
+    assert [(p["mean_pct"], p["n"], p["date"], p["date_source"], p["version"]) for p in g["points"]] == [
+        (33.3, 3, "2026-09-01", "first_scan", 1), (100.0, 3, "2026-10-01", "first_scan", 1)]
     assert series["Geo"] == []
+    # one test only: no series
+    only = w.client.get(url(w, "progress"), params={"test_ids": str(w.test1)}).json()["skills"]
+    assert all(s["series"] == [] for s in only)
+
+
+def test_two_disjoint_link_pairs_make_two_series(w):
+    with admin_tx() as c:
+        q8 = c.execute("insert into questions (teacher_id, test_id, label, position, type, points) "
+                       "values (%s,%s,'8',9,'computational',1) returning id", (w.tid, w.test1)).fetchone()["id"]
+        q9 = c.execute("insert into questions (teacher_id, test_id, label, position, type, points, comparable_question_id) "
+                       "values (%s,%s,'9',9,'computational',1,%s) returning id", (w.tid, w.test2, q8)).fetchone()["id"]
+        for q, tid, pts in ((q8, w.test1, 1), (q9, w.test2, 0)):
+            part = c.execute("insert into rubric_parts (teacher_id, question_id, name, points, skill_id) "
+                             "values (%s,%s,'Answer',1,%s) returning id", (w.tid, q, w.skill["Alg"])).fetchone()["id"]
+            a = c.execute("insert into answers (teacher_id, copy_id, question_id) values (%s,%s,%s) returning id",
+                          (w.tid, w.copy[("S1", tid)], q)).fetchone()["id"]
+            c.execute("insert into scores (teacher_id, answer_id, rubric_part_id, points, source, state) "
+                      "values (%s,%s,%s,%s,'auto','final')", (w.tid, a, part, pts))
+    series = {s["name"]: s["series"] for s in w.client.get(url(w, "progress")).json()["skills"]}["Alg"]
+    assert sorted(g["group_label"] for g in series) == ["1 \u2192 5", "8 \u2192 9"]
+    other = next(g for g in series if g["group_label"] == "8 \u2192 9")
+    assert [p["mean_pct"] for p in other["points"]] == [100.0, 0.0]      # never one mixed line
+
+
+def test_given_on_sets_the_order_of_same_day_tests(w):
+    # Both tests are made and scanned on the same day. The teacher says T2 was given first.
+    same = datetime(2026, 9, 1, 12, tzinfo=timezone.utc)
+    with admin_tx() as c:
+        c.execute("update tests set created_at = %s where id in (%s, %s)", (same, w.test1, w.test2))
+        c.execute("update batches set created_at = %s where test_id in (%s, %s)", (same, w.test1, w.test2))
+    assert w.client.patch(f"/api/tests/{w.test2}", json={"given_on": "2026-09-05"}).json()["given_on"] == "2026-09-05"
+    assert w.client.patch(f"/api/tests/{w.test1}", json={"given_on": "2026-10-05"}).status_code == 200
+    assert w.client.get(f"/api/tests/{w.test1}").json()["given_on"] == "2026-10-05"
+    p = w.client.get(url(w, f"students/{w.code['S2']}")).json()
+    alg = next(s for s in p["skills"] if s["name"] == "Alg")
+    assert [(h["test_id"], h["date"], h["date_source"]) for h in alg["history"]] == [
+        (str(w.test2), "2026-09-05", "given"), (str(w.test1), "2026-10-05", "given")]
+    [g] = p["earlier_vs_latest"]
+    assert g["earlier"]["test_id"] == str(w.test2) and g["latest"]["test_id"] == str(w.test1)
+    assert g["earlier"]["score_pct"] == 100 and g["latest"]["score_pct"] == 0
+    assert g["growth"] is None and g["limited"] is True        # one linked item: not precise
+    series = {s["name"]: s["series"] for s in w.client.get(url(w, "progress")).json()["skills"]}["Alg"]
+    assert [p["test_id"] for p in series[0]["points"]] == [str(w.test2), str(w.test1)]
+    # the date filter uses the given date
+    r = w.client.get(url(w, "skills"), params={"date_from": "2026-10-01"})        # T1 only: 3 questions
+    assert skills_by_name(r)["Alg"]["sufficient"] == 3
+    r = w.client.get(url(w, "skills"), params={"date_to": "2026-09-30"})          # T2 only: 1 question
+    assert skills_by_name(r)["Alg"]["limited"] == 3
+    with admin_tx() as c:
+        rows = c.execute("select old_value, new_value from audit_log where what = %s", (f"test:{w.test2}.given_on",)).fetchall()
+    assert [(r["old_value"], r["new_value"]) for r in rows] == [(None, "2026-09-05")]
+    assert w.client.patch(f"/api/tests/{w.test2}", json={"given_on": "2026-09-05"}).status_code == 200  # no change: no row
+    assert w.client.patch(f"/api/tests/{w.test2}", json={"given_on": "not a date"}).status_code == 422
+
+
+def test_date_comes_from_first_scan_then_created(w):
+    with admin_tx() as c:
+        c.execute("update batches set kind = 'key' where test_id = %s", (w.test2,))   # no student batch: created_at is used
+    p = w.client.get(url(w, f"students/{w.code['S2']}")).json()
+    alg = next(s for s in p["skills"] if s["name"] == "Alg")
+    assert [(h["date"], h["date_source"]) for h in alg["history"]] == [("2026-09-01", "first_scan"), ("2026-10-01", "created")]
+
+
+def test_given_on_other_teacher_404(w, client_b):
+    assert client_b.patch(f"/api/tests/{w.test1}", json={"given_on": "2026-09-05"}).status_code == 404
+
+
+def test_skill_filter_drops_untagged_rows_everywhere(w):
+    p = w.client.get(url(w, f"students/{w.code['S2']}"), params={"skill_id": w.skill["Alg"]}).json()
+    assert p["evidence"]["items"] == 4 and p["overall"] == {"earned": 3, "possible": 4}
+    assert p["reasoning_vs_execution"] is None and [s["name"] for s in p["skills"]] == ["Alg"]
 
 
 def test_skill_drilldown(w):
@@ -241,9 +316,10 @@ def test_student_profile(w):
     assert p["name"] == "S2"
     alg = next(s for s in p["skills"] if s["name"] == "Alg")
     assert alg["latest"]["status"] == "developing" and [h["cell"]["items"] for h in alg["history"]] == [3, 1]
+    assert [(h["date_source"], h["version"]) for h in alg["history"]] == [("first_scan", 1)] * 2
     assert p["growth_available"] is True
     [g] = p["earlier_vs_latest"]
-    assert g["label"] == "growth" and g["growth"] == 100.0 and g["limited"] is True
+    assert g["label"] == "growth" and g["growth"] is None and g["limited"] is True
     assert g["earlier"]["score_pct"] == 0 and g["latest"]["score_pct"] == 100
     assert p["strengths"] == [] and p["next_target"]["name"] == "Alg"
     assert sorted(q["question_label"] for q in p["next_target"]["questions"]) == ["1", "2", "3", "5"]
@@ -278,6 +354,7 @@ def test_distribution(w):
     assert d["n"] == 3 and [b["count"] for b in d["bins"]] == [0, 0, 1, 1, 0, 0, 0, 0, 0, 1]
     assert (d["q1"], d["median"], d["q3"]) == (25.0, 33.3, 100.0)
     assert d["bins"][0] == {"from": 0, "to": 10, "count": 0}
+    assert d["students_with_missing"] == 1        # S3 has no score on question 4
 
 
 def test_flag_question_audited_and_changes_no_grade(w):
@@ -304,3 +381,12 @@ def test_other_teacher_cannot_read_or_flag(w, client_b):
 
 def test_sign_in_needed(w, client):
     assert client.get(url(w, "skills")).status_code == 401
+
+
+def test_effective_date_is_the_utc_date(w):
+    late = datetime.fromisoformat("2026-09-01T23:30:00-05:00")        # 2026-09-02 04:30 UTC
+    with admin_tx() as c:
+        c.execute("update batches set created_at = %s where test_id = %s", (late, w.test1))
+    p = w.client.get(url(w, f"students/{w.code['S2']}")).json()
+    alg = next(s for s in p["skills"] if s["name"] == "Alg")
+    assert alg["history"][0]["date"] == "2026-09-02"

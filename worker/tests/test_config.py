@@ -29,3 +29,10 @@ def test_real_mode_names_every_missing_variable():
         load_settings({"READER_MODE": "real"})
     for name in ("MATHPIX_APP_ID", "MATHPIX_APP_KEY", "ANTHROPIC_API_KEY"):
         assert name in str(e.value)
+
+
+def test_evidence_min_items_default_and_bound():
+    assert load_settings({}).evidence_min_items == 3
+    assert load_settings({"EVIDENCE_MIN_ITEMS": "1"}).evidence_min_items == 1
+    with pytest.raises(ConfigError, match="EVIDENCE_MIN_ITEMS"):
+        load_settings({"EVIDENCE_MIN_ITEMS": "0"})

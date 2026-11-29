@@ -26,6 +26,26 @@ class Filters:
     date_to: date | None = None
 
 
+# Effective date of each approved test of the class, in UTC (never the session time zone).
+# given_on, else the first non-discarded student batch, else created_at. `src_ts` is the full
+# timestamp of the source used. `rank` orders the tests in time; it never uses ids.
+_TDATE = """
+tdate as (
+  select x.id, x.eff, x.src,
+         row_number() over (order by x.eff, x.src_ts, x.created_at, x.version, x.id) as rank, x.version
+  from (
+    select t.id, t.created_at, t.version,
+      coalesce(t.given_on, (fb.first_ts at time zone 'UTC')::date, (t.created_at at time zone 'UTC')::date) as eff,
+      case when t.given_on is not null then 'given' when fb.first_ts is not null then 'first_scan' else 'created' end as src,
+      coalesce((t.given_on::timestamp at time zone 'UTC'), fb.first_ts, t.created_at) as src_ts
+    from tests t
+    left join lateral (select min(b.created_at) as first_ts from batches b
+                       where b.test_id = t.id and b.kind = 'students' and b.status <> 'discarded') fb on true
+    where t.class_id = %(class_id)s and t.status = 'approved'
+  ) x
+)
+"""
+
 # Copies that count. Parameter: %(class_id)s. Test filters are applied on tests t.
 _USED = """
 used as (
@@ -42,16 +62,16 @@ used as (
 
 
 def _where(f: Filters, params: dict) -> str:
-    """Extra conditions on tests t (approved, in this class)."""
+    """Extra conditions on tests t, joined to tdate td (approved, in this class)."""
     sql = ""
     if f.test_ids is not None:
         sql += " and t.id = any(%(test_ids)s)"
         params["test_ids"] = list(f.test_ids)
     if f.date_from is not None:
-        sql += " and t.created_at::date >= %(date_from)s"
+        sql += " and td.eff >= %(date_from)s"
         params["date_from"] = f.date_from
     if f.date_to is not None:
-        sql += " and t.created_at::date <= %(date_to)s"
+        sql += " and td.eff <= %(date_to)s"
         params["date_to"] = f.date_to
     return sql
 
@@ -90,23 +110,24 @@ def score_rows(conn: psycopg.Connection, class_id: UUID, f: Filters) -> list[Sco
     params: dict = {"class_id": class_id}
     where = _where(f, params)
     sql = f"""
-    with {_USED}
+    with {_TDATE}, {_USED}
     select u.student_code, rp.skill_id, rp.id as part_id, q.id as question_id, q.test_id, s.points as earned,
-           rp.points as possible, t.created_at::date as test_date, rp.kind, q.label
+           rp.points as possible, td.eff as test_date, td.rank, td.src, t.version, rp.kind, q.label
     from scores s
     join answers a on a.id = s.answer_id
     join used u on u.id = a.copy_id
     join questions q on q.id = a.question_id
     join rubric_parts rp on rp.id = s.rubric_part_id
     join tests t on t.id = q.test_id
+    join tdate td on td.id = t.id
     where s.state = 'final' {where}
-    order by t.created_at, q.position, q.label, rp.position, u.student_code
+    order by td.rank, q.position, q.label, rp.position, u.student_code
     """
     keys = comparable_keys(conn, class_id)
     return [
         ScoreRow(r["student_code"], str(r["skill_id"]) if r["skill_id"] else None, str(r["part_id"]),
                  str(r["question_id"]), str(r["test_id"]), r["earned"], r["possible"], r["test_date"],
-                 r["kind"], r["label"], keys.get(str(r["question_id"])))
+                 r["kind"], r["label"], keys.get(str(r["question_id"])), r["rank"], r["src"], r["version"])
         for r in conn.execute(sql, params)
     ]
 
@@ -119,8 +140,8 @@ def class_skills(conn: psycopg.Connection, class_id: UUID, f: Filters) -> list[d
         where += " and rp.skill_id = %(skill_id)s"
         params["skill_id"] = f.skill_id
     return conn.execute(
-        f"select distinct sk.id, sk.name from rubric_parts rp join questions q on q.id = rp.question_id "
-        f"join tests t on t.id = q.test_id join skills sk on sk.id = rp.skill_id "
+        f"with {_TDATE} select distinct sk.id, sk.name from rubric_parts rp join questions q on q.id = rp.question_id "
+        f"join tests t on t.id = q.test_id join tdate td on td.id = t.id join skills sk on sk.id = rp.skill_id "
         f"where t.class_id = %(class_id)s and t.status = 'approved' {where} order by sk.name, sk.id", params
     ).fetchall()
 
@@ -130,12 +151,13 @@ def presence(conn: psycopg.Connection, class_id: UUID, f: Filters) -> tuple[set[
     params: dict = {"class_id": class_id}
     where = _where(f, params)
     present = {(r["student_code"], str(r["test_id"])) for r in conn.execute(
-        f"with {_USED} select u.student_code, u.test_id from used u join tests t on t.id = u.test_id "
+        f"with {_TDATE}, {_USED} select u.student_code, u.test_id from used u join tests t on t.id = u.test_id "
+        f"join tdate td on td.id = t.id "
         f"where true {where}", params)}
     skill_tests: dict[str, set[str]] = {}
     for r in conn.execute(
-        f"select distinct rp.skill_id, q.test_id from rubric_parts rp join questions q on q.id = rp.question_id "
-        f"join tests t on t.id = q.test_id where t.class_id = %(class_id)s and t.status = 'approved' "
+        f"with {_TDATE} select distinct rp.skill_id, q.test_id from rubric_parts rp join questions q on q.id = rp.question_id "
+        f"join tests t on t.id = q.test_id join tdate td on td.id = t.id where t.class_id = %(class_id)s and t.status = 'approved' "
         f"and rp.skill_id is not null {where}", params):
         skill_tests.setdefault(str(r["skill_id"]), set()).add(str(r["test_id"]))
     return present, skill_tests
@@ -173,9 +195,10 @@ def error_obs(conn: psycopg.Connection, class_id: UUID, f: Filters, student_code
         where += " and u.student_code = %(student)s"
         params["student"] = student_code
     rows = conn.execute(
-        f"with {_USED} select u.student_code, q.id as question_id, q.label as question_label, q.test_id, "
+        f"with {_TDATE}, {_USED} select u.student_code, q.id as question_id, q.label as question_label, q.test_id, "
         f"el.label from error_labels el join answers a on a.group_id = el.group_id "
         f"join used u on u.id = a.copy_id join questions q on q.id = a.question_id join tests t on t.id = q.test_id "
+        f"join tdate td on td.id = t.id "
         f"where exists (select 1 from scores s where s.answer_id = a.id and s.state = 'final') {where} "
         f"order by q.test_id, q.label, u.student_code", params).fetchall()
     crops = crops_by_answer(conn, class_id, {(r["student_code"], str(r["question_id"])) for r in rows})

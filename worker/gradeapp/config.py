@@ -63,6 +63,8 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         fake_error_rate=float(env.get("FAKE_ERROR_RATE", "0.08")),
         evidence_min_items=int(env.get("EVIDENCE_MIN_ITEMS", "3")),
     )
+    if s.evidence_min_items < 1:
+        raise ConfigError("EVIDENCE_MIN_ITEMS must be 1 or more.")
     if mode == "real":
         missing = [
             name

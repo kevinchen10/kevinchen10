@@ -1,7 +1,7 @@
 """Tests: upload, master pages, layout, printing, new version."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -10,6 +10,7 @@ import pymupdf as fitz
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
+from .. import audit
 from ..db.conn import teacher_tx
 from ..printing.layout import BoxError, safe_area, validate_box
 from ..printing.master import PdfError, make_master
@@ -21,7 +22,7 @@ from .routes_classes import _load_class
 router = APIRouter()
 
 MAX_UPLOAD = 25 * 1024 * 1024
-TEST_COLS = "id, class_id, title, version, status, page_count, extra_copies_count, created_at"
+TEST_COLS = "id, class_id, title, version, status, page_count, extra_copies_count, given_on, created_at"
 PRINTED_MSG = "Test is printed. Make a new version to change it."
 
 
@@ -33,6 +34,7 @@ class TestOut(BaseModel):
     status: str
     page_count: int | None
     extra_copies_count: int
+    given_on: date | None
     created_at: datetime
 
 
@@ -112,6 +114,21 @@ def list_tests(class_id: UUID, conn=Depends(tx)):
     return conn.execute(
         f"select {TEST_COLS} from tests where class_id = %s order by created_at desc", (class_id,)
     ).fetchall()
+
+
+class TestPatch(BaseModel):
+    given_on: date | None = None
+
+
+@router.patch("/api/tests/{test_id}", response_model=TestOut)
+def patch_test(test_id: UUID, body: TestPatch, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+    """Set the date the test was given. Allowed at any status: it changes no grade."""
+    test = _load_test(conn, test_id, for_update=True)
+    if "given_on" in body.model_fields_set and body.given_on != test["given_on"]:
+        conn.execute("update tests set given_on = %s where id = %s", (body.given_on, test_id))
+        old = test["given_on"].isoformat() if test["given_on"] else None
+        audit.log(conn, teacher_id, "test", test_id, "given_on", old, body.given_on.isoformat() if body.given_on else None)
+    return _public(_load_test(conn, test_id))
 
 
 @router.get("/api/tests/{test_id}", response_model=TestOut)

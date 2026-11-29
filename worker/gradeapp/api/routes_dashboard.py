@@ -16,7 +16,7 @@ from .. import audit
 from ..config import get_settings
 from ..dashboard import queries
 from ..dashboard.metrics import Cell, group_rows, skill_cell, skill_overview, absent_students
-from ..dashboard.metrics_assessment import distribution, progress, question_stats, skill_questions
+from ..dashboard.metrics_assessment import distribution, progress, question_stats, skill_questions, students_with_missing
 from ..dashboard.metrics_student import class_error_patterns, student_errors, student_profile
 from ..dashboard.queries import Filters
 from .deps import current_teacher, tx
@@ -72,8 +72,7 @@ def _settings(cls: dict) -> tuple[Decimal | None, Decimal | None, int]:
 
 
 def _class(conn, class_id: UUID) -> dict:
-    _load_class(conn, class_id)  # 404 if it is not this teacher's (R10)
-    return conn.execute("select meets_target_pct, developing_band_pct from classes where id = %s", (class_id,)).fetchone()
+    return _load_class(conn, class_id)  # 404 if it is not this teacher's (R10)
 
 
 class _Ctx:
@@ -87,7 +86,8 @@ class _Ctx:
         names = queries.skill_names(conn)
         self.skills = [{"skill_id": str(s["id"]), "name": s["name"]} for s in queries.class_skills(conn, class_id, f)]
         self.skill_ids = [s["skill_id"] for s in self.skills]
-        self.rows = [r for r in queries.score_rows(conn, class_id, f) if f.skill_id is None or r.skill_id in (None, str(f.skill_id))]
+        # With a skill filter, rows of other skills and untagged rows are dropped everywhere.
+        self.rows = [r for r in queries.score_rows(conn, class_id, f) if f.skill_id is None or r.skill_id == str(f.skill_id)]
         self.names = names
         self.present, self.skill_tests = queries.presence(conn, class_id, f)
         self.by = group_rows(self.rows)
@@ -143,8 +143,11 @@ def comparable_progress(class_id: UUID, f: Filters = Depends(class_filters), con
     x = _Ctx(conn, class_id, f)
     series = progress(x.rows, x.skill_ids)
     return {"skills": [{"skill_id": s["skill_id"], "name": s["name"],
-                        "series": [{"test_id": p.test_id, "date": p.test_date, "mean_pct": p1(p.mean_pct),
-                                    "n": p.n, "items": p.items} for p in series[s["skill_id"]]]}
+                        "series": [{"group_key": g.group_key, "group_label": g.group_label,
+                                    "points": [{"test_id": p.test_id, "date": p.test_date, "date_source": p.date_source,
+                                                "version": p.version, "mean_pct": p1(p.mean_pct), "n": p.n,
+                                                "items": p.items} for p in g.points]}
+                                   for g in series[s["skill_id"]]]}
                        for s in x.skills]}
 
 
@@ -205,7 +208,8 @@ def student_dashboard(class_id: UUID, student_code: str, f: Filters = Depends(cl
     return {
         "student_code": student_code, "name": me["name"], "target_set": x.target is not None,
         "skills": [{"skill_id": v.skill_id, "name": name[v.skill_id], "latest": cell_out(v.latest),
-                    "history": [{"test_id": t, "date": d, "cell": cell_out(c)} for t, d, c in v.history]}
+                    "history": [{"test_id": h.test_id, "date": h.date, "date_source": h.date_source,
+                                 "version": h.version, "cell": cell_out(h.cell)} for h in v.history]}
                    for v in p.skills],
         "growth_available": p.growth_available,
         "strengths": [{"skill_id": s, "name": name[s]} for s in p.strengths],
@@ -254,8 +258,9 @@ def question_analysis(test_id: UUID, conn=Depends(tx)):
 @router.get("/api/tests/{test_id}/dashboard/distribution")
 def score_distribution(test_id: UUID, conn=Depends(tx)):
     _approved_test(conn, test_id)
-    d = distribution(queries.assessment_data(conn, test_id)[2])
-    return {"n": d.n, "bins": [{"from": b.start, "to": b.end, "count": b.count} for b in d.bins],
+    questions, answers, totals = queries.assessment_data(conn, test_id)
+    d = distribution(totals)
+    return {"n": d.n, "students_with_missing": students_with_missing(questions, answers), "bins": [{"from": b.start, "to": b.end, "count": b.count} for b in d.bins],
             "median": p1(d.median), "q1": p1(d.q1), "q3": p1(d.q3)}
 
 

@@ -34,6 +34,9 @@ class ScoreRow:
     part_kind: str | None = None        # 'reasoning' | 'execution' | None
     question_label: str = ""
     comparable_key: str | None = None   # same key = questions linked as comparable
+    test_rank: int = 0                  # order of the class tests in time (set by the query; never from ids)
+    date_source: str = "created"        # 'given' | 'first_scan' | 'created'
+    test_version: int = 1
 
 
 @dataclass(frozen=True)
@@ -50,6 +53,15 @@ class Cell:
     @property
     def meets(self) -> bool | None:
         return None if self.status is None else self.status == "met"
+
+
+def test_order(rows: Iterable[ScoreRow]) -> list[ScoreRow]:
+    """One row for each test, oldest first. Order: date, then rank. The test id only breaks a tie
+    when no rank was given (pure tests)."""
+    first: dict[str, ScoreRow] = {}
+    for r in rows:
+        first.setdefault(r.test_id, r)
+    return sorted(first.values(), key=lambda r: (r.test_date, r.test_rank, r.test_id))
 
 
 def pct(earned: Decimal, possible: Decimal) -> Decimal | None:

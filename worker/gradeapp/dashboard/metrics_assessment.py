@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Iterable
 
-from .metrics import ScoreRow, dec, pct
+from .metrics import ScoreRow, dec, pct, test_order
 
 # ---- score distribution ------------------------------------------------------------------
 
@@ -140,29 +140,59 @@ def question_stats(q: QuestionInfo, answers: Iterable[AnswerInfo]) -> QuestionSt
 class ProgressPoint:
     test_id: str
     test_date: date
+    date_source: str
+    version: int
     mean_pct: Decimal
     n: int          # students
-    items: int      # comparable questions
+    items: int      # questions of the group in this test
 
 
-def progress(rows: Iterable[ScoreRow], skills: list[str]) -> dict[str, list[ProgressPoint]]:
-    """Per skill, one point per test, using only questions that have a comparable link.
-    mean_pct = all points earned / all points possible on those questions. Empty list when none."""
+@dataclass(frozen=True)
+class ProgressSeries:
+    group_key: str
+    group_label: str
+    points: list[ProgressPoint]
+
+
+def progress(rows: Iterable[ScoreRow], skills: list[str]) -> dict[str, list[ProgressSeries]]:
+    """Per skill, one series for each comparable group (questions linked as comparable).
+    A point is the group's question(s) in one test: points earned / points possible.
+    Only groups found in 2 or more tests give a series. Groups are never mixed."""
+    rows = list(rows)
+    out: dict[str, list[ProgressSeries]] = {sk: [] for sk in skills}
     by: dict[tuple[str, str], list[ScoreRow]] = {}
     for r in rows:
-        if r.skill_id is not None and r.comparable_key is not None:
-            by.setdefault((r.skill_id, r.test_id), []).append(r)
-    out: dict[str, list[ProgressPoint]] = {sk: [] for sk in skills}
-    for (sk, test_id), rs in by.items():
-        if sk not in out:
-            continue
-        p = pct(sum((dec(r.earned) for r in rs), Decimal(0)), sum((dec(r.possible) for r in rs), Decimal(0)))
-        if p is not None:
-            out[sk].append(ProgressPoint(test_id, rs[0].test_date, p, len({r.student_code for r in rs}),
-                                         len({r.question_id for r in rs})))
-    for pts in out.values():
-        pts.sort(key=lambda x: (x.test_date, x.test_id))
+        if r.skill_id in out and r.comparable_key is not None:
+            by.setdefault((r.skill_id, r.comparable_key), []).append(r)
+    for (sk, key), grp in by.items():
+        points = []
+        for first in test_order(grp):
+            rs = [r for r in grp if r.test_id == first.test_id]
+            p = pct(sum((dec(r.earned) for r in rs), Decimal(0)), sum((dec(r.possible) for r in rs), Decimal(0)))
+            if p is not None:
+                points.append(ProgressPoint(first.test_id, first.test_date, first.date_source, first.test_version, p,
+                                            len({r.student_code for r in rs}), len({r.question_id for r in rs})))
+        if len(points) >= 2:
+            labels = []
+            for first in test_order(grp):
+                for r in grp:
+                    if r.test_id == first.test_id and r.question_label not in labels:
+                        labels.append(r.question_label)
+            out[sk].append(ProgressSeries(key, " \u2192 ".join(labels), points))
+    for series in out.values():
+        series.sort(key=lambda x: (x.points[0].test_date, x.group_label))
     return out
+
+
+def students_with_missing(questions: list[QuestionInfo], answers: dict[str, list[AnswerInfo]]) -> int:
+    """Students who have at least one answer with no final score (R21)."""
+    gone = set()
+    for q in questions:
+        ids = [p.id for p in q.parts]
+        for a in answers.get(q.id, []):
+            if not ids or not all(i in a.scores for i in ids):
+                gone.add(a.student_code)
+    return len(gone)
 
 
 # ---- questions that support a skill ------------------------------------------------------
@@ -170,6 +200,8 @@ def progress(rows: Iterable[ScoreRow], skills: list[str]) -> dict[str, list[Prog
 
 def skill_questions(rows: Iterable[ScoreRow], skill_id: str) -> list[dict]:
     """For each question with parts on the skill: points on those parts, over all students."""
+    rows = list(rows)
+    order = {f.test_id: i for i, f in enumerate(test_order(rows))}
     by: dict[str, list[ScoreRow]] = {}
     for r in rows:
         if r.skill_id == skill_id:
@@ -181,5 +213,5 @@ def skill_questions(rows: Iterable[ScoreRow], skill_id: str) -> list[dict]:
         out.append({"question_id": qid, "test_id": rs[0].test_id, "label": rs[0].question_label,
                     "earned": e, "possible": p, "mean_pct": pct(e, p),
                     "students": len({r.student_code for r in rs})})
-    out.sort(key=lambda d: (d["test_id"], d["label"]))
+    out.sort(key=lambda d: (order[d["test_id"]], d["label"]))
     return out
