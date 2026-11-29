@@ -11,6 +11,8 @@ from psycopg.types.json import Jsonb
 from ..auth import new_student_code
 from ..config import get_settings
 from ..db.conn import teacher_tx
+from ..gate.machine import GateConfig
+from ..grading.pipeline import claim, grade_batch
 from ..ingest import RunToken, ingest_batch
 from ..printing.layout import BoxSpec
 from ..printing.render import class_set, render_copy
@@ -112,6 +114,17 @@ def _mark_failed(tid: UUID, bid: UUID, token: RunToken, error_type: str) -> bool
     return row is not None
 
 
+def _mark_grading_failed(tid: UUID, bid: UUID, token: RunToken, error_type: str) -> bool:
+    """Back to `ready` (the teacher can press Grade again), with an error note."""
+    with teacher_tx(tid) as conn:
+        row = conn.execute(
+            "update batches set status = 'ready', counts = counts || %s "
+            "where id = %s and status = 'grading' and claimed_at = %s returning id",
+            (Jsonb({"grading_error": FAILED_MSG, "grading_error_type": error_type}), bid, token.value),
+        ).fetchone()
+    return row is not None
+
+
 @celery.task(name="gradeapp.ingest_batch")
 def ingest_batch_job(batch_id: str, teacher_id: str) -> str:
     """Read an uploaded scan batch. Return the batch status.
@@ -137,3 +150,28 @@ def ingest_batch_job(batch_id: str, teacher_id: str) -> str:
         log.exception("Batch %s failed", bid)
         _mark_failed(tid, bid, token, e.__class__.__name__)
         return "failed"
+
+
+@celery.task(name="gradeapp.grade_batch")
+def grade_batch_job(batch_id: str, teacher_id: str) -> str:
+    """Grade a ready batch. Return the batch status.
+
+    Same pattern as ingest: claim with a run token, then commit for each answer.
+    A repeated call finds the batch already claimed and does nothing.
+    """
+    bid, tid = UUID(batch_id), UUID(teacher_id)
+    with teacher_tx(tid) as conn:
+        token = claim(conn, bid)
+        if token is None:
+            return conn.execute("select status from batches where id = %s", (bid,)).fetchone()["status"]
+        conn.execute("update tests set status = 'grading' where id = (select test_id from batches where id = %s) "
+                     "and status = 'ready'", (bid,))
+    try:
+        settings = get_settings()
+        with teacher_tx(tid) as conn:
+            grade_batch(conn, bid, get_readers(settings), GateConfig.from_settings(settings), token)
+            return conn.execute("select status from batches where id = %s", (bid,)).fetchone()["status"]
+    except Exception as e:  # the full detail goes to the log, not to the teacher
+        log.exception("Grading of batch %s failed", bid)
+        _mark_grading_failed(tid, bid, token, e.__class__.__name__)
+        return "ready"

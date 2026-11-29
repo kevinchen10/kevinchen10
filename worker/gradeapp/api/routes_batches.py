@@ -200,7 +200,7 @@ def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(cur
     batch = _load_batch(conn, batch_id)
     conn.execute("select 1 from tests where id = %s for update", (batch["test_id"],))
     page = conn.execute(
-        "select id, flag from pages where id = %s and batch_id = %s for update", (body.page_id, batch_id)
+        "select id, flag, page_number from pages where id = %s and batch_id = %s for update", (body.page_id, batch_id)
     ).fetchone()
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -215,6 +215,14 @@ def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(cur
     else:
         if page["flag"] != "duplicate":
             raise HTTPException(status_code=409, detail="Only a duplicate page can be used")
+        scored = conn.execute(
+            "select 1 from scores s join answers a on a.id = s.answer_id "
+            "join template_boxes tb on tb.question_id = a.question_id and tb.page = %s "
+            "where a.copy_id = (select copy_id from pages where id = %s) limit 1",
+            (page["page_number"], page["id"]),
+        ).fetchone()
+        if scored:  # R21: grading used the old page
+            raise HTTPException(status_code=409, detail="Grading has started for this page")
         use_page(conn, page["id"], get_readers(get_settings()), get_store(), teacher_id)
     return {"page_id": body.page_id, "action": body.action}
 

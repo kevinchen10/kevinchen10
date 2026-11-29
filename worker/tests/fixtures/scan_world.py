@@ -47,8 +47,11 @@ def _layout(w=612, h=792):
     }
 
 
-def build_world(db, students: int = 3, status: str = "ready", client: TestClient | None = None) -> World:
-    """Pass `client` to build a second test for a teacher who is already signed in."""
+def build_world(db, students: int = 3, status: str = "ready", client: TestClient | None = None,
+                layout: dict | None = None) -> World:
+    """Pass `client` to build a second test for a teacher who is already signed in.
+    Pass `layout` to use other questions than the default four."""
+    layout = layout or _layout()
     if client is None:
         client = TestClient(create_app())
         r = client.post("/api/auth/signup", json={
@@ -59,7 +62,7 @@ def build_world(db, students: int = 3, status: str = "ready", client: TestClient
     assert client.post(f"/api/classes/{cid}/roster", files={"file": ("r.csv", csv.encode(), "text/csv")}).status_code == 200
     t = client.post(f"/api/classes/{cid}/tests", data={"title": "Quiz"},
                     files={"file": ("q.pdf", make_question_pdf(), "application/pdf")}).json()
-    assert client.put(f"/api/tests/{t['id']}/layout", json=_layout()).status_code == 200
+    assert client.put(f"/api/tests/{t['id']}/layout", json=layout).status_code == 200
     assert client.post(f"/api/tests/{t['id']}/print", json={"extra_copies": 1}).status_code == 200
     store = get_store()
     with admin_tx() as c:
@@ -77,7 +80,7 @@ def build_world(db, students: int = 3, status: str = "ready", client: TestClient
     }
     by_student = {c["student_code"]: c["copy_code"] for c in copies if c["student_code"]}
     key = next(c["copy_code"] for c in copies if c["is_key"])
-    w = World(client, t["id"], ["1", "2", "3", "4"], [r["student_code"] for r in roster], by_student, key, boxes)
+    w = World(client, t["id"], [q["label"] for q in layout["questions"]], [r["student_code"] for r in roster], by_student, key, boxes)
     for c in copies:
         w.pdfs[c["copy_code"]] = store.get(f"tests/{t['id']}/copies/{c['copy_code']}.pdf")
     return w
