@@ -409,6 +409,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/classes/{class_id}/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today */
+        get: operations["today_api_classes__class_id__today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crops/{crop_id}.png": {
         parameters: {
             query?: never;
@@ -1070,6 +1087,23 @@ export interface components {
             /** Flagged */
             flagged: boolean;
         };
+        /**
+         * GrowthOut
+         * @description Only for a skill with questions linked as the same check in 2 or more tests.
+         */
+        GrowthOut: {
+            /** From Pct */
+            from_pct: number;
+            /**
+             * Since Test Id
+             * Format: uuid
+             */
+            since_test_id: string;
+            /** Since Title */
+            since_title: string;
+            /** To Pct */
+            to_pct: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1105,6 +1139,25 @@ export interface components {
             id: string;
             /** Scan Retention Days */
             scan_retention_days: number;
+        };
+        /** NeedOut */
+        NeedOut: {
+            /** Batch Id */
+            batch_id?: string | null;
+            /** Count */
+            count?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "review" | "batch" | "key" | "export";
+            /**
+             * Test Id
+             * Format: uuid
+             */
+            test_id: string;
+            /** Test Title */
+            test_title: string;
         };
         /** PartIn */
         PartIn: {
@@ -1233,6 +1286,17 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** SkillNote */
+        SkillNote: {
+            growth?: components["schemas"]["GrowthOut"] | null;
+            /**
+             * Skill Id
+             * Format: uuid
+             */
+            skill_id: string;
+            /** Tests */
+            tests: number;
+        };
         /** SkillOut */
         SkillOut: {
             /**
@@ -1282,6 +1346,19 @@ export interface components {
         TestPatch: {
             /** Given On */
             given_on?: string | null;
+        };
+        /** TodayOut */
+        TodayOut: {
+            /** Class Name */
+            class_name: string;
+            /** Meets Target Pct */
+            meets_target_pct: number | null;
+            /** Needs */
+            needs: components["schemas"]["NeedOut"][];
+            /** Skills */
+            skills: components["schemas"]["SkillNote"][];
+            /** Target Set */
+            target_set: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2190,6 +2267,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    today_api_classes__class_id__today_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayOut"];
                 };
             };
             /** @description Validation Error */
