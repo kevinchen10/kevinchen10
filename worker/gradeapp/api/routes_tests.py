@@ -46,6 +46,7 @@ class BoxIn(BaseModel):
 
 
 class QuestionIn(BaseModel):
+    id: UUID | None = None  # an existing question of this test keeps its id (links and rules stay)
     label: str
     group_label: str | None = None
     type: Literal["mc", "computational"]
@@ -217,18 +218,38 @@ def put_layout(test_id: UUID, body: LayoutIn, conn=Depends(tx)):
     if test["status"] != "draft":
         raise HTTPException(status_code=409, detail=PRINTED_MSG)
     _check_layout(body, _page_sizes(get_store().get(test["master_pdf_file"])))
-    conn.execute("delete from questions where test_id = %s", (test_id,))  # boxes and parts cascade
+    have = {r["id"] for r in conn.execute("select id from questions where test_id = %s", (test_id,))}
+    ids = [q.id for q in body.questions if q.id is not None]
+    if any(i not in have for i in ids):
+        raise HTTPException(status_code=422, detail="A question id does not belong to this test")
+    if len(set(ids)) != len(ids):
+        raise HTTPException(status_code=422, detail="A question id is used twice")
+    # Questions that are not in the body are removed. Boxes and parts cascade.
+    conn.execute("delete from questions where test_id = %s and not (id = any(%s))", (test_id, ids))
     for pos, q in enumerate(body.questions):
-        qid = conn.execute(
-            "insert into questions (test_id, label, group_label, position, type, points) "
-            "values (%s, %s, %s, %s, %s, %s) returning id",
-            (test_id, q.label.strip(), q.group_label, pos, q.type, q.points),
-        ).fetchone()["id"]
-        # R4: one default rubric part with all the points and no skill.
-        conn.execute(
-            "insert into rubric_parts (question_id, name, points, position) values (%s, 'Answer', %s, 0)",
-            (qid, q.points),
-        )
+        if q.id is None:
+            qid = conn.execute(
+                "insert into questions (test_id, label, group_label, position, type, points) "
+                "values (%s, %s, %s, %s, %s, %s) returning id",
+                (test_id, q.label.strip(), q.group_label, pos, q.type, q.points),
+            ).fetchone()["id"]
+            # R4: one default rubric part with all the points and no skill.
+            conn.execute(
+                "insert into rubric_parts (question_id, name, points, position) values (%s, 'Answer', %s, 0)",
+                (qid, q.points),
+            )
+        else:
+            qid = q.id
+            conn.execute(
+                "update questions set label = %s, group_label = %s, position = %s, type = %s, points = %s "
+                "where id = %s",
+                (q.label.strip(), q.group_label, pos, q.type, q.points, qid),
+            )
+            # Keep the parts. Only the default single part follows the points.
+            parts = conn.execute("select id, name from rubric_parts where question_id = %s", (qid,)).fetchall()
+            if len(parts) == 1 and parts[0]["name"] == "Answer":
+                conn.execute("update rubric_parts set points = %s where id = %s", (q.points, parts[0]["id"]))
+            conn.execute("delete from template_boxes where question_id = %s", (qid,))
         for b in q.boxes:
             conn.execute(
                 "insert into template_boxes (test_id, page, box_type, x0, y0, x1, y1, question_id, choice_count) "

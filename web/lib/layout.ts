@@ -58,6 +58,7 @@ export function blankDraft(label: string): Draft {
 export function toPayload(drafts: Draft[]): Schemas["LayoutIn"] {
   return {
     questions: drafts.map((d) => ({
+      id: d.id,
       label: d.label,
       group_label: d.group.trim() === "" ? null : d.group.trim(),
       type: d.type,

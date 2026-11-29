@@ -1112,6 +1112,8 @@ export interface components {
             boxes: components["schemas"]["BoxIn"][];
             /** Group Label */
             group_label?: string | null;
+            /** Id */
+            id?: string | null;
             /** Label */
             label: string;
             /** Points */

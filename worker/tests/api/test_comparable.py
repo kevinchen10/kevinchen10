@@ -90,3 +90,64 @@ def test_other_teachers_question_is_404(two, make_client, db):
     assert patch(w, b["2"], mine["2"]).status_code == 404
     assert patch(w, b["2"], "00000000-0000-0000-0000-000000000000").status_code == 404
     assert audit_rows(b["2"]) == []
+
+
+def _resave(w, test_id, mutate=None):
+    lay = w.client.get(f"/api/tests/{test_id}/layout").json()
+    body = {"questions": [{k: q[k] for k in ("id", "label", "group_label", "type", "points", "boxes")}
+                          for q in lay["questions"]]}
+    if mutate:
+        mutate(body)
+    return w.client.put(f"/api/tests/{test_id}/layout", json=body)
+
+
+def _draft_pair(two):
+    """A later test links to a question of the draft test. Returns the draft test id and ids."""
+    w, a, b, _ = two
+    with admin_tx() as c:
+        t1 = c.execute("select test_id from questions where id = %s", (a["1"],)).fetchone()["test_id"]
+        c.execute("update tests set status = 'draft' where id = %s", (t1,))
+    assert patch(w, b["1"], a["1"]).status_code == 200
+    return w, t1, a, b
+
+
+def test_resave_keeps_ids_and_links(two):
+    w, t1, a, b = _draft_pair(two)
+    r = _resave(w, t1)
+    assert r.status_code == 200, r.text
+    assert {q["label"]: q["id"] for q in r.json()["questions"]} == a
+    with admin_tx() as c:
+        got = c.execute("select comparable_question_id from questions where id = %s", (b["1"],)).fetchone()
+    assert str(got["comparable_question_id"]) == a["1"]
+
+
+def test_resave_removes_and_adds_questions(two):
+    w, t1, a, b = _draft_pair(two)
+
+    # The new question copies the first question and moves its box down.
+    def mutate2(body):
+        body["questions"] = [q for q in body["questions"] if q["id"] != a["2"]]
+        n = {k: v for k, v in body["questions"][0].items() if k != "id"}
+        n["label"] = "9"
+        n["boxes"] = [dict(n["boxes"][0], rect=[n["boxes"][0]["rect"][0], n["boxes"][0]["rect"][1] + 100,
+                                                  n["boxes"][0]["rect"][2], n["boxes"][0]["rect"][3] + 100])]
+        body["questions"].append(n)
+
+    r = _resave(w, t1, mutate2)
+    assert r.status_code == 200, r.text
+    ids = {q["label"]: q["id"] for q in r.json()["questions"]}
+    assert ids["1"] == a["1"] and a["2"] not in ids.values() and ids["9"] not in a.values()
+    with admin_tx() as c:
+        assert c.execute("select 1 from questions where id = %s", (a["2"],)).fetchone() is None
+
+
+def test_resave_refuses_a_foreign_id(two):
+    w, t1, a, b = _draft_pair(two)
+
+    def mutate(body):
+        body["questions"][0]["id"] = b["1"]
+
+    r = _resave(w, t1, mutate)
+    assert r.status_code == 422 and "does not belong" in r.json()["detail"]
+    with admin_tx() as c:
+        assert c.execute("select count(*) n from questions where test_id = %s", (t1,)).fetchone()["n"] == 4

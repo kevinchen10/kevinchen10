@@ -109,6 +109,18 @@ test("upload, draw boxes, save, link, print", async ({ page }, info) => {
   await page.reload();
   await expect(page.getByTestId("question-panel").first().getByLabel("Same check as…")).toHaveValue(/.+/);
 
+  // Saving the earlier test again keeps the later test's link.
+  await page.goto(classUrl);
+  await page.getByRole("link", { name: /Quiz one/ }).click();
+  await page.getByRole("link", { name: "Template" }).first().click();
+  await expect(page.getByTestId("box")).toHaveCount(2);
+  await page.getByRole("button", { name: "Save layout" }).click();
+  await expect(page.getByText("Layout saved.")).toBeVisible();
+  await page.goto(classUrl);
+  await page.getByRole("link", { name: /Quiz two/ }).click();
+  await page.getByRole("link", { name: "Template" }).first().click();
+  await expect(page.getByTestId("question-panel").first().getByLabel("Same check as…")).toHaveValue(/.+/);
+
   // Back to the first test: status page, then print.
   await page.goto(classUrl);
   await page.getByRole("link", { name: /Quiz one/ }).click();

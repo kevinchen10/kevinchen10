@@ -111,24 +111,12 @@ export default function TemplateEditor({ testId }: { testId: string }) {
     setError("");
     try {
       const saved = await api.put<Layout>(`/api/tests/${testId}/layout`, toPayload(drafts));
-      // The server makes new question ids on every save. Put the links back on the new ids.
+      // Saved questions keep their ids, so links stay.
       const fresh = saved.questions.map(toDraft);
-      let linkFailed = false;
-      for (let i = 0; i < fresh.length; i++) {
-        const want = drafts[i]?.comparable;
-        if (!want) continue;
-        try {
-          await api.patch(`/api/questions/${fresh[i].id}`, { comparable_question_id: want });
-          fresh[i].comparable = want;
-        } catch {
-          linkFailed = true;
-        }
-      }
       setLayout(saved);
       setDrafts(fresh);
-      setSelected(fresh.find((f, i) => drafts[i]?.key === selected)?.key ?? fresh[0]?.key ?? null);
-      if (linkFailed) setError("Layout saved, but a link to an earlier test could not be kept. Check the links.");
-      else setMsg("Layout saved.");
+      setSelected(fresh[drafts.findIndex((d) => d.key === selected)]?.key ?? fresh[0]?.key ?? null);
+      setMsg("Layout saved.");
     } catch (e) {
       setError(errText(e, "Could not save the layout"));
     } finally {
