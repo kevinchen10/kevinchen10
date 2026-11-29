@@ -5,6 +5,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "@/lib/api";
 
 type Batch = { id: string; kind: string; status: string };
+type Approval = { missing_answers: number | null; missing_pages: number | null };
 
 /** Approve a test when every batch is graded and every answer is final. Export comes after. */
 export default function ApprovePage({ params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +13,7 @@ export default function ApprovePage({ params }: { params: Promise<{ id: string }
   const [test, setTest] = useState<Schemas["TestOut"] | null>(null);
   const [open, setOpen] = useState(0);
   const [batches, setBatches] = useState<Batch[]>([]);
-  const [missing, setMissing] = useState<number | null>(null);
+  const [missing, setMissing] = useState<Approval | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
@@ -29,8 +30,7 @@ export default function ApprovePage({ params }: { params: Promise<{ id: string }
     if (t.status === "approved") {
       // A read. If it fails, the download link still shows.
       try {
-        const a = await api.get<{ missing_answers: number | null }>(`/api/tests/${id}/approval`);
-        setMissing(a.missing_answers);
+        setMissing(await api.get<Approval>(`/api/tests/${id}/approval`));
       } catch {
         setMissing(null);
       }
@@ -46,8 +46,7 @@ export default function ApprovePage({ params }: { params: Promise<{ id: string }
     setBusy(true);
     setError("");
     try {
-      const a = await api.post<{ missing_answers: number }>(`/api/tests/${id}/approve`);
-      setMissing(a.missing_answers);
+      setMissing(await api.post<Approval>(`/api/tests/${id}/approve`));
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not approve. Try again.");
@@ -86,7 +85,16 @@ export default function ApprovePage({ params }: { params: Promise<{ id: string }
       {approved ? (
         <div className="card flex flex-col gap-3" data-testid="approved">
           <p className="font-semibold">Approved</p>
-          {missing ? <p>{`${missing} ${missing === 1 ? "answer was" : "answers were"} not read. They are empty in the file, not zero.`}</p> : null}
+          {missing?.missing_answers ? (
+            <p data-testid="missing-answers">
+              {`${missing.missing_answers} ${missing.missing_answers === 1 ? "answer was" : "answers were"} not read. They are empty in the file, not zero.`}
+            </p>
+          ) : null}
+          {missing?.missing_pages ? (
+            <p data-testid="missing-pages">
+              {`${missing.missing_pages} ${missing.missing_pages === 1 ? "page was" : "pages were"} never scanned. Their questions are empty in the file, not zero.`}
+            </p>
+          ) : null}
           <a href={`/api/tests/${id}/export.csv`} download className="btn w-fit">
             Download CSV
           </a>

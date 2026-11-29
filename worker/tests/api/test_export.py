@@ -263,7 +263,7 @@ def test_missing_answer_is_empty_not_zero(gw):
         c.execute("update scores set points = 1 where answer_id in (select id from answers where copy_id = %s and question_id = %s)",
                   (copy, gw.qid["1"]))
     r = _approve(gw)
-    assert r.status_code == 200 and r.json() == {"id": gw.w.test_id, "status": "approved", "missing_answers": 1}
+    assert r.status_code == 200 and r.json() == {"id": gw.w.test_id, "status": "approved", "missing_answers": 1, "missing_pages": 0}
     rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
         gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv").text))}
     assert (rows[code]["1"], rows[code]["2"], rows[code]["total"]) == ("1", "", "1")
@@ -359,3 +359,30 @@ def test_discard_refuses_key_batch(gw):
         kid = str(c.execute("insert into batches (teacher_id, test_id, kind, status) values (%s, %s, 'key', 'failed') returning id",
                             (tid, gw.w.test_id)).fetchone()["id"])
     assert gw.w.client.post(f"/api/batches/{kid}/discard").status_code == 409
+
+
+def test_never_scanned_page_exports_empty_and_is_counted(db):
+    """B-I3: questions on a page that was never scanned are empty in the CSV, not 0 (R21)."""
+    from scan_world import build_world, scan_pdf
+    w = build_world(db, students=2)
+    r = w.client.post(f"/api/tests/{w.test_id}/batches",
+                      files={"file": ("s.pdf", scan_pdf(w, [0, 1], drop={(1, 2)}), "application/pdf")})
+    assert r.status_code == 200, r.text
+    bid = r.json()["id"]
+    with admin_tx() as c:  # every scanned answer gets 1 final point per part
+        c.execute("insert into scores (teacher_id, answer_id, rubric_part_id, points, source, decision_kind, state) "
+                  "select a.teacher_id, a.id, rp.id, 1, 'teacher', 'computational_correct', 'final' "
+                  "from answers a join copies cp on cp.id = a.copy_id join rubric_parts rp on rp.question_id = a.question_id "
+                  "where cp.test_id = %s", (w.test_id,))
+        c.execute("update batches set status = 'graded' where id = %s", (bid,))
+        c.execute("update tests set status = 'grading' where id = %s", (w.test_id,))
+    r = w.client.post(f"/api/tests/{w.test_id}/approve")
+    assert r.status_code == 200, r.text
+    assert r.json()["missing_pages"] == 1
+    assert w.client.get(f"/api/tests/{w.test_id}/approval").json()["missing_pages"] == 1
+    rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
+        w.client.get(f"/api/tests/{w.test_id}/export.csv").text))}
+    lost = rows[w.students[1]]
+    assert (lost["1"], lost["2"], lost["3"], lost["4"], lost["total"]) == ("1", "1", "", "", "2")
+    full = rows[w.students[0]]
+    assert (full["3"], full["4"], full["total"]) == ("1", "1", "4")

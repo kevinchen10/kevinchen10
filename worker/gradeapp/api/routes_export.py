@@ -7,18 +7,24 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from .. import audit
 from ..export.final_check import answer_check
-from ..export.csv_export import gradebook_csv, safe_filename
+from ..export.csv_export import gradebook_csv, missing_pages, safe_filename
 from .deps import Conn, current_teacher
 from .routes_tests import _load_test
 
 router = APIRouter()
 
 
+def _approved(conn, test_id: UUID) -> dict:
+    """Empty cells in the export: answers with no reading (R21) and pages never scanned."""
+    return {"id": test_id, "status": "approved", "missing_answers": len(answer_check(conn, test_id)[1]),
+            "missing_pages": missing_pages(conn, test_id)}
+
+
 @router.post("/api/tests/{test_id}/approve")
 def approve(conn: Conn, test_id: UUID, teacher_id: UUID = Depends(current_teacher)):
     test = _load_test(conn, test_id, for_update=True)  # lock order: the test row first
     if test["status"] == "approved":
-        return {"id": test_id, "status": "approved", "missing_answers": len(answer_check(conn, test_id)[1])}
+        return _approved(conn, test_id)
     if test["status"] != "grading":
         raise HTTPException(status_code=409, detail="Grade the test first")
     statuses = {r["status"] for r in conn.execute(
@@ -32,20 +38,21 @@ def approve(conn: Conn, test_id: UUID, teacher_id: UUID = Depends(current_teache
     ).fetchone()["n"]
     if n:
         raise HTTPException(status_code=409, detail=f"Open review items: {n}")
-    unfinished, missing = answer_check(conn, test_id)
+    unfinished, _missing = answer_check(conn, test_id)
     if unfinished:
         raise HTTPException(status_code=409, detail=f"Some answers have no final grade: {unfinished}")
     conn.execute("update tests set status = 'approved' where id = %s", (test_id,))
     audit.log(conn, teacher_id, "test", test_id, "status", test["status"], "approved")
-    return {"id": test_id, "status": "approved", "missing_answers": len(missing)}
+    return _approved(conn, test_id)
 
 
 @router.get("/api/tests/{test_id}/approval")
 def approval_info(conn: Conn, test_id: UUID):
     """Read only: the status and how many answers export empty (R21)."""
     test = _load_test(conn, test_id)
-    missing = len(answer_check(conn, test_id)[1]) if test["status"] == "approved" else None
-    return {"id": test_id, "status": test["status"], "missing_answers": missing}
+    if test["status"] == "approved":
+        return _approved(conn, test_id)
+    return {"id": test_id, "status": test["status"], "missing_answers": None, "missing_pages": None}
 
 
 @router.get("/api/tests/{test_id}/export.csv")
