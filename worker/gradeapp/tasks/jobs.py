@@ -6,8 +6,10 @@ from typing import Any
 from uuid import UUID
 
 import psycopg
+from celery.schedules import crontab
 from psycopg.types.json import Jsonb
 
+from .. import retention
 from ..auth import new_student_code
 from ..config import get_settings
 from ..db.conn import teacher_tx
@@ -179,3 +181,14 @@ def grade_batch_job(batch_id: str, teacher_id: str) -> str:
         log.exception("Grading of batch %s failed", bid)
         _mark_grading_failed(tid, bid, token, e.__class__.__name__)
         return "ready"
+
+
+@celery.task(name="gradeapp.delete_old_scans")
+def delete_old_scans() -> dict:
+    """Daily job. Delete old scan images and uploads, and files that no row refers to."""
+    return retention.delete_old_scans(get_store())
+
+
+celery.conf.beat_schedule = {
+    "delete-old-scans": {"task": "gradeapp.delete_old_scans", "schedule": crontab(hour=3, minute=17)},
+}
