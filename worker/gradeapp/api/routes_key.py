@@ -92,7 +92,7 @@ def get_key(test_id: UUID, conn=Depends(tx)):
         "from crops c join pages p on p.id = c.page_id and p.flag = 'ok' "
         "join batches b on b.id = p.batch_id and b.kind = 'key' "
         "join template_boxes tb on tb.id = c.template_box_id "
-        "where b.test_id = %s and tb.box_type in ('final', 'work') "
+        "where b.test_id = %s and tb.box_type in ('final', 'work', 'mc') "
         "order by tb.question_id, tb.box_type, b.created_at desc, p.page_index desc",
         (test_id,),
     ).fetchall()
@@ -114,6 +114,7 @@ def get_key(test_id: UUID, conn=Depends(tx)):
             "notes": q["teacher_notes"],
             "final_crop_id": by.get((q["id"], "final")),
             "work_crop_id": by.get((q["id"], "work")),
+            "mc_crop_id": by.get((q["id"], "mc")),
             "teacher_edited": q["teacher_edited"],
         }
         for q in rows

@@ -60,7 +60,13 @@ export default function KeyQuestion({
       </h3>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          {mc && <p className="text-ink-muted">The answer comes from the filled bubble on the key scan.</p>}
+          {row.mc_crop_id && (
+            <figure className="flex flex-col gap-1">
+              <figcaption className="text-sm text-ink-muted">Answer bubbles</figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/crops/${row.mc_crop_id}.png`} alt="Bubbles crop" className="max-w-full rounded-sm border border-line" />
+            </figure>
+          )}
           {row.final_crop_id && (
             <figure className="flex flex-col gap-1">
               <figcaption className="text-sm text-ink-muted">Final answer box</figcaption>

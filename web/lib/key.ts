@@ -11,6 +11,7 @@ export type KeyRow = {
   notes: string | null;
   final_crop_id: string | null;
   work_crop_id: string | null;
+  mc_crop_id: string | null;
   teacher_edited: boolean;
 };
 

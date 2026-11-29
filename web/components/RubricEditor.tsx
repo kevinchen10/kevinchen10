@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { num, total, type PartRow, type Skill } from "@/lib/key";
 import SkillPicker from "./SkillPicker";
@@ -32,15 +32,30 @@ export default function RubricEditor({
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [stale, setStale] = useState(false);
 
   const load = useCallback(async () => {
     const parts = await api.get<PartRow[]>(`/api/questions/${questionId}/rubric-parts`);
     setRows(parts.map(toRow));
+    setDirty(false);
+    setStale(false);
   }, [questionId]);
+
+  const first = useRef(true);
+  const dirtyNow = useRef(false);
+  useEffect(() => {
+    dirtyNow.current = dirty;
+  }, [dirty]);
 
   useEffect(() => {
     // Load again when the key page changes the parts (for example a points split).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // Edits that are not saved stay: the teacher chooses to reload.
+    if (!first.current && dirtyNow.current) {
+      setStale(true);
+      return;
+    }
+    first.current = false;
     load().catch(() => setError("Could not load the parts"));
   }, [load, version]);
 
@@ -55,6 +70,7 @@ export default function RubricEditor({
 
   const edit = (i: number, patch: Partial<Row>) => {
     setSaved(false);
+    setDirty(true);
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   };
 
@@ -75,6 +91,8 @@ export default function RubricEditor({
       }));
       const out = await api.put<PartRow[]>(`/api/questions/${questionId}/rubric-parts`, body);
       setRows(out.map(toRow));
+      setDirty(false);
+      setStale(false);
       setSaved(true);
       onSaved();
     } catch (e) {
@@ -99,6 +117,7 @@ export default function RubricEditor({
             value={points}
             onChange={(e) => {
               setSaved(false);
+              setDirty(true);
               setPoints(e.target.value);
             }}
           />
@@ -148,6 +167,7 @@ export default function RubricEditor({
               disabled={rows.length < 2}
               onClick={() => {
                 setSaved(false);
+                setDirty(true);
                 setRows((rs) => rs.filter((_, j) => j !== i));
               }}
             >
@@ -162,6 +182,7 @@ export default function RubricEditor({
           className="btn-quiet"
           onClick={() => {
             setSaved(false);
+            setDirty(true);
             setRows((rs) => [...rs, { name: "", points: "0", skill_id: null, kind: "" }]);
           }}
         >
@@ -171,6 +192,14 @@ export default function RubricEditor({
           Save parts
         </button>
       </div>
+      {stale && (
+        <p role="status" className="flex flex-wrap items-center gap-2">
+          This question changed on the server. Reload?
+          <button type="button" className="btn-quiet" onClick={() => load().catch(() => setError("Could not load the parts"))}>
+            Reload
+          </button>
+        </p>
+      )}
       {saved && <p role="status">Parts saved</p>}
       {error && <p role="alert" className="text-danger">{error}</p>}
     </section>

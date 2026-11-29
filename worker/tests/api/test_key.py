@@ -65,6 +65,8 @@ def test_key_scan_fills_key_and_crops(world):
     assert all(not q["teacher_edited"] for q in k.values())
     assert k["2"]["final_crop_id"] and k["2"]["work_crop_id"]
     assert k["1"]["final_crop_id"] is None  # a multiple-choice question has no final box
+    assert k["1"]["mc_crop_id"] and k["2"]["mc_crop_id"] is None
+    assert w.client.get(f"/api/crops/{k['1']['mc_crop_id']}.png").status_code == 200
     r = w.client.get(f"/api/crops/{k['2']['final_crop_id']}.png")
     assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
 

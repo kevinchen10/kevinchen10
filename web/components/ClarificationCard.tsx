@@ -62,12 +62,14 @@ export default function ClarificationCard({
   clar,
   question,
   skills,
+  overridesDefault,
   onSkillAdded,
   onAnswered,
 }: {
   clar: Clarification;
   question: KeyRow | undefined;
   skills: Skill[];
+  overridesDefault: boolean;
   onSkillAdded: (s: Skill) => void;
   onAnswered: () => void;
 }) {
@@ -95,8 +97,12 @@ export default function ClarificationCard({
       const out = await api.post<Clarification>(`/api/clarifications/${clar.id}/answer`, body);
       let override = false;
       if (out.rule_id) {
-        const rules = await api.get<Rule[]>("/api/rules");
-        override = rules.find((r) => r.id === out.rule_id)?.overrides_default ?? false;
+        try {
+          const rules = await api.get<Rule[]>("/api/rules");
+          override = rules.find((r) => r.id === out.rule_id)?.overrides_default ?? false;
+        } catch {
+          override = false; // unknown: the page shows the notice after the next load
+        }
       }
       setResult({ override, scope: SCOPE_LABEL[scope] });
       onAnswered();
@@ -278,7 +284,7 @@ export default function ClarificationCard({
         <div className="flex flex-col gap-1">
           <p role="status">{result ? "Saved" : "Answered"}</p>
           {result && isRule && <p className="text-ink-muted">Applies to: {result.scope}</p>}
-          {result?.override && <p className="font-medium">This question rule overrides your default</p>}
+          {(result?.override || overridesDefault) && <p className="font-medium">This question rule overrides your default</p>}
         </div>
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}

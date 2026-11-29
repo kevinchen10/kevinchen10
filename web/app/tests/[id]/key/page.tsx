@@ -19,7 +19,8 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
   const [rows, setRows] = useState<KeyRow[]>([]);
   const [clars, setClars] = useState<Clarification[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [version, setVersion] = useState(0); // rubric editors load again when it changes
+  const [versions, setVersions] = useState<Record<string, number>>({}); // one editor loads again when its number changes
+  const [overrides, setOverrides] = useState<Set<string>>(new Set());
   const [scans, setScans] = useState(0); // question cards start again after a new key scan
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
@@ -28,7 +29,7 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
   const [notReady, setNotReady] = useState("");
 
   const refresh = useCallback(
-    async (opts: { ask: boolean; parts?: boolean }) => {
+    async (opts: { ask: boolean }) => {
       const [t, key, sk] = await Promise.all([
         api.get<TestRow>(`/api/tests/${id}`),
         api.get<KeyRow[]>(`/api/tests/${id}/key`),
@@ -43,8 +44,9 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
       setRows(key);
       setSkills(sk);
       setClars(list);
+      const rules = await api.get<{ id: string; overrides_default: boolean }[]>("/api/rules").catch(() => []);
+      setOverrides(new Set(rules.filter((r) => r.overrides_default).map((r) => r.id)));
       setReady(t.status === "ready");
-      if (opts.parts) setVersion((v) => v + 1);
     },
     [id],
   );
@@ -55,10 +57,11 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
   }, [refresh]);
 
   // The key page calls this after a change: the questions the app asks can change too.
-  const changed = useCallback((parts: boolean) => {
+  const changed = useCallback((partsOf?: string | null) => {
     setNotReady("");
     setReasons([]);
-    refresh({ ask: true, parts }).catch((e) => setError(errText(e, "Could not update the page")));
+    if (partsOf) setVersions((v) => ({ ...v, [partsOf]: (v[partsOf] ?? 0) + 1 }));
+    refresh({ ask: true }).catch((e) => setError(errText(e, "Could not update the page")));
   }, [refresh]);
 
   async function uploadKey(e: React.FormEvent<HTMLFormElement>) {
@@ -73,7 +76,7 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
         b = await api.get<BatchRow>(`/api/batches/${b.id}`);
       }
       if (b.status !== "ready") setError(`The key scan could not be read (${b.status}). Check the scan and try again.`);
-      await refresh({ ask: true, parts: true });
+      await refresh({ ask: true });
       setScans((n) => n + 1);
     } catch (err) {
       setError(errText(err, "Could not upload the key scan"));
@@ -131,7 +134,7 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
       <section className="flex flex-col gap-4" aria-labelledby="questions-h">
         <h2 id="questions-h" className="text-lg font-semibold">Questions</h2>
         {rows.map((r) => (
-          <KeyQuestion key={`${r.question_id}-${scans}`} row={r} skills={skills} version={version} onSkillAdded={(s) => setSkills((l) => [...l, s])} onChanged={() => changed(false)} />
+          <KeyQuestion key={`${r.question_id}-${scans}`} row={r} skills={skills} version={versions[r.question_id] ?? 0} onSkillAdded={(s) => setSkills((l) => [...l, s])} onChanged={() => changed()} />
         ))}
         {rows.length === 0 && <p>This test has no questions.</p>}
       </section>
@@ -145,8 +148,9 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
               clar={c}
               question={questionOf(c.question_id)}
               skills={skills}
+              overridesDefault={c.rule_id !== null && overrides.has(c.rule_id)}
               onSkillAdded={(s) => setSkills((l) => [...l, s])}
-              onAnswered={() => changed(true)}
+              onAnswered={() => changed(c.topic === "skill_tag" || c.topic === "points_split" ? c.question_id : null)}
             />
           ))}
         </section>

@@ -34,6 +34,7 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
 
   // Each question shows its crops next to the reading.
   const q2 = page.getByTestId("key-q-2");
+  await expect(page.getByTestId("key-q-1").getByRole("img", { name: "Bubbles crop" })).toBeVisible();
   await expect(q2.getByRole("img", { name: "Final answer crop" })).toBeVisible();
   await expect(q2.getByRole("img", { name: "Work crop" })).toBeVisible();
   await expect(q2.getByLabel("Correct answer")).toHaveValue("x=6");
@@ -82,6 +83,8 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await eq.getByLabel("Apply to").selectOption({ label: "This test" });
   await eq.getByRole("button", { name: "Save answer" }).click();
   await expect(eq.getByText("This question rule overrides your default")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("clar-equivalent_forms").getByText("This question rule overrides your default")).toBeVisible();
 
   // Default scope is the one the app asked for. Units: structured fields.
   const units = page.getByTestId("clar-units");
@@ -101,6 +104,8 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await nowork.getByRole("button", { name: "Save answer" }).click();
   await expect(nowork.getByText("Saved")).toBeVisible();
 
+  // Unsaved edits of Q2 stay when a card for another question is answered.
+  await r2.getByLabel("Part 1 name").fill("Unsaved edit");
   // Split Q3 into two parts (points split), then tag skills.
   const split = page.getByTestId("clar-points_split-3");
   await split.getByLabel("Part 1 name").fill("Set up the rate");
@@ -109,6 +114,10 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await split.getByLabel("Part 2 points").fill("1");
   await split.getByRole("button", { name: "Save answer" }).click();
   await expect(page.getByTestId("rubric-3").getByLabel("Part 2 name")).toHaveValue("Multiply the fractions");
+  await expect(r2.getByLabel("Part 1 name")).toHaveValue("Unsaved edit");
+  await r2.getByLabel("Part 1 name").fill("Distribute the negative");
+  await r2.getByRole("button", { name: "Save parts" }).click();
+  await expect(r2.getByText("Parts saved")).toBeVisible();
 
   // Q2 was split in the rubric editor, so its split question is gone. Answer what is left.
   await expect(page.getByTestId("clar-points_split-2")).toHaveCount(0);
@@ -153,4 +162,10 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   // Grade.
   await page.getByRole("button", { name: "Grade" }).click();
   await expect(page.getByTestId("batch-status")).toContainText("graded", { timeout: 120_000 });
+
+  // Grading a graded batch again shows the new status and warns first.
+  await expect(page.getByText("Grading again runs grading")).toBeVisible();
+  await page.getByRole("button", { name: "Grade again" }).click();
+  await expect(page.getByTestId("batch-status")).toContainText("graded");
+  await expect(page.getByRole("button", { name: "Grade again" })).toBeEnabled();
 });
