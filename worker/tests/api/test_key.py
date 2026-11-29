@@ -295,3 +295,37 @@ def test_generate_guards_status_and_reopens(db):
         c.execute("update tests set status = 'grading' where id = %s", (w.test_id,))
     r = w.client.post(f"/api/tests/{w.test_id}/clarifications/generate")
     assert r.status_code == 409
+
+
+def _open(w):
+    return [x for x in w.client.get(f"/api/tests/{w.test_id}/clarifications").json() if x["status"] == "open"]
+
+
+def test_key_scan_makes_the_cards_without_a_generate_call(db):
+    """M-b: a background key scan leaves the test in key_review with its cards already listed."""
+    w = scanned_world(db)
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "key_review"
+    topics = {c["topic"] for c in _open(w)}  # GET only: no POST generate
+    assert {"skill_tag", "points_split", "no_work", "equivalent_forms", "mc_marks"} <= topics
+
+
+def test_rule_changes_update_the_cards_of_a_test_in_key_review(db):
+    w = scanned_world(db)
+    assert any(c["topic"] == "no_work" for c in _open(w))
+    r = w.client.post("/api/rules", json={"scope": "teacher", "kind": "no_work", "fields": TEACHER_FIELDS["no_work"]})
+    assert r.status_code == 200, r.text
+    assert not any(c["topic"] == "no_work" for c in _open(w))  # create closes the card
+    r = w.client.patch(f"/api/rules/{r.json()['id']}", json={"active": False})
+    assert r.status_code == 200, r.text
+    assert any(c["topic"] == "no_work" for c in _open(w))  # deactivate asks again
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "key_review"
+
+
+def test_rule_change_leaves_a_ready_key_alone(db):
+    w = scanned_world(db)
+    answer_all(w)
+    assert w.client.post(f"/api/tests/{w.test_id}/ready").status_code == 200
+    rule = next(x for x in w.client.get("/api/rules").json() if x["kind"] == "no_work")
+    w.client.patch(f"/api/rules/{rule['id']}", json={"active": False})
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "ready"
+    assert not _open(w)

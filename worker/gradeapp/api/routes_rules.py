@@ -13,6 +13,7 @@ from .. import audit
 from ..rules import repo
 from ..rules.models import RuleRecord
 from ..rules.resolve import resolve
+from ..rules.sync import sync_key_review_tests
 from .deps import Conn, current_teacher
 
 router = APIRouter()
@@ -123,6 +124,7 @@ def create_rule(conn: Conn, body: RuleIn, actor: UUID = Depends(current_teacher)
     with rule_error():
         rule = repo.create_rule(conn, body.scope, body.scope_ref, body.kind, body.fields, body.text, body.source_example)
     audit.log(conn, actor, "rule", UUID(rule.id), "created", None, _snapshot(rule))
+    sync_key_review_tests(conn, actor)  # cards of a test in key review follow the rule (M-b)
     rules = repo.list_rules(conn)
     qs, tests = _contexts(conn)
     return _out(rule, rules, qs, tests)
@@ -142,6 +144,7 @@ def patch_rule(conn: Conn, rule_id: UUID, body: RulePatch, actor: UUID = Depends
         after = _snapshot(new)[field]
         if before != after:
             audit.log(conn, actor, "rule", rule_id, field, before, after)
+    sync_key_review_tests(conn, actor)
     rules = repo.list_rules(conn)
     qs, tests = _contexts(conn)
     return _out(new, rules, qs, tests)

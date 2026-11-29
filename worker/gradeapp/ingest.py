@@ -13,6 +13,7 @@ from . import audit
 from .ingest_answers import ReadContext, decode_png, finish_key, read_page_boxes
 from .printing.render import parse_qr_payload
 from .readers.base import ReaderSet
+from .rules.sync import sync_clarifications
 from .scanning.align import align_page
 from .scanning.checks import PageInfo, page_flags
 from .scanning.crop import to_png
@@ -204,6 +205,8 @@ def ingest_batch(
         if status in KEY_OPEN:  # a key marked ready (or later) is not changed by a late scan
             finish_key(ctx)
         conn.execute("update tests set status = 'key_review' where id = %s and status = 'printed'", (test["id"],))
+        if status in KEY_OPEN:  # the key page lists the cards at once (M-b)
+            sync_clarifications(conn, test, "system")
     recompute_counts(conn, batch_id)
     done_row = conn.execute(
         "update batches set status = 'ready' where id = %s and status = 'processing' and claimed_at = %s returning id",
@@ -247,5 +250,8 @@ def use_page(
     read_page_boxes(ctx, page_id, page["copy_id"], page["page_number"], decode_png(store.get(page["scan_image_file"])))
     if batch["kind"] == "key":
         finish_key(ctx, actor=actor)
+        test = conn.execute("select id, class_id, status from tests where id = %s", (batch["test_id"],)).fetchone()
+        if test["status"] == "key_review":
+            sync_clarifications(conn, test, actor)
     for b in touched:
         recompute_counts(conn, b)
