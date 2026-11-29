@@ -1,9 +1,15 @@
+import sys
 import uuid
+from pathlib import Path
 
 import psycopg
 import pytest
 
-from gradeapp.config import get_settings
+sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
+
+from make_fixtures import make_question_pdf  # noqa: E402
+
+from gradeapp.config import get_settings  # noqa: E402
 
 ADMIN_URL = "postgresql://gradeapp:gradeapp@localhost:5432/gradeapp_test"
 APP_URL = "postgresql://gradeapp_app:gradeapp_app@localhost:5432/gradeapp_test"
@@ -102,3 +108,8 @@ def client_a(make_client):
 @pytest.fixture
 def client_b(make_client):
     return make_client("b")
+
+
+@pytest.fixture
+def question_pdf() -> bytes:
+    return make_question_pdf()
