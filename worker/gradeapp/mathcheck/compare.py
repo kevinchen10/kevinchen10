@@ -7,6 +7,7 @@ from functools import lru_cache
 import pint
 import sympy
 
+from gradeapp.mathcheck import sandbox
 from gradeapp.mathcheck.parse import (
     MathParseError,
     has_decimal,
@@ -86,7 +87,15 @@ def _parse_with_unit(latex: str) -> tuple[sympy.Expr, sympy.Expr, str | None, st
 
 
 def standard_form(latex: str) -> StandardForm:
-    """Raises MathParseError when the number part does not parse (and only that)."""
+    """Standard form of an answer. Raises MathParseError (only that) when it cannot be built.
+
+    The SymPy work runs in a helper process with a time limit.
+    """
+    return StandardForm(**sandbox.call("standard_form", latex=latex))
+
+
+def standard_form_local(latex: str) -> StandardForm:
+    """Same as `standard_form`, in this process. Used by the helper process."""
     try:
         return _standard_form(latex)
     except MathParseError:
@@ -115,6 +124,14 @@ def readings_agree(a: str | None, b: str | None) -> bool:
     """Do two readings mean the same math and the same unit? False on any parse error."""
     if a is None or b is None:
         return False
+    try:
+        return bool(sandbox.call("agree", a=a, b=b)["agree"])
+    except MathParseError:
+        return False
+
+
+def readings_agree_local(a: str, b: str) -> bool:
+    """Same as `readings_agree`, in this process. Used by the helper process."""
     try:
         _, ea, ua, _ = _parse_with_unit(a)
         _, eb, ub, _ = _parse_with_unit(b)

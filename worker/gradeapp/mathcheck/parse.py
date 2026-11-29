@@ -121,14 +121,13 @@ def _plain_symbols(expr: sympy.Basic, pi_used: bool) -> sympy.Basic:
 
 _BIG_INT = re.compile(r"\d{16,}")
 _MIXED = re.compile(r"(?<![\w^.{}_\\])(\d+)\s*(\\frac\s*\{\d+\}\s*\{\d+\})")
-_TOKEN = re.compile(r"\d+|[A-Za-z]|\\[A-Za-z]+")
-_INT_FRACTION = re.compile(r"^-?\s*(?:\\frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}|(\d+)\s*/\s*(\d+))$")
-_MAX_CARETS = 3
+_EXP_TOKEN = re.compile(r"-?(?:\d+|[A-Za-z]|\\[A-Za-z]+)")
+_MAX_CARETS = 8
 _MAX_EXPONENT = 100
 
 
-def _exponent_group(s: str, i: int) -> str:
-    """Text of the exponent after the `^` at index i (braced group or one token)."""
+def _exponent_group(s: str, i: int) -> tuple[str, int]:
+    """Text of the exponent after the `^` at index i, and the index just after it."""
     j = i + 1
     while j < len(s) and s[j] == " ":
         j += 1
@@ -136,30 +135,13 @@ def _exponent_group(s: str, i: int) -> str:
         grp = _braced(s, j)
         if grp is None:
             raise MathParseError("unbalanced braces")
-        return grp[0]
-    m = re.compile(r"-?(?:\d+|[A-Za-z]|\\[A-Za-z]+)").match(s, j)
-    return m.group(0) if m else ""
-
-
-def _check_exponent(exp: str) -> None:
-    exp = exp.strip()
-    if "^" in exp:
-        raise MathParseError("power inside an exponent")
-    frac = _INT_FRACTION.match(exp)
-    if frac:
-        nums = [int(g) for g in frac.groups() if g is not None]
-        if any(n > _MAX_EXPONENT for n in nums):
-            raise MathParseError("exponent is too large")
-        return
-    ints = re.findall(r"\d+", exp)
-    if len(ints) > 1 or any(int(n) > _MAX_EXPONENT for n in ints):
-        raise MathParseError("exponent is too complex or too large")
-    if len(_TOKEN.findall(exp)) > 3:
-        raise MathParseError("exponent is too long")
+        return grp
+    m = _EXP_TOKEN.match(s, j)
+    return (m.group(0), m.end()) if m else ("", j)
 
 
 def _check_size(s: str) -> None:
-    """Reject input that would make SymPy slow or huge. High-school answers never need it."""
+    """Cheap input checks. The time limit in the sandbox is the real guard."""
     if _BIG_INT.search(s):
         raise MathParseError("number is too large")
     if "!" in s or r"\binom" in s:
@@ -167,20 +149,13 @@ def _check_size(s: str) -> None:
     if s.count("^") > _MAX_CARETS:
         raise MathParseError("too many powers")
     for i, c in enumerate(s):
-        if c == "^":
-            _check_exponent(_exponent_group(s, i))
-    # A power of a group that holds a power, such as (9^{100})^{100}, grows too fast.
-    pairs = {")": "(", "}": "{"}
-    stack: list[tuple[str, int]] = []
-    for i, c in enumerate(s):
-        if c in "({":
-            stack.append((c, i))
-        elif c in pairs and stack and stack[-1][0] == pairs[c]:
-            _o, start = stack.pop()
-            if "^" in s[start:i] and s[i + 1 : i + 3].lstrip().startswith("^"):
-                raise MathParseError("power of a power")
-            if "^" in s[start:i] and s[i + 1 :].lstrip().startswith("^"):
-                raise MathParseError("power of a power")
+        if c != "^":
+            continue
+        exp, end = _exponent_group(s, i)
+        if any(int(n) > _MAX_EXPONENT for n in re.findall(r"\d+", exp)):
+            raise MathParseError("exponent is too large")
+        if s[end:].lstrip().startswith("^"):
+            raise MathParseError("chained powers need braces")
 
 
 def parse_math(latex: str) -> sympy.Expr:

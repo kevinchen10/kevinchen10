@@ -113,17 +113,18 @@ def test_standard_form_parse_error():
 
 
 @pytest.mark.parametrize("bad", [
-    "10^{10^{10}}", r"(((9^{100})^{100})^{100})^{100}", r"2^{100\cdot100\cdot100\cdot100}", r"(9^{100})^{100}", r"{9^{100}}^{100}", "20!", r"\binom{5}{2}", "x^2+x^3+x^4+x^5", "2^{2x^2}", r"2^{\frac{1}{1000}}", r"2^{100+100}", "2^{1000000}", "2^{101}", "123456789012345678", "2^{-101}",
+    "10^{10^{10}}", "9^{99}^{99}", "9^{9}^{9}^{9}", "x^2^2", r"(((9^{100})^{100})^{100})^{100}", r"2^{100\cdot100\cdot100\cdot100}", r"(9^{100})^{100}", r"{9^{100}}^{100}", "20!", r"\binom{5}{2}", r"2^{\frac{1}{1000}}", r"2^{100+100}", "2^{1000000}", "2^{101}", "123456789012345678", "2^{-101}",
     r"\frac{1}{0}", r"\infty", r"\sqrt{-1}", r"\frac{1}{0}+x",
 ])
-def test_dangerous_or_non_finite_input_rejected_fast(bad):
+def test_dangerous_or_non_finite_input_rejected_fast(bad, monkeypatch):
     from gradeapp.mathcheck.compare import readings_agree
 
+    monkeypatch.setenv("MATH_TIMEOUT_S", "1")
     t0 = time.monotonic()
     with pytest.raises(MathParseError):
         standard_form(bad)
+    assert time.monotonic() - t0 < 5
     assert readings_agree(bad, bad) is False
-    assert time.monotonic() - t0 < 2
 
 
 def test_reasonable_powers_still_parse():
@@ -150,3 +151,24 @@ def test_mixed_number_with_variable():
 def test_big_result_rejected():
     with pytest.raises(MathParseError):
         parse_math("9^{20}\\cdot 9^{20}")
+
+
+def test_shape_rules_allow_ordinary_answers():
+    n = sympy.Symbol("n")
+    assert parse_math("(x^2)^3") == x**6
+    assert parse_math("(2x^2)^3") == 8 * x**6
+    assert parse_math("(x^2+1)^2") == (x**2 + 1) ** 2
+    assert parse_math("{2^3}^2") == 64
+    assert parse_math("2^{2n+1}") == 2 ** (2 * n + 1)
+    assert parse_math("x^2+x^3+x^4+x^5") == x**2 + x**3 + x**4 + x**5
+
+
+def test_chained_power_without_braces_rejected():
+    for bad in ["x^{2}^{2}", "2^3^2"]:
+        with pytest.raises(MathParseError):
+            parse_math(bad)
+
+
+def test_standard_form_answers_in_helper():
+    assert standard_form("(x^2)^3").key == standard_form("x^6").key
+    assert standard_form("2^{2n+1}").value is None
