@@ -48,7 +48,7 @@ def approve(conn: Conn, test_id: UUID, teacher_id: UUID = Depends(current_teache
 
 @router.get("/api/tests/{test_id}/approval")
 def approval_info(conn: Conn, test_id: UUID):
-    """Read only: the status and how many answers export empty (R21)."""
+    """Read only: the status. After approval, how many answers (R21) and pages export empty."""
     test = _load_test(conn, test_id)
     if test["status"] == "approved":
         return _approved(conn, test_id)

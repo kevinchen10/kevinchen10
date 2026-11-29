@@ -9,7 +9,8 @@
     "gen:api": "../worker/.venv/bin/python -m gradeapp.api.dump_openapi > openapi.json && openapi-typescript openapi.json -o lib/api-types.ts",
     "typecheck": "tsc --noEmit",
     "lint:theme": "node scripts/lint-theme.mjs",
-    "lint": "eslint . && npm run lint:theme",
+    "lint:api": "npm run -s gen:api >/dev/null && git diff --exit-code -- lib/api-types.ts",
+    "lint": "eslint . && npm run lint:theme && npm run lint:api",
     "e2e": "playwright test --trace off"
   },
   "dependencies": {

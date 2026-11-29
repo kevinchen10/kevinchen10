@@ -208,7 +208,8 @@ export interface paths {
         put?: never;
         /**
          * Retry Batch
-         * @description Start a failed batch again, or one stuck in processing for 30 minutes.
+         * @description Start a failed batch again, one stuck in processing for 30 minutes, or an upload
+         *     that no job took within 10 minutes (the queue lost it).
          */
         post: operations["retry_batch_api_batches__batch_id__retry_post"];
         delete?: never;
@@ -623,6 +624,26 @@ export interface paths {
          * @description Set the date the test was given. Allowed at any status: it changes no grade.
          */
         patch: operations["patch_test_api_tests__test_id__patch"];
+        trace?: never;
+    };
+    "/api/tests/{test_id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approval Info
+         * @description Read only: the status. After approval, how many answers (R21) and pages export empty.
+         */
+        get: operations["approval_info_api_tests__test_id__approval_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/tests/{test_id}/approve": {
@@ -2651,6 +2672,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approval_info_api_tests__test_id__approval_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
