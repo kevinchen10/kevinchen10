@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { markExported, type Need } from "@/lib/today";
+import type { Need } from "@/lib/today";
 
 function Row({ n, onExport }: { n: Need; onExport: (id: string) => void }) {
   let title = "";
@@ -50,7 +50,7 @@ export default function NeedsYou({ needs, onExport }: { needs: Need[]; onExport:
       <h2 id="needs-h" className="mb-2 text-sm font-semibold text-ink-muted">Needs you</h2>
       <ul className="border-t border-line">
         {needs.map((n) => (
-          <Row key={`${n.kind}-${n.test_id}`} n={n} onExport={(id) => { markExported(id); onExport(id); }} />
+          <Row key={`${n.kind}-${n.test_id}`} n={n} onExport={onExport} />
         ))}
       </ul>
     </section>

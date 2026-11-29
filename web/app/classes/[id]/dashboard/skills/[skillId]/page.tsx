@@ -16,7 +16,7 @@ function Body({ id, skillId }: { id: string; skillId: string }) {
   const errors = useLoad<ErrorPattern[]>(`${base}/errors${filterQuery({ ...f, skillId })}`);
   const today = useLoad<Today>(`/api/classes/${id}/today`);
   const tests = useLoad<TestRow[]>(`/api/classes/${id}/tests`);
-  const failed = overview.error || d.error;
+  const failed = overview.error || d.error || today.error;
   if (failed) return <p role="alert" className="text-danger">{failed}</p>;
   if (!overview.data || !d.data || !today.data) return <p>Loading</p>;
   const skill = overview.data.skills.find((s) => s.skill_id === skillId);

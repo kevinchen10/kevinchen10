@@ -37,25 +37,18 @@ test("today: needs-you rows, skill numbers, no matrix, click a skill, the grid i
   const dn = kpis.filter({ hasText: "Distributing a negative" });
   await expect(dn.getByTestId("skill-number")).toHaveText(/^\d+\/\d+$/);
   await expect(dn.getByRole("img")).toHaveAccessibleName(/Met \d+, Developing \d+, Review \d+/);
-  // A comparison shows exactly where the API sends growth (comparable questions); the rest say History.
-  const today = (await (await page.request.get(`/api/classes/${demo.classId}/today`)).json()) as {
-    skills: { skill_id: string; tests: number; growth: { from_pct: number; to_pct: number } | null }[];
-  };
-  const skills = (await (await page.request.get(`/api/classes/${demo.classId}/dashboard/skills`)).json()) as { skills: { skill_id: string; name: string }[] };
-  const nameOf = (id: string) => skills.skills.find((x) => x.skill_id === id)!.name;
-  const withGrowth = today.skills.filter((n) => n.growth);
-  expect(withGrowth.map((n) => nameOf(n.skill_id)), "the demo links Distributing a negative").toContain("Distributing a negative");
-  for (const n of today.skills) {
-    const k = kpis.filter({ hasText: nameOf(n.skill_id) });
-    if (n.growth) {
-      const diff = Math.round(n.growth.to_pct - n.growth.from_pct);
-      await expect(k).toContainText(diff > 0 ? new RegExp(`▲ ${diff} pts since Unit 3`) : diff < 0 ? new RegExp(`▼ ${-diff} pts since Unit 3`) : /No change since Unit 3/);
-      await expect(k).not.toContainText("History");
-    } else {
-      await expect(k).toContainText(/History · \d+ tests?/);
-      await expect(k).not.toContainText(/[▲▼]/);
-    }
+  // A comparison only where the questions are comparable. The demo links two skills; Fractions and Units and rates have history only.
+  for (const name of ["Distributing a negative", "Linear equations"]) {
+    const k = kpis.filter({ hasText: name });
+    await expect(k).toContainText(/(▲|▼) \d+ pts since Unit 3/);
+    await expect(k).not.toContainText("History");
   }
+  for (const name of ["Fractions", "Units and rates"]) {
+    const k = kpis.filter({ hasText: name });
+    await expect(k).toContainText(/History · \d+ tests?/);
+    await expect(k).not.toContainText(/[▲▼]/);
+  }
+  await expect(page.getByText(/[▲▼]/)).toHaveCount(2);
   // The legend is in words.
   const key = page.getByRole("list", { name: "Key" });
   for (const w of ["Met", "Developing", "Review", "Limited evidence", "No evidence"]) await expect(key).toContainText(w);
@@ -74,7 +67,12 @@ test("today: needs-you rows, skill numbers, no matrix, click a skill, the grid i
   expect(download.suggestedFilename()).toMatch(/\.csv$/);
   await expect(page.getByTestId("need-row")).toHaveCount(2);
   await expect(page.getByTestId("today-line")).toHaveText("Two things need you.");
+  // The server recorded the first download: the row stays gone after a reload, and in a new session.
   await page.reload();
+  await expect(page.getByTestId("need-row")).toHaveCount(2);
+  await page.context().clearCookies();
+  await signIn(page, demo.email, DEMO_PASSWORD);
+  await page.goto(`/classes/${demo.classId}/dashboard`);
   await expect(page.getByTestId("need-row")).toHaveCount(2);
 
   // Click a skill: the detail page.
@@ -99,13 +97,10 @@ test("today: needs-you rows, skill numbers, no matrix, click a skill, the grid i
   await noSideScroll(page);
   await touchTargetsOk(page);
 
-  // A skill without comparable questions says so (when the seed has one).
-  const plain = today.skills.find((n) => !n.growth);
-  if (plain) {
-    await page.goBack();
-    await page.getByTestId("skill-kpi").filter({ hasText: nameOf(plain.skill_id) }).click();
-    await expect(page.getByTestId("growth-line")).toContainText("Assessment history only");
-  }
+  // A skill without comparable questions says so.
+  await page.goBack();
+  await page.getByTestId("skill-kpi").filter({ hasText: "Fractions" }).click();
+  await expect(page.getByTestId("growth-line")).toContainText("Assessment history only");
 
   // The grid is one click from the detail page.
   await page.getByRole("link", { name: "Open student × skill grid" }).click();
@@ -150,6 +145,8 @@ test("today: a failed scan batch is a row, and only four rows show", async ({ pa
   await page.goto(`/classes/${seed.class_id}/dashboard`);
   await expect(page.getByTestId("need-row")).toHaveCount(4);
   await expect(page.getByTestId("today-line")).toHaveText("Six things need you.");
+  await expect(page.getByTestId("more-needs")).toContainText("And 2 more.");
+  await expect(page.getByTestId("more-needs").getByRole("link")).toHaveAttribute("href", `/classes/${seed.class_id}`);
   const batch = page.getByTestId("need-row").nth(1);
   await expect(batch).toContainText("A scan batch needs attention");
   await expect(batch.getByRole("link", { name: "Open scans" })).toHaveAttribute("href", `/tests/${seed.test_id}/batches`);

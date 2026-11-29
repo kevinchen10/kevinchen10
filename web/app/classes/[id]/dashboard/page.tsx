@@ -5,7 +5,7 @@ import { use, useEffect, useState } from "react";
 import NeedsYou from "@/components/NeedsYou";
 import StatusBar, { Legend } from "@/components/StatusBar";
 import type { Overview } from "@/lib/dashboard";
-import { comparison, exportedTests, MAX_NEEDS, MAX_SKILLS, todayLine, type Today } from "@/lib/today";
+import { comparison, MAX_NEEDS, MAX_SKILLS, todayLine, type Today } from "@/lib/today";
 import { useLoad } from "@/lib/useLoad";
 
 const dateText = () => new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -15,12 +15,12 @@ export default function ClassToday({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const today = useLoad<Today>(`/api/classes/${id}/today`, "Could not load the class");
   const skills = useLoad<Overview>(`/api/classes/${id}/dashboard/skills`, "Could not load the skills");
+  // The server records the first download. Until the next load, hide the row at once.
   const [exported, setExported] = useState<string[]>([]);
   const [date, setDate] = useState("");
   useEffect(() => {
-    // Both read the browser (the clock and sessionStorage), so they are set after the first render.
+    // The clock is the browser's, so the date is set after the first render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setExported(exportedTests());
     setDate(dateText());
   }, []);
 
@@ -42,6 +42,12 @@ export default function ClassToday({ params }: { params: Promise<{ id: string }>
       </div>
 
       {shown.length > 0 && <NeedsYou needs={shown} onExport={(t) => setExported((e) => [...e, t])} />}
+      {needs.length > shown.length && (
+        <p data-testid="more-needs" className="-mt-4 text-sm text-ink-muted">
+          {`And ${needs.length - shown.length} more. `}
+          <Link href={`/classes/${id}`} className="link">Open the class to see its tests</Link>
+        </p>
+      )}
 
       <section aria-labelledby="skills-h">
         <h2 id="skills-h" className="mb-2 text-sm font-semibold text-ink-muted">Met the target, by skill</h2>
@@ -62,7 +68,14 @@ export default function ClassToday({ params }: { params: Promise<{ id: string }>
                     <span className="text-sm text-ink-muted">{s.name}</span>
                     <span data-testid="skill-number" className="num text-xl font-semibold tracking-tight">{`${s.met}/${s.sufficient}`}</span>
                     <span className="text-xs text-ink-muted">
-                      {c.growth ? <b className={`font-semibold ${c.up ? "text-status-met" : "text-ink"}`}>{c.growth}</b> : c.history}
+                      {c.words === null ? (
+                        c.history
+                      ) : (
+                        <b className="font-semibold text-ink">
+                          {c.arrow && <span className={c.up ? "text-status-met" : "text-ink"}>{c.arrow} </span>}
+                          {c.words}
+                        </b>
+                      )}
                     </span>
                     <StatusBar s={s} />
                   </Link>
