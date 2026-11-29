@@ -22,7 +22,7 @@ def approve(test_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Dep
     if test["status"] != "grading":
         raise HTTPException(status_code=409, detail="Grade the test first")
     statuses = {r["status"] for r in conn.execute(
-        "select status from batches where test_id = %s and kind = 'students'", (test_id,))}
+        "select status from batches where test_id = %s and kind = 'students' and status <> 'discarded'", (test_id,))}
     if statuses & {"uploaded", "processing", "grading"}:
         raise HTTPException(status_code=409, detail="A batch is still being processed")
     if statuses - {"graded"}:

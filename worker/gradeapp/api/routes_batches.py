@@ -153,7 +153,7 @@ def get_batch(batch_id: UUID, conn=Depends(tx)):
             "select c.copy_code, c.student_code from copies c "
             "where c.test_id = %s and not c.is_key and c.student_code is not null "
             "and not exists (select 1 from pages p join batches b on b.id = p.batch_id "
-            "where p.copy_id = c.id and p.flag <> 'ignored' and b.test_id = c.test_id and b.kind = 'students') "
+            "where p.copy_id = c.id and p.flag <> 'ignored' and b.test_id = c.test_id and b.kind = 'students' and b.status <> 'discarded') "
             "order by c.student_code",
             (batch["test_id"],),
         ).fetchall()
@@ -243,6 +243,33 @@ def retry_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
     jobs.run(jobs.ingest_batch_job, str(batch_id), str(teacher_id))  # R20: after the commit
     with teacher_tx(teacher_id) as conn:
         return conn.execute("select id, kind, status from batches where id = %s", (batch_id,)).fetchone()
+
+
+@router.post("/api/batches/{batch_id}/discard")
+def discard_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+    """Drop a failed or stuck batch, so that the test can be approved. Upload the scans again as a new batch."""
+    batch = _load_batch(conn, batch_id)
+    test = _load_test(conn, batch["test_id"], for_update=True)  # lock order: test, then batch
+    if test["status"] == "approved":
+        raise HTTPException(status_code=409, detail="The test is approved")
+    row = conn.execute(
+        "select status, status = 'failed' or (status in ('uploaded', 'processing', 'grading') "
+        "and coalesce(claimed_at, created_at) <= now() - interval '24 hours') as ok "
+        "from batches where id = %s for update",
+        (batch_id,),
+    ).fetchone()
+    if not row["ok"]:
+        raise HTTPException(status_code=409, detail="Only a failed or stuck batch can be discarded")
+    answers = (
+        "select a.id from answers a where exists (select 1 from crops c join pages p on p.id = c.page_id "
+        "join template_boxes tb on tb.id = c.template_box_id where p.batch_id = %s "
+        "and p.copy_id = a.copy_id and tb.question_id = a.question_id)"
+    )
+    conn.execute(f"delete from review_items where status = 'open' and answer_id in ({answers})", (batch_id,))
+    conn.execute(f"delete from scores where source <> 'teacher' and answer_id in ({answers})", (batch_id,))
+    conn.execute("update batches set status = 'discarded' where id = %s", (batch_id,))
+    audit.log(conn, teacher_id, "batch", batch_id, "status", row["status"], "discarded")
+    return {"id": batch_id, "status": "discarded"}
 
 
 @router.get("/api/crops/{crop_id}.png")

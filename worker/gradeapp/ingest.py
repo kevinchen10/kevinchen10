@@ -156,7 +156,7 @@ def ingest_batch(
         (by_id[r["copy_id"]], r["page_number"])
         for r in conn.execute(
             "select p.copy_id, p.page_number from pages p join batches b on b.id = p.batch_id "
-            "where b.test_id = %s and b.kind = %s and b.id <> %s and p.flag = 'ok' and p.copy_id is not null",
+            "where b.test_id = %s and b.kind = %s and b.id <> %s and b.status <> 'discarded' and p.flag = 'ok' and p.copy_id is not null",
             (test["id"], batch["kind"], batch_id),
         )
         if r["copy_id"] in by_id
@@ -228,7 +228,7 @@ def use_page(
         raise ValueError("Page is not a duplicate")
     old = conn.execute(
         "select p.id, p.batch_id from pages p join batches b on b.id = p.batch_id "
-        "where b.test_id = %s and b.kind = %s and p.copy_id = %s and p.page_number = %s and p.flag = 'ok'",
+        "where b.test_id = %s and b.kind = %s and b.status <> 'discarded' and p.copy_id = %s and p.page_number = %s and p.flag = 'ok'",
         (batch["test_id"], batch["kind"], page["copy_id"], page["page_number"]),
     ).fetchall()
     touched = {batch["id"]}

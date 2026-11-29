@@ -12,12 +12,14 @@ select a.copy_id, a.question_id, q.type,
   exists (select 1 from crops c join template_boxes tb on tb.id = c.template_box_id
           join readings r on r.crop_id = c.id
           join pages p on p.id = c.page_id and p.flag = 'ok'
+          join batches b on b.id = p.batch_id and b.status <> 'discarded'
           where p.copy_id = a.copy_id and tb.question_id = a.question_id and tb.box_type = 'final') as has_final_reading
 from answers a
 join copies cp on cp.id = a.copy_id
 join questions q on q.id = a.question_id
 where cp.test_id = %s and not cp.is_key
   and exists (select 1 from crops c join pages p on p.id = c.page_id and p.flag = 'ok'
+              join batches b on b.id = p.batch_id and b.status <> 'discarded'
               join template_boxes tb on tb.id = c.template_box_id
               where p.copy_id = a.copy_id and tb.question_id = a.question_id)
 """

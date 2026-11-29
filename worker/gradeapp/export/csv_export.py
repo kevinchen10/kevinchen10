@@ -43,7 +43,7 @@ def gradebook_csv(conn: psycopg.Connection, test_id: UUID) -> str:
     for c in conn.execute(
         "select c.id, c.student_code, c.absent, "
         "  (select count(*) from pages p join batches b on b.id = p.batch_id "
-        "   where p.copy_id = c.id and p.flag = 'ok' and b.test_id = c.test_id) as ok_pages "
+        "   where p.copy_id = c.id and p.flag = 'ok' and b.test_id = c.test_id and b.status <> 'discarded') as ok_pages "
         "from copies c where c.test_id = %s and not c.is_key and c.student_code is not null",
         (test_id,),
     ):

@@ -47,6 +47,14 @@ def _resolve_all(gw):
     assert _open_items(gw) == []
 
 
+def _scanned_student(c, gw):
+    """A student with a used page and a copy that is not absent. Earlier tests change other students."""
+    return c.execute(
+        "select r.student_code from roster r join copies cp on cp.student_code = r.student_code and cp.test_id = %s "
+        "where not cp.absent and exists (select 1 from pages p where p.copy_id = cp.id and p.flag = 'ok') "
+        "order by r.student_code limit 1", (gw.w.test_id,)).fetchone()["student_code"]
+
+
 def _approve(gw):
     return gw.w.client.post(f"/api/tests/{gw.w.test_id}/approve")
 
@@ -230,8 +238,7 @@ def test_approve_refused_with_non_final_score(gw):
 def test_missing_answer_is_empty_not_zero(gw):
     _resolve_all(gw)
     with admin_tx() as c:
-        code = c.execute("select student_code from roster where class_id = (select class_id from tests where id = %s) "
-                         "order by name, student_code limit 1", (gw.w.test_id,)).fetchone()["student_code"]
+        code = _scanned_student(c, gw)
         copy = c.execute("select id from copies where student_code = %s and test_id = %s", (code, gw.w.test_id)).fetchone()["id"]
         ans = c.execute("select id from answers where copy_id = %s and question_id = %s", (copy, gw.qid["2"])).fetchone()["id"]
         c.execute("delete from readings where crop_id in (select c.id from crops c join template_boxes tb "
@@ -250,8 +257,7 @@ def test_missing_answer_is_empty_not_zero(gw):
 def test_second_copy_without_used_pages_does_not_win(gw):
     _resolve_all(gw)
     with admin_tx() as c:
-        code = c.execute("select student_code from roster where class_id = (select class_id from tests where id = %s) "
-                         "order by name, student_code limit 1", (gw.w.test_id,)).fetchone()["student_code"]
+        code = _scanned_student(c, gw)
         tid = c.execute("select teacher_id from tests where id = %s", (gw.w.test_id,)).fetchone()["teacher_id"]
         # A second copy of the same student: its only page is a rejected duplicate_student page.
         extra = c.execute("insert into copies (teacher_id, test_id, student_code, copy_code) values (%s, %s, %s, 'ZZ-extra') returning id",
@@ -266,3 +272,37 @@ def test_second_copy_without_used_pages_does_not_win(gw):
     rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
         gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv").text))}
     assert Decimal(rows[code]["total"]) == sc and rows[code]["total"] != ""
+
+
+def _extra_batch(gw, status, hours_old=0):
+    with admin_tx() as c:
+        tid = c.execute("select teacher_id from tests where id = %s", (gw.w.test_id,)).fetchone()["teacher_id"]
+        return str(c.execute(
+            "insert into batches (teacher_id, test_id, kind, status, created_at, claimed_at) "
+            "values (%s, %s, 'students', %s, now() - make_interval(hours => %s), now() - make_interval(hours => %s)) returning id",
+            (tid, gw.w.test_id, status, hours_old, hours_old)).fetchone()["id"])
+
+
+def test_discard_failed_batch_unblocks_approve(gw):
+    _resolve_all(gw)
+    bad = _extra_batch(gw, "failed")
+    r = _approve(gw)
+    assert r.status_code == 409 and r.json()["detail"] == "A batch is not graded yet"
+    r = gw.w.client.post(f"/api/batches/{bad}/discard")
+    assert r.status_code == 200 and r.json() == {"id": bad, "status": "discarded"}
+    with admin_tx() as c:
+        aud = c.execute("select new_value from audit_log where what = %s", (f"batch:{bad}.status",)).fetchall()
+    assert [a["new_value"] for a in aud] == ["discarded"]
+    assert _approve(gw).status_code == 200
+    assert gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv").status_code == 200
+
+
+def test_discard_stuck_batch_and_refusals(gw):
+    c = gw.w.client
+    assert c.post(f"/api/batches/{gw.batch_id}/discard").status_code == 409  # graded
+    fresh = _extra_batch(gw, "processing", 1)
+    assert c.post(f"/api/batches/{fresh}/discard").status_code == 409  # still running
+    stuck = _extra_batch(gw, "processing", 25)
+    assert c.post(f"/api/batches/{stuck}/discard").status_code == 200
+    assert c.post(f"/api/batches/{stuck}/discard").status_code == 409  # already discarded
+    assert c.post("/api/batches/00000000-0000-0000-0000-000000000000/discard").status_code == 404
