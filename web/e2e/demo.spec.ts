@@ -149,13 +149,16 @@ test("demo flow: review, approve, export, dashboard", async ({ page }) => {
   await page.goto(classUrl);
   await expect(page.getByTestId("test-list").getByRole("link", { name: new RegExp(`${TEST_3}.*Approved`, "s") })).toBeVisible();
   await page.getByRole("link", { name: "Class dashboard" }).click();
-  await expect(page.getByRole("heading", { name: "Class dashboard" })).toBeVisible();
-  await expect(page.getByTestId("skill-row")).toHaveCount(4);
-  await page.getByTestId("skill-row").filter({ hasText: "Distributing a negative" }).getByRole("link", { name: "Distributing a negative" }).click();
+  // Today: test 3 is approved now, so nothing waits for review. Skills show as numbers.
+  await expect(page.getByTestId("today-line")).toBeVisible();
+  await expect(page.getByTestId("need-row").filter({ hasText: "wait for review" })).toHaveCount(0);
+  await expect(page.getByTestId("skill-kpi")).toHaveCount(4);
+  await page.getByTestId("skill-kpi").filter({ hasText: "Distributing a negative" }).click();
   await expect(page.getByRole("heading", { name: "Distributing a negative", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Students who need review", level: 2 })).toBeVisible();
-  const needs = page.getByTestId("needs-review");
+  await expect(page.getByRole("heading", { name: /^In review \(\d+\)$/, level: 2 })).toBeVisible();
+  const needs = page.getByTestId("review-student");
   expect(await needs.count()).toBeGreaterThan(0);
+  await needs.first().getByText("Show answers").click();
   await expect(needs.first().getByRole("img", { name: /answer crop/i }).first()).toBeVisible();
   await needs.first().getByRole("link").first().click();
   await expect(page.getByRole("heading", { name: "By skill", level: 2 })).toBeVisible();

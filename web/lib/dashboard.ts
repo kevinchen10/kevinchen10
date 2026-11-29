@@ -132,15 +132,15 @@ export const STATUS_WORD: Record<Shown, string> = {
   unrated: "Target not set",
 };
 
-/** Tailwind classes of the swatch. Gray tokens for limited, none and absent. */
+/** Tailwind classes of the swatch. Limited is hatched; none and absent are outlines. */
 export const SWATCH: Record<Shown, string> = {
   met: "bg-status-met",
   developing: "bg-status-developing",
   review: "bg-status-review",
-  limited: "bg-status-limited",
-  none: "bg-status-none",
-  absent: "bg-status-none",
-  unrated: "bg-status-none",
+  limited: "swatch-limited",
+  none: "swatch-none",
+  absent: "swatch-none",
+  unrated: "swatch-none",
 };
 
 export const pct = (x: number | null) => (x === null ? "" : `${x}%`);
