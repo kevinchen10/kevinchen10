@@ -241,23 +241,31 @@ def resolve_page(conn: Conn, batch_id: UUID, body: ResolveIn, teacher_id: UUID =
         ).fetchone()
         if scored:  # R21: grading used the old page
             raise HTTPException(status_code=409, detail="Grading has started for this page")
+        if conn.execute("select scan_image_file from pages where id = %s", (page["id"],)).fetchone()["scan_image_file"] is None:
+            # Retention deleted the page image. The number is the teacher's retention setting.
+            n = conn.execute("select scan_retention_days from teachers where id = %s", (teacher_id,)).fetchone()
+            raise HTTPException(status_code=409, detail=f"This scan was deleted after {n['scan_retention_days']} days")
         use_page(conn, page["id"], get_readers(get_settings()), get_store(), teacher_id)
     return {"page_id": body.page_id, "action": body.action}
 
 
 @router.post("/api/batches/{batch_id}/retry")
 def retry_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
-    """Start a failed batch again, or one stuck in processing for 30 minutes."""
+    """Start a failed batch again, one stuck in processing for 30 minutes, or an upload
+    that no job took within 10 minutes (the queue lost it)."""
     with teacher_tx(teacher_id) as conn:
         _load_batch(conn, batch_id)
         row = conn.execute(
-            "select status, upload_file, claimed_at < now() - interval '30 minutes' as stale "
+            "select status, upload_file, claimed_at < now() - interval '30 minutes' as stale, "
+            "created_at < now() - interval '10 minutes' as lost "
             "from batches where id = %s for update",
             (batch_id,),
         ).fetchone()
         if row["upload_file"] is None:  # retention deleted it
             raise HTTPException(status_code=409, detail="The scan was deleted. Upload it again.")
-        if row["status"] == "failed" or (row["status"] == "processing" and row["stale"]):
+        if row["status"] == "uploaded" and row["lost"]:
+            pass  # still `uploaded`: the job below claims it
+        elif row["status"] == "failed" or (row["status"] == "processing" and row["stale"]):
             conn.execute("update batches set status = 'uploaded' where id = %s", (batch_id,))
         else:
             raise HTTPException(status_code=409, detail="This batch cannot be tried again now")

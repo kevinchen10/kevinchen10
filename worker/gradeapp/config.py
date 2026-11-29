@@ -12,6 +12,9 @@ class ConfigError(Exception):
     """The settings are not valid."""
 
 
+DEV_JWT_SECRET = "dev-secret-change-me"
+
+
 @dataclass(frozen=True)
 class Settings:
     admin_database_url: str
@@ -52,7 +55,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         ),
         redis_url=env.get("REDIS_URL", "redis://localhost:6379/0"),
         data_dir=Path(env.get("DATA_DIR", "./data")),
-        jwt_secret=env.get("JWT_SECRET", "dev-secret-change-me"),
+        jwt_secret=env.get("JWT_SECRET", DEV_JWT_SECRET),
         reader_mode=mode,  # type: ignore[arg-type]
         mathpix_app_id=env.get("MATHPIX_APP_ID") or None,
         mathpix_app_key=env.get("MATHPIX_APP_KEY") or None,
@@ -77,6 +80,8 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         ]
         if missing:
             raise ConfigError(f"READER_MODE=real needs {', '.join(missing)}. Set them and start again.")
+        if s.jwt_secret == DEV_JWT_SECRET:
+            raise ConfigError("READER_MODE=real needs your own JWT_SECRET. Set a long random value and start again.")
     return s
 
 

@@ -422,3 +422,33 @@ def test_late_key_ingest_does_not_change_a_ready_key(db):
     with admin_tx() as c:
         assert c.execute("select correct_answer from questions where test_id = %s and label = '1'",
                          (w.test_id,)).fetchone()["correct_answer"] == "D"
+
+
+def test_use_page_after_retention_is_409(db):
+    """A duplicate page whose image retention deleted cannot be read again."""
+    w = build_world(db, students=1)
+    _batch(w, scan_pdf(w, [0]))
+    second = _batch(w, scan_pdf(w, [0], seed=5))
+    page = second["flags"][0]["page_id"]
+    with admin_tx() as c:
+        c.execute("update pages set scan_image_file = null where id = %s", (page,))
+        c.execute("update teachers set scan_retention_days = 30 where id = (select teacher_id from tests where id = %s)",
+                  (w.test_id,))
+    r = w.client.post(f"/api/batches/{second['id']}/resolve-page", json={"page_id": page, "action": "use"})
+    assert r.status_code == 409 and r.json()["detail"] == "This scan was deleted after 30 days"
+    with admin_tx() as c:  # nothing changed
+        assert c.execute("select flag from pages where id = %s", (page,)).fetchone()["flag"] == "duplicate"
+
+
+def test_retry_picks_up_an_upload_whose_job_was_lost(db):
+    """An `uploaded` batch that no job took within 10 minutes can be tried again."""
+    w = build_world(db, students=1)
+    bid = _upload(w, scan_pdf(w, [0])).json()["id"]
+    with admin_tx() as c:
+        c.execute("delete from pages where batch_id = %s", (bid,))
+        c.execute("update batches set status = 'uploaded', claimed_at = null, created_at = now() where id = %s", (bid,))
+    assert w.client.post(f"/api/batches/{bid}/retry").status_code == 409  # the job may still come
+    with admin_tx() as c:
+        c.execute("update batches set created_at = now() - interval '11 minutes' where id = %s", (bid,))
+    r = w.client.post(f"/api/batches/{bid}/retry")
+    assert r.status_code == 200 and r.json()["status"] == "ready"

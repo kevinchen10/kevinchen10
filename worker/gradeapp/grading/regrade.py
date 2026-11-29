@@ -6,9 +6,6 @@ from uuid import UUID
 import psycopg
 
 from .. import audit
-from ..gate.machine import GateConfig
-from ..readers.base import ReaderSet
-from .pipeline import GradeSummary, claim, grade_batch
 
 
 class RegradeRefused(Exception):
@@ -67,19 +64,3 @@ def prepare_regrade(conn: psycopg.Connection, test_id: UUID, actor: UUID | str) 
             ids.append(b["id"])
     return ids
 
-
-def regrade_test(
-    conn: psycopg.Connection, test_id: UUID, readers: ReaderSet, cfg: GateConfig, actor: UUID | str = "system"
-) -> GradeSummary:
-    """Prepare, then grade each batch here (no job). Gate counts do not change."""
-    total = GradeSummary()
-    for batch_id in prepare_regrade(conn, test_id, actor):
-        token = claim(conn, batch_id)
-        if token is None:
-            continue
-        s = grade_batch(conn, batch_id, readers, cfg, token)
-        total.answers += s.answers
-        total.auto_final += s.auto_final
-        total.proposed += s.proposed
-        total.review_items += s.review_items
-    return total

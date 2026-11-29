@@ -32,7 +32,7 @@ make db setup migrate demo dev
 
 Open <http://localhost:3000> and sign in. Run `npm install` in `web/` before the first `make dev`.
 
-Settings are environment variables. The defaults work on one machine: `ADMIN_DATABASE_URL`, `APP_DATABASE_URL`, `REDIS_URL`, `DATA_DIR` (files, default `./data`) and `JWT_SECRET`. Change `JWT_SECRET` before anyone else can reach the app.
+Settings are environment variables. The defaults work on one machine: `ADMIN_DATABASE_URL`, `APP_DATABASE_URL`, `REDIS_URL`, `DATA_DIR` (files, default `./data`) and `JWT_SECRET`. Change `JWT_SECRET` before anyone else can reach the app. With `READER_MODE=real` the API and the worker do not start while `JWT_SECRET` has its default value.
 
 ## Real readers
 
