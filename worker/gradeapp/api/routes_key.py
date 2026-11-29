@@ -209,8 +209,10 @@ def put_rubric_parts(
 ):
     q = _load_question(conn, question_id)
     test = _editable_test(conn, q["test_id"])
+    before = _parts_out(conn, question_id)
     out = replace_parts(conn, actor, q, body)
-    _reopen(conn, test, actor)
+    if out != before:
+        _reopen(conn, test, actor)
     return out
 
 
@@ -233,9 +235,13 @@ def _subject(conn: psycopg.Connection, test: dict) -> str:
     return conn.execute("select subject from classes where id = %s", (test["class_id"],)).fetchone()["subject"]
 
 
-@router.post("/api/tests/{test_id}/clarifications/generate")
-def generate(test_id: UUID, conn=Depends(tx)):
-    test = _load_test(conn, test_id, for_update=True)
+def sync_clarifications(conn: psycopg.Connection, test: dict) -> int:
+    """Make the clarification rows match what the generator asks now. Returns the number added.
+
+    A new row is added unless the same one is already open. An open row that the
+    generator no longer asks (the rule or skill now exists) is closed.
+    """
+    test_id = test["id"]
     qrows = conn.execute(
         "select id, label, type, points, correct_answer, correct_unit from questions "
         "where test_id = %s order by position, label",
@@ -254,22 +260,40 @@ def generate(test_id: UUID, conn=Depends(tx)):
         for q in qrows
     ]
     drafts = generate_clarifications(str(test_id), _subject(conn, test), ctxs, repo.list_rules(conn))
-    have = {
-        (r["topic"], r["question_id"], r["part_id"])
-        for r in conn.execute(
-            "select topic, question_id, part_id from clarifications where test_id = %s", (test_id,)
-        ).fetchall()
-    }
-    for d in drafts:
-        qid = UUID(d.question_id) if d.question_id else None
-        pid = UUID(d.part_id) if d.part_id else None
-        if (d.topic, qid, pid) in have:
+    wanted = {(d.topic, UUID(d.question_id) if d.question_id else None, UUID(d.part_id) if d.part_id else None): d
+              for d in drafts}
+    existing = conn.execute(
+        "select id, topic, question_id, part_id, status from clarifications where test_id = %s", (test_id,)
+    ).fetchall()
+    open_keys = set()
+    for r in existing:
+        key = (r["topic"], r["question_id"], r["part_id"])
+        if r["status"] != "open":
+            continue
+        if key in wanted:
+            open_keys.add(key)
+        else:  # the generator would not ask it now
+            conn.execute("update clarifications set status = 'answered' where id = %s", (r["id"],))
+    # A split the teacher already answered is not asked again.
+    split_done = {r["question_id"] for r in existing if r["topic"] == "points_split" and r["status"] == "answered"}
+    added = 0
+    for key, d in wanted.items():
+        if key in open_keys or (d.topic == "points_split" and key[1] in split_done):
             continue
         conn.execute(
             "insert into clarifications (test_id, question_id, topic, prompt_text, scope, part_id, created_at) "
             "values (%s, %s, %s, %s, %s, %s, clock_timestamp())",
-            (test_id, qid, d.topic, d.prompt, d.scope, pid),
+            (test_id, key[1], d.topic, d.prompt, d.scope, key[2]),
         )
+        added += 1
+    return added
+
+
+@router.post("/api/tests/{test_id}/clarifications/generate")
+def generate(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+    test = _editable_test(conn, test_id)
+    if sync_clarifications(conn, test):
+        _reopen(conn, test, actor)
     return _clarifications_out(conn, test_id)
 
 
@@ -348,7 +372,8 @@ def answer_clarification(clar_id: UUID, body: AnswerIn, actor: UUID = Depends(cu
         rule_id = _answer_rule(conn, actor, clar, test, body)
     conn.execute("update clarifications set status = 'answered', rule_id = %s where id = %s", (rule_id, clar_id))
     audit.log(conn, actor, "clarification", clar_id, "status", "open", "answered")
-    _reopen(conn, test, actor)
+    if rule_id is None:  # parts changed
+        _reopen(conn, test, actor)
     return conn.execute(_CLAR_SELECT + "where c.id = %s", (clar_id,)).fetchone()
 
 
@@ -392,6 +417,8 @@ def mark_ready(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depen
     test = _load_test(conn, test_id, for_update=True)
     if test["status"] not in KEY_STATUSES:
         raise HTTPException(status_code=409, detail="Print the test first" if test["status"] == "draft" else LOCKED_MSG)
+    if sync_clarifications(conn, test):  # ask what is still missing before we check
+        _reopen(conn, test, actor)
     reasons = _not_ready_reasons(conn, test_id)
     if reasons:
         return JSONResponse(status_code=409, content={"detail": "Test is not ready", "reasons": reasons})

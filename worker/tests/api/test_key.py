@@ -233,3 +233,75 @@ def test_other_teacher_gets_404(world, make_client):
     assert s.post("/api/rules", json={"scope": "question", "scope_ref": qid, "kind": "no_work",
                                       "fields": TEACHER_FIELDS["no_work"]}).status_code == 404
     assert s.get("/api/rules").json() == []
+
+
+def test_ready_asks_questions_nobody_generated(db):
+    w = scanned_world(db)  # generate is never called
+    r = w.client.post(f"/api/tests/{w.test_id}/ready")
+    assert r.status_code == 409
+    assert any(x.startswith("Answer this question") for x in r.json()["reasons"])
+    assert [c for c in w.client.get(f"/api/tests/{w.test_id}/clarifications").json() if c["status"] == "open"]
+
+
+def test_key_change_after_answers_is_caught_by_ready(db):
+    w = scanned_world(db)
+    answer_all(w)
+    assert w.client.post(f"/api/tests/{w.test_id}/ready").status_code == 200
+    q4 = key_of(w)["4"]["question_id"]
+    assert w.client.patch(f"/api/questions/{q4}", json={"correct_unit": "m"}).status_code == 200
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "key_review"
+    r = w.client.post(f"/api/tests/{w.test_id}/ready")
+    assert r.status_code == 409
+    assert any("Units" in x for x in r.json()["reasons"])
+
+
+def test_narrow_or_off_rule_is_asked_again(db):
+    w = scanned_world(db)
+    q1 = key_of(w)["1"]["question_id"]
+    q3 = key_of(w)["3"]["question_id"]
+    mc = next(c for c in generate(w) if c["topic"] == "mc_marks")
+    r = w.client.post(f"/api/clarifications/{mc['id']}/answer",
+                      json={"scope": "question", "scope_ref": q1, "fields": TEACHER_FIELDS["mc_marks"]})
+    assert r.status_code == 200, r.text
+    open_mc = [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]
+    assert len(open_mc) == 1  # Q3 still has no rule
+    r = w.client.post(f"/api/clarifications/{open_mc[0]['id']}/answer",
+                      json={"scope": "teacher", "fields": TEACHER_FIELDS["mc_marks"]})
+    assert r.status_code == 200
+    assert not [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]
+    rule = next(x for x in w.client.get("/api/rules").json() if x["scope"] == "teacher" and x["kind"] == "mc_marks")
+    assert w.client.patch(f"/api/rules/{rule['id']}", json={"active": False}).status_code == 200
+    again = [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]
+    assert len(again) == 1
+    assert q3  # Q3 is covered only by the teacher rule
+
+
+def test_direct_changes_close_open_questions(db):
+    w = scanned_world(db)
+    items = generate(w)
+    q4 = key_of(w)["4"]["question_id"]
+    part = w.client.get(f"/api/questions/{q4}/rubric-parts").json()[0]
+    sk = w.client.post("/api/skills", json={"name": "Direct"}).json()["id"]
+    assert w.client.put(f"/api/questions/{q4}/rubric-parts",
+                        json=[{"id": part["id"], "name": "Answer", "points": 2, "skill_id": sk}]).status_code == 200
+    r = w.client.post("/api/rules", json={"scope": "teacher", "kind": "no_work", "fields": TEACHER_FIELDS["no_work"]})
+    assert r.status_code == 200
+    now = {(c["topic"], c["part_id"]): c["status"] for c in generate(w) if c["id"] in {i["id"] for i in items}}
+    assert now[("skill_tag", part["id"])] == "answered"
+    assert now[("no_work", None)] == "answered"
+
+
+def test_generate_guards_status_and_reopens(db):
+    w = scanned_world(db)
+    answer_all(w)
+    assert w.client.post(f"/api/tests/{w.test_id}/ready").status_code == 200
+    assert w.client.post(f"/api/tests/{w.test_id}/clarifications/generate").status_code == 200  # nothing new
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "ready"  # no change, no reopen
+    rule = next(x for x in w.client.get("/api/rules").json() if x["kind"] == "no_work")
+    w.client.patch(f"/api/rules/{rule['id']}", json={"active": False})
+    generate(w)
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "key_review"
+    with admin_tx() as c:
+        c.execute("update tests set status = 'grading' where id = %s", (w.test_id,))
+    r = w.client.post(f"/api/tests/{w.test_id}/clarifications/generate")
+    assert r.status_code == 409
