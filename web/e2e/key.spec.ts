@@ -187,7 +187,7 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await touchTargetsOk(page);
 
   // Grade.
-  await page.getByRole("button", { name: "Grade", exact: true }).click();
+  await page.getByRole("button", { name: "Grade" }).click();
   await expect(page.getByTestId("batch-status")).toContainText("Graded", { timeout: 120_000 });
 
   // Grading a graded batch again shows the new status and warns first.

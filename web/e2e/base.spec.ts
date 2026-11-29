@@ -91,3 +91,19 @@ test("a server error on /me shows a retry, not the sign-in page", async ({ page 
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await noSideScroll(page);
 });
+
+test("the whole banner text is visible on a phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "390 px only");
+  for (const path of ["/login", "/signup"]) {
+    await page.goto(path);
+    const banner = page.getByTestId("fake-banner");
+    await expect(banner).toHaveText(BANNER);
+    await expect(banner).toBeVisible();
+    // Not cut off: it wraps instead of ending in an ellipsis.
+    const cut = await banner.evaluate((el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+    expect(cut, "banner text is cut off").toBe(false);
+    const box = await banner.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+    await noSideScroll(page);
+  }
+});
