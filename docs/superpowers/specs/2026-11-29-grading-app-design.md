@@ -248,7 +248,9 @@ The four signals of the source document apply. **The gate diagram did not come t
 
 Panels and metric rules of the source document apply (version 1 panels only). Calls:
 
-- **Evidence:** for one student and one skill: "sufficient" = 2 or more scored rubric parts; "limited" = 1; "not assessed" = 0. The threshold is a setting.
+- **Evidence:** for one student and one skill: "sufficient" = 3 or more distinct questions with final scores; "limited" = 1–2; "none" = 0. The threshold is a setting. (Changed on 2026-11-29 after the owner's dashboard notes: skills built on 1–2 items are not precise.)
+- **Status:** met = at or above the target; developing = up to the band below the target (default 15 points, the teacher sets it); review = below that. Only cells with sufficient evidence get a status. (Call: the owner did not choose the band.)
+- **Assessment date:** `tests.given_on`, set by the teacher; until it is set, the date of the first student scan. Never the creation date.
 - **Meets target:** the teacher sets the percent for each class. Until the teacher sets it, the dashboard shows the scores, but no "meets target" counts, and asks the teacher to set it.
 - **Colors:** each cell has a text label. Gray = no evidence or limited evidence.
 - "Growth" shows only with comparable-question links. Otherwise "assessment history".
