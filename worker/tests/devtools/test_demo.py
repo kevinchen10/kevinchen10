@@ -1,4 +1,6 @@
 """The demo seed makes a class that shows real content on every dashboard screen."""
+import random
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -11,7 +13,7 @@ def _counts(info):
     with admin_tx() as c:
         tid = c.execute("select teacher_id from classes where id = %s", (info.class_id,)).fetchone()["teacher_id"]
         return {t: c.execute(f"select count(*) as n from {t} where teacher_id = %s", (tid,)).fetchone()["n"]
-                for t in ("roster", "tests", "questions", "rubric_parts", "copies", "answers", "scores", "review_items",
+                for t in ("roster", "tests", "questions", "rubric_parts", "copies", "answers", "scores",
                           "error_labels")}
 
 
@@ -45,7 +47,7 @@ def test_sign_in_and_class_shape(seeded):
         n = c.execute("select count(*) as n from questions where test_id = any(%s)", (info.test_ids,)).fetchone()["n"]
         types = c.execute("select type, count(*) as n from questions where test_id = any(%s) group by 1 order by 1",
                           (info.test_ids,)).fetchall()
-    assert n == 12 and [(t["type"], t["n"]) for t in types] == [("computational", 6), ("mc", 6)]
+    assert n == 16 and [(t["type"], t["n"]) for t in types] == [("computational", 6), ("mc", 10)]
 
 
 def test_gate_has_a_kind_in_auto(seeded):
@@ -69,7 +71,8 @@ def test_skill_overview_has_targets_and_content(seeded):
     assert sum(s["met"] for s in body["skills"]) > 0
     assert sum(s["developing"] + s["review"] for s in body["skills"]) > 0
     assert all(s["sufficient"] > 0 for s in body["skills"])
-    assert any(s["limited"] > 0 for s in body["skills"])      # the two students absent on test 2
+    assert any(s["limited"] > 0 for s in body["skills"])      # the student absent on test 2
+    assert all(s["absent"] >= 1 for s in body["skills"])      # the late joiner has no copy on tests 1 and 2
 
 
 def test_comparable_progress_has_a_series_of_two_points(seeded):
@@ -85,25 +88,42 @@ def test_error_patterns_include_the_sign_error(seeded):
     assert counts[-1] >= 3 and len(counts) >= 2 and counts[0] < counts[-1]  # fewer students err on test 2
 
 
+def _plan():
+    return demo_data.plan_class(random.Random(demo_data.SEED))  # the first use of the generator in the demo
+
+
 def test_student_profile_shows_growth_for_distributing_a_negative(seeded):
     info, client = seeded
-    roster = client.get(f"/api/classes/{info.class_id}/roster").json()
+    roster = {r["name"]: r["student_code"] for r in client.get(f"/api/classes/{info.class_id}/roster").json()}
+    _, sign_group, _ = _plan()
     grew = []
-    for s in roster:
-        p = dash(seeded, f"students/{s['student_code']}")
-        for e in p["earlier_vs_latest"]:
-            if e["name"] == "Distributing a negative" and e["latest"]["score_pct"] > e["earlier"]["score_pct"]:
-                grew.append(s["name"])
+    for i in sign_group:
+        p = dash(seeded, f"students/{roster[demo_data.NAMES[i]]}")
         assert "reasoning_vs_execution" in p
+        for e in p["earlier_vs_latest"]:
+            if e["name"] == "Distributing a negative" and e["growth"] is not None and e["growth"] > 0:
+                assert e["limited"] is False and e["latest"]["score_pct"] > e["earlier"]["score_pct"]
+                grew.append(i)
     assert grew  # some students of the sign-error group improved
 
 
-def test_two_students_are_absent_on_test_2(seeded):
+def test_absent_students_follow_the_scan_rule(seeded):
     info, client = seeded
+    roster = {r["name"]: r["student_code"] for r in client.get(f"/api/classes/{info.class_id}/roster").json()}
+    _, _, (late, gone) = _plan()
     with admin_tx() as c:
-        n = c.execute("select count(*) as n from copies cp where cp.test_id = %s and cp.student_code is not null "
-                      "and not exists (select 1 from pages p where p.copy_id = cp.id)", (info.test_ids[1],)).fetchone()["n"]
-    assert n == 2
+        def unscanned(test_id):
+            return {r["student_code"] for r in c.execute(
+                "select cp.student_code from copies cp where cp.test_id = %s and cp.student_code is not null "
+                "and not exists (select 1 from pages p where p.copy_id = cp.id)", (test_id,))}
+        t1, t2, t3 = (unscanned(t) for t in info.test_ids)
+        flagged = c.execute("select count(*) as n from copies where absent and test_id = any(%s)", (info.test_ids,)).fetchone()["n"]
+    late_code, gone_code = roster[demo_data.NAMES[late]], roster[demo_data.NAMES[gone]]
+    assert (t1, t2, t3) == ({late_code}, {late_code, gone_code}, set())
+    assert flagged == 0  # copies.absent stays unset (R19): absent means no scanned copy
+    matrix = dash(seeded, "matrix")
+    assert all(cell["absent"] for cell in matrix["cells"][late_code].values())
+    assert not any(cell["absent"] for cell in matrix["cells"][gone_code].values())  # has test 1 evidence
 
 
 def test_audit_rows_exist_for_scores_and_links(seeded):

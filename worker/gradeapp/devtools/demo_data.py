@@ -66,7 +66,7 @@ class T:
     given_on: date
     questions: list[Q]
     sign_students: int      # how many of the sign-error group still make the error
-    absent: int = 0         # students with no scan
+    absent: tuple[int, ...] = ()  # no scan: 0 is the late joiner (tests 1 and 2), 1 is absent on test 2 only
 
 
 def _mc(label, text, points, skill, key, sign_letter=None):
@@ -87,7 +87,9 @@ TESTS = [
           r"\frac{9}{2}", "cups", [r"6\cdot\frac{3}{4}", r"\frac{18}{4}=\frac{9}{2}"],
           wrongs=[Wrong("8 cups", [r"6\div\frac{3}{4}", "8"], "Divided instead of multiplying"),
                   Wrong(r"\frac{9}{4} cups", [r"6\cdot\frac{3}{4}", r"\frac{9}{4}"])]),
-    ], sign_students=6),
+        _mc("5", "Simplify -(2x - 5).   A) -2x + 5   B) -2x - 5   C) 2x - 5   D) 2x + 5", 1, DN, "A", sign_letter="B"),
+        _mc("6", "Simplify 4 - (x + 3).   A) 1 - x   B) 7 - x   C) 1 + x   D) x + 7", 1, DN, "A", sign_letter="B"),
+    ], sign_students=6, absent=(0,)),
     T("Unit 4 Quiz: Rates and Negatives", date(2026, 10, 16), [
         _mc("1", "A runner covers 12 km in 2 hours. What is the unit rate?   A) 2 km/h   B) 4 km/h   C) 14 km/h   D) 6 km/h",
             1, UR, "D"),
@@ -102,7 +104,9 @@ TESTS = [
           r"\frac{8}{3}", "mph", [r"\frac{2}{3}\div\frac{1}{4}", r"\frac{2}{3}\cdot 4=\frac{8}{3}"],
           wrongs=[Wrong(r"\frac{1}{6} mph", [r"\frac{2}{3}\cdot\frac{1}{4}", r"\frac{1}{6}"], "Multiplied instead of dividing"),
                   Wrong(r"\frac{3}{8} mph", [r"\frac{1}{4}\div\frac{2}{3}", r"\frac{3}{8}"])]),
-    ], sign_students=2, absent=2),
+        _mc("5", "Simplify -(3x + 2).   A) -3x - 2   B) -3x + 2   C) 3x - 2   D) 3x + 2", 1, DN, "A", sign_letter="B"),
+        _mc("6", "Simplify 9 - (x - 4).   A) 5 - x   B) 5 + x   C) 13 - x   D) x + 13", 1, DN, "C", sign_letter="A"),
+    ], sign_students=2, absent=(0, 1)),
     T("Unit 5 Quiz: Review", date(2026, 11, 20), [
         _mc("1", "Solve 3x - 4 = 11.   A) x=3   B) x=4   C) x=5   D) x=15", 1, LE, "C"),
         _mc("2", "A tap fills 12 litres in 3 minutes. What is the rate?   A) 3 L/min   B) 4 L/min   C) 9 L/min   D) 36 L/min",
@@ -121,7 +125,8 @@ TESTS = [
 
 # Links from a question to the same task one test earlier: (test, label) -> (earlier test, label).
 LINKS = {(1, "3"): (0, "3"), (1, "4"): (0, "4"), (2, "3"): (1, "3"), (2, "4"): (1, "4"),
-         (2, "1"): (0, "1"), (2, "2"): (1, "1")}  # the mc links join questions of the same skill
+         (2, "1"): (0, "1"), (2, "2"): (1, "1"),
+         (1, "5"): (0, "5"), (1, "6"): (0, "6")}  # the mc links join questions of the same skill
 
 LETTERS = "ABCD"
 
@@ -170,7 +175,7 @@ def plan_class(rng: random.Random) -> tuple[list[float], list[int], list[int]]:
     for rank, i in enumerate(order):
         chance[i] = 0.93 if rank < 8 else 0.8 if rank < 18 else 0.55
     sign_group = order[:6]
-    absent = [i for i in order[6:] if chance[i] > 0.7][:2]
+    absent = [i for i in order[6:] if chance[i] > 0.7][:2]  # the late joiner, then the student absent on test 2
     return chance, sign_group, absent
 
 

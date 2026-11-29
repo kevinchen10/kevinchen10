@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 
 from gradeapp.api.app import create_app
 from gradeapp.config import get_settings
-from gradeapp.db.conn import admin_tx
+from gradeapp.db.conn import admin_tx, teacher_tx
 from gradeapp.devtools import demo_data as data
 from gradeapp.devtools import synth
 from gradeapp.devtools.synth import FinalAnswer, McAnswer, WorkAnswer
@@ -69,12 +69,16 @@ def _reset(email: str) -> None:
 
 # ---- the question paper and its layout ----------------------------------------------------------
 
+_MC_DY = {0: 36, 1: 96, 4: 520, 5: 580}   # question position -> offset of a multiple-choice box
+_COMP_DY = {2: 158, 3: 336}                 # question position -> offset of the final box
+
+
 def _boxes_of(position: int, q: data.Q) -> list[tuple[int, str, float, float, float]]:
-    """(page, kind, dy, width, height) of the boxes of one question. All four fit on one page."""
+    """(page, kind, dy, width, height) of the boxes of one question. All questions fit on one page."""
     if q.type == "mc":
-        return [(1, "mc", 50 if position == 0 else 110, 150, 30)]
-    dy = 170 if position == 2 else 380
-    return [(1, "final", dy, 200, 60), (1, "work", dy + 70, 250, 90)]
+        return [(1, "mc", _MC_DY[position], 150, 30)]
+    dy = _COMP_DY[position]
+    return [(1, "final", dy, 200, 60), (1, "work", dy + 68, 250, 80)]
 
 
 def _layout(test: data.T) -> dict:
@@ -95,11 +99,11 @@ def _question_pdf(test: data.T) -> bytes:
     page.insert_text((x0, y0 - 6), f"{data.CLASS_NAME}   {test.title}", fontsize=9)
     for pos, q in enumerate(test.questions):
         dy = _boxes_of(pos, q)[0][2]
-        rect = pymupdf.Rect(x0, y0 + dy - 36, x1, y0 + dy - 4)
+        rect = pymupdf.Rect(x0, y0 + dy - 28, x1, y0 + dy - 4)
         page.insert_textbox(rect, f"{q.label}. {q.text}", fontsize=11)
         if q.type == "computational":
             work = _boxes_of(pos, q)[1]
-            page.insert_text((x0, y0 + work[2] - 4), "Show your work.", fontsize=8)
+            page.insert_text((x0 + 260, y0 + work[2] + 12), "Show your work.", fontsize=8)
     out = doc.tobytes()
     doc.close()
     return out
@@ -112,6 +116,7 @@ class _Demo:
         self.say = say
         self.client = TestClient(create_app())
         self.class_id: UUID
+        self.teacher_id: UUID
         self.roster: list[str] = []          # student codes, in the order of data.NAMES
         self.skills: dict[str, str] = {}
         self.test_ids: list[str] = []
@@ -122,7 +127,8 @@ class _Demo:
     # -- class
     def make_class(self) -> None:
         c = self.client
-        _ok(c.post("/api/auth/signup", json={"email": EMAIL, "password": PASSWORD, "display_name": "Demo Teacher"}), "sign up")
+        me = _ok(c.post("/api/auth/signup", json={"email": EMAIL, "password": PASSWORD, "display_name": "Demo Teacher"}), "sign up")
+        self.teacher_id = UUID(me["id"])
         cls = _ok(c.post("/api/classes", json={"name": data.CLASS_NAME, "subject": data.SUBJECT}), "class")
         self.class_id = UUID(cls["id"])
         _ok(c.patch(f"/api/classes/{self.class_id}",
@@ -136,7 +142,7 @@ class _Demo:
 
     # -- lookups (read only)
     def _copies_and_boxes(self, test_id: str):
-        with admin_tx() as c:
+        with teacher_tx(self.teacher_id) as c:  # row-level security applies
             rows = c.execute(
                 "select b.id, b.page, b.box_type, b.x0, b.y0, b.x1, b.y1, b.choice_count, q.label "
                 "from template_boxes b join questions q on q.id = b.question_id where b.test_id = %s", (test_id,)).fetchall()
@@ -203,7 +209,7 @@ class _Demo:
         c, test, tid = self.client, data.TESTS[ti], self.test_ids[ti]
         boxes, copies, _ = self._copies_and_boxes(tid)
         rng = random.Random(data.SEED * 100 + ti)
-        away = set(self.absent[: test.absent])
+        away = {self.absent[i] for i in test.absent}
         here = [s for s in range(len(data.NAMES)) if s not in away]
         batch_ids = []
         for n in range(0, len(here), BATCH_SIZE):
