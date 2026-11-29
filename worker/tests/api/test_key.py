@@ -329,3 +329,20 @@ def test_rule_change_leaves_a_ready_key_alone(db):
     w.client.patch(f"/api/rules/{rule['id']}", json={"active": False})
     assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "ready"
     assert not _open(w)
+
+
+def test_a_teacher_scope_answer_settles_the_same_card_on_another_test_in_key_review(db):
+    a = scanned_world(db)
+    b = scanned_world(db, client=a.client)  # same teacher, second test in key review
+    assert any(c["topic"] == "no_work" for c in _open(b))
+    card = next(c for c in _open(a) if c["topic"] == "no_work")
+    r = a.client.post(f"/api/clarifications/{card['id']}/answer",
+                      json={"scope": "teacher", "fields": TEACHER_FIELDS["no_work"]})
+    assert r.status_code == 200, r.text
+    assert not any(c["topic"] == "no_work" for c in _open(b))  # B's matching card closed, no generate call
+    assert any(c["topic"] == "mc_marks" for c in _open(b))     # other cards stay
+    # A question-scoped answer does not touch the other test.
+    card_a = next(c for c in _open(a) if c["topic"] == "mc_marks")
+    r = a.client.post(f"/api/clarifications/{card_a['id']}/answer", json={"scope": "test", "fields": TEACHER_FIELDS["mc_marks"]})
+    assert r.status_code == 200, r.text
+    assert any(c["topic"] == "mc_marks" for c in _open(b))

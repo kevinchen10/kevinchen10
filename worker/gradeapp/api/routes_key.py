@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from .. import audit
 from ..grading.scoring import key_parses
 from ..rules import repo
-from ..rules.sync import subject_of, sync_clarifications
+from ..rules.sync import lock_tests, subject_of, sync_clarifications, sync_key_review_tests
 from .deps import Conn, current_teacher
 from .routes_rules import check_scope_ref, rule_error
 from .routes_tests import _load_test
@@ -336,6 +336,12 @@ def _answer_rule(conn, actor: UUID, clar: dict, test: dict, body: AnswerIn) -> U
 
 @router.post("/api/clarifications/{clar_id}/answer")
 def answer_clarification(conn: Conn, clar_id: UUID, body: AnswerIn, actor: UUID = Depends(current_teacher)):
+    # Lock order: tests (by id), then the clarification. A broad rule also syncs the other tests in key review,
+    # so those are locked first, in the same order as every other path that locks tests.
+    first = conn.execute("select test_id from clarifications where id = %s", (clar_id,)).fetchone()
+    if first is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+    lock_tests(conn, first["test_id"], broad=body.scope in ("teacher", "subject"))
     clar = conn.execute(
         "select id, test_id, question_id, topic, part_id, status from clarifications where id = %s for update",
         (clar_id,),
@@ -354,6 +360,8 @@ def answer_clarification(conn: Conn, clar_id: UUID, body: AnswerIn, actor: UUID 
         rule_id = _answer_rule(conn, actor, clar, test, body)
     conn.execute("update clarifications set status = 'answered', rule_id = %s where id = %s", (rule_id, clar_id))
     audit.log(conn, actor, "clarification", clar_id, "status", "open", "answered")
+    if rule_id is not None and body.scope in ("teacher", "subject"):  # M-b: other tests in key review follow the rule
+        sync_key_review_tests(conn, actor, exclude=test["id"])
     if rule_id is None:  # parts changed
         _reopen(conn, test, actor)
     return conn.execute(_CLAR_SELECT + "where c.id = %s", (clar_id,)).fetchone()

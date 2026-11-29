@@ -74,9 +74,19 @@ def sync_clarifications(conn: psycopg.Connection, test: dict, actor: UUID) -> in
     return added
 
 
-def sync_key_review_tests(conn: psycopg.Connection, actor: UUID | str) -> int:
+def lock_tests(conn: psycopg.Connection, test_id: UUID, broad: bool = False) -> None:
+    """Lock a test, and with `broad` every test of this teacher in key review, in id order.
+    Everything that locks several tests uses this order, so two requests cannot wait on each other."""
+    conn.execute(
+        "select id from tests where id = %s or (%s and status = 'key_review') order by id for update",
+        (test_id, broad),
+    ).fetchall()
+
+
+def sync_key_review_tests(conn: psycopg.Connection, actor: UUID | str, exclude: UUID | None = None) -> int:
     """After a rule change: sync every test of this teacher that is in key review. Returns the number added."""
     tests = conn.execute(
-        "select id, class_id from tests where status = 'key_review' order by id for update"
+        "select id, class_id from tests where status = 'key_review' and id is distinct from %s order by id for update",
+        (exclude,),
     ).fetchall()
     return sum(sync_clarifications(conn, t, actor) for t in tests)
