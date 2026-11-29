@@ -20,7 +20,9 @@ from .scanning.pages import iter_scan_pages
 from .scanning.qr import read_qr
 from .storage import FileStore
 
-__all__ = ["RunToken", "ingest_batch", "use_page", "build_context", "recompute_counts"]
+__all__ = ["KEY_OPEN", "RunToken", "ingest_batch", "use_page", "build_context", "recompute_counts"]
+
+KEY_OPEN = ("printed", "key_review")  # test statuses in which a key scan may set the key
 
 
 @dataclass
@@ -198,8 +200,9 @@ def ingest_batch(
         conn.rollback()
         return False
     if is_key:
-        conn.execute("select 1 from tests where id = %s for update", (test["id"],))  # short lock
-        finish_key(ctx)
+        status = conn.execute("select status from tests where id = %s for update", (test["id"],)).fetchone()["status"]
+        if status in KEY_OPEN:  # a key marked ready (or later) is not changed by a late scan
+            finish_key(ctx)
         conn.execute("update tests set status = 'key_review' where id = %s and status = 'printed'", (test["id"],))
     recompute_counts(conn, batch_id)
     done_row = conn.execute(
@@ -243,6 +246,6 @@ def use_page(
     ctx = build_context(conn, batch, readers, store)
     read_page_boxes(ctx, page_id, page["copy_id"], page["page_number"], decode_png(store.get(page["scan_image_file"])))
     if batch["kind"] == "key":
-        finish_key(ctx)
+        finish_key(ctx, actor=actor)
     for b in touched:
         recompute_counts(conn, b)

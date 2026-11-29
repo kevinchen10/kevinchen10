@@ -13,6 +13,7 @@ import numpy as np
 import psycopg
 from psycopg.types.json import Jsonb
 
+from . import audit
 from .readers.base import ReaderSet
 from .scanning.crop import crop_box, to_png
 from .scanning.marks import bubble_fills, classify_bubbles, is_blank, printed_baseline
@@ -133,24 +134,38 @@ def read_page_boxes(
                 _upsert_answer(conn, copy_id, qid, work_blank=blank)
 
 
-def finish_key(ctx: ReadContext, only: set[UUID] | None = None) -> None:
-    """Write key readings into questions. Questions the teacher edited are not changed."""
+def finish_key(ctx: ReadContext, only: set[UUID] | None = None, actor: UUID | str = "system") -> None:
+    """Write key readings into questions. Questions the teacher edited are not changed.
+
+    The caller checks that the key is still open (test printed or key_review).
+    Each changed value gets one audit row.
+    """
     for qid, p in ctx.key_pieces.items():
         if only is not None and qid not in only:
             continue
-        q = ctx.conn.execute("select type, teacher_edited from questions where id = %s", (qid,)).fetchone()
+        q = ctx.conn.execute(
+            "select type, teacher_edited, correct_answer, correct_unit, expected_steps from questions "
+            "where id = %s for update",
+            (qid,),
+        ).fetchone()
         if q is None or q["teacher_edited"]:
             continue
         if q["type"] == "mc":
-            if p.mc_letter:
-                ctx.conn.execute("update questions set correct_answer = %s where id = %s", (p.mc_letter, qid))
+            new = {"correct_answer": p.mc_letter} if p.mc_letter else {}
         elif p.final_png is not None:
             k = ctx.readers.key.read_key_question(p.final_png, p.work_png)
-            if k.answer_latex is not None:
-                ctx.conn.execute(
-                    "update questions set correct_answer = %s, correct_unit = %s, expected_steps = %s where id = %s",
-                    (k.answer_latex, k.unit, Jsonb(k.steps), qid),
-                )
+            new = {} if k.answer_latex is None else {
+                "correct_answer": k.answer_latex, "correct_unit": k.unit, "expected_steps": k.steps}
+        else:
+            new = {}
+        changed = {f: v for f, v in new.items() if q[f] != v}
+        if not changed:
+            continue
+        sets = ", ".join(f"{f} = %s" for f in changed)
+        vals = [Jsonb(v) if f == "expected_steps" else v for f, v in changed.items()]
+        ctx.conn.execute(f"update questions set {sets} where id = %s", (*vals, qid))
+        for f, v in changed.items():
+            audit.log(ctx.conn, actor, "question", qid, f, q[f], v)
 
 
 def decode_png(data: bytes) -> np.ndarray:

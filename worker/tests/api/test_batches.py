@@ -345,3 +345,80 @@ def test_resolve_page_refused_while_grading_and_counts_merge(main, other):
         counts = recompute_counts(c, b["id"])
         after = c.execute("select counts from batches where id = %s", (b["id"],)).fetchone()["counts"]
     assert after["grading_queued"] is True and after["pages"] == counts["pages"]
+
+
+def _second_key_scan(w, q2="7", seed=11):
+    """A key scan with other answers for Q1 and Q2 page 1. Its pages are duplicates of the first scan."""
+    from gradeapp.devtools import synth
+    from gradeapp.devtools.synth import FinalAnswer, McAnswer, WorkAnswer
+    answers = {("1", "mc"): McAnswer("C"), ("2", "final"): FinalAnswer(q2), ("2", "work"): WorkAnswer(["y=3"]),
+               ("3", "mc"): McAnswer("B"), ("4", "final"): FinalAnswer("x=5")}
+    return synth.scanify(w.fill(w.key_code, answers), seed)
+
+
+def _key_world(db):
+    w = build_world(db, students=1, status="printed")
+    assert _upload(w, key_scan_pdf(w), path="key-scan").status_code == 200
+    r = _upload(w, _second_key_scan(w), path="key-scan")
+    assert r.status_code == 200, r.text
+    second = w.client.get(f"/api/batches/{r.json()['id']}").json()
+    assert {f["flag"] for f in second["flags"]} == {"duplicate"}
+    return w, second
+
+
+def test_key_page_use_refused_after_ready_and_audited_in_key_review(db):
+    """B-I2: a key batch page changes the key only while the key is open, and every change is audited."""
+    w, second = _key_world(db)
+    page1 = next(f for f in second["flags"] if f["page"] == 1)
+    with admin_tx() as c:
+        c.execute("update tests set status = 'ready' where id = %s", (w.test_id,))
+    r = w.client.post(f"/api/batches/{second['id']}/resolve-page", json={"page_id": page1["page_id"], "action": "use"})
+    assert r.status_code == 409 and r.json()["detail"] == "The key is marked ready. Change it on the key page."
+    with admin_tx() as c:
+        q = {r["label"]: r for r in c.execute("select id, label, correct_answer from questions where test_id = %s", (w.test_id,))}
+        assert q["1"]["correct_answer"] == "A"
+        c.execute("update tests set status = 'key_review' where id = %s", (w.test_id,))
+    r = w.client.post(f"/api/batches/{second['id']}/resolve-page", json={"page_id": page1["page_id"], "action": "use"})
+    assert r.status_code == 200, r.text
+    with admin_tx() as c:
+        now = {r["label"]: r for r in c.execute("select label, correct_answer, expected_steps from questions where test_id = %s", (w.test_id,))}
+        audit = {r["what"]: (r["old_value"], r["new_value"]) for r in c.execute(
+            "select what, old_value, new_value from audit_log where what like 'question:%%'")}
+    assert now["1"]["correct_answer"] == "C" and now["2"]["correct_answer"] == "7"
+    assert audit[f"question:{q['1']['id']}.correct_answer"] == ("A", "C")
+    assert audit[f"question:{q['2']['id']}.correct_answer"] == (r"\frac{1}{2}", "7")
+    assert audit[f"question:{q['2']['id']}.expected_steps"] == (["x=2"], ["y=3"])
+
+
+def test_pages_and_copies_cannot_change_after_approval(main):
+    w, b = main
+    with admin_tx() as c:
+        pid = c.execute("select id from pages where batch_id = %s limit 1", (b["id"],)).fetchone()["id"]
+        c.execute("update tests set status = 'approved' where id = %s", (w.test_id,))
+    try:
+        r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": w.copy_codes[w.students[2]],
+                                                                    "student_code": w.students[2]})
+        assert r.status_code == 409 and r.json()["detail"] == "The test is approved"
+        r = w.client.post(f"/api/batches/{b['id']}/resolve-page", json={"page_id": str(pid), "action": "ignore"})
+        assert r.status_code == 409 and r.json()["detail"] == "The test is approved"
+    finally:
+        with admin_tx() as c:
+            c.execute("update tests set status = 'ready' where id = %s", (w.test_id,))
+
+
+def test_late_key_ingest_does_not_change_a_ready_key(db):
+    """B-I2: a key batch that finishes after the key was marked ready leaves the key as it is."""
+    from gradeapp.tasks import jobs
+    w = build_world(db, students=1, status="printed")
+    first = _upload(w, key_scan_pdf(w), path="key-scan").json()
+    with admin_tx() as c:
+        row = c.execute("select upload_file, teacher_id from batches where id = %s", (first["id"],)).fetchone()
+        c.execute("update tests set status = 'ready' where id = %s", (w.test_id,))
+        c.execute("update batches set status = 'discarded' where id = %s", (first["id"],))  # so the pages are read again
+        c.execute("update questions set correct_answer = 'D' where test_id = %s and label = '1'", (w.test_id,))
+        bid = c.execute("insert into batches (teacher_id, test_id, kind, upload_file) values (%s, %s, 'key', %s) "
+                        "returning id", (row["teacher_id"], w.test_id, row["upload_file"])).fetchone()["id"]
+    assert jobs.ingest_batch_job(str(bid), str(row["teacher_id"])) == "ready"
+    with admin_tx() as c:
+        assert c.execute("select correct_answer from questions where test_id = %s and label = '1'",
+                         (w.test_id,)).fetchone()["correct_answer"] == "D"

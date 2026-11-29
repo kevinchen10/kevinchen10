@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from .. import audit
 from ..config import get_settings
 from ..db.conn import teacher_tx
-from ..ingest import recompute_counts, use_page
+from ..ingest import KEY_OPEN, recompute_counts, use_page
 from ..printing.render import parse_qr_payload
 from ..readers.factory import get_readers
 from ..scanning.checks import PageInfo, missing_pages
@@ -28,6 +28,7 @@ AI_PER_COMPUTATIONAL = 2  # two readers
 AI_PER_MC = 1
 AI_PER_WRONG = 3  # three partial-credit runs
 WRONG_SHARE = 0.3  # before grading, guess that 30% of computational answers are wrong
+APPROVED_MSG = "The test is approved"
 
 
 class AssignIn(BaseModel):
@@ -182,6 +183,8 @@ def get_batch(conn: Conn, batch_id: UUID):
 def assign_copy(conn: Conn, batch_id: UUID, body: AssignIn, teacher_id: UUID = Depends(current_teacher)):
     batch = _load_batch(conn, batch_id)
     test = _load_test(conn, batch["test_id"], for_update=True)
+    if test["status"] == "approved":
+        raise HTTPException(status_code=409, detail=APPROVED_MSG)
     copy = conn.execute(
         "select id, student_code, is_key from copies where test_id = %s and copy_code = %s for update",
         (test["id"], body.copy_code),
@@ -207,7 +210,11 @@ def assign_copy(conn: Conn, batch_id: UUID, body: AssignIn, teacher_id: UUID = D
 @router.post("/api/batches/{batch_id}/resolve-page")
 def resolve_page(conn: Conn, batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(current_teacher)):
     batch = _load_batch(conn, batch_id)
-    conn.execute("select 1 from tests where id = %s for update", (batch["test_id"],))
+    test = _load_test(conn, batch["test_id"], for_update=True)
+    if test["status"] == "approved":
+        raise HTTPException(status_code=409, detail=APPROVED_MSG)
+    if batch["kind"] == "key" and test["status"] not in KEY_OPEN:
+        raise HTTPException(status_code=409, detail="The key is marked ready. Change it on the key page.")
     page = conn.execute(
         "select id, flag, page_number from pages where id = %s and batch_id = %s for update", (body.page_id, batch_id)
     ).fetchone()
@@ -265,7 +272,7 @@ def discard_batch(conn: Conn, batch_id: UUID, teacher_id: UUID = Depends(current
     batch = _load_batch(conn, batch_id)
     test = _load_test(conn, batch["test_id"], for_update=True)  # lock order: test, then batch
     if test["status"] == "approved":
-        raise HTTPException(status_code=409, detail="The test is approved")
+        raise HTTPException(status_code=409, detail=APPROVED_MSG)
     row = conn.execute(
         "select status, kind, status = 'failed' or (status in ('uploaded', 'processing', 'grading') "
         "and coalesce(claimed_at, created_at) <= now() - interval '24 hours') as ok "

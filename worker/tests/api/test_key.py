@@ -31,9 +31,10 @@ def test_edit_sets_teacher_edited_and_audits(db):
     q = key_of(w)["2"]
     assert q["correct_answer"] == "0.5" and q["teacher_edited"] and q["notes"] == "ok"
     with admin_tx() as c:
-        rows = c.execute("select old_value, new_value from audit_log where what = %s",
+        rows = c.execute("select old_value, new_value from audit_log where what = %s order by created_at",
                          (f"question:{qid}.correct_answer",)).fetchall()
-    assert [(r["old_value"], r["new_value"]) for r in rows] == [(r"\frac{1}{2}", "0.5")]
+    # First the key scan wrote the answer (B-I2), then the teacher changed it.
+    assert [(r["old_value"], r["new_value"]) for r in rows] == [(None, r"\frac{1}{2}"), (r"\frac{1}{2}", "0.5")]
     assert w.client.patch(f"/api/questions/{qid}", json={"points": -1}).status_code == 422
 
 
