@@ -265,15 +265,15 @@ def test_narrow_or_off_rule_is_asked_again(db):
     assert r.status_code == 200, r.text
     open_mc = [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]
     assert len(open_mc) == 1  # Q3 still has no rule
+    # Prove the new row is for Q3: a rule for Q3 alone closes it.
     r = w.client.post(f"/api/clarifications/{open_mc[0]['id']}/answer",
-                      json={"scope": "teacher", "fields": TEACHER_FIELDS["mc_marks"]})
+                      json={"scope": "question", "scope_ref": q3, "fields": TEACHER_FIELDS["mc_marks"]})
     assert r.status_code == 200
     assert not [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]
-    rule = next(x for x in w.client.get("/api/rules").json() if x["scope"] == "teacher" and x["kind"] == "mc_marks")
-    assert w.client.patch(f"/api/rules/{rule['id']}", json={"active": False}).status_code == 200
-    again = [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]
-    assert len(again) == 1
-    assert q3  # Q3 is covered only by the teacher rule
+    r = w.client.post("/api/rules", json={"scope": "teacher", "kind": "mc_marks", "fields": TEACHER_FIELDS["mc_marks"]})
+    rule_id = r.json()["id"]
+    assert w.client.patch(f"/api/rules/{rule_id}", json={"active": False}).status_code == 200
+    assert not [c for c in generate(w) if c["topic"] == "mc_marks" and c["status"] == "open"]  # Q1 and Q3 have own rules
 
 
 def test_direct_changes_close_open_questions(db):
@@ -287,8 +287,19 @@ def test_direct_changes_close_open_questions(db):
     r = w.client.post("/api/rules", json={"scope": "teacher", "kind": "no_work", "fields": TEACHER_FIELDS["no_work"]})
     assert r.status_code == 200
     now = {(c["topic"], c["part_id"]): c["status"] for c in generate(w) if c["id"] in {i["id"] for i in items}}
-    assert now[("skill_tag", part["id"])] == "answered"
-    assert now[("no_work", None)] == "answered"
+    assert now[("skill_tag", part["id"])] == "resolved"
+    assert now[("no_work", None)] == "resolved"
+    with admin_tx() as c:
+        rows = c.execute("select new_value from audit_log where what like 'clarification:%%.status' "
+                         "and new_value->>'status' = 'resolved'").fetchall()
+    assert rows and all(r["new_value"]["reason"] == "Resolved by a direct change" for r in rows)
+    ids = {i["id"] for i in items if i["status"] == "open"}
+    with admin_tx() as c:
+        n = c.execute("select count(*) n from audit_log where what = any(%s)",
+                      ([f"clarification:{i}.status" for i in ids],)).fetchone()["n"]
+    assert n >= 2
+    assert not [x for x in w.client.get(f"/api/tests/{w.test_id}/clarifications").json()
+                if x["status"] == "open" and x["topic"] in ("no_work",)]
 
 
 def test_generate_guards_status_and_reopens(db):

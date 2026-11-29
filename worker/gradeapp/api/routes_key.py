@@ -235,7 +235,7 @@ def _subject(conn: psycopg.Connection, test: dict) -> str:
     return conn.execute("select subject from classes where id = %s", (test["class_id"],)).fetchone()["subject"]
 
 
-def sync_clarifications(conn: psycopg.Connection, test: dict) -> int:
+def sync_clarifications(conn: psycopg.Connection, test: dict, actor: UUID) -> int:
     """Make the clarification rows match what the generator asks now. Returns the number added.
 
     A new row is added unless the same one is already open. An open row that the
@@ -273,7 +273,9 @@ def sync_clarifications(conn: psycopg.Connection, test: dict) -> int:
         if key in wanted:
             open_keys.add(key)
         else:  # the generator would not ask it now
-            conn.execute("update clarifications set status = 'answered' where id = %s", (r["id"],))
+            conn.execute("update clarifications set status = 'resolved' where id = %s", (r["id"],))
+            audit.log(conn, actor, "clarification", r["id"], "status", "open",
+                      {"status": "resolved", "reason": "Resolved by a direct change"})
     # A split the teacher already answered is not asked again.
     split_done = {r["question_id"] for r in existing if r["topic"] == "points_split" and r["status"] == "answered"}
     added = 0
@@ -292,7 +294,7 @@ def sync_clarifications(conn: psycopg.Connection, test: dict) -> int:
 @router.post("/api/tests/{test_id}/clarifications/generate")
 def generate(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
     test = _editable_test(conn, test_id)
-    if sync_clarifications(conn, test):
+    if sync_clarifications(conn, test, actor):
         _reopen(conn, test, actor)
     return _clarifications_out(conn, test_id)
 
@@ -417,7 +419,7 @@ def mark_ready(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depen
     test = _load_test(conn, test_id, for_update=True)
     if test["status"] not in KEY_STATUSES:
         raise HTTPException(status_code=409, detail="Print the test first" if test["status"] == "draft" else LOCKED_MSG)
-    if sync_clarifications(conn, test):  # ask what is still missing before we check
+    if sync_clarifications(conn, test, actor):  # ask what is still missing before we check
         _reopen(conn, test, actor)
     reasons = _not_ready_reasons(conn, test_id)
     if reasons:
