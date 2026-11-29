@@ -56,3 +56,9 @@ def test_no_work_rule():
     full = NoWork(full_points=True, points_if_not_full=0)
     assert score_correct(PARTS, [], True, full) == {"p1": 2.0, "p2": 1.0, "p3": 1.0}
     assert score_correct(PARTS, [], True, None) == {"p1": 2.0, "p2": 1.0, "p3": 1.0}
+
+
+def test_negative_values_are_zero():
+    assert score_correct(PARTS, [Penalty("units", -2)], False, None) == {"p1": 2.0, "p2": 1.0, "p3": 1.0}
+    nw = NoWork(full_points=False, points_if_not_full=-1)
+    assert score_correct(PARTS, [], True, nw) == {"p1": 0.0, "p2": 0.0, "p3": 0.0}

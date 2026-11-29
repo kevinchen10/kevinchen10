@@ -36,3 +36,17 @@ def test_flaky_disagrees():
 def test_empty_result_disagrees():
     g = Fixed([RunResult({}, None, None)])
     assert not run_partial(g, **kwargs()).agreed
+
+
+import pytest  # noqa: E402
+
+
+def test_runs_below_one():
+    with pytest.raises(ValueError, match="runs must be at least 1"):
+        run_partial(Fixed([RunResult({"p1": 1}, None, None)]), runs=0, **kwargs())
+
+
+@pytest.mark.parametrize("pts", [{"zz": 1}, {"p1": 2}, {"p1": -1}])
+def test_unusable_points(pts):
+    o = run_partial(Fixed([RunResult(pts, None, None)]), **kwargs())
+    assert not o.agreed and o.points_by_part is None

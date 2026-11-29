@@ -36,7 +36,7 @@ def group_key(sf: StandardForm) -> str:
 
 
 def _dec(x: float) -> Decimal:
-    return Decimal(str(x))
+    return max(Decimal(str(x)), Decimal(0))
 
 
 def score_correct(
@@ -46,7 +46,7 @@ def score_correct(
     no_work: NoWork | None,
 ) -> dict[str, float]:
     """Points per part for a correct final answer, after penalties."""
-    got = [_dec(p.points) for p in parts]
+    got = [_dec(p.points) for p in parts]  # part points are never negative
     if work_blank and no_work is not None and not no_work.full_points:
         left = _dec(no_work.points_if_not_full)
         for i, full in enumerate(got):

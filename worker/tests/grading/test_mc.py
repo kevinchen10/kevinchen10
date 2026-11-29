@@ -53,3 +53,30 @@ def test_ambiguous_without_fills_or_rule_is_conflict():
     assert grade_mc(cv, None, "B", 2, ZERO).review_reason == "mc_conflict"
     assert grade_mc(cv, None, "B", 2, TEACHER, fills=[0, 0.3]).review_reason == "mc_conflict"
     assert grade_mc(cv, None, "B", 2, None, fills=[0, 0.3]).review_reason == "mc_conflict"
+
+
+def test_blank_cv_reader_letter_with_use_darkest_is_conflict():
+    o = grade_mc(BubbleResult(None, [], []), "A", "A", 2, ZERO, fills=[0.0] * 5)
+    assert o.review_reason == "mc_conflict" and o.points is None
+
+
+def test_one_filled_one_ambiguous_uses_darkest():
+    cv = BubbleResult(None, ["B"], ["C"])
+    o = grade_mc(cv, None, "B", 2, ZERO, fills=[0, 0.6, 0.3, 0, 0])
+    assert o.letter == "B" and o.points == 2
+
+
+def test_use_darkest_reader_disagrees():
+    cv = BubbleResult(None, [], ["B", "C"])
+    f = [0, 0.2, 0.3, 0, 0]
+    assert grade_mc(cv, "B", "C", 2, ZERO, fills=f).review_reason == "mc_conflict"
+    assert grade_mc(cv, "C", "C", 2, ZERO, fills=f).points == 2
+
+
+def test_letters_normalised():
+    assert grade_mc(clean("B"), " b", "b ", 2, None).points == 2
+
+
+def test_short_fills_is_conflict():
+    cv = BubbleResult(None, [], ["D"])
+    assert grade_mc(cv, None, "D", 2, ZERO, fills=[0.1, 0.2]).review_reason == "mc_conflict"
