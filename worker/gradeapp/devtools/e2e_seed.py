@@ -107,6 +107,10 @@ def _grade_world(c: TestClient, tid: str, skill_id: str, scans: list[bytes]) -> 
 def main(email: str, out: Path, graded: bool = False) -> dict:
     os.environ.setdefault("READER_MODE", "fake")
     os.environ["TASKS_EAGER"] = "1"
+    if graded:  # no random reader errors: the review queue is the same every run
+        os.environ["FAKE_ERROR_RATE"] = "0"
+    from gradeapp.config import get_settings
+    get_settings.cache_clear()
     from gradeapp.api.app import create_app
     from gradeapp.db.conn import teacher_tx
     from gradeapp.storage import get_store

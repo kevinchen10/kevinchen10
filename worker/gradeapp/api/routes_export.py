@@ -40,6 +40,14 @@ def approve(test_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Dep
     return {"id": test_id, "status": "approved", "missing_answers": len(missing)}
 
 
+@router.get("/api/tests/{test_id}/approval")
+def approval_info(test_id: UUID, conn=Depends(tx)):
+    """Read only: the status and how many answers export empty (R21)."""
+    test = _load_test(conn, test_id)
+    missing = len(answer_check(conn, test_id)[1]) if test["status"] == "approved" else None
+    return {"id": test_id, "status": test["status"], "missing_answers": missing}
+
+
 @router.get("/api/tests/{test_id}/export.csv")
 def export_csv(test_id: UUID, conn=Depends(tx)):
     test = _load_test(conn, test_id)

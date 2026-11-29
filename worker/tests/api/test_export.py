@@ -59,6 +59,21 @@ def _approve(gw):
     return gw.w.client.post(f"/api/tests/{gw.w.test_id}/approve")
 
 
+def test_approval_info_is_a_read(gw):
+    url = f"/api/tests/{gw.w.test_id}/approval"
+    before = gw.w.client.get(url).json()
+    assert before["missing_answers"] is None and before["status"] != "approved"
+    _resolve_all(gw)
+    assert _approve(gw).status_code == 200
+    after = gw.w.client.get(url).json()
+    assert after["status"] == "approved" and isinstance(after["missing_answers"], int)
+    with admin_tx() as c:
+        n = c.execute("select count(*) n from audit_log where teacher_id = %s", (gw.teacher_id,)).fetchone()["n"]
+    assert gw.w.client.get(url).json() == after
+    with admin_tx() as c:
+        assert c.execute("select count(*) n from audit_log where teacher_id = %s", (gw.teacher_id,)).fetchone()["n"] == n
+
+
 def test_export_before_approve_is_refused(gw):
     r = gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv")
     assert r.status_code == 409 and r.json()["detail"] == "Approve the test first"

@@ -34,6 +34,14 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const shown = filterGroups(groups, reason);
   const current = shown.find((g) => groupKey(g) === chosen) ?? shown[0];
+  const full = current && groups.find((g) => groupKey(g) === groupKey(current));
+  // The server accepts every open item with a proposal in the group, whatever the tab shows.
+  const accepts = (full?.items ?? []).filter((i) => i.reason !== "reading_check" && Object.keys(i.proposal).length > 0).length;
+  const acceptable = { count: accepts, skipped: (full?.items.length ?? 0) - accepts };
+  const nextGroup = () => {
+    const at = shown.findIndex((g) => groupKey(g) === groupKey(current));
+    setChosen(groupKey(shown[(at + 1) % shown.length]));
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -77,6 +85,9 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
           <ReviewGroup
             key={groupKey(current)}
             group={current}
+            acceptable={acceptable}
+            hasOther={shown.length > 1}
+            onNextGroup={nextGroup}
             onChanged={load}
             onStatus={setStatus}
           />

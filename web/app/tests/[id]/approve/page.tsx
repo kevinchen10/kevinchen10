@@ -27,9 +27,13 @@ export default function ApprovePage({ params }: { params: Promise<{ id: string }
     setOpen(r.groups.reduce((n, g) => n + g.items.length, 0));
     setBatches(b.filter((x) => x.kind === "students" && x.status !== "discarded"));
     if (t.status === "approved") {
-      // Approving again does nothing. It tells how many answers were empty.
-      const a = await api.post<{ missing_answers: number }>(`/api/tests/${id}/approve`);
-      setMissing(a.missing_answers);
+      // A read. If it fails, the download link still shows.
+      try {
+        const a = await api.get<{ missing_answers: number | null }>(`/api/tests/${id}/approval`);
+        setMissing(a.missing_answers);
+      } catch {
+        setMissing(null);
+      }
     }
   }, [id]);
 

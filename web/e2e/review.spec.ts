@@ -54,67 +54,87 @@ test("review: reading check, error label, accept all, approve, export, gate and 
   await noSideScroll(page);
   await touchTargetsOk(page);
 
-  // Reading checks first: crop, both readings, pick or type.
+  // Export before approval is refused.
+  expect((await page.request.get(`/api/tests/${seed.test_id}/export.csv`)).status()).toBe(409);
+
+  // The seed has no random reader errors: exactly one reading check (Q3 does not parse).
   await page.goto(`/tests/${seed.test_id}/review`);
   await expect(page.getByRole("heading", { name: "Review" })).toBeVisible();
-  const tabReading = page.getByRole("tab", { name: /^Reading check \(\d+\)/ });
+  const tabReading = page.getByRole("tab", { name: /^Reading check \(1\)$/ });
   await expect(tabReading).toBeVisible();
   await tabReading.click();
   const card = page.getByTestId("review-card");
+  await expect(card).toHaveCount(1);
   await expect(card.getByRole("img", { name: /answer crop/i }).first()).toBeVisible();
   await expect(card.getByTestId("reading-1")).toBeVisible();
   await expect(card.getByTestId("reading-2")).toBeVisible();
+  // The thumb bar holds the reading buttons, inside the screen. A card exists now.
+  const bar = page.getByTestId("review-actions");
+  const box = (await bar.boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1);
+  expect(box.width).toBeLessThanOrEqual(vp.width);
+  await expect(bar.getByRole("button", { name: "Use reading 1" })).toBeVisible();
   await noSideScroll(page);
   await touchTargetsOk(page);
-  for (let i = 0; i < 6 && (await card.count()) > 0; i++) {
-    const text = (await card.innerText()).toLowerCase();
-    // Question 3 is a fraction. Other questions use x = 6.
-    const typed = /question 3/.test(text) ? String.raw`\frac{9}{2}` : "x=6";
-    await card.getByLabel("Type the answer").fill(typed);
-    await card.getByRole("button", { name: "Use typed answer" }).click();
-    await expect(page.getByTestId("review-status")).toContainText("Reading saved");
-  }
-  await expect(page.getByRole("tab", { name: /^Reading check \(0\)/ })).toBeVisible();
+  await card.getByLabel("Type the answer").fill(String.raw`\frac{9}{2}`);
+  await bar.getByRole("button", { name: "Use typed answer" }).click();
+  await expect(page.getByTestId("review-status")).toContainText("Reading saved");
+  await expect(page.getByRole("tab", { name: /^Reading check \(0\)$/ })).toBeVisible();
+  await expect(page.getByText("Nothing to review")).toBeVisible();
 
-  // Name an error for the largest group, then accept the whole group.
+  // Two students gave the same wrong answer to Q2: one group of 2. Name it, then accept it.
   await page.getByRole("tab", { name: /^All \(/ }).click();
+  const pick = page.getByLabel(/^Group \(/);
+  await pick.selectOption({ label: (await pick.locator("option", { hasText: "Question 2, 2 answers" }).textContent())! });
   const group = page.getByTestId("review-group");
-  await expect(group).toBeVisible();
-  const label = "Added instead of multiplied";
+  await expect(group).toContainText("Question 2");
+  const label = "Added instead of multiplied (sign)";
   await group.getByLabel("Name this error").fill(label);
   await group.getByRole("button", { name: "Save error name" }).click();
   await expect(page.getByTestId("review-status")).toContainText("Error name saved");
-  const groups = await page.request.get(`/api/tests/${seed.test_id}/review`);
-  const first = (await groups.json()).groups[0];
-  expect(first.items.every((i: { error_label: string }) => i.error_label === label)).toBe(true);
-  await group.getByRole("button", { name: /Accept all/ }).click();
-  await expect(page.getByTestId("review-status")).toContainText(/Accepted \d+/);
+  const queue = (await (await page.request.get(`/api/tests/${seed.test_id}/review`)).json()).groups as {
+    question_label: string;
+    group_id: string | null;
+    items: { error_label: string | null }[];
+  }[];
+  const q2 = queue.filter((g) => g.question_label === "2" && g.items.length === 2);
+  expect(q2).toHaveLength(1);
+  expect(q2[0].group_id).not.toBeNull();
+  expect(q2[0].items.map((i) => i.error_label)).toEqual([label, label]);
+  await expect(group.getByRole("button", { name: "Accept all 2 in this group" })).toBeVisible();
+  await group.getByRole("button", { name: "Accept all 2 in this group" }).click();
+  await expect(page.getByTestId("review-status")).toHaveText("Accepted 2");
+  await expect(pick.locator("option", { hasText: "Question 2, 2 answers" })).toHaveCount(0);
 
-  // The thumb bar is inside the screen and one item fills the width.
-  const bar = page.getByTestId("review-actions");
-  if (await bar.count()) {
-    const box = (await bar.boundingBox())!;
-    const vp = page.viewportSize()!;
-    expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1);
-    expect(box.width).toBeLessThanOrEqual(vp.width);
-    await noSideScroll(page);
-    await touchTargetsOk(page);
-  }
+  // Next goes on to the next group when the group has one item.
+  const before = await pick.inputValue();
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  const size = Number((await group.innerText()).match(/(\d+) answers? in this group/)![1]);
+  for (let i = 0; i < size; i++) await next.click(); // through the items of this group
+  await expect(pick).not.toHaveValue(before);
 
-  // The rest, one item at a time: accept, or change the points.
-  for (let i = 0; i < 25 && (await page.getByTestId("review-card").count()) > 0; i++) {
+  // The points editor does not invent zeros: an empty part is refused.
+  await page.getByRole("button", { name: "Change points" }).click();
+  const editor = page.getByTestId("points-editor");
+  await editor.getByLabel(/points \(out of/).first().fill("");
+  await editor.getByRole("button", { name: "Save points" }).click();
+  await expect(page.getByTestId("review-card").getByRole("alert")).toContainText("Fill in the points");
+  await page.getByRole("button", { name: "Change points" }).click();
+  await noSideScroll(page);
+  await touchTargetsOk(page);
+
+  // The rest, one item at a time. Count them first, then handle exactly that many.
+  const left = (await (await page.request.get(`/api/tests/${seed.test_id}/review`)).json()).groups.flatMap(
+    (g: { items: unknown[] }) => g.items,
+  ).length;
+  expect(left).toBeGreaterThan(0);
+  for (let i = 0; i < left; i++) {
     await expect(page.getByRole("button", { name: "Change points" })).toBeEnabled(); // not busy
     const accept = page.getByRole("button", { name: "Accept", exact: true });
-    if (await accept.isEnabled()) {
-      await accept.click();
-    } else {
-      // No proposal: the points editor is already open.
-      const editor = page.getByTestId("points-editor");
-      if (!(await editor.isVisible())) await page.getByRole("button", { name: "Change points" }).click();
-      await editor.getByLabel(/points \(out of/).first().fill("0");
-      await page.getByRole("button", { name: "Save points" }).click();
-    }
-    await expect(page.getByTestId("review-status")).not.toHaveText("");
+    await expect(accept).toBeEnabled();
+    await accept.click();
+    await expect(page.getByTestId("review-status")).toHaveText("Accepted");
   }
   await expect(page.getByText("Nothing to review")).toBeVisible();
 
@@ -125,6 +145,8 @@ test("review: reading check, error label, accept all, approve, export, gate and 
   await expect(page.getByRole("link", { name: /Download CSV/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Approve grades" }).click();
   await expect(page.getByTestId("approved")).toContainText("Approved");
+  await page.reload();
+  await expect(page.getByRole("link", { name: /Download CSV/ })).toBeVisible();
   const link = page.getByRole("link", { name: /Download CSV/ });
   await expect(link).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);

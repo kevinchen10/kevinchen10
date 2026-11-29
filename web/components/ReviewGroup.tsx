@@ -51,16 +51,27 @@ function Proposal({ item }: { item: Item }) {
   );
 }
 
+/** The start value of a points field. With no proposal it is empty: the teacher must type it. */
+const fieldValue = (item: Item, p: { id: string }) => (p.id in item.proposal ? String(item.proposal[p.id]) : "");
+
 /** One group of alike answers. The teacher sees one item at a time as a card. */
 export default function ReviewGroup({
   group,
+  acceptable,
+  hasOther,
   onChanged,
   onStatus,
+  onNextGroup,
 }: {
   group: Group;
+  /** What the server accepts for this group (all reasons, not only the shown tab). */
+  acceptable: { count: number; skipped: number };
+  hasOther: boolean;
   onChanged: () => Promise<void>;
   onStatus: (msg: string) => void;
+  onNextGroup: () => void;
 }) {
+  const [typed, setTyped] = useState("");
   const [index, setIndex] = useState(0);
   const [editing, setEditing] = useState(false);
   const [points, setPoints] = useState<Record<string, string>>({});
@@ -83,6 +94,7 @@ export default function ReviewGroup({
       const msg = await fn();
       setEditing(false);
       setPoints({});
+      setTyped("");
       await onChanged();
       onStatus(typeof msg === "string" ? msg : done);
     } catch (e) {
@@ -97,9 +109,13 @@ export default function ReviewGroup({
   function savePoints() {
     const out: Record<string, number> = {};
     for (const p of item.parts) {
-      const raw = points[p.id] ?? String(item.proposal[p.id] ?? 0);
+      const raw = points[p.id] ?? fieldValue(item, p);
+      if (raw.trim() === "") {
+        setError(`Fill in the points for "${p.name}". Every part needs a number.`);
+        return;
+      }
       const n = Number(raw);
-      if (raw.trim() === "" || Number.isNaN(n) || n < 0 || n > p.points) {
+      if (Number.isNaN(n) || n < 0 || n > p.points) {
         setError(`Points for "${p.name}" must be from 0 to ${p.points}.`);
         return;
       }
@@ -149,7 +165,7 @@ export default function ReviewGroup({
             <button
               type="button"
               className="btn"
-              disabled={busy || group.items.every((i) => i.reason === "reading_check")}
+              disabled={busy || acceptable.count === 0}
               onClick={() =>
                 act(async () => {
                   const r = await api.post<{ accepted: number; skipped: number }>(`/api/answer-groups/${group.group_id}/accept`);
@@ -157,8 +173,11 @@ export default function ReviewGroup({
                 }, "")
               }
             >
-              {`Accept all ${group.items.filter((i) => i.reason !== "reading_check").length} in this group`}
+              {`Accept all ${acceptable.count} in this group`}
             </button>
+            {acceptable.skipped > 0 && (
+              <p className="text-ink-muted">{`${acceptable.skipped} more in this group need your own decision. Accept all skips them.`}</p>
+            )}
           </>
         )}
       </div>
@@ -179,7 +198,7 @@ export default function ReviewGroup({
         </div>
 
         {item.reason === "reading_check" ? (
-          <ReadingCheck key={item.review_item_id} item={item} busy={busy} onUse={(latex) => resolve({ action: "set", latex }, "Reading saved")} />
+          <ReadingCheck key={item.review_item_id} item={item} typed={typed} setTyped={setTyped} />
         ) : (
           <>
             <Proposal item={item} />
@@ -202,7 +221,7 @@ export default function ReviewGroup({
                       id={`pts-${item.review_item_id}-${p.id}`}
                       className="field"
                       inputMode="decimal"
-                      value={points[p.id] ?? String(item.proposal[p.id] ?? 0)}
+                      value={points[p.id] ?? fieldValue(item, p)}
                       onChange={(e) => setPoints({ ...points, [p.id]: e.target.value })}
                     />
                   </div>
@@ -221,8 +240,32 @@ export default function ReviewGroup({
         )}
       </article>
 
-      <div data-testid="review-actions" className="sticky bottom-0 flex gap-2 border-t border-line bg-surface py-3">
-        {item.reason !== "reading_check" && (
+      <div data-testid="review-actions" className="sticky bottom-0 flex flex-wrap gap-2 border-t border-line bg-surface py-3">
+        {item.reason === "reading_check" ? (
+          <>
+            {item.readings
+              .filter((r) => r.box === "final")
+              .map((r, i) => (
+                <button
+                  key={r.reader}
+                  type="button"
+                  className="btn flex-1"
+                  disabled={busy || !r.result}
+                  onClick={() => r.result && resolve({ action: "set", latex: r.result }, "Reading saved")}
+                >
+                  {`Use reading ${i + 1}`}
+                </button>
+              ))}
+            <button
+              type="button"
+              className="btn flex-1"
+              disabled={busy || !typed.trim()}
+              onClick={() => resolve({ action: "set", latex: typed.trim() }, "Reading saved")}
+            >
+              Use typed answer
+            </button>
+          </>
+        ) : (
           <>
             <button type="button" className="btn flex-1" disabled={busy || !hasProposal} onClick={() => resolve({ action: "accept" }, "Accepted")}>
               Accept
@@ -235,12 +278,13 @@ export default function ReviewGroup({
         <button
           type="button"
           className="btn-quiet flex-1"
-          disabled={group.items.length < 2}
+          disabled={!hasOther && group.items.length < 2}
           onClick={() => {
-            setIndex((at + 1) % group.items.length);
             setEditing(false);
             setPoints({});
             setError("");
+            if (at + 1 < group.items.length) setIndex(at + 1);
+            else onNextGroup();
           }}
         >
           Next
