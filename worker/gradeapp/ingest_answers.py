@@ -66,7 +66,8 @@ def _upsert_answer(conn: psycopg.Connection, copy_id: UUID, question_id: UUID, *
 
 def _add_reading(conn: psycopg.Connection, crop_id: UUID, reader: str, result: str | None, raw: dict) -> None:
     conn.execute(
-        "insert into readings (crop_id, reader, result, raw_response) values (%s, %s, %s, %s)",
+        "insert into readings (crop_id, reader, result, raw_response) values (%s, %s, %s, %s) "
+        "on conflict (crop_id, reader) do nothing",
         (crop_id, reader, result, Jsonb(raw)),
     )
 

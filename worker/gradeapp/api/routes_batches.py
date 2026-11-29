@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from .. import audit
 from ..config import get_settings
 from ..db.conn import teacher_tx
-from ..ingest import use_page
+from ..ingest import recompute_counts, use_page
 from ..printing.render import parse_qr_payload
 from ..readers.factory import get_readers
 from ..scanning.checks import PageInfo, missing_pages
@@ -144,7 +144,7 @@ def get_batch(batch_id: UUID, conn=Depends(tx)):
     flags = conn.execute(
         "select p.id as page_id, p.page_index, p.flag, c.copy_code, p.page_number as page "
         "from pages p left join copies c on c.id = p.copy_id "
-        "where p.batch_id = %s and p.flag <> 'ok' order by p.page_index",
+        "where p.batch_id = %s and p.flag not in ('ok', 'ignored') order by p.page_index",
         (batch_id,),
     ).fetchall()
     unscanned = []
@@ -153,7 +153,7 @@ def get_batch(batch_id: UUID, conn=Depends(tx)):
             "select c.copy_code, c.student_code from copies c "
             "where c.test_id = %s and not c.is_key and c.student_code is not null "
             "and not exists (select 1 from pages p join batches b on b.id = p.batch_id "
-            "where p.copy_id = c.id and b.test_id = c.test_id and b.kind = 'students') "
+            "where p.copy_id = c.id and p.flag <> 'ignored' and b.test_id = c.test_id and b.kind = 'students') "
             "order by c.student_code",
             (batch["test_id"],),
         ).fetchall()
@@ -177,46 +177,62 @@ def assign_copy(batch_id: UUID, body: AssignIn, teacher_id: UUID = Depends(curre
         "select id, student_code, is_key from copies where test_id = %s and copy_code = %s for update",
         (test["id"], body.copy_code),
     ).fetchone()
-    if copy is None or copy["is_key"]:
+    if copy is None:
         raise HTTPException(status_code=404, detail="Copy not found")
+    if copy["is_key"]:
+        raise HTTPException(status_code=409, detail="The key copy cannot be given to a student")
     student = conn.execute(
         "select student_code from roster where class_id = %s and student_code = %s",
         (test["class_id"], body.student_code),
     ).fetchone()
     if student is None:
         raise HTTPException(status_code=404, detail="Student not found")
-    other = conn.execute(
-        "select 1 from copies where test_id = %s and student_code = %s and id <> %s",
-        (test["id"], body.student_code, copy["id"]),
-    ).fetchone()
-    if other is not None:
-        raise HTTPException(status_code=409, detail="This student already has a copy")
-    conn.execute("update copies set student_code = %s where id = %s", (body.student_code, copy["id"]))
-    audit.log(conn, teacher_id, "copy", copy["id"], "student_code", copy["student_code"], body.student_code)
+    if copy["student_code"] is not None and copy["student_code"] != body.student_code:
+        raise HTTPException(status_code=409, detail="This copy already belongs to another student")
+    if copy["student_code"] is None:  # a student may have more than one copy
+        conn.execute("update copies set student_code = %s where id = %s", (body.student_code, copy["id"]))
+        audit.log(conn, teacher_id, "copy", copy["id"], "student_code", None, body.student_code)
     return {"copy_code": body.copy_code, "student_code": body.student_code}
 
 
 @router.post("/api/batches/{batch_id}/resolve-page")
-def resolve_page(batch_id: UUID, body: ResolveIn, conn=Depends(tx)):
+def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
     batch = _load_batch(conn, batch_id)
     conn.execute("select 1 from tests where id = %s for update", (batch["test_id"],))
     page = conn.execute(
-        "select id, flag, scan_image_file from pages where id = %s and batch_id = %s for update",
-        (body.page_id, batch_id),
+        "select id, flag from pages where id = %s and batch_id = %s for update", (body.page_id, batch_id)
     ).fetchone()
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
-    if page["flag"] == "ok":
-        raise HTTPException(status_code=409, detail="Page is already in use")
-    store = get_store()
+    if page["flag"] in ("ok", "ignored"):
+        raise HTTPException(status_code=409, detail="Page is already resolved")
     if body.action == "ignore":
-        conn.execute("delete from pages where id = %s", (page["id"],))
-        store.delete(page["scan_image_file"])
+        conn.execute("update pages set flag = 'ignored' where id = %s", (page["id"],))
+        audit.log(conn, teacher_id, "page", page["id"], "flag", page["flag"], "ignored")
+        recompute_counts(conn, batch_id)
     else:
         if page["flag"] != "duplicate":
             raise HTTPException(status_code=409, detail="Only a duplicate page can be used")
-        use_page(conn, page["id"], get_readers(get_settings()), store)
+        use_page(conn, page["id"], get_readers(get_settings()), get_store(), teacher_id)
     return {"page_id": body.page_id, "action": body.action}
+
+
+@router.post("/api/batches/{batch_id}/retry")
+def retry_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
+    """Start a failed batch again, or one stuck in processing for 30 minutes."""
+    with teacher_tx(teacher_id) as conn:
+        _load_batch(conn, batch_id)
+        row = conn.execute(
+            "select status, claimed_at < now() - interval '30 minutes' as stale from batches where id = %s for update",
+            (batch_id,),
+        ).fetchone()
+        if row["status"] == "failed" or (row["status"] == "processing" and row["stale"]):
+            conn.execute("update batches set status = 'uploaded' where id = %s", (batch_id,))
+        else:
+            raise HTTPException(status_code=409, detail="This batch cannot be tried again now")
+    jobs.run(jobs.ingest_batch_job, str(batch_id), str(teacher_id))  # R20: after the commit
+    with teacher_tx(teacher_id) as conn:
+        return conn.execute("select id, kind, status from batches where id = %s", (batch_id,)).fetchone()
 
 
 @router.get("/api/crops/{crop_id}.png")

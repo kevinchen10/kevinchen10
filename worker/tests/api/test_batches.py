@@ -110,27 +110,39 @@ def test_duplicate_page_and_resolve(db):
     assert len(left) == 1
     r = w.client.post(f"/api/batches/{second['id']}/resolve-page", json={"page_id": left[0]["page_id"], "action": "ignore"})
     assert r.status_code == 200
-    assert w.client.get(f"/api/batches/{second['id']}").json()["flags"] == []
+    after = w.client.get(f"/api/batches/{second['id']}").json()
+    assert after["flags"] == [] and after["counts"] == {"pages": 2, "ok": 1, "flagged": 0, "copies": 1}
+    with admin_tx() as c:  # the row and the image stay, and the change is in the audit log
+        row = c.execute("select flag, scan_image_file from pages where id = %s", (left[0]["page_id"],)).fetchone()
+        audits = c.execute("select old_value, new_value from audit_log where what = %s",
+                           (f"page:{left[0]['page_id']}.flag",)).fetchall()
+        used_audit = c.execute("select count(*) n from audit_log where what like 'page:%%.flag'").fetchone()["n"]
+    from gradeapp.storage import get_store
+    assert row["flag"] == "ignored" and get_store().exists(row["scan_image_file"])
+    assert [(a["old_value"], a["new_value"]) for a in audits] == [("duplicate", "ignored")]
+    assert used_audit == 3  # use: 2 rows (new page in, old page out). ignore: 1 row.
+    assert w.client.post(f"/api/batches/{second['id']}/resolve-page",
+                         json={"page_id": left[0]["page_id"], "action": "use"}).status_code == 409
 
 
 def test_assign_extra_copy(main):
     w, b = main
     with admin_tx() as c:
         extra = c.execute("select copy_code from copies where test_id = %s and student_code is null and not is_key", (w.test_id,)).fetchone()["copy_code"]
-    student = w.students[2]
-    r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": extra, "student_code": student})
-    assert r.status_code == 409  # that student already has a printed copy
-    r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": extra, "student_code": "NOPE"})
-    assert r.status_code == 404
-    # Free the student, then assign.
-    with admin_tx() as c:
-        c.execute("update copies set student_code = null where copy_code = %s", (w.copy_codes[student],))
+    student = w.students[2]  # already has a printed copy: a second copy is allowed
+    assert w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": extra, "student_code": "NOPE"}).status_code == 404
     r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": extra, "student_code": student})
     assert r.status_code == 200, r.text
     with admin_tx() as c:
         assert c.execute("select student_code from copies where copy_code = %s", (extra,)).fetchone()["student_code"] == student
-        audit = c.execute("select what, old_value, new_value from audit_log where what like 'copy:%%'").fetchall()
+        audit = c.execute("select old_value, new_value from audit_log where what like 'copy:%%'").fetchall()
     assert any(a["new_value"] == student and a["old_value"] is None for a in audit)
+    # Same student again is fine. Another student: refused.
+    assert w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": extra, "student_code": student}).status_code == 200
+    r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": extra, "student_code": w.students[0]})
+    assert r.status_code == 409 and r.json()["detail"] == "This copy already belongs to another student"
+    r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": w.key_code, "student_code": student})
+    assert r.status_code == 409
 
 
 def test_key_scan_fills_questions(db):
@@ -156,20 +168,72 @@ def test_key_scan_keeps_teacher_edits(db):
         assert c.execute("select correct_answer from questions where test_id = %s and label = '1'", (w.test_id,)).fetchone()["correct_answer"] == "Z"
 
 
-def test_failed_job_marks_batch_failed_and_repeat_is_noop(db, monkeypatch):
-    from gradeapp.tasks import jobs
+def _count(sql, *args):
+    with admin_tx() as c:
+        return c.execute(sql, args).fetchone()["n"]
+
+
+def test_failure_on_page_2_keeps_page_1_and_retry_finishes(db, monkeypatch):
+    from gradeapp import ingest
 
     w = build_world(db, students=1)
+    real = ingest.read_page_boxes
+    calls = []
 
-    def boom(*a, **k):
-        raise RuntimeError("reader down")
+    def flaky(ctx, *a, **k):
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("secret detail from a reader")
+        return real(ctx, *a, **k)
 
-    monkeypatch.setattr(jobs, "ingest_batch", boom)
+    monkeypatch.setattr(ingest, "read_page_boxes", flaky)
     r = _upload(w, scan_pdf(w, [0]))
     assert r.status_code == 200 and r.json()["status"] == "failed"
-    b = w.client.get(f"/api/batches/{r.json()['id']}").json()
-    assert b["counts"] == {"error": "reader down"}
-    teacher = None
+    bid = r.json()["id"]
+    b = w.client.get(f"/api/batches/{bid}").json()
+    assert b["counts"]["error"] == "Processing failed. Try again." and b["counts"]["error_type"] == "RuntimeError"
+    assert "secret" not in str(b)
+    assert _count("select count(*) n from pages where batch_id = %s", bid) == 1  # page 1 is kept
+    assert _count("select count(*) n from answers a join copies c on c.id = a.copy_id where c.test_id = %s", w.test_id) == 2
+
+    monkeypatch.setattr(ingest, "read_page_boxes", real)
+    r = w.client.post(f"/api/batches/{bid}/retry")
+    assert r.status_code == 200 and r.json()["status"] == "ready"
+    b = w.client.get(f"/api/batches/{bid}").json()
+    assert b["counts"] == {"pages": 2, "ok": 2, "flagged": 0, "copies": 1}
+    assert _count("select count(*) n from pages where batch_id = %s", bid) == 2
+    assert _count("select count(*) n from answers a join copies c on c.id = a.copy_id where c.test_id = %s", w.test_id) == 4
+    assert _count("select count(*) n from crops c join pages p on p.id = c.page_id where p.batch_id = %s", bid) == 6
+    assert _count("select count(*) n from (select crop_id, reader from readings group by 1, 2 having count(*) > 1) d") == 0
+    # A finished batch cannot be retried.
+    assert w.client.post(f"/api/batches/{bid}/retry").status_code == 409
+
+
+def test_retry_stuck_processing_only_after_30_minutes(db):
+    w = build_world(db, students=1)
+    bid = _upload(w, scan_pdf(w, [0])).json()["id"]
+    with admin_tx() as c:
+        c.execute("update batches set status = 'processing', claimed_at = now() where id = %s", (bid,))
+    assert w.client.post(f"/api/batches/{bid}/retry").status_code == 409
+    with admin_tx() as c:
+        c.execute("update batches set claimed_at = now() - interval '31 minutes' where id = %s", (bid,))
+    r = w.client.post(f"/api/batches/{bid}/retry")
+    assert r.status_code == 200 and r.json()["status"] == "ready"
+
+
+def test_ingest_does_nothing_unless_processing(db):
+    from gradeapp.db.conn import teacher_tx
+    from gradeapp.ingest import ingest_batch
+    from gradeapp.readers.factory import get_readers
+    from gradeapp.config import get_settings
+    from gradeapp.storage import get_store
+
+    w = build_world(db, students=1)
+    bid = _upload(w, scan_pdf(w, [0])).json()["id"]
     with admin_tx() as c:
         teacher = c.execute("select teacher_id from tests where id = %s", (w.test_id,)).fetchone()["teacher_id"]
-    assert jobs.ingest_batch_job(r.json()["id"], str(teacher)) == "failed"  # not started twice
+        c.execute("delete from pages where batch_id = %s", (bid,))
+        c.execute("update batches set status = 'uploaded' where id = %s", (bid,))
+    with teacher_tx(teacher) as c:
+        ingest_batch(c, bid, get_readers(get_settings()), get_store())
+    assert _count("select count(*) n from pages where batch_id = %s", bid) == 0

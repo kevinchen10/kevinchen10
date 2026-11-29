@@ -8,6 +8,7 @@ import psycopg
 import pymupdf
 from psycopg.types.json import Jsonb
 
+from . import audit
 from .ingest_answers import ReadContext, decode_png, finish_key, read_page_boxes
 from .printing.render import parse_qr_payload
 from .readers.base import ReaderSet
@@ -18,7 +19,7 @@ from .scanning.pages import iter_scan_pages
 from .scanning.qr import read_qr
 from .storage import FileStore
 
-__all__ = ["ingest_batch", "use_page", "build_context"]
+__all__ = ["ingest_batch", "use_page", "build_context", "recompute_counts"]
 
 
 @dataclass
@@ -61,13 +62,37 @@ def _scan_pages(pdf: bytes, sizes: list[tuple[float, float]], store: FileStore, 
     return out
 
 
+def _commit(conn: psycopg.Connection, teacher_id: UUID) -> None:
+    """End the page transaction. The teacher setting is local to a transaction, so set it again."""
+    conn.commit()
+    conn.execute("select set_config('app.teacher_id', %s, true)", (str(teacher_id),))
+
+
+def recompute_counts(conn: psycopg.Connection, batch_id: UUID) -> dict:
+    row = conn.execute(
+        "select count(*) as pages, count(*) filter (where flag = 'ok') as ok, "
+        "count(*) filter (where flag not in ('ok', 'ignored')) as flagged, "
+        "count(distinct copy_id) filter (where flag = 'ok') as copies from pages where batch_id = %s",
+        (batch_id,),
+    ).fetchone()
+    counts = dict(row)
+    conn.execute("update batches set counts = %s where id = %s", (Jsonb(counts), batch_id))
+    return counts
+
+
 def ingest_batch(conn: psycopg.Connection, batch_id: UUID, readers: ReaderSet, store: FileStore) -> None:
-    """Process one uploaded batch inside the caller's transaction. Sets status `ready`."""
+    """Process a claimed batch. Each page is committed on its own, so a repeat run
+    continues after the last finished page. Does nothing unless the batch is `processing`."""
     batch = conn.execute("select * from batches where id = %s", (batch_id,)).fetchone()
     if batch is None:
         raise LookupError("Batch not found")
-    test = conn.execute("select * from tests where id = %s for update", (batch["test_id"],)).fetchone()
+    if batch["status"] != "processing":
+        return
+    teacher_id = batch["teacher_id"]
+    test = conn.execute("select * from tests where id = %s", (batch["test_id"],)).fetchone()
     is_key = batch["kind"] == "key"
+    if is_key:  # a key batch makes no paid calls before the end, so start clean
+        conn.execute("delete from pages where batch_id = %s", (batch_id,))
     sizes = _master_sizes(store.get(test["master_pdf_file"]))
     copies = {
         r["copy_code"]: r
@@ -98,31 +123,32 @@ def ingest_batch(conn: psycopg.Connection, batch_id: UUID, readers: ReaderSet, s
             flags[s.index] = "wrong_test"  # a copy of another kind, or not of this test
         elif flags[s.index] == "ok" and (q.copy_code, q.page) in used:
             flags[s.index] = "duplicate"
+    done = {r["page_index"] for r in conn.execute("select page_index from pages where batch_id = %s", (batch_id,))}
+    _commit(conn, teacher_id)  # end the read transaction before the long part
 
     ctx = build_context(conn, batch, readers, store)
     for s in scanned:
+        if s.index in done:
+            continue  # finished by an earlier run
         q = s.info.qr
         copy = copies.get(q.copy_code) if q is not None else None
         flag = flags[s.index]
         conn.execute(
             "insert into pages (id, batch_id, page_index, scan_image_file, qr_data, copy_id, page_number, "
-            "alignment_error_px, markers_found, flag) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            "alignment_error_px, markers_found, flag) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "on conflict (batch_id, page_index) do nothing",
             (s.id, batch_id, s.index, s.image_key, s.qr_text, copy["id"] if copy else None,
              q.page if q else None, s.error_px, s.markers, flag),
         )
         if flag == "ok" and copy is not None:
             read_page_boxes(ctx, s.id, copy["id"], q.page, decode_png(store.get(s.image_key)))
+        _commit(conn, teacher_id)
     if is_key:
+        conn.execute("select 1 from tests where id = %s for update", (test["id"],))  # short lock
         finish_key(ctx)
         conn.execute("update tests set status = 'key_review' where id = %s and status = 'printed'", (test["id"],))
-    ok = [s for s in scanned if flags[s.index] == "ok"]
-    counts = {
-        "pages": len(scanned),
-        "ok": len(ok),
-        "flagged": len(scanned) - len(ok),
-        "copies": len({s.info.qr.copy_code for s in ok if s.info.qr}),
-    }
-    conn.execute("update batches set status = 'ready', counts = %s where id = %s", (Jsonb(counts), batch_id))
+    recompute_counts(conn, batch_id)
+    conn.execute("update batches set status = 'ready' where id = %s", (batch_id,))
 
 
 def _master_sizes(master: bytes) -> list[tuple[float, float]]:
@@ -130,7 +156,9 @@ def _master_sizes(master: bytes) -> list[tuple[float, float]]:
         return [(p.rect.width, p.rect.height) for p in doc]
 
 
-def use_page(conn: psycopg.Connection, page_id: UUID, readers: ReaderSet, store: FileStore) -> None:
+def use_page(
+    conn: psycopg.Connection, page_id: UUID, readers: ReaderSet, store: FileStore, actor: UUID | str
+) -> None:
     """The teacher picks this duplicate page. The page used before is set aside."""
     page = conn.execute("select * from pages where id = %s for update", (page_id,)).fetchone()
     batch = conn.execute("select * from batches where id = %s", (page["batch_id"],)).fetchone()
@@ -139,15 +167,21 @@ def use_page(conn: psycopg.Connection, page_id: UUID, readers: ReaderSet, store:
     if page["flag"] != "duplicate" or page["copy_id"] is None:
         raise ValueError("Page is not a duplicate")
     old = conn.execute(
-        "select p.id from pages p join batches b on b.id = p.batch_id "
+        "select p.id, p.batch_id from pages p join batches b on b.id = p.batch_id "
         "where b.test_id = %s and b.kind = %s and p.copy_id = %s and p.page_number = %s and p.flag = 'ok'",
         (batch["test_id"], batch["kind"], page["copy_id"], page["page_number"]),
     ).fetchall()
+    touched = {batch["id"]}
     for r in old:
+        touched.add(r["batch_id"])
         conn.execute("delete from crops where page_id = %s", (r["id"],))
         conn.execute("update pages set flag = 'duplicate' where id = %s", (r["id"],))
+        audit.log(conn, actor, "page", r["id"], "flag", "ok", "duplicate")
     conn.execute("update pages set flag = 'ok' where id = %s", (page_id,))
+    audit.log(conn, actor, "page", page_id, "flag", "duplicate", "ok")
     ctx = build_context(conn, batch, readers, store)
     read_page_boxes(ctx, page_id, page["copy_id"], page["page_number"], decode_png(store.get(page["scan_image_file"])))
     if batch["kind"] == "key":
         finish_key(ctx)
+    for b in touched:
+        recompute_counts(conn, b)

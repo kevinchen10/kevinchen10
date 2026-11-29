@@ -38,7 +38,7 @@ def ingested(db):
     with admin_tx() as c:
         teacher = c.execute("select teacher_id from tests where id = %s", (w.test_id,)).fetchone()["teacher_id"]
     with teacher_tx(teacher) as c:
-        bid = c.execute("insert into batches (test_id, kind, upload_file) values (%s, 'students', %s) returning id",
+        bid = c.execute("insert into batches (test_id, kind, upload_file, status) values (%s, 'students', %s, 'processing') returning id",
                         (w.test_id, key)).fetchone()["id"]
         ingest_batch(c, bid, readers, store)
     return w, bid, readers

@@ -1,6 +1,7 @@
 """Background jobs. Each job opens its own row-level-security transaction."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -16,6 +17,8 @@ from ..printing.render import class_set, render_copy
 from ..readers.factory import get_readers
 from ..storage import get_store
 from .app import celery
+
+log = logging.getLogger(__name__)
 
 
 def run(task: Any, *args: Any) -> Any:
@@ -95,26 +98,33 @@ def make_print_pdfs(test_id: str, teacher_id: str, extra_copies: int = 3) -> str
     return "printed"
 
 
+FAILED_MSG = "Processing failed. Try again."
+
+
 @celery.task(name="gradeapp.ingest_batch")
 def ingest_batch_job(batch_id: str, teacher_id: str) -> str:
-    """Read an uploaded scan batch. Return the batch status."""
+    """Read an uploaded scan batch. Return the batch status.
+
+    The batch row is locked only to claim it. Pages are committed one by one,
+    so a retry continues where the last run stopped.
+    """
     bid, tid = UUID(batch_id), UUID(teacher_id)
     with teacher_tx(tid) as conn:
         row = conn.execute("select status from batches where id = %s for update", (bid,)).fetchone()
         if row is None:
             raise LookupError("Batch not found")
         if row["status"] != "uploaded":
-            return row["status"]  # already started
-        conn.execute("update batches set status = 'processing' where id = %s", (bid,))
+            return row["status"]  # already claimed or done
+        conn.execute("update batches set status = 'processing', claimed_at = now() where id = %s", (bid,))
     try:
         with teacher_tx(tid) as conn:
-            conn.execute("select 1 from batches where id = %s for update", (bid,))
             ingest_batch(conn, bid, get_readers(get_settings()), get_store())
         return "ready"
-    except Exception as e:  # keep the reason for the teacher; the batch is not lost
+    except Exception as e:  # the full detail goes to the log, not to the teacher
+        log.exception("Batch %s failed", bid)
         with teacher_tx(tid) as conn:
             conn.execute(
-                "update batches set status = 'failed', counts = %s where id = %s",
-                (Jsonb({"error": str(e)[:300] or e.__class__.__name__}), bid),
+                "update batches set status = 'failed', counts = counts || %s where id = %s",
+                (Jsonb({"error": FAILED_MSG, "error_type": e.__class__.__name__}), bid),
             )
         return "failed"
