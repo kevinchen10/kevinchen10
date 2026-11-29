@@ -103,7 +103,8 @@ def recompute_counts(conn: psycopg.Connection, batch_id: UUID) -> dict:
         (batch_id,),
     ).fetchone()
     counts = dict(row)
-    conn.execute("update batches set counts = %s where id = %s", (Jsonb(counts), batch_id))
+    # Merge: keep keys this function does not compute (grading_queued, grading_error). A finished read clears the ingest error.
+    conn.execute("update batches set counts = (coalesce(counts, '{}'::jsonb) - 'error' - 'error_type') || %s where id = %s", (Jsonb(counts), batch_id))
     return counts
 
 

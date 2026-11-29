@@ -215,6 +215,8 @@ def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(cur
         raise HTTPException(status_code=404, detail="Page not found")
     if batch["status"] in ("uploaded", "processing"):
         raise HTTPException(status_code=409, detail="Wait until processing finishes")
+    if batch["status"] == "grading":
+        raise HTTPException(status_code=409, detail="Wait until grading ends before you change pages.")
     if page["flag"] in ("ok", "ignored"):
         raise HTTPException(status_code=409, detail="Page is already resolved")
     if body.action == "ignore":

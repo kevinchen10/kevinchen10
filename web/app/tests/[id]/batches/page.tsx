@@ -206,11 +206,11 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
                         <td className="p-2">
                           <div className="flex gap-2">
                             {f.flag === "duplicate" && (
-                              <button type="button" className="btn-quiet" disabled={busy} onClick={() => act(() => api.post(`/api/batches/${detail.id}/resolve-page`, { page_id: f.page_id, action: "use" }), "Could not use the page")}>
+                              <button type="button" className="btn-quiet" disabled={busy || detail.status === "grading"} onClick={() => act(() => api.post(`/api/batches/${detail.id}/resolve-page`, { page_id: f.page_id, action: "use" }), "Could not use the page")}>
                                 Use this page
                               </button>
                             )}
-                            <button type="button" className="btn-quiet" disabled={busy} onClick={() => act(() => api.post(`/api/batches/${detail.id}/resolve-page`, { page_id: f.page_id, action: "ignore" }), "Could not ignore the page")}>
+                            <button type="button" className="btn-quiet" disabled={busy || detail.status === "grading"} onClick={() => act(() => api.post(`/api/batches/${detail.id}/resolve-page`, { page_id: f.page_id, action: "ignore" }), "Could not ignore the page")}>
                               Ignore page
                             </button>
                           </div>

@@ -324,3 +324,24 @@ def test_unassigned_lists_scanned_spare_copies(db):
     r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": spare, "student_code": w.students[0]})
     assert r.status_code == 200
     assert w.client.get(f"/api/batches/{b['id']}").json()["unassigned"] == []
+
+
+def test_resolve_page_refused_while_grading_and_counts_merge(main, other):
+    from psycopg.types.json import Jsonb
+
+    from gradeapp.ingest import recompute_counts
+
+    w, _ = main
+    b = _batch(w, scan_pdf(other, [0]))
+    page = b["flags"][0]["page_id"]
+    with admin_tx() as c:
+        c.execute("update batches set status = 'grading', counts = counts || %s where id = %s",
+                  (Jsonb({"grading_queued": True}), b["id"]))
+        before = c.execute("select counts from batches where id = %s", (b["id"],)).fetchone()["counts"]
+    r = w.client.post(f"/api/batches/{b['id']}/resolve-page", json={"page_id": page, "action": "ignore"})
+    assert r.status_code == 409 and r.json()["detail"] == "Wait until grading ends before you change pages."
+    with admin_tx() as c:
+        assert c.execute("select counts from batches where id = %s", (b["id"],)).fetchone()["counts"] == before
+        counts = recompute_counts(c, b["id"])
+        after = c.execute("select counts from batches where id = %s", (b["id"],)).fetchone()["counts"]
+    assert after["grading_queued"] is True and after["pages"] == counts["pages"]
