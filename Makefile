@@ -16,12 +16,13 @@ test:
 demo:
 	cd worker && TASKS_EAGER=1 READER_MODE=fake .venv/bin/python -m gradeapp.devtools.demo
 
-# Redis, API on 8000, Celery worker and the web app on 3000. Ctrl+C stops all four.
+# Redis, API on 8000, Celery worker with beat (-B: the daily scan clean-up) and the web app on 3000.
+# Ctrl+C stops all four. Run `npm install` in web/ once before the first `make dev`.
 dev:
 	@trap 'kill 0' INT TERM EXIT; \
 	(redis-cli ping >/dev/null 2>&1 || redis-server --daemonize yes >/dev/null); \
 	(cd worker && .venv/bin/uvicorn gradeapp.api.app:create_app --factory --port 8000 --reload) & \
-	(cd worker && .venv/bin/celery -A gradeapp.tasks.app.celery worker --loglevel=info) & \
+	(cd worker && mkdir -p data && .venv/bin/celery -A gradeapp.tasks.app.celery worker -B -s data/celerybeat-schedule --loglevel=info) & \
 	(cd web && npm run dev) & \
 	wait
 

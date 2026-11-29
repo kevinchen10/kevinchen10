@@ -20,17 +20,17 @@ A trust gate controls how much is automatic. A kind of decision stays in review 
 You need Python 3, Node.js, PostgreSQL 16 and Redis on your machine.
 
 ```
+cd web && npm install && cd ..     # the first time only, before make dev
 make db setup migrate demo dev
-cd web && npm install     # the first time only
 ```
 
 - `make db` creates the Postgres roles and databases (`gradeapp` and `gradeapp_test`). It is safe to run again.
 - `make setup` makes `worker/.venv` and installs the Python packages.
 - `make migrate` applies the database migrations.
 - `make demo` builds a demo class with three tests (about 4 minutes) and prints the sign-in details. The default is `demo@example.com` with the password `demo-password`. Tests 1 and 2 are approved. Test 3 is left in review with open items. Running it again removes the old demo first.
-- `make dev` starts Redis if needed, the API on <http://localhost:8000>, the Celery worker, and the web app on <http://localhost:3000>. Press Ctrl+C to stop all of them.
+- `make dev` starts Redis if needed, the API on <http://localhost:8000>, the Celery worker with Celery beat, and the web app on <http://localhost:3000>. Press Ctrl+C to stop all of them. Beat (`-B`) runs the daily job that deletes old scans (see Privacy). If you run the worker another way, also run beat, or old scans are never deleted.
 
-Open <http://localhost:3000> and sign in. Do `npm install` in `web/` before the first `make dev`.
+Open <http://localhost:3000> and sign in. Run `npm install` in `web/` before the first `make dev`.
 
 Settings are environment variables. The defaults work on one machine: `ADMIN_DATABASE_URL`, `APP_DATABASE_URL`, `REDIS_URL`, `DATA_DIR` (files, default `./data`) and `JWT_SECRET`. Change `JWT_SECRET` before anyone else can reach the app.
 

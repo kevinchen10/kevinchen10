@@ -120,3 +120,15 @@ def test_failed_and_stuck_batches_are_deleted_after_the_time(gw, status):
     assert res["pages"] == len(pages) and res["uploads"] == 1
     assert not store.exists(up) and not any(store.exists(p["f"]) for p in pages)
     assert all(store.exists(c["f"]) for c in crops)
+
+
+def test_dev_worker_runs_the_daily_schedule():
+    """B-I5: `make dev` starts Celery beat, so delete_old_scans runs every day."""
+    from pathlib import Path
+
+    from gradeapp.tasks.app import celery
+
+    makefile = (Path(__file__).resolve().parents[2] / "Makefile").read_text()
+    worker = next(line for line in makefile.splitlines() if "celery -A gradeapp.tasks.app.celery worker" in line)
+    assert " -B " in worker or worker.rstrip(" &\\").endswith(" -B")
+    assert celery.conf.beat_schedule["delete-old-scans"]["task"] == "gradeapp.delete_old_scans"
