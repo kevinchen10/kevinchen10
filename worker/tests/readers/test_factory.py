@@ -13,7 +13,14 @@ def test_fake_mode(settings):
     assert rs.math_b.name == "fake_claude" and rs.math_b.error_rate == 0
 
 
-def test_real_mode_not_yet_available(settings):
-    real = dataclasses.replace(settings, reader_mode="real")
-    with pytest.raises(NotImplementedError, match="Task 9"):
-        get_readers(real)
+def test_real_mode_builds_real_readers(settings):
+    from gradeapp.readers.claude import ClaudeMathReader
+    from gradeapp.readers.mathpix import MathpixReader
+
+    real = dataclasses.replace(
+        settings, reader_mode="real", mathpix_app_id="i", mathpix_app_key="k", anthropic_api_key="a"
+    )
+    rs = get_readers(real)
+    assert isinstance(rs.math_a, MathpixReader)
+    assert isinstance(rs.math_b, ClaudeMathReader)
+    assert rs.math_b.model == real.claude_model

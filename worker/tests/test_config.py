@@ -22,3 +22,10 @@ def test_real_mode_needs_keys():
 def test_bad_reader_mode():
     with pytest.raises(ConfigError):
         load_settings({"READER_MODE": "maybe"})
+
+
+def test_real_mode_names_every_missing_variable():
+    with pytest.raises(ConfigError) as e:
+        load_settings({"READER_MODE": "real"})
+    for name in ("MATHPIX_APP_ID", "MATHPIX_APP_KEY", "ANTHROPIC_API_KEY"):
+        assert name in str(e.value)

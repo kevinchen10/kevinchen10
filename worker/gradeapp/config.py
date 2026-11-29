@@ -63,13 +63,17 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         fake_error_rate=float(env.get("FAKE_ERROR_RATE", "0.08")),
     )
     if mode == "real":
-        for name, value in (
-            ("MATHPIX_APP_ID", s.mathpix_app_id),
-            ("MATHPIX_APP_KEY", s.mathpix_app_key),
-            ("ANTHROPIC_API_KEY", s.anthropic_api_key),
-        ):
-            if not value:
-                raise ConfigError(f"READER_MODE=real needs {name}. Set it and start again.")
+        missing = [
+            name
+            for name, value in (
+                ("MATHPIX_APP_ID", s.mathpix_app_id),
+                ("MATHPIX_APP_KEY", s.mathpix_app_key),
+                ("ANTHROPIC_API_KEY", s.anthropic_api_key),
+            )
+            if not value
+        ]
+        if missing:
+            raise ConfigError(f"READER_MODE=real needs {', '.join(missing)}. Set them and start again.")
     return s
 
 

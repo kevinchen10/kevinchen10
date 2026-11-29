@@ -20,6 +20,8 @@ dependencies = [
   "sympy>=1.13",
   "lark>=1.1",
   "pint>=0.24",
+  "anthropic>=1.0",
+  "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
