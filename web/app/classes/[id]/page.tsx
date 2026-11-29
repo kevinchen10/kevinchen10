@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
+import UploadTest from "@/components/UploadTest";
 import { api, ApiError, type Schemas } from "@/lib/api";
 
 type Cls = Schemas["ClassOut"];
@@ -142,6 +143,7 @@ function Tests({ classId }: { classId: string }) {
           </li>
         ))}
       </ul>
+      <UploadTest classId={classId} />
     </section>
   );
 }

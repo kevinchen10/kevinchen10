@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { use, useEffect, useState } from "react";
+import { api, ApiError, type Schemas } from "@/lib/api";
+import type { Layout } from "@/lib/layout";
+
+type TestRow = Schemas["TestOut"];
+type StepState = "Done" | "Next" | "Waiting";
+
+const ORDER = ["draft", "printed", "key_review", "ready", "grading", "approved"];
+
+/** Which steps are done, from the test status and whether a layout exists. */
+function steps(test: TestRow, questions: number) {
+  const rank = ORDER.indexOf(test.status);
+  const done = [true, questions > 0 || rank > 0, rank >= 1, rank >= 3, rank >= 4, rank >= 5];
+  const defs = [
+    { id: "upload", title: "Upload the test", href: null, link: "" },
+    { id: "template", title: "Mark the answer boxes", href: `/tests/${test.id}/template`, link: "Template" },
+    { id: "print", title: "Print the copies", href: `/tests/${test.id}/print`, link: "Print" },
+    { id: "key", title: "Scan and check the answer key", href: null, link: "" },
+    { id: "scan", title: "Scan student work", href: null, link: "" },
+    { id: "approve", title: "Review and approve grades", href: null, link: "" },
+  ];
+  let nextFound = false;
+  return defs.map((d, i) => {
+    let state: StepState = "Waiting";
+    if (done[i]) state = "Done";
+    else if (!nextFound) {
+      state = "Next";
+      nextFound = true;
+    }
+    return { ...d, state };
+  });
+}
+
+export default function TestStatusPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const [test, setTest] = useState<TestRow | null>(null);
+  const [questions, setQuestions] = useState(0);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    Promise.all([api.get<TestRow>(`/api/tests/${id}`), api.get<Layout>(`/api/tests/${id}/layout`)])
+      .then(([t, l]) => {
+        setTest(t);
+        setQuestions(l.questions.length);
+      })
+      .catch((e) => setError(e instanceof ApiError ? e.message : "Could not load the test"));
+  }, [id]);
+
+  if (error) return <p role="alert" className="text-danger">{error}</p>;
+  if (!test) return <p>Loading</p>;
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link href={`/classes/${test.class_id}`} className="link">Back to the class</Link>
+        <h1 className="text-xl font-semibold">{test.title}</h1>
+        <p className="text-ink-muted">
+          Version {test.version}, status: {test.status}
+        </p>
+      </div>
+      <ol className="flex flex-col gap-2" data-testid="steps">
+        {steps(test, questions).map((s) => (
+          <li key={s.id} data-testid={`step-${s.id}`} className="card flex flex-wrap items-center justify-between gap-2">
+            <span>{s.title}</span>
+            <span className="flex items-center gap-3">
+              <span className="font-medium">{s.state}</span>
+              {s.href && (
+                <Link href={s.href} className="link">
+                  {s.link}
+                </Link>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

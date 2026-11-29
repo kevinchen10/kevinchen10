@@ -156,7 +156,8 @@ def _layout_out(conn: psycopg.Connection, test: dict) -> dict:
         )
     questions = [
         {"id": q["id"], "label": q["label"], "group_label": q["group_label"], "type": q["type"],
-         "points": float(q["points"]), "boxes": boxes.get(q["id"], [])}
+         "points": float(q["points"]), "boxes": boxes.get(q["id"], []),
+         "comparable_question_id": q["comparable_question_id"]}
         for q in conn.execute("select * from questions where test_id = %s order by position", (test["id"],))
     ]
     pages = [

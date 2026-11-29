@@ -16,7 +16,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "cd ../worker && READER_MODE=fake .venv/bin/uvicorn gradeapp.api.app:create_app --factory --port 8000",
+      command: "cd ../worker && TASKS_EAGER=1 READER_MODE=fake .venv/bin/uvicorn gradeapp.api.app:create_app --factory --port 8000",
       url: "http://localhost:8000/api/system",
       reuseExistingServer: true,
     },

@@ -31,5 +31,6 @@ body {
   .link {
     @apply inline-flex items-center text-accent underline;
     min-height: var(--touch-min);
+    min-width: var(--touch-min);
   }
 }

@@ -49,6 +49,15 @@ def test_set_and_clear_with_audit(two):
     assert [(x["old_value"], x["new_value"]) for x in audit_rows(b["2"])] == [(None, a["2"]), (a["2"], None)]
 
 
+def test_layout_shows_the_link(two):
+    w, a, b, _ = two
+    with admin_tx() as c:
+        t2 = c.execute("select test_id from questions where id = %s", (b["2"],)).fetchone()["test_id"]
+    assert patch(w, b["2"], a["2"]).status_code == 200
+    got = {q["id"]: q["comparable_question_id"] for q in w.client.get(f"/api/tests/{t2}/layout").json()["questions"]}
+    assert got[b["2"]] == a["2"] and got[b["1"]] is None
+
+
 def test_link_works_after_the_test_is_approved(two):
     w, a, b, _ = two
     with admin_tx() as c:
