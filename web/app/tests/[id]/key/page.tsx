@@ -63,9 +63,11 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
     [id],
   );
 
+  // Opening the page only reads. Asking the app's questions (generate) can change the test, so it
+  // runs only after the teacher changes something: a key scan, a key edit, parts or an answer.
+  // "Ready to grade" also asks, on the server.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    refresh({ ask: true }).catch((e) => setError(errText(e, "Could not load the key")));
+    refresh({ ask: false }).catch((e) => setError(errText(e, "Could not load the key")));
   }, [refresh]);
 
   // The key page calls this after a change: the questions the app asks can change too.
@@ -87,7 +89,8 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
         await new Promise((r) => setTimeout(r, 1500));
         b = await api.get<BatchRow>(`/api/batches/${b.id}`);
       }
-      if (b.status !== "ready") setError(`The key scan could not be read (${b.status}). Check the scan and try again.`);
+      if (["uploaded", "processing"].includes(b.status)) setError("Still reading the scan. Check again in a minute.");
+      else if (b.status !== "ready") setError("The key scan could not be read. Check the scan and try again.");
       await refresh({ ask: true });
       setScans((n) => n + 1);
     } catch (err) {

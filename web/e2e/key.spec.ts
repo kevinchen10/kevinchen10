@@ -87,15 +87,27 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await eq.getByLabel("Apply to").selectOption({ label: "This test" });
   await eq.getByRole("button", { name: "Save answer" }).click();
   await expect(eq.getByText("This question rule overrides your default")).toBeVisible();
+  // Opening the page only reads (W-I3): no generate call, which could change the test.
+  const generates: string[] = [];
+  const onRequest = (r: { method(): string; url(): string }) => {
+    if (r.method() === "POST" && r.url().includes("/clarifications/generate")) generates.push(r.url());
+  };
+  page.on("request", onRequest);
   await page.reload();
   await expect(page.getByTestId("clar-equivalent_forms").getByText("This question rule overrides your default")).toBeVisible();
+  await expect(page.getByTestId("clar-no_work")).toBeVisible();
+  expect(generates).toEqual([]);
+  page.off("request", onRequest);
 
-  // Default scope is the one the app asked for. Units: structured fields.
-  const units = page.getByTestId("clar-units");
-  await expect(units.getByLabel("Apply to")).toHaveValue("teacher");
-  await units.getByLabel("Points to subtract when the unit is missing").fill("1");
-  await units.getByRole("button", { name: "Save answer" }).click();
-  await expect(units.getByText("Saved")).toBeVisible();
+  // Default scope is the one the app asked for. No work shown: structured fields.
+  const nowork = page.getByTestId("clar-no_work");
+  await expect(nowork.getByLabel("Apply to")).toHaveValue("teacher");
+  await nowork.getByLabel("Give full points when the answer is right and no work is shown").uncheck();
+  await nowork.getByLabel("Points to give when not full points").fill("1");
+  await nowork.getByRole("button", { name: "Save answer" }).click();
+  await expect(nowork.getByText("Saved")).toBeVisible();
+  const noworkRule = (await (await page.request.get("/api/rules")).json()) as { kind: string; fields: Record<string, unknown> }[];
+  expect(noworkRule.find((r) => r.kind === "no_work")?.fields).toEqual({ full_points: false, points_if_not_full: 1 });
 
   // A typed rule instead of the fields.
   const mc = page.getByTestId("clar-mc_marks");
@@ -105,18 +117,18 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await expect(mc.getByText("Saved")).toBeVisible();
 
   // Another change settles a card that is open on screen: it stays, says so, and its inputs are off.
-  const nowork = page.getByTestId("clar-no_work");
-  await expect(nowork.getByRole("button", { name: "Save answer" })).toBeEnabled();
+  const units = page.getByTestId("clar-units");
+  await expect(units.getByRole("button", { name: "Save answer" })).toBeEnabled();
   const direct = await page.request.post("/api/rules", {
-    data: { scope: "teacher", kind: "no_work", fields: { full_points: true, points_if_not_full: 0 } },
+    data: { scope: "teacher", kind: "units", fields: { required: true, missing_penalty: 1, wrong_penalty: 1 } },
   });
   expect(direct.ok()).toBe(true);
   await q2.getByLabel("Notes").fill("Accept x=6 only, again"); // any save refreshes the page
   await q2.getByRole("button", { name: "Save key changes" }).click();
-  await expect(nowork).toContainText("This question was settled by another change. Nothing to do.");
-  await expect(nowork).toHaveAttribute("data-state", "settled");
-  await expect(nowork.getByRole("button", { name: "Save answer" })).toBeDisabled();
-  await expect(nowork.getByLabel("Apply to")).toBeDisabled();
+  await expect(units).toContainText("This question was settled by another change. Nothing to do.");
+  await expect(units).toHaveAttribute("data-state", "settled");
+  await expect(units.getByRole("button", { name: "Save answer" })).toBeDisabled();
+  await expect(units.getByLabel("Apply to")).toBeDisabled();
 
   // Unsaved edits of Q2 stay when a card for another question is answered.
   await r2.getByLabel("Part 1 name").fill("Unsaved edit");
