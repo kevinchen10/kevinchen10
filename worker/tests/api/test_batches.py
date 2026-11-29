@@ -303,3 +303,12 @@ def test_resolve_page_waits_while_processing(main):
     finally:
         with admin_tx() as c:
             c.execute("update batches set status = 'ready' where id = %s", (b["id"],))
+
+
+def test_retry_after_the_scan_was_deleted(db):
+    w = build_world(db, students=1)
+    bid = _upload(w, scan_pdf(w, [0])).json()["id"]
+    with admin_tx() as c:
+        c.execute("update batches set status = 'failed', upload_file = null where id = %s", (bid,))
+    r = w.client.post(f"/api/batches/{bid}/retry")
+    assert r.status_code == 409 and r.json()["detail"] == "The scan was deleted. Upload it again."

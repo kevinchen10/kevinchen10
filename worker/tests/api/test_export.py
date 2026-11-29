@@ -306,3 +306,37 @@ def test_discard_stuck_batch_and_refusals(gw):
     assert c.post(f"/api/batches/{stuck}/discard").status_code == 200
     assert c.post(f"/api/batches/{stuck}/discard").status_code == 409  # already discarded
     assert c.post("/api/batches/00000000-0000-0000-0000-000000000000/discard").status_code == 404
+
+
+def test_discard_keeps_work_that_a_live_batch_feeds(gw):
+    bad = _extra_batch(gw, "failed")
+    with admin_tx() as c:
+        row = c.execute(
+            "select a.id as answer_id, a.copy_id, tb.id as box, tb.page, p.teacher_id from answers a "
+            "join template_boxes tb on tb.question_id = a.question_id "
+            "join pages p on p.copy_id = a.copy_id and p.batch_id = %s and p.flag = 'ok' "
+            "where a.question_id = %s and tb.box_type = 'final' limit 1", (gw.batch_id, gw.qid["2"])).fetchone()
+        pid = c.execute(
+            "insert into pages (teacher_id, batch_id, page_index, copy_id, page_number, flag) "
+            "values (%s, %s, 998, %s, %s, 'ok') returning id", (row["teacher_id"], bad, row["copy_id"], row["page"])
+        ).fetchone()["id"]
+        c.execute("insert into crops (teacher_id, page_id, template_box_id) values (%s, %s, %s)",
+                  (row["teacher_id"], pid, row["box"]))
+        before = c.execute("select count(*) n from scores where answer_id = %s", (row["answer_id"],)).fetchone()["n"]
+        c.execute("insert into review_items (teacher_id, test_id, answer_id, reason) values (%s, %s, %s, 'spot_check') "
+                  "on conflict do nothing", (row["teacher_id"], gw.w.test_id, row["answer_id"]))
+    assert before > 0
+    assert gw.w.client.post(f"/api/batches/{bad}/discard").status_code == 200
+    with admin_tx() as c:
+        n = c.execute("select count(*) n from scores where answer_id = %s", (row["answer_id"],)).fetchone()["n"]
+        items = c.execute("select count(*) n from review_items where answer_id = %s and reason = 'spot_check' and status = 'open'",
+                          (row["answer_id"],)).fetchone()["n"]
+    assert (n, items) == (before, 1)
+
+
+def test_discard_refuses_key_batch(gw):
+    with admin_tx() as c:
+        tid = c.execute("select teacher_id from tests where id = %s", (gw.w.test_id,)).fetchone()["teacher_id"]
+        kid = str(c.execute("insert into batches (teacher_id, test_id, kind, status) values (%s, %s, 'key', 'failed') returning id",
+                            (tid, gw.w.test_id)).fetchone()["id"])
+    assert gw.w.client.post(f"/api/batches/{kid}/discard").status_code == 409

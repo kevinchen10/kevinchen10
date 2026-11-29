@@ -233,9 +233,12 @@ def retry_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
     with teacher_tx(teacher_id) as conn:
         _load_batch(conn, batch_id)
         row = conn.execute(
-            "select status, claimed_at < now() - interval '30 minutes' as stale from batches where id = %s for update",
+            "select status, upload_file, claimed_at < now() - interval '30 minutes' as stale "
+            "from batches where id = %s for update",
             (batch_id,),
         ).fetchone()
+        if row["upload_file"] is None:  # retention deleted it
+            raise HTTPException(status_code=409, detail="The scan was deleted. Upload it again.")
         if row["status"] == "failed" or (row["status"] == "processing" and row["stale"]):
             conn.execute("update batches set status = 'uploaded' where id = %s", (batch_id,))
         else:
@@ -253,20 +256,27 @@ def discard_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher), c
     if test["status"] == "approved":
         raise HTTPException(status_code=409, detail="The test is approved")
     row = conn.execute(
-        "select status, status = 'failed' or (status in ('uploaded', 'processing', 'grading') "
+        "select status, kind, status = 'failed' or (status in ('uploaded', 'processing', 'grading') "
         "and coalesce(claimed_at, created_at) <= now() - interval '24 hours') as ok "
         "from batches where id = %s for update",
         (batch_id,),
     ).fetchone()
+    if row["kind"] != "students":
+        raise HTTPException(status_code=409, detail="Only a student batch can be discarded")
     if not row["ok"]:
         raise HTTPException(status_code=409, detail="Only a failed or stuck batch can be discarded")
+    # Only answers that no other live batch feeds. A copy can have pages in two batches.
     answers = (
         "select a.id from answers a where exists (select 1 from crops c join pages p on p.id = c.page_id "
-        "join template_boxes tb on tb.id = c.template_box_id where p.batch_id = %s "
+        "join template_boxes tb on tb.id = c.template_box_id where p.batch_id = %(b)s "
+        "and p.copy_id = a.copy_id and tb.question_id = a.question_id) "
+        "and not exists (select 1 from crops c join pages p on p.id = c.page_id and p.flag = 'ok' "
+        "join batches ob on ob.id = p.batch_id and ob.status <> 'discarded' "
+        "join template_boxes tb on tb.id = c.template_box_id where p.batch_id <> %(b)s "
         "and p.copy_id = a.copy_id and tb.question_id = a.question_id)"
     )
-    conn.execute(f"delete from review_items where status = 'open' and answer_id in ({answers})", (batch_id,))
-    conn.execute(f"delete from scores where source <> 'teacher' and answer_id in ({answers})", (batch_id,))
+    conn.execute(f"delete from review_items where status = 'open' and answer_id in ({answers})", {"b": batch_id})
+    conn.execute(f"delete from scores where source <> 'teacher' and answer_id in ({answers})", {"b": batch_id})
     conn.execute("update batches set status = 'discarded' where id = %s", (batch_id,))
     audit.log(conn, teacher_id, "batch", batch_id, "status", row["status"], "discarded")
     return {"id": batch_id, "status": "discarded"}
