@@ -6,7 +6,9 @@ const pts = (e: number | null, p: number | null) => `${e ?? 0} of ${p ?? 0} poin
 const sideText = (s: Side) => `${pts(s.earned, s.possible)}${s.score_pct === null ? "" : ` (${s.score_pct}%)`}, ${s.items} ${s.items === 1 ? "item" : "items"}${s.date ? `, ${s.date}` : ""}`;
 
 export default function StudentProfile({ p, classId, qs, titles }: { p: Profile; classId: string; qs: string; titles: Record<string, string> }) {
-  const rve = p.reasoning_vs_execution;
+  // Both kinds with points, or nothing (the API sends null otherwise).
+  const r0 = p.reasoning_vs_execution;
+  const rve = r0 && (r0.reasoning?.possible ?? 0) > 0 && (r0.execution?.possible ?? 0) > 0 ? r0 : null;
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="skill-h" className="flex flex-col gap-3">
