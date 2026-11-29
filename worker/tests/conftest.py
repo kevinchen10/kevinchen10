@@ -16,6 +16,7 @@ def settings(tmp_path_factory):
     mp.setenv("APP_DATABASE_URL", APP_URL)
     mp.setenv("DATA_DIR", str(tmp_path_factory.mktemp("data")))
     mp.setenv("READER_MODE", "fake")
+    mp.setenv("JWT_SECRET", "test-secret-test-secret-test-secret-0123456789")
     get_settings.cache_clear()
     yield get_settings()
     get_settings.cache_clear()
@@ -58,3 +59,46 @@ def teacher_a(make_teacher):
 @pytest.fixture
 def teacher_b(make_teacher):
     return make_teacher("b@example.com")
+
+
+@pytest.fixture
+def make_client(db):
+    """Build a TestClient signed in as a new teacher."""
+    from fastapi.testclient import TestClient
+
+    from gradeapp.api.app import create_app
+
+    def _make(label: str = "t") -> TestClient:
+        client = TestClient(create_app())
+        r = client.post(
+            "/api/auth/signup",
+            json={
+                "email": f"{label}-{uuid.uuid4().hex[:8]}@example.com",
+                "password": "correct horse battery",
+                "display_name": label,
+            },
+        )
+        assert r.status_code == 200, r.text
+        return client
+
+    return _make
+
+
+@pytest.fixture
+def client(db):
+    """A TestClient with no sign-in."""
+    from fastapi.testclient import TestClient
+
+    from gradeapp.api.app import create_app
+
+    return TestClient(create_app())
+
+
+@pytest.fixture
+def client_a(make_client):
+    return make_client("a")
+
+
+@pytest.fixture
+def client_b(make_client):
+    return make_client("b")

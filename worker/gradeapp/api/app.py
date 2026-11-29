@@ -1,0 +1,17 @@
+"""FastAPI app. Run: uvicorn gradeapp.api.app:create_app --factory"""
+from __future__ import annotations
+
+from fastapi import FastAPI
+
+from ..config import get_settings
+from . import routes_auth, routes_classes
+
+ROUTERS = [routes_auth.router, routes_classes.router]  # add new routers here
+
+
+def create_app() -> FastAPI:
+    get_settings()  # stop at start if the settings are not valid
+    app = FastAPI(title="Grade app")
+    for router in ROUTERS:
+        app.include_router(router)
+    return app
