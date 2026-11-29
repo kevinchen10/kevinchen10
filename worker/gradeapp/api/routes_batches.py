@@ -1,0 +1,227 @@
+"""Scan batches: upload, status, page flags, copy assignment, crops."""
+from __future__ import annotations
+
+from typing import Literal
+from uuid import UUID, uuid4
+
+import psycopg
+import pymupdf
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from pydantic import BaseModel
+
+from .. import audit
+from ..config import get_settings
+from ..db.conn import teacher_tx
+from ..ingest import use_page
+from ..printing.render import parse_qr_payload
+from ..readers.factory import get_readers
+from ..scanning.checks import PageInfo, missing_pages
+from ..storage import get_store
+from ..tasks import jobs
+from .deps import current_teacher, tx
+from .routes_tests import _load_test
+
+router = APIRouter()
+
+MAX_SCAN = 200 * 1024 * 1024
+AI_PER_COMPUTATIONAL = 2  # two readers
+AI_PER_MC = 1
+AI_PER_WRONG = 3  # three partial-credit runs
+WRONG_SHARE = 0.3  # before grading, guess that 30% of computational answers are wrong
+
+
+class AssignIn(BaseModel):
+    copy_code: str
+    student_code: str
+
+
+class ResolveIn(BaseModel):
+    page_id: UUID
+    action: Literal["ignore", "use"]
+
+
+def _load_batch(conn: psycopg.Connection, batch_id: UUID) -> dict:
+    row = conn.execute("select * from batches where id = %s", (batch_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    return row
+
+
+def _read_pdf(file: UploadFile) -> bytes:
+    data = file.file.read(MAX_SCAN + 1)
+    if len(data) > MAX_SCAN:
+        raise HTTPException(status_code=413, detail="File is larger than 200 MB")
+    try:
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
+            if doc.page_count == 0:
+                raise ValueError("no pages")
+    except Exception:
+        raise HTTPException(status_code=400, detail="File is not a readable PDF")
+    return data
+
+
+def _start_batch(test_id: UUID, teacher_id: UUID, file: UploadFile, kind: str) -> dict:
+    data = _read_pdf(file)
+    batch_id = uuid4()
+    with teacher_tx(teacher_id) as conn:
+        test = _load_test(conn, test_id, for_update=True)
+        if kind == "key" and test["status"] not in ("printed", "key_review"):
+            raise HTTPException(status_code=409, detail="Print the test first")
+        if kind == "students" and test["status"] not in ("ready", "grading"):
+            raise HTTPException(status_code=409, detail="Approve the key first")
+        key = f"tests/{test_id}/batches/{batch_id}/upload.pdf"
+        get_store().put(key, data)
+        conn.execute(
+            "insert into batches (id, test_id, kind, upload_file) values (%s, %s, %s, %s)",
+            (batch_id, test_id, kind, key),
+        )
+    # R20: the rows are committed above. Now start the job.
+    jobs.run(jobs.ingest_batch_job, str(batch_id), str(teacher_id))
+    with teacher_tx(teacher_id) as conn:
+        row = conn.execute("select id, kind, status from batches where id = %s", (batch_id,)).fetchone()
+    return row
+
+
+@router.post("/api/tests/{test_id}/key-scan")
+def key_scan(test_id: UUID, file: UploadFile = File(...), teacher_id: UUID = Depends(current_teacher)):
+    return _start_batch(test_id, teacher_id, file, "key")
+
+
+@router.post("/api/tests/{test_id}/batches")
+def upload_batch(test_id: UUID, file: UploadFile = File(...), teacher_id: UUID = Depends(current_teacher)):
+    return _start_batch(test_id, teacher_id, file, "students")
+
+
+@router.get("/api/tests/{test_id}/batches")
+def list_batches(test_id: UUID, conn=Depends(tx)):
+    _load_test(conn, test_id)
+    return conn.execute(
+        "select id, kind, status, counts, created_at from batches where test_id = %s order by created_at desc",
+        (test_id,),
+    ).fetchall()
+
+
+def _estimate_ai_requests(conn: psycopg.Connection, batch_id: UUID) -> int:
+    rows = conn.execute(
+        "select q.type, count(distinct a.id) as n from crops c "
+        "join pages p on p.id = c.page_id and p.flag = 'ok' "
+        "join template_boxes tb on tb.id = c.template_box_id and tb.box_type in ('mc', 'final') "
+        "join questions q on q.id = tb.question_id "
+        "join answers a on a.copy_id = p.copy_id and a.question_id = q.id and a.status <> 'blank' "
+        "where p.batch_id = %s group by q.type",
+        (batch_id,),
+    ).fetchall()
+    n = {r["type"]: r["n"] for r in rows}
+    comp, mc = n.get("computational", 0), n.get("mc", 0)
+    return AI_PER_COMPUTATIONAL * comp + AI_PER_MC * mc + round(AI_PER_WRONG * WRONG_SHARE * comp)
+
+
+def _missing(conn: psycopg.Connection, batch: dict, page_count: int) -> list[dict]:
+    """Pages missing for copies seen in this batch, looking at every batch of this kind."""
+    rows = conn.execute(
+        "select p.id, p.batch_id, p.qr_data, p.flag from pages p join batches b on b.id = p.batch_id "
+        "where b.test_id = %s and b.kind = %s order by b.created_at, p.page_index",
+        (batch["test_id"], batch["kind"]),
+    ).fetchall()
+    infos, flags = [], {}
+    for i, r in enumerate(rows):
+        infos.append(PageInfo(i, parse_qr_payload(r["qr_data"]) if r["qr_data"] else None, r["flag"] != "bad_alignment"))
+        flags[i] = r["flag"]
+    here = {
+        infos[i].qr.copy_code for i, r in enumerate(rows) if r["batch_id"] == batch["id"] and infos[i].qr is not None
+    }
+    return [
+        {"copy_code": c, "page": n}
+        for c, n in missing_pages(infos, flags, page_count)
+        if c in here
+    ]
+
+
+@router.get("/api/batches/{batch_id}")
+def get_batch(batch_id: UUID, conn=Depends(tx)):
+    batch = _load_batch(conn, batch_id)
+    test = _load_test(conn, batch["test_id"])
+    flags = conn.execute(
+        "select p.id as page_id, p.page_index, p.flag, c.copy_code, p.page_number as page "
+        "from pages p left join copies c on c.id = p.copy_id "
+        "where p.batch_id = %s and p.flag <> 'ok' order by p.page_index",
+        (batch_id,),
+    ).fetchall()
+    unscanned = []
+    if batch["kind"] == "students":
+        unscanned = conn.execute(
+            "select c.copy_code, c.student_code from copies c "
+            "where c.test_id = %s and not c.is_key and c.student_code is not null "
+            "and not exists (select 1 from pages p join batches b on b.id = p.batch_id "
+            "where p.copy_id = c.id and b.test_id = c.test_id and b.kind = 'students') "
+            "order by c.student_code",
+            (batch["test_id"],),
+        ).fetchall()
+    return {
+        "id": batch["id"],
+        "kind": batch["kind"],
+        "status": batch["status"],
+        "counts": batch["counts"],
+        "est_ai_requests": _estimate_ai_requests(conn, batch_id),
+        "flags": flags,
+        "missing": _missing(conn, batch, test["page_count"] or 0),
+        "unscanned": unscanned,
+    }
+
+
+@router.post("/api/batches/{batch_id}/assign")
+def assign_copy(batch_id: UUID, body: AssignIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+    batch = _load_batch(conn, batch_id)
+    test = _load_test(conn, batch["test_id"], for_update=True)
+    copy = conn.execute(
+        "select id, student_code, is_key from copies where test_id = %s and copy_code = %s for update",
+        (test["id"], body.copy_code),
+    ).fetchone()
+    if copy is None or copy["is_key"]:
+        raise HTTPException(status_code=404, detail="Copy not found")
+    student = conn.execute(
+        "select student_code from roster where class_id = %s and student_code = %s",
+        (test["class_id"], body.student_code),
+    ).fetchone()
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student not found")
+    other = conn.execute(
+        "select 1 from copies where test_id = %s and student_code = %s and id <> %s",
+        (test["id"], body.student_code, copy["id"]),
+    ).fetchone()
+    if other is not None:
+        raise HTTPException(status_code=409, detail="This student already has a copy")
+    conn.execute("update copies set student_code = %s where id = %s", (body.student_code, copy["id"]))
+    audit.log(conn, teacher_id, "copy", copy["id"], "student_code", copy["student_code"], body.student_code)
+    return {"copy_code": body.copy_code, "student_code": body.student_code}
+
+
+@router.post("/api/batches/{batch_id}/resolve-page")
+def resolve_page(batch_id: UUID, body: ResolveIn, conn=Depends(tx)):
+    batch = _load_batch(conn, batch_id)
+    conn.execute("select 1 from tests where id = %s for update", (batch["test_id"],))
+    page = conn.execute(
+        "select id, flag, scan_image_file from pages where id = %s and batch_id = %s for update",
+        (body.page_id, batch_id),
+    ).fetchone()
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    if page["flag"] == "ok":
+        raise HTTPException(status_code=409, detail="Page is already in use")
+    store = get_store()
+    if body.action == "ignore":
+        conn.execute("delete from pages where id = %s", (page["id"],))
+        store.delete(page["scan_image_file"])
+    else:
+        if page["flag"] != "duplicate":
+            raise HTTPException(status_code=409, detail="Only a duplicate page can be used")
+        use_page(conn, page["id"], get_readers(get_settings()), store)
+    return {"page_id": body.page_id, "action": body.action}
+
+
+@router.get("/api/crops/{crop_id}.png")
+def get_crop(crop_id: UUID, conn=Depends(tx)):
+    row = conn.execute("select image_file from crops where id = %s", (crop_id,)).fetchone()
+    if row is None or not row["image_file"]:
+        raise HTTPException(status_code=404, detail="Crop not found")
+    return Response(content=get_store().get(row["image_file"]), media_type="image/png")

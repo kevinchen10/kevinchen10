@@ -5,12 +5,15 @@ from typing import Any
 from uuid import UUID
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 from ..auth import new_student_code
 from ..config import get_settings
 from ..db.conn import teacher_tx
+from ..ingest import ingest_batch
 from ..printing.layout import BoxSpec
 from ..printing.render import class_set, render_copy
+from ..readers.factory import get_readers
 from ..storage import get_store
 from .app import celery
 
@@ -90,3 +93,28 @@ def make_print_pdfs(test_id: str, teacher_id: str, extra_copies: int = 3) -> str
             (extra_copies, tid),
         )
     return "printed"
+
+
+@celery.task(name="gradeapp.ingest_batch")
+def ingest_batch_job(batch_id: str, teacher_id: str) -> str:
+    """Read an uploaded scan batch. Return the batch status."""
+    bid, tid = UUID(batch_id), UUID(teacher_id)
+    with teacher_tx(tid) as conn:
+        row = conn.execute("select status from batches where id = %s for update", (bid,)).fetchone()
+        if row is None:
+            raise LookupError("Batch not found")
+        if row["status"] != "uploaded":
+            return row["status"]  # already started
+        conn.execute("update batches set status = 'processing' where id = %s", (bid,))
+    try:
+        with teacher_tx(tid) as conn:
+            conn.execute("select 1 from batches where id = %s for update", (bid,))
+            ingest_batch(conn, bid, get_readers(get_settings()), get_store())
+        return "ready"
+    except Exception as e:  # keep the reason for the teacher; the batch is not lost
+        with teacher_tx(tid) as conn:
+            conn.execute(
+                "update batches set status = 'failed', counts = %s where id = %s",
+                (Jsonb({"error": str(e)[:300] or e.__class__.__name__}), bid),
+            )
+        return "failed"
