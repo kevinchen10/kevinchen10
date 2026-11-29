@@ -126,6 +126,14 @@ test("upload, draw boxes, save, link, print", async ({ page }, info) => {
   await page.getByRole("link", { name: /Quiz one/ }).click();
   await expect(page.getByRole("heading", { name: "Quiz one" })).toBeVisible();
   await expect(page.getByTestId("step-template")).toContainText("Done");
+  // The date the test was given (W-M10).
+  const given = page.getByTestId("date-given");
+  await given.getByLabel("Date given").fill("2026-11-20");
+  await given.getByRole("button", { name: "Save date" }).click();
+  await expect(given.getByText("Date saved.")).toBeVisible();
+  await touchTargetsOk(page);
+  await page.reload();
+  await expect(page.getByTestId("date-given").getByLabel("Date given")).toHaveValue("2026-11-20");
   await page.getByRole("link", { name: "Print" }).first().click();
   await expect(page.getByText(TIPS)).toBeVisible();
   await expect(page.getByLabel("Extra copies")).toHaveValue("3");

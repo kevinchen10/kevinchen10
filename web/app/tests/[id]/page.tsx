@@ -35,6 +35,45 @@ function steps(test: TestRow, questions: number) {
   });
 }
 
+/** The date the test was given. The dashboard orders and filters tests by it. It changes no grade. */
+function DateGiven({ test, onSaved }: { test: TestRow; onSaved: (t: TestRow) => void }) {
+  const [value, setValue] = useState(test.given_on ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+
+  async function save(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    setError("");
+    try {
+      const t = await api.patch<TestRow>(`/api/tests/${test.id}`, { given_on: value || null });
+      onSaved(t);
+      setMsg(t.given_on ? "Date saved." : "Date removed.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not save the date. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="card flex flex-col gap-2 sm:max-w-form" data-testid="date-given">
+      <label className="flex flex-col gap-1">
+        Date given
+        <input type="date" className="field" value={value} onChange={(e) => setValue(e.target.value)} />
+      </label>
+      <span className="text-sm text-ink-muted">The dashboard uses this date to order tests and for the date filter.</span>
+      <button type="submit" className="btn-quiet self-start" disabled={busy || value === (test.given_on ?? "")}>
+        Save date
+      </button>
+      {msg && <p role="status">{msg}</p>}
+      {error && <p role="alert" className="text-danger">{error}</p>}
+    </form>
+  );
+}
+
 export default function TestStatusPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [test, setTest] = useState<TestRow | null>(null);
@@ -76,6 +115,7 @@ export default function TestStatusPage({ params }: { params: Promise<{ id: strin
           </li>
         ))}
       </ol>
+      <DateGiven test={test} onSaved={setTest} />
       {test.status === "approved" && (
         <Link href={`/tests/${test.id}/analysis`} className="link">Question analysis</Link>
       )}
