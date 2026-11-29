@@ -59,9 +59,13 @@ class PrintIn(BaseModel):
     extra_copies: int = Field(default=3, ge=0, le=50)
 
 
-def _load_test(conn: psycopg.Connection, test_id: UUID) -> dict:
-    """Load a test through row-level security. 404 if it is not this teacher's."""
-    row = conn.execute(f"select {TEST_COLS}, master_pdf_file, source_pdf_file from tests where id = %s", (test_id,)).fetchone()
+def _load_test(conn: psycopg.Connection, test_id: UUID, for_update: bool = False) -> dict:
+    """Load a test through row-level security. 404 if it is not this teacher's.
+    With for_update the row is locked, so the status cannot change before we finish."""
+    lock = " for update" if for_update else ""
+    row = conn.execute(
+        f"select {TEST_COLS}, master_pdf_file, source_pdf_file from tests where id = %s{lock}", (test_id,)
+    ).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Test not found")
     return row
@@ -190,7 +194,8 @@ def _check_layout(body: LayoutIn, sizes: list[tuple[float, float]]) -> None:
 
 @router.put("/api/tests/{test_id}/layout")
 def put_layout(test_id: UUID, body: LayoutIn, conn=Depends(tx)):
-    test = _load_test(conn, test_id)
+    # Lock first. A print job that already holds the lock commits "printed" before we read it.
+    test = _load_test(conn, test_id, for_update=True)
     if test["status"] != "draft":
         raise HTTPException(status_code=409, detail=PRINTED_MSG)
     _check_layout(body, _page_sizes(get_store().get(test["master_pdf_file"])))
@@ -225,6 +230,7 @@ def print_test(
     test = _load_test(conn, test_id)
     if test["status"] != "draft":
         raise HTTPException(status_code=409, detail=PRINTED_MSG)
+    # No database writes may come before jobs.run in this request: the job starts before this request commits.
     jobs.run(jobs.make_print_pdfs, str(test_id), str(teacher_id), body.extra_copies)
     return {"status": "printed" if jobs_done(test_id, teacher_id) else "printing"}
 

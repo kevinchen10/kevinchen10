@@ -211,3 +211,25 @@ def test_other_teacher_gets_404(client_a, client_b, question_pdf):
     assert client_b.get(f"/api/classes/{cid}/tests").status_code == 404
     assert _upload(client_b, cid, question_pdf).status_code == 404
     assert client_a.get(f"/api/tests/{tid}").status_code == 200
+
+
+def test_put_layout_reads_status_under_lock(client_a, question_pdf, monkeypatch):
+    """The status check must happen on a locked row, so a print job cannot slip in."""
+    from gradeapp.api import routes_tests
+
+    _, t = _test(client_a, question_pdf)
+    seen = []
+    real = routes_tests._load_test
+
+    def spy(conn, test_id, for_update=False):
+        seen.append(for_update)
+        return real(conn, test_id, for_update)
+
+    monkeypatch.setattr(routes_tests, "_load_test", spy)
+    assert client_a.put(f"/api/tests/{t['id']}/layout", json=_good_layout()).status_code == 200
+    assert seen == [True]
+    with admin_tx() as c:
+        c.execute("update tests set status = 'printed' where id = %s", (t["id"],))
+    seen.clear()
+    r = client_a.put(f"/api/tests/{t['id']}/layout", json=_good_layout())
+    assert r.status_code == 409 and seen == [True]
