@@ -71,4 +71,6 @@ cd web && npm run typecheck && npm run lint
 make e2e                                    # browser tests at 1280x800 and 390x844
 ```
 
+`npm run lint` runs ESLint, `lint:theme` (no theme values outside `app/theme.css`, and every token the map uses is set there) and `lint:api` (regenerates `lib/api-types.ts` from the API and fails if it changed: commit the new file).
+
 `make e2e` starts the API and the web app if they are not already running. The demo flow makes its own demo teacher with a fresh email for each viewport (about 4 minutes each), so it does not use or change the demo from `make demo`. The full run takes about 10 minutes. Each run leaves a few extra teachers in the development database.
