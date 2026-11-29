@@ -8,6 +8,7 @@ const USERS = ["app/theme-map.css", "app/globals.css"]; // files that read the t
 
 const roots = ["app", "components"];
 const skip = new Set(["app/theme.css"]);
+const fontLoaders = new Set(["app/layout.tsx"]); // the one file that names the fonts it loads
 const palette =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
 const rules = [
@@ -20,7 +21,7 @@ const rules = [
   [/\b(min-[hw]|max-[hw])-11\b/, "spacing stand-in for the touch minimum"],
   [/style=\{\{[^}]*[0-9.]+(px|rem|em)\b/, "raw length in style prop"],
   [/font-family\s*:/, "font-family outside theme.css"],
-  [/\b(Arial|Helvetica|Roboto|Inter|Segoe UI|Georgia|Times New Roman)\b/, "font name"],
+  [/\b(Arial|Helvetica|Roboto|Inter|Segoe UI|Georgia|Times New Roman|Geist)\b/, "font name"],
   [/\b(fontSize|rx|ry)=\{\s*[0-9]/, "SVG size literal (use a chart class from globals.css)"],
 ];
 
@@ -38,7 +39,7 @@ for (const root of roots) {
     if (skip.has(file)) continue;
     readFileSync(file, "utf8").split("\n").forEach((line, i) => {
       for (const [re, what] of rules) {
-        if (re.test(line)) {
+        if (re.test(line) && !(what === "font name" && fontLoaders.has(file))) {
           console.error(`${file}:${i + 1}: ${what}: ${line.trim()}`);
           bad++;
         }

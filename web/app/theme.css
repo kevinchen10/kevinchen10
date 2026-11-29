@@ -13,7 +13,7 @@
  *   Status:            --status-met --status-developing --status-review --status-limited --status-none
  *                      --flag --fake-banner --fake-banner-text
  *   Fonts:             --font-stack-sans --font-stack-mono
- *   Font sizes:        --font-size-sm --font-size-base --font-size-lg --font-size-xl
+ *   Font sizes:        --font-size-input --font-size-sm --font-size-base --font-size-lg --font-size-xl
  *   Radii:             --radius-small --radius-medium
  *   Spacing:           --space-unit --touch-min --gutter
  *   Shadows:           --shadow-raised
@@ -45,12 +45,13 @@
   --fake-banner: transparent;
   --fake-banner-text: #8a5a00;
 
-  /* Fonts. Geist is loaded in app/layout.tsx; the rest is the fallback. */
-  --font-stack-sans: Geist, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-stack-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Fonts. app/layout.tsx loads Geist and sets --font-geist and --font-geist-mono; the rest is the fallback. */
+  --font-stack-sans: var(--font-geist), "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-stack-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Font sizes */
   --font-size-sm: 0.875rem;
+  --font-size-input: 1rem; /* at least 16 px, or iOS zooms into the field */
   --font-size-base: 0.9375rem;
   --font-size-lg: 1.0625rem;
   --font-size-xl: 1.625rem;

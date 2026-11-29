@@ -30,6 +30,7 @@ body {
   .field {
     @apply w-full rounded-md border border-line bg-surface px-3 text-ink;
     min-height: var(--touch-min);
+    font-size: var(--font-size-input);
   }
   /* No box and no shadow: a hairline above, then space. */
   .card {
