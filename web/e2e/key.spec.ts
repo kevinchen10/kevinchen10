@@ -77,16 +77,17 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await expect(r2.getByText("Parts saved")).toBeVisible();
   await refreshed;
 
-  // Clarification cards. A teacher default for equivalent forms appears in another tab.
+  // Clarification cards. The teacher answers for this test. Then a teacher default appears in another tab.
+  // (A default made while the card is open would settle the card: the server keeps the cards in step, M-b.)
   const eq = page.getByTestId("clar-equivalent_forms");
   await expect(eq).toBeVisible();
+  await eq.getByLabel("Apply to").selectOption({ label: "This test" });
+  await eq.getByRole("button", { name: "Save answer" }).click();
+  await expect(eq.getByText("Saved")).toBeVisible();
   const created = await page.request.post("/api/rules", {
     data: { scope: "teacher", kind: "equivalent_forms", fields: { accept_decimal_for_fraction: false, decimal_tolerance: 0.01, accept_unsimplified: false } },
   });
   expect(created.ok()).toBe(true);
-  await eq.getByLabel("Apply to").selectOption({ label: "This test" });
-  await eq.getByRole("button", { name: "Save answer" }).click();
-  await expect(eq.getByText("This question rule overrides your default")).toBeVisible();
   // Opening the page only reads (W-I3): no generate call, which could change the test.
   const generates: string[] = [];
   const onRequest = (r: { method(): string; url(): string }) => {
@@ -186,7 +187,7 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await touchTargetsOk(page);
 
   // Grade.
-  await page.getByRole("button", { name: "Grade" }).click();
+  await page.getByRole("button", { name: "Grade", exact: true }).click();
   await expect(page.getByTestId("batch-status")).toContainText("Graded", { timeout: 120_000 });
 
   // Grading a graded batch again shows the new status and warns first.
