@@ -17,8 +17,15 @@ from gradeapp.mathcheck.parse import (
     written_digits,
 )
 
-# One registry for the whole module. Pint registries are costly to build.
-ureg = pint.UnitRegistry()
+_ureg: pint.UnitRegistry | None = None
+
+
+def get_ureg() -> pint.UnitRegistry:
+    """One registry per process, built on first use. Pint registries are costly to build."""
+    global _ureg
+    if _ureg is None:
+        _ureg = pint.UnitRegistry()
+    return _ureg
 
 
 @dataclass(frozen=True)
@@ -32,6 +39,7 @@ class UnitInfo:
 def unit_info(text: str) -> UnitInfo:
     """Pint base-unit info for a unit text. Unknown text only equals itself."""
     plain = text.replace("^", "**")
+    ureg = get_ureg()
     try:
         unit = ureg.parse_units(plain)
         one = ureg.Quantity(1, unit).to_base_units()

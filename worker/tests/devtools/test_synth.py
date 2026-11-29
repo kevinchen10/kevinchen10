@@ -1,3 +1,5 @@
+import time
+
 import cv2
 import numpy as np
 import pymupdf as fitz
@@ -152,7 +154,9 @@ def test_scanify_rotate_180(question_pdf):
 
 def test_scanify_deterministic(question_pdf):
     filled = synth.fill_copy(_copy(question_pdf), BOXES, ANSWERS)
-    assert synth.scanify(filled, seed=5) == synth.scanify(filled, seed=5)
+    first = synth.scanify(filled, seed=5)
+    time.sleep(1.1)  # PDF metadata dates must not leak a second boundary into the bytes
+    assert synth.scanify(filled, seed=5) == first
     assert synth.scanify(filled, seed=5) != synth.scanify(filled, seed=6)
 
 
@@ -161,6 +165,13 @@ def test_make_batch_drop_and_shuffle(question_pdf):
     assert _pages(synth.make_batch(copies, seed=1)) == 4
     assert _pages(synth.make_batch(copies, seed=1, drop={(0, 2)})) == 3
     a = synth.make_batch(copies, seed=1)
+    time.sleep(1.1)
     assert a == synth.make_batch(copies, seed=1)
     ordered = synth.make_batch(copies, seed=1, shuffle=False)
     assert _pages(ordered) == 4
+
+
+def test_stable_replaces_literal_string_id():
+    hexid = b"%x\ntrailer\n<</Size 9/ID[<AB><CD>]>>\nstartxref\n5\n%%EOF\n"
+    lit = b'%x\ntrailer\n<</Size 9/ID[(V\\302g]x)<59081E>]>>\nstartxref\n5\n%%EOF\n'
+    assert synth._stable(hexid) == synth._stable(lit)

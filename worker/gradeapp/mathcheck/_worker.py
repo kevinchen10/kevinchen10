@@ -20,12 +20,19 @@ def _handle(req: dict) -> dict:
 
 
 def main() -> None:
-    from gradeapp.mathcheck.parse import MathParseError, parse_math
+    import os
+    import time
 
-    try:  # warm up: the first parse builds the grammar
-        parse_math("1+1")
-    except MathParseError:
-        pass
+    from gradeapp.mathcheck import compare
+    from gradeapp.mathcheck.parse import MathParseError
+
+    # Warm up before "ready" so the first real request does not pay for imports, the
+    # grammar and the Pint registry. The parent waits for this with its own timeout.
+    compare.standard_form_local("1 m")
+    compare.readings_agree_local("1", "1")
+    delay = os.environ.get("MATH_TEST_START_DELAY_S")  # test hook: simulate a slow start
+    if delay:
+        time.sleep(float(delay))
     out = sys.stdout
     out.write(json.dumps({"ready": True}) + "\n")
     out.flush()

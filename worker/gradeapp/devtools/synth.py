@@ -46,12 +46,15 @@ class WorkAnswer:
 
 Answer = McAnswer | FinalAnswer | WorkAnswer
 
-_ID_RE = re.compile(rb"/ID\[<[0-9A-Fa-f]+><[0-9A-Fa-f]+>\]")
+# The trailer /ID is two random strings, written as hex or (when the bytes allow it) as
+# literal strings. It is the last thing before startxref, so a different length is harmless.
+_ID_RE = re.compile(rb"/ID\[.*?\]>>\s*startxref", re.DOTALL)
+_FIXED_ID = b"/ID[<" + b"0" * 32 + b"><" + b"0" * 32 + b">]>>\nstartxref"
 
 
 def _stable(pdf: bytes) -> bytes:
-    """Replace the random file ID so equal input gives equal bytes. Length stays the same."""
-    return _ID_RE.sub(lambda m: b"/ID[<" + b"0" * 32 + b"><" + b"0" * 32 + b">]", pdf)
+    """Replace the random file ID so equal input gives equal bytes."""
+    return _ID_RE.sub(lambda m: _FIXED_ID, pdf)
 
 
 def _letter_index(letter: str | None, choices: int) -> int | None:
@@ -138,6 +141,7 @@ def fill_copy(copy_pdf: bytes, boxes: list[BoxSpec], answers: dict[str, Answer])
                 _fill_text_box(page, box, lines, {"steps": ans.steps, "flaky": ans.flaky})
             else:
                 raise ValueError(f"Answer type does not fit box {key} of kind {box.kind}")
+        doc.set_metadata({})
         return doc.tobytes(deflate=True)
     finally:
         doc.close()
@@ -184,6 +188,7 @@ def scanify(
                 raise RuntimeError("Could not encode scan image")
             new = out.new_page(width=page.rect.width, height=page.rect.height)
             new.insert_image(new.rect, stream=png.tobytes())
+        out.set_metadata({})
         return _stable(out.tobytes(deflate=True))
     finally:
         src.close()
@@ -209,6 +214,7 @@ def make_batch(
         try:
             for ci, p in pages:
                 out.insert_pdf(docs[ci], from_page=p - 1, to_page=p - 1)
+            out.set_metadata({})
             return _stable(out.tobytes(deflate=True))
         finally:
             out.close()

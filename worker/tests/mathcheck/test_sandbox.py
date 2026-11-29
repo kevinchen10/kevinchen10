@@ -1,3 +1,4 @@
+import sys
 import time
 
 import pytest
@@ -38,3 +39,69 @@ def test_helper_death_restarts_once():
 def test_parse_error_passes_through():
     with pytest.raises(MathParseError):
         standard_form(r"\frac{1}{")
+
+
+def _stub(monkeypatch, code):
+    sandbox._kill()
+    monkeypatch.setattr(sandbox, "_WORKER_CMD", [sys.executable, "-c", code])
+
+
+def test_cold_start_not_counted_in_call_timeout(monkeypatch):
+    # Slow start (2 s before ready) with a 0.5 s per-call limit: the first call still works.
+    sandbox._kill()
+    monkeypatch.setenv("MATH_TIMEOUT_S", "0.5")
+    monkeypatch.setenv("MATH_TEST_START_DELAY_S", "2")
+    try:
+        assert standard_form(r"\frac{1}{2}\,\text{m}").value == 0.5
+        assert standard_form("12 cm").unit == "meter"
+    finally:
+        sandbox._kill()
+
+
+def test_real_cold_start_with_short_timeout(monkeypatch):
+    sandbox._kill()
+    monkeypatch.setenv("MATH_TIMEOUT_S", "0.5")
+    try:
+        assert standard_form("3 m/s").value == 3
+        assert readings_agree(r"\frac{1}{3}", r"\frac{2}{6}") is True
+    finally:
+        sandbox._kill()
+
+
+GARBAGE = (
+    "import sys\n"
+    "print('{\"ready\": true}', flush=True)\n"
+    "for line in sys.stdin:\n"
+    "    print('not json at all', flush=True)\n"
+)
+
+
+def test_garbage_response_is_dead_helper_then_parse_error(monkeypatch):
+    _stub(monkeypatch, GARBAGE)
+    try:
+        with pytest.raises(MathParseError):
+            sandbox.call("standard_form", latex="1")
+    finally:
+        sandbox._kill()
+
+
+def test_missing_ok_field_is_garbage(monkeypatch):
+    _stub(monkeypatch, GARBAGE.replace("not json at all", '{"x": 1}'))
+    try:
+        with pytest.raises(MathParseError):
+            sandbox.call("standard_form", latex="1")
+    finally:
+        sandbox._kill()
+
+
+def test_failed_start_names_exit_code_and_stderr(monkeypatch):
+    sandbox._kill()
+    monkeypatch.setattr(sandbox, "_WORKER_CMD", [sys.executable, "-m", "gradeapp.no_such_module"])
+    with pytest.raises(RuntimeError, match=r"(?s)exit code 1.*No module named"):
+        sandbox.call("standard_form", latex="1")
+
+
+def test_start_with_wrong_first_line_is_runtime_error(monkeypatch):
+    _stub(monkeypatch, "print('hello', flush=True)\nimport time; time.sleep(5)\n")
+    with pytest.raises(RuntimeError, match="instead of the ready message"):
+        sandbox.call("standard_form", latex="1")
