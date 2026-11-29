@@ -59,7 +59,6 @@ def gradebook_csv(conn: psycopg.Connection, test_id: UUID) -> str:
     questions = conn.execute(
         "select id, label, points from questions where test_id = %s order by position, label", (test_id,)
     ).fetchall()
-    possible = sum((q["points"] for q in questions), Decimal(0))
     test = conn.execute("select class_id from tests where id = %s", (test_id,)).fetchone()
     roster = conn.execute(
         "select student_code, name from roster where class_id = %s order by name, student_code",
@@ -83,13 +82,15 @@ def gradebook_csv(conn: psycopg.Connection, test_id: UUID) -> str:
         best = best_of.get(st["student_code"])
         row = [safe_cell(st["name"]), safe_cell(st["student_code"])]
         if not _scanned(best):
-            row += [""] * (len(questions) + 1)
+            # Absent or never scanned: no cells, no total and nothing possible.
+            row += [""] * (len(questions) + 2)
         else:
             # No final score: the answer is missing (R21) or its page was never scanned. Missing is
-            # not wrong, so the cell is empty and the total leaves it out. A blank answer has a 0 score.
+            # not wrong, so the cell is empty and both total and possible leave it out, which keeps
+            # total / possible fair. A blank answer has a 0 score, so it still counts as possible.
             per_q = [points.get((best["id"], q["id"])) for q in questions]
             row += [("" if p is None else _num(p)) for p in per_q]
             row.append(_num(sum((p for p in per_q if p is not None), Decimal(0))))
-        row.append(_num(possible))
+            row.append(_num(sum((q["points"] for q, p in zip(questions, per_q) if p is not None), Decimal(0))))
         w.writerow(row)
     return out.getvalue()

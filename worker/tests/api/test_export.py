@@ -153,7 +153,8 @@ def test_totals_exact_with_absent_and_unscanned(gw):
     assert (by[codes[0]]["1"], by[codes[0]]["2"], by[codes[0]]["total"], by[codes[0]]["possible"]) == ("1", "2", "3", "3")
     assert (by[codes[1]]["1"], by[codes[1]]["2"], by[codes[1]]["total"]) == ("0", "1", "1")
     for code in (codes[2], codes[3]):
-        assert (by[code]["1"], by[code]["2"], by[code]["total"], by[code]["possible"]) == ("", "", "", "3")
+        # Absent or never scanned: nothing was possible to earn on this test, so possible is empty too.
+        assert (by[code]["1"], by[code]["2"], by[code]["total"], by[code]["possible"]) == ("", "", "", "")
 
 
 def test_other_teacher_cannot_approve_or_export(gw, client_b):
@@ -266,7 +267,8 @@ def test_missing_answer_is_empty_not_zero(gw):
     assert r.status_code == 200 and r.json() == {"id": gw.w.test_id, "status": "approved", "missing_answers": 1, "missing_pages": 0}
     rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
         gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv").text))}
-    assert (rows[code]["1"], rows[code]["2"], rows[code]["total"]) == ("1", "", "1")
+    # Q2 is missing, so its 2 points are not in possible either (missing is not wrong).
+    assert (rows[code]["1"], rows[code]["2"], rows[code]["total"], rows[code]["possible"]) == ("1", "", "1", "1")
 
 
 def test_second_copy_without_used_pages_does_not_win(gw):
@@ -383,9 +385,11 @@ def test_never_scanned_page_exports_empty_and_is_counted(db):
     rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
         w.client.get(f"/api/tests/{w.test_id}/export.csv").text))}
     lost = rows[w.students[1]]
-    assert (lost["1"], lost["2"], lost["3"], lost["4"], lost["total"]) == ("1", "1", "", "", "2")
+    # Page 2 was never scanned: possible counts only the page-1 questions (Q1 = 1 point, Q2 = 3), so
+    # total / possible is fair. The full paper has all four questions: 1 + 3 + 1 + 2 = 7.
+    assert (lost["1"], lost["2"], lost["3"], lost["4"], lost["total"], lost["possible"]) == ("1", "1", "", "", "2", "4")
     full = rows[w.students[0]]
-    assert (full["3"], full["4"], full["total"]) == ("1", "1", "4")
+    assert (full["3"], full["4"], full["total"], full["possible"]) == ("1", "1", "4", "7")
 
 
 def test_discard_audits_each_score_it_removes(gw):
