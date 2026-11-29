@@ -85,7 +85,7 @@ def _num(x) -> float:
 
 
 @router.get("/api/tests/{test_id}/key")
-def get_key(test_id: UUID, conn=Depends(tx)):
+def get_key(test_id: UUID, conn=Depends(tx, scope="function")):
     _load_test(conn, test_id)
     crops = conn.execute(
         "select distinct on (tb.question_id, tb.box_type) tb.question_id, tb.box_type, c.id as crop_id "
@@ -148,7 +148,7 @@ def _set_comparable(conn: psycopg.Connection, actor: UUID, q: dict, target_id: U
 
 
 @router.patch("/api/questions/{question_id}")
-def patch_question(question_id: UUID, body: QuestionPatch, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def patch_question(question_id: UUID, body: QuestionPatch, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     q = _load_question(conn, question_id)
     changes = body.model_dump(exclude_unset=True)
     link = "comparable_question_id" in changes
@@ -189,7 +189,7 @@ def _parts_out(conn: psycopg.Connection, question_id: UUID) -> list[dict]:
 
 
 @router.get("/api/questions/{question_id}/rubric-parts")
-def get_rubric_parts(question_id: UUID, conn=Depends(tx)):
+def get_rubric_parts(question_id: UUID, conn=Depends(tx, scope="function")):
     _load_question(conn, question_id)
     return _parts_out(conn, question_id)
 
@@ -242,7 +242,7 @@ def _jsonable(parts: list[dict]) -> list[dict]:
 
 @router.put("/api/questions/{question_id}/rubric-parts")
 def put_rubric_parts(
-    question_id: UUID, body: list[PartIn], actor: UUID = Depends(current_teacher), conn=Depends(tx)
+    question_id: UUID, body: list[PartIn], actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")
 ):
     q = _load_question(conn, question_id)
     test = _editable_test(conn, q["test_id"])
@@ -329,7 +329,7 @@ def sync_clarifications(conn: psycopg.Connection, test: dict, actor: UUID) -> in
 
 
 @router.post("/api/tests/{test_id}/clarifications/generate")
-def generate(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def generate(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     test = _editable_test(conn, test_id)
     if sync_clarifications(conn, test, actor):
         _reopen(conn, test, actor)
@@ -337,7 +337,7 @@ def generate(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends
 
 
 @router.get("/api/tests/{test_id}/clarifications")
-def list_clarifications(test_id: UUID, conn=Depends(tx)):
+def list_clarifications(test_id: UUID, conn=Depends(tx, scope="function")):
     _load_test(conn, test_id)
     return _clarifications_out(conn, test_id)
 
@@ -392,7 +392,7 @@ def _answer_rule(conn, actor: UUID, clar: dict, test: dict, body: AnswerIn) -> U
 
 
 @router.post("/api/clarifications/{clar_id}/answer")
-def answer_clarification(clar_id: UUID, body: AnswerIn, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def answer_clarification(clar_id: UUID, body: AnswerIn, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     clar = conn.execute(
         "select id, test_id, question_id, topic, part_id, status from clarifications where id = %s for update",
         (clar_id,),
@@ -452,7 +452,7 @@ def _not_ready_reasons(conn: psycopg.Connection, test_id: UUID) -> list[str]:
 
 
 @router.post("/api/tests/{test_id}/ready")
-def mark_ready(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def mark_ready(test_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     test = _load_test(conn, test_id, for_update=True)
     if test["status"] not in KEY_STATUSES:
         raise HTTPException(status_code=409, detail="Print the test first" if test["status"] == "draft" else LOCKED_MSG)

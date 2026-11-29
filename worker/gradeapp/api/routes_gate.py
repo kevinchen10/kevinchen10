@@ -14,7 +14,7 @@ router = APIRouter()
 
 
 @router.get("/api/gate", dependencies=[Depends(current_teacher)])
-def get_gate(conn=Depends(tx)):
+def get_gate(conn=Depends(tx, scope="function")):
     thresholds = asdict(GateConfig.from_settings(get_settings()))
     return [
         {

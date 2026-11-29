@@ -93,7 +93,7 @@ def upload_batch(test_id: UUID, file: UploadFile = File(...), teacher_id: UUID =
 
 
 @router.get("/api/tests/{test_id}/batches")
-def list_batches(test_id: UUID, conn=Depends(tx)):
+def list_batches(test_id: UUID, conn=Depends(tx, scope="function")):
     _load_test(conn, test_id)
     return conn.execute(
         "select id, kind, status, counts, created_at from batches where test_id = %s order by created_at desc",
@@ -138,7 +138,7 @@ def _missing(conn: psycopg.Connection, batch: dict, page_count: int) -> list[dic
 
 
 @router.get("/api/batches/{batch_id}")
-def get_batch(batch_id: UUID, conn=Depends(tx)):
+def get_batch(batch_id: UUID, conn=Depends(tx, scope="function")):
     batch = _load_batch(conn, batch_id)
     test = _load_test(conn, batch["test_id"])
     flags = conn.execute(
@@ -179,7 +179,7 @@ def get_batch(batch_id: UUID, conn=Depends(tx)):
 
 
 @router.post("/api/batches/{batch_id}/assign")
-def assign_copy(batch_id: UUID, body: AssignIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+def assign_copy(batch_id: UUID, body: AssignIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     batch = _load_batch(conn, batch_id)
     test = _load_test(conn, batch["test_id"], for_update=True)
     copy = conn.execute(
@@ -205,7 +205,7 @@ def assign_copy(batch_id: UUID, body: AssignIn, teacher_id: UUID = Depends(curre
 
 
 @router.post("/api/batches/{batch_id}/resolve-page")
-def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     batch = _load_batch(conn, batch_id)
     conn.execute("select 1 from tests where id = %s for update", (batch["test_id"],))
     page = conn.execute(
@@ -260,7 +260,7 @@ def retry_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
 
 
 @router.post("/api/batches/{batch_id}/discard")
-def discard_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+def discard_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     """Drop a failed or stuck batch, so that the test can be approved. Upload the scans again as a new batch."""
     batch = _load_batch(conn, batch_id)
     test = _load_test(conn, batch["test_id"], for_update=True)  # lock order: test, then batch
@@ -294,7 +294,7 @@ def discard_batch(batch_id: UUID, teacher_id: UUID = Depends(current_teacher), c
 
 
 @router.get("/api/crops/{crop_id}.png")
-def get_crop(crop_id: UUID, conn=Depends(tx)):
+def get_crop(crop_id: UUID, conn=Depends(tx, scope="function")):
     row = conn.execute("select image_file from crops where id = %s", (crop_id,)).fetchone()
     if row is None or not row["image_file"]:
         raise HTTPException(status_code=404, detail="Crop not found")

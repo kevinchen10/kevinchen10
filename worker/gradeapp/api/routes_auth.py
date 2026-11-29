@@ -59,7 +59,7 @@ def logout(response: Response):
 
 
 @router.get("/api/auth/me", response_model=MeOut)
-def me(teacher: UUID = Depends(current_teacher), conn=Depends(tx)):
+def me(teacher: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     row = conn.execute(
         "select id, email, display_name, scan_retention_days from teachers where id = %s", (teacher,)
     ).fetchone()
@@ -69,7 +69,7 @@ def me(teacher: UUID = Depends(current_teacher), conn=Depends(tx)):
 
 
 @router.patch("/api/settings", response_model=MeOut)
-def patch_settings(body: SettingsIn, teacher: UUID = Depends(current_teacher), conn=Depends(tx)):
+def patch_settings(body: SettingsIn, teacher: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     row = conn.execute(
         "update teachers set scan_retention_days = %s where id = %s "
         "returning id, email, display_name, scan_retention_days",

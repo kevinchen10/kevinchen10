@@ -78,7 +78,7 @@ def grade(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
 
 
 @router.get("/api/tests/{test_id}/review")
-def get_review(test_id: UUID, reason: str | None = None, conn=Depends(tx)):
+def get_review(test_id: UUID, reason: str | None = None, conn=Depends(tx, scope="function")):
     _load_test(conn, test_id)
     if reason is not None and reason not in REASONS:
         raise HTTPException(status_code=400, detail="Unknown reason")
@@ -86,7 +86,7 @@ def get_review(test_id: UUID, reason: str | None = None, conn=Depends(tx)):
 
 
 @router.post("/api/review-items/{item_id}/resolve")
-def resolve(item_id: UUID, body: ResolveIn, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def resolve(item_id: UUID, body: ResolveIn, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     res = review.Resolution(
         body.action, {str(k): v for k, v in body.points_by_part.items()} if body.points_by_part else None,
         body.latex, body.letter,
@@ -96,13 +96,13 @@ def resolve(item_id: UUID, body: ResolveIn, actor: UUID = Depends(current_teache
 
 
 @router.post("/api/answer-groups/{group_id}/accept")
-def accept_group(group_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def accept_group(group_id: UUID, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     with _errors():
         return review.accept_group(conn, group_id, actor, _cfg())
 
 
 @router.post("/api/answer-groups/{group_id}/label")
-def label_group(group_id: UUID, body: LabelIn, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def label_group(group_id: UUID, body: LabelIn, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     with _errors():
         return review.label_group(conn, group_id, body.label, actor)
 

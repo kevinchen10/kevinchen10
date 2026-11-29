@@ -100,7 +100,7 @@ class _Ctx:
 # ---- class endpoints ------------------------------------------------------------------------
 
 @router.get("/api/classes/{class_id}/dashboard/skills")
-def skills_overview(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx)):
+def skills_overview(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx, scope="function")):
     x = _Ctx(conn, class_id, f)
     summaries = skill_overview(x.rows, x.codes, x.skill_ids, x.target, x.evidence_min, x.band, x.present, x.skill_tests)
     names = {s["skill_id"]: s["name"] for s in x.skills}
@@ -116,7 +116,7 @@ def skills_overview(class_id: UUID, f: Filters = Depends(class_filters), conn=De
 
 
 @router.get("/api/classes/{class_id}/dashboard/matrix")
-def matrix(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx)):
+def matrix(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx, scope="function")):
     x = _Ctx(conn, class_id, f)
     cells: dict[str, dict] = {}
     for code in x.codes:
@@ -131,7 +131,7 @@ def matrix(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx)
 
 
 @router.get("/api/classes/{class_id}/dashboard/errors")
-def errors(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx)):
+def errors(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx, scope="function")):
     _class(conn, class_id)
     return [{"label": e["label"], "question_label": e["question_label"], "test_id": e["test_id"],
              "question_id": e["question_id"], "count": e["count"], "example_crop_ids": e["example_crop_ids"]}
@@ -139,7 +139,7 @@ def errors(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx)
 
 
 @router.get("/api/classes/{class_id}/dashboard/progress")
-def comparable_progress(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx)):
+def comparable_progress(class_id: UUID, f: Filters = Depends(class_filters), conn=Depends(tx, scope="function")):
     x = _Ctx(conn, class_id, f)
     series = progress(x.rows, x.skill_ids)
     return {"skills": [{"skill_id": s["skill_id"], "name": s["name"],
@@ -152,7 +152,7 @@ def comparable_progress(class_id: UUID, f: Filters = Depends(class_filters), con
 
 
 @router.get("/api/classes/{class_id}/dashboard/skills/{skill_id}")
-def skill_drilldown(class_id: UUID, skill_id: UUID, f: Filters = Depends(path_filters), conn=Depends(tx)):
+def skill_drilldown(class_id: UUID, skill_id: UUID, f: Filters = Depends(path_filters), conn=Depends(tx, scope="function")):
     x = _Ctx(conn, class_id, f)
     sk = str(skill_id)
     if sk not in x.skill_ids:
@@ -191,7 +191,7 @@ def skill_drilldown(class_id: UUID, skill_id: UUID, f: Filters = Depends(path_fi
 
 
 @router.get("/api/classes/{class_id}/dashboard/students/{student_code}")
-def student_dashboard(class_id: UUID, student_code: str, f: Filters = Depends(class_filters), conn=Depends(tx)):
+def student_dashboard(class_id: UUID, student_code: str, f: Filters = Depends(class_filters), conn=Depends(tx, scope="function")):
     x = _Ctx(conn, class_id, f)
     me = next((s for s in x.students if s["student_code"] == student_code), None)
     if me is None:
@@ -238,7 +238,7 @@ def _approved_test(conn, test_id: UUID) -> dict:
 
 
 @router.get("/api/tests/{test_id}/dashboard/questions")
-def question_analysis(test_id: UUID, conn=Depends(tx)):
+def question_analysis(test_id: UUID, conn=Depends(tx, scope="function")):
     _approved_test(conn, test_id)
     questions, answers, _ = queries.assessment_data(conn, test_id)
     out = []
@@ -256,7 +256,7 @@ def question_analysis(test_id: UUID, conn=Depends(tx)):
 
 
 @router.get("/api/tests/{test_id}/dashboard/distribution")
-def score_distribution(test_id: UUID, conn=Depends(tx)):
+def score_distribution(test_id: UUID, conn=Depends(tx, scope="function")):
     _approved_test(conn, test_id)
     questions, answers, totals = queries.assessment_data(conn, test_id)
     d = distribution(totals)
@@ -269,7 +269,7 @@ class FlagIn(BaseModel):
 
 
 @router.post("/api/questions/{question_id}/flag")
-def flag_question(question_id: UUID, body: FlagIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
+def flag_question(question_id: UUID, body: FlagIn, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     """Mark a question for review. It changes no grade."""
     q = conn.execute("select id, flagged from questions where id = %s for update", (question_id,)).fetchone()
     if q is None:

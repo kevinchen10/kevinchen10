@@ -107,7 +107,7 @@ def _out(rule: RuleRecord, rules: list[RuleRecord], qs: dict, tests: dict) -> di
 
 
 @router.get("/api/rules")
-def list_rules(conn=Depends(tx)):
+def list_rules(conn=Depends(tx, scope="function")):
     rules = repo.list_rules(conn)
     qs, tests = _contexts(conn)
     return [_out(r, rules, qs, tests) for r in rules]
@@ -118,7 +118,7 @@ def _snapshot(r: RuleRecord) -> dict:
 
 
 @router.post("/api/rules")
-def create_rule(body: RuleIn, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def create_rule(body: RuleIn, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     check_scope_ref(conn, body.scope, body.scope_ref)
     with rule_error():
         rule = repo.create_rule(conn, body.scope, body.scope_ref, body.kind, body.fields, body.text, body.source_example)
@@ -129,7 +129,7 @@ def create_rule(body: RuleIn, actor: UUID = Depends(current_teacher), conn=Depen
 
 
 @router.patch("/api/rules/{rule_id}")
-def patch_rule(rule_id: UUID, body: RulePatch, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
+def patch_rule(rule_id: UUID, body: RulePatch, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
     old = next((r for r in repo.list_rules(conn) if r.id == str(rule_id)), None)
     if old is None:
         raise HTTPException(status_code=404, detail="Rule not found")

@@ -26,12 +26,12 @@ def _load_class(conn: psycopg.Connection, class_id: UUID) -> dict:
 
 
 @router.get("/api/classes", response_model=list[ClassOut])
-def list_classes(conn=Depends(tx)):
+def list_classes(conn=Depends(tx, scope="function")):
     return conn.execute(f"select {CLASS_COLS} from classes order by created_at, name").fetchall()
 
 
 @router.post("/api/classes", response_model=ClassOut)
-def create_class(body: ClassIn, conn=Depends(tx)):
+def create_class(body: ClassIn, conn=Depends(tx, scope="function")):
     return conn.execute(
         f"insert into classes (name, subject) values (%s, %s) returning {CLASS_COLS}",
         (body.name.strip(), body.subject.strip()),
@@ -39,12 +39,12 @@ def create_class(body: ClassIn, conn=Depends(tx)):
 
 
 @router.get("/api/classes/{class_id}", response_model=ClassOut)
-def get_class(class_id: UUID, conn=Depends(tx)):
+def get_class(class_id: UUID, conn=Depends(tx, scope="function")):
     return _load_class(conn, class_id)
 
 
 @router.patch("/api/classes/{class_id}", response_model=ClassOut)
-def patch_class(class_id: UUID, body: ClassPatch, conn=Depends(tx)):
+def patch_class(class_id: UUID, body: ClassPatch, conn=Depends(tx, scope="function")):
     _load_class(conn, class_id)
     # Change only the fields in the request. An explicit null clears the field.
     sent = [f for f in ("meets_target_pct", "developing_band_pct") if f in body.model_fields_set]
@@ -87,7 +87,7 @@ def _parse_roster(raw: bytes) -> list[tuple[str, str | None]]:
 
 
 @router.post("/api/classes/{class_id}/roster", response_model=RosterImportOut)
-def import_roster(class_id: UUID, file: UploadFile = File(...), conn=Depends(tx)):
+def import_roster(class_id: UUID, file: UploadFile = File(...), conn=Depends(tx, scope="function")):
     _load_class(conn, class_id)
     rows = _parse_roster(file.file.read())
     # Students already in the class, counted by (name, external_id).
@@ -120,7 +120,7 @@ def import_roster(class_id: UUID, file: UploadFile = File(...), conn=Depends(tx)
 
 
 @router.get("/api/classes/{class_id}/roster", response_model=list[RosterOut])
-def get_roster(class_id: UUID, conn=Depends(tx)):
+def get_roster(class_id: UUID, conn=Depends(tx, scope="function")):
     _load_class(conn, class_id)
     return conn.execute(
         "select student_code, name, external_id from roster where class_id = %s order by name, external_id",
@@ -129,12 +129,12 @@ def get_roster(class_id: UUID, conn=Depends(tx)):
 
 
 @router.get("/api/skills", response_model=list[SkillOut])
-def list_skills(conn=Depends(tx)):
+def list_skills(conn=Depends(tx, scope="function")):
     return conn.execute("select id, name from skills order by name").fetchall()
 
 
 @router.post("/api/skills", response_model=SkillOut)
-def create_skill(body: SkillIn, conn=Depends(tx)):
+def create_skill(body: SkillIn, conn=Depends(tx, scope="function")):
     try:
         with conn.transaction():
             return conn.execute(
