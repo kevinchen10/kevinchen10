@@ -1,0 +1,33 @@
+{
+  "name": "gradeapp-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "gen:api": "../worker/.venv/bin/python -m gradeapp.api.dump_openapi > openapi.json && openapi-typescript openapi.json -o lib/api-types.ts",
+    "typecheck": "tsc --noEmit",
+    "lint:theme": "node scripts/lint-theme.mjs",
+    "lint": "eslint . && npm run lint:theme",
+    "e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "openapi-typescript": "^7.13.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

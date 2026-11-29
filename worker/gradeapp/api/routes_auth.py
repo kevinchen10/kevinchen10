@@ -81,5 +81,6 @@ def patch_settings(body: SettingsIn, teacher: UUID = Depends(current_teacher), c
 
 
 @router.get("/api/system", response_model=SystemOut)
-def system(_: UUID = Depends(current_teacher)):
+def system():
+    """Open to all: the banner shows on the sign-in page too."""
     return {"reader_mode": get_settings().reader_mode}

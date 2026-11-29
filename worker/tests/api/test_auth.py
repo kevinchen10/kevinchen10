@@ -79,6 +79,12 @@ def test_system_reports_fake_mode(client_a):
     assert client_a.get("/api/system").json() == {"reader_mode": "fake"}
 
 
+def test_system_needs_no_sign_in(client):
+    r = client.get("/api/system")
+    assert r.status_code == 200
+    assert r.json() == {"reader_mode": "fake"}
+
+
 def test_new_student_code_alphabet():
     from gradeapp.auth import new_student_code
 
