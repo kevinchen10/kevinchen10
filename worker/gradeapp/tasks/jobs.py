@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 from ..auth import new_student_code
 from ..config import get_settings
 from ..db.conn import teacher_tx
-from ..ingest import ingest_batch
+from ..ingest import RunToken, ingest_batch
 from ..printing.layout import BoxSpec
 from ..printing.render import class_set, render_copy
 from ..readers.factory import get_readers
@@ -101,12 +101,23 @@ def make_print_pdfs(test_id: str, teacher_id: str, extra_copies: int = 3) -> str
 FAILED_MSG = "Processing failed. Try again."
 
 
+def _mark_failed(tid: UUID, bid: UUID, token: RunToken, error_type: str) -> bool:
+    """Set `failed` only if this run still owns the batch."""
+    with teacher_tx(tid) as conn:
+        row = conn.execute(
+            "update batches set status = 'failed', counts = counts || %s "
+            "where id = %s and status = 'processing' and claimed_at = %s returning id",
+            (Jsonb({"error": FAILED_MSG, "error_type": error_type}), bid, token.value),
+        ).fetchone()
+    return row is not None
+
+
 @celery.task(name="gradeapp.ingest_batch")
 def ingest_batch_job(batch_id: str, teacher_id: str) -> str:
     """Read an uploaded scan batch. Return the batch status.
 
     The batch row is locked only to claim it. Pages are committed one by one,
-    so a retry continues where the last run stopped.
+    so a retry continues where the last run stopped. `claimed_at` is the run token.
     """
     bid, tid = UUID(batch_id), UUID(teacher_id)
     with teacher_tx(tid) as conn:
@@ -115,16 +126,14 @@ def ingest_batch_job(batch_id: str, teacher_id: str) -> str:
             raise LookupError("Batch not found")
         if row["status"] != "uploaded":
             return row["status"]  # already claimed or done
-        conn.execute("update batches set status = 'processing', claimed_at = now() where id = %s", (bid,))
+        token = RunToken(conn.execute(
+            "update batches set status = 'processing', claimed_at = clock_timestamp() where id = %s "
+            "returning claimed_at", (bid,)).fetchone()["claimed_at"])
     try:
         with teacher_tx(tid) as conn:
-            ingest_batch(conn, bid, get_readers(get_settings()), get_store())
-        return "ready"
+            done = ingest_batch(conn, bid, get_readers(get_settings()), get_store(), token)
+        return "ready" if done else "stopped"  # stopped: a retry has taken over
     except Exception as e:  # the full detail goes to the log, not to the teacher
         log.exception("Batch %s failed", bid)
-        with teacher_tx(tid) as conn:
-            conn.execute(
-                "update batches set status = 'failed', counts = counts || %s where id = %s",
-                (Jsonb({"error": FAILED_MSG, "error_type": e.__class__.__name__}), bid),
-            )
+        _mark_failed(tid, bid, token, e.__class__.__name__)
         return "failed"

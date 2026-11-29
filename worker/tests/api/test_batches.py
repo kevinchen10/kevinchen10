@@ -237,3 +237,69 @@ def test_ingest_does_nothing_unless_processing(db):
     with teacher_tx(teacher) as c:
         ingest_batch(c, bid, get_readers(get_settings()), get_store())
     assert _count("select count(*) n from pages where batch_id = %s", bid) == 0
+
+
+def test_stale_run_stops_after_retry_claims_and_heartbeat_moves(db, monkeypatch):
+    from gradeapp import ingest
+    from gradeapp.config import get_settings
+    from gradeapp.db.conn import teacher_tx
+    from gradeapp.readers.factory import get_readers
+    from gradeapp.storage import get_store
+    from gradeapp.tasks import jobs
+
+    w = build_world(db, students=1)
+    monkeypatch.setattr(jobs, "run", lambda *a: None)  # upload only, no job
+    bid = _upload(w, scan_pdf(w, [0])).json()["id"]
+    with admin_tx() as c:
+        teacher = c.execute("select teacher_id from tests where id = %s", (w.test_id,)).fetchone()["teacher_id"]
+        token_a = c.execute("update batches set status = 'processing', claimed_at = clock_timestamp() "
+                            "where id = %s returning claimed_at", (bid,)).fetchone()["claimed_at"]
+    seen = {}
+    real_commit = ingest._commit
+    calls = []
+
+    def commit_then_retry(conn, tid):
+        real_commit(conn, tid)
+        calls.append(1)
+        if len(calls) == 2:  # page 1 is committed: now a retry takes the batch (token B)
+            with admin_tx() as c:
+                seen["after_page1"] = c.execute("select claimed_at from batches where id = %s", (bid,)).fetchone()["claimed_at"]
+                seen["b"] = c.execute("update batches set claimed_at = clock_timestamp() where id = %s returning claimed_at",
+                                      (bid,)).fetchone()["claimed_at"]
+
+    monkeypatch.setattr(ingest, "_commit", commit_then_retry)
+    token = ingest.RunToken(token_a)
+    with teacher_tx(teacher) as c:
+        done = ingest.ingest_batch(c, bid, get_readers(get_settings()), get_store(), token)
+    assert done is False
+    assert seen["after_page1"] > token_a  # the heartbeat moved claimed_at forward
+    row = _row(bid)
+    assert row["status"] == "processing" and row["claimed_at"] == seen["b"]  # run A changed nothing more
+    assert _count("select count(*) n from pages where batch_id = %s", bid) == 1
+    # Run A's failure handler must not fail run B's batch.
+    assert jobs._mark_failed(teacher, __import__("uuid").UUID(bid), token, "RuntimeError") is False
+    assert _row(bid)["status"] == "processing"
+    assert jobs._mark_failed(teacher, __import__("uuid").UUID(bid), ingest.RunToken(seen["b"]), "RuntimeError") is True
+    assert _row(bid)["status"] == "failed"
+
+
+def _row(bid):
+    with admin_tx() as c:
+        return c.execute("select status, claimed_at from batches where id = %s", (bid,)).fetchone()
+
+
+def test_resolve_page_waits_while_processing(main):
+    w, b = main
+    with admin_tx() as c:
+        c.execute("update batches set status = 'processing' where id = %s", (b["id"],))
+    try:
+        r = w.client.post(f"/api/batches/{b['id']}/resolve-page",
+                          json={"page_id": "00000000-0000-0000-0000-000000000000", "action": "ignore"})
+        assert r.status_code == 404 or r.status_code == 409
+        with admin_tx() as c:
+            pid = c.execute("select id from pages where batch_id = %s limit 1", (b["id"],)).fetchone()["id"]
+        r = w.client.post(f"/api/batches/{b['id']}/resolve-page", json={"page_id": str(pid), "action": "ignore"})
+        assert r.status_code == 409 and r.json()["detail"] == "Wait until processing finishes"
+    finally:
+        with admin_tx() as c:
+            c.execute("update batches set status = 'ready' where id = %s", (b["id"],))

@@ -100,10 +100,12 @@ def read_page_boxes(
         crop_id = uuid4()
         key = f"tests/{ctx.test_id}/batches/{ctx.batch_id}/crops/{crop_id}.png"
         ctx.store.put(key, png)
-        conn.execute(
-            "insert into crops (id, page_id, template_box_id, image_file) values (%s, %s, %s, %s)",
+        # The page is one transaction, so a clash is not expected. Keep the existing crop if it happens.
+        crop_id = conn.execute(
+            "insert into crops (id, page_id, template_box_id, image_file) values (%s, %s, %s, %s) "
+            "on conflict (page_id, template_box_id) do update set image_file = crops.image_file returning id",
             (crop_id, page_id, box["id"], key),
-        )
+        ).fetchone()["id"]
         qid, kind = box["question_id"], box["box_type"]
         pieces = ctx.key_pieces.setdefault(qid, KeyPieces()) if ctx.kind == "key" else None
         if kind == "mc":

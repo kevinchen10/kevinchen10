@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID, uuid4
 
 import psycopg
@@ -19,7 +20,7 @@ from .scanning.pages import iter_scan_pages
 from .scanning.qr import read_qr
 from .storage import FileStore
 
-__all__ = ["ingest_batch", "use_page", "build_context", "recompute_counts"]
+__all__ = ["RunToken", "ingest_batch", "use_page", "build_context", "recompute_counts"]
 
 
 @dataclass
@@ -68,6 +69,32 @@ def _commit(conn: psycopg.Connection, teacher_id: UUID) -> None:
     conn.execute("select set_config('app.teacher_id', %s, true)", (str(teacher_id),))
 
 
+class RunToken:
+    """The claim time of a run. It moves forward on every page commit (a heartbeat).
+    A run whose token no longer matches the batch row was replaced by a retry and must stop."""
+
+    def __init__(self, value: datetime):
+        self.value = value  # the value in the database after the last commit
+        self.next = value  # the value written in the open transaction
+
+    def accept(self) -> None:
+        """Call after the commit that wrote `next`."""
+        self.value = self.next
+
+
+def _beat(conn: psycopg.Connection, batch_id: UUID, token: RunToken) -> bool:
+    """In the caller's transaction. False if another run has taken the batch."""
+    row = conn.execute(
+        "update batches set claimed_at = clock_timestamp() "
+        "where id = %s and status = 'processing' and claimed_at = %s returning claimed_at",
+        (batch_id, token.value),
+    ).fetchone()
+    if row is None:
+        return False
+    token.next = row["claimed_at"]
+    return True
+
+
 def recompute_counts(conn: psycopg.Connection, batch_id: UUID) -> dict:
     row = conn.execute(
         "select count(*) as pages, count(*) filter (where flag = 'ok') as ok, "
@@ -80,19 +107,38 @@ def recompute_counts(conn: psycopg.Connection, batch_id: UUID) -> dict:
     return counts
 
 
-def ingest_batch(conn: psycopg.Connection, batch_id: UUID, readers: ReaderSet, store: FileStore) -> None:
+def ingest_batch(
+    conn: psycopg.Connection,
+    batch_id: UUID,
+    readers: ReaderSet,
+    store: FileStore,
+    run_token: RunToken | datetime | None = None,
+) -> bool:
     """Process a claimed batch. Each page is committed on its own, so a repeat run
-    continues after the last finished page. Does nothing unless the batch is `processing`."""
+    continues after the last finished page. Does nothing unless the batch is `processing`.
+
+    The token is the batch's `claimed_at` at claim time (read here if not given).
+    Every page commit moves it forward. If it no longer matches, a retry has taken
+    the batch: this run rolls back its page and stops. Returns True if the batch is now ready.
+    """
     batch = conn.execute("select * from batches where id = %s", (batch_id,)).fetchone()
     if batch is None:
         raise LookupError("Batch not found")
     if batch["status"] != "processing":
-        return
+        return False
+    token = run_token if isinstance(run_token, RunToken) else RunToken(run_token or batch["claimed_at"])
+    if token.value is None:
+        return False  # nobody claimed it
     teacher_id = batch["teacher_id"]
     test = conn.execute("select * from tests where id = %s", (batch["test_id"],)).fetchone()
     is_key = batch["kind"] == "key"
     if is_key:  # a key batch makes no paid calls before the end, so start clean
+        if not _beat(conn, batch_id, token):
+            conn.rollback()
+            return False
         conn.execute("delete from pages where batch_id = %s", (batch_id,))
+        _commit(conn, teacher_id)
+        token.accept()
     sizes = _master_sizes(store.get(test["master_pdf_file"]))
     copies = {
         r["copy_code"]: r
@@ -130,6 +176,9 @@ def ingest_batch(conn: psycopg.Connection, batch_id: UUID, readers: ReaderSet, s
     for s in scanned:
         if s.index in done:
             continue  # finished by an earlier run
+        if not _beat(conn, batch_id, token):
+            conn.rollback()
+            return False
         q = s.info.qr
         copy = copies.get(q.copy_code) if q is not None else None
         flag = flags[s.index]
@@ -143,12 +192,23 @@ def ingest_batch(conn: psycopg.Connection, batch_id: UUID, readers: ReaderSet, s
         if flag == "ok" and copy is not None:
             read_page_boxes(ctx, s.id, copy["id"], q.page, decode_png(store.get(s.image_key)))
         _commit(conn, teacher_id)
+        token.accept()
+    if not _beat(conn, batch_id, token):
+        conn.rollback()
+        return False
     if is_key:
         conn.execute("select 1 from tests where id = %s for update", (test["id"],))  # short lock
         finish_key(ctx)
         conn.execute("update tests set status = 'key_review' where id = %s and status = 'printed'", (test["id"],))
     recompute_counts(conn, batch_id)
-    conn.execute("update batches set status = 'ready' where id = %s", (batch_id,))
+    done_row = conn.execute(
+        "update batches set status = 'ready' where id = %s and status = 'processing' and claimed_at = %s returning id",
+        (batch_id, token.next),
+    ).fetchone()
+    if done_row is None:
+        conn.rollback()
+        return False
+    return True
 
 
 def _master_sizes(master: bytes) -> list[tuple[float, float]]:

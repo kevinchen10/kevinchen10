@@ -204,6 +204,8 @@ def resolve_page(batch_id: UUID, body: ResolveIn, teacher_id: UUID = Depends(cur
     ).fetchone()
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
+    if batch["status"] in ("uploaded", "processing"):
+        raise HTTPException(status_code=409, detail="Wait until processing finishes")
     if page["flag"] in ("ok", "ignored"):
         raise HTTPException(status_code=409, detail="Page is already resolved")
     if body.action == "ignore":
