@@ -166,13 +166,15 @@ def accept_group(conn: psycopg.Connection, group_id, actor: UUID | str, cfg: Gat
     if g is None:
         raise ReviewError(404, "Group not found")
     _open_test(conn, g["test_id"])
-    ids = [r["id"] for r in conn.execute(
-        "select r.id from review_items r join answers a on a.id = r.answer_id "
-        "where a.group_id = %s and r.status = 'open' and exists (select 1 from scores s where s.answer_id = a.id) "
-        "order by r.id", (group_id,)).fetchall()]
+    rows = conn.execute(
+        "select r.id, exists (select 1 from scores s where s.answer_id = a.id) as has_proposal "
+        "from review_items r join answers a on a.id = r.answer_id "
+        "where a.group_id = %s and r.status = 'open' and r.reason <> 'reading_check' order by r.id", (group_id,)
+    ).fetchall()
+    ids = [r["id"] for r in rows if r["has_proposal"]]
     for item_id in ids:
         resolve_item(conn, item_id, Resolution("accept"), actor, None, cfg)
-    return {"group_id": group_id, "accepted": len(ids)}
+    return {"group_id": group_id, "accepted": len(ids), "skipped": len(rows) - len(ids)}
 
 
 def label_group(conn: psycopg.Connection, group_id, label: str, actor: UUID | str) -> dict:

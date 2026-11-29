@@ -161,11 +161,15 @@ def grade_batch_job(batch_id: str, teacher_id: str) -> str:
     """
     bid, tid = UUID(batch_id), UUID(teacher_id)
     with teacher_tx(tid) as conn:
+        # Lock order everywhere: test, batch, review items, answers, gate rows.
+        row = conn.execute("select test_id from batches where id = %s", (bid,)).fetchone()
+        if row is None:
+            raise LookupError("Batch not found")
+        conn.execute("select 1 from tests where id = %s for update", (row["test_id"],))
         token = claim(conn, bid)
         if token is None:
             return conn.execute("select status from batches where id = %s", (bid,)).fetchone()["status"]
-        conn.execute("update tests set status = 'grading' where id = (select test_id from batches where id = %s) "
-                     "and status = 'ready'", (bid,))
+        conn.execute("update tests set status = 'grading' where id = %s and status = 'ready'", (row["test_id"],))
     try:
         settings = get_settings()
         with teacher_tx(tid) as conn:

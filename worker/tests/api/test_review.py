@@ -61,7 +61,7 @@ def test_label_applies_to_group(gw):
 def test_group_accept_writes_one_decision_each(gw):
     g = _review(gw)[0]
     r = gw.w.client.post(f"/api/answer-groups/{g['group_id']}/accept")
-    assert r.status_code == 200 and r.json()["accepted"] == 2
+    assert r.status_code == 200 and (r.json()["accepted"], r.json()["skipped"]) == (2, 0)
     with admin_tx() as c:
         dec = _q(c, "select kind, agreed from decisions where teacher_id = %s", gw.teacher_id)
         sc = _q(c, "select s.source, s.state from scores s join answers a on a.id = s.answer_id where a.group_id = %s", g["group_id"])
@@ -246,3 +246,10 @@ def test_regrade_does_not_count_gate_decisions_twice(gw):
                   (gw.teacher_id,))
     accept()
     assert counts() == first
+
+
+def test_group_accept_reports_skipped_items_without_proposal(gw):
+    g = next(g for g in _review(gw) if g["items"][0]["reason"] == "run_disagreement")
+    r = gw.w.client.post(f"/api/answer-groups/{g['group_id']}/accept")
+    assert r.status_code == 200 and (r.json()["accepted"], r.json()["skipped"]) == (0, 1)
+    assert g["size"] == 1  # the queue size and the response agree

@@ -155,7 +155,7 @@ def _finish(
         return Result(None, hard)
     if _same_as_confirmed(conn, aid, kind, points):  # a regrade keeps what the teacher confirmed
         write_scores(conn, aid, points, "confirmed", kind, "final")
-        audit.log(conn, "system", "answer", aid, "score", None, {"points": points, "state": "final", "source": "confirmed"})
+        audit.log(conn, actor, "answer", aid, "score", None, {"points": points, "state": "final", "source": "confirmed"})
         return Result("final", None)
     reason: str | None = hard
     if reason is None and not signals.rule_covered:
