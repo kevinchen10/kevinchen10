@@ -30,6 +30,7 @@ class QuestionPatch(BaseModel):
     expected_steps: list[str] | None = None
     teacher_notes: str | None = None
     points: float | None = Field(default=None, gt=0)
+    comparable_question_id: UUID | None = None
 
 
 class PartIn(BaseModel):
@@ -53,8 +54,8 @@ class AnswerIn(BaseModel):
 
 def _load_question(conn: psycopg.Connection, question_id: UUID) -> dict:
     row = conn.execute(
-        "select id, test_id, label, type, points, correct_answer, correct_unit, expected_steps, teacher_notes "
-        "from questions where id = %s for update",
+        "select id, test_id, label, type, points, correct_answer, correct_unit, expected_steps, teacher_notes, "
+        "comparable_question_id from questions where id = %s for update",
         (question_id,),
     ).fetchone()
     if row is None:
@@ -119,11 +120,40 @@ def get_key(test_id: UUID, conn=Depends(tx)):
     ]
 
 
+def _set_comparable(conn: psycopg.Connection, actor: UUID, q: dict, target_id: UUID | None) -> None:
+    """Link the question to the same task in an earlier or later test of the class."""
+    if target_id is not None:
+        if target_id == q["id"]:
+            raise HTTPException(status_code=422, detail="A question cannot link to itself")
+        target = conn.execute(
+            "select q.test_id, q.type, t.class_id from questions q join tests t on t.id = q.test_id where q.id = %s",
+            (target_id,),
+        ).fetchone()
+        if target is None:
+            raise HTTPException(status_code=404, detail="Question not found")
+        mine = conn.execute("select class_id from tests where id = %s", (q["test_id"],)).fetchone()
+        if target["test_id"] == q["test_id"]:
+            raise HTTPException(status_code=422, detail="Link a question from another test")
+        if target["class_id"] != mine["class_id"]:
+            raise HTTPException(status_code=422, detail="Link a question from the same class")
+        if target["type"] != q["type"]:
+            raise HTTPException(status_code=422, detail="Link a question of the same type")
+    if q["comparable_question_id"] == target_id:
+        return
+    conn.execute("update questions set comparable_question_id = %s where id = %s", (target_id, q["id"]))
+    audit.log(conn, actor, "question", q["id"], "comparable_question_id",
+              str(q["comparable_question_id"]) if q["comparable_question_id"] else None,
+              str(target_id) if target_id else None)
+
+
 @router.patch("/api/questions/{question_id}")
 def patch_question(question_id: UUID, body: QuestionPatch, actor: UUID = Depends(current_teacher), conn=Depends(tx)):
     q = _load_question(conn, question_id)
-    test = _editable_test(conn, q["test_id"])
     changes = body.model_dump(exclude_unset=True)
+    link = "comparable_question_id" in changes
+    target_id = changes.pop("comparable_question_id", None)
+    # The link changes no grade, so it is allowed at any test status. Key edits are not.
+    test = _editable_test(conn, q["test_id"]) if changes else None
     sets, vals = [], []
     for field, new in changes.items():
         old = q[field]
@@ -137,7 +167,13 @@ def patch_question(question_id: UUID, body: QuestionPatch, actor: UUID = Depends
     if sets:
         conn.execute(f"update questions set {', '.join(sets)}, teacher_edited = true where id = %s", (*vals, question_id))
         _reopen(conn, test, actor)
-    return {"question_id": question_id, "changed": [s.split(" = ")[0] for s in sets]}
+    changed = [s.split(" = ")[0] for s in sets]
+    if link:
+        _set_comparable(conn, actor, q, target_id)
+        if q["comparable_question_id"] != target_id:
+            changed.append("comparable_question_id")
+    now = target_id if link else q["comparable_question_id"]
+    return {"question_id": question_id, "changed": changed, "comparable_question_id": now}
 
 
 # ---- rubric parts -----------------------------------------------------------

@@ -1,4 +1,4 @@
-.PHONY: setup db migrate test
+.PHONY: setup db migrate test demo
 
 setup:
 	python3 -m venv worker/.venv
@@ -12,3 +12,6 @@ migrate:
 
 test:
 	bash scripts/test.sh
+
+demo:
+	cd worker && TASKS_EAGER=1 READER_MODE=fake .venv/bin/python -m gradeapp.devtools.demo

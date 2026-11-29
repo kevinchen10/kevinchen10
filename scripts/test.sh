@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Run the Python tests in three processes at once. Each process has its own database
-# (gradeapp_test_s1, _s2, _s3) and its own temp folder, so the tests do not meet.
-# Group 3 is "everything not named in group 1 or 2", so a new test file is always run.
+# Run the Python tests in four processes at once. Each process has its own database
+# (gradeapp_test_s1 to _s4) and its own temp folder, so the tests do not meet.
+# Group 4 is the demo seed test alone: it takes about 4 minutes.
+# Group 3 is "everything not named in group 1, 2 or 4", so a new test file is always run.
 # Extra arguments go to the plain pytest run: `scripts/test.sh -k name` runs one process.
 set -uo pipefail
 cd "$(dirname "$0")/../worker"
@@ -12,10 +13,11 @@ if [ "$#" -gt 0 ]; then
 fi
 
 G1=(tests/api/test_key.py tests/api/test_batches.py tests/api/test_export.py)
-G2=(tests/api/test_review.py tests/grading tests/test_retention.py tests/test_ingest.py tests/devtools)
+G2=(tests/api/test_review.py tests/grading tests/test_retention.py tests/test_ingest.py tests/devtools/test_synth.py)
+G4=(tests/devtools/test_demo.py)
 
 IGN=()
-for p in "${G1[@]}" "${G2[@]}"; do IGN+=("--ignore=$p"); done
+for p in "${G1[@]}" "${G2[@]}" "${G4[@]}"; do IGN+=("--ignore=$p"); done
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -29,10 +31,11 @@ run() {  # name, then pytest arguments
 run s1 "${G1[@]}" &
 run s2 "${G2[@]}" &
 run s3 "${IGN[@]}" &
+run s4 "${G4[@]}" &
 wait
 
 status=0
-for n in s1 s2 s3; do
+for n in s1 s2 s3 s4; do
   echo "== group $n: $(tail -n 1 "$tmp/$n.log")"
   if [ "$(cat "$tmp/$n.rc")" != 0 ]; then
     status=1

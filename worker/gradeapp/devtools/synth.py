@@ -171,10 +171,12 @@ def scanify(
     max_rotate_deg: float = 2.0,
     noise: float = 0.03,
     rotate_180_pages: set[int] = frozenset(),
+    deflate: bool = True,
 ) -> bytes:
     """Image-only PDF at 300 DPI grayscale. Same seed gives the same bytes.
 
-    rotate_180_pages holds 1-based page numbers.
+    rotate_180_pages holds 1-based page numbers. The page images are PNG already, so
+    deflate=False saves about 1 s for each page and gives the same pixels (a bigger file).
     """
     rng = np.random.default_rng(seed)
     src = pymupdf.open(stream=pdf, filetype="pdf")
@@ -189,7 +191,7 @@ def scanify(
             new = out.new_page(width=page.rect.width, height=page.rect.height)
             new.insert_image(new.rect, stream=png.tobytes())
         out.set_metadata({})
-        return _stable(out.tobytes(deflate=True))
+        return _stable(out.tobytes(deflate=deflate))
     finally:
         src.close()
         out.close()
@@ -200,6 +202,7 @@ def make_batch(
     seed: int,
     shuffle: bool = True,
     drop: set[tuple[int, int]] = frozenset(),
+    deflate: bool = True,
 ) -> bytes:
     """One PDF from many copies. drop holds (copy index, 1-based page) pairs."""
     pages: list[tuple[int, int]] = []
@@ -215,7 +218,7 @@ def make_batch(
             for ci, p in pages:
                 out.insert_pdf(docs[ci], from_page=p - 1, to_page=p - 1)
             out.set_metadata({})
-            return _stable(out.tobytes(deflate=True))
+            return _stable(out.tobytes(deflate=deflate))
         finally:
             out.close()
     finally:
