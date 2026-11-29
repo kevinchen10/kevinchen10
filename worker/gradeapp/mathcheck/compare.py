@@ -1,0 +1,113 @@
+"""Compare readings and build the standard form of an answer."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+
+import pint
+import sympy
+
+from gradeapp.mathcheck.parse import (
+    has_decimal,
+    is_simplified_form,
+    parse_math,
+    split_unit,
+    written_digits,
+)
+
+# One registry for the whole module. Pint registries are costly to build.
+ureg = pint.UnitRegistry()
+
+
+@dataclass(frozen=True)
+class UnitInfo:
+    base: str  # canonical unit text; equal text means same dimension and same scale
+    factor: sympy.Rational  # multiply a number in the written unit to get the base unit
+    known: bool
+
+
+@lru_cache(maxsize=512)
+def unit_info(text: str) -> UnitInfo:
+    """Pint base-unit info for a unit text. Unknown text only equals itself."""
+    plain = text.replace("^", "**")
+    try:
+        unit = ureg.parse_units(plain)
+        one = ureg.Quantity(1, unit).to_base_units()
+        two = ureg.Quantity(2, unit).to_base_units()
+        if abs(two.magnitude - 2 * one.magnitude) > 1e-9 * abs(one.magnitude):
+            # Offset unit such as degC: keep it as it is, no conversion.
+            return UnitInfo(str(unit), sympy.Integer(1), True)
+        factor = sympy.Rational(f"{one.magnitude:.12g}")
+        return UnitInfo(str(one.units), factor, True)
+    except Exception:  # unknown unit, bad syntax: only equals itself
+        return UnitInfo("?" + text, sympy.Integer(1), False)
+
+
+def unit_is_known(text: str) -> bool:
+    return unit_info(text).known
+
+
+@dataclass(frozen=True)
+class StandardForm:
+    key: str  # canonical text of the number, in base units
+    value: float | None  # numeric value in base units, if there is one
+    unit: str | None  # Pint base-unit text
+    decimals: int | None
+    sig_figs: int | None
+    is_simplified: bool
+    is_decimal: bool
+    # The number as written, before unit conversion. Used when a unit is missing or wrong.
+    raw_key: str = ""
+    raw_value: float | None = None
+
+
+def _canon(expr: sympy.Expr) -> sympy.Expr:
+    return sympy.nsimplify(sympy.expand(sympy.simplify(expr)), rational=True)
+
+
+def _float(expr: sympy.Expr) -> float | None:
+    if expr.free_symbols:
+        return None
+    try:
+        return float(expr)
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_with_unit(latex: str) -> tuple[sympy.Expr, sympy.Expr, str | None, str]:
+    """Return (written number, number in base units, base unit, number text)."""
+    num, unit = split_unit(latex)
+    raw = _canon(parse_math(num))
+    if unit is None:
+        return raw, raw, None, num
+    info = unit_info(unit)
+    return raw, _canon(raw * info.factor), info.base, num
+
+
+def standard_form(latex: str) -> StandardForm:
+    """Raises MathParseError when the number part does not parse."""
+    raw, based, unit, num = _parse_with_unit(latex)
+    decimals, sig_figs = written_digits(num)
+    return StandardForm(
+        key=sympy.srepr(based),
+        value=_float(based),
+        unit=unit,
+        decimals=decimals,
+        sig_figs=sig_figs,
+        is_simplified=is_simplified_form(num),
+        is_decimal=has_decimal(num),
+        raw_key=sympy.srepr(raw),
+        raw_value=_float(raw),
+    )
+
+
+def readings_agree(a: str | None, b: str | None) -> bool:
+    """Do two readings mean the same math and the same unit? False on any parse error."""
+    if a is None or b is None:
+        return False
+    try:
+        _, ea, ua, _ = _parse_with_unit(a)
+        _, eb, ub, _ = _parse_with_unit(b)
+        return ua == ub and sympy.simplify(ea - eb) == 0
+    except Exception:  # any parse or SymPy failure means the readings do not agree
+        return False
