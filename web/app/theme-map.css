@@ -1,0 +1,35 @@
+/*
+ * Map the theme tokens (app/theme.css) into Tailwind (v4, CSS-first).
+ * Only references here, no values. Do not change this file to restyle the app: change theme.css.
+ */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-muted: var(--surface-muted);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-status-met: var(--status-met);
+  --color-status-developing: var(--status-developing);
+  --color-status-review: var(--status-review);
+  --color-status-limited: var(--status-limited);
+  --color-status-none: var(--status-none);
+  --color-flag: var(--flag);
+  --color-fake-banner: var(--fake-banner);
+  --color-fake-banner-ink: var(--fake-banner-text);
+  --font-sans: var(--font-stack-sans);
+  --font-mono: var(--font-stack-mono);
+  --text-sm: var(--font-size-sm);
+  --text-base: var(--font-size-base);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --radius-sm: var(--radius-small);
+  --radius-md: var(--radius-medium);
+  --spacing: var(--space-unit);
+  --shadow-card: var(--shadow-raised);
+  --container-page: var(--size-page);
+  --container-form: var(--size-form);
+  --container-narrow: var(--size-narrow);
+}

@@ -40,15 +40,15 @@ export default function ScoreDistribution({ d, title }: { d: Distribution; title
               const h = ((H - T - B) * b.count) / max;
               return (
                 <g key={b.from}>
-                  <rect x={L + i * bw + 1} y={H - B - h} width={bw - 2} height={h} rx={2} className="fill-accent" />
+                  <rect x={L + i * bw + 1} y={H - B - h} width={bw - 2} height={h} className="chart-bar fill-accent" />
                   {b.count > 0 && (
-                    <text x={L + i * bw + bw / 2} y={H - B - h - 3} textAnchor="middle" fontSize={10} className="fill-ink">{b.count}</text>
+                    <text x={L + i * bw + bw / 2} y={H - B - h - 3} textAnchor="middle" className="chart-small fill-ink">{b.count}</text>
                   )}
                 </g>
               );
             })}
             {[0, 50, 100].map((v) => (
-              <text key={v} x={xAt(v)} y={H - 6} textAnchor={v === 0 ? "start" : v === 100 ? "end" : "middle"} fontSize={10} className="fill-ink-muted">{`${v}%`}</text>
+              <text key={v} x={xAt(v)} y={H - 6} textAnchor={v === 0 ? "start" : v === 100 ? "end" : "middle"} className="chart-small fill-ink-muted">{`${v}%`}</text>
             ))}
             {marks.filter((m) => m.v !== null).map((m) => (
               <line key={m.key} x1={xAt(m.v as number)} x2={xAt(m.v as number)} y1={T - 4} y2={H - B} className="stroke-ink" strokeWidth={m.key === "median" ? 2 : 1} strokeDasharray={m.key === "median" ? undefined : "3 3"} />

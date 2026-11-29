@@ -1,7 +1,24 @@
 /*
- * THE ONLY FILE that holds colors, fonts, sizes, radii, spacing and shadows.
- * This is a plain placeholder. The owner will choose the real theme later.
- * To restyle the app, change the values in this file and nothing else.
+ * THE THEME: values only. This is the one file to replace when the app is restyled.
+ * It is a plain placeholder. The owner will choose the real theme later.
+ *
+ * Keep it values only: custom properties on :root, and a dark set under
+ * @media (prefers-color-scheme: dark). No selectors for elements or classes, no @theme.
+ * app/theme-map.css maps these names into Tailwind; `npm run lint:theme` fails if a name
+ * that the map or app/globals.css uses is missing here.
+ *
+ * Required tokens:
+ *   Surfaces and text: --surface --surface-muted --border --text --text-muted
+ *   Accent:            --accent --accent-text --danger
+ *   Status:            --status-met --status-developing --status-review --status-limited --status-none
+ *                      --flag --fake-banner --fake-banner-text
+ *   Fonts:             --font-stack-sans --font-stack-mono
+ *   Font sizes:        --font-size-sm --font-size-base --font-size-lg --font-size-xl
+ *   Radii:             --radius-small --radius-medium
+ *   Spacing:           --space-unit --touch-min --gutter
+ *   Shadows:           --shadow-raised
+ *   Layout and states: --size-page --size-form --size-narrow --opacity-disabled
+ *   Charts:            --chart-label-size --chart-small-size --chart-bar-radius
  */
 :root {
   /* Surfaces and text */
@@ -53,6 +70,11 @@
   --size-form: 28rem;
   --size-narrow: 24rem;
   --opacity-disabled: 0.6;
+
+  /* Charts (SVG user units: 1px is 1 unit of the chart's viewBox) */
+  --chart-label-size: 11px;
+  --chart-small-size: 10px;
+  --chart-bar-radius: 2px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,37 +97,4 @@
     --fake-banner-text: #fef3c7;
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
   }
-}
-
-/* Map the tokens into Tailwind (v4, CSS-first). Only references here, no values. */
-@theme inline {
-  --color-surface: var(--surface);
-  --color-muted: var(--surface-muted);
-  --color-line: var(--border);
-  --color-ink: var(--text);
-  --color-ink-muted: var(--text-muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-text);
-  --color-danger: var(--danger);
-  --color-status-met: var(--status-met);
-  --color-status-developing: var(--status-developing);
-  --color-status-review: var(--status-review);
-  --color-status-limited: var(--status-limited);
-  --color-status-none: var(--status-none);
-  --color-flag: var(--flag);
-  --color-fake-banner: var(--fake-banner);
-  --color-fake-banner-ink: var(--fake-banner-text);
-  --font-sans: var(--font-stack-sans);
-  --font-mono: var(--font-stack-mono);
-  --text-sm: var(--font-size-sm);
-  --text-base: var(--font-size-base);
-  --text-lg: var(--font-size-lg);
-  --text-xl: var(--font-size-xl);
-  --radius-sm: var(--radius-small);
-  --radius-md: var(--radius-medium);
-  --spacing: var(--space-unit);
-  --shadow-card: var(--shadow-raised);
-  --container-page: var(--size-page);
-  --container-form: var(--size-form);
-  --container-narrow: var(--size-narrow);
 }

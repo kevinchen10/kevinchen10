@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "./theme-map.css";
 
 body {
   @apply bg-surface text-ink font-sans text-base;
@@ -27,6 +28,17 @@ body {
   }
   .card {
     @apply rounded-md border border-line bg-surface p-4 shadow-card;
+  }
+  /* SVG chart text and bars. Sizes come from the theme. */
+  .chart-label {
+    font-size: var(--chart-label-size);
+  }
+  .chart-small {
+    font-size: var(--chart-small-size);
+  }
+  .chart-bar {
+    rx: var(--chart-bar-radius);
+    ry: var(--chart-bar-radius);
   }
   .link {
     @apply inline-flex items-center text-accent underline;

@@ -45,7 +45,7 @@ export default function ProgressCharts({ progress, titles, target }: { progress:
                 {[0, 50, 100].map((v) => (
                   <g key={v}>
                     <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="stroke-line" strokeWidth={1} />
-                    <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-ink-muted" fontSize={11}>{`${v}%`}</text>
+                    <text x={L - 6} y={y(v) + 4} textAnchor="end" className="chart-label fill-ink-muted">{`${v}%`}</text>
                   </g>
                 ))}
                 {target !== null && (
@@ -54,7 +54,7 @@ export default function ProgressCharts({ progress, titles, target }: { progress:
                   </g>
                 )}
                 {dates.map((d) => (
-                  <text key={d} x={x(d)} y={H - 10} textAnchor="middle" className="fill-ink-muted" fontSize={11}>{short(d)}</text>
+                  <text key={d} x={x(d)} y={H - 10} textAnchor="middle" className="chart-label fill-ink-muted">{short(d)}</text>
                 ))}
                 {s.series.map((g, i) => (
                   <g key={g.group_key}>

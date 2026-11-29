@@ -61,7 +61,7 @@ Large real batches: the Claude Message Batches path is not built yet. The app ma
 
 - With `READER_MODE=fake`, the two readers do not read handwriting. They read a hidden code that the test scans carry. About 8% of the fake readings are wrong on purpose, so the review queue has something to do (`FAKE_ERROR_RATE` changes this). Every screen then shows: "Fake readers are active. Grades are not from real handwriting reading."
 - The scans in the demo are made by the program (`worker/gradeapp/devtools`). They are not photographs of paper.
-- The theme in `web/app/theme.css` is a temporary placeholder. All colors, fonts and sizes are in that one file. The owner will choose the real one.
+- The theme in `web/app/theme.css` is a temporary placeholder. All colors, fonts and sizes are in that one file, as values only; the list of required token names is at its top. To restyle, replace that file. `web/app/theme-map.css` maps the tokens into Tailwind and does not change. `npm run lint:theme` fails if a required token is missing. The owner will choose the real theme.
 
 ## Tests
 
