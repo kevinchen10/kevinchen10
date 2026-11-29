@@ -77,7 +77,19 @@ test("review: reading check, error label, accept all, approve, export, gate and 
   await expect(bar.getByRole("button", { name: "Use reading 1" })).toBeVisible();
   await noSideScroll(page);
   await touchTargetsOk(page);
-  await card.getByLabel("Type the answer").fill(String.raw`\frac{9}{2}`);
+  // Text typed for one item is not carried to another: type, go Next, come back, the field is empty.
+  const pickBefore = page.getByLabel(/^Group \(/);
+  const readingGroup = await pickBefore.inputValue();
+  await page.getByRole("tab", { name: /^All \(/ }).click();
+  await pickBefore.selectOption(readingGroup);
+  await page.getByTestId("review-card").getByLabel("Type the answer").fill("not this one");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(pickBefore).not.toHaveValue(readingGroup);
+  await pickBefore.selectOption(readingGroup);
+  await expect(page.getByTestId("review-card").getByLabel("Type the answer")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Use typed answer" })).toBeDisabled();
+  await page.getByRole("tab", { name: /^Reading check \(1\)$/ }).click();
+  await page.getByTestId("review-card").getByLabel("Type the answer").fill(String.raw`\frac{9}{2}`);
   await bar.getByRole("button", { name: "Use typed answer" }).click();
   await expect(page.getByTestId("review-status")).toContainText("Reading saved");
   await expect(page.getByRole("tab", { name: /^Reading check \(0\)$/ })).toBeVisible();

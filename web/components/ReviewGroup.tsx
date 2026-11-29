@@ -71,7 +71,6 @@ export default function ReviewGroup({
   onStatus: (msg: string) => void;
   onNextGroup: () => void;
 }) {
-  const [typed, setTyped] = useState("");
   const [index, setIndex] = useState(0);
   const [editing, setEditing] = useState(false);
   const [points, setPoints] = useState<Record<string, string>>({});
@@ -83,6 +82,10 @@ export default function ReviewGroup({
   const at = Math.min(index, group.items.length - 1);
   const item = group.items[at];
   const hasProposal = Object.keys(item.proposal).length > 0 && item.reason !== "run_disagreement";
+  // Typed reading text belongs to one item. When the item changes, the text is not carried over.
+  const [typedState, setTypedState] = useState({ id: "", text: "" });
+  const typed = typedState.id === item.review_item_id ? typedState.text : "";
+  const setTyped = (text: string) => setTypedState({ id: item.review_item_id, text });
   const isEditing = editing || (!hasProposal && item.reason !== "reading_check");
 
   /** Run one action. fn may return its own status text. The old status is cleared first. */
