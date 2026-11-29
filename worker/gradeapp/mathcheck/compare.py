@@ -8,6 +8,7 @@ import pint
 import sympy
 
 from gradeapp.mathcheck.parse import (
+    MathParseError,
     has_decimal,
     is_simplified_form,
     parse_math,
@@ -70,7 +71,7 @@ def _float(expr: sympy.Expr) -> float | None:
         return None
     try:
         return float(expr)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -85,7 +86,16 @@ def _parse_with_unit(latex: str) -> tuple[sympy.Expr, sympy.Expr, str | None, st
 
 
 def standard_form(latex: str) -> StandardForm:
-    """Raises MathParseError when the number part does not parse."""
+    """Raises MathParseError when the number part does not parse (and only that)."""
+    try:
+        return _standard_form(latex)
+    except MathParseError:
+        raise
+    except Exception as exc:
+        raise MathParseError(f"cannot evaluate {latex!r}: {type(exc).__name__}") from exc
+
+
+def _standard_form(latex: str) -> StandardForm:
     raw, based, unit, num = _parse_with_unit(latex)
     decimals, sig_figs = written_digits(num)
     return StandardForm(

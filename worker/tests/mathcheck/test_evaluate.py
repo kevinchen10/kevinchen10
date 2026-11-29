@@ -53,7 +53,11 @@ def test_wrong_value():
 
 
 def test_rules_none_is_strict():
-    assert evaluate(sf(r"\frac{2}{6}"), sf(r"\frac{1}{3}"), None, None, None).correct
+    assert evaluate(sf(r"\frac{1}{3}"), sf(r"\frac{1}{3}"), None, None, None).correct
+    assert not evaluate(sf(r"\frac{2}{6}"), sf(r"\frac{1}{3}"), None, None, None).correct
+    assert not evaluate(sf("0.5"), sf(r"\frac{1}{2}"), None, None, None).correct
+    assert not evaluate(sf("0.333"), sf(r"\frac{1}{3}"), None, None, None).correct
+    assert evaluate(sf("0.5"), sf("0.5"), None, None, None).correct
     assert evaluate(sf("x^2+2x+1"), sf("(x+1)^2"), None, None, None).correct
     assert not evaluate(sf("12"), sf("12 m"), None, None, None).correct  # unit needed
     assert not evaluate(sf("12 kg"), sf("12 m"), None, None, None).correct
@@ -139,3 +143,30 @@ def test_temperature_offset_unit_not_converted():
     ev = evaluate(sf(r"25^\circ C"), sf(r"25^\circ C"), None, None, Units(True, 1, 1))
     assert ev.correct and ev.penalties == []
     assert not evaluate(sf(r"25^\circ C"), sf(r"25^\circ F"), None, None, None).correct
+
+
+def test_units_wrong_dimension_brief_case():
+    ev = evaluate(sf("12 kg"), sf("12 m"), None, None, Units(True, 1, 1))
+    assert ev.correct is True and ev.penalties == [Penalty("units", 1)]
+
+
+def test_slash_fraction_simplified_accepted():
+    strict = EquivalentForms(False, 0, False)
+    assert evaluate(sf("1/2"), sf(r"\frac{1}{2}"), strict, None, None).correct
+    assert not evaluate(sf("2/4"), sf(r"\frac{1}{2}"), strict, None, None).correct
+
+
+def test_mixed_number_equals_improper():
+    assert evaluate(sf(r"2\frac{1}{2}"), sf(r"\frac{5}{2}"), None, None, None).correct
+
+
+def test_huge_values_do_not_raise():
+    r = Rounding("decimal_places", 2, 0.5)
+    for a in ["10^{30}", "99^{99}", "12345678901234"]:
+        ev = evaluate(sf(a), sf("3.14"), None, r, None)
+        assert ev.correct is False
+        evaluate(sf(a), sf(a), None, r, None)
+        evaluate(sf(a), sf("3.14"), None, Rounding("sig_figs", 3, 1), None)
+    from gradeapp.mathcheck.evaluate import _round_to
+    assert _round_to(float("inf"), r) is None and _round_to(float("nan"), r) is None
+    assert _round_to(1e30, r) is None

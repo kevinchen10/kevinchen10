@@ -1,3 +1,5 @@
+import time
+
 import pytest
 import sympy
 
@@ -59,6 +61,7 @@ def test_parse_errors(bad):
     (r"\frac{1}{2}+\frac{1}{3}", False), (r"3\times 10^{5}", True),
     (r"\frac{\sqrt{2}}{2}", True), (r"\frac{x}{2}", True), ("2x+3", True),
     (r"\frac{1}{3}\,\text{m}", True),
+    ("1/2", True), ("2/4", False), ("4/2", False), ("0.5/2", False), (r"2\frac{1}{2}", True),
 ])
 def test_is_simplified(src, simple):
     assert is_simplified_form(split_unit(src)[0]) is simple
@@ -107,3 +110,29 @@ def test_standard_form_units():
 def test_standard_form_parse_error():
     with pytest.raises(MathParseError):
         standard_form(r"\frac{1}{")
+
+
+@pytest.mark.parametrize("bad", [
+    "10^{10^{10}}", "2^{1000000}", "2^{101}", "123456789012345678", "2^{-101}",
+    r"\frac{1}{0}", r"\infty", r"\sqrt{-1}", r"\frac{1}{0}+x",
+])
+def test_dangerous_or_non_finite_input_rejected_fast(bad):
+    from gradeapp.mathcheck.compare import readings_agree
+
+    t0 = time.monotonic()
+    with pytest.raises(MathParseError):
+        standard_form(bad)
+    assert readings_agree(bad, bad) is False
+    assert time.monotonic() - t0 < 2
+
+
+def test_reasonable_powers_still_parse():
+    assert parse_math("2^{100}") == 2**100
+    assert parse_math("10^{-3}") == sympy.Rational(1, 1000)
+    assert standard_form("999999999999999").value == 999999999999999
+
+
+def test_mixed_number():
+    assert parse_math(r"2\frac{1}{2}") == sympy.Rational(5, 2)
+    assert parse_math(r"-2\frac{1}{2}") == sympy.Rational(-5, 2)
+    assert standard_form(r"2\frac{1}{2}").key == standard_form(r"\frac{5}{2}").key

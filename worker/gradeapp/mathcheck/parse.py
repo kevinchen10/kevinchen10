@@ -119,17 +119,56 @@ def _plain_symbols(expr: sympy.Basic, pi_used: bool) -> sympy.Basic:
     return expr.xreplace(swap)
 
 
+_BIG_INT = re.compile(r"\d{16,}")
+_EXPONENT = re.compile(r"\^\s*\{?\s*(-?\d+)")
+_MIXED = re.compile(r"(?<![\w^.{}_\\])(\d+)\s*(\\frac\s*\{\d+\}\s*\{\d+\})")
+
+
+def _check_size(s: str) -> None:
+    """Reject input that would make SymPy slow or huge."""
+    if _BIG_INT.search(s):
+        raise MathParseError("number is too large")
+    for m in _EXPONENT.finditer(s):
+        if abs(int(m.group(1))) > 100:
+            raise MathParseError("exponent is too large")
+    depth = 0
+    stack: list[bool] = []  # one flag for each open brace: is it a power group?
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c == "^":
+            j = i + 1
+            while j < len(s) and s[j] == " ":
+                j += 1
+            if j < len(s) and s[j] == "{":
+                stack.append(True)
+                depth += 1
+                if depth > 1:
+                    raise MathParseError("nested powers")
+                i = j
+        elif c == "{" and (i == 0 or s[i - 1] != "^"):
+            stack.append(False)
+        elif c == "}" and stack:
+            if stack.pop():
+                depth -= 1
+        i += 1
+
+
 def parse_math(latex: str) -> sympy.Expr:
     """Parse LaTeX to a SymPy expression. Raise MathParseError when it cannot."""
     s = normalise_latex(latex)
     if not s:
         raise MathParseError("empty expression")
+    _check_size(s)
+    s = _MIXED.sub(r"(\1+\2)", s)  # 2\frac{1}{2} is a mixed number
     try:
         expr = parse_latex(s, backend="lark")
     except Exception as exc:  # lark and sympy raise many error types
         raise MathParseError(f"cannot parse {latex!r}: {type(exc).__name__}") from exc
     if not isinstance(expr, sympy.Expr):
         raise MathParseError(f"not an expression: {latex!r}")
+    if expr.has(sympy.zoo, sympy.oo, -sympy.oo, sympy.nan, sympy.I):
+        raise MathParseError(f"not a finite real value: {latex!r}")
     return _plain_symbols(expr, _PI in s)
 
 
@@ -170,6 +209,18 @@ def _fractions_ok(s: str) -> tuple[bool, str]:
         s = s[:i] + repl + s[b[1] :]
 
 
+_SLASH = re.compile(r"(?<![\w.^/\\])(\d+)\s*/\s*(\d+)(?![\w.^/\\{(])")
+
+
+def _slashes_ok(s: str) -> bool:
+    """A slash fraction of two integers is a fraction. It is simple when gcd is 1."""
+    for m in _SLASH.finditer(s):
+        n, d = int(m.group(1)), int(m.group(2))
+        if d in (0, 1) or gcd(n, d) > 1:
+            return False
+    return True
+
+
 def _roots_ok(s: str) -> bool:
     for m in re.finditer(r"\\sqrt\s*\{\s*(\d+)\s*\}", s):
         n = int(m.group(1))
@@ -188,8 +239,9 @@ def is_simplified_form(latex: str) -> bool:
     s = normalise_latex(latex)
     s = _SCI.sub("", s)
     ok, s = _fractions_ok(s)
-    if not ok or not _roots_ok(s):
+    if not ok or not _roots_ok(s) or not _slashes_ok(s):
         return False
+    s = _SLASH.sub("F", s)
     return not (_NUM_OP_NUM.search(s) or _NUM_POW_NUM.search(s))
 
 

@@ -31,11 +31,21 @@ def _is_fraction(sf: StandardForm) -> bool:
         not sf.is_decimal
         and sf.key.startswith("Rational(")
         and sf.value is not None
+        and math.isfinite(sf.value)
         and sf.value != int(sf.value)
     )
 
 
 def _round_to(x: float, rounding: Rounding) -> Decimal | None:
+    if not math.isfinite(x) or abs(x) > 1e15:
+        return None
+    try:
+        return _round_checked(x, rounding)
+    except (ArithmeticError, ValueError):
+        return None
+
+
+def _round_checked(x: float, rounding: Rounding) -> Decimal | None:
     d = Decimal(repr(x))
     if rounding.mode == "decimal_places":
         places = rounding.digits
@@ -55,11 +65,11 @@ def _numbers_match(
     k_key: str,
     s_val: float | None,
     k_val: float | None,
-    eq: EquivalentForms | None,
+    eq: EquivalentForms,
     rounding: Rounding | None,
 ) -> bool:
     """Compare two numbers."""
-    if eq is not None and _is_fraction(key) and student.is_decimal:
+    if _is_fraction(key) and student.is_decimal:
         if not eq.accept_decimal_for_fraction or s_val is None or k_val is None:
             return False
         return abs(s_val - k_val) <= eq.decimal_tolerance
@@ -80,13 +90,15 @@ def evaluate(
 ) -> Evaluation:
     """Decide if the student answer is correct and which penalties apply.
 
-    With no rules, use strict defaults: exact symbolic equality, units needed when the
+    With no rules, use strict defaults: exact symbolic equality in simplest form, no decimal for a fraction, units needed when the
     key has a unit, and no penalties.
     """
+    if eq is None:  # strict: no decimal for a fraction, simplest form only
+        eq = EquivalentForms(accept_decimal_for_fraction=False, decimal_tolerance=0, accept_unsimplified=False)
     penalties: list[Penalty] = []
 
     # Simplest form.
-    if eq is not None and not eq.accept_unsimplified and not student.is_simplified:
+    if not eq.accept_unsimplified and not student.is_simplified:
         return _WRONG
 
     # Units: pick which numbers to compare.
