@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "@/lib/api";
+import { testStatusText } from "@/lib/status";
 import type { Layout } from "@/lib/layout";
 
 type TestRow = Schemas["TestOut"];
@@ -57,7 +58,7 @@ export default function TestStatusPage({ params }: { params: Promise<{ id: strin
         <Link href={`/classes/${test.class_id}`} className="link">Back to the class</Link>
         <h1 className="text-xl font-semibold">{test.title}</h1>
         <p className="text-ink-muted">
-          Version {test.version}, status: {test.status}
+          Version {test.version}. {testStatusText(test.status)}
         </p>
       </div>
       <ol className="flex flex-col gap-2" data-testid="steps">

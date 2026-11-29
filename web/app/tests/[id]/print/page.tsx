@@ -9,6 +9,8 @@ type TestRow = Schemas["TestOut"];
 
 const SCAN_TIPS = "Scan at 300 DPI, grayscale, one PDF for each batch. Pen marks read better than pencil marks.";
 const errText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
+const POLL_TRIES = 120; // 1.5 s apart: 3 minutes
+const POLL_FAILURES = 5; // checks in a row that could not reach the server
 
 export default function PrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -30,13 +32,32 @@ export default function PrintPage({ params }: { params: Promise<{ id: string }> 
     load().catch((e) => setError(errText(e, "Could not load the test")));
   }, [load]);
 
-  // The print job can run in the background. Check until the test is printed.
+  // The print job can run in the background. Check until the test is printed, but not forever.
   useEffect(() => {
     if (!busy) return;
+    let tries = 0;
+    let failures = 0;
+    const stop = (message: string) => {
+      clearInterval(timer);
+      setBusy(false);
+      setError(message);
+    };
     const timer = setInterval(() => {
+      tries += 1;
       load()
-        .then((t) => t.status !== "draft" && setBusy(false))
-        .catch(() => {});
+        .then((t) => {
+          failures = 0;
+          if (t.status !== "draft") {
+            clearInterval(timer);
+            setBusy(false);
+          } else if (tries >= POLL_TRIES) {
+            stop("Making the PDF files is taking a long time. Check this page again in a few minutes.");
+          }
+        })
+        .catch((e) => {
+          failures += 1;
+          if (failures >= POLL_FAILURES || tries >= POLL_TRIES) stop(errText(e, "Could not check the print job. Try again."));
+        });
     }, 1500);
     return () => clearInterval(timer);
   }, [busy, load]);

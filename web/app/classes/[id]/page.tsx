@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import UploadTest from "@/components/UploadTest";
 import { api, ApiError, type Schemas } from "@/lib/api";
+import { testStatusText } from "@/lib/status";
 
 type Cls = Schemas["ClassOut"];
 type Student = Schemas["RosterOut"];
@@ -137,7 +138,7 @@ function Tests({ classId }: { classId: string }) {
             <Link href={`/tests/${t.id}`} className="card flex touch-min flex-col">
               <span className="font-medium">{t.title}</span>
               <span className="text-sm text-ink-muted">
-                Version {t.version}, status: {t.status}
+                Version {t.version}. {testStatusText(t.status)}
               </span>
             </Link>
           </li>

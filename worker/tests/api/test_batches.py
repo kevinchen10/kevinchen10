@@ -452,3 +452,32 @@ def test_retry_picks_up_an_upload_whose_job_was_lost(db):
         c.execute("update batches set created_at = now() - interval '11 minutes' where id = %s", (bid,))
     r = w.client.post(f"/api/batches/{bid}/retry")
     assert r.status_code == 200 and r.json()["status"] == "ready"
+
+
+def test_batch_detail_says_what_the_teacher_can_do(db):
+    """W-I1: the batch page shows Try again, Discard and Grade only when the API allows them."""
+    w = build_world(db, students=1)
+    bid = _upload(w, scan_pdf(w, [0])).json()["id"]
+
+    def can():
+        d = w.client.get(f"/api/batches/{bid}").json()
+        return d["can_retry"], d["can_discard"], d["can_grade"]
+
+    assert can() == (False, False, True)  # ready
+    with admin_tx() as c:
+        c.execute("update batches set status = 'failed' where id = %s", (bid,))
+    assert can() == (True, True, False)
+    with admin_tx() as c:
+        c.execute("update batches set status = 'processing', claimed_at = now() where id = %s", (bid,))
+    assert can() == (False, False, False)
+    with admin_tx() as c:
+        c.execute("update batches set claimed_at = now() - interval '31 minutes' where id = %s", (bid,))
+    assert can() == (True, False, False)
+    with admin_tx() as c:
+        c.execute("update batches set claimed_at = now() - interval '25 hours' where id = %s", (bid,))
+    assert can() == (True, True, False)
+    with admin_tx() as c:
+        c.execute("update batches set status = 'grading', claimed_at = now() - interval '31 minutes' where id = %s", (bid,))
+    assert can() == (False, False, True)
+    with admin_tx() as c:
+        c.execute("update batches set status = 'ready', claimed_at = null where id = %s", (bid,))

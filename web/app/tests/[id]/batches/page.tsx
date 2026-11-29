@@ -3,15 +3,27 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "@/lib/api";
+import { batchStatusText } from "@/lib/status";
 
 type TestRow = Schemas["TestOut"];
 type Student = Schemas["RosterOut"];
-type BatchRow = { id: string; kind: string; status: string; counts: Record<string, number> | null; created_at: string };
+type Counts = {
+  pages?: number;
+  copies?: number;
+  flagged?: number;
+  error?: string; // reading the scans failed
+  grading_error?: string; // the last grading run failed
+  grading_error_type?: string; // "GradingError": the key must change first
+};
+type BatchRow = { id: string; kind: string; status: string; counts: Counts | null; created_at: string };
 type Detail = {
   id: string;
   status: string;
-  counts: Record<string, number> | null;
+  counts: Counts | null;
   est_ai_requests: number;
+  can_retry: boolean; // failed, or stuck while reading
+  can_discard: boolean; // failed, or stuck for a day
+  can_grade: boolean;
   flags: { page_id: string; page_index: number; flag: string; copy_code: string | null; page: number | null }[];
   missing: { copy_code: string; page: number }[];
   unscanned: { copy_code: string; student_code: string }[];
@@ -40,6 +52,7 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
   const [assign, setAssign] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const loadDetail = useCallback(async (batchId: string) => {
     const d = await api.get<Detail>(`/api/batches/${batchId}`);
@@ -119,6 +132,7 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
 
   const select = (batchId: string) => {
     setCurrent(batchId);
+    setConfirmDiscard(false);
     loadDetail(batchId).catch((e) => setError(errText(e, "Could not load the batch")));
   };
 
@@ -126,7 +140,9 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
 
   if (!test) return error ? <p role="alert" className="text-danger">{error}</p> : <p>Loading</p>;
   const open = test.status === "ready" || test.status === "grading";
-  const canGrade = detail !== null && (detail.status === "ready" || detail.status === "graded");
+  const counts = detail?.counts ?? {};
+  const stuck = detail !== null && detail.can_retry && (detail.status === "processing" || detail.status === "uploaded");
+  const keyProblem = counts.grading_error_type === "GradingError";
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -161,6 +177,7 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
           {batches.map((b, i) => (
             <button key={b.id} type="button" className={b.id === current ? "btn" : "btn-quiet"} aria-pressed={b.id === current} onClick={() => select(b.id)}>
               Batch {batches.length - i}
+              {b.status === "discarded" ? " (discarded)" : ""}
             </button>
           ))}
         </div>
@@ -169,14 +186,65 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
       {detail && (
         <section className="flex flex-col gap-4" aria-label="Batch">
           <div className="card flex flex-col gap-2">
-            <p data-testid="batch-status">Status: {detail.status}</p>
+            <p data-testid="batch-status">Status: {batchStatusText(detail.status)}</p>
             <p>
-              {detail.counts?.pages ?? 0} pages, {detail.counts?.copies ?? 0} copies, {detail.counts?.flagged ?? 0} pages to check.
+              {counts.pages ?? 0} pages, {counts.copies ?? 0} copies, {counts.flagged ?? 0} pages to check.
             </p>
+            {detail.status === "failed" && counts.error && (
+              <p role="alert" data-testid="batch-error" className="text-danger">{counts.error}</p>
+            )}
+            {stuck && (
+              <p role="alert" data-testid="batch-error" className="text-danger">
+                Reading this batch is taking too long. Try again.
+              </p>
+            )}
+            {counts.grading_error && detail.status !== "grading" && (
+              <p role="alert" data-testid="grading-error" className="text-danger">
+                {counts.grading_error}{" "}
+                {keyProblem && <Link href={`/tests/${id}/key`} className="link">Change the key</Link>}
+              </p>
+            )}
+            {(detail.can_retry || detail.can_discard) && (
+              <div className="flex flex-wrap gap-2">
+                {detail.can_retry && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => act(() => api.post(`/api/batches/${detail.id}/retry`), "Could not try again")}>
+                    Try again
+                  </button>
+                )}
+                {detail.can_discard && !confirmDiscard && (
+                  <button type="button" className="btn-quiet" disabled={busy} onClick={() => setConfirmDiscard(true)}>
+                    Discard this batch
+                  </button>
+                )}
+              </div>
+            )}
+            {detail.can_discard && confirmDiscard && (
+              <div role="group" aria-label="Confirm discard" data-testid="confirm-discard" className="flex flex-col gap-2 rounded-md border border-line p-3">
+                <p>
+                  Discard this batch? Scores that only this batch made are removed. To use these scans, upload them again as a new batch.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmDiscard(false);
+                      act(() => api.post(`/api/batches/${detail.id}/discard`), "Could not discard the batch");
+                    }}
+                  >
+                    Yes, discard it
+                  </button>
+                  <button type="button" className="btn-quiet" disabled={busy} onClick={() => setConfirmDiscard(false)}>
+                    Keep the batch
+                  </button>
+                </div>
+              </div>
+            )}
             <p data-testid="ai-estimate">
               Grading will use about {detail.est_ai_requests} AI requests. This is an estimate.
             </p>
-            <button type="button" className="btn self-start" disabled={busy || !canGrade} onClick={() => act(() => api.post(`/api/batches/${detail.id}/grade`), "Could not start grading")}>
+            <button type="button" className="btn self-start" disabled={busy || !detail.can_grade} onClick={() => act(() => api.post(`/api/batches/${detail.id}/grade`), "Could not start grading")}>
               {detail.status === "graded" ? "Grade again" : "Grade"}
             </button>
             {detail.status === "graded" && <p className="text-ink-muted">Grading again runs grading once more on this batch. Check your review work afterward.</p>}

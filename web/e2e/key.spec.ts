@@ -175,11 +175,11 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
 
   // Grade.
   await page.getByRole("button", { name: "Grade" }).click();
-  await expect(page.getByTestId("batch-status")).toContainText("graded", { timeout: 120_000 });
+  await expect(page.getByTestId("batch-status")).toContainText("Graded", { timeout: 120_000 });
 
   // Grading a graded batch again shows the new status and warns first.
   await expect(page.getByText("Grading again runs grading")).toBeVisible();
   await page.getByRole("button", { name: "Grade again" }).click();
-  await expect(page.getByTestId("batch-status")).toContainText("graded");
+  await expect(page.getByTestId("batch-status")).toContainText("Graded");
   await expect(page.getByRole("button", { name: "Grade again" })).toBeEnabled();
 });

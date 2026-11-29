@@ -138,6 +138,28 @@ def _missing(conn: psycopg.Connection, batch: dict, page_count: int) -> list[dic
     ]
 
 
+# What the teacher can do with a batch now. The retry, discard and grade endpoints check the same rules.
+_ACTIONS = (
+    "select upload_file is not null and (status = 'failed' "
+    "  or (status = 'processing' and claimed_at < now() - interval '30 minutes') "
+    "  or (status = 'uploaded' and created_at < now() - interval '10 minutes')) as can_retry, "
+    "kind = 'students' and (status = 'failed' or (status in ('uploaded', 'processing', 'grading') "
+    "  and coalesce(claimed_at, created_at) <= now() - interval '24 hours')) as can_discard, "
+    "kind = 'students' and (status in ('ready', 'graded') "
+    "  or (status = 'grading' and claimed_at < now() - interval '30 minutes')) as can_grade "
+    "from batches where id = %s"
+)
+
+
+def _actions(conn: psycopg.Connection, batch_id: UUID, test_status: str) -> dict:
+    row = conn.execute(_ACTIONS, (batch_id,)).fetchone()
+    return {
+        "can_retry": bool(row["can_retry"]),
+        "can_discard": bool(row["can_discard"]) and test_status != "approved",
+        "can_grade": bool(row["can_grade"]) and test_status in ("ready", "grading"),
+    }
+
+
 @router.get("/api/batches/{batch_id}")
 def get_batch(conn: Conn, batch_id: UUID):
     batch = _load_batch(conn, batch_id)
@@ -176,6 +198,7 @@ def get_batch(conn: Conn, batch_id: UUID):
         "missing": _missing(conn, batch, test["page_count"] or 0),
         "unscanned": unscanned,
         "unassigned": unassigned,
+        **_actions(conn, batch_id, test["status"]),
     }
 
 

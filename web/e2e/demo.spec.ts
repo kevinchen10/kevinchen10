@@ -83,7 +83,8 @@ test("demo flow: review, approve, export, dashboard", async ({ page }) => {
   const classUrl = page.url();
   await expect(page.getByTestId("test-list").getByRole("listitem")).toHaveCount(3);
   const row3 = page.getByTestId("test-list").getByRole("link", { name: new RegExp(TEST_3) });
-  await expect(row3).not.toContainText("approved");
+  await expect(row3).toContainText("Grading"); // plain words, not the raw status
+  await expect(row3).not.toContainText("Approved");
   await row3.click();
   await expect(page.getByRole("heading", { name: TEST_3, level: 1 })).toBeVisible();
   const testId = page.url().match(/tests\/([^/?#]+)/)![1];
