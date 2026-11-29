@@ -6,7 +6,7 @@ from gradeapp.rules.models import RuleRecord
 
 
 def q(id="q1", label="Q1", type="computational", points=1.0, ans="12", unit=None,
-      parts=(("Answer", "sk"),)):
+      parts=(("u-ans", "Answer", "sk"),)):
     return QuestionCtx(id, label, type, points, ans, unit, list(parts))
 
 
@@ -33,7 +33,7 @@ def test_applicable_kinds():
     assert applicable_kinds(q(type="mc", ans="B")) == {"mc_marks"}
     assert applicable_kinds(q()) == {"no_work"}
     assert applicable_kinds(q(ans="0.5", unit="m")) == {"no_work", "rounding", "units"}
-    assert applicable_kinds(q(ans="\\frac{1}{2}", parts=[("a", "s"), ("b", "s")])) == {
+    assert applicable_kinds(q(ans="\\frac{1}{2}", parts=[("u-a", "a", "s"), ("u-b", "b", "s")])) == {
         "no_work", "equivalent_forms", "follow_through"}
 
 
@@ -66,20 +66,21 @@ def test_covered_topic_not_asked():
 
 
 def test_points_split_and_prompt():
-    out = run([q("q7", "Q7", points=4, parts=[("Answer", "sk")])])
+    out = run([q("q7", "Q7", points=4, parts=[("u-ans", "Answer", "sk")])])
     d = next(d for d in out if d.topic == "points_split")
     assert d.prompt == "Q7: how many points for setup, method, and arithmetic?"
     assert d.question_id == "q7" and d.scope == "question"
     assert "points_split" not in [t for t, _ in topics(run([q(points=1)]))]
-    two = run([q(points=4, parts=[("a", "s"), ("b", "s")])])
+    two = run([q(points=4, parts=[("u-a", "a", "s"), ("u-b", "b", "s")])])
     assert "points_split" not in [t for t, _ in topics(two)]
 
 
 def test_skill_tag_per_part_without_skill():
-    out = run([q(parts=[("setup", None), ("calc", "s"), ("final", None)])])
+    out = run([q(parts=[("u-1", "setup", None), ("u-2", "calc", "s"), ("u-3", "final", None)])])
     tags = [d for d in out if d.topic == "skill_tag"]
     assert len(tags) == 2
     assert tags[0].prompt == "Q1 setup part: which skill does it test?"
+    assert [t.part_id for t in tags] == ["u-1", "u-3"]
 
 
 def test_second_test_with_defaults_asks_only_per_question():
@@ -95,9 +96,9 @@ def test_second_test_with_defaults_asks_only_per_question():
             "mc_marks": {"multiple_filled": "zero", "ambiguous": "use_darkest"},
         }.items()
     ]
-    qs = [q("a", "Q1", ans="0.5", unit="m", points=3, parts=[("p1", None), ("p2", None)]),
-          q("b", "Q2", type="mc", ans="C", parts=[("Answer", None)]),
-          q("c", "Q3", ans="\\frac{1}{2}", points=4, parts=[("Answer", "s")])]
+    qs = [q("a", "Q1", ans="0.5", unit="m", points=3, parts=[("u-p1", "p1", None), ("u-p2", "p2", None)]),
+          q("b", "Q2", type="mc", ans="C", parts=[("u-m", "Answer", None)]),
+          q("c", "Q3", ans="\\frac{1}{2}", points=4, parts=[("u-c", "Answer", "s")])]
     first = run(qs)
     assert {d.scope for d in first} == {"teacher", "question"}
     second = run(qs, defaults)

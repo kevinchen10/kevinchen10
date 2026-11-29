@@ -17,8 +17,8 @@ class QuestionCtx:
     points: float
     correct_answer: str | None
     correct_unit: str | None
-    # (part id, skill id or None)
-    rubric_parts: list[tuple[str, str | None]]
+    # (part id, part name, skill id or None)
+    rubric_parts: list[tuple[str, str, str | None]]
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,7 @@ class ClarificationDraft:
     question_id: str | None
     scope: Scope
     prompt: str
+    part_id: str | None = None  # set for skill_tag
 
 
 _DECIMAL = re.compile(r"[-+]?(\d+\.\d+|\.\d+)")
@@ -119,14 +120,15 @@ def generate_clarifications(
                     f"{q.label}: how many points for setup, method, and arithmetic?",
                 )
             )
-        for part_id, skill in q.rubric_parts:
+        for part_id, part_name, skill in q.rubric_parts:
             if not skill:
                 drafts.append(
                     ClarificationDraft(
                         "skill_tag",
                         q.id,
                         "question",
-                        f"{q.label} {part_id} part: which skill does it test?",
+                        f"{q.label} {part_name} part: which skill does it test?",
+                        part_id,
                     )
                 )
     return drafts
