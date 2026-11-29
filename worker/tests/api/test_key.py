@@ -1,0 +1,235 @@
+import pytest
+from scan_world import build_world, key_scan_pdf
+
+from gradeapp.db.conn import admin_tx
+
+TEACHER_FIELDS = {
+    "equivalent_forms": {"accept_decimal_for_fraction": True, "decimal_tolerance": 0.01, "accept_unsimplified": False},
+    "rounding": {"mode": "decimal_places", "digits": 2, "penalty_points": 1},
+    "units": {"required": True, "missing_penalty": 1, "wrong_penalty": 1},
+    "follow_through": {"enabled": True},
+    "no_work": {"full_points": True, "points_if_not_full": 0},
+    "mc_marks": {"multiple_filled": "zero", "ambiguous": "use_darkest"},
+}
+
+
+def scanned_world(db, client=None):
+    w = build_world(db, students=1, status="printed", client=client)
+    r = w.client.post(f"/api/tests/{w.test_id}/key-scan", files={"file": ("k.pdf", key_scan_pdf(w), "application/pdf")})
+    assert r.status_code == 200, r.text
+    return w
+
+
+def key_of(w):
+    r = w.client.get(f"/api/tests/{w.test_id}/key")
+    assert r.status_code == 200, r.text
+    return {q["label"]: q for q in r.json()}
+
+
+def generate(w):
+    r = w.client.post(f"/api/tests/{w.test_id}/clarifications/generate")
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def answer_all(w, skill="Algebra"):
+    """Generate and answer clarifications until none are open."""
+    for _ in range(5):
+        items = [c for c in generate(w) if c["status"] == "open"]
+        if not items:
+            return
+        for c in items:
+            if c["topic"] == "skill_tag":
+                body = {"skill_name": skill}
+            elif c["topic"] == "points_split":
+                pts = key_of(w)[c["label"]]["points"]
+                body = {"parts": [{"name": "Setup", "points": 1}, {"name": "Rest", "points": pts - 1}]}
+            else:
+                body = {"scope": "teacher", "fields": TEACHER_FIELDS[c["topic"]]}
+            r = w.client.post(f"/api/clarifications/{c['id']}/answer", json=body)
+            if r.status_code == 404 and c["topic"] == "skill_tag":
+                continue  # a split removed this part
+            assert r.status_code == 200, r.text
+    raise AssertionError("clarifications never settled")
+
+
+@pytest.fixture(scope="module")
+def world(db):
+    return scanned_world(db)
+
+
+def test_key_scan_fills_key_and_crops(world):
+    w = world
+    k = key_of(w)
+    assert [k[x]["correct_answer"] for x in "1234"] == ["A", r"\frac{1}{2}", "B", "x=5"]
+    assert all(not q["teacher_edited"] for q in k.values())
+    assert k["2"]["final_crop_id"] and k["2"]["work_crop_id"]
+    assert k["1"]["final_crop_id"] is None  # a multiple-choice question has no final box
+    r = w.client.get(f"/api/crops/{k['2']['final_crop_id']}.png")
+    assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
+
+
+def test_edit_sets_teacher_edited_and_audits(db):
+    w = scanned_world(db)
+    qid = key_of(w)["2"]["question_id"]
+    r = w.client.patch(f"/api/questions/{qid}", json={"correct_answer": "0.5", "teacher_notes": "ok"})
+    assert r.status_code == 200, r.text
+    q = key_of(w)["2"]
+    assert q["correct_answer"] == "0.5" and q["teacher_edited"] and q["notes"] == "ok"
+    with admin_tx() as c:
+        rows = c.execute("select old_value, new_value from audit_log where what = %s",
+                         (f"question:{qid}.correct_answer",)).fetchall()
+    assert [(r["old_value"], r["new_value"]) for r in rows] == [(r"\frac{1}{2}", "0.5")]
+    assert w.client.patch(f"/api/questions/{qid}", json={"points": -1}).status_code == 422
+
+
+def test_first_test_asks_teacher_topics_second_does_not(db):
+    w = scanned_world(db)
+    first = generate(w)
+    topics = {c["topic"] for c in first if c["scope"] == "teacher"}
+    assert {"equivalent_forms", "no_work", "mc_marks"} <= topics
+    assert {c["topic"] for c in first} >= {"skill_tag", "points_split"}
+    assert len(generate(w)) == len(first)  # a second call adds nothing
+    answer_all(w)
+    w2 = scanned_world(db, client=w.client)
+    second = generate(w2)
+    assert not [c for c in second if c["scope"] == "teacher"]
+    assert {c["topic"] for c in second} == {"skill_tag", "points_split"}
+
+
+def test_answer_makes_a_rule_and_rules_list_overrides_default(db):
+    w = scanned_world(db)
+    items = {c["topic"]: c for c in generate(w) if c["scope"] == "teacher"}
+    r = w.client.post(f"/api/clarifications/{items['no_work']['id']}/answer",
+                      json={"scope": "teacher", "fields": TEACHER_FIELDS["no_work"]})
+    assert r.status_code == 200
+    assert w.client.post(f"/api/clarifications/{items['no_work']['id']}/answer",
+                         json={"scope": "teacher", "fields": TEACHER_FIELDS["no_work"]}).status_code == 409
+    qid = key_of(w)["2"]["question_id"]
+    r = w.client.post("/api/rules", json={"scope": "question", "scope_ref": qid, "kind": "no_work",
+                                          "fields": {"full_points": False, "points_if_not_full": 1}})
+    assert r.status_code == 200, r.text
+    rules = w.client.get("/api/rules").json()
+    by_scope = {x["scope"]: x for x in rules if x["kind"] == "no_work"}
+    assert by_scope["teacher"]["overrides_default"] is False
+    assert by_scope["question"]["overrides_default"] is True
+    assert "2" in by_scope["question"]["scope_label"] and by_scope["teacher"]["scope_label"]
+    r = w.client.patch(f"/api/rules/{by_scope['question']['id']}", json={"active": False})
+    assert r.status_code == 200 and r.json()["active"] is False
+    again = {x["scope"]: x for x in w.client.get("/api/rules").json() if x["kind"] == "no_work"}
+    assert again["question"]["overrides_default"] is False
+    with admin_tx() as c:
+        n = c.execute("select count(*) n from audit_log where what like 'rule:%%'").fetchone()["n"]
+    assert n >= 3
+    # A bad shape is 422, a rule for a question that is not yours is 404.
+    assert w.client.post("/api/rules", json={"scope": "teacher", "kind": "no_work", "fields": {"x": 1}}).status_code == 422
+    assert w.client.post("/api/rules", json={"scope": "question", "scope_ref": "00000000-0000-0000-0000-000000000000",
+                                             "kind": "no_work", "fields": TEACHER_FIELDS["no_work"]}).status_code == 404
+    t = w.client.post("/api/rules", json={"scope": "teacher", "kind": "text", "text": "Be kind."})
+    assert t.status_code == 200 and t.json()["text"] == "Be kind."
+
+
+def test_default_scope_ref_and_free_text_answer(db):
+    w = scanned_world(db)
+    c = next(c for c in generate(w) if c["topic"] == "no_work")
+    r = w.client.post(f"/api/clarifications/{c['id']}/answer", json={"scope": "test", "fields": TEACHER_FIELDS["no_work"]})
+    assert r.status_code == 200, r.text
+    rules = [x for x in w.client.get("/api/rules").json() if x["scope"] == "test"]
+    assert rules[-1]["scope_ref"] == w.test_id
+    c = next(c for c in generate(w) if c["topic"] == "mc_marks")
+    r = w.client.post(f"/api/clarifications/{c['id']}/answer", json={"scope": "teacher", "text": "Ask me."})
+    assert r.status_code == 200
+    assert any(x["kind"] == "text" and x["text"] == "Ask me." for x in w.client.get("/api/rules").json())
+
+
+def test_skill_tag_and_points_split_answers(db):
+    w = scanned_world(db)
+    k = key_of(w)
+    q2 = k["2"]["question_id"]
+    items = generate(w)
+    tag = next(c for c in items if c["topic"] == "skill_tag" and c["question_id"] == q2)
+    split = next(c for c in items if c["topic"] == "points_split" and c["question_id"] == q2)
+    r = w.client.post(f"/api/clarifications/{split['id']}/answer", json={"parts": [{"name": "A", "points": 1}]})
+    assert r.status_code == 422  # 1 is not 3
+    r = w.client.post(f"/api/clarifications/{split['id']}/answer",
+                      json={"parts": [{"name": "Setup", "points": 1, "kind": "reasoning"}, {"name": "Method", "points": 1},
+                                      {"name": "Arithmetic", "points": 1, "kind": "execution"}]})
+    assert r.status_code == 200, r.text
+    parts = w.client.get(f"/api/questions/{q2}/rubric-parts").json()
+    assert [(p["name"], p["points"], p["kind"]) for p in parts] == [
+        ("Setup", 1, "reasoning"), ("Method", 1, None), ("Arithmetic", 1, "execution")]
+    with admin_tx() as c:  # the old part is gone, so its skill question is gone too
+        gone = c.execute("select count(*) n from clarifications where id = %s", (tag["id"],)).fetchone()["n"]
+        rules = c.execute("select count(*) n from rules where teacher_id = (select teacher_id from tests where id = %s)", (w.test_id,)).fetchone()["n"]
+    assert gone == 0 and rules == 0  # a split makes no rule
+    new_tags = [c for c in generate(w) if c["topic"] == "skill_tag" and c["question_id"] == q2 and c["status"] == "open"]
+    assert len(new_tags) == 3
+    r = w.client.post(f"/api/clarifications/{new_tags[0]['id']}/answer", json={"skill_name": "Setup skills"})
+    assert r.status_code == 200
+    skills = {s["name"]: s["id"] for s in w.client.get("/api/skills").json()}
+    r = w.client.post(f"/api/clarifications/{new_tags[1]['id']}/answer", json={"skill_id": skills["Setup skills"]})
+    assert r.status_code == 200
+    parts = w.client.get(f"/api/questions/{q2}/rubric-parts").json()
+    assert sum(1 for p in parts if p["skill_id"] == skills["Setup skills"]) == 2
+    bad = w.client.post(f"/api/clarifications/{new_tags[2]['id']}/answer", json={"skill_id": "00000000-0000-0000-0000-000000000000"})
+    assert bad.status_code == 404
+
+
+def test_rubric_parts_put(db):
+    w = scanned_world(db)
+    q4 = key_of(w)["4"]["question_id"]
+    sk = w.client.post("/api/skills", json={"name": "S"}).json()["id"]
+    r = w.client.put(f"/api/questions/{q4}/rubric-parts", json=[{"name": "A", "points": 1, "skill_id": sk}])
+    assert r.status_code == 422 and "2" in r.json()["detail"]
+    assert w.client.put(f"/api/questions/{q4}/rubric-parts", json=[]).status_code == 422
+    r = w.client.put(f"/api/questions/{q4}/rubric-parts",
+                     json=[{"name": "A", "points": 1, "skill_id": sk}, {"name": "B", "points": 1, "skill_id": sk}])
+    assert r.status_code == 200, r.text
+    assert [p["name"] for p in w.client.get(f"/api/questions/{q4}/rubric-parts").json()] == ["A", "B"]
+    with admin_tx() as c:
+        n = c.execute("select count(*) n from audit_log where what = %s", (f"question:{q4}.rubric_parts",)).fetchone()["n"]
+    assert n == 1
+
+
+def test_ready_refuses_then_accepts(db):
+    w = scanned_world(db)
+    generate(w)
+    r = w.client.post(f"/api/tests/{w.test_id}/ready")
+    assert r.status_code == 409
+    body = r.json()
+    assert body["detail"] == "Test is not ready"
+    assert any("no skill" in x for x in body["reasons"])
+    assert any(x.startswith("Answer this question") for x in body["reasons"])
+    answer_all(w)
+    r = w.client.post(f"/api/tests/{w.test_id}/ready")
+    assert r.status_code == 200, r.text
+    assert w.client.get(f"/api/tests/{w.test_id}").json()["status"] == "ready"
+    assert w.client.post(f"/api/tests/{w.test_id}/ready").status_code == 200  # repeat is fine
+
+
+def test_ready_reasons_missing_answer_and_bad_sum(db):
+    w = build_world(db, students=1, status="key_review")  # no key scan
+    r = w.client.post(f"/api/tests/{w.test_id}/ready")
+    assert r.status_code == 409
+    assert "Q1 has no correct answer." in r.json()["reasons"]
+    qid = w.client.get(f"/api/tests/{w.test_id}/key").json()[1]["question_id"]
+    assert w.client.patch(f"/api/questions/{qid}", json={"points": 4}).status_code == 200
+    reasons = w.client.post(f"/api/tests/{w.test_id}/ready").json()["reasons"]
+    assert any("add up to 3" in x and "worth 4" in x for x in reasons)
+
+
+def test_other_teacher_gets_404(world, make_client):
+    w = world
+    s = make_client("x")
+    k = key_of(w)
+    qid = k["2"]["question_id"]
+    assert s.get(f"/api/tests/{w.test_id}/key").status_code == 404
+    assert s.patch(f"/api/questions/{qid}", json={"correct_answer": "1"}).status_code == 404
+    assert s.get(f"/api/questions/{qid}/rubric-parts").status_code == 404
+    assert s.put(f"/api/questions/{qid}/rubric-parts", json=[{"name": "A", "points": 3}]).status_code == 404
+    assert s.post(f"/api/tests/{w.test_id}/clarifications/generate").status_code == 404
+    assert s.get(f"/api/tests/{w.test_id}/clarifications").status_code == 404
+    assert s.post(f"/api/tests/{w.test_id}/ready").status_code == 404
+    assert s.post("/api/rules", json={"scope": "question", "scope_ref": qid, "kind": "no_work",
+                                      "fields": TEACHER_FIELDS["no_work"]}).status_code == 404
+    assert s.get("/api/rules").json() == []

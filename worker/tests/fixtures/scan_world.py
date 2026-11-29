@@ -47,11 +47,13 @@ def _layout(w=612, h=792):
     }
 
 
-def build_world(db, students: int = 3, status: str = "ready") -> World:
-    client = TestClient(create_app())
-    r = client.post("/api/auth/signup", json={
-        "email": f"w-{uuid.uuid4().hex[:8]}@example.com", "password": "correct horse battery", "display_name": "w"})
-    assert r.status_code == 200, r.text
+def build_world(db, students: int = 3, status: str = "ready", client: TestClient | None = None) -> World:
+    """Pass `client` to build a second test for a teacher who is already signed in."""
+    if client is None:
+        client = TestClient(create_app())
+        r = client.post("/api/auth/signup", json={
+            "email": f"w-{uuid.uuid4().hex[:8]}@example.com", "password": "correct horse battery", "display_name": "w"})
+        assert r.status_code == 200, r.text
     cid = client.post("/api/classes", json={"name": "P1", "subject": "Maths"}).json()["id"]
     csv = "name\n" + "\n".join(f"Student {i}" for i in range(students)) + "\n"
     assert client.post(f"/api/classes/{cid}/roster", files={"file": ("r.csv", csv.encode(), "text/csv")}).status_code == 200
