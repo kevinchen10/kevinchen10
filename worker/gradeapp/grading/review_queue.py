@@ -65,6 +65,7 @@ def review_queue(conn: psycopg.Connection, test_id, reason: str | None = None) -
             "review_item_id": it["review_item_id"], "answer_id": it["answer_id"], "reason": it["reason"],
             "latex": it["final_latex"], "error_label": it["error_label"],
             "crop_ids": [c["crop_id"] for c in crops[it["answer_id"]]],
+            "crops": [{"id": c["crop_id"], "box": c["box_type"]} for c in crops[it["answer_id"]]],
             "readings": [{"box": r["box_type"], "reader": r["reader"], "result": r["result"]} for r in readings[it["answer_id"]]],
             "proposal": {str(s["rubric_part_id"]): float(s["points"]) for s in scores[it["answer_id"]]},
             "runs": [{"run": r["run_number"], "points_by_part": r["points_by_part"]} for r in runs[it["answer_id"]]]

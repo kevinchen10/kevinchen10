@@ -1,5 +1,8 @@
 """Seed one teacher for the browser tests: python -m gradeapp.devtools.e2e_seed EMAIL OUT_DIR
 
+With a third argument "graded" it also uploads the key, answers the rule questions, scans three
+students (two with the same wrong answer, one with an answer that does not parse) and grades.
+
 Everything goes through the public API with a TestClient. It signs up, makes a class with a
 roster, uploads a question PDF, saves the layout and prints. Then it writes two scan PDFs to
 OUT_DIR (the key scan and one student batch) and prints one JSON line. The browser test
@@ -63,7 +66,45 @@ def _blank_scan() -> bytes:
     return synth.scanify(pdf, 77, deflate=False)
 
 
-def main(email: str, out: Path) -> dict:
+RULES = {
+    "equivalent_forms": {"accept_decimal_for_fraction": True, "decimal_tolerance": 0.01, "accept_unsimplified": False},
+    "rounding": {"mode": "decimal_places", "digits": 2, "penalty_points": 1},
+    "units": {"required": True, "missing_penalty": 1, "wrong_penalty": 1},
+    "follow_through": {"enabled": True},
+    "no_work": {"full_points": True, "points_if_not_full": 0},
+    "mc_marks": {"multiple_filled": "zero", "ambiguous": "use_darkest"},
+}
+PARTS = {
+    "1": [{"name": "Answer", "points": 1, "kind": "execution"}],
+    "2": [{"name": "Distribute the negative", "points": 1, "kind": "reasoning"},
+          {"name": "Solve for x", "points": 2, "kind": "execution"}],
+    "3": [{"name": "Set up the rate", "points": 1, "kind": "reasoning"},
+          {"name": "Multiply the fractions", "points": 1, "kind": "execution"}],
+}
+
+
+def _grade_world(c: TestClient, tid: str, skill_id: str, scans: list[bytes]) -> None:
+    """Key ready, rule questions answered, one batch scanned and graded."""
+    qids = {r["label"]: r["question_id"] for r in _ok(c.get(f"/api/tests/{tid}/key"), "key")}
+    for label, parts in PARTS.items():
+        _ok(c.put(f"/api/questions/{qids[label]}/rubric-parts", json=[{**p, "skill_id": skill_id} for p in parts]), "parts")
+    for _ in range(5):
+        open_ = [x for x in _ok(c.post(f"/api/tests/{tid}/clarifications/generate"), "clarifications") if x["status"] == "open"]
+        if not open_:
+            break
+        for x in open_:
+            _ok(c.post(f"/api/clarifications/{x['id']}/answer", json={"scope": "teacher", "fields": RULES[x["topic"]]}), "rule")
+    _ok(c.post(f"/api/tests/{tid}/ready"), "ready")
+    pdf = synth.make_batch(scans, 5, shuffle=False, deflate=False)
+    batch = _ok(c.post(f"/api/tests/{tid}/batches", files={"file": ("s.pdf", pdf, "application/pdf")}), "batch")
+    if batch["status"] != "ready":
+        raise RuntimeError(f"The batch is '{batch['status']}', not ready")
+    graded = _ok(c.post(f"/api/batches/{batch['id']}/grade"), "grade")
+    if graded["status"] != "graded":
+        raise RuntimeError(f"The batch is '{graded['status']}', not graded")
+
+
+def main(email: str, out: Path, graded: bool = False) -> dict:
     os.environ.setdefault("READER_MODE", "fake")
     os.environ["TASKS_EAGER"] = "1"
     from gradeapp.api.app import create_app
@@ -77,7 +118,7 @@ def main(email: str, out: Path) -> dict:
     csv = "name\n" + "\n".join(NAMES) + "\n"
     _ok(c.post(f"/api/classes/{cls['id']}/roster", files={"file": ("r.csv", csv.encode(), "text/csv")}), "roster")
     roster = {r["name"]: r["student_code"] for r in _ok(c.get(f"/api/classes/{cls['id']}/roster"), "roster list")}
-    _ok(c.post("/api/skills", json={"name": "Linear equations"}), "skill")
+    skill = _ok(c.post("/api/skills", json={"name": "Linear equations"}), "skill")
     t = _ok(c.post(f"/api/classes/{cls['id']}/tests", data={"title": "Quiz one"},
                    files={"file": ("q.pdf", _question_pdf(), "application/pdf")}), "test")
     tid = t["id"]
@@ -110,6 +151,17 @@ def main(email: str, out: Path) -> dict:
         return {("1", "mc"): McAnswer(letter), ("2", "final"): FinalAnswer(x), ("2", "work"): WorkAnswer(["5-x+3=2"]),
                 ("3", "final"): FinalAnswer(r"\frac{9}{2}", "cups"), ("3", "work"): WorkAnswer([r"6\cdot\frac{3}{4}"])}
 
+    if graded:
+        def mine(name: str, letter: str, x: str, q3: str = r"\frac{9}{2}") -> bytes:
+            ans = student(letter, x)
+            ans[("3", "final")] = FinalAnswer(q3, "cups")
+            return synth.scanify(fill(by_student[roster[name]], ans), 20 + NAMES.index(name), deflate=False)
+
+        key_scan = (out / "key.pdf").read_bytes()
+        _ok(c.post(f"/api/tests/{tid}/key-scan", files={"file": ("key.pdf", key_scan, "application/pdf")}), "key scan")
+        _grade_world(c, tid, skill["id"], [mine(NAMES[0], "B", "x=6"), mine(NAMES[1], "A", "x=0"),
+                                           mine(NAMES[2], "B", "x=0", r"\frac{1}{")])
+        return {"test_id": tid, "class_id": cls["id"], "email": email, "password": PASSWORD}
     scans = [synth.scanify(fill(by_student[roster[NAMES[0]]], student("B", "x=6")), 11, deflate=False),
              synth.scanify(fill(by_student[roster[NAMES[1]]], student("A", "x=0")), 12, deflate=False),
              synth.scanify(fill(spare, student("B", "x=6")), 13, deflate=False),
@@ -121,6 +173,6 @@ def main(email: str, out: Path) -> dict:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("Usage: python -m gradeapp.devtools.e2e_seed EMAIL OUT_DIR")
-    print(json.dumps(main(sys.argv[1], Path(sys.argv[2]))))
+    if len(sys.argv) not in (3, 4):
+        sys.exit("Usage: python -m gradeapp.devtools.e2e_seed EMAIL OUT_DIR [graded]")
+    print(json.dumps(main(sys.argv[1], Path(sys.argv[2]), len(sys.argv) == 4 and sys.argv[3] == "graded")))

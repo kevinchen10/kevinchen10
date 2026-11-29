@@ -41,6 +41,7 @@ def test_queue_reasons_and_group_order(gw):
     assert len(item["parts"]) == 2 and item["proposal"] == {}
     assert [r["run"] for r in item["runs"]] == [1, 2, 3]
     assert len(item["crop_ids"]) == 2 and item["readings"]
+    assert [c["id"] for c in item["crops"]] == item["crop_ids"] and {c["box"] for c in item["crops"]} == {"final", "work"}
     assert "Student" not in str(groups)
     assert gw.w.client.get(f"/api/tests/{gw.w.test_id}/review", params={"reason": "x"}).status_code == 400
 
