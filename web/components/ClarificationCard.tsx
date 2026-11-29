@@ -63,6 +63,7 @@ export default function ClarificationCard({
   question,
   skills,
   overridesDefault,
+  settled = false,
   onSkillAdded,
   onAnswered,
 }: {
@@ -70,6 +71,8 @@ export default function ClarificationCard({
   question: KeyRow | undefined;
   skills: Skill[];
   overridesDefault: boolean;
+  /** The card was open on screen and another change settled it. It stays, with its inputs off. */
+  settled?: boolean;
   onSkillAdded: (s: Skill) => void;
   onAnswered: () => void;
 }) {
@@ -87,7 +90,8 @@ export default function ClarificationCard({
   const [result, setResult] = useState<{ override: boolean; scope: string } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const answered = clar.status !== "open" || result !== null;
+  const settledByOther = settled && clar.status === "resolved" && result === null;
+  const answered = (clar.status !== "open" || result !== null) && !settledByOther;
   const testid = `clar-${topic}${clar.question_id && !isRule ? `-${clar.label}` : ""}`;
 
   async function send(body: Record<string, unknown>) {
@@ -274,12 +278,17 @@ export default function ClarificationCard({
   }
 
   return (
-    <div data-testid={testid} data-state={answered ? "answered" : "open"} className="card flex flex-col gap-3">
+    <div data-testid={testid} data-state={settledByOther ? "settled" : answered ? "answered" : "open"} className="card flex flex-col gap-3">
       <p className="font-medium">
         {clar.label ? `Question ${clar.label}: ` : ""}
         {clar.prompt}
       </p>
-      {!answered && form}
+      {settledByOther && <p role="status">This question was settled by another change. Nothing to do.</p>}
+      {!answered && (
+        <fieldset disabled={settledByOther} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
+          {form}
+        </fieldset>
+      )}
       {answered && (
         <div className="flex flex-col gap-1">
           <p role="status">{result ? "Saved" : "Answered"}</p>

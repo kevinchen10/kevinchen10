@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import ClarificationCard from "@/components/ClarificationCard";
 import KeyQuestion from "@/components/KeyQuestion";
 import { api, ApiError, type Schemas } from "@/lib/api";
@@ -28,8 +28,15 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
   const [reasons, setReasons] = useState<string[]>([]);
   const [notReady, setNotReady] = useState("");
 
+  // Refreshes can finish in another order than they started. Only the newest one may change the page.
+  const latest = useRef(0);
+  // Cards that were open on screen and then settled by another change. They stay until the page loads again.
+  const shownOpen = useRef(new Set<string>());
+  const [settled, setSettled] = useState<Set<string>>(new Set());
+
   const refresh = useCallback(
     async (opts: { ask: boolean }) => {
+      const mine = ++latest.current;
       const [t, key, sk] = await Promise.all([
         api.get<TestRow>(`/api/tests/${id}`),
         api.get<KeyRow[]>(`/api/tests/${id}/key`),
@@ -40,11 +47,16 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
         opts.ask && hasKey && EDITABLE.includes(t.status)
           ? await api.post<Clarification[]>(`/api/tests/${id}/clarifications/generate`)
           : await api.get<Clarification[]>(`/api/tests/${id}/clarifications`);
+      if (mine !== latest.current) return;
+      const nowSettled = list.filter((c) => c.status === "resolved" && shownOpen.current.has(c.id)).map((c) => c.id);
+      if (nowSettled.length > 0) setSettled((old) => new Set([...old, ...nowSettled]));
+      shownOpen.current = new Set([...shownOpen.current, ...list.filter((c) => c.status === "open").map((c) => c.id)]);
       setTest(t);
       setRows(key);
       setSkills(sk);
       setClars(list);
       const rules = await api.get<{ id: string; overrides_default: boolean }[]>("/api/rules").catch(() => []);
+      if (mine !== latest.current) return;
       setOverrides(new Set(rules.filter((r) => r.overrides_default).map((r) => r.id)));
       setReady(t.status === "ready");
     },
@@ -102,7 +114,7 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
   }
 
   const questionOf = (qid: string | null) => rows.find((r) => r.question_id === qid);
-  const shown = clars.filter((c) => c.status !== "resolved");
+  const shown = clars.filter((c) => c.status !== "resolved" || settled.has(c.id));
 
   if (!test) return error ? <p role="alert" className="text-danger">{error}</p> : <p>Loading</p>;
   return (
@@ -148,6 +160,7 @@ export default function KeyPage({ params }: { params: Promise<{ id: string }> })
               clar={c}
               question={questionOf(c.question_id)}
               skills={skills}
+              settled={settled.has(c.id)}
               overridesDefault={c.rule_id !== null && overrides.has(c.rule_id)}
               onSkillAdded={(s) => setSkills((l) => [...l, s])}
               onAnswered={() => changed(c.topic === "skill_tag" || c.topic === "points_split" ? c.question_id : null)}

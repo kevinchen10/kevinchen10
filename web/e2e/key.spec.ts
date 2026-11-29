@@ -70,8 +70,12 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await r2.getByLabel("New skill name").fill("Distributing a negative");
   await r2.getByRole("button", { name: "Add skill" }).click();
   await expect(r2.getByLabel("Part 2 skill")).toContainText("Distributing a negative");
+  // The page refreshes after the save and asks the server for its questions. Wait for that answer, so a
+  // late refresh cannot settle a card that this test is about to use.
+  const refreshed = page.waitForResponse((r) => r.url().includes("/clarifications/generate") && r.request().method() === "POST");
   await r2.getByRole("button", { name: "Save parts" }).click();
   await expect(r2.getByText("Parts saved")).toBeVisible();
+  await refreshed;
 
   // Clarification cards. A teacher default for equivalent forms appears in another tab.
   const eq = page.getByTestId("clar-equivalent_forms");
@@ -100,9 +104,19 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
   await mc.getByRole("button", { name: "Save answer" }).click();
   await expect(mc.getByText("Saved")).toBeVisible();
 
+  // Another change settles a card that is open on screen: it stays, says so, and its inputs are off.
   const nowork = page.getByTestId("clar-no_work");
-  await nowork.getByRole("button", { name: "Save answer" }).click();
-  await expect(nowork.getByText("Saved")).toBeVisible();
+  await expect(nowork.getByRole("button", { name: "Save answer" })).toBeEnabled();
+  const direct = await page.request.post("/api/rules", {
+    data: { scope: "teacher", kind: "no_work", fields: { full_points: true, points_if_not_full: 0 } },
+  });
+  expect(direct.ok()).toBe(true);
+  await q2.getByLabel("Notes").fill("Accept x=6 only, again"); // any save refreshes the page
+  await q2.getByRole("button", { name: "Save key changes" }).click();
+  await expect(nowork).toContainText("This question was settled by another change. Nothing to do.");
+  await expect(nowork).toHaveAttribute("data-state", "settled");
+  await expect(nowork.getByRole("button", { name: "Save answer" })).toBeDisabled();
+  await expect(nowork.getByLabel("Apply to")).toBeDisabled();
 
   // Unsaved edits of Q2 stay when a card for another question is answered.
   await r2.getByLabel("Part 1 name").fill("Unsaved edit");
@@ -135,7 +149,7 @@ test("key scan, clarifications, rubric parts, ready, batch, page checks, grade",
     }
     await expect.poll(() => open.count()).not.toBe(before);
   }
-  await expect(page.locator('[data-testid^="clar-"]:not([data-state="answered"])')).toHaveCount(0);
+  await expect(page.locator('[data-testid^="clar-"]:not([data-state="answered"]):not([data-state="settled"])')).toHaveCount(0);
 
   await page.getByRole("button", { name: "Ready to grade" }).click();
   await expect(page.getByTestId("ready-result")).toContainText("The key is ready");
