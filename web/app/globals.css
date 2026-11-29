@@ -3,16 +3,19 @@
 
 body {
   @apply bg-surface text-ink font-sans text-base;
-  overflow-x: hidden;
 }
 
 @layer components {
+  .touch-min {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+  }
   .btn {
     @apply inline-flex items-center justify-center rounded-md bg-accent px-4 text-accent-ink font-medium;
     min-height: var(--touch-min);
     min-width: var(--touch-min);
   }
-  .btn:disabled { opacity: 0.6; }
+  .btn:disabled { opacity: var(--opacity-disabled); }
   .btn-quiet {
     @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 text-ink;
     min-height: var(--touch-min);

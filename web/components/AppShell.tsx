@@ -22,27 +22,40 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isPublic = PUBLIC.includes(path);
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFailed(false);
     api
       .get<Me>("/api/auth/me")
       .then((m) => live && setMe(m))
       .catch((e) => {
-        if (live && e instanceof ApiError && e.status === 401) setMe(null);
+        if (!live) return;
+        if (e instanceof ApiError && e.status === 401) setMe(null);
+        else setFailed(true);
       })
       .finally(() => live && setChecked(true));
     return () => {
       live = false;
     };
-  }, [path]);
+  }, [path, attempt]);
 
   useEffect(() => {
-    if (checked && !me && !isPublic) router.replace("/login");
-  }, [checked, me, isPublic, router]);
+    if (checked && !failed && !me && !isPublic) router.replace("/login");
+  }, [checked, failed, me, isPublic, router]);
 
   async function signOut() {
-    await api.post("/api/auth/logout").catch(() => {});
+    setSignOutError("");
+    try {
+      await api.post("/api/auth/logout");
+    } catch {
+      setSignOutError("Could not sign out. Try again.");
+      return;
+    }
     setMe(null);
     router.replace("/login");
   }
@@ -53,9 +66,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <FakeBanner />
       {showNav && (
         <header className="border-b border-line bg-muted">
-          <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 px-4">
+          <nav aria-label="Main" className="mx-auto flex max-w-page flex-wrap items-center gap-x-2 px-4">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="inline-flex min-h-11 items-center px-2 text-ink underline-offset-4 hover:underline">
+              <Link key={n.href} href={n.href} className="inline-flex touch-min items-center px-2 text-ink underline-offset-4 hover:underline">
                 {n.label}
               </Link>
             ))}
@@ -65,7 +78,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </header>
       )}
-      <main className="mx-auto max-w-5xl px-4 py-6">{isPublic || me ? children : null}</main>
+      {signOutError && (
+        <p role="alert" className="px-4 py-2 text-center text-danger">
+          {signOutError}
+        </p>
+      )}
+      <main className="mx-auto max-w-page px-4 py-6">
+        {failed && !me && !isPublic ? (
+          <div role="alert" className="flex flex-col items-start gap-3">
+            <p className="text-danger">Could not reach the server. Try again.</p>
+            <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+          </div>
+        ) : isPublic || me ? (
+          children
+        ) : null}
+      </main>
     </MeContext.Provider>
   );
 }

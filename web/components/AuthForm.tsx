@@ -32,7 +32,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="mx-auto max-w-narrow">
       <h1 className="mb-4 text-xl font-semibold">{signup ? "Create account" : "Sign in"}</h1>
       <form onSubmit={submit} className="card flex flex-col gap-4">
         {signup && (

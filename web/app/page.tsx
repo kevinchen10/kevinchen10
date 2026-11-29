@@ -48,14 +48,14 @@ export default function ClassesPage() {
       <ul className="flex flex-col gap-2" data-testid="class-list">
         {classes?.map((c) => (
           <li key={c.id}>
-            <Link href={`/classes/${c.id}`} className="card flex min-h-11 flex-col">
+            <Link href={`/classes/${c.id}`} className="card flex touch-min flex-col">
               <span className="font-medium">{c.name}</span>
               <span className="text-sm text-ink-muted">{c.subject}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <form onSubmit={create} className="card flex flex-col gap-4 sm:max-w-md">
+      <form onSubmit={create} className="card flex flex-col gap-4 sm:max-w-form">
         <h2 className="text-lg font-semibold">Add a class</h2>
         <label className="flex flex-col gap-1">
           Class name

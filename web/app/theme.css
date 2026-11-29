@@ -27,8 +27,8 @@
   --fake-banner-text: #422006;
 
   /* Fonts */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-stack-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-stack-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Font sizes */
   --font-size-sm: 0.875rem;
@@ -37,8 +37,8 @@
   --font-size-xl: 1.5rem;
 
   /* Radii */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
+  --radius-small: 0.25rem;
+  --radius-medium: 0.5rem;
 
   /* Spacing: one step. Utilities such as p-4 are multiples of it. */
   --space-unit: 0.25rem;
@@ -46,7 +46,13 @@
   --gutter: 1rem;
 
   /* Shadows */
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.08);
+
+  /* Layout widths and states */
+  --size-page: 64rem;
+  --size-form: 28rem;
+  --size-narrow: 24rem;
+  --opacity-disabled: 0.6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -67,7 +73,7 @@
     --flag: #fbbf24;
     --fake-banner: #78350f;
     --fake-banner-text: #fef3c7;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -89,14 +95,17 @@
   --color-flag: var(--flag);
   --color-fake-banner: var(--fake-banner);
   --color-fake-banner-ink: var(--fake-banner-text);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans: var(--font-stack-sans);
+  --font-mono: var(--font-stack-mono);
   --text-sm: var(--font-size-sm);
   --text-base: var(--font-size-base);
   --text-lg: var(--font-size-lg);
   --text-xl: var(--font-size-xl);
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
+  --radius-sm: var(--radius-small);
+  --radius-md: var(--radius-medium);
   --spacing: var(--space-unit);
-  --shadow-card: var(--shadow-card);
+  --shadow-card: var(--shadow-raised);
+  --container-page: var(--size-page);
+  --container-form: var(--size-form);
+  --container-narrow: var(--size-narrow);
 }

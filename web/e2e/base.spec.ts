@@ -76,3 +76,18 @@ test("sign up, make a class, import a roster", async ({ page }, info) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("banner stays when the reader mode cannot be checked", async ({ page }) => {
+  await page.route("**/api/system", (r) => r.abort());
+  await page.goto("/login");
+  await expect(page.getByTestId("fake-banner")).toHaveText(`${BANNER} Reader mode could not be checked.`);
+});
+
+test("a server error on /me shows a retry, not the sign-in page", async ({ page }) => {
+  await page.route("**/api/auth/me", (r) => r.fulfill({ status: 500, body: "{}" }));
+  await page.goto("/");
+  await expect(page.getByText("Could not reach the server. Try again.")).toBeVisible();
+  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await noSideScroll(page);
+});

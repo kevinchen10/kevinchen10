@@ -27,7 +27,7 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Settings</h1>
       <p className="text-ink-muted">Signed in as {me.email}</p>
-      <form onSubmit={save} className="card flex flex-col gap-3 sm:max-w-md">
+      <form onSubmit={save} className="card flex flex-col gap-3 sm:max-w-form">
         <label className="flex flex-col gap-1">
           Keep scan images for this many days (0 to 3650)
           <input name="days" type="number" min={0} max={3650} step={1} required defaultValue={me.scan_retention_days} className="field" />

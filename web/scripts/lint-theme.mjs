@@ -11,6 +11,10 @@ const rules = [
   [/\b(rgba?|hsla?|oklch|oklab|lab|lch)\(/, "color function"],
   [new RegExp(`\\b[a-z]+-(${palette})-[0-9]{2,3}\\b`), "Tailwind palette class"],
   [/\b(bg|text|border)-(white|black)\b/, "Tailwind white/black class"],
+  [/-\[[0-9.]+(px|rem|em|vh|vw|%)\]/, "arbitrary length value"],
+  [/\bshadow-\[/, "arbitrary shadow value"],
+  [/\b(min-[hw]|max-[hw])-11\b/, "spacing stand-in for the touch minimum"],
+  [/style=\{\{[^}]*[0-9.]+(px|rem|em)\b/, "raw length in style prop"],
   [/font-family\s*:/, "font-family outside theme.css"],
   [/\b(Arial|Helvetica|Roboto|Inter|Segoe UI|Georgia|Times New Roman)\b/, "font name"],
 ];

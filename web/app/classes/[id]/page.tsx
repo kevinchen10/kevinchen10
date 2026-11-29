@@ -45,7 +45,7 @@ function Roster({ classId }: { classId: string }) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="roster-h">
       <h2 id="roster-h" className="text-lg font-semibold">Roster</h2>
-      <form onSubmit={upload} className="card flex flex-col gap-3 sm:max-w-md">
+      <form onSubmit={upload} className="card flex flex-col gap-3 sm:max-w-form">
         <label className="flex flex-col gap-1">
           Roster file (CSV with a &quot;name&quot; column)
           <input name="file" type="file" accept=".csv,text/csv" required className="field py-2" />
@@ -102,7 +102,7 @@ function Target({ cls, onSaved }: { cls: Cls; onSaved: (c: Cls) => void }) {
   return (
     <section className="flex flex-col gap-3" aria-labelledby="target-h">
       <h2 id="target-h" className="text-lg font-semibold">Target</h2>
-      <form onSubmit={save} className="card flex flex-col gap-3 sm:max-w-md">
+      <form onSubmit={save} className="card flex flex-col gap-3 sm:max-w-form">
         <label className="flex flex-col gap-1">
           A student meets the target at this percent of points
           <input name="pct" type="number" min={0} max={100} step="any" inputMode="decimal" defaultValue={cls.meets_target_pct ?? ""} className="field" />
@@ -133,7 +133,7 @@ function Tests({ classId }: { classId: string }) {
       <ul className="flex flex-col gap-2" data-testid="test-list">
         {tests?.map((t) => (
           <li key={t.id}>
-            <Link href={`/tests/${t.id}`} className="card flex min-h-11 flex-col">
+            <Link href={`/tests/${t.id}`} className="card flex touch-min flex-col">
               <span className="font-medium">{t.title}</span>
               <span className="text-sm text-ink-muted">
                 Version {t.version}, status: {t.status}
