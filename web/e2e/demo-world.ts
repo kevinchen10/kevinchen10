@@ -36,3 +36,13 @@ export async function ensureDemo(playwright: PlaywrightWorkerArgs["playwright"])
   writeFileSync(stateFile, JSON.stringify({ ...demo, startedAt: Date.now() }));
   return demo;
 }
+
+// The server remembers the first CSV download. A spec that downloads it first puts the demo back.
+export function resetExports(classId: string): void {
+  const worker = join(__dirname, "..", "..", "worker");
+  execFileSync(
+    join(worker, ".venv", "bin", "python"),
+    ["-c", "import sys\nfrom gradeapp.db.conn import admin_tx\nwith admin_tx() as c:\n    c.execute('update tests set exported_at = null where class_id = %s', (sys.argv[1],))", classId],
+    { cwd: worker, env: { ...process.env, PYTHONWARNINGS: "ignore" }, stdio: "ignore" },
+  );
+}

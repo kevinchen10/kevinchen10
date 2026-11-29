@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_PASSWORD, ensureDemo, type Demo } from "./demo-world";
+import { DEMO_PASSWORD, ensureDemo, resetExports, type Demo } from "./demo-world";
 import { noSideScroll, signIn, touchTargetsOk } from "./helpers";
 import { seedTeacher } from "./seed";
 
@@ -13,6 +13,7 @@ test.beforeAll(async ({ playwright }) => {
 
 test("today: needs-you rows, skill numbers, no matrix, click a skill, the grid is one click away", async ({ page }) => {
   test.setTimeout(120_000);
+  resetExports(demo.classId); // the other viewport may have downloaded a CSV already
   await signIn(page, demo.email, DEMO_PASSWORD);
   await page.goto(`/classes/${demo.classId}/dashboard`);
 

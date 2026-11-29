@@ -94,7 +94,8 @@ test("demo flow: review, approve, export, dashboard", async ({ page }) => {
 
   // Review: the queue has open items. Count them, then handle exactly that many.
   await page.getByRole("link", { name: "Review", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Review" })).toBeVisible();
+  await page.waitForURL(/\/tests\/[^/]+\/review$/); // the test title also contains "Review", so wait for the page itself
+  await expect(page.getByRole("heading", { name: "Review", exact: true })).toBeVisible();
   const total = countItems(await queue(api, testId));
   expect(total, "test 3 starts with open review items").toBeGreaterThan(0);
 
