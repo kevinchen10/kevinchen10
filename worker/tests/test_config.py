@@ -1,0 +1,24 @@
+import pytest
+
+from gradeapp.config import ConfigError, load_settings
+
+
+def test_defaults_are_fake_mode():
+    s = load_settings({})
+    assert s.reader_mode == "fake"
+    assert s.claude_model == "claude-sonnet-5-5"
+    assert s.gate_min_decisions == 50
+
+
+def test_real_mode_needs_keys():
+    with pytest.raises(ConfigError, match="MATHPIX_APP_ID"):
+        load_settings({"READER_MODE": "real", "ANTHROPIC_API_KEY": "k", "MATHPIX_APP_KEY": "k"})
+    s = load_settings(
+        {"READER_MODE": "real", "ANTHROPIC_API_KEY": "k", "MATHPIX_APP_KEY": "k", "MATHPIX_APP_ID": "i"}
+    )
+    assert s.reader_mode == "real"
+
+
+def test_bad_reader_mode():
+    with pytest.raises(ConfigError):
+        load_settings({"READER_MODE": "maybe"})
