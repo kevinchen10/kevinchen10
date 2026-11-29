@@ -39,20 +39,51 @@ def is_blank(crop: np.ndarray, dpi: int = 300) -> bool:
     return float(np.count_nonzero(inner < DARK)) / inner.size < BLANK_RATIO
 
 
-def bubble_fills(aligned: np.ndarray, rect: Rect, choices: int, dpi: int = 300) -> list[float]:
-    """Mean darkness (0 white, 1 black) of the inner 70% disk of each bubble."""
+def _paper_scale(img: np.ndarray) -> tuple[float, float]:
+    """Paper white and ink black levels of a page, from robust percentiles."""
+    view = img[::4, ::4]
+    white = float(np.percentile(view, 95))
+    black = float(np.percentile(view, 0.2))
+    if white - black < 80:  # not enough contrast to trust the estimate
+        black = max(0.0, white - 200.0)
+    return white, black
+
+
+def _raw_fills(img: np.ndarray, rect: Rect, choices: int, dpi: int) -> list[float]:
+    white, black = _paper_scale(img)
+    span = max(white - black, 1.0)
     s = dpi / 72
-    h, w = aligned.shape[:2]
+    h, w = img.shape[:2]
     out = []
     for cx, cy, r in bubble_centers(rect, choices):
         px, py, pr = cx * s, cy * s, r * s * INNER_DISK
         x0, x1 = max(0, int(px - pr) - 1), min(w, int(px + pr) + 2)
         y0, y1 = max(0, int(py - pr) - 1), min(h, int(py + pr) + 2)
-        patch = aligned[y0:y1, x0:x1].astype(np.float64)
+        patch = img[y0:y1, x0:x1].astype(np.float64)
         yy, xx = np.mgrid[y0:y1, x0:x1]
         mask = (xx + 0.5 - px) ** 2 + (yy + 0.5 - py) ** 2 <= pr**2
-        out.append(float(np.mean((255.0 - patch[mask]) / 255.0)) if mask.any() else 0.0)
+        dark = np.clip((white - patch[mask]) / span, 0.0, 1.0) if mask.any() else np.zeros(1)
+        out.append(float(dark.mean()))
     return out
+
+
+def printed_baseline(page_image: np.ndarray, rect: Rect, choices: int, dpi: int = 300) -> list[float]:
+    """Fill of the printed, unfilled bubbles. Use a page rendered from the copy PDF."""
+    return _raw_fills(page_image, rect, choices, dpi)
+
+
+def bubble_fills(
+    aligned: np.ndarray, rect: Rect, choices: int, dpi: int = 300, baseline: list[float] | None = None
+) -> list[float]:
+    """Mean darkness of the inner 70% disk of each bubble.
+
+    0 is paper white and 1 is ink black. With a baseline, the printed letter and
+    outline are taken out.
+    """
+    fills = _raw_fills(aligned, rect, choices, dpi)
+    if baseline is None:
+        return fills
+    return [max(0.0, (f - b) / (1.0 - b)) for f, b in zip(fills, baseline)]
 
 
 @dataclass(frozen=True)
@@ -78,7 +109,8 @@ def column_darkness_choice(crop: np.ndarray, choices: int, pad_px: int = round(2
     inner = crop[pad_px : crop.shape[0] - pad_px, pad_px : crop.shape[1] - pad_px]
     if inner.size == 0:
         return None
-    dark = (255.0 - inner.astype(np.float64)) / 255.0
+    white = max(float(np.percentile(crop[::2, ::2], 95)), 1.0)  # paper level
+    dark = np.clip((white - inner.astype(np.float64)) / white, 0.0, 1.0)
     h, w = dark.shape
     if w >= h:
         cols = [dark[:, int(i * w / choices) : int((i + 1) * w / choices)].mean() for i in range(choices)]

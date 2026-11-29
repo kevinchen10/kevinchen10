@@ -1,3 +1,4 @@
+import cv2
 import numpy as np
 import pytest
 
@@ -124,3 +125,37 @@ def test_ink_ratio_border_cut():
     a[:5, :] = 0
     assert ink_ratio(a, 0) > 0.04
     assert ink_ratio(a, 5) == 0.0
+
+
+def _degrade(img):
+    """Gray paper, weaker ink, blur, JPEG, and a small shift."""
+    out = 30 + img.astype(np.float64) * (235 - 30) / 255
+    out = cv2.GaussianBlur(out, (0, 0), 1.0)
+    out = np.clip(out, 0, 255).astype(np.uint8)
+    out = cv2.imdecode(cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 70])[1], cv2.IMREAD_GRAYSCALE)
+    return np.roll(out, (4, -4), axis=(0, 1))
+
+
+def test_bubbles_survive_gain_blur_jpeg_shift_with_and_without_baseline(question_pdf):
+    import pymupdf
+
+    from gradeapp.scanning.marks import printed_baseline
+
+    copy = render_copy(question_pdf, BOXES, "t1", 1, "ABCD2345")
+    with pymupdf.open(stream=copy, filetype="pdf") as d:
+        pix = d[0].get_pixmap(dpi=300, colorspace=pymupdf.csGRAY)
+        printed = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width)
+    base = printed_baseline(printed, MC.rect, 5)
+    assert all(0.05 < b < 0.2 for b in base)
+    for base_arg in (None, base):
+        clean = _degrade(aligned_pages(question_pdf, {"mc": McAnswer("B")})[0])
+        f = bubble_fills(clean, MC.rect, 5, baseline=base_arg)
+        assert f[1] >= 0.45 and all(x < 0.15 for i, x in enumerate(f) if i != 1), f
+        if base_arg:
+            assert all(x < 0.05 for i, x in enumerate(f) if i != 1), f
+        er = _degrade(aligned_pages(question_pdf, {"mc": McAnswer("D", "erased")})[0])
+        f = bubble_fills(er, MC.rect, 5, baseline=base_arg)
+        r = classify_bubbles(f)
+        assert r.ambiguous == ["D"] and r.letter is None, f
+        crop = cropmod.crop_box(_degrade(aligned_pages(question_pdf, {"mc": McAnswer("C")})[0]), MC.rect)
+        assert column_darkness_choice(crop, 5) == "C"
