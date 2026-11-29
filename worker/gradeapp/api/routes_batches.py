@@ -294,7 +294,15 @@ def discard_batch(conn: Conn, batch_id: UUID, teacher_id: UUID = Depends(current
         "and p.copy_id = a.copy_id and tb.question_id = a.question_id)"
     )
     conn.execute(f"delete from review_items where status = 'open' and answer_id in ({answers})", {"b": batch_id})
-    conn.execute(f"delete from scores where source <> 'teacher' and answer_id in ({answers})", {"b": batch_id})
+    old: dict = {}
+    for r in conn.execute(
+        f"delete from scores where source <> 'teacher' and answer_id in ({answers}) "
+        "returning answer_id, rubric_part_id, points",
+        {"b": batch_id},
+    ):
+        old.setdefault(r["answer_id"], {})[str(r["rubric_part_id"])] = float(r["points"])
+    for answer_id, points in old.items():  # one audit row for each answer that loses its score
+        audit.log(conn, teacher_id, "answer", answer_id, "score", {"points": points}, None)
     conn.execute("update batches set status = 'discarded' where id = %s", (batch_id,))
     audit.log(conn, teacher_id, "batch", batch_id, "status", row["status"], "discarded")
     return {"id": batch_id, "status": "discarded"}

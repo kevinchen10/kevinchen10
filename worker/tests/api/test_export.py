@@ -386,3 +386,39 @@ def test_never_scanned_page_exports_empty_and_is_counted(db):
     assert (lost["1"], lost["2"], lost["3"], lost["4"], lost["total"]) == ("1", "1", "", "", "2")
     full = rows[w.students[0]]
     assert (full["3"], full["4"], full["total"]) == ("1", "1", "4")
+
+
+def test_discard_audits_each_score_it_removes(gw):
+    """B-I6: discard deletes the scores that only this batch fed, with one audit row for each answer."""
+    bad = _extra_batch(gw, "failed")
+    with admin_tx() as c:
+        row = c.execute(
+            "select a.id as answer_id, a.copy_id, tb.id as box, tb.page, p.teacher_id from answers a "
+            "join template_boxes tb on tb.question_id = a.question_id "
+            "join pages p on p.copy_id = a.copy_id and p.batch_id = %s and p.flag = 'ok' "
+            "where a.question_id = %s and tb.box_type = 'final' "
+            "and exists (select 1 from scores s where s.answer_id = a.id and s.source <> 'teacher') "
+            "order by a.id limit 1", (gw.batch_id, gw.qid["2"])).fetchone()
+        old = {str(r["rubric_part_id"]): float(r["points"]) for r in c.execute(
+            "select rubric_part_id, points from scores where answer_id = %s", (row["answer_id"],))}
+        pid = c.execute(
+            "insert into pages (teacher_id, batch_id, page_index, copy_id, page_number, flag) "
+            "values (%s, %s, 997, %s, %s, 'ok') returning id", (row["teacher_id"], bad, row["copy_id"], row["page"])
+        ).fetchone()["id"]
+        c.execute("insert into crops (teacher_id, page_id, template_box_id) values (%s, %s, %s)",
+                  (row["teacher_id"], pid, row["box"]))
+        # Only the bad batch feeds this answer now.
+        main = [r["id"] for r in c.execute("update pages set flag = 'duplicate' where batch_id = %s and copy_id = %s "
+                                           "and flag = 'ok' returning id", (gw.batch_id, row["copy_id"]))]
+    try:
+        r = gw.w.client.post(f"/api/batches/{bad}/discard")
+        assert r.status_code == 200, r.text
+        with admin_tx() as c:
+            n = c.execute("select count(*) n from scores where answer_id = %s", (row["answer_id"],)).fetchone()["n"]
+            aud = c.execute("select actor, old_value, new_value from audit_log where answer_id = %s and what = 'answer.score' "
+                            "and new_value = 'null'::jsonb", (row["answer_id"],)).fetchall()
+        assert n == 0
+        assert [(a["old_value"], a["new_value"]) for a in aud] == [({"points": old}, None)]
+    finally:
+        with admin_tx() as c:
+            c.execute("update pages set flag = 'ok' where id = any(%s)", (main,))
