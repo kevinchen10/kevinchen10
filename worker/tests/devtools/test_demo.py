@@ -82,6 +82,12 @@ def test_comparable_progress_has_a_series_of_two_points(seeded):
     assert dn["series"] and len(dn["series"][0]["points"]) == 2
 
 
+def test_only_the_linked_skills_have_a_comparable_series(seeded):
+    """Question 4 is not linked (different task each time), so Fractions and Units and rates have history only."""
+    with_series = {s["name"] for s in dash(seeded, "progress")["skills"] if s["series"]}
+    assert with_series == {"Distributing a negative", "Linear equations"}
+
+
 def test_error_patterns_include_the_sign_error(seeded):
     found = [e for e in dash(seeded, "errors") if e["label"] == demo_data.SIGN_LABEL]
     counts = sorted(e["count"] for e in found)

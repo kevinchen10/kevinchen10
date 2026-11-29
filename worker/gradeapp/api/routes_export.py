@@ -56,11 +56,17 @@ def approval_info(conn: Conn, test_id: UUID):
 
 
 @router.get("/api/tests/{test_id}/export.csv")
-def export_csv(conn: Conn, test_id: UUID):
+def export_csv(conn: Conn, test_id: UUID, actor: UUID = Depends(current_teacher)):
     test = _load_test(conn, test_id)
     if test["status"] != "approved":
         raise HTTPException(status_code=409, detail="Approve the test first")
     name = safe_filename(test["title"], test["version"])
+    # The first download is recorded once. A later download changes nothing.
+    first = conn.execute(
+        "update tests set exported_at = now() where id = %s and exported_at is null returning id", (test_id,)
+    ).fetchone()
+    if first is not None:
+        audit.log(conn, actor, "test", test_id, "exported", None, "csv")
     return Response(
         content=gradebook_csv(conn, test_id).encode("utf-8"),
         media_type="text/csv; charset=utf-8",

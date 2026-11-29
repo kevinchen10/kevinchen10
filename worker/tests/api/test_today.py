@@ -88,3 +88,27 @@ def test_another_teacher_sees_nothing(w, client_b):
 
 def test_sign_in_needed(w, client):
     assert client.get(f"/api/classes/{w.cid}/today").status_code == 401
+
+
+def test_exporting_a_test_takes_it_off_the_list_once_and_audits_once(w):
+    assert kinds(today(w)) == [("export", "T1"), ("export", "T2")]
+    url = f"/api/tests/{w.test1}/export.csv"
+    assert w.client.get(url).status_code == 200
+    assert kinds(today(w)) == [("export", "T2")]
+    with admin_tx() as c:
+        first = c.execute("select exported_at from tests where id = %s", (w.test1,)).fetchone()["exported_at"]
+        n = c.execute("select count(*) n from audit_log where what = %s", (f"test:{w.test1}.exported",)).fetchone()["n"]
+    assert first is not None and n == 1
+    assert w.client.get(url).status_code == 200  # a second download changes nothing
+    with admin_tx() as c:
+        again = c.execute("select exported_at from tests where id = %s", (w.test1,)).fetchone()["exported_at"]
+        n2 = c.execute("select count(*) n from audit_log where what = %s", (f"test:{w.test1}.exported",)).fetchone()["n"]
+    assert again == first and n2 == 1
+
+
+def test_a_refused_export_records_nothing(w):
+    with admin_tx() as c:
+        c.execute("update tests set status = 'grading' where id = %s", (w.test2,))
+    assert w.client.get(f"/api/tests/{w.test2}/export.csv").status_code == 409
+    with admin_tx() as c:
+        assert c.execute("select exported_at from tests where id = %s", (w.test2,)).fetchone()["exported_at"] is None

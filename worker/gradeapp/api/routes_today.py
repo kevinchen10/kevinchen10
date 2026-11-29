@@ -50,7 +50,7 @@ class TodayOut(BaseModel):
 
 def _needs(conn, class_id: UUID) -> list[NeedOut]:
     tests = conn.execute(
-        "select id, title, status from tests where class_id = %s and status <> 'draft' order by created_at, id",
+        "select id, title, status, exported_at from tests where class_id = %s and status <> 'draft' order by created_at, id",
         (class_id,),
     ).fetchall()
     open_items = {r["test_id"]: r["n"] for r in conn.execute(
@@ -69,7 +69,7 @@ def _needs(conn, class_id: UUID) -> list[NeedOut]:
                 batch.append(NeedOut(kind="batch", test_id=t["id"], test_title=t["title"], batch_id=b["id"]))
                 break  # one row for each test
     key = [NeedOut(kind="key", test_id=t["id"], test_title=t["title"]) for t in tests if t["status"] in ("printed", "key_review")]
-    export = [NeedOut(kind="export", test_id=t["id"], test_title=t["title"]) for t in tests if t["status"] == "approved"]
+    export = [NeedOut(kind="export", test_id=t["id"], test_title=t["title"]) for t in tests if t["status"] == "approved" and t["exported_at"] is None]
     return review + batch + key + export
 
 

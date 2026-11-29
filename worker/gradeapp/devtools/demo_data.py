@@ -124,7 +124,9 @@ TESTS = [
 ]
 
 # Links from a question to the same task one test earlier: (test, label) -> (earlier test, label).
-LINKS = {(1, "3"): (0, "3"), (1, "4"): (0, "4"), (2, "3"): (1, "3"), (2, "4"): (1, "4"),
+# Question 4 is never linked: it is a different task each time (multiply, then divide, then a new rate),
+# so Fractions and Units and rates have assessment history only, not growth.
+LINKS = {(1, "3"): (0, "3"), (2, "3"): (1, "3"),
          (2, "1"): (0, "1"), (2, "2"): (1, "1"),
          (1, "5"): (0, "5"), (1, "6"): (0, "6")}  # the mc links join questions of the same skill
 
