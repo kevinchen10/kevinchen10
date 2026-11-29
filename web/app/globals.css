@@ -3,7 +3,8 @@
 @import "./theme-map.css";
 
 body {
-  @apply bg-surface text-ink font-sans text-base;
+  @apply bg-page text-ink font-sans text-base;
+  line-height: 1.5;
 }
 
 @layer components {
@@ -12,7 +13,7 @@ body {
     min-width: var(--touch-min);
   }
   .btn {
-    @apply inline-flex items-center justify-center rounded-md bg-accent px-4 text-accent-ink font-medium;
+    @apply inline-flex items-center justify-center rounded-md border border-accent bg-accent px-4 text-accent-ink font-medium;
     min-height: var(--touch-min);
     min-width: var(--touch-min);
   }
@@ -22,7 +23,7 @@ body {
     cursor: not-allowed;
   }
   .btn-quiet {
-    @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 text-ink;
+    @apply inline-flex items-center justify-center rounded-md border border-line bg-transparent px-4 font-medium text-ink;
     min-height: var(--touch-min);
     min-width: var(--touch-min);
   }
@@ -30,8 +31,13 @@ body {
     @apply w-full rounded-md border border-line bg-surface px-3 text-ink;
     min-height: var(--touch-min);
   }
+  /* No box and no shadow: a hairline above, then space. */
   .card {
-    @apply rounded-md border border-line bg-surface p-4 shadow-card;
+    @apply border-t border-line pt-4;
+  }
+  /* The error panel is the one boxed element besides buttons. */
+  .panel {
+    @apply rounded-md bg-muted p-4;
   }
   /* SVG chart text and bars. Sizes come from the theme. */
   .chart-label {
@@ -45,8 +51,47 @@ body {
     ry: var(--chart-bar-radius);
   }
   .link {
-    @apply inline-flex items-center text-accent underline;
+    @apply inline-flex items-center text-ink underline underline-offset-4;
     min-height: var(--touch-min);
     min-width: var(--touch-min);
+  }
+  /* Status marks. Limited evidence is hatched, no evidence is an outline, so gray is never the only cue. */
+  .swatch-limited {
+    background: repeating-linear-gradient(135deg, var(--status-limited) 0 2px, transparent 2px 4px);
+    box-shadow: inset 0 0 0 1px var(--status-limited);
+  }
+  .swatch-none {
+    box-shadow: inset 0 0 0 1px var(--status-limited);
+  }
+  /* A thin stacked bar: segments with a 2 px gap in the page color. */
+  .sbar {
+    display: flex;
+    gap: 2px;
+    height: 6px;
+    border-radius: var(--radius-small);
+    overflow: hidden;
+  }
+  .sbar-tall {
+    height: 12px;
+  }
+  .sbar > span {
+    height: 100%;
+    min-width: 2px;
+  }
+  /* A list row with a light bar behind it: <li class="bar-row"><span class="bar-fill" style="width: n%"> ... */
+  .bar-row {
+    position: relative;
+    isolation: isolate;
+  }
+  .bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--surface-muted);
+    border-radius: var(--radius-small);
+    z-index: -1;
+  }
+  .num {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
   }
 }

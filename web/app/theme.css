@@ -1,6 +1,6 @@
 /*
  * THE THEME: values only. This is the one file to replace when the app is restyled.
- * It is a plain placeholder. The owner will choose the real theme later.
+ * Calm modern look (owner choice, 2026-11-29): quiet surfaces, ink accent, color only for status.
  *
  * Keep it values only: custom properties on :root, and a dark set under
  * @media (prefers-color-scheme: dark). No selectors for elements or classes, no @theme.
@@ -8,7 +8,7 @@
  * that the map or app/globals.css uses is missing here.
  *
  * Required tokens:
- *   Surfaces and text: --surface --surface-muted --border --text --text-muted
+ *   Surfaces and text: --page --surface --surface-muted --border --text --text-muted
  *   Accent:            --accent --accent-text --danger
  *   Status:            --status-met --status-developing --status-review --status-limited --status-none
  *                      --flag --fake-banner --fake-banner-text
@@ -22,54 +22,56 @@
  */
 :root {
   /* Surfaces and text */
+  --page: #fbfbfa;
   --surface: #ffffff;
-  --surface-muted: #f3f4f6;
-  --border: #d1d5db;
-  --text: #111827;
-  --text-muted: #4b5563;
+  --surface-muted: #f2f2f0;
+  --border: #ebebe8;
+  --text: #171717;
+  --text-muted: #6b6b6b;
 
-  /* One accent, for buttons and links */
-  --accent: #1d4ed8;
-  --accent-text: #ffffff;
-  --danger: #b91c1c;
+  /* One accent: ink. Color is for status only. */
+  --accent: #171717;
+  --accent-text: #fbfbfa;
+  --danger: #b42318;
 
-  /* Status colors are named by meaning. Each one is always shown with a text label. */
-  --status-met: #166534;
-  --status-developing: #92400e;
-  --status-review: #6d28d9;
-  --status-limited: #4b5563;
-  --status-none: #6b7280;
-  --flag: #b45309;
-  --fake-banner: #fde68a;
-  --fake-banner-text: #422006;
+  /* Status colors are named by meaning. Each one is always shown with a text label.
+     Limited evidence is drawn hatched and no evidence as an outline, in the components. */
+  --status-met: #21763c;
+  --status-developing: #d4771a;
+  --status-review: #006ac0;
+  --status-limited: #9a9a96;
+  --status-none: #cfcfcb;
+  --flag: #d4771a;
+  --fake-banner: transparent;
+  --fake-banner-text: #8a5a00;
 
-  /* Fonts */
-  --font-stack-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-stack-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Fonts. Geist is loaded in app/layout.tsx; the rest is the fallback. */
+  --font-stack-sans: Geist, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-stack-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Font sizes */
   --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.5rem;
+  --font-size-base: 0.9375rem;
+  --font-size-lg: 1.0625rem;
+  --font-size-xl: 1.625rem;
 
-  /* Radii */
-  --radius-small: 0.25rem;
-  --radius-medium: 0.5rem;
+  /* Radii: 10 px on buttons and the error panel; small for bars and swatches */
+  --radius-small: 0.1875rem;
+  --radius-medium: 0.625rem;
 
   /* Spacing: one step. Utilities such as p-4 are multiples of it. */
   --space-unit: 0.25rem;
   --touch-min: 2.75rem; /* 44 px */
   --gutter: 1rem;
 
-  /* Shadows */
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.08);
+  /* Shadows: none. Sections are separated by space and hairlines. */
+  --shadow-raised: none;
 
   /* Layout widths and states */
-  --size-page: 64rem;
+  --size-page: 61.25rem;
   --size-form: 28rem;
   --size-narrow: 24rem;
-  --opacity-disabled: 0.6;
+  --opacity-disabled: 0.5;
 
   /* Charts (SVG user units: 1px is 1 unit of the chart's viewBox) */
   --chart-label-size: 11px;
@@ -79,22 +81,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface: #111827;
-    --surface-muted: #1f2937;
-    --border: #374151;
-    --text: #f3f4f6;
-    --text-muted: #9ca3af;
-    --accent: #60a5fa;
-    --accent-text: #0b1220;
-    --danger: #f87171;
-    --status-met: #4ade80;
-    --status-developing: #fbbf24;
-    --status-review: #a78bfa;
-    --status-limited: #9ca3af;
-    --status-none: #9ca3af;
-    --flag: #fbbf24;
-    --fake-banner: #78350f;
-    --fake-banner-text: #fef3c7;
-    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
+    --page: #0a0a0a;
+    --surface: #111111;
+    --surface-muted: #1a1a1a;
+    --border: #232323;
+    --text: #ededed;
+    --text-muted: #a0a0a0;
+    --accent: #ededed;
+    --accent-text: #0a0a0a;
+    --danger: #f97066;
+    --status-met: #0f825e;
+    --status-developing: #cd9219;
+    --status-review: #3587d3;
+    --status-limited: #6e6e6e;
+    --status-none: #3a3a3a;
+    --flag: #cd9219;
+    --fake-banner-text: #e0b25a;
   }
 }

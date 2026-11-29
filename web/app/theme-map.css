@@ -3,6 +3,7 @@
  * Only references here, no values. Do not change this file to restyle the app: change theme.css.
  */
 @theme inline {
+  --color-page: var(--page);
   --color-surface: var(--surface);
   --color-muted: var(--surface-muted);
   --color-line: var(--border);

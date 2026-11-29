@@ -11,6 +11,7 @@ type Mode = "unknown" | "fake" | "real" | "failed";
 // The banner shows unless the server confirms that real readers are active.
 export default function FakeBanner() {
   const [mode, setMode] = useState<Mode>("unknown");
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     api
       .get<Schemas["SystemOut"]>("/api/system")
@@ -18,10 +19,18 @@ export default function FakeBanner() {
       .catch(() => setMode("failed"));
   }, []);
   if (mode === "real") return null;
+  const text = mode === "failed" ? `${FAKE_BANNER_TEXT} ${CHECK_FAILED_TEXT}` : FAKE_BANNER_TEXT;
+  // One line of amber text in the top bar. It may be cut short on a phone: a tap shows all of it.
   return (
-    <div role="status" data-testid="fake-banner" className="bg-fake-banner px-4 py-2 text-center text-sm font-medium text-fake-banner-ink">
-      {FAKE_BANNER_TEXT}
-      {mode === "failed" && <> {CHECK_FAILED_TEXT}</>}
-    </div>
+    <button
+      type="button"
+      data-testid="fake-banner"
+      title={text}
+      aria-expanded={open}
+      onClick={() => setOpen((o) => !o)}
+      className={`touch-min min-w-0 basis-full cursor-pointer py-1 text-left text-sm text-fake-banner-ink md:basis-0 md:flex-1 md:text-right ${open ? "" : "truncate"}`}
+    >
+      {text}
+    </button>
   );
 }

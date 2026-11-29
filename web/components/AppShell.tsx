@@ -63,27 +63,29 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const showNav = me && !isPublic;
   return (
     <MeContext.Provider value={{ me, setMe }}>
-      <FakeBanner />
-      {showNav && (
-        <header className="border-b border-line bg-muted">
-          <nav aria-label="Main" className="mx-auto flex max-w-page flex-wrap items-center gap-x-2 px-4">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="inline-flex touch-min items-center px-2 text-ink underline-offset-4 hover:underline">
-                {n.label}
-              </Link>
-            ))}
-            <button type="button" onClick={signOut} className="btn-quiet ml-auto">
-              Sign out
-            </button>
-          </nav>
-        </header>
-      )}
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-4 px-4">
+          {showNav && (
+            <nav aria-label="Main" className="flex flex-wrap items-center gap-x-2">
+              {NAV.map((n) => (
+                <Link key={n.href} href={n.href} className="inline-flex touch-min items-center px-2 font-medium text-ink underline-offset-4 hover:underline">
+                  {n.label}
+                </Link>
+              ))}
+              <button type="button" onClick={signOut} className="btn-quiet">
+                Sign out
+              </button>
+            </nav>
+          )}
+          <FakeBanner />
+        </div>
+      </header>
       {signOutError && (
         <p role="alert" className="px-4 py-2 text-center text-danger">
           {signOutError}
         </p>
       )}
-      <main className="mx-auto max-w-page px-4 py-6">
+      <main className="mx-auto max-w-page px-4 py-6 sm:py-8">
         {failed && !me && !isPublic ? (
           <div role="alert" className="flex flex-col items-start gap-3">
             <p className="text-danger">Could not reach the server. Try again.</p>
