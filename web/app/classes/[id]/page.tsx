@@ -167,6 +167,7 @@ export default function ClassPage({ params }: { params: Promise<{ id: string }> 
         <Link href="/" className="link">All classes</Link>
         <h1 className="text-xl font-semibold">{cls.name}</h1>
         <p className="text-ink-muted">{cls.subject}</p>
+        <Link href={`/classes/${id}/dashboard`} className="btn mt-2 w-fit">Class dashboard</Link>
       </div>
       <Tests classId={id} />
       <Roster classId={id} />

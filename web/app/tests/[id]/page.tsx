@@ -75,6 +75,9 @@ export default function TestStatusPage({ params }: { params: Promise<{ id: strin
           </li>
         ))}
       </ol>
+      {test.status === "approved" && (
+        <Link href={`/tests/${test.id}/analysis`} className="link">Question analysis</Link>
+      )}
     </div>
   );
 }
