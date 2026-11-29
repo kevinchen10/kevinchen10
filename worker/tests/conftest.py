@@ -22,6 +22,7 @@ def settings(tmp_path_factory):
     mp.setenv("APP_DATABASE_URL", APP_URL)
     mp.setenv("DATA_DIR", str(tmp_path_factory.mktemp("data")))
     mp.setenv("READER_MODE", "fake")
+    mp.setenv("TASKS_EAGER", "1")
     mp.setenv("JWT_SECRET", "test-secret-test-secret-test-secret-0123456789")
     get_settings.cache_clear()
     yield get_settings()

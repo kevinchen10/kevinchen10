@@ -1,0 +1,92 @@
+"""Background jobs. Each job opens its own row-level-security transaction."""
+from __future__ import annotations
+
+from typing import Any
+from uuid import UUID
+
+import psycopg
+
+from ..auth import new_student_code
+from ..config import get_settings
+from ..db.conn import teacher_tx
+from ..printing.layout import BoxSpec
+from ..printing.render import class_set, render_copy
+from ..storage import get_store
+from .app import celery
+
+
+def run(task: Any, *args: Any) -> Any:
+    """Run a job now (tests) or send it to the queue."""
+    if get_settings().tasks_eager:
+        return task(*args)
+    return task.delay(*args)
+
+
+def _new_copy(conn: psycopg.Connection, test_id: UUID, student_code: str | None, is_key: bool) -> str:
+    """Insert one copy with a globally unique code. Retry on a clash."""
+    for _ in range(20):
+        code = new_student_code()
+        try:
+            with conn.transaction():
+                conn.execute(
+                    "insert into copies (test_id, student_code, copy_code, is_key) values (%s, %s, %s, %s)",
+                    (test_id, student_code, code, is_key),
+                )
+            return code
+        except psycopg.errors.UniqueViolation:
+            continue
+    raise RuntimeError("Could not make a copy code")
+
+
+@celery.task(name="gradeapp.make_print_pdfs")
+def make_print_pdfs(test_id: str, teacher_id: str, extra_copies: int = 3) -> str:
+    """Make the copies rows and the print PDFs. Return the new test status."""
+    tid = UUID(test_id)
+    store = get_store()
+    with teacher_tx(UUID(teacher_id)) as conn:
+        test = conn.execute("select * from tests where id = %s for update", (tid,)).fetchone()
+        if test is None:
+            raise LookupError("Test not found")
+        if test["status"] != "draft":
+            return test["status"]  # already printed
+        boxes = [
+            BoxSpec(
+                id=str(r["id"]),
+                page=r["page"],
+                kind=r["box_type"],
+                rect=(r["x0"], r["y0"], r["x1"], r["y1"]),
+                choices=r["choice_count"],
+                question_label=r["label"],
+            )
+            for r in conn.execute(
+                "select b.*, q.label from template_boxes b join questions q on q.id = b.question_id "
+                "where b.test_id = %s order by q.position, b.page, b.y0",
+                (tid,),
+            )
+        ]
+        students = [
+            r["student_code"]
+            for r in conn.execute(
+                "select student_code from roster where class_id = %s order by name, external_id",
+                (test["class_id"],),
+            )
+        ]
+        master = store.get(test["master_pdf_file"])
+        version = test["version"]
+        rendered: list[bytes] = []
+        key_pdf = b""
+        plan = [(s, False) for s in students] + [(None, False)] * extra_copies + [(None, True)]
+        for student_code, is_key in plan:
+            code = _new_copy(conn, tid, student_code, is_key)
+            pdf = render_copy(master, boxes, test_id, version, code)
+            store.put(f"tests/{test_id}/copies/{code}.pdf", pdf)
+            rendered.append(pdf)
+            if is_key:
+                key_pdf = pdf
+        store.put(f"tests/{test_id}/print/class-set.pdf", class_set(rendered))
+        store.put(f"tests/{test_id}/print/key.pdf", key_pdf)
+        conn.execute(
+            "update tests set status = 'printed', extra_copies_count = %s where id = %s",
+            (extra_copies, tid),
+        )
+    return "printed"

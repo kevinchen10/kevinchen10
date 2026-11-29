@@ -1,0 +1,286 @@
+"""Tests: upload, master pages, layout, printing, new version."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+from uuid import UUID, uuid4
+
+import psycopg
+import pymupdf as fitz
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Response, UploadFile
+from pydantic import BaseModel, Field
+
+from ..db.conn import teacher_tx
+from ..printing.layout import BoxError, safe_area, validate_box
+from ..printing.master import PdfError, make_master
+from ..storage import get_store
+from ..tasks import jobs
+from .deps import current_teacher, tx
+from .routes_classes import _load_class
+
+router = APIRouter()
+
+MAX_UPLOAD = 25 * 1024 * 1024
+TEST_COLS = "id, class_id, title, version, status, page_count, extra_copies_count, created_at"
+PRINTED_MSG = "Test is printed. Make a new version to change it."
+
+
+class TestOut(BaseModel):
+    id: UUID
+    class_id: UUID
+    title: str
+    version: int
+    status: str
+    page_count: int | None
+    extra_copies_count: int
+    created_at: datetime
+
+
+class BoxIn(BaseModel):
+    page: int
+    kind: Literal["mc", "final", "work"]
+    rect: list[float] = Field(min_length=4, max_length=4)
+    choices: int = 5
+
+
+class QuestionIn(BaseModel):
+    label: str
+    group_label: str | None = None
+    type: Literal["mc", "computational"]
+    points: float
+    boxes: list[BoxIn]
+
+
+class LayoutIn(BaseModel):
+    questions: list[QuestionIn]
+
+
+class PrintIn(BaseModel):
+    extra_copies: int = Field(default=3, ge=0, le=50)
+
+
+def _load_test(conn: psycopg.Connection, test_id: UUID) -> dict:
+    """Load a test through row-level security. 404 if it is not this teacher's."""
+    row = conn.execute(f"select {TEST_COLS}, master_pdf_file, source_pdf_file from tests where id = %s", (test_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Test not found")
+    return row
+
+
+def _public(row: dict) -> dict:
+    return {k: v for k, v in row.items() if k not in ("master_pdf_file", "source_pdf_file")}
+
+
+def _page_sizes(master: bytes) -> list[tuple[float, float]]:
+    with fitz.open(stream=master, filetype="pdf") as doc:
+        return [(p.rect.width, p.rect.height) for p in doc]
+
+
+@router.post("/api/classes/{class_id}/tests", response_model=TestOut)
+def create_test(class_id: UUID, title: str = Form(...), file: UploadFile = File(...), conn=Depends(tx)):
+    _load_class(conn, class_id)
+    if not title.strip():
+        raise HTTPException(status_code=422, detail="Title is required")
+    data = file.file.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(status_code=413, detail="File is larger than 25 MB")
+    try:
+        master = make_master(data)
+    except PdfError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    page_count = len(_page_sizes(master))
+    test_id = uuid4()
+    store = get_store()
+    src_key, master_key = f"tests/{test_id}/source.pdf", f"tests/{test_id}/master.pdf"
+    store.put(src_key, data)
+    store.put(master_key, master)
+    row = conn.execute(
+        "insert into tests (id, class_id, title, source_pdf_file, master_pdf_file, page_count) "
+        f"values (%s, %s, %s, %s, %s, %s) returning {TEST_COLS}",
+        (test_id, class_id, title.strip(), src_key, master_key, page_count),
+    ).fetchone()
+    return row
+
+
+@router.get("/api/classes/{class_id}/tests", response_model=list[TestOut])
+def list_tests(class_id: UUID, conn=Depends(tx)):
+    _load_class(conn, class_id)
+    return conn.execute(
+        f"select {TEST_COLS} from tests where class_id = %s order by created_at desc", (class_id,)
+    ).fetchall()
+
+
+@router.get("/api/tests/{test_id}", response_model=TestOut)
+def get_test(test_id: UUID, conn=Depends(tx)):
+    return _public(_load_test(conn, test_id))
+
+
+@router.get("/api/tests/{test_id}/pages/{n}.png")
+def get_page_image(test_id: UUID, n: int, conn=Depends(tx)):
+    test = _load_test(conn, test_id)
+    if n < 1 or n > (test["page_count"] or 0):
+        raise HTTPException(status_code=404, detail="Page not found")
+    with fitz.open(stream=get_store().get(test["master_pdf_file"]), filetype="pdf") as doc:
+        png = doc[n - 1].get_pixmap(dpi=100).tobytes("png")
+    return Response(content=png, media_type="image/png")
+
+
+def _layout_out(conn: psycopg.Connection, test: dict) -> dict:
+    sizes = _page_sizes(get_store().get(test["master_pdf_file"]))
+    boxes: dict[UUID, list[dict]] = {}
+    for b in conn.execute("select * from template_boxes where test_id = %s order by page, y0, x0", (test["id"],)):
+        boxes.setdefault(b["question_id"], []).append(
+            {"page": b["page"], "kind": b["box_type"], "rect": [b["x0"], b["y0"], b["x1"], b["y1"]],
+             "choices": b["choice_count"]}
+        )
+    questions = [
+        {"id": q["id"], "label": q["label"], "group_label": q["group_label"], "type": q["type"],
+         "points": float(q["points"]), "boxes": boxes.get(q["id"], [])}
+        for q in conn.execute("select * from questions where test_id = %s order by position", (test["id"],))
+    ]
+    pages = [
+        {"page": i + 1, "width": w, "height": h, "safe_area": list(safe_area(w, h))}
+        for i, (w, h) in enumerate(sizes)
+    ]
+    return {"status": test["status"], "pages": pages, "questions": questions}
+
+
+@router.get("/api/tests/{test_id}/layout")
+def get_layout(test_id: UUID, conn=Depends(tx)):
+    return _layout_out(conn, _load_test(conn, test_id))
+
+
+def _intersects(a: list[float], b: list[float]) -> bool:
+    """True if the areas overlap. Touching edges do not count."""
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _check_layout(body: LayoutIn, sizes: list[tuple[float, float]]) -> None:
+    def bad(msg: str):
+        raise HTTPException(status_code=422, detail=msg)
+
+    placed: dict[int, list[tuple[str, list[float]]]] = {}
+    for q in body.questions:
+        if not q.label.strip():
+            bad("Each question needs a label")
+        if not q.points > 0:
+            bad(f"Question {q.label}: points must be more than 0")
+        kinds = [b.kind for b in q.boxes]
+        if q.type == "mc":
+            if kinds != ["mc"]:
+                bad(f"Question {q.label}: a multiple-choice question needs exactly 1 choice box")
+        else:
+            if kinds.count("final") != 1 or kinds.count("work") > 1 or kinds.count("mc") > 0:
+                bad(f"Question {q.label}: needs exactly 1 final-answer box and at most 1 work box")
+        for b in q.boxes:
+            if b.page < 1 or b.page > len(sizes):
+                bad(f"Question {q.label}: page {b.page} does not exist")
+            if b.kind == "mc" and not 2 <= b.choices <= 10:
+                bad(f"Question {q.label}: choices must be from 2 to 10")
+            w, h = sizes[b.page - 1]
+            try:
+                validate_box(tuple(b.rect), w, h)  # type: ignore[arg-type]
+            except BoxError as e:
+                bad(f"Question {q.label}: {e}")
+            for other_label, other in placed.get(b.page, []):
+                if _intersects(b.rect, other):
+                    bad(f"Question {q.label}: a box overlaps a box of question {other_label}")
+            placed.setdefault(b.page, []).append((q.label, b.rect))
+
+
+@router.put("/api/tests/{test_id}/layout")
+def put_layout(test_id: UUID, body: LayoutIn, conn=Depends(tx)):
+    test = _load_test(conn, test_id)
+    if test["status"] != "draft":
+        raise HTTPException(status_code=409, detail=PRINTED_MSG)
+    _check_layout(body, _page_sizes(get_store().get(test["master_pdf_file"])))
+    conn.execute("delete from questions where test_id = %s", (test_id,))  # boxes and parts cascade
+    for pos, q in enumerate(body.questions):
+        qid = conn.execute(
+            "insert into questions (test_id, label, group_label, position, type, points) "
+            "values (%s, %s, %s, %s, %s, %s) returning id",
+            (test_id, q.label.strip(), q.group_label, pos, q.type, q.points),
+        ).fetchone()["id"]
+        # R4: one default rubric part with all the points and no skill.
+        conn.execute(
+            "insert into rubric_parts (question_id, name, points, position) values (%s, 'Answer', %s, 0)",
+            (qid, q.points),
+        )
+        for b in q.boxes:
+            conn.execute(
+                "insert into template_boxes (test_id, page, box_type, x0, y0, x1, y1, question_id, choice_count) "
+                "values (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (test_id, b.page, b.kind, *b.rect, qid, b.choices),
+            )
+    return _layout_out(conn, test)
+
+
+@router.post("/api/tests/{test_id}/print")
+def print_test(
+    test_id: UUID,
+    body: PrintIn = Body(default_factory=PrintIn),
+    teacher_id: UUID = Depends(current_teacher),
+    conn=Depends(tx),
+):
+    test = _load_test(conn, test_id)
+    if test["status"] != "draft":
+        raise HTTPException(status_code=409, detail=PRINTED_MSG)
+    jobs.run(jobs.make_print_pdfs, str(test_id), str(teacher_id), body.extra_copies)
+    return {"status": "printed" if jobs_done(test_id, teacher_id) else "printing"}
+
+
+def jobs_done(test_id: UUID, teacher_id: UUID) -> bool:
+    with teacher_tx(teacher_id) as c:
+        row = c.execute("select status from tests where id = %s", (test_id,)).fetchone()
+    return bool(row and row["status"] == "printed")
+
+
+def _print_file(conn: psycopg.Connection, test_id: UUID, name: str) -> Response:
+    test = _load_test(conn, test_id)
+    key = f"tests/{test_id}/print/{name}.pdf"
+    store = get_store()
+    if test["status"] == "draft" or not store.exists(key):
+        raise HTTPException(status_code=404, detail="Print file is not ready")
+    return Response(content=store.get(key), media_type="application/pdf")
+
+
+@router.get("/api/tests/{test_id}/print/class-set.pdf")
+def get_class_set(test_id: UUID, conn=Depends(tx)):
+    return _print_file(conn, test_id, "class-set")
+
+
+@router.get("/api/tests/{test_id}/print/key.pdf")
+def get_key_pdf(test_id: UUID, conn=Depends(tx)):
+    return _print_file(conn, test_id, "key")
+
+
+@router.post("/api/tests/{test_id}/new-version", response_model=TestOut)
+def new_version(test_id: UUID, conn=Depends(tx)):
+    old = _load_test(conn, test_id)
+    store = get_store()
+    new_id = uuid4()
+    src_key, master_key = f"tests/{new_id}/source.pdf", f"tests/{new_id}/master.pdf"
+    store.put(src_key, store.get(old["source_pdf_file"]))
+    store.put(master_key, store.get(old["master_pdf_file"]))
+    row = conn.execute(
+        "insert into tests (id, class_id, title, version, source_pdf_file, master_pdf_file, page_count) "
+        f"values (%s, %s, %s, %s, %s, %s, %s) returning {TEST_COLS}",
+        (new_id, old["class_id"], old["title"], old["version"] + 1, src_key, master_key, old["page_count"]),
+    ).fetchone()
+    for q in conn.execute("select * from questions where test_id = %s order by position", (test_id,)).fetchall():
+        new_q = conn.execute(
+            "insert into questions (test_id, label, group_label, position, type, points) "
+            "values (%s, %s, %s, %s, %s, %s) returning id",
+            (new_id, q["label"], q["group_label"], q["position"], q["type"], q["points"]),
+        ).fetchone()["id"]
+        conn.execute(
+            "insert into rubric_parts (question_id, name, points, skill_id, position, kind) "
+            "select %s, name, points, skill_id, position, kind from rubric_parts where question_id = %s",
+            (new_q, q["id"]),
+        )
+        conn.execute(
+            "insert into template_boxes (test_id, page, box_type, x0, y0, x1, y1, question_id, choice_count) "
+            "select %s, page, box_type, x0, y0, x1, y1, %s, choice_count from template_boxes where question_id = %s",
+            (new_id, new_q, q["id"]),
+        )
+    return row

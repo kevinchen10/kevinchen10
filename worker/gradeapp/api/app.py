@@ -4,9 +4,9 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from ..config import get_settings
-from . import routes_auth, routes_classes
+from . import routes_auth, routes_classes, routes_tests
 
-ROUTERS = [routes_auth.router, routes_classes.router]  # add new routers here
+ROUTERS = [routes_auth.router, routes_classes.router, routes_tests.router]  # add new routers here
 
 
 def create_app() -> FastAPI:
