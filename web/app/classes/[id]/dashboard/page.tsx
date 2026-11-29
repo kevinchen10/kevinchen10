@@ -24,11 +24,12 @@ import { useLoad } from "@/lib/useLoad";
 
 type Cls = Schemas["ClassOut"];
 
-function Distributions({ tests }: { tests: TestRow[] }) {
-  const approved = tests.filter((t) => t.status === "approved");
+function Distributions({ tests, testIds }: { tests: TestRow[]; testIds: string }) {
+  // The Assessment filter decides which tests can be shown here.
+  const approved = tests.filter((t) => t.status === "approved" && (!testIds || testIds.split(",").includes(t.id)));
   const latest = [...approved].sort((a, b) => (b.given_on ?? "").localeCompare(a.given_on ?? ""))[0];
   const [pick, setPick] = useState("");
-  const id = pick || latest?.id || "";
+  const id = approved.some((t) => t.id === pick) ? pick : latest?.id || "";
   const { data, error, loading } = useLoad<Distribution>(id ? `/api/tests/${id}/dashboard/distribution` : null);
   return (
     <section aria-labelledby="dist-h" className="flex flex-col gap-3">
@@ -93,7 +94,7 @@ export default function ClassDashboard({ params }: { params: Promise<{ id: strin
           ))}
         </ul>
       </section>
-      <Distributions tests={testRows} />
+      <Distributions tests={testRows} testIds={f.testIds} />
     </div>
   );
 }

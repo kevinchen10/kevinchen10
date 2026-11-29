@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import random
+import sys
 from dataclasses import dataclass
 from typing import Callable
 from uuid import UUID
@@ -112,8 +113,9 @@ def _question_pdf(test: data.T) -> bytes:
 # ---- one test, from upload to ready -------------------------------------------------------------
 
 class _Demo:
-    def __init__(self, say: Callable[[str], None]):
+    def __init__(self, say: Callable[[str], None], email: str = EMAIL):
         self.say = say
+        self.email = email
         self.client = TestClient(create_app())
         self.class_id: UUID
         self.teacher_id: UUID
@@ -127,7 +129,7 @@ class _Demo:
     # -- class
     def make_class(self) -> None:
         c = self.client
-        me = _ok(c.post("/api/auth/signup", json={"email": EMAIL, "password": PASSWORD, "display_name": "Demo Teacher"}), "sign up")
+        me = _ok(c.post("/api/auth/signup", json={"email": self.email, "password": PASSWORD, "display_name": "Demo Teacher"}), "sign up")
         self.teacher_id = UUID(me["id"])
         cls = _ok(c.post("/api/classes", json={"name": data.CLASS_NAME, "subject": data.SUBJECT}), "class")
         self.class_id = UUID(cls["id"])
@@ -275,13 +277,13 @@ class _Demo:
         _ok(self.client.post(f"/api/tests/{self.test_ids[ti]}/approve"), "approve")
 
 
-def seed(reset: bool = True, say: Callable[[str], None] = lambda _msg: None) -> DemoInfo:
-    """Make the demo class. With reset, an earlier demo teacher is removed first."""
+def seed(reset: bool = True, say: Callable[[str], None] = lambda _msg: None, email: str = EMAIL) -> DemoInfo:
+    """Make the demo class for one teacher email. With reset, an earlier teacher with that email is removed first."""
     if get_settings().reader_mode != "fake":
         raise RuntimeError("The demo needs READER_MODE=fake.")
     if reset:
-        _reset(EMAIL)
-    d = _Demo(say)
+        _reset(email)
+    d = _Demo(say, email)
     d.make_class()
     for ti in range(len(data.TESTS)):
         say(f"Test {ti + 1}: {data.TESTS[ti].title}")
@@ -291,7 +293,7 @@ def seed(reset: bool = True, say: Callable[[str], None] = lambda _msg: None) -> 
         if ti < 2:  # tests 1 and 2 are reviewed and approved; test 3 stays in review
             d.review_all(ti)
             d.approve(ti)
-    return DemoInfo(EMAIL, PASSWORD, d.class_id, [UUID(t) for t in d.test_ids])
+    return DemoInfo(email, PASSWORD, d.class_id, [UUID(t) for t in d.test_ids])
 
 
 def main() -> None:
@@ -301,7 +303,8 @@ def main() -> None:
     from gradeapp.db.migrate import apply_migrations
 
     apply_migrations(get_settings().admin_database_url)
-    info = seed(reset=True, say=print)
+    # An optional email lets a test make its own teacher: python -m gradeapp.devtools.demo EMAIL
+    info = seed(reset=True, say=print, email=sys.argv[1] if len(sys.argv) > 1 else EMAIL)
     print("\nDemo class ready.")
     print(f"  Sign in with: {info.teacher_email}")
     print(f"  Password:     {info.password}")

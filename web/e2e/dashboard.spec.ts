@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { seedTeacher } from "./seed";
 
 const CLASS_NAME = "Algebra 1 — Period 3";
-const DEMO = { email: "demo@example.com", password: "demo-password" };
 const SIGN = "Sign error when distributing a negative";
 const NO_SCROLL = "page scrolls sideways";
 
@@ -24,26 +25,39 @@ async function touchTargetsOk(page: Page) {
   expect(small, "touch targets under 44px").toEqual([]);
 }
 
-// The demo class (24 students, 3 tests) takes about 4 minutes to seed. Seed it only when it is not there.
-async function demoClassId(page: Page): Promise<string> {
-  const login = () => page.request.post("/api/auth/login", { data: DEMO });
-  const find = async () => {
-    if ((await login()).status() !== 200) return null;
-    const list = (await (await page.request.get("/api/classes")).json()) as { id: string; name: string }[];
-    return list.find((c) => c.name === CLASS_NAME)?.id ?? null;
-  };
-  const have = await find();
-  if (have) return have;
+// Each run seeds its own demo class for its own teacher (about 4 minutes), once for both viewports.
+// Nothing left over from an earlier run or a manual `make demo` is used.
+const DEMO_PASSWORD = "demo-password";
+const stateFile = join(tmpdir(), `gradeapp-dashboard-demo-${process.ppid}.json`);
+let demo: { email: string; classId: string } | null = null;
+
+test.beforeAll(async ({ playwright }) => {
+  test.setTimeout(700_000);
+  if (existsSync(stateFile)) {
+    const saved = JSON.parse(readFileSync(stateFile, "utf8")) as { email: string; classId: string; startedAt: number };
+    if (Date.now() - saved.startedAt < 3_600_000) {
+      demo = saved;
+      return;
+    }
+  }
+  const email = `demo-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
   const worker = join(__dirname, "..", "..", "worker");
-  execFileSync(join(worker, ".venv", "bin", "python"), ["-m", "gradeapp.devtools.demo"], {
+  execFileSync(join(worker, ".venv", "bin", "python"), ["-m", "gradeapp.devtools.demo", email], {
     cwd: worker,
     env: { ...process.env, TASKS_EAGER: "1", READER_MODE: "fake", PYTHONWARNINGS: "ignore" },
-    timeout: 540_000,
+    timeout: 600_000,
+    stdio: "ignore",
   });
-  const made = await find();
-  if (!made) throw new Error("The demo class was not created");
-  return made;
-}
+  const api = await playwright.request.newContext({ baseURL: "http://localhost:3000" });
+  const login = await api.post("/api/auth/login", { data: { email, password: DEMO_PASSWORD } });
+  if (!login.ok()) throw new Error("Could not sign in to the demo teacher");
+  const list = (await (await api.get("/api/classes")).json()) as { id: string; name: string }[];
+  await api.dispose();
+  const found = list.find((c) => c.name === CLASS_NAME);
+  if (!found) throw new Error("The demo class was not created");
+  demo = { email, classId: found.id };
+  writeFileSync(stateFile, JSON.stringify({ ...demo, startedAt: Date.now() }));
+});
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto("/login");
@@ -55,10 +69,8 @@ async function signIn(page: Page, email: string, password: string) {
 
 test("dashboard: skill, matrix, errors, growth, drill-down to answers, student, question analysis", async ({ page }) => {
   test.setTimeout(120_000);
-  // The first run seeds the demo class (about 4 minutes); later runs reuse it.
-  if (!(await page.request.post("/api/auth/login", { data: DEMO })).ok()) test.setTimeout(700_000);
-  const classId = await demoClassId(page);
-  await signIn(page, DEMO.email, DEMO.password);
+  const { email, classId } = demo!;
+  await signIn(page, email, DEMO_PASSWORD);
 
   await page.goto(`/classes/${classId}/dashboard`);
   await expect(page.getByRole("heading", { name: "Class dashboard" })).toBeVisible();
@@ -74,6 +86,7 @@ test("dashboard: skill, matrix, errors, growth, drill-down to answers, student, 
   const row = page.getByTestId("skill-row").filter({ hasText: "Distributing a negative" });
   await expect(row).toContainText(/\d+ of \d+ with sufficient evidence meet the target/);
   await expect(row).toContainText(/\d+ absent|was absent/);
+  await expect(row.getByTestId("skill-counts")).toHaveText(/^Met \d+ · Developing \d+ · Review \d+ · Limited evidence \d+ · No evidence \d+ · Absent \d+$/);
   await expect(row.getByRole("img")).toHaveAccessibleName(/Met \d+, Developing \d+, Review \d+/);
   await noSideScroll(page);
   await touchTargetsOk(page);
@@ -107,6 +120,13 @@ test("dashboard: skill, matrix, errors, growth, drill-down to answers, student, 
   // Score distribution: last, median and quartiles as text.
   await expect(page.getByTestId("distribution")).toContainText(/Median \d/);
   await expect(page.getByTestId("distribution")).toContainText(/Quartiles/);
+
+  // The Assessment filter reaches the score distribution too.
+  await page.getByRole("combobox", { name: /^Assessment/ }).selectOption({ label: "Unit 4 Quiz: Rates and Negatives" });
+  await expect(page.getByTestId("distribution").getByText("Unit 4 Quiz: Rates and Negatives")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: /^Test/ }).locator("option")).toHaveCount(1);
+  await page.getByRole("combobox", { name: /^Assessment/ }).selectOption({ label: "All assessments" });
+  await expect(page.getByRole("combobox", { name: /^Test/ }).locator("option")).toHaveCount(2);
 
   // Filter by skill: one row left.
   await page.getByRole("combobox", { name: /^Skill/ }).selectOption({ label: "Fractions" });
@@ -148,12 +168,19 @@ test("dashboard: skill, matrix, errors, growth, drill-down to answers, student, 
   await expect(q).toContainText(/\d+ responses?/);
   const q1 = page.getByTestId("question-card").filter({ hasText: "Question 1" });
   await expect(q1.getByTestId("choice-bar").first()).toContainText(/\d/);
-  await q.getByRole("button", { name: "Flag for review" }).click();
-  await expect(q.getByTestId("flag-state")).toHaveText("Flagged for review");
-  await page.reload();
-  await expect(page.getByTestId("question-card").first().getByTestId("flag-state")).toHaveText("Flagged for review");
-  await page.getByTestId("question-card").first().getByRole("button", { name: "Remove flag" }).click();
-  await expect(page.getByTestId("question-card").first().getByTestId("flag-state")).toHaveText("Not flagged");
+  // The flag is shared by both viewports: put it back whatever happens.
+  const testId = page.url().match(/tests\/([^/]+)\/analysis/)![1];
+  try {
+    await q.getByRole("button", { name: "Flag for review" }).click();
+    await expect(q.getByTestId("flag-state")).toHaveText("Flagged for review");
+    await page.reload();
+    await expect(page.getByTestId("question-card").first().getByTestId("flag-state")).toHaveText("Flagged for review");
+    await page.getByTestId("question-card").first().getByRole("button", { name: "Remove flag" }).click();
+    await expect(page.getByTestId("question-card").first().getByTestId("flag-state")).toHaveText("Not flagged");
+  } finally {
+    const stats = (await (await page.request.get(`/api/tests/${testId}/dashboard/questions`)).json()) as { question_id: string; flagged: boolean }[];
+    for (const st of stats.filter((x) => x.flagged)) await page.request.post(`/api/questions/${st.question_id}/flag`, { data: { flagged: false } });
+  }
   await noSideScroll(page);
   await touchTargetsOk(page);
 });

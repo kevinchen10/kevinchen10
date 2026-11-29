@@ -105,6 +105,15 @@ def test_reasoning_vs_execution_only_when_tagged():
     assert student_profile(rows_for("a", 3, 1), ["a"], 80, 3).reasoning_vs_execution is None
 
 
+def test_reasoning_vs_execution_needs_both_kinds():
+    only_reasoning = [r("a", "q1", "t1", D1, 1, 2, kind="reasoning"), r("a", "q3", "t1", D1, 5, 5)]
+    assert student_profile(only_reasoning, ["a"], 80, 3).reasoning_vs_execution is None
+    only_execution = [r("a", "q2", "t1", D1, 3, 4, kind="execution")]
+    assert student_profile(only_execution, ["a"], 80, 3).reasoning_vs_execution is None
+    zero_possible = [r("a", "q1", "t1", D1, 0, 0, kind="reasoning"), r("a", "q2", "t1", D1, 3, 4, kind="execution")]
+    assert student_profile(zero_possible, ["a"], 80, 3).reasoning_vs_execution is None
+
+
 def test_evidence_and_overall_count_all_rows_including_skill_less():
     rows = rows_for("a", 3, 1) + [r(None, "x", "t2", D2, 2, 3)]
     p = student_profile(rows, ["a"], 80, 3)

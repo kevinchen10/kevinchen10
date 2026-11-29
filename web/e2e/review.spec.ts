@@ -57,14 +57,15 @@ test("review: reading check, error label, accept all, approve, export, gate and 
   // Export before approval is refused.
   expect((await page.request.get(`/api/tests/${seed.test_id}/export.csv`)).status()).toBe(409);
 
-  // The seed has no random reader errors: exactly one reading check (Q3 does not parse).
+  // The seed has no random reader errors: two reading checks, in one group (Q3 does not parse, twice).
   await page.goto(`/tests/${seed.test_id}/review`);
   await expect(page.getByRole("heading", { name: "Review" })).toBeVisible();
-  const tabReading = page.getByRole("tab", { name: /^Reading check \(1\)$/ });
+  const tabReading = page.getByRole("tab", { name: /^Reading check \(2\)$/ });
   await expect(tabReading).toBeVisible();
   await tabReading.click();
   const card = page.getByTestId("review-card");
   await expect(card).toHaveCount(1);
+  await expect(card).toContainText("item 1 of 2");
   await expect(card.getByRole("img", { name: /answer crop/i }).first()).toBeVisible();
   await expect(card.getByTestId("reading-1")).toBeVisible();
   await expect(card.getByTestId("reading-2")).toBeVisible();
@@ -77,19 +78,23 @@ test("review: reading check, error label, accept all, approve, export, gate and 
   await expect(bar.getByRole("button", { name: "Use reading 1" })).toBeVisible();
   await noSideScroll(page);
   await touchTargetsOk(page);
-  // Text typed for one item is not carried to another: type, go Next, come back, the field is empty.
-  const pickBefore = page.getByLabel(/^Group \(/);
-  const readingGroup = await pickBefore.inputValue();
-  await page.getByRole("tab", { name: /^All \(/ }).click();
-  await pickBefore.selectOption(readingGroup);
-  await page.getByTestId("review-card").getByLabel("Type the answer").fill("not this one");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(pickBefore).not.toHaveValue(readingGroup);
-  await pickBefore.selectOption(readingGroup);
-  await expect(page.getByTestId("review-card").getByLabel("Type the answer")).toHaveValue("");
-  await expect(page.getByRole("button", { name: "Use typed answer" })).toBeDisabled();
-  await page.getByRole("tab", { name: /^Reading check \(1\)$/ }).click();
-  await page.getByTestId("review-card").getByLabel("Type the answer").fill(String.raw`\frac{9}{2}`);
+
+  // Text typed for one item is not carried to the next item of the same group.
+  await card.getByLabel("Type the answer").fill("not this one");
+  await expect(bar.getByRole("button", { name: "Use typed answer" })).toBeEnabled();
+  await bar.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(card).toContainText("item 2 of 2");
+  await expect(card.getByLabel("Type the answer")).toHaveValue("");
+  await expect(bar.getByRole("button", { name: "Use typed answer" })).toBeDisabled();
+
+  // Save item 2, then item 1 is what is left.
+  await card.getByLabel("Type the answer").fill(String.raw`\frac{9}{2}`);
+  await bar.getByRole("button", { name: "Use typed answer" }).click();
+  await expect(page.getByTestId("review-status")).toContainText("Reading saved");
+  await expect(page.getByRole("tab", { name: /^Reading check \(1\)$/ })).toBeVisible();
+  await expect(card).toContainText("item 1 of 1");
+  await expect(card.getByLabel("Type the answer")).toHaveValue("");
+  await card.getByLabel("Type the answer").fill(String.raw`\frac{9}{2}`);
   await bar.getByRole("button", { name: "Use typed answer" }).click();
   await expect(page.getByTestId("review-status")).toContainText("Reading saved");
   await expect(page.getByRole("tab", { name: /^Reading check \(0\)$/ })).toBeVisible();

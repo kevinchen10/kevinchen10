@@ -160,13 +160,14 @@ def student_profile(rows: Iterable[ScoreRow], skills: list[str], target_pct, evi
             nxt = {"skill_id": low.skill_id, "score_pct": low.latest.score_pct,
                    "questions": sorted(qs.values(), key=lambda d: (order[d["test_id"]], d["question_label"]))}
 
-    rve = None
-    if any(r.part_kind for r in rows):
-        rve = {}
-        for kind in ("reasoning", "execution"):
-            kr = [r for r in rows if r.part_kind == kind]
-            rve[kind] = {"earned": sum((dec(r.earned) for r in kr), Decimal(0)),
-                         "possible": sum((dec(r.possible) for r in kr), Decimal(0))}
+    # Only when the rubric has both kinds with points in them. One kind alone says nothing.
+    rve = {}
+    for kind in ("reasoning", "execution"):
+        kr = [r for r in rows if r.part_kind == kind]
+        rve[kind] = {"earned": sum((dec(r.earned) for r in kr), Decimal(0)),
+                     "possible": sum((dec(r.possible) for r in kr), Decimal(0))}
+    if not all(v["possible"] > 0 for v in rve.values()):
+        rve = None
     return Profile(
         skills=views, strengths=[v.skill_id for v in strong], next_target=nxt, earlier_vs_latest=growth,
         assessment_history=history_only, reasoning_vs_execution=rve,

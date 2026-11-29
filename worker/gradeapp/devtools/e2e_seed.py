@@ -1,7 +1,7 @@
 """Seed one teacher for the browser tests: python -m gradeapp.devtools.e2e_seed EMAIL OUT_DIR
 
 With a third argument "graded" it also uploads the key, answers the rule questions, scans three
-students (two with the same wrong answer, one with an answer that does not parse) and grades.
+students (two with the same wrong answer, two with the same answer that does not parse) and grades.
 
 Everything goes through the public API with a TestClient. It signs up, makes a class with a
 roster, uploads a question PDF, saves the layout and prints. Then it writes two scan PDFs to
@@ -104,6 +104,26 @@ def _grade_world(c: TestClient, tid: str, skill_id: str, scans: list[bytes]) -> 
         raise RuntimeError(f"The batch is '{graded['status']}', not graded")
 
 
+def _group_reading_checks(test_id: str) -> None:
+    """Put the open reading checks of question 3 into one answer group.
+
+    The app gives a reading check no group, so each would be its own card. A browser test needs two
+    reading checks in one group (it checks what carries over from one item to the next), and the
+    teacher flow cannot make that. Fixture only, written with the owner connection.
+    """
+    from gradeapp.db.conn import admin_tx
+
+    with admin_tx() as c:
+        q = c.execute("select id, teacher_id from questions where test_id = %s and label = '3'", (test_id,)).fetchone()
+        gid = c.execute(
+            "insert into answer_groups (teacher_id, question_id, standard_form_key, is_correct) "
+            "values (%s, %s, 'not-readable||', false) returning id",
+            (q["teacher_id"], q["id"]),
+        ).fetchone()["id"]
+        c.execute("update answers set group_id = %s where question_id = %s and status = 'reading_check'", (gid, q["id"]))
+        c.execute("update answer_groups set size = (select count(*) from answers where group_id = %s) where id = %s", (gid, gid))
+
+
 def main(email: str, out: Path, graded: bool = False) -> dict:
     os.environ.setdefault("READER_MODE", "fake")
     os.environ["TASKS_EAGER"] = "1"
@@ -163,8 +183,9 @@ def main(email: str, out: Path, graded: bool = False) -> dict:
 
         key_scan = (out / "key.pdf").read_bytes()
         _ok(c.post(f"/api/tests/{tid}/key-scan", files={"file": ("key.pdf", key_scan, "application/pdf")}), "key scan")
-        _grade_world(c, tid, skill["id"], [mine(NAMES[0], "B", "x=6"), mine(NAMES[1], "A", "x=0"),
+        _grade_world(c, tid, skill["id"], [mine(NAMES[0], "B", "x=6"), mine(NAMES[1], "A", "x=0", r"\frac{1}{"),
                                            mine(NAMES[2], "B", "x=0", r"\frac{1}{")])
+        _group_reading_checks(tid)
         return {"test_id": tid, "class_id": cls["id"], "email": email, "password": PASSWORD}
     scans = [synth.scanify(fill(by_student[roster[NAMES[0]]], student("B", "x=6")), 11, deflate=False),
              synth.scanify(fill(by_student[roster[NAMES[1]]], student("A", "x=0")), 12, deflate=False),

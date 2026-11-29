@@ -42,6 +42,9 @@ export default function SkillOverview({ overview, classId, qs }: { overview: Ove
               {s.name}
             </Link>
             <Bar s={s} />
+            <p data-testid="skill-counts">
+              {[...PARTS.map((p) => `${STATUS_WORD[p.shown]} ${s[p.key]}`), `${STATUS_WORD.absent} ${s.absent}`].join(" \u00b7 ")}
+            </p>
             <p>{overview.target_set ? s.sentence : `${s.sufficient} students have enough evidence; ${s.absent} absent.`}</p>
             <p className="text-sm text-ink-muted">{`Out of ${s.roster} students. Absent: ${s.absent}.`}</p>
           </li>

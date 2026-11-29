@@ -10,12 +10,12 @@ function Choices({ counts, total }: { counts: Record<string, number>; total: num
   return (
     <ul className="flex flex-col gap-1" aria-label="Answer choices">
       {Object.entries(counts).map(([k, v]) => (
-        <li key={k} data-testid="choice-bar" className="grid grid-cols-[4rem_1fr_6rem] items-center gap-2">
-          <span>{k === "blank" ? "No answer" : k}</span>
-          <span className="h-3 rounded-sm bg-muted">
+        <li key={k} data-testid="choice-bar" className="flex items-center gap-2">
+          <span className="w-16 shrink-0">{k === "blank" ? "No answer" : k}</span>
+          <span className="h-3 flex-1 rounded-sm bg-muted">
             <span className="block h-3 rounded-sm bg-accent" style={{ width: `${total ? (100 * v) / total : 0}%` }} />
           </span>
-          <span>{`${v} ${v === 1 ? "student" : "students"}`}</span>
+          <span className="w-24 shrink-0">{`${v} ${v === 1 ? "student" : "students"}`}</span>
         </li>
       ))}
     </ul>
