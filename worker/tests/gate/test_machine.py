@@ -90,10 +90,17 @@ def test_can_auto():
 
 
 def test_spot_rate():
-    n = sum(is_spot_check(str(uuid.uuid4()), CFG) for _ in range(10_000))
+    # Fixed ids, so the count is the same on every run. (It is 1037 for this range.)
+    n = sum(is_spot_check(str(uuid.UUID(int=i)), CFG) for i in range(10_000))
     assert 900 <= n <= 1100
-    a = str(uuid.uuid4())
+    a = str(uuid.UUID(int=7))
     assert is_spot_check(a, CFG) == is_spot_check(a, CFG)
+
+
+def test_spot_check_fixed_vector():
+    # sha256 of the id text, as a number, modulo the spot rate. Ids 0 to 5 give 6, 2, 2, 2, 8, 0.
+    got = [is_spot_check(str(uuid.UUID(int=i)), CFG) for i in range(6)]
+    assert got == [False, False, False, False, False, True]
 
 
 def test_from_settings(settings):

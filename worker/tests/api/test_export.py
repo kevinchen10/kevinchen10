@@ -315,7 +315,11 @@ def test_discard_keeps_work_that_a_live_batch_feeds(gw):
             "select a.id as answer_id, a.copy_id, tb.id as box, tb.page, p.teacher_id from answers a "
             "join template_boxes tb on tb.question_id = a.question_id "
             "join pages p on p.copy_id = a.copy_id and p.batch_id = %s and p.flag = 'ok' "
-            "where a.question_id = %s and tb.box_type = 'final' limit 1", (gw.batch_id, gw.qid["2"])).fetchone()
+            "where a.question_id = %s and tb.box_type = 'final' "
+            # The test needs an answer that has a score. Some students have none (a reader
+            # disagreement). Without a filter and an order, `limit 1` picks any row.
+            "and exists (select 1 from scores s where s.answer_id = a.id) "
+            "order by a.id limit 1", (gw.batch_id, gw.qid["2"])).fetchone()
         pid = c.execute(
             "insert into pages (teacher_id, batch_id, page_index, copy_id, page_number, flag) "
             "values (%s, %s, 998, %s, %s, 'ok') returning id", (row["teacher_id"], bad, row["copy_id"], row["page"])

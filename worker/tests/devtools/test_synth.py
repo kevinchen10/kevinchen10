@@ -10,6 +10,7 @@ from gradeapp.devtools import synth
 from gradeapp.devtools.synth import FinalAnswer, McAnswer, WorkAnswer
 from gradeapp.printing.layout import BoxSpec, bubble_centers
 from gradeapp.printing.render import render_copy
+from make_fixtures import make_question_pdf
 
 BOXES = [
     BoxSpec("q1", 1, "mc", (100, 200, 300, 230)),
@@ -128,6 +129,7 @@ def test_unknown_box_and_wrong_type(question_pdf):
         synth.fill_copy(_copy(question_pdf), BOXES, {"q1": FinalAnswer("x")})
 
 
+@pytest.mark.real_pdf_deflate
 def test_scanify_page_count_and_markers(question_pdf):
     filled = synth.fill_copy(_copy(question_pdf), BOXES, ANSWERS)
     scan = synth.scanify(filled, seed=1)
@@ -152,14 +154,17 @@ def test_scanify_rotate_180(question_pdf):
     assert c[0] > img.shape[1] / 2 and c[1] > img.shape[0] / 2
 
 
-def test_scanify_deterministic(question_pdf):
-    filled = synth.fill_copy(_copy(question_pdf), BOXES, ANSWERS)
+@pytest.mark.real_pdf_deflate
+def test_scanify_deterministic():
+    one_page = make_question_pdf(pages=1)  # half the scan work; the bytes rule is the same
+    filled = synth.fill_copy(render_copy(one_page, BOXES[:2], "t1", 1, "ABCD2345"), BOXES[:2], {k: ANSWERS[k] for k in ("q1", "q2")})
     first = synth.scanify(filled, seed=5)
     time.sleep(1.1)  # PDF metadata dates must not leak a second boundary into the bytes
     assert synth.scanify(filled, seed=5) == first
-    assert synth.scanify(filled, seed=5) != synth.scanify(filled, seed=6)
+    assert first != synth.scanify(filled, seed=6)
 
 
+@pytest.mark.real_pdf_deflate
 def test_make_batch_drop_and_shuffle(question_pdf):
     copies = [_copy(question_pdf, "AAAA2222"), _copy(question_pdf, "BBBB3333")]
     assert _pages(synth.make_batch(copies, seed=1)) == 4

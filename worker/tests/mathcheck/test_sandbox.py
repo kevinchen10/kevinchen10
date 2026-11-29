@@ -12,12 +12,16 @@ SLOW = ["9^{99}^{99}", "9^{9}^{9}^{9}", "(((9^{100})^{100})^{100})^{100}", r"2^{
 
 @pytest.mark.parametrize("bad", SLOW)
 def test_slow_input_stops_and_helper_restarts(bad, monkeypatch):
-    monkeypatch.setenv("MATH_TIMEOUT_S", "2")
+    # Two calls time out, and the helper restarts between them. With a 1 s limit this takes 2 to
+    # 4 s. With a 2 s limit it took 4 to 6 s, too near the old 5 s bound when the machine was busy.
+    # Without the limit the work would not end for hours.
+    monkeypatch.setenv("MATH_TIMEOUT_S", "1")
     t0 = time.monotonic()
     with pytest.raises(MathParseError):
         standard_form(bad)
     assert readings_agree(bad, bad) is False
-    assert time.monotonic() - t0 < 5
+    elapsed = time.monotonic() - t0
+    assert elapsed < 10, elapsed
     assert standard_form(r"\frac{2}{4}").value == 0.5  # helper works again
 
 

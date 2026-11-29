@@ -22,7 +22,18 @@ WORK = BoxSpec("work", 2, "work", (100, 200, 450, 400))
 BOXES = [MC, FINAL, WORK]
 
 
+_CROPS: dict = {}
+
+
 def crops(question_pdf, answers, seed=5):
+    """The crop PNGs are plain bytes, and the inputs are fixed, so equal answers share one scan."""
+    key = (repr(answers), seed)
+    if key not in _CROPS:
+        _CROPS[key] = _crops(question_pdf, answers, seed)
+    return _CROPS[key]
+
+
+def _crops(question_pdf, answers, seed):
     copy = render_copy(question_pdf, BOXES, "t1", 1, "ABCD2345")
     scan = synth.scanify(synth.fill_copy(copy, BOXES, answers), seed)
     pages = []

@@ -1,8 +1,12 @@
+import hashlib
+import os
 import sys
 import uuid
+from collections import OrderedDict
 from pathlib import Path
 
 import psycopg
+import pymupdf
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
@@ -11,8 +15,100 @@ from make_fixtures import make_question_pdf  # noqa: E402
 
 from gradeapp.config import get_settings  # noqa: E402
 
-ADMIN_URL = "postgresql://gradeapp:gradeapp@localhost:5432/gradeapp_test"
-APP_URL = "postgresql://gradeapp_app:gradeapp_app@localhost:5432/gradeapp_test"
+# Each test process owns one database. `make test` starts several processes (see scripts/test.sh)
+# and gives each its own name in GRADEAPP_TEST_DB, so they cannot drop each other's tables.
+DEFAULT_DB = "gradeapp_test"
+DB_NAME = os.environ.get("GRADEAPP_TEST_DB", DEFAULT_DB)
+ADMIN_URL = f"postgresql://gradeapp:gradeapp@localhost:5432/{DB_NAME}"
+APP_URL = f"postgresql://gradeapp_app:gradeapp_app@localhost:5432/{DB_NAME}"
+
+
+def _ensure_database() -> None:
+    """Create the shard database when it is missing. The owner role has CREATEDB."""
+    if DB_NAME == DEFAULT_DB:
+        return
+    base = f"postgresql://gradeapp:gradeapp@localhost:5432/{DEFAULT_DB}"
+    with psycopg.connect(base, autocommit=True) as c:
+        if not c.execute("select 1 from pg_database where datname = %s", (DB_NAME,)).fetchone():
+            c.execute(f'create database "{DB_NAME}" owner gradeapp')
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _fast_pdf_save():
+    """Save PDFs without the zlib pass. It costs about 1.5 s for each 300 DPI scan page.
+
+    The scan pixels are the same and so is every check on them. Only the file is bigger.
+    Tests that look at the real save path use the `real_pdf_deflate` marker.
+    """
+    orig = pymupdf.Document.tobytes
+
+    def tobytes(self, *args, **kw):
+        if kw.get("deflate"):
+            kw["deflate"] = False
+        return orig(self, *args, **kw)
+
+    pymupdf.Document.tobytes = tobytes
+    yield orig
+    pymupdf.Document.tobytes = orig
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _cheap_password_hash():
+    """Each test teacher signs up with a password. The default argon2 cost is about 70 ms each.
+    A hash made with low cost is checked the same way, so the tests still cover hash and verify."""
+    from argon2 import PasswordHasher
+
+    from gradeapp import auth
+
+    real = auth._hasher
+    auth._hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
+    yield
+    auth._hasher = real
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _scan_cache():
+    """Many tests scan the same copy with the same seed. Keep the last results, keyed by the inputs.
+
+    The output depends only on its inputs, so a hit is the same bytes as a new run.
+    The cache is small because each scan is several MB. Tests with the `real_pdf_deflate`
+    marker skip it and call the real function.
+    """
+    from gradeapp.devtools import synth
+
+    real = synth.scanify
+    cache: OrderedDict = OrderedDict()
+    state = {"on": True}
+
+    def scanify(pdf, seed, *args, **kw):
+        if not state["on"]:
+            return real(pdf, seed, *args, **kw)
+        opts = tuple(sorted((k, repr(sorted(v)) if isinstance(v, (set, frozenset)) else repr(v)) for k, v in kw.items()))
+        key = (hashlib.sha256(pdf).digest(), seed, args, opts)
+        if key in cache:
+            cache.move_to_end(key)
+            return cache[key]
+        out = cache[key] = real(pdf, seed, *args, **kw)
+        if len(cache) > 24:
+            cache.popitem(last=False)
+        return out
+
+    synth.scanify = scanify
+    yield state
+    synth.scanify = real
+
+
+@pytest.fixture(autouse=True)
+def _pdf_deflate(_scan_cache, request, _fast_pdf_save):
+    if request.node.get_closest_marker("real_pdf_deflate"):
+        _scan_cache["on"] = False
+        saved = pymupdf.Document.tobytes
+        pymupdf.Document.tobytes = _fast_pdf_save
+        yield
+        pymupdf.Document.tobytes = saved
+        _scan_cache["on"] = True
+    else:
+        yield
 
 
 @pytest.fixture(scope="session")
@@ -24,6 +120,10 @@ def settings(tmp_path_factory):
     mp.setenv("READER_MODE", "fake")
     mp.setenv("TASKS_EAGER", "1")
     mp.setenv("JWT_SECRET", "test-secret-test-secret-test-secret-0123456789")
+    # The math helper process has a time limit (3 s by default). Under load from several test
+    # processes a normal call can pass it. Only the test environment gets the longer limit;
+    # tests that check the limit set their own value.
+    mp.setenv("MATH_TIMEOUT_S", "10")
     get_settings.cache_clear()
     yield get_settings()
     get_settings.cache_clear()
@@ -35,12 +135,18 @@ def db(settings):
     """A fresh, migrated test database. Built once for the session."""
     from gradeapp.db.migrate import apply_migrations
 
+    # Two pytest runs on one database would drop each other's tables. This lock makes the
+    # second run wait until the first one ends. The lock goes when this connection closes.
+    _ensure_database()
+    guard = psycopg.connect(settings.admin_database_url, autocommit=True)
+    guard.execute("select pg_advisory_lock(727002)")
     with psycopg.connect(settings.admin_database_url, autocommit=True) as c:
         c.execute("drop schema if exists app cascade")
         c.execute("drop schema if exists public cascade")
         c.execute("create schema public")
     apply_migrations(settings.admin_database_url)
-    return settings.admin_database_url
+    yield settings.admin_database_url
+    guard.close()
 
 
 @pytest.fixture

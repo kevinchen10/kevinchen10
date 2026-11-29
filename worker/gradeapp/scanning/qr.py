@@ -11,22 +11,30 @@ except Exception:  # pragma: no cover - depends on the machine
     pyzbar = None
 
 
+def _detectors() -> list:
+    """The plain OpenCV detector first, then the ArUco-based one. Each reads codes the other misses."""
+    found = [cv2.QRCodeDetector()]
+    if hasattr(cv2, "QRCodeDetectorAruco"):
+        found.append(cv2.QRCodeDetectorAruco())
+    return found
+
+
 def _decode(img: np.ndarray) -> str | None:
     if pyzbar is not None:
         for r in pyzbar.decode(img, symbols=[pyzbar.ZBarSymbol.QRCODE]):
             return r.data.decode("utf-8", "replace")
-    detector = cv2.QRCodeDetector()
-    for scale in (1.0, 0.5, 1.5):
-        view = img
-        if scale != 1.0:
-            view = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
-        view = cv2.copyMakeBorder(view, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
-        try:
-            text, _, _ = detector.detectAndDecode(view)
-        except cv2.error:
-            text = ""
-        if text:
-            return text
+    for detector in _detectors():
+        for scale in (1.0, 0.5, 1.5):
+            view = img
+            if scale != 1.0:
+                view = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
+            view = cv2.copyMakeBorder(view, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+            try:
+                text, _, _ = detector.detectAndDecode(view)
+            except cv2.error:
+                text = ""
+            if text:
+                return text
     return None
 
 

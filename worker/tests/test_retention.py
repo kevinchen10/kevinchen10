@@ -1,7 +1,8 @@
 import os
 
 import pytest
-from grade_world import GW, build
+from grade_world import GW
+from scan_world import build_world, scan_pdf
 
 from gradeapp.db.conn import admin_tx
 from gradeapp.retention import delete_old_scans
@@ -12,7 +13,16 @@ from gradeapp.tasks.app import celery
 
 @pytest.fixture
 def gw(db) -> GW:
-    return build(db)
+    """One student, one scanned batch. These tests only need pages, crops and answers.
+    A new world for each test, because the tests delete files."""
+    w = build_world(db, students=1)
+    r = w.client.post(f"/api/tests/{w.test_id}/batches", files={"file": ("s.pdf", scan_pdf(w, [0]), "application/pdf")})
+    assert r.status_code == 200, r.text
+    bid = r.json()["id"]
+    assert w.client.get(f"/api/batches/{bid}").json()["status"] == "ready"
+    with admin_tx() as c:
+        tid = c.execute("select teacher_id from tests where id = %s", (w.test_id,)).fetchone()["teacher_id"]
+    return GW(w, bid, tid, {}, {})
 
 
 def _age(gw: GW, days: int, status: str = "ready", claimed: bool = False):

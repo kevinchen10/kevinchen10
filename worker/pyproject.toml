@@ -34,6 +34,9 @@ include = ["gradeapp*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "real_pdf_deflate: keep the zlib pass when PDFs are saved (the suite skips it for speed)",
+]
 filterwarnings = [
   # Starlette's TestClient still needs httpx. This notice is only about a future switch.
   "ignore:Using `httpx` with `starlette.testclient` is deprecated:Warning",

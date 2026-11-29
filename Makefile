@@ -11,4 +11,4 @@ migrate:
 	cd worker && .venv/bin/python -m gradeapp.db.migrate
 
 test:
-	cd worker && .venv/bin/pytest -q
+	bash scripts/test.sh
