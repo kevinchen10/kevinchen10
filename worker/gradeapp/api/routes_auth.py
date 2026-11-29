@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from ..auth import COOKIE_NAME, SESSION_SECONDS, hash_password, make_token, verify_password
 from ..config import get_settings
 from ..db.conn import admin_tx
-from .deps import current_teacher, tx
+from .deps import Conn, current_teacher
 from .schemas import LoginIn, MeOut, SettingsIn, SignupIn, SystemOut
 
 router = APIRouter()
@@ -59,7 +59,7 @@ def logout(response: Response):
 
 
 @router.get("/api/auth/me", response_model=MeOut)
-def me(teacher: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
+def me(conn: Conn, teacher: UUID = Depends(current_teacher)):
     row = conn.execute(
         "select id, email, display_name, scan_retention_days from teachers where id = %s", (teacher,)
     ).fetchone()
@@ -69,7 +69,7 @@ def me(teacher: UUID = Depends(current_teacher), conn=Depends(tx, scope="functio
 
 
 @router.patch("/api/settings", response_model=MeOut)
-def patch_settings(body: SettingsIn, teacher: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
+def patch_settings(conn: Conn, body: SettingsIn, teacher: UUID = Depends(current_teacher)):
     row = conn.execute(
         "update teachers set scan_retention_days = %s where id = %s "
         "returning id, email, display_name, scan_retention_days",

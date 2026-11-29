@@ -8,13 +8,13 @@ from fastapi import APIRouter, Depends
 from ..config import get_settings
 from ..gate import repo
 from ..gate.machine import GateConfig
-from .deps import current_teacher, tx
+from .deps import Conn, current_teacher
 
 router = APIRouter()
 
 
 @router.get("/api/gate", dependencies=[Depends(current_teacher)])
-def get_gate(conn=Depends(tx, scope="function")):
+def get_gate(conn: Conn):
     thresholds = asdict(GateConfig.from_settings(get_settings()))
     return [
         {

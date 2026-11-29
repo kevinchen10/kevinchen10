@@ -1,11 +1,11 @@
 """Request dependencies."""
 from __future__ import annotations
 
-from typing import Iterator
+from typing import Annotated, Iterator
 from uuid import UUID
 
 import psycopg
-from fastapi import HTTPException, Request
+from fastapi import Depends, HTTPException, Request
 
 from ..auth import COOKIE_NAME, read_token
 from ..db.conn import teacher_tx
@@ -23,3 +23,8 @@ def tx(request: Request) -> Iterator[psycopg.Connection]:
     """One row-level-security transaction for the request."""
     with teacher_tx(current_teacher(request)) as conn:
         yield conn
+
+
+# Use this type in every route. The commit must happen before the response is sent
+# (scope="function"). A plain Depends(tx) would commit after it.
+Conn = Annotated[psycopg.Connection, Depends(tx, scope="function")]

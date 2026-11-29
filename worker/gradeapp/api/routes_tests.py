@@ -16,7 +16,7 @@ from ..printing.layout import BoxError, safe_area, validate_box
 from ..printing.master import PdfError, make_master
 from ..storage import get_store
 from ..tasks import jobs
-from .deps import current_teacher, tx
+from .deps import Conn, current_teacher
 from .routes_classes import _load_class
 
 router = APIRouter()
@@ -84,7 +84,7 @@ def _page_sizes(master: bytes) -> list[tuple[float, float]]:
 
 
 @router.post("/api/classes/{class_id}/tests", response_model=TestOut)
-def create_test(class_id: UUID, title: str = Form(...), file: UploadFile = File(...), conn=Depends(tx, scope="function")):
+def create_test(conn: Conn, class_id: UUID, title: str = Form(...), file: UploadFile = File(...)):
     _load_class(conn, class_id)
     if not title.strip():
         raise HTTPException(status_code=422, detail="Title is required")
@@ -110,7 +110,7 @@ def create_test(class_id: UUID, title: str = Form(...), file: UploadFile = File(
 
 
 @router.get("/api/classes/{class_id}/tests", response_model=list[TestOut])
-def list_tests(class_id: UUID, conn=Depends(tx, scope="function")):
+def list_tests(conn: Conn, class_id: UUID):
     _load_class(conn, class_id)
     return conn.execute(
         f"select {TEST_COLS} from tests where class_id = %s order by created_at desc", (class_id,)
@@ -122,7 +122,7 @@ class TestPatch(BaseModel):
 
 
 @router.patch("/api/tests/{test_id}", response_model=TestOut)
-def patch_test(test_id: UUID, body: TestPatch, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
+def patch_test(conn: Conn, test_id: UUID, body: TestPatch, teacher_id: UUID = Depends(current_teacher)):
     """Set the date the test was given. Allowed at any status: it changes no grade."""
     test = _load_test(conn, test_id, for_update=True)
     if "given_on" in body.model_fields_set and body.given_on != test["given_on"]:
@@ -133,12 +133,12 @@ def patch_test(test_id: UUID, body: TestPatch, teacher_id: UUID = Depends(curren
 
 
 @router.get("/api/tests/{test_id}", response_model=TestOut)
-def get_test(test_id: UUID, conn=Depends(tx, scope="function")):
+def get_test(conn: Conn, test_id: UUID):
     return _public(_load_test(conn, test_id))
 
 
 @router.get("/api/tests/{test_id}/pages/{n}.png")
-def get_page_image(test_id: UUID, n: int, conn=Depends(tx, scope="function")):
+def get_page_image(conn: Conn, test_id: UUID, n: int):
     test = _load_test(conn, test_id)
     if n < 1 or n > (test["page_count"] or 0):
         raise HTTPException(status_code=404, detail="Page not found")
@@ -169,7 +169,7 @@ def _layout_out(conn: psycopg.Connection, test: dict) -> dict:
 
 
 @router.get("/api/tests/{test_id}/layout")
-def get_layout(test_id: UUID, conn=Depends(tx, scope="function")):
+def get_layout(conn: Conn, test_id: UUID):
     return _layout_out(conn, _load_test(conn, test_id))
 
 
@@ -212,7 +212,7 @@ def _check_layout(body: LayoutIn, sizes: list[tuple[float, float]]) -> None:
 
 
 @router.put("/api/tests/{test_id}/layout")
-def put_layout(test_id: UUID, body: LayoutIn, actor: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
+def put_layout(conn: Conn, test_id: UUID, body: LayoutIn, actor: UUID = Depends(current_teacher)):
     # Lock first. A print job that already holds the lock commits "printed" before we read it.
     test = _load_test(conn, test_id, for_update=True)
     if test["status"] != "draft":
@@ -285,11 +285,10 @@ def put_layout(test_id: UUID, body: LayoutIn, actor: UUID = Depends(current_teac
 
 @router.post("/api/tests/{test_id}/print")
 def print_test(
+    conn: Conn,
     test_id: UUID,
     body: PrintIn = Body(default_factory=PrintIn),
-    teacher_id: UUID = Depends(current_teacher),
-    conn=Depends(tx, scope="function"),
-):
+    teacher_id: UUID = Depends(current_teacher), ):
     test = _load_test(conn, test_id)
     if test["status"] != "draft":
         raise HTTPException(status_code=409, detail=PRINTED_MSG)
@@ -314,17 +313,17 @@ def _print_file(conn: psycopg.Connection, test_id: UUID, name: str) -> Response:
 
 
 @router.get("/api/tests/{test_id}/print/class-set.pdf")
-def get_class_set(test_id: UUID, conn=Depends(tx, scope="function")):
+def get_class_set(conn: Conn, test_id: UUID):
     return _print_file(conn, test_id, "class-set")
 
 
 @router.get("/api/tests/{test_id}/print/key.pdf")
-def get_key_pdf(test_id: UUID, conn=Depends(tx, scope="function")):
+def get_key_pdf(conn: Conn, test_id: UUID):
     return _print_file(conn, test_id, "key")
 
 
 @router.post("/api/tests/{test_id}/new-version", response_model=TestOut)
-def new_version(test_id: UUID, conn=Depends(tx, scope="function")):
+def new_version(conn: Conn, test_id: UUID):
     old = _load_test(conn, test_id)
     store = get_store()
     new_id = uuid4()

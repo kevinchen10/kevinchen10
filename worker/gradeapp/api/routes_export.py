@@ -8,14 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from .. import audit
 from ..export.final_check import answer_check
 from ..export.csv_export import gradebook_csv, safe_filename
-from .deps import current_teacher, tx
+from .deps import Conn, current_teacher
 from .routes_tests import _load_test
 
 router = APIRouter()
 
 
 @router.post("/api/tests/{test_id}/approve")
-def approve(test_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx, scope="function")):
+def approve(conn: Conn, test_id: UUID, teacher_id: UUID = Depends(current_teacher)):
     test = _load_test(conn, test_id, for_update=True)  # lock order: the test row first
     if test["status"] == "approved":
         return {"id": test_id, "status": "approved", "missing_answers": len(answer_check(conn, test_id)[1])}
@@ -41,7 +41,7 @@ def approve(test_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Dep
 
 
 @router.get("/api/tests/{test_id}/approval")
-def approval_info(test_id: UUID, conn=Depends(tx, scope="function")):
+def approval_info(conn: Conn, test_id: UUID):
     """Read only: the status and how many answers export empty (R21)."""
     test = _load_test(conn, test_id)
     missing = len(answer_check(conn, test_id)[1]) if test["status"] == "approved" else None
@@ -49,7 +49,7 @@ def approval_info(test_id: UUID, conn=Depends(tx, scope="function")):
 
 
 @router.get("/api/tests/{test_id}/export.csv")
-def export_csv(test_id: UUID, conn=Depends(tx, scope="function")):
+def export_csv(conn: Conn, test_id: UUID):
     test = _load_test(conn, test_id)
     if test["status"] != "approved":
         raise HTTPException(status_code=409, detail="Approve the test first")
