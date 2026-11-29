@@ -117,7 +117,7 @@ def grade_batch(
         conn.rollback()
         return out
     done = conn.execute(
-        "update batches set status = 'graded', counts = counts || %s "
+        "update batches set status = 'graded', counts = (counts - 'grading_error' - 'grading_error_type') || %s "
         "where id = %s and status = 'grading' and claimed_at = %s returning id",
         (Jsonb({"graded": out.__dict__}), batch_id, token.next),
     ).fetchone()

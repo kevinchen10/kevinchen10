@@ -47,6 +47,9 @@ def review_queue(conn: psycopg.Connection, test_id, reason: str | None = None) -
     scores = _by_answer(conn.execute(
         "select answer_id, rubric_part_id, points from scores where answer_id = any(%s)", (answer_ids,)
     ).fetchall(), "answer_id")
+    runs = _by_answer(conn.execute(
+        "select answer_id, run_number, points_by_part from grading_runs where answer_id = any(%s) "
+        "order by run_number", (answer_ids,)).fetchall(), "answer_id")
     parts = _by_answer(conn.execute(
         "select question_id, id, name, points from rubric_parts where question_id = any(%s) order by position, id",
         (question_ids,)).fetchall(), "question_id")
@@ -64,6 +67,8 @@ def review_queue(conn: psycopg.Connection, test_id, reason: str | None = None) -
             "crop_ids": [c["crop_id"] for c in crops[it["answer_id"]]],
             "readings": [{"box": r["box_type"], "reader": r["reader"], "result": r["result"]} for r in readings[it["answer_id"]]],
             "proposal": {str(s["rubric_part_id"]): float(s["points"]) for s in scores[it["answer_id"]]},
+            "runs": [{"run": r["run_number"], "points_by_part": r["points_by_part"]} for r in runs[it["answer_id"]]]
+            if it["reason"] == "run_disagreement" else [],
             "parts": [{"id": p["id"], "name": p["name"], "points": float(p["points"])} for p in parts[it["question_id"]]],
         })
     out = []

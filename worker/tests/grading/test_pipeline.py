@@ -60,7 +60,7 @@ def test_scores_values_and_states(gw):
     assert float(by[(st[1], "2", "Setup")]["points"]) == 1 and by[(st[1], "2", "Answer")]["decision_kind"] == "computational_correct"
     assert by[(st[3], "2", "Setup")]["decision_kind"] == "partial_credit"
     assert [float(by[(st[3], "2", n)]["points"]) for n in ("Setup", "Answer")] == [1, 0]
-    assert by[(st[2], "2", "Setup")]["state"] == "needs_teacher"  # the runs disagree
+    assert (st[2], "2", "Setup") not in by  # the runs disagree: no proposal, no score
     assert (st[0], "2", "Setup") not in by and (st[1], "1", "Answer") not in by  # no score yet
     assert float(by[(st[0], "1", "Answer")]["points"]) == 1 and by[(st[3], "1", "Answer")]["points"] == 0
 
@@ -109,14 +109,12 @@ def test_auto_state_gives_final_and_spot_checks(gw):
         aid = r["answer_id"]
         if r["status"] == "blank":
             assert r["state"] == "final"  # a blank never waits and is never a spot check
-        elif (aid, "run_disagreement") in items:
-            assert r["state"] == "needs_teacher"
         elif is_spot_check(str(aid), cfg):
             assert r["state"] == "proposed" and (aid, "spot_check") in items
         else:
             assert r["state"] == "final" and (aid, "review_state") not in items
         seen.add(aid)
-    assert len(seen) == 10  # 12 answers, but the reading_check and the mc_conflict have no score
+    assert len(seen) == 9  # 12 answers, but reading_check, mc_conflict and run_disagreement have no score
     assert not any(i[1] == "review_state" for i in items)
 
 

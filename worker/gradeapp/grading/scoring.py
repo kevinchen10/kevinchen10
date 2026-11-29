@@ -133,12 +133,30 @@ def _blank(conn: psycopg.Connection, ld: Loaded, actor: str) -> Result:
     return Result("final", None)
 
 
+def _same_as_confirmed(conn: psycopg.Connection, answer_id, kind: str, points: dict[str, float]) -> bool:
+    row = conn.execute(
+        "select agreed, final_value from decisions where answer_id = %s and kind = %s "
+        "order by created_at desc, id limit 1", (answer_id, kind),
+    ).fetchone()
+    if row is None or row["agreed"] is not True:
+        return False
+    old = row["final_value"]["points_by_part"]
+    return set(old) == set(points) and all(abs(old[k] - points[k]) < 1e-9 for k in points)
+
+
 def _finish(
     conn: psycopg.Connection, ld: Loaded, cfg: GateConfig, actor: str,
     kind: str, points: dict[str, float], signals: Signals, hard: str | None,
 ) -> Result:
     """Choose the score state and the review reason, then write them."""
     aid = ld.answer["id"]
+    if hard == "run_disagreement":  # no proposal exists: the teacher sets the points
+        _item(conn, ld, hard)
+        return Result(None, hard)
+    if _same_as_confirmed(conn, aid, kind, points):  # a regrade keeps what the teacher confirmed
+        write_scores(conn, aid, points, "confirmed", kind, "final")
+        audit.log(conn, "system", "answer", aid, "score", None, {"points": points, "state": "final", "source": "confirmed"})
+        return Result("final", None)
     reason: str | None = hard
     if reason is None and not signals.rule_covered:
         reason = "no_rule"
@@ -243,10 +261,10 @@ def _grade_computational(conn, ld: Loaded, readers: ReaderSet, cfg: GateConfig, 
         follow_through=bool(res.follow_through and res.follow_through.enabled),
     )
     _store_runs(conn, a["id"], partial)
-    given = partial.points_by_part if partial.agreed else partial.runs[0].points_by_part
     hard = None if partial.agreed else "run_disagreement"
     return _finish(
-        conn, ld, cfg, actor, "partial_credit", _clamped(ld.parts, given), Signals(True, partial.agreed, ld.covered), hard
+        conn, ld, cfg, actor, "partial_credit", _clamped(ld.parts, partial.points_by_part or {}),
+        Signals(True, partial.agreed, ld.covered), hard,
     )
 
 
