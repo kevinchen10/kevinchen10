@@ -32,7 +32,7 @@ class Settings:
     gate_spot_rate: int = 10
     gate_demote_window: int = 20
     gate_demote_disagreements: int = 2
-    evidence_min_parts: int = 2
+    evidence_min_items: int = 3
 
 
 def _flag(value: str) -> bool:
@@ -61,6 +61,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         batch_api_min_requests=int(env.get("BATCH_API_MIN_REQUESTS", "200")),
         tasks_eager=_flag(env.get("TASKS_EAGER", "false")),
         fake_error_rate=float(env.get("FAKE_ERROR_RATE", "0.08")),
+        evidence_min_items=int(env.get("EVIDENCE_MIN_ITEMS", "3")),
     )
     if mode == "real":
         missing = [

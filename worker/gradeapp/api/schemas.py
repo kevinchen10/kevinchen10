@@ -41,6 +41,7 @@ class ClassIn(BaseModel):
 
 class ClassPatch(BaseModel):
     meets_target_pct: Decimal | None = Field(default=None, ge=0, le=100)
+    developing_band_pct: Decimal | None = Field(default=None, ge=0, le=50)
 
 
 class ClassOut(BaseModel):
@@ -48,6 +49,7 @@ class ClassOut(BaseModel):
     name: str
     subject: str
     meets_target_pct: Decimal | None
+    developing_band_pct: Decimal | None
     created_at: datetime
 
 

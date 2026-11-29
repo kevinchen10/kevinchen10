@@ -14,7 +14,7 @@ from .schemas import (ClassIn, ClassOut, ClassPatch, RosterImportOut, RosterOut,
 
 router = APIRouter()
 
-CLASS_COLS = "id, name, subject, meets_target_pct, created_at"
+CLASS_COLS = "id, name, subject, meets_target_pct, developing_band_pct, created_at"
 
 
 def _load_class(conn: psycopg.Connection, class_id: UUID) -> dict:
@@ -46,9 +46,14 @@ def get_class(class_id: UUID, conn=Depends(tx)):
 @router.patch("/api/classes/{class_id}", response_model=ClassOut)
 def patch_class(class_id: UUID, body: ClassPatch, conn=Depends(tx)):
     _load_class(conn, class_id)
+    # Change only the fields in the request. An explicit null clears the field.
+    sent = [f for f in ("meets_target_pct", "developing_band_pct") if f in body.model_fields_set]
+    if not sent:
+        return _load_class(conn, class_id)
+    sets = ", ".join(f"{f} = %s" for f in sent)
     return conn.execute(
-        f"update classes set meets_target_pct = %s where id = %s returning {CLASS_COLS}",
-        (body.meets_target_pct, class_id),
+        f"update classes set {sets} where id = %s returning {CLASS_COLS}",
+        (*[getattr(body, f) for f in sent], class_id),
     ).fetchone()
 
 
