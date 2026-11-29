@@ -147,7 +147,7 @@ test("demo flow: review, approve, export, dashboard", async ({ page }) => {
 
   // Dashboard drill-down: class -> dashboard -> skill -> students who need review -> one student.
   await page.goto(classUrl);
-  await expect(page.getByTestId("test-list").getByRole("link", { name: new RegExp(`${TEST_3}.*approved`, "s") })).toBeVisible();
+  await expect(page.getByTestId("test-list").getByRole("link", { name: new RegExp(`${TEST_3}.*Approved`, "s") })).toBeVisible();
   await page.getByRole("link", { name: "Class dashboard" }).click();
   await expect(page.getByRole("heading", { name: "Class dashboard" })).toBeVisible();
   await expect(page.getByTestId("skill-row")).toHaveCount(4);
