@@ -9,6 +9,8 @@ from uuid import UUID
 
 import psycopg
 
+from .final_check import answer_check
+
 _DANGEROUS = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -56,6 +58,7 @@ def gradebook_csv(conn: psycopg.Connection, test_id: UUID) -> str:
         )
     }
 
+    missing = answer_check(conn, test_id)[1]  # no final-box reading: an empty cell, not 0
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\r\n")
     w.writerow(["student_name", "student_code"] + [safe_cell(q["label"]) for q in questions] + ["total", "possible"])
@@ -67,8 +70,10 @@ def gradebook_csv(conn: psycopg.Connection, test_id: UUID) -> str:
         if best is None or best["absent"] or best["ok_pages"] == 0:
             row += [""] * (len(questions) + 1)
         else:
-            per_q = [points.get((best["id"], q["id"]), Decimal(0)) for q in questions]  # a blank answer is 0
-            row += [_num(p) for p in per_q] + [_num(sum(per_q, Decimal(0)))]
+            per_q = [None if (best["id"], q["id"]) in missing else points.get((best["id"], q["id"]), Decimal(0))
+                     for q in questions]  # a blank answer is 0
+            row += [("" if p is None else _num(p)) for p in per_q]
+            row.append(_num(sum((p for p in per_q if p is not None), Decimal(0))))
         row.append(_num(possible))
         w.writerow(row)
     return out.getvalue()

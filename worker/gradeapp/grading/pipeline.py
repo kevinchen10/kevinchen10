@@ -65,10 +65,14 @@ def _beat(conn: psycopg.Connection, batch_id: UUID, token: RunToken) -> bool:
 
 def claim(conn: psycopg.Connection, batch_id: UUID) -> RunToken | None:
     """Take a `ready` or `graded` students batch for grading. None if it cannot be taken now."""
-    row = conn.execute("select status, kind from batches where id = %s for update", (batch_id,)).fetchone()
+    row = conn.execute(
+        "select b.status, b.kind, t.status as test_status from batches b join tests t on t.id = b.test_id "
+        "where b.id = %s for update of b",
+        (batch_id,),
+    ).fetchone()
     if row is None:
         raise LookupError("Batch not found")
-    if row["kind"] != "students" or row["status"] not in ("ready", "graded"):
+    if row["kind"] != "students" or row["status"] not in ("ready", "graded") or row["test_status"] == "approved":
         return None
     got = conn.execute(
         "update batches set status = 'grading', claimed_at = clock_timestamp() where id = %s returning claimed_at",

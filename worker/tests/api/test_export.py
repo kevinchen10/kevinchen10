@@ -1,12 +1,13 @@
 import csv
 import io
+from decimal import Decimal
 
 import pytest
 from grade_world import GW, build, grade, reset
 
 from gradeapp.config import get_settings
 from gradeapp.db.conn import admin_tx
-from gradeapp.export.csv_export import safe_cell, safe_filename
+from gradeapp.export.csv_export import _num, safe_cell, safe_filename
 from gradeapp.gate import repo
 from gradeapp.gate.machine import GateState
 
@@ -141,9 +142,13 @@ def test_other_teacher_cannot_approve_or_export(gw, client_b):
 def test_cell_safety_and_filename():
     assert [safe_cell(x) for x in ("=1+1", "+a", "-b", "@c", "\tx", "\rx", "Ann", "O'Neil")] == [
         "'=1+1", "'+a", "'-b", "'@c", "'\tx", "'\rx", "Ann", "O'Neil"]
-    assert safe_filename('Test "1"/..\\x\r\n', 2) == "Test _1_ _x_ v2.csv" or safe_filename('Test "1"/..\\x\r\n', 2).endswith(" v2.csv")
-    assert "/" not in safe_filename("../a/b", 1) and "\"" not in safe_filename('a"b', 1)
-    assert safe_filename("???", 3) == "_ v3.csv" or safe_filename("???", 3).endswith("v3.csv")
+    assert safe_filename('Test "1"/..\\x\r\n', 2) == "Test _1_.._x_ v2.csv"
+    assert safe_filename("../a/b", 1) == "_a_b v1.csv"
+    assert safe_filename('a"b', 1) == "a_b v1.csv"
+    assert safe_filename("???", 3) == "_ v3.csv"
+    assert safe_filename("", 3) == "test v3.csv"
+    # Numbers are never prefixed, even zero or a negative total.
+    assert [_num(Decimal(x)) for x in ("0", "-1", "2.50", "3")] == ["0", "-1", "2.5", "3"]
 
 
 def test_csv_escapes_names(gw):
@@ -185,3 +190,79 @@ def test_gate_counts(gw):
 
 def test_gate_needs_sign_in(client):
     assert client.get("/api/gate").status_code == 401
+
+
+def test_approve_refused_right_after_regrade_prepare(gw):
+    _resolve_all(gw)
+    from gradeapp.db.conn import teacher_tx
+    from gradeapp.grading.regrade import prepare_regrade
+    with teacher_tx(gw.teacher_id) as conn:
+        assert prepare_regrade(conn, gw.w.test_id, gw.teacher_id)  # committed, job not run yet
+    r = _approve(gw)
+    assert r.status_code == 409 and r.json()["detail"] == "A batch is not graded yet"
+
+
+def test_grade_job_after_approval_does_nothing(gw):
+    from gradeapp.tasks import jobs
+    _resolve_all(gw)
+    assert _approve(gw).status_code == 200
+    with admin_tx() as c:
+        before = c.execute("select count(*) n from scores where teacher_id = %s", (gw.teacher_id,)).fetchone()["n"]
+        c.execute("update batches set status = 'ready' where id = %s", (gw.batch_id,))
+    assert jobs.grade_batch_job(gw.batch_id, str(gw.teacher_id)) == "ready"
+    with admin_tx() as c:
+        n = c.execute("select count(*) n from scores where teacher_id = %s", (gw.teacher_id,)).fetchone()["n"]
+        t = c.execute("select status from tests where id = %s", (gw.w.test_id,)).fetchone()["status"]
+        items = c.execute("select count(*) n from review_items where status = 'open' and teacher_id = %s",
+                          (gw.teacher_id,)).fetchone()["n"]
+    assert (n, t, items) == (before, "approved", 0)
+
+
+def test_approve_refused_with_non_final_score(gw):
+    _resolve_all(gw)
+    with admin_tx() as c:
+        sid = c.execute("select id from scores where teacher_id = %s limit 1", (gw.teacher_id,)).fetchone()["id"]
+        c.execute("update scores set state = 'proposed' where id = %s", (sid,))
+    r = _approve(gw)
+    assert r.status_code == 409 and r.json()["detail"] == "Some answers have no final grade: 1"
+
+
+def test_missing_answer_is_empty_not_zero(gw):
+    _resolve_all(gw)
+    with admin_tx() as c:
+        code = c.execute("select student_code from roster where class_id = (select class_id from tests where id = %s) "
+                         "order by name, student_code limit 1", (gw.w.test_id,)).fetchone()["student_code"]
+        copy = c.execute("select id from copies where student_code = %s and test_id = %s", (code, gw.w.test_id)).fetchone()["id"]
+        ans = c.execute("select id from answers where copy_id = %s and question_id = %s", (copy, gw.qid["2"])).fetchone()["id"]
+        c.execute("delete from readings where crop_id in (select c.id from crops c join template_boxes tb "
+                  "on tb.id = c.template_box_id join pages p on p.id = c.page_id "
+                  "where p.copy_id = %s and tb.question_id = %s and tb.box_type = 'final')", (copy, gw.qid["2"]))
+        c.execute("delete from scores where answer_id = %s", (ans,))
+        c.execute("update scores set points = 1 where answer_id in (select id from answers where copy_id = %s and question_id = %s)",
+                  (copy, gw.qid["1"]))
+    r = _approve(gw)
+    assert r.status_code == 200 and r.json() == {"id": gw.w.test_id, "status": "approved", "missing_answers": 1}
+    rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
+        gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv").text))}
+    assert (rows[code]["1"], rows[code]["2"], rows[code]["total"]) == ("1", "", "1")
+
+
+def test_second_copy_without_used_pages_does_not_win(gw):
+    _resolve_all(gw)
+    with admin_tx() as c:
+        code = c.execute("select student_code from roster where class_id = (select class_id from tests where id = %s) "
+                         "order by name, student_code limit 1", (gw.w.test_id,)).fetchone()["student_code"]
+        tid = c.execute("select teacher_id from tests where id = %s", (gw.w.test_id,)).fetchone()["teacher_id"]
+        # A second copy of the same student: its only page is a rejected duplicate_student page.
+        extra = c.execute("insert into copies (teacher_id, test_id, student_code, copy_code) values (%s, %s, %s, 'ZZ-extra') returning id",
+                          (tid, gw.w.test_id, code)).fetchone()["id"]
+        c.execute("insert into pages (teacher_id, batch_id, page_index, copy_id, page_number, flag) values (%s, %s, 999, %s, 1, 'duplicate_student')",
+                  (tid, gw.batch_id, extra))
+        used = c.execute("select id from copies where student_code = %s and test_id = %s and id <> %s",
+                         (code, gw.w.test_id, extra)).fetchone()["id"]
+        sc = c.execute("select coalesce(sum(s.points), 0) t from scores s join answers a on a.id = s.answer_id where a.copy_id = %s",
+                       (used,)).fetchone()["t"]
+    assert _approve(gw).status_code == 200
+    rows = {x["student_code"]: x for x in csv.DictReader(io.StringIO(
+        gw.w.client.get(f"/api/tests/{gw.w.test_id}/export.csv").text))}
+    assert Decimal(rows[code]["total"]) == sc and rows[code]["total"] != ""

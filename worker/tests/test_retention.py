@@ -15,10 +15,13 @@ def gw(db) -> GW:
     return build(db)
 
 
-def _age(gw: GW, days: int, status: str = "ready"):
+def _age(gw: GW, days: int, status: str = "ready", claimed: bool = False):
     with admin_tx() as c:
         c.execute("update batches set created_at = now() - make_interval(days => %s), status = %s where id = %s",
                   (days, status, gw.batch_id))
+        if claimed:
+            c.execute("update batches set claimed_at = now() - make_interval(days => %s) where id = %s",
+                      (days, gw.batch_id))
 
 
 def _state(gw: GW):
@@ -97,3 +100,13 @@ def test_job_and_beat_schedule(db):
     s = entry["schedule"]
     assert s.hour == {3} and s.minute == {17}
     assert set(jobs.delete_old_scans()) == {"pages", "uploads", "orphans"}
+
+
+@pytest.mark.parametrize("status", ["failed", "processing", "grading", "uploaded"])
+def test_failed_and_stuck_batches_are_deleted_after_the_time(gw, status):
+    pages, up, crops, store = _state(gw)
+    _age(gw, 91, status=status, claimed=True)
+    res = delete_old_scans(store)
+    assert res["pages"] == len(pages) and res["uploads"] == 1
+    assert not store.exists(up) and not any(store.exists(p["f"]) for p in pages)
+    assert all(store.exists(c["f"]) for c in crops)

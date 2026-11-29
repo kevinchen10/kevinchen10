@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from .. import audit
+from ..export.final_check import answer_check
 from ..export.csv_export import gradebook_csv, safe_filename
 from .deps import current_teacher, tx
 from .routes_tests import _load_test
@@ -17,23 +18,26 @@ router = APIRouter()
 def approve(test_id: UUID, teacher_id: UUID = Depends(current_teacher), conn=Depends(tx)):
     test = _load_test(conn, test_id, for_update=True)  # lock order: the test row first
     if test["status"] == "approved":
-        return {"id": test_id, "status": "approved"}
+        return {"id": test_id, "status": "approved", "missing_answers": len(answer_check(conn, test_id)[1])}
     if test["status"] != "grading":
         raise HTTPException(status_code=409, detail="Grade the test first")
-    busy = conn.execute(
-        "select 1 from batches where test_id = %s and status in ('uploaded', 'processing', 'grading') limit 1",
-        (test_id,),
-    ).fetchone()
-    if busy:
+    statuses = {r["status"] for r in conn.execute(
+        "select status from batches where test_id = %s and kind = 'students'", (test_id,))}
+    if statuses & {"uploaded", "processing", "grading"}:
         raise HTTPException(status_code=409, detail="A batch is still being processed")
+    if statuses - {"graded"}:
+        raise HTTPException(status_code=409, detail="A batch is not graded yet")
     n = conn.execute(
         "select count(*) as n from review_items where test_id = %s and status = 'open'", (test_id,)
     ).fetchone()["n"]
     if n:
         raise HTTPException(status_code=409, detail=f"Open review items: {n}")
+    unfinished, missing = answer_check(conn, test_id)
+    if unfinished:
+        raise HTTPException(status_code=409, detail=f"Some answers have no final grade: {unfinished}")
     conn.execute("update tests set status = 'approved' where id = %s", (test_id,))
     audit.log(conn, teacher_id, "test", test_id, "status", test["status"], "approved")
-    return {"id": test_id, "status": "approved"}
+    return {"id": test_id, "status": "approved", "missing_answers": len(missing)}
 
 
 @router.get("/api/tests/{test_id}/export.csv")

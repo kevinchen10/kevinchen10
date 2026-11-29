@@ -62,6 +62,8 @@ def prepare_regrade(conn: psycopg.Connection, test_id: UUID, actor: UUID | str) 
             conn.execute("update batches set status = 'ready' where id = %s", (b["id"],))
             ids.append(b["id"])
         elif b["status"] in ("ready", "graded"):
+            # Back to ready now, so that the test cannot be approved before the job runs.
+            conn.execute("update batches set status = 'ready' where id = %s", (b["id"],))
             ids.append(b["id"])
     return ids
 

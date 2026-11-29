@@ -9,9 +9,12 @@ from .storage import FileStore
 
 log = logging.getLogger(__name__)
 
-# A batch in one of these states may still need its files.
-BUSY = ("uploaded", "processing", "grading", "failed")
+# A batch is busy if a run may be using its files: an active status and a recent heartbeat.
+# A failed or stuck batch is not busy. Its scans go after the teacher's time like any other.
 ACTIVE = ("uploaded", "processing", "grading")
+BUSY_SQL = (
+    "(b.status = any(%s) and coalesce(b.claimed_at, b.created_at) > now() - interval '24 hours')"
+)
 ORPHAN_MIN_AGE = 24 * 3600  # seconds. A file this new may belong to a run in progress.
 _BATCH_KEY = re.compile(r"^tests/([^/]+)/batches/([^/]+)/")
 
@@ -23,8 +26,8 @@ def _delete_old(store: FileStore) -> tuple[int, int]:
     pages = uploads = 0
     for t in teachers:
         with admin_tx() as c:
-            old = "b.created_at < now() - make_interval(days => %s) and b.status <> all(%s)"
-            args = (t["scan_retention_days"], list(BUSY))
+            old = f"b.created_at < now() - make_interval(days => %s) and not {BUSY_SQL}"
+            args = (t["scan_retention_days"], list(ACTIVE))
             for r in c.execute(
                 f"select p.id, p.scan_image_file from pages p join batches b on b.id = p.batch_id "
                 f"where p.teacher_id = %s and p.scan_image_file is not null and {old}",
@@ -51,7 +54,7 @@ def _sweep_orphans(store: FileStore) -> int:
             "select scan_image_file as f from pages where scan_image_file is not null "
             "union select upload_file from batches where upload_file is not null "
             "union select image_file from crops where image_file is not null")}
-        active = {str(r["id"]) for r in c.execute("select id from batches where status = any(%s)", (list(ACTIVE),))}
+        active = {str(r["id"]) for r in c.execute(f"select b.id from batches b where {BUSY_SQL}", (list(ACTIVE),))}
     removed = 0
     for key in store.list("tests"):
         m = _BATCH_KEY.match(key)
