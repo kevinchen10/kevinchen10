@@ -6,6 +6,7 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public body?: unknown,
   ) {
     super(message);
   }
@@ -28,13 +29,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, "Could not reach the server");
   }
   if (!res.ok) {
-    let detail: unknown;
+    let body: { detail?: unknown } | undefined;
     try {
-      detail = (await res.json()).detail;
+      body = await res.json();
     } catch {
-      detail = undefined;
+      body = undefined;
     }
-    throw new ApiError(res.status, messageFrom(detail, `Request failed (${res.status})`));
+    throw new ApiError(res.status, messageFrom(body?.detail, `Request failed (${res.status})`), body);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

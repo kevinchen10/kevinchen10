@@ -18,8 +18,8 @@ function steps(test: TestRow, questions: number) {
     { id: "upload", title: "Upload the test", href: null, link: "" },
     { id: "template", title: "Mark the answer boxes", href: `/tests/${test.id}/template`, link: "Template" },
     { id: "print", title: "Print the copies", href: `/tests/${test.id}/print`, link: "Print" },
-    { id: "key", title: "Scan and check the answer key", href: null, link: "" },
-    { id: "scan", title: "Scan student work", href: null, link: "" },
+    { id: "key", title: "Scan and check the answer key", href: `/tests/${test.id}/key`, link: "Answer key" },
+    { id: "scan", title: "Scan student work", href: `/tests/${test.id}/batches`, link: "Student scans" },
     { id: "approve", title: "Review and approve grades", href: null, link: "" },
   ];
   let nextFound = false;

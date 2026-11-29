@@ -157,6 +157,14 @@ def get_batch(batch_id: UUID, conn=Depends(tx)):
             "order by c.student_code",
             (batch["test_id"],),
         ).fetchall()
+    unassigned = []
+    if batch["kind"] == "students":  # scanned copies that belong to no student yet (spare copies)
+        unassigned = conn.execute(
+            "select distinct c.copy_code from pages p join copies c on c.id = p.copy_id "
+            "where p.batch_id = %s and p.flag <> 'ignored' and c.student_code is null and not c.is_key "
+            "order by c.copy_code",
+            (batch_id,),
+        ).fetchall()
     return {
         "id": batch["id"],
         "kind": batch["kind"],
@@ -166,6 +174,7 @@ def get_batch(batch_id: UUID, conn=Depends(tx)):
         "flags": flags,
         "missing": _missing(conn, batch, test["page_count"] or 0),
         "unscanned": unscanned,
+        "unassigned": unassigned,
     }
 
 

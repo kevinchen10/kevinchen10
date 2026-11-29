@@ -312,3 +312,15 @@ def test_retry_after_the_scan_was_deleted(db):
         c.execute("update batches set status = 'failed', upload_file = null where id = %s", (bid,))
     r = w.client.post(f"/api/batches/{bid}/retry")
     assert r.status_code == 409 and r.json()["detail"] == "The scan was deleted. Upload it again."
+
+
+def test_unassigned_lists_scanned_spare_copies(db):
+    w = build_world(db, students=1)
+    spare = next(c for c, p in w.pdfs.items() if c != w.key_code and c not in w.copy_codes.values())
+    from gradeapp.devtools import synth
+    scans = [synth.scanify(w.fill(w.copy_codes[w.students[0]], {}), 1), synth.scanify(w.fill(spare, {}), 2)]
+    b = _batch(w, synth.make_batch(scans, 3))
+    assert b["unassigned"] == [{"copy_code": spare}]
+    r = w.client.post(f"/api/batches/{b['id']}/assign", json={"copy_code": spare, "student_code": w.students[0]})
+    assert r.status_code == 200
+    assert w.client.get(f"/api/batches/{b['id']}").json()["unassigned"] == []
