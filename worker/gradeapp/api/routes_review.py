@@ -64,10 +64,14 @@ def grade(batch_id: UUID, teacher_id: UUID = Depends(current_teacher)):
             "select status, claimed_at < now() - interval '30 minutes' as stale from batches where id = %s for update",
             (batch_id,),
         ).fetchone()
-        if row["status"] == "grading" and row["stale"]:
-            conn.execute("update batches set status = 'ready' where id = %s", (batch_id,))
-        elif row["status"] not in ("ready", "graded"):
+        if not (row["status"] in ("ready", "graded") or (row["status"] == "grading" and row["stale"])):
             raise HTTPException(status_code=409, detail="This batch cannot be graded now")
+        # Show `grading` at once. The job may wait in the queue. R20: this commits before the job starts.
+        conn.execute(
+            "update batches set status = 'grading', claimed_at = clock_timestamp(), "
+            "counts = counts || '{\"grading_queued\": true}'::jsonb where id = %s",
+            (batch_id,),
+        )
     jobs.run(jobs.grade_batch_job, str(batch_id), str(teacher_id))  # R20: after the commit
     with teacher_tx(teacher_id) as conn:
         return conn.execute("select id, kind, status, counts from batches where id = %s", (batch_id,)).fetchone()

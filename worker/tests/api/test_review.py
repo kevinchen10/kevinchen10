@@ -253,3 +253,18 @@ def test_group_accept_reports_skipped_items_without_proposal(gw):
     r = gw.w.client.post(f"/api/answer-groups/{g['group_id']}/accept")
     assert r.status_code == 200 and (r.json()["accepted"], r.json()["skipped"]) == (0, 1)
     assert g["size"] == 1  # the queue size and the response agree
+
+
+def test_grade_shows_grading_before_the_job_runs(gw, monkeypatch):
+    from gradeapp.tasks import jobs
+
+    assert gw.w.client.get(f"/api/batches/{gw.batch_id}").json()["status"] == "graded"
+    monkeypatch.setattr(jobs, "run", lambda *a: None)  # the job waits in the queue
+    r = gw.w.client.post(f"/api/batches/{gw.batch_id}/grade")
+    assert r.status_code == 200 and r.json()["status"] == "grading"
+    assert gw.w.client.get(f"/api/batches/{gw.batch_id}").json()["status"] == "grading"
+    assert gw.w.client.post(f"/api/batches/{gw.batch_id}/grade").status_code == 409  # not started twice
+    with admin_tx() as c:
+        tid = c.execute("select teacher_id from tests where id = %s", (gw.w.test_id,)).fetchone()["teacher_id"]
+    assert jobs.grade_batch_job(str(gw.batch_id), str(tid)) == "graded"  # the queued job takes the batch once
+    assert gw.w.client.get(f"/api/batches/{gw.batch_id}").json()["status"] == "graded"

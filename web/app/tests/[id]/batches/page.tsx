@@ -73,12 +73,11 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
   }, [loadAll, loadDetail]);
 
   // Wait for a background job on the batch.
-  // `before` is the status when a job was asked to start. The job may not have claimed the batch yet.
   const settle = useCallback(
-    async (batchId: string, before?: string) => {
+    async (batchId: string) => {
       let d = await loadDetail(batchId);
       let i = 0;
-      while (WORKING.includes(d.status) || (before === "ready" && d.status === "ready")) {
+      while (WORKING.includes(d.status)) {
         if (++i > 200) throw new Error("This is taking a long time. Check the batch again later.");
         await new Promise((r) => setTimeout(r, 1500));
         d = await loadDetail(batchId);
@@ -105,12 +104,12 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
     }
   }
 
-  async function act(fn: () => Promise<unknown>, fallback: string, before?: string) {
+  async function act(fn: () => Promise<unknown>, fallback: string) {
     setError("");
     setBusy(true);
     try {
       await fn();
-      if (current) await settle(current, before);
+      if (current) await settle(current);
     } catch (err) {
       setError(err instanceof Error && !(err instanceof ApiError) ? err.message : errText(err, fallback));
     } finally {
@@ -177,7 +176,7 @@ export default function BatchesPage({ params }: { params: Promise<{ id: string }
             <p data-testid="ai-estimate">
               Grading will use about {detail.est_ai_requests} AI requests. This is an estimate.
             </p>
-            <button type="button" className="btn self-start" disabled={busy || !canGrade} onClick={() => act(() => api.post(`/api/batches/${detail.id}/grade`), "Could not start grading", detail.status)}>
+            <button type="button" className="btn self-start" disabled={busy || !canGrade} onClick={() => act(() => api.post(`/api/batches/${detail.id}/grade`), "Could not start grading")}>
               {detail.status === "graded" ? "Grade again" : "Grade"}
             </button>
             {detail.status === "graded" && <p className="text-ink-muted">Grading again runs grading once more on this batch. Check your review work afterward.</p>}
