@@ -1,4 +1,4 @@
-.PHONY: setup db migrate test demo dev
+.PHONY: setup db migrate test demo dev e2e
 
 setup:
 	python3 -m venv worker/.venv
@@ -24,3 +24,9 @@ dev:
 	(cd worker && .venv/bin/celery -A gradeapp.tasks.app.celery worker --loglevel=info) & \
 	(cd web && npm run dev) & \
 	wait
+
+# Browser tests: the full Playwright suite at 1280x800 and 390x844. It starts the API (port 8000,
+# fake readers) and the web app (port 3000) if they are not running. The demo flow seeds its own
+# teacher, so it takes several minutes.
+e2e:
+	cd web && npm run e2e
