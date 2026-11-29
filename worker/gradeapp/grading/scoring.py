@@ -33,6 +33,38 @@ class GradingError(Exception):
     """Data that the teacher must fix, for example a key answer that does not parse."""
 
 
+def key_text(q: dict) -> str:
+    """The key answer with its unit, as the checker reads it."""
+    answer = q["correct_answer"] or ""
+    return f"{answer} {q['correct_unit']}" if q["correct_unit"] else answer
+
+
+def key_parses(q: dict) -> bool:
+    """True if the checker can read the key answer of a computational question."""
+    try:
+        standard_form(key_text(q))
+    except MathParseError:
+        return False
+    return True
+
+
+def check_keys(conn: psycopg.Connection, test_id) -> None:
+    """Before a run grades anything: stop on a key that grading cannot use.
+
+    Raise GradingError with the question label. So a bad key never leaves half a run.
+    """
+    for q in conn.execute(
+        "select q.id, q.label, q.type, q.correct_answer, q.correct_unit, "
+        "exists (select 1 from rubric_parts rp where rp.question_id = q.id) as has_parts "
+        "from questions q where q.test_id = %s order by q.position, q.label",
+        (test_id,),
+    ):
+        if not q["has_parts"]:
+            raise GradingError(f"Q{q['label']} has no rubric part.")
+        if q["type"] == "computational" and not key_parses(q):
+            raise GradingError(f"Q{q['label']}: the key answer cannot be checked.")
+
+
 @dataclass
 class Result:
     state: str | None  # score state, or None when no score was written
@@ -67,7 +99,7 @@ def load(conn: psycopg.Connection, a: dict) -> Loaded:
         (q["id"],),
     ).fetchall()
     if not rows:
-        raise GradingError(f"Question {q['label']} has no rubric part")
+        raise GradingError(f"Q{q['label']} has no rubric part.")
     parts = [PartSpec(str(r["id"]), r["name"], float(r["points"])) for r in rows]
     skills = {str(r["id"]): (str(r["skill_id"]) if r["skill_id"] else None) for r in rows}
     subject = conn.execute(
@@ -242,11 +274,10 @@ def _grade_computational(conn, ld: Loaded, readers: ReaderSet, cfg: GateConfig, 
         sf = standard_form(latex)
     except MathParseError:
         return _to_review(conn, ld, "reading_check")
-    key_text = f"{q['correct_answer']} {q['correct_unit']}" if q["correct_unit"] else q["correct_answer"]
     try:
-        key_sf = standard_form(key_text or "")
+        key_sf = standard_form(key_text(q))
     except MathParseError as e:
-        raise GradingError(f"The key answer of question {q['label']} does not parse") from e
+        raise GradingError(f"Q{q['label']}: the key answer cannot be checked.") from e
     ev = evaluate(sf, key_sf, res.equivalent_forms, res.rounding, res.units)
     _group(conn, ld, group_key(sf), ev.correct, sf.key, latex)
     if ev.correct:

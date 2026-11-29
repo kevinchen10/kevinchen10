@@ -1,56 +1,8 @@
 import pytest
-from scan_world import build_world, key_scan_pdf
+from key_flow import TEACHER_FIELDS, answer_all, generate, key_of, scanned_world
+from scan_world import build_world
 
 from gradeapp.db.conn import admin_tx
-
-TEACHER_FIELDS = {
-    "equivalent_forms": {"accept_decimal_for_fraction": True, "decimal_tolerance": 0.01, "accept_unsimplified": False},
-    "rounding": {"mode": "decimal_places", "digits": 2, "penalty_points": 1},
-    "units": {"required": True, "missing_penalty": 1, "wrong_penalty": 1},
-    "follow_through": {"enabled": True},
-    "no_work": {"full_points": True, "points_if_not_full": 0},
-    "mc_marks": {"multiple_filled": "zero", "ambiguous": "use_darkest"},
-}
-
-
-def scanned_world(db, client=None):
-    w = build_world(db, students=1, status="printed", client=client)
-    r = w.client.post(f"/api/tests/{w.test_id}/key-scan", files={"file": ("k.pdf", key_scan_pdf(w), "application/pdf")})
-    assert r.status_code == 200, r.text
-    return w
-
-
-def key_of(w):
-    r = w.client.get(f"/api/tests/{w.test_id}/key")
-    assert r.status_code == 200, r.text
-    return {q["label"]: q for q in r.json()}
-
-
-def generate(w):
-    r = w.client.post(f"/api/tests/{w.test_id}/clarifications/generate")
-    assert r.status_code == 200, r.text
-    return r.json()
-
-
-def answer_all(w, skill="Algebra"):
-    """Generate and answer clarifications until none are open."""
-    for _ in range(5):
-        items = [c for c in generate(w) if c["status"] == "open"]
-        if not items:
-            return
-        for c in items:
-            if c["topic"] == "skill_tag":
-                body = {"skill_name": skill}
-            elif c["topic"] == "points_split":
-                pts = key_of(w)[c["label"]]["points"]
-                body = {"parts": [{"name": "Setup", "points": 1}, {"name": "Rest", "points": pts - 1}]}
-            else:
-                body = {"scope": "teacher", "fields": TEACHER_FIELDS[c["topic"]]}
-            r = w.client.post(f"/api/clarifications/{c['id']}/answer", json=body)
-            if r.status_code == 404 and c["topic"] == "skill_tag":
-                continue  # a split removed this part
-            assert r.status_code == 200, r.text
-    raise AssertionError("clarifications never settled")
 
 
 @pytest.fixture(scope="module")
@@ -218,6 +170,30 @@ def test_ready_reasons_missing_answer_and_bad_sum(db):
     assert w.client.patch(f"/api/questions/{qid}", json={"points": 4}).status_code == 200
     reasons = w.client.post(f"/api/tests/{w.test_id}/ready").json()["reasons"]
     assert any("add up to 3" in x and "worth 4" in x for x in reasons)
+
+
+UNCHECKABLE = "the key answer cannot be checked. Change it or make the question multiple choice."
+
+
+def test_ready_refuses_a_key_answer_that_cannot_be_checked(db):
+    """B-C1: a key the checker cannot parse is caught here, not when grading starts."""
+    w = scanned_world(db)
+    answer_all(w)
+    k = key_of(w)
+    assert w.client.patch(f"/api/questions/{k['2']['question_id']}", json={"correct_answer": r"x \leq 4"}).status_code == 200
+    # The unit is checked with the answer: "12 dollars" does not parse.
+    assert w.client.patch(f"/api/questions/{k['4']['question_id']}",
+                          json={"correct_answer": "12", "correct_unit": "dollars"}).status_code == 200
+    answer_all(w)
+    r = w.client.post(f"/api/tests/{w.test_id}/ready")
+    assert r.status_code == 409, r.text
+    reasons = r.json()["reasons"]
+    assert f"Q2: {UNCHECKABLE}" in reasons and f"Q4: {UNCHECKABLE}" in reasons
+    assert not any(x.startswith("Q1:") or x.startswith("Q3:") for x in reasons)  # a letter key is not parsed
+    assert w.client.patch(f"/api/questions/{k['2']['question_id']}", json={"correct_answer": "7"}).status_code == 200
+    assert w.client.patch(f"/api/questions/{k['4']['question_id']}", json={"correct_unit": None}).status_code == 200
+    answer_all(w)
+    assert w.client.post(f"/api/tests/{w.test_id}/ready").status_code == 200
 
 
 def test_other_teacher_gets_404(world, make_client):

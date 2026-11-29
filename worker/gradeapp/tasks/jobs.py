@@ -9,12 +9,13 @@ import psycopg
 from celery.schedules import crontab
 from psycopg.types.json import Jsonb
 
-from .. import retention
+from .. import audit, retention
 from ..auth import new_student_code
 from ..config import get_settings
 from ..db.conn import teacher_tx
 from ..gate.machine import GateConfig
 from ..grading.pipeline import claim, grade_batch
+from ..grading.scoring import GradingError
 from ..ingest import RunToken, ingest_batch
 from ..printing.layout import BoxSpec
 from ..printing.render import class_set, render_copy
@@ -116,15 +117,46 @@ def _mark_failed(tid: UUID, bid: UUID, token: RunToken, error_type: str) -> bool
     return row is not None
 
 
-def _mark_grading_failed(tid: UUID, bid: UUID, token: RunToken, error_type: str) -> bool:
-    """Back to `ready` (the teacher can press Grade again), with an error note."""
+GRADING_FAILED_MSG = "Grading failed. Try again."
+
+
+def grading_error_text(e: Exception) -> str:
+    """What the teacher sees. A GradingError names the question to fix."""
+    if isinstance(e, GradingError):
+        return f"Grading failed. {e} Change the key, then grade again."
+    return GRADING_FAILED_MSG
+
+
+def _mark_grading_failed(tid: UUID, bid: UUID, token: RunToken, e: Exception) -> bool:
+    """Back to `ready` (the teacher can press Grade again), with an error note.
+
+    If no answer of the test has a score and no other run is grading, the test also goes
+    back to `ready`. Then the key can change again (B-C1): the failed run left nothing behind.
+    """
+    note = {"grading_error": grading_error_text(e), "grading_error_type": e.__class__.__name__}
     with teacher_tx(tid) as conn:
+        b = conn.execute("select test_id from batches where id = %s", (bid,)).fetchone()
+        if b is None:
+            return False
+        # Lock order: test, then batch.
+        test = conn.execute("select status from tests where id = %s for update", (b["test_id"],)).fetchone()
         row = conn.execute(
             "update batches set status = 'ready', counts = counts || %s "
             "where id = %s and status = 'grading' and claimed_at = %s returning id",
-            (Jsonb({"grading_error": FAILED_MSG, "grading_error_type": error_type}), bid, token.value),
+            (Jsonb(note), bid, token.value),
         ).fetchone()
-    return row is not None
+        if row is None:
+            return False
+        busy = conn.execute(
+            "select exists (select 1 from scores s join answers a on a.id = s.answer_id "
+            "  join copies c on c.id = a.copy_id where c.test_id = %(t)s) "
+            "or exists (select 1 from batches where test_id = %(t)s and kind = 'students' and status = 'grading') as busy",
+            {"t": b["test_id"]},
+        ).fetchone()["busy"]
+        if test["status"] == "grading" and not busy:
+            conn.execute("update tests set status = 'ready' where id = %s", (b["test_id"],))
+            audit.log(conn, "system", "test", b["test_id"], "status", "grading", "ready")
+    return True
 
 
 @celery.task(name="gradeapp.ingest_batch")
@@ -179,7 +211,7 @@ def grade_batch_job(batch_id: str, teacher_id: str) -> str:
             return conn.execute("select status from batches where id = %s", (bid,)).fetchone()["status"]
     except Exception as e:  # the full detail goes to the log, not to the teacher
         log.exception("Grading of batch %s failed", bid)
-        _mark_grading_failed(tid, bid, token, e.__class__.__name__)
+        _mark_grading_failed(tid, bid, token, e)
         return "ready"
 
 

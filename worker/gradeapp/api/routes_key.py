@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from .. import audit
+from ..grading.scoring import key_parses
 from ..rules import repo
 from ..rules.clarify import QuestionCtx, generate_clarifications
 from .deps import Conn, current_teacher
@@ -22,6 +23,7 @@ router = APIRouter()
 
 KEY_STATUSES = ("printed", "key_review", "ready")
 LOCKED_MSG = "Grading has started. The key cannot change."
+UNCHECKABLE_MSG = "the key answer cannot be checked. Change it or make the question multiple choice."
 
 
 class QuestionPatch(BaseModel):
@@ -428,7 +430,8 @@ def _not_ready_reasons(conn: psycopg.Connection, test_id: UUID) -> list[str]:
     ).fetchall():
         reasons.append(f"Answer this question first: {c['prompt_text']}")
     questions = conn.execute(
-        "select id, label, points, correct_answer from questions where test_id = %s order by position, label",
+        "select id, label, type, points, correct_answer, correct_unit from questions where test_id = %s "
+        "order by position, label",
         (test_id,),
     ).fetchall()
     if not questions:
@@ -436,6 +439,8 @@ def _not_ready_reasons(conn: psycopg.Connection, test_id: UUID) -> list[str]:
     for q in questions:
         if not (q["correct_answer"] and q["correct_answer"].strip()):
             reasons.append(f"Q{q['label']} has no correct answer.")
+        elif q["type"] == "computational" and not key_parses(q):
+            reasons.append(f"Q{q['label']}: {UNCHECKABLE_MSG}")
         parts = conn.execute(
             "select name, points, skill_id from rubric_parts where question_id = %s", (q["id"],)
         ).fetchall()

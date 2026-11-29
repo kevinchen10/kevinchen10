@@ -15,7 +15,7 @@ from psycopg.types.json import Jsonb
 from ..gate.machine import GateConfig
 from ..ingest import RunToken
 from ..readers.base import ReaderSet
-from .scoring import grade_answer
+from .scoring import check_keys, grade_answer
 
 # TODO(batch-api): when a batch has batch_api_min_requests or more partial-credit runs,
 # send them through readers.batch (Message Batches API) and collect later. Not built yet.
@@ -105,6 +105,7 @@ def grade_batch(
     if token.value is None:
         return out
     teacher_id = batch["teacher_id"]
+    check_keys(conn, batch["test_id"])  # before the first score, so a bad key leaves nothing half done
     ids = [r["id"] for r in conn.execute(_PENDING, (batch_id,)).fetchall()]
     _commit(conn, teacher_id)
     for answer_id in ids:
