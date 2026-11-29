@@ -127,10 +127,14 @@ def fill_copy(copy_pdf: bytes, boxes: list[BoxSpec], answers: dict[str, Answer])
             if box.kind == "mc" and isinstance(ans, McAnswer):
                 _fill_mc(page, box, ans)
             elif box.kind == "final" and isinstance(ans, FinalAnswer):
-                lines = None if ans.latex is None else [ans.latex + (f" {ans.unit}" if ans.unit else "")]
+                if ans.latex is None:
+                    continue  # blank box: no ink, no QR
+                lines = [ans.latex + (f" {ans.unit}" if ans.unit else "")]
                 _fill_text_box(page, box, lines, {"latex": ans.latex, "unit": ans.unit})
             elif box.kind == "work" and isinstance(ans, WorkAnswer):
-                lines = None if ans.steps is None else [s.removeprefix("~") for s in ans.steps]
+                if ans.steps is None:
+                    continue  # blank box: no ink, no QR
+                lines = [s.removeprefix("~") for s in ans.steps]
                 _fill_text_box(page, box, lines, {"steps": ans.steps, "flaky": ans.flaky})
             else:
                 raise ValueError(f"Answer type does not fit box {key} of kind {box.kind}")

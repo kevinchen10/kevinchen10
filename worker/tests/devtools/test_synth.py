@@ -100,11 +100,17 @@ def test_truth_qr_decodes_from_filled_scan(question_pdf):
     assert truthqr.decode(_png(crop)) == {"steps": ["x=2", "~y=5"], "flaky": True}
 
 
-def test_blank_final_and_work_have_no_text_but_truth(question_pdf):
-    filled = synth.fill_copy(
-        _copy(question_pdf), BOXES, {"q2": FinalAnswer(None), "q3": WorkAnswer(None)}
-    )
+def test_blank_final_and_work_draw_nothing(question_pdf):
+    blank = _copy(question_pdf)
+    filled = synth.fill_copy(blank, BOXES, {"q2": FinalAnswer(None), "q3": WorkAnswer(None)})
     assert _pages(filled) == 2
+    k = 300 / 72
+    for box in BOXES[1:]:
+        x0, y0, x1, y1 = (int(v * k) for v in box.rect)
+        before = _gray(blank, box.page - 1)[y0:y1, x0:x1]
+        after = _gray(filled, box.page - 1)[y0:y1, x0:x1]
+        assert (before == after).all()
+        assert truthqr.decode(_png(after)) is None
 
 
 def test_box_too_small_raises(question_pdf):
