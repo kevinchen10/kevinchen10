@@ -1,6 +1,6 @@
 """B-C1: a grading run that fails on the key leaves a way out through the API."""
 import pytest
-from grade_world import GW, build, grade
+from grade_world import GW, build, grade, reset
 from key_flow import TEACHER_FIELDS
 
 from gradeapp.db.conn import admin_tx
@@ -80,3 +80,29 @@ def test_failure_after_scores_exist_keeps_the_test_grading(gw, monkeypatch):
     assert batch["counts"]["grading_error"] == "Grading failed. Try again."
     assert c.get(f"/api/tests/{gw.w.test_id}").json()["status"] == "grading"
     assert c.patch(f"/api/questions/{gw.qid['2']}", json={"correct_answer": "8"}).status_code == 409
+
+
+def test_failure_after_only_review_items_exist_keeps_the_test_grading(gw, monkeypatch):
+    """M-a: an open review item without a score is still work the failed run left. The key stays locked."""
+    from gradeapp.grading import pipeline
+
+    c = gw.w.client
+    reset(gw)
+    calls = []
+
+    def one_item_then_fail(conn, answer_id, *args, **kw):
+        calls.append(answer_id)
+        if len(calls) > 1:
+            raise RuntimeError("reader down")
+        test_id = conn.execute("select test_id from copies c join answers a on a.copy_id = c.id where a.id = %s",
+                               (answer_id,)).fetchone()["test_id"]
+        conn.execute("insert into review_items (test_id, answer_id, reason) values (%s, %s, 'reading_check')",
+                     (test_id, answer_id))
+        return None  # an item and no score
+
+    monkeypatch.setattr(pipeline, "grade_answer", one_item_then_fail)
+    assert grade(gw)["status"] == "ready"
+    with admin_tx() as a:
+        assert a.execute("select count(*) n from review_items where teacher_id = %s", (gw.teacher_id,)).fetchone()["n"] == 1
+        assert a.execute("select count(*) n from scores where teacher_id = %s", (gw.teacher_id,)).fetchone()["n"] == 0
+    assert c.get(f"/api/tests/{gw.w.test_id}").json()["status"] == "grading"

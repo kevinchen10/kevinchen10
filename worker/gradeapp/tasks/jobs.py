@@ -129,7 +129,7 @@ def grading_error_text(e: Exception) -> str:
 def _mark_grading_failed(tid: UUID, bid: UUID, token: RunToken, e: Exception) -> bool:
     """Back to `ready` (the teacher can press Grade again), with an error note.
 
-    If no answer of the test has a score and no other run is grading, the test also goes
+    If no answer of the test has a score or a review item and no other run is grading, the test also goes
     back to `ready`. Then the key can change again (B-C1): the failed run left nothing behind.
     """
     note = {"grading_error": grading_error_text(e), "grading_error_type": e.__class__.__name__}
@@ -149,6 +149,7 @@ def _mark_grading_failed(tid: UUID, bid: UUID, token: RunToken, e: Exception) ->
         busy = conn.execute(
             "select exists (select 1 from scores s join answers a on a.id = s.answer_id "
             "  join copies c on c.id = a.copy_id where c.test_id = %(t)s) "
+            "or exists (select 1 from review_items where test_id = %(t)s) "
             "or exists (select 1 from batches where test_id = %(t)s and kind = 'students' and status = 'grading') as busy",
             {"t": b["test_id"]},
         ).fetchone()["busy"]
