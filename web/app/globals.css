@@ -16,7 +16,11 @@ body {
     min-height: var(--touch-min);
     min-width: var(--touch-min);
   }
-  .btn:disabled { opacity: var(--opacity-disabled); }
+  .btn:disabled,
+  .btn-quiet:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
   .btn-quiet {
     @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 text-ink;
     min-height: var(--touch-min);

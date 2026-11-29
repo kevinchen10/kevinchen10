@@ -67,6 +67,7 @@ export default function SkillMatrix({ matrix, classId, qs }: { matrix: Matrix; c
                       <Link
                         href={`/classes/${classId}/students/${s.student_code}${qs}`}
                         data-testid="matrix-cell"
+                        aria-label={`${s.name}, ${k.name}: ${c.score_pct !== null && shown !== "none" && shown !== "absent" ? `${c.score_pct}%, ` : ""}${STATUS_WORD[shown]}`}
                         className={`touch-min block px-3 py-2 ${hit ? "border-2 border-ink" : "border-2 border-transparent"} ${shown === "limited" || shown === "none" || shown === "absent" ? "bg-muted" : ""}`}
                       >
                         <CellText c={c} shown={shown} />

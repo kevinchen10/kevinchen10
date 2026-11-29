@@ -95,6 +95,8 @@ test("dashboard: skill, matrix, errors, growth, drill-down to answers, student, 
   const matrix = page.getByTestId("skill-matrix");
   await expect(matrix.getByTestId("matrix-row")).toHaveCount(24);
   await expect(matrix.getByTestId("matrix-cell").first()).toContainText(/%|Absent|No evidence|Limited evidence/);
+  // Each cell link names the student and the skill for screen readers (W-M8).
+  await expect(matrix.getByTestId("matrix-cell").first()).toHaveAttribute("aria-label", /^.+, .+: .*(Met|Developing|Review|Limited evidence|No evidence|Absent|Target not set)/);
   await expect(matrix).toContainText("Absent");
   await expect(matrix).toContainText("Limited evidence");
   await page.getByRole("button", { name: /^Absent/ }).click();

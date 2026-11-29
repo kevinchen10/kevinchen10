@@ -28,7 +28,9 @@ function Proposal({ item }: { item: Item }) {
                 <tr key={p.id}>
                   <td className="pr-3">{p.name}</td>
                   {item.runs.map((r) => (
-                    <td key={r.run} className="pr-3">{r.points_by_part[p.id] ?? 0}</td>
+                    <td key={r.run} className="pr-3">
+                      {p.id in r.points_by_part ? r.points_by_part[p.id] : <span aria-label="not scored">—</span>}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -44,7 +46,7 @@ function Proposal({ item }: { item: Item }) {
       {item.parts.map((p) => (
         <li key={p.id} className="flex justify-between gap-3">
           <span>{p.name}</span>
-          <span className="font-medium">{`${item.proposal[p.id] ?? 0} of ${p.points}`}</span>
+          <span className="font-medium">{p.id in item.proposal ? `${item.proposal[p.id]} of ${p.points}` : "Not scored"}</span>
         </li>
       ))}
     </ul>

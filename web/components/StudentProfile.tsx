@@ -2,7 +2,8 @@ import Link from "next/link";
 import { pct, shownOf, type Side, type StudentProfile as Profile } from "@/lib/dashboard";
 import StatusLabel from "./StatusLabel";
 
-const pts = (e: number | null, p: number | null) => `${e ?? 0} of ${p ?? 0} points`;
+// No possible points means no scored item: say that, not "0 of 0 points".
+const pts = (e: number | null, p: number | null) => (p ? `${e ?? 0} of ${p} points` : "No scored items");
 const sideText = (s: Side) => `${pts(s.earned, s.possible)}${s.score_pct === null ? "" : ` (${s.score_pct}%)`}, ${s.items} ${s.items === 1 ? "item" : "items"}${s.date ? `, ${s.date}` : ""}`;
 
 export default function StudentProfile({ p, classId, qs, titles }: { p: Profile; classId: string; qs: string; titles: Record<string, string> }) {
