@@ -1,7 +1,10 @@
+# The Python used for worker/.venv. On a Mac with Homebrew: make setup PYTHON=python3.13
+PYTHON ?= python3
+
 .PHONY: setup db migrate test demo dev e2e
 
 setup:
-	python3 -m venv worker/.venv
+	$(PYTHON) -m venv worker/.venv
 	worker/.venv/bin/pip install -q -e "worker[dev]"
 
 db:

@@ -2,7 +2,9 @@
 # Create local roles and databases. Safe to run more than once.
 set -euo pipefail
 
-if ! pg_lsclusters 2>/dev/null | grep -q ' online '; then
+# Debian/Ubuntu: start the cluster if it is down. On a Mac (Homebrew), start Postgres with
+# `brew services start postgresql@16` first; this script then only creates roles and databases.
+if command -v pg_lsclusters >/dev/null 2>&1 && ! pg_lsclusters | grep -q ' online '; then
   pg_ctlcluster 16 main start
   sleep 2
 fi
@@ -11,7 +13,7 @@ psql_admin() {
   if [ "$(id -u)" = "0" ]; then
     su postgres -c "psql -v ON_ERROR_STOP=1 -tA $*"
   else
-    psql -v ON_ERROR_STOP=1 -tA "$@"
+    psql -d postgres -v ON_ERROR_STOP=1 -tA "$@"
   fi
 }
 
