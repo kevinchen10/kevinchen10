@@ -26,6 +26,7 @@ The page plays like one video. It is not a set of chapters. **(owner)**
 | Goal | It ends with a "your turn" problem whose tempting wrong answer gets its own explanation, then a teaser for the next topic. **(owner)** |
 | Goal | It works at phone width (360 px and up, portrait) and on desktop, with touch, mouse and keyboard. **(owner: phone and desktop; call: 360 px minimum, keyboard)** |
 | Goal | Every historical or mathematical claim on the page is checked against a source before release. **(call)** |
+| Non-goal | For now, full WCAG 2.1 AA (a spoken description of the stage at every beat, typed entry for every estimate, spoken guess-versus-truth at reveals). The page is opened on a regular Windows laptop for now, not handed out to a school. **(owner: audience; call: what is deferred)** The basics stay in: captions are real text in a live region, every drag works with the arrow keys, and reduced motion is honored. Nothing in the step model should rule the full level out later. |
 | Non-goal | Sound or voiceover. Captions carry the narration. **(call)** |
 | Non-goal | Accounts, scores sent to a server, or a link to the grading app in this repo. **(call)** |
 | Non-goal | A full proof of every step. The lesson animates the main proof and the isosceles step. The other steps show in the "why" tree (section 7, beat 14) and are not animated. **(call)** |
@@ -42,6 +43,7 @@ The page plays like one video. It is not a set of chapters. **(owner)**
 - Animation looks like Manim: quintic "smooth" easing, strokes that draw on, staggered (LaggedStart) reveals. **(owner)**
 - Math is set with KaTeX. **(owner)**
 - The page is one fully self-contained HTML file with no build step and no network requests. KaTeX's JavaScript, CSS and the fonts the lesson uses are inlined (fonts as base64 `woff2`) from a pinned KaTeX release. It works offline and behind school network filters that block CDNs. **(call)**
+- Main device for now: a regular Windows laptop. **(owner)** That means Chrome or Edge, typically 1366×768 or 1920×1080 at 125% to 150% display scaling, with a trackpad or mouse and sometimes a touchscreen. Windows shows classic scrollbars that take up width, so layout must not use `100vw`. Phone width (360 px and up) is still supported. **(call: browsers and sizes)**
 - Page title: "Geometric Proof and Axiomatic Reasoning". **(owner: topic name only)**
 - Reference for the animation feel: the QuantL animation playground (the owner's upload). Its engine is minified into its bundle, so this page has its own small engine that behaves the same way (section 6). **(call)**
 
@@ -206,7 +208,7 @@ The lesson is also published as a private claude.ai Artifact so the owner can op
 
 ## 10. Verification **(call)**
 
-- `check.mjs` walks every beat at 390×844 (phone) and 1280×800 (desktop). It makes each guess automatically, then checks: no console errors, no horizontal scroll, Continue is locked on guess steps until a guess is made, and Back and Replay work. It saves a screenshot of the end of each beat for review.
+- `check.mjs` walks every beat at 1366×768 and 1920×1080 at 1.25 device scale (Windows laptop) and 390×844 (phone). It makes each guess automatically, then checks: no console errors, no horizontal scroll, Continue is locked on guess steps until a guess is made, and Back and Replay work. It saves a screenshot of the end of each beat for review.
 - Geometry checks run inside the page: the rope runs out at 50 m, D = (70, 0), the base angles are 45°, the grid angles are about 98.13°, 45° and 36.87°, the grid lengths are 7, 7 and 6 blocks, and Heron's best point is 30 m from the house's nearest bank point.
 - Every claim is checked against its source. Already verified during design (2026-12-02):
   - Proclus reports the Epicurean donkey jibe against I.20 (food named differently by translation; see Wilkins's transcriptions of Heath and Taylor).
