@@ -150,7 +150,8 @@
     onKey(e) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target;
-      const onControl = t && (t.tagName === 'BUTTON' || (t.getAttribute && t.getAttribute('role') === 'slider'));
+      const role = t && t.getAttribute ? t.getAttribute('role') : null;
+      const onControl = t && (t.tagName === 'BUTTON' || role === 'slider' || role === 'button');
       if ((e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') && !onControl) { e.preventDefault(); if (!this.dom.next.disabled) this.onNext(); }
       else if (e.key === 'ArrowLeft' && !onControl) { e.preventDefault(); this.onBack(); }
     }

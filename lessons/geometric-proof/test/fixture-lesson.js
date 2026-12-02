@@ -40,5 +40,15 @@
         await ctx.wait(0.3);
       },
     },
+    {
+      id: 'path',
+      async run(ctx) {
+        ctx.caption('beat four: drag along the path');
+        ctx.frameNow([-10, -20, 110, 20]);
+        const pm = W.pathMarker(ctx.scene, [[0, 0], [100, 0]], { start: 50 });
+        window.__pm = pm;
+        await ctx.ask(pm, { default: 50 });
+      },
+    },
   ];
 })();

@@ -120,3 +120,48 @@ test('arrow keys: right continues, left goes back', async () => {
   await page.waitForFunction(() => +document.body.dataset.beat === 0);
   await ctx.close();
 });
+
+async function toPathBeat(page) {
+  await page.waitForFunction(() => window.player && document.body.dataset.mode);
+  await page.evaluate(() => { window.player.goTo(3); }); // don't await: the beat waits for a guess
+  await waitMode(page, 3, 'asking');
+}
+
+test('drag clamps: dragging past the end and releasing outside the window gives the path length', async () => {
+  const { ctx, page, errors } = await openPage(browser, FIX, VIEWPORTS.laptop150);
+  await toPathBeat(page);
+  const h = await page.locator('[role="slider"]').boundingBox();
+  const x = h.x + h.width / 2, y = h.y + h.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 300, y + 10, { steps: 5 });
+  await page.mouse.move(1400, y + 400, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => window.__pm.draft), 100);
+  await page.mouse.move(x, y, { steps: 3 });
+  assert.equal(await page.evaluate(() => window.__pm.draft), 100, 'no drag after release');
+  assert.equal((await nextBtn(page)).disabled, false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('arrow keys move a focused marker one step at a time', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150);
+  await toPathBeat(page);
+  await page.evaluate(() => window.__pm.setDraft(10));
+  await page.focus('[role="slider"]');
+  for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight');
+  assert.equal(await page.evaluate(() => window.__pm.draft), 13);
+  assert.equal(+await page.evaluate(() => document.body.dataset.beat), 3, 'arrow keys did not navigate');
+  await ctx.close();
+});
+
+test('tapping the path moves the marker there', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.phone);
+  await toPathBeat(page);
+  const p = await page.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); const s = window.scene.cam.toScreen([80, 0]); return [r.left + s[0], r.top + s[1]]; });
+  await page.mouse.click(p[0], p[1]);
+  const v = await page.evaluate(() => window.__pm.draft);
+  assert.ok(Math.abs(v - 80) < 1.5, `tap set ${v}`);
+  await ctx.close();
+});

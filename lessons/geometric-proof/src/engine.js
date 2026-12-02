@@ -272,6 +272,7 @@
     constructor(d, opts = {}) {
       super(Object.assign({ style: { width: 1.6 } }, opts));
       this.d = d; this.at = (opts.at || [0, 0]).slice(); this.size = opts.size || 60; this.box = opts.box || 100; this.flip = opts.flip || false;
+      this.dx = opts.dx || 0; this.dy = opts.dy || 0;
     }
     createEl() {
       const g = svgEl('g');
@@ -284,7 +285,7 @@
       const [x, y] = this.toScreen(this.at);
       const k = this.size / this.box;
       const [ox, oy] = this.offset;
-      this.el.setAttribute('transform', `translate(${f2(x + ox)} ${f2(y + oy)}) scale(${f2(k * this.scale) * (this.flip ? -1 : 1)} ${f2(k * this.scale)}) translate(${-this.box / 2} ${-this.box / 2})`);
+      this.el.setAttribute('transform', `translate(${f2(x + ox + this.dx)} ${f2(y + oy + this.dy)}) scale(${f2(k * this.scale) * (this.flip ? -1 : 1)} ${f2(k * this.scale)}) translate(${-this.box / 2} ${-this.box / 2})`);
       const s = this.style, p = this.path;
       p.setAttribute('stroke', s.stroke); p.setAttribute('stroke-width', s.width / k); p.setAttribute('fill', s.fill || 'none');
       p.setAttribute('fill-opacity', s.fillOpacity);
