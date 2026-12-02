@@ -2,6 +2,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   function boot() {
+    if (!Array.isArray(window.LESSON) || !window.LESSON.length) return; // nothing to play yet
     const scene = new E.Scene({ svg: $('stage'), world: $('world'), hud: $('hud'), labels: $('labels') });
     window.scene = scene;
     P.start(window.LESSON, scene, { next: $('next'), back: $('back'), caption: $('caption'), stageWrap: $('stage-wrap') });
