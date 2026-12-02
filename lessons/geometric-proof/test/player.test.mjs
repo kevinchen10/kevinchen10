@@ -1,0 +1,122 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { chromium, root, VIEWPORTS, openPage } from './helpers.mjs';
+
+let browser;
+before(async () => {
+  execFileSync('node', [join(root, 'build.mjs'), '--fixture']);
+  browser = await chromium.launch();
+});
+after(async () => { await browser.close(); });
+
+const FIX = 'test/fixture.html';
+const state = (page) => page.evaluate(() => ({ beat: +document.body.dataset.beat, mode: document.body.dataset.mode }));
+const waitMode = (page, beat, mode) => page.waitForFunction(([b, m]) => +document.body.dataset.beat === b && document.body.dataset.mode === m, [beat, mode], { timeout: 5000 });
+const nextBtn = (page) => page.evaluate(() => { const b = document.getElementById('next'); return { disabled: b.disabled, text: b.textContent.trim() }; });
+const clickNext = (page) => page.evaluate(() => document.getElementById('next').click());
+const setDraft = (page, v) => page.evaluate((x) => window.__fixtureWidget.setDraft(x), v);
+const clearStore = () => { try { localStorage.clear(); } catch (e) {} };
+
+async function toGuess(page) {
+  await waitMode(page, 0, 'done');
+  await clickNext(page);
+  await waitMode(page, 1, 'asking');
+}
+
+test('continue advances', async () => {
+  const { ctx, page, errors } = await openPage(browser, FIX, VIEWPORTS.laptop150, clearStore);
+  await waitMode(page, 0, 'done');
+  await clickNext(page);
+  await page.waitForFunction(() => +document.body.dataset.beat === 1);
+  assert.equal((await state(page)).beat, 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('guess locks until a draft exists, then reads Check', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150, clearStore);
+  await toGuess(page);
+  assert.deepEqual(await nextBtn(page), { disabled: true, text: 'Check' });
+  await setDraft(page, 1);
+  assert.deepEqual(await nextBtn(page), { disabled: false, text: 'Check' });
+  await clickNext(page);
+  await waitMode(page, 1, 'done');
+  assert.equal((await nextBtn(page)).text, 'Continue');
+  assert.equal(await page.evaluate(() => document.getElementById('caption').textContent.includes('revealed 1')), true);
+  await ctx.close();
+});
+
+test('fast clicks stop at guess', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150, clearStore);
+  await page.waitForFunction(() => document.body.dataset.mode === 'running');
+  for (let k = 0; k < 5; k++) await clickNext(page);
+  await waitMode(page, 1, 'asking');
+  assert.equal((await nextBtn(page)).disabled, true);
+  await ctx.close();
+});
+
+test('back clears guess', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150, clearStore);
+  await toGuess(page);
+  await setDraft(page, 1);
+  await clickNext(page);
+  await waitMode(page, 1, 'done');
+  await clickNext(page);
+  await waitMode(page, 2, 'done');
+  await page.evaluate(() => document.getElementById('back').click());
+  await waitMode(page, 1, 'asking');
+  assert.equal(await page.evaluate(() => window.__fixtureWidget.draft), undefined);
+  assert.equal((await nextBtn(page)).disabled, true);
+  await ctx.close();
+});
+
+test('resize keeps guess', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150, clearStore);
+  await toGuess(page);
+  await setDraft(page, 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(600);
+  await waitMode(page, 1, 'asking');
+  assert.equal(await page.evaluate(() => window.__fixtureWidget.draft), 1);
+  assert.deepEqual(await nextBtn(page), { disabled: false, text: 'Check' });
+  await ctx.close();
+});
+
+test('storage blocked: starts at beat 1 with no errors', async () => {
+  const block = () => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+  };
+  const { ctx, page, errors } = await openPage(browser, FIX, VIEWPORTS.phone, block);
+  await waitMode(page, 0, 'done');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('resume offers to pick up where you left off', async () => {
+  // each test gets a fresh browser context, so storage starts empty without clearing it
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop125);
+  await toGuess(page);
+  await setDraft(page, 1);
+  await clickNext(page);
+  await waitMode(page, 1, 'done');
+  await clickNext(page);
+  await waitMode(page, 2, 'done');
+  await page.reload();
+  await page.waitForSelector('.resume button[data-act="resume"]');
+  await page.click('.resume button[data-act="resume"]');
+  await waitMode(page, 2, 'done');
+  assert.equal(await page.locator('.resume').count(), 0);
+  await ctx.close();
+});
+
+test('arrow keys: right continues, left goes back', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150, clearStore);
+  await waitMode(page, 0, 'done');
+  await page.keyboard.press('ArrowRight');
+  await waitMode(page, 1, 'asking');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => +document.body.dataset.beat === 0);
+  await ctx.close();
+});
