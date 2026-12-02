@@ -41,7 +41,7 @@ The page plays like one video. It is not a set of chapters. **(owner)**
 - Background is `#000`. **(owner)** The QuantL playground uses `#0e0e0e`; this page follows the owner's `#000`.
 - Animation looks like Manim: quintic "smooth" easing, strokes that draw on, staggered (LaggedStart) reveals. **(owner)**
 - Math is set with KaTeX. **(owner)**
-- The page is one self-contained HTML file with no build step. Its only external files are KaTeX's JavaScript, CSS and fonts, from cdnjs at a pinned version. **(call)**
+- The page is one fully self-contained HTML file with no build step and no network requests. KaTeX's JavaScript, CSS and the fonts the lesson uses are inlined (fonts as base64 `woff2`) from a pinned KaTeX release. It works offline and behind school network filters that block CDNs. **(call)**
 - Page title: "Geometric Proof and Axiomatic Reasoning". **(owner: topic name only)**
 - Reference for the animation feel: the QuantL animation playground (the owner's upload). Its engine is minified into its bundle, so this page has its own small engine that behaves the same way (section 6). **(call)**
 
@@ -127,7 +127,7 @@ Caption: "Almost every lawn with a corner has one of these: a bare line worn acr
 
 **2. How much shorter? (guess)** *Locked.* "Lay a rope as long as the shortcut along the paved path. Where would it run out? Drag the yellow marker." The learner drags a yellow marker along A→C→B. Reveal: a pink rope of length 50 slides along the L, bending at the corner, and ends 10 m up the gold leg. A blue marker sits there. A readout shows the guess next to the truth, for example "you: 62 m along · truth: 50 m".
 
-**3. Why? (the donkey)** The rope fades. Caption sequence: "You knew it would be shorter. But why must it be: on every lawn, for every corner?" → "'Because a straight line is the shortest path.' Fine. Why is *that* true?" → "When Euclid proved this, about 2,300 years ago, the Epicurean philosophers laughed at him: even a donkey knows it. Put hay at one corner of a triangle and the donkey walks straight to it." A line-art donkey glyph and hay bale draw on, and the donkey walks straight, not round the corner. The source is shown small under the quote: "as reported by Proclus, 5th century".
+**3. Why? (the donkey)** The rope fades. Caption sequence: "You knew it would be shorter. But why must it be: on every lawn, for every corner?" → "'Because a straight line is the shortest path.' Fine. Why is *that* true?" → "When Euclid proved this, about 2,300 years ago, the Epicurean philosophers laughed at him: even a donkey knows it. Put its food at one corner of a triangle and the donkey walks straight along one side to it, never along the other two." A line-art donkey glyph and a food pile draw on, and the donkey walks straight, not round the corner. The source is shown small under the quote: "as reported by Proclus, 5th century AD". The caption says "food" because translations differ: fodder (Heath), straw (Morrow), grass (Taylor).
 
 **4. Three ways of knowing (explore).** Three small line-art glyphs appear with LaggedStart: *instinct* (the donkey), *measurement* (a surveyor's tape), *proof* (linked steps). Then: "A surveyor would measure. Try it: drag the corner anywhere." The corner C becomes a white draggable handle (not yellow: this is exploring, not guessing). The legs follow it. Bars show `a + b` (teal stacked on gold) against `c` (pink), with live numbers. A counter shows "corners tried: n · bent path shorter: 0". *Locked* until the learner has tried at least 4 clearly different corners. If the learner drops C on the line AB, the caption notes the tie: "Right on the line, they tie. Anywhere else, the bent path loses."
 
@@ -156,7 +156,7 @@ Caption: "Every step leaned on something that came before it. That's all a proof
 **13. Keep asking why (guess).** *Locked.* "But each of those facts needs its own reason, and each reason needs another. Keep asking why. What happens?" Three choices: *it goes on forever*, *it comes back round to where it started*, *it stops somewhere*. The learner's choice is outlined yellow. Reveal: blue on "it stops", with a one-line explanation under each option. Forever: "Then nothing is ever finished being proved." Back round: "That's circular: 'straight is shortest because straight is shortest.'" Stops: "Mathematics chooses to stop, on purpose, at a short list of starting facts it writes down openly and agrees to accept." ✓ or ✗ on the learner's choice.
 
 **14. The tree of whys.** The four chips move up, and the dependency tree grows downward with LaggedStart Create on its edges, ending in a bottom row of starting facts. Only then the word: **axioms**. The learner can tap any fact to light (ShowPassingFlash) every path from it down to the axioms. The tree, simplified (the builder checks every edge against D. E. Joyce's online Elements, which lists what each proposition uses):
-- I.20, the shortcut is shorter: from ① (I.3, cut off a length), ② (I.5), ③ (Common Notion 5), ④ (I.19), and Postulate 2 (extend a line)
+- I.20, the shortcut is shorter: from ① (I.3, cut off a length), ② (I.5), ③ (Common Notion 5), ④ (I.19), Postulate 1 (join two points) and Postulate 2 (extend a line). Verified against Joyce's page for I.20.
 - ④ I.19: from I.18 (bigger side faces bigger angle) and ② I.5
 - I.18: from ② I.5 and I.16 (an outside angle beats either far inside angle)
 - I.16: from SAS (I.4), vertical angles (I.15), Postulates 1 and 2
@@ -174,7 +174,7 @@ Caption, after the tree: "Archimedes simply assumed that a straight line is the 
 ④ ✗ The 98° angle and the 45° angle face sides of equal length, 7 blocks each.
 The blue outline goes on ④, next to the learner's yellow.
 
-**17. Why ④ broke, and the refined rule.** "Ask why one more time. Fact ④ was proved from the isosceles fact, and that came from SAS: shapes can be moved and turned without stretching. On the grid, turning stretches." The pink AB turns about A down onto the street, and its block-length readout runs from 7.00 down to 5.00 as it turns. "SAS is false here, so everything built on it is in question." The refined rule writes on in KaTeX: a bent path is never shorter, `a + b ≥ c`. It is strictly longer, `a + b > c`, when the corner is off the straight line *and* shapes can turn without stretching. The tie the learner found in step 4 (the corner on the line) is called back here.
+**17. Why ④ broke, and the refined rule.** "Ask why one more time. Fact ④ was proved from the isosceles fact, and that came from SAS: shapes can be moved and turned without stretching. ② happened to pass for our triangle because it sits square to the streets. Tilt an isosceles triangle on the grid and its base angles stop matching, and ④'s proof uses a tilted one. On the grid, turning stretches." (The caption must say this so a sharp student isn't left asking why ② passed.) The pink AB turns about A down onto the street, and its block-length readout runs from 7.00 down to 5.00 as it turns. "SAS is false here, so everything built on it is in question." The refined rule writes on in KaTeX: a bent path is never shorter, `a + b ≥ c`. It is strictly longer, `a + b > c`, when the corner is off the straight line *and* shapes can turn without stretching. The tie the learner found in step 4 (the corner on the line) is called back here.
 
 **18. Back to the lawn (resolve the hook).** The grid fades, and the grass and walkers return. "So why is there a bare line across the grass? On open ground, shapes turn without stretching, so SAS holds, so Euclid's swing works, so every bent path is longer. Each person cutting the corner is acting out Proposition 20 with their feet." → "The donkey knew the shortcut is shorter. It didn't know what that rests on, or that there are places where it isn't true."
 
@@ -185,8 +185,10 @@ The blue outline goes on ④, next to the learner's yellow.
 
 ## 8. Interaction rules **(call)**
 
-- **Continue**: if a step is still animating, the first press finishes it at once and the second press moves to the next step. Space, Enter and → also continue.
-- **Back** (and ←): goes to the previous step and replays it from its starting picture. A guess step that is revisited clears its old guess and locks again.
+- **Beats**: each step in section 7 is split into beats. A beat is one caption (at most about 35 words, so it fits in 3 lines at 360 px) plus the animation that goes with it. Captions never advance on a timer: the learner presses for every beat, so no one is held to one reading speed. Continue, Back, resume and the walkthrough all move one beat at a time. Steps are only a way to group beats in this document; the learner never sees them.
+- **Continue**: if a beat is still animating, the first press finishes it at once and the second press moves to the next beat. Space, Enter and → also continue.
+- **Guess beats**: Continue is disabled until a guess exists. It then reads "Check", and pressing it locks the guess and plays the reveal. After the reveal it reads "Continue" again.
+- **Back** (and ←): goes to the previous beat and replays it from its starting picture. A guess beat that is revisited clears its old guess and locks again.
 - **Locked steps**: Continue is disabled, and the caption says what to do. Every drag also works with the arrow keys once its handle is focused.
 - **Guess feedback**: choice guesses (steps 8, 13, 16) get ✓ or ✗. Estimate guesses (steps 2, 6, 15) show "you … · truth …" in white, and get a green ✓ only when within 10%, never a red ✗, so an honest estimate is not punished. The angle guess (step 9) and "your turn" (step 19) use the tolerances given in their steps.
 - **Reduced motion**: if the user's system asks for reduced motion, run times are cut to 30% and the stage effects simplified. Easing stays quintic.
@@ -204,9 +206,16 @@ The lesson is also published as a private claude.ai Artifact so the owner can op
 
 ## 10. Verification **(call)**
 
-- `check.mjs` walks every step at 390×844 (phone) and 1280×800 (desktop). It makes each guess automatically, then checks: no console errors, no horizontal scroll, Continue is locked on guess steps until a guess is made, and Back and Replay work. It saves a screenshot of the end of each step for review.
+- `check.mjs` walks every beat at 390×844 (phone) and 1280×800 (desktop). It makes each guess automatically, then checks: no console errors, no horizontal scroll, Continue is locked on guess steps until a guess is made, and Back and Replay work. It saves a screenshot of the end of each beat for review.
 - Geometry checks run inside the page: the rope runs out at 50 m, D = (70, 0), the base angles are 45°, the grid angles are about 98.13°, 45° and 36.87°, the grid lengths are 7, 7 and 6 blocks, and Heron's best point is 30 m from the house's nearest bank point.
-- Every claim is checked against its source: the Proclus report of the Epicurean jibe, Archimedes' first assumption in *On the Sphere and Cylinder*, every edge in the tree of whys against Joyce's online Elements, and the taxicab-geometry facts (SAS fails, and the triangle inequality only holds with ≥).
+- Every claim is checked against its source. Already verified during design (2026-12-02):
+  - Proclus reports the Epicurean donkey jibe against I.20 (food named differently by translation; see Wilkins's transcriptions of Heath and Taylor).
+  - Archimedes' first assumption: "of all lines which have the same extremities the straight line is the least" (Heath's translation, quoted in arXiv 1303.0904).
+  - I.20 uses Post.1, Post.2, I.3, I.5, C.N.5 and I.19 (Joyce).
+  - I.19 follows from I.5 and I.18 (Heath).
+  - I.29 is the first proposition to use Postulate 5 (Joyce).
+  - The taxicab plane satisfies Hilbert's axioms except SAS (Wikipedia, "Taxicab geometry").
+  Still to check while building: the edges for I.18, I.16, I.5, I.3 and I.15.
 
 ## 11. Left to the builder
 
