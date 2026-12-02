@@ -1,0 +1,81 @@
+:root {
+  --bg: #000000;
+  --text: #ffffff;
+  --muted: #888888;
+  --faint: #333333;
+  --guess: #ffff00;
+  --truth: #58c4dd;
+  --right: #83c167;
+  --wrong: #fc6255;
+  --qa: #5cd0b3;
+  --qb: #f0ac5f;
+  --qc: #ee8fc6;
+  --qx: #8c93f5;
+  --qy: #c08ce8;
+  --serif: "KaTeX_Main", "CMU Serif", "Latin Modern Roman", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { font-family: var(--serif); -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+#app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+}
+.top {
+  height: 40px; display: flex; align-items: center; padding: 0 16px;
+  border-bottom: 1px solid #141414;
+}
+.top .title { color: var(--muted); font-size: 15px; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#labels .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; line-height: 1.1; }
+#labels .lbl .katex { font-size: 1em; }
+#labels .lbl.text { font-family: var(--serif); }
+
+.dock {
+  display: flex; align-items: center; gap: 16px;
+  padding: 10px 16px 14px; border-top: 1px solid #141414;
+}
+#caption {
+  flex: 1; margin: 0; font-size: 19px; line-height: 1.4;
+  min-height: calc(3 * 1.4em); display: flex; align-items: center;
+}
+#caption .cap { display: block; }
+#caption .w { display: inline; opacity: 0; transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
+#caption .w.on { opacity: 1; }
+#caption .katex { font-size: 1.05em; }
+.buttons { display: flex; gap: 8px; flex: none; }
+button {
+  font-family: var(--serif); font-size: 17px; color: var(--text); background: transparent;
+  min-height: 44px; padding: 0 18px; cursor: pointer; border-radius: 2px;
+}
+button.primary { border: 1px solid var(--text); min-width: 120px; }
+button.ghost { border: 1px solid transparent; color: var(--muted); }
+button:disabled { opacity: .3; cursor: default; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#stage [tabindex]:focus { outline: none; }
+#stage [tabindex]:focus-visible .focus-ring { stroke: var(--text); stroke-opacity: 1; }
+
+.resume {
+  position: absolute; left: 50%; top: 16px; transform: translateX(-50%);
+  display: flex; gap: 12px; align-items: center; padding: 8px 12px;
+  border: 1px solid #2a2a2a; background: #000; font-size: 16px; z-index: 5; max-width: calc(100% - 32px);
+}
+.resume button { min-height: 36px; font-size: 15px; padding: 0 10px; }
+
+@media (max-width: 699px) {
+  .dock { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 16px 12px; }
+  #caption { font-size: 17px; }
+  .buttons { justify-content: flex-end; }
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .top { height: 32px; }
+  #caption { font-size: 17px; min-height: calc(2 * 1.4em); }
+  .dock { padding: 6px 16px 8px; }
+}
