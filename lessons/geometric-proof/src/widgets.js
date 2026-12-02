@@ -121,7 +121,11 @@
       const p = scene.cam.toWorld(local(scene, e));
       let d = dir * (G.heading(center, p) - baseDeg);
       d = ((d % 360) + 540) % 360 - 180;
-      if (d < min - 20) d = min;
+      if (d < min || d > max) {
+        // outside the range: clamp to whichever bound is angularly nearer, never wrap across
+        const gap = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180);
+        d = gap(d, min) <= gap(d, max) ? min : max;
+      }
       w.setDraft(Math.round(d * 2) / 2);
     } });
     keys(hit.el, w, { step: 1, big: 5, min, max, start });

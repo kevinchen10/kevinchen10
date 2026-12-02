@@ -46,8 +46,9 @@
       this.captionText = '';
       this.reduced = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (this.reduced) scene.timeScale = 0.3;
-      dom.next.addEventListener('click', () => this.onNext());
-      dom.back.addEventListener('click', () => this.onBack());
+      // a double-click counts once: its second click (detail 2) would skip the new beat's animation
+      dom.next.addEventListener('click', (e) => { if (e.detail > 1) return; this.onNext(); });
+      dom.back.addEventListener('click', (e) => { if (e.detail > 1) return; this.onBack(); });
       document.addEventListener('keydown', (e) => this.onKey(e));
       this.watchResize();
     }
@@ -77,6 +78,7 @@
           if (rebuilding) {
             const v = saved !== undefined ? saved : opts.default;
             if (widget && widget.setDraft) widget.setDraft(v);
+            if (widget && widget.lock) widget.lock(); // a revealed guess can't be changed later
             return v;
           }
           if (P.drafts[beat.id] !== undefined && widget.setDraft) widget.setDraft(P.drafts[beat.id]);
@@ -89,6 +91,7 @@
           alive();
           P.state[beat.id] = Object.assign(P.state[beat.id] || {}, { guess: value });
           ctx.store = P.state[beat.id];
+          P.save();
           if (widget.lock) widget.lock();
           P.gate = null; P.setMode('running');
           return value;
@@ -133,7 +136,7 @@
         if (finishedHere) { this.scene.instant = false; this.setMode('done'); return; }
         this.scene.instant = !animate;
         this.setMode('running');
-        if (fresh) storage.set({ i });
+        if (fresh) this.save();
         await this.beats[i].run(this.makeCtx(i, gen, false));
         if (gen !== this.gen) return;
         this.scene.instant = false;
@@ -142,6 +145,12 @@
         if (e !== CANCEL) { console.error(e); this.scene.instant = false; this.setMode('done'); }
       }
     }
+    guesses() {
+      const g = {};
+      for (const k in this.state) if (this.state[k] && this.state[k].guess !== undefined) g[k] = this.state[k].guess;
+      return g;
+    }
+    save() { storage.set({ i: this.i, guesses: this.guesses() }); }
     onNext() {
       const m = this.mode;
       if (m === 'running') { this.ff = true; this.scene.instant = true; this.scene.fastForward(); return; }
@@ -155,12 +164,14 @@
     }
     onBack() { if (this.i > 0) this.goTo(this.i - 1); }
     onKey(e) {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
       const t = e.target;
       const role = t && t.getAttribute ? t.getAttribute('role') : null;
-      const onControl = t && (t.tagName === 'BUTTON' || role === 'slider' || role === 'button');
-      if ((e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') && !onControl) { e.preventDefault(); if (!this.dom.next.disabled) this.onNext(); }
-      else if (e.key === 'ArrowLeft' && !onControl) { e.preventDefault(); this.onBack(); }
+      const onSlider = role === 'slider';
+      const onButton = t && (t.tagName === 'BUTTON' || role === 'button');
+      if (e.key === 'ArrowRight' && !onSlider) { e.preventDefault(); if (!this.dom.next.disabled) this.onNext(); }
+      else if (e.key === 'ArrowLeft' && !onSlider) { e.preventDefault(); this.onBack(); }
+      else if ((e.key === ' ' || e.key === 'Enter') && !onButton && !onSlider) { e.preventDefault(); if (!this.dom.next.disabled) this.onNext(); }
     }
 
     // ------------------------------------------------------------ ui state
@@ -189,27 +200,28 @@
       requestAnimationFrame(() => requestAnimationFrame(() => words.forEach((w) => w.classList.add('on'))));
     }
 
+    // Only a change in the window's size rebuilds the stage; the dock never changes height
+    // (the caption box is a fixed height), so nothing inside the page can trigger a rebuild.
     watchResize() {
-      let timer = null, last = null;
+      let timer = null, last = `${root.innerWidth}x${root.innerHeight}`;
+      this.rebuilds = 0;
       const onResize = () => {
-        const r = this.scene.svg.getBoundingClientRect();
-        const key = `${Math.round(r.width)}x${Math.round(r.height)}`;
+        const key = `${root.innerWidth}x${root.innerHeight}`;
         if (key === last) return;
-        const first = last === null; last = key;
-        if (first) return;
+        last = key;
         clearTimeout(timer);
-        timer = setTimeout(() => this.goTo(this.i, { animate: false, fresh: false, resize: true }), 150);
+        timer = setTimeout(() => { this.rebuilds++; this.goTo(this.i, { animate: false, fresh: false, resize: true }); }, 150);
       };
-      if (root.ResizeObserver) new ResizeObserver(onResize).observe(this.dom.stageWrap);
-      else root.addEventListener('resize', onResize);
+      root.addEventListener('resize', onResize);
+      root.addEventListener('orientationchange', onResize);
     }
 
     start() {
       const saved = storage.get();
       this.goTo(0);
-      if (saved && saved.i > 0 && saved.i < this.beats.length) this.offerResume(saved.i);
+      if (saved && saved.i > 0 && saved.i < this.beats.length) this.offerResume(saved.i, saved.guesses || {});
     }
-    offerResume(i) {
+    offerResume(i, guesses) {
       const box = document.createElement('div');
       box.className = 'resume';
       box.innerHTML = '<span>Pick up where you left off?</span><button type="button" class="primary" data-act="resume">Resume</button><button type="button" class="ghost" data-act="restart">Start over</button>';
@@ -217,7 +229,10 @@
         const act = e.target && e.target.dataset && e.target.dataset.act;
         if (!act) return;
         box.remove();
-        if (act === 'resume') this.goTo(i, { animate: false });
+        if (act === 'resume') {
+          for (const k in guesses) this.state[k] = Object.assign(this.state[k] || {}, { guess: guesses[k] });
+          this.goTo(i, { animate: false, fresh: false });
+        }
         else storage.set({ i: 0 });
       });
       this.dom.stageWrap.appendChild(box);

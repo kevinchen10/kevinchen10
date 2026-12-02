@@ -44,7 +44,7 @@ body { font-family: var(--serif); -webkit-font-smoothing: antialiased; overflow:
 }
 #caption {
   flex: 1; margin: 0; font-size: 19px; line-height: 1.4;
-  min-height: calc(3 * 1.4em); display: flex; align-items: center;
+  height: calc(3 * 1.4em); overflow-y: auto; display: flex; align-items: center;
 }
 #caption .cap { display: block; }
 #caption .w { display: inline; opacity: 0; transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
@@ -67,15 +67,18 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--text);
   display: flex; gap: 12px; align-items: center; padding: 8px 12px;
   border: 1px solid #2a2a2a; background: #000; font-size: 16px; z-index: 5; max-width: calc(100% - 32px);
 }
-.resume button { min-height: 36px; font-size: 15px; padding: 0 10px; }
+.resume button { min-height: 44px; font-size: 15px; padding: 0 12px; }
 
 @media (max-width: 699px) {
   .dock { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 16px 12px; }
   #caption { font-size: 16px; }
   .buttons { justify-content: flex-end; }
 }
+@media (max-width: 380px) {
+  #caption { font-size: 15px; }
+}
 @media (max-height: 560px) and (min-width: 700px) {
   .top { height: 32px; }
-  #caption { font-size: 17px; min-height: calc(2 * 1.4em); }
+  #caption { font-size: 17px; }
   .dock { padding: 6px 16px 8px; }
 }

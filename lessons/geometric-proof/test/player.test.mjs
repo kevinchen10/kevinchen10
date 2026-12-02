@@ -179,3 +179,86 @@ test('widgets have geometry as soon as they are added (no frame where they canno
   assert.ok(attrs.cx !== null, 'handle has a position right away');
   await ctx.close();
 });
+
+// ---------------------------------------------------------------- final-review fixes
+test('a caption that changes length mid-beat does not rebuild the stage', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop125);
+  await page.waitForFunction(() => document.body.dataset.mode === 'running');
+  await page.evaluate(() => window.player.showCaption('a very long caption '.repeat(30), true));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.player.showCaption('short', true));
+  await page.waitForTimeout(300);
+  // the 1.5 s draw-on must still be playing; a rebuild would have snapped it to its end
+  assert.deepEqual(await state(page), { beat: 0, mode: 'running' });
+  await ctx.close();
+});
+
+test('revealed widgets stay locked after the beat is rebuilt', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150);
+  await toPathBeat(page);
+  await page.evaluate(() => window.__pm.setDraft(70));
+  await clickNext(page);
+  await waitMode(page, 3, 'done');
+  await page.evaluate(() => { window.player.goTo(5); });
+  await waitMode(page, 5, 'done');
+  assert.equal(await page.evaluate(() => window.__pm.locked), true);
+  await ctx.close();
+});
+
+test('resume restores the guesses the learner committed', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop125);
+  await toGuess(page);
+  await setDraft(page, 1);
+  await clickNext(page);
+  await waitMode(page, 1, 'done');
+  await clickNext(page);
+  await waitMode(page, 2, 'done');
+  await page.reload();
+  await page.waitForSelector('.resume button[data-act="resume"]');
+  await page.click('.resume button[data-act="resume"]');
+  await waitMode(page, 2, 'done');
+  assert.equal(await page.evaluate(() => window.player.state.two && window.player.state.two.guess), 1);
+  await ctx.close();
+});
+
+test('angle marker clamps to the nearer bound instead of wrapping', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150);
+  await page.waitForFunction(() => window.player && document.body.dataset.mode);
+  await page.evaluate(() => { window.player.goTo(4); });
+  await waitMode(page, 4, 'asking');
+  const h = await page.locator('[aria-label="Your guess: drag to set the angle"]').boundingBox();
+  const toPx = (deg, r) => page.evaluate(([d, rr]) => { const rc = document.getElementById('stage').getBoundingClientRect(); const s = window.scene.cam.toScreen([rr * Math.cos(d * Math.PI / 180), rr * Math.sin(d * Math.PI / 180)]); return [rc.left + s[0], rc.top + s[1]]; }, [deg, r]);
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  const a = await toPx(5, 30); await page.mouse.move(a[0], a[1], { steps: 4 });
+  const b = await toPx(-5, 30); await page.mouse.move(b[0], b[1], { steps: 4 });
+  await page.mouse.move(1500, 900, { steps: 4 });
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => window.__am.draft), 120);
+  await ctx.close();
+});
+
+test('a double-click on Continue advances one beat and lets it play', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150);
+  await toGuess(page);
+  await setDraft(page, 1);
+  await clickNext(page);
+  await waitMode(page, 1, 'done');
+  await page.dblclick('#next');
+  await page.waitForTimeout(150);
+  assert.deepEqual(await state(page), { beat: 2, mode: 'running' });
+  await ctx.close();
+});
+
+test('arrow keys still navigate after clicking Continue with the mouse', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.laptop150);
+  await waitMode(page, 0, 'done');
+  await page.click('#next');
+  await waitMode(page, 1, 'asking');
+  await setDraft(page, 1);
+  await page.click('#next');
+  await waitMode(page, 1, 'done');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => +document.body.dataset.beat === 2);
+  await ctx.close();
+});

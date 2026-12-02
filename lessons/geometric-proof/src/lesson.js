@@ -40,8 +40,8 @@
   const hide = (...ms) => ms.flat().filter(Boolean).map((m) => Transform(m, { opacity: 0 }, { runTime: 0.6 }));
 
   // The score line at the top of the stage: the learner's guess in yellow beside the truth in blue.
-  function scoreLine(ctx) {
-    const lbl = new Label('', { space: 'hud', at: [ctx.size.w / 2, 20], size: ctx.narrow ? 16 : 18, opacity: 0, z: 40 });
+  function scoreLine(ctx, y = 20) {
+    const lbl = new Label('', { space: 'hud', at: [ctx.size.w / 2, y], size: ctx.narrow ? 16 : 18, opacity: 0, z: 40 });
     ctx.scene.add(lbl);
     let mk = null;
     return {
@@ -52,7 +52,7 @@
         lbl.set({ opacity: 1 });
         if (verdict === true || verdict === false) {
           const wpx = lbl.el ? lbl.el.getBoundingClientRect().width : 160;
-          mk = W.mark([ctx.size.w / 2 + wpx / 2 + 18, 20], verdict, { space: 'hud', size: 20 });
+          mk = W.mark([ctx.size.w / 2 + wpx / 2 + 18, y], verdict, { space: 'hud', size: 20 });
           return Create(mk, { runTime: 0.5 });
         }
         return null;
@@ -138,7 +138,7 @@
     await ctx.play(ShowPassingFlash(S.short, { runTime: 1.2, color: K.text }));
   });
   beat('donkey', async (ctx) => {
-    ctx.caption('Euclid proved this about 2,300 years ago. Epicurean philosophers mocked the proof: even a donkey knows that! It walks straight to its food.');
+    ctx.caption('Euclid proved this for triangles 2,300 years ago. Epicureans scoffed: even a donkey knows that! It walks straight to its food.');
     S.food = new Glyph(GLYPH.food, { at: B, size: 40, dy: -18, style: { stroke: K.text, width: 1.5 } });
     S.donkey = new Glyph(GLYPH.donkey, { at: A, size: 64, dy: -28, style: { stroke: K.text, width: 1.6 } });
     S.proclus = hudText('as reported by Proclus, 5th century AD', [16, ctx.size.h - 16], { align: 'left', size: 13, color: K.muted });
@@ -178,15 +178,18 @@
     const tA = new Label('', { at: [x0 + 70 * k + 12, yA], space: 'hud', align: 'left', size: 16, color: K.text });
     const tC = new Label('', { at: [x0 + 50 * k + 12, yC], space: 'hud', align: 'left', size: 16, color: K.text });
     const count = hudText('', [x0, h - 86], { align: 'left', size: 14, color: K.muted });
-    const tried = [];
+    const st = ctx.store; // survives a resize, cleared when the beat is entered afresh
+    st.tried = st.tried || []; st.corner = st.corner || C.slice();
+    const tried = st.tried;
     let shorter = 0;
-    const corner = W.dragPoint(ctx.scene, C, { bounds: [-4, -6, 48, 36], label: 'Drag the corner of the paved path',
+    const corner = W.dragPoint(ctx.scene, st.corner, { bounds: [-4, -6, 48, 36], label: 'Drag the corner of the paved path',
       onRelease: (p) => {
         if (tried.every((q) => G.dist(p, q) >= 5)) tried.push(p.slice());
         update(p);
         ctx.poke();
       } });
     function update(p) {
+      st.corner = p.slice();
       const a = G.dist(A, p), b = G.dist(p, B), c = 50;
       S.legA.pts = [A, p]; S.legB.pts = [p, B];
       barA.pts = [[x0, yA], [x0 + a * k, yA]]; barB.pts = [[x0 + a * k, yA], [x0 + (a + b) * k, yA]];
@@ -199,11 +202,12 @@
     }
     corner.on((p) => update(p));
     ctx.scene.add(barA, barB, barC, tA, tC, count);
-    update(C);
+    update(st.corner);
     await ctx.play(Create(VGroup([barA, barB, barC]), { runTime: 0.8 }), FadeIn([tA, tC, count]));
     S.survey = [barA, barB, barC, tA, tC, count, ...corner.mobs];
     await ctx.explore({
       done: () => tried.length >= 4,
+      progress: () => tried.length,
       autoComplete: () => { for (const p of [[20, 10], [30, 25], [10, 30], [45, -4]]) { corner.setDraft(p); tried.push(p); } update([45, -4]); ctx.poke(); },
     });
   });
@@ -279,7 +283,8 @@
     await ctx.play(ctx.frame(REG.panel, { pad: 26 }));
     const H = [14, -92], L1 = 34, L2 = 28;
     const end1 = [H[0] + L1, H[1]];
-    let th = 40;
+    const st = ctx.store;
+    let th = st.th ?? 40;
     const tip = () => [H[0] + L2 * Math.cos(th * Math.PI / 180), H[1] + L2 * Math.sin(th * Math.PI / 180)];
     const arm1 = Line(H, end1, { stroke: K.text, width: 3 });
     const arm2 = Line(H, tip(), { stroke: K.text, width: 3 });
@@ -289,9 +294,10 @@
     const farT = new Label('', { at: () => G.lerpPt(end1, tip(), 0.5), dx: 30, dy: -10, size: 16, color: K.text, align: 'left' });
     const handle = new Dot(tip(), { r: 8, style: { fill: K.text, stroke: 'none' }, z: 20 });
     const hit = new Dot(tip(), { r: 26, style: { fill: '#000', fillOpacity: 0, stroke: 'none' }, hit: 'all', z: 21, attrs: { tabindex: 0, role: 'slider', 'aria-label': 'Open or close the hinge' } });
-    let lo = th, hi = th;
+    let lo = st.lo ?? th, hi = st.hi ?? th;
     const set = (deg) => {
       th = Math.max(5, Math.min(175, deg)); lo = Math.min(lo, th); hi = Math.max(hi, th);
+      st.th = th; st.lo = lo; st.hi = hi;
       const t = tip(); arm2.pts = [H, t]; far.pts = [end1, t]; ang.deg1 = th; handle.p = t; hit.p = t;
       angT.setContent(`${fmt(th)}^\\circ`); farT.setContent(`${fmt(G.dist(end1, t), 1)}\\text{ m}`);
       ctx.scene.requestRender(); ctx.poke();
@@ -351,7 +357,7 @@
     ctx.caption('The longest side sits across from the biggest angle, the 90°. And the shortest faces the smallest, the 32°. That’s no accident.');
   }, { testDraft: 'RP' });
   beat('name-rule', async (ctx) => {
-    ctx.caption('In every triangle, **the bigger angle faces the bigger side**. You’ll see why it holds in a moment. First, back to our lawn.');
+    ctx.caption('In every triangle, **the bigger angle faces the bigger side**. We’ll come back to what that rests on. First, back to our lawn.');
     const { cen } = hiddenTriangle();
     S.ruleLbl = new Label('\\text{bigger angle} \\;\\longleftrightarrow\\; \\text{bigger side}', { at: [cen[0], -60], size: ctx.narrow ? 15 : 18 });
     await ctx.play(Write(S.ruleLbl));
@@ -411,7 +417,7 @@
     await ctx.play(Write(S.sasLbl));
   });
   beat('euclid-sas', async (ctx) => {
-    ctx.caption('Euclid justified SAS by laying one triangle on another. But “moving doesn’t stretch it” is itself an assumption, so today SAS is stated openly as one.');
+    ctx.caption('Euclid justified SAS by laying one triangle on another. But “moving doesn’t stretch it” is an assumption too, so SAS is now just stated.');
     await ctx.play(Indicate(S.sasLbl, { scale: 1.08 }));
   });
 

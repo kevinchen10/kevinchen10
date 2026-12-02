@@ -8,6 +8,7 @@ export const VIEWPORTS = {
   laptop125: { width: 1093, height: 530, deviceScaleFactor: 1 },
   laptop150: { width: 1280, height: 630, deviceScaleFactor: 1 },
   phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  phone360: { width: 360, height: 740, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
 };
 export const pageUrl = (file) => pathToFileURL(join(root, file)).href;
 export async function openPage(browser, file, vp, init) {

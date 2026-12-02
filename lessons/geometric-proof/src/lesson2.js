@@ -101,9 +101,9 @@
     P5: { label: 'P5', ax: true, dim: true, say: 'Postulate 5, the parallel postulate. Nothing in this tree uses it.' },
   };
   // Each fact points to what its proof uses (verified against Joyce and Heath; I.2, I.10, I.13 folded in).
-  const EDGES = [['R', '1'], ['R', '2'], ['R', '3'], ['R', '4'], ['R', 'P1'], ['R', 'P2'], ['1', 'P3'], ['2', '1'], ['2', 'SAS'],
-    ['3', 'CN5'], ['4', '2'], ['4', 'I18'], ['I18', '1'], ['I18', '2'], ['I18', 'I16'], ['I16', 'SAS'], ['I16', 'I15'],
-    ['I16', 'P1'], ['I16', 'P2'], ['I15', 'P4']];
+  const EDGES = [['R', '1'], ['R', '2'], ['R', '3'], ['R', '4'], ['R', 'P1'], ['R', 'P2'], ['1', 'P1'], ['1', 'P2'], ['1', 'P3'],
+    ['2', '1'], ['2', 'SAS'], ['3', 'CN5'], ['4', '2'], ['4', 'I18'], ['I18', '1'], ['I18', '2'], ['I18', 'I16'], ['I18', 'P1'],
+    ['I16', '1'], ['I16', 'SAS'], ['I16', 'I15'], ['I16', 'P1'], ['I16', 'P2'], ['I15', 'P4']];
   const AXIOMS = ['P1', 'P2', 'P3', 'P4', 'SAS', 'CN5', 'P5'];
   function treeLayout(ctx) {
     const w = ctx.size.w, h = ctx.size.h, narrow = ctx.narrow;
@@ -207,7 +207,7 @@
     await ctx.play(ShowPassingFlash(S.tree.edges[0].line, { runTime: 0.8, color: K.text, strokeWidth: 2.5 }));
   });
   beat('archimedes', async (ctx) => {
-    ctx.caption('Archimedes just assumed a straight line is shortest. Euclid proved it from other assumptions. Both are fine: pick your starting facts, but say them.');
+    ctx.caption('Archimedes simply assumed straight is shortest; Euclid proved it for triangles. Either is fine, if you name your starting facts.');
     wireTree(S.tree);
     await ctx.play(Indicate(S.tree.nodes.R.box, { scale: 1.06 }));
   });
@@ -239,12 +239,12 @@
     const truth = new Dot(B, { r: 7, style: { fill: K.truth, stroke: 'none' }, z: 31 });
     await ctx.play(Create(truth, { runTime: 0.4 }), score.both(`${fmt(v / 10, 1)} blocks`, '7 blocks, all the way to B', Math.abs(v - 70) <= 7 ? true : null));
     S.gridTruth = [truth];
-    ctx.caption(`You said ${fmt(v / 10, 1)} blocks. Every street route from A to B is 7 blocks, the same as walking round the corner: 4 + 3. The shortcut ties.`);
+    ctx.caption(`You said ${fmt(v / 10, 1)} blocks. Any street route from A to B that never doubles back is 7 blocks, the same as going round the corner. The shortcut ties.`);
   }, { testDraft: 50 });
 
   // ------------------------------------------------------------------ 16. I have to confess (guess)
   beat('confess', async (ctx) => {
-    ctx.caption('I have to confess. I promised the shortcut is always shorter. Here it isn’t, yet the proof had no mistakes. So one of its four supports fails here. Which?');
+    ctx.caption('I have to confess: here the shortcut ties, yet the proof had no mistakes. So one of its four supports must fail on the grid. Which?');
     const gone = [...(S.routes || []), ...(S.gridTruth || []), ...(S.gridYou ? S.gridYou.mobs() : []), ...(S.gridW ? S.gridW.mobs : []), ...(S.blk || [])].filter(Boolean);
     const back = [S.cd, S.bd, S.pD].filter(Boolean);
     const { chips, height } = makeChips(ctx, false);
@@ -297,17 +297,37 @@
     S.blue4 = rect(c4.x - 4, c4.y - 4, c4.w + 8, c4.h + 8, { stroke: K.truth, width: 2.5, z: 22 });
     await ctx.play(Create(S.m4, { runTime: 0.5 }), Create(S.blue4, { runTime: 0.6 }));
     S.c4 = [lAD, lAB];
+    const sym = ['①', '②', '③', '④'][+S.confessPick - 1] || '?';
+    S.score16 = scoreLine(ctx, S.chipsH + 2);
+    await ctx.play(ctx.frame([-12, -12, 82, 42], { pad: 16, insets: { top: S.chipsH + 30 } }), S.score16.both(sym, '④', S.confessPick === '4'));
     if (S.confessPick === '4') safeCaption(ctx, 'You picked ④, and it’s the one that fails: the 98° and 45° angles face sides of the same length, 7 blocks each.');
+    else safeCaption(ctx, `④ fails: the 98° and 45° angles face sides of 7 blocks each. ${sym}, your pick, holds here; the green check is for the support, not your guess.`);
   });
 
   // ------------------------------------------------------------------ 17. why ④ broke; the refined rule
   beat('why-4', async (ctx) => {
-    ctx.caption('Ask why again. ④ came from ②, and ② from SAS: shapes move without stretching. ② only passed because our triangle is square to the streets.');
+    ctx.caption('Ask why again. ④ rests on ②, and ② rests on SAS: shapes move without stretching. ② only passed because our triangle is square.');
     await ctx.play(Indicate(S.chips2[1].box, { scale: 1.06 }), Indicate(S.chips2[3].box, { scale: 1.06 }));
+  });
+  beat('tilt', async (ctx) => {
+    ctx.caption('Tilt it and ② breaks: both sides here are 6 blocks, yet the angles at their ends are 45° and 90°. ④’s proof uses a tilted one.');
+    const figure = [S.legA, S.legB, S.short, S.cd, S.bd, S.pA, S.pB, S.pC, S.pD, ...(S.c23 || []), ...(S.c4 || [])].filter((m) => m && m.scene);
+    S.tiltDim = figure;
+    const V = [5, 4], P = [65, 4], Q = [35, 34]; // both sides 6 blocks along the streets
+    const vp = Line(V, P, { stroke: K.text, width: 3, z: 12 }), vq = Line(V, Q, { stroke: K.text, width: 3, z: 12 }), pq = Line(P, Q, { stroke: K.muted, width: 2, dash: '5 5', z: 12 });
+    const l1 = new Label('6\\text{ blocks}', { at: G.lerpPt(V, P, 0.5), dy: 20, size: 15 }), l2 = new Label('6\\text{ blocks}', { at: G.lerpPt(V, Q, 0.5), dx: -44, dy: -8, size: 15 });
+    const aP = arcAt(P, V, Q, { stroke: K.text, z: 13 }), aQ = arcAt(Q, V, P, { stroke: K.text, z: 13 });
+    const tP = new Label('45^\\circ', { at: arcMid(P, V, Q, 52), size: 15 }), tQ = new Label('90^\\circ', { at: arcMid(Q, V, P, 52), size: 15 });
+    S.tiltMobs = [vp, vq, pq, l1, l2, aP, aQ, tP, tQ];
+    await ctx.play(...figure.map((m) => Transform(m, { opacity: 0.12 }, { runTime: 0.5 })));
+    await ctx.play(Create(VGroup([vp, vq]), { runTime: 0.8 }), Create(pq, { runTime: 0.8 }), FadeIn([l1, l2]));
+    await ctx.play(Create(aP), Create(aQ), FadeIn([tP, tQ]));
   });
   beat('stretch', async (ctx) => {
     ctx.caption('On the grid, turning stretches. Turn AB down onto a street and it shrinks from 7 blocks to 5. SAS is false here, and everything built on it wobbles.');
-    await ctx.play(FadeOut([...(S.c23 || []), ...(S.c4 || [])], { runTime: 0.4 }));
+    await ctx.play(FadeOut([...(S.c23 || []), ...(S.c4 || []), ...(S.tiltMobs || [])], { runTime: 0.4 }),
+      ...(S.tiltDim || []).filter((m) => m.scene).map((m) => Transform(m, { opacity: 1 }, { runTime: 0.5 })));
+    S.tiltMobs = [];
     const ab = Line(A, B, { stroke: K.c, width: 4, z: 10 });
     const rd = new Label('', { at: () => ab.pts[1], dx: 46, dy: -14, size: 16, color: K.c });
     rd.addUpdater(() => rd.setContent(`${fmt(G.taxi(A, ab.pts[1]) / 10, 2)}\\text{ blocks}`));
@@ -318,7 +338,7 @@
   });
   beat('refined', async (ctx) => {
     ctx.caption('So the rule gets refined. A bent path is never shorter. It’s strictly longer when the corner is off the line *and* shapes turn without stretching.');
-    await ctx.play(FadeOut([...(S.stretch || []), ...S.chips2.flatMap((c) => [c.box, c.txt]), S.m1, S.m2, S.m3, S.m4, S.blue4, ...(S.confessW || [])].filter(Boolean), { runTime: 0.5 }));
+    await ctx.play(FadeOut([...(S.stretch || []), ...S.chips2.flatMap((c) => [c.box, c.txt]), S.m1, S.m2, S.m3, S.m4, S.blue4, ...(S.score16 ? S.score16.mobs() : []), ...(S.tiltMobs || [])].filter(Boolean), { runTime: 0.5 }));
     const w = ctx.size.w;
     S.rule = [
       new Label(`${T.a}+${T.b} \\ge ${T.c}`, { space: 'hud', at: [w / 2, 34], size: ctx.narrow ? 22 : 26 }),
@@ -372,7 +392,17 @@
       const P = w.pointAt(v); route.pts = [house, P, barn]; route.set({ opacity: 0.9 });
       score.you(ctx.narrow ? `${fmt(P[0] - house[0])} m, ${fmt(walk(P), 1)} m walk` : `${fmt(P[0] - house[0])} m along, a ${fmt(walk(P), 1)} m walk`);
     });
+    const hb = { x: 16, y: ctx.size.h - 50, w: 72, h: 36 };
+    const hintBox = Poly([[hb.x, hb.y], [hb.x + hb.w, hb.y], [hb.x + hb.w, hb.y + hb.h], [hb.x, hb.y + hb.h]], { space: 'hud', closed: true, stroke: K.muted, width: 1.4, hit: 'all', z: 30,
+      attrs: { tabindex: 0, role: 'button', 'aria-label': 'Show a hint' } });
+    const hintTxt = Text('hint', { space: 'hud', at: [hb.x + hb.w / 2, hb.y + hb.h / 2], size: 15, color: K.muted, z: 31 });
+    ctx.scene.add(hintBox, hintTxt);
+    const showHint = () => safeCaption(ctx, 'Hint: treat the river as a mirror. Where would the barn’s reflection be? Walking to it is just as far as walking to the barn.');
+    hintBox.el.style.cursor = 'pointer';
+    hintBox.el.addEventListener('click', showHint);
+    hintBox.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); showHint(); } });
     const v = await ctx.ask(w, { default: 55 });
+    ctx.scene.remove(hintBox, hintTxt);
     const P = w.pointAt(v);
     S.heronYou = { w, route, score, P };
     const ref = G.reflectAcrossY(barn, 0);

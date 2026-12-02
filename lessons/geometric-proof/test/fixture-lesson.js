@@ -36,8 +36,8 @@
     {
       id: 'three',
       async run(ctx) {
-        ctx.caption('beat three: the end');
-        await ctx.wait(0.3);
+        ctx.caption('beat three: a slower animation');
+        await ctx.play(Create(Line([0, 60], [100, 0], { stroke: '#f0ac5f', width: 3 })), { runTime: 1.5 });
       },
     },
     {
@@ -49,6 +49,20 @@
         window.__pm = pm;
         await ctx.ask(pm, { default: 50 });
       },
+    },
+    {
+      id: 'angle',
+      async run(ctx) {
+        ctx.caption('beat five: open the angle');
+        ctx.frameNow([-60, -20, 60, 60]);
+        const am = W.angleMarker(ctx.scene, [0, 0], 180, { dir: -1, start: 20, max: 120 });
+        window.__am = am;
+        await ctx.ask(am, { default: 30 });
+      },
+    },
+    {
+      id: 'after',
+      async run(ctx) { ctx.caption('beat six: after the guesses'); await ctx.wait(0.2); },
     },
   ];
 })();
