@@ -66,6 +66,23 @@ The source is the owner's PDF of Jacobs (Internet Archive scan, 682 pages). Text
 - Both modes run the same beats, the same guesses and the same reveals. Only the words differ: each beat has a `learn` caption and a `teach` direction. In teaching mode, readouts (lengths, totals, "you / truth") still show: they are data, not explanations.
 - Teaching mode uses larger figures and labels (scale 1.25) for projection.
 
+### 6a. Delivery **(call, from the builder check)**
+
+The lesson is published as a private claude.ai Artifact (as the first lesson was) and also kept as a standalone `index.html`. A query string on an Artifact link may not reach the page, so the Teach/Learn first screen always shows unless `?mode=` arrives; `?mode=` and the remembered mode are conveniences, never the only way in.
+
+### 6b. Teacher's guide **(owner: printable guide that opens with a summary; call: contents and format)**
+
+A printable page, `guide.html`, published beside the lesson and linked from the first screen ("Teacher's guide"). It is for the teacher, never projected. In order:
+
+1. **Overview.** The lesson's source (Jacobs, Introduction, pp. 1–3, Exercises 1–7), its big idea in two sentences, and the running time (about 12–15 minutes in teaching mode).
+2. **Concepts covered, and how each is covered.** For each concept (the equilateral triangle and Euclid's construction; distance to a point vs. distance to a line, the perpendicular; measuring to form a conjecture; measuring is not proving), one line naming the step(s) where it appears and what the class does there (predicts, drags, compares).
+3. **Examples covered, and how.** Euclid's first construction (*Elements* I.1); the spotter (Exercises 2–4, Jacobs' points D and E); the surfer (Exercises 5–7, Jacobs' point D); the worst places (Exercises 4 and 7). For each: what is on screen, what the class predicts, what the reveal shows.
+4. **Where students usually go wrong.** The surfer's best spot is "the center again"; the spotter's worst spot is "the middle of a beach". What to say when they do.
+5. **Step-by-step script (an example, not a requirement).** For every step: what is on screen, the direction shown, a suggested thing to say (the learning-mode narration), the question to ask the class, and the answer.
+6. **Background for the teacher (beyond the lesson).** Two short paragraphs, clearly marked as going beyond Jacobs' Introduction and not shown to students: the surfer's total is the same everywhere for a reason (Viviani's theorem, provable with areas once Chapter 9 is reached), and the spotter's best point is the center (a special case of the Fermat point). **(call: the lesson stays with Jacobs; this is only teacher background)**
+
+The guide is generated from the same beat data the lesson uses (each beat carries its `learn`, `teach`, `ask` and `answer` text), so the script and the lesson cannot drift apart. It prints cleanly on Letter/A4 in black on white (its own print stylesheet), and reads well on screen.
+
 ## 7. The lesson, beat by beat
 
 World units: kilometers. The island is the equilateral triangle **A** = (0, 0), **B** = (12, 0), **C** = (6, 6√3 ≈ 10.392). Numbers below are computed from these coordinates and agree with Jacobs' to 0.1 km.
@@ -98,15 +115,16 @@ Guess tolerances: circle crossing within 0.8 km of C → ✓; spotter best withi
 ## 8. Build and orchestration **(owner: Opus orchestrates at extra-high effort, Sonnet subagents program; call: split)**
 
 - `lessons/shared/`: copies of `geom.js`, `engine.js`, `player.js`, `widgets.js`, `glyphs.js`, `build.mjs` (made to take a lesson directory), KaTeX vendor files, plus Newsreader fonts.
-- `lessons/jacobs-00-intro/`: `lesson.js` (beats), `glyphs.js` additions (spotter, surfer figures), `index.html` (built), `test/`, `check.mjs`.
+- `lessons/jacobs-00-intro/`: `lesson.js` (beats, each with `learn`, `teach`, `ask`, `answer` text), `guide.js` (the teacher's guide content and generator), `glyphs.js` additions (spotter, surfer figures), `index.html` and `guide.html` (built), `test/`, `check.mjs`.
 - The first lesson keeps working untouched.
-- Sonnet subagents implement, in dependency order: (1) shared library plus video chrome plus modes in the player, with tests; (2) the lesson's beats and figures; (3) walkthrough checks in both modes at four viewports. Opus plans each brief, reviews each result against this document, and runs the final review.
+- Sonnet subagents implement, in dependency order: (1) shared library plus video chrome plus modes in the player, with tests; (2) the lesson's beats and figures; (3) the teacher's guide; (4) walkthrough checks in both modes at four viewports. Opus plans each brief, reviews each result against this document, and runs the final review.
 
 ## 9. Verification **(call)**
 
 - All existing tests still pass; new player tests cover: mode chooser, `?mode=` link, `T` switch, next/back zones, Page Down/Up, locked next zone on guesses.
 - `check.mjs` walks every beat in both modes at 1093×530, 1280×630, 390×844 and 360×740: no page errors, no horizontal scroll, subtitles ≤ 2 lines on laptops and ≤ 3 on phones, teaching directions ≤ 1 line on laptops, next zone locked on guesses and explores, and explores actually completed by dragging (not auto-completed).
 - Geometry unit tests for every number in section 7.
+- The teacher's guide: built from the beat data, it lists every beat, prints on one to three pages with no clipped content (Playwright print-to-PDF check), and its summary names every concept and example in section 6b.
 - Screenshot review of every beat in both modes.
 
 ## 10. Left to the builder
