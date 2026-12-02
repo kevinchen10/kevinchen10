@@ -33,11 +33,12 @@ const SCRIPTS = [
   'src/widgets.js',
   'src/player.js',
   fixture ? 'test/fixture-lesson.js' : 'src/lesson.js',
+  fixture ? null : 'src/lesson2.js',
   'src/main.js',
 ];
 
 const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
-const scripts = SCRIPTS.filter((p) => existsSync(join(root, p)))
+const scripts = SCRIPTS.filter((p) => p && existsSync(join(root, p)))
   .map((p) => `<script>/* ${p} */\n${safe(read(p))}\n</script>`)
   .join('\n');
 

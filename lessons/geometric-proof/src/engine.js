@@ -307,7 +307,7 @@
       this.at = typeof opts.at === 'function' ? opts.at : (opts.at || [0, 0]).slice();
       this.dx = opts.dx || 0; this.dy = opts.dy || 0;
       this.align = opts.align || 'center'; this.valign = opts.valign || 'middle';
-      this.color = opts.color || '#ffffff'; this.size = opts.size || 20;
+      this.color = opts.color || '#ffffff'; this.size = opts.size || 20; this.width = opts.width || null;
       this.reveal = 1; // per-glyph Write progress
       this.leaves = null;
     }
@@ -315,6 +315,7 @@
     createEl() {
       const el = document.createElement('div');
       el.className = 'lbl' + (this.isText ? ' text' : '');
+      if (this.width) { el.style.width = this.width + 'px'; el.style.whiteSpace = 'normal'; el.style.textAlign = this.align === 'left' ? 'left' : 'center'; el.style.lineHeight = '1.25'; }
       this.render(el);
       return el;
     }
@@ -367,7 +368,7 @@
 
   // A plain collection of mobjects; animations on it apply to every member.
   class VGroup { constructor(mobs) { this.mobs = mobs.flat(Infinity).filter(Boolean); } }
-  const members = (m) => (m instanceof VGroup ? m.mobs.flatMap(members) : [m]);
+  const members = (m) => (!m ? [] : Array.isArray(m) ? m.flatMap(members) : m instanceof VGroup ? m.mobs.flatMap(members) : [m]);
 
   // ---------------------------------------------------------------- mobject animations
   const each = (target, fn, opts = {}) => {
@@ -575,7 +576,8 @@
     refit() { if (this.cam.spec) Object.assign(this.cam, this.cam.fit(this.cam.spec.region, this.size, this.cam.spec.opts)); }
     play(...args) {
       let opts = {};
-      if (args.length && !(args[args.length - 1] instanceof Anim) && typeof args[args.length - 1] === 'object' && !(args[args.length - 1] instanceof VGroup)) opts = args.pop();
+      const last = args[args.length - 1];
+      if (args.length && last && !(last instanceof Anim) && !Array.isArray(last) && typeof last === 'object' && !(last instanceof VGroup)) opts = args.pop();
       const anims = args.flat(Infinity).filter(Boolean);
       if (!anims.length) return Promise.resolve();
       const anim = anims.length === 1 ? anims[0] : new AnimGroup(anims, { lagRatio: opts.lagRatio ?? 0 });
@@ -616,8 +618,14 @@
 
   const E = {
     clamp01, lerp, rate, subAlpha, writeLag, lerpColor, hexToRgb,
-    Anim, AnimGroup, LaggedStart, Succession, Wait, Track, tween,
-    Mob, PathMob, Line, Poly, Arc, Dot, Glyph, Label, Text, VGroup, members,
+    Anim,
+    // factories: callable with or without `new`, like Manim's LaggedStart(...)
+    AnimGroup: function (anims, opts) { return new AnimGroup(anims, opts); },
+    LaggedStart: function (anims, opts) { return new LaggedStart(anims, opts); },
+    Succession: function (anims, opts) { return new Succession(anims, opts); },
+    Wait, Track, tween,
+    Mob, PathMob, Line, Poly, Arc, Dot, Glyph, Label, Text, members,
+    VGroup: function (mobs) { return new VGroup(mobs); },
     Create, Uncreate, Write, FadeIn, FadeOut, Transform, Rotate, Shift, MoveAlong, ShowPassingFlash, Indicate,
     Camera, Scene, svgEl,
   };

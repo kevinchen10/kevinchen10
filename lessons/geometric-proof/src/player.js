@@ -18,10 +18,17 @@
         try { m = katex.renderToString(part.slice(1, -1), { throwOnError: false }); } catch (e) { m = part; }
         html += `<span class="w">${m}</span>`;
       } else {
-        for (const tok of part.split(/(\s+)/)) {
-          if (!tok) continue;
-          if (/^\s+$/.test(tok)) html += ' ';
-          else html += `<span class="w">${tok.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>')}</span>`;
+        // **bold** and *italic* runs may span several words
+        for (const seg of part.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
+          if (!seg) continue;
+          let tag = null, body = seg;
+          if (/^\*\*[^*]+\*\*$/.test(seg)) { tag = 'b'; body = seg.slice(2, -2); }
+          else if (/^\*[^*]+\*$/.test(seg)) { tag = 'i'; body = seg.slice(1, -1); }
+          for (const tok of body.split(/(\s+)/)) {
+            if (!tok) continue;
+            if (/^\s+$/.test(tok)) html += ' ';
+            else html += `<span class="w">${tag ? `<${tag}>${tok}</${tag}>` : tok}</span>`;
+          }
         }
       }
     }
