@@ -165,3 +165,17 @@ test('tapping the path moves the marker there', async () => {
   assert.ok(Math.abs(v - 80) < 1.5, `tap set ${v}`);
   await ctx.close();
 });
+
+test('widgets have geometry as soon as they are added (no frame where they cannot be hit)', async () => {
+  const { ctx, page } = await openPage(browser, FIX, VIEWPORTS.phone);
+  await page.waitForFunction(() => window.scene && window.W);
+  const attrs = await page.evaluate(() => {
+    const w = W.pathMarker(window.scene, [[0, 0], [100, 0]], { start: 10 });
+    const out = { d: w.mobs[0].el.getAttribute('d'), cx: w.mobs[3].el.getAttribute('cx') };
+    w.destroy();
+    return out;
+  });
+  assert.ok(attrs.d && attrs.d.length > 4, `track has a path right away (${attrs.d})`);
+  assert.ok(attrs.cx !== null, 'handle has a position right away');
+  await ctx.close();
+});

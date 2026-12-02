@@ -380,7 +380,7 @@
     return each(target, (m) => {
       if (m instanceof Label) return Write(m, opts);
       return new Anim(Object.assign({ runTime: 1 }, opts), {
-        begin: (sc) => { sc.add(m); m.partial = [0, 0]; },
+        begin: (sc) => { m.partial = [0, 0]; sc.add(m); },
         update: (a) => { m.partial = [0, a]; },
         finish: () => { m.partial = [0, 1]; },
       });
@@ -397,7 +397,7 @@
       if (!(m instanceof Label)) return Create(m, opts);
       const n = Math.max(1, String(m.content).length);
       return new Anim(Object.assign({ runTime: n < 15 ? 1 : 2 }, opts, { rateFunc: rate.linear }), {
-        begin: (sc) => { sc.add(m); m.reveal = 0; },
+        begin: (sc) => { m.reveal = 0; sc.add(m); },
         update: (a) => { m.reveal = a; },
         finish: () => { m.reveal = 1; },
       });
@@ -407,7 +407,7 @@
     return each(target, (m) => {
       let to = 1; const shift = opts.shift || [0, 0];
       return new Anim(opts, {
-        begin: (sc) => { to = opts.to ?? (m.style.opacity || 1); if (!m.scene) sc.add(m); m.style.opacity = 0; },
+        begin: (sc) => { to = opts.to ?? (m.style.opacity || 1); m.style.opacity = 0; if (!m.scene) sc.add(m); },
         update: (a) => { m.style.opacity = to * a; m.offset = [shift[0] * (1 - a), shift[1] * (1 - a)]; },
         finish: () => { m.offset = [0, 0]; },
       });
@@ -535,6 +535,8 @@
       for (const m of ms.flatMap(members)) {
         if (this.mobs.includes(m)) continue;
         this.mobs.push(m); m.mount(this);
+        // draw at once, so a new shape never spends a frame without geometry (or a hit area)
+        try { for (const u of m.updaters) u(m, this); m.draw(this); } catch (e) { /* drawn on the next frame */ }
       }
       this.requestRender();
     }
