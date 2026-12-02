@@ -65,3 +65,47 @@ test('content: no broken promises or overstated claims', () => {
 test('tree of whys carries every verified edge', () => {
   for (const e of ["['I16', '1']", "['I18', 'P1']", "['1', 'P1']", "['1', 'P2']"]) assert.ok(src.includes(e), `edge ${e}`);
 });
+
+test('survey always says how many corners are left, even after a tie', async () => {
+  const { ctx, page } = await openPage(browser, 'index.html', VIEWPORTS.laptop150);
+  await goBeat(page, 'survey', 'exploring');
+  const dragTo = async (p) => {
+    const h = await page.locator('[aria-label="Drag the corner of the paved path"]').boundingBox();
+    const t = await page.evaluate((q) => { const r = document.getElementById('stage').getBoundingClientRect(); const s = window.scene.cam.toScreen(q); return [r.left + s[0], r.top + s[1]]; }, p);
+    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(t[0], t[1], { steps: 6 });
+    await page.mouse.up();
+  };
+  const hud = () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((e) => e.textContent).join(' | '));
+  const cap = () => page.evaluate(() => document.getElementById('caption').textContent);
+  await dragTo([25, 5]);
+  await dragTo([35, 25]);
+  await dragTo([20, 15]); // on the straight line: a tie
+  assert.match(await hud(), /3 of 4/);
+  assert.match(await cap(), /one more/i);
+  assert.equal(await page.evaluate(() => document.getElementById('next').disabled), true);
+  await dragTo([5, 25]);
+  assert.equal(await page.evaluate(() => document.getElementById('next').disabled), false);
+  assert.match(await cap(), /Continue/);
+  await ctx.close();
+});
+
+test('hinge says what to do until Continue unlocks, then says so', async () => {
+  const { ctx, page } = await openPage(browser, 'index.html', VIEWPORTS.laptop150);
+  await goBeat(page, 'hinge', 'exploring');
+  const h = await page.locator('[aria-label="Open or close the hinge"]').boundingBox();
+  const cap = () => page.evaluate(() => document.getElementById('caption').textContent);
+  // a small nudge: not enough to unlock
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h.x + h.width / 2 + 6, h.y + h.height / 2 - 6, { steps: 3 });
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => document.getElementById('next').disabled), true);
+  assert.match(await cap(), /further/i);
+  await page.focus('[aria-label="Open or close the hinge"]');
+  for (let k = 0; k < 5; k++) await page.keyboard.press('Shift+ArrowRight');
+  assert.equal(await page.evaluate(() => document.getElementById('next').disabled), false);
+  assert.match(await cap(), /Continue/);
+  await ctx.close();
+});

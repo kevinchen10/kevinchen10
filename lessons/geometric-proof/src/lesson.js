@@ -166,7 +166,7 @@
     await ctx.play(LaggedStart(S.ways.map((r) => new AnimGroup([Create(r.glyph, { runTime: 1 }), FadeIn(r.label)])), { lagRatio: 0.35 }));
   });
   beat('survey', async (ctx) => {
-    ctx.caption('A surveyor would measure. Try it: drag the corner anywhere, and compare the bent path with the straight one.');
+    ctx.caption('A surveyor would measure. Try it: drag the corner to 4 different spots and compare the bent path with the straight one.');
     const h = ctx.size.h, wd = ctx.size.w;
     const all = S.ways.flatMap((r) => [r.glyph, r.label]);
     await ctx.play(FadeOut(all, { runTime: 0.5 }), ctx.frame([-6, -8, 50, 38], { pad: 22, insets: { bottom: 96 } }));
@@ -182,10 +182,26 @@
     st.tried = st.tried || []; st.corner = st.corner || C.slice();
     const tried = st.tried;
     let shorter = 0;
+    const NEED = 4;
+    const WORDS = ['', 'one', 'two', 'three', 'four'];
+    const onLineAt = (p) => G.dist(G.projectToPath([A, B], p).point, p) < 0.9;
+    // After every release the caption says what happened and how many corners are left,
+    // so Continue is never locked without the reason on screen.
+    const say = (p, counted) => {
+      const left = NEED - tried.length;
+      const next = left > 0 ? `Try ${WORDS[left]} more corner${left === 1 ? '' : 's'}.` : 'Continue when you’re ready.';
+      let lead = '';
+      if (onLineAt(p)) lead = 'Right on the straight line, they tie. Anywhere else, the bent path loses. ';
+      else if (!counted) lead = 'That’s close to a corner you already tried. ';
+      else if (left <= 0) lead = 'Every corner you tried, the bent path lost. ';
+      try { ctx.caption(lead + next); } catch (e) { /* beat changed */ }
+    };
     const corner = W.dragPoint(ctx.scene, st.corner, { bounds: [-4, -6, 48, 36], label: 'Drag the corner of the paved path',
       onRelease: (p) => {
-        if (tried.every((q) => G.dist(p, q) >= 5)) tried.push(p.slice());
+        const counted = tried.every((q) => G.dist(p, q) >= 5);
+        if (counted) tried.push(p.slice());
         update(p);
+        say(p, counted);
         ctx.poke();
       } });
     function update(p) {
@@ -195,9 +211,8 @@
       barA.pts = [[x0, yA], [x0 + a * k, yA]]; barB.pts = [[x0 + a * k, yA], [x0 + (a + b) * k, yA]];
       tA.setContent(`${T.a}+${T.b} = ${fmt(a + b, 1)}\\text{ m}`); tA.at = [x0 + (a + b) * k + 12, yA];
       tC.setContent(`${T.c} = ${fmt(c, 1)}\\text{ m}`);
-      count.setContent(`corners tried: ${tried.length} · bent path shorter: ${shorter}`);
-      const onLine = G.dist(G.projectToPath([A, B], p).point, p) < 0.9;
-      if (onLine && !S.tieShown) { S.tieShown = true; try { ctx.caption('Right on the straight line, they tie. Anywhere else, the bent path loses.'); } catch (e) { /* beat changed */ } }
+      const n = tried.length;
+      count.setContent(`corners tried: ${n < NEED ? `${n} of ${NEED}` : n} · bent path shorter: ${shorter}`);
       ctx.scene.requestRender();
     }
     corner.on((p) => update(p));
@@ -206,7 +221,7 @@
     await ctx.play(Create(VGroup([barA, barB, barC]), { runTime: 0.8 }), FadeIn([tA, tC, count]));
     S.survey = [barA, barB, barC, tA, tC, count, ...corner.mobs];
     await ctx.explore({
-      done: () => tried.length >= 4,
+      done: () => tried.length >= NEED,
       progress: () => tried.length,
       autoComplete: () => { for (const p of [[20, 10], [30, 25], [10, 30], [45, -4]]) { corner.setDraft(p); tried.push(p); } update([45, -4]); ctx.poke(); },
     });
@@ -283,7 +298,7 @@
     await ctx.play(ctx.frame(REG.panel, { pad: 26 }));
     const H = [14, -92], L1 = 34, L2 = 28;
     const end1 = [H[0] + L1, H[1]];
-    const st = ctx.store;
+    const st = ctx.store, SWING = 40;
     let th = st.th ?? 40;
     const tip = () => [H[0] + L2 * Math.cos(th * Math.PI / 180), H[1] + L2 * Math.sin(th * Math.PI / 180)];
     const arm1 = Line(H, end1, { stroke: K.text, width: 3 });
@@ -298,6 +313,7 @@
     const set = (deg) => {
       th = Math.max(5, Math.min(175, deg)); lo = Math.min(lo, th); hi = Math.max(hi, th);
       st.th = th; st.lo = lo; st.hi = hi;
+      if (hi - lo >= SWING && !st.toldDone) { st.toldDone = true; try { ctx.caption('Wider angle, longer far side. Narrower angle, shorter far side. Continue when you’re ready.'); } catch (e) { /* beat changed */ } }
       const t = tip(); arm2.pts = [H, t]; far.pts = [end1, t]; ang.deg1 = th; handle.p = t; hit.p = t;
       angT.setContent(`${fmt(th)}^\\circ`); farT.setContent(`${fmt(G.dist(end1, t), 1)}\\text{ m}`);
       ctx.scene.requestRender(); ctx.poke();
@@ -306,12 +322,14 @@
     await ctx.play(Create(VGroup([arm1, arm2, far, ang]), { runTime: 0.9 }), FadeIn([angT, farT]), Create(handle, { runTime: 0.5 }));
     ctx.scene.add(hit);
     set(th);
-    W.draggable(hit.el, { move: (e) => set(G.heading(H, ctx.scene.cam.toWorld(W.local(ctx.scene, e)))) });
+    // Continue unlocks after a swing of SWING degrees; until then each release says what to do.
+    const nudge = () => { if (hi - lo < SWING) { try { ctx.caption('Swing it further: open it wide, then close it right down, and watch the far side.'); } catch (e) { /* beat changed */ } } };
+    W.draggable(hit.el, { move: (e) => set(G.heading(H, ctx.scene.cam.toWorld(W.local(ctx.scene, e)))), end: nudge });
     hit.el.addEventListener('keydown', (e) => {
       const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 2 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -2 : 0;
-      if (d) { e.preventDefault(); e.stopPropagation(); set(th + (e.shiftKey ? 5 * d : d)); }
+      if (d) { e.preventDefault(); e.stopPropagation(); set(th + (e.shiftKey ? 5 * d : d)); nudge(); }
     });
-    await ctx.explore({ done: () => hi - lo >= 40, autoComplete: () => { set(100); set(40); } });
+    await ctx.explore({ done: () => hi - lo >= SWING, autoComplete: () => { set(100); set(40); } });
   });
   // A right triangle (angles 32°, 58°, 90°) turned a little, with its sides hidden.
   function hiddenTriangle() {
