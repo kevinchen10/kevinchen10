@@ -264,7 +264,7 @@ test('sorting definitions: the four cards in order, a real drag then taps, 4 of 
   await page.waitForTimeout(1800);
   const t = await hudText(page);
   assert.ok(t.includes('4 of 4 match'));
-  assert.ok(t.includes('also black and white fur') && t.includes('also four strings'));
+  assert.ok(t.includes('a spotted dog: also black and white fur') && t.includes('a violin: also four strings'));
   await ctx.close();
 });
 
@@ -313,6 +313,9 @@ test('iff: the letters a and b end as a double arrow and the duck definition is 
   assert.deepEqual(cols.find((c) => c[0] === 'An'), ['An', rgb('teal')], 'the word being defined is teal');
   assert.deepEqual(cols.find((c) => c[0] === 'aquatic'), ['aquatic', rgb('gold')], 'the definition is gold');
   assert.ok(cols.some((c) => c[0] === 'a' && c[1] === rgb('teal')) && cols.some((c) => c[0] === 'b' && c[1] === rgb('gold')), 'the diagram keeps its letters');
+  // the settled frame shows both the double arrow and the abbreviation
+  assert.ok(cols.some((c) => c[0] === '↔'), 'the double arrow stays on screen');
+  assert.ok(t.includes(squash('also written “a iff b”')) && t.includes(squash('means a → b and b → a')), 'iff and its meaning stay on screen');
   await ctx.close();
 });
 
@@ -330,6 +333,7 @@ test('the confession: the goose ends inside the duck circle, and the three words
   assert.ok(r.g[0] > r.c[0] && r.g[0] < r.c[0] + r.c[2] && r.g[1] > r.c[1] && r.g[1] < r.c[1] + r.c[3], `goose label ${r.g} inside circle ${r.c}`);
   const cap = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn);
   assert.match(cap, /I have to confess/);
+  assert.match(cap, /A defined word means its definition\./);
   await ctx.close();
 });
 
@@ -347,7 +351,7 @@ test('your turn: the tempting wrong answer (they must let him in) gets its own e
     assert.ok(s.some((c) => /ffff00|255, 255, 0/i.test(c)), 'the yellow pick stays');
     assert.ok(s.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'the right box is framed in blue');
     const t = squash(await page.evaluate(() => document.body.innerText));
-    assert.ok(t.includes('Kermit') && t.includes('member?') && t.includes(squash('crazy about chocolate')));
+    assert.ok(t.includes('Kermit') && t.includes('member?') && t.includes(squash('crazy about chocolate')) && t.includes(squash('Someone becomes a member only if they are crazy about chocolate.')));
     await ctx.close();
   }
 });

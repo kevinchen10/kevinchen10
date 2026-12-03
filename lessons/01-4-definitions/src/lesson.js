@@ -22,7 +22,7 @@
   const NY_BACK = { a: 'it is January 1', b: 'it is New Year’s Day', colors: { a: K.defn, b: K.word } };
   const HOL = { a: 'it is New Year’s Day', b: 'it is a holiday', colors: { a: K.word, b: K.defn } };
   const HOL_BACK = { a: 'it is a holiday', b: 'it is New Year’s Day', colors: { a: K.defn, b: K.word } };
-    const BINS = [{ id: 'good', text: 'good definition' }, { id: 'not', text: 'not a definition' }];
+  const BINS = [{ id: 'good', text: 'good definition' }, { id: 'not', text: 'not a definition' }];
   const CARDS = [
     { id: 'k1', text: 'Dry ice is frozen carbon dioxide.', tag: 'dry ice' },
     { id: 'k2', text: 'A skunk is an animal with black and white fur.', tag: 'skunk' },
@@ -121,8 +121,11 @@
   const ihgt = (it) => it.bounds().h;
   // one Euler diagram in the world, its labels at the angles that keep them on the stage
   function euler(ctx, circles, layout, center, R) {
-    return LG.euler(ctx.scene, { circles, layout, center, R, labelSize: ctx.narrow ? 14 : 16 });
+    return LG.euler(ctx.scene, { circles, layout, center, R, labelSize: ctx.narrow ? 12 : 16 });
   }
+
+  // keep a token at a chosen spot of a diagram (a point in units of R from its center), clear of the circle lines and labels
+  const pinToken = (tok, center, R, rel) => { tok.p = [center[0] + R * rel[0], center[1] + R * rel[1]]; tok.addUpdater((m) => { m.p = [center[0] + R * rel[0], center[1] + R * rel[1]]; }); };
 
   // ---------------------------------------------------------------- the three friends
   const FRIENDS = (n) => [-0.3, -0.5, n ? 10.1 : 14.3, 7.2];
@@ -133,8 +136,9 @@
     g.mid = art(FG.ART.stand, { at: [xs[1], 2.1], h: 4.2 });
     g.crouch = art(FG.ART.crouch, { at: [xs[1], 1.6], h: 3.2 });
     g.right = art(FG.ART.scan, { at: [xs[2], 2.1], h: 4.2 });
-    g.balloon = [FG.balloon([xs[0] + 2.3, 6.3], 1.25, 0.72, [xs[0] + 0.7, 4.4])];
-    g.duck = [Text('Duck!', { at: [xs[0] + 2.3, 6.3], size: 22, color: K.text, z: 30 })];
+    const by = n ? 6.1 : 6.3, bx = xs[0] + 2.3; // on a phone the camera is small, so the balloon is bigger in world units
+    g.balloon = [FG.balloon([bx, by], n ? 1.8 : 1.25, n ? 0.95 : 0.72, [xs[0] + 0.7, 4.4])];
+    g.duck = [Text('Duck!', { at: [bx, by], size: n ? 17 : 22, color: K.text, z: 30 })];
     const pts = FG.arcPts([0.2, 5.0], [Wd - 0.2, 4.9], -0.6);
     g.trail = [new PathMob(pts, { stroke: K.muted, width: 1.6, dash: '5 6', z: 3 })];
     g.ball = new Dot(pts[0], { r: 7, z: 12 });
@@ -205,7 +209,7 @@
     const y2 = A.y0 + 4 + hgt(f) + 22 * ui;
     const c = rich(ctx, ifThen(BACK.a, BACK.b, K.defn, K.word), [A.cx + 12 * ui, y2], { width: A.w - 30 * ui });
     c.dim(0.55);
-    const q = LG.truth(ctx.scene, [A.x0 + 6, y2 + 14 * ui], null, { space: 'hud', size: 14, label: false });
+    const q = LG.truth(ctx.scene, [c.tokens[0].x - 18 * ui, c.tokens[0].y], null, { space: 'hud', size: 14, label: false });
     await ctx.play(f.show());
     await ctx.play(c.show(), FadeIn(q, { runTime: 0.6 }));
     await ctx.play(w.show());
@@ -218,7 +222,7 @@
     // the two circles slide together and coincide
     await ctx.play(FadeOut(c.mobs.concat(q).concat(f.mobs), { runTime: 0.5 }));
     const R = ctx.narrow ? 2.6 : 2.5;
-    const eu = (S.eu = euler(ctx, [{ id: 'def', label: 'aquatic bird, flat bill, webbed feet', color: K.defn, angle: 90 }, { id: 'duck', label: 'duck', color: K.word, angle: 270 }], 'nested', [0, 0], R));
+    const eu = (S.eu = euler(ctx, [{ id: 'def', label: 'aquatic bird, flat bill, webbed feet', color: K.defn, angle: 90 }, { id: 'duck', label: 'duck', color: K.word, angle: 200 }], 'nested', [0, 0], R));
     ctx.frameNow(eu.region(), { insets: Object.assign({}, w.inset()), pad: 6 });
     await ctx.play(eu.show());
     await ctx.wait(0.3);
@@ -294,18 +298,20 @@
     await wipe(ctx, 0.7);
     const n0 = ctx.narrow;
     const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx), BINS, {}));
-    ctx.frameNow(n0 ? [-3.7, -2.6, 5.2, 2.6] : [-5, -2.5, 5, 2.5], { insets: w.inset(), pad: 8 });
+    ctx.frameNow(n0 ? [-3.7, -1.6, 3.7, 3.7] : [-5, -2.5, 5, 2.5], { insets: w.inset(), pad: 8 });
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, DEF_KEY) });
     ctx.say('A spotted dog has black and white fur, and a violin has four strings. Those converses fail. Dry ice and the extraterrestrial pass.', 'Counterexamples for the two that fail.');
     await ctx.play(w.reveal(DEF_KEY));
     // a counterexample beside each failing definition
     const n = ctx.narrow;
-    const dogAt = n ? [-2.1, 1.1] : [-3.1, 0.3], vioAt = n ? [-2.1, -1.2] : [3.1, 0.3];
-    const dog = art(FG.ART.dog, { at: dogAt, h: n ? 2.2 : 2.8 }), k = (n ? 2.2 : 2.8) / 100, spots = [[30, 52], [44, 58], [56, 51], [64, 60], [36, 60], [84, 36]].map(([x, y]) => FG.ring([dogAt[0] + (x - 50) * k, dogAt[1] - (y - 50) * k], n ? 0.08 : 0.09, { stroke: K.text, width: 2 }));
-    const vio = art(FG.ART.violin, { at: vioAt, h: n ? 2.2 : 2.8 });
-    const dl = Text(n ? 'also black and white fur' : 'also black and white fur', { at: n ? [dogAt[0] + 1.3, dogAt[1]] : [dogAt[0], dogAt[1] - 1.9], align: n ? 'left' : 'center', size: n ? 14 : 15, color: K.muted, z: 30 });
-    const vl = Text('also four strings', { at: n ? [vioAt[0] + 1.3, vioAt[1]] : [vioAt[0], vioAt[1] - 1.9], align: n ? 'left' : 'center', size: n ? 14 : 15, color: K.muted, z: 30 });
+    const ah = n ? 3.6 : 2.8, ui = ctx.uiScale;
+    const dogAt = n ? [-2.2, 1.7] : [-3.1, 0.5], vioAt = n ? [2.3, 1.7] : [3.1, 0.5];
+    const dog = art(FG.ART.dog, { at: dogAt, h: ah }), k = ah / 100, spots = [[30, 52], [44, 58], [56, 51], [64, 60], [36, 60], [84, 36]].map(([x, y]) => FG.ring([dogAt[0] + (x - 50) * k, dogAt[1] - (y - 50) * k], n ? 0.08 : 0.09, { stroke: K.text, width: 2 }));
+    const vio = art(FG.ART.violin, { at: vioAt, h: ah });
+    const lw = (n ? 118 : 220) * ui, ly = ah / 2 + (n ? 0.65 : 0.35);
+    const dl = Text('a spotted dog: also black and white fur', { at: [dogAt[0], dogAt[1] - ly], width: lw, size: n ? 14 : 15, color: K.muted, z: 30 });
+    const vl = Text('a violin: also four strings', { at: [vioAt[0], vioAt[1] - ly], width: lw, size: n ? 14 : 15, color: K.muted, z: 30 });
     await ctx.play(LaggedStart([Create(dog, { runTime: 0.9 }), Create(spots, { runTime: 0.5 }), Write(dl, { runTime: 0.7 }), Create(vio, { runTime: 0.9 }), Write(vl, { runTime: 0.7 })], { lagRatio: 0.3 }));
   });
 
@@ -319,7 +325,7 @@
     const c1 = Text('the “if” sentence', { at: [cL[0], cL[1] - R * 1.2 - 0.25], size: n ? 13 : 15, color: K.muted, z: 30 });
     const c2 = Text('the “only if” sentence', { at: [cR[0], cR[1] - R * 1.2 - 0.25], size: n ? 13 : 15, color: K.muted, z: 30 });
     const region = n ? [-3.6, -6.9, 3.6, 5.5] : [-6.2, -3.9, 6.2, 3.0];
-    return { e1, e2, c1, c2, region };
+    return { e1, e2, c1, c2, region, cL, R };
   }
   const birthdayText = (ctx, y) => {
     const A = area(ctx), ui = ctx.uiScale;
@@ -356,16 +362,17 @@
     await ctx.play(AnimGroup([d.e1.show(), Succession([E.Wait(0.4), d.e2.show()])]));
     await ctx.play(Write(d.c1, { runTime: 0.6 }), Write(d.c2, { runTime: 0.6 }));
     const tok = d.e1.token('holiday', 'presents', { label: 'holiday' });
+    pinToken(tok, d.cL, d.R, [0.48, -0.1]);
     tok.set({ opacity: 0 });
     const tl = d.e1.mobs.filter((m) => m && m.content === 'holiday');
-    for (const m of tl) m.set({ align: 'center', valign: 'top', dx: 0, dy: 12 });
+    for (const m of tl) m.set({ align: 'center', valign: 'bottom', dx: 0, dy: -12 });
     await ctx.play(FadeIn([tok, ...tl], { runTime: 0.8 }));
   });
 
   // 8 ------------------------------------------------------------------
   beat('iff', {
-    learn: 'When both hold, say “a if and only if b”, or “a iff b”, and write a ↔ b. Definitions are written this way.',
-    teach: 'If and only if.',
+    learn: 'When both hold, say “a if and only if b”, shorten it to “a iff b”, and write a ↔ b. Definitions are written this way.',
+    teach: 'If and only if: iff, and ↔.',
     ask: 'What does a ↔ b mean?',
     answer: 'Both a → b and b → a.',
   }, async (ctx) => {
@@ -373,16 +380,24 @@
     const A = area(ctx), ui = ctx.uiScale;
     await wipe(ctx, 0.7);
     const y0 = A.y0 + 4;
-    const mkAt = (form, swap) => {
-      const it = sentence(ctx, Object.assign({ form }, LETTERS), [A.cx, y0], { size: ctx.narrow ? 20 : 26 });
+    const mkAt = (form, swap, at = [A.cx, y0]) => {
+      const it = sentence(ctx, Object.assign({ form }, LETTERS), at, { size: ctx.narrow ? 20 : 26 });
       if (swap) settle(ctx, it.converse());
       return it;
     };
     const s1 = mkAt('only-if'), s2 = mkAt('b-if-a', true), s3 = mkAt('iff');
-    const top = Math.ceil(ihgt(s3) + 22);
+    const lsz = ctx.narrow ? 20 : 26;
+    const s3b = rich(ctx, [['a', K.word], [' iff ', W_], ['b', K.defn], ['.', W_]], [A.cx, y0], { size: lsz });
+    // the double arrow stays on screen under the circle, with what it means
+    const nt = ctx.narrow, mh = W.measure('also written “a iff b”; it means a → b and b → a', { size: (nt ? 13 : 15) * ui, width: A.w }).h;
+    const sh = ihgt(s3); // the double arrow is one line, like the sentence it replaces
+    const mean = Text('also written “a iff b”; it means a → b and b → a', { space: 'hud', at: [A.cx, A.y1 - mh / 2], size: nt ? 13 : 15, width: A.w, color: K.muted, z: 30 });
+    const yS = A.y1 - mh - 8 * ui - sh;
+    const s4b = rich(ctx, [['a', K.word], [' ↔ ', W_], ['b', K.defn]], [A.cx, yS], { size: lsz });
+    const top = Math.ceil(ihgt(s3) + 22), bottom = Math.ceil(mh + 8 * ui + sh + 12 * ui);
     const R = ctx.narrow ? 2.8 : 2.7;
     const eu = (S.eu = euler(ctx, [{ id: 'b', label: 'b', color: K.defn, angle: 90 }, { id: 'a', label: 'a', color: K.word, angle: 270 }], 'nested', [0, 0], R));
-    ctx.frameNow(eu.region(), { insets: { top }, pad: 8 });
+    ctx.frameNow(eu.region(), { insets: { top, bottom }, pad: 8 });
     await ctx.play(s1.show(), eu.show());
     await ctx.wait(0.5);
     await ctx.play(FadeOut(s1.mobs, { runTime: 0.5 }), eu.morph({ a: { c: [0, 0], r: 1 }, b: { c: [-0.28, -0.18], r: 0.48 } }));
@@ -390,13 +405,16 @@
     await ctx.wait(0.5);
     await ctx.play(FadeOut(s2.mobs, { runTime: 0.5 }), eu.morph('same'));
     await ctx.play(s3.show());
-    await ctx.wait(0.4);
-    pin(s3, ['if and only if', '.']);
-    await ctx.play(s3.toSymbols());
+    await ctx.wait(0.6);
+    // the words shorten to "iff", then the double arrow settles under the circle
+    await ctx.play(FadeOut(s3.mobs, { runTime: 0.5 }));
+    await ctx.play(s3b.show());
+    await ctx.wait(0.7);
+    await ctx.play(FadeOut(s3b.mobs, { runTime: 0.5 }));
+    await ctx.play(s4b.show(), Write(mean, { runTime: 0.9 }));
     // the duck definition, written the same way
     await ctx.wait(0.5);
     const duck = rich(ctx, [[cap(IFF.a), K.word], [' if and only if ', W_], [IFF.b, K.defn], ['.', W_]], [A.cx, y0], { size: ctx.narrow ? 16 : 20 });
-    await ctx.play(FadeOut(s3.mobs, { runTime: 0.5 }));
     await ctx.play(duck.show());
   });
 
@@ -407,7 +425,7 @@
 
   // 9 ------------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: by our definition a goose is a duck. It is an aquatic bird with a flat bill and webbed feet.',
+    learn: 'I have to confess: by our definition, a goose is a duck: aquatic bird, flat bill, webbed feet. A defined word means its definition.',
     teach: 'A goose meets the definition.',
     ask: 'Is the definition wrong, or is the goose a duck?',
     answer: 'As a description of the real bird it is too loose. In geometry a defined word means exactly its definition, so definitions are chosen with great care.',
@@ -416,10 +434,11 @@
     const n = ctx.narrow;
     await wipe(ctx, 0.7);
     const R = n ? 2.1 : 2.2;
-    const cc = n ? [0, 3.1] : [-3.6, 0.2], gooseAt = n ? [2.9, -2.3] : [6.4, -0.3], gh = n ? 2.4 : 2.6;
+    const cc = n ? [0, 3.1] : [-3.6, 0.2], gooseAt = n ? [2.9, -2.3] : [6.4, -0.3], gh = n ? 1.9 : 2.0;
     const eu = duckCircle(ctx, cc, R);
+    const duckArt = art(FG.ART.duck, { at: [cc[0] - 0.95, cc[1] - 0.1], h: n ? 1.5 : 1.7 }); // the duck sits in its circle first, so the two birds can be compared
     const goose = art(FG.ART.goose, { at: gooseAt, h: gh, flip: false });
-    const name = Text('goose', { at: [gooseAt[0], gooseAt[1] - gh * 0.62], size: n ? 14 : 16, color: K.text, z: 30 });
+    const name = Text('goose', { at: [gooseAt[0], gooseAt[1] - gh * 0.5 - 0.4], size: n ? 14 : 16, color: K.text, z: 30 });
     const ws = [['aquatic bird', 1.5], ['flat bill', 0.75], ['webbed feet', 0]];
     const wx = n ? -3.9 : 0.8, wy = n ? -1.0 : 0.2;
     const words = ws.map(([s, dy]) => Text(s, { at: [wx, wy + dy - (n ? 0.5 : 0)], size: n ? 15 : 18, color: K.text, align: 'left', z: 30 }));
@@ -427,26 +446,27 @@
     const box = n ? [-4.6, -4.8, 4.6, 6.1] : [-7.4, -2.6, 9.0, 3.0];
     ctx.frameNow(box, { pad: 6 });
     await ctx.play(eu.show());
+    await ctx.play(Create(duckArt, { runTime: 1 }));
     await ctx.play(AnimGroup([Create(goose, { runTime: 1.2 }), Write(name, { runTime: 0.6 })]));
     await ctx.play(LaggedStart(live(words.map((w, i) => [Write(w, { runTime: 0.6 }), Write(yes[i], { runTime: 0.4 })])), { lagRatio: 0.45 }));
     await ctx.wait(0.4);
-    const dx = cc[0] - gooseAt[0], dy = cc[1] - 0.2 - gooseAt[1] + 0.2;
+    const dx = cc[0] + 0.95 - gooseAt[0], dy = cc[1] - 0.1 - gooseAt[1];
     await ctx.play(FadeOut([...words, ...yes], { runTime: 0.5 }), E.Shift(goose, [dx, dy], { runTime: 1.8 }), E.Shift(name, [dx, dy], { runTime: 1.8 }));
     S.goose = [goose, name];
   });
 
   // 10 -----------------------------------------------------------------
-    beat('your-turn', {
-    learn: 'Your turn. You can join the Chocolate Moose Lodge only if you’re crazy about chocolate. Kermit is. Must they let him in?',
+  beat('your-turn', {
+    learn: 'Your turn. The Chocolate Moose Lodge takes a member only if they’re crazy about chocolate. Kermit is. Must they let him in?',
     teach: 'Your turn: must they let Kermit in?',
     ask: 'Must the lodge accept Kermit?',
-    answer: 'No. The by-law says member → crazy about chocolate. Kermit meets the conclusion, not the hypothesis; “must admit him” reads the rule backwards.',
+    answer: 'No. The lodge rule says member → crazy about chocolate. Kermit meets the conclusion, not the hypothesis; “must admit him” reads the rule backwards.',
   }, async (ctx) => {
     ctx.say();
     const A = area(ctx), n = ctx.narrow;
     await wipe(ctx, 0.7);
     const w = (S.opts = W.options(ctx.scene, [{ id: 'must', text: 'They must let him in.' }, { id: 'may-refuse', text: 'They may say no.' }], { size: n ? 15 : 17, markWrong: true }));
-    const plaque = rich(ctx, [['You can become ', W_], ['a member', K.word], [' only if you are ', W_], ['crazy about chocolate', K.defn], ['.', W_]], [A.cx, A.y0 + 4], { size: n ? 15 : 18 });
+    const plaque = rich(ctx, [['Someone becomes ', W_], ['a member', K.word], [' only if they are ', W_], ['crazy about chocolate', K.defn], ['.', W_]], [A.cx, A.y0 + 4], { size: n ? 15 : 18 });
     const top = Math.ceil(hgt(plaque) + 18);
     const door = art(FG.ART.door, { at: [-2.4, 1.8], h: 3.6, w: 2.6 });
     const moose = art(FG.ART.moose, { at: [-2.4, 4.4], h: 1.9 });
@@ -469,11 +489,14 @@
     ctx.frameNow(eu.region(), { insets: Object.assign({ top }, w.inset()), pad: 6 });
     await ctx.play(eu.show());
     const tok = eu.token('kermit', 'choc', { label: 'Kermit' });
+    pinToken(tok, [0, 0], R, [0.5, -0.15]);
     tok.set({ opacity: 0 });
     const kl = eu.mobs.filter((m) => m && m.content === 'Kermit');
     for (const m of kl) m.set({ align: 'center', valign: 'top', dx: 0, dy: 12 });
     await ctx.play(FadeIn([tok, ...kl], { runTime: 0.8 }));
-    await ctx.play(eu.ghost('maybe', ['member'], { label: 'member?' }));
+    const maybe = eu.ghost('maybe', ['member'], { label: 'member?' });
+    for (const m of eu.mobs.filter((m) => m && m.content === 'member?')) m.set({ align: 'center', valign: 'top', dx: 0, dy: 10 });
+    await ctx.play(maybe);
   });
 
   // 11 -----------------------------------------------------------------
