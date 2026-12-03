@@ -11,6 +11,7 @@ window.COURSE = {
      "beats": 15,
      "status": "ready",
      "hook": "euclid",
+     "guide": true,
      "quote": {
       "text": "It has often been said that geometry is the art of reasoning well from badly drawn figures.",
       "who": "Henri Poincaré (1854–1912)"
@@ -29,6 +30,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "dinner",
+     "guide": true,
      "quote": {
       "text": "Never to accept anything for true which I did not clearly know to be such; that is to say, carefully to avoid precipitancy and prejudice.",
       "who": "René Descartes (1596–1650)"
@@ -41,6 +43,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "promise",
+     "guide": true,
      "quote": {
       "text": "Pure mathematics consists entirely of assertions to the effect that, if such and such a proposition is true of anything, then such and such another proposition is true of that thing.",
       "who": "Bertrand Russell (1872–1970)"
@@ -53,9 +56,10 @@ window.COURSE = {
      "beats": 15,
      "status": "ready",
      "hook": "tea-party",
+     "guide": true,
      "quote": {
-      "text": "Since after rain the ground is wet in consequence, we suppose that if the ground is wet, it has been raining; whereas that does not necessarily follow.",
-      "who": "Aristotle (384–322 BC)"
+      "text": "“Contrariwise,” continued Tweedledee, “if it was so, it might be; and if it were so, it would be; but as it isn’t, it ain’t. That’s logic.”",
+      "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
      }
     },
     {
@@ -65,6 +69,7 @@ window.COURSE = {
      "beats": 12,
      "status": "ready",
      "hook": "duck",
+     "guide": true,
      "quote": {
       "text": "“When I use a word,” Humpty Dumpty said, in rather a scornful tone, “it means just what I choose it to mean—neither more nor less.”",
       "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
@@ -77,6 +82,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "trial",
+     "guide": true,
      "quote": {
       "text": "When there are disputes among persons, we can simply say: Let us calculate, without further ado, to see who is right.",
       "who": "Gottfried Wilhelm Leibniz (1646–1716)"
@@ -89,6 +95,7 @@ window.COURSE = {
      "beats": 14,
      "status": "ready",
      "hook": "garden",
+     "guide": true,
      "quote": {
       "text": "A syllogism is discourse in which, certain things being stated, something other than what is stated follows of necessity from their being so.",
       "who": "Aristotle (384–322 BC)"
@@ -101,6 +108,7 @@ window.COURSE = {
      "beats": 14,
      "status": "ready",
      "hook": "machine",
+     "guide": true,
      "quote": {
       "text": "Babies are illogical; Nobody is despised who can manage a crocodile; Illogical persons are despised.",
       "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
@@ -113,6 +121,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "doors",
+     "guide": true,
      "quote": {
       "text": "Reductio ad absurdum, which Euclid loved so much, is one of a mathematician's finest weapons. … A chess player may offer the sacrifice of a pawn or even a piece, but a mathematician offers the game.",
       "who": "G. H. Hardy (1877–1947)"
@@ -125,6 +134,7 @@ window.COURSE = {
      "beats": 14,
      "status": "ready",
      "hook": "dictionary",
+     "guide": true,
      "quote": {
       "text": "Mathematics may be defined as the subject in which we never know what we are talking about, nor whether what we are saying is true.",
       "who": "Bertrand Russell (1872–1970)"
@@ -143,6 +153,7 @@ window.COURSE = {
      "beats": 14,
      "status": "ready",
      "hook": "nazca",
+     "guide": true,
      "quote": {
       "text": "One must be able to say at all times—instead of points, straight lines, and planes—tables, chairs, and beer mugs.",
       "who": "David Hilbert (1862–1943)"
@@ -155,6 +166,7 @@ window.COURSE = {
      "beats": 14,
      "status": "ready",
      "hook": "mouth",
+     "guide": true,
      "quote": {
       "text": "When you can measure what you are speaking about, and express it in numbers, you know something about it.",
       "who": "William Thomson, Lord Kelvin (1824–1907)"
@@ -167,6 +179,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "opinion",
+     "guide": true,
      "quote": {
       "text": "To avoid the tedious repetition of these words, “is equal to”, I will set a pair of parallels, or twin lines of one length, thus: =, because no two things can be more equal.",
       "who": "Robert Recorde (c. 1512–1558)"
@@ -179,6 +192,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "upside-down",
+     "guide": true,
      "quote": {
       "text": "Of all lines which have the same extremities the straight line is the least.",
       "who": "Archimedes (c. 287–212 BC)"
@@ -191,6 +205,7 @@ window.COURSE = {
      "beats": 13,
      "status": "ready",
      "hook": "net",
+     "guide": true,
      "quote": {
       "text": "That which is in locomotion must arrive at the half-way stage before it arrives at the goal.",
       "who": "Zeno of Elea (c. 490–c. 430 BC), as reported by Aristotle"
@@ -203,6 +218,7 @@ window.COURSE = {
      "beats": 15,
      "status": "ready",
      "hook": "dots",
+     "guide": true,
      "quote": {
       "text": "…trilateral figures being those contained by three, quadrilateral those contained by four, and multilateral those contained by more than four straight lines.",
       "who": "Euclid (fl. 300 BC)"
@@ -221,6 +237,7 @@ window.COURSE = {
      "beats": null,
      "status": "coming",
      "hook": null,
+     "guide": false,
      "quote": {
       "text": "A plane angle is the inclination to one another of two lines in a plane which meet one another and do not lie in a straight line.",
       "who": "Euclid (fl. 300 BC)"
@@ -233,6 +250,7 @@ window.COURSE = {
      "beats": null,
      "status": "coming",
      "hook": null,
+     "guide": false,
      "quote": {
       "text": "All half-lines having the same end-point can be numbered so that number differences measure angles.",
       "who": "George David Birkhoff (1884–1944)"
@@ -245,6 +263,7 @@ window.COURSE = {
      "beats": null,
      "status": "coming",
      "hook": null,
+     "guide": false,
      "quote": {
       "text": "…we must first base such words as “between” upon clear concepts, a thing which is quite feasible but which I have not seen done.",
       "who": "Carl Friedrich Gauss (1777–1855)"
@@ -257,6 +276,7 @@ window.COURSE = {
      "beats": null,
      "status": "coming",
      "hook": null,
+     "guide": false,
      "quote": {
       "text": "The amplitudes of two parabolas described by projectiles fired with the same speed, but at angles of elevation which exceed and fall short of 45° by equal amounts, are equal to each other.",
       "who": "Galileo Galilei (1564–1642)"
@@ -269,6 +289,7 @@ window.COURSE = {
      "beats": null,
      "status": "coming",
      "hook": null,
+     "guide": false,
      "quote": {
       "text": "…when two straight lines cut one another, the vertical angles are equal. It was first discovered, as Eudemus says, by Thales…",
       "who": "Proclus (412–485)"
@@ -281,6 +302,7 @@ window.COURSE = {
      "beats": null,
      "status": "coming",
      "hook": null,
+     "guide": false,
      "quote": null
     }
    ]
