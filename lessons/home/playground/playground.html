@@ -32,11 +32,11 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
 .blurb{margin:8px 0 0;color:#bbb;font-size:15px}
 .blurb i{color:var(--muted)}
 .view{padding:18px max(3vw,16px) 40px}
-.device{container-type:inline-size;container-name:home;background:var(--bg);position:relative}
-.view.laptop .device{width:100%;min-height:70vh;border:1px solid var(--faint)}
-.view.phone .device{width:390px;max-width:100%;height:780px;margin:0 auto;border:1px solid #333;border-radius:34px;overflow:auto;padding-top:18px;scrollbar-width:thin}
-.boardwrap{margin:0 auto;overflow:hidden;border:10px solid #1a1a1a;border-radius:6px}
-.view.board .device{width:1600px;height:900px;overflow:auto;transform-origin:top left}
+.wrap{margin:0 auto;overflow:hidden;border:1px solid #333;border-radius:8px;position:relative}
+.view.phone .wrap{border-radius:30px;border-color:#444}
+.view.board .wrap{border:10px solid #1a1a1a;border-radius:6px}
+.device{container-type:inline-size;container-name:home;background:var(--bg);position:relative;overflow-x:hidden;overflow-y:auto;transform-origin:top left;scrollbar-width:thin}
+.size{color:var(--muted);font-size:14px;text-align:center;margin:8px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:.35s cubic-bezier(.83,0,.17,1);background:#161616;border:1px solid #333;padding:10px 18px;border-radius:10px;font-size:16px;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.lab{width:auto}.frames{margin-left:0}}
@@ -45,34 +45,37 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
 <div class="bar">
   <div class="row">
     <h1>QuantL home</h1>
-    <span class="lab">Front page</span>
-    <div class="pick" id="fronts" role="group" aria-label="Front page"></div>
-    <div class="frames" id="frames" role="group" aria-label="Preview size">
-      <button data-f="laptop">Laptop</button><button data-f="phone">Phone</button><button data-f="board">Smart board</button>
-    </div>
+    <span class="lab">Layout</span>
+    <div class="pick" id="layouts" role="group" aria-label="Layout"></div>
   </div>
   <div class="row">
-    <span class="lab">Learn section</span>
-    <div class="pick" id="themes" role="group" aria-label="Learn section"></div>
+    <span class="lab">Screen</span>
+    <div class="pick" id="frames" role="group" aria-label="Screen size">
+      <button data-f="laptop">Laptop</button><button data-f="winlaptop">Windows laptop at 125%</button><button data-f="phone">Phone</button><button data-f="board">Smart board</button>
+    </div>
   </div>
   <p class="blurb" id="blurb"></p>
 </div>
-<div class="view laptop" id="view"><div class="device" id="device"></div></div>
+<div class="view laptop" id="view"><div class="wrap" id="wrap"><div class="device" id="device"></div></div><p class="size" id="size"></p></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="course.js"></script>
 <script src="thumbs.js"></script>
-<script src="themes/constructions.js"></script>
-<script src="themes/contents.js"></script>
-<script src="themes/shelf.js"></script>
-<script src="themes/timeline.js"></script>
-<script src="fronts/circles.js"></script>
-<script src="fronts/frontpage.js"></script>
-<script src="fronts/gamefirst.js"></script>
+<script src="core/wordmark-data.js"></script>
+<script src="core/quantl.js"></script>
+<script src="layouts/chalkboard.js"></script>
+<script src="layouts/sequence.js"></script>
+<script src="layouts/split.js"></script>
 <script>
 {
-  const FRONT_ORDER = ['circles', 'frontpage', 'gamefirst'];
-  const THEME_ORDER = ['constructions', 'contents', 'shelf', 'timeline'];
+  const ORDER = ['chalkboard', 'sequence', 'split'];
+  // Each screen is the browser's viewport (the page area, not the whole display).
+  const FRAMES = {
+    laptop: { w: 1280, h: 640, label: '1280 × 640: a 1366 × 768 or 1440 × 900 laptop browser window' },
+    winlaptop: { w: 1093, h: 530, label: '1093 × 530: a Windows laptop at 125% display scaling' },
+    phone: { w: 390, h: 760, label: '390 × 760: a phone browser' },
+    board: { w: 1600, h: 900, label: '1600 × 900: a classroom smart board' },
+  };
   // Sample state so the preview shows a site in use. The real home reads localStorage:
   // lessons save 'lesson-v1:<slug of title>' = {i}, the game saves 'quantl:day:YYYY-MM-DD' = {rounds:[{score}|null x6]}.
   const SAMPLE = { '00-intro': 15, '01-1-drawing-conclusions': 13, '01-2-conditional-statements': 13, '01-3-equivalent-statements': 6 };
@@ -98,97 +101,63 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
     status: played === 0 ? 'new' : played < 6 ? 'partial' : 'done',
     url: 'play/', teasersUrl: 'play/?teasers', moreUrl: 'play/?more',
   };
-
-  const learnApi = {
+  const api = {
     course: COURSE,
     thumbs: window.THUMBS || {},
+    game,
     progress(dir) { const l = lessons[dir]; if (!l || l.status !== 'ready' || !(dir in SAMPLE)) return null; return { i: Math.min(SAMPLE[dir], l.beats), beats: l.beats }; },
     mode() { return mode; },
     setMode(m) { if (m !== 'learn' && m !== 'teach') return; mode = m; try { localStorage.setItem('lesson-mode', m); } catch (e) {} },
     open(dir) { const l = lessons[dir]; if (!l) return; toast(l.status === 'ready' ? `Would open “${l.title}” in ${mode === 'teach' ? 'teaching' : 'learning'} mode` : `“${l.title}” is still being made`); },
     guide(dir) { const l = lessons[dir]; if (l) toast(`Would open the teacher’s guide for “${l.title}”`); },
+    playGame(which) { toast(which === 'teasers' ? 'Would open the Monthly Teasers' : which === 'more' ? 'Would open More' : `Would open today’s game, No. ${game.no}`); },
+    toast,
   };
 
   const view = document.getElementById('view');
+  const wrap = document.getElementById('wrap');
   const device = document.getElementById('device');
-  const frontsEl = document.getElementById('fronts');
-  const themesEl = document.getElementById('themes');
+  const layoutsEl = document.getElementById('layouts');
   const framesEl = document.getElementById('frames');
   const blurb = document.getElementById('blurb');
-  const fkeys = FRONT_ORDER.filter(k => window.FRONTS && FRONTS[k]);
-  const tkeys = THEME_ORDER.filter(k => window.THEMES && THEMES[k]);
+  const sizeEl = document.getElementById('size');
+  const keys = ORDER.filter(k => window.LAYOUTS && LAYOUTS[k]);
   const q = new URLSearchParams(location.search);
   const h = location.hash.slice(1).split('-');
-  let front = fkeys.includes(q.get('front')) ? q.get('front') : fkeys.includes(h[0]) ? h[0] : fkeys[0];
-  let theme = tkeys.includes(q.get('theme')) ? q.get('theme') : tkeys.includes(h[1]) ? h[1] : tkeys[0];
-  let frame = ['laptop', 'phone', 'board'].includes(q.get('frame')) ? q.get('frame') : 'laptop';
-  let board = null;
+  let layout = keys.includes(q.get('layout')) ? q.get('layout') : keys.includes(h[0]) ? h[0] : keys[0];
+  let frame = FRAMES[q.get('frame')] ? q.get('frame') : FRAMES[h[1]] ? h[1] : 'laptop';
+  let app = null;
 
-  const fill = (el, keys, reg, attr) => {
-    el.innerHTML = keys.map(k => `<button data-${attr}="${k}"></button>`).join('');
-    el.querySelectorAll('button').forEach(b => { b.textContent = reg[b.dataset[attr]].name; });
-  };
-  fill(frontsEl, fkeys, window.FRONTS || {}, 'k');
-  fill(themesEl, tkeys, window.THEMES || {}, 'k');
+  layoutsEl.innerHTML = keys.map(k => `<button data-k="${k}"></button>`).join('');
+  layoutsEl.querySelectorAll('button').forEach(b => { b.textContent = LAYOUTS[b.dataset.k].name; });
 
-  let learnHost = null;
-  const api = {
-    ...learnApi,
-    game,
-    playGame(which) { toast(which === 'teasers' ? 'Would open the Monthly Teasers' : which === 'more' ? 'Would open More' : `Would open today’s game, No. ${game.no}`); },
-    // A front calls this once with the element where the Learn section goes.
-    mountLearn(el) { learnHost = el; renderLearn(); },
-  };
-
-  function renderLearn() {
-    if (!learnHost) return;
-    learnHost.innerHTML = '';
-    const root = document.createElement('div');
-    root.className = 'th-root th-' + theme;
-    learnHost.appendChild(root);
-    try { THEMES[theme].mount(root, learnApi); } catch (e) { console.error(e); root.textContent = 'This Learn section failed to load.'; }
-  }
-  function fitBoard() {
-    if (frame !== 'board' || !board) return;
-    const avail = view.clientWidth - parseFloat(getComputedStyle(view).paddingLeft) * 2 - 20;
-    const s = Math.min(1, avail / 1600);
-    device.style.transform = `scale(${s})`;
-    board.style.width = 1600 * s + 20 + 'px';
-    board.style.height = 900 * s + 20 + 'px';
-  }
-  function setFrame(f) {
-    frame = f;
-    view.className = 'view ' + f;
-    framesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
-    if (f === 'board' && !board) { board = document.createElement('div'); board.className = 'boardwrap'; view.insertBefore(board, device); board.appendChild(device); }
-    if (f !== 'board' && board) { view.appendChild(device); board.remove(); board = null; device.style.transform = ''; }
-    fitBoard();
-  }
-  function stopAll() {
-    for (const k of tkeys) if (THEMES[k].unmount) { try { THEMES[k].unmount(); } catch (e) {} }
-    for (const k of fkeys) if (FRONTS[k].unmount) { try { FRONTS[k].unmount(); } catch (e) {} }
+  function fit() {
+    const F = FRAMES[frame];
+    const avail = view.clientWidth - parseFloat(getComputedStyle(view).paddingLeft) * 2 - (frame === 'board' ? 20 : 2);
+    const s = Math.min(1, avail / F.w);
+    device.style.width = F.w + 'px'; device.style.height = F.h + 'px';
+    device.style.transform = s < 1 ? `scale(${s})` : '';
+    const border = frame === 'board' ? 20 : 2;
+    wrap.style.width = F.w * s + border + 'px'; wrap.style.height = F.h * s + border + 'px';
+    sizeEl.textContent = F.label + (s < 1 ? ` · shown at ${Math.round(s * 100)}%` : '');
   }
   function show() {
-    stopAll();
-    learnHost = null;
-    frontsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === front)));
-    themesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === theme)));
-    blurb.textContent = `${FRONTS[front].blurb} Learn section: ${THEMES[theme].blurb} `;
-    const i = document.createElement('i'); i.textContent = 'Game scores and lesson progress shown are sample data.'; blurb.appendChild(i);
+    if (app) { try { app.unmount(); } catch (e) {} app = null; }
+    layoutsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === layout)));
+    framesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === frame)));
+    view.className = 'view ' + frame;
+    fit();
+    blurb.textContent = LAYOUTS[layout].blurb + ' ';
+    const i = document.createElement('i'); i.textContent = 'Game scores and lesson progress are sample data. Click anything to see its transition.'; blurb.appendChild(i);
     device.innerHTML = '';
-    const root = document.createElement('div');
-    root.className = 'fr-root fr-' + front;
-    device.appendChild(root);
     device.scrollTop = 0;
-    try { FRONTS[front].mount(root, api); } catch (e) { console.error(e); root.textContent = 'This front page failed to load.'; }
-    try { history.replaceState(null, '', `#${front}-${theme}`); } catch (e) {}
+    try { app = QuantL.mountApp(device, { views: LAYOUTS[layout].views }, api, { layoutClass: 'ly-' + layout }); } catch (e) { console.error(e); device.textContent = 'This layout failed to load.'; }
+    try { history.replaceState(null, '', `#${layout}-${frame}`); } catch (e) {}
   }
-  frontsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { front = b.dataset.k; show(); } });
-  themesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.k; themesEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === theme))); for (const k of tkeys) if (THEMES[k].unmount) { try { THEMES[k].unmount(); } catch (err) {} } renderLearn(); try { history.replaceState(null, '', `#${front}-${theme}`); } catch (err) {} });
-  framesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFrame(b.dataset.f); });
-  const fitObs = new ResizeObserver(fitBoard); fitObs.observe(view);
-  setFrame(frame);
-  if (fkeys.length && tkeys.length) show();
-  else device.textContent = 'Nothing loaded yet.';
+  layoutsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { layout = b.dataset.k; show(); } });
+  framesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { frame = b.dataset.f; show(); } });
+  new ResizeObserver(fit).observe(view);
+  if (keys.length) show(); else device.textContent = 'Nothing loaded yet.';
+  window.__pg = { api, get app() { return app; } };
 }
 </script>
