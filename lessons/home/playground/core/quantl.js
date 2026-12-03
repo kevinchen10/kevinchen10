@@ -418,6 +418,68 @@
     await entering;
   }
 
+
+  /**
+   * Camera zoom between two views (both whole-stage). The new view is inserted by makeNew().
+   *   mode 'in':      zoom into a point of the old view (the clicked element, or its
+   *                   [data-zoom-point]); the old view flies outward past the edges while the
+   *                   new one grows out of that point.
+   *   mode 'out':     the reverse; the point is the new view's element matching `focus` (a
+   *                   selector), i.e. where the old view lives inside the new one.
+   *   mode 'through': pull back from the old view (it shrinks and fades toward the point),
+   *                   then the new view zooms in from small.
+   */
+  async function zoom(stage, oldView, makeNew, { mode = 'in', from = null, focus = null, K = 5, dur = 1.15 } = {}) {
+    if (reduced()) { oldView.remove(); makeNew(); return; }
+    stage.scrollTop = 0;
+    const r = stage.getBoundingClientRect();
+    const k = r.width / (stage.offsetWidth || r.width) || 1;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const centre = el => {
+      const t = el.matches?.('[data-zoom-point]') ? el : el.querySelector?.('[data-zoom-point]') || el;
+      const b = t.getBoundingClientRect();
+      return { x: ((b.left + b.right) / 2 - r.left) / k, y: ((b.top + b.bottom) / 2 - r.top) / k };
+    };
+    const pin = v => { v.style.position = 'absolute'; v.style.left = '0'; v.style.top = '0'; v.style.width = W + 'px'; v.style.height = H + 'px'; v.style.willChange = 'transform, opacity'; };
+    const unpin = v => { for (const p of ['position', 'left', 'top', 'width', 'height', 'willChange', 'transform', 'transformOrigin', 'opacity']) v.style[p] = ''; };
+    let P = from ? centre(from) : { x: W / 2, y: H / 2 };
+    pin(oldView);
+    const newView = makeNew();
+    pin(newView);
+    if (mode === 'out' && focus) { const f = newView.querySelector(focus); if (f) P = centre(f); }
+    const origin = `${P.x}px ${P.y}px`;
+    oldView.style.transformOrigin = newView.style.transformOrigin = origin;
+    newView.style.opacity = '0';
+    oldView.style.pointerEvents = 'none';
+    const seg = (a, t0, t1) => Math.min(1, Math.max(0, (a - t0) / (t1 - t0)));
+    const ease = t => smooth(t);
+    // exponential interpolation of scale reads as a steady camera move
+    const sc = (s0, s1, t) => s0 * Math.pow(s1 / s0, t);
+    const entering = enter(newView, { at: mode === 'through' ? dur * 0.75 : dur * 0.45 });
+    if (mode === 'through') {
+      const S = 0.5;
+      await tween(dur * 1.3, a => {
+        const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.42, 1));
+        oldView.style.transform = `scale(${sc(1, S, t1)})`;
+        oldView.style.opacity = String(1 - t1);
+        newView.style.transform = `scale(${sc(S, 1, t2)})`;
+        newView.style.opacity = String(t2);
+      }, { rate: t => t });
+    } else {
+      const [o1, n0] = mode === 'in' ? [K, 1 / K] : [1 / K, K];
+      await tween(dur, a => {
+        const t = ease(a);
+        oldView.style.transform = `scale(${sc(1, o1, t)})`;
+        newView.style.transform = `scale(${sc(n0, 1, t)})`;
+        oldView.style.opacity = String(1 - seg(t, 0.15, 0.7));
+        newView.style.opacity = String(seg(t, 0.3, 0.85));
+      }, { rate: t => t });
+    }
+    oldView.remove();
+    unpin(newView);
+    await entering;
+  }
+
   /** Swap a region's content in place (e.g. a chapter's lesson list): out, render, in. */
   async function swap(region, render) {
     await leave(region, { run: 0.3 });
@@ -537,22 +599,34 @@
       return { el, cleanup: typeof out === 'function' ? out : null };
     }
     function stopPlayers() { while (players.length) players.pop().stop(); }
-    async function go(route, fromEl) {
+    /**
+     * Move to another view. opts.transition: 'travel' (default: the clicked rule travels to the
+     * new view's main rule), 'zoom-in', 'zoom-out' (opts.focus: selector of the old view's
+     * place inside the new one) or 'through' (pull back, then zoom in). See zoom().
+     */
+    async function go(route, fromEl, opts = {}) {
       if (busy) return; busy = true;
       try {
         const old = current;
         const oldCleanup = cleanup;
         const keep = players.splice(0);
         let next = null;
-        await travel(root, fromEl, old.el, () => {
-          keep.forEach(p => p.stop());
-          oldCleanup?.();
-          old.el.remove();
-          root.scrollTop = 0;
+        let oldGone = false;
+        const dropOld = () => { if (oldGone) return; oldGone = true; keep.forEach(p => p.stop()); oldCleanup?.(); old.el.remove(); };
+        const make = () => {
           next = render(route); next.route = route;
           return next.el;
-        }).catch(e => console.error(e));
-        if (!next) { keep.forEach(p => p.stop()); oldCleanup?.(); old.el.remove(); next = render(route); next.route = route; }
+        };
+        const tr = opts.transition || 'travel';
+        try {
+          if (tr === 'travel') {
+            await travel(root, fromEl, old.el, () => { dropOld(); root.scrollTop = 0; return make(); });
+          } else {
+            await zoom(root, old.el, make, { mode: tr.replace('zoom-', ''), from: fromEl, focus: opts.focus });
+          }
+        } catch (e) { console.error(e); }
+        dropOld();
+        if (!next) make();
         current = next; cleanup = next.cleanup;
         root.scrollTop = 0;
         onRoute?.(route);
@@ -587,7 +661,7 @@
   window.QuantL = {
     BLUE, GREY, EASE, smooth, tween, wait,
     playWordmark, wordAspect,
-    enter, leave, matrixOut, travel, swap,
+    enter, leave, matrixOut, travel, zoom, swap,
     glyph, courses, courseProgress, lessonNo, rings, playLabel,
     mountApp,
   };
