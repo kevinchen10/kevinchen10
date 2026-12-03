@@ -127,7 +127,7 @@
     const availW = size.w - base.left - base.right - 2 * PAD, V = size.h - base.top - base.bottom - 2 * PAD;
     const REGION = S.geo.region;
     const rw = REGION[2] - REGION[0], rh = REGION[3] - REGION[1];
-    const signFs = n ? 12.5 : 14.5, ruleSize = n ? 14 : 16, pad = 8 * ui, gap = 6 * ui;
+    const signFs = n ? 14 : 14.5, ruleSize = n ? 14 : 16, pad = 8 * ui, gap = 6 * ui;
     const cx = base.left + PAD + availW / 2;
     const ruleH = measure(ctx, RULE, ruleSize, availW).h, verdictH = 24 * ui, lampH = 22 * ui;
     let signW = Math.min(340 * ui, availW / 2 - 6), L = null;
@@ -142,11 +142,14 @@
       signW = Math.max(90, next);
     }
     L.insBottom = Math.max(0, Math.floor(V - L.insTop - rh * L.s));
+    // on phones the drawing is width-limited: centre the band and the wall in the spare height
+    const lift = n ? Math.floor(L.insBottom / 2) : 0;
+    L.insTop += lift; L.insBottom -= lift;
     L.cx = cx; L.availW = availW;
     const f = ctx.scene.cam.fit(REGION, size, ctx.scene.fitOpts({ pad: PAD, insets: { top: L.insTop, bottom: L.insBottom } }));
     L.fit = f;
     L.xs = { A: f.ox + (S.geo.DOOR.A.cx - f.cx) * f.s, B: f.ox + (S.geo.DOOR.B.cx - f.cx) * f.s };
-    L.top = base.top + 6;
+    L.top = base.top + 6 + lift;
     L.ruleY = L.top + L.ruleH / 2;
     L.verdictY = L.top + L.ruleH + gap + L.verdictH / 2;
     L.signTop = L.top + L.ruleH + L.verdictH + 2 * gap;
@@ -302,6 +305,32 @@
     s5: { id: 's5', text: 'So the lady is in room B.', color: K.b },
   };
   const chainSize = (ctx) => (ctx.narrow ? 15 : 17);
+  // Strike out the supposition box. The chain's own strike is one line at mid-height; where the text wraps (phones) that line
+  // runs between the text lines, so it is swapped for one white strike through each wrapped line.
+  async function strikeSupposition(ctx, ch) {
+    const before = new Set(ctx.scene.mobs);
+    await ctx.play(ch.strike('s1'));
+    if (!ctx.narrow) return;
+    const ui = ctx.uiScale, size = chainSize(ctx), r = ch.box('s1'), width = r.w - 24 * ui;
+    const lh = 1.25 * size * ui, px = size * ui;
+    const lines = [];
+    let cur = '';
+    for (const wd of CH.s1.text.split(' ')) {
+      const next = cur ? cur + ' ' + wd : wd;
+      if (cur && W.measure(next, { size: px }).w > width) { lines.push(cur); cur = wd; } else cur = next;
+    }
+    lines.push(cur);
+    if (lines.length < 2) return;
+    const mid = ctx.scene.mobs.filter((m) => !before.has(m) && m instanceof PathMob);
+    // the chain re-centres as boxes are added below, so each strike follows the box
+    const strikes = lines.map((ln, i) => {
+      const hw = W.measure(ln, { size: px }).w / 2 + 4;
+      const m = new PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: '#FFFFFF', width: 2.5, z: 34 });
+      m.addUpdater((mm) => { const b = ch.box('s1'), y = b.y + b.h / 2 - lines.length * lh / 2 + (i + 0.5) * lh, x = b.x + b.w / 2; mm.pts = [[x - hw, y], [x + hw, y]]; });
+      return m;
+    });
+    await ctx.play(AnimGroup([FadeOut(mid, { runTime: 0.3 }), Create(strikes, { runTime: 0.4 })]));
+  }
 
   // 6 ------------------------------------------------------------------
   beat('suppose', {
@@ -317,7 +346,7 @@
     await ctx.wait(0.3);
     await ctx.play(ch.contradiction('s3', CH.bad.text));
     await ctx.wait(0.3);
-    await ctx.play(ch.strike('s1'));
+    await strikeSupposition(ctx, ch);
     await ctx.play(ch.append(CH.s5));
   });
 
@@ -448,7 +477,7 @@
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'yes' });
     ctx.say(pick === 'yes' ? 'Yes. Suppose not: then each suit has at most three, 12 cards at most. But the hand has 13. Contradiction.'
-      : 'Try to avoid it: at most three per suit is 12 cards at most. The 13th has nowhere to go. So some suit must have four.', 'Suppose not: 13 cards, 12 places.');
+      : 'Try to avoid it: at most three per suit is 12 cards at most. The 13th has nowhere to go. So some suit has four or more.', 'Suppose not: 13 cards, 12 places.');
     await ctx.play(w.reveal('yes'));
     // room for the three lines of the proof, then the lines one at a time
     await ctx.play(ctx.frame(BR.region, { insets: Object.assign({ top }, w.inset()), pad: 6, runTime: 0.8 }));
@@ -496,29 +525,29 @@
     const glow = hbox(r.x - pad, r.y - pad, r.x + r.w + pad, r.y + r.h + pad, { stroke: K.suppose, width: 3.5, z: 33 });
     await ctx.play(Create(glow, { runTime: 0.7 }));
     await ctx.play(Indicate(glow, { scale: 1.06, runTime: 0.9 }));
-    await ctx.play(ch.strike('s1'));
+    await strikeSupposition(ctx, ch);
     await ctx.play(FadeOut(glow, { runTime: 0.6 }));
   });
 
   // 10 -----------------------------------------------------------------
-  const TAILOR = [['If ', K.text], ['a tailor wants a coat to last', K.a], [', ', K.text], ['he makes the pants first', K.b], ['.', K.text]];
+  const TAILOR = [['If ', K.text], ['a tailor wants to make the coat last', K.a], [', ', K.text], ['he sews the pants first', K.b], ['.', K.text]];
   const TL = { region: [-5.6, -0.3, 5.6, 3.5] }, TL_NARROW = { region: [-4.2, -0.3, 4.2, 3.5] };
   beat('assume', {
     learn: 'To prove this indirectly, what do you suppose first? Tap the opening line.',
     teach: 'Tap the opening supposition.',
     ask: 'What is the supposition?',
-    answer: 'Suppose the tailor does not make the pants first. (The joke: if the pants come first, the coat is made last.)',
+    answer: 'Suppose the tailor does not sew the pants first. (The joke: if the pants come first, the coat is made last.)',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     const w = (S.opts = W.options(ctx.scene, [
-      { id: 'not-want', text: 'Suppose the tailor doesn’t want the coat to last.' },
-      { id: 'not-pants', text: 'Suppose the tailor doesn’t make the pants first.' },
+      { id: 'not-want', text: 'Suppose the tailor doesn’t want to make the coat last.' },
+      { id: 'not-pants', text: 'Suppose the tailor doesn’t sew the pants first.' },
     ], { size: n ? 15 : 17 }));
     const width = Math.min(A.w, 760 * ui);
     const th = rich(ctx, TAILOR, [A.cx, A.y0 + 2], { width, size: n ? 15 : 18 });
-    const SUP = [['Suppose the tailor does not make the pants first.', K.suppose]], KEEP = [['The tailor still wants the coat to last.', K.a]];
+    const SUP = [['Suppose the tailor does not sew the pants first.', K.suppose]], KEEP = [['The tailor still wants to make the coat last.', K.a]];
     const h2 = heightRich(ctx, SUP, { width, size: n ? 15 : 18 }), h3 = heightRich(ctx, KEEP, { width, size: n ? 15 : 18 });
     const gap = 6 * ui;
     const top1 = Math.ceil(th.h + 14 * ui), top2 = Math.ceil(th.h + h2 + h3 + 2 * gap + 18 * ui);
@@ -530,7 +559,7 @@
     await ctx.play(LaggedStart([Create(tailor, { runTime: 1 }), Create(coat, { runTime: 0.9 }), Create(pants, { runTime: 0.9 })], { lagRatio: 0.3 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'not-pants' });
-    ctx.say(pick === 'not-pants' ? 'Yes. Suppose the opposite of the conclusion. The hypothesis stays: he still wants the coat to last.'
+    ctx.say(pick === 'not-pants' ? 'Yes. Suppose the opposite of the conclusion. The hypothesis stays: he still wants to make the coat last.'
       : 'That denies the hypothesis. An indirect proof keeps the hypothesis and supposes the opposite of the conclusion.', 'Suppose the conclusion is false.');
     await ctx.play(w.reveal('not-pants'));
     const sup = rich(ctx, SUP, [A.cx, A.y0 + 2 + th.h + gap + 4 * ui], { width, size: n ? 15 : 18 });
@@ -586,7 +615,7 @@
     // the scoreboard
     const frame = hbox(L.x0, L.y0, L.x0 + L.bw, L.y0 + L.rh * 3, { stroke: K.text, width: 1.8 });
     const hl = [hline([L.x0, L.y0 + L.rh], [L.x0 + L.bw, L.y0 + L.rh]), hline([L.x0, L.y0 + L.rh * 2], [L.x0 + L.bw, L.y0 + L.rh * 2]),
-      hline([L.x0 + L.cw[0], L.y0], [L.x0 + L.cw[0], L.y0 + L.rh * 3]), hline([L.x0 + L.cw[0] + L.cw[1], L.y0], [L.x0 + L.cw[0] + L.cw[1], L.y0 + L.rh * 3])];
+      hline([L.x0 + L.cw[0], L.y0], [L.x0 + L.cw[0], L.y0 + L.rh * 3]), hline([L.x0 + L.cw[0] + L.cw[1], L.y0], [L.x0 + L.cw[0] + L.cw[1], L.y0 + L.rh * 2])];
     const head = [T('Bears', [L.colX[1], L.rows.head]), T('Packers', [L.colX[2], L.rows.head])];
     const half = [T('Half-time', [L.x0 + L.cw[0] / 2, L.rows.half], { color: K.muted }), T(String(G.half.bears), [L.colX[1], L.rows.half]), T(String(G.half.packers), [L.colX[2], L.rows.half])];
     const finLab = T('Final', [L.x0 + L.cw[0] / 2, L.rows.fin], { color: K.muted });
@@ -640,8 +669,11 @@
     await ctx.play(Write(l3, { runTime: 1 }));
     // the scoreboard fills in: Bears 13, Packers 18, in the truth color
     const f1 = T(String(G.final[1]), [L.colX[1] + L.dx, L.rows.fin], { color: K.truth }), f2 = T(String(G.final[0]), [L.colX[2] + L.dx, L.rows.fin], { color: K.truth });
+    // the final row's cell splits only now that the two scores are apart
+    const xs = L.x0 + L.dx + L.cw[0] + L.cw[1];
+    const finDiv = hline([xs, L.y0 + L.rh * 2], [xs, L.y0 + L.rh * 3]);
     await ctx.play(FadeOut(finBoth, { runTime: 0.4 }));
-    await ctx.play(LaggedStart([Write(f1, { runTime: 0.5 }), Write(f2, { runTime: 0.5 })], { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([Create(finDiv, { runTime: 0.4 }), LaggedStart([Write(f1, { runTime: 0.5 }), Write(f2, { runTime: 0.5 })], { lagRatio: 0.4 })]));
   });
 
   // 12 -----------------------------------------------------------------
@@ -658,7 +690,7 @@
     const L = (S.L = doorLayout(ctx));
     frameDoors(ctx, L);
     const truth = PZ.signs('B');
-    const g = (S.sg = buildSigns(ctx, L, [true, true]));
+    const g = (S.sg = buildSigns(ctx, L, [null, null]));
     // the learner's door keeps its yellow frame, the right door gets a blue one just outside
     const pick = S.pick || 'B';
     d.frames[pick].set({ stroke: K.guess, width: 2.6 });
@@ -689,29 +721,56 @@
     await wipe(ctx, 0.7);
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     const fsz = n ? 16 : 24;
-    const pw = Math.min(310 * ui, (A.w - 12 * ui) / 2), ph = (n ? 200 : 170) * ui;
-    const cy = A.y0 + (A.y1 - A.y0) / 2 - 10 * ui, x0 = A.cx - pw - 4 * ui, x1 = A.cx + pw + 4 * ui, y0 = cy - ph / 2, y1 = cy + ph / 2;
-    // an open book: two pages meeting at a spine
-    const left = new PathMob([[A.cx - 4 * ui, y0], [x0 + 14 * ui, y0 + 6 * ui], [x0, y0 + 14 * ui], [x0, y1], [x0 + 14 * ui, y1 - 8 * ui], [A.cx - 4 * ui, y1 - 2 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
-    const right = new PathMob([[A.cx + 4 * ui, y0], [x1 - 14 * ui, y0 + 6 * ui], [x1, y0 + 14 * ui], [x1, y1], [x1 - 14 * ui, y1 - 8 * ui], [A.cx + 4 * ui, y1 - 2 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
-    const lx = A.cx - pw / 2 - 2 * ui, rx = A.cx + pw / 2 + 2 * ui;
     const t = (s, x, y, c) => Text(s, { space: 'hud', at: [x, y], size: fsz, color: c || K.text, z: 30 });
-    const dy = ph * 0.2;
-    const hw = t('sorprendere', lx, cy - dy), hd = t('meravigliare', lx, cy + dy, K.muted);
-    const hw2 = t('meravigliare', rx, cy - dy), hd2 = t('sorprendere', rx, cy + dy, K.muted);
-    const wdef = W.measure('meravigliare', { size: fsz * ui }).w;
-    const rule = [hline([lx - pw * 0.32, cy], [lx + pw * 0.32, cy], { stroke: K.faint }), hline([rx - pw * 0.32, cy], [rx + pw * 0.32, cy], { stroke: K.faint })];
-    // two arrows: the meaning on the left points to the headword on the right, and the right's back to the left's
-    const curve = (a, b, bend) => {
-      const pts = [];
-      for (let k = 0; k <= 16; k++) { const u = k / 16, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + bend; pts.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * mx + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * my + u * u * b[1]]); }
+    const wdef = W.measure('meravigliare', { size: fsz * ui }).w, wsor = W.measure('sorprendere', { size: fsz * ui }).w;
+    // a polyline with softly rounded corners and an arrowhead at its end
+    const route = (wp, r = 12 * ui) => {
+      const pts = [wp[0]];
+      for (let k = 1; k < wp.length - 1; k++) {
+        const a = wp[k - 1], b = wp[k], c = wp[k + 1];
+        const la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), rr = Math.min(r, la / 2, lc / 2);
+        const p0 = [b[0] + (a[0] - b[0]) * rr / la, b[1] + (a[1] - b[1]) * rr / la], p1 = [b[0] + (c[0] - b[0]) * rr / lc, b[1] + (c[1] - b[1]) * rr / lc];
+        for (let q = 0; q <= 6; q++) { const u = q / 6; pts.push([(1 - u) * (1 - u) * p0[0] + 2 * u * (1 - u) * b[0] + u * u * p1[0], (1 - u) * (1 - u) * p0[1] + 2 * u * (1 - u) * b[1] + u * u * p1[1]]); }
+      }
+      pts.push(wp[wp.length - 1]);
       const e = pts[pts.length - 1], p = pts[pts.length - 2], ang = Math.atan2(e[1] - p[1], e[0] - p[0]), hh = 8 * ui;
       pts.push([e[0] - hh * Math.cos(ang - 0.5), e[1] - hh * Math.sin(ang - 0.5)], e, [e[0] - hh * Math.cos(ang + 0.5), e[1] - hh * Math.sin(ang + 0.5)]);
       return new PathMob(pts, { space: 'hud', stroke: K.text, width: 2.2, z: 31 });
     };
-    const a1 = curve([lx + wdef / 2 + 6 * ui, cy + dy - 4 * ui], [rx - wdef / 2 - 8 * ui, cy - dy - 2 * ui], -ph * (n ? 0.4 : 0.34));
-    const a2 = curve([rx - wdef / 2 - 6 * ui, cy + dy + 6 * ui], [lx + wdef / 2 + 8 * ui, cy + dy + 6 * ui], ph * (n ? 0.36 : 0.3));
-    await ctx.play(LaggedStart([Create([left, right], { runTime: 1 }), Write([hw, hw2], { runTime: 0.7 }), Create(rule, { runTime: 0.4 }), Write([hd, hd2], { runTime: 0.7 })], { lagRatio: 0.35 }));
+    const page = (xa, xb, ya, yb) => new PathMob([[xa + 12 * ui, ya], [xb - 12 * ui, ya], [xb, ya + 12 * ui], [xb, yb - 12 * ui], [xb - 12 * ui, yb], [xa + 12 * ui, yb], [xa, yb - 12 * ui], [xa, ya + 12 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
+    let pages, hw, hd, hw2, hd2, rule, a1, a2;
+    if (n) {
+      // two full-width pages, one above the other, so the loop runs down the right side and back up the left
+      const pwN = A.w - 44 * ui, gapP = 12 * ui, phN = Math.min(118 * ui, (A.y1 - A.y0 - gapP) / 2);
+      const top0 = A.y0 + ((A.y1 - A.y0) - (2 * phN + gapP)) / 2 - 6 * ui;
+      const xa = A.cx - pwN / 2, xb = A.cx + pwN / 2;
+      const ys = [top0, top0 + phN + gapP];
+      pages = [page(xa, xb, ys[0], ys[0] + phN), page(xa, xb, ys[1], ys[1] + phN)];
+      const hy = (k) => ys[k] + phN * 0.3, dyy = (k) => ys[k] + phN * 0.72;
+      hw = t('sorprendere', A.cx, hy(0)); hd = t('meravigliare', A.cx, dyy(0), K.muted);
+      hw2 = t('meravigliare', A.cx, hy(1)); hd2 = t('sorprendere', A.cx, dyy(1), K.muted);
+      rule = [0, 1].map((k) => hline([A.cx - pwN * 0.3, ys[k] + phN * 0.51], [A.cx + pwN * 0.3, ys[k] + phN * 0.51], { stroke: K.faint }));
+      const xr = xb - 20 * ui, xl = xa + 20 * ui;
+      a1 = route([[A.cx + wdef / 2 + 8 * ui, dyy(0)], [xr, dyy(0)], [xr, hy(1)], [A.cx + wdef / 2 + 10 * ui, hy(1)]]);
+      a2 = route([[A.cx - wsor / 2 - 8 * ui, dyy(1)], [xl, dyy(1)], [xl, hy(0)], [A.cx - wsor / 2 - 10 * ui, hy(0)]]);
+    } else {
+      const pw = Math.min(310 * ui, (A.w - 12 * ui) / 2), ph = 160 * ui;
+      const cy = A.y0 + (A.y1 - A.y0) / 2 - 16 * ui, x0 = A.cx - pw - 4 * ui, x1 = A.cx + pw + 4 * ui, y0 = cy - ph / 2, y1 = cy + ph / 2;
+      // an open book: two pages meeting at a spine
+      const left = new PathMob([[A.cx - 4 * ui, y0], [x0 + 14 * ui, y0 + 6 * ui], [x0, y0 + 14 * ui], [x0, y1], [x0 + 14 * ui, y1 - 8 * ui], [A.cx - 4 * ui, y1 - 2 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
+      const right = new PathMob([[A.cx + 4 * ui, y0], [x1 - 14 * ui, y0 + 6 * ui], [x1, y0 + 14 * ui], [x1, y1], [x1 - 14 * ui, y1 - 8 * ui], [A.cx + 4 * ui, y1 - 2 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
+      pages = [left, right];
+      const lx = A.cx - pw / 2 - 2 * ui, rx = A.cx + pw / 2 + 2 * ui, dy = ph * 0.2;
+      hw = t('sorprendere', lx, cy - dy); hd = t('meravigliare', lx, cy + dy, K.muted);
+      hw2 = t('meravigliare', rx, cy - dy); hd2 = t('sorprendere', rx, cy + dy, K.muted);
+      rule = [hline([lx - pw * 0.32, cy], [lx + pw * 0.32, cy], { stroke: K.faint }), hline([rx - pw * 0.32, cy], [rx + pw * 0.32, cy], { stroke: K.faint })];
+      // the meaning on the left points to the headword on the right; the right's meaning goes back under the book and up the left page to where we began
+      const xs = lx + wdef / 2 + 24 * ui;
+      a1 = route([[lx + wdef / 2 + 8 * ui, cy + dy], [xs, cy + dy], [xs, cy - dy], [rx - wdef / 2 - 10 * ui, cy - dy]], 14 * ui);
+      const xl = Math.max(x0 - 18 * ui, 6);
+      a2 = route([[rx, cy + dy + 16 * ui], [rx, y1 + 16 * ui], [xl, y1 + 16 * ui], [xl, cy - dy], [lx - wsor / 2 - 10 * ui, cy - dy]]);
+    }
+    await ctx.play(LaggedStart([Create(pages, { runTime: 1 }), Write([hw, hw2], { runTime: 0.7 }), Create(rule, { runTime: 0.4 }), Write([hd, hd2], { runTime: 0.7 })], { lagRatio: 0.35 }));
     await ctx.play(Create(a1, { runTime: 0.9 }));
     await ctx.play(Create(a2, { runTime: 0.9 }));
   });

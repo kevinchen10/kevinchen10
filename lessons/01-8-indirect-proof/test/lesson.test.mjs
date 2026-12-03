@@ -211,7 +211,7 @@ test('tailor: the wrong pick keeps the hypothesis and gets its own explanation; 
   assert.match(await text(page, '#caption'), /That denies the hypothesis/);
   await page.waitForTimeout(4500);
   const t = squash(await page.evaluate(() => document.body.innerText));
-  assert.ok(t.includes(squash('Suppose the tailor does not make the pants first.')) && t.includes(squash('The tailor still wants the coat to last.')));
+  assert.ok(t.includes(squash('Suppose the tailor does not sew the pants first.')) && t.includes(squash('The tailor still wants to make the coat last.')));
   await ctx.close();
 });
 
