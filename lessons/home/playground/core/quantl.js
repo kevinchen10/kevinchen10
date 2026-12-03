@@ -74,8 +74,8 @@
     let W = 1, H = 1, cssW = 1, cssH = 1, dpr = 1;
     const resize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      const r = canvas.getBoundingClientRect();
-      cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+      // layout size, not the drawn size: a view being zoomed is scaled while the observer fires
+      cssW = Math.max(1, canvas.clientWidth); cssH = Math.max(1, canvas.clientHeight);
       W = Math.max(1, Math.round(cssW * dpr)); H = Math.max(1, Math.round(cssH * dpr));
       canvas.width = W; canvas.height = H;
     };
@@ -459,7 +459,7 @@
     if (mode === 'through') {
       const S = 0.5;
       await tween(dur * 1.3, a => {
-        const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.42, 1));
+        const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.3, 1));
         oldView.style.transform = `scale(${sc(1, S, t1)})`;
         oldView.style.opacity = String(1 - t1);
         newView.style.transform = `scale(${sc(S, 1, t2)})`;
