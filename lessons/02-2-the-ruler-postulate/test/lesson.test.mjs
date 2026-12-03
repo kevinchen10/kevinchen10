@@ -1,0 +1,295 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, dragRuler, guessAndReveal } from './util.mjs';
+
+const GUESS = ['how-wide', 'backwards', 'mantis', 'your-turn'];
+const BOOK = /jacobs|harold|exercise \d/i;
+const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
+const IDS = ['quote', 'mouth', 'how-wide', 'slide', 'coordinate', 'backwards', 'absolute', 'mantis', 'every-number', 'confess', 'postulate', 'your-turn', 'resolve', 'teaser'];
+
+test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 13 designed beats');
+  for (const b of beats) {
+    // the opening quote has no narration, and its answer is optional
+    const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
+    for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
+    for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k] || '', BOOK, `${b.id} guide.${k} names the book`);
+  }
+  assert.equal(await page.evaluate(() => window.LESSON.title), 'The Ruler Postulate');
+  assert.equal(await page.title(), 'The Ruler Postulate');
+  await ctx.close();
+});
+
+test('teaching mode never shows a subtitle, and every beat shows a one-line direction', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=teach');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    const cap = await page.evaluate(() => document.getElementById('caption').textContent.trim());
+    assert.equal(cap, '', `beat ${i} shows subtitle text in teaching mode`);
+    assert.ok((await text(page, '#direction')).length > 0, `beat ${i} has no direction`);
+    assert.ok((await directionLines(page)) <= 1, `beat ${i} direction wraps at 1093 px`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions fit: two lines at 1093 px, three at 360 px, before and after the reveal (right, wrong and other picks)', async () => {
+  for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const n = await page.evaluate(() => window.LESSON.beats.length);
+    for (let i = 0; i < n; i++) {
+      await goTo(page, i);
+      const m = await settle(page);
+      await page.waitForTimeout(150);
+      const id = await page.evaluate(() => document.body.dataset.beatId);
+      assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
+      if (m !== 'asking') continue;
+      for (const kind of ['right', 'wrong', 'other']) {
+        if (!ACT[id][kind]) continue;
+        if (kind !== 'right') { await goTo(page, i); await settle(page); }
+        await ACT[id][kind](page);
+        await page.evaluate(() => document.getElementById('next').click());
+        await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
+        await page.waitForTimeout(150);
+        assert.ok((await captionLines(page)) <= limit, `${id} (${kind}) at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('no visible text names the book, its author, or an exercise number', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    const seen = await page.evaluate(() => document.body.innerText + ' ' + document.title + ' ' + [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' '));
+    assert.doesNotMatch(seen, BOOK, `beat ${i} shows a name or an exercise number`);
+  }
+  await ctx.close();
+});
+
+test('every guess beat keeps Continue locked until the learner acts', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  for (const id of GUESS) {
+    await goTo(page, await idx(page, id));
+    await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+    assert.equal(await nextLocked(page), true, `${id} is open before a guess`);
+    await page.evaluate(() => document.getElementById('next').click());
+    assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking', `${id} moved on without a guess`);
+    await ACT[id].right(page);
+    assert.equal(await nextLocked(page), false, `${id} is still locked after a guess`);
+  }
+  await ctx.close();
+});
+
+// ---- the numbers of this lesson
+
+test('the dog: lips at 6 and 9, and the three answers are 3, 9 and 15 inches; the brace reads 9 − 6 = 3', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'mouth'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const coords = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => getComputedStyle(e).color === 'rgb(92, 208, 179)').map((e) => e.textContent.trim()));
+  assert.deepEqual(coords.sort(), ['6', '9'], 'the two lip numbers glow teal');
+  await guessAndReveal(page, 'how-wide', 'right');
+  assert.match(await text(page, '#caption'), /3 inches/);
+  assert.match(await stageText(page), /9\s*[−-]\s*6\s*=\s*3/);
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('[data-opt]')].map((e) => e.getAttribute('data-opt')));
+  assert.deepEqual(boxes, ['three', 'nine', 'fifteen']);
+  await ctx.close();
+});
+
+test('how wide: a learner who picks 9 inches is told that 9 only says where one lip is', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'how-wide', 'wrong');
+  const t = await text(page, '#caption');
+  assert.match(t, /3 inches/);
+  assert.match(t, /9 only says where one lip sits/);
+  assert.match(t, /15 adds/);
+  await ctx.close();
+});
+
+test('slide: Continue unlocks after three dragged places, the coordinates follow the ruler, the width stays 3', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'slide'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  assert.match(await stageText(page), /places 0 of 3/);
+  assert.equal(await nextLocked(page), true);
+  const plan = [[[3, -0.45], [5, -0.45], '4', '7'], [[5, -0.45], [1, -0.45], '8', '11'], [[1, -0.45], [6, -0.45], '3', '6']];
+  for (let k = 0; k < 3; k++) {
+    await dragRuler(page, plan[k][0], plan[k][1]);
+    await page.waitForTimeout(250);
+    const t = await stageText(page);
+    assert.match(t, new RegExp(`places ${k + 1} of 3`));
+    assert.ok(norm(t).includes(`${plan[k][3]}−${plan[k][2]}=3`), `the brace shows ${plan[k][3]} − ${plan[k][2]} = 3`);
+    assert.equal(await nextLocked(page), k < 2, `after ${k + 1} places Continue should be ${k < 2 ? 'locked' : 'open'}`);
+    if (k < 2) assert.match(await text(page, '#caption'), new RegExp(`${2 - k} more`));
+  }
+  assert.match(await text(page, '#caption'), /Three places/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('slide: the same place twice, or the start, does not count', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'slide'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  await dragRuler(page, [3, -0.45], [5, -0.45]);
+  await dragRuler(page, [5, -0.45], [3, -0.45]); // back to the start
+  await page.waitForTimeout(200);
+  assert.match(await stageText(page), /places 1 of 3/);
+  await dragRuler(page, [3, -0.45], [5, -0.45]); // the first place again
+  await page.waitForTimeout(200);
+  assert.match(await stageText(page), /places 1 of 3/);
+  await ctx.close();
+});
+
+test('coordinate: the ruler rests at 4 and 7 and both sums are on screen', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'coordinate'));
+  await settle(page);
+  await page.waitForTimeout(2500);
+  const t = await stageText(page);
+  assert.ok(norm(t).includes('9−6=3') && norm(t).includes('7−4=3'));
+  assert.match(t, /coordinate/);
+  await ctx.close();
+});
+
+test('backwards: S is at 13 and B at 8; the −5 pick is told a distance is never negative', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'backwards'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  const t0 = await stageText(page);
+  for (const s of ['S', 'T', 'I', 'N', 'K', 'B', 'U', 'G', '13', '8', '6']) assert.ok(t0.split(/\s+/).includes(s), `${s} is on screen`);
+  await guessAndReveal(page, 'backwards', 'wrong');
+  const t = await text(page, '#caption');
+  assert.match(t, /8 − 13 is −5/);
+  assert.match(t, /can’t be negative/);
+  assert.match(t, /5/);
+  assert.match(await stageText(page), /13\s*[−-]\s*8\s*=\s*5/);
+  await ctx.close();
+});
+
+test('absolute: both orders give 5, and the general form is on screen', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'backwards', 'right', 200);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.beatId === 'absolute' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
+  await page.waitForTimeout(500);
+  const t = norm(await stageText(page));
+  assert.match(t, /\|13[−-]8\|=\|5\|=5/);
+  assert.match(t, /\|8[−-]13\|=\|[−-]5\|=5/);
+  assert.match(t, /AB=\|a[−-]b\|=\|b[−-]a\|/);
+  assert.equal(await page.$$eval('[data-opt]', (e) => e.length), 0, 'the answer boxes of the last guess are gone');
+  await ctx.close();
+});
+
+test('mantis: MA is 13 and AT is 14, and a learner who says "equal" is told the numbers settle it', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'mantis'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  const t0 = await stageText(page);
+  for (const s of ['M', 'A', 'N', 'T', 'I', 'S', '−20', '−7', '0', '7', '11', '32']) assert.ok(t0.split(/\s+/).includes(s), `${s} is on screen`);
+  await guessAndReveal(page, 'mantis', 'wrong', 2500);
+  const cap = await text(page, '#caption');
+  assert.match(cap, /Close, but no/);
+  assert.match(cap, /13/);
+  assert.match(cap, /14/);
+  const t = norm(await stageText(page));
+  assert.match(t, /MA=\|[−-]7[−-]\([−-]20\)\|=13/);
+  assert.match(t, /AT=\|7[−-]\([−-]7\)\|=14/);
+  await ctx.close();
+});
+
+test('every number: 0.7 and 0.07 are 0.63 apart', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'every-number'));
+  await settle(page);
+  await page.waitForFunction(() => /0\.63/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  const t = norm(await stageText(page));
+  assert.match(t, /\|0\.7[−-]0\.07\|=0\.63/);
+  assert.ok(t.includes('0.07') && t.includes('0.7'));
+  await ctx.close();
+});
+
+test('postulate: four lines, in order, each with its own picture', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'postulate'));
+  await settle(page);
+  await page.waitForFunction(() => /AB=.a−b./.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 30000 });
+  const t = await stageText(page);
+  const at = ['exactly one number', 'exactly one point', 'exactly one distance', 'made positive'].map((s) => t.indexOf(s));
+  assert.ok(at.every((x) => x >= 0), `lines on screen: ${at}`);
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'in order');
+  await ctx.close();
+});
+
+test('your turn: 15 and −15 are 30 apart; the tempting 0 gets its own explanation, and so does 15', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'your-turn'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  const t0 = (await stageText(page)).split(/\s+/);
+  for (const s of ['−20', '−15', '15', '20']) assert.ok(t0.includes(s), `${s} is on the line`);
+  await guessAndReveal(page, 'your-turn', 'wrong');
+  const wrong = await text(page, '#caption');
+  assert.match(wrong, /^0 would mean the points coincide/);
+  assert.match(wrong, /15 − \(−15\) = 30/);
+  assert.match(wrong, /fifteen to reach 0, fifteen more/);
+  assert.match(norm(await stageText(page)), /\|15[−-]\([−-]15\)\|=15\+15=30/);
+  await ctx.close();
+  for (const [kind, re] of [['other', /^15 only gets you to 0/], ['right', /^30\. Subtracting a negative adds/]]) {
+    const b = await open(LAPTOP, '?mode=learn');
+    await guessAndReveal(b.page, 'your-turn', kind);
+    assert.match(await text(b.page, '#caption'), re, kind);
+    await b.ctx.close();
+  }
+});
+
+test('resolve: back to the dog, the ruler has moved, the card says lip to lip, 3 inches', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'resolve'));
+  await settle(page);
+  await page.waitForFunction(() => /3 inches/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  const t = await stageText(page);
+  assert.match(t, /lip to lip/);
+  assert.match(t, /6\s*[−-]\s*3\s*=\s*3/, 'the brace follows the ruler: 6 − 3 = 3');
+  await ctx.close();
+});
+
+test('the teaser draws the balloon words', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'teaser'));
+  await settle(page);
+  await page.waitForFunction(() => /opinion/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  assert.match(await stageText(page), /I’m best where the answers are a matter of opinion/);
+  await ctx.close();
+});
+
+test('the pictures stay on the stage, and no page scrolls sideways, at the laptop and phone sizes', async () => {
+  for (const vp of [LAPTOP, PHONE, { width: 1280, height: 630 }, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    const n = await page.evaluate(() => window.LESSON.beats.length);
+    for (let i = 0; i < n; i++) {
+      await goTo(page, i);
+      await settle(page);
+      await page.waitForTimeout(100);
+      const id = await page.evaluate(() => document.body.dataset.beatId);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${id}: sideways scroll at ${vp.width}`);
+      if (id === 'confess' || id === 'every-number') continue; // the endless ruler's marks, and the zoomed-out ticks, run off the edges on purpose
+      // every piece of text on the stage lies inside the screen
+      const off = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => e.textContent.trim() && +getComputedStyle(e).opacity > 0.5).map((e) => { const r = e.getBoundingClientRect(); return { s: e.textContent.trim().slice(0, 20), l: r.left, r: r.right, t: r.top, b: r.bottom }; }).filter((r) => r.l < -1 || r.r > innerWidth + 1 || r.t < -1 || r.b > innerHeight + 1));
+      assert.deepEqual(off, [], `${id} at ${vp.width}: text outside the screen`);
+    }
+    await ctx.close();
+  }
+});
