@@ -5,7 +5,7 @@ const PLAIN = [[-4.2, -4.1], [4.2, 4.6]]; // the circles and their labels, witho
 const COUNTER = [[0, 0], [16, 7]];
 const MARS = [[0, 0], [12, 5]];
 const SNOW = [[0, 0], [10, 5]];
-const TEA = [[0, 0], [16, 8]];
+const TEA = [[0, 0], [16, 8]]; // the drawing; on a phone the two sentences sit above it, in a taller view
 const WORLD = { promise: COUNTER, mars: MARS, euler: EULER, 'place-people': PLAIN, ghost: PLAIN, 'your-turn': SNOW, texas: PLAIN, resolve: EULER, teaser: TEA };
 
 const opt = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });

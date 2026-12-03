@@ -46,6 +46,12 @@ const lines = (page, sel) => page.evaluate((s) => {
   return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
 }, sel);
 const labels = (page) => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() && l.style.opacity !== '0').map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
+// what is on screen as one string, in reading order: the visible labels sorted by row then left edge (LG.ifThen draws each piece as its own label)
+const screenText = (page) => page.evaluate(() => {
+  const ls = [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() && l.style.opacity !== '0').map((l) => { const r = l.getBoundingClientRect(); return { t: l.textContent.replace(/\s+/g, ' ').trim(), row: Math.round(r.top / 8), x: r.left }; });
+  ls.sort((a, b) => a.row - b.row || a.x - b.x);
+  return ls.map((l) => l.t).join(' ').replace(/\s+([,.])/g, '$1');
+});
 // a real tap on the middle of an element (the Euler anchors are invisible dots, so a tap lands on the region under them)
 async function tapSel(page, sel) {
   const b = await page.locator(sel).first().boundingBox();
@@ -220,13 +226,16 @@ test('parts: the sentence names its hypothesis and conclusion, then shrinks to a
   await goTo(page, await idx(page, 'parts'));
   await settle(page);
   await page.waitForTimeout(500);
-  const l = (await labels(page)).join(' | ');
+  const l = await screenText(page);
   assert.match(l, /hypothesis/); assert.match(l, /conclusion/);
   assert.match(l, /a\s*→\s*b/);
   assert.match(l, /if a, then b/);
   assert.match(l, /a implies b/);
-  const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => /^(a|b)$/.test(e.textContent.trim())).map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
-  assert.deepEqual(colors, [['a', 'rgb(92, 208, 179)'], ['b', 'rgb(240, 172, 95)']], 'hypothesis a is teal and conclusion b is gold');
+  // every letter a (in the big a → b and in the lines below it) is teal, every b gold
+  const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl .katex-html span')].filter((e) => /^(a|b)$/.test(e.textContent.trim()) && !e.children.length).map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  assert.ok(colors.length >= 6, `letters found: ${colors.length}`);
+  for (const [t, col] of colors) assert.equal(col, t === 'a' ? 'rgb(92, 208, 179)' : 'rgb(240, 172, 95)', `${t} has the color of its part`);
+  assert.ok(colors.some(([t]) => t === 'a') && colors.some(([t]) => t === 'b'));
   await ctx.close();
 });
 
@@ -264,7 +273,7 @@ test('confess: leap years, ghosts and koala bears, and the first becomes an if-t
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
   await page.waitForTimeout(500);
-  const l = (await labels(page)).join(' | ');
+  const l = await screenText(page);
   assert.match(l, /No ghost has a shadow\./);
   assert.match(l, /Koala bears eat nothing but eucalyptus leaves\./);
   assert.match(l, /If a year is a leap year, then it has 366 days\./);
@@ -293,7 +302,7 @@ test('your turn: the tempting wrong answer ("it is cold outside") gets its own e
   assert.match(t, /Cold is the conclusion\./);
   const red = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
   assert.ok(red >= 1, 'a red cross on the wrong tap');
-  assert.match((await labels(w.page)).join(' | '), /If it is snowing, then it is cold outside\./, 'the sentence rearranges');
+  assert.match(await screenText(w.page), /If it is snowing, then it is cold outside\./, 'the sentence rearranges');
   await w.ctx.close();
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'your-turn', 'right');
