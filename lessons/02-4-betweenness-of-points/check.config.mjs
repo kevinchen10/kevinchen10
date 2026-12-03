@@ -5,7 +5,13 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 const LAS_VEGAS = [10.29, 1.96], SANTA_FE = [5.34, 2.29];
 
 export default {
-  figure: null, // the camera insets already keep the picture clear of the captions; the screenshots are checked by eye
+  figure: (id) => ({
+    'between-guess': [[4.4, 0.85], [15.2, 2.29]], detour: [[4.4, 0.85], [15.2, 2.29]], resolve: [[4.4, 0.85], [15.2, 2.29]],
+    'no-between': [[-4.0, -4.14], [6.2, 0.26]],
+    'ruler-abc': [[0.5, -0.9], [10.5, 0.3]], 'other-way': [[0.5, -0.9], [10.5, 0.3]], sum: [[0.5, -0.9], [10.5, 0.3]],
+    proof: [[3.2, -0.2], [7.8, 0.2]], confess: [[3.2, -0.2], [7.8, 0.2]],
+    'your-turn': [[-0.5, -0.2], [8.5, 0.2]],
+  })[id] || null,
   act: {
     'between-guess': { right: (h) => h.tapWorld(LAS_VEGAS), wrong: (h) => h.tapWorld(SANTA_FE) },
     'no-between': pick('none', 'den'),

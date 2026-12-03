@@ -58,7 +58,7 @@
     const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
     const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
     const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
-    const s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    const s = Math.max(4, 0.6 * bw / (o.x1 - o.x0), Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
     return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
   }
   const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
@@ -70,7 +70,7 @@
   const MAPBOX = { x0: -15, y0: -7.5, x1: 16, y1: 10.5 };
   const CORR = { x0: 4.4, x1: 15.2, y0: 0.85, y1: 2.29 };       // San Francisco, Las Vegas, Santa Fe
   const MID = { x0: -4.0, x1: 6.2, y0: -4.14, y1: 0.26 };       // St. Louis, Minneapolis, Denver
-  const LAB = { sf: [0, -24], lv: [0, 30], sfe: [0, -24], stl: [0, -24], min: [0, 28], den: [0, 28] }; // label offsets in px (y down)
+  const LAB = { sf: [0, -24], lv: [0, -24], sfe: [0, -24], stl: [0, -24], min: [0, 28], den: [0, 28] }; // label offsets in px (y down)
   const FIRST = ['sf', 'lv', 'sfe'], SECOND = ['stl', 'min', 'den'];
   const NORTH = [-13.3, 6.8], NORTH_TIP = [-13.3, 4.5];
 
@@ -158,9 +158,9 @@
 
   // ---------------------------------------------------------------- 3 between-guess
   beat('between-guess', {
-    learn: 'San Francisco, Las Vegas, Santa Fe. Which city is between the other two? Tap it.',
+    learn: 'San Francisco, Las Vegas, Santa Fe. One of them sits in between the others. Tap it.',
     teach: 'Tap the city between the other two.',
-    ask: 'Which city is between the other two?',
+    ask: 'Of these three cities, which lies in between?',
     answer: 'Las Vegas.',
   }, async (ctx) => {
     ctx.say();
@@ -193,7 +193,7 @@
     return { line: Line(p, q, { stroke: K.text, width: 1.5, z: 6 }), gap: Line(c, foot, { stroke: K.muted, width: 2, dash: '5 4', z: 7 }) };
   }
   beat('no-between', {
-    learn: 'Now St. Louis, Minneapolis and Denver. Which one is between the other two? Tap your answer.',
+    learn: 'Now St. Louis, Minneapolis and Denver. Does one of them sit in between the others? Tap your answer.',
     teach: 'Tap the city between, or the last box.',
     ask: 'Why doesn’t "between" make sense for these three?',
     answer: 'They are not collinear: no line contains all three.',
@@ -288,7 +288,7 @@
   // the ruler's own numbers that sit under the points glow teal, the rest stay grey
   const tintNums = (nl, glow, runTime = 0.6) => AnimGroup(Array.from({ length: 11 }, (_, c) => Transform(numLabels(nl, [c]), { color: glow.includes(c) ? K.coord : K.muted }, { runTime })));
   const DEF = `A\\text{-}B\\text{-}C\\;\\text{ iff }\\;${co('a')}<${co('b')}<${co('c')}\\;\\text{ or }\\;${co('a')}>${co('b')}>${co('c')}`;
-  const rulerAt = (ctx, id) => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [1, 10], ticks: { every: 1, label: 1 }, band: 0.9, id });
+  const rulerAt = (ctx, id) => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [1, 10], ticks: { every: 1, label: ctx.narrow ? [1, 4, 5, 6, 7, 10] : 1 }, band: 0.9, id });
   function rebuildRuler(ctx, flipped = false) {
     S.nl = rulerAt(ctx, 'abc');
     S.pts = ABC.map(([n, x]) => S.nl.point(n, { x }, { coord: true }));
@@ -387,37 +387,33 @@
   // ---------------------------------------------------------------- 9 proof, and 10 the other way round
   const PROOF = (flip) => {
     const v = (s) => co(s);
-    if (!flip) {
-      return [
-        { id: 's1', s: `${v('a')}<${v('b')}<${v('c')}`, r: 'Definition of betweenness' },
-        { id: 's2', s: `${go('AB')}=${v('b')}-${v('a')},\\;${go('BC')}=${v('c')}-${v('b')}`, r: 'Ruler Postulate' },
-        { id: 's3', s: `${go('AB+BC')}=(${v('b')}-${v('a')})+(${v('c')}-${v('b')})=${v('c')}-${v('a')}`, r: 'Addition property of equality' },
-        { id: 's4', s: `${pk('AC')}=${v('c')}-${v('a')}`, r: 'Ruler Postulate' },
-        { id: 's5', s: `${go('AB+BC')}=${pk('AC')}`, r: 'Substitution (steps 3 and 4)' },
-      ];
-    }
+    const both = `${v('a')}<${v('b')}<${v('c')}\\text{ or }${v('a')}>${v('b')}>${v('c')}`;
+    const [ab, bc, ac] = flip ? ['a-b', 'b-c', 'a-c'] : ['b-a', 'c-b', 'c-a'];
+    const two = (x, y) => `\\lvert ${v(x)}-${v(y)}\\rvert`;
     return [
-      { id: 's1', s: `${v('a')}>${v('b')}>${v('c')}`, r: 'Definition of betweenness' },
-      { id: 's2', s: `${go('AB')}=${v('a')}-${v('b')},\\;${go('BC')}=${v('b')}-${v('c')}`, r: 'Ruler Postulate' },
-      { id: 's3', s: `${go('AB+BC')}=(${v('a')}-${v('b')})+(${v('b')}-${v('c')})=${v('a')}-${v('c')}`, r: 'Addition property of equality' },
-      { id: 's4', s: `${pk('AC')}=${v('a')}-${v('c')}`, r: 'Ruler Postulate' },
+      { id: 's1', s: both, r: 'Definition of betweenness' },
+      { id: 's2', s: `\\begin{gathered}${go('AB')}=${two('a', 'b')}=${v(ab[0])}-${v(ab[2])}\\\\${go('BC')}=${two('b', 'c')}=${v(bc[0])}-${v(bc[2])}\\end{gathered}`, r: 'Ruler Postulate' },
+      { id: 's3', s: `${go('AB+BC')}=(${v(ab[0])}-${v(ab[2])})+(${v(bc[0])}-${v(bc[2])})=${v(ac[0])}-${v(ac[2])}`, r: 'Addition property of equality' },
+      { id: 's4', s: `${pk('AC')}=${two('a', 'c')}=${v(ac[0])}-${v(ac[2])}`, r: 'Ruler Postulate' },
       { id: 's5', s: `${go('AB+BC')}=${pk('AC')}`, r: 'Substitution (steps 3 and 4)' },
     ];
   };
   // the figure beside the proof: A, B, C on a line, their coordinates as letters, the two parts end to end over the whole
+  const plift = (ctx) => (ctx.narrow ? { part: 32, whole: 68 } : LIFT); // lower bars on a phone: the table and the boxes leave little height
   function proofFigure(ctx, flip) {
-    const nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [3.4, 7.6], ticks: { every: 100, label: 0 }, id: flip ? 'pf2' : 'pf1' });
+    const PL = plift(ctx);
+    const nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [3.8, 7.2], ticks: { every: 100, label: 0 }, id: flip ? 'pf2' : 'pf1' });
     const pts = ABC.map(([n, x]) => nl.point(n, { x }, { name: n }));
     const letters = ['a', 'b', 'c'];
     const under = pts.map((p, k) => new Label(co(letters[k]), { at: () => [p.x(), 0], dy: 28 * ctx.uiScale, size: ctx.narrow ? 16 : 19, z: 25 }));
     const names = flip ? [`${go('a-b')}`, `${go('b-c')}`, `${pk('a-c')}`] : [`${go('b-a')}`, `${go('c-b')}`, `${pk('c-a')}`];
     const bars = {
-      a: nl.bar(pts[0], pts[1], { color: K.path, width: 7, lift: LIFT.part }),
-      b: nl.bar(pts[1], pts[2], { color: K.path, width: 7, lift: LIFT.part }),
-      c: nl.bar(pts[0], pts[2], { color: K.direct, width: 7, lift: LIFT.whole }),
+      a: nl.bar(pts[0], pts[1], { color: K.path, width: 7, lift: PL.part }),
+      b: nl.bar(pts[1], pts[2], { color: K.path, width: 7, lift: PL.part }),
+      c: nl.bar(pts[0], pts[2], { color: K.direct, width: 7, lift: PL.whole }),
     };
     const tag = (x0, x1, lift, tex, color) => new Label(tex, { at: () => [(x0.x() + x1.x()) / 2, 0], dy: -(lift + 17) * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 25 });
-    const tags = [tag(pts[0], pts[1], LIFT.part, names[0], K.path), tag(pts[1], pts[2], LIFT.part, names[1], K.path), tag(pts[0], pts[2], LIFT.whole, names[2], K.direct)];
+    const tags = [tag(pts[0], pts[1], PL.part, names[0], K.path), tag(pts[1], pts[2], PL.part, names[1], K.path), tag(pts[0], pts[2], PL.whole, names[2], K.direct)];
     // which way the numbers grow
     const arrowY = 54, dir = flip ? -1 : 1;
     const x0 = flip ? 7.5 : 3.5, x1 = flip ? 3.5 : 7.5;
@@ -427,7 +423,7 @@
     const word = Text('numbers grow', { at: [5.5, 0], dy: (arrowY + 20) * ctx.uiScale, size: ctx.narrow ? 13 : 14, color: K.muted, z: 4 });
     return { nl, pts, under, bars, tags, ar, head, word };
   }
-  const figSpec = (ctx, ins) => ({ x0: 3.2, x1: 7.8, y0: -0.2, y1: 0.2, topPx: LIFT.whole + 26, botPx: 78, ins });
+  const figSpec = (ctx, ins) => ({ x0: 3.2, x1: 7.8, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 26, botPx: ctx.narrow ? 36 : 78, ins });
 
   beat('proof', {
     learn: 'Here’s the proof when the coordinates increase. The last step joins steps 3 and 4. Which property does it use? Tap.',
@@ -445,7 +441,7 @@
     const f = (S.fig = proofFigure(ctx, false));
     await ctx.play(p.show());
     await ctx.play(AnimGroup([f.nl.show(), ...f.pts.map((q) => q.show())]));
-    await ctx.play(LaggedStart([...f.under.map((m) => Write(m, { runTime: 0.5 })), Create(f.bars.a, { runTime: 0.7 }), Create(f.bars.b, { runTime: 0.7 }), Create(f.bars.c, { runTime: 0.8 }), ...f.tags.map((m) => Write(m, { runTime: 0.6 })), Create(f.ar, { runTime: 0.7 }), FadeIn(f.head, { runTime: 0.4 }), Write(f.word, { runTime: 0.6 })], { lagRatio: 0.15 }));
+    await ctx.play(LaggedStart([...f.under.map((m) => Write(m, { runTime: 0.5 })), Create(f.bars.a, { runTime: 0.7 }), Create(f.bars.b, { runTime: 0.7 }), Create(f.bars.c, { runTime: 0.8 }), ...f.tags.map((m) => Write(m, { runTime: 0.6 })), ...(ctx.narrow ? [] : [Create(f.ar, { runTime: 0.7 }), FadeIn(f.head, { runTime: 0.4 }), Write(f.word, { runTime: 0.6 })])], { lagRatio: 0.15 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'subst' });
     ctx.say(g === 'subst'
@@ -457,10 +453,10 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: that proof only covered a ruler running one way. Flipped, AB = a − b and BC = b − c, and they still add to a − c.',
+    learn: 'I have to confess: that proof only covered a ruler running one way. Flipped, |a − b| is a − b and |b − c| is b − c, and they still add to a − c.',
     teach: 'The proof, ruler flipped.',
     ask: 'Complete the proof for a > b > c.',
-    answer: 'AB = a − b and BC = b − c (Ruler Postulate), so AB + BC = a − c (addition); AC = a − c (Ruler Postulate); so AB + BC = AC (substitution).',
+    answer: 'AB = |a − b| = a − b and BC = |b − c| = b − c (Ruler Postulate), so AB + BC = a − c (addition); AC = |a − c| = a − c (Ruler Postulate); so AB + BC = AC (substitution).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -478,9 +474,9 @@
   // ---------------------------------------------------------------- 11 your-turn
   const YPA = [['Y', 1], ['P', 7], ['A', 3]];
   beat('your-turn', {
-    learn: 'Your turn. Y, P and A are collinear, with coordinates 1, 7 and 3. Which point is between the other two? Tap it.',
+    learn: 'Your turn. Y, P and A lie on one line, at 1, 7 and 3 on a ruler. Tap the one in between.',
     teach: 'Your turn: tap the point between.',
-    ask: 'Which point is between the other two? Write the equation the theorem gives.',
+    ask: 'Which of Y, P, A lies in between, and what equation does the theorem give?',
     answer: 'A, since 1 < 3 < 7. YA + AP = YP: 2 + 4 = 6.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -547,11 +543,11 @@
     const row = dyn(line(ctx, `${go('417+516=933')}\\;\\ne\\;${pk('923')}`, topRowY(ctx, 0), 24));
     await ctx.play(Write(row, { runTime: 1.2 }));
     // zoom toward Las Vegas: the gold path bends just above the straight pink one
-    const zoom = { x0: 7.4, x1: 15.0, y0: 0.8, y1: 2.45, topPx: 80, botPx: 60, ins: { top: TOPROWS(ctx) - 20 * ctx.uiScale } };
+    const zoom = Object.assign(ctx.narrow ? { x0: 8.6, x1: 12.4, y0: 1.2, y1: 2.3 } : { x0: 7.4, x1: 15.0, y0: 0.8, y1: 2.45 }, { topPx: 80, botPx: 60, ins: { top: TOPROWS(ctx) - 20 * ctx.uiScale } });
     const foot = (() => { const t = (lv[0] - sf[0]) / (sfe[0] - sf[0]); return [lv[0], sf[1] + t * (sfe[1] - sf[1])]; })();
     const gap = dyn(Line(lv, foot, { stroke: K.muted, width: 2, dash: '5 4', z: 7 }));
     const note = dyn(T('just off the line', foot, { space: 'world', dy: 26 * ctx.uiScale, size: ctx.narrow ? 13 : 15, color: K.muted }));
-    await ctx.play(AnimGroup([cam(ctx, zoom, { runTime: 2.4 }), FadeOut(S.city.sfe.lab, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([cam(ctx, zoom, { runTime: 2.4 }), FadeOut(ctx.narrow ? [S.city.sfe.lab, S.city.sf.lab] : S.city.sfe.lab, { runTime: 0.8 })]));
     await ctx.play(AnimGroup([Create(gap, { runTime: 0.8 }), Write(note, { runTime: 0.8 })]));
   });
 

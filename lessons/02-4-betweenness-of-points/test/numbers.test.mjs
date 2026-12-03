@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, toScreen } from './util.mjs';
 
 const GUESS = ['between-guess', 'no-between', 'detour', 'other-way', 'proof', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
@@ -130,6 +130,8 @@ test('proof: five rows, the last reason blank until the guess, then filled with 
   const t = norm(await stageText(b.page));
   assert.match(t, /Substitution\(steps3and4\)/);
   assert.match(t, /AB\+BC=\(b−a\)\+\(c−b\)=c−a/);
+  assert.match(t, /AB=\|a−b\|=b−aBC=\|b−c\|=c−b/);
+  assert.match(t, /AC=\|a−c\|=c−a/);
   await b.ctx.close();
 });
 
@@ -137,13 +139,14 @@ test('confess: the same proof for a > b > c, AB = a − b and BC = b − c', asy
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
-  await page.waitForFunction(() => /AC=a.c/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 40000 });
+  await page.waitForFunction(() => /AC=.a.c.=a.c/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 40000 });
   await page.waitForTimeout(1500);
   const t = norm(await stageText(page));
   assert.match(t, /a>b>c/);
-  assert.match(t, /AB=a−b,BC=b−c/);
+  assert.match(t, /AB=\|a−b\|=a−bBC=\|b−c\|=b−c/);
+  assert.match(t, /a<b<cora>b>c/);
   assert.match(t, /AB\+BC=\(a−b\)\+\(b−c\)=a−c/);
-  assert.match(t, /AC=a−c/);
+  assert.match(t, /AC=\|a−c\|=a−c/);
   assert.match(await text(page, '#caption'), /^I have to confess/);
   await ctx.close();
 });
@@ -204,4 +207,16 @@ test('the teaser draws a net of strokes', async () => {
   assert.ok((await page.evaluate(() => document.querySelectorAll('#world path').length)) >= 30, 'rows of strokes');
   assert.match(await text(page, '#caption'), /straight strokes, each with two ends/);
   await ctx.close();
+});
+
+test('teaching mode at 360 x 740: A to C stays at least 120 px wide on the proof and confess beats', async () => {
+  for (const id of ['proof', 'confess']) {
+    const { ctx, page } = await open(PHONE, '?mode=teach');
+    await goTo(page, await idx(page, id));
+    await settle(page);
+    await page.waitForTimeout(1200);
+    const [a, c] = [await toScreen(page, [4, 0]), await toScreen(page, [7, 0])];
+    assert.ok(c[0] - a[0] >= 120, `${id}: A to C is ${c[0] - a[0]} px`);
+    await ctx.close();
+  }
 });
