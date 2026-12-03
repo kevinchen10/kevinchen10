@@ -126,5 +126,45 @@
     "attributed": false,
     "ask": "Euclid named figures with 3 and 4 sides and lumped all the rest together. What do we call the rabbit-duck figure instead?",
     "answer": "A 33-gon. We name a polygon by its number of sides n, so every polygon gets its own name."
+  },
+  "03-1-rays-and-angles": {
+    "text": "A plane angle is the inclination to one another of two lines in a plane which meet one another and do not lie in a straight line.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Definition 8 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid’s angle needs two lines that “do not lie in a straight line”. Do opposite rays RU and RN form an angle for Euclid? For us?",
+    "answer": "Not for Euclid: they lie in one straight line. For us, yes: an angle is any pair of rays with the same endpoint, so opposite rays form one."
+  },
+  "03-2-the-protractor-postulate": {
+    "text": "All half-lines having the same end-point can be numbered so that number differences measure angles.",
+    "who": "George David Birkhoff (1884–1944)",
+    "source": "Basic Geometry (with Ralph Beatley), 1940, the principle of the protractor",
+    "attributed": false,
+    "ask": "The protractor puts 160 and 50 on the sides of ∠AOB. What is its measure, and why does Birkhoff subtract?",
+    "answer": "|160 − 50| = 110°. The numbers are the rays’ coordinates, and the angle is their difference, just as a distance is the difference of ruler coordinates."
+  },
+  "03-3-betweenness-of-rays": {
+    "text": "…we must first base such words as “between” upon clear concepts, a thing which is quite feasible but which I have not seen done.",
+    "who": "Carl Friedrich Gauss (1777–1855)",
+    "source": "Letter to Wolfgang (Farkas) Bolyai, 6 March 1832; English as in G. E. Martin, The Foundations of Geometry and the Non-Euclidean Plane, 1982",
+    "attributed": false,
+    "ask": "Seen from the North Pole, is the date-line ray between the 3 p.m. and 10 p.m. rays? Why does “between” need a clear definition?",
+    "answer": "Around a full turn you can go either way, so the picture cannot decide. We define it: in a half-rotation with coordinates a, b, c, OB is between OA and OC iff a < b < c or a > b > c."
+  },
+  "03-4-complementary-and-supplementary-angles": {
+    "text": "The amplitudes of two parabolas described by projectiles fired with the same speed, but at angles of elevation which exceed and fall short of 45° by equal amounts, are equal to each other.",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "Two New Sciences, Fourth Day, Proposition 8, 1638 (trans. H. Crew and A. de Salvio, 1914)",
+    "attributed": false,
+    "ask": "Galileo’s two elevations, 45° plus a bit and 45° minus a bit: what do they add up to? Which elevation lands as far as the ramp’s 23°?",
+    "answer": "They add to 90°, so they are complementary. A shot at 67°, the complement of 23°, lands just as far (amplitude means the distance along the ground, ignoring air)."
+  },
+  "03-5-linear-pairs-and-vertical-angles": {
+    "text": "…when two straight lines cut one another, the vertical angles are equal. It was first discovered, as Eudemus says, by Thales…",
+    "who": "Proclus (412–485)",
+    "source": "Commentary on the First Book of Euclid’s Elements, on Proposition I.15 (trans. Ivor Thomas, Greek Mathematical Works I, 1939)",
+    "attributed": false,
+    "ask": "Thales knew that vertical angles are equal; later it was proved. Which two facts from these lessons make the proof?",
+    "answer": "Each vertical angle makes a linear pair with the angle between them, so both are supplements of that angle, and supplements of the same angle are equal."
   }
 }
