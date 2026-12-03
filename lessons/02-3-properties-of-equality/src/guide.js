@@ -11,13 +11,13 @@
       { name: 'a = b means the same number', beats: ['bars', 'same-number'],
         how: 'Both sides of 7 + x = 4(x − 2) are drawn as bars. The class drags x until the bars are the same length, so "equal" means one length, one number.' },
       { name: 'Reflexive, symmetric, transitive', beats: ['same-number', 'snails'],
-        how: 'A bar beside a copy of itself, one bar read from either end, and three bars in a row. The names come after the pictures. The snails show the same three laws for a relation that is not about numbers.' },
-      { name: 'Addition, subtraction, multiplication, division: do the same to both sides', beats: ['which-property', 'solution'],
-        how: 'Each step of the solution adds or removes the same piece from both bars, or cuts both into equal parts, so the bars stay equal. The reason column names the move.' },
+        how: 'A bar beside a copy of itself, two bars named a and b whose names swap to b and a, and three stacked bars a, b, c; b fades and a slides down beside c. The names come after the pictures. The snails show the same three laws for a relation that is not about numbers.' },
+      { name: 'Addition, subtraction, division: do the same to both sides', beats: ['which-property', 'solution'],
+        how: 'Each step of the solution adds or removes the same piece from both bars, or cuts both into equal parts, so the bars stay equal (multiplication works the same way). The reason column names the move.' },
       { name: 'Substitution', beats: ['soda'],
         how: 'SO and OD are the same number, so one bar is laid over the other and SO takes OD’s place in the second fact.' },
       { name: 'Square roots, and the fine print', beats: ['squares', 'confess'],
-        how: 'x² = 9 fits both 3 and −3, so "equal squares" does not mean "equal numbers". The property needs a = b ≥ 0, and the symbol √ means the positive root. Lengths are never negative, so MT² = AL² gives MT = AL.' },
+        how: 'x² = 9 fits both 3 and −3, so "equal squares" does not mean "equal numbers". The property needs a = b ≥ 0, and the symbol √ names only the positive root. MT² = AL² ≥ 0, so MT = AL.' },
       { name: 'Equivalence relations', beats: ['snails', 'your-turn'],
         how: 'A relation that is reflexive, symmetric and transitive behaves like equals. "Is the same color as" does; "is older than" and "is a friend of" do not.' },
     ],
@@ -54,13 +54,13 @@
     // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
     screens: {
       'opinion': 'Two students sit at a desk. Three speech balloons write on in turn: "Arithmetic is my worst subject.", "But it’s so precise!" and "That’s the trouble. I like subjects where my answer is as good as yours."',
-      'bars': 'The equation 7 + x = 4(x − 2) with its left side teal and its right side gold. Under it a teal bar and a gold bar on a number line, and an x-line with a yellow marker at 3. Dragging the marker changes both bars. After the guess a blue 5 appears, both bars settle at 12 and an equals sign joins them.',
-      'same-number': 'The two bars merge into one bar labeled 12. Then three small pictures write their laws in turn: a bar beside a copy of itself (a = a), one bar read from either end (if a = b, then b = a), and three bars in a row (if a = b and b = c, then a = c). The names reflexive, symmetric and transitive appear last.',
+      'bars': 'The equation 7 + x = 4(x − 2) with its left side teal and its right side gold. Under it a teal bar and a gold bar on a number line, and an x-line with a grey marker at 3 that turns yellow when dragged. Dragging the marker changes both bars. After the guess a blue 5 appears, both bars settle at 12 and an equals sign joins them.',
+      'same-number': 'The two bars merge into one bar labeled 12. Then three small pictures write their laws in turn: a bar beside a copy of itself (a = a), two bars named a and b whose names swap to b and a (if a = b, then b = a), and three stacked bars a, b, c where b fades and a slides down beside c (if a = b and b = c, then a = c). The names reflexive, symmetric and transitive appear last.',
       'which-property': 'A statements-and-reasons table beside (or above) the bars. The first three lines write on; at line three both bars shrink by an x-piece. Line four, 15 = 3x, appears with its reason left blank and both bars grow by an 8-piece. Three boxes: addition, subtraction, symmetric. After the guess the blank fills in blue and the two 8-pieces flash.',
       'solution': 'Lines five and six write on: 5 = x (division) and x = 5 (symmetric). Both bars are cut into thirds and shrink to 5. The finished table stays and the bars end equal.',
       'soda': 'Four points S, O, D, A on a line with matching marks on SO and OD. At the side: Fact 1, SO = OD; Fact 2, OD + DA = OA; and the claim SO + DA = OA. Three boxes name a reason. After the guess the SO bar slides over OD and Fact 2 is rewritten with SO.',
       'squares': 'The equation x² = 9 at the top and two boxes, yes or no. After the guess a number line shows 3 and −3 in blue, with an arc from each rising to a 9.',
-      'confess': 'The square roots property writes on with "≥ 0" underlined, then √9 = 3. Then four points M, T, A, L with bars MT (teal) and AL (gold), the equation MT² = AL², and the conclusion MT = AL writing on beneath it.',
+      'confess': 'The square roots property writes on with "≥ 0" underlined, then √9 = 3, not −3, which stays on screen. Then four points M, T, A, L with bars MT (teal) and AL (gold), the equation MT² = AL², and the conclusion MT = AL writing on beneath it.',
       'snails': 'Three snails on three parallel tracks crawl at the same pace. Three sentences write on, one at a time, each with its property name: reflexive, symmetric, transitive. "equivalence relation" writes last.',
       'your-turn': 'The words reflexive, symmetric, transitive across the top and a sorter with three cards and two bins. After the sorting: three stick figures with A–B and B–C joined and a grey "?" over A and C, and one figure with "older than myself?" struck through.',
       'resolve': 'The two students again, with a sheet of paper lying on the desk between them; "x = 5" in blue on it, glowing.',
@@ -68,7 +68,7 @@
     },
     background: [
       'An equivalence relation sorts things into classes (all the red things, all the blue things), which is why it behaves like equality. In the solution, the transitive step (7 + x = 4(x − 2) and 4(x − 2) = 4x − 8) is often done silently; naming it is the point.',
-      'The symbol √ is defined to mean the non-negative root, which is why the property needs a = b ≥ 0. The opening quote is Robert Recorde’s The Whetstone of Witte (1557), where the equals sign first appears: two parallel lines of one length, "because no two things can be more equal".',
+      'The property needs a = b ≥ 0 so the roots exist; √ names the non-negative one. The opening quote is Robert Recorde’s The Whetstone of Witte (1557), where the equals sign first appears: two parallel lines of one length, "because no two things can be more equal".',
     ],
   };
   window.GUIDE_SUMMARY = summary;

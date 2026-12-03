@@ -15,7 +15,7 @@
 
   // ---- the solution: each line says "l = r"; lf and rf are the two sides as functions of x
   EQ.STEPS = [
-    { id: 'distrib', l: '4(x-2)', r: '4x-8', lf: (x) => 4 * (x - 2), rf: (x) => 4 * x - 8, why: 'distributive property' },
+    { id: 'distrib', bothGold: true, l: '4(x-2)', r: '4x-8', lf: (x) => 4 * (x - 2), rf: (x) => 4 * x - 8, why: 'distributive property' },
     { id: 'trans', l: '7+x', r: '4x-8', lf: (x) => 7 + x, rf: (x) => 4 * x - 8, why: 'transitive property' },
     { id: 'sub', l: '7', r: '3x-8', lf: () => 7, rf: (x) => 3 * x - 8, why: 'subtraction property (x taken from each side)' },
     { id: 'add', l: '15', r: '3x', lf: () => 15, rf: (x) => 3 * x, why: 'addition property (8 added to each side)' },

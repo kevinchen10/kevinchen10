@@ -5,6 +5,8 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['bars', 'which-property', 'soda', 'squares', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
+// the caption without KaTeX's hidden MathML copy, spaces removed
+const capN = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ''); });
 const IDS = ['quote', 'opinion', 'bars', 'same-number', 'which-property', 'solution', 'soda', 'squares', 'confess', 'snails', 'your-turn', 'resolve', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the quote comes first, then the designed beats in order', async () => {
@@ -126,7 +128,7 @@ test('bars: x = 5 makes both bars 12, and the right pick is told so', async () =
 test('bars: a learner who picks x = 3.5 sees the bars at 10.5 and 6, and is told they match only at 5', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'bars', 'other', 2500);
-  assert.match(await text(page, '#caption'), /At x\s*=\s*3\.5 the bars are 10\.5 and 6\. They match only at x\s*=\s*5, both 12/);
+  assert.ok((await capN(page)).includes(norm('At x = 3.5 the bars are 10.5 and 6. They match only at x = 5, both 12')));
   await ctx.close();
 });
 
@@ -186,7 +188,7 @@ test('S, O, D, A: three reasons to pick from; substitution rewrites Fact 2 with 
   for (const s of ['Fact1:SO=OD', 'Fact2:OD+DA=OA', 'Claim:SO+DA=OA']) assert.ok(t0.includes(s), `${s} is on screen: ${t0}`);
   assert.deepEqual(await page.$$eval('[data-opt]', (e) => e.map((x) => x.getAttribute('data-opt'))), ['subst', 'sym', 'add']);
   await guessAndReveal(page, 'soda', 'wrong', 3000);
-  assert.match(await text(page, '#caption'), /It’s substitution: SO equals OD, so SO can take OD’s place in Fact 2/);
+  assert.ok((await capN(page)).includes(norm('It’s substitution: SO equals OD, so SO can take OD’s place in Fact 2')));
   assert.ok(norm(await stageText(page)).includes('Fact2:SO+DA=OA'), 'Fact 2 now has SO in place of OD');
   await ctx.close();
 });
@@ -194,7 +196,7 @@ test('S, O, D, A: three reasons to pick from; substitution rewrites Fact 2 with 
 test('squares: x² = 9; a learner who says "yes" is told (−3)² is 9 too; the number line shows 3 and −3', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'squares', 'wrong', 2500);
-  assert.match(await text(page, '#caption'), /Not necessarily: \(−3\)² is also 9\. x could be 3 or −3/);
+  assert.ok((await capN(page)).includes(norm('Not necessarily: (−3)2 is also 9. x could be 3 or −3')));
   const t = norm(await stageText(page));
   assert.ok(t.includes('x2=9'));
   assert.ok(t.includes('−3') && t.includes('(−3)2') && t.includes('32'));
@@ -219,7 +221,7 @@ test('snails: three tracks A, B, C and three sentences in order, then "equivalen
   await settle(page);
   await page.waitForFunction(() => /equivalence relation/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
   const t = await stageText(page);
-  const at = ['Snail A is as slow as itself.', 'If A is as slow as B, then B is as slow as A.', 'then A is as slow as C.', 'equivalence relation'].map((s) => t.indexOf(s));
+  const at = ['A is as slow as A.', 'A as slow as B means B is as slow as A.', 'then A is as slow as C.', 'equivalence relation'].map((s) => t.indexOf(s));
   assert.ok(at.every((x) => x >= 0), `on screen: ${at}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in order');
   for (const s of ['A', 'B', 'C']) assert.ok(t.split(/\s+/).includes(s), `${s} is on screen`);

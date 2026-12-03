@@ -10,12 +10,7 @@
   const fmt = NL.fmt;
   const S = {};
   const beats = [];
-  // keep "15 = 3x" together on one line: no line break around an operator, outside the $...$ math
-  const nb = (t) => (typeof t !== 'string' ? t : t.split(/(\$[^$]*\$)/).map((p, i) => (i % 2 ? p : p.replace(/ ([=+−≥]) /g, '\u00a0$1\u00a0'))).join(''));
-  const beat = (id, guide, run) => {
-    const g = Object.assign({}, guide, { learn: nb(guide.learn) });
-    beats.push({ id, guide: g, run: (ctx) => run(Object.create(ctx, { say: { value: (l, t) => ctx.say(l === undefined && t === undefined ? l : nb(l), t) } })) });
-  };
+  const beat = (id, guide, run) => { beats.push({ id, guide, run }); };
   beats.push(root.Q.beat()); // the opening quote
 
   // ---------------------------------------------------------------- helpers
@@ -163,8 +158,8 @@
   // ---------------------------------------------------------------- 3 bars
   const EQ_TEX = `${L('7+x')}=${R('4(x-2)')}`;
   beat('bars', {
-    learn: 'Draw the equation as two bars: 7 + x and 4(x − 2). Drag x until the bars are the same length. Is there more than one answer?',
-    teach: 'Drag x until the bars match.',
+    learn: 'Draw the equation as two bars: $7 + x$ and $4(x-2)$. Drag $x$ until the bars are the same length. Is there more than one answer?',
+    teach: 'Drag $x$ until the bars match.',
     ask: 'For which x are the bars equal?',
     answer: 'Only x = 5: 7 + 5 = 12 and 4(5 − 2) = 12.',
   }, async (ctx) => {
@@ -189,8 +184,8 @@
     const g = await ctx.ask(S.mk, { default: Q.ANSWER });
     const l = fmt(Q.left(g)), r = fmt(Q.right(g));
     ctx.say(g === Q.ANSWER
-      ? 'x = 5: both bars are 12. Move x either way and one bar outgrows the other. One answer, not an opinion.'
-      : `At x = ${fmt(g)} the bars are ${l} and ${r}. They match only at x = 5, both 12. One answer, not an opinion.`, 'The bars at x = 5.');
+      ? '$x = 5$: both bars are 12. Move $x$ either way and one bar outgrows the other. One answer, not an opinion.'
+      : `At $x = ${fmt(g)}$ the bars are ${l} and ${r}. They match only at $x = 5$, both 12. One answer, not an opinion.`, 'The bars at x = 5.');
     await ctx.play(S.mk.reveal(Q.ANSWER, { label: '5' }));
     await ctx.play(AnimGroup([S.bt.moveTo({ b: 12 }, { runTime: 1.3 }), S.bg.moveTo({ b: 12 }, { runTime: 1.3 })]));
     S.eqSign = dyn(new Label('=', { at: [12, 0], dx: 14 * ui, dy: -31 * ui, size: 18, color: K.text, z: 30 }));
@@ -200,7 +195,7 @@
   // ---------------------------------------------------------------- 4 same-number
   // three small pictures, one for each law: a bar beside a copy of itself, one bar read both ways, three bars in a row
   const LAW = (nm) => ({
-    reflexive: `${L('a')}=${R('a')}`,
+    reflexive: `${L('a')}=${L('a')}`,
     symmetric: `\\text{if }${L('a')}=${R('b')}\\text{, then }${L('b')}=${R('a')}`,
     transitive: `\\text{if }${L('a')}=b\\text{ and }b=${R('c')}\\text{, then }${L('a')}=${R('c')}`,
   })[nm];
@@ -239,9 +234,9 @@
     void place; void mkTitle;
     // 1 reflexive: a bar beside a copy of itself
     let b = panelBox(ctx, 0);
-    const r1 = [mkBar(b, 0, K.left), mkBar(b, 1, K.right)];
+    const r1 = [mkBar(b, 0, K.left), mkBar(b, 1, K.left)];
     await ctx.play(LaggedStart(r1.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.35 }));
-    const n1 = [mkName(b, 0, 'a', K.left), mkName(b, 1, 'a', K.right)];
+    const n1 = [mkName(b, 0, 'a', K.left), mkName(b, 1, 'a', K.left)];
     await ctx.play(AnimGroup([Write(n1, { runTime: 0.5 }), LaggedStart(mkEnds(b, 0, 1).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
     await ctx.play(Write(mkLaw(b, 'reflexive'), { runTime: 1 }));
     // 2 symmetric: one bar read from either end
@@ -269,7 +264,7 @@
   });
 
   // ---------------------------------------------------------------- the solution table and its two bars
-  const ROWS = Q.STEPS.map((t) => ({ id: t.id, s: `${L(t.l)}=${R(t.r)}`, r: t.why }));
+  const ROWS = Q.STEPS.map((t) => ({ id: t.id, s: t.bothGold ? `${R(t.l)}=${R(t.r)}` : `${L(t.l)}=${R(t.r)}`, r: t.why }));
   // the bars' line, its two bars and their values; both start at 12 (x = 5, step "transitive")
   function solutionBars(ctx, ins) {
     const n = ctx.narrow;
@@ -283,8 +278,8 @@
 
   // ---------------------------------------------------------------- 5 which-property
   beat('which-property', {
-    learn: 'Now solve it with reasons. Each step does the same thing to both bars. From 7 = 3x − 8 to 15 = 3x: which property? Tap it.',
-    teach: 'Tap the reason for 15 = 3x.',
+    learn: 'Now solve it with reasons. Each step does the same thing to both bars. From $7 = 3x - 8$ to $15 = 3x$: which property? Tap it.',
+    teach: 'Tap the reason for $15 = 3x$.',
     ask: 'Which property takes 7 = 3x − 8 to 15 = 3x?',
     answer: 'The addition property: 8 is added to each side.',
   }, async (ctx) => {
@@ -328,7 +323,7 @@
 
   // ---------------------------------------------------------------- 6 solution
   beat('solution', {
-    learn: 'Divide each side by 3: 5 = x. Read it the other way: x = 5. Every step has a reason anyone can check.',
+    learn: 'Divide each side by 3: $5 = x$. Read it the other way: $x = 5$. Every step has a reason anyone can check.',
     teach: 'The finished solution.',
     ask: 'Why is the last step, x = 5, needed?',
     answer: 'Only to put x first; it uses the symmetric property.',
@@ -357,8 +352,8 @@
 
   // ---------------------------------------------------------------- 7 soda
   beat('soda', {
-    learn: 'S, O, D, A are on a line, with SO = OD and OD + DA = OA. Why must SO + DA = OA? Tap the reason.',
-    teach: 'Tap the reason for SO + DA = OA.',
+    learn: 'S, O, D, A are on a line, with $SO = OD$ and $OD + DA = OA$. Why must $SO + DA = OA$? Tap the reason.',
+    teach: 'Tap the reason for $SO + DA = OA$.',
     ask: 'Which facts and which property prove SO + DA = OA?',
     answer: 'Facts 1 and 2 with the substitution property: SO = OD, so SO may replace OD in OD + DA = OA.',
   }, async (ctx) => {
@@ -371,8 +366,8 @@
     const pl = camNow(ctx, { x0: -1.4, x1: 11.4, topPx: 96, botPx: 60, ins: ex });
     const sz = n ? 19 : 22, x0 = ins.left + 16, y0 = ins.top + (n ? 20 : 40), dy = n ? 34 : 54;
     const f1 = M(`\\text{Fact 1: }${L('SO')}=${R('OD')}`, [x0, y0], { align: 'left', size: sz });
-    const f2 = M(`\\text{Fact 2: }${L('OD+DA')}=${R('OA')}`, [x0, y0 + dy], { align: 'left', size: sz });
-    const f3 = M(`\\text{Claim: }${L('SO+DA')}=${R('OA')}`, [x0, y0 + 2 * dy], { align: 'left', size: sz });
+    const f2 = M(`\\text{Fact 2: }${R('OD')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`, [x0, y0 + dy], { align: 'left', size: sz });
+    const f3 = M(`\\text{Claim: }${L('SO')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`, [x0, y0 + 2 * dy], { align: 'left', size: sz });
     S.f2 = f2;
     dyn(f1, f2, f3);
     // the line, its four points, and the bars for the three pieces
@@ -395,19 +390,19 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'subst' });
     ctx.say(g === 'subst'
-      ? 'Substitution. SO and OD are the same number, so SO can take OD’s place in Fact 2: SO + DA = OA.'
-      : 'It’s substitution: SO equals OD, so SO can take OD’s place in Fact 2, which gives SO + DA = OA.', 'SO in place of OD.');
+      ? 'Substitution. $SO$ and $OD$ are the same number, so $SO$ can take $OD$’s place in Fact 2: $SO + DA = OA$.'
+      : 'It’s substitution: $SO$ equals $OD$, so $SO$ can take $OD$’s place in Fact 2, which gives $SO + DA = OA$.', 'SO in place of OD.');
     await ctx.play(w.reveal('subst'));
     await ctx.play(S.so.moveTo({ a: pts.O, b: pts.D, lift: 40 }, { runTime: 1.4 }));
     await ctx.wait(0.3);
-    await swapTex(ctx, S.f2, `\\text{Fact 2: }${L('SO+DA')}=${R('OA')}`);
+    await swapTex(ctx, S.f2, `\\text{Fact 2: }${L('SO')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`);
     await ctx.play(Indicate(S.f2, { scale: 1.08, runTime: 0.8 }));
   });
 
   // ---------------------------------------------------------------- 8 squares
   beat('squares', {
-    learn: 'One more property: if two numbers are equal, so are their square roots. Test it: if x² = 9, must x be 3? Tap your answer.',
-    teach: 'Tap: if x² = 9, is x = 3?',
+    learn: 'One more property: if two numbers are equal, so are their square roots. Test it: if $x^2 = 9$, must $x$ be 3? Tap your answer.',
+    teach: 'Tap: if $x^2 = 9$, is $x = 3$?',
     ask: 'If x² = 9, what can x be?',
     answer: '3 or −3.',
   }, async (ctx) => {
@@ -420,7 +415,7 @@
     await ctx.play(Write(eq, { runTime: 1.2 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
-    ctx.say(g === 'no' ? 'No: (−3)² is 9 too. x could be 3 or −3.' : 'Not necessarily: (−3)² is also 9. x could be 3 or −3.', 'Two numbers square to 9.');
+    ctx.say(g === 'no' ? 'No: $(-3)^2$ is 9 too. $x$ could be 3 or −3.' : 'Not necessarily: $(-3)^2$ is also 9. $x$ could be 3 or −3.', 'Two numbers square to 9.');
     await ctx.play(w.reveal('no'));
     S.nl = NL.line(ctx.scene, { y: 0, at: 0, unit: 1, span: [-4, 4], ticks: { every: 1, label: 1 }, id: 'roots' });
     const p3 = S.nl.point('p3', { c: 3 }, { name: '', color: K.truth, r: 6 }), m3 = S.nl.point('m3', { c: -3 }, { name: '', color: K.truth, r: 6 });
@@ -438,25 +433,25 @@
   // ---------------------------------------------------------------- 9 confess
   const PROP = `\\text{if }${'a'}=b\\,\\underline{\\ \\ge 0\\ }\\text{, then }\\sqrt{a}=\\sqrt{b}`;
   beat('confess', {
-    learn: 'I have to confess: that property has fine print. It needs $a = b \\ge 0$, and √ means the positive root: $\\sqrt{9}$ is 3. Lengths qualify.',
+    learn: 'I have to confess: there’s fine print. It needs $a = b \\ge 0$, and √ is only the positive root: $\\sqrt{9} = 3$, not −3. Lengths are never negative.',
     teach: 'The square roots property.',
     ask: 'Why may we conclude MT = AL from MT² = AL²?',
-    answer: 'Distances are never negative, so the square roots property applies.',
+    answer: '$MT^2 = AL^2 \\ge 0$, so their square roots are equal; lengths are never negative, so those positive roots are $MT$ and $AL$.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
     const prop = dyn(M(PROP, [cx(ctx), ins.top + 26], { size: n ? 19 : 26 }));
-    const root9 = dyn(M('\\sqrt{9}=3', [cx(ctx), ins.top + (n ? 78 : 84)], { size: n ? 24 : 30 }));
+    const root9 = dyn(M('\\sqrt{9}=3\\textcolor{#888888}{\\text{, not }{-}3}', [cx(ctx), ins.top + (n ? 78 : 84)], { size: n ? 24 : 30 }));
     await ctx.play(Write(prop, { runTime: 2 }));
     await ctx.wait(0.4);
     await ctx.play(Indicate(prop, { scale: 1.06, runTime: 0.8 }));
     await ctx.play(Write(root9, { runTime: 1 }));
-    await ctx.wait(1.0);
-    // four points M, T, A, L with MT and AL as bars
-    await ctx.play(FadeOut(root9, { runTime: 0.5 }));
+    await ctx.play(Indicate(root9, { scale: 1.12, runTime: 0.9 }));
+    await ctx.wait(0.6);
+    // four points M, T, A, L with MT and AL as bars; the root line stays above them
     const pts = Q.MTAL;
-    const pl = camNow(ctx, { x0: -1.2, x1: 7.2, topPx: 52, botPx: 130, ins: { top: n ? 52 : 56 } });
+    const pl = camNow(ctx, { x0: -1.2, x1: 7.2, topPx: 52, botPx: 130, ins: { top: n ? 112 : 124 } });
     const axis = dyn(Line([-0.8, 0], [6.8, 0], { stroke: K.text, width: 2, z: 10 }));
     const heads = dyn([W.chevron(() => [-0.8, 0], [-1, 0], { stroke: K.text, width: 2, z: 10 }), W.chevron(() => [6.8, 0], [1, 0], { stroke: K.text, width: 2, z: 10 })]);
     const dots = Object.entries(pts).map(([l, x]) => dyn(new Dot([x, 0], { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 })));
@@ -474,14 +469,14 @@
 
   // ---------------------------------------------------------------- 10 snails
   const SENT = [
-    ['reflexive property', 'Snail A is as slow as itself.'],
-    ['symmetric property', 'If A is as slow as B, then B is as slow as A.'],
-    ['transitive property', 'If A is as slow as B and B is as slow as C, then A is as slow as C.'],
+    ['reflexive property', 'A is as slow as A.'],
+    ['symmetric property', 'A as slow as B means B is as slow as A.'],
+    ['transitive property', 'A as slow as B, and B as slow as C: then A is as slow as C.'],
   ];
   beat('snails', {
     learn: '“Is as slow as” behaves like equals: reflexive, symmetric and transitive. A relation with all three is an equivalence relation.',
     teach: 'Three snails.',
-    ask: 'Which property does “snail A is as slow as itself” show?',
+    ask: 'Which property does “A is as slow as A” show?',
     answer: 'The reflexive property.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -571,10 +566,10 @@
     // older than: one person, and "older than myself?" struck through
     const ex0 = n ? 1.4 : 0.8, ey = n ? 5.3 : 0.2;
     const me = dyn(F.person(ex0, ey, 1.8));
-    const ask = dyn(new Label('older than myself?', { at: [ex0 + (n ? 3.9 : 3.5), ey + 1.0], size: n ? 15 : 17, color: K.text, z: 30, text: true }));
+    const ask = dyn(new Label('older than myself?', { at: [ex0 + (n ? 4.4 : 3.5), ey + 1.0], size: n ? 15 : 17, color: K.text, z: 30, text: true }));
     await ctx.play(LaggedStart(me.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.05 }));
     await ctx.play(Write(ask, { runTime: 0.8 }));
-    const cross = dyn(Line([ex0 + (n ? 1.6 : 1.5), ey + 1.0], [ex0 + (n ? 6.2 : 5.5), ey + 1.0], { stroke: K.muted, width: 2.5, z: 25 }));
+    const cross = dyn(Line([ex0 + (n ? 2.1 : 1.5), ey + 1.0], [ex0 + (n ? 6.7 : 5.5), ey + 1.0], { stroke: K.muted, width: 2.5, z: 25 }));
     await ctx.play(Create(cross, { runTime: 0.6 }));
   });
 
@@ -589,9 +584,9 @@
     ctx.say();
     ctx.frameNow(ctx.narrow ? [0.2, -0.4, 12.8, 4.9] : [-0.6, -0.4, 13.6, 4.9], { pad: ctx.narrow ? 10 : 18 });
     const c = classroom();
-    const sheet = F.paper(5.1, 7.9, 1.05, 3.9, 3);
+    const sheet = ctx.narrow ? F.paper(4.6, 8.4, 1.05, 3.9, 3) : F.paper(5.1, 7.9, 1.05, 3.9, 3);
     sheet.lines.forEach((l) => l.set({ opacity: 0.9 }));
-    const res = new Label('x=5', { at: [6.5, 1.65], size: ctx.narrow ? 22 : 30, color: K.truth, z: 30 });
+    const res = new Label('x=5', { at: [6.5, 1.65], size: ctx.narrow ? 15 : 30, color: K.truth, z: 30 });
     await ctx.play(LaggedStart([...c.desk, ...c.left, ...c.right].map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.03 }));
     await ctx.play(Create(sheet.sheet, { runTime: 0.8 }));
     await ctx.play(LaggedStart(sheet.lines.map((l) => Create(l, { runTime: 0.4 })), { lagRatio: 0.2 }));
@@ -609,14 +604,16 @@
     await wipe(ctx);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
-    camNow(ctx, { x0: -7.9, x1: n ? 12.6 : 7.9, top: 4.6, bot: 3.5, pad: n ? 8 : 20 });
+    if (n) camNow(ctx, { x0: 0.6, x1: 10.2, top: 2.6, bot: 1.6, pad: 8 });
+    else camNow(ctx, { x0: -7.9, x1: 7.9, top: 4.6, bot: 3.5, pad: 20 });
     const pts = F.usUpsideDown(0.3);
     const outline = F.ink(pts, { closed: true, width: 2, stroke: K.text });
     await ctx.play(Create(outline, { runTime: 2.2 }));
     const c = F.CITY, at = (k) => F.flip(c[k][0], c[k][1], 0.3);
     const cities = [['sf', 'San Francisco', 'left'], ['lv', 'Las Vegas', 'center'], ['sfe', 'Santa Fe', 'center']];
+    const labDy = n ? [0, -22, 24] : [0, 24, -22];
     const dots = cities.map(([k]) => new Dot(at(k), { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 }));
-    const labs = cities.map(([k, name, al], i) => new Label(name, { at: at(k), dy: (i === 0 ? 0 : i === 1 ? 24 : -22) * ui, dx: al === 'left' ? 12 * ui : 0, size: n ? 14 : 18, color: K.text, z: 30, text: true, align: al }));
+    const labs = cities.map(([k, name, al], i) => new Label(name, { at: at(k), dy: labDy[i] * ui, dx: al === 'left' ? 12 * ui : 0, size: n ? 14 : 18, color: K.text, z: 30, text: true, align: al }));
     await ctx.play(LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.5 })), { lagRatio: 0.4 }));
     await ctx.play(LaggedStart(labs.map((l) => Write(l, { runTime: 0.8 })), { lagRatio: 0.4 }));
     await ctx.play(Indicate(dots, { scale: 1.8, runTime: 1.1 }));
