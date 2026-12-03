@@ -1,12 +1,12 @@
 (() => {
   const CSS = `
-.th-constructions{background:#000;color:#fff;font-family:Newsreader,Georgia,serif;box-sizing:border-box;padding:28px 40px 72px;overflow-x:hidden;min-height:100%;--blue:#58C4DD;--yel:#FFFF00}
+.th-constructions{background:#0e0e0e;color:#fff;font-family:Newsreader,Georgia,serif;box-sizing:border-box;padding:28px 40px 72px;overflow-x:hidden;min-height:100%;--blue:#58C4DD;--yel:#FFFF00}
 .th-constructions *{box-sizing:border-box}
 .th-constructions .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;max-width:1500px;margin:0 auto 44px}
 .th-constructions h1{margin:0;font-weight:500;font-size:44px;letter-spacing:.01em;line-height:1.1}
 .th-constructions .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
 .th-constructions .cont{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:2px solid var(--blue);border-radius:999px;color:var(--blue);text-decoration:none;font-size:21px;font-weight:500;transition:background .25s,color .25s}
-.th-constructions .cont:hover,.th-constructions .cont:focus-visible{background:var(--blue);color:#000;outline:none}
+.th-constructions .cont:hover,.th-constructions .cont:focus-visible{background:var(--blue);color:#0e0e0e;outline:none}
 .th-constructions .cue{color:#888;font-size:17px;max-width:300px;line-height:1.3}
 .th-constructions .mode{display:inline-flex;border:1px solid #333;border-radius:999px;padding:3px;gap:3px}
 .th-constructions .mode button{font:inherit;font-size:18px;color:#aaa;background:none;border:1px solid transparent;border-radius:999px;min-height:46px;padding:0 20px;cursor:pointer;white-space:nowrap}
@@ -42,7 +42,7 @@
 .th-constructions .st-done .tint{fill-opacity:.05}
 .th-constructions .part:hover .tint{fill-opacity:.13}
 .th-constructions .dot{fill:var(--c);stroke:none}
-.th-constructions .dotb{fill:#000;stroke:var(--c);stroke-width:3}
+.th-constructions .dotb{fill:#0e0e0e;stroke:var(--c);stroke-width:3}
 .th-constructions .hit{fill:rgba(0,0,0,.001);stroke:transparent;stroke-width:2}
 .th-constructions .rayhit{fill:none;stroke:rgba(0,0,0,.001);stroke-width:30;stroke-linecap:round;pointer-events:stroke}
 .th-constructions .part:focus-visible .hit{stroke:var(--blue)}
@@ -59,7 +59,7 @@
 .th-constructions .gd text{fill:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .th-constructions .gd:hover text,.th-constructions .gd:focus-visible text{fill:#fff}
 .th-constructions .gd:focus-visible rect{stroke:var(--blue)}
-.th-constructions .badge{fill:#000;stroke:var(--c);stroke-width:2}
+.th-constructions .badge{fill:#0e0e0e;stroke:var(--c);stroke-width:2}
 .th-constructions .badget{fill:#ccc;font-weight:500}
 @keyframes th-c-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes th-c-fade{from{opacity:0}}

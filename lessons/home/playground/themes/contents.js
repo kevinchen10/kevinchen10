@@ -1,7 +1,7 @@
 (() => {
   const CSS = `
 .th-contents{--blue:#58C4DD;--yellow:#FFFF00;--muted:#888;--faint:#333;--ease:cubic-bezier(.83,0,.17,1);
-  font-family:Newsreader,Georgia,serif;font-size:18px;line-height:1.35;color:#fff;background:#000;min-height:100%;padding-bottom:6em;
+  font-family:Newsreader,Georgia,serif;font-size:18px;line-height:1.35;color:#fff;background:#0e0e0e;min-height:100%;padding-bottom:6em;
   font-variant-numeric:lining-nums tabular-nums;-webkit-text-size-adjust:100%}
 .th-contents *{box-sizing:border-box}
 .th-contents a{color:inherit;text-decoration:none}
