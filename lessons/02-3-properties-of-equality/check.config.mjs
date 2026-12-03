@@ -1,0 +1,30 @@
+// What a learner does in "Properties of Equality", for lessons/shared/check.mjs: the taps and drags on each guess beat.
+const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
+
+// the x-line hangs under the bars at a height the lesson computes from the zoom; x sits at world 4x - 8
+const xLine = async (h) => h.page.evaluate(() => window.EQ.live.yx);
+const bars = {
+  right: async (h) => h.tapWorld([12, await xLine(h)]),   // x = 5
+  wrong: async (h) => h.tapWorld([8, await xLine(h)]),    // x = 4
+};
+
+// sorting: each card is dealt in turn and dropped on a bin by a real drag
+const sort = (bins) => async (h) => {
+  const ids = ['r1', 'r2', 'r3'];
+  for (let k = 0; k < ids.length; k++) {
+    await h.dragSel(`[data-card="${ids[k]}"]`, `[data-bin="${bins[k]}"]`);
+    await h.page.waitForTimeout(450);
+  }
+};
+
+export default {
+  // the beats' pictures: the world box the captions must not cover (null while the stage holds only text or widgets)
+  figure: null,
+  act: {
+    bars,
+    'which-property': pick('add', 'sub'),
+    soda: pick('subst', 'add'),
+    squares: pick('no', 'yes'),
+    'your-turn': { right: sort(['like', 'not', 'not']), wrong: sort(['like', 'not', 'like']) },
+  },
+};
