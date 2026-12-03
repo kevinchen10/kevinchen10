@@ -196,7 +196,7 @@
     if (reduced()) return Promise.resolve();
     const anims = [];
     const lagged = new Set();
-    for (const g of root.querySelectorAll('[data-lag]')) {
+    for (const g of [...(root.matches('[data-lag]') ? [root] : []), ...root.querySelectorAll('[data-lag]')]) {
       const items = [...g.querySelectorAll('[data-in]')].filter(x => x.closest('[data-lag]') === g);
       const r = parseFloat(g.dataset.lag) || 0.15, T = parseFloat(g.dataset.run) || 1.2;
       const n = items.length; if (!n) continue;
