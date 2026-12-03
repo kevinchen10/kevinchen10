@@ -1,0 +1,2 @@
+{ "title": "Direct Proof: Arguments with Several Premises", "scripts": ["src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] } }
