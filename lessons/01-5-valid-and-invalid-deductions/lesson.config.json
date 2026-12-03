@@ -1,0 +1,2 @@
+{ "title": "Valid and Invalid Deductions", "scripts": ["src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] } }
