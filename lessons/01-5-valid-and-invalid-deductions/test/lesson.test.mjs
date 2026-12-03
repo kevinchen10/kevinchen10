@@ -267,6 +267,10 @@ test('two arguments: each folds into one if-then, the converse and the contrapos
   assert.ok(vis.includes(squash('If a person is color-blind, then he or she is guilty.')), 'Mr. Black folds to the converse');
   assert.ok(vis.includes(squash('If a person is not color-blind, then he or she is not guilty.')), 'Miss White folds to the contrapositive');
   assert.ok(vis.includes('converse') && vis.includes('contrapositive'));
+  assert.ok(vis.includes(squash('may be false: not valid')) && vis.includes(squash('equivalent: valid')), 'each folded statement says whether its argument is valid');
+  const cols = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#labels .lbl')].filter((l) => /^(may be false: not valid|equivalent: valid)$/.test(l.textContent.trim())).map((l) => [l.textContent.trim(), getComputedStyle(l).color])));
+  assert.notEqual(cols['may be false: not valid'], cols['equivalent: valid'], 'the two notes differ in color');
+  assert.equal(cols['equivalent: valid'], 'rgb(255, 255, 255)', 'white note');
   assert.ok(!vis.includes(squash('Mr. Black is color-blind.')) && !vis.includes(squash('So Miss White is not guilty.')), 'the two folded lines are gone');
   assert.equal((vis.match(/Ifapersonisguilty,thenheorsheiscolor-blind\./g) || []).length, 2, 'the fact heads both columns');
   await ctx.close();
@@ -295,7 +299,8 @@ test('the confession: invalid does not mean innocent, and the guilty place brigh
   await page.waitForTimeout(500);
   assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('Invalid does not mean innocent.')));
   const fills = await page.evaluate(() => [...document.querySelectorAll('#stage circle')].map((c) => (c.getAttribute('fill') || c.style.fill || '').toLowerCase()));
-  assert.ok(fills.some((f) => /58c4dd|88, 196, 221/.test(f)), 'a blue filled dot');
+  assert.ok(fills.some((f) => /ffffff|255, 255, 255/.test(f)), 'a solid white dot brightens the guilty place');
+  assert.ok(!fills.some((f) => /58c4dd|88, 196, 221/.test(f)), 'blue is not used as a fill here: it would read as the answer');
   const cap = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn);
   assert.match(cap, /I have to confess/);
   await ctx.close();
@@ -438,5 +443,95 @@ test('a resize and a mode switch keep the picture (replay is exact)', async () =
   await page.waitForTimeout(2000);
   assert.equal((await hudText(page)).sort().join('|'), before, 'switching to teaching mode keeps the revealed answer');
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// the boxes of every label or KaTeX block on the stage whose text matches, in px
+const boxesOf = (page, sel, re) => page.evaluate(([q, src]) => [...document.querySelectorAll(q)].filter((e) => new RegExp(src).test(e.textContent.trim()) && getComputedStyle(e).opacity !== '0').map((e) => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim(), x: r.x, y: r.y, w: r.width, h: r.height }; }), [sel, re.source]);
+const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+test('four patterns on a phone in teaching mode: no formula or verdict word touches another', async () => {
+  for (const vp of [PHONE, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const { ctx, page } = await open(vp, '?mode=teach');
+    await goTo(page, await idx(page, 'patterns'));
+    await settle(page);
+    await page.waitForTimeout(800);
+    const tex = await boxesOf(page, '#labels .lbl .katex', /./);
+    const words = await boxesOf(page, '#labels .lbl', /^(valid|converse error|inverse error)$/);
+    assert.equal(tex.length, 4); assert.equal(words.length, 4);
+    const all = [...tex.map((b, i) => ({ ...b, n: 'formula ' + i })), ...words.map((b, i) => ({ ...b, n: 'word ' + i }))];
+    for (let i = 0; i < all.length; i++) {
+      assert.ok(all[i].x >= 0 && all[i].x + all[i].w <= vp.width, `${all[i].n} stays on screen at ${vp.width}`);
+      for (let j = i + 1; j < all.length; j++) assert.ok(!meets(all[i], all[j]), `${all[i].n} and ${all[j].n} meet at ${vp.width}: ${JSON.stringify([all[i], all[j]])}`);
+    }
+    await ctx.close();
+  }
+});
+
+test('the patterns are written with words, not logic symbols', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'patterns'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  const t = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl .katex')].map((k) => k.textContent));
+  for (const x of t) assert.doesNotMatch(x, /[¬∴]/);
+  assert.ok(t.some((x) => /not/.test(x)) && t.every((x) => /so/.test(x)));
+  await ctx.close();
+});
+
+test('place Miss White on a phone in teaching mode: the stamp stays inside her card', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'place-white'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  await page.waitForTimeout(600);
+  const r = await page.evaluate(() => {
+    const gold = [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#f0ac5f').map((p) => p.getBoundingClientRect()).filter((b) => b.width > 40 && b.height < 60 && b.height > 12);
+    const cards = [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#ffffff').map((p) => p.getBoundingClientRect()).filter((b) => b.width > 100 && b.height > 40 && b.height < 120);
+    return { gold: gold.map((b) => [b.x, b.right]), cards: cards.map((b) => [b.x, b.right]) };
+  });
+  assert.ok(r.gold.length >= 1 && r.cards.length >= 1, JSON.stringify(r));
+  const [gx0, gx1] = r.gold[0], [cx0, cx1] = r.cards[0];
+  assert.ok(gx0 >= cx0 && gx1 <= cx1, `the stamp ${gx0}..${gx1} sits inside the card ${cx0}..${cx1}`);
+  await ctx.close();
+});
+
+test('your turn on a phone in teaching mode: no label crosses a circle stroke', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await guess(page, 'your-turn', 'inverse');
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => {
+    const circles = [...document.querySelectorAll('#stage path')].map((p) => ({ p, b: p.getBoundingClientRect() })).filter(({ b }) => Math.abs(b.width - b.height) < 4 && b.width > 80).sort((a, b) => b.b.width - a.b.width);
+    const labels = [...document.querySelectorAll('#labels .lbl')].filter((l) => /^(class is boring|before lunch\?|\?)$/.test(l.textContent.trim()) && getComputedStyle(l).opacity !== '0').map((l) => ({ t: l.textContent.trim(), b: l.getBoundingClientRect() }));
+    const name = (t) => t;
+    const ring = (c, b) => ({ cx: c.x + c.width / 2, cy: c.y + c.height / 2, r: c.width / 2 });
+    return { circles: circles.map(({ b }) => ring(b, b)), labels: labels.map((l) => ({ t: name(l.t), x0: l.b.x, x1: l.b.right, y0: l.b.y, y1: l.b.bottom })) };
+  });
+  assert.ok(r.circles.length >= 2 && r.labels.length >= 2, JSON.stringify(r));
+  for (const l of r.labels) for (const c of r.circles) {
+    const pts = [[l.x0, l.y0], [l.x1, l.y0], [l.x0, l.y1], [l.x1, l.y1]].map(([x, y]) => Math.hypot(x - c.cx, y - c.cy));
+    const inside = pts.every((d) => d < c.r - 2), outside = pts.every((d) => d > c.r + 2);
+    assert.ok(inside || outside, `label "${l.t}" crosses a circle stroke: ${JSON.stringify([l, c])}`);
+  }
+  await ctx.close();
+});
+
+test('sorting arguments on a phone in teaching mode: no check mark covers a tag, and the headers fit their bins', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await guess(page, 'sort-args', { a1: 'converse', a2: 'inverse', a3: 'valid', a4: 'valid' });
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => {
+    const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+    const tags = [...document.querySelectorAll('#labels .lbl')].filter((l) => /^(Eloise|pencil|leopard|moths)$/.test(l.textContent.trim()) && getComputedStyle(l).color === 'rgb(255, 255, 0)').map((l) => ({ t: l.textContent.trim(), ...rect(l) }));
+    const marks = [...document.querySelectorAll('#stage g')].filter((g) => { const p = g.querySelector('path'); return p && g.children.length === 1 && ['#83c167', '#fc6255'].includes((p.getAttribute('stroke') || '').toLowerCase()); }).map(rect);
+    const bins = [...document.querySelectorAll('[data-bin]')].map((b) => ({ id: b.getAttribute('data-bin'), ...rect(b) }));
+    const heads = [...document.querySelectorAll('#labels .lbl')].filter((l) => /^(valid|converse error|inverse error)$/.test(l.textContent.trim())).map((l) => { const range = document.createRange(); range.selectNodeContents(l); const b = range.getBoundingClientRect(); return { t: l.textContent.trim(), x: b.x, right: b.right, sw: l.scrollWidth, cw: l.clientWidth }; });
+    return { tags, marks, bins, heads };
+  });
+  assert.equal(r.tags.length, 4); assert.ok(r.marks.length >= 4);
+  for (const t of r.tags) for (const m of r.marks) assert.ok(!meets(t, m), `a mark covers the tag ${t.t}: ${JSON.stringify([t, m])}`);
+  for (const h of r.heads) {
+    const bin = r.bins.find((b) => b.x <= h.x + 1 && h.right <= b.x + b.w + 1);
+    assert.ok(bin, `header "${h.t}" sits inside one bin: ${JSON.stringify([h, r.bins])}`);
+  }
   await ctx.close();
 });

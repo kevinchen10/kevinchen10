@@ -154,18 +154,24 @@
     let binGeom = null, binsTop = bottomY;
     if (!eulerMode) {
       const n = bins.length, bw = Math.min(260 * ui, (A.w - gapB * (n - 1)) / n);
-      // each tag keeps 24 px to its right for the check or cross, so a mark stays inside its own bin
-      const markRoom = 24 * ui;
-      const tagW = Math.min(Math.max(...tf.map((t) => t.w)) + 4 * ui, bw - 2 * pad - markRoom);
+      // each tag keeps 24 px to its right for the check or cross; when that does not fit in the bin (a long one-word tag in a
+      // narrow bin) the tag takes the whole inner width and its mark goes on its own row below it
+      const markRoom = 24 * ui, natW = Math.max(...tf.map((t) => t.w)) + 4 * ui;
+      const below = natW + markRoom > bw - 2 * pad;
+      const tagW = below ? bw - 2 * pad : natW;
       const tagH = Math.max(...cards.map((c, i) => (tf[i].w > tagW ? measure(c._tag, { size: tagSize, width: tagW, tex: c._tagTex }).h : tf[i].h)));
-      const slotH = tagH + 4 * ui, gapT = 6 * ui, slotW = tagW + markRoom;
+      const markRow = 20 * ui;
+      const slotH = tagH + 4 * ui + (below ? markRow : 0), gapT = 6 * ui, slotW = below ? tagW : tagW + markRoom;
       const cols = Math.max(1, Math.floor((bw - 2 * pad + gapT) / (slotW + gapT)));
       const rows = Math.ceil(N / cols);
-      const hdr = Math.max(...bins.map((b) => fit(b.text, false, size, bw - 2 * pad).h), 18 * ui);
+      // the header shrinks until its longest word fits inside the bin
+      const longest = (t) => Math.max(...String(t).split(/\s+/).map((wd) => measure(wd, { size: fontPx * ui }).w));
+      const hdrPx = Math.max(9, Math.floor(Math.min(fontPx, ...bins.map((b) => fontPx * Math.min(1, (bw - 2 * pad) / longest(b.text)))) * 2) / 2);
+      const hdr = Math.max(...bins.map((b) => fit(b.text, false, hdrPx * ui, bw - 2 * pad).h), 18 * ui);
       const bh = pad + hdr + 6 * ui + rows * slotH + pad;
       const x0 = A.cx - (bw * n + gapB * (n - 1)) / 2;
       binsTop = bottomY - bh;
-      binGeom = { bw, bh, tagW, slotW, slotH, gapT, cols, rows, hdr, x0, y: binsTop };
+      binGeom = { bw, bh, tagW, tagH, below, markRow, slotW, slotH, gapT, cols, rows, hdr, hdrPx, x0, y: binsTop };
     }
     const cardTop = eulerMode ? bottomY - cardH : binsTop - 10 * ui - cardH;
     const cardRect = { x: A.cx - cardW / 2, y: cardTop, w: cardW, h: cardH };
@@ -184,7 +190,7 @@
       bins.forEach((b, i) => {
         const x = binGeom.x0 + i * (binGeom.bw + gapB);
         const frame = rectMob([x, binGeom.y, binGeom.bw, binGeom.bh], { z: 50, attrs: { 'data-bin': b.id } });
-        const header = Text(b.text, { space: 'hud', at: [x + binGeom.bw / 2, binGeom.y + pad + binGeom.hdr / 2], size: fontPx, width: binGeom.bw - 2 * pad, z: 51 });
+        const header = Text(b.text, { space: 'hud', at: [x + binGeom.bw / 2, binGeom.y + pad + binGeom.hdr / 2], size: binGeom.hdrPx, width: binGeom.bw - 2 * pad, z: 51 });
         scene.add(frame);
         frame.set({ opacity: 0, hit: false });
         boxes.push({ id: b.id, frame, header, x });
@@ -244,7 +250,7 @@
       const bi = binIds.indexOf(binId), g = binGeom, rows = g.rows;
       const col = Math.floor(j / rows), row = j % rows;
       const x = binGeom.x0 + bi * (g.bw + gapB) + pad + col * (g.slotW + g.gapT) + g.tagW / 2;
-      const y = g.y + pad + g.hdr + 6 * ui + row * g.slotH + g.slotH / 2;
+      const y = g.y + pad + g.hdr + 6 * ui + row * g.slotH + (g.below ? g.tagH / 2 + 2 * ui : g.slotH / 2);
       return [x, y];
     }
     const posOf = (entry) => slot(entry.bin, stacks[entry.bin].indexOf(entry));
@@ -259,7 +265,7 @@
         entry.hit = rectMob([0, 0, 1, 1], { z: 61, stroke: 'none', width: 0, hit: 'all', attrs: { 'data-tag': cardId, role: 'button', tabindex: 0, 'aria-label': `take back: ${c._tag}` } });
         entry.hit.style.fill = '#000000'; entry.hit.style.fillOpacity = 0;
         entry.hit.addUpdater((m) => {
-          const p = posOf(entry), hw = (!eulerMode ? Math.min(entry.w, binGeom.tagW + 8 * ui) : entry.w) / 2, hh = (eulerMode ? size * 0.75 : binGeom.slotH / 2);
+          const p = posOf(entry), hw = (!eulerMode ? Math.min(entry.w, binGeom.tagW + 8 * ui) : entry.w) / 2, hh = (eulerMode ? size * 0.75 : (binGeom.below ? binGeom.tagH / 2 + 2 * ui : binGeom.slotH / 2));
           m.pts = [[p[0] - hw, p[1] - hh], [p[0] + hw, p[1] - hh], [p[0] + hw, p[1] + hh], [p[0] - hw, p[1] + hh]];
         });
         scene.add(entry.hit);
@@ -363,7 +369,7 @@
           const m = mark([0, 0], ok, { space: 'hud', size: 18 });
           // beside the tag as drawn (a wrapped tag is only tagW wide in a box bin)
           const shown = eulerMode ? e.w : Math.min(e.w, binGeom.tagW + 8 * ui);
-          m.addUpdater((mm) => { const p = posOf(e); mm.at = [p[0] + shown / 2 + 14 * ui, p[1]]; });
+          m.addUpdater((mm) => { const p = posOf(e); mm.at = !eulerMode && binGeom.below ? [p[0], p[1] + binGeom.tagH / 2 + 2 * ui + binGeom.markRow / 2] : [p[0] + shown / 2 + 14 * ui, p[1]]; });
           extra.push(m);
           anims.push(FadeIn(m, { runTime: 0.5 }));
         }

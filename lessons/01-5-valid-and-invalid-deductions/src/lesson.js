@@ -21,7 +21,7 @@
   const BLACK = [[['Mr. Black is ', W_], ['color-blind', K.blind], ['.', W_]], [['So Mr. Black is ', W_], ['guilty', K.guilty], ['.', W_]]];
   const WHITE = [[['Miss White is ', W_], ['not ', W_], ['color-blind', K.blind], ['.', W_]], [['So Miss White is ', W_], ['not ', W_], ['guilty', K.guilty], ['.', W_]]];
   const CLASS_ARG = [
-    [['The students will stop paying attention if the class is ', W_], ['boring', K.guilty], ['.', W_]],
+    [['The students will ', W_], ['stop paying attention', K.blind], [' if the class is ', W_], ['boring', K.guilty], ['.', W_]],
     [['The class isn’t ', W_], ['boring', K.guilty], ['.', W_]],
     [['So the students will pay attention.', W_]],
   ];
@@ -35,11 +35,19 @@
   const ARG_KEY = { a1: 'converse', a2: 'inverse', a3: 'valid', a4: 'valid' };
   // the four patterns: premises and conclusion in KaTeX (a teal, b gold), where the dot starts, where it may really sit, the verdict
   const TA = '\\textcolor{#5cd0b3}{a}', TB = '\\textcolor{#f0ac5f}{b}';
+  const NOT = '\\text{not }', SO = '\\text{so }';
+  // a pattern as two lines (the premises, then the conclusion) or as one line
+  const pat2 = (prem, concl) => `\\begin{array}{c}${prem}\\\\ ${SO}${concl}\\end{array}`;
+  const pat1 = (prem, concl) => `${prem},\\ ${SO}${concl}`;
+  const FORMS = {
+    p1: [`${TA}\\to ${TB},\\ ${TA}`, TB], p2: [`${TA}\\to ${TB},\\ ${TB}`, TA],
+    p3: [`${TA}\\to ${TB},\\ ${NOT}${TA}`, `${NOT}${TB}`], p4: [`${TA}\\to ${TB},\\ ${NOT}${TB}`, `${NOT}${TA}`],
+  };
   const PATTERNS = [
-    { id: 'p1', tex: `${TA}\\to ${TB},\\ ${TA}\\ \\therefore\\ ${TB}`, start: 'a', move: null, word: 'valid' },
-    { id: 'p2', tex: `${TA}\\to ${TB},\\ ${TB}\\ \\therefore\\ ${TA}`, start: 'a', move: 'b', word: 'converse error' },
-    { id: 'p3', tex: `${TA}\\to ${TB},\\ \\lnot ${TA}\\ \\therefore\\ \\lnot ${TB}`, start: 'out', move: 'b', word: 'inverse error' },
-    { id: 'p4', tex: `${TA}\\to ${TB},\\ \\lnot ${TB}\\ \\therefore\\ \\lnot ${TA}`, start: 'out', move: null, word: 'valid' },
+    { id: 'p1', tex: pat2(...FORMS.p1), start: 'a', move: null, word: 'valid' },
+    { id: 'p2', tex: pat2(...FORMS.p2), start: 'a', move: 'b', word: 'converse error' },
+    { id: 'p3', tex: pat2(...FORMS.p3), start: 'out', move: 'b', word: 'inverse error' },
+    { id: 'p4', tex: pat2(...FORMS.p4), start: 'out', move: null, word: 'valid' },
   ];
 
   // ---------------------------------------------------------------- helpers
@@ -114,12 +122,15 @@
     dot.set({ opacity: 0 }); if (lab) lab.set({ opacity: 0 });
     return { dot, lab, all: live([dot, lab]), show: () => FadeIn(live([dot, lab]), { runTime: 0.8 }) };
   }
-  // a dashed blue copy of a person, "might be here"
+  // a dashed white ring, "might be here" (the same dashed look in every picture: a place that is possible, not settled).
+  // A label of "?" sits inside the ring; any other label sits beside it.
   function maybe(ctx, eu, region, label, o = {}) {
-    const where = () => (o.at ? o.at.slice() : eu.anchor(region));
-    const dot = new Dot(where(), { r: 6, style: { fill: 'none', stroke: K.truth, width: 1.5, dash: '3 3' }, z: 50 });
+    const ui = ctx.uiScale, r = 10 * ui, size = o.size ?? fs(ctx);
+    const where = () => (o.at ? (typeof o.at === 'function' ? o.at() : o.at.slice()) : eu.anchor(region));
+    const dot = new Dot(where(), { r, style: { fill: 'none', stroke: K.text, width: 2, dash: '4 3' }, z: 50 });
     dot.addUpdater((m) => { m.p = where(); });
-    const lab = label ? Text(label, { at: () => dot.p, dx: o.dx ?? 10, dy: o.dy ?? -10, align: o.align || 'left', valign: o.valign || 'middle', width: o.width, size: o.size ?? (ctx.narrow ? 14 : 16), color: K.truth, z: 51 }) : null;
+    const inside = label === '?';
+    const lab = label ? Text(label, { at: () => dot.p, dx: inside ? 0 : o.dx ?? r + 6, dy: inside ? 1 : o.dy ?? 0, align: inside ? 'center' : o.align || 'left', valign: o.valign || 'middle', width: o.width, size, color: K.text, z: 51 }) : null;
     ctx.scene.add(dot); if (lab) ctx.scene.add(lab);
     dot.set({ opacity: 0 }); if (lab) lab.set({ opacity: 0 });
     return { dot, lab, all: live([dot, lab]), show: () => FadeIn(live([dot, lab]), { runTime: 0.7 }) };
@@ -145,6 +156,11 @@
     const x0 = at[0] + ((o.align === 'left' ? 0 : -total / 2) - 8 * ui) / s, x1 = x0 + (total + 16 * ui) / s, hh = (px * 0.95 + 8 * ui) / s;
     const frame = FG.rect(x0, at[1] - hh / 2, x1, at[1] + hh / 2, { stroke: K.blind, width: 2, z: 6 });
     return { mobs, frame, parts: [...mobs, frame] };
+  }
+  // the px width a stamp of these words takes at the chip's size (the words, the gaps and the frame's padding)
+  function stampWidth(ctx, parts) {
+    const px = (ctx.narrow ? 13 : 14) * ctx.uiScale;
+    return parts.reduce((a, [t]) => a + W.measure(t, { size: px }).w, 0) + px * 0.3 * (parts.length - 1) + 16 * ctx.uiScale;
   }
   const STAMP_BLACK = [['color-blind', K.blind]];
   const STAMP_WHITE = [['not', W_], ['color-blind', K.blind]];
@@ -229,30 +245,38 @@
   });
 
   // The fact as circles: color-blind (gold) outside, guilty (teal) inside. On a wide stage the person's card sits left of the diagram,
-  // on a phone above it. `who`: null, or { name, stamp, y } for a card.
+  // on a phone above it. `who`: null, or { name, stamp } for a card; the card is wide enough for its stamp at the stage's real scale.
+  // The scene frames itself (the card's width depends on the camera); `o.top` is the top band in px (default: the sentence).
   function eulerScene(ctx, parts, who, o = {}) {
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
     const sent = parts ? rich(ctx, parts, [A.cx, A.y0 + 4], { size: n ? 15 : 18 }) : { mobs: [], h: -14, show: () => E.Wait(0) };
-    const top = Math.ceil(sent.h + 14);
+    const top = o.top ?? Math.ceil(sent.h + 14);
     const R = 3, c = who ? (n ? [0, -0.6] : [3.9, 0]) : [0, 0];
     const eu = euler(ctx, [{ id: 'b', label: o.outer || 'color-blind', color: o.outerColor || K.blind, angle: 130 }, { id: 'a', label: o.inner || 'guilty', color: o.innerColor || K.guilty, angle: 90 }], 'nested', c, R);
     let box = eu.region();
     const chip = {};
     if (who) {
-      const at = n ? [0, 4.3] : [-3.65, 0], cw = 5.5, ch = 1.9;
-      chip.at = at;
+      const at = n ? [0, 4.3] : [-3.65, 0], ch = 1.9, stampPx = stampWidth(ctx, who.stamp);
+      let cw = 5.5;
+      const boxFor = () => (n ? [-Math.max(4.4, cw / 2 + 0.15), box[1], Math.max(4.4, cw / 2 + 0.15), at[1] + ch / 2] : [at[0] - cw / 2, box[1], box[2], box[3]]);
+      for (let k = 0; k < 4; k++) {
+        ctx.frameNow(boxFor(), { insets: { top }, pad: 8 });
+        cw = Math.max(5.5, 1.9 + (stampPx + 24 * ui) / ctx.scene.cam.s);
+      }
+      chip.at = at; chip.cw = cw;
       chip.frame = [FG.rect(at[0] - cw / 2, at[1] - ch / 2, at[0] + cw / 2, at[1] + ch / 2, { stroke: K.text, width: 2, z: 5 })];
       chip.bust = art(FG.ART.bust, { at: [at[0] - cw / 2 + 0.95, at[1] - 0.05], h: 1.55 });
       chip.name = Text(who.name, { at: [at[0] - cw / 2 + 1.9, at[1] + 0.5], align: 'left', size: n ? 14 : 16, color: K.text, z: 30 });
-      chip.box = box = n ? [-4.4, box[1], 4.4, at[1] + ch / 2] : [at[0] - cw / 2, box[1], box[2], box[3]];
+      box = boxFor();
     }
+    ctx.frameNow(box, { insets: { top }, pad: 8 });
     return { sent, top, eu, chip, R, c, box, ui };
   }
   // a spot in the gold ring (outside the teal circle), clear of the tap spot a learner or the checker would use
   const ringSpot = (sc) => [sc.c[0] + sc.R * 0.05, sc.c[1] + sc.R * 0.62];
   // the stamp of a chip, after the camera is set
   function chipStamp(ctx, sc, parts) {
-    const n = ctx.narrow, at = sc.chip.at, cw = 5.5;
+    const n = ctx.narrow, at = sc.chip.at, cw = sc.chip.cw;
     return stamp(ctx, [at[0] - cw / 2 + 1.9, at[1] - 0.4], parts, { align: 'left', size: n ? 13 : 14 });
   }
   async function drawScene(ctx, sc, opts = {}) {
@@ -284,8 +308,7 @@
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
-    const sc = (S.sc = eulerScene(ctx, FACT, { name: 'Mr. Black' }));
-    ctx.frameNow(sc.box, { insets: { top: sc.top }, pad: 8 });
+    const sc = (S.sc = eulerScene(ctx, FACT, { name: 'Mr. Black', stamp: STAMP_BLACK }));
     const st = chipStamp(ctx, sc, STAMP_BLACK);
     await drawScene(ctx, sc);
     await ctx.play(Create(st.frame, { runTime: 0.4 }), Write(st.mobs, { runTime: 0.6 }));
@@ -308,8 +331,7 @@
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
-    const sc = (S.sc = eulerScene(ctx, FACT, { name: 'Miss White' }));
-    ctx.frameNow(sc.box, { insets: { top: sc.top }, pad: 8 });
+    const sc = (S.sc = eulerScene(ctx, FACT, { name: 'Miss White', stamp: STAMP_WHITE }));
     const st = chipStamp(ctx, sc, STAMP_WHITE);
     await drawScene(ctx, sc);
     await ctx.play(Create(st.frame, { runTime: 0.4 }), Write(st.mobs, { runTime: 0.6 }));
@@ -326,7 +348,7 @@
 
   // 7 ------------------------------------------------------------------
   beat('two-arguments', {
-    learn: 'Fold each argument into one if-then. Mr. Black’s becomes the converse of the fact. Miss White’s becomes its contrapositive.',
+    learn: 'Mr. Black’s argument folds into the converse, which may be false: not valid. Miss White’s folds into the contrapositive: valid.',
     teach: 'Each argument folded into one.',
     ask: 'Which argument rests on a statement equivalent to the fact?',
     answer: 'Miss White’s: the contrapositive is equivalent. Mr. Black’s rests on the converse, which may be false.',
@@ -336,7 +358,8 @@
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
     const size = n ? 14 : 19, gap = (n ? 5 : 10) * ui, y0 = A.y0 + (n ? 18 : 46) * ui;
     const colW = n ? A.w : (A.w - 36 * ui) / 2;
-    const blocks = [{ name: 'Mr. Black', lines: BLACK, folded: CONVERSE, tag: 'converse' }, { name: 'Miss White', lines: WHITE, folded: CONTRA, tag: 'contrapositive' }];
+    const blocks = [{ name: 'Mr. Black', lines: BLACK, folded: CONVERSE, tag: 'converse', note: 'may be false: not valid', noteColor: K.muted },
+      { name: 'Miss White', lines: WHITE, folded: CONTRA, tag: 'contrapositive', note: 'equivalent: valid', noteColor: W_ }];
     let ny = y0;
     const made = blocks.map((b, k) => {
       const x0 = n ? A.x0 : A.x0 + k * (colW + 36 * ui);
@@ -351,9 +374,10 @@
       const l3 = rich(ctx, b.lines[1], [x0 + colW / 2, y], { size, width: colW });
       const fold = rich(ctx, b.folded, [x0 + colW / 2, y2], { size, width: colW });
       const tag = row(ctx, b.tag, y2 + fold.h + gap, { x: x0 + colW / 2, size: n ? 16 : 21 });
-      const end = Math.max(y + l3.h, y2 + fold.h + gap + tag.h);
+      const note = row(ctx, b.note, y2 + fold.h + gap + tag.h + gap * 0.6, { x: x0 + colW / 2, size: n ? 14 : 18, color: b.noteColor });
+      const end = Math.max(y + l3.h, y2 + fold.h + gap + tag.h + gap * 0.6 + note.h);
       ny = end + (n ? 14 : 0) * ui;
-      return { head, l1, l2, l3, fold, tag };
+      return { head, l1, l2, l3, fold, tag, note };
     });
     S.args = made;
     await ctx.play(AnimGroup(made.map((m) => Write(m.head.m, { runTime: 0.6 }))));
@@ -363,6 +387,7 @@
     await ctx.play(FadeOut(made.flatMap((m) => [m.l2.mobs, m.l3.mobs]).flat(), { runTime: 0.6 }));
     await ctx.play(AnimGroup(made.map((m) => m.fold.show())));
     await ctx.play(AnimGroup(made.map((m) => Write(m.tag.m, { runTime: 0.8 }))));
+    await ctx.play(AnimGroup(made.map((m) => Write(m.note.m, { runTime: 0.8 }))));
   });
 
   // 8 ------------------------------------------------------------------
@@ -374,15 +399,33 @@
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
-    const n = ctx.narrow, R = n ? 1.8 : 2.0;
-    const centers = n ? [[-2.9, 3.2], [2.9, 3.2], [-2.9, -3.3], [2.9, -3.3]] : [[-9, 0], [-3, 0], [3, 0], [9, 0]];
-    const box = n ? [-5.9, -7.6, 5.9, 5.9] : [-12.2, -4.9, 12.2, 2.9];
-    ctx.frameNow(box, { pad: 8 });
+    const n = ctx.narrow, ui = ctx.uiScale, R = n ? 2.3 : 2.0;
+    const fsT = n ? 14 : 16, fsW = n ? 15 : 18;
+    // the formula and its verdict word sit below each circle at measured pixel sizes, so they never meet at any text size
+    const th = Math.max(...PATTERNS.map((p) => W.measure(p.tex, { tex: true, size: fsT * ui }).h));
+    const wh = Math.max(...PATTERNS.map((p) => W.measure(p.word, { size: fsW * ui }).h));
+    const g1 = 8 * ui, g2 = 6 * ui, block = g1 + th + g2 + wh;
+    const cx = R + 0.25;
+    let centers, box;
+    const layout = () => {
+      const s = ctx.scene.cam.s;
+      if (n) {
+        const dy = 2 * R + (block + 18 * ui) / s;
+        centers = [[-cx, dy / 2], [cx, dy / 2], [-cx, -dy / 2], [cx, -dy / 2]];
+        box = [-cx - R - 0.15, -dy / 2 - R - block / s - 0.1, cx + R + 0.15, dy / 2 + R + 0.35];
+      } else {
+        centers = [[-9, 0], [-3, 0], [3, 0], [9, 0]];
+        box = [-12.2, -R - block / s - 0.2, 12.2, R + 0.9];
+      }
+    };
+    for (let k = 0; k < 5; k++) { layout(); ctx.frameNow(box, { pad: 8 }); }
+    layout();
     const cells = PATTERNS.map((p, i) => {
       const c = centers[i];
       const eu = euler(ctx, [{ id: 'b', label: 'b', color: K.blind, angle: 130 }, { id: 'a', label: 'a', color: K.guilty, angle: 90 }], 'nested', c, R, n ? 13 : 15);
-      const tex = new E.Label(p.tex, { at: [c[0], c[1] - 1.2 * R - 0.55], size: n ? 14 : 16, color: W_, z: 30 });
-      const word = Text(p.word, { at: [c[0], c[1] - 1.2 * R - (n ? 1.3 : 1.35)], size: n ? 15 : 18, color: p.word === 'valid' ? W_ : K.muted, z: 30 });
+      const sc = () => ctx.scene.cam.s;
+      const tex = new E.Label(p.tex, { at: () => [c[0], c[1] - R - (g1 + th / 2) / sc()], size: fsT, color: W_, z: 30 });
+      const word = Text(p.word, { at: () => [c[0], c[1] - R - (g1 + th + g2 + wh / 2) / sc()], size: fsW, color: p.word === 'valid' ? W_ : K.muted, z: 30 });
       const dot = person(ctx, eu, p.id, p.start, '');
       const alt = p.move ? maybe(ctx, eu, p.start, '') : null;
       return { p, eu, tex, word, dot, alt };
@@ -408,12 +451,11 @@
     const A = area(ctx), ui = ctx.uiScale;
     const r1 = row(ctx, 'Invalid does not mean innocent.', A.y0 + 6, { size: ctx.narrow ? 17 : 21 });
     const r2 = rich(ctx, [['He might still be ', W_], ['guilty', K.guilty], ['.', W_]], [A.cx, A.y0 + 6 + r1.h + 6 * ui], { size: ctx.narrow ? 16 : 19 });
-    const sc = (S.sc = eulerScene(ctx, null, { name: 'Mr. Black' }));
     const top = Math.ceil(r1.h + r2.h + 28 * ui);
-    ctx.frameNow(sc.box, { insets: { top }, pad: 8 });
+    const sc = (S.sc = eulerScene(ctx, null, { name: 'Mr. Black', stamp: STAMP_BLACK }, { top }));
     const st = chipStamp(ctx, sc, STAMP_BLACK);
     const m1 = maybe(ctx, sc.eu, 'a', '?'), m2 = maybe(ctx, sc.eu, 'b', '?', { at: ringSpot(sc) });
-    const glow = new Dot(sc.eu.anchor('a'), { r: 8, style: { fill: K.truth, stroke: 'none' }, z: 52 });
+    const glow = new Dot(sc.eu.anchor('a'), { r: 4.5 * ui, style: { fill: K.text, stroke: 'none' }, z: 52 });
     glow.addUpdater((m) => { m.p = sc.eu.anchor('a'); });
     glow.set({ opacity: 0 }); ctx.scene.add(glow);
     await ctx.play(Write(r1.m, { runTime: 1 }));
@@ -447,7 +489,7 @@
   });
 
   // the four sorted arguments written as patterns
-  const ARG_PATTERNS = [['leopard', `${TA}\\to ${TB},\\ ${TB}\\ \\therefore\\ ${TA}`], ['moths', `${TA}\\to ${TB},\\ \\lnot ${TA}\\ \\therefore\\ \\lnot ${TB}`], ['Eloise', `${TA}\\to ${TB},\\ \\lnot ${TB}\\ \\therefore\\ \\lnot ${TA}`], ['pencil', `${TA}\\to ${TB},\\ ${TA}\\ \\therefore\\ ${TB}`]];
+  const ARG_PATTERNS = [['leopard', pat1(...FORMS.p2)], ['moths', pat1(...FORMS.p3)], ['Eloise', pat1(...FORMS.p4)], ['pencil', pat1(...FORMS.p1)]];
   // the classroom: three pupils at desks and a clock at ten to twelve
   function classroom(ctx) {
     const n = ctx.narrow, g = {};
@@ -493,12 +535,16 @@
     await ctx.play(w.reveal('inverse'));
     const added = ctx.scene.mobs.filter((m) => !before.has(m));
     await wipe(ctx, 0.6, [w.mobs, added, arg.lines.map((r) => r.mobs)]);
-    const R = n ? 2.4 : 2.6;
-    const eu = euler(ctx, [{ id: 'b', label: 'stop paying attention', color: K.blind, angle: 90 }, { id: 'a', label: 'class is boring', color: K.guilty, angle: 90 }], 'nested', [0, 0], R);
+    const R = n ? 2.9 : 2.6;
+    const eu = euler(ctx, [{ id: 'b', label: 'stop paying attention', color: K.blind, angle: 90 }, { id: 'a', label: '', color: K.guilty, angle: 90 }], 'nested', [0, 0], R);
     ctx.frameNow(eu.region(), { insets: Object.assign({ top }, w.inset()), pad: 6 });
-    await ctx.play(eu.show());
-    const me = person(ctx, eu, 'cls', 'out', 'this class');
-    const alt = maybe(ctx, eu, 'b', 'before lunch', { at: [R * 0.36, R * 0.1], width: 56, dy: 0, align: 'left' });
+    // the teal circle's name sits inside it, wrapped to fit, so it never crosses a stroke
+    const nsz = n ? 13 : 16, nw = Math.ceil(W.measure('class is', { size: nsz * ctx.uiScale }).w + 6);
+    const name = Text('class is boring', { at: [R * -0.28, R * -0.18], size: nsz, width: nw, color: K.guilty, z: 40 });
+    ctx.scene.add(name); name.set({ opacity: 0 });
+    await ctx.play(eu.show(), FadeIn(name, { runTime: 0.8 }));
+    const me = maybe(ctx, eu, 'out', 'this class?', { dx: 14, dy: 22, align: 'right', valign: 'top' });
+    const alt = maybe(ctx, eu, 'b', 'before lunch?', { at: [R * 0.57, R * 0.4], dx: 0, dy: 10 * ctx.uiScale + 3, align: 'center', valign: 'top', width: Math.ceil(Math.max(W.measure('before', { size: (n ? 15 : 18) * ctx.uiScale }).w, W.measure('lunch?', { size: (n ? 15 : 18) * ctx.uiScale }).w) + 4) });
     await ctx.play(me.show());
     await ctx.play(alt.show());
   });

@@ -141,13 +141,34 @@ test('sorter on a phone: every mark sits inside the bin of its own tag', async (
     assert.equal(m.length, 4, 'a check or cross for each card');
     for (const id of Object.keys(put)) {
       const t = rectOf(await h.box(`[data-tag="${id}"]`)), b = rectOf(await h.box(`[data-bin="${put[id]}"]`));
-      const mine = m.filter((k) => Math.abs(k.y + k.h / 2 - (t.y + t.h / 2)) < 14 && k.x + k.w / 2 >= t.x + t.w / 2).sort((p, q) => p.x - q.x)[0];
+      // the mark sits beside its tag, or on its own row below it when the bin is too narrow for both
+      const dist = (k) => Math.hypot(k.x + k.w / 2 - (t.x + t.w / 2), k.y + k.h / 2 - (t.y + t.h / 2));
+      const mine = m.filter((k) => k.x + k.w / 2 >= b.x && k.x + k.w / 2 <= b.x + b.w && k.y + k.h / 2 >= t.y + t.h / 2 - 14).sort((p, q) => dist(p) - dist(q))[0];
       assert.ok(mine, `a mark beside ${id}`);
+      assert.ok(!hit(mine, t), `the mark of ${id} does not cover its tag on ${name}: ${JSON.stringify([mine, t])}`);
       assert.ok(mine.x >= b.x - 1 && mine.x + mine.w <= b.x + b.w + 1, `the mark of ${id} stays in its bin on ${name}: ${JSON.stringify([mine, b])}`);
       assert.ok(mine.c === (id === 'c2' ? '#fc6255' : '#83c167'));
     }
     await h.ctx.close();
   }
+});
+
+test('sorter on a phone in teaching mode: no mark covers a tag, and no tag or header leaves its bin', async () => {
+  const h = await open(browser, 'phone360', { mode: 'teach', beat: BEAT.sort });
+  const put = { c1: 'true', c2: 'false', c3: 'false', c4: 'unsure' };
+  for (const id of ['c1', 'c2', 'c3', 'c4']) await h.tap(`[data-bin="${put[id]}"]`);
+  await toDone(h);
+  const m = await marks(h);
+  assert.equal(m.length, 4);
+  for (const id of Object.keys(put)) {
+    const t = rectOf(await h.box(`[data-tag="${id}"]`)), b = rectOf(await h.box(`[data-bin="${put[id]}"]`));
+    for (const k of m) assert.ok(!hit(k, t), `a mark covers the tag of ${id}: ${JSON.stringify([k, t])}`);
+    assert.ok(t.x >= b.x - 1 && t.x + t.w <= b.x + b.w + 1, `the tag of ${id} stays in its bin`);
+  }
+  const heads = await h.ev(() => [...document.querySelectorAll('#labels .lbl.text')].filter((l) => ['true', 'false', 'not certain'].includes(l.textContent.trim())).map((l) => { const r = document.createRange(); r.selectNodeContents(l); const b = r.getBoundingClientRect(); return { x: b.x, right: b.right }; }));
+  const bins = await Promise.all(['true', 'false', 'unsure'].map(async (i) => rectOf(await h.box(`[data-bin="${i}"]`))));
+  for (const hd of heads) assert.ok(bins.some((b) => hd.x >= b.x - 1 && hd.right <= b.x + b.w + 1), 'a header fits inside its bin');
+  await h.ctx.close();
 });
 
 test('sorter: two cards into one Euler region by tapping its anchor twice', async () => {
