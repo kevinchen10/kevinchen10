@@ -1,0 +1,720 @@
+// "Indirect Proof": the opening quote, then 12 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// the teacher's guide is built from them.
+// Colors: the supposition (the assumed opposite of what we want) is periwinkle in every proof; a hypothesis is teal and a
+// conclusion gold; the contradiction is a white zigzag; the learner's guess is yellow and the truth blue; green and red
+// only mean right and wrong. Statement truth is a lamp: white and filled for true, grey and hollow for false.
+// Each beat clears the stage itself (or keeps what it says it keeps), so replaying the beats up to any step rebuilds the same picture.
+(function (root) {
+  const { Text, PathMob, Glyph, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, Shift, Anim } = E;
+  const FG = root.FIG, PZ = root.PUZ;
+  const { K, art } = FG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const fs = (ctx) => (ctx.narrow ? 15 : 18);
+  // the free part of the stage in px, between the side zones and the caption and top bands
+  function area(ctx) {
+    const i = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    return { x0: i.left + 8, x1: w - i.right - 8, y0: i.top + 6, y1: h - i.bottom - 6, cx: (i.left + w - i.right) / 2, w: w - i.left - i.right - 16 };
+  }
+  const live = (list) => list.flat(Infinity).filter(Boolean);
+  const hide = (list) => { for (const m of live(list)) m.style.opacity = 0; };
+  // fade out everything on the stage (a new scene begins)
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const measure = (ctx, s, size, width) => W.measure(s, { size: size * ctx.uiScale, width });
+  const hud = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, color: K.text, size: 17, z: 30 }, o));
+  const hline = (a, b, o = {}) => new PathMob([a, b], { space: 'hud', stroke: o.stroke || K.muted, width: o.width || 1.6, dash: o.dash || null, z: o.z ?? 29 });
+  const hbox = (x0, y0, x1, y1, o = {}) => new PathMob(FG.rectPts(x0, y0, x1, y1), { space: 'hud', closed: true, stroke: o.stroke || K.muted, width: o.width || 1.6, dash: o.dash || null, z: o.z ?? 29 });
+  const zig = (x0, x1, y, ctx, o = {}) => new PathMob(FG.zigPts(x0, x1, y, 6 * ctx.uiScale, o.teeth || 4), { space: 'hud', stroke: K.text, width: 2, z: 31 });
+  const tick = (at, ctx, o = {}) => new Glyph(GLYPH.check, { at, space: 'hud', size: (o.size || 22), style: { stroke: K.text, width: 3 }, z: 31 });
+  const settle = (ctx, anim) => { anim.begin(ctx.scene); anim.finish(); ctx.scene.render(); };
+  const to = (m, props, runTime = 0.45) => Transform(m, props, { runTime });
+  // a short horizontal shake of some mobs
+  const shake = (mobs, px, runTime = 0.7) => {
+    const ms = live([mobs]);
+    return new Anim({ runTime, rateFunc: E.rate.linear }, {
+      update: (a) => { for (const m of ms) m.offset = [Math.sin(a * 7 * Math.PI) * px * (1 - a), 0]; },
+      finish: () => { for (const m of ms) m.offset = [0, 0]; },
+    });
+  };
+
+  // A colored sentence of wrapped words, placed with its top edge at at[1] (centered on at[0]).
+  // parts: [[text, color], ...]; a part that starts without a space is glued to the word before it.
+  function rich(ctx, parts, at, o = {}) {
+    const ui = ctx.uiScale, size = o.size ?? fs(ctx), px = size * ui, width = o.width ?? area(ctx).w;
+    const space = px * 0.3, lh = px * 1.45;
+    const units = [];
+    let cur = null;
+    for (const [txt, color] of parts) {
+      for (const piece of txt.match(/\s+|\S+/g) || []) {
+        if (/^\s+$/.test(piece)) { cur = null; continue; }
+        const tok = { text: piece, color, w: W.measure(piece, { size: px }).w };
+        if (cur) cur.push(tok); else { cur = [tok]; units.push(cur); }
+      }
+    }
+    const lines = [];
+    let line = null;
+    for (const u of units) {
+      const uw = u.reduce((a, t) => a + t.w, 0);
+      if (!line || line.w + space + uw > width) { line = { units: [], w: 0 }; lines.push(line); }
+      line.w += (line.units.length ? space : 0) + uw;
+      line.units.push(u);
+    }
+    const mobs = [], tokens = [];
+    lines.forEach((ln, i) => {
+      let x = at[0] - ln.w / 2;
+      const yc = at[1] + i * lh + lh / 2;
+      ln.units.forEach((u, k) => {
+        if (k) x += space;
+        for (const t of u) {
+          const m = Text(t.text, { space: 'hud', at: [x + t.w / 2, yc], size, color: t.color, z: 30 });
+          mobs.push(m); tokens.push({ mob: m, color: t.color });
+          x += t.w;
+        }
+      });
+    });
+    const it = { mobs, tokens, h: lines.length * lh };
+    it.show = () => LaggedStart(mobs.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: Math.min(0.3, 1.4 / Math.max(1, mobs.length)) });
+    return it;
+  }
+  const heightRich = (ctx, parts, o) => rich(ctx, parts, [0, 0], o).h;
+
+  // ---------------------------------------------------------------- the doors
+  // the scene's geometry: wide stages get a low wall, phones a narrower and taller one (the drawing is width-limited there)
+  const GEO_WIDE = { DOOR: { A: { cx: 3, w: 2.6, h: 3.8 }, B: { cx: 9, w: 2.6, h: 3.8 } }, wallW: 12, wallH: 5.2, region: [-0.4, -0.35, 12.4, 5.3], man: { at: [6, 1.3], h: 2.6 }, letterY: 4.5, courses: [1.1, 2.2, 3.3], top: 4.95 };
+  const GEO_NARROW = { DOOR: { A: { cx: 2.3, w: 2.4, h: 4.6 }, B: { cx: 6.7, w: 2.4, h: 4.6 } }, wallW: 9, wallH: 6.6, region: [-0.3, -0.3, 9.3, 6.7], man: { at: [4.5, 1.6], h: 3.2 }, letterY: 5.65, courses: [1.3, 2.6, 3.9], top: 6.2 };
+  const geoFor = (ctx) => (ctx.narrow ? GEO_NARROW : GEO_WIDE);
+  const SIGN = { A: 'A lady is in this room, and a tiger is in the other room.', B: 'One of these rooms holds a lady, and one holds a tiger.' };
+  const RULE = 'One sign is true. The other is false.';
+  const VERDICT = { A: 'Both true: breaks the rule.', B: 'One true, one false: fits.' };
+  const ROOMS = ['A', 'B'];
+
+  function buildDoors(G) {
+    const d = { frames: {}, leaves: {}, hits: {}, letters: {} };
+    const x1 = G.wallW, gapsOf = () => { const ds = ROOMS.map((X) => G.DOOR[X]); return [[0, ds[0].cx - ds[0].w / 2], [ds[0].cx + ds[0].w / 2, ds[1].cx - ds[1].w / 2], [ds[1].cx + ds[1].w / 2, x1]]; };
+    d.ground = [FG.line([G.region[0], 0], [G.region[2], 0], { stroke: K.muted, width: 1.6 })];
+    d.wall = [FG.poly([[0, 0], [0, G.wallH], [x1, G.wallH], [x1, 0]], { stroke: K.text, width: 2.4 })];
+    for (const y of G.courses) for (const [a, b] of gapsOf()) d.wall.push(FG.line([a, y], [b, y], { stroke: K.faint, width: 1.2, z: 1 }));
+    d.wall.push(FG.line([0, G.top], [x1, G.top], { stroke: K.faint, width: 1.2, z: 1 }));
+    for (const X of ROOMS) {
+      const { cx, w, h } = G.DOOR[X];
+      d.frames[X] = FG.poly(FG.archPts(cx, w, h), { stroke: K.text, width: 2.2, z: 6 });
+      d.leaves[X] = [FG.poly(FG.leafPts(cx, w, h, 0.14, 0), { closed: true, stroke: K.text, width: 2, z: 7 }), FG.poly(FG.leafPts(cx, w, h, 0.42, 0), { closed: true, stroke: K.muted, width: 1.5, z: 7 })];
+      d.letters[X] = Text(X, { at: [cx, G.letterY], size: 26, color: K.text, z: 8 });
+      d.hits[X] = new PathMob(FG.rectPts(cx - w / 2 - 0.15, 0, cx + w / 2 + 0.15, h + 0.2), { closed: true, stroke: 'none', hit: 'all', z: 45, attrs: { 'data-door': X } });
+    }
+    d.man = art(FG.ART.man, { at: G.man.at, h: G.man.h });
+    d.all = () => live([d.ground, d.wall, ROOMS.map((X) => [d.frames[X], d.leaves[X], d.letters[X]]), d.man]);
+    return d;
+  }
+  // swing a door leaf open (1) or shut (0)
+  const swing = (X, open, runTime = 0.7) => {
+    const { cx, w, h } = S.geo.DOOR[X], d = S.d;
+    return AnimGroup([Transform(d.leaves[X][0], { pts: FG.leafPts(cx, w, h, 0.14, open) }, { runTime }), Transform(d.leaves[X][1], { pts: FG.leafPts(cx, w, h, 0.42, open) }, { runTime })]);
+  };
+
+  // The layout of the door scene: a band of signs above the wall, the wall below it, sized so signs never overlap.
+  // Returns px positions and the insets that make the camera keep the wall under the band.
+  function doorLayout(ctx) {
+    const base = ctx.insets, ui = ctx.uiScale, n = ctx.narrow, size = ctx.size;
+    const PAD = 8;
+    const availW = size.w - base.left - base.right - 2 * PAD, V = size.h - base.top - base.bottom - 2 * PAD;
+    const REGION = S.geo.region;
+    const rw = REGION[2] - REGION[0], rh = REGION[3] - REGION[1];
+    const signFs = n ? 12.5 : 14.5, ruleSize = n ? 14 : 16, pad = 8 * ui, gap = 6 * ui;
+    const cx = base.left + PAD + availW / 2;
+    const ruleH = measure(ctx, RULE, ruleSize, availW).h, verdictH = 24 * ui, lampH = 22 * ui;
+    let signW = Math.min(340 * ui, availW / 2 - 6), L = null;
+    for (let it = 0; it < 8; it++) {
+      const signH = Math.max(measure(ctx, SIGN.A, signFs, signW - 2 * pad).h, measure(ctx, SIGN.B, signFs, signW - 2 * pad).h) + 2 * pad;
+      const band = ruleH + verdictH + signH + lampH + 3 * gap;
+      const insTop = Math.ceil(band + 4 + 6);
+      const s = Math.max(8, Math.min(availW / rw, (V - insTop) / rh));
+      L = { s, band, signH, signW, ruleH, verdictH, lampH, gap, pad, signFs, ruleSize, insTop };
+      const next = Math.min(340 * ui, (S.geo.DOOR.B.cx - S.geo.DOOR.A.cx) * s - 14 * ui);
+      if (Math.abs(next - signW) < 0.5) break;
+      signW = Math.max(90, next);
+    }
+    L.insBottom = Math.max(0, Math.floor(V - L.insTop - rh * L.s));
+    L.cx = cx; L.availW = availW;
+    const f = ctx.scene.cam.fit(REGION, size, ctx.scene.fitOpts({ pad: PAD, insets: { top: L.insTop, bottom: L.insBottom } }));
+    L.fit = f;
+    L.xs = { A: f.ox + (S.geo.DOOR.A.cx - f.cx) * f.s, B: f.ox + (S.geo.DOOR.B.cx - f.cx) * f.s };
+    L.top = base.top + 6;
+    L.ruleY = L.top + L.ruleH / 2;
+    L.verdictY = L.top + L.ruleH + gap + L.verdictH / 2;
+    L.signTop = L.top + L.ruleH + L.verdictH + 2 * gap;
+    L.lampY = L.signTop + L.signH + gap + L.lampH / 2;
+    L.opts = { pad: PAD, insets: { top: L.insTop, bottom: L.insBottom } };
+    return L;
+  }
+  const frameDoors = (ctx, L) => ctx.frameNow(S.geo.region, L.opts);
+
+  // the king's rule, a verdict row, two signs and their truth lamps (all hud, positions from the layout)
+  function buildSigns(ctx, L, truth = [null, null]) {
+    const ui = ctx.uiScale, g = { frames: {}, texts: {}, lamps: {} };
+    g.rule = hud(RULE, [L.cx, L.ruleY], { width: L.availW, size: L.ruleSize });
+    for (const [k, X] of ROOMS.entries()) {
+      const x = L.xs[X];
+      g.frames[X] = hbox(x - L.signW / 2, L.signTop, x + L.signW / 2, L.signTop + L.signH, { stroke: K.text, width: 1.8 });
+      g.texts[X] = hud(SIGN[X], [x, L.signTop + L.signH / 2], { width: L.signW - 2 * L.pad, size: L.signFs });
+      g.lamps[X] = LG.truth(ctx.scene, [x - 30 * ui, L.lampY], truth[k], { space: 'hud', size: 14 });
+    }
+    // the verdict row: a zigzag and "both true", or a white tick and "one true, one false"; both start hidden
+    const vs = L.ruleSize - 1;
+    const wBoth = W.measure(VERDICT.A, { size: vs * ui }).w, wOne = W.measure(VERDICT.B, { size: vs * ui }).w;
+    const zw = 34 * ui;
+    g.zig = zig(L.cx - (wBoth + zw + 8 * ui) / 2, L.cx - (wBoth + zw + 8 * ui) / 2 + zw, L.verdictY, ctx);
+    g.both = hud(VERDICT.A, [L.cx + (zw + 8 * ui) / 2, L.verdictY], { size: vs, color: K.text });
+    const x0 = L.cx - (wOne + 24 * ui + 8 * ui) / 2;
+    g.tick = tick([x0 + 12 * ui, L.verdictY], ctx, { size: 18 });
+    g.one = hud(VERDICT.B, [x0 + 24 * ui + 8 * ui + wOne / 2, L.verdictY], { size: vs, color: K.text });
+    g.verdict = { both: [g.zig, g.both], one: [g.tick, g.one] };
+    hide([g.verdict.both, g.verdict.one]);
+    ctx.scene.add(...live([g.verdict.both, g.verdict.one]));
+    g.mobs = () => live([g.rule, ROOMS.map((X) => [g.frames[X], g.texts[X], g.lamps[X]]), g.verdict.both, g.verdict.one]);
+    return g;
+  }
+
+  // 2 ------------------------------------------------------------------
+  beat('doors', {
+    learn: 'A young man must open one of two doors. Behind one is a lady he’ll marry. Behind the other, a fierce tiger. One try only.',
+    teach: 'The lady or the tiger.',
+    ask: 'What happens if he picks the wrong door?',
+    answer: 'He faces the tiger.',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    ctx.say();
+    S.geo = geoFor(ctx);
+    const G = S.geo, d = (S.d = buildDoors(G));
+    ctx.frameNow(G.region, { pad: 10 });
+    // the man starts off to the left, then walks on
+    const dx = -(G.DOOR.B.cx - G.DOOR.A.cx) * 0.75;
+    await ctx.play(LaggedStart([Create(d.ground, { runTime: 0.6 }), Create(d.wall, { runTime: 1.1 }), Create(ROOMS.map((X) => d.frames[X]), { runTime: 0.9 }),
+      Create(ROOMS.map((X) => d.leaves[X]), { runTime: 0.9 }), Write(ROOMS.map((X) => d.letters[X]), { runTime: 0.5 })], { lagRatio: 0.3 }));
+    for (const m of d.man) { m.pts = m.pts.map(([x, y]) => [x + dx, y]); }
+    await ctx.play(FadeIn(d.man, { runTime: 0.3 }));
+    await ctx.play(Shift(d.man, [-dx, 0], { runTime: 1.5 }));
+    // after Shift the points are where they should be; keep them there
+  });
+
+  // 3 ------------------------------------------------------------------
+  beat('signs', {
+    learn: 'The king hangs a sign on each door and adds a rule: one of the signs is true, and the other is false.',
+    teach: 'The two signs and the king’s rule.',
+    ask: 'What do we know for certain?',
+    answer: 'Exactly one sign is true.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = doorLayout(ctx);
+    const g = (S.sg = buildSigns(ctx, L, [null, null]));
+    S.L = L;
+    await ctx.play(ctx.frame(S.geo.region, Object.assign({ runTime: 0.9 }, L.opts)));
+    await ctx.play(LaggedStart([Write(g.rule, { runTime: 0.9 }), Create(g.frames.A, { runTime: 0.6 }), Write(g.texts.A, { runTime: 1.2 }), Create(g.frames.B, { runTime: 0.6 }), Write(g.texts.B, { runTime: 1.2 })], { lagRatio: 0.35 }));
+    await ctx.play(FadeIn(ROOMS.map((X) => g.lamps[X]), { runTime: 0.6 }));
+  });
+
+  // 4 ------------------------------------------------------------------
+  beat('door-guess', {
+    learn: 'Where’s the lady? Tap the door you’d open.',
+    teach: 'Tap the door you’d open.',
+    ask: 'Which door did you pick, and why?',
+    answer: 'Any reason is fine for now; the next beat tests both doors.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx));
+    frameDoors(ctx, L);
+    const d = S.d;
+    const w = (S.pickW = W.choice(ctx.scene, ROOMS.map((X) => ({ id: X, mob: d.frames[X], hit: d.hits[X], label: `door ${X}` }))));
+    const pick = await ctx.ask(w, { default: 'B' });
+    S.pick = pick;
+    ctx.say('Hold that guess. Before anyone opens a door, test each one against the signs.', 'Guess marked. Now test both doors.');
+  });
+
+  // 5 ------------------------------------------------------------------
+  beat('try-rooms', {
+    learn: 'Test each door. Tap A to imagine the lady there and watch the signs. Then tap B.',
+    teach: 'Tap each door; watch the signs.',
+    ask: 'What goes wrong if the lady is in room A?',
+    answer: 'Both signs are true, but the king said one is false.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), d = S.d, g = S.sg, st = ctx.store;
+    frameDoors(ctx, L);
+    st.tried = st.tried || [];
+    // an imagined lady and tiger, dashed, standing inside the open doorways
+    let imagined = [];
+    const occupant = (kind, X) => {
+      const { cx, w, h } = S.geo.DOOR[X], lh = h * 0.78, tg = w * 0.95;
+      return kind === 'lady' ? art(FG.ART.lady, { at: [cx, lh / 2 + 0.05], h: lh, w: lh * 0.66, stroke: K.text, dash: '5 5', width: 1.8, z: 6 })
+        : art(FG.ART.tiger, { at: [cx, tg * 0.48], h: tg, w: tg, stroke: K.text, dash: '5 5', width: 1.8, z: 6 });
+    };
+    const run = async (X) => {
+      const other = X === 'A' ? 'B' : 'A';
+      const truth = PZ.signs(X), both = PZ.trueCount(X) === 2;
+      const gone = imagined; imagined = [...occupant('lady', X), ...occupant('tiger', other)];
+      const anims = [swing('A', 1), swing('B', 1)];
+      if (gone.length) anims.push(FadeOut(gone, { runTime: 0.35 }));
+      await ctx.play(AnimGroup(anims));
+      const ins = [FadeIn(imagined, { runTime: 0.5 }), g.lamps.A.set(truth.A), g.lamps.B.set(truth.B)];
+      const show = both ? g.verdict.both : g.verdict.one, hideV = both ? g.verdict.one : g.verdict.both;
+      ins.push(Transform(hideV, { opacity: 0 }, { runTime: 0.35 }), Transform(show, { opacity: 1 }, { runTime: 0.5 }));
+      await ctx.play(AnimGroup(ins));
+    };
+    for (const X of ROOMS) { d.hits[X].set({ hit: 'all' }); d.hits[X].el.setAttribute('tabindex', 0); d.hits[X].el.style.cursor = 'pointer'; d.hits[X].el.setAttribute('aria-label', `imagine the lady in door ${X}`); }
+    const tell = () => {
+      try {
+        if (st.tried.length >= 2) ctx.say('Lady in A makes both signs true, which breaks the rule. Lady in B makes exactly one true. Only B fits.', 'Only door B fits the rule.');
+      } catch (e) { /* the beat changed */ }
+    };
+    let queue = Promise.resolve();
+    const go = (X) => {
+      queue = queue.then(async () => {
+        if (!st.tried.includes(X)) st.tried.push(X);
+        st.cur = X;
+        tell();
+        ctx.poke();
+        await run(X);
+        ctx.poke();
+      }).catch(() => { /* the beat changed under the animation */ });
+    };
+    if (!ctx.rebuilding) for (const X of ROOMS) d.hits[X].el.addEventListener('click', () => go(X));
+    if (st.cur && !ctx.rebuilding) { await run(st.cur); tell(); }
+    await ctx.explore({ done: () => st.tried.length >= 2, progress: () => st.tried.length });
+    // one press does it all: leaving the explore moves straight on to the next beat (a replay must not do this)
+    if (ctx.rebuilding) return;
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ---------------------------------------------------------------- the chains
+  const CH = {
+    s1: { id: 's1', text: 'Suppose the lady is not in room B.', color: K.suppose },
+    s2: { id: 's2', text: 'Then she is in room A.' },
+    s3: { id: 's3', text: 'Then both signs are true.' },
+    bad: { id: 'bad', text: 'This contradicts the rule: one sign is false.', plain: true, zig: true },
+    s5: { id: 's5', text: 'So the lady is in room B.', color: K.b },
+  };
+  const chainSize = (ctx) => (ctx.narrow ? 15 : 17);
+
+  // 6 ------------------------------------------------------------------
+  beat('suppose', {
+    learn: 'As a proof: suppose she isn’t in B. Then she’s in A, and both signs are true. That contradicts the rule. So she’s in B.',
+    teach: 'The proof, written out.',
+    ask: 'Where does the proof start?',
+    answer: 'With the opposite of what it wants to prove.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const ch = (S.chain = LG.chain(ctx.scene, [CH.s1, CH.s2, CH.s3], { layout: 'column', place: 'center', size: chainSize(ctx) }));
+    await ctx.play(ch.show());
+    await ctx.wait(0.3);
+    await ctx.play(ch.contradiction('s3', CH.bad.text));
+    await ctx.wait(0.3);
+    await ctx.play(ch.strike('s1'));
+    await ctx.play(ch.append(CH.s5));
+  });
+
+  // 7 ------------------------------------------------------------------
+  // a row of boxes joined by arrows (one arrow may be a zigzag); items: [{ parts: [[text, color], ...], zig?: true }]
+  function flow(ctx, items, y, o = {}) {
+    const ui = ctx.uiScale, A = area(ctx);
+    let size = o.size ?? (ctx.narrow ? 17 : 24), pad, gap, boxes, total;
+    for (let tries = 0; tries < 12; tries++) {
+      const px = size * ui;
+      pad = Math.max(5, px * 0.45); gap = Math.max(18 * ui, px * 1.1);
+      const sg = px * 0.3; // a space between the words of one box
+      boxes = items.map((it) => { const ws = it.parts.map(([s]) => W.measure(s, { size: px }).w); return { ws, sg, w: ws.reduce((a, b) => a + b, 0) + sg * (ws.length - 1) + 2 * pad, h: px * 1.25 + 2 * pad }; });
+      total = boxes.reduce((a, b) => a + b.w, 0) + gap * (items.length - 1);
+      if (total <= A.w || size <= 9) break;
+      size -= 0.5;
+    }
+    const mobs = { boxes: [], texts: [], arrows: [], words: [] }, px = size * ui;
+    let x = A.cx - total / 2;
+    const H = Math.max(...boxes.map((b) => b.h));
+    boxes.forEach((b, i) => {
+      const x0 = x, x1 = x + b.w, cy = y + H / 2;
+      mobs.boxes.push(hbox(x0, y, x1, y + H, { stroke: K.muted, width: 1.5 }));
+      let tx = x0 + pad;
+      items[i].parts.forEach(([s, c], k) => { if (k) tx += b.sg; const t = Text(s, { space: 'hud', at: [tx + b.ws[k] / 2, cy], size, color: c, z: 30 }); mobs.texts.push(t); mobs.words.push(t); tx += b.ws[k]; });
+      if (i < items.length - 1) {
+        const ax0 = x1 + 3 * ui, ax1 = x1 + gap - 3 * ui;
+        if (items[i + 1].zig) mobs.arrows.push(zig(ax0, ax1, cy, ctx, { teeth: 3 }));
+        else {
+          const h = 6 * ui;
+          mobs.arrows.push(new PathMob([[ax0, cy], [ax1, cy], [ax1 - h, cy - h * 0.7], [ax1, cy], [ax1 - h, cy + h * 0.7]], { space: 'hud', stroke: K.muted, width: 1.8, z: 31 }));
+        }
+      }
+      x = x1 + gap;
+    });
+    mobs.H = H; mobs.size = size;
+    mobs.all = live([mobs.boxes, mobs.texts, mobs.arrows]);
+    mobs.show = () => LaggedStart(boxes.map((b, i) => AnimGroup([Create(mobs.boxes[i], { runTime: 0.5 }), Write(items[i].parts.map((_, k) => mobs.texts[boxesTextIndex(boxes, i) + k]), { runTime: 0.5 }), ...(mobs.arrows[i] ? [Create(mobs.arrows[i], { runTime: 0.5 })] : [])])), { lagRatio: 0.4 });
+    function boxesTextIndex(bs, i) { let n = 0; for (let k = 0; k < i; k++) n += items[k].parts.length; return n; }
+    return mobs;
+  }
+  const tg = (s) => [s, K.a], gd = (s) => [s, K.b], wt = (s) => [s, K.text], sp = (s) => [s, K.suppose];
+
+  // the same boxes stacked in a column (a phone): returns the mobs and the width
+  function flowCol(ctx, items, cx, y, size) {
+    const ui = ctx.uiScale, px = size * ui, pad = Math.max(5, px * 0.45), gap = Math.max(22 * ui, px * 1.2), sg = px * 0.3;
+    const boxes = items.map((it) => { const ws = it.parts.map(([s]) => W.measure(s, { size: px }).w); return { ws, w: ws.reduce((a, b) => a + b, 0) + sg * (ws.length - 1) + 2 * pad, h: px * 1.25 + 2 * pad }; });
+    const W_ = Math.max(...boxes.map((b) => b.w));
+    const out = { boxes: [], texts: [], arrows: [], words: [], w: W_ };
+    let yy = y;
+    boxes.forEach((b, i) => {
+      out.boxes.push(hbox(cx - b.w / 2, yy, cx + b.w / 2, yy + b.h, { stroke: K.muted, width: 1.5 }));
+      let tx = cx - (b.w - 2 * pad) / 2;
+      items[i].parts.forEach(([s, c], k) => { if (k) tx += sg; const t = Text(s, { space: 'hud', at: [tx + b.ws[k] / 2, yy + b.h / 2], size, color: c, z: 30 }); out.texts.push(t); out.words.push(t); tx += b.ws[k]; });
+      if (i < items.length - 1) {
+        const ay0 = yy + b.h + 3 * ui, ay1 = yy + b.h + gap - 3 * ui, h = 6 * ui;
+        if (items[i + 1].zig) out.arrows.push(new PathMob(FG.zigPts(ay0, ay1, cx, 5 * ui, 3).map(([a, bb]) => [bb, a]), { space: 'hud', stroke: K.text, width: 2, z: 31 }));
+        else out.arrows.push(new PathMob([[cx, ay0], [cx, ay1], [cx - h * 0.7, ay1 - h], [cx, ay1], [cx + h * 0.7, ay1 - h]], { space: 'hud', stroke: K.muted, width: 1.8, z: 31 }));
+      }
+      yy += b.h + gap;
+    });
+    out.H = yy - gap - y;
+    let n0 = 0;
+    out.show = () => LaggedStart(boxes.map((b, i) => { const k0 = n0; n0 += items[i].parts.length; return AnimGroup([Create(out.boxes[i], { runTime: 0.5 }), Write(out.texts.slice(k0, k0 + items[i].parts.length), { runTime: 0.5 }), ...(out.arrows[i] ? [Create(out.arrows[i], { runTime: 0.5 })] : [])]); }), { lagRatio: 0.4 });
+    return out;
+  }
+
+  beat('pattern', {
+    learn: 'A direct proof chains from a to b. An indirect one supposes not b and reaches a contradiction. So b holds.',
+    teach: 'Direct and indirect, side by side.',
+    ask: 'What does an indirect proof assume first?',
+    answer: 'The opposite of the conclusion it wants to prove.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const A = area(ctx), ui = ctx.uiScale, n = ctx.narrow;
+    const direct = [{ parts: [tg('a')] }, { parts: [wt('…')] }, { parts: [gd('b')] }];
+    const indirect = [{ parts: [sp('not b')] }, { parts: [wt('…')] }, { parts: [wt('contradiction with'), tg('a')], zig: true }, { parts: [wt('so'), gd('b')] }];
+    if (n) {
+      // two columns side by side: direct on the left, indirect on the right
+      const size = 17, probe = flowCol(ctx, indirect, 0, 0, size), probeD = flowCol(ctx, direct, 0, 0, size);
+      const gapC = 26 * ui, total = probeD.w + gapC + probe.w;
+      const xd = A.cx - total / 2 + probeD.w / 2, xi = A.cx - total / 2 + probeD.w + gapC + probe.w / 2;
+      const y0 = A.y0 + 30 * ui + Math.max(0, (A.y1 - A.y0 - probe.H - 50 * ui) / 2);
+      const cap = (s, x) => hud(s, [x, y0 - 16 * ui], { size: 15, color: K.muted });
+      const cols = [{ title: cap('direct proof', xd), row: flowCol(ctx, direct, xd, y0 + 4 * ui, size) }, { title: cap('indirect proof', xi), row: flowCol(ctx, indirect, xi, y0 + 4 * ui, size) }];
+      S.pat = cols;
+    } else {
+      const lab = (s, y) => hud(s, [A.cx, y], { size: 18, color: K.muted });
+      const mk = (title, items, y) => ({ title: lab(title, y), row: flow(ctx, items, y + 22 * ui) });
+      const rowH = 96 * ui;
+      const y1 = A.y0 + 14 * ui + (A.y1 - A.y0 - 2 * rowH) / 2;
+      S.pat = [mk('direct proof', direct, y1), mk('indirect proof', indirect, y1 + rowH + 18 * ui)];
+    }
+    for (const p of S.pat) await ctx.play(AnimGroup([Write(p.title, { runTime: 0.5 }), p.row.show()]));
+    await ctx.wait(0.2);
+    await ctx.play(Indicate(S.pat[1].row.words[0], { scale: 1.3, runTime: 0.9 }));
+  });
+
+  // ---------------------------------------------------------------- the bridge hand
+  const BR = { region: [-4.7, -3.4, 4.7, 4.05], cols: [-3.6, -1.2, 1.2, 3.6], slotY: [2.55, 1.65, 0.75], pivot: [0, -2.7], cardW: 1.5, cardH: 2.7, spread: 0.85 };
+  const SUITS = ['spade', 'heart', 'diamond', 'club'];
+  const BRIDGE_LINES = ['Suppose no suit has more than three cards.', '13 cards, but only 12 places.', 'So some suit has more than three cards.'];
+  const stackH = (ctx, lines, width) => lines.reduce((a, s) => a + measure(ctx, s, fs(ctx), width).h, 0) + 8 * ctx.uiScale * (lines.length - 1);
+
+  beat('bridge', {
+    learn: 'A bridge hand is 13 cards from four suits. Must some suit have more than three cards? Tap your answer.',
+    teach: 'Tap: must one suit have four or more?',
+    ask: 'Prove it indirectly.',
+    answer: 'Suppose no suit has more than three cards. Then the hand has at most 4 × 3 = 12 cards, contradicting the fact that it has 13. So some suit has more than three.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'yes', text: 'Yes, always.' }, { id: 'maybe', text: 'Not necessarily.' }], { size: n ? 15 : 17 }));
+    const wide = Math.min(A.w, 700 * ui);
+    const top = Math.ceil(stackH(ctx, BRIDGE_LINES, wide) + 12 * ui);
+    ctx.frameNow(BR.region, { insets: Object.assign({ top: 0 }, w.inset()), pad: 6 });
+    // the hand: 13 cards fanned about a point under the middle, then the four suits above four empty columns
+    const hand = Array.from({ length: PZ.BRIDGE.cards }, (_, i) => {
+      const ang = (i / (PZ.BRIDGE.cards - 1) - 0.5) * 2 * BR.spread * -1;
+      return FG.poly(FG.cardPts(BR.pivot, BR.cardW, BR.cardH, ang), { closed: true, stroke: K.text, width: 2, z: 5 + i, fill: '#000000', join: 'miter' });
+    });
+    const suits = SUITS.map((s, k) => art(FG.ART[s], { at: [BR.cols[k], 3.55], h: 0.95, w: 0.95, width: 2 }));
+    S.hand = hand;
+    await ctx.play(LaggedStart(hand.map((c) => Create(c, { runTime: 0.5 })), { lagRatio: 0.12 }));
+    await ctx.play(LaggedStart(suits.map((s) => Create(s, { runTime: 0.6 })), { lagRatio: 0.25 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'yes' });
+    ctx.say(pick === 'yes' ? 'Yes. Suppose not: then each suit has at most three, 12 cards at most. But the hand has 13. Contradiction.'
+      : 'Try to avoid it: at most three per suit is 12 cards at most. The 13th has nowhere to go. So some suit must have four.', 'Suppose not: 13 cards, 12 places.');
+    await ctx.play(w.reveal('yes'));
+    // room for the three lines of the proof, then the lines one at a time
+    await ctx.play(ctx.frame(BR.region, { insets: Object.assign({ top }, w.inset()), pad: 6, runTime: 0.8 }));
+    const yTop = A.y0 + 2;
+    const lineMobs = [];
+    let y = yTop;
+    const mkLine = (s, color) => { const h = measure(ctx, s, fs(ctx), wide).h; const m = hud(s, [A.cx, y + h / 2], { width: wide, size: fs(ctx), color }); lineMobs.push(m); y += h + 8 * ui; return m; };
+    const l1 = mkLine(BRIDGE_LINES[0], K.suppose), l2 = mkLine(BRIDGE_LINES[1], K.text), l3 = mkLine(BRIDGE_LINES[2], K.b);
+    const zy = l2.at[1], zw = 30 * ui;
+    const zg = zig(A.cx - W.measure(BRIDGE_LINES[1], { size: fs(ctx) * ui }).w / 2 - zw - 10 * ui, A.cx - W.measure(BRIDGE_LINES[1], { size: fs(ctx) * ui }).w / 2 - 10 * ui, zy, ctx);
+    await ctx.play(Write(l1, { runTime: 1.4 }));
+    // 12 places: three slots under each suit
+    const slots = [];
+    BR.cols.forEach((x, c) => BR.slotY.forEach((yy) => slots.push(FG.poly(FG.rectPts(x - 0.6, yy - 0.37, x + 0.6, yy + 0.37), { closed: true, stroke: K.muted, width: 1.5, dash: '4 4', z: 2 }))));
+    await ctx.play(LaggedStart(slots.map((s) => Create(s, { runTime: 0.35 })), { lagRatio: 0.06 }));
+    // deal 12 cards in; the 13th has nowhere to go
+    const moves = [];
+    for (let i = 0; i < 12; i++) {
+      const c = Math.floor(i / 3), r = i % 3;
+      moves.push(Transform(hand[i], { pts: FG.cardPts([BR.cols[c], BR.slotY[r] - 0.35], 1.0, 0.7, 0) }, { runTime: 0.55 }));
+    }
+    await ctx.play(LaggedStart(moves, { lagRatio: 0.22 }));
+    const left = hand[12];
+    await ctx.play(Transform(left, { pts: FG.cardPts([0, -2.45], 1.1, 1.6, 0) }, { runTime: 0.7 }));
+    await ctx.play(shake(left, 8, 0.8));
+    await ctx.play(AnimGroup([Write(l2, { runTime: 1 }), Create(zg, { runTime: 0.8 })]));
+    await ctx.play(Write(l3, { runTime: 1.2 }));
+    S.bridgeMobs = live([hand, slots, suits, lineMobs, zg]);
+  });
+
+  // 9 ------------------------------------------------------------------
+  beat('confess', {
+    learn: 'I have to confess: indirect proof once felt like cheating. Assume what you don’t believe? If it leads to the impossible, it’s false.',
+    teach: 'Why supposing the opposite is fair.',
+    ask: 'Why is it fair to assume something we believe is false?',
+    answer: 'We only assume it to show it leads to a contradiction; that proves it false, which proves the conclusion.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const ch = (S.chain = LG.chain(ctx.scene, [CH.s1, CH.s2, CH.s3, CH.bad, CH.s5], { layout: 'column', place: 'center', size: chainSize(ctx) }));
+    await ctx.play(ch.show());
+    await ctx.wait(0.3);
+    // the periwinkle supposition glows, then is struck out
+    const r = ch.box('s1'), pad = 5 * ctx.uiScale;
+    const glow = hbox(r.x - pad, r.y - pad, r.x + r.w + pad, r.y + r.h + pad, { stroke: K.suppose, width: 3.5, z: 33 });
+    await ctx.play(Create(glow, { runTime: 0.7 }));
+    await ctx.play(Indicate(glow, { scale: 1.06, runTime: 0.9 }));
+    await ctx.play(ch.strike('s1'));
+    await ctx.play(FadeOut(glow, { runTime: 0.6 }));
+  });
+
+  // 10 -----------------------------------------------------------------
+  const TAILOR = [['If ', K.text], ['a tailor wants a coat to last', K.a], [', ', K.text], ['he makes the pants first', K.b], ['.', K.text]];
+  const TL = { region: [-5.6, -0.3, 5.6, 3.5] }, TL_NARROW = { region: [-4.2, -0.3, 4.2, 3.5] };
+  beat('assume', {
+    learn: 'To prove this indirectly, what do you suppose first? Tap the opening line.',
+    teach: 'Tap the opening supposition.',
+    ask: 'What is the supposition?',
+    answer: 'Suppose the tailor does not make the pants first. (The joke: if the pants come first, the coat is made last.)',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const w = (S.opts = W.options(ctx.scene, [
+      { id: 'not-want', text: 'Suppose the tailor doesn’t want the coat to last.' },
+      { id: 'not-pants', text: 'Suppose the tailor doesn’t make the pants first.' },
+    ], { size: n ? 15 : 17 }));
+    const width = Math.min(A.w, 760 * ui);
+    const th = rich(ctx, TAILOR, [A.cx, A.y0 + 2], { width, size: n ? 15 : 18 });
+    const SUP = [['Suppose the tailor does not make the pants first.', K.suppose]], KEEP = [['The tailor still wants the coat to last.', K.a]];
+    const h2 = heightRich(ctx, SUP, { width, size: n ? 15 : 18 }), h3 = heightRich(ctx, KEEP, { width, size: n ? 15 : 18 });
+    const gap = 6 * ui;
+    const top1 = Math.ceil(th.h + 14 * ui), top2 = Math.ceil(th.h + h2 + h3 + 2 * gap + 18 * ui);
+    const TR = (n ? TL_NARROW : TL).region;
+    ctx.frameNow(TR, { insets: Object.assign({ top: top1 }, w.inset()), pad: 8 });
+    const dxT = n ? 2.7 : 3.4;
+    const tailor = art(FG.ART.tailor, { at: [-dxT, 1.6], h: 3.4 }), coat = art(FG.ART.coat, { at: [0, 1.55], h: 2.8 }), pants = art(FG.ART.pants, { at: [dxT, 1.5], h: 2.7, w: 2.2 });
+    await ctx.play(th.show());
+    await ctx.play(LaggedStart([Create(tailor, { runTime: 1 }), Create(coat, { runTime: 0.9 }), Create(pants, { runTime: 0.9 })], { lagRatio: 0.3 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'not-pants' });
+    ctx.say(pick === 'not-pants' ? 'Yes. Suppose the opposite of the conclusion. The hypothesis stays: he still wants the coat to last.'
+      : 'That denies the hypothesis. An indirect proof keeps the hypothesis and supposes the opposite of the conclusion.', 'Suppose the conclusion is false.');
+    await ctx.play(w.reveal('not-pants'));
+    const sup = rich(ctx, SUP, [A.cx, A.y0 + 2 + th.h + gap + 4 * ui], { width, size: n ? 15 : 18 });
+    const keep = rich(ctx, KEEP, [A.cx, A.y0 + 2 + th.h + gap + 4 * ui + h2 + gap], { width, size: n ? 15 : 18 });
+    await ctx.play(ctx.frame(TR, { insets: Object.assign({ top: top2 }, w.inset()), pad: 8, runTime: 0.8 }));
+    await ctx.play(sup.show());
+    await ctx.play(AnimGroup([Indicate(th.tokens.filter((t) => t.color === K.b).map((t) => t.mob), { scale: 1.25, runTime: 1 })]));
+    await ctx.play(keep.show());
+  });
+
+  // ---------------------------------------------------------------- the football game
+  const G = PZ.GAME;
+  const STRIP_TO = 14;
+  function footLayout(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const fsz = n ? Math.min(16, A.w / (14.8 * ui)) : 19;
+    const unit = fsz * ui;
+    const cw = [5.6 * unit, 4.2 * unit, 4.8 * unit];
+    const bw = cw[0] + cw[1] + cw[2], rh = 1.9 * unit;
+    const wide = !n;
+    // wide: the scoreboard starts in the middle and slides left when the working appears on its right
+    const gapC = 40 * ui, rw = wide ? Math.max(200 * ui, Math.min(470 * ui, A.w - bw - gapC)) : Math.min(A.w, 460 * ui);
+    const xFinal = wide ? A.cx - (bw + gapC + rw) / 2 : A.cx - bw / 2;
+    const x0 = wide ? A.cx - bw / 2 : xFinal;
+    const y0 = A.y0 + 6 * ui;
+    const L = { fsz, unit, cw, bw, rh, wide, x0, y0, dx: xFinal - x0 };
+    L.rows = { head: y0 + rh / 2, half: y0 + rh * 1.5, fin: y0 + rh * 2.5 };
+    L.boardBottom = y0 + rh * 3;
+    L.colX = [x0 + cw[0] / 2, x0 + cw[0] + cw[1] / 2, x0 + cw[0] + cw[1] + cw[2] / 2];
+    L.noteTop = L.boardBottom + 10 * ui;
+    L.noteW = wide ? bw + 10 * ui : Math.min(A.w, 420 * ui);
+    L.noteX = x0 + bw / 2;
+    L.noteH = measure(ctx, NOTE, fsz - 1, L.noteW).h;
+    L.rx0 = wide ? xFinal + bw + gapC : A.x0; L.rw = rw; L.rcx = L.rx0 + (wide ? rw / 2 : A.w / 2);
+    L.rtop = wide ? y0 : L.noteTop + L.noteH + 16 * ui;
+    return L;
+  }
+  const NOTE = 'Second half: points come only 6 or 7 at a time.';
+  const FOOT = ['Suppose the Bears scored 18.', '7 + 11 = 18, but 11 can’t be made.', 'So the Packers scored 18.'];
+
+  beat('your-turn', {
+    learn: 'Your turn. The Bears lead the Packers 7–6 at half-time. After that, points come 6 or 7 at a time. It ends 18 to 13. Who won?',
+    teach: 'Your turn: who won?',
+    ask: 'Who won, and how do you know?',
+    answer: 'The Packers. Suppose the Bears scored 18; then they scored 11 in the second half, which no combination of 6s and 7s gives. So the Bears scored 13 (7 + 6) and the Packers 18 (6 + 6 + 6).',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale;
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'bears', text: 'The Bears.' }, { id: 'packers', text: 'The Packers.' }], { size: n ? 15 : 17, markWrong: true }));
+    const L = footLayout(ctx);
+    const T = (s, at, o = {}) => hud(s, at, Object.assign({ size: L.fsz }, o));
+    // the scoreboard
+    const frame = hbox(L.x0, L.y0, L.x0 + L.bw, L.y0 + L.rh * 3, { stroke: K.text, width: 1.8 });
+    const hl = [hline([L.x0, L.y0 + L.rh], [L.x0 + L.bw, L.y0 + L.rh]), hline([L.x0, L.y0 + L.rh * 2], [L.x0 + L.bw, L.y0 + L.rh * 2]),
+      hline([L.x0 + L.cw[0], L.y0], [L.x0 + L.cw[0], L.y0 + L.rh * 3]), hline([L.x0 + L.cw[0] + L.cw[1], L.y0], [L.x0 + L.cw[0] + L.cw[1], L.y0 + L.rh * 3])];
+    const head = [T('Bears', [L.colX[1], L.rows.head]), T('Packers', [L.colX[2], L.rows.head])];
+    const half = [T('Half-time', [L.x0 + L.cw[0] / 2, L.rows.half], { color: K.muted }), T(String(G.half.bears), [L.colX[1], L.rows.half]), T(String(G.half.packers), [L.colX[2], L.rows.half])];
+    const finLab = T('Final', [L.x0 + L.cw[0] / 2, L.rows.fin], { color: K.muted });
+    const finBoth = T(`${G.final[0]} to ${G.final[1]}`, [(L.colX[1] + L.colX[2]) / 2, L.rows.fin]);
+    const note = hud(NOTE, [L.noteX, L.noteTop + L.noteH / 2], { width: L.noteW, size: L.fsz - 1, color: K.muted });
+    S.board = { frame, hl, head, half, finLab, finBoth, note };
+    await ctx.play(AnimGroup([Create(frame, { runTime: 0.8 }), Create(hl, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart([Write(head, { runTime: 0.5 }), Write(half, { runTime: 0.7 }), Write(note, { runTime: 1.1 })], { lagRatio: 0.35 }));
+    await ctx.play(AnimGroup([Write(finLab, { runTime: 0.5 }), Write(finBoth, { runTime: 0.9 })]));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'packers' });
+    ctx.say(pick === 'packers' ? 'Right. Suppose the Bears had 18: they’d need 11 more, and 6s and 7s can’t make 11. So the Packers won, 18 to 13.'
+      : 'The half-time lead tempts you. But Bears 18 needs 11 more points, and 6s and 7s can’t make 11. The Packers won.', 'Bears 18 is impossible.');
+    await ctx.play(w.reveal('packers'));
+    // the scoreboard slides left, then: the supposition, the strip of what 6s and 7s can make, the contradiction, the conclusion
+    if (L.dx) await ctx.play(Shift(live([frame, hl, head, half, finLab, finBoth, note]), [L.dx, 0], { runTime: 0.9 }));
+    const rw = L.rw;
+    let y = L.rtop;
+    const cx = L.rcx;
+    const h1 = measure(ctx, FOOT[0], L.fsz, rw).h;
+    const l1 = hud(FOOT[0], [cx, y + h1 / 2], { width: rw, size: L.fsz, color: K.suppose });
+    y += h1 + 10 * ui;
+    // the strip: dots at 0 .. 14, filled when 6s and 7s can make that many points
+    const step = Math.min(30 * ui, rw / (STRIP_TO + 1)), sx0 = cx - step * STRIP_TO / 2;
+    const dotR = Math.min(5 * ui, step * 0.28), numSize = Math.max(9, Math.min(14, 0.7 * step / ui));
+    const lab = hud('points you can score in the second half', [cx, y + 8 * ui], { size: L.fsz - 2, color: K.muted, width: rw });
+    const labH = measure(ctx, 'points you can score in the second half', L.fsz - 2, rw).h;
+    y += labH + 6 * ui;
+    const sy = y + dotR + 2 * ui;
+    const base = hline([sx0 - step * 0.4, sy], [sx0 + step * (STRIP_TO + 0.4), sy], { stroke: K.faint, width: 1.5 });
+    const dots = [], nums = [];
+    for (let v = 0; v <= STRIP_TO; v++) {
+      const ok = PZ.makeable(v), need = v === 11;
+      const x = sx0 + v * step;
+      dots.push(new E.Dot([x, sy], { space: 'hud', r: need ? dotR * 1.25 : dotR, style: ok ? { fill: K.text, stroke: 'none', width: 0 } : { fill: 'none', stroke: need ? K.suppose : K.muted, width: need ? 2.2 : 1.5, dash: need ? '3 3' : null }, z: 31 }));
+      nums.push(Text(String(v), { space: 'hud', at: [x, sy + dotR + 12 * ui], size: numSize, color: ok ? K.text : (need ? K.suppose : K.muted), z: 31 }));
+    }
+    y = sy + dotR + 12 * ui + numSize * ui * 0.7 + 12 * ui;
+    const h2 = measure(ctx, FOOT[1], L.fsz, rw - 44 * ui).h;
+    const tw = W.measure(FOOT[1], { size: L.fsz * ui }).w;
+    const l2 = hud(FOOT[1], [cx + 20 * ui, y + h2 / 2], { width: rw - 44 * ui, size: L.fsz });
+    const lw = Math.min(tw, rw - 44 * ui);
+    const zg = zig(cx + 20 * ui - lw / 2 - 40 * ui, cx + 20 * ui - lw / 2 - 8 * ui, y + h2 / 2, ctx, { teeth: 3 });
+    y += h2 + 10 * ui;
+    const h3 = measure(ctx, FOOT[2], L.fsz, rw).h;
+    const l3 = hud(FOOT[2], [cx, y + h3 / 2], { width: rw, size: L.fsz, color: K.b });
+    await ctx.play(Write(l1, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([Create(base, { runTime: 0.5 }), Write(lab, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart([...dots.map((d) => FadeIn(d, { runTime: 0.3 })), ...nums.map((t) => FadeIn(t, { runTime: 0.3 }))], { lagRatio: 0.04 }));
+    await ctx.play(AnimGroup([Indicate(nums[11], { scale: 1.5, runTime: 0.9 }), Write(l2, { runTime: 1.2 }), Create(zg, { runTime: 0.8 })]));
+    await ctx.play(Write(l3, { runTime: 1 }));
+    // the scoreboard fills in: Bears 13, Packers 18, in the truth color
+    const f1 = T(String(G.final[1]), [L.colX[1] + L.dx, L.rows.fin], { color: K.truth }), f2 = T(String(G.final[0]), [L.colX[2] + L.dx, L.rows.fin], { color: K.truth });
+    await ctx.play(FadeOut(finBoth, { runTime: 0.4 }));
+    await ctx.play(LaggedStart([Write(f1, { runTime: 0.5 }), Write(f2, { runTime: 0.5 })], { lagRatio: 0.4 }));
+  });
+
+  // 12 -----------------------------------------------------------------
+  beat('resolve', {
+    learn: 'Back to the doors. He opens B, and there’s the lady. Sign A lied and sign B told the truth, just as the proof said.',
+    teach: 'Door B: the lady.',
+    ask: 'Did he need to see behind the doors to know?',
+    answer: 'No. The proof settled it before any door opened.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    S.geo = geoFor(ctx);
+    const G = S.geo, d = (S.d = buildDoors(G));
+    const L = (S.L = doorLayout(ctx));
+    frameDoors(ctx, L);
+    const truth = PZ.signs('B');
+    const g = (S.sg = buildSigns(ctx, L, [true, true]));
+    // the learner's door keeps its yellow frame, the right door gets a blue one just outside
+    const pick = S.pick || 'B';
+    d.frames[pick].set({ stroke: K.guess, width: 2.6 });
+    const bl = G.DOOR.B;
+    const blue = FG.poly(FG.archPts(bl.cx, bl.w + 0.36, bl.h + 0.18), { stroke: K.truth, width: 2.6, z: 5 });
+    const check = pick === 'B' ? W.mark([bl.cx + bl.w / 2 + 0.35, bl.h + 0.15], true, { dx: 6, dy: -6, mobOpts: { z: 53 } }) : null;
+    const lh = bl.h * 0.78;
+    const lady = art(FG.ART.lady, { at: [bl.cx, lh / 2 + 0.05], h: lh, w: lh * 0.66, z: 6 });
+    await ctx.play(LaggedStart([Create(d.ground, { runTime: 0.4 }), Create(d.wall, { runTime: 0.7 }), Create(ROOMS.map((X) => d.frames[X]), { runTime: 0.5 }),
+      Create(ROOMS.map((X) => d.leaves[X]), { runTime: 0.5 }), Write(ROOMS.map((X) => d.letters[X]), { runTime: 0.4 }), Create(d.man, { runTime: 0.6 })], { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart([Write(g.rule, { runTime: 0.6 }), Create([g.frames.A, g.frames.B], { runTime: 0.5 }), Write([g.texts.A, g.texts.B], { runTime: 0.9 }), FadeIn(ROOMS.map((X) => g.lamps[X]), { runTime: 0.4 })], { lagRatio: 0.2 }));
+    await ctx.wait(0.2);
+    await ctx.play(swing('B', 1, 0.9));
+    await ctx.play(Create(lady, { runTime: 0.7 }));
+    await ctx.play(Shift(lady, [bl.w * 0.75, 0], { runTime: 1.2 }));
+    await ctx.play(AnimGroup([g.lamps.A.set(truth.A), g.lamps.B.set(truth.B), Transform(g.verdict.one, { opacity: 1 }, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([Create(blue, { runTime: 0.8 }), ...(check ? [FadeIn(check, { runTime: 0.5 })] : [])]));
+  });
+
+  // 13 -----------------------------------------------------------------
+  beat('teaser', {
+    learn: 'Next: an Italian dictionary sends you from one word to another and back again. Can a dictionary define every word?',
+    teach: 'Next: A Deductive System.',
+    ask: 'Can every word be defined using other words?',
+    answer: 'Not without going in circles; the next lesson shows how geometry avoids it.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const fsz = n ? 16 : 24;
+    const pw = Math.min(310 * ui, (A.w - 12 * ui) / 2), ph = (n ? 200 : 170) * ui;
+    const cy = A.y0 + (A.y1 - A.y0) / 2 - 10 * ui, x0 = A.cx - pw - 4 * ui, x1 = A.cx + pw + 4 * ui, y0 = cy - ph / 2, y1 = cy + ph / 2;
+    // an open book: two pages meeting at a spine
+    const left = new PathMob([[A.cx - 4 * ui, y0], [x0 + 14 * ui, y0 + 6 * ui], [x0, y0 + 14 * ui], [x0, y1], [x0 + 14 * ui, y1 - 8 * ui], [A.cx - 4 * ui, y1 - 2 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
+    const right = new PathMob([[A.cx + 4 * ui, y0], [x1 - 14 * ui, y0 + 6 * ui], [x1, y0 + 14 * ui], [x1, y1], [x1 - 14 * ui, y1 - 8 * ui], [A.cx + 4 * ui, y1 - 2 * ui]], { space: 'hud', closed: true, stroke: K.text, width: 2, z: 20 });
+    const lx = A.cx - pw / 2 - 2 * ui, rx = A.cx + pw / 2 + 2 * ui;
+    const t = (s, x, y, c) => Text(s, { space: 'hud', at: [x, y], size: fsz, color: c || K.text, z: 30 });
+    const dy = ph * 0.2;
+    const hw = t('sorprendere', lx, cy - dy), hd = t('meravigliare', lx, cy + dy, K.muted);
+    const hw2 = t('meravigliare', rx, cy - dy), hd2 = t('sorprendere', rx, cy + dy, K.muted);
+    const wdef = W.measure('meravigliare', { size: fsz * ui }).w;
+    const rule = [hline([lx - pw * 0.32, cy], [lx + pw * 0.32, cy], { stroke: K.faint }), hline([rx - pw * 0.32, cy], [rx + pw * 0.32, cy], { stroke: K.faint })];
+    // two arrows: the meaning on the left points to the headword on the right, and the right's back to the left's
+    const curve = (a, b, bend) => {
+      const pts = [];
+      for (let k = 0; k <= 16; k++) { const u = k / 16, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + bend; pts.push([(1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * mx + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * my + u * u * b[1]]); }
+      const e = pts[pts.length - 1], p = pts[pts.length - 2], ang = Math.atan2(e[1] - p[1], e[0] - p[0]), hh = 8 * ui;
+      pts.push([e[0] - hh * Math.cos(ang - 0.5), e[1] - hh * Math.sin(ang - 0.5)], e, [e[0] - hh * Math.cos(ang + 0.5), e[1] - hh * Math.sin(ang + 0.5)]);
+      return new PathMob(pts, { space: 'hud', stroke: K.text, width: 2.2, z: 31 });
+    };
+    const a1 = curve([lx + wdef / 2 + 6 * ui, cy + dy - 4 * ui], [rx - wdef / 2 - 8 * ui, cy - dy - 2 * ui], -ph * (n ? 0.4 : 0.34));
+    const a2 = curve([rx - wdef / 2 - 6 * ui, cy + dy + 6 * ui], [lx + wdef / 2 + 8 * ui, cy + dy + 6 * ui], ph * (n ? 0.36 : 0.3));
+    await ctx.play(LaggedStart([Create([left, right], { runTime: 1 }), Write([hw, hw2], { runTime: 0.7 }), Create(rule, { runTime: 0.4 }), Write([hd, hd2], { runTime: 0.7 })], { lagRatio: 0.35 }));
+    await ctx.play(Create(a1, { runTime: 0.9 }));
+    await ctx.play(Create(a2, { runTime: 0.9 }));
+  });
+
+  root.LESSON = { title: 'Indirect Proof', beats };
+})(window);
