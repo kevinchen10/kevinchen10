@@ -142,7 +142,7 @@
     const [p, q] = G.clipLine(A, B, box);
     S.ln = Line(p, q, { stroke: K.muted, width: 2, z: 8 });
     const heads = [W.chevron(q, [1, 0], { stroke: K.muted, width: 2, z: 8 }), W.chevron(p, [-1, 0], { stroke: K.muted, width: 2, z: 8 })];
-    S.lnLab = new Label('\\overleftrightarrow{AB}', { at: [q[0] - (ctx.narrow ? 1.5 : 1.2), A[1]], dy: -40 * ui, size: ctx.narrow ? 20 : 24, color: K.muted, z: 30 });
+    S.lnLab = new Label('\\overleftrightarrow{AB}', { at: ctx.narrow ? [p[0] + 0.9, A[1]] : [q[0] - 1.2, A[1]], dy: (ctx.narrow ? 34 : -40) * ui, size: ctx.narrow ? 20 : 24, color: K.muted, z: 30 });
     S.segLab = new Label('\\overline{AB}', { at: [(A[0] + B[0]) / 2, A[1]], dy: 34 * ui, size: ctx.narrow ? 20 : 24, color: K.text, z: 30 });
     dyn(S.ln, heads, S.lnLab, S.segLab);
     const dots = S.dyn.filter((m) => m instanceof Dot && m !== S.dA && m !== S.dB);
@@ -159,10 +159,10 @@
   ];
   const SYM_KEY = { s1: 'line', s2: 'seg', s3: 'num' };
   // a gold curly brace in HUD pixels, tips down at (x - w/2, y) and (x + w/2, y), cusp up
-  function braceHud(x, y, w, color) {
+  function braceHud(x, y, w, color, minHalf = 0) {
     const r = 5, h = 8, n = 6, pts = [], lerp = (a, b, t) => a + (b - a) * t;
     const arc = (cx, cy, a0, a1) => { for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); pts.push([cx + r * Math.cos(a), cy - r * Math.sin(a)]); } };
-    const half = Math.max(w / 2, 2 * r + 2);
+    const half = Math.max(w / 2, 2 * r + 2, minHalf);
     pts.push([0, 0]);
     arc(r, h - r, Math.PI, Math.PI / 2);
     arc(half - r, h + r, -Math.PI / 2, 0);
@@ -207,7 +207,7 @@
       Line([c('seg') - hw, y], [c('seg') + hw, y], { space: 'hud', stroke: K.text, width: 2, z: 30 }),
       new Dot([c('seg') - hw, y], { space: 'hud', r: 5, style: { fill: K.text, stroke: 'none' }, z: 31 }),
       new Dot([c('seg') + hw, y], { space: 'hud', r: 5, style: { fill: K.text, stroke: 'none' }, z: 31 }),
-      braceHud(c('num'), y + 6 * ui, 2 * hw, K.part),
+      braceHud(c('num'), y + 6 * ui, 2 * hw, K.part, ctx.narrow ? 28 * ui : 0),
       T('length', [c('num'), y - 22 * ui], { size: ctx.narrow ? 14 : 16, color: K.part }),
     ];
     dyn(pics);
@@ -242,7 +242,9 @@
     S.guessMobs = w.mobs.concat(S.nl.mobs.filter((m) => !before.has(m)).slice(2));
     S.halves = [S.nl.bar(AMY.A, AMY.M, { color: K.part, width: 6, lift: 62, label: '\\mathit{AM}=4' }), S.nl.bar(AMY.M, AMY.Y, { color: K.part, width: 6, lift: 62, label: '\\mathit{MY}=4' })];
     S.brace = S.nl.brace(AMY.A, AMY.Y, { side: 'below', color: K.whole, gap: 66, label: '\\mathit{AY}=8' });
-    await ctx.play(cam(ctx, amyZoom(), { runTime: 1.4 }));
+    // frame the zoom so the learner's yellow guess stays on screen next to the truth
+    const zx0 = Math.min(5.4, g - 1.2), zx1 = Math.max(16.6, g + 1.2);
+    await ctx.play(cam(ctx, amyZoom({ x0: zx0, x1: zx1 }), { runTime: 1.4 }));
     await ctx.play(LaggedStart([S.halves[0].grow(), S.halves[1].grow()], { lagRatio: 0.4 }));
     await ctx.play(S.brace.show());
   });
@@ -259,9 +261,11 @@
     const w = (S.opts = options(ctx, [{ id: 'one', text: '1' }, { id: 'two', text: '2' }, { id: 'many', text: 'Infinitely many' }]));
     const gone = [...S.halves, S.brace, ...(S.guessMobs || []), S.truth[1]].filter(hasKid);
     const spec = amyZoom({ topPx: 40, botPx: 40, ins: w.inset() });
-    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.6 }), cam(ctx, spec, { runTime: 1.2 })]));
+    const mName = tag(ctx, [AMY.M, 0], '\\mathit{M}', K.truth, 24, { dx: 14 * ctx.uiScale, size: ctx.narrow ? 16 : 18 });
+    dyn(mName);
+    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.6 }), cam(ctx, spec, { runTime: 1.2 }), Write(mName, { runTime: 0.8 })]));
     const M0 = [AMY.M, 0];
-    const box = visible(ctx, 8, S.opts.inset());
+    const box = visible(ctx, 8, ctx.narrow ? merge(S.opts.inset(), { top: 30 * ctx.uiScale }) : S.opts.inset());
     S.fan = FAN.map((deg) => lineVia(M0, deg, box));
     dyn(S.fan);
     await ctx.play(AnimGroup([Create(S.fan[0], { runTime: 1 }), w.show()]));
@@ -270,7 +274,8 @@
       : 'Infinitely many: turn the line about M, and every position still cuts AY into equal halves.', 'Lines through M.');
     await ctx.play(w.reveal('many'));
     await ctx.play(LaggedStart(S.fan.slice(1).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.35 }));
-    S.bisWord = T('bisector', [ctx.insets.left + (ctx.narrow ? 56 : 90) * ctx.uiScale, ctx.insets.top + 120 * ctx.uiScale], { size: ctx.narrow ? 18 : 24, color: K.bis });
+    const bisAt = ctx.narrow ? [centerX(ctx), ctx.insets.top + 14 * ctx.uiScale] : [ctx.insets.left + 90 * ctx.uiScale, ctx.insets.top + 120 * ctx.uiScale];
+    S.bisWord = T('bisector', bisAt, { size: ctx.narrow ? 18 : 24, color: K.bis });
     dyn(S.bisWord);
     await ctx.play(Write(S.bisWord, { runTime: 0.9 }));
   });
@@ -294,12 +299,18 @@
     S.cut = S.nl.bar(AMY.A, AMY.M, { color: K.part, width: 6, lift: 34 });
     await ctx.play(S.cut.grow());
     let hi = AMY.M;
+    // a teal row at the top keeps the whole sequence in view, one entry more per step
+    const rowTex = (n) => ['11', ...HALVES.slice(0, n).map((v) => NL.fmt(v))].map(co).join('\\,\\rightarrow\\,');
+    const row = M(rowTex(0), [centerX(ctx), ctx.insets.top + 18 * ctx.uiScale], { size: fitTex(rowTex(HALVES.length), ctx, 18, stageW(ctx)) });
+    dyn(row);
+    await ctx.play(FadeIn(row, { runTime: 0.6 }));
     for (const m of HALVES) {
       const d = new Dot([m, 0], { r: 5, style: { fill: K.coord, stroke: 'none' }, z: 16 });
-      const lab = tag(ctx, [m, 0], co(NL.fmt(m)), K.coord, m === 7.125 ? -22 : -22, { size: ctx.narrow ? 15 : 17 });
+      const lab = tag(ctx, [m, 0], co(NL.fmt(m)), K.coord, -22, { size: ctx.narrow ? 15 : 17 });
       dyn(d, lab);
       await ctx.play(AnimGroup([cam(ctx, halfSpec(m === 9 ? hi : m, ctx), { runTime: 1.1 }), FadeIn(d, { runTime: 0.6 }), Write(lab, { runTime: 0.7 })]));
       await ctx.play(S.cut.moveTo({ b: m }, { runTime: 0.8 }));
+      row.setContent(rowTex(HALVES.indexOf(m) + 1));
       hi = m;
     }
   });
@@ -348,7 +359,7 @@
   beat('ina', {
     learn: 'Here IN = NA. Is N the midpoint of IA? Tap your answer.',
     teach: 'Tap: is N the midpoint of IA?',
-    ask: 'What is wrong with "If IN = NA, then N is the midpoint of IA"?',
+    ask: 'IN = NA here. Why is N still not the midpoint of IA?',
     answer: 'A midpoint must be between the endpoints, so on the segment. Here I, N and A are not collinear.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -382,12 +393,12 @@
   });
 
   // ================================================================== 10 confess
-  const DEFN = 'A midpoint of a segment is a point between its endpoints that cuts the segment into two equal segments.';
+  const DEFN = 'M is a midpoint of segment AB when M lies between A and B and AM = MB.';
   beat('confess', {
     learn: 'I have to confess: I drew every midpoint on a straight line, so “between” never seemed to matter. The definition needs it.',
     teach: 'The definition of midpoint.',
     ask: 'Which word in the definition of midpoint rules out N?',
-    answer: '“Between”: a midpoint is a point between the endpoints that divides the segment into two equal segments.',
+    answer: '“Between”: the midpoint has to lie between the two endpoints, and the two pieces have to be equal.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -400,27 +411,24 @@
     // three small pictures from this lesson, each a straight run of points
     const rows = [
       { name: 'A M Y', pts: [['A', 0], ['M', 4], ['Y', 8]] },
-      { name: 'halving', pts: [['A', 0], ['', 2], ['', 3], ['', 3.5], ['', 3.75], ['', 4]] },
+      { name: 'halving', pts: [['A', 0], ['', 4], ['', 2], ['', 1], ['', 0.5], ['', 0.25]] },
       { name: 'A B C', pts: [['A', 0], ['B', 4], ['C', 8]] },
     ];
-    const gap = narrow ? 1.9 : 0;
     const off = (k) => (narrow ? [0, -k * 2.6] : [(k - 1) * 11, 0]);
-    const x0 = narrow ? -4 : -4;
+    const x0 = -4;
     const mobs = [];
     rows.forEach((r, k) => {
       const [ox, oy] = off(k);
       const seg = Line([x0 + ox, oy], [x0 + 8 + ox, oy], { stroke: K.text, width: 2, z: 8 });
       mobs.push(seg);
       r.pts.forEach(([n, x], j) => {
-        mobs.push(new Dot([x0 + x + ox, oy], { r: 4.5, style: { fill: j === 1 && k !== 1 ? K.truth : K.text, stroke: 'none' }, z: 10 }));
-        if (n) mobs.push(tag(ctx, [x0 + x + ox, oy], `\\mathit{${n}}`, j === 1 && k !== 1 ? K.truth : K.text, 22, { size: narrow ? 15 : 17 }));
+        mobs.push(new Dot([x0 + x + ox, oy], { r: 4.5, style: { fill: j === 1 ? K.truth : K.text, stroke: 'none' }, z: 10 }));
+        if (n) mobs.push(tag(ctx, [x0 + x + ox, oy], `\\mathit{${n}}`, j === 1 ? K.truth : K.text, 22, { size: narrow ? 15 : 17 }));
       });
     });
-    void gap;
     S.mini = mobs;
     const ins = { top: Math.ceil(dh + 24 * ui) };
-    const spec = narrow ? { x0: -4.6, x1: 4.6, y0: -5.4, y1: 0, topPx: 18, botPx: 36, ins } : { x0: -15.5, x1: 15.5 - 3, y0: 0, y1: 0, topPx: 28, botPx: 36, ins };
-    if (!narrow) spec.x1 = 15.5;
+    const spec = narrow ? { x0: -4.6, x1: 4.6, y0: -5.4, y1: 0, topPx: 18, botPx: 36, ins } : { x0: -15.5, x1: 15.5, y0: 0, y1: 0, topPx: 28, botPx: 36, ins };
     camNow(ctx, spec);
     await ctx.play(Write(S.def, { runTime: 2.4 }));
     await ctx.play(LaggedStart(mobs.map((m) => (m instanceof Label ? Write(m, { runTime: 0.5 }) : m instanceof E.PathMob ? Create(m, { runTime: 0.8 }) : FadeIn(m, { runTime: 0.4 }))), { lagRatio: 0.03 }));
@@ -456,13 +464,18 @@
     ctx.say(g === 22 ? 'I is at 22. LA = 30 − 6 = 24, so each third is 8: from 30 count down 8 to 22, then 8 more to S at 14.'
       : g === 8 ? '8 is how long each third is, not where I sits. From L at 30, count down 8: I is at 22, and S at 14.'
         : 'I is at 22. LA = 24, so each third is 8: count down from 30 to 22, then on to 14 for S.', 'L, I, S and A.');
-    await ctx.play(w.reveal(22, { markWrong: true, label: '22' }));
+    const seen = new Set(S.nl.mobs);
+    const rv = w.reveal(22, { markWrong: true, label: '22' });
+    // a guess near A: put the cross on the far side so it does not land on A's name
+    const mark = S.nl.mobs.filter((m) => !seen.has(m))[2];
+    if (mark && Math.abs(g - LISA.A) <= 3) mark.dx = -28 * ui;
+    await ctx.play(rv);
     const xs = LISA.L - LISA.S;
     const sd = new Dot([xs, 0], { r: 7, style: { fill: K.truth, stroke: 'none' }, z: 20 });
     const sl = new Label('14', { at: [xs, 0], dy: 36 * ui, size: 18, color: K.truth, z: 25 });
     const nI = tag(ctx, [LISA.L - LISA.I, 0], '\\mathit{I}', K.truth, -52);
     const nS = tag(ctx, [xs, 0], '\\mathit{S}', K.truth, -52);
-    const thirds = [[LISA.L, LISA.I, '\\mathit{LI}=8'], [LISA.I, LISA.S, '\\mathit{IS}=8'], [LISA.S, LISA.A, '\\mathit{SA}=8']].map(([a, b, lab]) => S.nl.bar(a, b, { color: K.part, width: 6, lift: 66, label: lab }));
+    const thirds = [[LISA.L, LISA.I, 'LI'], [LISA.I, LISA.S, 'IS'], [LISA.S, LISA.A, 'SA']].map(([a, b, n]) => [a, b, ctx.narrow ? '8' : `\\mathit{${n}}=8`]).map(([a, b, lab]) => S.nl.bar(a, b, { color: K.part, width: 6, lift: 66, label: lab }));
     const brace = S.nl.brace(LISA.L, LISA.A, { side: 'below', color: K.whole, gap: 70, label: '\\mathit{LA}=24' });
     S.thirds = [sd, sl, nI, nS, ...thirds, brace];
     await ctx.play(AnimGroup([FadeIn(sd, { runTime: 0.6 }), Write(sl, { runTime: 0.7 }), Write(nI, { runTime: 0.6 }), Write(nS, { runTime: 0.6 })]));
@@ -510,7 +523,7 @@
     ctx.say();
     ctx.frameNow([-4.6, -4.6, 4.6, 4.6], { pad: ctx.narrow ? 10 : 16 });
     const dots = LOOP.map((p) => new Dot(p, { r: 4, style: { fill: K.text, stroke: 'none' }, z: 15 }));
-    const nOff = [[-22, -20], [18, 26], [12, -22]];
+    const nOff = [[-14, 22], [16, 24], [0, -22]];
     const names = [0, 1, 2].map((k) => tag(ctx, LOOP[k], `P_{${k + 1}}`, K.muted, nOff[k][1], { size: ctx.narrow ? 14 : 16, dx: nOff[k][0] * ctx.uiScale }));
     await ctx.play(LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.05 }));
     await ctx.play(LaggedStart(names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));

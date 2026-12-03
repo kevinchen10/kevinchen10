@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, tapWorld } from './util.mjs';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, tapWorld, toScreen } from './util.mjs';
 
 const GUESS = ['symbols', 'amy', 'bisectors', 'ina', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
@@ -123,6 +123,11 @@ test('amy: M is at 11, AY = 8 and AM = MY = 4; a tap on 4 gets its own explanati
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
   assert.match(await text(page, '#caption'), /4 is the length of each half, not where M sits/);
+  // the learner's yellow 4 stays on screen between the stage insets after the zoom
+  await page.waitForTimeout(1500);
+  const [sx] = await toScreen(page, [4, 0]);
+  const ins = await page.evaluate(() => window.scene.baseInsets), vw = await page.evaluate(() => window.scene.size.w);
+  assert.ok(sx >= ins.left && sx <= vw - ins.right, `the guess is off screen at x = ${sx}`);
   await ctx.close();
 });
 
