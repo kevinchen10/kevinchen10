@@ -1,0 +1,133 @@
+<title>Home Screen Playground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* VOICE everyday: a picker for a teacher choosing the look of their course
+   IDEA the course's own black stage; the picker is a quiet strip above a live preview
+   PICTURE the chosen home screen itself, running, in a laptop, phone or smart-board frame
+   COLOUR black ground, white ink, blue #58C4DD for the selected choice
+   TYPE Newsreader throughout
+   LAYOUT laptop: picker strip on top, preview fills the rest; phone: picker scrolls sideways, preview below */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--muted:#888;--faint:#2a2a2a;--blue:#58C4DD}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:17px/1.45 Newsreader,Georgia,serif;overflow-x:clip;margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#000;border-bottom:1px solid var(--faint);padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:#000;z-index:6}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}
+h1{font-weight:500;font-size:22px;margin:0 8px 0 0;letter-spacing:-.01em}
+.themes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 420px}
+.themes::-webkit-scrollbar{display:none}
+.themes button,.frames button{font:inherit;color:var(--muted);background:none;border:1px solid var(--faint);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;min-height:40px}
+.themes button:hover,.frames button:hover{color:var(--ink);border-color:#555}
+.themes button[aria-pressed=true]{color:#000;background:var(--blue);border-color:var(--blue)}
+.frames{display:flex;gap:6px}
+.frames button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.blurb{margin:8px 0 0;color:#bbb;font-size:16px}
+.blurb i{color:var(--muted)}
+.view{padding:18px max(3vw,16px) 40px}
+.device{container-type:inline-size;container-name:home;background:#000;position:relative}
+.view.laptop .device{width:100%;min-height:70vh}
+.view.phone .device{width:390px;max-width:100%;height:780px;margin:0 auto;border:1px solid #333;border-radius:34px;overflow:auto;padding-top:18px;scrollbar-width:thin}
+.boardwrap{margin:0 auto;overflow:hidden;border:10px solid #1a1a1a;border-radius:6px}
+.view.board .device{width:1600px;height:900px;overflow:auto;transform-origin:top left}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:.35s cubic-bezier(.83,0,.17,1);background:#111;border:1px solid #333;padding:10px 18px;border-radius:10px;font-size:16px;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+</style>
+
+<div class="bar">
+  <div class="row">
+    <h1>Pick a home screen</h1>
+    <div class="themes" id="themes" role="group" aria-label="Theme"></div>
+    <div class="frames" id="frames" role="group" aria-label="Preview size">
+      <button data-f="laptop">Laptop</button><button data-f="phone">Phone</button><button data-f="board">Smart board</button>
+    </div>
+  </div>
+  <p class="blurb" id="blurb"></p>
+</div>
+<div class="view laptop" id="view"><div class="device" id="device"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="course.js"></script>
+<script src="thumbs.js"></script>
+<script src="themes/constructions.js"></script>
+<script src="themes/contents.js"></script>
+<script src="themes/shelf.js"></script>
+<script src="themes/timeline.js"></script>
+<script>
+{
+  const ORDER = ['constructions', 'contents', 'shelf', 'timeline'];
+  // Sample progress so the preview shows a course in use (the real home screen reads each lesson's saved step).
+  const SAMPLE = { '00-intro': 15, '01-1-drawing-conclusions': 13, '01-2-conditional-statements': 13, '01-3-equivalent-statements': 6 };
+  const lessons = {};
+  COURSE.chapters.forEach(c => c.lessons.forEach(l => { lessons[l.dir] = l; }));
+  let mode = 'learn';
+  try { const m = localStorage.getItem('lesson-mode'); if (m === 'learn' || m === 'teach') mode = m; } catch (e) {}
+  const toastEl = document.getElementById('toast');
+  let toastT = 0;
+  const toast = (msg) => { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
+  const api = {
+    course: COURSE,
+    thumbs: window.THUMBS || {},
+    progress(dir) { const l = lessons[dir]; if (!l || l.status !== 'ready' || !(dir in SAMPLE)) return null; return { i: Math.min(SAMPLE[dir], l.beats), beats: l.beats }; },
+    mode() { return mode; },
+    setMode(m) { if (m !== 'learn' && m !== 'teach') return; mode = m; try { localStorage.setItem('lesson-mode', m); } catch (e) {} },
+    open(dir) { const l = lessons[dir]; if (!l) return; toast(l.status === 'ready' ? `Would open “${l.title}” in ${mode === 'teach' ? 'teaching' : 'learning'} mode` : `“${l.title}” is still being made`); },
+    guide(dir) { const l = lessons[dir]; if (l) toast(`Would open the teacher’s guide for “${l.title}”`); },
+  };
+
+  const view = document.getElementById('view');
+  const device = document.getElementById('device');
+  const themesEl = document.getElementById('themes');
+  const framesEl = document.getElementById('frames');
+  const blurb = document.getElementById('blurb');
+  const keys = ORDER.filter(k => window.THEMES && THEMES[k]);
+  const q = new URLSearchParams(location.search);
+  let cur = null;
+  let frame = ['laptop', 'phone', 'board'].includes(q.get('frame')) ? q.get('frame') : 'laptop';
+  let board = null;
+
+  themesEl.innerHTML = keys.map(k => `<button data-k="${k}"></button>`).join('');
+  themesEl.querySelectorAll('button').forEach(b => { b.textContent = THEMES[b.dataset.k].name; });
+
+  function fitBoard() {
+    if (frame !== 'board' || !board) return;
+    const avail = view.clientWidth - parseFloat(getComputedStyle(view).paddingLeft) * 2 - 20;
+    const s = Math.min(1, avail / 1600);
+    device.style.transform = `scale(${s})`;
+    board.style.width = 1600 * s + 20 + 'px';
+    board.style.height = 900 * s + 20 + 'px';
+  }
+  function setFrame(f) {
+    frame = f;
+    view.className = 'view ' + f;
+    framesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+    if (f === 'board' && !board) { board = document.createElement('div'); board.className = 'boardwrap'; view.insertBefore(board, device); board.appendChild(device); }
+    if (f !== 'board' && board) { view.appendChild(device); board.remove(); board = null; device.style.transform = ''; }
+    fitBoard();
+  }
+  function show(k) {
+    if (cur && THEMES[cur].unmount) { try { THEMES[cur].unmount(); } catch (e) { console.error(e); } }
+    cur = k;
+    themesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+    blurb.textContent = THEMES[k].blurb + ' ';
+    const i = document.createElement('i'); i.textContent = 'Progress shown is sample data.'; blurb.appendChild(i);
+    device.innerHTML = '';
+    const root = document.createElement('div');
+    root.className = 'th-root th-' + k;
+    device.appendChild(root);
+    device.scrollTop = 0;
+    try { THEMES[k].mount(root, api); } catch (e) { console.error(e); root.textContent = 'This theme failed to load.'; }
+    try { history.replaceState(null, '', '#' + k); } catch (e) {}
+  }
+  themesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); });
+  framesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFrame(b.dataset.f); });
+  const fitObs = new ResizeObserver(fitBoard); fitObs.observe(view);
+  setFrame(frame);
+  const want = q.get('theme') || location.hash.slice(1);
+  if (keys.length) show(keys.includes(want) ? want : keys[0]);
+  else device.textContent = 'No themes loaded yet.';
+}
+</script>

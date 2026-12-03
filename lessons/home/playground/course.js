@@ -1,0 +1,289 @@
+window.COURSE = {
+ "chapters": [
+  {
+   "n": 0,
+   "title": "Introduction",
+   "lessons": [
+    {
+     "dir": "00-intro",
+     "n": 0,
+     "title": "Euclid, the Surfer, and the Spotter",
+     "beats": 15,
+     "status": "ready",
+     "hook": "euclid",
+     "quote": {
+      "text": "It has often been said that geometry is the art of reasoning well from badly drawn figures.",
+      "who": "Henri Poincaré (1854–1912)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "title": "The Nature of Deductive Reasoning",
+   "lessons": [
+    {
+     "dir": "01-1-drawing-conclusions",
+     "n": 1,
+     "title": "Drawing Conclusions",
+     "beats": 13,
+     "status": "ready",
+     "hook": "dinner",
+     "quote": {
+      "text": "Never to accept anything for true which I did not clearly know to be such; that is to say, carefully to avoid precipitancy and prejudice.",
+      "who": "René Descartes (1596–1650)"
+     }
+    },
+    {
+     "dir": "01-2-conditional-statements",
+     "n": 2,
+     "title": "Conditional Statements",
+     "beats": 13,
+     "status": "ready",
+     "hook": "promise",
+     "quote": {
+      "text": "Pure mathematics consists entirely of assertions to the effect that, if such and such a proposition is true of anything, then such and such another proposition is true of that thing.",
+      "who": "Bertrand Russell (1872–1970)"
+     }
+    },
+    {
+     "dir": "01-3-equivalent-statements",
+     "n": 3,
+     "title": "Equivalent Statements",
+     "beats": 15,
+     "status": "ready",
+     "hook": "tea-party",
+     "quote": {
+      "text": "Since after rain the ground is wet in consequence, we suppose that if the ground is wet, it has been raining; whereas that does not necessarily follow.",
+      "who": "Aristotle (384–322 BC)"
+     }
+    },
+    {
+     "dir": "01-4-definitions",
+     "n": 4,
+     "title": "Definitions",
+     "beats": 12,
+     "status": "ready",
+     "hook": "duck",
+     "quote": {
+      "text": "“When I use a word,” Humpty Dumpty said, in rather a scornful tone, “it means just what I choose it to mean—neither more nor less.”",
+      "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
+     }
+    },
+    {
+     "dir": "01-5-valid-and-invalid-deductions",
+     "n": 5,
+     "title": "Valid and Invalid Deductions",
+     "beats": 13,
+     "status": "ready",
+     "hook": "trial",
+     "quote": {
+      "text": "When there are disputes among persons, we can simply say: Let us calculate, without further ado, to see who is right.",
+      "who": "Gottfried Wilhelm Leibniz (1646–1716)"
+     }
+    },
+    {
+     "dir": "01-6-arguments-with-two-premises",
+     "n": 6,
+     "title": "Arguments with Two Premises",
+     "beats": 14,
+     "status": "ready",
+     "hook": "garden",
+     "quote": {
+      "text": "A syllogism is discourse in which, certain things being stated, something other than what is stated follows of necessity from their being so.",
+      "who": "Aristotle (384–322 BC)"
+     }
+    },
+    {
+     "dir": "01-7-direct-proof",
+     "n": 7,
+     "title": "Direct Proof: Arguments with Several Premises",
+     "beats": 14,
+     "status": "ready",
+     "hook": "machine",
+     "quote": {
+      "text": "Babies are illogical; Nobody is despised who can manage a crocodile; Illogical persons are despised.",
+      "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
+     }
+    },
+    {
+     "dir": "01-8-indirect-proof",
+     "n": 8,
+     "title": "Indirect Proof",
+     "beats": 13,
+     "status": "ready",
+     "hook": "doors",
+     "quote": {
+      "text": "Reductio ad absurdum, which Euclid loved so much, is one of a mathematician's finest weapons. … A chess player may offer the sacrifice of a pawn or even a piece, but a mathematician offers the game.",
+      "who": "G. H. Hardy (1877–1947)"
+     }
+    },
+    {
+     "dir": "01-9-a-deductive-system",
+     "n": 9,
+     "title": "A Deductive System",
+     "beats": 14,
+     "status": "ready",
+     "hook": "dictionary",
+     "quote": {
+      "text": "Mathematics may be defined as the subject in which we never know what we are talking about, nor whether what we are saying is true.",
+      "who": "Bertrand Russell (1872–1970)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Points, Lines, and Planes",
+   "lessons": [
+    {
+     "dir": "02-1-points-lines-and-planes",
+     "n": 1,
+     "title": "Points, Lines, and Planes",
+     "beats": 14,
+     "status": "ready",
+     "hook": "nazca",
+     "quote": {
+      "text": "One must be able to say at all times—instead of points, straight lines, and planes—tables, chairs, and beer mugs.",
+      "who": "David Hilbert (1862–1943)"
+     }
+    },
+    {
+     "dir": "02-2-the-ruler-postulate",
+     "n": 2,
+     "title": "The Ruler Postulate",
+     "beats": 14,
+     "status": "ready",
+     "hook": "mouth",
+     "quote": {
+      "text": "When you can measure what you are speaking about, and express it in numbers, you know something about it.",
+      "who": "William Thomson, Lord Kelvin (1824–1907)"
+     }
+    },
+    {
+     "dir": "02-3-properties-of-equality",
+     "n": 3,
+     "title": "Properties of Equality",
+     "beats": 13,
+     "status": "ready",
+     "hook": "opinion",
+     "quote": {
+      "text": "To avoid the tedious repetition of these words, “is equal to”, I will set a pair of parallels, or twin lines of one length, thus: =, because no two things can be more equal.",
+      "who": "Robert Recorde (c. 1512–1558)"
+     }
+    },
+    {
+     "dir": "02-4-betweenness-of-points",
+     "n": 4,
+     "title": "Betweenness of Points",
+     "beats": 13,
+     "status": "ready",
+     "hook": "upside-down",
+     "quote": {
+      "text": "Of all lines which have the same extremities the straight line is the least.",
+      "who": "Archimedes (c. 287–212 BC)"
+     }
+    },
+    {
+     "dir": "02-5-line-segments",
+     "n": 5,
+     "title": "Line Segments",
+     "beats": 13,
+     "status": "ready",
+     "hook": "net",
+     "quote": {
+      "text": "That which is in locomotion must arrive at the half-way stage before it arrives at the goal.",
+      "who": "Zeno of Elea (c. 490–c. 430 BC), as reported by Aristotle"
+     }
+    },
+    {
+     "dir": "02-6-polygons",
+     "n": 6,
+     "title": "Polygons",
+     "beats": 15,
+     "status": "ready",
+     "hook": "dots",
+     "quote": {
+      "text": "…trilateral figures being those contained by three, quadrilateral those contained by four, and multilateral those contained by more than four straight lines.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Rays and Angles",
+   "lessons": [
+    {
+     "dir": "03-1-rays-and-angles",
+     "n": 1,
+     "title": "Rays and Angles",
+     "beats": null,
+     "status": "coming",
+     "hook": null,
+     "quote": {
+      "text": "A plane angle is the inclination to one another of two lines in a plane which meet one another and do not lie in a straight line.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "03-2-the-protractor-postulate",
+     "n": 2,
+     "title": "The Protractor Postulate",
+     "beats": null,
+     "status": "coming",
+     "hook": null,
+     "quote": {
+      "text": "All half-lines having the same end-point can be numbered so that number differences measure angles.",
+      "who": "George David Birkhoff (1884–1944)"
+     }
+    },
+    {
+     "dir": "03-3-betweenness-of-rays",
+     "n": 3,
+     "title": "Betweenness of Rays",
+     "beats": null,
+     "status": "coming",
+     "hook": null,
+     "quote": {
+      "text": "…we must first base such words as “between” upon clear concepts, a thing which is quite feasible but which I have not seen done.",
+      "who": "Carl Friedrich Gauss (1777–1855)"
+     }
+    },
+    {
+     "dir": "03-4-complementary-and-supplementary-angles",
+     "n": 4,
+     "title": "Complementary and Supplementary Angles",
+     "beats": null,
+     "status": "coming",
+     "hook": null,
+     "quote": {
+      "text": "The amplitudes of two parabolas described by projectiles fired with the same speed, but at angles of elevation which exceed and fall short of 45° by equal amounts, are equal to each other.",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    },
+    {
+     "dir": "03-5-linear-pairs-and-vertical-angles",
+     "n": 5,
+     "title": "Linear Pairs and Vertical Angles",
+     "beats": null,
+     "status": "coming",
+     "hook": null,
+     "quote": {
+      "text": "…when two straight lines cut one another, the vertical angles are equal. It was first discovered, as Eudemus says, by Thales…",
+      "who": "Proclus (412–485)"
+     }
+    },
+    {
+     "dir": "03-6-parallel-and-perpendicular-lines",
+     "n": 6,
+     "title": "Parallel and Perpendicular Lines",
+     "beats": null,
+     "status": "coming",
+     "hook": null,
+     "quote": null
+    }
+   ]
+  }
+ ]
+};
