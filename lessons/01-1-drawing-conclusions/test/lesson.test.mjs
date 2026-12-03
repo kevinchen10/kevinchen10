@@ -317,7 +317,7 @@ test('your turn: the tempting wrong answer (stone is true) gets its own explanat
 test('your turn: all four right gets the stone note too, and the other wrong answers are spoken to', async () => {
   const cases = [
     [{ t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' }, /All four right/, /stone/i],
-    [{ t1: 'true', t2: 'true', t3: 'unsure', t4: 'true' }, /heard the trolls’ plans/, /couldn’t hear/],
+    [{ t1: 'true', t2: 'true', t3: 'unsure', t4: 'true' }, /heard it all/, /couldn’t hear/],
     [{ t1: 'true', t2: 'false', t3: 'unsure', t4: 'false' }, /twice over/, /more than once/],
     [{ t1: 'true', t2: 'false', t3: 'false', t4: 'true' }, /False would mean/, /stone is not certain/],
   ];
@@ -337,6 +337,31 @@ test('locked guess beats ignore a tap on the next zone (teaching mode keeps the 
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
   assert.match(await text(page, '#direction'), /Sort/);
+  await ctx.close();
+});
+
+test('the trolls caption gives the fact behind "Bilbo told his part more than once", and no phone tag says the opposite of its card', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'trolls').guide.learn), /twice/);
+  await ctx.close();
+  const src = readFileSync(join(here, 'src', 'lesson.js'), 'utf8');
+  const tags = Object.fromEntries([...src.matchAll(/id: '([ct]\d)', text: '[^']*'[^}]*?tagN: '([^']*)'/g)].map((m) => [m[1], m[2]]));
+  assert.equal(tags.t2, 'deaf', 'the dwarves could hear: the false card is "deaf", never "heard"');
+  assert.equal(Object.keys(tags).length, 9, 'all nine cards have a phone tag');
+  for (const [id, t] of Object.entries(tags)) assert.ok(t.length <= 4, `${id} phone tag "${t}" is at most 4 characters (the check mark must not touch it)`);
+});
+
+test('on a phone each story beat ends with every picture its caption names fully in view', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  for (const [id, n] of [['muggs', 1], ['muggs-more', 3], ['trolls', 3]]) {
+    await goTo(page, await idx(page, id));
+    await settle(page);
+    await page.waitForTimeout(300);
+    const frames = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#555555' && parseFloat(p.getAttribute('opacity')) > 0.1).map((p) => { const b = p.getBoundingClientRect(); return { x: b.x, r: b.right, y: b.y, b: b.bottom }; }));
+    const shown = frames.filter((f) => f.b > 0 && f.y < 740);
+    assert.equal(shown.length, n, `${id}: ${shown.length} frames in view`);
+    for (const f of shown) assert.ok(f.x >= 40 && f.r <= 320 && f.y >= 0 && f.b <= 740, `${id}: a picture frame is cut off or under an arrow: ${JSON.stringify(f)}`);
+  }
   await ctx.close();
 });
 

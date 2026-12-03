@@ -80,7 +80,9 @@
     bandage: 'R 20 36 60 28 M50 36 L50 64 M20 50 L80 50',
     thorn: 'M0 92 L10 56 L20 86 L30 46 L42 84 L52 50 L62 88 L72 44 L84 86 L94 58 L100 92 M10 56 L2 54 M30 46 L22 38 M52 50 L60 38 M72 44 L82 36',
     tree: 'M40 100 L42 52 M60 100 L58 52 M42 70 L28 58 M58 66 L72 54',
-    sack: 'M26 100 C8 74 18 44 38 38 L36 28 L64 28 L62 38 C82 44 92 74 74 100 Z M35 33 L65 33 M36 30 L28 22 M64 30 L72 22 M30 62 C40 70 60 70 70 62',
+    sack: 'M26 100 C8 74 18 44 38 38 L36 28 L64 28 L62 38 C82 44 92 74 74 100 Z M35 33 L65 33 M36 30 L28 22 M64 30 L72 22 M38 38 L50 44 L62 38',
+    // a speech balloon with a tail at its lower left and two short lines of talk
+    balloon: 'E 50 40 46 32 M24 62 L10 84 L40 70 M30 34 L70 34 M30 48 L60 48',
     faceMad: 'O 50 50 22 M36 36 L46 44 M64 36 L54 44 O 44 52 1.8 O 56 52 1.8 M42 66 C47 60 53 60 58 66',
     car: 'M4 72 L10 54 L34 54 L46 38 L74 38 L86 54 L96 58 L96 72 Z M10 54 L86 54 M46 38 L46 54 M28 72 O 28 74 9 O 72 74 9',
     counter: 'R 0 30 100 8 M6 38 L6 100 M94 38 L94 100 M6 100 L94 100 M32 38 L32 100 M68 38 L68 100',
@@ -117,11 +119,14 @@
 
   // ---------------------------------------------------------------- panels (6.4 x 5.4), local coordinates
   const PW = 6.4, PH = 5.4, GAP = 0.6;
-  // origin (bottom-left) of panel k of n: one row on a wide stage, two columns on a narrow one
+  // origin (bottom-left) of panel k: one row on a wide stage, one column on a narrow one
   function panelOrigin(k, narrow) {
     if (!narrow) return [k * (PW + GAP), 0];
-    return [(k % 2) * (PW + GAP), -Math.floor(k / 2) * (PH + GAP)];
+    return [0, -k * (PH + GAP)];
   }
+  // the little strip above a sorter on a narrow stage: a 2 x 2 grid (the column is too tall to leave room for the bins)
+  const gridOrigin = (k) => [(k % 2) * (PW + GAP), -Math.floor(k / 2) * (PH + GAP)];
+  const gridBox = (k) => { const [x, y] = gridOrigin(k); return [x, y, x + PW, y + PH]; };
   const panelBox = (k, narrow) => { const [x, y] = panelOrigin(k, narrow); return [x, y, x + PW, y + PH]; };
   const frameMob = (k, narrow) => { const [x0, y0, x1, y1] = panelBox(k, narrow); return rect(x0, y0, x1, y1); };
   // a union of panel boxes (for the camera)
@@ -147,13 +152,12 @@
     g.count = Text('0', { at: [ox + 2.3, oy + 4.5], size: sz * 1.9, color: K.num, z: 30 });
     return g;
   }
-  // panel 1: a bowl and a puzzled person
+  // panel 1: Muggs and a food bowl with a question mark over it (someone may have meant harm)
   function muggsWhy([ox, oy], sz) {
     const g = {};
-    g.dog = art(ART.dog, { at: [ox + 1.4, oy + 1.5], h: 2.6 });
-    g.bowl = art(ART.bowlPlain, { at: [ox + 3.1, oy + 0.55], w: 1.5, h: 0.95 });
-    g.person = art(ART.personThink, { at: [ox + 4.9, oy + 1.9], h: 3.4 });
-    g.query = [Text('?', { at: [ox + 5.3, oy + 4.35], size: sz * 2.2, color: K.text, z: 30 })];
+    g.dog = art(ART.dog, { at: [ox + 1.6, oy + 1.5], h: 2.7 });
+    g.bowl = art(ART.bowlPlain, { at: [ox + 4.4, oy + 0.9], w: 2.2, h: 1.4 });
+    g.query = [Text('?', { at: [ox + 4.4, oy + 3.0], size: sz * 3, color: K.text, z: 30 })];
     return g;
   }
   // panel 2: the Major, a shot, the hotel awning, the street sign
@@ -164,8 +168,8 @@
     g.major = art(ART.major, { at: [ox + 1.6, oy + 2.1], h: 3.5 });
     g.puff = art(ART.puff, { at: [ox + 3.55, oy + 2.55], h: 1.2, stroke: K.muted, width: 1.5 });
     g.dog = art(ART.dog, { at: [ox + 4.35, oy + 0.95], h: 1.7 });
-    g.post = art(ART.signPost, { at: [ox + 5.55, oy + 1.55], w: 0.2, h: 2.9, stroke: K.muted, width: 1.6 });
-    g.sign = [...art(ART.sign, { at: [ox + 5.45, oy + 3.25], w: 2.1, h: 0.95, stroke: K.muted, width: 1.6 }), Text('East Broad St.', { at: [ox + 5.45, oy + 3.25], size: sz * 0.82, color: K.muted, z: 30 })];
+    g.post = art(ART.signPost, { at: [ox + 5.35, oy + 1.69], w: 0.2, h: 3.17, stroke: K.muted, width: 1.6 });
+    g.sign = [...art(ART.sign, { at: [ox + 5.35, oy + 3.25], w: 1.9, h: 0.95, stroke: K.muted, width: 1.6 }), Text('East Broad St.', { at: [ox + 5.35, oy + 3.25], size: sz * 0.64, color: K.muted, z: 30 })];
     return g;
   }
   // panel 3: old Muggs bites the visitor, and the candles
@@ -175,7 +179,7 @@
     g.visitor = art(ART.visitor, { at: [ox + 2.7, oy + 1.75], h: 3.2 });
     g.dog = art(ART.dogOld, { at: [ox + 3.75, oy + 0.85], h: 1.7, flip: true });
     Object.assign(g, candleRow([ox, oy], { x0: 0.55, step: 0.5, base: 3.85 }));
-    g.age = [Text('almost 11', { at: [ox + 4.7, oy + 3.0], size: sz * 1.25, color: K.num, z: 30 })];
+    g.age = [Text('almost 11', { at: [ox + 4.6, oy + 2.95], size: sz * 1.25, color: K.num, z: 30 })];
     return g;
   }
 
@@ -185,7 +189,9 @@
     g.tree = [...art(ART.tree, { at: [ox + 1.4, oy + 1.4], h: 2.6 }), cloud([ox + 1.4, oy + 2.3], 1.0, 0.95, { stroke: K.text, width: 2, bumps: 8 })];
     g.wizard = art(ART.wizard, { at: [ox + 3.0, oy + 2.4], h: 4.2 });
     g.thorn = art(ART.thorn, { at: [ox + 5.35, oy + 0.75], w: 2.0, h: 1.4 });
-    g.small = art(ART.person, { at: [ox + 5.35, oy + 2.0], h: 1.9 });
+    g.small = art(ART.personUp, { at: [ox + 5.35, oy + 1.4], h: 1.9 });
+    // the wizard's arm reaches the raised hand of the small figure standing in the thornbush
+    g.wizard.push(line([ox + 4.93, oy + 2.32], [ox + 5.7, oy + 2.18], { width: 2 }));
     return g;
   }
   function trollsLight([ox, oy]) {
@@ -210,6 +216,9 @@
       g.sacks.push(...art(ART.sack, { at: [x, y], h: 2.1 }));
       g.faces.push(...art(ART.faceMad, { at: [x, y + 0.78], h: 0.95, stroke: K.text, width: 1.6 }));
     });
+    // Bilbo, above the sacks, telling it twice: two speech balloons
+    g.bilbo = art(ART.personUp, { at: [ox + 0.9, oy + 3.95], h: 1.8 });
+    g.talk = [art(ART.balloon, { at: [ox + 2.75, oy + 4.3], w: 1.8, h: 1.4, stroke: K.text, width: 1.6 }), art(ART.balloon, { at: [ox + 4.85, oy + 4.3], w: 1.8, h: 1.4, stroke: K.text, width: 1.6 })].flat();
     return g;
   }
 
@@ -248,5 +257,5 @@
     return out;
   }
 
-  root.FIG = { K, ART, art, parse, cloud, ring, rect, line, dots, DINNER, DINNER0, PW, PH, panelOrigin, panelBox, frameMob, union, dinner, muggsList, muggsWhy, muggsShot, muggsEnd, trollsRescue, trollsLight, trollsSacks, candleRow, binLayout };
+  root.FIG = { K, ART, art, parse, cloud, ring, rect, line, dots, DINNER, DINNER0, PW, PH, GAP, panelOrigin, gridOrigin, gridBox, panelBox, frameMob, union, dinner, muggsList, muggsWhy, muggsShot, muggsEnd, trollsRescue, trollsLight, trollsSacks, candleRow, binLayout };
 })(window);

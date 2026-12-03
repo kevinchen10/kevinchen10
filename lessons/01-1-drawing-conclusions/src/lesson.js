@@ -12,20 +12,20 @@
 
   // ---------------------------------------------------------------- what the sorters hold
   const BINS = [{ id: 'true', text: 'true' }, { id: 'false', text: 'false' }, { id: 'unsure', text: 'not certain' }];
-  // (the tags are what stays in a bin; on a phone the three bins are narrow, so the tags there are single short words)
+  // (the tags are what stays in a bin; on a phone the three bins are narrow, so the tags there are two to four characters and never say the opposite of their card)
   const forScreen = (ctx, cards) => cards.map((c) => ({ id: c.id, text: c.text, tag: ctx.narrow ? c.tagN : c.tag }));
   const MUGGS_CARDS = [
     { id: 'c1', text: 'Muggs was an Airedale.', tag: 'Airedale', tagN: 'dog' },
-    { id: 'c2', text: 'The dog bit at least forty people.', tag: 'forty bitten', tagN: 'forty' },
-    { id: 'c3', text: 'Muggs was eleven when he died.', tag: 'eleven', tagN: 'eleven' },
-    { id: 'c4', text: 'The Major missed when he fired.', tag: 'Major missed', tagN: 'missed' },
-    { id: 'c5', text: 'Everyone who got candy had been bitten.', tag: 'candy, so bitten', tagN: 'candy' },
+    { id: 'c2', text: 'The dog bit at least forty people.', tag: 'forty bitten', tagN: '40' },
+    { id: 'c3', text: 'Muggs was eleven when he died.', tag: 'eleven', tagN: '11' },
+    { id: 'c4', text: 'The Major missed when he fired.', tag: 'Major missed', tagN: 'miss' },
+    { id: 'c5', text: 'Everyone who got candy had been bitten.', tag: 'candy, so bitten', tagN: 'gift' },
   ];
   const MUGGS_KEY = { c1: 'true', c2: 'true', c3: 'false', c4: 'unsure', c5: 'unsure' };
   const TROLL_CARDS = [
-    { id: 't1', text: 'The trolls had been quarrelling.', tag: 'quarrelling', tagN: 'argue' },
-    { id: 't2', text: 'The dwarves couldn’t hear anything in the sacks.', tag: 'heard nothing', tagN: 'heard' },
-    { id: 't3', text: 'Daylight turned the trolls into stone.', tag: 'turned to stone', tagN: 'stone' },
+    { id: 't1', text: 'The trolls had been quarrelling.', tag: 'quarrelling', tagN: 'fuss' },
+    { id: 't2', text: 'The dwarves couldn’t hear anything in the sacks.', tag: 'heard nothing', tagN: 'deaf' },
+    { id: 't3', text: 'Daylight turned the trolls into stone.', tag: 'turned to stone', tagN: 'rock' },
     { id: 't4', text: 'Bilbo told his part more than once.', tag: 'told again', tagN: 'told' },
   ];
   const TROLL_KEY = { t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' };
@@ -67,6 +67,14 @@
 
   // the camera region around some panels
   const panelsBox = (ks, narrow) => FG.union(ks.map((k) => FG.panelBox(k, narrow)), 0.15);
+  // on a narrow stage the pictures stand in one column; above a sorter they slide into a 2 x 2 grid, one shift per picture
+  const allMobs = (x) => (x instanceof E.Mob ? [x] : Array.isArray(x) ? x.flatMap(allMobs) : x && typeof x === 'object' ? Object.values(x).flatMap(allMobs) : []);
+  const toGrid = (groups, skip = []) => groups.map((g, k) => {
+    const [cx, cy] = FG.panelOrigin(k, true), [gx, gy] = FG.gridOrigin(k);
+    const mobs = allMobs(g).filter((m) => !skip.includes(m));
+    return mobs.length && (gx !== cx || gy !== cy) ? E.Shift(mobs, [gx - cx, gy - cy], { runTime: 1.3 }) : null;
+  }).filter(Boolean);
+  const stripBox = (ks, narrow) => (narrow ? FG.union(ks.map((k) => FG.gridBox(k)), 0.15) : panelsBox(ks, narrow));
 
   // ================================================================ the beats
 
@@ -149,13 +157,13 @@
     learn: 'Another story, taken as true. The family Airedale, Muggs, bites. Each Christmas Mother sends candy to all he bit: forty or more.',
     teach: 'Muggs, the biting Airedale.',
     ask: 'How many people had Muggs bitten, according to the story?',
-    answer: 'At least forty: the candy list reached forty or more names.',
+    answer: 'At least forty: the story says the list of people he bit reached forty or more names.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, o = FG.panelOrigin;
     S.frames = [0, 1, 2, 3].map((k) => FG.frameMob(k, nar));
     S.m = { list: FG.muggsList(o(0, nar), sz(ctx)), why: FG.muggsWhy(o(1, nar), sz(ctx)), shot: FG.muggsShot(o(2, nar), sz(ctx)), end: FG.muggsEnd(o(3, nar), sz(ctx)) };
-    await wipe(ctx, 0.7, ctx.frame(panelsBox(nar ? [0] : [0, 1], nar), { pad: 12, runTime: 1.2 }));
+    await wipe(ctx, 0.7, ctx.frame(panelsBox([0], nar), { pad: 12, runTime: 1.2 }));
     const l = S.m.list;
     await ctx.play(LaggedStart([Create(S.frames[0], { runTime: 0.7 }), Create(l.dog, { runTime: 1 })], { lagRatio: 0.3 }));
     await ctx.play(LaggedStart(l.boxes.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.06 }));
@@ -163,9 +171,6 @@
     // the names tick onto the list while the count climbs
     const count = (a) => l.count.setContent(a < 1 ? String(Math.round(a * 40)) : '40+');
     await ctx.play(new AnimGroup([LaggedStart(l.list.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.25 }), Track(count, { runTime: 2.4, rateFunc: E.rate.linear })]));
-    if (nar) await ctx.play(ctx.frame(panelsBox([1], nar), { pad: 12, runTime: 1 }));
-    const y = S.m.why;
-    await ctx.play(LaggedStart([Create(S.frames[1], { runTime: 0.7 }), Create(y.dog, { runTime: 0.9 }), Create(y.bowl, { runTime: 0.7 }), Create(y.person, { runTime: 0.9 }), Write(y.query[0], { runTime: 0.6 })], { lagRatio: 0.3 }));
   });
 
   // 6 ------------------------------------------------------------------
@@ -177,10 +182,13 @@
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow;
-    await ctx.play(ctx.frame(panelsBox(nar ? [2] : [2, 3], nar), { pad: 12, runTime: 1.3 }));
+    // the first picture fades while the camera moves on, so no sliver of it shows at the edge (it comes back in the sort strip)
+    S.pic0 = allMobs([S.frames[0], S.m.list]);
+    await ctx.play(ctx.frame(panelsBox([1, 2, 3], nar), { pad: 12, runTime: 1.3 }), Transform(S.pic0, { opacity: 0 }, { runTime: 0.8 }));
+    const y = S.m.why;
+    await ctx.play(LaggedStart([Create(S.frames[1], { runTime: 0.7 }), Create(y.dog, { runTime: 0.9 }), Create(y.bowl, { runTime: 0.7 }), Write(y.query[0], { runTime: 0.6 })], { lagRatio: 0.3 }));
     const s = S.m.shot;
     await ctx.play(LaggedStart([Create(S.frames[2], { runTime: 0.7 }), Create(s.awning, { runTime: 0.8 }), Write(s.hotel[0], { runTime: 0.8 }), Create(s.major, { runTime: 1.2 }), Create(s.puff, { runTime: 0.7 }), Create(s.dog, { runTime: 0.8 }), Create(s.post, { runTime: 0.4 }), Create(s.sign, { runTime: 0.8 })], { lagRatio: 0.3 }));
-    if (nar) await ctx.play(ctx.frame(panelsBox([3], nar), { pad: 12, runTime: 1 }));
     const e = S.m.end;
     await ctx.play(LaggedStart([Create(S.frames[3], { runTime: 0.7 }), Create(e.door, { runTime: 0.8 }), Create(e.visitor, { runTime: 0.9 }), Create(e.dog, { runTime: 0.9 })], { lagRatio: 0.3 }));
     await ctx.play(LaggedStart(e.candles.map((c) => Create(c, { runTime: 0.4 })), { lagRatio: 0.08 }));
@@ -199,7 +207,8 @@
     const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx, MUGGS_CARDS), BINS, {}));
     // in the strip the four pictures are too small to carry their little words: the pictures stay, the words go (the numbers stay on a wide screen)
     const words = [...S.m.shot.hotel, ...S.m.shot.sign, ...S.m.why.query].concat(nar ? S.m.end.age : []);
-    await ctx.play(ctx.frame(panelsBox([0, 1, 2, 3], nar), { insets: w.inset(), pad: 8, runTime: 1.3 }), FadeOut(words, { runTime: 0.8 }));
+    const slide = nar ? toGrid([0, 1, 2, 3].map((k) => [S.frames[k], [S.m.list, S.m.why, S.m.shot, S.m.end][k]]), words) : [];
+    await ctx.play(ctx.frame(stripBox([0, 1, 2, 3], nar), { insets: w.inset(), pad: 8, runTime: 1.3 }), FadeOut(words, { runTime: 0.8 }), Transform(S.pic0, { opacity: 1 }, { runTime: 0.8 }), ...slide);
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, MUGGS_KEY) });
     ctx.say('Two true, one false, two not certain. The Major could have missed, or hit a dog that lived on. Both fit the story.', 'Each card in its bin.');
@@ -303,24 +312,24 @@
 
   // 10 -----------------------------------------------------------------
   beat('trolls', {
-    learn: 'One more, about trolls. A wizard’s voice kept them quarrelling until daylight finished them. The dwarves, tied in sacks, heard it all.',
+    learn: 'A wizard’s voice kept the trolls quarrelling till daylight ended them. Dwarves in sacks heard it all, then made Bilbo tell it twice.',
     teach: 'A story of trolls and sacks.',
     ask: 'What ended the trolls, according to this passage?',
-    answer: 'Daylight: the light came and made an end of them. The passage does not say how.',
+    answer: 'Daylight: the light came and made an end of them, and the passage does not say how. Also on screen: the voice kept them quarrelling, and Bilbo told it twice.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, o = FG.panelOrigin;
     S.tf = [0, 1, 2].map((k) => FG.frameMob(k, nar));
     const a = FG.trollsRescue(o(0, nar)), b = FG.trollsLight(o(1, nar)), c = FG.trollsSacks(o(2, nar));
-    await wipe(ctx, 0.7, ctx.frame(panelsBox(nar ? [0] : [0, 1, 2], nar), { pad: 12, runTime: 1.2 }));
+    S.t = { a, b, c };
+    await wipe(ctx, 0.7, ctx.frame(panelsBox([0, 1, 2], nar), { pad: 12, runTime: 1.2 }));
     await ctx.play(LaggedStart([Create(S.tf[0], { runTime: 0.7 }), Create(a.tree, { runTime: 0.9 }), Create(a.thorn, { runTime: 0.8 }), Create(a.small, { runTime: 0.7 }), Create(a.wizard, { runTime: 1.1 })], { lagRatio: 0.3 }));
-    if (nar) await ctx.play(ctx.frame(panelsBox([1], nar), { pad: 12, runTime: 1 }));
     await ctx.play(LaggedStart([Create(S.tf[1], { runTime: 0.7 }), Create(b.trolls, { runTime: 1.1, lagRatio: 0.1 }), Create(b.quarrel, { runTime: 0.6 }), Create(b.horizon, { runTime: 0.6 })], { lagRatio: 0.3 }));
     // the light spreads: rays and a sun; the trolls fade (they are never shown turning to stone)
     await ctx.play(LaggedStart([Create(b.sun, { runTime: 0.8 }), ...b.rays.map((r) => Create(r, { runTime: 0.5 }))], { lagRatio: 0.12 }));
     await ctx.play(Transform(b.trolls, { opacity: 0.18 }, { runTime: 1.2 }), Transform(b.quarrel, { opacity: 0 }, { runTime: 0.8 }));
-    if (nar) await ctx.play(ctx.frame(panelsBox([2], nar), { pad: 12, runTime: 1 }));
     await ctx.play(LaggedStart([Create(S.tf[2], { runTime: 0.7 }), Create(c.sacks, { runTime: 0.9, lagRatio: 0.2 }), Create(c.faces, { runTime: 0.8, lagRatio: 0.2 })], { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart([Create(c.bilbo, { runTime: 0.8 }), Create(c.talk, { runTime: 0.9, lagRatio: 0.4 })], { lagRatio: 0.4 }));
   });
 
   // 11 -----------------------------------------------------------------
@@ -333,13 +342,14 @@
     ctx.say();
     const nar = ctx.narrow;
     const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx, TROLL_CARDS), BINS, { markWrong: true }));
-    await ctx.play(ctx.frame(panelsBox([0, 1, 2], nar), { insets: w.inset(), pad: 8, runTime: 1.3 }));
+    const slide = nar ? toGrid([[S.tf[0], S.t.a], [S.tf[1], S.t.b], [S.tf[2], S.t.c]]) : [];
+    await ctx.play(ctx.frame(stripBox([0, 1, 2], nar), { insets: w.inset(), pad: 8, runTime: 1.3 }), ...slide);
     await ctx.play(w.show());
     const d = await ctx.ask(w, { default: Object.assign({}, TROLL_KEY) });
     let learn;
     if (d.t3 === 'true') learn = 'You know the story, so stone feels true. But this passage only says daylight made an end of them. On its own: not certain.';
     else if (d.t3 === 'false') learn = 'False would mean the passage says it did not happen. It only says daylight made an end of them, so stone is not certain.';
-    else if (d.t2 !== 'false') learn = 'The dwarves heard the trolls’ plans from inside the sacks, so “couldn’t hear” is false. Stone is right: not certain.';
+    else if (d.t2 !== 'false') learn = 'The dwarves heard it all from inside the sacks, so “couldn’t hear” is false. Stone is right: not certain.';
     else if (d.t4 !== 'true') learn = 'Bilbo told his part twice over, so “more than once” is true. Stone is right: not certain.';
     else if (d.t1 !== 'true') learn = 'The wizard’s voice kept them quarrelling, so that card is true. Stone is right: not certain.';
     else learn = 'All four right. Stone is how the full story goes, but this passage only says daylight made an end of them.';
