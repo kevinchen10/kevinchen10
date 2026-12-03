@@ -74,11 +74,11 @@ export async function joinPairs(page, pairs) {
 }
 export const ACT = {
   posts: { right: clickSel('[data-opt="two"]'), wrong: clickSel('[data-opt="one"]'), three: clickSel('[data-opt="three"]') },
-  'odd-post': { right: tapWorld([1.5, 1.6]), wrong: tapWorld([6, 2]) },
+  'odd-post': { right: tapWorld([1.5, 0.15]), wrong: tapWorld([6, 2]) },
   tripod: { right: clickSel('[data-opt="wobble"]'), wrong: clickSel('[data-opt="steady"]') },
   'true-false': { right: sort(['true', 'false', 'true', 'false']), wrong: sort(['true', 'true', 'true', 'true']) },
   'five-lines': { right: (page) => joinPairs(page, PAIRS) },
-  six: { right: tapWorld([0, -5.5]), wrong: tapWorld([-1.5, -5.5]) },
+  six: { right: tapWorld([0, -6.6]), wrong: tapWorld([-1.5, -6.6]) },
   'your-turn': { right: clickSel('[data-opt="n45"]'), wrong: clickSel('[data-opt="n90"]'), other: clickSel('[data-opt="n50"]') },
 };
 // go to a guess beat, make the guess, press Continue and wait for the reveal to finish

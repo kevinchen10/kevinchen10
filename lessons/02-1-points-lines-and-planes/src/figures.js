@@ -56,8 +56,11 @@
     return out;
   }
   // a giant bird in one continuous stroke: a new drawing, wings spread, centered at c and `w` units wide
-  const BIRD = [[5, 7.8], [5.3, 7.2], [5.4, 6.5], [5.6, 6.2], [9.5, 4.6], [9.0, 4.2], [8.6, 4.5], [8.2, 3.9], [7.8, 4.2], [7.3, 3.6], [5.9, 3.4], [5.8, 2.2],
-    [6.2, 0.4], [5, 1.0], [3.8, 0.4], [4.2, 2.2], [4.1, 3.4], [2.7, 3.6], [2.2, 4.2], [1.8, 3.9], [1.4, 4.5], [1.0, 4.2], [0.5, 4.6], [4.4, 6.2], [4.6, 6.5], [4.7, 7.2]];
+  // right half from the beak tip down to the middle of the tail; the left half is its mirror image
+  const BIRD_R = [[5, 8.8], [5.22, 8.0], [5.62, 7.5], [5.7, 6.9], [5.4, 6.4], [5.5, 6.0], [7.2, 6.2], [8.8, 5.9], [10, 5.0],
+    [9.9, 4.0], [9.3, 4.6], [9.0, 3.5], [8.4, 4.2], [7.9, 3.1], [7.3, 3.9], [6.8, 2.8], [6.3, 3.5], [5.9, 2.6], [5.75, 1.8],
+    [6.6, 0.4], [6.0, 0.9], [5.4, 0.0], [5, 0.7]];
+  const BIRD = [...BIRD_R, ...BIRD_R.slice(1, -1).reverse().map(([x, y]) => [10 - x, y])];
   function bird(c, w, o = {}) {
     const k = w / 10;
     const pts = soften(BIRD.map(([x, y]) => [c[0] + (x - 5) * k, c[1] + (y - 4) * k]), 1);

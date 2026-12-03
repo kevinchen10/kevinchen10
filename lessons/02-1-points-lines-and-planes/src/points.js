@@ -16,7 +16,7 @@
   }
 
   // ---- four posts in a row: where the string ties on (world units). P1, P2 and P4 lie on one line; P3 is off it.
-  const POSTS = [['P1', [-6, -1]], ['P2', [-2, 0]], ['P3', [1.5, 1.6]], ['P4', [6, 2]]];
+  const POSTS = [['P1', [-6, -1]], ['P2', [-2, 0]], ['P3', [1.5, 0.15]], ['P4', [6, 2]]];
   const ODD = 'P3';
   // distance from point r to the line through p and q
   function distToLine(p, q, r) {
@@ -35,14 +35,14 @@
   const FIVE = [['q1', [-4, -2]], ['q2', [3, -3]], ['q3', [5, 1.5]], ['q4', [0, 4]], ['q5', [-5, 2]]];
   const FIVE_CLIP = [-8, -5, 8, 6];
   const SIX = [['s1', [-4, -1.5]], ['s2', [-1, -3.2]], ['s3', [3, -2.6]], ['s4', [4.6, 0.8]], ['s5', [1, 3.4]], ['s6', [-3.2, 2.6]]];
-  const SIX_CLIP = [-8, -4.5, 8, 5];
+  const SIX_CLIP = [-8, -4.0, 8, 5];
   const DECAGON_R = 4;
   const TEN = [...Array(10)].map((_, k) => {
     const a = Math.PI / 2 + 2 * Math.PI * k / 10;
     return ['t' + (k + 1), [DECAGON_R * Math.cos(a), DECAGON_R * Math.sin(a)]];
   });
   // the count line for the guess: coordinate c sits at x = at + unit * c
-  const COUNT_LINE = { y: -5.5, at: -7.5, unit: 0.5, span: [0, 30] };
+  const COUNT_LINE = { y: -6.6, at: -7.5, unit: 0.5, span: [0, 30] };
 
   // how many lines n points determine when no three are collinear
   const linesFor = (n) => n * (n - 1) / 2;

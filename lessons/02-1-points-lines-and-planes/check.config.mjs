@@ -16,7 +16,7 @@ export default {
   figure: null,
   act: {
     posts: pick('two', 'one'),
-    'odd-post': { right: (h) => h.tapWorld([1.5, 1.6]), wrong: (h) => h.tapWorld([6, 2]) },
+    'odd-post': { right: (h) => h.tapWorld([1.5, 0.15]), wrong: (h) => h.tapWorld([6, 2]) },
     tripod: pick('wobble', 'steady'),
     'true-false': { right: sort(['true', 'false', 'true', 'false']), wrong: sort(['true', 'true', 'true', 'true']) },
     'five-lines': {
@@ -44,7 +44,7 @@ export default {
         await h.shot('ten');
       },
     },
-    six: { right: (h) => h.tapWorld([0, -5.5]), wrong: (h) => h.tapWorld([-1.5, -5.5]) },
+    six: { right: (h) => h.tapWorld([0, -6.6]), wrong: (h) => h.tapWorld([-1.5, -6.6]) },
     'your-turn': pick('n45', 'n90'),
   },
 };

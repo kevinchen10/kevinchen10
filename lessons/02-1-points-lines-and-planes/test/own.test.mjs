@@ -95,11 +95,11 @@ test('the four claims: all four right gives 4 of 4, and all “true” gives 2 o
   await ctx.close();
 });
 
-test('the confession says two straight lines through A and B would be one line, then names the postulate', async () => {
+test('the confession says two straight lines through A and B would both hold A and B, then names the postulate', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'bent').guide.learn);
   assert.match(learn, /I have to confess/);
-  assert.match(learn, /would be one line/);
+  assert.match(learn, /both would hold/);
   await goTo(page, await idx(page, 'bent'));
   await settle(page);
   assert.match(await caption(page), /two points make exactly one line/);
@@ -114,5 +114,14 @@ test('the teaser puts the dog’s lips at 6 and 9', async () => {
   assert.match(await caption(page), /one lip at 6, the other at 9/);
   const teal = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.style.color === 'rgb(92, 208, 179)').map((l) => l.textContent.trim()));
   assert.deepEqual(teal.sort(), ['6', '9']);
+  await ctx.close();
+});
+
+test('odd-post: the learner’s pick shows in yellow beside the blue truth ring', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'odd-post', 'wrong', 1800);
+  const seen = await page.evaluate(() => window.scene.mobs.filter((m) => m.constructor.name === 'Dot' && m.style && m.style.stroke === '#ffff00').map((m) => m.p || m.at));
+  assert.ok(seen.length >= 1, 'a yellow mark exists');
+  assert.ok(seen.some((p) => p && Math.abs(p[0] - 6) < 0.01 && Math.abs(p[1] - 2) < 0.01), `a yellow ring at P4: ${JSON.stringify(seen)}`);
   await ctx.close();
 });

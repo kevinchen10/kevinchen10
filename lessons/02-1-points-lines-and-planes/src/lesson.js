@@ -47,14 +47,14 @@
   const pt = (list, id) => list.find((x) => x[0] === id)[1];
   const REG = {
     posts: [-6.3, -1.5, 2.5, 2.4], back: [-13, -5.5, 13, 5.5], odd: [-8.8, -3.5, 8.8, 3.7], stands: [-8, -2.5, 8, 3.2], plane: [-6.2, -3.2, 6.2, 3.4],
-    swing: [-4.4, -2.0, 4.4, 2.6], bent: [-7, -3.6, 7, 3.6], five: P.FIVE_CLIP, six: [-8.2, -7.0, 8.2, 5.1], ten: [-4.9, -4.7, 4.9, 4.7], teaser: [-7.8, -3.0, 5.4, 5.0],
+    swing: [-4.4, -2.0, 4.4, 2.6], bent: [-7, -3.6, 7, 3.6], five: P.FIVE_CLIP, six: [-8.2, -8.1, 8.2, 5.1], ten: [-4.9, -4.7, 4.9, 4.7], teaser: [-7.8, -3.0, 5.4, 5.0],
   };
 
   // ================================================================== 2. the desert
   const desertMobs = () => ({ dunes: FIG.dunes(), lines: P.desertLines().map(([a, b]) => FIG.line(a, b, { width: 2.2, z: 3 })), bird: FIG.bird([3.6, -1.7], 7.4, { style: { fill: '#000000', fillOpacity: 1 } }) });
 
   beat('nazca', {
-    learn: 'In southern Peru, giant birds and long, straight lines were drawn in the desert 1,500 years ago. Nobody knows why.',
+    learn: 'In southern Peru, giant birds and long, straight lines were drawn in the desert more than 1,500 years ago. Nobody knows why.',
     teach: 'Lines in the Peruvian desert.',
     ask: 'How could people draw lines this long and this straight, without machines?',
     answer: 'One likely way: stretch a string between two posts and follow it. The lesson starts there.',
@@ -149,6 +149,7 @@
       dots.push(...wave);
       await ctx.play(LaggedStart(wave.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.06, runTime: cnt > 20 ? 0.9 : 0.8 }));
     }
+    ctx.say('A line holds at least two points. In fact, it holds endlessly many: no gap between them.', 'Endlessly many points.');
     await ctx.play(FadeOut(dots, { runTime: 0.7 }));
     const wp = FIG.word('point', T1, { dy: -30, size: 24, color: K.lav });
     const wl = FIG.word('line', at(0.8), { dy: -26, size: 24, color: K.lav });
@@ -178,6 +179,7 @@
     await ctx.play(AnimGroup([LaggedStart(labels.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.15 }), Create(coil, { runTime: 1.2 })]));
     const rings = P.POSTS.map(([id, t]) => new Dot(t, { r: 13, style: { fill: 'none', stroke: 'none', width: 2.5 }, z: 40 }));
     const hits = P.POSTS.map(([id, t]) => new Dot(t, { r: 22, style: { fill: '#000000', fillOpacity: 0, stroke: 'none', width: 0 }, z: 41 }));
+    ctx.scene.add(...rings);
     const w = (S.pick = W.choice(ctx.scene, P.POSTS.map(([id], i) => ({ id, mob: rings[i], hit: hits[i], label: `post ${id.slice(1)}` })), { pickWidth: 2.5 }));
     const g = await ctx.ask(w, { default: P.ODD });
     ctx.say(g === P.ODD ? 'Right: it misses the third post. $P_1$, $P_2$ and $P_4$ are *collinear*. With $P_3$, the four are noncollinear.'
@@ -335,7 +337,7 @@
   const strM = BENT_XS.map((x) => [x, -0.3 * (x + 3)]);
 
   beat('bent', {
-    learn: 'I have to confess: I bent these “lines” so they cross twice. Straight lines through both $A$ and $B$ would be one line.',
+    learn: 'I have to confess: I drew these “lines” bent so they cross twice. If two straight lines met at $A$ and $B$, both would hold $A$ and $B$.',
     teach: 'Two lines that seem to cross twice.',
     ask: 'Can two different lines meet in two points?',
     answer: 'No. Both lines would contain the same two points, but two points determine exactly one line. So two lines meet in at most one point.',
@@ -351,11 +353,11 @@
     const nl = new Label('\\ell', { at: () => lm.pts[lm.pts.length - 1], dx: 4, dy: -20, size: 24, z: 30 }), nm = new Label('m', { at: () => mm.pts[mm.pts.length - 1], dx: 4, dy: 20, size: 24, z: 30 });
     const dA = dot([-3, 0], 5.5, K.text, 22), dB = dot([3, 0], 5.5, K.text, 22);
     const la = FIG.tex('A', [-3, 0], { dy: -20, size: 22 }), lb = FIG.tex('B', [3, 0], { dy: -20, size: 22 });
-    const q = FIG.word('?', [3, 0], { dx: 20, dy: 18, size: 24, color: K.muted });
+    const q = FIG.word('?', [3, 0], { dx: 24, dy: -30, size: 28, color: K.muted });
     await ctx.play(AnimGroup([Create(lm, { runTime: 1.4 }), Create(mm, { runTime: 1.4 })]));
     await ctx.play(AnimGroup([FadeIn(heads, { runTime: 0.5 }), Write([nl, nm], { runTime: 0.6 })]));
     await ctx.play(LaggedStart([FadeIn(dA, { runTime: 0.4 }), Write(la, { runTime: 0.5 }), FadeIn(dB, { runTime: 0.4 }), Write(lb, { runTime: 0.5 }), Write(q, { runTime: 0.6 })], { lagRatio: 0.3 }));
-    await ctx.wait(1.0);
+    await ctx.wait(4.5);
     // straightened, the two lines meet only at A, and B splits into two points, one on each line
     ctx.say('That breaks our first postulate: two points make exactly one line. So two lines meet in one point at most.', 'One point at most.');
     const dB2 = dot([3, 0], 5.5, K.text, 22), lb2 = FIG.tex('B\'', [3, 0], { dy: 20, size: 22 });
@@ -572,7 +574,7 @@
     const [m1, m2] = P.MOUTH;
     const nl = NL.line(ctx.scene, { y: yL, at: at0, unit: U, span: [0, 12], look: 'ruler', ticks: { every: 1, label: (ctx.narrow ? [0, 12] : [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12]).filter((c) => c !== m1 && c !== m2) } });
     const dog = FIG.dog(xs(m1), xs(m2), 0.5);
-    const girl = FIG.girl([at0 - 0.05, yL - 0.28]);
+    const girl = FIG.girl([at0 - 0.35, yL - 0.28]);
     await ctx.play(nl.show({ runTime: 1.2 }));
     await ctx.play(AnimGroup([LaggedStart(girl.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.05 })]));
     await ctx.play(LaggedStart(dog.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.04 }));
