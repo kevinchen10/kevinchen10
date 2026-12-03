@@ -88,7 +88,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 
 **Line art (figures.js).** The desert from above: faint grey dune contours, a giant bird outline drawn as one continuous stroke in the manner of the desert figures (a new drawing), eight long straight lines crossing at different angles. Close-up: the ground line, wooden posts (narrow uprights with pointed tops) and a string that can lie slack or taut. A camera on a three-legged stand and on a four-legged stand, in an oblique view. A flat board (parallelogram in oblique view). Two pins.
 
-**World.** Desert `[-10, -6, 10, 6]`. Posts: P1 (−6, −1), P2 (−2, 0), P3 (1.5, 1.6), P4 (6, 2) (P1, P2, P4 on one line; P3 is 0.70 units off it). Five points q1 (−4, −2), q2 (3, −3), q3 (5, 1.5), q4 (0, 4), q5 (−5, 2) (no three within 2.2 units of a line); clip box `[-8, -5, 8, 6]`. Six points (−4, −1.5), (−1, −3.2), (3, −2.6), (4.6, 0.8), (1, 3.4), (−3.2, 2.6), lines clipped to `[-8, -4.5, 8, 5]`. Count line: `NL.line({ y: -5.5, at: -7.5, unit: 0.5, span: [0, 30], ticks: { label: 5 } })`. Ten points: a regular decagon of radius 4. `src/points.js` holds these and is tested (no three collinear, with `G.collinear`).
+**World.** Desert `[-10, -6, 10, 6]`. Posts: P1 (−6, −1), P2 (−2, 0), P3 (1.5, 0.15), P4 (6, 2) (P1, P2, P4 on one line; P3 is 0.70 units off it, below the string). Five points q1 (−4, −2), q2 (3, −3), q3 (5, 1.5), q4 (0, 4), q5 (−5, 2) (no three within 2.2 units of a line); clip box `[-8, -5, 8, 6]`. Six points (−4, −1.5), (−1, −3.2), (3, −2.6), (4.6, 0.8), (1, 3.4), (−3.2, 2.6), lines clipped to `[-8, -4.0, 8, 5]`. Count line: `NL.line({ y: -6.6, at: -7.5, unit: 0.5, span: [0, 30], ticks: { label: 5 } })`. Ten points: a regular decagon of radius 4. `src/points.js` holds these and is tested (no three collinear, with `G.collinear`).
 
 **Beats.**
 
@@ -123,7 +123,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 - Screen: back on the ground: four posts P1–P4 in a long row (World), a coiled string at P1.
 - Learn: "Four posts for one long line. A string will run from the first post to the last. Tap the post it will miss."
 - Teach: "Tap the post the string will miss."
-- Interaction: `W.choice` on the four posts (hit radius 22 px). Right: `tapWorld([1.5, 1.6])` (P3). Wrong: `tapWorld([6, 2])` (P4).
+- Interaction: `W.choice` on the four posts (hit radius 22 px). Right: `tapWorld([1.5, 0.15])` (P3). Wrong: `tapWorld([6, 2])` (P4).
 - After: the string stretches from P1 to P4, touching P2 and missing P3 by a visible gap (a short grey dashed gap mark); P3 framed blue, the pick yellow, ✓ if right. "collinear" writes under P1, P2, P4; then "noncollinear" beside all four.
   - Learn after (right): "Right: it misses the third post. P1, P2 and P4 lie on one line: they're collinear. With P3, the four are noncollinear."
   - Learn after (other): "It misses the third post. P1, P2 and P4 lie on one line: they're collinear. With P3, the four are noncollinear."
@@ -222,7 +222,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 | Beat | Right | Wrong |
 | --- | --- | --- |
 | `posts` | `clickSel('[data-opt="two"]')` | `clickSel('[data-opt="one"]')` |
-| `odd-post` | `tapWorld([1.5, 1.6])` | `tapWorld([6, 2])` |
+| `odd-post` | `tapWorld([1.5, 0.15])` | `tapWorld([6, 2])` |
 | `tripod` | `clickSel('[data-opt="wobble"]')` | `clickSel('[data-opt="steady"]')` |
 | `true-false` | `dragSel('[data-card="c1"]','[data-bin="true"]')`, then bins `false`, `true`, `false` | `dragSel(…c1…, …true…)`, then `true`, `true`, `true` |
 | `five-lines` | the ten `data-pt` pairs (with the repeat and lock checks) | falls back to right |
@@ -510,9 +510,9 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 
 **13. `teaser`** · TEASER
 - Screen: a map of the United States drawn upside down; three city dots glow: San Francisco, Las Vegas, Santa Fe.
-- Learn: "Next: an upside-down map. Of San Francisco, Las Vegas and Santa Fe, which city is between the other two? What does between mean?"
+- Learn: "Next: an upside-down map. Of San Francisco, Las Vegas and Santa Fe, which lies in between? What does between mean?"
 - Teach: "Next: Betweenness of Points."
-- Ask: Which city is between the other two?
+- Ask: Of these three cities, which lies in between?
 - Answer: Las Vegas, nearly. The next lesson makes "between" exact.
 
 **Interactions for `check.config.mjs`.**
@@ -560,19 +560,19 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 
 **3. `between-guess`** · guess
 - Screen: San Francisco, Las Vegas and Santa Fe brighten and grow; the rest dim.
-- Learn: "San Francisco, Las Vegas, Santa Fe. Which city is between the other two? Tap it."
+- Learn: "San Francisco, Las Vegas, Santa Fe. One of them sits in between the others. Tap it."
 - Teach: "Tap the city between the other two."
 - Interaction: `W.choice` on the three city dots (hit radius 22 px). Right: `tapWorld([10.29, 1.96])` (Las Vegas). Wrong: `tapWorld([5.34, 2.29])` (Santa Fe).
 - After: a thin white line draws from San Francisco to Santa Fe, passing close by Las Vegas; Las Vegas framed blue, the pick yellow, ✓ if right.
   - Learn after (right): "Las Vegas. The three cities lie almost on one line, and Las Vegas sits along it, between the others."
   - Learn after (other): "Las Vegas. The three lie almost on one line, and Las Vegas is the one in the middle of it."
   - Teach after: "A line through the three cities."
-- Ask: Which city is between the other two?
+- Ask: Of these three cities, which lies in between?
 - Answer: Las Vegas.
 
 **4. `no-between`** · guess
 - Screen: those three dim; St. Louis, Minneapolis and Denver brighten. Option boxes.
-- Learn: "Now St. Louis, Minneapolis and Denver. Which one is between the other two? Tap your answer."
+- Learn: "Now St. Louis, Minneapolis and Denver. Does one of them sit in between the others? Tap your answer."
 - Teach: "Tap the city between, or the last box."
 - Interaction: `W.options` ids `stl` ("St. Louis"), `min` ("Minneapolis"), `den` ("Denver"), `none` ("None of them"). Right: `none`. Wrong: `den`.
 - After: the three cities join in a thin white triangle; for each city in turn the line through the other two draws on and passes it by, a grey dashed gap marking the miss.
@@ -621,7 +621,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 - Answer: AB = 5 − 4 = 1, BC = 7 − 5 = 2, AC = 7 − 4 = 3, and 1 + 2 = 3.
 
 **9. `proof`** · guess
-- Screen: `W.proof` writes the source's five steps for a < b < c, in our words: 1 $a<b<c$ (definition of betweenness); 2 $AB = b-a$, $BC = c-b$ (Ruler Postulate); 3 $AB+BC = (b-a)+(c-b) = c-a$ (addition property); 4 $AC = c-a$ (Ruler Postulate); 5 $AB+BC = AC$ (reason blank). Option boxes under the figure.
+- Screen: `W.proof` writes the source's five steps for a < b < c, in our words: 1 $a<b<c$ or $a>b>c$ (definition of betweenness); 2 $AB = |a-b| = b-a$, $BC = |b-c| = c-b$ (Ruler Postulate); 3 $AB+BC = (b-a)+(c-b) = c-a$ (addition property); 4 $AC = |a-c| = c-a$ (Ruler Postulate); 5 $AB+BC = AC$ (reason blank). Option boxes under the figure.
 - Learn: "Here's the proof when the coordinates increase. The last step joins steps 3 and 4. Which property does it use? Tap."
 - Teach: "Tap the reason for the last step."
 - Interaction: `W.options` ids `subst` ("Substitution"), `refl` ("Reflexive"), `mult` ("Multiplication"). Right: `subst`. Wrong: `refl`.
@@ -641,7 +641,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on stage 
 
 **11. `your-turn`** · guess · YOUR TURN
 - Screen: three lines of text and no picture: "Y: 1", "P: 7", "A: 3" (numbers teal). Option boxes Y, P, A.
-- Learn: "Your turn. Y, P and A are collinear, with coordinates 1, 7 and 3. Which point is between the other two? Tap it."
+- Learn: "Your turn. Y, P and A lie on one line, at 1, 7 and 3 on a ruler. Tap the one in between."
 - Teach: "Your turn: tap the point between."
 - Interaction: `W.options` (`markWrong: true`) ids `Y`, `P`, `A`. Right: `A`. Wrong (tempting): `P`.
 - Tempting wrong answer: P, the letter listed in the middle.
