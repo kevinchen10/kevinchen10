@@ -1,0 +1,93 @@
+// Teacher's guide for "Points, Lines, and Planes": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Point, line and plane are left undefined; a few postulates say how they relate: two points determine a line, a line holds at least two points, three noncollinear points determine a plane, and a line through two points of a plane lies in it. From them follow facts such as “two lines meet in at most one point”, and counts such as the number of lines through n points.',
+      time: 'About 12–15 minutes in teaching mode, with a minute or so for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Two points determine a line', beats: ['posts', 'endless'],
+        how: 'The class predicts how many posts fix a string. One post lets the string swing all the way round; a second pins it. The posts become points and the string a line: straight, endless, and full of points.' },
+      { name: 'Collinear and noncollinear points', beats: ['odd-post'],
+        how: 'Four posts stand in a row and the class taps the one a taut string will miss. Only afterwards are the three posts on the string named collinear, and the four together noncollinear.' },
+      { name: 'Three noncollinear points determine a plane', beats: ['tripod', 'plane'],
+        how: 'A camera stand with three legs always rests flat; one with four can rock. Three points that are not in a line fix a flat board, which is drawn with dashed edges because the plane itself has none. Three such points are coplanar.' },
+      { name: 'A line through two points of a plane lies in the plane', beats: ['plane'],
+        how: 'Two pins go into the board and a taut string lies flat in it, then runs on as a line with arrowheads.' },
+      { name: 'What “any points” guarantees', beats: ['true-false'],
+        how: 'Four claims are sorted true or false. Two points are always collinear and three points always coplanar, but two points, or three in a row, lie in endlessly many planes (a board swinging on its hinge).' },
+      { name: 'Two lines meet in at most one point', beats: ['bent'],
+        how: 'A drawing shows two curved “lines” crossing twice. The drawing is exposed as a trick: two straight lines through the same two points would be one line.' },
+      { name: 'Counting the lines through n points', beats: ['five-lines', 'six', 'your-turn'],
+        how: 'The class draws 10 lines through five points, predicts 15 for six, then reasons out 45 for ten: each point sends 9 lines, but each line is counted from both ends.' },
+    ],
+    examples: [
+      { name: 'The lines in the Peruvian desert (hook and resolution)', beats: ['nazca', 'resolve'],
+        onScreen: 'A desert from above with dune contours, eight long straight lines and a giant bird; at the end a post at each end of every line and a lavender floor.',
+        predict: 'How people could draw lines this straight without machines.',
+        reveal: 'With two posts and a string for each line, on a flat floor: points, lines and a plane.' },
+      { name: 'Posts and a string', beats: ['posts', 'endless'],
+        onScreen: 'A post with a slack string, three answers to tap, then the string swinging round and a second post pinning it.',
+        predict: 'How many posts fix the string’s direction.',
+        reveal: 'Two: one post leaves the string free to swing, two leave exactly one way.' },
+      { name: 'Four posts in a row', beats: ['odd-post'],
+        onScreen: 'Four posts with a coiled string at the first; the class taps the post the string will miss.',
+        predict: 'Which post the taut string misses.',
+        reveal: 'The third: P1, P2 and P4 are collinear, and the four posts are noncollinear.' },
+      { name: 'The camera stand', beats: ['tripod'],
+        onScreen: 'A camera on three legs beside one on four legs with one leg a little short.',
+        predict: 'What a four-legged stand does.',
+        reveal: 'It can rock; the three-legged one stays still, and a flat board settles under its three feet.' },
+      { name: 'Four claims about any points', beats: ['true-false'],
+        onScreen: 'Four cards dealt one at a time and two bins, true and false; then a board swinging round a line.',
+        predict: 'Which claims are true.',
+        reveal: 'Any two points are collinear and any three are coplanar; but two points, or three in a row, do not determine a plane.' },
+      { name: 'Two bent “lines”', beats: ['bent'],
+        onScreen: 'Two curved lines crossing at A and again at B, then straightened so that B splits into two points.',
+        predict: 'Whether two lines can cross twice.',
+        reveal: 'No: the drawing was bent, and two points determine exactly one line.' },
+      { name: 'Lines through 3, 4, 5, 6 and 10 points', beats: ['five-lines', 'six', 'your-turn'],
+        onScreen: 'Lines drawn through three, four and five points, a count line for the guess about six, and ten points in a ring.',
+        predict: 'How many lines six points make, and how many ten make.',
+        reveal: '15 for six points and 45 for ten, with 10 × 9 = 90 counting each line twice.' },
+    ],
+    mistakes: [
+      { wrong: 'Students think three posts make a better, steadier line.',
+        say: 'Ask where the third post could stand. It can only go where the first two already point, so it adds nothing.' },
+      { wrong: 'Students think a line is only the part that is drawn.',
+        say: 'Point to the arrowheads: they say the line goes on without end in both directions, and holds infinitely many points.' },
+      { wrong: 'Students think any three points determine a plane.',
+        say: 'Ask about three points in a row. A board can turn about their line like a door on its hinge, so endlessly many planes contain them.' },
+      { wrong: 'Students answer 90 for the lines through ten points.',
+        say: 'Ask how many times the line from point 1 to point 2 was counted. Once from each end, so every line is counted twice and the answer is half of 90.' },
+      { wrong: 'Students trust a drawing that shows two lines crossing twice.',
+        say: 'The picture can lie; the postulate cannot. If both lines held A and B they would be the same line.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'nazca': 'Faint grey dune contours draw on, then eight long straight white lines cross the stage one after another, and a giant bird is drawn in one continuous stroke.',
+      'posts': 'The camera dives to the ground: one wooden post with a slack string tied on, and three answers to tap. After the tap the string pulls tight and swings once round the post, leaving grey copies; a second post drops in and pins it.',
+      'endless': 'The posts shrink to two dots, A and B, and the string runs on past both while the camera pulls back; arrowheads appear at both ends, and more and more dots fill the line. The words “point” and “line” write on in lavender.',
+      'odd-post': 'Four posts in a long row with a coil of string at the first. After the tap the string stretches from the first post to the last, touching the second and missing the third by a dashed gap; the third is ringed in blue, and “collinear” and “noncollinear” write on below.',
+      'tripod': 'A camera on a three-legged stand beside one on four legs, one leg a little short, and two answers to tap. After the tap the four-legged stand rocks twice while the other stays still, and a lavender board slides under the three feet.',
+      'plane': 'A lavender board with three dots A, B and C; its edges turn dashed and it spreads past the stage, with “plane P” in lavender. Two pins D and E go in, a string lies flat between them and runs on with arrowheads, and “A, B, C are coplanar” writes on.',
+      'true-false': 'A small board above four cards dealt one at a time and two bins, true and false. After the sort, a board swings round a line through two dots, then round a line through three, like a door on its hinge.',
+      'bent': 'Two curved lines with arrowheads cross at A and again at B, and a grey question mark sits by B. Both straighten, meeting only at A, and B splits into two points, one on each line.',
+      'five-lines': 'Three points with their 3 lines, four with their 6, then five fresh points and a counter “lines 0”. Each tap on two points draws their whole line in periwinkle and the counter goes up.',
+      'six': 'The five-point picture shrinks into a panel with the counts 3, 6 and 10, six fresh points and a count line with a marker. After the guess the 15 lines draw on and the count climbs to 15; the jumps +3, +4 and +5 write between the rows.',
+      'your-turn': 'Ten points in a ring and four answers to tap. After the tap nine lines fan out from one point and “10 × 9 = 90” writes on; the rest of the lines come in, every line flashes from both ends, and “90 ÷ 2 = 45” takes its place.',
+      'resolve': 'The desert from above again: a small post appears at both ends of every line, the floor tints faint lavender, and “point”, “line” and “plane” write on in lavender.',
+      'teaser': 'A girl holds a ruler under her dog’s open mouth. A dotted line drops from each corner of the mouth to the ruler, and the numbers 6 and 9 glow teal.',
+    },
+    background: [
+      'The line count for n points with no three collinear is n(n − 1)/2, the same as the number of handshakes among n people; the counts 3, 6, 10, 15 are the triangular numbers.',
+      'The desert figures are the Nazca Lines (Peru), made roughly between 500 BC and AD 500 by clearing the dark surface stones to expose lighter ground; they have been a UNESCO World Heritage Site since 1994.',
+      'Euclid’s first postulate lets a straight line be drawn between any two points; that only one such line exists was taken for granted until David Hilbert’s *Foundations of Geometry* (1899) stated it outright among his axioms of incidence, which are the postulates of this lesson. The opening quote is Hilbert’s remark that the undefined terms could as well be tables, chairs and beer mugs.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();

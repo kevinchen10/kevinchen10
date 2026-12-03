@@ -1,0 +1,589 @@
+// "Points, Lines, and Planes": the opening quote, then 13 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// the teacher's guide is built from them.
+// Colors: the words "point", "line", "plane" and the plane's surface are lavender; the lines the learner draws and their count periwinkle;
+// the two ruler numbers at the end teal; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// Everything else is white or grey. Each beat wipes (or reuses) the stage itself, so replaying the beats up to any step always rebuilds the same picture.
+(function (root) {
+  const { Dot, Label, Text, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, Track, Rotate, ShowPassingFlash, Anim } = E;
+  const { K, ap } = root.FIG;
+  const FIG = root.FIG, P = root.PTS;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const live = (...a) => a.flat(Infinity).filter(Boolean);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 17, color: K.text, z: 30 }, o));
+  const hline = (a, b, o = {}) => FIG.line(a, b, Object.assign({ space: 'hud' }, o));
+  const unit = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]); return [d[0] / L, d[1] / L]; };
+  // the world box the learner can see (between the side zones and the caption and top bands), shrunk by pad px
+  function viewBox(ctx, pad = 4, ex = {}) {
+    const i = ctx.insets, w = ctx.size.w, h = ctx.size.h, cam = ctx.scene.cam;
+    const a = cam.toWorld([i.left + pad, i.top + pad + (ex.top || 0)]), b = cam.toWorld([w - i.right - pad, h - i.bottom - pad - (ex.bottom || 0)]);
+    return [a[0], b[1], b[0], a[1]];
+  }
+  // rows of words at the bottom of the free area (HUD px): { h: band height, y(k), cx }
+  function bottomRows(ctx, count) {
+    const i = ctx.insets, rh = (ctx.narrow ? 25 : 30) * ctx.uiScale, h = count * rh + 6;
+    const y0 = ctx.size.h - i.bottom - h;
+    return { h, rh, y: (k) => y0 + rh * (k + 0.5), cx: (i.left + ctx.size.w - i.right) / 2 };
+  }
+  const topBand = (ctx) => { const i = ctx.insets, h = (ctx.narrow ? 30 : 34) * ctx.uiScale; return { h, y: i.top + 4 + h / 2, cx: (i.left + ctx.size.w - i.right) / 2 }; };
+  const rowTex = (ctx, tex, band, k, o = {}) => new Label(tex, Object.assign({ space: 'hud', at: [band.cx, band.y(k)], size: ctx.narrow ? 17 : 21, z: 30 }, o));
+  const dot = (p, r = 5, color = K.text, z = 20) => new Dot(p, { r, style: { fill: color, stroke: 'none' }, z });
+  // a full line through two points, clipped to a world box, with arrowheads at both ends
+  function fullLine(a, b, clip, color, width = 2.2) {
+    const [p, q] = G.clipLine(a, b, clip) || [a, b];
+    const d = unit(p, q);
+    const main = FIG.line(p, q, { stroke: color, width, z: 15 });
+    const c1 = W.chevron(q, d, { stroke: color, width, z: 15 }), c2 = W.chevron(p, [-d[0], -d[1]], { stroke: color, width, z: 15 });
+    return { mobs: [main, c1, c2], main };
+  }
+  const pt = (list, id) => list.find((x) => x[0] === id)[1];
+  const REG = {
+    posts: [-6.3, -1.5, 2.5, 2.4], back: [-13, -5.5, 13, 5.5], odd: [-8.8, -3.5, 8.8, 3.7], stands: [-8, -2.5, 8, 3.2], plane: [-6.2, -3.2, 6.2, 3.4],
+    swing: [-4.4, -2.0, 4.4, 2.6], bent: [-7, -3.6, 7, 3.6], five: P.FIVE_CLIP, six: [-8.2, -7.0, 8.2, 5.1], ten: [-4.9, -4.7, 4.9, 4.7], teaser: [-7.8, -3.0, 5.4, 5.0],
+  };
+
+  // ================================================================== 2. the desert
+  const desertMobs = () => ({ dunes: FIG.dunes(), lines: P.desertLines().map(([a, b]) => FIG.line(a, b, { width: 2.2, z: 3 })), bird: FIG.bird([3.6, -1.7], 7.4, { style: { fill: '#000000', fillOpacity: 1 } }) });
+
+  beat('nazca', {
+    learn: 'In southern Peru, giant birds and long, straight lines were drawn in the desert 1,500 years ago. Nobody knows why.',
+    teach: 'Lines in the Peruvian desert.',
+    ask: 'How could people draw lines this long and this straight, without machines?',
+    answer: 'One likely way: stretch a string between two posts and follow it. The lesson starts there.',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    ctx.say();
+    ctx.frameNow(P.DESERT, { pad: 14 });
+    const d = desertMobs();
+    await ctx.play(LaggedStart(d.dunes.map((m) => Create(m, { runTime: 1.2 })), { lagRatio: 0.12 }));
+    await ctx.play(LaggedStart(d.lines.map((m) => Create(m, { runTime: 1.0 })), { lagRatio: 0.3 }));
+    await ctx.play(Create(d.bird, { runTime: 3 }));
+  });
+
+  // ================================================================== 3. how many posts
+  const TH0 = 15 * Math.PI / 180, EL = { a: 3.8, b: 1.25 }; // the string's first direction, and the ellipse its free end swings round
+  const tipAt = (T1, th) => [T1[0] + EL.a * Math.cos(th), T1[1] + EL.b * Math.sin(th)];
+
+  beat('posts', {
+    learn: 'The makers probably used strings stretched between posts. How few posts fix the string’s direction? Tap your answer.',
+    teach: 'Tap how many posts fix the string.',
+    ask: 'How many posts fix the direction of a straight string?',
+    answer: 'Two. One post lets the string turn; two leave exactly one way to stretch it.',
+  }, async (ctx) => {
+    const n = ctx.narrow;
+    const old = ctx.scene.mobs.slice();
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'one', text: '1 post' }, { id: 'two', text: '2 posts' }, { id: 'three', text: '3 posts' }], { size: n ? 15 : 17 }));
+    ctx.say();
+    await ctx.play(AnimGroup([FadeOut(old, { runTime: 0.9 }), ctx.frame(REG.posts, { insets: w.inset(), pad: 12, runTime: 1.4 })]));
+    const T1 = (S.T1 = [-1.9, 0.6]);
+    const p1 = (S.p1 = FIG.post(T1));
+    const str = (S.str = FIG.path(FIG.slackPts(T1), { width: 2.5, z: 12 }));
+    await ctx.play(LaggedStart([Create(p1.foot, { runTime: 0.5 }), Create(p1.body, { runTime: 0.9 }), Create(str, { runTime: 1.3 })], { lagRatio: 0.35 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'two' });
+    const said = {
+      two: 'Two. With one post the string swings any way. A second post pins it: one straight string.',
+      one: 'One post lets the string swing all the way round. A second post pins it: one straight string.',
+      three: 'Three is more than you need. Two posts already pin the string; a third can only go where they point.',
+    };
+    ctx.say(said[pick], 'One post, then two.');
+    await ctx.play(w.reveal('two'));
+    // the string pulls tight, then swings once round the post like a clock hand, leaving grey copies
+    const E0 = (S.E = tipAt(T1, TH0));
+    await ctx.play(Transform(str, { pts: FIG.straightPts(T1, E0) }, { runTime: 1.0 }));
+    S.ghosts = [];
+    let made = 0;
+    await ctx.play(new Anim({ runTime: 3.4, rateFunc: E.rate.smooth }, {
+      update: (a) => {
+        str.pts = [T1, tipAt(T1, TH0 + 2 * Math.PI * a)];
+        while (made < 7 && a >= (made + 1) / 8) {
+          made++;
+          const g = FIG.line(T1, tipAt(T1, TH0 + made * Math.PI / 4), { stroke: '#555555', width: 1.6, z: 5 });
+          S.ghosts.push(g); ctx.scene.add(g);
+        }
+      },
+    }));
+    const p2 = (S.p2 = FIG.post(E0));
+    await ctx.play(FadeIn(p2.mobs, { shift: [0, -90], runTime: 0.8 }));
+    await ctx.play(ShowPassingFlash(str, { color: '#ffffff', strokeWidth: 5, runTime: 0.7 }));
+    if (pick === 'three') {
+      const mid = [(T1[0] + E0[0]) / 2, (T1[1] + E0[1]) / 2];
+      const p3 = (S.p3 = FIG.post(mid));
+      await ctx.play(FadeIn(p3.mobs, { shift: [0, -90], runTime: 0.8 }));
+    }
+  });
+
+  // ================================================================== 4. two posts, one line
+  beat('endless', {
+    learn: 'Call the posts points and the string a line. Two points determine exactly one line, straight and endless.',
+    teach: 'Two posts become a line.',
+    ask: 'Why do we draw arrowheads on a line?',
+    answer: 'To show that it goes on without end in both directions. A line also holds infinitely many points, not only the two we named.',
+  }, async (ctx) => {
+    ctx.say();
+    const T1 = S.T1, E0 = S.E, str = S.str;
+    const gone = live(S.p1.mobs, S.p2.mobs, S.p3 && S.p3.mobs, S.ghosts);
+    const dA = dot(T1, 5.5), dB = dot(E0, 5.5);
+    const la = FIG.tex('A', T1, { dy: 20, size: 22 }), lb = FIG.tex('B', E0, { dy: 20, size: 22 });
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(gone, { runTime: 0.9 }), FadeIn([dA, dB], { runTime: 0.9 }), Write([la, lb], { runTime: 0.9 })]));
+    // the string runs on past both dots while the camera pulls back
+    const d = unit(T1, E0), far = 70;
+    await ctx.play(AnimGroup([ctx.frame(REG.back, { pad: 10, runTime: 2.4 }), Transform(str, { pts: [[T1[0] - d[0] * far, T1[1] - d[1] * far], [E0[0] + d[0] * far, E0[1] + d[1] * far]] }, { runTime: 2.4 })]));
+    const [a, b] = G.clipLine(T1, E0, viewBox(ctx, 14));
+    await ctx.play(Transform(str, { pts: [a, b] }, { runTime: 0.5 }));
+    const heads = [W.chevron(() => str.pts[1], d, { stroke: K.text, width: 2.5, z: 12 }), W.chevron(() => str.pts[0], [-d[0], -d[1]], { stroke: K.text, width: 2.5, z: 12 })];
+    await ctx.play(FadeIn(heads, { runTime: 0.5 }));
+    // more and more points along the line, until they merge into it
+    const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const dots = [];
+    for (const [cnt, r] of [[6, 5], [12, 4], [24, 3.2], [48, 2.6]]) {
+      const wave = [...Array(cnt)].map((_, j) => dot(at((j + 0.5) / cnt), r, K.text, 13));
+      dots.push(...wave);
+      await ctx.play(LaggedStart(wave.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.06, runTime: cnt > 20 ? 0.9 : 0.8 }));
+    }
+    await ctx.play(FadeOut(dots, { runTime: 0.7 }));
+    const wp = FIG.word('point', T1, { dy: -30, size: 24, color: K.lav });
+    const wl = FIG.word('line', at(0.8), { dy: -26, size: 24, color: K.lav });
+    S.words = [wp, wl];
+    await ctx.play(LaggedStart([Write(wp, { runTime: 0.8 }), Write(wl, { runTime: 0.8 })], { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== 5. the post the string misses
+  const postLabel = (id, tie) => FIG.tex(`P_${id.slice(1)}`, FIG.footOf(tie), { dy: 20, size: 20 });
+
+  beat('odd-post', {
+    learn: 'Four posts for one long line. The string runs from the first post to the last. Tap the post it will miss.',
+    teach: 'Tap the post the string will miss.',
+    ask: 'Which posts are collinear?',
+    answer: 'P1, P2 and P4: one line contains all of them. No line contains all four posts, so the four are noncollinear.',
+  }, async (ctx) => {
+    const n = ctx.narrow, ui = ctx.uiScale;
+    await wipe(ctx, 0.7);
+    ctx.say();
+    const rows = bottomRows(ctx, 2);
+    ctx.frameNow(REG.odd, { pad: 12, insets: { bottom: rows.h + 4 } });
+    const ties = P.POSTS.map((x) => x[1]);
+    const posts = P.POSTS.map(([id, t]) => FIG.post(t));
+    const labels = P.POSTS.map(([id, t]) => postLabel(id, t));
+    const coil = FIG.coil([ties[0][0] - 1.35, FIG.footOf(ties[0])[1] + 0.12], ties[0]);
+    await ctx.play(LaggedStart(posts.map((p) => AnimGroup([Create(p.foot, { runTime: 0.4 }), Create(p.body, { runTime: 0.8 })])), { lagRatio: 0.25 }));
+    await ctx.play(AnimGroup([LaggedStart(labels.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.15 }), Create(coil, { runTime: 1.2 })]));
+    const rings = P.POSTS.map(([id, t]) => new Dot(t, { r: 13, style: { fill: 'none', stroke: 'none', width: 2.5 }, z: 40 }));
+    const hits = P.POSTS.map(([id, t]) => new Dot(t, { r: 22, style: { fill: '#000000', fillOpacity: 0, stroke: 'none', width: 0 }, z: 41 }));
+    const w = (S.pick = W.choice(ctx.scene, P.POSTS.map(([id], i) => ({ id, mob: rings[i], hit: hits[i], label: `post ${id.slice(1)}` })), { pickWidth: 2.5 }));
+    const g = await ctx.ask(w, { default: P.ODD });
+    ctx.say(g === P.ODD ? 'Right: it misses the third post. $P_1$, $P_2$ and $P_4$ are *collinear*. With $P_3$, the four are noncollinear.'
+      : 'It misses the third post. $P_1$, $P_2$ and $P_4$ are *collinear*. With $P_3$, the four are noncollinear.', 'The string and the four posts.');
+    const [P1, P2, P3, P4] = ties;
+    const taut = FIG.string(P1, P4);
+    await ctx.play(AnimGroup([FadeOut(coil, { runTime: 0.6 }), Create(taut, { runTime: 1.6 })]));
+    const gap = FIG.gapMark(P.footOnLine(P1, P4, P3), P3);
+    const truth = FIG.ring(P3, 20, K.truth, 2.5);
+    const anims = [Create(gap, { runTime: 0.7 }), Create(truth, { runTime: 0.8 })];
+    if (g === P.ODD) { const m = W.mark(P3, true, { dx: 30 * ui, dy: -26 * ui }); anims.push(FadeIn(m, { runTime: 0.5 })); }
+    await ctx.play(AnimGroup(anims));
+    await ctx.wait(0.4);
+    const three = [P1, P2, P4].map((t) => FIG.ring(t, 8, K.text, 1.6));
+    const l1 = rowTex(ctx, 'P_1,\\,P_2,\\,P_4\\ \\text{are }\\textit{collinear}', rows, 0);
+    await ctx.play(AnimGroup([LaggedStart(three.map((r) => Create(r, { runTime: 0.5 })), { lagRatio: 0.2 }), Write(l1, { runTime: 1.0 })]));
+    await ctx.wait(0.3);
+    const odd = FIG.ring(P3, 8, K.text, 1.6);
+    const l2 = rowTex(ctx, 'P_1,\\,P_2,\\,P_3,\\,P_4\\ \\text{are }\\textit{noncollinear}', rows, 1);
+    await ctx.play(AnimGroup([Create(odd, { runTime: 0.5 }), Write(l2, { runTime: 1.2 })]));
+  });
+
+  // ================================================================== 6. why three legs
+  beat('tripod', {
+    learn: 'Camera stands have three legs. Why not four? If four legs aren’t perfectly even, what happens? Tap your answer.',
+    teach: 'Tap what a four-legged stand does.',
+    ask: 'Why do camera stands have three legs?',
+    answer: 'Three feet that are not in a line always fit one flat surface. Four feet need not lie in one plane, so the stand can rock.',
+  }, async (ctx) => {
+    const n = ctx.narrow;
+    await wipe(ctx, 0.7);
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'steady', text: 'It stands just as firm.' }, { id: 'wobble', text: 'It can rock.' }], { size: n ? 15 : 17 }));
+    ctx.say();
+    // wide: the two stands side by side; narrow: one above the other, so each can be drawn larger
+    const gy = n ? 0 : -1.0, c3 = n ? [0, 4.0] : [-4.3, gy], c4 = n ? [0, -1.1] : [4.3, gy];
+    ctx.frameNow(n ? [-3.5, -2.3, 3.5, 7.3] : REG.stands, { pad: 12, insets: w.inset() });
+    const s3 = (S.s3 = FIG.stand(c3, 3)), s4 = (S.s4 = FIG.stand(c4, 4));
+    const t3 = FIG.word('3 legs', [c3[0], c3[1] - 0.95], { dy: 14, size: 17, color: K.muted }), t4 = FIG.word('4 legs', [c4[0], c4[1] - 0.95], { dy: 14, size: 17, color: K.muted });
+    await ctx.play(AnimGroup([LaggedStart([...s3.ground, ...s3.rock].map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.05 }), Write(t3, { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([LaggedStart([...s4.ground, ...s4.rock].map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.05 }), Write(t4, { runTime: 0.7 })]));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'wobble' });
+    ctx.say(pick === 'wobble' ? 'Yes. Three feet always rest flat. A fourth foot can miss the floor, and the stand rocks.'
+      : 'It can rock. Three feet always rest flat, but a fourth can miss the floor, and the stand teeters.', 'Three legs and four legs.');
+    await ctx.play(w.reveal('wobble'));
+    // the four-legged stand rocks first one way and then the other; the three-legged one stays still
+    const rock = (deg) => Rotate(s4.rock, deg, s4.pivot, { rateFunc: E.rate.thereAndBack, runTime: 0.55 });
+    await ctx.play(Succession([rock(5), rock(-5), rock(5), rock(-5)]));
+    const bd = (S.board = FIG.board(FIG.boardPts(c3)));
+    await ctx.play(FadeIn(bd, { shift: [-170, 0], runTime: 1.1 }));
+  });
+
+  // ================================================================== 7. a plane
+  const PLANE_BOARD = [[-4.2, -2.0], [3.4, -2.0], [5.4, 2.2], [-2.2, 2.2]];
+  const PL = { A: [-1.8, -0.9], B: [2.2, -1.1], C: [0.9, 1.1], D: [-3.3, 0.1], E: [3.9, 0.5] };
+
+  beat('plane', {
+    learn: 'Three noncollinear points determine a plane: flat and endless. A line through two of its points lies in it.',
+    teach: 'Three points and a flat board.',
+    ask: 'A, B and C lie in plane P. What word describes them?',
+    answer: 'Coplanar: one plane contains them all. And the line through any two points of P lies in P.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.7);
+    ctx.say();
+    const rows = bottomRows(ctx, 1);
+    ctx.frameNow(REG.plane, { pad: 12, insets: { bottom: rows.h + 4 } });
+    const bd = FIG.board(PLANE_BOARD, { fillOpacity: 0.14 });
+    await ctx.play(Create(bd, { runTime: 1.4 }));
+    const names = [['A', [-0.4, -0.5]], ['B', [0.35, -0.5]], ['C', [0.45, 0.2]]];
+    const dots = names.map(([id]) => dot(PL[id], 5.5, K.text, 20));
+    const labs = names.map(([id, off]) => FIG.tex(id, PL[id], { dx: off[0] * 40, dy: -off[1] * 40 + (id === 'C' ? -6 : 0), size: 22 }));
+    await ctx.play(LaggedStart([...dots.map((d) => FadeIn(d, { runTime: 0.5 })), ...labs.map((l) => Write(l, { runTime: 0.6 }))], { lagRatio: 0.12 }));
+    await ctx.wait(0.4);
+    // the board's edges turn dashed and it spreads past the stage: a drawn piece of an endless plane
+    const ctr = [0.6, 0.1], big = PLANE_BOARD.map((p) => [ctr[0] + (p[0] - ctr[0]) * 14, ctr[1] + (p[1] - ctr[1]) * 14]);
+    await ctx.play(AnimGroup([new Anim({ runTime: 0.05 }, { begin: () => bd.set({ dash: '9 7' }) }), Transform(bd, { pts: big, fillOpacity: 0.11, strokeOpacity: 0 }, { runTime: 2.4 })]));
+    const pl = FIG.tex('\\text{plane }P', [-4.1, 2.3], { size: 26, color: K.lav });
+    await ctx.play(Write(pl, { runTime: 1.1 }));
+    // two pins, and a string pulled tight between them lies flat in the board
+    const pinD = FIG.pin(PL.D), pinE = FIG.pin(PL.E);
+    const ld = FIG.tex('D', PL.D, { dy: 18, size: 20 }), le = FIG.tex('E', PL.E, { dy: 18, size: 20 });
+    await ctx.play(AnimGroup([FadeIn(pinD.mobs, { shift: [0, -60], runTime: 0.7 }), FadeIn(pinE.mobs, { shift: [0, -60], runTime: 0.7 }), Write([ld, le], { runTime: 0.6 })]));
+    const up = (p) => [p[0], p[1] + 0.66];
+    const st = FIG.line(up(PL.D), up(PL.E), { stroke: K.text, width: 2.5, z: 12 });
+    await ctx.play(Create(st, { runTime: 0.9 }));
+    const dD = dot(PL.D, 5.5, K.text, 20), dE = dot(PL.E, 5.5, K.text, 20);
+    await ctx.play(AnimGroup([Transform(st, { pts: [PL.D, PL.E] }, { runTime: 0.7 }), FadeOut(pinD.mobs, { runTime: 0.5 }), FadeOut(pinE.mobs, { runTime: 0.5 }), FadeIn([dD, dE], { runTime: 0.5 })]));
+    const [a, b] = G.clipLine(PL.D, PL.E, viewBox(ctx, 14, { bottom: rows.h + 4 }));
+    const d = unit(PL.D, PL.E);
+    const heads = [W.chevron(b, d, { stroke: K.text, width: 2.5, z: 12 }), W.chevron(a, [-d[0], -d[1]], { stroke: K.text, width: 2.5, z: 12 })];
+    await ctx.play(AnimGroup([Transform(st, { pts: [a, b] }, { runTime: 0.9 }), FadeIn(heads, { runTime: 0.9 })]));
+    const cp = rowTex(ctx, 'A,\\,B,\\,C\\ \\text{are }\\textit{coplanar}', rows, 0);
+    await ctx.play(Write(cp, { runTime: 1.0 }));
+  });
+
+  // ================================================================== 8. true or false
+  const TF_CARDS = [
+    { id: 'c1', tag: 'two are collinear', text: 'Any two points are collinear.' },
+    { id: 'c2', tag: 'two make a plane', text: 'Any two points determine a plane.' },
+    { id: 'c3', tag: 'three are coplanar', text: 'Any three points are coplanar.' },
+    { id: 'c4', tag: 'three make a plane', text: 'Any three points determine a plane.' },
+  ];
+  const TF_KEY = { c1: 'true', c2: 'false', c3: 'true', c4: 'false' };
+  const HINGE = [[-3.1, -0.7], [3.1, -0.7]];
+  const DZ = [0.8, 0.46], DY = [0, 1], SWING_L = 1.9;
+  const swingPts = (phi) => {
+    const u = [Math.cos(phi) * DZ[0] + Math.sin(phi) * DY[0], Math.cos(phi) * DZ[1] + Math.sin(phi) * DY[1]];
+    return [HINGE[0], HINGE[1], ap(HINGE[1], [u[0] * SWING_L, u[1] * SWING_L]), ap(HINGE[0], [u[0] * SWING_L, u[1] * SWING_L])];
+  };
+  // a board swings round a line like a door on its hinge; `dots` are the points on the line
+  async function swingDemo(ctx, dotsAt) {
+    const hinge = FIG.line(HINGE[0], HINGE[1], { stroke: K.text, width: 2.4, z: 12 });
+    const dts = dotsAt.map((x) => dot([x, HINGE[0][1]], 5.5, K.text, 20));
+    const ghosts = [20, 55, 90, 125, 160].map((deg) => FIG.board(swingPts(deg * Math.PI / 180), { fillOpacity: 0.06, width: 1.4, opacity: 0.55, z: 3 }));
+    const bd = FIG.board(swingPts(0.35), { z: 4 });
+    await ctx.play(AnimGroup([Create(hinge, { runTime: 0.7 }), LaggedStart(dts.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.2 }), FadeIn(bd, { runTime: 0.7 })]));
+    await ctx.play(new Anim({ runTime: 3.0, rateFunc: E.rate.thereAndBack }, { update: (a) => { bd.pts = swingPts(0.35 + (Math.PI - 0.7) * a); } }));
+    await ctx.play(LaggedStart(ghosts.map((g) => FadeIn(g, { runTime: 0.5 })), { lagRatio: 0.15 }));
+    await ctx.wait(0.5);
+    return live(hinge, dts, ghosts, bd);
+  }
+
+  beat('true-false', {
+    learn: 'Each card makes a claim about any points at all. Sort it: true or false?',
+    teach: 'Sort each card: true or false.',
+    ask: 'Why don’t any three points determine a plane?',
+    answer: 'If the three are collinear, a plane can turn about their line like a door on its hinge: endlessly many planes contain them.',
+  }, async (ctx) => {
+    const n = ctx.narrow;
+    await wipe(ctx, 0.7);
+    const w = (S.sort = W.sorter(ctx.scene, TF_CARDS, [{ id: 'true', text: 'true' }, { id: 'false', text: 'false' }], { size: n ? 14 : 16 }));
+    ctx.say();
+    ctx.frameNow(REG.swing, { pad: 10, insets: w.inset() });
+    const bd = FIG.board(swingPts(0.5));
+    const small = [[-2.4, -0.5], [0.4, 0.45], [2.3, -0.45]].map((p) => dot(p, 5.5));
+    await ctx.play(AnimGroup([FadeIn(bd, { runTime: 0.8, shift: [0, -50] }), LaggedStart(small.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.2 })]));
+    await ctx.play(w.show());
+    const draft = await ctx.ask(w, { default: TF_KEY });
+    ctx.say('Any two points lie on a line, any three in a plane. But two points, or three in a row, fit endlessly many planes.', 'Each card in its bin.');
+    await ctx.play(w.reveal(TF_KEY));
+    await ctx.wait(0.8);
+    await ctx.play(FadeOut([bd, ...small], { runTime: 0.6 }));
+    const one = await swingDemo(ctx, [-2.4, 2.4]);
+    await ctx.play(FadeOut(one, { runTime: 0.6 }));
+    const two = await swingDemo(ctx, [-2.4, 0, 2.4]);
+    S.swung = two;
+    void draft;
+  });
+
+  // ================================================================== 9. two lines cannot cross twice
+  const BENT_XS = [...Array(41)].map((_, k) => -6 + 0.3 * k);
+  const bentL = BENT_XS.map((x) => [x, 0.08 * (x * x - 9)]);
+  const bentM = BENT_XS.map((x) => [x, -0.08 * (x * x - 9)]);
+  const strL = BENT_XS.map((x) => [x, 0.3 * (x + 3)]);
+  const strM = BENT_XS.map((x) => [x, -0.3 * (x + 3)]);
+
+  beat('bent', {
+    learn: 'I have to confess: I bent these “lines” so they cross twice. Straight lines through both $A$ and $B$ would be one line.',
+    teach: 'Two lines that seem to cross twice.',
+    ask: 'Can two different lines meet in two points?',
+    answer: 'No. Both lines would contain the same two points, but two points determine exactly one line. So two lines meet in at most one point.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.7);
+    ctx.say();
+    ctx.frameNow(REG.bent, { pad: 12 });
+    const lm = FIG.path(bentL.map((p) => p.slice()), { width: 2.5, z: 12 }), mm = FIG.path(bentM.map((p) => p.slice()), { width: 2.5, z: 12 });
+    const end = (m, i) => () => m.pts[i < 0 ? m.pts.length + i : i];
+    const dirAt = (m, last) => () => { const k = m.pts.length; const a = last ? m.pts[k - 2] : m.pts[1], b = last ? m.pts[k - 1] : m.pts[0]; return [b[0] - a[0], b[1] - a[1]]; };
+    const heads = [W.chevron(end(lm, -1), dirAt(lm, true), { width: 2.5, z: 12 }), W.chevron(end(lm, 0), dirAt(lm, false), { width: 2.5, z: 12 }),
+      W.chevron(end(mm, -1), dirAt(mm, true), { width: 2.5, z: 12 }), W.chevron(end(mm, 0), dirAt(mm, false), { width: 2.5, z: 12 })];
+    const nl = new Label('\\ell', { at: () => lm.pts[lm.pts.length - 1], dx: 4, dy: -20, size: 24, z: 30 }), nm = new Label('m', { at: () => mm.pts[mm.pts.length - 1], dx: 4, dy: 20, size: 24, z: 30 });
+    const dA = dot([-3, 0], 5.5, K.text, 22), dB = dot([3, 0], 5.5, K.text, 22);
+    const la = FIG.tex('A', [-3, 0], { dy: -20, size: 22 }), lb = FIG.tex('B', [3, 0], { dy: -20, size: 22 });
+    const q = FIG.word('?', [3, 0], { dx: 20, dy: 18, size: 24, color: K.muted });
+    await ctx.play(AnimGroup([Create(lm, { runTime: 1.4 }), Create(mm, { runTime: 1.4 })]));
+    await ctx.play(AnimGroup([FadeIn(heads, { runTime: 0.5 }), Write([nl, nm], { runTime: 0.6 })]));
+    await ctx.play(LaggedStart([FadeIn(dA, { runTime: 0.4 }), Write(la, { runTime: 0.5 }), FadeIn(dB, { runTime: 0.4 }), Write(lb, { runTime: 0.5 }), Write(q, { runTime: 0.6 })], { lagRatio: 0.3 }));
+    await ctx.wait(1.0);
+    // straightened, the two lines meet only at A, and B splits into two points, one on each line
+    ctx.say('That breaks our first postulate: two points make exactly one line. So two lines meet in one point at most.', 'One point at most.');
+    const dB2 = dot([3, 0], 5.5, K.text, 22), lb2 = FIG.tex('B\'', [3, 0], { dy: 20, size: 22 });
+    ctx.scene.add(dB2);
+    await ctx.play(AnimGroup([Transform(lm, { pts: strL }, { runTime: 1.8 }), Transform(mm, { pts: strM }, { runTime: 1.8 }),
+      Transform(dB, { p: [3, 1.8] }, { runTime: 1.8 }), Transform(dB2, { p: [3, -1.8] }, { runTime: 1.8 }), Transform(lb, { at: [3, 1.8] }, { runTime: 1.8 }),
+      FadeOut(q, { runTime: 0.5 })]));
+    lb2.at = [3, -1.8];
+    await ctx.play(Write(lb2, { runTime: 0.6 }));
+  });
+
+  // ================================================================== 10. five points, every line
+  const dotsAndLabels = (list, ids) => list.map(([id, p]) => dot(p, 5.5, K.text, 30));
+  // all the lines through every pair of the points, as clipped full lines (no animation)
+  function allLines(list, clip, color) {
+    return P.pairsOf(list.map((x) => x[0])).map(([a, b]) => fullLine(pt(list, a), pt(list, b), clip, color));
+  }
+  const counter = (ctx, band, s, color = K.peri) => T(s, [band.cx, band.y], { size: ctx.narrow ? 20 : 24, color, z: 40 });
+
+  beat('five-lines', {
+    learn: 'Three points (no three in a line) make 3 lines; four make 6. Now five: tap two points to draw their line.',
+    teach: 'Tap pairs of points. Draw every line.',
+    ask: 'How many lines do five points determine, no three collinear?',
+    answer: '10 lines: 4 from each point to the other four, counting each line twice, gives 20; halved, that is 10.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.7);
+    ctx.say();
+    const band = topBand(ctx);
+    ctx.frameNow(REG.five, { pad: 12, insets: { top: band.h + 6 } });
+    const st = ctx.store;
+    // three points and their 3 lines, then four points and their 6
+    for (const [set, count] of [[P.THREE, 3], [P.FOUR, 6]]) {
+      if (ctx.rebuilding) continue;
+      const dots = dotsAndLabels(set);
+      const lines = allLines(set, P.FIVE_CLIP, K.peri);
+      const c = counter(ctx, band, `${set.length} points: ${count} lines`);
+      await ctx.play(LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.15 }));
+      await ctx.play(AnimGroup([LaggedStart(lines.map((l) => AnimGroup([Create(l.main, { runTime: 0.5 }), FadeIn(l.mobs.slice(1), { runTime: 0.5 })])), { lagRatio: 0.25 }), Write(c, { runTime: 0.8 })]));
+      await ctx.wait(0.9);
+      await ctx.play(FadeOut(live(dots, lines.map((l) => l.mobs), c), { runTime: 0.5 }));
+    }
+    // five fresh points: the learner draws their lines
+    const pts = P.FIVE.map(([id, p]) => ({ id, p, label: '', aria: `point ${id.slice(1)}` }));
+    const w = W.connect(ctx.scene, pts, { draw: 'line', clip: P.FIVE_CLIP, color: K.peri, width: 2.2 });
+    const c = counter(ctx, band, 'lines 0');
+    ctx.scene.add(c);
+    const left = (k) => 10 - k;
+    const tell = (k, kind) => {
+      c.setContent(`lines ${k}`);
+      try {
+        if (k >= 10) ctx.say('Ten lines: every pair is joined. Tap the arrow to continue.', 'All ten. Continue.');
+        else if (kind === 'repeat') ctx.say('You drew that one already. Join a pair you have not joined yet.', 'Try a new pair.');
+        else if (k > 0) ctx.say(`That’s ${k}. Keep going: some pairs aren’t joined yet.`, `Draw ${left(k)} more ${left(k) === 1 ? 'line' : 'lines'}.`);
+      } catch (e) { /* the beat changed */ }
+    };
+    if (ctx.rebuilding) { w.setDraft(w.allPairs()); c.setContent('lines 10'); w.lock(); return; }
+    w.on((evt) => { if (evt && evt.kind) { st.joins = w.joins(); tell(w.count(), evt.kind); ctx.poke(); } });
+    await ctx.explore({ done: () => w.count() === 10 });
+    w.lock();
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== 11. six points
+  // the small picture of five points and the column of counts beside (wide) or above (narrow) the six points
+  function panelLayout(ctx) {
+    const i = ctx.insets, ui = ctx.uiScale, narrow = ctx.narrow;
+    if (narrow) {
+      const h = 112 * ui, side = 92 * ui, x0 = i.left + 4, y0 = i.top + 4;
+      return { narrow, ui, insets: { top: Math.ceil(h + 8) }, mini: [x0, y0 + 4, side, side], colX: x0 + side + 18 * ui, y0, rowH: 21 * ui, fs: 16, hdrY: y0 + 8 * ui, first: 1.75 };
+    }
+    const wdt = 210 * ui, side = 130 * ui, x0 = i.left + 10, y0 = i.top + 8;
+    return { narrow, ui, insets: { left: Math.ceil(wdt + 6) }, mini: [x0 + 8, y0, side, side], colX: x0 + 12, y0: y0 + side + 14 * ui, rowH: 28 * ui, fs: 19, hdrY: y0 + side + 14 * ui, first: 1.1 };
+  }
+  // map a world point of the five-point box into the small picture
+  const miniMap = (L, p) => {
+    const [x, y, s] = L.mini, c = P.FIVE_CLIP;
+    return [x + (p[0] - c[0]) / (c[2] - c[0]) * s, y + (c[3] - p[1]) / (c[3] - c[1]) * s];
+  };
+  function miniFive(L) {
+    const [x, y, s] = L.mini, mobs = [];
+    mobs.push(FIG.closedPath([[x, y], [x + s, y], [x + s, y + s], [x, y + s]], { space: 'hud', stroke: K.faint, width: 1.2, z: 5 }));
+    for (const [a, b] of P.pairsOf(P.FIVE.map((q) => q[0]))) {
+      const [p, q] = G.clipLine(pt(P.FIVE, a), pt(P.FIVE, b), P.FIVE_CLIP);
+      mobs.push(FIG.line(miniMap(L, p), miniMap(L, q), { space: 'hud', stroke: K.peri, width: 1.3, z: 6 }));
+    }
+    for (const [, p] of P.FIVE) mobs.push(new Dot(miniMap(L, p), { space: 'hud', r: 3, style: { fill: K.text, stroke: 'none' }, z: 7 }));
+    return mobs;
+  }
+  // the rows "3 → 3", "4 → 6", "5 → 10" (and "6 → ?"): each row is its points (white), an arrow (grey) and its lines (periwinkle)
+  function countRows(ctx, L) {
+    const rows = [];
+    const y = (k) => L.y0 + L.rowH * (k + L.first);
+    const fs = L.fs;
+    const hdr = T('points → lines', [L.colX, L.hdrY], { align: 'left', size: fs - 3, color: K.muted });
+    const mk = (k, pts, lines, color = K.peri) => {
+      const a = T(String(pts), [L.colX + 6, y(k)], { align: 'left', size: fs, color: K.text }), b = T('→', [L.colX + 36 * L.ui, y(k)], { align: 'left', size: fs, color: K.muted });
+      const c = T(String(lines), [L.colX + 66 * L.ui, y(k)], { align: 'left', size: fs, color });
+      return { a, b, c, mobs: [a, b, c], y: y(k) };
+    };
+    return { hdr, mk, y };
+  }
+
+  beat('six', {
+    learn: '3 points: 3 lines. 4 points: 6. 5 points: 10. How many lines do six points make? Drag the marker to your guess.',
+    teach: 'Drag the marker to your guess.',
+    ask: 'How many lines do six points determine, no three collinear?',
+    answer: '15: the sixth point joins each of the other five, adding 5 lines to the 10.',
+  }, async (ctx) => {
+    const old = ctx.scene.mobs.slice();
+    const L = panelLayout(ctx);
+    ctx.say();
+    // the five-point picture shrinks into the panel; six fresh points and a count line take its place
+    const mini = miniFive(L), cr = countRows(ctx, L);
+    const r3 = cr.mk(0, 3, 3), r4 = cr.mk(1, 4, 6), r5 = cr.mk(2, 5, 10), r6 = cr.mk(3, 6, '?', K.muted);
+    const cl = P.COUNT_LINE;
+    const nl = NL.line(ctx.scene, { y: cl.y, at: cl.at, unit: cl.unit, span: cl.span, ticks: { every: 1, label: 5 } });
+    const m = nl.marker({ range: [0, 30], snap: 1, start: 8, label: 'Your guess: the number of lines' });
+    await ctx.play(AnimGroup([FadeOut(old, { runTime: 0.8 }), ctx.frame(REG.six, { pad: 10, insets: L.insets, runTime: 1.2 })]));
+    const six = P.SIX.map(([id, p]) => dot(p, 5.5, K.text, 30));
+    await ctx.play(AnimGroup([LaggedStart(mini.map((q) => FadeIn(q, { runTime: 0.5 })), { lagRatio: 0.03 }), Write(cr.hdr, { runTime: 0.6 }),
+      LaggedStart([r3, r4, r5, r6].map((r) => FadeIn(r.mobs, { runTime: 0.5 })), { lagRatio: 0.3 })]));
+    await ctx.play(AnimGroup([LaggedStart(six.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.12 }), nl.show()]));
+    const g = await ctx.ask(m, { default: 15 });
+    ctx.say(g === 15 ? 'Fifteen. Each new point adds a line to every point already there: 3, then +3, +4, +5.'
+      : `It’s 15. Each new point adds a line to every point already there: 3, then +3, +4, +5. You guessed ${g}.`, 'Six points, all their lines.');
+    // the 15 lines draw on while the count climbs
+    const lines = allLines(P.SIX, P.SIX_CLIP, K.peri);
+    const climb = new Anim({ runTime: 3.0, rateFunc: E.rate.linear }, { update: (a) => { r6.c.setContent(String(Math.round(15 * a))); } });
+    r6.c.set({ color: K.peri });
+    await ctx.play(AnimGroup([LaggedStart(lines.map((l) => AnimGroup([Create(l.main, { runTime: 0.5 }), FadeIn(l.mobs.slice(1), { runTime: 0.5 })])), { lagRatio: 0.2 }), climb]));
+    await ctx.play(m.reveal(15, { tol: 0 }));
+    // the jumps between the rows
+    const jx = L.colX + 102 * L.ui;
+    const jumps = [['+3', 0], ['+4', 1], ['+5', 2]].map(([s, k]) => T(s, [jx, cr.y(k) + L.rowH / 2], { align: 'left', size: L.fs - 3, color: K.muted }));
+    await ctx.play(LaggedStart(jumps.map((j) => Write(j, { runTime: 0.5 })), { lagRatio: 0.4 }));
+  });
+
+  // ================================================================== 12. your turn: ten points
+  beat('your-turn', {
+    learn: 'Your turn. Ten points, no three in a line. How many lines do they determine? Tap your answer.',
+    teach: 'Your turn: how many lines for ten points?',
+    ask: 'How many lines do ten points determine, no three collinear? Explain.',
+    answer: '45. Each point joins the other 9 (10 × 9 = 90), but that counts every line twice, once from each end: 90 ÷ 2 = 45.',
+  }, async (ctx) => {
+    const n = ctx.narrow;
+    await wipe(ctx, 0.8);
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'n45', text: '45' }, { id: 'n50', text: '50' }, { id: 'n90', text: '90' }, { id: 'n100', text: '100' }], { size: n ? 16 : 18, markWrong: true, layout: 'row', maxBox: 120 }));
+    const band = topBand(ctx);
+    ctx.say();
+    ctx.frameNow(REG.ten, { pad: 10, insets: { bottom: w.inset().bottom, top: band.h + 6 } });
+    const ids = P.TEN.map((x) => x[0]);
+    const dots = P.TEN.map(([id, p]) => dot(p, 5.5, K.text, 30));
+    await ctx.play(LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.1 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'n45' });
+    ctx.say(pick === 'n45' ? 'Right: 45. Each point sends 9 lines, 10 × 9 = 90, but that counts each line twice, once from each end.'
+      : pick === 'n90' ? 'Each point sends 9 lines, so 90 is tempting. But every line was counted from both its ends. Half of 90: 45.'
+        : 'Each point sends 9 lines: 10 × 9 = 90. Every line got counted from both its ends, so there are 45.', 'Ten points, counted two ways.');
+    await ctx.play(w.reveal('n45'));
+    // nine lines from one point
+    const p0 = P.TEN[0][1];
+    const fan = P.TEN.slice(1).map(([, p]) => FIG.line(p0, p, { stroke: K.peri, width: 2.2, z: 15 }));
+    const e1 = T('10 × 9 = 90', [band.cx, band.y], { size: n ? 20 : 24, color: K.peri, z: 40 });
+    await ctx.play(LaggedStart(fan.map((l) => Create(l, { runTime: 0.5 })), { lagRatio: 0.2 }));
+    await ctx.play(Write(e1, { runTime: 0.9 }));
+    // every point does the same: the other lines come in, and each line is met from both of its ends
+    const rest = P.pairsOf(ids).filter(([a]) => a !== ids[0]).map(([a, b]) => FIG.line(pt(P.TEN, a), pt(P.TEN, b), { stroke: K.peri, width: 1.8, z: 14 }));
+    await ctx.play(LaggedStart(rest.map((l) => Create(l, { runTime: 0.4 })), { lagRatio: 0.08, runTime: 2.6 }));
+    const flashes = P.pairsOf(ids).flatMap(([a, b]) => {
+      const pa = pt(P.TEN, a), pb = pt(P.TEN, b);
+      return [ShowPassingFlash(FIG.line(pa, pb), { color: '#ffffff', strokeWidth: 3.6, runTime: 1.4, width: 0.3 }), ShowPassingFlash(FIG.line(pb, pa), { color: '#ffffff', strokeWidth: 3.6, runTime: 1.4, width: 0.3 })];
+    });
+    await ctx.play(AnimGroup(flashes));
+    const e2 = T('90 ÷ 2 = 45', [band.cx, band.y], { size: n ? 20 : 24, color: K.peri, z: 40 });
+    await ctx.play(AnimGroup([FadeOut(e1, { runTime: 0.4 }), Write(e2, { runTime: 0.9 })]));
+  });
+
+  // ================================================================== 13. back to the desert
+  beat('resolve', {
+    learn: 'Back to the desert. Two posts fix each line, and every line lies flat on the desert floor: points, lines, a plane.',
+    teach: 'Back to the desert.',
+    ask: 'Which postulates were the desert’s makers relying on?',
+    answer: 'Two points determine a line (two posts per line), and a line through two points of a plane lies in that plane (the lines lie on the flat ground).',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const rows = bottomRows(ctx, 1);
+    ctx.frameNow(P.DESERT, { pad: 14, insets: { bottom: rows.h + 4 } });
+    const d = desertMobs();
+    const floor = FIG.closedPath([[P.DESERT[0], P.DESERT[1]], [P.DESERT[2], P.DESERT[1]], [P.DESERT[2], P.DESERT[3]], [P.DESERT[0], P.DESERT[3]]], { stroke: 'none', width: 0, fill: K.lav, fillOpacity: 0.1, z: 0 });
+    await ctx.play(AnimGroup([FadeIn([...d.dunes, ...d.lines, d.bird], { runTime: 1.0 })]));
+    const posts = P.desertLines().flatMap(([a, b]) => [FIG.smallPost(a), FIG.smallPost(b)]);
+    await ctx.play(LaggedStart(posts.map((p) => FadeIn(p, { runTime: 0.4, shift: [0, -18] })), { lagRatio: 0.06 }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(floor, { runTime: 1.4 }));
+    const sp = Math.min(130 * ctx.uiScale, (ctx.size.w - ctx.insets.left - ctx.insets.right) / 3.4);
+    const words = ['point', 'line', 'plane'].map((s, k) => T(s, [rows.cx + (k - 1) * sp, rows.y(0)], { size: ctx.narrow ? 22 : 26, color: K.lav, z: 40 }));
+    await ctx.play(LaggedStart(words.map((m) => Write(m, { runTime: 0.8 })), { lagRatio: 0.45 }));
+  });
+
+  // ================================================================== 14. the next lesson
+  beat('teaser', {
+    learn: 'Next: measuring. A girl holds a ruler under her dog’s open mouth: one lip at 6, the other at 9. How wide is it?',
+    teach: 'Next: The Ruler Postulate.',
+    ask: 'How wide is the dog’s mouth?',
+    answer: '3 inches, from 9 − 6. The next lesson asks why subtracting works.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    ctx.frameNow(REG.teaser, { pad: 10 });
+    const U = 0.8, at0 = -4.8, yL = -0.5;
+    const xs = (c) => at0 + U * c;
+    const [m1, m2] = P.MOUTH;
+    const nl = NL.line(ctx.scene, { y: yL, at: at0, unit: U, span: [0, 12], look: 'ruler', ticks: { every: 1, label: (ctx.narrow ? [0, 12] : [0, 1, 2, 3, 4, 5, 7, 8, 10, 11, 12]).filter((c) => c !== m1 && c !== m2) } });
+    const dog = FIG.dog(xs(m1), xs(m2), 0.5);
+    const girl = FIG.girl([at0 - 0.05, yL - 0.28]);
+    await ctx.play(nl.show({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([LaggedStart(girl.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.05 })]));
+    await ctx.play(LaggedStart(dog.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.04 }));
+    const drops = [m1, m2].map((c) => FIG.line([xs(c), 0.5], [xs(c), yL], { stroke: K.teal, width: 2, style: { dash: '4 4' }, z: 25 }));
+    const pts = [m1, m2].map((c, k) => nl.point('lip' + k, { c }, { name: '', color: K.teal, r: 6 }));
+    const glow = [m1, m2].map((c) => new Dot([xs(c), yL - 0.49], { r: 15, style: { fill: K.teal, fillOpacity: 0.22, stroke: 'none' }, z: 9 }));
+    const nums = [m1, m2].map((c) => new Label(String(c), { at: [xs(c), yL - 0.49], size: ctx.narrow ? 16 : 20, color: K.teal, z: 30 }));
+    await ctx.play(LaggedStart(drops.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([LaggedStart(pts.map((p) => p.show()), { lagRatio: 0.3 }), LaggedStart([...glow.map((m) => FadeIn(m, { runTime: 0.6 })), ...nums.map((m) => Write(m, { runTime: 0.6 }))], { lagRatio: 0.15 })]));
+    await ctx.play(Indicate(nums, { runTime: 0.9, scale: 1.5 }));
+  });
+
+  root.LESSON = { title: 'Points, Lines, and Planes', beats };
+})(window);
