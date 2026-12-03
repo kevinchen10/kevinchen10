@@ -1,0 +1,656 @@
+// "Equivalent Statements": the opening quote, then 14 beats.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// S holds what later beats reuse; the first real beat (tea-party, step 2) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors: "I sleep" (the hypothesis, a) is teal and "I breathe" (the conclusion, b) is gold in every sentence and every circle; "not" is white.
+(function (root) {
+  const { Line, Poly, Arc, Dot, Glyph, Label, Text, Create, Write, FadeIn, FadeOut, Transform, Indicate, LaggedStart, Succession, AnimGroup, Anim, Track, MoveAlong, ShowPassingFlash, Shift } = E;
+  const { GLY } = root.FIG;
+  const K = { text: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd', hyp: '#5cd0b3', con: '#f0ac5f' };
+  const S = {};
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const R = 3; // radius of every Euler diagram, in world units
+  const SPEC = { a: 'I sleep', b: 'I breathe', notA: 'I do *not* sleep', notB: 'I do *not* breathe', colors: { a: K.hyp, b: K.con } };
+  const BOX = 1.2; // the Euler diagram's box reaches 1.2 R below its center; rows of text sit under it
+  const LONGEST = 'If I do not breathe, then I do not sleep.';
+
+  // ---------------------------------------------------------------- helpers
+  const midX = (ins, w) => (ins.left + w - ins.right) / 2;
+  const sizeOf = (ctx) => (ctx.narrow ? 16 : 20);
+  const px = (ctx, size) => size * ctx.uiScale;
+  // fade out everything on the stage except `keep`
+  async function wipe(ctx, runTime = 0.6, keep = []) {
+    const ms = ctx.scene.mobs.filter((m) => !keep.includes(m));
+    if (ms.length) await ctx.play(FadeOut(ms, { runTime }));
+  }
+  const live = (list) => list.flat(Infinity).filter(Boolean);
+  const hudText = (ctx, s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: ctx.narrow ? 15 : 17, color: K.text, z: 30 }, o));
+  const sp = (ctx, p) => ctx.scene.cam.toScreen(p);
+  // run an animation to its end at once (used to put a statement into the state a later step needs)
+  function settle(ctx, anim) { anim.begin(ctx.scene); anim.finish(); ctx.scene.render(); }
+  // LG.ifThen forgets the position of a word it drops while that word is still fading out, which crashes the next frame in a live run:
+  // pin the words that are about to go where they stand
+  const pin = (it, words) => { for (const m of it.mobs) if (m.scene && words.includes(String(m.content))) { const p = m.at(); m.at = () => p; } };
+  // the library capitalizes the first piece of a line; a bare letter and the word "not" stay small
+  function lowerFirst(it) {
+    const k = it.state.swapped ? 'b' : 'a';
+    it.phrase(k).setContent(it.state.negated ? `*not* ${k}` : k);
+  }
+  // a quiet instant: make a list of mobs invisible so a FadeIn can bring them in
+  const hide = (list) => { for (const m of live(list)) m.style.opacity = 0; };
+
+  // ---------------------------------------------------------------- the tea table
+  // the figures and things on and around the long table; world units, the tabletop at y = 1.6
+  function teaParts(ctx) {
+    const n = ctx.narrow, big = n ? 70 : 118, thin = { stroke: K.text, width: 2, z: 5 }, white = { stroke: K.text, width: 2.5, z: 5 };
+    const bust = (d, x, s = big) => new Glyph(d, { at: [x, 1.6], size: s, dy: -0.42 * s, style: thin, z: 5 });
+    const onTable = (d, x, s, bottom) => new Glyph(d, { at: [x, 1.6], size: s, dy: -(bottom - 50) / 100 * s, style: thin, z: 6 });
+    const table = [Line([0.8, 1.6], [15.2, 1.6], Object.assign({}, white, { width: 3.5 })), Line([1.8, 1.6], [1.8, 0], white), Line([14.2, 1.6], [14.2, 0], white)];
+    const folks = [bust(GLY.hatter, 2.8), bust(GLY.hare, 5.8), bust(GLY.dormouse, 10.2, big * 0.9), bust(GLY.alice, 13.3)];
+    const things = [onTable(GLY.cup, 4.3, big * 0.42, 86), onTable(GLY.teapot, 8.0, big * 0.55, 78), onTable(GLY.cup, 11.9, big * 0.42, 86)];
+    return { table, folks, things, all: [...table, ...folks, ...things] };
+  }
+  const TEA = (ctx) => (ctx.narrow ? [0, -0.3, 16, 5.4] : [0, -0.3, 16, 3.9]);
+
+  // ---------------------------------------------------------------- the pair of Euler diagrams
+  // Wide stage: two diagrams side by side. Narrow stage: stacked for the pair, one in the middle when a step looks at one only.
+  const PAIR = { WIDE: [-12.4, -6.7, 12.4, 4.1], NSTACK: [-4.6, -12.5, 4.6, 8.7], NONE: [-4.6, -8.2, 4.6, 4.4] };
+  function geo(ctx, mode) {
+    if (!ctx.narrow) return { cL: [-6.2, 0], cR: [6.2, 0], showL: true, showR: true, dimL: mode === 'right', dimR: mode === 'left', region: PAIR.WIDE };
+    if (mode === 'pair') return { cL: [0, 4.7], cR: [0, -5.6], showL: true, showR: true, dimL: false, dimR: false, region: PAIR.NSTACK };
+    return { cL: [0, 0], cR: [0, 0], showL: mode === 'left', showR: mode === 'right', dimL: false, dimR: false, region: PAIR.NONE };
+  }
+  const euler = (ctx, side, center) => {
+    const circles = side === 'L'
+      ? [{ id: 'b', label: 'I breathe', color: K.con }, { id: 'a', label: 'I sleep', color: K.hyp }]
+      : [{ id: 'a', label: 'I sleep', color: K.hyp }, { id: 'b', label: 'I breathe', color: K.con }];
+    return LG.euler(ctx.scene, { circles: circles.map((c, i) => Object.assign({}, c, ctx.narrow && i === 0 ? { angle: 90 } : {})), layout: 'nested', R, center, labelSize: ctx.narrow ? 14 : 16 });
+  };
+  // the font size at which the longest statement still fits a column, and the height one row needs in world units
+  function rowFont(ctx, colPx) {
+    let s = ctx.narrow ? 15 : 18;
+    while (s > 11 && W.measure(LONGEST, { size: s * ctx.uiScale }).w > colPx * 0.96) s -= 0.5;
+    return s;
+  }
+  // frame the pair; rows of text sit under each diagram, so the region is grown until the rows fit in the world units they get
+  function framePair(ctx, mode) {
+    const g = geo(ctx, mode);
+    let step = ctx.narrow ? 0.95 : 0.8;
+    let font = sizeOf(ctx);
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0, x1, y1] = g.region;
+      const rows = ctx.narrow && mode === 'pair' ? 3 : 4;
+      const bottomOf = (c) => c[1] - R * BOX - 0.15 - rows * step - 0.1;
+      const region = ctx.narrow && mode === 'pair'
+        ? [x0, bottomOf(g.cR), x1, g.cL[1] + R + 1.5]
+        : ctx.narrow ? [x0, bottomOf([0, 0]), x1, R + 1.5] : [x0, bottomOf([0, 0]), x1, R + 1.2];
+      ctx.scene.frameNow(region, { pad: 8 });
+      const s = ctx.scene.cam.s;
+      const colPx = ctx.narrow ? ctx.size.w - ctx.insets.left - ctx.insets.right - 14 : Math.abs(g.cR[0] - g.cL[0]) * s - 20;
+      font = rowFont(ctx, colPx);
+      step = (px(ctx, font) * 1.5 + 5) / s;
+      g.step = step; g.font = font; g.colPx = colPx; g.region = region;
+    }
+    return g;
+  }
+  const rowTop = (g, c, i) => [c[0], c[1] - R * BOX - 0.15 - i * g.step];
+  const rowMid = (ctx, g, c, i) => [c[0], c[1] - R * BOX - 0.15 - i * g.step - (px(ctx, g.font) * 0.75) / ctx.scene.cam.s];
+
+  // a statement under a diagram. ops: what to do to the statement before it shows (instantly), then symbols when sym.
+  function statement(ctx, g, c, i, ops = [], sym = false) {
+    const at = rowTop(g, c, i);
+    const it = LG.ifThen(ctx.scene, Object.assign({ form: 'if-then' }, SPEC), { at, space: 'world', size: g.font, width: g.colPx });
+    for (const op of ops) settle(ctx, it[op]());
+    if (sym) settle(ctx, it.toSymbols());
+    it.at = at;
+    return it;
+  }
+  // build the stage for a step that looks at the diagrams: returns the diagrams and statements, all invisible until faded in
+  function buildPair(ctx, mode, spec = {}) {
+    const g = framePair(ctx, mode);
+    const out = { g, L: [], R: [], rows: {} };
+    if (g.showL) {
+      out.eL = euler(ctx, 'L', g.cL);
+      out.L.push(out.eL.mobs);
+      for (const [key, i, ops, sym] of spec.L || []) { out.rows[key] = statement(ctx, g, g.cL, i, ops, sym); out.L.push(out.rows[key].mobs); }
+    }
+    if (g.showR) {
+      out.eR = euler(ctx, 'R', g.cR);
+      out.R.push(out.eR.mobs);
+      for (const [key, i, ops, sym] of spec.R || []) { out.rows[key] = statement(ctx, g, g.cR, i, ops, sym); out.R.push(out.rows[key].mobs); }
+    }
+    return out;
+  }
+  // bring a built pair on stage at once (the diagrams' circles drawn, the statements faded in)
+  async function showPair(ctx, st, o = {}) {
+    const circles = [st.eL, st.eR].filter(Boolean);
+    const rest = live([st.L, st.R]).filter((m) => !circles.some((e) => e.mobs.includes(m)));
+    hide(rest);
+    const dim = (mobs, on) => (on ? Transform(live(mobs), { opacity: 0.3 }, { runTime: 0.6 }) : null);
+    await ctx.play(AnimGroup([...circles.map((e) => e.show()), FadeIn(rest, { runTime: 0.7 })]));
+    if (!o.quiet) await ctx.play(dim(st.R, st.g.dimR), dim(st.L, st.g.dimL));
+    else { if (st.g.dimR) for (const m of live(st.R)) m.style.opacity = 0.3; if (st.g.dimL) for (const m of live(st.L)) m.style.opacity = 0.3; }
+  }
+  // a short white word under a diagram's rows
+  const rowText = (ctx, g, c, i, s, o = {}) => Text(s, Object.assign({ at: rowMid(ctx, g, c, i), size: g.font, color: K.text, z: 30 }, o));
+  // an arrow in the HUD from one screen point to another
+  function arrow(from, to, color = K.text) {
+    const a = Math.atan2(to[1] - from[1], to[0] - from[0]), h = 9;
+    const head = [[to[0] - h * Math.cos(a - 0.45), to[1] - h * Math.sin(a - 0.45)], to, [to[0] - h * Math.cos(a + 0.45), to[1] - h * Math.sin(a + 0.45)]];
+    return [Line(from, to, { space: 'hud', stroke: color, width: 2, z: 32 }), Poly(head, { space: 'hud', stroke: color, width: 2, z: 32 })];
+  }
+
+  // ---------------------------------------------------------------- statements in the HUD
+  // where each phrase of an if-then line sits, measured the way the line lays itself out
+  function spans(spec, order, size) {
+    const m = (t) => W.measure(String(t).replace(/\*/g, ''), { size }).w;
+    const space = size * 0.28;
+    const x1 = m('If') + space, w1 = m(spec[order[0]]);
+    const x2 = x1 + w1 + m(', then') + space, w2 = m(spec[order[1]]);
+    return [{ x: x1, w: w1 }, { x: x2, w: w2 }];
+  }
+  const curve = (p, q, bend) => {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, u = 1 - t;
+      const c1 = [p[0], p[1] + bend], c2 = [q[0], q[1] - bend];
+      pts.push([u * u * u * p[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * q[0], u * u * u * p[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * q[1]]);
+    }
+    return pts;
+  };
+  // a statement with its truth lamp: wide, the lamp sits at the right of the line; narrow too, when it fits
+  function lamp(ctx, it, value, o = {}) {
+    const b = it.bounds();
+    const at = [b.x + b.w + 26 * ctx.uiScale, b.y + Math.min(b.h, px(ctx, o.size || 16) * 1.5) / 2];
+    return LG.truth(ctx.scene, at, value, { space: 'hud', size: 14, label: o.label });
+  }
+
+  // ---------------------------------------------------------------- the beats
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // 2 ------------------------------------------------------------------
+  beat('tea-party', {
+    learn: 'At a mad tea party, Alice says meaning what you say is the same as saying what you mean. The Hatter scoffs.',
+    teach: 'The tea party.',
+    ask: 'Why does the Hatter scoff?',
+    answer: 'Swapping the two halves of a sentence can change what it says, and he gives an example.',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    ctx.say();
+    const ins = ctx.insets, size = ctx.narrow ? 15 : 18, width = Math.min(ctx.size.w - ins.left - ins.right - 24, 760 * ctx.uiScale);
+    const say1 = 'Alice: “I mean what I say, and that’s the same as saying what I mean.”';
+    const say2 = 'The Hatter: “Then ‘I see what I eat’ is the same as ‘I eat what I see’!”';
+    const h1 = W.measure(say1, { size: px(ctx, size), width }).h, h2 = W.measure(say2, { size: px(ctx, size), width }).h;
+    const cx = midX(ins, ctx.size.w), gap = 10 * ctx.uiScale;
+    const top = ins.top + 12;
+    const t1 = Text(say1, { space: 'hud', at: [cx, top], valign: 'top', width, size, z: 30 });
+    const t2 = Text(say2, { space: 'hud', at: [cx, top + h1 + gap], valign: 'top', width, size, z: 30 });
+    ctx.scene.frameNow(TEA(ctx), { pad: 14, insets: { top: Math.ceil(h1 + h2 + gap + 22) } });
+    const tea = teaParts(ctx);
+    S.tea = tea;
+    await ctx.play(LaggedStart(tea.all.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.1 }));
+    await ctx.play(Write(t1));
+    await ctx.wait(0.3);
+    await ctx.play(Write(t2));
+  });
+
+  // 3 ------------------------------------------------------------------
+  beat('same-guess', {
+    learn: 'The Hatter’s pair: “I see what I eat” and “I eat what I see”. Do they say the same thing? Tap your answer.',
+    teach: 'Tap: same or different.',
+    ask: 'Do the two sentences say the same thing?',
+    answer: 'No. Everything I eat I see, but I don’t eat everything I see.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w), size = ctx.narrow ? 20 : 26;
+    const s1 = 'I see what I eat', s2 = 'I eat what I see';
+    const top = ins.top + 16;
+    let pos1, pos2;
+    if (ctx.narrow) { pos1 = [cx, top]; pos2 = [cx, top + px(ctx, size) * 1.7]; }
+    else { const dx = Math.min(ctx.size.w * 0.24, 260 * ui); pos1 = [cx - dx, top]; pos2 = [cx + dx, top]; }
+    const a = Text(s1, { space: 'hud', at: pos1, valign: 'top', size, z: 30 }), b = Text(s2, { space: 'hud', at: pos2, valign: 'top', size, z: 30 });
+    const topH = Math.ceil(16 + (ctx.narrow ? px(ctx, size) * 3.4 : px(ctx, size) * 1.6) + 8);
+    const w = W.options(ctx.scene, [{ id: 'same', text: 'They say the same thing.' }, { id: 'different', text: 'They say different things.' }], { size: ctx.narrow ? 15 : 17 });
+    S.pair = { a, b };
+    const region = [0, 0, 10, 3.6];
+    await ctx.play(ctx.frame(region, { pad: 14, insets: { top: topH, bottom: w.inset().bottom }, runTime: 0.8 }));
+    await ctx.play(LaggedStart([Write(a), Write(b)], { lagRatio: 0.4 }));
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: 'same' });
+    const right = w.draft === 'different';
+    ctx.say('Different. You see the tea you drink, but you don’t eat everything you see: not the teapot, not the table.', 'Different statements.');
+    await ctx.play(w.reveal('different'));
+    // the cup (seen, then drunk) and the teapot (seen, never eaten) draw beside the sentences
+    ctx.scene.frameNow(region, { pad: 14, insets: { top: topH, bottom: w.inset().bottom } });
+    const big = ctx.narrow ? 70 : 90, thin = { stroke: K.text, width: 2, z: 5 };
+    const p1 = [2.6, 1.5], p2 = [7.4, 1.5];
+    const cup = new Glyph(GLY.cup, { at: p1, size: big, style: thin, z: 5 }), pot = new Glyph(GLY.teapot, { at: p2, size: big, style: thin, z: 5 });
+    const lab = (s, p) => { const q = sp(ctx, p); return Text(s, { space: 'hud', at: [q[0], q[1] + px(ctx, big) * 0.5 + 12], size: ctx.narrow ? 15 : 17, color: K.truth, z: 30 }); };
+    const l1 = lab('seen, then drunk', p1), l2 = lab('seen, never eaten', p2);
+    await ctx.play(LaggedStart([Create(cup, { runTime: 1.0 }), Write(l1), Create(pot, { runTime: 1.0 }), Write(l2)], { lagRatio: 0.35 }));
+  });
+
+  // 4 ------------------------------------------------------------------
+  beat('dormouse', {
+    learn: 'The Dormouse’s pair as if-thens: if I sleep, I breathe; if I breathe, I sleep. Swap the two halves and you get the converse.',
+    teach: 'The Dormouse’s pair, swapped.',
+    ask: 'What changed between the two statements?',
+    answer: 'The hypothesis and conclusion traded places. The second is the converse of the first.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const size = ctx.narrow ? 19 : 26, sz = px(ctx, size);
+    const width = Math.min(ctx.size.w - ins.left - ins.right - (ctx.narrow ? 6 : 24), 760 * ui);
+    const gapArc = 58 * ui, h = sz * 1.5;
+    const total = 2 * h + gapArc + (ctx.narrow ? 40 * ui : 0);
+    const free = ctx.size.h - ins.bottom - ins.top;
+    const y0 = ins.top + Math.max(10, (free - total) / 2 - 8);
+    const y1 = y0, y2 = y0 + h + gapArc;
+    const mk = (y) => LG.ifThen(ctx.scene, Object.assign({ form: 'plain', text: '{b} when {a}.' }, SPEC), { at: [cx, y], size, width });
+    const l1 = mk(y1), l2 = mk(y2);
+    await ctx.play(l1.show());
+    await ctx.play(l2.converse()); // written on while still unmounted: it shows the swapped sentence at once
+    await ctx.wait(0.4);
+    pin(l1, ['.']); pin(l2, ['.']);
+    await ctx.play(l1.toForm('if-then'), l2.toForm('if-then'));
+    S.dorm = [l1, l2];
+    // the two halves trade places: a teal arc and a gold arc between the lines
+    const b1 = l1.bounds(), b2 = l2.bounds();
+    const s1 = spans(SPEC, ['a', 'b'], sz), s2 = spans(SPEC, ['b', 'a'], sz);
+    const from = (s, b) => [b.x + s.x + s.w / 2, b.y + h * 0.78];
+    const to = (s, b) => [b.x + s.x + s.w / 2, b2.y - 2];
+    const arcA = Poly(curve(from(s1[0], b1), [b2.x + s2[1].x + s2[1].w / 2, b2.y - 3], 22), { space: 'hud', stroke: K.hyp, width: 2.5, z: 32 });
+    const arcB = Poly(curve(from(s1[1], b1), [b2.x + s2[0].x + s2[0].w / 2, b2.y - 3], 22), { space: 'hud', stroke: K.con, width: 2.5, z: 32 });
+    await ctx.play(LaggedStart([Create(arcA, { runTime: 0.9 }), Create(arcB, { runTime: 0.9 })], { lagRatio: 0.3 }));
+    const word = ctx.narrow ? Text('converse', { space: 'hud', at: [cx, b2.y + b2.h + 18 * ui], size: 20, z: 30 })
+      : Text('converse', { space: 'hud', at: [b2.x + b2.w + 22 * ui, b2.y + h / 2], align: 'left', size: 22, z: 30 });
+    await ctx.play(Write(word));
+    S.dormMobs = [arcA, arcB, word];
+  });
+
+  // 5 ------------------------------------------------------------------
+  beat('converse-guess', {
+    learn: 'For ordinary people, “if I sleep, I breathe” is true. Is its converse, “if I breathe, I sleep”, true too? Tap one.',
+    teach: 'Tap: is the converse true?',
+    ask: 'Is “If I breathe, then I sleep” true?',
+    answer: 'Not for ordinary people: anyone breathing while awake breaks it.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const size = ctx.narrow ? 16 : 22, sz = px(ctx, size), width = ctx.size.w - ins.left - ins.right - 20;
+    const mk = (y, left) => LG.ifThen(ctx.scene, Object.assign({ form: 'if-then' }, SPEC), { at: [left, y], size, width, align: 'left' });
+    // measure the block first so it sits in the middle: statements at the left, lamps in a column at the right
+    const probe = mk(0, 0), wLine = probe.bounds().w;
+    const blockW = wLine + 26 * ui + 14 + (ctx.narrow ? 42 : 56) * ui;
+    const left = cx - blockW / 2, y0 = ins.top + 14, pitch = sz * 1.5 + 12 * ui;
+    const A = mk(y0, left), B = mk(y0 + pitch, left);
+    const lampX = left + wLine + 26 * ui;
+    const mkLamp = (y, v) => LG.truth(ctx.scene, [lampX, y + sz * 0.75], v, { space: 'hud', size: 14 });
+    const lampA = mkLamp(y0, true), lampB = mkLamp(y0 + pitch, null);
+    settle(ctx, B.converse());
+    S.A = A; S.B = B; S.lampB = lampB;
+    hide([B.mobs]);
+    const blockH = Math.ceil(14 + pitch + sz * 1.5 + 8);
+    const w = W.options(ctx.scene, [{ id: 'true', text: 'The converse is true.' }, { id: 'false', text: 'The converse is false.' }], { size: ctx.narrow ? 15 : 17 });
+    await ctx.play(A.show());
+    await ctx.play(FadeIn(lampA, { runTime: 0.6 }));
+    await ctx.play(FadeIn(B.mobs, { runTime: 0.8 }), FadeIn(lampB, { runTime: 0.8 }));
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: 'true' });
+    ctx.say('False. You’re breathing right now, and you’re awake. A true statement can have a false converse.', 'The converse fails.');
+    await ctx.play(w.reveal('false'), lampB.set(false));
+    // the diagram: sleep inside breathe, and you, right now, in the breathe ring but outside sleep
+    const eu = euler(ctx, 'L', [0, 0]);
+    S.eu1 = eu;
+    const region = ctx.narrow ? [-4.6, -3.7, 4.6, 4.2] : [-4.4, -3.6, 4.4, 4.2];
+    ctx.scene.frameNow(region, { pad: 8, insets: { top: blockH, bottom: w.inset().bottom } });
+    await ctx.play(eu.show());
+    const start = eu.anchor('out'), end = [R * 0.57, -R * 0.07];
+    const dot = new Dot(start, { r: 6, z: 50 });
+    const you = Text('you, now', { at: () => dot.p, dy: 20, size: ctx.narrow ? 14 : 16, z: 51 });
+    ctx.scene.add(dot, you);
+    await ctx.play(FadeIn([dot, you], { runTime: 0.5 }));
+    await ctx.play(MoveAlong(dot, [start, end], { runTime: 1.6 }));
+  });
+
+  // 6 ------------------------------------------------------------------
+  beat('two-pictures', {
+    learn: 'Draw both. In the first, sleep sits inside breathe. In the converse, breathe sits inside sleep. Different pictures, different claims.',
+    teach: 'The statement and its converse, drawn.',
+    ask: 'How do the two diagrams differ?',
+    answer: 'The circles swap places: whichever phrase is the hypothesis is the inner circle.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'pair', { L: [['A', 0, []]], R: [['C', 0, ['converse']]] });
+    S.st = st;
+    hide(live([st.L, st.R]).filter((m) => ![st.eL, st.eR].some((e) => e.mobs.includes(m))));
+    await ctx.play(st.eL.show());
+    await ctx.play(FadeIn(st.rows.A.mobs, { runTime: 0.8 }));
+    await ctx.play(st.eR.show());
+    await ctx.play(FadeIn(st.rows.C.mobs, { runTime: 0.8 }));
+  });
+
+  // 7 ------------------------------------------------------------------
+  beat('outside', {
+    learn: 'Something is not breathing. Where can it be in the first diagram? Tap the region.',
+    teach: 'Tap where a non-breather can be.',
+    ask: 'Where can a non-breathing creature be?',
+    answer: 'Only outside both circles, so it is not asleep.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'left', { L: [['A', 0, []]], R: [['C', 0, ['converse']]] });
+    S.st = st;
+    await showPair(ctx, st);
+    const g = st.g, c = g.cL;
+    const line = rowText(ctx, g, c, 1, 'This creature is not breathing.');
+    ctx.scene.add(line);
+    await ctx.play(Write(line));
+    const w = st.eL.regionChoice();
+    await ctx.ask(w, { default: 'a' });
+    ctx.say('Outside the breathe circle means outside the sleep circle too. So: if I do not breathe, then I do not sleep.', 'Outside the big circle, outside the small.');
+    await ctx.play(w.reveal('out'));
+    const it = new Dot([g.cL[0] - R * 1.15, g.cL[1] - R * 0.8], { r: 6, z: 50 });
+    const itLab = Text('it', { at: () => it.p, dx: 10, dy: -10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
+    ctx.scene.add(it, itLab);
+    await ctx.play(FadeIn([it, itLab], { runTime: 0.6 }));
+    const res = rowText(ctx, g, c, 2, 'not breathing → not sleeping');
+    ctx.scene.add(res);
+    await ctx.play(Write(res));
+    S.out = [line, res, it, itLab];
+  });
+
+  // 8 ------------------------------------------------------------------
+  beat('contrapositive', {
+    learn: 'Swap the halves and deny both: the contrapositive. It draws the same diagram as the original, so the two are logically equivalent.',
+    teach: 'Swap and deny both.',
+    ask: 'Can a statement be true while its contrapositive is false?',
+    answer: 'No. They draw the same picture, so they are both true or both false.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'left', { L: [['A', 0, []], ['B', 1, []]], R: [['C', 0, ['converse']]] });
+    S.st = st;
+    hide(st.rows.B.mobs);
+    await showPair(ctx, st);
+    const g = st.g, c = g.cL, B = st.rows.B;
+    await ctx.play(Write(B.mobs[0]), AnimGroup(B.mobs.slice(1).map((m) => FadeIn(m, { runTime: 0.4 }))));
+    await ctx.wait(0.4);
+    await ctx.play(B.contrapositive());
+    const tag = rowText(ctx, g, c, 2, 'contrapositive');
+    ctx.scene.add(tag);
+    await ctx.play(Write(tag));
+    await ctx.play(ShowPassingFlash(st.eL.circle('b'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+    const eq = rowText(ctx, g, c, 3, 'logically equivalent', { color: K.muted });
+    ctx.scene.add(eq);
+    await ctx.play(Write(eq));
+  });
+
+  // 9 ------------------------------------------------------------------
+  beat('inverse', {
+    learn: 'Deny both halves without swapping: the inverse. If I don’t sleep, I don’t breathe. It fits the converse’s picture, not the original’s.',
+    teach: 'Deny both, no swap.',
+    ask: 'Which diagram does the inverse match?',
+    answer: 'The converse’s (breathe inside sleep): only there does outside “sleep” force outside “breathe”.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'right', { L: [['A', 0, []]], R: [['C', 0, ['converse']], ['E', 1, []]] });
+    S.st = st;
+    const g = st.g, E_ = st.rows.E;
+    hide(E_.mobs);
+    await showPair(ctx, st);
+    // a fresh copy of the original: it slides under the converse's picture, then both halves are denied
+    if (!ctx.narrow) {
+      const from = rowTop(g, g.cL, 0), to = E_.at.slice();
+      E_.at[0] = from[0]; E_.at[1] = from[1];
+      await ctx.play(FadeIn(E_.mobs, { runTime: 0.5 }));
+      await ctx.play(Track((a) => { E_.at[0] = lerp(from[0], to[0], a); E_.at[1] = lerp(from[1], to[1], a); }, { runTime: 1.3 }));
+    } else await ctx.play(FadeIn(E_.mobs, { runTime: 0.7 }));
+    await ctx.wait(0.3);
+    await ctx.play(E_.inverse());
+    const tag = rowText(ctx, g, g.cR, 2, 'inverse');
+    ctx.scene.add(tag);
+    await ctx.play(Write(tag));
+    await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+    const eq = rowText(ctx, g, g.cR, 3, 'logically equivalent', { color: K.muted });
+    ctx.scene.add(eq);
+    await ctx.play(Write(eq));
+  });
+
+  // 10 -----------------------------------------------------------------
+  beat('four', {
+    learn: 'Four statements, two pictures. A statement and its contrapositive share one. The converse and the inverse share the other.',
+    teach: 'Four statements, two pictures.',
+    ask: 'Which statement always has the same truth as a → b?',
+    answer: 'Its contrapositive, not b → not a.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'pair', { L: [['A', 0, []], ['B', 1, ['contrapositive']]], R: [['C', 0, ['converse']], ['E', 1, ['inverse']]] });
+    S.st = st;
+    const g = st.g;
+    // the four statements are shown in words first, then shrink to letters
+    await showPair(ctx, st, { quiet: true });
+    await ctx.wait(0.3);
+    const rows = [st.rows.A, st.rows.B, st.rows.C, st.rows.E];
+    for (const r of rows) pin(r, ['If', '.']);
+    await ctx.play(AnimGroup(rows.map((r) => r.toSymbols())));
+    for (const r of rows) lowerFirst(r);
+    // a bracket round each pair of statements, with the words under it
+    const brackets = [], words = [];
+    const cols = g.cL === g.cR ? [] : [[g.cL, st.rows.A, st.rows.B], [g.cR, st.rows.C, st.rows.E]];
+    const mk = (c, r1, r2) => {
+      const b1 = r1.bounds(), b2 = r2.bounds();
+      const x = Math.max(b1.x + b1.w, b2.x + b2.w) + 12 * ctx.uiScale, y0 = b1.y + 2, y1 = b2.y + b2.h - 2, t = 6 * ctx.uiScale;
+      brackets.push(Poly([[x - t, y0], [x, y0], [x, y1], [x - t, y1]], { space: 'hud', stroke: K.text, width: 2, z: 32 }));
+      words.push(rowText(ctx, g, c, 2, 'logically equivalent', { color: K.muted }));
+    };
+    mk(g.cL, st.rows.A, st.rows.B); mk(g.cR, st.rows.C, st.rows.E);
+    ctx.scene.add(...words);
+    await ctx.play(LaggedStart([...brackets.map((b) => Create(b, { runTime: 0.7 })), ...words.map((w) => Write(w))], { lagRatio: 0.25 }));
+  });
+
+  // 11 -----------------------------------------------------------------
+  beat('confess', {
+    learn: 'I have to confess: for the Dormouse the converse holds, since he sleeps whenever he breathes. It can be true; it isn’t promised.',
+    teach: 'The Dormouse’s own circles.',
+    ask: 'Why is “if I breathe, I sleep” true for the Dormouse?',
+    answer: 'He sleeps all the time, so whenever he breathes he is asleep. That is a fact about him, not something that follows from the original statement.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'right', { L: [['A', 0, []]], R: [['C', 0, ['converse']]] });
+    S.st = st;
+    await showPair(ctx, st);
+    const g = st.g;
+    // the Dormouse snores beside his diagram
+    const big = ctx.narrow ? 60 : 104, thin = { stroke: K.text, width: 2, z: 5 };
+    const at = ctx.narrow ? [-3.6, 3.7] : [0.2, 1.6];
+    const sleeper = new Glyph(GLY.dormouse, { at, size: big, style: thin, z: 5 });
+    ctx.scene.add(sleeper);
+    await ctx.play(Create(sleeper, { runTime: 1.1 }));
+    const zs = [0, 1, 2].map((i) => Text('z', { at: [at[0] + 0.55 + i * 0.32, at[1] + 0.35 + i * 0.5], size: 14 + i * 4, color: K.muted, z: 30 }));
+    ctx.scene.add(...zs);
+    hide(zs);
+    await ctx.play(LaggedStart(zs.map((m) => AnimGroup([FadeIn(m, { runTime: 0.8, to: 1 }), Shift(m, [0.25, 0.5], { runTime: 1.6 })])), { lagRatio: 0.45 }));
+    // for him, sleeping and breathing are the same moments: the two circles slide together
+    await ctx.play(st.eR.morph('same'));
+    // one circle now: one label for both
+    await ctx.play(FadeOut(st.eR.label('a'), { runTime: 0.4 }));
+    st.eR.label('b').setContent('I sleep = I breathe');
+    const note = rowText(ctx, g, g.cR, 1, 'sleeping = breathing');
+    ctx.scene.add(note);
+    await ctx.play(Write(note));
+  });
+
+  // 12 -----------------------------------------------------------------
+  beat('atlantis', {
+    learn: 'Name each relative of “If you live in Atlantis, then you need a snorkel.” Sort the three cards.',
+    teach: 'Sort the three relatives.',
+    ask: 'Which of the three must be true if the original is?',
+    answer: 'The contrapositive: if you don’t need a snorkel, you don’t live in Atlantis.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const spec = { a: 'you live in Atlantis', b: 'you need a snorkel', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
+    const size = ctx.narrow ? 16 : 22, width = ctx.size.w - ins.left - ins.right - (ctx.narrow ? 12 : 40);
+    const it = LG.ifThen(ctx.scene, spec, { at: [cx, ins.top + 12], size, width });
+    const topH = Math.ceil(12 + it.bounds().h + 10);
+    const cards = [
+      { id: 's1', text: 'If you need a snorkel, you live in Atlantis.', tag: 'snorkel → Atlantis' },
+      { id: 's2', text: 'If you don’t live in Atlantis, you don’t need a snorkel.', tag: 'not there → no snorkel' },
+      { id: 's3', text: 'If you don’t need a snorkel, you don’t live in Atlantis.', tag: 'no snorkel → not there' },
+    ];
+    const w = W.sorter(ctx.scene, cards, [{ id: 'conv', text: 'converse' }, { id: 'inv', text: 'inverse' }, { id: 'contra', text: 'contrapositive' }], { size: ctx.narrow ? 14 : 16, counter: true });
+    const region = [0, 0, 10, 3.4];
+    ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
+    await ctx.play(it.show());
+    const big = ctx.narrow ? 84 : 132;
+    const snorkel = new Glyph(GLY.snorkel, { at: [5, 1.7], size: big, style: { stroke: K.text, width: 2, z: 5 }, z: 5 });
+    await ctx.play(Create(snorkel, { runTime: 1.2 }));
+    await ctx.play(w.show());
+    const key = { s1: 'conv', s2: 'inv', s3: 'contra' };
+    await ctx.ask(w, { default: { s1: 'conv', s2: 'contra', s3: 'inv' } });
+    const score = w.score(key);
+    ctx.say(score.right === 3
+      ? 'Swap only: converse. Deny only: inverse. Swap and deny: contrapositive, the only one that must be true as well.'
+      : 'Blue shows the right bin. Swap only: converse. Deny only: inverse. Swap and deny: contrapositive, the one that must hold.',
+    'Each card named.');
+    await ctx.play(w.reveal(key));
+  });
+
+  // 13 -----------------------------------------------------------------
+  const FEVER = ['f1', 'f2', 'f3'];
+  beat('your-turn', {
+    learn: 'Your turn. This is true: above 102 °F, you have a fever. Which of these must also be true? Tap one.',
+    teach: 'Your turn: which must hold?',
+    ask: 'Which statement must be true?',
+    answer: 'The contrapositive (f3). A 101 °F fever breaks both the converse and the inverse.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const spec = { a: 'your temperature is more than 102 °F', b: 'you have a fever', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
+    const size = ctx.narrow ? 15 : 19;
+    const width = ctx.narrow ? ctx.size.w - ins.left - ins.right - 20 : Math.min(ctx.size.w - ins.left - ins.right - 150 * ui, 640 * ui);
+    const it = LG.ifThen(ctx.scene, spec, { at: [cx - (ctx.narrow ? 0 : 36 * ui), ins.top + 12], size, width });
+    const b = it.bounds();
+    const lampAt = ctx.narrow ? [cx - 34 * ui, b.y + b.h + 16 * ui] : [b.x + b.w + 30 * ui, b.y + px(ctx, size) * 0.75];
+    const lamp0 = LG.truth(ctx.scene, lampAt, true, { space: 'hud', size: 14 });
+    const topH = Math.ceil(12 + b.h + (ctx.narrow ? 44 * ui : 12 * ui));
+    const w = W.options(ctx.scene, [
+      { id: 'f1', text: 'If you have a fever, your temperature is more than 102 °F.' },
+      { id: 'f2', text: 'If your temperature is not more than 102 °F, you have no fever.' },
+      { id: 'f3', text: 'If you have no fever, your temperature is not more than 102 °F.' },
+    ], { size: ctx.narrow ? 14 : 16, markWrong: true, layout: 'column', maxBox: ctx.narrow ? 262 : 640 });
+    const region = [0, 0, 10, 3.0];
+    ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
+    await ctx.play(it.show());
+    await ctx.play(FadeIn(lamp0, { runTime: 0.6 }));
+    // a sideways thermometer: the mercury (teal, the temperature) stands at 103 °F
+    const X = (t) => 2.6 + (t - 100) * 1.5, Y = 1.5;
+    const thin = { stroke: K.text, width: 2, z: 5 };
+    const tube = Poly([[1.41, Y - 0.3], [9.4, Y - 0.3], [9.4, Y + 0.3], [1.41, Y + 0.3]], thin);
+    const bulb = new Arc([0.95, Y], 0.55, 33, 327, Object.assign({ n: 48 }, thin));
+    const ticks = [100, 101, 102, 103, 104].map((t) => Line([X(t), Y - 0.3], [X(t), Y - (t === 102 ? 0.62 : 0.46)], { stroke: t === 102 ? K.text : K.muted, width: t === 102 ? 3 : 1.6, z: 5 }));
+    await ctx.play(LaggedStart([Create(bulb, { runTime: 0.8 }), Create(tube, { runTime: 1.0 }), ...ticks.map((m) => Create(m, { runTime: 0.4 }))], { lagRatio: 0.2 }));
+    const tickLab = [100, 102, 104].map((t) => { const q = sp(ctx, [X(t), Y - 0.62]); return Text(String(t), { space: 'hud', at: [q[0], q[1] + 12], size: 14, color: t === 102 ? K.text : K.muted, z: 30 }); });
+    const mercury = Line([1.0, Y], [X(103), Y], { stroke: K.hyp, width: 9, z: 6, cap: 'butt' });
+    const readout = Text('103 °F', { at: [X(103), Y + 0.75], size: ctx.narrow ? 15 : 18, color: K.hyp, z: 30 });
+    await ctx.play(Create(mercury, { runTime: 0.8 }), LaggedStart(tickLab.map((m) => Write(m)), { lagRatio: 0.3 }), Write(readout));
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: 'f2' });
+    const pick = w.draft;
+    const tail = { f3: 'Right: the contrapositive. No fever means you can’t be above 102 °F. The others fail: 101 °F is still a fever.',
+      f2: 'It sounds natural, but 101 °F is still a fever. Not above 102 doesn’t mean no fever: the inverse can fail.',
+      f1: 'A fever of 101 °F breaks it: having a fever doesn’t mean being above 102 °F. The converse can fail.' }[pick];
+    ctx.say(tail, 'The contrapositive holds.');
+    await ctx.play(w.reveal('f3'));
+    // the temperature drops to 101 °F: still a fever, so the converse and the inverse both fail
+    await ctx.play(Track((a) => {
+      const t = lerp(103, 101, a);
+      mercury.pts = [[1.0, Y], [X(t), Y]];
+      readout.at = [X(t), Y + 0.75];
+      readout.setContent(`${t.toFixed(0)} °F`);
+    }, { runTime: 1.6 }));
+    readout.setContent('101 °F');
+    const q = sp(ctx, [X(101), Y + 0.75]);
+    const fever = Text('fever', { space: 'hud', at: [q[0] + (ctx.narrow ? 52 : 62) * ui, q[1]], size: ctx.narrow ? 15 : 18, color: K.con, z: 30 });
+    ctx.scene.add(fever);
+    await ctx.play(Write(fever));
+    const lampFor = (id, v) => {
+      const r = w.rect(id);
+      const at = [r.x + r.w + (ctx.narrow ? 38 : 46) * ui, r.y + r.h / 2];
+      return LG.truth(ctx.scene, at, v, { space: 'hud', size: 14, label: !ctx.narrow });
+    };
+    const lamps = [lampFor('f1', false), lampFor('f2', false), lampFor('f3', true)];
+    await ctx.play(LaggedStart(lamps.map((l) => FadeIn(l, { runTime: 0.6 })), { lagRatio: 0.3 }));
+  });
+
+  // 14 -----------------------------------------------------------------
+  beat('resolve', {
+    learn: 'Back at the table: “I see what I eat” means if I eat it, I see it. Swapped, it’s the converse. Alice’s pair is the same trap.',
+    teach: 'The tea party’s pairs, rewritten.',
+    ask: 'How are “I mean what I say” and “I say what I mean” related?',
+    answer: 'They are converses (if I say it, I mean it / if I mean it, I say it). A converse can differ, so the Hatter is right.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w), W_ = ctx.size.w - ins.left - ins.right;
+    const size = ctx.narrow ? 16 : 19, sz = px(ctx, size), pitch = sz * 1.55;
+    const pairs = [
+      [{ a: 'I eat it', b: 'I see it' }, { a: 'I see it', b: 'I eat it' }],
+      [{ a: 'I say it', b: 'I mean it' }, { a: 'I mean it', b: 'I say it' }],
+    ];
+    const spec = (s) => Object.assign({ form: 'plain', text: 'If {a}, {b}.', colors: { a: K.hyp, b: K.con } }, s);
+    const blockH = pitch * 3;
+    const cols = ctx.narrow ? [cx, cx] : [midX(ins, ctx.size.w) - W_ * 0.25, midX(ins, ctx.size.w) + W_ * 0.25];
+    const y0 = ins.top + 12;
+    const yb = (k) => (ctx.narrow ? y0 + k * (blockH + 8 * ui) : y0);
+    const width = ctx.narrow ? W_ - 14 : W_ * 0.47;
+    const blocks = pairs.map(([o, c], k) => {
+      const l1 = LG.ifThen(ctx.scene, spec(o), { at: [cols[k], yb(k)], size, width });
+      const l2 = LG.ifThen(ctx.scene, spec(c), { at: [cols[k], yb(k) + pitch * 2], size, width });
+      const word = Text('converse', { space: 'hud', at: [cols[k], yb(k) + pitch * 1.45], size: ctx.narrow ? 15 : 17, color: K.muted, z: 30 });
+      return { l1, l2, word };
+    });
+    const topH = Math.ceil(ctx.narrow ? 12 + 2 * blockH + 16 * ui : 12 + blockH + 6);
+    ctx.scene.frameNow(TEA(ctx), { pad: 12, insets: { top: topH } });
+    const tea = teaParts(ctx);
+    await ctx.play(LaggedStart(tea.all.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.06 }));
+    for (const bl of blocks) {
+      await ctx.play(bl.l1.show());
+      await ctx.play(Write(bl.word));
+      await ctx.play(bl.l2.show());
+    }
+  });
+
+  // 15 -----------------------------------------------------------------
+  beat('teaser', {
+    learn: 'Next: definitions, the one kind of statement whose converse is always true. And a word that means two things at once.',
+    teach: 'Next: Definitions.',
+    ask: 'Why might one word get two different reactions?',
+    answer: 'It has two meanings. A definition ties a word to one.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    const big = ctx.narrow ? 70 : 110, thin = { stroke: K.text, width: 2.2, z: 5 };
+    ctx.scene.frameNow([0, 0, 14, 4.6], { pad: 14 });
+    const g = (d, x, y, s = big) => new Glyph(d, { at: [x, y], size: s, style: thin, z: 5 });
+    const shouter = g(GLY.shout, 2.2, 2.0), ducker = g(GLY.crouch, 6.6, 1.6), looker = g(GLY.lookUp, 10.8, 2.0), bird = g(GLY.bird, 12.6, 3.8, big * 0.5);
+    const ground = Line([0.4, 0.7], [13.6, 0.7], { stroke: K.muted, width: 1.6, z: 3 });
+    await ctx.play(LaggedStart([Create(ground, { runTime: 0.8 }), Create(shouter, { runTime: 1.0 }), Create(ducker, { runTime: 1.0 }), Create(looker, { runTime: 1.0 }), Create(bird, { runTime: 0.8 })], { lagRatio: 0.3 }));
+    const q = sp(ctx, ctx.narrow ? [4.6, 4.1] : [3.8, 3.7]);
+    const shout = Text('Duck!', { space: 'hud', at: q, size: ctx.narrow ? 22 : 30, z: 30 });
+    await ctx.play(Write(shout));
+  });
+
+  root.LESSON = { title: 'Equivalent Statements', beats };
+})(window);
