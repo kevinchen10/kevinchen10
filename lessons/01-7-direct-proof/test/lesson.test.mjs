@@ -195,20 +195,22 @@ test('the machine: seven stations in a row on a laptop, six arrows, the labels i
     await goTo(page, await idx(page, 'machine'));
     await settle(page);
     await page.waitForTimeout(500);
-    const labs = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => { const b = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(b.x), Math.round(b.y)]; }).filter((l) => ['barrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'face'].includes(l[0])));
-    assert.deepEqual(labs.map((l) => l[0]).sort(), ['barrow', 'bear', 'face', 'fan', 'love-bird', 'pulley', 'toy bird']);
+    const labs = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => { const b = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(b.x), Math.round(b.y)]; }).filter((l) => ['barrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'].includes(l[0])));
+    assert.deepEqual(labs.map((l) => l[0]).sort(), ['barrow', 'bear', 'fan', 'his face', 'love-bird', 'pulley', 'toy bird']);
     assert.equal(new Set(labs.map((l) => l[2])).size, rows, `${rows} row(s) at ${vp.width}`);
     await ctx.close();
   }
 });
 
-test('the run: the toy bird asks Do you love me? and the breeze lines are blue', async () => {
+test('the run: the toy bird asks Do you love me? and the breeze lines are white, never the truth blue', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'run'));
   await settle(page);
   await page.waitForTimeout(600);
   assert.ok((await visible(page)).includes('Do you love me?'));
-  assert.ok((await strokes(page)).some((c) => /58c4dd/i.test(c)), 'the breeze is drawn in the truth blue');
+  const st = await strokes(page);
+  assert.ok(!st.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'blue is kept for the revealed right answer, so the breeze is not blue');
+  assert.ok(st.some((c) => /^(#ffffff|#fff|rgb\(255, 255, 255\))$/i.test(c)), 'the breeze is drawn in white');
   await ctx.close();
 });
 
@@ -227,7 +229,7 @@ test('sure guess: the right box is framed blue next to the yellow pick; the wron
   assert.ok(s.some((c) => /ffff00|255, 255, 0/i.test(c)), 'the pick is yellow');
   assert.ok(s.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'the right box is framed blue');
   assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'no green or red on a wrong pick here');
-  assert.match(await text(page, '#caption'), /Testing is induction/);
+  assert.match(await text(page, '#caption'), /Testing many times makes the breeze likely, not sure/);
   const ticks = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() === '✓').length);
   assert.equal(ticks, 7, 'one tick over each of the seven parts');
   await ctx.close();
@@ -318,7 +320,7 @@ test('order: a wrong order shows the right one in blue and says where to start',
   await page.waitForTimeout(1500);
   assert.match(await text(page, '#caption'), /hypothesis appears nowhere else: Dallas/);
   const v = squash(await visible(page));
-  assert.ok(v.includes(squash('If you go to Dallas, you take a plane.  →  If you take a plane, you go to the airport.')), 'the right order is written out');
+  assert.ok(v.includes(squash('Dallas → plane → airport → cabs → taxis')), 'the right order is written out, short');
   assert.ok((await strokes(page)).some((c) => /ffff00|255, 255, 0/i.test(c)), 'the learner order stays yellow');
   await ctx.close();
 });
@@ -373,7 +375,68 @@ test('resolve: the machine again, with a to g and the word theorem', async () =>
   await settle(page);
   await page.waitForTimeout(900);
   const v = await visible(page);
-  assert.ok(v.includes('theorem') && v.includes('barrow') && v.includes('face'));
+  assert.ok(v.includes('theorem') && v.includes('barrow') && v.includes('his face') && v.includes('the proof'));
   assert.ok(squash(v).includes('a→b→c→d→e→f→g'));
+  assert.ok(squash(v).includes('a→g'), 'the theorem a to g stands next to the stamp');
+  await ctx.close();
+});
+
+// ---- teaching mode on a 360 x 740 phone: type is scaled up, so nothing may run off the screen or sit on top of the answers
+const rects = (page, sel) => page.$$eval(sel, (e) => e.map((x) => { const b = x.getBoundingClientRect(); return { id: x.getAttribute('data-link') || x.getAttribute('data-opt'), x: b.x, y: b.y, w: b.width, h: b.height }; }));
+const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+async function noOverlap(page, what) {
+  const boxes = await rects(page, '[data-link]'), opts = await rects(page, '[data-opt]');
+  for (const b of boxes) for (const o of opts) assert.ok(!hit(b, o), `${what}: chain box ${b.id} overlaps answer ${o.id}`);
+}
+async function inside(page, what) {
+  const vh = await page.evaluate(() => window.innerHeight);
+  for (const b of await rects(page, '[data-link]')) assert.ok(b.y >= 0 && b.y + b.h <= vh, `${what}: box ${b.id} is cut off (${Math.round(b.y)}..${Math.round(b.y + b.h)} of ${vh})`);
+}
+test('teaching mode, 360 x 740: the six links all fit on the screen', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'links'));
+  await settle(page);
+  await page.waitForTimeout(700);
+  assert.equal(await picks(page), 6);
+  await inside(page, 'links');
+  await ctx.close();
+});
+test('teaching mode, 360 x 740: the eclipse proof and the three answers never overlap, before and after the answer', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'missing'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  await page.waitForTimeout(500);
+  await noOverlap(page, 'asking');
+  await page.click('[data-opt="m1"]');
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+  await page.waitForTimeout(1800);
+  await noOverlap(page, 'revealed');
+  await ctx.close();
+});
+test('teaching mode, 360 x 740: the driver chain stays above the two answers after the reveal', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'your-turn'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  await page.click('[data-opt="no"]');
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+  await page.waitForTimeout(3800);
+  assert.equal(await picks(page), 5);
+  await noOverlap(page, 'your-turn');
+  await inside(page, 'your-turn');
+  await ctx.close();
+});
+test('teaching mode, 360 x 740: in the last picture nothing sits inside the theorem stamp', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'resolve'));
+  await settle(page);
+  await page.waitForTimeout(900);
+  const labs = await page.$$eval('#labels .lbl', (e) => e.filter((l) => getComputedStyle(l).opacity !== '0').map((l) => { const b = l.getBoundingClientRect(); return { t: l.textContent.trim(), x: b.x, y: b.y, w: b.width, h: b.height }; }));
+  const stamp = labs.find((l) => l.t === 'theorem');
+  assert.ok(stamp, 'the stamp is shown');
+  for (const l of labs) if (l !== stamp) assert.ok(!hit(l, stamp), `"${l.t}" overlaps the stamp`);
+  const row1 = labs.filter((l) => ['b', 'c', 'd', 'e', 'f'].includes(l.t));
+  assert.equal(new Set(row1.map((l) => Math.round(l.y))).size, 1, 'the row of letters is on one line');
   await ctx.close();
 });

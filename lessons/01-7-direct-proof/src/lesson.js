@@ -26,14 +26,14 @@
   const THEOREM_WORDS = `If ${tc(EVENTS[0])}, ${gc(EVENTS[6])}.`;
   // the eclipse proof (one link is missing)
   const ECLIPSE = [
-    { id: 'e1', text: 'If there is a total eclipse, the sky becomes dark.' },
+    { id: 'e1', text: `If ${tc('there is a total eclipse')}, the sky becomes dark.` },
     { id: 'gap', text: '?' },
     { id: 'e3', text: 'If crickets think it is night, they start chirping.' },
-    { id: 'e4', text: 'If crickets start chirping, counting the chirps estimates the temperature.' },
-    { id: 'e5', text: 'If counting the chirps estimates the temperature, no thermometer is needed.' },
+    { id: 'e4', text: 'If crickets start chirping, the chirps give the temperature.' },
+    { id: 'e5', text: `If the chirps give the temperature, ${gc('no thermometer is needed')}.` },
   ];
-  // on a phone the last two links share one box, so the whole proof and its three answers fit on the screen
-  const ECLIPSE_NARROW = [ECLIPSE[0], ECLIPSE[1], ECLIPSE[2], { id: 'e4', text: 'If crickets chirp, counting chirps gives the temperature: no thermometer.' }];
+  // on a phone only the gap and its two neighbors are boxed (all a guess needs); a short line stands for the rest of the proof
+  const ECLIPSE_NARROW = [ECLIPSE[0], ECLIPSE[1], ECLIPSE[2]];
   const GAP_FILL = 'If the sky becomes dark, crickets think it is night.';
   const MISSING_OPTS = [
     { id: 'm1', text: GAP_FILL },
@@ -47,6 +47,8 @@
     { id: 'q4', text: 'If you go to the airport, you see the cabs lined up.' },
     { id: 'q3', text: `If you see the cabs lined up, you see ${gc('rows of yellow taxis')}.` },
   ];
+  // while the learner orders them the statements are plain white: the colors would give away which one is first and which last
+  const DALLAS_PLAIN = DALLAS.map((d) => ({ id: d.id, text: d.text.replace(/\[#[0-9a-f]+\|([^\]]*)\]/gi, '$1') }));
   const DALLAS_RIGHT = ['q2', 'q1', 'q4', 'q3'];
   const DALLAS_SCRAMBLE = ['q3', 'q1', 'q4', 'q2'];
   const DALLAS_THEOREM = `If you go to ${tc('Dallas')}, you see ${gc('rows of yellow taxis')}.`;
@@ -163,6 +165,10 @@
     const arrows = ch.mobs.filter((m) => m instanceof PathMob && m.space === 'hud' && m.scene && (m.style.stroke === '#aaaaaa' || m.style.stroke === '#ffffff'));
     return AnimGroup([FadeOut(arrows, { runTime: 0.6 }), ch.collapse(a, b, text)]);
   };
+  // the lowest edge (hud px) that the boxes `ids` of a chain reach
+  const chainBottom = (ch, ids) => Math.max(...ids.map((id) => { const r = ch.box(id); return r.y + r.h; }));
+  // take a widget's mobs off the stage again (a size that did not fit)
+  const dropWidget = (ctx, w) => { const list = (w.mobs || []).filter((m) => m.scene); if (list.length) ctx.scene.remove(...list); };
   const CROC_BOX = (ctx) => (ctx.narrow ? [-3.6, -1.3, 3.6, 1.3] : [-5, -1.3, 5, 1.3]);
   const chainSize = (ctx) => (ctx.narrow ? 14 : 16);
 
@@ -209,7 +215,7 @@
     const pick = await ctx.ask(w, { default: 'links' });
     const ok = pick === 'links';
     ctx.say(ok ? 'Yes. If every step is certain, the first event forces the last, every time. That’s what a proof does.'
-      : 'Testing is induction: it makes the breeze likely, not sure. If every step is certain, the push forces the breeze.', 'Certain steps make a sure result.');
+      : 'Testing many times makes the breeze likely, not sure. If every step is certain, the push forces the breeze.', 'Certain steps make a sure result.');
     const ticks = (S.ticks = M.ticks());
     await ctx.play(w.reveal('links'));
     await ctx.play(LaggedStart(ticks.map((t) => Write(t, { runTime: 0.4 })), { lagRatio: 0.45 }));
@@ -225,7 +231,15 @@
     ctx.say();
     const n = ctx.narrow, M = S.M;
     await wipe(ctx, 0.7, n ? [] : [M.all]);
-    const ch = (S.chain = LG.chain(ctx.scene, LINKS, { place: n ? 'top' : 'bottom', size: chainSize(ctx) }));
+    // on a phone the six-box column shrinks until its last box ends inside the screen
+    const ui = ctx.uiScale, limit = ctx.size.h - ctx.insets.bottom - 4 * ui;
+    const sizes = n ? [14, 13, 12, 11, 10] : [chainSize(ctx)];
+    let ch;
+    for (const sz of sizes) {
+      ch = LG.chain(ctx.scene, LINKS, { place: n ? 'top' : 'bottom', size: sz });
+      if (chainBottom(ch, LINKS.map((l) => l.id)) <= limit) break;
+    }
+    S.chain = ch;
     if (!n) await ctx.play(reframe(ctx, M.box, { insets: ch.inset(), pad: 8, runTime: 0.9 }));
     for (let i = 0; i < LINKS.length; i++) {
       await ctx.play(ch.show({ upTo: i }));
@@ -275,7 +289,12 @@
     let y = A.y0 + (n ? 4 : 10) * ui;
     const top = row(ctx, 'direct proof', y, { size: n ? 19 : 25 });
     y += top.h + gap * 1.6;
-    const prem = rich(ctx, [['a', TEAL], [' → b,  b → c,  c → d,  d → e,  e → f,  f → ', W_], ['g', GOLD]], [A.cx, y], { size, width: Math.min(A.w, 640 * ui) });
+    let prem;
+    if (n) { // two rows of three pairs, so no pair is cut in the middle
+      const r1 = rich(ctx, [['a', TEAL], [' → b,  b → c,  c → d,', W_]], [A.cx, y], { size, width: A.w });
+      const r2 = rich(ctx, [['d → e,  e → f,  f → ', W_], ['g', GOLD]], [A.cx, y + r1.h], { size, width: A.w });
+      prem = { h: r1.h + r2.h, x0: Math.min(r1.x0, r2.x0), x1: Math.max(r1.x1, r2.x1), show: () => LaggedStart([r1.show(), r2.show()], { lagRatio: 0.7 }) };
+    } else prem = rich(ctx, [['a', TEAL], [' → b,  b → c,  c → d,  d → e,  e → f,  f → ', W_], ['g', GOLD]], [A.cx, y], { size, width: Math.min(A.w, 640 * ui) });
     y += prem.h + 2;
     const b1 = bracket(prem.x0, prem.x1, y);
     y += 12 * ui;
@@ -309,16 +328,34 @@
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
-    const thm = rich(ctx, [['If there is a total eclipse, ', W_], ['the temperature can be found without a thermometer', GOLD], ['.', W_]], [A.cx, A.y0 + 2], { size: n ? 15 : 18, width: Math.min(A.w, 760 * ui) });
-    const T = Math.ceil(thm.h + 12 * ui);
-    const w = (S.opts = W.options(ctx.scene, MISSING_OPTS, n ? { size: 14, maxBox: 290 } : { size: 15, layout: 'row', maxBox: 270 }));
-    const ch = (S.chain = lowered(ctx, T, () => LG.chain(ctx.scene, n ? ECLIPSE_NARROW : ECLIPSE, { place: 'top', size: n ? 13 : 15 })));
+    const nodes = n ? ECLIPSE_NARROW : ECLIPSE, ids = nodes.map((x) => x.id);
+    const solved = nodes.map((x) => (x.id === 'gap' ? { id: 'gap', text: GAP_FILL } : x)); // what the chain looks like after the reveal
+    // type sizes [theorem, chain, answers]: the first set that keeps the whole proof above the answers is used
+    const tiers = n ? [[15, 13, 14], [13, 11, 12], [12, 10, 11], [11, 9, 10]] : [[18, 15, 15], [16, 13, 14]];
+    let thm, w, ch, tailY = 0, cs = 0;
+    for (let i = 0; i < tiers.length; i++) {
+      const [ts, c, os] = tiers[i];
+      thm = rich(ctx, [['If ', W_], ['there is a total eclipse', TEAL], [', ', W_], ['the temperature can be found without a thermometer', GOLD], ['.', W_]], [A.cx, A.y0 + 2], { size: ts, width: Math.min(A.w, 760 * ui) });
+      const T = Math.ceil(thm.h + 12 * ui);
+      w = W.options(ctx.scene, MISSING_OPTS, n ? { size: os, maxBox: 290 } : { size: os, layout: 'row', maxBox: 270 });
+      ch = lowered(ctx, T, () => LG.chain(ctx.scene, nodes, { place: 'top', size: c }));
+      const probe = lowered(ctx, T, () => LG.chain(ctx.scene, solved, { place: 'top', size: c }));
+      cs = c;
+      tailY = chainBottom(probe, ids) + 10 * ui;
+      const need = tailY + (n ? c * 1.5 * ui : 0);
+      const limit = Math.min(...MISSING_OPTS.map((o) => w.rect(o.id).y)) - 8 * ui;
+      if (need <= limit || i === tiers.length - 1) break;
+      dropWidget(ctx, w);
+    }
+    // on a phone a short line stands for the links after the gap
+    const tail = n ? rich(ctx, [['… so ', K.muted], ['no thermometer is needed', GOLD], ['.', K.muted]], [A.cx, tailY], { size: cs }) : null;
     const gapFrame = ch.mobs.find((m) => m.attrs && m.attrs['data-link'] === 'gap');
     gapFrame.set({ stroke: K.muted, dash: '5 4' });
     // a small eclipse and a cricket beside the theorem (on a phone there is no room for them)
     const pic = n ? [] : [art(FG.ART.eclipse, { at: [thm.x0 - 50 * ui, A.y0 + 2 + thm.h / 2], h: 38 * ui, hud: true }), art(FG.ART.cricket, { at: [thm.x1 + 50 * ui, A.y0 + 2 + thm.h / 2], h: 38 * ui, hud: true })];
     await ctx.play(thm.show());
     await ctx.play(ch.show());
+    if (tail) await ctx.play(tail.show());
     if (pic.length) await ctx.play(AnimGroup(pic.map((p) => Create(p, { runTime: 0.9 }))));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'm1' });
@@ -340,8 +377,8 @@
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
-    // small type on a phone: the four slots and the four loose statements must both fit under each other, in teaching mode too
-    const ch = (S.chain = LG.chain(ctx.scene, DALLAS, { place: 'top', size: ctx.narrow ? 12 : chainSize(ctx) }));
+    // smaller type on a phone in teaching mode: the four slots and the four loose statements must both fit under each other
+    const ch = (S.chain = LG.chain(ctx.scene, DALLAS_PLAIN, { place: 'top', size: ctx.narrow ? (ctx.uiScale > 1 ? 12 : 14) : chainSize(ctx) }));
     const w = (S.order = ch.order({ scramble: DALLAS_SCRAMBLE }));
     // the chain's ordering game starts a new slide on every tap and crashes when two slides overlap (a quick second tap):
     // finish any slide that is still running before each tap is handled
@@ -353,20 +390,25 @@
     const ok = pick.join() === DALLAS_RIGHT.join();
     ctx.say(ok ? 'Yes: Dallas, plane, airport, cabs, taxis. The chain proves that if you go to Dallas, you see rows of yellow taxis.'
       : 'Start with the link whose hypothesis appears nowhere else: Dallas. Then plane, airport, cabs, taxis.', 'Dallas, plane, airport, cabs, taxis.');
-    await ctx.play(w.reveal(DALLAS_RIGHT));
+    if (ok) await ctx.play(w.reveal(DALLAS_RIGHT));
+    else w.reveal(DALLAS_RIGHT); // records the verdict; the widget's own long line is replaced by a short readable one below
     if (ok) {
       await ctx.wait(0.4);
+      await ctx.play(ch.relabel({ q2: { text: DALLAS[0].text }, q3: { text: DALLAS[3].text } })); // the colors arrive with the answer
       await ctx.play(collapse(ctx, ch, 'q2', 'q3', DALLAS_THEOREM));
     } else {
       const A = area(ctx), ui = ctx.uiScale;
-      const t = rich(ctx, [['So: if you go to ', W_], ['Dallas', TEAL], [', you see ', W_], ['rows of yellow taxis', GOLD], ['.', W_]], [A.cx, A.y1 - 190 * ui], { size: ctx.narrow ? 15 : 18 });
+      const bottom = chainBottom(ch, DALLAS_RIGHT);
+      const right = rich(ctx, [['Dallas → plane → airport → cabs → taxis', K.truth]], [A.cx, bottom + 14 * ui], { size: fs(ctx) });
+      const t = rich(ctx, [['So: if you go to ', W_], ['Dallas', TEAL], [', you see ', W_], ['rows of yellow taxis', GOLD], ['.', W_]], [A.cx, bottom + 14 * ui + right.h + 6 * ui], { size: fs(ctx) });
+      await ctx.play(right.show());
       await ctx.play(t.show());
     }
   });
 
   // 10 -----------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: proofs rarely arrive this tidy. Lewis Carroll wrote this one scrambled, and not as if-thens, on purpose.',
+    learn: 'I have to confess: proofs rarely come this tidy. Remember the opening quote? Lewis Carroll scrambled it on purpose.',
     teach: 'A scrambled proof.',
     ask: 'Why is this proof hard to follow?',
     answer: 'Its sentences are not in if-then form and not in order.',
@@ -444,7 +486,15 @@
       : 'Tempting: no belief joins drive to price. But chain them, flipping two, and front-wheel drive ends at expensive.', 'Front-wheel drive → expensive.');
     await ctx.play(w.reveal('no'));
     await ctx.play(FadeOut([lines.map((r) => r.mobs), car], { runTime: 0.6 }));
-    const ch = (S.chain = LG.chain(ctx.scene, CAR, { place: 'top', size: chainSize(ctx) }));
+    // the reveal chain shrinks until its last box (with the two flipped, longer statements) ends above the answers
+    const flipped = CAR.map((c) => (c.id === 'b4' ? { id: 'b4', text: CAR_FLIP4 } : c.id === 'b5' ? { id: 'b5', text: CAR_FLIP5 } : c));
+    const carIds = CAR.map((c) => c.id), optTop = Math.min(w.rect('yes').y, w.rect('no').y) - 8 * ui;
+    let ch;
+    for (const sz of (n ? [14, 13, 12, 11, 10] : [chainSize(ctx)])) {
+      ch = LG.chain(ctx.scene, CAR, { place: 'top', size: sz });
+      if (chainBottom(LG.chain(ctx.scene, flipped, { place: 'top', size: sz }), carIds) <= optTop) break;
+    }
+    S.chain = ch;
     await ctx.play(reframe(ctx, [-2.6, -1.1, 2.6, 1.1], { insets: { top: ch.inset().top, bottom: w.inset().bottom }, pad: 6, runTime: 0.8 }));
     await ctx.play(ch.show());
     await ctx.wait(0.3);
@@ -462,17 +512,37 @@
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
-    const chainRow = rich(ctx, [['a', TEAL], [' → b → c → d → e → f → ', W_], ['g', GOLD]], [A.cx, A.y1 - (n ? 66 : 62) * ui], { size: n ? 17 : 22, width: A.w });
-    const stampW = W.measure('theorem', { size: (n ? 15 : 18) * ui }).w + 22 * ui;
-    const stamp = row(ctx, 'theorem', A.y1 - (n ? 26 : 28) * ui, { size: n ? 15 : 18 });
-    const frame = W.rectMob([A.cx - stampW / 2, A.y1 - (n ? 30 : 32) * ui, stampW, stamp.h + 8 * ui], { z: 50, stroke: K.text });
-    const T = Math.ceil((n ? 100 : 92) * ui);
+    const chainParts = [['a', TEAL], [' → b → c → d → e → f → ', W_], ['g', GOLD]];
+    // the proof's row shrinks until it stays on one line; everything under the machine is placed from measured heights
+    let cs = n ? 17 : 22;
+    for (const sz of (n ? [17, 16, 15, 14, 13, 12] : [22])) { cs = sz; if (rich(ctx, chainParts, [0, 0], { size: sz, width: A.w }).lines === 1) break; }
+    const labSize = n ? 14 : 16, concSize = n ? 22 : 30, stSize = n ? 15 : 18;
+    const labH = W.measure('the proof', { size: labSize * ui }).h;
+    const rowH0 = rich(ctx, chainParts, [0, 0], { size: cs, width: A.w }).h;
+    const conc0 = rich(ctx, [['a', TEAL], [' → ', W_], ['g', GOLD]], [0, 0], { size: concSize });
+    const stText = W.measure('theorem', { size: stSize * ui });
+    const stW = stText.w + 22 * ui, stH = stText.h + 8 * ui, pairGap = 18 * ui;
+    const lastH = Math.max(conc0.h, stH);
+    const blockH = labH + 4 * ui + rowH0 + 12 * ui + lastH;
+    let y = A.y1 - blockH - 2 * ui;
+    const lab = row(ctx, 'the proof', y, { size: labSize, color: K.muted });
+    y += labH + 4 * ui;
+    const chainRow = rich(ctx, chainParts, [A.cx, y], { size: cs, width: A.w });
+    y += rowH0 + 12 * ui;
+    const cw = conc0.x1 - conc0.x0, x0 = A.cx - (cw + pairGap + stW) / 2;
+    const conc = rich(ctx, [['a', TEAL], [' → ', W_], ['g', GOLD]], [x0 + cw / 2, y + (lastH - conc0.h) / 2], { size: concSize });
+    const fx = x0 + cw + pairGap, fy = y + (lastH - stH) / 2;
+    const stamp = row(ctx, 'theorem', fy + 4 * ui, { size: stSize, x: fx + stW / 2 });
+    const frame = W.rectMob([fx, fy, stW, stH], { z: 50, stroke: K.text });
+    const T = Math.ceil(blockH + 16 * ui);
     const M = (S.M = FG.machine(ctx));
     ctx.frameNow(M.box, { insets: { bottom: T }, pad: 8 });
     await ctx.play(M.drawOn({ lag: 0.2 }));
     await M.run(ctx);
     await ctx.wait(0.3);
+    await ctx.play(Write(lab.m, { runTime: 0.5 }));
     await ctx.play(chainRow.show());
+    await ctx.play(conc.show());
     await ctx.play(Create(frame, { runTime: 0.5 }), Write(stamp.m, { runTime: 0.7 }));
   });
 

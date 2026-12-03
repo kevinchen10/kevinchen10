@@ -53,7 +53,7 @@
     // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
     screens: {
       'machine': 'Seven line drawings appear one after another, each with its name and an arrow to the next: a man in a chair with a wheelbarrow, a pulley and a wheel with boots, a bear with a doll, a toy bird, a love-bird, a fan, a face.',
-      'run': 'The machine runs: the wheelbarrow rolls, a pulse of light runs along each arrow, the wheel spins, the bear eats the doll, the toy bird asks "Do you love me?", the love-bird nods, the fan spins and blue breeze lines reach the face.',
+      'run': 'The machine runs: the wheelbarrow rolls, a pulse of light runs along each arrow, the wheel spins, the bear eats the doll, the toy bird asks "Do you love me?", the love-bird nods, the fan spins and white breeze lines reach his face.',
       'sure-guess': 'The machine is back at rest with two boxes below: "Yes, if every step always works." and "Only by testing it many times." After the guess the right box has a blue frame beside the yellow pick, and a white tick appears over each part.',
       'links': 'The machine shrinks to a strip (it fades out on a phone) and six if-then boxes write on below it, one after another, with a flash along each arrow where one box hands over to the next. The first hypothesis is teal and the final conclusion gold.',
       'letters': 'The six boxes turn into letters, a → b, b → c, on to f → g, then collapse into one box, a → g, which turns back into words: if the man pushes the wheelbarrow, the fan blows a breeze on his face.',
@@ -63,12 +63,12 @@
       'confess': '"Theorem: Babies cannot manage crocodiles." with three loose sentences below it, and a drawing of a baby and a crocodile.',
       'crocodiles': 'The three sentences sit in three boxes. They are rewritten as if-thens, the crocodile one is flipped (a circular-arrow mark appears), the second and third boxes swap, arrows join the chain, and it collapses to the theorem.',
       'your-turn': 'Five beliefs about cars written out, a small car and two answer boxes (a red cross marks a wrong pick). After the guess the beliefs become a chain of five boxes with two flipped statements marked with circular arrows.',
-      'resolve': 'The machine again. It runs, then "a → b → c → d → e → f → g" appears under it with the word "theorem" in a frame.',
+      'resolve': 'The machine again. It runs, then under it a gray label "the proof", the row "a → b → c → d → e → f → g", and below that "a → g" with the word "theorem" in a frame.',
       'teaser': 'Two doors in a wall with a sign above each, written as grey squiggles, and a small figure standing between them.',
     },
     background: [
       'Machines like this are named after the American cartoonist Rube Goldberg, whose drawings made complicated contraptions for simple jobs famous.',
-      'The cricket link is real: counting a snowy tree cricket\'s chirps in 14 seconds and adding 40 gives roughly the temperature in degrees Fahrenheit (Dolbear\'s law, 1897).',
+      'The cricket link is real: counting a snowy tree cricket\'s chirps in 15 seconds and adding 40 gives roughly the temperature in °F (Dolbear\'s law, 1897).',
       'The driver puzzle assumes that "not light" means "heavy" and "not low-powered" means "powerful". It is worth saying so aloud: the chain uses those two readings as well as the two contrapositives.',
       'Carroll\'s "sorites" puzzles (Symbolic Logic, 1896) are a good source of more scrambled chains. Rewriting each premise as an if-then, flipping where needed and ordering is the whole method.',
       'A chain of if-thens is called a sorites, or a hypothetical syllogism when it has just two links (the previous lesson). The word "premise" means a statement the argument starts from.',

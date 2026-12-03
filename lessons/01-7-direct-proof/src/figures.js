@@ -92,7 +92,7 @@
 
   // ---------------------------------------------------------------- the cool-down machine
   // Seven stations in the order the events happen. On a wide stage they stand in one row; on a narrow one in two rows (the second runs right to left).
-  const NAMES = ['barrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'face'];
+  const NAMES = ['barrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
   function machine(ctx) {
     const n = ctx.narrow, ui = ctx.uiScale;
     const SP = n ? 3.5 : 3.7, h = n ? 2.3 : 2.5;
@@ -113,11 +113,11 @@
     M.toybird = layer(3, ART.toybird);
     M.lovebody = layer(4, ART.lovebody); M.lovehead = layer(4, ART.lovehead);
     M.fan = layer(5, ART.fan); M.blades = layer(5, ART.blades);
-    M.face = layer(6, ART.face); M.breeze = layer(6, ART.breeze, { stroke: K.truth });
+    M.face = layer(6, ART.face); M.breeze = layer(6, ART.breeze, { stroke: K.text });
     // the toy bird's speech balloon (above the bird; it stays inside the picture area on both layouts)
-    const bc = n ? [pos[3][0] - 1.7, pos[3][1] + h * 0.95] : [pos[3][0] - 0.1, pos[3][1] + h * 0.92];
-    M.balloon = balloon(bc, n ? 1.2 : 1.55, n ? 0.85 : 0.55, at(3, [70, 32]));
-    M.balloonText = n ? [Text('Do you', { at: [bc[0], bc[1] + 0.25], size: 12, color: K.text, z: 30 }), Text('love me?', { at: [bc[0], bc[1] - 0.25], size: 12, color: K.text, z: 30 })]
+    const bc = n ? [pos[3][0] - 1.9, pos[3][1] + h * 0.86] : [pos[3][0] - 0.1, pos[3][1] + h * 0.92];
+    M.balloon = balloon(bc, n ? 1.2 : 1.55, n ? 0.68 : 0.55, at(3, [70, 32]));
+    M.balloonText = n ? [Text('Do you', { at: [bc[0], bc[1] + 0.2], size: 12, color: K.text, z: 30 }), Text('love me?', { at: [bc[0], bc[1] - 0.2], size: 12, color: K.text, z: 30 })]
       : Text('Do you love me?', { at: bc, size: 13, color: K.text, z: 30 });
     M.labels = NAMES.map((s, k) => Text(s, { at: [pos[k][0], pos[k][1] - h * 0.56 - 0.3], size: n ? 12 : 13, color: K.muted, z: 30 }));
     // the arrows between neighboring stations (rope, string, ...)
@@ -125,8 +125,8 @@
     for (let k = 0; k < 6; k++) {
       const p0 = pos[k], p1 = pos[k + 1];
       const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-      const gap = h * 0.58;
-      const a = [p0[0] + ux * gap, p0[1] + uy * gap], b = [p1[0] - ux * gap, p1[1] - uy * gap];
+      const gap = h * 0.58, gap0 = dy !== 0 ? h * 0.56 + 0.55 : gap; // a vertical arrow starts below the station's label
+      const a = [p0[0] + ux * gap0, p0[1] + uy * gap0], b = [p1[0] - ux * gap, p1[1] - uy * gap];
       const hd = 0.22, ang = Math.atan2(uy, ux);
       const hp = (da) => [b[0] - hd * Math.cos(ang + da), b[1] - hd * Math.sin(ang + da)];
       M.conns.push(new PathMob([a, b, hp(0.5), b, hp(-0.5)], { stroke: K.muted, width: 1.5, z: 4 }));
