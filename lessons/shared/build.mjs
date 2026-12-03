@@ -7,7 +7,7 @@
 // then "guide.scripts" after them (without repeats), so the lesson's beats exist when the guide runs.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
 const shared = dirname(fileURLToPath(import.meta.url));
 const readShared = (p) => readFileSync(join(shared, p), 'utf8');
@@ -16,7 +16,7 @@ const KEEP_FONTS = new Set([
   'Main-Regular', 'Main-Italic', 'Main-Bold', 'Math-Italic',
   'AMS-Regular', 'Size1-Regular', 'Size2-Regular',
 ]);
-const NEWSREADER = [['400', 'newsreader-latin-400-normal.woff2'], ['500', 'newsreader-latin-500-normal.woff2']];
+const NEWSREADER = [['normal', '400', 'newsreader-latin-400-normal.woff2'], ['normal', '500', 'newsreader-latin-500-normal.woff2'], ['italic', '400', 'newsreader-latin-400-italic.woff2']];
 
 const b64 = (path) => readFileSync(path).toString('base64');
 
@@ -30,17 +30,32 @@ function inlineKatexCss() {
   });
 }
 function newsreaderCss() {
-  return NEWSREADER.map(([w, f]) =>
-    `@font-face{font-family:"Newsreader";font-style:normal;font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64(join(shared, 'vendor/fonts', f))}) format("woff2")}`).join('\n');
+  return NEWSREADER.map(([st, w, f]) =>
+    `@font-face{font-family:"Newsreader";font-style:${st};font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64(join(shared, 'vendor/fonts', f))}) format("woff2")}`).join('\n');
 }
 
 const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const tag = (name, src) => `<script>/* ${name} */\n${safe(src)}\n</script>`;
 
-const SHARED_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/widgets.js', 'src/player.js'];
+const SHARED_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/widgets.js', 'src/quote.js', 'src/player.js'];
 
-const GUIDE_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/widgets.js', 'src/guide-render.js'];
+const GUIDE_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/widgets.js', 'src/quote.js', 'src/guide-render.js'];
+
+// The opening quote of a lesson comes from quotes.json, keyed by the lesson's folder name.
+// (A lesson.config.json may carry its own "quote" object instead; the test fixtures do.)
+function quoteFor(dir, cfg) {
+  const name = basename(dir);
+  const file = join(shared, 'quotes.json');
+  const all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  const q = cfg.quote || all[name];
+  if (!q || typeof q.text !== 'string' || !q.text.trim() || typeof q.who !== 'string' || !q.who.trim()) {
+    throw new Error(`no opening quote for lesson "${name}": add an entry { text, who, source, attributed } to lessons/shared/quotes.json`);
+  }
+  // keep "</script>" and line separators from ending the inline script early
+  const json = JSON.stringify(q).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  return tag('quotes.json', `window.LESSON_QUOTE = ${json};`);
+}
 
 export function build(lessonDirArg) {
   const dir = resolve(lessonDirArg);
@@ -61,7 +76,9 @@ export function build(lessonDirArg) {
   }
 
   // the lesson
+  const quote = quoteFor(dir, cfg); // fail before writing anything when the lesson has no quote
   const scripts = [
+    quote,
     ...SHARED_SCRIPTS.map((p) => tag(p, readShared(p))),
     ...lessonScripts(cfg.scripts),
     tag('src/main.js', readShared('src/main.js')),
@@ -80,6 +97,7 @@ export function build(lessonDirArg) {
   if (hasGuide) {
     // the guide loads the same libraries as the lesson (but not the player), so the lesson's own script can be reused to read its beats
     const gscripts = [
+      quote,
       ...GUIDE_SCRIPTS.map((p) => tag(p, readShared(p))),
       // the lesson's own scripts come first (the beats need them to load), then the guide's, without repeats
       ...lessonScripts([...new Set([...(cfg.scripts || []), ...(cfg.guide.scripts || [])])]),

@@ -1,1 +1,1 @@
-{ "title": "Fixture Lesson", "scripts": ["lesson.js"], "guide": null }
+{"title": "Fixture Lesson", "scripts": ["lesson.js"], "guide": null, "quote": {"text": "Fixture quote text for the build tests.", "who": "Nobody (1 BC - 2 AD)", "source": "Fixture, 1999", "attributed": false}}

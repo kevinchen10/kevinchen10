@@ -1,6 +1,6 @@
-// "Euclid, the Surfer, and the Spotter": the 14 beats of the Introduction lesson.
+// "Euclid, the Surfer, and the Spotter": the 15 beats of the Introduction lesson (the opening quote, then 14).
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
-// S holds what later beats reuse; beat 1 resets it, so replaying beats 1..n always rebuilds the same picture.
+// S holds what later beats reuse; the first real beat (euclid, step 2) resets it, so replaying the beats up to any step always rebuilds the same picture.
 (function (root) {
   const { Line, Poly, Arc, Dot, Glyph, Label, Text, VGroup, Create, Write, FadeIn, FadeOut, Transform, Indicate,
     LaggedStart, Anim } = E;
@@ -165,8 +165,9 @@
   // ---------------------------------------------------------------- the beats
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
 
-  // 1 ------------------------------------------------------------------
+  // 2 ------------------------------------------------------------------
   beat('euclid', {
     learn: 'About 2,300 years ago, Euclid’s *Elements* began with one task: build a triangle with equal sides, using only a straightedge and a compass.',
     teach: 'Euclid’s first construction.',
@@ -183,7 +184,7 @@
     await ctx.play(LaggedStart([Write(S.pA), Write(S.pB)], { lagRatio: 0.4 }));
   });
 
-  // 2 ------------------------------------------------------------------
+  // 3 ------------------------------------------------------------------
   beat('where-circles', {
     learn: 'Set the compass to the length of AB and circle around A, then around B. Where will the circles cross? Tap your guess.',
     teach: 'Tap where the circles will cross.',
@@ -223,7 +224,7 @@
     await ctx.play(LaggedStart(extra.map((m) => (m === S.word ? Write(m) : FadeIn(m, { runTime: 0.5 }))), { lagRatio: 0.3 }));
   });
 
-  // 3 ------------------------------------------------------------------
+  // 4 ------------------------------------------------------------------
   beat('island', {
     learn: 'Make it an island, 12 km on each side. One stormy night a ship sinks, and two sailors swim ashore.',
     teach: 'An island, 12 km on each side.',
@@ -246,7 +247,7 @@
     await ctx.play(LaggedStart(S.sideLabs.map((t) => Write(t)), { lagRatio: 0.3 }));
   });
 
-  // 4 ------------------------------------------------------------------
+  // 5 ------------------------------------------------------------------
   beat('spotter', {
     learn: 'One sailor wants rescuing. He’ll watch from a different corner each day, so he needs a path to every corner, as short as possible.',
     teach: 'The spotter: a path to every corner.',
@@ -263,7 +264,7 @@
     await ctx.play(Indicate(S.spot, { scale: 1.15, runTime: 0.5 }));
   });
 
-  // 5 ------------------------------------------------------------------
+  // 6 ------------------------------------------------------------------
   beat('spotter-guess', {
     learn: 'Where should he build his house? Tap your guess.',
     teach: 'Tap the best place for the spotter’s house.',
@@ -279,7 +280,7 @@
     ctx.say('Your guess is the yellow dot. Now let’s measure some real spots.', 'Your guess: the yellow dot.');
   });
 
-  // 6 ------------------------------------------------------------------
+  // 7 ------------------------------------------------------------------
   beat('spotter-measure', {
     learn: 'Two spots are already measured: D needs 21.5 km of path, E needs 22.5. Drag the house and drop three pins.',
     teach: 'Drag the house. Drop three pins.',
@@ -287,7 +288,7 @@
     answer: 'D: 4.4 + 9.1 + 8.0 = 21.5 km beats E: 10.5 + 5.0 + 7.0 = 22.5 km. Pins elsewhere show totals between about 21 and 24 km.',
   }, (ctx) => measureBeat(ctx, 'spotter'));
 
-  // 7 ------------------------------------------------------------------
+  // 8 ------------------------------------------------------------------
   beat('spotter-reveal', {
     learn: 'Measured at 2,000 spots, the least path is about 20.8 km, near the center.',
     teach: 'Every spot, measured.',
@@ -315,7 +316,7 @@
     await ctx.play(LaggedStart([FadeIn(dots[0], { runTime: 0.5 }), FadeIn(tags[0], { runTime: 0.5 }), FadeIn(dots[1], { runTime: 0.5 }), FadeIn(tags[1], { runTime: 0.5 }), hit && FadeIn(hit, { runTime: 0.5 }), FadeIn(score, { runTime: 0.6 })].filter(Boolean), { lagRatio: 0.4 }));
   });
 
-  // 8 ------------------------------------------------------------------
+  // 9 ------------------------------------------------------------------
   beat('surfer', {
     learn: 'The other sailor wants to surf and loves all three beaches. His paths go straight out and meet each beach square: the shortest way.',
     teach: 'The surfer: a path to every beach.',
@@ -341,7 +342,7 @@
     await ctx.play(Write(S.perp));
   });
 
-  // 9 ------------------------------------------------------------------
+  // 10 ------------------------------------------------------------------
   beat('surfer-guess', {
     learn: 'Where should the surfer build to clear the least path? Tap your guess.',
     teach: 'Tap the best place for the surfer’s house.',
@@ -357,7 +358,7 @@
     ctx.say('Your guess is the yellow dot. Let’s measure some real spots.', 'Your guess: the yellow dot.');
   });
 
-  // 10 -----------------------------------------------------------------
+  // 11 -----------------------------------------------------------------
   beat('surfer-measure', {
     learn: 'Spot D needs 1.5 + 2.8 + 6.1 = 10.4 km. Drag the house and drop three pins.',
     teach: 'Drag the house. Drop three pins.',
@@ -368,7 +369,7 @@
     await measureBeat(ctx, 'surfer');
   });
 
-  // 11 -----------------------------------------------------------------
+  // 12 -----------------------------------------------------------------
   beat('confess', {
     learn: 'I have to confess: there is no best spot. Center, edge, anywhere, every spot gives 10.4 km.',
     teach: 'Every spot, measured.',
@@ -390,7 +391,7 @@
     await ctx.play(LaggedStart([FadeIn(yd, { runTime: 0.5 }), FadeIn(yt, { runTime: 0.5 }), FadeIn(ok, { runTime: 0.5 }), FadeIn(score, { runTime: 0.6 })], { lagRatio: 0.4 }));
   });
 
-  // 12 -----------------------------------------------------------------
+  // 13 -----------------------------------------------------------------
   beat('not-proof', {
     learn: 'We measured a few thousand spots. But is it 10.4 at all of the infinitely many? Measuring can’t say. Only reasoning can.',
     teach: 'Measured spots vs. all spots.',
@@ -412,7 +413,7 @@
     await ctx.play(Indicate(dot, { scale: 1.6, runTime: 0.8 }));
   });
 
-  // 13 -----------------------------------------------------------------
+  // 14 -----------------------------------------------------------------
   beat('your-turn', {
     learn: 'Your turn. Where is the *worst* place for the spotter to build? Tap your guess.',
     teach: 'Tap the worst place for the spotter.',
@@ -453,7 +454,7 @@
     await ctx.play(LaggedStart([FadeIn(yd, { runTime: 0.4 }), FadeIn(yt, { runTime: 0.4 }), FadeIn(verdict, { runTime: 0.4 }), FadeIn(score, { runTime: 0.5 })], { lagRatio: 0.3 }));
   });
 
-  // 14 -----------------------------------------------------------------
+  // 15 -----------------------------------------------------------------
   beat('teaser', {
     learn: 'That’s why the course starts with reasoning itself. Next: Chapter 1, how to tell when a conclusion really follows.',
     teach: 'Next: Chapter 1, Drawing Conclusions.',

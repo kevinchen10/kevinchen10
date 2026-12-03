@@ -47,6 +47,7 @@
     ],
     // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
     screens: {
+      'quote': 'A black stage. The quote writes on word by word, then the name of the person who said it, in grey.',
       'euclid': 'A black stage. Segment AB draws on, with A and B labeled.',
       'where-circles': 'Segment AB. After the tap and the check press, two circles around A and B draw on, cross at C (blue, beside the yellow tap), CA and CB join them, and the word "equilateral" appears.',
       'island': 'The triangle grows into an island, 12 km a side, ringed with grey sea contours and labeled "12 km".',

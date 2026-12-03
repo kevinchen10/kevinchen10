@@ -1,1 +1,1 @@
-{ "title": "Fixture Guide Lesson", "scripts": ["../fixture/lesson.js"], "guide": { "scripts": ["../fixture/lesson.js", "guide.js"] } }
+{"title": "Fixture Guide Lesson", "scripts": ["../fixture/lesson.js"], "guide": {"scripts": ["../fixture/lesson.js", "guide.js"]}, "quote": {"text": "Fixture quote text for the build tests.", "who": "Nobody (1 BC - 2 AD)", "source": "Fixture, 1999", "attributed": false}}

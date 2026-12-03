@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +11,8 @@ const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const buildScript = join(here, '..', 'shared', 'build.mjs');
 // build the lesson in a temp folder (no teacher's guide: that is built and tested elsewhere)
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
-const tmp = mkdtempSync(join(tmpdir(), 'intro-'));
+const tmp = join(mkdtempSync(join(tmpdir(), 'intro-')), '00-intro'); // the quote is looked up by folder name
+mkdirSync(tmp);
 symlinkSync(join(here, 'src'), join(tmp, 'src'));
 writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: null }));
 execFileSync('node', [buildScript, tmp], { stdio: 'pipe' });
@@ -67,13 +68,16 @@ const directionLines = (page) => page.evaluate(() => {
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.ok(beats.length >= 14, `only ${beats.length} beats`);
+  assert.ok(beats.length >= 15, `only ${beats.length} beats`);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
-    for (const k of ['learn', 'teach', 'ask', 'answer']) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
+    // the opening quote has no narration, and its answer is optional
+    const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
+    for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
     for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k], /jacobs|harold|exercise/i, `${b.id} guide.${k} names the book`);
   }
+  assert.equal(beats[0].id, 'quote', 'the quote is the first beat');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Euclid, the Surfer, and the Spotter');
   await ctx.close();
 });

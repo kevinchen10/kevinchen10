@@ -59,3 +59,9 @@ tr { break-inside: avoid; }
   p { margin-bottom: 4pt; }
   thead { display: table-header-group; }
 }
+
+/* the opening quote, at the top of the Overview */
+.quote { margin: 0 0 18px; padding: 4px 0 4px 16px; border-left: 3px solid #999; }
+.quote p { margin: 0 0 6px; font-style: italic; font-size: 1.15em; }
+.quote footer { color: #555; font-size: .92em; }
+.quote .src { font-size: .88em; }

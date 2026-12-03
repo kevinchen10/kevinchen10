@@ -31,7 +31,10 @@
     const sec = (id, title, body) => `<section id="${id}"><h2>${esc(title)}</h2>${body}</section>`;
     const out = [];
     out.push(`<header><p class="kicker">Teacher's guide</p><h1>${esc(lesson.title)}</h1><p class="note">For the teacher. Not for projecting.</p></header>`);
+    const q = window.LESSON_QUOTE;
+    const quoteHtml = q && q.text ? `<blockquote id="quote" class="quote"><p>${tex(q.text)}</p><footer>${esc(window.Q ? window.Q.byline(q) : '\u2014 ' + q.who)}${q.source ? `<br><span class="src">Source: ${tex(q.source)}${q.attributed ? ' (the wording is traditional, not documented)' : ''}</span>` : ''}</footer></blockquote>` : '';
     out.push(sec('overview', 'Overview', `
+      ${quoteHtml}
       ${o.source ? `<p><b>Source.</b> ${tex(o.source)}</p>` : ''}
       <p><b>Big idea.</b> ${tex(o.bigIdea)}</p>
       <p><b>Running time.</b> ${tex(o.time)}</p>`));

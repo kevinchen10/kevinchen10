@@ -1,0 +1,130 @@
+{
+  "00-intro": {
+    "text": "It has often been said that geometry is the art of reasoning well from badly drawn figures.",
+    "who": "Henri Poincaré (1854–1912)",
+    "source": "“Analysis situs”, Journal de l'École Polytechnique, 1895 (translated from the French)",
+    "attributed": false,
+    "ask": "Our island map and heat map are drawn and measured, never perfect. What does Poincaré say we should do with figures like that?",
+    "answer": "Reason about them instead of trusting them. Thousands of measured spots suggest the surfer's total is 10.4 km everywhere, but only reasoning can show it for every spot."
+  },
+  "01-1-drawing-conclusions": {
+    "text": "Never to accept anything for true which I did not clearly know to be such; that is to say, carefully to avoid precipitancy and prejudice.",
+    "who": "René Descartes (1596–1650)",
+    "source": "Discourse on the Method, Part II, 1637 (trans. John Veitch)",
+    "attributed": false,
+    "ask": "A conclusion that the passage does not settle either way: would Descartes call it true, false, or something else?",
+    "answer": "Questionable. He would not accept it until the passage made it clear; calling it true anyway is the hasty judgment (precipitancy) he warns against."
+  },
+  "01-2-conditional-statements": {
+    "text": "Pure mathematics consists entirely of assertions to the effect that, if such and such a proposition is true of anything, then such and such another proposition is true of that thing.",
+    "who": "Bertrand Russell (1872–1970)",
+    "source": "“Recent Work on the Principles of Mathematics”, International Monthly, 1901; reprinted in Mysticism and Logic, 1918",
+    "attributed": false,
+    "ask": "Russell says mathematics is built from one kind of sentence. Which kind, and how does an Euler diagram draw it?",
+    "answer": "If-then (conditional) statements, with a hypothesis and a conclusion. The Euler diagram puts the hypothesis circle inside the conclusion circle: whatever is in the small one is in the big one."
+  },
+  "01-3-equivalent-statements": {
+    "text": "Since after rain the ground is wet in consequence, we suppose that if the ground is wet, it has been raining; whereas that does not necessarily follow.",
+    "who": "Aristotle (384–322 BC)",
+    "source": "On Sophistical Refutations, ch. 5 (trans. W. A. Pickard-Cambridge)",
+    "attributed": false,
+    "ask": "People turned “If it rains, the ground is wet” around. What is the turned-around statement called, and which related statement is safe to believe?",
+    "answer": "The converse, “If the ground is wet, it has rained”, which can be false (a sprinkler). The contrapositive is safe: “If the ground is not wet, it has not rained.”"
+  },
+  "01-4-definitions": {
+    "text": "“When I use a word,” Humpty Dumpty said, in rather a scornful tone, “it means just what I choose it to mean—neither more nor less.”",
+    "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)",
+    "source": "Through the Looking-Glass, ch. 6, 1871",
+    "attributed": false,
+    "ask": "In geometry a word also means “neither more nor less” than its definition. So what is wrong with Humpty Dumpty's way of defining?",
+    "answer": "He chooses the meaning alone, so no one else can reason with his words. A geometry definition is agreed by everyone, and because word and definition mean exactly the same, it works both ways (iff)."
+  },
+  "01-5-valid-and-invalid-deductions": {
+    "text": "When there are disputes among persons, we can simply say: Let us calculate, without further ado, to see who is right.",
+    "who": "Gottfried Wilhelm Leibniz (1646–1716)",
+    "source": "The Art of Discovery, 1685 (trans. P. P. Wiener, Leibniz: Selections, 1951)",
+    "attributed": false,
+    "ask": "The jury argues about the color-blind suspects. What could they “calculate” instead of arguing?",
+    "answer": "The form of each argument. “Guilty → color-blind; Mr. Black is color-blind; so he is guilty” has an invalid form, while “Miss White is not color-blind, so she is not guilty” is valid."
+  },
+  "01-6-arguments-with-two-premises": {
+    "text": "A syllogism is discourse in which, certain things being stated, something other than what is stated follows of necessity from their being so.",
+    "who": "Aristotle (384–322 BC)",
+    "source": "Prior Analytics, Book I, ch. 1 (trans. A. J. Jenkinson)",
+    "attributed": false,
+    "ask": "In the Tiger-Lily's argument, what are the “things stated”, and what is the “something other” that follows?",
+    "answer": "The two premises: a soft bed puts flowers to sleep, and sleeping flowers don't talk. The new statement that must follow: if the bed is too soft, the flowers don't talk."
+  },
+  "01-7-direct-proof": {
+    "text": "Babies are illogical; Nobody is despised who can manage a crocodile; Illogical persons are despised.",
+    "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)",
+    "source": "Symbolic Logic, Part I, 1896 (premises of one of his puzzles)",
+    "attributed": false,
+    "ask": "Chain Carroll's three premises like the links of the cartoon machine. What must be true about babies?",
+    "answer": "Baby → illogical → despised → cannot manage a crocodile (the contrapositive of the second premise). So babies cannot manage crocodiles."
+  },
+  "01-8-indirect-proof": {
+    "text": "Reductio ad absurdum, which Euclid loved so much, is one of a mathematician's finest weapons. … A chess player may offer the sacrifice of a pawn or even a piece, but a mathematician offers the game.",
+    "who": "G. H. Hardy (1877–1947)",
+    "source": "A Mathematician's Apology, 1940",
+    "attributed": false,
+    "ask": "In the lady-or-the-tiger puzzle, what did we “offer” at the start, the way Hardy's mathematician offers the whole game?",
+    "answer": "The very thing we wanted: we assumed the lady is not in room B. That led to a contradiction (both signs true), so the assumption was false and she is in room B."
+  },
+  "01-9-a-deductive-system": {
+    "text": "Mathematics may be defined as the subject in which we never know what we are talking about, nor whether what we are saying is true.",
+    "who": "Bertrand Russell (1872–1970)",
+    "source": "“Recent Work on the Principles of Mathematics”, International Monthly, 1901; reprinted in Mysticism and Logic, 1918",
+    "attributed": false,
+    "ask": "Which part of a deductive system is “we never know what we are talking about”, and which is “nor whether what we are saying is true”?",
+    "answer": "The undefined terms: we never say exactly what they are. The postulates: we accept them without proof, so we only show what follows from them, not that they are true."
+  },
+  "02-1-points-lines-and-planes": {
+    "text": "One must be able to say at all times—instead of points, straight lines, and planes—tables, chairs, and beer mugs.",
+    "who": "David Hilbert (1862–1943)",
+    "source": "A remark of 1891 reported by Otto Blumenthal (1935); English as in Constance Reid, Hilbert, 1970",
+    "attributed": true,
+    "ask": "Point, line and plane are undefined. Why would swapping them for tables, chairs and beer mugs not break our postulates?",
+    "answer": "The postulates only say how the things relate (two points lie on exactly one line, three noncollinear points determine one plane), never what they are. Anything that obeys those rules works."
+  },
+  "02-2-the-ruler-postulate": {
+    "text": "When you can measure what you are speaking about, and express it in numbers, you know something about it.",
+    "who": "William Thomson, Lord Kelvin (1824–1907)",
+    "source": "Lecture “Electrical Units of Measurement”, 1883, in Popular Lectures and Addresses, vol. 1, 1889",
+    "attributed": false,
+    "ask": "Slide the ruler and the numbers at the two points change. Which number tells you something about the points themselves?",
+    "answer": "Their difference: |9 − 6| = |7 − 4| = 3. The coordinates depend on where the ruler sits; the distance does not."
+  },
+  "02-3-properties-of-equality": {
+    "text": "To avoid the tedious repetition of these words, “is equal to”, I will set a pair of parallels, or twin lines of one length, thus: =, because no two things can be more equal.",
+    "who": "Robert Recorde (c. 1512–1558)",
+    "source": "The Whetstone of Witte, 1557, where the equals sign first appears (spelling modernized; his word for twin is “Gemowe”)",
+    "attributed": false,
+    "ask": "What does a = b mean in this lesson, and which property lets you read Recorde's twin lines from either side?",
+    "answer": "a and b name the same number. Read from the other side it says b = a: the symmetric property."
+  },
+  "02-4-betweenness-of-points": {
+    "text": "Of all lines which have the same extremities the straight line is the least.",
+    "who": "Archimedes (c. 287–212 BC)",
+    "source": "On the Sphere and Cylinder, Book I, first assumption (trans. T. L. Heath, 1897)",
+    "attributed": false,
+    "ask": "San Francisco, Las Vegas and Santa Fe sit nearly on one line. Why does a stop in Las Vegas add almost nothing to the trip, while a stop far off the line adds a lot?",
+    "answer": "If B is between A and C, then AB + BC = AC. A point off the line makes a bent path, and the straight path is the shortest, so AB + BC is more than AC."
+  },
+  "02-5-line-segments": {
+    "text": "That which is in locomotion must arrive at the half-way stage before it arrives at the goal.",
+    "who": "Zeno of Elea (c. 490–c. 430 BC), as reported by Aristotle",
+    "source": "Aristotle, Physics, Book VI, ch. 9 (trans. R. P. Hardie and R. K. Gaye)",
+    "attributed": true,
+    "ask": "Zeno's runner must pass the half-way point of the track. How many midpoints does a segment have, and can you keep halving?",
+    "answer": "Exactly one (the Midpoint Postulate). Each half is a segment with its own midpoint, so the halving never has to stop."
+  },
+  "02-6-polygons": {
+    "text": "…trilateral figures being those contained by three, quadrilateral those contained by four, and multilateral those contained by more than four straight lines.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Definition 19 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid named figures with 3 and 4 sides and lumped all the rest together. What do we call the rabbit-duck figure instead?",
+    "answer": "A 33-gon. We name a polygon by its number of sides n, so every polygon gets its own name."
+  }
+}

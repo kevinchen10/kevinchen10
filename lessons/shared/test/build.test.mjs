@@ -27,13 +27,13 @@ test('scripts load in the documented order, the lesson between the player and ma
   buildFixture();
   const html = readFileSync(join(root, 'test/fixture/index.html'), 'utf8');
   const order = [...html.matchAll(/<script>\/\* ([^ ]+) \*\//g)].map((m) => m[1].replace(/^.*\//, ''));
-  assert.deepEqual(order, ['katex.min.js', 'geom.js', 'engine.js', 'glyphs.js', 'widgets.js', 'player.js', 'lesson.js', 'main.js']);
+  assert.deepEqual(order, ['quotes.json', 'katex.min.js', 'geom.js', 'engine.js', 'glyphs.js', 'widgets.js', 'quote.js', 'player.js', 'lesson.js', 'main.js']);
 });
 
 test('a lesson with a guide config also gets a guide.html', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
   cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
-  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', scripts: ['lesson.js'], guide: { scripts: ['lesson.js'] } }));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: { scripts: ['lesson.js'] } }));
   if (!existsSync(join(root, 'src/guide-page.html'))) return t.skip('guide page arrives in Task 3');
   execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
   assert.ok(existsSync(join(dir, 'guide.html')));
@@ -43,7 +43,7 @@ test('a missing guide page stops the build before index.html is written', (t) =>
   if (existsSync(join(root, 'src/guide-page.html')) && existsSync(join(root, 'src/guide.css'))) return t.skip('guide files exist now');
   const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
   cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
-  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', scripts: ['lesson.js'], guide: { scripts: ['lesson.js'] } }));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: { scripts: ['lesson.js'] } }));
   assert.throws(() => execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' }));
   assert.equal(existsSync(join(dir, 'index.html')), false, 'no half-built lesson is left behind');
 });
