@@ -402,7 +402,7 @@
     oldView.style.visibility = 'hidden';
     const newView = makeNew();
     newView.style.visibility = 'hidden';
-    const toRuleEl = newView.querySelector('[data-rule]');
+    const toRuleEl = newView.querySelector('[data-rule="main"]') || newView.querySelector('[data-rule]');
     const to = toRuleEl ? ov.rel(ruleRect(toRuleEl)) : null;
     newView.style.visibility = '';
     if (toRuleEl) toRuleEl.style.visibility = 'hidden';

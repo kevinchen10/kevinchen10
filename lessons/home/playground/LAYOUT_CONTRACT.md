@@ -27,7 +27,7 @@ If it has a bug, describe it in your final report.)
   - `data-dur`
 
   Use it the way the game's title does: the rule Creates (0.8 s) while headings FadeIn shifted up, then lists or rings LaggedStart (lagRatio .15, 1.2 s). Mark top-level blocks, not every span.
-- **`[data-rule]`:** each clickable element that navigates should contain a hairline element marked `data-rule`, such as the rule under a course name or the leader line of a lesson row. Each view should have one `[data-rule]` element as its main rule, under the header.
+- **`[data-rule]`:** each clickable element that navigates should contain a hairline element marked `data-rule`, such as the rule under a course name or the leader line of a lesson row. Each view should have one main rule under its header, marked `data-rule="main"` (otherwise the first `[data-rule]` in the markup is used).
   - `ctx.go(route, el)` (moving inside the site): the clicked rule travels to the next view's main rule. The old view fades up and out, and the new one enters.
   - `ctx.lesson(dir, el)` and `ctx.play(which, el)` (leaving the site, for a lesson or the game): the clicked rule splits into a small zero matrix, which grows to cover the screen. This is the game's Start transition.
   - The core does all of this. Your job is to put the rules where the eye already is.
