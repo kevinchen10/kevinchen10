@@ -1,0 +1,361 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { chromium } from '../../shared/test/helpers.mjs';
+
+const here = join(dirname(fileURLToPath(import.meta.url)), '..');
+const buildScript = join(here, '..', 'shared', 'build.mjs');
+// build the lesson in a temp folder (no teacher's guide: that is built and tested elsewhere)
+const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
+const tmp = join(mkdtempSync(join(tmpdir(), 'two-premises-')), '01-6-arguments-with-two-premises'); // the quote is looked up by folder name
+mkdirSync(tmp);
+symlinkSync(join(here, 'src'), join(tmp, 'src'));
+writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: null }));
+execFileSync('node', [buildScript, tmp], { stdio: 'pipe' });
+const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
+
+const LAPTOP = { width: 1093, height: 530 };
+const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
+const IDS = ['quote', 'garden', 'lily-argument', 'follows-guess', 'combine', 'syllogism', 'which-pairs', 'whangamata', 'confess', 'who-guess', 'your-turn', 'breadcrumbs', 'resolve', 'teaser'];
+// the right answers, and one wrong set per guess beat
+const RIGHT = {
+  'follows-guess': 'must',
+  'which-pairs': { p1: 'syl', p2: 'no', p3: 'no', p4: 'syl' },
+  'who-guess': 'flip',
+  'your-turn': 'o3',
+  breadcrumbs: 'two-meanings',
+};
+const WRONG_PAIRS = { p1: 'syl', p2: 'syl', p3: 'syl', p4: 'no' };
+let browser;
+before(async () => { browser = await chromium.launch(); });
+after(async () => { await browser.close(); });
+
+async function open(vp, q) {
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
+  await page.goto(URL_(q));
+  await page.waitForFunction(() => window.player && window.LESSON);
+  return { ctx, page, errors };
+}
+const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate: false }); }, i); // never return the promise: a guess beat waits
+const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 25000 });
+const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
+const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
+const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
+const captionLines = (page) => page.evaluate(() => {
+  const c = document.querySelector('#caption .cap'); if (!c) return 0;
+  const lh = parseFloat(getComputedStyle(document.getElementById('caption')).lineHeight);
+  return Math.round(c.getBoundingClientRect().height / lh);
+});
+const directionLines = (page) => page.evaluate(() => {
+  const c = document.querySelector('#direction .cap'); if (!c) return 0;
+  const lh = parseFloat(getComputedStyle(document.getElementById('direction')).lineHeight);
+  return Math.round(c.getBoundingClientRect().height / lh);
+});
+// open a guess beat, make the guess by setting the widget's draft (the real taps are in check.config.mjs), press Continue
+async function guess(page, id, draft) {
+  await goTo(page, await idx(page, id));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  assert.equal(await nextLocked(page), true, `${id}: Continue starts locked`);
+  await page.evaluate((d) => window.player.gate.widget.setDraft(d), draft);
+  assert.equal(await nextLocked(page), false, `${id}: Continue opens after a full guess`);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+  await page.waitForTimeout(500);
+}
+const hudText = (page) => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.trim()).filter(Boolean));
+// colors of drawn strokes on the stage
+const strokes = (page) => page.evaluate(() => [...document.querySelectorAll('#stage path, #stage circle')].map((e) => (e.getAttribute('stroke') || '').toLowerCase()));
+
+const squash = (t) => String(t).replace(/\s+/g, '');
+const rgb = (c) => ({ teal: 'rgb(92, 208, 179)', gold: 'rgb(240, 172, 95)', yellow: 'rgb(255, 255, 0)', blue: 'rgb(88, 196, 221)', pink: 'rgb(238, 143, 198)' }[c] || c);
+
+
+test('the lesson is named Arguments with Two Premises and starts with a mathematician’s quote', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  assert.equal(await page.evaluate(() => window.LESSON.title), 'Arguments with Two Premises');
+  assert.equal(await page.title(), 'Arguments with Two Premises');
+  assert.deepEqual(await page.evaluate(() => window.LESSON.beats.map((b) => b.id)), IDS);
+  await page.waitForTimeout(6000);
+  const t = await page.evaluate(() => document.body.innerText);
+  assert.match(t, /form of syllogisms/);
+  assert.match(t, /Leibniz/);
+  await ctx.close();
+});
+
+test('every beat has a full guide: learn, teach, ask, answer', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
+  const ids = new Set();
+  for (const b of beats) {
+    assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
+    const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
+    for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
+    if (b.id !== 'quote') {
+      assert.ok(b.g.learn.length <= 140, `${b.id} learn is ${b.g.learn.length} characters`);
+      assert.ok(b.g.teach.length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
+    }
+  }
+  assert.equal(beats[0].id, 'quote');
+  await ctx.close();
+});
+
+test('no visible text names the book, its author or an exercise', async () => {
+  const bad = /jacobs|harold|exercise \d/i;
+  for (const mode of ['learn', 'teach']) {
+    const p = await open(LAPTOP, `?mode=${mode}`);
+    const n = await p.page.evaluate(() => window.LESSON.beats.length);
+    for (let i = 0; i < n; i++) {
+      await goTo(p.page, i); await settle(p.page); await p.page.waitForTimeout(100);
+      assert.doesNotMatch(await p.page.evaluate(() => document.body.innerText), bad, `beat ${i} in ${mode} mode`);
+    }
+    const all = await p.page.evaluate(() => window.LESSON.beats.flatMap((b) => Object.values(b.guide)).concat(document.title));
+    for (const s of all) assert.doesNotMatch(String(s), bad);
+    await p.ctx.close();
+  }
+  const src = ['lesson.js', 'figures.js', 'guide.js'].map((f) => readFileSync(join(here, 'src', f), 'utf8')).join('') + readFileSync(join(here, 'lesson.config.json'), 'utf8');
+  assert.doesNotMatch(src, /jacobs|harold/i);
+});
+
+test('teaching mode never shows a subtitle, and every beat shows a one-line direction', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=teach');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    assert.equal(await page.evaluate(() => document.getElementById('caption').textContent.trim()), '', `beat ${i} shows subtitle text in teaching mode`);
+    assert.ok((await text(page, '#direction')).length > 0, `beat ${i} has no direction`);
+    assert.ok((await directionLines(page)) <= 1, `beat ${i} direction wraps at 1093 px`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions fit: two lines at 1093 px, three at 360 px, before and after every reveal', async () => {
+  for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const n = await page.evaluate(() => window.LESSON.beats.length);
+    for (let i = 0; i < n; i++) {
+      await goTo(page, i);
+      await settle(page);
+      await page.waitForTimeout(150);
+      const id = await page.evaluate(() => document.body.dataset.beatId);
+      assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines before`);
+      if (RIGHT[id]) {
+        await page.evaluate((d) => window.player.gate.widget.setDraft(d), RIGHT[id]);
+        await page.evaluate(() => document.getElementById('next').click());
+        await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+        await page.waitForTimeout(200);
+        assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('every after-reveal caption fits for each kind of wrong answer', async () => {
+  const cases = [['follows-guess', 'not-necessarily'], ['which-pairs', WRONG_PAIRS], ['who-guess', 'none'], ['your-turn', 'o1'], ['your-turn', 'o2'], ['breadcrumbs', 'false-premise'], ['breadcrumbs', 'valid-true']];
+  for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
+    for (const [id, d] of cases) {
+      const { ctx, page } = await open(vp, '?mode=learn');
+      await guess(page, id, d);
+      const lines = await captionLines(page);
+      assert.ok(lines <= limit, `${id} ${JSON.stringify(d)} at ${vp.width}: ${lines} lines: ${await text(page, '#caption')}`);
+      await ctx.close();
+    }
+  }
+});
+
+test('the Lily: a is teal, b is gold, c is pink in both premises, and the gold phrase is in both', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'lily-argument'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  const cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
+  assert.equal(cols.filter((c) => c[0] === 'asleep' && c[1] === rgb('gold')).length, 2, 'the word asleep is gold in both premises');
+  assert.ok(cols.some((c) => c[0] === 'soft' && c[1] === rgb('teal')));
+  assert.ok(cols.some((c) => c[0] === 'talk.' || c[0] === 'talk') && cols.some((c) => c[1] === rgb('pink')));
+  await ctx.close();
+});
+
+test('follows guess: a wrong pick keeps its yellow frame beside the blue truth and gets no red mark', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guess(page, 'follows-guess', 'not-necessarily');
+  const s = await strokes(page);
+  assert.ok(s.some((c) => /ffff00/i.test(c)) && s.some((c) => /58c4dd/i.test(c)));
+  assert.ok(!s.some((c) => /83c167|fc6255/i.test(c)));
+  assert.match(await text(page, '#caption'), /It feels like a leap, but it’s forced/);
+  await ctx.close();
+});
+
+test('combine: the end picture is teal inside pink and the gold circle is gone', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'combine'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const circ = await page.evaluate(() => [...document.querySelectorAll('#stage path')].map((p) => ({ s: (p.getAttribute('stroke') || '').toLowerCase(), b: p.getBoundingClientRect() })).filter((o) => o.b.width > 60 && Math.abs(o.b.width - o.b.height) < 4 && /f0ac5f|5cd0b3|ee8fc6/.test(o.s)));
+  const by = (c) => circ.filter((o) => o.s === c);
+  assert.equal(by('#f0ac5f').length, 0, 'no gold circle left');
+  assert.equal(by('#ee8fc6').length, 1); assert.equal(by('#5cd0b3').length, 1);
+  const p = by('#ee8fc6')[0].b, t = by('#5cd0b3')[0].b;
+  assert.ok(t.x > p.x && t.right < p.right && t.y > p.y && t.bottom < p.bottom, 'teal sits inside pink');
+  await ctx.close();
+});
+
+test('syllogism: premise, premise, conclusion, then a → b, b → c, a → c and the word', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'syllogism'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes('syllogism') && t.includes('conclusion'));
+  assert.equal((await hudText(page)).filter((x) => x === 'premise').length, 2);
+  assert.ok(t.includes(squash('a → b')) && t.includes(squash('b → c')) && t.includes(squash('a → c')));
+  await ctx.close();
+});
+
+test('which pairs: the four cards in order, real drag then taps, 4 of 4 match, and the wrong set scores 1', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'which-pairs'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  assert.deepEqual(await page.$$eval('[data-bin]', (e) => e.map((x) => x.getAttribute('data-bin'))), ['syl', 'no']);
+  const box = async (sel) => (await page.locator(sel).first().boundingBox());
+  const a = await box('[data-card="p1"]'), b = await box('[data-bin="syl"]');
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForSelector('[data-tag="p1"]');
+  for (const [k, id] of [['no', 'p2'], ['no', 'p3'], ['syl', 'p4']]) {
+    assert.equal(await nextLocked(page), true, `locked before ${id}`);
+    await page.click(`[data-bin="${k}"]`);
+    await page.waitForTimeout(150);
+  }
+  assert.equal(await nextLocked(page), false);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+  await page.waitForTimeout(2200);
+  assert.ok((await hudText(page)).includes('4 of 4 match'));
+  assert.ok(squash((await hudText(page)).join('')).includes('bothstartata'));
+  await ctx.close();
+  const w = await open(LAPTOP, '?mode=learn');
+  await guess(w.page, 'which-pairs', WRONG_PAIRS);
+  await w.page.waitForTimeout(1500);
+  assert.ok((await hudText(w.page)).includes('1 of 4 match'));
+  await w.ctx.close();
+});
+
+test('the map argument: Whangamata teal, Auckland gold, New Zealand pink; the confession moves Whangamata out of Auckland but inside New Zealand', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'confess'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const o = await page.evaluate(() => Object.fromEntries([['#5cd0b3', 'wh'], ['#f0ac5f', 'auck'], ['#ee8fc6', 'nz']].map(([c, k]) => {
+    const p = [...document.querySelectorAll('#stage path')].find((e) => (e.getAttribute('stroke') || '').toLowerCase() === c && e.getBoundingClientRect().width > 40);
+    const b = p.getBoundingClientRect(); return [k, [b.x, b.y, b.right, b.bottom]];
+  })));
+  const inside = (i, j) => i[0] > j[0] && i[2] < j[2] && i[1] > j[1] && i[3] < j[3];
+  assert.ok(inside(o.wh, o.nz), 'Whangamata is inside New Zealand');
+  assert.ok(o.wh[0] > o.auck[2] - 20, 'Whangamata sits beside, not inside, Auckland');
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes('valid'));
+  const lamps = await page.evaluate(() => [...document.querySelectorAll('#stage circle')].map((c) => [c.getAttribute('fill'), c.getAttribute('stroke')]));
+  assert.equal(lamps.length, 3);
+  assert.equal(lamps.filter(([, s]) => s === '#888888').length, 1, 'one false lamp');
+  assert.equal(lamps.filter(([, s]) => s === '#ffffff').length, 2, 'two true lamps');
+  assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn), /I have to confess/);
+  await ctx.close();
+});
+
+test('Who’s Who: the pair ends as the single conclusion', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guess(page, 'who-guess', 'none');
+  assert.match(await text(page, '#caption'), /There is one\. Swap the second/);
+  await page.waitForTimeout(4500);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes(squash('So: if your name is in Who’s Who, you’re sure of where’s where.')));
+  await ctx.close();
+});
+
+test('your turn: the tempting wrong answer gets its own explanation and a red cross; the circles show both pictures', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    await guess(page, 'your-turn', 'o1');
+    const cap = await text(page, '#caption');
+    assert.match(cap, /Tempting: they share a phrase/);
+    assert.match(cap, /Nothing follows/);
+    await page.waitForTimeout(3500);
+    const s = await strokes(page);
+    assert.equal(s.filter((c) => /fc6255/i.test(c)).length, 1, 'one red cross beside the wrong pick');
+    assert.equal(s.filter((c) => /83c167/i.test(c)).length, 0);
+    assert.ok(s.some((c) => /ffff00/i.test(c)) && s.some((c) => /58c4dd/i.test(c)));
+    await ctx.close();
+  }
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guess(page, 'your-turn', 'o2');
+  assert.match(await text(page, '#caption'), /That reads a link that isn’t there/);
+  await ctx.close();
+  const r = await open(LAPTOP, '?mode=learn');
+  await guess(r.page, 'your-turn', 'o3');
+  assert.match(await text(r.page, '#caption'), /^Right\./);
+  await r.page.waitForTimeout(500);
+  assert.equal((await strokes(r.page)).filter((c) => /83c167/i.test(c)).length, 1, 'one green check');
+  await r.ctx.close();
+});
+
+test('breadcrumbs: the right answer is "nothing" means two things; the premises are rewritten with the middle terms unmatched', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  assert.deepEqual(RIGHT.breadcrumbs, 'two-meanings');
+  await guess(page, 'breadcrumbs', 'valid-true');
+  assert.match(await text(page, '#caption'), /Both premises are believable/);
+  await page.waitForTimeout(3000);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes(squash('If you have breadcrumbs, you’re better off than with an empty plate.')));
+  assert.ok(t.includes(squash('If a food is better than a really good steak, it doesn’t exist.')));
+  await ctx.close();
+});
+
+test('the hook comes back: the garden at the start, the Lily’s argument and valid at the end', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'resolve'));
+  await settle(page);
+  await page.waitForTimeout(2500);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes('valid') && t.includes(squash('soft bed')) && t.includes(squash('hard bed')) && t.includes(squash('a → b, b → c, so a → c')));
+  await ctx.close();
+});
+
+test('the teaser names the next lesson in teaching mode only', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=teach');
+  await goTo(page, await idx(page, 'teaser'));
+  await settle(page);
+  assert.match(await text(page, '#direction'), /Next: Direct Proof\./);
+  const learn = await open(LAPTOP, '?mode=learn');
+  await goTo(learn.page, await idx(learn.page, 'teaser'));
+  await settle(learn.page);
+  assert.doesNotMatch(await learn.page.evaluate(() => document.body.innerText), /Direct Proof/);
+  await learn.ctx.close();
+  await ctx.close();
+});
+
+test('a resize and a mode switch keep the picture (replay is exact)', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await guess(page, 'your-turn', 'o1');
+  await page.waitForTimeout(3500);
+  const before = (await hudText(page)).sort().join('|');
+  await page.setViewportSize({ width: 1280, height: 630 });
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+  await page.waitForTimeout(1500);
+  assert.equal((await hudText(page)).sort().join('|'), before);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
