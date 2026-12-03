@@ -34,8 +34,12 @@
 .fr-frontpage .ghosts{display:grid;grid-template-columns:1fr 1fr;gap:calc(12*var(--u));margin-top:calc(12*var(--u))}
 .fr-frontpage .ghost{display:flex;align-items:center;justify-content:center;min-height:calc(46*var(--u));font:inherit;font-size:calc(17*var(--u));color:var(--muted);background:#161616;border:1px solid var(--hair);border-bottom:2px solid #000;border-radius:2px;cursor:pointer}
 .fr-frontpage .ghost:hover{color:#fff;background:#1f1f1f}
-.fr-frontpage .pfoot{margin-top:auto;padding-top:calc(6*var(--u))}
-.fr-frontpage .rings{margin-top:auto;padding-top:calc(24*var(--u))}.fr-frontpage .ph{margin-bottom:calc(0*var(--u))}
+.fr-frontpage .key{margin-top:calc(30*var(--u));padding-top:calc(16*var(--u));border-top:1px solid var(--hair)}
+.fr-frontpage .key h3{margin:0 0 calc(8*var(--u));font-size:calc(16*var(--u));font-weight:400;color:var(--grey);letter-spacing:.06em}
+.fr-frontpage .krow{display:grid;grid-template-columns:calc(18*var(--u)) 1fr auto auto;align-items:center;gap:calc(12*var(--u));padding:calc(5*var(--u)) 0;font-size:calc(17*var(--u))}
+.fr-frontpage .krow i{width:calc(16*var(--u));height:calc(16*var(--u));border-radius:50%;border:2px solid;display:block}
+.fr-frontpage .krow .rng{color:var(--grey);font-size:calc(15*var(--u))}
+.fr-frontpage .krow .mine{display:inline-flex;gap:4px;min-width:calc(40*var(--u));justify-content:flex-end;font-size:calc(14*var(--u))}
 .fr-frontpage .thumb{display:block;border:1px solid var(--hair);margin-top:calc(14*var(--u));background:#000;aspect-ratio:5/2;overflow:hidden}
 .fr-frontpage .thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .fr-frontpage .meta{color:var(--grey);font-size:calc(16*var(--u));margin:calc(14*var(--u)) 0 calc(2*var(--u))}
@@ -71,6 +75,7 @@
  .fr-frontpage .lesson .ltitle{font-size:22px}
  .fr-frontpage .lesson .rest{grid-column:1/-1}
  .fr-frontpage .lhost{margin:0 -16px}
+ .fr-frontpage .key{display:none}
  .fr-frontpage .lfoot{flex-wrap:wrap}
 }
 @container home (min-width:1400px){
@@ -166,6 +171,18 @@
       const gh = el('div', 'ghosts', null, pf);
       const t = el('a', 'ghost', 'Monthly Teasers', gh); t.href = g.teasersUrl; go(t, 'teasers');
       const m = el('a', 'ghost', 'More', gh); m.href = g.moreUrl; go(m, 'more');
+
+      const key = el('div', 'key', null, play);
+      el('h3', null, 'How rounds are scored', key);
+      [['Bullseye', '95\u2013100', '#58C4DD', 95], ['A hair off', '85\u201394', '#83C167', 85], ['Close', '70\u201384', '#FFFF00', 70], ['In the area', '26\u201369', '#5CD0B3', 26], ['Way off', '0\u201325', '#888888', 0]].forEach(([w, r, c, lo], bi, arr) => {
+        const row = el('div', 'krow', null, key);
+        el('i', null, null, row).style.borderColor = c;
+        el('span', null, w, row);
+        const hi = bi ? arr[bi - 1][3] : 101;
+        const mine = el('span', 'mine', null, row);
+        g.rounds.forEach((rd, i) => { if (rd && rd.score >= lo && rd.score < hi) { const b = el('span', null, String(i + 1), mine); b.style.color = c; b.title = `Round ${i + 1}`; } });
+        el('span', 'rng', r, row);
+      });
 
       // Learn
       el('p', 'kick', 'Learn', learn);
