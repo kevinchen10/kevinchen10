@@ -25,6 +25,6 @@
     bird: 'M10 56 C24 38 38 40 50 56 C62 40 76 38 90 56',
   };
 
-  // the glyphs that go around the tea table: [name, x of its center in world units, scale]
+  // FIG = { GLY }: the line drawings (path strings in a 100 x 100 box) the lesson places with Glyph
   root.FIG = { GLY };
 })(window);

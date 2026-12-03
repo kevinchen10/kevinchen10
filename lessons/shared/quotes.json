@@ -24,12 +24,12 @@
     "answer": "If-then (conditional) statements, with a hypothesis and a conclusion. The Euler diagram puts the hypothesis circle inside the conclusion circle: whatever is in the small one is in the big one."
   },
   "01-3-equivalent-statements": {
-    "text": "Since after rain the ground is wet in consequence, we suppose that if the ground is wet, it has been raining; whereas that does not necessarily follow.",
-    "who": "Aristotle (384–322 BC)",
-    "source": "On Sophistical Refutations, ch. 5 (trans. W. A. Pickard-Cambridge)",
+    "text": "“Contrariwise,” continued Tweedledee, “if it was so, it might be; and if it were so, it would be; but as it isn’t, it ain’t. That’s logic.”",
+    "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)",
+    "source": "Through the Looking-Glass, ch. 4, 1871",
     "attributed": false,
-    "ask": "People turned “If it rains, the ground is wet” around. What is the turned-around statement called, and which related statement is safe to believe?",
-    "answer": "The converse, “If the ground is wet, it has rained”, which can be false (a sprinkler). The contrapositive is safe: “If the ground is not wet, it has not rained.”"
+    "ask": "Tweedledee turns a sentence around and calls it logic. Does turning “If it rains, the ground is wet” around give a statement that must be true?",
+    "answer": "No. The turned-around statement, the converse, “If the ground is wet, it has rained”, can be false (a sprinkler). Denying both halves and turning around, the contrapositive, is the safe one."
   },
   "01-4-definitions": {
     "text": "“When I use a word,” Humpty Dumpty said, in rather a scornful tone, “it means just what I choose it to mean—neither more nor less.”",

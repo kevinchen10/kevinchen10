@@ -220,16 +220,16 @@
     await ctx.play(w.show());
     await ctx.ask(w, { default: 'same' });
     const right = w.draft === 'different';
-    ctx.say('Different. You see the tea you drink, but you don’t eat everything you see: not the teapot, not the table.', 'Different statements.');
+    ctx.say('Different. You see whatever you eat, but you don’t eat everything you see: not the teapot, not the table.', 'Different statements.');
     await ctx.play(w.reveal('different'));
-    // the cup (seen, then drunk) and the teapot (seen, never eaten) draw beside the sentences
+    // the teapot (seen, never eaten) draws under the sentences
     ctx.scene.frameNow(region, { pad: 14, insets: { top: topH, bottom: w.inset().bottom } });
     const big = ctx.narrow ? 70 : 90, thin = { stroke: K.text, width: 2, z: 5 };
-    const p1 = [2.6, 1.5], p2 = [7.4, 1.5];
-    const cup = new Glyph(GLY.cup, { at: p1, size: big, style: thin, z: 5 }), pot = new Glyph(GLY.teapot, { at: p2, size: big, style: thin, z: 5 });
+    const p2 = [5, 1.5];
+    const pot = new Glyph(GLY.teapot, { at: p2, size: big, style: thin, z: 5 });
     const lab = (s, p) => { const q = sp(ctx, p); return Text(s, { space: 'hud', at: [q[0], q[1] + px(ctx, big) * 0.5 + 12], size: ctx.narrow ? 15 : 17, color: K.truth, z: 30 }); };
-    const l1 = lab('seen, then drunk', p1), l2 = lab('seen, never eaten', p2);
-    await ctx.play(LaggedStart([Create(cup, { runTime: 1.0 }), Write(l1), Create(pot, { runTime: 1.0 }), Write(l2)], { lagRatio: 0.35 }));
+    const l2 = lab('seen, never eaten', p2);
+    await ctx.play(LaggedStart([Create(pot, { runTime: 1.0 }), Write(l2)], { lagRatio: 0.35 }));
   });
 
   // 4 ------------------------------------------------------------------
@@ -237,7 +237,7 @@
     learn: 'The Dormouse’s pair as if-thens: if I sleep, I breathe; if I breathe, I sleep. Swap the two halves and you get the converse.',
     teach: 'The Dormouse’s pair, swapped.',
     ask: 'What changed between the two statements?',
-    answer: 'The hypothesis and conclusion traded places. The second is the converse of the first.',
+    answer: 'The hypothesis and conclusion traded places, which makes the second line the converse.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -418,7 +418,7 @@
     ctx.scene.add(tag);
     await ctx.play(Write(tag));
     await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
-    const eq = rowText(ctx, g, g.cR, 3, 'logically equivalent', { color: K.muted });
+    const eq = rowText(ctx, g, g.cR, 3, 'logically equivalent');
     ctx.scene.add(eq);
     await ctx.play(Write(eq));
   });
@@ -449,7 +449,7 @@
       const b1 = r1.bounds(), b2 = r2.bounds();
       const x = Math.max(b1.x + b1.w, b2.x + b2.w) + 12 * ctx.uiScale, y0 = b1.y + 2, y1 = b2.y + b2.h - 2, t = 6 * ctx.uiScale;
       brackets.push(Poly([[x - t, y0], [x, y0], [x, y1], [x - t, y1]], { space: 'hud', stroke: K.text, width: 2, z: 32 }));
-      words.push(rowText(ctx, g, c, 2, 'logically equivalent', { color: K.muted }));
+      words.push(rowText(ctx, g, c, 2, 'logically equivalent'));
     };
     mk(g.cL, st.rows.A, st.rows.B); mk(g.cR, st.rows.C, st.rows.E);
     ctx.scene.add(...words);
@@ -480,13 +480,12 @@
     hide(zs);
     await ctx.play(LaggedStart(zs.map((m) => AnimGroup([FadeIn(m, { runTime: 0.8, to: 1 }), Shift(m, [0.25, 0.5], { runTime: 1.6 })])), { lagRatio: 0.45 }));
     // for him, sleeping and breathing are the same moments: the two circles slide together
-    await ctx.play(st.eR.morph('same'));
+    await ctx.play(st.eR.morph({ a: { c: [0, 0], r: 0.93 }, b: { c: [0, 0], r: 1 } }));
     // one circle now: one label for both
-    await ctx.play(FadeOut(st.eR.label('a'), { runTime: 0.4 }));
-    st.eR.label('b').setContent('I sleep = I breathe');
-    const note = rowText(ctx, g, g.cR, 1, 'sleeping = breathing');
-    ctx.scene.add(note);
-    await ctx.play(Write(note));
+    await ctx.play(FadeOut([st.eR.label('a'), st.eR.label('b')], { runTime: 0.4 }));
+    const lsize = ctx.narrow ? 15 : 18, top = sp(ctx, [g.cR[0], g.cR[1] + R]);
+    const both = LG.ifThen(ctx.scene, Object.assign({}, SPEC, { form: 'plain', text: '{a} = {b}' }), { at: [top[0], top[1] - px(ctx, lsize) * 1.5 - 8], size: lsize, width: 300 * ctx.uiScale });
+    await ctx.play(both.show());
   });
 
   // 12 -----------------------------------------------------------------
@@ -508,7 +507,7 @@
       { id: 's2', text: 'If you don’t live in Atlantis, you don’t need a snorkel.', tag: 'not there → no snorkel' },
       { id: 's3', text: 'If you don’t need a snorkel, you don’t live in Atlantis.', tag: 'no snorkel → not there' },
     ];
-    const w = W.sorter(ctx.scene, cards, [{ id: 'conv', text: 'converse' }, { id: 'inv', text: 'inverse' }, { id: 'contra', text: 'contrapositive' }], { size: ctx.narrow ? 14 : 16, counter: true });
+    const w = W.sorter(ctx.scene, cards, [{ id: 'conv', text: 'converse' }, { id: 'inv', text: 'inverse' }, { id: 'contra', text: ctx.narrow ? 'contra\u00ADpositive' : 'contrapositive' }], { size: ctx.narrow ? 13 : 16, counter: true });
     const region = [0, 0, 10, 3.4];
     ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
     await ctx.play(it.show());
@@ -538,18 +537,24 @@
     await wipe(ctx);
     const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
     const spec = { a: 'your temperature is more than 102 °F', b: 'you have a fever', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
-    const size = ctx.narrow ? 15 : 19;
-    const width = ctx.narrow ? ctx.size.w - ins.left - ins.right - 20 : Math.min(ctx.size.w - ins.left - ins.right - 150 * ui, 640 * ui);
-    const it = LG.ifThen(ctx.scene, spec, { at: [cx - (ctx.narrow ? 0 : 36 * ui), ins.top + 12], size, width });
+    // on a phone the statement is above the arrows' height, so it may use the whole screen width
+    const width = ctx.narrow ? ctx.size.w - 16 : Math.min(ctx.size.w - ins.left - ins.right - 150 * ui, 640 * ui);
+    const sx = ctx.narrow ? ctx.size.w / 2 : cx;
+    // the largest font at which "If ..., then" stays on one line
+    let size = ctx.narrow ? 15 : 19;
+    while (size > 11 && W.measure('If your temperature is more than 102 °F, then', { size: size * ctx.uiScale }).w > width) size -= 0.5;
+    const it = LG.ifThen(ctx.scene, spec, { at: [sx - (ctx.narrow ? 0 : 36 * ui), ins.top + 12], size, width });
     const b = it.bounds();
-    const lampAt = ctx.narrow ? [cx - 34 * ui, b.y + b.h + 16 * ui] : [b.x + b.w + 30 * ui, b.y + px(ctx, size) * 0.75];
+    // the lamp sits at the end of the statement's last line
+    const lastW = W.measure('you have a fever.', { size: px(ctx, size) }).w;
+    const lampAt = ctx.narrow ? [sx + lastW / 2 + 26 * ui, b.y + b.h - px(ctx, size) * 0.75] : [b.x + b.w + 30 * ui, b.y + px(ctx, size) * 0.75];
     const lamp0 = LG.truth(ctx.scene, lampAt, true, { space: 'hud', size: 14 });
-    const topH = Math.ceil(12 + b.h + (ctx.narrow ? 44 * ui : 12 * ui));
+    const topH = Math.ceil(12 + b.h + 12 * ui);
     const w = W.options(ctx.scene, [
       { id: 'f1', text: 'If you have a fever, your temperature is more than 102 °F.' },
       { id: 'f2', text: 'If your temperature is not more than 102 °F, you have no fever.' },
       { id: 'f3', text: 'If you have no fever, your temperature is not more than 102 °F.' },
-    ], { size: ctx.narrow ? 14 : 16, markWrong: true, layout: 'column', maxBox: ctx.narrow ? 262 : 640 });
+    ], { size: ctx.narrow ? 13 : 16, markWrong: true, layout: 'column', maxBox: ctx.narrow ? 262 : 640 });
     const region = [0, 0, 10, 3.0];
     ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
     await ctx.play(it.show());
@@ -588,7 +593,12 @@
     const lampFor = (id, v) => {
       const r = w.rect(id);
       const at = [r.x + r.w + (ctx.narrow ? 38 : 46) * ui, r.y + r.h / 2];
-      return LG.truth(ctx.scene, at, v, { space: 'hud', size: 14, label: !ctx.narrow });
+      const lampMob = LG.truth(ctx.scene, at, v, { space: 'hud', size: 14, label: !ctx.narrow });
+      // on a phone the word goes under the dot, so the hollow lamps are not read as part of the cross
+      if (!ctx.narrow) return [lampMob];
+      const word = Text(v ? 'true' : 'false', { space: 'hud', at: [at[0], at[1] + 20 * ui], size: 12, color: K.muted, z: 30 });
+      ctx.scene.add(word);
+      return [lampMob, word];
     };
     const lamps = [lampFor('f1', false), lampFor('f2', false), lampFor('f3', true)];
     await ctx.play(LaggedStart(lamps.map((l) => FadeIn(l, { runTime: 0.6 })), { lagRatio: 0.3 }));
@@ -609,7 +619,7 @@
       [{ a: 'I eat it', b: 'I see it' }, { a: 'I see it', b: 'I eat it' }],
       [{ a: 'I say it', b: 'I mean it' }, { a: 'I mean it', b: 'I say it' }],
     ];
-    const spec = (s) => Object.assign({ form: 'plain', text: 'If {a}, {b}.', colors: { a: K.hyp, b: K.con } }, s);
+    const spec = (s, colors = { a: K.hyp, b: K.con }) => Object.assign({ form: 'plain', text: 'If {a}, {b}.', colors }, s);
     const blockH = pitch * 3;
     const cols = ctx.narrow ? [cx, cx] : [midX(ins, ctx.size.w) - W_ * 0.25, midX(ins, ctx.size.w) + W_ * 0.25];
     const y0 = ins.top + 12;
@@ -617,8 +627,8 @@
     const width = ctx.narrow ? W_ - 14 : W_ * 0.47;
     const blocks = pairs.map(([o, c], k) => {
       const l1 = LG.ifThen(ctx.scene, spec(o), { at: [cols[k], yb(k)], size, width });
-      const l2 = LG.ifThen(ctx.scene, spec(c), { at: [cols[k], yb(k) + pitch * 2], size, width });
-      const word = Text('converse', { space: 'hud', at: [cols[k], yb(k) + pitch * 1.45], size: ctx.narrow ? 15 : 17, color: K.muted, z: 30 });
+      const l2 = LG.ifThen(ctx.scene, spec(c, { a: K.con, b: K.hyp }), { at: [cols[k], yb(k) + pitch * 2], size, width });
+      const word = Text('converse', { space: 'hud', at: [cols[k], yb(k) + pitch * 1.45], size: ctx.narrow ? 15 : 17, color: K.text, z: 30 });
       return { l1, l2, word };
     });
     const topH = Math.ceil(ctx.narrow ? 12 + 2 * blockH + 16 * ui : 12 + blockH + 6);
@@ -643,12 +653,14 @@
     await wipe(ctx, 0.8);
     const big = ctx.narrow ? 70 : 110, thin = { stroke: K.text, width: 2.2, z: 5 };
     ctx.scene.frameNow([0, 0, 14, 4.6], { pad: 14 });
-    const g = (d, x, y, s = big) => new Glyph(d, { at: [x, y], size: s, style: thin, z: 5 });
-    const shouter = g(GLY.shout, 2.2, 2.0), ducker = g(GLY.crouch, 6.6, 1.6), looker = g(GLY.lookUp, 10.8, 2.0), bird = g(GLY.bird, 12.6, 3.8, big * 0.5);
-    const ground = Line([0.4, 0.7], [13.6, 0.7], { stroke: K.muted, width: 1.6, z: 3 });
+    const GY = 0.7; // the ground; each glyph is placed by its feet (they sit at 88 of the 100-box)
+    const g = (d, x, y, s = big) => new Glyph(d, { at: [x, y], size: s, dy: -0.38 * s, style: thin, z: 5 });
+    const shouter = g(GLY.shout, 2.2, GY), ducker = g(GLY.crouch, 6.6, GY), looker = g(GLY.lookUp, 10.8, GY), bird = new Glyph(GLY.bird, { at: [12.6, 3.8], size: big * 0.5, style: thin, z: 5 });
+    const ground = Line([0.4, GY], [13.6, GY], { stroke: K.muted, width: 1.6, z: 3 });
     await ctx.play(LaggedStart([Create(ground, { runTime: 0.8 }), Create(shouter, { runTime: 1.0 }), Create(ducker, { runTime: 1.0 }), Create(looker, { runTime: 1.0 }), Create(bird, { runTime: 0.8 })], { lagRatio: 0.3 }));
-    const q = sp(ctx, ctx.narrow ? [4.6, 4.1] : [3.8, 3.7]);
-    const shout = Text('Duck!', { space: 'hud', at: q, size: ctx.narrow ? 22 : 30, z: 30 });
+    // just right of the shouter's mouth (the glyph's head is at (46, 22) of its 100-box)
+    const f = sp(ctx, [2.2, GY]), q = [f[0] + 0.18 * big + 8, f[1] - 0.66 * big];
+    const shout = Text('Duck!', { space: 'hud', at: q, align: 'left', size: ctx.narrow ? 22 : 30, z: 30 });
     await ctx.play(Write(shout));
   });
 

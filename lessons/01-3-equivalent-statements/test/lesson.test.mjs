@@ -191,12 +191,12 @@ const rows = (page) => page.evaluate(() => {
 });
 const reach = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(900); };
 
-test('tea party: the Hatter\'s pair is the question, and the answer shows a cup and a teapot', async () => {
+test('tea party: the Hatter\'s pair is the question, and the answer shows a teapot', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'same-guess', 'right');
-  assert.match(await text(r.page, '#caption'), /^Different\. You see the tea you drink/);
+  assert.match(await text(r.page, '#caption'), /^Different\. You see whatever you eat/);
   const l = (await labels(r.page)).join(' | ');
-  for (const s of ['I see what I eat', 'I eat what I see', 'seen, then drunk', 'seen, never eaten']) assert.ok(l.includes(s), s);
+  for (const s of ['I see what I eat', 'I eat what I see', 'seen, never eaten']) assert.ok(l.includes(s), s);
   await r.ctx.close();
 });
 
