@@ -191,10 +191,19 @@
 }`;
 
   /* ---------------- helpers ---------------- */
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const frac = p => (p && p.beats ? Math.max(0, Math.min(1, p.i / p.beats)) : 0);
-  const bar = (f, rule) => `<span class="zm-bar"${rule ? ' data-rule' : ''}><i style="width:${(f * 100).toFixed(1)}%"></i></span>`;
+  // Every value that is not a literal of this file goes into markup through esc() (text and quoted
+  // attributes) or n() (numbers); course data, saves and thumbnails are all treated as untrusted.
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const n = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
+  const plural = (k, w) => `${esc(n(k))} ${w}${n(k) === 1 ? '' : 's'}`;
+  const frac = p => (p && n(p.beats) > 0 ? Math.max(0, Math.min(1, n(p.i) / n(p.beats))) : 0);
+  const bar = (f, rule) => `<span class="zm-bar"${rule ? ' data-rule' : ''}><i style="width:${(Math.max(0, Math.min(1, n(f))) * 100).toFixed(1)}%"></i></span>`;
+  /** A lesson's thumbnail, only from its own entry and only an inline raster image. */
+  const thumbOf = (ctx, dir) => {
+    const T = ctx.api.thumbs;
+    const v = T && typeof dir === 'string' && Object.prototype.hasOwnProperty.call(T, dir) ? T[dir] : null;
+    return typeof v === 'string' && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(v) ? v : null;
+  };
   const CHECK = '<svg class="zm-ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4.5" fill="none" stroke="#58C4DD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const PLAY = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1L9 6L1 11Z" fill="#58C4DD"/></svg>';
   function css() {
@@ -481,7 +490,7 @@
     const C = ctx.courses;
     const items = C.map((c, i) => {
       const ready = c.status === 'ready';
-      const sub = ready ? (p => `${p.done} of ${p.total} done`)(ctx.progress(c)) : 'Coming soon';
+      const sub = ready ? (p => `${n(p.done)} of ${n(p.total)} done`)(ctx.progress(c)) : 'Coming soon';
       return { pos: i, dot: ready ? 'fill' : 'soon', cls: ready ? 'ready' : 'soon', zoomKey: c.id, aria: `${c.name}${ready ? '' : ', coming soon'}`,
         below: `<span class="zm-tn">${esc(c.name)}</span><span class="zm-ts">${esc(sub)}</span>` };
     });
@@ -504,7 +513,7 @@
 <div class="zm-pm">
   <h2 class="zm-pn" data-in="fade">${esc(c.name)}</h2>
   <p class="zm-pc" data-in="fade" data-at="0.08">${esc(c.covers)}</p>
-  <div class="zm-pp" data-in="fade" data-at="0.16"><span>${p.done} of ${p.total} lessons done</span>${bar(p.total ? p.done / p.total : 0)}</div>
+  <div class="zm-pp" data-in="fade" data-at="0.16"><span>${esc(n(p.done))} of ${esc(n(p.total))} lessons done</span>${bar(p.total ? p.done / p.total : 0)}</div>
   <div class="zm-pa" data-in="fade" data-at="0.24">
     <button class="zm-cont" data-dir="${esc(nl.dir)}"><span class="k">${verbFor(st)}</span><span class="t">${no ? `<b>${esc(no)}</b>` : ''}${esc(nl.title)}</span>${bar(frac(p.nextProgress), true)}</button>
     <button class="zm-open">Open ${esc(c.name)}<span class="zm-u" data-rule></span></button>
@@ -546,7 +555,7 @@
       const f = info(ch);
       return { pos: ch.n, dot: f.coming ? 'soon' : 'fill', cls: f.coming ? 'soon' : 'ready', zoomKey: `ch-${ch.n}`,
         aria: `${ch.n ? `Chapter ${ch.n}: ` : ''}${ch.title}, ${countLine(ch)}`,
-        above: `<span class="zm-num">${ch.n}</span>`,
+        above: `<span class="zm-num">${esc(ch.n)}</span>`,
         below: `<span class="zm-tn">${esc(ch.title)}</span><span class="zm-ts">${esc(countLine(ch))}</span>` };
     });
     const minor = chs.flatMap(ch => (ch.n === 0 ? [] : ch.lessons.map(l => ch.n + l.n / 10)));
@@ -563,21 +572,21 @@
         if (f.coming) {
           panel.className = 'zm-panel wide';
           panel.innerHTML = `<div class="zm-pm"><div class="zm-pk" data-in="fade">${esc(kicker)}</div><h2 class="zm-pn soon" data-in="fade" data-at="0.05">${esc(ch.title)}</h2>
-<div class="zm-pp" data-in="fade" data-at="0.12"><span>${esc(plural(ch.lessons.length, 'lesson'))}</span></div><p class="zm-soon" data-in="fade" data-at="0.18">Coming soon</p>
-<div class="zm-pa" data-in="fade" data-at="0.24"><button class="zm-open" data-n="${ch.n}">Open chapter ${ch.n}<span class="zm-u" data-rule></span></button></div></div>`;
+<div class="zm-pp" data-in="fade" data-at="0.12"><span>${plural(ch.lessons.length, 'lesson')}</span></div><p class="zm-soon" data-in="fade" data-at="0.18">Coming soon</p>
+<div class="zm-pa" data-in="fade" data-at="0.24"><button class="zm-open" data-n="${esc(ch.n)}">Open chapter ${esc(ch.n)}<span class="zm-u" data-rule></span></button></div></div>`;
           return;
         }
         const nl = chapterNext(ctx, ch), st = lessonProg(ctx, nl), no = noOf(ctx, geo, nl);
-        const th = ctx.api.thumbs[nl.dir];
+        const th = thumbOf(ctx, nl.dir);
         panel.className = 'zm-panel th';
         panel.innerHTML = `<div class="zm-th" data-in="fade">${th ? `<img src="${esc(th)}" alt="">` : '<span class="fr"></span>'}</div>
 <div class="zm-pm">
   <div class="zm-pk" data-in="fade">${esc(kicker)}</div>
   <h2 class="zm-pn" data-in="fade" data-at="0.05">${esc(ch.title)}</h2>
-  <div class="zm-pp" data-in="fade" data-at="0.12"><span>${esc(plural(ch.lessons.length, 'lesson'))} · ${f.done} done</span>${bar(f.ready ? f.done / f.ready : 0)}</div>
+  <div class="zm-pp" data-in="fade" data-at="0.12"><span>${plural(ch.lessons.length, 'lesson')} · ${esc(n(f.done))} done</span>${bar(f.ready ? f.done / f.ready : 0)}</div>
   <div class="zm-pa" data-in="fade" data-at="0.2">
     <button class="zm-cont" data-dir="${esc(nl.dir)}"><span class="k">${verbFor(st.state)}</span><span class="t">${no ? `<b>${esc(no)}</b>` : ''}${esc(nl.title)}</span>${bar(st.state === 'done' ? 1 : frac(st.p), true)}</button>
-    <button class="zm-open" data-n="${ch.n}">${ch.n ? `Open chapter ${ch.n}` : 'Open the Introduction'}<span class="zm-u" data-rule></span></button>
+    <button class="zm-open" data-n="${esc(ch.n)}">${ch.n ? `Open chapter ${esc(ch.n)}` : 'Open the Introduction'}<span class="zm-u" data-rule></span></button>
   </div>
 </div>`;
       },
@@ -588,7 +597,7 @@
     lv.panel.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('zm-cont')) ctx.lesson(b.dataset.dir, b);
-      else if (b.classList.contains('zm-open')) { const i = chs.findIndex(ch => ch.n === +b.dataset.n); goChapter(chs[i], lv.pts[i]); }
+      else if (b.classList.contains('zm-open')) { const i = chs.findIndex(ch => ch.n === +b.dataset.n); if (i >= 0) goChapter(chs[i], lv.pts[i]); }
     });
     el.querySelector('[data-crumb="0"]').addEventListener('click', e => ctx.go({ view: 'learn' }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="${geo.id}"]` }));
     return () => lv.stop();
@@ -599,7 +608,7 @@
     css();
     const geo = geometry(ctx);
     const ch = geo.chapters.find(c => c.n === route.chapter) || geo.chapters[0];
-    const n = ch.n;
+    const chN = n(ch.n);
     const L = ch.lessons;
     const next = chapterNext(ctx, ch);
     const initial = Math.max(0, next ? L.indexOf(next) : 0);
@@ -607,14 +616,14 @@
       const st = lessonProg(ctx, l).state;
       const no = noOf(ctx, geo, l);
       const lab = `<span class="zm-lab">${no ? `<b>${esc(no)}</b>` : ''}${esc(l.title)}</span>`;
-      return { pos: n + l.n / 10, dot: { done: 'fill', started: 'ring', new: 'open', soon: 'soon' }[st], cls: st === 'soon' ? 'soon' : 'ready',
+      return { pos: chN + n(l.n) / 10, dot: { done: 'fill', started: 'ring', new: 'open', soon: 'soon' }[st], cls: st === 'soon' ? 'soon' : 'ready',
         zoomKey: `l-${l.dir}`, aria: `${no || 'Introduction'} ${l.title}${st === 'soon' ? ', coming soon' : ''}`,
         [i % 2 ? 'below' : 'above']: lab };
     });
-    const title = `${n ? `<b>${n}</b>` : ''}${esc(ch.title)}`;
+    const title = `${chN ? `<b>${esc(chN)}</b>` : ''}${esc(ch.title)}`;
     const renderPanel = (panel, i) => {
       const l = L[i], st = lessonProg(ctx, l), no = noOf(ctx, geo, l);
-      const th = ctx.api.thumbs[l.dir];
+      const th = thumbOf(ctx, l.dir);
       const teach = ctx.api.mode() === 'teach';
       panel.className = 'zm-panel th';
       const prog = st.state === 'soon' ? '<span>Coming soon</span>' : st.state === 'done' ? `<span>${CHECK} Done</span>` : st.state === 'started' ? `<span>In progress</span>${bar(frac(st.p))}` : '<span>Not started</span>';
@@ -636,7 +645,7 @@
       cls: 'zm-hv',
       head: header(['Learn', geo.name], title, true),
       items, initial,
-      line: { range: [n - 0.06, n + 1.06], step: 0.1, wide: true, ends: [{ pos: n, label: String(n) }, { pos: n + 1, label: String(n + 1) }] },
+      line: { range: [chN - 0.06, chN + 1.06], step: 0.1, wide: true, ends: [{ pos: chN, label: String(chN) }, { pos: chN + 1, label: String(chN + 1) }] },
       renderPanel,
       act(i, btn, choose) { choose(i); open(L[i], btn); },
       // a coming-soon lesson says so on the first click too
@@ -647,10 +656,10 @@
       const gb = e.target.closest('.zm-guide');
       if (gb) { ctx.api.guide(gb.dataset.guide); return; }
       const b = e.target.closest('.zm-ol'); if (!b) return;
-      open(L.find(l => l.dir === b.dataset.dir), b);
+      const l = L.find(x => x.dir === b.dataset.dir); if (l) open(l, b);
     });
     el.querySelector('[data-crumb="0"]').addEventListener('click', e => ctx.go({ view: 'learn' }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="${geo.id}"]` }));
-    el.querySelector('[data-crumb="1"]').addEventListener('click', e => ctx.go({ view: 'course', course: geo.id, chapter: n }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="ch-${n}"]` }));
+    el.querySelector('[data-crumb="1"]').addEventListener('click', e => ctx.go({ view: 'course', course: geo.id, chapter: ch.n }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="ch-${chN}"]` }));
     return () => lv.stop();
   }
 

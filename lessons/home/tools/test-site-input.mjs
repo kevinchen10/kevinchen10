@@ -1,0 +1,449 @@
+// Untrusted-input test for the built QuantL home (dist/quantl, from build-site.mjs), in a real browser
+// served by python3 -m http.server. Drives every attack case and asserts, for each one:
+//   - window.__pwned is never set (every payload tries to set it);
+//   - no page errors (uncaught exceptions) and no console errors;
+//   - no markup from data in the DOM: no on* attributes, no injected tags, no img that is not an
+//     inline raster image, no javascript: links, no new inline scripts;
+//   - the home still renders (one view, the doors or a line), no overlay left blocking clicks,
+//     and a canonical URL for whatever hash was asked for.
+// Suites: crafted hashes (on load and live), corrupted localStorage, poisoned course data and
+// thumbnails, navigation (where links go, the guide's opener), the zero-matrix overlay.
+//   node lessons/home/tools/test-site-input.mjs [section numbers, e.g. 3 4]   (all by default; rebuild first if dist is stale:
+//   node lessons/home/tools/build-site.mjs --no-lessons)
+// Exit code 1 on any failure. One browser at a time; generous timeouts.
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import { spawn } from 'node:child_process';
+import { chromium } from '../../shared/test/helpers.mjs';
+
+const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
+const DIST = path.join(REPO, 'dist/quantl');
+if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('no dist/quantl: run node lessons/home/tools/build-site.mjs --no-lessons'); process.exit(2); }
+for (const [src, out] of [['lessons/home/site/site.js', 'site.js'], ['lessons/home/playground/core/quantl.js', 'core/quantl.js'], ['lessons/home/playground/layouts/zoom.js', 'layouts/zoom.js']]) {
+  if (fs.readFileSync(path.join(REPO, src), 'utf8') !== fs.readFileSync(path.join(DIST, out), 'utf8')) console.warn(`WARNING: dist/quantl/${out} differs from ${src}: dist is stale, rebuild it`);
+}
+
+const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', DIST], { stdio: 'ignore' });
+const BASE = `http://127.0.0.1:${port}/`;
+for (let i = 0; i < 100; i++) { try { await fetch(BASE); break; } catch (e) { await new Promise(r => setTimeout(r, 100)); } }
+
+/* ---------------- payloads ---------------- */
+const P = '<img src=x onerror=window.__pwned=1>';
+const PAYLOADS = [
+  P,
+  '"><svg onload=window.__pwned=1>',
+  "'><iframe src=javascript:top.__pwned=1></iframe>",
+  '<script>window.__pwned=1</script>',
+  '<x-pwn id=pwn>x</x-pwn>',
+  '</span></button><img src=x onerror=window.__pwned=1>',
+  '${window.__pwned=1}',
+  'javascript:window.__pwned=1',
+  '<details open ontoggle=window.__pwned=1>',
+  '&lt;img src=x onerror=window.__pwned=1&gt;',
+];
+const PALL = PAYLOADS.join(' ');
+
+/* ---------------- harness ---------------- */
+const fails = [];
+let passes = 0;
+const ok = (cond, msg) => { if (cond) passes++; else { fails.push(msg); console.log(`  FAIL ${msg}`); } };
+const browser = await chromium.launch();
+const TIMEOUT = 45000;
+const ONLY = new Set(process.argv.slice(2).map(Number).filter(Boolean));
+const run = n => !ONLY.size || ONLY.has(n);
+
+/** A fresh context and page, with error collection and an optional init script. */
+async function open({ reduced = true, init = null, routes = null, viewport = { width: 1280, height: 640 } } = {}) {
+  const ctx = await browser.newContext({ viewport, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  ctx.setDefaultTimeout(TIMEOUT); ctx.setDefaultNavigationTimeout(TIMEOUT);
+  if (routes) await routes(ctx);
+  // nothing may ever load from another origin
+  const foreign = [];
+  await ctx.route(url => !url.href.startsWith(BASE) && !url.href.startsWith('data:'), r => { foreign.push(r.request().url()); return r.abort(); });
+  if (init) await ctx.addInitScript(init);
+  const page = await ctx.newPage();
+  const errors = [], consoleErrors = [], navs = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+  page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) navs.push(r.url()); });
+  page.on('dialog', d => { errors.push(`dialog: ${d.message()}`); d.dismiss(); });
+  return { ctx, page, errors, consoleErrors, navs, foreign };
+}
+
+/** Everything a case asserts about the page as it stands. */
+const inspect = () => {
+  const bad = [];
+  for (const el of document.querySelectorAll('*')) {
+    for (const a of el.attributes) if (/^on/i.test(a.name)) bad.push(`<${el.tagName.toLowerCase()} ${a.name}>`);
+    const t = el.tagName.toLowerCase();
+    if (['iframe', 'object', 'embed', 'x-pwn', 'details', 'form', 'base', 'frame', 'frameset'].includes(t)) bad.push(`<${t}>`);
+    if (t === 'script' && !el.src && !(window.__inlineScripts || []).includes(el.textContent)) bad.push('new inline <script>');
+    if (t === 'img' && !/^data:image\/(jpeg|png|webp);base64,/.test(el.getAttribute('src') || '')) bad.push(`<img src=${(el.getAttribute('src') || '').slice(0, 40)}>`);
+    if ((t === 'a' || t === 'area') && /^\s*(javascript|data|vbscript):/i.test(el.getAttribute('href') || '')) bad.push('script link');
+    if (/^(use|image|a)$/.test(t) && /^\s*javascript:/i.test(el.getAttribute('href') || el.getAttribute('xlink:href') || '')) bad.push('svg script link');
+  }
+  if (document.getElementById('pwn')) bad.push('#pwn');
+  const toast = document.getElementById('toast');
+  if (toast && toast.children.length) bad.push('toast has elements');
+  const views = [...document.querySelectorAll('#stage > .q-view')].map(v => v.className.replace('q-view q-view-', ''));
+  return {
+    pwned: window.__pwned !== undefined || window.top.__pwned !== undefined,
+    polluted: ({}).polluted !== undefined || ({}).guess !== undefined || ({}).i !== undefined || ({}).v !== undefined || Object.prototype.hasOwnProperty.call(Object.prototype, 'rounds'),
+    bad,
+    views,
+    overlays: document.querySelectorAll('#stage > svg, #stage svg[data-q-overlay]').length,
+    hash: location.hash,
+    route: window.__site ? window.__site.route : null,
+    doors: !!document.querySelector('.zm-learn') && !!document.querySelector('.zm-game'),
+    rings: document.querySelectorAll('.zm-gr .q-rings > g').length,
+    line: document.querySelectorAll('.zm-pt').length,
+    hiddenRules: [...document.querySelectorAll('[data-rule]')].filter(r => r.style.visibility === 'hidden').length,
+  };
+};
+const CANON = /^(|#\/learn|#\/learn\/geometry|#\/learn\/geometry\/\d{1,3})$/;
+const viewOfHash = h => (h === '' ? 'home' : h === '#/learn' ? 'learn' : h === '#/learn/geometry' ? 'course' : 'chapter');
+
+/** The standard assertions for one case. */
+async function check(o, tag, { expect = null, allowConsole = false } = {}) {
+  const s = await o.page.evaluate(inspect);
+  ok(!s.pwned, `${tag}: no window.__pwned`);
+  ok(!s.polluted, `${tag}: Object.prototype not polluted`);
+  ok(s.bad.length === 0, `${tag}: no markup from data in the DOM ${s.bad.length ? JSON.stringify(s.bad.slice(0, 5)) : ''}`);
+  ok(o.errors.length === 0, `${tag}: no page errors ${o.errors.length ? JSON.stringify(o.errors.slice(0, 3)) : ''}`);
+  if (!allowConsole) ok(o.consoleErrors.length === 0, `${tag}: no console errors ${o.consoleErrors.length ? JSON.stringify(o.consoleErrors.slice(0, 3)) : ''}`);
+  ok(o.foreign.length === 0, `${tag}: no requests to other origins ${o.foreign.length ? JSON.stringify(o.foreign.slice(0, 3)) : ''}`);
+  ok(s.views.length === 1, `${tag}: exactly one view (${s.views.join('+')})`);
+  ok(s.overlays === 0 && s.hiddenRules === 0, `${tag}: no overlay or hidden rule left (${s.overlays}, ${s.hiddenRules})`);
+  ok(CANON.test(s.hash), `${tag}: canonical URL (${s.hash.slice(0, 60)})`);
+  if (s.views.length === 1) ok(s.views[0] === viewOfHash(s.hash), `${tag}: view ${s.views[0]} matches URL ${s.hash.slice(0, 40)}`);
+  if (s.views[0] === 'home') ok(s.doors && s.rings === 6, `${tag}: home renders (doors ${s.doors}, ${s.rings} rings)`);
+  else ok(s.line > 0, `${tag}: number line renders (${s.line} points)`);
+  if (expect) ok(s.views[0] === expect.view && (expect.chapter === undefined || (s.route && s.route.chapter === expect.chapter)), `${tag}: lands on ${JSON.stringify(expect)} (got ${s.views[0]} ${JSON.stringify(s.route)})`);
+  o.errors.length = 0; o.consoleErrors.length = 0; o.foreign.length = 0;
+  return s;
+}
+const settle = (o, ms = 700) => o.page.waitForTimeout(ms);
+/** Remember the page's own inline scripts (if any), so only injected ones count. */
+const baseline = o => o.page.evaluate(() => { window.__inlineScripts = [...document.scripts].filter(s => !s.src).map(s => s.textContent); });
+async function load(o, url) {
+  // via about:blank, so a URL that differs only in its hash is a fresh load, not a same-document move
+  await o.page.goto('about:blank');
+  await o.page.goto(url, { waitUntil: 'load' });
+  await baseline(o);
+  await settle(o);
+}
+
+try {
+  /* ================= 1. crafted hashes, on load ================= */
+  if (run(1)) console.log('\n== 1. crafted hashes (on load)');
+  const HASHES = [
+    [`#${P}`], [`#/learn/${P}`], [`#/learn/geometry/${P}`], ['#/learn/geometry/"><svg onload=window.__pwned=1>'],
+    [`#/learn/geometry/${encodeURIComponent(P)}`], [`#/learn/${encodeURIComponent('<script>window.__pwned=1</script>')}`],
+    [`#/${encodeURIComponent(PALL)}/${encodeURIComponent(PALL)}`],
+    ['#javascript:window.__pwned=1'], ['#/learn/geometry/javascript:window.__pwned=1'],
+    ['#/__proto__', { view: 'home' }], ['#/learn/__proto__', { view: 'learn' }], ['#/learn/geometry/__proto__', { view: 'course' }],
+    ['#/learn/constructor/toString', { view: 'learn' }], ['#/learn/geometry/constructor', { view: 'course' }], ['#/learn/geometry/hasOwnProperty', { view: 'course' }],
+    ['#/learn/geometry/NaN', { view: 'course' }], ['#/learn/geometry/Infinity', { view: 'course' }], ['#/learn/geometry/-1', { view: 'course' }],
+    ['#/learn/geometry/-0', { view: 'course' }], ['#/learn/geometry/0x1', { view: 'course' }], ['#/learn/geometry/1e0', { view: 'course' }],
+    ['#/learn/geometry/1.5', { view: 'course' }], ['#/learn/geometry/%201', { view: 'course' }], ['#/learn/geometry/99999999999999999999', { view: 'course' }],
+    ['#/learn/geometry/4', { view: 'course' }], ['#/learn/geometry/001', { view: 'chapter', chapter: 1 }],
+    ['#/learn/geometry/' + '9'.repeat(5000), { view: 'course' }], ['#/' + 'learn/'.repeat(20000), { view: 'learn' }], ['#' + 'x'.repeat(200000), { view: 'home' }],
+    ['#/learn/geometry/%', { view: 'course' }], ['#/learn/geometry/%E0%A4%A', { view: 'course' }], ['#/learn/%F0%9F%98%80/1', { view: 'learn' }],
+    ['#/learn/g%C3%A9om%C3%A9trie', { view: 'learn' }], ['#/LEARN/GEOMETRY/1', { view: 'home' }], ['#/learn//geometry///1', { view: 'chapter', chapter: 1 }],
+    ['#/learn/geometry/1/2/3/4/5', { view: 'chapter', chapter: 1 }], ['#/learn/geometry/2?mode=teach', { view: 'course' }],
+    ['#/learn/geometry/\u202e1', { view: 'course' }], ['#/learn/geometry/\uff11', { view: 'course' }], ['#/learn/geometry/\u0663', { view: 'course' }],
+    ['#%00', { view: 'home' }], ['#/learn/geometry/%00', { view: 'course' }], ['#/learn/geometry/2/../../..', { view: 'chapter', chapter: 2 }],
+    ['#/learn/geometry/1 onmouseover=window.__pwned=1', { view: 'course' }], ['#/learn/algebra-1', { view: 'learn' }],
+    ['#/learn/geometry/0', { view: 'chapter', chapter: 0 }], ['#/learn/geometry/3', { view: 'chapter', chapter: 3 }],
+    ['#/learn/geometry', { view: 'course' }], ['#/learn', { view: 'learn' }], ['#', { view: 'home' }],
+  ];
+  if (run(1)) {
+    const o = await open();
+    for (const [h, expect] of HASHES) {
+      await load(o, BASE + h);
+      await check(o, `hash ${JSON.stringify(h.slice(0, 50))}${h.length > 50 ? `… (${h.length})` : ''}`, { expect });
+    }
+    // a history entry whose saved route is not one of ours
+    for (const state of [{ route: { view: '__proto__' } }, { route: { view: 'chapter', chapter: P, course: P } }, { route: { view: 'chapter', chapter: 99 } },
+      { route: { view: 'course', chapter: '1' } }, { route: P }, { route: { view: 'constructor', chapter: 1 } }]) {
+      await o.page.evaluate(s => history.replaceState(s, '', location.pathname + '#/learn/geometry'), state);
+      await o.page.reload({ waitUntil: 'load' }); await baseline(o); await settle(o);
+      await check(o, `history.state ${JSON.stringify(state).slice(0, 60)}`, { expect: { view: 'course' } });
+    }
+    console.log(`  ${HASHES.length} hashes and 6 history states driven`);
+    await o.ctx.close();
+  }
+
+  /* ================= 2. crafted hashes, live (popstate, full motion) ================= */
+  if (run(2)) {
+    console.log('\n== 2. crafted hashes, changed on a live page (full motion)');
+    const o = await open({ reduced: false });
+    await load(o, BASE);
+    await settle(o, 2500);
+    const LIVE = [`#/learn/${P}`, '#/learn/geometry/0x1', '#/learn/geometry/__proto__', '#/learn/geometry/1', `#/learn/geometry/${encodeURIComponent(P)}`, '#' + 'y'.repeat(50000), '#/learn/geometry/2', '#/learn/geometry/NaN', '#/learn', '#javascript:window.__pwned=1'];
+    for (const h of LIVE) {
+      await o.page.evaluate(x => { location.hash = x; }, h);
+      await settle(o, 4200);
+      await check(o, `live hash ${JSON.stringify(h.slice(0, 40))}`);
+    }
+    // thirty changes at once: the router must not loop, and must end on the last one
+    await o.page.evaluate(list => { for (const h of list) location.hash = h; }, [...HASHES.slice(0, 29).map(x => x[0].slice(0, 300)), '#/learn/geometry/2']);
+    let s = null;
+    for (let t = 0; t < 30; t++) { await settle(o, 1000); s = await o.page.evaluate(inspect); if (s.views.length === 1 && s.views[0] === 'chapter' && s.route && s.route.chapter === 2 && !s.overlays) break; }
+    await check(o, 'thirty hashes at once', { expect: { view: 'chapter', chapter: 2 } });
+    ok(await o.page.evaluate(() => 1 + 1) === 2, 'page still responsive after the burst');
+    await o.ctx.close();
+  }
+
+  /* ================= 3. corrupted localStorage ================= */
+  if (run(3)) console.log('\n== 3. corrupted localStorage');
+  const COURSE = JSON.parse(fs.readFileSync(path.join(DIST, 'course.js'), 'utf8').replace(/^window\.COURSE = /, '').replace(/;\s*$/, ''));
+  const LESSONS = COURSE.chapters.flatMap(c => c.lessons);
+  const slug = t => 'lesson-v1:' + String(t || 'lesson').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const lessonKeys = LESSONS.map(l => slug(l.title));
+  const J = JSON.stringify;
+  // each case: (day) -> [[key, raw string], ...]
+  const allLessons = v => lessonKeys.map(k => [k, v]);
+  const STORAGE = {
+    'malformed JSON everywhere': d => [[`quantl:day:${d}`, '{'], ['lesson-mode', '{'], ...allLessons('{"i":')],
+    'JSON null / numbers / arrays': d => [[`quantl:day:${d}`, 'null'], ...lessonKeys.map((k, i) => [k, ['null', '123', '[]', '"x"', 'true', '[1,2]'][i % 6]])],
+    'a JSON string payload': d => [[`quantl:day:${d}`, J(P)], ['lesson-mode', J(P)], ...allLessons(J(P))],
+    'raw payload strings': d => [[`quantl:day:${d}`, P], ['lesson-mode', P], ...allLessons(P), [`quantl:${P}`, P], [`lesson-v1:${P}`, P]],
+    'rounds is a string': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: P, fmt: 3 })]],
+    'scores as strings': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: P }, { score: '95' }, { score: '' }, { score: ' ' }, { score: 'NaN' }, { score: 'Infinity' }], fmt: 3 })]],
+    'scores of every wrong type': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: null }, { score: true }, { score: [] }, { score: {} }, { score: [95] }, 7], fmt: 3 })]],
+    'negative, huge and infinite scores': d => [[`quantl:day:${d}`, `{"v":1,"day":"${d}","rounds":[{"score":-50},{"score":-1e308},{"score":1e308},{"score":101},{"score":1e999},{"score":-1e999}],"fmt":3}`]],
+    'payloads in every round field': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: Array.from({ length: 6 }, () => ({ score: 90, color: P, word: P, task: P, answer: P, label: PALL })), fmt: 3, tasks: [P], active: P })]],
+    'a huge rounds array': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: Array.from({ length: 20000 }, (_, i) => ({ score: i % 100, color: P })), fmt: 3 })]],
+    'prototype-pollution shapes': d => [[`quantl:day:${d}`, `{"__proto__":{"v":1,"day":"${d}","rounds":[{"score":99}],"polluted":1},"constructor":{"prototype":{"polluted":1}}}`],
+      ...allLessons('{"__proto__":{"i":5,"polluted":1},"constructor":{"prototype":{"i":9}},"guesses":{"__proto__":{"guess":1}}}'),
+      ['lesson-mode', '__proto__']],
+    'rounds with __proto__ entries': d => [[`quantl:day:${d}`, `{"v":1,"day":"${d}","rounds":[{"__proto__":{"score":99}},{"score":50,"__proto__":{"color":"red"}},null,null,null,null],"fmt":3}`]],
+    'wrong version, wrong day': d => [[`quantl:day:${d}`, J({ v: '1', day: d, rounds: [{ score: 99 }] })], [`quantl:day:${d}`, J({ v: 1, day: P, rounds: [{ score: 99 }] })]],
+    'deeply nested JSON': d => [[`quantl:day:${d}`, '['.repeat(60000) + ']'.repeat(60000)], ...allLessons('{"i":' + '['.repeat(20000) + ']'.repeat(20000) + '}')],
+    'an oversized save (2.5 MB)': d => [[`quantl:day:${d}`, '{"v":1,"rounds":"' + 'a'.repeat(2500000) + '"}']],
+    'lesson i as a string or object': () => lessonKeys.map((k, i) => [k, J({ i: [P, '5', [5], { valueOf: 5 }, true, null][i % 6], guesses: P })]),
+    'lesson i negative, NaN, infinite, fractional, huge': () => lessonKeys.map((k, i) => [k, ['{"i":-1}', '{"i":"NaN"}', '{"i":1e999}', '{"i":3.7}', '{"i":1e308}', '{"i":-1e999}', '{"i":0}'][i % 7]]),
+    'lesson saves past the end': () => allLessons(J({ i: 99999, guesses: { [P]: P } })),
+    'lesson-mode variants': () => [['lesson-mode', 'TEACH ']],
+    'lesson-mode teach (guide buttons) with payload saves': d => [['lesson-mode', 'teach'], [`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: 97, color: P }, null, { score: 12 }, null, null, null] })], ...allLessons(J({ i: 3, guesses: { a: P } }))],
+    'other quantl keys poisoned': d => [['quantl:practice:settings', P], [`quantl:rarity:${d}:roads`, J({ [P]: P, __proto__: 1 })], ['quantl:stats', J({ played: P, streak: -1 })], [`quantl:day:${P}`, P], ['quantl:', P]],
+    'payloads in key names': () => PAYLOADS.map((p, i) => [`${i % 2 ? 'quantl:' : 'lesson-v1:'}${p}`, J({ i: 5, v: 1, rounds: [{ score: 50 }] })]),
+    'everything at once': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: 'x' }, { score: 1e308, color: PALL }, P, null, -3, { score: 26 }] })], ['lesson-mode', PALL], ...lessonKeys.map((k, i) => [k, i % 2 ? P : J({ i: i, guesses: P })]), ...PAYLOADS.map((p, i) => [`quantl:${i}`, p])],
+  };
+  const STORAGE_URLS = ['', '#/learn', '#/learn/geometry', '#/learn/geometry/1', '#/learn/geometry/2'];
+  /** What the home's api makes of the stored data: always the right types and ranges. */
+  const apiShape = P => {
+    const a = window.__site.api, g = a.game, bad = [];
+    if (!Array.isArray(g.rounds) || g.rounds.length !== 6) bad.push('rounds');
+    for (const r of g.rounds) if (r !== null && !(typeof r.score === 'number' && r.score >= 0 && r.score <= 100 && /^#[0-9a-f]{6}$/i.test(r.color))) bad.push(`round ${JSON.stringify(r)}`);
+    if (!['new', 'partial', 'done'].includes(g.status)) bad.push('status');
+    if (!['learn', 'teach'].includes(a.mode())) bad.push('mode');
+    for (const c of window.COURSE.chapters) for (const l of c.lessons) {
+      const p = a.progress(l.dir);
+      if (p !== null && !(Number.isInteger(p.i) && p.i >= 1 && p.i <= p.beats)) bad.push(`progress ${l.dir} ${JSON.stringify(p)}`);
+    }
+    for (const k of ['__proto__', 'constructor', 'toString', P]) if (a.progress(k) !== null) bad.push(`progress(${k})`);
+    return bad;
+  };
+  if (run(3)) {
+    const o = await open();
+    await load(o, BASE);
+    const day = await o.page.evaluate(() => { const t = new Date(), p = n => String(n).padStart(2, '0'); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; });
+    let n = 0;
+    for (const [name, make] of Object.entries(STORAGE)) {
+      n++;
+      await load(o, BASE);
+      const res = await o.page.evaluate(entries => { localStorage.clear(); const failed = []; for (const [k, v] of entries) { try { localStorage.setItem(k, v); } catch (e) { failed.push(k.slice(0, 30)); } } return failed; }, make(day));
+      if (res.length) console.log(`  (${name}: storage refused ${res.join(', ')})`);
+      for (const u of STORAGE_URLS) {
+        await load(o, BASE + u);
+        const s = await check(o, `storage "${name}" at ${u || 'home'}`);
+        if (u === '') { const bad = await o.page.evaluate(apiShape, P); ok(bad.length === 0, `storage "${name}": api returns sane types ${JSON.stringify(bad).slice(0, 120)}`); }
+        void s;
+      }
+    }
+    await o.ctx.close();
+    // storage that throws or misbehaves
+    const BROKEN = {
+      'getItem throws': () => { Storage.prototype.getItem = () => { throw new Error('blocked'); }; Storage.prototype.setItem = () => { throw new Error('blocked'); }; },
+      'localStorage itself throws': () => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); },
+      'getItem returns objects': () => { Storage.prototype.getItem = () => ({ toString() { window.__pwned = 1; return '<img src=x onerror=window.__pwned=1>'; }, v: 1, i: 5 }); },
+    };
+    for (const [name, init] of Object.entries(BROKEN)) {
+      n++;
+      const b = await open({ init });
+      for (const u of ['', '#/learn/geometry/1']) { await load(b, BASE + u); await check(b, `storage "${name}" at ${u || 'home'}`); }
+      await b.ctx.close();
+    }
+    console.log(`  ${n} corrupted storage states, each at ${STORAGE_URLS.length} views (broken-storage states at 2)`);
+  }
+
+  /* ================= 4. poisoned course data and thumbnails ================= */
+  if (run(4)) {
+    console.log('\n== 4. payloads in every course string (titles, covers, quotes, toasts) and thumbnail');
+    const C = JSON.parse(JSON.stringify(COURSE));
+    let k = 0;
+    const pl = () => PAYLOADS[k++ % PAYLOADS.length];
+    for (const ch of C.chapters) {
+      ch.title = `${ch.title} ${pl()}`;
+      for (const l of ch.lessons) { l.title = `${pl()} ${l.title}`; l.quote = { text: pl(), who: pl() }; l.hook = pl(); }
+    }
+    // lessons whose folder names try to leave the site, or break out of an attribute
+    C.chapters[1].lessons.push(
+      { dir: '//evil.example/x', n: 7, title: 'off-site ' + P, beats: 5, status: 'ready', guide: true, quote: { text: P, who: P } },
+      { dir: '"><img src=x onerror=window.__pwned=1>', n: 8, title: P, beats: 3, status: 'ready', guide: true, quote: null },
+      { dir: 'javascript:window.__pwned=1', n: 9, title: P, beats: 3, status: 'ready', guide: true, quote: null },
+      { dir: '__proto__', n: 10, title: P, beats: 3, status: 'ready', guide: true, quote: null },
+    );
+    const readyDirs = LESSONS.filter(l => l.status === 'ready').map(l => l.dir);
+    const T = JSON.parse(fs.readFileSync(path.join(DIST, 'thumbs.js'), 'utf8').replace(/^window\.THUMBS = /, '').replace(/;\s*$/, ''));
+    const evilThumbs = ['javascript:window.__pwned=1', 'x" onerror="window.__pwned=1', 'https://evil.example/t.png', 'data:image/svg+xml,<svg onload=window.__pwned=1>', 'data:text/html,<script>window.__pwned=1</script>', '//evil.example/t.png'];
+    readyDirs.slice(0, evilThumbs.length).forEach((d, i) => { T[d] = evilThumbs[i]; });
+    T['//evil.example/x'] = 'https://evil.example/t.png';
+    const courseJs = `window.COURSE = ${JSON.stringify(C)};\n`;
+    const thumbsJs = `window.THUMBS = ${JSON.stringify(T).replace(/^\{/, '{"__proto__":"javascript:window.__pwned=1","constructor":"javascript:window.__pwned=1",')};\n`;
+    const routes = async ctx => {
+      await ctx.route(/\/course\.js$/, r => r.fulfill({ contentType: 'application/javascript', body: courseJs }));
+      await ctx.route(/\/thumbs\.js$/, r => r.fulfill({ contentType: 'application/javascript', body: thumbsJs }));
+      await ctx.route(/\/learn\/[^#]*\/(\?.*)?$|guide\.html/, r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title><p>stub</p>' }));
+    };
+    const o = await open({ routes, init: () => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lesson-mode', 'teach'); } } catch (e) {} } });
+    await load(o, BASE);
+    await check(o, 'poisoned data: home');
+    await load(o, BASE + '#/learn');
+    // every course point: Geometry zooms, the others say "coming soon" (a toast) and show their covers line
+    const nPts = await o.page.locator('.zm-pt').count();
+    for (let i = nPts - 1; i >= 0; i--) {
+      if (i === 1) continue;
+      await o.page.locator('.zm-pt').nth(i).dispatchEvent('click'); await settle(o, 500);
+    }
+    await check(o, 'poisoned data: learn line, every course panel and toast');
+    for (const ch of C.chapters) {
+      if (typeof ch.n !== 'number') continue;
+      await o.page.evaluate(n => window.__site.app.go({ view: 'course', course: 'geometry', chapter: n }, null, { transition: 'through' }), ch.n);
+      await settle(o, 600);
+      await check(o, `poisoned data: course panel for chapter ${ch.n}`, { expect: { view: 'course' } });
+    }
+    for (const ch of C.chapters) {
+      if (typeof ch.n !== 'number') continue;
+      await load(o, `${BASE}#/learn/geometry/${ch.n}`);
+      const pts = await o.page.locator('.zm-pt').count();
+      // select each lesson (a click on the one already selected would open it)
+      for (let i = 0; i < pts; i++) {
+        const pt = o.page.locator('.zm-pt').nth(i);
+        if (await pt.getAttribute('aria-pressed') === 'true') continue;
+        await pt.dispatchEvent('click'); await settle(o, 450);
+      }
+      await check(o, `poisoned data: chapter ${ch.n}, every lesson panel, quote and toast`, { expect: { view: 'chapter', chapter: ch.n } });
+    }
+    const shown = await o.page.evaluate(p => document.body.innerText.includes(p) || [...document.querySelectorAll('*')].some(e => (e.getAttribute('aria-label') || '').includes(p)), P);
+    ok(shown, 'payload titles are shown as text (escaped, not dropped)');
+
+    // lessons with off-site folder names: clicking them must not navigate anywhere
+    await load(o, `${BASE}#/learn/geometry/1`);
+    const before = o.navs.length;
+    const evilPts = await o.page.locator('.zm-pt').count();
+    const EVIL = C.chapters[1].lessons.slice(-4).map(l => l.dir);
+    const pt = i => o.page.locator('.zm-pt').nth(i);
+    const select = async i => { if (await pt(i).getAttribute('aria-pressed') !== 'true') { await pt(i).dispatchEvent('click'); await settle(o, 600); } };
+    for (const [k, i] of [evilPts - 4, evilPts - 3, evilPts - 2, evilPts - 1].entries()) {
+      // the panel of the malformed lesson: its Guide, then its open button (the view then redraws)
+      await select(i);
+      const g = o.page.locator('.zm-panel .zm-guide');
+      ok(await g.count() === 1 && await g.getAttribute('data-guide') === EVIL[k], `malformed folder ${JSON.stringify(EVIL[k])}: its panel is shown`);
+      await g.dispatchEvent('click'); await settle(o, 400);
+      await o.page.locator('.zm-panel .zm-ol').dispatchEvent('click'); await settle(o, 800);
+      // and a second click on its point, which opens it
+      await select(i);
+      await pt(i).dispatchEvent('click'); await settle(o, 800);
+    }
+    ok(o.navs.length === before, `no navigation for off-site or malformed lesson folders (${o.navs.slice(before).join(', ')})`);
+    ok(o.page.url().startsWith(BASE), 'still on the site');
+    ok(o.ctx.pages().length === 1, `no guide tab opened for a malformed folder (${o.ctx.pages().length} pages)`);
+    await check(o, 'poisoned data: malformed lesson folders clicked');
+    await o.ctx.close();
+  }
+
+  /* ================= 5. navigation: lesson links, the guide tab ================= */
+  if (run(5) || run(6)) {
+    console.log('\n== 5. navigation (full motion)');
+    const routes = async ctx => {
+      await ctx.route(/\/learn\/[^#]*\/(\?.*)?$/, r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>lesson stub</title><p>lesson</p>' }));
+      await ctx.route(/guide\.html/, r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>guide stub</title><p>guide</p>' }));
+    };
+    const o = await open({ reduced: false, routes, init: () => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lesson-mode', '<img src=x onerror=window.__pwned=1>'); } } catch (e) {} } });
+    await load(o, `${BASE}#/learn/geometry/1`);
+    await settle(o, 3000);
+    await check(o, 'motion: chapter 1 with a payload lesson-mode');
+    // a lesson opens at learn/<folder>/?mode=learn|teach on this site, whatever lesson-mode holds
+    await o.page.locator('.zm-panel .zm-ol').first().click();
+    await o.page.waitForURL(/\/learn\/[^#]+\/\?mode=/, { timeout: TIMEOUT }).catch(() => {});
+    await o.page.waitForLoadState('load');
+    const lessonUrl = o.page.url();
+    ok(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}learn/[a-z0-9-]+/\\?mode=(learn|teach)$`).test(lessonUrl), `lesson link stays on the site with a fixed mode (${lessonUrl})`);
+    ok(o.navs.every(u => u.startsWith(BASE)), 'every navigation is same-origin');
+    // back: the home comes back without the zero matrix
+    await o.page.goBack({ waitUntil: 'load' });
+    await settle(o, 4500);
+    await baseline(o);
+    await check(o, 'motion: back from a lesson (bfcache or reload)', { expect: { view: 'chapter', chapter: 1 } });
+
+    // the guide opens in a new tab with no opener and no referrer
+    await o.page.evaluate(() => localStorage.setItem('lesson-mode', 'teach'));
+    await load(o, `${BASE}#/learn/geometry/1`);
+    await settle(o, 3000);
+    const [popup] = await Promise.all([o.ctx.waitForEvent('page'), o.page.locator('.zm-panel .zm-guide').first().click()]);
+    await popup.waitForLoadState('load');
+    const pi = await popup.evaluate(() => ({ opener: window.opener, ref: document.referrer, url: location.href }));
+    ok(pi.opener === null, 'guide tab has no window.opener');
+    ok(pi.ref === '', `guide tab gets no referrer (${pi.ref})`);
+    ok(/\/learn\/[a-z0-9-]+\/guide\.html$/.test(pi.url) && pi.url.startsWith(BASE), `guide tab is the lesson's own guide (${pi.url})`);
+    await popup.close();
+    await settle(o, 500);
+    await check(o, 'motion: after opening the guide');
+
+    /* ================= 6. the zero-matrix overlay never stays ================= */
+    console.log('\n== 6. the zero-matrix overlay (full motion)');
+    const overlayAfter = async (tag, how, waitMs) => {
+      await load(o, `${BASE}#/learn/geometry/1`);
+      await settle(o, 3000);
+      await o.page.evaluate(how => {
+        const impl = {
+          throws: () => { throw new Error('boom'); },
+          rejects: () => Promise.reject(new Error('boom')),
+          hangs: () => new Promise(() => {}),
+          badurl: () => { location.assign('http://[not a url'); },
+        };
+        window.__site.api.open = impl[how];
+      }, how);
+      await o.page.locator('.zm-panel .zm-ol').first().click();
+      await settle(o, 1200);
+      const during = await o.page.evaluate(() => document.querySelectorAll('#stage > svg, #stage svg[data-q-overlay]').length);
+      ok(during === 1, `${tag}: the overlay covers the stage while leaving (${during})`);
+      await settle(o, waitMs);
+      await check(o, `${tag}: overlay gone`, { allowConsole: true, expect: { view: 'chapter', chapter: 1 } });
+      // and the page still works: a second click wipes and uncovers again
+      await o.page.evaluate(() => { window.__site.api.open = () => Promise.resolve(); });
+      await o.page.locator('.zm-panel .zm-ol').first().click();
+      await settle(o, 6000);
+      await check(o, `${tag}: still usable afterwards`, { allowConsole: true });
+    };
+    await overlayAfter('open() throws', 'throws', 5000);
+    await overlayAfter('open() rejects', 'rejects', 5000);
+    await overlayAfter('open() never settles', 'hangs', 16000);
+    await overlayAfter('navigation to a bad URL throws', 'badurl', 5000);
+    await o.ctx.close();
+  }
+} catch (e) {
+  fails.push(`harness: ${e.stack || e.message}`);
+  console.log(`  FAIL harness: ${e.stack || e.message}`);
+} finally {
+  await browser.close();
+  server.kill();
+}
+
+console.log(`\n${passes} checks passed, ${fails.length} failed`);
+if (fails.length) { console.log(fails.map(f => `  - ${f}`).join('\n')); process.exit(1); }

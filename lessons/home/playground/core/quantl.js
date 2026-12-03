@@ -9,6 +9,15 @@
    Plain script; exposes window.QuantL. */
 (() => {
   const BLUE = '#58C4DD', GREY = '#888888', WHITE = '#ffffff';
+  /** Text for HTML: every layout builds markup with template strings, so any value that is not a
+      fixed literal goes through this (or into textContent). Safe in element content and in
+      double- or single-quoted attributes. */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /** A finite number, else `d`; optionally clamped to [lo, hi]. For numbers written into markup. */
+  const num = (v, d = 0, lo = -Infinity, hi = Infinity) => { const n = typeof v === 'number' ? v : Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+  /** A colour safe to write into an attribute: a #hex colour, else `d`. */
+  const hexColor = (c, d = GREY) => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : d);
+  const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- timing ---------------- */
@@ -18,14 +27,18 @@
   const EASE = 'cubic-bezier(.65,0,.35,1)'; // the game's CSS easing, close to smooth()
   /** Run fn(alpha) every frame for dur seconds after delay seconds. Resolves at the end. */
   function tween(dur, fn, { delay = 0, rate = smooth } = {}) {
-    return new Promise(res => {
+    // a frame that throws rejects the tween (rather than leaving it pending forever, and with it
+    // the transition that waits on it, the app's busy flag and any overlay)
+    return new Promise((res, rej) => {
       const t0 = performance.now() + delay * 1000;
-      fn(rate(0));
+      try { fn(rate(0)); } catch (e) { rej(e); return; }
       const step = now => {
-        const t = (now - t0) / (dur * 1000);
-        if (t < 0) return requestAnimationFrame(step);
-        fn(rate(Math.min(1, t)));
-        if (t >= 1) res(); else requestAnimationFrame(step);
+        try {
+          const t = (now - t0) / (dur * 1000);
+          if (t < 0) { requestAnimationFrame(step); return; }
+          fn(rate(Math.min(1, t)));
+          if (t >= 1) res(); else requestAnimationFrame(step);
+        } catch (e) { rej(e); }
       };
       requestAnimationFrame(step);
     });
@@ -229,7 +242,7 @@
     const r = stage.getBoundingClientRect();
     const k = r.width / (stage.offsetWidth || r.width) || 1;
     const W = stage.clientWidth || r.width / k, H = stage.clientHeight || r.height / k;
-    const s = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+    const s = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true', 'data-q-overlay': '' });
     s.style.cssText = 'position:absolute;left:0;top:0;z-index:50;pointer-events:all;overflow:visible';
     const host = stage;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -237,6 +250,12 @@
     host.appendChild(s);
     const rel = (rr) => ({ x0: (rr.left - r.left) / k, x1: (rr.right - r.left) / k, y0: (rr.top - r.top) / k, y1: (rr.bottom - r.top) / k });
     return { svg: s, W, H, rel };
+  }
+  /** Take away every overlay left on `stage` (a transition that failed or never finished) and
+      show again any rule an overlay had hidden, so nothing is left blocking clicks. */
+  function clearOverlays(stage) {
+    for (const s of stage.querySelectorAll(':scope > svg[data-q-overlay]')) s.remove();
+    for (const r of stage.querySelectorAll('[data-rule]')) if (r.style.visibility === 'hidden') r.style.visibility = '';
   }
   /** Where a click's rule sits: the element's [data-rule] if it has one, else its bottom edge. */
   function ruleRect(el) {
@@ -258,9 +277,13 @@
    * Resolves { uncover() } once covered: swap the content (or navigate away), then call
    * uncover() to fade the zeros out.
    */
-  async function matrixOut(stage, from, { fadeTargets = null } = {}) {
+  async function matrixOut(stage, from, opts = {}) {
     if (reduced()) return { uncover: async () => {} };
     const ov = overlay(stage);
+    try { return await matrixCover(stage, from, ov, opts); }
+    catch (e) { ov.svg.remove(); clearOverlays(stage); throw e; }
+  }
+  async function matrixCover(stage, from, ov, { fadeTargets = null } = {}) {
     const { svg, W, H } = ov;
     const rr = from ? ruleRect(from) : null;
     let rx0, rx1, ry;
@@ -371,15 +394,19 @@
     const all = [...moves.map(m => ({ z: m.z, p: m.to })), ...fresh];
     return {
       async uncover() {
-        await wait(0.2);
-        for (const f of fades) f.cancel();
-        for (const a of all) { a.z.style.transformBox = 'fill-box'; a.z.style.transformOrigin = 'center'; }
-        await Promise.all([
-          ...all.map(a => { const o0 = parseFloat(a.z.style.opacity) || 1; return tween(0.3, t => { a.z.style.opacity = String(o0 * (1 - t)); a.z.style.transform = `scale(${1 - 0.5 * t})`; }, { delay: 0.35 * dist(a.p) / dmax }); }),
-          tween(0.55, t => { leftPl.style.opacity = rightPl.style.opacity = String(1 - t); }),
-        ]);
-        svg.remove();
-        if (rr?.el) rr.el.style.visibility = '';
+        try {
+          await wait(0.2);
+          for (const f of fades) f.cancel();
+          for (const a of all) { a.z.style.transformBox = 'fill-box'; a.z.style.transformOrigin = 'center'; }
+          await Promise.all([
+            ...all.map(a => { const o0 = parseFloat(a.z.style.opacity) || 1; return tween(0.3, t => { a.z.style.opacity = String(o0 * (1 - t)); a.z.style.transform = `scale(${1 - 0.5 * t})`; }, { delay: 0.35 * dist(a.p) / dmax }); }),
+            tween(0.55, t => { leftPl.style.opacity = rightPl.style.opacity = String(1 - t); }),
+          ]);
+        } finally {
+          for (const f of fades) f.cancel();
+          svg.remove();
+          if (rr?.el) rr.el.style.visibility = '';
+        }
       },
     };
   }
@@ -407,14 +434,17 @@
     newView.style.visibility = '';
     if (toRuleEl) toRuleEl.style.visibility = 'hidden';
     const entering = enter(newView, { at: 0.25 });
-    if (fr && to) {
-      await tween(0.7, a => {
-        line.setAttribute('x1', fr.x0 + (to.x0 - fr.x0) * a); line.setAttribute('x2', fr.x1 + (to.x1 - fr.x1) * a);
-        const y = fr.y0 + (to.y0 - fr.y0) * a; line.setAttribute('y1', y); line.setAttribute('y2', y);
-      });
-    } else if (fr) await tween(0.4, a => { line.style.opacity = String(1 - a); });
-    if (toRuleEl) toRuleEl.style.visibility = '';
-    ov.svg.remove();
+    try {
+      if (fr && to) {
+        await tween(0.7, a => {
+          line.setAttribute('x1', fr.x0 + (to.x0 - fr.x0) * a); line.setAttribute('x2', fr.x1 + (to.x1 - fr.x1) * a);
+          const y = fr.y0 + (to.y0 - fr.y0) * a; line.setAttribute('y1', y); line.setAttribute('y2', y);
+        });
+      } else if (fr) await tween(0.4, a => { line.style.opacity = String(1 - a); });
+    } finally {
+      if (toRuleEl) toRuleEl.style.visibility = '';
+      ov.svg.remove();
+    }
     await entering;
   }
 
@@ -456,27 +486,31 @@
     // exponential interpolation of scale reads as a steady camera move
     const sc = (s0, s1, t) => s0 * Math.pow(s1 / s0, t);
     const entering = enter(newView, { at: mode === 'through' ? dur * 0.75 : dur * 0.45 });
-    if (mode === 'through') {
-      const S = 0.5;
-      await tween(dur * 1.3, a => {
-        const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.3, 1));
-        oldView.style.transform = `scale(${sc(1, S, t1)})`;
-        oldView.style.opacity = String(1 - t1);
-        newView.style.transform = `scale(${sc(S, 1, t2)})`;
-        newView.style.opacity = String(t2);
-      }, { rate: t => t });
-    } else {
-      const [o1, n0] = mode === 'in' ? [K, 1 / K] : [1 / K, K];
-      await tween(dur, a => {
-        const t = ease(a);
-        oldView.style.transform = `scale(${sc(1, o1, t)})`;
-        newView.style.transform = `scale(${sc(n0, 1, t)})`;
-        oldView.style.opacity = String(1 - seg(t, 0.15, 0.7));
-        newView.style.opacity = String(seg(t, 0.3, 0.85));
-      }, { rate: t => t });
+    try {
+      if (mode === 'through') {
+        const S = 0.5;
+        await tween(dur * 1.3, a => {
+          const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.3, 1));
+          oldView.style.transform = `scale(${sc(1, S, t1)})`;
+          oldView.style.opacity = String(1 - t1);
+          newView.style.transform = `scale(${sc(S, 1, t2)})`;
+          newView.style.opacity = String(t2);
+        }, { rate: t => t });
+      } else {
+        const [o1, n0] = mode === 'in' ? [K, 1 / K] : [1 / K, K];
+        await tween(dur, a => {
+          const t = ease(a);
+          oldView.style.transform = `scale(${sc(1, o1, t)})`;
+          newView.style.transform = `scale(${sc(n0, 1, t)})`;
+          oldView.style.opacity = String(1 - seg(t, 0.15, 0.7));
+          newView.style.opacity = String(seg(t, 0.3, 0.85));
+        }, { rate: t => t });
+      }
+    } finally {
+      // even if a frame failed: the old view goes, the new one is left in place and visible
+      oldView.remove();
+      unpin(newView);
     }
-    oldView.remove();
-    unpin(newView);
     await entering;
   }
 
@@ -501,13 +535,14 @@
   function glyph(id, { ready = true, size = 120 } = {}) {
     const ink = ready ? WHITE : '#5a5a5a', key = ready ? BLUE : '#707070', aux = ready ? '#888888' : '#3c3c3c';
     // colour by class, written as attributes so several glyphs on a page don't share one style
-    const body = (GLYPHS[id] || '').replace(/<(path|circle)([^>]*?)\/>/g, (m, tag, attrs) => {
+    const body = (own(GLYPHS, id) ? GLYPHS[id] : '').replace(/<(path|circle)([^>]*?)\/>/g, (m, tag, attrs) => {
       const cls = (attrs.match(/class="(\w+)"/) || [])[1];
       const col = cls === 'key' ? key : cls ? aux : ink;
       const w = cls === 'key' ? 3 : cls ? 1.4 : 2.2;
       const fill = tag === 'circle' && !cls ? col : 'none';
       return `<${tag}${attrs} stroke="${col}" stroke-width="${w}" fill="${fill}"/>`;
     });
+    size = num(size, 120, 1, 2000);
     return `<svg class="q-glyph" viewBox="0 0 120 80" width="${size}" height="${size * 2 / 3}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   }
 
@@ -536,7 +571,7 @@
       if (fin) done++; else if (p && p.i > 0) { started++; if (!next) next = l; }
     }
     if (!next) next = course.lessons.find(l => l.status === 'ready' && !(api.progress(l.dir) && api.progress(l.dir).i >= api.progress(l.dir).beats)) || course.lessons[0];
-    return { done, started, total, next, nextProgress: api.progress(next.dir) };
+    return { done, started, total, next, nextProgress: next ? api.progress(next.dir) : null };
   }
   /** Lesson label in the course's numbering: "Introduction", "1.4", "3.6". */
   function lessonNo(course, l) {
@@ -546,13 +581,24 @@
 
   /* ---------------- rings (today's game) ---------------- */
   /** Six round rings as SVG, like the game's home: grey when unplayed, an arc for the score. */
+  /** Today's six rounds, whatever `game.rounds` holds: each null or {score in [0, 100], color}. */
+  function roundsOf(game) {
+    const raw = game && Array.isArray(game.rounds) ? game.rounds : [];
+    return Array.from({ length: 6 }, (_, i) => {
+      const rd = raw[i];
+      if (!rd || typeof rd !== 'object') return null;
+      const score = num(rd.score, NaN, 0, 100);
+      return Number.isFinite(score) ? { score, color: hexColor(rd.color) } : null;
+    });
+  }
   function rings(game, { size = 34, gap = 10, numbers = true } = {}) {
+    size = num(size, 34, 4, 400); gap = num(gap, 10, 0, 400);
     const r = size / 2 - 2, W = 6 * size + 5 * gap;
     let s = `<svg class="q-rings" viewBox="0 0 ${W} ${size}" width="${W}" height="${size}" role="img" aria-label="Today's rounds">`;
-    game.rounds.forEach((rd, i) => {
+    roundsOf(game).forEach((rd, i) => {
       const cx = size / 2 + i * (size + gap), cy = size / 2;
       const col = rd ? rd.color : GREY;
-      const sc = rd ? Math.min(100, rd.score) : 0;
+      const sc = rd ? rd.score : 0;
       s += `<g data-in="create"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity="${rd && sc > 0 ? 0.4 : 1}"/>`;
       if (rd && sc > 0) {
         const a0 = -Math.PI / 2, a1 = a0 + 2 * Math.PI * sc / 100 - (sc >= 100 ? 0.0001 : 0);
@@ -564,7 +610,8 @@
     });
     return s + '</svg>';
   }
-  const playLabel = g => g.status === 'new' ? "Play today's game" : g.status === 'done' ? "See today's results" : `Continue · ${g.rounds.filter(Boolean).length} of 6 played`;
+  const playLabel = g => g && g.status === 'done' ? "See today's results"
+    : g && g.status === 'partial' ? `Continue · ${roundsOf(g).filter(Boolean).length} of 6 played` : "Play today's game";
 
   /* ---------------- the app shell ---------------- */
   /**
@@ -578,6 +625,7 @@
    *   ctx.wordmark(canvas, opts)  start the Fourier wordmark; stopped automatically on view change
    *   ctx.route                   the current route
    */
+  const EXIT_WAIT = 12, EXIT_DOG = 30;
   function mountApp(root, layout, api, { initial = { view: 'home' }, onRoute, layoutClass = '' } = {}) {
     root.classList.add('q-app');
     if (layoutClass) root.classList.add(layoutClass);
@@ -594,7 +642,7 @@
       const el = document.createElement('div');
       el.className = 'q-view q-view-' + route.view;
       root.appendChild(el);
-      const fn = layout.views[route.view] || layout.views.home;
+      const fn = (own(layout.views, route.view) && layout.views[route.view]) || layout.views.home;
       const out = fn(el, makeCtx(route), route);
       return { el, cleanup: typeof out === 'function' ? out : null };
     }
@@ -630,22 +678,33 @@
         current = next; cleanup = next.cleanup;
         root.scrollTop = 0;
         onRoute?.(route);
-      } finally { busy = false; }
+      } finally { clearOverlays(root); busy = false; }
     }
+    /**
+     * Cover the stage with the zero matrix, run then() (which navigates away or opens something),
+     * and uncover. The cover blocks clicks, so it must never stay: then() gets at most EXIT_WAIT
+     * seconds, any failure still uncovers, and a watchdog clears whatever is left after
+     * EXIT_DOG seconds (rAF-driven tweens stall in a background tab).
+     */
     async function exitVia(fromEl, then) {
       if (busy) return; busy = true;
+      const dog = setTimeout(() => clearOverlays(root), EXIT_DOG * 1000);
+      let cover = null;
       try {
-        const cover = await matrixOut(root, fromEl);
-        await then();
+        try {
+          cover = await matrixOut(root, fromEl);
+          await Promise.race([Promise.resolve().then(then), wait(EXIT_WAIT)]);
+        } catch (e) { console.error(e); }
         // playground: we stay on the page, so redraw this view fresh under the zeros
         const route = current.route;
         stopPlayers(); cleanup?.(); current.el.remove();
         const next = render(route); next.route = route;
         current = next; cleanup = next.cleanup;
-        const uncovering = cover.uncover();
+        const uncovering = cover ? cover.uncover() : Promise.resolve();
         await wait(0.25);
         await Promise.all([uncovering, enter(current.el)]);
-      } finally { busy = false; }
+      } catch (e) { console.error(e); }
+      finally { clearTimeout(dog); clearOverlays(root); busy = false; }
     }
     function lesson(dir, fromEl) { return exitVia(fromEl, () => api.open(dir)); }
     function play(which, fromEl) { return exitVia(fromEl, () => api.playGame(which)); }
@@ -659,9 +718,9 @@
   }
 
   window.QuantL = {
-    BLUE, GREY, EASE, smooth, tween, wait,
+    BLUE, GREY, EASE, smooth, tween, wait, esc, num, hexColor,
     playWordmark, wordAspect,
-    enter, leave, matrixOut, travel, zoom, swap,
+    enter, leave, matrixOut, travel, zoom, swap, clearOverlays,
     glyph, courses, courseProgress, lessonNo, rings, playLabel,
     mountApp,
   };

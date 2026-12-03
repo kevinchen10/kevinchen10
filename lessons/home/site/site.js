@@ -8,13 +8,23 @@
 (() => {
   const stage = document.getElementById('stage');
   const toastEl = document.getElementById('toast');
-  const COURSE = window.COURSE || { chapters: [] };
+  const COURSE = window.COURSE && Array.isArray(window.COURSE.chapters) ? window.COURSE : { chapters: [] };
 
   /* ---------------- small helpers ---------------- */
+  // Everything read from localStorage is untrusted: any script on this origin, an extension or the
+  // user can write anything there. Reads are size-capped, parsed defensively and type-checked by
+  // their callers; nothing read from storage is ever written into the page as markup.
+  const MAX_STORED = 256 * 1024;
+  const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
   const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    get(k) { try { const v = localStorage.getItem(k); return typeof v === 'string' ? v : null; } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } },
-    json(k) { try { return JSON.parse(store.get(k) || 'null'); } catch (e) { return null; } },
+    json(k) {
+      const raw = store.get(k);
+      if (!raw || raw.length > MAX_STORED) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    },
   };
   let toastT = 0;
   function toast(msg) {
@@ -23,9 +33,14 @@
     clearTimeout(toastT);
     toastT = setTimeout(() => toastEl.classList.remove('on'), 2600);
   }
-  const lessons = {};
-  const chapterOf = {};
-  COURSE.chapters.forEach(c => c.lessons.forEach(l => { lessons[l.dir] = l; chapterOf[l.dir] = c.n; }));
+  // lesson folders by name; a null-prototype map, so '__proto__', 'constructor' and the like are
+  // never lessons. A folder name must be a plain slug before it can become part of a URL.
+  const SAFE_DIR = /^[a-z0-9][a-z0-9-]{0,80}$/i;
+  const lessons = Object.create(null);
+  COURSE.chapters.forEach(c => (Array.isArray(c && c.lessons) ? c.lessons : []).forEach(l => {
+    if (l && typeof l.dir === 'string' && SAFE_DIR.test(l.dir)) lessons[l.dir] = l;
+  }));
+  const lessonOf = dir => (typeof dir === 'string' && own(lessons, dir) ? lessons[dir] : null);
 
   /* ---------------- lessons ---------------- */
   // the player's key: 'lesson-v1:' + the title, lower-cased, each run of other characters a '-'
@@ -34,10 +49,10 @@
   /** {i, beats}: i is how many beats have been reached (the player saves the 0-based beat it is on),
       so a lesson is done once its last beat has been reached. null when not started. */
   function progress(dir) {
-    const l = lessons[dir];
-    if (!l || l.status !== 'ready' || !l.beats) return null;
+    const l = lessonOf(dir);
+    if (!l || l.status !== 'ready' || !Number.isInteger(l.beats) || l.beats < 1) return null;
     const saved = store.json(lessonKey(l.title));
-    if (!saved || typeof saved.i !== 'number' || !(saved.i > 0)) return null;
+    if (!isObj(saved) || typeof saved.i !== 'number' || !Number.isFinite(saved.i) || !(saved.i > 0)) return null;
     return { i: Math.min(l.beats, Math.floor(saved.i) + 1), beats: l.beats };
   }
   const mode = () => { const m = store.get('lesson-mode'); return m === 'teach' ? 'teach' : 'learn'; };
@@ -48,7 +63,9 @@
   // that resolves. We navigate away instead, so resolve only if this page comes back from the
   // back/forward cache (or, as a fallback, if the navigation never happened).
   function leaveFor(url) {
-    location.assign(url);
+    // only ever a relative path this file built itself (learn/<slug>/, play/): never a URL from input
+    if (typeof url !== 'string' || !/^(learn|play)\//.test(url)) return Promise.resolve();
+    try { location.assign(url); } catch (e) { return Promise.resolve(); }
     return new Promise(res => {
       let settled = false;
       const done = () => { if (settled) return; settled = true; removeEventListener('pageshow', onShow); res(); };
@@ -60,21 +77,24 @@
 
   /* ---------------- the daily game ---------------- */
   const BANDS = [[95, '#58C4DD', 'Bullseye'], [85, '#83C167', 'A hair off'], [70, '#FFFF00', 'Close'], [26, '#5CD0B3', 'In the area'], [-Infinity, '#888888', 'Way off']];
-  const band = s => BANDS.find(b => s >= b[0]);
+  const band = s => BANDS.find(b => s >= b[0]) || BANDS[BANDS.length - 1];
   const pad2 = n => String(n).padStart(2, '0');
   const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
   const FIRST_DAY = Math.round(Date.UTC(2026, 9, 23) / 864e5); // puzzle No. 1: 23 October 2026
   function game() {
     const today = new Date();
-    const key = `quantl:day:${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
-    const saved = store.json(key);
-    const raw = saved && saved.v === 1 && Array.isArray(saved.rounds) ? saved.rounds : [];
+    const day = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
+    const saved = store.json(`quantl:day:${day}`);
+    // the game's own rules (src/game/storage.ts): version 1, this day, an array of rounds
+    const raw = isObj(saved) && saved.v === 1 && saved.day === day && Array.isArray(saved.rounds) ? saved.rounds : [];
     const rounds = Array.from({ length: 6 }, (_, i) => {
       const r = raw[i];
-      const s = r && Number(r.score);
-      if (!r || !Number.isFinite(s)) return null;
-      const b = band(s);
-      return { score: s, color: b[1], word: b[2] };
+      // a played round holds a number (Number('') would make a stray string a played 0)
+      if (!isObj(r) || typeof r.score !== 'number' || !Number.isFinite(r.score)) return null;
+      const s = r.score;
+      const score = Math.max(0, Math.min(100, s));
+      const b = band(score);
+      return { score, color: b[1], word: b[2] };
     });
     const played = rounds.filter(Boolean).length;
     return {
@@ -87,15 +107,26 @@
   }
 
   /* ---------------- the api ---------------- */
+  // thumbnails: only a lesson's own entry, and only an inline raster image (course-data.mjs writes
+  // JPEG data URLs), so a stray entry can never point an <img> at another URL or scheme
+  function thumbs() {
+    const out = Object.create(null), T = window.THUMBS;
+    if (!isObj(T)) return out;
+    for (const dir of Object.keys(lessons)) {
+      const v = own(T, dir) ? T[dir] : null;
+      if (typeof v === 'string' && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(v)) out[dir] = v;
+    }
+    return out;
+  }
   const api = {
     course: COURSE,
-    thumbs: window.THUMBS || {},
+    thumbs: thumbs(),
     get game() { return game(); }, // read afresh each time a view renders
     progress,
     mode,
     setMode,
     open(dir) {
-      const l = lessons[dir];
+      const l = lessonOf(dir);
       if (!l) return;
       if (l.status !== 'ready') { toast(`“${l.title}” is coming soon`); return; }
       const m = mode();
@@ -104,10 +135,11 @@
       return leaveFor(`learn/${encodeURIComponent(dir)}/?mode=${m}`);
     },
     guide(dir) {
-      const l = lessons[dir];
+      const l = lessonOf(dir);
       if (!l || l.status !== 'ready') return;
       if (l.guide === false) { toast(`“${l.title}” has no teacher’s guide yet`); return; }
-      window.open(`learn/${encodeURIComponent(dir)}/guide.html`, '_blank', 'noopener');
+      // a new tab with no window.opener and no Referer: the guide can't reach or redirect this page
+      window.open(`learn/${encodeURIComponent(dir)}/guide.html`, '_blank', 'noopener,noreferrer');
     },
     playGame(which) {
       return leaveFor(which === 'teasers' ? 'play/?teasers' : which === 'more' ? 'play/?more' : 'play/');
@@ -117,35 +149,42 @@
 
   /* ---------------- routes and URLs ---------------- */
   const DEPTH = { home: 0, learn: 1, course: 2, chapter: 3 };
-  const hasChapter = n => COURSE.chapters.some(c => c.n === n);
+  const hasChapter = n => COURSE.chapters.some(c => c && c.n === n);
+  /** The route for a URL hash. The hash is untrusted input: it is only ever compared with fixed
+      words and a short run of digits, and the result holds nothing copied from it. */
   function parse(hash) {
-    const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
+    // a real route is short: look at the first few segments of the first 200 characters only
+    const parts = String(hash || '').slice(0, 200).replace(/^#\/?/, '').split('/').filter(Boolean).slice(0, 4)
+      .map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     if (parts[0] !== 'learn') return { view: 'home' };
     // only Geometry has lessons; any other course is shown on the Learn line
     if (parts[1] !== 'geometry') return { view: 'learn' };
-    const n = parts[2] === undefined ? NaN : Number(parts[2]);
+    // plain decimal digits only (not '0x1', '1e0', ' 1' or '-0'), and a chapter that exists
+    const n = /^\d{1,3}$/.test(parts[2] || '') ? Number(parts[2]) : NaN;
     if (Number.isInteger(n) && hasChapter(n)) return { view: 'chapter', course: 'geometry', chapter: n };
     return { view: 'course', course: 'geometry' };
   }
+  // only routes that went through parse() or clean() get here, so every part is a fixed word or an integer
   function urlFor(r) {
     const base = location.pathname + location.search;
     if (r.view === 'learn') return base + '#/learn';
-    if (r.view === 'course') return `${base}#/learn/${r.course}`;
-    if (r.view === 'chapter') return `${base}#/learn/${r.course}/${r.chapter}`;
+    if (r.view === 'course') return `${base}#/learn/geometry`;
+    if (r.view === 'chapter' && Number.isInteger(r.chapter)) return `${base}#/learn/geometry/${r.chapter}`;
     return base;
   }
-  const same = (a, b) => a.view === b.view && (a.view !== 'chapter' || a.chapter === b.chapter);
+  const same = (a, b) => isObj(a) && isObj(b) && a.view === b.view && (a.view !== 'chapter' || a.chapter === b.chapter);
   const clean = r => {
-    const out = { view: r.view };
-    if (r.view === 'course' || r.view === 'chapter') out.course = 'geometry';
-    if ((r.view === 'course' || r.view === 'chapter') && Number.isInteger(r.chapter) && hasChapter(r.chapter)) out.chapter = r.chapter;
+    const out = { view: isObj(r) && own(DEPTH, r.view) ? r.view : 'home' };
+    if (out.view === 'course' || out.view === 'chapter') out.course = 'geometry';
+    if ((out.view === 'course' || out.view === 'chapter') && Number.isInteger(r.chapter) && hasChapter(r.chapter)) out.chapter = r.chapter;
+    else if (out.view === 'chapter') out.view = 'course'; // a chapter view needs a real chapter
     return out;
   };
   /** The route for the current URL; the history entry's own route (which may remember the
       chapter a course view had selected) when it agrees with the URL. */
   function routeHere(state) {
     const r = parse(location.hash);
-    const s = state && state.route;
+    const s = isObj(state) ? state.route : null;
     return s && same(s, r) ? clean(s) : r;
   }
 
