@@ -158,6 +158,7 @@ test('coordinate: the ruler rests at 4 and 7 and both sums are on screen', async
   await page.waitForTimeout(2500);
   const t = await stageText(page);
   assert.ok(norm(t).includes('9−6=3') && norm(t).includes('7−4=3'));
+  assert.match(t, /\bcoordinate/);
   assert.match(t, /coordinate/);
   await ctx.close();
 });
@@ -255,13 +256,14 @@ test('your turn: 15 and −15 are 30 apart; the tempting 0 gets its own explanat
   }
 });
 
-test('resolve: back to the dog, the ruler has moved, the card says lip to lip, 3 inches', async () => {
+test('resolve: back to the dog, the ruler has moved, the card says mouth: 3 inches wide', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'resolve'));
   await settle(page);
-  await page.waitForFunction(() => /3 inches/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  await page.waitForFunction(() => /3\sinches/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
   const t = await stageText(page);
-  assert.match(t, /lip to lip/);
+  assert.match(t, /mouth:/);
+  assert.match(t, /3\sinches\s+wide/);
   assert.match(t, /6\s*[−-]\s*3\s*=\s*3/, 'the brace follows the ruler: 6 − 3 = 3');
   await ctx.close();
 });
@@ -271,7 +273,7 @@ test('the teaser draws the balloon words', async () => {
   await goTo(page, await idx(page, 'teaser'));
   await settle(page);
   await page.waitForFunction(() => /opinion/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
-  assert.match(await stageText(page), /I’m best where the answers are a matter of opinion/);
+  assert.match(await stageText(page), /I like answers that are opinions/);
   await ctx.close();
 });
 
@@ -292,4 +294,58 @@ test('the pictures stay on the stage, and no page scrolls sideways, at the lapto
     }
     await ctx.close();
   }
+});
+
+const RED = /#fc6255|rgb\(252, 98, 85\)/i;
+const reds = (page) => page.evaluate((src) => [...document.querySelectorAll('#stage path')].filter((e) => new RegExp(src, 'i').test(e.getAttribute('stroke') || '')).length, RED.source);
+
+test('a wrong pick draws no red cross on how-wide, backwards or mantis, but does on your-turn', async () => {
+  for (const [id, expect] of [['how-wide', 0], ['backwards', 0], ['mantis', 0], ['your-turn', 1]]) {
+    const { ctx, page } = await open(LAPTOP, '?mode=learn');
+    await guessAndReveal(page, id, 'wrong');
+    assert.equal(await reds(page), expect, `${id}: red crosses after a wrong pick`);
+    await ctx.close();
+  }
+});
+
+test('resolve on a phone in teaching mode: her card and the brace label do not overlap', async () => {
+  for (const vp of [PHONE, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const { ctx, page } = await open(vp, '?mode=teach');
+    await goTo(page, await idx(page, 'resolve'));
+    await settle(page);
+    await page.waitForFunction(() => /wide/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+    await page.waitForTimeout(1200);
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => +getComputedStyle(e).opacity > 0.5).map((e) => { const r = e.getBoundingClientRect(); return { s: e.textContent.replace(/\s+/g, ''), l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+    const brace = boxes.find((b) => /6[−-]3=3/.test(b.s));
+    const card = boxes.filter((b) => /mouth:|3inches|wide/.test(b.s));
+    assert.ok(brace && card.length, `brace label and card text found at ${vp.width}: ${JSON.stringify(boxes.map((b) => b.s))}`);
+    for (const c of card) assert.ok(c.r <= brace.l || c.l >= brace.r || c.b <= brace.t || c.t >= brace.b, `${c.s} overlaps the brace label at ${vp.width}`);
+    await ctx.close();
+  }
+});
+
+test('on a phone the hook ruler labels every third inch, and the your-turn line only -15, 0 and 15', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  await goTo(page, await idx(page, 'mouth')); await settle(page); await page.waitForTimeout(600);
+  const nums = async () => (await stageText(page)).split(/\s+/).filter((x) => /^[−-]?\d+$/.test(x));
+  const hook = await nums();
+  for (const n of ['0', '3', '12']) assert.ok(hook.includes(n), `${n} labelled`);
+  for (const n of ['1', '2', '4', '5', '7', '8', '10', '11']) assert.ok(!hook.includes(n), `${n} is not labelled on a phone`);
+  await goTo(page, await idx(page, 'your-turn')); await settle(page); await page.waitForTimeout(800);
+  const yt = await nums();
+  for (const n of ['−15', '0', '15']) assert.ok(yt.includes(n), `${n} labelled`);
+  for (const n of ['−20', '−10', '−5', '5', '10', '20']) assert.ok(!yt.includes(n), `${n} is not labelled`);
+  await ctx.close();
+});
+
+test('postulate uses points A at 4 and B at 7 and ends with AB = |4 - 7| = 3', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'postulate'));
+  await settle(page);
+  await page.waitForFunction(() => /AB=.4/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 30000 });
+  const t = norm(await stageText(page));
+  assert.match(t, /AB=\|4[−-]7\|=3/);
+  const toks = (await stageText(page)).split(/\s+/);
+  assert.ok(toks.includes('A') && toks.includes('B'));
+  await ctx.close();
 });

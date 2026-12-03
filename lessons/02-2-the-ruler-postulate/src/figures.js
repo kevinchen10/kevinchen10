@@ -21,6 +21,7 @@
     return out;
   }
   const circle = (c, r, n = 40) => Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos((i / n) * 2 * Math.PI), c[1] + r * Math.sin((i / n) * 2 * Math.PI)]);
+  const ellipse = (c, rx, ry, n = 28) => Array.from({ length: n }, (_, i) => [c[0] + rx * Math.cos((i / n) * 2 * Math.PI), c[1] + ry * Math.sin((i / n) * 2 * Math.PI)]);
   const ink = (pts, o = {}) => Poly(pts, Object.assign({ stroke: WHITE, width: 2, z: 5 }, o));
   const curve = (pts, o = {}) => ink(smooth(pts, !!o.closed), o);
   const dot = (p, r = 4.5) => new Dot(p, { r, style: { fill: WHITE, stroke: 'none' }, z: 6 });
@@ -51,7 +52,9 @@
       ink([[7.2, 3.65], [7.4, 3.95], [7.5, 3.6], [7.7, 3.95], [7.8, 3.65]], { width: 1.6 }),   // forehead tuft
       dot([6.35, 2.95], 5), dot([8.65, 2.95], 5),                                              // eyes
       ink([[5.9, 3.35], [6.3, 3.45], [6.7, 3.3]], { width: 1.6 }), ink([[8.3, 3.3], [8.7, 3.45], [9.1, 3.35]], { width: 1.6 }), // brows
-      ink([[7.05, 2.25], [7.95, 2.25], [7.5, 1.8]], { closed: true, fill: WHITE, width: 2 }),  // nose
+      curve([[6.5, 0.95], [6.35, 1.7], [6.7, 2.5], [7.5, 2.7], [8.3, 2.5], [8.65, 1.7], [8.5, 0.95]]),   // the muzzle: a rounded snout above the mouth
+      ink(ellipse([7.5, 2.3], 0.4, 0.23), { closed: true, fill: WHITE, width: 2 }),            // a round nose on the snout
+      ink([[7.5, 2.07], [7.5, 1.4]], { width: 1.6 }),                                          // from the nose down to the mouth
       curve([[6, 0], [6.25, 0.8], [7.5, 1.3], [8.75, 0.8], [9, 0]]),                           // the open mouth
       ink([[6.5, 1.0], [6.85, 1.1], [6.7, 0.55]], { closed: true, width: 1.6 }), ink([[8.15, 1.1], [8.5, 1.0], [8.3, 0.55]], { closed: true, width: 1.6 }), // fangs
       curve([[7.0, 0], [7.0, 0.4], [7.5, 0.62], [8.0, 0.4], [8.0, 0]], { width: 1.6 }),         // tongue

@@ -55,7 +55,7 @@
   }
   const HOOK = { x0: -0.9, x1: 12.9, top: 5.6, bot: 0.9, topPx: 0, botPx: 100 };
   // the hook scene is cropped a little on a phone so the dog is as large as it can be
-  const hookSpec = (ctx, ins) => Object.assign({}, HOOK, ctx.narrow ? { x0: -0.3, x1: 12.5 } : {}, { ins });
+  const hookSpec = (ctx, ins) => Object.assign({}, HOOK, ctx.narrow ? { x0: -0.3, x1: 12.5, bot: hookBand(ctx) } : {}, { ins });
   // set or animate the camera for a spec (the spec's own extra insets go to the camera too, so the picture centers in the free part)
   const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: o.pad ?? (ctx.narrow ? 12 : 24) }, extra);
   const camNow = (ctx, o) => ctx.frameNow(fit(ctx, o), camOpts(ctx, o));
@@ -64,8 +64,10 @@
   const rowY = (ctx, k) => ctx.size.h - ctx.insets.bottom - (14 + 27 * k) * ctx.uiScale;
   const rowX = (ctx) => ctx.insets.left + 8;
 
-  const ruler12 = (ctx, id = 'ruler') => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [0, 12], ticks: { every: 1, label: 1, minor: 0.5 }, band: 0.9, id });
-  const options = (ctx, items) => W.options(ctx.scene, items, { markWrong: true, size: ctx.narrow ? 15 : 17 });
+  // a phone shows the hook ruler small, so its band is drawn thicker (a finger can grab it) and it labels every third inch
+  const hookBand = (ctx) => (ctx.narrow ? 1.4 : 0.9);
+  const ruler12 = (ctx, id = 'ruler') => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [0, 12], ticks: ctx.narrow ? { every: 1, label: 3, minor: 0 } : { every: 1, label: 1, minor: 0.5 }, band: hookBand(ctx), id });
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ markWrong: false, size: ctx.narrow ? 15 : 17 }, o));
 
   // a number line with no art: white line, ticks every unit, named points
   const flashBars = async (ctx, nl, cs, step = 1) => {
@@ -81,7 +83,7 @@
 
   // ---------------------------------------------------------------- 2 mouth
   beat('mouth', {
-    learn: 'Homework: measure something with a ruler. A girl measures her dog’s mouth. One lip is on the 6, the other on the 9.',
+    learn: 'Her homework needs a ruler, so a girl holds one to her dog’s open mouth. Its lips line up with the 6 and the 9.',
     teach: 'Measuring a dog’s mouth.',
     ask: 'What should she write down for the size of the mouth?',
     answer: 'Its width. The two numbers alone don’t say it; the next step finds it.',
@@ -122,10 +124,10 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'three' });
     ctx.say(g === 'three'
-      ? '3 inches: from 6 to 9 is three inch-marks. The 9 only says where one lip is, not how far apart they are.'
-      : '3 inches: from 6 to 9 is three inch-marks. 9 only says where one lip sits; 15 adds the two positions.', 'From 6 to 9.');
+      ? '3 inches: from 6 to 9 is three one-inch gaps. The 9 only says where one lip is, not how far apart they are.'
+      : '3 inches: from 6 to 9 is three one-inch gaps. 9 only says where one lip sits; 15 adds the two positions.', 'From 6 to 9.');
     await ctx.play(w.reveal('three'));
-    S.brace = S.nl.brace(S.A, S.B, { side: 'below', label: (a, b) => `${fmt(b)}-${fmt(a)}=${fmt(b - a)}` });
+    S.brace = S.nl.brace(S.A, S.B, { side: 'below', label: (a, b) => `${co(fmt(b))}-${co(fmt(a))}=${di(fmt(b - a))}` });
     await ctx.play(S.brace.show());
     await flashBars(ctx, S.nl, [6, 7, 8]);
   });
@@ -146,7 +148,7 @@
     if (st.at !== undefined) S.nl.set({ at: st.at });
     const count = dyn(T(`places ${st.places.length} of 3`, [rowX(ctx), rowY(ctx, 0)], { align: 'left' }));
     const [x0, x1] = [-0.3, 12.3];
-    const pulse = Poly([[x0, 0], [x1, 0], [x1, -0.9], [x0, -0.9]], { closed: true, stroke: K.text, width: 3, z: 12 });
+    const pulse = Poly([[x0, 0], [x1, 0], [x1, -hookBand(ctx)], [x0, -hookBand(ctx)]], { closed: true, stroke: K.text, width: 3, z: 12 });
     const first = !st.places.length;
     await ctx.play(FadeIn(count, { runTime: first ? 0.6 : 0.1 }), first ? FadeIn(pulse, { runTime: 0.4 }) : null);
     if (first) await ctx.play(FadeOut(pulse, { runTime: 0.6 }));
@@ -349,18 +351,24 @@
     await wipe(ctx);
     ctx.say();
     const narrow = ctx.narrow, band = narrow ? 1.7 : 0.9; // a phone shows the stretched ruler small, so its band is drawn thicker
-    const r0 = { x0: -0.9, x1: 12.9, bot: band, topPx: 60, botPx: 50 }, r1 = { x0: narrow ? -6 : -8, x1: narrow ? 18 : 20, bot: band, topPx: 60, botPx: 50 };
+    const ye = -(band + 1.0); // the endless ruler hangs under the real one
+    const ticks = { every: 1, label: narrow ? 5 : 1, minor: narrow ? 0 : 0.5 };
+    const r0 = { x0: -0.9, x1: 12.9, bot: band, topPx: 60, botPx: 50 };
+    const r1 = narrow ? { x0: -6, x1: 18, top: 0.4, bot: 2 * band + 1.0, topPx: 30, botPx: 60 } : { x0: -8, x1: 20, top: 0.4, bot: 2 * band + 1.0, topPx: 30, botPx: 50 };
     camNow(ctx, r0);
-    S.nl = NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [0, 12], ticks: { every: 1, label: narrow ? 5 : 1, minor: narrow ? 0 : 0.5 }, band, id: 'real' });
-    await ctx.play(S.nl.show());
+    const real = NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [0, 12], ticks, band, id: 'real' });
+    await ctx.play(real.show());
     const ends = [-0.3, 12.3].map((x) => dyn(Line([x, 0.25], [x, -band - 0.25], { stroke: K.text, width: 4, z: 14 })));
     await ctx.play(FadeIn(ends, { runTime: 0.5 }));
     await ctx.play(Indicate(ends, { scale: 1.3, runTime: 0.9 }));
     await ctx.wait(0.3);
-    await ctx.play(AnimGroup([FadeOut(ends, { runTime: 0.5 }), S.nl.extend([-12, 24], { runTime: 2.4 }), cam(ctx, r1, { runTime: 2.4 })]));
+    // the real ruler stays (dimmed, ends and all) while an endless one grows under it
+    S.nl = NL.line(ctx.scene, { look: 'ruler', y: ye, at: 0, unit: 1, span: [0, 12], ticks, band, id: 'endless-ruler' });
+    await ctx.play(AnimGroup([S.nl.show({ runTime: 1 }), cam(ctx, r1, { runTime: 2.4 }), Transform([...real.mobs, ...ends], { opacity: 0.4 }, { runTime: 1.4 })]));
+    await ctx.play(S.nl.extend([-12, 24], { runTime: 2.4 }));
     await ctx.wait(0.2);
     // the ruler's own line stays put while its band grows, so a long line is drawn across the stage for the band to hang from
-    const long = dyn(Line([-40, 0], [52, 0], { stroke: K.text, width: 2, z: 11, cap: 'butt' }));
+    const long = dyn(Line([-40, ye], [52, ye], { stroke: K.text, width: 2, z: 11, cap: 'butt' }));
     await ctx.play(AnimGroup([Create(long, { runTime: 1.6 }), S.nl.extend([-30, 42], { runTime: 2 })]));
   });
 
@@ -387,27 +395,27 @@
     let y = top;
     const lines = POST.map((s, k) => { const m = T(`${k + 1}.  ${s}`, [ins.left + 10, y + hs[k] / 2], { align: 'left', size: fs, width }); y += hs[k] + gap; return dyn(m); });
     const ex = { top: block + 14 };
-    camNow(ctx, { x0: -7.2, x1: 7.2, topPx: 130, botPx: 80, ins: ex });
-    S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [-6, 6], ticks: { every: 1, label: n ? 2 : 1 }, id: 'endless' });
+    camNow(ctx, { x0: -4.2, x1: 10.2, topPx: 130, botPx: 80, ins: ex });
+    S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [-3, 9], ticks: { every: 1, label: n ? 3 : 1 }, id: 'endless' });
     await ctx.play(S.nl.show({ runTime: 1 }));
     // 1: a point gets one number
     await ctx.play(Write(lines[0], { runTime: 1.2 }));
-    const p = S.nl.point('p', { c: 2 }, { name: '', nameSide: 'below', coord: true, coordColor: K.coord });
+    const p = S.nl.point('p', { c: 4 }, { name: 'A', coord: true, coordColor: K.coord });
     await ctx.play(p.show());
     await ctx.play(Indicate(p.mobs, { scale: 1.4, runTime: 0.8 }));
     // 2: a number gets one point
     await ctx.play(Write(lines[1], { runTime: 1.2 }));
-    const q = S.nl.point('q', { c: -4 }, { name: '', nameSide: 'below', coord: true, coordColor: K.coord });
+    const q = S.nl.point('q', { c: 7 }, { name: 'B', coord: true, coordColor: K.coord });
     await ctx.play(q.show());
     await ctx.play(Indicate(q.mobs, { scale: 1.4, runTime: 0.8 }));
     // 3: two points get one distance
     await ctx.play(Write(lines[2], { runTime: 1.2 }));
     S.bl = { t: 'AB' };
-    S.brace = S.nl.brace(q, p, { side: 'above', gap: 62, label: () => S.bl.t });
+    S.brace = S.nl.brace(p, q, { side: 'above', gap: 62, label: () => S.bl.t });
     await ctx.play(S.brace.show());
     // 4: the distance is the absolute difference
     await ctx.play(Write(lines[3], { runTime: 1.4 }));
-    S.bl.t = `${di('AB')}=\\left|${co(2)}-(${co(-4)})\\right|=${di(6)}`;
+    S.bl.t = `${di('AB')}=\\left|${co(4)}-${co(7)}\\right|=${di(3)}`;
     ctx.scene.requestRender();
     const gen = dyn(under(`${di('AB')}=\\left|${co('a')}-${co('b')}\\right|`, 0, 62 * ui, { size: n ? 20 : 24 }));
     await ctx.play(Write(gen, { runTime: 1.2 }));
@@ -422,9 +430,9 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'n0', text: '0' }, { id: 'n15', text: '15' }, { id: 'n30', text: '30' }]));
+    const w = (S.opts = options(ctx, [{ id: 'n0', text: '0' }, { id: 'n15', text: '15' }, { id: 'n30', text: '30' }], { markWrong: true }));
     camNow(ctx, { x0: -22, x1: 22, topPx: 175, botPx: 60, ins: w.inset() });
-    S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [-20, 20], ticks: { every: 1, label: 5 }, id: 'turn' });
+    S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [-20, 20], ticks: ctx.narrow ? { every: 5, label: [-15, 0, 15] } : { every: 1, label: 5 }, id: 'turn' });
     await ctx.play(S.nl.show());
     S.pa = S.nl.point('P', { c: 15 }, { name: '' });
     S.pb = S.nl.point('Q', { c: -15 }, { name: '' });
@@ -448,10 +456,10 @@
 
   // ---------------------------------------------------------------- 13 resolve
   beat('resolve', {
-    learn: 'Back to the dog. Wherever the ruler sits, the width is the difference of the two numbers: |9 − 6| = 3. Lip to lip, 3 inches.',
+    learn: 'Back to the dog. Wherever the ruler sits, the width is the difference of the two numbers: |6 − 3| = |9 − 6| = 3. She writes: 3 inches wide.',
     teach: 'Back to the dog.',
     ask: 'How should the girl write the width?',
-    answer: 'As a distance: |9 − 6| = 3 inches, the same wherever the ruler is placed.',
+    answer: 'As a distance: |9 − 6| = 3 inches wide, the same wherever the ruler is placed.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -464,25 +472,33 @@
     S.B = S.nl.point('B', { x: 9 }, { name: '', coord: true });
     await ctx.play(LaggedStart(S.art.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.03 }));
     await ctx.play(AnimGroup([S.nl.show(), S.A.show(), S.B.show()]));
-    S.brace = S.nl.brace(S.A, S.B, { side: 'below', label: (a, b) => `${fmt(b)}-${fmt(a)}=${fmt(b - a)}` });
+    S.brace = S.nl.brace(S.A, S.B, { side: 'below', label: (a, b) => `${co(fmt(b))}-${co(fmt(a))}=${di(fmt(b - a))}` });
     await ctx.play(S.brace.show());
     await ctx.play(S.nl.slide(3, { runTime: 2 }));
     await ctx.wait(0.4);
-    // her card, under the left end of the ruler
-    const sc = ctx.scene.cam.s, ui = ctx.uiScale, fs = ctx.narrow ? 16 : 19;
-    const m1 = W.measure('lip to lip:', { size: fs * ui }), w = (m1.w + 26 * ui) / sc, h = (2 * m1.h + 18 * ui) / sc;
-    const x0 = -0.6, y1 = -0.9 - 16 * ui / sc, y0 = y1 - h;
+    // her card: under the left end of the ruler on a laptop, under the brace label on a phone (there the two would meet)
+    const sc = ctx.scene.cam.s, ui = ctx.uiScale, fs = ctx.narrow ? 16 : 19, band = hookBand(ctx);
+    const m1 = W.measure('mouth:', { size: fs * ui }), m2 = W.measure('3 inches wide', { size: fs * ui });
+    const w = (Math.max(m1.w, m2.w) + 34 * ui) / sc, h = (2 * m1.h + 18 * ui) / sc;
+    let x0 = -0.6, y1 = -band - 16 * ui / sc;
+    if (ctx.narrow) {
+      const lh = W.measure('6 − 3 = 3', { size: 18 * ui }).h;
+      y1 = -(band * sc + (32 + 30) * ui + lh / 2 + 24 * ui) / sc; // the brace label's bottom edge, then 24 px of air
+      x0 = 7.5 - w / 2;
+    }
+    const y0 = y1 - h;
     const card = Poly([[x0, y1], [x0 + w, y1], [x0 + w, y0], [x0, y0]], { closed: true, stroke: K.text, width: 2, z: 20 });
     const cx = x0 + w / 2;
-    const t1 = Text('lip to lip:', { at: [cx, y1 - h * 0.3], size: fs, color: K.text, z: 30 });
-    const t2 = Text('3 inches', { at: [cx, y1 - h * 0.72], size: fs, color: K.dist, z: 30 });
+    S.card = card;
+    const t1 = Text('mouth:', { at: [cx, y1 - h * 0.3], size: fs, color: K.text, z: 30 });
+    const t2 = new Label(`${di('\\text{3 inches}')}\\text{ wide}`, { at: [cx, y1 - h * 0.72], size: fs + 1, color: K.text, z: 30 });
     await ctx.play(Create(card, { runTime: 0.7 }));
     await ctx.play(LaggedStart([Write(t1, { runTime: 0.9 }), Write(t2, { runTime: 0.9 })], { lagRatio: 0.6 }));
   });
 
   // ---------------------------------------------------------------- 14 teaser
   beat('teaser', {
-    learn: 'Next: a student who prefers subjects where answers are a matter of opinion. In mathematics, what makes an answer certain?',
+    learn: 'Next: a student who likes answers that are opinions. In mathematics, what makes an answer certain?',
     teach: 'Next: Properties of Equality.',
     ask: 'Can an answer in arithmetic be a matter of opinion?',
     answer: 'No: each step follows from rules everyone accepts. The next lesson lists those rules for equations.',
@@ -493,7 +509,7 @@
     const sc = ctx.scene.cam.s, ui = ctx.uiScale, fs = ctx.narrow ? 15 : 19;
     const folks = [...R.desk(0.8, 8.2), ...R.student(2.8, { hair: 'long' }), ...R.student(6.0, { speaks: true })];
     await ctx.play(LaggedStart(folks.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.05 }));
-    const say = 'I’m best where the answers are a matter of opinion.';
+    const say = 'I like answers that are opinions.';
     const bw = Math.min(8.4 * sc, ctx.size.w - 2 * ctx.insets.left - 20), tm = W.measure(say, { size: fs * ui, width: bw - 26 * ui });
     const wW = (bw) / sc, hW = (tm.h + 22 * ui) / sc, x1 = 12.2, x0 = x1 - wW, y0 = 4.9, y1 = y0 + hW;
     const balloon = Poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.text, width: 2, z: 20 });
