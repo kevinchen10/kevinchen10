@@ -1,0 +1,93 @@
+// Teacher's guide for "Polygons": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A polygon is made by joining n points in order, the last back to the first, with sides that meet only at their endpoints. Polygons are named by their number of sides, have diagonals, are convex or concave, and have a perimeter: the sum of their sides.',
+      time: 'About 12–15 minutes in teaching mode, with a minute or two for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Polygon, vertex and side', beats: ['dots', 'sides', 'polygon'],
+        how: '33 points are joined in order, the last back to the first, and a figure that looks like a rabbit or a duck appears. The class guesses how many sides it has and finds 33, one for each point. Then three points and four points show a triangle and a quadrilateral, and the points are named vertices and the segments sides.' },
+      { name: 'The same points can make different polygons', beats: ['four-points'],
+        how: 'Four points, one of them inside the triangle of the others. The class guesses how many quadrilaterals they make and sees three: the inside point can sit between any two of the outer points.' },
+      { name: 'Sides meet only at their endpoints', beats: ['confess'],
+        how: 'Five points joined around the ring make a pentagon. The same five points joined as a star have sides that cross at five points that are not vertices, so the star is not a polygon.' },
+      { name: 'Names by number of sides; n-gon', beats: ['names', 'resolve'],
+        how: 'A table of names from the triangle to the dodecagon. With n sides a polygon is an n-gon, so the rabbit-duck is a 33-gon.' },
+      { name: 'Diagonals', beats: ['diagonals', 'one-vertex', 'your-turn'],
+        how: 'A diagonal joins two vertices that are not next to each other. The class draws all nine diagonals of a hexagon, finds that the diagonals from one vertex of a pentagon, hexagon and octagon cut it into 3, 4 and 6 triangles, and then finds n − 3 diagonals from one vertex of an n-gon.' },
+      { name: 'Convex and concave', beats: ['convex', 'resolve'],
+        how: 'A hexagon and a quadrilateral with a dent. When the sides are extended into lines, the hexagon always stays on one side of each line, and the dented polygon is cut through. The rabbit-duck is concave.' },
+      { name: 'Perimeter', beats: ['perimeter'],
+        how: 'A pen goes round a hexagon and each side lays flat in a gold bar, so the perimeter is the sum of the sides. A square of side a has perimeter a + a + a + a = 4a.' },
+    ],
+    examples: [
+      { name: 'The rabbit-duck, a 33-gon (hook and resolve)', beats: ['dots', 'rabbit-or-duck', 'sides', 'resolve'],
+        onScreen: '33 white dots, joined one after another until the last closes the loop, then an eye. The long lobes on the left are a duck\'s bill or a rabbit\'s ears.',
+        predict: 'What the figure is, and how many sides it has.',
+        reveal: 'Both animals. 33 sides, one for each point. At the end it is named: a concave 33-gon.' },
+      { name: 'Triangle and quadrilateral', beats: ['polygon'],
+        onScreen: 'The rabbit-duck shrinks to a corner. Points P1, P2, P3 join into a triangle, and P1 to P4 into a quadrilateral. The words vertices, sides and polygon write on.',
+        predict: 'What the points and the segments are called.',
+        reveal: 'Vertices and sides.' },
+      { name: 'Four points, three quadrilaterals', beats: ['four-points'],
+        onScreen: 'Four points M, O, N and K, with K inside the triangle of the others, and four answer boxes. Afterward three small quadrilaterals, MONK, MOKN and MKON, each dented at K.',
+        predict: 'In how many ways the four points can be joined.',
+        reveal: 'Three: K goes between any one of the three pairs of outer points.' },
+      { name: 'Five points: pentagon and star', beats: ['confess'],
+        onScreen: 'Five numbered points in a ring joined round as a pentagon, then the same five joined as a star, with a grey ring and a question mark at each of the five crossings.',
+        predict: 'Whether the star is a polygon.',
+        reveal: 'No: its sides cross at points that are not endpoints.' },
+      { name: 'The hexagon\'s nine diagonals', beats: ['diagonals'],
+        onScreen: 'Hexagon ABCDEF with a counter "diagonals 0". Tapping two vertices that are next to each other is refused with "That\'s a side."; every other pair draws a teal diagonal.',
+        predict: 'How many diagonals there are.',
+        reveal: 'Nine.' },
+      { name: 'Diagonals from one vertex', beats: ['one-vertex', 'your-turn'],
+        onScreen: 'A pentagon (2 diagonals, 3 triangles), a hexagon (3 and 4), then an octagon with a marker for the number of triangles. In the last problem, a convex polygon with n sides and a vertex V, and three answer boxes.',
+        predict: 'The octagon\'s triangles, and the number of diagonals from one vertex of an n-gon.',
+        reveal: 'Six triangles from five diagonals; n − 3 diagonals, forming n − 2 triangles.' },
+      { name: 'The square\'s perimeter', beats: ['perimeter'],
+        onScreen: 'A gold pen travels round the hexagon and its sides lay end to end in a gold bar with a ρ beside it, then the four sides of a square of side a do the same: ρ = a + a + a + a = 4a.',
+        predict: 'What the perimeter of a square with side a is.',
+        reveal: '4a.' },
+    ],
+    mistakes: [
+      { wrong: 'Counting n − 1 diagonals from a vertex.',
+        say: 'Ask which two vertices are next door to V. They are joined to V by sides, not diagonals, and V cannot join itself: n − 3.' },
+      { wrong: 'Thinking four points make only one quadrilateral.',
+        say: 'Move the inside point K between a different pair of the outer points each time and ask whether the polygon changed.' },
+      { wrong: 'Calling the star a polygon.',
+        say: 'Point at the five crossings. In a polygon the sides meet only at their endpoints, and none of these crossings is a vertex.' },
+      { wrong: 'Mixing up convex and concave.',
+        say: 'Concave has a cave in it. Extend each side into a line: a convex polygon stays on one side of every one, and a concave polygon is cut through.' },
+      { wrong: 'Forgetting the closing side when counting sides.',
+        say: 'Each point starts exactly one side, and the last point\'s side goes back to the first: n points, n sides.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'dots': '33 white dots appear one after another. A path draws through them in order, quickening, and the last side closes back to the first dot. An eye appears last.',
+      'rabbit-or-duck': 'The figure stays and two boxes appear, "A rabbit" and "A duck". After the tap the long lobes on the left flash with the words "bill" and "duck", then "ears" and "rabbit".',
+      'sides': 'A number line from 0 to 40 under the figure with a grey marker at 20. After the guess, a blue dot at 33 sits beside the yellow marker, and the numbers 1 to 33 sweep round the figure while a counter ticks up.',
+      'polygon': 'The figure shrinks to a corner. Points P1, P2, P3 join into a triangle, and four points into a quadrilateral. The words vertices and sides write by a dot and a side, then polygon.',
+      'four-points': 'Four points M, O, N and K, with K inside the triangle of the others, and four boxes, 1 to 4. After the tap, three small quadrilaterals MONK, MOKN and MKON draw side by side, each dented at K.',
+      'confess': 'Five numbered points in a ring join round as a pentagon. The same five points join as a star, and each of the five crossings gets a grey ring and a question mark.',
+      'names': 'A table writes on, each name with a small polygon: 3 triangle, 4 quadrilateral, 5 pentagon, 6 hexagon, 8 octagon, 10 decagon, 12 dodecagon, then "n sides: n-gon". The rabbit-duck slides in with "33-gon".',
+      'diagonals': 'Hexagon ABCDEF with the counter "diagonals 0". Each pair of vertices the learner taps joins in teal, unless the two are neighbors.',
+      'convex': 'A hexagon on the left and a quadrilateral with a dent on the right. After the tap, a blue ring marks K, every side extends into a dashed grey line, the two lines that cut through the dented polygon turn white, and "convex" and "concave" write underneath.',
+      'one-vertex': 'A pentagon with two teal diagonals from B and three shaded triangles, then a hexagon from A with three diagonals and four triangles, then an octagon with a marked vertex V and a number line with a grey marker at 3. After the tap, five diagonals and six shaded triangles.',
+      'perimeter': 'A gold dot goes round the hexagon from A; each side peels off and lies in a gold bar, and ρ writes beside it. A square of side a does the same, and "ρ = a + a + a + a = 4a" writes underneath.',
+      'your-turn': 'A convex polygon with a gap of dots on its right side, labeled "n sides", with vertex V marked, and three boxes: n − 1, n − 2, n − 3. After the tap, lines from V go to every other vertex; the two neighbors turn white, the rest teal, and "n − 3 diagonals" writes.',
+      'resolve': 'The rabbit-duck returns, with "33-gon", "33 vertices" and "33 sides" beside it. One side extends into a dashed line that cuts through the figure, and "concave" writes.',
+      'teaser': 'The Earth with a small dish, the Moon with a tiny mirror and a thin beam between them. The beam turns slightly, misses the Moon and runs off the edge of the stage with an arrowhead at its tip.',
+    },
+    background: [
+      'A polygon with n sides has n(n − 3)/2 diagonals in all (a hexagon: 9), and the n − 2 triangles cut by the diagonals from one vertex lead later to the angle sum (n − 2) · 180°. A figure like the star is called a star polygon in some books, but it is not a polygon by this course\'s definition.',
+      'The rabbit-duck first appeared in the German humor magazine Fliegende Blätter in 1892 and was made famous by the psychologist Joseph Jastrow (1899) and later by Wittgenstein. A follow-up for students: invent a polygon with an interesting shape, and give its number of sides and whether it is convex or concave. The opening quote is Euclid\'s own naming of figures by their number of sides.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
