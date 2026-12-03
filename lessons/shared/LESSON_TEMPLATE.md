@@ -106,3 +106,177 @@ node --test --test-timeout=300000 'lessons/shared/test/*.test.mjs'       # when 
 ```
 Viewport names: `laptop125` (1093x530), `laptop150` (1280x630), `phone` (390x844), `phone360` (360x740).
 Screenshots land in `<lessonDir>/shots/<mode>/<vp>/<nn>-<beatId>.png` (nn = step number in the guide); look at them. Run one browser job at a time.
+
+## 10. Widget APIs added for Chapters 1 and 2
+
+All scripts are built into every lesson in this order: widgets, options, connect, proof, logic, numberline, quote, player. Beats must start with `ctx.scene.clear()` when they reuse a widget.
+Every widget below follows the base contract (`draft`, `setDraft`, `on(fn)`, `onChange` owned by the player, `lock()`, `destroy()`, `mobs`), so `ctx.ask(widget, { default })` works.
+Explore widgets (`NL.line().ruler`, `W.connect` with no right answer) call `ctx.poke()` from `w.on(...)`. Frames are square, 1.5 px grey (pick yellow 2.5 px, truth blue); green and red appear only for right and wrong.
+Each API below is the header comment of its source file; the source is authoritative.
+
+### W.options and W.sorter (src/options.js)
+```
+FINAL API
+  W.options(scene, items, opts)
+    items  [{ id, text, tex? }]   text <= 70 characters (plain, or KaTeX when tex is true)
+    opts   { layout: 'auto'|'row'|'column' (auto: row when every box fits on one line and the stage is >= 700 px wide),
+             place: 'bottom'|'top' (bottom = just above the subtitle band), size (font px, 17; 15 narrow),
+             maxBox (px, 300), markWrong (false) }
+    returns the W.choice widget plus
+      show() Anim | reveal(rightId) Anim | hide() Anim | judge() 'right'|'wrong'|undefined (after reveal)
+      rect(id) -> { x, y, w, h } hud px | inset() -> { bottom } or { top } (px band, for ctx.frame insets)
+    on(fn) fires with the picked id. Hit element of each box: data-opt="<id>".
+    Look: square 1.5 px grey frames; the pick is yellow 2.5 px; reveal draws a blue 2.5 px frame just outside the right box;
+    check mark beside a right pick, cross beside a wrong pick only when markWrong.
+
+  W.sorter(scene, cards, bins, opts)
+    cards  [{ id, text, tag?, tex? }]  text <= 130 characters; tag <= 22 characters (the label left in the bin;
+           defaults to text when text is short enough, otherwise a tag is required and the call throws)
+    bins   [{ id, text }] (2 or 3 labeled boxes in a row above the subtitle band) or euler.regions() from LG.euler
+           ([{ id, hit, anchor }]: the diagram's regions are the bins; tags sit at the anchor and stack downward)
+    opts   { size (16; 14 narrow), markWrong (false), counter (true: reveal writes "n of N match") }
+    The next card is dealt face up above the bins; tap a bin (or drag the card onto it) to place it.
+    Tap a placed tag to take that card back (it is dealt again next). draft is undefined until every card is placed,
+    then { [cardId]: binId }.  on(fn) fires on every placement or take-back with the partial map.
+    returns the widget plus show() | reveal(key) | score(key) -> { right, total, wrong } | placed() | inset() -> { bottom }
+    The dealt card always uses a band at the bottom of the stage; Euler bins add nothing more (they live in the figure).
+    DOM: dealt card data-card="<id>"; box bins data-bin="<id>"; placed tags data-tag="<cardId>"; Euler bins are the
+    diagram's own data-region paths (their data-region-anchor points mark where tags go).
+```
+
+### W.connect (src/connect.js)
+```
+FINAL API
+  W.connect(scene, pts, opts)
+    pts   [{ id, p: [x, y] world, label (KaTeX), side?: 'above'|'below'|'left'|'right' (default 'above') }]
+    opts  { draw: 'segment' (default) | 'line' (the whole line through the pair, clipped to `clip`, with arrowheads),
+            clip: [x0, y0, x1, y1] world box (required for 'line'),
+            allow(a, b) -> true, or a reason of at most 30 characters ("That's a side.")  (a, b are point ids, in `pts` order),
+            color ('#ffffff'), width (px, 2), need (joins needed before draft is defined; default: number of allowed pairs),
+            drawDots (default true; false when the lesson drew the dots and labels) }
+    Tap a point: it gets a yellow ring. Tap another: the pair joins (draws on in 0.5 s) and the selection clears.
+    Tap the selected point again: unselect. A pair already joined flashes and does not count again. A pair `allow`
+    refuses flashes grey and dashed for 0.6 s with its reason, and is not joined.
+    returns the widget plus joins() -> [[a, b], ...] (in the order drawn) | count() | allPairs() | undo() | clear() Anim
+    draft is undefined until count() >= need, then joins().  setDraft(pairs) draws exactly those joins at once.
+    on(fn) receives { kind: 'select'|'unselect'|'join'|'repeat'|'refused', a, b, reason, count }.
+    DOM: each point's hit circle (r 22 px x uiScale) has data-pt="<id>", role button, aria-label "point <label>", aria-pressed.
+```
+
+### W.proof (src/proof.js)
+```
+FINAL API
+  W.proof(scene, rows, opts)
+    rows  [{ id, s, r }]: s a statement (KaTeX; \textcolor allowed), r its reason (plain text, <= 60 characters); at most 7 rows
+    opts  { place: 'left'|'right'|'top' (default 'left' on a stage >= 700 px wide, 'top' when narrow),
+            width (px; default 46% of the stage beside a figure, the full width between the side zones on top),
+            size (17; 14 narrow; x uiScale), numbered (true), header (true; never when narrow) }
+    Wide layout: statements white, reasons grey in a second column. Narrow layout: one column, each reason under its
+    statement in grey italic at 0.85 x size.
+    returns
+      show({ from, upTo }) Anim: rows write on one at a time (ids; default first and last)
+      blank(id, part) (instant): cell 's' or 'r' becomes a dashed 1.5 px grey box the size of its text
+      fill(id, part, text, { color }) Anim (default color truth blue) | set(id, part, text, { color }) the same at once
+      flash(id) Anim | mark(id, ok) -> a W.mark glyph beside the row (not yet in the scene) | hide() Anim
+      rowBox(id) -> { x, y, w, h } hud px | inset() -> { left } or { right } beside a figure, { top } on top | mobs
+    DOM: every label of a row carries data-row="<id>" (and data-cell="n|s|r").
+```
+
+### NL (src/numberline.js)
+```
+FINAL API
+  Numbering: coordinate c sits at world point [at + dir * unit * c, y].  NL.map({ at, unit, dir }) -> { x(c), c(wx) }.
+  NL.snap(v, step, [lo, hi]) nearest multiple of step, clamped.  NL.fmt(c) integers plain, up to 3 decimals without
+  trailing zeros, true minus "−", thousands comma (1,164).
+
+  NL.line(scene, opts)
+    opts  { y (0), at (0), unit (1), dir (1 numbers grow right, -1 left), span: [c0, c1] (required),
+            look: 'line' (default) | 'ruler', arrows (true; 'line' only), band (world units, 0.9 * unit; 'ruler'),
+            ticks: { every = 1, label = 1 (step | array of coordinates | 0), minor = 0 },
+            color, numColor ('#888888'), size (16; 13 narrow; x uiScale), z (10), id ('nl') }
+    'line': white 2 px line over the span plus 0.6 unit at each end, arrowheads, 8 px ticks, numbers under the ticks.
+    'ruler': the white line stays fixed; a hollow grey band hangs under it (y down to y - band) carrying ticks (whole
+            units 40% of the band, minor 25%) and numbers. slide, flip, extend and ruler() move the band, never the line.
+    returns line:
+      mobs | x(c) -> world point | c(p) -> coordinate of the foot of p | state() -> { at, unit, dir } | set({ at, dir }) instant
+      show({ runTime }) Anim | hide() Anim | slide(dAt, opts) Anim | flip(pivotC, opts) Anim | extend(span, opts) Anim
+      point(id, where, opts) -> pt   where: { c } (rides the numbering) or { x } (fixed in the world)
+           opts { name (KaTeX, default id, '' none), nameSide ('above'|'below'), color ('#fff'), r (5), coord (false),
+                  coordColor ('#5CD0B3') }   pt: c(), x(), moveTo(c, opts) Anim, show(), hide() Anims, mobs
+      bar(a, b, opts) -> mob   a, b coordinates or pts (followed live); opts { color (required), width (6), lift (0),
+           label (KaTeX | (ca, cb) => KaTeX), labelColor }  bar.grow(opts) Anim, bar.set({ a, b, lift }), bar.moveTo({ a, b, lift }, opts) Anim
+      brace(a, b, opts) -> mob  opts { side ('above'|'below'), color ('#F0AC5F'), label (KaTeX | fn of the two coordinates) }
+           brace.show() Anim, brace.set({ a, b })
+      ruler(opts) -> explore widget ('ruler' look): drag the band sideways. opts { snap (unit), bounds: [atMin, atMax], onRelease(state) }
+           on(fn) fires with state() on every move; lock(); arrow keys move by snap (Shift: 5 x). DOM: band hit path data-ruler="<id>".
+      marker(opts) -> guess widget: opts { id ('m'), range (span), snap (1), start (middle of range; grey until the learner acts),
+           readout (true), fmt (NL.fmt), label (aria-label) }. A tap on the line inside range puts the marker there, dragging moves it,
+           arrows step by snap (Shift 5 x), Home/End jump. draft = the snapped coordinate.
+           reveal(truth, { tol = 0, markWrong = false, label }) Anim: a blue dot at truth with its value in blue; a check mark beside
+           the yellow marker when |draft - truth| <= tol; a cross only with markWrong.  judge() -> 'right'|'wrong'|undefined.
+           DOM: hit band data-track="<id>", handle data-marker="<id>" (role slider, aria-valuenow).
+      region(pad = 0.5) -> world box [x0, y0, x1, y1] | on(fn) fires with state() whenever the numbering moves
+```
+
+### LG (src/logic.js)
+```
+FINAL API
+  Pure: LG.layout(name, ids?) -> { [id]: { c: [x, y], r } } in units of R   (names below; ids are the circle ids, outermost first)
+        LG.anchors(name, ids?) -> { [regionId]: [x, y], out: [x, y] }       (where tags and tokens sit)
+        LG.regionAt(geom, p)  -> id of the smallest circle containing p (ties: the earlier one), 'out' inside the
+                                 diagram's box (|x| <= 1.45, |y| <= 1.2), else null   (p in units of R from the center)
+        LG.score(draft, key)  -> { right, total, wrong: [ids] }
+  LG.euler(scene, { circles: [{ id, label, color, angle? }], layout | geom, center = [0, 0], R = 4, labelSize = 16 })
+    layout 'nested' (ids outer, inner), 'nested3' (c, b, a), 'side' (outer, inner1, inner2), 'same' (first, second), or an explicit
+    geom { [id]: { c, r } } in units of R. Geometry (units of R):
+      nested  outer (0,0) r1; inner (-0.28,-0.18) r0.48; anchors inner (-0.28,-0.18), ring (0.55,0.35), out (1.15,-0.85)
+      nested3 c (0,0) r1; b (-0.2,-0.14) r0.7; a (-0.36,-0.26) r0.36; anchors a (-0.36,-0.26), b (0.2,0.25), c (0.62,0.55), out (1.15,-0.85)
+      side    outer (0,0) r1; inner1 (-0.42,-0.12) r0.36; inner2 (0.42,-0.12) r0.36; anchors inner centers, outer (0,0.62), out
+      same    both (0,0) r1; anchors first (0,0), out
+    returns { show(), morph(layoutOrGeom), moveTo(center), add(circle), remove(id), shade(regionId, color), unshade(regionId),
+              token(id, regionId, { label }), moveToken(id, regionId), ghost(id, regionIds, { label }), regionChoice({ markWrong }),
+              regions(), circle(id), label(id), anchor(regionId), region(), mobs }
+    All but token (returns the Dot mob, already placed), regions, circle, label, anchor, region and regionChoice return Anims.
+    regionChoice: tap the diagram; draft = region id (a yellow dot marks the tap); reveal(rightIds) shades the right regions blue
+    (check mark if the pick is right, cross only with markWrong); judge().
+    DOM: one hit path per region data-region="<id>"; an invisible 2 px data-region-anchor="<id>" point at each anchor.
+  LG.ifThen(scene, { a, b, notA, notB, colors: { a, b }, form, text }, { at, space, width, size = 20, align })
+    phrases may carry *negating words* (drawn white). form: 'if-then' | 'b-if-a' | 'only-if' | 'iff' | 'plain' (text with {a} {b}).
+    returns { show(), converse(), inverse(), contrapositive(), toForm(form), toSymbols(), toWords(), phrase(part), bounds(), askPart({ markWrong }), mobs, state }
+    converse / inverse / contrapositive toggle (swap the halves / negate both / both). state = { form, swapped, negated, symbols }.
+    `at` is the top-center of the sentence (top-left with align 'left'); space 'hud' (default, px) or 'world'.
+    askPart: widget; draft 'a' | 'b'; reveal(rightPart) underlines the right phrase in blue; judge(); DOM data-part="a|b".
+  LG.chain(scene, nodes, opts), LG.truth(scene, at, value, opts), LG.highlight(label, phrase, opts): see their headers below.
+```
+
+### LG.chain, LG.truth, LG.highlight (src/logic.js)
+```
+---------------------------------------------------------------- LG.chain
+  LG.chain(scene, nodes, opts)
+    nodes [{ id, text, color?, tex? }]  text <= 80 chars; text may carry [#hex|colored words] and *white words*
+    opts  { layout: 'auto'|'row'|'snake'|'column' (auto: row if it fits, snake at >= 700 px, column when narrow; a row whose boxes
+            would be under 110 px wide becomes a column),
+            place: 'top'|'bottom'|'center' (top), size (17; 14 narrow), boxed (true), arrows (true) }
+    returns { show({ upTo }), link(), flash(id), relabel({ [id]: { text, tex } }), flip(id, text), strike(id),
+              contradiction(afterId, text), append(node), collapse(firstId, lastId, text), box(id), order(opts), inset(), mobs }
+    All but box, order, inset and mobs return Anims. collapse text may use [1|words] and [2|words] for the first and last node's colors.
+    order({ scramble }) -> widget: nodes start scrambled in a pool; tap a pool node to append it, tap a placed node to return it
+    and every node after it. draft = array of ids once all are placed. reveal(rightOrder) writes the right order in blue if different.
+    A node's text wraps inside its frame. DOM: each node frame data-link="<id>".
+---------------------------------------------------------------- LG.truth
+A statement's truth lamp: true = white filled disc "true"; false = grey hollow ring "false"; null = dashed ring "?". Never green or red.
+  LG.truth(scene, at, value, { space: 'world'|'hud' (world), size (14), label (true) }) -> Dot mob with set(value) -> Anim (cross-fade)
+---------------------------------------------------------------- LG.highlight
+  LG.highlight(label, phrase, { color ('#ffffff'), underline (true; else recolors the words), runTime (0.6) }) -> Anim
+  phrase: a substring of the label's words, or [i, j] indices of its words (inclusive). LG.highlight.clear(label) removes it.
+  Highlights are re-applied when the label is rebuilt (resize, mode switch).
+```
+
+### Geometry helpers (src/geom.js, G.*)
+- `G.collinear(p, q, r, eps = 1e-9)` true when the three points lie on one line.
+- `G.segmentsCross(p1, p2, q1, q2)` true when the closed segments share a point other than a shared endpoint (a T-touch counts).
+- `G.clipLine(p, q, box)` the infinite line through p and q clipped to `[x0, y0, x1, y1]`; `[a, b]` ordered from the p side, or null when it misses the box.
+
+### Checker helper (check.mjs)
+`h.dragSel(fromSel, toSel)` presses at the center of the first element matching `fromSel`, moves in 8 steps to the center of the first match of `toSel`, releases; throws `no element <sel>`.
+Hit elements carry `data-opt`, `data-card`, `data-bin`, `data-tag`, `data-pt`, `data-row`, `data-region`, `data-part`, `data-link`, `data-ruler`, `data-track`, `data-marker`; use them with `h.clickSel` and `h.dragSel`.

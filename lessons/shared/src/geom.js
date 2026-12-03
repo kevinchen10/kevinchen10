@@ -73,6 +73,45 @@
     const t = (house[1] - bankY) / (house[1] - r[1]);
     return [lerp(house[0], r[0], t), bankY];
   }
+
+  // True when p, q, r lie on one line: twice the triangle's area is at most eps times the longest side.
+  function collinear(p, q, r, eps = 1e-9) {
+    const area2 = Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    return area2 <= eps * Math.max(dist(p, q), dist(q, r), dist(p, r));
+  }
+  // True when the closed segments p1p2 and q1q2 share a point other than a shared endpoint.
+  function segmentsCross(p1, p2, q1, q2) {
+    const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const on = (a, b, c) => Math.min(a[0], b[0]) <= c[0] && c[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= c[1] && c[1] <= Math.max(a[1], b[1]);
+    const shared = [[p1, q1], [p1, q2], [p2, q1], [p2, q2]].filter(([a, b]) => same(a, b)).length;
+    const d1 = cross(q1, q2, p1), d2 = cross(q1, q2, p2), d3 = cross(p1, p2, q1), d4 = cross(p1, p2, q2);
+    const allCollinear = d1 === 0 && d2 === 0 && d3 === 0 && d4 === 0;
+    if (allCollinear) {
+      // overlap along the common line: project on the dominant axis
+      const k = Math.abs(p2[0] - p1[0]) >= Math.abs(p2[1] - p1[1]) ? 0 : 1;
+      const [a0, a1] = [p1[k], p2[k]].sort((x, y) => x - y), [b0, b1] = [q1[k], q2[k]].sort((x, y) => x - y);
+      const lo = Math.max(a0, b0), hi = Math.min(a1, b1);
+      return hi > lo || (hi === lo && shared === 0);
+    }
+    if (shared) return false; // distinct directions meeting only at the shared endpoint
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+    return (d1 === 0 && on(q1, q2, p1)) || (d2 === 0 && on(q1, q2, p2)) || (d3 === 0 && on(p1, p2, q1)) || (d4 === 0 && on(p1, p2, q2));
+  }
+  // Where the line through p and q leaves box [x0, y0, x1, y1]: [a, b] ordered from the p side to the q side; null when the line misses the box.
+  function clipLine(p, q, box) {
+    const [x0, y0, x1, y1] = box, d = [q[0] - p[0], q[1] - p[1]];
+    if (d[0] === 0 && d[1] === 0) return null;
+    let t0 = -Infinity, t1 = Infinity;
+    for (const [pk, dk, lo, hi] of [[p[0], d[0], x0, x1], [p[1], d[1], y0, y1]]) {
+      if (dk === 0) { if (pk < lo || pk > hi) return null; continue; }
+      let a = (lo - pk) / dk, b = (hi - pk) / dk;
+      if (a > b) [a, b] = [b, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+    }
+    if (t0 > t1) return null;
+    return [[p[0] + d[0] * t0, p[1] + d[1] * t0], [p[0] + d[0] * t1, p[1] + d[1] * t1]];
+  }
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -87,7 +126,7 @@
   const G = {
     RAD, sub, add, scale, dot, len, dist, taxi, lerp, lerpPt, angleAt, heading,
     pathLength, alongPath, slicePath, projectToPath, rotate, reflectAcrossY, reflectAcrossLine,
-    heronPoint, mulberry32,
+    heronPoint, mulberry32, collinear, segmentsCross, clipLine,
     LAWN: { A: [0, 0], C: [40, 0], B: [40, 30], D: [70, 0] },
     HERON: { bankY: 0, house: [120, 20], barn: [210, 40], bankX0: 110, bankX1: 230 },
   };

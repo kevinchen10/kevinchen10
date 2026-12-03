@@ -7,7 +7,7 @@
 //     figure: [[x0, y0], [x1, y1]] | null | (beatId, index) => box | null,   // world-unit box the captions must not cover
 //     act: { [beatId]: { right: async (h) => {}, wrong: async (h) => {} } }, // what a learner does on a guess or explore beat
 //   }
-// h = { page, touch, tapWorld([x,y]), drag([x,y],[x,y]), clickSel(selector), tapText(text),
+// h = { page, touch, tapWorld([x,y]), drag([x,y],[x,y]), clickSel(selector), dragSel(fromSel, toSel), tapText(text),
 //       problem(msg), check(label), shot(suffix), locked(), screenText() }
 // `wrong` is required on every guess beat (the wrong-guess pass reports a problem without it); on an explore beat it is optional and falls back to `right`.
 // A beat that locks Continue needs an `act` entry.
@@ -141,6 +141,16 @@ async function walk({ mode, name, keys, wrong }) {
       await page.mouse.up();
     },
     clickSel: async (sel) => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error(`no element ${sel}`); await click(b.x + b.width / 2, b.y + b.height / 2); },
+    dragSel: async (fromSel, toSel) => { // press at the center of the first match of fromSel, move in 8 steps to the center of toSel, release
+      const a = await page.locator(fromSel).first().boundingBox(), b = await page.locator(toSel).first().boundingBox();
+      if (!a) throw new Error(`no element ${fromSel}`);
+      if (!b) throw new Error(`no element ${toSel}`);
+      const [fx, fy, tx, ty] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
+      await page.mouse.move(fx, fy);
+      await page.mouse.down();
+      await page.mouse.move(tx, ty, { steps: 8 });
+      await page.mouse.up();
+    },
     tapText: async (t) => { const b = await page.getByText(t, { exact: false }).first().boundingBox(); if (!b) throw new Error(`no text ${t}`); await click(b.x + b.width / 2, b.y + b.height / 2); },
     problem: (msg) => problems.push(`${tag}: ${msg}`),
     check: (what) => checkText(what),

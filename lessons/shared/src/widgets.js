@@ -134,13 +134,46 @@
     return w;
   }
 
+
+  // Plain-text or KaTeX size in px, as the page will lay it out: { w, h }. `o`: { tex, size (px, already scaled), width (wrap width), italic }.
+  function measure(content, o = {}) {
+    const el = document.createElement('div');
+    el.className = 'lbl' + (o.tex ? '' : ' text');
+    el.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;line-height:1.25;font-size:${o.size || 16}px;` +
+      (o.width ? `width:${o.width}px;white-space:normal;text-align:center;` : 'white-space:nowrap;') + (o.italic ? 'font-style:italic;' : '');
+    if (o.tex) { try { katex.render(content, el, { throwOnError: false, output: 'html' }); } catch (e) { el.textContent = content; } }
+    else el.textContent = content;
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const r = el.getBoundingClientRect();
+    el.remove();
+    return { w: Math.ceil(r.width), h: Math.ceil(r.height) };
+  }
+  // A rectangle outline as a closed hud path (square corners). r = [x, y, w, h] in px.
+  function rectMob(r, opts = {}) {
+    const [x, y, w, h] = r;
+    return new PathMob([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], Object.assign({ space: 'hud', closed: true, stroke: GHOST, width: 1.5, join: 'miter', cap: 'butt' }, opts));
+  }
+  // An open arrowhead (two short strokes) whose tip and direction are world points or functions returning them; its size is in screen px.
+  function chevron(tip, dir, opts = {}) {
+    const len = opts.len ?? 10, ang = (opts.angle ?? 28) * Math.PI / 180;
+    const m = new PathMob([[0, 0], [0, 0], [0, 0]], Object.assign({ stroke: '#ffffff', width: 2 }, opts));
+    m.addUpdater((mob, scene) => {
+      const t = typeof tip === 'function' ? tip() : tip, d = typeof dir === 'function' ? dir() : dir;
+      const a = Math.atan2(d[1], d[0]), k = len * (scene.uiScale || 1) / scene.cam.s;
+      const p = (da) => [t[0] - k * Math.cos(a + da), t[1] - k * Math.sin(a + da)];
+      mob.pts = [p(ang), t.slice(), p(-ang)];
+    });
+    return m;
+  }
+
   // Pick one of several items. items: [{id, mob, label, hit?}] — mob is recolored yellow when picked.
   function choice(scene, items, opts = {}) {
     const w = base();
-    const orig = new Map();
+    const orig = new Map(), origW = new Map();
     for (const it of items) {
       const hitMob = it.hit || it.mob;
       orig.set(it.id, it.mob.style.stroke);
+      origW.set(it.id, it.mob.style.width);
       if (!hitMob.scene) scene.add(hitMob);
       hitMob.set({ hit: it.hitMode || 'all' });
       hitMob.el.setAttribute('tabindex', 0);
@@ -156,7 +189,7 @@
       w.draft = id;
       for (const it of items) {
         const on = it.id === id;
-        it.mob.set({ stroke: on ? GUESS : orig.get(it.id), width: on ? (opts.pickWidth ?? 2.5) : it.mob.style.width });
+        it.mob.set({ stroke: on ? GUESS : orig.get(it.id), width: on ? (opts.pickWidth ?? 2.5) : origW.get(it.id) });
         it._hit.el.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
       scene.requestRender();
@@ -200,5 +233,5 @@
     return new Glyph(ok ? GLYPH.check : GLYPH.cross, Object.assign({ at, size: opts.size ?? 22, space: opts.space || 'world', dx: opts.dx || 0, dy: opts.dy || 0, style: { stroke: ok ? RIGHT : WRONG, width: 3 } }, opts.mobOpts || {}));
   }
 
-  root.W = { pathMarker, angleMarker, choice, dragPoint, mark, local, draggable, COLORS: { GUESS, GHOST, RIGHT, WRONG } };
+  root.W = { pathMarker, angleMarker, choice, dragPoint, mark, local, draggable, base, measure, rectMob, chevron, COLORS: { GUESS, GHOST, RIGHT, WRONG } };
 })(window);

@@ -17,6 +17,7 @@ export const pageUrl = (file) => {
   return pathToFileURL(join(root, path)).href + (query ? `?${query}` : '');
 };
 export const buildFixture = () => execFileSync('node', [join(root, 'build.mjs'), join(root, 'test/fixture')], { stdio: 'pipe' });
+export const buildWidgets = () => execFileSync('node', [join(root, 'build.mjs'), join(root, 'test/fixture-widgets')], { stdio: 'pipe' });
 export async function openPage(browser, file, vp, init) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
   const page = await ctx.newPage();

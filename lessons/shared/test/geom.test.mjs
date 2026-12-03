@@ -71,3 +71,35 @@ test('mulberry32 is deterministic', () => {
   const r1 = G.mulberry32(7), r2 = G.mulberry32(7);
   for (let i = 0; i < 5; i++) assert.equal(r1(), r2());
 });
+
+test('collinear: points on a line, off a line, and the tolerance', () => {
+  assert.equal(G.collinear([0, 0], [1, 1], [5, 5]), true);
+  assert.equal(G.collinear([0, 0], [1, 1], [5, 5.01]), false);
+  assert.equal(G.collinear([0, 0], [4, 0], [9, 0]), true);
+  assert.equal(G.collinear([0, 0], [4, 0], [9, 0.05], 0.1), true);
+  assert.equal(G.collinear([0, 0], [0, 0], [3, 4]), true, 'two equal points always lie on a line');
+});
+
+test('segmentsCross: crossing, touching, shared endpoints, overlaps', () => {
+  assert.equal(G.segmentsCross([0, 0], [4, 4], [0, 4], [4, 0]), true, 'an X');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [5, 1], [9, 1]), false, 'apart');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [4, 0], [8, 3]), false, 'shared endpoint only');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [2, 0], [2, 5]), true, 'a T: end on the interior');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [2, 0], [9, 0]), true, 'collinear overlap');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [4, 0], [9, 0]), false, 'collinear, meeting at a shared endpoint');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [6, 0], [9, 0]), false, 'collinear and apart');
+  assert.equal(G.segmentsCross([0, 0], [4, 0], [4, 1], [4, 5]), false, 'near miss');
+});
+
+test('clipLine: where a line leaves a box', () => {
+  const [a, b] = G.clipLine([1, 1], [2, 2], [0, 0, 10, 6]);
+  nearPt(a, [0, 0]); nearPt(b, [6, 6]);
+  const [c, d] = G.clipLine([3, 2], [5, 2], [0, 0, 10, 6]);
+  nearPt(c, [0, 2]); nearPt(d, [10, 2]);
+  const [e, f] = G.clipLine([4, 1], [4, 3], [0, 0, 10, 6]);
+  nearPt(e, [4, 0]); nearPt(f, [4, 6]);
+  assert.equal(G.clipLine([0, 9], [5, 9], [0, 0, 10, 6]), null, 'misses the box');
+  assert.equal(G.clipLine([2, 2], [2, 2], [0, 0, 10, 6]), null, 'no direction');
+  const [g] = G.clipLine([8, 1], [4, 1], [0, 0, 10, 6]);
+  nearPt(g, [10, 1]);  // ordered from the p side to the q side
+});
