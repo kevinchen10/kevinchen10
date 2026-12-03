@@ -140,7 +140,7 @@
   const hline = (ctx, x0, x1, y, o = {}) => new PathMob([[x0, y], [x1, y]], { space: 'hud', stroke: o.stroke || K.muted, width: o.width || 1.6, dash: o.dash || null, z: 31 });
   const goldOf = (r) => r.tokens.filter((t) => t.color === K.b).map((t) => t.mob);
   const inked = (...lists) => live(lists);
-  const ringAt = (ctx, t, r = 9.5) => FG.ring([t.x, t.y], r * ctx.uiScale, { space: 'hud', stroke: K.muted, width: 2, z: 32 });
+  const ringAt = (ctx, t, r = 8) => FG.ring([t.x, t.y], r * ctx.uiScale, { space: 'hud', stroke: K.muted, width: 2, z: 32 });
 
   // ---------------------------------------------------------------- the garden
   const GARDEN = [-0.3, -0.5, 14.3, 6.8];
@@ -362,17 +362,17 @@
     const size = n ? 15 : 18, gutter = 30 * ui;
     const colW = n ? A.w : Math.min(A.w * 0.46, 480 * ui);
     const cx = (n ? A.cx : A.x1 - colW / 2) + gutter / 2, width = colW - gutter;
-    const validRoom = (n ? 34 : 42) * ui;
+    const validRoom = (n ? 52 : 42) * ui;
     const rows = layoutRows(ctx, [{ parts: M1 }, { parts: M2 }, { parts: M3 }], { cx, width, size, gaps: [12, 26], extra: validRoom, center: !n });
     const ruleY = rows[1].y + rows[1].hh + 13 * ui;
     const P = { rows, colW, lampX: cx - width / 2 - 14 * ui, validAt: [cx, rows[2].y + rows[2].hh + validRoom / 2 + 2 * ui] };
     P.rule = hline(ctx, cx - width / 2, cx + width / 2, ruleY, { stroke: K.text });
     const sh = (key, color, stroke) => FG.blob(MAPSHAPES[key][0], MAPSHAPES[key][1], MAPSHAPES[key][2], { phase: MAPSHAPES[key][3], stroke: color, width: 2.5 });
     P.nz = sh('nz', K.c); P.auck = sh('auck', K.b); P.wh = sh('wh', K.a);
-    const lab = (s, at, color) => Text(s, { at, size: n ? 12 : 16, color, z: 30 });
+    const lab = (s, at, color) => Text(s, { at, size: n ? 11 : 16, color, z: 30 });
     P.lnz = lab('New Zealand', [0, 3.65], K.c);
-    P.lauck = lab('Auckland', [-1.0, 1.3], K.b);
-    P.lwh = lab('Whangamata', [-1.5, 0.7], K.a);
+    P.lauck = lab('Auckland', n ? [-0.9, 0.75] : [-1.0, 1.3], K.b);
+    P.lwh = lab('Whangamata', n ? [-1.15, -2.2] : [-1.5, 0.7], K.a);
     P.insets = n ? { top: Math.ceil(rows.bottom - A.y0 + 10 * ui) } : { right: Math.ceil(colW + 12 * ui) };
     return P;
   }
@@ -404,14 +404,16 @@
     const lamps = P.rows.map((r) => LG.truth(ctx.scene, [Math.max(area(ctx).x0 + 8, P.lampX), r.tokens[0].y], null, { space: 'hud', size: 13, label: false }));
     const page = new PathMob([[-4.95, -3.3], [4.95, -3.3], [4.95, 3.5], [4.1, 4.05], [-4.95, 4.05]], { closed: true, stroke: K.muted, width: 1.6, z: 2 });
     const fold = new PathMob([[4.1, 4.05], [4.1, 3.5], [4.95, 3.5]], { stroke: K.muted, width: 1.6, z: 2 });
-    const valid = Text('valid', { space: 'hud', at: P.validAt, size: n ? 24 : 30, color: K.text, z: 30 });
+    const valid = Text('valid', { space: 'hud', at: n ? [P.validAt[0], P.validAt[1] - 10 * ui] : P.validAt, size: n ? 24 : 30, color: K.text, z: 30 });
+    const key = n ? Text('○ false   ● true', { space: 'hud', at: [P.validAt[0], P.validAt[1] + 16 * ui], size: 13, color: K.muted, z: 30 }) : null;
     S.lamps = lamps;
     await ctx.play(Create([page, fold], { runTime: 0.9 }), FadeIn(lamps, { runTime: 0.6 }));
     await ctx.wait(0.3);
     const dx = 4.5, dy = 0.3;
-    await ctx.play(AnimGroup([Shift(P.wh, [dx, dy], { runTime: 1.6 }), Shift(P.lwh, [dx, dy], { runTime: 1.6 }), lamps[0].set(false), lamps[1].set(true), lamps[2].set(true)]));
+    await ctx.play(AnimGroup([Shift(P.wh, [dx, dy], { runTime: 1.6 }), Shift(P.lwh, n ? [3.85, 3.15] : [dx, dy], { runTime: 1.6 }), lamps[0].set(false), lamps[1].set(true), lamps[2].set(true)]));
     await ctx.wait(0.3);
     await ctx.play(Write(valid, { runTime: 0.8 }));
+    if (key) await ctx.play(Write(key, { runTime: 0.5 }));
   });
 
   // 10 -----------------------------------------------------------------
@@ -421,7 +423,7 @@
   const WHO2B = [['If ', W_], [KNOW, K.b], [', then ', W_], [SURE, K.c], ['.', W_]];
   const WHO3 = [['So: if ', W_], [WHO, K.a], [', ', W_], [SURE, K.c], ['.', W_]];
   beat('who-guess', {
-    learn: 'These two don’t chain as written: the second ends where the first ends. Is there any conclusion? Tap your answer.',
+    learn: 'These two don’t chain as written: the second ends with the opposite of the first’s ending. Is there any conclusion? Tap your answer.',
     teach: 'Tap: is there a conclusion?',
     ask: 'What does the pair prove?',
     answer: 'If your name is in Who’s Who, then you are sure of where’s where.',
@@ -443,7 +445,7 @@
       : 'There is one. Swap the second for its contrapositive, which says the same thing, and now they chain.', 'The contrapositive makes them chain.');
     await ctx.play(w.reveal('flip'));
     await ctx.wait(0.3);
-    const swap = Text('↺', { space: 'hud', at: [Math.max(A.x0 + 12, rows.cx - width / 2 - 6), rows[1].y + 14 * ui], size: 24, color: K.text, z: 30 });
+    const t0 = rowB.tokens[0], swap = Text('↺', { space: 'hud', at: [Math.max(A.x0 + 10, t0.x - W.measure('If', { size: size * ui }).w / 2 - 16 * ui), t0.y], size: 24, color: K.text, z: 30 });
     await ctx.play(FadeOut(rows[1].mobs, { runTime: 0.5 }), FadeIn(swap, { runTime: 0.5 }));
     await ctx.play(rowB.show());
     const midY = (rows[0].y + rows[0].hh + rows[1].y) / 2;
@@ -463,7 +465,7 @@
     const j = {};
     j.ground = [FG.line([-4.4, 0], [4.4, 0], { stroke: K.muted, width: 1.6 })];
     j.leaves = [art(FG.ART.leaf, { at: [-3.9, 1.7], h: 3.3, w: 1.8 }), art(FG.ART.leaf, { at: [-2.9, 1.4], h: 2.7, w: 1.5 }), art(FG.ART.leaf, { at: [-4.4, 2.8], h: 2.2, w: 1.2 }), art(FG.ART.leaf, { at: [-2.3, 2.6], h: 2.0, w: 1.2 })];
-    j.eyes = art(FG.ART.eyes, { at: [-3.45, 1.7], h: 1.1, w: 1.5, stroke: K.text, width: 1.8, z: 7 });
+    j.eyes = art(FG.ART.eyes, { at: [-3.3, 2.4], h: 1.1, w: 1.5, stroke: K.text, width: 1.8, z: 7, fill: '#000000' });
     j.helmet = art(FG.ART.helmet, { at: [0, 0.95], h: 1.7 });
     j.fan = FG.cardFan([3.0, 0.1], 1.9, 3, 0.55);
     return j;
@@ -565,21 +567,24 @@
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     await wipe(ctx, 0.7);
-    const rows = layoutRows(ctx, [{ parts: [...pair(['a', 'b'], ['b', 'c']), [',   so  ', W_], ...chain('a', 'c')], size: n ? 22 : 28 }], { width: A.w, top: A.y0 + 6 * ui });
+    const rows = n ? layoutRows(ctx, [{ parts: pair(['a', 'b'], ['b', 'c']), size: 22 }, { parts: [['so ', W_], ...chain('a', 'c')], size: 22 }], { gap: 6, width: A.w, top: A.y0 + 6 * ui })
+      : layoutRows(ctx, [{ parts: [...pair(['a', 'b'], ['b', 'c']), [',   so  ', W_], ...chain('a', 'c')], size: 28 }], { width: A.w, top: A.y0 + 6 * ui });
     const valid = Text('valid', { space: 'hud', at: [rows.cx, rows.bottom + 24 * ui], size: n ? 24 : 30, color: K.text, z: 30 });
     const top = Math.ceil(rows.bottom + 50 * ui - A.y0);
-    // a soft bed far away with a sleeping flower, and the hard bed with its talking flowers
-    const WORLD = [-0.3, -1.0, 14.3, 5.2];
-    const hard = [FG.line([6.4, 0], [14.0, 0], { stroke: K.muted, width: 1.6 })];
-    const girl = art(FG.ART.kneel, { at: [7.4, 1.4], h: 2.8 });
-    const flowers = [9.5, 11.4, 13.2].map((x) => art(FG.ART.flower, { at: [x, 1.8], h: 3.6 }));
-    const talk = [9.5, 11.4, 13.2].map((x) => Text('…', { at: [x + 0.75, 3.9], size: 22, color: K.text, z: 30 }));
-    const mound = [new PathMob(Array.from({ length: 41 }, (_, k) => { const t = k / 40; return [0.5 + t * 4.6, 0.55 * Math.sin(Math.PI * t) + 0.12 * Math.sin(6 * Math.PI * t)]; }), { stroke: K.text, width: 2, z: 5 }), FG.line([0.2, 0], [5.4, 0], { stroke: K.muted, width: 1.6 })];
-    const sleepy = art(FG.ART.sleepy, { at: [2.8, 1.5], h: 3.0 });
-    const zs = [['z', 3.9, 3.5, 18], ['z', 4.4, 4.1, 22], ['z', 4.95, 4.75, 26]].map(([s, x, y, sz]) => Text(s, { at: [x, y], size: sz, color: K.muted, z: 30 }));
-    const t1 = Text('soft bed', { at: [2.8, -0.55], size: n ? 13 : 15, color: K.muted, z: 30 }), t2 = Text('hard bed', { at: [10.2, -0.55], size: n ? 13 : 15, color: K.muted, z: 30 });
+    // a soft bed far away with a sleeping flower, and the hard bed with its talking flowers (stacked on a phone: soft above hard)
+    const WORLD = n ? [-0.3, -1.0, 8.3, 11.6] : [-0.3, -1.0, 14.3, 5.2];
+    const hx = n ? -6.2 : 0, sx = 0, sy = n ? 6.4 : 0;
+    const hard = [FG.line([6.4 + hx, 0], [14.0 + hx, 0], { stroke: K.muted, width: 1.6 })];
+    const girl = art(FG.ART.kneel, { at: [7.4 + hx, 1.4], h: 2.8 });
+    const flowers = [9.5, 11.4, 13.2].map((x) => art(FG.ART.flower, { at: [x + hx, 1.8], h: 3.6 }));
+    const talk = [9.5, 11.4, 13.2].map((x) => Text('…', { at: [x + 0.75 + hx, 3.9], size: 22, color: K.text, z: 30 }));
+    const mound = [new PathMob(Array.from({ length: 41 }, (_, k) => { const t = k / 40; return [0.5 + t * 4.6, sy + 0.55 * Math.sin(Math.PI * t) + 0.12 * Math.sin(6 * Math.PI * t)]; }), { stroke: K.text, width: 2, z: 5 }), FG.line([0.2, sy], [5.4, sy], { stroke: K.muted, width: 1.6 })];
+    const sleepy = art(FG.ART.sleepy, { at: [2.8, 1.5 + sy], h: 3.0 });
+    const zs = [['z', 3.9, 3.5, 18], ['z', 4.4, 4.1, 22], ['z', 4.95, 4.75, 26]].map(([s, x, y, sz]) => Text(s, { at: [x, y + sy], size: sz, color: K.muted, z: 30 }));
+    const t1 = Text('soft bed', { at: [2.8, -0.55 + sy], size: n ? 13 : 15, color: K.muted, z: 30 }), t2 = Text('hard bed', { at: [10.2 + hx, -0.55], size: n ? 13 : 15, color: K.muted, z: 30 });
     ctx.frameNow(WORLD, { insets: { top }, pad: 8 });
     await ctx.play(rows[0].show());
+    if (rows[1]) await ctx.play(rows[1].show());
     await ctx.play(Write(valid, { runTime: 0.8 }));
     await ctx.play(LaggedStart([Create(hard, { runTime: 0.4 }), Create(girl, { runTime: 0.7 }), Create(flowers, { runTime: 1 }), Write(talk, { runTime: 0.6 }), Write(t2, { runTime: 0.4 }),
       Create(mound, { runTime: 0.7 }), Create(sleepy, { runTime: 0.8 }), Write(zs, { runTime: 0.8 }), Write(t1, { runTime: 0.4 })], { lagRatio: 0.2 }));
@@ -595,13 +600,13 @@
     ctx.say();
     const n = ctx.narrow;
     await wipe(ctx, 0.7);
-    const pos = n ? { barrow: [2.8, 6.4], pulley: [7.4, 6.4], boot: [12, 6.4], dots: [4.8, 2.2], fan: [10, 2.4] } : { barrow: [1.9, 2.2], pulley: [5.1, 2.2], boot: [8.3, 2.2], dots: [10.9, 2.0], fan: [13, 2.2] };
-    const h = n ? 3.3 : 3.0;
+    const pos = n ? { barrow: [4, 13.4], pulley: [4, 9.9], boot: [4, 6.4], dots: [4, 4.0], fan: [4, 1.6] } : { barrow: [1.9, 2.2], pulley: [5.1, 2.2], boot: [8.3, 2.2], dots: [10.9, 2.0], fan: [13, 2.2] };
+    const h = n ? 2.8 : 3.0;
     const parts = [art(FG.ART.barrow, { at: pos.barrow, h }), art(FG.ART.pulley, { at: pos.pulley, h }), art(FG.ART.bootwheel, { at: pos.boot, h })];
     const dots = Text('…', { at: pos.dots, size: n ? 34 : 40, color: K.text, z: 30 });
     const fan = art(FG.ART.fan, { at: pos.fan, h });
-    const rope = n ? [FG.line([4.3, 6.5], [5.9, 6.5], { stroke: K.muted, dash: '4 6' }), FG.line([8.9, 6.5], [10.5, 6.5], { stroke: K.muted, dash: '4 6' })] : [FG.line([3.5, 2.2], [3.8, 2.2], { stroke: K.muted, dash: '4 6' }), FG.line([6.7, 2.2], [7.0, 2.2], { stroke: K.muted, dash: '4 6' }), FG.line([9.5, 2.1], [9.9, 2.1], { stroke: K.muted, dash: '4 6' }), FG.line([11.8, 2.1], [11.4, 2.1], { stroke: K.muted, dash: '4 6' })];
-    ctx.frameNow(n ? [0, 0.2, 14.2, 8.4] : [0, 0.3, 14.4, 4.2], { pad: 10 });
+    const rope = n ? [FG.line([4, 11.4], [4, 11.9], { stroke: K.muted, dash: '4 6' }), FG.line([4, 7.9], [4, 8.4], { stroke: K.muted, dash: '4 6' }), FG.line([4, 4.9], [4, 5.2], { stroke: K.muted, dash: '4 6' }), FG.line([4, 3.4], [4, 3.1], { stroke: K.muted, dash: '4 6' })] : [FG.line([3.5, 2.2], [3.8, 2.2], { stroke: K.muted, dash: '4 6' }), FG.line([6.7, 2.2], [7.0, 2.2], { stroke: K.muted, dash: '4 6' }), FG.line([9.5, 2.1], [9.9, 2.1], { stroke: K.muted, dash: '4 6' }), FG.line([11.8, 2.1], [11.4, 2.1], { stroke: K.muted, dash: '4 6' })];
+    ctx.frameNow(n ? [0.5, 0, 7.5, 15] : [0, 0.3, 14.4, 4.2], { pad: 10 });
     await ctx.play(LaggedStart([Create(parts[0], { runTime: 0.9 }), Create(rope.slice(0, 1), { runTime: 0.3 }), Create(parts[1], { runTime: 0.9 }), Create(rope.slice(1, 2), { runTime: 0.3 }), Create(parts[2], { runTime: 0.9 }),
       Write(dots, { runTime: 0.7 }), Create(rope.slice(2), { runTime: 0.3 }), Create(fan, { runTime: 1 })], { lagRatio: 0.3 }));
   });

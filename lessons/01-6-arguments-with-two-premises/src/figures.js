@@ -43,7 +43,7 @@
     if (!cache.has(d)) cache.set(d, parse(d));
     const sy = o.h / 100, sx = (o.w ?? o.h) / 100, fx = o.flip ? -1 : 1;
     return cache.get(d).map((sp) => new PathMob(sp.pts.map(([x, y]) => [o.at[0] + (x - 50) * sx * fx, o.at[1] - (y - 50) * sy]),
-      { closed: sp.closed, stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 }));
+      { closed: sp.closed, stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1, fill: o.fill }));
   }
 
 
@@ -61,7 +61,7 @@
     // a girl kneeling on one knee, one hand flat on the ground, facing right
     kneel: 'O 40 26 9 M44 34 L54 62 M44 42 L62 66 L80 90 M54 62 L72 66 L72 92 M54 62 L36 88 L22 90 M37 24 L38 26 M44 30 C46 32 48 32 50 30',
     // a pith helmet: a dome with a band and a wide brim
-    helmet: 'M18 62 C14 26 86 26 82 62 M18 62 L6 70 L94 70 L82 62 M20 54 L80 54 M50 28 L50 20',
+    helmet: 'M18 62 C14 26 86 26 82 62 M18 62 L6 74 L94 66 L82 62 M20 54 L80 54',
     // a jungle leaf, long and pointed, with a midrib and veins
     leaf: 'M50 98 C14 70 14 30 50 2 C86 30 86 70 50 98 Z M50 98 L50 8 M50 76 L30 60 M50 76 L70 60 M50 54 L32 38 M50 54 L68 38',
     // a pair of watching eyes, each with spots around it
