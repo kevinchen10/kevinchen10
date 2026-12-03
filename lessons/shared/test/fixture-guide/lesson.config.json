@@ -1,0 +1,1 @@
+{ "title": "Fixture Guide Lesson", "scripts": ["../fixture/lesson.js"], "guide": { "scripts": ["../fixture/lesson.js", "guide.js"] } }
