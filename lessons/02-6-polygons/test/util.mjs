@@ -61,13 +61,13 @@ const clickSel = (sel) => (page) => page.click(sel);
 const isNarrow = (page) => page.evaluate(() => window.scene.size.w < 700);
 export const ACT = {
   'rabbit-or-duck': { right: clickSel('[data-opt="rabbit"]'), wrong: clickSel('[data-opt="duck"]') },
-  sides: { right: (page) => tapWorld(page, [6.5, -7]), wrong: (page) => tapWorld(page, [0, -7]) },
+  sides: { right: async (page) => tapWorld(page, [6.5, (await isNarrow(page)) ? -7.6 : -7]), wrong: async (page) => tapWorld(page, [0, (await isNarrow(page)) ? -7.6 : -7]) },
   'four-points': { right: clickSel('[data-opt="q3"]'), wrong: clickSel('[data-opt="q1"]'), other: clickSel('[data-opt="q4"]') },
   convex: {
     right: async (page) => tapWorld(page, (await isNarrow(page)) ? [2, -7.2] : [8, -1]),
     wrong: async (page) => tapWorld(page, (await isNarrow(page)) ? [0, 6.8] : [-6, 0]),
   },
-  'one-vertex': { right: (page) => tapWorld(page, [0, -5]), wrong: (page) => tapWorld(page, [2, -5]) },
+  'one-vertex': { right: async (page) => tapWorld(page, [0, (await isNarrow(page)) ? -5.7 : -5]), wrong: async (page) => tapWorld(page, [2, (await isNarrow(page)) ? -5.7 : -5]) },
   'your-turn': { right: clickSel('[data-opt="n3"]'), wrong: clickSel('[data-opt="n1"]'), other: clickSel('[data-opt="n2"]') },
 };
 // go to a guess beat, make the guess, press Continue and wait for the reveal to finish

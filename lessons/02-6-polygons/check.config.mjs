@@ -8,7 +8,7 @@ export default {
   figure: null, // the camera insets already keep the picture clear of the captions; the screenshots are checked by eye
   act: {
     'rabbit-or-duck': pick('rabbit', 'duck'), // both are right
-    sides: { right: (h) => h.tapWorld([6.5, -7]), wrong: (h) => h.tapWorld([0, -7]) },
+    sides: { right: async (h) => h.tapWorld([6.5, (await isNarrow(h)) ? -7.6 : -7]), wrong: async (h) => h.tapWorld([0, (await isNarrow(h)) ? -7.6 : -7]) },
     'four-points': pick('q3', 'q1'),
     diagonals: {
       right: async (h) => {
@@ -36,7 +36,7 @@ export default {
       right: async (h) => h.tapWorld((await isNarrow(h)) ? [2, -7.2] : [8, -1]),
       wrong: async (h) => h.tapWorld((await isNarrow(h)) ? [0, 6.8] : [-6, 0]),
     },
-    'one-vertex': { right: (h) => h.tapWorld([0, -5]), wrong: (h) => h.tapWorld([2, -5]) },
+    'one-vertex': { right: async (h) => h.tapWorld([0, (await isNarrow(h)) ? -5.7 : -5]), wrong: async (h) => h.tapWorld([2, (await isNarrow(h)) ? -5.7 : -5]) },
     'your-turn': pick('n3', 'n1'),
   },
 };

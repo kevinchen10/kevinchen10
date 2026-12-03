@@ -174,6 +174,31 @@ test('names: every name from the table, n-gon and the 33-gon', async () => {
   await ctx.close();
 });
 
+test('names at 360 px in teaching mode: no two name labels touch', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'names'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const boxes = await page.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('#labels *')) {
+      if (el.children.length) continue;
+      const t = el.textContent.trim();
+      if (!/^(triangle|quadrilateral|pentagon|hexagon|octagon|decagon|dodecagon|n-gon|33-gon)$/.test(t)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width) out.push({ t, l: r.left, r: r.right, tp: r.top, b: r.bottom });
+    }
+    return out;
+  });
+  assert.ok(boxes.length >= 8, 'the name labels are on screen');
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    const hit = a.l < b.r + 3 && b.l < a.r + 3 && a.tp < b.b && b.tp < a.b;
+    assert.ok(!hit, `${a.t} and ${b.t} touch`);
+  }
+  await ctx.close();
+});
+
 test('diagonals: a side is refused, the counter reads 0 then up to 9, and Continue opens only at 9', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'diagonals'));

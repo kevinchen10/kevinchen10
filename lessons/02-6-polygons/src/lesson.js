@@ -100,9 +100,9 @@
     ctx.say('Both. Look left for a duck’s bill, or for a rabbit’s ears. Same 33 points, same sides: one figure.', 'A rabbit and a duck.');
     await ctx.play(w.reveal(g)); // both are right
     const lobes = Poly(RD.slice(12, 29), { stroke: K.text, width: 3 });
-    const top = [-6.4, 3.9], low = [-6.4, -1.3];
-    const w1 = [word(ctx, 'bill', top, { dy: -20 * ctx.uiScale }), word(ctx, 'duck', low, { dy: 24 * ctx.uiScale })];
-    const w2 = [word(ctx, 'ears', top, { dy: -20 * ctx.uiScale }), word(ctx, 'rabbit', low, { dy: 24 * ctx.uiScale })];
+    const top = [-6.4, 3.9], low = [-6.4, -1.3], beside = [6.0, -4.6];
+    const w1 = [word(ctx, 'bill', top, { dy: -20 * ctx.uiScale }), word(ctx, 'duck', beside, { dy: 24 * ctx.uiScale })];
+    const w2 = [word(ctx, 'ears', top, { dy: -20 * ctx.uiScale }), word(ctx, 'rabbit', beside, { dy: 24 * ctx.uiScale })];
     S.words = w1;
     await ctx.play(ShowPassingFlash(lobes, { runTime: 1.6, width: 0.3, color: K.text }), Write(w1, { runTime: 0.9 }));
     await ctx.wait(1.0);
@@ -121,9 +121,10 @@
     await keepOnly(ctx, S.fig);
     ctx.say();
     const ui = ctx.uiScale;
-    const spec = { x0: -10.8, x1: 10.8, y0: -7, y1: 5.6, topPx: 6, botPx: 40, ins: { top: Math.ceil(26 * ui) } };
+    const ny = ctx.narrow ? -7.6 : -7;
+    const spec = { x0: -10.8, x1: 10.8, y0: ny, y1: 5.6, topPx: 6, botPx: 40, ins: { top: Math.ceil(26 * ui) } };
     S.spec = spec;
-    const nl = (S.nl = NL.line(ctx.scene, { y: -7, at: -10, unit: 0.5, span: [0, 40], ticks: { label: 5 }, id: 'count' }));
+    const nl = (S.nl = NL.line(ctx.scene, { y: ny, at: -10, unit: 0.5, span: [0, 40], ticks: { label: 5 }, id: 'count' }));
     const w = (S.marker = nl.marker({ id: 'sides', range: [0, 40], snap: 1, start: 20, label: 'Your guess for the number of sides: slide along the line' }));
     await ctx.play(AnimGroup([cam(ctx, spec, { runTime: 1 }), nl.show()]));
     const g = await ctx.ask(w, { default: 33 });
@@ -246,7 +247,7 @@
     const cps = POLY.QUADS.map((n, k) => copy(n, narrow ? [0, (1 - k) * gapY] : [(k - 1) * gapX, 0]));
     S.copies = cps.flatMap((c) => [c.poly, ...c.ds, ...c.ls, c.nm]);
     const lo = s * (-2.5 - FP_C[1]), hi = s * (4 - FP_C[1]);
-    const box = narrow ? { x0: -3.6, x1: 3.6, y0: -gapY + lo, y1: gapY + hi, topPx: 12, botPx: 30, ins: w.inset() }
+    const box = narrow ? { x0: -3.6, x1: 3.6, y0: -gapY + lo, y1: gapY + hi, topPx: 12, botPx: 46, ins: w.inset() }
       : { x0: -gapX - 2.7, x1: gapX + 2.7, y0: lo, y1: hi, topPx: 12, botPx: 34, ins: w.inset() };
     await ctx.play(AnimGroup([FadeOut(S.fp, { runTime: 0.7 }), cam(ctx, box, { runTime: 1.1 })]));
     await ctx.play(LaggedStart(cps.map((c) => AnimGroup([Create(c.poly, { runTime: 1 }), LaggedStart(c.ds.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.1 }), Write(c.ls, { runTime: 0.5 }), Write(c.nm, { runTime: 0.6 })])), { lagRatio: 0.55 }));
@@ -302,7 +303,7 @@
     const x0 = i.left + 8, y0 = i.top + 6, W_ = ctx.size.w - i.left - i.right - 16, H_ = ctx.size.h - i.top - i.bottom - 12;
     const cw = Math.min(W_ / cols, 200), ch = Math.min(H_ / rows, narrow ? 170 : 150);
     const gx = x0 + (W_ - cw * cols) / 2, gy = y0 + (H_ - ch * rows) / 2;
-    const fs = narrow ? 14 : 17, nl_ = narrow ? 2 : 1;
+    const fs = narrow ? 14 / ui : 17, nl_ = narrow ? 2 : 1;
     const r = Math.max(14, Math.min(cw / 2 - 18, (ch - (12 + 22 * nl_) * ui) / 2 - 4, narrow ? 34 : 44));
     const hudPoly = (pts, c, o = {}) => closed(pts.map((p) => [c[0] + p[0], c[1] - p[1]]), Object.assign({ space: 'hud', width: 2, z: 20 }, o));
     const mobs = [];
@@ -371,15 +372,18 @@
     await keepOnly(ctx);
     ctx.say();
     const nar = ctx.narrow;
-    const spec = nar ? { x0: -6.3, x1: 6.3, y0: -8.9, y1: 10.2, topPx: 24, botPx: 8 } : { x0: -11.5, x1: 11, y0: -4, y1: 4.6, topPx: 10, botPx: 40 };
+    const spec = nar ? { x0: -6.3, x1: 6.3, y0: -8.9, y1: 11.8, topPx: 24, botPx: 8 } : { x0: -11.5, x1: 11, y0: -4, y1: 4.6, topPx: 28, botPx: 40 };
     camNow(ctx, spec);
     // side by side, or one above the other on a phone
     const hexP = HEXV.map((p) => (nar ? [p[0], p[1] + 6.8] : [p[0] - 6, p[1]])), monkP = POLY.quad('MONK').map((p) => (nar ? [p[0], p[1] - 6.2] : [p[0] + 6, p[1]]));
     S.hexP = hexP; S.monkP = monkP;
     const hexM = (S.hexM = closed(hexP, { width: 2.5 })), monkM = (S.monkM = closed(monkP, { width: 2.5 }));
     const hd = hexP.map((p) => dot(p, 4)), md = monkP.map((p) => dot(p, 4));
-    S.cdots = [...hd, ...md];
-    await ctx.play(LaggedStart([AnimGroup([Create(hexM, { runTime: 1.2 }), FadeIn(hd, { runTime: 1 })]), AnimGroup([Create(monkM, { runTime: 1.2 }), FadeIn(md, { runTime: 1 })])], { lagRatio: 0.4 }));
+    const mcen = cen(monkP);
+    const ml_ = [...'MONK'].map((ch, k) => new Label(`\\mathit{${ch}}`, { at: monkP[k], dx: fpLabelDir[ch][0] * 18 * ctx.uiScale, dy: -fpLabelDir[ch][1] * 18 * ctx.uiScale, size: nar ? 16 : 18, color: K.text, z: 25 }));
+    void mcen;
+    S.cdots = [...hd, ...md, ...ml_];
+    await ctx.play(LaggedStart([AnimGroup([Create(hexM, { runTime: 1.2 }), FadeIn(hd, { runTime: 1 })]), AnimGroup([Create(monkM, { runTime: 1.2 }), FadeIn(md, { runTime: 1 }), Write(ml_, { runTime: 0.8 })])], { lagRatio: 0.4 }));
     const w = (S.pick = W.choice(ctx.scene, [{ id: 'hex', mob: hexM, label: 'the six-sided polygon' }, { id: 'quad', mob: monkM, label: 'the four-sided polygon' }], { pickWidth: 3 }));
     const g = await ctx.ask(w, { default: 'quad' });
     ctx.say(g === 'quad' ? 'Yes, that one is concave, caved in at K. The hexagon is convex. Extend a side of the concave one: it cuts through.'
@@ -401,8 +405,8 @@
     S.stubs = stubs.map((s) => s.mob);
     await ctx.play(LaggedStart(stubs.map((s) => Create(s.mob, { runTime: 0.7 })), { lagRatio: 0.2 }));
     await ctx.play(AnimGroup(stubs.filter((s) => s.cuts).map((s) => Transform(s.mob, { stroke: K.text, width: 2.2 }, { runTime: 0.8 }))));
-    const wv = nar ? word(ctx, 'convex', [-6.0, 10.1], { align: 'left', size: 19 }) : word(ctx, 'convex', [-6, -3.4], { dy: 30 * ctx.uiScale });
-    const wc = nar ? word(ctx, 'concave', [-6.0, -0.4], { align: 'left', size: 19 }) : word(ctx, 'concave', [6, -3.4], { dy: 30 * ctx.uiScale });
+    const wv = nar ? word(ctx, 'convex', [-6.0, 11.4], { align: 'left', size: 19 }) : word(ctx, 'convex', [-6, -3.4], { dy: 30 * ctx.uiScale });
+    const wc = nar ? word(ctx, 'concave', [-6.0, 0.8], { align: 'left', size: 19 }) : word(ctx, 'concave', [6, -3.4], { dy: 30 * ctx.uiScale });
     S.cwords = [wv, wc];
     await ctx.play(LaggedStart([Write(wv, { runTime: 0.8 }), Write(wc, { runTime: 0.8 })], { lagRatio: 0.5 }));
   });
@@ -422,7 +426,8 @@
     await keepOnly(ctx);
     ctx.say();
     const ui = ctx.uiScale;
-    camNow(ctx, Object.assign({}, OV, { ins: { top: Math.ceil(26 * ui) } }));
+    const oy = ctx.narrow ? -5.7 : -5;
+    camNow(ctx, Object.assign({}, OV, { y0: oy, ins: { top: Math.ceil(26 * ui) } }));
     const count = (S.ocount = T('', [centerX(ctx), ctx.insets.top + 14 * ui], { size: ctx.narrow ? 18 : 22 }));
     const fan = (pts, v, names) => {
       const n = pts.length, c = cen(pts);
@@ -441,9 +446,9 @@
       count.setContent(label(F.dg.length, F.tr.length));
       await ctx.wait(0.8);
     };
-    const lab = (d, t) => `${d} diagonals, ${t} triangles`;
+    const lab = (d, t) => `${d} diagonals, ${t} triangle${t === 1 ? '' : 's'}`;
     const P5 = fan(PENT, 1, nameLetters(5)); await run(P5, lab);
-    await ctx.play(FadeOut([...P5.poly ? [P5.poly] : [], ...P5.ds, ...P5.ls, ...P5.dg, ...P5.tr], { runTime: 0.6 }));
+    await ctx.play(FadeOut([...P5.poly ? [P5.poly] : [], ...P5.ds, ...P5.ls, ...P5.dg, ...P5.tr, count], { runTime: 0.6 }));
     const P6 = fan(HEX2, 0, nameLetters(6)); await run(P6, lab);
     await ctx.play(AnimGroup([FadeOut([P6.poly, ...P6.ds, ...P6.ls, ...P6.dg, ...P6.tr, count], { runTime: 0.6 })]));
     // the octagon, one vertex marked
@@ -451,7 +456,7 @@
     const vmark = new Dot(OCT[0], { r: 11, style: { fill: 'none', stroke: K.text, width: 2 }, z: 20 });
     const vlab = tag(ctx, OCT[0], '\\mathit{V}', cen(OCT), 22);
     const count2 = (S.ocount = T('', [centerX(ctx), ctx.insets.top + 14 * ui], { size: ctx.narrow ? 18 : 22 }));
-    const nl = (S.nl = NL.line(ctx.scene, { y: -5, at: -6, span: [0, 12], id: 'oct' }));
+    const nl = (S.nl = NL.line(ctx.scene, { y: oy, at: -6, span: [0, 12], id: 'oct' }));
     const w = (S.marker = nl.marker({ id: 'oct', range: [0, 12], snap: 1, start: 3, label: 'Your guess for the number of triangles: slide along the line' }));
     await ctx.play(AnimGroup([Create(P8.poly, { runTime: 1 }), LaggedStart(P8.ds.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.1 }), Create(vmark, { runTime: 0.6 }), Write(vlab, { runTime: 0.5 }), nl.show()]));
     const g = await ctx.ask(w, { default: 6 });
@@ -483,8 +488,8 @@
     const total = lens.reduce((a, b) => a + b, 0);
     const slots = [];
     if (!narrow) { let x = -total / 2; lens.forEach((L) => { slots.push([[x, -2.3], [x + L, -2.3]]); x += L; }); }
-    else { for (const rowSet of [[0, 1, 2], [3, 4, 5]]) { const rowLen = rowSet.reduce((s, k) => s + lens[k], 0); let x = -rowLen / 2; rowSet.forEach((k) => { const y = rowSet[0] === 0 ? -2.1 : -3.7; slots[k] = [[x, y], [x + lens[k], y]]; x += lens[k]; }); } }
-    const box = narrow ? { x0: -7.0, x1: 7.0, y0: -4.4, y1: 6.2, topPx: 24, botPx: 40 } : { x0: -13.8, x1: 12.4, y0: -4.0, y1: 6.2, topPx: 6, botPx: 64 };
+    else { for (const rowSet of [[0, 1, 2], [3, 4, 5]]) { const rowLen = rowSet.reduce((s, k) => s + lens[k], 0); let x = -rowLen / 2; rowSet.forEach((k) => { const y = rowSet[0] === 0 ? -3.0 : -4.6; slots[k] = [[x, y], [x + lens[k], y]]; x += lens[k]; }); } }
+    const box = narrow ? { x0: -7.0, x1: 7.0, y0: -5.3, y1: 6.2, topPx: 24, botPx: 40 } : { x0: -13.8, x1: 12.4, y0: -4.0, y1: 6.2, topPx: 6, botPx: 64 };
     S.perBox = box;
     camNow(ctx, box);
     const hex = closed(HEXP, { width: 2.5 }), hd = HEXP.map((p) => dot(p, 4));
@@ -511,7 +516,7 @@
     const aLabs = POLY.sidesOf(sq).map(([p, q]) => { const m = mid(p, q), c = [0, 2.5 + a / 2]; return tag(ctx, m, '\\mathit{a}', c, 17, { color: K.text }); });
     await ctx.play(AnimGroup([Create(sqM, { runTime: 1.2 }), FadeIn(sd, { runTime: 0.8 }), Write(aLabs, { runTime: 0.6 })]));
     const sqSides = POLY.sidesOf(sq), sbars = [];
-    const rowY = narrow ? -2.1 : -2.3;
+    const rowY = narrow ? -3.0 : -2.3;
     for (let k = 0; k < 4; k++) {
       const [p, q] = sqSides[k];
       const over = Line(p, q, { stroke: K.perim, width: 4, z: 12 });
@@ -520,7 +525,7 @@
       sbars.push(over);
     }
     const rho2 = new Label('\\rho', narrow ? { at: [-2 * a, rowY], dx: 4 * ctx.uiScale, dy: -26 * ctx.uiScale, size: 28, color: K.perim, z: 25 } : { at: [-2 * a, rowY], dx: -30 * ctx.uiScale, size: 34, color: K.perim, z: 25 });
-    const f = new Label(`\\textcolor{${K.perim}}{\\rho}=a+a+a+a=\\textcolor{${K.perim}}{4a}`, { at: [0, narrow ? -3.7 : -3.6], size: narrow ? 20 : 26, z: 25 });
+    const f = new Label(`\\textcolor{${K.perim}}{\\rho}=a+a+a+a=\\textcolor{${K.perim}}{4a}`, { at: [0, narrow ? -4.6 : -3.6], size: narrow ? 20 : 26, z: 25 });
     S.sq = [sqM, ...sd, ...aLabs, ...sbars, rho2, f];
     await ctx.play(AnimGroup([Write(rho2, { runTime: 0.6 }), Write(f, { runTime: 1.4 })]));
   });
