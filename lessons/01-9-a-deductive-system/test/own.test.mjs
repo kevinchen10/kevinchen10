@@ -80,7 +80,9 @@ test('the card sort ends in the theorem the two postulates prove, whichever way 
     assert.match(t, /If you go over your limit, the fee is added to your new balance\./, `${kind}: theorem`);
     assert.match(t, /finance charge/);
     assert.match(t, /supercheck/);
-    assert.match(await text(page, '#caption'), /^Two definitions name things; two postulates are rules to accept\./);
+    assert.match(await text(page, '#caption'), kind === 'right' ? /^Two definitions name things; two postulates are rules to accept\./ : /^Blue shows the right bins\./);
+    assert.ok(await page.locator('[data-tag]').count() >= 4, `${kind}: the learner's tags stay after the reveal`);
+    assert.match(t, /If your balance goes past your credit limit, you are charged a fee\./);
     await ctx.close();
   }
 });
@@ -89,7 +91,7 @@ test('your turn: the tempting answer, Miss Scarlet, gets its own explanation and
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'wrong', 1500);
   const c = await text(page, '#caption');
-  assert.match(c, /^She’s in most of the facts, which tempts you\./);
+  assert.match(c, /^She’s named more often than anyone, which tempts you\./);
   assert.match(c, /if Scarlet did it, a bullet was fired, and none was/);
   assert.match(c, /So it was Mustard\./);
   const t = await stageText(page);
@@ -134,8 +136,8 @@ test('the four facts and the chain use the same story on a phone', async () => {
   await goTo(page, await idx(page, 'your-turn'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
   const t = await stageText(page);
-  for (const f of ['No bullet was fired.', 'Unless Colonel Mustard did it, Miss Scarlet did.', 'Using a revolver means a bullet was fired.']) assert.ok(t.includes(f), f);
-  assert.match(t, /Mr\. Boddy has been murdered\./);
+  for (const f of ['No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'Using a revolver means a bullet was fired.']) assert.ok(t.includes(f), f);
+  assert.match(t, /Someone has killed Mr\. Boddy\./);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

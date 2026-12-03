@@ -38,13 +38,13 @@
   function card(ctx, cx, cy, w, h, word, def, o = {}) {
     const n = ctx.narrow;
     const frame = hbox(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, { stroke: o.stroke || K.text, width: 2, z: 6 });
-    const wd = T(word, [cx, def ? cy - h * 0.2 : cy], { size: o.size || (n ? 18 : 22), color: o.color || K.text });
-    const df = def ? T(def, [cx, cy + h * 0.2], { size: n ? 12.5 : 15, color: '#cccccc', width: w - 14 }) : null;
+    const wd = T(word, [cx, def || o.blank ? cy - h * 0.2 : cy], { size: o.size || (n ? 18 : 22), color: o.color || K.text });
+    const df = def ? T(def, [cx, cy + h * 0.2], { size: n ? 12.5 : 15, color: '#cccccc', width: w - 14 }) : (o.blank ? T('… cycle …', [cx, cy + h * 0.2], { size: n ? 12.5 : 15, color: K.muted }) : null);
     return { frame, word: wd, def: df, mobs: live([frame, wd, df]), cx, cy, w, h };
   }
 
   // ---------------------------------------------------------------- the ecology loop (beats 2 and 13)
-  const LOOP = [['ecology', 'the study of cycles in nature'], ['cycle', 'to move in a circle'], ['circle', 'to end up where you began']];
+  const LOOP = [['ecology', null], ['cycle', 'to move in a circle'], ['circle', 'to end up where you began']];
   // positions of the three entries, the way back, and the place a block of known words will go
   function loopLayout(ctx) {
     const ui = ctx.uiScale, n = ctx.narrow, A = area(ctx);
@@ -89,7 +89,7 @@
   }
   function buildLoop(ctx) {
     const L = loopLayout(ctx), ui = ctx.uiScale;
-    const cards = LOOP.map(([w, d], k) => card(ctx, L.centers[k][0], L.centers[k][1], L.cw, L.ch, w, d));
+    const cards = LOOP.map(([w, d], k) => card(ctx, L.centers[k][0], L.centers[k][1], L.cw, L.ch, w, d, { blank: d === null }));
     const links = [0, 1].map((k) => arrow(L.link(k), { ui }));
     const back = arrow(L.back, { ui });
     const reader = [...hart(ART.reader, { at: L.reader, h: L.readerH, w: L.readerH * 1.15 })];
@@ -279,7 +279,7 @@
     learn: 'Proofs have the same problem: each rests on earlier statements. Some must be accepted without proof. These are postulates.',
     teach: 'Postulates.',
     ask: 'What is a postulate?',
-    answer: 'A statement assumed to be true without proof.',
+    answer: 'A statement we accept as true without proving it.',
   }, async (ctx) => {
     await wipe(ctx, 0.5);
     ctx.say();
@@ -368,9 +368,9 @@
   // 7 ------------------------------------------------------------------
   const CARDS = [
     { id: 'c1', tag: 'finance charge', text: 'A “finance charge” is what you pay each time a new advance goes on your account.' },
-    { id: 'c2', tag: 'over the limit', text: 'Go over your credit limit and you are charged a fee.' },
+    { id: 'c2', tag: 'over the limit', text: 'If your balance goes past your credit limit, you are charged a fee.' },
     { id: 'c3', tag: 'supercheck', text: 'A “supercheck” is a special check you can write against your credit-card account.' },
-    { id: 'c4', tag: 'fee', text: 'Any fee charged to you is added to your new balance.' },
+    { id: 'c4', tag: 'fee', text: 'If a fee is charged to you, it goes onto your new balance.' },
   ];
   const CARD_KEY = { c1: 'def', c2: 'post', c3: 'def', c4: 'post' };
   const THEOREM = 'If you go over your limit, the fee is added to your new balance.';
@@ -392,39 +392,42 @@
     await ctx.play(w.show());
     const key = CARD_KEY;
     await ctx.ask(w, { default: key });
-    ctx.say('Two definitions name things; two postulates are rules to accept. Chained, the rules prove a theorem: go over, and the fee is billed.', 'Two postulates prove a theorem.');
+    const sc = w.score(CARD_KEY);
+    ctx.say(sc.right === 4 ? 'Two definitions name things; two postulates are rules to accept. Chained, the rules prove a theorem: go over, and the fee is billed.'
+      : 'Blue shows the right bins. Definitions name things; postulates are rules. Chained, the rules prove: go over, and the fee is billed.', 'Two postulates prove a theorem.');
     await ctx.play(w.reveal(key));
     await ctx.wait(1.4);
-    await wipe(ctx, 0.7);
-    // the two definitions frame white; the two postulates chain into a theorem
-    const A2 = area(ctx);
+    // the sorter stays; the pictures leave, and the two definitions and the chain of postulates rise above the bins
+    await ctx.play(FadeOut(art, { runTime: 0.7 }));
+    const A2 = area(ctx, w.inset());
+    const ch = LG.chain(ctx.scene, [
+      { id: 'p1', text: 'If your balance goes past your credit limit, you are charged a fee.', color: K.a },
+      { id: 'p2', text: 'If a fee is charged to you, it goes onto your new balance.', color: K.a },
+      { id: 'thm', text: `[#f0ac5f|${THEOREM}]` },
+    ], { layout: n ? 'column' : 'row', place: 'top', size: n ? 14 : 16 });
     const fs = n ? 14 : 17, padX = 12 * ui, gap = 14 * ui;
     const names = ['finance charge', 'supercheck'];
-    const widths = names.map((s) => W.measure(s, { size: fs * ui }).w + 2 * padX);
-    const th = (n ? 30 : 34) * ui, tot = widths[0] + widths[1] + gap;
-    const lab = T('definitions', [A2.cx, A2.y0 + 8 * ui], { size: n ? 13 : 15, color: K.muted });
+    const widths = names.map((s2) => W.measure(s2, { size: fs * ui }).w + 2 * padX);
+    const th = (n ? 28 : 34) * ui, tot = widths[0] + widths[1] + gap;
+    const rowTop = A2.y0 + ch.inset().top - 4 * ui;
+    const lab = T('definitions', [A2.cx, rowTop + 8 * ui], { size: n ? 13 : 15, color: K.muted });
     const frames = [], texts = [];
     let x = A2.cx - tot / 2;
-    names.forEach((s, k) => {
-      frames.push(hbox(x, A2.y0 + 24 * ui, x + widths[k], A2.y0 + 24 * ui + th, { stroke: K.text, width: 2 }));
-      texts.push(T(s, [x + widths[k] / 2, A2.y0 + 24 * ui + th / 2], { size: fs }));
+    names.forEach((s2, k) => {
+      frames.push(hbox(x, rowTop + 22 * ui, x + widths[k], rowTop + 22 * ui + th, { stroke: K.text, width: 2 }));
+      texts.push(T(s2, [x + widths[k] / 2, rowTop + 22 * ui + th / 2], { size: fs }));
       x += widths[k] + gap;
     });
     await ctx.play(AnimGroup([Write(lab, { runTime: 0.6 }), LaggedStart(frames.map((f, k) => AnimGroup([Create(f, { runTime: 0.6 }), Write(texts[k], { runTime: 0.6 })])), { lagRatio: 0.3 })]));
-    const ch = LG.chain(ctx.scene, [
-      { id: 'p1', text: 'If you go over your limit, a fee is charged.', color: K.a },
-      { id: 'p2', text: 'If a fee is charged, it is added to your new balance.', color: K.a },
-    ], { layout: n ? 'column' : 'row', place: 'center', size: n ? 15 : 17 });
-    await ctx.play(ch.show());
+    await ctx.play(ch.show({ upTo: 'p2' }));
     await ctx.wait(0.5);
-    // the two postulates give way to the theorem they prove
-    const th2 = LG.chain(ctx.scene, [{ id: 'thm', text: `[#f0ac5f|${THEOREM}]` }], { place: 'center', size: n ? 15 : 17 });
-    await ctx.play(AnimGroup([FadeOut(ch.mobs, { runTime: 0.7 }), th2.show()]));
+    // the two postulates stay and lead to the theorem they prove
+    await ctx.play(ch.show());
   });
 
   // 8 ------------------------------------------------------------------
   beat('game', {
-    learn: 'A deductive system is like a game. Its terms are definitions; its rules are postulates. One football rulebook once listed 197 rules.',
+    learn: 'Learning a deductive system is like learning a game. Terms are definitions, rules are postulates. A football rulebook has 197 rules.',
     teach: 'A game: terms and rules.',
     ask: 'What do you have to learn to play a game?',
     answer: 'What its terms mean (definitions) and its rules (postulates).',
@@ -574,10 +577,10 @@
     } else {
       cell = Math.min(44 * ui, (A.w - head - 5 * gap) / 6);
       const rulesH = 3 * 24 * ui;
-      const tot = rulesH + 14 * ui + head + 6 * cell + 5 * gap;
+      const tot = rulesH + 26 * ui + head + 6 * cell + 5 * gap;
       const top = Math.max(A.y0, A.cy - tot / 2);
       gx = A.cx - (6 * cell + 5 * gap - head) / 2 - 0; gx = A.cx - (head + 6 * cell + 5 * gap) / 2 + head;
-      gy = top + rulesH + 14 * ui + head;
+      gy = top + rulesH + 26 * ui + head;
       rulesAt = { x: A.cx, y: top + 12 * ui, step: 24 * ui, align: 'center', width: A.w };
     }
     const items = [], pos = {};
@@ -592,7 +595,7 @@
       hdrs.push(T(String(k), [gx + (k - 1) * (cell + gap) + cell / 2, gy - head / 2 - 2 * ui], { size: n ? 13 : 15, color: K.muted }));
       hdrs.push(T(String(k), [gx - head / 2 - 2 * ui, gy + (k - 1) * (cell + gap) + cell / 2], { size: n ? 13 : 15, color: K.muted }));
     }
-    const axis = [T('across: first die · down: second die', [gx + (6 * cell + 5 * gap) / 2, gy - head - 12 * ui], { size: n ? 12 : 14, color: K.muted })];
+    const axis = [T('down: first die · across: second die', [gx + (6 * cell + 5 * gap) / 2, gy - head - 12 * ui], { size: n ? 12 : 14, color: K.muted })];
     await ctx.play(LaggedStart(rules.map((r) => Write(r, { runTime: 0.9 })), { lagRatio: 0.4 }));
     await ctx.play(AnimGroup([FadeIn(hdrs, { runTime: 0.6 }), FadeIn(axis, { runTime: 0.6 })]));
     await ctx.play(w.show());
@@ -644,12 +647,12 @@
   });
 
   // 12 -----------------------------------------------------------------
-  const FACTS = ['Had Miss Scarlet done it, she would have used a revolver.', 'No bullet was fired.', 'Unless Colonel Mustard did it, Miss Scarlet did.', 'Using a revolver means a bullet was fired.'];
+  const FACTS = ['If Miss Scarlet was the killer, a revolver was used.', 'No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'Using a revolver means a bullet was fired.'];
   beat('your-turn', {
-    learn: 'Your turn. Mr. Boddy has been murdered, and these four facts are known. Who did it? Tap your answer.',
+    learn: 'Your turn. Someone has killed Mr. Boddy, and these four facts are known. Who did it? Tap your answer.',
     teach: 'Your turn: who did it?',
     ask: 'Prove that Colonel Mustard did it.',
-    answer: 'Suppose he didn’t. Then Miss Scarlet did (fact 3), so she used a revolver (fact 1), so a bullet was fired (fact 4). That contradicts fact 2, so Colonel Mustard did it.',
+    answer: 'Suppose he didn’t. Then Miss Scarlet did (fact 3), so a revolver was used (fact 1), so a bullet was fired (fact 4). That contradicts fact 2, so Colonel Mustard did it.',
   }, async (ctx) => {
     await wipe(ctx, 0.7);
     ctx.say();
@@ -659,7 +662,7 @@
     ], { size: n ? 15 : 17, markWrong: true }));
     const A = area(ctx, w.inset());
     const fs = n ? 13.5 : 16.5, hs = n ? 17 : 21;
-    const head = 'Mr. Boddy has been murdered.';
+    const head = 'Someone has killed Mr. Boddy.';
     let artAt, factsX, factsW, headAt, headAlign;
     const aw = (n ? 70 : 100) * ui;
     if (!n) {
@@ -684,21 +687,24 @@
     await ctx.play(drawAll(art, 0.7, 0.05));
     await ctx.play(Write(hm, { runTime: 1 }));
     await ctx.play(LaggedStart(factMobs.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.45 }));
+    const beforeOpts = new Set(ctx.scene.mobs);
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'mustard' });
     const say = { mustard: 'Right. Suppose he didn’t: then Scarlet did, with a revolver, and a bullet was fired. But none was. So it was Mustard.',
-      scarlet: 'She’s in most of the facts, which tempts you. But if Scarlet did it, a bullet was fired, and none was. So it was Mustard.',
+      scarlet: 'She’s named more often than anyone, which tempts you. But if Scarlet did it, a bullet was fired, and none was. So it was Mustard.',
       unknown: 'The facts do decide it. Suppose Mustard didn’t: then Scarlet did, and a bullet was fired. None was. So it was Mustard.' };
     ctx.say(say[pick], 'Suppose not Mustard: a contradiction.');
     await ctx.play(w.reveal('mustard'));
     await ctx.wait(1.6);
-    await wipe(ctx, 0.7);
+    // on a wide stage the options (the pick, the cross, the blue answer) stay below the proof; on a narrow one they leave
+    const rest = n ? ctx.scene.mobs.slice() : ctx.scene.mobs.filter((m) => beforeOpts.has(m));
+    if (rest.length) await ctx.play(FadeOut(rest, { runTime: 0.7 }));
     const ch = (S.chain = LG.chain(ctx.scene, [
       { id: 'sup', text: 'Suppose Colonel Mustard didn’t do it.', color: K.suppose },
       { id: 's2', text: 'Then Miss Scarlet did it (fact 3).' },
-      { id: 's3', text: 'So she used a revolver (fact 1).' },
+      { id: 's3', text: 'So a revolver was used (fact 1).' },
       { id: 's4', text: 'So a bullet was fired (fact 4).' },
-    ], { layout: n ? 'column' : undefined, place: 'center', size: n ? 15 : 17 }));
+    ], { layout: n ? 'column' : undefined, place: n ? 'center' : 'top', size: n ? 15 : 17 }));
     await ctx.play(ch.show());
     await ctx.wait(0.3);
     await ctx.play(ch.contradiction('s4', 'This contradicts fact 2: no bullet was fired.'));
@@ -762,8 +768,15 @@
     const cord = hline([px[0], tops[0]], [px[1], tops[1]], { width: 2 });
     await ctx.play(AnimGroup([drawAll(feet, 0.5, 0.1), drawAll(posts, 0.7, 0.2)]));
     await ctx.play(AnimGroup([FadeIn(knots, { runTime: 0.4 }), Create(cord, { runTime: 0.9 })]));
-    const wy = y1 + 26 * ui;
-    const words = [['point', -1], ['line', 0], ['plane', 1]].map(([s, k]) => T(s, [cx + k * (n ? 78 : 130) * ui, Math.min(A.y1 - 12 * ui, wy)], { size: n ? 22 : 28, color: K.lav }));
+    // each word sits by the part of the picture it names: a knot, the string, the ground under both feet
+    const ground = hline([px[0] - 34 * ui, foot], [px[1] + 34 * ui, foot], { width: 2, stroke: K.muted });
+    await ctx.play(Create(ground, { runTime: 0.6 }));
+    const wsz = n ? 21 : 27, mid = (tops[0] + tops[1]) / 2;
+    const words = [
+      T('point', [px[0], tops[0] - 22 * ui], { size: wsz, color: K.lav }),
+      T('line', [cx, mid - 24 * ui], { size: wsz, color: K.lav }),
+      T('plane', [cx, Math.min(A.y1 - 10 * ui, foot + 26 * ui)], { size: wsz, color: K.lav }),
+    ];
     await ctx.play(LaggedStart(words.map((m) => Write(m, { runTime: 0.8 })), { lagRatio: 0.45 }));
   });
 
