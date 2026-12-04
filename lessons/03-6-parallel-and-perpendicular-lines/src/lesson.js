@@ -53,8 +53,10 @@
   const topIns = (ctx) => ({ top: Math.ceil(46 * ctx.uiScale) });
   const topY = (ctx) => ctx.insets.top + 24 * ctx.uiScale;
   // a whole line through two world points, clipped to what is on screen, with an arrowhead at each end
-  function extLine(ctx, ins, a, b, stroke, width = 2.5) {
-    const [p, q] = G.clipLine(a, b, visible(ctx, 8, ins));
+  function extLine(ctx, ins, a, b, stroke, width = 2.5, span) {
+    const d0 = [b[0] - a[0], b[1] - a[1]];
+    const [a2, b2] = span ? [[a[0] - span[0] * d0[0], a[1] - span[0] * d0[1]], [b[0] + span[1] * d0[0], b[1] + span[1] * d0[1]]] : [a, b];
+    const [p, q] = G.clipLine(a2, b2, visible(ctx, 8, ins));
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
     const heads = [W.chevron(q, u, { stroke, width: 2, z: 6 }), W.chevron(p, [-u[0], -u[1]], { stroke, width: 2, z: 6 })];
     return { line: Line(p, q, { stroke, width, z: 6 }), heads };
@@ -285,24 +287,28 @@
   function sheetDiagrams(ctx, cs) {
     const sq = (x, y, sx = 1, sy = 1) => Poly([[x + 0.3 * sx, y], [x + 0.3 * sx, y + 0.3 * sy], [x, y + 0.3 * sy]], { stroke: K.text, width: 2, z: 12, cap: 'butt', join: 'miter' });
     const nm = (s, at, dx, dy, color = K.text) => new Label(latin(s), { at, dx: dx * ctx.uiScale, dy: dy * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 20 });
-    const [c1, c2] = cs;
+    const small = (tex, at, dy) => new Label(tex, { at, dy: dy * ctx.uiScale, size: ctx.narrow ? 13 : 14, color: K.muted, z: 20 });
+    const [c1, c2] = cs, hl = ctx.narrow ? 1.4 : 1.9, top1 = c1[1] + 1.2;
     const yt = c1[1] - 0.8, xa = c1[0] - 0.8, xb = c1[0] + 0.8;
+    // the result sits a fixed number of pixels under the lowest line end, so it never touches a line at any scale
     const first = [
-      Line([c1[0] - 1.9, yt], [c1[0] + 1.9, yt], { stroke: K.text, width: 2.5, z: 6 }),
-      Line([xa, yt - 0.5], [xa, c1[1] + 1.5], { stroke: K.par, width: 2.5, z: 6 }),
-      Line([xb, yt - 0.5], [xb, c1[1] + 1.5], { stroke: K.par, width: 2.5, z: 6 }),
+      Line([c1[0] - hl, yt], [c1[0] + hl, yt], { stroke: K.text, width: 2.5, z: 6 }),
+      Line([xa, yt - 0.5], [xa, top1], { stroke: K.par, width: 2.5, z: 6 }),
+      Line([xb, yt - 0.5], [xb, top1], { stroke: K.par, width: 2.5, z: 6 }),
       sq(xa, yt), sq(xb, yt),
-      nm('a', [xa, c1[1] + 1.5], 0, -14, K.par), nm('b', [xb, c1[1] + 1.5], 0, -14, K.par), nm('c', [c1[0] + 1.9, yt], 12, 0),
-      new Label('a\\parallel b', { at: [c1[0], c1[1] - 1.75], size: ctx.narrow ? 17 : 20, color: K.par, z: 20 }),
+      nm('a', [xa, top1], 0, -14, K.par), nm('b', [xb, top1], 0, -14, K.par), nm('c', [c1[0] + hl, yt], 12, 0),
+      small('\\text{both }\\perp\\text{ a third}', [c1[0], top1], -36),
+      new Label('a\\parallel b', { at: [c1[0], yt - 0.5], dy: 22 * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.par, z: 20 }),
     ];
     const yp = c2[1] - 0.5, yr = c2[1] + 0.9, xq = c2[0] - 0.7;
     const second = [
-      Line([c2[0] - 1.9, yp], [c2[0] + 1.9, yp], { stroke: K.par, width: 2.5, z: 6 }),
-      Line([c2[0] - 1.9, yr], [c2[0] + 1.9, yr], { stroke: K.par, width: 2.5, z: 6 }),
+      Line([c2[0] - hl, yp], [c2[0] + hl, yp], { stroke: K.par, width: 2.5, z: 6 }),
+      Line([c2[0] - hl, yr], [c2[0] + hl, yr], { stroke: K.par, width: 2.5, z: 6 }),
       Line([xq, yp - 0.7], [xq, yr + 0.7], { stroke: K.text, width: 2.5, z: 6 }),
       sq(xq, yp), sq(xq, yr),
-      nm('p', [c2[0] + 1.9, yp], 12, 0, K.par), nm('r', [c2[0] + 1.9, yr], 12, 0, K.par), nm('q', [xq, yr + 0.7], 0, -14),
-      new Label('r\\perp q', { at: [c2[0], c2[1] - 1.75], size: ctx.narrow ? 17 : 20, color: K.perp, z: 20 }),
+      nm('p', [c2[0] + hl, yp], 12, 0, K.par), nm('r', [c2[0] + hl, yr], 12, 0, K.par), nm('q', [xq, yr + 0.7], 0, -14),
+      small('\\parallel\\text{ one of two }\\perp', [c2[0], yr + 0.7], -36),
+      new Label('r\\perp q', { at: [c2[0], yp - 0.7], dy: 22 * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.perp, z: 20 }),
     ];
     return [first, second];
   }
@@ -315,6 +321,7 @@
     await wipe(ctx);
     ctx.say();
     const ui = ctx.uiScale, narrow = ctx.narrow;
+    const before = new Set(ctx.scene.mobs);
     const w = (S.opts = W.sorter(ctx.scene, CARDS.map((c) => ({ id: c.id, text: c.text, tag: c.tag })), [{ id: 'true', text: 'true' }, { id: 'false', text: 'false' }], { size: narrow ? 14 : 16 }));
     const ins = merge(w.inset(), { top: Math.ceil(28 * ui) });
     const sheetPts = narrow ? [[-3, -6.4], [2.4, -6.4], [3.4, 6.4], [-2.4, 6.4]] : [[-6.2, -2.4], [4.6, -2.4], [6.2, 2.4], [-4.6, 2.4]];
@@ -327,7 +334,16 @@
     await ctx.ask(w, { default: Object.assign({}, CARD_KEY) });
     ctx.say('In a plane, two lines perpendicular to a third come out parallel, not perpendicular. Draw it and see.', 'Each card in its bin.');
     await ctx.play(w.reveal(CARD_KEY));
-    const cs = narrow ? [[-0.2, 3.4], [-0.2, -3.4]] : [[-2.4, 0], [2.4, 0]];
+    if (narrow) {
+      // the tall bins leave the sheet too little room: once the sort is read, clear them, keep the score, and let the sheet grow
+      await ctx.wait(1.2);
+      const mine = new Set([S.sheet, S.note]);
+      const gone = ctx.scene.mobs.filter((m) => !before.has(m) && !mine.has(m));
+      const score = (S.score = T(`${w.score(CARD_KEY).right} of ${CARDS.length} match`, [centerX(ctx), ctx.size.h - ctx.insets.bottom - 20 * ui], { size: 16, color: K.muted }));
+      const ins2 = { top: ins.top, bottom: Math.ceil(44 * ui) };
+      await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.7 }), Write(score, { runTime: 0.8 }), ctx.frame(region, { insets: ins2, pad: 10, runTime: 1.2 })]));
+    }
+    const cs = narrow ? [[-0.2, 3.2], [-0.2, -3.4]] : [[-2.4, 0], [2.4, 0]];
     const [first, second] = sheetDiagrams(ctx, cs);
     await ctx.play(LaggedStart(first.map((m) => (m instanceof Label ? Write(m, { runTime: 0.6 }) : Create(m, { runTime: 0.8 }))), { lagRatio: 0.12 }));
     await ctx.play(LaggedStart(second.map((m) => (m instanceof Label ? Write(m, { runTime: 0.6 }) : Create(m, { runTime: 0.8 }))), { lagRatio: 0.12 }));
@@ -336,7 +352,7 @@
   // ================================================================== 10 confess
   const CARD2 = 'Two lines perpendicular to a third line are parallel to each other.';
   beat('confess', {
-    learn: 'I have to confess: those cards only work in a plane. On the cube, DK and DB are both perpendicular to DL, and to each other.',
+    learn: 'I have to confess: I kept every card on one flat sheet. On the cube, DK and DB are both perpendicular to DL, and to each other.',
     teach: 'Off the page, on the cube.',
     ask: 'Find two cube edges that are both perpendicular to DL but not parallel to each other.',
     answer: 'DK and DB (or TL and LE): they meet, at D (or L), at a right angle.',
@@ -352,8 +368,9 @@
     await ctx.play(AnimGroup([c.paintAnim('DK', K.perp, 3), c.paintAnim('DB', K.perp, 3)]));
     const sqs = [c.square('D', 0, 1, 0.18), c.square('D', 1, 2, 0.18)];
     await ctx.play(LaggedStart(sqs.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
-    const between = c.square('D', 0, 2, 0.18, K.text);
-    await ctx.play(Create(between, { runTime: 0.8 }));
+    await ctx.play(FadeOut(sqs, { runTime: 0.5 }));
+    const between = c.square('D', 0, 2, 0.3, K.text);
+    await ctx.play(AnimGroup([Create(between, { runTime: 0.9 })]));
     const card = (S.card = Text(CARD2, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 8 * ui + h / 2], size, width, color: K.text, z: 30 }));
     await ctx.play(Write(card, { runTime: 2.2 }));
     const sp = [...card.el.querySelectorAll('span')].find((e) => e.textContent.trim() === 'parallel');
@@ -384,7 +401,7 @@
     for (const e of C.edgesOf('perpendicular')) c.paint(e, K.perp, 3);
     for (const e of C.edgesOf('neither')) c.paint(e, K.muted, 2);
     for (const e of C.EDGES) if (C.HIDDEN.includes(e)) for (const m of c.edges[e]) m.set({ dash: '7 6' });
-    const sqs = [c.square('D', 0, 1, 0.16), c.square('D', 1, 2, 0.16), c.square('L', 1, 0, 0.16), c.square('L', 1, 2, 0.16)];
+    const sqs = [c.square('D', 0, 1, 0.2), c.square('L', 1, 0, 0.2)];
     await ctx.play(AnimGroup([c.show({ runTime: 0.7, lag: 0.12 }), c.showLabels()]));
     await ctx.play(LaggedStart(sqs.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
     await ctx.play(w.show());
@@ -396,7 +413,7 @@
     for (const e of C.edgesOf('neither')) {
       await ctx.play(c.paintAnim(e, K.neither, 3.5, 0.7));
       if (e === 'KR') {
-        const a = extLine(ctx, ins, C.V.D, C.V.L, K.text, 2), b = extLine(ctx, ins, C.V.K, C.V.R, K.neither, 2.5);
+        const a = extLine(ctx, ins, C.V.D, C.V.L, K.text, 2), b = extLine(ctx, ins, C.V.K, C.V.R, K.neither, 2.5, [0.6, 1.5]);
         S.ext = [a.line, b.line, ...a.heads, ...b.heads];
         await ctx.play(AnimGroup([Create(a.line, { runTime: 1 }), Create(b.line, { runTime: 1 }), FadeIn([...a.heads, ...b.heads], { runTime: 0.8 })]));
         S.note = T('no plane holds both', [centerX(ctx), topY(ctx)], { size: ctx.narrow ? 17 : 20, color: K.muted });

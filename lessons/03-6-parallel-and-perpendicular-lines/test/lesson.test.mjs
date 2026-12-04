@@ -222,7 +222,7 @@ test('confess: DK and DB are both perpendicular to DL; the card’s word "parall
   assert.ok((await stageText(page)).includes('Two lines perpendicular to a third line are parallel to each other.'));
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 2, 'DK and DB');
   assert.equal(await mobsWhere(page, (m, c) => m.space === 'hud' && m.style.stroke === '#888888' && m.style.width === 2.5 && m.pts && m.pts.length === 2), 1, 'one grey strike');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3 && m.style.width === 2), 3, 'three right-angle marks at D');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3 && m.style.width === 2), 1, 'one large right-angle mark left, between DK and DB');
   assert.match(await text(page, '#caption'), /In space, two lines perpendicular to a third needn’t be parallel/);
   await ctx.close();
 });
