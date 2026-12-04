@@ -362,13 +362,16 @@
     const ui = ctx.uiScale, narrow = ctx.narrow;
     const size = narrow ? 17 : 21, width = Math.min(stageW(ctx), 600 * ui);
     const h = W.measure(CARD2, { size: size * ui, width }).h;
-    const ins = { top: Math.ceil(h + 14 * ui) };
+    const VERDICT = 'In space: not always.';
+    const vh = W.measure(VERDICT, { size: (size - 2) * ui, width }).h;
+    const ins = { top: Math.ceil(h + vh + 24 * ui) };
     const c = await realCube(ctx, ins);
     c.paint('DL', K.text, 3.5);
     await ctx.play(AnimGroup([c.paintAnim('DK', K.perp, 3), c.paintAnim('DB', K.perp, 3)]));
-    const sqs = [c.square('D', 0, 1, 0.18), c.square('D', 1, 2, 0.18)];
+    // DK and DB each stand square on DL (small orange marks running up DL), and square on each other
+    // (one larger white mark on the floor of the cube): different sizes and colours keep the three apart at D
+    const sqs = [c.square('D', 0, 1, 0.13, K.perp), c.square('D', 1, 2, 0.13, K.perp)];
     await ctx.play(LaggedStart(sqs.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
-    await ctx.play(FadeOut(sqs, { runTime: 0.5 }));
     const between = c.square('D', 0, 2, 0.3, K.text);
     await ctx.play(AnimGroup([Create(between, { runTime: 0.9 })]));
     const card = (S.card = Text(CARD2, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 8 * ui + h / 2], size, width, color: K.text, z: 30 }));
@@ -379,6 +382,8 @@
       const strike = Line([r.left - svg.left - 3, y], [r.right - svg.left + 3, y], { space: 'hud', stroke: K.muted, width: 2.5, z: 31 });
       await ctx.play(Create(strike, { runTime: 0.7 }));
     }
+    const verdict = (S.verdict = Text(VERDICT, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 14 * ui + h + vh / 2], size: size - 2, width, color: K.truth, z: 30 }));
+    await ctx.play(Write(verdict, { runTime: 0.9 }));
     ctx.say('In space, two lines perpendicular to a third needn’t be parallel. Off the flat page, the rules change.', 'Space is not a page.');
   });
 
