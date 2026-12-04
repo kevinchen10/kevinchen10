@@ -148,8 +148,8 @@
     "who": "Carl Friedrich Gauss (1777–1855)",
     "source": "Letter to Wolfgang (Farkas) Bolyai, 6 March 1832; English as in G. E. Martin, The Foundations of Geometry and the Non-Euclidean Plane, 1982",
     "attributed": false,
-    "ask": "Seen from the North Pole, is the date-line ray between the 3 p.m. and 10 p.m. rays? Why does “between” need a clear definition?",
-    "answer": "Around a full turn you can go either way, so the picture cannot decide. We define it: in a half-rotation with coordinates a, b, c, OB is between OA and OC iff a < b < c or a > b > c."
+    "ask": "Last chapter, numbers on a ruler decided which of three points lies between the others. What numbers could decide it for three rays from one point?",
+    "answer": "Their protractor coordinates, which this lesson puts to work. That is what Gauss asked for: “between” defined, not just seen in a picture."
   },
   "03-4-complementary-and-supplementary-angles": {
     "text": "The amplitudes of two parabolas described by projectiles fired with the same speed, but at angles of elevation which exceed and fall short of 45° by equal amounts, are equal to each other.",
