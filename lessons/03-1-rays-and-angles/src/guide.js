@@ -1,0 +1,90 @@
+// Teacher's guide for "Rays and Angles": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A ray has one endpoint and goes on forever in one direction. Two rays with the same endpoint make an angle, with the rays as its sides and their endpoint as its vertex, named with the vertex in the middle. Opposite rays, linear pairs and vertical angles are all defined from rays. This course writes ∡ for the measure of an angle; many books write m∠ instead.',
+      time: 'About 12–15 minutes in teaching mode, with a minute or two for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Segment versus ray', beats: ['earth-moon', 'miss'],
+        how: 'A laser beam to a mirror on the Moon is a segment. Turned until it just misses the Moon, it has one endpoint and no end: a ray. The class predicts where the turned beam ends, then the camera pulls back three times and the beam is still going.' },
+      { name: 'The definition of ray AB; the endpoint comes first; ray AB is not ray BA', beats: ['off-ray', 'definition', 'ba'],
+        how: 'Three points P, Q and R on line AB are tested against the ray before it is defined. Only P, behind A, is off ray AB. The definition then names the points A-X-B and A-B-X, and ray BA turns out to run the other way, through P.' },
+      { name: 'Angle, sides, vertex and four names', beats: ['angle', 'tub'],
+        how: 'The two beams from the laser form an angle, written ∠BAC, ∠CAB, ∠A or ∠1. Then the angle ∠TUB is drawn from its name alone: the vertex is the middle letter and the sides are rays UT and UB.' },
+      { name: 'Opposite rays make an angle', beats: ['urn'],
+        how: 'With U-R-N, rays RU and RN have the same endpoint, so by the definition they form an angle, a flat one. This is the confession: every angle so far was a corner.' },
+      { name: 'Linear pairs', beats: ['cat'],
+        how: 'At the crossing of lines CE and RT, the class taps an angle that fills a straight line with ∠CAT. Then the name: two angles with a common side whose other sides are opposite rays.' },
+      { name: 'Vertical angles', beats: ['ear'],
+        how: '∠CAT and ∠EAR face each other: each side of one is opposite a side of the other. ∠TAE and ∠RAC are the second pair of vertical angles.' },
+      { name: 'Counting the angles at a crossing', beats: ['your-turn'],
+        how: 'Four rays from A make six angles, because every pair of rays counts: the four corners and the two straight angles ∠CAE and ∠TAR.' },
+    ],
+    examples: [
+      { name: 'The laser and the mirror on the Moon (hook and resolve)', beats: ['earth-moon', 'miss', 'angle', 'resolve'],
+        onScreen: 'The Earth and the Moon with a laser A on the Earth and a mirror C on the Moon. A pulse runs to the mirror and back; a second beam is turned until it just misses the Moon at B.',
+        predict: 'Where the beam that misses the Moon ends.',
+        reveal: 'It never ends: a ray. At the end, segment AC, ray AB and ∠BAC are all in the one picture.' },
+      { name: 'P, Q and R on line AB', beats: ['off-ray', 'definition', 'ba'],
+        onScreen: 'A line with A, B, and three grey points P (behind A), Q (between A and B) and R (beyond B).',
+        predict: 'Which point is not on ray AB.',
+        reveal: 'P is off the ray (P-A-B); Q (A-Q-B) and R (A-B-R) are on it. Ray BA is a different ray: it holds P but not R.' },
+      { name: '∠TUB from its name', beats: ['tub'],
+        onScreen: 'Only the name ∠TUB in large type, and three boxes T, U and B.',
+        predict: 'Which point is the vertex.',
+        reveal: 'U, the middle letter. The angle draws itself with sides ray UT and ray UB.' },
+      { name: 'U-R-N', beats: ['urn'],
+        onScreen: 'A line with U, R and N, and the two rays RU and RN drawn out from R.',
+        predict: 'Whether rays RU and RN form an angle.',
+        reveal: 'Yes, by the definition: two rays with the same endpoint. A flat arc opens above R and the words "opposite rays" appear.' },
+      { name: 'Lines CE and RT crossing at A', beats: ['cat', 'ear', 'your-turn'],
+        onScreen: 'Two lines crossing at A, with points C, E, T and R. ∠CAT is marked in teal, the other three angles are faint grey.',
+        predict: 'Which angle pairs with ∠CAT to fill a straight line; later, how many angles the four rays make.',
+        reveal: '∠TAE and ∠RAC are linear pairs with ∠CAT; ∠EAR is its vertical angle; six angles in all.' },
+    ],
+    mistakes: [
+      { wrong: 'Taking the first letter of an angle’s name as its vertex (∠TUB: T instead of U).',
+        say: 'The vertex is always the middle letter. Ask which point the two rays have in common: U is the endpoint of both UT and UB.' },
+      { wrong: 'Thinking ray AB and ray BA are the same ray.',
+        say: 'They start at different points and run opposite ways. Point to P: it is on ray BA but not on ray AB.' },
+      { wrong: 'Thinking a ray stops at its second named point.',
+        say: 'The second letter only names one point on the ray. R is beyond B and still on ray AB: A-B-R is in the definition.' },
+      { wrong: 'Believing opposite rays cannot form an angle.',
+        say: 'Return to the definition: an angle is a pair of rays with the same endpoint. Opposite rays qualify; their angle is a straight angle.' },
+      { wrong: 'Choosing the angle across (the vertical angle) as a linear pair.',
+        say: '∠EAR shares no side with ∠CAT. A linear pair needs a common side, with the other two sides opposite rays.' },
+      { wrong: 'Counting only the four corners at a crossing.',
+        say: 'Every pair of rays is an angle. List the pairs: four rays give 4 × 3 ÷ 2 = 6, including the two straight angles.' },
+      { wrong: 'Calling two rays a linear pair.',
+        say: 'A linear pair is two angles, not two rays. The rays are only the other sides of those angles.' },
+      { wrong: 'Thinking SH and ST must be different rays because their names differ.',
+        say: 'If H-T-S, then T is on ray SH, so SH and ST are the same ray: a ray can have more than one name.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'earth-moon': 'Stars, then the Earth (left, with coastlines) and the Moon (right, with craters) draw on, a mirror C on the Moon and a laser A on the Earth. A white pulse runs from A to C and back twice, then a white segment AC stays with "about 240,000 miles" under it.',
+      'miss': 'A gold beam from A turns up from the white one until it just grazes the top of the Moon at B; a grey "?" waits at its far end. Three boxes: at the Moon, somewhere far beyond, it never ends. After the tap the camera pulls back three times, the beam is still running, an arrowhead draws on and "ray" writes in lavender.',
+      'off-ray': 'A whole line with arrowheads, and the points P, A, Q, B, R along it. P, Q and R are grey rings to tap. After the tap a gold ray draws from A through B to the edge; Q and R turn gold and P, still grey, gets a blue ring.',
+      'definition': '"A-Q-B" under Q, "A-B-R" under R and "P-A-B" in grey under P. The definition writes beneath the figure, and the symbol for ray AB, in gold, writes last while A pulses.',
+      'ba': 'The gold ray stays, the white line fades, and "ray AB ? ray BA" writes at the top. Two boxes: the same ray, different rays. After the tap a pink ray draws from B leftward through A and P, running beside the gold one, and P turns pink.',
+      'angle': 'The Earth and the Moon again, with both beams from A. The camera eases in on A; an arc opens between the rays; "vertex", "side", "side" and "angle" write in lavender, then the four names ∠BAC, ∠CAB, ∠A and ∠1 across the top, with a 1 beside the arc.',
+      'tub': '"∠TUB" in large type and three boxes T, U, B. After the tap the U turns blue and the name moves up; the angle draws itself from U with rays UT and UB, and "sides: UT, UB" writes.',
+      'urn': 'A line with U, R and N, and the rays RU and RN drawn out from R with arrowheads. Two boxes: yes, no. After the tap the definition writes at the top, R pulses, a half-circle arc opens above R and "opposite rays" writes in lavender.',
+      'cat': 'Two lines crossing at A with the points C, E, T and R. ∠CAT has a teal arc; the other three angles carry faint grey arcs to tap. After the tap ∠TAE and ∠RAC turn periwinkle one after the other, their common side and the straight pair of sides flash, blue arcs frame them and "linear pair" writes in lavender.',
+      'ear': '∠EAR turns teal like ∠CAT; the sides flash in pairs (AC with AE, then AT with AR) and "vertical angles" writes in lavender. Then the periwinkle ∠TAE and ∠RAC flash together.',
+      'your-turn': 'The two lines with the arcs gone; the four rays flash once. Four boxes: 2, 4, 6, 8. After the tap the four corner angles get arcs numbered 1 to 4, then half-circle arcs 5 and 6, and the six angles are listed at the top.',
+      'resolve': 'The Earth and the Moon again: the white segment AC, the gold ray AB and a small arc at A. "segment AC", "ray AB" and "∠BAC" write across the top, each flashing its figure.',
+      'teaser': '36 grey rays draw out of one point one after another round a full turn, and "360" writes at the top.',
+    },
+    background: [
+      'The first photograph that shows the Earth and the Moon in one frame was taken by Voyager 1 on 18 September 1977 from about 7.25 million miles. The first laser reflector was left on the Moon by the Apollo 11 crew in July 1969 (more came with Apollo 14 and 15 and two Soviet rovers). A pulse takes about 2.5 seconds for the round trip, the distance is now measured to within millimeters, and the measurements show the Moon drifting away by about 3.8 cm a year. Hipparchus estimated the Moon’s distance with geometry in the second century BC.',
+      'A real beam spreads to a few kilometers across by the time it reaches the Moon, so the "ray" is an idealization, as every figure in geometry is. Some axiom systems (Hilbert’s, for one) allow an angle only for two rays not on one line; this course counts opposite rays as forming a straight angle, so four rays from a point make six angles. A follow-up puzzle: arrange ten coins in five straight rows of four.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
