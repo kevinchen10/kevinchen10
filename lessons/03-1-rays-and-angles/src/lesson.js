@@ -255,9 +255,9 @@
     await ctx.play(S.arc1.show());
     const bis = TAN.deg / 2;
     const word = (txt, p, o = {}) => Text(txt, Object.assign({ at: p, size: ctx.narrow ? 18 : 22, color: K.word, z: 28 }, o));
-    S.wV = word('vertex', A, { dx: (ctx.narrow ? 14 : 40) * ui, dy: (ctx.narrow ? 46 : 38) * ui });
+    S.wV = word('vertex', A, { dx: (ctx.narrow ? -4 : 40) * ui, dy: (ctx.narrow ? 56 : 38) * ui }); // on a phone: straight under A, below the Earth
     S.wS1 = word('side', along(A, TAN.deg, 2.8), { dy: -22 * ui });
-    S.wS2 = word('side', [A[0] + (ctx.narrow ? 3.6 : 2.8), 0], { dy: 24 * ui });
+    S.wS2 = word('side', [ctx.narrow ? (A[0] + C[0]) / 2 : A[0] + 2.8, 0], { dy: 24 * ui }); // on a phone: mid-segment, so it never reads as "side C"
     S.wA = word('angle', along(A, bis, 4.3), { size: ctx.narrow ? 16 : 20 });
     dyn(S.wV, S.wS1, S.wS2, S.wA);
     await ctx.play(Write(S.wV, { runTime: 0.7 }));
@@ -267,7 +267,10 @@
     const names = row(ctx, ['\\angle BAC', '\\angle CAB', '\\angle A', '\\angle 1'], topY(ctx, 10));
     dyn(names.labels);
     for (let i = 0; i < 3; i++) await ctx.play(Write(names.labels[i], { runTime: 0.8 }));
-    S.arc1.set({ label: '1' });
+    // on a phone the wedge is too thin for a number near the vertex: the word "angle" has done its job, so it gives way
+    // and the 1 sits further out, where the wedge is tall enough to hold it
+    if (ctx.narrow) await ctx.play(FadeOut(S.wA, { runTime: 0.4 }));
+    S.arc1.set(ctx.narrow ? { label: '1', labelGap: 30 } : { label: '1' });
     await ctx.play(Write(S.arc1.parts.label, { runTime: 0.5 }));
     await ctx.play(Write(names.labels[3], { runTime: 0.8 }));
   });
@@ -417,6 +420,12 @@
       : g === 'n4' ? 'Four is what you see as corners. But opposite rays make angles too: ∠CAE and ∠TAR. Every pair counts: six.'
         : 'Every pair of the four rays makes an angle: the four corners, plus the straight angles ∠CAE and ∠TAR. Six.', 'Every pair of rays at A.');
     const fan = S.fan;
+    // the fan keeps its vertex name 8 px from the crossing, inside the corner arcs: swap it for a tag out at 352 deg,
+    // clear of the "3", ray AE and both half-circles
+    const vName = fan.mobs[fan.mobs.length - 1];
+    S.tA = FIG.tag(ctx, [0, 0], 'A', { dx: 40 * Math.cos(-8 * Math.PI / 180), dy: -40 * Math.sin(-8 * Math.PI / 180) });
+    dyn(S.tA);
+    await ctx.play(AnimGroup([FadeOut(vName, { runTime: 0.4 }), FadeIn(S.tA, { runTime: 0.4 })]));
     const corners = [['c', 't'], ['t', 'e'], ['e', 'r'], ['r', 'c']];
     S.nums = [];
     for (let i = 0; i < 4; i++) {
