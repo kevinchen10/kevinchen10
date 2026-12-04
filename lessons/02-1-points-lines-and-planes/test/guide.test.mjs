@@ -37,7 +37,7 @@ test('guide: the six section headings appear in order, with no page errors', asy
 test('guide: every beat of the lesson appears once in the script table, in order, with its direction and narration', async () => {
   const { ctx, page } = await open();
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })));
-  assert.equal(beats.length, 14);
+  assert.equal(beats.length, 27);
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, say: e.children[3].textContent.replace(/\s+/g, ' ').trim(), dir: e.children[2].textContent.replace(/\s+/g, ' ').trim(), screen: e.children[1].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats.map((b) => b.id));
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
@@ -73,7 +73,7 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   assert.ok(lists.length >= 12);
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const want = ['five-lines', 'six', 'your-turn'].map((id) => ids.indexOf(id) + 1);
+  const want = ['count', 'five-lines', 'six', 'your-turn'].map((id) => ids.indexOf(id) + 1);
   const got = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('Lines through 3, 4, 5, 6 and 10 points')).querySelector('.steps').textContent.replace(/Steps? /, '').split(',').map(Number));
   assert.deepEqual(got, want);
   await ctx.close();

@@ -317,13 +317,13 @@ test('your turn: the tempting wrong answer ("it is cold outside") gets its own e
 test('texas: the first statement is not shown, the second and third are; the counter reads 3 of 3 or 1 of 3', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'texas', 'right');
-  assert.ok((await labels(r.page)).includes('3 of 3 match'));
+  assert.ok((await labels(r.page)).includes('3 of 3 right'));
   assert.match(await text(r.page, '#caption'), /^Shown: the original reworded/);
   const l = (await labels(r.page)).join(' | ');
   assert.match(l, /lives elsewhere, pays none/); assert.match(l, /pays the tax/);
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'texas', 'wrong');
-  assert.ok((await labels(w.page)).includes('1 of 3 match'));
+  assert.ok((await labels(w.page)).includes('1 of 3 right'));
   assert.match(await text(w.page, '#caption'), /^Blue shows the right bin\./);
   await r.ctx.close(); await w.ctx.close();
 });

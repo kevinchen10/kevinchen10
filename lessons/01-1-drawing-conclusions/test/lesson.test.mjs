@@ -240,7 +240,7 @@ test('Muggs: the counter climbs to 40+, the candles stop at almost 11, and the c
   await ctx.close();
 });
 
-test('sorting Muggs: a real drag places the first card, Continue opens only after all five, and 5 of 5 match is shown', async () => {
+test('sorting Muggs: a real drag places the first card, Continue opens only after all five, and 5 of 5 right is shown', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'sort-muggs'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -261,15 +261,15 @@ test('sorting Muggs: a real drag places the first card, Continue opens only afte
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('5 of 5 match'));
+  assert.ok((await hudText(page)).includes('5 of 5 right'));
   await ctx.close();
 });
 
-test('sorting Muggs with everything marked true: 2 of 5 match, the guesses stay yellow and the truth appears in blue', async () => {
+test('sorting Muggs with everything marked true: 2 of 5 right, the guesses stay yellow and the truth appears in blue', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'sort-muggs', ALL_TRUE);
   await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('2 of 5 match'), 'c1 and c2 are the only true ones');
+  assert.ok((await hudText(page)).includes('2 of 5 right'), 'c1 and c2 are the only true ones');
   const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
   assert.ok(colors.filter((c) => c === 'rgb(255, 255, 0)').length === 5, 'five yellow guesses stay on screen');
   assert.ok(colors.filter((c) => c === 'rgb(88, 196, 221)').length === 3, 'three blue truths: false for eleven, not certain twice');
@@ -304,7 +304,7 @@ test('your turn: the tempting wrong answer (stone is true) gets its own explanat
     assert.match(cap, /only says daylight made an end of them/);
     assert.match(cap, /not certain/);
     await page.waitForTimeout(1200);
-    assert.ok((await hudText(page)).includes('3 of 4 match'));
+    assert.ok((await hudText(page)).includes('3 of 4 right'));
     const s = await strokes(page);
     assert.equal(s.filter((c) => /fc6255|252, 98, 85/i.test(c)).length, 1, 'one red cross, on the stone card');
     assert.equal(s.filter((c) => /83c167|131, 193, 103/i.test(c)).length, 3, 'three green checks');

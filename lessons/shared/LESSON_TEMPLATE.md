@@ -63,9 +63,25 @@ intuition before the formal word (the name appears after the picture); one "I ha
 a "your turn" problem whose tempting wrong answer gets its own explanation; the hook resolved at the end; a one-line teaser for the next lesson.
 No chapter cards, no section titles inside the lesson. Use the book-derived scene and numbers you were given; if a lesson would need a generic placeholder, say so in your report.
 
+### Written for someone who has never seen the topic (the first-timer rules)
+
+The reader is a student meeting the topic for the first time, with no teacher beside them. 3Blue1Brown is the model:
+names come after the thing is on screen and understood, every step says why, and questions arrive only once the pieces are clear.
+1. **Show before you name or ask.** Every object (a post, a ray, a protractor, a marker) is on screen, and explained in everyday words if it is not common, *before* any caption names it or asks about it. A question never mentions something the learner has not yet seen.
+2. **One idea per beat, and use as many beats as the ideas need.** A beat's caption carries one idea. If explaining needs more words than the caption limit, split it into more beats (show / name / state the rule / ask); never squeeze two ideas into one caption. Narration-only beats are fine and expected.
+3. **Say why.** After a rule or a reveal, the caption (or the next beat) gives the reason in plain words, not only the fact.
+4. **Simpler case first.** Before the general question, show the simplest case (one post before two, three points before five).
+5. **Connect to what the learner knows.** Tie a new idea to an everyday thing or to an earlier lesson in a sentence.
+6. **Directions name the object and the action.** “Tap 1, 2 or 3 posts below”, “Drag the yellow marker on the number line”, “Drag each card onto true or false”. Never “tap your answer” or “drag the marker” alone.
+7. **Define every new word where it first appears**, in the same caption or the one before (a *postulate* is a rule we agree to start from; “co-” means together).
+8. **End with the takeaway.** Before the teaser, one beat states on screen what to keep from the lesson (the rules or the key idea), not only the hook's resolution.
+
+Review every lesson with the first-timer check: read only the learning-mode captions in order, as a student who has never seen geometry, and flag every word, symbol or step that has not been shown or explained by then.
+
 ## 5. Limits
 
 - Subtitle: at most 2 lines at 1093 px wide, at most 3 at 360 px. Teach direction: 1 line at 1093 px (2 at phones).
+  This limit is per beat, not per idea: when an explanation needs more room, add beats (see the first-timer rules), don't cut the explanation.
 - The text box stays inside the screen and off the figure. Camera insets already keep the drawing clear of the zones and text.
 - Windows laptops 1093x530 and 1280x630; phones 390x844 and 360x740. No horizontal scroll.
 

@@ -306,7 +306,7 @@ test('the confession: invalid does not mean innocent, and the guilty place brigh
   await ctx.close();
 });
 
-test('sorting arguments: the four cards in order, a real drag then taps, 4 of 4 match', async () => {
+test('sorting arguments: the four cards in order, a real drag then taps, 4 of 4 right', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'sort-args'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -328,18 +328,18 @@ test('sorting arguments: the four cards in order, a real drag then taps, 4 of 4 
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('4 of 4 match'));
+  assert.ok((await hudText(page)).includes('4 of 4 right'));
   const t = squash(await page.evaluate(() => document.body.innerText));
   for (const name of ['leopard:', 'moths:', 'Eloise:', 'pencil:']) assert.ok(t.includes(name), `the pattern of the ${name} argument is written above the bins`);
   assert.equal(await page.$$eval('.katex', (e) => e.length), 4, 'four patterns in symbols');
   await ctx.close();
 });
 
-test('sorting arguments with all four marked valid: 2 of 4 match, guesses yellow, the truth in blue', async () => {
+test('sorting arguments with all four marked valid: 2 of 4 right, guesses yellow, the truth in blue', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'sort-args', ALL_VALID);
   await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('2 of 4 match'), 'Eloise and the pencil are the only valid ones');
+  assert.ok((await hudText(page)).includes('2 of 4 right'), 'Eloise and the pencil are the only valid ones');
   const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
   assert.equal(colors.filter((c) => c === rgb('yellow')).length, 4, 'four yellow guesses stay on screen');
   assert.equal(colors.filter((c) => c === rgb('blue')).length, 2, 'two blue truths: the leopard and the moths are errors');

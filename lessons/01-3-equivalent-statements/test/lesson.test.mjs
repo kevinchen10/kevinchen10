@@ -272,10 +272,10 @@ test('confess: the Dormouse\'s converse holds', async () => {
 test('atlantis: three cards, three bins; 3 of 3 or 1 of 3', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'atlantis', 'right');
-  assert.ok((await labels(r.page)).includes('3 of 3 match'));
+  assert.ok((await labels(r.page)).includes('3 of 3 right'));
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'atlantis', 'wrong');
-  assert.ok((await labels(w.page)).includes('1 of 3 match'));
+  assert.ok((await labels(w.page)).includes('1 of 3 right'));
   assert.match(await text(w.page, '#caption'), /^Blue shows the right bin\./);
   await r.ctx.close(); await w.ctx.close();
 });

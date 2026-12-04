@@ -223,7 +223,7 @@ test('syllogism: premise, premise, conclusion, then a → b, b → c, a → c an
   await ctx.close();
 });
 
-test('which pairs: the four cards in order, real drag then taps, 4 of 4 match, and the wrong set scores 1', async () => {
+test('which pairs: the four cards in order, real drag then taps, 4 of 4 right, and the wrong set scores 1', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'which-pairs'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -244,13 +244,13 @@ test('which pairs: the four cards in order, real drag then taps, 4 of 4 match, a
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(2200);
-  assert.ok((await hudText(page)).includes('4 of 4 match'));
+  assert.ok((await hudText(page)).includes('4 of 4 right'));
   assert.ok(squash((await hudText(page)).join('')).includes('bothstartata'));
   await ctx.close();
   const w = await open(LAPTOP, '?mode=learn');
   await guess(w.page, 'which-pairs', WRONG_PAIRS);
   await w.page.waitForTimeout(1500);
-  assert.ok((await hudText(w.page)).includes('1 of 4 match'));
+  assert.ok((await hudText(w.page)).includes('1 of 4 right'));
   await w.ctx.close();
 });
 

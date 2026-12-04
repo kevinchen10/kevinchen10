@@ -240,7 +240,7 @@ test('New Year: the first definition works both ways, the second fails, and the 
   await ctx.close();
 });
 
-test('sorting definitions: the four cards in order, a real drag then taps, 4 of 4 match, and two counterexamples', async () => {
+test('sorting definitions: the four cards in order, a real drag then taps, 4 of 4 right, and two counterexamples', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'test-defs'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -263,16 +263,16 @@ test('sorting definitions: the four cards in order, a real drag then taps, 4 of 
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(1800);
   const t = await hudText(page);
-  assert.ok(t.includes('4 of 4 match'));
+  assert.ok(t.includes('4 of 4 right'));
   assert.ok(t.includes('a spotted dog: also black and white fur') && t.includes('a violin: also four strings'));
   await ctx.close();
 });
 
-test('sorting definitions with all four marked good: 2 of 4 match, guesses yellow, the truth in blue', async () => {
+test('sorting definitions with all four marked good: 2 of 4 right, guesses yellow, the truth in blue', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'test-defs', ALL_GOOD);
   await page.waitForTimeout(1800);
-  assert.ok((await hudText(page)).includes('2 of 4 match'), 'dry ice and the extraterrestrial are the only good ones');
+  assert.ok((await hudText(page)).includes('2 of 4 right'), 'dry ice and the extraterrestrial are the only good ones');
   const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
   assert.equal(colors.filter((c) => c === rgb('yellow')).length, 4, 'four yellow guesses stay on screen');
   assert.equal(colors.filter((c) => c === rgb('blue')).length, 2, 'two blue truths: skunk and ukulele are not definitions');

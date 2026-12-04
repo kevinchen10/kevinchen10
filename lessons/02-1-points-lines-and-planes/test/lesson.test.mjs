@@ -4,12 +4,12 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 
 const GUESS = ['posts', 'odd-post', 'tripod', 'true-false', 'six', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
-const ORDER = ['quote', 'nazca', 'posts', 'endless', 'odd-post', 'tripod', 'plane', 'true-false', 'bent', 'five-lines', 'six', 'your-turn', 'resolve', 'teaser'];
+const ORDER = ['quote', 'nazca', 'how', 'post', 'swing', 'posts', 'point', 'endless', 'many', 'rule1', 'odd-post', 'collinear', 'tripod', 'plane', 'rule2', 'flat', 'true-false', 'hinge', 'cross', 'bent', 'count', 'five-lines', 'six', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 14, 'the quote and 13 designed beats');
+  assert.equal(beats.length, ORDER.length, 'the quote and the designed beats');
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);

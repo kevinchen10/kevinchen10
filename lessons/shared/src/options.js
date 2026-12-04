@@ -25,7 +25,7 @@
 //     bins   [{ id, text }] (2 or 3 labeled boxes in a row above the subtitle band) or euler.regions() from LG.euler
 //            ([{ id, hit, anchor }]: the diagram's regions are the bins; tags stack downward starting one row below the anchor,
 //            so tapping the anchor again always places the next card)
-//     opts   { size (16; 14 narrow), markWrong (false), counter (true: reveal writes "n of N match") }
+//     opts   { size (16; 14 narrow), markWrong (false), counter (true: reveal writes "n of N right") }
 //     The next card is dealt face up above the bins; tap a bin (or drag the card onto it) to place it.
 //     Tap a placed tag to take that card back (it is dealt again next). draft is undefined until every card is placed,
 //     then { [cardId]: binId }.  on(fn) fires on every placement or take-back with the partial map.
@@ -404,7 +404,7 @@
       }
       const out = [new AnimGroup(anims)];
       if (opts.counter !== false) {
-        countedLabel = Text(`${sc.right} of ${sc.total} match`, { space: 'hud', at: [cardRect.x + cardW / 2, cardRect.y + cardH / 2], size: fontPx * 1.1, z: 56 });
+        countedLabel = Text(`${sc.right} of ${sc.total} right`, { space: 'hud', at: [cardRect.x + cardW / 2, cardRect.y + cardH / 2], size: fontPx * 1.1, z: 56 });
         extra.push(countedLabel);
         out.push(Write(countedLabel, { runTime: 0.9 }));
       }

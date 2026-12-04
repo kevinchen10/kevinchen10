@@ -144,7 +144,7 @@ test('sorter: deal, tap a bin, drag onto a bin, take back, complete, reveal (lap
   assert.deepEqual(await h.ev((k) => __t.w.score(k), KEY), { right: 3, total: 4, wrong: ['c2'] });
   await h.next();
   await h.page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 12000 });
-  assert.ok((await h.page.evaluate(() => document.body.innerText)).includes('3 of 4 match'));
+  assert.ok((await h.page.evaluate(() => document.body.innerText)).includes('3 of 4 right'));
   assert.ok((await h.strokeCount('#83c167')) >= 3, 'check marks on the right tags');
   assert.ok((await h.strokeCount('#fc6255')) >= 1, 'a cross on the wrong tag (markWrong)');
   // a blue copy of the wrong card is written into the right bin
