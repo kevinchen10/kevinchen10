@@ -574,13 +574,15 @@
     await ctx.play(pr.moveTo({ at: Z }, { runTime: 1.8 }));
     // on a phone, zoom onto the touchdown point so the protractor fills the width
     if (n) await ctx.play(ctx.frame([-4.6, -1.2, 3.6, 3.9], { pad: pad(ctx), runTime: 1.2 }));
-    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: n ? Math.round(0.6 * 3.2 * ctx.scene.cam.s) : 140, label: '15^{\\circ}', size: n ? 18 : 22, labelGap: 8 });
+    // on a phone the 3° label, the teal 15 and a gold 15° inside the ring would all meet in one small wedge:
+    // the gold label goes just outside the ring instead, and it replaces the teal reading
+    const Rpx = 3.2 * ctx.scene.cam.s;
+    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: n ? Math.round(0.6 * Rpx / ui) : 140, label: '15^{\\circ}', size: n ? 18 : 22, labelGap: n ? Math.round(0.72 * Rpx / ui) : 8 });
     dyn(a15, a15.parts.wedge, a15.parts.label);
     await ctx.play(ro.show());
     await ctx.wait(0.3);
     L.arc.set({ color: K.muted });
-    await ctx.play(AnimGroup([Indicate(L.arc, { scale: 1.1, runTime: 0.5 }), a15.show()]));
-    void ui;
+    await ctx.play(AnimGroup([Indicate(L.arc, { scale: 1.1, runTime: 0.5 }), a15.show(), ...(n ? [ro.hide()] : [])]));
   });
 
   // ================================================================== 13 resolve
