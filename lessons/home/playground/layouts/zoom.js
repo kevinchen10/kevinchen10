@@ -1,10 +1,11 @@
 /* Sequence zoom: the home is only the wordmark and two doors (Learn, the daily game). Learn is a
-   number line of the six courses; each further level is a camera zoom into a point of the line:
-   Geometry's point opens the chapters at 0, 1, 2, 3 on a real number line, and a chapter's point
-   opens the stretch from n to n + 1, where lesson n.k sits at n + k/10.
-   Every level keeps its axis at the same height (--liney), so during a zoom the old line and the
-   new one lie on top of each other and read as one line under a moving camera.
-   Phone: every axis is vertical, at the same x. */
+   number line of the six courses; Geometry's point opens one ruler (a camera zoom takes you
+   there). On the ruler the chapters sit at 0, 1, 2, 3 and lesson n.k at n + k/10. A chapter's
+   point zooms the ruler, as the original game's number line does: the axis stays put and only
+   its range moves, from the whole course to [n, n + 1], while the tenths fade in and become the
+   chapter's lessons. The routes stay as they were (#/learn/geometry, #/learn/geometry/3): the
+   ruler view serves both and moves between them in place.
+   Phone: every axis is vertical. */
 (() => {
   const KEY = 'zoom';
   const BLUE = '#58C4DD';
@@ -48,8 +49,6 @@
 /* ---------- the levels (learn, course, chapter) ---------- */
 .ly-zoom .zm-level{position:relative;height:100%}
 .ly-zoom .zm-lv{--above:30px;--below:78px}
-.ly-zoom .zm-cv{--above:46px;--below:92px}
-.ly-zoom .zm-hv{--above:98px;--below:98px}
 .ly-zoom .zm-hd{position:absolute;left:var(--pad);right:var(--pad);top:var(--pt);display:flex;align-items:center;gap:8px 24px}
 .ly-zoom .zm-crumbs{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55em;min-width:0;flex:1 1 auto}
 .ly-zoom .zm-cr{display:inline-flex;flex-direction:column;justify-content:center;min-height:var(--tap);font-size:var(--cr);color:#b9b9b9}
@@ -84,18 +83,26 @@
 .ly-zoom .zm-lv .zm-tn{font-size:calc(var(--fs) + 2px);white-space:nowrap}
 .ly-zoom .zm-ts{font-size:var(--sb);color:#888;white-space:nowrap;margin-top:2px}
 .ly-zoom .zm-pt.ready .zm-ts{color:#58C4DD}
-.ly-zoom .zm-num{font-size:calc(var(--fs) + 3px);color:#b9b9b9;transition:color .25s}
 .ly-zoom .zm-lab{font-size:var(--sb);line-height:1.25;transition:color .25s}
 .ly-zoom .zm-lab b{font-weight:400;color:#888;margin-right:.35em}
-.ly-zoom .zm-pt.soon .zm-tn,.ly-zoom .zm-pt.soon .zm-num,.ly-zoom .zm-pt.soon .zm-lab{color:#888}
+.ly-zoom .zm-pt.soon .zm-tn,.ly-zoom .zm-pt.soon .zm-lab{color:#888}
 .ly-zoom .zm-pt.soon .zm-lab b{color:#666}
-.ly-zoom .zm-pt:hover .zm-tn,.ly-zoom .zm-pt.on .zm-tn,.ly-zoom .zm-pt:hover .zm-num,.ly-zoom .zm-pt.on .zm-num,
+.ly-zoom .zm-pt:hover .zm-tn,.ly-zoom .zm-pt.on .zm-tn,
 .ly-zoom .zm-pt:hover .zm-lab,.ly-zoom .zm-pt.on .zm-lab{color:#fff}
-.ly-zoom .zm-pt.on .zm-lab b,.ly-zoom .zm-pt.on .zm-num{color:#58C4DD}
-.ly-zoom .zm-pt.soon.on .zm-tn,.ly-zoom .zm-pt.soon.on .zm-lab,.ly-zoom .zm-pt.soon.on .zm-num{color:#b9b9b9}
+.ly-zoom .zm-pt.on .zm-lab b{color:#58C4DD}
+.ly-zoom .zm-pt.soon.on .zm-tn,.ly-zoom .zm-pt.soon.on .zm-lab{color:#b9b9b9}
 .ly-zoom .zm-ring{position:absolute;left:0;top:0;width:var(--ring);height:var(--ring);border:1.5px solid #fff;border-radius:50%;pointer-events:none;opacity:0;
   transition:left .5s ${EASE},top .5s ${EASE},opacity .3s}
 .ly-zoom .zm-ring.show{opacity:1}
+
+/* the ruler (Geometry: chapters and lessons on one line) */
+.ly-zoom .zm-rv{--above:98px;--below:118px}
+.ly-zoom .zm-rv .zm-axis{overflow-x:clip;overflow-clip-margin:12px}
+.ly-zoom .zm-ticks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ly-zoom .zm-ticks text{font-family:KaTeX_Main,Georgia,serif}
+.ly-zoom .zm-rv .zm-be{top:calc(var(--ly) + var(--sb) + 24px)}
+.ly-zoom .zm-rv .zm-pt.off{pointer-events:none}
+.ly-zoom .zm-rv .zm-pt.off > *{pointer-events:none}
 
 /* the detail panel */
 .ly-zoom .zm-pw{position:absolute;left:var(--pad);right:var(--pad);top:calc(var(--liney) + var(--below) + var(--pgap));bottom:var(--pb);display:flex;flex-direction:column}
@@ -138,8 +145,7 @@
 @container home (max-width:1150px){
   .ly-zoom .q-view{--pad:28px;--pt:8px;--pb:12px;--fs:16px;--cr:16px;--ttl:30px;--pn:32px;--gly:132px;--liney:150px;--pgap:14px;--wmh:186px;--lt:64px;--gt:22px;--rs:28px}
   .ly-zoom .zm-lv{--below:72px}
-  .ly-zoom .zm-cv{--above:42px;--below:84px}
-  .ly-zoom .zm-hv{--above:88px;--below:88px}
+  .ly-zoom .zm-rv{--above:86px;--below:106px}
   .ly-zoom .zm-pc,.ly-zoom .zm-q{margin-top:6px}
   .ly-zoom .zm-pp,.ly-zoom .zm-pa{margin-top:10px}
 }
@@ -148,8 +154,7 @@
   .ly-zoom .q-view{--pad:52px;--pt:22px;--pb:28px;--fs:22px;--sb:18px;--cr:21px;--ttl:44px;--pn:52px;--gly:220px;--tap:56px;
     --liney:252px;--doty:30px;--tw:56px;--rowh:56px;--ring:34px;--lg:24px;--pgap:30px;--wmh:300px;--lt:96px;--gt:30px;--rs:38px}
   .ly-zoom .zm-lv{--above:40px;--below:112px}
-  .ly-zoom .zm-cv{--above:62px;--below:126px}
-  .ly-zoom .zm-hv{--above:132px;--below:132px}
+  .ly-zoom .zm-rv{--above:130px;--below:150px}
   .ly-zoom .zm-pc,.ly-zoom .zm-q{margin-top:12px}
   .ly-zoom .zm-pp,.ly-zoom .zm-pa{margin-top:20px}
   .ly-zoom .zm-pp .zm-bar{max-width:300px}
@@ -168,15 +173,13 @@
   .ly-zoom .zm-mode{margin-left:auto}
   .ly-zoom .zm-mode button{padding:0 8px}
   .ly-zoom .zm-axis{margin-top:14px}
-  .ly-zoom .zm-cv{--rowh:58px}
   .ly-zoom .zm-pt{display:flex;align-items:center;padding-left:calc(var(--tw) + 6px);gap:10px}
   .ly-zoom .zm-ab,.ly-zoom .zm-be{position:static;width:auto;text-align:left;align-items:flex-start}
   .ly-zoom .zm-lv .zm-be{flex-direction:row;align-items:baseline;flex:1;gap:10px}
   .ly-zoom .zm-lv .zm-ts{margin-left:auto}
   .ly-zoom .zm-be{flex:1;min-width:0}
-  .ly-zoom .zm-num{width:1.2em;flex:none}
   .ly-zoom .zm-lab{font-size:var(--fs)}
-  .ly-zoom .zm-hv .zm-ab,.ly-zoom .zm-hv .zm-be{flex:1}
+  .ly-zoom .zm-rv .zm-ab,.ly-zoom .zm-rv .zm-be{flex:1;min-width:0}
   .ly-zoom .zm-caret{display:none}
   .ly-zoom .zm-pw{margin-top:8px}
   .ly-zoom .zm-panel{grid-template-columns:64px minmax(0,1fr);column-gap:14px}
@@ -185,6 +188,15 @@
   .ly-zoom .zm-pc{font-size:var(--sb);margin-top:4px}
   .ly-zoom .zm-pp{margin-top:8px}
   .ly-zoom .zm-pa{margin-top:6px;gap:4px 24px}
+  .ly-zoom .zm-rv .zm-axis{--alen:500px;--axx:52px;overflow:clip;overflow-clip-margin:6px}
+  /* the header keeps one height for every chapter's title, so the axis below it never moves */
+  .ly-zoom .zm-rv .zm-hd{position:relative;display:block}
+  .ly-zoom .zm-rv .zm-mode{position:absolute;right:0;top:0}
+  .ly-zoom .zm-rv .zm-crumbs{padding-right:150px}
+  .ly-zoom .zm-rv .zm-cur{flex:0 0 calc(100% + 150px);margin-right:-150px;font-size:24px;line-height:1.2;height:2.4em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .ly-zoom .zm-rv .zm-pt{padding-left:calc(var(--axx) + 22px)}
+  .ly-zoom .zm-rv .zm-be{top:auto}
+  .ly-zoom .zm-rv .zm-lab{line-height:1.2}
 }
 @media (prefers-reduced-motion:reduce){
   .ly-zoom .zm-ring,.ly-zoom .zm-caret,.ly-zoom .zm-u{transition:none}
@@ -193,6 +205,7 @@
   /* ---------------- helpers ---------------- */
   // Every value that is not a literal of this file goes into markup through esc() (text and quoted
   // attributes) or n() (numbers); course data, saves and thumbnails are all treated as untrusted.
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
   const plural = (k, w) => `${esc(n(k))} ${w}${n(k) === 1 ? '' : 's'}`;
@@ -246,11 +259,12 @@
   const verbFor = st => (st === 'started' ? 'Continue' : st === 'done' ? 'Open' : 'Start');
 
   /** Header: breadcrumbs (links, then the current level as the title) and, optionally, the mode switch. */
-  function header(crumbs, current, withMode) {
+  const crumbsHTML = (crumbs, current) => `${crumbs.map((c, i) => `<button class="zm-cr" data-crumb="${i}">${esc(c)}<span class="zm-u" data-rule></span></button><span class="zm-gt-s" aria-hidden="true">›</span>`).join('')}
+    <h1 class="zm-cur">${current}</h1>`;
+  function header(crumbs, current, withMode, inner = null) {
     return `<header class="zm-hd">
   <nav class="zm-crumbs" aria-label="Breadcrumb" data-in="fade">
-    ${crumbs.map((c, i) => `<button class="zm-cr" data-crumb="${i}">${esc(c)}<span class="zm-u" data-rule></span></button><span class="zm-gt-s" aria-hidden="true">›</span>`).join('')}
-    <h1 class="zm-cur">${current}</h1>
+    ${inner ?? crumbsHTML(crumbs, current)}
   </nav>
   ${withMode ? `<div class="zm-mode" role="group" aria-label="Mode" data-in="fade" data-at="0.1"><button data-m="learn" aria-pressed="false">Learn</button><i aria-hidden="true"></i><button data-m="teach" aria-pressed="false">Teach</button></div>` : ''}
 </header>`;
@@ -536,50 +550,306 @@
     return () => lv.stop();
   }
 
-  /* ---------------- course: the chapter line, 0 1 2 3 ---------------- */
-  function course(el, ctx, route) {
+  /* ---------------- Geometry: one ruler for the chapters and their lessons ---------------- */
+  // The original game's number line zoom (its LogRuler), made linear: the axis stays where it is
+  // and only the range [lo, hi] changes. Every frame the ticks are made again from the range:
+  // a level of ticks (1, then 0.1) appears once its spacing passes TICK_MIN and fades in over the
+  // next TICK_MIN (here a share of the axis length, as the game's is of its axis); labels go
+  // coarse level first, then the 5s, then the 1s, each only if it has room (its own size plus LABEL_PAD), stays inside the axis, overlaps no label already placed
+  // and keeps off the chapter names; a label fades in as its spare room grows, and when a zoom
+  // ends, half-faded labels snap fully in or out. The chapters (whole numbers) and a chapter's
+  // lessons (n + k/10) are points riding on the ruler.
+  const TICK_MIN = 0.02;   // of the axis length (at least 14 px)
+  const LABEL_PAD = 1.5;   // em of the tick labels' font, along the axis (horizontal)
+  const LABEL_PAD_V = 0.9; // the same, for the vertical axis on a phone
+  const ZOOM_DUR = 1.8;
+  const seg = (a, t0, t1) => Math.min(1, Math.max(0, (a - t0) / (t1 - t0)));
+  const textW = (() => {
+    let cx = null;
+    const cache = new Map();
+    try { document.fonts?.ready.then(() => cache.clear()); } catch (e) {}
+    return (s, fs) => {
+      const k = `${fs}|${s}`;
+      let w = cache.get(k);
+      if (w == null) {
+        cx = cx || document.createElement('canvas').getContext('2d');
+        cx.font = `${fs}px KaTeX_Main, Georgia, serif`;
+        w = cx.measureText(s).width;
+        cache.set(k, w);
+      }
+      return w;
+    };
+  })();
+  /**
+   * The ticks and tick labels of a linear ruler as SVG markup. g: { vert, L (the axis line's
+   * cross coordinate), a0, a1 (where lo and hi sit along the axis), end (the last usable
+   * coordinate along the axis), fs, hot (a value whose label is blue), avoid ([[a, b, key]]:
+   * stretches along the axis that labels keep off, except the label whose key is `key`) }.
+   */
+  function rulerSVG(lo, hi, g, settle) {
+    const span = hi - lo, len = g.a1 - g.a0;
+    const tmin = Math.max(14, TICK_MIN * len);
+    const sp = step => len * step / span;
+    const pos = v => g.a0 + (v - lo) / span * len;
+    const key = v => Math.round(v * 10);
+    const mTop = Math.max(0, Math.floor(Math.log10(span) + 1e-9));
+    const FINEST = -1; // tenths: the lessons
+    const marks = [];
+    for (let m = mTop; m >= FINEST && marks.length < 600; m--) {
+      const step = 10 ** m, s = sp(step);
+      if (s < tmin) break;
+      const k0 = Math.max(0, Math.ceil(lo / step - 1e-9)), k1 = Math.floor(hi / step + 1e-9);
+      for (let k = k0; k <= k1 && marks.length < 600; k++) {
+        if (m < mTop && k % 10 === 0) continue; // a coarser level's tick
+        marks.push({ v: k * step, m, s });
+      }
+    }
+    const finest = marks.length ? Math.min(...marks.map(t => t.m)) : mTop;
+    const taken = [], shown = new Map();
+    const pad = (g.vert ? LABEL_PAD_V : LABEL_PAD) * g.fs;
+    for (let m = mTop; m >= finest; m--) {
+      for (const f of m === mTop ? [1] : [5, 1]) {
+        const step = f * 10 ** m, s = sp(step);
+        const k0 = Math.max(0, Math.ceil(lo / step - 1e-9)), k1 = Math.floor(hi / step + 1e-9);
+        for (let k = k0; k <= k1 && k - k0 < 400; k++) {
+          const v = k * step, kv = key(v);
+          if (shown.has(kv)) continue;
+          const text = m >= 0 ? String(Math.round(v)) : (kv / 10).toFixed(1);
+          const ext = g.vert ? g.fs : textW(text, g.fs);
+          const need = ext + pad;
+          if (s < need) break; // linear: every label of this step has the same room
+          const c = pos(v), a = c - ext / 2 - 3, b = c + ext / 2 + 3;
+          if (a < g.a0 - 8 || b > g.end) continue;
+          if (taken.some(([p, q]) => a < q && b > p)) continue;
+          if (g.avoid.some(([p, q, own]) => own !== kv && a < q && b > p)) continue;
+          taken.push([a, b]);
+          shown.set(kv, { v, text, c, alpha: Math.min(1, (s - need) / (0.25 * need)) });
+        }
+      }
+    }
+    let out = '';
+    const lab = new Map();
+    for (const [kv, t] of shown) {
+      const a = settle ? (t.alpha >= 0.3 ? 1 : 0) : t.alpha;
+      if (a <= 0) continue;
+      lab.set(kv, a);
+      const fill = g.hot != null && key(g.hot) === kv ? BLUE : '#888';
+      out += g.vert
+        ? `<text x="${g.L - 16}" y="${t.c.toFixed(1)}" font-size="${g.fs}" text-anchor="end" dominant-baseline="central" fill="${fill}" fill-opacity="${a.toFixed(3)}">${t.text}</text>`
+        : `<text x="${t.c.toFixed(1)}" y="${(g.L + 14 + g.fs * 0.78).toFixed(1)}" font-size="${g.fs}" text-anchor="middle" fill="${fill}" fill-opacity="${a.toFixed(3)}">${t.text}</text>`;
+    }
+    let ticks = '';
+    for (const t of marks) {
+      const la = lab.get(key(t.v)) || 0;
+      const hs = 3 + 4 * Math.min(1, (t.s - tmin) / 60); // half length grows with spacing
+      const h = hs + (8 - hs) * la;                         // labelled ticks are taller
+      const op = Math.min(1, (t.s - tmin) / tmin) * (0.8 + 0.2 * la);
+      const p = pos(t.v).toFixed(1);
+      ticks += `<path d="${g.vert ? `M${g.L - h} ${p}H${g.L + h}` : `M${p} ${g.L - h}V${g.L + h}`}" stroke-opacity="${op.toFixed(3)}" stroke-width="${la > 0.5 ? 1.5 : 1.2}"/>`;
+    }
+    return `<g stroke="#888" fill="none">${ticks}</g>${out}`;
+  }
+
+  function ruler(el, ctx, route) {
     css();
     const geo = geometry(ctx);
     const chs = geo.chapters;
-    const p = ctx.progress(geo);
-    const nextCh = chs.find(ch => ch.lessons.includes(p.next));
-    let initial = chs.findIndex(ch => ch.n === (route.chapter ?? (nextCh ? nextCh.n : chs[0].n)));
-    if (initial < 0) initial = 0;
+    const lastN = Math.max(...chs.map(c => n(c.n)));
+    const COURSE_R = [-0.45, lastN + 0.95];
+    const chapterR = k => [k - 0.05, k + 1.05];
+    const SPAN_C = COURSE_R[1] - COURSE_R[0], SPAN_H = 1.1;
+    const chOf = k => chs.find(c => n(c.n) === k);
     const info = ch => {
       const ready = ch.lessons.filter(l => l.status === 'ready');
       const done = ready.filter(l => lessonProg(ctx, l).state === 'done').length;
       return { ready: ready.length, done, coming: !ready.length };
     };
     const countLine = ch => { const f = info(ch); return `${plural(ch.lessons.length, 'lesson')}${f.coming ? ' · coming soon' : f.done ? ` · ${f.done} done` : ''}`; };
-    const items = chs.map(ch => {
+
+    // the points: the chapters, then every chapter's lessons (only the chapter in view shows its own)
+    const P = [];
+    for (const ch of chs) {
       const f = info(ch);
-      return { pos: ch.n, dot: f.coming ? 'soon' : 'fill', cls: f.coming ? 'soon' : 'ready', zoomKey: `ch-${ch.n}`,
+      P.push({ kind: 'ch', ch, v: n(ch.n), key: `ch-${ch.n}`, dot: f.coming ? 'soon' : 'fill', cls: f.coming ? 'soon' : 'ready',
         aria: `${ch.n ? `Chapter ${ch.n}: ` : ''}${ch.title}, ${countLine(ch)}`,
-        above: `<span class="zm-num">${esc(ch.n)}</span>`,
-        below: `<span class="zm-tn">${esc(ch.title)}</span><span class="zm-ts">${esc(countLine(ch))}</span>` };
-    });
-    const minor = chs.flatMap(ch => (ch.n === 0 ? [] : ch.lessons.map(l => ch.n + l.n / 10)));
-    const maxPos = Math.max(...minor, chs[chs.length - 1].n);
-    const goChapter = (ch, btn) => ctx.go({ view: 'chapter', course: geo.id, chapter: ch.n }, btn, { transition: 'zoom-in' });
-    const lv = level(el, ctx, {
-      cls: 'zm-cv',
-      head: header(['Learn'], esc(geo.name), true),
-      items, initial,
-      line: { range: [-0.45, maxPos + 0.3], step: 1, minor },
-      renderPanel(panel, i) {
-        const ch = chs[i], f = info(ch);
-        const kicker = ch.n ? `Chapter ${ch.n}` : 'Introduction';
-        if (f.coming) {
-          panel.className = 'zm-panel wide';
-          panel.innerHTML = `<div class="zm-pm"><div class="zm-pk" data-in="fade">${esc(kicker)}</div><h2 class="zm-pn soon" data-in="fade" data-at="0.05">${esc(ch.title)}</h2>
+        text: `<span class="zm-be"><span class="zm-tn">${esc(ch.title)}</span><span class="zm-ts">${esc(countLine(ch))}</span></span>` });
+    }
+    for (const ch of chs) {
+      ch.lessons.forEach((l, i) => {
+        const st = lessonProg(ctx, l).state;
+        const no = noOf(ctx, geo, l);
+        P.push({ kind: 'l', ch, l, v: n(ch.n) + n(l.n) / 10, key: `l-${l.dir}`, dot: { done: 'fill', started: 'ring', new: 'open', soon: 'soon' }[st], cls: st === 'soon' ? 'soon' : 'ready',
+          aria: `${no || 'Introduction'} ${l.title}${st === 'soon' ? ', coming soon' : ''}`,
+          text: `<span class="${i % 2 ? 'zm-be' : 'zm-ab'}"><span class="zm-lab">${esc(l.title)}</span></span>` });
+      });
+    }
+    const chIndex = k => P.findIndex(p => p.kind === 'ch' && p.v === k);
+    const lessonIndex = l => P.findIndex(p => p.kind === 'l' && p.l === l);
+
+    // where we start
+    const p0 = ctx.progress(geo);
+    const nextCh = chs.find(ch => ch.lessons.includes(p0.next));
+    let mode = route.view === 'chapter' && chOf(route.chapter) ? 'chapter' : 'course';
+    let chN = mode === 'chapter' ? route.chapter : (chOf(route.chapter) ? route.chapter : nextCh ? n(nextCh.n) : n(chs[0].n));
+    let focusN = chN; // the chapter whose lessons are on the ruler
+    let [lo, hi] = mode === 'chapter' ? chapterR(chN) : COURSE_R;
+    const lessonSel = k => { const ch = chOf(k); const l = chapterNext(ctx, ch) || ch.lessons[0]; return lessonIndex(l); };
+    let sel = mode === 'chapter' ? lessonSel(chN) : chIndex(chN);
+    let moving = false;
+    const zOf = (a, b) => seg(Math.log(SPAN_C / (b - a)) / Math.log(SPAN_C / SPAN_H), 0, 1);
+    const visOf = (p, z) => (p.kind === 'ch'
+      ? { dot: 1 - seg(z, 0.55, 0.9), text: 1 - seg(z, 0, 0.3) }
+      : p.ch.n !== focusN ? { dot: 0, text: 0 } : { dot: seg(z, 0.3, 0.7), text: seg(z, 0.7, 1) });
+
+    const headFor = () => (mode === 'course'
+      ? crumbsHTML(['Learn'], esc(geo.name))
+      : crumbsHTML(['Learn', geo.name], `${chN ? `<b>${esc(chN)}</b>` : ''}${esc(chOf(chN).title)}`));
+    const z0 = zOf(lo, hi);
+    el.innerHTML = `<div class="zm-level zm-rv">
+  ${header(null, null, true, headFor())}
+  <div class="zm-axis">
+    <svg class="zm-shaft" data-in="create" data-dur="1.1" aria-hidden="true"></svg>
+    <svg class="zm-ticks" data-in="fade" data-at="0.45" aria-hidden="true"></svg>
+    <div class="zm-pts" data-lag="0.15" data-at="0.3" data-run="1.2">
+      ${P.map((p, i) => { const v = visOf(p, z0); return `<button class="zm-pt ${p.cls} ${p.kind === 'ch' ? 'chp' : 'lsn'}"${v.dot > 0 ? ' data-in="create"' : ''} data-i="${i}" data-zoom-key="${esc(p.key)}" aria-pressed="false" aria-label="${esc(p.aria)}"><svg class="zm-tg" aria-hidden="true"></svg>${p.text}</button>`; }).join('')}
+    </div>
+    <span class="zm-ring" aria-hidden="true"></span>
+  </div>
+  <div class="zm-pw">
+    <div class="zm-prule" data-in="rule" data-at="0.5"></div>
+    <svg class="zm-caret" viewBox="0 0 20 10" aria-hidden="true"><path d="M1 10L10 1L19 10"/></svg>
+    <div class="zm-panel" aria-live="polite"></div>
+  </div>
+</div>`;
+    const ax = el.querySelector('.zm-axis');
+    const shaft = ax.querySelector('.zm-shaft');
+    const tsvg = ax.querySelector('.zm-ticks');
+    const ring = ax.querySelector('.zm-ring');
+    const pts = [...ax.querySelectorAll('.zm-pt')];
+    const nav = el.querySelector('.zm-crumbs');
+    const panel = el.querySelector('.zm-panel');
+    const caret = el.querySelector('.zm-caret');
+    pts.forEach(t => { t.tg = t.querySelector('.zm-tg'); t.lab = t.querySelector('.zm-ab,.zm-be'); });
+
+    /* ----- geometry of the axis (changes only on resize) ----- */
+    let G = null;
+    function measure() {
+      const cs = getComputedStyle(ax);
+      const num = (k, d) => { const v = parseFloat(cs.getPropertyValue(k)); return Number.isFinite(v) ? v : d; };
+      const vert = cs.getPropertyValue('--vert').trim() === '1';
+      const fs = num('--sb', 15), dy = num('--doty', 22), tw = num('--tw', 44), lg = num('--lg', 18);
+      const W = ax.clientWidth;
+      let H, L, a0, a1, end;
+      if (vert) {
+        const len = num('--alen', 500);
+        L = num('--axx', 56);
+        a0 = 18; a1 = a0 + len; end = a1 + 6;
+        H = a1 + 34;
+      } else {
+        L = num('--above', 98);
+        H = L + num('--below', 116);
+        a0 = 0; a1 = W - 30; end = W - 18;
+      }
+      ax.style.height = `${H}px`;
+      ax.style.setProperty('--ly', `${L}px`);
+      const sig = `${vert}|${W}|${H}|${L}`;
+      if (!G || G.sig !== sig) {
+        shaft.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        shaft.innerHTML = vert
+          ? `<path class="sh" d="M${L} 2V${H - 3}M${L - 7} ${H - 13}L${L} ${H - 3}L${L + 7} ${H - 13}"/>`
+          : `<path class="sh" d="M2 ${L}H${W - 3}M${W - 13} ${L - 7}L${W - 3} ${L}L${W - 13} ${L + 7}"/>`;
+        tsvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      }
+      const r = dy > 24 ? 8.5 : 7;
+      if (!G || G.sig !== sig || G.r !== r) {
+        pts.forEach((t, i) => {
+          const svg = t.tg;
+          svg.setAttribute('width', tw); svg.setAttribute('height', 2 * dy); svg.setAttribute('viewBox', `0 0 ${tw} ${2 * dy}`);
+          svg.innerHTML = `<circle data-zoom-point cx="${tw / 2}" cy="${dy}" r="${r}" ${DOT[P[i].dot]} stroke-width="1.6"/>`;
+        });
+      }
+      G = { vert, fs, dy, tw, lg, W, H, L, a0, a1, end, sig, r };
+    }
+
+    /* ----- one frame: the ruler and its points at the range [lo, hi] ----- */
+    let lastX = [];
+    function draw(settle = false) {
+      if (!G) return;
+      const span = hi - lo, len = G.a1 - G.a0;
+      const pos = v => G.a0 + (v - lo) / span * len;
+      const z = zOf(lo, hi);
+      const unit = len / span, tenth = unit / 10;
+      const avoid = [];
+      const X = [];
+      P.forEach((p, i) => {
+        const t = pts[i], x = pos(p.v), v = { ...visOf(p, z) };
+        X[i] = x;
+        // a chapter's row or column is a unit wide; a lesson's a tenth (its label may span two)
+        const colW = p.kind === 'ch' ? Math.min(unit, 320) : tenth;
+        if (G.vert) {
+          const rowH = Math.max(40, Math.min(colW, p.kind === 'ch' ? 96 : 64));
+          t.style.left = '0px'; t.style.top = `${x - rowH / 2}px`; t.style.width = '100%'; t.style.height = `${rowH}px`;
+          t.tg.style.left = `${G.L - G.tw / 2}px`; t.tg.style.top = `${rowH / 2 - G.dy}px`;
+          if (p.kind === 'ch' && v.text > 0.5) avoid.push([x - rowH / 2, x + rowH / 2, Math.round(p.v * 10)]);
+        } else {
+          t.style.left = `${x - colW / 2}px`; t.style.top = '0px'; t.style.width = `${colW}px`; t.style.height = `${G.H}px`;
+          t.tg.style.left = `${(colW - G.tw) / 2}px`; t.tg.style.top = `${G.L - G.dy}px`;
+          const lw = Math.max(80, (p.kind === 'ch' ? colW : 2 * colW) - 14);
+          const left = Math.max(0, Math.min(G.W - lw, x - lw / 2));
+          // a label kept inside the axis by pushing it off its point would sit on its neighbour's: it fades instead
+          v.text *= 1 - seg(Math.abs(left - (x - lw / 2)), 0.08 * lw, 0.3 * lw);
+          if (t.lab) { t.lab.style.setProperty('--lx', `${left - (x - colW / 2)}px`); t.lab.style.setProperty('--lw', `${lw}px`); }
+          if (p.kind === 'ch' && v.text > 0.5) avoid.push([left, left + lw, Math.round(p.v * 10)]);
+        }
+        t.tg.style.opacity = v.dot.toFixed(3);
+        if (t.lab) t.lab.style.opacity = v.text.toFixed(3);
+        const live = v.dot >= 0.5 && x >= G.a0 - 12 && x <= G.end;
+        if (t.classList.contains('off') === live) {
+          t.classList.toggle('off', !live);
+          t.tabIndex = live ? 0 : -1;
+          // only points on the ruler take part in entry and exit animations
+          if (live) t.dataset.in = 'create'; else delete t.dataset.in;
+          if (live) t.removeAttribute('aria-hidden'); else t.setAttribute('aria-hidden', 'true');
+        }
+        t.style.visibility = v.dot <= 0 && v.text <= 0 ? 'hidden' : '';
+      });
+      lastX = X;
+      tsvg.innerHTML = rulerSVG(lo, hi, { ...G, hot: sel >= 0 ? P[sel].v : null, avoid }, settle);
+      placeRing();
+    }
+    function placeRing() {
+      if (!G || sel < 0) return;
+      const x = lastX[sel];
+      if (x == null) return;
+      const rr = ring.offsetWidth / 2 || 13;
+      if (G.vert) { ring.style.left = `${G.L - rr}px`; ring.style.top = `${x - rr}px`; }
+      else { ring.style.left = `${x - rr}px`; ring.style.top = `${G.L - rr}px`; caret.style.left = `${x - 10}px`; }
+      const v = visOf(P[sel], zOf(lo, hi)).dot;
+      ring.style.opacity = moving ? v.toFixed(3) : '';
+      ring.classList.toggle('show', v > 0.5);
+    }
+    function layout() { measure(); draw(true); }
+
+    /* ----- selection and the panel ----- */
+    function select(i) {
+      sel = i;
+      pts.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-pressed', String(k === i)); });
+      draw(!moving);
+    }
+    function renderChapter(ch) {
+      const f = info(ch);
+      const kicker = ch.n ? `Chapter ${ch.n}` : 'Introduction';
+      if (f.coming) {
+        panel.className = 'zm-panel wide';
+        panel.innerHTML = `<div class="zm-pm"><div class="zm-pk" data-in="fade">${esc(kicker)}</div><h2 class="zm-pn soon" data-in="fade" data-at="0.05">${esc(ch.title)}</h2>
 <div class="zm-pp" data-in="fade" data-at="0.12"><span>${plural(ch.lessons.length, 'lesson')}</span></div><p class="zm-soon" data-in="fade" data-at="0.18">Coming soon</p>
 <div class="zm-pa" data-in="fade" data-at="0.24"><button class="zm-open" data-n="${esc(ch.n)}">Open chapter ${esc(ch.n)}<span class="zm-u" data-rule></span></button></div></div>`;
-          return;
-        }
-        const nl = chapterNext(ctx, ch), st = lessonProg(ctx, nl), no = noOf(ctx, geo, nl);
-        const th = thumbOf(ctx, nl.dir);
-        panel.className = 'zm-panel th';
-        panel.innerHTML = `<div class="zm-th" data-in="fade">${th ? `<img src="${esc(th)}" alt="">` : '<span class="fr"></span>'}</div>
+        return;
+      }
+      const nl = chapterNext(ctx, ch), st = lessonProg(ctx, nl), no = noOf(ctx, geo, nl);
+      const th = thumbOf(ctx, nl.dir);
+      panel.className = 'zm-panel th';
+      panel.innerHTML = `<div class="zm-th" data-in="fade">${th ? `<img src="${esc(th)}" alt="">` : '<span class="fr"></span>'}</div>
 <div class="zm-pm">
   <div class="zm-pk" data-in="fade">${esc(kicker)}</div>
   <h2 class="zm-pn" data-in="fade" data-at="0.05">${esc(ch.title)}</h2>
@@ -589,40 +859,9 @@
     <button class="zm-open" data-n="${esc(ch.n)}">${ch.n ? `Open chapter ${esc(ch.n)}` : 'Open the Introduction'}<span class="zm-u" data-rule></span></button>
   </div>
 </div>`;
-      },
-      act(i, btn) { goChapter(chs[i], btn); },
-      actOnFirstClick: () => true,
-    });
-    wireMode(el, ctx);
-    lv.panel.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.classList.contains('zm-cont')) ctx.lesson(b.dataset.dir, b);
-      else if (b.classList.contains('zm-open')) { const i = chs.findIndex(ch => ch.n === +b.dataset.n); if (i >= 0) goChapter(chs[i], lv.pts[i]); }
-    });
-    el.querySelector('[data-crumb="0"]').addEventListener('click', e => ctx.go({ view: 'learn' }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="${geo.id}"]` }));
-    return () => lv.stop();
-  }
-
-  /* ---------------- chapter: the stretch from n to n + 1 ---------------- */
-  function chapter(el, ctx, route) {
-    css();
-    const geo = geometry(ctx);
-    const ch = geo.chapters.find(c => c.n === route.chapter) || geo.chapters[0];
-    const chN = n(ch.n);
-    const L = ch.lessons;
-    const next = chapterNext(ctx, ch);
-    const initial = Math.max(0, next ? L.indexOf(next) : 0);
-    const items = L.map((l, i) => {
-      const st = lessonProg(ctx, l).state;
-      const no = noOf(ctx, geo, l);
-      const lab = `<span class="zm-lab">${no ? `<b>${esc(no)}</b>` : ''}${esc(l.title)}</span>`;
-      return { pos: chN + n(l.n) / 10, dot: { done: 'fill', started: 'ring', new: 'open', soon: 'soon' }[st], cls: st === 'soon' ? 'soon' : 'ready',
-        zoomKey: `l-${l.dir}`, aria: `${no || 'Introduction'} ${l.title}${st === 'soon' ? ', coming soon' : ''}`,
-        [i % 2 ? 'below' : 'above']: lab };
-    });
-    const title = `${chN ? `<b>${esc(chN)}</b>` : ''}${esc(ch.title)}`;
-    const renderPanel = (panel, i) => {
-      const l = L[i], st = lessonProg(ctx, l), no = noOf(ctx, geo, l);
+    }
+    function renderLesson(l) {
+      const st = lessonProg(ctx, l), no = noOf(ctx, geo, l);
       const th = thumbOf(ctx, l.dir);
       const teach = ctx.api.mode() === 'teach';
       panel.className = 'zm-panel th';
@@ -636,37 +875,129 @@
   <div class="zm-pp" data-in="fade" data-at="0.16">${prog}</div>
   ${acts}
 </div>`;
+    }
+    const renderPanel = () => { const p = P[sel]; if (p.kind === 'ch') renderChapter(p.ch); else renderLesson(p.l); };
+    const swapPanel = swapper(panel);
+    const choose = i => {
+      if (sel === i) return;
+      select(i);
+      swapPanel(renderPanel);
     };
-    const open = (l, btn) => {
-      if (l.status === 'ready') ctx.lesson(l.dir, btn);
-      else { ctx.api.toast(`“${l.title}” is coming soon`); shake(btn); }
-    };
-    const lv = level(el, ctx, {
-      cls: 'zm-hv',
-      head: header(['Learn', geo.name], title, true),
-      items, initial,
-      line: { range: [chN - 0.06, chN + 1.06], step: 0.1, wide: true, ends: [{ pos: chN, label: String(chN) }, { pos: chN + 1, label: String(chN + 1) }] },
-      renderPanel,
-      act(i, btn, choose) { choose(i); open(L[i], btn); },
-      // a coming-soon lesson says so on the first click too
-      actOnFirstClick: i => L[i].status !== 'ready',
+
+    /* ----- moving the range: the zoom ----- */
+    const goChapter = (k, btn) => ctx.go({ view: 'chapter', course: geo.id, chapter: k }, btn, { transition: 'zoom-in' });
+    function swapHead() {
+      const html = headFor();
+      if (reduced()) { nav.innerHTML = html; return; }
+      nav.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}).then(() => {
+        nav.innerHTML = html;
+        nav.animate([{ opacity: 0, transform: 'translateY(0.3em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE, fill: 'forwards' });
+      });
+    }
+    /** Animate the range to [l1, h1]: a zoom about the point that keeps its place on screen. */
+    function zoomTo(l1, h1, dur) {
+      const l0 = lo, h0 = hi, s0 = h0 - l0, s1 = h1 - l1;
+      const fixed = Math.abs(s1 - s0) > 1e-9 ? (l0 * s1 - l1 * s0) / (s1 - s0) : null;
+      return QuantL.tween(dur, a => {
+        if (fixed == null) { lo = l0 + (l1 - l0) * a; hi = h0 + (h1 - h0) * a; }
+        else { const k = Math.pow(s1 / s0, a); lo = fixed - (fixed - l0) * k; hi = fixed + (h0 - fixed) * k; }
+        draw(false);
+      });
+    }
+    async function moveTo(toMode, k) {
+      const hadFocus = el.contains(document.activeElement);
+      moving = true;
+      ring.style.transition = 'none'; caret.style.transition = 'none';
+      try {
+        const steps = [];
+        if (toMode === 'chapter' && mode === 'chapter' && k !== chN) steps.push(['course', chN], ['chapter', k]); // one chapter to another: out, then in
+        else steps.push([toMode, k]);
+        mode = toMode; chN = k;
+        swapHead();
+        select(toMode === 'chapter' ? lessonSel(k) : chIndex(k));
+        swapPanel(renderPanel);
+        for (const [m, kk] of steps) {
+          if (m === 'chapter') focusN = kk;
+          const [l1, h1] = m === 'chapter' ? chapterR(kk) : COURSE_R;
+          if (!reduced()) await zoomTo(l1, h1, steps.length > 1 ? ZOOM_DUR * 0.7 : ZOOM_DUR);
+          lo = l1; hi = h1;
+        }
+      } finally {
+        moving = false;
+        draw(true);
+        requestAnimationFrame(() => { ring.style.transition = ''; caret.style.transition = ''; });
+      }
+      const a = document.activeElement;
+      if (hadFocus && (!el.contains(a) || a.classList.contains('off'))) pts[sel]?.focus({ preventScroll: true });
+      return true;
+    }
+    function move(r) {
+      if (r.view === 'course' && (r.course ?? geo.id) === geo.id) {
+        const k = chOf(r.chapter) ? r.chapter : chN;
+        if (mode === 'course') { choose(chIndex(k)); return Promise.resolve(true); }
+        return moveTo('course', k);
+      }
+      if (r.view === 'chapter' && chOf(r.chapter)) {
+        if (mode === 'chapter' && r.chapter === chN) return Promise.resolve(true);
+        return moveTo('chapter', r.chapter);
+      }
+      return false;
+    }
+
+    /* ----- input ----- */
+    let hoverT = 0, hoverI = -1;
+    pts.forEach((t, i) => {
+      const p = P[i];
+      t.addEventListener('pointermove', e => {
+        if (moving || e.pointerType !== 'mouse' || sel === i || hoverI === i || t.classList.contains('off')) return;
+        if (e.clientX === mouse.x && e.clientY === mouse.y) return;
+        clearTimeout(hoverT); hoverI = i; hoverT = setTimeout(() => { hoverI = -1; if (!moving) choose(i); }, 110);
+      });
+      t.addEventListener('pointerleave', () => { clearTimeout(hoverT); hoverI = -1; });
+      t.addEventListener('focus', () => { if (!moving && t.matches(':focus-visible') && !t.classList.contains('off')) choose(i); });
+      t.addEventListener('click', () => {
+        clearTimeout(hoverT);
+        if (moving || t.classList.contains('off')) return;
+        if (p.kind === 'ch') { goChapter(p.v, t); return; } // a chapter zooms in at once
+        if (sel !== i && p.l.status === 'ready') { choose(i); return; }
+        choose(i);
+        if (p.l.status === 'ready') ctx.lesson(p.l.dir, t);
+        else { ctx.api.toast(`“${p.l.title}” is coming soon`); shake(t); }
+      });
     });
-    wireMode(el, ctx, () => lv.redraw());
-    lv.panel.addEventListener('click', e => {
+    panel.addEventListener('click', e => {
       const gb = e.target.closest('.zm-guide');
       if (gb) { ctx.api.guide(gb.dataset.guide); return; }
-      const b = e.target.closest('.zm-ol'); if (!b) return;
-      const l = L.find(x => x.dir === b.dataset.dir); if (l) open(l, b);
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('zm-cont')) ctx.lesson(b.dataset.dir, b);
+      else if (b.classList.contains('zm-ol')) {
+        const l = geo.lessons.find(x => x.dir === b.dataset.dir); if (!l) return;
+        if (l.status === 'ready') ctx.lesson(l.dir, b); else { ctx.api.toast(`“${l.title}” is coming soon`); shake(b); }
+      } else if (b.classList.contains('zm-open') && b.dataset.n != null) {
+        const k = Number(b.dataset.n); if (chOf(k)) goChapter(k, pts[chIndex(k)]);
+      }
     });
-    el.querySelector('[data-crumb="0"]').addEventListener('click', e => ctx.go({ view: 'learn' }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="${geo.id}"]` }));
-    el.querySelector('[data-crumb="1"]').addEventListener('click', e => ctx.go({ view: 'course', course: geo.id, chapter: ch.n }, e.currentTarget, { transition: 'zoom-out', focus: `[data-zoom-key="ch-${chN}"]` }));
-    return () => lv.stop();
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('[data-crumb]'); if (!b || moving) return;
+      if (b.dataset.crumb === '0') ctx.go({ view: 'learn' }, b, { transition: 'zoom-out', focus: `[data-zoom-key="${geo.id}"]` });
+      else if (b.dataset.crumb === '1') ctx.go({ view: 'course', course: geo.id, chapter: chN }, b, { transition: 'zoom-out' });
+    });
+    wireMode(el, ctx, () => swapPanel(renderPanel));
+
+    ring.style.transition = 'none'; caret.style.transition = 'none';
+    measure();
+    select(sel);
+    renderPanel();
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.transition = ''; caret.style.transition = ''; }));
+    const ro = new ResizeObserver(() => { if (!moving) layout(); else measure(); });
+    ro.observe(ax);
+    return { cleanup: () => { ro.disconnect(); clearTimeout(hoverT); }, move };
   }
 
   window.LAYOUTS = window.LAYOUTS || {};
   window.LAYOUTS[KEY] = {
     name: 'Sequence zoom',
-    blurb: 'Home is the wordmark, Learn and the daily game; Learn is a number line of the courses, and each point zooms into the next line down: chapters, then lessons.',
-    views: { home, learn, course, chapter },
+    blurb: 'Home is the wordmark, Learn and the daily game; Learn is a number line of the courses, and Geometry is one ruler: its chapters at 0, 1, 2, 3, and a chapter\u2019s point zooms the ruler in until its tenths are the lessons.',
+    views: { home, learn, course: ruler, chapter: ruler },
   };
 })();

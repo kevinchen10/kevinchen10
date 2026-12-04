@@ -57,7 +57,7 @@ If it has a bug, describe it in your final report.)
   window.LAYOUTS['<key>'] = {
     name: 'Short name', blurb: 'One sentence: the idea.',
     views: {
-      home(el, ctx) { /* inject CSS once (<style data-ly="<key>">), render into el; may return a cleanup fn */ },
+      home(el, ctx) { /* inject CSS once (<style data-ly="<key>">), render into el; may return a cleanup fn, or { cleanup, move(route) } to handle the next route in place (return a promise) or decline it (return false) */ },
       course(el, ctx, route) { /* route.course === 'geometry'; route.chapter may be set */ },
     },
   };
