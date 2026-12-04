@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, drag } from './util.mjs';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, textC, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, drag } from './util.mjs';
 
 const GUESS = ['hard', 'inside', 'proof', 'jade', 'bisect', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
@@ -161,6 +161,22 @@ for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
   });
 }
 
+test('sum: EX dragged right onto ER (20) is not between: no sum, no 0 degree label, not counted', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'sum'));
+  await waitMode(page, 'exploring');
+  await drag(page, [1.928, 2.298], [2.819, 1.026]);
+  await page.waitForTimeout(600);
+  const seen = await stageText(page);
+  assert.ok(norm(seen).includes('EXliesalongER'), 'the row says EX lies along ER');
+  assert.ok(!norm(seen).includes('isbetween:'), 'no betweenness sum is stated');
+  assert.ok(!norm(seen).includes('0°'), 'no 0 degree label');
+  assert.ok(seen.includes('places 0 of 3'), 'the place is not counted');
+  assert.match(await text(page, '#caption'), /EX is on top of ER\. Try a new place\./);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('proof: the blank fills in blue with the Protractor Postulate; the ruler pick is explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'proof', 'right');
@@ -180,7 +196,7 @@ test('jade: x = 6 gives 29, 57 and 86 degrees; picking 6 gets its own explanatio
   await guessAndReveal(page, 'jade', 'right', 3500);
   const seen = norm(await stageText(page));
   for (const s of ['x=6', '29+57=86', '14x+2=15x-4']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /x = 6, and 29 \+ 57 = 86/);
+  assert.ok((await textC(page, '#caption')).includes('x=6,and29+57=86'));
   await goTo(page, await idx(page, 'jade'));
   await waitMode(page, 'asking');
   await ACT.jade.wrong(page);
@@ -209,7 +225,7 @@ test('your turn: EX at 160 makes 70 on each side of ED; the tempting 55 is expla
   await guessAndReveal(page, 'your-turn', 'right', 3000);
   const seen = norm(await stageText(page));
   for (const s of ['90-20=70', '160-90=70']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /160\. ED, at 90, must be in the middle: 90 − 20 = 70/);
+  assert.ok((await textC(page, '#caption')).includes('160.ED,at90,mustbeinthemiddle:90-20=70'));
   await goTo(page, await idx(page, 'your-turn'));
   await waitMode(page, 'asking');
   await ACT['your-turn'].wrong(page);
@@ -217,7 +233,8 @@ test('your turn: EX at 160 makes 70 on each side of ED; the tempting 55 is expla
   await waitMode(page, 'done');
   assert.match(await text(page, '#caption'), /That bisects ∠RED\. Here ED is the bisector/);
   await page.waitForTimeout(1500);
-  assert.ok(await page.evaluate(() => !!document.querySelector('#labels svg, svg path[stroke="#fc6255"]')) || true);
+  const cross = await page.evaluate(() => window.scene.mobs.some((m) => m.style && String(m.style.stroke).toLowerCase() === '#fc6255'));
+  assert.ok(cross, 'the wrong pick gets a red cross');
   await ctx.close();
 });
 
@@ -241,7 +258,7 @@ test('confess: the second table runs the proof for a > b > c and the theorem is 
   await page.waitForTimeout(800);
   const seen = norm(await stageText(page));
   for (const s of ['a>b>c', 'a-b', 'b-c', 'a-c', 'BetweennessofRaysTheorem']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /I have to confess: that proof covered only a < b < c/);
+  assert.ok((await textC(page, '#caption')).includes('Ihavetoconfess:thatproofcoveredonlya<b<c'));
   await ctx.close();
 });
 

@@ -38,7 +38,10 @@ export async function open(vp, q) {
 export const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate: false }); }, i); // never return the promise: a guess beat waits
 export const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 30000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 export const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
-export const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
+// the caption as a learner reads it (KaTeX's hidden MathML copy left out)
+export const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.parentNode.removeChild(e)); return c.textContent.trim(); }, sel);
+// the same with every space gone and the minus sign plain, for captions that carry maths
+export const textC = async (page, sel) => (await text(page, sel)).replace(/\s+/g, '').replace(/−/g, '-');
 export const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 export const captionLines = (page) => page.evaluate(() => {
   const c = document.querySelector('#caption .cap'); if (!c) return 0;

@@ -65,7 +65,7 @@
       'jade': 'Rays JE, JD and JA from J with two gold arcs labelled (4x + 5)° and (10x − 3)° and a pink arc labelled (15x − 4)°. Three boxes: 6°, 57°, 86°. After the tap the equation solves on the left and the labels turn into 29°, 57° and 86°.',
       'bisect': 'The half protractor again with ER at 20 and ED at 90 and the grey guess ray at 150. After the tap a blue ray at 55 appears with two gold arcs of 35° and a pink arc of 70°, and the arithmetic writes on the left.',
       'your-turn': 'ER at 20 and ED at 90 again, no EX, and the grey guess ray at 150. After the tap the blue ray at 160 appears with gold arcs of 70° on both sides of ED and a pink arc of 140°.',
-      'resolve': 'The time zones return with the 3 p.m., 10 p.m. and date-line labels, and the learner’s answer from before framed in blue. A white half disk sweeps round the pole and stops in three places; then the Earth turns until the date line reads 6 p.m., and the three coordinates 0, 45, 105 write on the rays.',
+      'resolve': 'The time zones return with the 3 p.m., 10 p.m. and date-line labels, and the learner’s answer from before framed in blue. A white half disk sweeps round the pole and stops in three places; then the Earth turns until the date line reads 6 p.m., and the three coordinates 0, 45, 105 write beside their rays.',
       'teaser': 'Line art of a boxy early car on tall wheels, a house with a flat roof and a long ramp from the ground to the roof at 23°. “1902” writes beside it and the car drives up the ramp.',
     },
     background: [
