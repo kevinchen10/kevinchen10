@@ -83,8 +83,8 @@
   // an angle at V: a ray at heading h0 and one at h1, with its arc (label: a KaTeX string, 'measure' or '')
   F.angleAt = (ctx, V, h0, h1, o = {}) => {
     const fan = AN.fan(ctx.scene, { at: V.slice(), name: o.name, nameDeg: o.nameDeg, len: o.len ?? 2.6, rays: [
-      { id: 'a', deg: h0, color: o.color0 || K.text, width: ctx.narrow ? 1.8 : 2, dot: false },
-      { id: 'b', deg: h1, color: o.color1 || K.text, width: ctx.narrow ? 1.8 : 2, dot: false },
+      { id: 'a', deg: h0, color: o.color0 || K.text, width: ctx.narrow ? 1.8 : 2, dot: false, arrow: ctx.narrow ? false : undefined },
+      { id: 'b', deg: h1, color: o.color1 || K.text, width: ctx.narrow ? 1.8 : 2, dot: false, arrow: ctx.narrow ? false : undefined },
     ] });
     const arc = fan.arc('a', 'b', Object.assign({ rpx: o.rpx ?? (ctx.narrow ? 30 : 36), width: 2.5, size: ctx.narrow ? 16 : 18, fill: 0.14, dir: o.dir || 'short' }, o.arc || {}));
     return { fan, arc, at: fan.at, mobs: [...fan.mobs, arc] };

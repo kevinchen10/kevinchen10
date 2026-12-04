@@ -142,11 +142,11 @@
     const plan = rowsPlan(ctx, [{ tex: `${gd('23')}+${cp('67')}=90` }, { text: 'complementary' }]);
     const a = cam(ctx, wallSpec(ctx), { runTime: 1.2 });
     const w = (S.guess = AN.rayGuess(ctx.scene, { at: R.C, base: R.GUESS.base, dir: R.GUESS.dir, range: R.GUESS.range, snap: 1, start: 20, r: R.GUESS.r, id: 'wall', label: 'Your guess for the angle at the top: drag to open it' }));
-    await ctx.play(AnimGroup([a, S.car.grey(0.3), FadeIn(w.mobs.filter((m) => !m.attrs || !m.attrs['data-track']), { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([a, FadeOut(S.car.mobs.filter(hasKid), { runTime: 0.8 }), FadeIn(w.mobs.filter((m) => !m.attrs || !m.attrs['data-track']), { runTime: 0.8 })]));
     const g = await ctx.ask(w, { default: R.wallValue() });
     if (NEAR(g)) ctx.say('67°. And 23 + 67 = 90: together they make a right angle. Two angles whose measures add to 90° are complementary.', 'The angle at the top: 67°.');
     else ctx.say(`It’s 67°; you guessed ${g}°. And 23 + 67 = 90, a right angle. Angles whose measures add to 90° are complementary.`, 'The angle at the top: 67°.');
-    await ctx.play(w.reveal(R.wallValue(), { tol: 8, label: '67^{\\circ}' }));
+    await ctx.play(w.reveal(R.wallValue(), { tol: 8, label: '' }));
     S.wallArc = arcAt(ctx, R.C, R.D, R.B, { color: K.comp, fill: 0.2, label: '' });
     await ctx.play(S.wallArc.show());
     // a half protractor slides onto C, its base along the wall: the ramp crosses it at teal 67
@@ -214,7 +214,7 @@
     const a = cam(ctx, spec, { runTime: 1.2 });
     S.qArc = arcAt(ctx, R.B, R.C, R.A, { color: K.muted, label: '?', labelColor: K.muted, fill: 0, rpx: ARC_B(ctx) });
     await ctx.play(AnimGroup([
-      a, S.car.grey(0.3),
+      a,
       FadeOut([S.wedge, S.wedgeLab, S.dash, S.sqC, S.wallArc, S.sqD, ...S.rows, ...S.guess.mobs, S.teal67, S.teal0].filter(hasKid), { runTime: 0.7 }),
     ]));
     await ctx.play(S.qArc.show());
@@ -229,10 +229,10 @@
     await ctx.play(S.prot.show({ runTime: 1 }));
     const ui = ctx.uiScale;
     const tl = (c, txt, dx, dy) => new Label(txt, { at: AN.polar(R.B, pr, c), dx: dx * ui, dy: dy * ui, size: ctx.narrow ? 16 : 19, color: K.coord, z: 28 });
-    S.teal = [tl(0, '0', 12, 16), tl(23, '23', 18, -8), tl(180, '180', -16, 16)];
+    S.teal = [tl(0, '0', 12, 16), tl(23, '23', ctx.narrow ? 14 : 18, ctx.narrow ? -18 : -8), ctx.narrow ? tl(180, '180', -20, -14) : tl(180, '180', -16, 16)];
     S.arcB.set({ label: '' });
     await ctx.play(LaggedStart(S.teal.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.3 }));
-    S.pinkArc = arcAt(ctx, R.B, R.C, R.A, { color: K.supp, label: 'measure', rpx: ARC_B(ctx) - 4 });
+    S.pinkArc = arcAt(ctx, R.B, R.C, R.A, { color: K.supp, label: 'measure', rpx: ARC_B(ctx) - 4, labelGap: ctx.narrow ? 36 : 14 });
     await ctx.play(AnimGroup([S.qArc.hide(), S.pinkArc.show()]));
     const rows = (S.rows = rowsMake(ctx, plan, rampRowsY(ctx, plan)));
     await ctx.play(Write(rows[0], { runTime: 1 }));
@@ -244,9 +244,9 @@
 
   // ================================================================== 6 kinds
   const KIND_CARDS = [
-    { id: 'c1', text: 'the supplement of an acute angle', tag: 'supplement of acute' },
-    { id: 'c2', text: 'the complement of an acute angle', tag: 'complement of acute' },
-    { id: 'c3', text: 'an angle equal to its own supplement', tag: 'equals its supplement' },
+    { id: 'c1', text: 'the supplement of an acute angle', tag: '180° − acute' },
+    { id: 'c2', text: 'the complement of an acute angle', tag: '90° − acute' },
+    { id: 'c3', text: 'an angle equal to its own supplement', tag: 'x = 180° − x' },
   ];
   const KIND_BINS = [{ id: 'acute', text: 'acute' }, { id: 'right', text: 'right' }, { id: 'obtuse', text: 'obtuse' }];
   const KIND_KEY = { c1: 'obtuse', c2: 'acute', c3: 'right' };
@@ -296,9 +296,9 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'comp', text: 'They’re complementary' }, { id: 'equal', text: 'They’re equal' }, { id: 'supp', text: 'They’re supplementary' }]));
+    const w = (S.opts = options(ctx, [{ id: 'comp', text: 'Complementary' }, { id: 'equal', text: 'Equal' }, { id: 'supp', text: 'Supplementary' }]));
     const plan = rowsPlan(ctx, [{ tex: `90-42=${cp('48')}` }, { tex: `90-48=${gd('42')}` }, { tex: '42+42=84\\ne90', color: K.muted }]);
-    const L = FIG.lineup(ctx, 3, { above: 3.0 });
+    const L = FIG.lineup(ctx, 3, ctx.narrow ? { above: 3.0, gapV: 5 } : { above: 3.0 });
     const spec = Object.assign({}, L.spec, { ins: { bottom: w.inset().bottom, top: plan.height + 8 } });
     camNow(ctx, spec);
     const names = ['A', 'B', 'C'];
@@ -309,7 +309,7 @@
     const link = (i) => {
       const a = L.vertices[i], b = L.vertices[i + 1];
       if (!L.narrow) return new Label('\\xleftrightarrow{\\ \\text{complementary}\\ }', { at: [(a[0] + 2.6 + b[0]) / 2 + 0.1, 0.0], size: ctx.narrow ? 19 : 22, color: K.text, z: 20 });
-      return new Label('\\updownarrow\\ \\text{complementary}', { at: [-0.35, (a[1] + b[1]) / 2], align: 'left', size: 16, color: K.text, z: 20 });
+      return new Label('\\updownarrow\\ \\text{complementary}', { at: [-0.35, (a[1] + b[1]) / 2 + 0.4], align: 'left', size: 16, color: K.text, z: 20 });
     };
     S.links = [link(0), link(1)];
     await ctx.play(LaggedStart(ang.map((a) => AnimGroup([a.fan.show({ lag: 0.2 }), a.arc.show()])), { lagRatio: 0.5 }));
@@ -388,14 +388,17 @@
 
   // ================================================================== 9 confess
   const sA = (c) => sp(c);
-  const PROOF2 = () => [
-    { id: 's1', s: `\\angle ${sA('A')}\\text{ supplements }\\angle ${gd('C')},\\ \\angle ${sA('B')}\\text{ supplements }\\angle ${gd('D')}`, r: 'Given' },
-    { id: 's2', s: `${mA(sA('A'))}+${mA(gd('C'))}=180^\\circ,\\ ${mA(sA('B'))}+${mA(gd('D'))}=180^\\circ`, r: 'Supplementary angles add to 180°' },
-    { id: 's3', s: `${mA(sA('A'))}=180^\\circ-${mA(gd('C'))},\\ ${mA(sA('B'))}=180^\\circ-${mA(gd('D'))}`, r: 'Subtraction' },
+  const PROOF2 = (narrow) => {
+    const two = (a, b) => (narrow ? `\\begin{gathered}${a},\\\\ ${b}\\end{gathered}` : `${a},\\ ${b}`);
+    return [
+    { id: 's1', s: two(`\\angle ${sA('A')}\\text{ supplements }\\angle ${gd('C')}`, `\\angle ${sA('B')}\\text{ supplements }\\angle ${gd('D')}`), r: 'Given' },
+    { id: 's2', s: two(`${mA(sA('A'))}+${mA(gd('C'))}=180^\\circ`, `${mA(sA('B'))}+${mA(gd('D'))}=180^\\circ`), r: 'Supplementary angles add to 180°' },
+    { id: 's3', s: two(`${mA(sA('A'))}=180^\\circ-${mA(gd('C'))}`, `${mA(sA('B'))}=180^\\circ-${mA(gd('D'))}`), r: 'Subtraction' },
     { id: 's4', s: `${mA(gd('C'))}=${mA(gd('D'))}`, r: 'Given' },
     { id: 's5', s: `${mA(sA('A'))}=180^\\circ-${mA(gd('D'))}`, r: 'Substitution (steps 3 and 4)' },
     { id: 's6', s: `${mA(sA('A'))}=${mA(sA('B'))}`, r: 'Substitution (steps 3 and 5)' },
-  ];
+    ];
+  };
   beat('confess', {
     learn: 'I have to confess: the theorem also says “or of equal angles”, and I skipped that case. Here it is, for supplements.',
     teach: 'Supplements of equal angles.',
@@ -413,7 +416,7 @@
     // the second table sits under the theorem
     const keep = ctx.scene.baseInsets;
     ctx.scene.baseInsets = Object.assign({}, keep, { top: keep.top + Math.ceil(th + 14 * ctx.uiScale) });
-    const p = (S.proof = W.proof(ctx.scene, PROOF2(), { place: 'top', size: ctx.narrow ? 13 : 16 }));
+    const p = (S.proof = W.proof(ctx.scene, PROOF2(ctx.narrow), { place: 'top', size: ctx.narrow ? 15 : 16 }));
     ctx.scene.baseInsets = keep;
     await ctx.play(p.show());
     ctx.say('With ∡C = ∡D, one extra swap does it. So supplements of the same angle, or of equal angles, are equal too.', 'Supplements of equal angles.');
@@ -475,7 +478,7 @@
   // ================================================================== 11 your-turn
   beat('your-turn', {
     learn: 'Your turn. An angle’s supplement is exactly twice the angle. How big is the angle? Tap your answer.',
-    teach: 'Your turn: supplement is twice.',
+    teach: 'Your turn: the supplement is 2x.',
     ask: 'Find the angle whose supplement is twice the angle. Why doesn’t 90° work?',
     answer: '60°: x + 2x = 180 gives x = 60, and its supplement 120° is twice 60°. 90° and its supplement are equal, not one twice the other.',
   }, async (ctx) => {
@@ -534,7 +537,7 @@
     const sEnd = R.LENGTH - FIG.CAR_LENGTH - 1.8;
     S.car = FIG.car(ctx, { s: sEnd });
     S.arcB = arcAt(ctx, R.B, R.D, R.C, { color: K.given, label: 'measure', rpx: ARC_B(ctx) });
-    S.pinkArc = arcAt(ctx, R.B, R.C, R.A, { color: K.supp, label: 'measure', rpx: ARC_B(ctx) - 4 });
+    S.pinkArc = arcAt(ctx, R.B, R.C, R.A, { color: K.supp, label: 'measure', rpx: ctx.narrow ? 32 : ARC_B(ctx) - 4 });
     S.wallArc = arcAt(ctx, R.C, R.D, R.B, { color: K.comp, fill: 0.2, label: ctx.narrow ? '' : 'measure' });
     S.sqD = SQUARE_D(ctx);
     await ctx.play(AnimGroup([drawRamp(ctx, r), writePoints(r)]));
