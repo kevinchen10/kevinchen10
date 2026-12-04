@@ -617,7 +617,10 @@
   /**
    * Mount a layout into `root` (the stage: transitions are clipped to it).
    * layout.views: { home(el, ctx), course(el, ctx, {course, chapter}) }; each renders into an
-   * empty element and may return a cleanup function. ctx:
+   * empty element and may return a cleanup function, or { cleanup, move(route, fromEl, opts) }:
+   * a view with move() is asked first whenever the app goes to another route, and may handle it
+   * in place (animating its own content) by returning a promise; returning false lets the app
+   * render the route's view as usual. ctx:
    *   ctx.api, ctx.courses, ctx.game
    *   ctx.go(route, fromEl)       route: {view:'home'} | {view:'course', course:'geometry', chapter?}
    *   ctx.lesson(dir, fromEl)     open a lesson (zero-matrix wipe first)
@@ -644,7 +647,9 @@
       root.appendChild(el);
       const fn = (own(layout.views, route.view) && layout.views[route.view]) || layout.views.home;
       const out = fn(el, makeCtx(route), route);
-      return { el, cleanup: typeof out === 'function' ? out : null };
+      if (typeof out === 'function') return { el, cleanup: out, move: null };
+      const obj = out && typeof out === 'object' ? out : {};
+      return { el, cleanup: typeof obj.cleanup === 'function' ? obj.cleanup : null, move: typeof obj.move === 'function' ? obj.move : null };
     }
     function stopPlayers() { while (players.length) players.pop().stop(); }
     /**
@@ -655,6 +660,15 @@
     async function go(route, fromEl, opts = {}) {
       if (busy) return; busy = true;
       try {
+        // the current view may move to the route in place (e.g. a number line changing its range)
+        let inPlace = false;
+        try { inPlace = current.move ? current.move(route, fromEl, opts) : false; } catch (e) { console.error(e); }
+        if (inPlace) {
+          try { await inPlace; } catch (e) { console.error(e); }
+          current.route = route;
+          onRoute?.(route);
+          return;
+        }
         const old = current;
         const oldCleanup = cleanup;
         const keep = players.splice(0);

@@ -41,7 +41,7 @@ for (const f of frames) {
   await zoomFrames('#device [data-zoom-key="ch-1"] .zm-tg', 'z3-course-chapter');
   await shot('4-chapter'); await scroll('chapter');
   await p.locator('#device .zm-mode button[data-m=teach]').click();
-  await p.locator('#device .zm-pt').nth(6).locator('.zm-tg').click();
+  await p.locator('#device .zm-pt.lsn:not(.off)').nth(6).locator('.zm-tg').click();
   await p.waitForTimeout(1800);
   await shot('4b-chapter-teach'); await scroll('chapter-teach');
   await p.locator('#device .zm-mode button[data-m=learn]').click();
