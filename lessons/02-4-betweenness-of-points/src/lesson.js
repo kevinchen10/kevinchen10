@@ -399,7 +399,7 @@
     ];
   };
   // the figure beside the proof: A, B, C on a line, their coordinates as letters, the two parts end to end over the whole
-  const plift = (ctx) => (ctx.narrow ? { part: 32, whole: 68 } : LIFT); // lower bars on a phone: the table and the boxes leave little height
+  const plift = (ctx) => (ctx.narrow ? { part: 32, whole: 62 } : LIFT); // lower bars on a phone: the table and the key buttons leave little height
   function proofFigure(ctx, flip) {
     const PL = plift(ctx);
     const nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [3.8, 7.2], ticks: { every: 100, label: 0 }, id: flip ? 'pf2' : 'pf1' });
@@ -436,7 +436,10 @@
     const w = (S.opts = options(ctx, [{ id: 'subst', text: 'Substitution' }, { id: 'refl', text: 'Reflexive' }, { id: 'mult', text: 'Multiplication' }]));
     const p = (S.proof = W.proof(ctx.scene, PROOF(false), { size: ctx.narrow ? 14 : 17 }));
     p.blank('s5', 'r');
-    const ins = merge(p.inset(), w.inset());
+    // on a phone the figure may come 8 px closer to the keys than their usual margin (its own padding still clears them)
+    const kb = w.inset();
+    if (ctx.narrow) kb.bottom -= Math.round(8 * ctx.uiScale);
+    const ins = merge(p.inset(), kb);
     camNow(ctx, figSpec(ctx, ins));
     const f = (S.fig = proofFigure(ctx, false));
     await ctx.play(p.show());

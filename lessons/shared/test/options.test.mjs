@@ -211,3 +211,49 @@ test('sorter: Euler bins are the diagram regions; tags sit at the anchors and st
   assert.deepEqual(h.errors, []);
   await h.ctx.close();
 });
+
+test('options: each answer box is a key; a press drops face and label onto the base and springs back in 80 ms', async () => {
+  for (const vp of ['laptop125', 'phone360']) {
+    const h = await open(browser, vp, { beat: BEAT.opts });
+    const look = await h.ev(() => {
+      const f = document.querySelector('[data-opt="a"]'), fb = f.getBBox();
+      // the base is the open path just under the face, same stroke
+      const base = [...document.querySelectorAll('#hud path')].find((p) => p !== f && !p.hasAttribute('data-opt') && Math.abs(p.getBBox().x - fb.x) < 0.5 && Math.abs(p.getBBox().y - (fb.y + fb.height)) < 0.5);
+      return { fill: f.getAttribute('fill'), base: base ? [base.getAttribute('stroke'), base.getBBox().height, base.getAttribute('d').endsWith('Z')] : null,
+        up: getComputedStyle(document.documentElement).getPropertyValue('--key-up').trim() };
+    });
+    assert.equal(look.fill, '#000000', 'pure black face');
+    assert.ok(look.base, 'a base under the face');
+    assert.equal(look.base[0], '#888888');
+    assert.ok(look.base[1] >= 4 && look.base[1] <= 8, 'base about 5 px deep (times uiScale)');
+    assert.equal(look.base[2], false, 'the base is open at the top');
+    assert.equal(look.up, '80ms');
+    // hold the press: face and label sit on the base
+    const [x, y] = await h.center('[data-opt="b"]');
+    await h.page.mouse.move(x, y); await h.page.mouse.down(); await h.page.waitForTimeout(80);
+    const down = await h.ev(() => {
+      const f = document.querySelector('[data-opt="b"]');
+      return [getComputedStyle(f).translate, f.classList.contains('key-down'), document.querySelectorAll('#labels .lbl.key-down').length];
+    });
+    assert.match(down[0], /^0px [45](\.\d+)?px$/, 'face moved down by the base depth');
+    assert.equal(down[1], true);
+    assert.equal(down[2], 1, 'its label moved with it');
+    await h.page.mouse.up();
+    await h.page.waitForTimeout(200);
+    const after = await h.ev(() => { const f = document.querySelector('[data-opt="b"]'); return [getComputedStyle(f).translate, f.classList.contains('key-down'), f.classList.contains('key-spring'), document.querySelectorAll('#labels .lbl.key-down, #labels .lbl.key-spring').length]; });
+    assert.deepEqual(after, ['none', false, false, 0], 'back up and settled well inside 200 ms');
+    assert.equal(await h.ev(() => __t.w.draft), 'b', 'the press still picks');
+    const baseStroke = await h.ev(() => {
+      const f = document.querySelector('[data-opt="b"]'), fb = f.getBBox();
+      const base = [...document.querySelectorAll('#hud path')].find((p) => !p.hasAttribute('data-opt') && Math.abs(p.getBBox().x - fb.x) < 0.5 && Math.abs(p.getBBox().y - (fb.y + fb.height)) < 1.5);
+      return base && base.getAttribute('stroke');
+    });
+    assert.equal(baseStroke, '#ffff00', 'the picked key turns yellow, base too');
+    // a locked widget does not press
+    await h.ev(() => __t.w.lock());
+    await h.page.mouse.move(x, y); await h.page.mouse.down(); await h.page.waitForTimeout(60);
+    assert.equal(await h.ev(() => document.querySelectorAll('.key-down').length), 0, 'no press once locked');
+    await h.page.mouse.up();
+    await h.ctx.close();
+  }
+});

@@ -42,6 +42,25 @@ test('chooser shows without ?mode', async () => {
   await ctx.close();
 });
 
+test('the mode choices are key buttons that drop onto their base and spring back in 80 ms', async () => {
+  const { ctx, page, errors } = await openPage(browser, FIX_Q, VIEWPORTS.laptop150);
+  await page.waitForSelector('#chooser .k[data-mode="learn"] .kf .base[d]');
+  const k = '#chooser .k[data-mode="learn"]';
+  const look = await page.evaluate((s) => { const b = document.querySelector(s); return [getComputedStyle(b.querySelector('.fr')).fill, getComputedStyle(b).getPropertyValue('--d').trim(), b.querySelector('.base').getAttribute('d')]; }, k);
+  assert.equal(look[0], 'rgb(0, 0, 0)', 'pure black face');
+  assert.equal(look[1], '8px');
+  assert.match(look[2], /^M/);
+  const box = await page.locator(k).boundingBox();
+  await page.mouse.move(box.x + 30, box.y + 30); await page.mouse.down(); await page.waitForTimeout(80);
+  assert.deepEqual(await page.evaluate((s) => [getComputedStyle(document.querySelector(s + ' .kl')).translate, getComputedStyle(document.querySelector(s + ' .face')).translate], k), ['0px 8px', '0px 8px']);
+  await page.mouse.up();
+  await page.waitForFunction(() => window.player && document.body.dataset.mode);
+  await page.waitForTimeout(200); // the spring's clean-up (80 ms + 40 ms) has run
+  assert.equal(await page.evaluate((s) => getComputedStyle(document.querySelector(s + ' .kl')).translate, k), 'none');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a remembered mode still shows the chooser', async () => {
   const { ctx, page } = await openPage(browser, FIX_Q, VIEWPORTS.laptop150, () => { try { localStorage.setItem('lesson-mode', 'teach'); } catch (e) {} });
   await page.waitForSelector('#chooser');

@@ -94,14 +94,11 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px s
 .chooser-in { width: 100%; max-width: 860px; margin: auto; text-align: center; }
 #chooser h1 { font-family: var(--text-serif); font-weight: 500; font-size: clamp(30px, 6vw, 58px); line-height: 1.12; margin: 0 0 clamp(24px, 6vh, 48px); letter-spacing: -.005em; }
 .choices { display: flex; gap: 20px; justify-content: center; }
-.choices button {
-  flex: 1 1 0; max-width: 400px; min-height: 120px; padding: 20px 22px; text-align: left;
-  border: 1px solid #3a3a3a; border-radius: 2px; display: flex; flex-direction: column; gap: 8px; justify-content: center;
-}
-.choices button:hover, .choices button:focus-visible { border-color: var(--text); }
-.choices button b { font-family: var(--text-serif); font-weight: 500; font-size: 34px; }
-.choices button span { font-family: var(--text-serif); font-size: 19px; line-height: 1.3; color: #bbb; }
-.choices button.last { border-color: #777; }
+.choices .k { --d: 8px; flex: 1 1 0; max-width: 400px; min-height: 120px; padding: 20px 22px; text-align: left; justify-content: flex-start; --s: var(--muted); }
+.choices .k .kl { display: flex; flex-direction: column; gap: 8px; white-space: normal; }
+.choices .k:hover, .choices .k:focus-visible, .choices .k.last { --s: var(--text); }
+.choices .k b { font-family: var(--text-serif); font-weight: 500; font-size: 34px; }
+.choices .k .kl > span { font-family: var(--text-serif); font-size: 19px; line-height: 1.3; color: #bbb; }
 #guide-link { display: inline-block; margin-top: 30px; font-family: var(--text-serif); font-size: 18px; color: var(--muted); text-underline-offset: 4px; padding: 10px; }
 #guide-link[hidden] { display: none; }
 #guide-link:hover { color: var(--text); }
@@ -112,9 +109,31 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px s
   border: 1px solid #2a2a2a; background: #000; font-family: var(--text-serif); font-size: 18px; z-index: 9;
   max-width: calc(100% - 2 * var(--zone) - 16px);
 }
-.resume button { min-height: 44px; font-size: 17px; padding: 0 14px; border: 1px solid #555; border-radius: 2px; }
-.resume button.primary { border-color: var(--text); }
-.resume button.ghost { border-color: transparent; color: var(--muted); }
+.resume .k { min-height: 44px; font-size: 17px; padding: 0 14px; }
+.resume .k.ghost { --s: var(--muted); --t: var(--muted); }
+.resume .k.ghost:hover { --t: var(--text); }
+
+/* Key buttons (keys.js): a black face drawn as a thin frame, standing on a base --d px deep. Pressed, the face drops onto
+   the base at once; let go, it springs back in --key-up. Scene widgets reuse .key-down / .key-spring on their own parts. */
+:root { --key-up: 80ms; }
+.k {
+  --d: 5px; --s: var(--text); --t: var(--text);
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  margin: 0 0 var(--d); color: var(--t); background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.k:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.k .kf { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + var(--d)); overflow: visible; pointer-events: none; }
+.k .kl { position: relative; z-index: 1; white-space: nowrap; }
+.k .fr { fill: #000; stroke: var(--s); stroke-width: 1.3; transition: stroke .15s; }
+.k .base { fill: none; stroke: var(--s); stroke-width: 1.3; transition: stroke .15s; }
+.k.primary .fr, .k.primary .base { stroke-width: 1.6; }
+.k.down, .choices .k.down, .resume .k.down { --s: var(--truth); }
+.k.down .fr, .k.down .base { transition: stroke .1s; }
+.key-down { translate: 0 var(--kd); transition: translate 30ms linear; }
+.key-spring { animation: key-spring var(--key-up) cubic-bezier(.25, 1.9, .45, 1) both; }
+@keyframes key-spring { from { translate: 0 var(--kd); } to { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .key-down { transition: none; } .key-spring { animation: none; } }
 
 @media (max-width: 699px) {
   :root { --zone: 48px; }
@@ -123,9 +142,9 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px s
   #direction { font-size: 21px; left: 14px; top: 12px; right: calc(var(--zone) + 96px); }
   #mode-label { right: calc(var(--zone) + 4px); }
   .choices { flex-direction: column; align-items: stretch; }
-  .choices button { max-width: none; min-height: 96px; }
-  .choices button b { font-size: 28px; }
-  .choices button span { font-size: 17px; }
+  .choices .k { max-width: none; min-height: 96px; }
+  .choices .k b { font-size: 28px; }
+  .choices .k .kl > span { font-size: 17px; }
 }
 @media (max-width: 380px) {
   #caption { font-size: 16px; }

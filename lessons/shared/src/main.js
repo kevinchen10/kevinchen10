@@ -31,6 +31,7 @@
       b.addEventListener('click', () => pick(b.dataset.mode));
     }
     // focus the last-used button (else Teach) so Enter picks it; a clicker's Page Down does too
+    if (window.KEY) KEY.wire(document.getElementById('chooser'));
     const first = buttons.find((b) => b.dataset.mode === last) || buttons.find((b) => b.dataset.mode === 'teach') || buttons[0];
     if (first) first.focus();
     document.addEventListener('keydown', (e) => {

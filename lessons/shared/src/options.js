@@ -12,7 +12,9 @@
 //       show() Anim | reveal(rightId) Anim | hide() Anim | judge() 'right'|'wrong'|undefined (after reveal)
 //       rect(id) -> { x, y, w, h } hud px | inset() -> { bottom } or { top } (px band, for ctx.frame insets)
 //     on(fn) fires with the picked id. Hit element of each box: data-opt="<id>".
-//     Look: square 1.5 px grey frames; the pick is yellow 2.5 px; reveal draws a blue 2.5 px frame just outside the right box;
+//     Look: key buttons (keys.js): a black face in a square 1.5 px grey frame, standing on a base 5 px deep. Pressing a box
+//     drops its face and label onto the base; letting go springs them back in 80 ms. The pick is yellow 2.5 px (face and
+//     base); reveal draws a blue 2.5 px frame just outside the right key, base included;
 //     check mark beside a right pick, cross beside a wrong pick only when markWrong.
 //
 //   W.sorter(scene, cards, bins, opts)
@@ -61,6 +63,7 @@
     const ui = scene.uiScale || 1, narrow = scene.size.w < 700;
     const fontPx = opts.size ?? (narrow ? 15 : 17), size = fontPx * ui;
     const padX = 12 * ui, padY = 8 * ui, gap = 10 * ui, A = area(scene, opts.insets);
+    const d = 5 * ui; // depth of each key's base
     // a box never gets wider than the stage minus 34 px on each side, so the check or cross always fits beside it
     const maxBox = Math.min((opts.maxBox ?? 300) * ui, A.w - 68 * ui);
     const dims = items.map((it) => {
@@ -79,48 +82,64 @@
     } else {
       const ww = Math.max(...dims.map((d) => d.w));
       let y = 0;
-      items.forEach((it, i) => { rects[it.id] = { x: A.cx - ww / 2, y, w: ww, h: dims[i].h }; y += dims[i].h + gap; });
-      H = y - gap;
+      items.forEach((it, i) => { rects[it.id] = { x: A.cx - ww / 2, y, w: ww, h: dims[i].h }; y += dims[i].h + d + gap; });
+      H = y - gap - d;
     }
+    const HB = H + d; // the band the keys take, bases included
     const place = opts.place === 'top' ? 'top' : 'bottom';
-    const y0 = place === 'top' ? A.top + 6 * ui : A.bottom - 6 * ui - H;
+    const y0 = place === 'top' ? A.top + 6 * ui : A.bottom - 6 * ui - HB;
     for (const id in rects) rects[id].y += y0;
 
-    const frames = items.map((it) => { const r = rects[it.id]; return rectMob([r.x, r.y, r.w, r.h], { z: 50, attrs: { 'data-opt': it.id } }); });
+    const frames = items.map((it) => { const r = rects[it.id]; return rectMob([r.x, r.y, r.w, r.h], { z: 50, fill: '#000000', attrs: { 'data-opt': it.id } }); });
+    const bases = items.map((it) => { const r = rects[it.id]; return new E.PathMob([[r.x, r.y + r.h], [r.x, r.y + r.h + d], [r.x + r.w, r.y + r.h + d], [r.x + r.w, r.y + r.h]], { space: 'hud', stroke: COLORS.GHOST, width: 1.5, join: 'miter', cap: 'butt', z: 49 }); });
     const labels = items.map((it, i) => { const r = rects[it.id]; return textLabel(it.text, it.tex, { space: 'hud', at: [r.x + r.w / 2, r.y + r.h / 2], size: fontPx, width: dims[i].wrap ? dims[i].tw : null, z: 51 }); });
     const w = W.choice(scene, items.map((it, i) => ({ id: it.id, mob: frames[i], label: it.text })), { pickWidth: 2.5 });
-    w.mobs = [...frames, ...labels];
+    w.mobs = [...bases, ...frames, ...labels];
+    // the base follows its face's colour and width (the pick turns both yellow)
+    const setDraft0 = w.setDraft;
+    w.setDraft = (id) => { setDraft0(id); frames.forEach((f, i) => bases[i].set({ stroke: f.style.stroke, width: f.style.width })); };
+    // the press: face and label drop onto the base; letting go springs them back (keys.js, --key-up)
+    let held = null;
+    const pressParts = (i) => [frames[i].el, labels[i].el];
+    const press = (i) => { if (w.locked || !root.KEY || !frames[i].el) return; held = i; KEY.down(pressParts(i), d); };
+    const release = () => { if (held === null) return; KEY.up(pressParts(held)); held = null; };
+    frames.forEach((f, i) => {
+      f.el.addEventListener('pointerdown', (e) => { if (e.button === undefined || e.button === 0) press(i); });
+      f.el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) press(i); });
+    });
+    for (const t of ['pointerup', 'pointercancel', 'blur']) root.addEventListener(t, release);
+    root.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') release(); });
     const extra = [];
     let judged;
     frames.forEach((f) => { f.set({ opacity: 0, hit: false }); f.el.style.cursor = ''; });
 
     w.show = () => new LaggedStart(items.map((it, i) => new AnimGroup([
       new Anim({ runTime: 0.05 }, { begin: () => { f0(i); } }),
-      Create(frames[i], { runTime: 0.9 }), Write(labels[i], { runTime: 0.9 }),
+      Create(bases[i], { runTime: 0.9 }), Create(frames[i], { runTime: 0.9 }), Write(labels[i], { runTime: 0.9 }),
     ])), { lagRatio: 0.25 });
     const f0 = (i) => { frames[i].set({ opacity: 1, hit: w.locked ? false : 'all' }); frames[i].el.style.cursor = w.locked ? '' : 'pointer'; };
     w.reveal = (rightId) => {
       const r = rects[rightId];
       if (!r) throw new Error(`W.options: no option "${rightId}"`);
       judged = w.draft === undefined ? undefined : (w.draft === rightId ? 'right' : 'wrong');
-      const frame = rectMob([r.x - 4 * ui, r.y - 4 * ui, r.w + 8 * ui, r.h + 8 * ui], { stroke: TRUTH, width: 2.5, z: 49 });
+      const frame = rectMob([r.x - 4 * ui, r.y - 4 * ui, r.w + 8 * ui, r.h + d + 8 * ui], { stroke: TRUTH, width: 2.5, z: 48 });
       extra.push(frame);
       const anims = [Create(frame, { runTime: 0.8 })];
       if (w.draft !== undefined && (judged === 'right' || opts.markWrong)) {
         const p = rects[w.draft];
         // beside the box in a column; at the box's outer top-right corner in a row (the gap between boxes is too small)
         const room = layout === 'column' && A.right - (p.x + p.w) >= 34 * ui;
-        const at = room ? [p.x + p.w + 18 * ui, p.y + p.h / 2] : [p.x + p.w - 6 * ui, place === 'top' ? p.y + p.h + 12 * ui : p.y - 12 * ui];
+        const at = room ? [p.x + p.w + 18 * ui, p.y + p.h / 2] : [p.x + p.w - 6 * ui, place === 'top' ? p.y + p.h + d + 12 * ui : p.y - 12 * ui];
         const m = mark(at, judged === 'right', { space: 'hud' });
         extra.push(m);
         anims.push(FadeIn(m, { runTime: 0.5 }));
       }
       return new AnimGroup(anims);
     };
-    w.hide = () => new AnimGroup([FadeOut(frames, { runTime: 0.5 }), FadeOut(labels, { runTime: 0.5 }), FadeOut(extra.filter((m) => m.scene), { runTime: 0.5 })]);
+    w.hide = () => new AnimGroup([FadeOut(bases, { runTime: 0.5 }), FadeOut(frames, { runTime: 0.5 }), FadeOut(labels, { runTime: 0.5 }), FadeOut(extra.filter((m) => m.scene), { runTime: 0.5 })]);
     w.judge = () => judged;
     w.rect = (id) => Object.assign({}, rects[id]);
-    w.inset = () => (place === 'top' ? { top: Math.ceil(H + 12 * ui) } : { bottom: Math.ceil(H + 12 * ui) });
+    w.inset = () => (place === 'top' ? { top: Math.ceil(HB + 12 * ui) } : { bottom: Math.ceil(HB + 12 * ui) });
     return w;
   }
 

@@ -126,7 +126,9 @@ FINAL API
       show() Anim | reveal(rightId) Anim | hide() Anim | judge() 'right'|'wrong'|undefined (after reveal)
       rect(id) -> { x, y, w, h } hud px | inset() -> { bottom } or { top } (px band, for ctx.frame insets)
     on(fn) fires with the picked id. Hit element of each box: data-opt="<id>".
-    Look: square 1.5 px grey frames; the pick is yellow 2.5 px; reveal draws a blue 2.5 px frame just outside the right box;
+    Look: key buttons (src/keys.js): a black face in a square 1.5 px grey frame on a base 5 px deep; a press drops the face
+    and label onto the base and they spring back in 80 ms; the pick is yellow 2.5 px, base too; reveal draws a blue 2.5 px
+    frame just outside the right key, base included;
     check mark beside a right pick, cross beside a wrong pick only when markWrong.
 
   W.sorter(scene, cards, bins, opts)
@@ -330,3 +332,9 @@ A tap or drag in the sector (`data-track="<id>"`) sets the ray; the tip handle i
   where the chain fits (they start under the nodes already placed when there is no room below the chain).
 - `LG.ifThen` keeps dropped words in place while they fade out, and leaves the case of symbols alone (`a → b`, `not b`).
 - `LG.euler(...).mobs` holds no null entries. `NL.line` arrowheads point outward when `dir: -1`; `line.ruler()` redraws while it is dragged.
+
+### Key buttons (src/keys.js)
+Every button a learner presses is a key: the mode choices, Resume / Start over, and the W.options answer boxes. The look is
+"always a key" (face and base always drawn, pure black face) with an 80 ms spring back (`--key-up` in style.css).
+`KEY.html(label, cls)` gives the markup, `KEY.wire(root)` sizes them, and `KEY.down(els, d)` / `KEY.up(els)` press any
+elements with the CSS `translate` property (SVG transforms untouched). The Back / Continue edge zones are not keys.

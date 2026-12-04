@@ -105,6 +105,9 @@ test('resume offers to pick up where you left off', async () => {
   await waitMode(page, 2, 'done');
   await page.reload();
   await page.waitForSelector('.resume button[data-act="resume"]');
+  // both choices are key buttons: a black face and a base under it
+  const keys = await page.evaluate(() => [...document.querySelectorAll('.resume button')].map((b) => [b.classList.contains('k'), !!b.querySelector('.kf .face .fr'), !!b.querySelector('.kf .base'), getComputedStyle(b.querySelector('.fr')).fill, b.querySelector('.base').getAttribute('d') || '']));
+  for (const k of keys) { assert.deepEqual(k.slice(0, 4), [true, true, true, 'rgb(0, 0, 0)']); assert.match(k[4], /^M/); }
   await page.click('.resume button[data-act="resume"]');
   await waitMode(page, 2, 'done');
   assert.equal(await page.locator('.resume').count(), 0);
@@ -215,6 +218,9 @@ test('resume restores the guesses the learner committed', async () => {
   await waitMode(page, 2, 'done');
   await page.reload();
   await page.waitForSelector('.resume button[data-act="resume"]');
+  // both choices are key buttons: a black face and a base under it
+  const keys = await page.evaluate(() => [...document.querySelectorAll('.resume button')].map((b) => [b.classList.contains('k'), !!b.querySelector('.kf .face .fr'), !!b.querySelector('.kf .base'), getComputedStyle(b.querySelector('.fr')).fill, b.querySelector('.base').getAttribute('d') || '']));
+  for (const k of keys) { assert.deepEqual(k.slice(0, 4), [true, true, true, 'rgb(0, 0, 0)']); assert.match(k[4], /^M/); }
   await page.click('.resume button[data-act="resume"]');
   await waitMode(page, 2, 'done');
   assert.equal(await page.evaluate(() => window.player.state.two && window.player.state.two.guess), 1);
