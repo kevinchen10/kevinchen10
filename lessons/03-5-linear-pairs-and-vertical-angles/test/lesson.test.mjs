@@ -31,7 +31,7 @@ test('the lesson opens with the quote of Proclus', async () => {
   await settle(page);
   await page.waitForTimeout(500);
   const seen = await stageText(page);
-  assert.match(seen, /vertical angles are equal/);
+  assert.match(seen, /vertical and opposite angles are equal/);
   assert.match(seen, /Proclus/);
   await ctx.close();
 });

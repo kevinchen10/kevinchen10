@@ -82,6 +82,7 @@
     const halves = ['A', 'B', 'C', 'D'].map((k) => Line(PG.O, PG[k], { stroke: K.text, width: 2, z: 6 }));
     const dots = [dotAt(PG.O, 3.5, K.text, 8), ...['A', 'B', 'C', 'D'].map((k) => dotAt(PG[k], 3.5, K.text, 8))];
     const names = ['A', 'B', 'C', 'D'].map((k) => { const [dx, dy] = away(ctx, PG.O, PG[k], 16); return tag(PG[k], `\\mathit{${k}}`, dx, dy, K.text, 18); });
+    names.push(tag(PG.O, '\\mathit{O}', 0, 18 * ui, K.text, 18));
     const x0 = -(hw - 0.55);
     const measureAt = (pc, size) => W.measure(pc.tex !== undefined ? pc.tex : pc.zh, { tex: pc.tex !== undefined, size: size * ui }).w;
     const rows = PG.rows(narrow, upTo);
@@ -169,7 +170,7 @@
 
   // ================================================================== 4 pair-sum
   const PS = { start: 60, range: [5, 175], need: 3 };
-  const LP = { at: [0, 0], box: [-5, -1, 5, 4.7], boxN: [-4.5, -0.9, 4.5, 4.2] };
+  const LP = { at: [0, 0], box: [-5, -1, 5, 4.7], boxN: [-3.6, -0.9, 3.6, 3.7] };
   beat('pair-sum', {
     learn: '∠AOB and ∠BOC are a linear pair: OA and OC are opposite rays. Drag ray OB to three places and watch the two measures.',
     teach: 'Drag ray OB to three places.',
@@ -184,12 +185,13 @@
     const counter = (S.counter = T('places 0 of 3', [centerX(ctx), rowY(ctx, 1)], { size: ctx.narrow ? 15 : 17, color: K.muted }));
     const nr = ctx.narrow;
     ctx.frameNow(nr ? LP.boxN : LP.box, { insets: { top: Math.ceil(72 * ui) }, pad: padOf(ctx) });
-    const fan = (S.fan = AN.fan(sc, { at: LP.at, name: '\\mathit{O}', nameDeg: 270, len: nr ? 3.9 : 4.4, rays: [
-      { id: 'A', deg: 180, name: '\\mathit{A}', at: nr ? 3.3 : 3.7 }, { id: 'C', deg: 0, opposite: 'A', name: '\\mathit{C}', at: nr ? 3.3 : 3.7 },
-      { id: 'B', deg: PS.start, len: nr ? 3.6 : 4, name: '\\mathit{B}', at: nr ? 3.2 : 3.5 }] }));
+    const fan = (S.fan = AN.fan(sc, { at: LP.at, name: '\\mathit{O}', nameDeg: 270, len: nr ? 3.4 : 4.4, rays: [
+      { id: 'A', deg: 180, name: '\\mathit{A}', at: nr ? 3.0 : 3.7 }, { id: 'C', deg: 0, opposite: 'A', name: '\\mathit{C}', at: nr ? 3.0 : 3.7 },
+      { id: 'B', deg: PS.start, len: nr ? 3.2 : 4, name: '\\mathit{B}', at: nr ? 2.9 : 3.5 }] }));
     live.addUpdater(() => { live.setContent(`${pk(Math.round(fan.angle('A', 'B')))}+${gd(Math.round(fan.angle('B', 'C')))}=180`); });
     const arcAB = fan.arc('A', 'B', { color: K.pink, labelColor: K.pink, rpx: 42, label: 'measure' });
     const arcBC = fan.arc('B', 'C', { color: K.gold, labelColor: K.gold, rpx: 42, label: 'measure' });
+    S.arcs = [arcAB, arcBC];
     await ctx.play(fan.show());
     await ctx.play(LaggedStart([arcAB.show(), arcBC.show(), Write(live, { runTime: 0.8 }), Write(counter, { runTime: 0.6 })], { lagRatio: 0.4 }));
     const places = (S.places = []);
@@ -223,9 +225,10 @@
   // the half protractor appears on O, with OC at 0, OA at 180 and OB at b
   function showProtractor(ctx, wait) {
     const sc = ctx.scene, fan = S.fan;
-    const prot = (S.prot = AN.protractor(sc, { fan, r: 3, kind: 'half', base: 0, dir: 1, id: 'prot' }));
+    if (ctx.narrow && S.arcs) S.arcs.forEach((a) => a.set({ label: '' }));
+    const prot = (S.prot = AN.protractor(sc, { fan, r: ctx.narrow ? 2.8 : 3, kind: 'half', base: 0, dir: 1, id: 'prot' }));
     const ro = prot.readout(fan, ['A', 'B', 'C'], { color: K.coord });
-    const formula = (S.formula = hline(ctx, `(${pk('180-b')})+${gd('b')}=180`, rowY(ctx, 2), 22));
+    const formula = (S.formula = hline(ctx, `\\text{OB at }b:\\ (${pk('180-b')})+${gd('b')}=180`, rowY(ctx, 2), 22));
     S.protMobs = [prot, ro, formula];
     const anim = AnimGroup([prot.show({ runTime: 1.4 }), ro.show(), Write(formula, { runTime: 1 })]);
     if (wait) return ctx.play(anim);
@@ -245,7 +248,7 @@
     const sc = ctx.scene, ui = ctx.uiScale;
     S.sc = sc;
     const nr = ctx.narrow, rg = nr ? 3.2 : 3.6;
-    ctx.frameNow(nr ? [-4.3, -0.9, 4.3, 4.1] : [-4.6, -0.9, 4.6, 4.7], { insets: { top: Math.ceil(46 * ui) }, pad: padOf(ctx) });
+    ctx.frameNow(nr ? [-4.3, -0.9, 4.3, 4.1] : [-4.6, -0.9, 4.6, 4.7], { insets: { top: Math.ceil((nr ? 76 : 46) * ui) }, pad: padOf(ctx) });
     const fan = (S.fan = AN.fan(sc, { at: [0, 0], name: '\\mathit{O}', nameDeg: 270, len: nr ? 3.9 : 4.4, rays: [
       { id: 'A', deg: 180, name: '\\mathit{A}', at: nr ? 3.3 : 3.7 }, { id: 'C', deg: 0, opposite: 'A', name: '\\mathit{C}', at: nr ? 3.3 : 3.7 }] }));
     await ctx.play(fan.show());
@@ -254,12 +257,16 @@
     const near = Math.abs(g - 90) <= 2;
     ctx.say(near ? 'Straight up: x + x = 180, so each is 90°. If the two angles of a linear pair are equal, both are right angles.'
       : `At ${g}° the angles are ${g}° and ${180 - g}°. Equal means x + x = 180, so x = 90: both are right angles.`, 'An equal linear pair.');
-    await ctx.play(w.reveal(90, { tol: 2 }));
+    await ctx.play(w.reveal(90, { tol: 2, label: near ? '' : undefined }));
     const sq = [AN.arc(sc, [0, 0], [-1, 0], [0, 1], { right: true, color: K.text, rpx: 34 }), AN.arc(sc, [0, 0], [0, 1], [1, 0], { right: true, color: K.text, rpx: 34 })];
     S.sq = sq;
-    const eq = (S.eq = hline(ctx, `${gd('x')}+${gd('x')}=180\\ \\Rightarrow\\ 2${gd('x')}=180\\ \\Rightarrow\\ ${gd('x')}=90`, rowY(ctx, 0), 22));
+    const eq = (S.eq = nr
+      ? hline(ctx, `${gd('x')}+${gd('x')}=180`, rowY(ctx, 0), 22)
+      : hline(ctx, `${gd('x')}+${gd('x')}=180\\ \\Rightarrow\\ 2${gd('x')}=180\\ \\Rightarrow\\ ${gd('x')}=90`, rowY(ctx, 0), 22));
+    const eq2 = nr ? (S.eq2 = hline(ctx, `2${gd('x')}=180\\ \\Rightarrow\\ ${gd('x')}=90`, rowY(ctx, 1), 22)) : null;
     await ctx.play(LaggedStart([sq[0].show(), sq[1].show()], { lagRatio: 0.4 }));
     await ctx.play(Write(eq, { runTime: 1.6 }));
+    if (eq2) await ctx.play(Write(eq2, { runTime: 1.2 }));
   });
 
   // ================================================================== 6 cross
@@ -314,7 +321,7 @@
   const FIG = { fanLen: 3.5, box: [-3.9, 0.45, 3.9, 5.35] };
   const whyRows = () => [
     { id: 'r1', s: '\\mathit{OA},\\mathit{OB}\\text{ opposite; }\\mathit{OC},\\mathit{OD}\\text{ opposite}', r: 'Two lines cross at O' },
-    { id: 'r2', s: `\\text{Linear pairs: }${gd('\\angle1')}${pk('\\angle2')},\\ ${pk('\\angle2')}${gd('\\angle3')}`, r: 'Definition of linear pair' },
+    { id: 'r2', s: `${gd('\\angle1')}\\text{ and }${pk('\\angle2')}\\text{; }${pk('\\angle2')}\\text{ and }${gd('\\angle3')}\\text{ are linear pairs}`, r: 'Definition of linear pair' },
     { id: 'r3', s: `${gd('\\angle1')},\\ ${gd('\\angle3')}\\text{ supplement }${pk('\\angle2')}`, r: 'Linear pairs are supplementary' },
     { id: 'r4', s: `${gd('\\measuredangle1')}=${gd('\\measuredangle3')}`, r: 'Supplements of the same angle are equal' },
   ];
@@ -325,9 +332,9 @@
       { id: 'A', deg: PG.h.A, name: '\\mathit{A}', at: 3.2 }, { id: 'B', deg: PG.h.A + 180, opposite: 'A', name: '\\mathit{B}', at: 3.2 },
       { id: 'D', deg: PG.h.D, name: '\\mathit{D}', at: 3.2 }, { id: 'C', deg: PG.h.D + 180, opposite: 'D', name: '\\mathit{C}', at: 3.2 }] });
     const arcs = [
-      fan.arc('A', 'D', { color: K.gold, labelColor: K.gold, rpx: 44, label: '1' }),
-      fan.arc('D', 'B', { color: K.pink, labelColor: K.pink, rpx: 44, label: '2' }),
-      fan.arc('B', 'C', { color: K.gold, labelColor: K.gold, rpx: 44, label: '3' }),
+      fan.arc('A', 'D', { color: K.gold, labelColor: K.gold, rpx: 36, label: '1' }),
+      fan.arc('D', 'B', { color: K.pink, labelColor: K.pink, rpx: 36, label: '2' }),
+      fan.arc('B', 'C', { color: K.gold, labelColor: K.gold, rpx: 36, label: '3' }),
     ];
     return { fan, arcs };
   }
@@ -348,7 +355,9 @@
       { id: 'comp', text: 'Complements of one angle are equal' },
       { id: 'subst', text: 'Substitution' },
     ]));
-    const extra = ctx.narrow ? { top: Math.ceil(40 * ui) } : {};
+    const thmS = 'If two angles are vertical angles, then they are equal.';
+    const thmH = ctx.narrow ? W.measure(thmS, { size: 15 * ui, width: stageW(ctx) }).h : 0;
+    const extra = ctx.narrow ? { top: Math.ceil(thmH + 36 * ui) } : {};
     ctx.frameNow(FIG.box, { insets: merge(p.inset(), w.inset(), extra), pad: padOf(ctx) });
     const { fan, arcs } = (S.pfig = buildProofFigure(ctx));
     p.blank('r4', 'r');
@@ -363,7 +372,7 @@
     await ctx.play(w.reveal('supp'));
     await ctx.play(AnimGroup([p.fill('r4', 'r', 'Supplements of the same angle are equal'), arcs[1].flash()]));
     const box = p.rowBox('r4');
-    const fin = (S.thm = T('If two angles are vertical angles, then they are equal.', ctx.narrow ? [centerX(ctx), box.y + box.h + 28 * ui] : [box.x, box.y + box.h + 30 * ui],
+    const fin = (S.thm = T(thmS, ctx.narrow ? [centerX(ctx), box.y + box.h + 28 * ui] : [box.x, box.y + box.h + 30 * ui],
       { size: ctx.narrow ? 15 : 17, align: ctx.narrow ? 'center' : 'left', width: Math.max(160, ctx.narrow ? stageW(ctx) : Math.min(500, 0.5 * ctx.size.w)) }));
     await ctx.play(Write(fin, { runTime: 1.4 }));
   });
@@ -371,7 +380,7 @@
   // ================================================================== 8 confess
   const GH = { y: -3.3, xs: [-2.4, 0, 2.4], r: 0.62, main: [0, 0.7], half: 3.1 };
   beat('confess', {
-    learn: 'I have to confess: your three drags proved nothing. They showed three crossings out of infinitely many.',
+    learn: 'I have to confess: I said “every time” after only three crossings. Three drags prove nothing about the infinitely many others.',
     teach: 'Three crossings, or all of them?',
     ask: 'Why is the argument better evidence than the drags?',
     answer: 'Dragging checks only the positions tried; the argument works for any size of ∠2, so for every pair of crossing lines.',
@@ -433,7 +442,7 @@
     const s1 = T(ST1, [centerX(ctx), top + h1 / 2], { size, width });
     const s2 = T(ST2, [centerX(ctx), top + h1 + 12 * ui + h2 / 2], { size, width, color: K.text });
     const w = (S.opts = options(ctx, [{ id: 'true', text: 'True' }, { id: 'false', text: 'False' }]));
-    ctx.frameNow(RB, { insets: merge(w.inset(), { top: Math.ceil(h1 + h2 + 30 * ui) }), pad: padOf(ctx) });
+    ctx.frameNow(RB, { insets: merge(w.inset(), { top: Math.ceil(h1 + h2 + 30 * ui + (narrow ? 60 * ui : 0)) }), pad: padOf(ctx) });
     await ctx.play(Write(s1, { runTime: 1.6 }));
     await ctx.play(Write(s2, { runTime: 1.6 }));
     await ctx.play(w.show());
@@ -446,10 +455,14 @@
     const ramp = L(R.foot, R.eaveL, 2.5);
     const house = Poly([[R.eaveL[0], 0], R.eaveL, R.ridge, R.eaveR, [R.eaveR[0], 0]], { stroke: K.text, width: 2, z: 6 });
     const a23 = AN.arc(sc, R.foot, [1, 0], R.eaveL, { color: K.gold, labelColor: K.gold, rpx: 44, label: '23^{\\circ}' });
-    const a157 = AN.arc(sc, R.ridge, R.eaveL, R.eaveR, { color: K.pink, labelColor: K.pink, rpx: 34, label: '157^{\\circ}' });
+    const a157 = AN.arc(sc, R.ridge, R.eaveL, R.eaveR, { color: K.pink, labelColor: K.pink, rpx: narrow ? 20 : 34, label: narrow ? '' : '157^{\\circ}' });
     S.ramp = [ground, ramp, house, a23, a157];
-    const sum = new Label(`${gd('23^{\\circ}')}+${pk('157^{\\circ}')}=180^{\\circ}`, { at: [2.4, 3.15], size: narrow ? 19 : 22, z: 30 });
-    const none = Text('no common side', { at: [2.4, 2.45], size: narrow ? 15 : 17, color: K.muted, z: 30 });
+    const sum = new Label(`${gd('23^{\\circ}')}+${pk('157^{\\circ}')}=180^{\\circ}`, narrow
+      ? { space: 'hud', at: [centerX(ctx), top + h1 + h2 + 24 * ui], size: 19, z: 30 }
+      : { at: [2.4, 3.15], size: 22, z: 30 });
+    const none = Text('no common side', narrow
+      ? { space: 'hud', at: [centerX(ctx), top + h1 + h2 + 52 * ui], size: 15, color: K.muted, z: 30 }
+      : { at: [2.4, 2.45], size: 17, color: K.muted, z: 30 });
     await ctx.play(LaggedStart([Create(ground, { runTime: 0.8 }), Create(ramp, { runTime: 1 }), Create(house, { runTime: 1.2 })], { lagRatio: 0.35 }));
     await ctx.play(LaggedStart([a23.show(), a157.show()], { lagRatio: 0.5 }));
     await ctx.play(Write(sum, { runTime: 1.1 }));
@@ -560,7 +573,8 @@
     helper.style.dash = '6 5';
     const sq1 = AN.arc(sc, PG.O, dirD, dirP, { right: true, color: K.text, rpx: 30, label: '' });
     const sq2 = AN.arc(sc, PG.O, dirP, dirC, { right: true, color: K.text, rpx: 30, label: '' });
-    const f = (S.tworF = new Label('2\\angle R=2\\times90^{\\circ}=180^{\\circ}', { at: [0, 5.75], size: ctx.narrow ? 20 : 24, z: 30 }));
+    const ft = '2\\angle R=2\\times90^{\\circ}=180^{\\circ}';
+    const f = (S.tworF = new Label(ft, { at: [0, ctx.narrow ? 5.9 : 5.75], size: ctx.narrow ? fitTex(ft, ctx, 18, (2 * pageHW(ctx) - 1.2) * sc.cam.s) : 24, z: 30 }));
     S.tworMobs = [aD, aC, helper, sq1, sq2, f];
     await ctx.play(LaggedStart([aD.show(), aC.show()], { lagRatio: 0.5 }));
     await ctx.play(Create(helper, { runTime: 0.7 }));
