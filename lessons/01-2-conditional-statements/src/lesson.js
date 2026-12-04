@@ -304,7 +304,7 @@
 
   // 8 ------------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: many if-then statements hide. “All leap years have 366 days” means: if a year is a leap year, then it has 366 days.',
+    learn: 'Many if-then statements hide. “All leap years have 366 days” means: if a year is a leap year, then it has 366 days.',
     teach: 'Three sentences with no “if”.',
     ask: 'Rewrite “Koala bears eat nothing but eucalyptus leaves” as an if-then.',
     answer: 'If an animal is a koala bear, then it eats only eucalyptus leaves.',

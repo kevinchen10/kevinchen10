@@ -408,7 +408,7 @@
 
   // 10 -----------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: proofs rarely come this tidy. Remember the opening quote? Lewis Carroll scrambled it on purpose.',
+    learn: 'Real proofs rarely come this tidy. Remember the opening quote? Lewis Carroll scrambled it on purpose.',
     teach: 'A scrambled proof.',
     ask: 'Why is this proof hard to follow?',
     answer: 'Its sentences are not in if-then form and not in order.',

@@ -59,7 +59,7 @@ once the lesson moves on, so your first real beat starts on a black stage and sh
 ## 4. Shape of the lesson
 
 Quote beat, then: the everyday hook; a guess before every reveal (the learner's yellow guess stays on screen next to the blue truth);
-intuition before the formal word (the name appears after the picture); one "I have to confess" beat (measuring is not proving, or the limit of what was shown);
+intuition before the formal word (the name appears after the picture); one "I have to confess" beat only where the lesson takes back something it drew, said or skipped earlier (a drawing that cheated, a case left out, measuring is not proving); a point that is only new or surprising is stated plainly, and never invent a personal admission ("it fooled me at first");
 a "your turn" problem whose tempting wrong answer gets its own explanation; the hook resolved at the end; a one-line teaser for the next lesson.
 No chapter cards, no section titles inside the lesson. Use the book-derived scene and numbers you were given; if a lesson would need a generic placeholder, say so in your report.
 

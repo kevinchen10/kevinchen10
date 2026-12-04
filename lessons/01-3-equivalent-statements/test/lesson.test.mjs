@@ -265,7 +265,7 @@ test('four: the four statements in letters, bracketed in two pairs', async () =>
 test('confess: the Dormouse\'s converse holds', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await reach(page, 'confess');
-  assert.match(await text(page, '#caption'), /^I have to confess/);
+  assert.match(await text(page, '#caption'), /^For the Dormouse, though, the converse does hold/);
   await ctx.close();
 });
 

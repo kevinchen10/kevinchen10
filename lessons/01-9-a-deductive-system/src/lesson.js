@@ -617,7 +617,7 @@
 
   // 11 -----------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: postulates are never proved. We agree to them, like a game’s rules. Change one, and you get a different game.',
+    learn: 'Postulates are never proved. We agree to them, like a game’s rules. Change one, and you get a different game.',
     teach: 'Postulates are agreed, and can change.',
     ask: 'What happens to the theorems if a postulate changes?',
     answer: 'They can change too: a different set of postulates builds a different system.',

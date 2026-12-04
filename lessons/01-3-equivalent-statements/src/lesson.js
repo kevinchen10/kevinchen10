@@ -458,7 +458,7 @@
 
   // 11 -----------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: for the Dormouse the converse holds, since he sleeps whenever he breathes. It can be true; it isn’t promised.',
+    learn: 'For the Dormouse, though, the converse does hold: he sleeps whenever he breathes. A converse can be true; it just isn’t promised.',
     teach: 'The Dormouse’s own circles.',
     ask: 'Why is “if I breathe, I sleep” true for the Dormouse?',
     answer: 'He sleeps all the time, so whenever he breathes he is asleep. That is a fact about him, not something that follows from the original statement.',

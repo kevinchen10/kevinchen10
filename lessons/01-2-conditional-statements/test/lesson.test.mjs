@@ -278,7 +278,7 @@ test('confess: leap years, ghosts and koala bears, and the first becomes an if-t
   assert.match(l, /Koala bears eat nothing but eucalyptus leaves\./);
   assert.match(l, /If a year is a leap year, then it has 366 days\./);
   assert.doesNotMatch(l, /All leap years have 366 days\./);
-  assert.match(await text(page, '#caption'), /^I have to confess/);
+  assert.match(await text(page, '#caption'), /^Many if-then statements hide/);
   await ctx.close();
 });
 

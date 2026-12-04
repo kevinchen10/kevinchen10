@@ -441,7 +441,7 @@
 
   // 9 ------------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: “invalid” doesn’t mean Mr. Black is innocent. He might be guilty. This evidence just can’t prove it.',
+    learn: '“Invalid” doesn’t mean Mr. Black is innocent. He might be guilty. This evidence just can’t prove it.',
     teach: 'Invalid is not the same as false.',
     ask: 'If an argument is invalid, is its conclusion false?',
     answer: 'Not necessarily. Invalid means the conclusion doesn’t follow from the premises; it may still happen to be true.',

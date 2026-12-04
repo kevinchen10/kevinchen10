@@ -156,7 +156,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **9. `confess`** · CONFESSION
 - Screen: card `c5` returns. Above it the story's claim draws as an arrow, "bitten → got candy"; under it the card's claim, "got candy → bitten". The lower arrow's head swings round so the two arrows visibly point opposite ways.
-- Learn: "I have to confess: the candy card fooled me at first. The story says the bitten got candy. It never says only the bitten did."
+- Learn: "Why isn't the candy card certain? The story says the bitten got candy. It never says only the bitten did."
 - Teach: "The story's arrow and the card's arrow."
 - Ask: Could Mother have sent candy to someone Muggs never bit?
 - Answer: Nothing in the story rules it out, so the card is not certain. Turning a statement around like this is a trap that a later lesson names (the converse).
@@ -283,7 +283,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **8. `confess`** · CONFESSION
 - Screen: three plain sentences write on, one per line, none with "if": "All leap years have 366 days." "No ghost has a shadow." "Koala bears eat nothing but eucalyptus leaves." The first one re-flows into "If a year is a leap year, then it has 366 days." with its halves teal and gold.
-- Learn: "I have to confess: most if-then statements hide. 'All leap years have 366 days' means: if a year is a leap year, then it has 366 days."
+- Learn: "Many if-then statements hide. 'All leap years have 366 days' means: if a year is a leap year, then it has 366 days."
 - Teach: "Three sentences with no 'if'."
 - Ask: Rewrite "Koala bears eat nothing but eucalyptus leaves" as an if-then.
 - Answer: If an animal is a koala bear, then it eats only eucalyptus leaves.
@@ -448,7 +448,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **11. `confess`** · CONFESSION
 - Screen: the Dormouse snores (small "z" strokes rise). In the right-hand diagram the two circles slide together until they coincide: for him, sleeping and breathing are the same set of moments.
-- Learn: "I have to confess: for the Dormouse, the converse holds: he sleeps whenever he breathes. A converse can be true; it isn't promised."
+- Learn: "For the Dormouse, though, the converse does hold: he sleeps whenever he breathes. A converse can be true; it just isn't promised."
 - Teach: "The Dormouse's own circles."
 - Ask: Why is "if I breathe, I sleep" true for the Dormouse?
 - Answer: He sleeps all the time, so whenever he breathes he is asleep. That is a fact about him, not something that follows from the original statement.
@@ -717,7 +717,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **9. `confess`** · CONFESSION
 - Screen: back to Mr. Black's two ghost tokens; the one inside "guilty" brightens.
-- Learn: "I have to confess: 'invalid' doesn't mean Mr. Black is innocent. He might be guilty. It means this evidence can't prove it."
+- Learn: "'Invalid' doesn't mean Mr. Black is innocent. He might be guilty. This evidence just can't prove it."
 - Teach: "Invalid is not the same as false."
 - Ask: If an argument is invalid, is its conclusion false?
 - Answer: Not necessarily. Invalid means the conclusion doesn't follow from the premises; it may still happen to be true.
@@ -1027,7 +1027,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **10. `confess`** · CONFESSION
 - Screen: three sentences write on, deliberately out of order and not as if-thens: "Babies are illogical." / "Nobody is despised who can manage a crocodile." / "Illogical persons are despised." Theorem above: "Babies cannot manage crocodiles." A baby and a crocodile draw on.
-- Learn: "I have to confess: proofs rarely arrive this tidy. Lewis Carroll wrote this one scrambled, and not as if-thens, on purpose."
+- Learn: "Real proofs rarely arrive this tidy. Lewis Carroll wrote this one scrambled, and not as if-thens, on purpose."
 - Teach: "A scrambled proof."
 - Ask: Why is this proof hard to follow?
 - Answer: Its sentences are not in if-then form and not in order.
@@ -1162,7 +1162,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **9. `confess`** · CONFESSION
 - Screen: the suppose-chain from `suppose` returns, its periwinkle first line glowing, then struck out.
-- Learn: "I have to confess: indirect proof once felt like cheating. Assume what you don't believe? If it leads to the impossible, it's false."
+- Learn: "Supposing the opposite can feel like cheating: why assume what you don't believe? Because if it leads to the impossible, it's false."
 - Teach: "Why supposing the opposite is fair."
 - Ask: Why is it fair to assume something we believe is false?
 - Answer: We only assume it to show it leads to a contradiction; that proves it false, which proves the conclusion.
@@ -1328,7 +1328,7 @@ Beat format: **number. `id`** · kind · marker. *Screen* says what is on the st
 
 **11. `confess`** · CONFESSION
 - Screen: the building from `system`; the teal postulate blocks lift slightly and one is swapped for a different teal block; the gold theorems above it rearrange.
-- Learn: "I have to confess: postulates are never proved. We agree to them, like a game's rules. Change one, and you get a different game."
+- Learn: "Postulates are never proved. We agree to them, like a game's rules. Change one, and you get a different game."
 - Teach: "Postulates are agreed, and can change."
 - Ask: What happens to the theorems if a postulate changes?
 - Answer: They can change too: a different set of postulates builds a different system.

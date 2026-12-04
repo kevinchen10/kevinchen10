@@ -302,7 +302,7 @@ test('the confession: invalid does not mean innocent, and the guilty place brigh
   assert.ok(fills.some((f) => /ffffff|255, 255, 255/.test(f)), 'a solid white dot brightens the guilty place');
   assert.ok(!fills.some((f) => /58c4dd|88, 196, 221/.test(f)), 'blue is not used as a fill here: it would read as the answer');
   const cap = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn);
-  assert.match(cap, /I have to confess/);
+  assert.match(cap, /^“Invalid” doesn’t mean Mr. Black is innocent/);
   await ctx.close();
 });
 
