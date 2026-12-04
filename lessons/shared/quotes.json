@@ -156,8 +156,8 @@
     "who": "Galileo Galilei (1564–1642)",
     "source": "Two New Sciences, Fourth Day, Proposition 8, 1638 (trans. H. Crew and A. de Salvio, 1914)",
     "attributed": false,
-    "ask": "Galileo’s two elevations, 45° plus a bit and 45° minus a bit: what do they add up to? Which elevation lands as far as the ramp’s 23°?",
-    "answer": "They add to 90°, so they are complementary. A shot at 67°, the complement of 23°, lands just as far (amplitude means the distance along the ground, ignoring air)."
+    "ask": "Galileo’s two elevations, 45° plus a bit and 45° minus a bit: what do they always add up to? Which elevation lands as far as a shot at 40°?",
+    "answer": "90°, since (45 + d) + (45 − d) = 90. A shot at 50° lands as far as one at 40° (amplitude is the distance along the ground, ignoring air). This lesson gives such pairs a name."
   },
   "03-5-linear-pairs-and-vertical-angles": {
     "text": "This theorem, that when two straight lines cut one another the vertical and opposite angles are equal, was first discovered, as Eudemus says, by Thales…",
