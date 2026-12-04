@@ -280,3 +280,53 @@ A statement's truth lamp: true = white filled disc "true"; false = grey hollow r
 ### Checker helper (check.mjs)
 `h.dragSel(fromSel, toSel)` presses at the center of the first element matching `fromSel`, moves in 8 steps to the center of the first match of `toSel`, releases; throws `no element <sel>`.
 Hit elements carry `data-opt`, `data-card`, `data-bin`, `data-tag`, `data-pt`, `data-row`, `data-region`, `data-part`, `data-link`, `data-ruler`, `data-track`, `data-marker`; use them with `h.clickSel` and `h.dragSel`.
+
+## 11. Widget APIs added for Chapter 3
+
+### AN (src/angles.js, loaded after NL)
+
+Angles are degrees; a heading is counterclockwise from +x in world units (y up). A numbering is `{ base, dir }`: coordinate c lies at heading
+`base + dir * c`. Sizes are CSS px × `scene.uiScale`. Colors: idle `#888888`, the learner's guess `#FFFF00`, revealed truth `#58C4DD`, the check mark via
+`W.mark`, a cross only with `markWrong`; every other color is the lesson's. Every method that returns an Anim ends in its final state at once when
+`scene.instant` is true. Every tappable or draggable element has role `button` or `slider`, `tabindex`, an `aria-label`, and loses them on `lock()`.
+
+Pure helpers (also `require('./angles.js')` in Node): `AN.polar(at, r, deg)`, `AN.norm(deg)` ([0, 360)), `AN.gap(h1, h2)` ([0, 180]),
+`AN.coord({ base, dir }, heading)` ([0, 360)), `AN.heading({ base, dir }, c)` (`base + dir * c`, not wrapped), `AN.between(a, b, c)` (strictly, either way round),
+`AN.halfRotation(headings)` (`{ base, coords }` or `null` when the widest gap is under 180), `AN.dms(deg, { seconds })` (`"9°30′"`, `"0°6′0″"`).
+
+`AN.arc(scene, v, p, q, opts)` returns a mob (it owns its label and wedge): an angle mark at `v` from the direction of `p` to the direction of `q`
+(points or functions, followed live).
+- opts: `dir` ('short' | 'ccw' | 'cw'; a straight angle needs ccw or cw), `rpx` (34; 46, 58 for nested marks), `color`, `width` (2.5), `fill` (0..1), `z` (12),
+  `right` ('auto': within 0.25° of 90 the arc becomes a square drawn along the two sides; true; false),
+  `label` (KaTeX | `'measure'` | `(m) => KaTeX` | `''`), `labelColor`, `labelGap` (14), `size` (18).
+- `deg()`, `show()`, `hide()`, `flash()` (Anims), `set(opts)` (options, or any mob style such as `{ stroke }`, so `W.choice` can color it), `mid(t = 1)` (world point on the bisector), `region(pad)`.
+
+`AN.fan(scene, { at, name, nameDeg, len, numbering, rays: [{ id, deg | coord, len, name, at, dot, color, width, arrow, dash, opposite }] })`:
+- `ray(id)` → `{ id, deg(), coord(), tip(), point(t), mobs }`; `show({ ids, lag })`, `hide()`, `add(ray)`, `remove(id)` (Anims);
+  `turn(id, deg, { by, runTime })` (the shortest way, or `by` degrees), `turnTo(id, { coord })` (Anims); `set(id, deg)` (instant);
+  `angle(a, b)`, `coordOf(id)`, `arc(a, b, opts)` (an `AN.arc` that follows the rays), `region(pad)`, `numbering`, `at`, `mobs`.
+- `sector(a, b, { r, dir })` → an invisible wedge, `hit: 'all'`, `data-sector="a-b"`: pass it to `W.choice` as an item's `hit` (the item's `mob` is the arc).
+  `sectorPoint(a, b, t = 0.5)` → the world point to tap in a walkthrough.
+- `drag(id, { range | coords, snap, onRelease, label })` → explore widget. Press on the ray (30 px band) or on its 26 px tip handle (`data-ray="<id>"`, role slider,
+  `aria-valuenow` = the coordinate). The ray points at the pointer's heading; `range` clamps to the angularly nearer end and never wraps; values below 0 are allowed.
+  `on(fn)` fires `{ id, deg, coord }` on every move; `onRelease` once per release and per key press. Arrow keys step by `snap` (Shift: 5 ×). A ray with `opposite` takes its partner along.
+
+`AN.protractor(scene, { at | fan, r, kind, base, dir, ticks, spokes, color, numColor, size, id, z })`: a numbered half or full rotation. With `fan`, the protractor
+shares the fan's `numbering`, so turning it changes the fan's coordinates, never its rays. `state()`, `set()`, `coord(heading)`, `heading(c)`, `point(c, t)`,
+`show()`, `hide()`, `turn(dDeg)`, `flip()` (c becomes 180 − c), `moveTo({ at, base, dir })` (Anims), `readout(fan, ids, { color })` (a group of live teal
+coordinates, hidden while a ray lies outside a half protractor; `values()`, `show()`, `hide()`), `rotate({ snap, bounds, onRelease })` (explore widget, drag the band,
+`data-prot="<id>"`), `marker(opts)` (an `AN.rayGuess` bound to it), `region(pad)`, `on(fn)`. 1° ticks are drawn only while 1° spans 4 px on screen.
+
+`AN.rayGuess(scene, { at, base, dir, range, snap, start, r, hit, readout, fmt, arc, id, label })`: a guess widget (`draft` is the snapped value; `ctx.ask(w, { default })`).
+A tap or drag in the sector (`data-track="<id>"`) sets the ray; the tip handle is `data-marker="<id>"`. `reveal(truth | [lo, hi], { tol, markWrong, open, label })` (Anim),
+`judge()`, `region(pad)`. Walkthroughs tap `AN.polar(at, 0.8 * r, heading)`.
+
+### Shared-code behavior added with Chapter 3
+
+- `LG.chain(scene, nodes, { insets })` and `W.options(scene, items, { insets })`: `insets: { top, bottom, left, right }` keeps extra px free on top of the scene's own
+  (they read the free area when they are built, so say it here instead of changing `scene.baseInsets`).
+- `ctx.frame()` / `scene.frame()` also expose `anim.target` (the camera values it will end at), and move the camera at once while the scene replays instantly.
+- `chain.collapse()` removes every arrow that touched the collapsed nodes; `chain.order()` survives taps during a slide, and its loose statements always fit
+  where the chain fits (they start under the nodes already placed when there is no room below the chain).
+- `LG.ifThen` keeps dropped words in place while they fade out, and leaves the case of symbols alone (`a → b`, `not b`).
+- `LG.euler(...).mobs` holds no null entries. `NL.line` arrowheads point outward when `dir: -1`; `line.ruler()` redraws while it is dragged.

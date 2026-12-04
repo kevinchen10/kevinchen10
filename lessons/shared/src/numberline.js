@@ -103,7 +103,8 @@
     }
     const heads = [];
     if (!isRuler && o.arrows !== false) {
-      heads.push(reg(W.chevron(() => [v.lx1, y], [1, 0], { stroke: '#ffffff', width: 2, z })), reg(W.chevron(() => [v.lx0, y], [-1, 0], { stroke: '#ffffff', width: 2, z })));
+      // the heads sit at the line's two ends and point outward, whichever way the numbers run (dir: -1 puts c0 on the right)
+      heads.push(reg(W.chevron(() => [Math.max(v.lx0, v.lx1), y], [1, 0], { stroke: '#ffffff', width: 2, z })), reg(W.chevron(() => [Math.min(v.lx0, v.lx1), y], [-1, 0], { stroke: '#ffffff', width: 2, z })));
     }
 
     // ---- ticks and numbers
@@ -336,7 +337,7 @@
         return r;
       };
       const aria = () => { bandMob.el.setAttribute('aria-valuenow', NL.fmt(v.at)); };
-      const moved = () => { aria(); fireMove(); const s = state(); for (const f of w.listeners) f(s); if (w.onChange) w.onChange(w.draft); };
+      const moved = () => { aria(); fireMove(); const s = state(); for (const f of w.listeners) f(s); if (w.onChange) w.onChange(w.draft); scene.requestRender(); };
       let p0 = 0, a0 = 0;
       W.draggable(bandMob.el, {
         start: (e) => { p0 = scene.cam.toWorld(W.local(scene, e))[0]; a0 = v.at; },

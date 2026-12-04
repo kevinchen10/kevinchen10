@@ -21,7 +21,8 @@
     const el = document.createElement('div');
     el.className = 'lbl text';
     el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
-    el.textContent = s;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
     (document.getElementById('labels') || document.body).appendChild(el);
     const h = el.getBoundingClientRect().height;
     el.remove();

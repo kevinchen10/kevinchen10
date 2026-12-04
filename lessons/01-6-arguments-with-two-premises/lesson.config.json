@@ -1,13 +1,5 @@
 {
   "title": "Arguments with Two Premises",
   "scripts": ["src/figures.js", "src/lesson.js"],
-  "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] },
-  "quote": {
-    "text": "The invention of the form of syllogisms is one of the most beautiful of the human mind, and even one of the most considerable.",
-    "who": "Gottfried Wilhelm Leibniz (1646–1716)",
-    "source": "New Essays on Human Understanding, Book IV, ch. 17 (written 1704), in English translation",
-    "attributed": true,
-    "ask": "Leibniz calls the syllogism beautiful. Where did the Tiger-Lily’s argument use its form?",
-    "answer": "Two if-thens share a middle phrase, “the flowers are asleep”, and the pair gives a third: if the bed is too soft, the flowers don’t talk."
-  }
+  "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] }
 }

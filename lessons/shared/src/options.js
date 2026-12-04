@@ -6,7 +6,8 @@
 //     items  [{ id, text, tex? }]   text <= 70 characters (plain, or KaTeX when tex is true)
 //     opts   { layout: 'auto'|'row'|'column' (auto: row when every box fits on one line and the stage is >= 700 px wide),
 //              place: 'bottom'|'top' (bottom = just above the subtitle band), size (font px, 17; 15 narrow),
-//              maxBox (px, 300; never more than the stage width minus 68 px, so the mark fits beside a box), markWrong (false) }
+//              maxBox (px, 300; never more than the stage width minus 68 px, so the mark fits beside a box), markWrong (false),
+//              insets: { top, bottom, left, right } extra px kept free on top of the scene's own (the free area is read when the widget is built) }
 //     returns the W.choice widget plus
 //       show() Anim | reveal(rightId) Anim | hide() Anim | judge() 'right'|'wrong'|undefined (after reveal)
 //       rect(id) -> { x, y, w, h } hud px | inset() -> { bottom } or { top } (px band, for ctx.frame insets)
@@ -38,8 +39,11 @@
   W.COLORS.TRUTH = TRUTH;
 
   // the stage minus the edge zones, in px
-  const area = (scene) => {
-    const ins = scene.baseInsets;
+  // `extra` ({ top, bottom, left, right } px) keeps more of the stage free, on top of the scene's own insets: the area is read
+  // when a widget is built, so a beat that needs room (a theorem line above a chain) says so here instead of changing the scene.
+  const area = (scene, extra) => {
+    const e = extra || {}, b = scene.baseInsets;
+    const ins = { left: b.left + (e.left || 0), right: b.right + (e.right || 0), top: b.top + (e.top || 0), bottom: b.bottom + (e.bottom || 0) };
     return { left: ins.left, right: scene.size.w - ins.right, top: ins.top, bottom: scene.size.h - ins.bottom, cx: (ins.left + scene.size.w - ins.right) / 2, w: scene.size.w - ins.left - ins.right - 24 };
   };
   const textLabel = (content, tex, o) => (tex ? new Label(content, o) : Text(content, o));
@@ -56,7 +60,7 @@
     for (const it of items) if (String(it.text).length > 70) throw new Error(`W.options: text of "${it.id}" is ${it.text.length} characters (max 70)`);
     const ui = scene.uiScale || 1, narrow = scene.size.w < 700;
     const fontPx = opts.size ?? (narrow ? 15 : 17), size = fontPx * ui;
-    const padX = 12 * ui, padY = 8 * ui, gap = 10 * ui, A = area(scene);
+    const padX = 12 * ui, padY = 8 * ui, gap = 10 * ui, A = area(scene, opts.insets);
     // a box never gets wider than the stage minus 34 px on each side, so the check or cross always fits beside it
     const maxBox = Math.min((opts.maxBox ?? 300) * ui, A.w - 68 * ui);
     const dims = items.map((it) => {

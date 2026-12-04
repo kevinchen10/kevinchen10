@@ -48,12 +48,12 @@
     "answer": "The form of each argument. “Guilty → color-blind; Mr. Black is color-blind; so he is guilty” has an invalid form, while “Miss White is not color-blind, so she is not guilty” is valid."
   },
   "01-6-arguments-with-two-premises": {
-    "text": "A syllogism is discourse in which, certain things being stated, something other than what is stated follows of necessity from their being so.",
-    "who": "Aristotle (384–322 BC)",
-    "source": "Prior Analytics, Book I, ch. 1 (trans. A. J. Jenkinson)",
+    "text": "The long chains of simple and easy reasonings by means of which geometers are accustomed to reach the conclusions of their most difficult demonstrations…",
+    "who": "René Descartes (1596–1650)",
+    "source": "Discourse on the Method, Part II, 1637 (trans. John Veitch)",
     "attributed": false,
-    "ask": "In the Tiger-Lily's argument, what are the “things stated”, and what is the “something other” that follows?",
-    "answer": "The two premises: a soft bed puts flowers to sleep, and sleeping flowers don't talk. The new statement that must follow: if the bed is too soft, the flowers don't talk."
+    "ask": "Descartes says geometers reach hard conclusions through long chains of simple steps. In the Tiger-Lily's argument, what are the two links, and what do you get by joining them?",
+    "answer": "The links are “if the bed is too soft, the flowers sleep” and “if the flowers sleep, they don't talk”. They share “the flowers sleep”, so joining them gives “if the bed is too soft, the flowers don't talk”. More links make a longer chain."
   },
   "01-7-direct-proof": {
     "text": "Babies are illogical; Nobody is despised who can manage a crocodile; Illogical persons are despised.",
@@ -112,11 +112,11 @@
     "answer": "If B is between A and C, then AB + BC = AC. A point off the line makes a bent path, and the straight path is the shortest, so AB + BC is more than AC."
   },
   "02-5-line-segments": {
-    "text": "That which is in locomotion must arrive at the half-way stage before it arrives at the goal.",
-    "who": "Zeno of Elea (c. 490–c. 430 BC), as reported by Aristotle",
-    "source": "Aristotle, Physics, Book VI, ch. 9 (trans. R. P. Hardie and R. K. Gaye)",
-    "attributed": true,
-    "ask": "Zeno's runner must pass the half-way point of the track. How many midpoints does a segment have, and can you keep halving?",
+    "text": "There is no geometrician that does not believe space divisible ad infinitum.",
+    "who": "Blaise Pascal (1623–1662)",
+    "source": "“Of the Geometrical Spirit” (De l'esprit géométrique), c. 1658 (trans. O. W. Wight; Pascal, Minor Works, Harvard Classics vol. 48, 1910)",
+    "attributed": false,
+    "ask": "Pascal says every geometer believes space can be divided forever. How many midpoints does a segment have, and can you keep halving?",
     "answer": "Exactly one (the Midpoint Postulate). Each half is a segment with its own midpoint, so the halving never has to stop."
   },
   "02-6-polygons": {
@@ -124,7 +124,7 @@
     "who": "Euclid (fl. 300 BC)",
     "source": "Elements, Book I, Definition 19 (trans. T. L. Heath, 1908)",
     "attributed": false,
-    "ask": "Euclid named figures with 3 and 4 sides and lumped all the rest together. What do we call the rabbit-duck figure instead?",
+    "ask": "Euclid named figures with three and four sides and lumped the rest together. How could we name a figure with 33 sides?",
     "answer": "A 33-gon. We name a polygon by its number of sides n, so every polygon gets its own name."
   },
   "03-1-rays-and-angles": {
@@ -160,11 +160,19 @@
     "answer": "They add to 90°, so they are complementary. A shot at 67°, the complement of 23°, lands just as far (amplitude means the distance along the ground, ignoring air)."
   },
   "03-5-linear-pairs-and-vertical-angles": {
-    "text": "…when two straight lines cut one another, the vertical angles are equal. It was first discovered, as Eudemus says, by Thales…",
+    "text": "This theorem, that when two straight lines cut one another the vertical and opposite angles are equal, was first discovered, as Eudemus says, by Thales…",
     "who": "Proclus (412–485)",
     "source": "Commentary on the First Book of Euclid’s Elements, on Proposition I.15 (trans. Ivor Thomas, Greek Mathematical Works I, 1939)",
     "attributed": false,
     "ask": "Thales knew that vertical angles are equal; later it was proved. Which two facts from these lessons make the proof?",
     "answer": "Each vertical angle makes a linear pair with the angle between them, so both are supplements of that angle, and supplements of the same angle are equal."
+  },
+  "03-6-parallel-and-perpendicular-lines": {
+    "text": "Out of nothing I have created a strange new universe.",
+    "who": "János Bolyai (1802–1860)",
+    "source": "Letter to his father Farkas, Temesvár, 3 November 1823, on his geometry without Euclid's parallel postulate (English translation)",
+    "attributed": false,
+    "ask": "Bolyai's strange new universe began with Euclid's rule about parallels. On the cube, edges DL and KT never meet. What else must be true for them to be parallel?",
+    "answer": "They must lie in one plane, as DL and KT do in the front face. Edges that never meet and share no plane, such as DL and BR, are neither parallel nor perpendicular."
   }
 }

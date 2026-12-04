@@ -28,8 +28,8 @@ test('the lesson opens with the quote of a mathematician', async () => {
   await settle(page);
   await page.waitForTimeout(500);
   const seen = await stageText(page);
-  assert.match(seen, /half-way stage/);
-  assert.match(seen, /Zeno/);
+  assert.match(seen, /divisible ad infinitum/);
+  assert.match(seen, /Pascal/);
   await ctx.close();
 });
 

@@ -86,8 +86,8 @@ test('the lesson is named Arguments with Two Premises and starts with a mathemat
   assert.deepEqual(await page.evaluate(() => window.LESSON.beats.map((b) => b.id)), IDS);
   await page.waitForTimeout(6000);
   const t = await page.evaluate(() => document.body.innerText);
-  assert.match(t, /form of syllogisms/);
-  assert.match(t, /Leibniz/);
+  assert.match(t, /long chains of simple/);
+  assert.match(t, /Descartes/);
   await ctx.close();
 });
 

@@ -76,7 +76,7 @@
     },
     background: [
       'With the Ruler Postulate the midpoint of a segment from a to c has coordinate (a + c)/2, so its existence and uniqueness could be proved. This course assumes them instead, which is simpler at this stage. Dividing a segment into any number of equal parts is easy with straightedge and compass (a later construction), unlike trisecting an angle, which Pierre Wantzel proved impossible in 1837.',
-      'The net technique was developed by the Computer Technique Group in Tokyo (1966–1969), among the first computer artists. The opening quote is Zeno\'s paradox of the runner, who must reach the halfway point first, and then the halfway point of what remains, and so on.',
+      'The net technique was developed by the Computer Technique Group in Tokyo (1966–1969), among the first computer artists. The opening quote is Blaise Pascal, in his essay on the geometrical spirit, saying that every geometer takes space to be divisible without end: every segment has a midpoint, and so does each half.',
     ],
   };
   window.GUIDE_SUMMARY = summary;

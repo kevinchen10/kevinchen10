@@ -232,5 +232,47 @@
     await ctx.ask(w, { default: 'a' });
     await ctx.play(w.reveal('b'));
   });
+  beat('chain-collapse', async (ctx) => {
+    ctx.say('Collapse.', 'Watch.');
+    const ch = LG.chain(ctx.scene, [
+      { id: 'n1', text: 'The bed is too soft.', color: '#5cd0b3' }, { id: 'n2', text: 'The flowers are asleep.', color: '#f0ac5f' },
+      { id: 'n3', text: "They don't talk.", color: '#ee8fc6' }, { id: 'n4', text: 'The garden is quiet.', color: '#5cd0b3' },
+    ], { layout: 'column' });
+    window.__t = { ch };
+    await ctx.play(ch.show());
+    window.__before = ctx.scene.mobs.filter((m) => m.style.stroke === '#aaaaaa').length;
+    await ctx.play(ch.collapse('n2', 'n3', '[1|The flowers sleep], so [2|they do not talk]'));
+  });
+  beat('order-fit', async (ctx) => {
+    ctx.say('Put them in order.', 'Tap in order.');
+    const ch = LG.chain(ctx.scene, [
+      { id: 'n1', text: 'If you go to the airport, you see the cabs lined up.', color: '#5cd0b3' },
+      { id: 'n2', text: 'If you see the cabs lined up, you know a plane has landed.', color: '#f0ac5f' },
+      { id: 'n3', text: 'If a plane has landed, passengers are waiting for a ride.', color: '#ee8fc6' },
+      { id: 'n4', text: 'If passengers are waiting, the cabs are in demand today.', color: '#5cd0b3' },
+      { id: 'n5', text: 'If the cabs are in demand, the drivers earn more money.', color: '#f0ac5f' },
+      { id: 'n6', text: 'If the drivers earn more, they are happy to be at work.', color: '#ee8fc6' },
+    ]);
+    const w = ch.order({ scramble: ['n4', 'n1', 'n6', 'n3', 'n5', 'n2'] });
+    window.__t = { ch, w };
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'] });
+  });
+  beat('ifthen-drop', async (ctx) => {
+    ctx.say('A sentence.', 'Watch.');
+    const it = LG.ifThen(ctx.scene, { a: 'you live in the Ozarks', b: 'you live in the United States', notA: 'you do *not* live in the Ozarks', notB: 'you do *not* live in the United States' }, { at: [ctx.size.w / 2, 70] });
+    window.__t = { it };
+    await ctx.play(it.show());
+    await ctx.play(it.toSymbols());
+    await ctx.play(it.contrapositive());
+    await ctx.play(it.toWords());
+  });
+  beat('nl-reversed', async (ctx) => {
+    ctx.say('Reversed.', 'Watch.');
+    ctx.frameNow([-1, -3, 11, 3]);
+    const nl = NL.line(ctx.scene, { span: [0, 10], at: 10, unit: 1, dir: -1 });
+    window.__t = { nl };
+    await ctx.play(nl.show());
+  });
   window.LESSON = { title: 'Widgets Fixture', beats };
 })();

@@ -74,7 +74,7 @@
       'A middle term used in two senses is called the fallacy of equivocation. The cheetahs in the Captain Spaulding problem are a pun on "cheaters".',
       'Captain Spaulding is the explorer in the Marx Brothers’ film Animal Crackers (1930).',
       'The atlas fact in the confession (Whangamata is a Coromandel town in the Waikato region) is ours, not part of the original problem.',
-      'The opening quote is Leibniz writing about Aristotle’s syllogisms. The wording is a traditional English rendering of his French, so the quote is marked as attributed.',
+      'The opening quote is from Descartes’ Discourse on the Method (1637): geometers reach their hardest results through long chains of simple steps. Joining two conditionals that share a middle term is one link in such a chain.',
     ],
   };
   window.GUIDE_SUMMARY = summary;
