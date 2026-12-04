@@ -357,8 +357,7 @@
     ]));
     const thmS = 'If two angles are vertical angles, then they are equal.';
     const thmH = ctx.narrow ? W.measure(thmS, { size: 15 * ui, width: stageW(ctx) }).h : 0;
-    const extra = ctx.narrow ? { top: Math.ceil(thmH + 36 * ui) } : {};
-    ctx.frameNow(FIG.box, { insets: merge(p.inset(), w.inset(), extra), pad: padOf(ctx) });
+    ctx.frameNow(FIG.box, { insets: merge(p.inset(), w.inset()), pad: padOf(ctx) });
     const { fan, arcs } = (S.pfig = buildProofFigure(ctx));
     p.blank('r4', 'r');
     await ctx.play(fan.show());
@@ -372,7 +371,15 @@
     await ctx.play(w.reveal('supp'));
     await ctx.play(AnimGroup([p.fill('r4', 'r', 'Supplements of the same angle are equal'), arcs[1].flash()]));
     const box = p.rowBox('r4');
-    const fin = (S.thm = T(thmS, ctx.narrow ? [centerX(ctx), box.y + box.h + 28 * ui] : [box.x, box.y + box.h + 30 * ui],
+    // on a phone there is no room for the theorem beside the figure: the proof is complete, so the figure
+    // makes way and the theorem is written in its place, between the proof and the answer keys
+    let thmAt = [box.x, box.y + box.h + 30 * ui];
+    if (ctx.narrow) {
+      await ctx.play(AnimGroup([fan.hide(), ...arcs.map((a) => a.hide())]));
+      const top = box.y + box.h, bot = ctx.size.h - w.inset().bottom;
+      thmAt = [centerX(ctx), Math.max(top + 20 * ui, (top + bot) / 2 - thmH / 2)];
+    }
+    const fin = (S.thm = T(thmS, thmAt,
       { size: ctx.narrow ? 15 : 17, align: ctx.narrow ? 'center' : 'left', width: Math.max(160, ctx.narrow ? stageW(ctx) : Math.min(500, 0.5 * ctx.size.w)) }));
     await ctx.play(Write(fin, { runTime: 1.4 }));
   });
