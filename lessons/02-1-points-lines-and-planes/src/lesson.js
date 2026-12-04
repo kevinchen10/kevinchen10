@@ -69,9 +69,9 @@
   });
 
   beat('how', {
-    learn: 'Some of these lines run dead straight for kilometres. With no machines, how could anyone keep a line that straight for so long?',
+    learn: 'Some of these lines run dead straight for kilometers. With no machines, how could anyone keep a line that straight for so long?',
     teach: 'How were the lines kept straight?',
-    ask: 'How would you mark out a straight line a kilometre long, with no machines?',
+    ask: 'How would you mark out a straight line a kilometer long, with no machines?',
     answer: 'Let students suggest ideas. The lesson tries one likely way: a string pulled tight between posts.',
   }, async (ctx) => {
     ctx.say();
@@ -80,7 +80,7 @@
   });
 
   // ================================================================== 3. a post, a string, and how many posts
-  const TH0 = 15 * Math.PI / 180, EL = { a: 3.8, b: 1.25 }; // the string's first direction, and the ellipse its free end swings round
+  const TH0 = 15 * Math.PI / 180, EL = { a: 3.8, b: 1.25 }; // the string's first direction, and the ellipse its free end swings around
   const tipAt = (T1, th) => [T1[0] + EL.a * Math.cos(th), T1[1] + EL.b * Math.sin(th)];
 
   beat('post', {
@@ -103,10 +103,10 @@
   });
 
   beat('swing', {
-    learn: 'Pull the string tight and it goes straight. But it can still swing round the post and point any way you like.',
-    teach: 'One post: the string swings round.',
+    learn: 'Pull the string tight and it goes straight. But it can still swing around the post and point any way you like.',
+    teach: 'One post: the string swings around.',
     ask: 'With only one post, which way can the tight string point?',
-    answer: 'Any way at all: it swings all the way round the post.',
+    answer: 'Any way at all: it swings all the way around the post.',
   }, async (ctx) => {
     ctx.say();
     const T1 = S.T1, str = S.str;
@@ -395,7 +395,7 @@
     const u = [Math.cos(phi) * DZ[0] + Math.sin(phi) * DY[0], Math.cos(phi) * DZ[1] + Math.sin(phi) * DY[1]];
     return [HINGE[0], HINGE[1], ap(HINGE[1], [u[0] * SWING_L, u[1] * SWING_L]), ap(HINGE[0], [u[0] * SWING_L, u[1] * SWING_L])];
   };
-  // a board swings round a line like a door on its hinge; `dots` are the points on the line
+  // a board swings around a line like a door on its hinge; `dots` are the points on the line
   async function swingDemo(ctx, dotsAt) {
     const hinge = FIG.line(HINGE[0], HINGE[1], { stroke: K.text, width: 2.4, z: 12 });
     const dts = dotsAt.map((x) => dot([x, HINGE[0][1]], 5.5, K.text, 20));
@@ -431,8 +431,8 @@
   });
 
   beat('hinge', {
-    learn: 'Two points always lie on one line, and three can. A plane can swing round that line like a door on its hinges: many planes hold them.',
-    teach: 'A plane swings round a line like a door.',
+    learn: 'Two points always lie on one line, and three can. A plane can swing around that line like a door on its hinges: many planes hold them.',
+    teach: 'A plane swings around a line like a door.',
     ask: 'Why don’t any three points determine a plane?',
     answer: 'If the three are collinear, a plane can turn about their line like a door on its hinge: endlessly many planes contain them.',
   }, async (ctx) => {
