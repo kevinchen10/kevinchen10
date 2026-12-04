@@ -68,7 +68,7 @@
         teach: DIRECTION,
         ask: q.ask || 'What do you think the quote means?',
         answer: q.answer || '',
-        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in grey.',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
       },
       run,
     };

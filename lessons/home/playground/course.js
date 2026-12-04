@@ -97,8 +97,8 @@ window.COURSE = {
      "hook": "garden",
      "guide": true,
      "quote": {
-      "text": "A syllogism is discourse in which, certain things being stated, something other than what is stated follows of necessity from their being so.",
-      "who": "Aristotle (384–322 BC)"
+      "text": "The long chains of simple and easy reasonings by means of which geometers are accustomed to reach the conclusions of their most difficult demonstrations…",
+      "who": "René Descartes (1596–1650)"
      }
     },
     {
@@ -150,7 +150,7 @@ window.COURSE = {
      "dir": "02-1-points-lines-and-planes",
      "n": 1,
      "title": "Points, Lines, and Planes",
-     "beats": 14,
+     "beats": 27,
      "status": "ready",
      "hook": "nazca",
      "guide": true,
@@ -181,7 +181,7 @@ window.COURSE = {
      "hook": "opinion",
      "guide": true,
      "quote": {
-      "text": "To avoid the tedious repetition of these words, “is equal to”, I will set a pair of parallels, or twin lines of one length, thus: =, because no two things can be more equal.",
+      "text": "To avoid the tedious repetition of these words, “is equal to”, I will set, as I do often in work use, a pair of parallels, or twin lines of one length, thus: =, because no two things can be more equal.",
       "who": "Robert Recorde (c. 1512–1558)"
      }
     },
@@ -207,8 +207,8 @@ window.COURSE = {
      "hook": "net",
      "guide": true,
      "quote": {
-      "text": "That which is in locomotion must arrive at the half-way stage before it arrives at the goal.",
-      "who": "Zeno of Elea (c. 490–c. 430 BC), as reported by Aristotle"
+      "text": "There is no geometrician that does not believe space divisible ad infinitum.",
+      "who": "Blaise Pascal (1623–1662)"
      }
     },
     {
@@ -234,10 +234,10 @@ window.COURSE = {
      "dir": "03-1-rays-and-angles",
      "n": 1,
      "title": "Rays and Angles",
-     "beats": null,
-     "status": "coming",
-     "hook": null,
-     "guide": false,
+     "beats": 14,
+     "status": "ready",
+     "hook": "earth-moon",
+     "guide": true,
      "quote": {
       "text": "A plane angle is the inclination to one another of two lines in a plane which meet one another and do not lie in a straight line.",
       "who": "Euclid (fl. 300 BC)"
@@ -247,10 +247,10 @@ window.COURSE = {
      "dir": "03-2-the-protractor-postulate",
      "n": 2,
      "title": "The Protractor Postulate",
-     "beats": null,
-     "status": "coming",
-     "hook": null,
-     "guide": false,
+     "beats": 14,
+     "status": "ready",
+     "hook": "landing",
+     "guide": true,
      "quote": {
       "text": "All half-lines having the same end-point can be numbered so that number differences measure angles.",
       "who": "George David Birkhoff (1884–1944)"
@@ -260,10 +260,10 @@ window.COURSE = {
      "dir": "03-3-betweenness-of-rays",
      "n": 3,
      "title": "Betweenness of Rays",
-     "beats": null,
-     "status": "coming",
-     "hook": null,
-     "guide": false,
+     "beats": 13,
+     "status": "ready",
+     "hook": "zones",
+     "guide": true,
      "quote": {
       "text": "…we must first base such words as “between” upon clear concepts, a thing which is quite feasible but which I have not seen done.",
       "who": "Carl Friedrich Gauss (1777–1855)"
@@ -273,10 +273,10 @@ window.COURSE = {
      "dir": "03-4-complementary-and-supplementary-angles",
      "n": 4,
      "title": "Complementary and Supplementary Angles",
-     "beats": null,
-     "status": "coming",
-     "hook": null,
-     "guide": false,
+     "beats": 13,
+     "status": "ready",
+     "hook": "ramp",
+     "guide": true,
      "quote": {
       "text": "The amplitudes of two parabolas described by projectiles fired with the same speed, but at angles of elevation which exceed and fall short of 45° by equal amounts, are equal to each other.",
       "who": "Galileo Galilei (1564–1642)"
@@ -286,12 +286,12 @@ window.COURSE = {
      "dir": "03-5-linear-pairs-and-vertical-angles",
      "n": 5,
      "title": "Linear Pairs and Vertical Angles",
-     "beats": null,
-     "status": "coming",
-     "hook": null,
-     "guide": false,
+     "beats": 14,
+     "status": "ready",
+     "hook": "page",
+     "guide": true,
      "quote": {
-      "text": "…when two straight lines cut one another, the vertical angles are equal. It was first discovered, as Eudemus says, by Thales…",
+      "text": "This theorem, that when two straight lines cut one another the vertical and opposite angles are equal, was first discovered, as Eudemus says, by Thales…",
       "who": "Proclus (412–485)"
      }
     },
@@ -299,11 +299,14 @@ window.COURSE = {
      "dir": "03-6-parallel-and-perpendicular-lines",
      "n": 6,
      "title": "Parallel and Perpendicular Lines",
-     "beats": null,
-     "status": "coming",
-     "hook": null,
-     "guide": false,
-     "quote": null
+     "beats": 13,
+     "status": "ready",
+     "hook": "cube",
+     "guide": true,
+     "quote": {
+      "text": "Out of nothing I have created a strange new universe.",
+      "who": "János Bolyai (1802–1860)"
+     }
     }
    ]
   }

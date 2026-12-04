@@ -22,7 +22,7 @@ test('sorter: placing the last two cards with no wait leaves no stale card on sc
     assert.equal(await h.ev(() => document.querySelector('[data-card]').getAttribute('opacity')), '0', `card frame hidden on ${name}`);
     assert.equal(await h.ev(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.includes('missed the dog') && Number(l.style.opacity) > 0).length), 0, 'no card text left');
     await toDone(h);
-    assert.ok((await h.page.evaluate(() => document.body.innerText)).includes('of 4 match'));
+    assert.ok((await h.page.evaluate(() => document.body.innerText)).includes('of 4 right'));
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
   }

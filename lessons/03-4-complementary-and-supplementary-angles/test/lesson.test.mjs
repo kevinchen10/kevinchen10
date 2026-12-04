@@ -190,7 +190,7 @@ test('the kinds sort: all three cards in the right bins say 3 of 3', async () =>
   for (const [c, b] of [['c1', 'obtuse'], ['c2', 'acute'], ['c3', 'right']]) { await page.locator(`[data-card="${c}"]`).first().dragTo(page.locator(`[data-bin="${b}"]`).first()); await page.waitForTimeout(500); }
   assert.equal(await nextLocked(page), false);
   await finishGuess(page);
-  assert.match(await page.evaluate(() => document.body.innerText), /3 of 3 match/);
+  assert.match(await page.evaluate(() => document.body.innerText), /3 of 3 right/);
   await ctx.close();
 });
 

@@ -206,11 +206,11 @@ test('plane-cards: cards 1 and 3 are true, 2 and 4 false; every wrong sort shows
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'plane-cards', 'right', 4000);
   const seen = await stageText(page);
-  assert.ok(seen.includes('4 of 4 match'));
+  assert.ok(seen.includes('4 of 4 right'));
   assert.ok(norm(seen).includes('a∥b') && norm(seen).includes('r⊥q'), 'the two drawings on the sheet');
   assert.match(await text(page, '#caption'), /two lines perpendicular to a third come out parallel, not perpendicular/);
   await guessAndReveal(page, 'plane-cards', 'wrong', 1500);
-  assert.ok((await stageText(page)).includes('2 of 4 match'));
+  assert.ok((await stageText(page)).includes('2 of 4 right'));
   await ctx.close();
 });
 
