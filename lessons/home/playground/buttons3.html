@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>QuantL Key Buttons</title>
+<style>
+/* VOICE everyday: one component, tuned; pure black like the lesson stage
+   IDEA the game's button (words, then manim's SurroundingRectangle traces round them) crossed with a calculator key drawn as line art: a face over a base, pressed down, springing back up fast
+   PICTURE the keys themselves, live, on the home, chapter and lesson screens, with the spring speed and rest state adjustable
+   COLOUR pure black ground and key faces #000, ink #fff, muted #b9b9b9, blue #58C4DD for the current choice and progress; yellow only for a guess, green/red only for right/wrong
+   TYPE KaTeX_Main throughout, as in the game
+   LAYOUT laptop: title and the two tuning controls, home + chapter side by side, lesson full width; phone: one column */
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--muted:#b9b9b9;--grey:#888;--hair:#ffffff26;--blue:#58C4DD;--yellow:#FFFF00;--green:#83C167;--red:#FC6255;--ease:cubic-bezier(.65,0,.35,1);--up:90ms}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000}
+body{color:var(--ink);font:17px/1.5 KaTeX_Main,Georgia,serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:clamp(24px,4vw,44px) 4px}
+h1{font-weight:400;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0}
+.lede{color:var(--muted);margin:8px 0 0;max-width:70ch}
+.tune{display:flex;flex-wrap:wrap;align-items:center;gap:14px 36px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hair)}
+.tune label,.tune .lbl{color:var(--muted);font-size:15px}
+.speed{display:flex;align-items:center;gap:12px}
+.speed input{width:180px;accent-color:var(--blue)}
+.speed output{font-variant-numeric:tabular-nums;min-width:4.5em;color:var(--ink)}
+.rest{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h2{font-weight:400;font-size:22px;margin:34px 0 12px}
+.screens{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.scr{border:1px solid var(--hair);padding:22px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.scr.lesson{grid-column:1/-1}
+.tag{color:var(--grey);font-size:14px;margin:0}
+.home{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;flex:1}
+.home .game{border-left:1px solid var(--hair);padding-left:22px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.home .gt{font-size:19px;margin:0}
+.home .gs{color:var(--muted);font-size:14px;margin:0 0 6px}
+.home .sub{display:flex;gap:10px;flex-wrap:wrap}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 16px}
+.chap-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.chap-h .t{font-size:22px}
+.chap-h .t b{font-weight:400;color:var(--blue);margin-right:.35em}
+.cap{text-align:center;font-size:19px;max-width:44ch;margin:4px auto 6px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.say{text-align:center;color:var(--muted);min-height:2.6em;margin:4px auto 0;max-width:60ch}
+.lnav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+footer{color:var(--grey);font-size:15px;padding-block:28px 40px}
+
+/* ---------- the key ----------
+   A face (a rectangle, drawn round the words like manim's SurroundingRectangle) sits on a base
+   (the key's sides and bottom edge, --d below). Pressing drops the face onto the base at once;
+   letting go springs it back up in --up, overshooting a hair. */
+.k{--d:5px;--s:var(--ink);--t:var(--ink);--p:0;position:relative;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:var(--t);background:none;border:0;border-radius:0;margin:0 0 var(--d);padding:9px 22px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+.k:focus-visible{outline:none}
+.k .kf{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--d));overflow:visible;pointer-events:none}
+.k .kl{position:relative;z-index:1;white-space:nowrap}
+.k .face,.k .kl{transform:translateY(0)}
+.k .fr{fill:#000;stroke:var(--s);stroke-width:1.3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s var(--ease),stroke .15s}
+.k .base{fill:none;stroke:var(--s);stroke-width:1.3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s var(--ease),stroke .15s}
+.k .prog{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-dasharray:var(--p) 1;opacity:0}
+/* when the key shows: on hover or focus (game, desktop), always (game, phone), always for the main key */
+.k:hover .fr,.k:focus-visible .fr,.always .k .fr,.k.primary .fr,.k.on .fr{stroke-dashoffset:0}
+.k:hover .base,.k:focus-visible .base,.always .k .base,.k.primary .base,.k.on .base{stroke-dashoffset:0;transition-delay:.3s}
+.always .k .base,.k.primary .base,.k.on .base{transition-delay:0s}
+.k.primary{font-size:19px;min-width:150px}
+.k.primary .fr,.k.primary .base{stroke-width:1.6}
+.k.primary.enter .fr{animation:draw .9s var(--ease) both}
+.k.primary.enter .base{animation:draw .35s var(--ease) .8s both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.k.ghost{--t:var(--muted);--s:var(--muted)}
+.k.ghost:hover{--t:var(--ink)}
+.k.on{--s:var(--blue)}
+.k.big{--d:8px;font-size:clamp(40px,5vw,58px);line-height:1;padding:14px 30px 16px}
+.k.big .fr,.k.big .base{stroke-width:1.8}
+.k.pr .prog{opacity:1}
+.k.pr .base{stroke-dashoffset:0}
+.k .pre{color:var(--blue);margin-right:.35em}
+.k.opt{width:100%;white-space:normal;font-size:19px;min-height:64px;justify-content:flex-start;text-align:left;padding:12px 18px}
+.k.opt .kl{white-space:normal}
+.k.guess{--s:var(--yellow);--t:var(--yellow)}
+.k.truth{--s:var(--blue);--t:var(--blue)}
+.k.guess .fr,.k.guess .base,.k.truth .fr,.k.truth .base{stroke-dashoffset:0;transition-delay:0s}
+.k .mk{margin-left:.4em}
+.mk.ok{color:var(--green)}.mk.no{color:var(--red)}
+.k:disabled,.k.dis{opacity:.35;cursor:default}
+.k.dis .fr,.k.dis .base{stroke-dashoffset:1!important}
+.always .k.dis .fr,.always .k.dis .base{stroke-dashoffset:0!important}
+.k.shake{animation:shake .35s var(--ease)}
+@keyframes shake{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}85%{transform:translateX(-2px)}}
+/* the press: down at once, flash, spring back */
+.k.down .face,.k.down .kl{transform:translateY(var(--d));transition:transform 30ms linear}
+.k.down{--s:var(--blue)}
+.k.down .fr,.k.down .base{stroke-dashoffset:0;transition:stroke .1s}
+.k.springs .face,.k.springs .kl{animation:spring var(--up) cubic-bezier(.25,1.9,.45,1) both}
+@keyframes spring{from{transform:translateY(var(--d))}to{transform:translateY(0)}}
+.seg{display:inline-flex;gap:10px}
+
+@media(max-width:820px){.screens{grid-template-columns:minmax(0,1fr)}.home{grid-template-columns:minmax(0,1fr)}.home .game{border-left:0;border-top:1px solid var(--hair);padding:16px 0 0}.opts{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(prefers-reduced-motion:reduce){.k .fr,.k .base{transition:none!important;animation:none!important}.k.springs .face,.k.springs .kl{animation:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Key buttons</h1>
+  <p class="lede">The daily game’s button crossed with a calculator key. Point at one and the game’s rectangle traces round the words, with the key’s base drawn under it. Press and the key drops onto its base, flashes blue and springs straight back up.</p>
+  <div class="tune">
+    <div class="speed"><label for="up">Spring back</label><input id="up" type="range" min="40" max="240" step="10" value="90"><output id="upv" for="up">90 ms</output></div>
+    <div class="rest"><span class="lbl">At rest</span><span class="seg" id="rest" role="group" aria-label="At rest"></span></div>
+  </div>
+</header>
+
+<main class="wrap" id="stage">
+  <h2>In place</h2>
+  <div class="screens">
+    <section class="scr" aria-label="Home">
+      <p class="tag">Home</p>
+      <div class="home">
+        <div id="s-learn"></div>
+        <div class="game">
+          <p class="gt">The Daily Math Game</p>
+          <p class="gs">No. 42, Thursday, December 3</p>
+          <div id="s-play"></div>
+          <div class="sub" id="s-sub"></div>
+        </div>
+      </div>
+    </section>
+    <section class="scr" aria-label="Chapter">
+      <p class="tag">Chapter</p>
+      <div class="chap-h"><span class="t"><b>1</b>The Nature of Deductive Reasoning</span><span class="seg" id="s-mode" role="group" aria-label="Mode"></span></div>
+      <div id="s-cont"></div>
+      <div class="row" id="s-acts"></div>
+    </section>
+    <section class="scr lesson" aria-label="Lesson">
+      <p class="tag">Lesson 1.1, a guess step</p>
+      <p class="cap">The host says, “The spaghetti’s on the table, and Peg is serving the meatballs.” Which of these must be true?</p>
+      <div class="opts" id="s-opts"></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="lnav" id="s-nav"></div>
+    </section>
+  </div>
+</main>
+<footer class="wrap">Blue marks a press, the current choice and progress; yellow appears only for a learner’s guess, green and red only for right and wrong.</footer>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const OPTS = [['meatballs', 'There will be meatballs.'], ['person', 'Peg is a person.'], ['wife', 'Peg is the host’s wife.']];
+const RIGHT = 'meatballs';
+const SAY0 = 'Pick one. Your guess is marked in yellow, the answer in blue.';
+const SAY = { ok: 'Yes. If Peg is serving the meatballs, there are meatballs. Who Peg is, the sentence never says.', no: 'The sentence never says who Peg is. It does say she is serving the meatballs, so there will be meatballs.' };
+const $ = id => document.getElementById(id);
+
+function key(label, o = {}) {
+  const cls = ['k', o.cls || '', o.p != null ? 'pr' : ''].join(' ').replace(/\s+/g, ' ').trim();
+  const style = o.p != null ? ` style="--p:${Number(o.p)}"` : '';
+  const pre = o.pre ? `<span class="pre">${esc(o.pre)}</span>` : '';
+  return `<button type="button" class="${cls}"${style}${o.attrs || ''}><span class="kl">${pre}${esc(label)}</span><svg class="kf" aria-hidden="true"><path class="base" pathLength="1"/><path class="prog" pathLength="1"/><g class="face"><rect class="fr" pathLength="1"/></g></svg></button>`;
+}
+// size the face and base in pixels, so the strokes stay even (as the game's frames.ts does)
+function size(b) {
+  const svg = b.querySelector('.kf'); if (!svg) return;
+  const w = b.offsetWidth, h = b.offsetHeight, d = parseFloat(getComputedStyle(b).getPropertyValue('--d')) || 5;
+  if (!w || !h) return;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h + d}`);
+  const r = svg.querySelector('.fr'), x0 = .75, x1 = w - .75, y1 = h - .75;
+  r.setAttribute('x', x0); r.setAttribute('y', .75); r.setAttribute('width', Math.max(0, w - 1.5)); r.setAttribute('height', Math.max(0, h - 1.5));
+  svg.querySelector('.base').setAttribute('d', `M${x0} ${y1} V${y1 + d} H${x1} V${y1}`);
+  svg.querySelector('.prog').setAttribute('d', `M${x0} ${y1 + d} H${x1}`);
+}
+const ro = new ResizeObserver(es => { for (const e of es) size(e.target); });
+function wire(root) { root.querySelectorAll('.k').forEach(b => { size(b); ro.observe(b); }); }
+
+// ---- the press: down at once on pointer or key down; spring up on release
+let held = null;
+function down(b) { if (b.disabled || b.classList.contains('dis')) return; b.classList.remove('springs'); b.classList.add('down'); held = b; }
+function up(b) {
+  if (!b || !b.classList.contains('down')) return;
+  b.classList.remove('down'); void b.offsetWidth; b.classList.add('springs');
+  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--up')) || 90;
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('springs'), ms + 30);
+}
+document.addEventListener('pointerdown', e => { const b = e.target.closest('.k'); if (b && e.button === 0) down(b); });
+document.addEventListener('pointerup', () => { up(held); held = null; });
+document.addEventListener('pointercancel', () => { up(held); held = null; });
+document.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.k'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) down(b); });
+document.addEventListener('keyup', e => { const b = e.target.closest && e.target.closest('.k'); if (b && (e.key === ' ' || e.key === 'Enter')) up(b); });
+
+let guessed = false;
+function render() {
+  $('s-learn').innerHTML = key('Learn', { cls: 'big' });
+  $('s-play').innerHTML = key('Play today’s game', { cls: 'primary enter' });
+  $('s-sub').innerHTML = key('Monthly Teasers', { cls: 'ghost' }) + key('More', { cls: 'ghost' });
+  $('s-mode').innerHTML = key('Learn', { cls: 'tg on', attrs: ' aria-pressed="true"' }) + key('Teach', { cls: 'tg ghost', attrs: ' aria-pressed="false"' });
+  $('s-cont').innerHTML = key('1.3 Equivalent Statements', { pre: 'Continue', p: 6 / 13 });
+  $('s-acts').innerHTML = key('Start lesson 1.1', { cls: 'primary enter' }) + key('Guide', { cls: 'ghost' }) + key('Lesson 1.10: coming soon', { cls: 'dis', attrs: ' aria-disabled="true"' });
+  $('s-opts').innerHTML = OPTS.map(([id, t]) => key(t, { cls: 'opt', attrs: ` data-opt="${id}"` })).join('');
+  $('s-nav').innerHTML = key('Back', { cls: 'ghost' }) + key('Try again', { cls: 'ghost reset' }) + key('Continue');
+  $('say').textContent = SAY0; guessed = false;
+  wire($('stage'));
+}
+function renderRest() {
+  const always = store.get('qk-always') === '1';
+  $('rest').innerHTML = key('Words until pointed at', { cls: 'tr' + (always ? ' ghost' : ' on'), attrs: ` data-rest="0" aria-pressed="${!always}"` }) + key('Always a key', { cls: 'tr' + (always ? ' on' : ' ghost'), attrs: ` data-rest="1" aria-pressed="${always}"` });
+  $('stage').classList.toggle('always', always);
+  wire($('rest'));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.k'); if (!b) return;
+  if (b.classList.contains('dis')) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+  if (b.dataset.rest != null) { store.set('qk-always', b.dataset.rest); renderRest(); return; }
+  if (b.classList.contains('tg')) {
+    for (const s of b.parentElement.querySelectorAll('.tg')) { const on = s === b; s.classList.toggle('on', on); s.classList.toggle('ghost', !on); s.setAttribute('aria-pressed', on); }
+    return;
+  }
+  if (b.classList.contains('reset')) { setTimeout(render, 200); return; }
+  if (b.dataset.opt) {
+    if (guessed) return; guessed = true;
+    const opts = [...document.querySelectorAll('#s-opts .k')], r = opts.find(o => o.dataset.opt === RIGHT), ok = b === r;
+    b.classList.add('guess');
+    setTimeout(() => {
+      if (ok) { b.classList.remove('guess'); b.classList.add('truth'); } else r.classList.add('truth');
+      b.querySelector('.kl').insertAdjacentHTML('beforeend', `<span class="mk ${ok ? 'ok' : 'no'}" aria-label="${ok ? 'right' : 'wrong'}">${ok ? '✓' : '✗'}</span>`);
+      $('say').textContent = ok ? SAY.ok : SAY.no;
+    }, 650);
+  }
+});
+const sl = $('up');
+function setUp(v) { document.documentElement.style.setProperty('--up', v + 'ms'); $('upv').textContent = v + ' ms'; store.set('qk-up', v); }
+sl.addEventListener('input', () => setUp(sl.value));
+const saved = +store.get('qk-up'); if (saved >= 40 && saved <= 240) { sl.value = saved; }
+setUp(sl.value);
+render(); renderRest();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll('.k').forEach(size));
+}
+</script>
+</body>
+</html>
