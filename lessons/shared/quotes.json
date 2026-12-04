@@ -164,8 +164,8 @@
     "who": "Proclus (412–485)",
     "source": "Commentary on the First Book of Euclid’s Elements, on Proposition I.15 (trans. Ivor Thomas, Greek Mathematical Works I, 1939)",
     "attributed": false,
-    "ask": "Thales knew that vertical angles are equal; later it was proved. Which two facts from these lessons make the proof?",
-    "answer": "Each vertical angle makes a linear pair with the angle between them, so both are supplements of that angle, and supplements of the same angle are equal."
+    "ask": "Cross two pencils and slowly turn one. Which of the four angles grow and shrink together, and which trade off?",
+    "answer": "Opposite angles grow and shrink together and stay matched, as Thales saw. Neighbouring angles trade off: one gains what the other loses. The lesson shows why both must happen."
   },
   "03-6-parallel-and-perpendicular-lines": {
     "text": "Out of nothing I have created a strange new universe.",
