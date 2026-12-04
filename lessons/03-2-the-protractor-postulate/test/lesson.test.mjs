@@ -1,0 +1,197 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
+
+const GUESS = ['how-high', 'aob', 'longer', 'your-turn'];
+const BOOK = /jacobs|harold|exercise \d/i;
+const norm = (s) => s.replace(/[\s\u200b]+/g, '').replace(/∣/g, '|').replace(/∘/g, '°').replace(/−/g, '-').replace(/'/g, '′');
+const IDS = ['quote', 'landing', 'how-high', 'degree', 'aob', 'turn', 'postulate', 'longer', 'kinds', 'minutes', 'your-turn', 'confess', 'resolve', 'teaser'];
+const afterReveal = async (page, id, kind) => {
+  await goTo(page, await idx(page, id));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+  await ACT[id][kind](page);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
+  await page.waitForTimeout(800);
+};
+
+test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 13 designed beats');
+  for (const b of beats) {
+    const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
+    for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
+    for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k] || '', BOOK, `${b.id} guide.${k} names the book`);
+  }
+  assert.equal(await page.evaluate(() => window.LESSON.title), 'The Protractor Postulate');
+  assert.equal(await page.title(), 'The Protractor Postulate');
+  await ctx.close();
+});
+
+test('the lesson opens with the quote of a mathematician', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  assert.equal(await page.evaluate(() => window.LESSON.beats[0].id), 'quote');
+  await settle(page);
+  await page.waitForTimeout(500);
+  const seen = await stageText(page);
+  assert.match(seen, /half-lines/);
+  assert.match(seen, /Birkhoff/);
+  await ctx.close();
+});
+
+test('teaching mode never shows a subtitle, and every beat shows a one-line direction', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=teach');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    const cap = await page.evaluate(() => document.getElementById('caption').textContent.trim());
+    assert.equal(cap, '', `beat ${i} shows subtitle text in teaching mode`);
+    assert.ok((await text(page, '#direction')).length > 0, `beat ${i} has no direction`);
+    assert.ok((await directionLines(page)) <= 1, `beat ${i} direction wraps at 1093 px`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions fit: two lines at 1093 px, three at 360 px, before and after the reveal (right, wrong and other picks)', async () => {
+  for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const n = await page.evaluate(() => window.LESSON.beats.length);
+    for (let i = 0; i < n; i++) {
+      await goTo(page, i);
+      const m = await settle(page);
+      await page.waitForTimeout(150);
+      const id = await page.evaluate(() => document.body.dataset.beatId);
+      assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
+      if (m !== 'asking') continue;
+      for (const kind of ['right', 'wrong', 'other']) {
+        if (!ACT[id][kind]) continue;
+        if (kind !== 'right') { await goTo(page, i); await settle(page); }
+        await ACT[id][kind](page);
+        await page.evaluate(() => document.getElementById('next').click());
+        await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
+        await page.waitForTimeout(150);
+        assert.ok((await captionLines(page)) <= limit, `${id} (${kind}) at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('no visible text names the book, its author, or an exercise number', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    const seen = await page.evaluate(() => document.body.innerText + ' ' + document.title + ' ' + [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' '));
+    assert.doesNotMatch(seen, BOOK, `beat ${i} shows a name or an exercise number`);
+  }
+  await ctx.close();
+});
+
+test('every guess beat keeps Continue locked until the learner acts', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  for (const id of GUESS) {
+    await goTo(page, await idx(page, id));
+    await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+    assert.equal(await nextLocked(page), true, `${id} is open before a guess`);
+    await page.evaluate(() => document.getElementById('next').click());
+    assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking', `${id} moved on without a guess`);
+    await ACT[id].right(page);
+    assert.equal(await nextLocked(page), false, `${id} is still locked after a guess`);
+  }
+  await ctx.close();
+});
+
+test('turn: Continue opens only after three different places, and every place shows its own coordinates', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'turn'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  assert.equal(await nextLocked(page), true);
+  assert.match(await stageText(page), /turns 0 of 3/);
+  const { tapWorld } = await import('./util.mjs');
+  void tapWorld;
+  const drags = [[[-0.625, 3.545], ['150', '40']], [[1.231, 3.383], ['170', '60']], [[-1.521, 3.263], ['145', '35']]];
+  for (let k = 0; k < 3; k++) {
+    const [to, seen] = drags[k];
+    const [fx, fy] = await page.evaluate((p) => window.scene.cam.toScreen(p), [0, 3.6]);
+    const [tx, ty] = await page.evaluate((p) => window.scene.cam.toScreen(p), to);
+    await page.mouse.move(fx, fy); await page.mouse.down();
+    await page.mouse.move((fx + tx) / 2, (fy + ty) / 2, { steps: 4 }); await page.mouse.move(tx, ty, { steps: 4 }); await page.mouse.up();
+    await page.waitForTimeout(300);
+    const t = norm(await stageText(page));
+    for (const s of seen) assert.ok(t.includes(s), `turn ${k + 1} lacks ${s}`);
+    assert.ok(t.includes(`${seen[0]}-${seen[1]}=110`), `turn ${k + 1} shows ${seen[0]} - ${seen[1]} = 110`);
+    assert.match(t, new RegExp(`turns${k + 1}of3`));
+    assert.equal(await nextLocked(page), k < 2, `lock after turn ${k + 1}`);
+  }
+  await ctx.close();
+});
+
+test('learn captions stay within 135 characters and teach directions within 55', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '', teach: b.guide.teach })));
+  const plain = (t) => t.replace(/\*/g, '');
+  for (const b of g) {
+    assert.ok(plain(b.learn).length <= 135, `${b.id} learn is ${plain(b.learn).length} characters`);
+    assert.ok(b.teach.length <= 55, `${b.id} teach is ${b.teach.length} characters`);
+  }
+  await ctx.close();
+});
+
+test('aob: the rays sit on 50 and 160; the answer is 110 = 160 - 50, and a tap on 160 gets its own explanation', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'aob', 'right', 3500);
+  const seen = norm(await stageText(page));
+  for (const s of ['50', '160', '160-50', '110', 'coordinates', 'measure']) assert.ok(seen.includes(s), `lacks ${s}`);
+  assert.match(await text(page, '#caption'), /eleven 10° steps.*160 − 50 = 110/);
+  await afterReveal(page, 'aob', 'wrong');
+  assert.match(await text(page, '#caption'), /160 only says where ray OA is/);
+  await afterReveal(page, 'aob', 'other');
+  assert.match(await text(page, '#caption'), /250° is the long way round/);
+  await ctx.close();
+});
+
+test('longer: a tap on the longer-sided angle is explained, and the measures are 40° and 55°', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'longer', 'right', 5000);
+  const seen = norm(await stageText(page));
+  for (const s of ['40°', '55°']) assert.ok(seen.includes(s), `lacks ${s}`);
+  assert.match(await text(page, '#caption'), /∠Y: 55° against 40°/);
+  await afterReveal(page, 'longer', 'wrong');
+  assert.match(await text(page, '#caption'), /sides are rays with no end.*∠X is 40° and ∠Y is 55°/);
+  await ctx.close();
+});
+
+test('your turn: half of 19 is 9.5 = 9°30′; the tempting 9°5′ is explained', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'your-turn', 'right', 4500);
+  const seen = norm(await stageText(page));
+  assert.ok(seen.includes('9.5°=9°30′'), 'lacks 9.5° = 9°30′');
+  assert.match(await text(page, '#caption'), /half a degree is half of 60 minutes, 30 minutes/);
+  await goTo(page, await idx(page, 'your-turn'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+  await ACT['your-turn'].wrong(page);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
+  assert.match(await text(page, '#caption'), /The \.5 means half a degree, not 5 minutes/);
+  await ctx.close();
+});
+
+test('resolve: the held guess comes back beside the measured 1,100 feet, and a far guess gets its own caption', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'how-high', 'wrong', 300);
+  await goTo(page, await idx(page, 'resolve'));
+  await settle(page);
+  await page.waitForTimeout(3500);
+  const seen = norm(await stageText(page));
+  assert.ok(seen.includes('1,100'), 'the blue 1,100 is on screen');
+  assert.match(await text(page, '#caption'), /You guessed 4,000 feet; it’s about 1,100/);
+  assert.ok(seen.includes('0.21×5,280≈1,100'));
+  await ctx.close();
+});

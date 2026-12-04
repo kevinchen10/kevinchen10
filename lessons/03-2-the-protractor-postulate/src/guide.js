@@ -1,0 +1,93 @@
+// Teacher's guide for "The Protractor Postulate": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Angles are measured in degrees with a protractor: put its center on the vertex, read the coordinates of the two sides and subtract. The Protractor Postulate makes this exact, as the Ruler Postulate did for distance. Angles are classified by size, and a degree divides into minutes and seconds. The lesson opens with a landing at 3° and ends by measuring how high the plane is.',
+      time: 'About 12–15 minutes in teaching mode, with a minute or two for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The degree', beats: ['degree'],
+        how: '36 rays draw out of a point around a full turn. One gap between neighbors lights gold as 10°, splits into ten thinner gaps, and one of those is 1°. The 36 rays then carry numbers round a ring: a circular protractor.' },
+      { name: 'Coordinates of rays; the measure by subtraction', beats: ['aob'],
+        how: 'The sides of an angle sit on 50 and 160. The class predicts the measure, then a gold arc sweeps between the rays while it counts through eleven 10° steps, and the measure is found as 160 − 50 = 110°. The numbers 50 and 160 are named coordinates only now.' },
+      { name: 'The measure does not depend on how the protractor is turned', beats: ['turn'],
+        how: 'A half protractor sits on the vertex. The class turns it to three places and watches the two coordinates change while their difference stays 110°.' },
+      { name: 'The Protractor Postulate and |a − b|', beats: ['postulate'],
+        how: 'Four short lines, each with a small drawing, beside last chapter\'s AB = |a − b|. A second angle, with sides on 20 and 90, shows why the absolute value is there: |20 − 90| = |−70| = 70°.' },
+      { name: 'Size is not the length of the sides', beats: ['longer'],
+        how: 'The class judges two angles, one with long sides and one with short sides. A protractor slides onto each (40° and 55°), then the sides trade lengths and the measures do not change.' },
+      { name: 'Acute, right, obtuse, straight', beats: ['kinds'],
+        how: 'A ray turns from 0 to 180 beside a gold arc with its live measure. Each word writes as the ray reaches its zone, and the arc becomes a small square at 90°.' },
+      { name: 'Minutes and seconds', beats: ['minutes', 'your-turn'],
+        how: 'The camera zooms into one degree, which splits into 60 minutes, and into one minute, which splits into 60 seconds. Then 20.7° becomes 20°42′, and the class converts 9.5°.' },
+      { name: 'A scale drawing with a protractor and a ruler', beats: ['confess', 'resolve'],
+        how: 'The hook\'s picture was drawn at 15°, not 3°. The true 3° path is drawn at 1 inch for 1 mile, and the height four inches out is measured with the ruler.' },
+    ],
+    examples: [
+      { name: 'The 3° landing (hook, held guess, confession, resolve)', beats: ['landing', 'how-high', 'confess', 'resolve'],
+        onScreen: 'An airliner glides in to touchdown along a dashed path, then is rewound to four miles out. A gold 3° and "4 miles" label the picture. Later the picture is measured at 15°, then redrawn to scale with a ruler in inches.',
+        predict: 'How high the plane is four miles before touchdown, in feet (a marker on a line from 0 to 6,000).',
+        reveal: 'About 0.21 inch on the drawing, so about 0.21 mile, about 1,100 feet. The yellow guess stays on the line beside the blue 1,100. (Computed with trigonometry: 4 × 5,280 × tan 3° ≈ 1,107 feet.)' },
+      { name: '36 rays, 10° apart', beats: ['degree'],
+        onScreen: 'A point with 36 grey rays, a gold wedge labeled 10° that splits into ten, one of which is 1°, then a ring protractor numbered 0, 10, 20, and so on.',
+        predict: 'How many degrees apart evenly spaced rays are, if there are 36 of them.',
+        reveal: '360 ÷ 36 = 10°.' },
+      { name: '∠AOB with sides on 50 and 160', beats: ['aob', 'turn'],
+        onScreen: 'Rays OB and OA through the ring, with teal readouts 50 and 160 and four answer boxes. After the answer, a gold arc sweeps, and "∡AOB = 160 − 50 = 110°" writes with its parts named.',
+        predict: 'The size of ∠AOB.',
+        reveal: '110° = 160 − 50. Turning the protractor gives other coordinates (150 and 40, 170 and 60, 145 and 35) but the same 110°.' },
+      { name: '∠COD with sides on 20 and 90', beats: ['postulate'],
+        onScreen: 'A half protractor with rays OC at 20 and OD at 90 and a gold 70° arc, under the line |20 − 90| = |−70| = 70°.',
+        predict: 'What the absolute value is for.',
+        reveal: 'It keeps the measure positive: it does not matter which coordinate comes first.' },
+      { name: '∠X and ∠Y', beats: ['longer'],
+        onScreen: 'Two angles side by side, ∠X with long sides and ∠Y with short sides, and three answer boxes. A protractor slides onto each in turn.',
+        predict: 'Which angle is larger.',
+        reveal: '∠Y: 55° against 40°. Sides are rays, which never end; the drawn length means nothing.' },
+      { name: '20.7° and half of 19°', beats: ['minutes', 'your-turn'],
+        onScreen: 'The 1° and 1′ zooms, then a gold sliver for 0.7° and the lines 0.7 × 60 = 42′ and 20.7° = 20°42′. A calculator shows 19 ÷ 2 = 9.5, and a strip from 9° to 10° divided into 60 minutes lights 30 of them.',
+        predict: 'Half of 19° in degrees and minutes.',
+        reveal: '9.5° = 9°30′, since 0.5 × 60 = 30.' },
+    ],
+    mistakes: [
+      { wrong: 'Reading one coordinate as the measure (160 for ∠AOB).',
+        say: 'Ask where the angle starts. Coordinate 160 only says where ray OA is. The angle runs from 50 to 160, so subtract: 160 − 50 = 110°.' },
+      { wrong: 'Thinking longer sides make a larger angle.',
+        say: 'Ask what a ray is. It never ends, so the drawn length means nothing. Measure the opening with a protractor, as the lesson does for ∠X and ∠Y.' },
+      { wrong: 'Writing "100°" for a coordinate.',
+        say: 'Coordinates are plain numbers (160, 50); measures carry the degree sign (110°). The lesson shows coordinates in teal and measures in gold for that reason.' },
+      { wrong: 'Writing ∠ABC = 45° for ∡ABC = 45°.',
+        say: 'An angle is a pair of rays; its measure is a number. This course writes ∡ABC for the measure; many books write m∠ABC.' },
+      { wrong: 'Writing 9°5′ for 9.5°.',
+        say: 'The .5 means half a degree, not 5 minutes. A minute is a sixtieth of a degree, so half a degree is 30 minutes.' },
+      { wrong: 'On a real protractor with two rows of numbers, reading the wrong row.',
+        say: 'Ask whether the angle looks acute or obtuse before reading, and check that the number agrees.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'landing': 'A ground line with a short runway strip. An airliner glides in along a dashed path to touchdown, is rewound to four miles out, and stays. A gold arc at touchdown reads 3°, a brace reads "4 miles", and "not to scale" sits in small grey type.',
+      'how-high': 'The picture widens to show a line of feet from 0 to 6,000 below it. A grey marker waits at 3,000; the learner drags it, and it turns yellow. Continue stays locked until a guess is made.',
+      'degree': 'The stage clears to a point. 36 grey rays draw out round a full turn, a gold wedge labeled 10° appears between two of them, splits into ten thin gaps, and one of them lights gold as 1°. A ring of numbers (0, 10, 20 …) then draws round the rays.',
+      'aob': 'The ring with rays OB and OA, teal readouts 50 and 160 where they cross it, and four boxes: 50°, 110°, 160° and 250°. After the tap, a gold arc sweeps from OB to OA, counting 10°, 20° … 110°, and "∡AOB = 160 − 50 = 110°" writes at the top with "coordinates" under the teal numbers and "measure" under the gold one.',
+      'turn': 'The ring fades to a half protractor on O. A gold line "160 − 50 = 110°" follows the two readouts, with a counter "turns 0 of 3". The learner drags the band round three times; each turn shows new coordinates and the same 110°.',
+      'postulate': 'Four short lines write on, each with a tiny drawing (a ray and its number, the numbers 0 to 180 round a half-turn, two rays and an arc, "∡AOB = |a − b|"), and a grey line "last chapter: AB = |a − b|" with a tiny ruler. They fade, and a half protractor shows rays OC at 20 and OD at 90 with a gold 70° arc and the line |20 − 90| = |−70| = 70°.',
+      'longer': 'Two angles side by side, ∠X with long sides and ∠Y with short sides, and boxes "∠X", "∠Y" and "The same size". After the tap a half protractor slides onto each angle with teal coordinates and a gold measure (40°, 55°). Then ∠Y\'s sides grow long and ∠X\'s shrink.',
+      'kinds': 'A half protractor with a base ray and a turning ray. A gold arc follows the turning ray with its live measure. The words "acute", "right", "obtuse" and "straight" write in a row at the top, each as the ray reaches its zone; at 90° the arc is a small square.',
+      'minutes': 'The camera zooms into the one degree between 20 and 21, which fills the screen and splits into 60 thin gaps ("1° = 60′"); zooming into one of those shows 60 more ("1′ = 60″"). The camera returns, a gold sliver shows 0.7° beyond 20, and the lines 20.7°, 0.7 × 60 = 42′ and 20.7° = 20°42′ write at the top.',
+      'your-turn': 'A calculator showing 19 ÷ 2 = 9.5 and three boxes: 9°5′, 9°30′ and 9°50′. After the tap, the calculator gives way to a strip from 9° to 10° divided into 60 minutes; the first 30 light gold one after another, with 0.5 × 60 = 30′ and 9.5° = 9°30′ above.',
+      'confess': 'The landing picture returns. A half protractor, its base along the ground, slides onto the touchdown point and the path crosses it at 15 (teal). A gold "15°" writes beside the "3°" label, which turns grey.',
+      'resolve': 'The ground becomes a ruler in inches (1 inch = 1 mile) and a protractor sits on the touchdown point. A white ray is drawn at 3, and at 4 inches a periwinkle segment rises to meet it. The camera zooms in; the segment swings down along the ruler, a little over 0.2 inch, and "0.21 × 5,280 ≈ 1,100 feet" writes. The line of feet returns with the learner\'s yellow guess and the blue 1,100.',
+      'teaser': 'The Earth seen from above the North Pole: a disk with loose grey coastlines, 24 grey rays round it, and one periwinkle ray that turns with the Earth. The labels midnight, 6 a.m., noon and 6 p.m. sit round the edge.',
+    },
+    background: [
+      'The Babylonians counted in base 60, which is why minutes and seconds come in sixties. Greek astronomers, Hipparchus and Ptolemy among them, took over the Babylonian degree. "Minute" and "second" come from the Latin pars minuta prima and pars minuta secunda, the first and second small parts.',
+      'Many textbooks write m∠AOB for the measure of an angle; this course writes ∡AOB. The 1,100 feet is computed with trigonometry, 4 × 5,280 × tan 3° ≈ 1,107 feet. A 3° path is the standard glide slope at most airports, about 300 feet of descent per nautical mile. The first picture is drawn at 15° on purpose, so that the plane is visible, and the confession says so.',
+      'Follow-up problems: a protractor reading 30 on one side and 75 on the other gives 45°; 5.2° = 5°12′; 11.35° = 11°21′; 0.05° = 3′; one third of 100° = 33°20′; one fourth of 75° = 18°45′; evenly spaced rays at 36, 58 and ? (the missing coordinate is 80).',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
