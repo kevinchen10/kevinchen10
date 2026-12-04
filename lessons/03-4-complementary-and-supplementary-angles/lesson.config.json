@@ -1,0 +1,2 @@
+{ "title": "Complementary and Supplementary Angles", "scripts": ["src/ramp.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/ramp.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

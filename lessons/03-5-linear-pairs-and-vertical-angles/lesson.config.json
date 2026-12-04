@@ -1,0 +1,2 @@
+{ "title": "Linear Pairs and Vertical Angles", "scripts": ["src/pairs.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/pairs.js", "src/lesson.js", "src/guide.js"] } }

@@ -1,0 +1,91 @@
+// Teacher's guide for "Linear Pairs and Vertical Angles": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'The two angles of a linear pair are supplementary, and if they are equal each is a right angle. Vertical angles are equal, because each one is a supplement of the same angle between them. Notation: ∠ABC is the angle, ∡ABC its measure (many books write m∠ABC).',
+      time: 'About 12–15 minutes in teaching mode, with a minute or two for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Linear pairs are supplementary', beats: ['pair-sum', 'two-r'],
+        how: 'Ray OB turns about O while OA and OC stay opposite. The class drags it to three places and watches the two measures always add to 180. A half protractor then reads OC at 0, OA at 180 and OB at b, so the measures are 180 − b and b. On the page, 2∠R is two right angles, 180°.' },
+      { name: 'An equal linear pair is two right angles', beats: ['equal-pair'],
+        how: 'The class drags ray OB until the two angles are equal. x + x = 180 gives x = 90, so each is a right angle.' },
+      { name: 'Vertical angles are equal', beats: ['claim', 'cross', 'why'],
+        how: 'The page claims it, the class sees it by turning one of two crossing lines, and then the argument: ∠1 and ∠3 are each a linear pair with ∠2, so both are supplements of ∠2, and supplements of the same angle are equal.' },
+      { name: 'Measuring is not proving', beats: ['confess'],
+        how: 'The three crossings the class tried are shown as small ghosts next to dozens more. The argument never used the size of ∠2, so it covers every crossing at once; the drags cannot.' },
+      { name: 'A converse need not be true', beats: ['converse'],
+        how: 'Linear pairs are supplementary, but supplementary angles need not be a linear pair: the ramp’s 23° and a 157° angle on the roof add to 180° with no common side.' },
+      { name: 'Solving with vertical angles', beats: ['algebra', 'your-turn'],
+        how: 'x + 120 = 24 − 5x gives x = −16 and 104° for both angles. Two vertical angles that are also complementary are 45° each, and the other two angles are 135° each.' },
+    ],
+    examples: [
+      { name: 'The page in Chinese (hook, two-r and resolve)', beats: ['page', 'claim', 'two-r', 'resolve'],
+        onScreen: 'A page with a figure of two crossing segments AB and CD and seven lines: the theorem, the given, the claim and a short proof. The Chinese words are grey and the math is white. At the end each line gets a blue box and an English gloss.',
+        predict: 'What the page claims, and what 2∠R means when the figure has no point R.',
+        reveal: 'Vertical angles are equal; 2∠R is two right angles, 180°, what a linear pair adds to.' },
+      { name: 'The linear pair AOB and BOC', beats: ['pair-sum', 'equal-pair'],
+        onScreen: 'A line through O with opposite rays OA and OC, and a draggable ray OB with a pink and a gold measure and a live sum.',
+        predict: 'Where ray OB goes to make the two angles equal.',
+        reveal: 'Straight up, at 90°: x + x = 180.' },
+      { name: 'Lines SY and RT', beats: ['cross'],
+        onScreen: 'Two lines crossing at O, one fixed and one turned by dragging T. Gold angles across from each other, pink angles across from each other.',
+        predict: 'What stays the same as the line turns.',
+        reveal: 'The angles across from each other match, and neighbors add to 180°.' },
+      { name: '∠1, ∠2, ∠3', beats: ['why', 'confess'],
+        onScreen: 'The page’s two lines without the page, three angles marked 1, 2 and 3, and a four-row table with the last reason left blank.',
+        predict: 'Which theorem finishes the argument.',
+        reveal: 'Supplements of the same angle are equal.' },
+      { name: 'The ramp’s 23° and a stray 157°', beats: ['converse'],
+        onScreen: 'The ramp from the last lesson with its gold 23° at the foot, and a pink 157° angle at the ridge of the roof.',
+        predict: 'Whether supplementary angles must be a linear pair.',
+        reveal: 'No: 23 + 157 = 180, and the two angles share no side.' },
+      { name: '∠FEA and ∠BEL', beats: ['algebra'],
+        onScreen: 'Lines FB and AL crossing at E, with ∠FEA = (x + 120)° and ∠BEL = (24 − 5x)°.',
+        predict: 'The size of ∠FEA.',
+        reveal: 'x = −16, so ∡FEA = ∡BEL = 104° and the other two angles are 76°.' },
+      { name: 'Vertical and complementary', beats: ['your-turn'],
+        onScreen: 'Two crossing lines with the vertical angles ∠1 and ∠2 marked in gold.',
+        predict: 'How big each angle is.',
+        reveal: '45° each; the other two angles are 135° each.' },
+    ],
+    mistakes: [
+      { wrong: 'Reading “vertical” as “upright”, so vertical angles must be right angles (the tempting 90° in the last problem).',
+        say: 'Vertical angles are across from each other, whatever way the lines point. Here they are equal and add to 90°, so each is 45°.' },
+      { wrong: 'Thinking two supplementary angles must be a linear pair.',
+        say: 'A linear pair needs a common side. Show the ramp’s 23° and the roof’s 157°: they add to 180° and are far apart.' },
+      { wrong: 'Solving x + 120 = 24 − 5x as x = 16 (a sign slip).',
+        say: 'Collect the x terms: 6x = 24 − 120 = −96, so x = −16. Then check both angles: 104° and 104°.' },
+      { wrong: 'Rejecting x = −16 because it is negative.',
+        say: 'The variable may be negative; the angles may not be. Both angles are 104°, so the answer works.' },
+      { wrong: 'Taking a few drawings, or a few drags, as proof.',
+        say: 'Dragging checks only the places tried. The argument through ∠2 works for every crossing at once.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'page': 'A portrait page with a thin grey frame. Segments AB and CD cross at O, with dots and letters, and seven lines of text write on one after another: the Chinese words in grey and the math in white.',
+      'claim': 'The page zooms in on the figure and the first three lines; the third line glows. Three boxes: vertical angles are equal, the lines are perpendicular, a linear pair makes 180°. After the tap, gold arcs mark ∠AOD and ∠BOC, pink arcs ∠AOC and ∠BOD, opposite sides flash in pairs, and “vertical angles” writes at the top.',
+      'pair-sum': 'A line through O with opposite rays OA and OC and a ray OB with a handle, a pink and a gold arc with live measures, a live sum such as 120 + 60 = 180 and the counter “places 0 of 3”. After the third place, a half protractor appears with teal readouts and “(180 − b) + b = 180”.',
+      'equal-pair': 'The same line with A and C. A grey guess ray waits at 40°. After the tap, a blue ray at 90° and the yellow guess, two white right-angle squares, and “x + x = 180, 2x = 180, x = 90”.',
+      'cross': 'Two lines cross at O, one fixed and one with a handle at T. Gold arcs for the vertical pair across from each other, pink arcs for the other pair, each with its live measure, and the counter “places 0 of 3”.',
+      'why': 'The page’s two lines without the page, with ∠1 and ∠3 gold and ∠2 pink, beside a four-row proof table whose last reason is a dashed box. Three boxes offer the reason. After the tap the blank fills in blue and the theorem about vertical angles writes under the table.',
+      'confess': 'The proof table stays at the side. Three small grey crossings with their measures sit below one white line; dozens of grey lines through the same point fan out, and “∠2: any size” writes in pink and pulses.',
+      'converse': 'A statement and its converse written one under the other, and two boxes: True and False. After the tap, the ramp with its gold 23° at the foot and a house whose roof ridge makes a pink 157° angle, with “23° + 157° = 180°” and “no common side”.',
+      'algebra': 'Lines FB and AL cross at E with the gold labels (x + 120)° and (24 − 5x)°, and three boxes: 104°, 136°, 76°. After the tap the equations write at the side, both labels become 104° and the other two angles show 76° in pink.',
+      'your-turn': 'Two crossing lines with the gold vertical angles marked 1 and 2 and “?”, and three boxes: 45°, 90°, 135°. After the tap, the equations write, the line turns until both angles are 45°, and the other two show 135° in pink.',
+      'two-r': 'The first four lines of the page and its figure, with the fourth line glowing, and three boxes for what 2∠R means. After the tap, the linear pair AOD and AOC lights up, two white right angles fill the same straight angle and “2∠R = 2 × 90° = 180°” writes at the top.',
+      'resolve': 'The page again. Each line in turn gets a thin blue box and a short English gloss beside it (under the page on a narrow screen).',
+      'teaser': 'A line-art cube draws on edge by edge. At two crossings of its edges, small grey rings mark where the edges disagree about which square is in front.',
+    },
+    background: [
+      'According to Proclus, Thales (sixth century BC) discovered that vertical angles are equal, and Euclid proved it (Elements I.15). Measuring a straight angle as “two right angles”, as the page does, is Euclid’s own way: he never uses degrees. The page in the lesson is our own re-setting, in modern Chinese, of the kind of page a geometry book of that tradition shows.',
+      'The inverse of the vertical-angle theorem (“if two angles are not vertical angles, they are not equal”) is false; its contrapositive (“if two angles are not equal, they are not vertical angles”) is true, as the contrapositive of a true statement always is (Chapter 1). Follow-up problem: LA and LE are opposite rays, ∡TLA = (6x − 1)° and ∡TLE = (20x − 1)° (a linear pair, so 26x − 2 = 180 and x = 7: 41° and 139°).',
+      'The impossible cube in the teaser: in a real cube the two crossings in this drawing could pass either way, but both must agree. Here one back edge passes behind and one front edge passes behind, which no real cube allows. The next lesson starts there.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
