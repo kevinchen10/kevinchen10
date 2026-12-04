@@ -140,8 +140,8 @@
     "who": "George David Birkhoff (1884–1944)",
     "source": "Basic Geometry (with Ralph Beatley), 1940, the principle of the protractor",
     "attributed": false,
-    "ask": "The protractor puts 160 and 50 on the sides of ∠AOB. What is its measure, and why does Birkhoff subtract?",
-    "answer": "|160 − 50| = 110°. The numbers are the rays’ coordinates, and the angle is their difference, just as a distance is the difference of ruler coordinates."
+    "ask": "A protractor lies along a runway with its 180 at the far end. A landing plane’s path reads 177. How steep is the plane coming down?",
+    "answer": "|180 − 177| = 3°, the glide angle of the landing this lesson opens with. Birkhoff’s subtraction works from either end of the protractor."
   },
   "03-3-betweenness-of-rays": {
     "text": "…we must first base such words as “between” upon clear concepts, a thing which is quite feasible but which I have not seen done.",
