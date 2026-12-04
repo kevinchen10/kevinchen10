@@ -141,12 +141,16 @@
     ctx.say();
     const plan = rowsPlan(ctx, [{ tex: `${gd('23')}+${cp('67')}=90` }, { text: 'complementary' }]);
     const a = cam(ctx, wallSpec(ctx), { runTime: 1.2 });
-    const w = (S.guess = AN.rayGuess(ctx.scene, { at: R.C, base: R.GUESS.base, dir: R.GUESS.dir, range: R.GUESS.range, snap: 1, start: 20, r: R.GUESS.r, id: 'wall', label: 'Your guess for the angle at the top: drag to open it' }));
+    const gOpts = { at: R.C, base: R.GUESS.base, dir: R.GUESS.dir, range: R.GUESS.range, snap: 1, start: 20, r: R.GUESS.r, id: 'wall', label: 'Your guess for the angle at the top: drag to open it' };
+    const w = (S.guess = AN.rayGuess(ctx.scene, gOpts));
     await ctx.play(AnimGroup([a, FadeOut(S.car.mobs.filter(hasKid), { runTime: 0.8 }), FadeIn(w.mobs.filter((m) => !m.attrs || !m.attrs['data-track']), { runTime: 0.8 })]));
     const g = await ctx.ask(w, { default: R.wallValue() });
     if (NEAR(g)) ctx.say('67°. And 23 + 67 = 90: together they make a right angle. Two angles whose measures add to 90° are complementary.', 'The angle at the top: 67°.');
     else ctx.say(`It’s 67°; you guessed ${g}°. And 23 + 67 = 90, a right angle. Angles whose measures add to 90° are complementary.`, 'The angle at the top: 67°.');
     await ctx.play(w.reveal(R.wallValue(), { tol: 8, label: '' }));
+    // on a phone a right guess lies along the ramp, where its yellow readout, the ✓ and the teal 67 would pile up:
+    // the readout goes (it says what the teal reading says); the yellow ray and the ✓ stay
+    if (ctx.narrow && NEAR(g)) gOpts.readout = false;
     S.wallArc = arcAt(ctx, R.C, R.D, R.B, { color: K.comp, fill: 0.2, label: '' });
     await ctx.play(S.wallArc.show());
     // a half protractor slides onto C, its base along the wall: the ramp crosses it at teal 67
