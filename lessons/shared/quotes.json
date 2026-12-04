@@ -173,6 +173,6 @@
     "source": "Letter to his father Farkas, Temesvár, 3 November 1823, on his geometry without Euclid's parallel postulate (English translation)",
     "attributed": false,
     "ask": "Bolyai's strange new universe began with Euclid's rule about parallels. On the cube, edges DL and KT never meet. What else must be true for them to be parallel?",
-    "answer": "They must lie in one plane, as DL and KT do in the front face. Edges that never meet and share no plane, such as DL and BR, are neither parallel nor perpendicular."
+    "answer": "They must also lie in one plane, as DL and KT do in the front face. Never meeting is not enough on its own; the cube shows why."
   }
 }
