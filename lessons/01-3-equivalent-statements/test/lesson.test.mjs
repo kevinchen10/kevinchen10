@@ -265,17 +265,17 @@ test('four: the four statements in letters, bracketed in two pairs', async () =>
 test('confess: the Dormouse\'s converse holds', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await reach(page, 'confess');
-  assert.match(await text(page, '#caption'), /^I have to confess/);
+  assert.match(await text(page, '#caption'), /^For the Dormouse, though, the converse does hold/);
   await ctx.close();
 });
 
 test('atlantis: three cards, three bins; 3 of 3 or 1 of 3', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'atlantis', 'right');
-  assert.ok((await labels(r.page)).includes('3 of 3 match'));
+  assert.ok((await labels(r.page)).includes('3 of 3 right'));
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'atlantis', 'wrong');
-  assert.ok((await labels(w.page)).includes('1 of 3 match'));
+  assert.ok((await labels(w.page)).includes('1 of 3 right'));
   assert.match(await text(w.page, '#caption'), /^Blue shows the right bin\./);
   await r.ctx.close(); await w.ctx.close();
 });

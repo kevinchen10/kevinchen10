@@ -232,7 +232,7 @@ test('your turn: all three right gets the green summary; no red cross anywhere e
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'right', 2500);
   assert.match(await text(page, '#caption'), /Right\. Same color has all three\. No one is older than themselves, and a friend’s friend can be a stranger\./);
-  assert.match(await stageText(page), /3 of 3 match/);
+  assert.match(await stageText(page), /3 of 3 right/);
   assert.equal(await page.$$eval('[stroke="#fc6255"]', (e) => e.length), 0, 'nothing is wrong');
   await ctx.close();
   for (const id of ['which-property', 'soda', 'squares']) {
@@ -247,7 +247,7 @@ test('your turn: the tempting wrong answer "a friend of" in the equals bin gets 
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'wrong', 3000);
   assert.match(await text(page, '#caption'), /Friendship goes both ways, so it looks like equals\. But your friend’s friend can be a stranger: not transitive\./);
-  assert.match(await stageText(page), /2 of 3 match/);
+  assert.match(await stageText(page), /2 of 3 right/);
   assert.ok((await page.$$eval('[stroke="#fc6255"], [fill="#fc6255"]', (e) => e.length)) > 0, 'a red cross marks the wrong card');
   const t = await stageText(page);
   assert.ok(['A', 'B', 'C'].every((s) => t.split(/\s+/).includes(s)), 'the three friends A, B, C');

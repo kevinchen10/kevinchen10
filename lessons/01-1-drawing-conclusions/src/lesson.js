@@ -267,7 +267,7 @@
 
   // 9 ------------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: the candy card fooled me at first. The story says the bitten got candy. It never says only the bitten did.',
+    learn: 'Why isn’t the candy card certain? The story says the bitten got candy. It never says only the bitten did.',
     teach: 'The story’s arrow and the card’s arrow.',
     ask: 'Could Mother have sent candy to someone Muggs never bit?',
     answer: 'Nothing in the story rules it out, so the card is not certain. Turning a statement around like this is a trap that a later lesson names (the converse).',

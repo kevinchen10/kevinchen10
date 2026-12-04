@@ -510,7 +510,7 @@
 
   // 9 ------------------------------------------------------------------
   beat('confess', {
-    learn: 'I have to confess: indirect proof once felt like cheating. Assume what you don’t believe? If it leads to the impossible, it’s false.',
+    learn: 'Supposing the opposite can feel like cheating: why assume what you don’t believe? Because if it leads to the impossible, it’s false.',
     teach: 'Why supposing the opposite is fair.',
     ask: 'Why is it fair to assume something we believe is false?',
     answer: 'We only assume it to show it leads to a contradiction; that proves it false, which proves the conclusion.',

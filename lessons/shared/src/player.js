@@ -322,9 +322,10 @@
       const box = document.createElement('div');
       box.className = 'resume';
       box.style.top = ((this.scene.baseInsets.top || 0) + 8) + 'px';
-      box.innerHTML = '<span>Pick up where you left off?</span><button type="button" class="primary" data-act="resume">Resume</button><button type="button" class="ghost" data-act="restart">Start over</button>';
+      box.innerHTML = '<span>Pick up where you left off?</span><button type="button" class="k primary" data-act="resume"><span class="kl">Resume</span></button><button type="button" class="k ghost" data-act="restart"><span class="kl">Start over</span></button>';
       box.addEventListener('click', (e) => {
-        const act = e.target && e.target.dataset && e.target.dataset.act;
+        const btn = e.target && e.target.closest && e.target.closest('button[data-act]');
+        const act = btn && btn.dataset.act;
         if (!act) return;
         box.remove();
         if (act === 'resume') {
@@ -334,6 +335,7 @@
         else storage.set({ i: 0 });
       });
       this.dom.stageWrap.appendChild(box);
+      if (root.KEY) KEY.wire(box);
     }
   }
 

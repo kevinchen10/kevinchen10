@@ -129,6 +129,24 @@ test('a quote that wraps to four or more lines keeps its byline close, even on f
   await ctx.close();
 });
 
+test('a quote near a line break does not run into the name line (learning mode, 360 px)', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'q-'));
+  const lesson = join(d, 'break-lesson');
+  mkdirSync(lesson);
+  for (const f of ['lesson.js', 'guide.js']) writeFileSync(join(lesson, f), readFileSync(join(dir, f)));
+  const cfg = JSON.parse(readFileSync(join(dir, 'lesson.config.json'), 'utf8'));
+  cfg.quote = { ...cfg.quote, text: "\u2026trilateral figures being those contained by three, quadrilateral those contained by four, and multilateral those contained by more than four straight lines." };
+  writeFileSync(join(lesson, 'lesson.config.json'), JSON.stringify(cfg));
+  build(lesson);
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto(`file://${join(lesson, 'index.html')}?mode=learn`);
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 20000 });
+  const bs = await boxes(page);
+  assert.ok(bs[0].bottom <= bs[1].top + 0.5, `quote bottom ${bs[0].bottom} is above name top ${bs[1].top}`);
+  await ctx.close();
+});
+
 test('the build fails, naming the lesson, when it has no quote', () => {
   const d = mkdtempSync(join(tmpdir(), 'q-'));
   const lesson = join(d, 'no-such-lesson-name');

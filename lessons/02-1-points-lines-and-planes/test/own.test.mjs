@@ -37,7 +37,7 @@ test('ten points: the ring holds 10 dots and, after the reveal, all 45 lines', a
 test('six points: the answer is 15 whatever the guess, and a wrong guess is named', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'six', 'right', 1500);
-  assert.match(await caption(page), /^Fifteen\./);
+  assert.match(await caption(page), /^15\. A new point/);
   const seen = await stageText(page);
   assert.match(seen, /6\s*→\s*15|15/);
   for (const jump of ['+3', '+4', '+5']) assert.ok(seen.includes(jump), `the jump ${jump} is written`);
@@ -58,11 +58,14 @@ test('the lines through 6 points are 15 in number', async () => {
 test('the post the string misses is the third, and a wrong tap is told so without “Right”', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'odd-post', 'right', 1500);
-  assert.match(await caption(page), /^Right: it misses the third post/);
+  assert.match(await caption(page), /^Right: the tight string runs past/);
+  await guessAndReveal(page, 'odd-post', 'wrong', 1500);
+  assert.match(await caption(page), /^The tight string runs past.*blue ring/);
+  // the names come in the next step, once the picture is there
+  await goTo(page, await idx(page, 'collinear'));
+  await settle(page);
   assert.match(await stageText(page), /collinear/);
   assert.match(await stageText(page), /noncollinear/);
-  await guessAndReveal(page, 'odd-post', 'wrong', 1500);
-  assert.match(await caption(page), /^It misses the third post/);
   await ctx.close();
 });
 
@@ -71,9 +74,9 @@ test('posts: each answer to “how many posts” gets its own caption', async ()
   await guessAndReveal(page, 'posts', 'right', 800);
   assert.match(await caption(page), /^Two\./);
   await guessAndReveal(page, 'posts', 'wrong', 800);
-  assert.match(await caption(page), /^One post lets the string swing all the way round/);
+  assert.match(await caption(page), /^One post leaves the string free to swing/);
   await guessAndReveal(page, 'posts', 'three', 800);
-  assert.match(await caption(page), /^Three is more than you need/);
+  assert.match(await caption(page), /^Two already do it/);
   await ctx.close();
 });
 
@@ -89,9 +92,9 @@ test('the camera stand: three legs rest flat, and a wrong answer still ends on �
 test('the four claims: all four right gives 4 of 4, and all “true” gives 2 of 4', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'true-false', 'right', 500);
-  assert.match(await stageText(page), /4 of 4 match/);
+  assert.match(await stageText(page), /4 of 4 right/);
   await guessAndReveal(page, 'true-false', 'wrong', 500);
-  assert.match(await stageText(page), /2 of 4 match/);
+  assert.match(await stageText(page), /2 of 4 right/);
   await ctx.close();
 });
 
@@ -99,11 +102,11 @@ test('the confession says two straight lines through A and B would both hold A a
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'bent').guide.learn);
   assert.match(learn, /I have to confess/);
-  assert.match(learn, /both would hold/);
+  assert.match(learn, /two lines through two points/);
   await goTo(page, await idx(page, 'bent'));
   await settle(page);
-  assert.match(await caption(page), /two points make exactly one line/);
-  assert.match(await caption(page), /one point at most/, 'the second caption is on screen once the lines straighten');
+  assert.match(await caption(page), /only one line through two points/);
+  assert.match(await caption(page), /cross at most once/, 'the second caption is on screen once the lines straighten');
   await ctx.close();
 });
 

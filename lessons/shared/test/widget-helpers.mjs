@@ -2,7 +2,7 @@
 import { chromium, VIEWPORTS, openPage, buildWidgets } from './helpers.mjs';
 export { chromium, VIEWPORTS, buildWidgets };
 
-export const BEAT = { opts: 0, optsWrong: 1, sort: 2, sortEuler: 3, connect: 4, connectLine: 5, proof: 6, nlMarker: 7, nlRuler: 8, ifthen: 9, chain: 10, order: 11, eulerChoice: 12, truth: 13, nlBars: 14, optsLong: 15, chainLong: 16, orderLong: 17, sortTex: 18, sortSame: 19, ifthenPhone: 20 };
+export const BEAT = { opts: 0, optsWrong: 1, sort: 2, sortEuler: 3, connect: 4, connectLine: 5, proof: 6, nlMarker: 7, nlRuler: 8, ifthen: 9, chain: 10, order: 11, eulerChoice: 12, truth: 13, nlBars: 14, optsLong: 15, chainLong: 16, orderLong: 17, sortTex: 18, sortSame: 19, ifthenPhone: 20, chainCollapse: 21, orderFit: 22, ifthenDrop: 23, nlReversed: 24 };
 const FIX = (mode) => `test/fixture-widgets/index.html?mode=${mode}`;
 
 export async function open(browser, vpName, { mode = 'learn', beat = 0, state = 'asking' } = {}) {

@@ -197,7 +197,7 @@
       }
       scene.add(fill, hit, dot);
       parts[id] = p;
-      made.push(fill, hit, dot, p.line, p.label);
+      for (const m of [fill, hit, dot, p.line, p.label]) if (m) made.push(m); // 'out' has no outline or name
     }
     function defaultAngle(id, i) {
       if (typeof sp.layout === 'string') {
@@ -420,7 +420,8 @@
         else if (s.form === 'iff') seq = [{ ...P(x), space: false }, Wd(1, 'if and only if', true), { ...P(y), space: true }, Wd(2, '.', false)];
         else throw new Error(`LG.ifThen: unknown form "${s.form}"`);
       }
-      seq.forEach((p, i) => { if (p.kind !== 'w' || /^[A-Za-z]/.test(p.text)) p.text = fixCase(p.text, i === 0); });
+      // in symbol mode the pieces are variable names (a, not b): their case is the lesson's, never a sentence start
+      if (!s.symbols) seq.forEach((p, i) => { if (p.kind !== 'w' || /^[A-Za-z]/.test(p.text)) p.text = fixCase(p.text, i === 0); });
       return seq;
     }
     function layoutOf(seq) {
@@ -470,7 +471,8 @@
     const itemOf = (lay, key) => lay.items.find((i) => i.key === key);
     function ensureLabel(p, it) {
       if (labels[p.key]) return labels[p.key];
-      const lab = new RichLabel(p.text, { space: 'hud', at: () => [ax() + off[p.key][0], ay() + off[p.key][1]], align: 'left', valign: 'top', size: fontPx, color: p.color, z: 30 });
+      // a label that has been dropped keeps the offset it had (frozen), so it can fade out where it stood
+      const lab = new RichLabel(p.text, { space: 'hud', at: () => { const o = lab.frozenOff || off[p.key]; return [ax() + o[0], ay() + o[1]]; }, align: 'left', valign: 'top', size: fontPx, color: p.color, z: 30 });
       setWrap(lab, it.wrap);
       labels[p.key] = lab; off[p.key] = [it.x, it.y]; made.push(lab);
       return lab;
@@ -507,7 +509,7 @@
           fades.push(Write(l2, { runTime: 0.7 }));
         }
       }
-      for (const q of oldSeq) if (!nextKeys.has(q.key) && labels[q.key]) { fades.push(FadeOut(labels[q.key], { runTime: 0.5 })); const k = q.key; delete labels[k]; delete off[k]; }
+      for (const q of oldSeq) if (!nextKeys.has(q.key) && labels[q.key]) { const k = q.key, dropped = labels[k]; dropped.frozenOff = (off[k] || [0, 0]).slice(); fades.push(FadeOut(dropped, { runTime: 0.5 })); delete labels[k]; delete off[k]; }
       let from = null;
       const move = new Anim({ runTime: 1.2 }, {
         begin: () => { from = {}; for (const t of tweens) from[t.key] = off[t.key].slice(); for (const m of moves) setWrap(m.lab, m.it.wrap); },
@@ -674,7 +676,8 @@
   //     nodes [{ id, text, color?, tex? }]  text <= 80 chars; text may carry [#hex|colored words] and *white words*
   //     opts  { layout: 'auto'|'row'|'snake'|'column' (auto: row if it fits, snake at >= 700 px, column when narrow; a row whose boxes
   //             would be under 110 px wide becomes a column),
-  //             place: 'top'|'bottom'|'center' (top), size (17; 14 narrow), boxed (true), arrows (true) }
+  //             place: 'top'|'bottom'|'center' (top), size (17; 14 narrow), boxed (true), arrows (true),
+  //             insets: { top, bottom, left, right } extra px kept free on top of the scene's own (the free area is read when the chain is built) }
   //     returns { show({ upTo }), link(), flash(id), relabel({ [id]: { text, tex } }), flip(id, text), strike(id),
   //               contradiction(afterId, text), append(node), collapse(firstId, lastId, text), box(id), order(opts), inset(), mobs }
   //     All but box, order, inset and mobs return Anims. collapse text may use [1|words] and [2|words] for the first and last node's colors.
@@ -686,7 +689,7 @@
     const { RichLabel } = cls();
     const ui = scene.uiScale || 1, narrow = scene.size.w < 700;
     const fontPx = o.size ?? (narrow ? 14 : 17), size = fontPx * ui;
-    const A = W.area(scene), padX = 12 * ui, padY = 8 * ui, gapA = 34 * ui, rowGap = 30 * ui;
+    const A = W.area(scene, o.insets), padX = 12 * ui, padY = 8 * ui, gapA = 34 * ui, rowGap = 30 * ui;
     const place = o.place || 'top', boxed = o.boxed !== false, arrowsOn = o.arrows !== false;
     const nodes = [];
     const made = [];
@@ -805,13 +808,17 @@
     const idx = (id) => { const i = nodes.findIndex((n) => n.id === id); if (i < 0) throw new Error(`LG.chain: no node "${id}"`); return i; };
     const nodeIn = (n) => new AnimGroup([Create(n.frame, { runTime: 0.7 }), Write(n.lab, { runTime: 0.9 })]);
     const arrowIn = (n) => { const a = arrowInto(n); n.arrowDrawn = true; return Create(a, { runTime: 0.6 }); };
+    // Slides every node that has a target. A newer slide takes over the nodes it moves: the older one stops touching them,
+    // so a tap during a slide can never find a node without its target (and the older anim still ends cleanly).
+    let slideSeq = 0;
     const tweenRects = () => {
-      const moving = nodes.filter((n) => n.target);
+      const moving = nodes.filter((n) => n.target).map((n) => ({ n, to: n.target }));
+      const id = ++slideSeq;
       let from = null;
       return new Anim({ runTime: 0.9 }, {
-        begin: () => { from = moving.map((n) => Object.assign({}, n.rect)); },
-        update: (a) => moving.forEach((n, i) => { const f = from[i], t = n.target; n.rect = { x: lerp(f.x, t.x, a), y: lerp(f.y, t.y, a), w: lerp(f.w, t.w, a), h: lerp(f.h, t.h, a) }; }),
-        finish: () => moving.forEach((n) => { n.rect = n.target; n.target = null; }),
+        begin: () => { from = moving.map(({ n }) => { n.slide = id; return Object.assign({}, n.rect); }); },
+        update: (a) => moving.forEach(({ n, to }, i) => { if (n.slide !== id) return; const f = from[i]; n.rect = { x: lerp(f.x, to.x, a), y: lerp(f.y, to.y, a), w: lerp(f.w, to.w, a), h: lerp(f.h, to.h, a) }; }),
+        finish: () => moving.forEach(({ n, to }) => { if (n.slide !== id) return; n.rect = to; if (n.target === to) n.target = null; n.slide = 0; }),
       });
     };
 
@@ -888,10 +895,12 @@
       applyLayout(false);
       merged.rect = Object.assign({}, merged.target); merged.target = null;
       const fades = [];
+      // every arrow that touched the group goes: the ones into its nodes (and the one into the first, which the merged
+      // node gets anew), so none is left lying over the merged box
       for (const n of group) {
-        arrows.delete(n.id);
         fades.push(FadeOut(n.frame, { runTime: 0.6 }), FadeOut(n.lab, { runTime: 0.6 }));
-        const a = arrows.get(n.id); void a;
+        const a = arrows.get(n.id);
+        if (a) { if (a.scene) fades.push(FadeOut(a, { runTime: 0.4 })); arrows.delete(n.id); }
       }
       for (const [k, m] of [...arrows]) if (!nodes.some((n) => n.id === k)) { if (m.scene) fades.push(FadeOut(m, { runTime: 0.4 })); arrows.delete(k); }
       void g0;
@@ -911,17 +920,22 @@
       const slots = nodes.map((n) => Object.assign({}, n.rect)); // chain positions, by position in the right order
       const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
       const poolLay = () => {
-        // the pool: a wrapped row under the chain slots
-        const out = {}, avail = A.w;
-        let x = 0, y = 0, rowH = 0;
-        const top = Math.max(...slots.map((r) => r.y + r.h)) + 24 * ui;
+        // the pool: a wrapped row under the chain slots. When that would run off the stage (a phone, teaching mode), the
+        // loose statements start right under the nodes already placed instead, so everything always fits where the chain fits.
+        const out = {}, avail = A.w, gapP = 12 * ui;
         const rem = pool.filter((id) => !chosen.includes(id));
         const rows = []; let cur = [], curW = 0;
-        for (const id of rem) { const r = byId[id].rect; const wd = Math.min(r.w, avail); if (curW + wd + (cur.length ? 12 * ui : 0) > avail && cur.length) { rows.push(cur); cur = []; curW = 0; } cur.push([id, wd, r.h]); curW += wd + (cur.length > 1 ? 12 * ui : 0); }
+        for (const id of rem) { const r = byId[id].rect; const wd = Math.min(r.w, avail); if (curW + wd + (cur.length ? gapP : 0) > avail && cur.length) { rows.push(cur); cur = []; curW = 0; } cur.push([id, wd, r.h]); curW += wd + (cur.length > 1 ? gapP : 0); }
         if (cur.length) rows.push(cur);
+        const poolH = rows.reduce((s, row) => s + Math.max(...row.map((r) => r[2])) + gapP, 0) - gapP;
+        const limit = A.bottom - 6 * ui;
+        let top = Math.max(...slots.map((r) => r.y + r.h)) + 24 * ui;
+        if (rows.length && top + poolH > limit) {
+          const k = chosen.length - 1;
+          top = k >= 0 ? slots[k].y + slots[k].h + 14 * ui : Math.min(...slots.map((r) => r.y));
+        }
         let yy = top;
-        for (const row of rows) { const tw = row.reduce((s, r) => s + r[1], 0) + 12 * ui * (row.length - 1); let xx = A.cx - tw / 2; const h = Math.max(...row.map((r) => r[2])); for (const [id, wd, hh] of row) { out[id] = { x: xx, y: yy, w: wd, h: hh }; xx += wd + 12 * ui; } yy += h + 12 * ui; }
-        void x; void y; void rowH;
+        for (const row of rows) { const tw = row.reduce((s, r) => s + r[1], 0) + gapP * (row.length - 1); let xx = A.cx - tw / 2; const h = Math.max(...row.map((r) => r[2])); for (const [id, wd, hh] of row) { out[id] = { x: xx, y: yy, w: wd, h: hh }; xx += wd + gapP; } yy += h + gapP; }
         return out;
       };
       const sizeSet = {};

@@ -572,18 +572,24 @@
       Object.assign(this.cam, this.cam.fit(region, this.size, this.fitOpts(opts)));
       this.requestRender();
     }
+    // The animation reads `target` (the camera values it will end at) as soon as it is made. While the scene is replaying
+    // instantly (a rebuild, a resize, Back) the camera also moves at once, so code between ctx.frame() and ctx.play()
+    // that converts pixels to world units already sees the new camera.
     frame(region, opts = {}) {
       let from = null, to = null;
-      return new Anim(Object.assign({ runTime: 1.2 }, opts), {
+      const aim = () => { this.cam.spec = { region, opts }; to = this.cam.fit(region, this.size, this.fitOpts(opts)); return to; };
+      const a = new Anim(Object.assign({ runTime: 1.2 }, opts), {
         begin: () => {
-          this.cam.spec = { region, opts };
           from = { cx: this.cam.cx, cy: this.cam.cy, s: this.cam.s, ox: this.cam.ox, oy: this.cam.oy };
-          to = this.cam.fit(region, this.size, this.fitOpts(opts));
+          aim();
         },
-        update: (a) => {
-          for (const k in to) this.cam[k] = k === 's' ? Math.exp(lerp(Math.log(from.s), Math.log(to.s), a)) : lerp(from[k], to[k], a);
+        update: (t) => {
+          for (const k in to) this.cam[k] = k === 's' ? Math.exp(lerp(Math.log(from.s), Math.log(to.s), t)) : lerp(from[k], to[k], t);
         },
       });
+      Object.defineProperty(a, 'target', { get: () => to || this.cam.fit(region, this.size, this.fitOpts(opts)) });
+      if (this.instant) this.frameNow(region, opts);
+      return a;
     }
     refit() { if (this.cam.spec) Object.assign(this.cam, this.cam.fit(this.cam.spec.region, this.size, this.fitOpts(this.cam.spec.opts))); }
     play(...args) {

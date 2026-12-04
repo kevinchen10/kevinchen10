@@ -59,13 +59,30 @@ once the lesson moves on, so your first real beat starts on a black stage and sh
 ## 4. Shape of the lesson
 
 Quote beat, then: the everyday hook; a guess before every reveal (the learner's yellow guess stays on screen next to the blue truth);
-intuition before the formal word (the name appears after the picture); one "I have to confess" beat (measuring is not proving, or the limit of what was shown);
+intuition before the formal word (the name appears after the picture); one "I have to confess" beat only where the lesson takes back something it drew, said or skipped earlier (a drawing that cheated, a case left out, measuring is not proving); a point that is only new or surprising is stated plainly, and never invent a personal admission ("it fooled me at first");
 a "your turn" problem whose tempting wrong answer gets its own explanation; the hook resolved at the end; a one-line teaser for the next lesson.
 No chapter cards, no section titles inside the lesson. Use the book-derived scene and numbers you were given; if a lesson would need a generic placeholder, say so in your report.
+
+### Written for someone who has never seen the topic (the first-timer rules)
+
+The reader is a student meeting the topic for the first time, with no teacher beside them. 3Blue1Brown is the model:
+names come after the thing is on screen and understood, every step says why, and questions arrive only once the pieces are clear.
+1. **Show before you name or ask.** Every object (a post, a ray, a protractor, a marker) is on screen, and explained in everyday words if it is not common, *before* any caption names it or asks about it. A question never mentions something the learner has not yet seen.
+2. **One idea per beat, and use as many beats as the ideas need.** A beat's caption carries one idea. If explaining needs more words than the caption limit, split it into more beats (show / name / state the rule / ask); never squeeze two ideas into one caption. Narration-only beats are fine and expected.
+3. **Say why.** After a rule or a reveal, the caption (or the next beat) gives the reason in plain words, not only the fact.
+4. **Simpler case first.** Before the general question, show the simplest case (one post before two, three points before five).
+5. **Connect to what the learner knows.** Tie a new idea to an everyday thing or to an earlier lesson in a sentence.
+6. **Directions name the object and the action.** “Tap 1, 2 or 3 posts below”, “Drag the yellow marker on the number line”, “Drag each card onto true or false”. Never “tap your answer” or “drag the marker” alone.
+7. **Define every new word where it first appears**, in the same caption or the one before (a *postulate* is a rule we agree to start from; “co-” means together).
+8. **End with the takeaway.** Before the teaser, one beat states on screen what to keep from the lesson (the rules or the key idea), not only the hook's resolution.
+9. **US spelling** in everything a person reads (color, gray, center, kilometer, around, labeled).
+
+Review every lesson with the first-timer check: read only the learning-mode captions in order, as a student who has never seen geometry, and flag every word, symbol or step that has not been shown or explained by then.
 
 ## 5. Limits
 
 - Subtitle: at most 2 lines at 1093 px wide, at most 3 at 360 px. Teach direction: 1 line at 1093 px (2 at phones).
+  This limit is per beat, not per idea: when an explanation needs more room, add beats (see the first-timer rules), don't cut the explanation.
 - The text box stays inside the screen and off the figure. Camera insets already keep the drawing clear of the zones and text.
 - Windows laptops 1093x530 and 1280x630; phones 390x844 and 360x740. No horizontal scroll.
 
@@ -126,7 +143,9 @@ FINAL API
       show() Anim | reveal(rightId) Anim | hide() Anim | judge() 'right'|'wrong'|undefined (after reveal)
       rect(id) -> { x, y, w, h } hud px | inset() -> { bottom } or { top } (px band, for ctx.frame insets)
     on(fn) fires with the picked id. Hit element of each box: data-opt="<id>".
-    Look: square 1.5 px grey frames; the pick is yellow 2.5 px; reveal draws a blue 2.5 px frame just outside the right box;
+    Look: key buttons (src/keys.js): a black face in a square 1.5 px grey frame on a base 5 px deep; a press drops the face
+    and label onto the base and they spring back in 80 ms; the pick is yellow 2.5 px, base too; reveal draws a blue 2.5 px
+    frame just outside the right key, base included;
     check mark beside a right pick, cross beside a wrong pick only when markWrong.
 
   W.sorter(scene, cards, bins, opts)
@@ -280,3 +299,59 @@ A statement's truth lamp: true = white filled disc "true"; false = grey hollow r
 ### Checker helper (check.mjs)
 `h.dragSel(fromSel, toSel)` presses at the center of the first element matching `fromSel`, moves in 8 steps to the center of the first match of `toSel`, releases; throws `no element <sel>`.
 Hit elements carry `data-opt`, `data-card`, `data-bin`, `data-tag`, `data-pt`, `data-row`, `data-region`, `data-part`, `data-link`, `data-ruler`, `data-track`, `data-marker`; use them with `h.clickSel` and `h.dragSel`.
+
+## 11. Widget APIs added for Chapter 3
+
+### AN (src/angles.js, loaded after NL)
+
+Angles are degrees; a heading is counterclockwise from +x in world units (y up). A numbering is `{ base, dir }`: coordinate c lies at heading
+`base + dir * c`. Sizes are CSS px × `scene.uiScale`. Colors: idle `#888888`, the learner's guess `#FFFF00`, revealed truth `#58C4DD`, the check mark via
+`W.mark`, a cross only with `markWrong`; every other color is the lesson's. Every method that returns an Anim ends in its final state at once when
+`scene.instant` is true. Every tappable or draggable element has role `button` or `slider`, `tabindex`, an `aria-label`, and loses them on `lock()`.
+
+Pure helpers (also `require('./angles.js')` in Node): `AN.polar(at, r, deg)`, `AN.norm(deg)` ([0, 360)), `AN.gap(h1, h2)` ([0, 180]),
+`AN.coord({ base, dir }, heading)` ([0, 360)), `AN.heading({ base, dir }, c)` (`base + dir * c`, not wrapped), `AN.between(a, b, c)` (strictly, either way round),
+`AN.halfRotation(headings)` (`{ base, coords }` or `null` when the widest gap is under 180), `AN.dms(deg, { seconds })` (`"9°30′"`, `"0°6′0″"`).
+
+`AN.arc(scene, v, p, q, opts)` returns a mob (it owns its label and wedge): an angle mark at `v` from the direction of `p` to the direction of `q`
+(points or functions, followed live).
+- opts: `dir` ('short' | 'ccw' | 'cw'; a straight angle needs ccw or cw), `rpx` (34; 46, 58 for nested marks), `color`, `width` (2.5), `fill` (0..1), `z` (12),
+  `right` ('auto': within 0.25° of 90 the arc becomes a square drawn along the two sides; true; false),
+  `label` (KaTeX | `'measure'` | `(m) => KaTeX` | `''`), `labelColor`, `labelGap` (14), `size` (18).
+- `deg()`, `show()`, `hide()`, `flash()` (Anims), `set(opts)` (options, or any mob style such as `{ stroke }`, so `W.choice` can color it), `mid(t = 1)` (world point on the bisector), `region(pad)`.
+
+`AN.fan(scene, { at, name, nameDeg, len, numbering, rays: [{ id, deg | coord, len, name, at, dot, color, width, arrow, dash, opposite }] })`:
+- `ray(id)` → `{ id, deg(), coord(), tip(), point(t), mobs }`; `show({ ids, lag })`, `hide()`, `add(ray)`, `remove(id)` (Anims);
+  `turn(id, deg, { by, runTime })` (the shortest way, or `by` degrees), `turnTo(id, { coord })` (Anims); `set(id, deg)` (instant);
+  `angle(a, b)`, `coordOf(id)`, `arc(a, b, opts)` (an `AN.arc` that follows the rays), `region(pad)`, `numbering`, `at`, `mobs`.
+- `sector(a, b, { r, dir })` → an invisible wedge, `hit: 'all'`, `data-sector="a-b"`: pass it to `W.choice` as an item's `hit` (the item's `mob` is the arc).
+  `sectorPoint(a, b, t = 0.5)` → the world point to tap in a walkthrough.
+- `drag(id, { range | coords, snap, onRelease, label })` → explore widget. Press on the ray (30 px band) or on its 26 px tip handle (`data-ray="<id>"`, role slider,
+  `aria-valuenow` = the coordinate). The ray points at the pointer's heading; `range` clamps to the angularly nearer end and never wraps; values below 0 are allowed.
+  `on(fn)` fires `{ id, deg, coord }` on every move; `onRelease` once per release and per key press. Arrow keys step by `snap` (Shift: 5 ×). A ray with `opposite` takes its partner along.
+
+`AN.protractor(scene, { at | fan, r, kind, base, dir, ticks, spokes, color, numColor, size, id, z })`: a numbered half or full rotation. With `fan`, the protractor
+shares the fan's `numbering`, so turning it changes the fan's coordinates, never its rays. `state()`, `set()`, `coord(heading)`, `heading(c)`, `point(c, t)`,
+`show()`, `hide()`, `turn(dDeg)`, `flip()` (c becomes 180 − c), `moveTo({ at, base, dir })` (Anims), `readout(fan, ids, { color })` (a group of live teal
+coordinates, hidden while a ray lies outside a half protractor; `values()`, `show()`, `hide()`), `rotate({ snap, bounds, onRelease })` (explore widget, drag the band,
+`data-prot="<id>"`), `marker(opts)` (an `AN.rayGuess` bound to it), `region(pad)`, `on(fn)`. 1° ticks are drawn only while 1° spans 4 px on screen.
+
+`AN.rayGuess(scene, { at, base, dir, range, snap, start, r, hit, readout, fmt, arc, id, label })`: a guess widget (`draft` is the snapped value; `ctx.ask(w, { default })`).
+A tap or drag in the sector (`data-track="<id>"`) sets the ray; the tip handle is `data-marker="<id>"`. `reveal(truth | [lo, hi], { tol, markWrong, open, label })` (Anim),
+`judge()`, `region(pad)`. Walkthroughs tap `AN.polar(at, 0.8 * r, heading)`.
+
+### Shared-code behavior added with Chapter 3
+
+- `LG.chain(scene, nodes, { insets })` and `W.options(scene, items, { insets })`: `insets: { top, bottom, left, right }` keeps extra px free on top of the scene's own
+  (they read the free area when they are built, so say it here instead of changing `scene.baseInsets`).
+- `ctx.frame()` / `scene.frame()` also expose `anim.target` (the camera values it will end at), and move the camera at once while the scene replays instantly.
+- `chain.collapse()` removes every arrow that touched the collapsed nodes; `chain.order()` survives taps during a slide, and its loose statements always fit
+  where the chain fits (they start under the nodes already placed when there is no room below the chain).
+- `LG.ifThen` keeps dropped words in place while they fade out, and leaves the case of symbols alone (`a → b`, `not b`).
+- `LG.euler(...).mobs` holds no null entries. `NL.line` arrowheads point outward when `dir: -1`; `line.ruler()` redraws while it is dragged.
+
+### Key buttons (src/keys.js)
+Every button a learner presses is a key: the mode choices, Resume / Start over, and the W.options answer boxes. The look is
+"always a key" (face and base always drawn, pure black face) with an 80 ms spring back (`--key-up` in style.css).
+`KEY.html(label, cls)` gives the markup, `KEY.wire(root)` sizes them, and `KEY.down(els, d)` / `KEY.up(els)` press any
+elements with the CSS `translate` property (SVG transforms untouched). The Back / Continue edge zones are not keys.

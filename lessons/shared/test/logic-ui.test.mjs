@@ -46,9 +46,9 @@ test('ifThen: colors, converse, inverse, contrapositive, forms, symbols, back ag
   assert.equal(await sentence(h), 'You live in the Ozarks only if you live in the United States.');
   await play(h, '__t.it.toForm("if-then")');
   await play(h, '__t.it.toSymbols()');
-  assert.equal(await sentence(h), 'A → b');
+  assert.equal(await sentence(h), 'a → b');
   await play(h, '__t.it.inverse()');
-  assert.equal(await sentence(h), 'Not a → not b');
+  assert.equal(await sentence(h), 'not a → not b');
   await play(h, '__t.it.toWords()');
   assert.equal(await sentence(h), 'If you do not live in the Ozarks, then you do not live in the United States.');
   assert.ok(await h.ev(() => !!__t.it.phrase('a') && __t.it.phrase('b') !== __t.it.phrase('a')));

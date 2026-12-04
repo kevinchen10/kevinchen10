@@ -63,7 +63,7 @@ test('guide: the summary names the six examples and the background, and never th
   assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 6);
-  assert.match(text, /Leibniz/);
+  assert.match(text, /Descartes/);
   await ctx.close();
 });
 
