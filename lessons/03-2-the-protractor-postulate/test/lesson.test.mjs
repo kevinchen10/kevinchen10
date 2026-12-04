@@ -164,7 +164,7 @@ test('longer: a tap on the longer-sided angle is explained, and the measures are
   for (const s of ['40°', '55°']) assert.ok(seen.includes(s), `lacks ${s}`);
   assert.match(await text(page, '#caption'), /∠Y: 55° against 40°/);
   await afterReveal(page, 'longer', 'wrong');
-  assert.match(await text(page, '#caption'), /sides are rays with no end.*∠X is 40° and ∠Y is 55°/);
+  assert.match(await text(page, '#caption'), /sides are rays with no end.*∡X\s*=\s*40° and ∡Y\s*=\s*55°/);
   await ctx.close();
 });
 

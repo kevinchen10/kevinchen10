@@ -12,7 +12,10 @@ const turnTo = async (h, from, to, label, seen) => {
 export default {
   figure: null, // the camera insets already keep the picture clear of the captions; the screenshots are checked by eye
   act: {
-    'how-high': { right: (h) => h.tapWorld([-7.8, -4.2]), wrong: (h) => h.tapWorld([-2, -4.2]) },
+    'how-high': {
+      right: async (h) => h.tapWorld([-7.8, (await h.page.viewportSize()).width < 700 ? -6.5 : -4.2]),
+      wrong: async (h) => h.tapWorld([-2, (await h.page.viewportSize()).width < 700 ? -6.5 : -4.2]),
+    },
     aob: pick('d110', 'd160'),
     turn: {
       right: async (h) => {

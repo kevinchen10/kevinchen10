@@ -64,8 +64,10 @@ const dragBand = async (page, from, to) => {
   await page.mouse.move((fx + tx) / 2, (fy + ty) / 2, { steps: 4 }); await page.mouse.move(tx, ty, { steps: 4 }); await page.mouse.up();
   await page.waitForTimeout(250);
 };
+// the altitude line sits lower on a phone
+const altY = async (page) => ((await page.viewportSize()).width < 700 ? -6.5 : -4.2);
 export const ACT = {
-  'how-high': { right: (page) => tapWorld(page, [-7.8, -4.2]), wrong: (page) => tapWorld(page, [-2, -4.2]), other: (page) => tapWorld(page, [-4, -4.2]) },
+  'how-high': { right: async (page) => tapWorld(page, [-7.8, await altY(page)]), wrong: async (page) => tapWorld(page, [-2, await altY(page)]), other: async (page) => tapWorld(page, [-4, await altY(page)]) },
   aob: { right: clickSel('[data-opt="d110"]'), wrong: clickSel('[data-opt="d160"]'), other: clickSel('[data-opt="d250"]') },
   turn: { right: async (page) => { for (const p of [[-0.625, 3.545], [1.231, 3.383], [-1.521, 3.263]]) await dragBand(page, [0, 3.6], p); } },
   longer: { right: clickSel('[data-opt="Y"]'), wrong: clickSel('[data-opt="X"]'), other: clickSel('[data-opt="same"]') },

@@ -73,6 +73,11 @@
   };
   // a stand-in for an AN.fan ray, so a protractor's readout can follow a fixed direction
   const fake = (map) => ({ ray: (id) => ({ deg: () => map[id] }) });
+  // hide a protractor's own number wherever a live readout sits on it
+  const mute = (prot, ro) => prot.mobs.filter((m) => m.coordNum !== undefined).forEach((m) => m.addUpdater(() => {
+    const v = Object.values(ro.values());
+    if (v.some((x) => Math.abs(x - m.coordNum) < 0.5)) m.vis = 0;
+  }));
   const angleName = (tex, at, ctx, dy) => tag(ctx, at, tex, K.text, dy, { size: ctx.narrow ? 18 : 22 });
 
   // ---------------------------------------------------------------- the landing picture (hook and confession)
@@ -81,16 +86,16 @@
   const LIFT = 0.4;                                          // the plane rides this far above its path
   const FAR = { x: -8, y: 8 * T15 + LIFT };                  // four miles out
   const LAND_TOP = (ctx) => [-11, ctx.narrow ? -3.0 : -1.7, 3, 4.1];
-  const LAND_ALL = [-11, -5.2, 3, 4.1];
-  const ALT_Y = -4.2;
-  function landing(ctx) {
+  const LAND_ALL = (ctx) => [-11, ctx.narrow ? -7.5 : -5.2, 3, 4.1];
+  const altY = (ctx) => (ctx.narrow ? -6.5 : -4.2);
+  function landing(ctx, lo = {}) {
     const ui = ctx.uiScale, n = ctx.narrow;
     const pl = (S.pl = { x: -10.4, y: 10.4 * T15 + LIFT, tilt: -15, sc: n ? 1.6 : 1.25 });
     const ground = Line([-11, 0], [3, 0], { stroke: K.text, width: 2, z: 5 });
     const strip = Line([-1.2, 0], [2.8, 0], { stroke: K.text, width: 5, z: 6, cap: 'butt' });
     const path = Line([-10.6, 10.6 * T15], Z, { stroke: K.muted, width: 1.8, z: 4, dash: '7 6' });
     const plane = FIG.plane(pl);
-    const arc = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: n ? 70 : 100, label: '3^{\\circ}', size: n ? 18 : 22, labelGap: 8 });
+    const arc = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: lo.arcPx || (n ? 70 : 100), label: '3^{\\circ}', size: n ? 18 : 22, labelGap: 8 });
     const brace = Poly([[-8, -0.5], [-8, -0.85], [0, -0.85], [0, -0.5]], { stroke: K.text, width: 2, z: 5 });
     const braceLab = new Label('\\text{4 miles}', { at: [-4, -0.85], dy: 20 * ui, size: n ? 18 : 22, color: K.text, z: 25 });
     const note = new Label('\\text{not to scale}', { at: [-2.4, 2.4], size: n ? 13 : 15, color: K.muted, z: 25 });
@@ -104,7 +109,7 @@
 
   // ================================================================== 2 landing
   beat('landing', {
-    learn: 'Some airliners must come in to land at 3° for their last four miles. How high is a plane when that last stretch begins?',
+    learn: 'On its final approach, a big jet glides down a 3° path for four miles. How high is it when that glide begins?',
     teach: 'A plane landing at 3°.',
     ask: 'Where is the 3° angle in the picture?',
     answer: 'At the touchdown point, between the ground and the plane’s straight path down.',
@@ -132,10 +137,10 @@
     answer: 'Any estimate for now; the lesson ends by measuring it (about 1,100 feet).',
   }, async (ctx) => {
     ctx.say();
-    const nl = (S.alt = altLine(ctx, ALT_Y, 'alt'));
-    const feet = feetWord(ctx, ALT_Y);
+    const nl = (S.alt = altLine(ctx, altY(ctx), 'alt'));
+    const feet = feetWord(ctx, altY(ctx));
     dyn(feet);
-    await ctx.play(AnimGroup([ctx.frame(LAND_ALL, { runTime: 1.2, pad: pad(ctx) }), nl.show()]));
+    await ctx.play(AnimGroup([ctx.frame(LAND_ALL(ctx), { runTime: 1.2, pad: pad(ctx) }), nl.show()]));
     await ctx.play(Write(feet, { runTime: 0.6 }));
     const w = nl.marker({ id: 'how', range: [0, 6000], snap: 100, start: 3000, label: 'Your guess for the height in feet: slide along the line' });
     S.how = await ctx.ask(w, { default: 1100 });
@@ -148,7 +153,7 @@
     learn: 'Over 4,000 years ago, the Babylonians split a full turn into 360 equal angles, degrees. With 36 rays, neighbors are 10° apart.',
     teach: 'A full turn: 360 degrees.',
     ask: 'How many degrees apart are 36 evenly spaced rays?',
-    answer: '360 ÷ 36 = 10°.',
+    answer: '360 ÷ 36 = 10°.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -185,10 +190,10 @@
   const AOB = { B: 50, A: 160 };       // coordinates of OB and OA
   const BASE0 = -30;                   // the ring's coordinate 0 lies at heading -30
   beat('aob', {
-    learn: 'Ray OB is on 50 and ray OA on 160. How many degrees is ∠AOB? Tap your answer.',
+    learn: 'Ray OB is on 50 and ray OA on 160. What is the measure of ∠AOB? Tap your answer.',
     teach: 'Tap the size of angle AOB.',
     ask: 'Find ∡AOB. What are the numbers 50 and 160 called?',
-    answer: '∡AOB = 160 − 50 = 110°. The numbers are the coordinates of the rays.',
+    answer: '∡AOB = 160 − 50 = 110°. The numbers are the coordinates of the rays.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale;
@@ -197,15 +202,16 @@
     S.fan = AN.fan(ctx.scene, { at: O, name: 'O', len: 4.3, numbering: S.prot.numbering, rays: [
       { id: 'B', deg: BASE0 + AOB.B, name: 'B', at: 4.6 }, { id: 'A', deg: BASE0 + AOB.A, name: 'A', at: 4.6 }] });
     S.ro = S.prot.readout(S.fan, ['B', 'A'], { color: K.coord });
+    mute(S.prot, S.ro);
     dyn(S.fan.mobs, S.ro);
     await ctx.play(ctx.frame(RING5, { insets: ins, pad: pad(ctx), runTime: 1 }));
     await ctx.play(S.fan.show({ lag: 0.4 }));
     await ctx.play(AnimGroup([S.ro.show(), w.show()]));
     const g = await ctx.ask(w, { default: 'd110' });
-    ctx.say(g === 'd110' ? '110°: from 50 to 160 is eleven 10° steps. The rays’ numbers are their coordinates; subtract them: 160 − 50 = 110.'
-      : g === 'd160' ? '160 only says where ray OA is. The angle runs from 50 to 160: 160 − 50 = 110°. Subtract the coordinates.'
-        : g === 'd50' ? '50 only says where ray OB is. The angle runs from 50 to 160: 160 − 50 = 110°. Subtract the coordinates.'
-          : '250° is the long way round. An angle here is the short way, never more than 180°: 160 − 50 = 110°.', 'From 50 to 160.');
+    ctx.say(g === 'd110' ? '110°: from 50 to 160 is eleven 10° steps. The rays’ numbers are their coordinates; subtract them: 160 − 50 = 110.'
+      : g === 'd160' ? '160 only says where ray OA is. The angle runs from 50 to 160: 160 − 50 = 110°. Subtract the coordinates.'
+        : g === 'd50' ? '50 only says where ray OB is. The angle runs from 50 to 160: 160 − 50 = 110°. Subtract the coordinates.'
+          : '250° is the long way round. An angle here is the short way, never more than 180°: 160 − 50 = 110°.', 'From 50 to 160.');
     await ctx.play(w.reveal('d110'));
     // a gold arc sweeps from OB to OA while the measure counts through the 10-degree steps
     await ctx.play(S.fan.add({ id: 'sw', deg: BASE0 + AOB.B, color: K.meas, width: 2.5, arrow: false, len: 3.4 }));
@@ -215,7 +221,7 @@
     await ctx.play(S.fan.turn('sw', BASE0 + AOB.A, { runTime: 2.6, rateFunc: E.rate.linear }));
     S.arc.set({ label: 'measure' });
     await ctx.play(S.fan.remove('sw'));
-    const eq = `\\measuredangle AOB=${co('\\underbrace{160-50}_{\\text{coordinates}}')}=${gd('\\underbrace{110^{\\circ}}_{\\text{measure}}')}`;
+    const eq = `${gd('\\underbrace{\\measuredangle AOB}_{\\text{the measure of }\\angle AOB}')}=${co('\\underbrace{160-50}_{\\text{coordinates}}')}=${gd('\\underbrace{110^{\\circ}}_{\\text{measure}}')}`;
     await sayLine(ctx, eq, { size: 20, dy: 6 });
   });
 
@@ -237,6 +243,7 @@
     await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.8 }), boxes, fr].filter(Boolean)));
     S.half = AN.protractor(ctx.scene, { fan: S.fan, kind: 'half', r: 4, base: BASE0, ticks: { every: 10, minor: 1, label: lstep(fr.target.s) }, id: 'half' });
     S.ro = S.half.readout(S.fan, ['B', 'A'], { color: K.coord });
+    mute(S.half, S.ro);
     dyn(S.half.mobs, S.ro);
     // the gold line follows the readouts live
     const live = (S.live = M('', hudPos(ctx, 0, false, 2), { size: n ? 18 : 21 }));
@@ -255,7 +262,7 @@
       S.places.add(s.base);
       const k = S.places.size, v = S.ro.values();
       count.setContent(`turns ${k} of 3`);
-      if (k < 3) ctx.say(`Now ${v.A} and ${v.B}: still ${v.A} − ${v.B} = 110. Turn it again.`, `Turn it ${3 - k} more time${3 - k === 1 ? '' : 's'}.`);
+      if (k < 3) ctx.say(`Now ${v.A} and ${v.B}: still ${v.A} − ${v.B} = 110. Turn it again.`, `Turn it ${3 - k} more time${3 - k === 1 ? '' : 's'}.`);
       else ctx.say('Three places, three pairs of coordinates, one measure: 110°. Tap the arrow to continue.', 'Three places. Continue.');
       ctx.poke();
     } });
@@ -279,17 +286,17 @@
     if (kind === 'half') {
       const pts = Array.from({ length: 19 }, (_, i) => P(24 - 20 * Math.cos(i * Math.PI / 18), 27 - 20 * Math.sin(i * Math.PI / 18)));
       return [Poly(pts, Object.assign({ stroke: K.muted, width: 1.5 }, o)), Line(P(4, 27), P(44, 27), Object.assign({ stroke: K.muted, width: 1.5 }, o)),
-        new Label('0\\ldots180', Object.assign({ at: P(24, 15), size: 13, color: K.coord }, o))];
+        new Label('0\\ldots180', Object.assign({ at: P(24, 19), size: 10, color: K.coord }, o))];
     }
     const arc = Array.from({ length: 9 }, (_, i) => P(6 + 14 * Math.cos(i * 0.58 / 8), 26 - 14 * Math.sin(i * 0.58 / 8)));
     return [Line(P(6, 26), P(44, 26), Object.assign({ stroke: K.text, width: 2 }, o)), Line(P(6, 26), P(38, 6), Object.assign({ stroke: K.text, width: 2 }, o)),
       Poly(arc, Object.assign({ stroke: K.meas, width: 2.5 }, o))];
   }
   beat('postulate', {
-    learn: 'The Protractor Postulate: the rays of a half-turn get numbers 0 to 180, one each, and an angle’s measure is |a − b|.',
+    learn: 'The Protractor Postulate: the rays of a half-turn get numbers 0 to 180, one each, and an angle’s measure is |a − b|.',
     teach: 'The Protractor Postulate.',
     ask: 'State the Protractor Postulate in your own words. Find ∡COD for coordinates 20 and 90.',
-    answer: 'The rays of a half-rotation can be numbered so that each ray has one coordinate and each number from 0 to 180 has one ray; each pair of rays has one measure, the absolute value of the difference of their coordinates. ∡COD = |20 − 90| = 70°.',
+    answer: 'Number the rays of a half-turn 0 to 180, one number per ray and one ray per number; then every pair of rays has exactly one measure, |a − b|. ∡COD = |20\u00a0−\u00a090| = 70°.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -330,19 +337,20 @@
     }
     await ctx.wait(0.6);
     // a second angle on the protractor
-    ctx.say('It’s the Ruler Postulate again, bent round a circle. The absolute value keeps it positive: |20 − 90| = 70°.', 'The postulate, at work.');
+    ctx.say('It’s the Ruler Postulate again, bent round a circle. The absolute value keeps it positive: |20 − 90| = 70°.', 'The postulate, at work.');
     await ctx.play(FadeOut(made, { runTime: 0.7 }));
     S.dyn = [];
     ctx.frameNow(HALF_UP, { insets: sideIns(ctx, 64), pad: pad(ctx) });
-    S.f2 = AN.fan(ctx.scene, { at: O, name: 'O', len: 4.3, numbering: { base: 0, dir: 1 }, rays: [{ id: 'C', coord: 20, name: 'C', at: 4.75 }, { id: 'D', coord: 90, name: 'D', at: 4.75 }] });
+    S.f2 = AN.fan(ctx.scene, { at: O, name: 'O', len: 4.3, numbering: { base: 0, dir: 1 }, rays: [{ id: 'C', coord: 20, name: 'C', at: 4.5 }, { id: 'D', coord: 90, name: 'D', at: 4.75 }] });
     S.p0 = AN.protractor(ctx.scene, { fan: S.f2, kind: 'half', r: 4, base: 0, ticks: { every: 10, minor: 1, label: lstep(ctx.scene.cam.s) }, id: 'p0' });
     S.ro2 = S.p0.readout(S.f2, ['C', 'D'], { color: K.coord });
+    mute(S.p0, S.ro2);
     S.arc2 = S.f2.arc('C', 'D', { label: 'measure', color: K.meas, rpx: n ? 38 : 56, fill: 0.16, size: n ? 17 : 20, labelGap: n ? 2 : 14 });
     dyn(S.f2.mobs, S.p0.mobs, S.ro2, S.arc2, S.arc2.parts.wedge, S.arc2.parts.label);
     await ctx.play(S.p0.show({ runTime: 1.2 }));
     await ctx.play(S.f2.show({ lag: 0.4 }));
     await ctx.play(AnimGroup([S.ro2.show(), S.arc2.show()]));
-    await sayLine(ctx, `\\measuredangle COD=|${co('20')}-${co('90')}|=|{-70}|=${gd('70^{\\circ}')}`, { size: 21 });
+    await sayLine(ctx, `${gd('\\measuredangle COD')}=|${co('20')}-${co('90')}|=|{-70}|=${gd('70^{\\circ}')}`, { size: 21 });
   });
   const HALF_UP = [-4.75, -0.9, 4.75, 5.0];
 
@@ -353,7 +361,7 @@
     learn: 'A friend says ∠X is larger than ∠Y. Is the friend right? Tap the larger angle.',
     teach: 'Tap the larger angle.',
     ask: 'Why might someone think ∠X is larger? How would you set them straight?',
-    answer: 'Its sides are drawn longer. But an angle’s sides are rays, which never end; its size is its measure. ∡X = 40° and ∡Y = 55°, so ∠Y is larger.',
+    answer: 'Its sides are drawn longer. But an angle’s sides are rays, which never end; its size is its measure. ∡X = 40° and ∡Y = 55°, so ∠Y is larger.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -377,7 +385,7 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'Y' });
     ctx.say(g === 'Y' ? '∠Y: 55° against 40°. ∠X only looks bigger because its sides are drawn longer. Sides are rays; they never end.'
-      : '∠X’s sides are drawn longer, but sides are rays with no end. The protractor says ∠X is 40° and ∠Y is 55°.', 'Both angles, measured.');
+      : '∠X’s sides are drawn longer, but sides are rays with no end. The protractor says ∡X = 40° and ∡Y = 55°.', 'Both angles, measured.');
     await ctx.play(w.reveal('Y'));
     // one protractor slides from angle to angle
     const tipFns = { x: [polar(VX, 1, 5), polar(VX, 1, 45)], y: [polar(VY, 1, 25), polar(VY, 1, 80)] };
@@ -388,13 +396,15 @@
     const ax = AN.arc(ctx.scene, VX, polar(VX, 1, 5), polar(VX, 1, 45), { label: 'measure', color: K.meas, rpx: 30, fill: 0.16, size: n ? 17 : 20, labelGap: 6 });
     const ay = AN.arc(ctx.scene, VY, polar(VY, 1, 25), polar(VY, 1, 80), { label: 'measure', color: K.meas, rpx: 30, fill: 0.16, size: n ? 17 : 20, labelGap: 6 });
     dyn(S.pr.mobs, rx, ry, ax, ay, ax.parts.wedge, ax.parts.label, ay.parts.wedge, ay.parts.label);
-    await ctx.play(S.pr.show({ runTime: 1 }));
+    // on a phone the camera follows the protractor so its numbers stay readable
+    const fz = (box) => (n ? ctx.frame(box, { insets: w.inset(), pad: pad(ctx), runTime: 1.2 }) : null);
+    await ctx.play(AnimGroup([S.pr.show({ runTime: 1 }), fz([-8.3, -1.5, -1.5, 3.0])].filter(Boolean)));
     await ctx.play(AnimGroup([rx.show(), ax.show()]));
     await ctx.wait(0.8);
-    await ctx.play(AnimGroup([rx.hide(), S.pr.moveTo({ at: VY }, { runTime: 1.6 })]));
+    await ctx.play(AnimGroup([rx.hide(), S.pr.moveTo({ at: VY }, { runTime: 1.6 }), fz([-0.9, -1.5, 4.9, 3.0])].filter(Boolean)));
     await ctx.play(AnimGroup([ry.show(), ay.show()]));
     await ctx.wait(0.8);
-    await ctx.play(AnimGroup([ry.hide(), S.pr.hide()]));
+    await ctx.play(AnimGroup([ry.hide(), S.pr.hide(), fz(LONGER)].filter(Boolean)));
     // the sides trade lengths; both measures stay
     await ctx.play(tween(Ls, { x: 2.2, y: 5 }, { runTime: 2 }));
   });
@@ -414,7 +424,7 @@
     dyn(S.p0.mobs);
     await ctx.play(S.p0.show({ runTime: 1.2 }));
     S.f3 = AN.fan(ctx.scene, { at: O, len: 4.3, numbering: { base: 0, dir: 1 }, rays: [{ id: 'b', deg: 0 }, { id: 'r', deg: 0 }] });
-    S.pk = AN.arc(ctx.scene, O, [1, 0], () => polar(O, 1, S.f3.ray('r').deg()), { dir: 'ccw', label: 'measure', color: K.meas, rpx: n ? 38 : 56, fill: 0.16, size: n ? 17 : 20, labelGap: n ? 2 : 14 });
+    S.pk = AN.arc(ctx.scene, O, [1, 0], () => polar(O, 1, S.f3.ray('r').deg()), { dir: 'ccw', label: (m) => `${Math.round(m)}^{\\circ}`, color: K.meas, rpx: n ? 38 : 56, fill: 0.16, size: n ? 17 : 20, labelGap: n ? 2 : 14 });
     dyn(S.f3.mobs, S.pk, S.pk.parts.wedge, S.pk.parts.label);
     await ctx.play(S.f3.show({ lag: 0.2 }));
     const words = ['acute', 'right', 'obtuse', 'straight'];
@@ -427,7 +437,6 @@
     } else S.words = words.map((t, i) => T(t, hudPos(ctx, i, false, 4), { size: px + 2, color: K.text }));
     dyn(S.words);
     const leg = (to, k) => ctx.play(S.f3.turn('r', to, { runTime: 1.3, rateFunc: E.rate.linear }));
-    S.pk.set({ label: 'measure' });
     await ctx.play(S.pk.show({ runTime: 0.3 }));
     await leg(40);
     await ctx.play(Write(S.words[0], { runTime: 0.6 }));
@@ -441,10 +450,10 @@
 
   // ================================================================== 10 minutes
   beat('minutes', {
-    learn: 'Split one degree into 60 equal angles: each is a minute, 1′. Split a minute into 60: a second. So 20.7° = 20°42′.',
+    learn: 'Split one degree into 60 equal angles: each is a minute, 1′. Split a minute into 60: a second. So 20.7° = 20°42′.',
     teach: 'Degrees, minutes, seconds.',
     ask: 'Write 20.7° in degrees and minutes.',
-    answer: '0.7 × 60 = 42, so 20.7° = 20°42′.',
+    answer: '0.7 × 60 = 42, so 20.7° = 20°42′.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow;
@@ -455,35 +464,38 @@
     const zopt = { insets: sideIns(ctx, 64), pad: 8 };
     // one degree of the protractor lights gold
     const g1 = wedge(O, 20, 21, 3.0, 4.0, { opacity: 0.8 });
+    const t1 = wedge(O, 20, 21, 3.47, 3.53, { opacity: 0.2 });   // the same degree as a small tile that fits the zoom frame
     const l1 = new Label('1^{\\circ}', { at: polar(O, 4.45, 20.5), size: n ? 17 : 20, color: K.meas, z: 25 });
     dyn(g1, l1);
     await ctx.play(AnimGroup([FadeIn(g1, { runTime: 0.6 }), Write(l1, { runTime: 0.6 })]));
     await ctx.wait(0.4);
     // zoom in until the one degree fills the screen; it splits into 60 thin angles
     const P1 = polar(O, 3.5, 20.5);
-    await ctx.play(AnimGroup([FadeOut(l1, { runTime: 0.4 }), ctx.frame(half(P1, 0.065), Object.assign({ runTime: 2.2 }, zopt))]));
-    const lines1 = Array.from({ length: 59 }, (_, k) => Line(polar(O, 3.0, 20 + (k + 1) / 60), polar(O, 4.0, 20 + (k + 1) / 60), { stroke: K.muted, width: 1, z: 6 }));
-    const edge1 = [20, 21].map((h) => Line(polar(O, 3.0, h), polar(O, 4.0, h), { stroke: K.text, width: 1.5, z: 6 }));
+    dyn(t1);
+    await ctx.play(AnimGroup([FadeOut(l1, { runTime: 0.4 }), FadeOut(g1, { runTime: 0.8 }), FadeIn(t1, { runTime: 0.8 }), ctx.frame(half(P1, 0.065), Object.assign({ runTime: 2.2 }, zopt))]));
+    const lines1 = Array.from({ length: 59 }, (_, k) => Line(polar(O, 3.47, 20 + (k + 1) / 60), polar(O, 3.53, 20 + (k + 1) / 60), { stroke: K.text, width: 1.5, z: 6 }));
+    const edge1 = [20, 21].map((h) => Line(polar(O, 3.47, h), polar(O, 3.53, h), { stroke: K.text, width: 1.5, z: 6 }));
     dyn(lines1, edge1);
     await ctx.play(AnimGroup([FadeIn(edge1, { runTime: 0.4 }), LaggedStart(lines1.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.02 })]));
     await sayLine(ctx, gd("1^{\\circ}=60'"), { size: 22 });
     await ctx.wait(0.4);
     // zoom into one of the 60: it splits into 60 more
     const m0 = 20 + 30 / 60, m1 = 20 + 31 / 60, mid = (m0 + m1) / 2;
-    const g2 = wedge(O, m0, m1, 3.0, 4.0, { opacity: 0.8 });
-    dyn(g2);
+    const g2 = wedge(O, m0, m1, 3.47, 3.53, { opacity: 0.2 });
+    const t2 = wedge(O, m0, m1, 3.4995, 3.5005, { opacity: 0.2 });
+    dyn(g2, t2);
     await ctx.play(FadeIn(g2, { runTime: 0.5 }));
     const P2 = polar(O, 3.5, mid);
-    await ctx.play(ctx.frame(half(P2, 0.00105), Object.assign({ runTime: 2.6 }, zopt)));
-    const lines2 = Array.from({ length: 59 }, (_, k) => Line(polar(O, 3.0, m0 + (k + 1) / 3600), polar(O, 4.0, m0 + (k + 1) / 3600), { stroke: K.muted, width: 1, z: 6 }));
-    const edge2 = [m0, m1].map((h) => Line(polar(O, 3.0, h), polar(O, 4.0, h), { stroke: K.text, width: 1.5, z: 6 }));
+    await ctx.play(AnimGroup([FadeOut(kids(t1, lines1, edge1, g2), { runTime: 0.8 }), FadeIn(t2, { runTime: 0.8 }), ctx.frame(half(P2, 0.00105), Object.assign({ runTime: 2.6 }, zopt))]));
+    const lines2 = Array.from({ length: 59 }, (_, k) => Line(polar(O, 3.4995, m0 + (k + 1) / 3600), polar(O, 3.5005, m0 + (k + 1) / 3600), { stroke: K.text, width: 1.5, z: 6 }));
+    const edge2 = [m0, m1].map((h) => Line(polar(O, 3.4995, h), polar(O, 3.5005, h), { stroke: K.text, width: 1.5, z: 6 }));
     dyn(lines2, edge2);
     await ctx.play(AnimGroup([FadeIn(edge2, { runTime: 0.4 }), LaggedStart(lines2.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.02 })]));
     await sayLine(ctx, gd("1'=60''"), { size: 22 });
     await ctx.wait(0.4);
     // back to the whole protractor, and 20.7 degrees
-    const zoomMobs = [...lines1, ...edge1, g1, ...lines2, ...edge2, g2];
-    await ctx.play(AnimGroup([FadeOut(zoomMobs, { runTime: 0.6 }), ctx.frame(HALF_UP, { insets: sideIns(ctx, 64), pad: pad(ctx), runTime: 2.2 })]));
+    const zoomMobs = [...lines1, ...edge1, g1, t1, ...lines2, ...edge2, g2, t2];
+    await ctx.play(AnimGroup([FadeOut(kids(zoomMobs), { runTime: 0.6 }), ctx.frame(HALF_UP, { insets: sideIns(ctx, 64), pad: pad(ctx), runTime: 2.2 })]));
     S.dyn = [...S.p0.mobs, S.line].filter(Boolean);
     const g7 = wedge(O, 20, 20.7, 3.55, 4.0, { opacity: 0.95 });
     dyn(g7);
@@ -502,7 +514,7 @@
     learn: 'Your turn. Half of 19°: a calculator says 9.5. Write it in degrees and minutes. Tap your answer.',
     teach: 'Your turn: 9.5° in degrees and minutes.',
     ask: 'Write half of 19° in degrees and minutes. What goes wrong with 9°5′?',
-    answer: '9.5° = 9°30′, since 0.5 × 60 = 30. 9°5′ treats the decimal as minutes, but a minute is a sixtieth of a degree, not a tenth.',
+    answer: '9.5° = 9°30′, since 0.5 × 60 = 30. 9°5′ treats the decimal as minutes, but a minute is a sixtieth of a degree, not a tenth.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -517,9 +529,9 @@
     await ctx.play(LaggedStart([Create(calc.body, { runTime: 0.9 }), Create(calc.display, { runTime: 0.6 }), LaggedStart(calc.keys.map((k) => Create(k, { runTime: 0.3 })), { lagRatio: 0.05 }), Write(disp, { runTime: 1 })], { lagRatio: 0.35 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'm30' });
-    ctx.say(g === 'm30' ? 'Right: half a degree is half of 60 minutes, 30 minutes. 9.5° = 9°30′.'
-      : g === 'm5' ? 'The .5 means half a degree, not 5 minutes. Half of 60 minutes is 30, so 9.5° = 9°30′.'
-        : 'Minutes come in sixties, not hundreds: 0.5 × 60 = 30. So 9.5° = 9°30′.', 'Half a degree, in minutes.');
+    ctx.say(g === 'm30' ? 'Right: half a degree is half of 60 minutes, 30 minutes. 9.5° = 9°30′.'
+      : g === 'm5' ? 'The .5 means half a degree, not 5 minutes. Half of 60 minutes is 30, so 9.5° = 9°30′.'
+        : 'Minutes come in sixties, not hundreds: 0.5 × 60 = 30. So 9.5° = 9°30′.', 'Half a degree, in minutes.');
     await ctx.play(w.reveal('m30'));
     // the degree from 9 to 10 splits into 60 minutes; the first 30 light up
     await ctx.play(AnimGroup([FadeOut(S.calc, { runTime: 0.6 }), ctx.frame(STRIP, { insets: merge(w.inset(), { top: Math.ceil(64 * ui) }), pad: pad(ctx), runTime: 1.1 })]));
@@ -534,8 +546,8 @@
     await ctx.play(AnimGroup([Create(frame, { runTime: 0.9 }), LaggedStart(ticks.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.02 }), Write([l9, l10], { runTime: 0.7 })]));
     await ctx.play(LaggedStart(lit.map((m) => FadeIn(m, { runTime: 0.25 })), { lagRatio: 0.06 }));
     await ctx.play(Write(l30, { runTime: 0.6 }));
-    await sayLine(ctx, gd("0.5\\times60=30'"), { size: 22 });
-    await sayLine(ctx, gd("9.5^{\\circ}=9^{\\circ}30'"), { size: 24 });
+    await sayLine(ctx, gd("0.5\\times60=30'"), { size: 22, top: true });
+    await sayLine(ctx, gd("9.5^{\\circ}=9^{\\circ}30'"), { size: 24, top: true });
   });
 
   // ================================================================== 12 confess
@@ -549,18 +561,21 @@
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
     ctx.frameNow(LAND_TOP(ctx), { pad: pad(ctx) });
-    const L = (S.land = landing(ctx));
+    const L = (S.land = landing(ctx, { arcPx: n ? 40 : 0 }));
     L.pl.x = FAR.x; L.pl.y = FAR.y;
     dyn(L.ground, L.strip, L.path, L.plane, L.arc, L.brace, L.braceLab, L.note);
     await ctx.play(LaggedStart([Create(L.ground, { runTime: 0.8 }), Create(L.strip, { runTime: 0.5 }), Create(L.path, { runTime: 0.8 }), FadeIn(L.plane, { runTime: 0.6 }), L.arc.show(), Write(L.note, { runTime: 0.6 }), Create(L.brace, { runTime: 0.6 }), Write(L.braceLab, { runTime: 0.6 })], { lagRatio: 0.25 }));
     await ctx.wait(0.4);
     // a half protractor, its base along the ground, slides onto the touchdown point
-    const pr = (S.pr = AN.protractor(ctx.scene, { at: [-5.5, 0], kind: 'half', r: 3.2, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: 30 }, id: 'land' }));
+    const pr = (S.pr = AN.protractor(ctx.scene, { at: [-5.5, 0], kind: 'half', r: 3.2, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [0, 90, 180] : 30 }, id: 'land' }));
     const ro = pr.readout(fake({ p: 165 }), ['p'], { color: K.coord });
-    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: n ? 100 : 140, label: '15^{\\circ}', size: n ? 18 : 22, labelGap: 8 });
-    dyn(pr.mobs, ro, a15, a15.parts.wedge, a15.parts.label);
+    dyn(pr.mobs, ro);
     await ctx.play(AnimGroup([FadeOut(L.note, { runTime: 0.5 }), pr.show({ runTime: 1.2 })]));
     await ctx.play(pr.moveTo({ at: Z }, { runTime: 1.8 }));
+    // on a phone, zoom onto the touchdown point so the protractor fills the width
+    if (n) await ctx.play(ctx.frame([-4.6, -1.2, 3.6, 3.9], { pad: pad(ctx), runTime: 1.2 }));
+    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: n ? Math.round(0.6 * 3.2 * ctx.scene.cam.s) : 140, label: '15^{\\circ}', size: n ? 18 : 22, labelGap: 8 });
+    dyn(a15, a15.parts.wedge, a15.parts.label);
     await ctx.play(ro.show());
     await ctx.wait(0.3);
     L.arc.set({ color: K.muted });
@@ -575,7 +590,7 @@
     learn: 'To scale, 1 inch per mile: draw 3° at touchdown, go out 4 inches, measure up. About 0.21 inch: 0.21 mile, about 1,100 feet.',
     teach: 'The 3° path, drawn to scale.',
     ask: 'How high is the plane four miles before touchdown?',
-    answer: 'About 0.21 inch on the drawing, so about 0.21 mile ≈ 0.21 × 5,280 ≈ 1,100 feet.',
+    answer: 'About 0.21 inch on the drawing, so about 0.21 mile ≈ 0.21 × 5,280 ≈ 1,100 feet.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -585,7 +600,7 @@
     // the ground becomes a ruler in inches, 1 inch for 1 mile, touchdown at 0
     const ruler = NL.line(ctx.scene, { look: 'ruler', y: 0, at: 0, dir: -1, unit: 2, span: [0, 4.5], ticks: { every: 1, label: 1, minor: 0.1 }, id: 'inch' });
     S.ruler = ruler;
-    const pr = AN.protractor(ctx.scene, { at: Z, kind: 'half', r: 1.7, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: 30 }, id: 'scale' });
+    const pr = AN.protractor(ctx.scene, { at: Z, kind: 'half', r: 1.7, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [0, 90, 180] : 30 }, id: 'scale' });
     const ro = pr.readout(fake({ p: 177 }), ['p'], { color: K.coord });
     const ray = Line(Z, polar(Z, 9.2, 177), { stroke: K.text, width: 2, z: 9 });
     const a3 = AN.arc(ctx.scene, Z, [-1, 0], polar(Z, 1, 177), { color: K.meas, rpx: 54, label: '3^{\\circ}', size: n ? 17 : 20, labelGap: 6 });
@@ -605,7 +620,7 @@
     const hl = new Label('0.21\\text{ in}', { at: [-8 + H3 / 2, 0], dy: -22 * ui, size: n ? 17 : 20, color: K.alt, z: 25 });
     dyn(hl);
     await ctx.play(Write(hl, { runTime: 0.8 }));
-    await sayLine(ctx, `${al('0.21\\times5{,}280\\approx1{,}100\\text{ feet}')}`, { size: 22 });
+    await sayLine(ctx, `${al('0.21\\times5{,}280\\approx1{,}100\\text{ feet}')}`, { size: 22, top: true });
     await ctx.wait(0.6);
     // the held guess comes back
     const drawing = kids(ruler.mobs, pr.mobs, ro, ray, a3, a3.parts.wedge, a3.parts.label, hseg, hl);
@@ -671,7 +686,7 @@
     await ctx.play(LaggedStart(rays.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.05 }));
     await ctx.play(AnimGroup([Create(disk, { runTime: 1 }), LaggedStart(coast.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 })]));
     await ctx.play(AnimGroup([Create(dl, { runTime: 0.8 }), Write(hours, { runTime: 0.8 })]));
-    await ctx.play(tween(ang, { a: -75 }, { runTime: 3 }));
+    await ctx.play(tween(ang, { a: 75 }, { runTime: 3 }));
   });
 
   root.LESSON = { title: 'The Protractor Postulate', beats };
