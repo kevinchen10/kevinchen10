@@ -59,6 +59,8 @@
     return { labels, height: lines.length * lh };
   }
   const MOONBOX = [-9.5, -3, 11, 4.5];
+  // on a phone the Earth and the Moon fill the width, so the letters and the distance have room
+  const moonBox = (ctx) => (ctx.narrow ? [-9.3, -2.4, 5.3, 2.6] : MOONBOX);
   const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   const along = (p, deg, d) => AN.polar(p, d, deg);
   // distance along heading h from A to where the beam meets the Moon, or undefined when it misses
@@ -69,12 +71,13 @@
 
   // The Earth and the Moon, the laser A and the mirror C, with their letters. Everything fades in.
   async function moonScene(ctx, { names = true } = {}) {
-    view(ctx, MOONBOX, null, true);
+    view(ctx, moonBox(ctx), null, true);
     const art = (S.art = FIG.moonArt());
     S.dA = FIG.dot(A); S.dC = FIG.dot(C);
     S.nA = FIG.tag(ctx, A, 'A', { dx: 16, dy: -22 });
     S.nC = FIG.tag(ctx, C, 'C', { dx: -16, dy: 24 });
-    S.note = Text('not to scale', { at: [0.5, -2.7], size: 13, color: K.muted, z: 5 });
+    S.note = ctx.narrow ? Text('not to scale', { at: [3, -2.6], size: 12, color: K.muted, z: 5 })
+      : Text('not to scale', { at: [0.5, -2.7], size: 13, color: K.muted, z: 5 });
     await ctx.play(LaggedStart(art.stars.map((d) => FadeIn(d, { runTime: 0.5 })), { lagRatio: 0.04 }));
     await ctx.play(LaggedStart([
       AnimGroup([Create(art.earth, { runTime: 1.1 }), ...art.coast.map((m) => Create(m, { runTime: 1.1 }))]),
@@ -98,7 +101,7 @@
     const pulse = new Dot(A, { r: 5, style: { fill: K.text, stroke: 'none' }, z: 20 });
     await ctx.play(MoveAlong(pulse, [A, C, A, C, A], { runTime: 2.8 }));
     S.seg = Line(A, C, { stroke: K.text, width: 3, z: 12 });
-    S.miles = Text('about 240,000 miles', { at: mid(A, C), dy: 38 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 25 });
+    S.miles = Text('about 240,000 miles', { at: mid(A, C), dy: (ctx.narrow ? 62 : 38) * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 25 });
     await ctx.play(AnimGroup([Create(S.seg, { runTime: 0.7 }), FadeOut(pulse, { runTime: 0.4 })]));
     await ctx.play(Write(S.miles, { runTime: 1 }));
   });
@@ -114,7 +117,7 @@
     ctx.say();
     const w = (S.opts = options(ctx, MISS.map((m) => Object.assign({}, m))));
     const ins = w.inset();
-    await ctx.play(view(ctx, MOONBOX, ins));
+    await ctx.play(view(ctx, moonBox(ctx), ins));
     S.h = { deg: 0 };
     S.ext = TAN.len;
     S.ab = FIG.ray(ctx.scene, A, () => S.h.deg, { color: K.ab, width: 3, z: 11, reach: () => (S.h.deg < TAN.deg - 1e-6 ? hitDist(S.h.deg) : S.ext) });
@@ -130,7 +133,7 @@
     ctx.say(g === 'never' ? 'Right: in our picture it starts at the laser and goes on forever in one direction. One endpoint, no end: a ray.'
       : 'Nothing stops it: it starts at the laser and goes on past the Moon forever. One endpoint and no end: a ray.', 'The beam that missed: a ray.');
     await ctx.play(w.reveal('never'));
-    const c0 = mid([MOONBOX[0], MOONBOX[1]], [MOONBOX[2], MOONBOX[3]]), hw = (MOONBOX[2] - MOONBOX[0]) / 2, hh = (MOONBOX[3] - MOONBOX[1]) / 2;
+    const mb = moonBox(ctx), c0 = mid([mb[0], mb[1]], [mb[2], mb[3]]), hw = (mb[2] - mb[0]) / 2, hh = (mb[3] - mb[1]) / 2;
     const box = (f) => [c0[0] - hw * f, c0[1] - hh * f, c0[0] + hw * f, c0[1] + hh * f];
     await ctx.play(AnimGroup([FadeOut([S.q, S.miles, S.note, S.nC, S.nA].filter(hasKid), { runTime: 0.6 }), view(ctx, box(2), ins, false, { runTime: 1.5 })]));
     await ctx.play(view(ctx, box(3.5), ins, false, { runTime: 1 }));
@@ -141,7 +144,7 @@
 
   // ================================================================== 4 off-ray
   const LINEBOX = [-9, -1.6, 9, 1.6];
-  const lineBox = (ctx) => (ctx.narrow ? [-9.4, -1.6, 7.4, 1.6] : LINEBOX);
+  const lineBox = (ctx) => (ctx.narrow ? [-9.9, -1.6, 7.4, 1.6] : LINEBOX);
   const PTS = { P: [-7, 0], A: [-4, 0], Q: [-1, 0], B: [2, 0], R: [5, 0] };
   beat('off-ray', {
     learn: 'Here is the whole line through A and B. Which point is not on the ray that starts at A and passes through B? Tap it.',
@@ -248,13 +251,13 @@
     await ctx.play(AnimGroup([FadeIn(S.acFar.head, { runTime: 0.4 }), FadeIn(S.ab.head, { runTime: 0.4 }), FadeIn(S.dB, { runTime: 0.4 }), Write(S.nB, { runTime: 0.4 })]));
     // ease in on the laser
     await ctx.play(view(ctx, ctx.narrow ? [-6.2, -1.6, 4.6, 2.8] : [-6.4, -2, 1.6, 2.9], { top: 50 * ui }, false, { runTime: 2 }));
-    S.arc1 = AN.arc(ctx.scene, A, C, TAN.point, { rpx: 52, color: K.text, label: '' });
+    S.arc1 = AN.arc(ctx.scene, A, C, TAN.point, { rpx: ctx.narrow ? 38 : 52, color: K.text, label: '', labelGap: ctx.narrow ? 6 : 14 });
     await ctx.play(S.arc1.show());
     const bis = TAN.deg / 2;
     const word = (txt, p, o = {}) => Text(txt, Object.assign({ at: p, size: ctx.narrow ? 18 : 22, color: K.word, z: 28 }, o));
-    S.wV = word('vertex', A, { dx: 40 * ui, dy: 38 * ui });
+    S.wV = word('vertex', A, { dx: (ctx.narrow ? 14 : 40) * ui, dy: (ctx.narrow ? 46 : 38) * ui });
     S.wS1 = word('side', along(A, TAN.deg, 2.8), { dy: -22 * ui });
-    S.wS2 = word('side', [A[0] + 2.8, 0], { dy: 24 * ui });
+    S.wS2 = word('side', [A[0] + (ctx.narrow ? 3.6 : 2.8), 0], { dy: 24 * ui });
     S.wA = word('angle', along(A, bis, 4.3), { size: ctx.narrow ? 16 : 20 });
     dyn(S.wV, S.wS1, S.wS2, S.wA);
     await ctx.play(Write(S.wV, { runTime: 0.7 }));
@@ -417,11 +420,11 @@
     const corners = [['c', 't'], ['t', 'e'], ['e', 'r'], ['r', 'c']];
     S.nums = [];
     for (let i = 0; i < 4; i++) {
-      const m = fan.arc(corners[i][0], corners[i][1], { rpx: 34, color: K.text, label: String(i + 1), labelColor: K.text });
+      const m = fan.arc(corners[i][0], corners[i][1], { rpx: 22, color: K.text, label: String(i + 1), labelColor: K.text, labelGap: 5, size: 15 });
       S.nums.push(m);
       await ctx.play(m.show({ runTime: 0.5 }));
     }
-    const straight = [fan.arc('c', 'e', { dir: 'cw', rpx: 62, color: K.text, label: '5', labelColor: K.text }), fan.arc('t', 'r', { dir: 'cw', rpx: 78, color: K.text, label: '6', labelColor: K.text })];
+    const straight = [fan.arc('c', 'e', { dir: 'cw', rpx: 46, color: K.text, label: '5', labelColor: K.text, labelGap: 8, size: 16 }), fan.arc('t', 'r', { dir: 'cw', rpx: 58, color: K.text, label: '6', labelColor: K.text, labelGap: 8, size: 16 })];
     for (const m of straight) { S.nums.push(m); await ctx.play(m.show({ runTime: 0.8 })); }
     const list = row(ctx, ['\\angle CAT', '\\angle TAE', '\\angle EAR', '\\angle RAC', '\\angle CAE', '\\angle TAR'], topY(ctx, 10), { size: ctx.narrow ? 16 : 20, gap: 18 });
     S.list = list.labels;
@@ -448,7 +451,7 @@
     S.arc1 = AN.arc(ctx.scene, A, C, TAN.point, { rpx: ctx.narrow ? 70 : 100, color: K.text, fill: 0.15, label: '' });
     await ctx.play(AnimGroup([FadeIn(S.ab.head, { runTime: 0.4 }), FadeIn(S.dB, { runTime: 0.4 }), Write(S.nB, { runTime: 0.4 }), S.arc1.show()]));
     const names = row(ctx, ['\\text{segment }AC', '\\text{ray }AB', '\\angle BAC'], topY(ctx, 10), { colors: [K.text, K.ab, K.text], size: ctx.narrow ? 17 : 22 });
-    await ctx.play(AnimGroup([view(ctx, MOONBOX, { top: Math.ceil(names.height + 30 * ui) }, false, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([view(ctx, moonBox(ctx), { top: Math.ceil(names.height + 30 * ui) }, false, { runTime: 0.8 })]));
     await ctx.play(AnimGroup([Write(names.labels[0], { runTime: 0.9 }), ShowPassingFlash(S.seg, { color: K.text, runTime: 1 })]));
     await ctx.play(AnimGroup([Write(names.labels[1], { runTime: 0.9 }), ShowPassingFlash(S.ab.line, { color: K.ab, runTime: 1.2 })]));
     await ctx.play(AnimGroup([Write(names.labels[2], { runTime: 0.9 }), S.arc1.flash()]));
