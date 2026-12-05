@@ -9,8 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'suppose', 'then', 'contradict', 'conclude', 'indirect',
-  'direct', 'pattern', 'doors-ab', 'so-b', 'hand', 'bridge', 'bridge-why', 'confess', 'tailor', 'parts', 'assume', 'game', 'scoring', 'your-turn', 'eleven', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'reductio', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'suppose', 'then', 'contradict', 'conclude', 'indirect',
+  'doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b', 'hand', 'hand-count', 'bridge', 'bridge-why', 'confess', 'tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop',
+  'game', 'scoring', 'your-turn', 'eleven', 'check-scores', 'resolve', 'resolve-guess', 'takeaway', 'teaser', 'teaser-ask'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -75,9 +76,9 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   assert.ok(lists.length >= 7);
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const want = ['game', 'scoring', 'your-turn', 'eleven'].map((id) => ids.indexOf(id) + 1);
+  const want = ['game', 'scoring', 'your-turn', 'eleven', 'check-scores'].map((id) => ids.indexOf(id) + 1);
   const fb = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('Packers')).querySelector('.steps').textContent.replace(/Steps? /, '').split(',').map(Number));
-  assert.deepEqual(fb, want, 'the Bears and Packers example runs from the game to the gap at 11, through the your-turn step');
+  assert.deepEqual(fb, want, 'the Bears and Packers example runs from the game to the real-score check, through the your-turn step');
   await ctx.close();
 });
 

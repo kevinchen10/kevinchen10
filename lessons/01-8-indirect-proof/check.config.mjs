@@ -8,8 +8,9 @@ export default {
     const doors = [[-0.4, -0.35], [12.4, 5.3]], cards = [[-6.2, -3.55], [6.2, 4.05]], tailor = [[-5.6, -0.3], [5.6, 3.5]];
     return {
       doors, signs: doors, rule: doors, lamps: doors, 'door-guess': doors, 'try-rooms': doors, 'sign-b': doors, 'sign-a': doors, resolve: doors,
-      hand: cards, bridge: cards, 'bridge-why': cards,
-      tailor, parts: tailor, assume: tailor,
+      hand: cards, 'hand-count': cards, bridge: cards, 'bridge-why': cards,
+      tailor, 'tailor-joke': tailor, parts: tailor, assume: tailor, 'tailor-stop': tailor,
+      'resolve-guess': doors,
     }[id] || null;
   },
   act: {
