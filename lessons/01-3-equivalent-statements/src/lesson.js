@@ -242,7 +242,7 @@
   });
 
   beat('talk', {
-    learn: 'Alice says meaning what you say is saying what you mean. The Hatter laughs and gives two sentences of his own, as if they match.',
+    learn: 'Alice says meaning what you say is the same as saying what you mean. The Hatter says no, and mocks her with a pair of his own.',
     teach: 'Alice’s claim and the Hatter’s reply.',
     ask: 'Why does the Hatter laugh at Alice?',
     answer: 'Swapping the two halves of a sentence can change what it says, and he gives an example.',
@@ -250,7 +250,7 @@
     ctx.say();
     const ins = ctx.insets, size = ctx.narrow ? 15 : 18, width = Math.min(ctx.size.w - ins.left - ins.right - 24, 760 * ctx.uiScale);
     const say1 = 'Alice: “I mean what I say, and that’s the same as saying what I mean.”';
-    const say2 = 'The Hatter: “Then ‘I see what I eat’ is the same as ‘I eat what I see’!”';
+    const say2 = 'The Hatter: “Not the same at all! By that rule, ‘I see what I eat’ would mean ‘I eat what I see’!”';
     const h1 = W.measure(say1, { size: px(ctx, size), width }).h, h2 = W.measure(say2, { size: px(ctx, size), width }).h;
     const cx = midX(ins, ctx.size.w), gap = 10 * ctx.uiScale;
     const top = ins.top + 12;
@@ -463,10 +463,10 @@
   });
 
   beat('which-real', {
-    learn: 'The left picture is true to life for you. The right one draws a claim that is false for you: a false claim can still be drawn.',
+    learn: 'The first picture is true to life for you. The second draws a claim that is false for you: a false claim can still be drawn.',
     teach: 'Which picture matches real life?',
     ask: 'Which of the two pictures matches real life for you?',
-    answer: 'The left one: breathing is the big circle and sleep is inside it. The right picture draws the false converse.',
+    answer: 'The first one: breathing is the big circle and sleep is inside it. The second picture draws the false converse.',
   }, async (ctx) => {
     ctx.say();
     const st = S.st, g = st.g;
@@ -480,7 +480,7 @@
 
   // ================================================================== the contrapositive
   beat('outside', {
-    learn: 'Back to the left picture. Where could someone who isn’t breathing be? Tap a spot in the gray box, then the arrow (check).',
+    learn: 'Back to the first picture. Where could someone who isn’t breathing be? Tap a spot in the gray box, then the arrow (check).',
     teach: 'Tap a spot in the gray box.',
     ask: 'Where in this picture could someone who is not breathing be?',
     answer: 'Only outside both circles, so that person is not asleep either.',
@@ -494,7 +494,8 @@
     const line = rowText(ctx, g, c, 1, 'Say I am not breathing.');
     // the whole box is the picture: a spot outside both circles counts, so the box is drawn before the tap
     const cs = ctx.scene.cam.toScreen(c), kx = 1.45 * R * ctx.scene.cam.s, ky = 1.2 * R * ctx.scene.cam.s;
-    const frame = Poly([[cs[0] - kx, cs[1] - ky], [cs[0] + kx, cs[1] - ky], [cs[0] + kx, cs[1] + ky], [cs[0] - kx, cs[1] + ky], [cs[0] - kx, cs[1] - ky]], { space: 'hud', stroke: K.muted, width: 1.5, z: 4 });
+    const ty = cs[1] - (ctx.narrow ? (R + 1.35) * ctx.scene.cam.s : ky);
+    const frame = Poly([[cs[0] - kx, ty], [cs[0] + kx, ty], [cs[0] + kx, cs[1] + ky], [cs[0] - kx, cs[1] + ky], [cs[0] - kx, ty]], { space: 'hud', stroke: K.muted, width: 1.5, z: 4 });
     ctx.scene.add(line, frame);
     await ctx.play(Create(frame, { runTime: 0.8 }), Write(line));
     const w = st.eL.regionChoice();
@@ -523,8 +524,11 @@
     ctx.say();
     await wipe(ctx);
     const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
-    const size = ctx.narrow ? 19 : 28, h = px(ctx, size) * 1.5, gap = 22 * ui, head = (ctx.narrow ? 15 : 17);
+    const gap = 22 * ui, head = (ctx.narrow ? 15 : 17);
     const colW = Math.min((ctx.size.w - ins.left - ins.right) / 2, 300 * ui), xs = [cx - colW / 2, cx + colW / 2];
+    let size = ctx.narrow ? 19 : 28;
+    while (size > 12 && W.measure('I do not breathe', { size: px(ctx, size) }).w > colW - 28 * ui) size -= 0.5;
+    const h = px(ctx, size) * 1.5;
     const free = ctx.size.h - ins.bottom - ins.top, total = px(ctx, head) * 2 + 2 * h + gap;
     const y0 = ins.top + Math.max(10, (free - total) / 2);
     const heads = ['phrase', 'denied'].map((t, k) => Text(t, { space: 'hud', at: [xs[k], y0], valign: 'top', size: head, color: K.muted, z: 30 }));
@@ -615,8 +619,8 @@
   });
 
   beat('inverse-fits', {
-    learn: 'The inverse matches the right picture: outside the “I sleep” circle means outside the “I breathe” circle too.',
-    teach: 'The inverse matches the right picture.',
+    learn: 'The inverse matches the second picture: outside the “I sleep” circle means outside the “I breathe” circle too.',
+    teach: 'The inverse matches the second picture.',
     ask: 'Which picture does the inverse match?',
     answer: 'The converse’s (breathe inside sleep): only there does outside “I sleep” force outside “I breathe”.',
   }, async (ctx) => {
@@ -700,7 +704,7 @@
     const g = st.g;
     // the Dormouse snores beside his diagram
     const big = ctx.narrow ? 60 : 104, thin = { stroke: K.text, width: 2, z: 5 };
-    const at = ctx.narrow ? [-3.6, 3.7] : [0.2, 1.6];
+    const at = ctx.narrow ? [-3.5, -2.2] : [0.2, 1.6];
     const sleeper = new Glyph(GLY.dormouse, { at, size: big, style: thin, z: 5 });
     ctx.scene.add(sleeper);
     await ctx.play(Create(sleeper, { runTime: 1.1 }));
@@ -761,9 +765,9 @@
     const it = LG.ifThen(ctx.scene, spec, { at: [cx, ins.top + 12], size, width });
     const topH = Math.ceil(12 + it.bounds().h + 10);
     const cards = [
-      { id: 's1', text: 'If you need a snorkel, you live in Atlantis.', tag: 'snorkel→\u200bAtlantis' },
-      { id: 's2', text: 'If you don’t live in Atlantis, you don’t need a snorkel.', tag: 'no Atlantis→no snorkel' },
-      { id: 's3', text: 'If you don’t need a snorkel, you don’t live in Atlantis.', tag: 'no snorkel→no Atlantis' },
+      { id: 's1', text: 'If you need a snorkel, you live in Atlantis.', tag: 'snorkel → Atlantis' },
+      { id: 's2', text: 'If you don’t live in Atlantis, you don’t need a snorkel.', tag: 'elsewhere → no snorkel' },
+      { id: 's3', text: 'If you don’t need a snorkel, you don’t live in Atlantis.', tag: 'no snorkel → elsewhere' },
     ];
     const w = W.sorter(ctx.scene, cards, [{ id: 'conv', text: 'converse' }, { id: 'inv', text: 'inverse' }, { id: 'contra', text: ctx.narrow ? 'contra­positive' : 'contrapositive' }], { size: ctx.narrow ? 13 : 16, counter: true });
     S.sorter = w;
@@ -814,21 +818,21 @@
 
   // ================================================================== your turn: a fever
   beat('fever', {
-    learn: 'Temperatures are in °F, *degrees Fahrenheit*. A fever starts at 100.4 °F, so this if-then is true. The reading, 103 °F, is above 102.',
+    learn: '°F means *degrees Fahrenheit*. A fever starts at 100.4 °F, so this is true. The thermometer reads 103 °F, above 102.',
     teach: 'A true if-then about fevers.',
     ask: 'Is the statement true? Why?',
-    answer: 'Yes. A fever starts at 100.4 °F, so any temperature above 102 °F is a fever.',
+    answer: 'Yes. A fever starts at 100.4 °F, so any temperature above 102 °F is a fever.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
     const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
-    const spec = { a: 'your temperature is more than 102 °F', b: 'you have a fever', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
+    const spec = { a: 'your temperature is more than 102 °F', b: 'you have a fever', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
     // on a phone the statement is above the arrows' height, so it may use the whole screen width
     const width = ctx.narrow ? ctx.size.w - 16 : Math.min(ctx.size.w - ins.left - ins.right - 150 * ui, 640 * ui);
     const sx = ctx.narrow ? ctx.size.w / 2 : cx;
     // the largest font at which "If ..., then" stays on one line
     let size = ctx.narrow ? 15 : 19;
-    while (size > 11 && W.measure('If your temperature is more than 102 °F, then', { size: size * ctx.uiScale }).w > width) size -= 0.5;
+    while (size > 11 && W.measure('If your temperature is more than 102 °F, then', { size: size * ctx.uiScale }).w > width) size -= 0.5;
     const it = LG.ifThen(ctx.scene, spec, { at: [sx - (ctx.narrow ? 0 : 36 * ui), ins.top + 12], size, width });
     const b = it.bounds();
     // the lamp sits at the end of the statement's last line
@@ -837,15 +841,15 @@
     const lamp0 = LG.truth(ctx.scene, lampAt, true, { space: 'hud', size: 14 });
     const topH = Math.ceil(12 + b.h + 12 * ui);
     const w = W.options(ctx.scene, [
-      { id: 'f1', text: '1. If you have a fever, your temperature is more than 102 °F.' },
-      { id: 'f2', text: '2. If your temperature is not more than 102 °F, you have no fever.' },
-      { id: 'f3', text: '3. If you have no fever, your temperature is not more than 102 °F.' },
+      { id: 'f1', text: '1. If you have a fever, your temperature is more than 102 °F.' },
+      { id: 'f2', text: '2. If your temperature is not more than 102 °F, you have no fever.' },
+      { id: 'f3', text: '3. If you have no fever, your temperature is not more than 102 °F.' },
     ], { size: ctx.narrow ? 13 : 16, markWrong: true, layout: 'column', maxBox: ctx.narrow ? 262 : 640 });
     const region = [0, 0, 10, 3.0];
     ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
     await ctx.play(it.show());
     await ctx.play(FadeIn(lamp0, { runTime: 0.6 }));
-    // a sideways thermometer: the mercury (teal, the temperature) stands at 103 °F
+    // a sideways thermometer: the mercury (teal, the temperature) stands at 103 °F
     const X = (t) => 2.6 + (t - 100) * 1.5, Y = 1.5;
     const thin = { stroke: K.text, width: 2, z: 5 };
     const tube = Poly([[1.41, Y - 0.3], [9.4, Y - 0.3], [9.4, Y + 0.3], [1.41, Y + 0.3]], thin);
@@ -854,7 +858,7 @@
     await ctx.play(LaggedStart([Create(bulb, { runTime: 0.8 }), Create(tube, { runTime: 1.0 }), ...ticks.map((m) => Create(m, { runTime: 0.4 }))], { lagRatio: 0.2 }));
     const tickLab = [100, 102, 104].map((t) => { const q = sp(ctx, [X(t), Y - 0.62]); return Text(String(t), { space: 'hud', at: [q[0], q[1] + 12], size: 14, color: t === 102 ? K.text : K.muted, z: 30 }); });
     const mercury = Line([1.0, Y], [X(103), Y], { stroke: K.hyp, width: 9, z: 6, cap: 'butt' });
-    const readout = Text('103 °F', { at: [X(103), Y + 0.75], size: ctx.narrow ? 15 : 18, color: K.hyp, z: 30 });
+    const readout = Text('103 °F', { at: [X(103), Y + 0.75], size: ctx.narrow ? 15 : 18, color: K.hyp, z: 30 });
     await ctx.play(Create(mercury, { runTime: 0.8 }), LaggedStart(tickLab.map((m) => Write(m)), { lagRatio: 0.3 }), Write(readout));
     S.fever = { w, X, Y, mercury, readout };
   });
@@ -863,26 +867,26 @@
     learn: 'Your turn. Which of the three numbered boxes must also be true? Tap one, then the arrow at right (check).',
     teach: 'Tap the numbered box that must be true.',
     ask: 'Which statement must be true?',
-    answer: 'Box 3, the contrapositive. A 101 °F fever breaks both the converse (box 1) and the inverse (box 2).',
+    answer: 'Box 3, the contrapositive. A 101 °F fever breaks both the converse (box 1) and the inverse (box 2).',
   }, async (ctx) => {
     ctx.say();
     const { w, X, Y, mercury, readout } = S.fever, ui = ctx.uiScale;
     await ctx.play(w.show());
     await ctx.ask(w, { default: 'f2' });
     const pick = w.draft;
-    const tail = { f3: 'Right: box 3, the contrapositive. No fever means you can’t be above 102 °F. Boxes 1 and 2 fail: 101 °F is still a fever.',
-      f2: 'Box 2 is the inverse. It sounds natural, but 101 °F is still a fever and is not above 102 °F: the inverse can fail.',
-      f1: 'Box 1 is the converse. A fever of 101 °F breaks it: you can have a fever without being above 102 °F. The converse can fail.' }[pick];
+    const tail = { f3: 'Right: box 3, the contrapositive. No fever means you can’t be above 102 °F. Boxes 1 and 2 fail: 101 °F is still a fever.',
+      f2: 'Box 2 is the inverse. It sounds natural, but 101 °F is still a fever and is not above 102 °F: the inverse can fail.',
+      f1: 'Box 1 is the converse. A fever of 101 °F breaks it: you can have a fever without being above 102 °F. The converse can fail.' }[pick];
     ctx.say(tail, 'The contrapositive is true.');
     await ctx.play(w.reveal('f3'));
-    // the temperature drops to 101 °F: still a fever, so the converse and the inverse both fail
+    // the temperature drops to 101 °F: still a fever, so the converse and the inverse both fail
     await ctx.play(Track((a) => {
       const t = lerp(103, 101, a);
       mercury.pts = [[1.0, Y], [X(t), Y]];
       readout.at = [X(t), Y + 0.75];
       readout.setContent(`${t.toFixed(0)} °F`);
     }, { runTime: 1.6 }));
-    readout.setContent('101 °F');
+    readout.setContent('101 °F');
     const q = sp(ctx, [X(101), Y + 0.75]);
     const fever = Text('fever', { space: 'hud', at: [q[0] + (ctx.narrow ? 52 : 62) * ui, q[1]], size: ctx.narrow ? 15 : 18, color: K.con, z: 30 });
     ctx.scene.add(fever);
@@ -1006,10 +1010,10 @@
     ctx.say();
     await wipe(ctx, 0.8);
     const big = ctx.narrow ? 70 : 110, thin = { stroke: K.text, width: 2.2, z: 5 };
-    ctx.scene.frameNow([0, 0, 14, 4.6], { pad: 14 });
+    ctx.scene.frameNow(ctx.narrow ? [0, 0, 14, 6] : [0, 0, 14, 4.6], { pad: 14 });
     const GY = 0.7; // the ground; each glyph is placed by its feet (they sit at 88 of the 100-box)
     const g = (d, x, y, s = big) => new Glyph(d, { at: [x, y], size: s, dy: -0.38 * s, style: thin, z: 5 });
-    const shouter = g(GLY.shout, 2.2, GY), ducker = g(GLY.crouch, 6.6, GY), looker = g(GLY.lookUp, 10.8, GY), bird = new Glyph(GLY.bird, { at: [12.6, 3.8], size: big * 0.5, style: thin, z: 5 });
+    const shouter = g(GLY.shout, 2.2, GY), ducker = g(GLY.crouch, 6.6, GY), looker = g(GLY.lookUp, 10.8, GY), bird = new Glyph(GLY.bird, { at: ctx.narrow ? [13.0, GY + 4.0] : [12.6, 3.8], size: big * 0.5, style: thin, z: 5 });
     const ground = Line([0.4, GY], [13.6, GY], { stroke: K.muted, width: 1.6, z: 3 });
     await ctx.play(LaggedStart([Create(ground, { runTime: 0.8 }), Create(shouter, { runTime: 1.0 }), Create(ducker, { runTime: 1.0 }), Create(looker, { runTime: 1.0 }), Create(bird, { runTime: 0.8 })], { lagRatio: 0.3 }));
     // just right of the shouter's mouth (the glyph's head is at (46, 22) of its 100-box)
