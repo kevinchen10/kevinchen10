@@ -100,9 +100,8 @@ test('your turn: the tempting answer, Miss Scarlet, gets its own explanation and
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'wrong', 1500);
   const c = await text(page, '#caption');
-  assert.match(c, /^Being named most proves nothing\./);
-  assert.match(c, /facts 3, 1, 4 give Scarlet, a revolver, a bullet/);
-  assert.match(c, /Fact 2 says none: Mustard\./);
+  assert.match(c, /^She is named most, which tempts you\./);
+  assert.match(c, /a revolver was used and a bullet fired \(facts 1, 4\), and none was \(fact 2\)/);
   const t = await stageText(page);
   assert.match(t, /So Colonel Mustard did it\./);
   assert.match(t, /This contradicts fact 2/);
@@ -230,8 +229,8 @@ test('a changed postulate gives a changed result, shown with the dice rule', asy
   await settle(page);
   await page.waitForTimeout(5000);
   const t = await stageText(page);
-  assert.match(t, /Rule 1: on a sum of 7 or 12, you win\./);
-  assert.match(t, /So the roll 6 and 6 wins\./);
+  assert.match(t, /Rule 1: on a sum of 7 or 9, you win\./);
+  assert.match(t, /So the roll 4 and 5 wins\./);
   await ctx.close();
 });
 

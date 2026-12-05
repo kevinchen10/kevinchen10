@@ -336,7 +336,7 @@
 
   // 7 ---------------------------------------------------------------
   beat('words-tree', {
-    learn: 'Some words from the agreement. Each arrow points from a word to the simpler words used to define it.',
+    learn: 'Some words, or *terms*, from the agreement. Each arrow points from a word to the simpler words used to define it.',
     teach: 'Follow each word’s arrows downward.',
     ask: 'Which words are the bottom words defined with?',
     answer: 'They aren’t defined here: they are the simplest words, with no arrows leaving them.',
@@ -453,7 +453,7 @@
 
   // 11 --------------------------------------------------------------
   beat('base', {
-    learn: 'Now turn both trees into blocks, each box a block. The bottom rows go at the bottom: undefined terms (lavender), postulates (teal).',
+    learn: 'Now picture it all as one building of blocks. Undefined terms (lavender) and postulates (teal) go at the bottom: the rest rests on them.',
     teach: 'Watch the blocks rise.',
     ask: 'Why do undefined terms and postulates go at the bottom?',
     answer: 'Nothing comes before them: everything else is built on them. They are the base.',
@@ -523,7 +523,7 @@
     const width = Math.min(A.w, 640 * ui), fs = n ? 15 : 19, ls = n ? 13.5 : 16;
     const rows = [
       { color: K.text, said: 'Your “balance” is the total you owe the card company.', label: 'a definition: it says what the word “balance” means' },
-      { color: K.a, said: 'You must pay at least the minimum each month.', label: 'a postulate: a rule we accept, not a meaning' },
+      { color: K.a, said: 'If your card is lost or stolen, you agree to report it right away.', label: 'a postulate: a rule we accept, not a meaning' },
     ];
     const pad = 12 * ui, lh = 26 * ui;
     const hs = rows.map((r) => measure(ctx, r.said, fs, width - 2 * pad).h + 2 * pad);
@@ -549,7 +549,7 @@
   // 16 --------------------------------------------------------------
   beat('card-terms', {
     learn: 'Four sentences come one at a time. Drag each card onto “definition” or “postulate”; a placed card shrinks to a tag.',
-    teach: 'Drag each card to its labeled bin.',
+    teach: 'Drag to “definition” or “postulate”.',
     ask: 'Which statements are definitions, and which words do they define?',
     answer: 'The first and the third: they define “finance charge” and “supercheck”. The other two are rules: postulates.',
   }, async (ctx) => {
@@ -707,10 +707,10 @@
 
   // 19 --------------------------------------------------------------
   beat('dice', {
-    learn: 'A dice game: roll two dice (one is a die) and add their dots. Two rules decide what happens on a roll. Here 5 + 6 = 11, so by rule 1 you win.',
+    learn: 'A dice game: roll two dice (one is a die) and add their dots. Two rules decide what happens on a roll. Here 5 + 6 = 11, so by rule 1 you win.',
     teach: 'Two dice and two rules.',
     ask: 'The dice show 5 and 6. What happens?',
-    answer: 'The sum is 11, so by rule 1 the player who threw them wins.',
+    answer: 'The sum is 11, so by rule 1 the player who rolled them wins.',
   }, async (ctx) => {
     await wipe(ctx, 0.7);
     ctx.say();
@@ -723,7 +723,7 @@
   // 20 --------------------------------------------------------------
   beat('sufficient', {
     learn: 'The sum of a roll can be any number from 2 to 12. Pick a number in the strip below that neither rule covers.',
-    teach: 'Pick a number no rule covers.',
+    teach: 'Tap a sum in the strip that no rule covers.',
     ask: 'Why are these rules not sufficient?',
     answer: 'They don’t say what happens on a sum of 4, 5, 6, 8, 9 or 10.',
   }, async (ctx) => {
@@ -752,7 +752,7 @@
     learn: 'Rules that say what to do in every possible case are called *sufficient*. These two are not sufficient: six sums are missing.',
     teach: 'Not sufficient: six sums left out.',
     ask: 'What does it mean for rules to be sufficient?',
-    answer: 'They tell what to do in every possible situation.',
+    answer: 'They cover every case: for any roll, some rule says what happens.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Indicate(S.sumQ, { scale: 1.5, runTime: 1.0 }));
@@ -813,7 +813,7 @@
 
   // 23 --------------------------------------------------------------
   beat('grid', {
-    learn: 'Each square is one roll: its row is the first die, its column the second. This one is a 2 and a 5: 2 + 5 = 7, an odd sum, so roll again.',
+    learn: 'Each square is one roll: its row is the first die, its column the second. This one is a 2 and a 5: 2 + 5 = 7, an odd sum, so roll again.',
     teach: 'Each square of the grid is one roll.',
     ask: 'Which square is a first die of 4 and a second die of 1?',
     answer: 'The square in row 4, column 1. Its sum, 5, is odd, so the player rolls again.',
@@ -863,11 +863,11 @@
     const G = S.grid, n = G.n, ui = G.ui, { items, pos } = G;
     const w = (S.gridW = tapCells(ctx, items, 'data-cell'));
     // the tappable squares take the place of the drawn grid; the example leaves
-    await ctx.play(AnimGroup([w.showNow(), FadeOut([...S.plainGrid, ...S.example], { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([w.showNow(), FadeOut([...S.plainGrid, ...S.example], { runTime: 0.4 }), Shift(S.sums[G.items.findIndex((it) => it.id === '2-5')], [0, 8 * ui], { runTime: 0.4 })]));
     const pick = await ctx.ask(w, { default: '3-3' });
     const [pr, pc] = pick.split('-').map(Number), ok = pr === pc;
-    ctx.say(ok ? 'Right. A double always has an even sum (3 + 3 = 6: a number plus itself), so rule 1 says it wins and rule 2 says it loses, both at once.'
-      : 'That roll gets one clear answer. Try a double: its sum is even (3 + 3 = 6), so it wins and loses at once. The rules clash.', 'Doubles win and lose.');
+    ctx.say(ok ? 'Right. A double always has an even sum (3 + 3 = 6: a number plus itself), so rule 1 says it wins and rule 2 says it loses, both at once.'
+      : 'That roll gets one clear answer. Try a double: its sum is even (3 + 3 = 6), so it wins and loses at once. The rules clash.', 'Doubles win and lose.');
     const words = [];
     for (const it of items) {
       const [r, c] = it.id.split('-').map(Number), o = outcome(r, c), cy = it.y + it.h / 2, cx = it.x + it.w / 2, sz = n ? 10.5 : 13;
@@ -883,7 +883,7 @@
 
   // 25 --------------------------------------------------------------
   beat('consistent-name', {
-    learn: 'Rules that never contradict each other are *consistent*. These don’t: the blue frames show doubles that win and lose.',
+    learn: 'Rules that never contradict each other, or lead to a contradiction, are *consistent*. These are not: every double both wins and loses.',
     teach: 'Not consistent: doubles win and lose.',
     ask: 'Why are these rules not consistent?',
     answer: 'Every double has an even sum (a number plus itself), so Rule 1 says it wins and Rule 2 says it loses.',
@@ -905,7 +905,7 @@
 
   // 26 --------------------------------------------------------------
   beat('confess', {
-    learn: 'Back to the blocks. We agree to postulates, like a game’s rules. Football once banned the forward pass, then changed that rule.',
+    learn: 'Back to the blocks. We agree to postulates, like a game’s rules. And like a game’s rules, they can change: football’s have.',
     teach: 'Postulates are agreed on, not proved.',
     ask: 'Can a postulate be proved?',
     answer: 'No: it is accepted without proof, the way players agree to a game’s rules. And, like a game’s rules, it can be changed.',
@@ -919,10 +919,10 @@
 
   // 26b -------------------------------------------------------------
   beat('swap-dice', {
-    learn: 'Change a postulate, and the theorems change. Rule 1 proves that 5 and 6 wins. Change it to “7 or 12”, and 6 and 6 wins instead.',
+    learn: 'Change a postulate, and the theorems change. Rule 1 proves that 5 and 6 wins. Change it to “7 or 9”, and 4 and 5 wins instead.',
     teach: 'Watch rule 1 change, then the result.',
     ask: 'What happens to the result when rule 1 changes?',
-    answer: 'A different result follows: with “7 or 12” a roll of 5 and 6 no longer wins, and a roll of 6 and 6 does.',
+    answer: 'A different result follows: with “7 or 9” a roll of 5 and 6 no longer wins, and a roll of 4 and 5 does.',
   }, async (ctx) => {
     await wipe(ctx, 0.7);
     ctx.say();
@@ -934,7 +934,7 @@
     ], { layout: n ? 'column' : 'row', place: 'center', size: n ? 15 : 17 });
     await ctx.play(ch.show());
     await ctx.wait(0.8);
-    await ctx.play(ch.relabel({ p: { text: 'Rule 1: on a sum of 7 or 12, you win.' }, q: { text: 'The roll 6 and 6 has the sum 12.' }, t: { text: '[#f0ac5f|So the roll 6 and 6 wins.]' } }));
+    await ctx.play(ch.relabel({ p: { text: 'Rule 1: on a sum of 7 or 9, you win.' }, q: { text: 'The roll 4 and 5 has the sum 9.' }, t: { text: '[#f0ac5f|So the roll 4 and 5 wins.]' } }));
   });
 
   // 27 --------------------------------------------------------------
@@ -1029,7 +1029,7 @@
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'mustard' });
     const say = { mustard: 'Right. Suppose he didn’t: fact 3 gives Scarlet, fact 1 a revolver, fact 4 a bullet. But fact 2 says none was fired, so it was Mustard.',
-      scarlet: 'Being named most proves nothing. Suppose Mustard didn’t: facts 3, 1, 4 give Scarlet, a revolver, a bullet. Fact 2 says none: Mustard.',
+      scarlet: 'She is named most, which tempts you. But if she did it, a revolver was used and a bullet fired (facts 1, 4), and none was (fact 2).',
       unknown: 'The facts do decide it. Suppose Mustard didn’t: fact 3 gives Scarlet, fact 1 a revolver, fact 4 a bullet. Fact 2 says none was fired, so it was Mustard.' };
     ctx.say(say[pick], 'Suppose not Mustard: a contradiction.');
     await ctx.play(w.reveal('mustard'));
@@ -1038,7 +1038,7 @@
     const rest = n ? ctx.scene.mobs.slice() : ctx.scene.mobs.filter((m) => before.has(m));
     if (rest.length) await ctx.play(FadeOut(rest, { runTime: 0.7 }));
     const ch = (S.chain = LG.chain(ctx.scene, [
-      { id: 'sup', text: 'Suppose Colonel Mustard didn’t do it.', color: K.suppose },
+      { id: 'sup', text: n ? 'Suppose Mustard didn’t do it.' : 'Suppose Colonel Mustard didn’t do it.', color: K.suppose },
       { id: 's2', text: 'Then Miss Scarlet did it (fact 3).' },
       { id: 's3', text: 'So a revolver was used (fact 1).' },
       { id: 's4', text: 'So a bullet was fired (fact 4).' },
@@ -1108,7 +1108,7 @@
 
   // 31 --------------------------------------------------------------
   beat('resolve', {
-    learn: 'Back to the dictionary. If you already know “circle”, it needs no definition, and the loop breaks. Known words are undefined terms.',
+    learn: 'Back to the dictionary. Take “circle” as already known, and the loop breaks. Geometry starts the same way: from a few undefined terms.',
     teach: 'The loop breaks at a known word.',
     ask: 'How does geometry avoid circular definitions?',
     answer: 'It leaves a few terms undefined, taken as known, and defines everything else from them.',
@@ -1168,7 +1168,7 @@
     ['undefined terms', K.lav, 'Words left undefined, so definitions never go around in circles. Every other word is defined from them.'],
     ['postulates', K.a, 'Statements accepted without proof. Theorems are proved from them, from definitions and from earlier theorems.'],
     ['deductive system', K.text, 'Undefined terms and postulates at the base, with definitions and theorems built on them by logic.'],
-    ['good postulates', K.a, 'Like a game’s rules, they should be sufficient (cover every case) and consistent (never contradict each other).'],
+    ['good postulates', K.a, 'Like a game’s rules, they should be sufficient (cover every case) and consistent (never contradict each other or lead to a contradiction).'],
   ];
   beat('takeaway', {
     learn: 'What to keep from this lesson: the pieces of a deductive system, and what its postulates need.',
@@ -1222,7 +1222,7 @@
 
   // 34 --------------------------------------------------------------
   beat('teaser-words', {
-    learn: 'Posts and a taut string lead to geometry’s undefined terms: *point* (a post’s top), *line* (the string) and *plane* (the ground).',
+    learn: 'Posts and a string pulled tight lead to geometry’s undefined terms: *point* (a post’s top), *line* (the string) and *plane* (the ground).',
     teach: 'Next: geometry’s undefined terms.',
     ask: 'How few posts does it take to fix the direction of a string?',
     answer: 'Two. The next lesson turns that into geometry’s first postulates.',
@@ -1240,7 +1240,7 @@
     await ctx.play(AnimGroup([FadeIn(knots, { runTime: 0.4 }), Create(cord, { runTime: 0.9 })]));
     // each word sits by the part of the picture it names: a knot, the string, the flat ground
     // the ground is a flat sheet that goes on in every direction: drawn as a slanted four-sided patch under the posts
-    const ground = hpath([[px[0] - 50 * ui, foot - 6 * ui], [px[1] + 50 * ui, foot - 6 * ui], [px[1] + 84 * ui, foot + 22 * ui], [px[0] - 16 * ui, foot + 22 * ui]], { closed: true, stroke: K.muted, width: 2, fill: K.lav, fillOpacity: 0.08 });
+    const ground = hpath([[px[0] - 50 * ui, foot - 6 * ui], [Math.min(px[1] + 50 * ui, A.x1), foot - 6 * ui], [Math.min(px[1] + 84 * ui, A.x1), foot + 22 * ui], [px[0] - 16 * ui, foot + 22 * ui]], { closed: true, stroke: K.muted, width: 2, fill: K.lav, fillOpacity: 0.08 });
     await ctx.play(Create(ground, { runTime: 0.6 }));
     const wsz = n ? 21 : 27, mid = (tops[0] + tops[1]) / 2;
     const words = [
