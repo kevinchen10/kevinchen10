@@ -5,14 +5,14 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['miss', 'off-ray', 'ba', 'tub', 'urn', 'cat', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'earth-moon', 'miss', 'off-ray', 'definition', 'ba', 'angle', 'tub', 'urn', 'cat', 'ear', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'earth-moon', 'segment', 'swing', 'miss', 'ray', 'flat', 'off-ray', 'between', 'definition', 'symbol', 'ba', 'two-beams', 'angle', 'parts', 'names', 'short-names', 'tub', 'urn-line', 'urn', 'opposite', 'crossing', 'cat', 'linear', 'ear', 'vertical', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 const asked = async (page, id) => { await goTo(page, await idx(page, id)); await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 }); };
 const reveal = async (page) => { await page.evaluate(() => document.getElementById('next').click()); await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 }); await page.waitForTimeout(300); };
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 13 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 29 designed beats');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -110,11 +110,16 @@ test('learn captions stay within 135 characters and teach directions within 55',
   await ctx.close();
 });
 
-test('miss: the right pick and the other picks each get their own caption, and the word "ray" writes on', async () => {
+test('miss: the right pick and the other picks each get their own caption, and the word "ray" writes on in the next step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'miss', 'right', 2500);
   assert.match(await text(page, '#caption'), /Right: in our picture it starts at the laser/);
+  assert.ok(!(await stageText(page)).includes('ray'), 'the name waits for the next step');
+  await goTo(page, await idx(page, 'ray'));
+  await settle(page);
+  await page.waitForTimeout(1500);
   assert.ok((await stageText(page)).includes('ray'));
+  assert.match(await text(page, '#caption'), /one endpoint, here A/);
   await asked(page, 'miss');
   await ACT.miss.wrong(page);
   await reveal(page);
@@ -133,20 +138,35 @@ test('off-ray: P is behind the laser; Q and R are on the ray; a tap on R is expl
   await ctx.close();
 });
 
-test('definition: the three betweenness notes and the ray symbol are written', async () => {
+test('definition: the three betweenness notes come first, then the definition, then the ray symbol in its own step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'between'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  let seen = await stageText(page);
+  for (const s of ['A-Q-B', 'A-B-R', 'P-A-B']) assert.ok(seen.includes(s), `lacks ${s}`);
+  assert.ok(!seen.includes('every point X'), 'the definition waits for its own step');
   await goTo(page, await idx(page, 'definition'));
   await settle(page);
-  await page.waitForTimeout(5000);
-  const seen = await stageText(page);
-  for (const s of ['A-Q-B', 'A-B-R', 'P-A-B', 'every point X with A-X-B or A-B-X']) assert.ok(seen.includes(s), `lacks ${s}`);
+  await page.waitForTimeout(1500);
+  seen = await stageText(page);
+  assert.ok(seen.includes('every point X with A-X-B or A-B-X'), 'lacks the definition');
+  assert.match(await text(page, '#caption'), /The definition of a ray/);
+  await goTo(page, await idx(page, 'symbol'));
+  await settle(page);
+  assert.match(await text(page, '#caption'), /endpoint always comes first/);
   await ctx.close();
 });
 
-test('urn: opposite rays form an angle, and the confession follows the reveal', async () => {
+test('urn: the two rays are drawn before the question; they form an angle, the confession follows the reveal, and "opposite rays" is named next', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  assert.equal(await idx(page, 'urn-line'), (await idx(page, 'urn')) - 1, 'the rays are shown in the step before the question');
   await guessAndReveal(page, 'urn', 'right', 2000);
   assert.match(await text(page, '#caption'), /I have to confess/);
+  assert.match(await text(page, '#caption'), /straight angle/);
+  await goTo(page, await idx(page, 'opposite'));
+  await settle(page);
+  await page.waitForTimeout(1500);
   assert.ok((await stageText(page)).includes('opposite rays'));
   await ctx.close();
 });
@@ -155,7 +175,10 @@ test('cat: a tap on the vertical angle EAR is explained as not sharing a side; t
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'cat', 'right', 3000);
   assert.match(await text(page, '#caption'), /share side AT/);
-  assert.ok((await stageText(page)).includes('linear pair'));
+  await goTo(page, await idx(page, 'linear'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  assert.ok((await stageText(page)).includes('linear pair'), 'the name comes in the step after the reveal');
   await asked(page, 'cat');
   await ACT.cat.second(page);
   await reveal(page);
@@ -177,5 +200,40 @@ test('your turn: six angles, the four corners and the two straight ones; the tem
   await ACT['your-turn'].wrong(page);
   await reveal(page);
   assert.match(await text(page, '#caption'), /Four is what you see as corners\. But opposite rays make angles too/);
+  await ctx.close();
+});
+
+test('directions name the control on every guess step', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate((ids) => window.LESSON.beats.filter((b) => ids.includes(b.id)).map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })), GUESS);
+  for (const b of g) {
+    assert.doesNotMatch(b.learn, /Tap your answer|Tap it\./, `${b.id} learn says only "tap your answer"`);
+    assert.match(b.learn, /[Tt]ap (one of|that|inside|T, U or B|Yes or No|2, 4, 6 or 8)/, `${b.id} learn names what to tap`);
+    assert.match(b.teach, /^Tap /, `${b.id} teach starts with the action`);
+  }
+  await ctx.close();
+});
+
+test('takeaway: before the teaser, one step lists what to keep on screen', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.ok(ids.includes('takeaway'), 'there is a takeaway step');
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes just before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(4000);
+  const seen = await stageText(page);
+  for (const s of ['ray', 'endpoint', 'angle', 'vertex', 'Opposite rays', 'linear pair', 'Vertical angles']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
+  for (const k of ['1', '2', '3', '4', '5']) assert.ok(seen.includes(k), `the takeaway lacks row ${k}`);
+  await ctx.close();
+});
+
+test('every new word is shown in the picture before its name: the names come in steps after the pictures', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const before = (a, b) => assert.ok(ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
+  before('swing', 'miss'); before('miss', 'ray'); before('flat', 'off-ray'); before('off-ray', 'definition');
+  before('two-beams', 'angle'); before('angle', 'parts'); before('parts', 'names'); before('urn', 'opposite');
+  before('crossing', 'cat'); before('cat', 'linear'); before('ear', 'vertical');
   await ctx.close();
 });
