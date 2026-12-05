@@ -2,7 +2,7 @@
 // the teacher's guide is built from them. S holds what later beats reuse; the first real beat (mouth) resets it, so replaying
 // the beats up to any step always rebuilds the same picture.
 // Written for a first-time reader: every object is on screen before a caption names it or asks about it, each new word
-// (coordinate, absolute value, AB, negative, postulate) gets its own beat, and the Ruler Postulate comes one part per beat.
+// (coordinate, negative, absolute value, AB, postulate) gets its own beat, and the Ruler Postulate comes one part per beat.
 // Colors: coordinates teal, distances gold, the ruler's own numbers gray, points and people white;
 // the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -76,7 +76,7 @@
   // a phone shows the hook ruler small, so its band is drawn thicker (a finger can grab it) and it labels every third inch
   const hookBand = (ctx) => (ctx.narrow ? 1.4 : 0.9);
   const ruler12 = (ctx, id = 'ruler') => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [0, 12], ticks: ctx.narrow ? { every: 1, label: 3, minor: 0 } : { every: 1, label: 1, minor: 0.5 }, band: hookBand(ctx), id });
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ markWrong: false, size: ctx.narrow ? 15 : 17 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ markWrong: true, size: ctx.narrow ? 15 : 17 }, o));
 
   // the gaps between points flash one after another, in gold
   const flashBars = async (ctx, nl, cs, step = 1) => {
@@ -92,7 +92,7 @@
 
   // ================================================================ the hook: a dog's mouth
   beat('mouth', {
-    learn: 'A girl’s homework: measure something with a ruler. She holds one under her dog’s open mouth. Its marks are 1 inch apart.',
+    learn: 'A girl’s homework: measure something with a ruler. She holds one under her dog’s open mouth. The numbered marks are 1 inch apart.',
     teach: 'A girl, her dog and a ruler.',
     ask: 'What could she measure about the dog’s mouth?',
     answer: 'How wide it is: how far one lip is from the other.',
@@ -132,8 +132,19 @@
     await ctx.play(Indicate([S.A.mobs[1], S.B.mobs[1]], { scale: 1.5, runTime: 0.8 }));
   });
 
+  beat('point-numbers', {
+    learn: 'Each number shows up twice: gray on the ruler, and teal above its point. The teal one is the point’s own number, copied from the ruler.',
+    teach: 'Gray: ruler. Teal: the points.',
+    ask: 'Why does each point show a teal number as well as the gray one?',
+    answer: 'The gray numbers belong to the ruler. The teal number above a point is the ruler number that the point sits on.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.nums, { scale: 1.6, runTime: 1 }));
+    await ctx.play(Indicate([S.A.mobs[1], S.B.mobs[1]], { scale: 1.6, runTime: 1 }));
+  });
+
   beat('how-wide', {
-    learn: 'How wide is the dog’s mouth, from $A$ to $B$? Tap 3 inches, 9 inches or 15 inches below.',
+    learn: 'How wide is the mouth, from $A$ to $B$? Tap 3, 9 or 15 inches below. Your pick turns yellow; the right answer gets a blue frame.',
     teach: 'Tap 3, 9 or 15 inches below.',
     ask: 'How wide is the mouth?',
     answer: '3 inches: 9 − 6 = 3.',
@@ -144,8 +155,8 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'three' });
     ctx.say(g === 'three'
-      ? '3 inches: from 6 to 9 is three one-inch gaps. The 9 only says where one lip is, not how far apart they are.'
-      : '3 inches: from 6 to 9 is three one-inch gaps. 9 only says where one lip sits; 15 adds the two positions.', 'From 6 to 9.');
+      ? 'Yes, 3 inches. From 6 to 9 there are three one-inch gaps, the spaces between marks. The 9 only says where one lip is.'
+      : 'Not quite: 3 inches, the three one-inch gaps from 6 to 9. The 9 only says where one lip sits; 15 adds two numbers.', 'From 6 to 9.');
     await ctx.play(w.reveal('three'));
     S.brace = S.nl.brace(S.A, S.B, { side: 'below', label: (a, b) => `${co(fmt(b))}-${co(fmt(a))}=${di(fmt(b - a))}` });
     await ctx.play(S.brace.show());
@@ -154,8 +165,8 @@
 
   // ---------------------------------------------------------------- slide the ruler
   beat('slide', {
-    learn: 'The ruler could sit anywhere. Drag its gray band left or right and watch the numbers at $A$ and $B$. Try three new places.',
-    teach: 'Slide the gray ruler band 3 times.',
+    learn: 'The ruler could sit anywhere. Drag the outlined ruler strip left or right and watch the teal numbers over $A$ and $B$. Try three spots.',
+    teach: 'Drag the outlined ruler 3 times.',
     ask: 'What changes when the ruler moves, and what doesn’t?',
     answer: 'The two numbers change (6 and 9, then 4 and 7, and so on); their difference, the width, stays 3.',
   }, async (ctx) => {
@@ -166,7 +177,7 @@
     S.opts = null;
     await ctx.play(AnimGroup([gone, cam(ctx, hookSpec(ctx), { runTime: 1 })].filter(Boolean)));
     if (st.at !== undefined) S.nl.set({ at: st.at });
-    const count = dyn(T(`places ${st.places.length} of 3`, [rowX(ctx), rowY(ctx, 0)], { align: 'left' }));
+    const count = dyn(T(`${st.places.length} of 3 places tried`, [rowX(ctx), rowY(ctx, 0)], { align: 'left' }));
     const [x0, x1] = [-0.3, 12.3];
     const pulse = Poly([[x0, 0], [x1, 0], [x1, -hookBand(ctx)], [x0, -hookBand(ctx)]], { closed: true, stroke: K.text, width: 3, z: 12 });
     const first = !st.places.length;
@@ -174,16 +185,16 @@
     if (first) await ctx.play(FadeOut(pulse, { runTime: 0.6 }));
     const tell = (at) => {
       const n = st.places.length, left = 3 - n;
-      count.setContent(`places ${Math.min(n, 3)} of 3`);
+      count.setContent(`${Math.min(n, 3)} of 3 places tried`);
       try {
-        if (n >= 3) ctx.say('Three places, and the width never changed. Tap the arrow to continue.', 'Three places. Continue.');
-        else ctx.say(`Now ${tex(6 - at)} and ${tex(9 - at)}: still 3 apart. ${left} more to go.`, `Drag the ruler band ${left} more ${left === 1 ? 'time' : 'times'}.`);
+        if (n >= 3) ctx.say('Three places, and the width never changed. Click or tap the > arrow on the right to continue.', 'Three places. Continue.');
+        else ctx.say(`Now ${tex(6 - at)} and ${tex(9 - at)}: still 3 apart. ${left} more to go.`, `Drag the ruler strip ${left} more ${left === 1 ? 'time' : 'times'}.`);
       } catch (e) { /* the beat changed */ }
     };
     const place = (at) => {
       st.at = at;
       if (at === 0 || st.places.includes(at)) {
-        try { ctx.say(at === 0 ? 'Back at the start. Try a new place.' : 'You have been there. Try a new place.', 'Try a new place.'); } catch (e) { /* ignore */ }
+        try { ctx.say(at === 0 ? 'Back at the start. Try a new spot.' : 'You have been there. Try a new spot.', 'Try a new spot.'); } catch (e) { /* ignore */ }
         return;
       }
       st.places.push(at);
@@ -206,10 +217,10 @@
   });
 
   beat('coordinate', {
-    learn: 'The number at a point is called its *coordinate*. Sliding the ruler changed them: $A$’s coordinate was 6, and now it is 4.',
-    teach: 'The numbers at A and B are coordinates.',
+    learn: 'The number at a point is called its *coordinate*. The ruler slides once more: $A$’s coordinate was 6, and now it is 4; $B$’s was 9, now 7.',
+    teach: 'Those numbers are coordinates.',
     ask: 'What is the coordinate of B now?',
-    answer: '7. It was 9 before the ruler moved: a coordinate depends on where the ruler sits.',
+    answer: '7. It was 9 before the ruler moved: once the ruler is placed, a point has one coordinate, but a new placement gives new numbers.',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.5);
@@ -224,7 +235,7 @@
   });
 
   beat('difference', {
-    learn: 'The width stayed 3. Distance is the larger coordinate minus the smaller: sliding moves both by the same amount.',
+    learn: 'The width stayed 3. Width and distance mean the same thing: the distance is the larger coordinate minus the smaller.',
     teach: 'Distance: larger minus smaller.',
     ask: 'A and B have coordinates 4 and 7. What is the distance between them?',
     answer: '7 − 4 = 3: the smaller coordinate subtracted from the larger.',
@@ -232,6 +243,16 @@
     ctx.say();
     const sums = [`${co(9)}-${co(6)}=${di(3)}`, `${co(7)}-${co(4)}=${di(3)}`].map((t, k) => dyn(M(t, [rowX(ctx), rowY(ctx, 1 - k)], { align: 'left', size: ctx.narrow ? 18 : 20 })));
     await ctx.play(LaggedStart(sums.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.5 }));
+  });
+
+  beat('why-subtract', {
+    learn: 'Both numbers count from the ruler’s 0, so subtracting leaves just the stretch between. Sliding shifts both equally, so it stays 3.',
+    teach: 'Why the difference stays 3.',
+    ask: 'Why does sliding the ruler not change the difference?',
+    answer: 'Sliding adds the same amount to both coordinates, so it cancels when we subtract: 9 − 6 and 7 − 4 both leave 3.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.dyn.filter((m) => m.scene), { scale: 1.08, runTime: 1 }));
   });
 
   // ================================================================ a ruler numbered backwards
@@ -246,10 +267,10 @@
   }
 
   beat('stinkbug', {
-    learn: 'A new line. Eight points, named by capital letters, spell STINKBUG. Its ruler runs backwards: 13 at the left, down to 6.',
-    teach: 'A ruler numbered backwards.',
-    ask: 'Which way do the numbers grow on this line?',
-    answer: 'To the left: 13 is at the left end and the numbers count down to 6 at the right.',
+    learn: 'A new picture: a *line*. Its arrowheads mean it goes on forever both ways. Eight points, named by capital letters, spell STINKBUG.',
+    teach: 'A new line with eight points.',
+    ask: 'What do the arrowheads on the line mean?',
+    answer: 'The line goes on forever in both directions. The letters are only names for points, reused in each new picture.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -257,13 +278,35 @@
     stinkbug(ctx);
     await ctx.play(AnimGroup([S.nl.show(), FadeIn(S.heads, { runTime: 0.8 })]));
     await ctx.play(LaggedStart(S.pts.map((p) => p.show()), { lagRatio: 0.12 }));
+  });
+
+  beat('stinkbug-numbers', {
+    learn: 'These points are new, so the letters start over. The line’s numbers run backwards: 13 at the left, counting down to 6 at the right.',
+    teach: 'The numbers count down from 13 to 6.',
+    ask: 'Which way do the numbers grow on this line?',
+    answer: 'To the left: 13 is at the left end and the numbers count down to 6 at the right.',
+  }, async (ctx) => {
+    ctx.say();
     // the numbers light up one by one from the left: 13, 12, ... 6
     const nums = numLabels(S.nl, [13, 12, 11, 10, 9, 8, 7, 6]);
     await ctx.play(LaggedStart(nums.map((m) => Indicate(m, { scale: 1.5, runTime: 0.5 })), { lagRatio: 0.35 }));
   });
 
+  beat('negative', {
+    learn: '$S$ sits at 13 and $B$ at 8. Take $B$’s number minus $S$’s: 8 − 13 = −5. A number below zero is *negative*, like −5 degrees on a cold day.',
+    teach: 'S is at 13, B at 8: 8 − 13 is negative.',
+    ask: 'What is 8 − 13?',
+    answer: '−5: a negative number, one below zero.',
+  }, async (ctx) => {
+    ctx.say();
+    const sz = ctx.narrow ? 18 : 20, d1 = 66 * ctx.uiScale;
+    await ctx.play(AnimGroup([tint(S.nl, [13, 8], K.coord), Indicate([S.pts[0].mobs[0], S.pts[5].mobs[0]], { scale: 1.8, runTime: 1 })]));
+    S.eq1 = dyn(under(`${co(8)}-${co(13)}=-5`, 2.5, d1, { size: sz }));
+    await ctx.play(Write(S.eq1, { runTime: 1 }));
+  });
+
   beat('backwards', {
-    learn: '$S$ sits at 13 and $B$ at 8. How far is it from $S$ to $B$? Tap −5, 5 or 21 below.',
+    learn: 'How far is it from $S$ to $B$? Tap −5, 5 or 21 below. Your pick turns yellow; the right answer, blue.',
     teach: 'Tap −5, 5 or 21: the distance from S to B.',
     ask: 'How far is S from B?',
     answer: '5: subtract the smaller coordinate from the larger, 13 − 8 = 5.',
@@ -271,22 +314,20 @@
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'm5', text: '−5' }, { id: 'p5', text: '5' }, { id: 'p21', text: '21' }]));
     const glow = [S.pts[0].mobs[0], S.pts[5].mobs[0]];
-    await ctx.play(AnimGroup([cam(ctx, Object.assign({ topPx: 150, botPx: 150, ins: w.inset() }, SB), { runTime: 0.8 }), tint(S.nl, [13, 8], K.coord), Indicate(glow, { scale: 1.8, runTime: 1 })]));
+    await ctx.play(AnimGroup([cam(ctx, Object.assign({ topPx: 150, botPx: 150, ins: w.inset() }, SB), { runTime: 0.8 }), Indicate(glow, { scale: 1.8, runTime: 1 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'p5' });
     ctx.say(g === 'p5'
-      ? '5. Reading left to right gives 8 − 13 = −5, but a distance counts gaps, so it is never negative. Count them: five.'
+      ? 'Yes, 5. Doing 8 − 13 gives −5, but a distance counts gaps, so it can’t be negative. Count the gaps from S to B: five.'
       : g === 'm5'
-        ? '8 − 13 is −5, but a distance can’t be negative: count the gaps from S to B, there are 5. Subtract the smaller.'
-        : '21 adds the coordinates. A distance is how far apart they are: 13 − 8 = 5. Count the gaps: five.', 'From S to B.');
+        ? 'Not quite. 8 − 13 is −5, but a distance counts gaps, so it can’t be negative. Take the bigger minus the smaller: 13 − 8 = 5.'
+        : 'Not quite. 21 adds the coordinates, but a distance is how far apart they are. Count the gaps from S to B: five, and 13 − 8 = 5.', 'From S to B.');
     await ctx.play(w.reveal('p5'));
     S.brace = dyn(S.nl.brace(S.pts[0], S.pts[5], { side: 'above', gap: 58, label: '5' }));
     await ctx.play(S.brace.show());
     await flashBars(ctx, S.nl, [8, 9, 10, 11, 12]);
-    const sz = ctx.narrow ? 18 : 20, d1 = 66 * ctx.uiScale, d2 = 100 * ctx.uiScale;
-    S.eq1 = dyn(under(`${co(8)}-${co(13)}=-5`, 2.5, d1, { size: sz }));
+    const sz = ctx.narrow ? 18 : 20, d2 = 100 * ctx.uiScale;
     S.eq2 = dyn(under(`${co(13)}-${co(8)}=${di(5)}`, 2.5, d2, { size: sz }));
-    await ctx.play(Write(S.eq1, { runTime: 1 }));
     S.eq1.setContent('\\cancel{8-13=-5}');
     await ctx.play(Transform(S.eq1, { color: K.muted }, { runTime: 0.6 }));
     await ctx.play(Write(S.eq2, { runTime: 1 }));
@@ -294,10 +335,10 @@
 
   // ---------------------------------------------------------------- absolute value
   beat('abs-value', {
-    learn: 'A second way needs no choosing. The *absolute value* of a number is its distance from 0, written between two bars: ${|{-5}| = 5}$.',
-    teach: 'Absolute value: distance from 0.',
+    learn: 'No need to pick the bigger number: the *absolute value* of a number is its distance from 0, written with bars: ${|{-5}| = 5}$.',
+    teach: 'Absolute value: the distance from 0.',
     ask: 'What are |5| and |−5|?',
-    answer: 'Both are 5: 5 and −5 are each 5 steps from 0. An absolute value is never negative, because it is a distance.',
+    answer: 'Both are 5: 5 and −5 are each 5 gaps from 0. An absolute value is never negative, because it is a distance.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -314,7 +355,7 @@
   });
 
   beat('absolute', {
-    learn: 'Back to $S$ and $B$. Subtract in either order, then take the absolute value. Both orders give 5, so the order no longer matters.',
+    learn: 'Back to $S$ and $B$. Subtract in either order, then take the absolute value: the bars drop the minus sign, so both orders give 5.',
     teach: 'Either order, then the bars.',
     ask: 'What is |4 − 7|?',
     answer: '|−3| = 3, the same as |7 − 4|.',
@@ -375,7 +416,7 @@
   const MT = { x0: -24, x1: 36, topPx: 150, botPx: 215 };
 
   beat('mantis-line', {
-    learn: 'A longer line. Left of 0 the coordinates are *negative*, like temperatures below zero. Six points spell MANTIS; $M$ is at −20.',
+    learn: 'A longer line, with new points. Left of 0 the coordinates are negative, like −5 degrees. Six points spell MANTIS; $M$ is at −20.',
     teach: 'Negative coordinates, left of 0.',
     ask: 'Where on this line are the negative coordinates?',
     answer: 'Left of 0: M at −20 and A at −7. The farther left, the more negative.',
@@ -408,8 +449,8 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
     ctx.say(g === 'no'
-      ? 'Right: close, but not equal. Count the steps: from $M$ to $A$ is 13, from $A$ to $T$ is 14. Numbers settle what eyes can’t.'
-      : 'Close, but no. Count the steps: from $M$ to $A$ is 13, from $A$ to $T$ is 14. The numbers settle what the eye can’t.', 'MA and AT, measured.');
+      ? 'Right: close, but not equal. Lined up below, $MA$ is 13 units long and $AT$ is 14. Numbers settle what eyes can’t.'
+      : 'Not quite: they look equal, but lined up below, $MA$ is 13 units long and $AT$ is 14. Numbers settle what eyes can’t.', 'MA and AT, measured.');
     await ctx.play(w.reveal('no'));
     S.bl.ma = '13'; S.bl.at = '14';
     ctx.scene.requestRender();
@@ -425,7 +466,7 @@
   });
 
   beat('mantis-sums', {
-    learn: 'The rule agrees. As in arithmetic, subtracting a negative adds: ${-7 - (-20) = -7 + 20 = 13}$, and ${7 - (-7) = 7 + 7 = 14}$.',
+    learn: 'The rule agrees. In arithmetic, subtracting a negative adds: ${-7 - (-20) = -7 + 20 = 13}$, and ${7 - (-7) = 7 + 7 = 14}$.',
     teach: 'MA and AT by the rule.',
     ask: 'Why is −7 − (−20) equal to 13?',
     answer: 'Subtracting a negative number adds it: −7 − (−20) = −7 + 20 = 13. Counting the steps from −20 to −7 gives 13 too.',
@@ -438,13 +479,23 @@
     await ctx.play(LaggedStart([Write(e1, { runTime: 1.1 }), Write(e2, { runTime: 1.1 })], { lagRatio: 0.5 }));
   });
 
+  beat('mantis-why', {
+    learn: 'Why does subtracting −20 add 20? From −20 up to 0 is 20 gaps, and −7 sits 7 gaps short of 0. So $MA$ is 20 − 7 = 13, which is −7 + 20.',
+    teach: 'Why subtracting a negative adds.',
+    ask: 'Why is MA equal to 20 − 7?',
+    answer: 'From −20 to 0 is 20 gaps, but the trip stops 7 gaps short of 0, at −7. That leaves 20 − 7 = 13 gaps.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(numLabels(S.nl, [-20, -7, 0]), { scale: 1.6, runTime: 1.2 }));
+  });
+
   // ================================================================ a point for every number
   const R1 = { x0: -0.12, x1: 1.12, topPx: 110, botPx: 80 }, R2 = { x0: -0.012, x1: 0.112, topPx: 110, botPx: 80 };
   beat('every-number', {
-    learn: 'Zoom in between 0 and 1: a point sits at 0.7. Zoom again: one sits at 0.07. Every number, however small, has a point.',
-    teach: 'Zoom in: a point for every number.',
+    learn: 'We zoom in on the stretch from 0 to 1: a point sits at 0.7. We zoom in again: one sits at 0.07. However far we zoom, there is room for more.',
+    teach: 'Watch the picture zoom in on its own.',
     ask: 'Is there a point between the marks at 0 and 0.1?',
-    answer: 'Yes: one for every number, such as 0.07. However far you zoom in, there are always more.',
+    answer: 'Yes: such as 0.07. However far you zoom in, there is always room for more points.',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.6, S.pts.flatMap((p) => p.mobs));
@@ -475,7 +526,7 @@
 
   // ================================================================ a real ruler, a perfect one, and the postulate
   beat('confess', {
-    learn: 'I have to confess: the ruler I drew ends at 0 and at 12, and its marks run out. No real ruler can give every point a number.',
+    learn: 'I have to confess: the ruler I drew has ends, at 0 and at 12, and only so many marks. No real ruler can give every point a number.',
     teach: 'A real ruler has ends.',
     ask: 'Why can’t we check by measuring that every point has a coordinate?',
     answer: 'A real ruler has ends and finitely many marks, and we can only look at finitely many points.',
@@ -494,10 +545,10 @@
   });
 
   beat('perfect', {
-    learn: 'So geometry imagines a perfect ruler: endless both ways, with a point for every number. No one can build it, so we assume it.',
+    learn: 'So geometry imagines a perfect ruler: endless, with a number for every point. We can’t build one, but geometry needs it, so we assume it.',
     teach: 'A perfect ruler, endless both ways.',
     ask: 'Can anyone build the perfect ruler?',
-    answer: 'No. We assume it exists, the way we assume that two points determine a line.',
+    answer: 'No. We assume it exists because geometry needs a number for every point.',
   }, async (ctx) => {
     ctx.say();
     const { band, ticks, ye } = S.cf;
@@ -513,16 +564,26 @@
   });
 
   const POST = [
-    'Every point on the line has exactly one number, its coordinate.',
+    'Once the ruler is placed, every point on the line has exactly one number, its coordinate.',
     'Every number belongs to exactly one point.',
     'Any two points are exactly one distance apart.',
     'That distance is the absolute value of the difference of their coordinates.',
   ];
-  beat('postulate', {
-    learn: 'A rule we accept without proof is a *postulate*. The perfect ruler’s rule is called the *Ruler Postulate*. It has four parts.',
-    teach: 'The Ruler Postulate, in four parts.',
+  beat('postulate-def', {
+    learn: 'A rule we agree to start from, without proof, is a *postulate*. Examples can’t prove a rule always works, so we start from it.',
+    teach: 'A postulate: a rule we start from.',
     ask: 'What is a postulate?',
-    answer: 'A statement we accept without proof and build on. The Ruler Postulate says what the perfect ruler does.',
+    answer: 'A rule we agree to start from, without proving it. Examples alone cannot prove that a rule always works.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.wait(0.3);
+  });
+
+  beat('postulate', {
+    learn: 'The perfect ruler’s rules are the *Ruler Postulate*, in four parts. Each part comes next, one at a time.',
+    teach: 'The Ruler Postulate, in four parts.',
+    ask: 'What does the Ruler Postulate describe?',
+    answer: 'What the perfect ruler does, in four parts.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -539,10 +600,10 @@
   });
 
   beat('part1', {
-    learn: 'Part 1: every point on the line has exactly one number, its coordinate. Point $A$ sits in one place, so it gets one number: 4.',
+    learn: 'Part 1: once the ruler is placed, each point gets exactly one number, its coordinate. Here $A$ gets 4.',
     teach: 'Part 1: one number for each point.',
     ask: 'Can a point on the line have two coordinates?',
-    answer: 'No: once the line is numbered, each point has exactly one coordinate.',
+    answer: 'No: once the ruler is placed, each point has exactly one coordinate.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Write(S.lines[0], { runTime: 1.2 }));
@@ -552,7 +613,7 @@
   });
 
   beat('part2', {
-    learn: 'Part 2: every number belongs to exactly one point. No number is skipped, not even 0.07, as the zoom showed. Here 7 belongs to $B$.',
+    learn: 'Part 2: every number belongs to exactly one point, none skipped (we saw 0.7 and 0.07). Here 7 belongs to $B$.',
     teach: 'Part 2: one point for each number.',
     ask: 'Is there a point with coordinate 2.5?',
     answer: 'Yes, exactly one: every number belongs to exactly one point.',
@@ -565,7 +626,7 @@
   });
 
   beat('part3', {
-    learn: 'Part 3: any two points are exactly one distance apart. Sliding the ruler showed it: the distance never changed.',
+    learn: 'Part 3: any two points are exactly one distance apart. We saw it when we slid the ruler, and the postulate promises it always works.',
     teach: 'Part 3: one distance for two points.',
     ask: 'Can A and B be two different distances apart?',
     answer: 'No: any two points have exactly one distance between them, wherever the ruler sits.',
@@ -578,7 +639,7 @@
   });
 
   beat('part4', {
-    learn: 'Part 4: that distance is the absolute value of the difference of their coordinates, the rule we found: ${AB = |4 - 7| = 3}$.',
+    learn: 'Part 4: that distance is the absolute value of the difference of their coordinates, the rule we used all along: ${AB = |4 - 7| = 3}$.',
     teach: 'Part 4: AB = |a − b|.',
     ask: 'State the four parts of the Ruler Postulate in your own words.',
     answer: 'Every point has exactly one coordinate; every number belongs to exactly one point; every two points have exactly one distance; and that distance is the absolute value of the difference of their coordinates.',
@@ -600,7 +661,7 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'n0', text: '0' }, { id: 'n15', text: '15' }, { id: 'n30', text: '30' }], { markWrong: true }));
+    const w = (S.opts = options(ctx, [{ id: 'n0', text: '0' }, { id: 'n15', text: '15' }, { id: 'n30', text: '30' }]));
     camNow(ctx, { x0: -22, x1: 22, topPx: 175, botPx: 60, ins: w.inset() });
     S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [-20, 20], ticks: ctx.narrow ? { every: 5, label: [-15, 0, 15] } : { every: 1, label: 5 }, id: 'turn' });
     await ctx.play(S.nl.show());
@@ -610,10 +671,10 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'n30' });
     ctx.say(g === 'n30'
-      ? '30. Subtracting a negative adds: |15 − (−15)| = 30. Fifteen to reach 0, then fifteen more.'
+      ? 'Yes, 30. Subtracting a negative adds: |15 − (−15)| = 30. That is fifteen gaps up to 0, then fifteen more.'
       : g === 'n0'
-        ? '0 would mean the points coincide, sitting on one spot, yet they’re far apart. 15 − (−15) = 30: fifteen to reach 0, fifteen more.'
-        : '15 only gets you to 0. From −15 to 15 is fifteen to 0 and fifteen more: |15 − (−15)| = 30.', 'From −15 to 15.');
+        ? 'Not quite. 0 would mean the points sit on the same spot, yet they’re far apart. 15 − (−15) = 30: fifteen gaps to 0, fifteen more.'
+        : 'Not quite. 15 only gets you from −15 to 0. Add fifteen more gaps from 0 to 15: |15 − (−15)| = 30.', 'From −15 to 15.');
     await ctx.play(w.reveal('n30'));
     const big = dyn(S.nl.brace(S.pb, S.pa, { side: 'above', gap: 58, label: `\\left|${co(15)}-(${co(-15)})\\right|=${di(30)}` }));
     await ctx.play(big.show());
@@ -626,7 +687,7 @@
 
   // ================================================================ back to the dog, what to keep, and next
   beat('resolve', {
-    learn: 'Back to the dog. Wherever the ruler sits, the width is the difference of the two numbers: |6 − 3| = |9 − 6| = 3. She writes: 3 inches wide.',
+    learn: 'Back to the dog. The ruler slid, so the numbers are now 3 and 6, and 6 − 3 = 3: the same width as 9 − 6. She writes: 3 inches wide.',
     teach: 'Back to the dog.',
     ask: 'How should the girl write the width?',
     answer: 'As a distance: |9 − 6| = 3 inches wide, the same wherever the ruler is placed.',
@@ -669,7 +730,7 @@
   const KEEP = [
     'Coordinate: a point’s number on the ruler. It changes when the ruler moves.',
     'Distance: AB = |a − b|. It is never negative, and it stays the same wherever the ruler sits.',
-    'The Ruler Postulate: we assume a perfect ruler that numbers every point of a line.',
+    'The Ruler Postulate: we assume a perfect ruler. Each point gets exactly one number, each number exactly one point, any two points one distance apart, and that distance is |a − b|.',
   ];
   beat('takeaway', {
     learn: 'Three things to keep. Coordinates depend on where the ruler sits; distances don’t. The Ruler Postulate assumes a perfect ruler.',

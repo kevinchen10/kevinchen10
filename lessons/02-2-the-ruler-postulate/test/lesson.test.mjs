@@ -5,12 +5,12 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['how-wide', 'backwards', 'mantis', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'mouth', 'lips', 'how-wide', 'slide', 'coordinate', 'difference', 'stinkbug', 'backwards', 'abs-value', 'absolute', 'names', 'formula', 'mantis-line', 'mantis', 'mantis-sums', 'every-number', 'decimals', 'confess', 'perfect', 'postulate', 'part1', 'part2', 'part3', 'part4', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'mouth', 'lips', 'point-numbers', 'how-wide', 'slide', 'coordinate', 'difference', 'why-subtract', 'stinkbug', 'stinkbug-numbers', 'negative', 'backwards', 'abs-value', 'absolute', 'names', 'formula', 'mantis-line', 'mantis', 'mantis-sums', 'mantis-why', 'every-number', 'decimals', 'confess', 'perfect', 'postulate-def', 'postulate', 'part1', 'part2', 'part3', 'part4', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 28 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 34 designed beats');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -113,6 +113,7 @@ test('how wide: a learner who picks 9 inches is told that 9 only says where one 
   await guessAndReveal(page, 'how-wide', 'wrong');
   const t = await text(page, '#caption');
   assert.match(t, /3 inches/);
+  assert.match(t, /^Not quite/);
   assert.match(t, /9 only says where one lip sits/);
   assert.match(t, /15 adds/);
   await ctx.close();
@@ -122,14 +123,14 @@ test('slide: Continue unlocks after three dragged places, the coordinates follow
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'slide'));
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
-  assert.match(await stageText(page), /places 0 of 3/);
+  assert.match(await stageText(page), /0 of 3 places tried/);
   assert.equal(await nextLocked(page), true);
   const plan = [[[3, -0.45], [5, -0.45], '4', '7'], [[5, -0.45], [1, -0.45], '8', '11'], [[1, -0.45], [6, -0.45], '3', '6']];
   for (let k = 0; k < 3; k++) {
     await dragRuler(page, plan[k][0], plan[k][1]);
     await page.waitForTimeout(250);
     const t = await stageText(page);
-    assert.match(t, new RegExp(`places ${k + 1} of 3`));
+    assert.match(t, new RegExp(`${k + 1} of 3 places tried`));
     assert.ok(norm(t).includes(`${plan[k][3]}−${plan[k][2]}=3`), `the brace shows ${plan[k][3]} − ${plan[k][2]} = 3`);
     assert.equal(await nextLocked(page), k < 2, `after ${k + 1} places Continue should be ${k < 2 ? 'locked' : 'open'}`);
     if (k < 2) assert.match(await text(page, '#caption'), new RegExp(`${2 - k} more`));
@@ -146,10 +147,10 @@ test('slide: the same place twice, or the start, does not count', async () => {
   await dragRuler(page, [3, -0.45], [5, -0.45]);
   await dragRuler(page, [5, -0.45], [3, -0.45]); // back to the start
   await page.waitForTimeout(200);
-  assert.match(await stageText(page), /places 1 of 3/);
+  assert.match(await stageText(page), /1 of 3 places tried/);
   await dragRuler(page, [3, -0.45], [5, -0.45]); // the first place again
   await page.waitForTimeout(200);
-  assert.match(await stageText(page), /places 1 of 3/);
+  assert.match(await stageText(page), /1 of 3 places tried/);
   await ctx.close();
 });
 
@@ -178,9 +179,9 @@ test('backwards: S is at 13 and B at 8; the −5 pick is told a distance is neve
   for (const s of ['S', 'T', 'I', 'N', 'K', 'B', 'U', 'G', '13', '8', '6']) assert.ok(t0.split(/\s+/).includes(s), `${s} is on screen`);
   await guessAndReveal(page, 'backwards', 'wrong');
   const t = await text(page, '#caption');
-  assert.match(t, /8 − 13 is −5/);
+  assert.match(t, /^Not quite\. 8 − 13 is −5/);
   assert.match(t, /can’t be negative/);
-  assert.match(t, /5/);
+  assert.match(t, /13 − 8 = 5/);
   assert.match(await stageText(page), /13\s*[−-]\s*8\s*=\s*5/);
   await ctx.close();
 });
@@ -222,7 +223,7 @@ test('mantis: MA is 13 and AT is 14, and a learner who says "equal" is told the 
   for (const s of ['M', 'A', 'N', 'T', 'I', 'S', '−20', '−7', '0', '7', '11', '32']) assert.ok(t0.split(/\s+/).includes(s), `${s} is on screen`);
   await guessAndReveal(page, 'mantis', 'wrong', 2500);
   const cap = await text(page, '#caption');
-  assert.match(cap, /Close, but no/);
+  assert.match(cap, /^Not quite/);
   assert.match(cap, /13/);
   assert.match(cap, /14/);
   await goTo(page, await idx(page, 'mantis-sums'));
@@ -272,12 +273,12 @@ test('your turn: 15 and −15 are 30 apart; the tempting 0 gets its own explanat
   for (const s of ['−20', '−15', '15', '20']) assert.ok(t0.includes(s), `${s} is on the line`);
   await guessAndReveal(page, 'your-turn', 'wrong');
   const wrong = await text(page, '#caption');
-  assert.match(wrong, /^0 would mean the points coincide/);
+  assert.match(wrong, /^Not quite\. 0 would mean the points sit on the same spot/);
   assert.match(wrong, /15 − \(−15\) = 30/);
-  assert.match(wrong, /fifteen to reach 0, fifteen more/);
+  assert.match(wrong, /fifteen gaps to 0, fifteen more/);
   assert.match(norm(await stageText(page)), /\|15[−-]\([−-]15\)\|=15\+15=30/);
   await ctx.close();
-  for (const [kind, re] of [['other', /^15 only gets you to 0/], ['right', /^30\. Subtracting a negative adds/]]) {
+  for (const [kind, re] of [['other', /^Not quite\. 15 only gets you from −15 to 0/], ['right', /^Yes, 30\. Subtracting a negative adds/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await guessAndReveal(b.page, 'your-turn', kind);
     assert.match(await text(b.page, '#caption'), re, kind);
@@ -316,7 +317,7 @@ test('the pictures stay on the stage, and no page scrolls sideways, at the lapto
       await page.waitForTimeout(100);
       const id = await page.evaluate(() => document.body.dataset.beatId);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${id}: sideways scroll at ${vp.width}`);
-      if (id === 'perfect' || id === 'every-number' || id === 'decimals') continue; // the endless ruler's marks, and the zoomed-out ticks, run off the edges on purpose
+      if (id === 'perfect' || id === 'postulate-def' || id === 'every-number' || id === 'decimals') continue; // the endless ruler's marks, and the zoomed-out ticks, run off the edges on purpose
       // every piece of text on the stage lies inside the screen
       const off = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => e.textContent.trim() && +getComputedStyle(e).opacity > 0.5).map((e) => { const r = e.getBoundingClientRect(); return { s: e.textContent.trim().slice(0, 20), l: r.left, r: r.right, t: r.top, b: r.bottom }; }).filter((r) => r.l < -1 || r.r > innerWidth + 1 || r.t < -1 || r.b > innerHeight + 1));
       assert.deepEqual(off, [], `${id} at ${vp.width}: text outside the screen`);
@@ -328,11 +329,12 @@ test('the pictures stay on the stage, and no page scrolls sideways, at the lapto
 const RED = /#fc6255|rgb\(252, 98, 85\)/i;
 const reds = (page) => page.evaluate((src) => [...document.querySelectorAll('#stage path')].filter((e) => new RegExp(src, 'i').test(e.getAttribute('stroke') || '')).length, RED.source);
 
-test('a wrong pick draws no red cross on how-wide, backwards or mantis, but does on your-turn', async () => {
-  for (const [id, expect] of [['how-wide', 0], ['backwards', 0], ['mantis', 0], ['your-turn', 1]]) {
+test('a wrong pick draws a red cross, and its feedback starts with "Not quite", on every guess beat', async () => {
+  for (const [id, expect] of [['how-wide', 1], ['backwards', 1], ['mantis', 1], ['your-turn', 1]]) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');
     await guessAndReveal(page, id, 'wrong');
     assert.equal(await reds(page), expect, `${id}: red crosses after a wrong pick`);
+    assert.match(await text(page, '#caption'), /^Not quite/, `${id}: wrong-pick feedback says so`);
     await ctx.close();
   }
 });
@@ -400,11 +402,11 @@ test('first-timer directions: every guess names its choices, the explore names t
   assert.match(g.backwards.teach, /−5, 5 or 21/);
   assert.match(g.mantis.teach, /yes or no/);
   assert.match(g['your-turn'].teach, /0, 15 or 30/);
-  assert.match(g.slide.teach, /gray ruler band/);
+  assert.match(g.slide.teach, /outlined ruler/);
   // each new word is defined in the step that first uses it
   assert.match(g.coordinate.learn, /\*coordinate\*/);
   assert.match(g['abs-value'].learn, /\*absolute value\*.*distance from 0/);
-  assert.match(g['mantis-line'].learn, /\*negative\*/);
-  assert.match(g.postulate.learn, /without proof is a \*postulate\*/);
+  assert.match(g.negative.learn, /\*negative\*/);
+  assert.match(g['postulate-def'].learn, /without proof, is a \*postulate\*/);
   await ctx.close();
 });
