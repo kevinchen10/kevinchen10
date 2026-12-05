@@ -5,13 +5,13 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, textC, nextLocked, captio
 const GUESS = ['hard', 'inside', 'proof', 'jade', 'bisect', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/−/g, '-');
-const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'confess', 'jade-rays', 'jade-labels', 'jade-eq', 'jade-add', 'jade-solve', 'jade', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
+const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'proof-subst', 'confess', 'jade-rays', 'jade-labels', 'jade-eq', 'jade-add', 'jade-solve', 'jade', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
 const waitMode = (page, m) => page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 60000 });
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 37 designed beats, in order');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 38 designed beats, in order');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -249,7 +249,7 @@ test('your turn: EX at 160 makes 70 on each side of ED; the tempting 55 is expla
   await ACT['your-turn'].wrong(page);
   await page.evaluate(() => document.getElementById('next').click());
   await waitMode(page, 'done');
-  assert.match(await text(page, '#caption'), /That bisects ∠RED\. Here ED is the bisector/);
+  assert.match(await text(page, '#caption'), /That bisects ∠RED\. Here ED must do the bisecting/);
   await page.waitForTimeout(1500);
   const cross = await page.evaluate(() => window.scene.mobs.some((m) => m.style && String(m.style.stroke).toLowerCase() === '#fc6255'));
   assert.ok(cross, 'the wrong pick gets a red cross');
@@ -306,7 +306,7 @@ test('takeaway: before the teaser, one step lists what to keep on screen', async
   await settle(page);
   await page.waitForTimeout(500);
   const seen = (await stageText(page)).replace(/\u00a0/g, ' ');
-  for (const s of ['half-turn', 'a < b < c or a > b > c', 'Betweenness of Rays Theorem', '∡AOB + ∡BOC = ∡AOC', 'bisects an angle', 'Angle Bisector Theorem']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
+  for (const s of ['half-turn', 'a < b < c or a > b > c', 'Betweenness of Rays Theorem', '∡AOB + ∡BOC = ∡AOC', 'bisect an angle', 'Angle Bisector Theorem']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
   for (const k of ['1', '2', '3', '4']) assert.ok(seen.includes(k), `the takeaway lacks row ${k}`);
   await ctx.close();
 });
