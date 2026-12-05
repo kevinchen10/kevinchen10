@@ -5,14 +5,14 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['miss', 'off-ray', 'ba', 'tub', 'urn', 'cat', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'earth-moon', 'segment', 'swing', 'miss', 'ray', 'flat', 'off-ray', 'between', 'definition', 'symbol', 'ba', 'two-beams', 'angle', 'parts', 'names', 'short-names', 'tub', 'urn-line', 'urn', 'straight', 'opposite', 'crossing', 'crossing-rays', 'cat', 'linear', 'ear', 'vertical', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'earth-moon', 'segment', 'swing', 'miss', 'ray', 'flat', 'off-ray', 'between', 'definition', 'symbol', 'ba', 'two-beams', 'angle', 'parts', 'names', 'short-names', 'tub', 'urn-line', 'urn', 'straight', 'opposite', 'crossing', 'crossing-rays', 'cat', 'linear', 'ear', 'vertical', 'vertical-two', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 const asked = async (page, id) => { await goTo(page, await idx(page, id)); await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 }); };
 const reveal = async (page) => { await page.evaluate(() => document.getElementById('next').click()); await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 }); await page.waitForTimeout(300); };
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 31 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 32 designed beats');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -148,13 +148,13 @@ test('definition: the three betweenness notes come first, then the definition, t
   await settle(page);
   await page.waitForTimeout(1500);
   let seen = await stageText(page);
-  for (const s of ['A-Q-B', 'A-B-R', 'P-A-B']) assert.ok(seen.includes(s), `lacks ${s}`);
+  for (const s of ['A‑Q‑B', 'A‑B‑R', 'P‑A‑B']) assert.ok(seen.includes(s), `lacks ${s}`);
   assert.ok(!seen.includes('every point X'), 'the definition waits for its own step');
   await goTo(page, await idx(page, 'definition'));
   await settle(page);
   await page.waitForTimeout(1500);
   seen = await stageText(page);
-  assert.ok(seen.includes('every point X with A-X-B or A-B-X'), 'lacks the definition');
+  assert.ok(seen.includes('every point X with A‑X‑B or A‑B‑X'), 'lacks the definition');
   assert.match(await text(page, '#caption'), /The definition of a ray/);
   await goTo(page, await idx(page, 'symbol'));
   await settle(page);
@@ -246,6 +246,6 @@ test('every new word is shown in the picture before its name: the names come in 
   const before = (a, b) => assert.ok(ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('swing', 'miss'); before('miss', 'ray'); before('flat', 'off-ray'); before('off-ray', 'definition');
   before('two-beams', 'angle'); before('angle', 'parts'); before('parts', 'names'); before('urn', 'opposite');
-  before('crossing', 'cat'); before('cat', 'linear'); before('ear', 'vertical');
+  before('crossing', 'cat'); before('cat', 'linear'); before('ear', 'vertical'); before('vertical', 'vertical-two');
   await ctx.close();
 });
