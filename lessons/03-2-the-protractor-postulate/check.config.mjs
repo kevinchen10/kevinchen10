@@ -19,7 +19,7 @@ export default {
     aob: pick('d110', 'd160'),
     turn: {
       right: async (h) => {
-        const count = async () => ((await readText(h)).match(/turns (\d) of 3/) || [])[1];
+        const count = async () => ((await readText(h)).match(/places (\d) of 3/) || [])[1];
         if ((await count()) !== '0') h.problem('turn: the counter does not start at 0');
         await turnTo(h, [0, 3.6], [-0.625, 3.545], 'first turn', ['150', '40']);
         if ((await count()) !== '1') h.problem('turn: counter after the first turn is ' + (await count()));

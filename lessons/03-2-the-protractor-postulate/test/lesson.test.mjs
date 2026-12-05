@@ -5,7 +5,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['how-high', 'aob', 'longer', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/[\s\u200b]+/g, '').replace(/∣/g, '|').replace(/∘/g, '°').replace(/−/g, '-').replace(/'/g, '′');
-const IDS = ['quote', 'landing', 'three-degrees', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'rays-ab', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'turn', 'postulate', 'part-two', 'part-three', 'part-four', 'ruler-again', 'cod', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'landing', 'three-degrees', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'protractor', 'rays-ab', 'angle', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'turn', 'zero-side', 'other-end', 'cod', 'cod-bars', 'postulate', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'ruler', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
 const afterReveal = async (page, id, kind) => {
   await goTo(page, await idx(page, id));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
@@ -18,7 +18,7 @@ const afterReveal = async (page, id, kind) => {
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 41 designed beats, in order');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 48 designed beats, in order');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -113,7 +113,7 @@ test('turn: Continue opens only after three different places, and every place sh
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
   await page.waitForTimeout(1500);
   assert.equal(await nextLocked(page), true);
-  assert.match(await stageText(page), /turns 0 of 3/);
+  assert.match(await stageText(page), /places 0 of 3/);
   const { tapWorld } = await import('./util.mjs');
   void tapWorld;
   const drags = [[[-0.625, 3.545], ['150', '40']], [[1.231, 3.383], ['170', '60']], [[-1.521, 3.263], ['145', '35']]];
@@ -127,7 +127,7 @@ test('turn: Continue opens only after three different places, and every place sh
     const t = norm(await stageText(page));
     for (const s of seen) assert.ok(t.includes(s), `turn ${k + 1} lacks ${s}`);
     assert.ok(t.includes(`${seen[0]}-${seen[1]}=110`), `turn ${k + 1} shows ${seen[0]} - ${seen[1]} = 110`);
-    assert.match(t, new RegExp(`turns${k + 1}of3`));
+    assert.match(t, new RegExp(`places${k + 1}of3`));
     assert.equal(await nextLocked(page), k < 2, `lock after turn ${k + 1}`);
   }
   await ctx.close();
@@ -160,7 +160,7 @@ test('aob: the rays sit on 50 and 160; the answer is 110 = 160 - 50, and a tap o
   await afterReveal(page, 'aob', 'wrong');
   assert.match(await text(page, '#caption'), /160 only says where ray OA is/);
   await afterReveal(page, 'aob', 'other');
-  assert.match(await text(page, '#caption'), /250° is the long way round/);
+  assert.match(await text(page, '#caption'), /250° is the long way around.*360 − 110 = 250/);
   await ctx.close();
 });
 
@@ -172,6 +172,8 @@ test('longer: a tap on the longer-sided angle is explained, and the measures are
   assert.match(await text(page, '#caption'), /∠Y: 55° against 40°/);
   await afterReveal(page, 'longer', 'wrong');
   assert.match(await text(page, '#caption'), /sides are rays with no end.*∡X\s*=\s*40° and ∡Y\s*=\s*55°/);
+  await afterReveal(page, 'longer', 'other');
+  assert.match(await text(page, '#caption'), /Not the same.*∠Y opens wider/);
   await ctx.close();
 });
 
@@ -223,7 +225,7 @@ test('first-timer order: each word is shown before it is used, and directions na
   const first = (re) => g.findIndex((b) => b.id !== 'quote' && re.test(b.learn));
   const at = (id) => g.findIndex((b) => b.id === id);
   // where each word is defined, and the first caption that uses it
-  for (const [word, id] of [[/\bdegrees?\b/i, 'three-degrees'], [/protractor/i, 'ring'], [/coordinate/i, 'coordinates'], [/\bmeasure\b/i, 'measure'], [/postulate/i, 'postulate'], [/absolute value/i, 'part-four'], [/\bminutes?\b/i, 'minutes'], [/to scale/i, 'scale']]) {
+  for (const [word, id] of [[/\bdegrees?\b/i, 'three-degrees'], [/protractor/i, 'protractor'], [/coordinate/i, 'coordinates'], [/\bmeasure\b/i, 'measure'], [/postulate/i, 'postulate'], [/absolute value/i, 'cod-bars'], [/\bsides?\b/i, 'angle'], [/vertex/i, 'angle'], [/counter-clockwise/i, 'ring'], [/\bminutes?\b/i, 'minutes'], [/to scale/i, 'scale']]) {
     assert.ok(first(word) >= at(id), `${word} is used at ${g[first(word)].id}, before ${id} explains it`);
   }
   for (const b of g) {

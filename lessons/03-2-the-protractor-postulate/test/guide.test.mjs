@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'landing', 'three-degrees', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'rays-ab', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'turn', 'postulate', 'part-two', 'part-three', 'part-four', 'ruler-again', 'cod', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'landing', 'three-degrees', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'protractor', 'rays-ab', 'angle', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'turn', 'zero-side', 'other-end', 'cod', 'cod-bars', 'postulate', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'ruler', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
