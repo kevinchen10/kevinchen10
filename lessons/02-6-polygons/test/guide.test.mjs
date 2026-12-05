@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'dots', 'rabbit-or-duck', 'side', 'sides', 'triangle', 'quad', 'polygon', 'vertices', 'four-points', 'monk', 'ring', 'confess', 'endpoints', 'names', 'ngon', 'diagonal', 'diagonals', 'convex', 'concave', 'side-lines', 'fan5', 'fan6', 'one-vertex', 'pattern', 'your-turn', 'n-triangles', 'perimeter', 'rho', 'square', 'resolve', 'caved', 'takeaway', 'teaser'];
+const IDS = ['quote', 'dots', 'rabbit-or-duck', 'side', 'sides', 'triangle', 'quad', 'polygon', 'vertices', 'four-letters', 'monk', 'same-loop', 'four-points', 'ring', 'confess', 'endpoints', 'not-polygon', 'names', 'ngon', 'diagonal', 'diagonals', 'convex', 'concave', 'side-lines', 'side-lines-cut', 'fan5', 'fan6', 'one-vertex', 'pattern', 'n-sides', 'your-turn', 'n-triangles', 'perimeter', 'rho', 'square', 'resolve', 'caved', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });

@@ -13,7 +13,12 @@
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
-  beats.push(root.Q.beat()); // the opening quote
+  // the quote file writes "fl." (flourished); a first-time reader knows "about", so the lesson says that
+  if (root.LESSON_QUOTE) root.LESSON_QUOTE = Object.assign({}, root.LESSON_QUOTE, { who: 'Euclid (about 300 BC)' });
+  const quoteBeat = root.Q.beat();
+  // the "-lateral" words are explained right under the quote
+  quoteBeat.guide.learn = 'Euclid names figures by their sides: “tri-” is three, “quadri-” four, “multi-” many, and “lateral” means sides.';
+  beats.push(quoteBeat); // the opening quote
 
   // ---------------------------------------------------------------- helpers
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
@@ -72,14 +77,14 @@
 
   // ================================================================== 2 dots
   beat('dots', {
-    learn: 'Here are 33 points. Join each one to the next, in order, and the last one back to the first. What do you see?',
-    teach: '33 points, joined in order.',
+    learn: 'Watch: 33 points get joined one after another, the last back to the first. The little circle is just an eye, not a point.',
+    teach: '33 points joined one after another.',
     ask: 'What animal do you see?',
     answer: 'Some see a rabbit, some a duck. Both are right.',
   }, async (ctx) => {
     reset();
-    await keepOnly(ctx, [], 0.01);
     ctx.say();
+    await keepOnly(ctx, [], 0.01);
     camNow(ctx, rdSpec());
     figure(ctx);
     await ctx.play(LaggedStart(S.dots.map((d) => FadeIn(d, { runTime: 0.35 })), { lagRatio: 0.07 }));
@@ -90,8 +95,8 @@
 
   // ================================================================== 3 rabbit-or-duck
   beat('rabbit-or-duck', {
-    learn: 'Rabbit or duck? Tap “A rabbit” or “A duck” in the boxes below, whichever you saw first.',
-    teach: 'Tap “A rabbit” or “A duck” below.',
+    learn: 'What animal is it? Tap “A rabbit” or “A duck” in the boxes below, then tap › to check.',
+    teach: 'Tap “A rabbit” or “A duck”, then tap ›.',
     ask: 'Can the same figure be both?',
     answer: 'Yes: the long shapes on the left are the duck’s bill or the rabbit’s ears.',
   }, async (ctx) => {
@@ -99,7 +104,7 @@
     const w = (S.opts = options(ctx, [{ id: 'rabbit', text: 'A rabbit' }, { id: 'duck', text: 'A duck' }], { layout: 'row' }));
     await ctx.play(AnimGroup([cam(ctx, rdSpec({ ins: w.inset() }), { runTime: 1 }), w.show()]));
     const g = await ctx.ask(w, { default: 'rabbit' });
-    ctx.say('Both. Look left for a duck’s bill, or for a rabbit’s ears. Same 33 points, same sides: one figure.', 'A rabbit and a duck.');
+    ctx.say('Either answer is right: it’s both. On the left: a duck’s bill, or a rabbit’s ears. Same 33 points, one figure.', 'A rabbit and a duck.');
     await ctx.play(w.reveal(g)); // both are right
     const lobes = Poly(RD.slice(12, 29), { stroke: K.text, width: 3 });
     const top = [-6.4, 3.9], beside = [6.0, -4.6];
@@ -120,8 +125,8 @@
     ask: 'What is a side of this figure?',
     answer: 'One of the straight segments that join a point to the next; the last one joins point 33 back to point 1.',
   }, async (ctx) => {
-    await keepOnly(ctx, S.fig);
     ctx.say();
+    await keepOnly(ctx, S.fig);
     await ctx.play(cam(ctx, rdSpec(), { runTime: 0.8 }));
     const p = RD[0], q = RD[1];
     const hi = glow(p, q);
@@ -135,13 +140,13 @@
 
   // ================================================================== 5 sides
   beat('sides', {
-    learn: 'How many sides does the figure have? Guess without counting one by one: slide the gray marker along the scale below.',
-    teach: 'Slide the gray marker to guess the sides.',
+    learn: 'How many sides? Hint: each side starts at a point. Slide the gray marker along the scale below, then tap › to check.',
+    teach: 'Slide the gray marker, then tap ›.',
     ask: 'How many sides? How can you know without counting them?',
     answer: '33, one for each point: each point begins one side, and the last closes back to point 1.',
   }, async (ctx) => {
-    await keepOnly(ctx, S.fig);
     ctx.say();
+    await keepOnly(ctx, S.fig);
     const ui = ctx.uiScale;
     const ny = ctx.narrow ? -7.6 : -7;
     const spec = { x0: -10.8, x1: 10.8, y0: ny, y1: 5.6, topPx: 6, botPx: 40, ins: { top: Math.ceil(26 * ui) } };
@@ -197,7 +202,7 @@
   }
 
   beat('triangle', {
-    learn: 'Simplest case: 3 points, $P_1$, $P_2$, $P_3$ (“P-one” is point one, and so on). Joined in order and back to $P_1$: a *triangle*.',
+    learn: 'Fewest points: 3 (two make only a segment). Call them $P_1$, $P_2$, $P_3$: the small number counts them. Join in order: a *triangle*.',
     teach: 'Three points make a triangle.',
     ask: 'How many sides does a triangle have, and why?',
     answer: 'Three: one from each point to the next, and the last one back to the first.',
@@ -260,7 +265,7 @@
     ctx.say();
     const L = S.L, quad = L.quad;
     // "vertices" by a dot, "sides" by a side
-    const wv = word(ctx, 'vertices', L.verts), ws = word(ctx, 'sides', L.sides);
+    const wv = word(ctx, 'a vertex', L.verts), ws = word(ctx, 'a side', L.sides);
     const sideAt = ctx.narrow ? mid(quad[3], quad[0]) : mid(quad[0], quad[1]);
     const lv = Line(toward(L.verts, quad[L.vi], 0.9), toward(quad[L.vi], L.verts, 0.35), { stroke: K.muted, width: 1.2, z: 6 }), ls = Line(toward(L.sides, sideAt, 0.9), sideAt, { stroke: K.muted, width: 1.2, z: 6 });
     S.wp.push(wv, ws, lv, ls);
@@ -270,33 +275,88 @@
     await ctx.play(AnimGroup([...S.tri.sides, ...S.quad.sides].map((s) => ShowPassingFlash(s, { runTime: 0.9, width: 0.6, color: K.text, strokeWidth: 5 }))));
   });
 
-  // ================================================================== 10 four-points
+  // ================================================================== 10-13 four points: letters, a name, the same loop, how many
   const FP = POLY.FOUR, FP_C = [0, 0.75];
   const fpLabelDir = { M: [-1, -1], O: [1, -1], N: [0, 1], K: [0.8, 0.7] };
-  beat('four-points', {
-    learn: 'Four new points, $M$, $O$, $N$, $K$, with $K$ inside. How many different quadrilaterals can they make? Tap 1, 2, 3 or 4 below.',
-    teach: 'Tap 1, 2, 3 or 4: how many quadrilaterals?',
-    ask: 'How many different polygons can these four points make?',
-    answer: 'Three: the inside point can sit between any of the three pairs of outer points.',
+  const FPBOX = { x0: -5.4, x1: 5.4, y0: -3.6, y1: 4.8, topPx: 18, botPx: 44 };
+  beat('four-letters', {
+    learn: 'Four points: $M$, $O$, $N$, and $K$, which sits inside the faint triangle with corners $M$, $O$, $N$.',
+    teach: 'Four points; K is inside triangle MON.',
+    ask: 'Where is the point K?',
+    answer: 'Inside the triangle whose corners are M, O and N.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'q1', text: '1' }, { id: 'q2', text: '2' }, { id: 'q3', text: '3' }, { id: 'q4', text: '4' }], { layout: 'row' }));
-    camNow(ctx, { x0: -5.4, x1: 5.4, y0: -3.4, y1: 4.8, topPx: 18, botPx: 18, ins: w.inset() });
+    await keepOnly(ctx);
+    camNow(ctx, FPBOX);
     const dots = {}, labs = {};
     for (const k of Object.keys(FP)) {
       dots[k] = dot(FP[k], 5);
       const d = fpLabelDir[k];
       labs[k] = new Label(`\\mathit{${k}}`, { at: FP[k], dx: d[0] * 20 * ctx.uiScale, dy: -d[1] * 20 * ctx.uiScale, size: ctx.narrow ? 18 : 20, color: K.text, z: 25 });
     }
-    S.fp = [...Object.values(dots), ...Object.values(labs)];
+    S.fpLab = labs;
+    const tri = closed([FP.M, FP.O, FP.N], { stroke: K.muted, width: 1.5, dash: '6 5', z: 5 });
+    S.fpTri = tri;
+    S.fp = [...Object.values(dots), ...Object.values(labs), tri];
     await ctx.play(LaggedStart(Object.keys(FP).map((k) => AnimGroup([FadeIn(dots[k], { runTime: 0.5 }), Write(labs[k], { runTime: 0.5 })])), { lagRatio: 0.3 }));
-    await ctx.play(w.show());
+    await ctx.play(Create(tri, { runTime: 1.2 }));
+  });
+
+  // the sides of a quadrilateral named by its letters, as glowing overlays that trace it one after another
+  const fpPts = (name) => [...name].map((ch) => FP[ch]);
+  async function traceName(ctx, name, o = {}) {
+    const pts = fpPts(name), overs = [];
+    for (let k = 0; k < 4; k++) {
+      const g = glow(pts[k], pts[(k + 1) % 4], 5);
+      overs.push(g);
+      await ctx.play(AnimGroup([Indicate(S.fpLab[name[k]], { scale: 1.6, runTime: o.t || 0.6 }), Create(g, { runTime: o.t || 0.6 })]));
+    }
+    return overs;
+  }
+  beat('monk', {
+    learn: 'A polygon is named by its vertices in order around it. $MONK$ means $M$ to $O$ to $N$ to $K$, then back to $M$.',
+    teach: 'Named by its vertices, in order.',
+    ask: 'What path does the name MONK describe?',
+    answer: 'M to O to N to K, and back to M. The name tells the order in which the vertices are joined.',
+  }, async (ctx) => {
+    ctx.say();
+    const quad = (S.fpQuad = closed(fpPts('MONK'), { width: 2.5 }));
+    const overs = await traceName(ctx, 'MONK');
+    await ctx.play(AnimGroup([Create(quad, { runTime: 0.4 }), FadeOut(overs, { runTime: 0.8 })]));
+    S.fp.push(quad);
+  });
+
+  beat('same-loop', {
+    learn: 'Start at any letter, or go the other way around: $ONKM$ and $KNOM$ trace the very same loop, so they are the same polygon.',
+    teach: 'Any start, either way: the same polygon.',
+    ask: 'Is ONKM the same polygon as MONK?',
+    answer: 'Yes: it is the same loop of sides, only started at O. Going backwards (KNOM) also gives the same loop.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = word(ctx, 'MONK = ONKM = KNOM', [0, -3.5], { dy: 26 * ctx.uiScale, size: ctx.narrow ? 17 : 21 });
+    S.fpEq = eq;
+    S.fp.push(eq);
+    await ctx.play(Write(eq, { runTime: 0.9 }));
+    for (const name of ['ONKM', 'KNOM']) {
+      const overs = await traceName(ctx, name, { t: 0.4 });
+      await ctx.play(FadeOut(overs, { runTime: 0.5 }));
+    }
+  });
+
+  beat('four-points', {
+    learn: 'How many different quadrilaterals can these four points make? Tap 1, 2, 3 or 4 below, then tap › to check.',
+    teach: 'Tap 1, 2, 3 or 4, then tap ›.',
+    ask: 'How many different polygons can these four points make?',
+    answer: 'Three: going around, K can come between M and O, between O and N, or between N and M.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'q1', text: '1' }, { id: 'q2', text: '2' }, { id: 'q3', text: '3' }, { id: 'q4', text: '4' }], { layout: 'row' }));
+    await ctx.play(AnimGroup([cam(ctx, Object.assign({ ins: w.inset() }, FPBOX), { runTime: 0.8 }), w.show()]));
     const g = await ctx.ask(w, { default: 'q3' });
-    ctx.say(g === 'q3' ? 'Three. K, inside, can go between any two of the outer points, and each choice makes a different polygon.'
-      : 'Three: K can go between any two of the outer points, and each choice gives a different quadrilateral.', 'Three quadrilaterals.');
+    ctx.say(g === 'q3' ? 'Three. Going around, K can come between M and O, between O and N, or between N and M: three different loops.'
+      : 'Three: going around, K can come between M and O, between O and N, or between N and M. Each gives a different quadrilateral.', 'Three quadrilaterals.');
     await ctx.play(w.reveal('q3'));
-    // three small copies, each dented at K: side by side, or one above the other on a phone
+    // three small copies: side by side, or one above the other on a phone
     const narrow = ctx.narrow;
     const s = narrow ? 0.62 : 0.56, gapX = 6.3, gapY = 6.5;
     const copy = (name, c) => {
@@ -317,30 +377,6 @@
     await ctx.play(LaggedStart(cps.map((c) => AnimGroup([Create(c.poly, { runTime: 1 }), LaggedStart(c.ds.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.1 }), Write(c.ls, { runTime: 0.5 }), Write(c.nm, { runTime: 0.6 })])), { lagRatio: 0.55 }));
   });
 
-  // ================================================================== 11 monk: a polygon is named by its vertices in order
-  beat('monk', {
-    learn: 'A polygon is named by its vertices in order around it. $MONK$ means $M$ to $O$ to $N$ to $K$, then back to $M$.',
-    teach: 'Named by its vertices, in order.',
-    ask: 'What path does the name MOKN describe?',
-    answer: 'M to O to K to N, and back to M. The name tells the order in which the vertices are joined.',
-  }, async (ctx) => {
-    await keepOnly(ctx, S.copies);
-    ctx.say();
-    await ctx.play(cam(ctx, S.cpBox, { runTime: 0.8 }));
-    // trace the first copy: each letter lights up as its side draws on
-    const c = S.cps[0], letters = [...'MONK'];
-    const overs = [];
-    for (let k = 0; k < 4; k++) {
-      const p = c.pts[k], q = c.pts[(k + 1) % 4];
-      const o = glow(p, q, 5);
-      overs.push(o);
-      const li = letters.indexOf(c.name[k]);
-      await ctx.play(AnimGroup([Indicate(c.ls[li], { scale: 1.6, runTime: 0.6 }), Create(o, { runTime: 0.6 })]));
-    }
-    await ctx.play(AnimGroup([Indicate(c.nm, { scale: 1.3, runTime: 0.8 }), FadeOut(overs, { runTime: 0.8 })]));
-    await ctx.play(Indicate([S.cps[1].nm, S.cps[2].nm], { scale: 1.3, runTime: 0.8 }));
-  });
-
   // ================================================================== 12-14 a pentagon, a star, and the rest of the rule
   function ringLayout(ctx) {
     const narrow = ctx.narrow;
@@ -349,13 +385,13 @@
     return { cl, cr, r, spec, ringL: POLY.regular(5, r, cl), ringR: POLY.regular(5, r, cr) };
   }
   beat('ring', {
-    learn: 'Five points in a ring, numbered 1 to 5. Joined in order around the ring, they make a five-sided polygon: a *pentagon*.',
+    learn: 'Five points in a ring, numbered 1 to 5. Join 1 to 2, 2 to 3, and so on, then 5 back to 1: a five-sided polygon, a *pentagon*.',
     teach: 'Five points joined around: a pentagon.',
     ask: 'Why is this figure a polygon?',
-    answer: 'Its five points are joined in order, each to the next, and the last back to the first.',
+    answer: 'Its five points are joined in the order 1, 2, 3, 4, 5, each to the next, and the last back to the first.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const R = (S.ring = ringLayout(ctx)), ui = ctx.uiScale;
     camNow(ctx, R.spec);
     const ptsL = R.ringL.map((p) => dot(p, 5)), numsL = R.ringL.map((p, k) => tag(ctx, p, String(k + 1), R.cl, 20, { color: K.muted }));
@@ -368,7 +404,7 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: “join them in order” isn’t the whole rule. Join the same five in the order 1, 3, 5, 2, 4 and you get a star.',
+    learn: 'I have to confess: that wasn’t the whole rule. The same five points, joined as 1, 3, 5, 2, 4, make a star.',
     teach: 'The same five points, joined as a star.',
     ask: 'Where do the star’s sides meet?',
     answer: 'At the five points, but also at five crossings in the middle of its sides, where no point was placed.',
@@ -385,13 +421,25 @@
     const rings = xs.map((p) => new Dot(p, { r: 9, style: { fill: 'none', stroke: K.muted, width: 1.5 }, z: 20 }));
     const qs = xs.map((p) => tag(ctx, p, '?', R.cr, 19, { color: K.muted, size: ctx.narrow ? 15 : 18 }));
     await ctx.play(LaggedStart(rings.map((m, k) => AnimGroup([Create(m, { runTime: 0.5 }), Write(qs[k], { runTime: 0.4 })])), { lagRatio: 0.2 }));
+    Object.assign(R, { ptsR, xrings: rings });
   });
 
   beat('endpoints', {
-    learn: 'The rest of the rule: sides may meet only at their *endpoints*. The star’s sides cross between their ends, so the star is not a polygon.',
+    learn: 'Each gray ? is where two star sides cross, far from their ends. A polygon’s sides may meet only at their *endpoints*.',
     teach: 'Sides meet only at their endpoints.',
-    ask: 'Why is the star not a polygon?',
-    answer: 'Its sides cross at points that are not endpoints. In a polygon, sides meet only at their endpoints, two at each vertex.',
+    ask: 'Why is the gray ? a problem for the star?',
+    answer: 'There two sides cross at a point that is not an endpoint of either. In a polygon, sides meet only at their endpoints.',
+  }, async (ctx) => {
+    ctx.say();
+    const R = S.ring;
+    await ctx.play(Indicate(R.xrings, { scale: 1.5, runTime: 0.9 }));
+  });
+
+  beat('not-polygon', {
+    learn: 'So the star is not a polygon. The pentagon is: its sides meet only at its five points, two sides at each.',
+    teach: 'The star is not a polygon.',
+    ask: 'Is the star a polygon? Is the pentagon?',
+    answer: 'The star is not: its sides cross at points that are not endpoints. The pentagon is: its sides meet only at endpoints, two at each vertex.',
   }, async (ctx) => {
     ctx.say();
     const R = S.ring;
@@ -405,7 +453,7 @@
   const NAMED = [3, 4, 5, 6, 8, 10, 12];
   function namesGrid(ctx) {
     const ui = ctx.uiScale, narrow = ctx.narrow, i = ctx.insets;
-    const cols = narrow ? 3 : 5, cells = NAMED.length + 2, rows = Math.ceil(cells / cols);
+    const cols = narrow ? 3 : 5, cells = NAMED.length + 1, rows = Math.ceil(cells / cols);
     const x0 = i.left + 8, y0 = i.top + 6, W_ = ctx.size.w - i.left - i.right - 16, H_ = ctx.size.h - i.top - i.bottom - 12;
     const cw = Math.min(W_ / cols, 200), ch = Math.min(H_ / rows, narrow ? 170 : 150);
     const gx = x0 + (W_ - cw * cols) / 2, gy = y0 + (H_ - ch * rows) / 2;
@@ -421,13 +469,13 @@
     return { ui, narrow, cw, r, fs, cell, wr };
   }
   beat('names', {
-    learn: 'Polygons are named by their number of sides, mostly with Greek numbers: “penta-” is five, “hexa-” six, “octa-” eight, as in octopus.',
+    learn: 'Polygons are named by their sides, in Greek: “penta-” five, “hexa-” six, “octa-” eight (octopus), “deca-” ten, “dodeca-” twelve.',
     teach: 'Names by number of sides.',
     ask: 'What is a polygon with 8 sides called?',
     answer: 'An octagon.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const G = namesGrid(ctx);
     const mobs = NAMED.map((n, k) => G.wr(k, POLY.regular(n, G.r, [0, 0], 90 + (n % 4 === 0 ? 180 / n : 0)), n, POLY.NAMES[n]));
     S.names = mobs.flat();
@@ -435,22 +483,16 @@
   });
 
   beat('ngon', {
-    learn: 'For any number of sides there’s a short name: $n$ sides make an *n-gon*. Our rabbit-duck has 33 sides, so it is a 33-gon.',
+    learn: 'The table skips 7, 9 and 11, so any count gets a short name: $n$ sides make an *n-gon*. This one has 7 sides: a 7-gon.',
     teach: 'n sides: an n-gon.',
-    ask: 'What is a polygon with 33 sides called?',
-    answer: 'A 33-gon.',
+    ask: 'What is a polygon with 7 sides called?',
+    answer: 'A 7-gon (it also has a Greek name, heptagon).',
   }, async (ctx) => {
     ctx.say();
-    const G = namesGrid(ctx), ui = G.ui;
+    const G = namesGrid(ctx);
     const m = G.wr(NAMED.length, POLY.regular(7, G.r, [0, 0], 90), 'n sides', 'n-gon');
     S.names.push(...m);
     await ctx.play(AnimGroup([Create(m[0], { runTime: 0.7 }), Write(m.slice(1), { runTime: 0.6 })]));
-    // the rabbit-duck slides back in
-    const c = G.cell(NAMED.length + 1), kk = Math.min(2.1 * G.r / 18.1, (G.cw - 16) / 18.1);
-    const rd = closed(RD.map((p) => [c[0] + kk * (p[0] + 0.3), c[1] - kk * p[1]]), { space: 'hud', width: 1.6, z: 20 });
-    const lab = T('33-gon', [c[0], c[1] + G.r + 22 * ui + (G.narrow ? 20 * ui : 0)], { size: G.fs });
-    S.names.push(rd, lab);
-    await ctx.play(AnimGroup([FadeIn(rd, { shift: [-60, 0], runTime: 1 }), Write(lab, { runTime: 0.7 })]));
   });
 
   // ================================================================== 17-18 diagonals
@@ -465,8 +507,8 @@
     ask: 'What is the difference between a side and a diagonal?',
     answer: 'A side joins two vertices next to each other; a diagonal joins two vertices that are not next to each other.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     hexCam(ctx);
     const hex = (S.hexM = closed(HEXV, { width: 2.5 }));
     const hd = (S.hexDots = HEXV.map((p) => dot(p, 4.5)));
@@ -484,30 +526,30 @@
   });
 
   beat('diagonals', {
-    learn: 'Now draw every diagonal: tap a vertex dot, then another vertex dot that isn’t next to it.',
+    learn: 'Now draw every diagonal: tap a vertex dot, then another vertex dot that isn’t next to it. The counter shows how many are left.',
     teach: 'Tap two vertex dots for each diagonal.',
     ask: 'How many diagonals does a hexagon have?',
     answer: 'Nine: each vertex has three, and each diagonal is counted from both of its ends (6 × 3 ÷ 2).',
   }, async (ctx) => {
-    await keepOnly(ctx, [S.hexM, S.hexDots, S.hexLabs]);
     ctx.say();
+    await keepOnly(ctx, [S.hexM, S.hexDots, S.hexLabs]);
     const ui = ctx.uiScale, st = ctx.store;
     hexCam(ctx);
-    const count = (S.dcount = T('diagonals 0', [centerX(ctx), ctx.insets.top + 14 * ui], { size: ctx.narrow ? 18 : 22 }));
+    const count = (S.dcount = T('diagonals 0 of 9', [centerX(ctx), ctx.insets.top + 14 * ui], { size: ctx.narrow ? 18 : 22 }));
     await ctx.play(Write(count, { runTime: 0.6 }));
     const pts = HNAMES.map((n, k) => ({ id: n.toLowerCase(), p: HEXV[k], label: `\\mathit{${n}}`, side: HSIDE[k] }));
     const w = (S.connect = W.connect(ctx.scene, pts, { draw: 'segment', color: K.diag, width: 2.5, drawDots: false, allow: (a, b) => (neighbor(a, b) ? 'That’s a side.' : true), need: 9 }));
     const left = (k) => 9 - k;
     const tell = (k, kind) => {
-      count.setContent(`diagonals ${k}`);
+      count.setContent(`diagonals ${k} of 9`);
       try {
         if (k >= 9) ctx.say('Nine diagonals: every pair of vertices that aren’t neighbors is joined. Tap the › arrow to go on.', 'All nine. Continue.');
         else if (kind === 'refused') ctx.say('That’s a side, not a diagonal. Join two vertices that aren’t next to each other.', 'That’s a side.');
         else if (kind === 'repeat') ctx.say('You drew that one already. Join a pair you haven’t joined yet.', 'Try a new pair.');
-        else if (k > 0) ctx.say(`${k} so far. Some pairs aren’t joined yet.`, `Draw ${left(k)} more.`);
+        else if (k > 0) ctx.say(`${k} of 9 so far. Keep going: join more pairs that aren’t next to each other.`, `Draw ${left(k)} more.`);
       } catch (e) { /* the beat changed */ }
     };
-    if (ctx.rebuilding) { w.setDraft(w.allPairs()); count.setContent('diagonals 9'); w.lock(); return; }
+    if (ctx.rebuilding) { w.setDraft(w.allPairs()); count.setContent('diagonals 9 of 9'); ctx.say('Nine diagonals: every pair of vertices that aren’t neighbors is joined. Tap the › arrow to go on.', 'All nine. Continue.'); w.lock(); return; }
     w.on((evt) => { if (evt && evt.kind) { st.joins = w.joins(); tell(w.count(), evt.kind); ctx.poke(); } });
     await ctx.explore({ done: () => w.count() === 9 });
     w.lock();
@@ -523,13 +565,13 @@
     return { spec, hexP, monkP };
   }
   beat('convex', {
-    learn: 'Look at these two polygons. One is caved in, with a dent; the other has none. Tap the polygon that is caved in.',
-    teach: 'Tap the polygon that is caved in.',
+    learn: 'Look at these two polygons. One is caved in, with a dent; the other has none. Tap the caved-in one, then tap › to check.',
+    teach: 'Tap the caved-in polygon, then tap ›.',
     ask: 'Which polygon is caved in?',
     answer: 'The quadrilateral, dented at K. The hexagon has no dent.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const nar = ctx.narrow;
     const { spec, hexP, monkP } = convexLayout(ctx);
     camNow(ctx, spec);
@@ -571,26 +613,35 @@
   });
 
   beat('side-lines', {
-    learn: 'To check, extend each side into a line. A convex polygon stays on one side of every line; a concave one gets cut through.',
-    teach: 'Extend each side into a line.',
-    ask: 'How can extending the sides tell convex from concave?',
-    answer: 'Every side’s line leaves a convex polygon all on one side. For a concave polygon, some side’s line cuts through it.',
+    learn: 'A test for convex: stretch each side into a long straight line that runs on both ways. Here are those lines, dashed.',
+    teach: 'Stretch each side into a dashed line.',
+    ask: 'What do we do to each side to test a polygon?',
+    answer: 'Stretch it into a line that goes on in both directions (only part of each line is drawn).',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow;
-    // every side of each polygon extends into a dashed line; the ones that cut through turn white
-    const ext = nar ? 1.7 : 2.3, stubs = [];
+    // every side of each polygon extends into a dashed line; the ones that cut through are noted for the next step
+    const ext = nar ? 1.7 : 2.3;
     const lines = (pts) => POLY.sidesOf(pts).map(([p, q]) => {
       const d = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d];
       const cuts = POLY.lineCuts(pts, p, q);
       return { cuts, mob: Line([p[0] - u[0] * ext, p[1] - u[1] * ext], [q[0] + u[0] * ext, q[1] + u[1] * ext], { stroke: K.muted, width: 1.4, dash: '6 5', z: 5 }) };
     });
     const hl = lines(S.hexP), ml = lines(S.monkP);
-    stubs.push(...hl, ...ml);
-    S.stubs = stubs.map((s) => s.mob);
-    await ctx.play(LaggedStart(hl.map((s) => Create(s.mob, { runTime: 0.7 })), { lagRatio: 0.2 }));
-    await ctx.play(LaggedStart(ml.map((s) => Create(s.mob, { runTime: 0.7 })), { lagRatio: 0.2 }));
-    await ctx.play(AnimGroup(stubs.filter((s) => s.cuts).map((s) => Transform(s.mob, { stroke: K.text, width: 2.2 }, { runTime: 0.8 }))));
+    S.stubInfo = [...hl, ...ml];
+    S.stubs = S.stubInfo.map((s_) => s_.mob);
+    await ctx.play(LaggedStart(hl.map((s_) => Create(s_.mob, { runTime: 0.7 })), { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart(ml.map((s_) => Create(s_.mob, { runTime: 0.7 })), { lagRatio: 0.2 }));
+  });
+
+  beat('side-lines-cut', {
+    learn: 'The two white lines cut through the dented quadrilateral. No line cuts through the hexagon. That is what makes it convex.',
+    teach: 'The white lines cut through.',
+    ask: 'Which polygon has lines cutting through it?',
+    answer: 'The dented quadrilateral: two of its side lines (white) cut through it. No line cuts through a convex polygon.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup(S.stubInfo.filter((s_) => s_.cuts).map((s_) => Transform(s_.mob, { stroke: K.text, width: 2.2 }, { runTime: 0.8 }))));
   });
 
   // ================================================================== 22-24 diagonals from one vertex
@@ -620,13 +671,13 @@
   }
 
   beat('fan5', {
-    learn: 'Back to diagonals. In a convex pentagon, draw all the diagonals from one vertex, $B$: just 2, and they cut it into 3 triangles.',
+    learn: 'A convex pentagon has no dent, so diagonals from one vertex, $B$, stay inside. There are 2, and they cut it into 3 triangles.',
     teach: 'Pentagon: 2 diagonals, 3 triangles.',
     ask: 'How many diagonals come from one vertex of a pentagon, and how many triangles do they make?',
     answer: '2 diagonals, making 3 triangles.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     ovCam(ctx);
     const count = (S.ocount = topCount(ctx));
     const F = (S.fan = fan(ctx, PENT, 1, nameLetters(5)));
@@ -647,8 +698,8 @@
   });
 
   beat('one-vertex', {
-    learn: 'Now an octagon: 8 sides. All the diagonals from vertex $V$ would make how many triangles? Slide the gray marker along the scale below.',
-    teach: 'Slide the marker: how many triangles?',
+    learn: 'An octagon, 8 sides. Diagonals from $V$ cut it into how many triangles? Slide the gray marker along the scale, then tap ›.',
+    teach: 'Slide the gray marker, then tap ›.',
     ask: 'How many triangles do the diagonals from one vertex of an octagon form?',
     answer: 'Six, using five diagonals.',
   }, async (ctx) => {
@@ -664,8 +715,8 @@
     const w = (S.marker = nl.marker({ id: 'oct', range: [0, 12], snap: 1, start: 3, label: 'Your guess for the number of triangles: slide along the line' }));
     await ctx.play(AnimGroup([Create(P8.poly, { runTime: 1 }), LaggedStart(P8.ds.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.1 }), Create(vmark, { runTime: 0.6 }), Write(vlab, { runTime: 0.5 }), nl.show()]));
     const g = await ctx.ask(w, { default: 6 });
-    ctx.say(g === 6 ? 'Six: 5 diagonals from one vertex make 6 triangles, two fewer than the 8 sides.'
-      : 'Six: from one vertex an octagon has 5 diagonals, and they make 6 triangles, two fewer than its 8 sides.', 'An octagon’s triangles.');
+    ctx.say(g === 6 ? 'Six: 5 diagonals from one vertex make 6 triangles, just as the pentagon and hexagon made one more than their diagonals.'
+      : 'Six: from one vertex an octagon has 5 diagonals, and they make 6 triangles: one more than the diagonals.', 'An octagon’s triangles.');
     await ctx.play(w.reveal(6));
     await ctx.play(LaggedStart(P8.dg.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
     for (let k = 0; k < P8.tr.length; k++) {
@@ -678,13 +729,13 @@
 
   // ================================================================== 25 the pattern so far
   beat('pattern', {
-    learn: 'Line up what we found, all from one vertex. Pentagon: 2 diagonals. Hexagon: 3. Octagon: 5. Do you see a pattern?',
-    teach: 'From one vertex: 5, 6 and 8 sides.',
+    learn: 'All from one vertex. Read each row: diagonals are 3 fewer than the sides (5, 2; 6, 3; 8, 5), and triangles are 2 fewer.',
+    teach: 'Diagonals: 3 fewer than sides.',
     ask: 'How does the number of diagonals from one vertex compare with the number of sides?',
     answer: 'It is always 3 fewer: 5 − 3 = 2, 6 − 3 = 3, 8 − 3 = 5. The triangles are always 2 fewer than the sides.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
     const cy = i.top + (ctx.size.h - i.top - i.bottom) / 2;
     const title = T('From one vertex', [centerX(ctx), cy - (n ? 92 : 84) * ui], { size: n ? 18 : 22, color: K.muted });
@@ -703,17 +754,16 @@
   const YT_ANGLES = [60, 90, 120, 150, 180, 210, 240, 270, 300];
   const YT_R = 3.3;
   const ytPts = YT_ANGLES.map((a) => [YT_R * Math.cos(a * Math.PI / 180), YT_R * Math.sin(a * Math.PI / 180)]);
-  beat('your-turn', {
-    learn: 'Your turn: a convex polygon with $n$ sides (the dots stand for the rest). How many diagonals from $V$? Tap $n-1$, $n-2$ or $n-3$.',
-    teach: 'Your turn: tap n − 1, n − 2 or n − 3.',
-    ask: 'How many diagonals from one vertex of a convex n-gon?',
-    answer: 'n − 3: of the n vertices, one is V itself and two are its neighbors, joined to V by sides.',
+  beat('n-sides', {
+    learn: 'Now any convex polygon with $n$ sides. The dotted curve stands for the vertices we didn’t draw. Look at one vertex, $V$.',
+    teach: 'n sides, and one vertex V.',
+    ask: 'What do the dotted curve and the letter n stand for?',
+    answer: 'n is the number of sides, whatever it is; the dotted curve stands for the vertices not drawn.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const ui = ctx.uiScale, narrow = ctx.narrow;
-    const w = (S.opts = options(ctx, [{ id: 'n1', text: 'n-1', tex: true }, { id: 'n2', text: 'n-2', tex: true }, { id: 'n3', text: 'n-3', tex: true }], { markWrong: true, layout: 'row' }));
-    camNow(ctx, { x0: -4.6, x1: 4.9, y0: -3.8, y1: 3.8, topPx: 30, botPx: 8, ins: w.inset() });
+    camNow(ctx, { x0: -4.6, x1: 4.9, y0: -3.8, y1: 3.8, topPx: 30, botPx: 8 });
     const body = Poly(ytPts, { stroke: K.text, width: 2.5, z: 8 });
     const ds = ytPts.map((p) => dot(p, 4.5));
     const dashArc = Poly([-60, -45, -30, -15, 0, 15, 30, 45, 60].map((a) => [YT_R * Math.cos(a * Math.PI / 180), YT_R * Math.sin(a * Math.PI / 180)]), { stroke: K.text, width: 3, dash: '0.1 9', z: 8 });
@@ -722,11 +772,23 @@
     const vlab = new Label('\\mathit{V}', { at: V, dx: -22 * ui, size: narrow ? 20 : 22, color: K.text, z: 25 });
     S.yt = [body, ...ds, dashArc, nlab, vdot, vlab];
     await ctx.play(AnimGroup([Create(body, { runTime: 1.4 }), LaggedStart(ds.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.08 }), FadeIn(dashArc, { runTime: 0.3 }), Write(nlab, { runTime: 0.8 }), Create(vdot, { runTime: 0.6 }), Write(vlab, { runTime: 0.5 })]));
-    await ctx.play(w.show());
+  });
+
+  beat('your-turn', {
+    learn: 'How many diagonals from $V$? Tap $n-1$, $n-2$ or $n-3$ below, then tap › to check.',
+    teach: 'Tap n − 1, n − 2 or n − 3, then tap ›.',
+    ask: 'How many diagonals from one vertex of a convex n-gon?',
+    answer: 'n − 3: of the n vertices, one is V itself and two are its neighbors, joined to V by sides.',
+  }, async (ctx) => {
+    ctx.say();
+    const ui = ctx.uiScale, narrow = ctx.narrow;
+    const V = ytPts[4], vdot = S.yt[S.yt.length - 2];
+    const w = (S.opts = options(ctx, [{ id: 'n1', text: 'n-1', tex: true }, { id: 'n2', text: 'n-2', tex: true }, { id: 'n3', text: 'n-3', tex: true }], { markWrong: true, layout: 'row' }));
+    await ctx.play(AnimGroup([cam(ctx, { x0: -4.6, x1: 4.9, y0: -3.8, y1: 3.8, topPx: 30, botPx: 8, ins: w.inset() }, { runTime: 0.7 }), w.show()]));
     const g = await ctx.ask(w, { default: 'n3' });
     ctx.say(g === 'n3' ? 'n − 3. Of the n vertices, one is V itself and two are its neighbors, joined to V by sides.'
       : g === 'n1' ? 'There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3.'
-        : 'n − 2 is the number of triangles. Diagonals skip V and its two neighbors: n − 3.', 'Diagonals from one vertex.');
+        : 'n − 2 is the number of triangles (2 fewer than the sides). Diagonals skip V and its two neighbors: n − 3.', 'Diagonals from one vertex.');
     await ctx.play(w.reveal('n3'));
     // a line from V to every other vertex: neighbors turn white (sides), the rest teal
     const others = ytPts.map((p, k) => ({ p, k })).filter((o) => o.k !== 4);
@@ -742,7 +804,7 @@
   });
 
   beat('n-triangles', {
-    learn: 'And the triangles? Each time there was one more triangle than diagonals. So $n-3$ diagonals cut the polygon into $n-2$ triangles.',
+    learn: 'Each diagonal splits one piece in two, so there is one more triangle than diagonals: $n-3$ diagonals make $n-2$ triangles.',
     teach: 'n − 3 diagonals, n − 2 triangles.',
     ask: 'How many triangles do the diagonals from one vertex of a convex n-gon form?',
     answer: 'n − 2: one more than the n − 3 diagonals.',
@@ -761,13 +823,13 @@
   // ================================================================== 28-30 perimeter
   const HEXP = HEXV.map((p) => [p[0], p[1] + 2.7]);
   beat('perimeter', {
-    learn: 'Walk once around a polygon, like walking along a fence. The distance you travel is its *perimeter*: the sum of its sides.',
+    learn: 'Walk once around a polygon, like walking along a fence. The distance you travel is its *perimeter*: its side lengths added up.',
     teach: 'A trip around the hexagon.',
     ask: 'What is the perimeter of a polygon?',
     answer: 'The distance around it: the sum of the lengths of its sides.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const narrow = ctx.narrow;
     const lens = POLY.sidesOf(HEXP).map(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]));
     // where each side lies when laid flat: one gold bar (wide) or two rows of three sides (narrow)
@@ -809,7 +871,7 @@
   });
 
   beat('square', {
-    learn: 'A square has 4 equal sides. Say each is $a$ long: a letter standing for any length. Then $\\rho = a + a + a + a = 4a$, four times $a$.',
+    learn: 'A *square* has 4 equal sides and corners like a page’s. Say each side is $a$ long (any length): $\\rho = a + a + a + a = 4a$.',
     teach: 'A square of side a: ρ = 4a.',
     ask: 'What is the perimeter of a square with side a?',
     answer: 'a + a + a + a = 4a.',
@@ -844,13 +906,13 @@
     return { ui, narrow, extra, colX, cy, sz: narrow ? 18 : 24 };
   };
   beat('resolve', {
-    learn: 'Back to the rabbit-duck. Now we can name it: a polygon with 33 vertices and 33 sides, so a 33-gon.',
+    learn: 'Back to the rabbit-duck. It has 33 vertices and 33 sides, so it is a 33-gon.',
     teach: 'The rabbit-duck, named.',
     ask: 'How many vertices and sides does the rabbit-duck have, and what is it called?',
     answer: '33 vertices and 33 sides: it is a 33-gon.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const C = resolveCol(ctx), ui = C.ui;
     const topRows = C.narrow ? Math.ceil(70 * ui) : 0;
     camNow(ctx, rdSpec({ ins: { right: C.extra, top: topRows } }));
@@ -865,7 +927,7 @@
   });
 
   beat('caved', {
-    learn: 'And it is concave. Extend the side at the notch on the right into a line: the line cuts through the figure.',
+    learn: 'And it is concave. Stretch the side at the dent on the right of the head into a line: the line cuts through the figure.',
     teach: 'The rabbit-duck is concave.',
     ask: 'Name the rabbit-duck figure as precisely as you can.',
     answer: 'A concave 33-gon.',
@@ -897,8 +959,8 @@
     ask: 'What is a polygon, and what is a diagonal?',
     answer: 'A polygon is made by joining n points in order, the last back to the first, with sides meeting only at their endpoints. A diagonal joins two vertices that are not next to each other.',
   }, async (ctx) => {
-    await keepOnly(ctx, [], 0.8);
     ctx.say();
+    await keepOnly(ctx, [], 0.8);
     const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
     const left = i.left + (n ? 8 : 40) * ui, width = ctx.size.w - i.right - left - 8;
     const numW = (n ? 26 : 36) * ui, size = n ? 16 : 20, lh = size * ui * 1.25;
@@ -931,13 +993,13 @@
 
   // ================================================================== 34 teaser
   beat('teaser', {
-    learn: 'Next: a laser beam from Earth to a mirror on the Moon is a segment. Turn it a hair, and it misses and goes on forever.',
+    learn: 'Next: a laser beam from Earth to a mirror on the Moon is a segment. Turn it just a tiny bit, and it misses and goes on forever.',
     teach: 'Next: Chapter 3, Rays and Angles.',
     ask: 'How is the missed beam different from a segment?',
     answer: 'It has only one endpoint and goes on forever in one direction: a ray. Chapter 3 begins there.',
   }, async (ctx) => {
-    await keepOnly(ctx);
     ctx.say();
+    await keepOnly(ctx);
     const narrow = ctx.narrow;
     const E_ = narrow ? [-3.4, -1.2] : [-7.4, -1.0], eR = narrow ? 1.9 : 2.6;
     const M_ = narrow ? [4.2, -0.2] : [6.6, -0.2], mR = narrow ? 0.9 : 1.1;
