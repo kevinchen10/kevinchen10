@@ -10,8 +10,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
 const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'premises', 'letters', 'syllogism', 'chain-rule',
-  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-flip', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
-  'bread', 'breadcrumbs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
+  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
+  'bread', 'breadcrumbs', 'bread-ifs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -77,7 +77,7 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
   const yt = await page.evaluate(() => window.LESSON.beats.findIndex((b) => b.id === 'your-turn') + 1);
   const trolls = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('Captain Spaulding')).querySelector('.steps').textContent.trim());
-  assert.ok(trolls.endsWith(String(yt)), `the Captain Spaulding example ends at the your-turn step ${yt}: ${trolls}`);
+  assert.ok(trolls.split(',').map((x) => x.trim()).includes(String(yt)), `the Captain Spaulding example includes the your-turn step ${yt}: ${trolls}`);
   await ctx.close();
 });
 
@@ -105,7 +105,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 34 steps in the script table (the first-timer rewrite more than doubled them)
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 37 steps in the script table (the first-timer rewrite more than doubled them)
   await ctx.close();
 });
 

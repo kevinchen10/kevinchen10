@@ -21,8 +21,8 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'premises', 'letters', 'syllogism', 'chain-rule',
-  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-flip', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
-  'bread', 'breadcrumbs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
+  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
+  'bread', 'breadcrumbs', 'bread-ifs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'follows-guess': 'must',
@@ -297,22 +297,30 @@ test('the map argument: Whangamata teal, Auckland gold, New Zealand pink; the co
   assert.equal(lamps.filter(([, s]) => s === '#888888').length, 1, 'one false lamp');
   assert.equal(lamps.filter(([, s]) => s === '#ffffff').length, 2, 'two true lamps');
   assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn), /I have to confess/);
+  assert.ok((await hudText(page)).some((x) => /^New\u00a0Zealand$/.test(x)), 'New Zealand stays on one line in the conclusion');
   await ctx.close();
 });
 
-test('Who’s Who: the second premise turns into its contrapositive, and the pair ends as the single conclusion', async () => {
+test('Who’s Who: the second premise is swapped, then denied into its contrapositive, and the conclusion writes on under the dimmed premises', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'who-guess', 'none');
-  assert.match(await text(page, '#caption'), /There is one\. Swap the second/);
+  assert.match(await text(page, '#caption'), /There is one\. As written/);
+  await goTo(page, await idx(page, 'who-swap'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('If you don’t know what’s what, then you’re not sure of where’s where.')), 'the halves are swapped first');
   await goTo(page, await idx(page, 'who-flip'));
   await settle(page);
   await page.waitForTimeout(500);
-  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('If you know what’s what, then you’re sure of where’s where.')));
+  const flipped = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(flipped.includes(squash('If you know what’s what, then you’re sure of where’s where.')));
+  assert.ok(!flipped.includes(squash('don’t know what’s what, then')), 'the swapped sentence with its nots is gone');
   await goTo(page, await idx(page, 'who-chain'));
   await settle(page);
   await page.waitForTimeout(500);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('So: if your name is in Who’s Who, you’re sure of where’s where.')));
+  assert.ok(t.includes(squash('If your name is in Who’s Who, then you know what’s what.')) && t.includes(squash('If you know what’s what, then you’re sure of where’s where.')), 'the two premises stay above the conclusion');
   await ctx.close();
 });
 
@@ -350,12 +358,22 @@ test('your turn: the tempting wrong answer gets its own explanation and a red cr
   await r.ctx.close();
 });
 
-test('breadcrumbs: the right answer is "nothing" means two things; the premises are rewritten with the middle terms unmatched', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+test('breadcrumbs: the right answer is "nothing" means two things; each pick gets its own feedback; the premises are rewritten with the middle terms unmatched', async () => {
+  let { ctx, page } = await open(LAPTOP, '?mode=learn');
   assert.deepEqual(RIGHT.breadcrumbs, 'two-meanings');
   await guess(page, 'breadcrumbs', 'valid-true');
-  assert.match(await text(page, '#caption'), /Both premises are believable/);
-  await goTo(page, await idx(page, 'bread-rewrite'));
+  assert.match(await text(page, '#caption'), /^It isn’t valid/);
+  await ctx.close();
+  const fp = await open(LAPTOP, '?mode=learn');
+  await guess(fp.page, 'breadcrumbs', 'false-premise');
+  assert.match(await text(fp.page, '#caption'), /Both premises are believable/);
+  await fp.ctx.close();
+  const r = await open(LAPTOP, '?mode=learn');
+  await guess(r.page, 'breadcrumbs', 'two-meanings');
+  assert.match(await text(r.page, '#caption'), /“not one food”/);
+  await r.ctx.close();
+  ({ ctx, page } = await open(LAPTOP, '?mode=learn'));
+  await goTo(page, await idx(page, 'bread-ifs'));
   await settle(page);
   await page.waitForTimeout(500);
   const t = squash(await page.evaluate(() => document.body.innerText));
@@ -421,10 +439,10 @@ test('first-timer order: every sentence and picture is shown, and every word nam
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('garden', 'ground'); before('lily-argument', 'link'); before('third', 'follows-guess'); before('circles', 'combine'); before('combine', 'drop-middle');
   before('premises', 'syllogism'); before('letters', 'syllogism'); before('chain-rule', 'which-pairs'); before('map', 'whangamata'); before('confess', 'still-valid');
-  before('who', 'who-guess'); before('who-guess', 'who-flip'); before('spaulding', 'your-turn'); before('your-turn', 'spaulding-circles'); before('bread', 'breadcrumbs');
+  before('who', 'who-guess'); before('who-guess', 'who-swap'); before('who-swap', 'who-flip'); before('who-flip', 'who-contra'); before('who-contra', 'who-chain'); before('spaulding', 'your-turn'); before('your-turn', 'spaulding-circles'); before('bread', 'breadcrumbs'); before('breadcrumbs', 'bread-ifs'); before('bread-ifs', 'bread-rewrite');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   // each new word is set in italics (*word*) where it first appears
-  const defined = { premises: ['argument', 'premises', 'conclusion'], syllogism: ['syllogism'], 'chain-rule': ['chain'], 'still-valid': ['valid', 'form'], who: ['Who’s Who'], 'who-flip': ['contrapositive'] };
+  const defined = { premises: ['argument', 'premises', 'conclusion'], syllogism: ['syllogism'], 'chain-rule': ['chain'], 'still-valid': ['valid', 'form'], who: ['Who’s Who'], 'who-contra': ['contrapositive'] };
   for (const [id, words] of Object.entries(defined)) for (const w of words) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
   // guess directions name the boxes or the cards, and the check arrow
   for (const id of ['follows-guess', 'your-turn', 'breadcrumbs']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right \(check\)\./, id);
