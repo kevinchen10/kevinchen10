@@ -5,12 +5,12 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['rabbit-or-duck', 'sides', 'four-points', 'convex', 'one-vertex', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'dots', 'rabbit-or-duck', 'sides', 'polygon', 'four-points', 'confess', 'names', 'diagonals', 'convex', 'one-vertex', 'perimeter', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'dots', 'rabbit-or-duck', 'side', 'sides', 'triangle', 'quad', 'polygon', 'vertices', 'four-points', 'monk', 'ring', 'confess', 'endpoints', 'names', 'ngon', 'diagonal', 'diagonals', 'convex', 'concave', 'side-lines', 'fan5', 'fan6', 'one-vertex', 'pattern', 'your-turn', 'n-triangles', 'perimeter', 'rho', 'square', 'resolve', 'caved', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 14 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and the designed beats, in order');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -152,31 +152,43 @@ test('four points: three quadrilaterals, named MONK, MOKN and MKON; a guess of 1
   await ctx.close();
 });
 
-test('confess: five crossings, and the star is not a polygon', async () => {
+test('confess: the star’s five crossings get a question mark; the next step gives the rule and “not a polygon”', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn);
+  assert.match(learn, /^I have to confess: “join them in order” isn’t the whole rule/);
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
   await page.waitForTimeout(800);
-  const seen = await stageText(page);
+  let seen = await stageText(page);
   assert.equal((seen.match(/\?/g) || []).length, 5, 'five question marks, one at each crossing');
+  assert.match(seen, /pentagon/, 'the pentagon is still beside the star');
+  await goTo(page, await idx(page, 'endpoints'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  seen = await stageText(page);
   assert.match(seen, /not a polygon/);
   assert.match(await text(page, '#caption'), /sides may meet only at their endpoints/);
   await ctx.close();
 });
 
-test('names: every name from the table, n-gon and the 33-gon', async () => {
+test('names: every name from the table, then n-gon and the 33-gon in the next step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'names'));
   await settle(page);
   await page.waitForTimeout(500);
-  const seen = await stageText(page);
-  for (const s of ['3 · triangle', '4 · quadrilateral', '5 · pentagon', '6 · hexagon', '8 · octagon', '10 · decagon', '12 · dodecagon', 'n sides: n-gon', '33-gon']) assert.ok(seen.includes(s), `lacks ${s}`);
+  let seen = await stageText(page);
+  for (const s of ['3 · triangle', '4 · quadrilateral', '5 · pentagon', '6 · hexagon', '8 · octagon', '10 · decagon', '12 · dodecagon']) assert.ok(seen.includes(s), `lacks ${s}`);
+  await goTo(page, await idx(page, 'ngon'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  seen = await stageText(page);
+  for (const s of ['3 · triangle', '12 · dodecagon', 'n sides: n-gon', '33-gon']) assert.ok(seen.includes(s), `lacks ${s}`);
   await ctx.close();
 });
 
 test('names at 360 px in teaching mode: no two name labels touch', async () => {
   const { ctx, page } = await open(PHONE, '?mode=teach');
-  await goTo(page, await idx(page, 'names'));
+  await goTo(page, await idx(page, 'ngon'));
   await settle(page);
   await page.waitForTimeout(500);
   const boxes = await page.evaluate(() => {
@@ -221,19 +233,23 @@ test('diagonals: a side is refused, the counter reads 0 then up to 9, and Contin
   await ctx.close();
 });
 
-test('convex: the dented quadrilateral is the right pick; both picks are explained', async () => {
+test('convex: the dented quadrilateral is the right pick; both picks are explained; the names come next', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'convex', 'right', 4500);
-  assert.match(await text(page, '#caption'), /that one is concave, caved in at K/);
-  const seen = await stageText(page);
-  assert.match(seen, /convex/);
-  assert.match(seen, /concave/);
+  await guessAndReveal(page, 'convex', 'right', 1500);
+  assert.match(await text(page, '#caption'), /^Yes: the quadrilateral is caved in at K/);
   await goTo(page, await idx(page, 'convex'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
   await ACT.convex.wrong(page);
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
-  assert.match(await text(page, '#caption'), /The hexagon has no dents: it’s convex/);
+  assert.match(await text(page, '#caption'), /^The hexagon has no dent anywhere/);
+  // the words arrive only after the picture and the guess
+  await goTo(page, await idx(page, 'concave'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  const seen = await stageText(page);
+  assert.match(seen, /convex/);
+  assert.match(seen, /concave/);
   await ctx.close();
 });
 
@@ -253,7 +269,7 @@ test('one vertex: an octagon makes 6 triangles from 5 diagonals; a guess of 8 is
 
 test('perimeter: the square gets rho = a + a + a + a = 4a', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'perimeter'));
+  await goTo(page, await idx(page, 'square'));
   await settle(page);
   await page.waitForTimeout(500);
   assert.ok(norm(await stageText(page)).includes('ρ=a+a+a+a=4a'));
@@ -276,12 +292,58 @@ test('your turn: n − 3; the tempting n − 1 and the n − 2 each get their ow
   await ctx.close();
 });
 
-test('resolve: the rabbit-duck is a concave 33-gon with 33 vertices and 33 sides', async () => {
+test('resolve: the rabbit-duck is a 33-gon with 33 vertices and 33 sides, then concave', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'resolve'));
   await settle(page);
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(1500);
+  let seen = await stageText(page);
+  for (const s of ['33-gon', '33 vertices', '33 sides']) assert.ok(seen.includes(s), `lacks ${s}`);
+  await goTo(page, await idx(page, 'caved'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  seen = await stageText(page);
+  for (const s of ['33-gon', 'concave']) assert.ok(seen.includes(s), `lacks ${s}`);
+  await ctx.close();
+});
+
+test('first-timer order: each word is shown on screen before a guess or a step leans on it', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const before = (a, b) => assert.ok(ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
+  before('side', 'sides'); // "side" is named before "how many sides?"
+  before('triangle', 'polygon'); before('quad', 'polygon'); // the simplest cases before the general name
+  before('vertices', 'four-points');
+  before('ring', 'confess');
+  before('diagonal', 'diagonals'); // one diagonal shown before "draw them all"
+  before('fan5', 'one-vertex'); before('fan6', 'one-vertex'); before('pattern', 'your-turn');
+  before('convex', 'concave'); // the guess comes before the names
+  before('perimeter', 'rho'); before('rho', 'square');
+  const learn = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn || ''])));
+  // directions name the control and the action
+  assert.match(learn['rabbit-or-duck'], /Tap “A rabbit” or “A duck”/);
+  assert.match(learn.sides, /slide the gray marker along the scale/i);
+  assert.match(learn['four-points'], /Tap 1, 2, 3 or 4 below/);
+  assert.match(learn['one-vertex'], /Slide the gray marker along the scale/);
+  assert.match(learn['your-turn'], /Tap \$n-1\$, \$n-2\$ or \$n-3\$/);
+  for (const [id, l] of Object.entries(learn)) assert.doesNotMatch(l, /tap your answer|drag the marker/i, `${id} has a vague direction`);
+  // each new word is defined (in italics) where it first appears
+  for (const [id, w] of [['side', 'side'], ['triangle', 'triangle'], ['quad', 'quadrilateral'], ['polygon', 'polygon'], ['vertices', 'vertices'], ['endpoints', 'endpoints'], ['ngon', 'n-gon'], ['diagonal', 'diagonal'], ['concave', 'concave'], ['concave', 'convex'], ['perimeter', 'perimeter']]) {
+    assert.ok(learn[id].includes(`*${w}*`), `${id} defines ${w}`);
+  }
+  assert.match(learn.rho, /Greek letter rho/);
+  await ctx.close();
+});
+
+test('takeaway: before the teaser, one step lists what to keep on screen', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes just before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(800);
   const seen = await stageText(page);
-  for (const s of ['33-gon', '33 vertices', '33 sides', 'concave']) assert.ok(seen.includes(s), `lacks ${s}`);
+  for (const s of ['polygon', 'endpoints', 'n-gon', 'diagonal', 'n − 3', 'Convex', 'Concave', 'Perimeter', 'ρ']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
+  for (const k of ['1', '2', '3', '4', '5']) assert.ok(seen.includes(k), `the takeaway lacks row ${k}`);
   await ctx.close();
 });
