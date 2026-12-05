@@ -1,4 +1,4 @@
-// "Complementary and Supplementary Angles": the opening quote, then 33 beats, written for someone meeting the topic for
+// "Complementary and Supplementary Angles": the opening quote, then 34 beats, written for someone meeting the topic for
 // the first time: every angle is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
 // beat (ramp) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -83,6 +83,7 @@
   const rampRowsY = (ctx, plan) => Math.max(ctx.insets.top + 4, ctx.scene.cam.toScreen([0, RAMP_Y1])[1] - 10 * ctx.uiScale - plan.height);
   const ARC_PX = (ctx) => (ctx.narrow ? 36 : 44);
   const ARC_B = (ctx) => (ctx.narrow ? 46 : 56); // the arcs at the foot of the ramp sit farther out, clear of the ground line
+  const ARC_B_SMALL = 28; // the arc at B on a phone while the whole ramp is framed
 
   // ground, house, plank, the four points
   function buildRamp(ctx, { points = true } = {}) {
@@ -175,8 +176,8 @@
   // ================================================================== wall: the guess at the top
   const NEAR = (g) => R.wallClose(g);
   beat('wall', {
-    learn: 'How big is ∠BCD? Drag the gray dot at C from the wall toward the ramp, or tap where you think, then the › arrow.',
-    teach: 'Drag the gray dot at C to open the angle.',
+    learn: 'How big is ∠BCD? Drag the gray dot on the ray from C toward the ramp, or tap a spot, then the › arrow.',
+    teach: 'Drag the gray dot on the ray from C.',
     ask: 'What angle does the ramp make with the wall?',
     answer: '67°.',
   }, async (ctx) => {
@@ -236,7 +237,7 @@
 
   // ================================================================== complement: the wedge fills the right angle
   beat('complement', {
-    learn: 'Watch the 23° angle slide up beside the 67° one: together they fill a right angle. Each is called the *complement* of the other.',
+    learn: 'A copy of the 23° angle slides up under a level dashed line: with 67° it fills a right angle. Each is the *complement* of the other.',
     teach: 'They are complements.',
     ask: 'What is the complement of 23°? Of 67°?',
     answer: '67° and 23°: each completes the other to a right angle.',
@@ -245,6 +246,8 @@
     const a = cam(ctx, rampSpec(ctx), { runTime: 1.2 });
     await ctx.play(AnimGroup([a, S.prot.hide(), FadeOut([S.teal67, S.teal0, ...S.rows, ...S.guess.mobs].filter(hasKid), { runTime: 0.7 })]));
     const sc = scaleOf(a), r = ARC_PX(ctx) * ctx.uiScale / sc;
+    // on a phone the whole ramp is small: the arc at B shrinks so its 23° stays at B, clear of the 67° wedge at C
+    if (ctx.narrow) S.arcB.set({ rpx: ARC_B_SMALL });
     // the gold 23° wedge lifts off at B and slides up to C, beside the periwinkle wedge
     const wedge = new PathMob(wedgeLocal(r, 23), { closed: true, stroke: K.given, width: 2, z: 11, style: { fill: K.given, fillOpacity: 0.3 } });
     const place = (t) => { const V = [lerp(R.B[0], R.C[0], t), lerp(R.B[1], R.C[1], t)]; wedge.pts = wedgeLocal(r, 23).map((p) => { const q = rot(p, 180 * t); return [V[0] + q[0], V[1] + q[1]]; }); };
@@ -286,6 +289,7 @@
   }, async (ctx) => {
     ctx.say();
     const a = cam(ctx, footSpec(ctx), { runTime: 1.2 });
+    S.arcB.set({ rpx: ARC_B(ctx) });
     S.qArc = arcAt(ctx, R.B, R.C, R.A, { color: K.muted, label: '?', labelColor: K.muted, fill: 0, rpx: ARC_B(ctx) });
     await ctx.play(AnimGroup([
       a,
@@ -310,7 +314,8 @@
     const how = 'A protractor at B reads 180 along BA and 23 on the ramp';
     if (g === 'd157') ctx.say(`157°. ${how}, so ∡ABC = 180 − 23 = 157°.`, 'Both angles at the foot.');
     else if (g === 'd67') ctx.say(`67 would make 90 with 23. But ${how.charAt(0).toLowerCase() + how.slice(1)}: ∡ABC = 180 − 23 = 157°.`, 'Both angles at the foot.');
-    else ctx.say(`${how}, so ∡ABC = 180 − 23 = 157°.`, 'Both angles at the foot.');
+    else if (g === 'd180') ctx.say('180° is the whole straight ground; the ramp takes 23° of it, so ∡ABC = 180 − 23 = 157°.', 'Both angles at the foot.');
+    else ctx.say('23° is the angle on the house side; ∠ABC opens the other way: 180 − 23 = 157°.', 'Both angles at the foot.');
     await ctx.play(w.reveal('d157'));
     const pr = 2.4;
     S.prot = AN.protractor(ctx.scene, { at: R.B, r: pr, kind: 'half', base: 0, dir: 1, id: 'foot-prot', ticks: { label: 0 } });
@@ -365,7 +370,7 @@
   const KIND_CARDS = [
     { id: 'c1', text: 'the supplement of an acute angle', tag: '180° − acute' },
     { id: 'c2', text: 'the complement of an acute angle', tag: '90° − acute' },
-    { id: 'c3', text: 'an angle equal to its own supplement', tag: 'x = 180° − x' },
+    { id: 'c3', text: 'an angle equal to its own supplement', tag: 'equals its supplement' },
   ];
   const KIND_BINS = [{ id: 'acute', text: 'acute' }, { id: 'right', text: 'right' }, { id: 'obtuse', text: 'obtuse' }];
   const KIND_KEY = { c1: 'obtuse', c2: 'acute', c3: 'right' };
@@ -373,7 +378,7 @@
     learn: 'Recall: acute is under 90°, right is 90°, obtuse is between 90° and 180°. Drag each card below onto acute, right or obtuse.',
     teach: 'Drag each card onto acute, right or obtuse.',
     ask: 'What kind of angle is the supplement of an acute angle? Its complement? An angle equal to its own supplement?',
-    answer: 'Obtuse; acute; right (x = 180 − x gives x = 90).',
+    answer: 'Obtuse; acute; right (an angle equal to its supplement is half of 180°: 90°).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -407,7 +412,7 @@
 
   // ================================================================== kinds-why: the reason for every acute angle
   beat('kinds-why', {
-    learn: 'Why for every acute angle? It is under 90°, so 180° minus it is over 90° (obtuse), and 90° minus it is still under 90° (acute).',
+    learn: 'Why every acute angle? It is under 90°, so 180° minus it is over 90°: obtuse. And 90° minus it stays under 90°: acute.',
     teach: 'Why it holds for every acute angle.',
     ask: 'Why is the supplement of an acute angle always obtuse?',
     answer: 'An acute angle is under 90°, so 180° minus it is more than 90° (and less than 180°): obtuse.',
@@ -449,7 +454,7 @@
   });
 
   beat('chain', {
-    learn: 'Equals pass along: a = b and b = c give a = c. What is true of ∠A and ∠C? Tap Complementary, Equal or Supplementary.',
+    learn: 'By the transitive property, a = b and b = c give a = c. What is true of ∠A and ∠C? Tap Complementary, Equal or Supplementary.',
     teach: 'Tap what is true of ∠A and ∠C.',
     ask: '∠A and ∠B are complementary, ∠B and ∠C are complementary, ∡A = 42°. Find ∡B and ∡C. Are ∠A and ∠C complementary?',
     answer: '∡B = 48°, ∡C = 42°. No (42 + 42 = 84); they are equal.',
@@ -501,7 +506,7 @@
     return { mob: T(s, [centerX(ctx), top + th / 2], { size: tsize, width: tw, z: 30 }), h: th };
   }
   beat('equal-complements', {
-    learn: 'That always happens, and a proof shows why. A statement proved like this is a *theorem*. This one is the Complement Theorem.',
+    learn: 'Does that always happen? Yes, and the next steps prove it. A statement that has been proved is a *theorem*: the Complement Theorem.',
     teach: 'The Complement Theorem.',
     ask: 'State the Complement Theorem in your own words.',
     answer: 'If two angles are complements of the same angle, or of two equal angles, then the two are equal.',
@@ -525,10 +530,10 @@
     { id: 's4', s: `${mA(cp('A'))}=${mA(cp('C'))}`, r: 'Substitution' },
   ];
   beat('proof-setup', {
-    learn: 'The proof, for complements of the same angle: ∠A and ∠C are both complements of ∠B. Step 2 uses the definition of complementary.',
-    teach: 'Steps 1 and 2 of the proof.',
-    ask: 'Where does step 2 come from?',
-    answer: 'From the definition: complementary angles add up to 90°, so ∡A + ∡B = 90° and ∡C + ∡B = 90°.',
+    learn: 'New picture: ∠A, ∠B, ∠C share one vertex, so each letter sits inside its angle. ∠A and ∠C are both complements of ∠B.',
+    teach: 'Three angles at one vertex: A, B and C.',
+    ask: 'Which two angles are complements of ∠B? Why are the letters written inside the angles?',
+    answer: '∠A and ∠C. All three angles share one vertex, so a vertex letter could not tell them apart.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -550,7 +555,16 @@
     const arcs = [fan.arc('r2', 'r3', Object.assign({ rpx: ctx.narrow ? 44 : 52 }, lab('\\mathit{A}', K.comp))), fan.arc('r1', 'r2', Object.assign({ rpx: ctx.narrow ? 30 : 36 }, lab('\\mathit{B}', K.given))), fan.arc('r0', 'r1', Object.assign({ rpx: ctx.narrow ? 44 : 52 }, lab('\\mathit{C}', K.comp)))];
     S.fig5 = [...fan.mobs, ...arcs];
     await ctx.play(AnimGroup([fan.show({ lag: 0.15 }), LaggedStart(arcs.map((a) => a.show()), { lagRatio: 0.3 })]));
-    await ctx.play(p.show({ from: 's1', upTo: 's2' }));
+  });
+
+  beat('proof-steps', {
+    learn: 'The proof. Step 1 is what is given. Step 2 uses the definition of complementary angles: each pair adds up to 90°.',
+    teach: 'Steps 1 and 2 of the proof.',
+    ask: 'Where does step 2 come from?',
+    answer: 'From the definition: complementary angles add up to 90°, so ∡A + ∡B = 90° and ∡C + ∡B = 90°.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.proof.show({ from: 's1', upTo: 's2' }));
   });
 
   beat('theorem5', {
@@ -646,7 +660,7 @@
     ];
   };
   beat('supp-proof', {
-    learn: 'Here is the skipped case, proved for supplements. Steps 1 to 3 go as before, with 180° in place of 90°.',
+    learn: 'Here is the skipped case, for supplements; the same steps with 90° prove it for complements. Steps 1 to 3 go as before, with 180°.',
     teach: 'Supplements of equal angles: steps 1 to 3.',
     ask: 'How do steps 1 to 3 compare with the first proof?',
     answer: 'They are the same steps with 180° in place of 90°: given, the definition of supplementary, subtraction.',
@@ -663,7 +677,7 @@
   });
 
   beat('supp-proof-end', {
-    learn: 'The extra steps: step 4 brings in ∡C = ∡D. Step 5 puts ∡D in place of ∡C. Now both equal 180° − ∡D, so ∡A = ∡B.',
+    learn: 'Step 4 is the given ∡C = ∡D. Step 5 puts ∡D in place of ∡C. Now both equal 180° − ∡D, so ∡A = ∡B.',
     teach: 'Steps 4 to 6: one extra substitution.',
     ask: 'Why does this proof need more steps than the first?',
     answer: 'The two angles are supplements of different angles, ∠C and ∠D, so ∡D must first be substituted for ∡C (they are given equal); then both are 180° − ∡D.',
@@ -736,7 +750,7 @@
 
   // ================================================================== your-turn, your-turn-why
   beat('your-turn', {
-    learn: 'Your turn. An angle’s supplement is exactly twice the angle. How big is the angle? Tap 45°, 60°, 90° or 120° below, then the › arrow.',
+    learn: 'Your turn. An angle and its supplement, twice as big, fill the line at O. How big is the angle? Tap 45°, 60°, 90° or 120°, then ›.',
     teach: 'Tap 45°, 60°, 90° or 120° below.',
     ask: 'Find the angle whose supplement is twice the angle. Why doesn’t 90° work?',
     answer: '60°: its supplement 120° is twice 60°. 90° and its supplement are equal, not one twice the other.',
@@ -805,7 +819,7 @@
     camNow(ctx, rampSpec(ctx));
     const r = buildRamp(ctx);
     S.car = FIG.car(ctx, { s: CAR_TOP });
-    S.arcB = arcAt(ctx, R.B, R.D, R.C, { color: K.given, label: 'measure', rpx: ARC_B(ctx) });
+    S.arcB = arcAt(ctx, R.B, R.D, R.C, { color: K.given, label: 'measure', rpx: ctx.narrow ? ARC_B_SMALL : ARC_B(ctx) });
     S.pinkArc = arcAt(ctx, R.B, R.C, R.A, { color: K.supp, label: 'measure', rpx: ctx.narrow ? 32 : ARC_B(ctx) - 4 });
     S.wallArc = arcAt(ctx, R.C, R.D, R.B, { color: K.comp, fill: 0.2, label: ctx.narrow ? '' : 'measure' });
     S.sqD = SQUARE_D(ctx);
@@ -900,7 +914,10 @@
     const tx = narrow ? px + 18 * ui : px + 34 * ui + fw + 56 * ui;
     const ty = narrow ? py + 36 * ui + fh + 30 * ui : py + 40 * ui;
     const tw = px + pw - 16 * ui - tx;
-    const lines = PAGE_LINES.map((s, i) => T(s, [tx, ty + i * lh], { size: tsz, align: 'left', valign: 'top', width: tw, z: 24 }));
+    // a line that wraps on a narrow page pushes the next one down: stack them by measured height
+    const one = W.measure(PAGE_LINES[1], { size: tsz * ui, width: tw }).h, gap = Math.max(4 * ui, lh - one);
+    let y = ty;
+    const lines = PAGE_LINES.map((s) => { const m = T(s, [tx, y], { size: tsz, align: 'left', valign: 'top', width: tw, z: 24 }); y += (W.measure(s, { size: tsz * ui, width: tw }).h || one) + gap; return m; });
     const all = [frame, head, num, ...segs, ...names, ...marks, ...lines];
     await ctx.play(LaggedStart([
       FadeIn(frame, { runTime: 0.9, shift: [70 * ui, 0] }),
