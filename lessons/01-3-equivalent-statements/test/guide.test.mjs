@@ -36,7 +36,7 @@ test('guide: the six section headings appear in order, with no page errors', asy
 test('guide: every beat of the lesson appears once in the script table, with its direction and narration', async () => {
   const { ctx, page } = await open();
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })));
-  assert.equal(beats.length, 15);
+  assert.equal(beats.length, 31);
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, say: e.children[3].textContent.replace(/\s+/g, ' ').trim(), dir: e.children[2].textContent.replace(/\s+/g, ' ').trim(), screen: e.children[1].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats.map((b) => b.id));
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
@@ -75,11 +75,11 @@ test('guide: concept and example step numbers point at real steps', async () => 
   await ctx.close();
 });
 
-test('guide: the 102-degree example names exactly the your-turn step, and every steps list ascends', async () => {
+test('guide: the 102-degree example names exactly the fever and your-turn steps, and every steps list ascends', async () => {
   const { ctx, page } = await open();
-  const yt = await page.evaluate(() => window.LESSON.beats.findIndex((b) => b.id === 'your-turn') + 1);
+  const [fv, yt] = await page.evaluate(() => ['fever', 'your-turn'].map((id) => window.LESSON.beats.findIndex((b) => b.id === id) + 1));
   const label = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('102 degrees')).querySelector('.steps').textContent.trim());
-  assert.equal(label, `Step ${yt}`);
+  assert.equal(label, `Steps ${fv}, ${yt}`);
   const lists = await page.$$eval('.steps', (els) => els.map((e) => e.textContent.replace(/Steps? /, '').split(',').map(Number)));
   for (const l of lists) assert.deepEqual(l, [...l].sort((a, b) => a - b));
   await ctx.close();
@@ -109,7 +109,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 3, `pages: ${pages}`);
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 31 steps in the script table (the first-timer rewrite doubled them)
   await ctx.close();
 });
 

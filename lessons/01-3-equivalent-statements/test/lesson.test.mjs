@@ -85,12 +85,14 @@ async function answer(page, id, which) {
 }
 const GUESS = Object.keys(ACT);
 
-test('the lesson is named by its title only, and has the quote then fourteen beats', async () => {
+test('the lesson is named by its title only, and has the quote then thirty beats', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   assert.equal(await page.title(), 'Equivalent Statements');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Equivalent Statements');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.deepEqual(ids, ['quote', 'tea-party', 'same-guess', 'dormouse', 'converse-guess', 'two-pictures', 'outside', 'contrapositive', 'inverse', 'four', 'confess', 'atlantis', 'your-turn', 'resolve', 'teaser']);
+  assert.deepEqual(ids, ['quote', 'tea-party', 'talk', 'same-guess', 'dormouse-says', 'dormouse', 'swap', 'converse', 'lamps', 'converse-guess', 'you-now',
+    'two-pictures', 'outside', 'deny', 'contrapositive', 'equivalent', 'inverse', 'inverse-fits', 'letters', 'four', 'confess', 'not-promised',
+    'recipes', 'atlantis-intro', 'atlantis', 'fever', 'your-turn', 'resolve', 'alice-pair', 'takeaway', 'teaser']);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -191,6 +193,19 @@ const rows = (page) => page.evaluate(() => {
 });
 const reach = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(900); };
 
+test('tea party: the four guests are named before anyone speaks', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await reach(page, 'tea-party');
+  await page.waitForTimeout(2500);
+  const l = await labels(page);
+  for (const s of ['Hatter', 'March Hare', 'Dormouse', 'Alice']) assert.ok(l.includes(s), s);
+  assert.ok(!l.some((t) => t.includes('I see what I eat')), 'no one speaks yet');
+  await reach(page, 'talk');
+  await page.waitForTimeout(2500);
+  assert.ok((await labels(page)).some((t) => t.includes('I see what I eat')), 'the Hatter speaks in the next step');
+  await ctx.close();
+});
+
 test('tea party: the Hatter\'s pair is the question, and the answer shows a teapot', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'same-guess', 'right');
@@ -200,26 +215,37 @@ test('tea party: the Hatter\'s pair is the question, and the answer shows a teap
   await r.ctx.close();
 });
 
-test('dormouse: the pair becomes if-thens that trade halves, and the second is called the converse', async () => {
+test('dormouse: the pair is shown, becomes if-thens that trade halves, and only then is the second called the converse', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await reach(page, 'dormouse-says');
+  let l = (await rows(page)).join(' | ');
+  assert.match(l, /I breathe when I sleep\./);
+  assert.match(l, /I sleep when I breathe\./);
   await reach(page, 'dormouse');
-  const l = (await rows(page)).join(' | ');
+  await page.waitForTimeout(1500);
+  l = (await rows(page)).join(' | ');
   assert.match(l, /If I sleep, then I breathe\./);
   assert.match(l, /If I breathe, then I sleep\./);
-  assert.match(l, /converse/);
+  assert.doesNotMatch(l, /converse/, 'not named before the swap is shown');
+  await reach(page, 'converse');
+  assert.match((await rows(page)).join(' | '), /converse/);
   await ctx.close();
 });
 
-test('converse: it is false, the lamp turns grey, and a right and a wrong pick both get the same explanation', async () => {
+test('converse: it is false, the lamp turns gray, and a right and a wrong pick both get the same explanation', async () => {
   for (const which of ['right', 'wrong']) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');
     await answer(page, 'converse-guess', which);
     assert.match(await text(page, '#caption'), /^False\. You’re breathing right now, and you’re awake\./);
     const l = await labels(page);
     assert.ok(l.includes('false'), 'the converse lamp reads false');
-    assert.ok(l.includes('you, now'));
     await ctx.close();
   }
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await reach(page, 'you-now');
+  await page.waitForTimeout(1500);
+  assert.ok((await labels(page)).includes('you, now'), 'the next step draws you in the diagram');
+  await ctx.close();
 });
 
 test('colors: "I sleep" is teal and "I breathe" gold in the sentences', async () => {
@@ -240,10 +266,15 @@ test('outside: a non-breather is outside both circles; a wrong tap is corrected'
   await w.ctx.close();
 });
 
-test('contrapositive and inverse: swap and deny, deny only', async () => {
+test('contrapositive and inverse: deny is defined first; swap and deny, deny only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await reach(page, 'deny');
+  await page.waitForTimeout(1500);
+  assert.match((await rows(page)).join(' | '), /I do not sleep/);
+  assert.match(await text(page, '#caption'), /deny/);
   await reach(page, 'contrapositive');
   assert.match((await rows(page)).join(' | '), /If I do not breathe, then I do not sleep\./);
+  await reach(page, 'equivalent');
   assert.match((await rows(page)).join(' | '), /logically equivalent/);
   await reach(page, 'inverse');
   const l = (await rows(page)).join(' | ');
@@ -299,13 +330,30 @@ test('your turn: the tempting inverse gets its own explanation and a cross; the 
   await r.ctx.close();
 });
 
-test('resolve: the two pairs are rewritten as converses', async () => {
+test('resolve: the two pairs are rewritten as converses, the Hatter\'s first', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await reach(page, 'resolve');
+  await page.waitForTimeout(3000);
+  const h = (await rows(page)).join(' | ');
+  for (const s of ['If I eat it, I see it.', 'If I see it, I eat it.']) assert.ok(h.includes(s), s);
+  assert.equal((h.match(/converse/g) || []).length, 1);
+  await reach(page, 'alice-pair');
   await page.waitForTimeout(3000);
   const l = (await rows(page)).join(' | ');
   for (const s of ['If I eat it, I see it.', 'If I see it, I eat it.', 'If I say it, I mean it.', 'If I mean it, I say it.']) assert.ok(l.includes(s), s);
   assert.equal((l.match(/converse/g) || []).length, 2);
+  await ctx.close();
+});
+
+test('takeaway: a step before the teaser lists what to keep', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.length - 2, 'the takeaway comes just before the teaser');
+  await reach(page, 'takeaway');
+  await page.waitForTimeout(4000);
+  const l = (await rows(page)).join(' | ');
+  for (const s of ['converse', 'inverse', 'contrapositive', 'logically equivalent']) assert.ok(l.toLowerCase().includes(s), s);
+  assert.match(await text(page, '#caption'), /^What to keep/);
   await ctx.close();
 });
 
