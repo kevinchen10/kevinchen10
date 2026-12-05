@@ -92,7 +92,7 @@
 
   // ---------------------------------------------------------------- the cool-down machine
   // Seven stations in the order the events happen. On a wide stage they stand in one row; on a narrow one in two rows (the second runs right to left).
-  const NAMES = ['barrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
+  const NAMES = ['wheelbarrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
   function machine(ctx) {
     const n = ctx.narrow, ui = ctx.uiScale;
     const SP = n ? 3.5 : 3.7, h = n ? 2.3 : 2.5;
@@ -151,29 +151,33 @@
     M.addAll = (scene) => { for (const m of M.all) scene.add(m); };
     // a small white tick above each station
     M.ticks = () => pos.map((p, k) => Text('✓', { at: [p[0], p[1] + h * 0.56 + 0.3], size: n ? 16 : 20, color: K.text, z: 31 }));
-    // the whole run, part by part, each part flashing as it acts
+    // the whole run, part by part, each part flashing as it acts. o.part: 1 = the push up to the bear eating the doll,
+    // 2 = the string, the birds, the fan and the breeze; no part = the whole run
     M.run = async (ctx2, o = {}) => {
       const play = (...a) => ctx2.play(...a);
       const pulse = (k) => ShowPassingFlash(M.conns[k], { color: K.text, runTime: 0.7 });
-      const mid = (k) => at(k, [50, 50]);
-      await play(Shift(M.barrow, [h * 0.14, 0], { runTime: 0.8 }), Indicate(M.man, { scale: 1.1, runTime: 0.8 }));
-      await play(pulse(0));
-      await play(Rotate(M.wheel, -360, at(1, [66, 62]), { runTime: 1.3 }));
-      await play(pulse(1));
-      await play(Indicate(M.bear, { scale: 1.12, runTime: 0.8 }));
-      await play(Shift(M.doll, [-h * 0.42, h * 0.14], { runTime: 0.8 }));
-      await play(FadeOut(M.doll, { runTime: 0.4 }), pulse(2));
-      await play(FadeIn(M.balloon, { runTime: 0.5, to: 1 }), FadeIn(M.balloonText, { runTime: 0.6, to: 1 }));
-      await play(pulse(3));
-      await play(Rotate(M.lovehead, -22, at(4, [62, 52]), { runTime: 0.35 }));
-      await play(Rotate(M.lovehead, 22, at(4, [62, 52]), { runTime: 0.35 }));
-      await play(Rotate(M.lovehead, -22, at(4, [62, 52]), { runTime: 0.35 }));
-      await play(Rotate(M.lovehead, 22, at(4, [62, 52]), { runTime: 0.35 }));
-      await play(pulse(4));
-      await play(Rotate(M.blades, -540, at(5, [40, 50]), { runTime: 1.4 }));
-      await play(pulse(5));
-      await play(Create(M.breeze, { runTime: 1.0, lagRatio: 0.3 }), Indicate(M.face, { scale: 1.06, runTime: 0.9 }));
-      void mid; void o;
+      const nod = (deg) => () => play(Rotate(M.lovehead, deg, at(4, [62, 52]), { runTime: 0.35 }));
+      const one = [
+        () => play(Shift(M.barrow, [h * 0.14, 0], { runTime: 0.8 }), Indicate(M.man, { scale: 1.1, runTime: 0.8 })),
+        () => play(pulse(0)),
+        () => play(Rotate(M.wheel, -360, at(1, [66, 62]), { runTime: 1.3 })),
+        () => play(pulse(1)),
+        () => play(Indicate(M.bear, { scale: 1.12, runTime: 0.8 })),
+        () => play(Shift(M.doll, [-h * 0.42, h * 0.14], { runTime: 0.8 })),
+        () => play(FadeOut(M.doll, { runTime: 0.4 })),
+      ];
+      const two = [
+        () => play(pulse(2)),
+        () => play(FadeIn(M.balloon, { runTime: 0.5, to: 1 }), FadeIn(M.balloonText, { runTime: 0.6, to: 1 })),
+        () => play(pulse(3)),
+        nod(-22), nod(22), nod(-22), nod(22),
+        () => play(pulse(4)),
+        () => play(Rotate(M.blades, -540, at(5, [40, 50]), { runTime: 1.4 })),
+        () => play(pulse(5)),
+        () => play(Create(M.breeze, { runTime: 1.0, lagRatio: 0.3 }), Indicate(M.face, { scale: 1.06, runTime: 0.9 })),
+      ];
+      const steps = o.part === 1 ? one : o.part === 2 ? two : [...one, ...two];
+      for (const s of steps) await s();
     };
     M.hideBalloon();
     M.breeze.forEach((m) => { m.partial = [0, 0]; });
