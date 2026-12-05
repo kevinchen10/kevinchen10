@@ -5,13 +5,13 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['between-guess', 'no-between', 'detour', 'other-way', 'proof', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'upside-down', 'between-guess', 'no-between', 'detour', 'ruler-abc', 'other-way', 'sum', 'proof', 'confess', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'theorem', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
 
 // ---- the numbers of this lesson
 
 test('the map: six cities are named, and the first guess is a tap on a city', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'upside-down'));
+  await goTo(page, await idx(page, 'cities'));
   await settle(page);
   await page.waitForTimeout(800);
   const t = await stageText(page);
@@ -56,11 +56,18 @@ test('detour: 923 direct, 417 and 516 by way of Las Vegas, 933 against 923; then
   const b = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(b.page, 'detour', 'wrong', 6000);
   assert.match(await text(b.page, '#caption'), /^Only about 10: 417 \+ 516 = 933 against 923/);
-  assert.match(await text(b.page, '#caption'), /Minneapolis, off it, costs 369/);
+  assert.match(await text(b.page, '#caption'), /Las Vegas sits almost on the straight path/);
+  assert.ok(norm(await stageText(b.page)).includes('417+516=933'), 'the first trip sum');
+  // the second trip comes in its own step
+  await goTo(b.page, await idx(b.page, 'detour-far'));
+  await settle(b.page);
+  await b.page.waitForFunction(() => /369/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   const t = norm(await stageText(b.page));
   assert.ok(t.includes('466+698=1,164'), 'the second trip sum');
   assert.ok(t.includes('795'), 'the direct distance of the second trip');
   assert.ok(t.includes('(+369)'), 'the extra of the second trip');
+  assert.match(await text(b.page, '#caption'), /Minneapolis, far off that path, adds 369/);
+  assert.equal(await b.page.evaluate(() => document.querySelectorAll('[data-opt]').length), 0, 'the answer boxes are gone');
   await b.ctx.close();
   const a = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(a.page, 'detour', 'right', 2500);
@@ -68,19 +75,44 @@ test('detour: 923 direct, 417 and 516 by way of Las Vegas, 933 against 923; then
   await a.ctx.close();
 });
 
-test('ruler-abc: A, B, C read 4, 5, 7; 4 < 5 < 7 and the definition are written', async () => {
+test('ruler-abc to definition: A, B, C read 4, 5, 7; then 4 < 5 < 7, the letters, A-B-C and the definition, one per step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // the points come first, on a bare line, before the ruler gives them numbers
+  await goTo(page, await idx(page, 'abc-line'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  const t0 = norm(await stageText(page));
+  assert.ok(/A/.test(t0) && /B/.test(t0) && /C/.test(t0), 'A, B and C are on screen');
+  assert.doesNotMatch(t0, /[0-9]/, 'no numbers before the ruler');
   await goTo(page, await idx(page, 'ruler-abc'));
   await settle(page);
-  await page.waitForFunction(() => /iff/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
   const teal = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => getComputedStyle(e).color === 'rgb(92, 208, 179)').map((e) => e.textContent.trim()));
   for (const s of ['4', '5', '7']) assert.ok(teal.includes(s), `${s} glows teal`);
+  assert.match(await text(page, '#caption'), /coordinate/);
+  await goTo(page, await idx(page, 'less-than'));
+  await settle(page);
+  await page.waitForFunction(() => /4\s*<\s*5\s*<\s*7/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  assert.match(await text(page, '#caption'), /^The sign < means “is less than”/);
+  await goTo(page, await idx(page, 'letters'));
+  await settle(page);
+  await page.waitForFunction(() => /a\s*=\s*7/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  await goTo(page, await idx(page, 'dash'));
+  await settle(page);
+  await page.waitForFunction(() => /A-B-C/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 30000 });
+  assert.match(await text(page, '#caption'), /^Shorthand/);
+  await goTo(page, await idx(page, 'definition'));
+  await settle(page);
+  await page.waitForFunction(() => /iff/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  await page.waitForTimeout(800);
   const t = norm(await stageText(page));
   assert.match(t, /4<5<7/);
+  assert.match(t, /7>6>4/);
   assert.match(t, /A-B-C/);
   assert.match(t, /iff/);
   assert.match(t, /a<b<c/);
   assert.match(t, /a>b>c/);
+  assert.match(await text(page, '#caption'), /if and only if/);
   await ctx.close();
 });
 
@@ -98,19 +130,25 @@ test('other-way: the flipped ruler reads 7, 6, 4 and 7 > 6 > 4 is written under 
   await b.ctx.close();
 });
 
-test('sum: AB = 1, BC = 2, AC = 3 and AB + BC = AC, with the theorem named', async () => {
+test('sum: AB = 1, BC = 2, AC = 3 and AB + BC = AC, then the theorem named in its own step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'sum'));
   await settle(page);
-  await page.waitForFunction(() => /Betweenness of Points Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
+  await page.waitForFunction(() => /1\s*\+\s*2\s*=\s*3/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
+  await page.waitForTimeout(1500);
   const t = norm(await stageText(page));
   assert.match(t, /AB\+BC=AC/);
   assert.match(t, /1\+2=3/);
-  assert.match(t, /IfA-B-C,thenAB\+BC=AC/);
+  assert.doesNotMatch(t, /Theorem/, 'the theorem is named only in the next step');
   const gold = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => getComputedStyle(e).color === 'rgb(240, 172, 95)').map((e) => e.textContent.trim()));
   const pink = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => getComputedStyle(e).color === 'rgb(238, 143, 198)').map((e) => e.textContent.trim()));
   assert.ok(gold.includes('1') && gold.includes('2'), 'the two parts are gold');
   assert.ok(pink.includes('3'), 'the whole is pink');
+  await goTo(page, await idx(page, 'theorem'));
+  await settle(page);
+  await page.waitForFunction(() => /Betweenness of Points Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
+  assert.match(norm(await stageText(page)), /IfA-B-C,thenAB\+BC=AC/);
+  assert.match(await text(page, '#caption'), /A theorem is a statement we prove/);
   await ctx.close();
 });
 
@@ -135,9 +173,28 @@ test('proof: five rows, the last reason blank until the guess, then filled with 
   await b.ctx.close();
 });
 
+test('the proof is written one step per screen before the guess', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const rowsAt = async (id) => {
+    await goTo(page, await idx(page, id));
+    await settle(page);
+    await page.waitForTimeout(1200);
+    return page.evaluate(() => [...new Set([...document.querySelectorAll('[data-row]')].filter((e) => e.textContent.trim()).map((e) => e.getAttribute('data-row')))]);
+  };
+  assert.deepEqual(await rowsAt('proof-plan'), ['s1']);
+  assert.deepEqual(await rowsAt('proof-step2'), ['s1', 's2']);
+  assert.deepEqual(await rowsAt('proof-step3'), ['s1', 's2', 's3']);
+  assert.deepEqual(await rowsAt('proof-step4'), ['s1', 's2', 's3', 's4']);
+  assert.match(await text(page, '#caption'), /^Step 4/);
+  await ctx.close();
+});
+
 test('confess: the same proof for a > b > c, AB = a − b and BC = b − c', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'confess'));
+  await settle(page);
+  assert.match(await text(page, '#caption'), /^I have to confess/);
+  await goTo(page, await idx(page, 'confess-why'));
   await settle(page);
   await page.waitForFunction(() => /AC=.a.c.=a.c/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 40000 });
   await page.waitForTimeout(1500);
@@ -147,7 +204,6 @@ test('confess: the same proof for a > b > c, AB = a − b and BC = b − c', asy
   assert.match(t, /a<b<cora>b>c/);
   assert.match(t, /AB\+BC=\(a−b\)\+\(b−c\)=a−c/);
   assert.match(t, /AC=\|a−c\|=a−c/);
-  assert.match(await text(page, '#caption'), /^I have to confess/);
   await ctx.close();
 });
 
@@ -165,15 +221,18 @@ test('your turn: Y, P, A at 1, 7, 3; the tempting P is told it is only listed in
   const wrong = await text(w.page, '#caption');
   assert.match(wrong, /^P is listed in the middle, but its coordinate isn’t\./);
   assert.match(wrong, /1 < 3 < 7/);
-  assert.match(wrong, /YA \+ AP = 2 \+ 4 = 6 = YP/);
-  const t = norm(await stageText(w.page));
-  assert.match(t, /1<3<7/);
-  assert.match(t, /YA\+AP=YP/);
-  assert.match(t, /2\+4=6/);
+  assert.match(norm(await stageText(w.page)), /1<3<7/);
   // a red cross marks the wrong pick on this beat only
   assert.ok(await w.page.evaluate(() => !!document.querySelector('svg [stroke="#fc6255"], svg path[stroke="#fc6255"]')), 'a red cross beside the wrong pick');
+  // the theorem's equation comes in the next step
+  await goTo(w.page, await idx(w.page, 'your-sum'));
+  await settle(w.page);
+  await w.page.waitForFunction(() => /2\s*\+\s*4\s*=\s*6/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
+  const t = norm(await stageText(w.page));
+  assert.match(t, /YA\+AP=YP/);
+  assert.match(t, /2\+4=6/);
   await w.ctx.close();
-  for (const [kind, re] of [['other', /^Y is at 1, the smallest\. A is in the middle/], ['right', /^A: 1 < 3 < 7\. The theorem checks out too/]]) {
+  for (const [kind, re] of [['other', /^Y is at 1, the smallest\. A is in the middle/], ['right', /^A: 1 < 3 < 7, so A’s coordinate lies between/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await guessAndReveal(b.page, 'your-turn', kind, 600);
     assert.match(await text(b.page, '#caption'), re, kind);
@@ -196,7 +255,24 @@ test('resolve: back to the map, 417 + 516 ≠ 923, and the zoom shows Las Vegas 
   const t = norm(await stageText(page));
   assert.match(t, /417\+516=933.{1,2}923/);
   assert.match(t, /LasVegas/);
-  assert.match(await text(page, '#caption'), /^Back to the map\. 417 \+ 516 = 933, not 923/);
+  assert.match(await text(page, '#caption'), /^Back to the map\. If Las Vegas were exactly between, the theorem says 417 \+ 516 would be 923/);
+  await ctx.close();
+});
+
+test('a takeaway step lists the rule, the definition and the theorem on screen, just before the teaser', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes right before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForFunction(() => /Betweenness of Points Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
+  await page.waitForTimeout(1500);
+  const t = await stageText(page);
+  for (const s of ['collinear', 'Definition of betweenness', 'Betweenness of Points Theorem']) assert.ok(t.includes(s), `lacks ${s}`);
+  const n = norm(t);
+  assert.match(n, /A-B-Ciffa<b<cora>b>c/);
+  assert.match(n, /IfA-B-C,thenAB\+BC=AC/);
+  assert.match(await text(page, '#caption'), /^Three things to keep/);
   await ctx.close();
 });
 
