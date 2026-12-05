@@ -1,6 +1,8 @@
-// "Betweenness of Rays": the opening quote, then 12 beats. Every beat carries its own guide {learn, teach, ask, answer};
-// the teacher's guide is built from them. S holds what later beats reuse; the first real beat (zones) resets it, so
-// replaying the beats up to any step always rebuilds the same picture.
+// "Betweenness of Rays": the opening quote, then 33 beats, written for someone meeting the topic for the first time:
+// every object is shown before it is named or asked about, one idea per caption, and a takeaway before the teaser.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// S holds what later beats reuse; the first real beat (zones) resets it, so replaying the beats up to any step always
+// rebuilds the same picture.
 // Colors: ray coordinates teal, the two smaller angles gold, the whole angle pink, the date line periwinkle;
 // the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -70,7 +72,7 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     return M(tex, box.at(k), Object.assign({ size: px }, o));
   };
 
-  // ================================================================== the time zones (hook, `hard`, `resolve`)
+  // ================================================================== the time zones (hook, `hard`, `resolve` and after)
   const hh = (h) => ZN.hourHeading(h);
   // where the labels start; the rays stop 0.2 short of it (a phone is narrow, so its zones are a little smaller)
   let RIM = 5.4;
@@ -93,6 +95,7 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     z.dl = AN.fan(ctx.scene, { at: PL, len: LEN, z: 12, rays: [{ id: 'dl', deg: dlDeg, color: K.date, width: 3.5 }] });
     z.rays = AN.fan(ctx.scene, { at: PL, len: LEN, z: 6, rays: Array.from({ length: 24 }, (_, i) => ({ id: 'h' + i, deg: hh(i), color: K.muted, width: 1.5, arrow: false })) });
     z.disk = Poly(FIG.circle(PL, 2.4, 96), { closed: true, stroke: K.text, width: 2, z: 3 });
+    z.pole = new Dot(PL, { r: 4.5, style: { fill: K.text, stroke: 'none' }, z: 14 }); // the North Pole
     z.land = FIG.land().map((base) => {
       const m = Poly(base, { closed: true, stroke: K.muted, width: 1.5, z: 4 });
       m.addUpdater(() => { m.pts = base.map((p) => FIG.rot(p, z.dl.ray('dl').deg() - 210)); });
@@ -125,31 +128,74 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
   const lit = (z, ids, on) => AnimGroup(ids.map((id) => Transform(z.rays.ray(id).mobs, { stroke: on ? K.text : K.muted, width: on ? 3 : 1.5 }, { runTime: 0.6 })));
   const arcPts = (r, a, sweep) => { const n = Math.max(4, Math.ceil(Math.abs(sweep) / 3)); return Array.from({ length: n + 1 }, (_, i) => AN.polar(PL, r, a + sweep * i / n)); };
 
-  // ================================================================== 2 zones
+
+  // ================================================================== zones: the Earth from above the pole
   beat('zones', {
-    learn: 'The Earth from above the North Pole. 24 fixed rays mark the time zones; the date line’s ray turns with the Earth.',
-    teach: 'Time zones from above the North Pole.',
-    ask: 'Which rays stay fixed, and which ray moves?',
-    answer: 'The 24 time-zone rays stay fixed (they keep facing the same way toward the sun); the date line’s ray turns with the Earth, once a day.',
+    learn: 'Picture the Earth from high above the North Pole: the dot at the center. The Earth turns around the pole once a day.',
+    teach: 'The Earth seen from above the North Pole.',
+    ask: 'Where is the North Pole in this picture, and how often does the Earth turn around it?',
+    answer: 'At the center, the dot. The Earth turns around it once a day, counterclockwise as seen from above.',
   }, async (ctx) => {
     reset();
     ctx.say();
     const z = (S.z = zoneArt(ctx, 330, ['mid', 'a6', 'noon', 'p6']));
     zoneCamNow(ctx, null);
-    await ctx.play(AnimGroup([Create(z.disk, { runTime: 1.2 }), LaggedStart(z.land.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.3 })]));
+    await ctx.play(AnimGroup([Create(z.disk, { runTime: 1.2 }), LaggedStart(z.land.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.3 }), FadeIn(z.pole, { runTime: 0.8 })]));
+    // the Earth turns (the date line's ray is not drawn yet; the coastlines follow it)
+    await ctx.play(z.dl.turn('dl', 90, { by: 120, runTime: 2.4 }));
+    z.dl.set('dl', 90);
+  });
+
+  // ================================================================== time-zones
+  beat('time-zones', {
+    learn: 'A day has 24 hours, so the world is split into 24 *time zones*, one for each hour. A gray ray from the pole marks each zone.',
+    teach: '24 time zones, one gray ray each.',
+    ask: 'Why are there 24 time zones?',
+    answer: 'One for each hour of the day: the Earth turns once in 24 hours, and each zone takes its turn facing the sun.',
+  }, async (ctx) => {
+    ctx.say();
+    const z = S.z;
     await ctx.play(z.rays.show({ lag: 0.06 }));
     await ctx.play(LaggedStart(Object.values(z.labs).map((l) => Write(l, { runTime: 0.7 })), { lagRatio: 0.3 }));
+  });
+
+  // ================================================================== date-line
+  beat('date-line', {
+    learn: 'The gray rays never move: noon always faces the sun. The *date line*, where the calendar day changes, turns with the Earth.',
+    teach: 'The date line turns with the Earth.',
+    ask: 'Which rays stay fixed, and which ray moves?',
+    answer: 'The 24 time-zone rays stay fixed (noon always faces the sun); the date line’s ray turns with the Earth, once a day. Here it stops at 8 a.m.',
+  }, async (ctx) => {
+    ctx.say();
+    const z = S.z;
     await ctx.play(LaggedStart(z.sun.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.08 }));
     await ctx.play(AnimGroup([z.dl.show({ lag: 0 }), Write(z.dlLab, { runTime: 0.8 })]));
     await ctx.wait(0.3);
-    await ctx.play(z.dl.turn('dl', 210, { by: 240, runTime: 3.2 }));
+    await ctx.play(z.dl.turn('dl', 210, { by: 120, runTime: 2.6 }));
     z.dl.set('dl', 210);
   });
 
-  // ================================================================== 3 hard
+  // ================================================================== easy: 5 a.m. and noon
+  beat('easy', {
+    learn: 'Take the rays for 5 a.m. and noon. The white arc from one to the other passes the date line’s ray: it is between them.',
+    teach: 'Date line between 5 a.m. and noon.',
+    ask: 'Is the date line’s ray between the 5 a.m. and noon rays? How can you tell?',
+    answer: 'Yes: going the short way round from 5 a.m. to noon, you pass the date line.',
+  }, async (ctx) => {
+    ctx.say();
+    const z = S.z;
+    const size = ctx.narrow ? 13 : 15;
+    z.labs.a5 = rimLabel(ctx, '\\text{5 a.m.}', hh(5), K.text, size);
+    S.easy = AN.arc(ctx.scene, PL, pointAt(hh(5)), pointAt(hh(12)), { dir: 'ccw', rpx: Math.round(0.7 * (RIM - 0.2) * ctx.scene.cam.s / ctx.uiScale), color: K.text, width: 2.5 });
+    await ctx.play(AnimGroup([Write(z.labs.a5, { runTime: 0.7 }), lit(z, ['h5', 'h12'], true)]));
+    await ctx.play(S.easy.show({ runTime: 1 }));
+    await ctx.play(Indicate(z.dl.ray('dl').mobs, { scale: 1.2, runTime: 0.9 }));
+  });
+
+  // ================================================================== hard: 3 p.m. and 10 p.m. (held until resolve)
   beat('hard', {
-    learn: 'The date line is clearly between the 5 a.m. and noon rays. Is it between the 3 p.m. and 10 p.m. rays? Tap your answer.',
-    teach: 'Tap: is it between 3 p.m. and 10 p.m.?',
+    learn: 'Now the rays for 3 p.m. and 10 p.m. Is the date line’s ray between these two? Tap Yes or No below, then the arrow.',
+    teach: 'Tap Yes or No below, then the arrow.',
     ask: 'Is the date line’s ray between the 3 p.m. and 10 p.m. rays?',
     answer: 'Hold the answer; the lesson returns to it once “between” is defined.',
   }, async (ctx) => {
@@ -158,20 +204,14 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
     const ins = w.inset();
     const size = ctx.narrow ? 13 : 15;
-    z.labs.a5 = rimLabel(ctx, '\\text{5 a.m.}', hh(5), K.text, size);
     z.labs.p3 = rimLabel(ctx, '\\text{3 p.m.}', hh(15), K.text, size);
     z.labs.p10 = rimLabel(ctx, '\\text{10 p.m.}', hh(22), K.text, size);
+    await ctx.play(AnimGroup([S.easy.hide(), lit(z, ['h5', 'h12'], false), FadeOut(z.labs.a5, { runTime: 0.5 })]));
     await ctx.play(zoneCam(ctx, ins, { runTime: 1 }));
-    // the easy pair: the date line sits plainly inside the arc from 5 a.m. to noon
-    const easy = AN.arc(ctx.scene, PL, pointAt(hh(5)), pointAt(hh(12)), { dir: 'ccw', rpx: Math.round(0.7 * (RIM - 0.2) * ctx.scene.cam.s / ctx.uiScale), color: K.text, width: 2.5 });
-    await ctx.play(AnimGroup([Write(z.labs.a5, { runTime: 0.7 }), lit(z, ['h5', 'h12'], true)]));
-    await ctx.play(easy.show({ runTime: 1 }));
-    await ctx.wait(0.9);
-    await ctx.play(AnimGroup([easy.hide(), lit(z, ['h5', 'h12'], false), FadeOut(z.labs.a5, { runTime: 0.5 })]));
     await ctx.play(AnimGroup([Write(z.labs.p3, { runTime: 0.7 }), Write(z.labs.p10, { runTime: 0.7 }), lit(z, ['h15', 'h22'], true)]));
     await ctx.play(w.show());
     S.hard = await ctx.ask(w, { default: 'no' });
-    ctx.say('Round one way, the date line is outside; round the other way, inside. Which counts? We need a definition.', 'Two ways round.');
+    ctx.say('Round one way the date line is outside; round the other way, inside. Which counts? “Between” needs a definition.', 'Two ways round.');
     await ctx.play(w.hide());
     S.opts = null;
     const lenPx = (RIM - 0.2) * ctx.scene.cam.s / ctx.uiScale;
@@ -226,62 +266,120 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   const pinkC = (c1, c2) => cArc(c1, c2, { color: K.whole, rpx: radii().pink, label: '' });
   const MARKER = (label) => ({ range: [0, 180], snap: 5, start: 150, id: 'x', label });
 
-  // ================================================================== 4 inside
-  beat('inside', {
-    learn: 'Rays ER and ED sit at 20 and 90. Drag ray EX to a place where you’d say it’s between them.',
-    teach: 'Drag ray EX between ER and ED.',
-    ask: 'Where can ray EX be if it is between ER (20) and ED (90)?',
-    answer: 'Anywhere with coordinate x such that 20 < x < 90.',
+  // ================================================================== er-ed: the simplest case, two rays on a protractor
+  beat('er-ed', {
+    learn: 'A simpler case first. A half protractor, as in the last lesson, centered at a point E. Ray ER crosses it at 20, and ray ED at 90.',
+    teach: 'Ray ER at 20, ray ED at 90.',
+    ask: 'What are the coordinates of rays ER and ED, and what is ∡RED?',
+    answer: 'ER has coordinate 20 and ED has 90, so ∡RED = 90 − 20 = 70° (Protractor Postulate).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const box = rowsBox(ctx, 1);
     protScene(ctx, 'E', [named('R', 20, 'R'), named('D', 90, 'D')], null);
     await protShow(ctx, ['R', 'D']);
+  });
+
+  // ================================================================== inside
+  beat('inside', {
+    learn: 'A third ray, EX, starts at E too. Where could it be, to sit between ER and ED? Tap or drag the gray ray, then the arrow.',
+    teach: 'Drag the gray ray between ER and ED.',
+    ask: 'Where can ray EX be if it is between ER (20) and ED (90)?',
+    answer: 'Anywhere with coordinate x such that 20 < x < 90.',
+  }, async (ctx) => {
+    ctx.say();
+    const box = (S.box = rowsBox(ctx, 1));
     const w = (S.marker = S.prot.marker(MARKER('Your guess for ray EX: tap or drag on the protractor')));
     const g = await ctx.ask(w, { default: 50 });
     const inside = g > 20 && g < 90;
     const mid = g <= 20 ? 'ER' : g >= 90 ? 'ED' : 'EX';
-    ctx.say(inside ? `Yes: its coordinate, ${fmt(g)}, is between 20 and 90. That’s what “between” will mean for rays: ${nb(`20 < ${fmt(g)} < 90`)}.`
-      : g === 20 || g === 90 ? `At ${fmt(g)} it lies right on ${g === 20 ? 'ER' : 'ED'}, not between. EX is between when ${nb('20 < x < 90')}.`
-        : `At ${fmt(g)} it’s outside: the three coordinates in order put ${mid} in the middle, not EX. EX is between when ${nb('20 < x < 90')}.`, 'Between, by coordinates.');
-    await ctx.play(w.reveal([20, 90], { open: true }));
     const order = [20, 90, g].sort((a, b) => a - b).map(fmt);
-    const eq = inside ? `${co('20<x<90')}` : `${co(order.join('<'))}`;
-    S.eq = dyn(rowAt(ctx, box, eq, 0));
+    ctx.say(inside ? `Yes: its coordinate, ${fmt(g)}, is between 20 and 90, so EX is between ER and ED. So is every ray in the blue wedge.`
+      : g === 20 || g === 90 ? `At ${fmt(g)} it lies right on ${g === 20 ? 'ER' : 'ED'}, not between them. EX is between anywhere in the blue wedge.`
+        : `At ${fmt(g)} it’s outside: in order, ${nb(order.join(' < '))} puts ${mid} in the middle, not EX. EX is between in the blue wedge.`, 'Between, by coordinates.');
+    await ctx.play(w.reveal([20, 90], { open: true }));
+    S.eq = dyn(rowAt(ctx, box, co(order.join('<')), 0));
     await ctx.play(AnimGroup([protCam(ctx, box.inset, { runTime: 1 }), Write(S.eq, { runTime: 1.2 })].filter(Boolean)));
     if (!inside && g !== 20 && g !== 90) await ctx.play(Indicate(S.fan.ray(g < 20 ? 'R' : 'D').mobs, { scale: 1.3, runTime: 0.9 }));
   });
 
-  // ================================================================== 5 definition
+  // ================================================================== x-coord: a letter for EX's coordinate
+  beat('x-coord', {
+    learn: `Name EX’s coordinate with the small letter x. EX is between when ${nb('20 < x < 90')}: x is more than 20 and less than 90.`,
+    teach: 'EX is between when 20 < x < 90.',
+    ask: 'Read 20 < x < 90 aloud. Which coordinates of EX does it allow?',
+    answer: '“x is more than 20 and less than 90”: every coordinate in the blue wedge, such as 21, 50 or 89.5, but not 20, 90 or anything outside.',
+  }, async (ctx) => {
+    ctx.say();
+    const next = dyn(rowAt(ctx, S.box, co('20<x<90'), 0));
+    await ctx.play(FadeOut(S.eq, { runTime: 0.5 }));
+    S.eq = next;
+    await ctx.play(Write(next, { runTime: 1.2 }));
+  });
+
+  // ================================================================== three-rays: any three rays in a half-turn
   const Wait0 = () => E.Wait(0.01);
   const DEF = { a: 0, b: 45, c: 105 }; // the half-turn from the 5 a.m. ray round to noon, as in the hook
-  beat('definition', {
-    learn: `Three rays in a half-turn, at a, b, c: OB is between OA and OC when ${nb('a < b < c')} or ${nb('a > b > c')}. We write OA‑OB‑OC.`,
-    teach: 'Betweenness of rays, defined.',
-    ask: 'Why does the definition allow a > b > c as well as a < b < c?',
-    answer: 'The protractor can be numbered either way round; with the numbering reversed, the middle ray still has the middle coordinate, with the inequalities reversed.',
+  beat('three-rays', {
+    learn: 'Now any three rays from a point O: OA, OB, OC. They lie in one *half-turn*, one side of a line, so one half protractor reads all three.',
+    teach: 'Three rays OA, OB, OC in one half-turn.',
+    ask: 'Why must the three rays lie in one half-turn?',
+    answer: 'Only then does one half protractor give all three of them coordinates to compare.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const box = rowsBox(ctx, 2);
-    protScene(ctx, 'O', [named('A', DEF.a, 'A'), named('B', DEF.b, 'B'), named('C', DEF.c, 'C')], null, { avoid: [180, 135, 75] });
+    const box = (S.box = rowsBox(ctx, 3));
+    protScene(ctx, 'O', [named('A', DEF.a, 'A'), named('B', DEF.b, 'B'), named('C', DEF.c, 'C')], box.inset, { avoid: [180, 135, 75] });
     await protShow(ctx, ['A', 'B', 'C']);
-    await ctx.play(protCam(ctx, box.inset, { runTime: 1 }) || Wait0());
+  });
+
+  // ================================================================== abc: the letters a, b, c
+  const abcRow = (tail) => `a=${co('0')},\\ b=${co('45')},\\ c=${co('105')}${tail || ''}`;
+  beat('abc', {
+    learn: `Name each coordinate by the small letter of its point: a for OA, b for OB, c for OC. Here ${nb('a = 0')}, ${nb('b = 45')}, ${nb('c = 105')}.`,
+    teach: 'Coordinates a, b, c: here 0, 45, 105.',
+    ask: 'What are a, b and c here?',
+    answer: 'a = 0 (ray OA), b = 45 (ray OB), c = 105 (ray OC).',
+  }, async (ctx) => {
+    ctx.say();
+    S.defNums = dyn(rowAt(ctx, S.box, abcRow(), 1, 20));
+    await ctx.play(Write(S.defNums, { runTime: 1.2 }));
+  });
+
+  // ================================================================== definition
+  beat('definition', {
+    learn: `Definition: OB is *between* OA and OC iff ${nb('a < b < c')} or ${nb('a > b > c')}. We write OA‑OB‑OC, as we wrote A‑B‑C for points.`,
+    teach: 'Betweenness of rays, defined.',
+    ask: 'State the definition of betweenness of rays.',
+    answer: 'If OA, OB, OC lie in a half-turn with coordinates a, b, c, then OB is between OA and OC (OA-OB-OC) iff a < b < c or a > b > c.',
+  }, async (ctx) => {
+    ctx.say();
+    const box = S.box;
     const def = dyn(rowAt(ctx, box, `\\mathit{OA}\\text{-}\\mathit{OB}\\text{-}\\mathit{OC}\\ \\text{ iff }\\ a<b<c\\ \\text{ or }\\ a>b>c`, 0, 20));
-    S.defNums = dyn(rowAt(ctx, box, `a=${co('0')},\\ b=${co('45')},\\ c=${co('105')}\\ \\Rightarrow\\ ${co('0<45<105')}`, 1, 20));
+    S.defIneq = dyn(rowAt(ctx, box, co('0<45<105'), 2, 20));
     await ctx.play(Write(def, { runTime: 2 }));
-    await ctx.play(Write(S.defNums, { runTime: 1.4 }));
-    await ctx.wait(0.8);
-    // the protractor turned the other way round: the same ray is still in the middle
-    const flipped = M(`a=${co('180')},\\ b=${co('135')},\\ c=${co('75')}\\ \\Rightarrow\\ ${co('180>135>75')}`, box.at(1), { size: fitTex(`a=${co('180')},\\ b=${co('135')},\\ c=${co('75')}\\ \\Rightarrow\\ ${co('180>135>75')}`, ctx, ctx.narrow ? 18 : 20, box.width - 8) });
-    S.defFlip = dyn(flipped);
-    await ctx.play(AnimGroup([S.prot.flip({ runTime: 1.6 }), FadeOut(S.defNums, { runTime: 0.8 })]));
-    await ctx.play(Write(flipped, { runTime: 1.2 }));
+    await ctx.play(Write(S.defIneq, { runTime: 1.2 }));
     await ctx.play(Indicate(S.fan.ray('B').mobs, { scale: 1.3, runTime: 0.9 }));
   });
 
-  // ================================================================== 6 sum
+  // ================================================================== flip: why "or a > b > c"
+  beat('flip', {
+    learn: `Why “or a > b > c”? A protractor can also count from the other end: ${nb('a = 180')}, ${nb('b = 135')}, ${nb('c = 75')}. OB is still the middle ray.`,
+    teach: 'Count from the other end: 180 > 135 > 75.',
+    ask: 'Why does the definition allow a > b > c as well as a < b < c?',
+    answer: 'The protractor can be numbered either way round; with the numbering reversed, the middle ray still has the middle coordinate, with the inequalities reversed.',
+  }, async (ctx) => {
+    ctx.say();
+    const box = S.box;
+    const nums = dyn(rowAt(ctx, box, `a=${co('180')},\\ b=${co('135')},\\ c=${co('75')}`, 1, 20));
+    const ineq = dyn(rowAt(ctx, box, co('180>135>75'), 2, 20));
+    await ctx.play(AnimGroup([S.prot.flip({ runTime: 1.6 }), FadeOut([S.defNums, S.defIneq], { runTime: 0.8 })]));
+    S.defNums = nums; S.defIneq = ineq;
+    await ctx.play(Write(nums, { runTime: 1 }));
+    await ctx.play(Write(ineq, { runTime: 1 }));
+    await ctx.play(Indicate(S.fan.ray('B').mobs, { scale: 1.3, runTime: 0.9 }));
+  });
+
+  // ================================================================== the three angles at E (angles, measures, sum)
   const SUM = { R: 20, D: 90 };
   // which of the three rays is between the others, the two smaller angles and the whole, for EX at x
   function sumShape(x) {
@@ -293,48 +391,70 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     const ang = (p) => Math.abs(rays[p[0]] - rays[p[1]]);
     return { mid, same, whole: [lo, hi], parts, p: ang(parts[0]), q: ang(parts[1]), r: ang([lo, hi]) };
   }
+  // the two maths rows for EX at x: the angles by name, then by number
+  function eqRow(x) {
+    const sh = sumShape(x), nm = (p) => `\\measuredangle ${p[0]}E${p[1]}`;
+    if (sh.same) return { sym: `\\mathit{EX}\\text{ lies along }\\mathit{${x === 20 ? 'ER' : 'ED'}}`, num: '\\text{no angle between them}' };
+    const sym = `${gd(nm(sh.parts[0]))}+${gd(nm(sh.parts[1]))}=${pk(nm(sh.whole))}`;
+    const num = `\\mathit{E${sh.mid}}\\text{ is between: }${gd(fmt(sh.p))}+${gd(fmt(sh.q))}=${pk(fmt(sh.r))}`;
+    return { sym, num };
+  }
+  // the arcs follow EX: gold for the two smaller angles, pink for the whole, and the rows follow too
+  function sumRestyle(x) {
+    const sh = sumShape(x);
+    const R = radii();
+    const key = (a, b) => [a, b].sort().join('');
+    // a smaller angle shows its measure (never a 0° one); the whole angle's measure is in the pink number of the row
+    const part = (m) => (m < 0.5 ? '' : `${fmt(Math.round(m))}^{\\circ}`);
+    for (const k of Object.keys(S.arcs)) S.arcs[k].set({ color: K.part, labelColor: K.part, rpx: R.gold, label: part });
+    S.arcs[key(sh.whole[0], sh.whole[1])].set({ color: K.whole, labelColor: K.whole, rpx: R.pink, label: '' });
+    const e = eqRow(x);
+    S.rowSym.setContent(e.sym); S.rowNum.setContent(e.num);
+  }
+  beat('angles', {
+    learn: 'Back to ER and ED, with ray EX at 50. EX splits the whole angle ∠RED, in pink, into two smaller gold angles: ∠REX and ∠XED.',
+    teach: 'EX splits angle RED into two gold angles.',
+    ask: 'Which three angles do the rays ER, EX and ED make?',
+    answer: '∠REX and ∠XED (the two smaller angles, side by side) and ∠RED (the whole angle).',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const box = (S.box = rowsBox(ctx, 3));
+    protScene(ctx, 'E', [named('R', SUM.R, 'R'), named('D', SUM.D, 'D'), named('X', 50, 'X', { color: K.text })], box.inset, { avoid: [35, 70, 130] });
+    S.arcs = { RX: goldArc('R', 'X'), DX: goldArc('X', 'D'), DR: pinkArc('R', 'D') };
+    const e0 = eqRow(50);
+    S.rowSym = dyn(rowAt(ctx, box, e0.sym, 0, 20));
+    S.rowNum = dyn(rowAt(ctx, box, e0.num, 1, 20));
+    await protShow(ctx, ['R', 'D', 'X']);
+    sumRestyle(50);
+    await ctx.play(LaggedStart([S.arcs.RX, S.arcs.DX].map((a) => a.show({ runTime: 0.7 })), { lagRatio: 0.3 }));
+    await ctx.play(S.arcs.DR.show({ runTime: 0.8 }));
+  });
+
+  beat('measures', {
+    learn: `Measure each by subtracting coordinates: ${nb('50 − 20 = 30')} and ${nb('90 − 50 = 40')}. Then ${nb('30 + 40 = 70')}, exactly ${nb('∡RED = 90 − 20')}.`,
+    teach: '30° + 40° = 70°: the parts make the whole.',
+    ask: 'Find ∡REX, ∡XED and ∡RED. What do you notice?',
+    answer: '∡REX = 50 − 20 = 30°, ∡XED = 90 − 50 = 40°, ∡RED = 90 − 20 = 70°, and 30 + 40 = 70.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Write(S.rowSym, { runTime: 1.2 }));
+    await ctx.play(Write(S.rowNum, { runTime: 1.2 }));
+  });
+
   beat('sum', {
-    learn: 'Drag ray EX to three different places, between ER and ED or outside them. Watch the three angles.',
-    teach: 'Drag ray EX to three places.',
+    learn: 'Is that luck? Drag the gray ring at the tip of ray EX to 3 new places, between ER and ED or outside them. Watch the numbers.',
+    teach: 'Drag the ring on ray EX to 3 new places.',
     ask: 'If EX is between ER and ED, what is true of the three angles?',
     answer: '∡REX + ∡XED = ∡RED. When EX is outside, ER or ED is in the middle: for x > 90, ∡RED + ∡DEX = ∡REX; for x < 20, ∡XER + ∡RED = ∡XED.',
   }, async (ctx) => {
     const st = ctx.store;
     st.places = st.places || [];
-    await wipe(ctx);
     ctx.say();
-    const box = rowsBox(ctx, 3), ins = merge(box.inset);
-    protScene(ctx, 'E', [named('R', SUM.R, 'R'), named('D', SUM.D, 'D'), named('X', st.at ?? 50, 'X', { color: K.text })], ins, { avoid: [35, 70, 130] });
-    S.ro = S.prot.readout(S.fan, ['R', 'D', 'X'], { color: K.coord });
-    const key = (a, b) => [a, b].sort().join('');
-    S.arcs = { RX: goldArc('R', 'X'), DX: goldArc('X', 'D'), DR: pinkArc('R', 'D') };
-    const arcOf = (a, b) => S.arcs[key(a, b)];
-    const eqRow = (x) => {
-      const sh = sumShape(x), nm = (p) => `\\measuredangle ${p[0]}E${p[1]}`;
-      if (sh.same) return { sym: `\\mathit{EX}\\text{ lies along }\\mathit{${x === 20 ? 'ER' : 'ED'}}`, num: '\\text{no angle between them}' };
-      const sym = `${gd(nm(sh.parts[0]))}+${gd(nm(sh.parts[1]))}=${pk(nm(sh.whole))}`;
-      const num = `\\mathit{E${sh.mid}}\\text{ is between: }${gd(fmt(sh.p))}+${gd(fmt(sh.q))}=${pk(fmt(sh.r))}`;
-      return { sym, num };
-    };
-    const restyle = (x) => {
-      const sh = sumShape(x);
-      const R = radii();
-      // a smaller angle shows its measure (never a 0° one); the whole angle's measure is in the pink number of the row
-      const part = (m) => (m < 0.5 ? '' : `${fmt(Math.round(m))}^{\\circ}`);
-      for (const k of Object.keys(S.arcs)) S.arcs[k].set({ color: K.part, labelColor: K.part, rpx: R.gold, label: part });
-      arcOf(sh.whole[0], sh.whole[1]).set({ color: K.whole, labelColor: K.whole, rpx: R.pink, label: '' });
-      // the arcs follow the rays by their own ids; the order of the pair only picks the side
-      const e = eqRow(x);
-      S.rowSym.setContent(e.sym); S.rowNum.setContent(e.num);
-    };
-    const e0 = eqRow(st.at ?? 50);
-    S.rowSym = dyn(rowAt(ctx, box, e0.sym, 0, 20));
-    S.rowNum = dyn(rowAt(ctx, box, e0.num, 1, 20));
+    const box = S.box;
+    if (st.at !== undefined) { S.fan.set('X', S.prot.heading(st.at)); sumRestyle(st.at); }
     S.count = dyn(T(`places ${Math.min(st.places.length, 3)} of 3`, box.at(2), { size: ctx.narrow ? 16 : 18, color: K.muted }));
-    await protShow(ctx, ['R', 'D', 'X']);
-    restyle(st.at ?? 50);
-    await ctx.play(LaggedStart(Object.values(S.arcs).map((a) => a.show({ runTime: 0.7 })), { lagRatio: 0.3 }));
-    await ctx.play(AnimGroup([Write(S.rowSym, { runTime: 1.2 }), Write(S.rowNum, { runTime: 1.2 }), FadeIn(S.count, { runTime: 0.6 })]));
+    await ctx.play(FadeIn(S.count, { runTime: 0.6 }));
     const tell = (x) => {
       const n = st.places.length, left = 3 - n, sh = sumShape(x);
       S.count.setContent(`places ${Math.min(n, 3)} of 3`);
@@ -355,12 +475,12 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
         ctx.poke();
       },
     });
-    drag.on((d) => { restyle(d.coord); ctx.scene.requestRender(); ctx.poke(); });
+    drag.on((d) => { sumRestyle(d.coord); ctx.scene.requestRender(); ctx.poke(); });
     if (ctx.rebuilding) { drag.lock(); return; }
     await ctx.explore({
       done: () => st.places.length >= 3,
       progress: () => st.places.length,
-      autoComplete: () => { for (const x of [35, 70, 130]) { S.fan.set('X', x); restyle(x); st.at = x; st.places.push(x); } tell(130); },
+      autoComplete: () => { for (const x of [35, 70, 130]) { S.fan.set('X', x); sumRestyle(x); st.at = x; st.places.push(x); } tell(130); },
     });
     drag.lock();
     // one press does it all: leaving the explore moves straight on to the next beat
@@ -368,7 +488,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   });
 
-  // ================================================================== 7 proof
+  // ================================================================== theorem: the pattern, for any three rays
   const THM_B = 124; // px under the baseline: the vertex name and, in the confession, the theorem
   const numSum = () => `${gd('45^{\\circ}')}+${gd('60^{\\circ}')}=${pk('105^{\\circ}')}`;
   const protArcs = () => {
@@ -376,21 +496,40 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     S.arcs = { AB: goldArc('A', 'B', { label: lab }), BC: goldArc('B', 'C', { label: lab }), AC: pinkArc('A', 'C') };
   };
   const AOB = '\\measuredangle AOB', BOC = '\\measuredangle BOC', AOC = '\\measuredangle AOC';
+  const THM = `${gd(AOB)}+${gd(BOC)}=${pk(AOC)}`;
+  beat('theorem', {
+    learn: 'It works for any three rays with OA‑OB‑OC: the two smaller angles add up to the whole. This is the *Betweenness of Rays Theorem*.',
+    teach: 'The Betweenness of Rays Theorem.',
+    ask: 'State the Betweenness of Rays Theorem.',
+    answer: 'If OA-OB-OC, then ∡AOB + ∡BOC = ∡AOC.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const box = (S.box = rowsBox(ctx, 3));
+    protScene(ctx, 'O', [named('A', DEF.a, 'A'), named('B', DEF.b, 'B'), named('C', DEF.c, 'C')], box.inset, { avoid: [180, 135, 75] });
+    await protShow(ctx, ['A', 'B', 'C']);
+    protArcs();
+    await ctx.play(LaggedStart([S.arcs.AB.show({ runTime: 0.7 }), S.arcs.BC.show({ runTime: 0.7 }), S.arcs.AC.show({ runTime: 0.7 })], { lagRatio: 0.3 }));
+    const rows = [`\\text{If }\\mathit{OA}\\text{-}\\mathit{OB}\\text{-}\\mathit{OC}\\text{, then}`, THM, numSum()].map((t, k) => dyn(rowAt(ctx, box, t, k, 20)));
+    await ctx.play(LaggedStart(rows.map((r) => Write(r, { runTime: 1 })), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== proof-intro, proof, proof-end
   const proofRows = (rev, narrow) => {
     const d = rev ? { ab: 'a-b', bc: 'b-c', ac: 'a-c' } : { ab: 'b-a', bc: 'c-b', ac: 'c-a' };
     return [
       { id: 's1', s: rev ? co('a>b>c') : co('a<b<c'), r: 'Definition of betweenness of rays' },
       { id: 's2', s: `\\begin{array}{l}${gd(AOB)}=${co(d.ab)}\\\\${gd(BOC)}=${co(d.bc)}\\\\${pk(AOC)}=${co(d.ac)}\\end{array}`, r: 'Protractor Postulate' },
       { id: 's3', s: narrow ? `\\begin{array}{l}${gd(AOB)}+${gd(BOC)}\\\\=(${co(d.ab)})+(${co(d.bc)})=${co(d.ac)}\\end{array}` : `${gd(AOB)}+${gd(BOC)}=(${co(d.ab)})+(${co(d.bc)})=${co(d.ac)}`, r: 'Addition' },
-      { id: 's4', s: `${gd(AOB)}+${gd(BOC)}=${pk(AOC)}`, r: 'Substitution' },
+      { id: 's4', s: THM, r: 'Substitution' },
     ];
   };
   const proofOpts = (ctx) => ({ size: ctx.narrow ? 14 : 16, width: ctx.narrow ? undefined : Math.min(ctx.size.w * 0.5, 560) });
-  beat('proof', {
-    learn: 'Why does it always work? Here’s the proof when a < b < c. Step 2 needs a reason. Which one? Tap it.',
-    teach: 'Tap the reason for step 2.',
-    ask: 'Which postulate gives ∡AOB = b − a? Finish the proof.',
-    answer: 'The Protractor Postulate. Then ∡AOB + ∡BOC = (b − a) + (c − b) = c − a = ∡AOC.',
+  beat('proof-intro', {
+    learn: `Three tries don’t show it always works; a proof does. Here is one for ${nb('a < b < c')}, each statement with its reason beside it.`,
+    teach: 'A proof for the case a < b < c.',
+    ask: 'Why is trying three places not enough?',
+    answer: 'Three places are three examples; the theorem claims it for every ray between. A proof covers them all at once.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -398,7 +537,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     const p = (S.proof = W.proof(ctx.scene, proofRows(false, ctx.narrow), proofOpts(ctx)));
     p.blank('s2', 'r');
     const ins = merge(p.inset(), w.inset());
-    // a phone has no room for a figure between the table and the boxes: the protractor comes in the next beat
+    // a phone has no room for a figure between the table and the boxes: the protractor comes in the confession
     if (!ctx.narrow) {
       protScene(ctx, 'O', [named('A', DEF.a, 'A'), named('B', DEF.b, 'B'), named('C', DEF.c, 'C')], ins, { ext: { b: 78 }, avoid: [180, 135, 75] });
       S.ro = S.prot.readout(S.fan, ['A', 'B', 'C'], { color: K.coord });
@@ -407,28 +546,46 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
       await ctx.play(S.ro.show());
     }
     await ctx.play(p.show({ from: 's1', upTo: 's4' }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'prot' });
-    ctx.say(g === 'prot' ? 'Yes: the Protractor Postulate says each measure is the difference of the rays’ coordinates.'
-      : g === 'ruler' ? 'Close, but these are angles, not distances. The Protractor Postulate says each measure is a difference of coordinates.'
-        : 'Nothing is substituted yet. The Protractor Postulate says each measure is a difference of coordinates.', 'The finished proof.');
-    await ctx.play(AnimGroup([w.reveal('prot'), p.fill('s2', 'r', 'Protractor Postulate')]));
-    if (ctx.narrow) {
-      await ctx.play(p.flash('s2'));
-      await ctx.play(p.flash('s3'));
-      return;
-    }
-    protArcs();
-    S.numLab = new Label(numSum(), { at: PL, dy: 58 * ctx.uiScale, size: 18, color: K.text, z: 30 });
-    await ctx.play(AnimGroup([p.flash('s2'), S.arcs.AB.show({ runTime: 0.8 })]));
-    await ctx.play(S.arcs.BC.show({ runTime: 0.8 }));
-    await ctx.play(AnimGroup([S.arcs.AC.show({ runTime: 0.8 }), Write(S.numLab, { runTime: 0.9 })]));
-    await ctx.play(p.flash('s3'));
   });
 
-  // ================================================================== 8 confess
+  beat('proof', {
+    learn: `Step 2 needs a reason: why is ${nb('∡AOB = b − a')}? Tap Protractor Postulate, Ruler Postulate or Substitution, then the arrow.`,
+    teach: 'Tap a reason below, then the arrow.',
+    ask: 'Which postulate gives ∡AOB = b − a? Finish the proof.',
+    answer: 'The Protractor Postulate. Then ∡AOB + ∡BOC = (b − a) + (c − b) = c − a = ∡AOC.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.opts, p = S.proof;
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'prot' });
+    ctx.say(g === 'prot' ? `Yes: the Protractor Postulate says each measure is the difference of the rays’ coordinates. As ${nb('b > a')}, ${nb('|b − a|')} is just ${nb('b − a')}.`
+      : g === 'ruler' ? 'Close, but these are angles, not distances. The Protractor Postulate says each measure is a difference of coordinates.'
+        : 'Nothing is substituted yet. The Protractor Postulate says each measure is a difference of coordinates.', 'The Protractor Postulate.');
+    await ctx.play(AnimGroup([w.reveal('prot'), p.fill('s2', 'r', 'Protractor Postulate')]));
+    await ctx.play(p.flash('s2'));
+  });
+
+  beat('proof-end', {
+    learn: `Step 3 adds: in ${nb('(b − a) + (c − b)')} the b’s cancel, leaving ${nb('c − a')}. Step 4, by substitution, puts ∡AOC in place of its equal.`,
+    teach: 'Step 3 adds; step 4 substitutes.',
+    ask: 'Why does (b − a) + (c − b) equal c − a?',
+    answer: 'The b and the −b cancel: (b − a) + (c − b) = b − a + c − b = c − a.',
+  }, async (ctx) => {
+    ctx.say();
+    const p = S.proof;
+    if (!ctx.narrow) {
+      protArcs();
+      S.numLab = new Label(numSum(), { at: PL, dy: 58 * ctx.uiScale, size: 18, color: K.text, z: 30 });
+      await ctx.play(AnimGroup([p.flash('s3'), S.arcs.AB.show({ runTime: 0.8 })]));
+      await ctx.play(S.arcs.BC.show({ runTime: 0.8 }));
+      await ctx.play(AnimGroup([S.arcs.AC.show({ runTime: 0.8 }), Write(S.numLab, { runTime: 0.9 })]));
+    } else await ctx.play(p.flash('s3'));
+    await ctx.play(p.flash('s4'));
+  });
+
+  // ================================================================== confess
   beat('confess', {
-    learn: `I have to confess: that proof covered only ${nb('a < b < c')}. With the numbers running the other way, the same steps give ${nb('a − c')} again.`,
+    learn: `I have to confess: that proof covered only ${nb('a < b < c')}. With the numbering reversed, ${nb('a > b > c')}, the same steps give ${nb('a − c')} again.`,
     teach: 'The proof, numbering reversed.',
     ask: 'Complete the proof for a > b > c.',
     answer: '∡AOB = a − b, ∡BOC = b − c, ∡AOC = a − c (Protractor Postulate); (a − b) + (b − c) = a − c (addition); so ∡AOB + ∡BOC = ∡AOC (substitution).',
@@ -449,23 +606,22 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     await ctx.play(AnimGroup([S.prot.flip({ runTime: 1.6 })]));
     await ctx.play(p2.show({ from: 's1', upTo: 's4' }));
     if (S.numLab) await ctx.play(FadeOut(S.numLab, { runTime: 0.5 }));
-    const name = (S.thm = new Label(`\\begin{array}{c}\\text{Betweenness of Rays Theorem}\\\\${gd(AOB)}+${gd(BOC)}=${pk(AOC)}\\\\${numSum()}\\end{array}`, { at: PL, dy: 76 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 30 }));
+    const name = (S.thm = new Label(`\\begin{array}{c}\\text{Betweenness of Rays Theorem}\\\\${THM}\\\\${numSum()}\\end{array}`, { at: PL, dy: 76 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 30 }));
     await ctx.play(Write(name, { runTime: 1.6 }));
   });
 
-  // ================================================================== 9 jade
+  // ================================================================== jade-rays, jade-labels, jade, jade-solve
   const JADE = { E: 20, D: 77, A: 106 };
   const JEXT = (ctx) => ({ x0: -1.3, x1: 4.3, y0: 0, y1: 4.4, l: 40, r: ctx.narrow ? 30 : 40, t: ctx.narrow ? 66 : 52, b: 38 });
-  beat('jade', {
-    learn: `JA‑JD‑JE. The angles are ${nb('(4x + 5)°')} and ${nb('(10x − 3)°')}, the whole is ${nb('(15x − 4)°')}. How big is ∠AJE? Tap your answer.`,
-    teach: 'Tap the size of angle AJE.',
-    ask: 'Find x and the three angles.',
-    answer: 'By the Betweenness of Rays Theorem, (4x + 5) + (10x − 3) = 15x − 4, so 14x + 2 = 15x − 4 and x = 6: ∡AJD = 29°, ∡DJE = 57°, ∡AJE = 86°.',
+  beat('jade-rays', {
+    learn: 'New rays from a point J, with JD between JA and JE: JA‑JD‑JE. There is no protractor this time, so no coordinates.',
+    teach: 'Three rays from J: JA‑JD‑JE.',
+    ask: 'Which ray is between the other two, and how is that written?',
+    answer: 'JD is between JA and JE, written JA-JD-JE.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'd6', text: '6°' }, { id: 'd57', text: '57°' }, { id: 'd86', text: '86°' }]));
-    const box = rowsBox(ctx, 4);
     S.solved = false;
     S.ctx = ctx;
     const fan = (S.fan = AN.fan(ctx.scene, { at: PL, name: '\\mathit{J}', nameDeg: 250, len: 4.4, rays: [
@@ -473,6 +629,18 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
       { id: 'D', deg: JADE.D, len: 4.4, name: '\\mathit{D}', at: 4.0, color: K.text, width: 2 },
       { id: 'A', deg: JADE.A, len: 4.4, name: '\\mathit{A}', at: 4.0, color: K.text, width: 2 }] }));
     camNow(ctx, Object.assign(JEXT(ctx), { ins: w.inset() }));
+    await ctx.play(fan.show({ lag: 0.3 }));
+    await ctx.play(Indicate(fan.ray('D').mobs, { scale: 1.2, runTime: 0.8 }));
+  });
+
+  beat('jade-labels', {
+    learn: `Their measures use an unknown number x: the gold angles ${nb('(4x + 5)°')} and ${nb('(10x − 3)°')}, the pink whole ${nb('(15x − 4)°')}.`,
+    teach: 'The three measures, written with x.',
+    ask: 'Which angle is the whole, and which are the two parts?',
+    answer: '∠AJE is the whole, (15x − 4)°; ∠AJD, (4x + 5)°, and ∠DJE, (10x − 3)°, are the parts.',
+  }, async (ctx) => {
+    ctx.say();
+    const fan = S.fan;
     const L = 4.4 * ctx.scene.cam.s / ctx.uiScale;
     const lab = (expr) => (m) => (S.solved ? `${Math.round(m)}^{\\circ}` : expr);
     // gold arcs side by side near J, the pink one outside them; each label is set inside its own wedge at a chosen distance
@@ -486,10 +654,20 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
       // on a phone the labels stand out past the ray tips, where the stage is empty
       AD: mk('A', 'D', K.part, Math.round(0.26 * L), '(4x+5)^{\\circ}', ctx.narrow ? 1.1 : 0.82, 91.5),
       DE: mk('D', 'E', K.part, Math.round(0.26 * L), '(10x-3)^{\\circ}', ctx.narrow ? 0.72 : 0.46, 48.5),
-      AE: mk('A', 'E', K.whole, Math.round(0.6 * L), '(15x-4)^{\\circ}', ctx.narrow ? 0.9 : 0.7, 63),
+      AE: mk('A', 'E', K.whole, Math.round(0.6 * L), '(15x-4)^{\\circ}', ctx.narrow ? 1.15 : 0.7, 63),
     };
-    await ctx.play(fan.show({ lag: 0.3 }));
     await ctx.play(LaggedStart([S.arcs.AD.show({ runTime: 0.8 }), S.arcs.DE.show({ runTime: 0.8 }), S.arcs.AE.show({ runTime: 0.8 })], { lagRatio: 0.35 }));
+  });
+
+  beat('jade', {
+    learn: 'How big is the whole angle, ∡AJE? The Betweenness of Rays Theorem links the three. Tap 6°, 57° or 86° below, then the arrow.',
+    teach: 'Tap 6°, 57° or 86° below, then the arrow.',
+    ask: 'Find x and the three angles.',
+    answer: 'By the Betweenness of Rays Theorem, (4x + 5) + (10x − 3) = 15x − 4, so 14x + 2 = 15x − 4 and x = 6: ∡AJD = 29°, ∡DJE = 57°, ∡AJE = 86°.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.opts;
+    const box = rowsBox(ctx, 4);
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'd86' });
     ctx.say(g === 'd86' ? `86°. The theorem gives ${nb('(4x + 5) + (10x − 3) = 15x − 4')}, so ${nb('x = 6')}, and ${nb('29 + 57 = 86')}.`
@@ -498,6 +676,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     await ctx.play(AnimGroup([w.reveal('d86'), cam(ctx, Object.assign(JEXT(ctx), { ins: merge(w.inset(), box.inset) }), { runTime: 1 })]));
     const r0 = dyn(rowAt(ctx, box, `(${gd('4x+5')})+(${gd('10x-3')})=${pk('15x-4')}`, 0));
     const r1 = dyn(rowAt(ctx, box, '14x+2=15x-4', 1)), r2 = dyn(rowAt(ctx, box, 'x=6', 2));
+    S.jrows = [r0, r1, r2];
     await ctx.play(Write(r0, { runTime: 1.2 }));
     await ctx.play(Write(r1, { runTime: 0.9 }));
     await ctx.play(Write(r2, { runTime: 0.7 }));
@@ -505,43 +684,77 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     ctx.scene.requestRender();
     for (const a of Object.values(S.arcs)) a.set({});
     const r3 = dyn(rowAt(ctx, box, `${gd('29')}+${gd('57')}=${pk('86')}`, 3));
+    S.jrows.push(r3);
     await ctx.play(Write(r3, { runTime: 0.9 }));
     await ctx.play(Indicate(S.arcs.AE.parts.label, { scale: 1.25, runTime: 0.8 }));
   });
 
-  // ================================================================== 10 bisect
+  beat('jade-solve', {
+    learn: `How ${nb('x = 6')} comes out: the left side adds up to ${nb('14x + 2')}. Take 14x from each side: ${nb('2 = x − 4')}. Add 4 to each side: ${nb('x = 6')}.`,
+    teach: 'Solving 14x + 2 = 15x − 4 gives x = 6.',
+    ask: 'Solve 14x + 2 = 15x − 4 step by step. Then check the three angles.',
+    answer: 'Subtract 14x: 2 = x − 4. Add 4: x = 6. Then 4 · 6 + 5 = 29, 10 · 6 − 3 = 57, 15 · 6 − 4 = 86, and 29 + 57 = 86.',
+  }, async (ctx) => {
+    ctx.say();
+    const [r0, r1, r2, r3] = S.jrows;
+    await ctx.play(Indicate(r0, { scale: 1.1, runTime: 0.9 }));
+    await ctx.play(Indicate(r1, { scale: 1.15, runTime: 0.9 }));
+    await ctx.play(Indicate(r2, { scale: 1.2, runTime: 0.9 }));
+    await ctx.play(Indicate(r3, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // ================================================================== bisect, bisects, bisector-theorem
   beat('bisect', {
-    learn: 'Now drag ray EX so it cuts ∠RED into two equal angles. Where does it go?',
-    teach: 'Drag EX to split angle RED in half.',
-    ask: 'Where is the ray that bisects ∠RED? How big is each half?',
-    answer: 'At 55, halfway between 20 and 90. Each half is 35°, half of ∡RED = 70°.',
+    learn: 'Back to ER at 20 and ED at 90. Where should ray EX go to cut ∠RED into two equal angles? Tap or drag the gray ray, then the arrow.',
+    teach: 'Drag the gray ray to halve angle RED.',
+    ask: 'Where is the ray that cuts ∠RED into two equal angles? How big is each?',
+    answer: 'At 55, halfway between 20 and 90. Each angle is 35°, half of ∡RED = 70°.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const box = rowsBox(ctx, 3);
+    const box = (S.box = rowsBox(ctx, 3));
     protScene(ctx, 'E', [named('R', 20, 'R'), named('D', 90, 'D')], null);
     await protShow(ctx, ['R', 'D']);
     const w = (S.marker = S.prot.marker(MARKER('Your guess for ray EX: tap or drag on the protractor')));
     const g = await ctx.ask(w, { default: 55 });
-    ctx.say(g === 55 ? `55: then ${nb('55 − 20 = 35')} and ${nb('90 − 55 = 35')}. EX bisects ∠RED: each half is half of 70°, the Angle Bisector Theorem.`
+    ctx.say(g === 55 ? `55: then ${nb('55 − 20 = 35')} and ${nb('90 − 55 = 35')}. Two equal angles of 35°, and each is half of the 70° whole.`
       : g === 45 ? '45 is half of 90, but ∠RED starts at 20, not 0. Halfway from 20 to 90 is 55: 35° on each side.'
-        : 'It’s 55: halfway from 20 to 90, with 35° on each side. EX bisects ∠RED, and each half is half of 70°.', 'The bisector of angle RED.');
+        : 'It’s 55: halfway from 20 to 90, with 35° on each side. And 35 is half of 70, the whole angle.', 'Two equal angles at 55.');
     await ctx.play(w.reveal(55, g === 55 ? { label: '' } : {})); // a right guess carries its own number; no second 55 on top
     await ctx.play(protCam(ctx, box.inset, { runTime: 1 }) || Wait0());
     S.arcs = { RX: goldC(20, 55), XD: goldC(55, 90), RD: pinkC(20, 90) };
     await ctx.play(LaggedStart([S.arcs.RX.show({ runTime: 0.8 }), S.arcs.XD.show({ runTime: 0.8 }), S.arcs.RD.show({ runTime: 0.8 })], { lagRatio: 0.35 }));
     const r0 = dyn(rowAt(ctx, box, `${co('55')}-${co('20')}=${gd('35')}=${co('90')}-${co('55')}`, 0));
     await ctx.play(Write(r0, { runTime: 1.2 }));
-    const r1 = dyn(rowAt(ctx, box, `\\mathit{ER}\\text{-}\\mathit{EX}\\text{-}\\mathit{ED}\\text{ and }${gd('35')}=${gd('35')}\\text{, so }\\mathit{EX}\\text{ bisects }\\angle\\mathit{RED}`, 1));
-    await ctx.play(Write(r1, { runTime: 1 }));
-    const r2 = dyn(rowAt(ctx, box, `\\text{Angle Bisector Theorem: }${gd('35')}=\\tfrac{1}{2}\\cdot${pk('70')}`, 2));
-    await ctx.play(Write(r2, { runTime: 1 }));
   });
 
-  // ================================================================== 11 your-turn
+  beat('bisects', {
+    learn: 'A ray that is between the sides of an angle and cuts it into two equal angles *bisects* the angle (“bi-” means two). EX bisects ∠RED.',
+    teach: 'EX bisects angle RED.',
+    ask: 'What does it mean for a ray to bisect an angle?',
+    answer: 'The ray is between the sides of the angle and divides it into two equal angles.',
+  }, async (ctx) => {
+    ctx.say();
+    const r1 = dyn(rowAt(ctx, S.box, `\\mathit{ER}\\text{-}\\mathit{EX}\\text{-}\\mathit{ED}\\text{ and }${gd('35')}=${gd('35')}\\text{, so }\\mathit{EX}\\text{ bisects }\\angle\\mathit{RED}`, 1));
+    await ctx.play(Write(r1, { runTime: 1.2 }));
+  });
+
+  beat('bisector-theorem', {
+    learn: 'The *Angle Bisector Theorem*: a bisecting ray makes two angles, each half the angle. We skip the proof: it is the midpoint proof again.',
+    teach: 'Each half is half the angle.',
+    ask: 'A ray bisects an angle of 70°. How big is each of the two angles, and which theorem says so?',
+    answer: '35° each, by the Angle Bisector Theorem: each is half of 70°.',
+  }, async (ctx) => {
+    ctx.say();
+    const r2 = dyn(rowAt(ctx, S.box, `\\text{Angle Bisector Theorem: }${gd('35')}=\\tfrac{1}{2}\\cdot${pk('70')}`, 2));
+    await ctx.play(Write(r2, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.arcs.RX.flash(), S.arcs.XD.flash()]));
+  });
+
+  // ================================================================== your-turn
   beat('your-turn', {
-    learn: 'Your turn. Now ED must bisect ∠REX. Where does ray EX go? Drag it there.',
-    teach: 'Your turn: drag EX so ED bisects angle REX.',
+    learn: 'Your turn. Now ED, at 90, must bisect ∠REX. Where does ray EX go? Tap or drag the gray ray on the protractor, then the arrow.',
+    teach: 'Drag the gray ray so ED bisects ∠REX.',
     ask: 'ED bisects ∠REX, with ER at 20 and ED at 90. Find the coordinate of EX.',
     answer: '160. ED is between ER and EX with equal halves: 90 − 20 = 70, so x − 90 = 70 and x = 160.',
   }, async (ctx) => {
@@ -568,43 +781,61 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     await ctx.play(Write(r2, { runTime: 1 }));
   });
 
-  // ================================================================== 12 resolve
+  // ================================================================== resolve, sweep, six-pm: back to the time zones
+  // a half-turn (a half disk, 10% fill) that sweeps round the pole; S.half.start is the heading where it starts
+  const sweep = (to, rt) => { let from = 0; return new Anim({ runTime: rt }, { begin: () => { from = S.half.start; }, update: (a) => { S.half.start = from + (to - from) * a; } }); };
   beat('resolve', {
-    learn: 'No half-turn holds all three rays, so none of them is between the others. The date line is not between them, for now.',
-    teach: 'Back to the time zones.',
-    ask: 'Is the date line’s ray between the 3 p.m. and 10 p.m. rays? When would it be?',
-    answer: 'Not at 8 a.m.: no half-rotation contains all three rays. It is between them whenever it lies on the short way round from 3 p.m. to 10 p.m. (at 6 p.m., for example).',
+    learn: 'Back to the time zones and your answer. The definition needs all three rays in one half-turn. The white half disk is a half-turn.',
+    teach: 'Back to the time zones: a half-turn.',
+    ask: 'What must be true of three rays before one can be between the other two?',
+    answer: 'All three must lie in one half-turn, so that one half protractor gives them coordinates.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
     w.setDraft(S.hard); w.lock();
     const z = (S.z = zoneArt(ctx, 210, ['noon', 'p3', 'p10']));
-    const rb = ctx.narrow ? rowsBox(ctx, 1) : null; // on a phone the coordinates go in a row above the figure
+    const rb = (S.rb = ctx.narrow ? rowsBox(ctx, 1) : null); // on a phone the coordinates go in a row above the figure
     zoneCamNow(ctx, merge(w.inset(), rb && rb.inset), { r: ctx.narrow ? 74 : 84 });
     z.dl.set('dl', 210);
-    await ctx.play(AnimGroup([Create(z.disk, { runTime: 0.8 }), LaggedStart(z.land.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }), z.rays.show({ lag: 0.03 })]));
+    await ctx.play(AnimGroup([Create(z.disk, { runTime: 0.8 }), LaggedStart(z.land.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }), FadeIn(z.pole, { runTime: 0.5 }), z.rays.show({ lag: 0.03 })]));
     await ctx.play(AnimGroup([z.dl.show({ lag: 0 }), Write(z.dlLab, { runTime: 0.6 }), ...Object.values(z.labs).map((l) => Write(l, { runTime: 0.6 })), ...z.sun.map((m) => Create(m, { runTime: 0.5 })), lit(z, ['h15', 'h22'], true), w.show()]));
-    await ctx.play(w.reveal('no'));
-    // a half-turn (half disk, 10% fill) sweeps round the pole and stops where it holds two of the three rays
-    const half = { start: 180 };
+    S.half = { start: 180 };
     const hd = Poly([PL, PL, PL], { closed: true, stroke: K.text, width: 1.5, z: 2, style: { fill: K.text, fillOpacity: 0.1 } });
-    hd.addUpdater(() => { hd.pts = [PL, ...arcPts(RIM - 0.3, half.start, 180)]; });
-    S.half = hd;
+    hd.addUpdater(() => { hd.pts = [PL, ...arcPts(RIM - 0.3, S.half.start, 180)]; });
+    S.halfDisk = hd;
     await ctx.play(Create(hd, { runTime: 1 }));
-    const sweep = (to, rt) => { let from = 0; return new Anim({ runTime: rt }, { begin: () => { from = half.start; }, update: (a) => { half.start = from + (to - from) * a; } }); };
-    await ctx.wait(0.8);
+  });
+
+  beat('sweep', {
+    learn: 'Turn the half disk around the pole. It holds two of the three rays at a time, never all three. So none is between: the answer is No.',
+    teach: 'Two rays at a time, never three: No.',
+    ask: 'Is the date line’s ray between the 3 p.m. and 10 p.m. rays?',
+    answer: 'Not at 8 a.m.: no half-turn contains all three rays, so none of them is between the other two.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.wait(0.5);
     await ctx.play(sweep(270, 1.6));
     await ctx.wait(0.8);
     await ctx.play(sweep(405, 1.6));
-    await ctx.wait(0.8);
-    ctx.say('Turn the Earth until the date line reads 6 p.m.: now one half-turn holds all three, and the date line is between.', 'Turn the Earth to 6 p.m.');
+    await ctx.wait(0.5);
+    await ctx.play(S.opts.reveal('no'));
+  });
+
+  beat('six-pm', {
+    learn: 'Later the date line points to 6 p.m. Now one half-turn holds all three rays, and the date line’s coordinate, 45, is in the middle.',
+    teach: 'At 6 p.m. the date line is between.',
+    ask: 'When is the date line’s ray between the 3 p.m. and 10 p.m. rays?',
+    answer: 'Whenever it lies on the short way round from 3 p.m. to 10 p.m., for example at 6 p.m.: then the coordinates are 0, 45 and 105.',
+  }, async (ctx) => {
+    ctx.say();
+    const z = S.z;
     await ctx.play(AnimGroup([z.dl.turn('dl', 0, { runTime: 2.4 }), sweep(660, 2.4)]));
     z.dl.set('dl', 0);
     // one half-turn from the 3 p.m. ray holds all three; their coordinates in it
     const R3 = ZN.between({ dl: 0, p3: hh(15), p10: hh(22) });
     if (ctx.narrow) {
-      const row = dyn(rowAt(ctx, rb, `\\text{3 p.m.}\\ ${co(`${R3.coords.p3}`)}\\ <\\ ${tc(K.date, '\\text{date line}')}\\ ${co(`${R3.coords.dl}`)}\\ <\\ \\text{10 p.m.}\\ ${co(`${R3.coords.p10}`)}`, 0, 18));
+      const row = dyn(rowAt(ctx, S.rb, `\\text{3 p.m.}\\ ${co(`${R3.coords.p3}`)}\\ <\\ ${tc(K.date, '\\text{date line}')}\\ ${co(`${R3.coords.dl}`)}\\ <\\ \\text{10 p.m.}\\ ${co(`${R3.coords.p10}`)}`, 0, 18));
       S.coords = [row];
       await ctx.play(Write(row, { runTime: 1.6 }));
       await ctx.play(Indicate(row, { scale: 1.1, runTime: 0.9 }));
@@ -618,7 +849,46 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     await ctx.play(Indicate(coords[1], { scale: 1.5, runTime: 0.9 }));
   });
 
-  // ================================================================== 13 teaser
+  // ================================================================== takeaway
+  const KEEP = [
+    'Betweenness of rays: if OA, OB, OC lie in one half-turn with coordinates a, b, c, then OA‑OB‑OC iff a\u00a0<\u00a0b\u00a0<\u00a0c or a\u00a0>\u00a0b\u00a0>\u00a0c.',
+    'Betweenness of Rays Theorem: if OA‑OB‑OC, then ∡AOB\u00a0+\u00a0∡BOC\u00a0=\u00a0∡AOC.',
+    'A ray bisects an angle when it is between the sides and cuts the angle into two equal angles.',
+    'Angle Bisector Theorem: a ray that bisects an angle makes two angles, each half the angle.',
+  ];
+  beat('takeaway', {
+    learn: 'Four things to keep. The theorem is the key one: when one ray is between two others, the two smaller angles add up to the whole.',
+    teach: 'What to keep from this lesson.',
+    ask: 'State the definition of betweenness of rays and the two theorems of this lesson.',
+    answer: 'OA-OB-OC iff a < b < c or a > b > c (rays in one half-turn). If OA-OB-OC, then ∡AOB + ∡BOC = ∡AOC. A ray that bisects an angle makes two angles each half the angle.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    // on a laptop the list is a centered column, not the full width, so the lines stay short enough to read
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 700 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 26 : 36) * ui, size = n ? 15 : 18, lh = size * ui * 1.25;
+    const textW = width - numW;
+    // lines per item, by measuring the words in the page's font, so the rows stack without touching
+    const hs = KEEP.map((s) => W.measure(s, { size: size * ui, width: textW }).h || lh);
+    const gap = 12 * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    dyn(S.keep);
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== teaser
   const RAMP = { foot: [-5.6, 0], run: 8.2, ang: 23 };
   beat('teaser', {
     learn: 'Next: in 1902, a car was driven up a ramp onto a house to show off its power. The ramp met the ground at 23°.',
