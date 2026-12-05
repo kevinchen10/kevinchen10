@@ -68,7 +68,7 @@ const directionLines = (page) => page.evaluate(() => {
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.ok(beats.length >= 15, `only ${beats.length} beats`);
+  assert.ok(beats.length >= 33, `only ${beats.length} beats`);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
@@ -79,6 +79,45 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
   }
   assert.equal(beats[0].id, 'quote', 'the quote is the first beat');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Euclid, the Surfer, and the Spotter');
+  await ctx.close();
+});
+
+// the first-timer order: each object is shown before it is named or asked about, and the lesson ends with a takeaway before the teaser
+const ORDER = ['quote', 'euclid', 'tools', 'segment', 'compass', 'where-circles', 'why-equal', 'equilateral', 'island', 'shipwreck',
+  'spotter', 'spotter-paths', 'spotter-guess', 'spot-d', 'spot-e', 'spotter-measure', 'spotter-map', 'spotter-reveal', 'spotter-why',
+  'surfer', 'surfer-paths', 'perpendicular', 'surfer-three', 'surfer-guess', 'surfer-d', 'surfer-measure', 'confess', 'trade',
+  'not-proof', 'reasoning', 'your-turn', 'takeaway', 'teaser'];
+
+test('the beats come in the first-timer order: tools before the segment, the circle before the guess, names after the pictures', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.length, 33);
+  assert.deepEqual(ids, ORDER);
+  // each new word is in italics in the caption of the beat that first shows it
+  const learn = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn])));
+  for (const [id, word] of [['tools', 'straightedge'], ['tools', 'compass'], ['segment', 'segment'], ['segment', 'points'], ['equilateral', 'equilateral'],
+    ['spotter', 'spotter'], ['perpendicular', 'right angle'], ['perpendicular', 'perpendicular'], ['surfer', 'surfer'], ['not-proof', 'infinitely many'], ['reasoning', 'reasoning']]) {
+    assert.ok(learn[id].includes(`*${word}*`), `${id} defines *${word}*`);
+  }
+  // the confession takes back the earlier question about the surfer's best spot
+  assert.match(learn['surfer-guess'], /best spot/);
+  assert.match(learn.confess, /^I have to confess: I asked for the surfer’s best spot/);
+  // guess directions name what to tap
+  for (const id of ['where-circles', 'spotter-guess', 'surfer-guess', 'your-turn']) assert.match(learn[id], /Tap (that spot on the screen|a spot on the island)/, id);
+  await ctx.close();
+});
+
+test('the takeaway beat comes right before the teaser and lists the four things to keep on screen', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const t = await idx(page, 'takeaway');
+  assert.ok(t > 0, 'no takeaway beat');
+  assert.equal(t + 1, await idx(page, 'teaser'));
+  await goTo(page, t);
+  await page.waitForFunction(() => document.body.dataset.beatId === 'takeaway' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+  const shown = await page.evaluate(() => document.getElementById('labels').innerText.replace(/\s+/g, ' '));
+  for (const s of ['equilateral triangle', 'near the center', 'corners', '10.4 km', 'Only reasoning makes sure']) assert.ok(shown.includes(s), `takeaway shows "${s}": ${shown}`);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
@@ -216,8 +255,10 @@ test('the surfer guess is always right, and every pin reads 10.4 at the confessi
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 8000 });
   const c = await idx(page, 'confess');
-  assert.equal(c, g + 2);
-  // go through the explore and the confession
+  assert.equal(c, g + 3);
+  // go through spot D, the explore and the confession
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.beatId === 'surfer-d' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 8000 });
   await page.evaluate(() => window.player.gate.spec.autoComplete());
@@ -300,6 +341,8 @@ for (const vp of [LAPTOP, PHONE]) {
     await page.evaluate(() => document.getElementById('next').click());
     await page.waitForFunction(() => document.body.dataset.beatId === 'confess' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
     await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction(() => document.body.dataset.beatId === 'trade' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
+    await page.evaluate(() => document.getElementById('next').click());
     await page.waitForFunction(() => document.body.dataset.beatId === 'not-proof' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
@@ -378,6 +421,9 @@ test('equilateral label is not struck through by the triangle on a phone', async
   await tapWorld(page, [2.3, 3.2]);
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 15000 });
+  // the word comes two steps later, after the reason the sides are equal
+  await goTo(page, await idx(page, 'equilateral'));
+  await page.waitForFunction(() => document.body.dataset.beatId === 'equilateral' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   const w = await page.evaluate(() => { const t = [...document.querySelectorAll('#labels .lbl')].find((x) => x.textContent.trim() === 'equilateral'); const r = t.getBoundingClientRect(); const lines = [...document.querySelectorAll('#stage line, #stage path')].filter((l) => { const b = l.getBoundingClientRect(); return b.width > 0 && b.width < 380 && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom; }); return { n: lines.length, r: { x: r.x, y: r.y, w: r.width, h: r.height }, tri: window.scene.cam.toScreen([0, 0]) }; });
   assert.equal(w.n, 0, 'lines cross the word');
