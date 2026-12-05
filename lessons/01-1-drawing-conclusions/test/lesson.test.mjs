@@ -20,7 +20,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'sort-muggs', 'miss', 'two-pictures', 'both-fit', 'story-arrow', 'confess', 'wizard', 'daylight', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
+const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'story-arrow', 'confess', 'candy-fits', 'sort-muggs', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'guest-thoughts': 'meatballs',
@@ -161,6 +161,11 @@ test('every after-reveal caption of the guess beats fits, for each kind of wrong
   const cases = [
     ['guest-thoughts', 'person'],
     ['sort-muggs', ALL_TRUE],
+    ['sort-muggs', { c1: 'false', c2: 'true', c3: 'false', c4: 'unsure', c5: 'unsure' }],
+    ['sort-muggs', { c1: 'true', c2: 'unsure', c3: 'false', c4: 'unsure', c5: 'unsure' }],
+    ['sort-muggs', { c1: 'true', c2: 'true', c3: 'true', c4: 'unsure', c5: 'unsure' }],
+    ['sort-muggs', { c1: 'true', c2: 'true', c3: 'false', c4: 'true', c5: 'unsure' }],
+    ['sort-muggs', { c1: 'true', c2: 'true', c3: 'false', c4: 'unsure', c5: 'true' }],
     ['your-turn', { t1: 'true', t2: 'false', t3: 'true', t4: 'true' }],
     ['your-turn', { t1: 'true', t2: 'false', t3: 'false', t4: 'true' }],
     ['your-turn', { t1: 'true', t2: 'true', t3: 'unsure', t4: 'true' }],
@@ -285,6 +290,9 @@ test('sorting Muggs with everything marked true: 2 of 5 right, the guesses stay 
   const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
   assert.ok(colors.filter((c) => c === 'rgb(255, 255, 0)').length === 5, 'five yellow guesses stay on screen');
   assert.ok(colors.filter((c) => c === 'rgb(88, 196, 221)').length === 3, 'three blue truths: false for eleven, not certain twice');
+  const st = await strokes(page);
+  assert.equal(st.filter((c) => /fc6255|252, 98, 85/i.test(c)).length, 3, 'a red cross on each of the three wrong cards, as in the troll sort');
+  assert.match(await text(page, '#caption'), /“Almost eleven” is not eleven|Yellow: your pick/, 'the feedback answers the learner’s own mistake');
   await ctx.close();
 });
 
@@ -312,8 +320,8 @@ test('your turn: the tempting wrong answer (stone is true) gets its own explanat
     const { ctx, page } = await open(vp, '?mode=learn');
     await guess(page, 'your-turn', { t1: 'true', t2: 'false', t3: 'true', t4: 'true' });
     const cap = await text(page, '#caption');
-    assert.match(cap, /You know the story, so stone feels true/);
-    assert.match(cap, /only says daylight made an end of them/);
+    assert.match(cap, /stone is a guess/);
+    assert.match(cap, /doesn’t say how daylight ended them/);
     assert.match(cap, /not certain/);
     await page.waitForTimeout(1200);
     assert.ok((await hudText(page)).includes('3 of 4 right'));
@@ -328,8 +336,8 @@ test('your turn: the tempting wrong answer (stone is true) gets its own explanat
 
 test('your turn: all four right gets the stone note too, and the other wrong answers are spoken to', async () => {
   const cases = [
-    [{ t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' }, /All four right/, /stone/i],
-    [{ t1: 'true', t2: 'true', t3: 'unsure', t4: 'true' }, /heard it all/, /couldn’t hear/],
+    [{ t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' }, /All four right/, /stone is a guess/i],
+    [{ t1: 'true', t2: 'true', t3: 'unsure', t4: 'true' }, /heard the trolls plan/, /couldn’t hear/],
     [{ t1: 'true', t2: 'false', t3: 'unsure', t4: 'false' }, /twice over/, /more than once/],
     [{ t1: 'true', t2: 'false', t3: 'false', t4: 'true' }, /False would mean/, /stone is not certain/],
   ];
@@ -348,7 +356,7 @@ test('locked guess beats ignore a tap on the next zone (teaching mode keeps the 
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
-  assert.match(await text(page, '#direction'), /Drag each card onto a bin below/);
+  assert.match(await text(page, '#direction'), /Drag each card onto a bin/);
   await ctx.close();
 });
 
@@ -365,7 +373,7 @@ test('the trolls caption gives the fact behind "Bilbo told his part more than on
 
 test('on a phone each story beat ends with every picture its caption names fully in view', async () => {
   const { ctx, page } = await open(PHONE, '?mode=learn');
-  for (const [id, n] of [['muggs', 1], ['candy', 1], ['poison', 1], ['major', 2], ['muggs-more', 3], ['wizard', 1], ['daylight', 2], ['trolls', 3]]) {
+  for (const [id, n] of [['muggs', 1], ['candy', 1], ['poison', 1], ['major', 2], ['muggs-more', 3], ['wizard', 1], ['daylight', 2], ['daylight-how', 2], ['trolls', 3]]) {
     await goTo(page, await idx(page, id));
     await settle(page);
     await page.waitForTimeout(300);
@@ -418,7 +426,7 @@ test('the takeaway: just before the teaser, it lists on screen what to keep, in 
     await settle(page);
     await page.waitForTimeout(600);
     const t = await hudText(page);
-    for (const s of ['Take the passage literally: only what it says.', 'True: the words guarantee it.', 'False: the words rule it out.', 'Not certain: the words don’t decide it either way (the two-picture test).', 'The usual mistake: treating not certain as true.']) assert.ok(t.includes(s), `${vp.width}: the takeaway shows "${s}"`);
+    for (const s of ['Take the passage literally: only what it says.', 'True: the words guarantee it.', 'False: the words rule it out.', 'Not certain: the words don’t decide it either way (the two-picture test).', 'A statement turned around is a new claim: test it too.', 'The usual mistake: treating not certain as true.']) assert.ok(t.includes(s), `${vp.width}: the takeaway shows "${s}"`);
     // every row is inside the screen and the rows do not overlap
     const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim()).map((l) => { const b = l.getBoundingClientRect(); return { x: b.x, r: b.right, y: b.y, b: b.bottom }; }).sort((a, b) => a.y - b.y));
     for (const b of boxes) assert.ok(b.x >= 0 && b.r <= vp.width && b.y >= 0 && b.b <= vp.height, `${vp.width}: a takeaway row is off screen ${JSON.stringify(b)}`);
@@ -433,12 +441,33 @@ test('first-timer order: each new word is defined on screen before a step asks t
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '' })));
   const at = (id) => beats.findIndex((b) => b.id === id);
   const defined = (word) => beats.findIndex((b) => b.learn.includes(`*${word}*`));
-  for (const [word, before] of [['conclusion', 'guest-thoughts'], ['guaranteed', 'three-bins'], ['literally', 'sort-muggs'], ['not certain', 'sort-muggs'], ['Airedale', 'sort-muggs'], ['two-picture test', 'story-arrow'], ['passage', 'your-turn'], ['Trolls', 'your-turn'], ['Dwarves', 'your-turn']]) {
+  for (const [word, before] of [['conclusion', 'guest-thoughts'], ['guaranteed', 'three-bins'], ['literally', 'sort-muggs'], ['not certain', 'sort-muggs'], ['Airedale', 'sort-muggs'], ['two-picture test', 'sort-muggs'], ['passage', 'your-turn'], ['Trolls', 'your-turn'], ['Dwarves', 'your-turn']]) {
     const k = defined(word);
     assert.ok(k > 0 && k < at(before), `"${word}" is defined (step ${k}) before ${before} (step ${at(before)})`);
   }
   // the arrow is explained on its own step before the card's arrow swings round
   assert.ok(at('story-arrow') === at('confess') - 1);
-  assert.match(beats[at('story-arrow')].learn, /read “so”/);
+  assert.match(beats[at('story-arrow')].learn, /read it as “so”/);
+  // the two ways to test a card are taught before the learner has to sort the five Muggs cards
+  for (const id of ['both-fit', 'story-arrow', 'confess', 'candy-fits']) assert.ok(at(id) < at('sort-muggs'), `${id} comes before sort-muggs`);
   await ctx.close();
+});
+
+test('both sorts keep the passage words on screen, and the story pictures are gone', async () => {
+  for (const [id, words] of [['sort-muggs', ['What the story says', 'forty or more names', 'almost eleven']], ['your-turn', ['What the passage says', 'made an end of them', 'tell his side twice']]]) {
+    for (const [vp, mode] of [[LAPTOP, 'learn'], [PHONE, 'learn'], [LAPTOP, 'teach'], [PHONE, 'teach']]) {
+      const { ctx, page } = await open(vp, `?mode=${mode}`);
+      await goTo(page, await idx(page, id));
+      await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+      await page.waitForTimeout(800);
+      const all = (await hudText(page)).join(' | ');
+      for (const w of words) assert.ok(all.includes(w), `${id} at ${vp.width} ${mode} shows "${w}": ${all}`);
+      // the recap never runs into the dealt card or the bins
+      const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() && getComputedStyle(l).opacity > 0.5).map((l) => { const b = l.getBoundingClientRect(); return { t: l.textContent.trim().slice(0, 20), y: b.y, b: b.bottom, x: b.x, r: b.right }; }));
+      const rec = boxes.filter((b) => /^(What the|Muggs, an|Muggs lived|The writer|Old Major|The wizard|The dwarves|Once untied)/.test(b.t));
+      const card = await page.$eval('[data-card]', (e) => { const b = e.getBoundingClientRect(); return b.y; });
+      for (const r of rec) assert.ok(r.b <= card + 1 && r.y >= 0 && r.x >= 0 && r.r <= vp.width, `${id} at ${vp.width} ${mode}: recap line outside its room ${JSON.stringify(r)} card at ${card}`);
+      await ctx.close();
+    }
+  }
 });

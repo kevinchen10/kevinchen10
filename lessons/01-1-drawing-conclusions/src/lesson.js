@@ -1,4 +1,4 @@
-// "Drawing Conclusions": the opening quote, then 26 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "Drawing Conclusions": the opening quote, then 28 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them. A passage is taken as literally true, and every conclusion is true, false or not certain.
 // Written for a first-time reader: each thing is drawn before it is named or asked about, one idea per caption, and the
 // reason follows each verdict. The three verdicts keep one wording throughout: true = the words guarantee it,
@@ -11,7 +11,9 @@
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
-  beats.push(root.Q.beat()); // the opening quote
+  const quoteBeat = root.Q.beat(); // the opening quote, with one line that says who wrote it and what the hard word means
+  quoteBeat.guide.learn = 'René Descartes, a French thinker, warns against “precipitancy”: rushing to a conclusion. This lesson practices not rushing.';
+  beats.push(quoteBeat);
 
   // ---------------------------------------------------------------- what the sorters hold
   const BINS = [{ id: 'true', text: 'true' }, { id: 'false', text: 'false' }, { id: 'unsure', text: 'not certain' }];
@@ -29,7 +31,7 @@
     { id: 't1', text: 'The trolls had been quarreling.', tag: 'quarreling', tagN: 'fuss' },
     { id: 't2', text: 'The dwarves couldn’t hear anything in the sacks.', tag: 'heard nothing', tagN: 'deaf' },
     { id: 't3', text: 'Daylight turned the trolls into stone.', tag: 'turned to stone', tagN: 'rock' },
-    { id: 't4', text: 'Bilbo told his part more than once.', tag: 'told again', tagN: 'told' },
+    { id: 't4', text: 'Bilbo told his side more than once.', tag: 'told again', tagN: 'told' },
   ];
   const TROLL_KEY = { t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' };
   const GUESSES = [
@@ -54,6 +56,30 @@
     const h = W.measure(text, { size: size * ui, width }).h;
     const mob = Text(text, { space: 'hud', at: [ins.left + (ctx.size.w - ins.left - ins.right) / 2, ins.top + 6 + h / 2], size, width, color: K.text, z: 30 });
     return { mob, h: Math.ceil(h + 10) };
+  }
+
+  // "What the story says": the key words of a passage, kept on screen while the learner sorts (the pictures are gone by then).
+  // `below` is the height the sorter takes at the bottom. Returns every mob it made.
+  function recap(ctx, title, lines, below) {
+    const ui = ctx.uiScale, ins = ctx.insets, nar = ctx.narrow;
+    let size = nar ? 15 : 18;
+    const width = Math.min(640, ctx.size.w - ins.left - ins.right - 32);
+    const cx = ins.left + (ctx.size.w - ins.left - ins.right) / 2;
+    const top = ins.top + 8 * ui, bottom = ctx.size.h - ins.bottom - below - 6 * ui;
+    // teaching mode draws everything larger: the text shrinks until the whole list fits above the dealt card
+    let th, gap, hs, total;
+    const measure = () => {
+      th = W.measure(title, { size: (size - 2) * ui }).h; gap = (nar ? 9 : 10) * ui;
+      hs = lines.map((l) => W.measure(l, { size: size * ui, width }).h);
+      total = th + gap * 1.5 + hs.reduce((a, b) => a + b, 0) + gap * (lines.length - 1);
+    };
+    measure();
+    while (total > bottom - top && size > 10) { size -= 1; measure(); }
+    let y = top + Math.max(0, (bottom - top - total) / 2);
+    const out = [Text(title, { space: 'hud', at: [cx, y + th / 2], size: size - 2, color: K.muted, z: 30 })];
+    y += th + gap * 1.5;
+    lines.forEach((l, k) => { out.push(Text(l, { space: 'hud', at: [cx, y + hs[k] / 2], size, width, color: K.text, z: 30 })); y += hs[k] + gap; });
+    return out;
   }
 
   // The three bins (true / false / not certain) as a panel of tags along the bottom.
@@ -99,7 +125,7 @@
   });
 
   beat('conclusion', {
-    learn: 'The guests start to think about what comes next. Something you decide from what you were told is called a *conclusion*.',
+    learn: 'The guests start to wonder about the meal, and about Peg. A *conclusion* is something you decide from what you were told.',
     teach: 'Each guest draws a conclusion.',
     ask: 'What is a conclusion?',
     answer: 'Something you decide from what you were told or read. Here: what the guests decide from the host’s words.',
@@ -111,8 +137,8 @@
   });
 
   beat('guest-thoughts', {
-    learn: 'Three conclusions they might draw. Which is *guaranteed*: sure to be true if the host’s words are true? Tap its box below.',
-    teach: 'Tap the box with the guaranteed thought.',
+    learn: 'Which of these three conclusions is *guaranteed*: sure, if the host’s words are true? Tap one box, then press the arrow at right (check).',
+    teach: 'Tap one box, then press check.',
     ask: 'Which thought does the sentence guarantee?',
     answer: '“There will be meatballs.” The other two may be true, but the sentence does not settle them.',
   }, async (ctx) => {
@@ -123,8 +149,8 @@
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'meatballs' });
     const ok = pick === 'meatballs';
-    ctx.say(ok ? 'Yes. If Peg serves meatballs, there will be meatballs. Whether Peg is a person, or anyone’s wife, the host never says.'
-      : 'Only the meatballs are guaranteed. Peg could be anyone, or anything. The guests filled that part in themselves.', 'Guaranteed: the meatballs.');
+    ctx.say(ok ? 'Yes: Peg serves meatballs, so there will be meatballs. Blue marks the answer, yellow your pick, and a gray ? what the words leave open.'
+      : 'Only the meatballs are guaranteed (blue); yellow is your pick. A gray ? marks what the host never says: who Peg is.', 'Guaranteed: the meatballs.');
     const unknown = GUESSES.filter((x) => x.id !== 'meatballs').map((x) => {
       const r = w.rect(x.id);
       return Text('?', { space: 'hud', at: ctx.narrow ? [r.x + r.w + 16, r.y + r.h / 2] : [r.x + r.w / 2, r.y - 16], size: 22, color: K.muted, z: 52 });
@@ -135,7 +161,7 @@
   });
 
   beat('literally', {
-    learn: 'To judge a conclusion, take the words as *literally* true: exactly what they say, nothing more and nothing less.',
+    learn: 'To judge a conclusion, take the words *literally*: exactly what they say, nothing more. “True” will mean: the words guarantee it.',
     teach: 'Take the words literally.',
     ask: 'What does it mean to take the host’s words literally?',
     answer: 'Accept exactly what they say as true, and add nothing to them: no guessing about who Peg is.',
@@ -145,8 +171,8 @@
   });
 
   beat('three-bins', {
-    learn: 'Sort the thoughts into three bins. Meatballs go in *true*: the words guarantee them. The Peg thoughts wait in the last bin.',
-    teach: 'Three bins. The meatballs go in true.',
+    learn: 'Watch the thoughts drop into bins. Meatballs go in *true*: the words guarantee them. The Peg ones wait in the unnamed bin.',
+    teach: 'Watch the thoughts drop into bins.',
     ask: 'Why does “There will be meatballs” go in true?',
     answer: 'The host’s words guarantee it: if Peg is serving meatballs, there are meatballs.',
   }, async (ctx) => {
@@ -181,7 +207,7 @@
   });
 
   beat('not-certain', {
-    learn: 'The Peg thoughts might be right, but the host’s words don’t decide them either way. So their bin is called *not certain*.',
+    learn: 'Peg may well be a person, but the host’s words don’t settle it either way. So the third bin is called *not certain*.',
     teach: 'The last bin: not certain.',
     ask: 'Why are the two Peg thoughts not certain?',
     answer: 'The host’s words fit a Peg who is a person, a wife, or neither. They do not decide, so the thoughts are neither true nor false.',
@@ -194,10 +220,10 @@
 
   // ---------------------------------------------------------------- Muggs
   beat('muggs', {
-    learn: 'Next, a true story a writer told about his dog, Muggs, an *Airedale* (the largest kind of terrier). Muggs bit people.',
+    learn: 'Next, a true story a writer told about his dog, Muggs, an *Airedale*: a big, boxy, wiry-haired dog. Muggs bit people.',
     teach: 'Muggs, the biting Airedale.',
     ask: 'What kind of dog was Muggs?',
-    answer: 'An Airedale, a large terrier, and one that bit people.',
+    answer: 'An Airedale, a big, boxy, wiry-haired dog, and one that bit people.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, o = FG.panelOrigin;
@@ -264,7 +290,7 @@
   });
 
   beat('muggs-all', {
-    learn: 'That is the whole story. Next you judge five conclusions about it. Take the story literally: use only what it says.',
+    learn: 'That is the whole story. First two ways to test a conclusion, then you sort five. Judge from the story’s words only.',
     teach: 'The four pictures of Muggs’s story.',
     ask: 'Before sorting: what may you use to judge each conclusion?',
     answer: 'Only what the story says, taken literally: nothing from outside it, and no guessing.',
@@ -277,27 +303,11 @@
     await ctx.play(ctx.frame(stripBox([0, 1, 2, 3], nar), { pad: 10, runTime: 1.3 }), FadeOut(words, { runTime: 0.8 }), Transform(S.pic0, { opacity: 1 }, { runTime: 0.8 }), ...slide);
   });
 
-  beat('sort-muggs', {
-    learn: 'Each conclusion comes on a card above three bins. Drag the card onto its bin, or tap the bin. With all five in, press check.',
-    teach: 'Drag each card onto a bin below.',
-    ask: 'Which bin does each conclusion go in?',
-    answer: 'Airedale: true. At least forty: true. Eleven when he died: false (almost eleven). The Major missed: not certain. Everyone who got candy had been bitten: not certain.',
-  }, async (ctx) => {
-    ctx.say();
-    const nar = ctx.narrow;
-    const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx, MUGGS_CARDS), BINS, {}));
-    await ctx.play(ctx.frame(stripBox([0, 1, 2, 3], nar), { insets: w.inset(), pad: 8, runTime: 1.3 }));
-    await ctx.play(w.show());
-    await ctx.ask(w, { default: Object.assign({}, MUGGS_KEY) });
-    ctx.say('Airedale and forty or more are in the story: true. Almost eleven is not eleven: false. The last two are not certain. Next, why.', 'Each card in its bin.');
-    await ctx.play(w.reveal(MUGGS_KEY));
-  });
-
   // ---------------------------------------------------------------- the two-picture test
   beat('miss', {
-    learn: 'Why is “The Major missed” not certain? Picture a miss: the shot goes wide and Muggs runs off. The story still holds.',
-    teach: 'Picture one: a miss.',
-    ask: 'If the Major missed, does anything in the story become false?',
+    learn: 'Try one conclusion: “The Major missed.” Picture it true: the shot goes wide and Muggs runs off. Nothing in the story breaks.',
+    teach: 'Picture one: the card is true.',
+    ask: 'If the Major missed, does anything in the story break?',
     answer: 'No. Muggs runs off and lives to almost eleven, just as the story says.',
   }, async (ctx) => {
     ctx.say();
@@ -329,7 +339,7 @@
         g.candles = cr.candles; g.flames = cr.flames;
         g.age = Text('almost 11', { at: [ox + 4.75, oy + 3.2], size: sz(ctx) * 1.1, color: K.num, z: 30 });
       }
-      g.label = Text('fits the story', { at: [ox + FG.PW / 2, oy - 0.45], size: nar ? 14 : 17, color: K.text, z: 30 });
+      g.label = Text(i === 0 ? 'card true' : 'card false', { at: [ox + FG.PW / 2, oy - 0.45], size: nar ? 14 : 17, color: K.text, z: 30 });
       return g;
     });
     const boxOf = (ps) => [Math.min(...ps.map((p) => p[0])) - 0.2, Math.min(...ps.map((p) => p[1])) - 0.9, Math.max(...ps.map((p) => p[0])) + FG.PW + 0.2, Math.max(...ps.map((p) => p[1])) + FG.PH + 0.2];
@@ -338,7 +348,7 @@
     await ctx.play(LaggedStart([Create(card, { runTime: 0.6 }), Write(cardText, { runTime: 1 })], { lagRatio: 0.3 }));
     await drawPicture(ctx, 0);
   });
-  // one of the two pictures of the Major's shot, with its "fits the story" label
+  // one of the two pictures of the Major's shot, labeled "card true" or "card false"
   async function drawPicture(ctx, i) {
     const g = S.tp.pic[i];
     await ctx.play(LaggedStart([Create(S.tp.frames[i], { runTime: 0.6 }), Create(g.major, { runTime: 0.9 }), Create(g.puff, { runTime: 0.5 }), Create(g.shot, { runTime: 0.7 }), Create(g.dog, { runTime: 0.8 }), Create(g.speed, { runTime: 0.4 }), Create(g.extra, { runTime: 0.5 })], { lagRatio: 0.25 }));
@@ -347,8 +357,8 @@
   }
 
   beat('two-pictures', {
-    learn: 'Now picture a hit that only grazed him. The wound heals, and Muggs still lives to almost eleven. The story holds again.',
-    teach: 'Picture two: a hit Muggs lived through.',
+    learn: 'Now picture it false: the shot only scratched him, he healed, and he still lived to almost eleven. Nothing in the story breaks.',
+    teach: 'Picture two: the card is false.',
     ask: 'Describe a version of events in which the Major hit Muggs and the story is still true.',
     answer: 'He hit him, the wound healed, and Muggs lived to almost eleven. Since a miss fits too, “missed” is not certain.',
   }, async (ctx) => {
@@ -358,7 +368,7 @@
   });
 
   beat('both-fit', {
-    learn: 'Both pictures fit, so the story can’t decide. The *two-picture test*: if a card fits the story both ways, it is not certain.',
+    learn: 'The story fits with the card true AND with it false. That is the *two-picture test*: fits both ways means *not certain*.',
     teach: 'Both pictures fit: not certain.',
     ask: 'What is the two-picture test?',
     answer: 'If you can picture the story with the card true, and also with it false, the story does not decide: the card is not certain.',
@@ -369,10 +379,10 @@
 
   // ---------------------------------------------------------------- the candy card: the arrow turned around
   beat('story-arrow', {
-    learn: 'Now the candy card. The story says: if Muggs bit you, you got candy. Our arrow is read “so”: bitten, so got candy.',
+    learn: 'Now the candy card. The story says: if Muggs bit you, you got candy. We draw that as an arrow; read it as “so”: bitten, so got candy.',
     teach: 'The story says: bitten, so got candy.',
     ask: 'What does the arrow from “bitten” to “got candy” say?',
-    answer: 'Everyone Muggs bit got candy from Mother.',
+    answer: 'Everyone Muggs bit got candy from the writer’s mother.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, ins = ctx.insets, nar = ctx.narrow;
@@ -409,10 +419,10 @@
   });
 
   beat('confess', {
-    learn: 'The card turns the arrow around: got candy, so bitten. The story never says that. Mother may have sent candy to friends too.',
+    learn: 'Here is the card’s arrow: it turns the story’s around. Got candy, so bitten. Does the story say that? Look at the arrow swing.',
     teach: 'The card’s arrow points the other way.',
-    ask: 'Could Mother have sent candy to someone Muggs never bit?',
-    answer: 'Nothing in the story rules it out, so the card is not certain. Turning a statement around like this is a trap that a later lesson names (the converse).',
+    ask: 'Does the story say “got candy, so bitten”?',
+    answer: 'No. The story says bitten, so got candy. The card turns the arrow around, which is a different claim.',
   }, async (ctx) => {
     ctx.say();
     const { L2, r2, about } = S.ar;
@@ -422,12 +432,57 @@
     await ctx.play(AnimGroup([Rotate(r2.arr.shaft, 180, about, { runTime: 1.2 }), Rotate(r2.arr.head, 180, about, { runTime: 1.2 })]));
   });
 
+
+  beat('candy-fits', {
+    learn: 'The writer’s mother may have sent candy to friends Muggs never bit. The story fits both ways, so the card is *not certain*.',
+    teach: 'Both ways fit: not certain.',
+    ask: 'Why is the candy card not certain?',
+    answer: 'The story fits a world where only bitten people got candy, and one where a friend got candy too. It does not decide, so the card is not certain.',
+  }, async (ctx) => {
+    ctx.say();
+    const { r2 } = S.ar;
+    await ctx.play(Indicate([r2.a, r2.b], { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // what each card's verdict rests on, for the feedback after the check
+  const MUGGS_WHY = {
+    c1: 'The story calls Muggs an Airedale, so that card is true.',
+    c2: 'The story says the list reached forty or more, so that card is true.',
+    c3: '“Almost eleven” is not eleven, so that card is false.',
+    c4: 'A miss and a scratch both fit the story, so the Major card is not certain.',
+    c5: 'The story never turns its arrow around, so the candy card is not certain.',
+  };
+  const PICK_KEY = ' Yellow: your pick. Blue: the right bin.';
+  beat('sort-muggs', {
+    learn: 'Five conclusions now, one card at a time. Drag a card onto a bin, or tap a bin. After the fifth, press the arrow at right (check).',
+    teach: 'Drag each card onto a bin; press check.',
+    ask: 'Which bin does each conclusion go in?',
+    answer: 'Airedale: true. At least forty: true. Eleven when he died: false (almost eleven). The Major missed: not certain. Everyone who got candy had been bitten: not certain.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx, MUGGS_CARDS), BINS, { markWrong: true }));
+    const words = recap(ctx, 'What the story says', [
+      'Muggs, an Airedale, bit people.',
+      'The writer’s mother sent candy to each person he bit: forty or more names.',
+      'Old Major Moberly once fired at him.',
+      'Muggs lived to be almost eleven.',
+    ], w.inset().bottom || 0);
+    await ctx.play(LaggedStart(words.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.2 }));
+    await ctx.play(w.show());
+    const d = await ctx.ask(w, { default: Object.assign({}, MUGGS_KEY) });
+    const bad = Object.keys(MUGGS_KEY).find((k) => d[k] !== MUGGS_KEY[k]);
+    ctx.say(bad ? MUGGS_WHY[bad] + PICK_KEY : 'All five right. Two were plainly in the story, one was ruled out by “almost”, and two fit both ways.', 'Each card in its bin.');
+    await ctx.play(w.reveal(MUGGS_KEY));
+  });
+
+
   // ---------------------------------------------------------------- the trolls
   beat('wizard', {
-    learn: 'One more *passage*, a short piece from a fantasy book. A wizard steps from behind a tree and helps Bilbo out of a thornbush.',
+    learn: 'Another *passage* (a short piece of writing), from a fantasy story. A wizard helps Bilbo, a small traveler, out of a thornbush.',
     teach: 'A wizard helps Bilbo out of a thornbush.',
     ask: 'Who helps Bilbo out of the thornbush?',
-    answer: 'A wizard, who steps out from behind a tree.',
+    answer: 'A wizard, who steps out from behind a tree, helps Bilbo, a small traveler, out of a thornbush.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, o = FG.panelOrigin;
@@ -439,26 +494,39 @@
   });
 
   beat('daylight', {
-    learn: '*Trolls* are huge, rough fairy-tale giants. The wizard’s voice kept these trolls quarreling until daylight made an end of them.',
+    learn: '*Trolls* are huge, rough giants. The wizard’s voice kept them arguing until daylight made an end of them: finished them off.',
     teach: 'Daylight made an end of the trolls.',
     ask: 'What ended the trolls, according to this passage?',
-    answer: 'Daylight: the light came and made an end of them, and the passage does not say how.',
+    answer: 'Daylight: the light came and made an end of them. The wizard’s voice kept them arguing until then.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, b = S.t.b;
     // the sun sits in the top corner of this picture: keep it clear of the mode label
     await ctx.play(ctx.frame(panelsBox([0, 1], nar), { insets: { top: 24 * ctx.uiScale }, pad: 12, runTime: 1.2 }));
     await ctx.play(LaggedStart([Create(S.tf[1], { runTime: 0.7 }), Create(b.trolls, { runTime: 1.1, lagRatio: 0.1 }), Create(b.quarrel, { runTime: 0.6 }), Create(b.horizon, { runTime: 0.6 })], { lagRatio: 0.3 }));
-    // the light spreads: rays and a sun; the trolls fade (they are never shown turning to stone)
+    // the light spreads: rays and a sun
     await ctx.play(LaggedStart([Create(b.sun, { runTime: 0.8 }), ...b.rays.map((r) => Create(r, { runTime: 0.5 }))], { lagRatio: 0.12 }));
-    await ctx.play(Transform(b.trolls, { opacity: 0.18 }, { runTime: 1.2 }), Transform(b.quarrel, { opacity: 0 }, { runTime: 0.8 }));
+  });
+
+  beat('daylight-how', {
+    learn: 'How did daylight finish them off? The passage doesn’t say, so the picture doesn’t show it: the trolls fade out and a gray ? is left.',
+    teach: 'The passage doesn’t say how.',
+    ask: 'Does the passage say how daylight ended the trolls?',
+    answer: 'No. It says only that the light made an end of them, not what happened to them.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = S.t.b, [ox, oy] = FG.panelOrigin(1, ctx.narrow);
+    const q = (S.how = Text('?', { at: [ox + 3.2, oy + 3.0], size: ctx.narrow ? 30 : 48, color: K.muted, z: 30 }));
+    await ctx.play(Transform(b.trolls, { opacity: 0 }, { runTime: 1.2 }), Transform(b.quarrel, { opacity: 0 }, { runTime: 0.8 }));
+    await ctx.play(Write(q, { runTime: 0.7 }));
+    await ctx.play(Indicate(q, { scale: 1.3, runTime: 0.8 }));
   });
 
   beat('trolls', {
-    learn: '*Dwarves*, small bearded folk, lay tied in sacks, hearing the trolls plan to cook them. Freed, they made Bilbo tell his part twice.',
+    learn: '*Dwarves* (small bearded folk) lay tied in sacks, hearing the trolls plan to cook them. Once untied, they made Bilbo tell his side twice.',
     teach: 'Dwarves in sacks; Bilbo tells it twice.',
-    ask: 'How many times did Bilbo tell his part?',
-    answer: 'Twice: the dwarves made him tell it twice over. Also on screen: the voice kept the trolls quarreling, and daylight ended them.',
+    ask: 'How many times did Bilbo tell his side?',
+    answer: 'Twice: the dwarves made him tell it twice over. Also on screen: the voice kept the trolls arguing, and daylight ended them.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, c = S.t.c;
@@ -467,36 +535,44 @@
     await ctx.play(LaggedStart([Create(c.bilbo, { runTime: 0.8 }), Create(c.talk, { runTime: 0.9, lagRatio: 0.4 })], { lagRatio: 0.4 }));
   });
 
+  const TROLL_WHY = {
+    t3: 'The passage doesn’t say how daylight ended them: stone is a guess, not certain.',
+    t2: 'The dwarves heard the trolls plan from the sacks, so “couldn’t hear” is false.',
+    t4: 'Bilbo told his side twice over, so “more than once” is true.',
+    t1: 'The wizard’s voice kept them arguing, so that card is true.',
+  };
   beat('your-turn', {
-    learn: 'Your turn: four cards about the trolls. Use only what the passage says. Drag each card onto its bin, then press check.',
-    teach: 'Your turn: drag each card onto a bin.',
+    learn: 'Your turn: four cards about the trolls. Use only what the passage says. Drag each card onto a bin, then press the arrow at right (check).',
+    teach: 'Drag each card onto a bin; press check.',
     ask: 'Which bin does “Daylight turned the trolls into stone” go in?',
-    answer: 'Not certain. Readers of the full story know it happens, but this passage only says the light made an end of them. Outside knowledge is the usual way to get it wrong.',
+    answer: 'Not certain. The passage says only that daylight made an end of them, not how. Adding what you think happened is the usual way to get it wrong.',
   }, async (ctx) => {
     ctx.say();
-    const nar = ctx.narrow;
+    await wipe(ctx, 0.7);
     const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx, TROLL_CARDS), BINS, { markWrong: true }));
-    const slide = nar ? toGrid([[S.tf[0], S.t.a], [S.tf[1], S.t.b], [S.tf[2], S.t.c]]) : [];
-    await ctx.play(ctx.frame(stripBox([0, 1, 2], nar), { insets: w.inset(), pad: 8, runTime: 1.3 }), ...slide);
+    const words = recap(ctx, 'What the passage says', [
+      'The wizard’s voice kept the trolls arguing until daylight made an end of them.',
+      'The dwarves lay in sacks, hearing the trolls plan to cook them.',
+      'Once untied, they made Bilbo tell his side twice.',
+    ], w.inset().bottom || 0);
+    await ctx.play(LaggedStart(words.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.2 }));
     await ctx.play(w.show());
     const d = await ctx.ask(w, { default: Object.assign({}, TROLL_KEY) });
+    const bad = ['t3', 't2', 't4', 't1'].find((k) => d[k] !== TROLL_KEY[k]);
     let learn;
-    if (d.t3 === 'true') learn = 'You know the story, so stone feels true. But this passage only says daylight made an end of them. On its own: not certain.';
-    else if (d.t3 === 'false') learn = 'False would mean the passage rules it out. It only says daylight made an end of them, so stone is not certain.';
-    else if (d.t2 !== 'false') learn = 'The dwarves heard it all from inside the sacks, so “couldn’t hear” is false. Stone is right: not certain.';
-    else if (d.t4 !== 'true') learn = 'Bilbo told his part twice over, so “more than once” is true. Stone is right: not certain.';
-    else if (d.t1 !== 'true') learn = 'The wizard’s voice kept them quarreling, so that card is true. Stone is right: not certain.';
-    else learn = 'All four right. Stone is how the full story goes, but this passage only says daylight made an end of them.';
+    if (bad === 't3' && d.t3 === 'false') learn = 'False would mean the passage rules stone out. It says nothing about how daylight ended them, so stone is not certain.';
+    else if (bad) learn = TROLL_WHY[bad] + PICK_KEY;
+    else learn = 'All four right. The passage never says how daylight ended the trolls, so stone is a guess: not certain.';
     ctx.say(learn, 'The four cards, checked.');
     await ctx.play(w.reveal(TROLL_KEY));
   });
 
   // ---------------------------------------------------------------- back to the dinner, what to keep, what comes next
   beat('peg', {
-    learn: 'Back at dinner. The guests felt sure about Peg, but the host’s words never say who Peg is. They treated not certain as true.',
+    learn: 'Back at dinner. The ? in the kitchen door is Peg: the words never say who Peg is. Feeling sure who Peg is treats *not certain* as true.',
     teach: 'Back at the dinner table.',
-    ask: 'What mistake did the guests make?',
-    answer: 'They treated not-certain conclusions as if they were true.',
+    ask: 'What mistake would a guest make by feeling sure who Peg is?',
+    answer: 'Treating a not-certain conclusion as if it were true.',
   }, async (ctx) => {
     ctx.say();
     const speech = band(ctx, '“Spaghetti’s on the table, folks. Peg is serving the meatballs.”');
@@ -517,6 +593,7 @@
     'True: the words guarantee it.',
     'False: the words rule it out.',
     'Not certain: the words don’t decide it either way (the two-picture test).',
+    'A statement turned around is a new claim: test it too.',
     'The usual mistake: treating not certain as true.',
   ];
   beat('takeaway', {
@@ -532,7 +609,7 @@
     const cx = i.left + (ctx.size.w - i.left - i.right) / 2;
     const gap = (n ? 14 : 12) * ui, gapBig = (n ? 26 : 22) * ui;
     const hs = TAKEAWAY.map((s) => W.measure(s, { size: size * ui, width }).h);
-    const gaps = TAKEAWAY.map((_, k) => (k === 0 ? 0 : k === 1 || k === 4 ? gapBig : gap));
+    const gaps = TAKEAWAY.map((_, k) => (k === 0 ? 0 : k === 1 || k === TAKEAWAY.length - 1 ? gapBig : gap));
     const total = hs.reduce((a, b) => a + b, 0) + gaps.reduce((a, b) => a + b, 0);
     let y = Math.max(i.top + 12 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
     const rows = TAKEAWAY.map((s, k) => {
@@ -545,9 +622,9 @@
   });
 
   beat('teaser', {
-    learn: 'Next: sentences shaped “if this, then that”. A car-rental counter makes a promise. What exactly does it promise?',
+    learn: 'Next: “if this, then that” sentences, like this sign. Teal is the “if” part, orange is the “then” part, and the arrow reads “then.”',
     teach: 'Next: Conditional Statements.',
-    ask: 'What is the counter promising?',
+    ask: 'What is the counter promising, and which part is the “if”?',
     answer: 'That on a day it runs out of cars, it will find you one from a competitor. The next lesson looks at what such a promise does and does not say.',
   }, async (ctx) => {
     ctx.say();
@@ -571,7 +648,8 @@
     const rack = [FG.rect(1.6, 1.3, 3.6, 2.9, { stroke: K.text, width: 2, z: 5 }), ...[2.0, 2.6, 3.2].map((x) => FG.line([x, 2.7], [x, 2.15], { width: 1.8 })), ...[2.0, 2.6, 3.2].map((x) => FG.ring([x, 2.0], 0.14, { stroke: K.text, width: 1.8, z: 5 }))];
     await wipe(ctx, 0.7, ctx.frame([-5.4, -0.5, 4.4, 3.1], { insets: { top: bh + 14 }, pad: 12, runTime: 1.2 }));
     await ctx.play(LaggedStart([Create(sign, { runTime: 0.8 }), Write(a, { runTime: 1.1 }), Write(bText, { runTime: 1.6 })], { lagRatio: 0.45 }));
-    await ctx.play(LaggedStart([Create(shaft, { runTime: 0.4 }), Create(head, { runTime: 0.3 }), Indicate(a, { scale: 1.08, runTime: 0.7 }), Indicate(bText, { scale: 1.08, runTime: 0.7 })], { lagRatio: 0.4 }));
+    const thenLab = Text('then', { space: 'hud', at: [cx + 34 * ui, ay], size: nar ? 15 : 18, color: K.muted, z: 52 });
+    await ctx.play(LaggedStart([Create(shaft, { runTime: 0.4 }), Create(head, { runTime: 0.3 }), Write(thenLab, { runTime: 0.5 }), Indicate(a, { scale: 1.08, runTime: 0.7 }), Indicate(bText, { scale: 1.08, runTime: 0.7 })], { lagRatio: 0.4 }));
     await ctx.play(LaggedStart([Create(counter, { runTime: 1 }), Create(clerk, { runTime: 0.9 }), Create(rack, { runTime: 0.8 }), Create(car, { runTime: 1 })], { lagRatio: 0.3 }));
   });
 
