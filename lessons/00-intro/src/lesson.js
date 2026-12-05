@@ -162,18 +162,20 @@
   function knownPin(ctx, kind, n, L) {
     const k = KIND[kind], [name, p] = k.pins[n];
     const legs = k.legs(p).map(([a, b]) => Line(a, b, { stroke: k.color, width: 1.6, opacity: 0.5, z: 20 }));
-    const pm = name === 'E' ? pinMobs(p, `${name} ${fmt1(k.total(p))}`, k.color, 0, -34) : pinMobs(p, `${name} ${fmt1(k.total(p))}`, k.color);
+    const lab = `${name} ${fmt1(k.total(p))}`;
+    const pm = name === 'E' ? pinMobs(p, lab, k.color, 0, -34) : kind === 'surfer' ? pinMobs(p, lab, k.color, 16, 36) : pinMobs(p, lab, k.color);
     const r = row(L, n, sumTex(k.parts(p), k.total(p), L, name), k.color);
     const parts = k.parts(p);
-    const nums = k.legs(p).map(([a, b], i) => Text(fmt1(parts[i]), { at: mid(a, b), dy: -9, size: 13, color: k.color, z: 31 }));
+    const nums = k.legs(p).map(([a, b], i) => Text(fmt1(parts[i]), { at: name === 'E' && kind === 'spotter' && i === 0 ? lerp2(a, b, 0.35) : mid(a, b), dy: -9, size: 13, color: k.color, z: 31 }));
     dyn(legs, pm, r, nums);
     S.pinMobs.push(...pm);
     S.temp.push(...legs, r, ...nums);
+    S.knownPaths.push(...legs, ...nums);
     return [...legs, ...nums, ...pm, r];
   }
   async function showKnown(ctx, kind, n, first) {
     const L = panelFor(ctx, kind);
-    if (first) { S.pinMobs = []; S.temp = []; await ctx.play(frameIsland(ctx, L)); }
+    if (first) { S.pinMobs = []; S.temp = []; S.knownPaths = []; await ctx.play(frameIsland(ctx, L)); }
     const ms = knownPin(ctx, kind, n, L);
     await ctx.play(LaggedStart(ms.map((m) => FadeIn(m, { runTime: 0.7 })), { lagRatio: 0.12 }));
   }
@@ -186,6 +188,8 @@
     const rows = k.pins.length + 2, L = panelFor(ctx, kind);
     const temp = S.temp;
     ctx.say();
+    await retire(ctx, S.knownPaths, 0.4);
+    S.knownPaths = [];
     // the learner's pins from earlier in this beat (a resize or a rebuild keeps them)
     const addPinMobs = (pin) => { const ms = pinMobs(pin.p, fmt1(pin.total), k.color, 19); scene.add(...ms); dyn(ms); S.pinMobs.push(...ms); };
     st.pins.forEach(addPinMobs);
@@ -353,7 +357,7 @@
 
   // ================================================================== the compass moves to B
   beat('second-circle', {
-    learn: 'Now the metal tip moves to $B$ and the pencil to $A$. The opening is the same, so this circle will be the same size.',
+    learn: 'Now the metal tip goes to $B$ and the pencil to $A$. The *opening*, the gap from tip to pencil, has not changed, so this circle is the same size.',
     teach: 'The compass moves to B, same opening.',
     ask: 'The compass moves to B with the same opening. How big will its circle be?',
     answer: 'The same size as the first circle: the opening has not changed, so it is again the length of AB.',
@@ -399,7 +403,7 @@
     dyn(S.cDot);
     await ctx.play(FadeIn(S.cDot, { runTime: 0.5 }), Write(S.pC));
     const extra = [];
-    { const m = W.mark(g, ok, { dx: 22, dy: -22, mobOpts: { z: 53 } }); dyn(m); extra.push(FadeIn(m, { runTime: 0.5 })); }
+    if (ok) { const m = W.mark(g, true, { dx: 22, dy: -22, mobOpts: { z: 53 } }); dyn(m); extra.push(FadeIn(m, { runTime: 0.5 })); }
     await ctx.play(LaggedStart([Create(S.ca, { runTime: 0.9 }), Create(S.cb, { runTime: 0.9 }), ...extra], { lagRatio: 0.4 }));
   });
 
@@ -420,12 +424,13 @@
 
   // ================================================================== the name
   beat('equilateral', {
-    learn: 'A triangle whose three sides are equal is called *equilateral*. “Equi-” means equal, and “lateral” means side.',
+    learn: 'Three equal sides give the triangle its name: *equilateral*. “Equi-” means equal, and “lateral” means side.',
     teach: 'An equilateral triangle.',
     ask: 'What does “equilateral” mean?',
     answer: 'Equal-sided: all three sides of the triangle have the same length.',
   }, async (ctx) => {
     ctx.say();
+    await ctx.play(Transform([S.ca, S.cb], { stroke: K.text }, { runTime: 0.5 }));
     S.word = Text('equilateral', { at: ctx.size.w < 600 ? EU.C : [2, 0.8], dy: ctx.size.w < 600 ? -72 : 0, size: 22, color: K.text, z: 30 });
     dyn(S.word);
     await ctx.play(Write(S.word));
@@ -484,10 +489,10 @@
   });
 
   beat('spotter-corners', {
-    learn: 'He does not know which corner is the best lookout, so he spends a day at each.',
+    learn: 'A ship could pass any corner, so each day he will keep watch from a different one.',
     teach: 'He visits each corner, a day each.',
     ask: 'Why does the spotter visit every corner, not just one?',
-    answer: 'He does not know which corner is best for seeing ships, so he takes turns: a day at each corner.',
+    answer: 'A ship could pass any corner, so he takes turns keeping watch from each one, a day at each.',
   }, async (ctx) => {
     ctx.say();
     for (const c of [I.A, I.B, I.C]) {
@@ -524,7 +529,7 @@
     await retire(ctx, [S.demo, S.tufts]);
     const w = tapPoint(ctx.scene, { bounds: REG.island, clamp: I.clampInside, label: 'Tap the best place for the spotter’s house' });
     const g = await ctx.ask(w, { default: [4.5, 3] });
-    S.spotGuess = g;
+    S.spotGuess = g; S.spotTap = w.mobs;
     dyn(w.mobs);
     ctx.say('Your guess is the yellow dot. Next, let’s measure a few spots.', 'Your guess: the yellow dot.');
   });
@@ -577,17 +582,18 @@
 
   // ================================================================== reveal: the least path
   beat('spotter-reveal', {
-    learn: 'The smallest total, about 20.8 km, is at the center, the spot equally far from all three corners.',
+    learn: 'The smallest total we measured, about 20.8 km, is at the center, the spot equally far from all three corners.',
     teach: 'The least path: at the center.',
     ask: 'Where on the island do you think the total is smallest? Where is it largest?',
-    answer: 'The total is smallest at the center, about 20.8 km, and grows toward the corners. The learner’s own guess is shown next to the lowest measured spot.',
+    answer: 'The smallest total we measured is at the center, about 20.8 km, and grows toward the corners. The learner’s own guess is shown next to the lowest measured spot.',
   }, async (ctx) => {
     const L = panelFor(ctx, 'spotter');
     const low = I.lowest(heatSpot());
     const you = I.spotterTotal(S.spotGuess);
     const gap = you - low.v;
-    const verdict = gap < 0.3 ? 'very close' : `${fmt1(gap)} km more`;
-    ctx.say(`The smallest total, about ${fmt1(low.v)} km, is at the center, the spot equally far from all three corners. Your guess: ${fmt1(you)} km, ${verdict}.`, 'The least path: at the center.');
+    const close = gap < 0.3;
+    const verdict = close ? 'very close' : `${fmt1(gap)} km more`;
+    ctx.say(`The smallest total we measured, about ${fmt1(low.v)} km, is at the center, the spot equally far from all three corners. Your guess: ${fmt1(you)} km, ${verdict}.`, 'The least path: at the center.');
     const dots = [
       new Dot(S.spotGuess, { r: 7, style: { fill: K.guess, stroke: '#000000', width: 1 }, z: 50 }),
       new Dot(low.p, { r: 7, style: { fill: K.truth, stroke: '#000000', width: 1 }, z: 51 }),
@@ -596,7 +602,7 @@
       Text('you', { at: S.spotGuess, dx: -18, dy: 16, size: 15, color: K.guess, z: 52 }),
       Text('lowest', { at: low.p, dx: 28, dy: -14, size: 15, color: K.truth, z: 52 }),
     ];
-    const hit = I.dist(S.spotGuess, I.center) <= 1.5 ? W.mark(S.spotGuess, true, { dx: 24, dy: -22, mobOpts: { z: 53 } }) : null;
+    const hit = close ? W.mark(S.spotGuess, true, { dx: 24, dy: -22, mobOpts: { z: 53 } }) : null;
     const score = scoreRows(L, [[`you: ${fmt1(you)} km · lowest measured: ${fmt1(low.v)} km`]], [[`you: ${fmt1(you)} km`], [`lowest: ${fmt1(low.v)} km`]], 1);
     S.reveal = [dots, tags, hit, score];
     dyn(dots, tags, hit, score);
@@ -613,7 +619,7 @@
     ctx.say();
     const L = panelFor(ctx, 'spotter');
     const p0 = [6, 3.6], p1 = [3.5, 2.0];
-    await retire(ctx, [S.reveal]);
+    await retire(ctx, [S.reveal, S.spotTap]);
     await ctx.play(Transform(S.heat, { opacity: 0.3 }, { runTime: 0.6 }));
     const h = liveHouse('spotter', p0, { lengths: true });
     const sum = row(L, 1, plainSum(KIND.spotter.parts(p0), I.spotterTotal(p0), L), K.text);
@@ -642,10 +648,10 @@
 
   // ================================================================== the surfer's house
   beat('surfer-house', {
-    learn: 'He builds his house at spot $D$, the same spot as before. From it he will cut a path to each beach.',
-    teach: 'The surfer’s house, at spot D.',
+    learn: 'Say he builds his house at spot $D$, the same spot as before. From it he would cut a path to each beach.',
+    teach: 'The surfer’s house, say at spot D.',
     ask: 'Where does the surfer build his house?',
-    answer: 'At spot D, the same spot we measured for the spotter.',
+    answer: 'Suppose at spot D, the same spot we measured for the spotter.',
   }, async (ctx) => {
     ctx.say();
     await retire(ctx, [S.surfG]);
@@ -706,7 +712,7 @@
   }, async (ctx) => {
     ctx.say();
     const mk = S.mark0;
-    S.perp = Text('perpendicular', { at: [I.D[0] + 0.3, 1.3], align: 'left', size: ctx.narrow ? 15 : 22, color: K.text, z: 30 });
+    S.perp = Text('perpendicular', { at: ctx.narrow ? [I.D[0] + 0.5, 0.55] : [I.D[0] + 0.3, 1.3], align: 'left', size: ctx.narrow ? 15 : 22, color: K.text, z: 30 });
     dyn(S.perp);
     await ctx.play(Indicate(mk, { scale: 1.4, runTime: 0.6 }));
     await ctx.play(Write(S.perp));
@@ -743,7 +749,7 @@
     await clearDyn(ctx, 0.6);
     const w = tapPoint(ctx.scene, { bounds: REG.island, clamp: I.clampInside, label: 'Tap the best place for the surfer’s house' });
     const g = await ctx.ask(w, { default: [4.5, 3] });
-    S.surfGuess = g;
+    S.surfGuess = g; S.surfTap = w.mobs;
     dyn(w.mobs);
     ctx.say('Your guess is the yellow dot. Let’s measure again.', 'Your guess: the yellow dot.');
   });
@@ -787,7 +793,7 @@
     const score = scoreRows(L, [[`you: ${fmt1(you)} km · measured: all ${every} km`]], [[`you: ${fmt1(you)} km`], [`measured: all ${every} km`]]);
     S.score = score; S.youMobs = [yd, yt];
     dyn(S.heat, yd, yt, score);
-    await retire(ctx, S.temp);
+    await retire(ctx, [S.temp, S.surfTap]);
     await ctx.play(SweepIn(S.heat, { runTime: 2 }));
     await ctx.play(LaggedStart([FadeIn(yd, { runTime: 0.5 }), FadeIn(yt, { runTime: 0.5 }), FadeIn(score, { runTime: 0.6 })], { lagRatio: 0.4 }));
   });
@@ -907,24 +913,41 @@
     learn: 'Four things to keep. Measuring showed us patterns, but only reasoning can show that a pattern holds at every spot.',
     teach: 'What to keep.',
     ask: 'What are the four things to remember from this lesson?',
-    answer: 'A compass and straightedge build an equilateral triangle. The spotter’s least path is near the center, his largest total at the corners. Every spot we measured gave the surfer 10.4 km. Measuring suggests; only reasoning makes sure.',
+    answer: 'A compass and straightedge build an equilateral triangle. The least path we measured is at the center, the most at the corners. Every spot we measured gave the surfer 10.4 km. Measuring suggests; only reasoning makes sure.',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.7);
     await ctx.play(FadeOut([S.ab, S.ca, S.cb, S.pA, S.pB, S.pC, ...S.contours, ...S.sideLabs], { runTime: 0.8 }));
     const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
     const left = i.left + (n ? 4 : 40) * ui, width = ctx.size.w - i.right - left - 8;
-    const gap = (n ? 84 : 58) * ui, top = Math.max(i.top + 18 * ui, (i.top + ctx.size.h - i.bottom) / 2 - gap * 1.5);
     const items = [
       'A compass and a straightedge build an equilateral triangle: three equal sides.',
-      'The spotter’s least path is near the center; his largest total is at the corners.',
+      'The least path we measured is at the center; the most is at the corners.',
       'Every spot we measured gave the surfer the same total, 10.4 km.',
       'Measuring suggests. Only reasoning makes sure.',
     ];
-    const rows = items.map((s, k) => [
-      Text(`${k + 1}`, { space: 'hud', at: [left, top + k * gap], align: 'left', size: n ? 20 : 24, color: K.muted, z: 30 }),
-      Text(s, { space: 'hud', at: [left + (n ? 24 : 36) * ui, top + k * gap], align: 'left', width: width - (n ? 24 : 36) * ui, size: n ? 17 : 21, color: K.text, z: 30 }),
-    ]);
+    const fs = (n ? 17 : 21) * ui, tw = width - (n ? 24 : 36) * ui, gap = 14 * ui;
+    // stack the rows by their measured height, so a wrapped item never runs into the next one
+    const hs = items.map((s) => {
+      const el = document.createElement('div');
+      el.className = 'lbl text';
+      el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;text-align:left;width:${tw}px;font-size:${fs}px`;
+      el.textContent = s;
+      (document.getElementById('labels') || document.body).appendChild(el);
+      const h = el.getBoundingClientRect().height;
+      el.remove();
+      return h || fs * 1.25;
+    });
+    const total = hs.reduce((a, h) => a + h, 0) + gap * (items.length - 1);
+    let y = Math.max(i.top + 18 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = items.map((s, k) => {
+      const r = [
+        Text(`${k + 1}`, { space: 'hud', at: [left, y], valign: 'top', align: 'left', size: n ? 20 : 24, color: K.muted, z: 30 }),
+        Text(s, { space: 'hud', at: [left + (n ? 24 : 36) * ui, y], valign: 'top', align: 'left', width: tw, size: n ? 17 : 21, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
     dyn(rows);
     await ctx.play(LaggedStart(rows.map((r) => LaggedStart([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })], { lagRatio: 0.2 })), { lagRatio: 0.6 }));
   });

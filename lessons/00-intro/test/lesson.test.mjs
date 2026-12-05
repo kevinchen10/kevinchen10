@@ -119,7 +119,7 @@ test('the takeaway beat comes right before the teaser and lists the four things 
   await page.waitForFunction(() => document.body.dataset.beatId === 'takeaway' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
   await page.waitForTimeout(300);
   const shown = await page.evaluate(() => document.getElementById('labels').innerText.replace(/\s+/g, ' '));
-  for (const s of ['equilateral triangle', 'near the center', 'corners', '10.4 km', 'Only reasoning makes sure']) assert.ok(shown.includes(s), `takeaway shows "${s}": ${shown}`);
+  for (const s of ['equilateral triangle', 'at the center', 'corners', '10.4 km', 'Only reasoning makes sure']) assert.ok(shown.includes(s), `takeaway shows "${s}": ${shown}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -457,6 +457,9 @@ test('where-circles: a wrong tap is told so and the yellow dot is explained; a r
     await page.evaluate(() => document.getElementById('next').click());
     await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 15000 });
     assert.match(await text(page, '#caption'), re);
+    const o = await worldOrder(page);
+    if (p[0] < 1) assert.equal(o.marks.length, 0, 'a wrong tap left a mark');
+    else assert.ok(o.marks.length > 0, 'a close tap got no check');
     await ctx.close();
   }
 });
