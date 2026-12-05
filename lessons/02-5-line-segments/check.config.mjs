@@ -8,6 +8,7 @@ export default {
     symbols: { right: drags([['s1', 'line'], ['s2', 'seg'], ['s3', 'num']]), wrong: drags([['s1', 'seg'], ['s2', 'line'], ['s3', 'num']]) },
     amy: { right: (h) => h.tapWorld([11, 0]), wrong: (h) => h.tapWorld([4, 0]) },
     bisectors: pick('many', 'one'),
+    midpoints: pick('one', 'many'),
     ina: pick('no', 'yes'),
     'your-turn': { right: (h) => h.tapWorld([8, 0]), wrong: (h) => h.tapWorld([22, 0]) },
   },

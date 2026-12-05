@@ -70,6 +70,7 @@ export const ACT = {
   symbols: { right: dragCards([['s1', 'line'], ['s2', 'seg'], ['s3', 'num']]), wrong: dragCards([['s1', 'seg'], ['s2', 'line'], ['s3', 'num']]) },
   amy: { right: (page) => tapWorld(page, [11, 0]), wrong: (page) => tapWorld(page, [4, 0]), other: (page) => tapWorld(page, [13, 0]) },
   bisectors: { right: clickSel('[data-opt="many"]'), wrong: clickSel('[data-opt="one"]') },
+  midpoints: { right: clickSel('[data-opt="one"]'), wrong: clickSel('[data-opt="many"]'), other: clickSel('[data-opt="two"]') },
   ina: { right: clickSel('[data-opt="no"]'), wrong: clickSel('[data-opt="yes"]') },
   'your-turn': { right: (page) => tapWorld(page, [8, 0]), wrong: (page) => tapWorld(page, [22, 0]), other: (page) => tapWorld(page, [12, 0]) },
 };

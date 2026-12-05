@@ -2,15 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, tapWorld, toScreen } from './util.mjs';
 
-const GUESS = ['symbols', 'amy', 'bisectors', 'ina', 'your-turn'];
+const GUESS = ['symbols', 'amy', 'bisectors', 'midpoints', 'ina', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'net', 'endpoints', 'symbols', 'amy', 'bisectors', 'one-midpoint', 'theorem2', 'ina', 'confess', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'notation', 'length', 'symbols', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'theorem2', 'proof-1', 'proof-2', 'proof-3', 'proof-4', 'proof-5', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 12 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 31 designed beats');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -103,10 +103,11 @@ test('every guess beat keeps Continue locked until the learner acts', async () =
 test('learn captions stay within 135 characters and teach directions within 55', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '', teach: b.guide.teach })));
-  const plain = (t) => t.replace(/\*/g, '');
+  // what a reader sees: no emphasis stars, and TeX reduced to its letters (\overline{AB} reads as AB)
+  const plain = (t) => t.replace(/\*/g, '').replace(/\$([^$]+)\$/g, (_, x) => x.replace(/\\tfrac12/g, '½').replace(/\\[a-z]+/gi, '').replace(/[{}]/g, ''));
   for (const b of g) {
     assert.ok(plain(b.learn).length <= 135, `${b.id} learn is ${plain(b.learn).length} characters`);
-    assert.ok(b.teach.length <= 55, `${b.id} teach is ${b.teach.length} characters`);
+    assert.ok(plain(b.teach).length <= 55, `${b.id} teach is ${plain(b.teach).length} characters`);
   }
   await ctx.close();
 });
@@ -153,5 +154,46 @@ test('resolve: the net writes its own count of segments and midpoints', async ()
   await settle(page);
   await page.waitForTimeout(1500);
   assert.ok((await stageText(page)).includes(`${n} segments, ${n} midpoints`));
+  await ctx.close();
+});
+
+test('show before ask: the bar, the arrows and the plain length are each on screen before the cards are sorted', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  for (const id of ['stroke', 'endpoints', 'seg-line', 'notation', 'length']) assert.ok(ids.indexOf(id) < ids.indexOf('symbols'), `${id} comes before symbols`);
+  for (const id of ['equal', 'midpoint', 'amy-line']) assert.ok(ids.indexOf(id) < ids.indexOf('amy'), `${id} comes before amy`);
+  assert.ok(ids.indexOf('bisect') < ids.indexOf('bisectors') && ids.indexOf('trisect') < ids.indexOf('your-turn'));
+  assert.ok(ids.indexOf('midpoint-def') < ids.indexOf('proof-2'), 'the full definition of midpoint comes before the proof uses it');
+  await goTo(page, await idx(page, 'length'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  const t = await stageText(page);
+  for (const s of ['A', 'B', 'length']) assert.ok(t.includes(s), `lacks ${s}`);
+  assert.match(await text(page, '#caption'), /length/);
+  await ctx.close();
+});
+
+test('midpoints: a tap on Infinitely many is answered, and a point sliding off 11 makes the parts unequal', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'midpoints', 'wrong', 200);
+  assert.match(await text(page, '#caption'), /^Only one, unlike the bisectors\./);
+  await page.waitForTimeout(5000);
+  const seen = norm(await stageText(page));
+  assert.ok((seen.match(/4/g) || []).length >= 2, `the two parts read 4 and 4 at the end: ${seen}`);
+  await ctx.close();
+});
+
+test('a takeaway step lists the definitions, the postulate and the theorem on screen, just before the teaser', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes right before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForFunction(() => /Midpoint Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
+  await page.waitForTimeout(1500);
+  const t = await stageText(page);
+  for (const s of ['line segment', 'Definition of midpoint', 'Midpoint Postulate', 'exactly one midpoint', 'Midpoint Theorem']) assert.ok(t.includes(s), `lacks ${s}`);
+  assert.match(norm(t), /betweenAandB,andAM=MB/);
+  assert.match(await text(page, '#caption'), /^Four things to keep/);
   await ctx.close();
 });
