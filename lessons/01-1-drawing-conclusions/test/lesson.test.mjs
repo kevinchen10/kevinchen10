@@ -20,7 +20,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'dinner', 'guest-thoughts', 'three-bins', 'muggs', 'muggs-more', 'sort-muggs', 'two-pictures', 'confess', 'trolls', 'your-turn', 'peg', 'teaser'];
+const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'sort-muggs', 'miss', 'two-pictures', 'both-fit', 'story-arrow', 'confess', 'wizard', 'daylight', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'guest-thoughts': 'meatballs',
@@ -194,17 +194,29 @@ test('the dinner: three thoughts, the meatballs are the only guaranteed one, and
   assert.ok(s.some((c) => c === '#58c4dd' || c === 'rgb(88, 196, 221)'), 'the right box is framed blue');
   assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'a wrong pick gets no green or red mark here');
   assert.match(await text(page, '#caption'), /Only the meatballs are guaranteed/);
-  assert.equal((await hudText(page)).filter((t) => t === '?').length >= 2, true, 'a grey ? by each unsettled thought');
+  assert.equal((await hudText(page)).filter((t) => t === '?').length >= 2, true, 'a gray ? by each unsettled thought');
   await ctx.close();
 });
 
-test('the three bins end with the blank bin named "not certain", and the peg beat shows the thoughts in their bins', async () => {
+test('the three bins: true and false are named first, the blank bin is named "not certain" last, and the peg beat shows the thoughts in their bins', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'three-bins'));
   await settle(page);
   await page.waitForTimeout(600);
   let t = await hudText(page);
-  for (const s of ['true', 'false', 'not certain', 'There will be meatballs.', 'Peg is a person.', 'Peg is the host’s wife.', 'There are no meatballs tonight.']) assert.ok(t.includes(s), `three-bins shows "${s}"`);
+  assert.ok(t.includes('true') && t.includes('false'), 'three-bins names true and false');
+  assert.ok(!t.includes('not certain'), 'the third bin is still blank on three-bins');
+  assert.ok(!t.includes('There are no meatballs tonight.'), 'the false thought comes on its own step');
+  await goTo(page, await idx(page, 'false-bin'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  t = await hudText(page);
+  assert.ok(t.includes('There are no meatballs tonight.') && !t.includes('not certain'), 'false-bin adds the false thought, the third bin still blank');
+  await goTo(page, await idx(page, 'not-certain'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  t = await hudText(page);
+  for (const s of ['true', 'false', 'not certain', 'There will be meatballs.', 'Peg is a person.', 'Peg is the host’s wife.', 'There are no meatballs tonight.']) assert.ok(t.includes(s), `not-certain shows "${s}"`);
   assert.equal(t.filter((x) => x === '?').length, 2, 'only the two thought clouds keep their ? (the options and their marks are gone)');
   await goTo(page, await idx(page, 'peg'));
   await settle(page);
@@ -217,7 +229,7 @@ test('the three bins end with the blank bin named "not certain", and the peg bea
 
 test('Muggs: the counter climbs to 40+, the candles stop at almost 11, and the cards are the five we designed', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'muggs'));
+  await goTo(page, await idx(page, 'candy'));
   await settle(page);
   await page.waitForTimeout(300);
   assert.ok((await hudText(page)).includes('40+'), 'the gold counter reads 40+');
@@ -336,7 +348,7 @@ test('locked guess beats ignore a tap on the next zone (teaching mode keeps the 
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
-  assert.match(await text(page, '#direction'), /Sort/);
+  assert.match(await text(page, '#direction'), /Drag each card onto a bin below/);
   await ctx.close();
 });
 
@@ -353,7 +365,7 @@ test('the trolls caption gives the fact behind "Bilbo told his part more than on
 
 test('on a phone each story beat ends with every picture its caption names fully in view', async () => {
   const { ctx, page } = await open(PHONE, '?mode=learn');
-  for (const [id, n] of [['muggs', 1], ['muggs-more', 3], ['trolls', 3]]) {
+  for (const [id, n] of [['muggs', 1], ['candy', 1], ['poison', 1], ['major', 2], ['muggs-more', 3], ['wizard', 1], ['daylight', 2], ['trolls', 3]]) {
     await goTo(page, await idx(page, id));
     await settle(page);
     await page.waitForTimeout(300);
@@ -394,5 +406,39 @@ test('a resize and a mode switch keep the picture (replay is exact)', async () =
   await page.waitForTimeout(1500);
   assert.equal((await hudText(page)).sort().join('|'), before, 'switching to teaching mode keeps the revealed sort');
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the takeaway: just before the teaser, it lists on screen what to keep, in the words the lesson used', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+    assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes right before the teaser');
+    await goTo(page, await idx(page, 'takeaway'));
+    await settle(page);
+    await page.waitForTimeout(600);
+    const t = await hudText(page);
+    for (const s of ['Take the passage literally: only what it says.', 'True: the words guarantee it.', 'False: the words rule it out.', 'Not certain: the words don’t decide it either way (the two-picture test).', 'The usual mistake: treating not certain as true.']) assert.ok(t.includes(s), `${vp.width}: the takeaway shows "${s}"`);
+    // every row is inside the screen and the rows do not overlap
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim()).map((l) => { const b = l.getBoundingClientRect(); return { x: b.x, r: b.right, y: b.y, b: b.bottom }; }).sort((a, b) => a.y - b.y));
+    for (const b of boxes) assert.ok(b.x >= 0 && b.r <= vp.width && b.y >= 0 && b.b <= vp.height, `${vp.width}: a takeaway row is off screen ${JSON.stringify(b)}`);
+    for (let k = 1; k < boxes.length; k++) assert.ok(boxes[k].y >= boxes[k - 1].b - 1, `${vp.width}: takeaway rows ${k - 1} and ${k} overlap`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('first-timer order: each new word is defined on screen before a step asks the learner to use it', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '' })));
+  const at = (id) => beats.findIndex((b) => b.id === id);
+  const defined = (word) => beats.findIndex((b) => b.learn.includes(`*${word}*`));
+  for (const [word, before] of [['conclusion', 'guest-thoughts'], ['guaranteed', 'three-bins'], ['literally', 'sort-muggs'], ['not certain', 'sort-muggs'], ['Airedale', 'sort-muggs'], ['two-picture test', 'story-arrow'], ['passage', 'your-turn'], ['Trolls', 'your-turn'], ['Dwarves', 'your-turn']]) {
+    const k = defined(word);
+    assert.ok(k > 0 && k < at(before), `"${word}" is defined (step ${k}) before ${before} (step ${at(before)})`);
+  }
+  // the arrow is explained on its own step before the card's arrow swings round
+  assert.ok(at('story-arrow') === at('confess') - 1);
+  assert.match(beats[at('story-arrow')].learn, /read “so”/);
   await ctx.close();
 });
