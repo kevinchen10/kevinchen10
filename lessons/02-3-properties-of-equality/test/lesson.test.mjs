@@ -7,12 +7,12 @@ const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 // the caption without KaTeX's hidden MathML copy, spaces removed
 const capN = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ''); });
-const IDS = ['quote', 'opinion', 'bars', 'same-number', 'which-property', 'solution', 'soda', 'squares', 'confess', 'snails', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'opinion', 'rules', 'equation', 'two-bars', 'bars', 'same-number', 'reflexive', 'symmetric', 'transitive', 'table', 'chain', 'subtract', 'which-property', 'divide', 'solution', 'substitution', 'soda-points', 'soda-facts', 'soda', 'square', 'root-rule', 'squares', 'root-sign', 'confess', 'mtal', 'snails', 'snail-laws', 'equivalence', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the quote comes first, then the designed beats in order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 12 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 32 designed beats');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -143,9 +143,14 @@ test('bars: dragging the marker moves both bars live', async () => {
   await ctx.close();
 });
 
-test('same number: three laws are written, with the names last', async () => {
+test('the three laws: one per step, each name written after its picture; by the transitive step all three are on screen', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'same-number'));
+  await goTo(page, await idx(page, 'reflexive'));
+  await settle(page);
+  await page.waitForFunction(() => /reflexive property/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
+  const t1 = norm(await stageText(page));
+  assert.ok(t1.includes('a=a') && !t1.includes('symmetricproperty'), 'the reflexive step shows only its own law');
+  await goTo(page, await idx(page, 'transitive'));
   await settle(page);
   await page.waitForFunction(() => /transitive property/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
   const t = norm(await stageText(page));
@@ -170,6 +175,8 @@ test('which property: the table has four lines so far; the blank reason fills in
 test('solution: the finished table reads 5 = x by division and x = 5 by the symmetric property', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'which-property', 'right', 200);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.beatId === 'divide' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.beatId === 'solution' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.waitForTimeout(800);
@@ -203,9 +210,15 @@ test('squares: x² = 9; a learner who says "yes" is told (−3)² is 9 too; the 
   await ctx.close();
 });
 
-test('confess: the property has "≥ 0" in its fine print; then M, T, A, L give MT² = AL² and MT = AL', async () => {
+test('confess: the square roots property has "≥ 0" in its fine print; then M, T, A, L give MT² = AL² and MT = AL', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'confess'));
+  await settle(page);
+  await page.waitForFunction(() => /never\s+negative/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
+  assert.match(await text(page, '#caption'), /^I have to confess: my rule needs fine print\./);
+  assert.ok(norm(await stageText(page)).includes('≥0'), 'the fine print');
+  assert.match(await stageText(page), /square roots property/);
+  await goTo(page, await idx(page, 'mtal'));
   await settle(page);
   await page.waitForFunction(() => /MT\s*=\s*AL/.test(document.getElementById('labels').innerText.replace(/\s+/g, '').replace(/MT2=AL2/, '')), null, { timeout: 60000 });
   const t = norm(await stageText(page));
@@ -215,9 +228,9 @@ test('confess: the property has "≥ 0" in its fine print; then M, T, A, L give 
   await ctx.close();
 });
 
-test('snails: three tracks A, B, C and three sentences in order, then "equivalence relation"', async () => {
+test('snails: three tracks A, B, C, then three sentences in order, then "equivalence relation" (over three steps)', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'snails'));
+  await goTo(page, await idx(page, 'equivalence'));
   await settle(page);
   await page.waitForFunction(() => /equivalence relation/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
   const t = await stageText(page);
@@ -284,5 +297,46 @@ test('teaching mode has every direction in 55 characters or fewer, and learn cap
     assert.ok(b.g.teach.length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
     if (b.g.learn) assert.ok(plain(b.g.learn).length <= 135, `${b.id} learn is ${plain(b.g.learn).length} characters`);
   }
+  await ctx.close();
+});
+
+test('a takeaway step lists the properties of equality on screen, just before the teaser', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes right before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForFunction(() => /square roots/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  const t = await stageText(page);
+  for (const nm of ['reflexive', 'symmetric', 'transitive', 'substitution', 'addition, subtraction, division', 'square roots']) assert.ok(t.includes(nm), `lacks ${nm}`);
+  const n = norm(t);
+  for (const law of ['a=a', 'ifa=b,thenb=a', 'ifa=bandb=c,thena=c', 'dothesametobothsides', 'ifa=b≥0']) assert.ok(n.includes(law), `lacks ${law}`);
+  assert.match(await text(page, '#caption'), /^Keep these properties of equality/);
+  await ctx.close();
+});
+
+test('first-timer order: every object is shown before it is asked about, and directions name the control', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
+  const at = (id) => beats.findIndex((b) => b.id === id);
+  // the equation and its bars before the drag; the three laws and the subtraction step before the "which property" guess;
+  // substitution, the points and the facts before the S, O, D, A guess; squares before x² = 9; relations before the sort
+  for (const [before, guess] of [['equation', 'bars'], ['two-bars', 'bars'], ['symmetric', 'which-property'], ['subtract', 'which-property'],
+    ['substitution', 'soda'], ['soda-points', 'soda'], ['soda-facts', 'soda'], ['square', 'squares'], ['root-rule', 'squares'], ['root-sign', 'confess'], ['equivalence', 'your-turn']]) {
+    assert.ok(at(before) >= 0 && at(before) < at(guess), `${before} comes before ${guess}`);
+  }
+  const teach = Object.fromEntries(beats.map((b) => [b.id, b.g.teach]));
+  assert.match(teach.bars, /gray dot/);
+  assert.match(teach['which-property'], /Tap the reason/);
+  assert.match(teach.soda, /Tap the reason/);
+  assert.match(teach.squares, /Yes or No/);
+  assert.match(teach['your-turn'], /Drag each card onto/);
+  // the learning-mode captions name each control in full
+  assert.match(beats.find((b) => b.id === 'which-property').g.learn, /Addition, Subtraction or Symmetric/);
+  assert.match(beats.find((b) => b.id === 'your-turn').g.learn, /Drag each card onto “acts like equals” or “doesn’t”/);
+  for (const b of beats) assert.doesNotMatch(b.g.teach + ' ' + (b.g.learn || ''), /tap your answer|sort each card/i, `${b.id} has a vague direction`);
+  // "I have to confess" only where the lesson takes back the loose square-root rule
+  assert.deepEqual(beats.filter((b) => /I have to confess/.test(b.g.learn || '')).map((b) => b.id), ['confess']);
   await ctx.close();
 });

@@ -1,10 +1,12 @@
-// "Properties of Equality": the opening quote, then 12 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "Properties of Equality": the opening quote, then 30 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them. S holds what later beats reuse; the first real beat (opinion) resets it, so replaying
 // the beats up to any step always rebuilds the same picture.
+// Written for a first-time learner: every object is on screen before a caption names it or asks about it, one idea per beat,
+// each property is named in its own beat after its picture, and a takeaway beat lists the properties before the teaser.
 // Colors: the left side of an equation teal, the right side gold, property names white, the learner's guess yellow and the
 // truth blue; green and red only mean right and wrong.
 (function (root) {
-  const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, Shift, Anim } = E;
+  const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, Shift, Anim } = E;
   const Q = root.EQ, F = root.EQF;
   const K = { text: '#ffffff', muted: '#888888', left: '#5cd0b3', right: '#f0ac5f', truth: '#58c4dd' };
   const fmt = NL.fmt;
@@ -22,19 +24,11 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
   const M = (tex, at, o = {}) => new Label(tex, Object.assign({ space: 'hud', at, size: 20, z: 30 }, o));
-  const tex = (n) => String(n).replace('-', '−');
 
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     S.dyn = []; S.opts = null;
     if (list.length) await ctx.play(FadeOut(list, { runTime }));
-  }
-  // fade out the temporary mobs, the answer boxes of the last guess and anything else passed in
-  async function clearDyn(ctx, runTime = 0.6, extra = []) {
-    const list = [...S.dyn.splice(0).filter((m) => m.scene), ...extra.filter((m) => m && m.scene)];
-    const boxes = S.opts ? S.opts.hide() : null;
-    S.opts = null;
-    if (list.length || boxes) await ctx.play(AnimGroup([list.length ? FadeOut(list, { runTime }) : null, boxes].filter(Boolean)));
   }
   // a red cross appears only on the "your turn" beat (the sorter); the other guesses mark only a right pick, in green
   const options = (ctx, items) => {
@@ -44,6 +38,12 @@
     const layout = ctx.narrow && rowW <= ctx.size.w - i.left - i.right - 24 ? 'row' : 'auto';
     return W.options(ctx.scene, items, { size, layout });
   };
+  // hide the answer boxes of the last guess, if any are still up
+  async function hideOpts(ctx) {
+    const boxes = S.opts ? S.opts.hide() : null;
+    S.opts = null;
+    if (boxes) await ctx.play(boxes);
+  }
   const cx = (ctx) => { const i = ctx.insets; return (i.left + ctx.size.w - i.right) / 2; };
 
   // The camera region for a picture that has `top`/`bot` world units above/below y = 0 and `topPx`/`botPx` screen pixels of labels
@@ -126,7 +126,7 @@
   }
   const classBox = (ctx) => [-0.6, -0.3, 13.6, ctx.narrow ? 8.8 : 7.6];
 
-  // ---------------------------------------------------------------- 2 opinion
+  // ================================================================== the hook
   beat('opinion', {
     learn: 'A student finds arithmetic hardest. “But it’s precise!” says a friend. “That’s the trouble. I like answers that are opinions.”',
     teach: 'A student who likes opinions.',
@@ -155,30 +155,90 @@
     await ctx.play(Write(b3.words, { runTime: 2 }));
   });
 
-  // ---------------------------------------------------------------- 3 bars
-  const EQ_TEX = `${L('7+x')}=${R('4(x-2)')}`;
-  beat('bars', {
-    learn: 'Draw the equation as two bars: $7 + x$ and $4(x-2)$. Drag $x$ until the bars are the same length. Is there more than one answer?',
-    teach: 'Drag $x$ until the bars match.',
-    ask: 'For which x are the bars equal?',
-    answer: 'Only x = 5: 7 + 5 = 12 and 4(5 − 2) = 12.',
+  // ================================================================== rules everyone accepts
+  beat('rules', {
+    learn: 'Math avoids opinion by starting from rules everyone accepts, like the postulates. Rules about “=” are the *properties of equality*.',
+    teach: 'Rules about “=”: the properties of equality.',
+    ask: 'How does mathematics keep its answers from being matters of opinion?',
+    answer: 'It starts from statements everyone accepts (postulates, and here the properties of equality) and reasons from them step by step.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
-    const pl = camNow(ctx, { x0: -1.2, x1: 26.4, topPx: 66, botPx: 176, ins: { top: 48 } });
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const mid = (i.top + ctx.size.h - i.bottom) / 2;
+    const sign = dyn(M('=', [cx(ctx), mid - 34 * ui], { size: n ? 84 : 110 }));
+    const name = dyn(T('properties of equality', [cx(ctx), mid + 52 * ui], { size: n ? 20 : 26 }));
+    await ctx.play(Write(sign, { runTime: 1.2 }));
+    await ctx.wait(0.4);
+    await ctx.play(Write(name, { runTime: 1.2 }));
+  });
+
+  // ================================================================== the equation, its two sides, and the bars
+  const EQ_TEX = `${L('7+x')}=${R('4(x-2)')}`;
+  // the bars' layout: the equation on top, the bars' number line, and the x-line under it
+  const barsPlan = (ctx) => camNow(ctx, { x0: -1.2, x1: 26.4, topPx: 66, botPx: 176, ins: { top: 48 } });
+  const eqSize = (ctx) => (ctx.narrow ? 22 : 26);
+  beat('equation', {
+    learn: 'An equation: $7 + x = 4(x-2)$. The letter $x$ stands for a number we don’t know yet. The “=” claims both sides are equal.',
+    teach: 'The equation $7 + x = 4(x-2)$.',
+    ask: 'What does the equals sign in 7 + x = 4(x − 2) claim?',
+    answer: 'That the left side, 7 + x, and the right side, 4(x − 2), are the same number.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const ui = ctx.uiScale, ins = ctx.insets, sz = eqSize(ctx) * ui;
+    barsPlan(ctx);
+    const y = ins.top + 26;
+    S.eq = dyn(M(EQ_TEX, [cx(ctx), y], { size: eqSize(ctx) }));
+    // "left side" and "right side" under the two halves of the equation
+    const full = W.measure(EQ_TEX, { tex: true, size: sz }).w, lw = W.measure(L('7+x'), { tex: true, size: sz }).w, rw = W.measure(R('4(x-2)'), { tex: true, size: sz }).w;
+    const ly = y + sz * 0.75 + 16 * ui, fs = ctx.narrow ? 14 : 16;
+    const sides = [
+      dyn(T('left side', [cx(ctx) - full / 2 + lw / 2, ly], { size: fs, color: K.left })),
+      dyn(T('right side', [cx(ctx) + full / 2 - rw / 2, ly], { size: fs, color: K.right })),
+    ];
+    S.sides = sides;
+    await ctx.play(Write(S.eq, { runTime: 1.4 }));
+    await ctx.play(LaggedStart(sides.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.5 }));
+  });
+
+  beat('two-bars', {
+    learn: 'Draw each side as a bar as long as its value. At $x = 3$ they differ: $7 + 3 = 10$, but $4(3 - 2) = 4$.',
+    teach: 'Each side as a bar, at $x = 3$.',
+    ask: 'At x = 3, how long is each bar?',
+    answer: 'The left bar is 7 + 3 = 10 and the right bar is 4(3 − 2) = 4, so x = 3 does not make the sides equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale;
+    const pl = barsPlan(ctx);
     const yx = -(84 * ui) / pl.s; // the x-line hangs 84 px under the bars' line, whatever the zoom
     Q.live = { yx };
-    S.eq = dyn(M(EQ_TEX, [cx(ctx), ins.top + 26], { size: n ? 22 : 26 }));
+    await ctx.play(FadeOut(S.sides, { runTime: 0.5 }));
+    S.dyn = S.dyn.filter((m) => !S.sides.includes(m));
     S.nl = NL.line(ctx.scene, { y: 0, at: 0, unit: 1, span: [0, 24], ticks: { every: 1, label: n ? [12, 24] : 4 }, id: 'bars' });
     S.xl = NL.line(ctx.scene, { y: yx, at: -8, unit: 4, span: [2, 8], ticks: { every: 0.5, label: 1 }, arrows: false, id: 'x' });
     S.bt = makeBar(K.left, 0, Q.left(3), 14); S.bg = makeBar(K.right, 0, Q.right(3), 48);
     S.lt = valLabel(S.bt, K.left); S.lg = valLabel(S.bg, K.right);
     const xName = dyn(new Label('x', { at: [-0.9, yx], dy: -22 * ui, size: 22, z: 30 }));
-    await ctx.play(Write(S.eq, { runTime: 1.4 }));
+    // a grey dot at x = 3, where the marker of the next beat will start
+    S.dot3 = dyn(new Dot([Q.xWorld(3), yx], { r: 7, style: { fill: K.muted, stroke: 'none' }, z: 30 }));
     await ctx.play(S.nl.show());
-    await ctx.play(LaggedStart([Create(S.bt, { runTime: 0.8 }), Create(S.bg, { runTime: 0.8 }), Write(S.lt, { runTime: 0.5 }), Write(S.lg, { runTime: 0.5 })], { lagRatio: 0.3 }));
     await ctx.play(AnimGroup([S.xl.show(), Write(xName, { runTime: 0.6 })]));
+    await ctx.play(FadeIn(S.dot3, { runTime: 0.4 }));
+    await ctx.play(LaggedStart([Create(S.bt, { runTime: 0.8 }), Write(S.lt, { runTime: 0.5 }), Create(S.bg, { runTime: 0.8 }), Write(S.lg, { runTime: 0.5 })], { lagRatio: 0.45 }));
+    await ctx.play(Indicate([S.bt, S.lt], { scale: 1.1, runTime: 0.7 }));
+    await ctx.play(Indicate([S.bg, S.lg], { scale: 1.1, runTime: 0.7 }));
+  });
+
+  beat('bars', {
+    learn: 'Under the bars, a line of values for $x$ holds a gray dot. Drag the dot along it until the two bars are the same length.',
+    teach: 'Drag the gray dot until the bars match.',
+    ask: 'For which x are the bars equal? Is there more than one answer?',
+    answer: 'Only x = 5: 7 + 5 = 12 and 4(5 − 2) = 12.',
+  }, async (ctx) => {
+    ctx.say();
+    const ui = ctx.uiScale;
+    if (S.dot3 && S.dot3.scene) ctx.scene.remove(S.dot3);
     S.mk = S.xl.marker({ id: 'x', range: Q.RANGE, snap: 0.5, start: 3, label: 'x: drag along the line' });
     S.mk.on((v) => { if (v === undefined) return; S.bt.setBar({ b: Q.left(v) }); S.bg.setBar({ b: Q.right(v) }); });
     const g = await ctx.ask(S.mk, { default: Q.ANSWER });
@@ -192,8 +252,26 @@
     await ctx.play(Write(S.eqSign, { runTime: 0.6 }));
   });
 
-  // ---------------------------------------------------------------- 4 same-number
-  // three small pictures, one for each law: a bar beside a copy of itself, one bar read both ways, three bars in a row
+  // ================================================================== a = b means one number
+  beat('same-number', {
+    learn: 'At $x = 5$ both sides are 12: one number, written two ways. That’s what $a = b$ means: $a$ and $b$ name the same number.',
+    teach: 'Equal means one number.',
+    ask: 'What does a = b mean?',
+    answer: 'That a and b are two names for the same number.',
+  }, async (ctx) => {
+    ctx.say();
+    // the two bars merge into one
+    await ctx.play(AnimGroup([S.xl.hide(), FadeOut(S.dyn.filter((m) => m.scene), { runTime: 0.7 })]));
+    S.dyn = [];
+    await ctx.play(S.bg.moveTo({ lift: 14 }, { runTime: 1.3 }));
+    await ctx.play(AnimGroup([Transform([S.bt, S.bg], { stroke: K.text }, { runTime: 0.6 }), Transform([S.lt, S.lg], { color: K.text }, { runTime: 0.6 })]));
+    await ctx.play(FadeOut([S.bg, S.lg], { runTime: 0.4 }));
+    await ctx.play(Indicate([S.bt, S.lt], { scale: 1.12, runTime: 0.9 }));
+    const ab = dyn(M(`${L('a')}=${R('b')}\\text{: one number, two names}`, [cx(ctx), ctx.insets.top + 26], { size: eqSize(ctx) }));
+    await ctx.play(Write(ab, { runTime: 1.2 }));
+  });
+
+  // three small pictures, one for each law: a bar beside a copy of itself, two bars whose names swap, three bars in a row
   const LAW = (nm) => ({
     reflexive: `${L('a')}=${L('a')}`,
     symmetric: `\\text{if }${L('a')}=${R('b')}\\text{, then }${L('b')}=${R('a')}`,
@@ -202,131 +280,167 @@
   function panelBox(ctx, k) {
     return ctx.narrow ? { x0: 0, y0: (2 - k) * 6.7, w: 10 } : { x0: k * 10.5, y0: 0, w: 9.8 };
   }
-  beat('same-number', {
-    learn: '$a = b$ means $a$ and $b$ name the same number. So $a = a$; $a = b$ gives $b = a$; $a = b$ and $b = c$ give $a = c$.',
-    teach: 'One number, three pictures.',
+  // the drawing kit for the three panels (all three share one camera, set by the first)
+  function panelKit(ctx) {
+    const n = ctx.narrow;
+    const rowY = (b, r) => b.y0 + 4.2 - r;               // bar rows run down from 4.2
+    return {
+      frame: () => camNow(ctx, n ? { x0: -0.3, x1: 10.3, top: 20.1, pad: 10 } : { x0: -0.3, x1: 30.4, top: 6.6, pad: 14 }),
+      bar: (b, r, color) => dyn(makeBar(color, b.x0 + 1.9, b.x0 + b.w - 1.4, 0, { y: rowY(b, r), width: n ? 6 : 8 })),
+      name: (b, r, s, color) => dyn(new Label(s, { at: [b.x0 + 1.0, rowY(b, r)], size: 20, color, z: 30 })),
+      ends: (b, r0, r1) => [b.x0 + 1.9, b.x0 + b.w - 1.4].map((x) => dyn(Poly([[x, rowY(b, r0)], [x, rowY(b, r1)]], { stroke: K.muted, width: 1.5, dash: '3 4', z: 8 }))),
+      law: (b, nm) => dyn(new Label(LAW(nm), { at: [b.x0 + b.w / 2 + 0.2, b.y0 + 0.9], size: n ? 17 : 19, z: 30 })),
+      title: (b, s) => dyn(new Label(s, { at: [b.x0 + b.w / 2 + 0.2, b.y0 + 5.7], size: n ? 17 : 19, color: K.text, z: 30, text: true })),
+    };
+  }
+  beat('reflexive', {
+    learn: 'Any number equals itself: $a = a$, like a bar beside an exact copy. It points back at itself: the *reflexive property*.',
+    teach: 'Reflexive: $a = a$.',
+    ask: 'What does the reflexive property say?',
+    answer: 'Any number equals itself: a = a.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.7);
+    ctx.say();
+    const k = panelKit(ctx);
+    k.frame();
+    const b = panelBox(ctx, 0);
+    const bars = [k.bar(b, 0, K.left), k.bar(b, 1, K.left)];
+    await ctx.play(LaggedStart(bars.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.35 }));
+    const names = [k.name(b, 0, 'a', K.left), k.name(b, 1, 'a', K.left)];
+    await ctx.play(AnimGroup([Write(names, { runTime: 0.5 }), LaggedStart(k.ends(b, 0, 1).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(Write(k.law(b, 'reflexive'), { runTime: 1 }));
+    await ctx.play(Write(k.title(b, 'reflexive property'), { runTime: 1 }));
+  });
+
+  beat('symmetric', {
+    learn: 'If $a = b$, then $b = a$: the same number, read in either order. Equality works both ways: the *symmetric property*.',
+    teach: 'Symmetric: $a = b$ gives $b = a$.',
     ask: 'Which property says that if a = b, then b = a?',
     answer: 'The symmetric property.',
   }, async (ctx) => {
     ctx.say();
-    // the two bars merge into one
-    await ctx.play(AnimGroup([S.xl.hide(), FadeOut([S.eq, ...S.dyn.filter((m) => m !== S.eq)], { runTime: 0.7 })]));
-    S.dyn = [];
-    await ctx.play(S.bg.moveTo({ lift: 14 }, { runTime: 1.3 }));
-    await ctx.play(AnimGroup([Transform([S.bt, S.bg], { stroke: K.text }, { runTime: 0.6 }), Transform([S.lt, S.lg], { color: K.text }, { runTime: 0.6 })]));
-    await ctx.play(FadeOut([S.bg, S.lg], { runTime: 0.4 }));
-    await ctx.play(Indicate([S.bt, S.lt], { scale: 1.12, runTime: 0.9 }));
-    await ctx.wait(0.4);
-    await wipe(ctx, 0.7);
-    // the three pictures
-    const n = ctx.narrow;
-    camNow(ctx, n ? { x0: -0.3, x1: 10.3, top: 20.1, pad: 10 } : { x0: -0.3, x1: 30.4, top: 6.6, pad: 14 });
-    const fs = n ? 16 : 18;
-    const rowY = (b, r) => b.y0 + 4.2 - r;               // bar rows run down from 4.2
-    const mkBar = (b, r, color) => { const m = makeBar(color, b.x0 + 1.9, b.x0 + b.w - 1.4, 0, { y: rowY(b, r), width: n ? 6 : 8 }); return dyn(m); };
-    const mkName = (b, r, s, color) => dyn(new Label(s, { at: [b.x0 + 1.0, rowY(b, r)], size: 20, color, z: 30 }));
-    const mkEnds = (b, r0, r1) => [b.x0 + 1.9, b.x0 + b.w - 1.4].map((x) => dyn(Poly([[x, rowY(b, r0)], [x, rowY(b, r1)]], { stroke: K.muted, width: 1.5, dash: '3 4', z: 8 })));
-    const mkLaw = (b, nm) => dyn(new Label(LAW(nm), { at: [b.x0 + b.w / 2 + 0.2, b.y0 + 0.9], size: n ? 17 : 19, z: 30 }));
-    const mkTitle = (b, s) => dyn(T(s, [0, 0], { size: n ? 17 : 19 }));
-    const place = (ctx2, mob, b, y) => { mob.at = [b.x0 + b.w / 2 + 0.2, b.y0 + y]; return mob; };
-    const names = ['reflexive property', 'symmetric property', 'transitive property'];
-    const titles = names.map((s, k) => { const b = panelBox(ctx, k); return dyn(new Label(s, { at: [b.x0 + b.w / 2 + 0.2, b.y0 + 5.7], size: n ? 17 : 19, color: K.text, z: 30, text: true })); });
-    void place; void mkTitle;
-    // 1 reflexive: a bar beside a copy of itself
-    let b = panelBox(ctx, 0);
-    const r1 = [mkBar(b, 0, K.left), mkBar(b, 1, K.left)];
-    await ctx.play(LaggedStart(r1.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.35 }));
-    const n1 = [mkName(b, 0, 'a', K.left), mkName(b, 1, 'a', K.left)];
-    await ctx.play(AnimGroup([Write(n1, { runTime: 0.5 }), LaggedStart(mkEnds(b, 0, 1).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
-    await ctx.play(Write(mkLaw(b, 'reflexive'), { runTime: 1 }));
-    // 2 symmetric: one bar read from either end
-    b = panelBox(ctx, 1);
-    const r2 = [mkBar(b, 0, K.left), mkBar(b, 1, K.right)];
-    await ctx.play(LaggedStart(r2.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.35 }));
-    const n2 = [mkName(b, 0, 'a', K.left), mkName(b, 1, 'b', K.right)];
-    await ctx.play(AnimGroup([Write(n2, { runTime: 0.5 }), LaggedStart(mkEnds(b, 0, 1).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
-    await ctx.play(Write(mkLaw(b, 'symmetric'), { runTime: 1.6 }));
-    await ctx.play(AnimGroup([Transform(n2[0], { opacity: 0 }, { runTime: 0.3 }), Transform(n2[1], { opacity: 0 }, { runTime: 0.3 })]));
-    n2[0].setContent('b'); n2[1].setContent('a'); n2.forEach((m) => m.set({ opacity: 1 }));
-    await ctx.play(Write(n2, { runTime: 0.6 }));
-    // 3 transitive: three bars; a slides down next to c
-    b = panelBox(ctx, 2);
-    const r3 = [mkBar(b, 0, K.left), mkBar(b, 1, K.text), mkBar(b, 2, K.right)];
-    await ctx.play(LaggedStart(r3.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.3 }));
-    const n3 = [mkName(b, 0, 'a', K.left), mkName(b, 1, 'b', K.text), mkName(b, 2, 'c', K.right)];
-    await ctx.play(AnimGroup([Write(n3, { runTime: 0.5 }), LaggedStart(mkEnds(b, 0, 2).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
-    await ctx.play(Write(mkLaw(b, 'transitive'), { runTime: 2 }));
-    await ctx.play(FadeOut([r3[1], n3[1]], { runTime: 0.5 }));
-    await ctx.play(AnimGroup([r3[0].moveTo({ lift: -ctx.scene.cam.s / ctx.uiScale }, { runTime: 1.1 }), Shift([n3[0]], [0, -1], { runTime: 1.1 })]));
-    // the names come last
-    await ctx.play(LaggedStart(titles.map((t) => Write(t, { runTime: 1 })), { lagRatio: 0.5 }));
-    S.panels = true;
+    const k = panelKit(ctx);
+    const b = panelBox(ctx, 1);
+    const bars = [k.bar(b, 0, K.left), k.bar(b, 1, K.right)];
+    await ctx.play(LaggedStart(bars.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.35 }));
+    const names = [k.name(b, 0, 'a', K.left), k.name(b, 1, 'b', K.right)];
+    await ctx.play(AnimGroup([Write(names, { runTime: 0.5 }), LaggedStart(k.ends(b, 0, 1).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(Write(k.law(b, 'symmetric'), { runTime: 1.6 }));
+    // the two names swap: b on top, a below, and the bars still match
+    await ctx.play(AnimGroup([Transform(names[0], { opacity: 0 }, { runTime: 0.3 }), Transform(names[1], { opacity: 0 }, { runTime: 0.3 })]));
+    names[0].setContent('b'); names[1].setContent('a'); names.forEach((m) => m.set({ opacity: 1 }));
+    await ctx.play(Write(names, { runTime: 0.6 }));
+    await ctx.play(Write(k.title(b, 'symmetric property'), { runTime: 1 }));
   });
 
-  // ---------------------------------------------------------------- the solution table and its two bars
+  beat('transitive', {
+    learn: 'If $a = b$ and $b = c$, then $a = c$: $b$ carries the same number across from $a$ to $c$. This is the *transitive property*.',
+    teach: 'Transitive: $a = b$ and $b = c$ give $a = c$.',
+    ask: 'If a = b and b = c, what follows, and by which property?',
+    answer: 'a = c, by the transitive property.',
+  }, async (ctx) => {
+    ctx.say();
+    const k = panelKit(ctx);
+    const b = panelBox(ctx, 2);
+    const bars = [k.bar(b, 0, K.left), k.bar(b, 1, K.text), k.bar(b, 2, K.right)];
+    await ctx.play(LaggedStart(bars.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.3 }));
+    const names = [k.name(b, 0, 'a', K.left), k.name(b, 1, 'b', K.text), k.name(b, 2, 'c', K.right)];
+    await ctx.play(AnimGroup([Write(names, { runTime: 0.5 }), LaggedStart(k.ends(b, 0, 2).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(Write(k.law(b, 'transitive'), { runTime: 2 }));
+    // b fades and a slides down beside c
+    await ctx.play(FadeOut([bars[1], names[1]], { runTime: 0.5 }));
+    await ctx.play(AnimGroup([bars[0].moveTo({ lift: -ctx.scene.cam.s / ctx.uiScale }, { runTime: 1.1 }), Shift([names[0]], [0, -1], { runTime: 1.1 })]));
+    await ctx.play(Write(k.title(b, 'transitive property'), { runTime: 1 }));
+  });
+
+  // ================================================================== the solution table and its two bars
   const ROWS = Q.STEPS.map((t) => ({ id: t.id, s: t.bothGold ? `${R(t.l)}=${R(t.r)}` : `${L(t.l)}=${R(t.r)}`, r: t.why }));
-  // the bars' line, its two bars and their values; both start at 12 (x = 5, step "transitive")
+  const SOLVE = { x0: -0.9, x1: 17.2, topPx: 76, botPx: 44 };
+  // the bars' line, its two bars and their values; both start at 12 (x = 5)
   function solutionBars(ctx, ins) {
     const n = ctx.narrow;
-    const pl = camNow(ctx, { x0: -0.9, x1: 17.2, topPx: 76, botPx: 44, ins });
+    const pl = camNow(ctx, Object.assign({ ins }, SOLVE));
     S.nl = NL.line(ctx.scene, { y: 0, at: 0, unit: 1, span: [0, 16], ticks: { every: 1, label: n ? [0, 8, 16] : 4 }, id: 'solve' });
     S.bt = makeBar(K.left, 0, 12, 14); S.bg = makeBar(K.right, 0, 12, 48);
     S.lt = valLabel(S.bt, K.left); S.lg = valLabel(S.bg, K.right);
     return pl;
   }
-  const rowFlash = (tbl, id) => tbl.flash(id);
 
-  // ---------------------------------------------------------------- 5 which-property
-  beat('which-property', {
-    learn: 'Now solve it with reasons. Each step does the same thing to both bars. From $7 = 3x - 8$ to $15 = 3x$: which property? Tap it.',
-    teach: 'Tap the reason for $15 = 3x$.',
-    ask: 'Which property takes 7 = 3x − 8 to 15 = 3x?',
-    answer: 'The addition property: 8 is added to each side.',
+  beat('table', {
+    learn: 'Now solve it, with a reason on every line. Line 1 multiplies out: $4(x-2) = 4x - 8$. That is the *distributive property* of algebra.',
+    teach: 'Line 1: the distributive property.',
+    ask: 'Why does every line of the solution get a reason?',
+    answer: 'So that anyone can check each step against a rule everyone accepts. Line 1 uses the distributive property: 4(x − 2) = 4x − 8.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const tbl = (S.tbl = W.proof(ctx.scene, ROWS.slice(0, 4), {})); // only the four lines written so far, so the picture gets the room
-    const w = (S.opts = options(ctx, [{ id: 'add', text: 'Addition' }, { id: 'sub', text: 'Subtraction' }, { id: 'sym', text: 'Symmetric' }]));
-    const ins = Object.assign({}, tbl.inset(), w.inset());
+    const tbl = (S.tbl = W.proof(ctx.scene, ROWS.slice(0, 4), {})); // only the four lines of the first steps, so the picture gets the room
     S.ins = tbl.inset();
     tbl.blank('add', 'r');
-    solutionBars(ctx, ins);
+    solutionBars(ctx, S.ins);
     await ctx.play(S.nl.show({ runTime: 0.9 }));
     await ctx.play(LaggedStart([Create(S.bt, { runTime: 0.8 }), Create(S.bg, { runTime: 0.8 }), Write(S.lt, { runTime: 0.5 }), Write(S.lg, { runTime: 0.5 })], { lagRatio: 0.3 }));
-    await ctx.play(tbl.show({ upTo: 'trans' }));
-    await ctx.wait(0.3);
-    // step three: take x from each side (5 from each bar)
-    await ctx.play(tbl.show({ from: 'sub', upTo: 'sub' }));
+    await ctx.play(tbl.show({ upTo: 'distrib' }));
+    await ctx.play(tbl.flash('distrib'));
+  });
+
+  beat('chain', {
+    learn: 'Line 2: $7 + x$ equals $4(x-2)$, which equals $4x - 8$. So $7 + x = 4x - 8$, by the transitive property.',
+    teach: 'Line 2: the transitive property.',
+    ask: 'Why does 7 + x = 4x − 8 follow?',
+    answer: '7 + x = 4(x − 2) and 4(x − 2) = 4x − 8, so by the transitive property 7 + x = 4x − 8.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.tbl.show({ from: 'trans', upTo: 'trans' }));
+    await ctx.play(S.tbl.flash('trans'));
+  });
+
+  beat('subtract', {
+    learn: 'Line 3 takes $x$ from each side. Both bars lose the same piece, so they stay equal. That is the *subtraction property*.',
+    teach: 'Line 3: the subtraction property.',
+    ask: 'Why are the two sides still equal after x is taken from each?',
+    answer: 'Equal amounts minus the same piece stay equal: the subtraction property.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.tbl.show({ from: 'sub', upTo: 'sub' }));
     const xs = [piece(7, 12, 14), piece(7, 12, 48)];
-    S.xp = dyn(xs, dyn(pieceLabel(7, 12, 48, 'x')));
-    await ctx.play(FadeIn([...xs, S.xp], { runTime: 0.5 }));
-    await ctx.play(AnimGroup([S.bt.moveTo({ b: 7 }, { runTime: 1.1 }), S.bg.moveTo({ b: 7 }, { runTime: 1.1 }), FadeOut([...xs, S.xp], { runTime: 1.1 })]));
-    // step four: add an 8-piece to each side; its reason is left blank
-    await ctx.play(tbl.show({ from: 'add', upTo: 'add' }));
+    const xl = pieceLabel(7, 12, 48, 'x');
+    await ctx.play(FadeIn([...xs, xl], { runTime: 0.5 }));
+    await ctx.play(Indicate([...xs, xl], { scale: 1.1, runTime: 0.7 }));
+    await ctx.play(AnimGroup([S.bt.moveTo({ b: 7 }, { runTime: 1.1 }), S.bg.moveTo({ b: 7 }, { runTime: 1.1 }), FadeOut([...xs, xl], { runTime: 1.1 })]));
+  });
+
+  beat('which-property', {
+    learn: 'Line 4 is $15 = 3x$. Watch what happens to both bars. Then tap its reason: Addition, Subtraction or Symmetric, below.',
+    teach: 'Tap the reason for line 4.',
+    ask: 'Which property takes 7 = 3x − 8 to 15 = 3x?',
+    answer: 'The addition property: 8 is added to each side.',
+  }, async (ctx) => {
+    ctx.say();
+    // line 4: an 8-piece is added to each side; its reason is left blank
+    await ctx.play(S.tbl.show({ from: 'add', upTo: 'add' }));
     S.p8 = [piece(7, 15, 14), piece(7, 15, 48)];
-    S.p8l = dyn(pieceLabel(7, 15, 48, '8'));
     dyn(S.p8);
+    S.p8l = dyn(pieceLabel(7, 15, 48, '8'));
     await ctx.play(FadeIn([...S.p8, S.p8l], { runTime: 0.5 }));
     await ctx.play(AnimGroup([S.bt.moveTo({ b: 15 }, { runTime: 1.1 }), S.bg.moveTo({ b: 15 }, { runTime: 1.1 })]));
-    await ctx.play(camera(ctx, ins));
+    const w = (S.opts = options(ctx, [{ id: 'add', text: 'Addition' }, { id: 'sub', text: 'Subtraction' }, { id: 'sym', text: 'Symmetric' }]));
+    await ctx.play(cam(ctx, Object.assign({ ins: Object.assign({}, S.ins, w.inset()) }, SOLVE), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'add' });
     ctx.say(g === 'add'
-      ? 'Addition: 8 was added to each side. Equal bars plus equal pieces stay equal.'
-      : 'Addition: 8 was added to each side. The “− 8” tempts you toward subtraction, but this step adds 8 to both bars.', 'The fourth step’s reason.');
+      ? 'Addition: 8 was added to each side. Equal bars plus equal pieces stay equal: the *addition property*.'
+      : 'Addition: 8 was added to each side. The “− 8” tempts you toward subtraction, but this step adds 8 to both bars.', 'The fourth line’s reason.');
     await ctx.play(w.reveal('add'));
-    await ctx.play(tbl.fill('add', 'r', Q.STEPS[3].why));
+    await ctx.play(S.tbl.fill('add', 'r', Q.STEPS[3].why));
     await ctx.play(Indicate([...S.p8, S.p8l], { scale: 1.15, runTime: 0.9 }));
   });
-  // a no-op camera nudge so the picture keeps its place once the answer boxes are on screen
-  const camera = (ctx, ins) => cam(ctx, { x0: -0.9, x1: 17.2, topPx: 76, botPx: 44, ins }, { runTime: 0.01 });
 
-  // ---------------------------------------------------------------- 6 solution
-  beat('solution', {
-    learn: 'Divide each side by 3: $5 = x$. Read it the other way: $x = 5$. Every step has a reason anyone can check.',
-    teach: 'The finished solution.',
-    ask: 'Why is the last step, x = 5, needed?',
-    answer: 'Only to put x first; it uses the symmetric property.',
+  beat('divide', {
+    learn: 'Line 5 divides each side by 3: cut each bar into 3 equal parts and keep one. Both are 5. That is the *division property*.',
+    teach: 'Line 5: the division property.',
+    ask: 'Why may we divide both sides by 3?',
+    answer: 'Equal numbers divided by the same number (never 0) stay equal: the division property.',
   }, async (ctx) => {
     ctx.say();
     // the full table replaces the four-line one: the first four lines are put straight back where they were
@@ -337,56 +451,116 @@
     S.ins = tbl.inset();
     const gone = S.opts ? S.opts.hide() : null;
     S.opts = null;
-    await ctx.play(AnimGroup([gone, FadeOut([...S.p8, S.p8l].filter((m) => m && m.scene), { runTime: 0.6 }), cam(ctx, { x0: -0.9, x1: 17.2, topPx: 76, botPx: 44, ins: S.ins }, { runTime: 1 })].filter(Boolean)));
+    await ctx.play(AnimGroup([gone, FadeOut([...(S.p8 || []), S.p8l].filter((m) => m && m.scene), { runTime: 0.6 }), cam(ctx, Object.assign({ ins: S.ins }, SOLVE), { runTime: 1 })].filter(Boolean)));
     S.dyn = [];
     await ctx.play(tbl.show({ from: 'div', upTo: 'div' }));
     // each side divided by 3: three equal parts, keep one
-    const cuts = [5, 10].flatMap((c) => [14, 48].map((lift) => dyn(piece(c - 0.02, c + 0.02, lift))));
+    const cuts = [5, 10].flatMap((c) => [14, 48].map((lift) => piece(c - 0.02, c + 0.02, lift)));
     await ctx.play(FadeIn(cuts, { runTime: 0.5 }));
+    await ctx.wait(0.4);
     await ctx.play(AnimGroup([S.bt.moveTo({ b: 5 }, { runTime: 1.2 }), S.bg.moveTo({ b: 5 }, { runTime: 1.2 }), FadeOut(cuts, { runTime: 1.2 })]));
-    await ctx.play(tbl.show({ from: 'sym', upTo: 'sym' }));
-    await ctx.play(rowFlash(tbl, 'sym'));
+  });
+
+  beat('solution', {
+    learn: 'Line 6 turns $5 = x$ around to $x = 5$, by the symmetric property. Every line has a reason anyone can check.',
+    teach: 'Line 6: the symmetric property.',
+    ask: 'Why is the last step, x = 5, needed?',
+    answer: 'Only to put x first; it uses the symmetric property.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.tbl.show({ from: 'sym', upTo: 'sym' }));
+    await ctx.play(S.tbl.flash('sym'));
     const same = dyn(new Label('=', { at: [5, 0], dx: 14 * ctx.uiScale, dy: -31 * ctx.uiScale, size: 18, color: K.text, z: 30 }));
     await ctx.play(Write(same, { runTime: 0.6 }));
   });
 
-  // ---------------------------------------------------------------- 7 soda
-  beat('soda', {
-    learn: 'S, O, D, A are on a line, with $SO = OD$ and $OD + DA = OA$. Why must $SO + DA = OA$? Tap the reason.',
-    teach: 'Tap the reason for $SO + DA = OA$.',
-    ask: 'Which facts and which property prove SO + DA = OA?',
-    answer: 'Facts 1 and 2 with the substitution property: SO = OD, so SO may replace OD in OD + DA = OA.',
+  // ================================================================== substitution
+  beat('substitution', {
+    learn: 'If $y = 3$, then 3 can stand in for $y$: $x - y = 10$ becomes $x - 3 = 10$. Swapping in an equal is the *substitution property*.',
+    teach: 'The substitution property.',
+    ask: 'If y = 3, what does x − y = 10 become, and by which property?',
+    answer: 'x − 3 = 10, by the substitution property: 3 takes the place of y.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
-    const w = (S.opts = options(ctx, [{ id: 'subst', text: 'Facts 1 and 2, substitution' }, { id: 'sym', text: 'Fact 1, symmetric' }, { id: 'add', text: 'Fact 2, addition' }]));
-    const ex = n ? { top: 124, bottom: w.inset().bottom } : { left: 360, bottom: w.inset().bottom };
-    const pts = Q.SODA;
-    const pl = camNow(ctx, { x0: -1.4, x1: 11.4, topPx: 96, botPx: 60, ins: ex });
-    const sz = n ? 19 : 22, x0 = ins.left + 16, y0 = ins.top + (n ? 20 : 40), dy = n ? 34 : 54;
-    const f1 = M(`\\text{Fact 1: }${L('SO')}=${R('OD')}`, [x0, y0], { align: 'left', size: sz });
-    const f2 = M(`\\text{Fact 2: }${R('OD')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`, [x0, y0 + dy], { align: 'left', size: sz });
-    const f3 = M(`\\text{Claim: }${L('SO')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`, [x0, y0 + 2 * dy], { align: 'left', size: sz });
-    S.f2 = f2;
-    dyn(f1, f2, f3);
-    // the line, its four points, and the bars for the three pieces
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets, sz = n ? 24 : 30;
+    const mid = (i.top + ctx.size.h - i.bottom) / 2, gap = (n ? 58 : 62) * ui;
+    const given = dyn(M(`\\text{if }${L('y')}=${R('3')}`, [cx(ctx), mid - gap], { size: sz }));
+    const eq = dyn(M(`x-${L('y')}=10`, [cx(ctx), mid], { size: sz }));
+    const then = dyn(M(`\\text{then }x-${R('3')}=10`, [cx(ctx), mid + gap], { size: sz }));
+    await ctx.play(Write(given, { runTime: 1 }));
+    await ctx.play(Write(eq, { runTime: 1 }));
+    await ctx.wait(0.3);
+    await ctx.play(Indicate([given, eq], { scale: 1.08, runTime: 0.8 }));
+    await ctx.play(Write(then, { runTime: 1.2 }));
+  });
+
+  // ================================================================== S, O, D, A
+  const SODA = { x0: -1.4, x1: 11.4, topPx: 96, botPx: 60 };
+  const sodaIns = (ctx) => (ctx.narrow ? { top: 124 } : { left: 360 });
+  beat('soda-points', {
+    learn: 'Four points on a line, named with capital letters: $S$, $O$, $D$, $A$. Two letters side by side, like $SO$, mean the distance between them.',
+    teach: 'Four points: $S$, $O$, $D$, $A$.',
+    ask: 'What does SO stand for?',
+    answer: 'The distance from S to O, the length of the piece of the line between them.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const ui = ctx.uiScale, pts = Q.SODA;
+    camNow(ctx, Object.assign({ ins: sodaIns(ctx) }, SODA));
     const axis = dyn(Line([-1.0, 0], [10.9, 0], { stroke: K.text, width: 2, z: 10 }));
     const heads = dyn([W.chevron(() => [-1.0, 0], [-1, 0], { stroke: K.text, width: 2, z: 10 }), W.chevron(() => [10.9, 0], [1, 0], { stroke: K.text, width: 2, z: 10 })]);
-    const dots = Object.entries(pts).map(([l, x]) => dyn(new Dot([x, 0], { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 })));
+    const dots = Object.entries(pts).map(([, x]) => dyn(new Dot([x, 0], { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 })));
     const names = Object.entries(pts).map(([l, x]) => dyn(new Label(l, { at: [x, 0], dy: 26 * ui, size: 21, color: K.text, z: 30 })));
-    S.so = dyn(makeBar(K.left, pts.S, pts.O, 18)); S.od = dyn(makeBar(K.right, pts.O, pts.D, 18)); S.da = dyn(makeBar(K.muted, pts.D, pts.A, 18));
+    S.so = dyn(makeBar(K.left, pts.S, pts.O, 18));
+    const soName = dyn(new Label(L('SO'), { at: [(pts.S + pts.O) / 2, 0], dy: -42 * ui, size: 20, z: 30 }));
+    S.soName = soName;
+    await ctx.play(AnimGroup([Create(axis, { runTime: 1 }), FadeIn(heads, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart(dots.map((d, k) => AnimGroup([FadeIn(d, { runTime: 0.4 }), Write(names[k], { runTime: 0.5 })])), { lagRatio: 0.2 }));
+    await ctx.play(Create(S.so, { runTime: 0.8 }));
+    await ctx.play(Write(soName, { runTime: 0.6 }));
+  });
+
+  beat('soda-facts', {
+    learn: 'Matching marks mean equal lengths: Fact 1, $SO = OD$. And $OD$ and $DA$ together make $OA$: Fact 2, $OD + DA = OA$.',
+    teach: 'Fact 1 and Fact 2.',
+    ask: 'Why is OD + DA = OA?',
+    answer: 'D is between O and A on the line, so the pieces OD and DA together make up OA.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, ins = ctx.insets, pts = Q.SODA;
+    await ctx.play(FadeOut(S.soName, { runTime: 0.4 }));
+    S.dyn = S.dyn.filter((m) => m !== S.soName);
+    S.od = dyn(makeBar(K.right, pts.O, pts.D, 18)); S.da = dyn(makeBar(K.muted, pts.D, pts.A, 18));
     // matching marks on SO and OD: two short slashes at each middle
     const slashes = [1.5, 4.5].flatMap((mx) => [-0.07, 0.07].map((d) => {
       const m = Poly([[0, 0], [0, 0]], { stroke: K.text, width: 2, z: 14 });
       m.addUpdater((mm, sc) => { const k = (sc.uiScale || 1) / sc.cam.s; mm.pts = [[mx + d - 4 * k, -7 * k], [mx + d + 4 * k, 7 * k]]; });
       return dyn(m);
     }));
-    await ctx.play(AnimGroup([Create(axis, { runTime: 1 }), FadeIn(heads, { runTime: 0.8 })]));
-    await ctx.play(LaggedStart(dots.map((d, k) => AnimGroup([FadeIn(d, { runTime: 0.4 }), Write(names[k], { runTime: 0.5 })])), { lagRatio: 0.2 }));
-    await ctx.play(LaggedStart([S.so, S.od, S.da].map((b) => Create(b, { runTime: 0.8 })), { lagRatio: 0.25 }));
+    const sz = n ? 19 : 22, x0 = ins.left + 16, y0 = ins.top + (n ? 20 : 40), dy = n ? 34 : 54;
+    S.factAt = { x0, y0, dy, sz };
+    const f1 = dyn(M(`\\text{Fact 1: }${L('SO')}=${R('OD')}`, [x0, y0], { align: 'left', size: sz }));
+    S.f2 = dyn(M(`\\text{Fact 2: }${R('OD')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`, [x0, y0 + dy], { align: 'left', size: sz }));
+    await ctx.play(LaggedStart([S.od, S.da].map((b) => Create(b, { runTime: 0.8 })), { lagRatio: 0.25 }));
     await ctx.play(FadeIn(slashes, { runTime: 0.6 }));
-    await ctx.play(LaggedStart([f1, f2, f3].map((m) => Write(m, { runTime: 1.1 })), { lagRatio: 0.55 }));
+    await ctx.play(Write(f1, { runTime: 1.1 }));
+    await ctx.wait(0.3);
+    await ctx.play(Write(S.f2, { runTime: 1.1 }));
+  });
+
+  beat('soda', {
+    learn: 'Claim: $SO + DA = OA$. Which facts, and which property, prove it? Tap one of the three reasons below.',
+    teach: 'Tap the reason for the claim.',
+    ask: 'Which facts and which property prove SO + DA = OA?',
+    answer: 'Facts 1 and 2 with the substitution property: SO = OD, so SO may replace OD in OD + DA = OA.',
+  }, async (ctx) => {
+    ctx.say();
+    const pts = Q.SODA, a = S.factAt;
+    const f3 = dyn(M(`\\text{Claim: }${L('SO')}+${tc(K.muted, 'DA')}=${tc(K.text, 'OA')}`, [a.x0, a.y0 + 2 * a.dy], { align: 'left', size: a.sz }));
+    await ctx.play(Write(f3, { runTime: 1.1 }));
+    const w = (S.opts = options(ctx, [{ id: 'subst', text: 'Facts 1 and 2, substitution' }, { id: 'sym', text: 'Fact 1, symmetric' }, { id: 'add', text: 'Fact 2, addition' }]));
+    await ctx.play(cam(ctx, Object.assign({ ins: Object.assign({}, sodaIns(ctx), { bottom: w.inset().bottom }) }, SODA), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'subst' });
     ctx.say(g === 'subst'
@@ -399,10 +573,45 @@
     await ctx.play(Indicate(S.f2, { scale: 1.08, runTime: 0.8 }));
   });
 
-  // ---------------------------------------------------------------- 8 squares
+  // ================================================================== squares and square roots
+  beat('square', {
+    learn: '$3^2$, said “3 squared”, means $3 \\times 3 = 9$: a 3-by-3 square holds 9 small squares. So 3 is a *square root* of 9.',
+    teach: '$3^2 = 3 \\times 3 = 9$.',
+    ask: 'What is a square root of 9?',
+    answer: 'A number whose square is 9; 3 is one, since 3 × 3 = 9.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
+    const eq = dyn(M('3^2=3\\times 3=9', [cx(ctx), ins.top + 34], { size: n ? 28 : 34 }));
+    camNow(ctx, { x0: -1.2, x1: 4.2, top: 3.6, bot: 0.6, ins: { top: 70 } });
+    const cells = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells.push(dyn(Poly([[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]], { closed: true, stroke: K.text, width: 2, z: 10 })));
+    const side = dyn(new Label('3', { at: [1.5, 0], dy: 22 * ui, size: 22, color: K.text, z: 30 }));
+    const side2 = dyn(new Label('3', { at: [0, 1.5], dx: -20 * ui, size: 22, color: K.text, z: 30 }));
+    await ctx.play(Write(eq, { runTime: 1.2 }));
+    await ctx.play(LaggedStart(cells.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.25 }));
+    await ctx.play(AnimGroup([Write(side, { runTime: 0.5 }), Write(side2, { runTime: 0.5 })]));
+    await ctx.play(Indicate(cells, { scale: 1.04, runTime: 0.8 }));
+  });
+
+  beat('root-rule', {
+    learn: 'Here’s a property that sounds safe: if two numbers are equal, then so are their square roots. Let’s test it.',
+    teach: 'A rule that sounds safe.',
+    ask: 'If two numbers are equal, must their square roots be equal?',
+    answer: 'It sounds so, but the next step tests it: a number can have two square roots.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const mid = (i.top + ctx.size.h - i.bottom) / 2, w = ctx.size.w - i.left - i.right - 40;
+    const rule = dyn(T('Equal numbers have equal square roots?', [cx(ctx), mid], { size: n ? 20 : 26, width: Math.min(w, 560 * ui) }));
+    await ctx.play(Write(rule, { runTime: 1.6 }));
+  });
+
   beat('squares', {
-    learn: 'One more property: if two numbers are equal, so are their square roots. Test it: if $x^2 = 9$, must $x$ be 3? Tap your answer.',
-    teach: 'Tap: if $x^2 = 9$, is $x = 3$?',
+    learn: 'Test it. If $x^2 = 9$, must $x$ be 3, the square root we found? Tap Yes or No below.',
+    teach: 'Tap Yes or No: if $x^2 = 9$, is $x = 3$?',
     ask: 'If x² = 9, what can x be?',
     answer: '3 or −3.',
   }, async (ctx) => {
@@ -410,9 +619,9 @@
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes.' }, { id: 'no', text: 'No.' }]));
-    const eq = dyn(M('x^2=9', [cx(ctx), ins.top + 34], { size: n ? 32 : 38 }));
-    const pl = camNow(ctx, { x0: -5.4, x1: 5.4, top: 3.9, topPx: 10, botPx: 70, ins: { top: 70, bottom: w.inset().bottom } });
-    await ctx.play(Write(eq, { runTime: 1.2 }));
+    S.x2 = dyn(M('x^2=9', [cx(ctx), ins.top + 34], { size: n ? 32 : 38 }));
+    camNow(ctx, { x0: -5.4, x1: 5.4, top: 3.9, topPx: 10, botPx: 70, ins: { top: 70, bottom: w.inset().bottom } });
+    await ctx.play(Write(S.x2, { runTime: 1.2 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
     ctx.say(g === 'no' ? 'No: $(-3)^2$ is 9 too. $x$ could be 3 or −3.' : 'Not necessarily: $(-3)^2$ is also 9. $x$ could be 3 or −3.', 'Two numbers square to 9.');
@@ -430,31 +639,52 @@
     await ctx.play(AnimGroup([Write(nine, { runTime: 0.6 }), Write(t1, { runTime: 0.8 }), Write(t2, { runTime: 0.8 })]));
   });
 
-  // ---------------------------------------------------------------- 9 confess
-  const PROP = `\\text{if }${'a'}=b\\,\\underline{\\ \\ge 0\\ }\\text{, then }\\sqrt{a}=\\sqrt{b}`;
+  beat('root-sign', {
+    learn: 'So 9 has two square roots, 3 and −3. The sign √ names only the one that isn’t negative: $\\sqrt{9} = 3$.',
+    teach: '$\\sqrt{9} = 3$, not −3.',
+    ask: 'What does √9 mean?',
+    answer: 'The square root of 9 that is not negative: 3.',
+  }, async (ctx) => {
+    ctx.say();
+    await hideOpts(ctx);
+    await swapTex(ctx, S.x2, '\\sqrt{9}=3\\textcolor{#888888}{\\text{, not }{-}3}');
+    await ctx.play(Indicate(S.pts3[0].mobs || [], { scale: 1.6, runTime: 0.9 }));
+  });
+
+  // the square roots property, with its fine print underlined
+  const PROP = '\\text{if }a=b\\,\\underline{\\ \\ge 0\\ }\\text{, then }\\sqrt{a}=\\sqrt{b}';
   beat('confess', {
-    learn: 'I have to confess: there’s fine print. It needs $a = b \\ge 0$, and √ is only the positive root: $\\sqrt{9} = 3$, not −3. Lengths are never negative.',
+    learn: 'I have to confess: my rule needs fine print. The *square roots property*: if $a = b \\ge 0$ (not negative), then $\\sqrt{a} = \\sqrt{b}$.',
     teach: 'The square roots property.',
-    ask: 'Why may we conclude MT = AL from MT² = AL²?',
-    answer: '$MT^2 = AL^2 \\ge 0$, so their square roots are equal; lengths are never negative, so those positive roots are $MT$ and $AL$.',
+    ask: 'Why does the square roots property need a = b ≥ 0?',
+    answer: 'A negative number has no square root here, and √ names only the root that is not negative; x² = 9 does not force x = 3.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
-    const prop = dyn(M(PROP, [cx(ctx), ins.top + 26], { size: n ? 19 : 26 }));
-    const root9 = dyn(M('\\sqrt{9}=3\\textcolor{#888888}{\\text{, not }{-}3}', [cx(ctx), ins.top + (n ? 78 : 84)], { size: n ? 24 : 30 }));
+    const n = ctx.narrow, ins = ctx.insets;
+    const title = dyn(T('square roots property', [cx(ctx), ins.top + 18], { size: n ? 17 : 19 }));
+    const prop = dyn(M(PROP, [cx(ctx), ins.top + 54], { size: n ? 19 : 26 }));
+    const note = dyn(M('\\ge 0\\text{: zero or more, never negative}', [cx(ctx), ins.top + (n ? 92 : 100)], { size: n ? 15 : 18, color: K.muted }));
+    await ctx.play(Write(title, { runTime: 0.8 }));
     await ctx.play(Write(prop, { runTime: 2 }));
     await ctx.wait(0.4);
     await ctx.play(Indicate(prop, { scale: 1.06, runTime: 0.8 }));
-    await ctx.play(Write(root9, { runTime: 1 }));
-    await ctx.play(Indicate(root9, { scale: 1.12, runTime: 0.9 }));
-    await ctx.wait(0.6);
-    // four points M, T, A, L with MT and AL as bars; the root line stays above them
-    const pts = Q.MTAL;
-    const pl = camNow(ctx, { x0: -1.2, x1: 7.2, topPx: 52, botPx: 130, ins: { top: n ? 112 : 124 } });
+    await ctx.play(Write(note, { runTime: 1 }));
+  });
+
+  beat('mtal', {
+    learn: 'Points $M$, $T$, $A$, $L$ lie on a line. Lengths are never negative, so from $MT^2 = AL^2$ the property gives $MT = AL$.',
+    teach: 'From $MT^2 = AL^2$ to $MT = AL$.',
+    ask: 'Why may we conclude MT = AL from MT² = AL²?',
+    answer: 'MT² = AL² ≥ 0, so their square roots are equal; lengths are never negative, so those roots are MT and AL.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale, pts = Q.MTAL;
+    // four points M, T, A, L with MT and AL as bars; the property stays above them
+    camNow(ctx, { x0: -1.2, x1: 7.2, topPx: 52, botPx: 130, ins: { top: n ? 124 : 134 } });
     const axis = dyn(Line([-0.8, 0], [6.8, 0], { stroke: K.text, width: 2, z: 10 }));
     const heads = dyn([W.chevron(() => [-0.8, 0], [-1, 0], { stroke: K.text, width: 2, z: 10 }), W.chevron(() => [6.8, 0], [1, 0], { stroke: K.text, width: 2, z: 10 })]);
-    const dots = Object.entries(pts).map(([l, x]) => dyn(new Dot([x, 0], { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 })));
+    const dots = Object.entries(pts).map(([, x]) => dyn(new Dot([x, 0], { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 })));
     const names = Object.entries(pts).map(([l, x]) => dyn(new Label(l, { at: [x, 0], dy: 24 * ui, size: 21, color: K.text, z: 30 })));
     const mt = dyn(makeBar(K.left, pts.M, pts.T, 16)), al = dyn(makeBar(K.right, pts.A, pts.L, 16));
     await ctx.play(AnimGroup([Create(axis, { runTime: 0.9 }), FadeIn(heads, { runTime: 0.7 })]));
@@ -467,68 +697,85 @@
     await ctx.play(Write(e2, { runTime: 1 }));
   });
 
-  // ---------------------------------------------------------------- 10 snails
+  // ================================================================== snails and equivalence relations
   const SENT = [
     ['reflexive property', 'A is as slow as A.'],
     ['symmetric property', 'A as slow as B means B is as slow as A.'],
     ['transitive property', 'A as slow as B, and B as slow as C: then A is as slow as C.'],
   ];
   beat('snails', {
-    learn: '“Is as slow as” behaves like equals: reflexive, symmetric and transitive. A relation with all three is an equivalence relation.',
-    teach: 'Three snails.',
-    ask: 'Which property does “A is as slow as A” show?',
-    answer: 'The reflexive property.',
+    learn: 'Three snails, $A$, $B$ and $C$, crawl side by side at exactly the same pace. Each one is as slow as each of the others.',
+    teach: 'Three snails at the same pace.',
+    ask: 'Is snail A as slow as snail C?',
+    answer: 'Yes: all three crawl at the same pace.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
-    // the text block: beside the snails on a wide stage, above them on a phone
+    // the text block (written in the next two beats): beside the snails on a wide stage, above them on a phone
     const fs = n ? 15 : 17, nameFs = n ? 14 : 16;
     const x0 = n ? ins.left + 12 : Math.round(ctx.size.w * 0.5), bw = (n ? ctx.size.w - ins.left - ins.right - 24 : ctx.size.w - ins.right - 12 - x0);
     const hs = SENT.map(([nm, s]) => W.measure(s, { size: fs * ui, width: bw }).h + W.measure(nm, { size: nameFs * ui }).h + 6 * ui);
-    const gap = (n ? 10 : 20) * ui, block = hs.reduce((a, b) => a + b, 0) + gap * 3 + 30 * ui;
+    const gap = (n ? 10 : 20) * ui;
     let y = ins.top + (n ? 6 : 14);
-    const rows = SENT.map(([nm, s], k) => {
+    S.rows = SENT.map(([nm, s], k) => {
       const top = y; y += hs[k] + gap;
       const nameM = dyn(T(nm, [x0, top + 8 * ui], { size: nameFs, align: 'left', color: K.text, text: true }));
       const sentM = dyn(T(s, [x0, top + 20 * ui], { size: fs, align: 'left', valign: 'top', width: bw, color: K.text }));
       return { nameM, sentM, top };
     });
-    const eqv = dyn(T('equivalence relation', [x0, y + 8 * ui], { size: n ? 17 : 21, align: 'left', color: K.text }));
-    const exr = n ? { top: Math.ceil(block + 8) } : { left: Math.max(0, x0 - ins.left - 0) };
-    // wide: the figure takes the left half, so push the free area's left edge over the text instead
+    S.eqv = dyn(T('equivalence relation', [x0, y + 8 * ui], { size: n ? 17 : 21, align: 'left', color: K.text }));
+    // wide: the figure takes the left half; narrow: it sits under the text block
     const ex = n ? { top: Math.ceil(y + 34 * ui - ins.top) } : { right: Math.ceil(ctx.size.w - x0 + 8) };
-    void exr;
-    const pl = camNow(ctx, { x0: -1.5, x1: 9.2, top: 5.0, bot: 0.4, ins: ex });
+    camNow(ctx, { x0: -1.5, x1: 9.2, top: 5.0, bot: 0.4, ins: ex });
     const tracks = [[3.7, 'A', 0.3], [1.85, 'B', 1.3], [0.0, 'C', 0.8]];
     const snails = tracks.map(([yy, nm, sx]) => ({ nm, art: F.snail(sx, yy + 0.04, 1.15) }));
     const lines = tracks.map(([yy]) => dyn(Line([-0.2, yy], [8.8, yy], { stroke: K.muted, width: 1.5, z: 3 })));
     const nm = tracks.map(([yy, t]) => dyn(new Label(t, { at: [-1.0, yy + 0.45], size: 22, color: K.text, z: 30 })));
     dyn(snails.flatMap((s) => s.art));
+    S.crawlAll = snails.flatMap((s) => s.art);
     await ctx.play(AnimGroup([LaggedStart(lines.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }), Write(nm, { runTime: 0.6 })]));
     await ctx.play(LaggedStart(snails.map((s) => LaggedStart(s.art.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.05 })), { lagRatio: 0.3 }));
     // all three crawl at exactly the same pace
-    const crawlAll = snails.flatMap((s) => s.art);
-    await ctx.play(crawl(crawlAll, 2.0, 3.2));
+    await ctx.play(crawl(S.crawlAll, 2.0, 3.2));
+  });
+
+  beat('snail-laws', {
+    learn: '“Is as slow as” obeys the same three properties as “=”: reflexive, symmetric and transitive. Read the three sentences.',
+    teach: 'Three sentences about the snails.',
+    ask: 'Which property does “A is as slow as A” show?',
+    answer: 'The reflexive property.',
+  }, async (ctx) => {
+    ctx.say();
+    const rows = S.rows;
     await ctx.play(Write(rows[0].nameM, { runTime: 0.5 }));
     await ctx.play(Write(rows[0].sentM, { runTime: 1.2 }));
-    await ctx.play(AnimGroup([Write(rows[1].nameM, { runTime: 0.5 }), crawl(crawlAll, 1.4, 2.2)]));
+    await ctx.play(AnimGroup([Write(rows[1].nameM, { runTime: 0.5 }), crawl(S.crawlAll, 1.4, 2.2)]));
     await ctx.play(Write(rows[1].sentM, { runTime: 1.5 }));
     await ctx.play(Write(rows[2].nameM, { runTime: 0.5 }));
     await ctx.play(Write(rows[2].sentM, { runTime: 2 }));
-    await ctx.wait(0.4);
-    await ctx.play(Write(eqv, { runTime: 1 }));
   });
 
-  // ---------------------------------------------------------------- 11 your-turn
+  beat('equivalence', {
+    learn: 'A phrase linking two things, like “is as slow as” or “=”, is a *relation*. One with all three properties is an *equivalence relation*.',
+    teach: 'An equivalence relation.',
+    ask: 'What makes a relation an equivalence relation?',
+    answer: 'It is reflexive, symmetric and transitive, so it behaves like equals.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Write(S.eqv, { runTime: 1 }));
+    await ctx.play(Indicate(S.eqv, { scale: 1.1, runTime: 0.8 }));
+  });
+
+  // ================================================================== your turn
   const CARDS = [
     { id: 'r1', text: 'is the same color as', tag: 'same color' },
     { id: 'r2', text: 'is older than', tag: 'older than' },
     { id: 'r3', text: 'is a friend of', tag: 'friend of' },
   ];
   beat('your-turn', {
-    learn: 'Your turn. Which of these act like equals, with all three properties? Sort each card.',
-    teach: 'Your turn: sort the three relations.',
+    learn: 'Your turn. Which relations act like equals, with all three properties? Drag each card onto “acts like equals” or “doesn’t”.',
+    teach: 'Drag each card onto the right box.',
     ask: 'Which of the three is an equivalence relation? Why not the others?',
     answer: '“Is the same color as”. “Is older than” is neither reflexive nor symmetric; “is a friend of” is not transitive (and usually not reflexive either).',
   }, async (ctx) => {
@@ -573,9 +820,9 @@
     await ctx.play(Create(cross, { runTime: 0.6 }));
   });
 
-  // ---------------------------------------------------------------- 12 resolve
+  // ================================================================== back to the students
   beat('resolve', {
-    learn: 'Back to our student. Arithmetic isn’t opinion: each step has a reason everyone accepts. That makes it precise, and certain.',
+    learn: 'Back to our student. Every line of the solution has a reason everyone accepts, so $x = 5$ is certain, not a matter of opinion.',
     teach: 'Back to the student.',
     ask: 'What makes x = 5 certain rather than an opinion?',
     answer: 'Each step follows from an accepted property of equality, and the bars confirm the result.',
@@ -594,7 +841,42 @@
     await ctx.play(Indicate(res, { scale: 1.35, runTime: 1.2 }));
   });
 
-  // ---------------------------------------------------------------- 13 teaser
+  // ================================================================== what to take away
+  const KEEP = [
+    ['reflexive', 'a=a'],
+    ['symmetric', '\\text{if }a=b\\text{, then }b=a'],
+    ['transitive', '\\text{if }a=b\\text{ and }b=c\\text{, then }a=c'],
+    ['substitution', '\\text{if }a=b\\text{, then }a\\text{ can replace }b'],
+    ['addition, subtraction, division', '\\text{do the same to both sides}'],
+    ['square roots', '\\text{if }a=b\\ge 0\\text{, then }\\sqrt{a}=\\sqrt{b}'],
+  ];
+  beat('takeaway', {
+    learn: 'Keep these properties of equality. Each follows from one idea: $a = b$ means one number. Name one beside every step you take.',
+    teach: 'The properties of equality.',
+    ask: 'Name the properties of equality from this lesson and say what each allows.',
+    answer: 'Reflexive (a = a), symmetric (a = b gives b = a), transitive, substitution, addition, subtraction and division (the same to both sides), and square roots (for a = b ≥ 0).',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const left = i.left + (n ? 10 : 40) * ui;
+    const nameFs = n ? 14 : 18, lawFs = n ? 16 : 21;
+    const rowH = (n ? 50 : 40) * ui, top0 = i.top + (n ? 14 : 10) * ui;
+    const avail = ctx.size.h - i.bottom - top0;
+    const gap = Math.min(rowH * 1.3, avail / KEEP.length);
+    const top = top0 + Math.max(0, (avail - gap * KEEP.length) / 2);
+    const lawX = n ? left : left + 300 * ui;
+    const rows = KEEP.map(([nm, law], k) => {
+      const y = top + k * gap + (n ? 0 : gap / 2 - 10 * ui);
+      return [
+        dyn(T(nm, [left, y], { align: 'left', size: nameFs, color: K.text, text: true })),
+        dyn(M(law, [lawX, y + (n ? 22 * ui : 0)], { align: 'left', size: lawFs })),
+      ];
+    });
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([Write(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== the next lesson
   beat('teaser', {
     learn: 'Next: an upside-down map. Of San Francisco, Las Vegas and Santa Fe, which city is between the other two? What does between mean?',
     teach: 'Next: Betweenness of Points.',
