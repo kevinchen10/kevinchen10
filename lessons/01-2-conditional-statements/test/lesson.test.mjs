@@ -99,7 +99,7 @@ const GUESS = Object.keys(ACT);
 const ORDER = ['quote', 'counter', 'promise', 'four-days', 'then', 'parts', 'conditional', 'symbols', 'implies', 'mars',
   'ozarks', 'euler', 'walk-in', 'euler-name', 'circle-rule', 'circle-why', 'regions', 'place-people',
   'hidden', 'confess', 'ghost', 'ghost-circles', 'koala', 'if-middle', 'your-turn',
-  'texas-fact', 'texas-diagram', 'texas-out', 'texas-shows', 'texas', 'texas-ring',
+  'texas-fact', 'texas-diagram', 'texas-shows', 'texas', 'texas-out', 'texas-ring',
   'resolve', 'days-placed', 'day2', 'takeaway', 'teaser'];
 
 test('the lesson is named by its title only, and has the quote then 35 beats in order', async () => {

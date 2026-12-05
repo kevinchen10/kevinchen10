@@ -58,7 +58,7 @@ test('guide: the guess and explore steps carry a question and an answer', async 
 test('guide: the summary names the concepts and examples, the quote, the background, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
-  for (const s of ['The car-rental promise', 'The airline ad about Mars', 'The Ozarks and the United States', 'Leap years, ghosts and koala bears', 'Going out if the rain stops', 'Cold and snowing', 'Texas and the state income tax', 'vacuously', 'Venn', 'beyond the lesson']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['The car-rental promise', 'The airline ad about Mars', 'The Ozarks and the United States', 'Leap years, ghosts and koala bears', 'The Ozarks, with the "if" in the middle', 'Cold and snowing', 'Texas and the state income tax', 'vacuously', 'Venn', 'beyond the lesson']) assert.ok(text.includes(s), `names ${s}`);
   for (const s of ['hypothesis', 'conclusion', 'Euler diagram', 'three regions', 'promise']) assert.ok(text.includes(s), `names concept ${s}`);
   assert.ok(text.includes('Bertrand Russell'), 'the opening quote and its author are in the overview');
   assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
