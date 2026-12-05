@@ -5,13 +5,13 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, textC, nextLocked, captio
 const GUESS = ['hard', 'inside', 'proof', 'jade', 'bisect', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/−/g, '-');
-const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'confess', 'jade-rays', 'jade-labels', 'jade', 'jade-solve', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'takeaway', 'teaser'];
+const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'confess', 'jade-rays', 'jade-labels', 'jade-eq', 'jade-add', 'jade-solve', 'jade', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
 const waitMode = (page, m) => page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 60000 });
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 33 designed beats, in order');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 37 designed beats, in order');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -111,7 +111,7 @@ test('learn captions stay within 135 characters and teach directions within 55',
   await ctx.close();
 });
 
-test('inside: 50 is between 20 and 90 and writes 20<x<90; 120 is outside and the order puts ED in the middle', async () => {
+test('inside: 50 is between 20 and 90 and writes 20<x<90; 120 is outside and the order names ED as the middle ray', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'inside', 'right');
   assert.ok(norm(await stageText(page)).includes('20<50<90'));
@@ -121,7 +121,7 @@ test('inside: 50 is between 20 and 90 and writes 20<x<90; 120 is outside and the
   await ACT.inside.wrong(page);
   await page.evaluate(() => document.getElementById('next').click());
   await waitMode(page, 'done');
-  assert.match(await text(page, '#caption'), /At 120 it’s outside: .* puts ED in the middle, not EX/);
+  assert.match(await text(page, '#caption'), /At 120 it’s outside: .*ED is in the middle, not EX/);
   assert.ok(norm(await stageText(page)).includes('20<90<120'));
   await ctx.close();
 });
@@ -195,7 +195,7 @@ test('proof: the blank fills in blue with the Protractor Postulate; the ruler pi
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'proof', 'right');
   assert.ok(/Protractor Postulate/.test(await stageText(page)));
-  assert.match(await text(page, '#caption'), /each measure is the difference of the rays’ coordinates/);
+  assert.match(await text(page, '#caption'), /each measure is the difference of the rays’ coordinates, the larger minus the smaller/);
   await goTo(page, await idx(page, 'proof'));
   await waitMode(page, 'asking');
   await ACT.proof.wrong(page);
@@ -210,7 +210,7 @@ test('jade: x = 6 gives 29, 57 and 86 degrees; picking 6 gets its own explanatio
   await guessAndReveal(page, 'jade', 'right', 3500);
   const seen = norm(await stageText(page));
   for (const s of ['x=6', '29+57=86', '14x+2=15x-4']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.ok((await textC(page, '#caption')).includes('x=6,and29+57=86'));
+  assert.ok((await textC(page, '#caption')).includes('=86.Checkwiththeparts:29+57=86'));
   await goTo(page, await idx(page, 'jade'));
   await waitMode(page, 'asking');
   await ACT.jade.wrong(page);
@@ -243,7 +243,7 @@ test('your turn: EX at 160 makes 70 on each side of ED; the tempting 55 is expla
   await guessAndReveal(page, 'your-turn', 'right', 3000);
   const seen = norm(await stageText(page));
   for (const s of ['90-20=70', '160-90=70']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.ok((await textC(page, '#caption')).includes('160.ED,at90,mustbeinthemiddle:90-20=70'));
+  assert.ok((await textC(page, '#caption')).includes('160.ED,at90,isinthemiddle:90-20=70'));
   await goTo(page, await idx(page, 'your-turn'));
   await waitMode(page, 'asking');
   await ACT['your-turn'].wrong(page);
@@ -266,10 +266,14 @@ test('resolve: the learner’s held answer returns; the date line at 6 p.m. has 
   await goTo(page, await idx(page, 'six-pm'));
   await waitMode(page, 'done');
   await page.waitForTimeout(800);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-opt]').length), 2);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-opt]').length), 0, 'the held Yes/No leaves once the date line has moved');
+  assert.match(await text(page, '#caption'), /6 p\.m\./);
+  await goTo(page, await idx(page, 'six-pm-coords'));
+  await waitMode(page, 'done');
+  await page.waitForTimeout(800);
   const seen = await stageText(page);
   for (const s of ['0', '45', '105']) assert.ok(seen.split(/\s+/).includes(s), `lacks coordinate ${s}`);
-  assert.match(await text(page, '#caption'), /in the middle/);
+  assert.match(await text(page, '#caption'), /15° an hour/);
   await ctx.close();
 });
 
