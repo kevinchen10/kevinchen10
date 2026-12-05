@@ -1,0 +1,321 @@
+// Checks the built site's security headers and Content-Security-Policies (from build-site.mjs) in a real
+// browser, served by python3 -m http.server, then runs check-site.mjs.
+//   node lessons/home/tools/check-security.mjs [--quick] [--no-site]
+//     --quick     only the first two lessons (the home, the game and the legal pages are always visited)
+//     --no-site   skip check-site.mjs at the end
+// 1. static checks: every page has its meta CSP first in <head>; _headers gives every page's URLs the
+//    same policy plus frame-ancestors; no rule overlaps another on a header; vercel.json says the same as
+//    _headers; no policy names another origin, 'unsafe-eval', or an inline script without a hash.
+// 2. pass "meta": python's server sends no headers, so the meta CSP is what the browser enforces.
+// 3. pass "headers": every same-origin response gets the headers _headers gives its path (Playwright
+//    route interception), so the browser enforces the header CSP, X-Frame-Options, COOP and the rest.
+//    Also checks that another origin can't frame the site.
+// Each pass visits the home and its views, the game (play/ with a round played, ?teasers with a teaser
+// opened, ?more), the legal
+// pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
+// securitypolicyviolation event, page error, console error, HTTP error, or request to another origin.
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import { spawn, spawnSync } from 'node:child_process';
+import { chromium } from '../../shared/test/helpers.mjs';
+
+const args = new Set(process.argv.slice(2));
+const TOOLS = path.dirname(new URL(import.meta.url).pathname);
+const REPO = path.resolve(TOOLS, '../../..');
+const DIST = path.join(REPO, 'dist/quantl');
+const fails = [];
+const ok = (cond, msg) => { if (!cond) fails.push(msg); console.log(`${cond ? '  ok  ' : '  FAIL'} ${msg}`); return cond; };
+
+/* ---------- the header files ---------- */
+function parseHeaders(text) {
+  const rules = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { rules.push({ path: line.trim(), headers: {} }); continue; }
+    const i = line.indexOf(':');
+    rules.at(-1).headers[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  return rules;
+}
+const RULES = parseHeaders(fs.readFileSync(path.join(DIST, '_headers'), 'utf8'));
+const matchRule = (p, url) => p.endsWith('*') ? url.startsWith(p.slice(0, -1)) : url === p;
+// the headers Netlify / Cloudflare Pages send for a path; a header two matching rules both set is an error
+function headersFor(url) {
+  const out = {};
+  for (const r of RULES) if (matchRule(r.path, url)) for (const [k, v] of Object.entries(r.headers)) {
+    if (k in out) throw new Error(`_headers: ${url} gets ${k} from two rules`);
+    out[k] = v;
+  }
+  return out;
+}
+// Vercel: path-to-regexp sources ((.*) groups, escaped dots, an optional trailing slash); a later
+// match overrides an earlier one
+const VERCEL = JSON.parse(fs.readFileSync(path.join(DIST, 'vercel.json'), 'utf8'));
+const vercelRe = src => new RegExp('^' + src.split(/(\(\.\*\))/).map(s => s === '(.*)' ? '(.*)' : s.replace(/\\\./g, '.').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + (src === '/' ? '' : '/?') + '$');
+function vercelHeadersFor(url) {
+  const out = {};
+  for (const r of VERCEL.headers) if (vercelRe(r.source).test(url)) for (const { key, value } of r.headers) out[key] = value;
+  return out;
+}
+const parseCsp = s => Object.fromEntries(s.split(';').map(d => d.trim().split(/\s+/)).filter(d => d[0]).map(([k, ...v]) => [k, v]));
+
+/* ---------- 1. static checks ---------- */
+console.log('== static');
+const htmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? htmlFiles(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []);
+const PAGES = htmlFiles(DIST).map(f => path.relative(DIST, f).split(path.sep).join('/')).sort();
+const urlsOf = rel => rel.endsWith('index.html') ? ['/' + rel.slice(0, -'index.html'.length), '/' + rel] : ['/' + rel, '/' + rel.slice(0, -'.html'.length)];
+const metaCsp = {};
+{
+  const bad = [];
+  for (const rel of PAGES) {
+    const html = fs.readFileSync(path.join(DIST, rel), 'utf8');
+    const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
+    if (!m) { bad.push(`${rel}: no meta CSP`); continue; }
+    metaCsp[rel] = m[1];
+    if (/<(script|style|link)\b/i.test(html.slice(0, m.index))) bad.push(`${rel}: something loads before the meta CSP`);
+    const meta = parseCsp(m[1]);
+    for (const k of ['frame-ancestors', 'report-uri', 'sandbox']) if (meta[k]) bad.push(`${rel}: meta CSP has ${k}, which meta can't carry`);
+    for (const k of ['default-src', 'base-uri', 'form-action', 'object-src']) if (meta[k]?.join() !== "'none'") bad.push(`${rel}: ${k} is not 'none'`);
+    if (!meta['upgrade-insecure-requests']) bad.push(`${rel}: no upgrade-insecure-requests`);
+    const all = Object.values(meta).flat();
+    if (all.includes("'unsafe-eval'") || all.includes("'wasm-unsafe-eval'")) bad.push(`${rel}: allows eval`);
+    if ((meta['script-src'] || []).includes("'unsafe-inline'")) bad.push(`${rel}: script-src allows inline scripts`);
+    const other = all.filter(s => !/^'(none|self|unsafe-inline|sha256-[A-Za-z0-9+/=]+)'$|^data:$/.test(s));
+    if (other.length) bad.push(`${rel}: unexpected sources ${other.join(' ')}`);
+    const inline = (html.match(/<script(?![^>]*\bsrc=)[^>]*>/gi) || []).length;
+    if (inline && (meta['script-src'] || []).filter(s => s.startsWith("'sha256-")).length === 0) bad.push(`${rel}: inline scripts but no hashes`);
+    for (const u of urlsOf(rel)) {
+      const h = headersFor(u), v = vercelHeadersFor(u);
+      if (h['Content-Security-Policy'] !== `${m[1].replace(/; upgrade-insecure-requests$/, '')}; frame-ancestors 'none'; upgrade-insecure-requests`) bad.push(`_headers: ${u} has no CSP, or not the page's own plus frame-ancestors`);
+      if (JSON.stringify(Object.entries(h).sort()) !== JSON.stringify(Object.entries(v).sort())) bad.push(`vercel.json and _headers differ for ${u}`);
+      if (h['X-Frame-Options'] !== 'DENY' || !/max-age=0/.test(h['Cache-Control'] || '')) bad.push(`_headers: ${u} lacks X-Frame-Options or a short Cache-Control`);
+    }
+  }
+  ok(bad.length === 0, `${PAGES.length} pages: meta CSP first in <head>, strict, and the same as the header CSP in _headers and vercel.json${bad.length ? ':\n        ' + bad.join('\n        ') : ''}`);
+  const assets = fs.readdirSync(path.join(DIST, 'play/assets'));
+  ok(assets.length > 0 && assets.every(f => /immutable/.test(headersFor('/play/assets/' + f)['Cache-Control'] || '')), `the game's ${assets.length} hashed assets are immutable`);
+  for (const f of ['/site.js', '/core/quantl.js', '/layouts/zoom.js', '/fonts/KaTeX_Main-Regular.woff2', '/play/music/smooth-ride/1-glass-garden.mp3']) {
+    const h = headersFor(f);
+    ok(h['X-Content-Type-Options'] === 'nosniff' && h['Cache-Control'] && !h['Content-Security-Policy'] && JSON.stringify(Object.entries(h).sort()) === JSON.stringify(Object.entries(vercelHeadersFor(f)).sort()), `${f}: nosniff, ${h['Cache-Control']}, same on Vercel`);
+  }
+  const g = headersFor('/');
+  ok(/max-age=\d{8,}/.test(g['Strict-Transport-Security']) && g['Cross-Origin-Opener-Policy'] === 'same-origin' && g['Cross-Origin-Resource-Policy'] === 'same-origin'
+    && /^(no-referrer|same-origin|strict-origin|strict-origin-when-cross-origin)$/.test(g['Referrer-Policy']) && ['camera', 'microphone', 'geolocation', 'payment', 'usb'].every(f => g['Permissions-Policy'].includes(`${f}=()`)),
+    'HSTS, COOP, CORP, Referrer-Policy and Permissions-Policy on every file');
+}
+
+/* ---------- the server ---------- */
+const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', DIST], { stdio: 'ignore' });
+const BASE = `http://127.0.0.1:${port}/`;
+for (let i = 0; i < 50; i++) { try { await fetch(BASE); break; } catch (e) { await new Promise(r => setTimeout(r, 100)); } }
+
+const COURSE = JSON.parse(fs.readFileSync(path.join(DIST, 'course.js'), 'utf8').replace(/^window\.COURSE = /, '').replace(/;\s*$/, ''));
+let LESSONS = COURSE.chapters.flatMap(c => c.lessons).filter(l => l.status === 'ready').map(l => l.dir);
+if (args.has('--quick')) LESSONS = LESSONS.slice(0, 2);
+
+const PASSES = [
+  { name: 'meta', headers: false, vp: { width: 1280, height: 640 } },
+  { name: 'headers', headers: true, vp: { width: 1280, height: 640 } },
+  { name: 'headers, phone', headers: true, vp: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, few: true },
+];
+
+const browser = await chromium.launch();
+try {
+  for (const pass of PASSES) {
+    console.log(`\n== pass: ${pass.name}${pass.headers ? ' (header CSP and headers from _headers, by route interception)' : ' (meta CSP only: python sends no headers)'}`);
+    const ctx = await browser.newContext({ viewport: { width: pass.vp.width, height: pass.vp.height }, isMobile: !!pass.vp.isMobile, hasTouch: !!pass.vp.hasTouch, deviceScaleFactor: pass.vp.deviceScaleFactor || 1 });
+    const problems = [];
+    let where = '';
+    const note = s => problems.push(`[${where}] ${s}`);
+    await ctx.exposeBinding('__cspViolation', (src, v) => note(`CSP violation: ${v.directive} blocked ${v.blocked || '(inline)'} at ${v.source}:${v.line} "${v.sample}"`));
+    await ctx.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', e => window.__cspViolation({ directive: e.effectiveDirective, blocked: e.blockedURI, source: e.sourceFile, line: e.lineNumber, sample: e.sample }), true);
+    });
+    const htmlSeen = new Set();
+    if (pass.headers) {
+      await ctx.route(u => u.href.startsWith(BASE), async route => {
+        const res = await route.fetch();
+        const url = new URL(route.request().url()).pathname;
+        const extra = headersFor(url);
+        if (/html/.test(res.headers()['content-type'] || '')) {
+          htmlSeen.add(url);
+          if (!extra['Content-Security-Policy']) note(`${url}: an HTML page with no CSP in _headers`);
+        }
+        await route.fulfill({ response: res, headers: { ...res.headers(), ...extra } });
+      });
+    }
+    const page = await ctx.newPage();
+    const watch = p => {
+      p.on('pageerror', e => note(`pageerror ${p.url()}: ${e.message}`));
+      p.on('console', m => { if (m.type() === 'error' || /Content.Security.Policy|Permissions.Policy|X-Frame-Options/i.test(m.text())) note(`console.${m.type()} ${p.url()}: ${m.text().slice(0, 300)}`); });
+      p.on('request', r => { const u = r.url(); if (!u.startsWith(BASE) && !/^(data|blob|about):/.test(u)) note(`request to another origin: ${u}`); });
+      p.on('response', r => { if (r.status() >= 400) note(`HTTP ${r.status()} ${r.url()}`); });
+    };
+    watch(page);
+    ctx.on('page', p => { if (p !== page) watch(p); });
+    const wait = ms => page.waitForTimeout(ms);
+    const visit = async (label, fn) => {
+      where = label;
+      const before = problems.length;
+      try { await fn(); } catch (e) { note(`${e.message.split('\n')[0]}`); }
+      ok(problems.length === before, `${label}${problems.length > before ? ':\n        ' + problems.slice(before).join('\n        ') : ''}`);
+    };
+    const clickIf = async sel => { const l = page.locator(sel).first(); return !!(await l.count() && await l.isVisible() && await l.click({ timeout: 5000 }).then(() => true, () => false)); };
+
+    // the home and its views; seeded progress so the progress bars (style attributes) and dots show
+    await visit('home: views by click', async () => {
+      await page.goto(BASE); await wait(3500);
+      await page.evaluate(() => {
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        localStorage.setItem(`quantl:day:${day}`, JSON.stringify({ v: 1, day, rounds: [{ score: 97 }, { score: 88 }, null, null, null, null], fmt: 3 }));
+        localStorage.setItem('lesson-v1:drawing-conclusions', JSON.stringify({ i: 12, guesses: {} }));
+        localStorage.setItem('lesson-v1:conditional-statements', JSON.stringify({ i: 5, guesses: {} }));
+      });
+      await page.reload(); await wait(3500);
+      await page.click('.zm-learn'); await wait(3000);
+      await page.click('[data-zoom-key="geometry"] .zm-tg'); await wait(3000);
+      await page.click('[data-zoom-key="ch-1"] .zm-tg'); await wait(3000);
+      // select a few lessons on the chapter's ruler: each shows its panel, with its thumbnail (the ruler
+      // holds every point of the course; only this chapter's lessons are on it, the rest are .off; a click on the
+      // selected one would open it)
+      for (const i of [0, 1, 3]) { const pt = page.locator('.zm-pt.lsn:not(.off)').nth(i); if (await pt.count() && await pt.getAttribute('aria-pressed') !== 'true') { await pt.locator('> *').first().click({ timeout: 5000 }).catch(() => pt.click({ timeout: 5000 })); await wait(1200); } }
+      if (await page.locator('.zm-mode button').count()) { await page.locator('.zm-mode button[data-m="teach"]').click(); await wait(600); await page.locator('.zm-mode button[data-m="learn"]').click(); await wait(600); }
+      await page.goBack(); await wait(3000); await page.goBack(); await wait(3000); await page.goBack(); await wait(3000);
+    });
+    await visit('home: deep links', async () => {
+      for (const h of ['#/learn', '#/learn/geometry', '#/learn/geometry/1', '#/learn/geometry/2', '#/learn/geometry/3', '#/learn/nowhere']) { await page.goto('about:blank'); await page.goto(BASE + h); await wait(2600); }
+    });
+    await visit('home: a lesson guide from its panel (new tab)', async () => {
+      await page.goto(BASE + '#/learn/geometry/1'); await wait(3000);
+      await page.locator('.zm-mode button[data-m="teach"]').click(); await wait(1500); // the guide button shows in teach mode
+      const g = page.locator('.zm-guide').first();
+      if (!(await g.count())) return note('no guide link on the chapter view');
+      const [popup] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }), g.click()]);
+      await popup.waitForLoadState('load'); await popup.waitForTimeout(2500);
+      await popup.close();
+    });
+    await visit('home → lesson → back', async () => {
+      await page.goto(BASE + '#/learn/geometry/1'); await wait(3000);
+      await page.locator('.zm-ol').click();
+      await page.waitForURL(/\/learn\/[^/]+\/\?mode=/, { timeout: 15000 }); await wait(2500);
+      await page.click('#quantl-home'); await wait(3000);
+    });
+
+    // the daily game: play a round or two, with the sound on
+    await visit('game: play/ (a round played)', async () => {
+      await page.goto(BASE + 'play/'); await wait(4000);
+      await page.waitForFunction(() => { const b = document.getElementById('primary'); return b && !b.disabled; }, null, { timeout: 30000 });
+      await page.click('#primary'); await wait(1500); // Start
+      await clickIf('#mute'); await wait(300); await clickIf('#mute');
+      const box = await page.locator('#stage').boundingBox();
+      let submitted = 0;
+      for (let k = 0; k < 14 && submitted < 2; k++) {
+        const inp = page.locator('#controls input[type=text], #controls input:not([type])').first();
+        if (await inp.count() && await inp.isEditable()) await inp.fill('2');
+        for (const r of await page.locator('#controls input[type=range]').all()) await r.focus().then(() => page.keyboard.press('ArrowRight'));
+        await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5); await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45, { steps: 8 }); await page.mouse.up();
+        await wait(800);
+        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled ? b.textContent.trim() : null; });
+        if (label) { if (/Submit/.test(label)) submitted++; await page.click('#primary'); }
+        await wait(2200);
+      }
+      if (submitted < 1) note('could not submit an answer in the game');
+    });
+    await visit('game: play/?teasers (a teaser opened, with its music)', async () => {
+      const music = [];
+      const onReq = r => { if (/\/play\/music\/.+\.mp3$/.test(r.url())) music.push(r.url()); };
+      page.on('request', onReq);
+      await page.goto(BASE + 'play/?teasers'); await wait(3500);
+      await page.locator('#stage a').first().click({ timeout: 10000 }); await wait(3000);
+      const box = await page.locator('#stage').boundingBox();
+      for (let k = 0; k < 4; k++) {
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await wait(1200);
+        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
+        if (label) { await page.click('#primary'); await wait(1800); }
+      }
+      page.off('request', onReq);
+      // the reason the game's policy has connect-src 'self'
+      if (!music.length) note('the teaser fetched no music: check whether connect-src is still needed');
+    });
+    for (const q of ['?more']) {
+      await visit(`game: play/${q}`, async () => {
+        await page.goto(BASE + 'play/' + q); await wait(4000);
+        for (let k = 0; k < 3; k++) {
+          const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
+          if (label) { await page.click('#primary'); await wait(2500); }
+        }
+      });
+    }
+    if (!pass.few) for (const f of ['privacy.html', 'terms.html', 'security.html']) await visit(`game: play/${f}`, async () => { await page.goto(BASE + 'play/' + f); await wait(800); });
+
+    // every lesson: the chooser, a few beats in each mode, and the guide
+    for (const dir of pass.few ? LESSONS.slice(0, 1) : LESSONS) {
+      await visit(`lesson ${dir}`, async () => {
+        const u = `${BASE}learn/${dir}/`;
+        await page.goto(u); await wait(1500);
+        await page.click('#chooser button[data-mode="learn"]', { timeout: 10000 });
+        await page.waitForFunction(() => window.player && window.player.started, null, { timeout: 15000 }); await wait(1500);
+        for (const mode of ['learn', 'teach']) {
+          await page.goto(`${u}?mode=${mode}`);
+          await page.waitForFunction(() => window.player && window.player.started, null, { timeout: 15000 }); await wait(1500);
+          for (let k = 0; k < 4; k++) {
+            if (pass.vp.hasTouch) await clickIf('#next'); else await page.keyboard.press('ArrowRight');
+            await wait(1300);
+            // a question or an exploration: touch the figure (an option label, else the middle of the
+            // stage), so the widget's input path runs too
+            if (await page.evaluate(() => /asking|exploring/.test(document.body.dataset.mode))) {
+              const opt = page.locator('#labels .lbl:visible').first();
+              if (await opt.count()) await opt.click({ timeout: 3000 }).catch(() => {});
+              else { const b = await page.locator('#stage').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+              await wait(800);
+              if (pass.vp.hasTouch) await clickIf('#next'); else await page.keyboard.press('ArrowRight');
+              await wait(1000);
+            }
+          }
+        }
+        // switch mode from the label, once the beat is done
+        await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 10000 }).catch(() => {});
+        await clickIf('#mode-label'); await wait(1000);
+      });
+      if (!pass.few) await visit(`guide  ${dir}`, async () => {
+        await page.goto(`${BASE}learn/${dir}/guide.html`); await wait(1500);
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await wait(800);
+      });
+    }
+
+    if (pass.headers) {
+      const missing = [...htmlSeen].filter(u => !headersFor(u)['Content-Security-Policy']);
+      ok(htmlSeen.size > 0 && missing.length === 0, `every HTML response carried a header CSP (${htmlSeen.size} URLs${missing.length ? '; missing: ' + missing.join(', ') : ''})`);
+      if (!pass.few) {
+        // another origin frames the site: frame-ancestors and X-Frame-Options must stop it
+        where = 'framing';
+        const fctx = await browser.newContext();
+        await fctx.route(u => u.href.startsWith(BASE), async route => { const res = await route.fetch(); await route.fulfill({ response: res, headers: { ...res.headers(), ...headersFor(new URL(route.request().url()).pathname) } }); });
+        await fctx.route('http://framer.test/', route => route.fulfill({ contentType: 'text/html', body: `<iframe src="${BASE}"></iframe><iframe src="${BASE}play/"></iframe><iframe src="${BASE}learn/${LESSONS[0]}/"></iframe>` }));
+        const fp = await fctx.newPage();
+        await fp.goto('http://framer.test/'); await fp.waitForTimeout(3000);
+        const loaded = [];
+        for (const f of fp.frames().slice(1)) { const t = await f.evaluate(() => document.title).catch(() => null); if (t) loaded.push(`${f.url()} ("${t}")`); }
+        ok(fp.frames().length === 4 && loaded.length === 0, `another origin can't frame the home, the game or a lesson${loaded.length ? ': framed ' + loaded.join(', ') : ''}`);
+        await fctx.close();
+      }
+    }
+    await ctx.close();
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}
+
+/* ---------- check-site.mjs: everything still works ---------- */
+if (!args.has('--no-site')) {
+  console.log('\n== check-site.mjs');
+  const r = spawnSync(process.execPath, [path.join(TOOLS, 'check-site.mjs'), path.join(process.env.TMPDIR || '/tmp', 'security-site')], { stdio: 'inherit' });
+  ok(r.status === 0, 'check-site.mjs passes');
+}
+console.log(fails.length ? `\n${fails.length} FAILED:\n${fails.join('\n')}` : '\nall security checks passed');
+process.exitCode = fails.length ? 1 : 0;

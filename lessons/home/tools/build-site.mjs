@@ -12,10 +12,16 @@
 //   3. writes dist/quantl/: index.html and site.js (from home/site/), course.js, thumbs.js, core/,
 //      layouts/zoom.js, fonts/, play/ (the daily game, as built), and learn/<dir>/index.html and
 //      guide.html for each ready lesson, each given a small "QuantL" link back to its chapter;
-//   4. makes sure dist/ is in the repository's .gitignore.
+//   3b. gives every page a Content-Security-Policy (a meta tag in the page, and a header) and writes the
+//      hosting config for it and the other security and caching headers: _headers, vercel.json and
+//      dist/SECURITY-HEADERS.md, outside the publish root (tools/check-security.mjs tests them);
+//   4. makes sure dist/ is in the repository's .gitignore;
+//   5. audits dist/quantl with tools/audit-dist.mjs and fails (exit 1) if it finds anything.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import vm from 'node:vm';
 
 const HOME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const LESSONS = path.resolve(HOME, '..');
@@ -65,9 +71,11 @@ const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true })
 const copyDir = (from, to) => fs.cpSync(from, to, { recursive: true });
 
 // the page: the source loads the shared home files from ../playground/; here they sit beside it
+// (the tooling comment goes first: it names ../playground/ too, so the path rewrite would hide it)
 const page = fs.readFileSync(path.join(HOME, 'site/index.html'), 'utf8')
-  .replace(/\.\.\/playground\//g, '')
-  .replace(/\s*<!-- Paths under \.\.\/playground\/[\s\S]*?-->/, '');
+  .replace(/\s*<!-- Paths under \.\.\/playground\/[\s\S]*?-->/, '')
+  .replace(/\.\.\/playground\//g, '');
+if (/<!--/.test(page)) throw new Error('index.html: an HTML comment would ship; drop it or strip it here');
 fs.writeFileSync(path.join(OUT, 'index.html'), page);
 copy(path.join(HOME, 'site/site.js'), path.join(OUT, 'site.js'));
 for (const f of ['course.js', 'thumbs.js', 'core/quantl.js', 'core/wordmark-data.js', 'layouts/zoom.js']) copy(path.join(PG, f), path.join(OUT, f));
@@ -91,7 +99,10 @@ const LINK_CSS = `<style id="quantl-home-css">
 #mode-label{right:calc(var(--zone) + 8px + 68px)}
 @media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
 </style>`;
-const linkHTML = n => `<a id="quantl-home" href="../../#/learn/geometry/${n}" aria-label="QuantL: back to the lessons">QuantL</a>`;
+const linkHTML = n => {
+  if (!Number.isInteger(n) || n < 0) throw new Error(`course.js: chapter number ${JSON.stringify(n)} is not a whole number`);
+  return `<a id="quantl-home" href="../../#/learn/geometry/${n}" aria-label="QuantL: back to the lessons">QuantL</a>`;
+};
 const built = [];
 for (const ch of COURSE.chapters) {
   for (const l of ch.lessons) {
@@ -107,6 +118,248 @@ for (const ch of COURSE.chapters) {
   }
 }
 
+/* ---------- 3b. security headers ---------- */
+// A Content-Security-Policy per page type, as tight as each page allows, plus the usual hardening and
+// caching headers. The site is static and makes no requests to other origins, so no policy names one.
+// They are written three ways (see dist/SECURITY-HEADERS.md, written below, for which host reads which):
+//   _headers      Netlify and Cloudflare Pages
+//   vercel.json   Vercel
+//   <meta http-equiv="Content-Security-Policy"> in every page, for hosts with no header control
+//                 (GitHub Pages); meta can't carry frame-ancestors, so it is left out there.
+// Inline <script> and <style> elements are allowed by their sha256 hashes, computed here from the
+// pages as written, so a page and its policy always come from the same build.
+// tools/check-security.mjs tests all of it in a browser.
+const sha256 = s => `'sha256-${crypto.createHash('sha256').update(s.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`;
+const uniq = a => [...new Set(a)];
+// the inline scripts and styles of a page, and whether it loads scripts or stylesheets from files
+function inlineBlocks(html) {
+  const out = { scripts: [], styles: [], scriptFiles: false, styleFiles: /<link\b[^>]*\brel=["']?stylesheet/i.test(html) };
+  const re = /<!--|<(script|style)\b([^>]*)>/gi;
+  for (let m; (m = re.exec(html));) {
+    if (m[0] === '<!--') { const end = html.indexOf('-->', m.index + 4); re.lastIndex = end < 0 ? html.length : end + 3; continue; }
+    // (not html.toLowerCase().indexOf: lowercasing can change a string's length, and so its offsets)
+    const tag = m[1].toLowerCase(), attrs = m[2], end = new RegExp(`</${tag}`, 'gi');
+    end.lastIndex = re.lastIndex;
+    const close = end.exec(html)?.index;
+    if (close === undefined) throw new Error(`unclosed <${tag}>`);
+    const body = html.slice(re.lastIndex, close);
+    re.lastIndex = close;
+    if (tag === 'style') { out.styles.push(body); continue; }
+    if (/\bsrc\s*=/i.test(attrs)) { out.scriptFiles = true; continue; }
+    const type = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
+    if (!type || /^(module|text\/javascript|application\/javascript)$/i.test(type)) out.scripts.push(body); // not data blocks
+  }
+  return out;
+}
+// layouts/zoom.js adds its own <style> at run time (its CSS constant): allow that by its hash too
+function zoomCss() {
+  const src = fs.readFileSync(path.join(OUT, 'layouts/zoom.js'), 'utf8');
+  const a = src.indexOf('(() => {'), b = src.indexOf('const CSS = `');
+  if (a < 0 || b < 0) throw new Error('layouts/zoom.js has changed shape: update zoomCss() in build-site.mjs');
+  let i = b + 'const CSS = `'.length;
+  for (; i < src.length && src[i] !== '`'; i++) {
+    if (src[i] === '\\') i++;
+    else if (src[i] === '$' && src[i + 1] === '{') { for (let depth = 0; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; } }
+  }
+  // the constants before it (KEY, BLUE, EASE) and the template itself, evaluated with nothing else around
+  const css = vm.runInNewContext(src.slice(a + '(() => {'.length, i + 1) + ';CSS', {}, { timeout: 1000 });
+  if (typeof css !== 'string' || !css.includes('.ly-zoom')) throw new Error('layouts/zoom.js: could not read its CSS');
+  return css;
+}
+// What each kind of page needs beyond its own inline code, all found by tools/check-security.mjs:
+//   styleAttr  style="" attributes in markup. katex.renderToString() writes them (struts, heights,
+//              offsets) and the result goes in by innerHTML: lesson captions (shared player.js) and
+//              the guides' math (shared guide-render.js). The home's progress bars (layouts/zoom.js,
+//              <i style="width:..">) and the game's markup set them too. CSSOM (el.style.x = ..)
+//              and katex.render() need nothing; only markup and setAttribute('style') do.
+//   font       home: its KaTeX woff2 files; lessons: KaTeX fonts inlined as data: URLs; the game's
+//              legal pages: their stylesheet's woff2 files. The game itself loads its fonts with
+//              new FontFace(arrayBuffer), which no directive governs.
+//   img        the home's, the game's and the legal pages' favicon is a data: SVG, and the home's
+//              lesson thumbnails are data: JPEGs; lessons and guides show no images, so get none.
+//   connect    the game fetches its teaser music (music/*.mp3, same origin) for Web Audio.
+const PAGE_TYPES = {
+  home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
+  game: { styleAttr: true, img: ['data:'], connect: ["'self'"] },
+  legal: { font: ["'self'"], img: ['data:'] },
+  lesson: { styleAttr: true, font: ['data:'] },
+  guide: { styleAttr: true, font: ['data:'] },
+};
+const pageType = rel => rel === 'index.html' ? 'home' : rel === 'play/index.html' ? 'game' : rel.startsWith('play/') ? 'legal'
+  : /^learn\/[^/]+\/index\.html$/.test(rel) ? 'lesson' : /^learn\/[^/]+\/guide\.html$/.test(rel) ? 'guide' : null;
+// the policy as a list of directives; `header` adds what only a header can carry
+function policy(type, html) {
+  const t = PAGE_TYPES[type], b = inlineBlocks(html);
+  const scripts = [...(b.scriptFiles ? ["'self'"] : []), ...uniq(b.scripts.map(sha256))];
+  const styles = [...(b.styleFiles ? ["'self'"] : []), ...uniq([...b.styles, ...(t.extraStyles?.() || [])].map(sha256))];
+  const d = [["default-src", "'none'"]];
+  if (scripts.length) d.push(['script-src', ...scripts]);
+  if (t.styleAttr) {
+    // Elements by hash (style-src-elem), attributes inline (style-src-attr). Browsers too old for those
+    // two (before Chrome 75, Firefox 108, Safari 15.4) fall back to style-src, which allows inline
+    // styles so that KaTeX still lays out there: ignored by every browser that has the split.
+    d.push(['style-src', ...(b.styleFiles ? ["'self'"] : []), "'unsafe-inline'"], ['style-src-elem', ...styles], ['style-src-attr', "'unsafe-inline'"]);
+  } else if (styles.length) d.push(['style-src', ...styles]);
+  for (const k of ['font', 'img', 'connect', 'media']) if (t[k]) d.push([`${k}-src`, ...t[k]]);
+  d.push(['base-uri', "'none'"], ['form-action', "'none'"], ['object-src', "'none'"]);
+  return { meta: [...d, ['upgrade-insecure-requests']], header: [...d, ['frame-ancestors', "'none'"], ['upgrade-insecure-requests']] };
+}
+const cspText = dirs => dirs.map(d => d.join(' ')).join('; ');
+const htmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? htmlFiles(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []);
+
+const HTML_CACHE = 'public, max-age=0, must-revalidate';
+const SECURITY = {
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'same-origin',
+  'Permissions-Policy': ['accelerometer', 'browsing-topics', 'camera', 'display-capture', 'encrypted-media', 'fullscreen', 'gamepad', 'geolocation',
+    'gyroscope', 'hid', 'identity-credentials-get', 'idle-detection', 'local-fonts', 'magnetometer', 'microphone', 'midi', 'otp-credentials', 'payment', 'picture-in-picture',
+    'publickey-credentials-create', 'publickey-credentials-get', 'screen-wake-lock', 'serial', 'storage-access', 'usb', 'window-management', 'xr-spatial-tracking']
+    .map(f => `${f}=()`).concat('clipboard-write=(self)').join(', '),
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'X-Frame-Options': 'DENY',
+};
+// header rules: [path, headers]. A path is exact, or ends in * for everything under it. No two rules
+// may match one path and set the same header: Netlify and Cloudflare join such values with commas,
+// which for a CSP would enforce both policies at once. So the CSPs and cache lifetimes go on
+// separate, exact paths, and only the headers every file shares go on /*.
+const rules = [['/*', SECURITY]];
+const cspPages = [];
+for (const file of htmlFiles(OUT).sort()) {
+  const rel = path.relative(OUT, file).split(path.sep).join('/');
+  const type = pageType(rel);
+  if (!type) throw new Error(`${rel}: no CSP page type for it; add one to pageType() in build-site.mjs`);
+  let html = fs.readFileSync(file, 'utf8');
+  if (/http-equiv=["']?content-security-policy/i.test(html)) throw new Error(`${rel} already has a CSP meta tag`);
+  const p = policy(type, html);
+  // first in <head>, after the charset (which must stay in the first 1024 bytes), so it covers everything after it
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${cspText(p.meta)}">\n<meta name="referrer" content="same-origin">`;
+  const charset = html.match(/<meta charset=["']?[\w-]+["']?\s*\/?>/i);
+  if (charset) html = html.replace(charset[0], m => `${m}\n${meta}`);
+  else if (/<head>/i.test(html)) html = html.replace(/<head>/i, m => `${m}\n${meta}`);
+  else throw new Error(`${rel} has no <head>`);
+  if (/<(script|style|link)\b/i.test(html.slice(0, html.indexOf(meta)))) throw new Error(`${rel}: something loads before the CSP meta tag`);
+  fs.writeFileSync(file, html);
+  const headers = { 'Content-Security-Policy': cspText(p.header), 'Cache-Control': HTML_CACHE };
+  // the URLs the page is served at: hosts differ on index.html and on dropping .html (Cloudflare
+  // Pages redirects foo.html to foo and dir/index.html to dir/)
+  const urls = rel.endsWith('index.html') ? ['/' + rel.slice(0, -'index.html'.length), '/' + rel] : ['/' + rel, '/' + rel.slice(0, -'.html'.length)];
+  for (const u of urls) rules.push([u, headers]);
+  cspPages.push({ rel, type, csp: p.header });
+}
+// caching: the game's assets carry content hashes; everything else keeps its name across changes
+const cacheRules = [
+  ['/play/assets/*', 'public, max-age=31536000, immutable'],
+  ['/play/music/*', 'public, max-age=86400'],
+  ['/fonts/*', 'public, max-age=604800'],
+  // plain names that change with the pages: always revalidate, so a page never runs older code
+  ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*'].map(p => [p, HTML_CACHE]),
+];
+for (const [p, v] of cacheRules) rules.push([p, { 'Cache-Control': v }]);
+// no rule may set a header another matching rule sets (see above)
+const matches = (rule, url) => rule.endsWith('*') ? url.startsWith(rule.slice(0, -1)) : url === rule;
+for (const [a, ha] of rules) for (const [b, hb] of rules) {
+  if (a === b) continue;
+  const probe = a.endsWith('*') ? a.slice(0, -1) + 'x' : a;
+  if (matches(b, probe)) for (const k of Object.keys(ha)) if (k in hb) throw new Error(`header rules ${a} and ${b} both set ${k}`);
+}
+fs.writeFileSync(path.join(OUT, '_headers'), '# Netlify and Cloudflare Pages. Written by lessons/home/tools/build-site.mjs: edit that, not this.\n# See dist/SECURITY-HEADERS.md.\n\n'
+  + rules.map(([p, h]) => `${p}\n${Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`).join('\n\n') + '\n');
+// Vercel: the same rules; its sources are path-to-regexp patterns, so * becomes (.*) and dots are escaped
+const vercelSource = p => p === '/' ? '/' : p.replace(/\/$/, '').replace(/\./g, '\\.').replace(/\*$/, '(.*)');
+const seen = new Set();
+const vercel = { headers: rules.flatMap(([p, h]) => {
+  const source = vercelSource(p);
+  if (seen.has(source)) return []; // dir/ and dir name one source on Vercel
+  seen.add(source);
+  return [{ source, headers: Object.entries(h).map(([key, value]) => ({ key, value })) }];
+}) };
+fs.writeFileSync(path.join(OUT, 'vercel.json'), JSON.stringify(vercel, null, 2) + '\n');
+// Cloudflare Pages takes at most 100 rules and 2,000 characters a line
+const longest = Math.max(...fs.readFileSync(path.join(OUT, '_headers'), 'utf8').split('\n').map(l => l.length));
+if (rules.length > 100 || longest > 2000) console.warn(`_headers: ${rules.length} rules, longest line ${longest} chars: over Cloudflare Pages' limits (100 rules, 2,000 chars)`);
+const sample = type => cspPages.find(p => p.type === type);
+// the notes go beside the publish root, not in it: nothing on the site links to them
+const NOTES = path.join(OUT, '..', 'SECURITY-HEADERS.md');
+fs.writeFileSync(NOTES, `# Security headers
+
+For the site in \`quantl/\` next to this file.
+
+Written by \`lessons/home/tools/build-site.mjs\` on every build; tested by \`lessons/home/tools/check-security.mjs\`.
+The policies allow inline scripts and styles by their sha256 hashes, so these files belong to this
+build: deploy them with the pages they were built with, never on their own.
+
+| Host | What applies |
+| --- | --- |
+| Netlify | \`_headers\` (all headers, per path) + the meta tags |
+| Cloudflare Pages | \`_headers\` (all headers, per path) + the meta tags |
+| Vercel | \`vercel.json\` (deploy \`dist/quantl\` as the project root, or copy its \`headers\` into the project's own vercel.json) + the meta tags |
+| GitHub Pages, or any host with no header control | only the \`<meta http-equiv="Content-Security-Policy">\` and \`<meta name="referrer">\` in each page |
+| Anything else (nginx, S3 + CloudFront, ...) | translate \`_headers\` path by path; the meta tags apply as they are |
+
+Every page carries its CSP twice, as a header and as a meta tag. A browser enforces both, and they are
+the same policy except that the header adds \`frame-ancestors 'none'\`.
+
+## What the meta tags can't do (GitHub Pages)
+
+A meta CSP can't carry \`frame-ancestors\`, and these headers have no meta form at all, so on a host
+with no header control the site goes without:
+
+- \`frame-ancestors 'none'\` and \`X-Frame-Options: DENY\`: any site could frame the pages (clickjacking);
+- \`Strict-Transport-Security\` (GitHub Pages sends its own when "Enforce HTTPS" is on);
+- \`X-Content-Type-Options: nosniff\`, \`Permissions-Policy\`, \`Cross-Origin-Opener-Policy\`, \`Cross-Origin-Resource-Policy\`;
+- the cache lifetimes below (GitHub Pages caches everything for 10 minutes).
+
+\`Referrer-Policy\` is covered by \`<meta name="referrer" content="same-origin">\`.
+
+## Headers on every file (\`/*\`)
+
+${Object.entries(SECURITY).map(([k, v]) => `- \`${k}: ${v}\``).join('\n')}
+
+\`includeSubDomains\` in HSTS covers every subdomain of the domain the site is served from: drop it if
+any of them must stay on plain HTTP. \`preload\` is left for the owner to add.
+
+## Cache-Control
+
+- HTML pages, \`site.js\`, \`course.js\`, \`thumbs.js\`, \`core/\`, \`layouts/\`: \`${HTML_CACHE}\` (their names don't change when they do)
+${cacheRules.filter(([, v]) => v !== HTML_CACHE).map(([p, v]) => `- \`${p}\`: \`${v}\``).join('\n')}
+
+## Content-Security-Policy, by page type
+
+${['home', 'game', 'legal', 'lesson', 'guide'].map(t => sample(t) && `- **${t}** (e.g. \`${sample(t).rel}\`):\n  \`${cspText(sample(t).csp.map(d => d.length > 4 && d[1].startsWith("'sha256-") ? [d[0], `<${d.length - 1} hashes>`] : d.map(s => s.startsWith("'sha256-") ? "'sha256-...'" : s)))}\``).filter(Boolean).join('\n')}
+
+Each page's own hashes are in \`_headers\` and in its meta tag. Why each source is there:
+
+- \`script-src\`: the home loads its scripts from files (\`'self'\`); the game, lessons and guides are
+  single files whose inline scripts are allowed by hash. No page needs \`'unsafe-inline'\` or \`'unsafe-eval'\`.
+- \`style-src-elem\`: inline \`<style>\` elements by hash, including the one layouts/zoom.js adds at run
+  time; the legal pages' stylesheet file (\`'self'\`).
+- \`style-src-attr 'unsafe-inline'\` (home, game, lessons, guides): \`style=""\` attributes in markup.
+  katex.renderToString() writes them and its output goes in by innerHTML (lesson captions, the guides'
+  math, the game); the home's progress bars are \`<i style="width:..">\`. Hashes can't cover these
+  values, which change with the content. Attributes can't load anything (\`img-src\`/\`font-src\` stay
+  tight), so the risk left is restyling the page.
+- \`style-src 'unsafe-inline'\`: only a fallback for browsers without the -elem/-attr split (before
+  Chrome 75, Firefox 108, Safari 15.4); every browser that has the split ignores it.
+- \`font-src\`: the home and legal pages' KaTeX woff2 files (\`'self'\`); the lessons' KaTeX fonts are
+  inlined as \`data:\`. The game loads its fonts with \`new FontFace(arrayBuffer)\`, which no
+  directive governs, so it has none.
+- \`img-src data:\`: the data: SVG favicon (home, game, legal pages) and the home's data: JPEG
+  thumbnails. Lessons and guides show no images and have none.
+- \`connect-src 'self'\` (game only): a teaser fetches its music (\`play/music/*.mp3\`) for Web Audio.
+
+## Host notes
+
+- Netlify and Cloudflare join the values of a header set by two matching rules with a comma, which for
+  a CSP would enforce both. So each CSP and cache lifetime sits on its own exact path, and the build
+  refuses rules that overlap on a header.
+- Each page has two paths in \`_headers\` (\`dir/\` and \`dir/index.html\`; \`page.html\` and \`page\`),
+  because hosts differ on which of them they serve. Cloudflare Pages allows 100 rules: this build uses
+  ${rules.length}. A URL that matches no page rule still gets the \`/*\` headers and the page's meta CSP.
+`);
+log(`security: CSP for ${cspPages.length} pages; wrote _headers (${rules.length} rules), vercel.json, ${path.relative(process.cwd(), NOTES)}`);
+
 /* ---------- 4. keep the build out of git ---------- */
 const gi = path.join(REPO, '.gitignore');
 const giText = fs.existsSync(gi) ? fs.readFileSync(gi, 'utf8') : '';
@@ -121,4 +374,10 @@ const size = p => fs.statSync(p).isDirectory() ? fs.readdirSync(p).reduce((s, f)
 log(`\nwrote ${path.relative(process.cwd(), OUT) || OUT} (${(size(OUT) / 1048576).toFixed(1)} MB)`);
 log(`lessons: ${built.length} ready${coming.length ? `, ${coming.length} coming soon (${coming.join(', ')})` : ''}`);
 if (failed.length) { console.warn(`lessons that failed to build: ${failed.join(', ')}`); process.exitCode = 1; }
-log(`serve:   cd ${path.relative(process.cwd(), OUT) || OUT} && python3 -m http.server 8080`);
+
+/* ---------- 5. audit what would ship ---------- */
+// fails the build on anything that must never be public; unfilled placeholders (the game's
+// [CONTACT EMAIL]) are warnings until the owner gives an address
+const audit = spawnSync(process.execPath, [path.join(HOME, 'tools/audit-dist.mjs'), OUT, '--warn-placeholders'], { stdio: 'inherit' });
+if (audit.status !== 0) { console.error(`audit-dist.mjs failed (exit ${audit.status}): do not publish this build`); process.exitCode = 1; }
+else log(`serve:   cd ${path.relative(process.cwd(), OUT) || OUT} && python3 -m http.server 8080`);

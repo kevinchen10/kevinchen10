@@ -99,11 +99,18 @@ const inspect = () => {
     doors: !!document.querySelector('.zm-learn') && !!document.querySelector('.zm-game'),
     rings: document.querySelectorAll('.zm-gr .q-rings > g').length,
     line: document.querySelectorAll('.zm-pt').length,
+    // the ruler's own state: a chapter point is selected on the course, a lesson point in a chapter
+    ruler: (t => (t ? (t.classList.contains('chp') ? 'course' : 'chapter') : null))(document.querySelector('.zm-rv .zm-pt[aria-pressed="true"]')),
     hiddenRules: [...document.querySelectorAll('[data-rule]')].filter(r => r.style.visibility === 'hidden').length,
   };
 };
 const CANON = /^(|#\/learn|#\/learn\/geometry|#\/learn\/geometry\/\d{1,3})$/;
 const viewOfHash = h => (h === '' ? 'home' : h === '#/learn' ? 'learn' : h === '#/learn/geometry' ? 'course' : 'chapter');
+// The view shown. One ruler serves the course and its chapters and zooms between them in place, so its
+// element keeps the class of the route it was made for: then the ruler's selection says which of the two
+// is shown (check() also holds it to the route). Anywhere else the element's class is the view.
+const RULER = new Set(['course', 'chapter']);
+const viewNow = s => (s.views.length === 1 && RULER.has(s.views[0]) && s.ruler ? s.ruler : s.views[0]);
 
 /** The standard assertions for one case. */
 async function check(o, tag, { expect = null, allowConsole = false } = {}) {
@@ -117,10 +124,11 @@ async function check(o, tag, { expect = null, allowConsole = false } = {}) {
   ok(s.views.length === 1, `${tag}: exactly one view (${s.views.join('+')})`);
   ok(s.overlays === 0 && s.hiddenRules === 0, `${tag}: no overlay or hidden rule left (${s.overlays}, ${s.hiddenRules})`);
   ok(CANON.test(s.hash), `${tag}: canonical URL (${s.hash.slice(0, 60)})`);
-  if (s.views.length === 1) ok(s.views[0] === viewOfHash(s.hash), `${tag}: view ${s.views[0]} matches URL ${s.hash.slice(0, 40)}`);
-  if (s.views[0] === 'home') ok(s.doors && s.rings === 6, `${tag}: home renders (doors ${s.doors}, ${s.rings} rings)`);
+  if (s.views.length === 1 && RULER.has(s.views[0])) ok(s.ruler && (!s.route || s.route.view === s.ruler), `${tag}: the ruler shows the route (${s.ruler}, route ${s.route && s.route.view})`);
+  if (s.views.length === 1) ok(viewNow(s) === viewOfHash(s.hash), `${tag}: view ${viewNow(s)} matches URL ${s.hash.slice(0, 40)}`);
+  if (viewNow(s) === 'home') ok(s.doors && s.rings === 6, `${tag}: home renders (doors ${s.doors}, ${s.rings} rings)`);
   else ok(s.line > 0, `${tag}: number line renders (${s.line} points)`);
-  if (expect) ok(s.views[0] === expect.view && (expect.chapter === undefined || (s.route && s.route.chapter === expect.chapter)), `${tag}: lands on ${JSON.stringify(expect)} (got ${s.views[0]} ${JSON.stringify(s.route)})`);
+  if (expect) ok(viewNow(s) === expect.view && (expect.chapter === undefined || (s.route && s.route.chapter === expect.chapter)), `${tag}: lands on ${JSON.stringify(expect)} (got ${viewNow(s)} ${JSON.stringify(s.route)})`);
   o.errors.length = 0; o.consoleErrors.length = 0; o.foreign.length = 0;
   return s;
 }
@@ -130,6 +138,8 @@ const baseline = o => o.page.evaluate(() => { window.__inlineScripts = [...docum
 async function load(o, url) {
   // via about:blank, so a URL that differs only in its hash is a fresh load, not a same-document move
   await o.page.goto('about:blank');
+  // ?debug turns on site.js's test hook (window.__site); the site keeps the query in the URLs it writes
+  if (url.startsWith(BASE) && !url.slice(BASE.length).startsWith('?')) url = BASE + '?debug' + url.slice(BASE.length);
   await o.page.goto(url, { waitUntil: 'load' });
   await baseline(o);
   await settle(o);
@@ -191,7 +201,7 @@ try {
     // thirty changes at once: the router must not loop, and must end on the last one
     await o.page.evaluate(list => { for (const h of list) location.hash = h; }, [...HASHES.slice(0, 29).map(x => x[0].slice(0, 300)), '#/learn/geometry/2']);
     let s = null;
-    for (let t = 0; t < 30; t++) { await settle(o, 1000); s = await o.page.evaluate(inspect); if (s.views.length === 1 && s.views[0] === 'chapter' && s.route && s.route.chapter === 2 && !s.overlays) break; }
+    for (let t = 0; t < 30; t++) { await settle(o, 1000); s = await o.page.evaluate(inspect); if (s.views.length === 1 && viewNow(s) === 'chapter' && s.route && s.route.chapter === 2 && !s.overlays) break; }
     await check(o, 'thirty hashes at once', { expect: { view: 'chapter', chapter: 2 } });
     ok(await o.page.evaluate(() => 1 + 1) === 2, 'page still responsive after the burst');
     await o.ctx.close();
@@ -345,20 +355,29 @@ try {
     // lessons with off-site folder names: clicking them must not navigate anywhere
     await load(o, `${BASE}#/learn/geometry/1`);
     const before = o.navs.length;
-    const evilPts = await o.page.locator('.zm-pt').count();
     const EVIL = C.chapters[1].lessons.slice(-4).map(l => l.dir);
-    const pt = i => o.page.locator('.zm-pt').nth(i);
-    const select = async i => { if (await pt(i).getAttribute('aria-pressed') !== 'true') { await pt(i).dispatchEvent('click'); await settle(o, 600); } };
-    for (const [k, i] of [evilPts - 4, evilPts - 3, evilPts - 2, evilPts - 1].entries()) {
-      // the panel of the malformed lesson: its Guide, then its open button (the view then redraws)
-      await select(i);
+    // the ruler holds every point of the course (the chapters, then each chapter's lessons), so a
+    // lesson is found by its key, not by its index; the dirs are payloads, so the key is a CSS string
+    const cssStr = s => `"${s.replace(/[\\"]/g, '\\$&').replace(/\n/g, '\\a ')}"`;
+    const ptOf = dir => o.page.locator(`.zm-pt[data-zoom-key=${cssStr(`l-${dir}`)}]`);
+    const select = async dir => { if (await ptOf(dir).getAttribute('aria-pressed') !== 'true') { await ptOf(dir).dispatchEvent('click'); await settle(o, 600); } };
+    for (const dir of EVIL) {
+      const pt = ptOf(dir);
+      const one = await pt.count() === 1;
+      ok(one, `malformed folder ${JSON.stringify(dir)}: one point on the ruler`);
+      if (!one) continue;
+      ok(!(await pt.evaluate(t => t.classList.contains('off'))), `malformed folder ${JSON.stringify(dir)}: its point is live in chapter 1`);
+      // the panel of the malformed lesson: its Guide, then its open button
+      await select(dir);
+      ok(await pt.getAttribute('aria-pressed') === 'true', `malformed folder ${JSON.stringify(dir)}: its point is selected`);
       const g = o.page.locator('.zm-panel .zm-guide');
-      ok(await g.count() === 1 && await g.getAttribute('data-guide') === EVIL[k], `malformed folder ${JSON.stringify(EVIL[k])}: its panel is shown`);
+      ok(await g.count() === 1 && await g.getAttribute('data-guide') === dir, `malformed folder ${JSON.stringify(dir)}: its panel is shown`);
+      ok(await o.page.locator('.zm-panel .zm-ol').getAttribute('data-dir') === dir, `malformed folder ${JSON.stringify(dir)}: its open button is its own`);
       await g.dispatchEvent('click'); await settle(o, 400);
       await o.page.locator('.zm-panel .zm-ol').dispatchEvent('click'); await settle(o, 800);
       // and a second click on its point, which opens it
-      await select(i);
-      await pt(i).dispatchEvent('click'); await settle(o, 800);
+      await select(dir);
+      await pt.dispatchEvent('click'); await settle(o, 800);
     }
     ok(o.navs.length === before, `no navigation for off-site or malformed lesson folders (${o.navs.slice(before).join(', ')})`);
     ok(o.page.url().startsWith(BASE), 'still on the site');

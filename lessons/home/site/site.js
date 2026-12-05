@@ -255,5 +255,6 @@
     sync();
   });
 
-  window.__site = { api, app, get route() { return shown; } };
+  // a hook for the tests (tools/test-site-input.mjs), only on ?debug: nothing ships it by default
+  if (/^\?(?:.*&)?debug(?:[=&]|$)/.test(location.search)) window.__site = { api, app, get route() { return shown; } };
 })();

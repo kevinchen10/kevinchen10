@@ -1,6 +1,7 @@
 // Checks the built site (dist/quantl, from build-site.mjs) in a real browser, served by python3 -m http.server.
 //   node lessons/home/tools/check-site.mjs [outprefix] [laptop|winlaptop|phone ...]
 // Screenshots go to <outprefix>-<screen>-<step>.png (default /tmp/site).
+import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
@@ -15,6 +16,9 @@ const SCREENS = {
   phone: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
 const screens = only.length ? only : Object.keys(SCREENS);
+// the lessons the Learn panel counts: every ready lesson of the course, as built
+const COURSE = JSON.parse(fs.readFileSync(path.join(DIST, 'course.js'), 'utf8').replace(/^window\.COURSE = /, '').replace(/;\s*$/, ''));
+const READY = COURSE.chapters.flatMap(c => c.lessons).filter(l => l.status === 'ready').length;
 
 const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', DIST], { stdio: 'ignore' });
@@ -37,7 +41,17 @@ try {
     page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
     const shot = step => page.screenshot({ path: `${out}-${name}-${step}.png` });
     const settle = (ms = 3200) => page.waitForTimeout(ms);
-    const view = () => page.evaluate(() => [...document.querySelectorAll('#stage > .q-view')].map(v => v.className.replace('q-view q-view-', '')).join('+'));
+    // the view shown. One ruler serves the course and its chapters and zooms between them in place, so its
+    // element keeps the class of the route it was made for: there the selected point says which is shown
+    // (a chapter point on the course, a lesson point in a chapter). Two views mid-transition read 'a+b'.
+    const view = () => page.evaluate(() => {
+      const vs = [...document.querySelectorAll('#stage > .q-view')].map(v => v.className.replace('q-view q-view-', ''));
+      const on = document.querySelector('#stage > .q-view .zm-rv .zm-pt[aria-pressed="true"]');
+      if (vs.length === 1 && (vs[0] === 'course' || vs[0] === 'chapter') && on) return on.classList.contains('chp') ? 'course' : 'chapter';
+      return vs.join('+');
+    });
+    // where chapter 2's point sits on the screen: it moves as the ruler's range changes
+    const ch2At = () => page.evaluate(() => { const r = document.querySelector('[data-zoom-key="ch-2"] .zm-tg')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
     const hash = () => page.evaluate(() => location.hash);
     const noScroll = async tag => {
       const s = await page.evaluate(() => { const st = document.getElementById('stage'); return { sh: st.scrollHeight, ch: st.clientHeight, sw: st.scrollWidth, cw: st.clientWidth, dw: document.documentElement.scrollWidth, iw: innerWidth, dh: document.documentElement.scrollHeight, ih: innerHeight }; });
@@ -67,13 +81,22 @@ try {
     ok(await hash() === '#/learn/geometry/1' && await view() === 'chapter', `chapter 1: ${await hash()} ${await view()}`);
     await shot('4-chapter1'); await noScroll('chapter 1');
 
-    // 3. browser back zooms out, with chapter 1 still selected on the course line
+    // 3. browser back zooms out, with chapter 1 still selected on the course line: the ruler zooms in
+    //    place (one view; its range animates, so a point is between where it was and where it lands)
+    const p0 = await ch2At();
     await page.goBack();
     await page.waitForTimeout(450);
-    const mid = await view();
+    const mid = await page.evaluate(() => document.querySelectorAll('#stage > .q-view').length);
+    const pMid = await ch2At();
     await shot('5a-back-mid');
-    ok(mid === 'chapter+course', `back runs a zoom (mid-frame views: ${mid})`);
     await settle();
+    const p1 = await ch2At();
+    {
+      const ax = p0 && p1 && Math.abs(p1.x - p0.x) >= Math.abs(p1.y - p0.y) ? 'x' : 'y';
+      const [a, m, b] = [p0, pMid, p1].map(q => (q ? q[ax] : NaN));
+      const between = Math.abs(b - a) > 20 && Math.min(a, b) + 2 < m && m < Math.max(a, b) - 2;
+      ok(mid === 1 && between, `back runs a zoom in place (${mid} view mid-frame; chapter 2's point ${ax} ${a.toFixed(0)} → ${m.toFixed(0)} → ${b.toFixed(0)})`);
+    }
     ok(await hash() === '#/learn/geometry' && await view() === 'course', `back to course: ${await hash()} ${await view()}`);
     ok(await page.evaluate(() => document.querySelector('.zm-pt.on')?.dataset.zoomKey) === 'ch-1', 'course selects chapter 1 after back');
     await shot('5b-back-course');
@@ -161,13 +184,14 @@ try {
     await page.click('.zm-learn'); await settle();
     await shot('10b-seeded-learn');
     const pp = await page.textContent('.zm-pp');
-    ok(/1 of 16 lessons done/.test(pp), `learn panel: ${pp.trim()}`);
+    ok(new RegExp(`1 of ${READY} lessons done`).test(pp), `learn panel: ${pp.trim()} (of ${READY} ready lessons)`);
     const nx = (await page.textContent('.zm-cont')).replace(/\s+/g, ' ').trim();
     ok(/Continue.*1\.2.*Conditional Statements/.test(nx), `continue: ${nx}`);
     await page.click('[data-zoom-key="geometry"] .zm-tg'); await settle();
     await page.click('[data-zoom-key="ch-1"] .zm-tg'); await settle();
     await shot('10c-seeded-chapter');
-    const dots = await page.evaluate(() => [...document.querySelectorAll('.zm-pt circle')].slice(0, 3).map(c => c.getAttribute('fill')));
+    // the chapter's own lessons: the ruler holds every point of the course, the rest are .off
+    const dots = await page.evaluate(() => [...document.querySelectorAll('.zm-pt.lsn:not(.off) circle')].slice(0, 3).map(c => c.getAttribute('fill')));
     ok(dots[0] === '#58C4DD' && dots[1] === '#0e0e0e', `chapter dots: 1.1 done, 1.2 in progress (${dots.join()})`);
 
     ok(errors.length === 0, `no page errors${errors.length ? ':\n        ' + errors.join('\n        ') : ''}`);
