@@ -6,7 +6,13 @@ const COUNTER = [[0, 0], [16, 7]];
 const MARS = [[0, 0], [12, 5]];
 const SNOW = [[0, 0], [10, 5]];
 const TEA = [[0, 0], [16, 8]]; // the drawing; on a phone the two sentences sit above it, in a taller view
-const WORLD = { promise: COUNTER, mars: MARS, euler: EULER, 'place-people': PLAIN, ghost: PLAIN, 'your-turn': SNOW, texas: PLAIN, resolve: EULER, teaser: TEA };
+const WORLD = {
+  counter: COUNTER, promise: COUNTER, mars: MARS,
+  euler: EULER, 'walk-in': EULER, 'euler-name': EULER, 'circle-rule': EULER, 'place-people': PLAIN, regions: PLAIN,
+  'ghost-circles': PLAIN, 'your-turn': SNOW,
+  'texas-diagram': PLAIN, texas: PLAIN, 'texas-out': PLAIN, 'texas-ring': PLAIN,
+  resolve: EULER, 'days-placed': EULER, day2: EULER, teaser: TEA,
+};
 
 const opt = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
 const part = (right, wrong) => ({ right: (h) => h.clickSel(`[data-part="${right}"]`), wrong: (h) => h.clickSel(`[data-part="${wrong}"]`) });

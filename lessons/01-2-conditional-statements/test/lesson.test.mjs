@@ -96,12 +96,19 @@ async function answer(page, id, which) {
 }
 const GUESS = Object.keys(ACT);
 
-test('the lesson is named by its title only, and has the quote then twelve beats', async () => {
+const ORDER = ['quote', 'counter', 'promise', 'four-days', 'then', 'parts', 'conditional', 'symbols', 'implies', 'mars',
+  'ozarks', 'euler', 'walk-in', 'euler-name', 'circle-rule', 'place-people', 'regions',
+  'hidden', 'confess', 'ghost', 'ghost-circles', 'koala', 'your-turn',
+  'texas-fact', 'texas-diagram', 'texas', 'texas-out', 'texas-ring',
+  'resolve', 'days-placed', 'day2', 'takeaway', 'teaser'];
+
+test('the lesson is named by its title only, and has the quote then 32 beats in order', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   assert.equal(await page.title(), 'Conditional Statements');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Conditional Statements');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.deepEqual(ids, ['quote', 'promise', 'four-days', 'parts', 'mars', 'euler', 'place-people', 'confess', 'ghost', 'your-turn', 'texas', 'resolve', 'teaser']);
+  assert.equal(ids.length, 33, 'the quote and 32 designed beats');
+  assert.deepEqual(ids, ORDER);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -204,7 +211,7 @@ test('four days: day 2 is the only broken promise; a right pick gets a check and
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 30000 });
   await page.waitForTimeout(900);
-  assert.match(await text(page, '#caption'), /^Yes, day 2\./);
+  assert.match(await text(page, '#caption'), /^Yes, day 2: out of cars, and you got no car\./);
   const blue = await page.evaluate(() => [...document.querySelectorAll('#hud path')].filter((e) => /#58c4dd|rgb\(88, 196, 221\)/i.test(e.getAttribute('stroke') || '')).length);
   const green = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
   assert.equal(blue, 1, 'one blue frame');
@@ -214,7 +221,7 @@ test('four days: day 2 is the only broken promise; a right pick gets a check and
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'four-days', 'wrong');
   const t = await text(w.page, '#caption');
-  assert.match(t, /^Only day 2 breaks it\./);
+  assert.match(t, /^Only day 2 breaks it: out of cars, and you got no car\./);
   assert.match(t, /days with cars it promises nothing/);
   const red = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
   assert.equal(red, 0, 'a wrong pick on this beat gets no cross');
@@ -223,10 +230,26 @@ test('four days: day 2 is the only broken promise; a right pick gets a check and
 
 test('parts: the sentence names its hypothesis and conclusion, then shrinks to a → b, "if a, then b" and "a implies b"', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // the missing "then" is put back first
+  await goTo(page, await idx(page, 'then'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.match(await screenText(page), /If we’re out of cars, then we’ll get you one from our competition\./);
+  // then each half gets its name, one beat before the name "conditional statement"
   await goTo(page, await idx(page, 'parts'));
   await settle(page);
   await page.waitForTimeout(500);
-  const l = await screenText(page);
+  let l = await screenText(page);
+  assert.match(l, /hypothesis/); assert.match(l, /conclusion/);
+  assert.doesNotMatch(l, /a\s*→\s*b/, 'the letters come after the names');
+  await goTo(page, await idx(page, 'conditional'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.match(await screenText(page), /a conditional statement/);
+  await goTo(page, await idx(page, 'implies'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  l = await screenText(page);
   assert.match(l, /hypothesis/); assert.match(l, /conclusion/);
   assert.match(l, /a\s*→\s*b/);
   assert.match(l, /if a, then b/);
@@ -257,9 +280,14 @@ test('mars: the conclusion is "it will come as news to you"; a wrong tap is corr
 test('place people: Ozarks inside both circles, Ohio in the ring, Canada outside; regions numbered 1, 2, 3', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'place-people', 'right');
-  assert.match(await text(r.page, '#caption'), /^Ozarks: inside both circles\. Ohio: in the big one only\. Canada: outside both\./);
+  assert.match(await text(r.page, '#caption'), /^Ozarks: inside both circles\. Ohio: in the big one only, since Ohio is in the United States\. Canada: outside both\./);
+  for (const s of ['Ozarks', 'Ohio', 'Canada']) assert.ok((await labels(r.page)).includes(s), 'label ' + s);
+  // the regions are numbered in the next step, once the three people stand in them
+  await goTo(r.page, await idx(r.page, 'regions'));
+  await settle(r.page);
+  await r.page.waitForTimeout(500);
   const l = await labels(r.page);
-  for (const s of ['1', '2', '3', 'Ozarks', 'Ohio', 'Canada']) assert.ok(l.includes(s), 'label ' + s);
+  for (const s of ['1', '2', '3']) assert.ok(l.includes(s), 'label ' + s);
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'place-people', 'wrong');
   assert.match(await text(w.page, '#caption'), /^Blue shows where each belongs\./);
@@ -278,7 +306,7 @@ test('confess: leap years, ghosts and koala bears, and the first becomes an if-t
   assert.match(l, /Koala bears eat nothing but eucalyptus leaves\./);
   assert.match(l, /If a year is a leap year, then it has 366 days\./);
   assert.doesNotMatch(l, /All leap years have 366 days\./);
-  assert.match(await text(page, '#caption'), /^Many if-then statements hide/);
+  assert.match(await text(page, '#caption'), /^A leap year has one extra day, February 29\./);
   await ctx.close();
 });
 
@@ -288,6 +316,10 @@ test('ghost: "If a creature is a ghost, it has no shadow" is right; the converse
   const t = await text(w.page, '#caption');
   assert.match(t, /^If it’s a ghost, it has no shadow\./);
   assert.match(t, /every shadowless thing is a ghost/);
+  // the circles come in the next step
+  await goTo(w.page, await idx(w.page, 'ghost-circles'));
+  await settle(w.page);
+  await w.page.waitForTimeout(500);
   const l = (await labels(w.page)).join(' | ');
   assert.match(l, /ghosts/); assert.match(l, /no shadow/);
   await w.ctx.close();
@@ -319,6 +351,14 @@ test('texas: the first statement is not shown, the second and third are; the cou
   await answer(r.page, 'texas', 'right');
   assert.ok((await labels(r.page)).includes('3 of 3 right'));
   assert.match(await text(r.page, '#caption'), /^Shown: the original reworded/);
+  // the two reasons get a step each: someone who pays the tax, then someone elsewhere who pays none
+  await goTo(r.page, await idx(r.page, 'texas-out'));
+  await settle(r.page);
+  await r.page.waitForTimeout(500);
+  assert.match((await labels(r.page)).join(' | '), /pays the tax/);
+  await goTo(r.page, await idx(r.page, 'texas-ring'));
+  await settle(r.page);
+  await r.page.waitForTimeout(500);
   const l = (await labels(r.page)).join(' | ');
   assert.match(l, /lives elsewhere, pays none/); assert.match(l, /pays the tax/);
   const w = await open(LAPTOP, '?mode=learn');
@@ -330,7 +370,7 @@ test('texas: the first statement is not shown, the second and third are; the cou
 
 test('resolve: four days placed; day 2 stops outside the gold circle and breaks the promise', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'resolve'));
+  await goTo(page, await idx(page, 'day2'));
   await settle(page);
   await page.waitForTimeout(500);
   const l = await labels(page);
@@ -347,6 +387,23 @@ test('resolve: four days placed; day 2 stops outside the gold circle and breaks 
   assert.ok(geo.big[1] > 1, `day 2 is outside the big circle: ${geo.big[1]}`);
   assert.ok(geo.big[2] > 1, 'day 3 is outside both');
   assert.ok(geo.small < 1, 'day 1 is inside the small circle');
+  await ctx.close();
+});
+
+test('takeaway: a closing step before the teaser states on screen what to keep', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes right before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const l = (await labels(page)).join(' | ');
+  assert.match(l, /conditional statement/);
+  assert.match(l, /hypothesis/); assert.match(l, /conclusion/);
+  assert.match(l, /“If” marks the hypothesis/);
+  assert.match(l, /broken only when/);
+  assert.match(l, /Euler diagram/);
+  assert.match(await text(page, '#caption'), /^What to keep/);
   await ctx.close();
 });
 
