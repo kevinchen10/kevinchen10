@@ -26,17 +26,17 @@
   const THEOREM_WORDS = `If ${tc(EVENTS[0])}, ${gc(EVENTS[6])}.`;
   // the chain row: on a laptop the boxes stand in one row, so they read left to right (the shared snake would run back along its second row)
   const rowLay = (ctx, n) => (ctx.narrow || (ctx.uiScale > 1 && n > 5) ? 'auto' : 'row');
-  // the eclipse proof (one link is missing); it ends in the very words of the statement it proves
-  const NO_THERMO = 'no thermometer is needed';
+  // the eclipse proof (one link is missing); its last link says the same thing as the statement it proves
+  const NO_THERMO = 'you can find the temperature without a thermometer';
   const ECLIPSE = [
     { id: 'e1', text: `If ${tc('there is a total eclipse')}, the sky becomes dark.` },
     { id: 'gap', text: '?' },
     { id: 'e3', text: 'If crickets think it is night, they start chirping.' },
     { id: 'e4', text: 'If crickets start chirping, the chirps give the temperature.' },
-    { id: 'e5', text: `If the chirps give the temperature, ${gc(NO_THERMO)}.` },
+    { id: 'e5', text: `If the chirps give the temperature, ${gc('you can do without a thermometer')}.` },
   ];
-  // on a phone only the gap and its two neighbors are boxed (all a guess needs); a short line stands for the rest of the proof
-  const ECLIPSE_NARROW = [ECLIPSE[0], ECLIPSE[1], ECLIPSE[2]];
+  // on a phone only the first links up to the one resting on the cricket fact are boxed; a short line stands for the rest of the proof
+  const ECLIPSE_NARROW = [ECLIPSE[0], ECLIPSE[1], ECLIPSE[2], ECLIPSE[3]];
   const GAP_FILL = 'If the sky becomes dark, crickets think it is night.';
   const TEMP_FACT = 'crickets chirp faster when it is warmer, so counting chirps gives the temperature';
   const MISSING_OPTS = [
@@ -64,10 +64,10 @@
   // the driver's five beliefs
   const BELIEFS = [
     [['A ', W_], ['front-wheel drive', TEAL], [' grips the road well.', W_]],
-    [['A heavy car must have good brakes.', W_]],
+    [['Every heavy car has good brakes.', W_]],
     [['A powerful car is always ', W_], ['expensive', GOLD], ['.', W_]],
     [['Light cars don’t grip the road well.', W_]],
-    [['A low-powered car can’t have good brakes.', W_]],
+    [['Low-powered cars never have good brakes.', W_]],
   ];
   const CAR = [
     { id: 'b1', text: `If a car is ${tc('front-wheel drive')}, it grips the road well.` },
@@ -189,7 +189,7 @@
     const M = S.M;
     if (ctx.narrow) return;
     const room = ctx.size.h - ctx.insets.top - ctx.insets.bottom - (ch.inset().bottom || 0);
-    const parts = M.all.filter((m) => m !== M.balloon && ![M.balloonText].flat().includes(m));
+    const parts = M.all.filter((m) => m !== M.balloon && ![M.balloonText].flat().includes(m) && !M.labels.includes(m)); // the names stay off: the letters name the stations now
     if (room < 130 * ctx.uiScale) {
       if (!S.machineOff) { S.machineOff = true; await ctx.play(FadeOut(parts, { runTime: 0.5 })); }
       return;
@@ -205,7 +205,7 @@
 
   // ================================================================== 1b. the quote is a puzzle for later
   beat('puzzle', {
-    learn: 'That quote is a puzzle we will solve at the end. (Illogical: unable to reason well. Despised: looked down on.) First, a machine.',
+    learn: 'That quote is a puzzle we will solve later. (Illogical: unable to reason well. Despised: looked down on.) First, a machine.',
     teach: 'A puzzle for later. First, a machine.',
     ask: 'What do you think the quote says about babies?',
     answer: 'Put together, its three statements say that babies cannot manage crocodiles; the lesson shows how.',
@@ -229,7 +229,7 @@
   });
 
   beat('run', {
-    learn: 'The push pulls a rope over the pulley. That spins the kicking wheel, whose boots kick the bear, so the bear eats the doll beside it.',
+    learn: 'The push pulls a rope over the pulley (a wheel a rope runs on), spinning the kicking wheel. Its boots kick the bear, who eats the doll.',
     teach: 'The push sets off the pulley and bear.',
     ask: 'What does the push set off first?',
     answer: 'The rope turns the pulley, which spins the kicking wheel; its boots kick the bear, and the bear eats the doll.',
@@ -260,7 +260,7 @@
   });
 
   beat('sure-guess', {
-    learn: 'Reset the machine. Can you be sure, without running it again, that a push always brings a breeze? Tap one of the two boxes below.',
+    learn: 'The machine is reset. Can you be sure, without running it again, that a push always brings a breeze? Tap one of the two boxes below.',
     teach: 'Tap a box: can you be sure?',
     ask: 'What would make the result certain?',
     answer: 'Every step being certain: if each event always causes the next, the push always causes the breeze.',
@@ -294,16 +294,21 @@
   });
 
   beat('events', {
-    learn: 'Give the seven events letters: a for the push (teal) to g for the breeze (gold). Seven events make six steps, one per arrow.',
+    learn: 'Give the seven events letters: a for the push (teal) to g for the breeze (gold). Seven events make six steps, each setting off the next.',
     teach: 'Letters a to g on the seven events.',
     ask: 'How many steps join seven events?',
-    answer: 'Six: one for each arrow between neighboring events.',
+    answer: 'Six: each event sets off the next one, and the last event has nothing after it.',
   }, async (ctx) => {
     ctx.say();
     const M = S.M;
     await ctx.play(FadeOut(S.ticks, { runTime: 0.5 }));
-    const L = (S.letters = M.pos.map((p, k) => Text('abcdefg'[k], { at: ctx.narrow ? [p[0] - 1.05, p[1] + M.h * 0.42] : [p[0], p[1] + M.h * 0.56 + 0.3], size: ctx.narrow ? 20 : 24, // on a phone beside the picture: the vertical arrows run through the middle
-       color: k === 0 ? TEAL : k === 6 ? GOLD : K.text, z: 31 })));
+    // a letter for each event: a, b, c on the wheelbarrow, the pulley and the bear, d on the string (the arrow from the bear to the toy bird),
+    // e, f on the two birds, g on the face where the breeze lands; the fan, which only carries the breeze, has none
+    const at = (k) => (ctx.narrow ? [M.pos[k][0] - 1.05, M.pos[k][1] + M.h * 0.42] : [M.pos[k][0], M.pos[k][1] + M.h * 0.56 + 0.3]); // on a phone beside the picture: the vertical arrows run through the middle
+    const spots = [at(0), at(1), at(2), M.beside(2), at(3), at(4), at(6)];
+    const ui = ctx.uiScale;
+    const L = (S.letters = spots.map((p, k) => Text('abcdefg'[k], { at: p, size: (ctx.narrow ? 20 : 24) / ui,
+      color: k === 0 ? TEAL : k === 6 ? GOLD : K.text, z: 31 })));
     M.all.push(...L);
     await ctx.play(LaggedStart(L.map((t) => Write(t, { runTime: 0.5 })), { lagRatio: 0.4 }));
   });
@@ -318,6 +323,7 @@
     ctx.say();
     const n = ctx.narrow, M = S.M;
     await wipe(ctx, 0.7, n ? [] : [M.all]);
+    if (!n) await ctx.play(FadeOut(M.labels, { runTime: 0.4 })); // the strip is too small for the names; the letters a to g name the stations now
     // on a phone the six-box column shrinks until its last box ends inside the screen
     const ui = ctx.uiScale, limit = ctx.size.h - ctx.insets.bottom - 4 * ui;
     const sizes = n ? [14, 13, 12, 11, 10] : [chainSize(ctx)];
@@ -332,7 +338,7 @@
   });
 
   beat('hook', {
-    learn: 'In each if-then, the part after “if” is the if-part and the rest is the then-part. The then-part of one is the if-part of the next.',
+    learn: 'Each if-then has an if-part (its hypothesis) and a then-part (its conclusion). The then-part of one is the if-part of the next.',
     teach: 'Each then-part is the next if-part.',
     ask: 'What do neighboring statements have in common?',
     answer: 'The then-part of each if-then is the if-part of the next, so they hook together like the links of a chain.',
@@ -439,10 +445,10 @@
   });
 
   beat('conclusion', {
-    learn: 'Where the premises lead, a → g, is the argument’s *conclusion*: what the whole argument shows, not one if-then’s then-part.',
+    learn: 'Where the premises lead, a → g, is the *conclusion* of the whole argument, not just of one if-then.',
     teach: 'a → g is the conclusion.',
     ask: 'What is the conclusion of this argument?',
-    answer: 'a → g: if the man pushes the wheelbarrow, the fan blows a breeze on his face. (Not the then-part of a single if-then.)',
+    answer: 'a → g: if the man pushes the wheelbarrow, the fan blows a breeze on his face. (Each if-then has a conclusion of its own; this is the whole argument’s.)',
   }, async (ctx) => {
     ctx.say();
     const N = S.names;
@@ -473,7 +479,7 @@
   // ================================================================== 5. a proof with a link missing
   // The theorem, the proof and the three answers are laid out together in the first beat (the answers stay hidden until the third).
   beat('eclipse', {
-    learn: 'A new statement to prove. In a total eclipse the moon hides the sun; the claim is that no thermometer is needed.',
+    learn: 'A new statement to prove. In a total eclipse the moon hides the sun; the claim is that you can find the temperature without a thermometer.',
     teach: 'A new statement: an eclipse and crickets.',
     ask: 'What is a total eclipse of the sun?',
     answer: 'The moon passes in front of the sun and hides all of it, so the sky goes dark in the daytime.',
@@ -501,7 +507,7 @@
       dropWidget(ctx, w);
     }
     // on a phone a short line stands for the links after the gap
-    const tail = n ? rich(ctx, [['… so ', K.muted], ['no thermometer is needed', GOLD], ['.', K.muted]], [A.cx, tailY], { size: cs }) : null;
+    const tail = n ? rich(ctx, [['… so ', K.muted], [NO_THERMO, GOLD], ['.', K.muted]], [A.cx, tailY], { size: cs }) : null;
     const gapFrame = ch.mobs.find((m) => m.attrs && m.attrs['data-link'] === 'gap');
     gapFrame.set({ stroke: K.muted, dash: '5 4' });
     // an eclipse and a cricket, large under the theorem while it is read; when the proof comes they go
@@ -561,7 +567,7 @@
 
   // ================================================================== 6. putting links in order
   beat('order', {
-    learn: 'Four if-thens about flying to Dallas, accepted as true. Tap the four boxes in chain order to fill places 1 to 4; then press Check.',
+    learn: 'Four if-thens about Dallas, taken as true. Tap the four boxes in order to fill places 1 to 4; then press the right arrow, which reads check.',
     teach: 'Tap boxes in order, then Check.',
     ask: 'What theorem do the four statements prove?',
     answer: 'If you go to Dallas, you see rows of yellow taxis.',
@@ -569,14 +575,23 @@
     ctx.say();
     await wipe(ctx, 0.7);
     const ui = ctx.uiScale;
-    // smaller type on a phone in teaching mode: the four slots and the four loose statements must both fit under each other
-    const lay = { place: 'top', size: ctx.narrow ? (ctx.uiScale > 1 ? 12 : 14) : chainSize(ctx), layout: rowLay(ctx, 4) };
-    const ch = (S.chain = LG.chain(ctx.scene, DALLAS_PLAIN, lay));
-    // four numbered, empty places where the boxes will land (the chain's own slots, before the boxes are shuffled)
-    const spots = DALLAS_RIGHT.map((id) => ch.box(id));
+    // the type shrinks (on a phone) until the four places and the four loose statements fit under each other:
+    // the pool of loose statements must start below the last place
+    let lay, ch, spots, w;
+    for (const sz of (ctx.narrow ? [14, 13, 12, 11, 10] : [chainSize(ctx)])) {
+      lay = { place: 'top', size: sz, layout: rowLay(ctx, 4) };
+      ch = LG.chain(ctx.scene, DALLAS_PLAIN, lay);
+      // four numbered, empty places where the boxes will land (the chain's own slots, before the boxes are shuffled)
+      spots = DALLAS_RIGHT.map((id) => Object.assign({}, ch.box(id)));
+      w = ch.order({ scramble: DALLAS_SCRAMBLE });
+      const poolTop = Math.min(...DALLAS_RIGHT.map((id) => ch.box(id).y)), slotsBottom = Math.max(...spots.map((r) => r.y + r.h));
+      if (poolTop >= slotsBottom + 8 * ui) break;
+      dropWidget(ctx, ch);
+    }
+    S.chain = ch;
+    S.order = w;
     const slots = spots.map((r) => { const m = W.rectMob([r.x, r.y, r.w, r.h], { z: 20, stroke: K.muted, width: 1.2 }); m.set({ dash: '5 4' }); return m; });
     const nums = spots.map((r, k) => Text(String(k + 1), { space: 'hud', at: [r.x + 10 * ui, r.y - 11 * ui], size: ctx.narrow ? 14 : 16, color: K.muted, z: 30 }));
-    const w = (S.order = ch.order({ scramble: DALLAS_SCRAMBLE }));
     w.on((chosen) => slots.forEach((sl, k) => sl.set({ opacity: k < (chosen || []).length ? 0 : 1 })));
     // the chain's ordering game starts a new slide on every tap and crashes when two slides overlap (a quick second tap):
     // finish any slide that is still running before each tap is handled
@@ -604,6 +619,10 @@
       const right = (S.chain = LG.chain(ctx.scene, DALLAS, lay));
       right.mobs.filter((m) => m.attrs && m.attrs['data-link']).forEach((m) => m.set({ stroke: K.truth, width: 2.5 }));
       await ctx.play(right.show());
+      // the learner's own order stays on screen, in the guess color, under the right chain
+      const word = { q2: 'Dallas', q1: 'plane', q4: 'airport', q3: 'cabs' };
+      const mine = rich(ctx, [['Your order: ' + pick.map((id) => word[id]).join(', '), K.guess]], [area(ctx).cx, chainBottom(right, DALLAS_RIGHT) + 18 * ui], { size: fs(ctx) });
+      await ctx.play(mine.show());
     }
   });
 
@@ -684,7 +703,7 @@
   });
 
   beat('flip-why', {
-    learn: 'Now chain them. Baby, illogical, despised hook up. But the crocodile one starts with “can manage a crocodile”, which nothing ends with.',
+    learn: 'Baby, illogical, despised hook up. The crocodile one hooks onto neither end: nothing ends “can manage a crocodile” or starts “not despised”.',
     teach: 'The crocodile one hooks onto nothing.',
     ask: 'Why does the crocodile if-then not hook onto the others?',
     answer: 'Its if-part, “you can manage a crocodile”, is no other statement’s then-part, and its then-part, “not despised”, is no other statement’s if-part.',
@@ -696,8 +715,8 @@
   });
 
   beat('flip', {
-    learn: 'Swap its two parts and put “not” in both. This is its *contrapositive*, or flip (↺); the old version stays below in gray.',
-    teach: 'Flip the crocodile statement (↺).',
+    learn: 'Step two: flip it. Swap its two parts and put “not” in both (two nots cancel). This is its *contrapositive*, or flip (↺).',
+    teach: 'Step two: flip the crocodile one (↺).',
     ask: 'What does the flipped crocodile statement say?',
     answer: 'If you are despised, you cannot manage a crocodile.',
   }, async (ctx) => {

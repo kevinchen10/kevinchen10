@@ -92,7 +92,7 @@
 
   // ---------------------------------------------------------------- the cool-down machine
   // Seven stations in the order the events happen. On a wide stage they stand in one row; on a narrow one in two rows (the second runs right to left).
-  const NAMES = ['wheelbarrow', 'pulley, wheel', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
+  const NAMES = ['wheelbarrow', 'pulley, kicking wheel', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
   function machine(ctx) {
     const n = ctx.narrow, ui = ctx.uiScale;
     const SP = n ? 3.5 : 3.7, h = n ? 2.3 : 2.5;
@@ -116,12 +116,14 @@
     M.face = layer(6, ART.face); M.breeze = layer(6, ART.breeze, { stroke: K.text });
     // the toy bird's speech balloon (above the bird; it stays inside the picture area on both layouts)
     const bc = n ? [pos[3][0] - 1.9, pos[3][1] + h * 0.86] : [pos[3][0] - 0.1, pos[3][1] + h * 0.92];
-    M.balloon = balloon(bc, n ? 1.2 : 1.55, n ? 0.68 : 0.55, at(3, [70, 32]));
-    M.balloonText = n ? [Text('Do you', { at: [bc[0], bc[1] + 0.2], size: 12, color: K.text, z: 30 }), Text('love me?', { at: [bc[0], bc[1] - 0.2], size: 12, color: K.text, z: 30 })]
-      : Text('Do you love me?', { at: bc, size: 13, color: K.text, z: 30 });
-    M.labels = NAMES.map((s, k) => Text(s, { at: [pos[k][0], pos[k][1] - h * 0.56 - 0.3], size: n ? 12 : 13, color: K.muted, z: 30 }));
+    M.balloon = balloon(bc, n ? 1.4 : 1.7, n ? 0.9 : 0.6, at(3, [70, 32]));
+    // text sizes are divided by the teaching-mode scale: the stations do not move apart when the type grows, so the type must not grow either
+    const tx = (px) => px / ui;
+    M.balloonText = n ? [Text('Do you', { at: [bc[0], bc[1] + 0.26], size: tx(12), color: K.text, z: 30 }), Text('love me?', { at: [bc[0], bc[1] - 0.26], size: tx(12), color: K.text, z: 30 })]
+      : Text('Do you love me?', { at: bc, size: tx(13), color: K.text, z: 30 });
+    M.labels = NAMES.map((s, k) => Text(n && k === 1 ? 'pulley, wheel' : s, { at: [pos[k][0], pos[k][1] - h * 0.56 - 0.3], size: tx(n ? 12 : 13), color: K.muted, z: 30 }));
     // the arrows between neighboring stations (rope, string, ...)
-    M.conns = [];
+    M.conns = []; M.mids = [];
     for (let k = 0; k < 6; k++) {
       const p0 = pos[k], p1 = pos[k + 1];
       const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
@@ -130,7 +132,10 @@
       const hd = 0.22, ang = Math.atan2(uy, ux);
       const hp = (da) => [b[0] - hd * Math.cos(ang + da), b[1] - hd * Math.sin(ang + da)];
       M.conns.push(new PathMob([a, b, hp(0.5), b, hp(-0.5)], { stroke: K.muted, width: 1.5, z: 4 }));
+      M.mids.push({ p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], vertical: dy !== 0 });
     }
+    // a point beside the middle of arrow k: above a horizontal arrow, to the left of a vertical one
+    M.beside = (k, d = 0.42) => { const m = M.mids[k]; return m.vertical ? [m.p[0] - d - 0.15, m.p[1]] : [m.p[0], m.p[1] + d]; };
     const stat = [
       [M.man, M.barrow], [M.pulley, M.wheel], [M.bear, M.doll], [M.toybird], [M.lovebody, M.lovehead], [M.fan, M.blades], [M.face, M.breeze],
     ];
@@ -149,8 +154,8 @@
     };
     // add every mob to the scene at once, invisible parts included (so a later FadeOut or flash can find them)
     M.addAll = (scene) => { for (const m of M.all) scene.add(m); };
-    // a small white tick above each station
-    M.ticks = () => pos.map((p, k) => Text('✓', { at: [p[0], p[1] + h * 0.56 + 0.3], size: n ? 16 : 20, color: K.text, z: 31 }));
+    // a small white tick beside each of the six arrows (one per step)
+    M.ticks = () => M.conns.map((_, k) => Text('✓', { at: M.beside(k), size: tx(n ? 16 : 20), color: K.text, z: 31 }));
     // the whole run, part by part, each part flashing as it acts. o.part: 1 = the push up to the bear eating the doll,
     // 2 = the string, the birds, the fan and the breeze; no part = the whole run
     M.run = async (ctx2, o = {}) => {
