@@ -169,6 +169,11 @@
     return LG.truth(ctx.scene, at, value, { space: 'hud', size: 14, label: o.label });
   }
 
+  // a truth lamp just after the end of a statement
+  const lampFor = (ctx, it, v) => {
+    const b = it.bounds();
+    return LG.truth(ctx.scene, [b.x + b.w + 26 * ctx.uiScale, b.y + px(ctx, 16) * 0.75], v, { space: 'hud', size: 14 });
+  };
   // a line of HUD text whose words may be colored: "[#5cd0b3|a] → [#f0ac5f|b]"
   class Tinted extends Label {
     constructor(content, o) { super(content, Object.assign({}, o, { text: true })); }
@@ -221,10 +226,10 @@
 
   // ================================================================== the tea party
   beat('tea-party', {
-    learn: 'A mad tea party from Alice in Wonderland. At the table: the Hatter, the March Hare, a Dormouse (a mouse-like animal) and Alice.',
+    learn: 'A silly tea party in a story: the Hatter, the March Hare (a big rabbit), a sleepy Dormouse (a mouse-like animal) and Alice.',
     teach: 'The tea party: four guests at one table.',
     ask: 'Who is at the table?',
-    answer: 'The Hatter, the March Hare, the Dormouse (a small, sleepy, mouse-like animal) and Alice.',
+    answer: 'The Hatter, the March Hare (a big rabbit), the Dormouse (a small, sleepy, mouse-like animal) and Alice, in a silly tea party from a story.',
   }, async (ctx) => {
     for (const k of Object.keys(S)) delete S[k];
     ctx.say();
@@ -237,7 +242,7 @@
   });
 
   beat('talk', {
-    learn: 'Alice says that meaning what you say is the same as saying what you mean. The Hatter laughs at that and offers a pair of his own.',
+    learn: 'Alice says meaning what you say is saying what you mean. The Hatter laughs and gives two sentences of his own, as if they match.',
     teach: 'Alice’s claim and the Hatter’s reply.',
     ask: 'Why does the Hatter laugh at Alice?',
     answer: 'Swapping the two halves of a sentence can change what it says, and he gives an example.',
@@ -258,7 +263,7 @@
   });
 
   beat('same-guess', {
-    learn: 'Same words, swapped order. Do they say the same thing? Tap one of the two boxes below, then press the arrow at right (check).',
+    learn: 'Same words, swapped order. Do they say the same thing? Tap a box below, then the arrow at right (it says “check” once you pick).',
     teach: 'Tap a box: same or different?',
     ask: 'Do the two sentences say the same thing?',
     answer: 'No. Everything I eat I see, but I don’t eat everything I see.',
@@ -280,7 +285,7 @@
     await ctx.play(LaggedStart([Write(a), Write(b)], { lagRatio: 0.4 }));
     await ctx.play(w.show());
     await ctx.ask(w, { default: 'same' });
-    ctx.say('Different. You see whatever you eat, but you don’t eat everything you see: not the teapot, not the table.', 'Different statements.');
+    ctx.say('They’re different. You see everything you eat, but you don’t eat everything you see, like the teapot.', 'Different statements.');
     await ctx.play(w.reveal('different'));
     // the teapot (seen, never eaten) draws under the sentences
     ctx.scene.frameNow(region, { pad: 14, insets: { top: topH, bottom: w.inset().bottom } });
@@ -294,7 +299,7 @@
 
   // ================================================================== the Dormouse's pair and the converse
   beat('dormouse-says', {
-    learn: 'The Dormouse, talking in his sleep, adds a pair of his own: “I breathe when I sleep” and “I sleep when I breathe”.',
+    learn: 'The Dormouse, talking in his sleep, adds two sentences of his own: “I breathe when I sleep” and “I sleep when I breathe”.',
     teach: 'The Dormouse’s pair.',
     ask: 'What did the Dormouse swap?',
     answer: 'The words “sleep” and “breathe” trade places around “when”.',
@@ -319,7 +324,7 @@
   });
 
   beat('dormouse', {
-    learn: 'Here “when” works like “if”, so each sentence becomes an if-then: “If I sleep, then I breathe” and “If I breathe, then I sleep”.',
+    learn: '“When” works like “if”: the part after “when” goes after “if”. So “I breathe when I sleep” becomes “If I sleep, then I breathe”.',
     teach: 'The pair, rewritten as if-thens.',
     ask: 'How do you rewrite “I breathe when I sleep” as an if-then?',
     answer: '“If I sleep, then I breathe.” The part after “when” is the hypothesis, just as the part after “if” is.',
@@ -365,10 +370,10 @@
 
   // ================================================================== is the converse true?
   beat('lamps', {
-    learn: 'For ordinary people the first is true: the white dot beside it says so. The dashed ring beside its converse means “not decided yet”.',
-    teach: 'Original true; converse undecided.',
+    learn: 'Now let “I” mean you, not the Dormouse. The first sentence is the original, and it is true: asleep, you still breathe (white dot).',
+    teach: 'The original is true for you.',
     ask: 'Is “if I sleep, then I breathe” true?',
-    answer: 'Yes, for ordinary people: anyone asleep is still breathing.',
+    answer: 'Yes, for an ordinary person: anyone asleep is still breathing.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -390,30 +395,39 @@
     await ctx.play(A.show());
     await ctx.play(FadeIn(lampA, { runTime: 0.6 }));
     await ctx.play(Indicate(lampA, { runTime: 0.8, scale: 1.4 }));
-    await ctx.play(FadeIn(B.mobs, { runTime: 0.8 }), FadeIn(lampB, { runTime: 0.8 }));
-    await ctx.play(Indicate(lampB, { runTime: 0.8, scale: 1.4 }));
+  });
+
+  beat('lamps-converse', {
+    learn: 'Under it, its converse. The dashed ring means “not decided yet”: we will find out whether it is true for you.',
+    teach: 'The converse: not decided yet.',
+    ask: 'What does the dashed ring mean?',
+    answer: 'The converse has not been decided yet: true or false is still open.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(FadeIn(S.B.mobs, { runTime: 0.8 }), FadeIn(S.lampB, { runTime: 0.8 }));
+    await ctx.play(Indicate(S.lampB, { runTime: 0.8, scale: 1.4 }));
   });
 
   beat('converse-guess', {
-    learn: 'Is the converse, “if I breathe, then I sleep”, true too? Tap one of the two boxes below, then press the arrow at right (check).',
-    teach: 'Tap a box: is the converse true or false?',
-    ask: 'Is “If I breathe, then I sleep” true?',
-    answer: 'Not for ordinary people: anyone breathing while awake breaks it.',
+    learn: 'For you, right now, is the converse “if I breathe, then I sleep” true? Tap a box, then the arrow at right (it says “check”).',
+    teach: 'Tap a box: is the converse true for you?',
+    ask: 'Is “If I breathe, then I sleep” true for you, right now?',
+    answer: 'No, not for an ordinary person: anyone breathing while awake breaks it.',
   }, async (ctx) => {
     ctx.say();
-    const w = W.options(ctx.scene, [{ id: 'true', text: 'The converse is true.' }, { id: 'false', text: 'The converse is false.' }], { size: ctx.narrow ? 15 : 17 });
+    const w = W.options(ctx.scene, [{ id: 'true', text: 'The converse is true for you.' }, { id: 'false', text: 'The converse is false for you.' }], { size: ctx.narrow ? 15 : 17 });
     S.w = w;
     await ctx.play(w.show());
     await ctx.ask(w, { default: 'true' });
-    ctx.say('False. You’re breathing right now, and you’re awake. A true statement can have a false converse.', 'The converse fails.');
+    ctx.say('False for you. You’re breathing right now, and you’re awake. A true statement can have a false converse.', 'The converse fails.');
     await ctx.play(w.reveal('false'), S.lampB.set(false));
   });
 
   beat('you-now', {
-    learn: 'Draw the original as in the last lesson: its hypothesis, “I sleep”, is the small circle. You stand in the gold ring: breathing, awake.',
+    learn: 'The original as circles: small “I sleep” inside big “I breathe”. You, now, are the dot in the big circle, outside the small: awake.',
     teach: 'You, now: in the gold ring.',
     ask: 'Where do you stand in the diagram right now?',
-    answer: 'In the gold ring: inside “I breathe”, outside “I sleep”. That one point breaks the converse.',
+    answer: 'Inside “I breathe” and outside “I sleep” (the gold ring). That one point breaks the converse.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.w.hide());
@@ -432,7 +446,7 @@
   });
 
   beat('two-pictures', {
-    learn: 'Now draw the converse. Its hypothesis, “I breathe”, gets the small circle, inside sleep. Different pictures, different claims.',
+    learn: 'Now the converse as circles: “I breathe” is its hypothesis, so it gets the small circle, inside the “I sleep” circle.',
     teach: 'The statement and its converse, drawn.',
     ask: 'How do the two diagrams differ?',
     answer: 'The circles swap places: whichever phrase is the hypothesis is the inner circle.',
@@ -448,12 +462,28 @@
     await ctx.play(FadeIn(st.rows.C.mobs, { runTime: 0.8 }));
   });
 
+  beat('which-real', {
+    learn: 'The left picture is true to life for you. The right one draws a claim that is false for you: a false claim can still be drawn.',
+    teach: 'Which picture matches real life?',
+    ask: 'Which of the two pictures matches real life for you?',
+    answer: 'The left one: breathing is the big circle and sleep is inside it. The right picture draws the false converse.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g;
+    const t1 = rowText(ctx, g, g.cL, 1, 'true for you'), t2 = rowText(ctx, g, g.cR, 1, 'false for you');
+    ctx.scene.add(t1, t2);
+    await ctx.play(ShowPassingFlash(st.eL.circle('b'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+    await ctx.play(Write(t1));
+    await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+    await ctx.play(Write(t2));
+  });
+
   // ================================================================== the contrapositive
   beat('outside', {
-    learn: 'Back to the first diagram. Where can something that isn’t breathing be? Tap a spot in it, then press the arrow at right (check).',
-    teach: 'Tap where a non-breather can be.',
-    ask: 'Where can a non-breathing creature be?',
-    answer: 'Only outside both circles, so it is not asleep.',
+    learn: 'Back to the left picture. Where could someone who isn’t breathing be? Tap a spot in the gray box, then the arrow (check).',
+    teach: 'Tap a spot in the gray box.',
+    ask: 'Where in this picture could someone who is not breathing be?',
+    answer: 'Only outside both circles, so that person is not asleep either.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -461,15 +491,22 @@
     S.st = st;
     await showPair(ctx, st);
     const g = st.g, c = g.cL;
-    const line = rowText(ctx, g, c, 1, 'Something is not breathing.');
-    ctx.scene.add(line);
-    await ctx.play(Write(line));
+    const line = rowText(ctx, g, c, 1, 'Say I am not breathing.');
+    // the whole box is the picture: a spot outside both circles counts, so the box is drawn before the tap
+    const cs = ctx.scene.cam.toScreen(c), kx = 1.45 * R * ctx.scene.cam.s, ky = 1.2 * R * ctx.scene.cam.s;
+    const frame = Poly([[cs[0] - kx, cs[1] - ky], [cs[0] + kx, cs[1] - ky], [cs[0] + kx, cs[1] + ky], [cs[0] - kx, cs[1] + ky], [cs[0] - kx, cs[1] - ky]], { space: 'hud', stroke: K.muted, width: 1.5, z: 4 });
+    ctx.scene.add(line, frame);
+    await ctx.play(Create(frame, { runTime: 0.8 }), Write(line));
     const w = st.eL.regionChoice();
     await ctx.ask(w, { default: 'a' });
-    ctx.say('Outside the breathe circle means outside the sleep circle too. So: if I do not breathe, then I do not sleep.', 'Outside the big circle, outside the small.');
+    const pick = w.draft;
+    const tail = 'So if I do not breathe, then I do not sleep.';
+    ctx.say(pick === 'out' ? `Right: outside both circles. A non-breather is outside “I breathe”, so outside “I sleep” too. ${tail}`
+      : pick === 'a' ? `Not the small circle: sleepers breathe. The spot is outside “I breathe”, so outside “I sleep” too. ${tail}`
+        : `Not the big circle: that is where people breathe. The spot is outside it, and so outside the small one too. ${tail}`, 'Outside the big circle, outside the small.');
     await ctx.play(w.reveal('out'));
     const it = new Dot([g.cL[0] - R * 1.15, g.cL[1] - R * 0.8], { r: 6, z: 50 });
-    const itLab = Text('it', { at: () => it.p, dx: 10, dy: -10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
+    const itLab = Text('me', { at: () => it.p, dx: 10, dy: -10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
     ctx.scene.add(it, itLab);
     await ctx.play(FadeIn([it, itLab], { runTime: 0.6 }));
     const res = rowText(ctx, g, c, 2, 'not breathing → not sleeping');
@@ -526,14 +563,24 @@
   });
 
   beat('equivalent', {
-    learn: 'The statement and its contrapositive fit one diagram, so they are *logically equivalent*: both true, or both false.',
-    teach: 'Same diagram: logically equivalent.',
+    learn: 'Both sentences say the same thing about this one picture: the small circle sits inside the big one. So one picture shows both.',
+    teach: 'One picture shows both sentences.',
+    ask: 'What do the statement and its contrapositive say about the circles?',
+    answer: 'The same thing: the “I sleep” circle sits inside the “I breathe” circle.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st;
+    await ctx.play(ShowPassingFlash(st.eL.circle('b'), { color: K.text, runTime: 1.2, strokeWidth: 5 }), ShowPassingFlash(st.eL.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+  });
+
+  beat('equivalent-name', {
+    learn: 'If the picture is true to life, both sentences are true. If it were false, both would be false. That is *logically equivalent*.',
+    teach: 'Same picture: logically equivalent.',
     ask: 'Can a statement be true while its contrapositive is false?',
-    answer: 'No. They draw the same picture, so they are both true or both false.',
+    answer: 'No. They draw the same picture, so they are both true or both false. If someone slept without breathing, both would be false together.',
   }, async (ctx) => {
     ctx.say();
     const st = S.st, g = st.g;
-    await ctx.play(ShowPassingFlash(st.eL.circle('b'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
     const eq = rowText(ctx, g, g.cL, 3, 'logically equivalent');
     ctx.scene.add(eq);
     await ctx.play(Write(eq));
@@ -568,14 +615,24 @@
   });
 
   beat('inverse-fits', {
-    learn: 'It fits the converse’s diagram: outside sleep means outside breathe. So the converse and the inverse are logically equivalent.',
+    learn: 'The inverse matches the right picture: outside the “I sleep” circle means outside the “I breathe” circle too.',
+    teach: 'The inverse matches the right picture.',
+    ask: 'Which picture does the inverse match?',
+    answer: 'The converse’s (breathe inside sleep): only there does outside “I sleep” force outside “I breathe”.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st;
+    await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+  });
+
+  beat('inverse-equiv', {
+    learn: 'So the converse and the inverse are logically equivalent: for you both are false. Someone awake and breathing breaks both.',
     teach: 'Converse and inverse: logically equivalent.',
-    ask: 'Which diagram does the inverse match?',
-    answer: 'The converse’s (breathe inside sleep): only there does outside “sleep” force outside “breathe”.',
+    ask: 'What is true of the converse and the inverse together?',
+    answer: 'They are logically equivalent: both true or both false. For an ordinary person both are false.',
   }, async (ctx) => {
     ctx.say();
     const st = S.st, g = st.g;
-    await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
     const eq = rowText(ctx, g, g.cR, 3, 'logically equivalent');
     ctx.scene.add(eq);
     await ctx.play(Write(eq));
@@ -615,7 +672,7 @@
   }, async (ctx) => {
     ctx.say();
     const st = S.st, g = st.g;
-    // a bracket round each pair of statements, with the words under it
+    // a bracket around each pair of statements, with the words under it
     const brackets = [], words = [];
     const mk = (c, r1, r2) => {
       const b1 = r1.bounds(), b2 = r2.bounds();
@@ -630,7 +687,7 @@
 
   // ================================================================== the Dormouse's own circles
   beat('confess', {
-    learn: 'For the Dormouse, though, the converse does hold: he sleeps all the time, so whenever he breathes, he is asleep.',
+    learn: 'The Dormouse is not like you. He is always asleep, so for him the converse is true: whenever he breathes, he is asleep.',
     teach: 'The Dormouse’s own circles.',
     ask: 'Why is “if I breathe, I sleep” true for the Dormouse?',
     answer: 'He sleeps all the time, so whenever he breathes he is asleep.',
@@ -656,12 +713,12 @@
     // one circle now: one label for both
     await ctx.play(FadeOut([st.eR.label('a'), st.eR.label('b')], { runTime: 0.4 }));
     const lsize = ctx.narrow ? 15 : 18, top = sp(ctx, [g.cR[0], g.cR[1] + R]);
-    const both = LG.ifThen(ctx.scene, Object.assign({}, SPEC, { form: 'plain', text: '{a} = {b}' }), { at: [top[0], top[1] - px(ctx, lsize) * 1.5 - 8], size: lsize, width: 300 * ctx.uiScale });
+    const both = LG.ifThen(ctx.scene, Object.assign({}, SPEC, { form: 'plain', text: '{a} and {b} together' }), { at: [top[0], top[1] - px(ctx, lsize) * 1.5 - 8], size: lsize, width: 300 * ctx.uiScale });
     await ctx.play(both.show());
   });
 
   beat('not-promised', {
-    learn: 'So a converse can be true. But it held because of a fact about the Dormouse, not because the original statement promised it.',
+    learn: 'So a converse can be true. But here it is true because of a fact about the Dormouse, not because the original promised it.',
     teach: 'True for him, but never promised.',
     ask: 'Does a true statement guarantee a true converse?',
     answer: 'No. The converse may be true or false; it has to be checked on its own. For the Dormouse it is true because of a fact about him.',
@@ -676,10 +733,10 @@
 
   // ================================================================== naming the three
   beat('recipes', {
-    learn: 'Three statements made from one if-then, by name. Only the contrapositive is sure to be true whenever the original is.',
+    learn: 'Three new statements from one if-then, with names. Only the contrapositive is logically equivalent to the original.',
     teach: 'Converse, inverse, contrapositive.',
     ask: 'Which of the three always has the same truth as the original?',
-    answer: 'The contrapositive. The converse and the inverse may be false when the original is true.',
+    answer: 'The contrapositive, which is logically equivalent to the original. The converse and the inverse may be false when it is true.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.8);
@@ -691,7 +748,7 @@
   });
 
   beat('atlantis-intro', {
-    learn: 'A new if-then. *Atlantis* is a legendary city under the sea. A *snorkel* is a tube for breathing with your face underwater.',
+    learn: 'Take this if-then as true. *Atlantis* is a city from old stories, under the sea; a *snorkel* is a tube for breathing underwater.',
     teach: 'A new if-then: Atlantis and a snorkel.',
     ask: 'Why would someone who lives in Atlantis need a snorkel?',
     answer: 'Atlantis is under the sea, so they would need a way to breathe underwater.',
@@ -704,9 +761,9 @@
     const it = LG.ifThen(ctx.scene, spec, { at: [cx, ins.top + 12], size, width });
     const topH = Math.ceil(12 + it.bounds().h + 10);
     const cards = [
-      { id: 's1', text: 'If you need a snorkel, you live in Atlantis.', tag: 'snorkel → Atlantis' },
-      { id: 's2', text: 'If you don’t live in Atlantis, you don’t need a snorkel.', tag: 'not there → no snorkel' },
-      { id: 's3', text: 'If you don’t need a snorkel, you don’t live in Atlantis.', tag: 'no snorkel → not there' },
+      { id: 's1', text: 'If you need a snorkel, you live in Atlantis.', tag: 'snorkel→\u200bAtlantis' },
+      { id: 's2', text: 'If you don’t live in Atlantis, you don’t need a snorkel.', tag: 'no Atlantis→no snorkel' },
+      { id: 's3', text: 'If you don’t need a snorkel, you don’t live in Atlantis.', tag: 'no snorkel→no Atlantis' },
     ];
     const w = W.sorter(ctx.scene, cards, [{ id: 'conv', text: 'converse' }, { id: 'inv', text: 'inverse' }, { id: 'contra', text: ctx.narrow ? 'contra­positive' : 'contrapositive' }], { size: ctx.narrow ? 13 : 16, counter: true });
     S.sorter = w;
@@ -722,10 +779,10 @@
   });
 
   beat('atlantis', {
-    learn: 'Three cards come one at a time. Drag each onto the bin that names it, then press the arrow at right (check).',
+    learn: 'Three cards come one at a time. Drag each card onto the bin that names it, then the arrow at right (check). “→” means if-then.',
     teach: 'Drag each card onto the bin that names it.',
     ask: 'Which of the three must be true if the original is?',
-    answer: 'The contrapositive: if you don’t need a snorkel, you don’t live in Atlantis.',
+    answer: 'The contrapositive: if you don’t need a snorkel, you don’t live in Atlantis. (The cards shrink to tags: “→” means if-then.)',
   }, async (ctx) => {
     ctx.say();
     const w = S.sorter;
@@ -734,18 +791,33 @@
     await ctx.ask(w, { default: { s1: 'conv', s2: 'contra', s3: 'inv' } });
     const score = w.score(key);
     ctx.say(score.right === 3
-      ? 'Swap only: converse. Deny only: inverse. Swap and deny: contrapositive, the only one that must be true as well.'
-      : 'Blue shows the right bin. Swap only: converse. Deny only: inverse. Swap and deny: contrapositive, the one that must hold.',
+      ? 'Swap the halves: converse. Add “not” to both: inverse. Do both: contrapositive, the only one always true with the original.'
+      : 'Blue shows the right bin. Swap the halves: converse. Add “not” to both: inverse. Do both: contrapositive.',
     'Each card named.');
     await ctx.play(w.reveal(key));
   });
 
+  beat('atlantis-why', {
+    learn: 'Why only the contrapositive? The other two can fail: a diver in a pool needs a snorkel but does not live in Atlantis.',
+    teach: 'Why the other two can fail.',
+    ask: 'Why can the converse of the Atlantis statement fail?',
+    answer: 'Someone can need a snorkel without living in Atlantis, such as a diver in a pool. The contrapositive cannot fail.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    await rowList(ctx, [
+      'Converse: a diver in a pool needs a snorkel and does not live in Atlantis. It can fail.',
+      'Inverse: someone who does not live in Atlantis can still need a snorkel. It can fail.',
+      'Contrapositive: if you do not need a snorkel, you cannot live in Atlantis. It cannot fail.',
+    ], { size: ctx.narrow ? 16 : 20 });
+  });
+
   // ================================================================== your turn: a fever
   beat('fever', {
-    learn: 'Temperatures here are in °F, *degrees Fahrenheit*. Doctors call about 100.4 °F or more a fever, so this if-then is true.',
+    learn: 'Temperatures are in °F, *degrees Fahrenheit*. A fever starts at 100.4 °F, so this if-then is true. The reading, 103 °F, is above 102.',
     teach: 'A true if-then about fevers.',
     ask: 'Is the statement true? Why?',
-    answer: 'Yes. A fever starts at about 100.4 °F, so any temperature above 102 °F is a fever.',
+    answer: 'Yes. A fever starts at 100.4 °F, so any temperature above 102 °F is a fever.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -765,9 +837,9 @@
     const lamp0 = LG.truth(ctx.scene, lampAt, true, { space: 'hud', size: 14 });
     const topH = Math.ceil(12 + b.h + 12 * ui);
     const w = W.options(ctx.scene, [
-      { id: 'f1', text: 'If you have a fever, your temperature is more than 102 °F.' },
-      { id: 'f2', text: 'If your temperature is not more than 102 °F, you have no fever.' },
-      { id: 'f3', text: 'If you have no fever, your temperature is not more than 102 °F.' },
+      { id: 'f1', text: '1. If you have a fever, your temperature is more than 102 °F.' },
+      { id: 'f2', text: '2. If your temperature is not more than 102 °F, you have no fever.' },
+      { id: 'f3', text: '3. If you have no fever, your temperature is not more than 102 °F.' },
     ], { size: ctx.narrow ? 13 : 16, markWrong: true, layout: 'column', maxBox: ctx.narrow ? 262 : 640 });
     const region = [0, 0, 10, 3.0];
     ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
@@ -788,20 +860,20 @@
   });
 
   beat('your-turn', {
-    learn: 'Your turn. Which of the three boxed statements must also be true? Tap one, then press the arrow at right (check).',
-    teach: 'Your turn: tap the box that must be true.',
+    learn: 'Your turn. Which of the three numbered boxes must also be true? Tap one, then the arrow at right (check).',
+    teach: 'Tap the numbered box that must be true.',
     ask: 'Which statement must be true?',
-    answer: 'The contrapositive (f3). A 101 °F fever breaks both the converse and the inverse.',
+    answer: 'Box 3, the contrapositive. A 101 °F fever breaks both the converse (box 1) and the inverse (box 2).',
   }, async (ctx) => {
     ctx.say();
     const { w, X, Y, mercury, readout } = S.fever, ui = ctx.uiScale;
     await ctx.play(w.show());
     await ctx.ask(w, { default: 'f2' });
     const pick = w.draft;
-    const tail = { f3: 'Right: the contrapositive. No fever means you can’t be above 102 °F. The others fail: 101 °F is still a fever.',
-      f2: 'It sounds natural, but 101 °F is still a fever. Not above 102 doesn’t mean no fever: the inverse can fail.',
-      f1: 'A fever of 101 °F breaks it: having a fever doesn’t mean being above 102 °F. The converse can fail.' }[pick];
-    ctx.say(tail, 'The contrapositive holds.');
+    const tail = { f3: 'Right: box 3, the contrapositive. No fever means you can’t be above 102 °F. Boxes 1 and 2 fail: 101 °F is still a fever.',
+      f2: 'Box 2 is the inverse. It sounds natural, but 101 °F is still a fever and is not above 102 °F: the inverse can fail.',
+      f1: 'Box 1 is the converse. A fever of 101 °F breaks it: you can have a fever without being above 102 °F. The converse can fail.' }[pick];
+    ctx.say(tail, 'The contrapositive is true.');
     await ctx.play(w.reveal('f3'));
     // the temperature drops to 101 °F: still a fever, so the converse and the inverse both fail
     await ctx.play(Track((a) => {
@@ -831,10 +903,10 @@
 
   // ================================================================== back at the table
   beat('resolve', {
-    learn: 'Back at the table. “I see what I eat” means: if I eat it, then I see it. The Hatter’s other sentence is its converse.',
-    teach: 'The Hatter’s pair: converses.',
-    ask: 'How are “I see what I eat” and “I eat what I see” related?',
-    answer: 'They are converses: if I eat it, I see it / if I see it, I eat it. The first is true; the second is not.',
+    learn: 'Back at the table. Like “when”, “what I eat” gives the hypothesis: “I see what I eat” becomes “If I eat it, I see it”.',
+    teach: 'The Hatter’s sentence as an if-then.',
+    ask: 'How do you rewrite “I see what I eat” as an if-then?',
+    answer: '“If I eat it, I see it.” The part about what I eat is the hypothesis, as with “when”.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -863,15 +935,29 @@
     await ctx.play(LaggedStart(tea.all.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.06 }));
     const bl = blocks[0];
     await ctx.play(bl.l1.show());
+    S.lampH = lampFor(ctx, bl.l1, true);
+    await ctx.play(FadeIn(S.lampH, { runTime: 0.6 }));
+  });
+
+  beat('resolve-converse', {
+    learn: 'The Hatter’s other sentence swaps the halves, so it is the converse. It is false: you don’t eat everything you see.',
+    teach: 'His other sentence: the converse.',
+    ask: 'How are the Hatter’s two if-thens related?',
+    answer: 'They are converses. The first is true; the second is false, so the two do not say the same thing.',
+  }, async (ctx) => {
+    ctx.say();
+    const bl = S.blocks[0];
     await ctx.play(Write(bl.word));
     await ctx.play(bl.l2.show());
+    const lp = lampFor(ctx, bl.l2, false);
+    await ctx.play(FadeIn(lp, { runTime: 0.6 }));
   });
 
   beat('alice-pair', {
-    learn: 'Alice’s pair is the same kind: “if I say it, I mean it” and its converse. A converse need not agree, so the Hatter is right.',
+    learn: 'Alice’s pair is the same kind: “I mean what I say” is “If I say it, I mean it”. Its converse is “If I mean it, I say it”.',
     teach: 'Alice’s pair: converses too.',
     ask: 'How are “I mean what I say” and “I say what I mean” related?',
-    answer: 'They are converses (if I say it, I mean it / if I mean it, I say it). A converse can differ, so the Hatter is right.',
+    answer: 'They are converses: if I say it, I mean it / if I mean it, I say it.',
   }, async (ctx) => {
     ctx.say();
     const bl = S.blocks[1];
@@ -880,26 +966,39 @@
     await ctx.play(bl.l2.show());
   });
 
+  beat('alice-differ', {
+    learn: 'Someone who keeps a secret means things they never say. So Alice’s converse can be false, the two differ, and the Hatter is right.',
+    teach: 'Alice’s converse can be false.',
+    ask: 'Why do Alice’s two sentences differ?',
+    answer: 'A person who keeps a secret means it but does not say it, so “if I mean it, I say it” is false. The Hatter is right.',
+  }, async (ctx) => {
+    ctx.say();
+    const bl = S.blocks[1];
+    const lp = lampFor(ctx, bl.l2, false);
+    await ctx.play(FadeIn(lp, { runTime: 0.6 }));
+    await ctx.play(Indicate(lp, { runTime: 0.8, scale: 1.4 }));
+  });
+
   // ================================================================== what to keep
   beat('takeaway', {
-    learn: 'What to keep: the three statements made from an if-then, and which of them always agrees with it.',
+    learn: 'What to keep: the three statements made from an if-then, and which one is logically equivalent to it.',
     teach: 'What to keep from this lesson.',
     ask: 'If a statement is true, which of its converse, inverse and contrapositive must be true?',
-    answer: 'Only the contrapositive. The converse and the inverse may be false.',
+    answer: 'Only the contrapositive, which is logically equivalent to the original. The converse and the inverse may be false.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.8);
     await rowList(ctx, [
       `The converse of ${nb(`${A_} → ${B_}`)} is ${nb(`${B_} → ${A_}`)}: swap the halves. It can be false even when ${nb(`${A_} → ${B_}`)} is true.`,
       `The inverse is ${nb(`not ${A_} → not ${B_}`)}: deny both halves. It can be false too.`,
-      `The contrapositive is ${nb(`not ${B_} → not ${A_}`)}: swap and deny. It always agrees with ${nb(`${A_} → ${B_}`)}.`,
-      'Logically equivalent statements draw the same diagram: both true, or both false.',
+      `The contrapositive is ${nb(`not ${B_} → not ${A_}`)}: swap and deny. It is logically equivalent to ${nb(`${A_} → ${B_}`)}: both true, or both false.`,
+      'Logically equivalent statements draw the same diagram, so they are both true or both false.',
     ], { size: ctx.narrow ? 16 : 20 });
   });
 
   // ================================================================== the next lesson
   beat('teaser', {
-    learn: 'Next: definitions. One friend shouts “Duck!”: one crouches, one looks up for a bird. Why two reactions to one word?',
+    learn: 'Next: definitions. Someone shouts “Duck!”. One friend crouches; another looks up for a bird. Why two reactions to one word?',
     teach: 'Next: Definitions.',
     ask: 'Why might one word get two different reactions?',
     answer: 'It has two meanings. A definition ties a word to one.',
