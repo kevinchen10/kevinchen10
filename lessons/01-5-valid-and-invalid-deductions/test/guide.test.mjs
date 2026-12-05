@@ -9,7 +9,10 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'trial', 'black-guess', 'euler', 'place-black', 'place-white', 'two-arguments', 'patterns', 'confess', 'sort-args', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'trial', 'fact', 'black-evidence', 'black-guess', 'as-if-then', 'euler', 'regions', 'place-black', 'black-why', 'white-evidence', 'place-white',
+  'argument', 'deduction', 'valid', 'which-valid', 'fold-black', 'black-converse', 'fold-white', 'two-arguments',
+  'letters', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns', 'confess', 'hidden-if', 'sort-args', 'sort-why',
+  'classroom', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -61,7 +64,7 @@ test('guide: the summary names the trial, the four patterns and the background, 
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
   for (const s of ['The trial', 'Mr. Black', 'Miss White', 'converse error', 'inverse error', 'contrapositive', 'modus ponens', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 4);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 5);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 5);
   await ctx.close();
 });
@@ -102,7 +105,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 4, `pages: ${pages}`);
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 35 steps in the script table (the first-timer rewrite nearly tripled them)
   await ctx.close();
 });
 
