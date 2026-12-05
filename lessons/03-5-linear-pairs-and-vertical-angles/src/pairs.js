@@ -18,11 +18,11 @@
   PAGE.lines = [
     { pieces: [{ zh: '定理　对顶角相等。' }], gloss: 'Theorem: vertical angles are equal.' },
     { pieces: [{ zh: '已知：直线' }, { tex: 'AB' }, { zh: '、' }, { tex: 'CD' }, { zh: '相交于点' }, { tex: 'O' }, { zh: '。' }], gloss: 'Given: lines AB and CD meet at O.' },
-    { pieces: [{ zh: '求证：' }, { tex: '\\angle AOD=\\angle BOC' }, { zh: '，' }, { tex: '\\angle AOC=\\angle BOD', br: true }, { zh: '。' }], gloss: 'Prove: ∠AOD = ∠BOC, ∠AOC = ∠BOD.' },
+    { pieces: [{ zh: '求证：' }, { tex: '\\angle AOD=\\angle BOC' }, { zh: '，' }, { tex: '\\angle AOC=\\angle BOD', br: true }, { zh: '。' }], gloss: 'Prove: ∡AOD = ∡BOC, ∡AOC = ∡BOD.' },
     { pieces: [{ zh: '证明：' }, { tex: '\\angle AOD+\\angle AOC=2\\angle R' }, { zh: '，' }], gloss: '∠AOD and ∠AOC: a linear pair, 180°.' },
     { pieces: [{ zh: '　　　' }, { tex: '\\angle BOC+\\angle AOC=2\\angle R' }, { zh: '，' }], gloss: '∠BOC and ∠AOC: a linear pair, 180°.' },
-    { pieces: [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }], gloss: 'So ∠AOD = ∠BOC: take ∠AOC from both.' },
-    { pieces: [{ zh: '同理' }, { tex: '\\angle AOC=\\angle BOD' }, { zh: '。' }], gloss: 'Likewise ∠AOC = ∠BOD.' },
+    { pieces: [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }], gloss: 'So ∡AOD = ∡BOC: take ∡AOC from both.' },
+    { pieces: [{ zh: '同理' }, { tex: '\\angle AOC=\\angle BOD' }, { zh: '。' }], gloss: 'Likewise ∡AOC = ∡BOD.' },
   ];
 
   // the rows of the first `upTo` lines: [{ k (line), pieces, indent }]; br pieces start a new row only when narrow

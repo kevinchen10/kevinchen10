@@ -6,16 +6,16 @@ const GUESS = ['claim', 'equal-pair', 'why', 'converse', 'algebra', 'your-turn',
 const EXPLORE = ['pair-sum', 'cross'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∘/g, '°').replace(/⋅/g, '·'); // KaTeX writes the degree sign as a ring
-const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-theorem',
-  'equal-pair', 'equal-why', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-steps', 'why', 'confess', 'any-size', 'vertical-theorem',
-  'converse', 'algebra-setup', 'algebra', 'algebra-check', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-measures', 'pair-theorem',
+  'equal-pair', 'equal-why', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
+  'converse', 'algebra-setup', 'algebra', 'algebra-check', 'algebra-other', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
 const waitDone = (page) => page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 90000 });
 const press = (page) => page.evaluate(() => document.getElementById('next').click());
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 33 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 36 designed beats');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -159,7 +159,7 @@ test('the page: the figure letters and the Chinese words are on screen, the page
   await ctx.close();
 });
 
-test('pair-sum: three drags give 135 + 45, 80 + 100 and 30 + 150, each adding to 180; pair-why then shows the protractor and (180 - b) + b', async () => {
+test('pair-sum: three drags give 135 + 45, 80 + 100 and 30 + 150, each adding to 180; pair-why shows the protractor, pair-measures (180 - b) + b', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'pair-sum'));
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 40000 });
@@ -175,8 +175,14 @@ test('pair-sum: three drags give 135 + 45, 80 + 100 and 30 + 150, each adding to
   await goTo(page, await idx(page, 'pair-why'));
   await settle(page);
   await page.waitForTimeout(800);
-  assert.ok(norm(await stageText(page)).includes('(180−b)+b=180'), 'the protractor formula');
   assert.ok(await page.evaluate(() => !!document.querySelector('[data-prot], .lbl')), 'a protractor');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-ray]').length), 0, 'the locked gray ring on OB is gone');
+  assert.match(await text(page, '#caption'), /Ray OC reads 0, ray OA reads 180, and ray OB reads some number; call it b/);
+  await goTo(page, await idx(page, 'pair-measures'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  assert.ok(norm(await stageText(page)).includes('(180−b)+b=180'), 'the protractor formula');
+  assert.match(await text(page, '#caption'), /^By the Protractor Postulate, a measure is the larger reading minus the smaller/);
   await goTo(page, await idx(page, 'pair-theorem'));
   await settle(page);
   await page.waitForTimeout(800);
@@ -214,11 +220,15 @@ test('cross: three drags show 140 and 40, 80 and 100, 40 and 140; the confession
     if (k < 2) assert.match(await text(page, '#caption'), new RegExp(`Across from each other: ${want[k][0]} and ${want[k][0]}, ${want[k][1]} and ${want[k][1]}`));
   }
   assert.match(await text(page, '#caption'), /Every time/);
+  await goTo(page, await idx(page, 'cross-pairs'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-ray]').length), 0, 'the locked gray ring at T is gone');
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
   await page.waitForTimeout(1500);
   const seen = norm(await stageText(page));
-  for (const s of ['140°·40°', '80°·100°', '40°·140°']) assert.ok(seen.includes(s), `lacks ${s}`);
+  for (const s of ['140°,40°', '80°,100°', '40°,140°']) assert.ok(seen.includes(s), `lacks ${s}`);
   assert.match(await text(page, '#caption'), /^I have to confess: after three crossings I said “every time”/);
   await goTo(page, await idx(page, 'any-size'));
   await settle(page);
@@ -234,7 +244,12 @@ test('why: steps 1 to 3 come first, the right reason fills the blank as the Supp
   await settle(page);
   await page.waitForTimeout(800);
   const steps = await stageText(page);
-  assert.ok(steps.includes('Definition of linear pair') && steps.includes('Linear Pair Theorem'), 'rows 2 and 3 with their reasons');
+  assert.ok(steps.includes('Two lines cross at O') && steps.includes('Definition of linear pair'), 'rows 1 and 2 with their reasons');
+  assert.match(await text(page, '#caption'), /^Step 1: two crossing lines make two pairs of opposite rays/);
+  await goTo(page, await idx(page, 'why-step3'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  assert.ok((await stageText(page)).includes('Linear Pair Theorem'), 'row 3 with its reason');
   await guessAndReveal(page, 'why', 'right');
   assert.ok((await stageText(page)).includes('Supplement Theorem'));
   assert.match(await text(page, '#caption'), /the Supplement Theorem from last lesson\. ∠1 and ∠3 are supplements of the same angle, ∠2/);
@@ -255,7 +270,7 @@ test('converse: false; the ramp shows 23 + 157 = 180 and no common side', async 
   await ctx.close();
 });
 
-test('algebra: x = -16 and 104 degrees; the sign slip (136) is explained; algebra-check shows the other two angles, 76', async () => {
+test('algebra: x = -16 and 104 degrees; the sign slip (136) is explained; algebra-check checks 104, algebra-other shows the other two angles, 76', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'algebra', 'right');
   const seen = norm(await stageText(page));
@@ -266,8 +281,13 @@ test('algebra: x = -16 and 104 degrees; the sign slip (136) is explained; algebr
   await goTo(page, await idx(page, 'algebra-check'));
   await settle(page);
   await page.waitForTimeout(1200);
-  assert.ok(norm(await stageText(page)).includes('76°'));
   assert.ok((await textC(page, '#caption')).includes('24+80=104'), await text(page, '#caption'));
+  assert.match(await text(page, '#caption'), /A negative x is fine/);
+  await goTo(page, await idx(page, 'algebra-other'));
+  await settle(page);
+  await page.waitForTimeout(1200);
+  assert.ok(norm(await stageText(page)).includes('76°'));
+  assert.ok(norm(await text(page, '#caption')).includes('linearpairwitha104°angle,soeachis180−104=76°'), await text(page, '#caption'));
   await ctx.close();
 });
 
@@ -276,7 +296,7 @@ test('your turn: 45, then 135 for the other two; the tempting 90 is explained an
   await guessAndReveal(page, 'your-turn', 'right');
   const seen = norm(await stageText(page));
   for (const s of ['equal:', 'complementary:', 'x+x=90,x=45', '45°']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.ok((await textC(page, '#caption')).includes('45°:verticalanglesareequal,andthesetwoaddto90,sox+x=90'), await text(page, '#caption'));
+  assert.ok((await textC(page, '#caption')).includes('45°:verticalanglesareequal,socalleachonex.Theyaddto90,sox+x=90'), await text(page, '#caption'));
   await guessAndReveal(page, 'your-turn', 'wrong');
   assert.match(await text(page, '#caption'), /“Vertical” here doesn’t mean upright: it means across from each other\. They’re equal and add to 90°: 45° each/);
   assert.ok(await page.evaluate(() => !!document.querySelector('[data-opt="d90"]')), 'the picked box is still on screen next to the truth');
@@ -301,7 +321,7 @@ test('resolve: the page is decoded line by line, with all seven glosses on a lap
   await settle(page);
   await page.waitForTimeout(1500);
   const seen = await stageText(page);
-  for (const s of ['Theorem: vertical angles are equal.', 'Given: lines AB and CD meet at O.', '∠AOD and ∠AOC: a linear pair, 180°.', 'So ∠AOD = ∠BOC: take ∠AOC from both.', 'Likewise ∠AOC = ∠BOD.']) assert.ok(seen.includes(s), `lacks ${s}`);
+  for (const s of ['Theorem: vertical angles are equal.', 'Given: lines AB and CD meet at O.', 'Prove: ∡AOD = ∡BOC, ∡AOC = ∡BOD.', '∠AOD and ∠AOC: a linear pair, 180°.', 'So ∡AOD = ∡BOC: take ∡AOC from both.', 'Likewise ∡AOC = ∡BOD.']) assert.ok(seen.includes(s), `lacks ${s}`);
   await ctx.close();
 });
 
@@ -311,7 +331,7 @@ test('resolve on a phone: one gloss at a time under the page', async () => {
   await settle(page);
   await page.waitForTimeout(1500);
   const seen = await stageText(page);
-  assert.ok(seen.includes('Likewise ∠AOC = ∠BOD.'));
+  assert.ok(seen.includes('Likewise ∡AOC = ∡BOD.'));
   assert.ok(!seen.includes('Theorem: vertical angles are equal.'), 'the first gloss is gone');
   await ctx.close();
 });
@@ -321,15 +341,18 @@ test('the page is read before the question: the figure, an angle name, opposite 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('figure', 'claim'); before('angle-name', 'claim'); before('claim', 'opposite-rays'); before('opposite-rays', 'vertical');
-  before('pair-line', 'pair-sum'); before('linear', 'pair-sum'); before('pair-sum', 'pair-why'); before('pair-why', 'pair-theorem');
-  before('lines', 'cross'); before('why-setup', 'why'); before('why-steps', 'why'); before('confess', 'any-size'); before('any-size', 'vertical-theorem');
+  before('pair-line', 'pair-sum'); before('linear', 'pair-sum'); before('pair-sum', 'pair-why'); before('pair-why', 'pair-measures'); before('pair-measures', 'pair-theorem');
+  before('lines', 'cross'); before('why-setup', 'why'); before('why-steps', 'why-step3'); before('why-step3', 'why'); before('confess', 'any-size'); before('any-size', 'vertical-theorem');
   before('algebra-setup', 'algebra');
   // directions name the control: no bare "tap your answer" or "tap it"
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   assert.match(g['pair-sum'].learn, /gray ring at the tip of ray OB/); assert.match(g['pair-sum'].teach, /gray ring on OB/);
-  assert.match(g.cross.learn, /gray ring at T/); assert.match(g['equal-pair'].learn, /gray dot/);
+  assert.match(g.cross.learn, /gray ring at T/); assert.match(g['equal-pair'].learn, /gray dot/); assert.match(g['equal-pair'].learn, /ray OB, the gray ray/);
+  assert.match(g['pair-line'].learn, /new letters/); assert.match(g['pair-measures'].learn, /Protractor Postulate/);
+  // a line of the page's text is named by its look, never by a number that clashes with line AB or line CD
+  assert.doesNotMatch(all, /Line [0-9]/);
   assert.match(g.vertical.learn, /\*vertical angles\*/); assert.match(g.linear.learn, /\*linear pair\*/); assert.match(g['opposite-rays'].learn, /\*opposite rays\*/);
   await ctx.close();
 });

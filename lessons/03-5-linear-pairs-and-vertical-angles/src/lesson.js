@@ -1,4 +1,4 @@
-// "Linear Pairs and Vertical Angles": the opening quote, then 33 beats, written for someone meeting the topic for the first time:
+// "Linear Pairs and Vertical Angles": the opening quote, then 36 beats, written for someone meeting the topic for the first time:
 // every ray and angle is shown before it is named or asked about, one idea per beat, a reason after each reveal, and each theorem
 // named where it appears. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // S holds what later beats reuse; the first real beat (page) resets it, so replaying the beats up to any step always rebuilds
@@ -30,6 +30,12 @@
   // an equation in a caption, set as KaTeX in braces so it never breaks across lines
   const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/×/g, '\\times ').replace(/°/g, '^\\circ ').replace(/∡/g, '\\measuredangle ')}}$`;
 
+  // a locked drag handle (its gray ring) fades once its beat is over, so it never looks like a control that still works
+  async function dropHandle(ctx) {
+    const w = S.dragW;
+    delete S.dragW;
+    if (w) { const ms = w.mobs.filter(hasKid); if (ms.length) await ctx.play(FadeOut(ms, { runTime: 0.3 })); }
+  }
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     if (list.length) await ctx.play(FadeOut(list, { runTime }));
@@ -167,9 +173,9 @@
     await wipe(ctx, 0.5);
     // the boxes of the next step are made now (still hidden), so the camera keeps their band free from the start
     const w = (S.opts = options(ctx, [
-      { id: 'vertical', text: 'Angles across from each other are equal' },
-      { id: 'perp', text: 'The two lines meet at right angles' },
-      { id: 'pair', text: 'Angles side by side are equal' },
+      { id: 'vertical', text: 'Angles across O are equal' },
+      { id: 'perp', text: 'The lines meet at right angles' },
+      { id: 'pair', text: 'Side-by-side angles are equal' },
     ]));
     ctx.frameNow(cropBox(ctx), { insets: w.inset(), pad: ctx.narrow ? 8 : 14 });
     const pg = (S.page = buildPage(ctx, { upTo: 3, crop: crop(ctx, 'claim') }));
@@ -197,7 +203,7 @@
 
   // ================================================================== claim
   beat('claim', {
-    learn: `Line 3 says what the page sets out to prove: ∠AOD = ∠BOC and ∠AOC = ∠BOD. In words, what does it claim? Tap one of the boxes below.`,
+    learn: 'The glowing text says what the page will prove: ∠AOD = ∠BOC and ∠AOC = ∠BOD. What does it claim? Tap one of the boxes below.',
     teach: 'Tap the box that says what the page claims.',
     ask: 'Which angles does the page claim are equal?',
     answer: '∠AOD = ∠BOC and ∠AOC = ∠BOD: in each pair the two angles sit across O from each other.',
@@ -207,11 +213,11 @@
     await ctx.play(AnimGroup([w.show(), Indicate(pg.lines[2], { scale: 1.06, runTime: 1.2 })]));
     const g = await ctx.ask(w, { default: 'vertical' });
     const said = {
-      vertical: 'Yes. ∠AOD and ∠BOC sit across O from each other, and so do ∠AOC and ∠BOD. The page says each such pair is equal.',
-      perp: 'Line 3 says nothing about right angles. It pairs angles across O from each other, ∠AOD with ∠BOC, and says they’re equal.',
-      pair: 'Not side by side: line 3 pairs angles across O from each other, ∠AOD with ∠BOC, ∠AOC with ∠BOD, and says they’re equal.',
+      vertical: 'Yes. ∠AOD and ∠BOC sit across O, and so do ∠AOC and ∠BOD. The page writes ∠ where we write ∡: their measures are equal.',
+      perp: 'No right angles here. The glowing text pairs angles across O, ∠AOD with ∠BOC, and writes ∠ where we write ∡: their measures are equal.',
+      pair: 'Not side by side: the glowing text pairs angles across O, ∠AOD with ∠BOC, and writes ∠ where we write ∡: their measures are equal.',
     };
-    ctx.say(said[g], 'Angles across from each other.');
+    ctx.say(said[g], 'Angles across O are equal.');
     await ctx.play(w.reveal('vertical'));
     const more = [arcOf(PG.O, PG.B, PG.C, K.gold), arcOf(PG.O, PG.A, PG.C, K.pink), arcOf(PG.O, PG.B, PG.D, K.pink)];
     S.pageArcs.push(...more);
@@ -235,14 +241,15 @@
 
   // ================================================================== vertical
   beat('vertical', {
-    learn: '∠AOD and ∠BOC are *vertical angles* (from “vertex”, not “upright”): each side of one is opposite a side of the other.',
-    teach: 'Vertical angles: opposite sides.',
+    learn: '∠AOD and ∠BOC are *vertical angles* (from “vertex”, not “upright”): their sides are opposite rays, OA and OB, OD and OC.',
+    teach: 'Vertical angles: ∠AOD and ∠BOC.',
     ask: 'Why are ∠AOD and ∠BOC vertical angles? Name another pair.',
     answer: 'Side OA is opposite OB, and side OD is opposite OC. ∠AOC and ∠BOD are vertical angles too.',
   }, async (ctx) => {
     ctx.say();
     const arcs = S.pageArcs;
-    S.vword = Text('vertical angles', { at: [0, 5.75], size: ctx.narrow ? 20 : 24, color: K.text, z: 30 });
+    // sized from the camera, so it stays inside the page frame however small the page is drawn
+    S.vword = Text('vertical angles', { at: [0, PG.top - 0.45], size: Math.min(ctx.narrow ? 20 : 24, 0.58 * ctx.scene.cam.s / ctx.uiScale), color: K.text, z: 30 });
     await ctx.play(Write(S.vword, { runTime: 0.9 }));
     await ctx.play(AnimGroup([arcs[0].flash(), arcs[1].flash()]));
     await ctx.play(AnimGroup([arcs[2].flash(), arcs[3].flash()]));
@@ -252,7 +259,7 @@
   const PS = { start: 60, range: [5, 175], need: 3 };
   const LP = { at: [0, 0], box: [-5, -1, 5, 4.7], boxN: [-3.6, -0.9, 3.6, 3.7] };
   beat('pair-line', {
-    learn: 'A simpler picture. One straight line through O makes two opposite rays, OA and OC. A third ray, OB, also starts at O.',
+    learn: 'A new, simpler picture, with new letters. One straight line through O makes opposite rays OA and OC. A third ray, OB, also starts at O.',
     teach: 'One line, and a third ray OB.',
     ask: 'Which two rays here are opposite rays?',
     answer: 'OA and OC: they start at O and point opposite ways along one line.',
@@ -307,13 +314,13 @@
       if (n >= PS.need) ctx.say('Always 180, wherever ray OB points. Tap the › arrow to see why.', 'Three places. Continue.');
       else if (n > 0) ctx.say(`${p} + ${q} = 180. Try another place.`, `Drag ${PS.need - n} more times.`);
     };
-    const w = fan.drag('B', { range: PS.range, snap: 5, label: 'Ray OB: drag to turn it',
+    const w = (S.dragW = fan.drag('B', { range: PS.range, snap: 5, label: 'Ray OB: drag to turn it',
       onRelease: ({ deg: d }) => {
         if (d === PS.start || places.includes(d) || places.length >= PS.need) return;
         places.push(d);
         tell();
         ctx.poke();
-      } });
+      } }));
     if (ctx.rebuilding) {
       PS_FINAL.forEach((d) => places.push(d)); fan.set('B', PS_FINAL[PS_FINAL.length - 1]); counter.setContent('places 3 of 3');
       w.lock();
@@ -327,23 +334,35 @@
   });
   const PS_FINAL = [45, 100, 150];
 
-  // ================================================================== pair-why: the protractor
+  // ================================================================== pair-why: the protractor readings
   beat('pair-why', {
-    learn: `Why? Lay a protractor on O: OC reads 0 and OA reads 180. If OB reads b, the angles measure b and ${nb('180 − b')}, and those add to 180.`,
-    teach: 'Why: a protractor on O.',
-    ask: 'Why do the two angles of a linear pair always add to 180°?',
-    answer: 'Their outer sides are opposite rays, at 0 and 180 on a protractor; with the shared side at b, the measures are 180 − b and b, which add to 180.',
+    learn: 'Why 180? Lay a protractor with its center on O. Ray OC reads 0, ray OA reads 180, and ray OB reads some number; call it b.',
+    teach: 'Why: a protractor on O, with OB at b.',
+    ask: 'What does each ray read on a protractor centered on O?',
+    answer: 'OC reads 0 and OA reads 180, because they are opposite rays; OB reads some number b between them.',
   }, async (ctx) => {
     ctx.say();
     const sc = ctx.scene, fan = S.fan;
     if (ctx.narrow && S.arcs) S.arcs.forEach((a) => a.set({ label: '' }));
     const prot = (S.prot = AN.protractor(sc, { fan, r: ctx.narrow ? 2.8 : 3, kind: 'half', base: 0, dir: 1, id: 'prot' }));
     const ro = prot.readout(fan, ['A', 'B', 'C'], { color: K.coord });
-    const formula = (S.formula = hline(ctx, `\\text{OB at }b:\\ (${pk('180-b')})+${gd('b')}=180`, rowY(ctx, 1), 22));
-    S.protMobs = [prot, ro, formula];
+    S.protMobs = [prot, ro];
+    await dropHandle(ctx);
     await ctx.play(FadeOut(S.counter, { runTime: 0.4 }));
     await ctx.play(AnimGroup([prot.show({ runTime: 1.4 }), ro.show()]));
+  });
+
+  // ================================================================== pair-measures: the Protractor Postulate
+  beat('pair-measures', {
+    learn: `By the Protractor Postulate, a measure is the larger reading minus the smaller: ${nb('∡BOC = b')} and ${nb('∡AOB = 180 − b')}. They add to 180.`,
+    teach: 'The two measures: b and 180 − b.',
+    ask: 'Why do the two angles of a linear pair always add to 180°?',
+    answer: 'Their outer sides are opposite rays, at 0 and 180 on a protractor; with the shared side at b, the measures are 180 − b and b (Protractor Postulate), which add to 180.',
+  }, async (ctx) => {
+    ctx.say();
+    const formula = (S.formula = hline(ctx, `\\text{OB at }b:\\ (${pk('180-b')})+${gd('b')}=180`, rowY(ctx, 1), 22));
     await ctx.play(Write(formula, { runTime: 1 }));
+    if (S.arcs) await ctx.play(AnimGroup(S.arcs.map((a) => a.flash())));
   });
 
   // ================================================================== pair-theorem
@@ -361,8 +380,8 @@
 
   // ================================================================== equal-pair
   beat('equal-pair', {
-    learn: 'Where must ray OB point so the two angles of the linear pair are equal? Drag the gray dot, or tap a spot, then the › arrow.',
-    teach: 'Drag the gray dot to make them equal.',
+    learn: 'Where must ray OB, the gray ray, point so the two angles are equal? Drag its gray dot or tap a spot, then tap the › arrow.',
+    teach: 'Drag the gray dot so the angles match.',
     ask: 'If the two angles of a linear pair are equal, what are they?',
     answer: 'Right angles: each is 90°.',
   }, async (ctx) => {
@@ -463,13 +482,13 @@
       if (n >= CR.need) ctx.say('Every time: angles across from each other match, and neighbors add to 180. Tap the › arrow to continue.', 'Three places. Continue.');
       else if (n > 0) ctx.say(`Across from each other: ${p} and ${p}, ${q} and ${q}. Try another place.`, `Drag ${CR.need - n} more times.`);
     };
-    const w = fan.drag('T', { range: CR.range, snap: 5, label: 'Point T: drag to turn line RT',
+    const w = (S.dragW = fan.drag('T', { range: CR.range, snap: 5, label: 'Point T: drag to turn line RT',
       onRelease: ({ deg: d }) => {
         if (d === CR.T || places.includes(d) || places.length >= CR.need) return;
         places.push(d);
         tell();
         ctx.poke();
-      } });
+      } }));
     if (ctx.rebuilding) { CR.ghosts.forEach((d) => places.push(d)); fan.set('T', CR.ghosts[2]); counter.setContent('places 3 of 3'); w.lock(); return; }
     await ctx.explore({ done: () => places.length >= CR.need });
     w.lock();
@@ -487,6 +506,7 @@
   }, async (ctx) => {
     ctx.say();
     const arcs = S.crArcs, fan = S.fan;
+    await dropHandle(ctx);
     await ctx.play(FadeOut(S.counter, { runTime: 0.4 }));
     await ctx.play(AnimGroup([arcs[0].flash(), arcs[2].flash()]));
     await ctx.play(Indicate([...fan.ray('S').mobs, ...fan.ray('Y').mobs], { scale: 1.08, runTime: 0.9 }));
@@ -539,19 +559,31 @@
     await ctx.play(AnimGroup([arcs[0].flash(), arcs[2].flash()]));
   });
 
-  // ================================================================== why-steps: steps 1 to 3
+  // ================================================================== why-steps: steps 1 and 2
   beat('why-steps', {
-    learn: 'Steps 1 to 3: ∠1 and ∠2 are a linear pair, and so are ∠2 and ∠3. By the Linear Pair Theorem, ∠1 and ∠3 are both supplements of ∠2.',
-    teach: 'Steps 1 to 3 of the argument.',
-    ask: 'Why are ∠1 and ∠3 both supplements of ∠2?',
-    answer: 'Each forms a linear pair with ∠2, and the angles of a linear pair are supplementary.',
+    learn: 'Step 1: two crossing lines make two pairs of opposite rays, OA and OB, OC and OD. So ∠1, ∠2 and ∠2, ∠3 are linear pairs: step 2.',
+    teach: 'Steps 1 and 2 of the argument.',
+    ask: 'Why are ∠1 and ∠2 a linear pair?',
+    answer: 'They share side OD, and their other sides, OA and OB, are opposite rays because AB is one line through O.',
   }, async (ctx) => {
     ctx.say();
     const p = S.proof, arcs = S.pfig.arcs;
     await ctx.play(p.show({ from: 'r1', upTo: 'r1' }));
     await ctx.play(AnimGroup([p.show({ from: 'r2', upTo: 'r2' }), arcs[0].flash(), arcs[1].flash()]));
     await ctx.play(AnimGroup([arcs[1].flash(), arcs[2].flash()]));
+  });
+
+  // ================================================================== why-step3
+  beat('why-step3', {
+    learn: `Step 3: by the Linear Pair Theorem, ${nb('∡1 + ∡2 = 180°')} and ${nb('∡2 + ∡3 = 180°')}. So ∠1 and ∠3 are both supplements of ∠2.`,
+    teach: 'Step 3: the Linear Pair Theorem.',
+    ask: 'Why are ∠1 and ∠3 both supplements of ∠2?',
+    answer: 'Each forms a linear pair with ∠2, and the angles of a linear pair are supplementary.',
+  }, async (ctx) => {
+    ctx.say();
+    const p = S.proof, arcs = S.pfig.arcs;
     await ctx.play(p.show({ from: 'r3', upTo: 'r3' }));
+    await ctx.play(AnimGroup([arcs[0].flash(), arcs[2].flash()]));
   });
 
   // ================================================================== why
@@ -596,7 +628,7 @@
       const a = P.crossing(CR.S, d);
       return {
         lines: [lineThrough(c, CR.S, GH.r, K.muted, 1.5), lineThrough(c, d, GH.r, K.muted, 1.5)],
-        lab: new Label(`${tex(Math.round(a.SOT))}^{\\circ}\\cdot ${tex(Math.round(a.TOY))}^{\\circ}`, { at: c, dy: 0.0, size: ctx.narrow ? 13 : 15, color: K.muted, z: 25 }),
+        lab: new Label(`${tex(Math.round(a.SOT))}^{\\circ},\\ ${tex(Math.round(a.TOY))}^{\\circ}`, { at: c, dy: 0.0, size: ctx.narrow ? 13 : 15, color: K.muted, z: 25 }),
         c,
       };
     });
@@ -658,7 +690,7 @@
   const ST2 = 'If two angles are supplementary, then they are a linear pair.';
   const RB = [-1, -0.7, 10.3, 3.9];
   beat('converse', {
-    learn: 'Swap the “if” and “then” parts of the Linear Pair Theorem to get its *converse*, the second line. Is it true? Tap True or False.',
+    learn: 'Swap the “if” and “then” parts of the Linear Pair Theorem to get its *converse*, the statement below it. Is it true? Tap True or False.',
     teach: 'Tap True or False: is the converse true?',
     ask: 'State the converse of “linear pairs are supplementary”. Is it true?',
     answer: '“If two angles are supplementary, then they are a linear pair.” False: two supplementary angles can be far apart, with no common side.',
@@ -716,11 +748,14 @@
     const w = (S.opts = options(ctx, [{ id: 'd104', text: '104°' }, { id: 'd136', text: '136°' }, { id: 'd76', text: '76°' }]));
     const eq = (S.eqb = eqBlock(ctx, ['\\text{vertical angles: equal}', `${gd('x+120')}=${gd('24-5x')}`, '6x=-96', 'x=-16'], { width: 270, bottom: w.inset().bottom }));
     ctx.frameNow([-4.5, -4.5, 4.5, 4.5], { insets: merge(w.inset(), eq.inset), pad: padOf(ctx) });
+    const nameAt = ctx.narrow ? 3.8 : 3.4; // on a phone the point names sit farther out, clear of the angle labels
     const fan = (S.fan = AN.fan(sc, { at: [0, 0], name: '\\mathit{E}', nameDeg: 162, len: 4, rays: [
-      { id: 'F', deg: FB.F, name: '\\mathit{F}', at: 3.4 }, { id: 'B', deg: FB.B, opposite: 'F', name: '\\mathit{B}', at: 3.4 },
-      { id: 'A', deg: FB.A, name: '\\mathit{A}', at: 3.4 }, { id: 'L', deg: FB.L, opposite: 'A', name: '\\mathit{L}', at: 3.4 }] }));
-    const aFEA = fan.arc('F', 'A', { color: K.gold, labelColor: K.gold, rpx: 46, label: '(x+120)^{\\circ}' });
-    const aBEL = fan.arc('B', 'L', { color: K.gold, labelColor: K.gold, rpx: 46, label: '(24-5x)^{\\circ}' });
+      { id: 'F', deg: FB.F, name: '\\mathit{F}', at: nameAt }, { id: 'B', deg: FB.B, opposite: 'F', name: '\\mathit{B}', at: nameAt },
+      { id: 'A', deg: FB.A, name: '\\mathit{A}', at: nameAt }, { id: 'L', deg: FB.L, opposite: 'A', name: '\\mathit{L}', at: nameAt }] }));
+    // on a phone the labels are smaller and sit nearer E, so they never touch the point names
+    const lo = ctx.narrow ? { rpx: 34, size: 15, labelGap: 8 } : { rpx: 46 };
+    const aFEA = fan.arc('F', 'A', Object.assign({ color: K.gold, labelColor: K.gold, label: '(x+120)^{\\circ}' }, lo));
+    const aBEL = fan.arc('B', 'L', Object.assign({ color: K.gold, labelColor: K.gold, label: '(24-5x)^{\\circ}' }, lo));
     S.febal = { aFEA, aBEL };
     await ctx.play(fan.show());
     await ctx.play(LaggedStart([aFEA.show(), aBEL.show()], { lagRatio: 0.5 }));
@@ -751,15 +786,26 @@
 
   // ================================================================== algebra-check
   beat('algebra-check', {
-    learn: `Check: ${nb('24 − 5 × (−16) = 24 + 80 = 104')} too. A negative x is fine; only the angles must be positive. The other two are ${nb('180 − 104 = 76°')}.`,
-    teach: 'Check both angles; the other two are 76°.',
-    ask: 'Why may x be negative here? How big are the other two angles?',
-    answer: 'x is only a number in the expressions; the angles it gives, 104°, are positive. The other two each make a linear pair with a 104° angle: 76°.',
+    learn: `Check: ${nb('24 − 5 × (−16) = 24 + 80 = 104')} too. A negative x is fine: only the angles must be positive.`,
+    teach: 'Check: both angles are 104°.',
+    ask: 'Why may x be negative here?',
+    answer: 'x is only a number in the expressions; the angles it gives, 104°, are positive.',
   }, async (ctx) => {
     ctx.say();
-    const fan = S.fan, { aFEA, aBEL } = S.febal;
+    const { aFEA, aBEL } = S.febal;
     await ctx.play(AnimGroup([aFEA.flash(), aBEL.flash()]));
-    const other = (S.febalOther = [fan.arc('A', 'B', { color: K.pink, labelColor: K.pink, rpx: 46, label: 'measure' }), fan.arc('L', 'F', { color: K.pink, labelColor: K.pink, rpx: 46, label: 'measure' })]);
+  });
+
+  // ================================================================== algebra-other: the other two angles
+  beat('algebra-other', {
+    learn: `And the other two angles? Each makes a linear pair with a 104° angle, so each is ${nb('180 − 104 = 76°')}.`,
+    teach: 'The other two angles: 76° each.',
+    ask: 'How big are the other two angles at E?',
+    answer: 'Each makes a linear pair with a 104° angle, so each is 180 − 104 = 76°.',
+  }, async (ctx) => {
+    ctx.say();
+    const fan = S.fan, rq = ctx.narrow ? 34 : 46;
+    const other = (S.febalOther = [fan.arc('A', 'B', { color: K.pink, labelColor: K.pink, rpx: rq, label: 'measure' }), fan.arc('L', 'F', { color: K.pink, labelColor: K.pink, rpx: rq, label: 'measure' })]);
     await ctx.play(LaggedStart(other.map((a) => a.show()), { lagRatio: 0.4 }));
   });
 
@@ -785,7 +831,7 @@
     await ctx.play(fan.show());
     await ctx.play(LaggedStart([a1.show(), a2.show(), w.show()], { lagRatio: 0.4 }));
     const g = await ctx.ask(w, { default: 'd45' });
-    ctx.say(g === 'd45' ? `45°: vertical angles are equal, and these two add to 90, so ${nb('x + x = 90')} and ${nb('x = 45')}.`
+    ctx.say(g === 'd45' ? `45°: vertical angles are equal, so call each one x. They add to 90, so ${nb('x + x = 90')} and ${nb('x = 45')}.`
       : g === 'd90' ? '“Vertical” here doesn’t mean upright: it means across from each other. They’re equal and add to 90°: 45° each.'
         : '135° is each of the other two angles. ∠1 and ∠2 are equal and add to 90°, so each is 45°.', '45° each.');
     await ctx.play(w.reveal('d45'));
@@ -811,7 +857,7 @@
 
   // ================================================================== two-r
   beat('two-r', {
-    learn: `Back to the page. Line 4 says ∠AOD + ∠AOC = 2∠R, yet the figure has no point R. What could 2∠R mean? Tap one of the boxes below.`,
+    learn: 'Back to the page. The glowing text says ∠AOD + ∠AOC = 2∠R, but there is no point R. What could 2∠R mean? Tap one of the boxes below.',
     teach: 'Tap the box that says what 2∠R means.',
     ask: 'What does 2∠R mean on the page? Why does ∠AOD + ∠AOC equal it?',
     answer: 'Two right angles, 180°. ∠AOD and ∠AOC are a linear pair, so they are supplementary.',
@@ -825,7 +871,8 @@
       { id: 'atR', text: 'Twice an angle at a point R' },
       { id: 'ray', text: 'An angle on a ray named R' },
     ]));
-    ctx.frameNow(pageBox(ctx, crop(ctx, 'two'), PG.top + 0.15), { insets: w.inset(), pad: ctx.narrow ? 8 : 14 });
+    // on a phone the formula sits above the page frame, so the camera keeps a band for it there
+    ctx.frameNow(pageBox(ctx, crop(ctx, 'two'), PG.top + (ctx.narrow ? 1.0 : 0.15)), { insets: w.inset(), pad: ctx.narrow ? 8 : 14 });
     const pg = (S.page = buildPage(ctx, { upTo: 4, crop: crop(ctx, 'two') }));
     await ctx.play(drawPage(pg, 0.9));
     await ctx.play(AnimGroup([w.show(), Indicate(pg.lines[3], { scale: 1.06, runTime: 1.2 })]));
@@ -834,15 +881,16 @@
       : 'There’s no point R. R stands for a right angle: 2∠R is two right angles, 180°, what a linear pair adds to.', '2∠R: two right angles.');
     await ctx.play(w.reveal('right2'));
     // the linear pair AOD + AOC lights up; two right angles fill the same straight angle
-    const aD = AN.arc(sc, PG.O, PG.A, PG.D, { color: K.gold, rpx: 50, label: '' });
-    const aC = AN.arc(sc, PG.O, PG.A, PG.C, { color: K.pink, rpx: 50, label: '' });
+    const rr = ctx.narrow ? 40 : 50;
+    const aD = AN.arc(sc, PG.O, PG.A, PG.D, { color: K.gold, rpx: rr, label: '' });
+    const aC = AN.arc(sc, PG.O, PG.A, PG.C, { color: K.pink, rpx: rr, label: '' });
     const perpH = PG.h.D + 90, perp = AN.polar(PG.O, 2.6, perpH), dirD = AN.polar(PG.O, 1, PG.h.D), dirC = AN.polar(PG.O, 1, PG.h.C), dirP = AN.polar(PG.O, 1, perpH);
     const helper = Line(PG.O, perp, { stroke: K.muted, width: 1.5, z: 5 });
     helper.style.dash = '6 5';
     const sq1 = AN.arc(sc, PG.O, dirD, dirP, { right: true, color: K.text, rpx: 30, label: '' });
     const sq2 = AN.arc(sc, PG.O, dirP, dirC, { right: true, color: K.text, rpx: 30, label: '' });
     const ft = '2\\angle R=2\\times90^{\\circ}=180^{\\circ}';
-    const f = (S.tworF = new Label(ft, { at: [0, ctx.narrow ? 5.9 : 5.75], size: ctx.narrow ? fitTex(ft, ctx, 18, (2 * pageHW(ctx) - 1.2) * sc.cam.s) : 24, z: 30 }));
+    const f = (S.tworF = new Label(ft, { at: [0, ctx.narrow ? PG.top + 0.5 : 5.75], size: ctx.narrow ? fitTex(ft, ctx, 18, (2 * pageHW(ctx) - 1.2) * sc.cam.s) : 24, z: 30 }));
     S.tworMobs = [aD, aC, helper, sq1, sq2, f];
     await ctx.play(LaggedStart([aD.show(), aC.show()], { lagRatio: 0.5 }));
     await ctx.play(Create(helper, { runTime: 0.7 }));
@@ -852,7 +900,7 @@
 
   // ================================================================== resolve
   beat('resolve', {
-    learn: 'Back to the page. Now you can read it: vertical angles are equal, because both are supplements of the same angle, ∠AOC.',
+    learn: 'Back to the page. Now you can read it: ∠AOD and ∠BOC are equal because both are supplements of the same angle, ∠AOC.',
     teach: 'The page, decoded.',
     ask: 'Retell the page’s proof in English.',
     answer: 'AB and CD meet at O. ∠AOD + ∠AOC = 180° and ∠BOC + ∠AOC = 180° (linear pairs), so ∠AOD = ∠BOC; in the same way ∠AOC = ∠BOD. Vertical angles are equal.',
@@ -894,7 +942,7 @@
     'The converse of the first is false: two supplementary angles need not be a linear pair.',
   ];
   beat('takeaway', {
-    learn: 'Four things to keep: three theorems about the angles that two crossing lines make, and one converse that is false.',
+    learn: 'Four things to keep: three theorems about linear pairs and vertical angles, and one converse that is false.',
     teach: 'What to keep from this lesson.',
     ask: 'State the three theorems of this lesson, and the converse that is false.',
     answer: 'Linear pairs are supplementary; an equal linear pair is two right angles; vertical angles are equal. Supplementary angles need not be a linear pair.',
