@@ -115,7 +115,7 @@ test('how wide: a learner who picks 9 inches is told that 9 only says where one 
   assert.match(t, /3 inches/);
   assert.match(t, /^Not quite/);
   assert.match(t, /9 only says where one lip sits/);
-  assert.match(t, /15 adds/);
+  assert.match(t, /15 comes from adding 6 and 9/);
   await ctx.close();
 });
 
@@ -273,9 +273,8 @@ test('your turn: 15 and −15 are 30 apart; the tempting 0 gets its own explanat
   for (const s of ['−20', '−15', '15', '20']) assert.ok(t0.includes(s), `${s} is on the line`);
   await guessAndReveal(page, 'your-turn', 'wrong');
   const wrong = await text(page, '#caption');
-  assert.match(wrong, /^Not quite\. 0 would mean the points sit on the same spot/);
-  assert.match(wrong, /15 − \(−15\) = 30/);
-  assert.match(wrong, /fifteen gaps to 0, fifteen more/);
+  assert.match(wrong, /^Not quite\. 0 comes from 15 − 15, dropping the minus on −15/);
+  assert.match(wrong, /one point is at −15: fifteen gaps up to 0, fifteen more: 30/);
   assert.match(norm(await stageText(page)), /\|15[−-]\([−-]15\)\|=15\+15=30/);
   await ctx.close();
   for (const [kind, re] of [['other', /^Not quite\. 15 only gets you from −15 to 0/], ['right', /^Yes, 30\. Subtracting a negative adds/]]) {
@@ -390,7 +389,10 @@ test('a takeaway step comes after the dog and before the teaser, and lists what 
   await settle(page);
   await page.waitForFunction(() => /Ruler Postulate/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
   const t = await stageText(page);
-  for (const s of ['Coordinate', 'AB = |a − b|', 'never negative', 'Ruler Postulate']) assert.ok(t.includes(s), `takeaway shows ${s}`);
+  for (const s of ['Coordinate', 'never negative', 'Ruler Postulate']) assert.ok(t.includes(s), `takeaway shows ${s}`);
+  assert.ok(norm(t).includes('AB=|a−b|'), 'takeaway shows the rule AB = |a − b|');
+  // the rule is typeset like every other formula in the lesson, not typed as plain text
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => e.querySelector('.katex') && /AB/.test(e.textContent)).length), 1);
   await ctx.close();
 });
 
@@ -409,4 +411,113 @@ test('first-timer directions: every guess names its choices, the explore names t
   assert.match(g.negative.learn, /\*negative\*/);
   assert.match(g['postulate-def'].learn, /without proof, is a \*postulate\*/);
   await ctx.close();
+});
+
+// ---- review fixes: what a first-time reader sees
+
+test('first-timer wording: the hook ruler, the doubled numbers, the new B, small letters, the postulate link, the confession', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g.mouth.learn, /long marks are 1 inch apart/);
+  assert.match(g['point-numbers'].learn, /^The 6 and the 9 now show twice/);
+  assert.doesNotMatch(g['point-numbers'].learn, /own number/);
+  assert.match(g.names.learn, /numbers this time, not lines/);
+  assert.match(g.coordinate.learn, /started at 6 and 9/);
+  assert.match(g.stinkbug.learn, /Eight new points spell STINKBUG; this \$B\$ is not the dog’s lip/);
+  assert.match(g['stinkbug-numbers'].learn, /points’ coordinates/);
+  assert.match(g.negative.learn, /Reading from \$S\$ to \$B\$/);
+  assert.match(g['abs-value'].learn, /^A line through 0: numbers left of 0 are negative/);
+  assert.match(g.absolute.learn, /no need to pick the bigger number/i);
+  assert.match(g['postulate-def'].learn, /^Like the rules last lesson/);
+  assert.match(g.confess.learn, /^I have to confess: I let a ruler number points/);
+  assert.match(g['every-number'].learn, /room for more points/);
+  assert.match(g.formula.ask, /1 and 100/);
+  assert.match(g.part2.ask, /0\.07/);
+  for (const [id, b] of Object.entries(g)) for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b[k] || '', /degree/i, `${id} guide.${k}`);
+  await ctx.close();
+});
+
+const tealish = 'rgb(92, 208, 179)';
+const boxes = (page) => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => e.textContent.trim() && +getComputedStyle(e).opacity > 0.5).map((e) => { const r = e.getBoundingClientRect(); return { s: e.textContent.trim(), c: getComputedStyle(e).color, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+const apart = (a, b) => a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
+
+test('on a phone: STINKBUG points sit about 30 px apart; MANTIS has no unit-tick comb, and its 7 and 11 do not touch', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  await goTo(page, await idx(page, 'stinkbug')); await settle(page); await page.waitForTimeout(400);
+  const xs = await page.evaluate(() => ['S', 'T', 'I', 'N', 'K', 'B', 'U', 'G'].map((l) => [...document.querySelectorAll('#labels .lbl')].find((e) => e.textContent.trim() === l)).map((e) => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2; }));
+  for (let k = 1; k < xs.length; k++) assert.ok(xs[k] - xs[k - 1] >= 28, `STINKBUG points ${k - 1} and ${k} are ${Math.round(xs[k] - xs[k - 1])} px apart`);
+  const ins = await page.evaluate(() => window.scene.baseInsets);
+  assert.ok(xs[0] > ins.left && xs[7] < 360 - ins.right, 'S and G sit inside the nav arrows');
+  await goTo(page, await idx(page, 'mantis-line')); await settle(page); await page.waitForTimeout(400);
+  const b = await boxes(page);
+  for (const n of ['−20', '−7', '0', '7', '11', '32']) assert.ok(b.some((x) => x.s === n && x.c === tealish), `${n} shows in teal`);
+  const seven = b.find((x) => x.s === '7'), eleven = b.find((x) => x.s === '11');
+  assert.ok(eleven.l - seven.r >= 3, `7 and 11 are ${Math.round(eleven.l - seven.r)} px apart`);
+  // ticks only every 5 (and the line's ends): no solid comb
+  const ticks = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /^M\s*[\d.-]+[ ,][\d.-]+\s*L\s*[\d.-]+[ ,][\d.-]+\s*$/.test(e.getAttribute('d') || '') && e.getAttribute('stroke') === '#ffffff').length);
+  assert.ok(ticks < 20, `${ticks} short white strokes on the MANTIS line`);
+  await ctx.close();
+});
+
+test('on a phone the slid hook ruler keeps its 12 inside the nav arrows (coordinate, resolve, after the explore)', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  const twelve = async () => { const ins = await page.evaluate(() => window.scene.baseInsets); const t = (await boxes(page)).filter((x) => x.s === '12'); return { t, ins }; };
+  for (const id of ['coordinate', 'resolve']) {
+    await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(3500);
+    const { t, ins } = await twelve();
+    assert.ok(t.length === 1 && t[0].r <= 360 - ins.right && t[0].l >= ins.left, `${id}: the ruler's 12 at ${JSON.stringify(t)}`);
+  }
+  await goTo(page, await idx(page, 'slide'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  await dragRuler(page, [3, -0.6], [9, -0.6]); // as far right as a phone lets it go
+  await page.waitForTimeout(300);
+  const { t, ins } = await twelve();
+  assert.ok(t.length === 1 && t[0].r <= 360 - ins.right, `after a long drag the 12 at ${JSON.stringify(t)}`);
+  await ctx.close();
+});
+
+test('on a phone the two absolute-value braces read apart: |−5| = 5 above the line, |5| = 5 below it', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  await goTo(page, await idx(page, 'abs-value')); await settle(page); await page.waitForTimeout(800);
+  const b = (await boxes(page)).filter((x) => /\|.*5.*\|=5|∣.*5.*∣=5/.test(x.s.replace(/\s+/g, '')));
+  assert.equal(b.length, 2, JSON.stringify(b));
+  assert.ok(b[0].b <= b[1].t || b[1].b <= b[0].t, 'one label sits above the line and the other below');
+  await ctx.close();
+});
+
+test('colors: after MANTIS no stray teal 0; the 0.7 and 0.07 points are white with teal coordinates; the postulate shows A’s 4 once', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'decimals')); await settle(page);
+    await page.waitForFunction(() => /0\.63/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+    const teal = (await boxes(page)).filter((x) => x.c === tealish).map((x) => x.s).sort();
+    assert.deepEqual(teal.filter((s) => !/\|/.test(s) && !/∣/.test(s)), ['0.07', '0.7'], `teal labels at ${vp.width}: ${teal}`);
+    const dots = await page.evaluate(() => [...document.querySelectorAll('#stage circle')].map((e) => (e.getAttribute('fill') || '').toLowerCase()).filter((f) => f && f !== 'none'));
+    assert.ok(dots.length >= 2 && dots.every((f) => f === '#ffffff' || f === '#fff'), `dots ${dots}`);
+    await goTo(page, await idx(page, 'part2')); await settle(page); await page.waitForTimeout(800);
+    const b = await boxes(page);
+    for (const n of ['4', '7']) {
+      const hits = b.filter((x) => x.s === n);
+      assert.equal(hits.length, 1, `${n} shows once at ${vp.width}`);
+      assert.equal(hits[0].c, tealish, `${n} is teal at ${vp.width}`);
+    }
+    await ctx.close();
+  }
+});
+
+test('on a phone the sums 8 − 13 (negative, teaching mode) and |15 − (−15)| (your turn, right pick) never break across lines', async () => {
+  const oneLine = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(`${s} .katex`)].map((e) => e.getClientRects().length), sel);
+  const t = await open(PHONE, '?mode=teach');
+  await goTo(t.page, await idx(t.page, 'negative')); await settle(t.page);
+  await t.page.waitForFunction(() => document.querySelector('#direction .katex'), null, { timeout: 30000 });
+  const d = await oneLine(t.page, '#direction');
+  assert.ok(d.length === 1 && d[0] === 1, `direction sums: ${d}`);
+  await t.ctx.close();
+  const l = await open(PHONE, '?mode=learn');
+  await guessAndReveal(l.page, 'your-turn', 'right', 300);
+  await l.page.waitForFunction(() => document.querySelector('#caption .katex'), null, { timeout: 30000 });
+  const c = await oneLine(l.page, '#caption');
+  assert.ok(c.length === 1 && c[0] === 1, `caption sums: ${c}`);
+  assert.match(await text(l.page, '#caption'), /three steps of 5 up to 0, then three more/);
+  await l.ctx.close();
 });

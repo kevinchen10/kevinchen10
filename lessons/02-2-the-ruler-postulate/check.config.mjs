@@ -6,7 +6,8 @@ const HOOK = [[-0.9, -0.9], [12.9, 5.6]];
 const HOOK_BEATS = new Set(['mouth', 'lips', 'point-numbers', 'how-wide', 'slide', 'coordinate', 'difference', 'why-subtract', 'resolve']);
 
 // the explore beat: drag the ruler to three new places, and check the counter and the Continue lock after each
-const PLACES = [[[3, -0.45], [5, -0.45], 4, 7], [[5, -0.45], [1, -0.45], 8, 11], [[1, -0.45], [6, -0.45], 3, 6]];
+// (a phone lets the ruler slide right by 1 to 3 inches only, so all three places are rightward slides)
+const PLACES = [[[3, -0.45], [5, -0.45], 4, 7], [[5, -0.45], [4, -0.45], 5, 8], [[4, -0.45], [6, -0.45], 3, 6]];
 const slide = {
   right: async (h) => {
     if (!/0 of 3 places tried/.test(await h.screenText())) h.problem('"0 of 3 places tried" not on screen');
