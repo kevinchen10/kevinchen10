@@ -7,9 +7,13 @@ const count = (s, word) => (s.match(new RegExp(`\\b${word}\\b`, 'g')) || []).len
 const redOnStage = (page) => page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.getElementById('hud').outerHTML));
 const greenOnStage = (page) => page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.getElementById('hud').outerHTML));
 
-test('the football rulebook counter runs up to 197', async () => {
+test('the football rulebook counter runs up to 197, and the next step maps terms and rules', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'game'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  assert.match(await stageText(page), /197 rules/);
+  await goTo(page, await idx(page, 'game-map'));
   await settle(page);
   await page.waitForTimeout(300);
   const t = await stageText(page);
@@ -76,13 +80,18 @@ test('the card sort ends in the theorem the two postulates prove, whichever way 
   for (const kind of ['right', 'wrong']) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');
     await guessAndReveal(page, 'card-terms', kind, 2500);
+    assert.match(await text(page, '#caption'), kind === 'right' ? /^Two definitions name things: a finance charge and a supercheck\./ : /^Blue shows the right bins\./);
+    assert.ok(await page.locator('[data-tag]').count() >= 4, `${kind}: the learner's tags stay after the reveal`);
+    // the next step chains the two postulates into the theorem, above the sort
+    await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction(() => document.body.dataset.beatId === 'card-theorem' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
     const t = await stageText(page);
     assert.match(t, /If you go over your limit, the fee is added to your new balance\./, `${kind}: theorem`);
     assert.match(t, /finance charge/);
     assert.match(t, /supercheck/);
-    assert.match(await text(page, '#caption'), kind === 'right' ? /^Two definitions name things; two postulates are rules to accept\./ : /^Blue shows the right bins\./);
-    assert.ok(await page.locator('[data-tag]').count() >= 4, `${kind}: the learner's tags stay after the reveal`);
     assert.match(t, /If your balance goes past your credit limit, you are charged a fee\./);
+    assert.ok(await page.locator('[data-tag]').count() >= 4, `${kind}: the learner's tags stay beside the theorem`);
     await ctx.close();
   }
 });
@@ -149,5 +158,32 @@ test('the loop returns at the end: the way back fades and a block of known words
   await page.waitForTimeout(300);
   const t = await stageText(page);
   for (const w of ['ecology', 'cycle', 'circle', 'words we already know']) assert.ok(t.includes(w), w);
+  await ctx.close();
+});
+
+test('a takeaway step, just before the teaser, states on screen what to keep', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const k = ids.indexOf('takeaway');
+  assert.ok(k > ids.indexOf('resolve'), 'the takeaway comes after the hook is resolved');
+  assert.equal(ids[k + 1], 'teaser', 'the teaser follows the takeaway');
+  await goTo(page, k);
+  await settle(page);
+  await page.waitForTimeout(300);
+  const t = await stageText(page);
+  for (const w of ['undefined terms', 'postulates', 'deductive system', 'sufficient', 'consistent', 'Theorems are proved']) assert.ok(t.includes(w), `the takeaway says ${w}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the grid step explains one square before the learner taps', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'grid'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  const t = await stageText(page);
+  assert.match(t, /down: first die · across: second die/);
+  assert.equal((t.replace(/Rule \d[^\n]*/g, '').match(/\bagain\b/g) || []).length, 1, 'one example square reads again');
+  assert.equal(await page.locator('[data-cell]').count(), 0, 'nothing to tap yet');
   await ctx.close();
 });
