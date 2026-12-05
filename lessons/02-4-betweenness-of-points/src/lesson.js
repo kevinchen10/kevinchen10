@@ -88,8 +88,9 @@
       S.city[id] = {
         p: c.p,
         dot: new Dot(c.p, { r: 5.5, style: { fill: K.text, stroke: 'none' }, z: 12 }),
-        // on a phone San Francisco's name goes under its dot, clear of the leg lengths drawn above the gold path
-        lab: Text(c.name, { at: c.p, dx: LAB[id][0] * ui, dy: (ctx.narrow && id === 'sf' ? 24 : LAB[id][1]) * ui, size: fs, z: 13 }),
+        // on a phone San Francisco's name goes under its dot, clear of the leg lengths drawn above the gold path,
+        // and the names of Santa Fe and Las Vegas move a little apart
+        lab: Text(c.name, { at: c.p, dx: (ctx.narrow && id === 'sfe' ? -22 : ctx.narrow && id === 'lv' ? 8 : LAB[id][0]) * ui, dy: (ctx.narrow && id === 'sf' ? 24 : LAB[id][1]) * ui, size: fs, z: 13 }),
       };
     }
     S.compass = [
@@ -184,14 +185,14 @@
     const g = await ctx.ask(w, { default: 'lv' });
     ctx.say(g === 'lv'
       ? 'Las Vegas. The three cities lie almost on one line, and Las Vegas sits along it, between the others.'
-      : 'Las Vegas. The three lie almost on one line, and Las Vegas is the one in the middle of it.', 'A line through the three cities.');
+      : 'Las Vegas. The three lie almost on one line, and Las Vegas is the one in the middle of it.', 'A line from San Francisco to Santa Fe.');
     const lv = S.city.lv.p, sf = S.city.sf.p, sfe = S.city.sfe.p;
     S.guide3 = dyn(Line(sf, sfe, { stroke: K.text, width: 1.5, z: 6 }));
     const truth = dyn(new Dot(lv, { r: 19, style: { fill: 'none', stroke: K.truth, width: 2.5 }, z: 13 }));
     await ctx.play(Create(S.guide3, { runTime: 1.4 }));
     await ctx.play(Create(truth, { runTime: 0.8 }));
     if (g === 'lv') {
-      const m = dyn(W.mark(lv, true, { dx: 26, dy: -26, mobOpts: { z: 53 } }));
+      const m = dyn(W.mark(lv, true, { dx: 32, dy: 0, mobOpts: { z: 53 } })); // right of the blue ring, clear of the name above
       await ctx.play(FadeIn(m, { runTime: 0.5 }));
     }
   });
@@ -237,10 +238,10 @@
 
   // ---------------------------------------------------------------- 5 collinear
   beat('collinear', {
-    learn: 'Points on one line are called *collinear* (“co-” means together). So “between” makes sense only for three collinear points.',
+    learn: 'Points on one line are *collinear* (“co-” means together). The first three nearly are; “between” needs collinear points.',
     teach: '“Between”: only for collinear points.',
-    ask: 'Which of the two groups of cities is collinear, or nearly so?',
-    answer: 'San Francisco, Las Vegas and Santa Fe. St. Louis, Minneapolis and Denver form a triangle, so they are noncollinear.',
+    ask: 'Why are San Francisco, Las Vegas and Santa Fe only nearly collinear, and the other three noncollinear?',
+    answer: 'The line from San Francisco to Santa Fe passes just below Las Vegas, so no line holds all three exactly. St. Louis, Minneapolis and Denver form a triangle, far from any one line.',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.6);
@@ -249,11 +250,14 @@
     const [a, b, c] = SECOND.map((id) => S.city[id].p);
     const ln = dyn(Line(sf, sfe, { stroke: K.text, width: 1.5, z: 6 }));
     const tri = dyn(Poly([a, b, c], { closed: true, stroke: K.text, width: 1.5, z: 6 }));
-    const w1 = dyn(Text('collinear', { at: [(sf[0] + sfe[0]) / 2, (sf[1] + sfe[1]) / 2], dy: 26 * ui, size: fs, color: K.text, z: 20 }));
+    // the line passes just below Las Vegas, so the three are only nearly collinear; on a phone the words go above the
+    // names of Santa Fe and Las Vegas, since below the line they would run into Denver and San Francisco's name
+    const wx = ctx.narrow ? (S.city.lv.p[0] + sfe[0]) / 2 : (sf[0] + sfe[0]) / 2;
+    const w1 = dyn(Text('nearly collinear', { at: [wx, sf[1] + (wx - sf[0]) / (sfe[0] - sf[0]) * (sfe[1] - sf[1])], dy: (ctx.narrow ? -52 : 26) * ui, size: fs, color: K.text, z: 20 }));
     // on a phone the triangle is too small to hold the word, so it goes under Minneapolis's name
     const w2 = dyn(ctx.narrow ? Text('noncollinear', { at: b, dy: 50 * ui, size: fs, color: K.text, z: 20 })
       : Text('noncollinear', { at: [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3], size: fs, color: K.text, z: 20 }));
-    await ctx.play(AnimGroup([focus([...FIRST, ...SECOND]), cam(ctx, Object.assign({}, BOTH, { topPx: 40, botPx: 50 }), { runTime: 1.4 })]));
+    await ctx.play(AnimGroup([focus([...FIRST, ...SECOND]), cam(ctx, Object.assign({}, BOTH, { topPx: ctx.narrow ? 64 : 40, botPx: 50 }), { runTime: 1.4 })]));
     await ctx.play(Create(ln, { runTime: 1 }));
     await ctx.play(Write(w1, { runTime: 0.8 }));
     await ctx.play(Create(tri, { runTime: 1 }));
@@ -296,8 +300,8 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'd10' });
     ctx.say(g === 'd10'
-      ? 'About 10: 417 + 516 = 933, just over 923. Las Vegas sits almost on the straight path, so the stop costs little.'
-      : 'Only about 10: 417 + 516 = 933 against 923. Las Vegas sits almost on the straight path, so the stop costs little.', 'The gold trip, measured.');
+      ? 'About 10: ${417 + 516 = 933}$, just over 923. Las Vegas sits almost on the straight path, so the stop costs little.'
+      : 'Only about 10: ${417 + 516 = 933}$ against 923. Las Vegas sits almost on the straight path, so the stop costs little.', 'The gold trip, measured.');
     await ctx.play(w.reveal('d10'));
     // the legs of the first trip get their lengths, then the sum against the direct distance
     const mid1 = [(sf[0] + sfe[0]) / 2, (sf[1] + sfe[1]) / 2];
@@ -308,7 +312,7 @@
   });
 
   beat('detour-far', {
-    learn: 'Now St. Louis to Denver: 795 miles straight. A stop in Minneapolis, far off that path, adds 369: $466 + 698 = 1{,}164$.',
+    learn: 'Now St. Louis to Denver: 795 miles straight. Via Minneapolis, far off that path: ${466 + 698 = 1{,}164}$, or 369 more.',
     teach: 'St. Louis to Denver, via Minneapolis.',
     ask: 'Why does the stop in Minneapolis cost so much more than the stop in Las Vegas?',
     answer: 'Minneapolis is far off the line from St. Louis to Denver, so the two legs add up to much more than the direct distance.',
@@ -341,14 +345,15 @@
   const defY = (ctx) => ctx.insets.top + 18 * ctx.uiScale;
   // the two rows of numbers under the ruler: k = 0 above, 1 below
   const rowY = (ctx, k) => ctx.size.h - ctx.insets.bottom - OPTH(ctx) - GAP(ctx) - (2 - k) * ROW(ctx) + ROW(ctx) / 2;
-  const rulerSpec = (ctx) => ({ x0: 0.55, x1: 10.45, y0: -0.9, y1: 0, topPx: 108, botPx: 14,
+  // on a phone the ruler runs 3 to 8 and the camera frames only that, so the ruler and its numbers are drawn larger
+  const rulerSpec = (ctx) => ({ x0: ctx.narrow ? 2.3 : 0.55, x1: ctx.narrow ? 8.7 : 10.45, y0: -0.9, y1: 0, topPx: 108, botPx: 14,
     ins: { top: Math.ceil(34 * ctx.uiScale), bottom: Math.ceil(OPTH(ctx) + GAP(ctx) + 2 * ROW(ctx) + 4 * ctx.uiScale) } });
   const numLabels = (nl, cs) => cs.map((c) => nl.mobs.find((m) => m instanceof Label && m.content === fmt(c))).filter(Boolean);
   // the ruler's own numbers that sit under the points glow teal, the rest stay grey
   const tintNums = (nl, glow, runTime = 0.6, n = 11) => AnimGroup(Array.from({ length: n }, (_, c) => Transform(numLabels(nl, [c]), { color: glow.includes(c) ? K.coord : K.muted }, { runTime })));
   const DASH = 'A\\text{-}B\\text{-}C';
   const DEF = `${DASH}\\;\\text{ iff }\\;${co('a')}<${co('b')}<${co('c')}\\;\\text{ or }\\;${co('a')}>${co('b')}>${co('c')}`;
-  const rulerAt = (ctx, id) => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [1, 10], ticks: { every: 1, label: ctx.narrow ? [1, 4, 5, 6, 7, 10] : 1 }, band: 0.9, id });
+  const rulerAt = (ctx, id) => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: ctx.narrow ? [3, 8] : [1, 10], ticks: { every: 1, label: 1 }, band: 0.9, id });
 
   beat('abc-line', {
     learn: 'Leave the map. Here are three collinear points, $A$, $B$ and $C$. By eye, $B$ is in the middle. Numbers can say so exactly.',
@@ -382,8 +387,8 @@
   });
 
   beat('less-than', {
-    learn: 'The sign < means “is less than”. So $4 < 5 < 7$ says 5 is more than 4 and less than 7: $B$’s number lies between theirs.',
-    teach: '$4 < 5 < 7$: the sign < means “is less than”.',
+    learn: 'The sign < means “is less than”. So ${4 < 5 < 7}$ says 5 is more than 4 and less than 7: $B$’s number lies between theirs.',
+    teach: '${4 < 5 < 7}$: the sign < means “is less than”.',
     ask: 'Read 4 < 5 < 7 aloud. What does it say about B?',
     answer: '“4 is less than 5, which is less than 7”: B’s coordinate lies between A’s and C’s.',
   }, async (ctx) => {
@@ -405,16 +410,16 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
     ctx.say(g === 'yes'
-      ? 'Yes. The points didn’t move, only the ruler. Now 7 > 6 > 4, where the sign > means “is greater than”.'
-      : 'It is. The points didn’t move, only the ruler. Now 7 > 6 > 4, where the sign > means “is greater than”.', 'The ruler turned around.');
+      ? 'Yes. The points didn’t move, only the ruler. Now ${7 > 6 > 4}$, where the sign > means “is greater than”.'
+      : 'It is. The points didn’t move, only the ruler. Now ${7 > 6 > 4}$, where the sign > means “is greater than”.', 'The ruler turned around.');
     await ctx.play(w.reveal('yes'));
     S.ineq2 = dyn(line(ctx, `${co(7)}>${co(6)}>${co(4)}`, rowY(ctx, 1), 24));
     await ctx.play(Write(S.ineq2, { runTime: 1.2 }));
   });
 
   beat('letters', {
-    learn: 'Small letters name the coordinates, as in the Ruler Postulate: $a$ for $A$, $b$ for $B$, $c$ for $C$. Here $a = 7$, $b = 6$, $c = 4$.',
-    teach: 'Coordinates: $a = 7$, $b = 6$, $c = 4$.',
+    learn: 'Small letters name the coordinates, as in the Ruler Postulate: $a$ for $A$, $b$ for $B$, $c$ for $C$. Here ${a = 7}$, ${b = 6}$, ${c = 4}$.',
+    teach: 'Coordinates: ${a = 7}$, ${b = 6}$, ${c = 4}$.',
     ask: 'With the ruler turned around, what are a, b and c?',
     answer: 'a = 7, b = 6 and c = 4.',
   }, async (ctx) => {
@@ -440,15 +445,18 @@
   });
 
   beat('definition', {
-    learn: '*Definition of betweenness:* $A\\text{-}B\\text{-}C$ iff (if and only if) $a < b < c$ or $a > b > c$. The “or” lets the ruler run either way.',
+    learn: '*Definition of betweenness:* for collinear $A$, $B$, $C$, $A\\text{-}B\\text{-}C$ iff (if and only if) ${a < b < c}$ or ${a > b > c}$.',
     teach: 'The definition of betweenness.',
     ask: 'Why does the definition say "a < b < c or a > b > c"?',
-    answer: 'Because the ruler may run either way; in both cases b lies between a and c.',
+    answer: 'The “or” lets the ruler run either way: in both cases b lies between a and c. The definition is only for collinear A, B and C, since a, b and c are their coordinates on one line.',
   }, async (ctx) => {
     ctx.say();
     S.def = dyn(line(ctx, DEF, defY(ctx), 22));
+    // the condition the definition needs: a, b and c are coordinates on one line
+    S.defWhen = dyn(line(ctx, '\\text{for collinear }A,\\ B\\text{ and }C', defY(ctx) + (ctx.narrow ? 28 : 32) * ctx.uiScale, 18));
     S.dyn = S.dyn.filter((m) => m !== S.abc);
     await ctx.play(AnimGroup([FadeOut(S.abc, { runTime: 0.4 }), Write(S.def, { runTime: 1.8 })]));
+    await ctx.play(Write(S.defWhen, { runTime: 0.9 }));
     await ctx.play(Indicate(S.ineq, { scale: 1.1, runTime: 0.8 }));
     await ctx.play(Indicate(S.ineq2, { scale: 1.1, runTime: 0.8 }));
   });
@@ -470,13 +478,13 @@
     return { bars, tags };
   }
   beat('parts', {
-    learn: 'Turn the ruler back. Two capital letters, like $AB$, mean a distance: $AB = 5 - 4 = 1$ and $BC = 7 - 5 = 2$. Gold bars show them.',
-    teach: 'Gold bars: $AB = 1$ and $BC = 2$.',
+    learn: 'Turn the ruler back. Two capital letters, like $AB$, mean a distance: ${AB = 5 - 4 = 1}$ and ${BC = 7 - 5 = 2}$. Gold bars show them.',
+    teach: 'Gold bars: ${AB = 1}$ and ${BC = 2}$.',
     ask: 'Use the coordinates to find AB and BC.',
     answer: 'AB = 5 − 4 = 1 and BC = 7 − 5 = 2.',
   }, async (ctx) => {
     ctx.say();
-    const gone = [S.ineq, S.ineq2, S.def].filter(hasKid);
+    const gone = [S.ineq, S.ineq2, S.def, S.defWhen].filter(hasKid);
     S.dyn = S.dyn.filter((m) => !gone.includes(m));
     await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.6 }), S.nl.flip(5.5, { runTime: 2 }), tintNums(S.nl, [4, 5, 7], 1.2)]));
     const st = (S.stack = stack(ctx, S.nl, S.pts, ['1', '2', '3']));
@@ -488,8 +496,8 @@
   });
 
   beat('sum', {
-    learn: 'The pink bar is $AC = 7 - 4 = 3$. Laid end to end, the gold bars cover it exactly, no gap and no overlap: $1 + 2 = 3$.',
-    teach: '$AB + BC = AC$: $1 + 2 = 3$.',
+    learn: 'The pink bar is ${AC = 7 - 4 = 3}$. Laid end to end, the gold bars cover it exactly, no gap and no overlap: ${1 + 2 = 3}$.',
+    teach: '${AB + BC = AC}$: ${1 + 2 = 3}$.',
     ask: 'Use the coordinates to check AB + BC = AC.',
     answer: 'AB = 5 − 4 = 1, BC = 7 − 5 = 2, AC = 7 − 4 = 3, and 1 + 2 = 3.',
   }, async (ctx) => {
@@ -503,7 +511,7 @@
   });
 
   beat('theorem', {
-    learn: 'Whenever $B$ is between $A$ and $C$, $AB + BC = AC$. This is the *Betweenness of Points Theorem*. A *theorem* is a statement we prove.',
+    learn: 'If $B$ is between $A$ and $C$, then ${AB + BC = AC}$: the *Betweenness of Points Theorem*. A *theorem* is a statement we prove.',
     teach: 'The Betweenness of Points Theorem.',
     ask: 'State the Betweenness of Points Theorem.',
     answer: 'If A-B-C, then AB + BC = AC.',
@@ -567,8 +575,8 @@
   }
 
   beat('proof-plan', {
-    learn: 'Now we prove the theorem: a list of statements, each with its reason. Step 1, by the definition: $a < b < c$ or $a > b > c$.',
-    teach: 'Step 1: $a < b < c$ or $a > b > c$.',
+    learn: '${1 + 2 = 3}$ is one case. To prove it for any $a$, $b$, $c$: statements with reasons. Step 1, the definition: ${a < b < c}$ or ${a > b > c}$.',
+    teach: 'Step 1: ${a < b < c}$ or ${a > b > c}$.',
     ask: 'Where does step 1 come from?',
     answer: 'From the definition of betweenness: if A-B-C, then a < b < c or a > b > c.',
   }, async (ctx) => {
@@ -578,8 +586,8 @@
   });
 
   beat('proof-step2', {
-    learn: 'Take $a < b < c$ first. Step 2, Ruler Postulate: $AB = |a - b|$, which is $b - a$ since $b$ is bigger. Likewise $BC = c - b$.',
-    teach: 'Step 2: $AB = b - a$ and $BC = c - b$.',
+    learn: 'Say ${a < b < c}$. Step 2, Ruler Postulate: ${AB = |a - b|}$, which is ${b - a}$ since $b$ is bigger. Likewise ${BC = c - b}$.',
+    teach: 'Step 2: ${AB = b - a}$ and ${BC = c - b}$.',
     ask: 'Why is |a − b| equal to b − a here?',
     answer: 'Because b is bigger than a, so b − a is the difference that isn’t negative.',
   }, async (ctx) => {
@@ -590,7 +598,7 @@
   });
 
   beat('proof-step3', {
-    learn: 'Step 3 adds the two, by the addition property of equality. The $b$’s cancel: $(b - a) + (c - b) = c - a$.',
+    learn: 'Step 3 adds the two, by the addition property of equality. The $b$’s cancel: ${(b - a) + (c - b) = c - a}$.',
     teach: 'Step 3: add them; the $b$’s cancel.',
     ask: 'Why do the b’s cancel in (b − a) + (c − b)?',
     answer: 'One b is added and the other subtracted, so together they make 0, leaving c − a.',
@@ -601,8 +609,8 @@
   });
 
   beat('proof-step4', {
-    learn: 'Step 4, by the Ruler Postulate again: $AC = |a - c| = c - a$, since $c$ is bigger than $a$. The pink bar shows it.',
-    teach: 'Step 4: $AC = c - a$.',
+    learn: 'Step 4, by the Ruler Postulate again: ${AC = |a - c| = c - a}$, since $c$ is bigger than $a$. The pink bar shows it.',
+    teach: 'Step 4: ${AC = c - a}$.',
     ask: 'Why is AC equal to c − a?',
     answer: 'By the Ruler Postulate, AC = |a − c|, and c is bigger than a.',
   }, async (ctx) => {
@@ -613,7 +621,7 @@
   });
 
   beat('proof', {
-    learn: 'Steps 3 and 4 both end in $c - a$. Which property gives step 5, $AB + BC = AC$? Tap one of the three names below.',
+    learn: 'Steps 3 and 4 both end in ${c - a}$. Which property gives step 5, ${AB + BC = AC}$? Tap one of the three names below.',
     teach: 'Tap the reason for step 5.',
     ask: 'Which property justifies the last step, and from which steps?',
     answer: 'Substitution, from steps 3 and 4: AC = c − a, so AC may replace c − a.',
@@ -628,16 +636,16 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'subst' });
     ctx.say(g === 'subst'
-      ? 'Substitution: AC and AB + BC both equal c − a, so AC can take the place of c − a in step 3.'
-      : 'Substitution: AB + BC = c − a and AC = c − a, so AC can take the place of c − a in step 3.', 'The finished proof.');
+      ? 'Substitution: $AC$ and ${AB + BC}$ both equal ${c - a}$, so $AC$ can take the place of ${c - a}$ in step 3.'
+      : 'Substitution: ${AB + BC = c - a}$ and ${AC = c - a}$, so $AC$ can take the place of ${c - a}$ in step 3.', 'The finished proof.');
     await ctx.play(w.reveal('subst'));
     await ctx.play(p.fill('s5', 'r', 'Substitution (steps 3 and 4)'));
     await ctx.play(AnimGroup([p.flash('s3'), p.flash('s4')]));
   });
 
   beat('confess', {
-    learn: 'I have to confess: that proof only covered $a < b < c$, a ruler running one way. Turned around, $a > b > c$ needs its own steps.',
-    teach: 'The other case: $a > b > c$.',
+    learn: 'I have to confess: that proof only covered ${a < b < c}$, a ruler running one way. Turned around, ${a > b > c}$ needs its own steps.',
+    teach: 'The other case: ${a > b > c}$.',
     ask: 'Which case did the proof leave out?',
     answer: 'The case a > b > c, where the numbers grow from C toward A.',
   }, async (ctx) => {
@@ -648,8 +656,8 @@
   });
 
   beat('confess-why', {
-    learn: 'Now $a$ is the biggest: $AB = a - b$ and $BC = b - c$. They add to $a - c$, which is $AC$. The same reasons give $AB + BC = AC$.',
-    teach: 'The same steps for $a > b > c$.',
+    learn: 'Now $a$ is the biggest: ${AB = a - b}$ and ${BC = b - c}$. They add to ${a - c}$, which is $AC$. The same reasons give ${AB + BC = AC}$.',
+    teach: 'The same steps for ${a > b > c}$.',
     ask: 'Complete the proof for a > b > c.',
     answer: 'AB = |a − b| = a − b and BC = |b − c| = b − c (Ruler Postulate), so AB + BC = a − c (addition); AC = |a − c| = a − c (Ruler Postulate); so AB + BC = AC (substitution).',
   }, async (ctx) => {
@@ -680,10 +688,10 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'A' });
     ctx.say(g === 'A'
-      ? 'A: 1 < 3 < 7, so A’s coordinate lies between the other two.'
+      ? '$A$: ${1 < 3 < 7}$, so $A$’s coordinate lies between the other two.'
       : g === 'P'
-        ? 'P is listed in the middle, but its coordinate isn’t. A’s is: 1 < 3 < 7.'
-        : 'Y is at 1, the smallest. A is in the middle: 1 < 3 < 7.', 'Y, P and A on a number line.');
+        ? '$P$ is listed in the middle, but its coordinate isn’t. $A$’s is: ${1 < 3 < 7}$.'
+        : '$Y$ is at 1, the smallest. $A$ is in the middle: ${1 < 3 < 7}$.', 'Y, P and A on a number line.');
     await ctx.play(w.reveal('A'));
     const spec = { x0: -0.7, x1: 8.7, y0: -0.2, y1: 0.2, topPx: LIFT.whole + 26, botPx: 34, ins: { top: Math.ceil(46 * ui), bottom: Math.ceil(w.inset().bottom + GAP(ctx) + 2 * ROW(ctx) + 4 * ui) } };
     S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [0, 8], ticks: { every: 1, label: 1 }, id: 'ypa' });
@@ -696,8 +704,8 @@
   });
 
   beat('your-sum', {
-    learn: 'So $Y\\text{-}A\\text{-}P$, and the theorem says $YA + AP = YP$. Check it on the line: $2 + 4 = 6$.',
-    teach: '$YA + AP = YP$: $2 + 4 = 6$.',
+    learn: 'So $Y\\text{-}A\\text{-}P$, and the theorem says ${YA + AP = YP}$. Check it on the line: ${2 + 4 = 6}$.',
+    teach: '${YA + AP = YP}$: ${2 + 4 = 6}$.',
     ask: 'What equation does the theorem give for Y, A and P?',
     answer: 'YA + AP = YP: 2 + 4 = 6.',
   }, async (ctx) => {
@@ -716,7 +724,7 @@
 
   // ---------------------------------------------------------------- 28 resolve
   beat('resolve', {
-    learn: 'Back to the map. If Las Vegas were exactly between, the theorem says 417 + 516 would be 923. It’s 933: it sits just off the line.',
+    learn: 'Back to the map. If Las Vegas were exactly between, the theorem says ${417 + 516}$ would be 923. It’s 933: Las Vegas is only nearly between.',
     teach: 'Back to the map.',
     ask: 'Is Las Vegas exactly between San Francisco and Santa Fe?',
     answer: 'Not exactly: if it were, the theorem says 417 + 516 would equal 923. It is nearly between, which is why the detour is only 10 miles.',
@@ -731,7 +739,7 @@
     SECOND.forEach((id) => S.city[id].dot.set({ opacity: 0.2 }));
     S.compass.forEach((m) => m.set({ opacity: 0.3 }));
     FIRST.forEach((id) => S.city[id].dot.set({ r: 7.5 }));
-    S.city.lv.lab.set({ dy: -24 * ctx.uiScale });
+    S.city.lv.lab.set({ dx: 0, dy: -24 * ctx.uiScale });
     S.city.sf.lab.set({ dx: -36 * ctx.uiScale, dy: 24 * ctx.uiScale });
     const shown = [S.outline, ...S.grey, ...Object.values(S.city).map((c) => c.dot), ...FIRST.map((id) => S.city[id].lab), ...S.compass];
     await ctx.play(AnimGroup([Create(S.outline, { runTime: 1.2 }), LaggedStart(shown.slice(1).map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.03 })]));
@@ -752,11 +760,11 @@
   // ---------------------------------------------------------------- 29 takeaway
   const KEEP = [
     ['“Between” is only for collinear points: points on one line.', null],
-    ['Definition of betweenness', DEF],
+    ['Definition of betweenness (A, B, C collinear)', DEF],
     ['Betweenness of Points Theorem', `\\text{If }${DASH}\\text{, then }${go('AB+BC')}=${pk('AC')}`],
   ];
   beat('takeaway', {
-    learn: 'Three things to keep: “between” needs collinear points, the definition by coordinates, and the theorem it proves.',
+    learn: 'Three things to keep: “between” needs collinear points, the definition by coordinates, and the theorem we proved.',
     teach: 'What to keep from this lesson.',
     ask: 'State the definition of betweenness and the Betweenness of Points Theorem.',
     answer: 'A-B-C iff a < b < c or a > b > c, for collinear points with coordinates a, b and c. If A-B-C, then AB + BC = AC.',
@@ -765,15 +773,27 @@
     ctx.say();
     const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
     const left = i.left + (n ? 12 : 40) * ui, width = ctx.size.w - i.right - left - 12;
-    const nameFs = n ? 15 : 20, lawFs = n ? 17 : 22, lawDy = (n ? 44 : 34) * ui;
-    const gap = (n ? 96 : 80) * ui;
-    const top = Math.max(i.top + 16 * ui, (i.top + ctx.size.h - i.bottom) / 2 - gap * 1.2);
-    const rows = KEEP.map(([nm, law], k) => {
-      const y = top + k * gap;
+    const ind = (n ? 24 : 34) * ui, nameW = width - ind;
+    const nameFs = n ? 15 : 20, lawFs = n ? 17 : 22;
+    // each row: its name (which may wrap), then its formula just under the name's measured height; on a phone the formula
+    // starts at the row's left edge, so it keeps a readable size
+    const lawX = n ? left : left + ind, lawW = n ? width : nameW;
+    const spec = KEEP.map(([nm, law]) => {
+      const nameH = W.measure(nm, { size: nameFs * ui, width: nameW }).h;
+      const px = law ? fitTex(law, ctx, lawFs, lawW) : 0;
+      const lawH = law ? W.measure(law, { tex: true, size: px * ui }).h : 0;
+      return { nm, law, nameH, px, lawGap: 8 * ui, h: nameH + (law ? 8 * ui + lawH : 0) };
+    });
+    const between = (n ? 36 : 26) * ui;
+    const total = spec.reduce((t, r) => t + r.h, 0) + between * (spec.length - 1);
+    let y = Math.max(i.top + 16 * ui, (i.top + ctx.size.h - i.bottom - total) / 2);
+    const rows = spec.map((r, k) => {
+      const y0 = y;
+      y += r.h + between;
       return [
-        dyn(T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: n ? 18 : 22, color: K.muted })),
-        dyn(Text(nm, { space: 'hud', at: [left + (n ? 24 : 34) * ui, y], align: 'left', valign: 'top', width: width - (n ? 24 : 34) * ui, size: nameFs, color: K.text, z: 30 })),
-        law ? dyn(M(law, [left + (n ? 24 : 34) * ui, y + lawDy], { align: 'left', size: fitTex(law, ctx, lawFs, width - (n ? 24 : 34) * ui) })) : null,
+        dyn(T(`${k + 1}`, [left, y0], { align: 'left', valign: 'top', size: n ? 18 : 22, color: K.muted })),
+        dyn(Text(r.nm, { space: 'hud', at: [left + ind, y0], align: 'left', valign: 'top', width: nameW, size: nameFs, color: K.text, z: 30 })),
+        r.law ? dyn(M(r.law, [lawX, y0 + r.nameH + r.lawGap], { align: 'left', valign: 'top', size: r.px })) : null,
       ].filter(Boolean);
     });
     await ctx.play(LaggedStart(rows.map((r) => AnimGroup(r.map((m) => Write(m, { runTime: 0.9 })))), { lagRatio: 0.6 }));

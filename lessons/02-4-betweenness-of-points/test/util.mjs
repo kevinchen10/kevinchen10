@@ -39,6 +39,12 @@ export const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { 
 export const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 30000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 export const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
 export const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
+// the caption as a reader sees it: KaTeX's hidden MathML copy left out, spaces collapsed ($417 + 516$ reads 417+516)
+export const capText = (page) => page.evaluate(() => {
+  const c = document.getElementById('caption').cloneNode(true);
+  c.querySelectorAll('.katex-mathml').forEach((e) => e.remove());
+  return c.textContent.replace(/\s+/g, ' ').trim();
+});
 export const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 export const captionLines = (page) => page.evaluate(() => {
   const c = document.querySelector('#caption .cap'); if (!c) return 0;
