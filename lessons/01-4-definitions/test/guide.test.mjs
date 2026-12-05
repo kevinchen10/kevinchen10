@@ -9,7 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'duck', 'definition', 'flip-guess', 'new-year', 'test-defs', 'birthday', 'iff', 'confess', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'duck', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
+  'new-year', 'holiday', 'test-defs', 'counter', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'letters', 'a-if-b', 'iff', 'iff-short', 'duck-iff',
+  'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -102,7 +104,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 4, `pages: ${pages}`);
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 34 steps in the script table (the first-timer rewrite nearly tripled them)
   await ctx.close();
 });
 

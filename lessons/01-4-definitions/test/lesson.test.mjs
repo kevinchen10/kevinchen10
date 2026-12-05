@@ -20,7 +20,9 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'duck', 'definition', 'flip-guess', 'new-year', 'test-defs', 'birthday', 'iff', 'confess', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'duck', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
+  'new-year', 'holiday', 'test-defs', 'counter', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'letters', 'a-if-b', 'iff', 'iff-short', 'duck-iff',
+  'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'flip-guess': 'must',
@@ -189,23 +191,47 @@ test('the hook: three friends, a ball, and one crouch; the two meanings come bac
   await ctx.close();
 });
 
-test('the duck definition: teal word, gold definition, in the card and in both sentences', async () => {
+test('the duck is drawn and its parts tagged before the definition names them', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'duck-bird'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  const t = await hudText(page);
+  for (const s0 of ['flat bill', 'webbed feet', 'water']) assert.ok(t.includes(s0), `the duck picture tags "${s0}"`);
+  assert.ok(!t.some((x) => /aquatic/.test(x)), 'the definition is not written yet');
+  await ctx.close();
+});
+
+test('the duck definition: teal word, gold definition, then "means exactly the same as" between them', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'definition'));
   await settle(page);
   await page.waitForTimeout(1200);
-  const cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
+  let cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
   assert.deepEqual(cols.find((c) => c[0] === 'duck'), ['duck', rgb('teal')]);
   assert.deepEqual(cols.find((c) => /aquatic bird/.test(c[0])), ['an aquatic bird with a flat bill and webbed feet', rgb('gold')]);
+  assert.ok(!cols.some((c) => /means exactly the same as/.test(c[0])), 'one idea per step: the "same meaning" row comes next');
+  await goTo(page, await idx(page, 'same-meaning'));
+  await settle(page);
+  await page.waitForTimeout(1200);
+  cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
   assert.ok(cols.some((c) => /means exactly the same as/.test(c[0])));
   await ctx.close();
 });
 
-test('flip guess: a wrong pick keeps its yellow frame next to the blue truth, gets no red mark, and the circles end as one', async () => {
+test('flip guess: the converse is shown before the question, a wrong pick keeps its yellow frame next to the blue truth, gets no red mark, and the circles end as one', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'turn-around'));
+  await settle(page);
+  await page.waitForTimeout(400);
+  const shown = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(shown.includes(squash('If an animal is an aquatic bird with a flat bill and webbed feet, then it is a duck.')), 'the converse is on screen before the question');
+  assert.ok(!(await hudText(page)).includes('Yes, it must be true.'), 'no answer boxes before the question');
+  assert.equal(await page.evaluate(() => document.body.dataset.mode), 'done', 'nothing is asked yet');
   await goTo(page, await idx(page, 'flip-guess'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   assert.deepEqual(await page.$$eval('[data-opt]', (e) => e.map((x) => x.getAttribute('data-opt'))), ['must', 'might-not']);
+  assert.match(await text(page, '#caption'), /Tap a box below, then the arrow at right/);
   assert.equal(await nextLocked(page), true);
   await page.click('[data-opt="might-not"]');
   assert.equal(await nextLocked(page), false);
@@ -217,7 +243,10 @@ test('flip guess: a wrong pick keeps its yellow frame next to the blue truth, ge
   assert.ok(s.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'the right box is framed blue');
   assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'no green or red on a wrong pick here');
   assert.match(await text(page, '#caption'), /Usually a converse can fail, but not here/);
-  // the two circles coincide: their boxes are the same
+  // next step: the two circles coincide (their boxes are the same)
+  await goTo(page, await idx(page, 'one-circle'));
+  await settle(page);
+  await page.waitForTimeout(800);
   const boxes = await page.evaluate(() => [...document.querySelectorAll('#stage path')].map((p) => { const b = p.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; }).filter((b) => b[2] > 150 && b[2] < 500 && Math.abs(b[2] - b[3]) < 4));
   assert.ok(boxes.length >= 2 && boxes.every((b) => Math.abs(b[0] - boxes[0][0]) <= 2 && Math.abs(b[2] - boxes[0][2]) <= 2), `circle boxes ${JSON.stringify(boxes)}`);
   const t = await hudText(page);
@@ -230,6 +259,12 @@ test('New Year: the first definition works both ways, the second fails, and the 
   await goTo(page, await idx(page, 'new-year'));
   await settle(page);
   await page.waitForTimeout(800);
+  const t0 = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t0.includes(squash('true both ways: a good definition')) && t0.includes('Jan1'), 'the good definition comes first, alone');
+  assert.ok(!t0.includes(squash('a holiday')), 'the holiday pair waits for its own step');
+  await goTo(page, await idx(page, 'holiday'));
+  await settle(page);
+  await page.waitForTimeout(800);
   const t = squash(await page.evaluate(() => document.body.innerText));
   for (const s0 of ['If it is New Year’s Day, then it is January 1.', 'If it is January 1, then it is New Year’s Day.', 'If it is New Year’s Day, then it is a holiday.', 'If it is a holiday, then it is New Year’s Day.', 'true both ways: a good definition', 'false: not a definition', 'Jul 4']) assert.ok(t.includes(squash(s0)), `new-year shows "${s0}"`);
   assert.doesNotMatch(t, /Jan 1/, 'the calendar has flipped away from January');
@@ -240,7 +275,7 @@ test('New Year: the first definition works both ways, the second fails, and the 
   await ctx.close();
 });
 
-test('sorting definitions: the four cards in order, a real drag then taps, 4 of 4 right, and two counterexamples', async () => {
+test('sorting definitions: the four cards in order, a real drag then taps, 4 of 4 right, then two counterexamples', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'test-defs'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -262,8 +297,11 @@ test('sorting definitions: the four cards in order, a real drag then taps, 4 of 
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(1800);
+  assert.ok((await hudText(page)).includes('4 of 4 right'));
+  await goTo(page, await idx(page, 'counter'));
+  await settle(page);
+  await page.waitForTimeout(600);
   const t = await hudText(page);
-  assert.ok(t.includes('4 of 4 right'));
   assert.ok(t.includes('a spotted dog: also black and white fur') && t.includes('a violin: also four strings'));
   await ctx.close();
 });
@@ -288,9 +326,14 @@ test('the violin has exactly four strings', async () => {
 
 test('birthday: the two sentences, the wrong pick "same" is corrected, and the two diagrams nest the opposite ways', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'gift'));
+  await settle(page);
+  assert.ok(!squash(await page.evaluate(() => document.body.innerText)).includes(squash('Only if')), 'the "if" sentence comes alone first');
   await guess(page, 'birthday', 'same');
-  assert.match(await text(page, '#caption'), /They differ\. “If birthday, presents” puts birthday inside presents\./);
-  await page.waitForTimeout(2500);
+  assert.match(await text(page, '#caption'), /They differ\. The first allows presents on other days too\./);
+  await goTo(page, await idx(page, 'holiday-gift'));
+  await settle(page);
+  await page.waitForTimeout(1500);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('If it’s your birthday, then you get presents.')) && t.includes(squash('Only if it’s your birthday do you get presents.')));
   assert.ok(t.includes('holiday'), 'a holiday gift lands in the presents ring');
@@ -305,6 +348,10 @@ test('birthday: the two sentences, the wrong pick "same" is corrected, and the t
 test('iff: the letters a and b end as a double arrow and the duck definition is written as an iff', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'iff'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('a if and only if b.')), 'the long form has its own step');
+  await goTo(page, await idx(page, 'duck-iff'));
   await settle(page);
   await page.waitForTimeout(800);
   const t = squash(await page.evaluate(() => document.body.innerText));
@@ -332,8 +379,10 @@ test('the confession: the goose ends inside the duck circle, and the three words
   });
   assert.ok(r.g[0] > r.c[0] && r.g[0] < r.c[0] + r.c[2] && r.g[1] > r.c[1] && r.g[1] < r.c[1] + r.c[3], `goose label ${r.g} inside circle ${r.c}`);
   const cap = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn);
-  assert.match(cap, /I have to confess/);
-  assert.match(cap, /A defined word means its definition\./);
+  assert.match(cap, /^I have to confess/);
+  const all = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide.learn || ''));
+  assert.equal(all.filter((l) => /I have to confess/.test(l)).length, 1, 'the confession happens once');
+  assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'exactly').guide.learn), /A defined word means its definition, no more and no less/);
   await ctx.close();
 });
 
@@ -356,6 +405,21 @@ test('your turn: the tempting wrong answer (they must let him in) gets its own e
   }
 });
 
+test('your turn: the lodge and its rule come first; Kermit and the question come next, with a direction that names the boxes', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'lodge'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes(squash('Someone becomes a member only if they are crazy about chocolate.')) && t.includes(squash('Lodge of the Chocolate Moose')));
+  assert.ok(!t.includes('Kermit'), 'Kermit waits for the question');
+  await goTo(page, await idx(page, 'your-turn'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  assert.ok((await hudText(page)).includes('Kermit'));
+  assert.match(await text(page, '#caption'), /^Your turn\..*Tap a box below, then the arrow at right/);
+  await ctx.close();
+});
+
 test('your turn: the right answer gets a green check and a different explanation', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'your-turn', 'may-refuse');
@@ -373,7 +437,7 @@ test('locked guess beats ignore a tap on the next zone (teaching mode keeps the 
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
-  assert.match(await text(page, '#direction'), /Sort/);
+  assert.match(await text(page, '#direction'), /Drag each card onto a bin/);
   await ctx.close();
 });
 
@@ -390,6 +454,31 @@ test('the teaser: a trial board and two suspects, and the next lesson is named i
   await settle(learn.page);
   assert.doesNotMatch(await learn.page.evaluate(() => document.body.innerText), /Valid and Invalid Deductions/);
   await learn.ctx.close();
+  await ctx.close();
+});
+
+test('takeaway: the step before the teaser lists what to keep', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.length - 2, 'the takeaway comes just before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  assert.match(await text(page, '#caption'), /^What to keep/);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  for (const s0 of ['mean exactly the same thing', 'its converse is true too', '“a only if b” means a → b', '“a if b” means b → a', '“a iff b”', 'a ↔ b', 'Definitions are written this way']) assert.ok(t.includes(squash(s0)), `the takeaway says "${s0}"`);
+  for (const k of ['1', '2', '3', '4']) assert.ok((await hudText(page)).includes(k), `row ${k} is numbered`);
+  await ctx.close();
+});
+
+test('first-timer directions: every guess step names the boxes or cards, and new words are defined where they first appear', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  for (const id of ['flip-guess', 'birthday', 'your-turn']) assert.match(g[id].learn, /Tap a box below, then the arrow at right \(check\)\./, id);
+  assert.match(g['test-defs'].learn, /Drag each card onto a bin below, then the arrow at right \(check\)\./);
+  for (const [id, re] of [['definition', /\*definition\* says exactly what a word means/], ['definition', /\*Aquatic\* means/], ['duck-bird', /\*webbed feet\*: toes joined by skin/],
+    ['turn-around', /\*converse\*/], ['lodge', /\*lodge\* is a club/], ['teaser', /\*culprit\*, whoever did the crime/]]) assert.match(g[id].learn, re, id);
+  for (const b of Object.values(g)) for (const k of ['learn', 'teach']) assert.doesNotMatch(b[k] || '', /tap your answer|tap one\b|colour|grey|centre/i);
   await ctx.close();
 });
 
