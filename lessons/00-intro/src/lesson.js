@@ -164,10 +164,12 @@
     const legs = k.legs(p).map(([a, b]) => Line(a, b, { stroke: k.color, width: 1.6, opacity: 0.5, z: 20 }));
     const pm = name === 'E' ? pinMobs(p, `${name} ${fmt1(k.total(p))}`, k.color, 0, -34) : pinMobs(p, `${name} ${fmt1(k.total(p))}`, k.color);
     const r = row(L, n, sumTex(k.parts(p), k.total(p), L, name), k.color);
-    dyn(legs, pm, r);
+    const parts = k.parts(p);
+    const nums = k.legs(p).map(([a, b], i) => Text(fmt1(parts[i]), { at: mid(a, b), dy: -9, size: 13, color: k.color, z: 31 }));
+    dyn(legs, pm, r, nums);
     S.pinMobs.push(...pm);
-    S.temp.push(...legs, r);
-    return [...legs, ...pm, r];
+    S.temp.push(...legs, r, ...nums);
+    return [...legs, ...nums, ...pm, r];
   }
   async function showKnown(ctx, kind, n, first) {
     const L = panelFor(ctx, kind);
@@ -248,7 +250,7 @@
 
   // The heat map for a whole-island measurement, with the score line style.
   const spotHeat = () => new HeatMob(heatSpot(), { dark: '#0b3a32', vivid: K.spot, z: 2, alpha: 0.92 });
-  const surfHeat = () => new HeatMob(heatSurf(), { dark: '#9a6a28', vivid: K.surf, z: 2, alpha: 0.5, lo: 10.39, hi: 10.39 });
+  const surfHeat = () => new HeatMob(heatSurf(), { dark: '#9a6a28', vivid: K.surf, z: 2, alpha: 0.5, lo: 9.4, hi: 11.4 }); // the same kind of scale as the spotter's map, so a difference would show
 
   // ---------------------------------------------------------------- the beats
   const beats = [];
@@ -257,10 +259,10 @@
 
   // ================================================================== Euclid's book
   beat('euclid', {
-    learn: 'About 2,300 years ago, a teacher named Euclid wrote a math book, the *Elements*. It opens by building a triangle with three equal sides.',
+    learn: 'About 2,300 years ago, Euclid wrote the *Elements*, a famous book of *geometry*: the math of shapes and their drawings, called *figures*.',
     teach: 'Euclid’s book, the Elements.',
-    ask: 'What do you think the first thing in a famous geometry book might be?',
-    answer: 'A construction: building a triangle whose three sides are equal, with only two simple tools.',
+    ask: 'What is geometry, and what is a figure?',
+    answer: 'Geometry is the math of shapes, and a figure is a drawing of one.',
   }, async (ctx) => {
     for (const k of Object.keys(S)) delete S[k];
     S.dyn = [];
@@ -273,9 +275,19 @@
     await ctx.play(Write(S.bookT, { runTime: 0.9 }));
   });
 
+  beat('first-job', {
+    learn: 'Its very first job is to build a triangle with three equal sides, using only two simple tools.',
+    teach: 'The book’s first job: a triangle.',
+    ask: 'What do you think the first thing in a famous geometry book might be?',
+    answer: 'A construction: building a triangle whose three sides are equal, with only two simple tools.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.book, { scale: 1.08, runTime: 0.9 }));
+  });
+
   // ================================================================== the two tools
   beat('tools', {
-    learn: 'He allows only two tools: a *straightedge*, a ruler with no marks, for straight lines, and a *compass*, for drawing circles.',
+    learn: 'He uses just two tools: a *straightedge*, a ruler with no marks (it draws lines but cannot measure), and a drawing *compass*, for circles.',
     teach: 'Straightedge and compass.',
     ask: 'Why might Euclid leave the marks off the ruler?',
     answer: 'The straightedge only draws straight lines; it cannot measure. Every length has to come from the drawing itself, which the compass copies.',
@@ -295,8 +307,8 @@
   beat('segment', {
     learn: 'The straightedge draws a straight piece of line: a *segment*. Its two ends are *points*, exact spots, named with capital letters: $A$ and $B$.',
     teach: 'Segment AB.',
-    ask: 'What are the two ends of a segment called, and how do we name them?',
-    answer: 'Points. Points are named with capital letters, so this segment is segment AB.',
+    ask: 'What are the two ends of a segment called, and how do we name each one?',
+    answer: 'Points. Points are named with capital letters: A and B.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(FadeOut([...S.comp.mobs, ...S.toolT], { runTime: 0.5 }));
@@ -306,6 +318,16 @@
     await ctx.play(Create(S.ab, { runTime: 1.3 }));
     await ctx.play(FadeOut(S.edge, { runTime: 0.5 }));
     await ctx.play(LaggedStart([Write(S.pA), Write(S.pB)], { lagRatio: 0.4 }));
+  });
+
+  beat('segment-name', {
+    learn: 'We name a segment by its two ends, so this one is segment $AB$.',
+    teach: 'Segment AB.',
+    ask: 'How do we name a segment?',
+    answer: 'By its two end points: this segment is AB.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.ab, { scale: 1.06, runTime: 0.9 }));
   });
 
   // ================================================================== the first circle
@@ -329,10 +351,32 @@
     await ctx.play(FadeOut(comp.mobs, { runTime: 0.5 }));
   });
 
+  // ================================================================== the compass moves to B
+  beat('second-circle', {
+    learn: 'Now the metal tip moves to $B$ and the pencil to $A$. The opening is the same, so this circle will be the same size.',
+    teach: 'The compass moves to B, same opening.',
+    ask: 'The compass moves to B with the same opening. How big will its circle be?',
+    answer: 'The same size as the first circle: the opening has not changed, so it is again the length of AB.',
+  }, async (ctx) => {
+    ctx.say();
+    const comp = compass(EU.A, EU.B);
+    S.comp2 = comp;
+    await ctx.play(FadeIn(comp.mobs, { runTime: 0.6 }));
+    await ctx.play(new Anim({ runTime: 1.6, rateFunc: E.rate.smooth }, {
+      update: (a) => comp.set(lerp2(EU.A, EU.B, a), lerp2(EU.B, EU.A, a)),
+      finish: () => comp.set(EU.B, EU.A),
+    }));
+    const n = ctx.narrow ? 13 : 16;
+    const tags = [Text('metal tip', { at: EU.B, dx: 10, dy: 20, size: n, color: K.tool, z: 38 }), Text('pencil', { at: EU.A, dx: -10, dy: 20, size: n, color: K.tool, z: 38 })];
+    await ctx.play(FadeIn(tags, { runTime: 0.5 }));
+    await ctx.wait(0.4);
+    await ctx.play(FadeOut(tags, { runTime: 0.4 }));
+  });
+
   // ================================================================== guess: where will the circles cross?
   beat('where-circles', {
-    learn: 'Next, the same compass swings around $B$. Where will its circle cross this one, above $AB$? Tap that spot on the screen.',
-    teach: 'Tap where the two circles will cross.',
+    learn: 'Where will the new circle cross the first one, above segment $AB$? Tap that spot on the screen, then press the arrow marked check.',
+    teach: 'Tap the crossing, then press check.',
     ask: 'The compass is about to swing around B with the same opening. Where will its circle cross the first one, above AB?',
     answer: 'At C, exactly as far from A as from B, and that far is also the length of AB. Joining C to A and to B finishes the triangle.',
   }, async (ctx) => {
@@ -341,9 +385,9 @@
     const g = await ctx.ask(w, { default: [2.5, 3.2] });
     dyn(w.mobs);
     const ok = I.dist(g, EU.C) <= 0.7;
-    ctx.say('The circles cross at a new point, $C$. The straightedge joins $C$ to $A$ and to $B$, and the triangle is done.', 'The circles meet at C.');
-    const comp = compass(EU.B, EU.A);
-    await ctx.play(FadeIn(comp.mobs, { runTime: 0.5 }));
+    if (ok) ctx.say('The circles cross at $C$, right where your yellow dot was. The straightedge joins $C$ to $A$ and $B$.', 'The circles meet at C, at your dot.');
+    else ctx.say('The circles cross at $C$, not at your yellow dot. The straightedge joins $C$ to $A$ and $B$.', 'The circles meet at C, not at your dot.');
+    const comp = S.comp2;
     const sw = swing(EU.B, 4, 180, comp);
     S.circB = sw.arc;
     await ctx.play(sw.anim);
@@ -355,7 +399,7 @@
     dyn(S.cDot);
     await ctx.play(FadeIn(S.cDot, { runTime: 0.5 }), Write(S.pC));
     const extra = [];
-    if (ok) { const m = W.mark(g, true, { dx: 22, dy: -22, mobOpts: { z: 53 } }); dyn(m); extra.push(FadeIn(m, { runTime: 0.5 })); }
+    { const m = W.mark(g, ok, { dx: 22, dy: -22, mobOpts: { z: 53 } }); dyn(m); extra.push(FadeIn(m, { runTime: 0.5 })); }
     await ctx.play(LaggedStart([Create(S.ca, { runTime: 0.9 }), Create(S.cb, { runTime: 0.9 }), ...extra], { lagRatio: 0.4 }));
   });
 
@@ -429,13 +473,23 @@
 
   // ================================================================== the spotter
   beat('spotter', {
-    learn: 'One sailor wants to be rescued. He will watch for ships from a corner, a different corner each day. We will call him the *spotter*.',
-    teach: 'The spotter: a new corner each day.',
-    ask: 'Why does the spotter visit every corner, not just one?',
-    answer: 'He does not know which corner is best for seeing ships, so he takes turns: a different corner each day.',
+    learn: 'One sailor hopes a ship will rescue him. We call him the *spotter*.',
+    teach: 'The spotter.',
+    ask: 'What does the spotter hope for?',
+    answer: 'That a ship will pass and rescue him.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(FadeOut(S.sailor2, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.spot, { scale: 1.15, runTime: 0.6 }));
+  });
+
+  beat('spotter-corners', {
+    learn: 'He does not know which corner is the best lookout, so he spends a day at each.',
+    teach: 'He visits each corner, a day each.',
+    ask: 'Why does the spotter visit every corner, not just one?',
+    answer: 'He does not know which corner is best for seeing ships, so he takes turns: a day at each corner.',
+  }, async (ctx) => {
+    ctx.say();
     for (const c of [I.A, I.B, I.C]) {
       await ctx.play(Transform(S.spot, c === I.C ? { at: c, dx: 40 } : { at: c, dx: 0 }, { runTime: 1.1 }));
       await ctx.play(Indicate(S.spot, { scale: 1.15, runTime: 0.5 }));
@@ -444,10 +498,10 @@
 
   // ================================================================== the spotter's paths
   beat('spotter-paths', {
-    learn: 'He will build one house and cut a path from it to each corner. Cutting is hard work, so he wants the three paths as short as possible in all.',
+    learn: 'He will build one house and cut a path to each corner. He wants the three paths to add up to as little as possible.',
     teach: 'His house needs a path to each corner.',
     ask: 'What does the spotter want to keep as small as possible?',
-    answer: 'The total length of his three paths, from the house to the three corners.',
+    answer: 'The total length of his three paths, from the house to the three corners. Cutting through the plants is hard work, so less path is better.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(FadeOut(S.spot, { runTime: 0.5 }));
@@ -461,8 +515,8 @@
 
   // ================================================================== guess: the spotter's best spot
   beat('spotter-guess', {
-    learn: 'Where should he build, so his three paths add up to as little as possible? Tap a spot on the island.',
-    teach: 'Tap the island at the spotter’s best spot.',
+    learn: 'Where should he build, so his three paths add up to as little as possible? Tap a spot on the island, then press check.',
+    teach: 'Tap his best spot, then press check.',
     ask: 'Where on the island should the spotter build, to cut as little path as possible?',
     answer: 'Guesses vary: many say the middle. The next steps measure it.',
   }, async (ctx) => {
@@ -523,15 +577,17 @@
 
   // ================================================================== reveal: the least path
   beat('spotter-reveal', {
-    learn: 'The least path, about 20.8 km, is near the center, the spot just as far from every corner.',
-    teach: 'The least path: near the center.',
+    learn: 'The smallest total, about 20.8 km, is at the center, the spot equally far from all three corners.',
+    teach: 'The least path: at the center.',
     ask: 'Where on the island do you think the total is smallest? Where is it largest?',
-    answer: 'The total is smallest near the center, about 20.8 km, and grows toward the corners. The learner’s own guess is shown next to the lowest measured spot.',
+    answer: 'The total is smallest at the center, about 20.8 km, and grows toward the corners. The learner’s own guess is shown next to the lowest measured spot.',
   }, async (ctx) => {
     const L = panelFor(ctx, 'spotter');
     const low = I.lowest(heatSpot());
     const you = I.spotterTotal(S.spotGuess);
-    ctx.say(`The least path, about ${fmt1(low.v)} km, is near the center, the spot just as far from every corner. Your guess needs ${fmt1(you)} km.`, 'The least path: near the center.');
+    const gap = you - low.v;
+    const verdict = gap < 0.3 ? 'very close' : `${fmt1(gap)} km more`;
+    ctx.say(`The smallest total, about ${fmt1(low.v)} km, is at the center, the spot equally far from all three corners. Your guess: ${fmt1(you)} km, ${verdict}.`, 'The least path: at the center.');
     const dots = [
       new Dot(S.spotGuess, { r: 7, style: { fill: K.guess, stroke: '#000000', width: 1 }, z: 50 }),
       new Dot(low.p, { r: 7, style: { fill: K.truth, stroke: '#000000', width: 1 }, z: 51 }),
@@ -549,10 +605,10 @@
 
   // ================================================================== why near the center
   beat('spotter-why', {
-    learn: 'Why there? Near the center the three paths are about equal. Move toward a corner: that path shrinks, but the other two grow by more.',
+    learn: 'Why there? Move toward a corner: that path shrinks, but the other two paths together grow by more, so the total grows.',
     teach: 'Off center, the total grows.',
     ask: 'If the house moves toward one corner, what happens to each of the three paths?',
-    answer: 'The path to that corner gets shorter, but the paths to the other two corners get longer, by more in all: the total grows from 20.8 km to 21.5 km here.',
+    answer: 'The path to that corner gets shorter, but the paths to the other two corners get longer, together by more (here about 3.7 km more against 3.0 km less): the total grows from 20.8 km to 21.5 km here.',
   }, async (ctx) => {
     ctx.say();
     const L = panelFor(ctx, 'spotter');
@@ -584,24 +640,38 @@
     for (const s of [S.ab, S.cb, S.ca]) await ctx.play(Indicate(s, { scale: 1.06, runTime: 0.6 }));
   });
 
+  // ================================================================== the surfer's house
+  beat('surfer-house', {
+    learn: 'He builds his house at spot $D$, the same spot as before. From it he will cut a path to each beach.',
+    teach: 'The surfer’s house, at spot D.',
+    ask: 'Where does the surfer build his house?',
+    answer: 'At spot D, the same spot we measured for the spotter.',
+  }, async (ctx) => {
+    ctx.say();
+    await retire(ctx, [S.surfG]);
+    const D = I.D;
+    const house = new Glyph(GLYPH.house, { at: D, size: 34, dy: -20, style: { stroke: K.surf, width: 2.2 }, z: 44 });
+    const hdot = new Dot(D, { r: 5, style: { fill: K.surf, stroke: 'none' }, z: 45 });
+    const dl = vlabel('D', D, 16, 16);
+    S.house = [house, hdot, dl];
+    dyn(house, hdot, dl);
+    await ctx.play(FadeIn([house, hdot], { runTime: 0.6 }), Write(dl, { runTime: 0.6 }));
+  });
+
   // ================================================================== the shortest path to a beach
   beat('surfer-paths', {
-    learn: 'He wants a path from his house to each beach. Watch one path to beach $AB$ slide along it: it is shortest when it goes straight across.',
+    learn: 'Watch the end of one path slide along beach $AB$. The path is shortest when it heads straight at the beach.',
     teach: 'The shortest way to a beach.',
     ask: 'A path runs from the house to beach AB. Where on the beach should it end to be as short as possible?',
     answer: 'Straight across from the house: here 2.8 km. Ending farther along the beach, either way, makes it longer.',
   }, async (ctx) => {
     ctx.say();
-    await retire(ctx, [S.surfG]);
     const D = I.D, foot = I.perpFoot(D, 'AB');
-    const house = new Glyph(GLYPH.house, { at: D, size: 34, dy: -20, style: { stroke: K.surf, width: 2.2 }, z: 44 });
-    const hdot = new Dot(D, { r: 5, style: { fill: K.surf, stroke: 'none' }, z: 45 });
     const end0 = [7, 0];
     const path = Line(D, end0, { stroke: K.surf, width: 3, z: 25 });
     const len = Text(fmt1(I.dist(D, end0)), { at: mid(D, end0), dx: -18, dy: -8, size: 16, color: K.surf, z: 31 });
-    S.house = [house, hdot]; S.path0 = path; S.len0 = len;
-    dyn(house, hdot, path, len);
-    await ctx.play(FadeIn([house, hdot], { runTime: 0.6 }));
+    S.path0 = path; S.len0 = len;
+    dyn(path, len);
     await ctx.play(Create(path, { runTime: 0.8 }), FadeIn(len, { runTime: 0.8 }));
     const slide = (a, b, runTime) => new Anim({ runTime, rateFunc: E.rate.smooth }, {
       update: (t) => { const e = lerp2(a, b, t); path.pts = [D, e]; len.at = mid(D, e); len.setContent(fmt1(I.dist(D, e))); path.scene && path.scene.requestRender(); },
@@ -611,21 +681,34 @@
     await ctx.play(slide([1, 0], foot, 1.2));
   });
 
+  // ================================================================== the right angle
+  beat('right-angle', {
+    learn: 'Where the path meets the beach it makes a square corner, like the corner of a page. That is a *right angle*, marked by the small square.',
+    teach: 'The small square marks a right angle.',
+    ask: 'What is a right angle?',
+    answer: 'A square corner, like the corner of a page.',
+  }, async (ctx) => {
+    ctx.say();
+    const foot = I.perpFoot(I.D, 'AB');
+    const mk = Poly(rightMark(foot, 'AB', I.D, 0.5), { stroke: K.text, width: 1.6, z: 26 });
+    S.mark0 = mk;
+    dyn(mk);
+    await ctx.play(Create(mk, { runTime: 0.6 }));
+    await ctx.play(Indicate(mk, { scale: 1.6, runTime: 0.8 }));
+  });
+
   // ================================================================== the name: perpendicular
   beat('perpendicular', {
-    learn: 'Straight across, it meets the beach in a square corner, a *right angle* (the small square). Such a path is *perpendicular* to the beach.',
+    learn: 'A path that meets a beach at a right angle is *perpendicular* to the beach. Straight across is always the shortest way.',
     teach: 'Perpendicular: it meets at a right angle.',
     ask: 'What does it mean for a path to be perpendicular to a beach?',
     answer: 'It meets the beach at a right angle, a square corner like the corner of a page. It is also the shortest way from the house to that beach.',
   }, async (ctx) => {
     ctx.say();
-    const foot = I.perpFoot(I.D, 'AB');
-    const mk = Poly(rightMark(foot, 'AB', I.D, 0.5), { stroke: K.text, width: 1.6, z: 26 });
+    const mk = S.mark0;
     S.perp = Text('perpendicular', { at: [I.D[0] + 0.3, 1.3], align: 'left', size: ctx.narrow ? 15 : 22, color: K.text, z: 30 });
-    S.mark0 = mk;
-    dyn(mk, S.perp);
-    await ctx.play(Create(mk, { runTime: 0.6 }));
-    await ctx.play(Indicate(mk, { scale: 1.6, runTime: 0.8 }));
+    dyn(S.perp);
+    await ctx.play(Indicate(mk, { scale: 1.4, runTime: 0.6 }));
     await ctx.play(Write(S.perp));
   });
 
@@ -651,10 +734,10 @@
 
   // ================================================================== guess: the surfer's best spot
   beat('surfer-guess', {
-    learn: 'Where is the surfer’s best spot, the one whose three paths add up to the least? Tap a spot on the island.',
-    teach: 'Tap the island at the surfer’s best spot.',
+    learn: 'Where is the surfer’s best spot, the one whose three paths add up to the least? Tap a spot on the island, then press check.',
+    teach: 'Tap his best spot, then press check.',
     ask: 'Where should the surfer build, to cut as little path as possible?',
-    answer: 'Any spot gives the same total. Guesses are all right, which is the surprise of the next steps.',
+    answer: 'Every spot we measure gives the same total, so no guess is better than another. That is the surprise of the next steps.',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.6);
@@ -681,7 +764,7 @@
     learn: 'Now try your own spots for the surfer. Drag the house; when you let go, a pin marks that spot with its total. Drop three pins.',
     teach: 'Drag the house; let go to drop a pin.',
     ask: 'Before you drag: do you expect the total to change from spot to spot?',
-    answer: 'It never changes: every pin reads 10.4 km, though the three distances trade off against each other.',
+    answer: 'In everything we measure it does not change: every pin reads 10.4 km, though the three distances trade off against each other.',
   }, async (ctx) => {
     // the surfer's guess stays on the stage as a quiet yellow dot
     await measureBeat(ctx, 'surfer');
@@ -689,10 +772,10 @@
 
   // ================================================================== I have to confess
   beat('confess', {
-    learn: 'I have to confess: I asked for the surfer’s best spot, but there isn’t one. The map is one flat color: every spot needs 10.4 km.',
-    teach: 'Every spot, measured: 10.4 km.',
+    learn: 'I have to confess: I asked for the surfer’s best spot, but every spot we measured needs 10.4 km. The map is one color.',
+    teach: 'Every measured spot: 10.4 km.',
     ask: 'What do you notice about the totals on all the pins, and on the map?',
-    answer: 'They all read 10.4 km. The total is the same at every spot we measure, so the surfer has no best place to build.',
+    answer: 'They all read 10.4 km. The total is the same at every spot we measured, so we found no best place for the surfer.',
   }, async (ctx) => {
     const L = panelFor(ctx, 'surfer');
     ctx.say();
@@ -700,22 +783,21 @@
     const you = I.surferTotal(S.surfGuess);
     const yd = new Dot(S.surfGuess, { r: 7, style: { fill: K.guess, stroke: '#000000', width: 1 }, z: 50 });
     const yt = Text('you', { at: S.surfGuess, dx: -18, dy: 16, size: 15, color: K.guess, z: 52 });
-    const ok = W.mark(S.surfGuess, true, { dx: 24, dy: -22, mobOpts: { z: 53 } });
     const every = fmt1(I.surferTotal(I.center));
-    const score = scoreRows(L, [[`you: ${fmt1(you)} km · every spot: ${every} km`]], [[`you: ${fmt1(you)} km`], [`every spot: ${every} km`]]);
-    S.score = score; S.youMobs = [yd, yt, ok];
-    dyn(S.heat, yd, yt, ok, score);
+    const score = scoreRows(L, [[`you: ${fmt1(you)} km · measured: all ${every} km`]], [[`you: ${fmt1(you)} km`], [`measured: all ${every} km`]]);
+    S.score = score; S.youMobs = [yd, yt];
+    dyn(S.heat, yd, yt, score);
     await retire(ctx, S.temp);
     await ctx.play(SweepIn(S.heat, { runTime: 2 }));
-    await ctx.play(LaggedStart([FadeIn(yd, { runTime: 0.5 }), FadeIn(yt, { runTime: 0.5 }), FadeIn(ok, { runTime: 0.5 }), FadeIn(score, { runTime: 0.6 })], { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart([FadeIn(yd, { runTime: 0.5 }), FadeIn(yt, { runTime: 0.5 }), FadeIn(score, { runTime: 0.6 })], { lagRatio: 0.4 }));
   });
 
   // ================================================================== how the paths trade off
   beat('trade', {
-    learn: 'How can every total match? Watch the house move. When one path grows, the other two shrink by just as much in all.',
+    learn: 'How can the totals match? Watch the house move: whatever some paths gain, the others lose, and the total stays 10.4 km.',
     teach: 'One path grows, the others shrink.',
     ask: 'As the house moves, what happens to the three paths, and to their total?',
-    answer: 'The three lengths change, but whatever one path gains, the other two lose together, so the total stays 10.4 km. Seeing this is not yet knowing why.',
+    answer: 'The three lengths change, but whatever some paths gain, the others lose, so the total stays 10.4 km. Seeing this is not yet knowing why.',
   }, async (ctx) => {
     ctx.say();
     const L = panelFor(ctx, 'surfer');
@@ -733,7 +815,7 @@
 
   // ================================================================== measuring is not proving
   beat('not-proof', {
-    learn: 'But we measured only some spots. Between any two lie more, without end: the island has *infinitely many* spots. Is this one 10.4 too?',
+    learn: 'We measured only some spots. Between any two there are always more: *infinitely many*. Is the spot marked ? also 10.4 km?',
     teach: 'Measured spots vs. all spots.',
     ask: 'We measured thousands of spots. Does that prove the total is 10.4 everywhere?',
     answer: 'No. Measuring only suggests; it cannot cover infinitely many spots, and it is only accurate to a tenth of a kilometer. To be sure we need reasoning, which Chapter 1 begins.',
@@ -756,7 +838,7 @@
 
   // ================================================================== reasoning
   beat('reasoning', {
-    learn: 'Measuring can only suggest. To be sure about every spot at once, we need *reasoning*: showing, step by step, why it must be true.',
+    learn: 'Measuring can only suggest. To be sure of every spot at once, we need *reasoning*: steps that show why it must be true.',
     teach: 'Measuring suggests; reasoning makes sure.',
     ask: 'What is the difference between measuring and reasoning?',
     answer: 'Measuring checks some spots and suggests a pattern. Reasoning explains why the pattern must hold, so it covers every spot at once.',
@@ -769,12 +851,22 @@
     await ctx.play(LaggedStart(rows.map((m) => Write(m, { runTime: 0.8 })), { lagRatio: 0.6 }));
   });
 
+  beat('reasoning-seen', {
+    learn: 'You have already seen reasoning once: the steps that showed the triangle’s three sides are equal.',
+    teach: 'Reasoning, seen earlier.',
+    ask: 'Where in this lesson did we already use reasoning, not measuring?',
+    answer: 'When we showed that C is on both circles, so CA and CB each equal AB. No ruler was needed, and it works for any size of triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate([S.ab, S.ca, S.cb], { scale: 1.04, runTime: 1 }));
+  });
+
   // ================================================================== your turn
   beat('your-turn', {
-    learn: 'Your turn. Where is the spotter’s *worst* spot, where his three paths add up to the most? Tap a spot on the island.',
-    teach: 'Tap the island at the spotter’s worst spot.',
+    learn: 'Your turn. Where is the spotter’s *worst* spot, where his three paths add up to the most? Tap a spot on the island, then press check.',
+    teach: 'Tap his worst spot, then press check.',
     ask: 'Back to the spotter. Where is the worst place to build?',
-    answer: 'At a corner: 24 km. Many pick the middle of a beach, but the total there is only 22.4 km. At a corner one path is zero, yet the other two are a full 12 km each. (For the surfer there is no worst spot either: still 10.4 km.)',
+    answer: 'At a corner: 24 km. Many pick the middle of a beach, but the total there is only 6 + 6 + 10.4 = 22.4 km. At a corner one path is zero, yet the other two are a full 12 km each. (For the surfer we found no worst spot either: still 10.4 km.)',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.7);
@@ -788,10 +880,10 @@
     const ctr = near(g, I.center, 2);
     const you = I.spotterTotal(g);
     let learn;
-    if (corner) learn = 'Right: a corner. One path is zero, but the other two are a full 12 km each, so 24 km. A beach’s middle is only 22.4 km.';
-    else if (midSide) learn = `You picked a beach’s middle: ${fmt1(you)} km. A corner is worse: one path is zero, but the other two are 12 km each, 24 km.`;
-    else if (ctr) learn = 'That is actually the best spot, 20.8 km. The worst are the corners, 24 km. A beach’s middle is 22.4 km.';
-    else learn = 'Not quite. The worst are the corners: one path is zero, but two are 12 km each, 24 km. A beach’s middle is only 22.4 km.';
+    if (corner) learn = 'Right: a corner. The house stands on one corner, so that path is zero, but the other two are 12 km each: 24 km.';
+    else if (midSide) learn = `You picked near a beach’s middle: ${fmt1(you)} km. At a corner the house stands on it, so that path is zero, but the other two are 12 km each: 24 km.`;
+    else if (ctr) learn = 'That is actually the best spot, 20.8 km. The worst are the corners: one path is zero, but the other two are 12 km each, 24 km.';
+    else learn = 'Not quite. At a corner the house stands on it, so that path is zero, but the other two are 12 km each: 24 km.';
     ctx.say(learn, 'Worst places: the three corners.');
     S.heat = spotHeat();
     const corners = [I.A, I.B, I.C];
@@ -800,8 +892,8 @@
     const yd = new Dot(g, { r: 7, style: { fill: K.guess, stroke: '#000000', width: 1 }, z: 50 });
     const yt = Text('you', { at: g, dx: -16, dy: -16, size: 15, color: K.guess, z: 52 });
     const verdict = W.mark(g, !!corner, { dx: 24, dy: -24, mobOpts: { z: 53 } });
-    const score = scoreRows(L, [[`you: ${fmt1(you)} km · worst: 24 km`], ['surfer: no worst spot, every spot 10.4 km', K.surf]],
-      [[`you: ${fmt1(you)} km`], ['worst: 24 km'], ['surfer: every spot 10.4 km', K.surf]]);
+    const score = scoreRows(L, [[`you: ${fmt1(you)} km · worst: 24 km`], ['surfer: every measured spot 10.4 km', K.surf]],
+      [[`you: ${fmt1(you)} km`], ['worst: 24 km'], ['surfer: all measured 10.4 km', K.surf]]);
     S.dyn = S.dyn.filter((m) => !w.mobs.includes(m));
     dyn(S.heat, cd, ct, yd, yt, verdict, score, w.mobs);
     S.heat.style.opacity = 1;
@@ -815,7 +907,7 @@
     learn: 'Four things to keep. Measuring showed us patterns, but only reasoning can show that a pattern holds at every spot.',
     teach: 'What to keep.',
     ask: 'What are the four things to remember from this lesson?',
-    answer: 'A compass and straightedge build an equilateral triangle. The spotter’s least path is near the center, his most at the corners. Every spot we measured gave the surfer 10.4 km. Measuring suggests; only reasoning makes sure.',
+    answer: 'A compass and straightedge build an equilateral triangle. The spotter’s least path is near the center, his largest total at the corners. Every spot we measured gave the surfer 10.4 km. Measuring suggests; only reasoning makes sure.',
   }, async (ctx) => {
     ctx.say();
     await clearDyn(ctx, 0.7);
@@ -825,7 +917,7 @@
     const gap = (n ? 84 : 58) * ui, top = Math.max(i.top + 18 * ui, (i.top + ctx.size.h - i.bottom) / 2 - gap * 1.5);
     const items = [
       'A compass and a straightedge build an equilateral triangle: three equal sides.',
-      'The spotter’s least path is near the center; his most is at the corners.',
+      'The spotter’s least path is near the center; his largest total is at the corners.',
       'Every spot we measured gave the surfer the same total, 10.4 km.',
       'Measuring suggests. Only reasoning makes sure.',
     ];

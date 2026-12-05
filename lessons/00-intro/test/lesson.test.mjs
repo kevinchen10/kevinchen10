@@ -68,7 +68,7 @@ const directionLines = (page) => page.evaluate(() => {
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.ok(beats.length >= 33, `only ${beats.length} beats`);
+  assert.ok(beats.length >= 40, `only ${beats.length} beats`);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
@@ -83,25 +83,28 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
 });
 
 // the first-timer order: each object is shown before it is named or asked about, and the lesson ends with a takeaway before the teaser
-const ORDER = ['quote', 'euclid', 'tools', 'segment', 'compass', 'where-circles', 'why-equal', 'equilateral', 'island', 'shipwreck',
-  'spotter', 'spotter-paths', 'spotter-guess', 'spot-d', 'spot-e', 'spotter-measure', 'spotter-map', 'spotter-reveal', 'spotter-why',
-  'surfer', 'surfer-paths', 'perpendicular', 'surfer-three', 'surfer-guess', 'surfer-d', 'surfer-measure', 'confess', 'trade',
-  'not-proof', 'reasoning', 'your-turn', 'takeaway', 'teaser'];
+const ORDER = ['quote', 'euclid', 'first-job', 'tools', 'segment', 'segment-name', 'compass', 'second-circle', 'where-circles', 'why-equal', 'equilateral', 'island', 'shipwreck',
+  'spotter', 'spotter-corners', 'spotter-paths', 'spotter-guess', 'spot-d', 'spot-e', 'spotter-measure', 'spotter-map', 'spotter-reveal', 'spotter-why',
+  'surfer', 'surfer-house', 'surfer-paths', 'right-angle', 'perpendicular', 'surfer-three', 'surfer-guess', 'surfer-d', 'surfer-measure', 'confess', 'trade',
+  'not-proof', 'reasoning', 'reasoning-seen', 'your-turn', 'takeaway', 'teaser'];
 
 test('the beats come in the first-timer order: tools before the segment, the circle before the guess, names after the pictures', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.equal(ids.length, 33);
+  assert.equal(ids.length, 40);
   assert.deepEqual(ids, ORDER);
   // each new word is in italics in the caption of the beat that first shows it
   const learn = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn])));
   for (const [id, word] of [['tools', 'straightedge'], ['tools', 'compass'], ['segment', 'segment'], ['segment', 'points'], ['equilateral', 'equilateral'],
-    ['spotter', 'spotter'], ['perpendicular', 'right angle'], ['perpendicular', 'perpendicular'], ['surfer', 'surfer'], ['not-proof', 'infinitely many'], ['reasoning', 'reasoning']]) {
+    ['spotter', 'spotter'], ['right-angle', 'right angle'], ['perpendicular', 'perpendicular'], ['euclid', 'geometry'], ['euclid', 'figures'], ['surfer', 'surfer'], ['not-proof', 'infinitely many'], ['reasoning', 'reasoning']]) {
     assert.ok(learn[id].includes(`*${word}*`), `${id} defines *${word}*`);
   }
   // the confession takes back the earlier question about the surfer's best spot
   assert.match(learn['surfer-guess'], /best spot/);
   assert.match(learn.confess, /^I have to confess: I asked for the surfer’s best spot/);
+  assert.match(learn.confess, /every spot we measured/); // never claims more than was measured
+  // every tap question tells the learner to press check
+  for (const id of ['where-circles', 'spotter-guess', 'surfer-guess', 'your-turn']) assert.match(learn[id], /check/, id);
   // guess directions name what to tap
   for (const id of ['where-circles', 'spotter-guess', 'surfer-guess', 'your-turn']) assert.match(learn[id], /Tap (that spot on the screen|a spot on the island)/, id);
   await ctx.close();
@@ -246,7 +249,7 @@ test('locked guess beats ignore a tap on the next zone', async () => {
   await ctx.close();
 });
 
-test('the surfer guess is always right, and every pin reads 10.4 at the confession', async () => {
+test('the surfer guess gets no mark, and every measured pin reads 10.4 at the confession', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await idx(page, 'surfer-guess');
   await goTo(page, g);
@@ -265,7 +268,7 @@ test('the surfer guess is always right, and every pin reads 10.4 at the confessi
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.beatId === 'confess' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
   const labels = await page.evaluate(() => document.getElementById('labels').innerText);
-  assert.match(labels, /every spot: 10\.4 km/);
+  assert.match(labels, /measured: all 10\.4 km/);
   assert.match(labels, /you: 10\.4 km/);
   await ctx.close();
 });
@@ -291,12 +294,12 @@ async function tapThenGo(page, guessId, p, targetId) {
   await page.waitForTimeout(300);
 }
 
-test('the surfer confession shows its check mark above the heat map', async () => {
+test('the surfer confession puts no right or wrong mark on the guess', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await tapThenGo(page, 'surfer-guess', [2, 1], 'confess');
   const { heat, marks } = await worldOrder(page);
   assert.ok(heat >= 0, 'no heat map');
-  assert.ok(marks.length > 0 && marks.every((m) => m > heat), `check is under the heat map: heat ${heat}, marks ${marks}`);
+  assert.equal(marks.length, 0, `a right/wrong mark appeared on the surfer guess: ${marks}`);
   await ctx.close();
 });
 
@@ -443,4 +446,27 @@ test('your turn: the beach-middle caption fits three lines on a phone and two on
     assert.ok(lines <= max, `${lines} lines`);
     await ctx.close();
   }
+});
+
+test('where-circles: a wrong tap is told so and the yellow dot is explained; a right tap is told so', async () => {
+  for (const [p, re] of [[[0.5, 2.5], /not at your yellow dot/], [[2.3, 3.2], /right where your yellow dot was/]]) {
+    const { ctx, page } = await open(LAPTOP, '?mode=learn');
+    await goTo(page, await idx(page, 'where-circles'));
+    await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 8000 });
+    await tapWorld(page, p);
+    await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 15000 });
+    assert.match(await text(page, '#caption'), re);
+    await ctx.close();
+  }
+});
+
+test('spot D shows the length of each of its three paths on the paths', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'spot-d'));
+  await page.waitForFunction(() => document.body.dataset.beatId === 'spot-d' && document.body.dataset.mode === 'done', null, { timeout: 15000 });
+  await page.waitForTimeout(400);
+  const shown = await page.evaluate(() => document.getElementById('labels').innerText.replace(/\s+/g, ' '));
+  for (const n of ['4.4', '9.1', '8.0']) assert.ok(shown.includes(n), `path length ${n} is on screen: ${shown}`);
+  await ctx.close();
 });
