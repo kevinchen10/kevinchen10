@@ -3,7 +3,7 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 
 // the dog's picture: the world box the captions must not cover (the beats with the ruler and the dog)
 const HOOK = [[-0.9, -0.9], [12.9, 5.6]];
-const HOOK_BEATS = new Set(['mouth', 'how-wide', 'slide', 'coordinate', 'resolve']);
+const HOOK_BEATS = new Set(['mouth', 'lips', 'how-wide', 'slide', 'coordinate', 'difference', 'resolve']);
 
 // the explore beat: drag the ruler to three new places, and check the counter and the Continue lock after each
 const PLACES = [[[3, -0.45], [5, -0.45], 4, 7], [[5, -0.45], [1, -0.45], 8, 11], [[1, -0.45], [6, -0.45], 3, 6]];
