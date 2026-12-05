@@ -21,7 +21,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 const IDS = ['quote', 'duck', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
-  'new-year', 'holiday', 'test-defs', 'counter', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'letters', 'a-if-b', 'iff', 'iff-short', 'duck-iff',
+  'new-year', 'holiday', 'test-defs', 'counter', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'reword', 'letters', 'a-if-b', 'iff', 'iff-short', 'duck-iff',
   'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
@@ -340,8 +340,15 @@ test('birthday: the two sentences, the wrong pick "same" is corrected, and the t
   const circles = await page.evaluate(() => [...document.querySelectorAll('#stage path')].map((p) => { const b = p.getBoundingClientRect(); return { x: b.x + b.width / 2, w: b.width, h: b.height }; }).filter((b) => Math.abs(b.w - b.h) < 4 && b.w > 40));
   assert.ok(circles.length >= 4, 'four circles in two diagrams');
   const cols = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((p) => { const b = p.getBoundingClientRect(); return Math.abs(b.width - b.height) < 4 && b.width > 40 && /#f0ac5f|#5cd0b3/i.test(p.getAttribute('stroke') || ''); }).map((p) => p.getAttribute('stroke')));
-  assert.deepEqual(cols.slice(0, 2), ['#f0ac5f', '#5cd0b3'], 'first diagram: presents (gold) outside, birthday (teal) inside');
-  assert.deepEqual(cols.slice(2), ['#5cd0b3', '#f0ac5f'], 'second diagram: birthday outside, presents inside');
+  assert.deepEqual(cols.slice(0, 2), ['#5cd0b3', '#f0ac5f'], 'first diagram ("a if b"): presents (a, teal) outside, birthday (b, gold) inside');
+  assert.deepEqual(cols.slice(2), ['#f0ac5f', '#5cd0b3'], 'second diagram ("a only if b"): birthday outside, presents inside, as a inside b');
+  await goTo(page, await idx(page, 'reword'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('You get presents only if it’s your birthday.')), 'the "only if" sentence is reworded with presents first');
+  const lc = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
+  assert.deepEqual(lc.find((c) => c[0] === 'presents'), ['presents', rgb('teal')], 'presents is a (teal), as in the letter pictures');
+  assert.deepEqual(lc.find((c) => c[0] === 'birthday'), ['birthday', rgb('gold')], 'birthday is b (gold)');
   await ctx.close();
 });
 

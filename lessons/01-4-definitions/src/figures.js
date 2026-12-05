@@ -55,10 +55,11 @@
     crouch: 'O 42 50 9 M33 44 C30 32 54 32 56 46 M50 58 C68 60 76 78 70 92 L42 92 M42 92 L28 92 M44 76 L46 92 M40 62 L50 66',
     // a friend with a flat hand over the eyes, scanning the sky
     scan: 'O 46 18 9 M46 27 L46 62 M46 34 L64 30 L58 16 L50 14 M46 36 L34 54 M46 62 L38 96 M46 62 L56 96 M60 14 L62 8 M66 18 L72 14',
-    // a duck seen from the side, facing right: round body, small head, flat bill, webbed foot
-    duck: 'M16 58 C16 80 70 84 82 60 C86 52 80 48 72 50 C60 52 30 54 16 58 Z M16 58 L6 46 L24 54 O 74 34 11 M84 32 L98 37 L84 42 O 77 31 1.6 M70 44 L66 54 M44 82 L44 94 L30 96 M44 94 L40 97 M44 94 L50 97 M44 94 L58 96 L44 88',
-    // a goose: the same parts, but a long neck and a bigger body
-    goose: 'M10 66 C10 86 62 90 74 68 C78 60 72 56 64 58 C52 60 24 62 10 66 Z M10 66 L2 56 L16 62 M66 58 C80 52 80 36 74 22 O 72 14 8 M78 14 L92 17 L78 20 O 74 12 1.4 M42 88 L42 96 L30 98 M42 96 L38 99 M42 96 L48 99 M42 96 L56 98 L42 91',
+    // a duck seen from the side, facing right: round body, small head, a flat rounded bill, and a webbed foot
+    // (three toes fanned from the ankle, their tips joined by a scalloped web of skin)
+    duck: 'M16 58 C16 80 70 84 82 60 C86 52 80 48 72 50 C60 52 30 54 16 58 Z M16 58 L6 46 L24 54 O 74 34 11 M83 30 C90 29 96 30 99 33 C101 35 100 39 97 40 C92 41 87 40 83 39 O 77 31 1.6 M70 44 L66 54 M44 78 L44 89 M33 95 L44 89 L57 94 M44 89 L45 97 M33 95 Q39 92 45 97 Q51 92 57 94',
+    // a goose: the same parts, but a long neck and a bigger body (the same webbed foot)
+    goose: 'M10 66 C10 86 62 90 74 68 C78 60 72 56 64 58 C52 60 24 62 10 66 Z M10 66 L2 56 L16 62 M66 58 C80 52 80 36 74 22 O 72 14 8 M78 14 L92 17 L78 20 O 74 12 1.4 M42 84 L42 92 M31 97 L42 92 L55 96 M42 92 L43 99 M31 97 Q37 94 43 99 Q49 94 55 96',
     // a calendar page: header bar, two rings and a grid
     calendar: 'R 14 18 72 72 M14 38 L86 38 M32 10 L32 24 M68 10 L68 24',
     // a spotted dog, facing right (the spots are drawn separately)
