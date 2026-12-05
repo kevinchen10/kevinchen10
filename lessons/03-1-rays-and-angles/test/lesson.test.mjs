@@ -5,14 +5,14 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['miss', 'off-ray', 'ba', 'tub', 'urn', 'cat', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'earth-moon', 'segment', 'swing', 'miss', 'ray', 'flat', 'off-ray', 'between', 'definition', 'symbol', 'ba', 'two-beams', 'angle', 'parts', 'names', 'short-names', 'tub', 'urn-line', 'urn', 'opposite', 'crossing', 'cat', 'linear', 'ear', 'vertical', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'earth-moon', 'segment', 'swing', 'miss', 'ray', 'flat', 'off-ray', 'between', 'definition', 'symbol', 'ba', 'two-beams', 'angle', 'parts', 'names', 'short-names', 'tub', 'urn-line', 'urn', 'straight', 'opposite', 'crossing', 'crossing-rays', 'cat', 'linear', 'ear', 'vertical', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 const asked = async (page, id) => { await goTo(page, await idx(page, id)); await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 }); };
 const reveal = async (page) => { await page.evaluate(() => document.getElementById('next').click()); await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 }); await page.waitForTimeout(300); };
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 29 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 31 designed beats');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -123,18 +123,22 @@ test('miss: the right pick and the other picks each get their own caption, and t
   await asked(page, 'miss');
   await ACT.miss.wrong(page);
   await reveal(page);
-  assert.match(await text(page, '#caption'), /Nothing stops it/);
+  assert.match(await text(page, '#caption'), /Not quite\. In our picture nothing stops it/);
   await ctx.close();
 });
 
-test('off-ray: P is behind the laser; Q and R are on the ray; a tap on R is explained', async () => {
+test('off-ray: P is on the far side of A; Q and R are on the ray; a tap on Q and a tap on R are each explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'off-ray', 'right');
-  assert.match(await text(page, '#caption'), /P is behind the laser/);
+  assert.match(await text(page, '#caption'), /P is on the far side of A/);
   await asked(page, 'off-ray');
   await ACT['off-ray'].wrong(page);
   await reveal(page);
-  assert.match(await text(page, '#caption'), /R is on it: the ray runs past B forever/);
+  assert.match(await text(page, '#caption'), /R is past B, so it is on the ray/);
+  await asked(page, 'off-ray');
+  await ACT['off-ray'].other(page);
+  await reveal(page);
+  assert.match(await text(page, '#caption'), /Q is between A and B, so it is on the ray/);
   await ctx.close();
 });
 
@@ -154,16 +158,24 @@ test('definition: the three betweenness notes come first, then the definition, t
   assert.match(await text(page, '#caption'), /The definition of a ray/);
   await goTo(page, await idx(page, 'symbol'));
   await settle(page);
-  assert.match(await text(page, '#caption'), /endpoint always comes first/);
+  assert.match(await text(page, '#caption'), /endpoint first\. The arrow only says/);
   await ctx.close();
 });
 
-test('urn: the two rays are drawn before the question; they form an angle, the confession follows the reveal, and "opposite rays" is named next', async () => {
+test('urn: the two rays are drawn before the question; they form an angle, the straight angle is named in its own step, and "opposite rays" is named after it', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   assert.equal(await idx(page, 'urn-line'), (await idx(page, 'urn')) - 1, 'the rays are shown in the step before the question');
   await guessAndReveal(page, 'urn', 'right', 2000);
-  assert.match(await text(page, '#caption'), /I have to confess/);
+  assert.match(await text(page, '#caption'), /different rays|two rays with the same endpoint/i);
+  await asked(page, 'urn');
+  await ACT.urn.wrong(page);
+  await reveal(page);
+  await page.waitForTimeout(5000);
+  assert.match(await text(page, '#caption'), /^They do\./, 'the correction stays after a wrong No');
+  await goTo(page, await idx(page, 'straight'));
+  await settle(page);
   assert.match(await text(page, '#caption'), /straight angle/);
+  assert.doesNotMatch(await text(page, '#caption'), /I have to confess/);
   await goTo(page, await idx(page, 'opposite'));
   await settle(page);
   await page.waitForTimeout(1500);
@@ -195,7 +207,7 @@ test('your turn: six angles, the four corners and the two straight ones; the tem
   await guessAndReveal(page, 'your-turn', 'right', 4000);
   const seen = norm(await stageText(page));
   for (const s of ['∠CAT', '∠TAE', '∠EAR', '∠RAC', '∠CAE', '∠TAR']) assert.ok(seen.includes(norm(s)), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /Six\. Every pair of the four rays is an angle/);
+  assert.match(await text(page, '#caption'), /Six\. Every pair of rays is one angle/);
   await asked(page, 'your-turn');
   await ACT['your-turn'].wrong(page);
   await reveal(page);
@@ -208,7 +220,7 @@ test('directions name the control on every guess step', async () => {
   const g = await page.evaluate((ids) => window.LESSON.beats.filter((b) => ids.includes(b.id)).map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })), GUESS);
   for (const b of g) {
     assert.doesNotMatch(b.learn, /Tap your answer|Tap it\./, `${b.id} learn says only "tap your answer"`);
-    assert.match(b.learn, /[Tt]ap (one of|that|inside|T, U or B|Yes or No|2, 4, 6 or 8)/, `${b.id} learn names what to tap`);
+    assert.match(b.learn, /[Tt]ap (one of|a gray angle|P, Q or R|T, U or B|Yes or No|2, 4, 6 or 8)/, `${b.id} learn names what to tap`);
     assert.match(b.teach, /^Tap /, `${b.id} teach starts with the action`);
   }
   await ctx.close();
