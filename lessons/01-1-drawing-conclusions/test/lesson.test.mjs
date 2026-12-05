@@ -20,7 +20,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'story-arrow', 'confess', 'candy-fits', 'sort-muggs', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
+const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'sort-muggs', 'story-arrow', 'confess', 'candy-fits', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'guest-thoughts': 'meatballs',
@@ -222,7 +222,7 @@ test('the three bins: true and false are named first, the blank bin is named "no
   await page.waitForTimeout(600);
   t = await hudText(page);
   for (const s of ['true', 'false', 'not certain', 'There will be meatballs.', 'Peg is a person.', 'Peg is the host’s wife.', 'There are no meatballs tonight.']) assert.ok(t.includes(s), `not-certain shows "${s}"`);
-  assert.equal(t.filter((x) => x === '?').length, 2, 'only the two thought clouds keep their ? (the options and their marks are gone)');
+  assert.equal(t.filter((x) => x === '?').length, 0, 'the thought-cloud ? marks fade out with the bins (the thoughts are tags now), and the options and their marks are gone');
   await goTo(page, await idx(page, 'peg'));
   await settle(page);
   await page.waitForTimeout(600);
@@ -291,7 +291,7 @@ test('sorting Muggs with everything marked true: 2 of 5 right, the guesses stay 
   assert.ok(colors.filter((c) => c === 'rgb(255, 255, 0)').length === 5, 'five yellow guesses stay on screen');
   assert.ok(colors.filter((c) => c === 'rgb(88, 196, 221)').length === 3, 'three blue truths: false for eleven, not certain twice');
   const st = await strokes(page);
-  assert.equal(st.filter((c) => /fc6255|252, 98, 85/i.test(c)).length, 3, 'a red cross on each of the three wrong cards, as in the troll sort');
+  assert.equal(st.filter((c) => /fc6255|252, 98, 85/i.test(c)).length, 0, 'no red cross in the Muggs sort: red crosses appear only on the your-turn beat');
   assert.match(await text(page, '#caption'), /“Almost eleven” is not eleven|Yellow: your pick/, 'the feedback answers the learner’s own mistake');
   await ctx.close();
 });
@@ -447,9 +447,10 @@ test('first-timer order: each new word is defined on screen before a step asks t
   }
   // the arrow is explained on its own step before the card's arrow swings round
   assert.ok(at('story-arrow') === at('confess') - 1);
-  assert.match(beats[at('story-arrow')].learn, /read it as “so”/);
-  // the two ways to test a card are taught before the learner has to sort the five Muggs cards
-  for (const id of ['both-fit', 'story-arrow', 'confess', 'candy-fits']) assert.ok(at(id) < at('sort-muggs'), `${id} comes before sort-muggs`);
+  assert.match(beats[at('story-arrow')].learn, /if bitten, then got candy/);
+  // the two-picture test comes before the Muggs sort; the candy card's arrow is explained only after the learner has sorted it
+  assert.ok(at('both-fit') < at('sort-muggs'), 'both-fit comes before sort-muggs');
+  for (const id of ['story-arrow', 'confess', 'candy-fits']) assert.ok(at(id) > at('sort-muggs'), `${id} comes after sort-muggs`);
   await ctx.close();
 });
 

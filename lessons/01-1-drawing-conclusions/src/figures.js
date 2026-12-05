@@ -201,10 +201,10 @@
     ];
     g.quarrel = [...art(ART.quarrel, { at: [ox + 2.15, oy + 3.2], h: 0.9 }), ...art(ART.quarrel, { at: [ox + 4.2, oy + 3.2], h: 0.9, flip: true })];
     // sunrise: a horizon and rays spreading from the right-hand corner
-    const c = [ox + 6.0, oy + 4.55];
-    g.sun = [ring(c, 0.42, { stroke: K.text, width: 2 })];
+    const c = [ox + 5.55, oy + 4.35];
+    g.sun = [ring(c, 0.38, { stroke: K.text, width: 2 })];
     g.rays = [];
-    for (let k = 0; k < 8; k++) { const a = Math.PI * (0.55 + 0.4 * k / 7) + Math.PI * 0.05, r0 = 0.65, r1 = 1.25 + 0.35 * (k % 2); g.rays.push(line([c[0] + r0 * Math.cos(a), c[1] + r0 * Math.sin(a)], [c[0] + r1 * Math.cos(a), c[1] + r1 * Math.sin(a)], { width: 1.6 })); }
+    for (let k = 0; k < 8; k++) { const a = Math.PI * (0.55 + 0.4 * k / 7) + Math.PI * 0.05, r0 = 0.55, r1 = 0.85 + 0.15 * (k % 2); g.rays.push(line([c[0] + r0 * Math.cos(a), c[1] + r0 * Math.sin(a)], [c[0] + r1 * Math.cos(a), c[1] + r1 * Math.sin(a)], { width: 1.6 })); }
     g.horizon = [line([ox + 0.2, oy + 0.35], [ox + PW - 0.2, oy + 0.35], { width: 1.6, stroke: K.muted })];
     return g;
   }

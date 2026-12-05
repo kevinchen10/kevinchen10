@@ -4,7 +4,7 @@
 (function () {
   const summary = {
     overview: {
-      bigIdea: 'Taken literally, a passage makes every proposed conclusion true, false or not certain. Most everyday mistakes are not-certain conclusions treated as true: a dinner guest who feels sure who Peg is, a reader who "knows" how the trolls ended. The lesson builds the three verdicts from a dinner sentence, one bin at a time, teaches the two-picture test and the turned-around arrow on one card, practices all of it on two story passages, and ends by naming the mistake.',
+      bigIdea: 'Taken literally, a passage makes every proposed conclusion true, false or not certain. Most everyday mistakes are not-certain conclusions treated as true: a dinner guest who feels sure who Peg is, a reader who "knows" how the trolls ended. The lesson builds the three verdicts from a dinner sentence, one bin at a time, teaches the two-picture test (on the Major\'s card), has the learner sort the Muggs cards, then explains the turned-around arrow (on the candy card), practices all of it on a second story passage, and ends by naming the mistake.',
       time: 'About 15–18 minutes in teaching mode, with a minute or two for each sorting step. Learning mode runs a little longer because the student reads the narration.',
     },
     concepts: [
@@ -15,21 +15,21 @@
       { name: '"Not certain" means two pictures both fit', beats: ['miss', 'two-pictures', 'both-fit'],
         how: 'Two small drawings of the Major\'s shot, labeled "card true" (a miss) and "card false" (a scratch Muggs survived), each on its own step, before the sort. Then the test is named: if the story fits with the card true and with it false, the card is not certain.' },
       { name: 'A statement is not its turned-around form', beats: ['story-arrow', 'confess', 'candy-fits'],
-        how: 'The arrow is introduced first and read as "so": the story says bitten, so got candy. Then the card\'s arrow swings round: got candy, so bitten. The class sees them as two different claims, and checks the card with the same two-picture idea (a friend may have got candy too). The later lesson on equivalent statements gives this a name.' },
-      { name: 'Outside knowledge does not count', beats: ['daylight-how', 'your-turn', 'peg'],
-        how: 'The picture leaves a gray ? where the trolls were, because the passage does not say how daylight ended them. The stone card is a guess the passage does not settle. Back at the dinner, a guest who feels sure who Peg is makes the same mistake.' },
+        how: 'After the sort, the arrow is introduced and read as "if bitten, then got candy". Then the card\'s arrow swings round: if got candy, then bitten. The class sees them as two different claims, and checks the card with the same two-picture idea (a friend may have got candy too). The later lesson on equivalent statements gives this a name.' },
+      { name: 'Outside knowledge does not count', beats: ['your-turn', 'peg'],
+        how: 'The picture shows the trolls gone when the light spreads, and says nothing of how. The stone card, answered at the your-turn step,  is a guess the passage does not settle. Back at the dinner, a guest who feels sure who Peg is makes the same mistake.' },
     ],
     examples: [
       { name: 'The dinner', beats: ['dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'peg'],
         onScreen: 'A host, two guests, a table and a kitchen door. The host says the spaghetti is on the table and Peg is serving the meatballs. Thought clouds rise; three thoughts become three tags in three bins, and a fourth thought lands in "false".',
         predict: 'Which of three thoughts the sentence guarantees: there will be meatballs, Peg is a person, Peg is the host\'s wife.',
         reveal: 'Only the meatballs. The other two may well be true, but the sentence does not settle them. The kitchen door stays shut with a question mark: the lesson never says who Peg is.' },
-      { name: 'Muggs the Airedale', beats: ['muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'story-arrow', 'confess', 'candy-fits', 'sort-muggs'],
-        onScreen: 'Four little pictures, one per step: a candy list reaching 40 or more names, a food bowl with a question mark over it, an old Major firing at the dog by the Seneca Hotel, and a visitor bitten near eleven candles (the last one half height). Then the two-picture test and the arrow are taught on one card, and five cards come to sort beside a short list of what the story says.',
+      { name: 'Muggs the Airedale', beats: ['muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'sort-muggs', 'story-arrow', 'confess', 'candy-fits'],
+        onScreen: 'Four little pictures, one per step: a candy list reaching 40 or more names, a food bowl with a question mark over it, an old Major firing at the dog by the Seneca Hotel, and a visitor bitten near eleven candles (the last one half height). Then the two-picture test is taught on the Major\'s card, five cards come to sort beside a short list of what the story says, and afterwards the arrow is explained on the candy card.',
         predict: 'Where each of five conclusions goes: Airedale, at least forty bitten, eleven when he died, the Major missed, everyone who got candy had been bitten.',
         reveal: 'True, true, false (almost eleven), not certain, not certain. Feedback names the reason for the first card the student got wrong.' },
       { name: 'The trolls', beats: ['wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn'],
-        onScreen: 'Three pictures, one per step: a wizard reaches a small figure standing in a thornbush, three trolls quarrel as daylight spreads (then they fade, leaving a gray ?), and sacks with grumpy faces under a Bilbo who tells his story in two speech balloons. Then a short list of what the passage says and four cards to sort.',
+        onScreen: 'Three pictures, one per step: a wizard reaches a small figure standing in a thornbush, three trolls quarrel as daylight spreads (then they fade away), and sacks with grumpy faces under a Bilbo who tells his story in two speech balloons. Then a short list of what the passage says and four cards to sort.',
         predict: 'Where the four cards go, especially "Daylight turned the trolls into stone".',
         reveal: 'True, false, not certain, true. Quarreling: the wizard\'s voice kept them arguing. Could not hear: the dwarves heard the trolls plan, so false. Stone: the passage says only that daylight made an end of them, not how, so not certain. Told more than once: Bilbo told it twice.' },
     ],
@@ -56,7 +56,7 @@
       'major': 'A third picture joins it: an old Major with a revolver, a puff of smoke, a hotel awning and a street sign.',
       'muggs-more': 'A fourth picture: a visitor in a suit, old Muggs biting at the door, and eleven candles, the last one half height, with "almost 11" in gold.',
       'muggs-all': 'All four pictures in one strip (a 2 x 2 grid on a phone); the small words inside them fade.',
-      'sort-muggs': 'The pictures clear and a short list, "What the story says", takes their place above three bins. Five cards are dealt one at a time; after the sort each right tag has a green check, each wrong tag a red cross and stays yellow with a blue copy in the right bin, and the score reads "n of 5 right".',
+      'sort-muggs': 'The pictures clear and a short list, "What the story says", takes their place above three bins. Five cards are dealt one at a time; after the sort each right tag has a green check and each wrong tag stays yellow with a blue copy in the right bin, and the score reads "n of 5 right".',
       'miss': 'The Major\'s card at the top. One picture below, labeled "card true": the shot goes wide while Muggs runs off.',
       'two-pictures': 'A second picture beside it, labeled "card false": the shot grazes Muggs, a bandage, and the candles still count to "almost 11".',
       'both-fit': 'Both labels, "card true" and "card false", pulse in turn.',
@@ -65,7 +65,7 @@
       'candy-fits': 'The words of the card\'s turned-around arrow pulse: the story fits it both ways.',
       'wizard': 'A picture frame: a wizard steps from behind a tree, his arm reaching a small figure standing in a thornbush.',
       'daylight': 'A second picture: three quarreling trolls; a sun and rays spread.',
-      'daylight-how': 'The trolls fade out of the second picture and a large gray ? is left where they were.',
+      'daylight-how': 'The trolls fade out of the second picture as the light spreads: they are gone.',
       'trolls': 'A third picture: four sacks with grumpy faces, Bilbo above them and two speech balloons (he told it twice).',
       'your-turn': 'The pictures clear and a short list, "What the passage says", sits above the same three bins. Four cards are dealt one at a time. After the sort a green check marks each right tag and a red cross each wrong one, with the right bin shown in blue.',
       'peg': 'The dinner again, with the four thoughts sitting in their bins under the table. The kitchen door is shut, with a question mark in its window: the words never say who Peg is.',
@@ -75,7 +75,7 @@
     background: [
       'The three verdicts have names in logic: a conclusion is entailed by the premises, contradicted by them, or independent of them. The lesson says only "true", "false" and "not certain", and each time a student can check the verdict by trying to draw the situation two ways.',
       'The "two pictures" test is the idea of a counterexample: one situation where the passage holds and the conclusion fails settles that the conclusion is not guaranteed. Later lessons draw the same test with Euler diagrams.',
-      'The candy card is the converse error. The story says "bitten, so got candy"; the card says "got candy, so bitten". The lesson on equivalent statements names it and shows that the converse of a true statement can be false.',
+      'The candy card is the converse error. The story says "if bitten, then got candy"; the card says "if got candy, then bitten". The lesson on equivalent statements names it and shows that the converse of a true statement can be false.',
       'The Muggs passage comes from a humorist\'s memoir of growing up in Ohio (James Thurber, 1933); the trolls scene is from a fantasy novel (J. R. R. Tolkien, 1937). Both are retold here in new words and new drawings.',
     ],
   };
