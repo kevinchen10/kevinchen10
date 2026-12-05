@@ -8,9 +8,9 @@ const SNOW = [[0, 0], [10, 5]];
 const TEA = [[0, 0], [16, 8]]; // the drawing; on a phone the two sentences sit above it, in a taller view
 const WORLD = {
   counter: COUNTER, promise: COUNTER, mars: MARS,
-  euler: EULER, 'walk-in': EULER, 'euler-name': EULER, 'circle-rule': EULER, 'place-people': PLAIN, regions: PLAIN,
+  euler: EULER, 'walk-in': EULER, 'euler-name': EULER, 'circle-rule': EULER, 'circle-why': EULER, 'place-people': PLAIN, regions: PLAIN,
   'ghost-circles': PLAIN, 'your-turn': SNOW,
-  'texas-diagram': PLAIN, texas: PLAIN, 'texas-out': PLAIN, 'texas-ring': PLAIN,
+  'texas-diagram': PLAIN, 'texas-out': PLAIN, 'texas-shows': PLAIN, texas: PLAIN, 'texas-ring': PLAIN,
   resolve: EULER, 'days-placed': EULER, day2: EULER, teaser: TEA,
 };
 

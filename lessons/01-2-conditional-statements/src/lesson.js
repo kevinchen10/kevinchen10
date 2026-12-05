@@ -1,4 +1,4 @@
-// "Conditional Statements": the opening quote, then 32 beats. Written for a first-time reader: each thing is drawn before a caption
+// "Conditional Statements": the opening quote, then 35 beats. Written for a first-time reader: each thing is drawn before a caption
 // names it or asks about it, and each new word (hypothesis, conclusion, conditional statement, Euler diagram, region) gets its own beat.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // S holds what later beats reuse; the first real beat (counter, step 2) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -81,9 +81,21 @@
   });
 
   // ---------------------------------------------------------------- the beats
+  const taxPerson = (ctx, p, label, leadTo) => {
+    const dot = new Dot(p, { r: 6, z: 50 });
+    const t = Text(label, { at: leadTo || p, dx: leadTo ? 8 : 10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
+    return leadTo ? [Line(p, leadTo, { stroke: K.muted, width: 1.4, z: 49 }), dot, t] : [dot, t];
+  };
+
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
   beats.push(root.Q.beat()); // the opening quote
+  // the quote's two hard words are explained in its caption and direction
+  Object.assign(beats[0].guide, {
+    learn: 'An assertion is a claim; a proposition is a statement. Russell says math is built from one shape of claim: if this, then that.',
+    teach: 'Read it. Assertion means claim.',
+    ask: 'Russell says mathematics is built from one kind of sentence. Which kind, and how does an Euler diagram draw it? (An assertion is a claim; a proposition is a statement.)',
+  });
 
   const LEAP = { a: 'a year is a leap year', b: 'it has 366 days', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
   const TEXAS = { a: 'you live in Texas', b: 'you do not have to pay any state income tax', colors: { a: K.hyp, b: K.con }, form: 'plain', text: 'If {a}, {b}.' };
@@ -91,8 +103,8 @@
 
   // 2 ------------------------------------------------------------------
   beat('counter', {
-    learn: 'A car-rental counter: a clerk, and a rack where the car keys hang. Every hook is empty, so every car is out on the road.',
-    teach: 'A rental counter with no cars left.',
+    learn: 'A car-rental counter: a clerk, and a rack where the car keys hang. Today every hook is empty, so every car is out on the road.',
+    teach: 'A rental counter with no cars left today.',
     ask: 'What does the empty key rack tell you?',
     answer: 'Every car is rented out: today the company has no car of its own to give you.',
   }, async (ctx) => {
@@ -143,27 +155,28 @@
 
   // 4 ------------------------------------------------------------------
   beat('four-days', {
-    learn: 'Four customers, four days. On which day did the company break its promise? Tap one day card, then the arrow at right (check).',
+    learn: 'On which day did the company break its promise? Tap one day card (it turns yellow), then press the arrow at right (check).',
     teach: 'Tap the broken-promise day card.',
     ask: 'On which of the four days is the promise broken?',
     answer: 'Day 2: out of cars and no car found. On days with cars the promise makes no claim.',
   }, async (ctx) => {
-    ctx.say();
+    ctx.say('Now four different days at this counter. On some days it is out of cars; on others, cars sit on the lot.', 'Four different days at the counter.');
     await ctx.play(FadeOut(S.counter, { runTime: 0.7 }));
     const items = [
       { id: 'd1', day: 'day 1', icon: 'carDrivingOff', text: 'Out of cars. You drive off in a rival’s car.' },
       { id: 'd2', day: 'day 2', icon: 'walkHome', text: 'Out of cars. You walk home with no car.' },
       { id: 'd3', day: 'day 3', icon: 'carsOnLot', text: 'Cars on the lot. You rent one of theirs.' },
-      { id: 'd4', day: 'day 4', icon: 'sentAcross', text: 'Cars on the lot. They send you to a rival anyway.' },
+      { id: 'd4', day: 'day 4', icon: 'sentAcross', text: 'Cars on the lot. They get you a rival’s car anyway.' },
     ];
     const cards = root.FIG.dayCards(ctx.scene, items, { top: ctx.insets.top + below(S.it, 20) });
     await ctx.play(cards.show());
+    ctx.say();
     await ctx.ask(cards, { default: 'd1' });
     S.cards = cards;
     const right = cards.draft === 'd2';
     ctx.say(right
-      ? 'Yes, day 2: out of cars, and you got no car. Days 3 and 4 had cars, and the promise says nothing about days with cars.'
-      : 'Only day 2 breaks it: out of cars, and you got no car. On days with cars it promises nothing, so those days can’t break it.',
+      ? 'Yes, day 2: out of cars and no car found. Day 1 kept the promise; days 3 and 4 had cars, so it says nothing about them.'
+      : 'Blue marks the answer, day 2: out of cars and no car found. Day 1 kept the promise; on days 3 and 4 it says nothing.',
     'Broken only on day 2.');
     await ctx.play(cards.reveal('d2'));
   });
@@ -203,7 +216,7 @@
 
   // 6 ------------------------------------------------------------------
   beat('parts', {
-    learn: 'After “if” comes the *hypothesis*: the condition. After “then” comes the *conclusion*: what is promised when the condition holds.',
+    learn: 'After “if” comes the *hypothesis*: the condition. After “then” comes the *conclusion*: what is promised when the condition is true.',
     teach: 'Hypothesis and conclusion.',
     ask: 'In the rental promise, which part is the hypothesis?',
     answer: '“We’re out of cars.” The conclusion is “we’ll get you one from our competition.”',
@@ -221,10 +234,10 @@
 
   // 7 ------------------------------------------------------------------
   beat('conditional', {
-    learn: 'A sentence of the form “if …, then …” is called a *conditional statement*: it promises its conclusion on one condition, the hypothesis.',
+    learn: 'An “if …, then …” sentence is a *conditional statement*: it promises the conclusion only when the hypothesis is true.',
     teach: 'This is a conditional statement.',
     ask: 'Why is it called “conditional”?',
-    answer: 'It promises the conclusion only on a condition: when the hypothesis holds.',
+    answer: 'It promises the conclusion only on a condition: when the hypothesis is true.',
   }, async (ctx) => {
     ctx.say();
     const cx = midX(ctx.insets, ctx.size.w);
@@ -234,7 +247,7 @@
 
   // 8 ------------------------------------------------------------------
   beat('symbols', {
-    learn: 'To talk about any if-then at once, call the hypothesis $a$ and the conclusion $b$. An arrow means “then”, so we write $a \\to b$.',
+    learn: 'To talk about every if-then at once, call the hypothesis $a$ and the conclusion $b$. The arrow stands for “if … then”: $a \\to b$.',
     teach: 'Hypothesis a, conclusion b: a → b.',
     ask: 'In the rental promise, what does $a$ stand for, and what does $b$?',
     answer: '$a$ is “we’re out of cars”; $b$ is “we’ll get you one from our competition”.',
@@ -263,7 +276,7 @@
 
   // 9 ------------------------------------------------------------------
   beat('implies', {
-    learn: 'Read $a \\to b$ as “if $a$, then $b$”, or as “$a$ implies $b$”. *Implies* means brings with it: whenever $a$ holds, so does $b$.',
+    learn: 'Read $a \\to b$ as “if $a$, then $b$”, or as “$a$ implies $b$”. *Implies* means “brings along”: whenever $a$ is true, $b$ is true too.',
     teach: 'Read it “if a, then b” or “a implies b”.',
     ask: 'How do you read $a \\to b$ aloud?',
     answer: '“If $a$, then $b$”, or “$a$ implies $b$”.',
@@ -279,12 +292,12 @@
 
   // 10 -----------------------------------------------------------------
   beat('mars', {
-    learn: 'An airline’s ad, another if-then with no “then”. Each half sits in a gray box. Tap the half that is the conclusion, then press check.',
+    learn: 'Each half of the ad sits in a gray box. Tap the box with the conclusion, then press the arrow at right (check).',
     teach: 'Tap the boxed half that is the conclusion.',
     ask: 'Which part of the airline’s ad is the conclusion?',
     answer: '“It will come as news to you.” The hypothesis is “life is discovered on Mars.”',
   }, async (ctx) => {
-    ctx.say();
+    ctx.say('An airline’s ad, an if-then with “then” left out. It is a joke: a discovery on Mars would be news to everyone.', 'An airline’s ad: another if-then.');
     await wipe(ctx);
     const it = sentence(ctx, { a: 'life is discovered on Mars', b: 'it will come as news to you', colors: { a: K.hyp, b: K.con }, form: 'plain', text: 'If {a}, {b}.' }, { white: true });
     S.it = it;
@@ -298,9 +311,13 @@
     const path = Poly(arc, { stroke: K.muted, width: 1.6, dash: '4 6', z: 4 });
     await ctx.play(LaggedStart([Create(rocket, { runTime: 1.0 }), Create(path, { runTime: 1.2 }), Create(planet, { runTime: 1.2 })], { lagRatio: 0.35 }));
     await ctx.play(it.show());
-    const w = it.askPart();
+    const w = it.askPart({ markWrong: true });
+    ctx.say();
     await ctx.ask(w, { default: 'a' });
-    ctx.say('The conclusion is “it will come as news to you”: what follows once the hypothesis, life on Mars, comes true.', 'Hypothesis teal, conclusion gold.');
+    ctx.say(w.draft === 'b'
+      ? 'Yes: the conclusion is “it will come as news to you”, what follows if the hypothesis, life on Mars, is true.'
+      : 'Not quite: blue marks the conclusion, what follows: “it will come as news to you”. The hypothesis is life on Mars.',
+    'Hypothesis teal, conclusion gold.');
     await revealPart(ctx, w, 'b');
     const ins = ctx.insets;
     const lg = legend(ctx, ins.top + 14 + it.bounds().h + 26 * ctx.uiScale);
@@ -329,14 +346,14 @@
 
   // 12 -----------------------------------------------------------------
   beat('euler', {
-    learn: 'Now draw it. A big gold circle holds everyone in the United States. A small teal circle inside it holds everyone in the Ozarks.',
+    learn: 'Now draw it. A circle holds the people it names: gold, everyone in the United States; teal, inside it, everyone in the Ozarks.',
     teach: 'Ozarks circle inside the big circle.',
     ask: 'Why must the Ozarks circle sit inside the other one?',
     answer: 'Everyone who lives in the Ozarks lives in the United States, so every point of the small circle must be in the big one.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(FadeOut(S.leg, { runTime: 0.5 }));
-    const eu = euler(ctx, [{ id: 'b', label: 'the United States', color: K.con }, { id: 'a', label: 'the Ozarks', color: K.hyp }]);
+    const eu = euler(ctx, [{ id: 'b', label: 'people in the United States', color: K.con }, { id: 'a', label: 'people in the Ozarks', color: K.hyp }]);
     S.eu = eu;
     ctx.frameNow(REG.eu, { pad: 12, insets: { top: below(S.it, 8) } });
     await ctx.play(eu.show());
@@ -344,7 +361,7 @@
 
   // 13 -----------------------------------------------------------------
   beat('walk-in', {
-    learn: 'Someone walks into the small circle. They are now inside the big one too: whoever lives in the Ozarks lives in the United States.',
+    learn: 'Someone walks into the small circle. That circle lies wholly inside the big one, so they are in the big circle too.',
     teach: 'Inside small circle: inside big one.',
     ask: 'Can anyone be inside the small circle but outside the big one?',
     answer: 'No. The small circle lies wholly inside the big one, just as the Ozarks lie inside the United States.',
@@ -387,45 +404,29 @@
     await ctx.play(Indicate(it.phrase('b'), { scale: 1.12, runTime: 0.9 }), ShowPassingFlash(eu.circle('b'), { color: K.con, runTime: 1.2, strokeWidth: 6 }));
   });
 
-  // 16 -----------------------------------------------------------------
-  beat('place-people', {
-    learn: 'Three people to place. A card below names each one in turn. Tap the part of the drawing where that person lives; then press check.',
-    teach: 'Tap the drawing for each person.',
-    ask: 'Where does someone from Ohio go?',
-    answer: 'Inside the big circle but outside the small one: in the United States, but not in the Ozarks.',
+  // 15b ----------------------------------------------------------------
+  beat('circle-why', {
+    learn: 'Why? A circle holds everything its half is true of, and whatever the hypothesis is true of, the conclusion is true of too.',
+    teach: 'Why the small circle sits inside the big one.',
+    ask: 'Why does the hypothesis circle sit inside the conclusion circle?',
+    answer: 'Whatever the hypothesis is true of, the conclusion is true of too, so everything in the small circle is also in the big one.',
   }, async (ctx) => {
     ctx.say();
-    const sc = ctx.scene, eu = S.eu;
-    await ctx.play(FadeOut([S.person, S.euWord], { runTime: 0.6 }));
-    const cards = [
-      { id: 'p1', text: 'lives in the Ozarks', tag: 'Ozarks' },
-      { id: 'p2', text: 'lives in Ohio, a state far from the Ozarks', tag: 'Ohio' },
-      { id: 'p3', text: 'lives in Canada, north of the United States', tag: 'Canada' },
-    ];
-    // on a phone the tag for the people outside both circles hangs below the circle, clear of the edge zone
-    const regs = eu.regions().map((r) => { const o = Object.assign({}, r); if (ctx.narrow && r.id === 'out') o.anchor = [0.82 * R, -0.98 * R]; return o; });
-    const w = W.sorter(sc, cards, regs, { size: ctx.narrow ? 14 : 17, counter: false });
-    await ctx.play(frameOf(ctx, plainRegion(ctx), { top: below(S.it, 8), bottom: w.inset().bottom }));
-    await ctx.play(w.show());
-    const key = { p1: 'a', p2: 'b', p3: 'out' };
-    await ctx.ask(w, { default: { p1: 'a', p2: 'b', p3: 'out' } });
-    const sc3 = w.score(key);
-    ctx.say(sc3.right === 3
-      ? 'Ozarks: inside both circles. Ohio: in the big one only, since Ohio is in the United States. Canada: outside both.'
-      : 'Blue shows where each belongs. Ozarks: inside both circles. Ohio: in the big one only. Canada: outside both.',
-    'Each person in place.');
-    await ctx.play(w.reveal(key));
+    const eu = S.eu;
+    await ctx.play(Indicate(eu.label('a'), { scale: 1.25, runTime: 0.8 }));
+    await ctx.play(Indicate(eu.label('b'), { scale: 1.25, runTime: 0.8 }));
   });
 
   // 17 -----------------------------------------------------------------
   beat('regions', {
-    learn: 'So the circles split the page into three *regions*, or parts: 1, inside both circles; 2, inside the big one only; 3, outside both.',
+    learn: 'The circles split the drawing into three *regions*: 1, inside both circles; 2, the gold ring, inside the big one only; 3, outside both.',
     teach: 'Three regions, numbered 1, 2, 3.',
     ask: 'Which region is inside the big circle but outside the small one?',
-    answer: 'Region 2: people in the United States who don’t live in the Ozarks, such as someone in Ohio.',
+    answer: 'Region 2, the gold ring: people in the United States who don’t live in the Ozarks.',
   }, async (ctx) => {
     ctx.say();
     const eu = S.eu;
+    await ctx.play(FadeOut([S.person, S.euWord], { runTime: 0.6 }));
     // the region numbers sit at free spots: not on a circle's outline, not under a tag
     const spot = { a: [-0.28 * R, 0.1 * R], b: [0.22 * R, -0.7 * R], out: [-1.15 * R, -0.9 * R] };
     const nums = [['1', 'a'], ['2', 'b'], ['3', 'out']].map(([n, r]) => Text(n, Object.assign({ size: ctx.narrow ? 16 : 20, color: K.muted, z: 31 },
@@ -434,6 +435,42 @@
       await ctx.play(Write(m, { runTime: 0.5 }));
       await ctx.play(Indicate(m, { scale: 1.5, runTime: 0.6 }));
     }
+  });
+
+  // 16 -----------------------------------------------------------------
+  beat('place-people', {
+    learn: 'A card below names each person in turn. Tap the region where that person belongs; after the last, press the arrow at right (check).',
+    teach: 'Tap the region for each person.',
+    ask: 'Where does someone from Ohio go?',
+    answer: 'Inside the big circle but outside the small one: in the United States, but not in the Ozarks.',
+  }, async (ctx) => {
+    ctx.say('Three people to place, one card at a time. Each card says where a person lives.', 'Three people to place.');
+    const sc = ctx.scene, eu = S.eu;
+    const cards = [
+      { id: 'p1', text: 'lives in the Ozarks', tag: 'Ozarks resident' },
+      { id: 'p2', text: 'lives in Ohio, a state far from the Ozarks', tag: 'Ohio resident' },
+      { id: 'p3', text: 'lives in Canada, north of the United States', tag: 'Canada resident' },
+    ];
+    // on a phone the tag for the people outside both circles hangs below the circle, clear of the edge zone
+    // a tap anywhere on the stage that is not in a circle counts as "outside both" (the library's own outside area is only the box around the circles)
+    const wide = Poly([[-40, -40], [40, -40], [40, 40], [-40, 40]], { closed: true, stroke: 'none', width: 0, z: 3, hit: false, style: { fill: '#000000', fillOpacity: 0 } });
+    const regs = eu.regions().map((r) => {
+      const o = Object.assign({}, r, { anchor: r.anchor });
+      if (r.id === 'out') { o.hit = wide; if (ctx.narrow) o.anchor = [0.82 * R, -0.98 * R]; }
+      return o;
+    });
+    const w = W.sorter(sc, cards, regs, { size: ctx.narrow ? 14 : 17, counter: false, markWrong: true });
+    await ctx.play(frameOf(ctx, plainRegion(ctx), { top: below(S.it, 8), bottom: w.inset().bottom }));
+    await ctx.play(w.show());
+    ctx.say();
+    const key = { p1: 'a', p2: 'b', p3: 'out' };
+    await ctx.ask(w, { default: { p1: 'a', p2: 'b', p3: 'out' } });
+    const sc3 = w.score(key);
+    ctx.say(sc3.right === 3
+      ? 'Ozarks: region 1, inside both circles. Ohio: region 2, since Ohio is in the United States. Canada: region 3, outside both.'
+      : 'Blue shows where each belongs. Ohio is in the United States but not the Ozarks, so region 2. Canada is outside both: region 3.',
+    'Each person in place.');
+    await ctx.play(w.reveal(key));
   });
 
   // 18 -----------------------------------------------------------------
@@ -478,12 +515,12 @@
 
   // 20 -----------------------------------------------------------------
   beat('ghost', {
-    learn: '“No ghost has a shadow.” Which if-then below means the same thing? Tap one of the two boxed sentences, then press check.',
+    learn: 'Tap the boxed if-then that means the same as “No ghost has a shadow”, then press the arrow at right (check).',
     teach: 'Tap the boxed if-then that means the same.',
     ask: 'Which if-then means the same as “No ghost has a shadow”?',
     answer: '“If a creature is a ghost, it has no shadow.” The other turns the statement around and says something different.',
   }, async (ctx) => {
-    ctx.say();
+    ctx.say('“No ghost has a shadow.” Two if-thens are coming. Only one means the same thing.', 'Which if-then means the same?');
     const sc = ctx.scene, ins = ctx.insets, cx = midX(ins, ctx.size.w);
     const line = S.sents[1];
     await wipe(ctx, 0.6, [line]);
@@ -491,32 +528,40 @@
     const w = W.options(sc, [
       { id: 'g1', text: 'If a creature is a ghost, it has no shadow.' },
       { id: 'g2', text: 'If a creature has no shadow, it is a ghost.' },
-    ], { size: ctx.narrow ? 15 : 17 });
+    ], { size: ctx.narrow ? 15 : 17, markWrong: true });
     await ctx.play(w.show());
+    ctx.say();
     await ctx.ask(w, { default: 'g2' });
     S.ghostW = w;
-    ctx.say('If it’s a ghost, it has no shadow. The other one claims every shadowless thing is a ghost, which the sentence never said.', 'Ghost means no shadow.');
+    ctx.say(w.draft === 'g1'
+      ? 'Yes: if it’s a ghost, it has no shadow. The other turns it around: every shadowless thing would be a ghost.'
+      : 'Blue marks the answer. Yours says every shadowless thing is a ghost, but a stone in the dark has no shadow and is no ghost.',
+    'Ghost means no shadow.');
     await ctx.play(w.reveal('g1'));
   });
 
   // 21 -----------------------------------------------------------------
   beat('ghost-circles', {
-    learn: 'As an Euler diagram: the ghosts circle sits inside the “no shadow” circle, because every ghost is without a shadow.',
+    learn: 'As circles: ghosts sit inside “no shadow”, since every ghost has no shadow. The gold ring holds shadowless things that aren’t ghosts.',
     teach: 'Ghosts inside “no shadow”.',
     ask: 'Which circle stands for the hypothesis?',
     answer: 'The small one, “ghosts”: the hypothesis is “a creature is a ghost”.',
   }, async (ctx) => {
     ctx.say();
-    const eu = euler(ctx, [{ id: 'b', label: 'no shadow', color: K.con }, { id: 'a', label: 'ghosts', color: K.hyp }]);
+    const eu = euler(ctx, [{ id: 'b', label: 'things with no shadow', color: K.con }, { id: 'a', label: 'ghosts', color: K.hyp }]);
     S.eu = eu;
     const topIns = Math.ceil(14 + sizeOf(ctx) * ctx.uiScale * 1.6 + 8);
     await ctx.play(frameOf(ctx, plainRegion(ctx), { top: topIns, bottom: S.ghostW.inset().bottom + 28 * ctx.uiScale }));
     await ctx.play(eu.show());
+    const stone = taxPerson(ctx, [0.62 * R, 0.05 * R], 'a stone', [1.1 * R, 0.05 * R]);
+    ctx.scene.add(...stone);
+    await ctx.play(FadeIn(stone, { runTime: 0.7 }));
+    await ctx.play(Indicate(stone[1], { scale: 1.8, runTime: 0.7 }));
   });
 
   // 22 -----------------------------------------------------------------
   beat('koala', {
-    learn: 'The last one: if an animal is a koala bear, then it eats nothing but eucalyptus leaves, the leaves of one kind of tree.',
+    learn: 'The last one, as an if-then. “Koala bear” is the common name, though koalas are not true bears. Eucalyptus is one kind of tree.',
     teach: 'The koala sentence, as an if-then.',
     ask: 'Rewrite “Koala bears eat nothing but eucalyptus leaves” as an if-then.',
     answer: 'If an animal is a koala bear, then it eats nothing but eucalyptus leaves.',
@@ -535,14 +580,33 @@
     S.it = it;
   });
 
+  // 23a ----------------------------------------------------------------
+  beat('if-middle', {
+    learn: 'The word “if” can sit in the middle. Wherever it sits, “if” marks the hypothesis: here, “the rain stops”.',
+    teach: 'The “if” can come in the middle.',
+    ask: 'Which half of “I will go out if the rain stops” is the hypothesis?',
+    answer: '“The rain stops”: it follows the word “if”. The sentence says the same as “If the rain stops, then I will go out.”',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const full = 'If the rain stops, then I will go out.';
+    const it = sentence(ctx, { a: 'the rain stops', b: 'I will go out', colors: { a: K.hyp, b: K.con }, form: 'b-if-a' }, { white: true, fitSpec: { a: full, b: full } });
+    S.it = it;
+    await ctx.play(it.show());
+    await ctx.wait(0.6);
+    await ctx.play(Transform(it.phrase('a'), { color: K.hyp }, { runTime: 0.8 }), Transform(it.phrase('b'), { color: K.con }, { runTime: 0.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(it.toForm('if-then'));
+  });
+
   // 23 -----------------------------------------------------------------
   beat('your-turn', {
-    learn: 'Your turn. “It is cold outside if it is snowing.” Each half sits in a gray box. Tap the hypothesis, then press check.',
+    learn: 'Which half is the hypothesis? Tap one gray box, then press the arrow at right (check).',
     teach: 'Your turn: tap the boxed hypothesis.',
     ask: 'What is the hypothesis of “It is cold outside if it is snowing”?',
     answer: '“It is snowing.” The word “if” marks the hypothesis even when it comes second.',
   }, async (ctx) => {
-    ctx.say();
+    ctx.say('Your turn. “It is cold outside if it is snowing.” Which half is the hypothesis?', 'Your turn: find the hypothesis.');
     await wipe(ctx);
     // one size for the whole beat: the size at which the rearranged sentence, "If it is snowing, then it is cold outside.", fits on one line
     const full = 'If it is snowing, then it is cold outside.';
@@ -556,11 +620,12 @@
     ctx.scene.add(...flakes);
     await ctx.play(LaggedStart(fall, { lagRatio: 0.12 }));
     const w = it.askPart({ markWrong: true });
+    ctx.say();
     await ctx.ask(w, { default: 'b' });
     const right = w.draft === 'a';
     ctx.say(right
       ? 'Right: “if” marks the hypothesis, wherever it sits. Rearranged: if it is snowing, then it is cold outside.'
-      : 'It comes first, so it’s tempting. But “if” marks the hypothesis wherever it sits: snowing. Cold is the conclusion.',
+      : '“It is cold” comes first, but “if” marks the hypothesis: “it is snowing”. Cold is the conclusion.',
     'If it is snowing, then it is cold.');
     await revealPart(ctx, w, 'a', { above: true });
     await ctx.play(Transform(it.phrase('a'), { color: K.hyp }, { runTime: 0.8 }), Transform(it.phrase('b'), { color: K.con }, { runTime: 0.8 }));
@@ -589,50 +654,18 @@
     answer: 'Everyone who lives in Texas pays no state income tax, so every point of the Texas circle is inside the big one.',
   }, async (ctx) => {
     ctx.say();
-    const eu = euler(ctx, [{ id: 'b', label: 'pays no state income tax', color: K.con }, { id: 'a', label: 'Texas', color: K.hyp }]);
+    const eu = euler(ctx, [{ id: 'b', label: 'people who pay no state income tax', color: K.con }, { id: 'a', label: 'people in Texas', color: K.hyp }]);
     S.eu = eu;
     ctx.frameNow(ctx.narrow ? REG.euNarrowWide : plainRegion(ctx), { pad: 10, insets: { top: below(S.it, 6) } });
     await ctx.play(eu.show());
   });
 
-  // 26 -----------------------------------------------------------------
-  beat('texas', {
-    learn: 'Three more sentences, on cards. A diagram *shows* a sentence if its picture makes it true. Drag each card onto a bin, then press check.',
-    teach: 'Drag each card onto a bin: shows it, or not.',
-    ask: 'Which of the three statements does the diagram show?',
-    answer: 'The second and third. The first claims everyone who pays no state income tax lives in Texas; the ring holds people elsewhere who pay none.',
-  }, async (ctx) => {
-    ctx.say();
-    const sc = ctx.scene;
-    const cards = [
-      { id: 'x1', text: 'If you pay no state income tax, you live in Texas.', tag: 'no tax, so Texas' },
-      { id: 'x2', text: 'If you have to pay state income tax, you don’t live in Texas.', tag: 'tax, so not Texas' },
-      { id: 'x3', text: 'You pay no state income tax if you live in Texas.', tag: 'Texas, so no tax' },
-    ];
-    const w = W.sorter(sc, cards, [{ id: 'shows', text: 'the diagram shows it' }, { id: 'not', text: 'it doesn’t' }], { size: ctx.narrow ? 14 : 15, counter: true });
-    await ctx.play(frameOf(ctx, ctx.narrow ? REG.euNarrowWide : plainRegion(ctx), { top: below(S.it, 6), bottom: w.inset().bottom }, { pad: 10 }));
-    await ctx.play(w.show());
-    const key = { x1: 'not', x2: 'shows', x3: 'shows' };
-    await ctx.ask(w, { default: { x1: 'shows', x2: 'not', x3: 'shows' } });
-    const score = w.score(key);
-    ctx.say(score.right === 3
-      ? 'Shown: the original reworded, and “pay the tax, so not Texas”. Not shown: someone outside Texas can skip the tax too.'
-      : 'Blue shows the right bin. Shown: the original reworded, and “pay the tax, so not Texas”. Not shown: others can skip the tax too.',
-    'Two shown, one not.');
-    await ctx.play(w.reveal(key));
-  });
-
   // 27 -----------------------------------------------------------------
-  const taxPerson = (ctx, p, label, leadTo) => {
-    const dot = new Dot(p, { r: 6, z: 50 });
-    const t = Text(label, { at: leadTo || p, dx: leadTo ? 8 : 10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
-    return leadTo ? [Line(p, leadTo, { stroke: K.muted, width: 1.4, z: 49 }), dot, t] : [dot, t];
-  };
   beat('texas-out', {
-    learn: 'Why the second card? Someone who pays the tax stands outside the gold circle, so they are outside the Texas circle too.',
-    teach: 'Pays the tax: outside both circles.',
+    learn: 'The gold circle holds everyone who pays no state income tax. Someone who pays it is outside gold, so outside the Texas circle too.',
+    teach: 'Pays the tax: outside gold, so not Texas.',
     ask: 'Where does someone who pays state income tax stand in the diagram?',
-    answer: 'Outside the big circle, and so outside the Texas circle too: they do not live in Texas.',
+    answer: 'Outside the gold circle, and so outside the Texas circle too: they do not live in Texas.',
   }, async (ctx) => {
     ctx.say();
     const outside = taxPerson(ctx, [1.1 * R, -0.8 * R], ctx.narrow ? 'pays tax' : 'pays the tax');
@@ -641,10 +674,50 @@
     await ctx.play(Indicate(outside[0], { scale: 1.8, runTime: 0.7 }));
   });
 
+  // 26a ----------------------------------------------------------------
+  beat('texas-shows', {
+    learn: 'A diagram *shows* a sentence if everyone placed in it fits that sentence. Next, three sentences to test against this diagram.',
+    teach: 'A diagram shows a sentence if all fit.',
+    ask: 'When does a diagram show a sentence?',
+    answer: 'When everyone placed in the diagram fits that sentence.',
+  }, async (ctx) => {
+    ctx.say();
+    const eu = S.eu;
+    await ctx.play(ShowPassingFlash(eu.circle('a'), { color: K.hyp, runTime: 1.0, strokeWidth: 6 }), ShowPassingFlash(eu.circle('b'), { color: K.con, runTime: 1.0, strokeWidth: 6 }));
+  });
+
+  // 26 -----------------------------------------------------------------
+  beat('texas', {
+    learn: 'Three numbered cards come one at a time. Drag each onto a bin, then press the arrow at right (check).',
+    teach: 'Drag each card onto a bin: shows it, or not.',
+    ask: 'Which of the three statements does the diagram show?',
+    answer: 'Cards 2 and 3. Card 1 claims everyone who pays no state income tax lives in Texas; the gold ring holds people elsewhere who pay none.',
+  }, async (ctx) => {
+    ctx.say('Three sentences to test, on numbered cards, one at a time.', 'Three numbered cards to sort.');
+    const sc = ctx.scene;
+    const cards = [
+      { id: 'x1', text: '1. If you pay no state income tax, you live in Texas.', tag: '1: no tax, so Texas' },
+      { id: 'x2', text: '2. If you have to pay state income tax, you don’t live in Texas.', tag: '2: tax, so not Texas' },
+      { id: 'x3', text: '3. You pay no state income tax if you live in Texas.', tag: '3: Texas, so no tax' },
+    ];
+    const w = W.sorter(sc, cards, [{ id: 'shows', text: 'the diagram shows it' }, { id: 'not', text: 'it doesn’t' }], { size: ctx.narrow ? 14 : 15, counter: true });
+    await ctx.play(frameOf(ctx, ctx.narrow ? REG.euNarrowWide : plainRegion(ctx), { top: below(S.it, 6), bottom: w.inset().bottom }, { pad: 10 }));
+    await ctx.play(w.show());
+    ctx.say();
+    const key = { x1: 'not', x2: 'shows', x3: 'shows' };
+    await ctx.ask(w, { default: { x1: 'shows', x2: 'not', x3: 'shows' } });
+    const score = w.score(key);
+    ctx.say(score.right === 3
+      ? 'Yes. Cards 2 and 3 are shown. Card 1 is not: someone outside Texas may also pay no state income tax.'
+      : 'Blue marks the right bin. Cards 2 and 3 are shown; card 1 is not, since people elsewhere may pay no state income tax too.',
+    'Two shown, one not.');
+    await ctx.play(w.reveal(key));
+  });
+
   // 28 -----------------------------------------------------------------
   beat('texas-ring', {
-    learn: 'Why not the first card? A few other states take no income tax either. Their people stand in the gold ring: no tax, yet not in Texas.',
-    teach: 'The gold ring: no tax, but not Texas.',
+    learn: 'Why is card 1 not shown? A few other states take no income tax either. Their people stand in the gold ring: no tax, yet not Texas.',
+    teach: 'Card 1: the gold ring, no tax but not Texas.',
     ask: 'Who stands in the gold ring, outside the Texas circle?',
     answer: 'People who pay no state income tax but live somewhere other than Texas.',
   }, async (ctx) => {
@@ -657,7 +730,7 @@
 
   // 29 -----------------------------------------------------------------
   beat('resolve', {
-    learn: 'Back to the rental promise, drawn as an Euler diagram: the days they are out of cars sit inside the days you get a rival’s car.',
+    learn: 'The rental promise as circles. If it is kept, every day out of cars is also a day you get a rival’s car: teal inside gold.',
     teach: 'The rental promise as circles.',
     ask: 'Why does the teal circle sit inside the gold one?',
     answer: 'The promise says every day they are out of cars is a day you get a rival’s car.',
@@ -675,8 +748,8 @@
 
   // 30 -----------------------------------------------------------------
   beat('days-placed', {
-    learn: 'Place the days. Day 1, out of cars with a rival’s car: inside both. Day 4, a rival’s car anyway: the gold ring. Day 3: outside both.',
-    teach: 'Days 1, 3 and 4 find their places.',
+    learn: 'The days find their places. Day 1 (out of cars, rival’s car): both circles. Day 4 (rival’s car anyway): the gold ring. Day 3: outside.',
+    teach: 'Watch days 1, 3 and 4 find their places.',
     ask: 'Why does day 4 not break the promise?',
     answer: 'The promise only speaks about days they are out of cars. Day 4 had cars, so the promise makes no claim about it.',
   }, async (ctx) => {
@@ -700,7 +773,7 @@
 
   // 31 -----------------------------------------------------------------
   beat('day2', {
-    learn: 'Day 2 was out of cars, so it belongs in the teal circle. But no rival’s car, so it must stay outside the gold one. No spot is both.',
+    learn: 'Day 2: out of cars (teal), but no rival’s car (outside gold). No spot is inside teal but outside gold, so day 2 breaks the promise.',
     teach: 'Day 2 has no place: the broken promise.',
     ask: 'Where would day 2 have to go?',
     answer: 'Inside the teal circle but outside the gold one. The diagram has no such spot: that day breaks the promise.',
@@ -712,7 +785,7 @@
     let stop = d2.from;
     for (let i = 0; i <= 200; i++) {
       const t = i / 200, p = [lerp(d2.from[0], c[0], t), lerp(d2.from[1], c[1], t)];
-      if (Math.hypot(p[0], p[1]) >= R + 0.32) stop = p; else break;
+      if (Math.hypot(p[0], p[1]) >= R + 0.7) stop = p; else break;
     }
     // its path is drawn as a gray dashed line, and the spot it was heading for flashes as an empty ring that it never reaches
     const trail = Poly([d2.from, stop], { stroke: K.muted, width: 1.6, dash: '4 6', z: 49 });
@@ -749,7 +822,7 @@
     learn: 'What to keep from this lesson: the two parts of an if-then, when it is broken, and how to draw it.',
     teach: 'What to keep: if-then statements.',
     ask: 'When is an if-then statement broken?',
-    answer: 'Only when its hypothesis holds and its conclusion does not, like day 2 at the rental counter.',
+    answer: 'Only when its hypothesis is true and its conclusion is not, like day 2 at the rental counter.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.8);
@@ -758,7 +831,7 @@
     const items = [
       `A conditional statement: if ${A}, then ${B}, written ${A} → ${B}, where ${A} is the hypothesis and ${B} the conclusion.`,
       '“If” marks the hypothesis, wherever it sits in the sentence.',
-      `It is broken only when ${A} holds and ${B} does not.`,
+      `It is broken only when ${A} is true and ${B} is not.`,
       `Euler diagram: the ${A} circle sits inside the ${B} circle.`,
     ];
     const left = i.left + (n ? 8 : 40) * ui, width = ctx.size.w - i.right - left - 8, indent = (n ? 28 : 40) * ui;

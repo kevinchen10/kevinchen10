@@ -97,17 +97,17 @@ async function answer(page, id, which) {
 const GUESS = Object.keys(ACT);
 
 const ORDER = ['quote', 'counter', 'promise', 'four-days', 'then', 'parts', 'conditional', 'symbols', 'implies', 'mars',
-  'ozarks', 'euler', 'walk-in', 'euler-name', 'circle-rule', 'place-people', 'regions',
-  'hidden', 'confess', 'ghost', 'ghost-circles', 'koala', 'your-turn',
-  'texas-fact', 'texas-diagram', 'texas', 'texas-out', 'texas-ring',
+  'ozarks', 'euler', 'walk-in', 'euler-name', 'circle-rule', 'circle-why', 'regions', 'place-people',
+  'hidden', 'confess', 'ghost', 'ghost-circles', 'koala', 'if-middle', 'your-turn',
+  'texas-fact', 'texas-diagram', 'texas-out', 'texas-shows', 'texas', 'texas-ring',
   'resolve', 'days-placed', 'day2', 'takeaway', 'teaser'];
 
-test('the lesson is named by its title only, and has the quote then 32 beats in order', async () => {
+test('the lesson is named by its title only, and has the quote then 35 beats in order', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   assert.equal(await page.title(), 'Conditional Statements');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Conditional Statements');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.equal(ids.length, 33, 'the quote and 32 designed beats');
+  assert.equal(ids.length, 36, 'the quote and 35 designed beats');
   assert.deepEqual(ids, ORDER);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -166,6 +166,7 @@ test('teaching mode never shows a subtitle, and every beat shows a one-line dire
 });
 
 test('captions fit: two lines at 1093 px, three at 360 px, before and after the reveal, whichever way the learner answers', async () => {
+  const bad = [];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     const n = await page.evaluate(() => window.LESSON.beats.length);
@@ -174,16 +175,18 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after the 
       await settle(page);
       await page.waitForTimeout(150);
       const id = await page.evaluate(() => document.body.dataset.beatId);
-      assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width}: ${await lines(page, '#caption')} lines: ${await text(page, '#caption')}`);
+      const k = await lines(page, '#caption');
+      if (k > limit) bad.push(`${id} at ${vp.width}: ${k} lines: ${await text(page, '#caption')}`);
     }
     for (const id of GUESS) for (const which of ['right', 'wrong']) {
       await answer(page, id, which);
       const k = await lines(page, '#caption');
-      assert.ok(k >= 1 && k <= limit, `${id} (${which}) at ${vp.width}: ${k} lines after the reveal: ${await text(page, '#caption')}`);
+      if (!(k >= 1 && k <= limit)) bad.push(`${id} (${which}) at ${vp.width}: ${k} lines after the reveal: ${await text(page, '#caption')}`);
     }
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+  assert.deepEqual(bad, []);
 });
 
 test('guess beats keep Continue locked until the learner answers', async () => {
@@ -205,13 +208,13 @@ test('four days: day 2 is the only broken promise; a right pick gets a check and
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
   await page.waitForTimeout(2500);
   const all = (await labels(page)).join(' | ');
-  for (const s of ['Out of cars. You drive off in a rival’s car.', 'Out of cars. You walk home with no car.', 'Cars on the lot. You rent one of theirs.', 'Cars on the lot. They send you to a rival anyway.']) assert.ok(all.includes(s), 'card text: ' + s);
+  for (const s of ['Out of cars. You drive off in a rival’s car.', 'Out of cars. You walk home with no car.', 'Cars on the lot. You rent one of theirs.', 'Cars on the lot. They get you a rival’s car anyway.']) assert.ok(all.includes(s), 'card text: ' + s);
   assert.equal(await page.locator('[data-opt]').count(), 4);
   await opt('d2')(page);
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 30000 });
   await page.waitForTimeout(900);
-  assert.match(await text(page, '#caption'), /^Yes, day 2: out of cars, and you got no car\./);
+  assert.match(await text(page, '#caption'), /^Yes, day 2: out of cars and no car found\. Day 1 kept the promise/);
   const blue = await page.evaluate(() => [...document.querySelectorAll('#hud path')].filter((e) => /#58c4dd|rgb\(88, 196, 221\)/i.test(e.getAttribute('stroke') || '')).length);
   const green = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
   assert.equal(blue, 1, 'one blue frame');
@@ -221,10 +224,10 @@ test('four days: day 2 is the only broken promise; a right pick gets a check and
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'four-days', 'wrong');
   const t = await text(w.page, '#caption');
-  assert.match(t, /^Only day 2 breaks it: out of cars, and you got no car\./);
-  assert.match(t, /days with cars it promises nothing/);
-  const red = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.equal(red, 0, 'a wrong pick on this beat gets no cross');
+  assert.match(t, /^Blue marks the answer, day 2: out of cars and no car found\. Day 1 kept the promise/);
+  assert.match(t, /on days 3 and 4 it says nothing/);
+  const red = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
+  assert.ok(red >= 1, 'a wrong pick gets a cross');
   await w.ctx.close();
 });
 
@@ -265,24 +268,24 @@ test('parts: the sentence names its hypothesis and conclusion, then shrinks to a
 test('mars: the conclusion is "it will come as news to you"; a wrong tap is corrected, a right tap checked', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'mars', 'right');
-  assert.match(await text(r.page, '#caption'), /^The conclusion is “it will come as news to you”/);
+  assert.match(await text(r.page, '#caption'), /^Yes: the conclusion is “it will come as news to you”/);
   const marks = await r.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
   assert.ok(marks >= 1, 'a check mark');
   await r.ctx.close();
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'mars', 'wrong');
-  assert.match(await text(w.page, '#caption'), /^The conclusion is “it will come as news to you”/);
-  const marks2 = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)|#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.equal(marks2, 0, 'no mark for a wrong tap on this beat');
+  assert.match(await text(w.page, '#caption'), /^Not quite: blue marks the conclusion/);
+  const marks2 = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
+  assert.ok(marks2 >= 1, 'a cross for a wrong tap');
   await w.ctx.close();
 });
 
 test('place people: Ozarks inside both circles, Ohio in the ring, Canada outside; regions numbered 1, 2, 3', async () => {
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'place-people', 'right');
-  assert.match(await text(r.page, '#caption'), /^Ozarks: inside both circles\. Ohio: in the big one only, since Ohio is in the United States\. Canada: outside both\./);
-  for (const s of ['Ozarks', 'Ohio', 'Canada']) assert.ok((await labels(r.page)).includes(s), 'label ' + s);
-  // the regions are numbered in the next step, once the three people stand in them
+  assert.match(await text(r.page, '#caption'), /^Ozarks: region 1, inside both circles\. Ohio: region 2, since Ohio is in the United States\. Canada: region 3, outside both\./);
+  for (const s of ['Ozarks resident', 'Ohio resident', 'Canada resident']) assert.ok((await labels(r.page)).includes(s), 'label ' + s);
+  // the regions are numbered in the step before, so the learner can tap them
   await goTo(r.page, await idx(r.page, 'regions'));
   await settle(r.page);
   await r.page.waitForTimeout(500);
@@ -290,10 +293,27 @@ test('place people: Ozarks inside both circles, Ohio in the ring, Canada outside
   for (const s of ['1', '2', '3']) assert.ok(l.includes(s), 'label ' + s);
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'place-people', 'wrong');
-  assert.match(await text(w.page, '#caption'), /^Blue shows where each belongs\./);
-  const blue = await w.page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => /rgb\(88, 196, 221\)/.test(getComputedStyle(e).color) && e.textContent.trim() === 'Ohio').length);
+  assert.match(await text(w.page, '#caption'), /^Blue shows where each belongs\. Ohio is in the United States but not the Ozarks/);
+  const blue = await w.page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => /rgb\(88, 196, 221\)/.test(getComputedStyle(e).color) && e.textContent.trim() === 'Ohio resident').length);
   assert.equal(blue, 1, 'the right place for Ohio is written in blue');
   await r.ctx.close(); await w.ctx.close();
+});
+
+test('place people: a tap anywhere outside the circles (not only the strip next to them) places a person outside both', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'place-people'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  await tapSel(page, '[data-region-anchor="a"]');
+  await tapSel(page, '[data-region-anchor="b"]');
+  // far left and a little above the middle of the stage: well outside the circles
+  const hit = await page.evaluate(() => {
+    const c = window.scene.cam, o = c.toScreen([0, 0]), r = c.toScreen([4, 0])[0] - o[0];
+    return [o[0] - 1.6 * r, o[1] + 0.2 * r];
+  });
+  await page.mouse.click(hit[0], hit[1]);
+  assert.equal(await nextLocked(page), false, 'a far tap placed the third person');
+  await ctx.close();
 });
 
 test('confess: leap years, ghosts and koala bears, and the first becomes an if-then', async () => {
@@ -314,8 +334,10 @@ test('ghost: "If a creature is a ghost, it has no shadow" is right; the converse
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'ghost', 'wrong');
   const t = await text(w.page, '#caption');
-  assert.match(t, /^If it’s a ghost, it has no shadow\./);
-  assert.match(t, /every shadowless thing is a ghost/);
+  assert.match(t, /^Blue marks the answer\. Yours says every shadowless thing is a ghost/);
+  assert.match(t, /a stone in the dark/);
+  const cross = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
+  assert.ok(cross >= 1, 'a wrong pick gets a cross');
   // the circles come in the next step
   await goTo(w.page, await idx(w.page, 'ghost-circles'));
   await settle(w.page);
@@ -329,8 +351,7 @@ test('your turn: the tempting wrong answer ("it is cold outside") gets its own e
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'your-turn', 'wrong');
   const t = await text(w.page, '#caption');
-  assert.match(t, /^It comes first, so it’s tempting\./);
-  assert.match(t, /“if” marks the hypothesis wherever it sits: snowing\./);
+  assert.match(t, /^“It is cold” comes first, but “if” marks the hypothesis: “it is snowing”\./);
   assert.match(t, /Cold is the conclusion\./);
   const red = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
   assert.ok(red >= 1, 'a red cross on the wrong tap');
@@ -350,7 +371,7 @@ test('texas: the first statement is not shown, the second and third are; the cou
   const r = await open(LAPTOP, '?mode=learn');
   await answer(r.page, 'texas', 'right');
   assert.ok((await labels(r.page)).includes('3 of 3 right'));
-  assert.match(await text(r.page, '#caption'), /^Shown: the original reworded/);
+  assert.match(await text(r.page, '#caption'), /^Yes\. Cards 2 and 3 are shown\. Card 1 is not/);
   // the two reasons get a step each: someone who pays the tax, then someone elsewhere who pays none
   await goTo(r.page, await idx(r.page, 'texas-out'));
   await settle(r.page);
@@ -364,7 +385,7 @@ test('texas: the first statement is not shown, the second and third are; the cou
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'texas', 'wrong');
   assert.ok((await labels(w.page)).includes('1 of 3 right'));
-  assert.match(await text(w.page, '#caption'), /^Blue shows the right bin\./);
+  assert.match(await text(w.page, '#caption'), /^Blue marks the right bin\. Cards 2 and 3 are shown/);
   await r.ctx.close(); await w.ctx.close();
 });
 
