@@ -5,7 +5,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['how-high', 'aob', 'longer', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/[\s\u200b]+/g, '').replace(/∣/g, '|').replace(/∘/g, '°').replace(/−/g, '-').replace(/'/g, '′');
-const IDS = ['quote', 'landing', 'three-degrees', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'protractor', 'rays-ab', 'angle', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'turn', 'zero-side', 'other-end', 'cod', 'cod-bars', 'postulate', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'ruler', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'landing', 'three-degrees', 'note', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'protractor', 'rays-ab', 'angle', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'center', 'turn', 'zero-side', 'other-end', 'cod', 'cod-bars', 'postulate', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'ruler', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
 const afterReveal = async (page, id, kind) => {
   await goTo(page, await idx(page, id));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
@@ -18,7 +18,7 @@ const afterReveal = async (page, id, kind) => {
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 48 designed beats, in order');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 50 designed beats, in order');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);

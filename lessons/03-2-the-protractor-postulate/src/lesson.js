@@ -1,4 +1,4 @@
-// "The Protractor Postulate": the opening quote, then 41 beats, one idea each. Every beat carries its own guide
+// "The Protractor Postulate": the opening quote, then 48 beats, one idea each. Every beat carries its own guide
 // {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat
 // (landing) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors: ray coordinates teal, angle measures gold, the plane's altitude periwinkle, protractor bands gray, rays white;
@@ -77,8 +77,10 @@
   // hide a protractor's own number wherever a live readout sits on it
   const mute = (prot, ro) => prot.mobs.filter((m) => m.coordNum !== undefined).forEach((m) => m.addUpdater(() => {
     const v = Object.values(ro.values());
-    if (v.some((x) => Math.abs(x - m.coordNum) < 0.5)) m.vis = 0;
+    if (v.some((x) => Math.abs(x - m.coordNum) < 12)) m.vis = 0;
   }));
+  // a piece of maths in a caption becomes one unbreakable KaTeX word, so it never splits across two lines
+  const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/°/g, '^\\circ ').replace(/∡/g, '\\measuredangle ')}}$`;
   const angleName = (tex, at, ctx, dy) => tag(ctx, at, tex, K.text, dy, { size: ctx.narrow ? 18 : 22 });
 
   // ---------------------------------------------------------------- the landing picture (hook and confession)
@@ -131,22 +133,33 @@
 
   // ================================================================== three-degrees
   beat('three-degrees', {
-    learn: 'At touchdown, the path meets the ground at an angle of 3°, said “3 degrees”. The gray note says the picture isn’t drawn to true size.',
+    learn: 'At touchdown, the path meets the ground at a small angle, 3°, said “3 degrees”. What a degree is exactly comes in a moment.',
     teach: 'The path meets the ground at 3°.',
     ask: 'Where is the 3° angle in the picture?',
     answer: 'At the touchdown point, between the ground and the plane’s straight path down.',
   }, async (ctx) => {
     ctx.say();
     const L = S.land;
-    dyn(L.arc, L.note);
+    dyn(L.arc);
     await ctx.play(L.arc.show());
-    await ctx.wait(0.3);
+  });
+
+  // ================================================================== note
+  beat('note', {
+    learn: 'The gray note says this picture is not drawn to true size.',
+    teach: 'Read the gray note.',
+    ask: 'What does the gray note say?',
+    answer: 'That the picture is not drawn to true size; the lesson comes back to this near the end.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.land;
+    dyn(L.note);
     await ctx.play(Write(L.note, { runTime: 0.8 }));
   });
 
   // ================================================================== how-high
   beat('how-high', {
-    learn: 'Guess: four miles out, how high is the plane? A mile is 5,280 feet. Slide the gray dot along the feet scale, then tap ›.',
+    learn: 'Guess: four miles out, how high is the plane? A mile is 5,280 feet. Slide the gray dot along the line of feet, then tap ›.',
     teach: 'Slide the gray dot to your guess.',
     ask: 'Guess the plane’s altitude four miles before touchdown.',
     answer: 'Any estimate for now; the lesson ends by measuring it (about 1,100 feet).',
@@ -259,7 +272,7 @@
 
   // ================================================================== protractor
   beat('protractor', {
-    learn: 'This numbered ring is a *protractor*, a tool for measuring angles. The numbers tell us where each ray points.',
+    learn: 'This numbered ring is a *protractor*, a tool for measuring angles. On a small screen, only every third number is printed.',
     teach: 'The numbered ring: a protractor.',
     ask: 'What is a protractor for?',
     answer: 'Measuring angles in degrees. This one is a full ring, numbered every 10° from 0 to 350.',
@@ -355,12 +368,19 @@
 
   // ================================================================== symbol
   beat('symbol', {
-    learn: 'We write the measure of ∠AOB as ∡AOB, the same sign with a small curved arrow. ∠AOB is a pair of rays; ∡AOB is a number, 110°.',
+    learn: 'We write the measure of ∠AOB as ∡AOB, the same sign with a small arc across it. ∠AOB is a pair of rays; ∡AOB is a number, 110°.',
     teach: '∡AOB: the measure of angle AOB.',
     ask: 'What is the difference between ∠AOB and ∡AOB?',
     answer: '∠AOB is the angle, a pair of rays; ∡AOB is its measure, the number 110°. Many books write m∠AOB for the measure.',
   }, async (ctx) => {
     ctx.say();
+    if (ctx.narrow) {
+      await sayLine(ctx, `${gd('\\measuredangle AOB')}=${co('160-50')}=${gd('110^{\\circ}')}`, { size: 18 });
+      const def = T('∡AOB: the measure of ∠AOB', [centerX(ctx), rowY(ctx, 1)], { size: 15, color: K.meas });
+      dyn(def);
+      await ctx.play(Write(def, { runTime: 0.7 }));
+      return;
+    }
     const eq = `${gd('\\underbrace{\\measuredangle AOB}_{\\text{the measure of }\\angle AOB}')}=${co('\\underbrace{160-50}_{\\text{coordinates}}')}=${gd('\\underbrace{110^{\\circ}}_{\\text{measure}}')}`;
     await sayLine(ctx, eq, { size: 20, dy: 6 });
   });
@@ -368,10 +388,10 @@
   // ================================================================== half
   const HALF = [-4.9, -3.3, 4.9, 4.9];
   beat('half', {
-    learn: 'A half ring numbered 0 to 180 is enough for angles up to 180°. Put its center, the middle of the flat side, on the vertex O.',
-    teach: 'A half protractor, its center on O.',
-    ask: 'Where does the center of the protractor go?',
-    answer: 'On the vertex of the angle, here O.',
+    learn: 'An angle is measured the short way around, so it is never more than 180°. That is why half a ring, numbered 0 to 180, is enough.',
+    teach: 'A half protractor, 0 to 180.',
+    ask: 'Why is a half ring enough?',
+    answer: 'An angle is measured the short way around, so it is never more than 180°.',
   }, async (ctx) => {
     ctx.say();
     const gone = kids(S.arc, S.arc.parts.wedge, S.arc.parts.label, ...S.r36, ...S.prot.mobs, S.ro, S.line);
@@ -385,6 +405,17 @@
     dyn(S.half.mobs, S.ro);
     await ctx.play(S.half.show({ runTime: 1.2 }));
     await ctx.play(S.ro.show());
+  });
+
+  // ================================================================== center
+  beat('center', {
+    learn: 'Put the protractor’s center, the middle of its flat side, on the vertex O.',
+    teach: 'The center sits on the vertex O.',
+    ask: 'Where does the center of the protractor go?',
+    answer: 'On the vertex of the angle, here O.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.half.mobs[0], { scale: 1.04, runTime: 0.9 }));
   });
 
   // ================================================================== turn
@@ -401,7 +432,9 @@
     const live = (S.live = M('', hudPos(ctx, 0, false, 2), { size: n ? 18 : 21 }));
     let lastTex = '';
     live.addUpdater(() => {
-      const v = S.ro.values(), tex = `${co(String(v.A))}-${co(String(v.B))}=${gd(`${Math.round(Math.abs(v.A - v.B) * 100) / 100}^{\\circ}`)}`;
+      const v = S.ro.values();
+      if (v.A > 180 || v.B > 180) return;
+      const hi = Math.max(v.A, v.B), lo = Math.min(v.A, v.B), tex = `${co(String(hi))}-${co(String(lo))}=${gd(`${Math.round((hi - lo) * 100) / 100}^{\\circ}`)}`;
       if (tex !== lastTex) { lastTex = tex; live.setContent(tex); }
     });
     const count = (S.count = T('places 0 of 3', hudPos(ctx, 1, false, 2), { size: n ? 14 : 15, color: K.muted }));
@@ -447,7 +480,10 @@
     answer: 'No. Put the 0 on either side of the angle and the other side reads the same measure, 110°.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.half.moveTo({ base: BASE0 + AOB.A, dir: -1 }, { runTime: 1.8 }));
+    if (S.live && hasKid(S.live)) await ctx.play(FadeOut(S.live, { runTime: 0.4 }));
+    S.line = null;
+    await ctx.play(S.half.flip());
+    await ctx.play(S.half.turn(-70, { runTime: 1.4 }));
     await sayLine(ctx, `${co('110')}-${co('0')}=${gd('110^{\\circ}')}`, { size: 21, rows: 2 });
   });
 
@@ -476,7 +512,7 @@
   });
 
   beat('cod-bars', {
-    learn: 'So we put bars around the difference. They mean *absolute value*: drop any minus sign. ∡COD = |20 − 90| = |−70| = 70°.',
+    learn: `So we put bars around the difference. They mean *absolute value*: drop any minus sign. ${nb('∡COD = |20 − 90| = |−70| = 70°')}.`,
     teach: 'The bars drop the minus: ∡COD = 70°.',
     ask: 'Find ∡COD for coordinates 20 and 90. What are the bars for?',
     answer: '∡COD = |20 − 90| = |−70| = 70°. The bars keep the measure positive, so it does not matter which coordinate comes first.',
@@ -588,7 +624,7 @@
   });
 
   beat('part-four', {
-    learn: 'Part four: call the sides’ coordinates a (for OA) and b (for OB). Then ∡AOB = |a − b|, the absolute value of the difference.',
+    learn: `Part four: call the coordinates a (for OA) and b (for OB). Then ${nb('∡AOB = |a − b|')} is their absolute difference.`,
     teach: 'Part four: the measure is |a − b|.',
     ask: 'What does part four say, and what do the bars mean?',
     answer: 'The measure is the absolute value of the difference of the coordinates, |a − b|. The absolute value drops a minus sign: |−7| = 7.',
@@ -598,7 +634,7 @@
   });
 
   beat('ruler-again', {
-    learn: 'Remember the Ruler Postulate? On a ruler, points with coordinates a and b are |a − b| apart. Same idea, for rays.',
+    learn: `Remember the Ruler Postulate? On a ruler, points with coordinates a and b are ${nb('|a − b|')} apart. Same idea, for rays.`,
     teach: 'Like the Ruler Postulate: AB = |a − b|.',
     ask: 'How is the Protractor Postulate like the Ruler Postulate?',
     answer: 'Both number things one to one (points on a line, rays of a half-turn) and both find a size as |a − b|: a distance AB, a measure ∡AOB.',
@@ -907,7 +943,7 @@
     await ctx.play(LaggedStart([Create(L.ground, { runTime: 0.8 }), Create(L.strip, { runTime: 0.5 }), Create(L.path, { runTime: 0.8 }), FadeIn(L.plane, { runTime: 0.6 }), L.arc.show(), Write(L.note, { runTime: 0.6 }), Create(L.brace, { runTime: 0.6 }), Write(L.braceLab, { runTime: 0.6 })], { lagRatio: 0.25 }));
     await ctx.wait(0.4);
     // a half protractor, its base along the ground, slides onto the touchdown point
-    const pr = (S.pr = AN.protractor(ctx.scene, { at: [-5.5, 0], kind: 'half', r: 3.2, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [0, 90, 180] : 30 }, id: 'land' }));
+    const pr = (S.pr = AN.protractor(ctx.scene, { at: [-5.5, 0], kind: 'half', r: 3.2, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [90, 180] : [30, 60, 90, 120, 150, 180] }, id: 'land' }));
     const ro = pr.readout(fake({ p: 165 }), ['p'], { color: K.coord });
     dyn(pr.mobs, ro);
     await ctx.play(AnimGroup([FadeOut(L.note, { runTime: 0.5 }), pr.show({ runTime: 1.2 })]));
@@ -917,7 +953,7 @@
     // on a phone the 3° label, the teal 15 and a gold 15° inside the ring would all meet in one small wedge:
     // the gold label goes just outside the ring instead, and it replaces the teal reading
     const Rpx = 3.2 * ctx.scene.cam.s;
-    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: n ? Math.round(0.6 * Rpx / ui) : 140, label: '15^{\\circ}', size: n ? 18 : 22, labelGap: n ? Math.round(0.72 * Rpx / ui) : 8 });
+    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: Math.round(0.6 * Rpx / ui), label: '15^{\\circ}', size: n ? 18 : 22, labelGap: Math.round(0.72 * Rpx / ui) });
     dyn(a15, a15.parts.wedge, a15.parts.label);
     await ctx.play(ro.show());
     await ctx.wait(0.3);
@@ -966,7 +1002,7 @@
   }, async (ctx) => {
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
-    const pr = AN.protractor(ctx.scene, { at: Z, kind: 'half', r: 1.7, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [0, 90, 180] : 30 }, id: 'scale' });
+    const pr = AN.protractor(ctx.scene, { at: Z, kind: 'half', r: 1.7, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [90, 180] : [30, 60, 90, 120, 150, 180] }, id: 'scale' });
     const ro = pr.readout(fake({ p: 177 }), ['p'], { color: K.coord });
     const ray = Line(Z, polar(Z, 9.2, 177), { stroke: K.text, width: 2, z: 9 });
     const a3 = AN.arc(ctx.scene, Z, [-1, 0], polar(Z, 1, 177), { color: K.meas, rpx: 54 });
@@ -1082,7 +1118,7 @@
 
   // ================================================================== teaser
   beat('teaser', {
-    learn: 'Next: Earth from above the North Pole. Gray rays mark the 24 time zones, where clocks differ by an hour. Purple follows one city.',
+    learn: 'Next: Earth from above the North Pole. 24 rays mark the time zones; the date line turns with Earth. Which ray is between two others?',
     teach: 'Next: Betweenness of Rays.',
     ask: 'Can you always tell by looking which of three rays is between the other two?',
     answer: 'Not always; the next lesson defines it with coordinates.',
