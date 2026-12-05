@@ -20,7 +20,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'machine', 'run', 'run-on', 'sure-guess', 'links', 'hook', 'letters', 'collapse', 'in-words', 'premises', 'conclusion', 'theorem', 'direct-proof', 'eclipse', 'eclipse-proof', 'missing', 'order', 'first-link', 'confess', 'rewrite', 'flip', 'crocodiles', 'driver', 'your-turn', 'car-chain', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'puzzle', 'machine', 'run', 'run-on', 'always', 'sure-guess', 'certain', 'events', 'links', 'hook', 'letters', 'collapse', 'in-words', 'premises', 'conclusion', 'theorem', 'direct-proof', 'eclipse', 'eclipse-proof', 'cricket', 'missing', 'order', 'first-link', 'scrambled', 'rewrite', 'rewrite-no', 'flip-why', 'flip', 'flip-same', 'crocodiles', 'croc-done', 'driver', 'your-turn', 'car-chain', 'resolve', 'takeaway', 'teaser'];
 const DALLAS = ['q2', 'q1', 'q4', 'q3'];
 const DALLAS_WRONG = ['q1', 'q2', 'q4', 'q3'];
 // the right answers, and the wrong ones of each guess beat
@@ -195,8 +195,8 @@ test('the machine: seven stations in a row on a laptop, the labels in order; thr
     await goTo(page, await idx(page, 'machine'));
     await settle(page);
     await page.waitForTimeout(500);
-    const labs = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => { const b = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(b.x), Math.round(b.y)]; }).filter((l) => ['wheelbarrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'].includes(l[0])));
-    assert.deepEqual(labs.map((l) => l[0]).sort(), ['bear', 'fan', 'his face', 'love-bird', 'pulley', 'toy bird', 'wheelbarrow']);
+    const labs = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => { const b = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(b.x), Math.round(b.y)]; }).filter((l) => ['wheelbarrow', 'pulley, wheel', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'].includes(l[0])));
+    assert.deepEqual(labs.map((l) => l[0]).sort(), ['bear', 'fan', 'his face', 'love-bird', 'pulley, wheel', 'toy bird', 'wheelbarrow']);
     assert.equal(new Set(labs.map((l) => l[2])).size, rows, `${rows} row(s) at ${vp.width}`);
     await ctx.close();
   }
@@ -218,7 +218,7 @@ test('the run, in two halves: the toy bird asks Do you love me? only in the seco
   await ctx.close();
 });
 
-test('sure guess: the right box is framed blue next to the yellow pick; the wrong pick says testing is not proof; ticks appear', async () => {
+test('sure guess: the right box is framed blue next to the yellow pick (and the caption says what the frames mean); the wrong pick says testing only makes it likely; ticks appear', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'sure-guess'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -233,14 +233,27 @@ test('sure guess: the right box is framed blue next to the yellow pick; the wron
   assert.ok(s.some((c) => /ffff00|255, 255, 0/i.test(c)), 'the pick is yellow');
   assert.ok(s.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'the right box is framed blue');
   assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'no green or red on a wrong pick here');
-  assert.match(await text(page, '#caption'), /Testing many times makes the breeze likely, not sure/);
+  assert.match(await text(page, '#caption'), /yellow is your pick, blue the true answer/);
+  assert.match(await text(page, '#caption'), /Testing only makes a breeze likely/);
   const ticks = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() === '✓').length);
   assert.equal(ticks, 7, 'one tick over each of the seven parts');
   await ctx.close();
 });
 
-test('links: six if-thens, each conclusion the next hypothesis, a teal and g gold', async () => {
+test('always, certain, events: suppose every step works; the ticks are explained; the letters a to g sit on the seven pictures, a teal and g gold', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g0 = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn || ''])));
+  assert.match(g0.always, /suppose each part always sets off the next/);
+  assert.match(g0['sure-guess'], /Tap one of the two boxes/);
+  assert.match(g0.certain, /tick marks a step that always works/); assert.match(g0.certain, /\*proof\*/);
+  assert.match(g0.events, /Seven events make six steps/);
+  await goTo(page, await idx(page, 'events'));
+  await settle(page);
+  await page.waitForTimeout(700);
+  const lt = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => getComputedStyle(l).opacity !== '0' && /^[a-g]$/.test(l.textContent.trim())).map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
+  assert.deepEqual(lt.map((x) => x[0]).sort(), ['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+  assert.equal(lt.find((x) => x[0] === 'a')[1], rgb('teal')); assert.equal(lt.find((x) => x[0] === 'g')[1], rgb('gold'));
+  assert.equal((await visible(page)).includes('✓'), false, 'the ticks have gone');
   await goTo(page, await idx(page, 'links'));
   await settle(page);
   await page.waitForTimeout(500);
@@ -249,6 +262,10 @@ test('links: six if-thens, each conclusion the next hypothesis, a teal and g gol
   assert.equal(t.length, 6);
   const parts = t.map((s) => s.replace(/^If /, '').replace(/\.$/, '').split(/, (?=the )/));
   for (let i = 0; i < 5; i++) assert.equal(parts[i][1], parts[i + 1][0], `link ${i + 1} ends where link ${i + 2} starts`);
+  // one row on a laptop: the boxes read left to right in the order of the chain
+  const boxes = await page.$$eval('[data-link]', (e) => e.map((x) => { const b = x.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y)]; }));
+  assert.equal(new Set(boxes.map((b) => b[1])).size, 1, 'one row');
+  assert.deepEqual(boxes.map((b) => b[0]), [...boxes.map((b) => b[0])].sort((a, b) => a - b), 'left to right');
   const cols = await colored(page);
   assert.ok(cols.some(([s, c]) => s === 'the man pushes the wheelbarrow' || (s === 'wheelbarrow' && c === rgb('teal'))), 'the first hypothesis is teal');
   assert.ok(cols.some(([s, c]) => s === 'face' && c === rgb('gold')), 'the last conclusion is gold');
@@ -277,12 +294,16 @@ test('letters, collapse, in words: six letter boxes, then one box a to g, then t
   await ctx.close();
 });
 
-test('hook: the step that names hypothesis and conclusion comes after the six if-thens are on screen', async () => {
+test('hook: the step that names the if-part and the then-part comes after the six if-thens are on screen', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn || ''])));
-  assert.match(g.hook, /conclusion/); assert.match(g.hook, /hypothesis/);
-  assert.doesNotMatch(g.links, /hypothesis|conclusion/, 'the six if-thens are shown before the names');
-  assert.match(g.collapse, /syllogism/, 'the collapse is tied to the last lesson');
+  assert.match(g.hook, /then-part/); assert.match(g.hook, /if-part/);
+  assert.doesNotMatch(g.links, /if-part|then-part|conclusion/, 'the six if-thens are shown before the names');
+  assert.match(g.collapse, /In the last lesson two if-thens joined into one/, 'the collapse is tied to the last lesson');
+  assert.doesNotMatch(g.collapse, /syllogism/, 'no unexplained jargon');
+  assert.match(g.conclusion, /not one if-then’s then-part/, 'conclusion is kept for the whole argument');
+  const all = Object.values(g).join(' ');
+  assert.doesNotMatch(all, /hypothesis/, 'the halves of an if-then are the if-part and the then-part');
   await goTo(page, await idx(page, 'hook'));
   await settle(page);
   assert.equal(await picks(page), 6);
@@ -307,7 +328,7 @@ test('the names come one per step: six premises, the conclusion a to g, a theore
 });
 
 test('missing: five links with one dashed gap; the right statement fills it in blue; a true but unconnected one is explained', async () => {
-  for (const [pick, re] of [['m1', /it hooks onto both neighbors/], ['m2', /True or not, it doesn’t connect/], ['m3', /True or not, it doesn’t connect/]]) {
+  for (const [pick, re] of [['m1', /ends where the next one begins/], ['m2', /This one doesn’t link up\. The gap must start “If the sky becomes dark” and end “crickets think it is night”/], ['m3', /This one doesn’t link up/]]) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');
     await goTo(page, await idx(page, 'missing'));
     await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -333,7 +354,7 @@ test('eclipse: the theorem comes first, then its proof with a dashed gap, and on
   await goTo(page, await idx(page, 'eclipse'));
   await settle(page);
   await page.waitForTimeout(500);
-  assert.ok(squash(await visible(page)).includes(squash('the temperature can be found without a thermometer')));
+  assert.ok(squash(await visible(page)).includes(squash('If there is a total eclipse, no thermometer is needed.')));
   assert.equal(await picks(page), 0, 'no proof yet');
   await goTo(page, await idx(page, 'eclipse-proof'));
   await settle(page);
@@ -341,19 +362,33 @@ test('eclipse: the theorem comes first, then its proof with a dashed gap, and on
   assert.equal(await picks(page), 5, 'the proof, gap included');
   const shown = await page.$$eval('[data-opt]', (e) => e.filter((x) => getComputedStyle(x).opacity !== '0' && x.getAttribute('opacity') !== '0').length);
   assert.equal(shown, 0, 'the answers are not shown yet');
+  assert.ok(squash(await visible(page)).includes(squash('If the chirps give the temperature, no thermometer is needed.')), 'the proof ends in the words of the statement');
+  const lr = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn || ''])));
+  assert.match(lr.cricket, /crickets chirp faster when it is warmer/, 'the cricket fact is its own step');
+  assert.doesNotMatch(lr.eclipse, /theorem/, 'the eclipse statement is not called a theorem before it is proved');
   await ctx.close();
 });
 
-test('order: Continue stays locked until all four are tapped; the right order collapses to the Dallas theorem', async () => {
+test('order: four numbered empty places first; Continue stays locked until all four are tapped, then the arrow says check; the right order collapses to the Dallas theorem', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'order'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  assert.match(await text(page, '#caption'), /press Check/);
+  assert.match(await text(page, '#caption'), /places 1 to 4/);
+  const nums = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => getComputedStyle(l).opacity !== '0' && /^[1-4]$/.test(l.textContent.trim())).map((l) => l.textContent.trim()));
+  assert.deepEqual(nums.sort(), ['1', '2', '3', '4'], 'four numbered places');
   for (let k = 0; k < 4; k++) {
     assert.equal(await nextLocked(page), true, `locked after ${k} taps`);
     await page.click(`[data-link="${DALLAS[k]}"]`);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1100);
   }
   assert.equal(await nextLocked(page), false);
+  assert.equal(await text(page, '#next .check'), 'check', 'the arrow says check');
+  // placed in plain reading order: one row, left to right
+  const row = await page.$$eval(DALLAS.map((d) => `[data-link="${d}"]`).join(','), (e) => e.map((x) => { const b = x.getBoundingClientRect(); return [x.getAttribute('data-link'), Math.round(b.x), Math.round(b.y)]; }));
+  const byX = [...row].sort((a, b) => a[1] - b[1]).map((r) => r[0]);
+  assert.deepEqual(byX, DALLAS, 'the placed boxes read left to right in chain order');
+  assert.equal(new Set(row.map((r) => r[2])).size, 1, 'on one row');
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(2200);
@@ -362,14 +397,22 @@ test('order: Continue stays locked until all four are tapped; the right order co
   await ctx.close();
 });
 
-test('order: a wrong order shows the right one in blue and says where to start', async () => {
+test('order: a wrong order is marked red, then the right chain appears as blue boxes; the caption gives the same rule as the next step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guess(page, 'order', DALLAS_WRONG);
-  await page.waitForTimeout(1500);
-  assert.match(await text(page, '#caption'), /hypothesis appears nowhere else: Dallas/);
+  await goTo(page, await idx(page, 'order'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+  await page.evaluate((d) => window.player.gate.widget.setDraft(d), DALLAS_WRONG);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => [...document.querySelectorAll('#stage path')].some((e) => /fc6255|252, 98, 85/i.test(e.getAttribute('stroke') || '')), null, { timeout: 8000 });
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+  await page.waitForTimeout(500);
+  assert.match(await text(page, '#caption'), /That order doesn’t chain\. Start with the link whose if-part is no other link’s then-part: Dallas/);
   const v = squash(await visible(page));
-  assert.ok(v.includes(squash('Dallas → plane → airport → cabs → taxis')), 'the right order is written out, short');
-  assert.ok((await strokes(page)).some((c) => /ffff00|255, 255, 0/i.test(c)), 'the learner order stays yellow');
+  for (const d of ['If you go to Dallas, you take a plane.', 'If you take a plane, you go to the airport.', 'If you go to the airport, you see the cabs lined up.']) assert.ok(v.includes(squash(d)), d);
+  assert.equal(await picks(page), 4, 'the right chain is drawn as four boxes');
+  const st = await strokes(page);
+  assert.ok(st.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'the right chain has blue frames');
+  assert.ok(!st.some((c) => /fc6255|252, 98, 85/i.test(c)), 'the red marks are gone');
   await ctx.close();
 });
 
@@ -379,14 +422,18 @@ test('first link: the right Dallas chain is shown again and the caption says why
   await settle(page);
   await page.waitForTimeout(800);
   assert.equal(await picks(page), 4);
-  assert.match(await text(page, '#caption'), /No other statement ends with going to Dallas/);
+  assert.match(await text(page, '#caption'), /No link’s then-part is “you go to Dallas”/);
   assert.ok(squash(await visible(page)).includes(squash('No link ends with Dallas, so it comes first.')));
   await ctx.close();
 });
 
-test('confess: the scrambled sentences are on screen, with the theorem', async () => {
+test('scrambled: the sentences are on screen, with the theorem; the caption does not call the quote a proof', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'confess'));
+  const gl = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'scrambled').guide.learn);
+  assert.doesNotMatch(gl, /was a proof/); assert.match(gl, /puzzle/);
+  const gp = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'puzzle').guide.learn);
+  assert.match(gp, /Illogical: unable to reason well/); assert.match(gp, /Despised: looked down on/);
+  await goTo(page, await idx(page, 'scrambled'));
   await settle(page);
   await page.waitForTimeout(900);
   const v = squash(await visible(page));
@@ -394,35 +441,52 @@ test('confess: the scrambled sentences are on screen, with the theorem', async (
   await ctx.close();
 });
 
-test('rewrite and flip: the sentences become if-thens, then the crocodile one becomes its contrapositive with a flip mark', async () => {
+test('rewrite, rewrite-no, flip-why, flip: the sentences become if-thens one at a time, the crocodile one is shown not to hook, then flipped with the old version kept in gray', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'rewrite'));
   await settle(page);
   await page.waitForTimeout(700);
   assert.equal(await picks(page), 3);
+  let v = squash(await visible(page));
+  assert.ok(v.includes(squash('If you are a baby, you are illogical.')) && v.includes(squash('If you are illogical, you are despised.')));
+  assert.ok(v.includes(squash('Nobody is despised who can manage a crocodile.')), 'the hard one is still as written');
+  await goTo(page, await idx(page, 'rewrite-no'));
+  await settle(page);
+  await page.waitForTimeout(700);
   assert.ok(squash(await visible(page)).includes(squash('If you can manage a crocodile, you are not despised.')));
+  await goTo(page, await idx(page, 'flip-why'));
+  await settle(page);
+  assert.match(await text(page, '#caption'), /nothing ends with/);
   await goTo(page, await idx(page, 'flip'));
   await settle(page);
   await page.waitForTimeout(700);
-  const v = await visible(page);
-  assert.ok(squash(v).includes(squash('If you are despised, you cannot manage a crocodile.')));
-  assert.equal((v.match(/↺/g) || []).length, 1, 'one flip mark');
-  assert.match(await text(page, '#caption'), /contrapositive/);
+  const vv = await visible(page);
+  assert.ok(squash(vv).includes(squash('If you are despised, you cannot manage a crocodile.')));
+  assert.ok(squash(vv).includes(squash('was: If you can manage a crocodile, you are not despised.')), 'the old version stays beside the flip');
+  assert.equal((vv.match(/↺/g) || []).length, 1, 'one flip mark');
+  assert.match(await text(page, '#caption'), /contrapositive, or flip/);
   await ctx.close();
 });
 
-test('crocodiles: the chain ends as the theorem, babies cannot manage crocodiles', async () => {
+test('crocodiles, croc-done: the ordered chain stays on screen with its arrows, then ends as the theorem, babies cannot manage crocodiles', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'crocodiles'));
   await settle(page);
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(900);
+  assert.equal(await picks(page), 3, 'the three boxes are still there');
+  const row = await page.$$eval('[data-link]', (e) => e.map((x) => { const b = x.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y)]; }));
+  assert.equal(new Set(row.map((r) => r[1])).size, 1, 'in one row, left to right');
+  assert.ok(squash(await visible(page)).indexOf(squash('If you are illogical, you are despised.')) < squash(await visible(page)).indexOf(squash('If you are despised, you cannot manage a crocodile.')), 'in chain order');
+  await goTo(page, await idx(page, 'croc-done'));
+  await settle(page);
+  await page.waitForTimeout(900);
   assert.equal(await picks(page), 1);
   assert.ok(squash(await visible(page)).includes(squash('If you are a baby, you cannot manage a crocodile.')));
   await ctx.close();
 });
 
 test('your turn: the tempting yes gets its own explanation and a red cross; the chain has five links and two flips', async () => {
-  for (const [pick, re, cross] of [['yes', /Tempting: no belief joins drive to price/, 1], ['no', /Right\. Chain them, flipping two/, 0]]) {
+  for (const [pick, re, cross] of [['yes', /no single belief links front-wheel drive to price/, 1], ['no', /Right\. Chain them, flipping two/, 0]]) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');
     await goTo(page, await idx(page, 'your-turn'));
     await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -476,7 +540,7 @@ test('takeaway: a step before the teaser lists on screen what to keep', async ()
   await settle(page);
   await page.waitForTimeout(900);
   const v = squash(await visible(page));
-  for (const s of ['A direct proof is a chain of if-thens in which each conclusion is the next hypothesis.', 'first hypothesis', 'last conclusion',
+  for (const s of ['A direct proof is a chain of if-thens in which each then-part is the next if-part.', 'first if-part', 'last then-part',
     'A theorem is a statement proved by deduction from statements already accepted.']) assert.ok(v.includes(squash(s)), s);
   for (const k of ['1', '2', '3', '4']) assert.ok((await hudText(page)).includes(k), `line ${k} is numbered`);
   await ctx.close();
@@ -486,7 +550,7 @@ test('directions name what to tap, never just "tap your answer"', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => window.LESSON.beats.filter((b) => b.id !== 'quote').map((b) => [b.id, b.guide.learn, b.guide.teach]));
   for (const [id, learn, teach] of g) for (const s of [learn, teach]) assert.doesNotMatch(s, /tap your answer|tap it\b/i, id);
-  const want = { 'sure-guess': /two boxes/, 'missing': /three boxes/, 'order': /Tap the boxes one at a time/, 'your-turn': /Tap yes or no/ };
+  const want = { 'sure-guess': /two boxes/, 'missing': /three boxes/, 'order': /Tap the four boxes/, 'your-turn': /Tap the yes box or the no box/ };
   for (const [id, re] of Object.entries(want)) assert.match(g.find((x) => x[0] === id)[1], re, id);
   await ctx.close();
 });
@@ -498,7 +562,8 @@ test('resolve: the machine again, with a to g and the word theorem', async () =>
   await page.waitForTimeout(900);
   const v = await visible(page);
   assert.ok(v.includes('theorem') && v.includes('barrow') && v.includes('his face') && v.includes('the proof'));
-  assert.ok(squash(v).includes('a→b→c→d→e→f→g'));
+  assert.ok(squash(v).includes('a→b,b→c,…,f→g'), 'the premises are written as in the earlier steps, not run together');
+  assert.ok(v.includes('a') && !/a → b → c/.test(v));
   assert.ok(squash(v).includes('a→g'), 'the theorem a to g stands next to the stamp');
   await ctx.close();
 });
@@ -558,7 +623,8 @@ test('teaching mode, 360 x 740: in the last picture nothing sits inside the theo
   const stamp = labs.find((l) => l.t === 'theorem');
   assert.ok(stamp, 'the stamp is shown');
   for (const l of labs) if (l !== stamp) assert.ok(!hit(l, stamp), `"${l.t}" overlaps the stamp`);
-  const row1 = labs.filter((l) => ['b', 'c', 'd', 'e', 'f'].includes(l.t));
+  const row1 = labs.filter((l) => ['b,', 'b', 'c,', '…,', 'f'].includes(l.t));
+  assert.ok(row1.length >= 4, 'the row of letters is shown');
   assert.equal(new Set(row1.map((l) => Math.round(l.y))).size, 1, 'the row of letters is on one line');
   await ctx.close();
 });

@@ -1,6 +1,6 @@
-// "Direct Proof: Arguments with Several Premises": the opening quote, then 28 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "Direct Proof: Arguments with Several Premises": the opening quote, then 40 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them.
-// Colors: the first hypothesis of a proof (quantity a) is teal and its last conclusion (quantity g) gold, in every sentence and letter;
+// Colors: the first if-part of a proof (quantity a) is teal and its last then-part (quantity g) gold, in every sentence and letter;
 // middle links are white. In the driver puzzle "front-wheel drive" is teal and "expensive" gold. Green and red only mean right and wrong.
 // Each beat clears the stage itself (or says what it keeps), so replaying the beats up to any step always rebuilds the same picture.
 (function (root) {
@@ -16,7 +16,7 @@
   const tc = (s) => `[${TEAL}|${s}]`, gc = (s) => `[${GOLD}|${s}]`; // colored words inside a chain node
 
   // ---------------------------------------------------------------- the words of the lesson
-  // the six links of the machine: the conclusion of each is the hypothesis of the next
+  // the six links of the machine: the then-part of each is the if-part of the next
   const EVENTS = ['the man pushes the wheelbarrow', 'the pulley turns the kicking wheel', 'the bear eats the doll', 'the string is pulled',
     'the toy bird asks “Do you love me?”', 'the love-bird nods', 'the fan blows a breeze on his face'];
   const LINKS = EVENTS.slice(0, 6).map((e, i) => {
@@ -24,17 +24,21 @@
     return { id: 'l' + (i + 1), text: `If ${hyp}, ${con}.` };
   });
   const THEOREM_WORDS = `If ${tc(EVENTS[0])}, ${gc(EVENTS[6])}.`;
-  // the eclipse proof (one link is missing)
+  // the chain row: on a laptop the boxes stand in one row, so they read left to right (the shared snake would run back along its second row)
+  const rowLay = (ctx, n) => (ctx.narrow || (ctx.uiScale > 1 && n > 5) ? 'auto' : 'row');
+  // the eclipse proof (one link is missing); it ends in the very words of the statement it proves
+  const NO_THERMO = 'no thermometer is needed';
   const ECLIPSE = [
     { id: 'e1', text: `If ${tc('there is a total eclipse')}, the sky becomes dark.` },
     { id: 'gap', text: '?' },
     { id: 'e3', text: 'If crickets think it is night, they start chirping.' },
     { id: 'e4', text: 'If crickets start chirping, the chirps give the temperature.' },
-    { id: 'e5', text: `If the chirps give the temperature, ${gc('no thermometer is needed')}.` },
+    { id: 'e5', text: `If the chirps give the temperature, ${gc(NO_THERMO)}.` },
   ];
   // on a phone only the gap and its two neighbors are boxed (all a guess needs); a short line stands for the rest of the proof
   const ECLIPSE_NARROW = [ECLIPSE[0], ECLIPSE[1], ECLIPSE[2]];
   const GAP_FILL = 'If the sky becomes dark, crickets think it is night.';
+  const TEMP_FACT = 'crickets chirp faster when it is warmer, so counting chirps gives the temperature';
   const MISSING_OPTS = [
     { id: 'm1', text: GAP_FILL },
     { id: 'm2', text: 'If the sky becomes dark, the temperature drops.' },
@@ -76,10 +80,10 @@
   const CAR_FLIP5 = 'If a car has good brakes, it is not low-powered, so it is powerful.';
   // what to keep, as it is written on the last screen before the teaser
   const TAKEAWAY = [
-    [['A direct proof is a chain of if-thens in which each conclusion is the next hypothesis.', W_]],
-    [['Its premises prove its conclusion: the ', W_], ['first hypothesis', TEAL], [' brings the ', W_], ['last conclusion', GOLD], ['.', W_]],
+    [['A direct proof is a chain of if-thens in which each then-part is the next if-part.', W_]],
+    [['A proof shows that the ', W_], ['first if-part', TEAL], [' leads, link by link, to the ', W_], ['last then-part', GOLD], ['.', W_]],
     [['A theorem is a statement proved by deduction from statements already accepted.', W_]],
-    [['To untangle a proof: write if-thens, swap any that won’t hook on for their contrapositives, then put them in order.', W_]],
+    [['To untangle a proof: write if-thens, flip any that won’t hook on (swap its parts, put “not” in both), then put them in order.', W_]],
   ];
 
   // ---------------------------------------------------------------- helpers
@@ -199,9 +203,20 @@
     await ctx.play(reframe(ctx, M.box, { insets: ch.inset(), pad: 8, runTime }));
   }
 
-  // ================================================================== 2. the machine: shown, then run in two halves
+  // ================================================================== 1b. the quote is a puzzle for later
+  beat('puzzle', {
+    learn: 'That quote is a puzzle we will solve at the end. (Illogical: unable to reason well. Despised: looked down on.) First, a machine.',
+    teach: 'A puzzle for later. First, a machine.',
+    ask: 'What do you think the quote says about babies?',
+    answer: 'Put together, its three statements say that babies cannot manage crocodiles; the lesson shows how.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.5);
+  });
+
+  // ================================================================== 2. the machine: shown, run in two halves, then "suppose every step works"
   beat('machine', {
-    learn: 'A made-up machine for keeping cool. A man sits with a wheelbarrow; a pulley, a wheel, a bear, two birds and a fan wait in a row.',
+    learn: 'A made-up machine for keeping cool: wheelbarrow, pulley and kicking wheel, bear, two birds, fan. Arrows show what sets off what.',
     teach: 'A machine for keeping cool.',
     ask: 'What does the man have to do to get a breeze?',
     answer: 'Push the wheelbarrow; the machine does the rest.',
@@ -214,7 +229,7 @@
   });
 
   beat('run', {
-    learn: 'The push pulls a rope over the pulley, a wheel a rope runs on. That spins the kicking wheel: its boots kick the bear. It eats the doll.',
+    learn: 'The push pulls a rope over the pulley. That spins the kicking wheel, whose boots kick the bear, so the bear eats the doll beside it.',
     teach: 'The push sets off the pulley and bear.',
     ask: 'What does the push set off first?',
     answer: 'The rope turns the pulley, which spins the kicking wheel; its boots kick the bear, and the bear eats the doll.',
@@ -233,8 +248,19 @@
     await S.M.run(ctx, { part: 2 });
   });
 
+  beat('always', {
+    learn: 'Now suppose each part always sets off the next one: every push turns the pulley, every kick makes the bear eat, and so on.',
+    teach: 'Suppose every part always works.',
+    ask: 'What are we supposing about each part?',
+    answer: 'That it always sets off the next part, every single time.',
+  }, async (ctx) => {
+    ctx.say();
+    const M = S.M;
+    for (let k = 0; k < 6; k++) await ctx.play(E.ShowPassingFlash(M.conns[k], { color: K.text, runTime: 0.45 }));
+  });
+
   beat('sure-guess', {
-    learn: 'The machine is reset. Without running it again, can you be sure a push will always bring a breeze? Tap one of the two boxes below.',
+    learn: 'Reset the machine. Can you be sure, without running it again, that a push always brings a breeze? Tap one of the two boxes below.',
     teach: 'Tap a box: can you be sure?',
     ask: 'What would make the result certain?',
     answer: 'Every step being certain: if each event always causes the next, the push always causes the breeze.',
@@ -242,18 +268,44 @@
     ctx.say();
     await wipe(ctx, 0.7);
     const n = ctx.narrow;
-    const w = (S.opts = W.options(ctx.scene, [{ id: 'links', text: 'Yes, if every step always works.' }, { id: 'tests', text: 'Only by testing it many times.' }], { size: n ? 15 : 17 }));
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'links', text: 'Yes: every step always works, so the whole run does.' }, { id: 'tests', text: 'No: only many test runs could tell us.' }], { size: n ? 15 : 17 }));
     const M = (S.M = FG.machine(ctx));
     ctx.frameNow(M.box, { insets: w.inset(), pad: 10 });
     await ctx.play(M.drawOn({ lag: 0.2 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'links' });
     const ok = pick === 'links';
-    ctx.say(ok ? 'Yes. If every step is certain, the first event forces the last, every time. That is the idea behind a proof.'
-      : 'Testing many times makes the breeze likely, not sure. If every step is certain, the push forces the breeze, every time.', 'Certain steps make a sure result.');
+    ctx.say(ok ? 'Yes. Your pick has a yellow frame, the true answer a blue one. If every step is certain, the push forces the breeze.'
+      : 'Not quite: yellow is your pick, blue the true answer. Testing only makes a breeze likely; certain steps make it sure.', 'Certain steps make a sure result.');
     const ticks = (S.ticks = M.ticks());
     await ctx.play(w.reveal('links'));
     await ctx.play(LaggedStart(ticks.map((t) => Write(t, { runTime: 0.4 })), { lagRatio: 0.45 }));
+  });
+
+  beat('certain', {
+    learn: 'Each tick marks a step that always works. Certain steps in a row make a *proof*: reasoning that shows a result must happen.',
+    teach: 'Certain steps in a row: a proof.',
+    ask: 'What does each tick stand for?',
+    answer: 'A step that always works. When every step is certain, the end result is certain too.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide()); // the two answers have done their job
+    await ctx.play(Indicate(S.ticks, { scale: 1.3, runTime: 0.8 }));
+  });
+
+  beat('events', {
+    learn: 'Give the seven events letters: a for the push (teal) to g for the breeze (gold). Seven events make six steps, one per arrow.',
+    teach: 'Letters a to g on the seven events.',
+    ask: 'How many steps join seven events?',
+    answer: 'Six: one for each arrow between neighboring events.',
+  }, async (ctx) => {
+    ctx.say();
+    const M = S.M;
+    await ctx.play(FadeOut(S.ticks, { runTime: 0.5 }));
+    const L = (S.letters = M.pos.map((p, k) => Text('abcdefg'[k], { at: ctx.narrow ? [p[0] - 1.05, p[1] + M.h * 0.42] : [p[0], p[1] + M.h * 0.56 + 0.3], size: ctx.narrow ? 20 : 24, // on a phone beside the picture: the vertical arrows run through the middle
+       color: k === 0 ? TEAL : k === 6 ? GOLD : K.text, z: 31 })));
+    M.all.push(...L);
+    await ctx.play(LaggedStart(L.map((t) => Write(t, { runTime: 0.5 })), { lagRatio: 0.4 }));
   });
 
   // ================================================================== 3. the machine as if-thens, then as letters
@@ -271,7 +323,7 @@
     const sizes = n ? [14, 13, 12, 11, 10] : [chainSize(ctx)];
     let ch;
     for (const sz of sizes) {
-      ch = LG.chain(ctx.scene, LINKS, { place: n ? 'top' : 'bottom', size: sz });
+      ch = LG.chain(ctx.scene, LINKS, { place: n ? 'top' : 'bottom', size: sz, layout: rowLay(ctx, LINKS.length) });
       if (chainBottom(ch, LINKS.map((l) => l.id)) <= limit) break;
     }
     S.chain = ch;
@@ -280,10 +332,10 @@
   });
 
   beat('hook', {
-    learn: 'Each if-then’s conclusion (its then-part) is the next one’s hypothesis (its if-part). So they hook together like links of a chain.',
-    teach: 'Each conclusion is the next hypothesis.',
+    learn: 'In each if-then, the part after “if” is the if-part and the rest is the then-part. The then-part of one is the if-part of the next.',
+    teach: 'Each then-part is the next if-part.',
     ask: 'What do neighboring statements have in common?',
-    answer: 'The conclusion of each is the hypothesis of the next.',
+    answer: 'The then-part of each if-then is the if-part of the next, so they hook together like the links of a chain.',
   }, async (ctx) => {
     ctx.say();
     const ch = S.chain;
@@ -295,7 +347,7 @@
   });
 
   beat('letters', {
-    learn: 'Shorter: give each event a letter, a to g. Then a → b is short for “if a, then b”: the arrow reads “then”.',
+    learn: 'Shorter: swap each event for its letter. “a → b” is short for “if a, then b”: the arrow reads “then”.',
     teach: 'Letters a to g; the arrow reads “then”.',
     ask: 'What does e → f stand for?',
     answer: 'If the toy bird asks “Do you love me?”, the love-bird nods.',
@@ -314,10 +366,10 @@
   });
 
   beat('collapse', {
-    learn: 'As in the last lesson’s syllogism, a → b and b → c give a → c. Do that again and again down the chain: the middle letters drop out.',
-    teach: 'Drop the middle letters: a → g.',
+    learn: 'In the last lesson two if-thens joined into one: a → b and b → c give a → c. Repeat down the chain until only a → g is left.',
+    teach: 'Join the links: only a → g is left.',
     ask: 'Why may the middle letters drop out?',
-    answer: 'Each one is the conclusion of one link and the hypothesis of the next, so it passes the event on: a brings b, b brings c, and so on to g.',
+    answer: 'Each one is the then-part of one link and the if-part of the next, so it passes the event on: a brings b, b brings c, and so on to g.',
   }, async (ctx) => {
     ctx.say();
     const ch = S.chain;
@@ -334,9 +386,9 @@
   });
 
   beat('in-words', {
-    learn: 'So a → g. In words: if the man pushes the wheelbarrow, the fan blows a breeze on his face. Every step between is guaranteed.',
+    learn: 'So a → g. In words: if the man pushes the wheelbarrow, the fan blows a breeze on his face, as long as every step is certain.',
     teach: 'a → g in words: push, and get a breeze.',
-    ask: 'What is the conclusion in words?',
+    ask: 'What does a → g say in words?',
     answer: 'If the man pushes the wheelbarrow, the fan blows a breeze on his face.',
   }, async (ctx) => {
     ctx.say();
@@ -351,10 +403,10 @@
   // ================================================================== 4. the names: premises, conclusion, theorem, direct proof
   // The whole picture is laid out in the first of the four beats; each beat writes its own part.
   beat('premises', {
-    learn: 'The six if-thens are the argument’s *premises*: the statements it starts from and accepts. The last lesson’s syllogisms had two.',
+    learn: 'Reasoning like this is an *argument*, not a quarrel. The six if-thens it starts from and takes as true are its *premises*.',
     teach: 'The six if-thens are the premises.',
     ask: 'What is a premise?',
-    answer: 'A statement an argument starts from and accepts as true. This argument has six.',
+    answer: 'A statement an argument starts from and takes as true (it is accepted, not checked). This argument has six.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
@@ -387,10 +439,10 @@
   });
 
   beat('conclusion', {
-    learn: 'Where the premises lead, a → g, is the argument’s *conclusion*: the statement it sets out to show.',
+    learn: 'Where the premises lead, a → g, is the argument’s *conclusion*: what the whole argument shows, not one if-then’s then-part.',
     teach: 'a → g is the conclusion.',
     ask: 'What is the conclusion of this argument?',
-    answer: 'a → g: if the man pushes the wheelbarrow, the fan blows a breeze on his face.',
+    answer: 'a → g: if the man pushes the wheelbarrow, the fan blows a breeze on his face. (Not the then-part of a single if-then.)',
   }, async (ctx) => {
     ctx.say();
     const N = S.names;
@@ -409,10 +461,10 @@
   });
 
   beat('direct-proof', {
-    learn: 'The whole argument, premises linked straight through to the conclusion, is a *direct proof*: it goes directly from a to g.',
+    learn: 'The whole chain, premises leading step by step to the conclusion, is a *direct proof*: straight from a to g, with no detour.',
     teach: 'The whole chain: a direct proof.',
     ask: 'What makes this a direct proof?',
-    answer: 'Its premises link one after another, each conclusion the next hypothesis, straight from the first hypothesis to the last conclusion.',
+    answer: 'Its premises link one after another, each then-part the next if-part, straight from a to g. (The next lesson takes a detour.)',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Write(S.names.top.m, { runTime: 0.9 }));
@@ -421,8 +473,8 @@
   // ================================================================== 5. a proof with a link missing
   // The theorem, the proof and the three answers are laid out together in the first beat (the answers stay hidden until the third).
   beat('eclipse', {
-    learn: 'A new theorem. In a total eclipse the moon hides the whole sun. Somehow that lets you find the temperature without a thermometer.',
-    teach: 'A new theorem: an eclipse and crickets.',
+    learn: 'A new statement to prove. In a total eclipse the moon hides the sun; the claim is that no thermometer is needed.',
+    teach: 'A new statement: an eclipse and crickets.',
     ask: 'What is a total eclipse of the sun?',
     answer: 'The moon passes in front of the sun and hides all of it, so the sky goes dark in the daytime.',
   }, async (ctx) => {
@@ -436,11 +488,11 @@
     let thm, w, ch, tailY = 0, cs = 0;
     for (let i = 0; i < tiers.length; i++) {
       const [ts, c, os] = tiers[i];
-      thm = rich(ctx, [['If ', W_], ['there is a total eclipse', TEAL], [', ', W_], ['the temperature can be found without a thermometer', GOLD], ['.', W_]], [A.cx, A.y0 + 2], { size: ts, width: Math.min(A.w, 760 * ui) });
+      thm = rich(ctx, [['If ', W_], ['there is a total eclipse', TEAL], [', ', W_], [NO_THERMO, GOLD], ['.', W_]], [A.cx, A.y0 + 2], { size: ts, width: Math.min(A.w, 760 * ui) });
       const T = Math.ceil(thm.h + 12 * ui);
       w = W.options(ctx.scene, MISSING_OPTS, n ? { size: os, maxBox: 290 } : { size: os, layout: 'row', maxBox: 270 });
-      ch = lowered(ctx, T, () => LG.chain(ctx.scene, nodes, { place: 'top', size: c }));
-      const probe = lowered(ctx, T, () => LG.chain(ctx.scene, solved, { place: 'top', size: c }));
+      ch = lowered(ctx, T, () => LG.chain(ctx.scene, nodes, { place: 'top', size: c, layout: rowLay(ctx, nodes.length) }));
+      const probe = lowered(ctx, T, () => LG.chain(ctx.scene, solved, { place: 'top', size: c, layout: rowLay(ctx, nodes.length) }));
       cs = c;
       tailY = chainBottom(probe, ids) + 10 * ui;
       const need = tailY + (n ? c * 1.5 * ui : 0);
@@ -464,7 +516,7 @@
   });
 
   beat('eclipse-proof', {
-    learn: 'Its proof is a chain of if-thens; the dashed box is a missing link. The last links use a real fact: crickets chirp faster when warm.',
+    learn: 'Its proof is a chain of if-thens, with one link missing: the dashed box.',
     teach: 'Its proof, with one link missing.',
     ask: 'Where does the missing link sit?',
     answer: 'Between “the sky becomes dark” and “crickets think it is night”.',
@@ -476,19 +528,31 @@
     if (E_.tail) await ctx.play(E_.tail.show());
   });
 
+  beat('cricket', {
+    learn: 'One link rests on a real fact: ' + TEMP_FACT + '.',
+    teach: 'Crickets chirp faster when warm.',
+    ask: 'How can a cricket tell you the temperature?',
+    answer: 'Crickets chirp faster as it gets warmer, so counting the chirps in a set time gives the temperature.',
+  }, async (ctx) => {
+    ctx.say();
+    const E_ = S.ecl, f = E_.ch.mobs.find((m) => m.attrs && m.attrs['data-link'] === 'e4');
+    if (f) await ctx.play(E.ShowPassingFlash(f, { color: W_, runTime: 1.0 }));
+    else await ctx.wait(0.4); // on a phone the proof shows only the gap and its neighbors
+  });
+
   beat('missing', {
     learn: 'Which statement belongs in the dashed box? Tap one of the three boxes below.',
     teach: 'Tap the box that fills the dashed gap.',
     ask: 'How do you know what the missing statement must say?',
-    answer: 'Its hypothesis must be the conclusion before it, and its conclusion must be the hypothesis after it.',
+    answer: 'Its if-part must be the then-part before it, and its then-part must be the if-part after it.',
   }, async (ctx) => {
     ctx.say();
     const { w, ch, gapFrame } = S.ecl;
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'm1' });
     const ok = pick === 'm1';
-    ctx.say(ok ? 'Yes. It must start with “sky dark” and end with “crickets think it’s night”, so it hooks onto both neighbors.'
-      : 'True or not, it doesn’t connect. The gap needs a statement that starts with “sky dark” and ends with “crickets think it’s night”.', 'The link must hook both neighbors.');
+    ctx.say(ok ? 'Yes. It starts where the link before it ends (the sky becomes dark) and ends where the next one begins (crickets think it is night).'
+      : 'This one doesn’t link up. The gap must start “If the sky becomes dark” and end “crickets think it is night”.', 'The link must hook both neighbors.');
     await ctx.play(w.reveal('m1'));
     gapFrame.set({ stroke: K.truth, dash: null, width: 2.5 });
     await ctx.play(ch.relabel({ gap: { text: GAP_FILL } }));
@@ -497,52 +561,62 @@
 
   // ================================================================== 6. putting links in order
   beat('order', {
-    learn: 'Four if-thens about a trip to Dallas, shuffled. Tap the boxes one at a time in chain order, first link first: each moves up into place.',
-    teach: 'Tap the statements in chain order.',
+    learn: 'Four if-thens about flying to Dallas, accepted as true. Tap the four boxes in chain order to fill places 1 to 4; then press Check.',
+    teach: 'Tap boxes in order, then Check.',
     ask: 'What theorem do the four statements prove?',
     answer: 'If you go to Dallas, you see rows of yellow taxis.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
+    const ui = ctx.uiScale;
     // smaller type on a phone in teaching mode: the four slots and the four loose statements must both fit under each other
-    const ch = (S.chain = LG.chain(ctx.scene, DALLAS_PLAIN, { place: 'top', size: ctx.narrow ? (ctx.uiScale > 1 ? 12 : 14) : chainSize(ctx) }));
+    const lay = { place: 'top', size: ctx.narrow ? (ctx.uiScale > 1 ? 12 : 14) : chainSize(ctx), layout: rowLay(ctx, 4) };
+    const ch = (S.chain = LG.chain(ctx.scene, DALLAS_PLAIN, lay));
+    // four numbered, empty places where the boxes will land (the chain's own slots, before the boxes are shuffled)
+    const spots = DALLAS_RIGHT.map((id) => ch.box(id));
+    const slots = spots.map((r) => { const m = W.rectMob([r.x, r.y, r.w, r.h], { z: 20, stroke: K.muted, width: 1.2 }); m.set({ dash: '5 4' }); return m; });
+    const nums = spots.map((r, k) => Text(String(k + 1), { space: 'hud', at: [r.x + 10 * ui, r.y - 11 * ui], size: ctx.narrow ? 14 : 16, color: K.muted, z: 30 }));
     const w = (S.order = ch.order({ scramble: DALLAS_SCRAMBLE }));
+    w.on((chosen) => slots.forEach((sl, k) => sl.set({ opacity: k < (chosen || []).length ? 0 : 1 })));
     // the chain's ordering game starts a new slide on every tap and crashes when two slides overlap (a quick second tap):
     // finish any slide that is still running before each tap is handled
     for (const f of ch.mobs.filter((m) => m.attrs && m.attrs['data-link'] && m.el)) {
       for (const ev of ['click', 'keydown']) f.el.addEventListener(ev, () => ctx.scene.fastForward(), true);
     }
-    await ctx.play(w.show());
+    await ctx.play(AnimGroup([w.show(), ...slots.map((m) => Create(m, { runTime: 0.6 })), ...nums.map((m) => Write(m, { runTime: 0.5 }))]));
     const pick = await ctx.ask(w, { default: DALLAS_RIGHT.slice() });
     const ok = pick.join() === DALLAS_RIGHT.join();
     ctx.say(ok ? 'Yes: Dallas, plane, airport, cabs, taxis. The chain proves that if you go to Dallas, you see rows of yellow taxis.'
-      : 'Start with the link whose hypothesis appears nowhere else: Dallas. Then plane, airport, cabs, taxis.', 'Dallas, plane, airport, cabs, taxis.');
+      : 'That order doesn’t chain. Start with the link whose if-part is no other link’s then-part: Dallas. Then plane, airport, cabs, taxis.', 'Dallas, plane, airport, cabs, taxis.');
     if (ok) await ctx.play(w.reveal(DALLAS_RIGHT));
-    else w.reveal(DALLAS_RIGHT); // records the verdict; the widget's own long line is replaced by a short readable one below
+    else w.reveal(DALLAS_RIGHT); // records the verdict; the widget's own long line is not used
     if (ok) {
       await ctx.wait(0.4);
+      await ctx.play(AnimGroup([FadeOut(slots, { runTime: 0.4 }), FadeOut(nums, { runTime: 0.4 })]));
       await ctx.play(ch.relabel({ q2: { text: DALLAS[0].text }, q3: { text: DALLAS[3].text } })); // the colors arrive with the answer
       await ctx.play(collapse(ctx, ch, 'q2', 'q3', DALLAS_THEOREM));
     } else {
-      const A = area(ctx), ui = ctx.uiScale;
-      const bottom = chainBottom(ch, DALLAS_RIGHT);
-      const right = rich(ctx, [['Dallas → plane → airport → cabs → taxis', K.truth]], [A.cx, bottom + 14 * ui], { size: fs(ctx) });
-      const t = rich(ctx, [['So: if you go to ', W_], ['Dallas', TEAL], [', you see ', W_], ['rows of yellow taxis', GOLD], ['.', W_]], [A.cx, bottom + 14 * ui + right.h + 6 * ui], { size: fs(ctx) });
+      // the learner's order is marked wrong (red frames), then gives way to the right chain in blue frames
+      const frames = ch.mobs.filter((m) => m.attrs && m.attrs['data-link']);
+      frames.forEach((m) => m.set({ stroke: K.wrong, width: 2.5 }));
+      await ctx.wait(1.2);
+      await ctx.play(FadeOut([ch.mobs, slots, nums].flat().filter((m) => m.scene), { runTime: 0.6 }));
+      const right = (S.chain = LG.chain(ctx.scene, DALLAS, lay));
+      right.mobs.filter((m) => m.attrs && m.attrs['data-link']).forEach((m) => m.set({ stroke: K.truth, width: 2.5 }));
       await ctx.play(right.show());
-      await ctx.play(t.show());
     }
   });
 
   beat('first-link', {
-    learn: 'Why Dallas first? No other statement ends with going to Dallas, so nothing comes before it. A chain starts where no link ends.',
+    learn: 'Why Dallas first? No link’s then-part is “you go to Dallas”, so nothing comes before it. A chain starts where no link ends.',
     teach: 'Start where no other link ends: Dallas.',
     ask: 'How do you find the first link of a scrambled chain?',
-    answer: 'Look for the hypothesis that is no other statement’s conclusion. Then follow each conclusion to the statement it starts.',
+    answer: 'Look for the if-part that is no other statement’s then-part. Then follow each then-part to the statement it starts.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), ui = ctx.uiScale;
-    const ch = (S.chain = LG.chain(ctx.scene, DALLAS, { place: 'top', size: ctx.narrow ? 14 : chainSize(ctx) }));
+    const ch = (S.chain = LG.chain(ctx.scene, DALLAS, { place: 'top', size: ctx.narrow ? 14 : chainSize(ctx), layout: rowLay(ctx, 4) }));
     await ctx.play(ch.show());
     const first = ch.mobs.find((m) => m.attrs && m.attrs['data-link'] === 'q2');
     const note = rich(ctx, [['No link ends with ', K.muted], ['Dallas', TEAL], [', so it comes first.', K.muted]], [A.cx, chainBottom(ch, DALLAS_RIGHT) + 18 * ui], { size: fs(ctx) });
@@ -551,8 +625,8 @@
   });
 
   // ================================================================== 7. a scrambled proof: rewrite, flip, reorder
-  beat('confess', {
-    learn: 'Real proofs are rarely this tidy. The opening quote was a proof, scrambled on purpose: no if-then form, and out of order.',
+  beat('scrambled', {
+    learn: 'The opening quote is a puzzle like this: three premises, out of order, not written as if-thens. Chained, they prove the theorem above.',
     teach: 'A scrambled proof.',
     ask: 'Why is this proof hard to follow?',
     answer: 'Its sentences are not in if-then form and not in order.',
@@ -571,55 +645,109 @@
     await ctx.play(LaggedStart([Create(baby, { runTime: 1 }), Create(croc, { runTime: 1.1 })], { lagRatio: 0.3 }));
   });
 
+  // the three sentences in boxes (in the order of the quote), with the baby and the crocodile below; shared by the beats up to the flip
+  function crocStage(ctx, texts) {
+    const n = ctx.narrow;
+    const ch = (S.chain = LG.chain(ctx.scene, CROC_RAW.map((t, i) => ({ id: 'p' + (i + 1), text: texts[i] })), { place: 'top', size: chainSize(ctx), arrows: false, layout: rowLay(ctx, 3) }));
+    const baby = art(FG.ART.baby, { at: [-2.0, 0], h: 2.4 }), croc = art(FG.ART.croc, { at: [2.0, 0], h: 2.4, w: 3.2 });
+    // room under the boxes for the gray line that shows the statement before it was flipped
+    const fit = (S.crocFit = () => ({ insets: { top: ch.inset().top + (n ? 70 : 52) * ctx.uiScale }, pad: 6 }));
+    return { ch, baby, croc, fit };
+  }
+
   beat('rewrite', {
-    learn: 'Step one: write each sentence as an if-then. (Illogical means unable to reason well; despised means looked down on.)',
+    learn: 'Step one: write each as an if-then. “Babies are illogical” becomes “If you are a baby, you are illogical.” Same for the third.',
     teach: 'Step one: rewrite each as an if-then.',
     ask: 'Write “Babies are illogical” as an if-then.',
     answer: 'If you are a baby, you are illogical.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
-    const n = ctx.narrow;
-    const ch = (S.chain = LG.chain(ctx.scene, CROC_RAW.map((t, i) => ({ id: 'p' + (i + 1), text: t })), { place: 'top', size: chainSize(ctx), arrows: false }));
-    const baby = art(FG.ART.baby, { at: [-2.0, 0], h: 2.4 }), croc = art(FG.ART.croc, { at: [2.0, 0], h: 2.4, w: 3.2 });
-    const fit = (S.crocFit = () => ({ insets: { top: ch.inset().top + (n ? 60 : 30) }, pad: 6 }));
+    const { ch, baby, croc, fit } = crocStage(ctx, CROC_RAW);
     ctx.frameNow(CROC_BOX(ctx), fit());
     await ctx.play(ch.show(), AnimGroup([Create(baby, { runTime: 0.8 }), Create(croc, { runTime: 0.8 })]));
     await ctx.wait(0.4);
-    await ctx.play(ch.relabel({ p1: { text: CROC_IF[0] }, p2: { text: CROC_IF[1] }, p3: { text: CROC_IF[2] } }));
+    await ctx.play(ch.relabel({ p1: { text: CROC_IF[0] }, p3: { text: CROC_IF[2] } }));
     await ctx.play(reframe(ctx, CROC_BOX(ctx), Object.assign(fit(), { runTime: 0.5 })));
   });
 
-  beat('flip', {
-    learn: 'Step two: the crocodile one won’t hook on. Swap its parts and deny both: its *contrapositive* (marked ↺), which says the same thing.',
-    teach: 'Step two: flip one to its contrapositive.',
-    ask: 'Why may we replace the crocodile sentence with its contrapositive?',
-    answer: 'A statement and its contrapositive are equivalent: one is true exactly when the other is.',
+  beat('rewrite-no', {
+    learn: 'The crocodile one is harder: “Nobody is despised who can manage a crocodile” says that anyone who can manage one is not despised.',
+    teach: 'Rewrite the crocodile sentence as an if-then.',
+    ask: 'Write “Nobody is despised who can manage a crocodile” as an if-then.',
+    answer: 'If you can manage a crocodile, you are not despised.',
   }, async (ctx) => {
     ctx.say();
     const ch = S.chain;
-    const mA = (S.mA = flipMark(ctx, ch, 'p2'));
-    await ctx.play(ch.relabel({ p2: { text: CROC_FLIP } }), Write(mA, { runTime: 0.6 }));
+    await ctx.play(ch.relabel({ p2: { text: CROC_IF[1] } }));
     await ctx.play(reframe(ctx, CROC_BOX(ctx), Object.assign(S.crocFit(), { runTime: 0.5 })));
   });
 
+  beat('flip-why', {
+    learn: 'Now chain them. Baby, illogical, despised hook up. But the crocodile one starts with “can manage a crocodile”, which nothing ends with.',
+    teach: 'The crocodile one hooks onto nothing.',
+    ask: 'Why does the crocodile if-then not hook onto the others?',
+    answer: 'Its if-part, “you can manage a crocodile”, is no other statement’s then-part, and its then-part, “not despised”, is no other statement’s if-part.',
+  }, async (ctx) => {
+    ctx.say();
+    const ch = S.chain, f = (id) => ch.mobs.find((m) => m.attrs && m.attrs['data-link'] === id);
+    await ctx.play(E.ShowPassingFlash(f('p1'), { color: W_, runTime: 0.8 }), E.ShowPassingFlash(f('p3'), { color: W_, runTime: 0.8 }));
+    await ctx.play(E.ShowPassingFlash(f('p2'), { color: W_, runTime: 1.2 }));
+  });
+
+  beat('flip', {
+    learn: 'Swap its two parts and put “not” in both. This is its *contrapositive*, or flip (↺); the old version stays below in gray.',
+    teach: 'Flip the crocodile statement (↺).',
+    ask: 'What does the flipped crocodile statement say?',
+    answer: 'If you are despised, you cannot manage a crocodile.',
+  }, async (ctx) => {
+    ctx.say();
+    const ch = S.chain, A = area(ctx), ui = ctx.uiScale;
+    const mA = (S.mA = flipMark(ctx, ch, 'p2'));
+    // the old statement stays below the boxes, in gray, so the two can be compared
+    const was = (S.was = rich(ctx, [['was: ' + CROC_IF[1], K.muted]], [A.cx, chainBottom(ch, ['p1', 'p2', 'p3']) + 16 * ui], { size: fs(ctx) - 2 }));
+    await ctx.play(ch.relabel({ p2: { text: CROC_FLIP } }), Write(mA, { runTime: 0.6 }));
+    await ctx.play(was.show());
+    await ctx.play(reframe(ctx, CROC_BOX(ctx), Object.assign(S.crocFit(), { runTime: 0.5 })));
+  });
+
+  beat('flip-same', {
+    learn: 'Same meaning: if managing a crocodile meant you were not despised, then a despised person can’t have managed one.',
+    teach: 'The flip says the same thing.',
+    ask: 'Why does the flip say the same thing as the original?',
+    answer: 'If everyone who can manage a crocodile is not despised, then anyone who is despised cannot be someone who can manage one.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.was.mobs, { scale: 1.05, runTime: 1.0 }));
+  });
+
   beat('crocodiles', {
-    learn: 'Step three: put them in order: baby, illogical, despised, can’t manage a crocodile. So babies cannot manage crocodiles.',
+    learn: 'Step three: put them in order: baby, illogical, despised, can’t manage a crocodile. Now every then-part is the next if-part.',
     teach: 'Step three: put them in order.',
+    ask: 'What order makes the statements hook together?',
+    answer: 'Baby, illogical, despised, cannot manage a crocodile.',
+  }, async (ctx) => {
+    ctx.say();
+    const ch = S.chain;
+    // reorder: the second and third boxes trade statements, and the flip mark follows its statement
+    const mB = (S.mB = flipMark(ctx, ch, 'p3'));
+    await ctx.play(AnimGroup([ch.relabel({ p2: { text: CROC_IF[2] }, p3: { text: CROC_FLIP } }), FadeOut(S.mA, { runTime: 0.4 }), FadeOut(S.was.mobs, { runTime: 0.4 }), Write(mB, { runTime: 0.8 })]));
+    await ctx.wait(0.3);
+    const ids = ['p1', 'p2', 'p3'];
+    const arrows = (S.arrows = [0, 1].map((k) => arrowBetween(ctx, ch.box(ids[k]), ch.box(ids[k + 1]))));
+    await ctx.play(LaggedStart(arrows.map((a) => Create(a, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(reframe(ctx, CROC_BOX(ctx), Object.assign(S.crocFit(), { runTime: 0.5 })));
+  });
+
+  beat('croc-done', {
+    learn: 'Join them as before: if you are a baby, you cannot manage a crocodile. That is the theorem the quote was hiding.',
+    teach: 'Join the chain into one statement.',
     ask: 'What theorem does the reordered chain prove?',
     answer: 'If you are a baby, you cannot manage a crocodile: babies cannot manage crocodiles.',
   }, async (ctx) => {
     ctx.say();
     const ch = S.chain;
-    // reorder: the second and third boxes trade statements, and the flip mark follows its statement
-    const mB = flipMark(ctx, ch, 'p3');
-    await ctx.play(AnimGroup([ch.relabel({ p2: { text: CROC_IF[2] }, p3: { text: CROC_FLIP } }), FadeOut(S.mA, { runTime: 0.4 }), Write(mB, { runTime: 0.8 })]));
-    await ctx.wait(0.3);
-    const ids = ['p1', 'p2', 'p3'];
-    const arrows = [0, 1].map((k) => arrowBetween(ctx, ch.box(ids[k]), ch.box(ids[k + 1])));
-    await ctx.play(LaggedStart(arrows.map((a) => Create(a, { runTime: 0.5 })), { lagRatio: 0.5 }));
-    await ctx.wait(0.5);
-    await ctx.play(FadeOut(arrows, { runTime: 0.4 }), FadeOut(mB, { runTime: 0.4 }));
+    await ctx.play(FadeOut(S.arrows, { runTime: 0.4 }), FadeOut(S.mB, { runTime: 0.4 }));
     await ctx.play(collapse(ctx, ch, 'p1', 'p3', CROC_THEOREM));
   });
 
@@ -645,8 +773,8 @@
   });
 
   beat('your-turn', {
-    learn: 'Your turn. Does it make sense for this driver to buy a cheap front-wheel drive? Tap yes or no below.',
-    teach: 'Your turn: tap yes or no below.',
+    learn: 'Your turn. Does it make sense for this driver to buy a cheap front-wheel drive? Tap the yes box or the no box below.',
+    teach: 'Tap the yes box or the no box below.',
     ask: 'Is it logical for the driver to buy a cheap front-wheel drive?',
     answer: 'No. Front-wheel drive → grips well → not light (contrapositive), so heavy → good brakes → not low-powered (contrapositive), so powerful → expensive.',
   }, async (ctx) => {
@@ -656,7 +784,7 @@
     const pick = await ctx.ask(w, { default: 'no' });
     const ok = pick === 'no';
     ctx.say(ok ? 'Right. Chain them, flipping two: front-wheel drive, grips, heavy, good brakes, powerful, expensive. A cheap one makes no sense.'
-      : 'Tempting: no belief joins drive to price. But chain them, flipping two, and front-wheel drive ends at expensive.', 'Front-wheel drive → expensive.');
+      : 'Tempting, but no single belief links front-wheel drive to price. Chain them, flipping two, and it ends at expensive.', 'Front-wheel drive → expensive.');
     await ctx.play(w.reveal('no'));
     await ctx.play(FadeOut([S.beliefs.map((r) => r.mobs), S.car], { runTime: 0.6 }));
     // the reveal chain shrinks until its last box (with the two flipped, longer statements) ends above the answers
@@ -664,8 +792,8 @@
     const carIds = CAR.map((c) => c.id), optTop = Math.min(w.rect('yes').y, w.rect('no').y) - 8 * ui;
     let ch;
     for (const sz of (n ? [14, 13, 12, 11, 10] : [chainSize(ctx)])) {
-      ch = LG.chain(ctx.scene, CAR, { place: 'top', size: sz });
-      if (chainBottom(LG.chain(ctx.scene, flipped, { place: 'top', size: sz }), carIds) <= optTop) break;
+      ch = LG.chain(ctx.scene, CAR, { place: 'top', size: sz, layout: rowLay(ctx, 5) });
+      if (chainBottom(LG.chain(ctx.scene, flipped, { place: 'top', size: sz, layout: rowLay(ctx, 5) }), carIds) <= optTop) break;
     }
     S.chain = ch;
     await ctx.play(reframe(ctx, [-2.6, -1.1, 2.6, 1.1], { insets: { top: ch.inset().top, bottom: w.inset().bottom }, pad: 6, runTime: 0.8 }));
@@ -676,10 +804,10 @@
   });
 
   beat('car-chain', {
-    learn: 'Why it works: two beliefs flipped (↺), reading “not light” as heavy and “not low-powered” as powerful. Then every link hooks on.',
+    learn: 'Two beliefs were flipped (↺). We also assume that a car that is not light is heavy, and one not low-powered is powerful.',
     teach: 'Two flips: front-wheel drive → expensive.',
     ask: 'Which two beliefs had to be flipped, and why?',
-    answer: 'The light-car and the low-powered-car beliefs: as written, their if-parts were no other belief’s then-part, so they could not hook on.',
+    answer: 'The light-car and the low-powered-car beliefs: as written, their if-parts were no other belief’s then-part, so they could not hook on. Reading “not light” as heavy and “not low-powered” as powerful is an extra assumption (a medium car would break it).',
   }, async (ctx) => {
     ctx.say();
     const ch = S.chain, A = area(ctx), ui = ctx.uiScale;
@@ -693,15 +821,15 @@
 
   // ================================================================== 9. back to the machine, what to keep, and what comes next
   beat('resolve', {
-    learn: 'Back to the machine. A direct proof works the same way: a chain of certain links, so the first statement always brings the last.',
+    learn: 'Back to the machine. A direct proof works the same way: if we accept every premise, the first statement always brings the last.',
     teach: 'The machine as a proof.',
     ask: 'What happens to a proof if one link is false?',
-    answer: 'The conclusion is no longer guaranteed.',
+    answer: 'The conclusion is no longer guaranteed: a proof is only as good as its premises.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
-    const chainParts = [['a', TEAL], [' → b → c → d → e → f → ', W_], ['g', GOLD]];
+    const chainParts = [['a', TEAL], [' → b,  b → c,  …,  f → ', W_], ['g', GOLD]];
     // the proof's row shrinks until it stays on one line; everything under the machine is placed from measured heights
     let cs = n ? 17 : 22;
     for (const sz of (n ? [17, 16, 15, 14, 13, 12] : [22])) { cs = sz; if (rich(ctx, chainParts, [0, 0], { size: sz, width: A.w }).lines === 1) break; }
@@ -739,7 +867,7 @@
     learn: 'Four things to keep. The first two are the heart of the lesson: how a direct proof is built, and what it proves.',
     teach: 'Four things to keep.',
     ask: 'What is a direct proof, and what does it prove?',
-    answer: 'A chain of if-thens in which each conclusion is the next hypothesis. It proves that the first hypothesis brings the last conclusion, a theorem.',
+    answer: 'A chain of if-thens in which each then-part is the next if-part. It proves that the first if-part leads to the last then-part: a → g, a theorem.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);

@@ -92,7 +92,7 @@
 
   // ---------------------------------------------------------------- the cool-down machine
   // Seven stations in the order the events happen. On a wide stage they stand in one row; on a narrow one in two rows (the second runs right to left).
-  const NAMES = ['wheelbarrow', 'pulley', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
+  const NAMES = ['wheelbarrow', 'pulley, wheel', 'bear', 'toy bird', 'love-bird', 'fan', 'his face'];
   function machine(ctx) {
     const n = ctx.narrow, ui = ctx.uiScale;
     const SP = n ? 3.5 : 3.7, h = n ? 2.3 : 2.5;
