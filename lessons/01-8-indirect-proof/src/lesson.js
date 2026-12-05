@@ -1,4 +1,4 @@
-// "Indirect Proof": the opening quote, then 41 beats, written for someone meeting proofs by contradiction for the first time:
+// "Indirect Proof": the opening quote, then 40 beats, written for someone meeting proofs by contradiction for the first time:
 // every object is drawn before it is named or asked about, one idea per caption, and the reason follows every reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // Colors: the supposition (the assumed opposite of what we want) is periwinkle in every proof; a hypothesis is teal and a
@@ -208,23 +208,6 @@
     await ctx.play(AnimGroup(ins));
   }
 
-  // 1b -----------------------------------------------------------------
-  // the quote's Latin phrase is the lesson's own subject: say so before anything else
-  beat('reductio', {
-    learn: 'Hardy’s Latin means “reducing to the absurd”: the indirect proof. Like a chess sacrifice, you give something up to win.',
-    teach: 'Another name: indirect proof.',
-    ask: 'What does reductio ad absurdum mean?',
-    answer: 'Reducing to the absurd: show that the opposite of what you want leads to something impossible. It is the indirect proof.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx, 0.6);
-    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), cy = (A.y0 + A.y1) / 2;
-    const t1 = hud('indirect proof', [A.cx, cy - 22 * ui], { size: n ? 30 : 42, width: A.w });
-    const t2 = hud('Latin: reductio ad absurdum', [A.cx, cy + 22 * ui], { size: n ? 16 : 22, color: K.muted, width: A.w });
-    await ctx.play(Write(t1, { runTime: 1 }));
-    await ctx.play(FadeIn(t2, { runTime: 0.8 }));
-  });
-
   // 2 ------------------------------------------------------------------
   beat('doors', {
     learn: 'A king sends a young man to open door A or B. Each leads to its own room, A or B: one holds a lady he would marry, one a tiger.',
@@ -320,7 +303,7 @@
     const tell = () => {
       try {
         if (st.tried.length >= 2) ctx.say('Lady in A makes both signs true, which breaks the rule. Lady in B makes exactly one true. Only B fits. Press the arrow.', 'Only door B fits. Press the arrow.');
-        else if (st.tried.length === 1) ctx.say('The top line checks the king’s rule: a zigzag means it is broken, a tick means it fits. Now tap the other door.', 'Now tap the other door.');
+        else if (st.tried.length === 1) ctx.say('The line under the king’s rule checks it: a zigzag means the rule is broken, a tick means it fits. Now tap the other door.', 'Now tap the other door.');
       } catch (e) { /* the beat changed */ }
     };
     let queue = Promise.resolve();
@@ -410,7 +393,7 @@
   // 6 ------------------------------------------------------------------
   // the proof of the doors, one link per beat: the supposition, where it leads, the contradiction, the conclusion, the name
   beat('suppose', {
-    learn: 'Now the same answer as a proof, with no door tested. Its first line is a *supposition*: she is not in room B, for now.',
+    learn: 'Now as a proof. Its first line is a *supposition*: something taken as true for now, only to see where it leads.',
     teach: 'The proof starts: suppose not B.',
     ask: 'Where does the proof start?',
     answer: 'With the opposite of what it wants to prove.',
@@ -556,6 +539,23 @@
     return [mk('direct proof', direct, y1), mk('indirect proof', indirect, y1 + rowH + 18 * ui)];
   }
 
+  // 1b -----------------------------------------------------------------
+  // once the method has a name, link it to the Latin in the opening quote
+  beat('reductio', {
+    learn: 'The quote’s Latin, *reductio ad absurdum* (“reducing to the absurd”), names this method: we pushed “not B” until it became absurd.',
+    teach: 'Latin: reductio ad absurdum.',
+    ask: 'What does reductio ad absurdum mean?',
+    answer: 'Reducing to the absurd: we supposed the opposite of what we wanted and followed it until it was impossible.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), cy = (A.y0 + A.y1) / 2;
+    const t1 = hud('indirect proof', [A.cx, cy - 22 * ui], { size: n ? 30 : 42, width: A.w });
+    const t2 = hud('Latin: reductio ad absurdum', [A.cx, cy + 22 * ui], { size: n ? 16 : 22, color: K.muted, width: A.w });
+    await ctx.play(Write(t1, { runTime: 1 }));
+    await ctx.play(FadeIn(t2, { runTime: 0.8 }));
+  });
+
   // what the doors proof showed, as one "if..., then..." sentence, and then the letters a and b for its two parts
   const THM = [['If ', K.text], ['the king’s rule holds', K.a], [', then ', K.text], ['the lady is in room B', K.b], ['.', K.text]];
   const THM_KEYS = [[['a', K.a], [' = the if-part, the hypothesis', K.text]], [['b', K.b], [' = the then-part, the conclusion', K.text]]];
@@ -597,7 +597,7 @@
   });
 
   beat('direct', {
-    learn: 'A *direct proof* of “if a, then b” starts from a and chains straight to b, one step at a time.',
+    learn: 'Last lesson’s proofs were *direct*: to prove “if a, then b”, start from a and chain straight to b, one step at a time.',
     teach: 'A direct proof: from a straight to b.',
     ask: 'Where does a direct proof start, and where does it end?',
     answer: 'It starts from a, the hypothesis, and ends at b, the conclusion.',
@@ -650,7 +650,7 @@
   // ---------------------------------------------------------------- the bridge hand
   const BR = { region: [-4.7, -3.4, 4.7, 4.05], cols: [-3.6, -1.2, 1.2, 3.6], slotY: [2.55, 1.65, 0.75], pivot: [0, -2.7], cardW: 1.5, cardH: 2.7, spread: 0.85 };
   const SUITS = ['spade', 'heart', 'diamond', 'club'];
-  const BRIDGE_LINES = ['Suppose no suit has more than three cards.', '13 cards, but only 12 places (4 suits × 3).', 'So some suit has more than three cards.'];
+  const BRIDGE_LINES = ['Suppose no suit has more than three cards.', '13 cards, but only 12 places (4 suits × 3).', 'So some suit has more than three cards.'];
   const stackH = (ctx, lines, width) => lines.reduce((a, s) => a + measure(ctx, s, fs(ctx), width).h, 0) + 8 * ctx.uiScale * (lines.length - 1);
 
   // the hand fanned under four suit columns (the guess beat adds the answer boxes and makes room for them)
@@ -686,8 +686,8 @@
   });
 
   beat('bridge', {
-    learn: 'So must every hand have at least one suit with four or more cards? Tap an answer box below, then press the arrow.',
-    teach: 'Tap an answer box, then press the arrow.',
+    learn: 'So must every hand have a suit with four or more cards? Tap “Yes, always.” or “Not necessarily.”, then press the arrow.',
+    teach: 'Tap Yes or Not, then the arrow.',
     ask: 'Prove it indirectly.',
     answer: 'Suppose no suit has more than three cards. Then the hand has at most 4 × 3 = 12 cards, contradicting the fact that it has 13. So some suit has more than three.',
   }, async (ctx) => {
@@ -823,8 +823,8 @@
   });
 
   beat('assume', {
-    learn: 'To prove this theorem indirectly, what does the proof suppose first? Tap a box below, then press the arrow.',
-    teach: 'Tap a box below, then press the arrow.',
+    learn: 'To prove it indirectly, what does the proof suppose first? Tap one of the two lines below, then press the arrow.',
+    teach: 'Tap the opening line, then the arrow.',
     ask: 'What is the supposition?',
     answer: 'Suppose the tailor does not sew the pants first: the opposite of the conclusion.',
   }, async (ctx) => {
@@ -927,8 +927,8 @@
   });
 
   beat('your-turn', {
-    learn: 'The game ends 18 to 13, but who got which? Which team scored the 18? Tap an answer box below, then press the arrow.',
-    teach: 'Tap who scored 18, then the arrow.',
+    learn: 'Your turn. It ends 18 to 13, but who got which? Tap “The Bears.” or “The Packers.” for the 18, then press the arrow.',
+    teach: 'Your turn: tap a team, then the arrow.',
     ask: 'Who won, and how do you know?',
     answer: 'The Packers. Suppose the Bears scored 18; then they scored 11 in the second half, which no combination of 6s and 7s gives. So the Bears scored 13 (7 + 6) and the Packers 18 (6 + 6 + 6).',
   }, async (ctx) => {
@@ -940,7 +940,7 @@
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'packers' });
     ctx.say(pick === 'packers' ? 'Right. Suppose the Bears had 18: after their 7 they’d need 11 more, and 6s and 7s can’t make 11. So the Packers won.'
-      : 'Not quite. For the Bears to reach 18, they’d need 11 more after their 7, and 6s and 7s can’t make 11. The Packers won.', 'Bears 18 is impossible.');
+      : 'Not quite. The half-time lead tempts you. But Bears 18 needs 11 more after their 7, and 6s and 7s can’t make 11. The Packers won.', 'Bears 18 is impossible.');
     await ctx.play(w.reveal('packers'));
     // the scoreboard slides left, then: the supposition, the strip of what 6s and 7s can make, the contradiction, the conclusion
     if (L.dx) await ctx.play(Shift(live([frame, hl, head, half, finLab, finBoth, note]), [L.dx, 0], { runTime: 0.9 }));
@@ -1043,7 +1043,7 @@
     await ctx.wait(0.2);
     await ctx.play(swing('B', 1, 0.9));
     await ctx.play(Create(lady, { runTime: 0.7 }));
-    await ctx.play(Shift(lady, [bl.w * 0.75, 0], { runTime: 1.2 }));
+    await ctx.play(Shift(lady, [ctx.narrow ? 0 : bl.w * 0.75, 0], { runTime: 1.2 }));
     await ctx.play(AnimGroup([g.lamps.A.set(truth.A), g.lamps.B.set(truth.B), Transform(g.verdict.one, { opacity: 1 }, { runTime: 0.6 })]));
   });
 

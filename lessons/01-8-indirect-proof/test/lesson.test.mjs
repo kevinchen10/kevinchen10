@@ -20,7 +20,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'reductio', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'suppose', 'then', 'contradict', 'conclude', 'indirect',
+const IDS = ['quote', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'reductio',
   'doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b', 'hand', 'hand-count', 'bridge', 'bridge-why', 'confess', 'tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop',
   'game', 'scoring', 'your-turn', 'eleven', 'check-scores', 'resolve', 'resolve-guess', 'takeaway', 'teaser', 'teaser-ask'];
 const RIGHT = { 'door-guess': 'B', bridge: 'yes', assume: 'not-pants', 'your-turn': 'packers' };
@@ -267,7 +267,7 @@ test('your turn: the tempting wrong answer (the Bears) gets its own explanation 
     await guess(page, 'your-turn', 'bears');
     const cap = await text(page, '#caption');
     assert.match(cap, /^Not quite\./);
-    assert.match(cap, /they’d need 11 more after their 7/);
+    assert.match(cap, /Bears 18 needs 11 more after their 7/);
     await page.waitForTimeout(6500);
     const s = await strokes(page);
     assert.equal(s.filter((c) => /fc6255/i.test(c)).length, 1, 'one red cross beside the wrong pick');
