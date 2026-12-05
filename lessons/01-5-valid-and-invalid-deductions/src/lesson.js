@@ -125,9 +125,9 @@
     return { dot, lab, all: live([dot, lab]), show: () => FadeIn(live([dot, lab]), { runTime: 0.8 }) };
   }
   // a dashed white ring, "might be here" (the same dashed look in every picture: a place that is possible, not settled).
-  // A label of "?" sits inside the ring; any other label sits beside it.
+  // A label of "?" sits inside the ring; any other label sits beside it. o.r: the ring's radius in px (default 10, scaled).
   function maybe(ctx, eu, region, label, o = {}) {
-    const ui = ctx.uiScale, r = 10 * ui, size = o.size ?? fs(ctx);
+    const ui = ctx.uiScale, r = o.r ?? 10 * ui, size = o.size ?? fs(ctx);
     const where = () => (o.at ? (typeof o.at === 'function' ? o.at() : o.at.slice()) : eu.anchor(region));
     const dot = new Dot(where(), { r, style: { fill: 'none', stroke: K.text, width: 2, dash: '4 3' }, z: 50 });
     dot.addUpdater((m) => { m.p = where(); });
@@ -204,7 +204,7 @@
 
   // ================================================================== the trial
   beat('trial', {
-    learn: 'A trial. Mr. Black and Miss White are the *suspects*: one of them may have done the crime. The *jury*, in the box, will decide.',
+    learn: 'A trial. Mr. Black and Miss White are *suspects*: one may have done the crime. The *jury*, in the box, decides who is guilty.',
     teach: 'A courtroom, a jury and two suspects.',
     ask: 'Who are the suspects, and who decides?',
     answer: 'Mr. Black and Miss White. The jury decides whether a suspect is guilty.',
@@ -264,7 +264,7 @@
     const pick = await ctx.ask(w, { default: 'not-necessarily' });
     const ok = pick === 'not-necessarily';
     ctx.say(ok ? 'Not necessarily. Plenty of innocent people are color-blind too. Let’s draw the fact to see why.'
-      : 'Most juries would lean that way. But plenty of innocent people are color-blind too. Let’s draw the fact to see why.', 'Mr. Black: let’s draw it.');
+      : 'Tempting: he matches the fact. But plenty of innocent people are color-blind too. Let’s draw the fact to see why.', 'Mr. Black: let’s draw it.');
     await ctx.play(w.reveal('not-necessarily'));
   });
 
@@ -351,7 +351,7 @@
 
   beat('place-black', {
     learn: 'Mr. Black is color-blind. Where does he belong? ' + DIRECT_TAP,
-    teach: 'Tap a spot for Mr. Black.',
+    teach: 'Tap the diagram for Mr. Black.',
     ask: 'Where does Mr. Black belong?',
     answer: 'Somewhere in the color-blind circle; the diagram cannot say whether he is in the guilty circle.',
   }, async (ctx) => {
@@ -400,7 +400,7 @@
 
   beat('place-white', {
     learn: 'Where does Miss White belong? ' + DIRECT_TAP,
-    teach: 'Tap a spot for Miss White.',
+    teach: 'Tap the diagram for Miss White.',
     ask: 'Where does Miss White belong?',
     answer: 'Outside both circles, so she is not guilty.',
   }, async (ctx) => {
@@ -468,10 +468,10 @@
   });
 
   beat('deduction', {
-    learn: 'Miss White’s lawyer argues the same way. Reaching the last sentence from the ones before it is called a *deduction*.',
+    learn: 'Here is Miss White’s lawyer’s argument too. Getting the last sentence from the ones before it is called a *deduction*.',
     teach: 'Miss White’s argument beside it.',
     ask: 'What is a deduction?',
-    answer: 'Reaching a conclusion from statements that are accepted as true.',
+    answer: 'Getting the last sentence of an argument from the sentences before it.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(showArg(S.args[1]));
@@ -499,9 +499,9 @@
   });
 
   beat('fold-black', {
-    learn: 'A second check. His last two sentences join into the if-then his case leans on: if a person is color-blind, then he or she is guilty.',
-    teach: 'Mr. Black’s last two sentences, joined.',
-    ask: 'Which single if-then do Mr. Black’s last two sentences make?',
+    learn: 'A second check. To get from “color-blind” to “guilty”, his case needs a rule: if a person is color-blind, then he or she is guilty.',
+    teach: 'The rule Mr. Black’s case needs.',
+    ask: 'What rule does Mr. Black’s case need to get from “color-blind” to “guilty”?',
     answer: 'If a person is color-blind, then he or she is guilty.',
   }, async (ctx) => {
     ctx.say();
@@ -521,9 +521,9 @@
   });
 
   beat('fold-white', {
-    learn: 'Now join Miss White’s last two sentences the same way: if a person is not color-blind, then he or she is not guilty.',
-    teach: 'Miss White’s last two sentences, joined.',
-    ask: 'Which single if-then do Miss White’s last two sentences make?',
+    learn: 'Miss White’s case needs a rule the same way: if a person is not color-blind, then he or she is not guilty.',
+    teach: 'The rule Miss White’s case needs.',
+    ask: 'What rule does Miss White’s case need to get from “not color-blind” to “not guilty”?',
     answer: 'If a person is not color-blind, then he or she is not guilty.',
   }, async (ctx) => {
     ctx.say();
@@ -582,49 +582,54 @@
     }
   });
 
-  // The four pattern diagrams: a row on a wide stage, a two-by-two block on a phone. Each has its pattern in symbols below and its
-  // verdict word under that, at measured pixel sizes so they never meet at any text size. Placed at once, shown one per step.
+  // The four pattern diagrams: a row on a wide stage, a two-by-two block on a phone. Each sits in its own gray box (the "outside
+  // both" place, as in the trial's diagram), with its pattern in symbols below the box and its verdict word under that, at measured
+  // pixel sizes so they never meet at any text size. Placed at once, shown one per step.
   function patternScene(ctx) {
     const n = ctx.narrow, ui = ctx.uiScale, R = n ? 2.3 : 2.0;
     const fsT = n ? 14 : 16, fsW = n ? 15 : 18;
     const th = Math.max(...PATTERNS.map((p) => W.measure(p.tex, { tex: true, size: fsT * ui }).h));
     const wh = Math.max(...PATTERNS.map((p) => W.measure(p.word, { size: fsW * ui }).h));
     const g1 = 8 * ui, g2 = 6 * ui, block = g1 + th + g2 + wh;
-    const cx = R + 0.25;
+    const gx = 1.45 * R, gy = 1.2 * R; // the half-size of a gray box (as eu.region() gives it)
     let centers, box;
     const layout = () => {
       const s = ctx.scene.cam.s;
       if (n) {
-        const dy = 2 * R + (block + 18 * ui) / s;
+        const cx = gx + 0.12, dy = 2 * gy + (block + 16 * ui) / s;
         centers = [[-cx, dy / 2], [cx, dy / 2], [-cx, -dy / 2], [cx, -dy / 2]];
-        box = [-cx - R - 0.15, -dy / 2 - R - block / s - 0.1, cx + R + 0.15, dy / 2 + R + 0.35];
+        box = [-cx - gx - 0.05, -dy / 2 - gy - block / s - 0.1, cx + gx + 0.05, dy / 2 + gy + 0.05];
       } else {
-        centers = [[-9, 0], [-3, 0], [3, 0], [9, 0]];
-        box = [-12.2, -R - block / s - 0.2, 12.2, R + 0.9];
+        const st = 2 * gx + 0.4;
+        centers = [-1.5, -0.5, 0.5, 1.5].map((k) => [k * st, 0]);
+        box = [-1.5 * st - gx - 0.1, -gy - block / s - 0.2, 1.5 * st + gx + 0.1, gy + 0.1];
       }
     };
     for (let k = 0; k < 5; k++) { layout(); ctx.frameNow(box, { pad: 8 }); }
     layout();
     return PATTERNS.map((p, i) => {
       const c = centers[i];
-      const eu = euler(ctx, [{ id: 'b', label: 'b', color: K.blind, angle: 130 }, { id: 'a', label: 'a', color: K.guilty, angle: 90 }], 'nested', c, R, n ? 13 : 15);
+      const eu = euler(ctx, [{ id: 'b', label: 'b', color: K.blind, angle: n ? 155 : 130 }, { id: 'a', label: 'a', color: K.guilty, angle: 90 }], 'nested', c, R, n ? 13 : 15);
       const sc = () => ctx.scene.cam.s;
-      const tex = new E.Label(p.tex, { at: () => [c[0], c[1] - R - (g1 + th / 2) / sc()], size: fsT, color: W_, z: 30 });
-      const word = Text(p.word, { at: () => [c[0], c[1] - R - (g1 + th + g2 + wh / 2) / sc()], size: fsW, color: p.word === 'valid' ? W_ : K.muted, z: 30 });
+      // on a phone the outer name sits on the circle's left side, clear of the box's top edge
+      const r = eu.region(), gray = [FG.rect(r[0], r[1], r[2], r[3], { stroke: K.muted, width: 1.5, z: 2 })];
+      const tex = new E.Label(p.tex, { at: () => [c[0], c[1] - gy - (g1 + th / 2) / sc()], size: fsT, color: W_, z: 30 });
+      const word = Text(p.word, { at: () => [c[0], c[1] - gy - (g1 + th + g2 + wh / 2) / sc()], size: fsW, color: p.word === 'valid' ? W_ : K.muted, z: 30 });
       const dot = person(ctx, eu, p.id, p.start, '');
-      const alt = p.move ? maybe(ctx, eu, p.start, '') : null;
-      return { p, eu, tex, word, dot, alt };
+      // the dashed ring stays small enough to fit between the circle and its gray box, even on a phone in teaching mode
+      const alt = p.move ? maybe(ctx, eu, p.start, '', { r: Math.min(10 * ui, 0.22 * R * ctx.scene.cam.s) }) : null;
+      return { p, eu, gray, tex, word, dot, alt };
     });
   }
   async function showPattern(ctx, c) {
-    await ctx.play(c.eu.show(), Write(c.tex, { runTime: 0.9 }));
+    await ctx.play(c.eu.show(), Create(c.gray, { runTime: 0.8 }), Write(c.tex, { runTime: 0.9 }));
     await ctx.play(c.dot.show());
     if (c.p.move) await ctx.play(c.alt.show(), c.eu.moveToken(c.p.id, c.p.move));
     await ctx.play(Write(c.word, { runTime: 0.6 }));
   }
 
   beat('pattern-1', {
-    learn: 'Four patterns start from $a \\to b$. Simplest: the white dot, someone, is in $a$. Then it must be in $b$ too. Forced: *valid*.',
+    learn: 'Four patterns start from $a \\to b$. Simplest: the white dot, a person, is in $a$. Circle $a$ is inside $b$, so the dot is too: *valid*.',
     teach: 'Pattern one: a, so b. Valid.',
     ask: 'If the dot is in circle a, where else must it be?',
     answer: 'In circle b too, because circle a lies inside circle b.',
@@ -646,7 +651,7 @@
   });
 
   beat('pattern-3', {
-    learn: 'Now not $a$, so not $b$. Outside $a$, the dot may still be in $b$. Not forced: it leans on the inverse, the *inverse error*.',
+    learn: 'Now not $a$, so not $b$. Outside $a$, the dot may still be in $b$. It leans on the inverse, not $a \\to$ not $b$: the *inverse error*.',
     teach: 'Pattern three: the inverse error.',
     ask: 'Why is “not a, so not b” an error?',
     answer: 'A point outside circle a can still be inside circle b. The pattern relies on the inverse, which may be false.',
@@ -753,26 +758,42 @@
     ctx.frameNow([-5, -2.5, 5, 2.5], { insets: w.inset(), pad: 8 });
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, ARG_KEY) });
-    ctx.say('The leopard reasons from conclusion to hypothesis: converse error. The moth denies the hypothesis: inverse error. The rest are valid.', 'Each argument sorted.');
+    ctx.say('Leopard: $b$, so $a$, the converse error. Moths: not $a$, so not $b$, the inverse error. Eloise and the pencil are valid.', 'Each argument sorted.');
     await ctx.play(w.reveal(ARG_KEY));
-    // each argument's pattern, in symbols, above the bins
-    const n = ctx.narrow, pos = n ? [[0, 1.5], [0, 0.6], [0, -0.3], [0, -1.2]] : [[-3.4, 0.7], [3.4, 0.7], [-3.4, -0.5], [3.4, -0.5]];
-    const labs = (S.labs = ARG_PATTERNS.map(([name, tex], i) => new E.Label(`\\text{${name}: }${tex}`, { at: pos[i], size: n ? 15 : 17, color: W_, z: 30 })));
+    // each argument's pattern, in symbols, above the bins; the leopard and the pencil also say what a and b stand for
+    // (after the key on a wide stage, on a second line on a phone). Placed from measured sizes, so no two meet.
+    const n = ctx.narrow, ui = ctx.uiScale, size = n ? 15 : 17, s = ctx.scene.cam.s;
+    const texs = ARG_PATTERNS.map(([name, tex, key]) => (!key ? `\\text{${name}: }${tex}`
+      : n ? `\\begin{array}{c}\\text{${name}: }${tex}\\\\ ${key}\\end{array}` : `\\text{${name}: }${tex}\\quad ${key}`));
+    const dims = texs.map((t) => W.measure(t, { tex: true, size: size * ui }));
+    let pos;
+    if (n) {
+      const gap = 8 * ui, total = dims.reduce((a, d) => a + d.h, 0) + gap * (dims.length - 1);
+      let y = 0.3 + total / 2 / s;
+      pos = dims.map((d) => { const c = y - d.h / 2 / s; y -= (d.h + gap) / s; return [0, c]; });
+    } else {
+      const gx = 28 * ui, xl = -(Math.max(dims[0].w, dims[2].w) / 2 + gx) / s, xr = (Math.max(dims[1].w, dims[3].w) / 2 + gx) / s;
+      pos = [[xl, 0.7], [xr, 0.7], [xl, -0.5], [xr, -0.5]];
+    }
+    const labs = (S.labs = texs.map((t, i) => new E.Label(t, { at: pos[i], size, color: W_, z: 30 })));
     await ctx.play(LaggedStart(labs.map((l) => FadeIn(l, { runTime: 0.6 })), { lagRatio: 0.3 }));
   });
 
   beat('sort-why', {
-    learn: 'Why is Eloise’s valid? She forgets, so she is outside “never forgets”, so outside “graduate”: not $b$, so not $a$, like Miss White.',
+    learn: 'Why is Eloise’s valid? She forgets, so “never forgets” is false for her, and so is “graduate”: not $b$, so not $a$, like Miss White.',
     teach: 'Why the Eloise argument is valid.',
     ask: 'Why is the Eloise argument valid?',
-    answer: 'She is outside the “never forgets” circle, so she is outside the “graduate” circle inside it: not b, so not a.',
+    answer: 'She forgets, so “never forgets” is false for her. Every graduate never forgets, so “graduate” is false for her too: not b, so not a.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Indicate(S.labs[2], { scale: 1.2, runTime: 1.1 }));
   });
 
-  // the four sorted arguments written as patterns
-  const ARG_PATTERNS = [['leopard', pat1(...FORMS.p2)], ['moths', pat1(...FORMS.p3)], ['Eloise', pat1(...FORMS.p4)], ['pencil', pat1(...FORMS.p1)]];
+  // the four sorted arguments written as patterns; the leopard and the pencil carry a key to their letters
+  // (the moths and Eloise had theirs in the "All …" and "No …" step, hypothesis teal and conclusion gold)
+  const keyOf = (a, b) => `(${TA}\\text{: ${a}, }${TB}\\text{: ${b}})`;
+  const ARG_PATTERNS = [['leopard', pat1(...FORMS.p2), keyOf('spots', 'leopard')], ['moths', pat1(...FORMS.p3)], ['Eloise', pat1(...FORMS.p4)],
+    ['pencil', pat1(...FORMS.p1), keyOf('forgot', 'borrow')]];
   // the classroom: three pupils at desks and a clock at ten to twelve
   function classroom(ctx) {
     const n = ctx.narrow, g = {};
@@ -792,7 +813,7 @@
   };
 
   beat('classroom', {
-    learn: 'A class just before lunch, and an argument about it. Here “if” sits in the middle: “the class is boring” (teal) is the hypothesis.',
+    learn: 'A classroom, and an argument about it. Here “if” sits in the middle: “the class is boring” (teal) is the hypothesis.',
     teach: 'The classroom and its argument.',
     ask: 'What is the hypothesis of the first sentence?',
     answer: 'The class is boring. The conclusion is that the students will stop paying attention.',
@@ -829,16 +850,28 @@
     await ctx.play(w.reveal('inverse'));
     const added = ctx.scene.mobs.filter((m) => !before.has(m));
     await wipe(ctx, 0.6, [w.mobs, added, arg.lines.map((r) => r.mobs)]);
-    const R = n ? 2.9 : 2.6;
+    const R = n ? 2.9 : 2.6, ui = ctx.uiScale;
     const eu = euler(ctx, [{ id: 'b', label: 'stop paying attention', color: K.blind, angle: 90 }, { id: 'a', label: '', color: K.guilty, angle: 90 }], 'nested', [0, 0], R);
-    ctx.frameNow(eu.region(), { insets: Object.assign({ top }, w.inset()), pad: 6 });
+    // the gray box ("outside both") is eu.region(), grown down so "this class?" (under its ring) sits inside it, and up so the
+    // gold circle's name does; it is framed whole, so neither label meets the answer boxes
+    const tagDy = 10 * ui + 8, tagH = W.measure('this class?', { size: fs(ctx) * ui }).h, nameH = W.measure('stop paying attention', { size: (n ? 14 : 16) * ui }).h;
+    const boxFor = () => {
+      const r = eu.region(), sc = ctx.scene.cam.s;
+      return [r[0], Math.min(r[1], -0.85 * R - (tagDy + tagH + 6) / sc), r[2], Math.max(r[3], R + (6 + nameH + 6) / sc)];
+    };
+    let box = boxFor();
+    for (let k = 0; k < 4; k++) { ctx.frameNow(box, { insets: Object.assign({ top }, w.inset()), pad: 6 }); box = boxFor(); }
+    ctx.frameNow(box, { insets: Object.assign({ top }, w.inset()), pad: 6 });
+    const gray = [FG.rect(box[0], box[1], box[2], box[3], { stroke: K.muted, width: 1.5, z: 2 })];
     // the teal circle's name sits inside it, wrapped to fit, so it never crosses a stroke
     const nsz = n ? 13 : 16, nw = Math.ceil(W.measure('class is', { size: nsz * ctx.uiScale }).w + 6);
     const name = Text('class is boring', { at: [R * -0.28, R * -0.18], size: nsz, width: nw, color: K.guilty, z: 40 });
     ctx.scene.add(name); name.set({ opacity: 0 });
-    await ctx.play(eu.show(), FadeIn(name, { runTime: 0.8 }));
-    const me = maybe(ctx, eu, 'out', 'this class?', { dx: 14, dy: 22, align: 'right', valign: 'top' });
-    const alt = maybe(ctx, eu, 'b', 'before lunch?', { at: [R * 0.57, R * 0.4], dx: 0, dy: 10 * ctx.uiScale + 3, align: 'center', valign: 'top', width: Math.ceil(Math.max(W.measure('before', { size: (n ? 15 : 18) * ctx.uiScale }).w, W.measure('lunch?', { size: (n ? 15 : 18) * ctx.uiScale }).w) + 4) });
+    await ctx.play(eu.show(), Create(gray, { runTime: 0.8 }), FadeIn(name, { runTime: 0.8 }));
+    const me = maybe(ctx, eu, 'out', 'this class?', { dx: 14, dy: tagDy, align: 'right', valign: 'top' });
+    // the ring's label is a size smaller on a phone, so it fits between the two circles now that the gray box takes some room
+    const lsz = n ? 13 : 18;
+    const alt = maybe(ctx, eu, 'b', 'before lunch?', { at: [R * 0.57, R * 0.4], dx: 0, dy: 10 * ctx.uiScale + 3, align: 'center', valign: 'top', size: lsz, width: Math.ceil(Math.max(W.measure('before', { size: lsz * ctx.uiScale }).w, W.measure('lunch?', { size: lsz * ctx.uiScale }).w) + 4) });
     await ctx.play(me.show());
     await ctx.play(alt.show());
   });
@@ -891,7 +924,7 @@
   }
 
   beat('takeaway', {
-    learn: 'What to keep from this lesson: when a deduction is valid, the two patterns that always work, and the two errors.',
+    learn: 'What to keep: when a deduction is valid, the two patterns that always work, the two errors, and that invalid isn’t false.',
     teach: 'What to keep from this lesson.',
     ask: 'From a → b, which two patterns are valid, and what are the other two called?',
     answer: 'a, so b; and not b, so not a, are valid. b, so a is the converse error; not a, so not b is the inverse error.',

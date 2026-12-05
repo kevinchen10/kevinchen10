@@ -213,7 +213,7 @@ test('black guess: the right box is framed blue next to the yellow pick, and the
   assert.ok(s.some((c) => /ffff00|255, 255, 0/i.test(c)), 'the pick is yellow');
   assert.ok(s.some((c) => /58c4dd|88, 196, 221/i.test(c)), 'the right box is framed blue');
   assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'no green or red on a wrong pick here');
-  assert.match(await text(page, '#caption'), /Most juries would lean that way/);
+  assert.match(await text(page, '#caption'), /Tempting: he matches the fact\. But plenty of innocent people are color-blind too/);
   assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes('color-blind'), 'the stamp is on Mr. Black');
   await ctx.close();
 });
@@ -298,6 +298,10 @@ test('four patterns: four diagrams, words in order valid, converse error, invers
   assert.equal(tex, 4, 'one pattern in symbols under each diagram');
   const dashed = await page.evaluate(() => [...document.querySelectorAll('#stage circle')].filter((c) => c.getAttribute('stroke-dasharray')).length);
   assert.equal(dashed, 2, 'the two errors leave a dashed copy; the two valid patterns do not');
+  // each diagram sits in its own gray box ("outside both"), and the boxes do not overlap
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#888888').map((p) => { const b = p.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }).filter((b) => b.w > 60 && b.h > 60));
+  assert.equal(boxes.length, 4, `four gray boxes: ${JSON.stringify(boxes)}`);
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) assert.ok(!meets(boxes[i], boxes[j]), `gray boxes ${i} and ${j} overlap`);
   await ctx.close();
 });
 
@@ -340,7 +344,7 @@ test('sorting arguments: the four cards in order, a real drag then taps, 4 of 4 
   assert.ok((await hudText(page)).includes('4 of 4 right'));
   const t = squash(await page.evaluate(() => document.body.innerText));
   for (const name of ['leopard:', 'moths:', 'Eloise:', 'pencil:']) assert.ok(t.includes(name), `the pattern of the ${name} argument is written above the bins`);
-  assert.equal(await page.$$eval('.katex', (e) => e.length), 4, 'four patterns in symbols');
+  assert.equal(await page.$$eval('#labels .katex', (e) => e.length), 4, 'four patterns in symbols');
   await ctx.close();
 });
 
@@ -509,7 +513,7 @@ test('your turn on a phone in teaching mode: no label crosses a circle stroke', 
   await guess(page, 'your-turn', 'inverse');
   await page.waitForTimeout(1500);
   const r = await page.evaluate(() => {
-    const circles = [...document.querySelectorAll('#stage path')].map((p) => ({ p, b: p.getBoundingClientRect() })).filter(({ b }) => Math.abs(b.width - b.height) < 4 && b.width > 80).sort((a, b) => b.b.width - a.b.width);
+    const circles = [...document.querySelectorAll('#stage path')].filter((p) => ['#f0ac5f', '#5cd0b3'].includes((p.getAttribute('stroke') || '').toLowerCase())).map((p) => ({ p, b: p.getBoundingClientRect() })).filter(({ b }) => Math.abs(b.width - b.height) < 4 && b.width > 40).sort((a, b) => b.b.width - a.b.width);
     const labels = [...document.querySelectorAll('#labels .lbl')].filter((l) => /^(class is boring|before lunch\?|\?)$/.test(l.textContent.trim()) && getComputedStyle(l).opacity !== '0').map((l) => ({ t: l.textContent.trim(), b: l.getBoundingClientRect() }));
     const name = (t) => t;
     const ring = (c, b) => ({ cx: c.x + c.width / 2, cy: c.y + c.height / 2, r: c.width / 2 });
@@ -522,6 +526,26 @@ test('your turn on a phone in teaching mode: no label crosses a circle stroke', 
     assert.ok(inside || outside, `label "${l.t}" crosses a circle stroke: ${JSON.stringify([l, c])}`);
   }
   await ctx.close();
+});
+
+test('your turn in teaching mode: the diagram has its gray box, and "this class?" sits inside it, clear of the answer boxes', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=teach');
+    await guess(page, 'your-turn', 'inverse');
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => {
+      const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+      const gray = [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#888888').map(rect).filter((b) => b.w > 100 && b.h > 100);
+      const tag = [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() === 'this class?').map(rect)[0];
+      const opts = [...document.querySelectorAll('[data-opt]')].map(rect);
+      return { gray, tag, top: Math.min(...opts.map((o) => o.y)) };
+    });
+    assert.equal(r.gray.length, 1, JSON.stringify(r));
+    const g = r.gray[0], t = r.tag;
+    assert.ok(t.x >= g.x && t.x + t.w <= g.x + g.w && t.y >= g.y && t.y + t.h <= g.y + g.h, `"this class?" inside the gray box at ${vp.width}: ${JSON.stringify(r)}`);
+    assert.ok(g.y + g.h <= r.top, `the gray box ends above the answer boxes at ${vp.width}: ${JSON.stringify(r)}`);
+    await ctx.close();
+  }
 });
 
 test('sorting arguments on a phone in teaching mode: no check mark covers a tag, and the headers fit their bins', async () => {
@@ -576,7 +600,7 @@ test('first-timer order: every object is shown, and every word named, before a s
   for (const id of ['black-guess', 'your-turn']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right/, id);
   for (const id of ['place-black', 'place-white']) assert.match(g[id].learn, /Tap a spot in the circles or the gray box, then the arrow at right \(check\)\./, id);
   assert.match(g['sort-args'].learn, /Drag each card onto a bin below, then the arrow at right \(check\)\./);
-  for (const id of ['black-guess', 'place-black', 'place-white', 'sort-args', 'your-turn']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each)/i, `${id} teach direction names the action`);
+  for (const id of ['black-guess', 'place-black', 'place-white', 'sort-args', 'your-turn']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the diagram)/i, `${id} teach direction names the action and the object`);
   await ctx.close();
 });
 
