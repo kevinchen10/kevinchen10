@@ -9,7 +9,7 @@ const BOOK = /jacobs|harold|exercise \d/i;
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 34, 'the quote and 33 designed beats');
+  assert.equal(beats.length, 42, 'the quote and 41 designed beats');
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
@@ -28,10 +28,11 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
 test('the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.deepEqual(ids, ['quote', 'dictionary', 'loop', 'circular', 'italian-dict', 'italian', 'words-tree', 'undefined', 'proofs', 'postulates',
-    'base', 'build', 'system', 'card', 'card-terms', 'card-theorem', 'game', 'game-map', 'dice', 'sufficient', 'sufficient-name',
-    'rules2', 'grid', 'consistent', 'consistent-name', 'confess', 'swap', 'boddy', 'your-turn', 'boddy-system', 'resolve', 'takeaway', 'teaser', 'teaser-words']);
-  assert.equal(ids.length, 34, 'quote + 33 designed beats');
+  assert.deepEqual(ids, ['quote', 'dictionary', 'loop', 'circular', 'italian-dict', 'italian', 'card', 'words-tree', 'supercheck', 'undefined', 'proofs', 'postulates',
+    'base', 'build', 'theorems', 'system', 'card-kinds', 'card-terms', 'card-theorem', 'game', 'game-map', 'dice', 'sufficient', 'sufficient-name',
+    'rules2', 'grid', 'grid-cover', 'consistent', 'consistent-name', 'confess', 'swap-dice', 'swap', 'boddy', 'boddy-hint', 'your-turn', 'boddy-marks',
+    'boddy-system', 'resolve', 'quote-again', 'takeaway', 'teaser', 'teaser-words']);
+  assert.equal(ids.length, 42, 'quote + 41 designed beats');
   await ctx.close();
 });
 
@@ -41,7 +42,7 @@ test('each new word is named only after its picture, in a beat of its own', asyn
   const at = (id) => beats.findIndex((b) => b.id === id);
   const named = (word) => beats.findIndex((b) => b.learn.includes(`*${word}*`));
   // [the word, the beat that shows its picture or asks about it first]
-  for (const [word, after] of [['circular', 'loop'], ['undefined terms', 'words-tree'], ['postulates', 'proofs'], ['deductive system', 'build'],
+  for (const [word, after] of [['circular', 'loop'], ['undefined terms', 'words-tree'], ['postulates', 'proofs'], ['deductive system', 'theorems'],
     ['sufficient', 'sufficient'], ['double', 'dice'], ['consistent', 'consistent']]) {
     assert.ok(named(word) > at(after), `“${word}” is named in ${beats[named(word)] && beats[named(word)].id}, not after ${after}`);
   }
@@ -66,6 +67,7 @@ test('teaching mode never shows a subtitle, and every beat shows a one-line dire
 });
 
 test('captions fit: two lines at 1093 px, three at 360 px, before and after the reveal', async () => {
+  const problems = [];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     const n = await page.evaluate(() => window.LESSON.beats.length);
@@ -74,7 +76,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after the 
       const m = await settle(page);
       await page.waitForTimeout(150);
       const id = await page.evaluate(() => document.body.dataset.beatId);
-      assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
+      if ((await captionLines(page)) > limit) problems.push(`${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
       if (m !== 'asking') continue;
       for (const kind of ['right', 'wrong']) {
         if (kind === 'wrong' && !ACT[id].wrong) continue;
@@ -83,12 +85,13 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after the 
         await page.evaluate(() => document.getElementById('next').click());
         await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
         await page.waitForTimeout(150);
-        assert.ok((await captionLines(page)) <= limit, `${id} (${kind}) at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
+        if ((await captionLines(page)) > limit) problems.push(`${id} (${kind}) at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
       }
     }
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+  assert.deepEqual(problems, []);
 });
 
 test('no visible text names the book, its author, or an exercise number', async () => {
