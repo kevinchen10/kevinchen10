@@ -174,5 +174,69 @@
     "attributed": false,
     "ask": "Bolyai's strange new universe began with Euclid's rule about parallels. On the cube, edges DL and KT never meet. What else must be true for them to be parallel?",
     "answer": "They must also lie in one plane, as DL and KT do in the front face. Never meeting is not enough on its own; the cube shows why."
+  },
+  "04-1-triangles": {
+    "text": "The one which we maintain to be the most beautiful of all the many triangles is that of which the double forms a third triangle which is equilateral.",
+    "who": "Plato (c. 428–348 BC)",
+    "source": "Timaeus, c. 360 BC (trans. Benjamin Jowett)",
+    "attributed": false,
+    "ask": "Plato says doubling his favorite triangle gives an equilateral one. Which triangle in the picture could he mean, and what does doubling it do?",
+    "answer": "A right triangle with a 30° and a 60° angle. Two copies placed back to back along their long leg make a triangle with three 60° angles, so all three sides are equal."
+  },
+  "04-2-congruent-polygons": {
+    "text": "Things which coincide with one another are equal to one another.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Common Notion 4, c. 300 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "When you cut out two congruent polyiamonds, what does it mean for them to coincide, and what do you then know about their sides and angles?",
+    "answer": "One can be slid, turned, or flipped to lie exactly on the other. Then every side and angle lands on a matching side or angle, so the matching parts are equal."
+  },
+  "04-3-proving-triangles-congruent": {
+    "text": "If for two triangles ABC and A′B′C′ the congruences AB ≡ A′B′, AC ≡ A′C′, ∠BAC ≡ ∠B′A′C′ hold, then the congruence ∠ABC ≡ ∠A′B′C′ is also satisfied.",
+    "who": "David Hilbert (1862–1943)",
+    "source": "Foundations of Geometry (Grundlagen der Geometrie), 1899, congruence axiom III.5 (trans. Townsend, 1902)",
+    "attributed": false,
+    "ask": "This is the S.A.S. rule in symbols. Which two sides and which angle are used, and where must the angle sit?",
+    "answer": "Two sides and the angle between them (the angle at A, formed by AB and AC). Then the triangles are congruent, so the other angles match too."
+  },
+  "04-4-proving-corresponding-parts-equal": {
+    "text": "…in determining the distance of ships at sea he must have used it.",
+    "who": "Proclus (412–485), reporting Eudemus on Thales (c. 624–546 BC)",
+    "source": "Commentary on the First Book of Euclid's Elements, on I.26, c. 450 (the wording varies by translation)",
+    "attributed": true,
+    "ask": "Thales could not walk out to a ship, yet he could still know its distance. How does a congruent triangle on the shore give the distance to something you cannot reach?",
+    "answer": "Build a triangle you can measure that is congruent to the one with the unreachable side. Corresponding parts of congruent triangles are equal, so the measured side equals the distance you want."
+  },
+  "04-5-the-isosceles-triangle-theorem": {
+    "text": "…the angles at the base of any isosceles triangle are equal, though in somewhat archaic fashion he called the equal angles similar.",
+    "who": "Proclus (412–485), on Thales (c. 624–546 BC)",
+    "source": "Commentary on the First Book of Euclid's Elements, on I.5, c. 450 (trans. Morrow, 1970)",
+    "attributed": true,
+    "ask": "Thales said the base angles are “similar”, we say “equal”. Alice's mirror image of an isosceles triangle looks the same as the triangle. How does that show they are equal?",
+    "answer": "Flipping an isosceles triangle changes nothing, so the two base angles swap places and fit exactly on each other. Angles that fit exactly on each other are equal."
+  },
+  "04-6-the-sss-congruence-theorem": {
+    "text": "A closed spatial figure allows no changes, as long as it is not ripped apart.",
+    "who": "Leonhard Euler (1707–1783)",
+    "source": "Opuscula varii argumenti, 1766 (wording as quoted in R. Connelly, 1977)",
+    "attributed": false,
+    "ask": "Bell built his kites from triangles because they hold their shape. Why does a triangle keep its shape when a four-sided frame can collapse?",
+    "answer": "Three side lengths leave only one possible triangle, so it cannot wobble. A four-sided frame with the same side lengths can be squashed into many shapes."
+  },
+  "04-7-constructions": {
+    "text": "Geometry does not teach us to draw these lines, but requires them to be drawn.",
+    "who": "Isaac Newton (1643–1727)",
+    "source": "Principia, Preface to the first edition, 1687 (trans. Andrew Motte, 1729)",
+    "attributed": false,
+    "ask": "Newton says geometry asks for lines and circles to be drawn. Which two tools do we use to draw them, and what rules do they follow?",
+    "answer": "A straightedge for lines and a compass for circles and arcs. Using only these, every step is something we can justify."
+  },
+  "04-8-more-constructions": {
+    "text": "Any problem in geometry can easily be reduced to such terms that a knowledge of the lengths of certain straight lines is sufficient for its construction.",
+    "who": "René Descartes (1596–1650)",
+    "source": "La Géométrie, 1637 (trans. Smith and Latham; other translations differ slightly)",
+    "attributed": false,
+    "ask": "To bisect a segment or an angle you only need some equal lengths. Which equal lengths do the arcs of the compass give you?",
+    "answer": "Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the bisector or perpendicular."
   }
 }
