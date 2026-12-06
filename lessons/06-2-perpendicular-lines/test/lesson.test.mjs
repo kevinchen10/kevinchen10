@@ -189,6 +189,28 @@ test('the lesson\'s numbers: P 3 above the line, 39.8° at A, Q = (0.6, −3), a
   await ctx.close();
 });
 
+test('the protractor\'s 90 sits beside the upright ray, not on it; the two tools are named', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    for (const id of ['protractor', 'why-one']) {
+      await goTo(page, await idx(page, id)); await settle(page);
+      await page.waitForTimeout(300);
+      const px = (await page.evaluate(() => window.scene.cam.toScreen([0, 0])))[0];
+      const nums = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((e) => ({ t: e.textContent.replace(/\s/g, ''), r: e.getBoundingClientRect().toJSON() })).filter((n) => /^(0|90|180)+$/.test(n.t) && n.r.width > 0));
+      const ninety = nums.find((n) => /^(90)+$/.test(n.t));
+      assert.ok(ninety, `${id} at ${vp.width}: the 90 is on screen`);
+      assert.ok(ninety.r.left > px + 2, `${id} at ${vp.width}: the 90 (left ${ninety.r.left}) is clear of the ray at x = ${px}`);
+      assert.equal(nums.length, 3, `${id} at ${vp.width}: 0, 90 and 180 are on screen`);
+    }
+    await goTo(page, await idx(page, 'tools')); await settle(page);
+    await page.waitForTimeout(300);
+    const t = await screen(page);
+    assert.match(t, /straightedge/); assert.match(t, /compass/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 test('the wheel: "Eight, one per spoke" and "One" each get their own reason', async () => {
   for (const [opt, re] of [['eight', /Eight are drawn/], ['one', /In one flat plane, yes/]]) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');

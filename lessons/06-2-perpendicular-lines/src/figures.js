@@ -154,7 +154,7 @@
   };
   // the plane that holds every spoke, as a dashed outline seen at a slant
   F.wheelPlane = () => {
-    const Wh = F.WHEEL, D = Wh.DEPTH, a = 3.4, b = 3.05;
+    const Wh = F.WHEEL, D = Wh.DEPTH, a = 3.4, b = 2.8;
     const c = (sa, sb) => [Wh.H[0] + sa * a * D[0], Wh.H[1] + sa * a * D[1] + sb * b];
     return new PathMob([c(-1, -1), c(1, -1), c(1, 1), c(-1, 1)], { stroke: K.muted, width: 1.5, closed: true, z: 4, dash: '7 6' });
   };
