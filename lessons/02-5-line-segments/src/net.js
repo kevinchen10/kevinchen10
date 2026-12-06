@@ -1,6 +1,6 @@
 // The net of the hook: rows of straight pieces that zigzag where the picture is dark, so the subject shows in the
 // changing spacing. The subject is the desert bird, drawn as a handful of fat capsules in a 10 x 9.4 box, y up.
-// Every row is a list of points; the piece between two neighbours is one straight segment. rows(...) returns them top row first.
+// Every row is a list of points; the piece between two neighbors is one straight segment. rows(...) returns them top row first.
 (function (root) {
   // [from, to, radius]: a body, a neck, a head, a beak, a crest, a tail, two legs with feet
   const CAPS = [
@@ -36,7 +36,7 @@
       for (let x = x0; x < x1 - 1e-9; x += tooth) xs.push(Math.round(x * 1e6) / 1e6);
       xs.push(x1);
       const raw = xs.map((x, k) => [x, y + (k % 2 ? 1 : -1) * amp * ink(x, y), ink(x, y)]);
-      // outside the bird the row is one straight run: drop a vertex whose neighbours and itself carry no ink
+      // outside the bird the row is one straight run: drop a vertex whose neighbors and itself carry no ink
       const keep = raw.filter((p, k) => k === 0 || k === raw.length - 1 || p[2] > 0.005 || raw[k - 1][2] > 0.005 || raw[k + 1][2] > 0.005);
       out.push(keep.map((p) => [p[0], p[1]]));
     }

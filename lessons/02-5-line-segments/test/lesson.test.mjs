@@ -5,12 +5,14 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['symbols', 'amy', 'bisectors', 'midpoints', 'ina', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'notation', 'length', 'symbols', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'theorem2', 'proof-1', 'proof-2', 'proof-3', 'proof-4', 'proof-5', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+// the caption as a reader sees it: KaTeX's hidden MathML copy left out, all spaces removed
+const capText = async (page) => norm(await page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent; }));
+const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'notation', 'length', 'symbols', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-3', 'proof-4', 'proof-5', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 31 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 32 designed beats');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -117,13 +119,13 @@ test('amy: M is at 11, AY = 8 and AM = MY = 4; a tap on 4 gets its own explanati
   await guessAndReveal(page, 'amy', 'right');
   const seen = await stageText(page);
   for (const s of ['M=11', 'AM=4', 'MY=4', 'AY=8']) assert.ok(norm(seen).includes(s), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /AY = 15 − 7 = 8.*7 \+ 4 = 11/);
+  assert.match(await capText(page), /^Misat11\.AY=15−7=8.*7\+4=11/);
   await goTo(page, await idx(page, 'amy'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
   await ACT.amy.wrong(page);
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
-  assert.match(await text(page, '#caption'), /4 is the length of each half, not where M sits/);
+  assert.match(await capText(page), /4isthelengthofeachhalf,notwhereMsits/);
   // the learner's yellow 4 stays on screen between the stage insets after the zoom
   await page.waitForTimeout(1500);
   const [sx] = await toScreen(page, [4, 0]);
@@ -137,13 +139,13 @@ test('your turn: I is at 22, S at 14, LA = 24; the tempting 8 is explained', asy
   await guessAndReveal(page, 'your-turn', 'right');
   const seen = norm(await stageText(page));
   for (const s of ['LI=8', 'IS=8', 'SA=8', 'LA=24', '14']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /I is at 22\. LA = 30 − 6 = 24/);
+  assert.match(await capText(page), /^Iisat22\.LA=30−6=24/);
   await goTo(page, await idx(page, 'your-turn'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
   await ACT['your-turn'].wrong(page);
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
-  assert.match(await text(page, '#caption'), /8 is how long each third is, not where I sits/);
+  assert.match(await capText(page), /8ishowlongeachthirdis,notwhereIsits/);
   await ctx.close();
 });
 

@@ -1,4 +1,4 @@
-// "Line Segments": the opening quote, then 31 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "Line Segments": the opening quote, then 32 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them. S holds what later beats reuse; the first real beat (net) resets it, so
 // replaying the beats up to any step always rebuilds the same picture.
 // Written for a first-time learner: every object is drawn before it is named or asked about, each name (endpoint,
@@ -173,7 +173,7 @@
     ctx.say();
     const A = S.pA, B = S.pB;
     S.seg.set({ width: 4 });
-    // the line through A and B runs past both ends, grey, with arrowheads; the segment stays white on top
+    // the line through A and B runs past both ends, gray, with arrowheads; the segment stays white on top
     const [p, q] = G.clipLine(A, B, visible(ctx, 6));
     S.lnEnds = [p, q];
     S.ln = dyn(Line(p, q, { stroke: K.muted, width: 2, z: 8 }));
@@ -184,7 +184,7 @@
 
   // ================================================================== notation: a bar for the segment, arrows for the line
   beat('notation', {
-    learn: 'In writing, a bar over the letters, $\\overline{AB}$, names the segment. A two-headed arrow, $\\overleftrightarrow{AB}$, names the line.',
+    learn: 'A bar over the letters, $\\overline{AB}$, names the segment: it stops at both ends. Arrows, $\\overleftrightarrow{AB}$, name the line: it runs on.',
     teach: 'Bar: the segment. Arrows: the line.',
     ask: 'Why a bar for the segment and arrows for the line?',
     answer: 'The bar stops at both ends, like the segment; the arrows keep going, like the line.',
@@ -200,7 +200,7 @@
 
   // ================================================================== length: a number, written with no mark
   beat('length', {
-    learn: 'A segment is a set of points. Its *length* is a number: the distance from $A$ to $B$. We write it $AB$, with no mark at all.',
+    learn: 'The segment is the points themselves. Its *length* is one number, the distance from $A$ to $B$, written $AB$ with no mark.',
     teach: 'Length $AB$: a number, no mark.',
     ask: 'What is the difference between segment AB and AB with no mark?',
     answer: 'The segment (with a bar) is a set of points; AB with no mark is its length, a number: the distance between the endpoints.',
@@ -223,8 +223,8 @@
   ];
   const SYM_KEY = { s1: 'line', s2: 'seg', s3: 'num' };
   beat('symbols', {
-    learn: 'New points, $J$ and $O$. Cards below, one at a time, write them three ways. Drag each onto “a line”, “a segment” or “a number”.',
-    teach: 'Drag each $JO$ card onto a bin.',
+    learn: 'New points, $J$ and $O$, written three ways on the cards below. Drag each card onto the box it names: a line, a segment or a number.',
+    teach: 'Drag each $JO$ card onto its box below.',
     ask: 'What does JO, with no mark over it, stand for?',
     answer: 'The length of segment JO: a number, the distance from J to O.',
   }, async (ctx) => {
@@ -240,7 +240,7 @@
     await ctx.play(LaggedStart([FadeIn(S.J, { runTime: 0.5 }), Write(S.JL, { runTime: 0.6 }), FadeIn(S.O, { runTime: 0.5 }), Write(S.OL, { runTime: 0.6 })], { lagRatio: 0.25 }));
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, SYM_KEY) });
-    ctx.say('Arrows both ways: the line, endless. A bar: the segment, a set of points. No mark at all: $JO$, its length, a number.', 'Each symbol in its bin.');
+    ctx.say('Arrows both ways: the line, endless. A bar: the segment, a set of points. No mark at all: $JO$, its length, a number.', 'Each card in its box.');
     await ctx.play(w.reveal(SYM_KEY));
     // a tiny picture above each bin
     const svg = ctx.scene.svg.getBoundingClientRect();
@@ -256,7 +256,10 @@
       Line([c('seg') - hw, y], [c('seg') + hw, y], { space: 'hud', stroke: K.text, width: 2, z: 30 }),
       new Dot([c('seg') - hw, y], { space: 'hud', r: 5, style: { fill: K.text, stroke: 'none' }, z: 31 }),
       new Dot([c('seg') + hw, y], { space: 'hud', r: 5, style: { fill: K.text, stroke: 'none' }, z: 31 }),
-      braceHud(c('num'), y + 6 * ui, 2 * hw, K.whole, ctx.narrow ? 28 * ui : 0),
+      ...(ctx.narrow
+        ? [Line([c('num') - hw, y], [c('num') + hw, y], { space: 'hud', stroke: K.whole, width: 2, z: 30 }),
+          ...[-1, 1].map((d) => Line([c('num') + d * hw, y - 6 * ui], [c('num') + d * hw, y + 6 * ui], { space: 'hud', stroke: K.whole, width: 2, z: 30 }))]
+        : [braceHud(c('num'), y + 6 * ui, 2 * hw, K.whole)]),
       T('length', [c('num'), y - 22 * ui], { size: ctx.narrow ? 14 : 16, color: K.whole }),
     ];
     dyn(pics);
@@ -264,21 +267,24 @@
   });
 
   // ================================================================== equal segments and tick marks
-  const EQ = { a: [[-4.2, -0.7], [-0.6, -0.7]], b: [[0.8, -1.2], [0.8 + 3.6 * Math.cos(0.61), -1.2 + 3.6 * Math.sin(0.61)]] };
+  // JO level and OY slanted, sharing the point O: the same length, pointing different ways
+  const EQ = { J: [-3.6, -0.8], O: [0, -0.8], Y: [3.6 * Math.cos(0.7), -0.8 + 3.6 * Math.sin(0.7)] };
   beat('equal', {
-    learn: 'Two segments with the same length are called *equal segments*, even if they point different ways. Matching tick marks show it.',
+    learn: '$JO$ and $OY$ point different ways but are the same length: *equal segments*. Matching tick marks, the small dashes across them, show it.',
     teach: 'Equal segments: matching tick marks.',
     ask: 'What do matching tick marks on two segments tell you?',
-    answer: 'That the two segments have the same length: they are equal segments.',
+    answer: 'That the two segments have the same length: they are equal segments, whichever way they point, like JO and OY.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    ctx.frameNow([-4.8, -1.6, 4.8, 1.3], { pad: ctx.narrow ? 14 : 24 });
-    const segs = [EQ.a, EQ.b].map(([p, q]) => Line(p, q, { stroke: K.text, width: 2.5, z: 8 }));
-    const ends = [EQ.a, EQ.b].flatMap(([p, q]) => [dot(p, 5), dot(q, 5)]);
-    const ticks = [EQ.a, EQ.b].map(([p, q]) => tick(p, q));
-    dyn(segs, ends, ticks);
-    await ctx.play(LaggedStart([...segs.map((m) => Create(m, { runTime: 0.9 })), FadeIn(ends, { runTime: 0.5 })], { lagRatio: 0.4 }));
+    ctx.frameNow([-4.2, -1.5, 3.4, 2.1], { pad: ctx.narrow ? 14 : 24 });
+    const pairs = [[EQ.J, EQ.O], [EQ.O, EQ.Y]];
+    const segs = pairs.map(([p, q]) => Line(p, q, { stroke: K.text, width: 2.5, z: 8 }));
+    const ends = [EQ.J, EQ.O, EQ.Y].map((p) => dot(p, 5));
+    const names = [tag(ctx, EQ.J, '\\mathit{J}', K.text, 24), tag(ctx, EQ.O, '\\mathit{O}', K.text, 24), tag(ctx, EQ.Y, '\\mathit{Y}', K.text, -22, { dx: 12 * ctx.uiScale })];
+    const ticks = pairs.map(([p, q]) => tick(p, q));
+    dyn(segs, ends, names, ticks);
+    await ctx.play(LaggedStart([...segs.map((m) => Create(m, { runTime: 0.9 })), FadeIn(ends, { runTime: 0.5 }), Write(names, { runTime: 0.6 })], { lagRatio: 0.4 }));
     await ctx.play(LaggedStart(ticks.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
     await ctx.play(Indicate(ticks, { scale: 1.8, runTime: 0.8 }));
   });
@@ -311,7 +317,7 @@
 
   // ================================================================== amy-line: the segment on a number line
   beat('amy-line', {
-    learn: 'Now a segment on a number line. $A$ is at 7 and $Y$ at 15: these are their *coordinates*, as with the Ruler Postulate.',
+    learn: 'Now a segment on a number line. $A$ is at 7 and $Y$ at 15, their *coordinates*, as in the Ruler Postulate. The pink bar is $\\overline{AY}$.',
     teach: 'Segment $AY$: from 7 to 15.',
     ask: 'What are the coordinates of A and Y?',
     answer: '7 and 15.',
@@ -338,9 +344,9 @@
     ctx.say();
     const w = (S.marker = S.nl.marker({ id: 'm', range: [0, 20], snap: 1, start: 10, label: 'Your guess for M: slide along the line' }));
     const g = await ctx.ask(w, { default: 11 });
-    ctx.say(g === 11 ? 'M is at 11. AY = 15 − 7 = 8, so each half is 4, and 7 + 4 = 11.'
-      : g === 4 ? '4 is the length of each half, not where M sits. Count 4 from A at 7: M is at 11.'
-        : `M is at 11. AY = 15 − 7 = 8, so each half is 4, and 7 + 4 = 11. You tapped ${NL.fmt(g)}.`, 'A, M and Y.');
+    ctx.say(g === 11 ? '$M$ is at 11. $AY = 15 - 7 = 8$, so each half is 4, and $7 + 4 = 11$.'
+      : g === 4 ? '4 is the length of each half, not where $M$ sits. Count 4 from $A$ at 7: $M$ is at 11.'
+        : `$M$ is at 11. $AY = 15 - 7 = 8$, so each half is 4, and $7 + 4 = 11$. You tapped ${NL.fmt(g)}.`, '$A$, $M$ and $Y$.');
     const before = new Set(S.nl.mobs);
     await ctx.play(w.reveal(11, { label: '\\mathit{M}=11' }));
     S.truth = S.nl.mobs.filter((m) => !before.has(m)).slice(0, 2);
@@ -422,7 +428,7 @@
   const HALVES = [9, 8, 7.5, 7.25, 7.125];
   const halfSpec = (hi) => { const L = hi - AMY.A; return amyZoom({ x0: AMY.A - 0.35 * L, x1: hi + 0.35 * L, topPx: 96, botPx: 60 }); };
   beat('one-midpoint', {
-    learn: 'Only one. We take that as a starting rule without proof, a *postulate*: the *Midpoint Postulate*. A segment has exactly one midpoint.',
+    learn: 'The sliding makes it believable, but we don’t prove it: we take it as a *postulate*, a starting rule: the *Midpoint Postulate*.',
     teach: 'Midpoint Postulate: one midpoint.',
     ask: 'How many midpoints does a segment have, and why do we not prove it?',
     answer: 'Exactly one. We accept it as a postulate, a starting rule, because it is so plain; the Midpoint Postulate.',
@@ -442,7 +448,7 @@
 
   // ================================================================== halving, again and again
   beat('halving', {
-    learn: '$\\overline{AM}$ is a segment too, so it has its own midpoint, at 9. That half has one at 8, then 7.5, and so on: the halving never stops.',
+    learn: '$\\overline{AM}$ is a segment too, so it has its own midpoint, at 9. Its left half, 7 to 9, has one at 8; then 7.5, and so on, never stopping.',
     teach: 'Halving, again and again.',
     ask: 'Can you keep halving a segment forever?',
     answer: 'Yes: every half is a segment again, and every segment has exactly one midpoint.',
@@ -501,12 +507,12 @@
   });
 
   // ================================================================== confess: every midpoint so far sat on a straight line
-  const DEFN = 'M is a midpoint of segment AB when M lies between A and B and AM = MB.';
+  const DEFN = 'M is a midpoint of segment AB when M lies between A and B and AM\u00a0=\u00a0MB.';
   const defSize = (ctx) => (ctx.narrow ? 18 : 22);
   const defWidth = (ctx) => Math.min(stageW(ctx), 640 * ctx.uiScale);
   const defH = (ctx) => W.measure(DEFN, { size: defSize(ctx) * ctx.uiScale, width: defWidth(ctx) }).h;
   beat('confess', {
-    learn: 'I have to confess: when I said what a midpoint is, I left out a word. Every midpoint I drew sat on a straight line, so it never showed.',
+    learn: 'I have to confess: when I said what a midpoint is, I left out a word. Every midpoint I drew sat on its segment, so it never mattered.',
     teach: 'Every midpoint so far was on a line.',
     ask: 'Why did the missing word never matter in the earlier pictures?',
     answer: 'Every midpoint we drew already lay on its segment, between the endpoints, so nothing went wrong until N.',
@@ -542,7 +548,7 @@
   });
 
   beat('midpoint-def', {
-    learn: 'The missing word is “between”. *Definition of midpoint:* $M$ lies between $A$ and $B$, on the segment, and $AM = MB$. $N$ is not between.',
+    learn: 'The missing word is “between”. *Definition of midpoint:* $M$ lies between $A$ and $B$, and $AM = MB$. $N$ is not between $I$ and $A$.',
     teach: 'The full definition of midpoint.',
     ask: 'Which word in the definition of midpoint rules out N?',
     answer: '“Between”: the midpoint has to lie between the two endpoints, and the two pieces have to be equal.',
@@ -566,8 +572,10 @@
     { id: 's6', s: `${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`, r: 'Substitution property (steps 2 and 5)' },
   ];
   const THM = [`\\text{If }B\\text{ is the midpoint of }${pk('\\overline{AC}')}\\text{, then}`, `${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}\\text{ and }${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`];
+  // the same theorem split into where the proof starts and where it must arrive
+  const GP = [`\\text{Given: }B\\text{ is the midpoint of }${pk('\\overline{AC}')}`, `\\text{Prove: }${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}\\text{ and }${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`];
   beat('theorem2', {
-    learn: 'The pictures suggest more: a midpoint cuts a segment into halves. A *theorem* is a statement we prove. This one: the *Midpoint Theorem*.',
+    learn: 'The definition makes the two parts equal. The *Midpoint Theorem* says more: each is half the whole. A *theorem* is a statement we prove.',
     teach: 'The Midpoint Theorem.',
     ask: 'State the Midpoint Theorem.',
     answer: 'If B is the midpoint of AC, then AB = ½ AC and BC = ½ AC.',
@@ -589,11 +597,13 @@
     const i = ctx.insets;
     const box = ins.left ? { x: i.left + 12 * ui, w: ins.left - 24 * ui, y: i.top + 30 * ui } : { x: i.left + 8, w: ctx.size.w - i.left - i.right - 16, y: i.top + 14 * ui };
     const cx = box.x + box.w / 2;
-    const fs = Math.min(...THM.map((t) => fitTex(t, ctx, ctx.narrow ? 17 : 20, box.w)));
+    const fs = Math.min(...THM.concat(GP).map((t) => fitTex(t, ctx, ctx.narrow ? 17 : 20, box.w)));
+    S.thmRows = [[cx, box.y + 36 * ui], [cx, box.y + (36 + fs * 1.7) * ui]];
+    S.thmFs = fs;
     S.thm = dyn([
       T('Midpoint Theorem', [cx, box.y], { size: ctx.narrow ? 18 : 22 }),
-      M(THM[0], [cx, box.y + 36 * ui], { size: fs }),
-      M(THM[1], [cx, box.y + (36 + fs * 1.7) * ui], { size: fs }),
+      M(THM[0], S.thmRows[0], { size: fs }),
+      M(THM[1], S.thmRows[1], { size: fs }),
     ]);
     await ctx.play(AnimGroup([nl.show(), Create(S.acSeg, { runTime: 0.8 }), ...pts.map((q) => q.show())]));
     await ctx.play(S.whole.grow());
@@ -601,8 +611,25 @@
     await ctx.play(LaggedStart(S.thm.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
   });
 
+  beat('given-prove', {
+    learn: 'Here the midpoint is $B$, of $\\overline{AC}$. That is the *given*, where we start. What we must reach, $AB = BC = \\tfrac12 AC$, is what we *prove*.',
+    teach: 'What is given, and what we must prove.',
+    ask: 'In the Midpoint Theorem, what is given and what must be proved?',
+    answer: 'Given: B is the midpoint of AC. Prove: AB = ½ AC and BC = ½ AC.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = S.thm.slice(1);
+    const rows = GP.map((t, k) => M(t, S.thmRows[k], { size: S.thmFs }));
+    S.dyn = S.dyn.filter((m) => !old.includes(m));
+    dyn(rows);
+    S.thm = [S.thm[0], ...rows];
+    await ctx.play(FadeOut(live(old), { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Write(rows[0], { runTime: 0.9 }), Indicate(S.pts[1].mobs, { scale: 1.5, runTime: 0.8 })]));
+    await ctx.play(AnimGroup([Write(rows[1], { runTime: 1 }), Indicate([S.halfA, S.halfB], { scale: 1.1, runTime: 0.8 })]));
+  });
+
   beat('proof-1', {
-    learn: 'A proof is a list of statements, each with its reason. Step 1 is what we start from, the *given*: $B$ is the midpoint of $\\overline{AC}$.',
+    learn: 'A proof is a list of statements, each with its reason. Step 1 is the given, where we start: $B$ is the midpoint of $\\overline{AC}$.',
     teach: 'Step 1, given: $B$ is the midpoint of $\\overline{AC}$.',
     ask: 'Why is step 1 true?',
     answer: 'It is given: the theorem starts by supposing that B is the midpoint of AC.',
@@ -703,9 +730,9 @@
     const ui = ctx.uiScale;
     const w = (S.marker = S.nl.marker({ id: 'i', range: [6, 30], snap: 1, start: 18, label: 'Your guess for I: slide along the line' }));
     const g = await ctx.ask(w, { default: 22 });
-    ctx.say(g === 22 ? 'I is at 22. LA = 30 − 6 = 24, so each third is 8: from 30 count down 8 to 22, then 8 more to S at 14.'
-      : g === 8 ? '8 is how long each third is, not where I sits. From L at 30, count down 8: I is at 22, and S at 14.'
-        : 'I is at 22. LA = 24, so each third is 8: count down from 30 to 22, then on to 14 for S.', 'L, I, S and A.');
+    ctx.say(g === 22 ? '$I$ is at 22. $LA = 30 - 6 = 24$, so each third is 8: from 30 count down 8 to 22, then 8 more to $S$ at 14.'
+      : g === 8 ? '8 is how long each third is, not where $I$ sits. From $L$ at 30, count down 8: $I$ is at 22, and $S$ at 14.'
+        : '$I$ is at 22. $LA = 24$, so each third is 8: count down from 30 to 22, then on to 14 for $S$.', '$L$, $I$, $S$ and $A$.');
     const seen = new Set(S.nl.mobs);
     const rv = w.reveal(22, { markWrong: true, label: '22' });
     // a guess near A: put the cross on the far side so it does not land on A's name

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const NET = createRequire(import.meta.url)('../src/net.js');
 
-test('the net: 36 rows, top to bottom, every piece a straight segment between neighbours', () => {
+test('the net: 36 rows, top to bottom, every piece a straight segment between neighbors', () => {
   const rows = NET.rows({ tooth: 0.3 });
   assert.equal(rows.length, 36);
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i][0][1] < rows[i - 1][0][1], 'rows run top to bottom');
