@@ -15,18 +15,24 @@
 //
 //   CH6.line(scene, p, q, { box | span: [s0, s1], color, width (2), dash (px array), arrows (true), name (KaTeX), nameAt ('end' |
 //            'start' | 0..1), nameSide (1 left of p->q, -1 right), nameSize (18), z (5) })
-//     -> { show({ runTime = 0.8 }), hide(), set(p, q), ends(), heading(), recolor(c) Anim, region(pad), mobs, path, heads, label }
+//     -> { show({ runTime = 0.8 }), hide(), set(p, q), ends(), heading(), recolor(c) Anim, dash(pxArray | null), region(pad), mobs, path,
+//          heads, label }   (the arrowheads follow path's stroke and width, so path.set({ stroke }) recolors the whole line)
 //   CH6.parallelMarks(scene, p, q, n = 1, { color, at (0.5), dash }) -> { show(), hide(), set({ dash, color }), region(pad), mobs }
 //   CH6.ticks(scene, p, q, n = 1, { color, at (0.5), len (10), gap (5) }) -> { show(), hide(), color(c) Anim, region(pad), mobs }
-//   CH6.cross(scene, { A, B, t, h1, h2, box, names, labels, colors, rpx, size, spans, nameAt, nameSide ({ l1, l2, t } for CH6.line),
+//   CH6.cross(scene, { A, B, t, h1, h2, box, names, labels, colors, rpx, size, spans, nameAt, nameSide, dash ({ l1, l2, t } for CH6.line),
 //          nameSectors ({ A: 1|2, B: 7|8}: where a point's name sits; default the wider outer angle) })
 //     -> { show({ ids, lag }), hide(), angle(n), angles({ ids, color, label, lag }), color(n, c), deg(n), sector(n),
 //          pick({ ids, markWrong }) guess widget (reveal(right), judge()), turn('l1' | 'l2', { range, snap, handleAt, onRelease, label })
-//          explore widget, setHeading(line, h), turnTo(line, h, { runTime }), meet(), meetMark({ name, from, color }), state(),
-//          region(pad), mobs, lines }
+//          explore widget, setHeading(line, h), turnTo(line, h, { runTime }), meet(), meetMark({ name, from, color, text }), state(),
+//          region(pad), mobs, lines }   angle(n).deg() is the angle itself (the drawn arc stops short of the lines)
+//     meetMark text: (units, unrounded) -> KaTeX | [row, row, ...]; default [C: 18 units, from B]. The rows join on one line when
+//          there is room, and stack under (or over) the edge arrow when the words would reach the crossing; on a phone keep each row
+//          to about 80 px (12 characters), or the words shrink.
 //     DOM: sectors data-angle="n" (role button, aria-label "angle n"); turn handle data-turn="l1|l2" (role slider, aria-valuenow).
 //   CH6.compass(scene, { color (muted), z (6) }) -> { arc(center, r, from, to, { dir, runTime }), measure(p, q, { runTime }),
-//          straightedge(p, q, { box | span, color, arrows }) -> { anim, line }, dot(p, name, { color, dir }), clear(), marks, mobs, region(pad) }
+//          straightedge(p, q, { box | span, color, arrows }) -> { anim, line }, dot(p, name, { color, dir }), clear(), marks, mobs, region(pad),
+//          glyph(at, r, heading) and ruler(p, q) -> { mobs, show(), hide() }: a standing compass (needle at `at`, pencil r units toward
+//          heading) and a plain ruler with no marks, which stay until hidden }
 //   CH6.slider(scene, a, b, { snap (0.1), start, id, name, nameSide, label, onRelease }) explore widget: draft = the point,
 //          on(fn) fires { t, p }, set(p), point(), lock(). DOM data-slider="<id>" (role slider, aria-valuenow = x to 0.1).
 //   CH6.triangle(scene, { pts: { id: [x, y] x 3 }, labels, color, width (2), size (18), z (6) })
@@ -35,6 +41,15 @@
 //   CH6.card(ctx, { name, text }, { place ('top' | 'bottom'), insets, z (30) }) -> { show(), hide(), flash(), inset(), box(), mobs }
 //   CH6.keep(ctx, items, { insets, size }) -> { show({ lag }), hide(), inset(), rows, mobs }
 //     items: up to 5 of: a string ($KaTeX$ inline) | [[text, color], ...] | { row: string | parts, icon: (box) => mobs }
+//
+// NARROW STAGES (< 700 px wide, phones)
+//   A 13-unit cross box such as [-6.5, -3.4, 6.5, 3.4] gives about 16 px per unit at 360x740: the arcs and numbers of the two crossings
+//   run together, "t" sits on "A", the cross for a wrong pick lands on the other crossing, and the tap wedges are about 27x25 px. On a
+//   narrow stage give CH6.cross a box about 7.2 units wide, e.g. [-3.6, -3.4, 3.6, 3.4] (about 28 px per unit, A-B about 100 px, 48 px
+//   wedges), and nameSide: { t: -1 } to move "t" off "A"; in teaching mode also move l1's name (nameAt or nameSide), which meets angle 2's
+//   number. In that box the turn handle stops about 3.5 units out, not handleAt: walkthrough drags start from the handle's live position.
+//   The meeting point C stays outside that box for |h2| <= 30, so only the edge arrow and "never meet" appear. Triangles: pass a smaller
+//   rpx or labelGap to tri.angle, or the measures of a 61 / 78.8 corner pair overlap.
 (function (root) {
   const CH6 = {};
   const RAD = Math.PI / 180;
@@ -173,7 +188,7 @@
 
   // ------------------------------------------------------------ CH6.line
   CH6.line = function (scene, p, q, o = {}) {
-    const st = { p, q, box: o.box || null, span: o.span || null };
+    const st = { p, q, box: o.box || null, span: o.span || null, dash: o.dash || null };
     if (!st.box && !st.span) throw new Error('CH6.line: give a box or a span');
     const color = o.color || WHITE, width = o.width ?? 2, z = o.z ?? 5, arrows = o.arrows !== false;
     const dir = () => unit(sub(pt(st.q), pt(st.p)));
@@ -184,11 +199,13 @@
       return c || [P, P];
     };
     const path = new PathMob([[0, 0], [0, 0]], { stroke: color, width, z, cap: 'round' });
-    path.addUpdater((m, sc) => { m.pts = ends(); m.style.dash = o.dash ? o.dash.map((v) => v * uiOf(sc)).join(' ') : null; });
+    path.addUpdater((m, sc) => { m.pts = ends(); m.style.dash = st.dash ? st.dash.map((v) => v * uiOf(sc)).join(' ') : null; });
     const heads = arrows ? [
       W.chevron(() => ends()[0], () => { const u = dir(); return [-u[0], -u[1]]; }, { stroke: color, width, z }),
       W.chevron(() => ends()[1], dir, { stroke: color, width, z }),
     ] : [];
+    // the arrowheads follow the path's stroke and width, so path.set({ stroke }) (as W.choice does) recolors the whole line
+    for (const hd of heads) hd.addUpdater((m) => { m.style.stroke = path.style.stroke; m.style.width = path.style.width; });
     let label = null;
     if (o.name) {
       const side = o.nameSide ?? 1;
@@ -213,6 +230,7 @@
     L.hide = () => fadeAll(mobs);
     L.set = (p2, q2) => { st.p = p2; st.q = q2; scene.requestRender(); return L; };
     L.ends = ends;
+    L.dash = (d) => { st.dash = d || null; scene.requestRender(); return L; };
     L.heading = () => G.heading(pt(st.p), pt(st.q));
     L.recolor = (c, ro = {}) => {
       let from = null;
@@ -282,7 +300,8 @@
     const spans = o.spans || {};
     const X = { st };
     const hOf = (id) => (id === 'l1' ? st.h1 : id === 'l2' ? st.h2 : st.t);
-    const lineOpts = (id) => ({ box, span: spans[id], color: colors[id], name: names[id], nameAt: (o.nameAt || {})[id] ?? 'end', nameSide: (o.nameSide || {})[id] ?? 1 });
+    const lineOpts = (id) => ({ box, span: spans[id], color: colors[id], name: names[id], nameAt: (o.nameAt || {})[id] ?? 'end', nameSide: (o.nameSide || {})[id] ?? 1,
+      dash: (o.dash || {})[id] || null });
     const lines = {
       l1: CH6.line(scene, () => st.A, () => polar(st.A, 1, st.h1), lineOpts('l1')),
       l2: CH6.line(scene, () => st.B, () => polar(st.B, 1, st.h2), lineOpts('l2')),
@@ -326,7 +345,11 @@
     const arcFor = (n, o2) => AN.arc(scene, () => vertex(n), () => polar(vertex(n), 1, corner(n)[0] + gapOf(n)), () => polar(vertex(n), 1, corner(n)[1] - gapOf(n)),
       Object.assign({ dir: 'ccw', rpx, size, z: 12 }, o2));
     X.angle = (n) => {
-      if (!arcs[n]) arcs[n] = arcFor(n, { color: MUTED, label: labelFor(n, 'number') });
+      if (!arcs[n]) {
+        arcs[n] = arcFor(n, { color: MUTED, label: labelFor(n, 'number') });
+        // the drawn sweep stops short of the lines; deg() reads the angle itself
+        arcs[n].deg = () => X.deg(n);
+      }
       return arcs[n];
     };
     const setLabel = (arc, v) => arc.set({ label: typeof v === 'function' ? () => v() : v });
@@ -509,6 +532,11 @@
     X.meetMark = (mo = {}) => {
       const name = mo.name ?? 'C', from = mo.from === 'A' ? 'A' : 'B', color = mo.color || WHITE;
       const fromName = names[from] || from, fromKey = from === 'A' ? 'h1' : 'h2';
+      // the words: text(units) -> KaTeX, or an array of rows ([first row, second row]) so they can stack on a narrow stage (units unrounded)
+      const textOf = mo.text || ((u) => [`${name}\\text{: ${CH6.fmt(Math.round(u))} units}`, `\\text{from }${fromName}`]);
+      const rowsOf = (u) => { const r = textOf(u); return Array.isArray(r) ? r : [r]; };
+      const oneLine = (r) => r.join('\\text{ }');
+      const twoLines = (r, right) => (r.length > 1 ? `\\begin{aligned}${r.map((x) => (right ? '' : '&') + x).join('\\\\')}\\end{aligned}` : r[0]);
       const inBox = (p) => !box || (p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3]);
       const state = () => {
         const C = X.meet();
@@ -531,6 +559,73 @@
       const head = gated(W.chevron(() => (cur.kind === 'edge' ? tipAt(cur) : [0, 0]), () => (cur.kind === 'edge' ? cur.d : [1, 0]), { stroke: color, width: 2, z: 16 }));
       const text = gated(new Label('', { at: () => [0, 0], size: sz, color, z: 16 }));
       const never = gated(E.Text('never meet', { at: () => [0, 0], size: sz, color: MUTED, z: 16 }));
+      // the words beside an edge arrow. They run back along the line from the arrow's tail, clear of the line over their whole width.
+      // When that would reach the crossing (within rpx + 16 px of its x: a narrow stage) or cross a line or a name, they break in two
+      // rows under (or over) the arrow, aligned to its tip. Only when neither fits do the arrow and its words move to the line's other
+      // side, and only then do the words shrink (to 12 px). Everything is checked in screen px.
+      const screenBox = (lab) => {
+        if (!lab || !lab.scene || !lab.content) return null;
+        const c = scene.cam.toScreen(pt(lab.at)), e = extTex(lab.content, lab.size * uiOf(scene)), x = c[0] + lab.dx, y = c[1] + lab.dy;
+        return [x - e.w / 2, y - e.h / 2, x + e.w / 2, y + e.h / 2];
+      };
+      const hitsSeg = ([p, q], b) => {
+        let t0 = 0, t1 = 1;
+        const dx = q[0] - p[0], dy = q[1] - p[1];
+        for (const [pp, qq] of [[-dx, p[0] - b[0]], [dx, b[2] - p[0]], [-dy, p[1] - b[1]], [dy, b[3] - p[1]]]) {
+          if (pp === 0) { if (qq < 0) return false; continue; }
+          const r = qq / pp;
+          if (pp < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+          if (t0 > t1) return false;
+        }
+        return true;
+      };
+      const layoutEdge = (rows, one, ui) => {
+        const right = cur.d[0] > 0, back = right ? -1 : 1, base = cur.n;
+        const V = scene.cam.toScreen(st[from]), Q = scene.cam.toScreen(polar(st[from], 1, st[fromKey]));
+        const yAt = (x) => V[1] + (Q[1] - V[1]) * ((x - V[0]) / ((Q[0] - V[0]) || 1e-9));
+        const segs = ['l1', 'l2', 't'].map((id) => lines[id].ends().map((p) => scene.cam.toScreen(p)));
+        const rects = [...ptNames, lines.l1.label, lines.l2.label, lines.t.label].map(screenBox).filter(Boolean);
+        const W0 = scene.size.w, H0 = scene.size.h;
+        const fromIdx = from === 'A' ? 0 : 1;
+        const clear = (b, pad, skip) => {
+          const pb = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
+          return !segs.some((sg, i) => i !== skip && hitsSeg(sg, pb)) && !rects.some((r) => pb[0] < r[2] && r[0] < pb[2] && pb[1] < r[3] && r[1] < pb[3]);
+        };
+        const fits = (c, m) => {
+          const b = c.b;
+          if (!(b[2] < V[0] - m || b[0] > V[0] + m)) return false;
+          if (b[0] < 0 || b[2] > W0 || b[1] < 0 || b[3] > H0) return false;
+          return clear(b, 3 * ui, -1) && clear(c.arrow, 0, fromIdx);
+        };
+        // one placement: words (one line or two rows) at a font size, on the base side (sg = 1) or the other (sg = -1)
+        const place = (two, size, sg) => {
+          const c = { ...cur, n: [base[0] * sg, base[1] * sg] };
+          const Ts = scene.cam.toScreen(tipAt(c)), T = scene.cam.toScreen(tailAt(c)), below = -c.n[1] > 0, gap = 8 * ui;
+          const content = two ? twoLines(rows, right) : one, e = extTex(content, size * ui);
+          const xa = two ? Ts[0] : T[0] + back * 6 * ui, xb = xa + back * e.w;
+          let y = below ? Math.max(yAt(xa), yAt(xb)) + gap : Math.min(yAt(xa), yAt(xb)) - gap;
+          if (two) y = below ? Math.max(y, Math.max(Ts[1], T[1]) + 9 * ui) : Math.min(y, Math.min(Ts[1], T[1]) - 9 * ui);
+          const b = [Math.min(xa, xb), below ? y : y - e.h, Math.max(xa, xb), below ? y + e.h : y];
+          const arrow = [Math.min(Ts[0], T[0]) - 5 * ui, Math.min(Ts[1], T[1]) - 5 * ui, Math.max(Ts[0], T[0]) + 5 * ui, Math.max(Ts[1], T[1]) + 5 * ui];
+          return { n: c.n, content, size, xa, y, below, b, arrow };
+        };
+        const tries = [[false, sz, 1], [true, sz, 1], [false, sz, -1], [true, sz, -1]];
+        for (let s2 = sz - 1; s2 >= 12; s2--) tries.push([true, s2, 1], [true, s2, -1]);
+        let pick = null;
+        for (const m of [(rpx + 16) * ui, 12 * ui]) {
+          for (const [two, size, sg] of tries) {
+            const c = place(two, size, sg);
+            if (fits(c, m)) { pick = c; break; }
+          }
+          if (pick) break;
+        }
+        pick = pick || place(true, 12, 1);
+        cur.n = pick.n;
+        text.setContent(pick.content); text.size = pick.size;
+        text.at = scene.cam.toWorld([pick.xa, pick.y]);
+        text.align = right ? 'right' : 'left';
+        text.valign = pick.below ? 'top' : 'bottom';
+      };
       dotM.addUpdater(() => {
         cur = state();
         dotM.vis = cur.kind === 'dot' ? 1 : 0; nameM.vis = dotM.vis;
@@ -538,26 +633,16 @@
         shaft.vis = head.vis = text.vis = cur.kind === 'edge' ? 1 : 0;
         never.vis = cur.kind === 'never' ? 1 : 0;
         if (cur.kind === 'edge') {
-          shaft.pts = [tailAt(cur), tipAt(cur)];
-          const content = `${name}\\text{: ${CH6.fmt(Math.round(cur.units))} units from }${fromName}`;
-          text.setContent(content);
-          const ui = uiOf(scene), T = scene.cam.toScreen(tailAt(cur)), k = pxW(scene, 6);
-          if (Math.abs(cur.d[0]) > 0.3) {
-            // the words run back along the line from the arrow's tail, on the arrow's side, clear of the line over their whole width
-            const tw = extTex(content, sz * ui).w, right = cur.d[0] > 0, xa = T[0] + (right ? -6 : 6) * ui, xb = xa + (right ? -tw : tw);
-            const V = scene.cam.toScreen(st[from]), Q = scene.cam.toScreen(polar(st[from], 1, st[fromKey]));
-            const yAt = (x) => V[1] + (Q[1] - V[1]) * ((x - V[0]) / ((Q[0] - V[0]) || 1e-9));
-            const below = -cur.n[1] > 0, gap = 8 * ui;
-            const y = below ? Math.max(yAt(xa), yAt(xb)) + gap : Math.min(yAt(xa), yAt(xb)) - gap;
-            text.at = scene.cam.toWorld([xa, y]);
-            text.align = right ? 'right' : 'left';
-            text.valign = below ? 'top' : 'bottom';
-          } else {
-            const Tw = tailAt(cur);
-            text.at = [Tw[0] - k * cur.d[0], Tw[1] - k * cur.d[1]];
+          const rows = rowsOf(cur.units), one = oneLine(rows), ui = uiOf(scene), k = pxW(scene, 6);
+          if (Math.abs(cur.d[0]) > 0.3) layoutEdge(rows, one, ui);
+          else {
+            const tail = tailAt(cur);
+            text.setContent(one); text.size = sz;
+            text.at = [tail[0] - k * cur.d[0], tail[1] - k * cur.d[1]];
             text.align = 'center';
             text.valign = cur.d[1] > 0 ? 'top' : 'bottom';
           }
+          shaft.pts = [tailAt(cur), tipAt(cur)];
         }
         if (cur.kind === 'never') {
           // between the two lines, right of both crossings' marks and left of the line names; below the lower line when that gap is too small
@@ -655,14 +740,37 @@
         else { gl.place(p, r, hd, c.L, sgn); gl.alpha(1 - (a - T1) / (1 - T1)); }
       });
     };
-    K.straightedge = (p, q, so = {}) => {
-      const line = CH6.line(scene, p, q, { box: so.box, span: so.span, color: so.color || WHITE, arrows: so.arrows !== false, z: z + 1 });
+    // a plain ruler (no marks) along a segment, 12 px past each end, 16 px thick, on the right of e0 -> e1
+    const rulerMob = (endsFn) => {
       const ruler = new PathMob([[0, 0], [0, 0], [0, 0], [0, 0]], { closed: true, stroke: WHITE, width: 1.5, z: z + 2, join: 'miter' });
       ruler.addUpdater(() => {
-        const [e0, e1] = line.ends(), u = unit(sub(e1, e0)), n = [u[1], -u[0]], k = pxW(scene, 12), th = pxW(scene, 16);
+        const [e0, e1] = endsFn(), u = unit(sub(e1, e0)), n = [u[1], -u[0]], k = pxW(scene, 12), th = pxW(scene, 16);
         const a = [e0[0] - k * u[0], e0[1] - k * u[1]], b = [e1[0] + k * u[0], e1[1] + k * u[1]];
         ruler.pts = [a, b, [b[0] + th * n[0], b[1] + th * n[1]], [a[0] + th * n[0], a[1] + th * n[1]]];
       });
+      return ruler;
+    };
+    // standing tools that stay until hidden: the compass glyph (needle at `at`, pencil r units away toward heading) and the ruler
+    const standing = (mobs) => ({
+      mobs,
+      show: (so = {}) => new AnimGroup(mobs.map((m) => FadeIn(m, { runTime: so.runTime ?? 0.5 }))),
+      hide: () => fadeAll(mobs),
+    });
+    K.glyph = (at, r, heading) => {
+      const gl = glyph();
+      const place = () => { const c = pt(at), rr = pt(r), hd = pt(heading); gl.place(c, rr, hd, Math.max(0.62 * rr, pxW(scene, 60)), Math.cos(hd * RAD) >= 0 ? 1 : -1); };
+      for (const m of gl.mobs) m.addUpdater(place);
+      all.push(...gl.mobs);
+      return standing(gl.mobs);
+    };
+    K.ruler = (p, q) => {
+      const m = rulerMob(() => [pt(p), pt(q)]);
+      all.push(m);
+      return standing([m]);
+    };
+    K.straightedge = (p, q, so = {}) => {
+      const line = CH6.line(scene, p, q, { box: so.box, span: so.span, color: so.color || WHITE, arrows: so.arrows !== false, z: z + 1 });
+      const ruler = rulerMob(line.ends);
       all.push(...line.mobs);
       return { line, anim: new Succession([FadeIn(ruler, { runTime: 0.35 }), line.show({ runTime: 0.8 }), FadeOut(ruler, { runTime: 0.4 })]) };
     };

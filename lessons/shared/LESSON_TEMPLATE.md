@@ -375,14 +375,16 @@ Pure helpers: `CH6.meet(p, q, r, s)` (where line pq meets line rs, `null` when p
 
 - `CH6.line(scene, p, q, { box | span: [s0, s1], color, width (2), dash (px array), arrows (true), name, nameAt ('end' | 'start' | 0..1),
   nameSide (1 = left of p→q, −1), nameSize (18), z (5) })`: a line with an arrowhead at each end, clipped to `box` (or drawn from p + s0·u
-  to p + s1·u). `show({ runTime })`, `hide()`, `set(p, q)`, `ends()`, `heading()`, `recolor(c)` Anim; `path`, `heads`, `label`.
+  to p + s1·u). `show({ runTime })`, `hide()`, `set(p, q)`, `ends()`, `heading()`, `recolor(c)` Anim, `dash(pxArray | null)` (dashed or solid
+  again, any time); `path`, `heads`, `label`. The arrowheads follow `path`'s stroke and width, so `W.choice` on `line.path` colors the whole line.
 - `CH6.parallelMarks(scene, p, q, n, { color, at (0.5), dash })`: n chevrons pointing p→q, 7 px apart; `dash: true` = claimed, not yet checked.
   `show()` (fade in), `hide()`, `set({ dash, color })`.
 - `CH6.ticks(scene, p, q, n, { color, at, len (10), gap (5) })`: equal-length marks across a segment. `show()`, `hide()`, `color(c)` Anim.
-- `CH6.cross(scene, { A, B, t, h1, h2, box, names, labels, colors, rpx (30; 26 narrow), size (16; 14 narrow), spans, nameAt, nameSide, nameSectors })`:
+- `CH6.cross(scene, { A, B, t, h1, h2, box, names, labels, colors, rpx (30; 26 narrow), size (16; 14 narrow), spans, nameAt, nameSide, dash, nameSectors })`:
   two lines cut by a transversal. At A (on ℓ₁): ∠1 top left, ∠2 top right, ∠3 bottom left, ∠4 bottom right; ∠5–∠8 the same at B.
   `show({ ids: ['l1', 'l2', 't', 'names'], lag })`, `hide()`, `lines` ({ l1, l2, t }), `deg(n)`, `state()`, `meet()` (null when |h1 − h2| < 0.05°).
-  - `angle(n)` → the `AN.arc` of ∠n (made on first use, not yet shown; it stops a few degrees short of the lines, except a right angle, drawn as a square);
+  - `angle(n)` → the `AN.arc` of ∠n (made on first use, not yet shown; it stops a few degrees short of the lines, except a right angle, drawn as a square;
+    its `deg()` is the angle itself, the same as `X.deg(n)`);
     `angles({ ids, color, label: 'number' | 'measure' | 'both' | '', lag })` Anim shows or recolors several; `color(n, c)` Anim.
   - `pick({ ids, markWrong })` → guess widget: tap a wedge (`[data-angle="n"]`, role button, aria-label "angle n"); the pick turns yellow; draft = n.
     `reveal(right)`: the right arc turns blue (a right pick keeps a yellow arc just outside it), ✓ by a right pick, ✗ by a wrong pick only with markWrong. `judge()`.
@@ -390,11 +392,18 @@ Pure helpers: `CH6.meet(p, q, r, s)` (where line pq meets line rs, `null` when p
     aria-valuenow = heading) handleAt units out along the line's right half; the line turns about its crossing; draft = heading;
     `on(fn)` gets `{ h, deg, meet }`; onRelease once per release and per arrow key.
   - `setHeading(line, h)` (instant), `turnTo(line, h, { runTime })` Anim; turning `'t'` turns it about the middle of AB while A and B slide along their lines.
-  - `meetMark({ name: 'C', from: 'B', color })` → live mark: a dot and name where the lines meet inside `box`; otherwise an arrow at the box edge and
-    "C: 18 units from B"; the gray words "never meet" when parallel. `show()`, `hide()`, `state()` → `{ kind: 'dot' | 'edge' | 'never', ... }`.
+  - `meetMark({ name: 'C', from: 'B', color, text })` → live mark: a dot and name where the lines meet inside `box`; otherwise an arrow at the box edge and
+    "C: 18 units from B"; the gray words "never meet" when parallel. `show()`, `hide()`, `state()` → `{ kind: 'dot' | 'edge' | 'never', units, ... }`.
+    `text: (units) => KaTeX | [row, row, ...]` writes your own words (units unrounded), e.g. 6.3's
+    `` (u) => ['\\text{meets }\\ell', `\\text{${CH6.fmt(Math.round(u * 10) / 10)} units}`, '\\text{from }D'] ``. The rows sit on one line when there is
+    room before the crossing; otherwise they stack under (or over) the arrow, aligned to its tip, clear of the crossing, the lines and the names (the arrow
+    moves to the line's other side only if that is the one place they fit). On a phone keep each row to about 80 px (12 characters), or the words shrink.
+  - `dash: { l1, l2, t }` (px arrays) start a line dashed; `X.lines.l2.dash([6, 4])` / `.dash(null)` switch it later (6.1's `must-meet` and `contradiction`).
 - `CH6.compass(scene, { color (muted), z (6) })`: `arc(center, r, from, to, { dir: 'ccw' | 'cw', runTime: 1 })` (a compass glyph opens and traces
   the arc, then fades; the 1.5 px gray arc stays), `measure(p, q, { runTime })`, `straightedge(p, q, { box | span, color, arrows })` → `{ anim, line }`,
-  `dot(p, name, { color, dir })` Anim, `clear()` (fades the arcs), `marks`, `mobs`, `region(pad)`.
+  `dot(p, name, { color, dir })` Anim, `clear()` (fades the arcs), `marks`, `mobs`, `region(pad)`. Standing tools that stay until hidden:
+  `glyph(at, r, heading)` (the compass: needle at `at`, pencil `r` units away toward `heading`) and `ruler(p, q)` (a plain ruler with no marks along pq),
+  each → `{ mobs, show(), hide() }` (6.2's compass and straightedge beside a fresh line).
 - `CH6.slider(scene, a, b, { snap (0.1), start, id, name, nameSide, label, onRelease })` → explore widget on segment ab: white handle
   `[data-slider="<id>"]` (role slider, aria-valuenow = x to 0.1); draft = the point (the start point at first); `on(fn)` gets `{ t, p }`;
   `point()`, `set(p)` (projects onto ab), `lock()`, `show()`, `hide()`. The lesson draws the line itself.
@@ -408,3 +417,14 @@ Pure helpers: `CH6.meet(p, q, r, s)` (where line pq meets line rs, `null` when p
   if it would not fit). A row is a string (inline `$KaTeX$`), colored parts `[[text, color], ...]`, or `{ row, icon: (box) => mobs }`
   (box = `[x, y, 40, 28]` px × uiScale, hud mobs). `show({ lag: 0.7 })`, `hide()`, `inset()`, `rows`, `box()`.
 - `CH6.measureRich(text | parts, { size, width })` → `{ w, h }` px, for laying out the same rich text elsewhere.
+
+**Narrow stages (< 700 px).** Build every Chapter 6 figure for the phone as well as the laptop (`scene.size.w < 700`):
+- **Box.** A 13-unit cross box such as [−6.5, −3.4, 6.5, 3.4] gives about 16 px per unit at 360×740 and A–B only 57 px apart: the arcs of the two
+  crossings touch, their numbers interleave, "t" sits on "A", a wrong pick's ✗ lands beside the other crossing's number, and the tap wedges are 27×25 px.
+  On a narrow stage give `CH6.cross` a box about 7.2 units wide, e.g. [−3.6, −3.4, 3.6, 3.4] for 6.1 and 6.4 (about 28 px per unit, A–B 100 px,
+  48 px wedges, no number overlaps).
+- **Names.** Add `nameSide: { t: -1 }` to move "t" off "A". In teaching mode also move ℓ₁'s name (`nameAt` or `nameSide`), which meets ∡2's number.
+- **Turn handle.** In that box the handle stops about 3.5 units out, not at `handleAt`. Walkthrough drags start from the handle's live position
+  (`h.center('[data-turn="l2"]')`), never from the plan's (5.163, −0.558).
+- **Meeting point.** In that box C stays outside for |h₂| ≤ 30°, so only the edge arrow and "never meet" appear, never the dot.
+- **Triangles.** Pass a smaller `rpx` or `labelGap` to `tri.angle`: with the defaults at 360 px the 6.6 confession triangle's measures overlap (61° over 78.8°).

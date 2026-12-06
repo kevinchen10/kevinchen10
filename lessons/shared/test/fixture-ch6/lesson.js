@@ -114,5 +114,17 @@
     window.__t = { a, b, pm, tk };
   });
 
+  // a tilting line n through P over the line l through D, PD perpendicular to l: where n meets l is off the stage to the left
+  beat('meet-tilt', async (ctx) => {
+    ctx.say('Where does n meet the line?', 'Look at the arrow.');
+    const X = CH6.cross(ctx.scene, { A: [0, 2], B: [0, 0], t: 90, h1: 12, h2: 0, box: [-6.5, -1, 6.5, 3.6],
+      names: { A: 'P', B: 'D', l1: 'n', l2: '\\ell', t: '' } });
+    ctx.frameNow(X.region(0.2));
+    await ctx.play(X.show());
+    const mm = X.meetMark({ name: 'C', from: 'B' });
+    await ctx.play(mm.show());
+    window.__t = { X, mm };
+  });
+
   window.LESSON = { title: 'Chapter 6 Fixture', beats };
 })();

@@ -113,7 +113,7 @@ before(async () => {
 });
 after(async () => { if (browser) await browser.close(); });
 
-const BEAT = { pick: 0, turn: 1, compass: 2, slider: 3, triangle: 4, card: 5, lines: 6 };
+const BEAT = { pick: 0, turn: 1, compass: 2, slider: 3, triangle: 4, card: 5, lines: 6, meetTilt: 7 };
 const GOLD = '#f0ac5f', MUTED = '#888888', GUESS = '#ffff00', TRUTH = '#58c4dd';
 async function open(vpName, { mode = 'learn', beat = 0, state = 'asking' } = {}) {
   const vp = VIEWPORTS[vpName];
@@ -138,6 +138,36 @@ const polar = (at, r, deg) => [at[0] + r * Math.cos(deg * Math.PI / 180), at[1] 
 const shownText = (h) => h.ev(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res(
   [...document.querySelectorAll('#labels .lbl')].filter((l) => +getComputedStyle(l).opacity > 0.5).map((l) => l.textContent))))));
 const waitMode = (h, m) => h.page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 20000 });
+// the meeting mark's words (screen box, rows) beside a crossing: its screen point, its name label's box and the screen segments of the lines
+const meetLayout = (h, vertex, vertexName) => h.ev(([vk, vn]) => new Promise((res) => { scene.requestRender(); requestAnimationFrame(() => requestAnimationFrame(() => {
+  const X = __t.X, el = __t.mm.mobs[4].el, r = el.getBoundingClientRect();
+  const lab = [...document.querySelectorAll('#labels .lbl')].find((l) => l.textContent === vn && +getComputedStyle(l).opacity > 0.5);
+  const nb = lab ? lab.getBoundingClientRect() : null;
+  res({ words: [r.left, r.top, r.right, r.bottom], text: el.textContent, two: __t.mm.mobs[4].content.includes('aligned'), opacity: +getComputedStyle(el).opacity,
+    V: scene.cam.toScreen(X.state()[vk]), name: nb && [nb.left, nb.top, nb.right, nb.bottom],
+    segs: ['l1', 'l2', 't'].map((id) => X.lines[id].ends().map((p) => scene.cam.toScreen(p))) });
+})); }), [vertex, vertexName]);
+const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+// does segment pq pass through the box (shrunk by 1 px)?
+const segHitsBox = ([p, q], b) => {
+  const [x0, y0, x1, y1] = [b[0] + 1, b[1] + 1, b[2] - 1, b[3] - 1];
+  let t0 = 0, t1 = 1;
+  const dx = q[0] - p[0], dy = q[1] - p[1];
+  for (const [pp, qq] of [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]]) {
+    if (pp === 0) { if (qq < 0) return false; continue; }
+    const r = qq / pp;
+    if (pp < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+    if (t0 > t1) return false;
+  }
+  return true;
+};
+const assertWordsClear = (L, msg, lines = ['l1', 'l2', 't']) => {
+  const w = L.words;
+  assert.ok(L.opacity > 0.5, `${msg}: the words are shown`);
+  assert.ok(!(w[0] < L.V[0] && L.V[0] < w[2]), `${msg}: the words ${w.map(Math.round)} span the crossing's x ${Math.round(L.V[0])}`);
+  if (L.name) assert.ok(!overlaps(w, L.name), `${msg}: the words ${w.map(Math.round)} overlap the crossing's name ${L.name.map(Math.round)}`);
+  ['l1', 'l2', 't'].forEach((id, i) => { if (lines.includes(id)) assert.ok(!segHitsBox(L.segs[i], w), `${msg}: line ${id} runs through the words ${w.map(Math.round)}`); });
+};
 const instant = (h, expr) => h.ev(async (e) => { scene.instant = true; try { await scene.play(new Function('return (' + e + ')')()); } finally { scene.instant = false; } }, expr);
 
 for (const vp of ['laptop125', 'phone360']) {
@@ -216,7 +246,7 @@ for (const vp of ['laptop125', 'phone360']) {
     assert.equal(await h.ev(() => __rel.length), 1, 'onRelease once per release');
     assert.equal(await h.locked(), false, 'the explore is done');
     assert.equal(await h.ev(() => __t.mm.state().kind), 'edge');
-    assert.ok((await shownText(h)).some((t) => /C:\s*18\s+units\s+from\s*B/.test(t)), 'C is off screen: an arrow and its distance');
+    assert.ok((await shownText(h)).some((t) => /C:\s*18\s*units\s*from\s*B/.test(t)), 'C is off screen: an arrow and its distance');
     assert.equal(await h.ev(() => __t.X.angle(6).style.stroke), GOLD);
     // past the range: clamped to the nearer end; C is then on screen
     await drag(h, await h.center('[data-turn="l2"]'), await screenOf(h, polar(B, 4, 150))); // the line turns as a whole: 150 is -30
@@ -259,9 +289,16 @@ for (const vp of ['laptop125', 'phone360']) {
     // an animated turn ends exactly at its target
     await h.ev(() => scene.play(__t.X.turnTo('l1', -5, { runTime: 0.3 })));
     assert.equal(await h.ev(() => __t.X.state().h1), -5);
-    // the arcs stop short of the lines, and never close into a ring
-    const sweep = await h.ev(() => __t.X.angle(6).deg());
-    assert.ok(sweep < 78 && sweep > 50, `gapped sweep ${sweep}`);
+    // deg() reads the angle itself; the drawn arc stops short of the lines, and never closes into a ring
+    assert.equal(await h.ev(() => __t.X.angle(6).deg()), 78);
+    const drawn = await h.ev(() => { scene.render(); const P = __t.X.angle(6).pts, B = __t.X.state().B, hd = (p) => Math.atan2(p[1] - B[1], p[0] - B[0]) * 180 / Math.PI;
+      return [hd(P[0]), hd(P[P.length - 1])]; });
+    const norm = (d) => ((d % 360) + 360) % 360;
+    // angle 6 runs from line 2 (heading 12) up to the transversal (heading 90)
+    const sweep = norm(drawn[1] - drawn[0]);
+    assert.ok(sweep < 78 && sweep > 50, `gapped sweep ${sweep} (${drawn})`);
+    assert.ok(norm(drawn[0] - 12) > 1 && norm(drawn[0] - 12) < 20, `the arc starts past line 2 (${drawn[0]})`);
+    assert.ok(norm(90 - drawn[1]) > 1 && norm(90 - drawn[1]) < 20, `the arc stops before the transversal (${drawn[1]})`);
     const reg = await h.ev(() => __t.X.region(0.5));
     [-7, -3.9, 7, 3.9].forEach((v, i) => close(reg[i], v, 1e-9, 'region'));
     assert.deepEqual(h.errors, []);
@@ -294,6 +331,20 @@ for (const vp of ['laptop125', 'phone360']) {
     await instant(h, '__t.kit.clear()');
     assert.equal(await h.ev(() => __t.kit.marks.length), 0);
     assert.equal(await h.ev(() => scene.mobs.filter((m) => m.style && m.style.stroke === '#888888' && m.style.width === 1.5).length), 0);
+    // a standing compass and a plain ruler stay until hidden
+    await h.ev(() => { window.__g = __t.kit.glyph([0, 0], 2, 30); window.__r = __t.kit.ruler([-3, -0.5], [3, -0.5]); });
+    await instant(h, 'new E.AnimGroup([__g.show(), __r.show()])');
+    await h.page.waitForTimeout(200);
+    assert.equal(await glyphs(), 3, 'a standing compass glyph');
+    assert.equal(await h.ev(() => scene.mobs.filter((m) => m.closed && m.z === 8).length), 1, 'a standing ruler');
+    const legs = await h.ev(() => { scene.render(); return __g.mobs[0].pts; });
+    closePt(legs[0], [0, 0], 1e-9, 'the needle'); closePt(legs[2], polar([0, 0], 2, 30), 1e-9, 'the pencil');
+    assert.equal(await h.ev(() => __g.mobs.every((m) => m.style.opacity === 1)), true);
+    const rp = await h.ev(() => __r.mobs[0].pts);
+    assert.ok(rp[0][0] < -3 && rp[1][0] > 3, 'the ruler reaches past both ends');
+    await instant(h, 'new E.AnimGroup([__g.hide(), __r.hide()])');
+    assert.equal(await glyphs(), 0, 'hidden');
+    assert.equal(await h.ev(() => scene.mobs.filter((m) => m.closed && m.z === 8).length), 0);
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
   });
@@ -394,9 +445,66 @@ for (const vp of ['laptop125', 'phone360']) {
     // ticks are 10 px long across the segment (x uiScale)
     const tl = await h.ev(() => { const p = __t.tk.mobs[0].pts.map((q) => scene.cam.toScreen(q)); return Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) / scene.uiScale; });
     close(tl, 10, 1e-6);
+    // the arrowheads follow the path's stroke (as W.choice sets it); the dash can change later
+    await h.ev(() => { __t.a.path.set({ stroke: '#ffff00' }); scene.render(); });
+    assert.deepEqual(await h.ev(() => __t.a.heads.map((m) => m.el.getAttribute('stroke'))), [GUESS, GUESS]);
+    await h.ev(() => { __t.a.dash([6, 4]); scene.render(); });
+    assert.ok(await h.ev(() => !!__t.a.path.el.getAttribute('stroke-dasharray')), 'dashed later');
+    await h.ev(() => { __t.a.dash(null); __t.b.dash(null); scene.render(); });
+    assert.equal(await h.ev(() => __t.a.path.el.getAttribute('stroke-dasharray')), null);
+    assert.equal(await h.ev(() => __t.b.path.el.getAttribute('stroke-dasharray')), null, 'solid again');
     await instant(h, '__t.a.recolor("#c08ce8")');
     assert.equal(await h.ev(() => __t.a.path.style.stroke), '#c08ce8');
     assert.deepEqual(h.errors, [], 'every earlier beat rebuilt instantly without errors');
     await h.ctx.close();
   });
+
+  for (const mode of ['learn', 'teach']) {
+    test(`meetMark: the edge words stay clear of the crossing, its name and the lines (cross, ${vp}, ${mode})`, async () => {
+      const h = await open(vp, { beat: BEAT.turn, state: 'exploring', mode });
+      for (const h2 of [10, 1, -1, -12, 20, -25]) {
+        await h.ev((x) => __t.X.setHeading('l2', x), h2);
+        assert.equal(await h.ev(() => __t.mm.state().kind), 'edge', `h2 = ${h2}`);
+        const L = await meetLayout(h, 'B', 'B');
+        assertWordsClear(L, `h2 = ${h2}`);
+        assert.ok(L.words[0] >= -1 && L.words[2] <= h.vp.width + 1, `h2 = ${h2}: the words ${L.words} are on the screen`);
+        if (h2 === 10) {
+          assert.match(L.text, /C:\s*18\s*units\s*from\s*B/);
+          assert.equal(L.two, vp === 'phone360', 'two rows on the phone, one line on the laptop');
+        }
+      }
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    });
+
+    test(`meetMark: a tilting line over a perpendicular (t at 90); own words; cross dash option (${vp}, ${mode})`, async () => {
+      const h = await open(vp, { beat: BEAT.meetTilt, state: 'done', mode });
+      assert.equal(await h.ev(() => __t.mm.state().kind), 'edge');
+      close(await h.ev(() => __t.mm.state().units), 2 / Math.tan(12 * Math.PI / 180), 1e-9, 'units from D');
+      let L = await meetLayout(h, 'B', 'D');
+      assert.match(L.text, /C:\s*9\s*units\s*from\s*D/);
+      assert.equal(L.two, vp === 'phone360');
+      assertWordsClear(L, 'default words');
+      // the lesson's own words, to one decimal
+      await instant(h, '__t.mm.hide()');
+      await h.ev(() => { __t.mm = __t.X.meetMark({ text: (u) => ['\\text{meets }\\ell', `\\text{${CH6.fmt(Math.round(u * 10) / 10)} units}`, '\\text{from }D'] }); });
+      await instant(h, '__t.mm.show()');
+      L = await meetLayout(h, 'B', 'D');
+      assert.match(L.text, /meets\s*ℓ\s*9\.4\s*units\s*from\s*D/);
+      assertWordsClear(L, 'own words');
+      // a line of the cross can start dashed and turn solid later
+      const d = await h.ev(() => {
+        const Y = CH6.cross(scene, { A: [0, 2], B: [0, 0], t: 90, h1: 0, h2: 0, box: [-6.5, -1, 6.5, 3.6], dash: { l2: [6, 4] } });
+        scene.add(...Y.lines.l2.mobs); scene.render();
+        const a = Y.lines.l2.path.el.getAttribute('stroke-dasharray'), b = Y.lines.l1.path.el ? Y.lines.l1.path.el.getAttribute('stroke-dasharray') : null;
+        Y.lines.l2.dash(null); scene.render();
+        const c = Y.lines.l2.path.el.getAttribute('stroke-dasharray');
+        scene.remove(...Y.lines.l2.mobs);
+        return [a, b, c];
+      });
+      assert.ok(d[0], 'dashed from the start'); assert.equal(d[1], null); assert.equal(d[2], null, 'solid again');
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    });
+  }
 }
