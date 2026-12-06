@@ -82,7 +82,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 42);
+  assert.equal(beats.length, 43);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -269,7 +269,7 @@ test('first-timer order: each thing is shown before it is named or asked about',
   before('triangle', 'interior-exterior'); before('interior-exterior', 'exterior'); before('exterior', 'linear-pair'); before('linear-pair', 'definition');
   before('definition', 'per-vertex'); before('per-vertex', 'all-six'); before('all-six', 'remote'); before('remote', 'fly-c'); before('fly-c', 'theorem');
   before('theorem', 'proof-figure'); before('vertical', 'sas'); before('sas', 'half-turn'); before('split', 'whole-guess'); before('proved', 'proof-table');
-  before('proof-table', 'confess'); before('confess', 'other-half'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
+  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-copy'); before('other-copy', 'vertical-swap'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
   before('jud', 'jud-x'); before('jud-x', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);
@@ -294,7 +294,7 @@ test('a takeaway beat states the theorem on screen, between the resolve and the 
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['forms a linear pair', 'six exterior angles', 'remote interior angles', 'The Exterior Angle Theorem: an exterior angle of a triangle is greater than either remote interior angle.', 'a bound, not a measure']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  for (const s of ['makes a linear pair', 'six exterior angles', 'remote interior angles', 'The Exterior Angle Theorem: an exterior angle of a triangle is greater than either remote interior angle.', 'sets a limit (a bound), not a measure']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -189,7 +189,7 @@
     "source": "Elements, Book I, Proposition 16 (trans. T. L. Heath, 1908)",
     "attributed": false,
     "ask": "Two observers watch a flying object. Which angle is the exterior angle, and which two angles are the remote interior ones it beats?",
-    "answer": "The exterior angle is the one at the second observer's side of the baseline extended; it is larger than the angle at the first observer and larger than the angle at the object, however far it flies."
+    "answer": "At B: the angle between the ground beyond B and the line of sight is greater than the angle at A and the angle at the object, wherever it flies."
   },
   "05-3-triangle-side-and-angle-inequalities": {
     "text": "In any triangle the greater angle is subtended by the greater side.",
