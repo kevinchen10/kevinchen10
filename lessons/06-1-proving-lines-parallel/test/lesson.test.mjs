@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 41;
+const BEATS = 43;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -189,7 +189,7 @@ test('turning l2: a learner who predicted "Nowhere" is told the guess was right'
 });
 
 test('the transversal quiz: the line through X and the line beside n each get their own reason', async () => {
-  for (const [line, re] of [['b', /at one point, X/], ['c', /never meets it/]]) {
+  for (const [line, re] of [['b', /at one point, X/], ['c', /never meets n/]]) {
     const { ctx, page } = await open(LAPTOP, '?mode=learn');
     await goTo(page, await idx(page, 'which-transversal')); await settle(page);
     assert.equal(await nextLocked(page), true);
@@ -227,7 +227,7 @@ test('your turn: the tempting y ∥ a gets its own explanation and a cross; c �
   await goTo(b.page, i); await settle(b.page);
   await b.page.locator('[data-opt="ck"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^c ∥ k\. Both angles have a side on a/);
+  assert.match(await text(b.page, '#caption'), /^c ∥ k\. Both angles have a side on line a/);
   await b.ctx.close();
 });
 
@@ -269,4 +269,18 @@ test('a takeaway beat states the four tests on screen, after the hook is resolve
   assert.match(t, /Two lines perpendicular to a third line \(in a plane\) → parallel/);
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('a wrong angle pick stays yellow beside the blue truth, after the pairs flash', async () => {
+  for (const id of ['find-corresponding', 'alternate-pair']) {
+    const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+    await goTo(page, await idx(page, id)); await settle(page);
+    await page.locator('[data-angle="6"]').first().click();
+    await finishGuess(page);
+    await page.waitForTimeout(300);
+    const yellow = await page.evaluate(() => [...document.querySelectorAll('svg path')].some((p) => /^#ffff00$/i.test(p.getAttribute('stroke') || '') && p.getAttribute('opacity') !== '0'));
+    assert.ok(yellow, `${id}: the yellow pick of angle 6 is still on screen`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });

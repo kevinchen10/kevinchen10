@@ -17,12 +17,13 @@
   F.A = [0.746, 1.6];
   F.B = [-0.746, -1.6];
   F.T = 65;
-  // a laptop shows the plan's 13-unit box; a phone a 7.2-unit one, so the two crossings stay far enough apart to tap
-  F.box = (narrow) => (narrow ? [-3.6, -3.4, 3.6, 3.4] : [-6.5, -3.4, 6.5, 3.4]);
+  // a laptop shows the plan's 13-unit box; a phone a 7.2-unit one, so the two crossings stay far enough apart to tap. On a phone
+  // the box reaches lower, so t's name (at its lower end) sits well below B and its angle numbers
+  F.box = (narrow) => (narrow ? [-3.6, -4.2, 3.6, 3.4] : [-6.5, -3.4, 6.5, 3.4]);
   // the supposed meeting point of the proof, with l2 turned to 30 degrees: C = (4.797, 1.6); on a phone the box slides right to hold it
   F.H_SUPPOSED = 30;
   F.C = [-0.746 + 3.2 / Math.tan(30 * RAD), 1.6];
-  F.proofBox = (narrow) => (narrow ? [-2.6, -3.4, 5.8, 3.4] : [-6.5, -3.4, 6.5, 3.4]);
+  F.proofBox = (narrow) => (narrow ? [-2.4, -4.2, 5.6, 3.4] : [-6.5, -3.4, 6.5, 3.4]);
   // how far from B the two lines meet when l2 heads h degrees (l1 is level): the drawing's "C: n units from B"
   F.meetUnits = (h) => 3.2 / Math.sin(Math.abs(h) * RAD);
 

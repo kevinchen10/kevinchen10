@@ -8,13 +8,13 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 const angle = (right, wrong) => ({ right: (h) => h.clickSel(`[data-angle="${right}"]`), wrong: (h) => h.clickSel(`[data-angle="${wrong}"]`) });
 
 // the boxes (world units) the captions must not cover: the smaller (phone) box of each figure, which a laptop frames too
-const LAND = [[-4.4, -3.6], [4.4, 3.6]], CROSS = [[-3.6, -3.4], [3.6, 3.4]], PROOF = [[-2.6, -3.4], [5.8, 3.4]];
+const LAND = [[-4.4, -3.6], [4.4, 3.6]], CROSS = [[-3.6, -4.2], [3.6, 3.4]], PROOF = [[-2.4, -4.2], [5.6, 3.4]];
 const QUIZ = [[-3.5, -3], [3.5, 3]], FOUR = [[-4.4, -3.2], [4.4, 3.6]], TOWER = [[-4, -0.6], [4, 7.2]];
 const FIGURE = {
   horizon: LAND, behind: LAND, 'which-transversal': QUIZ,
-  'must-meet': PROOF, triangle: PROOF, exterior: PROOF, remote: PROOF, bigger: PROOF, contradiction: PROOF, theorem: PROOF,
+  'must-meet': PROOF, 'meet-at-c': PROOF, triangle: PROOF, exterior: PROOF, remote: PROOF, bigger: PROOF, contradiction: PROOF, theorem: PROOF,
   'alt-test': PROOF, 'alt-name': PROOF, 'same-side-test': PROOF, 'same-side-name': PROOF, 'two-perp': PROOF,
-  'four-lines': FOUR, 'four-lines-answer': FOUR, 'your-turn': FOUR, resolve: LAND, teaser: TOWER,
+  'four-lines': FOUR, 'three-lines': FOUR, 'four-lines-answer': FOUR, 'your-turn': FOUR, resolve: LAND, teaser: TOWER,
 };
 const NONE = new Set(['quote', 'takeaway']);
 

@@ -36,30 +36,44 @@
   // ---------------------------------------------------------------- the crossing figure
   function makeCross(ctx, o = {}) {
     const narrow = ctx.narrow;
-    return CH6.cross(ctx.scene, Object.assign({
+    const X = CH6.cross(ctx.scene, Object.assign({
       A: FIG.A, B: FIG.B, t: FIG.T, h1: 0, h2: 0, box: FIG.box(narrow),
       colors: { t: K.lav },
-      // on a phone "t" sits left of its top end (its right side holds the number of angle 2), and the two line names sit at the
-      // left ends, clear of the numbers at A
-      nameSide: narrow ? { t: 1 } : {},
-      nameAt: narrow ? { l1: 'start', l2: 'start' } : {},
-    }, o));
+    }, o, {
+      // on a phone all three names sit at the lines' left (lower) ends: "t" at its top end would sit on "A", and the line names at
+      // the right ends would meet the numbers at A
+      nameAt: Object.assign(narrow ? { l1: 'start', l2: 'start', t: 'start' } : {}, o.nameAt || {}),
+    }));
+    // on a phone the two crossings are close together: the angle numbers sit nearer their arcs, so each stays by its own angle
+    if (narrow) {
+      const angle0 = X.angle;
+      X.angle = (n) => { const a = angle0(n); if (!a.__gap) { a.__gap = true; a.set({ labelGap: 5 }); } return a; };
+    }
+    return X;
   }
   const crossRegion = (X, p = 0.15) => X.region(p);
   // the dots at A and B ride the crossings
   const ptDots = (X) => ['A', 'B'].map((k) => { const d = new Dot(X.st[k], { r: 4.5, z: 13 }); d.addUpdater((m) => { m.p = X.st[k]; }); return d; });
-  // parallel marks near the left end of both lines (dotted while only claimed)
+  // parallel marks near the left end of both lines (dotted while only claimed, solid once proved)
   const leftEnd = (L) => { const e = L.ends(); return e[0][0] <= e[1][0] ? e : [e[1], e[0]]; };
-  // The shared marks dash 2.5 px on, 2 px off with round caps, which close the gaps, so a dashed mark looks solid. A 10 px
-  // chevron is too short to dash cleanly anyway: a claimed mark is drawn dotted instead (round 3 px dots, 4.5 px apart).
-  const dotted = (mk) => {
-    for (const m of mk.mobs) m.addUpdater((mm, sc) => {
-      const u = sc.uiScale || 1;
-      if (mm.style.dash) { mm.style.dash = `${0.01 * u} ${4.5 * u}`; mm.style.width = 3; } else mm.style.width = 2;
-    });
-    return mk;
-  };
-  const pmarks = (ctx, X, dash, ids = ['l1', 'l2']) => ids.map((id) => dotted(CH6.parallelMarks(ctx.scene, () => leftEnd(X.lines[id])[0], () => leftEnd(X.lines[id])[1], 1, { at: ctx.narrow ? 0.24 : 0.2, dash })));
+  // The marks on l1 and l2 are the lesson's own: a 19 px chevron, so a dotted one (round 2.5 px dots, 4 px apart) still reads as
+  // an arrow at laptop and phone sizes. Each is centered on its point, `at` of the way along the line from its left end.
+  const MARK_PX = 19;
+  const pmarks = (ctx, X, dash, ids = ['l1', 'l2']) => ids.map((id) => {
+    const sc = ctx.scene, at = ctx.narrow ? 0.24 : 0.2;
+    // the proof's figure has no room left of B on a phone: there the marks sit at x = S.markX, between A's angles and C
+    const geo = () => {
+      const [p, q] = leftEnd(X.lines[id]), d = [q[0] - p[0], q[1] - p[1]], n = Math.hypot(d[0], d[1]) || 1, u = [d[0] / n, d[1] / n];
+      const k = 0.44 * MARK_PX * (sc.uiScale || 1) / sc.cam.s, f = S.markX != null ? (S.markX - p[0]) / d[0] : at;
+      return { u, tip: [p[0] + d[0] * f + k * u[0], p[1] + d[1] * f + k * u[1]] };
+    };
+    const m = W.chevron(() => geo().tip, () => geo().u, { len: MARK_PX, stroke: K.white, width: 2.5, z: 7, cap: 'round', join: 'round' });
+    m.addUpdater((mm, s2) => { const u = s2.uiScale || 1; mm.style.dash = dash ? `${0.01 * u} ${4 * u}` : null; });
+    return { mobs: [m], show: () => FadeIn(m, { runTime: 0.4 }), hide: () => FadeOut(m, { runTime: 0.4 }) };
+  });
+  // the proved marks come and go while each corollary is argued
+  const marksOff = () => { const l = (S.marks || []).flatMap((m) => m.mobs).filter(live); S.marks = null; return l.length ? FadeOut(l, { runTime: 0.4 }) : Wait(0); };
+  const marksOn = (ctx) => { S.marks = pmarks(ctx, S.X, false); return AnimGroup(S.marks.map((m) => m.show())); };
   // play an animation to its end at once (a figure swap that should not be seen)
   async function instantly(ctx, anim) {
     const was = ctx.scene.instant;
@@ -72,6 +86,31 @@
   function topRow(ctx, s, i) {
     const cx = ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
     return new Label(s, { space: 'hud', at: [cx, ctx.insets.top + 4 + rowH(ctx) * (i + 0.5)], size: ctx.narrow ? 17 : 19, z: 30 });
+  }
+  // a zigzag (the mark of a contradiction) from (x0, y) to (x1, y) in screen px, with teeth `amp` tall
+  function zigPts(x0, x1, y, amp, teeth) {
+    const pts = [[x0, y]];
+    for (let j = 1; j < teeth * 2; j++) pts.push([x0 + (x1 - x0) * j / (teeth * 2), y + (j % 2 ? -amp : amp)]);
+    pts.push([x1, y]);
+    return pts;
+  }
+  // one white strike through each line of the card's "Suppose: ..." words (they wrap on a phone), read from the laid-out words
+  function supposeStrikes(ctx, card) {
+    const el = card.text && card.text.el;
+    if (!el) return [];
+    const leaves = [...el.querySelectorAll('span')].filter((e) => !e.children.length && e.textContent.replace(/[\s\u200b]/g, '').length);
+    const i0 = leaves.findIndex((e) => e.textContent.trim() === 'Suppose:');
+    if (i0 < 0) return [];
+    const o = ctx.scene.svg.getBoundingClientRect(), ui = ctx.uiScale, rows = [];
+    for (const e of leaves.slice(i0)) {
+      const r = e.getBoundingClientRect();
+      if (!r.width) continue;
+      const cy = (r.top + r.bottom) / 2 - o.top;
+      let row = rows.find((w) => Math.abs(w.cy - cy) < 8 * ui);
+      if (!row) rows.push((row = { cy, x0: Infinity, x1: -Infinity }));
+      row.x0 = Math.min(row.x0, r.left - o.left); row.x1 = Math.max(row.x1, r.right - o.left);
+    }
+    return rows.map((w) => new PathMob([[w.x0 - 1 * ui, w.cy], [w.x1 + 3 * ui, w.cy]], { space: 'hud', stroke: K.white, width: 2.5, z: 34 }));
   }
   // the four angles of one crossing, or all eight, in muted gray with their numbers
   const ALL = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -179,12 +218,14 @@
 
   // ================================================================== claim: dotted marks
   beat('claim', {
-    learn: 'The small arrow marks on the lines also say “parallel”. They are dotted because so far it is only a claim: nobody has checked it.',
+    learn: 'The arrow marks on the lines also say “parallel”. They are dotted because so far it is only a claim: nobody has checked it.',
     teach: 'Dotted: claimed, not checked.',
     ask: 'Why are the parallel marks dotted?',
     answer: 'The lines are only claimed to be parallel; nothing has shown yet that they never meet.',
   }, async (ctx) => {
     ctx.say();
+    // the card goes, so the lines are drawn larger while the marks are introduced
+    await ctx.play(AnimGroup([S.card.hide(), frame(ctx, crossRegion(S.X), {}, 0.8)]));
     S.marks = pmarks(ctx, S.X, true);
     await ctx.play(AnimGroup(S.marks.map((m) => m.show())));
     await ctx.play(Indicate(S.marks.flatMap((m) => m.mobs), { scale: 1.4, runTime: 0.8 }));
@@ -260,7 +301,7 @@
   const QUIZ_SAY = {
     a: 'Line a: it crosses m and n at two different points. And m and n aren’t parallel: any two lines can have a transversal.',
     b: 'Line b meets both, but at one point, X. A transversal must cross them at two different points: line a does.',
-    c: 'Line c crosses m but runs beside n and never meets it. A transversal crosses both lines: line a does.',
+    c: 'Line c crosses m, but it is drawn parallel to n, so it never meets n. A transversal crosses both lines: line a does.',
   };
   beat('which-transversal', {
     learn: 'Two new lines, m and n, cross at a point X. Which gray line is a transversal of m and n? Tap gray line a, b or c.',
@@ -390,11 +431,12 @@
     const g = await ctx.ask(w, { default: 7 });
     ctx.say(CORR_SAY[g], 'Four corresponding pairs.');
     await ctx.play(w.reveal(7));
-    // the other three pairs flash gold in turn
+    // the other three pairs flash gold in turn; a wrong pick (5, 6 or 8) stays yellow beside the blue angle 7
+    const hue = (n, c) => (n === g ? K.guess : c);
     for (const [p, q] of [[1, 5], [2, 6], [4, 8]]) {
-      await ctx.play(AnimGroup([X.color(p, K.gold, { runTime: 0.3 }), X.color(q, K.gold, { runTime: 0.3 })]));
+      await ctx.play(AnimGroup([X.color(p, hue(p, K.gold), { runTime: 0.3 }), X.color(q, hue(q, K.gold), { runTime: 0.3 })]));
       await ctx.play(AnimGroup([X.angle(p).flash(), X.angle(q).flash()]));
-      await ctx.play(AnimGroup([X.color(p, K.muted, { runTime: 0.3 }), X.color(q, K.muted, { runTime: 0.3 })]));
+      await ctx.play(AnimGroup([X.color(p, hue(p, K.muted), { runTime: 0.3 }), X.color(q, hue(q, K.muted), { runTime: 0.3 })]));
     }
   });
 
@@ -445,7 +487,8 @@
     const g = await ctx.ask(w, { default: 5 });
     ctx.say(ALT_SAY[g], 'Alternate interior: 3 and 6, 4 and 5.');
     await ctx.play(w.reveal(5));
-    await ctx.play(AnimGroup([X.color(3, K.pink), X.color(6, K.pink)]));
+    // the first pair turns pink again; a wrong pick of angle 6 keeps its yellow
+    await ctx.play(AnimGroup([X.color(3, K.pink), ...(g === 6 ? [] : [X.color(6, K.pink)])]));
   });
 
   // ================================================================== same-side: interior, same side of t
@@ -488,7 +531,9 @@
       frame(ctx, crossRegion(X), { bottom: w.inset().bottom }, 0.8),
     ]));
     S.marks = null;
-    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: ctx.narrow ? 'measure' : 'both', lag: 0.3 }));
+    // "∡2 = 65°" is wide: on a phone it keeps the usual gap from its arc, so it clears t
+    if (ctx.narrow) for (const n of [2, 6]) X.angle(n).set({ labelGap: 14 });
+    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: 'both', lag: 0.3 }));
     await ctx.play(X.turnTo('l2', 10, { runTime: 1.6 }));
     S.mm = X.meetMark({ name: 'C', from: 'B' });
     await ctx.play(S.mm.show());
@@ -537,7 +582,7 @@
 
   // ================================================================== seem: seeing is not proving
   beat('seem', {
-    learn: 'So equal corresponding angles seem to make lines parallel. But “seem” isn’t proof: C might be just past the edge of the screen.',
+    learn: 'So equal corresponding angles seem to make lines parallel. But one picture isn’t a proof: a screen shows only part of a line.',
     teach: 'Seeing isn’t proving.',
     ask: 'Why doesn’t the picture prove that the lines never meet at 65°?',
     answer: 'A screen shows only part of each line; a meeting point could lie beyond what we can draw. We need a proof.',
@@ -570,27 +615,45 @@
 
   // ================================================================== must-meet: then they meet at C
   beat('must-meet', {
-    learn: 'Both lines lie in one plane. If they are not parallel, they must meet somewhere: that’s what “not parallel” means. Say they meet at C.',
-    teach: 'Then they meet at some point C.',
+    learn: 'Both lines lie in one plane. If they are not parallel, they must meet somewhere: that’s what “not parallel” means.',
+    teach: 'Not parallel: then they must meet.',
     ask: 'If ℓ₁ and ℓ₂ lie in one plane and are not parallel, what must happen?',
-    answer: 'They must meet (intersect) at some point; call it C.',
+    answer: 'They must meet (intersect) at some point.',
   }, async (ctx) => {
     ctx.say();
     const old = S.X;
-    // the proof's figure: the same crossing, in a box that holds the supposed meeting point C
-    const X = (S.X = makeCross(ctx, { box: FIG.proofBox(ctx.narrow) }));
+    // the proof's figure: the same crossing, in a box that holds the supposed meeting point C; l1's name moves to its left end,
+    // away from where the turned l2 will run
+    const X = (S.X = makeCross(ctx, { box: FIG.proofBox(ctx.narrow), nameAt: { l1: 'start' } }));
+    S.markX = 2.9;
     ctx.scene.remove(...old.mobs, ...S.dots);
     S.dots = ptDots(X);
     ctx.scene.add(...X.lines.l1.mobs, ...X.lines.l2.mobs, ...X.lines.t.mobs, ...S.dots);
     await instantly(ctx, AnimGroup([X.show({ ids: ['names'] }), X.angles({ ids: [2, 6], color: K.gold, label: 'number', lag: 0 })]));
     await ctx.play(frame(ctx, crossRegion(X), { top: S.card.inset().top }, ctx.narrow ? 0.8 : 0.01));
+    // the two lines of one plane flash, left to right
+    const box = FIG.proofBox(ctx.narrow);
+    const sweep = (y) => E.ShowPassingFlash(Line([box[0] + 0.1, y], [box[2] - 0.1, y], { stroke: K.white, width: 3 }), { color: K.white, strokeWidth: 5, runTime: 1.2 });
+    await ctx.play(AnimGroup([sweep(FIG.A[1]), sweep(FIG.B[1])]));
+  });
+
+  // ================================================================== meet-at-c: the supposed meeting point, drawn dashed
+  beat('meet-at-c', {
+    learn: 'Say they meet at a point C. It’s only supposed, so ℓ₂ is drawn dashed, and C is labeled “supposed”.',
+    teach: 'Say they meet at C (only supposed).',
+    ask: 'Why is ℓ₂ drawn dashed, meeting ℓ₁ at C?',
+    answer: 'The meeting point C is only supposed (the supposition of the indirect proof), so the line that reaches it is dashed.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
     X.lines.l2.dash([7, 5]);
     await ctx.play(X.turnTo('l2', FIG.H_SUPPOSED, { runTime: 1.4 }));
     S.Cdot = new Dot(FIG.C, { r: 5, z: 15 });
     const ui = ctx.uiScale;
-    // left of C, above l1 and clear of the dashed l2; a phone has room for the letter only (the numbers at A sit close by)
-    S.Clab = ctx.narrow ? tex('C', FIG.C, { dx: -10 * ui, dy: -18 * ui, size: 17 }) : tex('C\\ \\text{(supposed)}', FIG.C, { dx: -46 * ui, dy: -20 * ui, size: 18 });
-    await ctx.play(AnimGroup([FadeIn(S.Cdot, { runTime: 0.4 }), Write(S.Clab, { runTime: 0.7 })]));
+    // under l1, right of C: the dashed l2 arrives from the lower left and leaves to the upper right, so this corner is free
+    S.Clab = tex('C', FIG.C, { dx: 10 * ui, dy: 15 * ui, size: ctx.narrow ? 17 : 18 });
+    S.Csup = tex('\\text{(supposed)}', FIG.C, { dx: (ctx.narrow ? 6 : 14) * ui, dy: 35 * ui, size: ctx.narrow ? 14 : 15 });
+    await ctx.play(AnimGroup([FadeIn(S.Cdot, { runTime: 0.4 }), Write(S.Clab, { runTime: 0.5 }), new Succession([Wait(0.3), Write(S.Csup, { runTime: 0.6 })])]));
   });
 
   // ================================================================== triangle: ABC
@@ -646,7 +709,7 @@
     six: 'It’s the other way. By the Exterior Angle Theorem, the exterior angle ∠2 is larger than the remote interior angle ∠6.',
   };
   beat('bigger', {
-    learn: 'In △ABC, how do ∡2 and ∡6 compare? Tap ∡2 is larger, ∡6 is larger, or They’re equal.',
+    learn: 'Think back to exterior angles of a triangle. In △ABC, how do ∡2 and ∡6 compare? Tap one of the three comparisons below.',
     teach: 'Tap one of the three comparisons below.',
     ask: 'In △ABC, ∠2 is an exterior angle and ∠6 a remote interior angle. How do ∡2 and ∡6 compare?',
     answer: '∡2 > ∡6, by the Exterior Angle Theorem: an exterior angle is larger than either remote interior angle.',
@@ -663,29 +726,30 @@
 
   // ================================================================== contradiction: so the lines are parallel
   beat('contradiction', {
-    learn: 'But we were given ∡2 = ∡6. It can’t be both equal and larger: a contradiction. So the lines can’t meet anywhere: ℓ₁ ∥ ℓ₂.',
+    learn: 'But ∡2 = ∡6 was given. Equal and larger can’t both hold: a contradiction. So our supposition is false, and ℓ₁\u00a0∥\u00a0ℓ₂.',
     teach: 'Contradiction: so ℓ₁ ∥ ℓ₂.',
     ask: 'What contradiction finishes the proof, and what does it show?',
     answer: '∡2 = ∡6 was given, but the Exterior Angle Theorem gives ∡2 > ∡6. So the supposition was false: ℓ₁ ∥ ℓ₂.',
   }, async (ctx) => {
     ctx.say();
-    const X = S.X, ui = ctx.uiScale;
-    await ctx.play(AnimGroup([S.opts.hide(), S.card.hide()]));
+    const X = S.X, ui = ctx.uiScale, card = S.card;
+    // the card stays; the two statements write under it, with the zigzag of a contradiction between them
+    const b = card.box(), cx = b[0] + b[2] / 2, y = b[1] + b[3] + 8 * ui + rowH(ctx) / 2, sz = ctx.narrow ? 19 : 22;
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, crossRegion(X), { top: card.inset().top + rowH(ctx) + 4 }, 0.8)]));
     S.opts = null;
-    // the two statements, side by side at the top, slide together and a gray stroke crosses them
-    const cx = ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2, y = ctx.insets.top + 22 * ui, sz = ctx.narrow ? 19 : 22;
-    const sep = (ctx.narrow ? 70 : 120) * ui;
+    const sep = (ctx.narrow ? 62 : 78) * ui, zw = (ctx.narrow ? 16 : 21) * ui;
     const eq = new Label('\\measuredangle 2 = \\measuredangle 6', { space: 'hud', at: [cx - sep, y], size: sz, z: 30 });
     const gt = new Label('\\measuredangle 2 > \\measuredangle 6', { space: 'hud', at: [cx + sep, y], size: sz, z: 30 });
-    S.rows = [eq, gt];
+    const zig = new PathMob(zigPts(cx - zw, cx + zw, y, 5 * ui, 3), { space: 'hud', stroke: K.white, width: 2, z: 31 });
+    S.rows = [eq, gt, zig];
     await ctx.play(LaggedStart([Write(eq, { runTime: 0.6 }), Write(gt, { runTime: 0.6 })], { lagRatio: 0.5 }));
-    const half = (ctx.narrow ? 52 : 62) * ui;
-    await ctx.play(new Anim({ runTime: 0.8 }, { update: (a) => { eq.at = [cx - sep + (sep - half) * a, y]; gt.at = [cx + sep - (sep - half) * a, y]; } }));
-    const strike = new PathMob([[cx - 2 * half, y + 2], [cx + 2 * half, y - 2]], { space: 'hud', stroke: K.muted, width: 2.5, z: 31 });
-    S.rows.push(strike);
-    await ctx.play(Create(strike, { runTime: 0.5 }));
+    await ctx.play(Create(zig, { runTime: 0.6 }));
+    // the supposition led to the contradiction, so it is false: strike it out on the card
+    const strikes = supposeStrikes(ctx, card);
+    S.rows.push(...strikes);
+    if (strikes.length) await ctx.play(Create(strikes, { runTime: 0.5 }));
     // C and the triangle fade; the dashed l2 swings back to level and turns solid; the dotted parallel marks turn solid
-    await ctx.play(AnimGroup([FadeOut([S.Cdot, S.Clab, S.tri, S.arcC, X.angle(4)].filter(live), { runTime: 0.6 }), X.turnTo('l2', 0, { runTime: 1.2 })]));
+    await ctx.play(AnimGroup([FadeOut([S.Cdot, S.Clab, S.Csup, S.tri, S.arcC, X.angle(4)].filter(live), { runTime: 0.6 }), X.turnTo('l2', 0, { runTime: 1.2 })]));
     X.lines.l2.dash(null);
     S.marks = pmarks(ctx, X, false);
     await ctx.play(AnimGroup(S.marks.map((m) => m.show())));
@@ -705,13 +769,13 @@
     await ctx.play(card.flash());
   }
   beat('theorem', {
-    learn: 'Nothing in the proof used these particular lines, so it works for any two lines and any transversal: the *Corresponding Angles Test*.',
+    learn: 'The proof never used these particular lines, so it holds for any two lines: a theorem, the *Corresponding Angles Test*.',
     teach: 'The Corresponding Angles Test.',
     ask: 'State the Corresponding Angles Test.',
     answer: 'If two lines form equal corresponding angles with a transversal, then the lines are parallel.',
   }, async (ctx) => {
     ctx.say();
-    await fadeAway(ctx, S.rows);
+    await fadeAway(ctx, [S.rows, S.card ? S.card.mobs : []]);
     await showCard(ctx, TESTS.corr);
   });
 
@@ -729,7 +793,8 @@
   }, async (ctx) => {
     ctx.say();
     const X = S.X;
-    await ctx.play(AnimGroup([S.card.hide(), frame(ctx, crossRegion(X), { top: rowsInset(ctx, 2) }, 0.8), X.color(2, K.muted)]));
+    // the proved marks go while this test is argued; they come back with its card
+    await ctx.play(AnimGroup([S.card.hide(), marksOff(), frame(ctx, crossRegion(X), { top: rowsInset(ctx, 2) }, 0.8), X.color(2, K.muted)]));
     await ctx.play(AnimGroup([X.angles({ ids: [3, 6], color: K.pink, label: 'number', lag: 0.2 }), X.angles({ ids: [1, 4], color: K.muted, label: 'number', lag: 0 })]));
     S.given = topRow(ctx, `\\text{given: }${tc(K.pink, '\\measuredangle 3 = \\measuredangle 6')}`, 0);
     await ctx.play(Write(S.given, { runTime: 0.8 }));
@@ -750,12 +815,13 @@
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, [S.given, S.chain]);
+    await ctx.play(marksOn(ctx));
     await showCard(ctx, TESTS.alt);
   });
 
   // ================================================================== same-side-test: supplementary same-side interior angles
   const SAME_SAY = {
-    supp: '∠2 and ∠4 are a linear pair, adding to 180°, like ∠6 and ∠4. Supplements of the same angle are equal: ∡2 = ∡6, so ℓ₁ ∥ ℓ₂.',
+    supp: '∠2 and ∠4 are a linear pair, so they add to 180°, as ∠4 and ∠6 do. Supplements of one angle are equal: ∡2\u00a0=\u00a0∡6, so ℓ₁\u00a0∥\u00a0ℓ₂.',
     vert: 'Vertical angles share a vertex; ∠2 and ∠6 are at different crossings. Each adds to 180° with ∠4, and supplements of one angle are equal.',
     alt: '∠2 is exterior, so it isn’t alternate interior with anything. Each of ∠2 and ∠6 adds to 180° with ∠4, so they’re equal.',
   };
@@ -768,7 +834,7 @@
     ctx.say();
     const X = S.X;
     const w = (S.opts = options(ctx, [{ id: 'supp', text: 'Both are supplements of ∠4' }, { id: 'vert', text: 'They are vertical angles' }, { id: 'alt', text: 'They are alternate interior angles' }]));
-    await ctx.play(AnimGroup([S.card.hide(), fadeAll(pickExtras(S.pickW, 3)), frame(ctx, crossRegion(X), { top: rowsInset(ctx, 1), bottom: w.inset().bottom }, 0.8),
+    await ctx.play(AnimGroup([S.card.hide(), marksOff(), fadeAll(pickExtras(S.pickW, 3)), frame(ctx, crossRegion(X), { top: rowsInset(ctx, 1), bottom: w.inset().bottom }, 0.8),
       FadeOut([1, 3, 5].map((n) => X.angle(n)).filter(live), { runTime: 0.5 })]));
     S.pickW = null;
     await ctx.play(AnimGroup([X.angles({ ids: [4, 6], color: K.peri, label: 'number', lag: 0.2 })]));
@@ -794,6 +860,7 @@
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), FadeOut([S.given].filter(live), { runTime: 0.4 })]));
     S.opts = null;
+    await ctx.play(marksOn(ctx));
     await showCard(ctx, TESTS.same);
   });
 
@@ -806,12 +873,12 @@
   }, async (ctx) => {
     ctx.say();
     const X = S.X;
-    await ctx.play(AnimGroup([S.card.hide(), FadeOut([4, 6].map((n) => X.angle(n)).filter(live), { runTime: 0.5 })]));
-    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: '', lag: 0 }));
-    // on a phone the upright t's name would sit on "A": it moves below l2
-    const tName = ctx.narrow ? (S.tName = tex('t', [FIG.A[0], -2.9], { dx: -12 * ctx.uiScale, size: 18, color: K.lav })) : null;
-    await ctx.play(AnimGroup([X.turnTo('t', 90, { runTime: 1.6 }), ...(tName ? [FadeOut(X.lines.t.label, { runTime: 0.4 }), new Succession([Wait(1.2), Write(tName, { runTime: 0.4 })])] : [])]));
+    await ctx.play(AnimGroup([S.card.hide(), marksOff(), FadeOut([4, 6].map((n) => X.angle(n)).filter(live), { runTime: 0.5 })]));
+    // right-angle marks are white squares: angles 2 and 6 turn white and become squares as t stands upright
+    await ctx.play(X.angles({ ids: [2, 6], color: K.white, label: '', lag: 0 }));
+    await ctx.play(X.turnTo('t', 90, { runTime: 1.6 }));
     await ctx.play(AnimGroup([X.angle(2).flash(), X.angle(6).flash()]));
+    await ctx.play(marksOn(ctx));
     await showCard(ctx, TESTS.perp);
   });
 
@@ -837,16 +904,27 @@
     return new Anim({ runTime: 0.5 }, { begin: () => { from = Ln.path.style.opacity; }, update: (a) => { for (const m of Ln.mobs) m.style.opacity = from + (o - from) * a; } });
   };
   beat('four-lines', {
-    learn: 'Four lines: y, a, c and k. If ∡1 = ∡2, which two lines are parallel? First find the three lines that make the two angles: y, c and a.',
-    teach: 'Lines y, a, c, k. Angles 1 and 2.',
-    ask: 'Lines y and a are crossed by lines c and k. Which three lines form ∠1 and ∠2?',
-    answer: 'y, c and a: ∠1 is formed by y and c, ∠2 by a and c.',
+    learn: 'Four new lines: y, a, c and k. They aren’t drawn exactly, so go by the angles, not by how the lines look.',
+    teach: 'Four lines: y, a, c, k (not drawn exactly).',
+    ask: 'Can you tell from this drawing which of the lines y, a, c, k are parallel?',
+    answer: 'No: the drawing isn’t exact. Only the angles can tell.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const F4 = (S.F4 = fourFigure(ctx));
     frameNow(ctx, grow(F4.box, 0.1));
     await ctx.play(LaggedStart(['y', 'a', 'c', 'k'].map((id) => F4.L[id].show({ runTime: 0.8 })), { lagRatio: 0.35 }));
+  });
+
+  // ================================================================== three-lines: the three lines that make angles 1 and 2
+  beat('three-lines', {
+    learn: 'Here are ∠1 and ∠2. If ∡1 = ∡2, which two lines are parallel? First find the three lines that make the two angles: y, c and a.',
+    teach: 'Angles 1 and 2: lines y, c and a.',
+    ask: 'Lines y and a are crossed by lines c and k. Which three lines form ∠1 and ∠2?',
+    answer: 'y, c and a: ∠1 is formed by y and c, ∠2 by a and c.',
+  }, async (ctx) => {
+    ctx.say();
+    const F4 = S.F4;
     await ctx.play(LaggedStart([F4.arcs[1].show(), F4.arcs[2].show()], { lagRatio: 0.4 }));
     await ctx.play(dim(F4.L.k, 0.3));
     await ctx.play(LaggedStart(['y', 'c', 'a'].map((id) => Indicate(F4.L[id].label, { scale: 1.4, runTime: 0.6 })), { lagRatio: 0.5 }));
@@ -854,7 +932,7 @@
 
   // ================================================================== four-lines-answer: c is the transversal, so y || a
   beat('four-lines-answer', {
-    learn: 'Both angles have a side on c, so c is their transversal, and ∠1 and ∠2 are corresponding. The other two lines are parallel: y ∥ a.',
+    learn: 'Both angles sit on c, the transversal, each below its line and right of c: corresponding. By the Corresponding Angles Test, y ∥ a.',
     teach: 'Transversal c: so y ∥ a.',
     ask: 'If ∡1 = ∡2, which two lines must be parallel, and why?',
     answer: 'y ∥ a: c is the transversal, ∠1 and ∠2 are corresponding angles, so the Corresponding Angles Test applies.',
@@ -872,16 +950,16 @@
   // ================================================================== your-turn: angles 2 and 3
   const YT = [{ id: 'ya', text: 'y ∥ a' }, { id: 'ck', text: 'c ∥ k' }, { id: 'yk', text: 'y ∥ k' }, { id: 'ac', text: 'a ∥ c' }];
   const YT_SAY = {
-    ck: 'c ∥ k. Both angles have a side on a, so a is the transversal now, and the angles are corresponding: the other two lines are parallel.',
-    ya: 'y ∥ a was last time’s answer, but now both angles sit on line a. Here a is the transversal, so the parallel pair is the other two: c ∥ k.',
-    yk: 'Line y doesn’t touch ∠2 or ∠3. Both angles sit on a, the transversal, so the parallel lines are the other two: c and k.',
-    ac: 'a can’t be parallel to c: they cross where ∠2 is. a is the transversal here; the parallel pair is c ∥ k.',
+    ck: 'c ∥ k. Both angles have a side on line a, so line a is the transversal, and they are corresponding: the other two lines are parallel.',
+    ya: 'y ∥ a was last time’s answer, but now both angles sit on line a. Line a is the transversal, so the parallel pair is the other two: c ∥ k.',
+    yk: 'Line y doesn’t touch ∠2 or ∠3. Both angles sit on line a, the transversal, so the parallel lines are the other two: c and k.',
+    ac: 'Line a can’t be parallel to line c: they cross where ∠2 is. Line a is the transversal; the parallel pair is c ∥ k.',
   };
   beat('your-turn', {
     learn: 'Your turn. Suppose instead ∡2 = ∡3. Which two lines must be parallel? Tap one of the four pairs of lines below.',
     teach: 'Your turn: tap a pair of lines below.',
     ask: 'In the same figure, if ∡2 = ∡3, which two lines must be parallel?',
-    answer: 'c ∥ k. ∠2 and ∠3 both have a side on a, so a is the transversal and they are corresponding angles. The tempting y ∥ a was the last answer.',
+    answer: 'c ∥ k. ∠2 and ∠3 both have a side on line a, so line a is the transversal and they are corresponding angles. The tempting y ∥ a was the last answer.',
   }, async (ctx) => {
     ctx.say();
     const F4 = S.F4;
@@ -914,6 +992,7 @@
     ctx.say();
     // the top view: a line across them, equal gold angles, solid parallel marks
     const X = (S.X = makeCross(ctx));
+    S.markX = null;
     frameNow(ctx, crossRegion(X));
     await ctx.play(X.show({ ids: ['l1', 'l2'], lag: 0.2 }));
     await ctx.play(X.lines.t.show({ runTime: 0.9 }));
