@@ -1,8 +1,8 @@
-// "Parallel and Perpendicular Lines": the opening quote, then 32 beats, written for someone meeting the topic for the first time:
+// "Parallel and Perpendicular Lines": the opening quote, then 33 beats, written for someone meeting the topic for the first time:
 // every object is drawn and named before a caption asks about it, one idea per beat. Every beat carries its own guide
 // {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat (cube)
 // resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors: edges and lines parallel to DL periwinkle, edges perpendicular to DL gold, edges that are neither pink; DL itself and
+// Colors: edges and lines parallel to DL violet (periwinkle), edges perpendicular to DL gold, edges that are neither pink; DL itself and
 // the right-angle squares white; hidden edges gray and dashed. The learner's guess is yellow and the truth blue; green and red
 // only mean right and wrong.
 (function (root) {
@@ -57,7 +57,13 @@
   function extLine(ctx, ins, a, b, stroke, width = 2.5, span) {
     const d0 = [b[0] - a[0], b[1] - a[1]];
     const [a2, b2] = span ? [[a[0] - span[0] * d0[0], a[1] - span[0] * d0[1]], [b[0] + span[1] * d0[0], b[1] + span[1] * d0[1]]] : [a, b];
-    const [p, q] = G.clipLine(a2, b2, visible(ctx, 8, ins));
+    let [p, q] = G.clipLine(a2, b2, visible(ctx, 8, ins));
+    // with a span, the line is cut to that stretch (still clipped to the screen), so it can pass another line without crossing it
+    if (span) {
+      const d = [b2[0] - a2[0], b2[1] - a2[1]], L2 = d[0] * d[0] + d[1] * d[1];
+      const t = (r) => ((r[0] - a2[0]) * d[0] + (r[1] - a2[1]) * d[1]) / L2, at = (k) => [a2[0] + k * d[0], a2[1] + k * d[1]];
+      [p, q] = [at(Math.max(0, t(p))), at(Math.min(1, t(q)))];
+    }
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
     const heads = [W.chevron(q, u, { stroke, width: 2, z: 6 }), W.chevron(p, [-u[0], -u[1]], { stroke, width: 2, z: 6 })];
     return { line: Line(p, q, { stroke, width, z: 6 }), heads };
@@ -185,7 +191,7 @@
     await ctx.play(FadeIn(frames, { runTime: 0.6, to: 1 }));
     const pick = await ctx.ask(w, { default: 'c3' });
     if (pick === 'c3') ctx.say('Yes. The first is a cube seen from above, the second from below. The third mixes the two views: impossible.', 'Two real cubes and one impossible.');
-    else ctx.say(`That one’s real: a cube seen from ${pick === 'c1' ? 'above' : 'below'}. The third mixes two views, front edge in front at one crossing, back at the other.`, 'Two real cubes and one impossible.');
+    else ctx.say(`That one’s real: a cube seen from ${pick === 'c1' ? 'above' : 'below'}. The third mixes both views: its front square is in front at one crossing, behind at the other.`, 'Two real cubes and one impossible.');
     const fade = (c, key, op, rt = 0.8) => c.fill(key, K.text, op, rt);
     await ctx.play(AnimGroup([fade(cubes[0], 'front', 0.12), fade(cubes[1], 'back', 0.12)]));
     // the third cube's shading cannot settle: it flickers between the two views, then stays on neither
@@ -202,7 +208,7 @@
 
   // ================================================================== mixed: why the third cube cannot be real
   beat('mixed', {
-    learn: 'Why? Follow the third cube’s front square. Its top edge passes in front at one crossing; its right edge passes behind at the other.',
+    learn: 'Why? The third cube’s front square has its top edge in front of the back square, but its right edge behind it. It can’t be both.',
     teach: 'The third cube: in front, then behind.',
     ask: 'Why can no real cube look like the third one?',
     answer: 'The front square would have to be nearer than the back square at one crossing and farther at the other. A real cube seen from one spot is one way or the other.',
@@ -242,7 +248,7 @@
     await ctx.play(camTo(ctx, cubeSpec(ctx, w.inset()), 0.8));
     await ctx.play(w.show());
     S.build = await ctx.ask(w, { default: 'yes' });
-    ctx.say('Hold that thought: we come back to it at the end. First, two ways a cube’s edges can sit: parallel and perpendicular.', 'Your answer, kept for later.');
+    ctx.say('Hold that thought: we come back to it at the end. First, two ways a cube’s edges can relate: parallel and perpendicular.', 'Your answer, kept for later.');
     await ctx.play(w.hide());
     S.opts = null;
   });
@@ -273,6 +279,21 @@
     await ctx.play(AnimGroup([pulse(c.edges.DL, 6, 1), Indicate([c.labels.D, c.labels.L], { scale: 1.35, runTime: 1 })]));
   });
 
+  // ================================================================== slant: the slanted edges run straight back
+  beat('slant', {
+    learn: 'Slanted edges run straight back, away from you. The slanted faces are squares too, so their corners are right angles.',
+    teach: 'Slanted faces are squares too.',
+    ask: 'The corner at D on the left face looks narrow in the drawing. What is its real measure?',
+    answer: '90°: the left face is a square seen at a slant, so its corner at D is a right angle.',
+  }, async (ctx) => {
+    ctx.say();
+    const c = S.cube;
+    // the left face DBEL fills faintly and its corner D gets a right-angle mark between DL and DB
+    S.slant = c.square('D', 1, 2, 0.3);
+    await ctx.play(c.fill('left', K.text, 0.14, 0.9));
+    await ctx.play(AnimGroup([Create(S.slant, { runTime: 0.8 }), pulse([c.edges.DB, c.edges.LE], 4.5, 1)]));
+  });
+
   // ================================================================== never-meet: two upright edges as whole lines
   beat('never-meet', {
     learn: 'Edges DL and KT both stand upright. Extend each one into a whole line, endless both ways: the two lines never meet.',
@@ -282,7 +303,8 @@
   }, async (ctx) => {
     ctx.say();
     const c = S.cube;
-    await ctx.play(AnimGroup([c.paintAnim('DL', K.par, 3), c.paintAnim('KT', K.par, 3)]));
+    const old = [S.slant].filter(hasKid);
+    await ctx.play(AnimGroup([c.paintAnim('DL', K.par, 3), c.paintAnim('KT', K.par, 3), c.fill('left', K.text, 0, 0.6), ...(old.length ? [FadeOut(old, { runTime: 0.6 })] : [])]));
     const a = extLine(ctx, S.ins, C.V.D, C.V.L, K.par), b = extLine(ctx, S.ins, C.V.K, C.V.T, K.par);
     S.ext = [a.line, b.line, ...a.heads, ...b.heads];
     await ctx.play(AnimGroup([Create(a.line, { runTime: 1.2 }), Create(b.line, { runTime: 1.2 }), FadeIn([...a.heads, ...b.heads], { runTime: 1 })]));
@@ -324,7 +346,7 @@
 
   // ================================================================== meet: a right angle at D
   beat('meet', {
-    learn: 'Now edges DL and DK. They meet at corner D in a square corner: a right angle, 90°. A small square marks a right angle.',
+    learn: 'Now edges DL and DK. They meet at corner D and make a square corner, a right angle (90°). A small square marks it.',
     teach: 'DL and DK meet at D in a right angle.',
     ask: 'What is the measure of the angle where DL meets DK?',
     answer: '90°: it is a right angle.',
@@ -379,7 +401,7 @@
     learn: 'So AB ⊥ CD. The other three angles at O are marked “?”. How many of the four angles are right angles? Tap 1, 2 or 4 below.',
     teach: 'Tap 1, 2 or 4: how many right angles?',
     ask: 'If AB ⊥ CD at O, why are all four angles right angles?',
-    answer: '∠AOD and ∠BOC each form a linear pair with ∠AOC, so each is 180° − 90° = 90°; ∠DOB is vertical to ∠AOC, so it is 90°.',
+    answer: '∠AOD and ∠BOC each form a linear pair with ∠AOC, so each is 180° − 90° = 90° (Linear Pair Theorem); ∠DOB and ∠AOC are vertical angles, so ∠DOB is 90° too (Vertical Angle Theorem).',
   }, async (ctx) => {
     ctx.say();
     const O = [0, 0], arcs = S.arcs;
@@ -391,13 +413,13 @@
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'n4' });
     ctx.say(pick === 'n4'
-      ? 'Four. $\\angle AOD$ and $\\angle BOC$ each make a linear pair with $\\angle AOC$: $180 - 90 = 90$. $\\angle DOB$ is vertical to $\\angle AOC$: 90.'
-      : 'All four: $\\angle AOD$ and $\\angle BOC$ make linear pairs with $\\angle AOC$ ($180 - 90 = 90$), and $\\angle DOB$ is vertical to it.', 'Four right angles.');
+      ? 'Four. $\\angle AOD$ and $\\angle BOC$ each form a linear pair with $\\angle AOC$, so each is $180 - 90 = 90$. $\\angle DOB$ and $\\angle AOC$ are vertical angles: equal.'
+      : 'All four. A linear pair adds to 180°, so $\\angle AOD = \\angle BOC = 180 - 90 = 90$. $\\angle DOB$ and $\\angle AOC$ are vertical angles, so equal.', 'Four right angles.');
     await ctx.play(w.reveal('n4'));
     const sz = ctx.narrow ? 13 : 14;
     const turn = (a) => { a.set({ right: true, color: K.text, label: '90^{\\circ}' }); return a.flash(); };
     await ctx.play(turn(arcs.AOC));
-    const steps = [['AOD', 'linear pair', [-2.7, -3.3]], ['BOC', 'linear pair', [2.7, 3.3]], ['DOB', 'vertical', [2.7, -3.3]]];
+    const steps = [['AOD', 'linear pair', [-2.7, -3.3]], ['BOC', 'linear pair', [2.7, 3.3]], ['DOB', 'vertical angles', [2.7, -3.3]]];
     for (const [k, why, at] of steps) {
       const note = Text(why, { at, size: sz, color: K.muted, z: 25 });
       await ctx.play(AnimGroup([turn(arcs[k]), Write(note, { runTime: 0.8 })]));
@@ -460,7 +482,7 @@
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'n3' });
     ctx.say(pick === 'n3'
-      ? 'Three: KT, EB and RS. Each lies in one plane with DL and never meets it. RS shares a plane that slices the cube.'
+      ? 'Three: KT, EB and RS. Each lies in one plane with DL and never meets it. For RS, the plane is a flat slice cut through the cube.'
       : 'Three: KT, EB, and RS too. RS and DL lie in one plane, a slice through the cube, and never meet.', 'Three edges parallel to DL.');
     await ctx.play(w.reveal('n3'));
     const count = (S.count = T('parallel to DL: 0', [centerX(ctx), topY(ctx)], { size: ctx.narrow ? 19 : 22, color: K.par }));
@@ -479,21 +501,23 @@
 
   // ================================================================== sheet: lines on one flat sheet
   const CARDS = [
-    { id: 'c1', text: 'Two lines parallel to a third line are parallel to each other.', tag: 'both ∥ a third', key: 'true' },
-    { id: 'c2', text: 'Two lines perpendicular to a third line are perpendicular to each other.', tag: 'both ⊥ a third', key: 'false' },
-    { id: 'c3', text: 'A line perpendicular to one of two parallel lines is perpendicular to the other.', tag: '⊥ one of two ∥', key: 'true' },
-    { id: 'c4', text: 'A line parallel to one of two perpendicular lines is parallel to the other.', tag: '∥ one of two ⊥', key: 'false' },
+    { id: 'c1', text: '1. Two lines parallel to a third line are parallel to each other.', tag: '1: both ∥ a third', key: 'true' },
+    { id: 'c2', text: '2. Two lines perpendicular to a third line are perpendicular to each other.', tag: '2: both ⊥ a third', key: 'false' },
+    { id: 'c3', text: '3. A line perpendicular to one of two parallel lines is perpendicular to the other.', tag: '3: ⊥ one of two ∥', key: 'true' },
+    { id: 'c4', text: '4. A line parallel to one of two perpendicular lines is parallel to the other.', tag: '4: ∥ one of two ⊥', key: 'false' },
   ];
   const CARD_KEY = Object.fromEntries(CARDS.map((c) => [c.id, c.key]));
   const SHEET = (narrow) => (narrow
-    ? { pts: [[-3, -6.4], [2.4, -6.4], [3.4, 6.4], [-2.4, 6.4]], region: [-3.6, -6.8, 3.6, 6.8], at: [[-0.2, 3.2], [-0.2, -3.4]] }
-    : { pts: [[-6.2, -2.4], [4.6, -2.4], [6.2, 2.4], [-4.6, 2.4]], region: [-6.6, -2.8, 6.6, 2.8], at: [[-2.4, 0], [2.4, 0]] });
+    ? { pts: [[-3, -6.4], [2.4, -6.4], [3.4, 6.4], [-2.4, 6.4]], region: [-3.6, -6.8, 3.6, 6.8], at: [[-0.2, 3.2], [-0.2, -3.4]],
+      ab: [[[-1.8, -3.6], [1.6, 3.4]], [[-1.6, 2.6], [2.2, -2.8]]] }
+    : { pts: [[-6.2, -2.4], [4.6, -2.4], [6.2, 2.4], [-4.6, 2.4]], region: [-6.6, -2.8, 6.6, 2.8], at: [[-2.4, 0], [2.4, 0]],
+      ab: [[[-3.8, -1.5], [1.8, 1.6]], [[-1.6, 1.6], [3.8, -1.4]]] });
   const sheetTop = (ctx) => ({ top: Math.ceil(28 * ctx.uiScale) });
   beat('sheet', {
-    learn: 'Now picture lines drawn on one flat sheet of paper. However many there are, they all lie in one plane: the sheet.',
-    teach: 'Lines on one flat sheet: all in one plane.',
+    learn: 'Picture lines on one flat sheet. They all lie in one plane: the sheet. A line can be named by one small letter, like a.',
+    teach: 'One sheet, one plane; lines get small letters.',
     ask: 'Why do all the lines on one sheet lie in one plane?',
-    answer: 'The sheet is flat: spread out without end, it is a plane, and every line drawn on it lies in it.',
+    answer: 'The sheet is flat: spread out without end, it is a plane, and every line drawn on it lies in it. A line can be named by one small letter, like a or b.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -502,6 +526,12 @@
     S.sheet = Poly(sh.pts, { closed: true, stroke: K.muted, width: 1.5, fill: '#ffffff', fillOpacity: 0.05, join: 'miter', z: 2 });
     S.note = T('all the lines lie in one plane', [centerX(ctx), ctx.insets.top + 14 * ui], { size: ctx.narrow ? 14 : 16, color: K.muted });
     await ctx.play(AnimGroup([Create(S.sheet, { runTime: 1.2 }), Write(S.note, { runTime: 1 })]));
+    // two lines on the sheet, each named by one small letter at its upper end
+    S.ab = sh.ab.map(([p, q], k) => [
+      Line(p, q, { stroke: K.text, width: 2.5, z: 6 }),
+      new Label(latin('ab'[k]), { at: q[1] > p[1] ? q : p, dx: 14 * ui, dy: -6 * ui, size: ctx.narrow ? 18 : 20, color: K.text, z: 20 }),
+    ]);
+    await ctx.play(LaggedStart(S.ab.map(([l, n]) => Succession([Create(l, { runTime: 0.8 }), Write(n, { runTime: 0.5 })])), { lagRatio: 0.5 }));
   });
 
   // ================================================================== plane-cards
@@ -515,7 +545,9 @@
     const ui = ctx.uiScale, narrow = ctx.narrow, sh = SHEET(narrow);
     const w = (S.opts = W.sorter(ctx.scene, CARDS.map((c) => ({ id: c.id, text: c.text, tag: c.tag })), [{ id: 'true', text: 'true' }, { id: 'false', text: 'false' }], { size: narrow ? 14 : 16 }));
     const ins = merge(w.inset(), { top: Math.ceil(28 * ui) });
-    await ctx.play(ctx.frame(sh.region, { insets: ins, pad: narrow ? 10 : 16, runTime: 0.8 }));
+    // the two sample lines leave: the cards are about any lines on the sheet
+    const ab = (S.ab || []).flat().filter(hasKid);
+    await ctx.play(AnimGroup([ctx.frame(sh.region, { insets: ins, pad: narrow ? 10 : 16, runTime: 0.8 }), ...(ab.length ? [FadeOut(ab, { runTime: 0.6 })] : [])]));
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, CARD_KEY) });
     ctx.say('In a plane, two lines perpendicular to a third come out parallel, not perpendicular. The next two drawings show why.', 'Each card in its bin.');
@@ -554,7 +586,7 @@
   }
   const drawOn = (ms) => LaggedStart(ms.map((m) => (m instanceof Label ? Write(m, { runTime: 0.6 }) : Create(m, { runTime: 0.8 }))), { lagRatio: 0.12 });
   beat('card-two', {
-    learn: 'Card 2, drawn. Lines get small letters: a, b, c. Lines a and b are both perpendicular to c, so they point the same way: a ∥ b.',
+    learn: 'Card 2 claimed: if a and b are both ⊥ c, then a ⊥ b. But both stand square on c, so they point the same way: a ∥ b.',
     teach: 'Card 2: a ⊥ c and b ⊥ c give a ∥ b.',
     ask: 'On a sheet, two lines are both perpendicular to a third. Why can’t they meet?',
     answer: 'Both point square to the third line, so they point the same way and stay the same distance apart: they are parallel.',
@@ -571,7 +603,7 @@
   });
 
   beat('card-four', {
-    learn: 'Card 4: r is parallel to p, and q is perpendicular to p. Line r runs the same way as p, so it crosses q square too: r ⊥ q.',
+    learn: 'Card 4 claimed: if r ∥ p and q ⊥ p, then r ∥ q. But r runs the same way as p, so q crosses r square too: r ⊥ q.',
     teach: 'Card 4: r ∥ p and q ⊥ p give r ⊥ q.',
     ask: 'Which true card does the same drawing show?',
     answer: 'Card 3: q is perpendicular to p, one of the two parallel lines p and r, and it is perpendicular to r too.',
@@ -584,7 +616,7 @@
   const CARD2 = 'Two lines perpendicular to a third line are parallel to each other.';
   const VERDICT = 'In space: not always.';
   beat('confess', {
-    learn: 'I have to confess: I kept every card on one flat sheet. Off the sheet, on a cube, DK and DB are both perpendicular to DL.',
+    learn: 'I have to confess: “they point the same way” only works on one flat sheet. On a cube, DK and DB are both perpendicular to DL.',
     teach: 'On the cube: DK ⊥ DL and DB ⊥ DL.',
     ask: 'Find two cube edges that are both perpendicular to DL.',
     answer: 'DK and DB meet DL at D; TL and LE meet it at L. Each forms a right angle with DL.',
@@ -599,21 +631,28 @@
     const c = await realCube(ctx, { top: Math.ceil(h + vh + 24 * ui) });
     c.paint('DL', K.text, 3.5);
     await ctx.play(AnimGroup([c.paintAnim('DK', K.perp, 3), c.paintAnim('DB', K.perp, 3)]));
-    // DK and DB each stand square on DL (small gold marks running up DL)
-    const sqs = [c.square('D', 0, 1, 0.13, K.perp), c.square('D', 1, 2, 0.13, K.perp)];
-    await ctx.play(LaggedStart(sqs.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    // DK and DB each stand square on DL: one gold mark at a time, each on its own face, which shades for a moment
+    // (the marks are large enough to read on a phone; the face shows which square each mark lies in)
+    const sqs = (S.sqs = [c.square('D', 0, 1, 0.28, K.perp), c.square('D', 1, 2, 0.28, K.perp)]);
+    for (const [m, face] of [[sqs[0], 'front'], [sqs[1], 'left']]) {
+      await ctx.play(AnimGroup([c.fill(face, K.perp, 0.14, 0.6), Create(m, { runTime: 0.7 })]));
+      await ctx.wait(0.3);
+      await ctx.play(c.fill(face, K.perp, 0, 0.5));
+    }
   });
 
   beat('space', {
-    learn: 'But DK and DB also meet at D in a right angle. So in space, two lines perpendicular to a third needn’t be parallel.',
+    learn: 'DK and DB also meet at D in a right angle. So in space, among solid things off the sheet, two lines ⊥ a third needn’t be parallel.',
     teach: 'In space: DK ⊥ DB, not parallel.',
     ask: 'Find two cube edges that are both perpendicular to DL but not parallel to each other.',
     answer: 'DK and DB (or TL and LE): they meet, at D (or L), at a right angle.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, c = S.cube, { size, width, h, vh } = S.cardBox;
-    // one larger white mark on the floor of the cube, between DK and DB: different sizes and colors keep the three apart at D
+    // the gold marks step aside, and one white mark on the floor of the cube shows DK and DB square to each other
     const between = c.square('D', 0, 2, 0.3, K.text);
+    const old = (S.sqs || []).filter(hasKid);
+    await ctx.play(AnimGroup([...(old.length ? [FadeOut(old, { runTime: 0.6 })] : []), c.fill('bottom', K.text, 0.14, 0.8)]));
     await ctx.play(Create(between, { runTime: 0.9 }));
     const card = (S.card = Text(CARD2, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 8 * ui + h / 2], size, width, color: K.text, z: 30 }));
     await ctx.play(Write(card, { runTime: 2.2 }));
@@ -629,7 +668,7 @@
 
   // ================================================================== sorted: what we know about the edges so far
   beat('sorted', {
-    learn: 'So far, with edge DL in white: three edges are parallel to it (violet), four are perpendicular to it (gold). Four gray edges are left.',
+    learn: 'So far: 3 edges parallel to DL (violet); 4 perpendicular to it (gold), in square corners, 2 at D and 2 at L. 4 gray edges are left.',
     teach: 'Violet: parallel to DL. Gold: perpendicular.',
     ask: 'Which edges are perpendicular to DL, and where do they meet it?',
     answer: 'DK and DB meet it at D; TL and LE meet it at L.',
@@ -646,7 +685,8 @@
     for (const e of C.edgesOf('perpendicular')) c.paint(e, K.perp, 3);
     for (const e of C.edgesOf('neither')) c.paint(e, K.muted, 2);
     for (const e of C.EDGES) if (C.HIDDEN.includes(e)) for (const m of c.edges[e]) m.set({ dash: '7 6' });
-    const sqs = [c.square('D', 0, 1, 0.2), c.square('L', 1, 0, 0.2)];
+    // one right-angle mark for each gold edge: DK and DB at D, LT and LE at L
+    const sqs = [c.square('D', 0, 1, 0.25), c.square('D', 1, 2, 0.25), c.square('L', 1, 0, 0.25), c.square('L', 1, 2, 0.25)];
     await ctx.play(AnimGroup([c.show({ runTime: 0.7, lag: 0.12 }), c.showLabels()]));
     await ctx.play(LaggedStart(sqs.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
   });
@@ -674,10 +714,10 @@
 
   // ================================================================== no-plane: why never meeting is not enough
   beat('no-plane', {
-    learn: 'DL and KR never meet, yet they aren’t parallel. The only plane through line DL and corner K is the front face, and R lies behind it.',
+    learn: 'DL and KR never meet, yet aren’t parallel: D, L and K determine one plane, the front face, and R lies behind it.',
     teach: 'No plane holds both DL and KR.',
     ask: 'Why are DL and KR not parallel, though they never meet?',
-    answer: 'Parallel lines must lie in one plane. The only plane through DL and K is the front face, and R is not in it, so no plane holds both lines.',
+    answer: 'Parallel lines must lie in one plane. Three points not on one line determine exactly one plane, so D, L and K lie only in the front face; R is not in it, so no plane holds both lines.',
   }, async (ctx) => {
     ctx.say();
     const c = S.cube, ins = topIns(ctx);

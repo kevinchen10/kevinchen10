@@ -19,7 +19,7 @@ export default {
     if (id === 'quote' || id === 'teaser') return null;
     if (FIGS[id]) return FIGS[id];
     if (['cross-lines', 'four-theorem', 'equal-right'].includes(id)) return FIGS['four-right'];
-    if (['edges', 'gaps', 'crate', 'real', 'letters', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol', 'meet', 'perpendicular',
+    if (['edges', 'gaps', 'crate', 'real', 'letters', 'slant', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol', 'meet', 'perpendicular',
       'parallel-count', 'confess', 'space', 'sorted', 'your-turn', 'no-plane', 'resolve'].includes(id)) return CUBE_BOX;
     return null;
   },

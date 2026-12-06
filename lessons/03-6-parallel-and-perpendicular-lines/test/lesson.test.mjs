@@ -5,7 +5,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['which', 'build', 'four-right', 'parallel-count', 'plane-cards', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'cube', 'edges', 'gaps', 'which', 'mixed', 'crate', 'build', 'real', 'letters', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol',
+const IDS = ['quote', 'cube', 'edges', 'gaps', 'which', 'mixed', 'crate', 'build', 'real', 'letters', 'slant', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol',
   'meet', 'perpendicular', 'cross-lines', 'four-right', 'four-theorem', 'equal-right', 'parallel-count', 'sheet', 'plane-cards', 'card-two', 'card-four',
   'confess', 'space', 'sorted', 'your-turn', 'no-plane', 'resolve', 'takeaway', 'teaser'];
 const PERI = '#8c93f5', GOLD = '#f0ac5f', PINK = '#ee8fc6', BLUE = '#58c4dd', YELLOW = '#ffff00', GREEN = '#83c167', RED = '#fc6255';
@@ -13,7 +13,7 @@ const PERI = '#8c93f5', GOLD = '#f0ac5f', PINK = '#ee8fc6', BLUE = '#58c4dd', YE
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 32 beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 33 beats');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -154,6 +154,22 @@ test('build and resolve: the answer is held, then judged against the crate at th
   await ctx.close();
 });
 
+test('slant: the left face is shaded and its corner D carries a right-angle mark; never-meet clears both', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'slant'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.match(await text(page, '#caption'), /run straight back.*squares too.*right angles/);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.fill === '#ffffff' && m.style.fillOpacity > 0.1), 1, 'the left face is shaded');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3), 1, 'one right-angle mark at D');
+  await goTo(page, await idx(page, 'never-meet'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.fill === '#ffffff' && m.style.fillOpacity > 0.01), 0, 'the left face lets go');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3), 0, 'the mark has left');
+  await ctx.close();
+});
+
 test('parallel: DL and KT become whole lines, and the front face is the plane; the word comes before the sign', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'parallel'));
@@ -185,14 +201,14 @@ test('perpendicular: DL and DK turn gold and a right-angle mark sits at D', asyn
 test('four-right: four right angles, each with its reason; a tap on 1 is explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const caps = await revealWithCaptions(page, 'four-right', 'right');
-  assert.match(caps[0].text, /^Four\. .*each make a linear pair with.*is vertical to/);
+  assert.match(caps[0].text, /^Four\. .*each form a linear pair with.*are vertical angles: equal/);
   const seen = await stageText(page);
   assert.equal((seen.match(/linear pair/g) || []).length, 2);
-  assert.equal((seen.match(/vertical/g) || []).length, 1);
+  assert.equal((seen.match(/vertical angles/g) || []).length, 1, 'the note names vertical angles, not “vertical”');
   assert.ok(seen.includes('four right angles'));
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /^90/.test(l.textContent.trim())).length), 4, 'all four angles read 90°');
   const other = await revealWithCaptions(page, 'four-right', 'wrong');
-  assert.match(norm(other[0].text), /Allfour:/);
+  assert.match(norm(other[0].text), /Allfour\.Alinearpairaddsto180°/);
   await ctx.close();
 });
 
@@ -232,7 +248,22 @@ test('plane-cards: cards 1 and 3 are true, 2 and 4 false; every wrong sort shows
   await ctx.close();
 });
 
-test('card-two and card-four: the two false cards are drawn on the sheet, one per beat, with lines named by small letters', async () => {
+test('sheet: two lines named a and b are drawn on the sheet before the cards, and the cards are numbered', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'sheet'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  assert.match(await text(page, '#caption'), /small letter, like a/);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 2 && m.style.width === 2.5), 2, 'lines a and b');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.trim()).filter((t) => t === 'a' || t === 'b').sort()), ['a', 'b']);
+  await goTo(page, await idx(page, 'plane-cards'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+  assert.match(await page.evaluate(() => document.body.innerText), /1\. Two lines parallel to a third line/, 'the first card dealt carries its number');
+  await ctx.close();
+});
+
+test('card-two and card-four: the two false cards are drawn on the sheet, one per beat, each caption restating the card’s claim', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'card-two'));
   await settle(page);
@@ -240,12 +271,13 @@ test('card-two and card-four: the two false cards are drawn on the sheet, one pe
   let seen = norm(await stageText(page));
   assert.ok(seen.includes('a∥b') && !seen.includes('r⊥q'), 'card 2 alone');
   assert.equal(await page.locator('[data-card], [data-bin]').count(), 0, 'the cards and bins have left');
-  assert.match(await text(page, '#caption'), /small letters/);
+  assert.match(await text(page, '#caption'), /^Card 2 claimed: if a and b are both ⊥ c, then a ⊥ b/);
   await goTo(page, await idx(page, 'card-four'));
   await settle(page);
   await page.waitForTimeout(600);
   seen = norm(await stageText(page));
   assert.ok(seen.includes('a∥b') && seen.includes('r⊥q'), 'both drawings on the sheet');
+  assert.match(await text(page, '#caption'), /^Card 4 claimed: if r ∥ p and q ⊥ p, then r ∥ q/);
   await ctx.close();
 });
 
@@ -254,7 +286,7 @@ test('confess and space: DK and DB are both perpendicular to DL; the card’s wo
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
   await page.waitForTimeout(500);
-  assert.match(await text(page, '#caption'), /^I have to confess: I kept every card on one flat sheet/);
+  assert.match(await text(page, '#caption'), /^I have to confess: “they point the same way” only works on one flat sheet/);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 2, 'two gold marks at D');
   await goTo(page, await idx(page, 'space'));
   await settle(page);
@@ -263,7 +295,8 @@ test('confess and space: DK and DB are both perpendicular to DL; the card’s wo
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 2, 'DK and DB');
   assert.equal(await mobsWhere(page, (m, c) => m.space === 'hud' && m.style.stroke === '#888888' && m.style.width === 2.5 && m.pts && m.pts.length === 2), 1, 'one grey strike');
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3 && m.style.width === 2), 1, 'one large right-angle mark left, between DK and DB');
-  assert.match(await text(page, '#caption'), /So in space, two lines perpendicular to a third needn’t be parallel/);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 0, 'the gold marks have stepped aside, so the white one reads alone');
+  assert.match(await text(page, '#caption'), /So in space, among solid things off the sheet, two lines ⊥ a third needn’t be parallel/);
   await ctx.close();
 });
 
@@ -273,6 +306,7 @@ test('your turn: four edges are neither; the tempting 0 is explained', async () 
   await settle(page);
   await page.waitForTimeout(500);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#888888' && m.pts && m.pts.length === 2 && m.style.width === 2), 4, 'four gray edges are left before the question');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3), 4, 'a right-angle mark for each of the four gold edges');
   const caps = await revealWithCaptions(page, 'your-turn', 'right', 1500);
   assert.match(caps[0].text, /Four: BR, SE, KR and TS\. They never meet DL/);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PINK && m.pts && m.style.width === 3.5), 4, 'four pink edges');
@@ -297,6 +331,20 @@ test('no-plane: lines DL and KR pass each other, the front face is shaded, and t
   assert.equal(await mobsWhere(page, (m, c) => m.style.fill === '#ffffff' && m.style.fillOpacity > 0.1), 1, 'the front face is shaded');
   assert.equal(await page.locator('[data-opt]').count(), 0);
   await ctx.close();
+  // the drawn stretch of line KR never crosses line DL, at either size
+  for (const vp of [LAPTOP, PHONE]) {
+    const o = await open(vp, '?mode=learn');
+    await goTo(o.page, await idx(o.page, 'no-plane'));
+    await settle(o.page);
+    await o.page.waitForTimeout(600);
+    const crossed = await o.page.evaluate(([w, p]) => {
+      const ls = window.scene.mobs.filter((m) => m.pts && m.pts.length === 2 && m.style.width === 2 && m.style.stroke === w && m.z === 6);
+      const kr = window.scene.mobs.find((m) => m.pts && m.pts.length === 2 && m.style.width === 2.5 && m.style.stroke === p);
+      return ls.length === 1 && kr ? window.G.segmentsCross(ls[0].pts[0], ls[0].pts[1], kr.pts[0], kr.pts[1]) : null;
+    }, ['#ffffff', PINK]);
+    assert.equal(crossed, false, `at ${vp.width} px the KR line must stay clear of the DL line`);
+    await o.ctx.close();
+  }
 });
 
 test('takeaway: the last beat before the teaser lists what to keep, the two definitions and both theorems by name', async () => {
