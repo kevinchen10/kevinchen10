@@ -174,5 +174,37 @@
     "attributed": false,
     "ask": "Bolyai's strange new universe began with Euclid's rule about parallels. On the cube, edges DL and KT never meet. What else must be true for them to be parallel?",
     "answer": "They must also lie in one plane, as DL and KT do in the front face. Never meeting is not enough on its own; the cube shows why."
+  },
+  "05-1-properties-of-inequality": {
+    "text": "The whole is greater than the part.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Common Notion 5 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "In the bartender's cartoon, one customer is the whole line-up and another is one customer in it. What does Euclid's rule tell you about a and a + b?",
+    "answer": "a + b is greater than a whenever b is positive. That is the idea behind the inequality properties: adding a positive amount to one side makes it larger."
+  },
+  "05-2-the-exterior-angle-theorem": {
+    "text": "In any triangle, if one of the sides be produced, the exterior angle is greater than either of the interior and opposite angles.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Proposition 16 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Two observers watch a flying object. Which angle is the exterior angle, and which two angles are the remote interior ones it beats?",
+    "answer": "The exterior angle is the one at the second observer's side of the baseline extended; it is larger than the angle at the first observer and larger than the angle at the object, however far it flies."
+  },
+  "05-3-triangle-side-and-angle-inequalities": {
+    "text": "In any triangle the greater angle is subtended by the greater side.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Proposition 19 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid says the greater angle faces the greater side. In the picture of the king, which way does stretching the view change the angles of the triangle?",
+    "answer": "Whichever side is longer sits opposite the larger angle, and the reverse: the shortest side is opposite the smallest angle, so changing one side changes the angles facing it."
+  },
+  "05-4-the-triangle-inequality-theorem": {
+    "text": "The Epicureans oppose the present theorem, asserting that it is manifest even to an ass.",
+    "who": "Proclus (412–485)",
+    "source": "Commentary on the First Book of Euclid's Elements, on Proposition I.20 (trans. Thomas Taylor, 1792)",
+    "attributed": false,
+    "ask": "A frog jumps 4 feet and then 6 feet. Why is landing 12 feet away impossible, and what would the donkey do instead?",
+    "answer": "Two jumps cover at most 4 + 6 = 10 feet, and the straight path is shortest. The hungry donkey walks the one straight side, not two; Proclus says seeing that is not the same as proving it."
   }
 }
