@@ -56,20 +56,24 @@
     const ui = ctx.uiScale, base = o.size || (ctx.narrow ? 18 : 23), gap = 30 * ui, maxW = stageW(ctx);
     const phys = [];
     const SPLIT = ',\\text{ then }';
-    for (const line0 of lines) {
-      let line = line0;
-      if (line.length === 1 && line[0].split && line[0].tex.includes(SPLIT)) {
-        const it = line[0], size = it.size || base;
-        if (W.measure(it.tex, { tex: true, size: size * ui }).w > maxW) {
-          const k = it.tex.indexOf(SPLIT);
-          for (const part of [it.tex.slice(0, k + 1), '\\text{then }' + it.tex.slice(k + SPLIT.length)]) {
-            let w = W.measure(part, { tex: true, size: size * ui }).w, sz = size;
-            if (w > maxW) { sz = size * maxW / w; w = maxW; }
-            phys.push({ items: [{ it: Object.assign({}, it, { tex: part }), w, size: sz }], total: w });
-          }
-          continue;
+    // one item on a line of its own: a split item that is too wide breaks after its comma, anything else too wide shrinks
+    const alone = (it) => {
+      const size = it.size || base;
+      if (it.split && it.tex && it.tex.includes(SPLIT) && W.measure(it.tex, { tex: true, size: size * ui }).w > maxW) {
+        const k = it.tex.indexOf(SPLIT);
+        for (const part of [it.tex.slice(0, k + 1), '\\text{then }' + it.tex.slice(k + SPLIT.length)]) {
+          let w = W.measure(part, { tex: true, size: size * ui }).w, sz = size;
+          if (w > maxW) { sz = size * maxW / w; w = maxW; }
+          phys.push({ items: [{ it: Object.assign({}, it, { tex: part }), w, size: sz }], total: w });
         }
+        return;
       }
+      let w = W.measure(it.tex || it.text, { tex: !!it.tex, size: size * ui }).w, sz = size;
+      if (w > maxW) { sz = size * maxW / w; w = maxW; }
+      phys.push({ items: [{ it, w, size: sz }], total: w });
+    };
+    for (const line of lines) {
+      if (line.length === 1) { alone(line[0]); continue; }
       const ms = line.map((it) => {
         let size = it.size || base;
         let w = W.measure(it.tex || it.text, { tex: !!it.tex, size: size * ui }).w;
@@ -78,7 +82,7 @@
       });
       const total = ms.reduce((s, m) => s + m.w, 0) + gap * (ms.length - 1);
       if (total <= maxW) phys.push({ items: ms, total });
-      else for (const m of ms) phys.push({ items: [m], total: m.w });
+      else for (const it of line) alone(it);
     }
     return { phys, gap, height: phys.length * lineH(ctx) + 8 };
   }
@@ -99,6 +103,36 @@
     });
     out.by = (key) => { const f = out.filter((m) => m.key === key); return f.length > 1 ? f : f[0]; };
     return out;
+  }
+  // ---- a line of words with $math$ in it, like a caption: each word a span, each $...$ run KaTeX that never breaks
+  function richFill(el, s) {
+    el.innerHTML = '';
+    for (const part of String(s).split(/(\$[^$]+\$)/)) {
+      if (!part) continue;
+      if (part[0] === '$' && part.length > 1 && part[part.length - 1] === '$') {
+        const sp = document.createElement('span');
+        sp.style.whiteSpace = 'nowrap';
+        try { katex.render(part.slice(1, -1), sp, { throwOnError: false, output: 'html' }); } catch (e) { sp.textContent = part; }
+        el.appendChild(sp);
+      } else {
+        for (const wd of part.split(/(\s+)/)) { if (!wd) continue; const sp = document.createElement('span'); sp.textContent = wd; el.appendChild(sp); }
+      }
+    }
+  }
+  function Rich(s, o) {
+    const m = Text(s, o);
+    m.render = function (el) { el = el || this.el; richFill(el, this.content); this.leaves = null; };
+    return m;
+  }
+  function richMeasure(s, sizePx, width) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;line-height:1.25;font-size:${sizePx}px;width:${width}px;white-space:normal;text-align:left;`;
+    richFill(el, s);
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const r = el.getBoundingClientRect();
+    el.remove();
+    return { w: Math.ceil(r.width), h: Math.ceil(r.height) };
   }
   const writeRows = (ms, lag = 0.5) => LaggedStart(ms.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: lag });
 
@@ -165,18 +199,23 @@
 
   // ================================================================== 4. heights: a, b, c
   beat('heights', {
-    learn: 'Call the heights of the little man and his two neighbors a, b and c, left to right. Each letter stands for a number, like x in an equation.',
-    teach: 'Their heights: a, b and c.',
-    ask: 'What do a, b and c stand for?',
-    answer: 'The heights of the man on the little man\'s left (a), the little man (b), and the man on his right (c).',
+    learn: 'Call the heights of the little man and his two neighbors $a$, $b$ and $c$, left to right. Each letter stands for a number, like $x$ in an equation.',
+    teach: 'Their heights: $a$, $b$ and $c$.',
+    ask: 'What do $a$, $b$ and $c$ stand for?',
+    answer: 'The heights of the man on the little man\'s left ($a$), the little man ($b$), and the man on his right ($c$).',
   }, async (ctx) => {
     ctx.say();
     const men = S.men;
     const dx = ctx.narrow ? 1.18 : 1.15;
     await fadeAway(ctx, [S.slopes, S.oopFrame, S.oopMark], 0.5);
-    if (ctx.narrow) await ctx.play(cam(ctx, barSpec(ctx, { top: hookRowsH(ctx) }, { x0: -3.9, x1: 4.5 }), { runTime: 1 }));
-    const strokes = men.map((p, i) => Transform(p.body, { stroke: i === 0 || i === 4 ? K.muted : K.text, width: ctx.narrow ? 1.7 : 2 }, { runTime: 0.7 }));
-    await ctx.play(AnimGroup(strokes));
+    if (ctx.narrow) {
+      // on a phone the view zooms in on the middle three: the first and last customers and the glass would be cut at the
+      // edges, under the arrows, so they fade out instead of staying half on screen
+      await fadeAway(ctx, [men[0].body, men[4].body, S.bar.glass], 0.5);
+      await ctx.play(cam(ctx, barSpec(ctx, { top: hookRowsH(ctx) }, { x0: -3.9, x1: 4.5 }), { runTime: 1 }));
+    } else {
+      await ctx.play(AnimGroup([0, 4].map((i) => Transform(men[i].body, { stroke: K.muted }, { runTime: 0.7 }))));
+    }
     S.marks = [['a', K.a], ['b', K.b], ['c', K.c]].map(([l, col], i) => FIG.hmark(ctx, men[i + 1].st, l, col, dx));
     await ctx.play(LaggedStart(S.marks.map((m) => m.show()), { lagRatio: 0.6 }));
   });
@@ -192,10 +231,10 @@
 
   // ================================================================== 5. greater
   beat('greater', {
-    learn: 'a is greater than b. We write a > b: the symbol opens wide toward the bigger number and points at the smaller one.',
-    teach: 'a > b: a is greater than b.',
-    ask: 'How do you read a > b?',
-    answer: 'a is greater than b.',
+    learn: '$a$ is greater than $b$. We write $a > b$: the symbol opens wide toward the bigger number and points at the smaller one.',
+    teach: '$a > b$: $a$ is greater than $b$.',
+    ask: 'How do you read $a > b$?',
+    answer: '$a$ is greater than $b$.',
   }, async (ctx) => {
     ctx.say();
     const row = (S.hookRow = hookRow(ctx));
@@ -205,10 +244,10 @@
 
   // ================================================================== 6. less
   beat('less', {
-    learn: 'b is less than c, written b < c. It is the same symbol turned around, and it still points at the smaller number, b.',
-    teach: 'b < c: b is less than c.',
-    ask: 'How do you read b < c? Which number does the symbol point at?',
-    answer: 'b is less than c; it points at b, the smaller.',
+    learn: '$b$ is less than $c$, written $b < c$. It is the same symbol turned around, and it still points at the smaller number, $b$.',
+    teach: '$b < c$: $b$ is less than $c$.',
+    ask: 'How do you read $b < c$? Which number does the symbol point at?',
+    answer: '$b$ is less than $c$; it points at $b$, the smaller.',
   }, async (ctx) => {
     ctx.say();
     const row = S.hookRow;
@@ -218,10 +257,10 @@
 
   // ================================================================== 7. both-ways: b < c is c > b
   beat('both-ways', {
-    learn: 'b < c and c > b say the same thing, read from opposite ends. The bartender wants it as c > b: the taller of the two on the left.',
-    teach: 'b < c is the same as c > b.',
-    ask: 'Write b < c another way.',
-    answer: 'c > b.',
+    learn: '$b < c$ and $c > b$ say the same thing. Written $c > b$, the taller man comes first, on the left, as the bartender wants.',
+    teach: '$b < c$ is the same as $c > b$.',
+    ask: 'Write $b < c$ another way.',
+    answer: '$c > b$.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, row = S.hookRow, from = row.by('bc'), to = row.by('cb');
@@ -257,10 +296,10 @@
 
   // ================================================================== 8. inequality: the word
   beat('inequality', {
-    learn: 'Statements built with > or < are called *inequalities*. Equations follow the properties of equality; inequalities have rules of their own.',
-    teach: 'Inequalities use > or <.',
+    learn: 'Statements built with $>$ or $<$ are called *inequalities*. Equations follow the properties of equality; inequalities have rules of their own.',
+    teach: 'Inequalities use $>$ or $<$.',
     ask: 'What is an inequality?',
-    answer: 'A statement that one number is greater than (or less than) another, written with > or <.',
+    answer: 'A statement that one number is greater than (or less than) another, written with $>$ or $<$.',
   }, async (ctx) => {
     ctx.say();
     const row = S.hookRow, keep = new Set(row);
@@ -321,14 +360,14 @@
   // ================================================================== 9. two-taller: a > b and c > b
   const AC_ITEMS = [{ id: 'gt', text: 'a>c', tex: true }, { id: 'lt', text: 'a<c', tex: true }, { id: 'cant', text: 'Can’t tell' }];
   const TT_SAY = {
-    cant: 'Right. Both pictures fit a > b and c > b, yet a is taller on the left and c is taller on the right. The facts don’t decide.',
-    gt: 'It can be, as on the left. But the right picture fits the facts too, and there c is taller. So we can’t tell.',
-    lt: 'It can be, as on the right. But the left picture fits the facts too, and there a is taller. So we can’t tell.',
+    cant: 'Right. Both pictures fit $a > b$ and $c > b$, yet $a$ is taller on the left and $c$ is taller on the right. The facts don’t decide.',
+    gt: 'It can be, as on the left. But the right picture fits the facts too, and there $c$ is taller. So we can’t tell.',
+    lt: 'It can be, as on the right. But the left picture fits the facts too, and there $a$ is taller. So we can’t tell.',
   };
   beat('two-taller', {
-    learn: 'All we know: a > b and c > b, so both are taller than b. What follows about a and c? Tap a > c, a < c or Can’t tell below.',
-    teach: 'Tap a > c, a < c or Can’t tell below.',
-    ask: 'If a > b and c > b, what can you conclude about a and c?',
+    learn: 'Three new men, and we can’t see $a$ or $c$. All we know: $a > b$ and $c > b$. What follows about $a$ and $c$? Tap $a > c$, $a < c$ or Can’t tell below.',
+    teach: 'Tap $a > c$, $a < c$ or Can’t tell below.',
+    ask: 'If $a > b$ and $c > b$, what can you conclude about $a$ and $c$?',
     answer: 'Nothing: either can be the taller.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -344,7 +383,7 @@
     await ctx.play(writeRows(rows));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'cant' });
-    ctx.say(TT_SAY[pick], 'Two pictures, both with a > b and c > b.');
+    ctx.say(TT_SAY[pick], 'Two pictures, both with $a > b$ and $c > b$.');
     await ctx.play(w.reveal('cant'));
     // the picture splits in two: on a laptop side by side, on a phone one above the other
     const n = ctx.narrow, d = n ? [0, -9.2] : [5.6, 0];
@@ -364,15 +403,15 @@
 
   // ================================================================== 10. chain: a > b and b > c
   const CH_SAY = {
-    gt: 'Yes. a is taller than b, and b is taller than c, so a is taller than c. b stands between them and links the two.',
-    cant: 'This time b stands between them: a is taller than b, which is taller than c. So a must be taller than c: a > c.',
-    lt: 'c is the shortest here: b is taller than c, and a is taller than b. So a > c.',
+    gt: 'Yes. $a$ is taller than $b$, and $b$ is taller than $c$, so $a$ is taller than $c$. $b$ stands between them and links the two.',
+    cant: 'This time $b$ stands between them: $a$ is taller than $b$, which is taller than $c$. So $a$ must be taller than $c$: $a > c$.',
+    lt: '$c$ is the shortest here: $b$ is taller than $c$, and $a$ is taller than $b$. So $a > c$.',
   };
   beat('chain', {
-    learn: 'A different pair of facts: a > b and b > c. What follows about a and c this time? Tap a > c, a < c or Can’t tell below.',
-    teach: 'Tap a > c, a < c or Can’t tell below.',
-    ask: 'If a > b and b > c, what can you conclude?',
-    answer: 'a > c.',
+    learn: 'A different pair of facts: $a > b$ and $b > c$. What follows about $a$ and $c$ this time? Tap $a > c$, $a < c$ or Can’t tell below.',
+    teach: 'Tap $a > c$, $a < c$ or Can’t tell below.',
+    ask: 'If $a > b$ and $b > c$, what can you conclude?',
+    answer: '$a > c$.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -389,7 +428,7 @@
     await ctx.play(writeRows(rows));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'gt' });
-    ctx.say(CH_SAY[pick], 'a > b and b > c give a > c.');
+    ctx.say(CH_SAY[pick], '$a > b$ and $b > c$ give $a > c$.');
     await ctx.play(w.reveal('gt'));
     await fillIn(ctx, g, ORD.CHAIN);
     const bs = g.st('b');
@@ -401,10 +440,10 @@
 
   // ================================================================== 11. transitive: the name
   beat('transitive', {
-    learn: 'This is the *transitive property* of inequality. Like the transitive property of equality, it lets b carry the comparison from a to c.',
+    learn: 'This is the *transitive property* of inequality. Like the transitive property of equality, it lets $b$ carry the comparison from $a$ to $c$.',
     teach: 'The transitive property.',
     ask: 'State the transitive property of inequality.',
-    answer: 'If a > b and b > c, then a > c.',
+    answer: 'If $a > b$ and $b > c$, then $a > c$.',
   }, async (ctx) => {
     ctx.say();
     const plan = rowsPlan(ctx, [[{ text: 'transitive property', key: 'name' }, { text: 'a postulate', key: 'post', color: K.muted }],
@@ -422,7 +461,7 @@
 
   // ================================================================== 12. confess: a picture is not a proof
   beat('confess', {
-    learn: 'I have to confess: these pictures only suggest a > c; they can’t try every case. So we agree to it as a *postulate*, a rule we start from.',
+    learn: 'I have to confess: these pictures only suggest $a > c$; they can’t try every case. So we agree to it as a *postulate*, a rule we start from.',
     teach: 'A postulate: agreed, not proved.',
     ask: 'Did the pictures prove the transitive property?',
     answer: 'No; they only suggest it. It is taken as a postulate of algebra, as are the other properties in this lesson.',
@@ -467,10 +506,10 @@
 
   // ================================================================== 13. bars
   beat('bars', {
-    learn: 'The other rules work for any numbers, so draw each number as a bar that tall, as with the properties of equality. Here a > b.',
-    teach: 'Numbers as bars: a > b.',
-    ask: 'In the bar picture, what shows that a > b?',
-    answer: 'The top of bar a is above the top of bar b; the gap between them is how much greater a is.',
+    learn: 'The next rules work for any numbers. As with equations, draw each number as a bar that tall. Here $a > b$.',
+    teach: 'Numbers as bars: $a > b$.',
+    ask: 'In the bar picture, what shows that $a > b$?',
+    answer: 'The top of bar $a$ is above the top of bar $b$; the gap between them is how much greater $a$ is.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -487,10 +526,10 @@
 
   // ================================================================== 14. three possibilities
   beat('three', {
-    learn: 'Slide a past b: its top is below, level, then above. Exactly one of a < b, a = b, a > b is true: the *three possibilities property*.',
+    learn: 'Watch bar $a$ sink below $b$, come level, then rise above it. Exactly one of $a < b$, $a = b$, $a > b$ is true: the *three possibilities property*.',
     teach: 'The three possibilities property.',
     ask: 'State the three possibilities property.',
-    answer: 'For any two numbers a and b, either a > b, a = b or a < b (exactly one).',
+    answer: 'For any two numbers $a$ and $b$, either $a > b$, $a = b$ or $a < b$ (exactly one).',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, S.rows, 0.4);
@@ -515,8 +554,8 @@
 
   // ================================================================== 15. substitution
   beat('substitution', {
-    learn: 'If b = c, they are one number, so c can take b’s place in any inequality: a > b becomes a > c. This is the *substitution property*.',
-    teach: 'Substitution: b = c turns a > b into a > c.',
+    learn: 'If $b = c$, they are one number, so $c$ can take the place of $b$ in any inequality: $a > b$ becomes $a > c$. This is the *substitution property*.',
+    teach: 'Substitution: $a > b$, $b = c$ give $a > c$.',
     ask: 'State the substitution property.',
     answer: 'If two numbers are equal, either can be put in place of the other in any inequality.',
   }, async (ctx) => {
@@ -540,15 +579,15 @@
   // ================================================================== 16. add: the same block on each bar
   const ADD_ITEMS = [{ id: 'ac', text: `${A()}+${C()}`, tex: true }, { id: 'bc', text: `${B()}+${C()}`, tex: true }, { id: 'same', text: 'Same height' }];
   const ADD_SAY = {
-    ac: 'a + c. Both grew by the same c, so the gap between the tops is exactly what it was: a + c > b + c.',
-    same: 'Both grew by c, but a was ahead before, and it stays ahead by the same gap: a + c > b + c.',
-    bc: 'Both grew by the same c, so a keeps its lead over b, by the same gap as before: a + c > b + c.',
+    ac: '$a + c$. Both grew by the same $c$, so the gap between the tops is exactly what it was: $a + c > b + c$.',
+    same: 'Both grew by $c$, but $a$ was ahead before, and it stays ahead by the same gap: $a + c > b + c$.',
+    bc: 'Both grew by the same $c$, so $a$ keeps its lead over $b$, by the same gap as before: $a + c > b + c$.',
   };
   beat('add', {
-    learn: 'Stack the same block, c, on top of each bar. Which stack is taller then? Tap a + c, b + c or Same height below.',
-    teach: 'Tap a + c, b + c or Same height below.',
-    ask: 'If a > b, how do a + c and b + c compare?',
-    answer: 'a + c > b + c.',
+    learn: 'Stack the same block, $c$, on top of each bar. Which stack is taller then? Tap $a + c$, $b + c$ or Same height below.',
+    teach: 'Tap $a + c$, $b + c$ or Same height below.',
+    ask: 'If $a > b$, how do $a + c$ and $b + c$ compare?',
+    answer: '$a + c > b + c$.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, ADD_ITEMS));
@@ -560,7 +599,7 @@
     await ctx.play(LaggedStart(S.blocks.map((b) => b.show(0.7)), { lagRatio: 0.4 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'ac' });
-    ctx.say(ADD_SAY[pick], 'a > b gives a + c > b + c.');
+    ctx.say(ADD_SAY[pick], '$a > b$ gives $a + c > b + c$.');
     await ctx.play(w.reveal('ac'));
     const [ba, bb] = S.blocks;
     // the letters a and b slip inside their bars, so the blocks can sit on top
@@ -579,10 +618,10 @@
 
   // ================================================================== 17. add-two: a taller block on the taller bar
   beat('add-two', {
-    learn: 'Better still: give the taller bar the taller block. If a > b and c > d, then a + c > b + d. These are the *addition properties*.',
+    learn: 'Now the taller bar gets the taller block, $c > d$. $a$ was ahead and gains more: $a + c > b + d$. These are the *addition properties*.',
     teach: 'The addition properties.',
     ask: 'State the two addition properties.',
-    answer: 'If a > b, then a + c > b + c. If a > b and c > d, then a + c > b + d.',
+    answer: 'If $a > b$, then $a + c > b + c$. If $a > b$ and $c > d$, then $a + c > b + d$.',
   }, async (ctx) => {
     ctx.say();
     if (S.opts) await ctx.play(S.opts.hide());
@@ -618,10 +657,10 @@
 
   // ================================================================== 18. subtract
   beat('subtract', {
-    learn: 'Now cut the same piece, c, off the top of each bar. The gap stays the same, so a − c > b − c. This is the *subtraction property*.',
-    teach: 'Subtraction: a − c > b − c.',
+    learn: 'Now cut the same piece, $c$, off the top of each bar. The gap stays the same, so $a - c > b - c$. This is the *subtraction property*.',
+    teach: 'Subtraction: $a - c > b - c$.',
     ask: 'State the subtraction property.',
-    answer: 'If a > b, then a − c > b − c.',
+    answer: 'If $a > b$, then $a - c > b - c$.',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, [S.rows, S.blocks.map((b) => b.mobs), S.cd], 0.5);
@@ -644,10 +683,10 @@
 
   // ================================================================== 19. multiply: double both bars
   beat('multiply', {
-    learn: 'Now stack a copy of each bar on top of itself, making 2a and 2b. The gap doubles too, but a stays ahead: 2a > 2b.',
-    teach: 'Doubling keeps the order: 2a > 2b.',
-    ask: 'If a > b, how do 2a and 2b compare? What happens to the gap?',
-    answer: '2a > 2b; the gap between them doubles.',
+    learn: 'Now stack a copy of each bar on top of itself, making $2a$ and $2b$. The gap doubles too, but $a$ stays ahead: $2a > 2b$.',
+    teach: 'Doubling keeps the order: $2a > 2b$.',
+    ask: 'If $a > b$, how do $2a$ and $2b$ compare? What happens to the gap?',
+    answer: '$2a > 2b$; the gap between them doubles.',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, S.rows, 0.4);
@@ -674,10 +713,10 @@
 
   // ================================================================== 20. multiply-rule: any positive multiplier
   beat('multiply-rule', {
-    learn: 'Any positive number c works the same way: if a > b and c > 0, then ac > bc. Here ac means a times c. This is the *multiplication property*.',
-    teach: 'Multiplication: ac > bc, when c > 0.',
-    ask: 'State the multiplication property. What does ac mean?',
-    answer: 'If a > b and c > 0, then ac > bc; ac means a times c.',
+    learn: 'Any positive number $c$ works the same way: if $a > b$ and $c > 0$, then $ac > bc$. Here $ac$ means $a$ times $c$. This is the *multiplication property*.',
+    teach: 'Multiplication: $ac > bc$, when $c > 0$.',
+    ask: 'State the multiplication property. What does $ac$ mean?',
+    answer: 'If $a > b$ and $c > 0$, then $ac > bc$; $ac$ means $a$ times $c$.',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, S.rows, 0.4);
@@ -691,14 +730,14 @@
   const nlHalf = (ctx) => (ctx.narrow ? 6 : 7);
   const nlSpec = (ctx, ins) => ({ x0: -nlHalf(ctx) * NLU - 0.5, x1: nlHalf(ctx) * NLU + 0.5, y0: 0, y1: 5 * NLU + 0.3, topPx: 26, botPx: 30, ins });
   const WP_SAY = {
-    lt: 'Right: −5 lies left of −4, so −5 < −4. Multiplying by a negative number flips the order. That’s why c must be positive.',
-    gt: '5 is the bigger, but −5 lies left of −4 on the line: −5 < −4. A negative multiplier flips the order, so c must be positive.',
+    lt: 'Right: $-5$ lies left of $-4$, and farther left means smaller, so $-5 < -4$. A negative multiplier flips the order; $c$ must be positive.',
+    gt: '$5 > 4$, but $-5$ lies left of $-4$, and left means smaller: $-5 < -4$. A negative multiplier flips the order, so $c$ must be positive.',
   };
   beat('why-positive', {
-    learn: 'Why must c be positive? Multiply both sides of 5 > 4 by −1. Which is true then? Tap −5 > −4 or −5 < −4 below.',
-    teach: 'Tap −5 > −4 or −5 < −4 below.',
-    ask: 'What happens to 5 > 4 when both sides are multiplied by −1?',
-    answer: 'The order flips: −5 < −4. That is why the multiplication and division properties need c > 0.',
+    learn: 'Why must $c$ be positive? Multiply both sides of $5 > 4$ by $-1$. Which is true then? Tap $-5 > -4$ or $-5 < -4$ below.',
+    teach: 'Tap $-5 > -4$ or $-5 < -4$ below.',
+    ask: 'What happens to $5 > 4$ when both sides are multiplied by $-1$?',
+    answer: 'The order flips: $-5 < -4$. That is why the multiplication and division properties need $c > 0$.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -725,7 +764,7 @@
     await ctx.play(Write(rows.by('fact'), { runTime: 0.6 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'lt' });
-    ctx.say(WP_SAY[pick], 'Times −1 flips the order.');
+    ctx.say(WP_SAY[pick], 'Times $-1$ flips the order.');
     await ctx.play(w.reveal('lt'));
     // each point swings over 0 to its mirror place
     const swing = (p) => new Anim({ runTime: 1.8 }, { update: (a) => { p.st.t = a; }, finish: () => { p.st.t = 1; p.lab.setContent(`-${p.v}`); p.lab.dx = (p.v === 5 ? -1 : 1) * 9 * ui; } });
@@ -736,10 +775,10 @@
 
   // ================================================================== 22. divide: halve both bars
   beat('divide', {
-    learn: 'Dividing works the same way, again only by a positive c. Halve both bars: a’s half is still taller. This is the *division property*.',
-    teach: 'Division: a/c > b/c, when c > 0.',
+    learn: 'Dividing works the same way, again only by a positive $c$. Halve both bars: half of $a$ still beats half of $b$. This is the *division property*.',
+    teach: 'Division: $a/c > b/c$, when $c > 0$.',
     ask: 'State the division property.',
-    answer: 'If a > b and c > 0, then a/c > b/c.',
+    answer: 'If $a > b$ and $c > 0$, then $a/c > b/c$.',
   }, async (ctx) => {
     if (S.opts) await ctx.play(S.opts.hide());
     S.opts = null;
@@ -769,32 +808,41 @@
   const PAIRS = [
     [`\\text{If }${A()}>${B()}\\text{ and }${B()}>${C()},\\text{ then }${A()}>${C()}.`, `\\text{If }${A()}<${B()}\\text{ and }${B()}<${C()},\\text{ then }${A()}<${C()}.`],
     [`\\text{If }${A()}>${B()},\\text{ then }${A()}+${C()}>${B()}+${C()}.`, `\\text{If }${A()}<${B()},\\text{ then }${A()}+${C()}<${B()}+${C()}.`],
+    [`\\text{If }${A()}>${B()}\\text{ and }${C()}>${D()},\\text{ then }${A()}+${C()}>${B()}+${D()}.`, `\\text{If }${A()}<${B()}\\text{ and }${C()}<${D()},\\text{ then }${A()}+${C()}<${B()}+${D()}.`],
     [`\\text{If }${A()}>${B()},\\text{ then }${A()}-${C()}>${B()}-${C()}.`, `\\text{If }${A()}<${B()},\\text{ then }${A()}-${C()}<${B()}-${C()}.`],
   ];
   beat('less-too', {
-    learn: 'The transitive, addition and subtraction properties hold just as well with <. Read each one from the other end: it is the same rule.',
-    teach: 'They work with < too.',
-    ask: 'Does the transitive property work with <?',
-    answer: 'Yes: if a < b and b < c, then a < c.',
+    learn: 'Transitive, both addition and subtraction hold with $<$ too: each $<$ rule is its $>$ rule read right to left, as $a < b$ says $b > a$.',
+    teach: 'They work with $<$ too.',
+    ask: 'Does the transitive property work with $<$? Why?',
+    answer: 'Yes: if $a < b$ and $b < c$, then $a < c$. Read right to left it says: if $c > b$ and $b > a$, then $c > a$.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const plan = rowsPlan(ctx, PAIRS.map(([g, l], i) => [{ tex: g, key: `g${i}` }, { tex: l, key: `l${i}` }]), { size: ctx.narrow ? 16 : 22 });
+    // each > rule beside its < rule when the pairs fit side by side (the font steps down a little to make them fit); on a
+    // phone each < rule goes under its > rule, a long one broken after its comma
+    const lines = PAIRS.map(([g, l], i) => [{ tex: g, key: `g${i}`, split: true }, { tex: l, key: `l${i}`, split: true }]);
+    let size = ctx.narrow ? 16 : 22, plan = rowsPlan(ctx, lines, { size });
+    while (!ctx.narrow && plan.phys.length !== PAIRS.length && size > 17) { size -= 1; plan = rowsPlan(ctx, lines, { size }); }
     const lh = Math.round(lineH(ctx) * 1.25);
     const yTop = Math.max(rowsTop(ctx), (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2 - plan.phys.length * lh / 2);
     const rows = (S.rows = rowsMake(ctx, plan, yTop));
     // spread the lines a little, and when each > rule sits beside its < rule, line them up in two left-aligned columns
     rows.forEach((m) => { m.at = [m.at[0], yTop + (m.at[1] - yTop) * 1.25]; });
-    if (plan.phys.length === 3) {
-      const g = [0, 1, 2].map((i) => rows.by(`g${i}`)), l = [0, 1, 2].map((i) => rows.by(`l${i}`));
+    const n = PAIRS.length, ks = [...Array(n).keys()];
+    if (plan.phys.length === n) {
+      const g = ks.map((i) => rows.by(`g${i}`)), l = ks.map((i) => rows.by(`l${i}`));
       const wg = Math.max(...g.map((m) => m.w)), wl = Math.max(...l.map((m) => m.w)), x0 = centerX(ctx) - (wg + plan.gap + wl) / 2;
       g.forEach((m) => { m.at = [x0 + m.w / 2, m.at[1]]; });
       l.forEach((m) => { m.at = [x0 + wg + plan.gap + m.w / 2, m.at[1]]; });
     }
-    for (let i = 0; i < 3; i++) await ctx.play(Write(rows.by(`g${i}`), { runTime: 0.9 }));
-    for (let i = 0; i < 3; i++) {
-      await ctx.play(Write(rows.by(`l${i}`), { runTime: 0.9 }));
-      await ctx.play(AnimGroup([Indicate(rows.by(`g${i}`), { scale: 1.06, runTime: 0.6 }), Indicate(rows.by(`l${i}`), { scale: 1.06, runTime: 0.6 })]));
+    // a rule broken over two lines is two mobs with one key
+    const all = (k) => rows.filter((m) => m.key === k);
+    const write = (k) => LaggedStart(all(k).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.6 });
+    for (const i of ks) await ctx.play(write(`g${i}`));
+    for (const i of ks) {
+      await ctx.play(write(`l${i}`));
+      await ctx.play(AnimGroup([...all(`g${i}`), ...all(`l${i}`)].map((m) => Indicate(m, { scale: 1.06, runTime: 0.6 }))));
     }
   });
 
@@ -819,10 +867,10 @@
 
   // ================================================================== 24. angles
   beat('angles', {
-    learn: 'Now angles. Three rays from P, with ray PB between PA and PC. The whole angle, ∠APC, is made of two parts: ∠APB and ∠BPC.',
-    teach: '∠APC, split by ray PB.',
+    learn: 'Now angles. Three rays from $P$, with ray $PB$ between $PA$ and $PC$. The whole angle, $\\angle APC$, is made of two parts: $\\angle APB$ and $\\angle BPC$.',
+    teach: '$\\angle APC$, split by ray $PB$.',
     ask: 'Which angle is the whole, and which are its parts?',
-    answer: '∠APC is the whole; ∠APB and ∠BPC are its parts.',
+    answer: '$\\angle APC$ is the whole; $\\angle APB$ and $\\angle BPC$ are its parts.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -836,10 +884,10 @@
 
   // ================================================================== 25. split: the Betweenness of Rays Theorem
   beat('split', {
-    learn: 'The Betweenness of Rays Theorem says the parts add up to the whole: ∡APC = ∡APB + ∡BPC. (∡ means the measure.)',
-    teach: '∡APC = ∡APB + ∡BPC.',
+    learn: 'The Betweenness of Rays Theorem says the parts add up to the whole: $\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$. ($\\measuredangle$ means the measure.)',
+    teach: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$.',
     ask: 'What equation does the Betweenness of Rays Theorem give here?',
-    answer: '∡APC = ∡APB + ∡BPC.',
+    answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$.',
   }, async (ctx) => {
     ctx.say();
     const plan = rowsPlan(ctx, [[{ tex: SPLIT, key: 'eq' }], [{ tex: `${tc(K.truth, '\\measuredangle BPC>0')},\\text{ so }${tc(K.truth, '\\measuredangle APC>\\measuredangle APB')}`, key: 'res' }]]);
@@ -852,22 +900,22 @@
   // ================================================================== 26. which-part
   const WP_ITEMS = [{ id: 'bpc', text: '\\measuredangle BPC>0', tex: true }, { id: 'apb', text: '\\measuredangle APB>0', tex: true }, { id: 'small', text: '\\measuredangle APC<180^\\circ', tex: true }];
   const WHICH_SAY = {
-    bpc: 'Yes. The whole is ∡APB plus a piece, ∡BPC, and that piece is more than 0: every angle measures more than 0°.',
-    apb: 'That gives the other one, ∡APC > ∡BPC. To beat ∡APB, the other part must add something: ∡BPC > 0.',
-    small: 'True, but it doesn’t help. ∡APC is ∡APB plus ∡BPC, and ∡BPC > 0, so ∡APC > ∡APB.',
+    bpc: 'Yes. The whole is $\\measuredangle APB$ plus a piece, $\\measuredangle BPC$, and that piece is more than 0: every angle measures more than $0^\\circ$.',
+    apb: 'True, but that proves $\\measuredangle APC > \\measuredangle BPC$. To beat $\\measuredangle APB$, the other part, $\\measuredangle BPC$, must be more than 0.',
+    small: 'True, but it doesn’t help. $\\measuredangle APC$ is $\\measuredangle APB$ plus $\\measuredangle BPC$, and $\\measuredangle BPC > 0$, so $\\measuredangle APC > \\measuredangle APB$.',
   };
   beat('which-part', {
-    learn: 'So why must ∡APC be greater than ∡APB? Tap the fact below that settles it: ∡BPC > 0, ∡APB > 0 or ∡APC < 180°.',
-    teach: 'Tap why ∡APC > ∡APB.',
-    ask: 'Why is ∡APC > ∡APB?',
-    answer: '∡APC = ∡APB + ∡BPC and ∡BPC > 0.',
+    learn: 'So why must $\\measuredangle APC$ be greater than $\\measuredangle APB$? Tap the fact below that settles it: $\\measuredangle BPC > 0$, $\\measuredangle APB > 0$ or $\\measuredangle APC < 180^\\circ$.',
+    teach: 'Tap a box: why is $\\measuredangle APC > \\measuredangle APB$?',
+    ask: 'Why is $\\measuredangle APC > \\measuredangle APB$?',
+    answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$ and $\\measuredangle BPC > 0$.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, WP_ITEMS));
     await ctx.play(cam(ctx, Object.assign(fanBox(ctx), { topPx: 14, botPx: 22, ins: Object.assign({}, S.angIns, { bottom: w.inset().bottom }), maxS: 70 }), { runTime: 0.8 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'bpc' });
-    ctx.say(WHICH_SAY[pick], '∡BPC > 0, so ∡APC > ∡APB.');
+    ctx.say(WHICH_SAY[pick], '$\\measuredangle BPC > 0$, so $\\measuredangle APC > \\measuredangle APB$.');
     await ctx.play(w.reveal('bpc'));
     await ctx.play(S.fan.bpc.flash());
     await ctx.play(Write(S.rows.by('res'), { runTime: 1.2 }));
@@ -876,10 +924,10 @@
   // ================================================================== 27. whole-part: the property
   const WP_BAR = { a: 2.0, b: 1.5 };
   beat('whole-part', {
-    learn: 'This is the *whole greater than its part* property: if c = a + b and b > 0, then c > a. The whole is a plus a piece more than 0.',
+    learn: 'This is the *whole greater than its part* property: if $c = a + b$ and $b > 0$, then $c > a$. The whole is $a$ plus a piece more than 0.',
     teach: 'Whole greater than its part.',
     ask: 'State the whole greater than its part property.',
-    answer: 'If c = a + b and b > 0, then c > a.',
+    answer: 'If $c = a + b$ and $b > 0$, then $c > a$.',
   }, async (ctx) => {
     ctx.say();
     if (S.opts) await ctx.play(S.opts.hide());
@@ -909,7 +957,7 @@
       { id: 'c2', text: 'If x < 3 and y < 7, then x + y < 10.', tag: 'x\u00a0<\u00a03, y\u00a0<\u00a07: x+y\u00a0<\u00a010' },
       { id: 'c3', text: 'If x = y + z and z > 0, then x > y.', tag: 'x = y\u00a0+\u00a0z: x\u00a0>\u00a0y' },
     ],
-    bins: [{ id: 'trans', text: 'Transitive' }, { id: 'add', text: 'Addition' }, { id: 'whole', text: 'Whole greater than its part' }],
+    bins: [{ id: 'trans', text: 'Transitive', brk: 'Transi- tive' }, { id: 'add', text: 'Addition', brk: 'Addi- tion' }, { id: 'whole', text: 'Whole greater than its part' }],
     key: { c1: 'trans', c2: 'add', c3: 'whole' },
   };
   const SORT2 = {
@@ -918,13 +966,25 @@
       { id: 'c2', text: 'Either x > y, x = y, or x < y.', tag: 'x\u00a0>\u00a0y, x\u00a0=\u00a0y or x\u00a0<\u00a0y' },
       { id: 'c3', text: 'If x > 4, then 2x > 8.', tag: 'x\u00a0>\u00a04: 2x\u00a0>\u00a08' },
     ],
-    bins: [{ id: 'subst', text: 'Substitution' }, { id: 'three', text: 'Three possibilities' }, { id: 'mult', text: 'Multiplication' }],
+    bins: [{ id: 'subst', text: 'Substitution', brk: 'Substi- tution' }, { id: 'three', text: 'Three possibilities', brk: 'Three possi- bilities' }, { id: 'mult', text: 'Multiplication', brk: 'Multipli- cation' }],
     key: { c1: 'subst', c2: 'three', c3: 'mult' },
   };
+  // The sorter shrinks every bin title until its longest word fits its bin. On a narrow stage a long word that would end up
+  // under 12 px is passed with a break point instead (its `brk` form, e.g. "Substi- tution"), so it wraps onto two lines;
+  // the bin keeps its whole name for a screen reader.
+  const SORT_PX = (ctx) => (ctx.narrow ? 14 : 16);
+  function sortBins(ctx, bins) {
+    const ui = ctx.uiScale, A = W.area(ctx.scene), fontPx = SORT_PX(ctx);
+    const inner = Math.min(260 * ui, (A.w - 10 * ui * (bins.length - 1)) / bins.length) - 16 * ui;
+    const longest = (t) => Math.max(...t.split(/\s+/).map((wd) => W.measure(wd, { size: fontPx * ui }).w));
+    return bins.map((b) => (b.brk && fontPx * inner / longest(b.text) < 12 ? Object.assign({}, b, { text: b.brk }) : b));
+  }
   async function sortBeat(ctx, def, after, afterTeach) {
     await wipe(ctx);
     ctx.say();
-    const w = (S.sorter = W.sorter(ctx.scene, def.cards.map((c) => Object.assign({}, c)), def.bins, { size: ctx.narrow ? 14 : 16, counter: true }));
+    const bins = sortBins(ctx, def.bins);
+    const w = (S.sorter = W.sorter(ctx.scene, def.cards.map((c) => Object.assign({}, c)), bins, { size: SORT_PX(ctx), counter: true }));
+    for (const b of def.bins) for (const el of document.querySelectorAll(`[data-bin="${b.id}"]`)) el.setAttribute('aria-label', b.text);
     camNow(ctx, { x0: -5, x1: 5, y0: 0, y1: 3, ins: { bottom: w.inset().bottom + 10 } });
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, def.key) });
@@ -936,13 +996,13 @@
     teach: 'Drag each card onto its property.',
     ask: 'Name the property used in each statement.',
     answer: 'Transitive; addition; whole greater than its part.',
-  }, (ctx) => sortBeat(ctx, SORT1, 'x < y < 0 chains through y: transitive. x < 3 and y < 7 add side by side: addition. x is y plus z > 0: whole and part.', 'Each card in its bin.'));
+  }, (ctx) => sortBeat(ctx, SORT1, '$x < y$ and $y < 0$ chain through $y$: transitive. $x < 3$ and $y < 7$ add up: addition. $x = y + z$, $z > 0$: whole greater than its part.', 'Each card in its bin.'));
   beat('sort-2', {
     learn: 'Three more statements. Drag each card below onto Substitution, Three possibilities or Multiplication.',
     teach: 'Drag each card onto its property.',
     ask: 'Name the property used in each statement.',
     answer: 'Substitution; three possibilities; multiplication.',
-  }, (ctx) => sortBeat(ctx, SORT2, 'z takes y’s place: substitution. Exactly one of three: three possibilities. Both sides doubled, and 2 > 0: multiplication.', 'Each card in its bin.'));
+  }, (ctx) => sortBeat(ctx, SORT2, '$z$ takes the place of $y$: substitution. Exactly one of three: three possibilities. Both sides doubled, and $2 > 0$: multiplication.', 'Each card in its bin.'));
 
   // ================================================================== 30-31. facts about distances
   const FACTS = [
@@ -959,15 +1019,15 @@
         : [[{ tex: '\\text{two letters side by side, like } RA\\text{: the distance from } R \\text{ to } A', key: 'hint', color: K.muted, size: 17 }]]),
       ...FACTS.map((f) => [f]),
       [{ tex: '\\text{Prove: }RA<TR', key: 'claim' }],
-      [{ tex: tc(K.truth, 'RA<CK<TR'), key: 'res' }],
+      [{ tex: tc(K.truth, 'RA<CK\\text{ and }CK<TR,\\text{ so }RA<TR'), key: 'res' }],
     ];
     return rowsPlan(ctx, lines, { size: ctx.narrow ? 17 : 21 });
   }
   beat('facts-intro', {
-    learn: 'Next, four facts about distances between five points, T, R, A, C and K. Two letters side by side, like RA, mean the distance from R to A.',
+    learn: 'Next, four facts about distances between points $T$, $R$, $A$, $C$ and $K$. No picture needed: $RA$, two letters side by side, is the distance from $R$ to $A$.',
     teach: 'Four facts about distances.',
-    ask: 'What does RA stand for?',
-    answer: 'The distance from R to A.',
+    ask: 'What does $RA$ stand for?',
+    answer: 'The distance from $R$ to $A$.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -977,15 +1037,15 @@
   });
   const FACT_ITEMS = [{ id: 't23', text: 'Facts 2 and 3: transitive' }, { id: 'w4', text: 'Fact 4: whole greater than its part' }, { id: 's14', text: 'Facts 1 and 4: substitution' }];
   const FACT_SAY = {
-    t23: 'Yes. RA < CK and CK < TR: CK links them, so RA < TR. That’s the transitive property, written with <.',
-    w4: 'Fact 4 gives RK > RA, a different claim. RA < CK and CK < TR chain together: RA < TR, by the transitive property.',
-    s14: 'Those give TK > RA + AK. For RA < TR, chain facts 2 and 3: RA < CK < TR, the transitive property.',
+    t23: 'Yes. $RA < CK$ and $CK < TR$: $CK$ links them, so $RA < TR$. That’s the transitive property, written with $<$.',
+    w4: 'Fact 4 gives $RK > RA$, a different claim. $RA < TR$ takes facts 2 and 3, $RA < CK$ and $CK < TR$: transitive.',
+    s14: 'Facts 1 and 4 give $TK > RA + AK$, a different claim. $RA < TR$ takes facts 2 and 3, $RA < CK$ and $CK < TR$: transitive.',
   };
   beat('facts', {
-    learn: 'Which facts, and which property, prove that RA < TR? Tap one of the three reasons below.',
+    learn: 'Which facts, and which property, prove that $RA < TR$? Tap one of the three reasons below.',
     teach: 'Tap one of the three reasons below.',
-    ask: 'Which facts and property prove RA < TR? What do facts 1 and 4 prove?',
-    answer: 'Facts 2 and 3, transitive. Facts 1 and 4 give TK > RA + AK by substitution (and fact 4 alone gives RK > RA).',
+    ask: 'Which facts and property prove $RA < TR$? What do facts 1 and 4 prove?',
+    answer: 'Facts 2 and 3, transitive. Facts 1 and 4 give $TK > RA + AK$ by substitution (and fact 4 alone gives $RK > RA$).',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, FACT_ITEMS));
@@ -1013,10 +1073,10 @@
     return [pa, pb, wh];
   }
   beat('example', {
-    learn: 'Try it on numbers: 12 = 3 + 9. Both parts are more than 0, so 12 beats each: 12 > 3 because 9 > 0, and 12 > 9 because 3 > 0.',
-    teach: '12 = 3 + 9 gives two inequalities.',
-    ask: 'Which inequalities follow from 12 = 3 + 9?',
-    answer: '12 > 3 (because 9 > 0) and 12 > 9 (because 3 > 0).',
+    learn: 'Try it on numbers: $12 = 3 + 9$. Both parts are more than 0, so 12 beats each: $12 > 3$ because $9 > 0$, and $12 > 9$ because $3 > 0$.',
+    teach: '$12 = 3 + 9$ gives two inequalities.',
+    ask: 'Which inequalities follow from $12 = 3 + 9$?',
+    answer: '$12 > 3$ (because $9 > 0$) and $12 > 9$ (because $3 > 0$).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -1033,16 +1093,16 @@
   // ================================================================== 33. your turn: 7 = -4 + 11
   const YT_ITEMS = [{ id: 'neg', text: '7 > −4 only' }, { id: 'eleven', text: '7 > 11 only' }, { id: 'both', text: 'Both' }];
   const YT_SAY = {
-    neg: 'Right. 11 > 0, so 7 > −4. But −4 is not more than 0, so the rule says nothing about 7 and 11; in fact 7 < 11.',
-    both: 'Not both: 7 > 11 is false! The rule needs the other part above 0, and −4 isn’t. Adding −4 to 11 makes it smaller: 7.',
-    eleven: '7 > 11 is false. The rule needs the other part above 0: 11 > 0 gives 7 > −4, but −4 < 0 gives nothing about 11.',
+    neg: 'Right. $11 > 0$, so $7 > -4$. But $-4$ is not more than 0, so the rule says nothing about 7 and 11; in fact $7 < 11$.',
+    both: 'Not both: $7 > 11$ is false! The rule needs the other part above 0, and $-4$ isn’t. Adding $-4$ to 11 makes it smaller: 7.',
+    eleven: '$7 > 11$ is false. The rule needs the other part above 0: $11 > 0$ gives $7 > -4$, but $-4 < 0$ gives nothing about 11.',
   };
   const ytPlan = (ctx) => rowsPlan(ctx, [[{ tex: `${C('7')}=${A('-4')}+${B('11')}`, key: 'eq' }], [{ tex: `${tc(K.truth, '11>0')},\\text{ so }${tc(K.truth, '7>-4')}`, key: 'res' }], [{ tex: `${B('11')}+(${A('-4')})=${C('7')}<${B('11')}`, key: 'why' }]]);
   beat('your-turn', {
-    learn: 'Your turn: 7 = −4 + 11. What does the whole greater than its part property give? Tap 7 > −4 only, 7 > 11 only or Both.',
-    teach: 'Tap what 7 = −4 + 11 gives.',
-    ask: 'Which inequality follows from 7 = −4 + 11, and why not the other?',
-    answer: '7 > −4, because 11 > 0. Not 7 > 11: that would need −4 > 0.',
+    learn: 'Your turn: $7 = -4 + 11$. What does the whole greater than its part property give? Tap $7 > -4$ only, $7 > 11$ only or Both.',
+    teach: 'Tap a box: what does $7 = -4 + 11$ give?',
+    ask: 'Which inequality follows from $7 = -4 + 11$, and why not the other?',
+    answer: '$7 > -4$, because $11 > 0$. Not $7 > 11$: that would need $-4 > 0$.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -1057,17 +1117,17 @@
     await ctx.play(Write(rows.by('eq'), { runTime: 0.9 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'neg' });
-    ctx.say(YT_SAY[pick], 'Only 7 > −4.');
+    ctx.say(YT_SAY[pick], 'Only $7 > -4$.');
     await ctx.play(w.reveal('neg'));
     await ctx.play(Write(rows.by('res'), { runTime: 0.9 }));
   });
 
   // ================================================================== 34. your-turn-why: adding -4 goes down
   beat('your-turn-why', {
-    learn: 'Picture it: start at 11 and add −4, which means go down 4. You land at 7, below 11. A part less than 0 makes the whole smaller.',
-    teach: '11 + (−4) = 7, less than 11.',
+    learn: 'Picture it: start at 11 and add $-4$, which means go down 4. You land at 7, below 11. A part less than 0 makes the whole smaller.',
+    teach: '$11 + (-4) = 7$, less than 11.',
     ask: 'Why is the "whole" 7 smaller than its "part" 11?',
-    answer: 'The other part, −4, is negative, so adding it makes the sum smaller.',
+    answer: 'The other part, $-4$, is negative, so adding it makes the sum smaller.',
   }, async (ctx) => {
     ctx.say();
     if (S.opts) await ctx.play(S.opts.hide());
@@ -1107,47 +1167,51 @@
 
   // ================================================================== 35. resolve: back at the bar
   beat('resolve', {
-    learn: 'Back at the bar, the little man moves to the end. Now each man is taller than the next, a chain of >, so the first is taller than all.',
-    teach: 'Back to the bar: a chain of >.',
+    learn: 'Back at the bar, the little man moves to the end. Each man is taller than the next; by the transitive property the first beats them all.',
+    teach: 'Back to the bar: tallest to shortest.',
     ask: 'Why is the first man taller than the last?',
     answer: 'Each man is taller than the next; by the transitive property, applied again and again, the first is taller than every man after him.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    camNow(ctx, barSpec(ctx, {}, { y1: 8.6 }));
+    // on a phone the camera frames the five men alone, so the picture uses more of the stage; the bartender and the glass
+    // stay out of shot (the counter runs off both edges)
+    const n = ctx.narrow;
+    camNow(ctx, barSpec(ctx, {}, n ? { x0: -5.8, x1: 5.8, y1: 9.1 } : { y1: 8.6 }));
     const { scene, men } = buildBar(ctx);
-    await ctx.play(AnimGroup([FIG.drawBar(scene), drawMen(men, 0.7)]));
+    const drawn = n ? AnimGroup([Create(scene.floor, { runTime: 1 }), LaggedStart(scene.counter.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.2 })]) : FIG.drawBar(scene);
+    await ctx.play(AnimGroup([drawn, drawMen(men, 0.7)]));
     // the little man walks to the right end; the two men on his right each step one place left
     const xs = ORD.xs(ctx.narrow), slots = ORD.fixedSlots(ORD.HEIGHTS);
     await ctx.play(AnimGroup(slots.map((who, place) => FIG.tweenSt(men[who].st, { x: xs[place] }, { runTime: 2.2 }))));
     const order = slots.map((who) => men[who]);
-    const ui = ctx.uiScale, y = 7.15;
-    const gts = order.slice(0, -1).map((p, i) => new Label('>', { at: [(p.st.x + order[i + 1].st.x) / 2, y], size: ctx.narrow ? 17 : 22, z: 20 }));
+    // the row of ">" signs sits well clear of the heads, and the long ">" above it
+    const y = n ? 7.5 : 7.15;
+    const gts = order.slice(0, -1).map((p, i) => new Label('>', { at: [(p.st.x + order[i + 1].st.x) / 2, y], size: n ? 17 : 22, z: 20 }));
     S.gts = gts;
     await ctx.play(LaggedStart(gts.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.6 }));
     // one long ">" over the whole row: wide at the first man, its point at the last
-    const x0 = xs[0], x1 = xs[4], yc = 8.0, hgt = 0.45;
+    const x0 = xs[0], x1 = xs[4], yc = n ? 8.5 : 8.0, hgt = 0.45;
     const big = new PathMob([[x0, yc + hgt], [x1, yc], [x0, yc - hgt]], { stroke: K.text, width: 2.4, z: 20, join: 'miter' });
     S.big = big;
     await ctx.play(Create(big, { runTime: 1.2 }));
-    void ui;
   });
 
   // ================================================================== 36. takeaway
   const KEEP = [
-    'Three possibilities: exactly one of a < b, a = b, a > b is true.',
-    'Transitive: if a > b and b > c, then a > c.',
+    'Three possibilities: exactly one of $a < b$, $a = b$, $a > b$ is true.',
+    'Transitive: if $a > b$ and $b > c$, then $a > c$.',
     'Substitution: an equal number can take another’s place.',
-    'Adding or subtracting the same number keeps the order.',
+    'Adding or subtracting the same number keeps the order, and so does adding the bigger number to the bigger side.',
     'Multiplying or dividing by a positive number keeps the order; a negative one flips it.',
-    'Whole greater than its part: if c = a + b and b > 0, then c > a.',
-    'All of these work with < too, read from the other end.',
+    'Whole greater than its part: if $c = a + b$ and $b > 0$, then $c > a$.',
+    'Transitive, addition and subtraction work with $<$ too, read right to left.',
   ];
   beat('takeaway', {
-    learn: 'Keep these rules: each says what you may do to an inequality and still be sure it holds. Watch the one trap: a negative multiplier.',
+    learn: 'Keep these rules: each is a safe step with an inequality. Two traps: a negative multiplier, and a part below 0.',
     teach: 'What to keep from this lesson.',
     ask: 'List the properties of inequality from this lesson.',
-    answer: 'Three possibilities; transitive; substitution; addition and subtraction; multiplication and division by a positive number; whole greater than its part; all of them with < as well.',
+    answer: 'Three possibilities; transitive; substitution; addition and subtraction; multiplication and division by a positive number; whole greater than its part (the other part must be above 0); transitive, addition and subtraction with $<$ as well.',
   }, async (ctx) => {
     await wipe(ctx, 0.8);
     ctx.say();
@@ -1156,12 +1220,11 @@
     const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
     const numW = (n ? 24 : 34) * ui;
     const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
-    // the list shrinks until it fits the stage
-    // a relation such as a < b never breaks across two lines
-    const keep = KEEP.map((s) => s.replace(/ ([<>=+]) /g, '\u00a0$1\u00a0'));
+    // the list shrinks until it fits the stage; each line is words with $math$ in it, and the math never breaks
+    const keep = KEEP;
     let size = n ? 15 : 18, hs, gap, total;
     for (;;) {
-      hs = keep.map((s) => W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25);
+      hs = keep.map((s) => richMeasure(s, size * ui, width - numW).h || size * ui * 1.25);
       gap = (n ? 8 : 10) * ui;
       total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
       if (total <= availH || size <= 12) break;
@@ -1171,7 +1234,7 @@
     const rows = keep.map((s, k) => {
       const r = [
         T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 1, color: K.muted }),
-        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 }),
+        Rich(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 }),
       ];
       y += hs[k] + gap;
       return r;
