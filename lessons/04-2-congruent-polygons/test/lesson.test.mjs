@@ -56,7 +56,7 @@ async function tapParts(page, ids) { for (const id of ids) { await page.locator(
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 36);
+  assert.equal(beats.length, 37);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -194,7 +194,7 @@ test('the explores: a drag of under 10° is not a try; Continue unlocks after th
       assert.match(await shown(page), new RegExp(`Tries: ${want[k]} of 3`), `${id} drag ${k}`);
       assert.equal(await nextLocked(page), k < 3, `${id} lock after drag ${k}`);
     }
-    assert.match(await text(page, '#caption'), id === 'sas-hinge' ? /the angle between them decides/ : /angles at the two ends of the side decide/);
+    assert.match(await text(page, '#caption'), id === 'sas-hinge' ? /as the angle opens, the third side changes length/ : /C slides along the ray from A/);
   }
   assert.deepEqual(errors, []);
   await ctx.close();

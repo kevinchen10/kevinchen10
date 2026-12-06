@@ -1,4 +1,4 @@
-// "Congruent Polygons": the opening quote, then 35 beats, written for someone meeting the topic for the first time: every
+// "Congruent Polygons": the opening quote, then 36 beats, written for someone meeting the topic for the first time: every
 // object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (tiling) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -258,11 +258,14 @@
       S.links.push(...dots);
       await ctx.play(AnimGroup([Write(S.lab1[k], { runTime: 0.5 }), FadeIn(dots[0], { runTime: 0.4 })]));
       await ctx.play(AnimGroup([Create(link, { runTime: 0.8 }), FadeIn(dots[1], { runTime: 0.4 }), Write(S.lab2[k], { runTime: 0.5 })]));
+      // the straight links would cross each other and run through other corners: each fades before the next is drawn
+      await ctx.wait(0.4);
+      await ctx.play(FadeOut(link, { runTime: 0.4 }));
     }
   });
 
   beat('corr-name', {
-    learn: 'Pairing each vertex with the vertex it lands on is called a *correspondence*. We write A ↔ A′ and say “A corresponds to A′”.',
+    learn: 'Pairing each vertex with the one it lands on is a *correspondence*. Between vertices, ↔ reads “corresponds to”: A ↔ A′.',
     teach: 'Read A ↔ A′: A corresponds to A′',
     ask: 'What does A ↔ A′ mean?',
     answer: 'A corresponds to A′: when the tracing is moved, vertex A lands on vertex A′.',
@@ -286,9 +289,13 @@
     ctx.say();
     await fadeAway(ctx, S.links, 0.5);
     S.links = null;
+    for (const f of [S.t1, S.t2]) f.side(LONG).set({ width: 4 * ctx.uiScale });
+    await ctx.play(AnimGroup([S.t1.color(LONG, K.gold), S.t2.color(LONG, K.gold)]));
     await ctx.play(AnimGroup([S.t1.mark(LONG, { n: 1, color: K.gold }), S.t2.mark(LONG, { n: 1, color: K.gold })]));
     await ctx.play(AnimGroup([S.t1.glow(LONG), S.t2.glow(LONG)]));
-    await ctx.play(AnimGroup([S.t1.mark('0', { n: 1, kind: 'arc', color: K.teal }), S.t2.mark('0', { n: 1, kind: 'arc', color: K.teal })]));
+    // a small arc (CH4.arcs), so it stays inside the angle instead of crossing the short sides next to it
+    S.cornerArcs = [S.t1, S.t2].map((f) => CH4.arcs(ctx.scene, () => f.p('0'), () => f.p('49'), () => f.p('1'), 1, { color: K.teal, rpx: 14, width: 2.5 }));
+    await ctx.play(AnimGroup(S.cornerArcs.map((a) => a.show())));
   });
 
   beat('congruent-def', {
@@ -310,7 +317,7 @@
   // ================================================================== two triangles that only fit turned over
   const PAIR = (ctx) => (ctx.narrow ? TILE.pairNarrow() : { abc: TILE.ABC, fed: TILE.FED });
   const PAIR_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -2.2, x1: 2.6, y0: -5.1, y1: 5.4, lp: 26, rp: 26, tp: 26, bp: 26, ins }
+    ? { x0: -2.2, x1: 2.6, y0: -5.1, y1: 5.4, lp: 26, rp: 56, tp: 26, bp: 26, ins }
     : { x0: -6.1, x1: 6.4, y0: -2.1, y1: 2.5, lp: 26, rp: 26, tp: 26, bp: 26, ins });
   const TRY_SPEC = (ctx, ins) => (ctx.narrow
     ? { x0: -3.7, x1: 5.3, y0: -7.8, y1: 5.4, lp: 26, rp: 26, tp: 26, bp: 26, ins }
@@ -333,7 +340,7 @@
   });
 
   beat('slide-fails', {
-    learn: 'Slide the tracing and turn it as we like: two corners can fit, but the third always lands far off. Sliding and turning never fit.',
+    learn: 'However we slide and turn the tracing, two corners can fit but the third lands far off. It never fits.',
     teach: 'Watch the tracing miss three times',
     ask: 'Why does the tracing never fit when it only slides and turns?',
     answer: 'Whenever two corners land on their partners, the third lands on the wrong side of that side: △DEF is a mirror image of △ABC.',
@@ -410,9 +417,12 @@
   });
 
   // a curved arrow from p to q, stopping short of both ends
-  function curveArrow(ctx, p, q, bend = 0.25) {
+  // `ctrl` (optional) is the curve's control point itself, for a route that must go round labels
+  function curveArrow(ctx, p, q, bend = 0.25, stop = 14, stopEnd = stop, ctrl = null) {
     const k = ctx.uiScale / ctx.scene.cam.s, d = sub(q, p), L = Math.hypot(d[0], d[1]), u = mul(d, 1 / L), n = [-u[1], u[0]];
-    const a = add(p, mul(u, 14 * k)), b = sub(q, mul(u, 14 * k)), c = add(mul(add(a, b), 0.5), mul(n, bend * L));
+    let a, b, c;
+    if (ctrl) { c = ctrl; a = add(p, mul(unit(sub(c, p)), stop * k)); b = sub(q, mul(unit(sub(q, c)), stopEnd * k)); }
+    else { a = add(p, mul(u, stop * k)); b = sub(q, mul(u, stopEnd * k)); c = add(mul(add(a, b), 0.5), mul(n, bend * L)); }
     const pts = [];
     for (let i = 0; i <= 24; i++) { const t = i / 24, s = 1 - t; pts.push([s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]]); }
     const line = new PathMob(pts, { stroke: K.text, width: 1.8 * ctx.uiScale, z: 20 });
@@ -432,10 +442,18 @@
     await ctx.play(AnimGroup([FadeOut(live(S.confess, S.trace.mobs), { runTime: 0.6 }), cam(ctx, PAIR_SPEC(ctx, topIns(ctx, plan.height)), { runTime: 0.8 })]));
     S.confess = null;
     S.arrows = [];
+    // on a phone the triangles are stacked and D's label sits in the gap between them: one arrow at a time there, each
+    // routed by its own control point: A→F along under AB and round the right of D's label, B→E round its left, and
+    // C→D down inside △ABC, then into D from the left
+    const nCtrl = { A: () => [S.fed.p('F')[0] + 1.28, S.abc.p('A')[1] - 0.4], B: () => [S.fed.p('E')[0] - 0.76, S.abc.p('B')[1] - 0.4], C: () => [S.abc.p('C')[0] - 0.1, S.fed.p('D')[1] - 0.1] };
+    let prev = null;
     for (const [v, w] of [['A', 'F'], ['B', 'E'], ['C', 'D']]) {
-      const ar = curveArrow(ctx, S.abc.p(v), S.fed.p(w), ctx.narrow ? -0.18 : 0.18);
+      const ar = ctx.narrow ? curveArrow(ctx, S.abc.p(v), S.fed.p(w), 0, 22, v === 'C' ? 20 : 26, nCtrl[v]()) : curveArrow(ctx, S.abc.p(v), S.fed.p(w), 0.18);
       S.arrows.push(...ar.mobs);
-      await ctx.play(AnimGroup([ar.anim, Indicate(S.abc.label(v), { scale: 1.3 }), Succession([E.Wait(0.6), Indicate(S.fed.label(w), { scale: 1.3 })])]));
+      const anims = [ar.anim, Indicate(S.abc.label(v), { scale: 1.3 }), Succession([E.Wait(0.6), Indicate(S.fed.label(w), { scale: 1.3 })])];
+      if (ctx.narrow && prev) anims.push(FadeOut(prev, { runTime: 0.4 }));
+      await ctx.play(AnimGroup(anims));
+      prev = ar.mobs;
     }
     await ctx.play(Write(S.top[0], { runTime: 1 }));
   });
@@ -489,7 +507,7 @@
   }
 
   beat('six-eq', {
-    learn: '△ABC ≅ △FED packs six equations, three for sides and three for angles, each read from matching places in the letters.',
+    learn: '△ABC ≅ △FED stands for six equations, three for sides and three for angles, each read from matching places in the letters.',
     teach: 'Watch the six equations appear',
     ask: 'Write the six equations that △ABC ≅ △FED stands for.',
     answer: 'AB = FE, BC = ED, CA = DF, ∡A = ∡F, ∡B = ∡E, ∡C = ∡D.',
@@ -526,7 +544,7 @@
 
   const SAY_ORDER = {
     no: 'Right: that would pair A with D and claim ∡A = ∡D. But A landed on F, and ∡A ≠ ∡D here: one arc against three.',
-    yes: 'That would pair A with D and claim ∡A = ∡D. A landed on F, not D, and ∡A ≠ ∡D. The letter order must match.',
+    yes: 'That would pair A with D and claim ∡A = ∡D. A landed on F, not D, and ∡A ≠ ∡D (one arc against three). The letter order must match.',
   };
   beat('order-guess', {
     learn: 'Same two triangles. Is it also correct to write △ABC ≅ △DEF? Tap Yes or No below, then the › arrow.',
@@ -613,7 +631,7 @@
   const triesRow = (ctx, n) => T(`Tries: ${n} of 3`, [centerX(ctx), topY(ctx) + lineH(ctx) / 2], { size: ctx.narrow ? 16 : 19 });
 
   beat('sas-hinge', {
-    learn: 'Two sides, 3 and 4 long, joined at A like a hinge. Drag the white dot at the pink side\'s end and watch the dashed third side.',
+    learn: 'Sides 3 and 4, hinged at A. Drag the white dot at the pink side\'s end to three different spots and watch the dashed third side.',
     teach: 'Drag the white dot at the pink side\'s end',
     ask: 'Keep the two sides 3 and 4 long and open the angle between them. What happens to the third side?',
     answer: 'It changes length as the angle changes: the same two sides give different triangles, so the angle between them matters.',
@@ -637,7 +655,7 @@
         counter.setContent(`Tries: ${tries.length} of 3`);
         ctx.scene.requestRender();
         try {
-          if (tries.length >= 3) ctx.say('Same two sides, yet different triangles: the angle between them decides how long the third side is.', 'Three tries done. Continue.');
+          if (tries.length >= 3) ctx.say('Same two sides, yet different triangles: as the angle opens, the third side changes length.', 'Three tries done. Continue.');
         } catch (e) { /* the beat changed */ }
         ctx.poke();
       } }));
@@ -657,12 +675,12 @@
   const SAY_SAS = {
     one: 'Yes: with the angle locked, the pink side\'s end has only one place to be, so the third side has one length.',
     two: 'The locked angle fixes the pink side\'s direction, so its end can\'t jump to a second spot. Just one triangle fits.',
-    many: 'The many came from moving the angle. Once it\'s locked, the pink end has exactly one place, so just one triangle fits.',
+    many: 'Many triangles came from moving the angle. Once it\'s locked, the pink end has one place, so just one triangle fits.',
   };
   const HOWMANY = [{ id: 'one', text: 'Exactly one size and shape' }, { id: 'two', text: 'Two different ones' }, { id: 'many', text: 'Many different ones' }];
   beat('sas-guess', {
-    learn: 'Now lock the angle between them at 60°. Two sides and the angle between them: how many different triangles fit?',
-    teach: 'Tap a box, then the › arrow',
+    learn: 'Lock the angle between them at 60°. How many different triangles can be made with these parts? Tap a box below, then the › arrow.',
+    teach: 'Tap a box below, then the › arrow',
     ask: 'With sides 3 and 4 and the angle between them locked at 60°, how many different triangles are there?',
     answer: 'Exactly one: the angle fixes the direction of the side of 4, so its end, and with it the third side, has only one place.',
   }, async (ctx) => {
@@ -715,10 +733,10 @@
     return { nm: nm.mob, st: st.mob, figs, marks: (f) => marks(ctx, f) };
   }
   beat('sas-post', {
-    learn: 'We accept this without proof, as a *postulate*, a rule we agree to start from: the S.A.S. Postulate, for side-angle-side.',
+    learn: 'The hinge convinces us, so we accept this without proof, as a *postulate*, a rule we agree to start from: the S.A.S. Postulate.',
     teach: 'Read the S.A.S. Postulate',
-    ask: 'State the S.A.S. Postulate. What do the letters stand for?',
-    answer: 'If two sides and the included angle of one triangle are equal to two sides and the included angle of another triangle, the triangles are congruent. S.A.S. means side-angle-side: the angle lies between the two sides.',
+    ask: 'State the S.A.S. Postulate.',
+    answer: 'If two sides and the included angle of one triangle are equal to two sides and the included angle of another triangle, the triangles are congruent.',
   }, async (ctx) => {
     await wipe(ctx);
     S.copies = S.sasTrace = null;
@@ -727,6 +745,18 @@
     await ctx.play(Write(P.nm, { runTime: 0.8 }));
     await ctx.play(Write(P.st, { runTime: 2.4 }));
     await ctx.play(LaggedStart(P.figs.map((f) => Succession([f.show({ runTime: 0.7 }), AnimGroup(P.marks(f))])), { lagRatio: 0.5 }));
+  });
+
+  beat('sas-included', {
+    learn: 'S.A.S. means side-angle-side. As in the Triangles lesson, the *included* angle is the one between the two sides: our hinge angle.',
+    teach: 'Point to the included angle',
+    ask: 'What do the letters S.A.S. stand for, and which angle is the included angle?',
+    answer: 'Side-angle-side. The included angle is the angle between the two sides, formed where they meet, like the angle of the hinge.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.post;
+    await ctx.play(AnimGroup(P.figs.flatMap((f) => [f.glow('AB'), f.glow('CA')])));
+    await ctx.play(LG.highlight(P.st, 'included angle', { color: K.teal }));
   });
 
   // ================================================================== a side and the angles at its ends
@@ -757,7 +787,7 @@
   }
 
   beat('asa-explore', {
-    learn: 'Now a side and the angles at both of its ends. Drag the white dot on the lavender ray from B: C sits where the two rays cross.',
+    learn: 'A side and the angles at its two ends; C is where the rays cross. Drag the white dot on the ray from B to three different spots.',
     teach: 'Drag the white dot on the ray from B',
     ask: 'Keep side AB and the 40° angle at A, and turn the ray from B. What happens to C?',
     answer: 'C slides along the ray from A: each angle at B gives a different crossing point, so the angles at the ends of AB decide the triangle.',
@@ -782,7 +812,7 @@
         counter.setContent(`Tries: ${tries.length} of 3`);
         ctx.scene.requestRender();
         try {
-          if (tries.length >= 3) ctx.say('Change ∠B and C moves: the angles at the two ends of the side decide where the rays meet.', 'Three tries done. Continue.');
+          if (tries.length >= 3) ctx.say('Turn the ray from B and C slides along the ray from A to a new spot.', 'Three tries done. Continue.');
         } catch (e) { /* the beat changed */ }
         ctx.poke();
       } }));
@@ -804,8 +834,8 @@
     many: 'Each locked angle fixes a ray, and the rays from A and B cross at just one point. So the triangle has one size and shape.',
   };
   beat('asa-guess', {
-    learn: 'Lock ∠B at 60° too. A side and the angles at both of its ends: how many different triangles fit?',
-    teach: 'Tap a box, then the › arrow',
+    learn: 'Lock ∠B at 60° too. With AB and both end angles fixed, how many different triangles can be made? Tap a box below, then the › arrow.',
+    teach: 'Tap a box below, then the › arrow',
     ask: 'With AB fixed, ∡A = 40° and ∡B = 60°, how many different triangles are there?',
     answer: 'Exactly one: each angle fixes the direction of a ray, and the two rays cross at only one point, C.',
   }, async (ctx) => {
@@ -862,16 +892,16 @@
   });
 
   // ================================================================== using the postulates
-  const CAS_N = () => ({ cas: TILE.shiftT(TILE.CAS, [4.5, 2.4]), hew: TILE.shiftT(TILE.HEW, [-4.5, -2.6]) });
+  const CAS_N = () => ({ cas: TILE.shiftT(TILE.CAS, [4.5, 3.2]), hew: TILE.shiftT(TILE.HEW, [-4.5, -3.4]) });
   const NAME_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -2.2, x1: 2.2, y0: -4.2, y1: 4.4, lp: 26, rp: 26, tp: 26, bp: 26, ins }
+    ? { x0: -2.2, x1: 2.2, y0: -5.0, y1: 5.2, lp: 26, rp: 26, tp: 26, bp: 26, ins }
     : { x0: -6.5, x1: 6.5, y0: -1.5, y1: 1.9, lp: 26, rp: 26, tp: 26, bp: 26, ins });
   const SAY_NAME = {
     asa: 'Yes: the equal sides AS and EW lie between the pairs of equal angles. Angle, side, angle: A.S.A.',
     sas: 'S.A.S. needs two pairs of sides. Only one pair is marked, and it lies between two pairs of equal angles: A.S.A.',
   };
   beat('name-guess', {
-    learn: 'In △CAS and △HEW, ∡S = ∡W, ∡A = ∡E and AS = EW, as marked. Which postulate makes them congruent? Tap a box below.',
+    learn: 'In △CAS and △HEW, ∡S = ∡W, ∡A = ∡E and AS = EW. Which postulate shows they are congruent? Tap a box, then the › arrow.',
     teach: 'Tap S.A.S. or A.S.A., then the › arrow',
     ask: 'Given ∡S = ∡W, ∡A = ∡E and AS = EW, which postulate shows △CAS ≅ △HEW?',
     answer: 'A.S.A.: the equal sides AS and EW are included between the two pairs of equal angles.',
@@ -896,12 +926,12 @@
   const KITE_SPEC = (ctx, ins) => ({ x0: -2.5, x1: 2.5, y0: -2, y1: 2.5, lp: 30, rp: 30, tp: 30, bp: 30, ins });
   const SAY_YT = {
     sas: 'Yes. PI = PE, ∡IPN = ∡EPN, and side PN belongs to both triangles. Two sides and the angle between them: S.A.S.',
-    asa: 'Only one pair of angles is known to be equal. With two pairs of sides around it, the reason is S.A.S.',
+    asa: 'Only one pair of angles is known equal, so A.S.A. can\'t apply. The next step finds a second pair of sides, which makes it S.A.S.',
     cant: 'Only two pairs are marked, but a third pair is hiding in the figure. The next step shows where.',
   };
   beat('your-turn', {
-    learn: 'Your turn. PI = PE, and $\\overline{PN}$ bisects ∠IPE (cuts it into two equal angles). Are △PIN and △PEN congruent?',
-    teach: 'Tap a box, then the › arrow',
+    learn: 'Your turn. PI = PE, and $\\overline{PN}$ bisects ∠IPE (halves it). Are △PIN and △PEN congruent? Tap a box below, then the › arrow.',
+    teach: 'Tap a box below, then the › arrow',
     ask: 'PI = PE and $\\overline{PN}$ bisects ∠IPE. Are △PIN and △PEN congruent? Why?',
     answer: 'Yes, by S.A.S.: PI = PE, ∡IPN = ∡EPN (PN bisects the angle), and PN = PN because the side is shared.',
   }, async (ctx) => {
@@ -914,7 +944,10 @@
     const a = (S.pin = tri(ctx, { P: k.P, I: k.I, N: k.N })), b = (S.pen = tri(ctx, { P: k.P, E: k.E, N: k.N }, { omit: ['NP'], labels: { P: '', N: '', E: 'E' } }));
     await ctx.play(LaggedStart([a.show(), b.show()], { lagRatio: 0.5 }));
     await ctx.play(AnimGroup([a.mark('PI', { n: 1, color: K.gold }), b.mark('PE', { n: 1, color: K.gold })]));
-    await ctx.play(AnimGroup([a.mark('P', { n: 1, kind: 'arc', color: K.teal }), b.mark('P', { n: 1, kind: 'arc', color: K.teal })]));
+    // the two halves of ∠IPE, each trimmed 6° on the PN side so they show as two separate equal arcs, not one
+    const nearPN = (deg) => () => add(k.P, rotV(sub(k.N, k.P), deg));
+    S.ytArcs = [CH4.arcs(ctx.scene, () => k.P, () => k.I, nearPN(-6), 1, { color: K.teal, width: 2.5 }), CH4.arcs(ctx.scene, () => k.P, nearPN(6), () => k.E, 1, { color: K.teal, width: 2.5 })];
+    await ctx.play(AnimGroup(S.ytArcs.map((m) => m.show())));
     await ctx.play(w.show());
     const g = (S.ytPick = await ctx.ask(w, { default: 'sas' }));
     ctx.say(SAY_YT[g], 'Yes, by S.A.S.');
@@ -922,12 +955,12 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Note the shared side: PN = PN, since anything equals itself. With PI = PE and the equal angles between, that\'s S.A.S.',
+    learn: 'The shared side: PN = PN by the reflexive property (anything equals itself). With PI = PE and the equal angles between, that\'s S.A.S.',
     teach: 'Watch the shared side PN',
     ask: 'Where is the third pair of equal parts in △PIN and △PEN?',
     answer: 'Side PN belongs to both triangles, and PN = PN (the reflexive property). It is easy to overlook because it is drawn only once.',
   }, async (ctx) => {
-    if (S.ytPick === 'cant') ctx.say('The third pair hides in plain sight: $\\overline{PN}$ is a side of both triangles, and PN = PN. With it, S.A.S. applies.', 'Watch the shared side PN');
+    if (S.ytPick === 'cant') ctx.say('The third pair hides in plain sight: $\\overline{PN}$ is a side of both triangles, and PN = PN, since anything equals itself. So S.A.S. applies.', 'Watch the shared side PN');
     else ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, KITE_SPEC(ctx), { runTime: 0.8 })]));
     S.opts = null;
@@ -948,7 +981,7 @@
     learn: SAY_RESOLVE.right,
     teach: 'Watch the tracing test each tile',
     ask: 'Which tile was the odd one, and how does the tracing show it?',
-    answer: 'The tile at the lower right: the tracing of the middle tile fits the other six by sliding and turning, but it fits this one only after being turned over.',
+    answer: 'The tile at the lower right: the tracing of the middle tile fits the five other outer tiles by sliding and turning, but it fits this one only after being turned over.',
   }, async (ctx) => {
     await wipe(ctx);
     S.pin = S.pen = S.pnEq = null;
