@@ -374,10 +374,14 @@ Pure helpers (also `require('./ch4.js')` in Node):
 - `CH4.corr('ABC', 'FED')` → `{ A: 'F', B: 'E', C: 'D' }` (throws on different lengths or a repeated letter); `CH4.match('ABC', 'FED', 'CAB')` → `'DFE'`.
 - `CH4.isometry(from, to)` → `{ mirror, angle, shift, map(p) }`; `map(p) = R(angle)·M·p + shift` with M the flip y → −y when `mirror`. Throws when not congruent (1e-6 of the size).
 - `CH4.fourBar(p1, p2, l2, l3, l4, theta, prev)` → `{ p3, p4 }` | `null`. The frame p1-p2-p3-p4 runs counterclockwise (p3 is turned clockwise from p2→p1 by
-  the interior angle `theta`); of the two closings it returns the one nearer `prev.p4` (without `prev`, the convex one).
+  the interior angle `theta`); of the two closings it returns `circleX(p1, l4, p3, l3)[prev.branch]` when `prev.branch` is 0 or 1, else the one
+  nearer `prev.p4` (without `prev`, the convex one).
 
 `CH4.poly(scene, verts, opts)` → fig. `verts` `{ A: [x, y], ... }` in drawing order, or an array (names `'0'`, `'1'`, ...); 3 to 50 vertices.
-- opts `{ color '#ffffff', width 2, fill null, fillOpacity 0.12, dash null | [a, b] px, labels true | false | { A: "A'" }, labelGap 16, labelSize 20, labelColor, dots false, z 10 }`.
+- opts `{ color '#ffffff', width 2, fill null, fillOpacity 0.12, dash null | [a, b] px, labels true | false | { A: "A'" }, labelGap 16, labelSize 20, labelColor, dots false, omit [], z 10 }`.
+  `omit: ['AB']`: those sides never go on stage (`show()` skips them, they are not in `mobs`), but their geometry stays for labels, regions and keys.
+  Two figures that share a side (△ABC and △ABD on AB, a reflexive side): draw a shared side in one figure only, and pick, mark or color it through
+  the figure that draws it (`CH4.pick` throws on an omitted side). Otherwise both copies sit at the same z and the later one hides the other's color.
   A label sits outside the figure on its vertex's bisector (outside a reflex corner too) and follows the figure.
 - Keys: a side is two names in either order (`'AB'`, `'BA'`, also the closing side `'CA'`/`'AC'`); an angle is one vertex (`'B'`, between its neighbors)
   or three names with the vertex in the middle (`'CAB'`). `'B'`, `'ABC'` and `'CBA'` are one angle. Arrays of names work too.
@@ -401,11 +405,14 @@ returning points) → `{ show(), hide() Anims, setEnds(...) (instant), color(c) 
 
 `CH4.pick(scene, items, { need 1, max need, markWrong false })` → guess widget for `ctx.ask(w, { default })`.
 - items `[{ id, fig, part, label? }]` (a side or angle key of a `CH4.poly`) or `[{ id, mob, hit?, label? }]` (any mob, optional hit mob).
-- Hit areas (transparent, on top): a side is a 28 px band trimmed 18 px at each end; an angle a 44 px wedge between its sides (side bands sit above wedges).
-  DOM: role button, `aria-label` ("side B C", "angle B"), `aria-pressed`, `data-part="<id>"`; Enter or Space toggles; a dashed ring shows keyboard focus.
+- Hit areas (transparent, on top): a side is a 28 px band trimmed 18 px at each end; an angle a wedge between its sides, 44 px or less than half the
+  shorter adjacent side (0.48 of it), so neighboring wedges never overlap on a small figure (side bands sit above wedges).
+  DOM: role button, `aria-label` ("side B C", "angle B"), `aria-pressed`, `data-part="<id>"`; Enter or Space toggles; a dashed ring shows keyboard
+  focus only (`:focus-visible`), not after a mouse or touch tap.
 - A tap toggles a part between its own color and yellow (3.5 px). An angle arc that was not on stage appears while picked. need 1: a new tap moves the pick,
   a second tap on the pick takes it back. need > 1: a tap beyond `max` drops the oldest. `draft` is the id (need 1) or the sorted ids once exactly `need` are picked.
-- `picked()` (pick order), `setDraft(v)`, `lock()`, `destroy()`, `pointOf(id)` (a side's middle; a point inside an angle clear of every side band: tap it in walkthroughs).
+- `picked()` (pick order), `setDraft(v)`, `lock()`, `destroy()`, `pointOf(id)` (a side's middle; a point inside an angle's wedge, on its bisector, clear of every
+  side band: tap it in walkthroughs).
 - `reveal(right)` Anim (`right` an id or ids): truth-blue overlays (4 px on a side, 3 px arc on an angle); on a picked part the overlay sits just outside the yellow
   pick (7 px out from a side, 8 px out from the arc) so both show; a ✓ beside each picked right part; a ✗ beside each picked wrong part only with `markWrong`.
   `judge()` → 'right' when the picked set equals the right set, else 'wrong' (undefined before `reveal`).
@@ -427,8 +434,10 @@ point → pencil), metal point at `at`, pencil at `at + r·(cos, sin)(heading)`;
 `CH4.frame(scene, { pts, pins, drag, colors, joint 'dot', width 3, range, label })` → explore widget (jointed straws; `draft` stays undefined).
 - 3 points, 2 pins: rigid; the handle follows the pointer at most 0.15 units, then springs back (0.3 s, three shakes). The driving angle cannot change.
 - 3 points, 1 pin: the triangle turns about the pin after the pointer; the driving angle is the heading pin → handle.
-- 4 points, 2 adjacent pins: a four-bar linkage (`CH4.fourBar`); the driving angle is the interior angle at the handle's pinned neighbor, moved in ≤ 2° steps so the
-  frame stays on one branch; where it can't close it stops at the nearest angle that does. Drags clamp to `range` (default [15, 165]); `setAngle`/`bendTo` don't.
+- 4 points, 2 adjacent pins: a four-bar linkage (`CH4.fourBar`); the driving angle is the interior angle at the handle's pinned neighbor. The closing (which side
+  of the line from the far pin to the handle the free corner lies on) is locked when the frame is made, so the frame never crosses, even when it is driven past
+  the angle where it stops and back; where it can't close it stops at the nearest angle that does. Drags clamp to `range` (default [15, 165]); `setAngle`/`bendTo` don't.
+- Only the invisible hit dot is on stage when the frame is made; `show()` draws the sides, pins, joints and handle.
 - Pins are gray dots on small gray stands; the handle is a white dot (26 px hit, role slider, `aria-valuenow` = driving angle, `data-pin="<i>"`); ← → change the
   driving angle by 2° (on a rigid frame a key nudges it and it springs back).
 - `on(fn)` (`{ pts, angles }` on every move), `onRelease(fn)` (`{ moved }`: world distance from the handle's spot at the press to where the pointer let go, before any

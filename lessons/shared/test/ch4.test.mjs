@@ -96,10 +96,15 @@ test('fourBar: closes with the given lengths, follows one branch, null when it c
   // the other branch is chosen when prev sits near it
   const sq = CH4.fourBar([0, 0], [1, 0], 1, 1, 1, 90);
   nearPt(sq.p3, [1, 1], 1e-9); nearPt(sq.p4, [0, 1], 1e-9);
+  // prev.branch picks a closing by its index in circleX(p1, l4, p3, l3), whatever prev.p4 says
+  for (const b of [0, 1]) {
+    const r = CH4.fourBar(P, U, 3, 3.5, 2.5, 100, { branch: b, p4: b ? s.p4 : [100, 100] });
+    nearPt(r.p4, CH4.circleX(P, 2.5, r.p3, 3.5)[b], 1e-12, `branch ${b}`);
+  }
 });
 
 // ------------------------------------------------------------ the fixture in a browser
-const BEAT = { poly: 0, pick1: 1, pick2: 2, tools: 3, frames: 4, bend: 5, proof: 6, end: 7 };
+const BEAT = { poly: 0, pick1: 1, pick2: 2, tools: 3, frames: 4, bend: 5, proof: 6, febPick: 7, ex1Pick: 8, end: 9 };
 let browser, fixtureUrl;
 before(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ch4-fixture-'));
@@ -196,6 +201,9 @@ for (const vp of ['laptop125', 'phone360']) {
     await tapPart('BC');
     assert.equal(await ev(h, () => __t.pick1.w.draft), 'BC');
     assert.equal(await ev(h, () => __t.pick1.f.side('BC').style.stroke), '#ffff00');
+    const ringOf = (id) => ev(h, (i) => document.querySelector(`[data-part="${i}"]`).getAttribute('stroke-opacity'), id);
+    await settle(h);
+    assert.equal(await ringOf('BC'), '0', 'no dashed ring after a tap');
     assert.equal(await ev(h, () => document.querySelector('[data-part="BC"]').getAttribute('aria-pressed')), 'true');
     for (const id of ['A', 'B', 'C', 'AB', 'CA']) {
       await tapPart(id);
@@ -209,11 +217,17 @@ for (const vp of ['laptop125', 'phone360']) {
     assert.equal(await ev(h, () => __t.pick1.w.draft), undefined, 'a second tap takes the pick back');
     assert.equal(await ev(h, () => scene.has(__t.pick1.f.angle('A'))), false, 'an arc that was not shown leaves again');
     assert.equal(await h.locked(), true);
-    // keyboard: Enter on a part
+    // keyboard: Tab shows the dashed ring, Enter on a part
+    await h.page.focus('[data-part="AB"]');
+    await h.page.keyboard.press('Tab');
+    await settle(h);
+    const focused = await ev(h, () => document.activeElement.dataset.part);
+    assert.ok(focused, 'Tab moves to a part');
+    assert.equal(await ringOf(focused), '0.75', 'the ring shows keyboard focus');
     await h.page.focus('[data-part="BC"]');
     await h.page.keyboard.press('Enter');
     assert.equal(await ev(h, () => __t.pick1.w.draft), 'BC');
-    // hit areas: a 28 px band (x uiScale) and a 44 px wedge, each a button with a label
+    // hit areas: a 28 px band (x uiScale) and a wedge of 44 px or less than half the shorter side, each a button with a label
     const meta = await ev(h, () => [...document.querySelectorAll('[data-part]')].map((e) => [e.dataset.part, e.getAttribute('role'), e.getAttribute('tabindex'), e.getAttribute('aria-label')]));
     assert.deepEqual(meta.map((m) => m[0]).sort(), ['A', 'AB', 'B', 'BC', 'C', 'CA']);
     assert.ok(meta.every((m) => m[1] === 'button' && m[2] === '0'));
@@ -367,6 +381,21 @@ for (const vp of ['laptop125', 'phone360']) {
     // PUMA (4, 3, 3.5, 2.5) can't open to 125 degrees at U: it stops where M is 6 units from P (cos U = -11/24)
     const pumaMax = await ev(h, () => { const s0 = __t.bend.s0, f = CH4.frame(scene, { pts: [[-2, -1.5], [2, -1.5], s0.p3, s0.p4], pins: [0, 1], drag: 2 }); f.setAngle(125); const a = f.angle(); f.destroy(); return a; });
     near(pumaMax, Math.acos(-11 / 24) * 180 / Math.PI, 0.01, 'PUMA stops');
+    // past the stop and back: the frame stays on its closing (same pose as going straight there; it never crosses)
+    const br = await ev(h, () => {
+      const s0 = __t.bend.s0, mk = () => CH4.frame(scene, { pts: [[-2, -1.5], [2, -1.5], s0.p3, s0.p4], pins: [0, 1], drag: 2 });
+      const area = (q) => q.reduce((t, p, i) => t + p[0] * q[(i + 1) % 4][1] - q[(i + 1) % 4][0] * p[1], 0);
+      const a = mk(), start = area(a.pts());
+      a.setAngle(70); a.setAngle(125); const atStop = a.pts(); a.setAngle(70);
+      const back = a.pts(); a.destroy();
+      const b = mk(); b.setAngle(70); const fresh = b.pts(); b.destroy();
+      return { start, stop: area(atStop), back, fresh, backArea: area(back) };
+    });
+    for (let i = 0; i < 4; i++) nearPt(br.back[i], br.fresh[i], 1e-6, `vertex ${i} after the stop`);
+    assert.ok(Math.sign(br.backArea) === Math.sign(br.start) && Math.sign(br.stop) === Math.sign(br.start), `signed area keeps its sign (${br.start}, ${br.stop}, ${br.backArea})`);
+    // a new frame is not on stage until show() (only its invisible hit dot)
+    const staged = await ev(h, () => { const f = CH4.frame(scene, { pts: [[0, 0], [2, 0], [1, 1.5]], pins: [0, 1], drag: 2 }); const n = f.mobs.filter((m) => scene.has(m)).length; f.destroy(); return n; });
+    assert.equal(staged, 1, 'only the hit dot is on stage before show()');
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
   });
@@ -380,6 +409,34 @@ for (const vp of ['laptop125', 'phone360']) {
     assert.equal(await ev(h, () => __t.proof.pr.number('d')), 8);
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
+  });
+}
+
+for (const mode of ['learn', 'teach']) {
+  test(`pick on a phone: small angles each get their own tap, at pointOf and at the hit area's center (phone360, ${mode})`, async () => {
+    for (const [beat, key, ids] of [[BEAT.febPick, 'febPick', ['F', 'E', 'B']], [BEAT.ex1Pick, 'ex1Pick', ['CAB', 'DAB', 'C', 'D', 'ABC', 'ABD']]]) {
+      const h = await open('phone360', { mode, beat, state: 'asking' });
+      const s = await ev(h, () => scene.cam.s);
+      assert.ok(s <= 25, `framed small (${s} px per unit)`);
+      for (const id of ids) {
+        await ev(h, (k) => __t[k].w.setDraft(undefined), key);
+        await h.tapWorld(await ev(h, ([k, i]) => __t[k].w.pointOf(i), [key, id]));
+        assert.equal(await ev(h, (k) => __t[k].w.draft, key), id, `${key}: a tap at pointOf(${id})`);
+        await ev(h, (k) => __t[k].w.setDraft(undefined), key);
+        await h.tap(`[data-part="${id}"]`);
+        assert.equal(await ev(h, (k) => __t[k].w.draft, key), id, `${key}: a tap at the center of [data-part="${id}"]`);
+      }
+      if (key === 'ex1Pick') {
+        // the shared side is drawn once: abd omits AB, and its AB cannot be picked
+        assert.equal(await ev(h, () => scene.has(__t.ex1Pick.abc.side('AB'))), true);
+        assert.equal(await ev(h, () => scene.has(__t.ex1Pick.abd.side('AB'))), false, 'an omitted side stays off stage');
+        assert.equal(await ev(h, () => __t.ex1Pick.abd.mobs.includes(__t.ex1Pick.abd.side('AB'))), false);
+        assert.ok(await ev(h, () => { try { CH4.pick(scene, [{ id: 'x', fig: __t.ex1Pick.abd, part: 'AB' }]); return false; } catch (e) { return /omitted/.test(e.message); } }));
+        assert.ok(await ev(h, () => { try { CH4.poly(scene, { A: [0, 0], B: [1, 0], C: [0, 1] }, { omit: ['AX'] }); return false; } catch (e) { return /omit/.test(e.message); } }));
+      }
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    }
   });
 }
 

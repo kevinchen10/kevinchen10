@@ -107,6 +107,7 @@
     throw new Error('CH4.isometry: the two figures are not congruent');
   };
   // A four-sided frame p1-p2-p3-p4 running counterclockwise (sgn -1: clockwise), p1 and p2 pinned.
+  // Of the two closings: prev.branch (0 or 1, the index in circleX(p1, l4, p3, l3)) when given, else the one nearer prev.p4.
   function fourBarS(p1, p2, l2, l3, l4, theta, prev, sgn) {
     const h = headingOf(p2, p1) - sgn * theta;
     const p3 = [p2[0] + l2 * Math.cos(h * RAD), p2[1] + l2 * Math.sin(h * RAD)];
@@ -114,6 +115,7 @@
     if (!xs.length) return null;
     let p4;
     if (xs.length === 1) p4 = xs[0];
+    else if (prev && (prev.branch === 0 || prev.branch === 1)) p4 = xs[prev.branch];
     else if (prev && prev.p4) p4 = dist(xs[0], prev.p4) <= dist(xs[1], prev.p4) ? xs[0] : xs[1];
     else p4 = sgn > 0 ? xs[0] : xs[1];
     return { p3: cleanPt(p3), p4 };
@@ -156,7 +158,7 @@
     el.addEventListener('click', (e) => { if (!isLocked()) { e.stopPropagation(); act(); } });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!isLocked()) act(); } });
     if (ring) {
-      el.addEventListener('focus', () => m.set({ strokeOpacity: 0.75 }));
+      el.addEventListener('focus', () => { if (el.matches(':focus-visible')) m.set({ strokeOpacity: 0.75 }); });
       el.addEventListener('blur', () => m.set({ strokeOpacity: 0 }));
     }
   }
@@ -276,14 +278,20 @@
       return convex ? mul(ub, -1) : ub;
     };
 
-    // sides, fill, dots, labels
-    const sides = {};
+    // sides, fill, dots, labels; an omitted side (one another figure draws) keeps its geometry but never goes on stage
+    const omitted = new Set((st.omit || []).map((key) => {
+      const s = sideNames(key);
+      if (!s) throw new Error(`CH4.poly: omit "${key}" is not a side of the figure`);
+      return s[0] + s[1];
+    }));
+    const sides = {}, sideKeyOf = new Map();
     const sideList = names.map((nm, i) => {
       const a = nm, b = names[(i + 1) % N];
       const m = new E.PathMob([P[a], P[b]], { stroke: st.color, width: st.width * k0, z: st.z, cap: 'round' });
       if (st.dash) m.style.dash = dashPx(st.dash, k0);
       m.addUpdater(() => { m.pts = [P[a], P[b]]; });
       sides[a + b] = m;
+      sideKeyOf.set(m, a + b);
       return m;
     });
     const fillMob = st.fill ? new E.PathMob(names.map((nm) => P[nm]), { closed: true, stroke: 'none', width: 0, z: st.z - 1, style: { fill: st.fill, fillOpacity: st.fillOpacity } }) : null;
@@ -330,14 +338,15 @@
       const pr = partOf(key);
       if (pr.kind === 'side') {
         const [a, b] = pr.names;
-        return { kind: 'side', key: pr.key, names: pr.names, mob: sides[a + b], ends: () => [P[a], P[b]], out: () => sideOut(a, b) };
+        return { kind: 'side', key: pr.key, names: pr.names, mob: sides[a + b], omitted: omitted.has(a + b), ends: () => [P[a], P[b]], out: () => sideOut(a, b) };
       }
       const [p, v, q] = pr.names;
       return { kind: 'angle', key: pr.key, names: pr.names, arc: () => fig.angle(pr.names), vertex: () => P[v], from: () => P[p], to: () => P[q] };
     };
     fig.show = (so = {}) => {
       const rt = so.runTime ?? 1.2, lag = 0.5, each = rt / (1 + (N - 1) * lag);
-      const draw = [E.LaggedStart(sideList.map((m) => E.Create(m, { runTime: each })), { lagRatio: lag })];
+      const drawn = sideList.filter((m) => !omitted.has(sideKeyOf.get(m)));
+      const draw = [E.LaggedStart(drawn.map((m) => E.Create(m, { runTime: each })), { lagRatio: lag })];
       if (fillMob) draw.push(E.FadeIn(fillMob, { runTime: rt }));
       if (dots.length) draw.push(E.LaggedStart(dots.map((d) => E.FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.3 }));
       const seq = [E.AnimGroup(draw)];
@@ -346,7 +355,7 @@
       return E.Succession(seq);
     };
     const allMobs = () => [
-      ...(fillMob ? [fillMob] : []), ...sideList, ...dots, ...Object.values(labels),
+      ...(fillMob ? [fillMob] : []), ...sideList.filter((m) => !omitted.has(sideKeyOf.get(m))), ...dots, ...Object.values(labels),
       ...Object.values(angles), ...Object.values(marks).flatMap((m) => m.mobs), ...measures,
     ];
     fig.hide = () => E.AnimGroup(inScene(allMobs()).map((m) => E.FadeOut(m, { runTime: 0.6 })));
@@ -514,6 +523,7 @@
         return rec;
       }
       const pa = it.fig.part(it.part);
+      if (pa.omitted) throw new Error(`CH4.pick: side "${it.part}" is omitted from this figure; pick it through the figure that draws it`);
       const rec = Object.assign({ id }, pa);
       const hitOpts = { closed: true, stroke: WHITE, strokeOpacity: 0, width: 1.5 * k0, dash: `${4 * k0} ${3 * k0}`, hit: 'all', style: { fill: '#000000', fillOpacity: 0 } };
       if (pa.kind === 'side') {
@@ -531,9 +541,11 @@
         rec.orig = { stroke: pa.mob.style.stroke, width: pa.mob.style.width };
       } else {
         rec.hit = new E.PathMob([[0, 0], [0, 0], [0, 0]], Object.assign({ z: 60 }, hitOpts));
+        // the wedge's radius in world units: 44 px, or less than half the shorter side at the angle, so neighbors never overlap
+        rec.wr = () => { const V = rec.vertex(); return Math.min(WEDGE * ui(scene) / scene.cam.s, 0.48 * Math.min(dist(V, rec.from()), dist(V, rec.to()))); };
         rec.hit.addUpdater(() => {
           const V = rec.vertex(), a = headingOf(V, rec.from()), sw = wrap180(headingOf(V, rec.to()) - a);
-          rec.hit.pts = [V, ...arcPts(V, WEDGE * ui(scene) / scene.cam.s, a, sw, 4)];
+          rec.hit.pts = [V, ...arcPts(V, rec.wr(), a, sw, 4)];
         });
         const vName = pa.names[1];
         let single = false;
@@ -598,9 +610,9 @@
       const r = byId(id);
       if (r.kind === 'side') { const [a, b] = r.ends(); return lerpPt(a, b, 0.5); }
       if (r.kind === 'angle') {
-        const V = r.vertex(), u = bisector(r), k = ui(scene) / scene.cam.s;
-        for (const d of [32, 36, 28, 40, 24, 20, 16, 12, 9]) { const p = add(V, mul(u, d * k)); if (!inBand(p)) return p; }
-        return add(V, mul(u, 9 * k));
+        const V = r.vertex(), u = bisector(r), R = r.wr();
+        for (const f of [0.72, 0.8, 0.64, 0.9, 0.55, 0.45, 0.36, 0.27, 0.2]) { const p = add(V, mul(u, f * R)); if (!inBand(p)) return p; }
+        return add(V, mul(u, 0.2 * R));
       }
       const c = r.hit.center ? r.hit.center() : [0, 0];
       return scene.cam.toWorld(c);
@@ -861,22 +873,26 @@
       const Y = pins[0] === X ? pins[1] : pins[0], H = di, F = [0, 1, 2, 3].find((i) => i !== X && i !== Y && i !== H);
       const sgn = area2([pts[Y], pts[X], pts[H], pts[F]]) >= 0 ? 1 : -1;
       LK = { Y, H, F, sgn, l2: dist(pts[X], pts[H]), l3: dist(pts[H], pts[F]), l4: dist(pts[F], pts[Y]) };
+      // lock the closing at construction: the side of Y -> H that F is on. Nearest-to-last fails where the two closings meet,
+      // at the angle where the frame stops, and stepping back from there could cross the frame.
+      const xs0 = CH4.circleX(pts[Y], LK.l4, pts[H], LK.l3);
+      LK.bi = xs0.length === 2 && dist(xs0[1], pts[F]) < dist(xs0[0], pts[F]) ? 1 : 0;
       theta = norm360(sgn * (headingOf(pts[X], pts[Y]) - headingOf(pts[X], pts[H])));
     } else if (mode === 'turn') theta = headingOf(pts[X], pts[di]);
     else theta = G.angleAt(pts[X], pts[nb(X, -1)], pts[nb(X, 1)]);
     const theta0 = theta;
-    // move the linkage to angle t in steps of at most 2 degrees, so the frame follows one branch; returns the angle reached
+    // move the linkage to angle t in steps of at most 2 degrees, on the closing locked at construction; returns the angle reached
     const solveTo = (t) => {
       const steps = Math.max(1, Math.ceil(Math.abs(t - theta) / 2));
       let cur = theta;
       for (let i = 1; i <= steps; i++) {
         const want = lerp(theta, t, i / steps);
-        let r = fourBarS(pts[LK.Y], pts[X], LK.l2, LK.l3, LK.l4, want, { p4: pts[LK.F] }, LK.sgn);
+        let r = fourBarS(pts[LK.Y], pts[X], LK.l2, LK.l3, LK.l4, want, { branch: LK.bi }, LK.sgn);
         if (!r) {
           // stop at the last angle that still closes
           let lo = cur, hi = want;
-          for (let j = 0; j < 30; j++) { const mid = (lo + hi) / 2; if (fourBarS(pts[LK.Y], pts[X], LK.l2, LK.l3, LK.l4, mid, { p4: pts[LK.F] }, LK.sgn)) lo = mid; else hi = mid; }
-          r = fourBarS(pts[LK.Y], pts[X], LK.l2, LK.l3, LK.l4, lo, { p4: pts[LK.F] }, LK.sgn);
+          for (let j = 0; j < 30; j++) { const mid = (lo + hi) / 2; if (fourBarS(pts[LK.Y], pts[X], LK.l2, LK.l3, LK.l4, mid, { branch: LK.bi }, LK.sgn)) lo = mid; else hi = mid; }
+          r = fourBarS(pts[LK.Y], pts[X], LK.l2, LK.l3, LK.l4, lo, { branch: LK.bi }, LK.sgn);
           if (r) { pts[LK.H] = r.p3; pts[LK.F] = r.p4; cur = lo; }
           break;
         }
@@ -925,7 +941,8 @@
       attrs: { tabindex: 0, role: 'slider', 'aria-label': o.label || 'Drag the white dot', 'data-pin': String(di), 'aria-valuenow': Math.round(theta) } });
     for (const m of [ring, hand, hit]) m.addUpdater(() => { m.p = pts[di]; });
     const all = [...pinM, ...sideM, ...joints, ring, hand, hit];
-    scene.add(...all);
+    // only the invisible hit dot goes on stage now (its element carries the listeners); show() draws the rest
+    scene.add(hit);
     hit.el.style.cursor = 'grab';
     hit.el.addEventListener('focus', () => ring.set({ opacity: 1 }));
     hit.el.addEventListener('blur', () => ring.set({ opacity: 0 }));
@@ -1030,9 +1047,11 @@
       const r = [Math.min(...xs) - pad - k, Math.min(...ys) - pad - k, Math.max(...xs) + pad + k, Math.max(...ys) + pad + k];
       return Object.assign(r, { x0: r[0], y0: r[1], x1: r[2], y1: r[3] });
     };
+    // the focus ring (hidden until keyboard focus) goes on stage with the handle
+    const addRing = () => new E.Anim({ runTime: 0.4 }, { begin: () => { if (!ring.scene) scene.add(ring); } });
     f.show = () => E.Succession([
       E.LaggedStart(sideM.map((m) => E.Create(m, { runTime: 0.5 })), { lagRatio: 0.4 }),
-      E.AnimGroup([...pinM, ...joints, hand].map((m) => E.FadeIn(m, { runTime: 0.4 }))),
+      E.AnimGroup([...[...pinM, ...joints, hand].map((m) => E.FadeIn(m, { runTime: 0.4 })), addRing()]),
     ]);
     f.hide = () => E.AnimGroup(inScene(all.filter((m) => m !== hit)).map((m) => E.FadeOut(m, { runTime: 0.5 })));
     f.destroy = () => { for (const m of all) if (m.scene) m.scene.remove(m); };

@@ -129,6 +129,32 @@
     window.__t.proof = { pr };
   });
 
+  // small figures on a phone: triangle FEB and two triangles sharing AB, framed wide so a unit is about 20 px at 360 px
+  beat('febPick', async (ctx) => {
+    ctx.scene.clear();
+    ctx.say('Pick an angle.', 'Tap an angle.');
+    ctx.frameNow(window.__febFrame || [-8, -4.5, 8, 4.5]);
+    const f = CH4.poly(ctx.scene, { F: [-3.5, -1], E: [3.5, -1], B: [-1.5, 0.9] });
+    await ctx.play(f.show());
+    const w = CH4.pick(ctx.scene, ['F', 'E', 'B'].map((id) => ({ id, fig: f, part: id })));
+    window.__t.febPick = { f, w };
+    await ctx.ask(w, { default: 'B' });
+  });
+
+  beat('ex1Pick', async (ctx) => {
+    ctx.scene.clear();
+    ctx.say('Pick an angle.', 'Tap an angle.');
+    ctx.frameNow(window.__ex1Frame || [-8, -4.5, 8, 4.5]);
+    const A = [0, 3], B = [0, -2.5];
+    const abc = CH4.poly(ctx.scene, { A, B, C: [-3, -0.5] });
+    const abd = CH4.poly(ctx.scene, { A, B, D: [3, -0.5] }, { omit: ['BA'], labels: false });
+    await ctx.play(abc.show(), abd.show());
+    const ids = { CAB: abc, DAB: abd, C: abc, D: abd, ABC: abc, ABD: abd };
+    const w = CH4.pick(ctx.scene, Object.keys(ids).map((id) => ({ id, fig: ids[id], part: id })));
+    window.__t.ex1Pick = { abc, abd, w };
+    await ctx.ask(w, { default: 'CAB' });
+  });
+
   beat('end', async (ctx) => { ctx.say('The end.', 'Done.'); });
 
   window.LESSON = { title: 'Chapter 4 Fixture', beats };
