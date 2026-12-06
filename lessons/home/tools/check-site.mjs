@@ -168,14 +168,16 @@ try {
 
     // 7. seeded progress: a part-played day and two lessons show on the home
     await page.goto(BASE);
-    await page.evaluate(() => {
+    // 1.1 on its last step (done), from the built course data so the seed follows the lesson's length
+    const last11 = COURSE.chapters.flatMap(c => c.lessons).find(l => l.dir === '01-1-drawing-conclusions').beats - 1;
+    await page.evaluate((last11) => {
       const d = new Date(), p = n => String(n).padStart(2, '0');
       const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
       localStorage.setItem(`quantl:day:${day}`, JSON.stringify({ v: 1, day, rounds: [{ score: 97 }, { score: 88 }, { score: 72 }, { score: 40 }, null, null], fmt: 3 }));
-      localStorage.setItem('lesson-v1:drawing-conclusions', JSON.stringify({ i: 12, guesses: {} }));
+      localStorage.setItem('lesson-v1:drawing-conclusions', JSON.stringify({ i: last11, guesses: {} }));
       localStorage.setItem('lesson-v1:conditional-statements', JSON.stringify({ i: 5, guesses: {} }));
       localStorage.setItem('lesson-mode', 'learn');
-    });
+    }, last11);
     await page.reload(); await settle(4000);
     await shot('10a-seeded-home');
     const g = await page.evaluate(() => ({ label: document.querySelector('.zm-play').textContent.trim(), cols: [...document.querySelectorAll('.q-rings path')].map(p => p.getAttribute('stroke')) }));
