@@ -20,7 +20,9 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'garden', 'lily-argument', 'follows-guess', 'combine', 'syllogism', 'which-pairs', 'whangamata', 'confess', 'who-guess', 'your-turn', 'breadcrumbs', 'resolve', 'teaser'];
+const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'premises', 'letters', 'syllogism', 'chain-rule',
+  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
+  'bread', 'breadcrumbs', 'bread-ifs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'follows-guess': 'must',
@@ -197,17 +199,32 @@ test('follows guess: a wrong pick keeps its yellow frame beside the blue truth a
   await ctx.close();
 });
 
-test('combine: the end picture is teal inside pink and the gold circle is gone', async () => {
+// the colored circles on the stage, by stroke color
+const circlesOf = (page, min = 60) => page.evaluate((m) => [...document.querySelectorAll('#stage path')].map((p) => ({ s: (p.getAttribute('stroke') || '').toLowerCase(), b: p.getBoundingClientRect().toJSON() })).filter((o) => o.b.width > m && Math.abs(o.b.width - o.b.height) < 4 && /f0ac5f|5cd0b3|ee8fc6/.test(o.s)), min);
+const insideBox = (t, p) => t.x > p.x && t.right < p.right && t.y > p.y && t.bottom < p.bottom;
+
+test('circles, combine, drop-middle: two diagrams, then one gold circle between teal and pink, then teal inside pink with the gold circle gone', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'circles'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  let circ = await circlesOf(page, 20); // the small gold circle in the right-hand diagram is about 40 px wide
+  let by = (c) => circ.filter((o) => o.s === c);
+  assert.equal(by('#f0ac5f').length, 2, 'two gold circles, one in each diagram');
   await goTo(page, await idx(page, 'combine'));
   await settle(page);
   await page.waitForTimeout(500);
-  const circ = await page.evaluate(() => [...document.querySelectorAll('#stage path')].map((p) => ({ s: (p.getAttribute('stroke') || '').toLowerCase(), b: p.getBoundingClientRect() })).filter((o) => o.b.width > 60 && Math.abs(o.b.width - o.b.height) < 4 && /f0ac5f|5cd0b3|ee8fc6/.test(o.s)));
-  const by = (c) => circ.filter((o) => o.s === c);
+  circ = await circlesOf(page);
+  assert.equal(by('#f0ac5f').length, 1, 'the two gold circles became one');
+  assert.ok(insideBox(by('#5cd0b3')[0].b, by('#f0ac5f')[0].b) && insideBox(by('#f0ac5f')[0].b, by('#ee8fc6')[0].b), 'teal inside gold inside pink');
+  await goTo(page, await idx(page, 'drop-middle'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  circ = await circlesOf(page);
   assert.equal(by('#f0ac5f').length, 0, 'no gold circle left');
   assert.equal(by('#ee8fc6').length, 1); assert.equal(by('#5cd0b3').length, 1);
-  const p = by('#ee8fc6')[0].b, t = by('#5cd0b3')[0].b;
-  assert.ok(t.x > p.x && t.right < p.right && t.y > p.y && t.bottom < p.bottom, 'teal sits inside pink');
+  assert.ok(insideBox(by('#5cd0b3')[0].b, by('#ee8fc6')[0].b), 'teal sits inside pink');
+  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('So: if the bed is too soft, the flowers don’t talk.')), 'the third if-then is written under the premises');
   await ctx.close();
 });
 
@@ -245,8 +262,15 @@ test('which pairs: the four cards in order, real drag then taps, 4 of 4 right, a
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
   await page.waitForTimeout(2200);
   assert.ok((await hudText(page)).includes('4 of 4 right'));
-  assert.ok(squash((await hudText(page)).join('')).includes('bothstartata'));
+  assert.ok(squash((await hudText(page)).join('')).includes('thelastpair,readtheotherway'));
   await ctx.close();
+  const nl = await open(LAPTOP, '?mode=learn');
+  await goTo(nl.page, await idx(nl.page, 'no-link'));
+  await settle(nl.page);
+  await nl.page.waitForTimeout(1500);
+  const notes = squash((await hudText(nl.page)).join(''));
+  assert.ok(notes.includes('bothstartata') && notes.includes('bothendatc'), 'the pairs that do not chain are explained');
+  await nl.ctx.close();
   const w = await open(LAPTOP, '?mode=learn');
   await guess(w.page, 'which-pairs', WRONG_PAIRS);
   await w.page.waitForTimeout(1500);
@@ -256,7 +280,7 @@ test('which pairs: the four cards in order, real drag then taps, 4 of 4 right, a
 
 test('the map argument: Whangamata teal, Auckland gold, New Zealand pink; the confession moves Whangamata out of Auckland but inside New Zealand', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'confess'));
+  await goTo(page, await idx(page, 'still-valid'));
   await settle(page);
   await page.waitForTimeout(500);
   const o = await page.evaluate(() => Object.fromEntries([['#5cd0b3', 'wh'], ['#f0ac5f', 'auck'], ['#ee8fc6', 'nz']].map(([c, k]) => {
@@ -273,16 +297,30 @@ test('the map argument: Whangamata teal, Auckland gold, New Zealand pink; the co
   assert.equal(lamps.filter(([, s]) => s === '#888888').length, 1, 'one false lamp');
   assert.equal(lamps.filter(([, s]) => s === '#ffffff').length, 2, 'two true lamps');
   assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn), /I have to confess/);
+  assert.ok((await hudText(page)).some((x) => /^New\u00a0Zealand$/.test(x)), 'New Zealand stays on one line in the conclusion');
   await ctx.close();
 });
 
-test('Who’s Who: the pair ends as the single conclusion', async () => {
+test('Who’s Who: the second premise is swapped, then denied into its contrapositive, and the conclusion writes on under the dimmed premises', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'who-guess', 'none');
-  assert.match(await text(page, '#caption'), /There is one\. Swap the second/);
-  await page.waitForTimeout(4500);
+  assert.match(await text(page, '#caption'), /There is one\. As written/);
+  await goTo(page, await idx(page, 'who-swap'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('If you don’t know what’s what, then you’re not sure of where’s where.')), 'the halves are swapped first');
+  await goTo(page, await idx(page, 'who-flip'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const flipped = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(flipped.includes(squash('If you know what’s what, then you’re sure of where’s where.')));
+  assert.ok(!flipped.includes(squash('don’t know what’s what, then')), 'the swapped sentence with its nots is gone');
+  await goTo(page, await idx(page, 'who-chain'));
+  await settle(page);
+  await page.waitForTimeout(500);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('So: if your name is in Who’s Who, you’re sure of where’s where.')));
+  assert.ok(t.includes(squash('If your name is in Who’s Who, then you know what’s what.')) && t.includes(squash('If you know what’s what, then you’re sure of where’s where.')), 'the two premises stay above the conclusion');
   await ctx.close();
 });
 
@@ -293,7 +331,7 @@ test('your turn: the tempting wrong answer gets its own explanation and a red cr
     const cap = await text(page, '#caption');
     assert.match(cap, /Tempting: they share a phrase/);
     assert.match(cap, /Nothing follows/);
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(1500);
     const s = await strokes(page);
     assert.equal(s.filter((c) => /fc6255/i.test(c)).length, 1, 'one red cross beside the wrong pick');
     assert.equal(s.filter((c) => /83c167/i.test(c)).length, 0);
@@ -309,15 +347,35 @@ test('your turn: the tempting wrong answer gets its own explanation and a red cr
   assert.match(await text(r.page, '#caption'), /^Right\./);
   await r.page.waitForTimeout(500);
   assert.equal((await strokes(r.page)).filter((c) => /83c167/i.test(c)).length, 1, 'one green check');
+  // the next step draws the circles: jungle (teal) and cheetahs (gold) inside can't play cards (pink)
+  await goTo(r.page, await idx(r.page, 'spaulding-circles'));
+  await settle(r.page);
+  await r.page.waitForTimeout(500);
+  const circ = await circlesOf(r.page);
+  const by = (c) => circ.filter((o) => o.s === c);
+  assert.equal(by('#ee8fc6').length, 1); assert.equal(by('#5cd0b3').length, 1); assert.equal(by('#f0ac5f').length, 1);
+  assert.ok(insideBox(by('#5cd0b3')[0].b, by('#ee8fc6')[0].b) && insideBox(by('#f0ac5f')[0].b, by('#ee8fc6')[0].b), 'both inside can’t play cards');
   await r.ctx.close();
 });
 
-test('breadcrumbs: the right answer is "nothing" means two things; the premises are rewritten with the middle terms unmatched', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+test('breadcrumbs: the right answer is "nothing" means two things; each pick gets its own feedback; the premises are rewritten with the middle terms unmatched', async () => {
+  let { ctx, page } = await open(LAPTOP, '?mode=learn');
   assert.deepEqual(RIGHT.breadcrumbs, 'two-meanings');
   await guess(page, 'breadcrumbs', 'valid-true');
-  assert.match(await text(page, '#caption'), /Both premises are believable/);
-  await page.waitForTimeout(3000);
+  assert.match(await text(page, '#caption'), /^It isn’t valid/);
+  await ctx.close();
+  const fp = await open(LAPTOP, '?mode=learn');
+  await guess(fp.page, 'breadcrumbs', 'false-premise');
+  assert.match(await text(fp.page, '#caption'), /Both premises are believable/);
+  await fp.ctx.close();
+  const r = await open(LAPTOP, '?mode=learn');
+  await guess(r.page, 'breadcrumbs', 'two-meanings');
+  assert.match(await text(r.page, '#caption'), /“not one food”/);
+  await r.ctx.close();
+  ({ ctx, page } = await open(LAPTOP, '?mode=learn'));
+  await goTo(page, await idx(page, 'bread-ifs'));
+  await settle(page);
+  await page.waitForTimeout(500);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('If you have breadcrumbs, you’re better off than with an empty plate.')));
   assert.ok(t.includes(squash('If a food is better than a really good steak, it doesn’t exist.')));
@@ -357,5 +415,40 @@ test('a resize and a mode switch keep the picture (replay is exact)', async () =
   await page.waitForTimeout(1500);
   assert.equal((await hudText(page)).sort().join('|'), before);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('takeaway: the step before the teaser lists what to keep', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.length - 2, 'the takeaway comes just before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  assert.match(await text(page, '#caption'), /^What to keep/);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  for (const s0 of ['An argument’s premises are the sentences it starts from', 'a → b, b → c, so a → c is a syllogism', 'Two premises chain when the conclusion of one is the hypothesis of the other',
+    'Valid means: if the premises are true, the conclusion must be.', 'A contrapositive can make two premises chain']) assert.ok(t.includes(squash(s0)), `the takeaway says "${s0}"`);
+  for (const k of ['1', '2', '3', '4']) assert.ok((await hudText(page)).includes(k), `row ${k} is numbered`);
+  await ctx.close();
+});
+
+test('first-timer order: every sentence and picture is shown, and every word named, before a step asks about it', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
+  before('garden', 'ground'); before('lily-argument', 'link'); before('third', 'follows-guess'); before('circles', 'combine'); before('combine', 'drop-middle');
+  before('premises', 'syllogism'); before('letters', 'syllogism'); before('chain-rule', 'which-pairs'); before('map', 'whangamata'); before('confess', 'still-valid');
+  before('who', 'who-guess'); before('who-guess', 'who-swap'); before('who-swap', 'who-flip'); before('who-flip', 'who-contra'); before('who-contra', 'who-chain'); before('spaulding', 'your-turn'); before('your-turn', 'spaulding-circles'); before('bread', 'breadcrumbs'); before('breadcrumbs', 'bread-ifs'); before('bread-ifs', 'bread-rewrite');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  // each new word is set in italics (*word*) where it first appears
+  const defined = { premises: ['argument', 'premises', 'conclusion'], syllogism: ['syllogism'], 'chain-rule': ['chain'], 'still-valid': ['valid', 'form'], who: ['Who’s Who'], 'who-contra': ['contrapositive'] };
+  for (const [id, words] of Object.entries(defined)) for (const w of words) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
+  // guess directions name the boxes or the cards, and the check arrow
+  for (const id of ['follows-guess', 'your-turn', 'breadcrumbs']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right \(check\)\./, id);
+  assert.match(g['who-guess'].learn, /Tap a box below, then the arrow at right \(check\)\./);
+  assert.match(g['which-pairs'].learn, /Drag each card onto a bin below, then the arrow at right \(check\)\./);
+  for (const id of ['follows-guess', 'which-pairs', 'who-guess', 'your-turn', 'breadcrumbs']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the box)/i, `${id} teach direction names the action and the object`);
+  for (const b of Object.values(g)) assert.doesNotMatch(b.learn || '', /tap your answer/i);
   await ctx.close();
 });

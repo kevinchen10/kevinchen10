@@ -21,7 +21,12 @@ const sorterTaps = (keys) => async (h) => {
 
 export default {
   // the drawing's world box that the captions must not cover (null where the picture is made of screen-space parts)
-  figure: (id) => ({ duck: [[0.1, 0], [13.9, 5.9]], definition: [[0.1, 0], [13.9, 5.9]], resolve: [[0.1, 0], [13.9, 5.9]] }[id] || null),
+  // the three friends (their ground line, heads and the ball's path), and the duck on its water line
+  figure: (id) => {
+    const friends = [[0.1, 0], [13.9, 5.9]], duck = [[-2.0, -1.9], [2.0, 1.6]];
+    return ({ duck: friends, 'two-meanings': friends, context: friends, 'why-define': friends, resolve: friends,
+      'duck-bird': duck, definition: duck, 'same-meaning': duck }[id] || null);
+  },
   act: {
     'flip-guess': {
       right: (h) => h.clickSel('[data-opt="must"]'),

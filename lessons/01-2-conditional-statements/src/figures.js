@@ -79,9 +79,9 @@
       const frame = W.rectMob([r.x - 4 * ui, r.y - 4 * ui, r.w + 8 * ui, r.h + 8 * ui], { stroke: TRUTH, width: 2.5, z: 49 });
       extra.push(frame);
       const anims = [Create(frame, { runTime: 0.8 })];
-      if (judged === 'right') {
+      if (judged) {
         const p = rects[w.draft];
-        const m = W.mark([p.x + p.w - 14 * ui, p.y + 16 * ui], true, { space: 'hud', size: 20 });
+        const m = W.mark([p.x + p.w - 14 * ui, p.y + 16 * ui], judged === 'right', { space: 'hud', size: 20 });
         extra.push(m);
         anims.push(FadeIn(m, { runTime: 0.5 }));
       }

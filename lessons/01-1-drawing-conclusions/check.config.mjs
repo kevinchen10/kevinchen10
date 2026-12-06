@@ -23,7 +23,7 @@ const sorterTaps = (keys) => async (h) => {
 
 export default {
   // the drawing's world box that the captions must not cover (null where it depends on the screen)
-  figure: (id) => ({ dinner: [[0.1, 0.9], [13.7, 7.0]], 'guest-thoughts': [[0.1, 0.9], [13.7, 8.4]], 'three-bins': [[0.1, 0.9], [13.7, 8.4]], peg: [[0.1, 0.9], [13.7, 7.0]] }[id] || null),
+  figure: (id) => ({ dinner: [[0.1, 0.9], [13.7, 7.0]], conclusion: [[0.1, 0.9], [13.7, 8.4]], 'guest-thoughts': [[0.1, 0.9], [13.7, 8.4]], literally: [[0.1, 0.9], [13.7, 8.4]], 'three-bins': [[0.1, 0.9], [13.7, 8.4]], 'false-bin': [[0.1, 0.9], [13.7, 8.4]], 'not-certain': [[0.1, 0.9], [13.7, 8.4]], peg: [[0.1, 0.9], [13.7, 7.0]] }[id] || null),
   act: {
     'guest-thoughts': {
       right: (h) => h.clickSel('[data-opt="meatballs"]'),

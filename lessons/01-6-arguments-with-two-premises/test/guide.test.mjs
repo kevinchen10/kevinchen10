@@ -9,7 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'garden', 'lily-argument', 'follows-guess', 'combine', 'syllogism', 'which-pairs', 'whangamata', 'confess', 'who-guess', 'your-turn', 'breadcrumbs', 'resolve', 'teaser'];
+const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'premises', 'letters', 'syllogism', 'chain-rule',
+  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
+  'bread', 'breadcrumbs', 'bread-ifs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -61,7 +63,7 @@ test('guide: the summary names the six examples and the background, and never th
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
   for (const s of ['Tiger-Lily', 'Whangamata', 'Captain Spaulding', 'Who’s Who', 'breadcrumbs', 'syllogism', 'contrapositive', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 6);
   assert.match(text, /Descartes/);
   await ctx.close();
@@ -75,7 +77,7 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
   const yt = await page.evaluate(() => window.LESSON.beats.findIndex((b) => b.id === 'your-turn') + 1);
   const trolls = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('Captain Spaulding')).querySelector('.steps').textContent.trim());
-  assert.ok(trolls.endsWith(String(yt)), `the Captain Spaulding example ends at the your-turn step ${yt}: ${trolls}`);
+  assert.ok(trolls.split(',').map((x) => x.trim()).includes(String(yt)), `the Captain Spaulding example includes the your-turn step ${yt}: ${trolls}`);
   await ctx.close();
 });
 
@@ -103,7 +105,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 4, `pages: ${pages}`);
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 37 steps in the script table (the first-timer rewrite more than doubled them)
   await ctx.close();
 });
 

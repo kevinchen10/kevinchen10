@@ -1,7 +1,7 @@
 // What a learner does in this lesson, for lessons/shared/check.mjs: the taps and drags on each guess and explore beat.
 const ISLAND = [[0, 0], [12, 6 * Math.sqrt(3)]]; // the island's bounding box, in kilometers
 const PINS = [[3, 2], [8.5, 1.5], [6, 7]];
-const BEFORE_ISLAND = new Set(['quote', 'euclid', 'where-circles']); // beats before the island is on screen
+const BEFORE_ISLAND = new Set(['quote', 'euclid', 'first-job', 'tools', 'segment', 'segment-name', 'compass', 'second-circle', 'where-circles', 'why-equal', 'equilateral']); // beats before the island is on screen
 const HOUSE_START = [8.8, 2.2];
 
 // a guess beat: where a learner who is right taps, and where one who is wrong taps

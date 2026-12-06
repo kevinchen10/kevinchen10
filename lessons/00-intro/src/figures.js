@@ -7,6 +7,14 @@
 
   // ---- line-art, 100 x 100 box, y down. All new drawings.
   const FIG = {
+    // an open book: two pages, lines of writing on the left, a small triangle on the right
+    book: [
+      'M50 28 C38 20 20 20 6 24 V80 C20 76 38 76 50 84 C62 76 80 76 94 80 V24 C80 20 62 20 50 28 Z',
+      'M50 28 V84',
+      'M14 36 H42 M14 45 H42 M14 54 H42 M14 63 H36',
+      'M58 36 H86',
+      'M60 68 L72 46 L84 68 Z',
+    ].join(' '),
     // a lookout holding a spyglass up to one eye
     spotter: [
       'M50 17 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0',           // head
