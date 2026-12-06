@@ -1,0 +1,2 @@
+{ "title": "Congruent Polygons", "scripts": ["src/tile.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/tile.js", "src/lesson.js", "src/guide.js"] } }
