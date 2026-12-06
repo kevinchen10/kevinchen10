@@ -174,5 +174,61 @@
     "attributed": false,
     "ask": "Bolyai's strange new universe began with Euclid's rule about parallels. On the cube, edges DL and KT never meet. What else must be true for them to be parallel?",
     "answer": "They must also lie in one plane, as DL and KT do in the front face. Never meeting is not enough on its own; the cube shows why."
+  },
+  "06-1-proving-lines-parallel": {
+    "text": "In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.",
+    "who": "Nikolai Lobachevsky (1792–1856)",
+    "source": "Geometrical Researches on the Theory of Parallels, 1840 (Halsted translation, 1891)",
+    "attributed": false,
+    "ask": "The imperfection Lobachevsky had in mind was the theory of parallels. Before you use any special rule about parallels, what can equal angles alone already prove?",
+    "answer": "Equal corresponding or alternate interior angles are enough to prove two lines parallel, with no extra rule needed."
+  },
+  "06-2-perpendicular-lines": {
+    "text": "When a straight line set up on a straight line makes the adjacent angles equal to one another, each of the equal angles is right, and the straight line standing on the other is called a perpendicular.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Definition 10 (c. 300 BC; Joyce edition)",
+    "attributed": false,
+    "ask": "Euclid defines a right angle by two equal neighbors, with no degrees at all. How could you test that a corner is square using only a fold?",
+    "answer": "Fold the paper along one line so the two sides land on each other; if the adjacent angles match, each one is a right angle."
+  },
+  "06-3-the-parallel-postulate": {
+    "text": "I have measured that bottomless night, and all the light and all the joy of my life went out there.",
+    "who": "Farkas Bolyai (1775–1856)",
+    "source": "Letter to his son János, 4 April 1820, on his failed attempts to prove the parallel postulate (Benkő, Bolyai-levelek, 1975; translations vary)",
+    "attributed": false,
+    "ask": "Farkas spent years trying to prove that exactly one parallel passes through P. What would a proof have had to show?",
+    "answer": "That no second parallel and no zero-parallel case can happen, using only the other rules. It cannot be done, which is why it is a postulate."
+  },
+  "06-4-some-consequences-of-the-parallel-postulate": {
+    "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of the straight line.",
+    "who": "Giovanni Girolamo Saccheri (1667–1733)",
+    "source": "Euclides ab omni naevo vindicatus, 1733",
+    "attributed": false,
+    "ask": "Saccheri argued about a four-sided figure with two right angles at its base. Once parallels are Euclidean, what must the other two angles be?",
+    "answer": "Both must be right angles, so the figure is a rectangle. Saccheri rejected the other options without a real proof."
+  },
+  "06-5-more-on-distance": {
+    "text": "Lines have a length independent of position, so that every line may be measured by every other.",
+    "who": "Bernhard Riemann (1826–1866)",
+    "source": "On the Hypotheses which lie at the Bases of Geometry, 1854 (Clifford translation, 1873)",
+    "attributed": false,
+    "ask": "If lengths do not depend on where a segment sits, what makes the distance from a ship to a coast line well defined?",
+    "answer": "Distance to a line means the shortest segment, which is the perpendicular one, and any segment can be compared with it by the same ruler."
+  },
+  "06-6-the-angles-of-a-triangle": {
+    "text": "The assumption that the sum of the three angles is less than 180 degrees leads to a curious geometry, quite different from ours, but thoroughly consistent.",
+    "who": "Carl Friedrich Gauss (1777–1855)",
+    "source": "Letter to Franz Taurinus, 8 November 1824 (English translation)",
+    "attributed": false,
+    "ask": "On a flat page the angles of a triangle always total 180 degrees. If you tear off the three corners and line them up point to point, what shape do they make?",
+    "answer": "The corners fit together along a straight line, so they total 180 degrees. That fact depends on the parallel postulate."
+  },
+  "06-7-two-more-ways-to-prove-triangles-congruent": {
+    "text": "Things which coincide with one another are equal to one another.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Common Notion 4 (c. 300 BC; Heath translation)",
+    "attributed": false,
+    "ask": "If you can slide and flip one triangle so it lands exactly on another, what do you know about every side and angle?",
+    "answer": "Matching sides and angles all agree, so they are congruent. AAS and HL tell you which few facts are enough to be sure of that."
   }
 }
