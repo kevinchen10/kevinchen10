@@ -5,13 +5,15 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['which', 'build', 'four-right', 'parallel-count', 'plane-cards', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'cube', 'which', 'build', 'parallel', 'perpendicular', 'four-right', 'parallel-count', 'plane-cards', 'confess', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'cube', 'edges', 'gaps', 'which', 'mixed', 'crate', 'build', 'real', 'letters', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol',
+  'meet', 'perpendicular', 'cross-lines', 'four-right', 'four-theorem', 'equal-right', 'parallel-count', 'sheet', 'plane-cards', 'card-two', 'card-four',
+  'confess', 'space', 'sorted', 'your-turn', 'no-plane', 'resolve', 'takeaway', 'teaser'];
 const PERI = '#8c93f5', GOLD = '#f0ac5f', PINK = '#ee8fc6', BLUE = '#58c4dd', YELLOW = '#ffff00', GREEN = '#83c167', RED = '#fc6255';
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 12 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 32 beats');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -99,7 +101,7 @@ test('every guess beat keeps Continue locked until the learner acts', async () =
 test('learn captions stay within 135 characters and teach directions within 55', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '', teach: b.guide.teach })));
-  const plain = (t) => t.replace(/\*/g, '').replace(/\$/g, '').replace(/\\angle /g, '∠').replace(/\\perp /g, '⊥ ').replace(/\\perp/g, '⊥');
+  const plain = (t) => t.replace(/\*/g, '').replace(/\$/g, '').replace(/\\angle /g, '∠').replace(/\\overline\{(\w+)\}/g, '$1').replace(/\\perp ?/g, '⊥').replace(/\\parallel ?/g, '∥');
   for (const b of g) {
     assert.ok(plain(b.learn).length <= 135, `${b.id} learn is ${plain(b.learn).length} characters`);
     assert.ok(b.teach.length <= 55, `${b.id} teach is ${b.teach.length} characters`);
@@ -152,9 +154,13 @@ test('build and resolve: the answer is held, then judged against the crate at th
   await ctx.close();
 });
 
-test('parallel: DL and KT become whole lines, and the front face is the plane', async () => {
+test('parallel: DL and KT become whole lines, and the front face is the plane; the word comes before the sign', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'parallel'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.ok(norm(await stageText(page)).includes('parallel') && !(await stageText(page)).includes('∥'), 'the word alone');
+  await goTo(page, await idx(page, 'parallel-symbol'));
   await settle(page);
   await page.waitForTimeout(500);
   const seen = norm(await stageText(page));
@@ -180,7 +186,6 @@ test('four-right: four right angles, each with its reason; a tap on 1 is explain
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const caps = await revealWithCaptions(page, 'four-right', 'right');
   assert.match(caps[0].text, /^Four\. .*each make a linear pair with.*is vertical to/);
-  assert.match(norm(caps[caps.length - 1].text), /fourrightangles.Andanytworightanglesareequal:bothmeasure90°/);
   const seen = await stageText(page);
   assert.equal((seen.match(/linear pair/g) || []).length, 2);
   assert.equal((seen.match(/vertical/g) || []).length, 1);
@@ -188,6 +193,20 @@ test('four-right: four right angles, each with its reason; a tap on 1 is explain
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /^90/.test(l.textContent.trim())).length), 4, 'all four angles read 90°');
   const other = await revealWithCaptions(page, 'four-right', 'wrong');
   assert.match(norm(other[0].text), /Allfour:/);
+  await ctx.close();
+});
+
+test('four-theorem and equal-right: each theorem is named in the caption and written on the stage', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  for (const [id, name, statement] of [['four-theorem', 'Four Right Angles Theorem', 'If two lines are perpendicular, they form four right angles.'], ['equal-right', 'Equal Right Angles Theorem', 'Any two right angles are equal.']]) {
+    await goTo(page, await idx(page, id));
+    await settle(page);
+    await page.waitForTimeout(600);
+    assert.ok((await text(page, '#caption')).includes(name), `${id} names the theorem`);
+    const seen = await stageText(page);
+    assert.ok(seen.includes(name) && seen.includes(statement), `${id} shows the theorem`);
+    assert.equal(await page.locator('[data-opt]').count(), 0, 'the answer boxes have left');
+  }
   await ctx.close();
 });
 
@@ -207,28 +226,53 @@ test('plane-cards: cards 1 and 3 are true, 2 and 4 false; every wrong sort shows
   await guessAndReveal(page, 'plane-cards', 'right', 4000);
   const seen = await stageText(page);
   assert.ok(seen.includes('4 of 4 right'));
-  assert.ok(norm(seen).includes('a∥b') && norm(seen).includes('r⊥q'), 'the two drawings on the sheet');
   assert.match(await text(page, '#caption'), /two lines perpendicular to a third come out parallel, not perpendicular/);
   await guessAndReveal(page, 'plane-cards', 'wrong', 1500);
   assert.ok((await stageText(page)).includes('2 of 4 right'));
   await ctx.close();
 });
 
-test('confess: DK and DB are both perpendicular to DL; the card’s word "parallel" is struck out', async () => {
+test('card-two and card-four: the two false cards are drawn on the sheet, one per beat, with lines named by small letters', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'card-two'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  let seen = norm(await stageText(page));
+  assert.ok(seen.includes('a∥b') && !seen.includes('r⊥q'), 'card 2 alone');
+  assert.equal(await page.locator('[data-card], [data-bin]').count(), 0, 'the cards and bins have left');
+  assert.match(await text(page, '#caption'), /small letters/);
+  await goTo(page, await idx(page, 'card-four'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  seen = norm(await stageText(page));
+  assert.ok(seen.includes('a∥b') && seen.includes('r⊥q'), 'both drawings on the sheet');
+  await ctx.close();
+});
+
+test('confess and space: DK and DB are both perpendicular to DL; the card’s word "parallel" is struck out', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'confess'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.match(await text(page, '#caption'), /^I have to confess: I kept every card on one flat sheet/);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 2, 'two gold marks at D');
+  await goTo(page, await idx(page, 'space'));
   await settle(page);
   await page.waitForTimeout(800);
   assert.ok((await stageText(page)).includes('Two lines perpendicular to a third line are parallel to each other.'));
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 2, 'DK and DB');
   assert.equal(await mobsWhere(page, (m, c) => m.space === 'hud' && m.style.stroke === '#888888' && m.style.width === 2.5 && m.pts && m.pts.length === 2), 1, 'one grey strike');
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3 && m.style.width === 2), 1, 'one large right-angle mark left, between DK and DB');
-  assert.match(await text(page, '#caption'), /In space, two lines perpendicular to a third needn’t be parallel/);
+  assert.match(await text(page, '#caption'), /So in space, two lines perpendicular to a third needn’t be parallel/);
   await ctx.close();
 });
 
 test('your turn: four edges are neither; the tempting 0 is explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'sorted'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#888888' && m.pts && m.pts.length === 2 && m.style.width === 2), 4, 'four gray edges are left before the question');
   const caps = await revealWithCaptions(page, 'your-turn', 'right', 1500);
   assert.match(caps[0].text, /Four: BR, SE, KR and TS\. They never meet DL/);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PINK && m.pts && m.style.width === 3.5), 4, 'four pink edges');
@@ -240,6 +284,30 @@ test('your turn: four edges are neither; the tempting 0 is explained', async () 
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.RED), 1, 'a red cross only on the your-turn beat');
   const other = await revealWithCaptions(page, 'your-turn', 'other', 300);
   assert.match(other[0].text, /never meet DL \(so not perpendicular\) and share no plane with it \(so not parallel\): four/);
+  await ctx.close();
+});
+
+test('no-plane: lines DL and KR pass each other, the front face is shaded, and the note says no plane holds both', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'no-plane'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  assert.ok((await stageText(page)).includes('no plane holds both'));
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PINK && m.pts && m.pts.length === 2 && m.style.width === 2.5), 1, 'the whole line through KR');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.fill === '#ffffff' && m.style.fillOpacity > 0.1), 1, 'the front face is shaded');
+  assert.equal(await page.locator('[data-opt]').count(), 0);
+  await ctx.close();
+});
+
+test('takeaway: the last beat before the teaser lists what to keep, the two definitions and both theorems by name', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1);
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(600);
+  const seen = await stageText(page);
+  for (const s of ['Parallel lines lie in one plane and never meet', 'Perpendicular lines form a right angle', 'Four Right Angles Theorem', 'Equal Right Angles Theorem', 'neither parallel nor perpendicular']) assert.ok(seen.includes(s), `takeaway lacks ${s}`);
   await ctx.close();
 });
 

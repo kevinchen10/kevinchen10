@@ -9,7 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ["quote", "cube", "which", "build", "parallel", "perpendicular", "four-right", "parallel-count", "plane-cards", "confess", "your-turn", "resolve", "teaser"];
+const IDS = ['quote', 'cube', 'edges', 'gaps', 'which', 'mixed', 'crate', 'build', 'real', 'letters', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol',
+  'meet', 'perpendicular', 'cross-lines', 'four-right', 'four-theorem', 'equal-right', 'parallel-count', 'sheet', 'plane-cards', 'card-two', 'card-four',
+  'confess', 'space', 'sorted', 'your-turn', 'no-plane', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -56,7 +58,7 @@ test('guide: every beat with a question carries an answer', async () => {
 test('guide: the summary names the concepts and examples of this lesson, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['Belvedere', 'skew lines', 'Bolyai', 'Euclid', 'EB', 'RS', 'BR, SE, KR', 'four right angles', 'great icosahedron']) assert.ok(text.includes(s), `lacks ${s}`);
+  for (const s of ['Belvedere', 'skew lines', 'Four Right Angles Theorem', 'Bolyai', 'Euclid', 'EB', 'RS', 'BR, SE, KR', 'four right angles', 'great icosahedron']) assert.ok(text.includes(s), `lacks ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 5);
