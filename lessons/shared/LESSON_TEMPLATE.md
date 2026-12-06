@@ -364,7 +364,8 @@ Named triangles with live sides and labels, equal-length ticks, a compass swing 
 World units, y up; headings are degrees counterclockwise from +x; sizes in px are CSS px × `scene.uiScale`. A point argument is `[x, y]` or a
 function returning one; mobs built from function points re-read them every frame, so a figure follows a `W.dragPoint` or `fan.drag` live
 (call `ctx.poke()` from the driving widget's `on`). Every method that animates returns an engine Anim whose `finish()` sets the final state
-exactly, even on an Anim that was never played (CH5 Anims carry their scene), so instant replay rebuilds the played picture. Lines default to
+exactly, even on an Anim that was never played (CH5 Anims carry their scene), so instant replay rebuilds the played picture; a `hide()` made
+before its mobs are on stage still removes them when it runs. Lines default to
 white `#FFFFFF`, construction to grey `#888888`; CH5 never picks yellow, blue, green or red itself. Names are upright KaTeX capitals (`\mathrm`).
 Nothing CH5 draws takes pointer events: guesses use `W.options`, `W.sorter` or `W.choice` (pass `seg.line` or a `tri.mark` as an item's `mob`
 and your own wide transparent hit mob, e.g. a 30 px `hit: 'stroke'` path over `seg.ends()`); explores use `W.dragPoint` or `fan.drag`.
@@ -383,13 +384,17 @@ Pure helpers (also `require('./ch5.js')` in Node):
 
 `CH5.seg(scene, p, q, opts)` → a segment with an optional label.
 - opts `{ id, color, width 2, dash ('6 5'), z 10, ticks 0, label ('' | KaTeX | 'length' | (len) => KaTeX), labelColor, dp 1, unit, side (1 left of
-  p→q | −1 | 'auto' away from `away`), away (point or function), labelGap 12, size 17 }`. `'length'` and function labels are live.
+  p→q | −1 | 'auto' away from `away`), away (point or function), labelGap 12, labelAt 0.5 (where the label sits, as a fraction along p→q),
+  size 17, clear (() => [world polylines]) with slideTo (a fraction): the label slides from labelAt toward slideTo, 0.02 at a time, until its box
+  clears those lines }`. `'length'` and function labels are live.
 - `{ id, line, label, ticks, mobs, len(), mid(), ends() → [p, q] now, show({ runTime 0.8 }) (line, then label), hide(), flash() (a passing flash
-  in its color, the label pulses), set({ color, width, dash, label, labelColor }) (instant), region(pad = 0.3) }`.
+  in its color, the label pulses), set({ color, width, dash, label, labelColor, dp, unit, side, away, labelGap, labelAt, size }) (instant; the
+  label follows), region(pad = 0.3) }`.
 
 `CH5.tri(scene, [{ id, p, name = id, dot = false } × 3], { color, width 2, size 19, nameGap 16, sides: { AB: segOpts }, z 10 })`:
 - Names sit `nameGap` px from their point, heading away from the centroid; side labels default to `side: 'auto'` away from the centroid.
-- `p(id)` (now), `pt(id)` (as given), `seg(a, b)` (a side, or any named pair: made on first use), `seg(a, b, opts)` (create or restyle),
+- `p(id)` (now), `pt(id)` (as given), `seg(a, b)` (a side, or any named pair: made on first use), `seg(a, b, opts)` (create, or restyle an
+  existing one through its `set()`; a key `set()` does not take, such as `ticks`, `z` or `id`, throws),
   `length(a, b)`, `angle(v)` (interior, degrees), `angleAt(v, a, b)`, `opposite(x)`, `centroid()`.
 - `point(id, p, { name = id, nameDeg, dot = true, color })` → `{ id, mobs, p(), show() (dot, then name), hide() }`.
 - `extend(at, from, len, { id, name, dash '6 5', color, nameDeg })` → the CH5.seg from `at` onward along ray from→at for `len`; with a name it
@@ -404,8 +409,11 @@ Pure helpers (also `require('./ch5.js')` in Node):
 `markMob`, `mobs`, `region(pad = 0.4)`. 05-3: compass at C, r = CA, from A, to B → D (1.233, 1.568).
 
 `CH5.build(scene, P, Q, rP, rQ, { names { P, Q, X }, side 1, unit 'cm', labels true, sweep (30 triangle, 60 otherwise), color, arcColor '#888888',
-colors [base, rP side, rQ side], size 19, z 10 })`: base PQ, an arc of radius rP about P, an arc of radius rQ about Q, then the result.
+colors [base, rP side, rQ side], size 19, z 10, baseAt, xDeg })`: base PQ, an arc of radius rP about P, an arc of radius rQ about Q, then the result.
 `{ kind, apex, gap, base(), arcs(), show(), finish(), tri (a CH5.tri for a triangle, else null), bars (flat), brace and gapLabel (none), hide(), mobs, region(pad = 0.6) }`.
 `finish()`: triangle → the apex dot and name, then PX and QX with their lengths; flat → the meeting point flashes, then two 4 px-thick bars of
 lengths rP and rQ lie end to end 4 px above the base, exactly covering it; none → a grey brace over the stretch between the arcs, labeled with the gap.
-Arcs aim at the apex, at the meeting point, or at the ends of the gap.
+Arcs aim at the apex, at the meeting point, or at the ends of the gap. For flat and none the base label sits in the middle of the longest
+stretch of base no arc crosses (05-4 ROY and KEN: x = 1.5; `baseAt` overrides, as a fraction along P→Q; a triangle keeps 0.5); the flat
+meeting point's name sits below the base, 45° toward the longer bar (`xDeg` overrides the heading), and it and the gap label move out until
+they clear the arcs; each bar's label slides toward the bar's outer end until it clears them.

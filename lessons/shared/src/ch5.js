@@ -4,7 +4,8 @@
 // FINAL API
 //   World units, y up. Headings are degrees counterclockwise from +x. Sizes in px are CSS px x scene.uiScale.
 //   A point argument is [x, y] or a function returning [x, y]; mobs built from function points re-read them every frame.
-//   Every method that animates returns an engine Anim whose finish() sets the final state exactly (instant replay).
+//   Every method that animates returns an engine Anim whose finish() sets the final state exactly (instant replay). A hide()
+//   made before its mobs are on stage still removes them when it runs.
 //   Lines default to white #FFFFFF, construction to grey #888888; the lesson passes quantity colors. Names are upright
 //   KaTeX capitals. Nothing here takes pointer events: guesses use W.options / W.sorter / W.choice, explores W.dragPoint
 //   or fan.drag with function points. Every object has mobs (an array) and region(pad) -> [x0, y0, x1, y1].
@@ -18,11 +19,12 @@
 //   CH5.ticks(scene, p, q, n = 1, { at 0.5, len 12, gap 5, color, width 2, z 14 })
 //     -> { mobs, mob, show() Anim, hide() Anim, set({ n, color }), region(pad = 0.2) }
 //   CH5.seg(scene, p, q, { id, color, width 2, dash, z 10, ticks 0, label '' | KaTeX | 'length' | (len) => KaTeX, labelColor,
-//                           dp 1, unit '', side 1 | -1 | 'auto', away, labelGap 12, size 17 })
+//                           dp 1, unit '', side 1 | -1 | 'auto', away, labelGap 12, labelAt 0.5 (fraction along p->q), size 17,
+//                           clear: () => [polyline], slideTo (the label slides from labelAt toward slideTo until it clears them) })
 //     -> { id, line, label, ticks, mobs, len(), mid(), ends(), show({ runTime 0.8 }) Anim, hide() Anim, flash() Anim, set({ color, width,
-//          dash, label, labelColor }), region(pad = 0.3) }
+//          dash, label, labelColor, dp, unit, side, away, labelGap, labelAt, size }), region(pad = 0.3) }
 //   CH5.tri(scene, [{ id, p, name = id, dot = false } x3], { color, width 2, size 19, nameGap 16, sides: { AB: segOpts }, z 10 })
-//     -> { mobs, p(id), pt(id), seg(a, b[, opts]), length(a, b), angle(v), angleAt(v, a, b), opposite(x), centroid(),
+//     -> { mobs, p(id), pt(id), seg(a, b[, opts]) (opts on an existing side go to its set(); other keys throw), length(a, b), angle(v), angleAt(v, a, b), opposite(x), centroid(),
 //          point(id, p, { name, nameDeg, dot true, color }) -> { id, mobs, p(), show() Anim, hide() Anim },
 //          extend(at, from, len, { id, name, dash '6 5', color, nameDeg }) -> CH5.seg (with .point when named),
 //          mark(v, opts) -> AN.arc, markAt(v, a, b, opts) -> AN.arc, show({ lag 0.25, runTime 0.8 }) Anim, hide() Anim, region(pad = 0.6) }
@@ -30,7 +32,7 @@
 //     -> { mobs, tip(), at(t), swing({ runTime 1.4 }) Anim, trailArc({ sweep 30 }) -> mob (show(), hide()), hide() Anim,
 //          armMob, trailMob, region(pad = 0.4) }
 //   CH5.build(scene, P, Q, rP, rQ, { names { P, Q, X }, side 1, unit 'cm', labels true, sweep, color, arcColor, size 19, z 10,
-//                                    colors [base, rP, rQ] })
+//                                    colors [base, rP, rQ], baseAt (base label fraction), xDeg (flat: heading of X's name) })
 //     -> { kind, apex, gap, base(), arcs(), show() Anim, finish() Anim, tri, hide() Anim, mobs, region(pad = 0.6) }
 (function (root) {
   const CH5 = {};
@@ -96,10 +98,10 @@
   const px = (scene, v) => v * ui(scene) / scene.cam.s;                         // CSS px (x uiScale) in world units
   const tex = (name) => (/^[A-Za-z0-9'′]+$/.test(name) ? `\\mathrm{${name.replace(/′/g, "'")}}` : name);
   const r2 = (v) => Math.round(v * 100) / 100;
-  const inScene = (ms) => ms.filter((m) => m && m.scene);
   // an Anim knows its scene, so finish() works even on an Anim that was never played
   const own = (scene, a) => { a.scene = scene; return a; };
-  const fadeAll = (scene, ms, runTime = 0.5) => own(scene, E.AnimGroup(inScene(ms).map((m) => (m.hide && m.parts ? m.hide() : E.FadeOut(m, { runTime })))));
+  // a fade of every mob, made whether or not the mob is on stage yet: FadeOut removes only what is on stage when it runs
+  const fadeAll = (scene, ms, runTime = 0.5) => own(scene, E.AnimGroup([...new Set(ms.filter(Boolean))].map((m) => (m.hide && m.parts ? m.hide() : E.FadeOut(m, { runTime })))));
   const boxOf = (pts, pad) => [Math.min(...pts.map((p) => p[0])) - pad, Math.min(...pts.map((p) => p[1])) - pad, Math.max(...pts.map((p) => p[0])) + pad, Math.max(...pts.map((p) => p[1])) + pad];
   const arcPts = (c, r, a, sweep, step = 3) => {
     const n = Math.max(4, Math.ceil(Math.abs(sweep) / step)), pts = [];
@@ -136,13 +138,34 @@
     },
   });
 
+  // does segment ab cross the box [x0, y0, x1, y1]? (Liang-Barsky clip)
+  const segHitsBox = (a, b, x0, y0, x1, y1) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    let t0 = 0, t1 = 1;
+    for (const [pp, qq] of [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dy, a[1] - y0], [dy, y1 - a[1]]]) {
+      if (Math.abs(pp) < 1e-15) { if (qq < 0) return false; continue; }
+      const r = qq / pp;
+      if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+    return true;
+  };
+  const lineHitsBox = (pts, box) => { for (let i = 1; i < pts.length; i++) if (segHitsBox(pts[i - 1], pts[i], ...box)) return true; return false; };
+
   // A name (or any KaTeX) that sits `gap` px from a point, on a heading (degrees, or a function returning one).
+  // With clear: () => [polyline, ...] (world points), it moves further out along the heading, 2 px at a time, until its box
+  // (plus 4 px) crosses none of them.
   function nameMob(scene, p, content, o = {}) {
     const size = o.size ?? 19, gap = o.gap ?? 16;
     const lab = new E.Label(content, { at: () => pt(p), size, color: o.color || WHITE, z: o.z ?? 12 });
     lab.addUpdater(() => {
       const h = (typeof o.deg === 'function' ? o.deg() : o.deg ?? 90) * RAD, ux = Math.cos(h), uy = Math.sin(h);
-      const m = measureTex(lab.content, size * ui(scene)), off = gap * ui(scene) + half(m, ux, uy);
+      const m = measureTex(lab.content, size * ui(scene));
+      let off = gap * ui(scene) + half(m, ux, uy);
+      if (o.clear) {
+        const lines = o.clear(), at = pt(p), k = 1 / scene.cam.s, hw = m.w / 2 * k + px(scene, 4), hh = m.h / 2 * k + px(scene, 4);
+        const boxAt = (d) => { const c = [at[0] + ux * d * k, at[1] + uy * d * k]; return [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh]; };
+        for (let i = 0; i < 60 && lines.some((l) => lineHitsBox(l, boxAt(off))); i++) off += 2 * ui(scene);
+      }
       lab.dx = ux * off; lab.dy = -uy * off;
     });
     return lab;
@@ -178,8 +201,10 @@
   CH5.ticks = ticks;
 
   // ------------------------------------------------------------ CH5.seg
+  // what seg.set restyles; the label updater reads them every frame, so the label follows
+  const SET_KEYS = ['color', 'width', 'dash', 'label', 'labelColor', 'dp', 'unit', 'side', 'away', 'labelGap', 'labelAt', 'size'];
   function seg(scene, p, q, o = {}) {
-    const st = Object.assign({ id: undefined, color: WHITE, width: 2, dash: null, z: 10, ticks: 0, label: '', labelColor: null, dp: 1, unit: '', side: 1, away: null, labelGap: 12, size: 17 }, o);
+    const st = Object.assign({ id: undefined, color: WHITE, width: 2, dash: null, z: 10, ticks: 0, label: '', labelColor: null, dp: 1, unit: '', side: 1, away: null, labelGap: 12, labelAt: 0.5, size: 17 }, o);
     const P = () => pt(p), Q = () => pt(q);
     const line = new E.PathMob([P(), Q()], { stroke: st.color, width: st.width, z: st.z, cap: 'round' });
     if (st.dash) line.style.dash = st.dash;
@@ -188,24 +213,36 @@
     S.len = () => dist(P(), Q());
     S.ends = () => [P(), Q()];
     S.mid = () => { const a = P(), b = Q(); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    // where the label sits along p->q: labelAt, or with clear: () => [polyline, ...], the first fraction from labelAt toward
+    // slideTo (in steps of 0.02) where the label's box (plus 4 px) crosses none of those lines
+    let at = st.labelAt;
+    const along = (t) => { const a = P(), b = Q(); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    const anchor = () => along(at);
     const content = () => {
       const L = st.label;
       if (L === 'length') return CH5.len(S.len(), { dp: st.dp, unit: st.unit });
       if (typeof L === 'function') return L(S.len());
       return L || '';
     };
-    const label = new E.Label(content(), { at: S.mid, size: st.size, color: st.labelColor || st.color, z: st.z + 2 });
+    const label = new E.Label(content(), { at: anchor, size: st.size, color: st.labelColor || st.color, z: st.z + 2 });
     label.addUpdater(() => {
       const c = content();
       if (c !== label.content) label.setContent(c);
       const a = P(), b = Q(), u = unit(a, b), nn = [-u[1], u[0]];
       let s = st.side;
       if (s === 'auto') {
-        const w = st.away ? pt(st.away) : null, m = S.mid();
+        const w = st.away ? pt(st.away) : null, m = anchor();
         s = w && (w[0] - m[0]) * nn[0] + (w[1] - m[1]) * nn[1] > 0 ? -1 : 1;
       }
       const ux = nn[0] * s, uy = nn[1] * s;
       const ext = c ? measureTex(c, st.size * ui(scene)) : { w: 0, h: 0 }, off = st.labelGap * ui(scene) + half(ext, ux, uy);
+      at = st.labelAt;
+      if (st.clear && c) {
+        const lines = st.clear(), k = 1 / scene.cam.s, hw = ext.w / 2 * k + px(scene, 4), hh = ext.h / 2 * k + px(scene, 4);
+        const to = st.slideTo ?? st.labelAt, step = to > at ? 0.02 : -0.02;
+        const hits = (t) => { const m = along(t), cx = m[0] + ux * off * k, cy = m[1] + uy * off * k; return lines.some((l) => lineHitsBox(l, [cx - hw, cy - hh, cx + hw, cy + hh])); };
+        while (hits(at) && Math.abs(to - at) > 1e-9) at = Math.abs(to - at) < 0.02 ? to : at + step;
+      }
       label.dx = ux * off; label.dy = -uy * off;
       label.color = st.labelColor || st.color;
     });
@@ -219,10 +256,11 @@
       return own(scene, E.Succession([E.AnimGroup(first), ...(then.length ? [E.AnimGroup(then)] : [])]));
     };
     S.hide = () => fadeAll(scene, S.mobs);
-    S.flash = () => own(scene, E.AnimGroup([E.ShowPassingFlash(line, { color: st.color, runTime: 1 }), label.scene && E.Indicate(label, { scale: 1.2, runTime: 1 })]));
+    S.flash = () => own(scene, E.AnimGroup([E.ShowPassingFlash(line, { color: st.color, runTime: 1 }), E.Indicate(label, { scale: 1.2, runTime: 1 })]));
     S.set = (so = {}) => {
-      for (const k of ['color', 'width', 'dash', 'label', 'labelColor']) if (so[k] !== undefined) st[k] = so[k];
+      for (const k of SET_KEYS) if (so[k] !== undefined) st[k] = so[k];
       line.style.stroke = st.color; line.style.width = st.width; line.style.dash = st.dash || null;
+      label.size = st.size;
       if (so.label !== undefined && st.label && !label.scene && line.scene && line.partial[1] >= 1) scene.add(label);
       scene.requestRender();
       return S;
@@ -279,7 +317,12 @@
 
     T.seg = (a, b, so) => {
       const S = segs.get(key(a, b));
-      if (S) return so ? S.set(so) : S;
+      if (S && so) {
+        const bad = Object.keys(so).filter((k) => !SET_KEYS.includes(k));
+        if (bad.length) throw new Error(`CH5.tri: seg(${a}, ${b}) exists; set() cannot change ${bad.join(', ')}`);
+        return S.set(so);
+      }
+      if (S) return S;
       get(a); get(b);
       return mkSeg(a, b, so || {});
     };
@@ -399,6 +442,13 @@
     else if (rP > rQ) { braceEnds = [along(Qp, rQ), along(Pp, rP)]; aimP = braceEnds[1]; aimQ = braceEnds[0]; }
     else { braceEnds = [along(Pp, -rP), along(Qp, -rQ)]; aimP = braceEnds[0]; aimQ = braceEnds[1]; }
     const lab = st.labels ? 'length' : '';
+    // the base label sits in the middle of the longest stretch of base that no arc crosses (each arc crosses where it aims)
+    const baseAt = st.baseAt ?? (() => {
+      const cuts = [0, d, ...[aimP, aimQ].map((a) => (a[0] - Pp[0]) * u[0] + (a[1] - Pp[1]) * u[1]).filter((s) => s > 1e-9 && s < d - 1e-9)].sort((x, y) => x - y);
+      let best = [0, 0];
+      for (let i = 1; i < cuts.length; i++) if (cuts[i] - cuts[i - 1] > best[1] - best[0] + 1e-9) best = [cuts[i - 1], cuts[i]];
+      return d > 1e-12 ? (best[0] + best[1]) / 2 / d : 0.5;
+    })();
     const B = { kind, apex, gap, tri: null };
     const made = [];
 
@@ -412,7 +462,7 @@
     if (kind === 'triangle') {
       const T = tri(scene, [{ id: names.P, p: Pp }, { id: names.Q, p: Qp }, { id: names.X, p: apex, dot: true }], {
         color: st.color, size: st.size, z: st.z,
-        sides: { [names.P + names.Q]: { label: lab, unit: st.unit, color: colors[0] }, [names.P + names.X]: { label: lab, unit: st.unit, color: colors[1] }, [names.Q + names.X]: { label: lab, unit: st.unit, color: colors[2] } },
+        sides: { [names.P + names.Q]: { label: lab, unit: st.unit, color: colors[0], labelAt: st.baseAt ?? 0.5 }, [names.P + names.X]: { label: lab, unit: st.unit, color: colors[1] }, [names.Q + names.X]: { label: lab, unit: st.unit, color: colors[2] } },
       });
       B.tri = T;
       base = T.seg(names.P, names.Q);
@@ -423,22 +473,26 @@
         E.AnimGroup([sPX.show(), sQX.show()]),
       ];
     } else {
-      base = seg(scene, Pp, Qp, { color: colors[0], label: lab, unit: st.unit, side: -st.side, z: st.z });
+      base = seg(scene, Pp, Qp, { color: colors[0], label: lab, unit: st.unit, side: -st.side, z: st.z, labelAt: baseAt });
       nameP = nameMob(scene, Pp, tex(names.P), { size: st.size, color: st.color, z: st.z + 2, deg: headingFrom(Qp, Pp) });
       nameQ = nameMob(scene, Qp, tex(names.Q), { size: st.size, color: st.color, z: st.z + 2, deg: headingFrom(Pp, Qp) });
       made.push(...base.mobs, nameP, nameQ);
       if (kind === 'flat') {
         const dot = new E.Dot(apex, { r: 4, style: { fill: st.color, stroke: 'none', width: 0 }, z: st.z + 1 });
-        const nameX = nameMob(scene, apex, tex(names.X), { size: st.size, color: st.color, z: st.z + 2, gap: st.size + 6, deg: headingFrom([0, 0], nrm) });
+        // below the base, turned 45 degrees toward the longer bar, where neither arc passes (both leave the base straight across)
+        const toward = rQ >= rP ? 1 : -1;
+        const xDeg = st.xDeg ?? headingFrom([0, 0], [-nrm[0] + toward * u[0], -nrm[1] + toward * u[1]]);
+        const nameX = nameMob(scene, apex, tex(names.X), { size: st.size, color: st.color, z: st.z + 2, gap: 10, deg: xDeg, clear: () => [arcP.pts, arcQ.pts, [Pp, Qp]] });
         // two bars end to end, 4 px above the base, from P to the meeting point and on to Q
         const lift = () => { const k = px(scene, 4); return [nrm[0] * k, nrm[1] * k]; };
         const up = (p) => () => { const l = lift(); return [p[0] + l[0], p[1] + l[1]]; };
-        const bar = (a, b, color) => {
-          const S = seg(scene, up(a), up(b), { color, width: 4, label: lab, unit: st.unit, side: st.side, z: st.z + 1 });
+        // each bar's label slides toward the bar's outer end (inside its own circle) until it clears both arcs
+        const bar = (a, b, color, slideTo) => {
+          const S = seg(scene, up(a), up(b), { color, width: 4, label: lab, unit: st.unit, side: st.side, z: st.z + 1, clear: () => [arcP.pts, arcQ.pts], slideTo });
           S.line.style.cap = 'butt';
           return S;
         };
-        const b1 = bar(Pp, apex, colors[1]), b2 = bar(apex, Qp, colors[2]);
+        const b1 = bar(Pp, apex, colors[1], 0.2), b2 = bar(apex, Qp, colors[2], 0.8);
         B.bars = [b1, b2];
         made.push(dot, nameX, ...b1.mobs, ...b2.mobs);
         finishParts = () => [
@@ -465,7 +519,8 @@
           ];
         });
         const tipPt = () => { const k = depth() + lift(); return [(a[0] + b[0]) / 2 + nrm[0] * k, (a[1] + b[1]) / 2 + nrm[1] * k]; };
-        const gapLab = nameMob(scene, tipPt, CH5.len(gap, { unit: st.unit }), { size: 17, gap: 8, color: st.color, z: st.z + 2, deg: headingFrom([0, 0], nrm) });
+        // above the brace tip, then further up until it clears both arcs, which spread apart above the gap
+        const gapLab = nameMob(scene, tipPt, CH5.len(gap, { unit: st.unit }), { size: 17, gap: 8, color: st.color, z: st.z + 2, deg: headingFrom([0, 0], nrm), clear: () => [arcP.pts, arcQ.pts] });
         B.brace = brace; B.gapLabel = gapLab;
         made.push(brace, gapLab);
         finishParts = () => [E.Create(brace, { runTime: 0.6 }), E.Write(gapLab, { runTime: 0.6 })];

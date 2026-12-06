@@ -169,6 +169,11 @@ for (const vp of VPS) {
       assert.ok(p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], `${id} inside the region`);
     }
     // set, flash and hide
+    await h.ev(() => __t.T.seg('C', 'A', { unit: 'ft', dp: 2 }));
+    const ft = `${CH5.len(await h.ev(() => __t.T.length('C', 'A')), { dp: 2 })} ft`;
+    assert.ok((await texts(h)).includes(ft), `seg(a, b, { unit, dp }) restyles the side label to ${ft}`);
+    await h.ev(() => __t.T.seg('C', 'A', { unit: '', dp: 1 }));
+    await assert.rejects(h.ev(() => __t.T.seg('C', 'A', { ticks: 2 })), /set\(\) cannot change ticks/, 'a key set() does not take throws');
     await h.ev(() => __t.AP.set({ color: '#5cd0b3', dash: '4 4' }));
     assert.equal(await h.ev(() => __t.AP.line.el.getAttribute('stroke')), '#5cd0b3');
     const before = await h.ev(() => scene.mobs.length);
@@ -282,6 +287,47 @@ for (const vp of VPS) {
     await h.ctx.close();
   });
 
+  test(`CH5.build: ROY and KEN labels clear the arcs in both modes (${vp})`, async () => {
+    // how many arc segments cross a label's screen box (grown by 2 px)
+    const crossings = (h, expr) => h.ev((e) => {
+      const m = new Function('return (' + e + ')')(), r = m.el.getBoundingClientRect();       // cam.toScreen gives page px, like this box
+      const x0 = r.x - 2, y0 = r.y - 2, x1 = r.x + r.width + 2, y1 = r.y + r.height + 2;
+      const hit = (a, b) => {
+        let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+        for (const [p, q] of [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dy, a[1] - y0], [dy, y1 - a[1]]]) {
+          if (Math.abs(p) < 1e-12) { if (q < 0) return false; continue; }
+          const t = q / p; if (p < 0) { if (t > t1) return false; t0 = Math.max(t0, t); } else { if (t < t0) return false; t1 = Math.min(t1, t); }
+        }
+        return true;
+      };
+      let n = 0;
+      for (const arc of __t.b.arcs()) { const q = arc.pts.map((p) => scene.cam.toScreen(p)); for (let i = 1; i < q.length; i++) if (hit(q[i - 1], q[i])) n++; }
+      return n;
+    }, expr);
+    const nameOf = (letter) => `[...scene.mobs].find((m) => m.el && m.el.matches && m.el.matches('.lbl') && m.el.textContent === '${letter}')`;
+    for (const mode of ['learn', 'teach']) {
+      let h = await open(vp, { mode, beat: BEAT.roy });
+      const bx = await labBox(h, '__t.b.base().label');
+      const want = await h.toScreen([1.5, 0]);
+      close(bx.cx, want[0], 0.5, `${mode}: the ROY base label is centered at x = 1.5`);
+      assert.equal(await crossings(h, '__t.b.base().label'), 0, `${mode}: no arc crosses 7 cm`);
+      const o = await labBox(h, nameOf('O')), O = await h.toScreen([-0.5, 0]);
+      assert.ok(o.cy > O[1] && o.cx > O[0], `${mode}: O is named below the base, toward Y`);
+      assert.equal(await crossings(h, nameOf('O')), 0, `${mode}: no arc crosses the name O`);
+      for (const i of [0, 1]) assert.equal(await crossings(h, `__t.b.bars[${i}].label`), 0, `${mode}: no arc crosses bar label ${i}`);
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+
+      h = await open(vp, { mode, beat: BEAT.ken });
+      const kb = await labBox(h, '__t.b.base().label');
+      close(kb.cx, (await h.toScreen([1.5, 0]))[0], 0.5, `${mode}: the KEN base label is centered at x = 1.5`);
+      assert.equal(await crossings(h, '__t.b.base().label'), 0, `${mode}: no arc crosses 8 cm`);
+      assert.equal(await crossings(h, '__t.b.gapLabel'), 0, `${mode}: no arc crosses 1 cm`);
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    }
+  });
+
   test(`CH5 figures take real taps through W.choice (${vp})`, async () => {
     const h = await open(vp, { beat: BEAT.choice, state: 'asking' });
     assert.equal(await h.locked(), true);
@@ -337,44 +383,71 @@ for (const vp of VPS) {
       const F = {
         P: () => CH5.tri(scene, [{ id: 'A', p: [-4.5, 0] }, { id: 'B', p: [1.5, 0] }, { id: 'C', p: [-2, 4.4] }], { sides: { AB: { label: 'length', ticks: 2 }, BC: { label: (l) => `${l.toFixed(2)}` } } }),
       };
-      // each case builds a fresh figure and returns the Anims to run, in order
+      // each case builds a fresh figure and returns thunks, in order; each thunk makes its Anim just before it runs, so a hide() is
+      // made after the show() it follows has played (the ...Early cases make their hide() before anything is on stage).
+      // A case may list in __gone the mobs that must be off stage at the end.
+      const now = (a) => () => a;
       window.__cases = {
-        triShow: () => { const T = F.P(); return [T.show()]; },
+        triShow: () => { const T = F.P(); return [() => T.show()]; },
         triAll: () => {
           const T = F.P(); const M = T.point('M', [-0.25, 2.2]); const D = T.extend('B', 'A', 4, { name: 'D' }); const m = T.mark('A', { label: 'measure', color: '#f0ac5f' });
-          return [T.show(), M.show(), D.show(), m.show(), T.seg('A', 'C').flash(), T.hide()];
+          return [() => T.show(), () => M.show(), () => D.show(), () => m.show(), () => T.seg('A', 'C').flash(), () => T.hide()];
         },
-        triPartHide: () => { const T = F.P(); const M = T.point('M', [-0.25, 2.2]); return [T.show(), M.show(), M.hide()]; },
-        segShowFlash: () => { const S = CH5.seg(scene, [-3, -3], [3, -2], { label: 'length', unit: 'ft', ticks: 1, color: '#ee8fc6', dash: '6 5' }); return [S.show(), S.flash()]; },
-        segHide: () => { const S = CH5.seg(scene, [-3, -3], [3, -2], { label: 'a' }); return [S.show(), S.hide()]; },
-        ticks: () => { const t = CH5.ticks(scene, [0, 0], [3, 3], 3, { color: '#5cd0b3' }); return [t.show(), t.hide(), t.show()]; },
-        compass: () => { const K = CH5.compass(scene, [-2, 3.4], Math.hypot(1.5, 3.4), { from: [-3.5, 0], to: [4, 0] }); const a = K.trailArc(); return [K.swing(), a.show()]; },
-        compassNoArm: () => { const K = CH5.compass(scene, [-1.2, 2.8], 5.906, { from: [4, 0], to: 45, keepArm: false, dir: 'ccw' }); return [K.swing(), K.hide()]; },
-        buildALE: () => { const b = CH5.build(scene, [-2.5, 0], [2.5, 0], 4, 3, { names: { P: 'A', Q: 'E', X: 'L' } }); return [b.show()]; },
-        buildROY: () => { const b = CH5.build(scene, [-3.5, 0], [3.5, 0], 3, 4, { names: { P: 'R', Q: 'Y', X: 'O' } }); return [b.show()]; },
-        buildKEN: () => { const b = CH5.build(scene, [-4, 0], [4, 0], 2, 5, { names: { P: 'K', Q: 'E', X: 'N' } }); return [b.show()]; },
-        buildKENhide: () => { const b = CH5.build(scene, [-4, 0], [4, 0], 2, 5, { names: { P: 'K', Q: 'E', X: 'N' } }); return [b.show(), b.hide()]; },
+        triHideEarly: () => {
+          const T = F.P(); const M = T.point('M', [-0.25, 2.2]); const m = T.mark('A', { label: 'measure', color: '#f0ac5f' }); const hide = T.hide();
+          return [() => T.show(), () => M.show(), () => m.show(), now(hide)];
+        },
+        triPartHide: () => { const T = F.P(); const M = T.point('M', [-0.25, 2.2]); window.__gone = M.mobs; return [() => T.show(), () => M.show(), () => M.hide()]; },
+        pointHideEarly: () => { const T = F.P(); const M = T.point('M', [-0.25, 2.2]); const hide = M.hide(); window.__gone = M.mobs; return [() => T.show(), () => M.show(), now(hide)]; },
+        segShowFlash: () => { const S = CH5.seg(scene, [-3, -3], [3, -2], { label: 'length', unit: 'ft', ticks: 1, color: '#ee8fc6', dash: '6 5' }); return [() => S.show(), () => S.flash()]; },
+        segFlashEarly: () => { const S = CH5.seg(scene, [-3, -3], [3, -2], { label: 'length', unit: 'ft', ticks: 1 }); const f = S.flash(); return [() => S.show(), now(f)]; },
+        segHide: () => { const S = CH5.seg(scene, [-3, -3], [3, -2], { label: 'a' }); return [() => S.show(), () => S.hide()]; },
+        segHideEarly: () => { const S = CH5.seg(scene, [-3, -3], [3, -2], { label: 'a', ticks: 2 }); const hide = S.hide(); return [() => S.show(), now(hide)]; },
+        ticks: () => { const t = CH5.ticks(scene, [0, 0], [3, 3], 3, { color: '#5cd0b3' }); return [() => t.show(), () => t.hide(), () => t.show()]; },
+        ticksHideEarly: () => { const t = CH5.ticks(scene, [0, 0], [3, 3], 3); const hide = t.hide(); return [() => t.show(), now(hide)]; },
+        compass: () => { const K = CH5.compass(scene, [-2, 3.4], Math.hypot(1.5, 3.4), { from: [-3.5, 0], to: [4, 0] }); const a = K.trailArc(); return [() => K.swing(), () => a.show()]; },
+        compassNoArm: () => { const K = CH5.compass(scene, [-1.2, 2.8], 5.906, { from: [4, 0], to: 45, keepArm: false, dir: 'ccw' }); return [() => K.swing(), () => K.hide()]; },
+        compassHideEarly: () => {
+          const K = CH5.compass(scene, [-2, 3.4], Math.hypot(1.5, 3.4), { from: [-3.5, 0], to: [4, 0] }); const a = K.trailArc(); const hideArc = a.hide(), hide = K.hide();
+          return [() => K.swing(), () => a.show(), now(hideArc), () => a.show(), now(hide)];
+        },
+        buildALE: () => { const b = CH5.build(scene, [-2.5, 0], [2.5, 0], 4, 3, { names: { P: 'A', Q: 'E', X: 'L' } }); return [() => b.show()]; },
+        buildROY: () => { const b = CH5.build(scene, [-3.5, 0], [3.5, 0], 3, 4, { names: { P: 'R', Q: 'Y', X: 'O' } }); return [() => b.show()]; },
+        buildKEN: () => { const b = CH5.build(scene, [-4, 0], [4, 0], 2, 5, { names: { P: 'K', Q: 'E', X: 'N' } }); return [() => b.show()]; },
+        buildKENhide: () => { const b = CH5.build(scene, [-4, 0], [4, 0], 2, 5, { names: { P: 'K', Q: 'E', X: 'N' } }); return [() => b.show(), () => b.hide()]; },
+        buildALEhideEarly: () => { const b = CH5.build(scene, [-2.5, 0], [2.5, 0], 4, 3, { names: { P: 'A', Q: 'E', X: 'L' } }); const hide = b.hide(); return [() => b.show(), now(hide)]; },
+        buildROYhideEarly: () => { const b = CH5.build(scene, [-3.5, 0], [3.5, 0], 3, 4, { names: { P: 'R', Q: 'Y', X: 'O' } }); const hide = b.hide(); return [() => b.show(), now(hide)]; },
       };
       window.__run = async (name, how) => {
         scene.clear(); scene.render();
-        const anims = __cases[name]();
-        for (const a of anims) {
+        window.__gone = null;
+        const steps = __cases[name]();
+        for (const step of steps) {
+          const a = step();
           if (how === 'finish') a.finish();                      // never played: finish() alone
           else if (how === 'instant') { scene.instant = true; await scene.play(a); scene.instant = false; }
           else { scene.timeScale = 0.15; await scene.play(a); scene.timeScale = 1; }
         }
         scene.render();
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        return __snap();
+        return { snap: __snap(), left: scene.mobs.length, labels: document.querySelectorAll('#labels .lbl').length, gone: (__gone || []).filter((m) => scene.has(m)).length };
       };
     });
     const names = await h.ev(() => Object.keys(__cases));
+    // these cases end with everything hidden
+    const EMPTY = ['triAll', 'triHideEarly', 'segHide', 'segHideEarly', 'ticksHideEarly', 'compassNoArm', 'compassHideEarly', 'buildKENhide', 'buildALEhideEarly', 'buildROYhideEarly'];
     for (const n of names) {
-      const played = await h.ev((x) => __run(x, 'play'), n);
-      const instant = await h.ev((x) => __run(x, 'instant'), n);
-      const fin = await h.ev((x) => __run(x, 'finish'), n);
-      assert.equal(instant, played, `${n}: the instant replay matches the played picture`);
-      assert.equal(fin, played, `${n}: finish() alone matches the played picture`);
+      const runs = {};
+      for (const how of ['play', 'instant', 'finish']) {
+        const r = runs[how] = await h.ev(([x, w]) => __run(x, w), [n, how]);
+        if (EMPTY.includes(n)) {
+          assert.equal(r.left, 0, `${n} (${how}): nothing is left on stage`);
+          assert.equal(r.labels, 0, `${n} (${how}): no label is left`);
+        }
+        assert.equal(r.gone, 0, `${n} (${how}): the hidden part is off stage`);
+      }
+      assert.equal(runs.instant.snap, runs.play.snap, `${n}: the instant replay matches the played picture`);
+      assert.equal(runs.finish.snap, runs.play.snap, `${n}: finish() alone matches the played picture`);
     }
     // the player's own rebuild: the next beat replays the KEN build instantly and keeps it on stage
     await h.goto(BEAT.ken, 'done');
