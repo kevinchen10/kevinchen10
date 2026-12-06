@@ -190,7 +190,7 @@
   });
 
   beat('name', {
-    learn: 'Its corners A, B and C are its vertices. We name it △ABC, read “triangle ABC”; △ stands for the word. Any order of the letters works.',
+    learn: 'Its corners A, B and C are its vertices. We name it △ABC; △ means “triangle”. Any order works: with three corners, every order goes around it.',
     teach: 'Read the name △ABC',
     ask: 'Name this triangle in two other ways.',
     answer: 'Any order of the vertices: △BCA, △CAB, △ACB, △BAC or △CBA.',
@@ -283,7 +283,7 @@
   });
 
   beat('opposite', {
-    learn: '$\\overline{AB}$ does not touch ∠C at all; it lies across the triangle from it. We say $\\overline{AB}$ is *opposite* ∠C, and ∠C is opposite $\\overline{AB}$.',
+    learn: '$\\overline{AB}$ misses C, the vertex of ∠C; it lies across the triangle. So $\\overline{AB}$ is *opposite* ∠C, and ∠C is opposite $\\overline{AB}$.',
     teach: 'The arrow crosses from C to AB',
     ask: 'What does it mean for a side to be opposite an angle?',
     answer: 'The side lies across the triangle from the angle: it does not contain the angle\'s vertex.',
@@ -391,7 +391,7 @@
   // ================================================================== names by sides
   // three triangles in a row (wide) or a column (narrow): the offsets of △ABC, △DEF and △GHI
   const TRIO = (ctx) => (ctx.narrow
-    ? { off: [[0, 6.6], [0, 0], [0, -6.7]], spec: { x0: -3, x1: 3.5, y0: -8.2, y1: 9.2, lp: 34, rp: 34, tp: 26, bp: 26 } }
+    ? { off: [[0, 7.2], [0, 0], [0, -7.0]], spec: { x0: -3, x1: 3.5, y0: -8.5, y1: 9.8, lp: 34, rp: 34, tp: 26, bp: 26 } }
     : { off: [[-7.2, 0], [0.5, 0], [7.3, 0]], spec: { x0: -10.2, x1: 9.3, y0: -1.5, y1: 2.6, lp: 34, rp: 30, tp: 30, bp: 34 } });
   const shiftTri = (t, d) => { const o = {}; for (const k in t) o[k] = [t[k][0] + d[0], t[k][1] + d[1]]; return o; };
 
@@ -453,7 +453,7 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: I was loose. The definition says *at least* two equal sides, so every equilateral triangle is isosceles, too.',
+    learn: 'I have to confess: I left out “at least”. Isosceles means *at least* two equal sides, so equilateral triangles count too.',
     teach: '“At least” joins the definition',
     ask: 'Why does the definition of isosceles say “at least two”?',
     answer: 'So that a triangle with three equal sides also counts: every equilateral triangle is isosceles.',
@@ -499,14 +499,16 @@
 
   // ---- rows of definitions beside small triangles (drawn in screen pixels)
   const SIDE_DEFS = [
-    { pts: Object.values(TRI.ABC), ticks: [], text: 'scalene iff no two of its sides are equal' },
-    { pts: Object.values(TRI.DEF), ticks: [0, 1], text: 'isosceles iff at least two of its sides are equal' },
-    { pts: Object.values(TRI.GHI), ticks: [0, 1, 2], text: 'equilateral iff all three of its sides are equal' },
+    { name: 'ABC', pts: Object.values(TRI.ABC), ticks: [], text: 'scalene iff no two of its sides are equal' },
+    { name: 'DEF', pts: Object.values(TRI.DEF), ticks: [0, 1], text: 'isosceles iff at least two of its sides are equal' },
+    { name: 'GHI', pts: Object.values(TRI.GHI), ticks: [0, 1, 2], text: 'equilateral iff all three of its sides are equal' },
   ];
   function defRows(ctx, defs, reserveBottom) {
     const ui = ctx.uiScale, n = ctx.narrow, i = ctx.insets;
     const top = i.top + 8 * ui, bottom = ctx.size.h - i.bottom - reserveBottom;
-    const size = n ? 15 : 18, rowH = Math.min((bottom - top) / defs.length, 92 * ui), triH = Math.min(rowH * 0.62, 54 * ui);
+    // each small triangle carries its name under it (the feedback that follows names △DEF)
+    const size = n ? 15 : 18, nameZ = n ? 14 : 15, nameH = (nameZ + 14) * ui;
+    const rowH = Math.min((bottom - top) / defs.length, 92 * ui), triH = Math.min(rowH * 0.62, rowH - nameH - 6 * ui, 54 * ui);
     const triW = triH * 1.65, gap = 18 * ui;
     const textW = Math.min(stageW(ctx) - triW - gap - 10 * ui, 420 * ui);
     const widths = defs.map((d) => Math.min(textW, W.measure(d.text, { size: size * ui }).w + 4));
@@ -514,9 +516,11 @@
     const y0 = top + Math.max(0, (bottom - top - rowH * defs.length) / 2);
     return defs.map((d, k) => {
       const cy = y0 + (k + 0.5) * rowH;
-      const t = FIG.hudTri(ctx, d.pts, x0 + triW / 2, cy, triH, { ticks: d.ticks, colorSides: d.ticks });
+      const ty = cy - nameH / 2;
+      const t = FIG.hudTri(ctx, d.pts, x0 + triW / 2, ty, triH, { ticks: d.ticks, colorSides: d.ticks });
+      const nm = M(`\\triangle ${d.name}`, [x0 + triW / 2, ty + triH / 2 + nameH / 2 + 5 * ui], { size: nameZ });
       const txt = T(d.text, [x0 + triW + gap, cy], { size, align: 'left', width: Math.max(...widths) });
-      return { t, txt, mobs: [...t.mobs, txt] };
+      return { t, nm, txt, mobs: [...t.mobs, nm, txt] };
     });
   }
   const OPT_BAND = (ctx) => Math.round((ctx.narrow ? 120 : 70) * ctx.uiScale);
@@ -530,12 +534,12 @@
     await wipe(ctx);
     ctx.say();
     const rows = (S.defs = defRows(ctx, SIDE_DEFS, OPT_BAND(ctx)));
-    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([LaggedStart(r.t.mobs.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.2 }), Write(r.txt, { runTime: 1.2 })])), { lagRatio: 0.6 }));
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([LaggedStart(r.t.mobs.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.2 }), Write(r.nm, { runTime: 0.6 }), Write(r.txt, { runTime: 1.2 })])), { lagRatio: 0.6 }));
   });
 
   beat('rev-guess', {
     learn: 'Turn it around: must an isosceles triangle be equilateral? Tap Yes or No below, then the › arrow.',
-    teach: 'Is isosceles always equilateral?',
+    teach: 'Isosceles always equilateral? Tap a box',
     ask: 'Is every isosceles triangle equilateral?',
     answer: 'No: △DEF is isosceles, but its third side is shorter than the other two, so it is not equilateral.',
   }, async (ctx) => {
@@ -619,7 +623,7 @@
         found.add(kind);
         tell();
         try {
-          if (found.size >= 2) ctx.say('Found both. Moving one vertex changed all three angles, so the angles together decide the kind of triangle.', 'Both found. Continue.');
+          if (found.size >= 2) ctx.say('Found both. Moving only C changed all three angles, and the kind of triangle changed with them.', 'Both found. Continue.');
           else if (kind === 'obtuse') ctx.say('That is an obtuse angle: more than 90°. Now drag C until one angle is exactly 90°, a right angle.', 'Now make a right angle');
           else ctx.say('That is a right angle, marked by the square. Now drag C until one angle is more than 90°, an obtuse angle.', 'Now make an obtuse angle');
         } catch (e) { /* the beat changed */ }
@@ -648,9 +652,9 @@
 
   // ---- three small triangles with their names by angles
   const ANGLE_DEFS = [
-    { verts: TRI.ABC, name: 'acute', cond: 'iff all three of its angles are acute', focus: ['A', 'B', 'C'] },
-    { verts: TRI.RIGHT, name: 'right', cond: 'iff it has one right angle', right: 'A' },
-    { verts: TRI.OBTUSE, name: 'obtuse', cond: 'iff it has one obtuse angle', focus: ['A'] },
+    { verts: TRI.ABC, name: 'acute', cond: 'iff every angle is acute', focus: ['A', 'B', 'C'] },
+    { verts: TRI.RIGHT, name: 'right', cond: 'iff one of its angles is right', right: 'A' },
+    { verts: TRI.OBTUSE, name: 'obtuse', cond: 'iff one of its angles is obtuse', focus: ['A'] },
   ];
   const SMALL = 0.55;
   function smallTrio(ctx) {
@@ -674,10 +678,10 @@
     return { pts, spec, k };
   }
   beat('angle-defs', {
-    learn: 'A triangle is *acute* iff all its angles are acute, *right* iff it has a right angle, and *obtuse* iff it has an obtuse angle.',
+    learn: 'A triangle is *acute* iff every angle is acute, *right* iff one of its angles is right, and *obtuse* iff one of its angles is obtuse.',
     teach: 'Read the three names by angles',
     ask: 'Give the three names a triangle can get from its angles, with their definitions.',
-    answer: 'Acute: all three angles acute. Right: it has a right angle. Obtuse: it has an obtuse angle.',
+    answer: 'Acute: every angle is acute. Right: one of its angles is right. Obtuse: one of its angles is obtuse.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -703,32 +707,32 @@
   });
 
   beat('acute-all', {
-    learn: 'Acute needs all three angles acute; right or obtuse needs just one such angle. So this obtuse triangle still has two acute angles.',
-    teach: 'Compare “all three” with “one”',
+    learn: 'Acute needs every angle acute; obtuse needs just one obtuse angle. This obtuse triangle has two acute angles, yet it isn\'t acute.',
+    teach: 'Compare “every” with “one”',
     ask: 'Can an obtuse triangle have acute angles? How many?',
-    answer: 'Yes: it has one obtuse angle, and its other two angles are acute.',
+    answer: 'Yes: it has one obtuse angle, and its other two angles are acute. Having acute angles does not make a triangle acute; every angle must be.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(LaggedStart([
-      LG.highlight(S.defTexts[0][1], 'all three', { color: K.text }),
+      LG.highlight(S.defTexts[0][1], 'every', { color: K.text }),
       LG.highlight(S.defTexts[1][1], 'one', { color: K.text }),
       LG.highlight(S.defTexts[2][1], 'one', { color: K.text }),
     ], { lagRatio: 0.5 }));
     const f = S.small[2];
-    const extra = ['B', 'C'].map((v) => f.mark(v, { n: 1, kind: 'arc', color: K.teal }));
+    const extra = ['B', 'C'].map((v) => f.mark(v, { n: 1, kind: 'arc', color: K.text })); // the acute angles white, the obtuse one stays teal
     await ctx.play(AnimGroup(extra));
     await ctx.play(AnimGroup([f.glow('B'), f.glow('C')]));
   });
 
   beat('equiangular', {
-    learn: 'One more name: a triangle is *equiangular* iff all three of its angles are equal, like △GHI here. The word means “equal-angled”.',
+    learn: 'One more name: a triangle is *equiangular* iff its three angles are equal, like △GHI here. The word means “equal-angled”.',
     teach: 'Look at the three matching arcs',
     ask: 'What is an equiangular triangle? Give an example.',
     answer: 'A triangle whose three angles are all equal, like △GHI, whose angles are each 60°.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const top = topText(ctx, 'equiangular iff all three of its angles are equal', ctx.narrow ? 16 : 19);
+    const top = topText(ctx, 'equiangular iff its three angles are equal', ctx.narrow ? 16 : 19);
     const rows = (S.eqRows = [top.mob]);
     camNow(ctx, GHI_SPEC(ctx, [0, 0], { top: Math.ceil(top.h + 12 * ctx.uiScale) }));
     const f = (S.ghi = tri(ctx, TRI.GHI));
@@ -740,12 +744,12 @@
 
   const SAY_KIND = {
     obtuse: 'Yes: ∠B measures 115.7°, more than 90°. One obtuse angle makes the triangle obtuse.',
-    acute: '∠F and ∠E are acute, but acute needs all three. ∠B is 115.7°, more than 90°, so △FEB is obtuse.',
+    acute: '∠F and ∠E are acute, but acute needs every angle acute. ∠B is 115.7°, more than 90°, so △FEB is obtuse.',
     right: 'No angle is exactly 90°, and ∠B is 115.7°, more than 90°. One obtuse angle makes △FEB obtuse.',
   };
   beat('kind-guess', {
     learn: 'Which name does △FEB get from its angles? Tap acute, right or obtuse below, then the › arrow.',
-    teach: 'Name △FEB by its angles, then ›',
+    teach: 'Tap acute, right or obtuse, then ›',
     ask: 'Is △FEB acute, right or obtuse?',
     answer: 'Obtuse: ∠B is 115.7°, more than 90°; one obtuse angle is enough.',
   }, async (ctx) => {
@@ -768,7 +772,7 @@
   });
 
   beat('two-words', {
-    learn: 'Every triangle gets two names, one from its sides and one from its angles. △FEB has no equal sides: it is a scalene obtuse triangle.',
+    learn: 'A triangle gets a name from its sides and one from its angles. △FEB has no equal sides: a scalene obtuse triangle.',
     teach: 'Read both names of △FEB',
     ask: 'Give △FEB its two names.',
     answer: 'Scalene (no two sides equal) and obtuse (∠B is more than 90°): a scalene obtuse triangle.',
@@ -785,7 +789,7 @@
   // ================================================================== legs and hypotenuse
   const DEF_SPEC = (ctx, ins) => ({ x0: -2, x1: 2, y0: -1.5, y1: 2.5, lp: ctx.narrow ? 56 : 70, rp: ctx.narrow ? 56 : 70, tp: 36, bp: 34, ins });
   beat('legs', {
-    learn: 'When an isosceles triangle has exactly two equal sides, those two sides are called its *legs*.',
+    learn: 'When exactly two sides of an isosceles triangle are equal, those two are its *legs*; with three equal, no pair stands out.',
     teach: 'Look at the two legs of △DEF',
     ask: 'What are the legs of an isosceles triangle?',
     answer: 'When exactly two sides are equal, those two equal sides are the legs ($\\overline{DE}$ and $\\overline{EF}$ in △DEF).',
@@ -802,7 +806,7 @@
 
   const JAN_SPEC = (ctx, ins) => ({ x0: -2.2, x1: 2.2, y0: -1.5, y1: 3, lp: 40, rp: 40, tp: 36, bp: 34, ins });
   beat('jan', {
-    learn: 'In △JAN, JA = JN, as the ticks show. Tap its two legs, two of the three sides, then the › arrow.',
+    learn: 'In △JAN, JA = JN, as the ticks show. Which two sides are its legs? Tap both sides, then the › arrow.',
     teach: 'Tap the two legs of △JAN, then ›',
     ask: 'Name the legs of △JAN, where JA = JN.',
     answer: '$\\overline{JA}$ and $\\overline{JN}$, the two equal sides; $\\overline{AN}$ is not a leg.',
@@ -848,7 +852,7 @@
     YA: '$\\overline{YA}$ starts at Y, so it helps form the right angle: it is a leg. The hypotenuse is opposite Y: $\\overline{MA}$.',
   };
   beat('may', {
-    learn: 'In △MAY, ∠Y is a right angle, marked by the square. Tap the hypotenuse, one of the three sides, then the › arrow.',
+    learn: 'In △MAY, ∠Y is a right angle (the square). Which side is the hypotenuse? Tap that side, then the › arrow.',
     teach: 'Tap the hypotenuse of △MAY, then ›',
     ask: 'Which side of △MAY is the hypotenuse, if ∠Y is a right angle?',
     answer: '$\\overline{MA}$, the side opposite the right angle; $\\overline{MY}$ and $\\overline{YA}$ are the legs.',
@@ -871,8 +875,8 @@
     { id: 'NOV', title: '\\triangle NOV', parts: `NV=${gold('3\\text{ cm}')},\\ \\measuredangle V=${teal('60^{\\circ}')},\\ VO=${gold('3\\text{ cm}')}` },
     { id: 'DEC', title: '\\triangle DEC', parts: `\\measuredangle D=${lav('95^{\\circ}')},\\ DC=${gold('3\\text{ cm}')},\\ \\measuredangle C=${teal('60^{\\circ}')}` },
   ];
-  // the recipes' figures sit 6.3 apart on a wide stage and 3.8 apart on a phone, so the row stays readable
-  const GAP = (ctx) => (ctx.narrow ? 3.8 : 6.3);
+  // the recipes' figures sit 6.3 apart on a wide stage and 4.4 apart on a phone, so neighbors' letters (T and N, V and D) stay apart
+  const GAP = (ctx) => (ctx.narrow ? 4.4 : 6.3);
   const REC = (ctx) => TRI.recipes(GAP(ctx));
   // the cards: above each figure (wide) or stacked at the top (narrow); returns the mobs and the band they take
   function recipeCards(ctx) {
@@ -900,6 +904,8 @@
     C.cards.forEach((c, i) => { c.title.at = [xs[i], c.title.at[1]]; c.parts.at = [xs[i], c.parts.at[1]]; });
   };
   const recSpec = (ctx, ins) => ({ x0: -GAP(ctx) - 0.9, x1: GAP(ctx) + 0.9, y0: -2, y1: 1.68, lp: 20, rp: 20, tp: 28, bp: 28, ins });
+  // on a phone, while △NOV is laid on △OCT: only △OCT and △NOV, about twice as large
+  const whySpec = (ctx, ins) => ({ x0: -GAP(ctx) - 0.9, x1: 0.9, y0: -2, y1: 1.68, lp: 20, rp: 24, tp: 28, bp: 28, ins });
   const cardMobs = (C) => C.cards.flatMap((c) => [c.title, c.parts]).filter(Boolean);
 
   beat('recipes', {
@@ -924,6 +930,7 @@
     const cols = { 60: K.teal, 95: K.lav };
     const arcs = parts.filter((p) => p[0] === 'angle').map((p) => f.angle(p[1], arcOpts(ctx, { color: cols[p[2]], rpx: n ? 12 : 18, width: 2 })));
     const sides = parts.filter((p) => p[0] === 'side').map((p) => p[1]);
+    for (const k of sides) f.side(k).set({ stroke: K.gold }); // the recipe's 3 cm sides gold, as on its card
     return { f, arcs, sides };
   }
   function drawRecipe(ctx, R) {
@@ -943,12 +950,12 @@
   const YT_SAY = {
     'oct-dec': 'Yes. Each has a 3 cm side with a 60° angle at one end and a 95° angle at the other. Different letters, same triangle.',
     'oct-nov': 'Close: they share a 60° angle and a 3 cm side. But watch the third part; the next step lays one on the other.',
-    'nov-dec': '△NOV\'s 60° angle sits between two 3 cm sides, and it has no 95° angle; △DEC does. They can\'t match.',
+    'nov-dec': '△NOV has no 95° angle, so it can\'t match △DEC. △DEC, like △OCT, has its 3 cm side between 60° and 95°.',
     none: 'The letters and the order differ, but △DEC\'s 3 cm side lies between 60° and 95°, just like △OCT\'s. Those two match.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Two of these recipes make the same triangle, the same size and the same shape. Which two? Tap a pair below, then ›.',
-    teach: 'Tap the two matching recipes, then ›',
+    learn: 'Your turn. Do two of these recipes make the same triangle, the same size and shape? Tap a pair below, or No two match, then ›.',
+    teach: 'Tap a pair or “No two match”, then ›',
     ask: 'Which two recipes give the same triangle? Why not △OCT and △NOV?',
     answer: '△OCT and △DEC: in both, a 3 cm side lies between a 60° angle and a 95° angle. △OCT and △NOV share a 60° angle and a 3 cm side, but their third parts differ.',
   }, async (ctx) => {
@@ -972,15 +979,22 @@
   });
 
   beat('your-turn-why', {
-    learn: 'In △OCT and △DEC, the 3 cm side lies between the 60° and the 95° angles. Same parts in the same places: the same triangle.',
+    learn: 'Watch △NOV on △OCT: the 60° corner and 3 cm side fit, but its third corner stops short of C. △DEC\'s copy fits exactly.',
     teach: 'Watch △NOV laid on △OCT',
     ask: 'Why does △NOV not match △OCT, though they share a 60° angle and a 3 cm side?',
     answer: 'Their third parts differ: △OCT has a 95° angle at the other end of its 3 cm side, △NOV a second 3 cm side. Laid on △OCT, △NOV\'s third corner stops short of C.',
   }, async (ctx) => {
-    if (S.ytPick === 'oct-nov') ctx.say('Beyond the shared parts, △OCT\'s third is a 95° angle while △NOV\'s is another 3 cm side.', 'Watch △NOV laid on △OCT');
+    if (S.ytPick === 'oct-nov') ctx.say('They share a 60° angle and a 3 cm side, but △OCT\'s third part is a 95° angle; △NOV\'s is another 3 cm side.', 'Watch △NOV laid on △OCT');
     else ctx.say();
     const R = S.rec, oct = R.OCT.f;
     await ctx.play(FadeOut(live(S.decCopy.mobs), { runTime: 0.5 }));
+    if (ctx.narrow) {
+      // on a phone the row of figures is too small to watch: the boxes go, △DEC's figure steps aside (its copy comes back
+      // on △OCT below), and the camera closes in on △OCT and △NOV; three-parts brings the whole row back
+      S.decAway = live(R.DEC.f.mobs);
+      await ctx.play(AnimGroup([S.opts.hide(), FadeOut(S.decAway, { runTime: 0.5 }), cam(ctx, whySpec(ctx, { top: S.cards.band, bottom: Math.round(10 * ctx.uiScale) }), { runTime: 0.9 })]));
+      S.opts = null;
+    }
     const cp = (S.novCopy = R.NOV.f.copy());
     await ctx.play(cp.show({ runTime: 0.5 }));
     const rec = REC(ctx), land = TRI.novOnOct(rec);
@@ -995,16 +1009,17 @@
   });
 
   beat('three-parts', {
-    learn: 'Each recipe named only three of the six parts, yet it fixed a whole triangle. Which three are enough is a question for the next lessons.',
+    learn: 'Each recipe gave just three of the six parts, yet that was enough to draw the whole triangle. Which three? Next lessons.',
     teach: 'Count the parts in each recipe',
     ask: 'How many parts did each recipe give? What does that suggest?',
-    answer: 'Three of the six. Three well-chosen parts can fix a whole triangle; the next lessons find which three.',
+    answer: 'Three of the six. Three well-chosen parts are enough to draw a whole triangle; the next lessons find which three.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow, C = S.cards;
-    await ctx.play(S.opts.hide());
-    S.opts = null;
-    await ctx.play(cam(ctx, recSpec(ctx, { top: C.band + Math.round((n ? 0 : 26) * ui), bottom: Math.round((n ? 70 : 10) * ui) }), { runTime: 0.8 }));
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const back = S.decAway || [];
+    S.decAway = null;
+    await ctx.play(AnimGroup([cam(ctx, recSpec(ctx, { top: C.band + Math.round((n ? 0 : 26) * ui), bottom: Math.round((n ? 70 : 10) * ui) }), { runTime: 0.8 }), ...(back.length ? [FadeIn(back, { runTime: 0.8 })] : [])]));
     placeCards(ctx, C);
     S.counts = [];
     const pulse = (id) => AnimGroup(S.rec[id].f.names().map((v) => Indicate(S.rec[id].f.label(v), { scale: 1.2 })));
@@ -1053,13 +1068,13 @@
     'A triangle has six parts: three sides and three angles.',
     'A side is included between the two angles at its ends and is opposite the third angle.',
     'By its sides a triangle is scalene (no equal sides), isosceles (at least two) or equilateral (all three).',
-    'By its angles it is acute (all three acute), right (a right angle) or obtuse (an obtuse angle).',
+    'By its angles it is acute (every angle acute), right (one right angle) or obtuse (one obtuse angle).',
   ];
   beat('takeaway', {
     learn: 'What to keep: a triangle has six parts. Its sides make it scalene, isosceles or equilateral; its angles make it acute, right or obtuse.',
     teach: 'What to keep from this lesson',
     ask: 'State the six parts of a triangle and the names it gets from its sides and from its angles.',
-    answer: 'Three sides and three angles. By sides: scalene, isosceles (at least two equal sides), equilateral. By angles: acute (all three acute), right, obtuse.',
+    answer: 'Three sides and three angles. By sides: scalene, isosceles (at least two equal sides), equilateral. By angles: acute (every angle acute), right, obtuse.',
   }, async (ctx) => {
     await wipe(ctx, 0.8);
     ctx.say();

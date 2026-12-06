@@ -157,7 +157,7 @@ test('the lesson\'s own numbers: △ABC 6.5, 4.9, 5.6; △FEB 43.5°, 20.8°, 11
   await goTo(page, await idx(page, 'kind-guess')); await settle(page);
   await page.locator('[data-opt="acute"]').click();
   await finishGuess(page);
-  assert.match(await text(page, '#caption'), /acute needs all three/);
+  assert.match(await text(page, '#caption'), /acute needs every angle acute/);
   await ctx.close();
 });
 
@@ -176,7 +176,7 @@ test('your turn: the tempting △OCT and △NOV gets its own explanation and a c
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(page);
-  assert.match(await text(page, '#caption'), /95° angle while △NOV.s is another 3 cm side/);
+  assert.match(await text(page, '#caption'), /third part is a 95° angle; △NOV.s is another 3 cm side/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
@@ -237,8 +237,31 @@ test('a takeaway beat states the parts and the names on screen, just before the 
   const t = (await shown(page)).replace(/\s+/g, ' ');
   assert.match(t, /six parts: three sides and three angles/);
   assert.match(t, /scalene \(no equal sides\), isosceles \(at least two\) or equilateral/);
-  assert.match(t, /acute \(all three acute\), right \(a right angle\) or obtuse/);
+  assert.match(t, /acute \(every angle acute\), right \(one right angle\) or obtuse \(one obtuse angle\)/);
   assert.equal(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'teaser').guide.teach), 'Next: Congruent Polygons');
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('review fixes: the small triangles are named, your turn keeps its cue, and on a phone △NOV on △OCT is shown large', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'side-defs')); await settle(page); await page.waitForTimeout(200);
+  const t = (await shown(page)).replace(/\s+/g, '');
+  for (const s of ['△ABC', '△DEF', '△GHI']) assert.ok(t.includes(s), `side-defs names ${s}`);
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g['your-turn'].learn, /^Your turn\./);
+  assert.doesNotMatch(g['your-turn'].learn, /^Your turn\. Two of these/);
+  assert.match(g['angle-defs'].learn, /every angle is acute/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  const p = await open(PHONE, '?mode=learn');
+  const scaleAt = async (id) => { await goTo(p.page, await idx(p.page, id)); await settle(p.page); await p.page.waitForTimeout(200); return p.page.evaluate(() => window.scene.cam.s); };
+  const sTurn = await scaleAt('your-turn');
+  const sWhy = await scaleAt('your-turn-why');
+  assert.equal(await p.page.locator('[data-opt]:visible').count(), 0, 'the option boxes are gone on a phone in your-turn-why');
+  assert.ok(sWhy > 1.6 * sTurn, `the figures grow on a phone: ${sTurn} -> ${sWhy}`);
+  const sParts = await scaleAt('three-parts');
+  assert.ok(Math.abs(sParts - sTurn) / sTurn < 0.2, 'three-parts shows the whole row again');
+  assert.deepEqual(p.errors, []);
+  await p.ctx.close();
 });
