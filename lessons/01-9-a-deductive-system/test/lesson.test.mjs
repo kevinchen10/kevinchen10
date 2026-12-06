@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
 const GUESS = ['italian', 'card-terms', 'sufficient', 'consistent', 'your-turn'];
+const VAGUE = /tap your answer|tap\.$|drag the card\b|sort them\.$/i;
 const BOOK = /jacobs|harold|exercise \d/i;
 
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 14, 'the quote and 13 designed beats');
+  assert.equal(beats.length, 42, 'the quote and 41 designed beats');
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
@@ -16,6 +17,7 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
     for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k] || '', BOOK, `${b.id} guide.${k} names the book`);
+    for (const k of ['learn', 'teach']) assert.doesNotMatch(b.g[k] || '', VAGUE, `${b.id} guide.${k} gives a direction that does not name what to tap or drag`);
   }
   assert.equal(beats[0].id, 'quote', 'the quote is the first beat');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'A Deductive System');
@@ -26,8 +28,26 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
 test('the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.deepEqual(ids, ['quote', 'dictionary', 'italian', 'undefined', 'postulates', 'system', 'card-terms', 'game', 'sufficient', 'consistent', 'confess', 'your-turn', 'resolve', 'teaser']);
-  assert.equal(ids.length, 14, 'quote + 13 designed beats');
+  assert.deepEqual(ids, ['quote', 'dictionary', 'loop', 'circular', 'italian-dict', 'italian', 'card', 'words-tree', 'supercheck', 'undefined', 'proofs', 'postulates',
+    'base', 'build', 'theorems', 'system', 'card-kinds', 'card-terms', 'card-theorem', 'game', 'game-map', 'dice', 'sufficient', 'sufficient-name',
+    'rules2', 'grid', 'grid-cover', 'consistent', 'consistent-name', 'confess', 'swap-dice', 'swap', 'boddy', 'boddy-hint', 'your-turn', 'boddy-marks',
+    'boddy-system', 'resolve', 'quote-again', 'takeaway', 'teaser', 'teaser-words']);
+  assert.equal(ids.length, 42, 'quote + 41 designed beats');
+  await ctx.close();
+});
+
+test('each new word is named only after its picture, in a beat of its own', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '' })));
+  const at = (id) => beats.findIndex((b) => b.id === id);
+  const named = (word) => beats.findIndex((b) => b.learn.includes(`*${word}*`));
+  // [the word, the beat that shows its picture or asks about it first]
+  for (const [word, after] of [['circular', 'loop'], ['undefined terms', 'words-tree'], ['postulates', 'proofs'], ['deductive system', 'theorems'],
+    ['sufficient', 'sufficient'], ['double', 'dice'], ['consistent', 'consistent']]) {
+    assert.ok(named(word) > at(after), `“${word}” is named in ${beats[named(word)] && beats[named(word)].id}, not after ${after}`);
+  }
+  // the guess beats never name the idea they ask about
+  for (const id of ['sufficient', 'consistent']) assert.doesNotMatch(beats[at(id)].learn, /\*(sufficient|consistent)\*/);
   await ctx.close();
 });
 
@@ -47,6 +67,7 @@ test('teaching mode never shows a subtitle, and every beat shows a one-line dire
 });
 
 test('captions fit: two lines at 1093 px, three at 360 px, before and after the reveal', async () => {
+  const problems = [];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     const n = await page.evaluate(() => window.LESSON.beats.length);
@@ -55,7 +76,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after the 
       const m = await settle(page);
       await page.waitForTimeout(150);
       const id = await page.evaluate(() => document.body.dataset.beatId);
-      assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
+      if ((await captionLines(page)) > limit) problems.push(`${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
       if (m !== 'asking') continue;
       for (const kind of ['right', 'wrong']) {
         if (kind === 'wrong' && !ACT[id].wrong) continue;
@@ -64,12 +85,13 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after the 
         await page.evaluate(() => document.getElementById('next').click());
         await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
         await page.waitForTimeout(150);
-        assert.ok((await captionLines(page)) <= limit, `${id} (${kind}) at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
+        if ((await captionLines(page)) > limit) problems.push(`${id} (${kind}) at ${vp.width}: ${await captionLines(page)} lines after: ${await text(page, '#caption')}`);
       }
     }
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+  assert.deepEqual(problems, []);
 });
 
 test('no visible text names the book, its author, or an exercise number', async () => {

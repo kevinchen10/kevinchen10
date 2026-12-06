@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'opinion', 'bars', 'same-number', 'which-property', 'solution', 'soda', 'squares', 'confess', 'snails', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'opinion', 'rules', 'equation', 'two-bars', 'bars', 'same-number', 'reflexive', 'symmetric', 'transitive', 'solve', 'table', 'chain', 'subtract', 'which-property', 'divide', 'solution', 'substitution', 'soda-points', 'soda-facts', 'soda-double', 'soda', 'square', 'root-rule', 'squares', 'root-sign', 'confess', 'mtal-points', 'mtal', 'snails', 'snail-laws', 'equivalence', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });

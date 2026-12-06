@@ -20,7 +20,9 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'doors', 'signs', 'door-guess', 'try-rooms', 'suppose', 'pattern', 'bridge', 'confess', 'assume', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'reductio',
+  'doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b', 'hand', 'hand-count', 'bridge', 'bridge-why', 'confess', 'tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop',
+  'game', 'scoring', 'your-turn', 'eleven', 'check-scores', 'resolve', 'resolve-guess', 'takeaway', 'teaser', 'teaser-ask'];
 const RIGHT = { 'door-guess': 'B', bridge: 'yes', assume: 'not-pants', 'your-turn': 'packers' };
 let browser;
 before(async () => { browser = await chromium.launch(); });
@@ -177,9 +179,53 @@ test('the doors: lamps start unknown; tapping A shows both signs true and a zigz
   await ctx.close();
 });
 
+test('the scene is built one piece at a time: signs, then the rule, then the lamps', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return hudText(page); };
+  let t = await at('signs');
+  assert.ok(t.some((x) => x.includes('a lady is in this room')), 'the signs are up');
+  assert.ok(!t.includes('One sign is true. The other is false.'), 'the rule waits for its own step');
+  assert.ok(!t.includes('?'), 'the lamps wait for their own step');
+  t = await at('rule');
+  assert.ok(t.includes('One sign is true. The other is false.'));
+  assert.ok(!t.includes('?'));
+  t = await at('lamps');
+  assert.deepEqual(t.filter((x) => x === '?'), ['?', '?']);
+  await ctx.close();
+});
+
+test('the reasons: sign B is true wherever the lady is; the lady behind A makes both signs true', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const lamps = () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.trim()).filter((t) => ['true', 'false', '?'].includes(t)));
+  await goTo(page, await idx(page, 'sign-b'));
+  await settle(page); await page.waitForTimeout(500);
+  assert.deepEqual(await lamps(), ['?', 'true']);
+  await goTo(page, await idx(page, 'sign-a'));
+  await settle(page); await page.waitForTimeout(500);
+  assert.deepEqual(await lamps(), ['true', 'true']);
+  assert.ok((await hudText(page)).includes('Both true: breaks the rule.'));
+  await ctx.close();
+});
+
+test('the proof is written one link per step before it is named', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const boxes = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return squash(await page.evaluate(() => document.body.innerText)); };
+  let t = await boxes('suppose');
+  assert.ok(t.includes(squash('Suppose the lady is not in room B.')));
+  assert.ok(!t.includes(squash('Then she is in room A.')), 'one link at a time');
+  t = await boxes('then');
+  assert.ok(t.includes(squash('Then both signs are true.')) && !t.includes(squash('This contradicts the rule')));
+  t = await boxes('contradict');
+  assert.ok(t.includes(squash('This contradicts the rule: one sign is false.')) && !t.includes(squash('So the lady is in room B.')));
+  assert.match(await text(page, '#caption'), /contradiction/);
+  t = await boxes('indirect');
+  assert.match(await text(page, '#caption'), /indirect proof/);
+  await ctx.close();
+});
+
 test('the proof chain: suppose is periwinkle and struck out, the contradiction is a zigzag, the conclusion gold', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'suppose'));
+  await goTo(page, await idx(page, 'conclude'));
   await settle(page);
   await page.waitForTimeout(500);
   const s = await strokes(page);
@@ -190,7 +236,7 @@ test('the proof chain: suppose is periwinkle and struck out, the contradiction i
   await ctx.close();
 });
 
-test('bridge: 13 cards, 12 dashed places, the wrong pick still ends with the same proof', async () => {
+test('bridge: 13 cards, 12 dashed places, the wrong pick is marked wrong and still ends with the same proof', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'bridge', 'maybe');
   assert.match(await text(page, '#caption'), /The 13th has nowhere to go/);
@@ -198,17 +244,17 @@ test('bridge: 13 cards, 12 dashed places, the wrong pick still ends with the sam
   const dashed = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((p) => p.getAttribute('stroke-dasharray') === '4 4').length);
   assert.equal(dashed, 12);
   const t = squash(await page.evaluate(() => document.body.innerText));
-  assert.ok(t.includes(squash('13 cards, but only 12 places.')) && t.includes(squash('So some suit has more than three cards.')));
+  assert.ok(t.includes(squash('13 cards, but only 12 places (4 suits × 3).')) && t.includes(squash('So some suit has more than three cards.')));
   const s = await strokes(page);
   assert.ok(s.some((c) => /ffff00/.test(c)) && s.some((c) => /58c4dd/.test(c)));
-  assert.ok(!s.some((c) => /fc6255/.test(c)), 'no red cross outside the your-turn beat');
+  assert.equal(s.filter((c) => /fc6255/.test(c)).length, 1, 'one red cross beside the wrong pick');
   await ctx.close();
 });
 
 test('tailor: the wrong pick keeps the hypothesis and gets its own explanation; the supposition is periwinkle', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guess(page, 'assume', 'not-want');
-  assert.match(await text(page, '#caption'), /That denies the hypothesis/);
+  assert.match(await text(page, '#caption'), /Not quite\. That changes the if-part/);
   await page.waitForTimeout(4500);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('Suppose the tailor does not sew the pants first.')) && t.includes(squash('The tailor still wants to make the coat last.')));
@@ -220,8 +266,8 @@ test('your turn: the tempting wrong answer (the Bears) gets its own explanation 
     const { ctx, page } = await open(vp, '?mode=learn');
     await guess(page, 'your-turn', 'bears');
     const cap = await text(page, '#caption');
-    assert.match(cap, /The half-time lead tempts you/);
-    assert.match(cap, /Bears 18 needs 11 more points/);
+    assert.match(cap, /^Not quite\./);
+    assert.match(cap, /Bears 18 needs 11 more after their 7/);
     await page.waitForTimeout(6500);
     const s = await strokes(page);
     assert.equal(s.filter((c) => /fc6255/i.test(c)).length, 1, 'one red cross beside the wrong pick');
@@ -241,9 +287,9 @@ test('your turn: the tempting wrong answer (the Bears) gets its own explanation 
   await r.ctx.close();
 });
 
-test('the hook comes back: door B open with a blue frame, sign A grey and sign B white', async () => {
+test('the hook comes back: door B open with a blue frame, sign A gray and sign B white', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'resolve'));
+  await goTo(page, await idx(page, 'resolve-guess'));
   await settle(page);
   await page.waitForTimeout(1500);
   const s = await strokes(page);
@@ -251,6 +297,18 @@ test('the hook comes back: door B open with a blue frame, sign A grey and sign B
   assert.ok(s.some((c) => /ffff00/.test(c)), 'the learner’s door keeps its yellow frame');
   const lamps = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.trim()).filter((t) => ['true', 'false'].includes(t)));
   assert.deepEqual(lamps, ['false', 'true']);
+  await ctx.close();
+});
+
+test('the takeaway states the three steps on screen, just before the teaser', async () => {
+  const ids = IDS;
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1);
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  for (const x of ['Suppose the opposite of what you want to prove.', 'Reason step by step until you reach a contradiction: a clash with something you know.', 'So the supposition is false, and what you wanted is true.']) assert.ok(t.includes(squash(x)), x);
   await ctx.close();
 });
 
@@ -277,5 +335,50 @@ test('a resize keeps the picture (replay is exact)', async () => {
   await page.waitForTimeout(1500);
   assert.equal((await hudText(page)).sort().join('|'), before);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('every question beat says to press the arrow after tapping, and the blue frame is explained', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  for (const id of ['door-guess', 'bridge', 'assume', 'your-turn']) assert.match(g[id].learn, /arrow/, `${id} mentions the arrow`);
+  for (const id of ['door-guess', 'bridge', 'assume', 'your-turn']) assert.match(g[id].teach, /arrow/, `${id} direction mentions the arrow`);
+  assert.match(g['resolve-guess'].learn, /blue frame/);
+  await guess(page, 'bridge', 'yes');
+  assert.match(await text(page, '#caption'), /Blue marks the right answer/);
+  await ctx.close();
+});
+
+test('try-rooms: after one door the caption explains the zigzag and the tick and asks for the other door', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'try-rooms'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 25000 });
+  await page.click('[data-door="B"]');
+  await page.waitForTimeout(1800);
+  const cap = await text(page, '#caption');
+  assert.match(cap, /zigzag/); assert.match(cap, /tick/); assert.match(cap, /other door/);
+  assert.equal(await nextLocked(page), true);
+  await ctx.close();
+});
+
+test('the doors result is written as an if-then sentence before a and b appear', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'doors-if')); await settle(page); await page.waitForTimeout(300);
+  let t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes(squash('If the king’s rule holds, then the lady is in room B.')));
+  assert.ok(!t.includes(squash('= the if-part, the hypothesis')));
+  await goTo(page, await idx(page, 'letters')); await settle(page); await page.waitForTimeout(300);
+  t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes(squash('= the if-part, the hypothesis')) && t.includes(squash('= the then-part, the conclusion')));
+  await ctx.close();
+});
+
+test('the tailor drill says it stops after step 1, and the football check shows 13 and 18 can be made', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g['tailor-stop'].learn, /only step 1/);
+  assert.match(g['tailor-joke'].learn, /coat comes last/);
+  assert.match(g["check-scores"].learn, /\(6 \+ 6\) = 18/);
+  assert.match(g['scoring'].learn, /In this game/);
   await ctx.close();
 });

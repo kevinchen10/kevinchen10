@@ -4,11 +4,15 @@ const door = (id) => (h) => h.clickSel(`[data-door="${id}"]`);
 
 export default {
   // the drawing's world box that the captions must not cover (null where the picture is made of screen-space parts)
-  figure: (id) => ({
-    doors: [[-0.4, -0.35], [12.4, 5.3]], signs: [[-0.4, -0.35], [12.4, 5.3]], 'door-guess': [[-0.4, -0.35], [12.4, 5.3]], 'try-rooms': [[-0.4, -0.35], [12.4, 5.3]], resolve: [[-0.4, -0.35], [12.4, 5.3]],
-    bridge: [[-6.2, -3.55], [6.2, 4.05]],
-    assume: [[-5.6, -0.3], [5.6, 3.5]],
-  }[id] || null),
+  figure: (id) => {
+    const doors = [[-0.4, -0.35], [12.4, 5.3]], cards = [[-6.2, -3.55], [6.2, 4.05]], tailor = [[-5.6, -0.3], [5.6, 3.5]];
+    return {
+      doors, signs: doors, rule: doors, lamps: doors, 'door-guess': doors, 'try-rooms': doors, 'sign-b': doors, 'sign-a': doors, resolve: doors,
+      hand: cards, 'hand-count': cards, bridge: cards, 'bridge-why': cards,
+      tailor, 'tailor-joke': tailor, parts: tailor, assume: tailor, 'tailor-stop': tailor,
+      'resolve-guess': doors,
+    }[id] || null;
+  },
   act: {
     'door-guess': { right: door('B'), wrong: door('A') },
     'try-rooms': {

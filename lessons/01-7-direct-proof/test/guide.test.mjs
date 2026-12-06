@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'machine', 'run', 'sure-guess', 'links', 'letters', 'theorem', 'missing', 'order', 'confess', 'crocodiles', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'puzzle', 'machine', 'run', 'run-on', 'always', 'sure-guess', 'certain', 'events', 'links', 'hook', 'letters', 'collapse', 'in-words', 'premises', 'conclusion', 'theorem', 'direct-proof', 'eclipse', 'eclipse-proof', 'cricket', 'missing', 'order', 'first-link', 'scrambled', 'rewrite', 'rewrite-no', 'flip-why', 'flip', 'flip-same', 'crocodiles', 'croc-done', 'driver', 'your-turn', 'car-chain', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -72,9 +72,10 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   const lists = await page.$$eval('.steps', (els) => els.map((e) => e.textContent.replace(/Steps? /, '').split(',').map(Number)));
   assert.ok(lists.length >= 8);
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
-  const yt = await page.evaluate(() => window.LESSON.beats.findIndex((b) => b.id === 'your-turn') + 1);
-  const car = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('five beliefs')).querySelector('.steps').textContent.trim());
-  assert.ok(car.endsWith(String(yt)), `the driver example is the your-turn step ${yt}: ${car}`);
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const want = ['driver', 'your-turn', 'car-chain'].map((id) => ids.indexOf(id) + 1);
+  const car = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('five beliefs')).querySelector('.steps').textContent.replace(/Steps? /, '').split(',').map(Number));
+  assert.deepEqual(car, want, 'the driver example runs from the beliefs through the your-turn step to the collapsed chain');
   await ctx.close();
 });
 
@@ -102,7 +103,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 4, `pages: ${pages}`);
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 37 steps in the script table (it was 4 pages for 13)
   await ctx.close();
 });
 

@@ -5,7 +5,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['between-guess', 'no-between', 'detour', 'other-way', 'proof', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'upside-down', 'between-guess', 'no-between', 'detour', 'ruler-abc', 'other-way', 'sum', 'proof', 'confess', 'your-turn', 'resolve', 'teaser'];
+const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'theorem', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
 
 test('the pictures stay on the stage, and no page scrolls sideways, at the laptop and phone sizes', async () => {
   for (const vp of [LAPTOP, PHONE, { width: 1280, height: 630 }, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
