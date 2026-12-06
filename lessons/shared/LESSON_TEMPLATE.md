@@ -355,3 +355,56 @@ Every button a learner presses is a key: the mode choices, Resume / Start over, 
 "always a key" (face and base always drawn, pure black face) with an 80 ms spring back (`--key-up` in style.css).
 `KEY.html(label, cls)` gives the markup, `KEY.wire(root)` sizes them, and `KEY.down(els, d)` / `KEY.up(els)` press any
 elements with the CSS `translate` property (SVG transforms untouched). The Back / Continue edge zones are not keys.
+
+## 12. Widget APIs added for Chapter 6 (src/ch6.js, `window.CH6`)
+
+**Loading.** `ch6.js` is not one of the shared scripts every lesson gets: a Chapter 6 lesson lists `"../shared/src/ch6.js"` first in both
+`scripts` and `guide.scripts` of its `lesson.config.json`. It runs after the shared engine and uses `E`, `W`, `AN` and `G`.
+A lesson test that builds in a temp folder must keep that path working: make the temp folder's parent hold a link named `shared`
+to `lessons/shared` (`symlinkSync(sharedDir, join(dirname(tmp), 'shared'))`), as `shared/test/ch6.test.mjs` does for its fixture.
+The pure helpers load in Node: `require('../../shared/src/ch6.js')`.
+
+World units, y up; headings in degrees counterclockwise from +x; sizes in CSS px × `scene.uiScale`. Points may be `[x, y]` or functions
+returning one (followed live). Every Anim ends in its final state at once when `scene.instant` is set. Figure objects have `mobs`,
+`show(opts)`, `hide()` (Anims) and `region(pad = 0.5)` (a world box for `ctx.frame`). Colors default to white; idle marks muted `#888888`;
+`CH6.COLORS` = `{ WHITE, MUTED, GUESS, TRUTH, LAVENDER, GOLD, PINK, PERIWINKLE, TEAL }` (the chapter's color roles).
+
+Pure helpers: `CH6.meet(p, q, r, s)` (where line pq meets line rs, `null` when parallel), `CH6.foot(p, a, b)`, `CH6.dist(p, a, b)`,
+`CH6.circleLine(c, r, p, q)` (0, 1 or 2 points, ordered along p→q), `CH6.circles(c1, r1, c2, r2)` (the point left of c1→c2 first),
+`CH6.angles3(A, B, C)` (`{ A, B, C }` in degrees), `CH6.crossAngles(t, h1, h2)` (`{ 1..8 }`), `CH6.fmt(x)` (as `NL.fmt`: `114,591.6`).
+
+- `CH6.line(scene, p, q, { box | span: [s0, s1], color, width (2), dash (px array), arrows (true), name, nameAt ('end' | 'start' | 0..1),
+  nameSide (1 = left of p→q, −1), nameSize (18), z (5) })`: a line with an arrowhead at each end, clipped to `box` (or drawn from p + s0·u
+  to p + s1·u). `show({ runTime })`, `hide()`, `set(p, q)`, `ends()`, `heading()`, `recolor(c)` Anim; `path`, `heads`, `label`.
+- `CH6.parallelMarks(scene, p, q, n, { color, at (0.5), dash })`: n chevrons pointing p→q, 7 px apart; `dash: true` = claimed, not yet checked.
+  `show()` (fade in), `hide()`, `set({ dash, color })`.
+- `CH6.ticks(scene, p, q, n, { color, at, len (10), gap (5) })`: equal-length marks across a segment. `show()`, `hide()`, `color(c)` Anim.
+- `CH6.cross(scene, { A, B, t, h1, h2, box, names, labels, colors, rpx (30; 26 narrow), size (16; 14 narrow), spans, nameAt, nameSide, nameSectors })`:
+  two lines cut by a transversal. At A (on ℓ₁): ∠1 top left, ∠2 top right, ∠3 bottom left, ∠4 bottom right; ∠5–∠8 the same at B.
+  `show({ ids: ['l1', 'l2', 't', 'names'], lag })`, `hide()`, `lines` ({ l1, l2, t }), `deg(n)`, `state()`, `meet()` (null when |h1 − h2| < 0.05°).
+  - `angle(n)` → the `AN.arc` of ∠n (made on first use, not yet shown; it stops a few degrees short of the lines, except a right angle, drawn as a square);
+    `angles({ ids, color, label: 'number' | 'measure' | 'both' | '', lag })` Anim shows or recolors several; `color(n, c)` Anim.
+  - `pick({ ids, markWrong })` → guess widget: tap a wedge (`[data-angle="n"]`, role button, aria-label "angle n"); the pick turns yellow; draft = n.
+    `reveal(right)`: the right arc turns blue (a right pick keeps a yellow arc just outside it), ✓ by a right pick, ✗ by a wrong pick only with markWrong. `judge()`.
+  - `turn('l1' | 'l2', { range [-30, 30], snap 1, handleAt 5, onRelease, label })` → explore widget: a white handle (`[data-turn="l2"]`, role slider,
+    aria-valuenow = heading) handleAt units out along the line's right half; the line turns about its crossing; draft = heading;
+    `on(fn)` gets `{ h, deg, meet }`; onRelease once per release and per arrow key.
+  - `setHeading(line, h)` (instant), `turnTo(line, h, { runTime })` Anim; turning `'t'` turns it about the middle of AB while A and B slide along their lines.
+  - `meetMark({ name: 'C', from: 'B', color })` → live mark: a dot and name where the lines meet inside `box`; otherwise an arrow at the box edge and
+    "C: 18 units from B"; the gray words "never meet" when parallel. `show()`, `hide()`, `state()` → `{ kind: 'dot' | 'edge' | 'never', ... }`.
+- `CH6.compass(scene, { color (muted), z (6) })`: `arc(center, r, from, to, { dir: 'ccw' | 'cw', runTime: 1 })` (a compass glyph opens and traces
+  the arc, then fades; the 1.5 px gray arc stays), `measure(p, q, { runTime })`, `straightedge(p, q, { box | span, color, arrows })` → `{ anim, line }`,
+  `dot(p, name, { color, dir })` Anim, `clear()` (fades the arcs), `marks`, `mobs`, `region(pad)`.
+- `CH6.slider(scene, a, b, { snap (0.1), start, id, name, nameSide, label, onRelease })` → explore widget on segment ab: white handle
+  `[data-slider="<id>"]` (role slider, aria-valuenow = x to 0.1); draft = the point (the start point at first); `on(fn)` gets `{ t, p }`;
+  `point()`, `set(p)` (projects onto ab), `lock()`, `show()`, `hide()`. The lesson draws the line itself.
+- `CH6.triangle(scene, { pts: { O: [..], A: [..], R: [..] }, labels, color, width (2), size (18), z (6) })`: `show({ lag })`, `hide()` (with its arcs and ticks),
+  `pts()`, `set({ id: p })`, `morphTo({ id: p }, { runTime })` Anim, `measures()`, `side('OA')` (either order), `angle(id, { color, label: 'measure' | KaTeX | '',
+  digits (0), rpx, fill, right })` → `AN.arc` that follows the corner, `ticks('OA', n, opts)` → `CH6.ticks` that follows the side, `region(pad)`.
+- `CH6.card(ctx, { name, text }, { place: 'top' | 'bottom', insets, z })`: a theorem or definition card on the HUD; plain text with inline `$KaTeX$`;
+  name 21 px (18 narrow), text 17 px (15 narrow), width min(stage − 32 px, 640 px × uiScale), thin gray frame. `show()`, `hide()`, `flash()`,
+  `inset()` (→ `{ top }` or `{ bottom }` for `ctx.frame` insets and for `CH6.keep`), `box()` → `[x, y, w, h]`.
+- `CH6.keep(ctx, items, { insets, size })`: the takeaway list, 1 to 5 numbered rows centered in the free area (width ≤ 780 px × uiScale; the text shrinks
+  if it would not fit). A row is a string (inline `$KaTeX$`), colored parts `[[text, color], ...]`, or `{ row, icon: (box) => mobs }`
+  (box = `[x, y, 40, 28]` px × uiScale, hud mobs). `show({ lag: 0.7 })`, `hide()`, `inset()`, `rows`, `box()`.
+- `CH6.measureRich(text | parts, { size, width })` → `{ w, h }` px, for laying out the same rich text elsewhere.
