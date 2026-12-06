@@ -51,7 +51,7 @@ async function finishGuess(page) {
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 13);
+  assert.equal(beats.length, 35);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -120,7 +120,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
   }
 });
 
-test('the wall guess: a close tap and a far tap get different explanations, both with 23 + 67 = 90', async () => {
+test('the wall guess: a close tap and a far tap get different explanations, both with the measured 67°; the sum comes next', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const i = await idx(page, 'wall');
   await goTo(page, i); await settle(page);
@@ -130,7 +130,7 @@ test('the wall guess: a close tap and a far tap get different explanations, both
   await finishGuess(page);
   const far = await text(page, '#caption');
   assert.match(far, /you guessed 30°/);
-  assert.match(far, /23 \+ 67 = 90/);
+  assert.match(far, /reads 67/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
@@ -139,6 +139,8 @@ test('the wall guess: a close tap and a far tap get different explanations, both
   const near = await text(b.page, '#caption');
   assert.doesNotMatch(near, /you guessed/);
   assert.match(near, /67°/);
+  const after = await b.page.evaluate(() => { const bs = window.LESSON.beats; const i = bs.findIndex((x) => x.id === 'wall'); return bs[i + 1].guide.learn; });
+  assert.match(after, /23 \+ 67 = 90/);
   await b.ctx.close();
 });
 
@@ -154,6 +156,31 @@ test('the supplement guess: 67 gets its own explanation; 157 is right', async ()
   await ctx.close();
 });
 
+test('the supplement guess: 180 and 23 each get a reason why they are wrong', async () => {
+  for (const [opt, re] of [['d180', /whole straight ground/], ['d23', /house side/]]) {
+    const { ctx, page } = await open(LAPTOP, '?mode=learn');
+    await goTo(page, await idx(page, 'supplement')); await settle(page);
+    await page.locator(`[data-opt="${opt}"]`).click();
+    await finishGuess(page);
+    const t = await text(page, '#caption');
+    assert.match(t, re); assert.match(t, /157°/);
+    await ctx.close();
+  }
+});
+
+test('the teaser page: on a phone in teaching mode its lines of text never overlap', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'teaser')); await settle(page);
+  await page.waitForTimeout(300);
+  const boxes = await page.evaluate(() => ['已知', '求证', '证明', '且 ', '所以'].map((k) => {
+    const el = [...document.querySelectorAll('.lbl')].find((e) => e.textContent.startsWith(k));
+    const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom };
+  }));
+  for (let i = 1; i < boxes.length; i++) assert.ok(boxes[i].top >= boxes[i - 1].bottom - 1, `line ${i + 1} overlaps line ${i}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('your turn: the tempting 90 gets its own explanation and a cross; 60 gets a check', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const i = await idx(page, 'your-turn');
@@ -162,7 +189,7 @@ test('your turn: the tempting 90 gets its own explanation and a cross; 60 gets a
   await finishGuess(page);
   const t = await text(page, '#caption');
   assert.match(t, /Half of 180 gives two equal angles, 90° and 90°/);
-  assert.match(t, /x \+ 2x = 180 gives x = 60/);
+  assert.match(t, /The angle is 60°/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
@@ -198,8 +225,42 @@ test('the proofs have the lesson\'s own steps: four rows, then six', async () =>
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'theorem5')); await settle(page);
   assert.equal(await page.evaluate(() => new Set([...document.querySelectorAll('[data-row]')].map((e) => e.dataset.row)).size), 4);
-  await goTo(page, await idx(page, 'confess')); await settle(page);
+  await goTo(page, await idx(page, 'supp-proof-end')); await settle(page);
   await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => new Set([...document.querySelectorAll('[data-row]')].map((e) => e.dataset.row)).size), 6);
+  await ctx.close();
+});
+
+test('first-timer order: each angle is shown before it is asked about, and each name comes after its picture', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
+  before('parts', 'foot'); before('foot', 'top'); before('top', 'wall'); before('wall', 'sum'); before('sum', 'complementary');
+  before('complementary', 'complement'); before('other-side', 'supplement'); before('supplement', 'supplementary');
+  before('chain-setup', 'chain'); before('equal-complements', 'proof-setup'); before('proof-setup', 'proof-steps'); before('proof-steps', 'theorem5'); before('confess', 'supp-theorem'); before('supp-theorem', 'supp-proof');
+  // directions name the control: no bare "tap your answer"
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
+  assert.doesNotMatch(all, /tap your answer|tap it\./i);
+  // the wall direction names the dot by where it is: on the ray from C, not at C
+  const wall = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'wall').guide);
+  assert.match(wall.learn, /gray dot on the ray from C/); assert.match(wall.teach, /gray dot on the ray from C/);
+  await ctx.close();
+});
+
+test('a takeaway beat states the two definitions and the two theorems on screen, just before the teaser', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const i = ids.indexOf('takeaway');
+  assert.ok(i > 0, 'there is a takeaway beat');
+  assert.equal(ids[i + 1], 'teaser');
+  assert.equal(ids[i - 1], 'resolve');
+  await goTo(page, i); await settle(page);
+  await page.waitForTimeout(300);
+  const t = await page.evaluate(() => document.body.innerText);
+  assert.match(t, /complementary if and only if their measures add up to 90°/);
+  assert.match(t, /supplementary if and only if their measures add up to 180°/);
+  assert.match(t, /Complement Theorem/);
+  assert.match(t, /Supplement Theorem/);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

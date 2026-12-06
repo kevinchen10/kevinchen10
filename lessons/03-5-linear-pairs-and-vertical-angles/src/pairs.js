@@ -11,18 +11,18 @@
   PAGE.h = { A: heading(PAGE.O, PAGE.A), B: heading(PAGE.O, PAGE.B), C: heading(PAGE.O, PAGE.C), D: heading(PAGE.O, PAGE.D) };
   // the four angles at O: AOD and BOC are vertical angles, AOC and BOD are the other pair
   PAGE.angles = { AOD: gap(PAGE.h.A, PAGE.h.D), BOC: gap(PAGE.h.B, PAGE.h.C), AOC: gap(PAGE.h.A, PAGE.h.C), BOD: gap(PAGE.h.B, PAGE.h.D) };
-  // seven lines of the page, top to bottom, in our own words: zh = Chinese words (grey), tex = math (white); gloss = what it says in English
+  // seven lines of the page, top to bottom, in our own words: zh = Chinese words (gray), tex = math (white); gloss = what it says in English
   PAGE.lineY = (k) => clean(-0.1 - 0.9 * k);
   // on a narrow screen a line marked br wraps there: the rows of each line, the row of each line's first piece
   PAGE.rowY = (r) => clean(-0.1 - 0.9 * r);
   PAGE.lines = [
     { pieces: [{ zh: '定理　对顶角相等。' }], gloss: 'Theorem: vertical angles are equal.' },
     { pieces: [{ zh: '已知：直线' }, { tex: 'AB' }, { zh: '、' }, { tex: 'CD' }, { zh: '相交于点' }, { tex: 'O' }, { zh: '。' }], gloss: 'Given: lines AB and CD meet at O.' },
-    { pieces: [{ zh: '求证：' }, { tex: '\\angle AOD=\\angle BOC' }, { zh: '，' }, { tex: '\\angle AOC=\\angle BOD', br: true }, { zh: '。' }], gloss: 'Prove: ∠AOD = ∠BOC, ∠AOC = ∠BOD.' },
+    { pieces: [{ zh: '求证：' }, { tex: '\\angle AOD=\\angle BOC' }, { zh: '，' }, { tex: '\\angle AOC=\\angle BOD', br: true }, { zh: '。' }], gloss: 'Prove: ∡AOD = ∡BOC, ∡AOC = ∡BOD.' },
     { pieces: [{ zh: '证明：' }, { tex: '\\angle AOD+\\angle AOC=2\\angle R' }, { zh: '，' }], gloss: '∠AOD and ∠AOC: a linear pair, 180°.' },
     { pieces: [{ zh: '　　　' }, { tex: '\\angle BOC+\\angle AOC=2\\angle R' }, { zh: '，' }], gloss: '∠BOC and ∠AOC: a linear pair, 180°.' },
-    { pieces: [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }], gloss: 'So ∠AOD = ∠BOC: take ∠AOC from both.' },
-    { pieces: [{ zh: '同理' }, { tex: '\\angle AOC=\\angle BOD' }, { zh: '。' }], gloss: 'Likewise ∠AOC = ∠BOD.' },
+    { pieces: [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }], gloss: 'So ∡AOD = ∡BOC: take ∡AOC from both.' },
+    { pieces: [{ zh: '同理' }, { tex: '\\angle AOC=\\angle BOD' }, { zh: '。' }], gloss: 'Likewise ∡AOC = ∡BOD.' },
   ];
 
   // the rows of the first `upTo` lines: [{ k (line), pieces, indent }]; br pieces start a new row only when narrow

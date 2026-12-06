@@ -5,7 +5,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['how-high', 'aob', 'longer', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/[\s\u200b]+/g, '').replace(/∣/g, '|').replace(/∘/g, '°').replace(/−/g, '-').replace(/'/g, '′');
-const IDS = ['quote', 'landing', 'how-high', 'degree', 'aob', 'turn', 'postulate', 'longer', 'kinds', 'minutes', 'your-turn', 'confess', 'resolve', 'teaser'];
+const IDS = ['quote', 'landing', 'three-degrees', 'note', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'protractor', 'rays-ab', 'angle', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'center', 'turn', 'zero-side', 'other-end', 'cod', 'cod-bars', 'postulate', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'ruler', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
 const afterReveal = async (page, id, kind) => {
   await goTo(page, await idx(page, id));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
@@ -18,7 +18,7 @@ const afterReveal = async (page, id, kind) => {
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 13 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 50 designed beats, in order');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -113,7 +113,7 @@ test('turn: Continue opens only after three different places, and every place sh
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
   await page.waitForTimeout(1500);
   assert.equal(await nextLocked(page), true);
-  assert.match(await stageText(page), /turns 0 of 3/);
+  assert.match(await stageText(page), /places 0 of 3/);
   const { tapWorld } = await import('./util.mjs');
   void tapWorld;
   const drags = [[[-0.625, 3.545], ['150', '40']], [[1.231, 3.383], ['170', '60']], [[-1.521, 3.263], ['145', '35']]];
@@ -127,7 +127,7 @@ test('turn: Continue opens only after three different places, and every place sh
     const t = norm(await stageText(page));
     for (const s of seen) assert.ok(t.includes(s), `turn ${k + 1} lacks ${s}`);
     assert.ok(t.includes(`${seen[0]}-${seen[1]}=110`), `turn ${k + 1} shows ${seen[0]} - ${seen[1]} = 110`);
-    assert.match(t, new RegExp(`turns${k + 1}of3`));
+    assert.match(t, new RegExp(`places${k + 1}of3`));
     assert.equal(await nextLocked(page), k < 2, `lock after turn ${k + 1}`);
   }
   await ctx.close();
@@ -147,13 +147,20 @@ test('learn captions stay within 135 characters and teach directions within 55',
 test('aob: the rays sit on 50 and 160; the answer is 110 = 160 - 50, and a tap on 160 gets its own explanation', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'aob', 'right', 3500);
+  assert.match(await text(page, '#caption'), /eleven 10° steps.*160 − 50 = 110/);
+  // the words come only after the reveal, one step each: coordinates, then measure, then the sign for the measure
+  const named = await page.evaluate(() => ['aob', 'coordinates', 'measure', 'symbol'].map((id) => window.LESSON.beats.findIndex((b) => b.id === id)));
+  assert.deepEqual(named, [...named].sort((a, b) => a - b), 'coordinates, measure and the symbol follow the guess in that order');
+  assert.doesNotMatch(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'aob').guide.learn), /coordinate|measure/, 'the question does not use the words before they are named');
+  await goTo(page, await idx(page, 'symbol'));
+  await settle(page);
+  await page.waitForTimeout(800);
   const seen = norm(await stageText(page));
   for (const s of ['50', '160', '160-50', '110', 'coordinates', 'measure']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.match(await text(page, '#caption'), /eleven 10° steps.*160 − 50 = 110/);
   await afterReveal(page, 'aob', 'wrong');
   assert.match(await text(page, '#caption'), /160 only says where ray OA is/);
   await afterReveal(page, 'aob', 'other');
-  assert.match(await text(page, '#caption'), /250° is the long way round/);
+  assert.match(await text(page, '#caption'), /250° is the long way around.*360 − 110 = 250/);
   await ctx.close();
 });
 
@@ -165,6 +172,8 @@ test('longer: a tap on the longer-sided angle is explained, and the measures are
   assert.match(await text(page, '#caption'), /∠Y: 55° against 40°/);
   await afterReveal(page, 'longer', 'wrong');
   assert.match(await text(page, '#caption'), /sides are rays with no end.*∡X\s*=\s*40° and ∡Y\s*=\s*55°/);
+  await afterReveal(page, 'longer', 'other');
+  assert.match(await text(page, '#caption'), /Not the same.*∠Y opens wider/);
   await ctx.close();
 });
 
@@ -193,5 +202,35 @@ test('resolve: the held guess comes back beside the measured 1,100 feet, and a f
   assert.ok(seen.includes('1,100'), 'the blue 1,100 is on screen');
   assert.match(await text(page, '#caption'), /You guessed 4,000 feet; it’s about 1,100/);
   assert.ok(seen.includes('0.21×5,280≈1,100'));
+  await ctx.close();
+});
+
+test('takeaway: before the teaser, one step lists what to keep on screen', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.ok(ids.includes('takeaway'), 'there is a takeaway step');
+  assert.equal(ids.indexOf('takeaway'), ids.indexOf('teaser') - 1, 'the takeaway comes just before the teaser');
+  await goTo(page, await idx(page, 'takeaway'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const seen = await stageText(page);
+  for (const s of ['degrees', 'Protractor Postulate', '|a − b|', 'not how long its sides', 'Acute', 'Right', 'Obtuse', 'Straight', '60 minutes', '60 seconds']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
+  for (const k of ['1', '2', '3', '4', '5']) assert.ok(seen.includes(k), `the takeaway lacks row ${k}`);
+  await ctx.close();
+});
+
+test('first-timer order: each word is shown before it is used, and directions name the control', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '', teach: b.guide.teach || '' })));
+  const first = (re) => g.findIndex((b) => b.id !== 'quote' && re.test(b.learn));
+  const at = (id) => g.findIndex((b) => b.id === id);
+  // where each word is defined, and the first caption that uses it
+  for (const [word, id] of [[/\bdegrees?\b/i, 'three-degrees'], [/protractor/i, 'protractor'], [/coordinate/i, 'coordinates'], [/\bmeasure\b/i, 'measure'], [/postulate/i, 'postulate'], [/absolute value/i, 'cod-bars'], [/\bsides?\b/i, 'angle'], [/vertex/i, 'angle'], [/counter-clockwise/i, 'ring'], [/\bminutes?\b/i, 'minutes'], [/to scale/i, 'scale']]) {
+    assert.ok(first(word) >= at(id), `${word} is used at ${g[first(word)].id}, before ${id} explains it`);
+  }
+  for (const b of g) {
+    assert.doesNotMatch(b.learn, /tap your answer|drag the marker\.|drag the marker to/i, `${b.id} gives a direction without naming the control`);
+    assert.doesNotMatch(b.teach, /tap your answer|drag the marker\.|drag the marker to/i, `${b.id} gives a direction without naming the control`);
+  }
   await ctx.close();
 });

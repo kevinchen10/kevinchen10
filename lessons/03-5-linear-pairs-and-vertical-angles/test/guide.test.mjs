@@ -9,7 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'page', 'claim', 'pair-sum', 'equal-pair', 'cross', 'why', 'confess', 'converse', 'algebra', 'your-turn', 'two-r', 'resolve', 'teaser'];
+const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-measures', 'pair-theorem',
+  'equal-pair', 'equal-why', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
+  'converse', 'algebra-setup', 'algebra', 'algebra-check', 'algebra-other', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
