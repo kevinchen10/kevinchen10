@@ -1,0 +1,2 @@
+{ "title": "Triangle Side and Angle Inequalities", "scripts": ["src/sides.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/sides.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
