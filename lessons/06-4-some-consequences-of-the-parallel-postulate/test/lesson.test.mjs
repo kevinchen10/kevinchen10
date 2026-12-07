@@ -43,7 +43,8 @@ async function open(vp, q) {
 const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate: false }); }, i);
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 60000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
-const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
+// the text as read on screen: KaTeX's hidden MathML copy is left out
+const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }, sel);
 const screen = async (page) => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
 const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
@@ -180,11 +181,12 @@ test('your turn: the tempting x = 2/3 gets its own explanation and a cross; x = 
   await page.locator('[data-opt="x23"]').click();
   await finishGuess(page);
   const t = await text(page, '#caption');
-  assert.match(t, /^That sets ∡C = ∡H/);
-  assert.match(t, /add to 180°: 15x = 180, x = 12/);
+  assert.match(t, /^That sets ∡C\s*=\s*∡H/);
+  // the sum is shown, not only its result
+  assert.match(t, /\(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)\s*=\s*180, 15x\s*=\s*180, x\s*=\s*12/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   await ctx.close();
-  for (const [opt, re] of [['x6', /^That makes them add to 90°/], ['x18', /^With x = 18 they’d add to 15 · 18 = 270°/], ['x12', /^x = 12\. ∠C and ∠H are same-side interior angles/]]) {
+  for (const [opt, re] of [['x6', /^That makes them add to 90°.*\(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)/], ['x18', /^With x\s*=\s*18, \(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)\s*=\s*15\s*×\s*18\s*=\s*270\s*[°∘]/], ['x12', /^x\s*=\s*12\. ∠C and ∠H are same-side interior angles, so \(6x/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -192,10 +194,19 @@ test('your turn: the tempting x = 2/3 gets its own explanation and a cross; x = 
     assert.match(await text(b.page, '#caption'), re);
     await b.ctx.close();
   }
+  // every one of the four explanations fits in three lines on a phone
+  for (const opt of ['x12', 'x23', 'x6', 'x18']) {
+    const b = await open(PHONE, '?mode=learn');
+    await goTo(b.page, i); await settle(b.page);
+    await b.page.locator(`[data-opt="${opt}"]`).click();
+    await finishGuess(b.page);
+    assert.ok((await lines(b.page, '#caption')) <= 3, `${opt} on a phone: ${await text(b.page, '#caption')}`);
+    await b.ctx.close();
+  }
 });
 
 test('each wrong pick of the other guesses gets its own reason', async () => {
-  const cases = [['center-guess', 'd82', /right angle with 7\.5°/], ['center-guess', 'd172', /linear-pair partner/], ['converse-trap', 'true', /don’t even touch/],
+  const cases = [['center-guess', 'd82', /nothing here is a right angle/], ['center-guess', 'd172', /linear-pair partner/], ['converse-trap', 'true', /don’t even touch/],
     ['which-rule', 'prot', /is what let us draw ℓ₃/], ['which-rule', 'ext', /no triangle here/], ['alt-guess', 'lp', /A linear pair shares a vertex/],
     ['alt-guess', 'look', /Looks can’t prove it/], ['same-side-guess', 'eq', /Only if both were 90°/], ['same-side-guess', 'comp', /not 90°/],
     ['chin-parallel', 'yes', /They’re close, but no/], ['fraction', 'f36', /1\/36 of 360° is 10°/], ['fraction', 'f24', /1\/24 of 360° is 15°/], ['fraction', 'f75', /562\.5°/]];
@@ -223,7 +234,7 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   const conf = ids.filter((id) => g[id].learn && g[id].learn.includes('I have to confess'));
   assert.deepEqual(conf, ['confess']);
   for (const s of ['Corresponding Angles Property', 'Alternate Interior Angles Property', 'Same-Side Interior Angles Property', 'Perpendicular to Parallels Property', 'Corresponding Angles Test', 'Parallel Postulate', 'Protractor Postulate']) assert.ok(all.includes(s), `names ${s}`);
-  assert.match(g.converse.learn, /\*converse\*/); assert.match(g.vertical.learn, /\*vertical angles\*/); assert.match(g['alt-name'].learn, /\*corollary\*/);
+  assert.match(g.converse.learn, /Recall: swapping a statement’s “if” and “then” parts gives its converse/); assert.match(g.vertical.learn, /\*vertical angles\*/); assert.match(g['alt-name'].learn, /\*corollary\*/);
   assert.match(g['setup-proof'].learn, /∡1 is the measure of ∠1/);
   // ∡ is not used in a caption before it is defined
   const first = ids.findIndex((id) => g[id].learn && g[id].learn.includes('∡'));
@@ -248,4 +259,18 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   assert.match(t, /Perpendicular to Parallels Property/);
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('the proof\'s line ℓ₃ carries a gray note that it is only supposed, until the contradiction removes it', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=teach');
+    await goTo(page, await idx(page, 'l3-parallel')); await settle(page); await page.waitForTimeout(300);
+    let t = await screen(page);
+    assert.match(t, /is only supposed/); assert.match(t, /so it can’t be/); assert.match(t, /drawn exactly/);
+    await goTo(page, await idx(page, 'conclude')); await settle(page); await page.waitForTimeout(300);
+    t = await screen(page);
+    assert.doesNotMatch(t, /drawn exactly/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });

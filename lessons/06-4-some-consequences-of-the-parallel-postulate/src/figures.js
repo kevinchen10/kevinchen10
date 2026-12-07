@@ -20,13 +20,16 @@
   // (heading 110) so the angles can be seen and labeled; the real angle, 7.5 degrees, stays in the numbers, and a gray
   // "not to scale" note is on screen. The scale drawing (heading 97.5) comes back at the end.
   F.EARTH = {
-    O: [0, 0], R: 4, S: 90, A: 110, A_TRUE: 97.5, TOP: 6.5,
+    O: [0, 0], R: 4, S: 90, A: 110, A_TRUE: 97.5,
+    // the top of the two lines of sunlight: higher on a phone, where the frame is narrow and the labels are large next to it,
+    // so the lines' names keep clear of the city names and the miles below them
+    top: (narrow) => (narrow ? 7.0 : 6.5),
     // the cities and lines (the top of the Earth): the lower half of the Earth leaves the frame
-    cityBox: (narrow) => (narrow ? [-3.4, -0.9, 3.4, 7.8] : [-4.6, -0.9, 4.6, 7.8]),
+    cityBox: (narrow) => (narrow ? [-3.4, -0.9, 3.4, 8.3] : [-4.6, -0.9, 4.6, 7.8]),
     // the whole Earth, with room under it for a row of words
     wholeBox: (narrow) => (narrow ? [-4.4, -4.6, 4.4, 4.9] : [-5.5, -4.6, 5.5, 4.9]),
     resolveBox: (narrow) => (narrow ? [-4.4, -6.4, 4.4, 4.9] : [-6, -6.2, 6, 4.9]),
-    sun: (narrow) => [-0.684, 7.2],
+    sun: (narrow) => [-0.684, narrow ? 7.7 : 7.2],
   };
   F.city = (deg) => polar(F.EARTH.O, F.EARTH.R, deg);
   F.circle = (c, r, o = {}) => new PathMob(Array.from({ length: 121 }, (_, i) => polar(c, r, 90 + i * 3)), Object.assign({ stroke: K.white, width: 2, z: 6, closed: true }, o));

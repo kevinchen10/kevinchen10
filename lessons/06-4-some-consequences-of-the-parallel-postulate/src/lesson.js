@@ -36,6 +36,11 @@
   const flashLine = (L, color = K.white) => E.ShowPassingFlash(Line(...L.ends(), { stroke: color, width: 3 }), { color, strokeWidth: 5, runTime: 1 });
   const inner = (b, k = 0.05) => [b[0] + k, b[1] + k, b[2] - k, b[3] - k];
   const deg = (s) => `${s}^{\\circ}`;
+  // An expression in a caption stays on one line (no break inside "x = 12" or "∡1 ≠ ∡2"): the caption splits its words at
+  // every space, a no-break space included, so the expression is typeset as one braced KaTeX group, which never breaks
+  const TEXOF = [['ℓ₁', '\\ell_1'], ['ℓ₂', '\\ell_2'], ['ℓ₃', '\\ell_3'], ['∡', '\\measuredangle '], ['∠', '\\angle '], ['≠', '\\neq '], ['∥', '\\parallel '],
+    ['⊥', '\\perp '], ['×', '\\times '], ['−', '-'], ['°', '^{\\circ}'], [',', '{,}']];
+  const nb = (s) => `\${${TEXOF.reduce((t, [u, x]) => t.split(u).join(x), s)}}\$`;
   // a label set back from a vertex along a heading, by screen pixels (so it keeps its distance while the camera moves)
   const along = (ctx, s, V, h, px, o = {}) => tex(s, V, Object.assign({ dx: Math.cos(h * FIG.RAD) * px * ctx.uiScale, dy: -Math.sin(h * FIG.RAD) * px * ctx.uiScale, size: ctx.narrow ? 15 : 16 }, o));
   // an angle mark between two headings at V, counterclockwise
@@ -81,9 +86,11 @@
       : gray(ctx, 'Earth’s center', EA.O, { dx: -10 * ctx.uiScale, dy: 14 * ctx.uiScale, align: 'right' });
     return [S.dO, S.labO];
   }
-  // ℓ₂ through Syene and the center; ℓ₁ through Alexandria (both straight down from the top, as the sunlight comes)
-  const l2Line = (ctx) => CH6.line(ctx.scene, [0, EA.TOP], EA.O, { span: [0, EA.TOP + 0.6], name: '\\ell_2', nameAt: 'start', nameSide: 1, z: 6 });
-  const l1Line = (ctx, aDeg) => { const A = FIG.city(aDeg); return CH6.line(ctx.scene, [A[0], EA.TOP], A, { span: [0, EA.TOP - A[1] + 0.8], name: '\\ell_1', nameAt: 'start', nameSide: 1, z: 6 }); };
+  // ℓ₂ through Syene and the center; ℓ₁ through Alexandria (both straight down from the top, as the sunlight comes). Each name
+  // sits beside its line's top arrow, 0.35 units down (a fraction of the line), well above the city names and the miles
+  const NAME_DOWN = 0.35;
+  const l2Line = (ctx) => { const top = EA.top(ctx.narrow), len = top + 0.6; return CH6.line(ctx.scene, [0, top], EA.O, { span: [0, len], name: '\\ell_2', nameAt: NAME_DOWN / len, nameSide: 1, z: 6 }); };
+  const l1Line = (ctx, aDeg) => { const A = FIG.city(aDeg), top = EA.top(ctx.narrow), len = top - A[1] + 0.8; return CH6.line(ctx.scene, [A[0], top], A, { span: [0, len], name: '\\ell_1', nameAt: NAME_DOWN / len, nameSide: 1, z: 6 }); };
   const tLine = (ctx, aDeg, span = [-0.8, 6.4]) => CH6.line(ctx.scene, EA.O, polar(EA.O, 1, aDeg), { span, color: K.lav, name: 't', nameAt: 'end', nameSide: 1, z: 6 });
   function sun(ctx) {
     const at = EA.sun(ctx.narrow);
@@ -96,6 +103,8 @@
   const angle1 = (ctx, aDeg) => arcAt(ctx, FIG.city(aDeg), EA.S, aDeg, { label: '1' });
   const angle2 = (ctx, aDeg, o = {}) => arcAt(ctx, EA.O, EA.S, aDeg, Object.assign({ label: '2' }, o));
   const measureAt = (ctx, s, V, aDeg, o = {}) => along(ctx, s, V, (EA.S + aDeg) / 2, ctx.narrow ? 96 : 104, Object.assign({ color: K.gold }, o));
+  // ∠2's measure: beside its small arc at the center, just right of ℓ₂ (as on the scale drawing), not out under Alexandria
+  const measure2 = (ctx, s, o = {}) => tex(s, EA.O, Object.assign({ dx: 10 * ctx.uiScale, dy: (ctx.narrow ? -30 : -40) * ctx.uiScale, align: 'left', size: ctx.narrow ? 15 : 16, color: K.gold }, o));
 
   // ================================================================== eratosthenes: the hook
   beat('eratosthenes', {
@@ -138,10 +147,10 @@
 
   // ================================================================== noon-syene: ℓ₂
   beat('noon-syene', {
-    learn: 'At noon one day, the sun stood straight overhead in Syene. Its light came straight down there, along line ℓ₂, through Earth’s center.',
+    learn: 'At noon one day the sun was straight overhead in Syene. Its light, line ℓ₂, came straight down, toward Earth’s center.',
     teach: 'At Syene: the sun straight overhead.',
     ask: 'Where was the sun at noon that day, seen from Syene?',
-    answer: 'Straight overhead: its light came straight down along line ℓ₂, which runs on through Earth’s center.',
+    answer: 'Straight overhead: its light, line ℓ₂, came straight down, toward Earth’s center.',
   }, async (ctx) => {
     ctx.say();
     sun(ctx);
@@ -155,7 +164,7 @@
 
   // ================================================================== noon-alex: ℓ₁ and ∠1
   beat('noon-alex', {
-    learn: 'At that moment the sun was not overhead in Alexandria. Its light there, line ℓ₁, came in at 7.5° to straight up. Call that angle ∠1.',
+    learn: 'At that moment, in Alexandria, sunlight ℓ₁ came in at 7.5° to straight up (drawn wider here). Call that angle ∠1.',
     teach: 'At Alexandria: 7.5° from straight up.',
     ask: 'What angle did the sunlight make with straight up in Alexandria?',
     answer: 'About 7.5°: ∠1, between the sunlight ℓ₁ and the straight-up direction there.',
@@ -177,7 +186,7 @@
 
   // ================================================================== parallel-rays
   beat('parallel-rays', {
-    learn: 'The sun is so far away that its two lines of light are almost exactly parallel. Eratosthenes treated them as parallel: ℓ₁ ∥ ℓ₂.',
+    learn: `The sun is so far away that its two lines of light are almost exactly parallel. Eratosthenes treated them as parallel: ${nb('ℓ₁ ∥ ℓ₂')}.`,
     teach: 'The sun’s lines: ℓ₁ ∥ ℓ₂.',
     ask: 'Why could Eratosthenes treat the two lines of sunlight as parallel?',
     answer: 'The sun is so far away that the two lines are almost exactly parallel, so he assumed ℓ₁ ∥ ℓ₂.',
@@ -202,7 +211,7 @@
     S.up = null; S.upLab = null;
     // ∠2 at the center: gray, its size unknown
     S.a2 = angle2(ctx, EA.A, { color: K.muted, fill: 0 });
-    S.m2 = measureAt(ctx, '?', EA.O, EA.A, { color: K.muted });
+    S.m2 = measure2(ctx, '?', { color: K.muted });
     await ctx.play(S.a2.show());
     await ctx.play(Write(S.m2, { runTime: 0.4 }));
   });
@@ -210,7 +219,7 @@
   // ================================================================== center-guess
   const CENTER_SAY = {
     d7: '7.5°. ∠1 and ∠2 sit in the same spot at their crossings: corresponding angles of parallel lines, so they’re equal.',
-    d82: '82.5° would make a right angle with 7.5°, but no right angle is here. ∠1 and ∠2 are corresponding angles of parallel lines: 7.5°.',
+    d82: `${nb('82.5° + 7.5° = 90°')}, but nothing here is a right angle. ∠1 and ∠2 are corresponding angles of parallel lines: 7.5°.`,
     d172: '172.5° is the angle beside ∠1 on t, its linear-pair partner. ∠2 sits in ∠1’s spot at its crossing: corresponding, 7.5°.',
   };
   beat('center-guess', {
@@ -226,7 +235,7 @@
     const g = await ctx.ask(w, { default: 'd7' });
     ctx.say(CENTER_SAY[g] || CENTER_SAY.d7, '∠2 is 7.5°.');
     await ctx.play(w.reveal('d7'));
-    S.m2b = measureAt(ctx, deg('7.5'), EA.O, EA.A);
+    S.m2b = measure2(ctx, deg('7.5'));
     await ctx.play(AnimGroup([recolor(S.a2, K.gold, 0.6), FadeOut(S.m2, { runTime: 0.3 }), Write(S.m2b, { runTime: 0.6 })]));
     S.a2.set({ fill: 0.15 });
     await ctx.play(AnimGroup([S.a1.flash(), S.a2.flash()]));
@@ -257,8 +266,13 @@
   function stmtLayout(ctx) {
     // on a phone the lamp sits on a line of its own above the sentence, so the sentence gets the whole width
     const ui = ctx.uiScale, ins = ctx.insets, m = (ctx.narrow ? 4 : 10) * ui, left = ins.left + m, right = ctx.size.w - ins.right - m;
-    const lampW = ctx.narrow ? 0 : 70 * ui, lampH = ctx.narrow ? 22 * ui : 0, size = ctx.narrow ? 15 : 19;
+    const lampW = ctx.narrow ? 0 : 70 * ui, lampH = ctx.narrow ? 22 * ui : 0;
     const width = Math.min(right - left - lampW, 640 * ui);
+    // one size for every statement of the lesson, small enough that "If" and the first phrase with its ", then" share a line
+    // (in teaching mode on a phone the larger letters would otherwise leave "If" alone on the first line)
+    const heads = [CORR, CONV, VSTMT, VCONV].flatMap((sp) => [sp.a, sp.b]).map((t) => `If ${t}, then`);
+    let size = ctx.narrow ? 15 : 19;
+    while (size > 12 && Math.max(...heads.map((t) => W.measure(t, { size: size * ui }).w)) > width - 4) size -= 0.5;
     const x0 = (left + right) / 2 - (lampW + width) / 2;
     return { ui, lampW, lampH, size, width, x0 };
   }
@@ -282,7 +296,7 @@
 
   // ================================================================== converse
   beat('converse', {
-    learn: 'Swap a statement’s “if” and “then” parts to get its *converse*. We proved the first statement below; Eratosthenes needs its converse.',
+    learn: 'Recall: swapping a statement’s “if” and “then” parts gives its converse. We proved the top statement; Eratosthenes needs its converse.',
     teach: 'A statement and its converse.',
     ask: 'What is the converse of “If corresponding angles are equal, then the lines are parallel”?',
     answer: '“If the lines are parallel, then corresponding angles are equal”: the if part and the then part swap places.',
@@ -409,8 +423,8 @@
     { id: 'e', s: '\\measuredangle 1 = \\measuredangle 2', r: 'The supposition was false' },
   ];
   beat('setup-proof', {
-    learn: 'Here ℓ₁ ∥ ℓ₂, cut by a transversal t at P and Q. ∠1 and ∠2 are corresponding angles. Let’s prove ∡1 = ∡2 (∡1 is the measure of ∠1).',
-    teach: 'Given ℓ₁ ∥ ℓ₂. Prove ∡1 = ∡2.',
+    learn: `Here ${nb('ℓ₁ ∥ ℓ₂')}, cut by a transversal t at P and Q. ∠1 and ∠2 are corresponding angles. Let’s prove ${nb('∡1 = ∡2')} (∡1 is the measure of ∠1).`,
+    teach: `Given ℓ₁ ∥ ℓ₂. Prove ∡1 = ∡2.`,
     ask: 'What is given, and what are we proving?',
     answer: 'Given: ℓ₁ ∥ ℓ₂, cut by transversal t. To prove: the corresponding angles ∠1 and ∠2 are equal, ∡1 = ∡2.',
   }, async (ctx) => {
@@ -430,8 +444,8 @@
 
   // ================================================================== suppose
   beat('suppose', {
-    learn: 'Prove it indirectly, as in the lesson on indirect proof: suppose ∡1 ≠ ∡2, and look for a contradiction.',
-    teach: 'Suppose ∡1 ≠ ∡2.',
+    learn: `Prove it indirectly, as in the lesson on indirect proof: suppose ${nb('∡1 ≠ ∡2')}, and look for a contradiction.`,
+    teach: `Suppose ∡1 ≠ ∡2.`,
     ask: 'How does the indirect proof begin?',
     answer: 'By supposing the opposite of what we want, ∡1 ≠ ∡2, and looking for a contradiction.',
   }, async (ctx) => {
@@ -443,7 +457,7 @@
   // ================================================================== draw-l3
   beat('draw-l3', {
     learn: 'Through P, draw line ℓ₃ so that its angle in ∠1’s spot, ∠3, equals ∠2. The Protractor Postulate lets us draw an angle of any size.',
-    teach: 'Draw ℓ₃ through P with ∡3 = ∡2.',
+    teach: `Draw ℓ₃ through P with ∡3 = ∡2.`,
     ask: 'How is ℓ₃ drawn, and what allows it?',
     answer: 'Through P, so that ∠3 (in ∠1’s spot) equals ∠2. The Protractor Postulate lets us draw an angle of any size.',
   }, async (ctx) => {
@@ -455,13 +469,22 @@
     const t = FIG.T, g3 = ctx.narrow ? 6 : 3;
     S.a3 = AN.arc(ctx.scene, FIG.A, polar(FIG.A, 1, FIG.l3(ctx.narrow) + g3), polar(FIG.A, 1, t - 5), { dir: 'ccw', color: K.gold, rpx: ctx.narrow ? 46 : 74, label: '3', size: ctx.narrow ? 14 : 16, labelGap: ctx.narrow ? 5 : 8, z: 12 });
     await ctx.play(S.a3.show());
+    // a gray note: ℓ₃ is only supposed, so the picture of it can't be right (on a laptop above its name at the left end; on a
+    // phone, where its name sits under that end, above ℓ₁'s name, clear of t)
+    const ui = ctx.uiScale, sz = ctx.narrow ? 14 : 15;
+    const at = ctx.narrow ? [box[0], FIG.A[1]] : S.l3.ends()[0];
+    const dy0 = -50;
+    S.l3note = [tex('\\ell_3\\text{ is only supposed,}', at, { dx: 2 * ui, dy: (dy0 - 44) * ui, align: 'left', size: sz, color: K.muted }),
+      Text('so it can’t be', { at, dx: 2 * ui, dy: (dy0 - 22) * ui, align: 'left', size: sz, color: K.muted, z: 14 }),
+      Text('drawn exactly', { at, dx: 2 * ui, dy: dy0 * ui, align: 'left', size: sz, color: K.muted, z: 14 })];
+    await ctx.play(LaggedStart(S.l3note.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
     await ctx.play(S.proof.show({ from: 'd', upTo: 'd' }));
   });
 
   // ================================================================== l3-parallel
   beat('l3-parallel', {
-    learn: '∠3 and ∠2 are equal corresponding angles of ℓ₃ and ℓ₂. So by the Corresponding Angles Test, ℓ₃ ∥ ℓ₂.',
-    teach: 'Corresponding Angles Test: ℓ₃ ∥ ℓ₂.',
+    learn: `∠3 and ∠2 are equal corresponding angles of ℓ₃ and ℓ₂. So by the Corresponding Angles Test, ${nb('ℓ₃ ∥ ℓ₂')}.`,
+    teach: `Corresponding Angles Test: ℓ₃ ∥ ℓ₂.`,
     ask: 'Why is ℓ₃ parallel to ℓ₂?',
     answer: '∠3 and ∠2 are equal corresponding angles of ℓ₃ and ℓ₂ with t, so ℓ₃ ∥ ℓ₂ by the Corresponding Angles Test.',
   }, async (ctx) => {
@@ -501,10 +524,10 @@
 
   // ================================================================== conclude
   beat('conclude', {
-    learn: 'So the supposition ∡1 ≠ ∡2 was false, and ∡1 = ∡2. Line ℓ₃ can’t exist: two parallel lines always make equal corresponding angles.',
-    teach: 'So ∡1 = ∡2.',
+    learn: `So ${nb('∡1 ≠ ∡2')} was false: ${nb('∡1 = ∡2')}. No second line like ℓ₃ exists: parallel lines always make equal corresponding angles.`,
+    teach: `So ∡1 = ∡2.`,
     ask: 'What does the contradiction show?',
-    answer: 'The supposition ∡1 ≠ ∡2 was false, so ∡1 = ∡2: parallel lines make equal corresponding angles.',
+    answer: 'The supposition ∡1 ≠ ∡2 was false, so ∡1 = ∡2. No second line like ℓ₃, through P and parallel to ℓ₂, exists: parallel lines make equal corresponding angles.',
   }, async (ctx) => {
     ctx.say();
     const back = S.proofShown;
@@ -512,7 +535,8 @@
     await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, crossBox(ctx), proofIns(ctx), 0.8), back ? FadeIn(back, { runTime: 0.5 }) : Wait(0)]));
     S.opts = null;
     if (back) await ctx.play(S.proof.show({ from: 'c', upTo: 'c' }));
-    await ctx.play(AnimGroup([S.l3.hide(), S.a3.hide(), S.pm3.hide()]));
+    await ctx.play(AnimGroup([S.l3.hide(), S.a3.hide(), S.pm3.hide(), fadeAll(S.l3note, 0.5)]));
+    S.l3note = null;
     await ctx.play(S.proof.show({ from: 'e', upTo: 'e' }));
     await ctx.play(AnimGroup([S.X.angle(2).flash(), S.X.angle(6).flash(), S.proof.flash('e')]));
   });
@@ -545,8 +569,8 @@
 
   // ================================================================== cor-setup
   beat('cor-setup', {
-    learn: 'More follows quickly. Here a ∥ r, cut by a transversal m. ∠1 and ∠2 are corresponding angles, so ∡1 = ∡2.',
-    teach: 'a ∥ r, cut by m: ∡1 = ∡2.',
+    learn: `Here ${nb('a ∥ r')}, cut by a transversal m. ∠1 and ∠2 are corresponding angles, so ${nb('∡1 = ∡2')} (Corresponding Angles Property).`,
+    teach: `a ∥ r, cut by m: ∡1 = ∡2.`,
     ask: 'Why is ∡1 = ∡2?',
     answer: '∠1 and ∠2 are corresponding angles of the parallel lines a and r with the transversal m: the Corresponding Angles Property.',
   }, async (ctx) => {
@@ -567,13 +591,13 @@
 
   // ================================================================== alt-guess
   const ALT_SAY = {
-    vert: '∠3 is across from ∠1, so ∡3 = ∡1 (vertical angles), and ∡1 = ∡2 (corresponding). So ∡2 = ∡3.',
-    lp: 'A linear pair shares a vertex; ∠2 and ∠3 are at different crossings. ∠3 is vertical to ∠1, and ∡1 = ∡2, so ∡2 = ∡3.',
-    look: 'Looks can’t prove it. ∠3 is vertical to ∠1, so ∡3 = ∡1, and corresponding angles give ∡1 = ∡2. So ∡2 = ∡3.',
+    vert: `∠3 is across from ∠1, so ${nb('∡3 = ∡1')} (vertical angles), and ${nb('∡1 = ∡2')} (corresponding). So ${nb('∡2 = ∡3')}.`,
+    lp: `A linear pair shares a vertex; ∠2 and ∠3 are at different crossings. ∠3 is vertical to ∠1, and ${nb('∡1 = ∡2')}, so ${nb('∡2 = ∡3')}.`,
+    look: `Looks can’t prove it. ∠3 is vertical to ∠1, so ${nb('∡3 = ∡1')}, and corresponding angles give ${nb('∡1 = ∡2')}. So ${nb('∡2 = ∡3')}.`,
   };
   beat('alt-guess', {
-    learn: '∠2 and ∠3 are alternate interior: between a and r, on opposite sides of m. Why must ∡2 = ∡3? Tap one of the three reasons below.',
-    teach: 'Tap the reason ∡2 = ∡3.',
+    learn: `∠2 and ∠3 are alternate interior: between a and r, on opposite sides of m. Why must ${nb('∡2 = ∡3')}? Tap one of the three reasons below.`,
+    teach: `Tap the reason ∡2 = ∡3.`,
     ask: 'Why must the alternate interior angles ∠2 and ∠3 be equal?',
     answer: '∠3 and ∠1 are vertical angles, so ∡3 = ∡1; ∠1 and ∠2 are corresponding, so ∡1 = ∡2. So ∡2 = ∡3.',
   }, async (ctx) => {
@@ -613,9 +637,9 @@
 
   // ================================================================== same-side-guess
   const SAME_SAY = {
-    supp: '∠4 and ∠2 form a linear pair, adding to 180°, and ∡2 = ∡3. So ∡3 + ∡4 = 180°: they’re supplementary.',
-    eq: 'Only if both were 90°. ∠4 and ∠2 form a linear pair, adding to 180°, and ∡2 = ∡3. So ∡3 + ∡4 = 180°.',
-    comp: '∠4 and ∠2 form a linear pair, which adds to 180°, not 90°. With ∡2 = ∡3, that gives ∡3 + ∡4 = 180°.',
+    supp: `∠4 and ∠2 form a linear pair, adding to 180°, and ${nb('∡2 = ∡3')}. So ${nb('∡3 + ∡4 = 180°')}: they’re supplementary.`,
+    eq: `Only if both were 90°. ∠4 and ∠2 form a linear pair, adding to 180°, and ${nb('∡2 = ∡3')}. So ${nb('∡3 + ∡4 = 180°')}.`,
+    comp: `∠4 and ∠2 form a linear pair, which adds to 180°, not 90°. With ${nb('∡2 = ∡3')}, that gives ${nb('∡3 + ∡4 = 180°')}.`,
   };
   beat('same-side-guess', {
     learn: '∠3 and ∠4 are interior angles on the same side of m. What must be true of them? Tap one of the three choices below.',
@@ -643,7 +667,7 @@
   // ================================================================== same-side-name
   const SAME_PROP = { name: 'Same-Side Interior Angles Property', text: 'If two parallel lines are cut by a transversal, then the interior angles on the same side of the transversal are supplementary.' };
   beat('same-side-name', {
-    learn: 'Another corollary, the Same-Side Interior Angles Property: same-side interior angles of parallel lines add to 180° (*supplementary*).',
+    learn: 'Another corollary, the Same-Side Interior Angles Property: ∠3 and ∠4 add to 180°. Recall: that makes them supplementary.',
     teach: 'Same-side angles add to 180°.',
     ask: 'State the Same-Side Interior Angles Property.',
     answer: 'If two parallel lines are cut by a transversal, then the interior angles on the same side of the transversal are supplementary.',
@@ -658,8 +682,8 @@
 
   // ================================================================== perp-turn
   beat('perp-turn', {
-    learn: 'Now turn m until m ⊥ a. Then ∠1 is 90°, so its corresponding angle ∠2 is 90° too: m ⊥ r as well.',
-    teach: 'm ⊥ a, so ∡2 = ∡1 = 90°: m ⊥ r.',
+    learn: `Watch m turn until ${nb('m ⊥ a')}. Then ∠1 is 90°, so its corresponding angle ∠2 is 90° too: ${nb('m ⊥ r')} as well.`,
+    teach: `m ⊥ a, so ∡2 = ∡1 = 90°: m ⊥ r.`,
     ask: 'If m ⊥ a, why must m ⊥ r?',
     answer: '∠1 is then 90°, and its corresponding angle ∠2 equals it (Corresponding Angles Property), so ∠2 is 90° too: m ⊥ r.',
   }, async (ctx) => {
@@ -765,7 +789,7 @@
 
   // ================================================================== chin-setup
   beat('chin-setup', {
-    learn: 'Here is a four-sided figure, CHIN: its corners are C, H, I and N, in order around it. The arrow marks say that side CN ∥ side HI.',
+    learn: `Here is a four-sided figure, CHIN: its corners are C, H, I and N, in order around it. The arrow marks say that side CN ∥ side HI.`,
     teach: 'Figure CHIN, with CN ∥ HI.',
     ask: 'Which sides of CHIN are parallel?',
     answer: 'Side CN and side HI, shown by the matching arrow marks.',
@@ -783,7 +807,7 @@
 
   // ================================================================== chin-x
   beat('chin-x', {
-    learn: 'Its angles are given using an unknown number, x: ∡C = (6x + 1)°, ∡H = (9x − 1)° and ∡I = 5(x + 3)°.',
+    learn: `Its angles are given using an unknown number, x: ${nb('∡C = (6x + 1)°')}, ${nb('∡H = (9x − 1)°')} and ${nb('∡I = 5(x + 3)°')}.`,
     teach: 'Angles C, H, I in terms of x.',
     ask: 'What are the measures of ∠C, ∠H and ∠I, in terms of x?',
     answer: '∡C = (6x + 1)°, ∡H = (9x − 1)° and ∡I = 5(x + 3)°.',
@@ -795,14 +819,15 @@
   });
 
   // ================================================================== your-turn
+  const SUM = nb('(6x + 1) + (9x − 1) = 180');
   const YT_SAY = {
-    x12: 'x = 12. ∠C and ∠H are same-side interior angles of CN ∥ HI, so they add to 180°: 15x = 180, x = 12.',
-    x23: 'That sets ∡C = ∡H. But ∠C and ∠H are interior angles on the same side of CH, so they add to 180°: 15x = 180, x = 12.',
-    x6: 'That makes them add to 90°. Same-side interior angles of parallel lines add to 180°: 15x = 180, so x = 12.',
-    x18: 'With x = 18 they’d add to 15 · 18 = 270°. Same-side interior angles add to 180°: 15x = 180, x = 12.',
+    x12: `${nb('x = 12')}. ∠C and ∠H are same-side interior angles, so ${SUM}: ${nb('15x = 180')}, ${nb('x = 12')}.`,
+    x23: `That sets ${nb('∡C = ∡H')}. Same-side interior angles add to 180°: ${SUM}, ${nb('15x = 180')}, ${nb('x = 12')}.`,
+    x6: `That makes them add to 90°, not 180°: ${SUM}, ${nb('15x = 180')}, ${nb('x = 12')}.`,
+    x18: `With ${nb('x = 18')}, ${nb('(6x + 1) + (9x − 1) = 15 × 18 = 270°')}, not 180°. So ${nb('15x = 180')}, ${nb('x = 12')}.`,
   };
   beat('your-turn', {
-    learn: 'Your turn: find x. Look at ∠C and ∠H, the two angles along side CH. Tap x = 12, x = 2/3, x = 6 or x = 18 below.',
+    learn: `Your turn: find x. Look at ∠C and ∠H, the two angles along side CH. Tap ${nb('x = 12')}, ${nb('x = 2/3')}, ${nb('x = 6')} or ${nb('x = 18')} below.`,
     teach: 'Your turn: tap a value of x below.',
     ask: 'In CHIN, with CN ∥ HI, ∡C = (6x + 1)° and ∡H = (9x − 1)°. Find x.',
     answer: 'x = 12: ∠C and ∠H are same-side interior angles, so (6x + 1) + (9x − 1) = 180, 15x = 180. The tempting x = 2/3 wrongly sets them equal.',
@@ -813,17 +838,21 @@
     await ctx.play(flashLine({ ends: () => [CH.C, CH.H] }, K.lav));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'x12' });
-    ctx.say(YT_SAY[g] || YT_SAY.x12, '15x = 180: x = 12.');
+    ctx.say(YT_SAY[g] || YT_SAY.x12, `15x = 180: x = 12.`);
     await ctx.play(w.reveal('x12'));
     S.sideCH = new PathMob([CH.C, CH.H], { stroke: K.lav, width: 2.5, z: 7, cap: 'round' });
     await ctx.play(AnimGroup([Create(S.sideCH, { runTime: 0.6 }), recolor(S.qa.C, K.peri, 0.6), recolor(S.qa.H, K.peri, 0.6)]));
-    S.sum = tex('15x = 180,\\ x = 12', chinMid, { size: ctx.narrow ? 14 : 19 });
-    await ctx.play(Write(S.sum, { runTime: 0.8 }));
+    // the sum of the two angles, then what it simplifies to, one row under the other: inside the figure on a laptop; above it on
+    // a phone, where the figure is too narrow for the sum
+    const ui = ctx.uiScale, sz = ctx.narrow ? 14 : 19;
+    const at = ctx.narrow ? [chinMid[0], CH.C[1]] : chinMid, dys = ctx.narrow ? [-74, -52] : [-15, 15];
+    S.sum = [tex('(6x + 1) + (9x - 1) = 180', at, { dy: dys[0] * ui, size: sz }), tex('15x = 180,\\ x = 12', at, { dy: dys[1] * ui, size: sz })];
+    await ctx.play(LaggedStart(S.sum.map((m) => Write(m, { runTime: 0.8 })), { lagRatio: 0.8 }));
   });
 
   // ================================================================== chin-angles
   beat('chin-angles', {
-    learn: 'With x = 12: ∡C = 6 · 12 + 1 = 73° and ∡H = 9 · 12 − 1 = 107°, which add to 180°. And ∡I = 5(12 + 3) = 75°.',
+    learn: `With ${nb('x = 12')}: ${nb('∡C = 6 × 12 + 1 = 73°')} and ${nb('∡H = 9 × 12 − 1 = 107°')}, which add to 180°. And ${nb('∡I = 5(12 + 3) = 75°')}.`,
     teach: '73°, 107°, 75°.',
     ask: 'With x = 12, what are ∡C, ∡H and ∡I?',
     answer: '∡C = 73°, ∡H = 107° (together 180°) and ∡I = 75°.',
@@ -840,8 +869,8 @@
 
   // ================================================================== chin-parallel
   const CP_SAY = {
-    no: 'No. If CH ∥ NI, the same-side interior angles ∠H and ∠I would add to 180°. They add to 107 + 75 = 182°.',
-    yes: 'They’re close, but no: if CH ∥ NI, ∠H and ∠I would add to exactly 180°. They add to 107 + 75 = 182°.',
+    no: `No. If ${nb('CH ∥ NI')}, the same-side interior angles ∠H and ∠I would add to 180°. They add to ${nb('107 + 75 = 182°')}.`,
+    yes: `They’re close, but no: if ${nb('CH ∥ NI')}, ∠H and ∠I would add to exactly 180°. They add to ${nb('107 + 75 = 182°')}.`,
   };
   beat('chin-parallel', {
     learn: 'Sides CH and NI look nearly parallel. Are they parallel? Tap Yes or No below.',
@@ -856,7 +885,7 @@
     await ctx.play(AnimGroup([flashLine({ ends: () => [CH.C, CH.H] }), flashLine({ ends: () => [CH.N, CH.I] })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
-    ctx.say(CP_SAY[g] || CP_SAY.no, '107 + 75 = 182: not parallel.');
+    ctx.say(CP_SAY[g] || CP_SAY.no, `107 + 75 = 182: not parallel.`);
     await ctx.play(w.reveal('no'));
     // ∠H and ∠I in periwinkle: a same-side pair along HI; their sum is 182, not 180
     await ctx.play(AnimGroup([recolor(S.qa.H, K.peri), recolor(S.qa.I, K.peri), fadeAll([S.sum], 0.4)]));
@@ -903,10 +932,10 @@
 
   // ================================================================== fraction
   const FRAC_SAY = {
-    f48: '1/48: 48 wedges of 7.5° fill the 360° around the center, since 48 × 7.5 = 360.',
-    f36: '1/36 of 360° is 10°. 7.5° fits into 360° 48 times: 48 × 7.5 = 360, so it’s 1/48.',
+    f48: `1/48: 48 wedges of 7.5° fill the 360° around the center, since ${nb('48 × 7.5 = 360')}.`,
+    f36: `1/36 of 360° is 10°. 7.5° fits into 360° 48 times: ${nb('48 × 7.5 = 360')}, so it’s 1/48.`,
     f24: '1/24 of 360° is 15°, twice 7.5°. 7.5° fits into 360° 48 times: 1/48.',
-    f75: '75 wedges of 7.5° make 562.5°, more than a full turn. 48 × 7.5 = 360, so it’s 1/48.',
+    f75: `75 wedges of 7.5° make 562.5°, more than a full turn. ${nb('48 × 7.5 = 360')}, so it’s 1/48.`,
   };
   beat('fraction', {
     learn: 'A full turn around the center is 360°. What part of a full turn is 7.5°? Tap 1/24, 1/36, 1/48 or 1/75 below.',
@@ -929,8 +958,8 @@
 
   // ================================================================== resolve
   beat('resolve', {
-    learn: 'So 500 miles is 1/48 of the way around: the whole way is 48 × 500 = 24,000 miles. Today’s figure is about 25,000. Very close!',
-    teach: '48 × 500 = 24,000 miles.',
+    learn: `So 500 miles is 1/48 of the way around: the whole way is ${nb('48 × 500 = 24,000')} miles. Today’s figure is about 25,000. Very close!`,
+    teach: `48 × 500 = 24,000 miles.`,
     ask: 'How far around the Earth did Eratosthenes find?',
     answer: '48 × 500 = 24,000 miles, since 500 miles is 1/48 of the way around. The modern value is about 25,000 miles.',
   }, async (ctx) => {
@@ -958,7 +987,7 @@
   ];
   beat('takeaway', {
     learn: 'What to keep: a converse needs its own proof. And once lines are known to be parallel, the angles a transversal makes are tied together.',
-    teach: 'Four properties of parallel lines.',
+    teach: 'Converses; four properties.',
     ask: 'What follows when two parallel lines are cut by a transversal?',
     answer: 'Corresponding angles are equal, alternate interior angles are equal, same-side interior angles add to 180°, and a line perpendicular to one is perpendicular to the other.',
   }, async (ctx) => {
