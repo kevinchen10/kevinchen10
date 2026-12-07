@@ -1,0 +1,2 @@
+{ "title": "Quadrilaterals", "scripts": ["src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] } }

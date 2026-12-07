@@ -31,7 +31,7 @@ Out of scope: code, commits other than this plan, the quotes (already in `lesson
 - Guess beats set their after-reveal caption with `ctx.say(learn, teach)`; *After* gives one caption per choice whose reason differs (the right one first). A teach line after a reveal is given as *Teach after*.
 - **Held guesses** (answered early, judged in the lesson's resolve beat, the Chapter 3 pattern): 7.4 `hook-sort`, 7.5 `hook-guess`, 7.6 `hook-guess`. The pick lives in `S`/`ctx.store`; `ctx.ask` returns it on a rebuild; the resolve beat rebuilds the widget, calls `setDraft(saved)`, `lock()`, then `reveal()`.
 - Explore beats lock Continue until their *Done* rule holds (`ctx.explore({ done })`), show what is left in a readout counter, and on a rebuild restore the explored state from `ctx.store` and lock the widget.
-- Files per lesson, as in Chapter 5: `lesson.config.json`, `src/figures.js` (line art and World constants), `src/lesson.js`, `src/guide.js`, `check.config.mjs`, `test/lesson.test.mjs`, `test/guide.test.mjs`, `.gitignore`. `lesson.config.json` lists `"../shared/src/ch7.js"` as the **first** entry of both `scripts` and `guide.scripts` (section 4; `build.mjs` is not changed).
+- Files per lesson, as in Chapter 5: `lesson.config.json`, `src/figures.js` (line art and World constants), `src/lesson.js`, `src/guide.js`, `check.config.mjs`, `test/lesson.test.mjs`, `test/guide.test.mjs`, `.gitignore`. `lesson.config.json` does not list `ch7.js`: `build.mjs` loads it for every lesson and guide (section 4).
 
 ### 2.2 Notation and names
 
@@ -1762,7 +1762,7 @@ One new file, `lessons/shared/src/ch7.js`, exposing one global, `window.CH7`. It
 
 **Shape of the file.** An IIFE like `angles.js` and `ch5.js`; the pure helpers also load in Node through `module.exports`. It reads `E`, `W`, `AN`, `CH5` and `G` at call time.
 
-**Loading.** Each Chapter 7 `lesson.config.json` lists `"../shared/src/ch7.js"` as the first entry of `scripts` and of `guide.scripts`, so it loads after the shared bundle (which already includes `angles.js` and `ch5.js`) and before the lesson's `figures.js`. The guide build de-duplicates the two lists. `build.mjs` and its `SHARED_SCRIPTS`/`GUIDE_SCRIPTS` lists are not changed.
+**Loading.** `build.mjs` loads `src/ch7.js` after `ch5.js` for every lesson and guide (it is in `SHARED_SCRIPTS` and `GUIDE_SCRIPTS`, as `ch4.js`/`ch5.js` are), so it comes before the lesson's `figures.js` and a Chapter 7 `lesson.config.json` does not list it. When merging with the Chapter 4 branch, keep both `'src/ch4.js'` and `'src/ch7.js'` in `SHARED_SCRIPTS`, `GUIDE_SCRIPTS` and the expected order in `build.test.mjs`.
 
 **Contract (as CH5's).**
 - World units, y up. Headings in degrees counterclockwise from +x. Sizes in px are CSS px × `scene.uiScale`.
@@ -1787,9 +1787,9 @@ One new file, `lessons/shared/src/ch7.js`, exposing one global, `window.CH7`. It
   - `best`: the most specific name: `'square'` over `'rhombus'` and `'rectangle'` over `'parallelogram'`; `'isoTrapezoid'` over `'trapezoid'`; else `'quadrilateral'`, or `'concave'` when not convex.
 - `CH7.round(values, total)` → whole numbers, one per value, that add up to `total` exactly (largest remainder; ties go to the earlier index). Example: the angles 69.0…, 73.7…, 91.7…, 125.5… with total 360 give 69, 74, 92, 125.
 - `CH7.FAMILY` → the two family-diagram layouts, `{ wide, tall }`, each `{ box, circles, anchors, labels }`. Circles are `[cx, cy, r]` in world units.
-  - Wide: box `[-6.4, -3.6, 6.4, 3.6]`; para (−2.4, 0) r 3.2; rect (−3.25, −0.3) r 1.7; rhom (−1.55, −0.3) r 1.7; trap (3.6, 0) r 2.2; iso (3.9, −0.5) r 1.2. Anchors: quad (5.4, 3.0), para (−2.4, 2.3), rect (−4.2, −0.3), rhom (−0.6, −0.3), square (−2.4, −0.3), trap (2.6, 1.0), iso (3.9, −0.5).
-  - Tall: box `[-3.6, -6.2, 3.6, 4.4]`; para (0, 1) r 3.2; rect (−0.85, 0.7) r 1.7; rhom (0.85, 0.7) r 1.7; trap (0, −4.3) r 1.6; iso (0.4, −4.5) r 0.9. Anchors: quad (−3.0, −2.6), para (0, 3.4), rect (−1.9, 0.7), rhom (1.9, 0.7), square (0, 0.7), trap (−0.9, −3.6), iso (0.4, −4.5).
-  - Labels (KaTeX text, 15 px; 13 px on the tall layout): "Quadrilaterals" at the box's top-left corner; "Parallelograms", "Rectangles", "Rhombuses", "Squares", "Trapezoids", "Isosceles" placed inside their regions by `labels`.
+  - Wide: box `[-6.4, -3.6, 6.4, 3.6]`; para (−2.4, 0) r 3.2; rect (−3.45, −0.3) r 1.85; rhom (−1.35, −0.3) r 1.85 (side by side, centers 2.1 apart: a rect-only or rhom-only crescent is as wide as that distance); trap (3.6, 0) r 2.2; iso (3.9, −0.5) r 1.2. Anchors: quad (5.4, 3.0), para (−2.4, 1.85), rect (−4.17, −0.85), rhom (−0.63, −0.85), square (−2.4, −0.85), trap (2.6, 1.0), iso (3.9, −0.5).
+  - Tall: box `[-3.6, -8.05, 3.6, 5.0]`; para (0, 0.55) r 3.4; rect (0, 0.85) r 1.7 stacked over rhom (0, −0.85) r 1.7, so "Parallelograms" (above the rect circle), "Rectangles", "Squares" and "Rhombuses" each get a row; trap (0, −5.45) r 2.2 below the parallelogram circle, iso (0, −6.2) r 1.2 inside its bottom. Anchors: quad (−3.0, −3.1), para (−2.4, 0.55), rect (0, 2.1), rhom (0, −2.1), square (0, −0.6), trap (−1.5, −5.15), iso (0, −6.85).
+  - Labels (KaTeX text, 15 px; 13 px on the tall layout): "Quadrilaterals" at the box's top-left corner; "Parallelograms", "Rectangles", "Rhombuses", "Squares", "Trapezoids", "Isosceles" placed inside their regions by `labels`. Every label fits its own region at full size on a 360 px phone; where a stage is smaller a label shrinks to fit, never below 12 px.
 - `CH7.familyRegion(layout, p, shown = all)` → the innermost shown region containing p: `'square'` (inside both rect and rhom), `'rect'`, `'rhom'`, `'para'`, `'iso'`, `'trap'`, `'quad'` (inside the box, outside every shown circle), or `null` outside the box. A hidden circle counts as part of the region around it.
 
 **`CH7.poly(scene, verts, opts)`**: a polygon with named vertices.
