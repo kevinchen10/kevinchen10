@@ -409,7 +409,7 @@
     await ctx.play(LaggedStart(S.panel.mobs.slice(0, 2).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
   });
 
-  const nameUnder = (ctx, s, x, y = PR.D[1]) => new Label(s, { at: [x, y], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
+  const nameUnder = (ctx, s, x) => new Label(s, { at: [x, PR.D[1]], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
   beat('two-names', {
     learn: 'Now borrow the mirror\'s trick. Draw △DEF\'s mirror image beside it and read its letters backward, as △FED. Then compare the two.',
     teach: 'Compare △DEF with its image △FED',
@@ -684,12 +684,16 @@
   });
 
   // The converse's proof: △DEF and its image △FED again, with a panel of reasons as in the first proof. On a phone the image
-  // goes under △DEF (side by side each triangle would be too small to read its arcs and ticks).
-  const FED_LOW = FIG.shift(FIG.mirrorAll(PR), [0, -8]);
+  // goes under △DEF (side by side each triangle would be too small to read its arcs and ticks), and each name goes beside
+  // its triangle, so the gap between the two only has to hold their corner letters.
+  const LOW = -6.6;
+  const FED_LOW = FIG.shift(FIG.mirrorAll(PR), [0, LOW]);
   const fedAt = (ctx) => (ctx.narrow ? { F: FED_LOW.F, E: FED_LOW.E, D: FED_LOW.D } : FIG.FED);
   const CONV_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: PR.D[0], x1: PR.F[0], y0: FED_LOW.D[1], y1: PR.E[1], lp: 34, rp: 34, tp: 34, bp: 66, ins }
+    ? { x0: PR.D[0], x1: PR.F[0], y0: FED_LOW.D[1], y1: PR.E[1], lp: 24, rp: 72, tp: 30, bp: 30, ins }
     : PROOF_SPEC(true, ins));
+  // a triangle's name to the right of its right-hand side (on a phone)
+  const nameBeside = (ctx, s, dy) => new Label(s, { at: [(PR.E[0] + PR.F[0]) / 2, (PR.E[1] + PR.F[1]) / 2 + dy], dx: 50 * ctx.uiScale, size: 17, color: K.text, z: 26 });
   const CPANEL = () => [
     { tex: GIVEN(`\\text{In }\\triangle DEF,\\ ${tc(K.teal, '\\measuredangle D = \\measuredangle F')}.`) },
     { tex: PROVE(`${tc(K.gold, 'ED = EF')}.`) },
@@ -711,14 +715,14 @@
     ctx.say();
     S.cpanel = panel(ctx, CPANEL());
     camNow(ctx, CONV_SPEC(ctx, S.cpanel.ins));
+    // stacked on a phone, no F faces another F across a gap, so the corner letters keep their usual places
     const f = (S.def = tri(ctx, PR)), g = (S.fed = tri(ctx, fedAt(ctx), IMG));
-    underF(ctx, f); underF(ctx, g);
     await ctx.play(f.show({ runTime: 1 }));
     await ctx.play(AnimGroup([f.mark('D', { n: 1, color: K.teal, recolor: false }), f.mark('F', { n: 1, color: K.teal, recolor: false })]));
     await ctx.play(LaggedStart(S.cpanel.mobs.slice(0, 2).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
     await ctx.play(g.show({ runTime: 1 }));
-    const gb = fedAt(ctx).D[1];
-    S.names = [nameUnder(ctx, '\\triangle DEF', 0), nameUnder(ctx, '\\triangle FED', ctx.narrow ? 0 : FIG.SHIFT, gb)];
+    S.names = ctx.narrow ? [nameBeside(ctx, '\\triangle DEF', 0), nameBeside(ctx, '\\triangle FED', LOW)]
+      : [nameUnder(ctx, '\\triangle DEF', 0), nameUnder(ctx, '\\triangle FED', FIG.SHIFT)];
     await ctx.play(LaggedStart(S.names.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.7 }));
   });
 
@@ -1112,7 +1116,7 @@
     learn: 'Back at the glass: an isosceles triangle looks the same in a mirror because the angles opposite its equal sides are equal.',
     teach: 'Watch the triangle and its image match',
     ask: 'Why does an isosceles triangle look the same in a mirror?',
-    answer: 'The mirror makes its two base corners trade places; by the Isosceles Triangle Theorem those angles are equal, so the outline is unchanged.',
+    answer: 'The mirror makes ∠D and ∠F, the angles opposite the equal sides, trade places; by the Isosceles Triangle Theorem they are equal, so the outline is unchanged.',
   }, async (ctx) => {
     await wipe(ctx);
     S.pea = S.R = S.rDot = S.rLab = S.er = S.a12 = S.n12 = S.live12 = S.fixTop = S.halves = S.erTicks = null;

@@ -84,7 +84,7 @@
       'equi-why': 'A five-row proof writes in beside △GHI (on top on a phone): given; definition of equilateral; the Isosceles Triangle Theorem; transitive property; definition of equiangular.',
       'corollary1': '"Corollary" in blue and "If a triangle is equilateral, it is also equiangular." write above △GHI.',
       'converse': 'The theorem writes in two lines, the gold if-part above the teal then-part; the two parts swap places and are reworded into the converse, headed "The converse".',
-      'converse-why': 'The stage clears; △DEF draws with teal arcs at D and F; "Given: In △DEF, ∡D = ∡F. Prove: ED = EF." writes at the right (on top on a phone); the dashed gray copy △FED draws beside it (under it on a phone), and the names "△DEF" and "△FED" write under the two.',
+      'converse-why': 'The stage clears; △DEF draws with teal arcs at D and F; "Given: In △DEF, ∡D = ∡F. Prove: ED = EF." writes at the right (on top on a phone); the dashed gray copy △FED draws beside it (under it on a phone), and the names "△DEF" and "△FED" write under the two (beside each on a phone).',
       'converse-pairs': 'Three lines write under the given, each as its pair is marked on the copy: ∡D = ∡F (given), teal arc at the copy\'s F; DF = FD (the same side), pink double ticks on both; ∡F = ∡D (the given, backward), teal arc at the copy\'s D.',
       'converse-asa': '"△DEF ≅ △FED  A.S.A." writes and both triangles pulse; ED of △DEF and EF of △FED pulse; "ED = EF  corresponding sides" writes as the sides ED and EF of both triangles turn gold with a tick.',
       'lah-fig': '"Isosceles Triangle Converse" and its statement at the top; △LAH draws with teal arcs at A and H.',
