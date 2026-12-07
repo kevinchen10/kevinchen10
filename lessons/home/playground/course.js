@@ -309,6 +309,64 @@ window.COURSE = {
      }
     }
    ]
+  },
+  {
+   "n": 5,
+   "title": "Inequalities",
+   "lessons": [
+    {
+     "dir": "05-1-properties-of-inequality",
+     "n": 1,
+     "title": "Properties of Inequality",
+     "beats": 37,
+     "status": "ready",
+     "hook": "bar",
+     "guide": true,
+     "quote": {
+      "text": "The whole is greater than the part.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "05-2-the-exterior-angle-theorem",
+     "n": 2,
+     "title": "The Exterior Angle Theorem",
+     "beats": 43,
+     "status": "ready",
+     "hook": "ufo",
+     "guide": true,
+     "quote": {
+      "text": "In any triangle, if one of the sides be produced, the exterior angle is greater than either of the interior and opposite angles.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "05-3-triangle-side-and-angle-inequalities",
+     "n": 3,
+     "title": "Triangle Side and Angle Inequalities",
+     "beats": 40,
+     "status": "ready",
+     "hook": "portrait",
+     "guide": true,
+     "quote": {
+      "text": "In any triangle the greater angle is subtended by the greater side.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "05-4-the-triangle-inequality-theorem",
+     "n": 4,
+     "title": "The Triangle Inequality Theorem",
+     "beats": 33,
+     "status": "ready",
+     "hook": "frogs",
+     "guide": true,
+     "quote": {
+      "text": "The Epicureans oppose the present theorem, asserting that it is manifest even to an ass.",
+      "who": "Proclus (412–485)"
+     }
+    }
+   ]
   }
  ]
 };
