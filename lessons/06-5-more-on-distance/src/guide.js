@@ -79,7 +79,7 @@
       'definition-point': 'The table, B and the triangle go; S, ℓ and the gold SA (3) stay; a card: “Distance from a point to a line: The length of the perpendicular segment from the point to the line.”',
       'confess': 'A new screen: the equilateral island, the surfer’s house D and three gold paths, each meeting its beach with a square, labeled 1.5 km, 2.8 km and 6.1 km in teal.',
       'cor-figure': 'A new screen: triangle COR with a square at O; segment ON draws from O to N on CR, with a square at N.',
-      'which-segment': 'Segments OC, ON and OR are tappable. After the tap the pick is yellow, ON is blue with its teal length 2.4, and after a right pick a green check sits beside the middle of ON.',
+      'which-segment': 'Segments OC, ON and OR are tappable. After the tap the pick is yellow, ON is blue with its teal length 2.4, and after a right pick a green check sits beside ON, inside triangle OCN.',
       'cor-others': 'ON turns gold; then CO and RO turn gold in turn and the square at O pulses.',
       'two-lines': 'A new screen: parallel lines ℓ₁ and ℓ₂ with arrow marks; a gold segment joins them with a square at each end.',
       'slide-gap': 'A white dot at the gold segment’s top end and its teal length 2.5; dragging the dot slides the segment along the lines.',

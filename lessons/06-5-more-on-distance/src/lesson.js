@@ -605,13 +605,13 @@
     const w = W.choice(ctx.scene, items, { pickWidth: 3 });
     const g = await ctx.ask(w, { default: 'ON' });
     ctx.say(WS_SAY[g] || WS_SAY.ON, 'The distance from O to CR: ON.');
-    // the truth: ON turns blue with its length; the pick stays yellow; a check beside the middle of ON after a right pick,
-    // on the side away from its 2.4 (the empty corner of the triangle near CO)
+    // the truth: ON turns blue with its length; the pick stays yellow; after a right pick a check beside ON, on the side
+    // away from its 2.4: at the center of the empty triangle OCN, clear of CO, ON and CN
     const anims = [];
     if (g !== 'ON') anims.push(recolor(S.sON, K.truth, 0.6));
     S.ONlen = reading(ctx, FIG.num(CO.ON, 1), CO.O, CO.N, -1, { t: 0.5 });
     anims.push(Write(S.ONlen, { runTime: 0.5 }));
-    if (g === 'ON') { S.wsMark = W.mark([CO.N[0] / 2, CO.N[1] / 2], true, { dx: -22 * ctx.uiScale, dy: -14 * ctx.uiScale }); anims.push(FadeIn(S.wsMark, { runTime: 0.5 })); }
+    if (g === 'ON') { S.wsMark = W.mark([CO.N[0] / 3, (CO.C[1] + CO.N[1]) / 3], true); anims.push(FadeIn(S.wsMark, { runTime: 0.5 })); }
     await ctx.play(AnimGroup(anims));
     await ctx.play(Indicate(S.sqN, { scale: 1.6, runTime: 0.6 }));
   });
@@ -849,7 +849,7 @@
   // ================================================================== definition-lines
   const DEF_LINES = { name: 'Distance between two parallel lines', text: 'The length of any perpendicular segment joining them.' };
   beat('definition-lines', {
-    learn: 'So the *distance between two parallel lines* is the length of any perpendicular segment joining them. By the theorem, any one will do.',
+    learn: 'By the theorem, the *distance between two parallel lines* is the length of any perpendicular segment joining them.',
     teach: 'Distance between parallel lines.',
     ask: 'What is the distance between two parallel lines?',
     answer: 'The length of any perpendicular segment joining them; by the Equal Perpendiculars Theorem they all give the same length (here 2.5).',
