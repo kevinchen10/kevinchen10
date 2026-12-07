@@ -17,19 +17,22 @@
   const RAD = Math.PI / 180;
 
   // ---------------------------------------------------------------- the contest from the side (1 unit = 1 ft, the stage top at y = 0)
-  F.SIDE = { box: [-1.8, -1.5, 11.6, 3.4], tape: [0, 10] };
+  // a phone frames only the first 6 ft (the leap goes 0 to 4), so the frog and the numbers are big enough to read
+  F.SIDE = { box: [-1.8, -1.5, 11.6, 3.4], tape: [0, 10], stage: [-1.6, 11.4], narrow: { box: [-1.4, -1.5, 6.6, 3.4], tape: [0, 6], stage: [-1.3, 6.5] } };
+  F.side = (ctx) => (ctx.narrow ? Object.assign({}, F.SIDE, F.SIDE.narrow) : F.SIDE);
   // the stage: its top edge, its front face and the boards of the face
   F.stage = (ctx) => {
-    const top = Line([-1.6, 0], [11.4, 0], { stroke: K.text, width: 2, z: 6 });
-    const face = Line([-1.6, -1.2], [11.4, -1.2], { stroke: K.muted, width: 1.5, z: 4 });
+    const [x0, x1] = F.side(ctx).stage;
+    const top = Line([x0, 0], [x1, 0], { stroke: K.text, width: 2, z: 6 });
+    const face = Line([x0, -1.2], [x1, -1.2], { stroke: K.muted, width: 1.5, z: 4 });
     const boards = [];
-    for (let x = -1.6; x <= 11.41; x += 1.3) boards.push(Line([x, -0.02], [x, -1.2], { stroke: K.muted, width: 1.2, z: 4 }));
+    for (let x = x0; x <= x1 + 0.01; x += 1.3) boards.push(Line([x, -0.02], [x, -1.2], { stroke: K.muted, width: 1.2, z: 4 }));
     return { top, face, boards, mobs: [top, face, ...boards] };
   };
   F.drawStage = (s) => AnimGroup([Create(s.top, { runTime: 0.9 }), Create(s.face, { runTime: 0.9 }), LaggedStart(s.boards.map((b) => Create(b, { runTime: 0.3 })), { lagRatio: 0.08 })]);
   // a tape measure on the stage, seen edge-on: a thin band with a tick every foot and a number every two
   F.tape = (ctx) => {
-    const [x0, x1] = F.SIDE.tape, y0 = -0.5, y1 = -0.12;
+    const [x0, x1] = F.side(ctx).tape, y0 = -0.5, y1 = -0.12;
     const band = new PathMob([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.muted, width: 1.3, z: 5 });
     const ticks = [];
     for (let x = x0; x <= x1 + 1e-9; x += 1) ticks.push(Line([x, y1], [x, y1 - (x % 2 === 0 ? 0.2 : 0.12)], { stroke: K.muted, width: 1.1, z: 5 }));

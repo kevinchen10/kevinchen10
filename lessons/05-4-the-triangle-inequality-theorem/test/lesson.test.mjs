@@ -273,6 +273,13 @@ test('first-timer order, the confession, and no answer given before it is asked'
   assert.equal(ids.filter((id) => /I have to confess/.test(g[id].learn || '')).length, 1);
   assert.match(g['two-jumps'].learn, /distance from S is called d/);
   assert.match(g.theorem.learn, /\*Triangle Inequality Theorem\*/);
+  // the turn is free in the guesses; the explore asks for what it reveals; the bound holds only with a triangle
+  assert.match(g.eight.learn, /may turn any amount/);
+  assert.match(g['swing-jump'].learn, /When is d smallest\?$/);
+  assert.match(g['resolve-low'].learn, /with no triangle/);
+  assert.match(g.detour.learn, /donkey/);
+  assert.doesNotMatch(g.isosceles.learn, /base angles/);
+  assert.doesNotMatch(g.teaser.learn, /wherever/);
   const upTo = (id) => JSON.stringify(ids.slice(0, ids.indexOf(id) + 1).map((x) => g[x].learn));
   assert.doesNotMatch(upTo('eight'), /8 ft away|exactly 8 ft from the start\b(?!.*\?)/);
   assert.doesNotMatch(upTo('twelve'), /10 ft|4 \+ 6/);
@@ -306,6 +313,19 @@ test('the hook is resolved: d < 4 + 6 = 10, then 4 + d > 6, so d > 2', async () 
   await goTo(page, await idx(page, 'resolve-low')); await settle(page);
   t = (await labelsText(page)).join('|');
   assert.ok(t.includes('4+d>6,sod>2'), t);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a phone the top view frames the jumps alone until the tape comes in, then widens to show 12 on the tape', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  const span = () => page.evaluate(() => { const c = window.scene.cam, r = window.scene.svg.getBoundingClientRect(); return [c.toScreen([0, 0])[0], c.toScreen([12, 0])[0], r.width, c.s]; });
+  await goTo(page, await idx(page, 'two-jumps')); await settle(page);
+  const s1 = (await span())[3];
+  await goTo(page, await idx(page, 'range')); await settle(page);
+  const [x0, x12b, w2, s2] = await span();
+  assert.ok(x0 > 0 && x12b < w2, `the tape from 0 to 12 is on screen (${x0}, ${x12b} of ${w2})`);
+  assert.ok(s1 > 1.2 * s2, `the jumps alone are framed larger (${s1} vs ${s2})`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

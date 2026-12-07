@@ -96,29 +96,30 @@
     const half = W.measure(tex, { tex: true, size: size * ui });
     m.addUpdater(() => {
       const h = (typeof deg === 'function' ? deg() : deg) * Math.PI / 180, ux = Math.cos(h), uy = Math.sin(h);
-      const off = (o.gap ?? 10) * ui + Math.abs(ux) * half.w / 2 + Math.abs(uy) * half.h / 2;
+      const gap = typeof o.gap === 'function' ? o.gap() : (o.gap ?? 10);
+      const off = gap * ui + Math.abs(ux) * half.w / 2 + Math.abs(uy) * half.h / 2;
       m.dx = ux * off; m.dy = -uy * off;
     });
     return m;
   }
 
   // ================================================================== the contest, from the side
-  const SIDE = { x0: FIG.SIDE.box[0], x1: FIG.SIDE.box[2], y0: FIG.SIDE.box[1], y1: FIG.SIDE.box[3], topPx: 8, botPx: 8, maxS: 80 };
+  const sideSpec = (ctx) => { const b = FIG.side(ctx).box; return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 8, botPx: 8, maxS: 80 }; };
 
   // ================================================================== 2. frogs: the hook
   beat('frogs', {
-    learn: 'Every spring in Angels Camp, California, hundreds of frogs compete in a jumping contest. The frog that jumps the farthest wins.',
+    learn: 'In Angels Camp, California, a frog-jumping contest is held every spring. Hundreds of frogs enter, and the longest jump wins.',
     teach: 'A frog-jumping contest.',
     ask: 'What is the contest about?',
     answer: 'Which frog jumps the farthest from the start mark.',
   }, async (ctx) => {
     reset();
     ctx.say();
-    camNow(ctx, SIDE);
+    camNow(ctx, sideSpec(ctx));
     const stage = FIG.stage(ctx), tape = FIG.tape(ctx);
     await ctx.play(FIG.drawStage(stage));
     await ctx.play(FIG.drawTape(tape));
-    const st = { x: 0, y: 0, rot: 0, pose: 0, k: 1 };
+    const st = { x: 0, y: 0, rot: 0, pose: 0, k: ctx.narrow ? 1.3 : 1 }; // a bigger frog on a phone
     const frog = FIG.sideFrog(ctx, st);
     await ctx.play(LaggedStart(frog.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.15 }));
     const from = [0, 0], to = [4, 0], h = 2.2;
@@ -141,13 +142,20 @@
     const y = ctx.insets.top + 6 + ((ctx.narrow ? k : 0) + 0.5) * lineH(ctx);
     return ctx.narrow ? [centerX(ctx), y] : [centerX(ctx) + (k ? 120 : -150) * ctx.uiScale, y];
   };
-  const topSpec = (ctx, ins) => ({ x0: TR.TOP[0], x1: TR.TOP[2], y0: TR.TOP[1], y1: TR.TOP[3], topPx: 22, botPx: 30, ins: merge(topIns(ctx, topRows(ctx)), ins), maxS: 80 });
+  // a phone frames the jumps alone (x up to 10) until the tape comes in, so the triangle and the frog fill the width
+  const TOP_NARROW = [-1.2, TR.TOP[1], 10.2, TR.TOP[3]];
+  const topSpec = (ctx, ins) => {
+    const b = ctx.narrow && !(S.top && S.top.wide) ? TOP_NARROW : TR.TOP;
+    return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 22, botPx: 30, ins: merge(topIns(ctx, topRows(ctx)), ins), maxS: 80 };
+  };
   function buildTop(ctx, deg) {
     const n = ctx.narrow, ui = ctx.uiScale;
     const fan = AN.fan(ctx.scene, { at: TR.J, rays: [{ id: 'j2', deg, len: TR.JUMP2, arrow: false }] });
     const Ff = () => fan.ray('j2').tip();
     const dNow = () => TR.dist(TR.S, Ff());
-    const tp = { fan, Ff, dNow, read: 'live' };
+    // wide: the camera takes in the tape; onF: 1 while the frog sits on F (F's name then moves out to its side, clear of it)
+    const tp = { fan, Ff, dNow, read: 'live', wide: false, onF: 0 };
+    tp.frogSt = { p: TR.S.slice(), deg: 0, k: n ? 1 : 0.75 };
     const lz = n ? 15 : 17;
     // 4 ft sits under SJ, clear of the dashed d, until the tape's numbers take that space (see showTape)
     tp.SJ = CH5.seg(ctx.scene, TR.S, TR.J, { color: K.gold, width: 3, label: ft(4), labelColor: K.gold, side: -1, labelAt: 0.5, size: lz, z: 11 });
@@ -158,7 +166,7 @@
     tp.names = {
       S: nameBy(ctx, nm('S'), TR.S, 135),
       J: nameBy(ctx, nm('J'), TR.J, -90),
-      F: nameBy(ctx, nm('F'), Ff, () => fan.ray('j2').deg() + 40, { gap: 20 }), // clear of the frog when it sits on F
+      F: nameBy(ctx, nm('F'), Ff, () => fan.ray('j2').deg() + lerp(40, 90, tp.onF), { gap: () => lerp(20, (0.9 * tp.frogSt.k * ctx.scene.cam.s + 4) / ui, tp.onF) }),
     };
     // the readout: d live in teal, or "d = ?" in gray while a guess is open
     tp.readout = topLine(ctx, 0, 'd = 88.8\\text{ ft}', { color: K.teal, at: topAt(ctx, 0) });
@@ -166,8 +174,7 @@
       if (tp.read === 'ask') { tp.readout.setContent('d = \\text{?}'); tp.readout.color = K.muted; }
       else { tp.readout.setContent(`d = ${ft(TR.fmt(dNow()))}`); tp.readout.color = K.teal; }
     });
-    // the frog itself, seen from above
-    tp.frogSt = { p: TR.S.slice(), deg: 0, k: 0.75 };
+    // the frog itself, seen from above (its state comes first: F's name reads its size)
     tp.frog = FIG.topFrog(ctx, tp.frogSt);
     // the tape along the line of the first jump: ticks every foot, numbers at the distances the lesson talks about
     tp.tape = Line([-2.6, 0], [12.6, 0], { stroke: K.text, width: 1.5, z: 7 });
@@ -190,6 +197,7 @@
   // the whole top view at once, for the beats that come back to it
   async function topAgain(ctx, deg) {
     const tp = (S.top = buildTop(ctx, deg));
+    tp.wide = true; tp.onF = 1;
     camNow(ctx, topSpec(ctx));
     Object.assign(tp.frogSt, { p: TR.F(deg), deg });
     await ctx.play(AnimGroup([showTape(tp), tp.SJ.show(), tp.JF.show(), tp.SF.show(), ...Object.values(tp.dots).map((m) => FadeIn(m, { runTime: 0.5 })), ...Object.values(tp.names).map((m) => Write(m, { runTime: 0.6 })), Write(tp.readout, { runTime: 0.6 })]));
@@ -230,6 +238,7 @@
     await ctx.play(AnimGroup([hop(tp.frogSt, TR.J), tp.SJ.show({ runTime: 1.1 })]));
     await ctx.play(AnimGroup([FadeIn(tp.dots.J, { runTime: 0.4 }), Write(tp.names.J, { runTime: 0.5 })]));
     await ctx.play(AnimGroup([hop(tp.frogSt, TR.F(TR.FIRST), 1.3), tp.JF.show({ runTime: 1.3 })]));
+    tp.onF = 1;
     await ctx.play(AnimGroup([FadeIn(tp.dots.F, { runTime: 0.4 }), Write(tp.names.F, { runTime: 0.5 })]));
     await ctx.play(AnimGroup([tp.SF.show({ runTime: 1 }), Write(tp.readout, { runTime: 0.8 })]));
   });
@@ -237,14 +246,15 @@
   // ================================================================== 4. eight
   const YES_NO = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }];
   beat('eight', {
-    learn: 'With the same two jumps, 4 ft and then 6 ft, could the frog land exactly 8 ft from S? Tap Yes or No below.',
+    learn: 'Same lengths, 4 ft then 6 ft, but the frog may turn any amount. Could it land exactly 8 ft from S? Tap Yes or No below.',
     teach: 'Tap Yes or No below.',
-    ask: 'Can jumps of 4 ft and 6 ft end exactly 8 ft from the start?',
+    ask: 'Can jumps of 4 ft and 6 ft, turning any amount, end exactly 8 ft from the start?',
     answer: 'Yes: turn the second jump farther (about 76° from straight on) and the frog lands exactly 8 ft from S.',
   }, async (ctx) => {
     ctx.say();
     const tp = S.top;
-    await fadeAway(ctx, tp.frog, 0.5);
+    // the frog goes; F's name slides back in beside F
+    await ctx.play(AnimGroup([FadeOut(live(tp.frog), { runTime: 0.5 }), new Anim({ runTime: 0.5 }, { update: (a) => { tp.onF = 1 - a; }, finish: () => { tp.onF = 0; } })]));
     tp.read = 'ask';
     const w = (S.opts = options(ctx, YES_NO));
     await ctx.play(cam(ctx, topSpec(ctx, { bottom: w.inset().bottom }), { runTime: 0.8 }));
@@ -263,7 +273,7 @@
 
   // ================================================================== 5. twelve
   beat('twelve', {
-    learn: 'Could it land 12 ft from S, with the same two jumps of 4 ft and 6 ft? Tap Yes or No below.',
+    learn: 'Could it land 12 ft from S, with jumps of 4 ft and 6 ft, turning any way? Tap Yes or No below.',
     teach: 'Tap Yes or No below.',
     ask: 'Can the frog land 12 ft away?',
     answer: 'No; at most 10 ft, by jumping straight on. Any turn lands it closer.',
@@ -280,7 +290,9 @@
     };
     ctx.say(SAY[g], 'No: 10 ft at most.');
     await ctx.play(w.reveal('no'));
-    await ctx.play(turnTo(0, 1.8));
+    // on a phone the camera widens as the jump goes straight on, making room for the tape
+    tp.wide = true;
+    await ctx.play(AnimGroup([turnTo(0, 1.8), cam(ctx, topSpec(ctx, { bottom: w.inset().bottom }), { runTime: 1.8 })]));
     await ctx.play(showTape(tp));
     await ctx.play(AnimGroup([Indicate(tp.readout, { scale: 1.2 }), Indicate(tp.nums[2], { scale: 1.6 })]));
     await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.nums[3], { scale: 1.6 })]));
@@ -290,7 +302,7 @@
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
   beat('swing-jump', {
-    learn: 'Drag the white dot at the end of the 6 ft jump to swing it around. Try straight on, then straight back toward S. When is d largest?',
+    learn: 'Drag the white dot at the end of the 6 ft jump to swing it around. Try straight on, then straight back toward S. When is d smallest?',
     teach: 'Drag the white dot on the 6 ft jump.',
     ask: 'What are the largest and smallest values of d?',
     answer: '10 ft, jumping straight on, and 2 ft, jumping straight back toward S.',
@@ -333,7 +345,7 @@
 
   // ================================================================== 7. range
   beat('range', {
-    learn: 'So d is never more than 10 ft and never less than 2 ft. Only a jump straight on or straight back reaches those ends.',
+    learn: 'So d is never more than 10 ft or less than 2 ft: the teal band marks those distances. Only straight on or straight back reaches an end.',
     teach: 'd is between 2 ft and 10 ft.',
     ask: 'Between which values does d lie?',
     answer: 'Between 2 ft and 10 ft; it reaches 10 only straight on and 2 only straight back.',
@@ -365,7 +377,7 @@
 
   // ================================================================== 9. detour
   beat('detour', {
-    learn: 'Going by way of J is a detour. A straight path between two points is shorter than any path that bends on the way.',
+    learn: 'Going by J is a detour: a straight path between two points is shorter than any path that bends. Even a donkey walks straight to its food.',
     teach: 'The straight path is shorter.',
     ask: 'Why is SF shorter than SJ + JF?',
     answer: 'SF is the straight path from S to F; going through J bends the path, which makes it longer.',
@@ -443,10 +455,10 @@
 
   // ================================================================== 11. proof-figure
   beat('proof-figure', {
-    learn: 'Trying triangles can’t cover them all, so here is a proof. In triangle ABC, prove one pair first: AB + BC > AC.',
+    learn: 'One frog’s triangle can’t speak for every triangle, so here is a proof. In triangle ABC, we start with one pair of sides: AB + BC > AC.',
     teach: 'Prove AB + BC > AC.',
     ask: 'What do we prove first, and why prove it at all?',
-    answer: 'AB + BC > AC in any triangle ABC. Trying examples shows a pattern; only a proof shows it for every triangle.',
+    answer: 'AB + BC > AC in any triangle ABC. One example, like the frog’s, shows a pattern; only a proof shows it for every triangle.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -486,7 +498,7 @@
 
   // ================================================================== 13. straight-path
   beat('straight-path', {
-    learn: 'B lies between A and D, so AD = AB + BD by the Betweenness of Points Theorem. And BD = BC, so AD = AB + BC.',
+    learn: 'B lies between A and D, so AD = AB + BD (Betweenness of Points Theorem). BD = BC, so AD = AB + BC. Now compare AD with AC.',
     teach: 'AD = AB + BC: compare AD with AC.',
     ask: 'Why does AD = AB + BC?',
     answer: 'B is between A and D, so AD = AB + BD (Betweenness of Points Theorem), and BD = BC.',
@@ -505,7 +517,7 @@
 
   // ================================================================== 14. isosceles
   beat('isosceles', {
-    learn: 'Join C to D. Triangle BCD has BD = BC, so it’s isosceles, and its base angles are equal: $\\measuredangle 1 = \\measuredangle 2$ (Isosceles Triangle Theorem).',
+    learn: 'Join C to D. BD = BC, so triangle BCD is isosceles: angles opposite equal sides are equal, $\\measuredangle 1 = \\measuredangle 2$ (Isosceles Triangle Theorem).',
     teach: '$\\measuredangle 1 = \\measuredangle 2$: Isosceles Triangle Theorem.',
     ask: 'Why is ∡1 = ∡2?',
     answer: '△BCD is isosceles (BD = BC), so the angles opposite its equal sides are equal (Isosceles Triangle Theorem).',
@@ -862,10 +874,10 @@
   // ================================================================== 28. quick-test
   const PAIR_CHECKS = [['8 + 2 > 5', false], ['8 + 5 > 2', false], ['2 + 5 < 8', true]];
   beat('quick-test', {
-    learn: 'A quick test: add the two shortest. A pair that includes the longest side always beats the third, so only the two shortest can fail.',
+    learn: 'A quick test: add the two shortest. A pair with the longest side always wins, since the longest alone is at least the third.',
     teach: 'Test: the two shortest against the longest.',
     ask: 'What is a quick test for three lengths, and why does it work?',
-    answer: 'Add the two shortest; the sum must be greater than the longest. Any pair that includes the longest side is already longer than the third.',
+    answer: 'Add the two shortest; the sum must be greater than the longest. Any pair with the longest side wins anyway, since the longest alone is at least as long as the third.',
   }, async (ctx) => {
     ctx.say();
     const row = BUILD_LINES(ctx) - 1, ui = ctx.uiScale;
@@ -886,7 +898,8 @@
 
   // ================================================================== 29. angles
   const RUM = TR.RUM;
-  const rumSpec = (ctx, ins) => ({ x0: -3.5, x1: 3.5, y0: -0.1, y1: 2.45, topPx: 30, botPx: 30, ins: merge(topIns(ctx, 2), ins), maxS: 90 });
+  // a phone frames the triangle wider, so the names R and U clear the arrows at the sides of the stage
+  const rumSpec = (ctx, ins) => { const hw = ctx.narrow ? 3.9 : 3.5; return { x0: -hw, x1: hw, y0: -0.1, y1: 2.45, topPx: 30, botPx: 30, ins: merge(topIns(ctx, 2), ins), maxS: 90 }; };
   beat('angles', {
     learn: 'Does the same rule hold for angles? Are any two angles of a triangle, together, greater than the third? Tap Yes or No below.',
     teach: 'Tap Yes or No below.',
@@ -902,7 +915,9 @@
     const t = (S.rt = CH5.tri(ctx.scene, [{ id: 'R', p: RUM.R }, { id: 'U', p: RUM.U }, { id: 'M', p: RUM.M }], { size: n ? 16 : 19, nameGap: 12 }));
     const vals = { R: '50', U: '30', M: '100' };
     S.ra = {};
-    for (const v of ['R', 'U', 'M']) S.ra[v] = t.mark(v, { color: K.muted, rpx: v === 'M' ? r - 4 : r, fill: 0.12, width: 2.5, label: '', size: lz, labelGap: 6, right: false });
+    // on a phone the triangle is small: the 50° at R and the 100° at M sit close to their corners, so they don't run together
+    const rpx = { R: n ? r - 6 : r, U: r, M: n ? r - 8 : r - 4 }, gap = { R: n ? 2 : 6, U: 6, M: n ? 3 : 6 };
+    for (const v of ['R', 'U', 'M']) S.ra[v] = t.mark(v, { color: K.muted, rpx: rpx[v], fill: 0.12, width: 2.5, label: '', size: lz, labelGap: gap[v], right: false });
     await ctx.play(t.show());
     await ctx.play(LaggedStart(['R', 'U', 'M'].map((v) => S.ra[v].show()), { lagRatio: 0.3 }));
     await ctx.play(Write(S.q, { runTime: 0.8 }));
@@ -939,7 +954,7 @@
 
   // ================================================================== 31. resolve-low
   beat('resolve-low', {
-    learn: 'The theorem holds for every pair, so also 4 + d > 6, and d > 2. Only a jump straight back reaches 2 ft; the frog never lands closer.',
+    learn: 'With a triangle, every pair works, so 4 + d > 6 and d > 2. Only a jump straight back, with no triangle, lands exactly 2 ft away.',
     teach: '4 + d > 6, so d > 2.',
     ask: 'How close to the start can the frog land?',
     answer: 'SJ + SF > JF gives 4 + d > 6, so d > 2 whenever it turns; d = 2 exactly only if it jumps straight back.',
@@ -996,7 +1011,7 @@
 
   // ================================================================== 33. teaser
   beat('teaser', {
-    learn: 'Next: parallel lines never meet, yet from wherever you look, they seem to. How can anyone prove that two lines never meet?',
+    learn: 'Next: railroad rails never meet, yet far down the track they look as if they touch. How could anyone prove two lines never meet?',
     teach: 'Next: Proving Lines Parallel.',
     ask: 'Why is it hard to prove that two lines never meet?',
     answer: 'Open; lines go on forever, so no one can check every point. The next lesson looks at the angles a third line makes with them instead.',
