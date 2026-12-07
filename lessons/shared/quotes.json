@@ -196,8 +196,8 @@
     "who": "Euclid (fl. 300 BC)",
     "source": "Elements, Book I, Proposition 19 (trans. T. L. Heath, 1908)",
     "attributed": false,
-    "ask": "Euclid says the greater angle faces the greater side. In the picture of the king, which way does stretching the view change the angles of the triangle?",
-    "answer": "Whichever side is longer sits opposite the larger angle, and the reverse: the shortest side is opposite the smallest angle, so changing one side changes the angles facing it."
+    "ask": "Seen from above, near edge B of the king’s picture, which line of sight is longer, and which angle faces it?",
+    "answer": "EA is longer, and ∠B, the angle facing it, is the larger: the greater angle faces the greater side."
   },
   "05-4-the-triangle-inequality-theorem": {
     "text": "The Epicureans oppose the present theorem, asserting that it is manifest even to an ass.",
