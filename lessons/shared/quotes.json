@@ -206,5 +206,53 @@
     "attributed": false,
     "ask": "A frog jumps 4 feet and then 6 feet. Why is landing 12 feet away impossible, and what would the donkey do instead?",
     "answer": "Two jumps cover at most 4 + 6 = 10 feet, and the straight path is shortest. The hungry donkey walks the one straight side, not two; Proclus says seeing that is not the same as proving it."
+  },
+  "07-1-quadrilaterals": {
+    "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of straight lines.",
+    "who": "Girolamo Saccheri (1667–1733)",
+    "source": "Euclides ab omni naevo vindicatus, 1733 (English as quoted in standard histories)",
+    "attributed": false,
+    "ask": "Saccheri tried to settle a question about parallels by studying one four-sided figure. What must be true of the four sides of the figure he used?",
+    "answer": "It is a quadrilateral, a closed figure with four sides, and he built it with two equal sides standing on a base. Everything he learned came from how the angles of such a quadrilateral behave."
+  },
+  "07-2-parallelograms": {
+    "text": "A body, by two forces conjoined, will describe the diagonal of a parallelogram, in the same time that it would describe the sides, by those forces apart.",
+    "who": "Isaac Newton (1643–1727)",
+    "source": "Principia, Laws of Motion, Corollary I, 1687 (trans. Andrew Motte, 1729)",
+    "attributed": false,
+    "ask": "Two pushes act on a body, one along each side of a parallelogram. Which segment shows where the body ends up, and which property of parallelograms makes the picture work?",
+    "answer": "The diagonal. Opposite sides of a parallelogram are parallel and equal, so each push can be drawn on either side and the corner you reach is the same."
+  },
+  "07-3-quadrilaterals-that-are-parallelograms": {
+    "text": "The arts of measuring and numbering and weighing come to the rescue of the human understanding … the apparent greater or less … give way before calculation and measure.",
+    "who": "Plato (c. 428–348 BC)",
+    "source": "Republic, Book X, 602d (trans. Benjamin Jowett, 1871)",
+    "attributed": false,
+    "ask": "The slanted room looks rectangular to the eye. Which measurements would rescue us and show it is not a parallelogram?",
+    "answer": "Check whether both pairs of opposite sides are parallel or equal. In the room the ceiling and floor edges slope toward each other, so the back wall fails the test."
+  },
+  "07-4-rectangles-rhombuses-and-squares": {
+    "text": "That is the line which the learned call the diagonal; and if this is the proper name, you are prepared to affirm that the double space is the square of the diagonal?",
+    "who": "Plato (c. 428–348 BC)",
+    "source": "Meno, 85b (trans. Benjamin Jowett, 1871)",
+    "attributed": false,
+    "ask": "In a square, what do the two diagonals do to each other, and how do they differ from the diagonals of a plain rectangle?",
+    "answer": "They bisect each other, are equal, and meet at right angles. A rectangle's diagonals bisect each other and are equal, but they are not perpendicular unless the rectangle is a square."
+  },
+  "07-5-trapezoids": {
+    "text": "Symmetry, as wide or as narrow as you may define its meaning, is one idea by which man through the ages has tried to comprehend and create order, beauty, and perfection.",
+    "who": "Hermann Weyl (1885–1955)",
+    "source": "Symmetry, Princeton University Press, 1952, p. 5",
+    "attributed": false,
+    "ask": "An isosceles trapezoid has a mirror line. What pairs of equal parts does that mirror line swap?",
+    "answer": "The two legs, the two base angles on each base, and the two diagonals. Mirroring explains why those pairs are equal."
+  },
+  "07-6-the-midsegment-theorem": {
+    "text": "If a straight line be drawn parallel to one of the sides of a triangle, it will cut the sides of the triangle proportionally.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book VI, Proposition 2 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "The mirror is a segment joining two points on a triangle and parallel to its base. If it joins the midpoints, how does its length compare with the base?",
+    "answer": "It is exactly half the base. Cutting both sides in the same 1 to 1 ratio makes the joining segment parallel to the base and half as long."
   }
 }
