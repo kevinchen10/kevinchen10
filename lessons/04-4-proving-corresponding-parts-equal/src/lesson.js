@@ -1,4 +1,4 @@
-// "Proving Corresponding Parts Equal": the opening quote, then 39 beats, written for someone meeting the topic for the
+// "Proving Corresponding Parts Equal": the opening quote, then 41 beats, written for someone meeting the topic for the
 // first time: every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (canyon) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -87,20 +87,25 @@
   }
   const topY = (ctx) => ctx.insets.top + Math.round(6 * ctx.uiScale);
   const topIns = (ctx, h) => ({ top: Math.ceil(h + 10 * ctx.uiScale) });
-  // a block of centered lines at the top of the stage, plain text wrapped to the stage or KaTeX on one line:
-  // items [{ text | tex, color, size }]. Returns the mobs (not in the scene) and the height they take.
-  function topBlock(ctx, items, o = {}) {
-    const ui = ctx.uiScale, n = ctx.narrow, width = Math.min(stageW(ctx), (o.maxW ?? 680) * ui), gap = (o.gap ?? (n ? 6 : 8)) * ui;
-    let y = topY(ctx);
-    const mobs = items.map((it) => {
-      const size = it.size || (n ? 15 : 18);
-      const m = it.tex ? W.measure(it.tex, { tex: true, size: size * ui }) : W.measure(it.text, { size: size * ui, width });
-      const at = [centerX(ctx), y + m.h / 2];
-      y += m.h + gap;
-      return it.tex ? new Label(it.tex, { space: 'hud', at, size, color: it.color || K.text, z: 30 })
-        : T(it.text, at, { size, width, color: it.color || K.text });
+  // a block of centered lines beside the map: in a column at the right of a wide stage (so the map keeps its size), at the
+  // top of a narrow one. items [{ text | tex, color, size, gap }]: plain text wraps to the column, KaTeX stays on one line.
+  // Returns the mobs (not in the scene) and ins(k), the camera insets that keep the first k lines clear.
+  function sideBlock(ctx, items) {
+    const ui = ctx.uiScale, n = ctx.narrow, i = ctx.insets;
+    const width = n ? Math.min(stageW(ctx), 680 * ui) : Math.min(0.4 * ctx.size.w, 420 * ui);
+    const cx = n ? centerX(ctx) : ctx.size.w - i.right - 16 * ui - width / 2;
+    const y0 = n ? topY(ctx) : i.top + 22 * ui, ends = [];
+    let y = y0;
+    const mobs = items.map((it, k) => {
+      if (k) y += (it.gap ?? (n ? 6 : 10)) * ui;
+      const m = it.tex ? W.measure(it.tex, { tex: true, size: it.size * ui }) : W.measure(it.text, { size: it.size * ui, width });
+      const at = [cx, y + m.h / 2];
+      y += m.h;
+      ends.push(y - topY(ctx));
+      return it.tex ? new Label(it.tex, { space: 'hud', at, size: it.size, color: it.color || K.text, z: 30 })
+        : T(it.text, at, { size: it.size, width, color: it.color || K.text });
     });
-    return { mobs, h: y - topY(ctx) };
+    return { mobs, ins: (k) => (n ? topIns(ctx, ends[k - 1]) : { right: Math.ceil(width + 32 * ui) }) };
   }
   // a label at a world point, pushed `px` along a heading (degrees, y up)
   const atHeading = (ctx, s, p, deg, px, o = {}) => new Label(s, Object.assign({ at: p.slice(), dx: Math.cos(deg * Math.PI / 180) * px * ctx.uiScale, dy: -Math.sin(deg * Math.PI / 180) * px * ctx.uiScale, size: LBL(ctx), color: K.text, z: 26 }, o));
@@ -321,10 +326,10 @@
   });
 
   beat('ride1', {
-    learn: 'They ride along the edge to a point B, counting their horses\' strides as they go. One cowboy stops at B.',
+    learn: 'They ride along the edge to a point B, counting their horses\' strides (one long step, a dot here). One cowboy stops at B.',
     teach: 'Watch the ride from A to B',
     ask: 'What do the cowboys count as they ride from A to B?',
-    answer: 'The strides of their horses: each small dot on the map is one stride, so the count measures the distance AB.',
+    answer: 'The strides of their horses: a stride is one long step of a horse, and each small dot on the map is one stride, so the count measures the distance AB.',
   }, async (ctx) => {
     ctx.say();
     const mm = S.m, [r1, r2] = mm.riders;
@@ -355,10 +360,10 @@
   });
 
   beat('ride3', {
-    learn: 'Then he turns straight away from the cliff and rides on until B is exactly between him and the drive-in. He stops there: E.',
+    learn: 'Then he turns straight away from the cliff and rides until his line of sight through B hits the drive-in. He stops there: E.',
     teach: 'Watch the rider stop at E',
     ask: 'Where does the second rider stop, and why there?',
-    answer: 'At E, the first spot where the cowboy at B lines up exactly between him and the drive-in: E, B and D are on one line.',
+    answer: 'At E, where his line of sight (the dashed line) through the cowboy at B reaches the drive-in: E, B and D are on one line.',
   }, async (ctx) => {
     ctx.say();
     const mm = S.m, r2 = mm.riders[1], ce = mm.cbe.side('CE');
@@ -440,7 +445,7 @@
     sas: 'Only one pair of sides is known, BA = BC, and it lies between two pairs of equal angles. That\'s A.S.A., not S.A.S.',
   };
   beat('post-guess', {
-    learn: 'Two pairs of angles and one pair of sides. Which postulate makes △ABD ≅ △CBE? Tap S.A.S. or A.S.A. below, then ›.',
+    learn: 'Three pairs of equal parts are marked. Which postulate makes △ABD ≅ △CBE? Tap S.A.S. or A.S.A. below, then the › arrow.',
     teach: 'Tap S.A.S. or A.S.A., then the › arrow',
     ask: 'Right angles at A and C, ∡ABD = ∡CBE and BA = BC. Which postulate shows △ABD ≅ △CBE?',
     answer: 'A.S.A.: two pairs of equal angles, with the equal sides BA and BC between them (BA lies between ∠A and ∠ABD, BC between ∠C and ∠CBE).',
@@ -479,7 +484,10 @@
 
   const DEF = 'Two polygons are congruent iff there is a correspondence between their vertices that makes all corresponding sides and angles equal.';
   const CPCT = 'Corresponding parts of congruent triangles are equal.';
-  const defItems = (ctx) => [{ text: DEF, size: ctx.narrow ? 14 : 17 }, { tex: CONG('ADCE'), size: ctx.narrow ? 18 : 21 }];
+  // the definition, the congruence, its reading and what it gives (def-back writes the first, def-read the rest)
+  const defItems = (ctx) => (ctx.narrow
+    ? [{ text: DEF, size: 14 }, { tex: CONG('ADCE'), size: 18 }, { text: CPCT, size: 15, gap: 10 }, { tex: tc(K.pink, 'CE = AD'), size: 18 }]
+    : [{ text: DEF, size: 17 }, { tex: CONG('ADCE'), size: 21, gap: 16 }, { text: CPCT, size: 18, gap: 16 }, { tex: tc(K.pink, 'CE = AD'), size: 21, gap: 14 }]);
   beat('def-back', {
     learn: 'Recall what *congruent* means: some correspondence of the vertices makes all corresponding sides and angles equal.',
     teach: 'Read the definition of congruent',
@@ -487,34 +495,29 @@
     answer: 'There is a correspondence between their vertices that makes all corresponding sides and all corresponding angles equal.',
   }, async (ctx) => {
     ctx.say();
-    const b = (S.def = topBlock(ctx, defItems(ctx)));
-    await ctx.play(AnimGroup([FadeOut(S.cong, { runTime: 0.4 }), cam(ctx, MAP_SPEC(topIns(ctx, b.h)), { runTime: 0.8 })]));
+    const b = (S.def = sideBlock(ctx, defItems(ctx)));
+    await ctx.play(AnimGroup([FadeOut(S.cong, { runTime: 0.4 }), cam(ctx, MAP_SPEC(b.ins(2)), { runTime: 0.8 })]));
     S.cong = null;
     await ctx.play(Write(b.mobs[0], { runTime: 2 }));
     await ctx.play(LG.highlight(b.mobs[0], 'all corresponding sides and angles equal', { color: K.pink }));
   });
 
   beat('def-read', {
-    learn: 'Read it backward: if two triangles are congruent, their corresponding parts are equal. △ABD ≅ △CBE, so CE = AD.',
-    teach: 'Read the definition backward',
+    learn: 'So far, equal parts gave us congruent triangles. Now go the other way: congruent triangles have equal corresponding parts. So CE = AD.',
+    teach: 'Use the definition the other way',
     ask: 'Why may we conclude CE = AD once we know △ABD ≅ △CBE?',
-    answer: 'By the definition read backward: congruent triangles have all corresponding parts equal, and AD and CE are corresponding sides.',
+    answer: 'By the definition of congruent: congruent triangles have all corresponding parts equal, and AD and CE are corresponding sides.',
   }, async (ctx) => {
     ctx.say();
     const mm = S.m, b = S.def;
-    S.cpctLab = T(CPCT, [centerX(ctx), 0], { size: ctx.narrow ? 15 : 18, color: K.text });
-    // the congruence, then the reading under it
-    const ui = ctx.uiScale, y1 = b.mobs[1].at[1], hC = W.measure(CPCT, { size: (ctx.narrow ? 15 : 18) * ui }).h;
-    S.cpctLab.at = [centerX(ctx), y1 + 22 * ui + hC / 2];
-    S.eqLab = new Label(tc(K.pink, 'CE = AD'), { space: 'hud', at: [centerX(ctx), y1 + 30 * ui + hC + 14 * ui], size: ctx.narrow ? 18 : 21, z: 30 });
-    const h = b.h + hC + 60 * ui;
-    await ctx.play(cam(ctx, MAP_SPEC(topIns(ctx, h)), { runTime: 0.8 }));
+    S.cpctLab = b.mobs[2]; S.eqLab = b.mobs[3];
+    if (ctx.narrow) await ctx.play(cam(ctx, MAP_SPEC(b.ins(4)), { runTime: 0.8 }));
     await ctx.play(Write(b.mobs[1], { runTime: 0.8 }));
     await ctx.play(Write(S.cpctLab, { runTime: 1.4 }));
     await ctx.play(AnimGroup([mm.abd.mark('DA', { n: 2, color: K.pink }), mm.cbe.mark('CE', { n: 2, color: K.pink }), Write(S.eqLab, { runTime: 0.6 })]));
   });
 
-  // ---- the two directions: equal parts → congruent (the postulates), congruent → equal parts (the definition read backward)
+  // ---- the two directions: equal parts → congruent (the postulates), congruent → equal parts (the definition)
   beat('def-both', {
     learn: 'A definition works both ways. Equal parts can prove triangles congruent; congruent triangles give equal parts. Proofs use both.',
     teach: 'Compare the two directions',
@@ -634,9 +637,13 @@
   });
 
   // ================================================================== the canyon proof
-  const PROOF_GIVEN = () => [
+  // the given as the ride guarantees it (a phone breaks the vertical angles over two lines)
+  const PROOF_GIVEN = (ctx) => [
     { tex: GIVEN('\\overline{AD}\\perp\\ell,\\ \\overline{CE}\\perp\\ell;') },
-    { tex: AND(`${tc(K.gold, 'CB = BA')};\\ D\\text{-}B\\text{-}E.`) },
+    { tex: AND(`${tc(K.gold, 'CB = BA')};`) },
+    ...(ctx.narrow
+      ? [{ tex: AND(tc(K.teal, '\\angle ABD\\text{ and }\\angle CBE')) }, { tex: AND(tc(K.teal, '\\text{are vertical angles.}')) }]
+      : [{ tex: AND(tc(K.teal, '\\angle ABD\\text{ and }\\angle CBE\\text{ are vertical angles.}')) }]),
     { tex: PROVE(tc(K.pink, 'AD = CE.')) },
   ];
   const PAGE1 = () => [
@@ -647,7 +654,7 @@
   ];
   const ROW8 = 'Corresponding parts of congruent triangles are equal';
   const PAGE2 = () => [
-    { id: 'r5', s: 'D\\text{-}B\\text{-}E', r: 'Given' },
+    { id: 'r5', s: '\\angle ABD,\\ \\angle CBE\\text{ are vertical angles}', r: 'Given' },
     { id: 'r6', s: tc(K.teal, '\\measuredangle ABD = \\measuredangle CBE'), r: 'Vertical Angle Theorem' },
     { id: 'r7', s: '\\triangle ABD \\cong \\triangle CBE', r: 'A.S.A. Postulate' },
     { id: 'r8', s: tc(K.pink, 'AD = CE'), r: ROW8 },
@@ -660,22 +667,22 @@
     return mm;
   }
   beat('proof-given', {
-    learn: 'Now the proof, written out. The given is what the ride guarantees; D-B-E says B lies between D and E. We must prove AD = CE.',
+    learn: 'Now the proof. The given is what the ride guarantees: the line of sight crosses the edge at B, making vertical angles. Prove AD = CE.',
     teach: 'Read the given and the prove',
-    ask: 'What are we told, and what must we show? What does D-B-E mean?',
-    answer: 'Told: AD ⊥ ℓ, CE ⊥ ℓ, CB = BA and D-B-E (B lies between D and E on one line). To show: AD = CE.',
+    ask: 'What are we told, and what must we show? Where do the vertical angles come from?',
+    answer: 'Told: AD ⊥ ℓ, CE ⊥ ℓ, CB = BA, and ∠ABD and ∠CBE are vertical angles (the line of sight DE crosses the edge ℓ at B). To show: AD = CE.',
   }, async (ctx) => {
     await wipe(ctx);
     S.top = S.koa = S.aek = S.p = S.koaArcs = null;
     ctx.say();
-    S.g = panel(ctx, PROOF_GIVEN());
+    S.g = panel(ctx, PROOF_GIVEN(ctx));
     camNow(ctx, MAP_SPEC(S.g.ins));
     await mapForProof(ctx);
     await ctx.play(LaggedStart(S.g.mobs.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
   });
 
   beat('proof-p1', {
-    learn: 'Page one turns the ride into facts: the turns straight out from the edge make right angles, which are equal, and the strides give CB = BA.',
+    learn: 'Rows 1 to 4 turn the ride into facts: the turns straight out from the edge make right angles, which are equal; the strides give CB = BA.',
     teach: 'Read rows 1 to 4',
     ask: 'Where does each of rows 1 to 4 come from?',
     answer: 'Row 1 is given; row 2: perpendicular lines form right angles (Four Right Angles Theorem); row 3: right angles are equal (Equal Right Angles Theorem); row 4 is given.',
@@ -692,7 +699,7 @@
   });
 
   beat('proof-p2', {
-    learn: 'Page two: the line of sight gives equal vertical angles, and A.S.A. makes the triangles congruent. Row 8 is the distance they want.',
+    learn: 'Rows 5 to 8: the line of sight gives equal vertical angles, and A.S.A. makes the triangles congruent. Row 8 is the distance they want.',
     teach: 'Read rows 5 to 8',
     ask: 'Which rows give the three pairs that row 7 uses?',
     answer: 'Row 3 (the right angles), row 4 (CB = BA) and row 6 (the vertical angles at B): two angles and the included side, so A.S.A.',
@@ -723,19 +730,16 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'cpct', text: ROW8 }, { id: 'asa', text: 'A.S.A. Postulate' }, { id: 'given', text: 'Given' }]));
-    // a phone has no room for the map between the table and three tall reasons: the map steps aside while they're up
+    // a phone has no room for the map between the table and three tall reasons: the map steps aside, and stays aside for
+    // the rest of the beat so the learner's yellow pick stays beside the blue frame (the next beat clears the stage anyway)
     const away = ctx.narrow ? ctx.scene.mobs.filter((m) => m.space !== 'hud') : [];
     await ctx.play(away.length ? FadeOut(away, { runTime: 0.5 }) : cam(ctx, MAP_SPEC(merge(S.t.ins, { bottom: w.inset().bottom })), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'cpct' });
     ctx.say(SAY_ROW8[g], 'Corresponding parts are equal');
     await ctx.play(w.reveal('cpct'));
-    if (away.length) {
-      await ctx.play(tweenAnim(1.2, () => {}));
-      await ctx.play(AnimGroup([w.hide(), FadeIn(away, { runTime: 0.6 })]));
-      S.opts = null;
-    }
-    await ctx.play(AnimGroup([S.t.p.fill('r8', 'r', ROW8), S.m.abd.mark('DA', { n: 2, color: K.pink }), S.m.cbe.mark('CE', { n: 2, color: K.pink })]));
+    const fill = S.t.p.fill('r8', 'r', ROW8);
+    await ctx.play(away.length ? fill : AnimGroup([fill, S.m.abd.mark('DA', { n: 2, color: K.pink }), S.m.cbe.mark('CE', { n: 2, color: K.pink })]));
   });
 
   const STEPS = ['Find two triangles that contain the parts.', 'Prove the triangles congruent.', 'Corresponding parts of congruent triangles are equal.'];
@@ -775,8 +779,8 @@
 
   // ================================================================== the Third Triangle Theorem
   const THREE_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -2.6, x1: 2.6, y0: -6.0, y1: 6.4, lp: 26, rp: 26, tp: 26, bp: 26, ins }
-    : { x0: -7.2, x1: 7.2, y0: -1.8, y1: 1.8, lp: 26, rp: 26, tp: 30, bp: 30, ins });
+    ? { x0: -2.6, x1: 1.9, y0: -6.5, y1: 6.9, lp: 26, rp: 26, tp: 26, bp: 26, ins }
+    : { x0: -8.0, x1: 8.0, y0: -1.8, y1: 1.8, lp: 26, rp: 26, tp: 30, bp: 30, ins });
   const CONG3 = [{ tex: '\\triangle ABC \\cong \\triangle GHI' }, { tex: '\\triangle DEF \\cong \\triangle GHI' }];
   beat('third-setup', {
     learn: 'Suppose △ABC ≅ △GHI and △DEF ≅ △GHI: two triangles, each congruent to a third triangle, △GHI in the middle.',
@@ -804,7 +808,7 @@
     cant: 'We can tell: a tracing of △GHI fits △ABC, and also △DEF once turned over. So those two fit each other.',
   };
   beat('third-guess', {
-    learn: 'Must △ABC and △DEF be congruent to each other? Tap Yes, always or No or Can\'t tell below, then the › arrow.',
+    learn: 'Must △ABC and △DEF be congruent to each other? Tap one of the three boxes below (Yes, always / No / Can\'t tell), then the › arrow.',
     teach: 'Tap Yes, No or Can\'t tell, then ›',
     ask: '△ABC ≅ △GHI and △DEF ≅ △GHI. Must △ABC ≅ △DEF?',
     answer: 'Yes, always: a tracing of △GHI fits △ABC and fits △DEF (turned over), so △ABC and △DEF fit each other.',
@@ -827,10 +831,10 @@
   });
 
   beat('third-why', {
-    learn: 'AB and DE both equal GH, so AB = DE (transitive property). In the same way AC = DF and ∡A = ∡D. Then S.A.S. finishes it.',
-    teach: 'Watch the matching parts chain together',
-    ask: 'Why is AB = DE? What else is equal, and which postulate finishes the proof?',
-    answer: 'AB = GH (from △ABC ≅ △GHI) and DE = GH (from △DEF ≅ △GHI), so AB = DE by the transitive property; likewise AC = DF and ∡A = ∡D; with the angle between the sides, S.A.S. gives △ABC ≅ △DEF.',
+    learn: '△ABC ≅ △GHI gives AB = GH; △DEF ≅ △GHI gives GH = DE: corresponding parts. So AB = DE (transitive property).',
+    teach: 'Watch AB, GH and DE get matched',
+    ask: 'Why is AB = GH, why is GH = DE, and why does that make AB = DE?',
+    answer: 'AB = GH and GH = DE because corresponding parts of congruent triangles are equal (△ABC ≅ △GHI and △DEF ≅ △GHI); then AB = DE by the transitive property (a = b and b = c give a = c).',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, S.top, 0.4);
@@ -849,8 +853,17 @@
     S.top = mobs;
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, THREE_SPEC(ctx, topIns(ctx, S.topH)), { runTime: 0.8 })]));
     S.opts = null;
-    const r = ctx.narrow ? 20 : 24;
     await ctx.play(AnimGroup([S.abc.mark('AB', { n: 1, color: K.gold }), S.ghi.mark('GH', { n: 1, color: K.gold }), S.def.mark('DE', { n: 1, color: K.gold }), Write(mobs[0], { runTime: 0.8 })]));
+  });
+
+  beat('third-sas', {
+    learn: 'The same way, AC = DF and ∡A = ∡D. Two sides and the angle between them: S.A.S. gives △ABC ≅ △DEF.',
+    teach: 'Watch S.A.S. finish the proof',
+    ask: 'What else is equal, and which postulate finishes the proof?',
+    answer: 'AC = GI = DF and ∡A = ∡G = ∡D, by corresponding parts and the transitive property again; ∠A lies between AB and AC, so S.A.S. gives △ABC ≅ △DEF.',
+  }, async (ctx) => {
+    ctx.say();
+    const mobs = S.top, r = ctx.narrow ? 20 : 24;
     await ctx.play(AnimGroup([S.abc.mark('CA', { n: 2, color: K.pink }), S.ghi.mark('IG', { n: 2, color: K.pink }), S.def.mark('FD', { n: 2, color: K.pink }), Write(mobs[1], { runTime: 0.8 })]));
     S.angA = [S.abc, S.ghi, S.def].map((f) => { const v = f.names()[0], [, b, c] = f.names(); return arcMark(ctx, () => f.p(v), () => f.p(b), () => f.p(c), 1, K.teal, { rpx: r }); });
     await ctx.play(AnimGroup([...S.angA.map((a) => a.show()), Write(mobs[2], { runTime: 0.8 })]));
@@ -890,10 +903,10 @@
     { tex: '\\overline{CA}\\perp\\overline{HD}' },
   ];
   beat('kite-fig', {
-    learn: 'A new figure: △HCD, with $\\overline{CA}$ drawn down from C to $\\overline{HD}$. Given: CH = CD, $\\overline{CA}$ bisects ∠HCD, and ∠1, ∠2 are a linear pair.',
+    learn: 'A new figure: △HCD, with $\\overline{CA}$ drawn from C down to $\\overline{HD}$. ∠1 and ∠2 are the two angles at A.',
     teach: 'Look at the triangle split by CA',
-    ask: 'What are we told about the figure?',
-    answer: 'CH = CD; CA bisects ∠HCD (cuts it into two equal angles); ∠1 and ∠2, the two angles at A, are a linear pair.',
+    ask: 'Where are ∠1 and ∠2?',
+    answer: 'Both are at A, where CA meets HD: ∠1 on the side of H, ∠2 on the side of D.',
   }, async (ctx) => {
     await wipe(ctx);
     S.thm = null;
@@ -908,6 +921,16 @@
     S.n2 = atHeading(ctx, '2', KT.A, 45, nPx, { size: nSize });
     await ctx.play(AnimGroup([S.hca.show({ runTime: 1.2 }), S.dca.show({ runTime: 1.2 })]));
     await ctx.play(LaggedStart([Write(S.aLab, { runTime: 0.4 }), Write(S.n1, { runTime: 0.4 }), Write(S.n2, { runTime: 0.4 })], { lagRatio: 0.6 }));
+    await ctx.play(Indicate([S.n1, S.n2], { scale: 1.4 }));
+  });
+
+  beat('kite-given', {
+    learn: 'Given: CH = CD, $\\overline{CA}$ bisects ∠HCD (cuts it into two equal halves), and ∠1, ∠2 are a linear pair.',
+    teach: 'Read what we are given',
+    ask: 'What are we told about the figure?',
+    answer: 'CH = CD; CA bisects ∠HCD (cuts it into two equal angles); ∠1 and ∠2, the two angles at A, are a linear pair (together they make a straight angle, 180°).',
+  }, async (ctx) => {
+    ctx.say();
     await ctx.play(LaggedStart(S.p.mobs.slice(0, 3).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
   });
 
@@ -973,7 +996,7 @@
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, KITE_SPEC(S.p.ins), { runTime: 0.8 })]));
     S.opts = null;
     await ctx.play(Write(S.p.mobs[6], { runTime: 0.7 }));
-    await fadeAway(ctx, S.ang12, 0.4);
+    await fadeAway(ctx, S.ang12.map((a) => a.mobs), 0.4);
     S.ang12 = null;
     S.sq = [arcMark(ctx, () => KT.A, () => KT.H, () => KT.C, 1, K.text, { right: true, rpx: ctx.narrow ? 13 : 16 }), arcMark(ctx, () => KT.A, () => KT.C, () => KT.D, 1, K.text, { right: true, rpx: ctx.narrow ? 13 : 16 })];
     await ctx.play(AnimGroup(S.sq.map((a) => a.show())));
@@ -1021,7 +1044,7 @@
   };
   const YT_OPTS = [
     { id: 'copy', text: 'Each walks on past P as far again; measure between them' },
-    { id: 'add', text: 'Add the two walks: LK = LP + PK' },
+    { id: 'add', text: 'Add the two walks: LK\u00a0=\u00a0LP\u00a0+\u00a0PK' },
     { id: 'angle', text: 'Measure the angle at P' },
   ];
   beat('your-turn', {
@@ -1058,12 +1081,12 @@
 
   const fmt1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
   beat('your-turn-why', {
-    learn: 'Why not add the walks? LP + PK, about 8.5 here, is the bent path through P. The lake itself, LK, is only 6.',
+    learn: 'Why not add the walks? LP + PK, about 8.5 units on this drawing, is the bent path through P. The lake itself, LK, is only 6.',
     teach: 'Compare the walk with the lake\'s length',
     ask: 'Why doesn\'t LP + PK give the length of the lake?',
     answer: 'LP + PK is the length of the bent walk through P (about 8.5 in the drawing), while LK is 6: a bent path is longer than the straight one.',
   }, async (ctx) => {
-    if (S.ytPick === 'add') ctx.say('LP + PK is the bent walk through P, about 8.5 here, while LK is 6. A bent path is always longer than the straight one.', 'Compare the walk with the lake\'s length');
+    if (S.ytPick === 'add') ctx.say('LP + PK is the bent walk through P, about 8.5 units on this drawing, while LK is 6. A bent path is longer than the straight one.', 'Compare the walk with the lake\'s length');
     else ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, LAKE_SPEC(undefined, { y1: 4.4 }), { runTime: 0.8 })]));
     S.opts = null;
@@ -1111,10 +1134,10 @@
 
   // ================================================================== back at the canyon
   beat('resolve', {
-    learn: 'Back at the canyon, the rider counts strides from C to E. That count is the distance to the drive-in: CE and AD are corresponding sides.',
+    learn: 'Back at the canyon, he counts strides from C to E. Times a stride\'s length, that\'s the distance to the drive-in: CE = AD, corresponding sides.',
     teach: 'Watch the strides counted along CE',
     ask: 'How do the cowboys finally learn the distance to the drive-in?',
-    answer: 'The rider at E counts the strides from C to E. Since △ABD ≅ △CBE, the corresponding sides CE and AD are equal, so that count is the distance across.',
+    answer: 'The rider counts the strides from C to E; they know roughly how long a stride is, so the count times that length gives CE. Since △ABD ≅ △CBE, the corresponding sides CE and AD are equal, so CE is the distance across.',
   }, async (ctx) => {
     await wipe(ctx);
     S.shore = S.lk = S.labs = S.dots = S.trLP = S.trKP = S.walkers = S.trPL2 = S.trPK2 = S.l2k2 = S.top = S.lakeMarks = S.vert = null;
@@ -1131,7 +1154,7 @@
   });
 
   const KEEP = [
-    'If two triangles are congruent, their corresponding parts are equal.',
+    'Corresponding parts of congruent triangles are equal.',
     'To prove two parts equal: put them in two triangles, prove the triangles congruent, then use corresponding parts.',
     'Third Triangle Theorem: two triangles congruent to a third triangle are congruent to each other.',
     'A congruent copy you can reach measures a distance you can\'t.',
@@ -1152,7 +1175,7 @@
 
   // ================================================================== teaser: the looking glass
   const TEASE = {
-    learn: 'Next: Alice steps through a looking glass, where everything is reversed. Which triangles look the same in a mirror, and why?',
+    learn: 'Next: in Lewis Carroll\'s story, Alice steps through a looking glass (a mirror). Which triangles look the same in one, and why?',
     teach: 'Next: The Isosceles Triangle Theorem',
     ask: 'Which triangles look exactly the same when seen in a mirror?',
     answer: 'The next lesson answers it: triangles with two equal sides, and the reason is the Isosceles Triangle Theorem.',

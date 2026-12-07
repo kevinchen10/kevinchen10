@@ -59,7 +59,7 @@ async function tapParts(page, ids) { for (const id of ids) { await tapPart(page,
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 40);
+  assert.equal(beats.length, 42);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -177,7 +177,7 @@ test('the canyon: CE is the match for AD; each wrong segment gets its own reason
   await page.locator('[data-opt="cpct"]').click();
   await finishGuess(page); await page.waitForTimeout(300);
   t = (await shown(page)).replace(/\s+/g, ' ');
-  for (const s of ['Vertical Angle Theorem', 'A.S.A. Postulate', 'Corresponding parts of congruent triangles are equal']) assert.ok(t.includes(s), `page 2 shows ${s}`);
+  for (const s of ['are vertical angles', 'Vertical Angle Theorem', 'A.S.A. Postulate', 'Corresponding parts of congruent triangles are equal']) assert.ok(t.includes(s), `page 2 shows ${s}`);
   assert.equal(await page.$$eval('[data-row][data-cell="s"]', (e) => e.length), 4);
   t = t.replace(/\s+/g, '');
   for (const s of ['5.', '8.', 'AD=CE', '△ABD≅△CBE']) assert.ok(t.includes(s), `page 2 shows ${s}`);
@@ -191,9 +191,15 @@ test('the lesson\'s own numbers: KOA ≅ AEK pairs, the third triangle chain, th
   for (const s of ['△KOA≅△AEK', 'OA=EK', 'KO=AE', 'KA=AK', '∡KOA=∡AEK', '∡OKA=∡EAK', '∡OAK=∡EKA']) assert.ok(t.includes(s), `koa-all shows ${s}`);
   await goTo(page, await idx(page, 'third-why')); await settle(page); await page.waitForTimeout(300);
   t = (await shown(page)).replace(/\s+/g, '');
-  for (const s of ['AB=GH=DE', 'AC=GI=DF', '∡A=∡G=∡D', '△ABC≅△DEF(S.A.S.)']) assert.ok(t.includes(s), `third-why shows ${s}`);
+  for (const s of ['AB=GH=DE']) assert.ok(t.includes(s), `third-why shows ${s}`);
+  await goTo(page, await idx(page, 'third-sas')); await settle(page); await page.waitForTimeout(300);
+  t = (await shown(page)).replace(/\s+/g, '');
+  for (const s of ['AB=GH=DE', 'AC=GI=DF', '∡A=∡G=∡D', '△ABC≅△DEF(S.A.S.)']) assert.ok(t.includes(s), `third-sas shows ${s}`);
   await goTo(page, await idx(page, 'third-name')); await settle(page); await page.waitForTimeout(300);
   assert.match((await shown(page)).replace(/\s+/g, ' '), /Third Triangle Theorem Two triangles congruent to a third triangle are congruent to each other\./);
+  // the lavender arcs of ∠1 and ∠2 leave once the right-angle squares take their place
+  await goTo(page, await idx(page, 'kite-right')); await settle(page); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.scene.mobs.filter((m) => m.space !== 'hud' && m.style && m.style.stroke === '#c08ce8').length), 0, 'no lavender arcs left at kite-right');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
   t = (await shown(page)).replace(/\s+/g, '');
   for (const s of ['LP+PK≈8.5', 'LK=6']) assert.ok(t.includes(s), `your-turn-why shows ${s}`);
@@ -217,7 +223,7 @@ test('your turn: adding the walks gets its own explanation and a cross, then the
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^LP \+ PK is the bent walk through P, about 8\.5 here, while LK is 6/);
+  assert.match(await text(page, '#caption'), /^LP \+ PK is the bent walk through P, about 8\.5 units on this drawing, while LK is 6/);
   await ctx.close();
   for (const [o, re] of [['copy', /^Yes: walking on past P as far again copies the triangle/], ['angle', /^An angle alone doesn't give a length/]]) {
     const b = await open(LAPTOP, '?mode=learn');
@@ -228,7 +234,7 @@ test('your turn: adding the walks gets its own explanation and a cross, then the
     await b.page.evaluate(() => document.getElementById('next').click());
     await b.page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
     await settle(b.page); await b.page.waitForTimeout(300);
-    assert.match(await text(b.page, '#caption'), /^Why not add the walks\? LP \+ PK, about 8\.5 here/);
+    assert.match(await text(b.page, '#caption'), /^Why not add the walks\? LP \+ PK, about 8\.5 units on this drawing/);
     await b.ctx.close();
   }
 });
@@ -239,7 +245,7 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('canyon', 'map'); before('ride3', 'which-dist'); before('two-tri', 'post-guess'); before('vertical', 'post-guess');
   before('cpct', 'def-back'); before('def-back', 'def-read'); before('koa-fig', 'koa-guess'); before('proof-p2', 'step8-guess');
-  before('third-setup', 'third-guess'); before('third-why', 'third-name'); before('kite-cong', 'kite-angles');
+  before('third-setup', 'third-guess'); before('third-why', 'third-sas'); before('third-sas', 'third-name'); before('kite-fig', 'kite-given'); before('kite-given', 'kite-goal'); before('kite-cong', 'kite-angles');
   before('lake-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve'); before('resolve', 'takeaway');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -253,7 +259,8 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   assert.equal(i + 2, ids.length);
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);
   const t = (await shown(page)).replace(/\s+/g, ' ');
-  assert.match(t, /If two triangles are congruent, their corresponding parts are equal\./);
+  assert.match(t, /Corresponding parts of congruent triangles are equal\./);
+  assert.doesNotMatch(all, /If two triangles are congruent, their corresponding parts are equal/);
   assert.match(t, /prove the triangles congruent/);
   assert.match(t, /Third Triangle Theorem: two triangles congruent to a third triangle are congruent to each other\./);
   assert.equal(g.teaser.teach, 'Next: The Isosceles Triangle Theorem');

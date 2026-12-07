@@ -95,10 +95,11 @@
   F.GHI = { G: [-1.5, -1], H: [1.5, -1], I: [-0.5, 1.5] };
   const centroid = (o) => { const v = Object.values(o); return [v.reduce((s, p) => s + p[0], 0) / v.length, v.reduce((s, p) => s + p[1], 0) / v.length]; };
   // ABC: GHI turned 30° and moved left; DEF: GHI turned over (mirrored left to right) and moved right.
-  // A narrow stage stacks them: ABC above (a little to the left, so A's label clears I's), GHI in the middle, DEF below.
+  // A narrow stage stacks them: ABC above (to the left, so A's label clears I's), GHI in the middle, DEF below (a little to
+  // the left, so F's label clears H's).
   F.THREE = (narrow) => {
     const c = centroid(F.GHI), names = ['G', 'H', 'I'];
-    const dx = narrow ? 0 : 5, dy = narrow ? 4.8 : 0, ax = narrow ? 0.8 : 0;
+    const dx = narrow ? 0 : 5.8, dy = narrow ? 5.3 : 0, ax = narrow ? 1.4 : 0, bx = narrow ? -0.6 : 0;
     const ghi = {}, abc = {}, def = {};
     const L = ['A', 'B', 'C'], R = ['D', 'E', 'F'];
     names.forEach((n, i) => {
@@ -106,7 +107,7 @@
       ghi[n] = [clean(p[0] - c[0]), clean(p[1] - c[1])];
       const t = rot(p, c, 30);
       abc[L[i]] = [clean(t[0] - c[0] - dx - ax), clean(t[1] - c[1] + dy)];
-      def[R[i]] = [clean(-(p[0] - c[0]) + dx), clean(p[1] - c[1] - dy)];
+      def[R[i]] = [clean(-(p[0] - c[0]) + dx + bx), clean(p[1] - c[1] - dy)];
     });
     return { ghi, abc, def };
   };
