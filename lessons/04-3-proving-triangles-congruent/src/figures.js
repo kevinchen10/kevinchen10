@@ -1,0 +1,68 @@
+// The numbers of "Proving Triangles Congruent": the six names of side-angle-side, the two worked figures (two triangles
+// sharing AB, two triangles meeting at the midpoint G), the two right triangles sharing ON, the congruent triangles CHI and
+// MES with their algebra, and the canyon of the teaser.
+// Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.FIG).
+(function (root) {
+  const RAD = Math.PI / 180;
+  const F = {};
+  const clean = (v) => { const r = Math.round(v * 1e9) / 1e9; return Object.is(r, -0) ? 0 : r; };
+  const add = (p, q) => [clean(p[0] + q[0]), clean(p[1] + q[1])];
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const angleAt = (v, p, q) => {
+    const a = sub(p, v), b = sub(q, v);
+    const c = Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))));
+    return Math.acos(c) / RAD;
+  };
+  F.dist = dist; F.angleAt = angleAt;
+  const shiftAll = (t, d) => { const o = {}; for (const k in t) o[k] = add(t[k], d); return o; };
+  F.shiftAll = shiftAll;
+
+  // ---------------------------------------------------------------- the six names (letters; s = a side word, a = an angle word)
+  // each: the letters, the language, and its three words; the letter roles follow the words: side, angle, side
+  F.NAMES = [
+    { id: 'de', letters: ['S', 'W', 'S'], lang: 'German', words: ['Seite', 'Winkel', 'Seite'] },
+    { id: 'it', letters: ['L', 'A', 'L'], lang: 'Italian', words: ['lato', 'angolo', 'lato'] },
+    { id: 'tr', letters: ['K', 'A', 'K'], lang: 'Turkish', words: ['kenar', 'açı', 'kenar'] },
+    { id: 'el', letters: ['Π', 'Γ', 'Π'], lang: 'Greek', words: ['πλευρά', 'γωνία', 'πλευρά'] },
+  ];
+  F.FRENCH = { right: ['C', 'A', 'C'], other: ['A', 'C', 'A'], words: ['côté', 'angle', 'côté'] };
+  F.abbr = (letters) => letters.map((l) => l + '.').join('');
+
+  // ---------------------------------------------------------------- the first figure: △ABC and △ABD share AB; AB bisects ∠CAD
+  F.EX1 = { A: [0, 3], B: [0, -2.5], C: [-3, -0.5], D: [3, -0.5] };
+
+  // ---------------------------------------------------------------- the second figure: HF and IE cross at G, the midpoint of HF
+  F.EX2 = { G: [0, 0], H: [-4, 1.5], F: [4, -1.5], I: [-1.5, -3], E: [1.5, 3] };
+
+  // ---------------------------------------------------------------- △HON and △RNO share ON; right angles at N and at O
+  F.HON = { H: [-2, 2], O: [2, -1.5], N: [-2, -1.5], R: [2, -5] };
+
+  // ---------------------------------------------------------------- your turn: △CHI ≅ △MES (MES is CHI turned 180°)
+  // CI : CH : HI = 21 : 11 : 15.1 and ∡H = 106°, with CI along the x-axis; M ↔ C, E ↔ H, S ↔ I
+  const CHI0 = { C: [-3.15, 0], H: [-0.76, 2.28], I: [3.15, 0] };
+  const MES0 = { M: [3.15, 0], E: [0.76, -2.28], S: [-3.15, 0] };
+  F.YT = (narrow) => (narrow
+    ? { chi: shiftAll(CHI0, [0, 1.55]), mes: shiftAll(MES0, [0, -1.55]) }
+    : { chi: shiftAll(CHI0, [-3.85, -1.14]), mes: shiftAll(MES0, [3.85, 1.14]) });
+  F.CI = { a: 2, b: 3 };   // CI = 2x + 3
+  F.MS = { a: -1, b: 30 }; // MS = 30 − x
+  F.ANG_H = { a: -5, b: 36 };  // ∡H = (36 − 5y)°
+  F.ANG_E = { a: 3, b: 148 };  // ∡E = (3y + 148)°
+  // the x with a·x + b = c·x + d
+  F.solve = (p, q) => clean((q.b - p.b) / (p.a - q.a));
+  F.at = (p, x) => clean(p.a * x + p.b);
+
+  // ---------------------------------------------------------------- the teaser: a canyon, two riders on this side, a drive-in screen beyond
+  F.CANYON = {
+    near: [[-7, -0.6], [-5.2, -0.4], [-4.4, -0.9], [-3.1, -0.7], [-2.2, -1.3], [-1.6, -1.0]],
+    nearDrop: [[-1.6, -1.0], [-1.9, -2.2], [-1.3, -3.0], [-1.7, -4.2]],
+    far: [[1.4, 0.6], [2.4, 0.9], [3.3, 0.5], [4.6, 0.8], [5.8, 0.6], [7, 0.9]],
+    farDrop: [[1.4, 0.6], [1.8, -0.6], [1.2, -1.8], [1.6, -3.0], [1.2, -4.2]],
+    riders: [[-5.2, -0.4], [-3.6, -0.75]],
+    screen: { x: 4.6, y: 0.8, w: 2.4, h: 1.4, post: 0.9 },
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);

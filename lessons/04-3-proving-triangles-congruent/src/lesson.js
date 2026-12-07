@@ -1,0 +1,991 @@
+// "Proving Triangles Congruent": the opening quote, then 35 beats, written for someone meeting the topic for the first time:
+// every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (names) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors (one per quantity): the words and letters for "side" gold and for "angle" teal; equal pairs of sides gold, pink
+// (1, 2 ticks); equal pairs of angles teal, lavender (1, 2 arcs); right angles white squares; the learner's guess yellow, the
+// truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const FIG = root.FIG;
+  const K = {
+    text: '#ffffff', muted: '#888888', teal: '#5cd0b3', pink: '#ee8fc6', gold: '#f0ac5f', lav: '#c08ce8',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (...ms) => ms.flat(Infinity).filter((m) => m && m.scene);
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const sw = (ctx) => (ctx.narrow ? 1.8 : 2);
+  const LBL = (ctx) => (ctx.narrow ? 18 : 20);
+  const tri = (ctx, verts, o = {}) => CH4.poly(ctx.scene, verts, Object.assign({ width: sw(ctx), labelSize: LBL(ctx), z: 10 }, o));
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+  const mul = (p, k) => [p[0] * k, p[1] * k];
+  const unit = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+  const rotV = (v, deg) => { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    for (const m of ctx.scene.mobs.slice()) ctx.scene.remove(m);
+  }
+  async function fadeAway(ctx, mobs, runTime = 0.6) {
+    const list = live(mobs);
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    for (const m of list) if (m.scene) m.scene.remove(m);
+  }
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus px margins for labels
+  // (lp, rp, tp, bp), so the labels always have room whatever the zoom. `ins` are extra insets (options, panels, tables).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const lp = (o.lp ?? 24) * ui, rp = (o.rp ?? 24) * ui, tp = (o.tp ?? 24) * ui, bp = (o.bp ?? 24) * ui;
+    const s = Math.max(4, Math.min((bw - lp - rp) / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0), (o.maxS ?? 200) * ui));
+    return [o.x0 - lp / s, o.y0 - bp / s, o.x1 + rp / s, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+  const merge = (...ins) => { const o = {}; for (const x of ins) if (x) for (const k in x) o[k] = (o[k] || 0) + x[k]; return o; };
+
+  // ---- rows of text at the top: one row when they fit, else stacked
+  const lineH = (ctx) => Math.round((ctx.narrow ? 28 : 34) * ctx.uiScale);
+  function rowsPlan(ctx, items, o = {}) {
+    const ui = ctx.uiScale, size = o.size || (ctx.narrow ? 16 : 20);
+    const widths = items.map((it) => W.measure(it.tex || it.text, { tex: !!it.tex, size: (it.size || size) * ui }).w);
+    const gap = (o.gap ?? 24) * ui, total = widths.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+    const one = !o.stack && total <= stageW(ctx);
+    return { items, widths, gap, total, one, size, height: Math.ceil((one ? 1 : items.length) * lineH(ctx)) };
+  }
+  function rowsMake(ctx, plan, yTop) {
+    const cx = centerX(ctx), lh = lineH(ctx);
+    let x = cx - plan.total / 2;
+    return plan.items.map((it, i) => {
+      const w = plan.widths[i], y = plan.one ? yTop + lh / 2 : yTop + (i + 0.5) * lh;
+      const at = plan.one ? [x + w / 2, y] : [cx, y];
+      x += w + plan.gap;
+      const o = { space: 'hud', at, size: it.size || plan.size, color: it.color || K.text, z: 30 };
+      return it.tex ? new Label(it.tex, o) : Text(it.text, o);
+    });
+  }
+  const topY = (ctx) => ctx.insets.top + Math.round(6 * ctx.uiScale);
+  const topIns = (ctx, h) => ({ top: Math.ceil(h + 10 * ctx.uiScale) });
+  // a label beside a side, outside the figure, `px` from the side's middle
+  const besideSide = (ctx, fig, key, s, o = {}) => {
+    const part = fig.part(key), px = (o.px ?? 22) * ctx.uiScale;
+    const L = new Label(s, { at: () => { const [a, b] = part.ends(); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, size: o.size || (ctx.narrow ? 16 : 18), color: o.color || K.text, z: 26 });
+    L.addUpdater(() => { const u = part.out(); L.dx = u[0] * px; L.dy = -u[1] * px; });
+    return L;
+  };
+  // a label at a world point, pushed `px` along a heading (degrees, y up)
+  const atHeading = (ctx, s, p, deg, px, o = {}) => new Label(s, Object.assign({ at: p.slice(), dx: Math.cos(deg * Math.PI / 180) * px * ctx.uiScale, dy: -Math.sin(deg * Math.PI / 180) * px * ctx.uiScale, size: LBL(ctx), color: K.text, z: 26 }, o));
+  const headingOf = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI;
+  const bisectorDeg = (v, p, q) => { const b = add(unit(sub(p, v)), unit(sub(q, v))); return Math.atan2(b[1], b[0]) * 180 / Math.PI; };
+  // angle marks with handles, so a proof row can flash them: n arcs (or a square) at v between the rays to p and q
+  const arcMark = (ctx, v, p, q, n, color, o = {}) => CH4.arcs(ctx.scene, v, p, q, n, Object.assign({ color, width: 2.5, rpx: ctx.narrow ? 22 : 26 }, o));
+  // a point on the ray from v toward p, turned `deg` about v (to keep two marks that share a ray apart)
+  const turnedFrom = (v, p, deg) => () => add(v, rotV(sub(p, v), deg));
+
+  // A block of lines beside the figure: on the right of a wide stage, on top of a narrow one. lines [{ tex, color } | { gap }].
+  // Returns the line mobs (null for gaps; none are in the scene yet) and the insets the camera must keep free.
+  function panel(ctx, lines, o = {}) {
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const avail = n ? stageW(ctx) - 8 * ui : Math.min(0.42 * ctx.size.w, (o.maxW ?? 440) * ui);
+    let size = o.size || (n ? 15 : 18);
+    const meas = (sz) => lines.map((l) => (l.tex === undefined ? { w: 0, h: (l.gap ?? 8) * ui } : W.measure(l.tex, { tex: true, size: sz * ui })));
+    let ms = meas(size);
+    while (size > 11 && Math.max(...ms.map((m) => m.w)) > avail) { size -= 0.5; ms = meas(size); }
+    const gap = 6 * ui, wMax = Math.max(...ms.map((m) => m.w));
+    const x0 = n ? centerX(ctx) - wMax / 2 : ctx.size.w - i.right - 16 * ui - wMax;
+    let y = i.top + (n ? 6 : 22) * ui;
+    const mobs = lines.map((l, k) => {
+      const m = l.tex === undefined ? null : new Label(l.tex, { space: 'hud', at: [x0, y], align: 'left', valign: 'top', size, color: l.color || K.text, z: 30 });
+      y += ms[k].h + gap;
+      return m;
+    });
+    return { mobs, ins: n ? { top: Math.ceil(y - i.top + 4 * ui) } : { right: Math.ceil(wMax + 32 * ui) } };
+  }
+  const GIVEN = (s) => `${tc(K.muted, '\\text{Given: }')}${s}`;
+  const AND = (s) => `\\phantom{\\text{Given: }}${s}`;
+  const PROVE = (s) => `${tc(K.muted, '\\text{Prove: }')}${s}`;
+
+  // CH4.pick that remembers how each part looked, so clear() puts the figure back the way it was before the picking
+  function makePick(ctx, items, o = {}) {
+    const orig = items.map((it) => {
+      const p = it.fig.part(it.part);
+      if (p.kind === 'side') return { side: p.mob, stroke: p.mob.style.stroke, width: p.mob.style.width };
+      const arc = p.arc();
+      return { arc, shown: !!arc.scene, color: arc.style.stroke, width: arc.style.width };
+    });
+    const w = CH4.pick(ctx.scene, items, o);
+    w.clear = () => {
+      w.destroy();
+      for (const r of orig) {
+        if (r.side) r.side.set({ stroke: r.stroke, width: r.width });
+        else { r.arc.set({ color: r.color, width: r.width }); if (!r.shown && r.arc.scene) ctx.scene.remove(r.arc); }
+      }
+    };
+    return w;
+  }
+
+  // ================================================================== the six names: letters, words, layout
+  // one abbreviation as separate letters and dots, so each letter can take its own color; roles: end (side), mid
+  function abbr(ctx, letters, at, size, colors) {
+    const ui = ctx.uiScale, pieces = [];
+    letters.forEach((l, k) => { pieces.push({ t: l, role: k === 1 ? 'mid' : 'end' }); pieces.push({ t: '.', role: 'dot' }); });
+    const ws = pieces.map((p) => W.measure(p.t, { size: size * ui }).w);
+    const total = ws.reduce((a, b) => a + b, 0);
+    let x = at[0] - total / 2;
+    const mobs = pieces.map((p, k) => { const m = T(p.t, [x + ws[k] / 2, at[1]], { size, color: (colors && colors[p.role]) || K.text }); x += ws[k]; return m; });
+    return { mobs, letters: mobs.filter((_, k) => k % 2 === 0), w: total };
+  }
+  const SAS_COLORS = { end: K.gold, mid: K.teal, dot: K.text };
+  const ASA_COLORS = { end: K.teal, mid: K.gold, dot: K.text };
+  // where the four names, their words and the summary line sit (2 by 2 on a phone); a band is kept free for the boxes below
+  function hookLayout(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const size = n ? 26 : 34, wordSize = n ? 14 : 16, lettersH = size * 1.3 * ui, wordH = (n ? 19 : 22) * ui;
+    const cols = n ? 2 : 4, rows = n ? 2 : 1, colW = n ? stageW(ctx) / 2 : Math.min(stageW(ctx) / 4, 200 * ui);
+    const cellH = lettersH + 10 * ui + 3 * wordH, rowGap = (n ? 22 : 0) * ui, sumH = 44 * ui;
+    const blockH = rows * cellH + (rows - 1) * rowGap + sumH;
+    const top = i.top + 8 * ui, bottom = ctx.size.h - i.bottom - 72 * ui;
+    const y0 = top + Math.max(0, (bottom - top - blockH) / 2), cx = centerX(ctx);
+    const cells = FIG.NAMES.map((nm, k) => {
+      const c = k % cols, r = Math.floor(k / cols);
+      const x = cx + (c - (cols - 1) / 2) * colW, yl = y0 + r * (cellH + rowGap) + lettersH / 2;
+      const yw = [0, 1, 2].map((j) => yl + lettersH / 2 + 10 * ui + (j + 0.5) * wordH);
+      return { x, yl, yw };
+    });
+    return { size, wordSize, cells, ySum: y0 + rows * cellH + (rows - 1) * rowGap + sumH / 2 + 6 * ui };
+  }
+
+  beat('names', {
+    learn: 'Last lesson gave us two postulates, S.A.S. and A.S.A. Students in other countries learn them under other letters, like these.',
+    teach: 'Look at the four abbreviations',
+    ask: 'What might S.W.S., L.A.L., K.A.K. and Π.Γ.Π. stand for?',
+    answer: 'They are names of a congruence postulate in other languages; the next steps work out which one.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const L = (S.hook = hookLayout(ctx));
+    S.abbrs = FIG.NAMES.map((nm, k) => abbr(ctx, nm.letters, [L.cells[k].x, L.cells[k].yl], L.size));
+    await ctx.play(LaggedStart(S.abbrs.map((a) => Write(a.mobs, { runTime: 0.8 })), { lagRatio: 0.6 }));
+  });
+
+  const SAY_NAME = {
+    sas: 'Yes: Seite, Winkel, Seite means side, angle, side. The angle sits in the middle, between two sides.',
+    asa: 'W, the angle, sits in the middle of S.W.S., between two S\'s, and Seite means side. So it\'s side-angle-side: S.A.S.',
+  };
+  beat('name-guess', {
+    learn: 'A clue: in German, *Winkel* means angle. Is S.W.S. their name for S.A.S. or for A.S.A.? Tap one of the two boxes below, then ›.',
+    teach: 'Tap S.A.S. or A.S.A., then the › arrow',
+    ask: 'In German, Winkel means angle. Is S.W.S. the German S.A.S. or the German A.S.A.?',
+    answer: 'S.A.S.: Seite-Winkel-Seite is side-angle-side; the W, the angle, sits between the two S\'s.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.hook, c = L.cells[0];
+    const others = S.abbrs.slice(1).flatMap((a) => a.mobs);
+    S.clue = new Label(`${tc(K.teal, '\\text{Winkel}')} = \\text{angle}`, { space: 'hud', at: [c.x, c.yw[0]], size: L.wordSize + 2, z: 30 });
+    await ctx.play(AnimGroup(others.map((m) => E.Transform(m, { opacity: 0.25 }, { runTime: 0.6 }))));
+    await ctx.play(Indicate(S.abbrs[0].mobs, { scale: 1.3 }));
+    await ctx.play(Write(S.clue, { runTime: 0.8 }));
+    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    ctx.say(SAY_NAME[g], 'S.W.S. is side-angle-side: S.A.S.');
+    await ctx.play(w.reveal('sas'));
+  });
+
+  beat('meanings', {
+    learn: 'All four say side-angle-side, in German, Italian, Turkish and Greek. Different letters, one idea: our S.A.S. Postulate.',
+    teach: 'Read the words under the letters',
+    ask: 'What do the letters of each name stand for?',
+    answer: 'Side, angle, side in four languages: Seite-Winkel-Seite, lato-angolo-lato, kenar-açı-kenar, πλευρά-γωνία-πλευρά. All four are the S.A.S. Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.hook;
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(S.clue, { runTime: 0.5 })]));
+    S.opts = null;
+    const others = S.abbrs.slice(1).flatMap((a) => a.mobs);
+    await ctx.play(AnimGroup(others.map((m) => E.Transform(m, { opacity: 1 }, { runTime: 0.5 }))));
+    S.words = FIG.NAMES.map((nm, k) => nm.words.map((wd, j) => T(wd, [L.cells[k].x, L.cells[k].yw[j]], { size: L.wordSize, color: j === 1 ? K.teal : K.gold })));
+    for (let k = 0; k < 4; k++) {
+      const a = S.abbrs[k];
+      a.letters.forEach((m, j) => m.set({ color: j === 1 ? K.teal : K.gold }));
+      await ctx.play(AnimGroup([Indicate(a.letters, { scale: 1.2 }), LaggedStart(S.words[k].map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 })]));
+    }
+    S.sum = new Label(`${tc(K.gold, '\\text{side}')}\\text{-}${tc(K.teal, '\\text{angle}')}\\text{-}${tc(K.gold, '\\text{side}')}\\;=\\;\\text{S.A.S.}`, { space: 'hud', at: [centerX(ctx), L.ySum], size: ctx.narrow ? 19 : 22, z: 30 });
+    await ctx.play(Write(S.sum, { runTime: 1 }));
+  });
+
+  const SAS_TEXT = 'If two sides and the included angle of one triangle are equal to two sides and the included angle of another triangle, the triangles are congruent.';
+  const ASA_TEXT = 'If two angles and the included side of one triangle are equal to two angles and the included side of another triangle, the triangles are congruent.';
+  beat('full', {
+    learn: 'Each name is short for a full sentence. In a proof we write only the letters, but they stand for all of this.',
+    teach: 'Read both postulates in full',
+    ask: 'State the S.A.S. Postulate and the A.S.A. Postulate as complete sentences.',
+    answer: 'S.A.S.: if two sides and the included angle of one triangle are equal to two sides and the included angle of another, the triangles are congruent. A.S.A.: the same with two angles and the included side.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.hook = S.abbrs = S.words = S.sum = S.clue = null;
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const width = Math.min(stageW(ctx), 640 * ui), hs = n ? 17 : 20, ts = n ? 15 : 18;
+    const blocks = [['S.A.S. Postulate', SAS_TEXT], ['A.S.A. Postulate', ASA_TEXT]].map(([nm, tx]) => ({ nm, tx, hn: W.measure(nm, { size: hs * ui }).h, ht: W.measure(tx, { size: ts * ui, width }).h }));
+    const gap = (n ? 22 : 28) * ui, inner = 6 * ui;
+    const total = blocks.reduce((a, b) => a + b.hn + inner + b.ht, 0) + gap;
+    let y = i.top + Math.max(8 * ui, (ctx.size.h - i.top - i.bottom - total) / 2);
+    S.full = blocks.map((b) => {
+      const nm = T(b.nm, [centerX(ctx), y + b.hn / 2], { size: hs });
+      const tx = T(b.tx, [centerX(ctx), y + b.hn + inner + b.ht / 2], { size: ts, width, color: K.text });
+      y += b.hn + inner + b.ht + gap;
+      return { nm, tx };
+    });
+    for (const b of S.full) {
+      await ctx.play(Write(b.nm, { runTime: 0.6 }));
+      await ctx.play(Write(b.tx, { runTime: 2 }));
+    }
+    await ctx.play(AnimGroup([LG.highlight(S.full[0].tx, 'included angle', { color: K.teal }), LG.highlight(S.full[1].tx, 'included side', { color: K.gold })]));
+  });
+
+  // ================================================================== the first proof: △ABC and △ABD share AB
+  const X1 = FIG.EX1;
+  const EX1_SPEC = (ins) => ({ x0: -3, x1: 3, y0: -2.5, y1: 3, lp: 30, rp: 30, tp: 30, bp: 30, ins });
+  const ex1Lines = () => [
+    { tex: GIVEN('AC = AD;') },
+    { tex: AND('\\overline{AB}\\text{ bisects }\\angle CAD.') },
+    { tex: PROVE('\\triangle ABC \\cong \\triangle ABD.') },
+    { gap: 10 },
+    { tex: '\\text{2 pairs marked}' },
+    { tex: tc(K.muted, '\\text{S.A.S. and A.S.A. need 3}') },
+    { tex: tc(K.pink, 'AB = AB') },
+  ];
+
+  beat('ex1-fig', {
+    learn: 'Here\'s a figure: two triangles, △ABC and △ABD. They share the side $\\overline{AB}$, drawn once down the middle.',
+    teach: 'Look at the two triangles sharing AB',
+    ask: 'Which side belongs to both triangles?',
+    answer: '$\\overline{AB}$: it is a side of △ABC and a side of △ABD, drawn once.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.full = null;
+    ctx.say();
+    S.p1 = panel(ctx, ex1Lines());
+    camNow(ctx, EX1_SPEC(S.p1.ins));
+    S.abc = tri(ctx, { A: X1.A, B: X1.B, C: X1.C });
+    S.abd = tri(ctx, { A: X1.A, B: X1.B, D: X1.D }, { omit: ['BA'], labels: { A: '', B: '' } });
+    await ctx.play(S.abc.show({ runTime: 1.4 }));
+    await ctx.play(S.abd.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([S.abc.glow('AB')]));
+  });
+
+  beat('given-prove', {
+    learn: 'As in earlier proofs, the *given* is what we\'re told, and the *prove* is what we must show, using only reasons we already have.',
+    teach: 'Read the given and the prove',
+    ask: 'What are we told, and what must we show?',
+    answer: 'Told: AC = AD and AB bisects ∠CAD. To show: △ABC ≅ △ABD.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(LaggedStart(S.p1.mobs.slice(0, 3).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
+  });
+
+  const SIDE_ITEMS = () => [
+    { id: 'AB', fig: S.abc, part: 'AB' }, { id: 'BC', fig: S.abc, part: 'BC' }, { id: 'AC', fig: S.abc, part: 'CA' },
+    { id: 'BD', fig: S.abd, part: 'BD' }, { id: 'AD', fig: S.abd, part: 'DA' },
+  ];
+  const sameSet = (g, ids) => Array.isArray(g) && g.length === ids.length && ids.every((x) => g.includes(x));
+  beat('mark-sides', {
+    learn: 'First, mark the given on the figure. It says AC = AD: tap the two sides it says are equal, then the › arrow.',
+    teach: 'Tap two of the five sides, then the › arrow',
+    ask: 'Which two sides does AC = AD say are equal?',
+    answer: '$\\overline{AC}$ and $\\overline{AD}$: the side from A to C and the side from A to D. They get matching marks.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.pick = makePick(ctx, SIDE_ITEMS(), { need: 2 }));
+    const g = await ctx.ask(w, { default: ['AC', 'AD'] });
+    ctx.say(sameSet(g, ['AC', 'AD'])
+      ? 'Yes: AC = AD, so $\\overline{AC}$ and $\\overline{AD}$ get matching marks, gold with one tick each.'
+      : 'AC = AD names the side from A to C and the side from A to D. Those two get the matching marks.', 'AC and AD are equal');
+    await ctx.play(w.reveal(['AC', 'AD']));
+  });
+
+  beat('bisect-meaning', {
+    learn: '∠CAD is the whole angle at A, from $\\overline{AC}$ round to $\\overline{AD}$. To *bisect* an angle is to cut it into two equal angles.',
+    teach: 'Look at the whole angle CAD',
+    ask: 'Which angle is ∠CAD, and what does it mean to bisect it?',
+    answer: 'The whole angle at A between AC and AD. To bisect it is to cut it into two equal angles.',
+  }, async (ctx) => {
+    ctx.say();
+    S.pick.clear(); S.pick = null;
+    await ctx.play(AnimGroup([S.abc.mark('CA', { n: 1, color: K.gold }), S.abd.mark('DA', { n: 1, color: K.gold })]));
+    S.cad = AN.arc(ctx.scene, X1.A, X1.C, X1.D, { color: K.text, width: 2.5, rpx: ctx.narrow ? 40 : 48, label: '' });
+    await ctx.play(S.cad.show());
+    await ctx.play(S.cad.flash());
+  });
+
+  const ANGLE_ITEMS = () => [
+    { id: 'CAB', fig: S.abc, part: 'A' }, { id: 'DAB', fig: S.abd, part: 'A' }, { id: 'C', fig: S.abc, part: 'C' },
+    { id: 'D', fig: S.abd, part: 'D' }, { id: 'ABC', fig: S.abc, part: 'B' }, { id: 'ABD', fig: S.abd, part: 'B' },
+  ];
+  beat('mark-angles', {
+    learn: 'The second fact: $\\overline{AB}$ bisects ∠CAD. Tap inside the two angles it makes equal, then the › arrow.',
+    teach: 'Tap two angles inside the corners, then ›',
+    ask: 'Which two angles does "AB bisects ∠CAD" make equal?',
+    answer: '∠CAB and ∠DAB, the two halves of ∠CAD on either side of AB.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.cad, 0.4);
+    S.cad = null;
+    const w = (S.pick = makePick(ctx, ANGLE_ITEMS(), { need: 2 }));
+    const g = await ctx.ask(w, { default: ['CAB', 'DAB'] });
+    ctx.say(sameSet(g, ['CAB', 'DAB'])
+      ? 'Yes: a bisector cuts ∠CAD into two equal halves, ∠CAB and ∠DAB. They get matching teal arcs.'
+      : 'A bisector cuts the angle it bisects, ∠CAD at A, into two equal halves. Those halves, ∠CAB and ∠DAB, are the equal ones.', '∠CAB and ∠DAB are equal');
+    await ctx.play(w.reveal(['CAB', 'DAB']));
+  });
+
+  // the two halves of ∠CAD, each trimmed 6° on the AB side so they show as two separate equal arcs, not one
+  const halfArcs = (ctx) => [arcMark(ctx, () => X1.A, () => X1.C, turnedFrom(X1.A, X1.B, -6), 1, K.teal), arcMark(ctx, () => X1.A, turnedFrom(X1.A, X1.B, 6), () => X1.D, 1, K.teal)];
+
+  beat('two-not-enough', {
+    learn: 'Two pairs are marked. Both postulates need three pairs, so two are not enough: we need one more.',
+    teach: 'Count the marked pairs',
+    ask: 'How many pairs of equal parts are marked, and how many do S.A.S. and A.S.A. need?',
+    answer: 'Two pairs (a pair of sides and a pair of angles); each postulate needs three.',
+  }, async (ctx) => {
+    ctx.say();
+    S.pick.clear(); S.pick = null;
+    S.halves = halfArcs(ctx);
+    await ctx.play(AnimGroup(S.halves.map((a) => a.show())));
+    const m = S.p1.mobs;
+    await ctx.play(Write(m[4], { runTime: 0.7 }));
+    await ctx.play(Write(m[5], { runTime: 0.8 }));
+    await ctx.play(Indicate(m[4], { scale: 1.15 }));
+  });
+
+  const SAY_THIRD = {
+    AB: 'Yes: $\\overline{AB}$ is a side of both triangles, and AB = AB. A shared side always gives a free pair.',
+    BC: 'BC and BD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
+    angle: 'Those angles look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
+  };
+  beat('third-guess', {
+    learn: 'Which other part of △ABC must equal a part of △ABD, with nothing measured? Tap one side or angle of △ABC, then ›.',
+    teach: 'Tap one part of the left triangle, then ›',
+    ask: 'Which part of △ABC must equal a part of △ABD, though nothing about it is given?',
+    answer: 'Side AB: it belongs to both triangles, so AB = AB. A shared side is a free pair.',
+  }, async (ctx) => {
+    ctx.say();
+    const items = [{ id: 'AB', fig: S.abc, part: 'AB' }, { id: 'BC', fig: S.abc, part: 'BC' }, { id: 'C', fig: S.abc, part: 'C' }, { id: 'ABC', fig: S.abc, part: 'B' }];
+    const w = (S.pick = makePick(ctx, items));
+    const g = await ctx.ask(w, { default: 'AB' });
+    ctx.say(SAY_THIRD[g === 'AB' || g === 'BC' ? g : 'angle'], 'The shared side: AB = AB');
+    await ctx.play(w.reveal('AB'));
+  });
+
+  beat('reflexive', {
+    learn: 'AB = AB by the *reflexive property*: anything equals itself. It seems too obvious to say, but a proof must say it.',
+    teach: 'Watch AB get its marks',
+    ask: 'Why is AB = AB, and why write it down?',
+    answer: 'By the reflexive property, anything equals itself. A proof may use only what it states, so even this must be written.',
+  }, async (ctx) => {
+    ctx.say();
+    S.pick.clear(); S.pick = null;
+    await ctx.play(S.abc.glow('AB'));
+    await ctx.play(S.abc.mark('AB', { n: 2, color: K.pink }));
+    const m = S.p1.mobs;
+    m[4].setContent('\\text{3 pairs marked}');
+    await ctx.play(AnimGroup([Write(m[6], { runTime: 0.8 }), Indicate(m[4], { scale: 1.15 })]));
+  });
+
+  const SAY_POST1 = {
+    sas: 'Yes: ∠CAB lies between AC and AB, and ∠DAB between AD and AB. Two sides and the included angle.',
+    asa: 'A.S.A. needs two pairs of angles. We have one pair, between two pairs of sides: that\'s S.A.S.',
+    neither: 'Check where the angle sits: ∠CAB is between AC and AB, ∠DAB between AD and AB. Included, so S.A.S.',
+  };
+  const THREE_OPTS = [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'neither', text: 'Neither' }];
+  beat('post-guess', {
+    learn: 'Two pairs of sides and one pair of angles. Which postulate fits? Tap S.A.S., A.S.A. or Neither below, then the › arrow.',
+    teach: 'Tap S.A.S., A.S.A. or Neither, then ›',
+    ask: 'AC = AD, ∡CAB = ∡DAB and AB = AB. Which postulate shows △ABC ≅ △ABD?',
+    answer: 'S.A.S.: the equal angles lie between the equal sides (∠CAB between AC and AB, ∠DAB between AD and AB).',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, THREE_OPTS));
+    await ctx.play(cam(ctx, EX1_SPEC(merge(S.p1.ins, { bottom: w.inset().bottom })), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    ctx.say(SAY_POST1[g], 'S.A.S.: the angles are included');
+    await ctx.play(w.reveal('sas'));
+  });
+
+  // ---- the proof tables: right of the figure on a wide stage, on top of a narrow one
+  const PROOF1 = () => [
+    { id: 'r1', s: tc(K.gold, 'AC = AD'), r: 'Given' },
+    { id: 'r2', s: '\\overline{AB}\\text{ bisects }\\angle CAD', r: 'Given' },
+    { id: 'r3', s: tc(K.teal, '\\measuredangle CAB = \\measuredangle DAB'), r: 'Definition of angle bisector' },
+    { id: 'r4', s: tc(K.pink, 'AB = AB'), r: 'Reflexive property' },
+    { id: 'r5', s: '\\triangle ABC \\cong \\triangle ABD', r: 'S.A.S. Postulate' },
+  ];
+  const ARROW_ROOM = 40;
+  // a table, with `room` px kept free on its left for arrows between rows
+  function table(ctx, rows, room = 0) {
+    const ui = ctx.uiScale, keep = ctx.scene.baseInsets;
+    if (ctx.narrow && room) ctx.scene.baseInsets = Object.assign({}, keep, { left: keep.left + room * ui });
+    const p = W.proof(ctx.scene, rows, ctx.narrow ? { place: 'top', size: 14 } : { place: 'right', width: Math.round(0.5 * ctx.size.w), size: 16 });
+    ctx.scene.baseInsets = keep;
+    const ins = p.inset();
+    if (!ctx.narrow && room) ins.right += room * ui;
+    return { p, ins };
+  }
+
+  beat('proof1', {
+    learn: 'Written as a proof: each statement comes with its reason, and the last statement is what we had to prove.',
+    teach: 'Read the proof row by row',
+    ask: 'What is the reason for each row of the proof?',
+    answer: 'Given; given; definition of angle bisector; reflexive property; S.A.S. Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(live(S.p1.mobs), { runTime: 0.5 })]));
+    S.opts = null;
+    const t = (S.t1 = table(ctx, PROOF1(), ARROW_ROOM));
+    await ctx.play(cam(ctx, EX1_SPEC(t.ins), { runTime: 1 }));
+    const glow = {
+      r1: [S.abc.glow('CA'), S.abd.glow('DA')], r2: [S.abc.glow('AB')], r3: S.halves.map((a) => Indicate(a.mobs, { scale: 1.2 })),
+      r4: [S.abc.glow('AB')], r5: [Indicate([...S.abc.mobs, ...S.abd.mobs].filter((m) => m.scene), { scale: 1.04 })],
+    };
+    for (const r of PROOF1()) await ctx.play(AnimGroup([t.p.show({ from: r.id, upTo: r.id }), Succession([E.Wait(0.4), AnimGroup(glow[r.id])])]));
+  });
+
+  // a curved arrow in the margin left of the table, from one row to another
+  function rowArrow(ctx, p, fromId, toId, bulge) {
+    const ui = ctx.uiScale, a = p.rowBox(fromId), b = p.rowBox(toId);
+    const yc = (r) => r.y + Math.min(r.h, 20 * ui) / 2;
+    const x = a.x - 6 * ui, P0 = [x, yc(a) + 3 * ui], P2 = [x, yc(b) - 3 * ui], C = [x - bulge * ui, (P0[1] + P2[1]) / 2];
+    const pts = [];
+    for (let i = 0; i <= 24; i++) { const t = i / 24, s = 1 - t; pts.push([s * s * P0[0] + 2 * s * t * C[0] + t * t * P2[0], s * s * P0[1] + 2 * s * t * C[1] + t * t * P2[1]]); }
+    const line = new PathMob(pts, { space: 'hud', stroke: K.text, width: 1.8 * ui, z: 31 });
+    const d = unit(sub(P2, pts[21])), L = 8 * ui, wing = (deg) => sub(P2, mul(rotV(d, deg), L));
+    const head = new PathMob([wing(28), P2, wing(-28)], { space: 'hud', stroke: K.text, width: 1.8 * ui, z: 31 });
+    return { mobs: [line, head], anim: Succession([Create(line, { runTime: 0.7 }), Create(head, { runTime: 0.2 })]) };
+  }
+
+  beat('proof1-order', {
+    learn: 'Each row uses only the given or earlier rows. Row 5 needs rows 1, 3 and 4, and row 3 comes from row 2.',
+    teach: 'Watch rows 1, 3 and 4 point to row 5',
+    ask: 'Which earlier rows does row 5 use? Where does row 3 come from?',
+    answer: 'Row 5 uses rows 1, 3 and 4 (side, angle, side). Row 3 follows from row 2 by the definition of angle bisector.',
+  }, async (ctx) => {
+    ctx.say();
+    const p = S.t1.p;
+    const a23 = rowArrow(ctx, p, 'r2', 'r3', 10);
+    await ctx.play(AnimGroup([a23.anim, p.flash('r2'), Succession([E.Wait(0.5), p.flash('r3')])]));
+    S.arrows = [...a23.mobs];
+    for (const [id, bulge] of [['r4', 12], ['r3', 22], ['r1', 34]]) {
+      const ar = rowArrow(ctx, p, id, 'r5', bulge);
+      S.arrows.push(...ar.mobs);
+      await ctx.play(AnimGroup([ar.anim, p.flash(id)]));
+    }
+    await ctx.play(p.flash('r5'));
+  });
+
+  // ================================================================== the second proof: △GHI and △GFE meet at G
+  const X2 = FIG.EX2;
+  const EX2_SPEC = (ins) => ({ x0: -4, x1: 4, y0: -3, y1: 3, lp: 30, rp: 30, tp: 30, bp: 30, ins });
+  const ex2Lines = () => [
+    { tex: GIVEN('\\angle 1\\text{ and }\\angle 2\\text{ are vertical angles;}') },
+    { tex: AND('G\\text{ is the midpoint of }\\overline{HF};') },
+    { tex: AND('\\measuredangle H = \\measuredangle F.') },
+    { tex: PROVE('\\triangle GHI \\cong \\triangle GFE.') },
+  ];
+  beat('ex2-fig', {
+    learn: 'A second figure: $\\overline{HF}$ and $\\overline{IE}$ cross at G, making two triangles, △GHI and △GFE.',
+    teach: 'Look at the two triangles meeting at G',
+    ask: 'Which two triangles meet at G?',
+    answer: '△GHI (on the left) and △GFE (on the right); they share only the point G.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.abc = S.abd = S.p1 = S.t1 = S.halves = S.arrows = null;
+    ctx.say();
+    S.p2 = panel(ctx, ex2Lines());
+    camNow(ctx, EX2_SPEC(S.p2.ins));
+    const fillO = { fill: K.text, fillOpacity: 0.1 };
+    S.ghi = tri(ctx, { G: X2.G, H: X2.H, I: X2.I }, Object.assign({ labels: { G: '' } }, fillO));
+    S.gfe = tri(ctx, { G: X2.G, F: X2.F, E: X2.E }, Object.assign({ labels: { G: '' } }, fillO));
+    // G sits where four angles meet: its letter goes in the gap between I and F, clear of ∠1 and ∠2
+    S.gLab = atHeading(ctx, 'G', X2.G, bisectorDeg(X2.G, X2.I, X2.F), 22);
+    await ctx.play(LaggedStart([S.ghi.show({ runTime: 1.2 }), S.gfe.show({ runTime: 1.2 })], { lagRatio: 0.7 }));
+    await ctx.play(Write(S.gLab, { runTime: 0.4 }));
+  });
+
+  beat('ex2-angles', {
+    learn: 'Four angles meet at G, so the letter G alone can\'t name one. Small numbers do: ∠1 lies in △GHI and ∠2 in △GFE.',
+    teach: 'Find ∠1 and ∠2 at G',
+    ask: 'Why are the two angles at G named with numbers?',
+    answer: 'Four angles share the vertex G, so "∠G" would not say which one; a number written inside an angle names it.',
+  }, async (ctx) => {
+    ctx.say();
+    S.n1 = atHeading(ctx, '1', X2.G, bisectorDeg(X2.G, X2.H, X2.I), ctx.narrow ? 38 : 52, { size: ctx.narrow ? 16 : 18 });
+    S.n2 = atHeading(ctx, '2', X2.G, bisectorDeg(X2.G, X2.F, X2.E), ctx.narrow ? 38 : 52, { size: ctx.narrow ? 16 : 18 });
+    await ctx.play(Write(S.n1, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.ghi.mobs.filter((m) => m.scene), { scale: 1.03 }));
+    await ctx.play(Write(S.n2, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.gfe.mobs.filter((m) => m.scene), { scale: 1.03 }));
+  });
+
+  beat('given2', {
+    learn: 'This time the given has three facts. Each will become one equal pair, and the prove asks for △GHI ≅ △GFE.',
+    teach: 'Read the given and the prove',
+    ask: 'What are we told about the figure, and what must we show?',
+    answer: 'Told: ∠1 and ∠2 are vertical angles, G is the midpoint of HF, and ∡H = ∡F. To show: △GHI ≅ △GFE.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(LaggedStart(S.p2.mobs.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
+  });
+
+  beat('marks2', {
+    learn: 'Mark them. A midpoint cuts $\\overline{HF}$ in half, so GH = GF. ∡H = ∡F is given. Vertical angles are equal, so ∡1 = ∡2.',
+    teach: 'Watch the three pairs get marked',
+    ask: 'Which pair of equal parts does each given fact give?',
+    answer: 'The midpoint gives GH = GF; ∡H = ∡F is given as it is; vertical angles are equal (the Vertical Angle Theorem), so ∡1 = ∡2.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.p2.mobs;
+    await ctx.play(Indicate(m[1], { scale: 1.08 }));
+    await ctx.play(AnimGroup([S.ghi.mark('GH', { n: 1, color: K.gold }), S.gfe.mark('GF', { n: 1, color: K.gold })]));
+    await ctx.play(Indicate(m[2], { scale: 1.08 }));
+    S.hf = [arcMark(ctx, () => X2.H, () => X2.G, () => X2.I, 1, K.teal), arcMark(ctx, () => X2.F, () => X2.G, () => X2.E, 1, K.teal)];
+    await ctx.play(AnimGroup(S.hf.map((a) => a.show())));
+    await ctx.play(Indicate(m[0], { scale: 1.08 }));
+    const vr = { rpx: ctx.narrow ? 17 : 26 }; // on a phone the triangles are small: the arcs stay inside the numbers
+    S.v12 = [arcMark(ctx, () => X2.G, () => X2.H, () => X2.I, 2, K.lav, vr), arcMark(ctx, () => X2.G, () => X2.F, () => X2.E, 2, K.lav, vr)];
+    await ctx.play(AnimGroup(S.v12.map((a) => a.show())));
+  });
+
+  const SAY_POST2 = {
+    asa: 'Yes: GH lies between ∠H and ∠1, and GF between ∠F and ∠2. Two angles and the included side.',
+    sas: 'Only one pair of sides is marked, GH = GF, and it lies between two pairs of equal angles: A.S.A.',
+  };
+  beat('post-guess2', {
+    learn: 'Two pairs of angles and one pair of sides. Which postulate fits now? Tap S.A.S. or A.S.A. below, then the › arrow.',
+    teach: 'Tap S.A.S. or A.S.A., then the › arrow',
+    ask: 'GH = GF, ∡H = ∡F and ∡1 = ∡2. Which postulate shows △GHI ≅ △GFE?',
+    answer: 'A.S.A.: the equal sides GH and GF lie between the pairs of equal angles (∠H and ∠1, ∠F and ∠2).',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }]));
+    await ctx.play(cam(ctx, EX2_SPEC(merge(S.p2.ins, { bottom: w.inset().bottom })), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'asa' });
+    ctx.say(SAY_POST2[g], 'A.S.A.: the side is included');
+    await ctx.play(w.reveal('asa'));
+  });
+
+  const ROW6 = (k) => {
+    const u = (s, j) => (j === k ? `\\underline{${s}}` : s);
+    return `\\triangle ${u('G', 0)}${u('H', 1)}${u('I', 2)} \\cong \\triangle ${u('G', 0)}${u('F', 1)}${u('E', 2)}`;
+  };
+  const PROOF2 = () => [
+    { id: 'r1', s: '\\angle 1\\text{ and }\\angle 2\\text{ are vertical angles}', r: 'Given' },
+    { id: 'r2', s: tc(K.lav, '\\measuredangle 1 = \\measuredangle 2'), r: 'Vertical Angle Theorem' },
+    { id: 'r3', s: 'G\\text{ is the midpoint of }\\overline{HF}', r: 'Given' },
+    { id: 'r4', s: tc(K.gold, 'GH = GF'), r: 'Definition of midpoint' },
+    { id: 'r5', s: tc(K.teal, '\\measuredangle H = \\measuredangle F'), r: 'Given' },
+    { id: 'r6', s: ROW6(-1), r: 'A.S.A. Postulate' },
+  ];
+  beat('proof2', {
+    learn: 'The proof: each given fact becomes an equal pair, and the A.S.A. Postulate finishes it in row 6.',
+    teach: 'Read the proof row by row',
+    ask: 'Which rows give the three pairs that row 6 uses?',
+    answer: 'Row 2 (∡1 = ∡2, by the Vertical Angle Theorem), row 4 (GH = GF, by the definition of midpoint) and row 5 (∡H = ∡F, given).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(live(S.p2.mobs), { runTime: 0.5 })]));
+    S.opts = null;
+    const t = (S.t2 = table(ctx, PROOF2()));
+    await ctx.play(cam(ctx, EX2_SPEC(t.ins), { runTime: 1 }));
+    const pulse = (a) => Indicate(a.mobs, { scale: 1.2 });
+    const glow = {
+      r1: [Indicate(live(S.n1, S.n2), { scale: 1.4 })], r2: S.v12.map(pulse), r3: [S.ghi.glow('GH'), S.gfe.glow('GF')],
+      r4: [S.ghi.glow('GH'), S.gfe.glow('GF')], r5: S.hf.map(pulse), r6: [Indicate([...S.ghi.mobs, ...S.gfe.mobs].filter((m) => m.scene), { scale: 1.04 })],
+    };
+    for (const r of PROOF2()) await ctx.play(AnimGroup([t.p.show({ from: r.id, upTo: r.id }), Succession([E.Wait(0.4), AnimGroup(glow[r.id])])]));
+  });
+
+  beat('name-order', {
+    learn: 'In row 6 the letters match up: G with G, H with F, I with E. The order says which parts correspond.',
+    teach: 'Match the letters in row 6',
+    ask: 'In △GHI ≅ △GFE, which vertex corresponds to H? Which side corresponds to HI?',
+    answer: 'H ↔ F (both second), so side HI corresponds to FE: the order of the letters pairs the vertices.',
+  }, async (ctx) => {
+    ctx.say();
+    const p = S.t2.p;
+    const lab = (v) => (v === 'G' ? S.gLab : (S.ghi.label(v) || S.gfe.label(v)));
+    for (const [k, a, b] of [[0, 'G', 'G'], [1, 'H', 'F'], [2, 'I', 'E']]) {
+      p.set('r6', 's', ROW6(k), { color: K.text });
+      await ctx.play(AnimGroup([p.flash('r6'), Indicate(lab(a), { scale: 1.6 }), Succession([E.Wait(0.3), Indicate(lab(b), { scale: 1.6 })])]));
+      await ctx.wait(0.3);
+    }
+    p.set('r6', 's', ROW6(-1), { color: K.text });
+  });
+
+  // ================================================================== △HON and △RNO share ON
+  const X3 = FIG.HON;
+  const HON_SPEC = (ins) => ({ x0: -2, x1: 2, y0: -5, y1: 2, lp: 30, rp: 30, tp: 30, bp: 44, ins });
+  const honLines = () => [
+    { tex: GIVEN('\\overline{HN}\\perp\\overline{ON},\\ \\overline{ON}\\perp\\overline{OR};') },
+    { tex: AND('HN = OR.') },
+    { tex: PROVE('\\triangle HON \\cong \\triangle RNO.') },
+    { gap: 10 },
+    { tex: tc(K.pink, 'ON = NO') },
+  ];
+  beat('hon-fig', {
+    learn: 'A third figure: △HON above and △RNO below. They share the side $\\overline{ON}$, drawn once across the middle.',
+    teach: 'Look at the two triangles sharing ON',
+    ask: 'Which side do the two triangles share?',
+    answer: '$\\overline{ON}$: it is a side of △HON and of △RNO.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.ghi = S.gfe = S.gLab = S.n1 = S.n2 = S.p2 = S.t2 = S.hf = S.v12 = null;
+    ctx.say();
+    S.p3 = panel(ctx, honLines());
+    camNow(ctx, HON_SPEC(S.p3.ins));
+    S.hon = tri(ctx, { H: X3.H, O: X3.O, N: X3.N });
+    S.rno = tri(ctx, { R: X3.R, N: X3.N, O: X3.O }, { omit: ['NO'], labels: { N: '', O: '' } });
+    await ctx.play(S.hon.show({ runTime: 1.2 }));
+    await ctx.play(S.rno.show({ runTime: 1 }));
+    await ctx.play(S.hon.glow('ON'));
+  });
+
+  beat('hon-given', {
+    learn: 'Given: $\\overline{HN}$ ⊥ $\\overline{ON}$ and $\\overline{ON}$ ⊥ $\\overline{OR}$, and HN = OR. ⊥ means perpendicular: the sides meet at right angles.',
+    teach: 'Read the given; ⊥ means perpendicular',
+    ask: 'What does ⊥ mean, and how is it marked on the figure?',
+    answer: 'Perpendicular: the two segments meet at a right angle, marked with a small square.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.p3.mobs;
+    await ctx.play(LaggedStart(m.slice(0, 3).map((x) => Write(x, { runTime: 0.9 })), { lagRatio: 0.7 }));
+    S.squares = [arcMark(ctx, () => X3.N, () => X3.O, () => X3.H, 1, K.text, { right: true, rpx: ctx.narrow ? 14 : 16 }), arcMark(ctx, () => X3.O, () => X3.R, () => X3.N, 1, K.text, { right: true, rpx: ctx.narrow ? 14 : 16 })];
+    await ctx.play(AnimGroup([Indicate(m[0], { scale: 1.08 }), ...S.squares.map((a) => a.show())]));
+    await ctx.play(AnimGroup([Indicate(m[1], { scale: 1.08 }), S.hon.mark('NH', { n: 1, color: K.gold }), S.rno.mark('OR', { n: 1, color: K.gold })]));
+  });
+
+  const SAY_HON = {
+    sas: 'Yes: HN = OR, the right angles at N and O are equal, and ON is shared. The angles lie between those sides.',
+    asa: 'Only one pair of angles is known equal, the right angles. The sides around them, HN = OR and NO = ON, make it S.A.S.',
+    neither: 'Look for a shared side: NO = ON. With HN = OR and the right angles between them, S.A.S. works.',
+  };
+  beat('hon-guess', {
+    learn: 'Which postulate proves △HON ≅ △RNO? Tap S.A.S., A.S.A. or Neither below, then the › arrow.',
+    teach: 'Tap S.A.S., A.S.A. or Neither, then ›',
+    ask: 'Given HN ⊥ ON, ON ⊥ OR and HN = OR, which postulate shows △HON ≅ △RNO?',
+    answer: 'S.A.S.: HN = OR, the right angles at N and O are equal, and the shared side gives ON = NO; each right angle lies between its triangle\'s two sides.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, THREE_OPTS));
+    await ctx.play(cam(ctx, HON_SPEC(merge(S.p3.ins, { bottom: w.inset().bottom })), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    ctx.say(SAY_HON[g], 'S.A.S., with the shared side ON');
+    await ctx.play(w.reveal('sas'));
+  });
+
+  beat('hon-why', {
+    learn: 'Perpendicular lines meet at right angles, and all right angles are equal. With the shared side ON, that\'s S.A.S.',
+    teach: 'Watch the marks on both triangles',
+    ask: 'Why are the angles at N and O equal?',
+    answer: 'Both are right angles (the segments are perpendicular), and all right angles are equal (90°).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, HON_SPEC(S.p3.ins), { runTime: 0.8 })]));
+    S.opts = null;
+    await ctx.play(AnimGroup(S.squares.map((a) => Indicate(a.mobs, { scale: 1.3 }))));
+    await ctx.play(S.hon.mark('ON', { n: 2, color: K.pink }));
+    await ctx.play(Write(S.p3.mobs[4], { runTime: 0.8 }));
+  });
+
+  // ================================================================== your turn: △CHI ≅ △MES with algebra
+  const YT_SPEC = (ctx, ins) => (ctx.narrow
+    ? { x0: -3.15, x1: 3.15, y0: -3.83, y1: 3.83, lp: 20, rp: 20, tp: 34, bp: 34, ins }
+    : { x0: -7, x1: 7, y0: -1.14, y1: 1.14, lp: 20, rp: 20, tp: 40, bp: 40, ins });
+  // the congruence on the first line at the top, then three lines of working under it
+  const ytTop = (ctx) => lineH(ctx) * 4;
+  const working = (ctx, texs, colors = []) => {
+    const plan = rowsPlan(ctx, texs.map((t, k) => ({ tex: t, color: colors[k] })), { stack: true, size: ctx.narrow ? 16 : 19 });
+    return rowsMake(ctx, plan, topY(ctx) + lineH(ctx));
+  };
+  beat('yt-fig', {
+    learn: '△CHI ≅ △MES. Side $\\overline{CI}$ is 2x + 3 long, and side $\\overline{MS}$ is 30 − x long.',
+    teach: 'Read the two side lengths',
+    ask: 'What do we know about the two triangles and the two sides?',
+    answer: 'They are congruent, with C ↔ M, H ↔ E, I ↔ S; CI = 2x + 3 and MS = 30 − x.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.hon = S.rno = S.p3 = S.squares = null;
+    ctx.say();
+    const Y = FIG.YT(ctx.narrow);
+    S.top = rowsMake(ctx, rowsPlan(ctx, [{ tex: '\\triangle CHI \\cong \\triangle MES' }], { size: ctx.narrow ? 18 : 22 }), topY(ctx));
+    camNow(ctx, YT_SPEC(ctx, topIns(ctx, ytTop(ctx))));
+    S.chi = tri(ctx, Y.chi);
+    S.mes = tri(ctx, Y.mes);
+    await ctx.play(Write(S.top[0], { runTime: 0.8 }));
+    await ctx.play(LaggedStart([S.chi.show(), S.mes.show()], { lagRatio: 0.6 }));
+    S.ciLab = besideSide(ctx, S.chi, 'IC', '2x + 3', { color: K.gold });
+    S.msLab = besideSide(ctx, S.mes, 'MS', '30 - x', { color: K.gold });
+    await ctx.play(AnimGroup([S.chi.color('IC', K.gold), Write(S.ciLab, { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([S.mes.color('MS', K.gold), Write(S.msLab, { runTime: 0.7 })]));
+  });
+
+  const SAY_YT = {
+    n21: 'Yes: C ↔ M and I ↔ S, so CI = MS. Then 2x + 3 = 30 − x gives x = 9, and CI = 2·9 + 3 = 21.',
+    n9: 'Close: 2x + 3 = 30 − x does give x = 9. But 9 is x, not the length of $\\overline{CI}$; the next step puts it back.',
+    n30: '30 appears in 30 − x, but x isn\'t 0. CI = MS gives 2x + 3 = 30 − x, so x = 9 and CI = 21.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn: how long is $\\overline{CI}$? Tap 9, 21 or 30 below, then the › arrow.',
+    teach: 'Tap 9, 21 or 30 below, then the › arrow',
+    ask: '△CHI ≅ △MES, CI = 2x + 3 and MS = 30 − x. How long is CI?',
+    answer: '21: C ↔ M and I ↔ S, so CI = MS; 2x + 3 = 30 − x gives x = 9, and CI = 2·9 + 3 = 21. (9 is x, not the length.)',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'n9', text: '9' }, { id: 'n21', text: '21' }, { id: 'n30', text: '30' }], { markWrong: true }));
+    await ctx.play(cam(ctx, YT_SPEC(ctx, merge(topIns(ctx, ytTop(ctx)), { bottom: w.inset().bottom })), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = (S.ytPick = await ctx.ask(w, { default: 'n21' }));
+    ctx.say(SAY_YT[g], 'CI = MS, so x = 9 and CI = 21');
+    await ctx.play(w.reveal('n21'));
+    S.work = working(ctx, ['2x + 3 = 30 - x', 'x = 9', tc(K.gold, 'CI = 2 \\cdot 9 + 3 = 21')]);
+    await ctx.play(LaggedStart(S.work.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.8 }));
+  });
+
+  // a blue line just outside a side, to show the side's length is now known
+  const sideGlow = (ctx, fig, key) => {
+    const part = fig.part(key);
+    const m = new PathMob([[0, 0], [0, 0]], { stroke: K.truth, width: 4 * ctx.uiScale, z: 16, cap: 'round' });
+    m.addUpdater(() => { const [a, b] = part.ends(), sh = mul(part.out(), 7 * ctx.uiScale / ctx.scene.cam.s); m.pts = [add(a, sh), add(b, sh)]; });
+    return m;
+  };
+  beat('your-turn-why', {
+    learn: 'Check it: CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. Corresponding sides agree, as they must.',
+    teach: 'Substitute x = 9 into both lengths',
+    ask: 'Put x = 9 back into both lengths. What do you get, and why must they agree?',
+    answer: 'CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. CI and MS are corresponding sides of congruent triangles, so they must be equal.',
+  }, async (ctx) => {
+    if (S.ytPick === 'n9') ctx.say('9 is x, not the side. Put it back: CI = 2·9 + 3 = 21, and MS = 30 − 9 = 21. They agree, as they must.', 'Substitute x = 9 into both lengths');
+    else ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, YT_SPEC(ctx, topIns(ctx, ytTop(ctx))), { runTime: 0.8 })]));
+    S.opts = null;
+    S.ciLab.setContent('2 \\cdot 9 + 3 = 21');
+    await ctx.play(Indicate(S.ciLab, { scale: 1.3 }));
+    S.msLab.setContent('30 - 9 = 21');
+    await ctx.play(Indicate(S.msLab, { scale: 1.3 }));
+    S.glows = [sideGlow(ctx, S.chi, 'IC'), sideGlow(ctx, S.mes, 'MS')];
+    await ctx.play(LaggedStart(S.glows.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.4 }));
+  });
+
+  beat('angles-too', {
+    learn: 'Angles work the same way. ∡H = (36 − 5y)° and ∡E = (3y + 148)°, and H ↔ E, so 36 − 5y = 3y + 148.',
+    teach: 'Set the two matching angles equal',
+    ask: 'Why may we write 36 − 5y = 3y + 148?',
+    answer: 'H ↔ E in △CHI ≅ △MES (both second letters), so ∡H = ∡E: corresponding angles of congruent triangles are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, [S.work, S.glows], 0.5);
+    S.work = S.glows = null;
+    S.ciLab.setContent('2x + 3'); S.msLab.setContent('30 - x');
+    S.hE = [arcMark(ctx, () => S.chi.p('H'), () => S.chi.p('C'), () => S.chi.p('I'), 1, K.teal), arcMark(ctx, () => S.mes.p('E'), () => S.mes.p('M'), () => S.mes.p('S'), 1, K.teal)];
+    await ctx.play(AnimGroup(S.hE.map((a) => a.show())));
+    S.work = working(ctx, [tc(K.teal, '\\measuredangle H = (36 - 5y)^{\\circ}'), tc(K.teal, '\\measuredangle E = (3y + 148)^{\\circ}'), '36 - 5y = 3y + 148']);
+    await ctx.play(Write(S.work[0], { runTime: 0.7 }));
+    await ctx.play(Write(S.work[1], { runTime: 0.7 }));
+    await ctx.play(AnimGroup([Indicate(S.top[0], { scale: 1.1 }), Write(S.work[2], { runTime: 0.9 })]));
+  });
+
+  beat('angles-check', {
+    learn: 'That gives y = −14. A negative y is fine: y is not an angle. Both angles come out 106°, as they must.',
+    teach: 'Solve for y, then check both angles',
+    ask: 'Solve 36 − 5y = 3y + 148. Is a negative answer a problem?',
+    answer: 'y = −14. No: y is only a number in the expressions; the angles themselves are ∡H = 36 + 70 = 106° and ∡E = −42 + 148 = 106°.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.work, 0.5);
+    S.work = working(ctx, ['y = -14', tc(K.teal, '\\measuredangle H = 36 + 70 = 106^{\\circ}'), tc(K.teal, '\\measuredangle E = -42 + 148 = 106^{\\circ}')]);
+    for (const m of S.work) await ctx.play(Write(m, { runTime: 0.7 }));
+    await ctx.play(AnimGroup(S.hE.map((a) => Indicate(a.mobs, { scale: 1.3 }))));
+  });
+
+  // ================================================================== the French name and the six names
+  function frenchLayout(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const size = n ? 22 : 30, cx = centerX(ctx), top = i.top + 10 * ui;
+    const row = n
+      ? FIG.NAMES.map((nm, k) => [cx + (k % 2 ? 1 : -1) * stageW(ctx) / 4, top + 16 * ui + Math.floor(k / 2) * 40 * ui])
+      : FIG.NAMES.map((nm, k) => [cx + (k - 1.5) * Math.min(stageW(ctx) / 4, 190 * ui), top + 20 * ui]);
+    const slotY = (n ? top + 120 * ui : top + 96 * ui) + 10 * ui;
+    return { size, row, slot: [cx, slotY], clue: [slotY + 44 * ui, slotY + 70 * ui] };
+  }
+  const SAY_FR = {
+    cac: 'Yes: côté, angle, côté. C.A.C. is side-angle-side, and A.C.A. is their A.S.A.',
+    aca: 'A.C.A. puts the side, côté, in the middle: angle-side-angle, their A.S.A. Side-angle-side is C.A.C.',
+  };
+  beat('french', {
+    learn: 'Back to the languages. In French, *côté* means side and *angle* means angle. How would they write S.A.S.? Tap one below, then ›.',
+    teach: 'Tap C.A.C. or A.C.A., then the › arrow',
+    ask: 'In French, côté means side and angle means angle. What is the French name for S.A.S.?',
+    answer: 'C.A.C.: côté-angle-côté is side-angle-side. A.C.A. would be angle-side-angle, the French A.S.A.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.chi = S.mes = S.top = S.ciLab = S.msLab = S.work = S.hE = null;
+    ctx.say();
+    const L = (S.fr = frenchLayout(ctx));
+    S.abbrs = FIG.NAMES.map((nm, k) => abbr(ctx, nm.letters, L.row[k], L.size, SAS_COLORS));
+    await ctx.play(LaggedStart(S.abbrs.map((a) => Write(a.mobs, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    S.slot = abbr(ctx, ['?', '?', '?'], L.slot, L.size + 6, { end: K.muted, mid: K.muted, dot: K.muted });
+    S.clues = [
+      new Label(`${tc(K.gold, '\\text{côté}')} = \\text{side}`, { space: 'hud', at: [L.slot[0], L.clue[0]], size: ctx.narrow ? 16 : 18, z: 30 }),
+      new Label(`${tc(K.teal, '\\text{angle}')} = \\text{angle}`, { space: 'hud', at: [L.slot[0], L.clue[1]], size: ctx.narrow ? 16 : 18, z: 30 }),
+    ];
+    await ctx.play(Write(S.slot.mobs, { runTime: 0.6 }));
+    await ctx.play(LaggedStart(S.clues.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.6 }));
+    const w = (S.opts = options(ctx, [{ id: 'cac', text: 'C.A.C.' }, { id: 'aca', text: 'A.C.A.' }]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'cac' });
+    ctx.say(SAY_FR[g], 'C.A.C.: côté, angle, côté');
+    await ctx.play(w.reveal('cac'));
+    const fill = abbr(ctx, FIG.FRENCH.right, L.slot, L.size + 6, SAS_COLORS);
+    await ctx.play(FadeOut(S.slot.mobs, { runTime: 0.4 }));
+    S.slot = fill;
+    await ctx.play(Write(fill.mobs, { runTime: 0.7 }));
+  });
+
+  const SIX = () => [{ letters: ['S', 'A', 'S'], lang: 'English' }, ...FIG.NAMES.map((nm) => ({ letters: nm.letters, lang: nm.lang })), { letters: FIG.FRENCH.right, lang: 'French' }];
+  beat('resolve', {
+    learn: 'Every language spells it differently, yet every proof uses the same idea: two sides and the angle between them.',
+    teach: 'Read the row of names',
+    ask: 'What do all six names have in common?',
+    answer: 'Each is side-angle-side: two sides and the included angle, the S.A.S. Postulate, in six languages.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.abbrs = S.slot = S.clues = S.opts = S.fr = null;
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets, cx = centerX(ctx);
+    const six = SIX(), size = n ? 22 : 26, tagSize = n ? 13 : 14;
+    const midY = (i.top + ctx.size.h - i.bottom) / 2;
+    const ab = [], tags = [], eqs = [];
+    if (n) {
+      const rowH = 42 * ui, y0 = midY - 2.5 * rowH;
+      six.forEach((s, k) => {
+        const y = y0 + k * rowH;
+        ab.push(abbr(ctx, s.letters, [cx - 10 * ui, y], size, SAS_COLORS));
+        tags.push(T(s.lang, [cx + 62 * ui, y], { size: tagSize, color: K.muted, align: 'left' }));
+        if (k) eqs.push(T('=', [cx - 70 * ui, y], { size, color: K.muted }));
+      });
+    } else {
+      const colW = Math.min(stageW(ctx) / 6, 150 * ui);
+      six.forEach((s, k) => {
+        const x = cx + (k - 2.5) * colW;
+        ab.push(abbr(ctx, s.letters, [x, midY - 10 * ui], size, SAS_COLORS));
+        tags.push(T(s.lang, [x, midY + 26 * ui], { size: tagSize, color: K.muted }));
+        if (k) eqs.push(T('=', [x - colW / 2, midY - 10 * ui], { size, color: K.muted }));
+      });
+    }
+    S.six = [...ab.flatMap((a) => a.mobs), ...tags, ...eqs];
+    await ctx.play(LaggedStart(ab.map((a, k) => AnimGroup([Write(a.mobs, { runTime: 0.6 }), FadeIn(tags[k], { runTime: 0.5 }), ...(k ? [FadeIn(eqs[k - 1], { runTime: 0.4 })] : [])])), { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup(ab.map((a) => Indicate(a.letters[1], { scale: 1.3 }))));
+  });
+
+  const KEEP = [
+    'S.A.S.: two sides and the included angle. A.S.A.: two angles and the included side.',
+    'Start a proof by marking the given on the figure.',
+    'Look for free pairs: a shared side (by the reflexive property) and vertical angles.',
+    'Find three pairs, name the postulate they fit, and write the letters in matching order.',
+  ];
+  beat('takeaway', {
+    learn: 'What to keep: mark what\'s given, look for free pairs like shared sides and vertical angles, then name the postulate the three pairs fit.',
+    teach: 'What to keep from this lesson',
+    ask: 'What are the steps for proving two triangles congruent?',
+    answer: 'Mark the given; add free pairs (a shared side by the reflexive property, vertical angles); find three pairs; name S.A.S. or A.S.A. by where the angle or side sits; write the congruence with the letters in corresponding order.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    S.six = null;
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 720 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 36) * ui, size = n ? 14 : 18, lh = size * ui * 1.25;
+    const textW = width - numW;
+    const hs = KEEP.map((s) => W.measure(s, { size: size * ui, width: textW }).h || lh);
+    const gap = (n ? 10 : 14) * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== teaser: the canyon
+  // a rider on a horse, small, facing right, standing on the rim at p (world units)
+  function rider(ctx, p) {
+    const s = 0.32, at = (x, y) => [p[0] + x * s, p[1] + y * s], w = 1.6 * ctx.uiScale;
+    const o = { stroke: K.text, width: w, z: 12, join: 'round', cap: 'round' };
+    return [
+      new PathMob([at(-1.1, 1.0), at(-0.9, 1.5), at(0.7, 1.5), at(1.0, 1.9), at(1.3, 2.0)], o), // back, neck, head
+      new PathMob([at(-0.9, 1.0), at(0.8, 1.0), at(1.0, 1.4)], o),                            // belly
+      new PathMob([at(-0.8, 1.0), at(-0.8, 0)], o), new PathMob([at(0.7, 1.0), at(0.7, 0)], o), // legs
+      new PathMob([at(-0.1, 1.5), at(-0.1, 2.6)], o),                                         // the rider
+      new E.Dot(at(-0.1, 2.95), { r: 3.5, style: { fill: K.text, stroke: 'none' }, z: 12 }),
+    ];
+  }
+  const TEASE = {
+    learn: 'Next: two cowboys want to know how far it is across a canyon to a drive-in, with no way to cross. Congruent triangles can tell them.',
+    teach: 'Next: Proving Corresponding Parts Equal',
+    ask: 'How could you find the distance across a canyon without crossing it?',
+    answer: 'By building, on your own side, a triangle congruent to one that reaches across; the next lesson shows how.',
+  };
+  beat('teaser', TEASE, async (ctx) => {
+    await wipe(ctx);
+    S.keep = null;
+    // a phone's direction line holds about 16 characters: the next lesson's name goes on the stage instead
+    ctx.say(TEASE.learn, ctx.narrow ? 'Next: two cowboys and a canyon' : TEASE.teach);
+    const C = FIG.CANYON, ui = ctx.uiScale;
+    const name = 'Next: Proving Corresponding Parts Equal', size = ctx.narrow ? 17 : 20, width = Math.min(stageW(ctx), 640 * ui);
+    // a laptop in teaching mode already shows the name as its direction: no second copy on the stage
+    const titled = ctx.narrow || ui === 1;
+    const th = titled ? W.measure(name, { size: size * ui, width }).h : 0;
+    S.next = titled ? T(name, [centerX(ctx), topY(ctx) + th / 2], { size, width }) : null;
+    camNow(ctx, { x0: -7, x1: 7, y0: -4.2, y1: 2.6, lp: 10, rp: 10, tp: 16, bp: 10, ins: topIns(ctx, th + 8 * ui) });
+    if (S.next) await ctx.play(Write(S.next, { runTime: 1 }));
+    const o = { stroke: K.text, width: sw(ctx) * ui, z: 10, join: 'round', cap: 'round' };
+    const rims = [new PathMob(C.near, o), new PathMob(C.nearDrop, o), new PathMob(C.far, o), new PathMob(C.farDrop, o)];
+    const sc = C.screen, base = [sc.x - sc.w / 2, sc.y + sc.post];
+    const screen = [
+      new PathMob([base, [base[0] + sc.w, base[1]], [base[0] + sc.w, base[1] + sc.h], [base[0], base[1] + sc.h]], Object.assign({ closed: true }, o)),
+      Line([base[0] + 0.4, sc.y], [base[0] + 0.4, base[1]], o), Line([base[0] + sc.w - 0.4, sc.y], [base[0] + sc.w - 0.4, base[1]], o),
+    ];
+    const riders = C.riders.flatMap((p) => rider(ctx, p));
+    S.canyon = [...rims, ...screen, ...riders];
+    await ctx.play(LaggedStart(rims.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([LaggedStart(screen.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }), LaggedStart(riders.map((m) => (m instanceof E.Dot ? FadeIn(m, { runTime: 0.3 }) : Create(m, { runTime: 0.4 }))), { lagRatio: 0.15 })]));
+  });
+
+  root.LESSON = { title: 'Proving Triangles Congruent', beats };
+})(window);
