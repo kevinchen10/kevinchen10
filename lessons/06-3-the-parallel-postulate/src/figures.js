@@ -25,7 +25,7 @@
   // the readout's number: units, to one decimal, with a thousands comma
   F.units = (u) => CH6.fmt(Math.round(u * 10) / 10);
   // the far view of "tiny-tilt": n at 0.1 degrees meets ℓ about 1,146 units left of D
-  F.FAR = { tilt: 0.1, span: [-1400, 260], region: [-1300, -30, 180, 30] };
+  F.FAR = { tilt: 0.1, span: [-1290, 170], region: [-1300, -30, 180, 30] };
 
   // ---------------------------------------------------------------- the construction (copying a corresponding angle)
   F.CON = (() => {

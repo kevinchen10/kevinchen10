@@ -154,6 +154,8 @@
       A: FIG.P, B: FIG.D, t: 90, h1: FIG.TILT0, h2: 0, box: inner(box),
       names: { l1: 'n', l2: '\\ell', t: '', A: '', B: '' }, labels: {},
       colors: { l1: K.pink, l2: K.white, t: K.peri },
+      // ℓ's name below ℓ (m's name is below m), so the two names never share the narrow gap between the lines
+      nameSide: { l2: -1 },
     });
     return X;
   }
@@ -164,7 +166,7 @@
   // ℓ, P and m with its arrow marks, drawn at once (postulate, resolve)
   function puzzleAgain(ctx) {
     const box = pzBox(ctx);
-    S.ell = CH6.line(ctx.scene, [-1, 0], [1, 0], { box: inner(box), name: '\\ell', nameSide: 1 });
+    S.ell = CH6.line(ctx.scene, [-1, 0], [1, 0], { box: inner(box), name: '\\ell', nameSide: -1 });
     S.m = lineM(ctx);
     S.Pdot = dot(FIG.P);
     S.Plab = name(ctx, 'P', FIG.P, -14, -16);
@@ -257,7 +259,7 @@
 
   // ================================================================== step-perp: the perpendicular PD
   beat('step-perp', {
-    learn: 'At least one, first. Start with the one line through P that is perpendicular to ℓ. It meets ℓ at a point D, so call it line PD.',
+    learn: 'At least one, first. Through P, draw the one perpendicular to ℓ (Perpendicular Through a Point off a Line). It meets ℓ at D: line PD.',
     teach: 'Step 1: the perpendicular PD.',
     ask: 'Which line through P is drawn first, and where does it meet ℓ?',
     answer: 'The one line through P perpendicular to ℓ (Perpendicular Through a Point off a Line). It meets ℓ at D.',
@@ -273,7 +275,7 @@
 
   // ================================================================== step-perp2: line m at P
   beat('step-perp2', {
-    learn: 'Next, at P, draw line m perpendicular to line PD. P is on line PD, and through a point on a line there is exactly one such line.',
+    learn: 'Next, draw line m ⊥ PD at P. P is on PD, so by Perpendicular Through a Point on a Line, there is exactly one such m.',
     teach: 'Step 2: line m ⊥ PD at P.',
     ask: 'How is line m drawn, and why is there just one such line?',
     answer: 'Perpendicular to line PD at P. P is on PD, and by Perpendicular Through a Point on a Line there is exactly one.',
@@ -334,7 +336,7 @@
     return { arc, lab, mobs: [arc, lab] };
   }
   beat('second-line', {
-    learn: 'Now the other half. Could a second line through P also miss ℓ? Try the pink line n, tipped 12° from m. It meets ℓ 9.4 units from D.',
+    learn: 'Now the other half. P is 2 units above ℓ. Could a second line through P miss ℓ? Pink line n, tipped 12° from m, meets ℓ 9.4 units from D.',
     teach: 'A second line n through P, tipped 12°.',
     ask: 'Line n passes through P, tipped 12° from m. Does it meet ℓ?',
     answer: 'Yes: 9.4 units from D, off to the left of the drawing.',
@@ -342,6 +344,9 @@
     ctx.say();
     const X = S.X;
     await ctx.play(S.halves.focus('most'));
+    // the distance from P to ℓ, in teal beside PD: the unit the readouts count in
+    S.two = Text('2', { at: [0, 1], dx: -10 * ctx.uiScale, align: 'right', size: ctx.narrow ? 16 : 18, color: K.teal, z: 14 });
+    await ctx.play(AnimGroup([Write(S.two, { runTime: 0.5 }), E.ShowPassingFlash(Line(FIG.P, FIG.D, { stroke: K.teal, width: 3 }), { color: K.teal, strokeWidth: 5, runTime: 1 })]));
     S.n = X.lines.l1;
     await ctx.play(S.n.show({ runTime: 1 }));
     S.tip = tipMarks(ctx);
@@ -393,10 +398,12 @@
     // the readout counts up while n tips from 1 degree to 0.1
     await ctx.play(X.turnTo('l1', sg * far.tilt, { runTime: 2.2 }));
     // the far view: two long copies of ℓ and n replace the clipped lines, and the camera pulls back until the drawing is a speck
-    S.farL = CH6.line(ctx.scene, [0, 0], [1, 0], { span: sg > 0 ? far.span : [-far.span[1], -far.span[0]], z: 4 });
-    S.farN = CH6.line(ctx.scene, FIG.P, polar(FIG.P, 1, sg * far.tilt), { span: sg > 0 ? far.span : [-far.span[1], -far.span[0]], color: K.pink, z: 5 });
+    // (their arrowheads end just inside the framed region, clear of the page arrows)
+    const span = sg > 0 ? far.span : [-far.span[1], -far.span[0]];
+    S.farL = CH6.line(ctx.scene, [0, 0], [1, 0], { span, z: 4 });
+    S.farN = CH6.line(ctx.scene, FIG.P, polar(FIG.P, 1, sg * far.tilt), { span, color: K.pink, z: 5 });
     ctx.scene.add(S.farL.path, S.farN.path, ...S.farL.heads, ...S.farN.heads);
-    S.base = flat([S.ell.mobs, S.pd.mobs, S.n.mobs, S.m.mobs, S.Pdot, S.Plab, S.Ddot, S.Dlab, S.sqD, S.sqP, S.pm.map((m) => m.mobs)]);
+    S.base = flat([S.ell.mobs, S.pd.mobs, S.n.mobs, S.m.mobs, S.Pdot, S.Plab, S.Ddot, S.Dlab, S.two, S.sqD, S.sqP, S.pm.map((m) => m.mobs)]);
     ctx.scene.remove(...flat([S.ell.path, S.ell.heads, S.n.path, S.n.heads]));
     const box = pzBox(ctx);
     S.speck = new PathMob([[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]], { closed: true, stroke: K.muted, width: 1.5, z: 3 });
@@ -404,13 +411,20 @@
     await ctx.play(AnimGroup([fadeAll([S.base, S.tip.mobs, S.mm.mobs], 0.6), FadeIn(S.speck, { runTime: 0.8 }), frame(ctx, region, topInset(ctx), 2.4)]));
     const C = [-sg * FIG.reach(far.tilt), 0];
     S.farDot = new Dot(C, { r: 5, style: { fill: K.teal, stroke: 'none' }, z: 16 });
-    S.farLab = Text(`they meet here: ${FIG.units(FIG.reach(far.tilt))} units from D`, { at: C, dy: -24 * ctx.uiScale, size: ctx.narrow ? 14 : 16, color: K.teal, z: 16, align: sg > 0 ? 'left' : 'right', dx: -sg * 6 * ctx.uiScale });
-    S.speckLab = gray(ctx, 'our drawing', [0, box[1]], { dy: 18 * ctx.uiScale });
-    await ctx.play(LaggedStart([FadeIn(S.farDot, { runTime: 0.4 }), Write(S.farLab, { runTime: 0.7 }), Write(S.speckLab, { runTime: 0.5 })], { lagRatio: 0.6 }));
-    // the tiniest tip, in words
-    const ui = ctx.uiScale, y = ctx.size.h - ctx.insets.bottom - 18 * ui, cx = ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
-    S.tiny = Text(`tipped 0.001°: they meet ${FIG.units(FIG.reach(0.001))} units from D`, { space: 'hud', at: [cx, y], size: ctx.narrow ? 14 : 16, color: K.teal, z: 31 });
-    await ctx.play(Write(S.tiny, { runTime: 0.9 }));
+    // the words above the dot: one row on a wide stage, two rows on a narrow one (one row would run off the right edge)
+    const ui = ctx.uiScale, fs = ctx.narrow ? 14 : 16, rowH = Math.ceil(fs * ui * 1.3);
+    const farRows = ctx.narrow ? ['they meet here:', `${FIG.units(FIG.reach(far.tilt))} units from D`] : [`they meet here: ${FIG.units(FIG.reach(far.tilt))} units from D`];
+    S.farLab = farRows.map((t, i) => Text(t, { at: C, dy: -24 * ui - (farRows.length - 1 - i) * rowH, size: fs, color: K.teal, z: 16, align: sg > 0 ? 'left' : 'right', dx: -sg * 6 * ui }));
+    S.speckLab = gray(ctx, 'our drawing', [0, box[1]], { dy: 18 * ui });
+    await ctx.play(LaggedStart([FadeIn(S.farDot, { runTime: 0.4 }), new AnimGroup(S.farLab.map((m) => Write(m, { runTime: 0.7 }))), Write(S.speckLab, { runTime: 0.5 })], { lagRatio: 0.6 }));
+    // the tiniest tip, in words, at the bottom: one row when it fits between the side insets, else two
+    const left = ctx.insets.left + 6 * ui, right = ctx.size.w - ctx.insets.right - 6 * ui, y = ctx.size.h - ctx.insets.bottom - 18 * ui, cx = (left + right) / 2;
+    const a = 'tipped 0.001°:', b = `they meet ${FIG.units(FIG.reach(0.001))} units from D`;
+    let tsz = fs, rows = [`${a} ${b}`];
+    if (W.measure(rows[0], { size: tsz * ui }).w > right - left) rows = [a, b];
+    while (tsz > 12 && Math.max(...rows.map((r) => W.measure(r, { size: tsz * ui }).w)) > right - left) tsz--;
+    S.tiny = rows.map((t, i) => Text(t, { space: 'hud', at: [cx, y - (rows.length - 1 - i) * Math.ceil(tsz * ui * 1.3)], size: tsz, color: K.teal, z: 31 }));
+    await ctx.play(new LaggedStart(S.tiny.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.4 }));
   });
 
   // ================================================================== try-prove: suppose a second parallel
@@ -429,7 +443,9 @@
     S.n.dash([7, 5]);
     await ctx.play(FadeIn(S.base, { runTime: 0.6 }));
     const box = pzBox(ctx);
-    S.sup = new Label('\\text{suppose: } n \\parallel \\ell', { at: ctx.narrow ? [-1.6, 3.1] : [3.6, 3.05], size: ctx.narrow ? 14 : 16, color: K.muted, z: 14 });
+    // on a narrow stage it starts at the left edge, so it ends well left of PD's arrowhead and the name P
+    S.sup = new Label('\\text{suppose: } n \\parallel \\ell', ctx.narrow ? { at: [box[0] + 0.2, 3.1], align: 'left', size: 13, color: K.muted, z: 14 }
+      : { at: [3.6, 3.05], size: 16, color: K.muted, z: 14 });
     await ctx.play(Write(S.sup, { runTime: 0.8 }));
     await ctx.play(Indicate(S.halves.labels.most, { scale: 1.1, runTime: 0.6 }));
   });
@@ -443,17 +459,20 @@
   }, async (ctx) => {
     ctx.say();
     const box = pzBox(ctx);
-    S.noC = gray(ctx, 'no contradiction', [box[0] + 0.25, -0.55], { align: 'left' });
-    await ctx.play(AnimGroup([S.halves.dim('most'), Write(S.noC, { runTime: 0.8 })]));
+    // under ℓ at the left; on a narrow stage in two rows, so it ends before line PD and the name D
+    const rowPx = Math.ceil(14 * ctx.uiScale * 1.3);
+    S.noC = ctx.narrow ? ['no', 'contradiction'].map((t, i) => gray(ctx, t, [box[0] + 0.25, -0.4], { align: 'left', dy: i * rowPx }))
+      : [gray(ctx, 'no contradiction', [box[0] + 0.25, -0.55], { align: 'left' })];
+    await ctx.play(AnimGroup([S.halves.dim('most'), ...S.noC.map((m) => Write(m, { runTime: 0.8 }))]));
     await ctx.play(Indicate(S.noC, { scale: 1.1, runTime: 0.6 }));
   });
 
   // ================================================================== euclid: the timeline begins
   const TB = (ctx) => (ctx.narrow ? FIG.TIME.narrowBox : FIG.TIME.box);
   beat('euclid', {
-    learn: 'Around 300 B.C., the Greek mathematician Euclid built geometry on a few starting rules. A rule much like this one was among them.',
+    learn: 'Around 300 B.C., the Greek mathematician Euclid built geometry on a few starting rules. One said much the same as “only one parallel”.',
     teach: 'About 300 B.C.: Euclid starts from it.',
-    ask: 'Who first made a rule like this one part of geometry, and as what?',
+    ask: 'Who first made a rule like “only one parallel” part of geometry, and as what?',
     answer: 'Euclid, around 300 B.C., as one of the starting rules his geometry was built on.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -471,7 +490,7 @@
 
   // ================================================================== history: 2,000 years of attempts
   beat('history', {
-    learn: 'For 2,000 years, people tried to prove it. In the 1800s they saw why they kept failing: a second parallel leads to no contradiction.',
+    learn: 'It looked provable from the other rules, so people tried for 2,000 years. In the 1800s they saw why they failed: no contradiction comes.',
     teach: '2,000 years of trying.',
     ask: 'Why did 2,000 years of attempts to prove it fail?',
     answer: 'Supposing more than one parallel never leads to a contradiction, so the statement cannot be proved from the other rules.',
@@ -482,7 +501,9 @@
       const x = x0 + (x1 - x0) * (i + 0.5) / N, hh = 0.12 + 0.1 * ((i * 7) % 3);
       return new PathMob([[x, -hh], [x, hh]], { stroke: K.muted, width: 1.5, z: 5, cap: 'round' });
     });
-    S.triesLab = gray(ctx, 'about 2,000 years of attempts', [0, 1.2]);
+    // above the date labels (their bottoms sit at y = 0.5), stacked in screen px so it clears them at any text size
+    const dateH = W.measure('about 300 B.C.', { size: (n ? 15 : 17) * ctx.uiScale }).h;
+    S.triesLab = gray(ctx, 'about 2,000 years of attempts', [0, 0.5], { valign: 'bottom', dy: -(dateH + 6 * ctx.uiScale) });
     await ctx.play(AnimGroup([LaggedStart(S.tries.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.15 }), new Succession([Wait(0.4), Write(S.triesLab, { runTime: 0.8 })])]));
     S.t1 = new PathMob([[x1, -0.25], [x1, 0.25]], { stroke: K.white, width: 2.5, z: 6, cap: 'round' });
     S.t1a = Text('1800s', { at: [x1 + 0.15, 0.5], align: 'right', valign: 'bottom', size: n ? 15 : 17, color: K.white, z: 14 });
@@ -511,7 +532,7 @@
     none: 'This is the Parallel Postulate: exactly one. There’s never none: we built one from two perpendiculars.',
   };
   beat('postulate', {
-    learn: POST_SAY.one,
+    learn: 'This is the Parallel Postulate: exactly one. Check the guess you made at the start: it’s an agreement, not a proof.',
     teach: 'The Parallel Postulate.',
     ask: 'State the Parallel Postulate. Was your first guess right?',
     answer: 'Through a point not on a line, there is exactly one line parallel to the line. The right guess was “Exactly one”.',
@@ -570,7 +591,7 @@
 
   // ================================================================== copy-arcs: equal arcs around A and P
   beat('copy-arcs', {
-    learn: 'Now copy ∠1 at P. Swing a compass arc around A that crosses both sides of ∠1. Then swing the same-size arc around P.',
+    learn: 'Copy ∠1 at P, as in the lesson on constructions. Swing a compass arc around A across both sides of ∠1, then the same-size arc around P.',
     teach: 'Equal arcs around A and around P.',
     ask: 'What is the first step in copying ∠1 at P?',
     answer: 'Swing an arc around A that crosses both sides of ∠1, then an arc of the same radius around P, crossing line PA beyond P.',
@@ -586,7 +607,7 @@
 
   // ================================================================== copy-gap: the gap carried over
   beat('copy-gap', {
-    learn: 'Set the compass to the gap between the two crossings at A. From the crossing on line PA above P, swing that gap onto P’s arc.',
+    learn: 'Open the compass to the gap between the two gray dots near A. From the gray dot above P, swing that gap onto P’s arc.',
     teach: 'Copy the gap; mark a point on P’s arc.',
     ask: 'How is the size of ∠1 carried over to P?',
     answer: 'By the gap between the arc’s two crossings at A: swung from P’s crossing on line PA, it marks a point on P’s arc.',
@@ -602,7 +623,7 @@
 
   // ================================================================== copy-m: line m and ∠2
   beat('copy-m', {
-    learn: 'Draw line m from P through that point. The new angle at P, ∠2, equals ∠1 and sits in the same spot: above its line, right of PA.',
+    learn: 'Draw line m from P through that point. Its angle ∠2 is a copy of ∠1, so they’re equal, in the same spot: above m, right of PA.',
     teach: 'Line m through P: ∠2 = ∠1.',
     ask: 'Where is ∠2, and how does it compare with ∠1?',
     answer: 'At P, above m and to the right of line PA: the same spot as ∠1 at A. It has the same measure as ∠1.',
@@ -659,6 +680,7 @@
     // arrow marks: one on a and c (near the left), two on b and c (near the right); they ride the lines when a and b tip
     const at = (L, f) => () => { const e = L.ends(), l = e[0][0] <= e[1][0] ? e : [e[1], e[0]]; return [l[0][0] + (l[1][0] - l[0][0]) * f, l[0][1] + (l[1][1] - l[0][1]) * f]; };
     const pm = (L, f, k) => CH6.parallelMarks(ctx.scene, at(L, f - 0.02), at(L, f + 0.02), k, { at: 0.5 });
+    S.thMark = pm;
     S.mAC = [pm(S.la, 0.22, 1), pm(S.lc, 0.22, 1)];
     S.mBC = [pm(S.lb, 0.7, 2), pm(S.lc, 0.7, 2)];
   }
@@ -731,7 +753,7 @@
 
   // ================================================================== third-contra: the postulate rules it out
   beat('third-contra', {
-    learn: 'But the Parallel Postulate allows only one line through X parallel to c. That’s a contradiction, so a and b can’t meet: a ∥ b.',
+    learn: 'Contradiction: the Parallel Postulate allows one line through X parallel to c, not two. So a ∥ b, and all three get the same arrow marks.',
     teach: 'Two parallels through X: impossible.',
     ask: 'Why can’t a and b meet?',
     answer: 'Then two lines through X would be parallel to c, but the Parallel Postulate allows only one. So a and b never meet: a ∥ b.',
@@ -748,10 +770,12 @@
     await ctx.play(AnimGroup([fadeAll([S.Xdot, S.Xlab, S.supX, S.strike], 0.6), new Anim({ runTime: 1.2 }, { update: (a) => { st.ha = ha * (1 - a); st.hb = hb * (1 - a); }, finish: () => { st.ha = 0; st.hb = 0; } })]));
     S.la.dash(null); S.lb.dash(null);
     await namesTo(ctx, 'end');
-    // now a ∥ b too: a third set of marks, on a and b
-    const piv = TH.pivotX(n), box = thBox(ctx), x0 = (piv + box[2]) / 2;
-    S.mAB = [CH6.parallelMarks(ctx.scene, [x0 - 0.1, TH.a], [x0 + 0.1, TH.a], 3), CH6.parallelMarks(ctx.scene, [x0 - 0.1, TH.b], [x0 + 0.1, TH.b], 3)];
-    await ctx.play(AnimGroup(S.mAB.map((m) => m.show())));
+    // now a ∥ b too: the double marks go, and b gets the single marks that a and c carry, so all three lines match
+    S.mB1 = S.thMark(S.lb, 0.22, 1);
+    await ctx.play(fadeAll(S.mBC.map((m) => m.mobs), 0.5));
+    S.mBC = null;
+    await ctx.play(S.mB1.show());
+    await ctx.play(AnimGroup([...S.mAC, S.mB1].map((m) => Indicate(m.mobs, { scale: 1.5, runTime: 0.7 }))));
   });
 
   // ================================================================== third-theorem
