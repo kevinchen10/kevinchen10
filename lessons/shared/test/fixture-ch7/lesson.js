@@ -176,7 +176,7 @@
     const C = CH7.card(ctx.scene, { name: 'Rectangle Diagonals Theorem', text: 'The diagonals of a rectangle are equal: $AC = DB$.' });
     const T = CH7.poly(ctx.scene, verts({ A: [-3, -1.8], B: [3, -1.8], C: [3, 1.8], D: [-3, 1.8] }));
     const R = CH7.readout(ctx.scene, [{ id: 'AC', label: 'AC', value: () => T.length('A', 'C'), color: VIOLET }, { id: 'DB', label: 'DB', value: () => T.length('D', 'B') }], { place: 'top', offset: C.inset().top });
-    ctx.frameNow(T.region(), { insets: { top: C.inset().top + R.inset().top } });
+    ctx.frameNow(T.region(), { insets: R.inset() });   // R.inset().top already counts the card (R sits at offset C.inset().top)
     await ctx.play(T.show(), C.show(), R.show());
     window.__t = { C, T, R };
   });

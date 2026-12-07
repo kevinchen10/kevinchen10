@@ -114,35 +114,38 @@
 
   // the family diagram: circles are [cx, cy, r]; labels are where each region's name sits (maxW: the room it has, in world units)
   const NAMES = { quad: 'Quadrilaterals', para: 'Parallelograms', rect: 'Rectangles', rhom: 'Rhombuses', square: 'Squares', trap: 'Trapezoids', iso: 'Isosceles' };
+  // Every label fits inside its own region with a few px to spare at 13 px on a 360 px phone (tall) and at 15 px on a laptop (wide).
+  // The rect-only and rhom-only crescents are as wide as the distance between those two circles' centers, so the centers sit 1.7 apart.
   CH7.FAMILY = {
     wide: {
       box: [-6.4, -3.6, 6.4, 3.6],
-      circles: { para: [-2.4, 0, 3.2], rect: [-3.25, -0.3, 1.7], rhom: [-1.55, -0.3, 1.7], trap: [3.6, 0, 2.2], iso: [3.9, -0.5, 1.2] },
-      anchors: { quad: [5.4, 3.0], para: [-2.4, 2.3], rect: [-4.2, -0.3], rhom: [-0.6, -0.3], square: [-2.4, -0.3], trap: [2.6, 1.0], iso: [3.9, -0.5] },
+      circles: { para: [-2.4, 0, 3.2], rect: [-3.45, -0.3, 1.85], rhom: [-1.35, -0.3, 1.85], trap: [3.6, 0, 2.2], iso: [3.9, -0.5, 1.2] },
+      anchors: { quad: [5.4, 3.0], para: [-2.4, 1.85], rect: [-4.17, -0.85], rhom: [-0.63, -0.85], square: [-2.4, -0.85], trap: [2.6, 1.0], iso: [3.9, -0.5] },
       labels: {
         quad: { text: NAMES.quad, at: [-6.4, 3.6], align: 'left', valign: 'top', dx: 8, dy: 6, maxW: 2.9 },
-        para: { text: NAMES.para, at: [-2.4, 2.75], maxW: 2.7 },
-        rect: { text: NAMES.rect, at: [-4.0, 0.22], maxW: 1.5 },
-        rhom: { text: NAMES.rhom, at: [-0.8, 0.22], maxW: 1.5 },
-        square: { text: NAMES.square, at: [-2.4, 0.22], maxW: 1.35 },
+        para: { text: NAMES.para, at: [-2.4, 2.45], maxW: 3.0 },
+        rect: { text: NAMES.rect, at: [-4.23, -0.05], maxW: 1.95 },
+        rhom: { text: NAMES.rhom, at: [-0.57, -0.05], maxW: 1.95 },
+        square: { text: NAMES.square, at: [-2.4, -0.05], maxW: 1.4 },
         trap: { text: NAMES.trap, at: [3.7, 1.5], maxW: 2.8 },
         iso: { text: NAMES.iso, at: [3.9, -0.05], maxW: 1.9 },
       },
       size: 15,
     },
+    // tall: the rect circle stacked over the rhom circle, so "Parallelograms", "Rectangles", "Squares" and "Rhombuses" each get a row
+    // of their own; the trapezoid circles sit below the parallelogram circle
     tall: {
-      box: [-3.6, -6.2, 3.6, 4.4],
-      circles: { para: [0, 1, 3.2], rect: [-0.85, 0.7, 1.7], rhom: [0.85, 0.7, 1.7], trap: [0, -4.3, 1.6], iso: [0.4, -4.5, 0.9] },
-      anchors: { quad: [-3.0, -2.6], para: [0, 3.4], rect: [-1.9, 0.7], rhom: [1.9, 0.7], square: [0, 0.7], trap: [-0.9, -3.6], iso: [0.4, -4.5] },
+      box: [-3.6, -8.05, 3.6, 5.0],
+      circles: { para: [0, 0.55, 3.4], rect: [0, 0.85, 1.7], rhom: [0, -0.85, 1.7], trap: [0, -5.45, 2.2], iso: [0, -6.2, 1.2] },
+      anchors: { quad: [-3.0, -3.1], para: [-2.4, 0.55], rect: [0, 2.1], rhom: [0, -2.1], square: [0, -0.6], trap: [-1.5, -5.15], iso: [0, -6.85] },
       labels: {
-        // the top-left corner of the tall box has no room beside the parallelogram circle, so the name sits in the bottom-left corner
-        quad: { text: NAMES.quad, at: [-3.6, -6.2], align: 'left', valign: 'bottom', dx: 6, dy: -5, maxW: 2.3 },
-        para: { text: NAMES.para, at: [0, 2.85], maxW: 3.6 },
-        rect: { text: NAMES.rect, at: [-1.56, 1.3], maxW: 1.4 },
-        rhom: { text: NAMES.rhom, at: [1.56, 1.3], maxW: 1.4 },
-        square: { text: NAMES.square, at: [0, 0.15], maxW: 1.2 },
-        trap: { text: NAMES.trap, at: [0.15, -3.25], maxW: 1.8 },
-        iso: { text: NAMES.iso, at: [0.4, -4.85], maxW: 1.35 },
+        quad: { text: NAMES.quad, at: [-3.6, 5.0], align: 'left', valign: 'top', dx: 6, dy: 5, maxW: 3.2 },
+        para: { text: NAMES.para, at: [0, 3.03], maxW: 3.3 },
+        rect: { text: NAMES.rect, at: [0, 1.35], maxW: 2.6 },
+        rhom: { text: NAMES.rhom, at: [0, -1.33], maxW: 2.65 },
+        square: { text: NAMES.square, at: [0, 0], maxW: 1.9 },
+        trap: { text: NAMES.trap, at: [0, -4.4], maxW: 2.8 },
+        iso: { text: NAMES.iso, at: [0, -6.07], maxW: 1.85 },
       },
       size: 13,
     },
@@ -647,7 +650,7 @@
         if (r.text) { h += `<tr data-row="${esc(r.id)}" style="color:${color}"><td colspan="3" style="${rule}padding:.15em 0 0 0;text-align:right">${cell(richHTML(r.text()))}</td></tr>`; continue; }
         const lab = katex.renderToString(r.label || '', { throwOnError: false, output: 'html' });
         const val = katex.renderToString(valueTex(vals[r.id]), { throwOnError: false, output: 'html' });
-        h += `<tr data-row="${esc(r.id)}" style="color:${color}"><td style="${rule}width:100%;text-align:right;white-space:nowrap;padding:.1em .25em 0 0">${cell(lab)}</td><td style="${rule}padding:.1em .25em 0 .25em">${cell(katex.renderToString('=', { output: 'html' }))}</td><td style="${rule}text-align:right;white-space:nowrap;padding:.1em 0 0 0">${cell(val)}</td></tr>`;
+        h += `<tr data-row="${esc(r.id)}" style="color:${color}"><td style="${rule}text-align:right;white-space:nowrap;padding:.1em .25em 0 0">${cell(lab)}</td><td style="${rule}padding:.1em .25em 0 .25em">${cell(katex.renderToString('=', { output: 'html' }))}</td><td style="${rule}text-align:right;white-space:nowrap;padding:.1em 0 0 0">${cell(val)}</td></tr>`;
       }
       return h + '</table>';
     };
@@ -1127,7 +1130,7 @@
         const u = ui(scene);
         lab.dx = (spec.dx || 0) * u; lab.dy = (spec.dy || 0) * u;
         const m = measureTex(lab.content, base * u), room = spec.maxW * scene.cam.s;
-        lab.size = m.w > room ? Math.max(9, base * room / m.w) : base;
+        lab.size = m.w > room ? Math.max(12 / u, base * room / m.w) : base;   // drawn at size x uiScale: never below 12 px on screen
       });
       labels[id] = lab;
     }

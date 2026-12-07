@@ -514,8 +514,9 @@ sides false | true | polyOpts, colors: { a '#8C93F5', b '#FFFFFF' }, snap 0.1 })
   Handles: `[data-handle="cross-A"]` …, same look and keys as `CH7.shape`.
 
 `CH7.family(scene, { layout 'auto' ('tall' under 700 px) | 'wide' | 'tall', show (default all), labels true })`:
-- White 2 px outlines; labels white KaTeX text in their regions, shrunk to fit their region (never below 9 px) on small stages.
-  In the tall layout "Quadrilaterals" sits in the bottom-left corner (the top-left has no room).
+- White 2 px outlines; labels white KaTeX text in their regions, shrunk to fit their region (never below 12 px) on small stages; at
+  360 × 740 every label keeps its full 13 px. "Quadrilaterals" sits in the box's top-left corner. Wide: the rect and rhom circles side
+  by side; tall: the rect circle stacked over the rhom circle, the trapezoid circles below the parallelogram circle.
 - `{ layout, mobs, shown(), show(ids) (draws regions in order: outline, then label), add(id), hide(), label(id, text) (plain words, or
   KaTeX when it has a backslash), shade(id, { color, opacity 0.2 }) (the exact region, through a mask), unshade(id), anchor(id), region(pad = 0.4) }`.
 - `choice({ ids (default: the regions shown), markWrong false })` → a guess widget: a tap anywhere in the box puts a yellow 8 px dot there

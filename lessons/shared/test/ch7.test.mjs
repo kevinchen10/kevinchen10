@@ -112,9 +112,12 @@ test('CH7.round: whole numbers that add up to the total', () => {
 test('CH7.FAMILY and familyRegion: every anchor in its region, in both layouts, with and without the trapezoids', () => {
   const W0 = CH7.FAMILY.wide, T0 = CH7.FAMILY.tall;
   assert.deepEqual(W0.box, [-6.4, -3.6, 6.4, 3.6]);
-  assert.deepEqual(T0.box, [-3.6, -6.2, 3.6, 4.4]);
-  assert.deepEqual(W0.circles.rect, [-3.25, -0.3, 1.7]);
-  assert.deepEqual(T0.circles.iso, [0.4, -4.5, 0.9]);
+  assert.deepEqual(T0.box, [-3.6, -8.05, 3.6, 5.0]);
+  assert.deepEqual(W0.circles.rect, [-3.45, -0.3, 1.85]);
+  assert.deepEqual(W0.circles.rhom, [-1.35, -0.3, 1.85]);
+  assert.deepEqual(T0.circles.rect, [0, 0.85, 1.7], 'tall: the rect circle stacked over the rhom circle');
+  assert.deepEqual(T0.circles.rhom, [0, -0.85, 1.7]);
+  assert.deepEqual(T0.circles.iso, [0, -6.2, 1.2]);
   for (const name of ['wide', 'tall']) {
     const L = CH7.FAMILY[name];
     for (const id of Object.keys(L.anchors)) {
@@ -129,7 +132,17 @@ test('CH7.FAMILY and familyRegion: every anchor in its region, in both layouts, 
     assert.equal(CH7.familyRegion(name, L.anchors.square, ['quad', 'para', 'rect']), 'rect', `${name}: no square without the rhombus circle`);
     assert.equal(CH7.familyRegion(name, L.anchors.rect, ['quad']), 'quad');
     assert.equal(CH7.familyRegion(name, [L.box[2] + 0.1, 0]), null, 'outside the box');
-    for (const id of Object.keys(L.labels)) assert.ok(L.labels[id].text && L.labels[id].at.length === 2 && L.labels[id].maxW > 0, `${name} label ${id}`);
+    for (const id of Object.keys(L.labels)) {
+      assert.ok(L.labels[id].text && L.labels[id].at.length === 2 && L.labels[id].maxW > 0, `${name} label ${id}`);
+      if (!L.labels[id].align) assert.equal(CH7.familyRegion(name, L.labels[id].at), id, `${name}: the ${id} label sits in its own region`);
+    }
+    // each circle fits in the one around it, and the box holds them all
+    const inside = (a, b, gap) => Math.hypot(a[0] - b[0], a[1] - b[1]) + a[2] + gap <= b[2];
+    for (const id of ['rect', 'rhom']) assert.ok(inside(L.circles[id], L.circles.para, 0.2), `${name}: ${id} inside para`);
+    assert.ok(inside(L.circles.iso, L.circles.trap, 0.2), `${name}: iso inside trap`);
+    for (const id of ['para', 'trap']) { const [x, y, r] = L.circles[id]; assert.ok(x - r > L.box[0] && x + r < L.box[2] && y - r > L.box[1] && y + r < L.box[3], `${name}: ${id} inside the box`); }
+    // the rect-only and rhom-only crescents are as wide as the distance between the two centers: room for "Rectangles"
+    assert.ok(Math.hypot(L.circles.rect[0] - L.circles.rhom[0], L.circles.rect[1] - L.circles.rhom[1]) >= 1.7 * (name === 'wide' ? 1.2 : 1), `${name}: crescents wide enough`);
   }
 });
 
@@ -483,7 +496,7 @@ for (const vp of VPS) {
     assert.equal(await h.ev(() => document.querySelector('[data-region-anchor="rect"]').getAttribute('aria-label')), 'Rectangles');
     // a tap anywhere in a region (not on an anchor)
     const L = CH7.FAMILY[layout];
-    const inRect = [L.circles.rect[0] - L.circles.rect[2] * 0.6, L.circles.rect[1] - L.circles.rect[2] * 0.5];
+    const inRect = [L.circles.rect[0] - L.circles.rect[2] * 0.55, L.circles.rect[1] + L.circles.rect[2] * 0.55];
     assert.equal(CH7.familyRegion(layout, inRect), 'rect');
     await h.tapWorld(inRect);
     assert.equal(await h.ev(() => __t.w.draft), 'rect');
@@ -543,15 +556,87 @@ for (const vp of VPS) {
       assert.deepEqual(await h.ev(() => __t.R.values()), { AC: 7, DB: 7 });
       const rr = await h.ev(() => __t.R.rect());
       assert.ok(rr[1] >= r[1] + r[3], 'the readout sits below the card');
-      // the figure is framed below both
-      const top = await h.ev(() => Math.min(...['A', 'B', 'C', 'D'].map((v) => scene.cam.toScreen(__t.T.pt(v))[1])));
+      // the figure is framed below both, once: centered in the room under the readout (the card is not counted twice)
+      const fig = await h.ev(() => { const q = __t.T.pts().map((p) => scene.cam.toScreen(p)); return [Math.min(...q.map((a) => a[1])), Math.max(...q.map((a) => a[1]))]; });
+      const top = fig[0];
       assert.ok(top > rr[1] + rr[3], 'the figure is clear of the HUD');
+      const roomTop = base.top + (await h.ev(() => __t.R.inset().top)), roomBottom = size.h - base.bottom;
+      close((fig[0] + fig[1]) / 2, (roomTop + roomBottom) / 2, 3, 'the figure is centered in the room under the readout');
+      const nameTop = await h.ev(() => { const sv = scene.svg.getBoundingClientRect(); return Math.min(...__t.T.ids.map((v) => __t.T._vertex(v).nameMob.el.getBoundingClientRect().top - sv.top)); });
+      assert.ok(nameTop > rr[1] + rr[3], `the names are clear of the readout (${nameTop})`);
+      // on the laptop the height is what limits the frame, so the figure sits right under the readout
+      if (!narrow) assert.ok(nameTop - (rr[1] + rr[3]) < 60, `the figure's top name is ${nameTop - (rr[1] + rr[3])} px under the readout`);
       // dock: 0.7 scale against the top edge, text kept
       await play(h, '__t.C.dock({ runTime: 0.2 })', false);
       const d = await h.ev(() => __t.C.rect());
       close(d[2], r[2] * 0.7, 1e-6); close(d[1], base.top + 4, 1e-6);
       assert.equal(await h.ev(() => __t.C.inset().top), Math.ceil(d[1] + d[3] + 8 - base.top));
       await play(h, '__t.C.flash()');
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    }
+  });
+
+  test(`CH7.readout: as wide as its table, inside the stage; the free beat frames its figure beside it (${vp})`, async () => {
+    for (const mode of ['learn', 'teach']) {
+      const h = await open(vp, { mode, beat: BEAT.free, state: 'exploring' });
+      const size = await h.ev(() => scene.size), base = await h.ev(() => scene.baseInsets);
+      const r = await h.ev(() => __t.R.rect()), ins = await h.ev(() => __t.R.inset());
+      assert.ok(r[0] >= base.left - 0.5 && r[0] + r[2] <= size.w - base.right + 0.5, `${mode}: the readout [${r}] lies within ${base.left}..${size.w - base.right}`);
+      // the DOM table is the size rect() reports, and every row's right edge is on the stage
+      const rows = await h.ev(() => ['A', 'B', 'C', 'D', 'sum', 'n'].map((id) => __t.R.rowRect(id)));
+      for (const q of rows) assert.ok(q[0] >= r[0] - 1 && q[0] + q[2] <= r[0] + r[2] + 1 && q[0] + q[2] <= size.w - base.right, `${mode}: row [${q}] inside the readout [${r}]`);
+      if (vp === 'phone360') {
+        assert.ok(ins.top > 0 && !ins.right, `${mode}: on top on a phone`);
+        close(r[0] + r[2] / 2, size.w / 2, 1, `${mode}: centered`);
+      } else {
+        assert.ok(ins.right > 0 && !ins.top, `${mode}: top-right on a laptop`);
+        assert.ok(r[2] < size.w / 3, `${mode}: a top-right readout is narrower than a third of the stage (${r[2]})`);
+        close(ins.right, Math.ceil(8 + r[2] + 8), 1, `${mode}: its inset is its own width`);
+      }
+      // the figure gets the rest of the stage: at least half of it in the direction that limits the frame
+      const fig = await h.ev(() => { const q = __t.S.pts().map((p) => scene.cam.toScreen(p)); return [Math.min(...q.map((a) => a[0])), Math.min(...q.map((a) => a[1])), Math.max(...q.map((a) => a[0])), Math.max(...q.map((a) => a[1]))]; });
+      const usableW = size.w - base.left - base.right, usableH = size.h - base.top - base.bottom;
+      if (vp === 'phone360') assert.ok(fig[2] - fig[0] >= usableW / 2, `${mode}: the figure is ${fig[2] - fig[0]} px wide of ${usableW}`);
+      else assert.ok(fig[3] - fig[1] >= usableH / 2, `${mode}: the figure is ${fig[3] - fig[1]} px tall of ${usableH}`);
+      assert.ok(vp === 'phone360' ? fig[1] > r[1] + r[3] : fig[2] < r[0], `${mode}: the figure is clear of the readout`);
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    }
+  });
+
+  test(`CH7.family: every label at least 12 px, inside its own region, clear of every outline (${vp})`, async () => {
+    for (const mode of ['learn', 'teach']) {
+      const h = await open(vp, { mode, beat: BEAT.family, state: 'asking' });
+      const layout = await h.ev(() => __t.F.layout);
+      const L = CH7.FAMILY[layout];
+      const labs = await h.ev(() => {
+        const sv = scene.svg.getBoundingClientRect();
+        return [...document.querySelectorAll('#labels .lbl')].filter((l) => +l.style.opacity > 0.5).map((l) => {
+          const b = l.getBoundingClientRect(), pts = [];
+          for (let i = 0; i <= 12; i++) {
+            const f = i / 12;
+            for (const [x, y] of [[b.left + f * b.width, b.top], [b.left + f * b.width, b.bottom], [b.left, b.top + f * b.height], [b.right, b.top + f * b.height]]) pts.push(scene.cam.toWorld([x - sv.left, y - sv.top]));
+          }
+          return { text: l.textContent.trim(), font: parseFloat(l.style.fontSize), pts };
+        });
+      });
+      const s = await h.ev(() => scene.cam.s);
+      const ids = Object.keys(L.labels);
+      assert.equal(labs.length, ids.length, `${mode}: ${labs.map((l) => l.text)}`);
+      for (const id of ids) {
+        const lab = labs.find((l) => l.text === L.labels[id].text);
+        assert.ok(lab, `${mode}: the ${id} label is on stage`);
+        assert.ok(lab.font >= 12 - 1e-6, `${mode}: ${id} is ${lab.font} px`);
+        if (vp === 'phone360' && mode === 'learn') close(lab.font, 13, 1e-6, `${id} keeps its full 13 px on a 360 px phone`);
+        for (const p of lab.pts) {
+          assert.equal(CH7.familyRegion(layout, p), id, `${mode}: the ${id} label's box reaches [${p}]`);
+          for (const k of Object.keys(L.circles)) {
+            const c = L.circles[k], d = Math.abs(Math.hypot(p[0] - c[0], p[1] - c[1]) - c[2]) * s;
+            assert.ok(d >= 2, `${mode}: the ${id} label is ${d.toFixed(1)} px from the ${k} outline`);
+          }
+        }
+      }
       assert.deepEqual(h.errors, []);
       await h.ctx.close();
     }
