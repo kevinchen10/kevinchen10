@@ -188,8 +188,8 @@
     "who": "Euclid (fl. 300 BC)",
     "source": "Elements, Book I, Common Notion 4, c. 300 BC (trans. T. L. Heath)",
     "attributed": false,
-    "ask": "When you cut out two congruent polyiamonds, what does it mean for them to coincide, and what do you then know about their sides and angles?",
-    "answer": "One can be slid, turned, or flipped to lie exactly on the other. Then every side and angle lands on a matching side or angle, so the matching parts are equal."
+    "ask": "If a tracing of one tile lies exactly on another, the two coincide. What does that tell you about their sides and angles?",
+    "answer": "Every side and angle lands on a matching side or angle, so the matching parts are equal; the tracing may slide, turn or be turned over."
   },
   "04-3-proving-triangles-congruent": {
     "text": "If for two triangles ABC and A′B′C′ the congruences AB ≡ A′B′, AC ≡ A′C′, ∠BAC ≡ ∠B′A′C′ hold, then the congruence ∠ABC ≡ ∠A′B′C′ is also satisfied.",
