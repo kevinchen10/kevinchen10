@@ -76,7 +76,7 @@ async function dragWorld(page, from, to) {
 const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '').replace(/∘/g, '°'); }));
 
 
-const N = 37;
+const N = 40;
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
@@ -227,12 +227,13 @@ test('the converse: BC < AC would give ∡CAB < ∡B; picking the given gets its
 
 test('triangle ALE: the largest angle is ∠L, opposite AE = 5 cm; tapping ∠A gets its own explanation', async () => {
   let o = await guessOn(LAPTOP, 'ale-largest', (p) => p.locator('[data-angle="L"]').first().click({ force: true }));
-  assert.match(await capS(o.page), /Yes,∠L\.Thelongestside,AE=5cm/);
+  assert.match(await capS(o.page), /Yes,∠L\.AE=5cmislongerthanALandthanLE/);
   const t = (await labelsText(o.page)).join('|');
   for (const s of ['5cm', '4cm', '3cm']) assert.ok(t.includes(s), `${s} in ${t}`);
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'ale-largest', (p) => p.locator('[data-angle="A"]').first().click({ force: true }));
   assert.match(await capS(o.page), /∠AtouchesthelongestsideAE|∠Atouchesthelongestside,AE/);
+  assert.match(await capS(o.page), /Thelargestis∠L,theangleoppositeAE/);
   await goTo(o.page, await idx(o.page, 'ale-right')); await settle(o.page);
   assert.ok((await labelsText(o.page)).some((s) => s === '90°'));
   await o.ctx.close();
@@ -261,7 +262,8 @@ test('first-timer order: each thing is shown before it is named or asked about',
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const chain = ['portrait', 'edge', 'overhead', 'opposite', 'centered', 'centered-angles', 'near-edge', 'near-angles', 'drag-eye', 'pattern', 'theorem',
     'proof-figure', 'goal', 'swing', 'isosceles', 'part', 'swap', 'exterior-guess', 'chain', 'proof-table', 'converse', 'confess', 'three-cases',
-    'equal-case', 'less-case', 'only-one', 'ale', 'ale-build', 'ale-largest', 'ale-smallest', 'ale-right', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'suppose', 'equal-case', 'less-case', 'only-one', 'ale', 'ale-build', 'ale-largest', 'ale-smallest', 'ale-names', 'ale-right', 'your-turn', 'your-turn-why',
+    'resolve', 'resolve-view', 'takeaway', 'teaser'];
   for (let i = 1; i < chain.length; i++) before(chain[i - 1], chain[i]);
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);
@@ -285,12 +287,52 @@ test('a takeaway beat states the theorems on screen, between the resolve and the
   const i = ids.indexOf('takeaway');
   assert.ok(i > 0, 'there is a takeaway beat');
   assert.equal(ids[i + 1], 'teaser');
-  assert.equal(ids[i - 1], 'resolve');
+  assert.equal(ids[i - 1], 'resolve-view');
+  assert.equal(ids[i - 2], 'resolve');
   assert.equal(i + 2, ids.length);
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
   for (const s of ['doesn’t touch its corner', 'Unequal Sides Theorem: if two sides of a triangle are unequal, the larger angle is opposite the longer side.', 'Unequal Angles Theorem: if two angles of a triangle are unequal, the longer side is opposite the larger angle.', 'the longest side faces the largest angle', 'Isosceles Triangle Theorem']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the indirect proof states its goal and its assumption; the letter rule comes before the your-turn; RUM is obtuse', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(plain(g['three-cases'].learn), /we want to prove BC > AC/);
+  assert.match(g.suppose.learn, /^Suppose BC > AC is false\. Then BC = AC or BC < AC/);
+  assert.match(g.suppose.ask, /assumption/);
+  assert.match(g['only-one'].learn, /Suppose the opposite, reach a contradiction: an \*indirect proof\*/);
+  assert.match(g['ale-names'].learn, /the two letters that aren’t L/);
+  assert.match(g['your-turn-why'].learn, /RUM is an obtuse triangle/);
+  await goTo(page, await idx(page, 'three-cases')); await settle(page);
+  await page.waitForTimeout(300);
+  const t = (await labelsText(page)).join('|');
+  for (const s of ['Given:∡CAB>∡B', 'Prove:BC>AC', 'BC>AC', 'BC=AC', 'BC<AC']) assert.ok(t.includes(s), `${s} in ${t}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a phone the three case notes do not overlap, and the RUM angles are a readable size', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'three-cases')); await settle(page);
+  await page.waitForTimeout(300);
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => {
+    const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+    const r = e.getBoundingClientRect(); return { t: c.textContent.replace(/\s/g, ''), x0: r.left, x1: r.right };
+  }).filter((b) => /^BC[<=>]AC$/.test(b.t)));
+  assert.equal(boxes.length, 3, JSON.stringify(boxes));
+  boxes.sort((a, b) => a.x0 - b.x0);
+  for (let i = 1; i < 3; i++) assert.ok(boxes[i].x0 >= boxes[i - 1].x1 + 4, `case notes overlap: ${JSON.stringify(boxes)}`);
+  await goTo(page, await idx(page, 'your-turn')); await settle(page);
+  await page.waitForTimeout(300);
+  const h = await page.evaluate(() => {
+    const e = [...document.querySelectorAll('.lbl')].find((x) => x.textContent.includes('100'));
+    return e ? parseFloat(getComputedStyle(e).fontSize) : 0;
+  });
+  assert.ok(h >= 15.5, `the RUM angles are ${h} px on a phone`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -105,7 +105,7 @@
 
   // ================================================================== 3. edge
   beat('edge', {
-    learn: 'Now look at it from close to its right edge, almost along the wall. The stretch disappears, and the face looks normal.',
+    learn: 'Now look at it from close to its right edge, almost side-on. The stretch disappears, and the face looks normal.',
     teach: 'From near the edge, it looks right.',
     ask: 'From where does the portrait look normal?',
     answer: 'From close to one edge, looking almost along the picture.',
@@ -192,7 +192,7 @@
 
   // ================================================================== 4. overhead
   beat('overhead', {
-    learn: 'Now look from above. The picture’s top edge is AB, your eye is at E, and your lines of sight, EA and EB, make triangle EAB.',
+    learn: 'From above: edge AB, eye E. EA and EB are your lines of sight (the straight paths from your eye to each edge). They make triangle EAB.',
     teach: 'From above: edge AB, eye E, triangle EAB.',
     ask: 'What do the eye and the picture’s edge make, seen from above?',
     answer: 'Triangle EAB: the picture’s edge AB and the two lines of sight EA and EB.',
@@ -268,7 +268,7 @@
 
   // ================================================================== 8. near-edge
   beat('near-edge', {
-    learn: 'Now walk close to edge B, where the face looked right. Your eye is much farther from A than from B: EA > EB.',
+    learn: 'Now walk close to edge B, where the face looked normal. Your eye is much farther from A than from B: EA > EB.',
     teach: 'Near edge B: EA > EB.',
     ask: 'Near edge B, which line of sight is longer?',
     answer: 'EA: about 5.8 against 2.3.',
@@ -315,7 +315,7 @@
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
   beat('drag-eye', {
-    learn: 'Drag the white dot on the eye close to A, then close to B. Above, blue frames mark the longer side and the larger angle.',
+    learn: 'Drag the white dot on the eye close to A, then close to B. Blue boxes in the readouts above mark the longer side and the larger angle.',
     teach: 'Drag the white dot: near A, then near B.',
     ask: 'What pattern did the readouts show?',
     answer: 'The larger angle was always opposite the longer side; when the sides were equal, so were the angles.',
@@ -374,7 +374,7 @@
   const THM1 = 'Unequal Sides Theorem: if two sides of a triangle are unequal, the angles opposite them are unequal, and the larger angle is opposite the longer side.';
   const THM2 = 'Unequal Angles Theorem: if two angles of a triangle are unequal, the sides opposite them are unequal, and the longer side is opposite the larger angle.';
   beat('theorem', {
-    learn: 'Every triangle does. We’ll call it the *Unequal Sides Theorem*: if two sides are unequal, the larger angle is opposite the longer side.',
+    learn: 'In fact every triangle does, and we’ll prove it. Call it the *Unequal Sides Theorem*: the larger angle is opposite the longer side.',
     teach: 'The Unequal Sides Theorem.',
     ask: 'State the Unequal Sides Theorem.',
     answer: 'If two sides of a triangle are unequal, the angles opposite them are unequal, and the larger angle is opposite the longer side.',
@@ -401,13 +401,13 @@
     return { ins: { right: colW }, at: (k) => [x, top + (k + 0.5) * lh], align: 'left', width: colW - 12 * ui, size: 18, lh, top };
   }
   function note(ctx, k, tex, o = {}) {
-    const f = S.nf, ui = ctx.uiScale;
+    const f = S.nf, ui = ctx.uiScale, maxW = o.width || f.width;
     let size = o.size || f.size;
     const w = W.measure(tex, { tex: true, size: size * ui }).w;
-    if (w > f.width) size = size * f.width / w;
+    if (w > maxW) size = size * maxW / w;
     const at = o.at || f.at(k);
     const m = new Label(tex, { space: 'hud', at, align: o.align || f.align, size, color: o.color || K.text, z: 30 });
-    m.box = { at, w: Math.min(w, f.width), align: o.align || f.align };
+    m.box = { at, w: Math.min(w, maxW), align: o.align || f.align };
     S.notes[k] = m;
     return m;
   }
@@ -418,7 +418,7 @@
   }
   const PROOF_BOX = { x0: -4.0, x1: 4.6, y0: -0.2, y1: 3.6 };
   // on a phone the nav arrow and its "check" label sit over the right edge, so B's label gets a little more room
-  const proofSpec = (ctx, ins) => Object.assign({}, PROOF_BOX, { x1: ctx.narrow ? 5.0 : PROOF_BOX.x1, topPx: 26, botPx: 28, ins: merge(S.nf.ins, ins), maxS: 80 });
+  const proofSpec = (ctx, ins) => Object.assign({}, PROOF_BOX, { x1: ctx.narrow ? 5.4 : PROOF_BOX.x1, topPx: 26, botPx: 28, ins: merge(S.nf.ins, ins), maxS: 80 });
   const arcR = (ctx, k) => (ctx.narrow ? [18, 28, 34] : [26, 40, 48])[k];
   const lsz = (ctx) => (ctx.narrow ? 14 : 17);
 
@@ -447,7 +447,7 @@
 
   // ================================================================== 14. goal
   beat('goal', {
-    learn: 'The angle opposite BC is $\\angle CAB$, at A; the angle opposite AC is $\\angle B$. So we must show $\\measuredangle CAB > \\measuredangle B$.',
+    learn: 'Opposite BC is the angle at A; we write $\\angle CAB$, since a second angle at A is coming. Opposite AC is $\\angle B$. Goal: $\\measuredangle CAB > \\measuredangle B$.',
     teach: 'Prove: $\\measuredangle CAB > \\measuredangle B$.',
     ask: 'Which angles are opposite BC and AC?',
     answer: '∠CAB is opposite BC; ∠B is opposite AC.',
@@ -466,7 +466,7 @@
 
   // ================================================================== 15. swing
   beat('swing', {
-    learn: 'Swing length CA around C onto side CB. CA < CB, so it lands at a point D between C and B: CD = CA (Ruler Postulate).',
+    learn: 'Open a compass to length CA and swing it from C onto CB. CA < CB, so it lands at D between C and B: CD = CA (Ruler Postulate).',
     teach: 'D on CB with CD = CA.',
     ask: 'How is D chosen, and why does it fall between C and B?',
     answer: 'D is on CB with CD = CA (Ruler Postulate); CA < CB, so D lies between C and B.',
@@ -506,7 +506,7 @@
 
   // ================================================================== 17. part
   beat('part', {
-    learn: 'Ray AD splits $\\angle CAB$ into $\\angle 1$ and $\\angle 3$: $\\measuredangle CAB = \\measuredangle 1 + \\measuredangle 3$. Since $\\measuredangle 3 > 0$, the whole beats its part: $\\measuredangle CAB > \\measuredangle 1$.',
+    learn: 'Ray AD splits $\\angle CAB$ into $\\angle 1$ and $\\angle 3$: $\\measuredangle CAB = \\measuredangle 1 + \\measuredangle 3$. Since $\\measuredangle 3 > 0$, the whole is greater than its part: $\\measuredangle CAB > \\measuredangle 1$.',
     teach: '$\\measuredangle CAB > \\measuredangle 1$: whole greater than its part.',
     ask: 'Why is ∡CAB > ∡1?',
     answer: '∡CAB = ∡1 + ∡3 (Betweenness of Rays Theorem) and ∡3 > 0, so the whole is greater than its part.',
@@ -541,8 +541,8 @@
   // ================================================================== 19. exterior-guess
   const EXT_ITEMS = [{ id: 'ext', text: 'An exterior angle of △ADB' }, { id: 'rem', text: 'A remote interior angle of △ADB' }, { id: 'neither', text: 'Neither' }];
   beat('exterior-guess', {
-    learn: 'Look at the small triangle ADB. What is $\\angle 2$ to that triangle? Tap one of the three choices below.',
-    teach: 'Tap one of the three boxes below.',
+    learn: 'Look at the small triangle ADB. Is $\\angle 2$ an exterior angle of it, a remote interior angle, or neither? Tap a box below.',
+    teach: 'Tap exterior, remote interior or neither.',
     ask: 'Why is ∡2 > ∡B?',
     answer: '∠2 is an exterior angle of △ADB (it forms a linear pair with ∠ADB) and ∠B a remote interior angle, so ∡2 > ∡B (Exterior Angle Theorem).',
   }, async (ctx) => {
@@ -587,7 +587,7 @@
   // ================================================================== 21. proof-table
   const PROOF_ROWS = () => [
     { id: 's1', s: '\\mathrm{CD} = \\mathrm{CA}', r: 'D placed on CB by the Ruler Postulate' },
-    { id: 's2', s: `${lv(mA('1'))} = ${lv(mA('2'))}`, r: 'Isosceles Triangle Theorem (CA = CD)' },
+    { id: 's2', s: `${lv(mA('1'))} = ${lv(mA('2'))}`, r: 'Isosceles Triangle Theorem (CA = CD)' },
     { id: 's3', s: `${tl(mA('CAB'))} = ${lv(mA('1'))} + ${mA('3')}`, r: 'Betweenness of Rays Theorem' },
     { id: 's4', s: `${tl(mA('CAB'))} > ${lv(mA('1'))}`, r: 'Whole greater than its part' },
     { id: 's5', s: `${tl(mA('CAB'))} > ${lv(mA('2'))}`, r: 'Substitution (steps 2 and 4)' },
@@ -613,7 +613,7 @@
     // the table sits under the given line: beside the figure on a wide stage; on a narrow one the figure fades and the table takes the stage
     const keep = ctx.scene.baseInsets;
     ctx.scene.baseInsets = Object.assign({}, keep, { top: keep.top + Math.ceil(gh + 10 * ui) });
-    const p = (S.proof = W.proof(ctx.scene, PROOF_ROWS(), n ? { place: 'top', size: 13 } : { place: 'left', width: Math.round(0.56 * ctx.size.w), size: 15 }));
+    const p = (S.proof = W.proof(ctx.scene, PROOF_ROWS(), n ? { place: 'top', size: 16 } : { place: 'left', width: Math.round(0.56 * ctx.size.w), size: 15 }));
     ctx.scene.baseInsets = keep;
     if (n) {
       await ctx.play(Write(S.given, { runTime: 1 }));
@@ -666,23 +666,26 @@
 
   // ================================================================== the converse figure: C slides along y = 3.4
   const CS = SD.CASES;
-  // the notes: "Given" in the first row; the three cases under it (in one row of three on a phone)
+  // the notes: "Given" and "Prove" in the first two rows, the three cases under them (k = 2, 3, 4); on a phone each of
+  // the first two rows spans the stage and the three cases share one row, each fitted to its third
   function casePos(ctx, k) {
     const f = S.nf;
-    if (!ctx.narrow) return { at: f.at(k === 0 ? 0 : k + 1), align: 'left' };
-    if (k === 0) return { at: [centerX(ctx), f.top + 0.5 * f.lh], align: 'center' };
-    return { at: [centerX(ctx) + (k - 2) * stageW(ctx) / 3, f.top + 1.5 * f.lh], align: 'center' };
+    if (!ctx.narrow) return { at: f.at(k), align: 'left' };
+    if (k < 2) return { at: [centerX(ctx), f.top + (k + 0.5) * f.lh], align: 'center', width: stageW(ctx) - 16 };
+    const cw = stageW(ctx) / 3;
+    return { at: [centerX(ctx) + (k - 3) * cw, f.top + 2.5 * f.lh], align: 'center', width: cw - 12 };
   }
-  const caseIns = (ctx) => (ctx.narrow ? { top: 2 * S.nf.lh + 8 } : S.nf.ins);
-  const caseSpec = (ctx, ins) => Object.assign({}, PROOF_BOX, { x0: -4.0, x1: 4.6, topPx: 26, botPx: 28, ins: merge(caseIns(ctx), ins), maxS: 80 });
+  const caseIns = (ctx) => (ctx.narrow ? { top: 3 * S.nf.lh + 8 } : S.nf.ins);
+  // on a phone the nav arrow and its "check" label sit over the right edge, so B's label gets a little more room
+  const caseSpec = (ctx, ins) => Object.assign({}, PROOF_BOX, { x1: ctx.narrow ? 5.4 : PROOF_BOX.x1, topPx: 26, botPx: 28, ins: merge(caseIns(ctx), ins), maxS: 80 });
 
   // ================================================================== 24. three-cases
   const CASES = [['gt', '>'], ['eq', '='], ['lt', '<']];
   beat('three-cases', {
-    learn: 'Say $\\measuredangle CAB > \\measuredangle B$. Exactly one of BC > AC, BC = AC, BC < AC is true (three possibilities). We’ll rule out two of them.',
-    teach: 'Three possibilities: rule out two.',
-    ask: 'What are the three ways BC and AC can compare?',
-    answer: 'BC > AC, BC = AC or BC < AC: exactly one is true (three possibilities property).',
+    learn: 'Now $\\measuredangle CAB > \\measuredangle B$ is given, and we want to prove BC > AC. By the three possibilities property, exactly one of these is true.',
+    teach: 'Given $\\measuredangle CAB > \\measuredangle B$; prove BC > AC.',
+    ask: 'What is given, what must be proved, and in which three ways can BC and AC compare?',
+    answer: 'Given ∡CAB > ∡B; prove BC > AC. BC > AC, BC = AC or BC < AC: exactly one is true (three possibilities property).',
   }, async (ctx) => {
     await wipe(ctx, 0.5);
     ctx.say();
@@ -698,15 +701,31 @@
     S.cv.b = t.mark('B', { color: K.pink, rpx: arcR(ctx, 1), fill: 0.2, width: 2.5, right: false });
     await ctx.play(t.show());
     await ctx.play(LaggedStart([S.cv.cab.show(), S.cv.b.show()], { lagRatio: 0.5 }));
-    const g = casePos(ctx, 0);
-    const given = note(ctx, 0, `\\text{Given: }${tl(mA('CAB'))} > ${pk(mA('B'))}`, g);
-    await ctx.play(Write(given, { runTime: 0.8 }));
-    const rows = CASES.map(([id, rel], i) => note(ctx, i + 1, `${gd(nm('BC'))} ${rel} ${pr(nm('AC'))}`, casePos(ctx, i + 1)));
+    const given = note(ctx, 0, `\\text{Given: }${tl(mA('CAB'))} > ${pk(mA('B'))}`, casePos(ctx, 0));
+    await ctx.play(AnimGroup([Write(given, { runTime: 0.8 }), S.cv.cab.flash(), S.cv.b.flash()]));
+    const goal = note(ctx, 1, `\\text{Prove: }${gd(nm('BC'))} > ${pr(nm('AC'))}`, casePos(ctx, 1));
+    await ctx.play(AnimGroup([Write(goal, { runTime: 0.8 }), t.seg('B', 'C').flash(), t.seg('C', 'A').flash()]));
+    const rows = CASES.map(([id, rel], i) => note(ctx, i + 2, `${gd(nm('BC'))} ${rel} ${pr(nm('AC'))}`, casePos(ctx, i + 2)));
     S.caseRows = rows;
     await ctx.play(LaggedStart(rows.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.5 }));
   });
 
-  // ================================================================== 25. equal-case
+  // ================================================================== 25. suppose: the indirect proof's assumption
+  beat('suppose', {
+    learn: 'Suppose BC > AC is false. Then BC = AC or BC < AC. We’ll show that each one leads to a contradiction.',
+    teach: 'Suppose not: then BC = AC or BC < AC.',
+    ask: 'With what assumption does this proof begin?',
+    answer: 'That BC > AC is false; then BC = AC or BC < AC (three possibilities property).',
+  }, async (ctx) => {
+    ctx.say();
+    const [gt, eq, lt] = S.caseRows;
+    await ctx.play(Indicate(gt, { scale: 1.15 }));
+    gt.setContent(tc(K.muted, `${nm('BC')} > ${nm('AC')}`));
+    await ctx.wait(0.3);
+    await ctx.play(LaggedStart([Indicate(eq, { scale: 1.15 }), Indicate(lt, { scale: 1.15 })], { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== 26. equal-case
   beat('equal-case', {
     learn: 'If BC = AC, the triangle is isosceles, so $\\measuredangle CAB = \\measuredangle B$. That contradicts $\\measuredangle CAB > \\measuredangle B$, so BC = AC is impossible.',
     teach: 'BC = AC is ruled out.',
@@ -726,7 +745,7 @@
     await ctx.play(Create(S.cv.s1, { runTime: 0.6 }));
   });
 
-  // ================================================================== 26. less-case
+  // ================================================================== 27. less-case
   const LESS_ITEMS = [
     { id: 'lt', text: '\\measuredangle CAB < \\measuredangle B', tex: true },
     { id: 'eq', text: '\\measuredangle CAB = \\measuredangle B', tex: true },
@@ -759,12 +778,12 @@
     await ctx.play(Create(S.cv.s2, { runTime: 0.6 }));
   });
 
-  // ================================================================== 27. only-one
+  // ================================================================== 28. only-one
   beat('only-one', {
-    learn: 'Both other possibilities contradict the given, so the third must hold: BC > AC. Ruling out the other cases is an *indirect proof*.',
-    teach: 'Only BC > AC is left: an indirect proof.',
-    ask: 'What kind of proof is this, and what does it conclude?',
-    answer: 'An indirect proof: the other two possibilities contradict the given, so BC > AC.',
+    learn: 'Both ways for BC not to be longer contradict the given, so BC > AC. Suppose the opposite, reach a contradiction: an *indirect proof*.',
+    teach: 'So BC > AC: an indirect proof.',
+    ask: 'What do the two contradictions tell us, and what kind of proof is this?',
+    answer: 'The supposition that BC > AC is false cannot hold, so BC > AC. Supposing the opposite and reaching a contradiction is an indirect proof.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, caseSpec(ctx), { runTime: 0.8 })]));
@@ -779,7 +798,7 @@
   // ================================================================== triangle ALE
   const AL = SD.ALE;
   const aleSpec = (ctx, ins) => ({ x0: -3.3, x1: 3.3, y0: -0.2, y1: 3.75, topPx: 16, botPx: 34, ins, maxS: 90 });
-  // ================================================================== 28. ale
+  // ================================================================== 29. ale
   beat('ale', {
     learn: 'Now put the theorems to work. Triangle ALE has sides AL = 4 cm, AE = 5 cm and LE = 3 cm. To draw it, start with side AE, 5 cm long.',
     teach: 'Triangle ALE: 4 cm, 5 cm, 3 cm. First AE.',
@@ -794,9 +813,9 @@
     await ctx.play(AnimGroup([B.base().show(), Write(S.at._vertex('A').nameMob, { runTime: 0.6 }), Write(S.at._vertex('E').nameMob, { runTime: 0.6 })]));
   });
 
-  // ================================================================== 29. ale-build
+  // ================================================================== 30. ale-build
   beat('ale-build', {
-    learn: 'A compass arc of radius 4 cm around A holds points 4 cm from A; an arc of 3 cm around E, points 3 cm from E. They cross at L.',
+    learn: 'Every point on a 4 cm arc around A is 4 cm from A; every point on a 3 cm arc around E is 3 cm from E. L is where they cross.',
     teach: '4 cm arc from A, 3 cm arc from E: L.',
     ask: 'How do you construct △ALE?',
     answer: 'Draw AE = 5 cm; an arc of radius 4 cm about A and one of 3 cm about E meet at L; join L to A and E.',
@@ -808,7 +827,7 @@
     await ctx.play(S.ale.finish());
   });
 
-  // ================================================================== 30. ale-largest
+  // ================================================================== 31. ale-largest
   const ALE_IDS = ['A', 'L', 'E'];
   const others = (v) => ALE_IDS.filter((x) => x !== v);
   beat('ale-largest', {
@@ -829,8 +848,8 @@
     S.hits = hits;
     const g = await ctx.ask(w, { default: 'L' });
     const SAY = {
-      L: 'Yes, $\\angle L$. The longest side, AE = 5 cm, is the one that doesn’t touch L: the largest angle is opposite the longest side.',
-      A: '$\\angle A$ touches the longest side, AE; it isn’t opposite it. The side opposite $\\angle A$ is LE, the shortest. The largest is $\\angle L$.',
+      L: 'Yes, $\\angle L$. AE = 5 cm is longer than AL and than LE, so the angle facing it, $\\angle L$, beats $\\angle E$ and $\\angle A$, one pair at a time.',
+      A: '$\\angle A$ touches the longest side, AE; opposite $\\angle A$ is LE, the shortest. The largest is $\\angle L$, the angle opposite AE.',
       E: '$\\angle E$ touches the longest side, AE. The angle opposite AE is at the corner it doesn’t touch, L: $\\angle L$ is the largest.',
     };
     ctx.say(SAY[g], '$\\angle L$: opposite the longest side, AE.');
@@ -844,7 +863,7 @@
     await ctx.play(AnimGroup([S.at.seg('A', 'E').flash(), S.aa.L.flash()]));
   });
 
-  // ================================================================== 31. ale-smallest
+  // ================================================================== 32. ale-smallest
   beat('ale-smallest', {
     learn: 'The same way, the smallest angle is opposite the shortest side, LE = 3 cm: it’s $\\angle A$. The sides and the angles come in the same order.',
     teach: 'Smallest: $\\angle A$, opposite LE.',
@@ -859,7 +878,37 @@
     await ctx.play(AnimGroup([S.at.seg('A', 'L').flash(), S.aa.E.flash()]));
   });
 
-  // ================================================================== 32. ale-right
+  // ================================================================== 33. ale-names: the side opposite a corner is named by the other two letters
+  const NAME_ROWS = [['L', 'AE'], ['A', 'LE'], ['E', 'AL']];
+  // one row at the top of the stage, or three stacked on a phone
+  function namesLayout(ctx) {
+    const ui = ctx.uiScale, size = ctx.narrow ? 16 : 19, lh = lineH(ctx), gap = 36 * ui;
+    const tex = NAME_ROWS.map(([v, sd]) => `\\text{opposite }\\angle ${v}\\text{: }${nm(sd)}`);
+    const ws = tex.map((x) => W.measure(x, { tex: true, size: size * ui }).w);
+    const one = ws.reduce((a, b) => a + b, 0) + gap * 2 <= stageW(ctx) - 24 * ui;
+    const top = ctx.insets.top + 6;
+    let x = centerX(ctx) - (ws.reduce((a, b) => a + b, 0) + gap * 2) / 2;
+    const at = ws.map((w, k) => { if (!one) return [centerX(ctx), top + (k + 0.5) * lh]; const p = [x + w / 2, top + 0.5 * lh]; x += w + gap; return p; });
+    return { tex, at, size, height: (one ? 1 : 3) * lh + 10 };
+  }
+  beat('ale-names', {
+    learn: 'Notice the names: the side opposite $\\angle L$ is AE, the two letters that aren’t L. Opposite $\\angle A$ is LE; opposite $\\angle E$ is AL.',
+    teach: 'Opposite $\\angle L$ is AE: the two other letters.',
+    ask: 'How do the letters tell you which side is opposite an angle?',
+    answer: 'The side opposite a corner is named by the other two letters: AE is opposite ∠L, LE opposite ∠A, AL opposite ∠E.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = namesLayout(ctx);
+    S.names = L.tex.map((x, k) => new Label(x, { space: 'hud', at: L.at[k], size: L.size, color: K.text, z: 30 }));
+    await ctx.play(cam(ctx, aleSpec(ctx, { top: L.height }), { runTime: 0.6 }));
+    const sides = { L: ['A', 'E'], A: ['L', 'E'], E: ['A', 'L'] };
+    for (let k = 0; k < NAME_ROWS.length; k++) {
+      const v = NAME_ROWS[k][0];
+      await ctx.play(AnimGroup([Write(S.names[k], { runTime: 0.7 }), S.at.seg(...sides[v]).flash(), S.aa[v].flash()]));
+    }
+  });
+
+  // ================================================================== 34. ale-right
   beat('ale-right', {
     learn: 'Now measure $\\angle L$ with a protractor: it’s exactly $90^\\circ$. So ALE is a *right triangle*: one of its angles is a right angle.',
     teach: '$\\measuredangle L = 90^\\circ$: a right triangle.',
@@ -867,6 +916,7 @@
     answer: 'A right triangle: ∡L = 90° (and ∡A ≈ 37°, ∡E ≈ 53°).',
   }, async (ctx) => {
     ctx.say();
+    if (S.names) { await ctx.play(AnimGroup([FadeOut(live(S.names), { runTime: 0.5 }), cam(ctx, aleSpec(ctx), { runTime: 0.6 })])); S.names = null; }
     const L = AL.L, hE = Math.atan2(AL.E[1] - L[1], AL.E[0] - L[0]) * 180 / Math.PI;
     S.prot = AN.protractor(ctx.scene, { at: L, r: 1.5, kind: 'half', base: hE, dir: -1, ticks: { every: 10, minor: 5, label: 30 }, size: ctx.narrow ? 10 : 12, color: K.muted, numColor: K.muted, z: 6 });
     await ctx.play(S.prot.show());
@@ -877,9 +927,12 @@
     await ctx.play(S.aa.L.flash());
   });
 
-  // ================================================================== 33. your-turn
+  // ================================================================== 35. your-turn
   const RUM = SD.RUM;
-  const RUM_LINE = `\\triangle RUM:\\ ${mA('R')} = 50^{\\circ},\\ ${mA('U')} = 30^{\\circ},\\ ${mA('M')} = 100^{\\circ}`;
+  const RUM_ANGLES = `${mA('R')} = 50^{\\circ},\\ ${mA('U')} = 30^{\\circ},\\ ${mA('M')} = 100^{\\circ}`;
+  const RUM_LINE = `\\triangle RUM:\\ ${RUM_ANGLES}`;
+  // the problem's data at the top: one line on a wide stage; on a phone "△RUM" above the three angles, so they stay readable
+  const rumRows = (ctx) => (ctx.narrow ? 2 : 1);
   const YT_ITEMS = [{ id: 'ru', text: 'RU' }, { id: 'um', text: 'UM' }, { id: 'rm', text: 'RM' }];
   beat('your-turn', {
     learn: 'Your turn: in triangle RUM, $\\measuredangle R = 50^\\circ$, $\\measuredangle U = 30^\\circ$ and $\\measuredangle M = 100^\\circ$. Which side must be the longest? Tap RU, UM or RM below.',
@@ -889,12 +942,15 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const ui = ctx.uiScale, size = ctx.narrow ? 17 : 22;
-    let s = size;
-    const wd = W.measure(RUM_LINE, { tex: true, size: s * ui }).w;
-    if (wd > stageW(ctx)) s = s * stageW(ctx) / wd;
-    S.rumLine = new Label(RUM_LINE, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 6 + lineH(ctx) / 2], size: s, color: K.text, z: 30 });
-    await ctx.play(Write(S.rumLine, { runTime: 1.2 }));
+    const ui = ctx.uiScale, lh = lineH(ctx), top = ctx.insets.top + 6;
+    const texs = ctx.narrow ? ['\\triangle RUM', RUM_ANGLES] : [RUM_LINE];
+    S.rumLine = texs.map((x, k) => {
+      let s = ctx.narrow ? 17 : 22;
+      const wd = W.measure(x, { tex: true, size: s * ui }).w;
+      if (wd > stageW(ctx)) s = s * stageW(ctx) / wd;
+      return new Label(x, { space: 'hud', at: [centerX(ctx), top + (k + 0.5) * lh], size: s, color: K.text, z: 30 });
+    });
+    await ctx.play(LaggedStart(S.rumLine.map((m) => Write(m, { runTime: 1.1 })), { lagRatio: 0.5 }));
     const w = (S.opts = options(ctx, YT_ITEMS, { markWrong: true }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'ru' });
@@ -907,18 +963,18 @@
     await ctx.play(w.reveal('ru'));
   });
 
-  // ================================================================== 34. your-turn-why
+  // ================================================================== 36. your-turn-why
   const rumSpec = (ctx, ins) => ({ x0: -3.5, x1: 3.5, y0: -0.1, y1: 2.45, topPx: 30, botPx: 30, ins, maxS: 90 });
   beat('your-turn-why', {
-    learn: 'Here it is drawn. RU faces the $100^\\circ$ angle, so it’s the longest; RM faces the $30^\\circ$ angle, so it’s the shortest.',
-    teach: 'Longest RU, shortest RM.',
-    ask: 'Which side of △RUM is the shortest, and why?',
-    answer: 'RM, opposite the smallest angle, ∠U (30°), by the Unequal Angles Theorem.',
+    learn: 'RU faces $100^\\circ$, so it’s longest; RM faces $30^\\circ$, so it’s shortest. A $100^\\circ$ angle is obtuse, so RUM is an obtuse triangle.',
+    teach: 'Longest RU, shortest RM; obtuse.',
+    ask: 'Which side of △RUM is the shortest, and what kind of triangle is RUM?',
+    answer: 'RM, opposite the smallest angle, ∠U (30°), by the Unequal Angles Theorem. ∡M = 100° is obtuse, so RUM is an obtuse triangle.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
-    const ins = { top: lineH(ctx) + 10 };
+    const ins = { top: rumRows(ctx) * lineH(ctx) + 10 };
     camNow(ctx, rumSpec(ctx, ins));
     const n = ctx.narrow, lz = n ? 14 : 16;
     const t = (S.rt = CH5.tri(ctx.scene, [{ id: 'R', p: RUM.R }, { id: 'U', p: RUM.U }, { id: 'M', p: RUM.M }], { size: n ? 16 : 19, nameGap: 12 }));
@@ -932,30 +988,46 @@
     await ctx.play(LaggedStart(['R', 'U', 'M'].map((v) => S.ra[v].show()), { lagRatio: 0.3 }));
     await ctx.play(AnimGroup([t.seg('R', 'U').flash(), S.ra.M.flash()]));
     await ctx.play(AnimGroup([t.seg('R', 'M').flash(), S.ra.U.flash()]));
+    await ctx.play(S.ra.M.flash()); // the obtuse angle
   });
 
-  // ================================================================== 35. resolve
+  // ================================================================== 37. resolve
   beat('resolve', {
-    learn: 'Back at the portrait: near edge B, EA is the longer line of sight, so the angle opposite it, at B, is the larger. The theorem says it must be.',
-    teach: 'Back to the portrait: $\\measuredangle B > \\measuredangle A$.',
+    learn: 'Back to the portrait, from above. Near edge B, EA is the longer line of sight, so the angle at B must be larger: the theorem says so.',
+    teach: 'Near edge B: EA is longer, so $\\measuredangle B > \\measuredangle A$.',
     ask: 'Seen from near edge B, which angle is larger, and why must it be?',
     answer: '∠B, because it is opposite the longer side, EA (Unequal Sides Theorem).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const ov = await overheadAgain(ctx, OV.near);
-    await ctx.play(AnimGroup([ov.EA.flash(), ov.arcB.flash(), Indicate(ov.read.EA, { scale: 1.15 }), Indicate(ov.read.B, { scale: 1.15 })]));
-    await ctx.wait(0.6);
-    await wipe(ctx, 0.8);
-    const st = (S.port = { t: 1 });
-    S.portParts = FIG.portrait(ctx, st);
-    camNow(ctx, PORT_EDGE);
-    await ctx.play(LaggedStart(S.portParts.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.15 }));
+    await ctx.play(AnimGroup([ov.EA.flash(), Indicate(ov.read.EA, { scale: 1.15 })]));
+    await ctx.play(AnimGroup([ov.arcB.flash(), Indicate(ov.read.B, { scale: 1.15 })]));
   });
 
-  // ================================================================== 36. takeaway
+  // ================================================================== 38. resolve-view: the portrait again, from that spot
+  beat('resolve-view', {
+    learn: 'Stand there, near edge B, and look at the picture: the stretch disappears and the king’s face looks normal, as the painter planned.',
+    teach: 'From near edge B, the face looks normal.',
+    ask: 'From where was the king’s portrait meant to be seen?',
+    answer: 'From close to its edge, where the lines of sight are very unequal (EA much longer than EB) and the stretched face looks normal.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const st = (S.port = { t: 0 });
+    S.portParts = FIG.portrait(ctx, st);
+    camNow(ctx, PORT_FRONT);
+    await ctx.play(LaggedStart(S.portParts.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.12 }));
+    await ctx.wait(0.3);
+    await ctx.play(AnimGroup([
+      new Anim({ runTime: 2.6 }, { update: (a) => { st.t = a; }, finish: () => { st.t = 1; } }),
+      cam(ctx, PORT_EDGE, { runTime: 2.6 }),
+    ]));
+  });
+
+  // ================================================================== 39. takeaway
   const KEEP = [
-    'The side opposite an angle is the side that doesn’t touch its corner.',
+    'The side opposite an angle is the side that doesn’t touch its corner; it is named by the other two letters.',
     'Unequal Sides Theorem: if two sides of a triangle are unequal, the larger angle is opposite the longer side.',
     'Unequal Angles Theorem: if two angles of a triangle are unequal, the longer side is opposite the larger angle.',
     'So the longest side faces the largest angle, and the shortest side faces the smallest.',
@@ -995,23 +1067,26 @@
     await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.4 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.55 }));
   });
 
-  // ================================================================== 37. teaser
+  // ================================================================== 40. teaser
   beat('teaser', {
     learn: 'Next: a frog jumps 4 feet, then 6 feet in some new direction. Could it land 12 feet from where it started? Could it land 8 feet away?',
     teach: 'Next: The Triangle Inequality Theorem.',
     ask: 'How far from the start can the frog land after jumps of 4 feet and 6 feet?',
-    answer: 'Open; the next lesson shows it lands less than 10 feet away (exactly 10 only if both jumps point the same way), and more than 2 feet.',
+    answer: 'Open; the next lesson shows it lands less than 10 feet away (exactly 10 only if both jumps point the same way), and at least 2 feet away (exactly 2 only if the second jump points straight back).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const P0 = [-5, 0], P1 = [-1, 0], a = 40 * Math.PI / 180, P2 = [P1[0] + 6 * Math.cos(a), P1[1] + 6 * Math.sin(a)];
-    camNow(ctx, { x0: -6.4, x1: 5.0, y0: -1.0, y1: 4.9, topPx: 10, botPx: 10, maxS: 70 });
+    camNow(ctx, { x0: -6.4, x1: 5.0, y0: -0.85, y1: 4.9, topPx: 10, botPx: 34, maxS: 70 });
     const frog = FIG.frog(ctx, P0, 0.7, 0);
     await ctx.play(LaggedStart(frog.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.12 }));
-    const h1 = FIG.hop(P0, P1, 0.9), h2 = FIG.hop(P1, P2, 1.1);
-    const lz = ctx.narrow ? 15 : 17;
-    const l1 = new Label('4\\text{ ft}', { at: [(P0[0] + P1[0]) / 2, 1.25], size: lz, color: K.text, z: 20 });
-    const l2 = new Label('6\\text{ ft}', { at: [(P1[0] + P2[0]) / 2 + 0.75, (P1[1] + P2[1]) / 2 - 0.55], size: lz, color: K.text, z: 20 });
+    // a negative height bends each arch to the right of its jump, away from the start-to-landing line
+    const h1 = FIG.hop(P0, P1, -0.8), h2 = FIG.hop(P1, P2, -1.0);
+    const lz = ctx.narrow ? 15 : 17, out = [Math.sin(a), -Math.cos(a)];
+    // each length a fixed number of pixels beyond its arch, whatever the zoom
+    const px = ctx.uiScale / ctx.scene.cam.s, o1 = 0.8 + 14 * px, o2 = 1.0 + 24 * px;
+    const l1 = new Label('4\\text{ ft}', { at: [(P0[0] + P1[0]) / 2, -o1], size: lz, color: K.text, z: 20 });
+    const l2 = new Label('6\\text{ ft}', { at: [(P1[0] + P2[0]) / 2 + o2 * out[0], (P1[1] + P2[1]) / 2 + o2 * out[1]], size: lz, color: K.text, z: 20 });
     await ctx.play(AnimGroup([Create(h1, { runTime: 1 }), Write(l1, { runTime: 0.6 })]));
     await ctx.play(AnimGroup([Create(h2, { runTime: 1.2 }), Write(l2, { runTime: 0.6 })]));
     const land = FIG.frog(ctx, P2, 0.7, 40);
