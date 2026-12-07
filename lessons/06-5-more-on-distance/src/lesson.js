@@ -140,10 +140,11 @@
     ctx.say();
     const sm = samples(ctx);
     S.samp = sm.map((q) => seg(FIG.S, q, { stroke: K.muted, width: 1.5, z: 5 }));
-    // the lengths on the map, beside each segment (left of the left ones, right of the right one)
-    // on a phone the two left segments run close together, so their readings sit at different heights
-    const ts = ctx.narrow ? [0.8, 0.45, 0.55] : [0.55, 0.55, 0.55];
-    S.sampLen = sm.map((q, i) => reading(ctx, FIG.num(FIG.len(FIG.S, q), 1), FIG.S, q, q[0] < FIG.S[0] ? 1 : -1, { t: ts[i] }));
+    // the lengths on the map, beside each segment: inside the fan of segments (side 1 for the left ones, -1 for the right one)
+    // on a phone the two left segments run close together, so the leftmost reading goes outside the fan, higher up
+    const ts = ctx.narrow ? [0.35, 0.45, 0.55] : [0.55, 0.55, 0.55];
+    const side = (q, i) => ((ctx.narrow && i === 0) ? -1 : (q[0] < FIG.S[0] ? 1 : -1));
+    S.sampLen = sm.map((q, i) => reading(ctx, FIG.num(FIG.len(FIG.S, q), 1), FIG.S, q, side(q, i), { t: ts[i] }));
     S.mapNote = gray(ctx, 'lengths on the map', ctx.narrow ? [2.6, -1.75] : [3.2, -1.8]);
     await ctx.play(LaggedStart(S.samp.map((m, i) => new Succession([Create(m, { runTime: 0.7 }), Write(S.sampLen[i], { runTime: 0.4 })])), { lagRatio: 0.5 }));
     await ctx.play(Write(S.mapNote, { runTime: 0.6 }));
@@ -151,7 +152,7 @@
 
   // ================================================================== shortest-idea
   beat('shortest-idea', {
-    learn: 'Recall: the distance between two points is the length of the shortest path between them, the straight segment.',
+    learn: 'Of all paths between two points, the straight segment is the shortest. Its length is the distance between the points.',
     teach: 'Distance: the shortest path.',
     ask: 'What is the distance between two points?',
     answer: 'The length of the shortest path between them: the segment joining them.',
@@ -212,7 +213,7 @@
     wrong: 'The shortest lands at A, straight under S, where segment SA meets ℓ at a right angle. Your spot’s segment slants, and is longer.',
   };
   beat('shortest-guess', {
-    learn: 'Where on ℓ does the shortest segment from S land? Drag the gray dot along ℓ, or tap a spot on ℓ, then tap the › arrow.',
+    learn: 'Where on ℓ does the shortest segment from S land? Drag the gray dot along ℓ, or tap a spot on ℓ, then press check.',
     teach: 'Drag the gray dot along line ℓ.',
     ask: 'Where on line ℓ does the shortest segment from S land?',
     answer: 'Straight under S, at A, where segment SA meets ℓ at a right angle. SA is 3; every slanted segment is longer.',
@@ -229,7 +230,7 @@
     const g = await ctx.ask(w, { default: sA });
     S.gseg.set({ stroke: K.guess });
     const ok = Math.abs(g - sA) <= 0.4 + 1e-9;
-    ctx.say(ok ? SG_SAY.right : SG_SAY.wrong, 'The shortest lands at A, square to ℓ.');
+    ctx.say(ok ? SG_SAY.right : SG_SAY.wrong, 'The shortest lands at A, at a right angle.');
     // the truth: segment SA in blue, its foot A, a square at A, and the lengths of SA and of the guess in teal
     const P = at();
     S.SA = seg(FIG.S, FIG.A, { stroke: K.truth, width: 2.5, z: 8 });
@@ -252,7 +253,7 @@
   // ================================================================== slide-explore
   const SLIDE = {
     atA: 'There: with B on A, SB is SA itself, 3 long. Now drag B away from A again, to either side, and watch SB grow.',
-    done: 'SB is shortest exactly when B is at A, and grows on either side. The segment that meets ℓ square is the shortest.',
+    done: 'SB is shortest exactly when B is at A, and grows on either side. The segment that meets ℓ at a right angle is the shortest.',
   };
   const Bnow = () => (S.Bfn ? S.Bfn() : FIG.B0);
   function sbReading(ctx) {
@@ -337,7 +338,7 @@
 
   // ================================================================== triangle-sab
   beat('triangle-sab', {
-    learn: `S, A and B make triangle SAB, or △SAB. As ${nb('SA ⊥ ℓ')}, the angles at A beside SA are right angles: ∠2 inside the triangle, ∠1 outside.`,
+    learn: `S, A and B make triangle SAB, or △SAB. Since ${nb('SA ⊥ ℓ')}, the angles at A beside SA are right angles: ∠2 inside the triangle, ∠1 outside.`,
     teach: 'Triangle SAB; right angles ∠1 and ∠2.',
     ask: 'Which two right angles are at A?',
     answer: '∠2, between SA and AB inside triangle SAB, and ∠1, between SA and ℓ on the other side of A, just outside the triangle.',
@@ -391,13 +392,13 @@
     lt: `It’s the other way: by the Exterior Angle Theorem, ${nb('∡1 > ∡B')}. Right angles are all equal, so ${nb('∡2 = ∡1 > ∡B')} too.`,
   };
   beat('exterior-b', {
-    learn: 'How does ∡1 compare with ∡B? (∡1 means the measure of ∠1.) Tap one of the three choices below.',
-    teach: 'Tap how ∡1 and ∡B compare.',
+    learn: 'How does ∡1 compare with ∡B? (∡1 means the measure of ∠1.) Tap ∡1 is larger, Equal or ∡B is larger below.',
+    teach: 'Tap ∡1 is larger, Equal or ∡B is larger.',
     ask: 'How does ∡1, the exterior angle at A, compare with ∡B?',
     answer: '∡1 > ∡B by the Exterior Angle Theorem (an exterior angle is larger than either remote interior angle). Since ∡2 = ∡1 (right angles are equal), ∡2 > ∡B.',
   }, async (ctx) => {
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'gt', text: '∡1 is larger' }, { id: 'eq', text: 'They are equal' }, { id: 'lt', text: '∡B is larger' }]));
+    const w = (S.opts = options(ctx, [{ id: 'gt', text: '∡1 is larger' }, { id: 'eq', text: 'Equal' }, { id: 'lt', text: '∡B is larger' }]));
     await ctx.play(frame(ctx, shoreBox(ctx), merge(wordsIns(ctx), { bottom: w.inset().bottom }), 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'gt' });
@@ -440,7 +441,7 @@
   // ================================================================== shortest: the theorem
   const SHORT_THM = { name: 'Shortest Segment Theorem', text: 'The perpendicular segment from a point to a line is the shortest segment joining them.' };
   beat('shortest', {
-    learn: 'B could be any point of ℓ except A, and the same steps work. So every slanted segment from S to ℓ is longer than SA.',
+    learn: 'B could be any point of ℓ but A; on A’s left the picture just flips. The same steps give SB > SA every time.',
     teach: 'Any B: SB > SA.',
     ask: 'Why is every slanted segment from S to ℓ longer than SA?',
     answer: 'B could be any point of ℓ other than A, and the same argument gives SB > SA each time.',
@@ -519,7 +520,7 @@
   // ================================================================== confess: the surfer's island
   const IS = FIG.ISLAND;
   beat('confess', {
-    learn: 'I have to confess: in our first lesson I claimed a path straight across to a beach is always shortest, with no proof. Now we have the proof.',
+    learn: 'I have to confess: in our first lesson I never proved that a path straight across to a beach is shortest. The Shortest Segment Theorem does.',
     teach: 'The surfer’s paths, finally proved.',
     ask: 'What did the opening lesson claim about the surfer’s paths, and what proves it now?',
     answer: 'That a path straight across to a beach (meeting it at a right angle) is the shortest. It was never proved there; the Shortest Segment Theorem proves it.',
@@ -562,7 +563,7 @@
     C: name(ctx, 'C', CO.C, -14, -4), O: name(ctx, 'O', CO.O, -14, 12), R: name(ctx, 'R', CO.R, 14, 12), N: name(ctx, 'N', CO.N, 14, -12),
   });
   beat('cor-figure', {
-    learn: `Here ${nb('CO ⊥ OR')}, and segment ${nb('ON ⊥ CR')}, with N on CR. Each corner has a distance to the line through the other two.`,
+    learn: `Triangle COR has a right angle at O: ${nb('CO ⊥ OR')}. Segment ON runs from O to side CR and meets it at a right angle, at N.`,
     teach: 'Triangle COR with ON ⊥ CR.',
     ask: 'What is drawn in triangle COR?',
     answer: 'A right angle at O (CO ⊥ OR), and segment ON from O to CR, perpendicular to CR at N.',
@@ -585,8 +586,8 @@
 
   // ================================================================== which-segment
   const WS_SAY = {
-    ON: 'ON: it’s the perpendicular segment from O to line CR, meeting it square at N. Its length, 2.4, is the distance from O to CR.',
-    OR: 'OR runs from O to line CR, but it slants: it isn’t perpendicular to CR. The distance runs along ON, square to CR.',
+    ON: 'ON: it’s the perpendicular segment from O to line CR, meeting it at a right angle at N. Its length, 2.4, is the distance from O to CR.',
+    OR: 'OR runs from O to line CR, but it slants: it isn’t perpendicular to CR. The distance runs along ON, at a right angle to CR.',
     OC: 'OC reaches line CR at C, but slants, so it’s longer than the distance. Only ON meets CR at a right angle.',
   };
   beat('which-segment', {
@@ -604,19 +605,20 @@
     const w = W.choice(ctx.scene, items, { pickWidth: 3 });
     const g = await ctx.ask(w, { default: 'ON' });
     ctx.say(WS_SAY[g] || WS_SAY.ON, 'The distance from O to CR: ON.');
-    // the truth: ON turns blue with its length; the pick stays yellow; a check beside a right pick
+    // the truth: ON turns blue with its length; the pick stays yellow; a check beside the middle of ON after a right pick,
+    // on the side away from its 2.4 (the empty corner of the triangle near CO)
     const anims = [];
     if (g !== 'ON') anims.push(recolor(S.sON, K.truth, 0.6));
     S.ONlen = reading(ctx, FIG.num(CO.ON, 1), CO.O, CO.N, -1, { t: 0.5 });
     anims.push(Write(S.ONlen, { runTime: 0.5 }));
-    if (g === 'ON') { S.wsMark = W.mark(CO.N, true, { dx: 30 * ctx.uiScale, dy: 14 * ctx.uiScale }); anims.push(FadeIn(S.wsMark, { runTime: 0.5 })); }
+    if (g === 'ON') { S.wsMark = W.mark([CO.N[0] / 2, CO.N[1] / 2], true, { dx: -22 * ctx.uiScale, dy: -14 * ctx.uiScale }); anims.push(FadeIn(S.wsMark, { runTime: 0.5 })); }
     await ctx.play(AnimGroup(anims));
     await ctx.play(Indicate(S.sqN, { scale: 1.6, runTime: 0.6 }));
   });
 
   // ================================================================== cor-others
   beat('cor-others', {
-    learn: 'The same rule works at the other corners: the distance from C to line OR is CO, and from R to line CO is RO. Both meet their lines square.',
+    learn: 'The same rule works at C and R: the distance from C to line OR is CO, and from R to line CO is RO. Both meet their lines at right angles.',
     teach: 'From C: CO. From R: RO.',
     ask: 'Which segment gives the distance from C to line OR, and from R to line CO?',
     answer: 'CO and RO: each is perpendicular to the other line, at O.',
@@ -710,9 +712,9 @@
   const PA = FIG.PAR;
   const parNames = (ctx) => ({ A: name(ctx, 'A', PA.A, -14, -14), B: name(ctx, 'B', PA.B, -14, 16), C: name(ctx, 'C', PA.C, 14, -14), D: name(ctx, 'D', PA.D, 14, 16) });
   beat('why-gap', {
-    learn: 'Why? Take two such segments, AB and CD, and draw the diagonal AD. It splits the strip into two triangles, △ABD and △DCA.',
+    learn: 'Why? Take two such segments, AB and CD, and draw the diagonal AD. It splits the shape ABDC into two triangles, △ABD and △DCA.',
     teach: 'Diagonal AD: two triangles.',
-    ask: 'How does the diagonal AD split the strip between AB and CD?',
+    ask: 'How does the diagonal AD split the shape ABDC?',
     answer: 'Into two triangles, △ABD and △DCA, which share the side AD.',
   }, async (ctx) => {
     ctx.say();
@@ -760,16 +762,29 @@
     return { one, two };
   }
   beat('alt-pairs', {
-    learn: 'AD crosses both pairs of parallels. By the Alternate Interior Angles Property, the marked angles at its ends match in pairs.',
-    teach: 'Alternate interior angles match.',
-    ask: 'Which angles at the ends of AD are equal, and why?',
-    answer: '∠BAD = ∠CDA (AB ∥ CD) and ∠DAC = ∠ADB (ℓ₁ ∥ ℓ₂): alternate interior angles of parallel lines are equal.',
+    learn: `AD cuts across ${nb('AB ∥ CD')}. By the Alternate Interior Angles Property, alternate interior angles are equal: the one-arc angles match.`,
+    teach: 'One-arc angles match: AB ∥ CD.',
+    ask: 'AD cuts across the parallels AB and CD. Which angles at its ends are equal, and why?',
+    answer: '∠BAD = ∠CDA, the one-arc angles: they are alternate interior angles of the parallels AB and CD (the Alternate Interior Angles Property).',
   }, async (ctx) => {
     ctx.say();
     S.alt = altArcs(ctx);
-    await ctx.play(flashSeg(PA.A, PA.D, K.lav));
+    // AD flashes with the arrow marks of the parallels it cuts, AB and CD
+    await ctx.play(AnimGroup([flashSeg(PA.A, PA.D, K.lav), Indicate(S.pm2.flatMap((m) => m.mobs), { scale: 1.6, runTime: 0.7 })]));
     await ctx.play(LaggedStart(S.alt.one.map((a) => a.show()), { lagRatio: 0.4 }));
     await ctx.play(AnimGroup(S.alt.one.map((a) => a.flash())));
+  });
+
+  // ================================================================== alt-lines
+  beat('alt-lines', {
+    learn: `AD also cuts across ${nb('ℓ₁ ∥ ℓ₂')}. By the same property, the two-arc angles match too.`,
+    teach: 'Two-arc angles match: ℓ₁ ∥ ℓ₂.',
+    ask: 'AD also cuts across the parallels ℓ₁ and ℓ₂. Which angles at its ends are equal, and why?',
+    answer: '∠DAC = ∠ADB, the two-arc angles: they are alternate interior angles of the parallels ℓ₁ and ℓ₂ (the Alternate Interior Angles Property).',
+  }, async (ctx) => {
+    ctx.say();
+    // AD flashes with the arrow marks of the parallels it cuts, ℓ₁ and ℓ₂
+    await ctx.play(AnimGroup([flashSeg(PA.A, PA.D, K.lav), Indicate(S.pm.flatMap((m) => m.mobs), { scale: 1.6, runTime: 0.7 })]));
     await ctx.play(LaggedStart(S.alt.two.map((a) => a.show()), { lagRatio: 0.2 }));
     await ctx.play(AnimGroup(S.alt.two.map((a) => a.flash())));
   });
@@ -781,7 +796,7 @@
     sss: 'SSS needs three pairs of equal sides; we know just one, AD. Two angles and the side between them make it ASA.',
   };
   beat('asa', {
-    learn: 'They share side AD and two pairs of equal angles. Why are △ABD and △DCA *congruent*, same size and shape? Tap SAS, ASA or SSS.',
+    learn: '△ABD and △DCA share side AD and two pairs of equal angles. Why are they *congruent*, the same size and shape? Tap SAS, ASA or SSS.',
     teach: 'Tap SAS, ASA or SSS below.',
     ask: 'Triangles ABD and DCA share side AD and have two pairs of equal angles. Why are they congruent?',
     answer: 'ASA: two angles and the included side AD (shared) match, so △ABD ≅ △DCA.',
@@ -803,10 +818,10 @@
   // ================================================================== equal-perps
   const EQ_THM = { name: 'Equal Perpendiculars Theorem', text: 'If two lines are parallel, every perpendicular segment joining one line to the other has the same length.' };
   beat('equal-sides', {
-    learn: 'So AB = CD: in the congruent triangles, AB and CD are matching sides, so they have the same length.',
+    learn: `${nb('△ABD ≅ △DCA')} pairs A with D and B with C, so side AB matches side DC. Matching sides are equal: AB = CD.`,
     teach: 'Matching sides: AB = CD.',
     ask: 'Why is AB = CD?',
-    answer: 'AB and CD are matching sides of the congruent triangles ABD and DCA.',
+    answer: 'The congruence △ABD ≅ △DCA pairs A with D and B with C, so AB and DC are matching sides, and matching sides of congruent triangles are equal.',
   }, async (ctx) => {
     ctx.say();
     const old = S.eq;
@@ -818,7 +833,7 @@
 
   // ================================================================== equal-perps
   beat('equal-perps', {
-    learn: 'The Equal Perpendiculars Theorem: if two lines are parallel, every perpendicular segment joining them has the same length.',
+    learn: 'Equal Perpendiculars Theorem: if two lines are parallel, every perpendicular segment joining one line to the other has the same length.',
     teach: 'Equal Perpendiculars Theorem.',
     ask: 'State the Equal Perpendiculars Theorem.',
     answer: 'If two lines are parallel, every perpendicular segment joining one line to the other has the same length.',
@@ -834,7 +849,7 @@
   // ================================================================== definition-lines
   const DEF_LINES = { name: 'Distance between two parallel lines', text: 'The length of any perpendicular segment joining them.' };
   beat('definition-lines', {
-    learn: 'So the *distance between two parallel lines* is the length of any perpendicular segment joining them. They all agree.',
+    learn: 'So the *distance between two parallel lines* is the length of any perpendicular segment joining them. By the theorem, any one will do.',
     teach: 'Distance between parallel lines.',
     ask: 'What is the distance between two parallel lines?',
     answer: 'The length of any perpendicular segment joining them; by the Equal Perpendiculars Theorem they all give the same length (here 2.5).',
@@ -867,7 +882,7 @@
     return { seg: s, sq: [q0, q1], mobs: [s, q0, q1], show: () => new Succession([Create(s, { runTime: 0.6 }), AnimGroup([Create(q0, { runTime: 0.3 }), Create(q1, { runTime: 0.3 })])]) };
   }
   beat('mn-setup', {
-    learn: 'Draw line ℓ. Draw line m parallel to ℓ, 2 cm above it, and line n parallel to ℓ, 3 cm below it. The gray scale is in centimeters.',
+    learn: 'Here is line ℓ, with line m parallel to it 2 cm above, and line n parallel to it 3 cm below. The gray scale is in centimeters.',
     teach: 'm: 2 cm above ℓ. n: 3 cm below ℓ.',
     ask: 'Where are lines m and n?',
     answer: 'Both are parallel to ℓ: m 2 cm above it and n 3 cm below it.',
@@ -905,13 +920,13 @@
     perp: 'Perpendicular lines cross at right angles, but m and n are both parallel to ℓ, so they’re parallel to each other.',
   };
   beat('mn-relation', {
-    learn: 'How are lines m and n related to each other? Tap Parallel, Perpendicular or They meet below.',
-    teach: 'Tap how m and n are related.',
+    learn: 'How are lines m and n related to each other? Tap Perpendicular, Parallel or They meet below.',
+    teach: 'Tap Perpendicular, Parallel or They meet.',
     ask: 'Lines m and n are each parallel to ℓ. How are m and n related?',
     answer: 'm ∥ n: in a plane, two lines parallel to a third line are parallel to each other (the Parallel to a Third Line Theorem).',
   }, async (ctx) => {
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'par', text: 'Parallel' }, { id: 'perp', text: 'Perpendicular' }, { id: 'meet', text: 'They meet' }]));
+    const w = (S.opts = options(ctx, [{ id: 'perp', text: 'Perpendicular' }, { id: 'par', text: 'Parallel' }, { id: 'meet', text: 'They meet' }]));
     await ctx.play(frame(ctx, mnBox(ctx), { bottom: w.inset().bottom }, 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'par' });
@@ -932,7 +947,7 @@
   };
   beat('your-turn', {
     learn: 'Your turn. How far apart are lines m and n? Tap 1 cm, 5 cm, 6 cm or 2.5 cm below.',
-    teach: 'Your turn: tap the distance from m to n.',
+    teach: 'Your turn: tap 1, 5, 6 or 2.5 cm below.',
     ask: 'Line m is 2 cm above ℓ and line n is 3 cm below ℓ. How far apart are m and n?',
     answer: '5 cm: a perpendicular from m to n crosses ℓ, 2 cm then 3 cm. The tempting 1 cm (3 − 2) would fit only if both lines were on the same side of ℓ.',
   }, async (ctx) => {
@@ -987,10 +1002,10 @@
 
   // ================================================================== limit-line
   beat('limit-line', {
-    learn: 'The 200-mile limit runs parallel to this stretch of shore. By the Equal Perpendiculars Theorem, it’s 200 miles out all along.',
+    learn: 'A line parallel to this stretch, 200 miles out, stays 200 miles out all along (Equal Perpendiculars Theorem): that’s the limit.',
     teach: 'The limit: a parallel line, 200 miles out.',
     ask: 'Why is a line parallel to a straight shore the same distance out all along it?',
-    answer: 'Every perpendicular segment between two parallel lines has the same length (the Equal Perpendiculars Theorem).',
+    answer: 'If two lines are parallel, every perpendicular segment joining one line to the other has the same length (the Equal Perpendiculars Theorem).',
   }, async (ctx) => {
     ctx.say();
     const u = [Math.cos(hST * FIG.RAD), Math.sin(hST * FIG.RAD)], n = [-u[1], u[0]], d = FIG.LIMIT;
@@ -1017,7 +1032,7 @@
   const KEEP = [
     { row: 'Shortest Segment Theorem: the perpendicular segment from a point to a line is the shortest segment joining them.', icon: (b) => FIG.icon(b, 'short') },
     { row: 'Distance from a point to a line: the length of that perpendicular segment.', icon: (b) => FIG.icon(b, 'point') },
-    { row: 'Equal Perpendiculars Theorem: between two parallel lines, every perpendicular segment has the same length.', icon: (b) => FIG.icon(b, 'equal') },
+    { row: 'Equal Perpendiculars Theorem: if two lines are parallel, every perpendicular segment joining one line to the other has the same length.', icon: (b) => FIG.icon(b, 'equal') },
     { row: 'Distance between two parallel lines: the length of any perpendicular segment joining them.', icon: (b) => FIG.icon(b, 'lines') },
   ];
   beat('takeaway', {

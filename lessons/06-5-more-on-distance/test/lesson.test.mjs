@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 40;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -269,6 +269,7 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   before('shortest', 'definition-point'); before('definition-point', 'confess'); before('cor-figure', 'which-segment'); before('two-lines', 'slide-gap');
   before('why-gap', 'asa'); before('alt-pairs', 'asa'); before('asa', 'equal-perps'); before('mn-setup', 'mn-relation'); before('mn-relation', 'your-turn');
   before('your-turn', 'resolve');
+  before('ab-cd-parallel', 'alt-pairs'); before('alt-pairs', 'alt-lines'); before('alt-lines', 'asa');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
@@ -277,6 +278,12 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   assert.deepEqual(conf, ['confess']);
   for (const s of ['Shortest Segment Theorem', 'Equal Perpendiculars Theorem', 'Exterior Angle Theorem', 'Two Perpendiculars Test', 'Alternate Interior Angles Property', 'Parallel to a Third Line Theorem']) assert.ok(all.includes(s), `names ${s}`);
   for (const [id, w] of [['name-perp', 'perpendicular segment'], ['exterior-name', 'exterior angle'], ['remote-b', 'remote interior angles'], ['asa', 'congruent'], ['definition-point', 'distance from a point to a line'], ['definition-lines', 'distance between two parallel lines']]) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
+  // the Equal Perpendiculars Theorem has one wording: the caption and the takeaway say what its card says
+  const EQ = 'if two lines are parallel, every perpendicular segment joining one line to the other has the same length';
+  assert.ok(g['equal-perps'].learn.includes(EQ), 'equal-perps states the theorem as its card does');
+  assert.ok(g['limit-line'].learn.includes('Equal Perpendiculars Theorem'));
+  // "square" is never used to mean "at a right angle"
+  assert.doesNotMatch(all, /\bsquare (to|at)\b|meets? (ℓ |their lines )?square\b/);
   // ∡ is not used in a caption before it is defined
   const first = ids.findIndex((id) => g[id].learn && g[id].learn.includes('∡'));
   assert.equal(ids[first], 'exterior-b');
@@ -296,7 +303,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   const t = await screen(page);
   assert.match(t, /Shortest Segment Theorem: the perpendicular segment from a point to a line is the shortest segment joining them/);
   assert.match(t, /Distance from a point to a line/);
-  assert.match(t, /Equal Perpendiculars Theorem/);
+  assert.match(t, /Equal Perpendiculars Theorem: if two lines are parallel, every perpendicular segment joining one line to the other has the same length/);
   assert.match(t, /Distance between two parallel lines/);
   assert.deepEqual(errors, []);
   await ctx.close();

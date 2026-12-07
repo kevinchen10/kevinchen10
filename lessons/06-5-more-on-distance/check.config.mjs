@@ -8,7 +8,7 @@ const FIGURE = {
   ship: COAST, 'ship-s': COAST, 'how-far': COAST, 'shortest-idea': COAST, 'shortest-shore': COAST, 'straight-shore': SHORE, 'shortest-guess': SHORE, 'slide-explore': SHORE,
   'name-perp': SHORE, 'triangle-sab': SHORE, 'exterior-name': SHORE, 'remote-b': SHORE, 'exterior-b': SHORE, 'longer-side': SHORE,
   shortest: SHORE, 'shortest-thm': SHORE, 'proof-table': TRI, 'definition-point': SHORE, confess: ISLAND, 'cor-figure': COR, 'which-segment': COR, 'cor-others': COR,
-  'two-lines': PAR, 'slide-gap': PAR, 'why-gap': PAR, 'ab-cd-parallel': PAR, 'alt-pairs': PAR, asa: PAR, 'equal-sides': PAR, 'equal-perps': PAR, 'definition-lines': PAR,
+  'two-lines': PAR, 'slide-gap': PAR, 'why-gap': PAR, 'ab-cd-parallel': PAR, 'alt-pairs': PAR, 'alt-lines': PAR, asa: PAR, 'equal-sides': PAR, 'equal-perps': PAR, 'definition-lines': PAR,
   'mn-setup': MN, 'mn-relation': MN, 'your-turn': MN, resolve: COAST, 'limit-line': COAST, teaser: MARK,
 };
 

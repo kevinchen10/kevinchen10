@@ -46,9 +46,10 @@
   // ℓ is y = 0; A is the foot of the perpendicular from S; B slides along ℓ (start (4, 0)): SA = 3, SB = 4.39, ∡B = 43.2
   F.A = [0.8, 0];
   F.B0 = [4, 0];
-  F.shoreBox = (narrow) => (narrow ? [-2.9, -1.3, 4.5, 4.1] : [-7, -1.3, 7, 4.1]);
+  // on a phone ℓ's arrowheads stand well past B on the right and the guess dot's start on the left
+  F.shoreBox = (narrow) => (narrow ? [-3, -1.3, 5.2, 4.1] : [-7, -1.3, 7, 4.1]);
   // where the gray guess dot and the slider can go along ℓ (x range), and where the guess dot starts
-  F.track = (narrow) => (narrow ? [-2.5, 4.2] : [-6, 6]);
+  F.track = (narrow) => (narrow ? [-2.3, 4.8] : [-6, 6]);
   F.guessStart = (narrow) => (narrow ? -2 : -3);
   // the triangle and its proof, framed beside the table: S, A, B with room for the names
   F.triBox = [-0.6, -0.9, 5, 3.7];
