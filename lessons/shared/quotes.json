@@ -196,8 +196,8 @@
     "who": "Farkas Bolyai (1775–1856)",
     "source": "Letter to his son János, 4 April 1820, on his failed attempts to prove the parallel postulate (Benkő, Bolyai-levelek, 1975; translations vary)",
     "attributed": false,
-    "ask": "Farkas spent years trying to prove that exactly one parallel passes through P. What would a proof have had to show?",
-    "answer": "That no second parallel and no zero-parallel case can happen, using only the other rules. It cannot be done, which is why it is a postulate."
+    "ask": "Farkas Bolyai spent years on one problem about parallel lines and warned his son to keep away from it. What do you think “that bottomless night” was?",
+    "answer": "Years of work on one problem that never ended in an answer. This lesson shows the problem, and why it could not be solved the way he tried."
   },
   "06-4-some-consequences-of-the-parallel-postulate": {
     "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of the straight line.",
