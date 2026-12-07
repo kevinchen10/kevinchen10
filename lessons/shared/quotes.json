@@ -208,12 +208,12 @@
     "answer": "Build a triangle you can measure that is congruent to the one with the unreachable side. Corresponding parts of congruent triangles are equal, so the measured side equals the distance you want."
   },
   "04-5-the-isosceles-triangle-theorem": {
-    "text": "…the angles at the base of any isosceles triangle are equal, though in somewhat archaic fashion he called the equal angles similar.",
-    "who": "Proclus (412–485), on Thales (c. 624–546 BC)",
-    "source": "Commentary on the First Book of Euclid's Elements, on I.5, c. 450 (trans. Morrow, 1970)",
-    "attributed": true,
-    "ask": "Thales said the base angles are “similar”, we say “equal”. Alice's mirror image of an isosceles triangle looks the same as the triangle. How does that show they are equal?",
-    "answer": "Flipping an isosceles triangle changes nothing, so the two base angles swap places and fit exactly on each other. Angles that fit exactly on each other are equal."
+    "text": "First, there's the room you can see through the glass—that's just the same as our drawing-room, only the things go the other way.",
+    "who": "Lewis Carroll (1832–1898)",
+    "source": "Through the Looking-Glass, and What Alice Found There, 1871, chapter 1",
+    "attributed": false,
+    "ask": "Alice says the room behind the glass is just like hers, “only the things go the other way.” What does she mean?",
+    "answer": "A mirror swaps left and right: writing reads backward, and a right hand looks like a left one. The lesson asks which shapes look no different after that swap."
   },
   "04-6-the-sss-congruence-theorem": {
     "text": "A closed spatial figure allows no changes, as long as it is not ripped apart.",

@@ -1,4 +1,4 @@
-// "The Isosceles Triangle Theorem": the opening quote, then 36 beats, written for someone meeting the topic for the first
+// "The Isosceles Triangle Theorem": the opening quote, then 38 beats, written for someone meeting the topic for the first
 // time: every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (glass) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -311,7 +311,7 @@
     nothing: 'The image fits the triangle, with its ∠F where ∠D was. Corners that fit on each other are equal: ∡D = ∡F.',
   };
   beat('ask-angles', {
-    learn: 'So the image fits △DEF, with the letters reversed. What must be true of △DEF\'s angles? Tap one of the three boxes below, then ›.',
+    learn: 'A copy of △DEF fits its image, letters reversed. What must be true of △DEF\'s angles? Tap one of the three boxes below, then ›.',
     teach: 'Tap one of the three boxes, then ›',
     ask: 'If △DEF fits its own reversed image, what must be true about its angles?',
     answer: '∡D = ∡F: in the image, ∠F sits where ∠D was, and corners that fit on each other are equal.',
@@ -347,6 +347,7 @@
     const o = { stroke: K.text, width: 1.6 * ui, z: 14, cap: 'round' };
     return [new PathMob([a, b], Object.assign({ dash: `${5 * ui} ${4 * ui}` }, o)), new PathMob([wing(30), b, wing(-30)], o)];
   }
+  const RECALL_SPEC = { x0: FIG.ISO.D[0] - 0.5, x1: FIG.ISO.F[0] + 0.5, y0: FIG.ISO.D[1], y1: FIG.ISO.E[1], lp: 16, rp: 16, tp: 34, bp: 50 };
   beat('opposite-recall', {
     learn: 'Recall: a side is *opposite* the angle whose corner it misses. ∠F is opposite $\\overline{DE}$ and ∠D is opposite $\\overline{EF}$: the equal sides.',
     teach: 'Look across from each gold side',
@@ -354,7 +355,8 @@
     answer: '∠F is opposite DE (DE misses F), and ∠D is opposite EF. So the two equal angles face the two equal sides.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, GLASS_SPEC(), { runTime: 0.8 })]));
+    // on a phone the camera comes in on △DEF alone, so its arrows and arcs are big enough to read (the claim widens it again)
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, ctx.narrow ? RECALL_SPEC : GLASS_SPEC(), { runTime: 0.8 })]));
     S.opts = null;
     const P = FIG.ISO;
     S.arrows = [across(ctx, P.F, P.D, P.E), across(ctx, P.D, P.E, P.F)];
@@ -407,7 +409,7 @@
     await ctx.play(LaggedStart(S.panel.mobs.slice(0, 2).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
   });
 
-  const nameUnder = (ctx, s, x) => new Label(s, { at: [x, PR.D[1]], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
+  const nameUnder = (ctx, s, x, y = PR.D[1]) => new Label(s, { at: [x, y], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
   beat('two-names', {
     learn: 'Now borrow the mirror\'s trick. Draw △DEF\'s mirror image beside it and read its letters backward, as △FED. Then compare the two.',
     teach: 'Compare △DEF with its image △FED',
@@ -437,7 +439,7 @@
   });
 
   beat('pairs-equal', {
-    learn: 'Each pair is equal. ED = EF is given. ∠E is one angle, so it equals itself. And EF = ED is just the given, read backward.',
+    learn: 'Each pair is equal. ED = EF is given. The image\'s ∠E is just △DEF\'s ∠E seen in the glass, so ∡E = ∡E. EF = ED is the given, backward.',
     teach: 'Read why each pair is equal',
     ask: 'Why is each of the three pairs equal?',
     answer: 'ED = EF is given; ∡E = ∡E because anything equals itself (the reflexive property); EF = ED is the given read backward (the symmetric property).',
@@ -549,7 +551,7 @@
     learn: 'A theorem that follows easily from another theorem is called a *corollary*. Here comes one, about equilateral triangles.',
     teach: 'Read what a corollary is',
     ask: 'What is a corollary?',
-    answer: 'A theorem that can be easily proved as a consequence of another theorem.',
+    answer: 'A theorem that follows easily from another theorem.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow;
@@ -647,7 +649,7 @@
   // ================================================================== the converse
   const CONV = 'If two angles of a triangle are equal, the sides opposite them are equal.';
   beat('converse', {
-    learn: 'Its *converse* swaps the two parts: if two angles of a triangle are equal, the sides opposite them are equal.',
+    learn: 'The theorem\'s *converse* swaps its two parts: if two angles of a triangle are equal, the sides opposite them are equal.',
     teach: 'Watch the theorem\'s two parts swap',
     ask: 'What is the converse of the Isosceles Triangle Theorem?',
     answer: 'If two angles of a triangle are equal, the sides opposite them are equal. (The hypothesis and the conclusion trade places.)',
@@ -673,7 +675,7 @@
       const s = Math.sin(Math.PI * t) * sx;
       a.at = [cx + s, y1 + (y2 - y1) * t]; b.at = [cx - s, y2 + (y1 - y2) * t];
     }));
-    const head2 = T('Its converse', [cx, y0], { size: n ? 16 : 18, color: K.truth });
+    const head2 = T('The converse', [cx, y0], { size: n ? 16 : 18, color: K.truth });
     const a2 = T('the sides opposite them are equal.', [cx, y2], { size, color: K.gold });
     const b2 = T('If two angles of a triangle are equal,', [cx, y1], { size, color: K.teal });
     await ctx.play(AnimGroup([FadeOut([head, a, b], { runTime: 0.5 }), Succession([E.Wait(0.3), AnimGroup([Write(head2, { runTime: 0.6 }), Write(b2, { runTime: 1 }), Write(a2, { runTime: 1 })])])]));
@@ -681,28 +683,69 @@
     S.conv = [head2, b2, a2];
   });
 
+  // The converse's proof: △DEF and its image △FED again, with a panel of reasons as in the first proof. On a phone the image
+  // goes under △DEF (side by side each triangle would be too small to read its arcs and ticks).
+  const FED_LOW = FIG.shift(FIG.mirrorAll(PR), [0, -8]);
+  const fedAt = (ctx) => (ctx.narrow ? { F: FED_LOW.F, E: FED_LOW.E, D: FED_LOW.D } : FIG.FED);
+  const CONV_SPEC = (ctx, ins) => (ctx.narrow
+    ? { x0: PR.D[0], x1: PR.F[0], y0: FED_LOW.D[1], y1: PR.E[1], lp: 34, rp: 34, tp: 34, bp: 66, ins }
+    : PROOF_SPEC(true, ins));
+  const CPANEL = () => [
+    { tex: GIVEN(`\\text{In }\\triangle DEF,\\ ${tc(K.teal, '\\measuredangle D = \\measuredangle F')}.`) },
+    { tex: PROVE(`${tc(K.gold, 'ED = EF')}.`) },
+    { gap: 12 },
+    { tex: `${tc(K.teal, '\\measuredangle D = \\measuredangle F')}\\quad${tc(K.muted, '\\text{given}')}` },
+    { tex: `${tc(K.pink, 'DF = FD')}\\quad${tc(K.muted, '\\text{the same side}')}` },
+    { tex: `${tc(K.teal, '\\measuredangle F = \\measuredangle D')}\\quad${tc(K.muted, '\\text{the given, backward}')}` },
+    { tex: `\\triangle DEF \\cong \\triangle FED\\quad${tc(K.muted, '\\text{A.S.A.}')}` },
+    { tex: `${tc(K.gold, 'ED = EF')}\\quad${tc(K.muted, '\\text{corresponding sides}')}` },
+  ];
   beat('converse-why', {
-    learn: 'Converses aren\'t always true, but this one is. ∡D = ∡F, DF = FD and ∡F = ∡D give △DEF ≅ △FED by A.S.A., so ED = EF.',
-    teach: 'Watch A.S.A. match △DEF with △FED',
-    ask: 'Why is the converse true?',
-    answer: 'Match △DEF with △FED again: ∡D = ∡F (given), DF = FD (the same side), ∡F = ∡D (the given, backward). A.S.A. gives △DEF ≅ △FED, so ED = EF as corresponding sides.',
+    learn: 'Converses aren\'t always true, but this one is. Given ∡D = ∡F in △DEF, prove ED = EF: match △DEF with its image △FED again.',
+    teach: 'Read the given and the prove',
+    ask: 'What are we given, and what must we prove?',
+    answer: 'Given: in △DEF, ∡D = ∡F. Prove: ED = EF. As before, △DEF is matched with its mirror image, named △FED.',
   }, async (ctx) => {
     await wipe(ctx);
     S.conv = null;
     ctx.say();
-    const b = topBlock(ctx, [{ tex: `${GIVEN(tc(K.teal, '\\measuredangle D = \\measuredangle F'))}\\qquad${PROVE(tc(K.gold, 'ED = EF'))}`, size: ctx.narrow ? 15 : 19 }]);
-    S.cgiven = b.mobs;
-    camNow(ctx, PROOF_SPEC(true, topIns(ctx, b.h)));
-    const f = (S.def = tri(ctx, PR)), g = (S.fed = tri(ctx, FIG.FED, IMG));
+    S.cpanel = panel(ctx, CPANEL());
+    camNow(ctx, CONV_SPEC(ctx, S.cpanel.ins));
+    const f = (S.def = tri(ctx, PR)), g = (S.fed = tri(ctx, fedAt(ctx), IMG));
     underF(ctx, f); underF(ctx, g);
-    await ctx.play(AnimGroup([f.show({ runTime: 1 }), g.show({ runTime: 1 }), Write(S.cgiven[0], { runTime: 1 })]));
-    await ctx.play(AnimGroup([f.mark('D', { n: 1, color: K.teal, recolor: false }), g.mark('F', { n: 1, color: K.teal, recolor: false })]));
-    await ctx.play(AnimGroup([f.mark('DF', { n: 2, color: K.pink }), g.mark('FD', { n: 2, color: K.pink })]));
-    await ctx.play(AnimGroup([f.mark('F', { n: 1, color: K.teal, recolor: false }), g.mark('D', { n: 1, color: K.teal, recolor: false })]));
-    S.stamp = new Label('\\text{A.S.A.}', { at: [FIG.SHIFT / 2, ctx.narrow ? 2.2 : 0.5], size: ctx.narrow ? 17 : 22, color: K.text, z: 26 });
-    await ctx.play(Write(S.stamp, { runTime: 0.6 }));
-    await ctx.play(Indicate(S.stamp, { scale: 1.3 }));
-    await ctx.play(AnimGroup([f.mark('ED', { n: 1, color: K.gold }), f.mark('EF', { n: 1, color: K.gold }), g.mark('ED', { n: 1, color: K.gold }), g.mark('EF', { n: 1, color: K.gold })]));
+    await ctx.play(f.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([f.mark('D', { n: 1, color: K.teal, recolor: false }), f.mark('F', { n: 1, color: K.teal, recolor: false })]));
+    await ctx.play(LaggedStart(S.cpanel.mobs.slice(0, 2).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
+    await ctx.play(g.show({ runTime: 1 }));
+    const gb = fedAt(ctx).D[1];
+    S.names = [nameUnder(ctx, '\\triangle DEF', 0), nameUnder(ctx, '\\triangle FED', ctx.narrow ? 0 : FIG.SHIFT, gb)];
+    await ctx.play(LaggedStart(S.names.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.7 }));
+  });
+
+  beat('converse-pairs', {
+    learn: 'Match the letters in order. ∡D = ∡F is given, DF = FD is the same side, and ∡F = ∡D is the given, backward.',
+    teach: 'Watch each pair light up with its reason',
+    ask: 'Matching △DEF with △FED letter by letter, which pairs are equal, and why?',
+    answer: '∡D = ∡F (given); DF = FD (the same side, read both ways); ∡F = ∡D (the given, read backward).',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.def, g = S.fed, m = S.cpanel.mobs;
+    await ctx.play(AnimGroup([Write(m[3], { runTime: 0.7 }), f.glow('D'), g.mark('F', { n: 1, color: K.teal, recolor: false })]));
+    await ctx.play(AnimGroup([Write(m[4], { runTime: 0.7 }), f.mark('DF', { n: 2, color: K.pink }), g.mark('FD', { n: 2, color: K.pink })]));
+    await ctx.play(AnimGroup([Write(m[5], { runTime: 0.7 }), f.glow('F'), g.mark('D', { n: 1, color: K.teal, recolor: false })]));
+  });
+
+  beat('converse-asa', {
+    learn: 'Angle, side, angle: A.S.A. gives △DEF ≅ △FED. And ED goes with EF, so ED = EF, as corresponding sides.',
+    teach: 'Watch A.S.A. match △DEF with △FED',
+    ask: 'Why is the converse true?',
+    answer: 'A.S.A. gives △DEF ≅ △FED (∡D = ∡F, DF = FD, ∡F = ∡D). Side ED of △DEF corresponds to side EF of △FED, so ED = EF.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.def, g = S.fed, m = S.cpanel.mobs;
+    await ctx.play(AnimGroup([Write(m[6], { runTime: 0.8 }), Indicate(live(f.mobs, g.mobs), { scale: 1.04 })]));
+    await ctx.play(AnimGroup([f.glow('ED'), g.glow('EF')]));
+    await ctx.play(AnimGroup([Write(m[7], { runTime: 0.8 }), f.mark('ED', { n: 1, color: K.gold }), f.mark('EF', { n: 1, color: K.gold }), g.mark('ED', { n: 1, color: K.gold }), g.mark('EF', { n: 1, color: K.gold })]));
   });
 
   const LH = FIG.LAH;
@@ -715,7 +758,7 @@
     answer: 'Its angles at A and H are equal: ∡A = ∡H.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.cgiven = S.def = S.fed = S.stamp = null;
+    S.cpanel = S.def = S.fed = S.names = null;
     ctx.say();
     const b = topBlock(ctx, CONV_BLOCK(ctx));
     S.convTop = b.mobs; S.convH = b.h;
@@ -743,9 +786,8 @@
     const g = await ctx.ask(w, { default: ['LA', 'LH'] });
     ctx.say(g.includes('AH') ? SAY_LAH.ah : SAY_LAH.right, 'LH = LA: opposite ∠A and ∠H');
     await ctx.play(w.reveal(['LA', 'LH']));
-    await ctx.wait(0.8);
-    w.clear(); S.pick = null;
-    await ctx.play(LaggedStart([f.mark('HL', { n: 1, color: K.gold }), f.mark('LA', { n: 1, color: K.gold })], { lagRatio: 0.5 }));
+    // the gold ticks join the picks: the yellow guess and the blue answer stay on screen until the next step
+    await ctx.play(LaggedStart([f.mark('HL', { n: 1, color: K.gold, recolor: false }), f.mark('LA', { n: 1, color: K.gold, recolor: false })], { lagRatio: 0.5 }));
   });
 
   beat('corollary2', {
@@ -755,6 +797,8 @@
     answer: 'If a triangle is equiangular, it is also equilateral: each pair of equal angles makes the sides opposite them equal, by the Isosceles Triangle Converse.',
   }, async (ctx) => {
     await wipe(ctx);
+    // the picks of the last step fade with everything else; then the pick lets go of △LAH
+    if (S.pick) { S.pick.clear(); S.pick = null; }
     S.convTop = S.lah = null;
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow, width = Math.min(stageW(ctx), 620 * ui), hs = n ? 15 : 17, ts = n ? 16 : 20;
@@ -776,8 +820,8 @@
   // room at the sides for the side lengths (less on a phone, where the triangle needs every pixel for its angle readouts)
   const SCAL_SPEC = (ins, n) => ({ x0: SC.A[0], x1: SC.B[0], y0: SC.A[1], y1: SC.C[1], lp: n ? 36 : 60, rp: n ? 36 : 60, tp: 34, bp: 40, ins });
   const SAY_SCAL = {
-    no: 'Right: two equal angles would make the sides opposite them equal, by the converse. A scalene triangle has no equal sides.',
-    yes: 'If two angles were equal, the converse would make two sides equal, and then the triangle wouldn\'t be scalene.',
+    no: 'Right: by the Isosceles Triangle Converse, two equal angles would need equal sides opposite them. A scalene triangle has none.',
+    yes: 'If two angles were equal, the Isosceles Triangle Converse would make two sides equal, so it wouldn\'t be scalene.',
   };
   beat('scalene-guess', {
     learn: 'This triangle is scalene: its sides are 3.5, 4.2 and 3.2 long. Can two of its angles be equal? Tap Yes or No below, then the › arrow.',
@@ -807,7 +851,7 @@
   const PL = FIG.PLM;
   const PLM_SPEC = (ins, extra) => Object.assign({ x0: PL.L[0], x1: PL.M[0], y0: PL.L[1], y1: PL.P[1], lp: 40, rp: 40, tp: 34, bp: 44, ins }, extra);
   beat('plm-fig', {
-    learn: '△PLM is equilateral (gold ticks). U is a point between L and M, joined to P by the dashed segment. U looks like it\'s in the middle.',
+    learn: '△PLM is equilateral (gold ticks). U is a point between L and M, joined to P by the dashed segment.',
     teach: 'Look at △PLM and point U',
     ask: 'What do we know about △PLM and U, and what only looks true?',
     answer: 'We know △PLM is equilateral and U lies between L and M. That U is the midpoint only looks true: nothing says so.',
@@ -842,10 +886,10 @@
   const SAY_SORT = {
     right: 'All six right. The facts about △PLM itself must hold; the three about U depend on where U happens to sit.',
     u: 'LU = UM and the other facts about U look true, but nothing says U is the midpoint. U could sit anywhere between L and M.',
-    plm: '△PLM is equilateral, so it\'s isosceles, its sides are equal, and by the corollary its angles are too. Those can\'t fail.',
+    plm: '△PLM is equilateral, so it\'s isosceles, its sides are equal, and its angles are too, since equilateral triangles are equiangular.',
   };
   beat('plm-sort', {
-    learn: 'Must each statement be true, or only may it be true? Drag each card into one of the two boxes below (or tap a box), then the › arrow.',
+    learn: 'Is each statement sure to be true, or only maybe true? Drag each card into one of the two boxes below, then the › arrow.',
     teach: 'Drag each card into a box, then ›',
     ask: 'Which of the six statements must be true, and which only may be true?',
     answer: 'Must: △PLM is isosceles, LM = PM, ∡LPM = ∡M. Only may: LU = UM, ∡PUL = ∡PUM, △PUL ≅ △PUM (they hold only if U is the midpoint).',
@@ -853,7 +897,18 @@
     ctx.say();
     // on a phone the first card's tag is plain text, so it can wrap inside its narrow box (a KaTeX \\text{} can't)
     const cards = CARDS.map((c) => Object.assign({}, c, ctx.narrow && c.id === 'iso' ? { tag: '△PLM is isosceles' } : {}));
-    const w = (S.sorter = W.sorter(ctx.scene, cards, [{ id: 'must', text: 'Must be true' }, { id: 'may', text: 'Only may be true' }], { size: ctx.narrow ? 14 : 16, counter: true }));
+    // On a wide stage the boxes are built as if the stage began further right (the sorter centers itself in the stage the
+    // scene's insets leave), so they keep their full width and a column on the left stays free for the triangle.
+    const b0 = ctx.scene.baseInsets;
+    if (!ctx.narrow) {
+      const ui = ctx.uiScale, aw = ctx.size.w - b0.left - b0.right - 24;
+      const reserve = Math.max(0, Math.min(aw - (2 * 260 + 10 + 8) * ui, 0.36 * ctx.size.w));
+      ctx.scene.baseInsets = Object.assign({}, b0, { left: b0.left + reserve });
+    }
+    let w;
+    try {
+      w = S.sorter = W.sorter(ctx.scene, cards, [{ id: 'must', text: 'Must be true' }, { id: 'may', text: 'Only may be true' }], { size: ctx.narrow ? 14 : 16, counter: true });
+    } finally { ctx.scene.baseInsets = b0; }
     // the triangle goes above the boxes, or (on a wide stage, when that is bigger) into the free column left of them
     const bin = ctx.scene.mobs.find((m) => m.attrs && m.attrs['data-bin'] === 'must');
     const binX0 = bin ? Math.min(...bin.pts.map((p) => p[0])) : null;
@@ -872,7 +927,7 @@
   });
 
   beat('plm-why', {
-    learn: 'Slide U and watch: LU = UM and the other facts about U break, while the facts about △PLM itself stay true.',
+    learn: 'Watch U slide along LM: LU = UM and the other facts about U break, while the facts about △PLM itself stay true.',
     teach: 'Watch U slide along LM',
     ask: 'Why can\'t we say LU = UM?',
     answer: 'Nothing given puts U at the midpoint; slid along LM, U makes LU and UM (and ∡PUL and ∡PUM) unequal, while △PLM stays equilateral.',
@@ -991,7 +1046,7 @@
 
   const WHY_YES = 'The theorem gives only ∡P = ∡A, the angles opposite the equal sides. ∠1 and ∠2 are at R: as R slides, they change.';
   beat('your-turn-why', {
-    learn: 'The theorem gives ∡P = ∡A (teal). But ∠1 and ∠2 depend on where R sits: slide R and they change, equal at only one spot.',
+    learn: 'The theorem gives ∡P = ∡A (teal). But ∠1 and ∠2 depend on where R sits: as R slides they change, equal at only one spot.',
     teach: 'Watch ∠1 and ∠2 as R slides',
     ask: 'Why can\'t the theorem tell us ∡1 = ∡2?',
     answer: 'It speaks only of ∠P and ∠A, opposite the equal sides. ∠1 and ∠2 change as R moves along PA: here they are about 96.5° and 83.5°, equal only when R is at one spot.',
@@ -1024,8 +1079,8 @@
   });
 
   beat('fix', {
-    learn: 'Add one fact and the friend is right: if ∡PER = ∡AER, then S.A.S. gives △PER ≅ △AER, and ∡1 = ∡2 as corresponding angles.',
-    teach: 'Watch one more fact fix the claim',
+    learn: 'Add ∡PER = ∡AER and ∡1 = ∡2 does follow, by S.A.S. (PE = AE, ∡PER = ∡AER, ER = ER) and corresponding angles.',
+    teach: 'Watch one more fact make ∡1 = ∡2 true',
     ask: 'What extra fact would make ∡1 = ∡2 true, and why?',
     answer: '∡PER = ∡AER: then PE = AE, ∡PER = ∡AER and ER = ER give △PER ≅ △AER by S.A.S., and ∠1 and ∠2 are corresponding angles, so they are equal.',
   }, async (ctx) => {
@@ -1034,7 +1089,7 @@
     const lines = [
       { tex: `\\text{Add: }${tc(K.pink, '\\measuredangle PER = \\measuredangle AER')}`, size: ctx.narrow ? 15 : 18 },
       { tex: '\\triangle PER \\cong \\triangle AER\\ \\ (\\text{S.A.S.})', size: ctx.narrow ? 15 : 18 },
-      { tex: '\\measuredangle 1 = \\measuredangle 2', size: ctx.narrow ? 15 : 18 },
+      { tex: '\\measuredangle 1 = \\measuredangle 2\\ \\ (\\text{corresponding angles})', size: ctx.narrow ? 15 : 18 },
     ];
     const b = topBlock(ctx, lines, { y: S.liveH + 8 * ui });
     S.fixTop = b.mobs;

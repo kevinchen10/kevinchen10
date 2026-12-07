@@ -17,7 +17,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 37;
+const BEATS = 39;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -174,6 +174,9 @@ test('every guess: each pick gets its own caption; the right ones begin with Yes
     assert.equal(await nextLocked(page), false);
     await finishGuess(page);
     assert.match(await text(page, '#caption'), re);
+    // the yellow picks stay on screen beside the blue answer to the end of the step
+    const on = await page.$$eval('[data-part][aria-pressed="true"]', (els) => els.map((e) => e.dataset.part).sort());
+    assert.deepEqual(on, [...ps].sort(), 'the picks are still shown after the reveal');
   }
   // △PLM: a card about U in "must", or a card about △PLM in "may", each has its own reason
   for (const [plan, re] of [[SORT_RIGHT, /^All six right/], [SORT_U, /^LU = UM and the other facts about U look true/], [SORT_P, /^△PLM is equilateral, so it's isosceles/]]) {
@@ -206,8 +209,11 @@ test('the lesson\'s own numbers: FED, the five-row proofs, the scalene triangle,
   assert.match((await shown(page)).replace(/\s+/g, ' '), /Isosceles Triangle Theorem If two sides of a triangle are equal, the angles opposite them are equal\./);
   await goTo(page, await idx(page, 'lah-fig')); await settle(page); await page.waitForTimeout(300);
   assert.match((await shown(page)).replace(/\s+/g, ' '), /Isosceles Triangle Converse If two angles of a triangle are equal, the sides opposite them are equal\./);
-  await goTo(page, await idx(page, 'converse-why')); await settle(page); await page.waitForTimeout(300);
-  assert.ok((await flat(page)).includes('A.S.A.'));
+  await goTo(page, await idx(page, 'converse-asa')); await settle(page); await page.waitForTimeout(300);
+  t = (await shown(page)).replace(/\s+/g, ' ');
+  for (const s of ['given', 'the same side', 'the given, backward', 'A.S.A.', 'corresponding sides']) assert.ok(t.includes(s), `converse-asa shows ${s}`);
+  t = t.replace(/\s+/g, '');
+  for (const s of ['∡D=∡F', 'DF=FD', '∡F=∡D', '△DEF≅△FED', 'ED=EF', '△DEF', '△FED']) assert.ok(t.includes(s), `converse-asa shows ${s}`);
   await goTo(page, await idx(page, 'scalene-guess')); await settle(page); await page.waitForTimeout(300);
   t = await flat(page);
   for (const s of ['3.5', '4.2', '3.2']) assert.ok(t.includes(s), `scalene shows ${s}`);
@@ -219,7 +225,7 @@ test('the lesson\'s own numbers: FED, the five-row proofs, the scalene triangle,
   for (const s of ['∡1=96.5°', '∡2=83.5°']) assert.ok(t.includes(s), `your-turn-why ends on ${s}`);
   await goTo(page, await idx(page, 'fix')); await settle(page); await page.waitForTimeout(300);
   t = await flat(page);
-  for (const s of ['∡PER=∡AER', '△PER≅△AER(S.A.S.)', '∡1=∡2', '∡1=90.0°', '∡2=90.0°']) assert.ok(t.includes(s), `fix shows ${s}`);
+  for (const s of ['∡PER=∡AER', '△PER≅△AER(S.A.S.)', '∡1=∡2(correspondingangles)', '∡1=90.0°', '∡2=90.0°']) assert.ok(t.includes(s), `fix shows ${s}`);
   await ctx.close();
 });
 
@@ -258,7 +264,7 @@ test('first-timer order, one confession that takes back the second triangle, the
   before('glass', 'scalene-mirror'); before('scalene-mirror', 'iso-mirror'); before('iso-mirror', 'fed'); before('fed', 'ask-angles');
   before('opposite-recall', 'claim'); before('claim', 'given-prove'); before('two-names', 'pairs'); before('pairs', 'pairs-equal'); before('pairs-equal', 'pairs-guess');
   before('pairs-guess', 'proof'); before('proof-end', 'confess'); before('confess', 'name'); before('corollary-word', 'equi-guess'); before('equi-why', 'corollary1');
-  before('converse', 'converse-why'); before('converse-why', 'lah-fig'); before('lah-fig', 'lah-guess'); before('lah-guess', 'corollary2'); before('corollary2', 'scalene-guess');
+  before('converse', 'converse-why'); before('converse-why', 'converse-pairs'); before('converse-pairs', 'converse-asa'); before('converse-asa', 'lah-fig'); before('lah-fig', 'lah-guess'); before('lah-guess', 'corollary2'); before('corollary2', 'scalene-guess');
   before('plm-fig', 'plm-sort'); before('plm-sort', 'plm-why'); before('pea-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'fix');
   before('fix', 'resolve'); before('resolve', 'takeaway');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
