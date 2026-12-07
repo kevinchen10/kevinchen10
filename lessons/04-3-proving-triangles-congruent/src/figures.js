@@ -59,8 +59,22 @@
     nearDrop: [[-1.6, -1.0], [-1.9, -2.2], [-1.3, -3.0], [-1.7, -4.2]],
     far: [[1.4, 0.6], [2.4, 0.9], [3.3, 0.5], [4.6, 0.8], [5.8, 0.6], [7, 0.9]],
     farDrop: [[1.4, 0.6], [1.8, -0.6], [1.2, -1.8], [1.6, -3.0], [1.2, -4.2]],
-    riders: [[-5.2, -0.4], [-3.6, -0.75]],
+    // on a narrow stage the walls run deeper, so the picture fills the taller stage
+    nearDeep: [[-1.3, -5.4], [-1.8, -6.6], [-1.4, -7.8]],
+    farDeep: [[1.6, -5.4], [1.1, -6.6], [1.5, -7.8]],
+    deepY: -7.8,
+    riders: [[-5.2, -0.4], [-3.3, -0.73]],
+    s: 0.6, // the riders' size
     screen: { x: 4.6, y: 0.8, w: 2.4, h: 1.4, post: 0.9 },
+    // a phone's stage is tall and narrow: the same scene drawn closer in, so it can be drawn larger
+    narrow: {
+      halfW: 4.4,
+      near: [[-4.4, -0.55], [-3.6, -0.45], [-2.9, -0.65], [-2.2, -0.7], [-1.6, -1.0]],
+      far: [[1.4, 0.6], [2.2, 0.85], [3.0, 0.55], [3.8, 0.75], [4.4, 0.6]],
+      riders: [[-3.7, -0.5], [-2.35, -0.7]],
+      s: 0.5,
+      screen: { x: 3.0, y: 0.6, w: 1.8, h: 1.1, post: 0.8 },
+    },
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = F;

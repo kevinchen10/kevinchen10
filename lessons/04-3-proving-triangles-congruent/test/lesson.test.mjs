@@ -60,7 +60,7 @@ const PAIRS = { 'mark-sides': [['AC', 'AD'], ['AC', 'BC'], ['BD', 'AB']], 'mark-
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 36);
+  assert.equal(beats.length, 37);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -147,7 +147,7 @@ test('marking the given: AC and AD, then ∠CAB and ∠DAB; each wrong pick gets
     ['mark-sides', ['AD', 'AC'], /^Yes: AC = AD, so/], ['mark-sides', ['AC', 'BC'], /the side from A to C and the side from A to D/],
     ['mark-angles', ['DAB', 'CAB'], /^Yes: a bisector cuts ∠CAD into two equal halves/], ['mark-angles', ['C', 'D'], /Those halves, ∠CAB and ∠DAB, are the equal ones/],
     ['third-guess', ['AB'], /^Yes: .*AB = AB\. A shared side always gives a free pair/], ['third-guess', ['BC'], /^BC and BD look equal, but nothing given says so/],
-    ['third-guess', ['C'], /^Those angles look equal, but nothing given says so/],
+    ['third-guess', ['C'], /^∠C and ∠D look equal, but nothing given says so/], ['third-guess', ['ABC'], /^∠ABC and ∠ABD look equal, but nothing given says so/],
   ]) {
     await goTo(page, await idx(page, beatId)); await settle(page);
     assert.equal(await nextLocked(page), true);
@@ -173,7 +173,7 @@ test('the two proofs: five rows ending in the S.A.S. Postulate, six ending in th
   t = (await shown(page)).replace(/\s+/g, ' ');
   for (const s of ['Vertical Angle Theorem', 'Definition of midpoint', 'A.S.A. Postulate']) assert.ok(t.includes(s), `proof 2 shows ${s}`);
   assert.equal(await page.$$eval('[data-row][data-cell="s"]', (e) => e.length), 6);
-  for (const [beatId, right, wrongs] of [['post-guess', 'sas', ['asa', 'neither']], ['post-guess2', 'asa', ['sas']], ['hon-guess', 'sas', ['asa', 'neither']]]) {
+  for (const [beatId, right, wrongs] of [['post-guess', 'sas', ['asa', 'neither']], ['post-guess2', 'asa', ['sas', 'neither']], ['hon-guess', 'sas', ['asa', 'neither']]]) {
     const seen = new Set();
     for (const o of [right, ...wrongs]) {
       await goTo(page, await idx(page, beatId)); await settle(page);
@@ -215,9 +215,9 @@ test('your turn: 9 gets its own explanation and a cross, then the next step puts
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^9 is x, not the side\. Put it back: CI = 2·9 \+ 3 = 21/);
+  assert.match(await text(page, '#caption'), /^Put x = 9 back: CI = 2·9 \+ 3 = 21, and MS = 30 − 9 = 21/);
   await ctx.close();
-  for (const [o, re] of [['n21', /^Yes: C ↔ M and I ↔ S, so CI = MS/], ['n30', /^30 appears in 30 − x, but x isn't 0/]]) {
+  for (const [o, re] of [['n21', /^Yes: C ↔ M and I ↔ S, so CI = MS/], ['n30', /^30 appears in 30 − x, but x isn't 0\. C ↔ M and I ↔ S, so CI = MS/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${o}"]`).click();
@@ -254,9 +254,15 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('names', 'name-guess'); before('ex1-fig', 'mark-sides'); before('given-prove', 'mark-sides'); before('bisect-meaning', 'mark-angles');
   before('two-not-enough', 'third-guess'); before('reflexive', 'post-guess'); before('post-guess', 'proof1'); before('ex2-angles', 'given2');
+  before('reflexive', 'takeaway'); before('marks2', 'vertical'); before('vertical', 'post-guess2');
   before('hon-given', 'hon-guess'); before('yt-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('meanings', 'french');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
+  // "free pair" is defined where every learner reads it, and vertical angles are called one, before the takeaway relies on it
+  assert.match(g.reflexive.learn, /shared side is a \*free pair\*/);
+  assert.match(g.vertical.learn, /Vertical Angle Theorem\): a free pair/);
+  assert.match(g['hon-why'].learn, /Equal Right Angles Theorem/);
+  assert.doesNotMatch(all, /\bround to\b/);
   assert.equal((all.match(/I have to confess/g) || []).length, 0);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   assert.doesNotMatch(all, /\b(colour|grey|centre|metre|labelled)\b/i);
