@@ -180,8 +180,8 @@
     "who": "Euclid (fl. 300 BC)",
     "source": "Elements, Book I, Common Notion 5 (trans. T. L. Heath, 1908)",
     "attributed": false,
-    "ask": "In the bartender's cartoon, one customer is the whole line-up and another is one customer in it. What does Euclid's rule tell you about a and a + b?",
-    "answer": "a + b is greater than a whenever b is positive. That is the idea behind the inequality properties: adding a positive amount to one side makes it larger."
+    "ask": "How does Euclid’s line apply to numbers?",
+    "answer": "If b > 0, then a + b > a: the whole beats its part. The lesson ends with exactly this rule."
   },
   "05-2-the-exterior-angle-theorem": {
     "text": "In any triangle, if one of the sides be produced, the exterior angle is greater than either of the interior and opposite angles.",
