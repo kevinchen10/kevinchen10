@@ -415,7 +415,7 @@
   // ---- the gallery of five special quadrilaterals: each cell has its own group, so the row can shrink into a strip
   const LAYOUTS = {
     row: { wide: { cells: [[-10, 0], [-5, 0], [0, 0], [5, 0], [10, 0]], k: 1, box: [-12.2, -1.6, 12.2, 3.0] },
-      narrow: { cells: [[-5, 2.4], [0, 2.4], [5, 2.4], [-2.5, -2.4], [2.5, -2.4]], k: 1, box: [-6.9, -3.7, 6.9, 5.3] } },
+      narrow: { cells: [[-2.5, 4.2], [2.5, 4.2], [-2.5, 0], [2.5, 0], [0, -4.2]], k: 1, box: [-4.5, -5.4, 4.5, 5.6] } },
     strip: { wide: { cells: [[-6, 5.3], [-3, 5.3], [0, 5.3], [3, 5.3], [6, 5.3]], k: 0.42 },
       narrow: { cells: [[-4, 7.0], [0, 7.0], [4, 7.0], [-2, 5.3], [2, 5.3]], k: 0.36 } },
     small: { wide: { cells: [[-8, -5.9], [-4, -5.9], [0, -5.9], [4, -5.9], [8, -5.9]], k: 0.55 },
@@ -454,13 +454,13 @@
   }
   const rowSpec = (ctx) => spec(layoutOf(ctx, 'row').box, { botPx: 34, maxS: 70 });
   // on a laptop the shapes shown so far sit centered in the row; the next one takes its place at the right
-  // (on a phone: three in the top row, two below, each row centered)
+  // (on a phone: two to a row, three rows, each row centered, so the shapes stay large enough for their marks)
   function grow(ctx, n) {
     const sh = S.gal.shapes;
     const pos = (i) => {
       if (!ctx.narrow) return [(i - (n - 1) / 2) * 5, 0];
-      const top = i < 3, m = top ? Math.min(n, 3) : n - 3, j = top ? i : i - 3;
-      return [(j - (m - 1) / 2) * 5, top ? 2.4 : -2.4];
+      const row = Math.floor(i / 2), m = Math.min(2, n - 2 * row), j = i - 2 * row;
+      return [(j - (m - 1) / 2) * 5, 4.2 - 4.2 * row];
     };
     sh[n - 1].g.c = pos(n - 1);
     const moves = sh.slice(0, n - 1).map((s, i) => [s, pos(i)]).filter(([s, p]) => Math.hypot(s.g.c[0] - p[0], s.g.c[1] - p[1]) > 1e-6);
@@ -541,14 +541,16 @@
   const nameSpec = (ctx, ins) => spec(ctx.narrow ? [-5.3, -2.6, 5.3, 7.6] : [-7.4, -2.6, 7.4, 5.9], { ins, maxS: 70 });
   beat('name-it', {
     learn: 'This one has arrowheads on one pair of sides and ticks on the other pair. Which name fits it? Tap a name in the boxes below.',
-    teach: 'Tap the name that fits the marks.',
+    teach: 'Tap the name box that fits the marks.',
     ask: 'Which special name fits a quadrilateral with one pair of sides marked parallel and the other pair marked equal?',
     answer: 'Trapezoid: only one pair is parallel; the ticks say the other two sides are equal, not parallel, and extended they meet.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, NAME_ITEMS));
     const names = S.gal.shapes.map((s) => s.name);
-    await ctx.play(AnimGroup([S.gal.relayout('strip'), cam(ctx, nameSpec(ctx, { bottom: w.inset().bottom }), { runTime: 1.2 }), Transform(names, { color: K.muted, size: ctx.narrow ? 11 : 12 }, { runTime: 1.2 })]));
+    // in the small strip the marks would swamp the shapes: only the outlines and names stay, as a reminder
+    const galMarks = live(S.gal.shapes.flatMap((s) => s.marks.flatMap((m) => m.mobs || [m])));
+    await ctx.play(AnimGroup([FadeOut(galMarks, { runTime: 0.6 }), S.gal.relayout('strip'), cam(ctx, nameSpec(ctx, { bottom: w.inset().bottom }), { runTime: 1.2 }), Transform(names, { color: K.muted, size: ctx.narrow ? 11 : 12 }, { runTime: 1.2 })]));
     const g = grp(MK_C);
     const P = (S.mk = CH7.poly(ctx.scene, verts(g, WD.MARKED, ['w', 'x', 'y', 'z']), { width: ctx.narrow ? 1.8 : 2 }));
     const marks = [P.par('wx', 1, { color: K.gold }), P.par('zy', 1, { color: K.gold }), P.ticks('wz', 2, { color: K.pink }), P.ticks('xy', 2, { color: K.pink })];
@@ -758,7 +760,7 @@
     { id: 'p5', s: g2(`${mA('1')} + ${mA('2')} = ${angTex('A')}`, `${mA('3')} + ${mA('4')} = ${angTex('C')}`), r: 'Betweenness of Rays Theorem' },
     { id: 'p6', s: TOTAL, r: 'Substitution (steps 4 and 5)' },
   ];
-  const THEOREM = { name: 'Quadrilateral Angle Sum Theorem', text: 'In every quadrilateral, the four angles add up to $360^\\circ$.' };
+  const THEOREM = { name: 'Quadrilateral Angle Sum Theorem', text: 'The sum of the measures of the angles of a quadrilateral is $360^\\circ$.' };
   beat('proof', {
     learn: 'Each step with its reason: that’s a proof. It’s the *Quadrilateral Angle Sum Theorem*: the four angles add up to 360°.',
     teach: 'Quadrilateral Angle Sum Theorem: 360°.',
@@ -915,7 +917,7 @@
     await ctx.play(AnimGroup([...S.rarcs.map((a) => a.hide()), ...S.rsq.map((m) => m.show())]));
   });
 
-  const COROLLARY = { name: 'Rectangle Corollary', text: 'All four angles of a rectangle are right angles.' };
+  const COROLLARY = { name: 'Rectangle Corollary', text: 'Each angle of a rectangle is a right angle.' };
   beat('corollary', {
     learn: 'A result that follows quickly from a theorem is a *corollary*. The Rectangle Corollary: each angle of a rectangle is a right angle.',
     teach: 'Rectangle Corollary: four right angles.',
@@ -994,7 +996,7 @@
   };
   beat('pane-guess', {
     learn: 'Back to the window. In the painting, which name fits the outline of the open pane? Tap a name in the boxes below.',
-    teach: 'Tap the open pane’s name below.',
+    teach: 'Tap the name box for the open pane.',
     ask: 'Which special name fits the outline of the open pane in the painting?',
     answer: 'Trapezoid: its left and right edges are upright and parallel, but its top and bottom slope toward each other, so exactly one pair is parallel.',
   }, async (ctx) => {
@@ -1043,8 +1045,8 @@
     'A quadrilateral has four sides. Consecutive sides meet at a vertex; opposite sides never meet.',
     'Parallelogram: both pairs of opposite sides parallel. Trapezoid: exactly one pair parallel.',
     'Rhombus: all four sides equal. Rectangle: all four angles equal. Square: both.',
-    'Quadrilateral Angle Sum Theorem: the four angles of a quadrilateral add up to 360°.',
-    'Rectangle Corollary: so each angle of a rectangle is a right angle, 90°.',
+    'Quadrilateral Angle Sum Theorem: the sum of the measures of the angles of a quadrilateral is 360°.',
+    'Rectangle Corollary: each angle of a rectangle is a right angle, 90°.',
     'From now on, quadrilaterals are convex (no dent) unless we say otherwise.',
   ];
   beat('takeaway', {

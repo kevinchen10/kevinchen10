@@ -241,7 +241,7 @@ test('rectangles: 360° ÷ 4 = 90°, and the Rectangle Corollary card', async ()
   assert.match(await capS(o.page), /^Rectanglescomelongorshort/);
   assert.ok((await labelsText(o.page)).some((s) => s === '360°÷4=90°'));
   await goTo(o.page, await idx(o.page, 'corollary')); await settle(o.page);
-  assert.match(await o.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')), /Rectangle Corollary All four angles of a rectangle are right angles\./);
+  assert.match(await o.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')), /Rectangle Corollary Each angle of a rectangle is a right angle\./);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
@@ -289,7 +289,7 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['Consecutive sides meet at a vertex; opposite sides never meet.', 'Trapezoid: exactly one pair parallel.', 'Square: both.', 'Quadrilateral Angle Sum Theorem: the four angles of a quadrilateral add up to 360°.', 'Rectangle Corollary', 'convex (no dent)']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  for (const s of ['Consecutive sides meet at a vertex; opposite sides never meet.', 'Trapezoid: exactly one pair parallel.', 'Square: both.', 'Quadrilateral Angle Sum Theorem: the sum of the measures of the angles of a quadrilateral is 360°.', 'Rectangle Corollary', 'convex (no dent)']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
