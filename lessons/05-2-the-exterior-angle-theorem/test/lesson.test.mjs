@@ -48,14 +48,9 @@ async function finishGuess(page) {
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.waitForTimeout(200);
 }
-const TF = [['c1', 't'], ['c2', 'f'], ['c3', 'f'], ['c4', 't']];
-async function sortCards(page, pairs) {
-  for (const [c, b] of pairs) { await page.locator(`[data-card="${c}"]`).first().dragTo(page.locator(`[data-bin="${b}"]`).first()); await page.waitForTimeout(500); }
-}
 // make any guess at all on the current beat
-async function anyGuess(page, id) {
-  if (id === 'true-false') await sortCards(page, TF);
-  else await page.locator('[data-opt]').first().click();
+async function anyGuess(page) {
+  await page.locator('[data-opt]').first().click();
 }
 async function guessOn(vp, id, act, o) {
   o = o || await open(vp, '?mode=learn');
@@ -82,7 +77,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 43);
+  assert.equal(beats.length, 44);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -143,7 +138,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
       const id = await page.evaluate(() => document.body.dataset.beatId);
       assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} before: ${await text(page, '#caption')}`);
       if (m === 'asking') {
-        await anyGuess(page, id);
+        await anyGuess(page);
         await finishGuess(page);
         assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} after: ${await text(page, '#caption')}`);
       }
@@ -154,7 +149,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone', async () => {
-  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'jud-x': ['x22', 'x34', 'x36'], 'your-turn': ['less', 'eq76', 'more'] };
+  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], 'which-move': ['slide', 'fold', 'spin'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'other-guess': ['an', 'cb', 'cn'], 'your-turn': ['less', 'eq76', 'more'] };
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
     for (const [id, ids] of Object.entries(PICKS)) {
@@ -213,35 +208,99 @@ test('flying the object: Continue stays locked until it has been in all three pl
   await ctx.close();
 });
 
+test('reshaping the triangle: the comparisons follow C live, C snaps onto a right angle, Continue opens after all three kinds', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'reshape'));
+  assert.equal(await settle(page), 'exploring');
+  assert.equal(await nextLocked(page), true);
+  // the measures are not on screen (their sum would give a later lesson away): read them from where the white dot at C is
+  const read = async () => {
+    const t = (await labelsText(page)).join('|');
+    const v = await page.evaluate(() => {
+      const e = document.querySelector('[aria-label^="The white dot at C"]'), b = e.getBoundingClientRect(), r = window.scene.svg.getBoundingClientRect();
+      const C = window.scene.cam.toWorld([b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top]);
+      return { C, m: window.EXT.reshape(C) };
+    });
+    return { t, C: v.C, cbd: v.m.cbd, a: v.m.a, c: v.m.c, abc: v.m.abc, kind: (t.match(/(acute|right|obtuse)triangle/) || [])[1], seen: Number((t.match(/kindsseen:(\d)of3/) || [])[1]) };
+  };
+  const screen = (p) => page.evaluate((w) => { const rc = window.scene.svg.getBoundingClientRect(), v = window.scene.cam.toScreen(w); return [v[0] + rc.left, v[1] + rc.top]; }, p);
+  // a jump: one pointer move, so the path cannot pass a right angle on the way
+  const jump = async (from, to) => { const a = await screen(from), b = await screen(to); await page.mouse.move(a[0], a[1]); await page.mouse.down(); await page.mouse.move(b[0], b[1]); await page.mouse.up(); await page.waitForTimeout(300); };
+  let r = await read();
+  assert.deepEqual([Math.round(r.cbd), Math.round(r.a), Math.round(r.c), r.kind], [126, 56, 70, 'acute'], r.t);
+  assert.ok(r.t.includes('∡CBD>∡A') && r.t.includes('∡CBD>∡C'), r.t);
+  assert.ok(!/∡(CBD|A|C)=\d/.test(r.t), `no measure is shown: ${r.t}`);
+  assert.equal(r.seen, 1, r.t);
+  // mid-drag: the button is still held, and the comparisons have already moved with C
+  const [a, b] = [await screen([-0.6, 3.6]), await screen([-2.6, 3.0])];
+  await page.mouse.move(a[0], a[1]); await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6);
+  await page.waitForTimeout(200);
+  r = await read();
+  assert.ok(Math.abs(r.a - 82) <= 1 && Math.abs(r.cbd - 147) <= 1 && r.kind === 'acute', r.t);
+  await page.mouse.up();
+  // straight on to an obtuse angle at A: two kinds seen, Continue still locked, and ∡CBD still beats both
+  await jump([-2.6, 3.0], [-4.6, 2.4]);
+  r = await read();
+  assert.equal(r.kind, 'obtuse', r.t);
+  assert.ok(r.a > 90 && r.cbd > r.a && r.cbd > r.c, r.t);
+  assert.ok(r.t.includes('∡CBD>∡A') && r.t.includes('∡CBD>∡C'), r.t);
+  assert.equal(r.seen, 2, r.t);
+  assert.equal(await nextLocked(page), true, 'two kinds are not enough');
+  // a few pixels off the upright line through A: C snaps onto it, a right angle at A, exactly 90°
+  const off = await page.evaluate(() => 5 * window.scene.uiScale / window.scene.cam.s);
+  await jump([-4.6, 2.4], [-3 - off, 2.4]);
+  r = await read();
+  assert.ok(Math.abs(r.C[0] + 3) < 0.02, `C snapped onto x = -3: ${r.C}`);
+  assert.equal(r.kind, 'right', r.t);
+  assert.ok(Math.abs(r.a - 90) < 0.5, r.t);
+  assert.equal(r.seen, 3, r.t);
+  assert.equal(await nextLocked(page), false);
+  assert.match(await capS(page), /Itneverbreaks/);
+  // near the circle on AB: a right angle at C, held while the pointer stays near it
+  const q = [-0.5 + 2.5 * Math.cos(1.2) + off * 0.8 * Math.cos(1.2), 2.5 * Math.sin(1.2) + off * 0.8 * Math.sin(1.2)];
+  await jump(r.C, q);
+  r = await read();
+  assert.equal(r.kind, 'right', r.t);
+  assert.ok(Math.abs(r.c - 90) < 0.5, r.t);
+  // past B: ∠CBD is acute now, and still the greater
+  await jump(r.C, [3.2, 2]);
+  r = await read();
+  assert.ok(r.cbd < 90 && r.cbd > r.a && r.cbd > r.c && r.kind === 'obtuse', r.t);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('per vertex: one exterior angle is not enough; the second one at B is drawn', async () => {
   const o = await guessOn(LAPTOP, 'per-vertex', (p) => p.locator('[data-opt="n1"]').click());
   assert.match(await capS(o.page), /There’sasecondone:extendsideCBpastB/);
   await o.ctx.close();
 });
 
-test('the proof: SAS, then whole greater than its part, and a seven-step table', async () => {
+test('the proof: S.A.S., then whole greater than its part, and a seven-step table', async () => {
   let o = await guessOn(LAPTOP, 'sas', (p) => p.locator('[data-opt="asa"]').click());
-  assert.match(await capS(o.page), /ASAneedstwopairsofequalangles/);
+  assert.match(await capS(o.page), /A\.S\.A\.needstwopairsofequalangles/);
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'whole-guess', (p) => p.locator('[data-opt="whole"]').click());
-  assert.match(await capS(o.page), /Thewholeisgreaterthanitspart/);
+  assert.match(await capS(o.page), /thewhole,∡CBD,isgreaterthanitspart,∡CBP/);
   await goTo(o.page, await idx(o.page, 'proof-table')); await settle(o.page);
   assert.equal(await o.page.evaluate(() => new Set([...document.querySelectorAll('[data-row]')].map((e) => e.dataset.row)).size), 7);
   const t = await o.page.evaluate(() => document.body.innerText);
-  for (const s of ['Vertical Angle Theorem', 'SAS (steps 1 and 2)', 'Betweenness of Rays Theorem', 'Whole greater than its part', 'Substitution (steps 4 and 6)']) assert.ok(t.includes(s), s);
+  for (const s of ['Vertical Angle Theorem', 'S.A.S. (steps 1 and 2)', 'Betweenness of Rays Theorem', 'Whole greater than its part', 'Substitution (steps 4 and 6)']) assert.ok(t.includes(s), s);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
 
-test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76°; x = 22 gets its own explanation', async () => {
-  let o = await guessOn(LAPTOP, 'jud-x', (p) => p.locator('[data-opt="x36"]').click());
-  const t = (await labelsText(o.page)).join('|');
+test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76° are worked on screen, with no guess', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'jud-x'));
+  assert.equal(await settle(page), 'done');
+  await page.waitForTimeout(200);
+  const t = (await labelsText(page)).join('|');
   for (const s of ['(3x−4)+(x+40)=180', '4x+36=180', 'x=36', '104°', '76°']) assert.ok(t.includes(s), `${s} in ${t}`);
-  await o.ctx.close();
-  o = await guessOn(LAPTOP, 'jud-x', (p) => p.locator('[data-opt="x22"]').click());
-  assert.match(await capS(o.page), /x=22makesthetwoanglesequal/);
-  assert.match(await capS(o.page), /linearpair/);
-  await o.ctx.close();
+  assert.match(await capS(page), /linearpair/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('your turn: the tempting ∡U = 76° gets its own explanation and a cross; ∡U < 104° a check', async () => {
@@ -257,7 +316,7 @@ test('your turn: the tempting ∡U = 76° gets its own explanation and a cross; 
   assert.ok((await labelsText(o.page)).some((s) => s.includes('∡U<104°')));
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'your-turn', (p) => p.locator('[data-opt="more"]').click());
-  assert.match(await capS(o.page), /Theotherwayround/);
+  assert.match(await capS(o.page), /Theotherwayaround/);
   await o.ctx.close();
 });
 
@@ -268,8 +327,8 @@ test('first-timer order: each thing is shown before it is named or asked about',
   before('ufo', 'sight-angles'); before('sight-angles', 'stops'); before('stops', 'always'); before('always', 'fly');
   before('triangle', 'interior-exterior'); before('interior-exterior', 'exterior'); before('exterior', 'linear-pair'); before('linear-pair', 'definition');
   before('definition', 'per-vertex'); before('per-vertex', 'all-six'); before('all-six', 'remote'); before('remote', 'fly-c'); before('fly-c', 'theorem');
-  before('theorem', 'proof-figure'); before('vertical', 'sas'); before('sas', 'half-turn'); before('split', 'whole-guess'); before('proved', 'proof-table');
-  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-copy'); before('other-copy', 'vertical-swap'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
+  before('theorem', 'proof-figure'); before('proof-figure', 'goal'); before('goal', 'which-move'); before('which-move', 'half-turn'); before('half-turn', 'midpoint'); before('midpoint', 'double'); before('vertical', 'sas'); before('sas', 'matching'); before('split', 'whole-guess'); before('proved', 'proof-table');
+  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('any-kind', 'reshape'); before('reshape', 'jud');
   before('jud', 'jud-x'); before('jud-x', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);
@@ -294,7 +353,37 @@ test('a takeaway beat states the theorem on screen, between the resolve and the 
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['makes a linear pair', 'six exterior angles', 'remote interior angles', 'The Exterior Angle Theorem: an exterior angle of a triangle is greater than either remote interior angle.', 'sets a limit (a bound), not a measure']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  for (const s of ['makes a linear pair', 'six exterior angles', 'remote interior angles', 'The Exterior Angle Theorem: each exterior angle of a triangle is larger than both of its remote interior angles.', 'sets a limit (a bound), not a measure']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('substitutions move symbols: after the morph, and after an instant replay, only the target line shows and no morph is left', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const morphs = () => page.evaluate(() => document.querySelectorAll('.morph').length);
+    const shown = async () => (await labelsText(page)).join('|');
+    for (const [id, want, gone] of [['proved', '∡CBD>∡C', ['∡CBD>∡CBP', '∡CBD=∡CBP+∡PBD']], ['vertical-swap', '∡CBD>∡A', ['∡ABE>∡A', '∡ABE>∡ABQ']]]) {
+      const i = await idx(page, id);
+      // animated: the beat plays its morph to the end
+      await page.evaluate((k) => { window.player.goTo(k); }, i);
+      assert.equal(await settle(page), 'done');
+      await page.waitForTimeout(200);
+      let t = await shown();
+      assert.ok(t.split('|').includes(want), `${id} ends with ${want}: ${t}`);
+      for (const g of gone) assert.ok(!t.split('|').includes(g), `${id}: ${g} is left on screen: ${t}`);
+      assert.equal(await morphs(), 0, `${id}: a morph layer is left after the animation`);
+      // instant replay: the beat is rebuilt with no animation, and the final line simply appears
+      await goTo(page, i); await settle(page);
+      await page.waitForTimeout(200);
+      t = await shown();
+      assert.ok(t.split('|').includes(want), `${id} after replay: ${t}`);
+      for (const g of gone) assert.ok(!t.split('|').includes(g), `${id} after replay: ${g} is left: ${t}`);
+      assert.equal(await morphs(), 0, `${id}: a morph layer is left after a replay`);
+      // no glyph of the target is left hidden by the morph
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('.lbl')].some((e) => [...e.querySelectorAll('*')].some((x) => x.style.opacity === '0'))), false, `${id}: a glyph is still held hidden`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
