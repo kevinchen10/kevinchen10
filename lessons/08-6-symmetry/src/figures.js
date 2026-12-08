@@ -249,7 +249,8 @@
       { h: 270, T: CH8.turner(O, 240), flip: false },
       { h: 330, T: CH8.reflector(m0), flip: true },
     ];
-    return { O, r, h, c, art, images, mirrors: [0, 60], lines: [m0, m60, m120], len: 3.8, box: [-4, -4, 4, 4], clip: [-3.9, -3.9, 3.9, 3.9] };
+    // tuft: the indices of the tuft's three strokes in art
+    return { O, r, h, c, art, tuft: [3, 4, 5], images, mirrors: [0, 60], lines: [m0, m60, m120], len: 3.8, box: [-4, -4, 4, 4], clip: [-3.9, -3.9, 3.9, 3.9] };
   })();
   F.monkeySpec = (id) => ({ id, paths: F.KAL.art.map((p) => ({ pts: p.pts, closed: p.closed })), points: {} });
 

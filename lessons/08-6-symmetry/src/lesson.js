@@ -67,7 +67,7 @@
     const dot = new Dot(pt(p), { r: o.r || 4.5, style: { fill: o.color || K.white, stroke: 'none' }, z: o.z || 20 });
     if (typeof p === 'function') dot.addUpdater((m) => { m.p = pt(p); });
     const off = (o.gap || 15) * ctx.uiScale, a = nameDeg * Math.PI / 180;
-    const lab = name ? label(ctx, name, p, K.white, { dx: Math.cos(a) * off, dy: -Math.sin(a) * off, z: 21 }) : null;
+    const lab = name ? label(ctx, CH8.nameTex(name), p, K.white, { dx: Math.cos(a) * off, dy: -Math.sin(a) * off, z: 21 }) : null;
     if (lab && typeof p === 'function') lab.addUpdater((m) => { m.at = pt(p); });
     return { dot, lab, mobs: [dot, ...(lab ? [lab] : [])], show: (rt = 0.5) => AnimGroup([FadeIn(dot, { runTime: rt }), ...(lab ? [Write(lab, { runTime: rt })] : [])]) };
   };
@@ -93,6 +93,10 @@
     ctx.tint([...rm, ...list]);
   }
   const PINK_DEG = (...ds) => ds.map((d) => [`${d}°`, K.pink, 'text']);
+  // an equation in the hud at the top left: white, with only the turn it gives (the last term) in pink
+  const turnEqn = (ctx, tex, deg) => new Label(`${tex} = \\textcolor{${K.pink}}{${degTex(deg)}}`, {
+    space: 'hud', at: tagAt(ctx, 0), align: 'left', size: ctx.narrow ? 15 : 17, color: K.white, z: 30,
+  });
 
   // ================================================================== the face
   const FL = (ctx) => (ctx.narrow ? FACE.narrow : FACE.wide);
@@ -147,7 +151,7 @@
   };
   beat('halves', {
     learn: 'Build one face from the left half plus its mirror image, another from the right half plus its mirror image. Will they match? Tap a box.',
-    teach: 'Tap one answer below the face.',
+    teach: 'Tap same face or two different faces below.',
     ask: 'If one face is made from the left half and its mirror image, and another from the right half and its mirror image, will the two faces match?',
     answer: 'No: they come out as two different faces, because the two halves of a real face are not exact mirror images of each other.',
   }, async (ctx) => {
@@ -170,7 +174,7 @@
   });
 
   beat('composites', {
-    learn: 'Left half plus its mirror image, right half plus its mirror image: two *composite* faces, each pieced together, that look like different people.',
+    learn: 'Each half plus its mirror image: two pieced-together faces (call them composite faces) that look like two different people.',
     teach: 'Two composites pieced from one face.',
     ask: 'How do the two composite faces differ?',
     answer: 'The left-half face has both eyebrows high, a frown-like mouth, a dip in the hair on each side and large ears; the right-half face has both eyebrows low, a smile and small ears. They look like two different people.',
@@ -186,13 +190,16 @@
   });
 
   beat('why-differ', {
-    learn: 'Each composite repeats one side twice. On the real face, the left eyebrow sits a bit higher and the right mouth corner too: small differences.',
+    learn: 'Each composite repeats one side twice. The left eyebrow sits higher, so one composite gets two high brows, the other two low.',
     teach: 'The two sides differ a little.',
     ask: 'Why do the composites look so different when the two halves of the face look so alike?',
     answer: 'Each composite repeats one side twice. The real face’s sides differ a little (the left eyebrow is higher, the right mouth corner is higher), and repeating one side makes those small differences into two different-looking faces.',
   }, async (ctx) => {
     ctx.say();
     const L = FL(ctx), f = L.f, lv = FACE.levels;
+    // on a phone the real face is small: close in on it so the level lines, a few pixels apart, can be seen (the
+    // composites below it step aside meanwhile, so they don't run under the caption)
+    if (ctx.narrow) await ctx.play(AnimGroup([FadeOut([...S.cl.mobs(), ...S.cr.mobs()], { runTime: 0.5 }), frame(ctx, L.faceBox, {}, 0.8)]));
     const line = (y) => dashed([f[0] - lv.span, f[1] + y], [f[0] + lv.span, f[1] + y], { stroke: K.white, width: 1.2, z: 8 });
     S.levels = [...lv.brow.map(line), ...lv.mouth.map(line)];
     await ctx.play(LaggedStart(S.levels.slice(0, 2).map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
@@ -208,7 +215,8 @@
     answer: 'It lands exactly on itself: every point on one side has its image on the other side, so the composite and its reflection coincide.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(fadeAll(S.levels, 0.4));
+    await ctx.play(AnimGroup([fadeAll(S.levels, 0.4), ...(ctx.narrow ? [frame(ctx, FL(ctx).box, {}, 0.8)] : [])]));
+    if (ctx.narrow) await ctx.play(FadeIn([...S.cl.mobs(), ...S.cr.mobs()], { runTime: 0.5 }));
     S.levels = null;
     const c = S.cl, line = vline(c.c);
     S.mids = [midLine(ctx, S.cl.c), midLine(ctx, S.cr.c)];
@@ -241,10 +249,10 @@
   });
 
   beat('fold-test', {
-    learn: 'A quick test: fold along the line and see whether the halves coincide. The real face fails, just barely. The composites pass.',
+    learn: 'A quick test: fold the figure on the line. Do the two halves land exactly on each other? The real face fails, just barely; the composites pass.',
     teach: 'Fold test: do the halves coincide?',
     ask: 'How can you test whether a figure has reflection symmetry about a line?',
-    answer: 'Fold it along the line and see whether the two halves coincide. The real face’s halves miss a little (eyebrows, mouth corners); a composite’s halves land exactly.',
+    answer: 'Fold the figure on the line: if the two halves land exactly on each other, the line is a line of symmetry. The real face’s halves miss a little (eyebrows, mouth corners); a composite’s halves land exactly.',
   }, async (ctx) => {
     ctx.say();
     const L = FL(ctx);
@@ -312,7 +320,9 @@
     S.truth = truthBox([-0.32, cl[1], 0.32, cl[3]]);
     await ctx.play(AnimGroup([S.M.show(), Create(S.truth, { runTime: 0.8 })]));
     if (g === 'cm') {
-      S.check = W.mark([0.32, cl[3]], true, { dx: 16 * ctx.uiScale, dy: 10 * ctx.uiScale });
+      // on a phone the top corner of the box is crowded by C's name: the check sits by the bottom corner instead
+      S.check = ctx.narrow ? W.mark([0.32, cl[1]], true, { dx: 22 * ctx.uiScale })
+        : W.mark([0.32, cl[3]], true, { dx: 16 * ctx.uiScale, dy: 10 * ctx.uiScale });
       await ctx.play(FadeIn(S.check, { runTime: 0.4 }));
     }
     S.fold = tri.image(CH8.reflector(ISO.lines.cm), { color: K.gold, names: false, id: 'iso-fold' });
@@ -362,7 +372,7 @@
   });
 
   const ID_DONE = 'Every isosceles triangle has a line of symmetry: from the corner between its equal sides to the midpoint of the base.';
-  const ID_DONE_T = 'Every isosceles triangle: a line of symmetry.';
+  const ID_DONE_T = 'Isosceles: always a line of symmetry.';
   beat('isosceles-drag', {
     learn: 'Drag the white dots at C and at B. The triangle stays isosceles, CA = CB, and its reflection through CM keeps landing on it.',
     teach: 'Drag the white dots at C and at B.',
@@ -378,9 +388,10 @@
     st.moved = st.moved || { C: false, B: false };
     const count = () => (st.moved.C ? 1 : 0) + (st.moved.B ? 1 : 0);
     const r2 = (v) => v.toFixed(2);
-    const len = () => r2(FIG.dist(isoP.C(), isoP.A()));
-    S.read = tag(ctx, `CA = ${len()}   CB = ${len()}`, K.teal, 0);
-    S.read.addUpdater((m) => m.setContent(`CA = ${len()}   CB = ${len()}`));
+    const ca = () => r2(FIG.dist(isoP.C(), isoP.A())), cb = () => r2(FIG.dist(isoP.C(), isoP.B()));
+    const readout = () => `CA = ${ca()}   CB = ${cb()}`;
+    S.read = tag(ctx, readout(), K.teal, 0);
+    S.read.addUpdater((m) => m.setContent(readout()));
     S.counter = tag(ctx, `moved: ${count()} of 2`, K.muted, 1);
     await ctx.play(AnimGroup([Write(S.read, { runTime: 0.4 }), Write(S.counter, { runTime: 0.4 })]));
     if (ctx.rebuilding) { S.counter.setContent('moved: 2 of 2'); say(ctx, ID_DONE, ID_DONE_T); return; }
@@ -462,7 +473,8 @@
     ctx.say();
     frameNow(ctx, EQ.box);
     const t = (S.eq = CH8.figure(ctx.scene, { id: 'eq', paths: [{ pts: ['P', 'Q', 'R'], closed: true }], points: { P: { p: EQ.P[0], name: '' }, Q: { p: EQ.P[1], name: '' }, R: { p: EQ.P[2], name: '' } } }, { z: 6 }));
-    const ticks = [0, 1, 2].map((i) => CH5.ticks(ctx.scene, EQ.P[i], EQ.P[(i + 1) % 3], 1, { len: ctx.narrow ? 8 : 10, z: 9 }));
+    // each tick a little off its side's midpoint, where a lavender line will cross the side along the tick
+    const ticks = [0, 1, 2].map((i) => CH5.ticks(ctx.scene, EQ.P[i], EQ.P[(i + 1) % 3], 1, { at: 0.36, len: ctx.narrow ? 8 : 10, z: 9 }));
     await ctx.play(t.show({ runTime: 0.9 }));
     await ctx.play(AnimGroup(ticks.map((k) => k.show())));
     S.eqLines = [];
@@ -489,7 +501,7 @@
   };
   beat('parallelogram', {
     learn: 'Now parallelogram ABCD. Does it have a line of symmetry, and if so, which one? Tap a box below.',
-    teach: 'Tap the box naming its line of symmetry.',
+    teach: 'Tap a box under ABCD: line or none?',
     ask: 'Which line, if any, is a line of symmetry for parallelogram ABCD?',
     answer: 'None. Folded over a diagonal such as AC, B lands far from D (AB and AD are not equal); folded over the line through the midpoints of AB and CD, the slanted sides lean the wrong way.',
   }, async (ctx) => {
@@ -552,6 +564,7 @@
     ask: 'What happens when the parallelogram is turned 180° about O?',
     answer: 'Each corner lands on the opposite corner (D on B, B on D, A on C, C on A), because O is the midpoint of both diagonals. So the parallelogram coincides with its rotation image.',
   }, async (ctx) => {
+    tints(ctx, PINK_DEG(180));
     ctx.say();
     const g = S.guess;
     if (g) g.lock();
@@ -573,6 +586,7 @@
     ask: 'What does it mean for a figure to have rotation symmetry?',
     answer: 'Some turn about a point, short of a full turn, lands the figure exactly on itself: it coincides with its rotation image. The point is the center of the symmetry.',
   }, async (ctx) => {
+    tints(ctx, []);
     ctx.say();
     const card = (S.card = CH8.card(ctx.scene, { title: 'Rotation symmetry', text: 'A figure has *rotation symmetry* about a point if some turn about that point, short of a full turn, lands it exactly on itself.' }));
     await ctx.play(frame(ctx, PAR.box, card.inset(), 0.8));
@@ -616,11 +630,11 @@
   const PT_SAY = {
     a72: 'Yes, 72°: the five corners are spread evenly around O, so five equal turns of 72° make the full 360°.',
     a90: 'A quarter-turn suits a square, with four corners. Five equal turns make a full 360°, so each is 360° ÷ 5 = 72°.',
-    a108: '108° is the angle at each corner, not the turn. Five equal turns make a full 360°, so each is 360° ÷ 5 = 72°.',
+    a108: 'A 108° turn carries each corner past the next one, as the yellow copy shows. Five equal turns make 360°, so each is 360° ÷ 5 = 72°.',
   };
   const PT_DEG = { a72: 72, a90: 90, a108: 108 };
   beat('pentagon-turn', {
-    learn: 'A *regular* pentagon has five equal sides and five equal angles. What smallest turn about its center O lands it on itself? Tap a box.',
+    learn: 'A *regular* pentagon has five equal sides and five equal angles. What is the smallest turn about its center O that lands it on itself? Tap a box.',
     teach: 'Tap the box with the smallest turn.',
     ask: 'A regular pentagon is turned about its center O. What is the smallest turn that lands it on itself?',
     answer: '72°. Its five corners are spread evenly around O, so a full turn splits into five equal turns: 360° ÷ 5 = 72°.',
@@ -695,7 +709,7 @@
     return { mobs: () => [...ln.mobs, ...img.mobs], img, anim: Succession([ln.show({ runTime: 0.4 }), img.arrive({ runTime: rt }), img.flash()]) };
   }
   beat('letters', {
-    learn: 'Letters too. A folds onto itself over an up-down line, B over a level line, and Z has rotation symmetry: a half-turn about its middle.',
+    learn: 'Letters too. A folds over a vertical line, B over a horizontal line, and Z has rotation symmetry: a half-turn about its middle.',
     teach: 'A: vertical. B: horizontal. Z: turn.',
     ask: 'What symmetry do the block capitals A, B and Z have?',
     answer: 'The line of symmetry of A is vertical and that of B horizontal; Z has rotation symmetry: it coincides with itself after a half-turn about its middle.',
@@ -786,15 +800,15 @@
   });
 
   const KL_SAY = {
-    three: 'Yes, three. Each runs all the way through the center: the lines of the two mirrors, and one more between two faces.',
-    six: 'You see six half-lines from the center, but each line runs right through it, so they pair up into three lines.',
+    three: 'Yes, three, each between two faces. A line through a face fails: folded over it, the face’s tufted ear lands on a bare ear.',
+    six: 'Lines through the faces fail: each face’s tufted ear would land on a bare ear. The three lines between faces run right through the center.',
     two: 'The two mirrors’ lines, yes, and one more: the line between two faces at the upper left works too. Three in all.',
   };
   beat('kaleidoscope-lines', {
     learn: 'Look at the whole pattern of six faces. How many lines of symmetry can you find in it? Tap a box below.',
     teach: 'Tap the box with the number of lines.',
     ask: 'How many lines of symmetry does the pattern of six monkey faces have?',
-    answer: 'Three, all through the center: the lines of the two mirrors and the line between them at 120°. Each is a whole line, so the six half-lines from the center pair up into three lines.',
+    answer: 'Three, all through the center and each between two faces: the lines of the two mirrors and the line at 120°. A line through a face fails: folded over it, the face’s tufted ear lands on its bare ear.',
   }, async (ctx) => {
     ctx.say();
     const before = new Set(ctx.scene.mobs);
@@ -806,6 +820,14 @@
     await ctx.play(w.reveal('three'));
     S.opts = since(ctx, before);
     S.pat = kalPattern(ctx);
+    // first a line through a face: folded over it, every face's tufted ear lands on a bare ear
+    const thru = [KAL.O, FIG.polar(KAL.O, 1, KAL.h)];
+    const cand = lineOf(ctx, thru, KAL.clip, { dash: '6 5', width: 1.5, z: 2 });
+    await ctx.play(cand.show({ runTime: 0.5 }));
+    const miss = S.pat.image(CH8.reflector(thru), { look: 'tracing', color: K.muted, names: false, id: 'kal-miss', z: 8 });
+    await ctx.play(miss.arrive({ runTime: 1.2 }));
+    await ctx.play(Indicate(miss.paths.filter((_, i) => KAL.tuft.includes(i % KAL.art.length)), { scale: 1.6, runTime: 0.9 }));
+    await ctx.play(AnimGroup([miss.hide({ runTime: 0.3 }), fadeAll(cand.mobs, 0.3)]));
     S.kLines = [];
     for (const l of KAL.lines) {
       const m = lineOf(ctx, l, KAL.clip, { color: K.lav, width: 2.5, z: 2 });
@@ -833,7 +855,7 @@
     await ctx.play(t.arrive({ how: 'fade', runTime: 0.4 }));
     await ctx.play(AnimGroup([tween(S.rot, { d: 120 }, 2), S.arc.show({ runTime: 0.4 })]));
     await ctx.play(t.flash());
-    S.eqn = tag(ctx, '2 × 60° = 120°', K.pink, 0);
+    S.eqn = turnEqn(ctx, '2 \\times 60^{\\circ}', 120);
     await ctx.play(Write(S.eqn, { runTime: 0.6 }));
   });
 
@@ -846,7 +868,7 @@
   };
   beat('your-turn', {
     learn: 'Your turn. Three triangles: scalene, isosceles, equilateral. Can a triangle have rotation symmetry? Tap a box below.',
-    teach: 'Your turn: tap the box that fits the triangles.',
+    teach: 'Your turn: tap a box below the triangles.',
     ask: 'Can a triangle have rotation symmetry?',
     answer: 'Yes, an equilateral one: it coincides with itself after a turn of 120° about its center. An isosceles triangle that is not equilateral has a line of symmetry but no rotation symmetry; a scalene triangle has neither.',
   }, async (ctx) => {
@@ -873,19 +895,29 @@
     await ctx.play(w.reveal('equi'));
     S.opts = since(ctx, before);
     S.ytTurns = [];
-    for (const id of ['equi', 'iso']) {
-      const y = S.yt[id];
-      const dot = new Dot(y.c, { r: 3.5, style: { fill: K.white, stroke: 'none' }, z: 9 });
-      const img = y.f.image(CH8.turner(y.c, 120), { color: K.pink, names: false, id: `yt-${id}-turn`, z: 7 });
-      S.ytTurns.push(dot, img);
-      await ctx.play(FadeIn(dot, { runTime: 0.3 }));
-      await ctx.play(img.arrive({ runTime: 1.4 }));
-      await ctx.play(id === 'equi' ? AnimGroup([img.flash(), y.f.flash()]) : Indicate(img.paths, { scale: 1.05, runTime: 0.7 }));
-    }
+    // the equilateral triangle turns 120° and lands; the isosceles one turns all the way round, a live pink arc showing
+    // the angle, and misses at every angle until the full turn
+    const dotAt = (c) => new Dot(c, { r: 3.5, style: { fill: K.white, stroke: 'none' }, z: 9 });
+    const e = S.yt.equi, ed = dotAt(e.c);
+    const eImg = e.f.image(CH8.turner(e.c, 120), { color: K.pink, names: false, id: 'yt-equi-turn', z: 7 });
+    S.ytTurns.push(ed, eImg);
+    await ctx.play(FadeIn(ed, { runTime: 0.3 }));
+    await ctx.play(eImg.arrive({ runTime: 1.4 }));
+    await ctx.play(AnimGroup([eImg.flash(), e.f.flash()]));
+    const iy = S.yt.iso, idot = dotAt(iy.c);
+    S.rot = { d: 0 };
+    const iImg = iy.f.image(CH8.turner(iy.c, () => S.rot.d), { color: K.pink, names: false, id: 'yt-iso-turn', z: 7 });
+    // the arc starts to the left, so its label ends on the right of the triangle, clear of its base and its name
+    const iArc = turnArc(ctx, iy.c, 180, () => S.rot.d, { arc: { rpx: ctx.narrow ? 14 : 18, labelGap: ctx.narrow ? 18 : 16, right: false } });
+    S.ytTurns.push(idot, iImg, ...arcMobs(iArc));
+    await ctx.play(FadeIn(idot, { runTime: 0.3 }));
+    await ctx.play(iImg.arrive({ how: 'fade', runTime: 0.4 }));
+    await ctx.play(AnimGroup([tween(S.rot, { d: 359.9 }, 4), iArc.show({ runTime: 0.4 })]));
+    await ctx.play(iImg.flash());
   });
 
   beat('your-turn-why', {
-    learn: 'Its three corners sit evenly around its center, a third of a full turn apart: 360° ÷ 3 = 120°. Each turn moves every corner to the next.',
+    learn: 'The equilateral triangle’s corners sit evenly around its center dot, a third of a turn apart: 360° ÷ 3 = 120°.',
     teach: 'Three equal turns of 120°.',
     ask: 'Why is the turn for an equilateral triangle 120°?',
     answer: 'Its three corners are equally far from its center and evenly spaced around it, so a full 360° splits into three equal turns of 120°, and each turn carries every corner onto the next one.',
@@ -902,6 +934,7 @@
     S.corners = y.P.map((p) => new Dot(p, { r: 5, style: { fill: K.white, stroke: 'none' }, z: 9 }));
     S.spokes = y.P.map((p) => dashed(c, p, { z: 3 }));
     await ctx.play(AnimGroup([FadeIn([S.cdot, ...S.corners], { runTime: 0.4 }), ...S.spokes.map((m) => Create(m, { runTime: 0.6 }))]));
+    await ctx.play(Indicate(S.cdot, { scale: 2.2, runTime: 0.8 }));
     // a pink arc from each corner to the next, a third of the way around
     const h0 = y.P.map((p) => Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI);
     S.turnArcs = h0.map((h) => {
@@ -911,7 +944,7 @@
     S.heads = h0.map((h) => W.chevron(FIG.polar(c, R * 1.08, h + 114), FIG.sub(FIG.polar(c, R * 1.08, h + 114), FIG.polar(c, R * 1.08, h + 112)), { stroke: K.pink, width: 2.5, z: 5, len: 9 }));
     await ctx.play(LaggedStart(S.turnArcs.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.3 }));
     await ctx.play(FadeIn(S.heads, { runTime: 0.3 }));
-    S.eqn = tag(ctx, '360° ÷ 3 = 120°', K.pink, 0);
+    S.eqn = turnEqn(ctx, '360^{\\circ} \\div 3', 120);
     await ctx.play(Write(S.eqn, { runTime: 0.6 }));
   });
 
@@ -948,7 +981,7 @@
   const KEEP = [
     '*Reflection symmetry*: a figure coincides with its reflection through a line, its line of symmetry. Test it with a fold.',
     '*Rotation symmetry*: a figure coincides with its image after a turn about a point, its center, short of a full turn.',
-    'An isosceles triangle has a line of symmetry; every parallelogram has a half-turn; a regular pentagon has turns of 72°.',
+    'An isosceles triangle has a line of symmetry; every parallelogram lands on itself after a half-turn; a regular pentagon has turns of 72°.',
   ];
   beat('takeaway', {
     learn: 'Keep these: a figure is symmetric when some reflection or rotation lands it exactly on itself. Fold it or turn it to test.',

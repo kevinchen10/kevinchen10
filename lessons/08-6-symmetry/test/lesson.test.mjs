@@ -156,8 +156,8 @@ test('every wrong pick of every guess has its own reason, and each fits three li
   const cases = [['halves', 'same', /^Look: the eyebrows, the part in the hair and the mouth differ/],
     ['segment', 'one', /^The perpendicular bisector, yes\. But also the line through A and B/], ['segment', 'inf', /^Only two lines work/],
     ['parallelogram', 'diag', /^Folded over AC, B lands far from D/], ['parallelogram', 'mid', /^Folded over that line, the slanted sides lean the wrong way/],
-    ['pentagon-turn', 'a90', /^A quarter-turn suits a square/], ['pentagon-turn', 'a108', /^108° is the angle at each corner, not the turn/],
-    ['kaleidoscope-lines', 'six', /^You see six half-lines from the center/], ['kaleidoscope-lines', 'two', /^The two mirrors’ lines, yes, and one more/],
+    ['pentagon-turn', 'a90', /^A quarter-turn suits a square/], ['pentagon-turn', 'a108', /^A 108° turn carries each corner past the next one, as the yellow copy shows/],
+    ['kaleidoscope-lines', 'six', /^Lines through the faces fail: each face’s tufted ear would land on a bare ear/], ['kaleidoscope-lines', 'two', /^The two mirrors’ lines, yes, and one more/],
     ['your-turn', 'never', /^Turn an equilateral triangle 120° about its center/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -252,9 +252,9 @@ test('the lesson\'s numbers on screen: CA = CB through the drag, the parallelogr
   await at('kaleidoscope');
   assert.match(await labels(), /60∘/);
   await at('kaleidoscope-why');
-  assert.match(await screen(page), /2 × 60° = 120°/);
+  assert.match(await labels(), /2×60∘=120∘/);
   await at('your-turn-why');
-  assert.match(await screen(page), /360° ÷ 3 = 120°/);
+  assert.match(await labels(), /360∘÷3=120∘/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -271,7 +271,8 @@ test('first-timer order: shown before asked, words defined where they first appe
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre|labelled/i);
   assert.doesNotMatch(all, /I have to confess/, 'nothing is taken back in this lesson');
-  assert.match(g.composites.learn, /\*composite\* faces, each pieced together/, 'composite is said where it first appears');
+  assert.match(g.composites.learn, /pieced-together faces \(call them composite faces\)/, 'composite is said where it first appears');
+  assert.doesNotMatch(g.composites.learn, /\*composite\*/, 'composite was defined in the lesson on translations: not a new word here');
   assert.match(g.coincide.learn, /\*coincides\* with its reflection/, 'coincide is said where it first appears');
   assert.match(g.definition.learn, /\*reflection symmetry\*.*\*line of symmetry\*.*bilateral symmetry/);
   assert.match(g['rotation-symmetry'].learn, /\*rotation symmetry\*.*\*center\* of the symmetry/);
@@ -302,6 +303,19 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   assert.match(t, /Reflection symmetry: a figure coincides with its reflection through a line, its line of symmetry/);
   assert.match(t, /Rotation symmetry: a figure coincides with its image after a turn about a point, its center, short of a full turn/);
   assert.match(t, /regular pentagon has turns of 72°/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('after each explore, the teaching direction still fits two lines on a 360 px phone', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=teach');
+  for (const id of Object.keys(EXPLORE)) {
+    await goTo(page, await idx(page, id)); assert.equal(await settle(page), 'exploring');
+    await explore(page, id);
+    await page.waitForTimeout(200);
+    assert.equal(await nextLocked(page), false, `${id}: Continue unlocks`);
+    assert.ok((await lines(page, '#direction')) <= 2, `${id} direction after the explore: ${await text(page, '#direction')}`);
+  }
   assert.deepEqual(errors, []);
   await ctx.close();
 });

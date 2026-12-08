@@ -113,6 +113,9 @@ test('the kaleidoscope: three lines of symmetry (0°, 60°, 120°) and a 120° t
   for (const l of F.KAL.lines) assert.ok(lands(all, (x) => CH8.reflect(x, l)));
   assert.ok(lands(all, (x) => CH8.turn(x, F.KAL.O, 120)));
   assert.ok(!lands(all, (x) => CH8.reflect(x, [[0, 0], F.polar([0, 0], 1, 30)]), 0.05), 'the tuft breaks the line through the monkey');
+  // what breaks it is the tuft: without its strokes the monkey's line (heading KAL.h) works
+  const bare = all.filter((_, i) => !F.KAL.tuft.includes(i % F.KAL.art.length));
+  assert.ok(lands(bare, (x) => CH8.reflect(x, [[0, 0], F.polar([0, 0], 1, F.KAL.h)]), 0.05), 'only the tuft breaks the line through a face');
   assert.ok(!lands(all, (x) => CH8.turn(x, F.KAL.O, 60), 0.05));
   // the images sit at 90°, 150°, 210°, 270°, 330°
   const mid = F.KAL.c;
@@ -127,6 +130,9 @@ test('your turn: only the equilateral triangle lands on itself after 120° about
     assert.equal(ok, id === 'equi', id);
   }
   const iso = F.YT.tri('iso', L);
+  // the isosceles copy turns all the way round in the reveal: it misses at every angle short of the full turn
+  const ic = F.centroid(iso);
+  for (let d = 5; d < 360; d += 5) assert.ok(!lands([close(iso, true)], (x) => CH8.turn(x, ic, d), 0.05), `iso at ${d}°`);
   assert.equal(F.r3(F.dist(iso[0], iso[2])), F.r3(F.dist(iso[1], iso[2])));
 });
 
