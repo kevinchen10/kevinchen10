@@ -36,7 +36,7 @@ test('guide: the six section headings appear in order, with no page errors', asy
 test('guide: every beat of the lesson appears once in the script table, with its direction and narration', async () => {
   const { ctx, page } = await open();
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })));
-  assert.equal(beats.length, 38);
+  assert.equal(beats.length, 39);
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, say: e.children[3].textContent.replace(/\s+/g, ' ').trim(), dir: e.children[2].textContent.replace(/\s+/g, ' ').trim(), screen: e.children[1].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats.map((b) => b.id));
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
@@ -58,11 +58,11 @@ test('guide: the guess and explore steps carry a question and an answer', async 
 test('guide: the summary names the concepts and examples, the quote, the background, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
-  for (const s of ['The tea party', 'The Dormouse', 'Atlantis and the snorkel', '102 degrees', 'contrapositive', 'converse', 'inverse', 'logically equivalent', 'beyond the lesson']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['The tea party', 'The Dormouse', '102 degrees', 'contrapositive', 'converse', 'inverse', 'logically equivalent', 'beyond the lesson']) assert.ok(text.includes(s), `names ${s}`);
   assert.ok(text.includes('Carroll'), 'the opening quote and its author are in the overview');
   assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
-  assert.equal(await page.$$eval('#examples li', (e) => e.length), 4);
+  assert.equal(await page.$$eval('#examples li', (e) => e.length), 3);
   assert.equal(await page.$$eval('#mistakes li', (e) => e.length), 5);
   await ctx.close();
 });
