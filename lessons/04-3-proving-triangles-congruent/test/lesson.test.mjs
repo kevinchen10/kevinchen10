@@ -60,7 +60,7 @@ const PAIRS = { 'mark-sides': [['AC', 'AD'], ['AC', 'BC'], ['BD', 'AB']], 'mark-
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 37);
+  assert.equal(beats.length, 36);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -173,7 +173,7 @@ test('the two proofs: five rows ending in the S.A.S. Postulate, six ending in th
   t = (await shown(page)).replace(/\s+/g, ' ');
   for (const s of ['Vertical Angle Theorem', 'Definition of midpoint', 'A.S.A. Postulate']) assert.ok(t.includes(s), `proof 2 shows ${s}`);
   assert.equal(await page.$$eval('[data-row][data-cell="s"]', (e) => e.length), 6);
-  for (const [beatId, right, wrongs] of [['post-guess', 'sas', ['asa', 'neither']], ['post-guess2', 'asa', ['sas', 'neither']], ['hon-guess', 'sas', ['asa', 'neither']]]) {
+  for (const [beatId, right, wrongs] of [['post-guess', 'sas', ['asa', 'neither']], ['post-guess2', 'asa', ['sas', 'neither']]]) {
     const seen = new Set();
     for (const o of [right, ...wrongs]) {
       await goTo(page, await idx(page, beatId)); await settle(page);
@@ -199,6 +199,105 @@ test('the lesson\'s own numbers: 2x + 3 and 30 − x give x = 9 and 21; y = −1
   await goTo(page, await idx(page, 'angles-check')); await settle(page); await page.waitForTimeout(300);
   t = (await shown(page)).replace(/\s+/g, '').replace(/∘/g, '°');
   for (const s of ['y=−14', '36+70=106°', '−42+148=106°']) assert.ok(t.includes(s), `shows ${s}`);
+  await goTo(page, await idx(page, 'angles-solve')); await settle(page); await page.waitForTimeout(300);
+  t = (await shown(page)).replace(/\s+/g, '');
+  for (const s of ['36−148=3y+5y', '−112=8y', 'y=−14']) assert.ok(t.includes(s), `angles-solve shows ${s}`);
+  await ctx.close();
+});
+
+test('moving equations: MS = CI becomes 30 − x = 2x + 3 with the lengths flying up from the sides; 5y and 148 trade sides', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    // record every TransformMatchingTex as it begins: what it turns into, each glyph that flies in (with the label it comes
+    // from), and the glyphs that hop across others
+    await page.evaluate(() => {
+      window.__tmt = [];
+      const proto = Object.getPrototypeOf(E.TransformMatchingTex(new E.Label('a'), new E.Label('b')));
+      const begin = proto.begin;
+      proto.begin = function (sc) {
+        begin.call(this, sc);
+        const src = (l) => l.content.replace(/\\textcolor\{[^}]*\}/g, '');
+        window.__tmt.push({ to: src(this.to), fly: (this.glyphs || []).filter((g) => g.kind === 'fly').map((g) => [g.dst.text, src(g.srcLabel)]), arcs: (this.glyphs || []).filter((g) => g.arc).map((g) => g.dst.text).join('') });
+      };
+    });
+    const i = await idx(page, 'your-turn');
+    await page.evaluate((k) => { window.player.goTo(k); }, i); // animated, so the morphs run (not awaited: the beat waits for a guess)
+    await page.waitForFunction(() => document.body.dataset.beatId === 'your-turn' && document.body.dataset.mode === 'asking', null, { timeout: 60000 });
+    await page.locator('[data-opt="n21"]').click();
+    await finishGuess(page);
+    for (const id of ['your-turn-why', 'angles-too', 'angles-solve']) {
+      await page.evaluate(() => document.getElementById('next').click());
+      await page.waitForFunction((x) => document.body.dataset.beatId === x && document.body.dataset.mode === 'done', id, { timeout: 60000 });
+    }
+    const log = await page.evaluate(() => window.__tmt);
+    const by = (re) => log.find((r) => re.test(r.to));
+    // each glyph lands where its own expression goes: "2x + 3" from side CI, "30 − x" from side MS
+    const from = (r) => r.fly.map(([t, l]) => `${t}<${l.replace(/[^\w−-]/g, '')}`).join(' ');
+    assert.equal(from(by(/^\{30 - x\} = \{2x \+ 3\}$/)), '3<30-x 0<30-x −<30-x x<30-x 2<2x3 x<2x3 +<2x3 3<2x3', `${vp.width}: the lengths fly up from their own sides`);
+    assert.equal(by(/2 \\cdot 9 \+ 3 = 21/).fly.map(([t]) => t).join(''), '⋅9=21', `${vp.width}: ·9 = 21 comes down from the working line`);
+    const ang = by(/^36 - 5y = 3y \+ 148$/);
+    assert.equal(ang.fly.map(([t, l]) => `${t}${l.includes('H') ? 'H' : 'E'}`).join(''), '3H6H−H5HyH3EyE+E1E4E8E', `${vp.width}: each measure flies down into its own side of the equation`);
+    assert.match(by(/^36 - 148 = 3y \+ 5y$/).arcs, /5y|148/, `${vp.width}: 5y and 148 hop across the equals sign`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('the proof covers every figure: dragging C keeps BC = BD, ∡C = ∡D and ∡ABC = ∡ABD; Continue opens after the drag', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'proof1-drag')); await settle(page);
+  assert.equal(await nextLocked(page), true);
+  const read = async () => {
+    const t = (await shown(page)).replace(/\s+/g, '');
+    return [t.match(/BC=([\d.]+),BD=([\d.]+)/), t.match(/∡C=(\d+)∘,∡D=(\d+)∘/), t.match(/∡ABC=(\d+)∘,∡ABD=(\d+)∘/)];
+  };
+  const before = await read();
+  for (const m of before) { assert.ok(m, 'a reading is shown'); assert.equal(m[1], m[2]); }
+  await drag(page, [-3, -0.5], [-1.2, 1.8]);
+  await page.waitForTimeout(300);
+  const after = await read();
+  for (const m of after) assert.equal(m[1], m[2], `still equal after the drag: ${m[0]}`);
+  assert.notEqual(after[0][1], before[0][1], 'BC changed');
+  assert.equal(await nextLocked(page), false);
+  assert.match(await text(page, '#caption'), /^Wherever C goes, BC = BD/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('caption colors: a name is tinted only while the figure shows it in that color, at most three per caption', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // the colored names in the caption, words and formulas alike: runs of characters drawn in another color than the caption's
+  const tints = async () => page.evaluate(() => {
+    const cap = document.getElementById('caption'), base = getComputedStyle(cap).color, out = [];
+    let run = null;
+    const walk = document.createTreeWalker(cap, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      if (n.parentElement.closest('.katex-mathml')) continue;
+      const c = getComputedStyle(n.parentElement).color;
+      for (const ch of n.data) {
+        if (/\s/.test(ch) || c === base) { run = null; continue; }
+        if (!run || run[1] !== c) { run = [ch, c]; out.push(run); } else run[0] += ch;
+      }
+    }
+    return out;
+  });
+  // AB is white until the reflexive step turns it pink
+  await goTo(page, await idx(page, 'mark-angles')); await settle(page);
+  assert.deepEqual(await tints(), []);
+  for (const [id, has] of [['reflexive', 'AB'], ['marks2', 'GH'], ['vertical', '∠1'], ['angles-too', '∡H']]) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    const t = await tints();
+    assert.ok(t.some(([s]) => s === has), `${id} tints ${has}: ${JSON.stringify(t)}`);
+    assert.ok(t.every(([, c]) => !/131, 193, 103|252, 98, 85/.test(c)), 'never green or red');
+    assert.ok(t.every(([s]) => s !== 'H' && s !== 'C'), `${id}: white points stay white: ${JSON.stringify(t)}`);
+  }
+  // every caption the lesson can show holds at most three different tinted names
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const names = new Set((await tints()).map(([s]) => s));
+    assert.ok(names.size <= 3, `beat ${i}: ${[...names].join(', ')}`);
+  }
   await ctx.close();
 });
 
@@ -217,7 +316,7 @@ test('your turn: 9 gets its own explanation and a cross, then the next step puts
   await settle(page); await page.waitForTimeout(300);
   assert.match(await text(page, '#caption'), /^Put x = 9 back: CI = 2·9 \+ 3 = 21, and MS = 30 − 9 = 21/);
   await ctx.close();
-  for (const [o, re] of [['n21', /^Yes: C ↔ M and I ↔ S, so CI = MS/], ['n30', /^30 appears in 30 − x, but x isn't 0\. C ↔ M and I ↔ S, so CI = MS/]]) {
+  for (const [o, re] of [['n21', /^Yes: C ↔ M and I ↔ S, so MS = CI/], ['n30', /^30 appears in 30 − x, but x isn't 0\. C ↔ M and I ↔ S, so MS = CI/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${o}"]`).click();
@@ -255,13 +354,16 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   before('names', 'name-guess'); before('ex1-fig', 'mark-sides'); before('given-prove', 'mark-sides'); before('bisect-meaning', 'mark-angles');
   before('two-not-enough', 'third-guess'); before('reflexive', 'post-guess'); before('post-guess', 'proof1'); before('ex2-angles', 'given2');
   before('reflexive', 'takeaway'); before('marks2', 'vertical'); before('vertical', 'post-guess2');
-  before('hon-given', 'hon-guess'); before('yt-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('meanings', 'french');
+  before('proof1-order', 'proof1-drag'); before('marks2', 'mark-hf'); before('angles-too', 'angles-solve'); before('angles-solve', 'angles-check');
+  before('yt-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('meanings', 'french');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   // "free pair" is defined where every learner reads it, and vertical angles are called one, before the takeaway relies on it
   assert.match(g.reflexive.learn, /shared side is a \*free pair\*/);
   assert.match(g.vertical.learn, /Vertical Angle Theorem\): a free pair/);
-  assert.match(g['hon-why'].learn, /Equal Right Angles Theorem/);
+  // the right triangles HON and RNO were a second practice problem: only the one your-turn problem remains
+  assert.ok(!ids.some((x) => x.startsWith('hon')), 'no second practice figure');
+  assert.equal(ids.filter((x) => x === 'your-turn').length, 1);
   assert.doesNotMatch(all, /\bround to\b/);
   assert.equal((all.match(/I have to confess/g) || []).length, 0);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

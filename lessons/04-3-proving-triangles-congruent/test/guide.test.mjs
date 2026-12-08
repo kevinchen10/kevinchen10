@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 37);
+  assert.equal(rows.length, 36);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['S.W.S.', 'L.A.L.', 'K.A.K.', 'Π.Γ.Π.', 'C.A.C.', 'A.C.A.', '△ABC ≅ △ABD', '△GHI ≅ △GFE', '△HON ≅ △RNO', '△CHI ≅ △MES', 'AB = AB', '2x + 3', '30 − x', 'x = 9', '21', 'y = −14', '106°', 'S.A.S. Postulate', 'A.S.A. Postulate', 'reflexive property', 'Vertical Angle Theorem']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['S.W.S.', 'L.A.L.', 'K.A.K.', 'Π.Γ.Π.', 'C.A.C.', 'A.C.A.', '△ABC ≅ △ABD', '△GHI ≅ △GFE', '△CHI ≅ △MES', 'AB = AB', '2x + 3', '30 − x', 'x = 9', '21', 'y = −14', '106°', 'S.A.S. Postulate', 'A.S.A. Postulate', 'reflexive property', 'Vertical Angle Theorem']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
