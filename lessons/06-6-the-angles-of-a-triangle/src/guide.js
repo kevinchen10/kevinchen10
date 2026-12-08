@@ -16,7 +16,7 @@
       { name: 'Using the theorem', beats: ['oar', 'oar-kind'],
         how: 'In the flat △OAR, ∡O = 5° and ∡A = 25°, so ∡R = 150°: an obtuse triangle. No triangle can have two obtuse angles (or two right angles).' },
       { name: 'Three corollaries', beats: ['corollary-word', 'two-triangles', 'third-angles', 'third-cor', 'right-tri', 'run-guess', 'equilateral'],
-        how: 'A corollary is a theorem that follows easily from another. In △TAC and △KLE two pairs of angles match, so the third pair does (Third Angles Corollary). In a right triangle the acute angles are complementary (Right Triangle Corollary), used to solve △RUN: x = 13, ∡R = 44°, ∡U = 46°. An equilateral triangle is equiangular (by the Isosceles Triangle Theorem), so each of its angles is 60° (Equilateral Triangle Corollary).' },
+        how: 'A corollary is a theorem that follows easily from another. In △TAC and △KLE two pairs of angles match, so the third pair does (Third Angles Corollary). In a right triangle the acute angles are complementary (Right Triangle Corollary), used to solve △RUN: x = 13, ∡R = 44°, ∡U = 46°. An equilateral triangle is equiangular, so each of its angles is 180° ÷ 3 = 60° (Equilateral Triangle Corollary).' },
       { name: 'Equal angles, equal sides', beats: ['rig', 'rig-sides'],
         how: 'In △RIG, ∡R = 30° and ∡I = 75° give ∡G = 75°; by the converse of the Isosceles Triangle Theorem the sides opposite the equal angles are equal, RG = RI, so △RIG is isosceles.' },
       { name: 'The exterior angle', beats: ['exterior-recall', 'remote', 'two-sums', 'exterior-guess', 'exterior-theorem', 'your-turn'],

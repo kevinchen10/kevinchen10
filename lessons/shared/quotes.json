@@ -220,7 +220,7 @@
     "who": "Galileo Galilei (1564–1642)",
     "source": "The Assayer (Il Saggiatore), Rome, 1623 (trans. Stillman Drake, 1957)",
     "attributed": false,
-    "ask": "Galileo read the world in triangles, and surveyors map whole countries with triangles they measure. Once a triangle's three angles are measured, what could a surveyor check to catch a mistake?",
+    "ask": "Galileo read the world in triangles, and surveyors map whole countries with triangles they measure. Once a triangle’s three angles are measured, what could a surveyor check to catch a mistake?",
     "answer": "Add up the three angles and see whether the sum comes out right. What that sum should be, and why, is what this lesson works out."
   },
   "06-7-two-more-ways-to-prove-triangles-congruent": {

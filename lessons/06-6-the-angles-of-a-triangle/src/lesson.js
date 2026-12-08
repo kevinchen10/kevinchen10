@@ -705,11 +705,11 @@
   const runBox = (ctx) => (ctx.narrow ? [-4.2, -1.1, 4.2, 3.8] : [-4.6, -1.1, 5.2, 3.8]);
   const RUN_SAY = {
     x13: `x = 13. The acute angles add to 90°: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x − 1 = 90')} and x = 13. Then ∡R = 44° and ∡U = 46°.`,
-    x11: `x = 11 makes ∡R = ∡U, but nothing says they’re equal. They’re complementary: ${nb('(3x + 5) + (4x − 6) = 90')}, so x = 13.`,
-    x26: `x ≈ 25.9 makes them add to 180°, but the right angle at N takes 90° of that: ${nb('(3x + 5) + (4x − 6) = 90')}, so x = 13.`,
+    x11: `That makes ∡R = ∡U, but nothing says they’re equal. They’re complementary: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x = 91')}, x = 13.`,
+    x26: `That makes them add to 180°, but the right angle already takes 90°: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x = 91')}, x = 13.`,
   };
   beat('run-guess', {
-    learn: `In △RUN the right angle is at N, since ${nb('UN ⊥ RN')}. Find x from the gold and pink angles. Tap ${nb('x = 13')}, ${nb('x = 11')} or ${nb('x ≈ 25.9')}.`,
+    learn: `The right angle of △RUN is at N. ${nb('∡R = (3x + 5)°')}, ${nb('∡U = (4x − 6)°')}. Tap ${nb('x = 13')}, ${nb('x = 11')} or ${nb('x ≈ 25.9')}.`,
     teach: 'Tap x = 13, x = 11 or x ≈ 25.9 below.',
     ask: 'In triangle RUN, UN ⊥ RN, ∡R = (3x + 5)° and ∡U = (4x − 6)°. Find x.',
     answer: 'x = 13: the acute angles are complementary, so (3x + 5) + (4x − 6) = 90, 7x − 1 = 90, x = 13. Then ∡R = 44° and ∡U = 46°, so the triangle is not isosceles.',
@@ -745,10 +745,10 @@
   const BW = FIG.BOW;
   const bowBox = [-0.9, -1.2, 4.9, 4.1];
   beat('equilateral', {
-    learn: `An *equilateral* triangle has all three sides equal, so by the Isosceles Triangle Theorem its three angles are equal too. Each is ${nb('180° ÷ 3 = 60°')}.`,
+    learn: `An *equilateral* triangle has all three sides equal, so it is equiangular too: its three angles are equal. Each is ${nb('180° ÷ 3 = 60°')}.`,
     teach: 'Equilateral: 60° each.',
     ask: 'Why does each angle of an equilateral triangle measure 60°?',
-    answer: 'Its sides are all equal, so it is equiangular: its angles are all equal (by the Isosceles Triangle Theorem, the angles opposite equal sides are equal). Three equal angles that add to 180° are 60° each: the Equilateral Triangle Corollary.',
+    answer: 'Its sides are all equal, so it is equiangular: its three angles are equal (an equilateral triangle is equiangular, as the isosceles lesson showed). Three equal angles that add to 180° are 60° each: the Equilateral Triangle Corollary.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), S.card.hide(), fadeAll([S.rSides, S.rNames, S.rSq, S.rTxt, S.rVal], 0.5), ...S.rArc.map((a) => a.hide())]));

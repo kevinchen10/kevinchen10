@@ -223,7 +223,7 @@ test('your turn: the tempting 150° gets its own explanation and a cross; 30° g
 
 test('each wrong pick of the other guesses gets its own reason', async () => {
   const cases = [['sum-guess', 'dep', /^It doesn’t depend/], ['sum-guess', 'd360', /^360° is a full turn/], ['sum-guess', 'd90', /^90° is a right angle/],
-    ['oar', 'd30', /^30° is ∡O\s\+\s∡A/], ['oar', 'd60', /^60° is a third of 180°/], ['run-guess', 'x11', /^x = 11 makes ∡R\s=\s∡U, but nothing says they’re equal\. They’re complementary: \(3x\s*\+\s*5\)\s*\+\s*\(4x\s*−\s*6\)\s*=\s*90/], ['run-guess', 'x26', /^x ≈ 25\.9 makes them add to 180°/],
+    ['oar', 'd30', /^30° is ∡O\s\+\s∡A/], ['oar', 'd60', /^60° is a third of 180°/], ['run-guess', 'x11', /^That makes ∡R\s=\s∡U, but nothing says they’re equal\. They’re complementary: \(3x\s*\+\s*5\)\s*\+\s*\(4x\s*−\s*6\)\s*=\s*90/], ['run-guess', 'x26', /^That makes them add to 180°, but the right angle already takes 90°/],
     ['rig', 'd105', /^105° is 30\s\+\s75/], ['rig', 'd45', /^45° would make the sum 150°/], ['exterior-guess', 'one', /^180(°|∘)\s*−\s*∡A\s*−\s*∡B is ∡1/], ['exterior-guess', 'a', /^∡2 is larger than ∡A alone/]];
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [id, opt, re] of cases) {
@@ -305,7 +305,9 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   for (const id of ids.slice(0, ids.indexOf('sum-guess'))) assert.doesNotMatch(g[id].learn + g[id].teach, /180|same (exact )?number/, `${id} gives the sum away`);
   // earlier theorems are named where they are used
   assert.match(g['rig-sides'].learn, /converse of the Isosceles Triangle Theorem/);
-  assert.match(g.equilateral.learn, /Isosceles Triangle Theorem/);
+  assert.match(g.equilateral.learn, /so it is equiangular too: its three angles are equal/);
+  // run-guess states both angles and names the three boxes (its equations are KaTeX groups in the source)
+  assert.match(g['run-guess'].learn, /\(3x \+ 5\).*\(4x - 6\).*Tap .*x = 13.*x = 11.*x \\approx\s+25\.9/);
   assert.match(g.takeaway.learn, /Exterior Angle Sum Theorem/);
   await ctx.close();
 });
