@@ -56,16 +56,6 @@ test('two points: AB = A′B′ ≈ 3.76; C and D where AA′ and BB′ cross �
   assert.equal(r(a1 + a3, 6), 90);
 });
 
-test('triangle RAM: M is R reflected; AR = AM wherever A is on ℓ (3.9 at the start)', () => {
-  const R = FIG.RAM;
-  assert.deepEqual(CH8.reflect(R.R, R.line), R.M);
-  assert.equal(r(FIG.dist(R.A, R.R), 1), 3.9);
-  for (let y = R.range[0]; y <= R.range[1]; y += 0.5) assert.equal(r(FIG.dist([0, y], R.R), 9), r(FIG.dist([0, y], R.M), 9));
-  // A never reaches RM (y = 1), where the triangle would flatten into a segment
-  assert.ok(R.range[0] > R.R[1] && R.range[0] > R.M[1]);
-  assert.ok(R.range[0] <= R.A[1] && R.A[1] <= R.range[1]);
-});
-
 test('clock: the real clock reads 11:40; its mirror image puts the hands where 12:20 would be', () => {
   const real = FIG.clockSpec(11, 40), seen = FIG.mirrorSpec(real, 'seen'), c = FIG.CLOCK.real, s = FIG.CLOCK.seen;
   const heading = (o, p) => ((Math.atan2(p[1] - o[1], p[0] - o[0]) * 180 / Math.PI) + 360) % 360;

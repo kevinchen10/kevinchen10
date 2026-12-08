@@ -66,8 +66,6 @@
     box: [-7, -3.6, 7, 3.6], line: [[0, -3.6], [0, 3.6]], bounds: [-6, -3, 6, 3.4],
     A: [-4, 2.2], B: [-2.4, -1.2], A1: [4, 2.2], B1: [2.4, -1.2], C: [0, 2.2], D: [0, -1.2],
   };
-  // A slides on ℓ only above RM (y = 1), where triangle RAM would flatten into a segment
-  F.RAM = { box: [-6, -3, 6, 5], line: [[0, -3], [0, 5]], R: [-3, 1], M: [3, 1], A: [0, 3.5], range: [1.8, 4.4] };
 
   // ---------------------------------------------------------------- the clock
   // The real clock at (3, 0) shows 11:40: the hour hand 10° before 12, the minute hand on the 8. What the mirror x = 0 shows

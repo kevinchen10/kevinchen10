@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -58,13 +58,12 @@ async function dragWorld(page, a, b) {
 const EXPLORE = {
   toward: [[[-4, 0.6], [0, 0.6]]],
   'drag-two': [[[-4, 2.2], [-2, 3]], [[-2.4, -1.2], [3, -2]]],
-  'ram-slide': [[[0, 3.5], [0, 2.5]], [[0, 2.5], [0, 4.3]]],
 };
 async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
 }
-const OPT = { segments: ['both', 'half'], idea: ['two', 'one'], 'two-points': ['equal', 'depends'], ram: ['always', 'depends'], clock: ['t1140', 't1240'] };
+const OPT = { segments: ['both', 'half'], idea: ['two', 'one'], 'two-points': ['equal', 'depends'], clock: ['t1140', 't1240'] };
 const TAP = { windmill: [[7.2, 3.4], [3.8, 3.4]] };
 async function answer(page, id, wrong) {
   if (TAP[id]) return tapWorld(page, TAP[id][wrong ? 1 : 0]);
@@ -96,7 +95,9 @@ test('no visible text names the book, its author or an exercise', async () => {
   const re = new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'); // names that must never appear, encoded
   const guide = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(guide, re);
-  assert.doesNotMatch(guide, /escher|mason|house of the arrow|day and night/i, 'real names stay in the teacher’s background notes');
+  assert.doesNotMatch(guide, /mason|house of the arrow/i, 'the novel’s name stays in the teacher’s background notes');
+  // the woodcut is a stand-in drawing, so its caption names the original
+  assert.match(guide, /M\. C\. Escher’s woodcut \*Day and Night\*/);
   for (let i = 0; i < n; i++) {
     await goTo(page, i); await settle(page);
     assert.doesNotMatch(await page.evaluate(() => document.body.innerText), re, `beat ${i}`);
@@ -150,7 +151,6 @@ test('every wrong pick of every guess has its own reason, and each fits three li
   const cases = [['segments', 'half', /^It does cut each in half/], ['segments', 'square', /^A right angle, yes, and also right through the middle/],
     ['idea', 'one', /^One point is not enough/], ['idea', 'same', /^Many points are that far from ℓ, a whole line of them/],
     ['two-points', 'depends', /^A fair thing to wonder/], ['two-points', 'longer', /^Look at the teal readouts: the same length, 3\.8/],
-    ['ram', 'depends', /^Wherever A sits on ℓ/], ['ram', 'never', /^It always is/],
     ['clock', 't1240', /^Tempting: 20 past flips to 40\. But the hour hand flips too/], ['clock', 't1120', /^The hour is right, but the minute hand flips too/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -200,7 +200,7 @@ test('your turn: the tempting 12:40 gets its own explanation and a red cross; 11
   await b.ctx.close();
 });
 
-test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A′B′ = 3.8; AR = AM = 3.9; CW = C′W′ = 3.9; r', async () => {
+test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A′B′ = 3.8; CW = C′W′ = 3.9; r', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const count = (t, s) => t.split(s).length - 1;
   await goTo(page, await idx(page, 'toward')); assert.equal(await settle(page), 'exploring');
@@ -210,8 +210,6 @@ test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A�
   assert.ok(count(await text(page, '#labels'), '0') >= 2, 'both distances read 0 on the mirror');
   await goTo(page, await idx(page, 'drag-two')); await settle(page); await page.waitForTimeout(300);
   assert.equal(count(await text(page, '#labels'), '3.8'), 2);
-  await goTo(page, await idx(page, 'ram-slide')); await settle(page); await page.waitForTimeout(300);
-  assert.equal(count(await text(page, '#labels'), '3.9'), 2);
   await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
   assert.equal(count(await text(page, '#labels'), '3.9'), 2);
   await goTo(page, await idx(page, 'why-c')); await settle(page); await page.waitForTimeout(300);
@@ -223,7 +221,7 @@ test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A�
   await ctx.close();
 });
 
-test('explores: Continue stays locked until P is on the mirror, both dots have moved, and A has slid 2 units (staying above RM)', async () => {
+test('explores: Continue stays locked until P is on the mirror, and both dots have moved', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'toward')); assert.equal(await settle(page), 'exploring');
   assert.equal(await nextLocked(page), true);
@@ -240,11 +238,6 @@ test('explores: Continue stays locked until P is on the mirror, both dots have m
   await dragWorld(page, [-2.4, -1.2], [3, -2]);
   assert.match(await screen(page), /moved: 2 of 2/);
   assert.equal(await nextLocked(page), false);
-  await goTo(page, await idx(page, 'ram-slide')); assert.equal(await settle(page), 'exploring');
-  await dragWorld(page, [0, 3.5], [0, 2.5]);
-  assert.equal(await nextLocked(page), true);
-  await dragWorld(page, [0, 2.5], [0, 4.3]);
-  assert.equal(await nextLocked(page), false);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -257,7 +250,7 @@ test('first-timer order: shown before asked, need and idea before each construct
   before('toward', 'merge'); before('merge', 'definition'); before('need', 'idea'); before('idea', 'arc-1'); before('arc-1', 'arcs-2'); before('arcs-2', 'why-c');
   before('why-c', 'c-is-p'); before('two-points', 'drag-two'); before('drag-two', 'theorem'); before('theorem', 'confess');
   before('confess', 'proof-need'); before('proof-need', 'trick-idea'); before('trick-idea', 'point-d'); before('point-d', 'sas-need'); before('sas-need', 'mark-c'); before('mark-c', 'sas-1');
-  before('sas-1', 'complements'); before('complements', 'sas-2'); before('sas-2', 'ram'); before('ram', 'clock'); before('clock', 'resolve');
+  before('sas-1', 'complements'); before('complements', 'sas-2'); before('sas-2', 'clock'); before('clock', 'resolve');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
@@ -272,7 +265,7 @@ test('first-timer order: shown before asked, need and idea before each construct
   // the trick is a question before it is done
   assert.match(g['trick-idea'].learn, /\?/);
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['windmill', /same height|as far/i], ['segments', /right angle|in half/i], ['two-points', /equal|keeps the distance/i], ['ram', /always|AR = AM/]]) {
+  for (const [id, re] of [['windmill', /same height|as far/i], ['segments', /right angle|in half/i], ['two-points', /equal|keeps the distance/i]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();

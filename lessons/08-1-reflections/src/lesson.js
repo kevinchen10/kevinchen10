@@ -9,7 +9,7 @@
 (function (root) {
   const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, ShowPassingFlash } = E;
   const FIG = root.FIG, K = FIG.K;
-  const { WOOD, PLANE, CON, TWO, RAM, CLOCK, TEASER } = FIG;
+  const { WOOD, PLANE, CON, TWO, CLOCK, TEASER } = FIG;
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -125,7 +125,7 @@
   }
 
   beat('woodcut', {
-    learn: 'A famous woodcut, a print carved in wood: birds fly over two views of one countryside, by day and by night, each mirroring the other.',
+    learn: 'M. C. Escher’s woodcut *Day and Night*, a print carved in wood: birds fly over two views of one countryside, each mirroring the other.',
     teach: 'A woodcut: two views of one countryside.',
     ask: 'What does the woodcut show, and how are its two halves related?',
     answer: 'Birds flying over two views of the same countryside, by day on the left and by night on the right. Each view is the mirror image of the other.',
@@ -479,10 +479,9 @@
   const eqPlace = (ctx) => (ctx.narrow ? 'bottom' : 'right');
   // on a phone the proof's figure (A, B and their images at the start places) gets a tighter frame
   const proofBox = (ctx) => (ctx.narrow ? [-4.9, -3.4, 4.9, 4.4] : TWO.box);
-  // and a taller, narrower stage for dragging A and B (and A along ℓ), so the dots are big enough to hold
+  // and a taller, narrower stage for dragging A and B, so the dots are big enough to hold
   const twoBox = (ctx) => (ctx.narrow ? [-4.9, -4.6, 4.9, 4.8] : TWO.box);
   const twoBounds = (ctx) => (ctx.narrow ? [-4.2, -4, 4.2, 4.2] : TWO.bounds);
-  const ramBox = (ctx) => (ctx.narrow ? [-4.2, -3, 4.2, 5] : RAM.box);
   beat('why-c', {
     learn: 'PA and AC are both r, so PA = AC. In the same way, PB = BC. So A and B are each just as far from P as from C.',
     teach: 'PA = AC and PB = BC.',
@@ -843,77 +842,6 @@
     await ctx.play(AnimGroup([tf.ab.flash(), tf.ab1.flash()]));
   });
 
-  // ================================================================== ram: must △RAM be isosceles?
-  function ramFigure(ctx) {
-    const mirror = CH8.mirror(ctx.scene, RAM.line, { clip: within(ctx, ramBox(ctx)), name: 'ℓ', nameAt: 0.95, nameSide: -1, size: nm(ctx) });
-    const R = point(ctx, 'R', RAM.R, 200), M = point(ctx, 'M', RAM.M, -20, { color: K.gold });
-    const A = CH8.figure(ctx.scene, { id: 'ramA', paths: [], points: { A: { p: () => S.ramA, nameDeg: 160 } } }, { size: nm(ctx), z: 12 });
-    const away = () => [0, (S.ramA[1] + RAM.R[1] + RAM.M[1]) / 3]; // the centroid: labels sit outside the triangle
-    const ar = lenSeg(ctx, () => S.ramA, RAM.R, away), am = lenSeg(ctx, RAM.M, () => S.ramA, away);
-    const rm = seg(RAM.R, RAM.M, { z: 6 });
-    return { mirror, R, M, A, ar, am, rm };
-  }
-  const RAM_SAY = {
-    always: 'Yes. A is on the mirror, so A is its own image, and M is R’s image. By the Reflection Distance Theorem, AR = AM.',
-    depends: 'Wherever A sits on ℓ, it is its own image, and M is R’s image. So the Reflection Distance Theorem gives AR = AM every time.',
-    never: 'It always is. A is its own image and M is R’s, so the Reflection Distance Theorem gives AR = AM: two equal sides.',
-  };
-  beat('ram', {
-    learn: 'M is the reflection of R through ℓ, and A is a point on ℓ. Must triangle RAM be isosceles? Tap one of the three boxes below.',
-    teach: 'Tap whether △RAM must be isosceles.',
-    ask: 'M is the reflection of R through ℓ and A is on ℓ. Must △RAM be isosceles?',
-    answer: 'Yes, always: A is its own image and M is R’s image, so the Reflection Distance Theorem gives AR = AM.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    S.tf = null; S.pr = null; S.two = null;
-    tints(ctx, []);
-    ctx.say();
-    frameNow(ctx, ramBox(ctx));
-    S.ramA = RAM.A.slice();
-    const rf = (S.rf = ramFigure(ctx));
-    await ctx.play(rf.mirror.show());
-    await ctx.play(AnimGroup([rf.R.show({ runTime: 0.5 }), rf.M.show({ runTime: 0.5 }), rf.A.show({ runTime: 0.5 })]));
-    await ctx.play(LaggedStart([rf.ar.show(), rf.am.show(), Create(rf.rm, { runTime: 0.8 })], { lagRatio: 0.4 }));
-    const w = (S.opts = options(ctx, [{ id: 'always', text: 'Yes, always' }, { id: 'never', text: 'No, never' }, { id: 'depends', text: 'It depends where A is on ℓ' }]));
-    await ctx.play(frame(ctx, ramBox(ctx), { bottom: w.inset().bottom }, 0.6));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'always' });
-    tints(ctx, teal('AR', 'AM'));
-    say(ctx, RAM_SAY[g] || RAM_SAY.always, 'AR = AM: reflection keeps distance.');
-    await ctx.play(w.reveal('always'));
-    rf.ar.set({ color: K.teal, label: 'length' });
-    rf.am.set({ color: K.teal, label: 'length' });
-    await ctx.play(AnimGroup([rf.ar.flash(), rf.am.flash()]));
-  });
-
-  // ================================================================== ram-slide: A anywhere on ℓ (habit d)
-  const RAM_DONE = 'Wherever A sits on the mirror, AR = AM: triangle RAM is always isosceles.';
-  beat('ram-slide', {
-    learn: 'Slide the white dot A up and down the mirror. The triangle changes shape, but watch AR and AM.',
-    teach: 'Slide A along ℓ; watch AR and AM.',
-    ask: 'As A slides along the mirror, what happens to AR and AM?',
-    answer: 'The triangle changes shape, but AR and AM stay equal: △RAM is isosceles wherever A is on ℓ.',
-  }, async (ctx) => {
-    tints(ctx, teal('AR', 'AM'));
-    ctx.say();
-    if (S.opts) { await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, ramBox(ctx), {}, 0.6)])); S.opts = null; }
-    if (ctx.rebuilding) { say(ctx, RAM_DONE, 'AR = AM wherever A is.'); return; }
-    const st = ctx.store;
-    st.travel = 0;
-    let last = S.ramA.slice();
-    const w = (S.drag = W.dragPoint(ctx.scene, S.ramA, { bounds: [0, RAM.range[0], 0, RAM.range[1]], label: 'The white dot A on the mirror: slide it up or down' }));
-    w.on((v) => {
-      S.ramA = [0, v[1]];
-      st.travel += Math.abs(v[1] - last[1]);
-      last = S.ramA.slice();
-      if (st.travel >= 2) say(ctx, RAM_DONE, 'AR = AM wherever A is.');
-      ctx.poke();
-    });
-    await ctx.explore({ done: () => st.travel >= 2 });
-    w.lock();
-    await leave(ctx);
-  });
-
   // ================================================================== clock: your turn
   function clockFigures(ctx) {
     // the seen clock has ticks and hands but no numerals: he reads it by its hands, as anyone would. The real clock's
@@ -938,7 +866,7 @@
     answer: '11:40: the mirror swaps left and right, so the minute hand on the 4 is really on the 8 (40 minutes), and the hour hand just past 12 is really just before 12.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.rf = null; S.drag = null; S.ramA = null;
+    S.tf = null; S.pr = null; S.two = null;
     tints(ctx, []);
     ctx.say();
     frameNow(ctx, clockBox(ctx));
