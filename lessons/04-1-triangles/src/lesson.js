@@ -195,7 +195,7 @@
   });
 
   beat('name', {
-    learn: 'Its corners A, B and C are its vertices. We name it △ABC; △ means “triangle”. Any order works: with three corners, every order goes around it.',
+    learn: 'Its corners A, B and C are its vertices. We name it △ABC; △ means “triangle”. A name goes around the corners; with three, any order does.',
     teach: 'Read the name △ABC',
     ask: 'Name this triangle in two other ways.',
     answer: 'Any order of the vertices: △BCA, △CAB, △ACB, △BAC or △CBA.',
@@ -232,7 +232,10 @@
     ctx.say();
     const f = S.abc;
     await fadeAway(ctx, S.sideNames, 0.5);
-    S.arcs = ['A', 'B', 'C'].map((v) => f.angle(v, arcOpts(ctx, { label: `\\angle ${v}` })));
+    // on a phone the triangle is small, so the arcs and their names keep the same pixel size in both modes (teaching mode
+    // would otherwise push the three names together in the middle)
+    const ui = ctx.uiScale, px = ctx.narrow ? { rpx: 22 / ui, labelGap: 8 / ui, size: 14 / ui } : {};
+    S.arcs = ['A', 'B', 'C'].map((v) => f.angle(v, arcOpts(ctx, Object.assign({ label: `\\angle ${v}` }, px))));
     await ctx.play(LaggedStart(S.arcs.map((a) => a.show()), { lagRatio: 0.5 }));
   });
 
@@ -261,7 +264,7 @@
   };
 
   beat('included-side', {
-    learn: '$\\overline{AB}$ runs from the vertex of ∠A to the vertex of ∠B, so it lies between them. We say $\\overline{AB}$ is *included* between ∠A and ∠B.',
+    learn: '$\\overline{AB}$ runs from the vertex of ∠A to the vertex of ∠B, so it lies between them: it is *included* between those two angles.',
     teach: 'Side $\\overline{AB}$ joins ∠A and ∠B',
     ask: 'Which side is included between ∠A and ∠B? Why?',
     answer: '$\\overline{AB}$: its endpoints are the vertices of the two angles.',
@@ -291,7 +294,7 @@
   });
 
   beat('opposite', {
-    learn: '$\\overline{AB}$ misses C, the vertex of ∠C; it lies across the triangle. So $\\overline{AB}$ is *opposite* ∠C, and ∠C is opposite $\\overline{AB}$.',
+    learn: '$\\overline{AB}$ misses C, the vertex of ∠C: it lies across the triangle from it. So $\\overline{AB}$ and ∠C are *opposite* each other.',
     teach: 'The arrow crosses from ∠C to $\\overline{AB}$',
     ask: 'What does it mean for a side to be opposite an angle?',
     answer: 'The side lies across the triangle from the angle: it does not contain the angle\'s vertex.',
@@ -370,9 +373,17 @@
 
   // ================================================================== names by sides
   // three triangles in a row (wide) or a column (narrow): the offsets of △ABC, △DEF and △GHI
-  const TRIO = (ctx) => (ctx.narrow
-    ? { off: [[0, 7.2], [0, 0], [0, -7.0]], spec: { x0: -3, x1: 3.5, y0: -8.5, y1: 9.8, lp: 34, rp: 34, tp: 26, bp: 26 } }
-    : { off: [[-7.2, 0], [0.5, 0], [7.3, 0]], spec: { x0: -10.2, x1: 9.3, y0: -1.5, y1: 2.6, lp: 34, rp: 30, tp: 30, bp: 34 } });
+  function TRIO(ctx) {
+    if (!ctx.narrow) return { off: [[-7.2, 0], [0.5, 0], [7.3, 0]], spec: { x0: -10.2, x1: 9.3, y0: -1.5, y1: 2.6, lp: 34, rp: 30, tp: 30, bp: 34 } };
+    // a column: the gap between two triangles is fixed in screen px (the lengths under AB and the next triangle's top letter
+    // grow with the teaching-mode scale), so solve for the zoom as fitBox does, then turn the px gap into world units
+    const i = ctx.insets, ui = ctx.uiScale, pad = 10, lp = 34 * ui, tp = 26 * ui, gapPx = 80 * ui;
+    const H = 4.1 + 4.0 + 3.464; // the heights of △ABC, △DEF and △GHI
+    const bw = ctx.size.w - i.left - i.right - 2 * pad, bh = ctx.size.h - i.top - i.bottom - 2 * pad;
+    const s = Math.max(4, Math.min((bw - 2 * lp) / 6.5, (bh - 2 * tp - 2 * gapPx) / H, 200 * ui));
+    const g = gapPx / s, o0 = 4 + g, o2 = -3.464 - g; // △ABC's base sits g above △DEF's top; △GHI's top g below △DEF's base
+    return { off: [[0, o0], [0, 0], [0, o2]], spec: { x0: -3, x1: 3.5, y0: -1.5 + o2, y1: 2.6 + o0, lp: 34, rp: 34, tp: 26, bp: 26 } };
+  }
   const shiftTri = (t, d) => { const o = {}; for (const k in t) o[k] = [t[k][0] + d[0], t[k][1] + d[1]]; return o; };
 
   beat('scalene', {
@@ -536,7 +547,10 @@
   });
 
   // ================================================================== names by angles
-  const KINDS = [{ deg: 40, name: 'acute' }, { deg: 90, name: 'right' }, { deg: 130, name: 'obtuse' }];
+  // the lesson's own angles at A: ∠A of △ABC (about 47°), and the right and the obtuse angle (about 100.5°) that dragging C
+  // above A or past A makes in the explore
+  const KINDS = [{ tri: TRI.ABC, name: 'acute' }, { tri: TRI.RIGHT, name: 'right' }, { tri: TRI.OBTUSE, name: 'obtuse' }]
+    .map((k) => Object.assign(k, { deg: TRI.angles(k.tri).A }));
   beat('angle-kinds', {
     learn: 'Triangles also get names from their angles. Recall: an acute angle is less than 90°, a right angle is 90°, and an obtuse one is more.',
     teach: 'Recall the three kinds of angle',
@@ -551,7 +565,7 @@
     S.kinds = KINDS.map((k, i) => {
       const fan = AN.fan(ctx.scene, { at: V[i].slice(), len: L, rays: [
         { id: 'a', deg: 0, width: sw(ctx), dot: false, arrow: false }, { id: 'b', deg: k.deg, width: sw(ctx), dot: false, arrow: false }] });
-      const arc = fan.arc('a', 'b', { color: K.text, label: 'measure', rpx: n ? 26 : 32, size: n ? 15 : 17, fill: 0.1, labelGap: 10 });
+      const arc = fan.arc('a', 'b', { color: K.text, label: (m) => `${Math.round(m)}^{\\circ}`, rpx: n ? 26 : 32, size: n ? 15 : 17, fill: 0.1, labelGap: 10 });
       const mid = [V[i][0] + (k.deg > 90 ? 0.4 : 1.2), V[i][1]];
       const name = FIG.tag(ctx, k.name, mid, 0, 24, { color: K.text });
       return { fan, arc, name, mobs: [...fan.mobs, arc, name] };
@@ -572,7 +586,7 @@
     const ui = ctx.uiScale, n = ctx.narrow;
     const found = (S.found = new Set());
     // the three measures: inside the angles (wide); on a phone they would crowd the small triangle, so a fourth row reads them
-    const angTex = (v3) => { const a = TRI.angles(v3); return ['A', 'B', 'C'].map((v) => `\\angle ${v} = ${Math.round(a[v])}^\\circ`).join(',\\ \\ '); };
+    const angTex = (v3) => { const a = TRI.angles(v3); return ['A', 'B', 'C'].map((v) => `\\measuredangle ${v} = ${Math.round(a[v])}^\\circ`).join(',\\ \\ '); };
     const items = [{ text: 'Found 0 of 2:' }, { text: 'an obtuse angle', color: K.muted }, { text: 'a right angle', color: K.muted }];
     if (n) items.push({ tex: angTex(TRI.ABC) });
     const plan = rowsPlan(ctx, items, { size: n ? 15 : 18 });
@@ -632,11 +646,43 @@
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   });
 
+  // ---- △FEB, a long, low triangle with no equal sides: the learner names it by its angles before the definitions come
+  const FEB_SPEC = (ctx, ins) => ({ x0: -3.5, x1: 3.5, y0: -1, y1: 0.9, lp: 40, rp: 40, tp: 40, bp: 40, ins });
+  const SAY_KIND = {
+    obtuse: 'Yes: ∠B measures 115.7°, more than 90°. One obtuse angle is enough to make a triangle obtuse.',
+    acute: 'Tempting: ∠F and ∠E are acute. But acute needs every angle acute, and ∠B measures 115.7°, so △FEB is obtuse.',
+    right: 'No angle measures exactly 90°. ∠B measures 115.7°, more than 90°, and one obtuse angle makes △FEB obtuse.',
+  };
+  beat('kind-guess', {
+    learn: 'Here is △FEB with its angle measures. Guess: which name would it get from its angles? Tap acute, right or obtuse below, then the › arrow.',
+    teach: 'Tap acute, right or obtuse below, then ›',
+    ask: 'Before the definitions: is △FEB acute, right or obtuse? Why?',
+    answer: 'Obtuse: ∠B measures 115.7°, more than 90°. One obtuse angle is enough, even though its other two angles are acute.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'acute', text: 'acute' }, { id: 'right', text: 'right' }, { id: 'obtuse', text: 'obtuse' }]));
+    // the three measures: inside the angles (wide); on a phone the triangle is too thin for that, so a row above it
+    const DEG = { F: '43.5', E: '20.8', B: '115.7' };
+    const plan = ctx.narrow ? rowsPlan(ctx, ['F', 'E', 'B'].map((v) => ({ tex: `\\measuredangle ${v} = ${DEG[v]}^\\circ` })), { size: 16, gap: 14 }) : null;
+    camNow(ctx, FEB_SPEC(ctx, Object.assign({ bottom: w.inset().bottom }, plan ? topIns(ctx, plan) : {})));
+    const f = (S.feb = tri(ctx, TRI.FEB));
+    await ctx.play(f.show());
+    const gaps = { F: 54, E: 92, B: 34 };
+    S.febMeas = plan ? rowsMake(ctx, plan, topY(ctx)) : ['F', 'E', 'B'].map((v) => f.measure(v, { digits: 1, size: 16, gap: gaps[v] }));
+    await ctx.play(LaggedStart(S.febMeas.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'obtuse' });
+    ctx.say(SAY_KIND[g], '△FEB is obtuse: ∠B measures 115.7°');
+    await ctx.play(w.reveal('obtuse'));
+    await ctx.play(f.glow('B')); // the one obtuse angle
+  });
+
   // ---- three small triangles with their names by angles
   const ANGLE_DEFS = [
     { verts: TRI.ABC, name: 'acute', cond: 'iff every angle is acute', focus: ['A', 'B', 'C'] },
     { verts: TRI.RIGHT, name: 'right', cond: 'iff one of its angles is right', right: 'A' },
-    { verts: TRI.OBTUSE, name: 'obtuse', cond: 'iff one of its angles is obtuse', focus: ['A'] },
+    { verts: TRI.FEB, name: 'obtuse', cond: 'iff one of its angles is obtuse', focus: ['B'] }, // △FEB, shrunk
   ];
   const SMALL = 0.55;
   function smallTrio(ctx) {
@@ -656,21 +702,29 @@
       off = [[-5.3, 0], [0, 0], [5.4, 0]];
       spec = { x0: -7.5, x1: 7.5, y0: -0.9, y1: 1.45, lp: 24, rp: 24, tp: 24, bp: 26, ins: { bottom: Math.round(74 * ui) } };
     }
-    const pts = ANGLE_DEFS.map((d, i) => { const o = {}; for (const nm in d.verts) o[nm] = [d.verts[nm][0] * k + off[i][0], d.verts[nm][1] * k + off[i][1]]; return o; });
+    // every base on the same line (△FEB is lower than the others), so the names under them line up
+    const pts = ANGLE_DEFS.map((d, i) => {
+      const o = {}, dy = (-1.5 - Math.min(...Object.values(d.verts).map((p) => p[1]))) * k;
+      for (const nm in d.verts) o[nm] = [d.verts[nm][0] * k + off[i][0], d.verts[nm][1] * k + off[i][1] + dy];
+      return o;
+    });
     return { pts, spec, k };
   }
   beat('angle-defs', {
-    learn: 'A triangle is *acute* iff every angle is acute, *right* iff one of its angles is right, and *obtuse* iff one of its angles is obtuse.',
+    learn: 'A triangle is *acute* iff every angle is acute, *right* iff one of its angles is right, and *obtuse*, like △FEB, iff one of its angles is obtuse.',
     teach: 'Read the three names by angles',
     ask: 'Give the three names a triangle can get from its angles, with their definitions.',
     answer: 'Acute: every angle is acute. Right: one of its angles is right. Obtuse: one of its angles is obtuse.',
   }, async (ctx) => {
-    await wipe(ctx);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
     const L = smallTrio(ctx);
-    camNow(ctx, L.spec);
-    S.small = L.pts.map((p) => tri(ctx, p, { labels: false }));
+    // only △FEB's three sides stay; it shrinks into the obtuse place as the camera widens, and two small triangles join it
+    const feb = S.feb, keep = ['FE', 'EB', 'BF'].map((k) => feb.side(k));
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await fadeAway(ctx, ctx.scene.mobs.filter((m) => !keep.includes(m)), 0.6);
+    await ctx.play(AnimGroup([cam(ctx, L.spec, { runTime: 1.4 }), feb.moveTo(L.pts[2], { runTime: 1.4 })]));
+    S.small = [tri(ctx, L.pts[0], { labels: false }), tri(ctx, L.pts[1], { labels: false }), feb];
     const markAnims = ANGLE_DEFS.map((d, i) => {
       const f = S.small[i];
       if (d.right) return [f.mark(d.right, { kind: 'right', color: K.text, recolor: false })];
@@ -685,11 +739,12 @@
       const width = n ? stageW(ctx) - 10 : Math.min(250 * ui, stageW(ctx) / 3 - 10);
       return [T(d.name, [cx, y], { size: size + 2 }), T(d.cond, [cx, y + 24 * ui], { size, width, valign: 'top' })];
     });
-    await ctx.play(LaggedStart(S.small.map((f, i) => Succession([f.show({ runTime: 0.8 }), AnimGroup(markAnims[i]), LaggedStart(S.defTexts[i].map((t) => Write(t, { runTime: 0.8 })), { lagRatio: 0.4 })])), { lagRatio: 0.55 }));
+    // △FEB is already drawn: it gets only its arc and its words
+    await ctx.play(LaggedStart(S.small.map((f, i) => Succession([...(i < 2 ? [f.show({ runTime: 0.8 })] : []), AnimGroup(markAnims[i]), LaggedStart(S.defTexts[i].map((t) => Write(t, { runTime: 0.8 })), { lagRatio: 0.4 })])), { lagRatio: 0.55 }));
   });
 
   beat('acute-all', {
-    learn: 'Acute needs every angle acute; obtuse needs just one obtuse angle. This obtuse triangle has two acute angles, yet it isn\'t acute.',
+    learn: 'Acute needs every angle acute; obtuse needs just one obtuse angle. △FEB has two acute angles, yet it isn\'t acute.',
     teach: 'Compare “every” with “one”',
     ask: 'Can an obtuse triangle have acute angles? How many?',
     answer: 'Yes: it has one obtuse angle, and its other two angles are acute. Having acute angles does not make a triangle acute; every angle must be.',
@@ -701,9 +756,29 @@
       LG.highlight(S.defTexts[2][1], 'one', { color: K.text }),
     ], { lagRatio: 0.5 }));
     const f = S.small[2];
-    const extra = ['B', 'C'].map((v) => f.mark(v, { n: 1, kind: 'arc', color: K.text })); // the acute angles white, the obtuse one stays teal
+    const extra = ['F', 'E'].map((v) => f.mark(v, { n: 1, kind: 'arc', color: K.text })); // △FEB's acute angles white, ∠B stays teal
     await ctx.play(AnimGroup(extra));
-    await ctx.play(AnimGroup([f.glow('B'), f.glow('C')]));
+    await ctx.play(AnimGroup([f.glow('F'), f.glow('E')]));
+  });
+
+  beat('two-words', {
+    learn: 'Back to △FEB. Its three sides all differ, so by its sides it is scalene. With both names, it is a *scalene obtuse* triangle.',
+    teach: 'Read both names of △FEB',
+    ask: 'Give △FEB its two names.',
+    answer: 'Scalene (its sides, about 2.8, 5.3 and 7, all differ) and obtuse (∠B is more than 90°): a scalene obtuse triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, f = S.feb;
+    const plan = rowsPlan(ctx, [{ tex: '\\text{scalene}\\ \\ \\text{obtuse}' }], { size: n ? 18 : 22 });
+    // the two other small triangles and the words fade; △FEB grows back to full size, with its letters and its side lengths
+    // (△FEB's white arcs at F and E have done their job; the teal arc at B, its obtuse angle, stays)
+    await ctx.play(AnimGroup([FadeOut(live(S.small[0].mobs, S.small[1].mobs, S.defTexts), { runTime: 0.6 }), f.unmark('F'), f.unmark('E')]));
+    await ctx.play(AnimGroup([cam(ctx, FEB_SPEC(ctx, topIns(ctx, plan)), { runTime: 1.4 }), f.moveTo(TRI.FEB, { runTime: 1.4 })]));
+    await ctx.play(LaggedStart(['F', 'E', 'B'].map((v) => FadeIn(f.label(v), { runTime: 0.4 })), { lagRatio: 0.3 }));
+    S.febLens = ['BF', 'FE', 'EB'].map((k) => f.measure(k, { digits: 1, size: MS(ctx) }));
+    await ctx.play(LaggedStart(S.febLens.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    S.twoNames = rowsMake(ctx, plan, topY(ctx));
+    await ctx.play(Write(S.twoNames[0], { runTime: 1 }));
   });
 
   beat('equiangular', {
@@ -714,61 +789,18 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const top = topText(ctx, 'equiangular iff its three angles are equal', ctx.narrow ? 16 : 19);
+    const n = ctx.narrow, ui = ctx.uiScale;
+    const top = topText(ctx, 'equiangular iff its three angles are equal', n ? 16 : 19);
     const rows = (S.eqRows = [top.mob]);
-    camNow(ctx, GHI_SPEC(ctx, [0, 0], { top: Math.ceil(top.h + 12 * ctx.uiScale) }));
+    // the measures: inside the angles (wide); on a phone the three would meet in the middle, so one row under the definition
+    const plan = n ? rowsPlan(ctx, [{ tex: '\\measuredangle G = \\measuredangle H = \\measuredangle I = 60^\\circ', color: K.teal }], { size: 16 }) : null;
+    const eqY = topY(ctx) + top.h + Math.round(4 * ui);
+    camNow(ctx, GHI_SPEC(ctx, [0, 0], { top: Math.ceil(top.h + (plan ? plan.height + 4 * ui : 0) + 12 * ui) }));
     const f = (S.ghi = tri(ctx, TRI.GHI));
     await ctx.play(f.show());
     await ctx.play(LaggedStart(['G', 'H', 'I'].map((v) => f.mark(v, { n: 1, kind: 'arc', color: K.teal })), { lagRatio: 0.4 }));
-    S.eqMeas = ['G', 'H', 'I'].map((v) => f.measure(v, { digits: 0, size: MS(ctx), color: K.teal }));
+    S.eqMeas = plan ? rowsMake(ctx, plan, eqY) : ['G', 'H', 'I'].map((v) => f.measure(v, { digits: 0, size: MS(ctx), color: K.teal }));
     await ctx.play(AnimGroup([LaggedStart(S.eqMeas.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }), Write(rows[0], { runTime: 1.2 })]));
-  });
-
-  // △FEB, a long, low triangle with no equal sides
-  const FEB_SPEC = (ctx, ins) => ({ x0: -3.5, x1: 3.5, y0: -1, y1: 0.9, lp: 40, rp: 40, tp: 40, bp: 40, ins });
-  const SAY_KIND = {
-    obtuse: 'Yes: ∠B measures 115.7°, more than 90°. One obtuse angle makes the triangle obtuse.',
-    acute: '∠F and ∠E are acute, but acute needs every angle acute. ∠B is 115.7°, more than 90°, so △FEB is obtuse.',
-    right: 'No angle is exactly 90°, and ∠B is 115.7°, more than 90°. One obtuse angle makes △FEB obtuse.',
-  };
-  beat('kind-guess', {
-    learn: 'A new triangle, △FEB. Which name does it get from its angles? Tap acute, right or obtuse below, then the › arrow.',
-    teach: 'Tap acute, right or obtuse, then ›',
-    ask: 'Is △FEB acute, right or obtuse?',
-    answer: 'Obtuse: ∠B is 115.7°, more than 90°; one obtuse angle is enough.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'acute', text: 'acute' }, { id: 'right', text: 'right' }, { id: 'obtuse', text: 'obtuse' }]));
-    // the three measures: inside the angles (wide); on a phone the triangle is too thin for that, so a row above it
-    const DEG = { F: '43.5', E: '20.8', B: '115.7' };
-    const plan = ctx.narrow ? rowsPlan(ctx, ['F', 'E', 'B'].map((v) => ({ tex: `\\angle ${v} = ${DEG[v]}^\\circ` })), { size: 16, gap: 14 }) : null;
-    camNow(ctx, FEB_SPEC(ctx, Object.assign({ bottom: w.inset().bottom }, plan ? topIns(ctx, plan) : {})));
-    const f = (S.feb = tri(ctx, TRI.FEB));
-    await ctx.play(f.show());
-    const gaps = { F: 54, E: 92, B: 34 };
-    S.febMeas = plan ? rowsMake(ctx, plan, topY(ctx)) : ['F', 'E', 'B'].map((v) => f.measure(v, { digits: 1, size: 16, gap: gaps[v] }));
-    await ctx.play(LaggedStart(S.febMeas.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'obtuse' });
-    ctx.say(SAY_KIND[g], '△FEB is obtuse: ∠B is 115.7°');
-    await ctx.play(w.reveal('obtuse'));
-    await ctx.play(f.glow('B')); // the one obtuse angle
-  });
-
-  beat('two-words', {
-    learn: 'A triangle gets a name from its sides and one from its angles. △FEB has no equal sides: a scalene obtuse triangle.',
-    teach: 'Read both names of △FEB',
-    ask: 'Give △FEB its two names.',
-    answer: 'Scalene (no two sides equal) and obtuse (∠B is more than 90°): a scalene obtuse triangle.',
-  }, async (ctx) => {
-    ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale;
-    await ctx.play(S.opts.hide());
-    S.opts = null;
-    const B = toS(ctx, TRI.FEB.F), y = B[1] + 44 * ui;
-    S.twoNames = M('\\text{scalene}\\ \\ \\text{obtuse}', [centerX(ctx), Math.min(y, ctx.size.h - ctx.insets.bottom - 20 * ui)], { size: n ? 18 : 22 });
-    await ctx.play(Write(S.twoNames, { runTime: 1 }));
   });
 
   // ================================================================== legs and hypotenuse
@@ -792,7 +824,7 @@
 
   const MAY_SPEC = (ctx, ins) => ({ x0: -2, x1: 3, y0: -1.5, y1: 2.5, lp: 70, rp: 70, tp: 36, bp: 40, ins });
   beat('right-parts', {
-    learn: 'A right triangle names its sides too. In △MAY, ∠Y is right: $\\overline{MY}$ and $\\overline{YA}$ include it, the *legs*; $\\overline{MA}$ is opposite it, the *hypotenuse*.',
+    learn: 'In right △MAY, the sides that include ∠Y, $\\overline{MY}$ and $\\overline{YA}$, are also called *legs*, though not equal; $\\overline{MA}$, opposite ∠Y, is the *hypotenuse*.',
     teach: 'Find the legs and the hypotenuse',
     ask: 'In △MAY, with its right angle at Y, which sides are the legs and which is the hypotenuse? Why?',
     answer: 'The legs $\\overline{MY}$ and $\\overline{YA}$ form (include) the right angle at Y; the hypotenuse $\\overline{MA}$ is the side opposite it.',
@@ -905,7 +937,7 @@
     none: 'The letters and the order differ, but △DEC\'s 3 cm side lies between 60° and 95°, just like △OCT\'s. Those two match.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Do two of these recipes make the same triangle, the same size and shape? Tap a pair below, or No two match, then ›.',
+    learn: 'Your turn: do two of these recipes make the same triangle, same size and shape? Tap a pair or “No two match” below, then the › arrow.',
     teach: 'Tap a pair or “No two match”, then ›',
     ask: 'Which two recipes give the same triangle? Why not △OCT and △NOV?',
     answer: '△OCT and △DEC: in both, a 3 cm side lies between a 60° angle and a 95° angle. △OCT and △NOV share a 60° angle and a 3 cm side, but their third parts differ.',
@@ -936,6 +968,15 @@
     const R = S.rec;
     // the boxes have done their job (the figures stay where they are, under their cards)
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    if (ctx.narrow) {
+      // on a phone the row of figures is too small to watch the tracing land: △NOV steps aside, △DEC slides into the middle
+      // place, and the camera closes in on △OCT and △DEC; your-turn-why swaps △NOV back in, three-parts restores the row
+      const dec = REC(ctx).DEC, mid = {};
+      for (const k in dec) mid[k] = [dec[k][0] - GAP(ctx), dec[k][1]];
+      S.novAway = live(R.NOV.f.mobs);
+      await ctx.play(FadeOut(S.novAway, { runTime: 0.5 }));
+      await ctx.play(AnimGroup([R.DEC.f.moveTo(mid, { runTime: 1.2 }), cam(ctx, whySpec(ctx, { top: S.cards.band, bottom: Math.round(10 * ctx.uiScale) }), { runTime: 1.2 })]));
+    }
     await ctx.play(Indicate(R.OCT.f.mobs, { scale: 1.08 }));
     await ctx.play(Indicate(R.DEC.f.mobs, { scale: 1.08 }));
   });
@@ -965,18 +1006,18 @@
     const R = S.rec, oct = R.OCT.f;
     await ctx.play(FadeOut(live(S.decCopy.mobs), { runTime: 0.5 }));
     if (ctx.narrow) {
-      // on a phone the row of figures is too small to watch: the boxes go, △DEC's figure steps aside (its copy comes back
-      // on △OCT below), and the camera closes in on △OCT and △NOV; three-parts brings the whole row back
+      // on a phone the camera is still close in on the middle place: △DEC's figure steps aside (back to its own place, unseen,
+      // for three-parts; its copy comes back on △OCT below) and △NOV returns to the middle
       S.decAway = live(R.DEC.f.mobs);
-      await ctx.play(AnimGroup([...(S.opts ? [S.opts.hide()] : []), FadeOut(S.decAway, { runTime: 0.5 }), cam(ctx, whySpec(ctx, { top: S.cards.band, bottom: Math.round(10 * ctx.uiScale) }), { runTime: 0.9 })]));
-      S.opts = null;
+      await ctx.play(FadeOut(S.decAway, { runTime: 0.5 }));
+      R.DEC.f.setVerts(REC(ctx).DEC);
+      if (S.novAway) { await ctx.play(FadeIn(S.novAway, { runTime: 0.6 })); S.novAway = null; }
     }
     const cp = (S.novCopy = R.NOV.f.copy());
     await ctx.play(cp.show({ runTime: 0.5 }));
     const rec = REC(ctx), land = TRI.novOnOct(rec);
-    // slide: N onto O and V onto T; then turn it over so V sits on O and N on T
+    // one slide: △NOV is equilateral, so with N on O and V on T its outline is already where V-on-O would put it
     await ctx.play(cp.moveTo({ N: rec.OCT.O, V: rec.OCT.T, O: land.O }, { runTime: 1.4 }));
-    await ctx.play(cp.moveTo(land, { runTime: 0.9 }));
     await ctx.play(AnimGroup([oct.glow('OC'), Indicate(cp.side('VO'), { scale: 1.15 })]));
     await ctx.wait(0.4);
     await ctx.play(FadeOut(live(cp.mobs), { runTime: 0.6 }));
@@ -985,16 +1026,16 @@
   });
 
   beat('three-parts', {
-    learn: 'Each recipe gave just three of the six parts, yet that was enough to draw the whole triangle. Which three? Next lessons.',
+    learn: 'Each recipe gave only three of the six parts, yet they drew the whole triangle. Which three are always enough? Later lessons tell.',
     teach: 'Count the parts in each recipe',
     ask: 'How many parts did each recipe give? What does that suggest?',
-    answer: 'Three of the six. Three well-chosen parts are enough to draw a whole triangle; the next lessons find which three.',
+    answer: 'Three of the six. Three well-chosen parts are enough to draw a whole triangle; later lessons find which three are always enough.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow, C = S.cards;
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
-    const back = S.decAway || [];
-    S.decAway = null;
+    const back = [...(S.decAway || []), ...(S.novAway || [])];
+    S.decAway = null; S.novAway = null;
     await ctx.play(AnimGroup([cam(ctx, recSpec(ctx, { top: C.band + Math.round((n ? 0 : 26) * ui), bottom: Math.round((n ? 70 : 10) * ui) }), { runTime: 0.8 }), ...(back.length ? [FadeIn(back, { runTime: 0.8 })] : [])]));
     placeCards(ctx, C);
     S.counts = [];
@@ -1076,10 +1117,10 @@
   });
 
   beat('teaser', {
-    learn: 'Next: in a print by M. C. Escher, identical lizards fill a whole plane (ours are stand-ins). When are two shapes exact copies?',
+    learn: 'Next: identical lizards fill a plane in an M. C. Escher print (ours are stand-ins). Exact copies and their matching parts get names.',
     teach: 'Next: Congruent Polygons',
-    ask: 'How could you check that two shapes are exact copies of each other?',
-    answer: 'The next lesson answers it: when one can be laid on the other so that every side and every angle matches its partner.',
+    ask: 'What might we call two shapes that are exact copies, and the parts that match up?',
+    answer: 'The next lesson names them: exact copies are congruent, and the parts that land on each other are corresponding parts.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();

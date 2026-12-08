@@ -38,6 +38,16 @@ test('△FEB: 43.5° at F, 20.8° at E, 115.7° at B (they add to 180.0); scalen
   near(T.deg1(a.F) + T.deg1(a.E) + T.deg1(a.B), 180, 1e-9);
   assert.equal(T.bySides(T.FEB), 'scalene');
   assert.equal(T.byAngles(T.FEB), 'obtuse');
+  // its sides, as two-words writes them: about 2.8, 7 and 5.3
+  const s = T.sides(T.FEB);
+  assert.equal(T.deg1(s.BF), 2.8); assert.equal(T.deg1(s.FE), 7); assert.equal(T.deg1(s.EB), 5.3);
+});
+
+test('the angles at A that angle-kinds recalls: about 47° (acute), 90° (right) and 100.5° (obtuse)', () => {
+  near(T.angles(T.ABC).A, 47.2, 0.1);
+  near(T.angles(T.RIGHT).A, 90, 1e-9);
+  near(T.angles(T.OBTUSE).A, 100.5, 0.05);
+  assert.equal(T.byAngles(T.OBTUSE), 'obtuse');
 });
 
 test('△MAY has its right angle at Y, so MA is the hypotenuse (the longest side)', () => {

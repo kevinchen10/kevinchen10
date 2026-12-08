@@ -154,6 +154,9 @@ test('the lesson\'s own numbers: △ABC 6.5, 4.9, 5.6; △FEB 43.5°, 20.8°, 11
   await goTo(page, await idx(page, 'recipes')); await settle(page); await page.waitForTimeout(200);
   t = (await shown(page)).replace(/\s+/g, '');
   for (const s of ['△OCT', '△NOV', '△DEC', '∡O=60', '∡T=95', 'OT=3cm', 'NV=3cm', 'VO=3cm', '∡D=95', 'DC=3cm', '∡C=60']) assert.ok(t.includes(s), `shows ${s}`);
+  await goTo(page, await idx(page, 'two-words')); await settle(page); await page.waitForTimeout(200);
+  t = await shown(page);
+  for (const s of ['2.8', '5.3']) assert.ok(t.includes(s), `two-words shows △FEB's side ${s}`);
   await goTo(page, await idx(page, 'kind-guess')); await settle(page);
   await page.locator('[data-opt="acute"]').click();
   await finishGuess(page);
@@ -217,7 +220,9 @@ test('first-timer order and the confession: isosceles is first said as two, then
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('sides', 'opp-guess'); before('opposite', 'opp-guess'); before('included-angle', 'any-shape'); before('isosceles', 'iso-guess');
-  before('iso-guess', 'confess'); before('side-defs', 'rev-guess'); before('angle-kinds', 'explore-angles'); before('angle-defs', 'kind-guess');
+  before('iso-guess', 'confess'); before('side-defs', 'rev-guess'); before('angle-kinds', 'explore-angles');
+  // △FEB is named by its angles as a guess, before the definitions reveal why
+  before('explore-angles', 'kind-guess'); before('kind-guess', 'angle-defs'); before('acute-all', 'two-words');
   before('pairs', 'any-shape'); before('how-check', 'trace'); before('recipes', 'your-turn');
   // one practice beat only: the your-turn on the three recipes
   assert.deepEqual(ids.filter((x) => /^(feb|feb-opp|jan|may)$/.test(x)), []);
@@ -257,7 +262,8 @@ test('review fixes: the small triangles are named, your turn keeps its cue, and 
   const t = (await shown(page)).replace(/\s+/g, '');
   for (const s of ['△ABC', '△DEF', '△GHI']) assert.ok(t.includes(s), `side-defs names ${s}`);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
-  assert.match(g['your-turn'].learn, /^Your turn\./);
+  assert.match(g['your-turn'].learn, /^Your turn: /);
+  assert.match(g['your-turn'].learn, /“No two match” below, then the › arrow/);
   assert.doesNotMatch(g['your-turn'].learn, /^Your turn\. Two of these/);
   assert.match(g['angle-defs'].learn, /every angle is acute/);
   assert.deepEqual(errors, []);
@@ -265,6 +271,8 @@ test('review fixes: the small triangles are named, your turn keeps its cue, and 
   const p = await open(PHONE, '?mode=learn');
   const scaleAt = async (id) => { await goTo(p.page, await idx(p.page, id)); await settle(p.page); await p.page.waitForTimeout(200); return p.page.evaluate(() => window.scene.cam.s); };
   const sTurn = await scaleAt('your-turn');
+  // the tracing of △DEC lands on △OCT close up, too
+  for (const id of ['how-check', 'trace']) { const sx = await scaleAt(id); assert.ok(sx > 1.6 * sTurn, `${id} grows the figures on a phone: ${sTurn} -> ${sx}`); }
   const sWhy = await scaleAt('your-turn-why');
   assert.equal(await p.page.locator('[data-opt]:visible').count(), 0, 'the option boxes are gone on a phone in your-turn-why');
   assert.ok(sWhy > 1.6 * sTurn, `the figures grow on a phone: ${sTurn} -> ${sWhy}`);
