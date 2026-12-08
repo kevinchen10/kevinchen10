@@ -69,6 +69,8 @@
   TAB.lowWedges = [0.25, 0.65, 1.05, 1.45].map((x) => wedge([x, -x - 0.95], -45, 0.22));
   TAB.lab30 = [0, -h];                  // under the bottom side
   TAB.labQ = [0.75, 1.65];              // beside the rising diagonal, in the upper half
+  TAB.rowNum = [0.4, 1.95];             // "1.41421", right of the row along the diagonal (the resolve)
+  TAB.lowNum = [-0.3, -1.95];           // "42.4263", left of the row under it (the resolve)
   F.TAB = TAB;
 
   // ---------------------------------------------------------------- the isosceles right triangle
@@ -96,8 +98,8 @@
 
   // ---------------------------------------------------------------- the teaser: two trains on one track
   // a gray track along y = −1.6; the left train (engine and two boxcars) and the right train (two boxcars and an end car
-  // whose top slopes down toward the left train). Each car is 2.4 × 1.2; the trains start 3.2 farther apart than they stop.
-  const TRAIN = { y: -1.6, track: [[-9.6, -1.6], [9.6, -1.6]], box: [-9.8, -2.6, 9.8, 2.2], narrowBox: [-5.4, -2.6, 5.4, 2.2], gap: 1.6 };
+  // whose top slopes down toward the left train). On a phone each train keeps two cars (narrowBox). Each car is 2.4 × 1.2; the trains start 3.2 farther apart than they stop.
+  const TRAIN = { y: -1.6, track: [[-9.6, -1.6], [9.6, -1.6]], box: [-9.8, -2.6, 9.8, 2.2], narrowBox: [-6.3, -2.6, 6.9, 2.2], gap: 1.6 };
   const car = (x0) => [[x0, -1.35], [x0 + 2.4, -1.35], [x0 + 2.4, -0.15], [x0, -0.15]];
   TRAIN.left = [
     car(-8.4), car(-5.9),

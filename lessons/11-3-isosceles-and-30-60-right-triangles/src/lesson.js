@@ -41,6 +41,8 @@
   const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const La = col(K.gold, 'a'), Lb = col(K.lav, 'b'), Lc = col(K.peri, 'c');
+  // the your turn's three sides and the tablet's side as numbers, colored like the figure (no tint matches a bare number)
+  const G4 = col(K.gold, '4'), P8 = col(K.peri, '8'), L43 = col(K.lav, '4\\sqrt{3}'), G30 = col(K.gold, '30');
   const D30 = col(K.teal, '30^\\circ'), D60 = col(K.pink, '60^\\circ'), D45 = col(K.teal, '45^\\circ');
   // an instant step inside a Succession: fn runs when the Succession reaches it (and on an instant replay, in order)
   const step = (fn) => new E.Anim({ runTime: 0 }, { begin: fn });
@@ -111,9 +113,9 @@
 
   // ================================================================== the hook: the clay tablet
   beat('clay', {
-    learn: 'In the late 1800s, diggers working between the Tigris and Euphrates rivers found thousands of clay tablets. Some date from about 1700 B.C.',
+    learn: 'In the late 1800s, digs near the Tigris and Euphrates rivers turned up thousands of clay tablets, some made around 1700 B.C.',
     teach: 'Watch the clay tablet rise.',
-    ask: 'What did the diggers find between the Tigris and Euphrates rivers?',
+    ask: 'What did the digs near the Tigris and Euphrates rivers turn up?',
     answer: 'Thousands of clay tablets covered in writing; some go back to about 1700 B.C.',
   }, async (ctx) => {
     reset();
@@ -214,7 +216,7 @@
   const ONE_OPTS = [{ id: 'two', text: '2' }, { id: 'r2', text: '\\sqrt{2}', tex: true }, { id: 'onehalf', text: '1.5' }];
   const ONE_SAY = {
     r2: 'It’s $\\sqrt{2}$. The Pythagorean Theorem gives ${1^2 + 1^2 = 2 = c^2}\\text{,}$ so ${c = \\sqrt{2}}\\text{,}$ about 1.414.',
-    two: '2 adds the legs, but the theorem adds their squares: ${1^2 + 1^2 = 2}$ is $c^2$, so ${c = \\sqrt{2}}\\text{.}$',
+    two: '2 adds the legs, but the Pythagorean Theorem adds their squares: ${1^2 + 1^2 = 2 = c^2}\\text{,}$ so ${c = \\sqrt{2}}\\text{.}$',
     onehalf: 'Close, but ${1.5^2 = 2.25}\\text{,}$ a bit too big. ${c^2 = 2}\\text{,}$ so ${c = \\sqrt{2}}\\text{,}$ about 1.414.',
   };
   beat('simplest', {
@@ -238,7 +240,7 @@
   });
 
   beat('simplest-root', {
-    learn: 'So ${c^2 = 2}\\text{,}$ and $c$ is $\\sqrt{2}$: the number that isn’t negative whose square is 2. It’s about 1.414.',
+    learn: 'So ${c^2 = 2}\\text{,}$ and $c$ is ${\\sqrt{2}}\\text{,}$ the positive number whose square is 2: about 1.414.',
     teach: 'Watch the two 1² become 2.',
     ask: 'Why is the hypotenuse √2?',
     answer: '1² + 1² = 2 = c², and c is a length, so c is the square root of 2 that isn’t negative: √2, about 1.414.',
@@ -313,10 +315,10 @@
   }
 
   beat('confess', {
-    learn: 'I have to confess: 1.414 is rounded, and three sizes prove nothing about every size. We need the exact factor, and a reason.',
+    learn: 'I have to confess: 1.414 is rounded, and three sizes prove nothing about every size. We need the exact multiplier, and a reason.',
     teach: 'Watch the digits run on past 1.414.',
     ask: 'Why don’t the measurements prove that the hypotenuse is 1.414 times the leg?',
-    answer: '1.414 is a rounded value: the digits of the true factor never stop. And a few sizes are not every size; only a proof covers them all.',
+    answer: '1.414 is a rounded value: the digits of the true multiplier never stop. And a few sizes are not every size; only a proof covers them all.',
   }, async (ctx) => {
     ctx.say();
     const q = (S.eq = eqsOf(ctx));
@@ -329,7 +331,7 @@
   });
 
   beat('proof-sum', {
-    learn: 'Each leg is $a$. By the Pythagorean Theorem, ${c^2 = a^2 + a^2}\\text{,}$ and two copies of $a^2$ make $2a^2$.',
+    learn: 'Each leg is $a$. By the Pythagorean Theorem, ${c^2 = a^2 + a^2}\\text{,}$ and two copies of $a^2$ make ${2{a}^2}\\text{.}$',
     teach: 'Watch the two a² merge into 2a².',
     ask: 'What does the Pythagorean Theorem say about an isosceles right triangle with legs a?',
     answer: 'c² = a² + a² = 2a².',
@@ -343,7 +345,7 @@
   });
 
   beat('proof-root', {
-    learn: '$c$ is a length, so it is the square root of $2a^2$ that isn’t negative: ${c = \\sqrt{2a^2}}\\text{,}$ by the square roots property.',
+    learn: '$c$ is a length, so it is the square root of $2{a}^2$ that isn’t negative: ${c = \\sqrt{2{a}^2}}\\text{,}$ by the square roots property.',
     teach: 'Watch the square root cover 2a².',
     ask: 'How do we get c from c² = 2a²?',
     answer: 'Take the square root that isn’t negative (the square roots property): c = √(2a²).',
@@ -430,7 +432,7 @@
   });
 
   beat('sides-3060', {
-    learn: 'The shorter leg, $a$, faces the smaller angle, 30°. The longer leg is $b$, and the hypotenuse is $c$.',
+    learn: 'The shorter leg, ${a}\\text{,}$ faces the smaller angle, 30°. The longer leg is $b$, and the hypotenuse is $c$.',
     teach: 'Watch the three sides get their letters.',
     ask: 'Which leg of a 30°-60° right triangle is the shorter one?',
     answer: 'The leg across from the 30° angle, BC = a: in a triangle the smaller angle faces the shorter side. The longer leg is AC = b and the hypotenuse is AB = c.',
@@ -444,8 +446,8 @@
   });
 
   beat('need-3060', {
-    learn: 'Its legs aren’t equal, so the last trick won’t work. The Pythagorean Theorem is one link among $a$, $b$ and $c$; we need a second one.',
-    teach: 'Read the gray question.',
+    learn: 'Its legs aren’t equal, so the last trick won’t work. Knowing $a$ leaves two unknowns, $b$ and ${c}\\text{,}$ and one equation can’t fix both.',
+    teach: 'Read the question under the equation.',
     ask: 'Why isn’t the Pythagorean Theorem enough for the 30°-60° right triangle?',
     answer: 'It gives one equation, a² + b² = c², with two unknown lengths besides a. We need a second link, such as how c compares with a.',
   }, async (ctx) => {
@@ -459,13 +461,13 @@
 
   const IDEA_OPTS = [{ id: 'eq', text: 'An equilateral triangle' }, { id: 'sq', text: 'A square' }, { id: 'iso', text: 'An isosceles right triangle' }];
   const IDEA_SAY = {
-    eq: 'Equilateral: the two ends keep their 60° angles, and at the top ${30^\\circ + 30^\\circ}$ make 60°. Let’s build it.',
-    sq: 'A square needs four sides. Flipped over AC, the two copies make a triangle, with 60° at every corner.',
-    iso: 'The top angle becomes ${30^\\circ + 30^\\circ}\\text{,}$ which is 60°, not 90°. All three angles are 60°: the shape is equilateral.',
+    eq: 'Equilateral: the ends keep 60°, and at the top ${30^\\circ + 30^\\circ}$ make 60°. Its equal sides would tie $c$ to ${a}\\text{.}$',
+    sq: 'A square has four sides. The two copies make a triangle with 60° at every corner: equilateral. Its equal sides would tie $c$ to ${a}\\text{.}$',
+    iso: 'The top angle becomes ${30^\\circ + 30^\\circ}\\text{,}$ which is 60°, not 90°. All three angles are 60°: equilateral. Its equal sides would tie $c$ to ${a}\\text{.}$',
   };
   beat('idea-3060', {
     learn: 'Picture a copy of this triangle flipped over the leg AC, onto the other side. What shape would the two triangles make together?',
-    teach: 'Tap one of the shapes below.',
+    teach: 'Tap one of the three shape names below.',
     ask: 'A copy of the 30°-60° triangle is flipped over its longer leg AC. What shape do the two make together?',
     answer: 'An equilateral triangle: the two ends keep their 60° angles, and at the top 30° + 30° = 60°.',
   }, async (ctx) => {
@@ -475,7 +477,7 @@
     S.eq = null;
     // the fold line along AC (gray, dashed) and a gray arrow curving over it
     const top = rA();
-    S.foldLine = new PathMob([[0, -0.5], [0, top[1] + 0.6]], { stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
+    S.foldLine = new PathMob([[0, -0.5], [0, top[1]]], { stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
     const arc = [];
     for (let k = 0; k <= 20; k++) { const f = Math.PI * (k / 20); arc.push([-0.425 + 0.775 * Math.cos(f), 0.95 + 0.4 * Math.sin(f)]); }
     S.foldArrow = new PathMob(arc, { stroke: K.muted, width: 2, z: 3 });
@@ -543,7 +545,7 @@
   });
 
   beat('equiangular', {
-    learn: 'Matching parts are equal, so ${\\measuredangle \\mathrm{D} = 60^\\circ}\\text{,}$ like ∡B. At A, two $30^\\circ$ angles join: ∡BAD is 60°.',
+    learn: 'Matching parts are equal, so ${\\measuredangle \\mathrm{D} = 60^\\circ}\\text{,}$ like ∡B. At A, two $30^\\circ$ angles join: ${\\measuredangle \\mathrm{BAD} = 60^\\circ}\\text{.}$',
     teach: 'Watch the two 30° arcs at A join into one.',
     ask: 'What are the angles of △ABD?',
     answer: 'All 60°: ∡D = ∡B = 60° as matching parts of the congruent triangles, and ∡BAD = ∡BAC + ∡CAD = 30° + 30° = 60°.',
@@ -552,10 +554,13 @@
     const z = 7;
     S.arcD = AN.arc(ctx.scene, rD, rA, rC, { dir: 'short', right: false, color: K.pink, label: '60^\\circ', rpx: ctx.narrow ? 18 : 34, labelGap: ctx.narrow ? 10 : 14, z });
     S.arcCAD = AN.arc(ctx.scene, rA, rC, rD, { dir: 'short', right: false, color: K.teal, label: '30^\\circ', rpx: 34, z });
-    S.arcBAD = AN.arc(ctx.scene, rA, rD, rB, { dir: 'short', right: false, color: K.pink, label: '60^\\circ', rpx: ctx.narrow ? 18 : 46, labelGap: ctx.narrow ? 8 : 14, z });
+    S.arcBAD = AN.arc(ctx.scene, rA, rD, rB, { dir: 'short', right: false, color: K.pink, rpx: ctx.narrow ? 18 : 46, z });
+    // ∡BAD's bisector is AC itself, so its 60° text sits just right of AC, where ∡CAB's 30° text was
+    const d60 = (ctx.narrow ? 58 : 72) * ctx.uiScale, h60 = -74 * FIG.RAD;
+    S.lab60 = tex('60^\\circ', rA, { color: K.pink, dx: Math.cos(h60) * d60, dy: -Math.sin(h60) * d60, z });
     await ctx.play(AnimGroup([S.mB.flash(), S.arcD.show()]));
     await ctx.play(AnimGroup([S.mA.flash(), S.arcCAD.show()]));
-    await ctx.play(AnimGroup([S.mA.hide(), FadeOut(S.arcCAD, { runTime: 0.5 }), S.arcBAD.show()]));
+    await ctx.play(AnimGroup([S.mA.hide(), FadeOut(S.arcCAD, { runTime: 0.5 }), Succession([S.arcBAD.show(), Write(S.lab60, { runTime: 0.5 })])]));
     await ctx.play(frame(ctx, r3Region(ctx, S.eq.inset()), S.eq.inset(), 0.5));
   });
 
@@ -574,7 +579,7 @@
   });
 
   beat('double', {
-    learn: 'So $c$, the length of AB, equals BD. And BD is BC + CD, two copies of $a$: ${c = a + a = 2a}\\text{.}$ The hypotenuse is twice the shorter leg.',
+    learn: 'So ${c}\\text{,}$ the length of AB, equals BD. And BD is BC + CD, two copies of $a$: ${c = a + a = 2{a}}\\text{.}$ The hypotenuse is twice the shorter leg.',
     teach: 'Watch BD fill with two copies of a.',
     ask: 'Why is the hypotenuse twice the shorter leg?',
     answer: 'c = AB = BD (△ABD is equilateral), and BD = BC + CD = a + a = 2a, so c = 2a.',
@@ -589,7 +594,7 @@
   });
 
   beat('sub', {
-    learn: 'Now the Pythagorean Theorem, ${a^2 + b^2 = c^2}\\text{,}$ with $2a$ put in place of $c$.',
+    learn: 'Now the Pythagorean Theorem, ${a^2 + b^2 = c^2}\\text{,}$ with $2{a}$ put in place of ${c}\\text{.}$',
     teach: 'Watch 2a fly in for c.',
     ask: 'What does a² + b² = c² become when c is replaced by 2a?',
     answer: 'a² + b² = (2a)² (substitution).',
@@ -602,7 +607,7 @@
   });
 
   beat('expand', {
-    learn: '${(2a)^2}$ means ${2a \\cdot 2a}\\text{,}$ which is ${4a^2}\\text{,}$ since ${2 \\cdot 2 = 4}\\text{.}$',
+    learn: '${(2{a})^2}$ means ${2{a} \\cdot 2{a}}\\text{,}$ which is ${4{a}^2}\\text{,}$ since ${2 \\cdot 2 = 4}\\text{.}$',
     teach: 'Watch (2a)² become 4a².',
     ask: 'What is (2a)²?',
     answer: '(2a)² = 2a · 2a = 4a².',
@@ -612,7 +617,7 @@
   });
 
   beat('subtract', {
-    learn: 'Subtract $a^2$ from both sides, by the subtraction property: ${b^2 = 4a^2 - a^2 = 3a^2}\\text{.}$',
+    learn: 'Subtract $a^2$ from both sides, by the subtraction property: ${b^2 = 4{a}^2 - a^2 = 3{a}^2}\\text{.}$',
     teach: 'Watch a² leave the left side.',
     ask: 'What is left when a² is subtracted from both sides of a² + b² = 4a²?',
     answer: 'b² = 4a² − a² = 3a².',
@@ -639,7 +644,7 @@
   // ---------------------------------------------------------------- drag B: the two ratios at every size
   const track3 = () => CH11.onSegment(T3.track[0], T3.track[1], { snapT: T3.snapT });
   const MORPH_DONE = ['At every size, ${c \\div a = 2}$ and ${b \\div a}$ is about 1.732, which is $\\sqrt{3}$: just what the proof says.', 'The ratios stay 2 and 1.732.'];
-  const flipParts = () => [S.CD && S.CD.mobs, S.AD && S.AD.mobs, S.tickB && S.tickB.mobs, S.tickD && S.tickD.mobs, S.nameD, S.rightD, S.rightB, S.arcD, S.arcBAD, S.arcCAD];
+  const flipParts = () => [S.CD && S.CD.mobs, S.AD && S.AD.mobs, S.tickB && S.tickB.mobs, S.tickD && S.tickD.mobs, S.nameD, S.rightD, S.rightB, S.arcD, S.arcBAD, S.lab60, S.arcCAD];
   beat('morph-3060', {
     learn: 'Drag the white dot at B to change the size; the angles stay $30^\\circ$ and $60^\\circ$. Watch the two ratios.',
     teach: 'Drag the white dot at B to two new sizes.',
@@ -649,7 +654,7 @@
     ctx.say();
     const n = 2;
     await ctx.play(AnimGroup([S.eq.clear(), fadeAll(flipParts(), 0.6), S.mA.show()]));
-    S.eq = null; S.CD = S.AD = S.tickB = S.tickD = S.nameD = S.rightD = S.rightB = S.arcD = S.arcBAD = S.arcCAD = null;
+    S.eq = null; S.CD = S.AD = S.tickB = S.tickD = S.nameD = S.rightD = S.rightB = S.arcD = S.arcBAD = S.lab60 = S.arcCAD = null;
     const len = FIG.len;
     const ro = (S.ro = CH11.readout(ctx.scene, [
       { id: 'ca', tex: `${Lc} \\div ${La}`, value: () => len(rA(), rB()) / len(rC(), rB()), dp: 3, fixed: true },
@@ -684,10 +689,10 @@
 
   const T3_CARD = { name: 'The 30°-60° Right Triangle Theorem', text: 'A 30°-60° right triangle’s hypotenuse is twice as long as its shorter leg; its longer leg is $\\sqrt{3}$ times as long as the shorter one.' };
   beat('theorem-3060', {
-    learn: 'This is the *30°-60° Right Triangle Theorem*: the hypotenuse is double the short leg, and the long leg is $\\sqrt{3}$ times the short one.',
+    learn: 'This is the *30°-60° Right Triangle Theorem*: the longer leg is $\\sqrt{3}$ times the shorter leg, and the hypotenuse is twice the shorter leg.',
     teach: 'Read the theorem card.',
     ask: 'What does the 30°-60° Right Triangle Theorem say?',
-    answer: 'The hypotenuse is double the short leg (c = 2a), and the long leg is √3 times the short one (b = a√3), at every size.',
+    answer: 'The hypotenuse is twice the shorter leg (c = 2a), and the longer leg is √3 times the shorter one (b = a√3), at every size.',
   }, async (ctx) => {
     ctx.say();
     S.card = card(ctx, T3_CARD);
@@ -697,9 +702,9 @@
     await ctx.play(AnimGroup([S.card.flash(), S.R.flash()]));
   });
 
-  const ALT_CARD = { name: 'Equilateral Altitude Corollary', text: 'In an equilateral triangle, every altitude is $\\tfrac{\\sqrt{3}}{2}$ times as long as a side.' };
+  const ALT_CARD = { name: 'Equilateral Altitude Corollary', text: 'In an equilateral triangle, every altitude is $\\sqrt{3}/2$ times as long as a side.' };
   beat('equilateral-corollary', {
-    learn: 'AC is an altitude of the equilateral △ABD, whose sides are $2a$. Its length, $a\\sqrt{3}$, is $\\tfrac{\\sqrt{3}}{2}$ times a side: the *Equilateral Altitude Corollary*.',
+    learn: 'AC meets BD at a right angle, so it is an altitude of △ABD. Its length, ${a\\sqrt{3}}\\text{,}$ is $\\sqrt{3}/2$ of the side ${2{a}}\\text{:}$ the *Equilateral Altitude Corollary*.',
     teach: 'Read the corollary card.',
     ask: 'How long is an altitude of an equilateral triangle, compared with a side?',
     answer: '√3/2 times a side: in △ABD the side is 2a and the altitude AC is a√3, and a√3 ÷ 2a = √3/2. Every equilateral triangle splits this way into two 30°-60° right triangles.',
@@ -725,10 +730,10 @@
   const YT_SAY = {
     r3: 'Yes: $4\\sqrt{3}$, about 6.9. The longer leg is $\\sqrt{3}$ times the shorter one.',
     eight: '8 is twice the shorter leg: that’s the hypotenuse. The longer leg is $\\sqrt{3}$ times the shorter one: $4\\sqrt{3}$.',
-    r2: '$\\sqrt{2}$ is the factor for the isosceles right triangle. With $30^\\circ$ and $60^\\circ$ the factor is $\\sqrt{3}$: $4\\sqrt{3}$.',
+    r2: '$\\sqrt{2}$ is the multiplier for the isosceles right triangle. With $30^\\circ$ and $60^\\circ$ the multiplier is $\\sqrt{3}$: $4\\sqrt{3}$.',
   };
   beat('your-turn', {
-    learn: 'Your turn. A 30°-60° right triangle’s shorter leg is 4. How long is its longer leg?',
+    learn: `Your turn. A 30°-60° right triangle’s shorter leg is $${col(K.gold, '4')}\\text{.}$ How long is its longer leg?`,
     teach: 'Tap 4√3, 8 or 4√2 below.',
     ask: 'A 30°-60° right triangle’s shorter leg is 4. How long is its longer leg?',
     answer: '4√3, about 6.9: the longer leg is √3 times the shorter leg.',
@@ -776,10 +781,10 @@
   });
 
   beat('perimeter', {
-    learn: 'The perimeter adds the three sides: ${4 + 8 + 4\\sqrt{3} = 12 + 4\\sqrt{3}}\\text{,}$ about 18.9. The 4 and 8 combine; $4\\sqrt{3}$ stays as it is.',
+    learn: `The perimeter adds the sides: $${G4} + ${P8} + ${L43}$ is $12 + ${L43}\\text{,}$ about 18.9. $${G4}$ and $${P8}$ make 12; $${L43}$ counts √3s, not ones, so it stays apart.`,
     teach: 'Watch 4 + 8 become 12.',
     ask: 'What is the perimeter of the 30°-60° right triangle with shorter leg 4?',
-    answer: '4 + 8 + 4√3 = 12 + 4√3, about 18.9. Only the whole numbers combine; 4√3 is a different kind of number and stays as it is.',
+    answer: '4 + 8 + 4√3 = 12 + 4√3, about 18.9. Only the whole numbers combine; 4√3 counts √3s, not ones, so it stays apart.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq, Y = S.Y;
@@ -793,15 +798,15 @@
 
   // ================================================================== the hook resolved
   const BACK_SAY = {
-    d42: 'About 42.4: the diagonal is the hypotenuse of an isosceles right triangle with legs 30, so it’s $30\\sqrt{2}$.',
-    d30: 'The diagonal is a hypotenuse, so it’s longer than a side: $30\\sqrt{2}$, about 42.4.',
-    d60: '60 adds two sides, but the straight way across is shorter. The diagonal is $30\\sqrt{2}$, about 42.4.',
+    d42: `About 42.4: the diagonal is the hypotenuse of an isosceles right triangle with legs $${G30}\\text{,}$ so it’s $${G30}\\sqrt{2}\\text{,}$ just what the tablet says.`,
+    d30: `The diagonal is a hypotenuse, so it’s longer than a side: $${G30}\\sqrt{2}\\text{,}$ about 42.4, just what the tablet says.`,
+    d60: `60 adds two sides, but the straight way across is shorter. The diagonal is $${G30}\\sqrt{2}\\text{,}$ about 42.4, just what the tablet says.`,
   };
   beat('resolve', {
-    learn: 'The diagonal is $30\\sqrt{2}$, about ${30 \\cdot 1.41421 = 42.4263}\\text{:}$ the very numbers on the tablet, written over 1,000 years before Pythagoras.',
+    learn: `Along the diagonal the marks read 1.41421, about ${'$'}\\sqrt{2}\\text{;}$ under them, 42.4263, which is ${'$'}${G30} \\cdot 1.41421\\text{.}$ Its makers knew this rule long before Pythagoras was born.`,
     teach: 'Watch 30 fly into c = a√2.',
     ask: 'How long is the tablet square’s diagonal? How did your guess compare?',
-    answer: '30√2 ≈ 30 · 1.41421 = 42.4263: the diagonal is the hypotenuse of an isosceles right triangle with legs 30. These are the numbers on the tablet.',
+    answer: '30√2 ≈ 30 · 1.41421 = 42.4263: the diagonal is the hypotenuse of an isosceles right triangle with legs 30. The marks along the diagonal read 1.41421 (about √2) and the marks under them 42.4263: its makers knew the rule long before Pythagoras was born.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
     S.Y = S.eq = null;
@@ -821,8 +826,12 @@
     await ctx.play(S.tri.show({ runTime: 0.8 }));
     await ctx.play(q.add(`${Lc} = ${La}\\sqrt{2}`, { id: 'z1' }).anim);
     await ctx.play(q.replace('z1', `${Lc} = ${col(K.gold, '30')}\\sqrt{2}`, { extra: [t.lab30], key: [['a', null]], runTime: 1.4 }));
-    await ctx.play(q.add('\\approx 30 \\cdot 1.41421 = 42.4263', { id: 'z2' }).anim);
-    await ctx.play(LaggedStart([...t.row, ...t.low].map((m) => Indicate(m, { scale: 1.4, runTime: 0.4 })), { lagRatio: 0.08 }));
+    await ctx.play(q.add(`\\approx ${G30} \\cdot 1.41421 = 42.4263`, { id: 'z2' }).anim);
+    // what the two rows of marks say, in small gray numbers: the multiplier along the diagonal, the diagonal under it
+    const ns = ctx.narrow ? 13 : 15;
+    S.rowNums = [Text(String(FIG.N.root2), { at: TAB.rowNum, size: ns, color: K.muted, z: 5 }), Text(String(FIG.N.diag), { at: TAB.lowNum, size: ns, color: K.muted, z: 5 })];
+    await ctx.play(AnimGroup([LaggedStart(t.row.map((m) => Indicate(m, { scale: 1.4, runTime: 0.4 })), { lagRatio: 0.1 }), Write(S.rowNums[0], { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([LaggedStart(t.low.map((m) => Indicate(m, { scale: 1.4, runTime: 0.4 })), { lagRatio: 0.1 }), Write(S.rowNums[1], { runTime: 0.8 })]));
     await ctx.play(w.show());
     ctx.say(BACK_SAY[S.diagGuess] || BACK_SAY.d42, 'The diagonal is 30√2, about 42.4.');
     await ctx.play(w.reveal('d42'));
@@ -832,16 +841,16 @@
   const KEEP = [
     `Isosceles right triangle ($${D45}$, $${D45}$): legs $${La}$ and $${La}$, hypotenuse $${La}\\sqrt{2}$.`,
     `30°-60° right triangle: shorter leg $${La}$, longer leg $${La}\\sqrt{3}$, hypotenuse $2${La}$.`,
-    'A square’s diagonal is $\\sqrt{2}$ times its side; an equilateral triangle’s altitude is $\\tfrac{\\sqrt{3}}{2}$ times its side.',
+    'A square’s diagonal is $\\sqrt{2}$ times its side; an equilateral triangle’s altitude is $\\sqrt{3}/2$ times its side.',
   ];
   beat('takeaway', {
-    learn: 'Keep this: legs $a$ and $a$ give a hypotenuse $a\\sqrt{2}$; with $30^\\circ$ and $60^\\circ$, the sides are $a$, $a\\sqrt{3}$ and $2a$.',
+    learn: 'Keep this: legs $a$ and $a$ give a hypotenuse ${a\\sqrt{2}}\\text{;}$ with $30^\\circ$ and ${60^\\circ}\\text{,}$ the sides are ${a}\\text{,}$ $a\\sqrt{3}$ and ${2{a}}\\text{.}$',
     teach: 'Read the three lines on screen.',
     ask: 'What are the three things to keep from this lesson?',
     answer: 'An isosceles right triangle with legs a has hypotenuse a√2; a 30°-60° right triangle with shorter leg a has longer leg a√3 and hypotenuse 2a; so a square’s diagonal is √2 times its side and an equilateral triangle’s altitude is √3/2 times its side.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
-    S.eq = S.opts = S.tab = S.tri = null;
+    S.eq = S.opts = S.tab = S.tri = S.rowNums = null;
     ctx.say();
     S.keep = CH6.keep(ctx, KEEP);
     await ctx.play(S.keep.show({ lag: 0.7 }));
@@ -864,8 +873,10 @@
     const track = new PathMob(TRAIN.track, { stroke: K.muted, width: 1.5, z: 2 });
     const carMob = (pts, dx) => { const m = new PathMob(pts, Object.assign({ closed: true }, g)); m.addUpdater((mm) => { const d = dx(); mm.pts = pts.map((p) => [p[0] + d, p[1]]); }); return m; };
     const wheelMob = (p, dx) => { const m = new E.Dot(p, { r: 5, style: { fill: 'none', stroke: K.muted, width: 2 }, z: 4 }); m.addUpdater((mm) => { mm.p = [p[0] + dx(), p[1]]; }); return m; };
-    const left = [...TRAIN.left.map((c) => carMob(c, shift(-1))), ...TRAIN.wheels(TRAIN.left).map((p) => wheelMob(p, shift(-1)))];
-    const right = [...TRAIN.right.map((c) => carMob(c, shift(1))), ...TRAIN.wheels(TRAIN.right).map((p) => wheelMob(p, shift(1)))];
+    // on a phone each train is cut to two cars (the engine and a boxcar; the ramp car and a boxcar) so both fit, larger
+    const L = ctx.narrow ? TRAIN.left.slice(1) : TRAIN.left, R = ctx.narrow ? TRAIN.right.slice(0, 2) : TRAIN.right;
+    const left = [...L.map((c) => carMob(c, shift(-1))), ...TRAIN.wheels(L).map((p) => wheelMob(p, shift(-1)))];
+    const right = [...R.map((c) => carMob(c, shift(1))), ...TRAIN.wheels(R).map((p) => wheelMob(p, shift(1)))];
     await ctx.play(Create(track, { runTime: 0.8 }));
     await ctx.play(AnimGroup([FadeIn(left, { runTime: 0.5 }), FadeIn(right, { runTime: 0.5 })]));
     await ctx.play(E.tween(S, { slide: 1 }, { runTime: 2 }));

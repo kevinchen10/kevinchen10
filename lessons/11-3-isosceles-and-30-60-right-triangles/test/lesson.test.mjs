@@ -157,11 +157,12 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['simplest', 'two', /^2 adds the legs, but the theorem adds their squares/],
+  const cases = [['simplest', 'two', /^2 adds the legs, but the Pythagorean Theorem adds their squares/],
     ['simplest', 'onehalf', /^Close, but 1\.5\s*2\s*=\s*2\.25\s*, a bit too big\./],
-    ['idea-3060', 'sq', /^A square needs four sides\. Flipped over AC, the two copies make a triangle/],
-    ['idea-3060', 'iso', /^The top angle becomes 30\s*∘\s*\+\s*30\s*∘\s*, which is 60°, not 90°\./],
-    ['your-turn', 'r2', /factor for the isosceles right triangle\. With 30\s*∘ and 60\s*∘ the factor is/]];
+    ['idea-3060', 'sq', /^A square has four sides\. The two copies make a triangle with 60° at every corner: equilateral\. Its equal sides would tie c to a\./],
+    ['idea-3060', 'eq', /^Equilateral: .*Its equal sides would tie c to a\./],
+    ['idea-3060', 'iso', /^The top angle becomes 30\s*∘\s*\+\s*30\s*∘\s*, which is 60°, not 90°\..*Its equal sides would tie c to a\./],
+    ['your-turn', 'r2', /multiplier for the isosceles right triangle\. With 30\s*∘ and 60\s*∘ the multiplier is/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     for (const [id, opt, re] of cases) {
@@ -217,10 +218,11 @@ test('the held guess: the tablet pick waits, until the resolve judges it with th
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^Saved\. Your guess waits in its box until the end of the lesson\./);
   await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^60 adds two sides, but the straight way across is shorter\. The diagonal is 30/);
+  assert.match(await text(page, '#caption'), /^60 adds two sides, but the straight way across is shorter\. The diagonal is 30.*just what the tablet says\.$/);
   const t = await labelsText(page);
   assert.ok(t.some((s) => /^c\s*=\s*30/.test(s)), `c = 30√2 on screen: ${t}`);
   assert.ok(t.some((s) => /30\s*⋅\s*1\.41421\s*=\s*42\.4263/.test(s)), '30 · 1.41421 = 42.4263 on screen');
+  assert.ok(t.includes('1.41421') && t.includes('42.4263'), `the two rows of marks are read out on the tablet: ${t}`);
   assert.ok(await page.evaluate(() => document.querySelector('[data-opt="d60"]') !== null));
   assert.deepEqual(errors, []);
   await ctx.close();

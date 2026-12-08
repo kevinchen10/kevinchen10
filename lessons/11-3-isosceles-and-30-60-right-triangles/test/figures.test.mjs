@@ -14,6 +14,11 @@ test('the tablet: side 30, diagonal 30 · 1.41421 = 42.4263; the square and its 
   for (const w of [...T.sideWedges, ...T.rowWedges, ...T.lowWedges]) for (const p of [...w.stem, ...w.head]) assert.ok(inside(p), `wedge at ${p} on the tablet`);
   // the rows of wedges stay off the measured (rising) diagonal y = x
   for (const w of [...T.rowWedges, ...T.lowWedges]) assert.ok(Math.abs(w.stem[1][1] - w.stem[1][0]) / Math.SQRT2 > 0.4, 'wedge clear of the rising diagonal');
+  // the resolve's two gray numbers sit on the tablet, clear of both diagonals
+  for (const p of [T.rowNum, T.lowNum]) {
+    assert.ok(inside(p), `number at ${p} on the tablet`);
+    assert.ok(Math.abs(p[1] - p[0]) / Math.SQRT2 > 1 && Math.abs(p[1] + p[0]) / Math.SQRT2 > 1, `number at ${p} clear of the diagonals`);
+  }
 });
 
 test('the isosceles right triangle lifts out of the square: right-angled and isosceles at every step, legs a at the end', () => {
@@ -58,4 +63,7 @@ test('the trains: the end car slopes up away from the other train, and every car
   const T = F.TRAIN, ramp = T.right[0];
   assert.ok(ramp[2][1] > ramp[0][1] && ramp[2][0] > ramp[0][0], 'the ramp rises toward the right train');
   for (const c of [...T.left, ...T.right]) assert.ok(Math.min(...c.map((p) => p[1])) > T.y, 'above the track');
+  // on a phone each train keeps two cars, and both trains fit the narrow frame once they have stopped
+  const xs = [...T.left.slice(1), ...T.right.slice(0, 2)].flat().map((p) => p[0]);
+  assert.ok(Math.min(...xs) > T.narrowBox[0] && Math.max(...xs) < T.narrowBox[2], 'the phone trains fit the narrow frame');
 });
