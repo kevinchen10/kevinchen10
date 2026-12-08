@@ -1,6 +1,6 @@
 // Line art for "Similar Polygons" (window.FIG): the cartoon man at the photo shop, the photo with its gray sketch of a house
 // and a tree (it can grow, and stretch for a wrong guess), right-angle squares, the gray reminder of the car and its model,
-// gray arcs that pair the letters of a similarity on the HUD, the hatched frame around a photo, and the teaser's redwood with a
+// white bars that point at the letters of a similarity on the HUD, the hatched frame around a photo, and the teaser's redwood with a
 // mirror on the ground. All new drawings: white strokes, gray scenery; the quantity colors are passed in by the lesson.
 (function (root) {
   const { Line, Poly, Arc, Dot, Label, Text, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
@@ -41,6 +41,7 @@
   F.rect = (rect, o = {}) => live(() => { const [x0, y0, x1, y1] = rect(); return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; },
     Object.assign({ closed: true, stroke: K.text, width: 2, z: 6 }, o));
   // a house and a tree in gray, drawn in the rectangle's own coordinates (u, v from 0 to 1), so they stretch with it
+  // (tree: false leaves the tree out, to free the right half for a label)
   F.sketch = (rect, o = {}) => {
     const at = (u, v) => () => { const [x0, y0, x1, y1] = rect(); return [x0 + u * (x1 - x0), y0 + v * (y1 - y0)]; };
     const look = { stroke: o.color || K.muted, width: o.width || 1.5, z: o.z || 7 };
@@ -50,7 +51,7 @@
     // the tree's crown: a closed loop of 24 points on an ellipse in (u, v)
     const crown = live(() => Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 2 * Math.PI; return at(0.75 + 0.13 * Math.cos(a), 0.56 + 0.12 * Math.sin(a))(); }), look);
     const ground = live(() => [at(0.04, 0.1), at(0.96, 0.1)].map(pt), Object.assign({}, look, { width: 1 }));
-    const mobs = [ground, house, door, trunk, crown];
+    const mobs = o.tree === false ? [ground, house, door] : [ground, house, door, trunk, crown];
     return { mobs, show: (runTime = 0.8) => LaggedStart(mobs.map((m) => Create(m, { runTime })), { lagRatio: 0.15 }) };
   };
 
@@ -104,20 +105,14 @@
     return [body, glass, roof, ...wheels];
   };
 
-  // ---------------------------------------------------------------- gray arcs on the HUD that pair the letters of a line
-  // eqs: a CH10.eqs; id: the line; pairs: [[frag, nth, frag, nth], ...]; below: true for arcs under the line (else over it)
-  F.pairArc = (ctx, eqs, id, a, na, b, nb, o = {}) => {
-    const ga = eqs.glyph(id, a, { nth: na }), gb = eqs.glyph(id, b, { nth: nb });
-    const u = ui(ctx), dir = o.above ? -1 : 1, depth = (o.depth || 12) * u;
-    const curve = () => {
-      const r1 = ga(), r2 = gb();
-      if (!r1 || !r2) return [[0, 0], [0, 0]];
-      const y = o.above ? Math.min(r1.y, r2.y) - 3 * u : Math.max(r1.y + r1.h, r2.y + r2.h) + 3 * u;
-      const p = [r1.x + r1.w / 2, y], q = [r2.x + r2.w / 2, y], c = [(p[0] + q[0]) / 2, y + dir * depth * 2];
-      return Array.from({ length: 21 }, (_, i) => { const t = i / 20, s = 1 - t; return [s * s * p[0] + 2 * s * t * c[0] + t * t * q[0], s * s * p[1] + 2 * s * t * c[1] + t * t * q[1]]; });
-    };
-    const m = Poly(curve(), { space: 'hud', stroke: o.color || K.muted, width: 1.6, z: 32 });
-    m.addUpdater(() => { m.pts = curve(); });
+  // ---------------------------------------------------------------- pairing two letters of a line on the HUD
+  // a short white bar under one letter of a CH10.eqs line (frag, its nth occurrence), shown while its corner is ringed, then faded:
+  // each pair of letters is pointed at in turn, and nothing is left on screen once the pairing is shown
+  F.underline = (ctx, eqs, id, frag, nth = 0, o = {}) => {
+    const g = eqs.glyph(id, frag, { nth }), u = ui(ctx);
+    const at = () => { const r = g(); const y = r.y + r.h + 3 * u; return [[r.x - 1 * u, y], [r.x + r.w + 1 * u, y]]; };
+    const m = Poly(at(), { space: 'hud', stroke: o.color || K.text, width: 2.5, z: 32 });
+    m.addUpdater(() => { m.pts = at(); });
     return m;
   };
 
@@ -130,13 +125,13 @@
     const outside = Poly([[ox0, oy0], [ox1, oy0], [ox1, oy1], [ox0, oy1]], { closed: true, stroke: K.gold, width: 2.5, z: 8 });
     const photo = Poly([[px0, py0], [px1, py0], [px1, py1], [px0, py1]], { closed: true, stroke: K.pink, width: 2.5, z: 8 });
     const hatch = SIM.hatch(Fr.outside, Fr.photo, 0.6).map(([a, b]) => Line(a, b, { stroke: K.muted, width: 1, z: 4 }));
-    const sk = F.sketch(() => Fr.photo, { width: 1.5 });
+    const sk = F.sketch(() => Fr.photo, { width: 1.5, tree: false });
     const L = (tex, at, o) => halo(new Label(tex, Object.assign({ at, size: sz, z: 22 }, o)));
     const labels = {
-      // the photo's own labels sit inside it, in the sky above the house and tree, clear of the drawing
-      // (on a phone the photo is small, so the width label moves left of center to clear the height label)
-      pw: L('36\\text{ mm}', [px0 + (n ? 0.33 : 0.5) * (px1 - px0), py1], { valign: 'top', dy: 6 * u, color: K.pink }),
-      ph: L('28\\text{ mm}', [px1, py0 + 0.84 * (py1 - py0)], { align: 'right', dx: -7 * u, color: K.pink }),
+      // the photo's own labels sit inside it: its width along the top, in the sky above the house; its height beside its right
+      // side at mid-height, where the tree is left out (on a phone the unit goes under the number)
+      pw: L('36\\text{ mm}', [(px0 + px1) / 2, py1], { valign: 'top', dy: 6 * u, color: K.pink }),
+      ph: L(F.side('28', n), [px1, (py0 + py1) / 2], { align: 'right', dx: -6 * u, color: K.pink, size: n ? 13 : sz }),
       ow: L('48\\text{ mm}', [(ox0 + ox1) / 2, oy0], { valign: 'top', dy: 6 * u, color: K.gold }),
       oh: L(F.side('40', n), [ox1, (oy0 + oy1) / 2], { align: 'left', dx: (n ? 5 : 7) * u, color: K.gold, size: n ? 13 : sz }),
       bw: L(F.side('6', n), [ox0, (oy0 + oy1) / 2], { align: 'right', dx: -(n ? 5 : 7) * u, color: K.text, size: n ? 13 : 15 }),

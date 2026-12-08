@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -170,6 +170,9 @@ test('the rhombuses: Continue opens only after a release at 60° and one at anot
   assert.ok((await labels(page)).map(plain).some((s) => /=135[°∘]$/.test(s)), '∡F reads 135°');
   assert.equal(await nextLocked(page), false);
   assert.match(await text(page, '#caption'), /does FORD take PICK's shape/);
+  // the next beat gives the reason the other corners match: ∡I = ∡O = 120°
+  await goTo(page, await idx(page, 'all-angles')); await settle(page); await page.waitForTimeout(300);
+  assert.ok((await labels(page)).map(plain).some((s) => /^∡I=∡O=120[°∘]$/.test(s)), (await labels(page)).join('|'));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -236,9 +239,11 @@ test('your turn: the even border gets its own explanation and a red cross; 48/36
   assert.match(await text(page, '#caption'), /Right, no/);
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
   const t = (await labels(page)).map(plain);
-  assert.ok(t.includes('34≠710'), t.join('|'));
+  // 48/36 = 4/3 ≠ 10/7 = 40/28: the line stays and the two reduced values slide in
+  assert.ok(t.some((s) => s.includes('34≠710')), t.join('|'));
   assert.ok(t.includes('≈37.3mm'), t.join('|'));
-  assert.match(await text(page, '#caption'), /about 37\.3 tall, not 40/);
+  assert.ok(t.includes('40mm'), 'the gold 40 mm stays on screen');
+  assert.match(await text(page, '#caption'), /about 37\.3, not 40/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

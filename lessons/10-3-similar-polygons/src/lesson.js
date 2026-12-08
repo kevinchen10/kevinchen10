@@ -3,7 +3,7 @@
 // own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
 // beat (cartoon) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors by quantity: pink the photo's lengths (3, 4; the framed photo's 36, 28), gold the poster's (27, 36) and the frame's
-// outside (48, 40), teal the scale 9; in △ABC ∼ △EFD gold ∡A and ∡E, pink ∡B and ∡F, violet ∡C and ∡D; gold ∡P and pink ∡F in
+// outside (48, 40), teal the scale factor (the ×9 tag on the growing poster and in the resolve); in △ABC ∼ △EFD gold ∡A and ∡E, pink ∡B and ∡F, violet ∡C and ∡D; gold ∡P and pink ∡F in
 // the rhombuses; gold the pentagons' sharpest corners A and H, violet ∡C and ∡J. White letters and sides, a gray sketch in the
 // photo. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -95,7 +95,7 @@
     ask: 'How big is the photo, and how much wider can the shop make it?',
     answer: '3 inches wide and 4 inches tall; the machine can make it 9 times as wide.',
   }, async (ctx) => {
-    paint(ctx, [TP('3'), TP('4'), TT('9')]);
+    paint(ctx, [TP('3'), TP('4')]);
     await wipe(ctx);
     ctx.say();
     camNow(ctx, SM.PHOTO_BOX);
@@ -113,9 +113,9 @@
 
   const SIZE_OPTS = [{ id: 'p2736', text: '27 by 36 inches' }, { id: 'p1213', text: '12 by 13 inches' }, { id: 'p274', text: '27 by 4 inches' }];
   const SIZE_SAY = {
-    p2736: ['Right: 27 by 36. Both sides become 9 times as long, so the picture grows evenly in both directions.', [TT('9')]],
-    p1213: ['12 by 13 adds 9 to each side instead of multiplying. The photo is clearly taller than wide, but 12 by 13 is nearly a square.', [TT('9')]],
-    p274: ['27 by 4 stretches only the width, so the house and the tree come out 9 times as fat. Both sides must grow 9 times.', [TT('9')]],
+    p2736: ['Right: 27 by 36. Both sides become 9 times as long, so the picture grows evenly in both directions.', []],
+    p1213: ['12 by 13 adds 9 to each side instead of multiplying. The photo is clearly taller than wide, but 12 by 13 is nearly a square.', []],
+    p274: ['27 by 4 stretches only the width, so the house and the tree come out 9 times as fat. Both sides must grow 9 times.', []],
   };
   beat('nine-times', {
     learn: 'The poster will be 9 times as wide as the photo. What size must it be, so that the picture keeps its shape?',
@@ -123,7 +123,7 @@
     ask: 'The poster is 9 times as wide as the 3-by-4-inch photo. What size must it be to keep the picture\'s shape?',
     answer: '27 by 36 inches: both sides 9 times as long. 12 by 13 adds 9 instead of multiplying; 27 by 4 stretches only the width.',
   }, async (ctx) => {
-    paint(ctx, [TT('9')]);
+    paint(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, SIZE_OPTS));
     await ctx.play(cam(ctx, SM.PHOTO_BOX, { bottom: w.inset().bottom }, 0.6));
@@ -167,9 +167,12 @@
     wLab.addUpdater(() => wLab.setContent(`${Math.round(SM.PHOTO.w * S.g.s)}\\text{ in}`));
     hLab.addUpdater(() => hLab.setContent(`${Math.round(SM.PHOTO.h * S.g.s)}\\text{ in}`));
     S.pw2 = wLab; S.ph2 = hLab;
+    // the teal scale tag rides the growing corner along the diagonal, counting ×1 up to ×9
+    const tag = (S.tag = wlab('\\times 1', () => [SM.PHOTO.w * S.g.s, SM.PHOTO.h * S.g.s], { align: 'left', valign: 'bottom', dx: 5 * u, dy: -3 * u, color: K.teal, size: sz }));
+    tag.addUpdater(() => { const c = `\\times ${Math.max(1, Math.round(S.g.s))}`; if (c !== tag.content) tag.setContent(c); });
     await ctx.play(Create(S.diag, { runTime: 0.9 }));
     ctx.scene.add(S.poster);
-    await ctx.play(AnimGroup([FadeIn(wLab, { runTime: 0.3 }), FadeIn(hLab, { runTime: 0.3 })]));
+    await ctx.play(AnimGroup([FadeIn(wLab, { runTime: 0.3 }), FadeIn(hLab, { runTime: 0.3 }), FadeIn(tag, { runTime: 0.3 })]));
     await ctx.play(E.tween(S.g, { s: SM.PHOTO.k }, { runTime: 2.6 }));
     await ctx.play(AnimGroup([fadeOf([S.truth], 0.5), E.Transform(S.poster, { stroke: K.gold }, { runTime: 0.6 })]));
     S.poster.set({ stroke: K.gold });
@@ -190,7 +193,7 @@
   });
 
   beat('other-way', {
-    learn: 'Swap the means, 27 and 4: $\\tfrac{3}{4} = \\tfrac{27}{36}$ is still true, and now each side is one picture\'s width over its height.',
+    learn: 'Swap the means, 27 and 4: $\\tfrac{3}{4} = \\tfrac{27}{36}$ still holds, since $3 \\cdot 36 = 4 \\cdot 27$. Each fraction is one picture\'s width over its height.',
     teach: 'Watch 27 and 4 trade places.',
     ask: 'What happens when the means of 3/27 = 4/36 trade places?',
     answer: 'It becomes 3/4 = 27/36, still a proportion (3 · 36 = 4 · 27 = 108): each picture\'s width over its height is the same.',
@@ -250,13 +253,13 @@
     await ctx.play(AnimGroup([S.PICK.show({ runTime: 0.9 }), S.FORD.show({ runTime: 0.9 })]));
   });
 
-  const RATIO_ROW = (narrow) => (narrow
-    ? `\\tfrac{PI}{FO} = \\tfrac{IC}{OR} = \\tfrac{CK}{RD} = \\tfrac{KP}{DF}`
-    : `\\dfrac{PI}{FO} = \\dfrac{IC}{OR} = \\dfrac{CK}{RD} = \\dfrac{KP}{DF}`);
+  // the value is a full-size fraction, as large as the ratios it equals
+  const RATIO_ROW = '\\dfrac{PI}{FO} = \\dfrac{IC}{OR} = \\dfrac{CK}{RD} = \\dfrac{KP}{DF}';
   const rhReadout = (ctx) => CH10.readout(ctx.scene, [
-    { id: 's', tex: RATIO_ROW(ctx.narrow), value: '\\tfrac{2}{3}' },
+    { id: 's', tex: RATIO_ROW, value: '\\dfrac{2}{3}' },
     { id: 'p', tex: gold(mA('P')), value: 60, dp: 0, unit: '°', hidden: true },
     { id: 'f', tex: pink(mA('F')), value: () => S.st.a, dp: 0, unit: '°', hidden: true },
+    { id: 'io', tex: `${mA('I')} = ${mA('O')}`, value: 120, dp: 0, unit: '°', hidden: true },
   ], { size: ctx.narrow ? 16 : 19 });
   beat('rhombuses', {
     learn: 'Two rhombuses: PICK has four sides of 2 and FORD four sides of 3. Every side ratio is $\\tfrac{2}{3}$, yet FORD is a square and PICK is squashed.',
@@ -276,12 +279,12 @@
 
   const RH_TODO = (d) => `∡F = 60°: ${d.at60 ? 'done' : 'not yet'} · another angle: ${d.other ? 'done' : 'not yet'}`;
   beat('rhombus-drag', {
-    learn: 'Drag the white dot at D to tilt FORD; its sides stay 3. Is there a tilt that gives FORD exactly the shape of PICK?',
+    learn: 'Drag the white dot at D to tilt FORD until $\\measuredangle F$ equals $\\measuredangle P$, then to another angle. Its sides stay 3. Which tilt gives FORD PICK\'s shape?',
     teach: 'Drag the white dot at D to tilt FORD.',
     ask: 'As FORD tilts, when does it have PICK\'s shape?',
     answer: 'Only when ∡F = 60° = ∡P: then every angle matches. At any other tilt the sides are still proportional, but the shape differs.',
   }, async (ctx) => {
-    paint(ctx);
+    paint(ctx, [TPa('F'), TGa('P')]);
     ctx.say();
     const ro = S.ro, n = ctx.narrow;
     S.arcP = S.PICK.mark('P', { color: K.gold, radius: n ? 22 : 28 });
@@ -322,6 +325,43 @@
     await moveOn(ctx);
   });
 
+  beat('all-angles', {
+    learn: 'At 60° the other corners match too: in a rhombus, neighboring angles add to 180° and opposite angles are equal, so $\\measuredangle I = \\measuredangle O$ = 120°.',
+    teach: 'Watch the arcs appear at all eight corners.',
+    ask: 'Once ∡F = ∡P = 60°, why do the other angles of FORD and PICK match too?',
+    answer: 'Both are rhombuses, so parallelograms, and by the Parallelogram Angles Property consecutive angles add to 180° and opposite angles are equal: ∡I = ∡O = ∡K = ∡D = 120° and ∡C = ∡R = 60°.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.hD.mobs, S.counter], 0.4), E.tween(S.st, { a: 60 }, { runTime: 1 })]));
+    S.ro.mark('f');
+    // 60° at P and C (gold, like ∡P) and at F and R (pink, like ∡F); 120° in gray at the other four corners
+    const r = ctx.narrow ? 22 : 28; // the radius of the arcs at P and F
+    const sixty = [S.PICK.mark('C', { color: K.gold, radius: r }), S.FORD.mark('R', { color: K.pink, radius: r })];
+    const wide = [...['I', 'K'].map((v) => S.PICK.mark(v, { color: K.muted, radius: r })), ...['O', 'D'].map((v) => S.FORD.mark(v, { color: K.muted, radius: r }))];
+    S.allArcs = [...sixty, ...wide];
+    // neighbors of a 60° corner make 120°; then the opposite corners repeat 60°
+    await ctx.play(AnimGroup([S.ro.showRow('io'), cam(ctx, rhBox(ctx), S.ro.inset(), 0.6), ...wide.map((m) => m.show())]));
+    await ctx.play(LaggedStart(sixty.map((m) => m.show()), { lagRatio: 0.3 }));
+  });
+
+  beat('fits', {
+    learn: 'A copy of PICK, made 1.5 times as large, now fits FORD exactly: equal angles and proportional sides give the same shape.',
+    teach: 'Watch a copy of PICK grow onto FORD.',
+    ask: 'What happens when a copy of PICK is made 1.5 times as large and laid on FORD at 60°?',
+    answer: 'It fits FORD exactly: every angle and every side lands on its partner, so the two rhombuses have the same shape.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    // a dashed gray copy of PICK grows and turns onto FORD: at 60° it fits exactly
+    const P = narrowPick(ctx);
+    const ghost = (S.ghost = S.PICK.copy({ color: K.muted }));
+    for (const sd of ['PI', 'IC', 'CK', 'KP']) ghost.side(sd).set({ dash: '6 5' });
+    await ctx.play(ghost.show({ runTime: 0.5 }));
+    await ctx.play(ghost.moveTo(CH10.sim(P.P, P.I, SM.FORD_F, SM.FORD_O), { runTime: 1.6 }));
+    await ctx.play(S.FORD.flash());
+  });
+
   const DEF = { name: 'Similar polygons', text: 'Two polygons are similar iff their vertices can be paired so that every pair of corresponding angles is equal and the corresponding sides are proportional.' };
   beat('definition', {
     learn: 'So angles count too. Polygons are *similar* when their corners pair up so that matching angles are equal and matching sides are proportional.',
@@ -331,15 +371,9 @@
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([fadeOf([S.hD.mobs, S.counter], 0.4), E.tween(S.st, { a: 60 }, { runTime: 1 })]));
-    S.ro.mark('f');
-    // a copy of PICK grows onto FORD: at 60° it fits exactly
-    const P = narrowPick(ctx);
-    const ghost = (S.ghost = S.PICK.copy({ color: K.muted }));
-    ghost.side('PI').set({ dash: '6 5' }); ghost.side('IC').set({ dash: '6 5' }); ghost.side('CK').set({ dash: '6 5' }); ghost.side('KP').set({ dash: '6 5' });
-    await ctx.play(ghost.show({ runTime: 0.5 }));
-    await ctx.play(ghost.moveTo(CH10.sim(P.P, P.I, SM.FORD_F, SM.FORD_O), { runTime: 1.6 }));
     const c = (S.card = cardOf(ctx, DEF.name, DEF.text));
+    // on a phone the card needs the room: the 120° row goes (its arcs stay on the figure)
+    if (ctx.narrow) await ctx.play(S.ro.hideRow('io'));
     await ctx.play(cam(ctx, rhBox(ctx), ins(S.ro.inset(), c.inset()), 0.8));
     await ctx.play(c.show());
   });
@@ -381,11 +415,22 @@
     S.EFD = CH10.poly(ctx.scene, ['E', 'F', 'D'].map((id) => ({ id, p: SM.EFD[id] })), { nameSize: sz });
     S.triPts = Object.assign({}, A, SM.EFD);
   };
+  // point at each pair of letters in turn: a white bar under both letters of line `id` while their corners are ringed, then all
+  // of it fades, so nothing is left on screen once the pairing is shown
+  async function pairUp(ctx, eq, id, pairs, pts) {
+    for (const [a, b] of pairs) {
+      const bars = [FIG.underline(ctx, eq, id, a), FIG.underline(ctx, eq, id, b)];
+      const r1 = ring(pts[a], { color: K.text }), r2 = ring(pts[b], { color: K.text });
+      await ctx.play(AnimGroup([...bars.map((m) => Create(m, { runTime: 0.4 })), FadeIn(r1, { runTime: 0.3 }), FadeIn(r2, { runTime: 0.3 })]));
+      await ctx.play(AnimGroup([Indicate(r1, { scale: 1.5, runTime: 0.6 }), Indicate(r2, { scale: 1.5, runTime: 0.6 })]));
+      await ctx.play(fadeOf([...bars, r1, r2], 0.3));
+    }
+  }
   beat('order', {
-    learn: 'We write △ABC ∼ △EFD. As with congruence, the order of the letters pairs the corners: A with E, B with F, and C with D.',
-    teach: 'Watch the letters pair up.',
-    ask: 'In △ABC ∼ △EFD, which corners are paired?',
-    answer: 'The letters in the same places: A with E, B with F, C with D.',
+    learn: 'These triangles are similar: △EFD is △ABC made 1.5 times as large and turned. We write △ABC ∼ △EFD.',
+    teach: 'Watch the two triangles draw on.',
+    ask: 'How is △EFD made from △ABC, and how do we write that?',
+    answer: '△EFD is △ABC made 1.5 times as large and turned around; we write △ABC ∼ △EFD.',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx);
@@ -393,18 +438,20 @@
     const eq = (S.eqs = eqsOf(ctx));
     camNow(ctx, triBox(ctx), eq.inset());
     makeTriangles(ctx);
-    await ctx.play(AnimGroup([S.ABC.show(), S.EFD.show()]));
+    await ctx.play(S.ABC.show());
+    await ctx.play(S.EFD.show());
     await ctx.play(eq.add('\\triangle ABC \\sim \\triangle EFD', { id: 'o' }).anim);
-    S.arcs = [];
-    const pairs = [['A', 'E', 8], ['B', 'F', 14], ['C', 'D', 20]];
-    for (const [a, b, d] of pairs) {
-      const arc = FIG.pairArc(ctx, eq, 'o', a, 0, b, 0, { depth: d });
-      S.arcs.push(arc);
-      const r1 = ring(S.triPts[a]), r2 = ring(S.triPts[b]);
-      await ctx.play(AnimGroup([Create(arc, { runTime: 0.7 }), FadeIn(r1, { runTime: 0.3 }), FadeIn(r2, { runTime: 0.3 })]));
-      await ctx.play(AnimGroup([Indicate(r1, { scale: 1.5, runTime: 0.6 }), Indicate(r2, { scale: 1.5, runTime: 0.6 })]));
-      await ctx.play(fadeOf([r1, r2], 0.3));
-    }
+  });
+
+  beat('pairs', {
+    learn: 'As with congruence, the order of the letters pairs the corners: A with E, B with F, and C with D.',
+    teach: 'Watch the letters pair up.',
+    ask: 'In △ABC ∼ △EFD, which corners are paired?',
+    answer: 'The letters in the same places: A with E, B with F, C with D.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    await pairUp(ctx, S.eqs, 'o', [['A', 'E'], ['B', 'F'], ['C', 'D']], S.triPts);
   });
 
   beat('angle-eqs', {
@@ -415,7 +462,6 @@
   }, async (ctx) => {
     paint(ctx, [TGa('A'), TGa('E')]);
     ctx.say();
-    await ctx.play(fadeOf(S.arcs, 0.4)); // the pairing arcs have done their job; they would hang into the rows below
     const eq = S.eqs, r = ctx.narrow ? 22 : 30;
     const steps = [['A', 'E', K.gold, gold], ['B', 'F', K.pink, pink], ['C', 'D', K.vio, vio]];
     for (const [a, b, c, f] of steps) {
@@ -488,7 +534,7 @@
   });
 
   beat('shrink', {
-    learn: 'Now shrink △EFD to $\\tfrac{2}{3}$ of its size. Then each side equals its partner in △ABC: the ratio of matching sides is 1.',
+    learn: 'The ratios were about 0.67, that is $\\tfrac{2}{3}$. Shrink △EFD to $\\tfrac{2}{3}$ of its size and each side equals its partner: the ratio becomes 1.',
     teach: 'Watch △EFD shrink to the size of △ABC.',
     ask: 'What happens to the ratio of matching sides when △EFD is shrunk to 2/3 of its size?',
     answer: 'It becomes 1: each side of the shrunk triangle equals its partner in △ABC.',
@@ -568,7 +614,7 @@
     const truth = ring(SM.BIG.H, { r: 15, color: K.truth, width: 2.5 });
     S.rings.push(truth);
     const marks = [FadeIn(truth, { runTime: 0.4 })];
-    if (g === 'H') { const m = W.mark(SM.BIG.H, true, { dx: 26 * ctx.uiScale, dy: -18 * ctx.uiScale }); S.rings.push(m); marks.push(FadeIn(m, { runTime: 0.4 })); }
+    if (g === 'H') { const m = W.mark(SM.BIG.H, true, { dx: 34 * ctx.uiScale, dy: -30 * ctx.uiScale }); S.rings.push(m); marks.push(FadeIn(m, { runTime: 0.4 })); }
     await ctx.play(AnimGroup(marks));
     const r = ctx.narrow ? 22 : 28;
     S.arcA = S.small.mark('A', { color: K.gold, radius: r, label: '60.5^\\circ' });
@@ -582,11 +628,9 @@
     await ctx.play(ghost.moveTo(CH10.sim(P.A, P.B, SM.BIG.H, SM.BIG.I), { runTime: 2 }));
   });
 
-  // the five pairs, alternating under and over the line so the arcs stay apart
-  const PENT_PAIRS = [['A', 'H', 8, false], ['B', 'I', 8, true], ['C', 'J', 16, false], ['D', 'F', 16, true], ['E', 'G', 24, false]];
   beat('correspondence', {
-    learn: 'Matching corner by corner gives ABCDE ∼ HIJFG: A with H, B with I, C with J, D with F and E with G.',
-    teach: 'Watch the corners pair up.',
+    learn: 'Matching corner by corner gives ABCDE ∼ HIJFG: A with H, B with I, and so on, in the same order around both pentagons.',
+    teach: 'Watch the first corners pair up.',
     ask: 'Write the similarity of the two pentagons with its letters in matching order.',
     answer: 'ABCDE ∼ HIJFG: A with H, B with I, C with J, D with F, E with G.',
   }, async (ctx) => {
@@ -596,15 +640,8 @@
     const eq = (S.eqs = eqsOf(ctx));
     await ctx.play(cam(ctx, pentBox(ctx), eq.inset(), 0.6));
     await ctx.play(eq.add('ABCDE \\sim HIJFG', { id: 'p' }).anim);
-    const all = Object.assign({}, S.pentPts, SM.BIG);
-    S.arcs = [];
-    for (const [a, b, d, above] of PENT_PAIRS) {
-      const arc = FIG.pairArc(ctx, eq, 'p', a, 0, b, 0, { depth: d, above });
-      S.arcs.push(arc);
-      const r1 = ring(all[a]), r2 = ring(all[b]);
-      await ctx.play(AnimGroup([Create(arc, { runTime: 0.5 }), FadeIn(r1, { runTime: 0.25 }), FadeIn(r2, { runTime: 0.25 })]));
-      await ctx.play(fadeOf([r1, r2], 0.3));
-    }
+    // only the first two pairs: the third is the learner's to read in the next beat
+    await pairUp(ctx, eq, 'p', [['A', 'H'], ['B', 'I']], Object.assign({}, S.pentPts, SM.BIG));
   });
 
   const PG_OPTS = [{ id: 'j', text: '\\measuredangle J', tex: true }, { id: 'i', text: '\\measuredangle I', tex: true }, { id: 'f', text: '\\measuredangle F', tex: true }];
@@ -632,8 +669,7 @@
     const r = ctx.narrow ? 22 : 28;
     S.arcC = S.small.mark('C', { color: K.vio, radius: r });
     S.arcJ = S.big.mark('J', { color: K.vio, radius: r });
-    // the pairing curves helped answer; they go before the new line, which they would cross
-    await ctx.play(AnimGroup([S.arcC.show(), S.arcJ.show(), fadeOf(S.arcs, 0.5)]));
+    await ctx.play(AnimGroup([S.arcC.show(), S.arcJ.show()]));
     await ctx.play(S.eqs.add(`${vio(mA('C'))} = ${vio(mA('J'))}`, { id: 'cj' }).anim);
   });
 
@@ -673,11 +709,14 @@
     paint(ctx);
     ctx.say();
     const n = ctx.narrow, rat = () => 2 / S.eq.s;
-    for (const m of S.eqArcs) m.set({ label: '' }); // △NEY gets too small for a label at its top; the arcs stay
+    // △NEY gets too small for a label at its top, so its 60° goes; △CAG keeps its own (it does not change size)
+    for (const m of S.eqArcs.slice(3)) m.set({ label: '' });
+    // each value is a full-size fraction, as large as the ratio it belongs to
+    const big = () => CH10.ratioTex(rat()).replace('\\tfrac', '\\dfrac');
     const ro = (S.ro = CH10.readout(ctx.scene, [
-      { id: 'a', tex: '\\dfrac{CA}{NE}', value: rat, frac: true },
-      { id: 'b', tex: '\\dfrac{AG}{EY}', value: rat, frac: true },
-      { id: 'c', tex: '\\dfrac{GC}{YN}', value: rat, frac: true },
+      { id: 'a', tex: '\\dfrac{CA}{NE}', value: big },
+      { id: 'b', tex: '\\dfrac{AG}{EY}', value: big },
+      { id: 'c', tex: '\\dfrac{GC}{YN}', value: big },
     ], { size: n ? 16 : 19, place: n ? 'top' : 'right' }));
     const sizes = new Set();
     S.counter = T(EQ_TODO(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
@@ -687,7 +726,7 @@
     const finish = () => {
       S.counter.setContent(EQ_TODO(sizes.size));
       if (sizes.size >= 2) {
-        try { ctx.say('At every size the three ratios stay equal to each other, and every angle stays 60°. So △CAG and △NEY are always similar.', 'The three ratios stay equal.'); } catch (e) { /* moved on */ }
+        try { ctx.say('Each ratio is 2 over NE, as each triangle\'s sides are all equal, so the three stay equal. With every angle 60°, they are always similar.', 'The three ratios stay equal.'); } catch (e) { /* moved on */ }
       }
       ctx.store.s = S.eq.s; ctx.store.sizes = [...sizes];
       ctx.poke();
@@ -713,22 +752,29 @@
 
   beat('squares', {
     learn: 'So all equilateral triangles are similar. For the same reason all squares are similar: right angles, and all four sides in one ratio.',
-    teach: 'Watch two squares join the triangles.',
+    teach: 'Watch the big square resize.',
     ask: 'Why are any two squares similar?',
     answer: 'All their angles are right angles, so matching angles are equal; and all four sides of each are equal, so every side ratio is the same.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
     await ctx.play(AnimGroup([S.ro.hide(), fadeOf([S.hE.mobs, S.counter], 0.4)]));
-    const Q = ctx.narrow ? SM.SQUARES_NARROW : SM.SQUARES;
-    await ctx.play(cam(ctx, ctx.narrow ? SM.SQ_BOX_NARROW : SM.SQ_BOX, null, 0.8));
-    S.sqs = ['small', 'big'].map((k) => {
-      const ps = SM.square(Q[k]);
-      return CH10.poly(ctx.scene, ps.map((p, i) => ({ id: `${k}${i}`, p, name: false })), { names: false, sides: { [`${k}0${k}1`]: { label: CH10.num(Q[k].s) } } });
-    });
+    const Q = ctx.narrow ? SM.SQUARES_NARROW : SM.SQUARES, n = ctx.narrow;
+    // the big square's side S.sq.s runs 3 → 1.6 → 3 (it stays the bigger one); its corners, side label, right-angle marks and the
+    // ratio follow it
+    S.sq = { s: Q.big.s };
+    const corner = (k, i) => (k === 'big' ? () => SM.square({ at: Q.big.at, s: S.sq.s })[i] : SM.square(Q.small)[i]);
+    S.sqs = ['small', 'big'].map((k) => CH10.poly(ctx.scene, [0, 1, 2, 3].map((i) => ({ id: `${k}${i}`, p: corner(k, i), name: false })),
+      { names: false, sides: { [`${k}0${k}1`]: { label: k === 'big' ? () => CH10.num(S.sq.s, { dp: 1 }) : CH10.num(Q.small.s) } } }));
+    const ro = (S.sqRo = CH10.readout(ctx.scene, [
+      { id: 'r', tex: '\\dfrac{\\text{small side}}{\\text{big side}}', value: () => 1.5 / S.sq.s, dp: 2 },
+    ], { size: n ? 15 : 18, place: n ? 'top' : 'right' }));
+    await ctx.play(cam(ctx, n ? SM.SQ_BOX_NARROW : SM.SQ_BOX, ro.inset(), 0.8));
     await ctx.play(AnimGroup(S.sqs.map((q) => q.show())));
     const marks = S.sqs.flatMap((q, j) => [0, 1, 2, 3].map((i) => q.mark(`${j ? 'big' : 'small'}${i}`, { color: K.text, radius: 10 })));
-    await ctx.play(LaggedStart(marks.map((m) => m.show()), { lagRatio: 0.1 }));
+    await ctx.play(AnimGroup([LaggedStart(marks.map((m) => m.show()), { lagRatio: 0.1 }), ro.show()]));
+    await ctx.play(E.tween(S.sq, { s: 1.6 }, { runTime: 1.6 }));
+    await ctx.play(E.tween(S.sq, { s: Q.big.s }, { runTime: 1.6 }));
   });
 
   // ================================================================== your turn: the framed photo
@@ -741,14 +787,14 @@
     paint(ctx, [TP('36'), TP('28')]);
     await wipe(ctx);
     ctx.say();
-    camNow(ctx, SM.FRAME_BOX, frIns(ctx));
+    camNow(ctx, frBox(ctx), frIns(ctx));
     S.fr = FIG.frame(ctx, SM);
     await ctx.play(S.fr.showPhoto());
     await ctx.play(S.fr.showFrame());
   });
 
   beat('frame-outside', {
-    learn: 'The frame adds 6 millimeters at each end of each side. So the frame\'s outside measures 48 by 40 millimeters.',
+    learn: 'The frame adds 6 millimeters on both ends: 36 + 6 + 6 = 48 wide and 28 + 6 + 6 = 40 tall.',
     teach: 'Watch the frame\'s outside light up.',
     ask: 'How big is the frame\'s outside?',
     answer: '36 + 6 + 6 = 48 mm wide and 28 + 6 + 6 = 40 mm tall.',
@@ -760,11 +806,12 @@
 
   // on a phone the labels beside the frame (6 mm on the left; 40 mm, then ≈37.3 mm, on the right) need room inside the side zones
   const frIns = (ctx, more = 0) => (ctx.narrow ? { left: 14 * ctx.uiScale, right: (18 + more) * ctx.uiScale } : {});
-  const YT_OPTS = [{ id: 'yesangles', text: 'Yes: all the angles are right' }, { id: 'yeseven', text: 'Yes: the border is even' }, { id: 'no', text: 'No' }];
+  const frBox = (ctx) => (ctx.narrow ? SM.FRAME_BOX_NARROW : SM.FRAME_BOX);
+  const YT_OPTS = [{ id: 'yesangles', text: 'Yes: all the angles are right' }, { id: 'yeseven', text: 'Yes: the border is equal all around' }, { id: 'no', text: 'No' }];
   const YT_SAY = {
-    no: ['Right, no. The widths give $\\tfrac{48}{36} = \\tfrac{4}{3}$, but the heights give $\\tfrac{10}{7}$. The angles match; the sides aren\'t proportional.', [TG('48'), TP('36')]],
+    no: ['Right, no. The widths give $\\tfrac{48}{36} = \\tfrac{4}{3}$, but the heights give $\\tfrac{40}{28} = \\tfrac{10}{7}$. The angles match; the sides aren\'t proportional.', [TG('48'), TG('40')]],
     yeseven: ['An even border adds the same 12 millimeters to the width and the height. Adding doesn\'t keep a ratio; multiplying does.', []],
-    yesangles: ['Right angles are only half of the definition. The sides must be proportional too, and $\\tfrac{48}{36} = \\tfrac{4}{3}$ while the heights give $\\tfrac{10}{7}$.', [TG('48'), TP('36')]],
+    yesangles: ['Equal angles are only half of the definition. The sides must be proportional too: $\\tfrac{48}{36} = \\tfrac{4}{3}$ but $\\tfrac{40}{28} = \\tfrac{10}{7}$.', [TG('48'), TG('40')]],
   };
   beat('your-turn', {
     learn: 'Your turn: is the frame\'s outside rectangle similar to the photo?',
@@ -775,7 +822,7 @@
     paint(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
-    await ctx.play(cam(ctx, SM.FRAME_BOX, ins(frIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(cam(ctx, frBox(ctx), ins(frIns(ctx), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
     const a = YT_SAY[g] || YT_SAY.no;
@@ -788,16 +835,16 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Grow the photo evenly until it is 48 wide: it is then only about 37.3 tall, not 40. The frame\'s outside is too tall for the photo\'s shape.',
+    learn: 'Grow the photo evenly to 48 wide, that is $\\tfrac{4}{3}$ as wide: its height becomes $\\tfrac{4}{3}$ of 28, about 37.3, not 40.',
     teach: 'Watch the photo grow to the frame\'s width.',
     ask: 'Why doesn\'t an even border keep the photo\'s shape?',
     answer: 'Grown evenly to 48 mm wide, the photo is only about 37.3 mm tall; the border adds the same 12 mm to both sides instead of multiplying them, so 48/36 ≠ 40/28.',
   }, async (ctx) => {
-    paint(ctx, [TG('48'), TG('40')]);
+    paint(ctx, [TG('48'), TP('28'), TG('40')]);
     ctx.say();
     await ctx.play(S.opts.hide());
-    const eq = (S.eqs = eqsOf(ctx));
-    await ctx.play(cam(ctx, SM.FRAME_BOX, ins(frIns(ctx, 18), eq.inset()), 0.6));
+    const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 2 }));
+    await ctx.play(cam(ctx, frBox(ctx), ins(frIns(ctx, 18), eq.inset()), 0.6));
     // a blue copy of the photo slides to the outside's corner and grows evenly until it is as wide as the outside
     const Fr = SM.FRAME, [ox0, oy0] = Fr.outside, g = { t: 0, k: 1 };
     const rect = () => {
@@ -810,11 +857,16 @@
     await ctx.play(Create(S.grown, { runTime: 0.6 }));
     await ctx.play(E.tween(g, { t: 1 }, { runTime: 0.9 }));
     await ctx.play(E.tween(g, { k: SM.GROWN.k }, { runTime: 1.6 }));
-    await ctx.play(AnimGroup([fadeOf([S.fr.labels.oh], 0.3)]));
+    // the gold 40 mm moves up beside the outside's top corner, making room for the blue ≈37.3 at the grown photo's mid-height
+    const oh = S.fr.labels.oh, mv = { t: 0 }, [, , ox1, oy1] = Fr.outside, midY = (oy0 + oy1) / 2, topY = oy1 - (ctx.narrow ? 1.3 : 0.6);
+    oh.at = () => [ox1, midY + (topY - midY) * mv.t];
+    await ctx.play(E.tween(mv, { t: 1 }, { runTime: 0.6 }));
     await ctx.play(Write(S.grownLab, { runTime: 0.5 }));
-    await ctx.play(eq.add(`\\dfrac{${gold('48')}}{${pink('36')}} \\ne \\dfrac{${gold('40')}}{${pink('28')}}`, { id: 'y' }).anim);
+    const w = `\\dfrac{${gold('48')}}{${pink('36')}}`, h = `\\dfrac{${gold('40')}}{${pink('28')}}`;
+    await ctx.play(eq.add(`${w} \\ne ${h}`, { id: 'y' }).anim);
     await ctx.wait(0.3);
-    await ctx.play(eq.replace('y', '\\dfrac{4}{3} \\ne \\dfrac{10}{7}', { runTime: 1.3 }));
+    // the line stays; each side's value slides in beside it
+    await ctx.play(eq.replace('y', `${w} = \\dfrac{4}{3} \\ne \\dfrac{10}{7} = ${h}`, { runTime: 1.3 }));
   });
 
   // ================================================================== back to the poster (hook resolved)
@@ -841,10 +893,12 @@
     const hl = wlab('36\\text{ in}', [x1, (y0 + y1) / 2], { align: 'left', dx: 8 * u, color: K.gold, size: sz });
     const sqs = FIG.rectSquares(ctx, () => RES.poster, { rpx: 10, color: K.text });
     const floor = Line([RES.box[0] + 1, 0], [RES.box[2] - 1, 0], { stroke: K.dim, width: 1.5, z: 4 });
-    S.res = [man.mobs, ph, poster, sk.mobs, wl, hl, sqs.map((m) => m.mobs), floor];
+    // the teal scale tag between the small photo and the poster
+    const tag = wlab('\\times 9', [(hd[0] + 2.5 + x0) / 2, hd[1] + 1.4], { color: K.teal, size: sz });
+    S.res = [man.mobs, ph, poster, sk.mobs, wl, hl, sqs.map((m) => m.mobs), floor, tag];
     await ctx.play(AnimGroup([Create(floor, { runTime: 0.6 }), man.show()]));
     await ctx.play(Create(ph, { runTime: 0.5 }));
-    await ctx.play(AnimGroup([Create(poster, { runTime: 1 }), Write(wl, { runTime: 0.6 }), Write(hl, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([Create(poster, { runTime: 1 }), Write(wl, { runTime: 0.6 }), Write(hl, { runTime: 0.6 }), Write(tag, { runTime: 0.6 })]));
     await ctx.play(sk.show(0.6));
     await ctx.play(LaggedStart(sqs.map((m) => m.show()), { lagRatio: 0.2 }));
     await ctx.play(eq.add('\\text{angles equal } \\checkmark', { id: 'a' }).anim);
@@ -857,11 +911,11 @@
     '\\triangle ABC \\sim \\triangle EFD\\text{: the letter order pairs the corners}',
     '\\text{Congruent means similar with ratio } 1',
   ];
-  // on a phone the long lines break in two
+  // on a phone the long lines break short, so all three can share one large size
   const KEEP_NARROW = [
-    '\\begin{aligned}&\\text{Similar polygons: matching angles}\\\\ &\\text{equal, matching sides proportional}\\end{aligned}',
+    '\\begin{aligned}&\\text{Similar polygons:}\\\\ &\\text{matching angles equal,}\\\\ &\\text{matching sides proportional}\\end{aligned}',
     '\\begin{aligned}&\\triangle ABC \\sim \\triangle EFD\\text{: the letter}\\\\ &\\text{order pairs the corners}\\end{aligned}',
-    '\\text{Congruent means similar with ratio } 1',
+    '\\begin{aligned}&\\text{Congruent means similar}\\\\ &\\text{with ratio } 1\\end{aligned}',
   ];
   beat('takeaway', {
     learn: 'Keep these: similar polygons have equal matching angles and proportional matching sides; the letter order says which match.',
@@ -877,7 +931,9 @@
     const left = n ? i.left + 8 * u : i.left + (avail - width) / 2;
     const numW = (n ? 24 : 34) * u, base = n ? 19 : 25;
     const keep = n ? KEEP_NARROW : KEEP;
-    const sizes = keep.map((s) => { const m = W.measure(s, { tex: true, size: base * u }); return m.w > width - numW ? base * (width - numW) / m.w : base; });
+    // one size for all three lines: the largest at which every line fits (the phone's lines are broken short, so it stays large)
+    const fit = keep.map((s) => { const m = W.measure(s, { tex: true, size: base * u }); return m.w > width - numW ? base * (width - numW) / m.w : base; });
+    const size = Math.min(...fit), sizes = keep.map(() => size);
     const hs = keep.map((s, k) => W.measure(s, { tex: true, size: sizes[k] * u }).h);
     const gap = (n ? 16 : 20) * u;
     const total = hs.reduce((a, b) => a + b, 0) + gap * (keep.length - 1);

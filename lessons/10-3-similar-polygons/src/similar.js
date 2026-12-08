@@ -32,7 +32,8 @@
   R.POSTER_BOX = [-5, -3.5, 31, 38.5];
 
   // ---------------------------------------------------------------- the rhombuses PICK (side 2, ∡P = 60°) and FORD (side 3)
-  R.PICK = { P: [-6.3, -1], I: [-4.3, -1], C: [-3.3, -1 + Math.sqrt(3)], K: [-5.3, -1 + Math.sqrt(3)] };
+  // (on a laptop PICK stands well left of FORD, so that at ∡F = 135° FORD's D stays clear of PICK's C)
+  R.PICK = { P: [-7.3, -1], I: [-5.3, -1], C: [-4.3, -1 + Math.sqrt(3)], K: [-6.3, -1 + Math.sqrt(3)] };
   R.FORD_F = [0.5, -1];
   R.FORD_O = [3.5, -1];
   R.FORD_SIDE = 3;
@@ -42,9 +43,9 @@
     const F = R.FORD_F, O = R.FORD_O, d = [3 * Math.cos(a * RAD), 3 * Math.sin(a * RAD)];
     return { F, O, R: cp([O[0] + d[0], O[1] + d[1]]), D: cp([F[0] + d[0], F[1] + d[1]]) };
   };
-  R.RHOMBUS_BOX = [-6.8, -1.6, 6.5, 2.4];
+  R.RHOMBUS_BOX = [-7.8, -1.6, 6.5, 2.4];
   // on a phone PICK sits above FORD
-  R.PICK_SHIFT_NARROW = [6.8, 5.4];
+  R.PICK_SHIFT_NARROW = [7.8, 5.4];
   R.RHOMBUS_BOX_NARROW = [-2, -1.6, 6.5, 6.6];
   R.pick = (narrow) => { const f = narrow ? shift(R.PICK_SHIFT_NARROW) : cp; const o = {}; for (const k of 'PICK') o[k] = f(R.PICK[k]); return o; };
 
@@ -109,6 +110,8 @@
   // the photo grown evenly from the outside's corner until it is as wide as the outside
   R.GROWN = { k: 48 / 36, w: 48, h: 28 * 48 / 36 };
   R.FRAME_BOX = [-2.2, -2.2, 11.2, 9.2];
+  // on a phone the box hugs the frame sideways (the side labels sit in the camera's side insets), so the figure is larger
+  R.FRAME_BOX_NARROW = [-1.6, -2.2, 10.6, 9.0];
   // the diagonal hatching of the border: lines x − y = c clipped to the ring between the two rectangles
   R.hatch = (outer, inner, step = 0.75) => {
     const segs = [];

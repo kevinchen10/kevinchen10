@@ -20,8 +20,8 @@ const RESOLVE = [[-28, -3], [33, 67]];
 const TREE = [[-9, -0.8], [8, 16.6]];
 const WORLD = {
   cartoon: CART, photo: PHOTO, 'nine-times': PHOTO, 'same-shape': POSTER, ratios: POSTER, 'other-way': POSTER, angles: POSTER,
-  confess: RHOMBUS, rhombuses: RHOMBUS, 'rhombus-drag': RHOMBUS, definition: RHOMBUS,
-  order: TRI, 'angle-eqs': TRI, 'side-guess': TRI, 'side-eqs': TRI, 'why-letters': TRI, shrink: TRI, 'ratio-one': TRI,
+  confess: RHOMBUS, rhombuses: RHOMBUS, 'rhombus-drag': RHOMBUS, 'all-angles': RHOMBUS, fits: RHOMBUS, definition: RHOMBUS,
+  order: TRI, pairs: TRI, 'angle-eqs': TRI, 'side-guess': TRI, 'side-eqs': TRI, 'why-letters': TRI, shrink: TRI, 'ratio-one': TRI,
   pentagons: PENT, 'fall-on': PENT, correspondence: PENT, 'pentagon-guess': PENT,
   equilateral: EQUI, 'equi-drag': EQUI, squares: SQ,
   frame: FRAME, 'frame-outside': FRAME, 'your-turn': FRAME, 'your-turn-why': FRAME,
