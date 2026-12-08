@@ -417,3 +417,23 @@ Arcs aim at the apex, at the meeting point, or at the ends of the gap. For flat 
 stretch of base no arc crosses (05-4 ROY and KEN: x = 1.5; `baseAt` overrides, as a fraction along P→Q; a triangle keeps 0.5); the flat
 meeting point's name sits below the base, 45° toward the longer bar (`xDeg` overrides the heading), and it and the gap label move out until
 they clear the arcs; each bar's label slides toward the bar's outer end until it clears them.
+
+## 13. Agent tools (verify, lint, taught)
+
+```
+node lessons/shared/verify.mjs lessons/<nn-name> [--brief <book-section.txt>] [--vp=laptop125,phone360] [--skip=check,tests,lint] [--slow]
+node lessons/shared/lint.mjs lessons/<nn-name> [--brief <book-section.txt>]
+node lessons/shared/taught.mjs lessons/<nn-name> [--roots <other-checkout>/lessons,...]
+```
+- `verify` runs build, lint, tests and check (both modes; screenshots as usual) and prints one line per stage, then every failure
+  (failing tests with their first assertion message; check problems, one line per message with its beats), then every lint and layout
+  warning. Passes are not listed. Full output: `<lessonDir>/shots/verify/<stage>.log`. Exit code 1 on any failure. Use it instead of the three commands.
+  It runs check with `--fast` (animations 5 times faster, waits shortened; every beat still settles, so the screenshots are the same,
+  about 4 times quicker); `--slow` runs check at normal speed. `check.mjs --fast` does the same on its own.
+- `lint` (static, no browser) quotes the beat and text of: banned text (the author, exercise or page numbers; an error), UK spellings,
+  teach lines whose tap/drag/choose direction does not name the object, 7+ words shared with the brief (`--brief`), and a guess
+  whose right option text is already in the learn caption of one of the 2 beats before. Warnings need judgment, not a forced rewrite.
+- check's `layout warning:` lines (learning mode, not failures): a figure label partly off screen, two labels overlapping by more than 20%,
+  or a label under the subtitle, the direction line or the controls. Look at that beat's screenshot and fix the real ones.
+- `taught` lists, for every earlier lesson in course order, the terms it defined, the named results, the math symbols it first used and its
+  takeaway, then this chapter's other lessons: what a caption may use without explaining again.
