@@ -116,7 +116,7 @@
     return { card, r1, r2, all: [card, r1, r2], mobs: () => [...card.mobs, ...r1.mobs, ...r2.mobs] };
   }
   const moveAll = (figs, T, runTime) => AnimGroup(figs.map((f) => f.moveBy(T, { runTime })));
-  // the half-turn about O: a pink arc on O's right, from straight up round to straight down (clockwise)
+  // the half-turn about O: a pink arc on O's right, from straight up around to straight down (clockwise)
   const halfArc = (ctx) => AN.arc(ctx.scene, O, [0, 1], [0, -1], { dir: 'cw', rpx: ctx.narrow ? 20 : 24, color: K.pink, width: 2.5, label: '', z: 9 });
   const pinO = (ctx) => point(ctx, O, 'O', 180, { r: 4.5, gap: 13 });
 
@@ -139,10 +139,10 @@
   });
 
   beat('riders', {
-    learn: 'Lay drawing B on drawing A: the riders float above and below the horses. Slide it to seat one rider, and the other drifts off.',
+    learn: 'Lay drawing B on A: the riders float off. Seat one, and the other drifts away. It looks impossible, yet it can be solved.',
     teach: 'Lay B on A: the riders miss the horses.',
     ask: 'What goes wrong when drawing B is laid on drawing A?',
-    answer: 'The riders are farther apart than the horses’ backs: laid on as it is, both float off the horses; slid to seat one, the other drifts even farther. From the spacing it looks impossible.',
+    answer: 'The riders are farther apart than the horses’ backs: laid on as it is, both float off the horses; slid to seat one, the other drifts even farther. From the spacing it looks impossible, yet the classic puzzle can be solved.',
   }, async (ctx) => {
     ctx.say();
     const b = S.b, mid = midB(ctx);
@@ -157,7 +157,7 @@
 
   // ================================================================== which-move: slide, half-turn or fold?
   const WM_SAY = {
-    turn: 'Yes: turned halfway round about the middle point O, the tracing lands exactly on the bottom horse.',
+    turn: 'Yes: turned halfway around the middle point O, the tracing lands exactly on the bottom horse.',
     slide: 'A slide keeps the horse right side up, but the bottom one is upside down. A half-turn about the middle point O carries it there.',
     fold: 'A fold over a level line turns it upside down but keeps it facing right. A half-turn about O makes it face left as well.',
   };
@@ -278,7 +278,7 @@
     S.distT = pairs.map(([p, q], i) => CH5.ticks(ctx.scene, p, q, i + 1, { len: ctx.narrow ? 8 : 10, z: 9 }));
     await ctx.play(LaggedStart(S.dist.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
     await ctx.play(AnimGroup(S.distT.map((k) => k.show())));
-    // a tracing carries them round with the half-turn
+    // a tracing carries them around with the half-turn
     const tr = (S.tr = a.top.image(CH8.turner(O, () => -S.ht.t), { color: K.muted, look: 'tracing', names: false, id: 'tracing-2', z: 6 }));
     S.moving = pairs.map(([p, q]) => seg(turned(p), turned(q), { stroke: K.pink, width: 1.5, z: 8 }));
     await ctx.play(tr.arrive({ how: 'fade', runTime: 0.4 }));
@@ -292,7 +292,7 @@
 
   // ================================================================== agrees: for triangles the meanings agree
   beat('agrees', {
-    learn: 'For triangles nothing changes: by the Isometry Triangle Theorem, a triangle and its isometry image match side for side (S.S.S.).',
+    learn: 'For triangles the two meanings agree: by the Isometry Triangle Theorem, an isometry image has three matching sides, so S.S.S. applies.',
     teach: 'For triangles, the two meanings agree.',
     ask: 'For triangles, do the old and the new meanings of congruent agree?',
     answer: 'Yes. By the Isometry Triangle Theorem a triangle and its image under any isometry have three pairs of equal sides, so they are congruent by S.S.S. in the old sense too.',
@@ -311,54 +311,59 @@
     await ctx.play(S.mir.show());
     const img = (S.img = sp.left.image(CH8.reflector([[m, 0], [m, 1]]), { color: K.gold, names: false, id: 'small-image', z: 7 }));
     await ctx.play(img.arrive({ runTime: 1.4 }));
+    // the matching marks: one, two, three ticks on the sides and arcs at the corners, on both triangles
+    await ctx.play(LaggedStart(sp.marks.map((k) => k.show()), { lagRatio: 0.08 }));
     await ctx.play(LaggedStart(sp.marks.map((k) => (k.parts ? k.flash() : Indicate(k.mobs, { scale: 1.3, runTime: 0.5 }))), { lagRatio: 0.06 }));
     S.thm = words(ctx, 'Isometry Triangle Theorem: S.S.S.', [m, z[1] + 0.35], K.white, { size: ctx.narrow ? 13 : 16 });
     await ctx.play(Write(S.thm, { runTime: 0.8 }));
   });
 
   // ================================================================== kinds: the isometries known so far
-  const kAt = (ctx) => (ctx.narrow ? KINDS.atNarrow : KINDS.at);
+  const kL = (ctx) => (ctx.narrow ? KINDS.narrow : KINDS);
   beat('kinds', {
-    learn: 'So far we know three kinds of isometry: reflections, translations and rotations. Each one keeps every distance.',
+    learn: 'Three kinds of isometry: reflections and translations (the barber’s man), rotations (the tortoise). Each keeps every distance.',
     teach: 'Three kinds of isometry.',
     ask: 'Which isometries do we know so far?',
-    answer: 'Reflections (folds over a line), translations (slides) and rotations (turns about a point). Each keeps every distance, so each is an isometry.',
+    answer: 'Reflections (folds over a line, like the man in the barber’s mirror), translations (slides) and rotations (turns about a point, like the tortoise turned about its pin). Each keeps every distance, so each is an isometry.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
     ctx.say();
-    const at = kAt(ctx);
-    frameNow(ctx, ctx.narrow ? KINDS.boxNarrow : KINDS.box);
-    const fw = ctx.narrow ? 1.7 : 2;
+    const L = kL(ctx);
+    frameNow(ctx, L.box);
+    const fw = ctx.narrow ? 1.6 : 1.8;
     const icons = [];
-    // reflection: a flag and its mirror image (gold) over a lavender line
+    // reflection: the man from the barber's chair and his mirror image (gold) over a lavender line
     {
-      const a = at.refl, mx = a[0] + KINDS.mirrorDx, line = [[mx, 0], [mx, 1]];
-      const f = CH8.figure(ctx.scene, FIG.flagSpec('flag-r', a), { width: fw, z: 4 });
-      const mir = CH8.mirror(ctx.scene, line, { name: '', clip: [mx - 1, a[1] - 0.3, mx + 1, a[1] + 2.3], z: 2, width: 2 });
-      const img = f.image(CH8.reflector(line), { color: K.gold, names: false, id: 'flag-r2' });
-      const lab = words(ctx, 'reflection', [mx, a[1] + KINDS.labelDy], K.white);
-      icons.push({ show: () => Succession([AnimGroup([f.show({ runTime: 0.6 }), mir.show({ runTime: 0.5 })]), img.arrive({ runTime: 1.1 }), Write(lab, { runTime: 0.4 })]), mobs: [...f.mobs, ...mir.mobs, ...img.mobs, lab] });
+      const mx = L.mirrorX, line = [[mx, 0], [mx, 1]], y = L.at.refl[1];
+      const f = CH8.figure(ctx.scene, FIG.manArt('man-r', L), { width: fw, z: 4 });
+      const mir = CH8.mirror(ctx.scene, line, { name: '', clip: [mx - 1, y - 1.9, mx + 1, y + 1.7], z: 2, width: 2 });
+      const img = f.image(CH8.reflector(line), { color: K.gold, names: false, id: 'man-r2' });
+      const lab = words(ctx, 'reflection', L.label.refl, K.white);
+      icons.push({ show: () => Succession([AnimGroup([f.show({ runTime: 0.7 }), mir.show({ runTime: 0.5 })]), img.arrive({ runTime: 1.1 }), Write(lab, { runTime: 0.4 })]), mobs: [...f.mobs, ...mir.mobs, ...img.mobs, lab] });
     }
-    // translation: a flag slid to the right (pink), with a gray arrow
+    // translation: the man slid to the right (pink), with a gray arrow above
     {
-      const a = at.trans, v = KINDS.slide;
-      const f = CH8.figure(ctx.scene, FIG.flagSpec('flag-t', a), { width: fw, z: 4 });
-      const img = f.image(CH8.slider(v), { color: K.pink, names: false, id: 'flag-t2' });
-      const y = a[1] + 1.0, arrow = seg([a[0] + 0.25, y], [a[0] + v[0] - 0.25, y], { stroke: K.muted, width: 1.5, z: 3 });
-      const head = W.chevron([a[0] + v[0] - 0.25, y], [1, 0], { stroke: K.muted, width: 1.5, z: 3, len: 8 });
-      const lab = words(ctx, 'translation', [a[0] + v[0] / 2 + 0.45, a[1] + KINDS.labelDy], K.white);
-      icons.push({ show: () => Succession([f.show({ runTime: 0.6 }), AnimGroup([img.arrive({ runTime: 1.1 }), Create(arrow, { runTime: 1.1 })]), AnimGroup([FadeIn(head, { runTime: 0.3 }), Write(lab, { runTime: 0.4 })])]), mobs: [...f.mobs, ...img.mobs, arrow, head, lab] });
+      const a = L.at.trans, v = L.slide;
+      const f = CH8.figure(ctx.scene, FIG.manArtAt('man-t', L, a), { width: fw, z: 4 });
+      const img = f.image(CH8.slider(v), { color: K.pink, names: false, id: 'man-t2' });
+      const y = L.arrowY, x0 = a[0] - 0.2, arrow = seg([x0, y], [x0 + v[0], y], { stroke: K.muted, width: 1.5, z: 3 });
+      const head = W.chevron([x0 + v[0], y], [1, 0], { stroke: K.muted, width: 1.5, z: 3, len: 8 });
+      const lab = words(ctx, 'translation', L.label.trans, K.white);
+      icons.push({ show: () => Succession([f.show({ runTime: 0.7 }), AnimGroup([img.arrive({ runTime: 1.1 }), Create(arrow, { runTime: 1.1 })]), AnimGroup([FadeIn(head, { runTime: 0.3 }), Write(lab, { runTime: 0.4 })])]), mobs: [...f.mobs, ...img.mobs, arrow, head, lab] });
     }
-    // rotation: a flag turned a quarter turn clockwise about a white point (pink), with a pink arc
+    // rotation: the tortoise turned halfway around a white pin (pink); a pink arc runs from its head to the image's head
     {
-      const a = at.rot, c = FIG.add(a, KINDS.turnAt);
-      const f = CH8.figure(ctx.scene, FIG.flagSpec('flag-o', a), { width: fw, z: 4 });
-      const img = f.image(CH8.turner(c, KINDS.turnDeg), { color: K.pink, names: false, id: 'flag-o2' });
+      const c = L.at.rot, h0 = 51, n = 24;
+      const f = CH8.figure(ctx.scene, FIG.tortoiseArt('tort', L), { width: fw, z: 4 });
+      const img = f.image(CH8.turner(c, -180), { color: K.pink, names: false, id: 'tort2' });
       const cd = new Dot(c, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 8 });
-      const arc = AN.arc(ctx.scene, c, a, CH8.turn(a, c, KINDS.turnDeg), { dir: 'cw', rpx: ctx.narrow ? 18 : 22, color: K.pink, width: 2, label: '', z: 8 });
-      const lab = words(ctx, 'rotation', [c[0] + 0.2, a[1] + KINDS.labelDy], K.white);
-      icons.push({ show: () => Succession([AnimGroup([f.show({ runTime: 0.6 }), FadeIn(cd, { runTime: 0.4 })]), AnimGroup([img.arrive({ runTime: 1.1 }), arc.show({ runTime: 1.1 })]), Write(lab, { runTime: 0.4 })]), mobs: [...f.mobs, ...img.mobs, cd, ...arcMobs(arc), lab] });
+      const arcPts = Array.from({ length: n + 1 }, (_, i) => FIG.polar(c, L.turnR, h0 - 180 * i / n));
+      const arc = new PathMob(arcPts, { stroke: K.pink, width: 2, z: 3, cap: 'round' });
+      const end = arcPts[n], tip = FIG.polar(c, L.turnR, h0 - 180 + 1);
+      const head = W.chevron(end, FIG.sub(end, tip), { stroke: K.pink, width: 2, z: 3, len: 8 });
+      const lab = words(ctx, 'rotation', L.label.rot, K.white);
+      icons.push({ show: () => Succession([AnimGroup([f.show({ runTime: 0.7 }), FadeIn(cd, { runTime: 0.4 })]), AnimGroup([img.arrive({ runTime: 1.1 }), Create(arc, { runTime: 1.1 })]), AnimGroup([FadeIn(head, { runTime: 0.3 }), Write(lab, { runTime: 0.4 })])]), mobs: [...f.mobs, ...img.mobs, cd, arc, head, lab] });
     }
     S.icons = icons;
     for (const ic of icons) await ctx.play(ic.show());
@@ -375,10 +380,10 @@
   }
   const NM_KEY = { ab: 'refl', bc: 'trans', cd: 'rot' };
   const NM_SAY = {
-    right: 'Right. A flips over a line onto B, B slides onto C, and C turns a quarter of the way round a point onto D.',
+    right: 'Right. A flips over a line onto B, B slides onto C, and C turns a quarter of the way around a point onto D.',
     ab: 'B faces the other way from A: its tall wall is on the left. So A was flipped over a line: A to B is a reflection.',
     bc: 'B and C face the same way and only their place differs: B to C is a slide, a translation.',
-    cd: 'D is C turned a quarter of the way round a point: C to D is a rotation.',
+    cd: 'D is C turned a quarter of the way around a point: C to D is a rotation.',
   };
   const nmKind = (d) => { if (!d) return 'right'; for (const k of ['ab', 'bc', 'cd']) if (d[k] !== NM_KEY[k]) return k; return 'right'; };
   // the three moves as motions: a fold, a slide, a quarter turn clockwise
@@ -407,7 +412,7 @@
     // each move replays over its pair: a gold fold over a lavender line, a pink slide, a pink turn about a white point
     const P = pg.P, T = moves(P);
     const clip = [P.mirror[0][0] - 1, P.box[1] + 0.3, P.mirror[0][0] + 1, P.box[3] - 0.3];
-    S.pm = CH8.mirror(ctx.scene, P.mirror, { name: '', clip: ctx.narrow ? [clip[0], -1.7, clip[2], 1.6] : clip, z: 2, width: 2 });
+    S.pm = CH8.mirror(ctx.scene, P.mirror, { name: '', clip: ctx.narrow ? [clip[0], -1.0, clip[2], 1.6] : clip, z: 2, width: 2 });
     const c1 = pg.figs.A.image(T.ab, { color: K.gold, names: false, id: 'pent-ab' });
     await ctx.play(S.pm.show({ runTime: 0.5 }));
     await ctx.play(c1.arrive({ runTime: 1.2 }));
@@ -421,8 +426,8 @@
   });
 
   const AD_SAY = {
-    yes: 'Yes. Each move keeps every distance, so the three in a row do too: their composite is an isometry, and A ≅ D.',
-    no: 'True, no single fold, slide or turn does it. But the composite of all three keeps every distance, so it is an isometry, and A ≅ D.',
+    yes: 'Yes. Each move keeps every distance, so the three in a row do too: their composite is an isometry, and A\u00a0≅\u00a0D.',
+    no: 'True, no single fold, slide or turn does it. But the composite of all three keeps every distance, so it is an isometry, and A\u00a0≅\u00a0D.',
   };
   beat('a-to-d', {
     learn: 'Now just pentagons A and D. Is there an isometry through which D is the image of A? Tap one of the two boxes below.',
@@ -441,7 +446,7 @@
     await ctx.play(frame(ctx, pg.P.box, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
-    say(ctx, AD_SAY[g] || AD_SAY.yes, 'Yes: the composite, so A ≅ D.');
+    say(ctx, AD_SAY[g] || AD_SAY.yes, 'Yes: the composite, so A\u00a0≅\u00a0D.');
     await ctx.play(w.reveal('yes'));
     S.opts = since(ctx, before);
     const T = moves(pg.P);
@@ -479,7 +484,19 @@
   });
 
   // ================================================================== the triangles
-  const triBox = (ctx) => (ctx.narrow ? TRI.boxNarrow : TRI.box);
+  // the two triangles: side by side (wide), or stacked, △ABC above △DEF (a phone); S.T is the layout in use
+  const TR = (ctx) => (ctx.narrow ? TRI.narrow : TRI);
+  const triBox = (ctx) => TR(ctx).box;
+  // equal halves of a segment: a small gray ring on each half, so they never read as the sides' tick marks
+  const halves = (ctx, p, q) => {
+    const at = (t) => () => { const a = pt(p), b = pt(q); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    const rings = [0.25, 0.75].map((t) => {
+      const f = at(t), d = new Dot(f(), { r: ctx.narrow ? 3.5 : 4, style: { fill: 'none', stroke: K.muted, width: 1.5 }, z: 9 });
+      d.addUpdater((m) => { m.p = f(); });
+      return d;
+    });
+    return { mobs: rings, show: () => AnimGroup(rings.map((d) => FadeIn(d, { runTime: 0.4 }))) };
+  };
   const TICKS = [['A', 'B', 1], ['B', 'C', 2], ['C', 'A', 3]];
   const DEF_OF = { A: 'D', B: 'E', C: 'F' };
   // degs: where a name sits (degrees), when the default spot would meet another name
@@ -490,8 +507,10 @@
   }
   // △ABC and △DEF (D, E, F live from S.def), each with matching ticks
   function triangles(ctx, defPts) {
-    const abc = CH8.figure(ctx.scene, triSpec('abc', [TRI.A, TRI.B, TRI.C], ['A', 'B', 'C'], [null, 90]), { size: nm(ctx), z: 6 });
-    const def = CH8.figure(ctx.scene, triSpec('def', [0, 1, 2].map((i) => () => defPts()[i]), ['D', 'E', 'F'], [null, null, 180]), { size: nm(ctx), z: 6 });
+    const T = S.T;
+    const abc = CH8.figure(ctx.scene, triSpec('abc', [T.A, T.B, T.C], ['A', 'B', 'C'], [null, 90]), { size: nm(ctx), z: 6 });
+    // F's name sits below-left, clear of the segment B′E that later runs just above F
+    const def = CH8.figure(ctx.scene, triSpec('def', [0, 1, 2].map((i) => () => defPts()[i]), ['D', 'E', 'F'], [null, null, ctx.narrow ? 180 : 205]), { size: nm(ctx), z: 6 });
     return { abc, def, tA: tickTri(ctx, abc), tD: tickTri(ctx, def) };
   }
   const triMobs = (t) => [...t.abc.mobs, ...t.def.mobs, ...t.tA.flatMap((k) => k.mobs), ...t.tD.flatMap((k) => k.mobs)];
@@ -504,8 +523,9 @@
     await wipe(ctx);
     tints(ctx, []);
     ctx.say();
-    S.def = { D: TRI.D.slice(), turn: 0 };
-    const defPts = () => FIG.defAt(S.def.D, S.def.turn);
+    const T = (S.T = TR(ctx));
+    S.def = { D: T.D.slice(), turn: 0 };
+    const defPts = () => FIG.defAt(S.def.D, S.def.turn, T);
     S.defPts = defPts;
     frameNow(ctx, triBox(ctx));
     const t = (S.t = triangles(ctx, defPts));
@@ -516,7 +536,7 @@
 
   // ================================================================== need: a slide and a turn are not enough
   beat('need', {
-    learn: 'Try a tracing of △ABC: slide and turn it so A meets D and B meets E. C lands on the wrong side of DE. △DEF is △ABC turned over.',
+    learn: 'Slide and turn a tracing of △ABC so A meets D and B meets E: C lands on the wrong side of DE. △DEF is △ABC turned over.',
     teach: 'Slide and turn: C lands wrong.',
     ask: 'Why can’t a slide and a turn carry △ABC onto △DEF?',
     answer: 'Once A is on D and B is on E, C lands on the other side of DE from F. △DEF is a turned-over copy of △ABC, and slides and turns never turn a figure over.',
@@ -525,10 +545,11 @@
     const t = S.t;
     const tr = (S.tr = t.abc.copy({ id: 'abc-tracing', look: 'tracing', names: false, z: 5 }));
     await ctx.play(tr.show({ runTime: 0.5 }));
-    await ctx.play(tr.moveBy(CH8.slider(FIG.direct.slide), { runTime: 1.4 }));
-    await ctx.play(tr.moveBy(CH8.turner(TRI.D, FIG.direct.turn), { runTime: 1.2 }));
-    const cs = FIG.direct.Cstar;
-    S.miss = dashed(cs, TRI.F);
+    const T = S.T, dir = T.direct;
+    await ctx.play(tr.moveBy(CH8.slider(dir.slide), { runTime: 1.4 }));
+    await ctx.play(tr.moveBy(CH8.turner(T.D, dir.turn), { runTime: 1.2 }));
+    const cs = dir.Cstar;
+    S.miss = dashed(cs, T.F);
     await ctx.play(AnimGroup([Create(S.miss, { runTime: 0.6 }), Indicate([tr.dots.find((d) => d.ptId === 'C') || tr.paths[0]], { scale: 1.6, runTime: 0.8 })]));
     await ctx.play(Indicate(t.def.dots.filter((d) => d.ptId === 'C'), { scale: 2.2, runTime: 0.8 }));
   });
@@ -539,15 +560,16 @@
     ad: 'A point on the mirror is its own image, so A would stay put. The mirror must be the perpendicular bisector of AD: call it ℓ₁.',
     any: 'Most lines between them send A somewhere else. Only the perpendicular bisector of AD sends A exactly onto D: call it ℓ₁.',
   };
-  const R = () => FIG.recipe([TRI.A, TRI.B, TRI.C], S.defPts());
+  const R = () => FIG.recipe([S.T.A, S.T.B, S.T.C], S.defPts());
   const mirrorClip = (ctx, box) => () => {
     const v = CH8.viewBox(ctx.scene, 6 * (ctx.uiScale || 1)), f = S.view || box;
     return [Math.max(box[0], v[0], f[0]), Math.max(box[1], v[1], f[1]), Math.min(box[2], v[2], f[2]), Math.min(box[3], v[3], f[3])];
   };
   const L1 = () => R().l1, L2 = () => R().l2, L3 = () => R().l3;
-  const mirrorOf = (ctx, line, name, color, nameAt, nameSide = 1) => CH8.mirror(ctx.scene, line, { name, color, clip: mirrorClip(ctx, TRI.dragBox), nameAt, nameSide, size: nm(ctx), z: 2 });
+  const l2At = (ctx) => (ctx.narrow ? 0.15 : 0.92); // on a phone ℓ₂'s name sits at its right end, away from D
+  const mirrorOf = (ctx, line, name, color, nameAt, nameSide = 1) => CH8.mirror(ctx.scene, line, { name, color, clip: mirrorClip(ctx, S.T.dragBox), nameAt, nameSide, size: nm(ctx), z: 2 });
   beat('idea', {
-    learn: 'So use reflections, one vertex at a time. First, A has to land on D. Which mirror reflects A onto D? Tap a box below.',
+    learn: 'Only a reflection turns a figure over, so use reflections, one vertex at a time. Which mirror reflects A onto D? Tap a box below.',
     teach: 'Tap the box with the mirror for A to D.',
     ask: 'Which mirror reflects A onto D?',
     answer: 'The perpendicular bisector of AD: by the definition of a reflection, D is the image of A exactly when the mirror is the perpendicular bisector of AD.',
@@ -556,8 +578,9 @@
     ctx.say();
     await ctx.play(fadeAll([...S.tr.mobs, S.miss], 0.5));
     S.tr = null; S.miss = null;
-    S.ad = dashed(TRI.A, TRI.D);
-    S.qm = label(ctx, '?', FIG.add(FIG.mid(TRI.A, TRI.D), [0.55, 0.55]), K.muted, { size: ctx.narrow ? 22 : 28 });
+    const T = S.T;
+    S.ad = dashed(T.A, T.D);
+    S.qm = label(ctx, '?', FIG.add(FIG.mid(T.A, T.D), ctx.narrow ? [-0.55, 0.3] : [0.55, 0.55]), K.muted, { size: ctx.narrow ? 22 : 28 });
     await ctx.play(AnimGroup([Create(S.ad, { runTime: 0.7 }), Write(S.qm, { runTime: 0.5 })]));
     const before = new Set(ctx.scene.mobs);
     const w = options(ctx, [{ id: 'pb', text: 'The perpendicular bisector of AD' }, { id: 'ad', text: 'The line AD itself' }, { id: 'any', text: 'Any line between A and D' }]);
@@ -570,11 +593,11 @@
     await ctx.play(fadeAll([S.qm], 0.3));
     S.qm = null;
     const l1 = (S.l1 = mirrorOf(ctx, L1, 'ℓ₁', K.lav, 0.9));
-    const m = FIG.mid(TRI.A, TRI.D);
-    S.sq = AN.arc(ctx.scene, m, TRI.D, () => FIG.add(m, FIG.sub(L1()[1], L1()[0])), { right: true, rpx: ctx.narrow ? 10 : 12, color: K.white, width: 1.5, label: '', z: 9 });
-    S.adT = [CH5.ticks(ctx.scene, TRI.A, m, 1, { len: ctx.narrow ? 7 : 9, z: 9, color: K.muted }), CH5.ticks(ctx.scene, m, TRI.D, 1, { len: ctx.narrow ? 7 : 9, z: 9, color: K.muted })];
+    const m = FIG.mid(T.A, T.D);
+    S.sq = AN.arc(ctx.scene, m, T.D, () => FIG.add(m, FIG.sub(L1()[1], L1()[0])), { right: true, rpx: ctx.narrow ? 10 : 12, color: K.white, width: 1.5, label: '', z: 9 });
+    S.adT = halves(ctx, T.A, T.D);
     await ctx.play(l1.show());
-    await ctx.play(AnimGroup([S.sq.show(), ...S.adT.map((k) => k.show())]));
+    await ctx.play(AnimGroup([S.sq.show(), S.adT.show()]));
   });
 
   // ================================================================== first: through ℓ₁
@@ -587,19 +610,19 @@
   }, async (ctx) => {
     tints(ctx, GOLD_T);
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([...(S.opts || []), S.ad, ...arcMobs(S.sq), ...S.adT.flatMap((k) => k.mobs)], 0.5), frame(ctx, triBox(ctx), {}, 0.6)]));
+    await ctx.play(AnimGroup([fadeAll([...(S.opts || []), S.ad, ...arcMobs(S.sq), ...S.adT.mobs], 0.5), frame(ctx, triBox(ctx), {}, 0.6)]));
     S.opts = null; S.ad = null; S.sq = null; S.adT = null;
     const t = S.t;
     const i1 = (S.i1 = t.abc.image(CH8.reflector(L1), { color: K.gold, names: false, id: 'img-1', z: 5 }));
     const c1 = () => centroid([i1.p('A'), i1.p('B'), i1.p('C')]);
-    S.n1 = [liveName(ctx, () => i1.p('B'), 'B′', c1), liveName(ctx, () => i1.p('C'), 'C′', c1)];
+    S.n1 = [liveName(ctx, () => i1.p('B'), 'B′', c1), liveName(ctx, () => i1.p('C'), 'C′', ctx.narrow ? () => FIG.add(i1.p('C'), [1, 0]) : c1)];
     await ctx.play(i1.arrive({ runTime: 1.6 }));
     await ctx.play(AnimGroup(S.n1.map((n) => Write(n, { runTime: 0.5 }))));
   });
 
   // ================================================================== second: through ℓ₂
   beat('second', {
-    learn: 'Next, B′ must land on E. Reflect through ℓ₂, the perpendicular bisector of B′E. B′ lands on E, and D stays put: the pink △DEC″.',
+    learn: 'Next, B′ must land on E: reflect through ℓ₂, the perpendicular bisector of B′E. D stays put, and C′ lands at C″ (“C double prime”).',
     teach: 'Reflect through ℓ₂: △DEC″.',
     ask: 'Which mirror comes next, and where does △DB′C′ go?',
     answer: 'ℓ₂, the perpendicular bisector of B′E. B′ lands on E, D does not move, and C′ lands at a new point C″: △DEC″.',
@@ -607,9 +630,9 @@
     tints(ctx, PINK_T);
     ctx.say();
     const i1 = S.i1;
-    S.be = dashed(() => i1.p('B'), TRI.E);
+    S.be = dashed(() => i1.p('B'), S.T.E);
     await ctx.play(Create(S.be, { runTime: 0.6 }));
-    const l2 = (S.l2 = mirrorOf(ctx, L2, 'ℓ₂', K.peri, 0.92));
+    const l2 = (S.l2 = mirrorOf(ctx, L2, 'ℓ₂', K.peri, l2At(ctx)));
     await ctx.play(l2.show());
     const i2 = (S.i2 = i1.image(CH8.reflector(L2), { color: K.pink, names: false, id: 'img-2', z: 5 }));
     const c2 = () => centroid([i2.p('A'), i2.p('B'), i2.p('C')]);
@@ -629,46 +652,52 @@
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
-    const i1 = S.i1, t = S.t;
+    const i1 = S.i1, t = S.t, T = S.T;
     S.i2.set({ opacity: 0.25 });
     for (const n of S.n2) n.set({ opacity: 0.25 });
-    S.db = seg(TRI.D, () => i1.p('B'), { stroke: K.white, width: 2.5, z: 8 });
-    S.dbT = CH5.ticks(ctx.scene, TRI.D, () => i1.p('B'), 1, { len: ctx.narrow ? 8 : 10, z: 9 });
-    await ctx.play(AnimGroup([Create(S.db, { runTime: 0.7 }), S.dbT.show()]));
-    await ctx.play(Indicate([...t.tA[0].mobs, ...t.tD[0].mobs, S.dbT.mob], { scale: 1.6, runTime: 1 }));
+    // the two equalities beside the figure, then chained: DE flies in from the second line (habit c)
+    const q = (S.eq = CH8.eqs(ctx.scene, { place: ctx.narrow ? 'bottom' : 'right', width: ctx.narrow ? 180 : 200 }));
+    q.add('db', "DB' = AB");
+    q.add('ab', 'AB = DE');
+    await ctx.play(frame(ctx, triBox(ctx), q.inset(), 0.7));
+    S.db = seg(T.D, () => i1.p('B'), { stroke: K.white, width: 2.5, z: 8 });
+    S.dbT = CH5.ticks(ctx.scene, T.D, () => i1.p('B'), 1, { len: ctx.narrow ? 8 : 10, z: 9 });
+    await ctx.play(AnimGroup([Create(S.db, { runTime: 0.7 }), S.dbT.show(), q.show(['db'])]));
+    await ctx.play(AnimGroup([Indicate([...t.tA[0].mobs, ...t.tD[0].mobs, S.dbT.mob], { scale: 1.6, runTime: 1 }), q.show(['ab'])]));
+    await ctx.play(q.morph('db', "DB' = DE", { extra: ['ab'], key: [['AB', null], [null, 'DE']], runTime: 1.2 }));
   });
 
   // ================================================================== on-mirror: why D does not move (2)
   beat('on-mirror', {
-    learn: 'So is the midpoint of B′E. By the Equidistant Points Theorem, two such points fix ℓ₂, so ℓ₂ runs through D.',
+    learn: 'The midpoint of B′E is too. By the Equidistant Points Theorem they fix ℓ₂, so D is on the mirror ℓ₂ and stays put.',
     teach: 'D lies on ℓ₂, so it stays put.',
     ask: 'Why does ℓ₂ pass through D, and why does that keep D in place?',
     answer: 'D and the midpoint of B′E are each equidistant from B′ and E, so by the Equidistant Points Theorem they determine the perpendicular bisector ℓ₂: D lies on it. A point on a mirror is its own image, so D stays put.',
   }, async (ctx) => {
     ctx.say();
-    const i1 = S.i1;
-    const m = () => FIG.mid(i1.p('B'), TRI.E);
-    S.mE = dashed(() => i1.p('B'), TRI.E);
+    const i1 = S.i1, T = S.T;
+    const m = () => FIG.mid(i1.p('B'), T.E);
+    S.mE = dashed(() => i1.p('B'), T.E);
     S.mDot = new Dot(m(), { r: 4, style: { fill: K.white, stroke: 'none' }, z: 12 });
-    S.mT = [CH5.ticks(ctx.scene, () => i1.p('B'), m, 2, { len: ctx.narrow ? 7 : 9, z: 9, color: K.muted }), CH5.ticks(ctx.scene, m, TRI.E, 2, { len: ctx.narrow ? 7 : 9, z: 9, color: K.muted })];
-    S.de = seg(TRI.D, TRI.E, { stroke: K.white, width: 2.5, z: 8 });
-    await ctx.play(AnimGroup([Create(S.mE, { runTime: 0.6 }), FadeIn(S.mDot, { runTime: 0.4 }), ...S.mT.map((k) => k.show())]));
+    S.mT = halves(ctx, () => i1.p('B'), T.E);
+    S.de = seg(T.D, T.E, { stroke: K.white, width: 2.5, z: 8 });
+    await ctx.play(AnimGroup([Create(S.mE, { runTime: 0.6 }), FadeIn(S.mDot, { runTime: 0.4 }), S.mT.show()]));
     await ctx.play(AnimGroup([Create(S.de, { runTime: 0.6 }), S.l2.flash()]));
     await ctx.play(Indicate([S.mDot, ...S.t.def.dots.filter((d) => d.ptId === 'A')], { scale: 2.2, runTime: 0.9 }));
   });
 
   // ================================================================== third: through ℓ₃
   beat('third', {
-    learn: 'Last, C″ must land on F: reflect through ℓ₃, the perpendicular bisector of C″F. D and E lie on ℓ₃, so they stay put.',
+    learn: 'Last, C″ must land on F: reflect through ℓ₃, the perpendicular bisector of C″F. As with ℓ₂, D and E lie on ℓ₃, so they stay put.',
     teach: 'Reflect through ℓ₃: onto △DEF.',
     ask: 'Which mirror is last, and why do D and E stay where they are?',
     answer: 'ℓ₃, the perpendicular bisector of C″F. DC″ = AC = DF and EC″ = BC = EF, so D and E are each as far from C″ as from F; by the Equidistant Points Theorem they lie on ℓ₃, and the reflection leaves them in place while C″ lands on F.',
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
-    const old = [S.db, ...S.dbT.mobs, S.mE, S.mDot, ...S.mT.flatMap((k) => k.mobs), S.de];
-    S.db = null; S.dbT = null; S.mE = null; S.mDot = null; S.mT = null; S.de = null;
-    await ctx.play(fadeAll(old, 0.4));
+    const old = [S.db, ...S.dbT.mobs, S.mE, S.mDot, ...S.mT.mobs, S.de, ...S.eq.mobs];
+    S.db = null; S.dbT = null; S.mE = null; S.mDot = null; S.mT = null; S.de = null; S.eq = null;
+    await ctx.play(AnimGroup([fadeAll(old, 0.4), frame(ctx, triBox(ctx), {}, 0.6)]));
     S.i2.set({ opacity: 1 });
     for (const n of S.n2) n.set({ opacity: 1 });
     S.i1.set({ opacity: 0.35 });
@@ -688,7 +717,7 @@
 
   // ================================================================== composite: three reflections in one run
   beat('composite', {
-    learn: 'So the three reflections in a row make an isometry that carries △ABC onto △DEF: the triangles are congruent.',
+    learn: 'So three reflections make an isometry carrying △ABC onto △DEF: they are congruent. Call these three steps the mirror recipe.',
     teach: 'Three reflections: △ABC ≅ △DEF.',
     ask: 'What does the composite of the three reflections show?',
     answer: 'It is an isometry (each reflection keeps every distance) under which △DEF is the image of △ABC, so △ABC ≅ △DEF by the new definition.',
@@ -705,43 +734,52 @@
 
   // ================================================================== fewer: two mirrors are sometimes enough
   beat('fewer', {
-    learn: 'If △DEF is only turned, not turned over, C″ already lands on F after two mirrors. Two crossing mirrors make a rotation.',
+    learn: 'Two flips leave a figure facing its first way, so a △DEF that is only turned needs just two mirrors. Crossing mirrors make a rotation.',
     teach: 'Sometimes two mirrors suffice.',
     ask: 'When are two mirrors enough, and what do two reflections make?',
-    answer: 'When △DEF is a turned (or slid) copy, not a turned-over one: then C″ already lands on F. Two reflections through crossing mirrors make a rotation about their crossing point; through parallel mirrors, a translation.',
+    answer: 'When △DEF is a turned (or slid) copy, not a turned-over one: two flips leave a figure facing its first way, so after two mirrors the third corner already lands on F. Two reflections through crossing mirrors make a rotation about their crossing point; through parallel mirrors, a translation.',
   }, async (ctx) => {
     ctx.say();
-    const t = S.t;
+    const t = S.t, T = S.T, Wf = ctx.narrow ? FEW.narrow : FEW;
     await ctx.play(fadeAll([...S.run.mobs, ...S.l1.mobs, ...S.l2.mobs, ...S.l3.mobs, ...t.def.mobs, ...t.tD.flatMap((k) => k.mobs)], 0.5));
     S.run = null; S.l1 = null; S.l2 = null; S.l3 = null;
-    const few = [FEW.D, FEW.E, FEW.F];
-    await ctx.play(frame(ctx, ctx.narrow ? FEW.boxNarrow : FEW.box, {}, 0.7));
-    const def2 = (S.def2 = CH8.figure(ctx.scene, triSpec('def-2', few, ['D', 'E', 'F']), { size: nm(ctx), z: 6 }));
+    await ctx.play(frame(ctx, Wf.box, tagIns(ctx, 1), 0.7));
+    // △DEF only turned about the white point: S.few.deg is the turn, swept below (it stays only turned)
+    S.few = { deg: Wf.deg };
+    const few = () => FIG.fewAt(S.few.deg, Wf, T);
+    const rf = () => FIG.recipe([T.A, T.B, T.C], few());
+    const def2 = (S.def2 = CH8.figure(ctx.scene, triSpec('def-2', [0, 1, 2].map((i) => () => few()[i]), ['D', 'E', 'F'], [null, null, 90]), { size: nm(ctx), z: 6 }));
     S.tD2 = tickTri(ctx, def2);
     await ctx.play(def2.show({ runTime: 0.8 }));
     await ctx.play(AnimGroup(S.tD2.map((k) => k.show())));
-    const r = FIG.recipe([TRI.A, TRI.B, TRI.C], few);
-    const box = ctx.narrow ? FEW.boxNarrow : FEW.box;
-    const clip = mirrorClip(ctx, box);
-    S.f1 = CH8.mirror(ctx.scene, r.l1, { name: 'ℓ₁', clip, nameAt: 0.92, nameSide: -1, size: nm(ctx), z: 2 });
-    S.f2 = CH8.mirror(ctx.scene, r.l2, { name: 'ℓ₂', color: K.peri, clip, nameAt: 0.3, size: nm(ctx), z: 2 });
-    const j1 = t.abc.image(CH8.reflector(r.l1), { color: K.gold, names: false, id: 'few-1', z: 5 });
-    const j2 = j1.image(CH8.reflector(r.l2), { color: K.pink, names: false, id: 'few-2', z: 5 });
+    const clip = mirrorClip(ctx, Wf.box);
+    const m1 = () => rf().l1, m2 = () => rf().l2;
+    S.f1 = CH8.mirror(ctx.scene, m1, { name: 'ℓ₁', clip, nameAt: 0.92, nameSide: -1, size: nm(ctx), z: 2 });
+    S.f2 = CH8.mirror(ctx.scene, m2, { name: 'ℓ₂', color: K.peri, clip, nameAt: ctx.narrow ? 0.85 : 0.3, size: nm(ctx), z: 2 });
+    const j1 = t.abc.image(CH8.reflector(m1), { color: K.gold, names: false, id: 'few-1', z: 5 });
+    const j2 = j1.image(CH8.reflector(m2), { color: K.pink, names: false, id: 'few-2', z: 5 });
     S.fewImgs = [j1, j2];
     await ctx.play(S.f1.show());
     await ctx.play(j1.arrive({ runTime: 1.4 }));
     await ctx.play(S.f2.show());
     await ctx.play(j2.arrive({ runTime: 1.4 }));
     await ctx.play(AnimGroup([j2.flash(), def2.flash()]));
-    S.fo = point(ctx, FEW.O, '', 0, { r: 5 });
+    S.fo = point(ctx, Wf.O, '', 0, { r: 5 });
     await ctx.play(S.fo.show(0.4));
     await ctx.play(Indicate(S.fo.mobs, { scale: 2.2, runTime: 0.9 }));
+    // turn △DEF to other angles (habit d): the mirrors follow, the pink copy stays on it, and two mirrors always do
+    S.fewTag = tag(ctx, `mirrors used: ${rf().used}`, K.white, 0);
+    S.fewTag.addUpdater((m) => m.setContent(`mirrors used: ${rf().used}`));
+    await ctx.play(Write(S.fewTag, { runTime: 0.4 }));
+    await ctx.play(tween(S.few, { deg: Wf.sweep[0] }, 1.4));
+    await ctx.play(tween(S.few, { deg: Wf.sweep[1] }, 2.2));
+    await ctx.play(tween(S.few, { deg: Wf.deg }, 1.4));
   });
 
   // ================================================================== move-def: drag △DEF (habit d)
-  const MD_DONE = 'Wherever △DEF goes, three reflections carry △ABC exactly onto it. The recipe always works.';
+  const MD_DONE = 'Wherever △DEF goes, three reflections carry △ABC exactly onto it. The mirror recipe always works.';
   beat('move-def', {
-    learn: 'Drag the white dot at D to slide △DEF, and the white dot at F to turn it. The recipe finds new mirrors every time.',
+    learn: 'Drag the white dot at D to slide △DEF, and the white dot at F to turn it. The mirror recipe finds new mirrors each time.',
     teach: 'Drag the white dots at D and at F.',
     ask: 'As △DEF slides and turns, what happens to the three mirrors and the images?',
     answer: 'The mirrors move, but the recipe always works: three reflections carry △ABC exactly onto △DEF, wherever it is.',
@@ -749,17 +787,18 @@
     tints(ctx, []);
     ctx.say();
     const t = S.t;
-    const old = [...S.def2.mobs, ...S.tD2.flatMap((k) => k.mobs), ...S.f1.mobs, ...S.f2.mobs, ...S.fewImgs.flatMap((f) => f.mobs), ...S.fo.mobs];
-    S.def2 = null; S.tD2 = null; S.f1 = null; S.f2 = null; S.fewImgs = null; S.fo = null;
-    await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, TRI.dragBox, tagIns(ctx, 2), 0.8)]));
-    S.def = { D: TRI.D.slice(), turn: 0 };
+    const T = S.T;
+    const old = [...S.def2.mobs, ...S.tD2.flatMap((k) => k.mobs), ...S.f1.mobs, ...S.f2.mobs, ...S.fewImgs.flatMap((f) => f.mobs), ...S.fo.mobs, S.fewTag];
+    S.def2 = null; S.tD2 = null; S.f1 = null; S.f2 = null; S.fewImgs = null; S.fo = null; S.fewTag = null;
+    await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, T.dragBox, tagIns(ctx, 2), 0.8)]));
+    S.def = { D: T.D.slice(), turn: 0 };
     await ctx.play(AnimGroup([FadeIn(t.def.mobs, { runTime: 0.5 }), ...t.tD.map((k) => k.show())]));
     // the live chain: gold, pink, then the last image on △DEF; the three mirrors
     const i1 = t.abc.image(CH8.reflector(L1), { color: K.gold, names: false, id: 'live-1', z: 5 });
     const i2 = i1.image(CH8.reflector(L2), { color: K.pink, names: false, id: 'live-2', z: 5 });
     S.live = [i1, i2];
     S.l1 = mirrorOf(ctx, L1, 'ℓ₁', K.lav, 0.9);
-    S.l2 = mirrorOf(ctx, L2, 'ℓ₂', K.peri, 0.92);
+    S.l2 = mirrorOf(ctx, L2, 'ℓ₂', K.peri, l2At(ctx));
     S.l3 = mirrorOf(ctx, L3, 'ℓ₃', K.teal, 0.08, -1);
     await ctx.play(AnimGroup([S.l1.show(), S.l2.show(), S.l3.show(), i1.arrive({ how: 'fade', runTime: 0.6 }), i2.arrive({ how: 'fade', runTime: 0.6 })]));
     S.used = tag(ctx, `mirrors used: ${R().used}`, K.white, 0);
@@ -771,21 +810,21 @@
     await ctx.play(AnimGroup([Write(S.used, { runTime: 0.4 }), Write(S.counter, { runTime: 0.4 })]));
     if (ctx.rebuilding) { S.counter.setContent('moved: 2 of 2'); say(ctx, MD_DONE, 'Three mirrors, every time.'); return; }
     const done = () => { S.counter.setContent(`moved: ${count()} of 2`); if (count() === 2) say(ctx, MD_DONE, 'Three mirrors, every time.'); };
-    const snap = (v) => FIG.r3(Math.round(v / TRI.snap) * TRI.snap);
-    const h0 = FIG.heading(TRI.D, TRI.F), rF = FIG.dist(TRI.D, TRI.F);
+    const snap = (v) => FIG.r3(Math.round(v / T.snap) * T.snap);
+    const h0 = FIG.heading(T.D, T.F), rF = FIG.dist(T.D, T.F);
     const fNow = () => FIG.polar(S.def.D, rF, h0 + S.def.turn);
-    const wd = W.dragPoint(ctx.scene, S.def.D.slice(), { bounds: TRI.dBox, label: 'The white dot at D: drag it to slide triangle DEF' });
+    const wd = W.dragPoint(ctx.scene, S.def.D.slice(), { bounds: T.dBox, label: 'The white dot at D: drag it to slide triangle DEF' });
     const wf = W.dragPoint(ctx.scene, fNow(), { label: 'The white dot at F: drag it to turn triangle DEF about D' });
     wd.on((v) => {
       const q = [snap(v[0]), snap(v[1])];
       if (Math.abs(q[0] - v[0]) > 1e-9 || Math.abs(q[1] - v[1]) > 1e-9) { wd.setDraft(q); return; }
       S.def.D = q;
       wf.setDraft(fNow());
-      if (!st.moved.D && FIG.dist(q, TRI.D) > 0.25) { st.moved.D = true; done(); }
+      if (!st.moved.D && FIG.dist(q, T.D) > 0.25) { st.moved.D = true; done(); }
       ctx.poke();
     });
     wf.on((v) => {
-      const turn = Math.max(TRI.range[0], Math.min(TRI.range[1], Math.round(FIG.turnFrom(h0, FIG.heading(S.def.D, v)))));
+      const turn = Math.max(T.range[0], Math.min(T.range[1], Math.round(FIG.turnFrom(h0, FIG.heading(S.def.D, v)))));
       const q = FIG.polar(S.def.D, rF, h0 + turn);
       if (FIG.dist(q, v) > 1e-6) { wf.setDraft(q); return; }
       S.def.turn = turn;
@@ -801,15 +840,15 @@
   // ================================================================== angles: reflected twice
   const angBox = (ctx) => (ctx.narrow ? ANG.boxNarrow : ANG.box);
   const AG_SAY = {
-    yes: 'Yes. The two reflections make one isometry carrying ∠A onto ∠C, so ∠A ≅ ∠C, and an isometry keeps angle measure: all three are 50°.',
-    no: 'True, no single mirror does it. But the composite of the two reflections is an isometry, so ∠A ≅ ∠C, and their measures are equal.',
-    par: 'Crossing or parallel, two reflections make an isometry. So ∠A ≅ ∠C, and their measures are equal: all three are 50°.',
+    yes: 'Yes. The two reflections make one isometry carrying ∠A onto ∠C, so ∠A\u00a0≅\u00a0∠C, and an isometry keeps angle measure: all three are 50°.',
+    no: 'True, no single mirror does it. But the composite of the two reflections is an isometry, so ∠A\u00a0≅\u00a0∠C, and their measures are equal.',
+    par: 'Crossing or parallel, two reflections make an isometry. So ∠A\u00a0≅\u00a0∠C, and their measures are equal: all three are 50°.',
   };
   beat('angles', {
-    learn: '∠B is the reflection of ∠A through ℓ₁, and ∠C is the reflection of ∠B through ℓ₂. Must ∠A ≅ ∠C? Tap a box below.',
-    teach: 'Tap the answer you pick: must ∠A ≅ ∠C?',
-    ask: '∠B is the reflection of ∠A through ℓ₁, and ∠C the reflection of ∠B through ℓ₂. Is ∠A ≅ ∠C, and what about their measures?',
-    answer: 'Yes. The composite of the two reflections is an isometry carrying ∠A onto ∠C, so ∠A ≅ ∠C by the new definition; an isometry keeps angle measure (Isometry Angle Theorem), so ∡A = ∡C (both 50°): congruent angles have equal measures.',
+    learn: '∠B is the reflection of ∠A through ℓ₁, and ∠C is the reflection of ∠B through ℓ₂. Must ∠A\u00a0≅\u00a0∠C? Tap a box below.',
+    teach: 'Tap Yes, “Only if” or No: must ∠A\u00a0≅\u00a0∠C?',
+    ask: '∠B is the reflection of ∠A through ℓ₁, and ∠C the reflection of ∠B through ℓ₂. Is ∠A\u00a0≅\u00a0∠C, and what about their measures?',
+    answer: 'Yes. The composite of the two reflections is an isometry carrying ∠A onto ∠C, so ∠A\u00a0≅\u00a0∠C by the new definition; an isometry keeps angle measure (Isometry Angle Theorem), so ∡A = ∡C (both 50°): congruent angles have equal measures.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
@@ -833,7 +872,7 @@
     await ctx.play(frame(ctx, angBox(ctx), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
-    say(ctx, AG_SAY[g] || AG_SAY.yes, '∠A ≅ ∠C: equal measures.');
+    say(ctx, AG_SAY[g] || AG_SAY.yes, '∠A\u00a0≅\u00a0∠C: equal measures.');
     await ctx.play(w.reveal('yes'));
     S.opts = since(ctx, before);
     const mk = (f, color) => AN.arc(ctx.scene, () => f.p('V'), () => f.p('P'), () => f.p('Q'), { dir: 'short', rpx: ctx.narrow ? 24 : 30, color, width: 2.5, label: deg, size: ctx.narrow ? 14 : 16, z: 9 });
@@ -864,7 +903,7 @@
   }
   beat('your-turn', {
     learn: 'Your turn, with the new meaning of congruent. Is each statement true or false? Drag each card into the True or False box.',
-    teach: 'Your turn: drag to True or False.',
+    teach: 'Your turn: drag each card to True or False.',
     ask: 'By the new definition, is each true or false: any two points are congruent; any two segments are congruent; any two lines are congruent?',
     answer: 'Points: true (a slide carries one onto the other). Segments: false (an isometry keeps length, so only equally long segments are congruent). Lines: true (a reflection carries any line onto any other).',
   }, async (ctx) => {
@@ -923,32 +962,42 @@
     const q = CH8.figure(ctx.scene, { id: 'q-copy', paths: [], points: { Q: { p: Y.Q, name: '' } } }, { color: K.pink, z: 22 });
     await ctx.play(q.show({ runTime: 0 }));
     await ctx.play(q.moveBy(CH8.slider(FIG.sub(Y.P, Y.Q)), { runTime: 1.1 }));
-    // the lines: m folds onto n through the bisector, then onto p (parallel) through the line midway
+    // the lines: m folds onto n through the bisector of their angle; then n turns about a point until it is parallel to m
+    // (it ends as p), and the mirror that swaps them follows, ending as the line midway between them (habit d)
     const lineFig = (id, l, color, w = 2, clip = Y.clip) => {
       const e = G.clipLine(l[0], l[1], clip);
       return CH8.figure(ctx.scene, { id, paths: [{ pts: e }], points: {} }, { color, width: w, z: 4 });
     };
+    S.w2 = { t: 0 };
+    const Z = Y.p[0]; // n and p meet here; n turns about it
+    const nDeg = () => Y.hn - (Y.hn - Y.hm) * S.w2.t;
+    const nLine = () => [Z, FIG.polar(Z, 1, nDeg())];
+    // the mirror swapping m and n: the points as far from m as from n (on the side that closes up), p·(Nm + Nn) = X·Nm + Z·Nn
+    const nrm = (h) => [-Math.sin(h * Math.PI / 180), Math.cos(h * Math.PI / 180)];
+    const swap = () => {
+      const a = nrm(Y.hm), b = nrm(nDeg()), N = [a[0] + b[0], a[1] + b[1]], L2 = N[0] * N[0] + N[1] * N[1];
+      const c = Y.X[0] * a[0] + Y.X[1] * a[1] + Z[0] * b[0] + Z[1] * b[1];
+      const p0 = [N[0] * c / L2, N[1] * c / L2];
+      return [p0, [p0[0] - N[1], p0[1] + N[0]]];
+    };
     const mo = { name: '', color: K.lav, clip: Y.clip, width: 2, dash: '6 5', arrows: false, z: 2 };
-    const bis = CH8.mirror(ctx.scene, Y.bis, mo);
-    // m is cut a little short on the right, so that its image across the midway line stays clear of the screen edge
+    const mir = CH8.mirror(ctx.scene, swap, mo);
+    // m is cut a little short on the right, so that its image stays clear of the screen edge
     const mFig = lineFig('m-line', Y.m, K.white, 2, [Y.clip[0], Y.clip[1], Y.clip[2] - 0.6, Y.clip[3]]);
     await ctx.play(mFig.show({ runTime: 0 }));
-    await ctx.play(bis.show({ runTime: 0.6 }));
-    const toN = mFig.image(CH8.reflector(Y.bis), { color: K.gold, names: false, id: 'm-to-n' });
+    const nL = CH8.mirror(ctx.scene, nLine, { name: '', color: K.white, clip: Y.clip, width: 2, z: 3 });
+    await ctx.play(nL.show({ runTime: 0 }));
+    y.n.set({ opacity: 0 });
+    await ctx.play(mir.show({ runTime: 0.6 }));
+    const toN = mFig.image(CH8.reflector(swap), { color: K.gold, names: false, id: 'm-to-n' });
     await ctx.play(toN.arrive({ runTime: 1.3 }));
-    const p = CH8.mirror(ctx.scene, Y.p, { name: '', color: K.white, clip: Y.clip, width: 2, z: 3 });
-    const mid = CH8.mirror(ctx.scene, Y.mid, mo);
-    await ctx.play(AnimGroup([bis.hide(), toN.hide(), p.show({ runTime: 0.6 })]));
-    await ctx.play(mid.show({ runTime: 0.6 }));
-    const toP = mFig.image(CH8.reflector(Y.mid), { color: K.gold, names: false, id: 'm-to-p' });
-    await ctx.play(toP.arrive({ runTime: 1.3 }));
-    S.why2 = [q, mFig, toP, p, mid];
-    void y;
+    await ctx.play(tween(S.w2, { t: 1 }, 2.4));
+    S.why2 = [q, mFig, toN, nL, mir];
   });
 
   // ================================================================== resolve: the horses
   beat('resolve', {
-    learn: 'Back to the horses: a half-turn about O, an isometry, carries one onto the other, so they are congruent. The riders are another story.',
+    learn: 'A half-turn about O, an isometry, carries one horse onto the other: they are congruent. The riders’ trick needs drawings made for it.',
     teach: 'Horses congruent: a half-turn.',
     ask: 'Are the two horses congruent, and how do we know?',
     answer: 'Yes. A half-turn about O is a rotation, an isometry, and it carries the top horse exactly onto the bottom one, so by the new definition the horses are congruent.',
@@ -977,6 +1026,10 @@
     await ctx.play(LaggedStart(S.rt.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 }));
     await ctx.play(AnimGroup(S.rtT.map((k) => k.show())));
     await ctx.play(AnimGroup([a.top.flash(), a.bottom.flash()]));
+    // and drawing B comes back beside it: its riders are not seated by our drawings
+    await ctx.play(frame(ctx, puzBox(ctx), {}, 0.9));
+    const b = (S.b = drawingB(ctx));
+    await ctx.play(AnimGroup([b.card.show({ runTime: 0.6 }), b.r1.show({ runTime: 0.9 }), b.r2.show({ runTime: 0.9 })]));
   });
 
   // ================================================================== takeaway

@@ -55,17 +55,20 @@ async function dragWorld(page, a, b) {
   await page.mouse.move(bx, by, { steps: 8 }); await page.mouse.up();
   await page.waitForTimeout(200);
 }
-const F2 = (() => {
-  // the explore: D to (2.6, −3.2), then F turned 25° about the new D (as in check.config.mjs)
-  const D = [1.885, -3.598], F = [1.427, -0.722], D1 = [2.6, -3.2];
+// the explore: D slid (to (2.6, −3.2) on a laptop; on a phone, where △DEF sits below △ABC, 0.6 left and 0.4 up), then F
+// turned 25° about the new D (as in check.config.mjs)
+const plan = (D, F, D1) => {
   const F1 = [F[0] + D1[0] - D[0], F[1] + D1[1] - D[1]];
   const r = Math.hypot(F[0] - D[0], F[1] - D[1]), h = Math.atan2(F[1] - D[1], F[0] - D[0]) + 25 * Math.PI / 180;
   return { D, D1, F1, F2: [D1[0] + r * Math.cos(h), D1[1] + r * Math.sin(h)] };
-})();
-const EXPLORE = { 'move-def': [[F2.D, F2.D1], [F2.F1, F2.F2]] };
+};
+const F2 = plan([1.885, -3.598], [1.427, -0.722], [2.6, -3.2]);
+const F2N = plan([-2.2, -3.6], [-2.658, -0.724], [-2.8, -3.2]);
+const EXPLORE = { 'move-def': (P) => [[P.D, P.D1], [P.F1, P.F2]] };
 async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
-  for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
+  const narrow = await page.evaluate(() => window.scene.size.w < 700);
+  for (const [a, b] of EXPLORE[id](narrow ? F2N : F2)) await dragWorld(page, a, b);
 }
 const OPT = { 'which-move': ['turn', 'slide'], 'a-to-d': ['yes', 'no'], idea: ['pb', 'ad'], angles: ['yes', 'no'] };
 const SORT = {
@@ -176,7 +179,7 @@ test('every wrong pick of every guess has its own reason, and each fits three li
 });
 
 test('name-moves: each misplaced card gets its own reason', async () => {
-  const cases = [[['trans', 'refl', 'rot'], /^B faces the other way from A/], [['refl', 'rot', 'trans'], /^B and C face the same way/], [['refl', 'trans', 'trans'], /^D is C turned a quarter of the way round/],
+  const cases = [[['trans', 'refl', 'rot'], /^B faces the other way from A/], [['refl', 'rot', 'trans'], /^B and C face the same way/], [['refl', 'trans', 'trans'], /^D is C turned a quarter of the way around/],
     [['refl', 'trans', 'rot'], /^Right\. A flips over a line onto B, B slides onto C/]];
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   const i = await idx(page, 'name-moves');
@@ -262,6 +265,12 @@ test('first-timer order: shown before asked, need and idea before the recipe, wo
   assert.match(g['half-turn'].learn, /must be congruent/, 'the confession takes back what the beat before said');
   assert.match(g.definition.learn, /\*congruent\* if some isometry makes one the image of the other/);
   assert.match(g.agrees.learn, /Isometry Triangle Theorem/);
+  assert.match(g.riders.learn, /looks impossible, yet it can be solved/, 'the hook says the puzzle can be done');
+  assert.match(g.resolve.learn, /carries one horse onto the other: they are congruent/);
+  assert.match(g.resolve.learn, /riders’ trick needs drawings made for it/, 'the hook is resolved: why the riders stay unseated');
+  assert.match(g.composite.learn, /Call these three steps the mirror recipe/, 'the recipe is named before it is used');
+  assert.match(g.second.learn, /C″ \(“C double prime”\)/, 'the double prime is read aloud where it first appears');
+  assert.match(g.idea.learn, /^Only a reflection turns a figure over/);
   assert.match(g['on-mirror'].learn, /Equidistant Points Theorem/);
   assert.match(g.need.learn, /wrong side/, 'the need comes before the idea');
   assert.match(g.idea.learn, /\?/, 'the idea is posed as a question');

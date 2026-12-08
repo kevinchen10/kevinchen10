@@ -66,26 +66,60 @@ test('triangles: matching sides, △DEF turned over, and the three-mirror recipe
   assert.ok(near(FIG.direct.Cstar, rec.second[2], 1e-9));
   assert.equal(FIG.direct.turn, 58.398);
   assert.ok(CH8.side(FIG.direct.Cstar, [T.D, T.E]) !== CH8.side(T.F, [T.D, T.E]));
+  // the phone's layout: the same two triangles stacked, △DEF still turned over, and the recipe works the same way
+  const N = T.narrow;
+  assert.deepEqual(rp(N.A), [-1, 4.4]);
+  assert.deepEqual(rp(N.D), [-2.2, -3.6]);
+  assert.ok(N.D[1] < Math.min(N.A[1], N.B[1], N.C[1]) - 4, '△DEF sits below △ABC');
+  assert.equal(r(d(N.A, N.B), 9), r(d(N.D, N.E), 9));
+  assert.equal(r(d(N.B, N.C), 9), r(d(N.E, N.F), 9));
+  assert.equal(r(d(N.A, N.C), 9), r(d(N.D, N.F), 9));
+  assert.ok(FIG.orient(N.D, N.E, N.F) > 0, '△DEF is turned over on the phone too');
+  const rn = FIG.recipe([N.A, N.B, N.C], [N.D, N.E, N.F]);
+  assert.equal(rn.used, 3);
+  assert.ok(CH8.dist(N.D, rn.l2) < 1e-9 && CH8.dist(N.D, rn.l3) < 1e-9 && CH8.dist(N.E, rn.l3) < 1e-9);
+  rn.last.forEach((p, i) => assert.ok(near(p, [N.D, N.E, N.F][i], 1e-9)));
+  assert.ok(near(N.direct.Cstar, rn.second[2], 1e-9));
+  for (const p of [N.A, N.B, N.C, N.D, N.E, N.F, ...rn.first, ...rn.second]) assert.ok(inBox(p, N.box), `${p} in the phone frame`);
 });
 
-test('two mirrors suffice when △DEF is only turned; they cross at the center (−1, −5)', () => {
-  const T = FIG.TRI, W = FIG.FEW;
-  const rec = FIG.recipe([T.A, T.B, T.C], [W.D, W.E, W.F]);
-  assert.equal(rec.used, 2);
-  assert.equal(rec.l3, null);
-  assert.deepEqual(rp(CH8.meet(rec.l1, rec.l2)), [-1, -5]);
-  assert.deepEqual(rp(W.D), [3.817, 1.648]);
+test('two mirrors suffice when △DEF is only turned; they cross at the center, at every turn of the sweep', () => {
+  for (const [T, W] of [[FIG.TRI, FIG.FEW], [FIG.TRI.narrow, FIG.FEW.narrow]]) {
+    const rec = FIG.recipe([T.A, T.B, T.C], [W.D, W.E, W.F]);
+    assert.equal(rec.used, 2);
+    assert.equal(rec.l3, null);
+    assert.deepEqual(rp(CH8.meet(rec.l1, rec.l2)), rp(W.O));
+    for (let a = W.sweep[1]; a <= W.sweep[0]; a += 1) {
+      const def = FIG.fewAt(a, W, T), rc = FIG.recipe([T.A, T.B, T.C], def);
+      assert.equal(rc.used, 2, `turned ${a}°: two mirrors`);
+      for (const p of [...def, ...rc.first, W.O]) assert.ok(inBox(p, W.box), `${p} in the frame at ${a}°`);
+    }
+  }
+  assert.deepEqual(rp(FIG.FEW.O), [-1, -5]);
+  assert.deepEqual(rp(FIG.FEW.D), [3.817, 1.648]);
 });
 
 test('the drag: over the whole range the recipe needs three mirrors and every point stays in the frame', () => {
-  const T = FIG.TRI;
-  for (let x = T.dBox[0]; x <= T.dBox[2] + 1e-9; x += 0.5) for (let y = T.dBox[1]; y <= T.dBox[3] + 1e-9; y += 0.35) for (let a = T.range[0]; a <= T.range[1]; a += 5) {
-    const def = FIG.defAt([x, y], a);
+  for (const T of [FIG.TRI, FIG.TRI.narrow]) for (let x = T.dBox[0]; x <= T.dBox[2] + 1e-9; x += 0.5) for (let y = T.dBox[1]; y <= T.dBox[3] + 1e-9; y += 0.35) for (let a = T.range[0]; a <= T.range[1]; a += 5) {
+    const def = FIG.defAt([x, y], a, T);
     const rec = FIG.recipe([T.A, T.B, T.C], def);
     assert.equal(rec.used, 3);
     for (const p of [...def, ...rec.first, ...rec.second]) assert.ok(inBox(p, T.dragBox), `${p} in the frame (D ${x}, ${y}, turn ${a})`);
     assert.ok(FIG.dist(def[0], [x, y]) < 1e-9);
     assert.equal(r(FIG.dist(def[0], def[2]), 6), r(FIG.dist(T.D, T.F), 6));
+  }
+});
+
+test('the three isometries: the man reflected and slid, the tortoise turned halfway around its pin', () => {
+  for (const L of [FIG.KINDS, FIG.KINDS.narrow]) {
+    const man = FIG.manArt('m', L), tort = FIG.tortoiseArt('t', L);
+    const pts = [...man.paths, ...tort.paths].flatMap((p) => p.pts);
+    const ref = pts.map((p) => CH8.reflect(p, [[L.mirrorX, 0], [L.mirrorX, 1]]));
+    const turned = tort.paths.flatMap((p) => p.pts).map((p) => CH8.turn(p, L.at.rot, -180));
+    for (const p of [...pts, ...ref.slice(0, man.paths.flatMap((q) => q.pts).length), ...turned]) assert.ok(inBox(p, L.box), `${p} in the icons' frame`);
+    // the arc runs from the head tip, 3·kt from the pin, to the image's head tip
+    assert.ok(Math.abs(FIG.dist(L.head, L.at.rot) - L.turnR) < 1e-9);
+    assert.ok(tort.paths.some((p) => p.pts.some((q) => near(q, L.head, 1e-3))), 'the arc starts at the head tip');
   }
 });
 

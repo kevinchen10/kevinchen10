@@ -11,7 +11,8 @@ const sort = (bins) => async (h) => {
 
 // the core of each picture (world units), by beat: the part shown on every screen size
 const CARD_A = [[-4.5, -4.2], [4.5, 4.2]], PENT = [[-10.8, -1], [-1.6, 1.1]], KINDS = [[-2.2, -1], [1.2, 1]];
-const TRI = [[-5.6, -3.6], [5, 1.8]], FEW = [[-5.6, -5], [4.1, 1.8]], ANG = [[-4.5, -1.2], [3.2, 3.6]], YT = [[-5.5, -0.8], [5, 0.8]];
+// the triangles sit side by side on a laptop and stacked on a phone: the core is the middle part that both layouts fill
+const TRI = [[-2.2, -3.6], [1.4, 1.6]], FEW = [[-1.3, -4.4], [1.3, -0.3]], ANG = [[-4.5, -1.2], [3.2, 3.6]], YT = [[-5.5, -0.8], [5, 0.8]];
 const FACE = [[-2.6, -3], [2.6, 3.2]];
 const FIGURE = {
   horses: CARD_A, riders: CARD_A, 'which-move': CARD_A, 'half-turn': CARD_A, confess: CARD_A, definition: CARD_A, 'why-definition': CARD_A,
@@ -20,10 +21,11 @@ const FIGURE = {
   fewer: FEW, 'move-def': TRI, angles: ANG, 'your-turn': YT, 'your-turn-why': YT, 'your-turn-why-2': YT, resolve: CARD_A, teaser: FACE,
 };
 
-// the explore: D to (2.6, −3.2), then F turned 25° about the new D
-const D1 = [2.6, -3.2];
-const F1 = FIG.add(FIG.TRI.F, FIG.sub(D1, FIG.TRI.D));
-const F2 = FIG.polar(D1, FIG.dist(FIG.TRI.D, FIG.TRI.F), FIG.heading(FIG.TRI.D, FIG.TRI.F) + 25);
+// the explore: D slid (to (2.6, −3.2) on a laptop, 0.6 left and 0.4 up on a phone), then F turned 25° about the new D
+const dragPlan = (T, D1) => ({
+  D: T.D, D1, F1: FIG.add(T.F, FIG.sub(D1, T.D)), F2: FIG.polar(D1, FIG.dist(T.D, T.F), FIG.heading(T.D, T.F) + 25),
+});
+const PLAN = { wide: dragPlan(FIG.TRI, [2.6, -3.2]), narrow: dragPlan(FIG.TRI.narrow, FIG.add(FIG.TRI.narrow.D, [-0.6, 0.4])) };
 
 export default {
   figure: (id) => FIGURE[id] || null,
@@ -35,11 +37,12 @@ export default {
     'move-def': {
       right: async (h) => {
         const counter = async () => (await h.screenText()).match(/moved: (\d) of 2/)?.[1];
-        await h.drag(FIG.TRI.D, D1);
+        const P = (await h.page.evaluate(() => window.scene.size.w < 700)) ? PLAN.narrow : PLAN.wide;
+        await h.drag(P.D, P.D1);
         await h.page.waitForTimeout(300);
         if ((await counter()) !== '1') h.problem(`move-def: the counter should read 1, it reads ${await counter()}`);
         if (!(await h.locked())) h.problem('move-def: Continue opened after one drag');
-        await h.drag(F1, F2);
+        await h.drag(P.F1, P.F2);
         await h.page.waitForTimeout(300);
         if ((await counter()) !== '2') h.problem(`move-def: the counter should read 2, it reads ${await counter()}`);
         if (await h.locked()) h.problem('move-def: Continue still locked after both drags');
