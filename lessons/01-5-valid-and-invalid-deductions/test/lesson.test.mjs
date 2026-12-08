@@ -21,18 +21,16 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 const IDS = ['quote', 'trial', 'fact', 'black-evidence', 'black-guess', 'as-if-then', 'euler', 'regions', 'place-black', 'black-why', 'white-evidence', 'place-white',
-  'argument', 'deduction', 'valid', 'which-valid', 'fold-black', 'black-converse', 'fold-white', 'two-arguments',
-  'letters', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns', 'confess', 'hidden-if', 'sort-args', 'sort-why',
+  'break-it', 'argument', 'deduction', 'valid', 'which-valid', 'fold-idea', 'fold-black', 'black-converse', 'fold-white', 'two-arguments',
+  'letters', 'letters-fold', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns', 'confess',
   'classroom', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'black-guess': 'not-necessarily',
   'place-black': 'b',
   'place-white': 'out',
-  'sort-args': { a1: 'converse', a2: 'inverse', a3: 'valid', a4: 'valid' },
   'your-turn': 'inverse',
 };
-const ALL_VALID = { a1: 'valid', a2: 'valid', a3: 'valid', a4: 'valid' };
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -168,7 +166,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-reveal caption fits, for each kind of wrong answer', async () => {
-  const cases = [['black-guess', 'guilty'], ['place-black', 'out'], ['place-white', 'a'], ['sort-args', ALL_VALID], ['your-turn', 'valid'], ['your-turn', 'converse']];
+  const cases = [['black-guess', 'guilty'], ['place-black', 'out'], ['place-white', 'a'], ['your-turn', 'valid'], ['your-turn', 'converse']];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     for (const [id, d] of cases) {
       const { ctx, page } = await open(vp, '?mode=learn');
@@ -319,46 +317,6 @@ test('the confession: invalid does not mean innocent, and the guilty place brigh
   await ctx.close();
 });
 
-test('sorting arguments: the four cards in order, a real drag then taps, 4 of 4 right', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'sort-args'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
-  assert.deepEqual(await page.$$eval('[data-bin]', (e) => e.map((x) => x.getAttribute('data-bin'))), ['valid', 'converse', 'inverse']);
-  assert.match(await page.$eval('[data-card]', (e) => e.getAttribute('aria-label')), /^card: If you see spots before your eyes/);
-  const box = async (sel) => (await page.locator(sel).first().boundingBox());
-  const a = await box('[data-card="a1"]'), b = await box('[data-bin="converse"]');
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
-  await page.mouse.up();
-  await page.waitForSelector('[data-tag="a1"]');
-  for (const [k, id] of [['inverse', 'a2'], ['valid', 'a3'], ['valid', 'a4']]) {
-    assert.equal(await nextLocked(page), true, `locked before ${id}`);
-    await page.click(`[data-bin="${k}"]`);
-    await page.waitForTimeout(150);
-  }
-  assert.equal(await nextLocked(page), false);
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
-  await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('4 of 4 right'));
-  const t = squash(await page.evaluate(() => document.body.innerText));
-  for (const name of ['leopard:', 'moths:', 'Eloise:', 'pencil:']) assert.ok(t.includes(name), `the pattern of the ${name} argument is written above the bins`);
-  assert.equal(await page.$$eval('#labels .katex', (e) => e.length), 4, 'four patterns in symbols');
-  await ctx.close();
-});
-
-test('sorting arguments with all four marked valid: 2 of 4 right, guesses yellow, the truth in blue', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guess(page, 'sort-args', ALL_VALID);
-  await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('2 of 4 right'), 'Eloise and the pencil are the only valid ones');
-  const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
-  assert.equal(colors.filter((c) => c === rgb('yellow')).length, 4, 'four yellow guesses stay on screen');
-  assert.equal(colors.filter((c) => c === rgb('blue')).length, 2, 'two blue truths: the leopard and the moths are errors');
-  await ctx.close();
-});
-
 test('your turn: the tempting answer (valid) gets its own explanation and a red cross; the other wrong answer another', async () => {
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page } = await open(vp, '?mode=learn');
@@ -407,13 +365,18 @@ test('the classroom: three pupils at desks and a clock at ten to twelve', async 
   await ctx.close();
 });
 
-test('locked guess beats ignore a tap on the next zone (teaching mode keeps the direction)', async () => {
+test('locked guess and explore beats ignore a tap on the next zone (teaching mode keeps the direction)', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=teach');
-  await goTo(page, await idx(page, 'sort-args'));
+  await goTo(page, await idx(page, 'your-turn'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
-  assert.match(await text(page, '#direction'), /Drag each card onto a bin below/);
+  assert.match(await text(page, '#direction'), /tap one of the three boxes below/);
+  await goTo(page, await idx(page, 'break-it'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 25000 });
+  await page.evaluate(() => document.getElementById('next').click());
+  assert.equal(await page.evaluate(() => document.body.dataset.mode), 'exploring');
+  assert.match(await text(page, '#direction'), /Drag the white dot/);
   await ctx.close();
 });
 
@@ -548,23 +511,102 @@ test('your turn in teaching mode: the diagram has its gray box, and "this class?
   }
 });
 
-test('sorting arguments on a phone in teaching mode: no check mark covers a tag, and the headers fit their bins', async () => {
-  const { ctx, page } = await open(PHONE, '?mode=teach');
-  await guess(page, 'sort-args', { a1: 'converse', a2: 'inverse', a3: 'valid', a4: 'valid' });
-  await page.waitForTimeout(1500);
-  const r = await page.evaluate(() => {
-    const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
-    const tags = [...document.querySelectorAll('#labels .lbl')].filter((l) => /^(Eloise|pencil|leopard|moths)$/.test(l.textContent.trim()) && getComputedStyle(l).color === 'rgb(255, 255, 0)').map((l) => ({ t: l.textContent.trim(), ...rect(l) }));
-    const marks = [...document.querySelectorAll('#stage g')].filter((g) => { const p = g.querySelector('path'); return p && g.children.length === 1 && ['#83c167', '#fc6255'].includes((p.getAttribute('stroke') || '').toLowerCase()); }).map(rect);
-    const bins = [...document.querySelectorAll('[data-bin]')].map((b) => ({ id: b.getAttribute('data-bin'), ...rect(b) }));
-    const heads = [...document.querySelectorAll('#labels .lbl')].filter((l) => /^(valid|converse error|inverse error)$/.test(l.textContent.trim())).map((l) => { const range = document.createRange(); range.selectNodeContents(l); const b = range.getBoundingClientRect(); return { t: l.textContent.trim(), x: b.x, right: b.right, sw: l.scrollWidth, cw: l.clientWidth }; });
-    return { tags, marks, bins, heads };
-  });
-  assert.equal(r.tags.length, 4); assert.ok(r.marks.length >= 4);
-  for (const t of r.tags) for (const m of r.marks) assert.ok(!meets(t, m), `a mark covers the tag ${t.t}: ${JSON.stringify([t, m])}`);
-  for (const h of r.heads) {
-    const bin = r.bins.find((b) => b.x <= h.x + 1 && h.right <= b.x + b.w + 1);
-    assert.ok(bin, `header "${h.t}" sits inside one bin: ${JSON.stringify([h, r.bins])}`);
+const waitMode = (page, m) => page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 25000 });
+// drag the white dot of break-it onto a region's anchor point
+async function dragTo(page, region) {
+  const a = await page.locator('[data-drag="pt"]').boundingBox(), b = await page.locator(`[data-region-anchor="${region}"]`).first().boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+}
+
+test('break it: Continue waits until the dot has been outside, between the circles and in guilty; the readouts follow the dot', async () => {
+  for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'break-it'));
+    await waitMode(page, 'exploring');
+    assert.match(await text(page, '#caption'), /^Try to break each side’s conclusion\. Drag the white dot around/);
+    assert.equal(await nextLocked(page), true, 'locked before any drag');
+    const read = async () => squash(await page.evaluate(() => document.body.innerText));
+    assert.ok((await read()).includes('color-blind:no') && (await read()).includes('guilty:no'), 'the dot starts outside both circles');
+    for (const [to, cb, g] of [['b', 'yes', 'no'], ['a', 'yes', 'yes']]) {
+      assert.equal(await nextLocked(page), true, `still locked before the dot reaches ${to}`);
+      await dragTo(page, to);
+      const t = await read();
+      assert.ok(t.includes(`color-blind:${cb}`) && t.includes(`guilty:${g}`), `${to} at ${vp.width}: ${t}`);
+    }
+    assert.equal(await nextLocked(page), false, 'open once the dot has been in all three places');
+    assert.match(await text(page, '#caption'), /^Between the circles: color-blind, not guilty\. So the case against Mr\. Black breaks/);
+    assert.ok((await captionLines(page)) <= limit, `the after-drag caption fits at ${vp.width}`);
+    // the two readouts are gold and teal, like the circles they read
+    const cols = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#labels .lbl')].filter((l) => /^(color-blind|guilty): (yes|no)$/.test(l.textContent.trim())).map((l) => [l.textContent.trim().split(':')[0], getComputedStyle(l).color])));
+    assert.deepEqual(cols, { 'color-blind': rgb('gold'), guilty: rgb('teal') });
+    await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction(() => document.body.dataset.beatId === 'argument', null, { timeout: 25000 });
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('the folds move words: "color-blind" and "guilty" leave the folded lines for the if-then, one copy of each', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'fold-black'));
+    await settle(page);
+    await page.waitForTimeout(400);
+    const words = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => getComputedStyle(l).opacity > 0.3).map((l) => l.textContent.trim()));
+    // the fact heads both columns (two "color-blind" and two "guilty"), Miss White's two lines carry one more of each, and the fold one more
+    assert.equal(words.filter((w) => w === 'color-blind').length, 4, `${vp.width}: ${JSON.stringify(words)}`);
+    assert.equal(words.filter((w) => w === 'guilty').length, 4, `${vp.width}: ${JSON.stringify(words)}`);
+    assert.equal(words.filter((w) => w === 'So').length, 1, 'Mr. Black\'s "So Mr. Black is guilty." is gone; only Miss White\'s "So" remains');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('letters fold: "b, so a" becomes b → a beside the converse, and a → b stays above it', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'letters-fold'));
+    await settle(page);
+    await page.waitForTimeout(600);
+    const tex = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.querySelector('.katex') && getComputedStyle(l).opacity > 0.3).map((l) => { const b = l.getBoundingClientRect(); return { t: l.querySelector('.katex-html').textContent.replace(/\s+/g, ''), y: b.y }; }).sort((p, q) => p.y - q.y));
+    assert.deepEqual(tex.map((x) => x.t), ['a→b', 'b→a'], `${vp.width}: ${JSON.stringify(tex)}`);
+    const t = squash(await page.evaluate(() => document.body.innerText));
+    assert.ok(t.includes(squash('If a person is color-blind, then he or she is guilty.')), 'the converse sentence replaces lines two and three');
+    assert.ok(!t.includes(squash('So Mr. Black is guilty.')), 'the old third line is gone');
+    assert.match(await text(page, '#caption'), /That is .*with its letters swapped: the converse/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('captions take the figure colors (color-blind gold, guilty teal, letters a and b, boring teal), at most three tinted names, never green or red', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const tinted = () => page.evaluate(() => [...document.querySelectorAll('#caption .tint, #caption .katex-html [style*="color"]')].map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  const at = async (id) => { await goTo(page, await idx(page, id)); await page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 25000 }); return tinted(); };
+  let t = await at('trial');
+  assert.deepEqual(t, [], 'nothing is colored before the board');
+  t = await at('black-evidence');
+  assert.deepEqual(t, [['color-blind', rgb('gold')]]);
+  t = await at('break-it');
+  assert.ok(t.some(([s, c]) => s === 'color-blind' && c === rgb('gold')) && t.some(([s, c]) => s === 'guilty' && c === rgb('teal')), JSON.stringify(t));
+  t = await at('letters-fold');
+  assert.ok(t.some(([s, c]) => s === 'a' && c === rgb('teal')) && t.some(([s, c]) => s === 'b' && c === rgb('gold')), JSON.stringify(t));
+  t = await at('classroom');
+  assert.deepEqual(t, [['boring', rgb('teal')]]);
+  t = await at('resolve');
+  assert.deepEqual(t, [], 'the closing scene has no colored words');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i);
+    await page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 25000 });
+    t = await tinted();
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    assert.ok(new Set(t.map(([s0]) => s0.toLowerCase())).size <= 3, `${id}: at most three tinted names: ${JSON.stringify(t)}`);
+    assert.ok(t.every(([, c]) => c !== 'rgb(131, 193, 103)' && c !== 'rgb(252, 98, 85)'), `${id}: no green or red`);
   }
   await ctx.close();
 });
@@ -590,7 +632,8 @@ test('first-timer order: every object is shown, and every word named, before a s
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('fact', 'black-evidence'); before('black-evidence', 'black-guess'); before('as-if-then', 'euler'); before('regions', 'place-black');
   before('white-evidence', 'place-white'); before('argument', 'valid'); before('valid', 'fold-black'); before('letters', 'pattern-1');
-  before('pattern-1', 'pattern-2'); before('hidden-if', 'sort-args'); before('classroom', 'your-turn');
+  before('pattern-1', 'pattern-2'); before('classroom', 'your-turn');
+  before('place-white', 'break-it'); before('break-it', 'valid'); before('fold-idea', 'fold-black'); before('letters', 'letters-fold'); before('letters-fold', 'pattern-2');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   // each new word is set in italics (*word*) where it first appears
   const defined = { trial: ['suspects', 'jury'], fact: ['Color-blind'], 'black-evidence': ['prosecutor'], argument: ['argument'], deduction: ['deduction'],
@@ -599,8 +642,8 @@ test('first-timer order: every object is shown, and every word named, before a s
   // guess directions name the boxes, the diagram or the cards, and the check arrow
   for (const id of ['black-guess', 'your-turn']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right/, id);
   for (const id of ['place-black', 'place-white']) assert.match(g[id].learn, /Tap a spot in the circles or the gray box, then the arrow at right \(check\)\./, id);
-  assert.match(g['sort-args'].learn, /Drag each card onto a bin below, then the arrow at right \(check\)\./);
-  for (const id of ['black-guess', 'place-black', 'place-white', 'sort-args', 'your-turn']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the diagram)/i, `${id} teach direction names the action and the object`);
+  assert.match(g['break-it'].learn, /Drag the white dot around/);
+  for (const id of ['black-guess', 'place-black', 'place-white', 'break-it', 'your-turn']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the diagram|the white dot)/i, `${id} teach direction names the action and the object`);
   await ctx.close();
 });
 

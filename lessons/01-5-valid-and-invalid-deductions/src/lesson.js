@@ -1,13 +1,16 @@
 // "Valid and Invalid Deductions": the opening quote, then 34 beats (35 steps in all). Every beat carries its own guide
 // {learn, teach, ask, answer}; the teacher's guide is built from them.
 // Colors: "guilty" is quantity a (teal) and "color-blind" is quantity b (gold) in the fact, the circles and the pattern letters.
-// The same two colors carry the classroom ("the class is boring" teal, "the students stop paying attention" gold) and the
-// rewritten "All …" and "No …" sentences (hypothesis teal, conclusion gold).
+// The same two colors carry the classroom ("the class is boring" teal, "the students stop paying attention" gold).
 // "valid" is white and "invalid" is gray; green and red only ever mean right and wrong.
+// The captions use the same colors (LESSON.tint, then ctx.tint as each picture comes and goes): a word or letter drawn teal or
+// gold on screen is teal or gold in the words too, never more than three tinted names in one caption.
+// Sentences that are rewritten move their own words into place (flyWords: the fact as an if-then, each argument folded into
+// one if-then), and the letters fold by moving their symbols (TransformMatchingTex).
 // S holds what later beats reuse; the first real beat (trial, step 2) resets it, so replaying the beats up to any step always
 // rebuilds the same picture. A beat that starts a new picture wipes the stage; a beat that adds to the picture before it builds on S.
 (function (root) {
-  const { Text, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate } = E;
+  const { Text, Label, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, Track, TransformMatchingTex } = E;
   const FG = root.FIG;
   const { K, art } = FG;
   const S = {};
@@ -27,20 +30,11 @@
     [['The class isn’t ', W_], ['boring', K.guilty], ['.', W_]],
     [['So the students will pay attention.', W_]],
   ];
-  const BINS = [{ id: 'valid', text: 'valid' }, { id: 'converse', text: 'converse error' }, { id: 'inverse', text: 'inverse error' }];
-  const CARDS = [
-    { id: 'a1', text: 'If you see spots before your eyes, you’re looking at a leopard. You’re looking at a leopard. So you see spots.', tag: 'leopard' },
-    { id: 'a2', text: 'All moths are drawn to candle flames. This insect isn’t a moth. So it isn’t drawn to candle flames.', tag: 'moths' },
-    { id: 'a3', text: 'No White Elephant Memory School graduate ever forgets. Eloise forgets everything. So she never graduated there.', tag: 'Eloise' },
-    { id: 'a4', text: 'If you forgot your pencil, you may borrow mine. You forgot your pencil. So you may borrow mine.', tag: 'pencil' },
-  ];
-  const ARG_KEY = { a1: 'converse', a2: 'inverse', a3: 'valid', a4: 'valid' };
   // the four patterns: premises and conclusion in KaTeX (a teal, b gold), where the dot starts, where it may really sit, the verdict
   const TA = '\\textcolor{#5cd0b3}{a}', TB = '\\textcolor{#f0ac5f}{b}';
   const NOT = '\\text{not }', SO = '\\text{so }';
-  // a pattern as two lines (the premises, then the conclusion) or as one line
+  // a pattern as two lines (the premises, then the conclusion)
   const pat2 = (prem, concl) => `\\begin{array}{c}${prem}\\\\ ${SO}${concl}\\end{array}`;
-  const pat1 = (prem, concl) => `${prem},\\ ${SO}${concl}`;
   const FORMS = {
     p1: [`${TA}\\to ${TB},\\ ${TA}`, TB], p2: [`${TA}\\to ${TB},\\ ${TB}`, TA],
     p3: [`${TA}\\to ${TB},\\ ${NOT}${TA}`, `${NOT}${TB}`], p4: [`${TA}\\to ${TB},\\ ${NOT}${TB}`, `${NOT}${TA}`],
@@ -90,7 +84,7 @@
       line.w += (line.units.length ? space : 0) + uw;
       line.units.push(u);
     }
-    const mobs = [];
+    const mobs = [], tokens = [];
     let minX = Infinity, maxX = -Infinity;
     lines.forEach((ln, i) => {
       let x = align === 'left' ? at[0] : at[0] - ln.w / 2;
@@ -99,15 +93,63 @@
         if (k) x += space;
         for (const t of u) {
           const m = Text(t.text, { space: 'hud', at: [x + t.w / 2, yc], size, color: t.color, z: 30 });
-          mobs.push(m);
+          mobs.push(m); tokens.push({ mob: m, text: t.text, x: x + t.w / 2, y: yc, color: t.color });
           minX = Math.min(minX, x); maxX = Math.max(maxX, x + t.w);
           x += t.w;
         }
       });
     });
-    const it = { mobs, h: lines.length * lh, lines: lines.length, x0: minX, x1: maxX };
+    const it = { mobs, tokens, h: lines.length * lh, lines: lines.length, x0: minX, x1: maxX };
     it.show = () => LaggedStart(mobs.map((m) => Write(m, { runTime: 0.45 })), { lagRatio: Math.min(0.3, 1.6 / Math.max(1, mobs.length)) });
     return it;
+  }
+  // ---------------------------------------------------------------- a sentence rewritten by moving its own words
+  // Pair the words of two sentences (rich() tokens) the way a diff does: the longest run of equal words first (case ignored),
+  // then the next longest among what is left, so a phrase that changes places moves as one piece.
+  function pairWords(A, B) {
+    const eq = (i, j) => A[i].text.toLowerCase() === B[j].text.toLowerCase();
+    const usedA = new Set(), usedB = new Set(), pairs = [];
+    for (;;) {
+      let best = null;
+      for (let i = 0; i < A.length; i++) {
+        for (let j = 0; j < B.length; j++) {
+          let k = 0;
+          while (i + k < A.length && j + k < B.length && !usedA.has(i + k) && !usedB.has(j + k) && eq(i + k, j + k)) k++;
+          if (k && (!best || k > best.k || (k === best.k && Math.abs(i - j) < Math.abs(best.i - best.j)))) best = { i, j, k };
+        }
+      }
+      if (!best) return pairs;
+      for (let m = 0; m < best.k; m++) { pairs.push([best.i + m, best.j + m]); usedA.add(best.i + m); usedB.add(best.j + m); }
+    }
+  }
+  const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  const mix = (c0, c1, a) => { if (c0 === c1) return c1; const p = hex(c0), q = hex(c1); return '#' + p.map((v, k) => Math.round(v + (q[k] - v) * a).toString(16).padStart(2, '0')).join(''); };
+  // The words of `dst` fly in from the matching words of `src` (several sentences may be joined into one source: their tokens are
+  // concatenated); a word of `dst` with no partner fades in where it stands, and a word of `src` with no partner fades out.
+  // A word that travels far rises on a low arc. The source words hand over to the new ones and leave the stage at the end.
+  function flyWords(scene, srcTokens, dst, o = {}) {
+    const pairs = pairWords(srcTokens, dst.tokens), from = new Map(pairs.map(([i, j]) => [j, i]));
+    const lost = srcTokens.filter((_, i) => !pairs.some((p) => p[0] === i));
+    const ui = scene.uiScale || 1;
+    let ready = false;
+    return Track((a) => {
+      if (!ready) {
+        ready = true;
+        scene.add(...dst.mobs);
+        for (const [i] of pairs) srcTokens[i].mob.style.opacity = 0;
+      }
+      dst.tokens.forEach((t, j) => {
+        const i = from.get(j), m = t.mob;
+        if (i === undefined) { m.at = [t.x, t.y]; m.style.opacity = Math.max(0, 2 * a - 1); return; }
+        const s0 = srcTokens[i], dx = t.x - s0.x, lift = Math.min(36, Math.abs(dx) * 0.12) * ui;
+        m.at = [s0.x + dx * a, s0.y + (t.y - s0.y) * a - lift * Math.sin(Math.PI * a)];
+        m.color = mix(s0.color, t.color, a);
+        m.style.opacity = 1;
+      });
+      for (const t of lost) t.mob.style.opacity = 1 - Math.min(1, 2 * a);
+      if (a >= 1) for (const t of srcTokens) scene.remove(t.mob);
+      scene.requestRender();
+    }, { runTime: o.runTime ?? 1.5 });
   }
   // a plain text row, centered, with its top edge at y (px)
   const row = (ctx, s, y, o = {}) => {
@@ -164,6 +206,14 @@
     const px = (ctx.narrow ? 13 : 14) * ctx.uiScale;
     return parts.reduce((a, [t]) => a + W.measure(t, { size: px }).w, 0) + px * 0.3 * (parts.length - 1) + 16 * ctx.uiScale;
   }
+  // the caption tints, added by the beat that first draws the words in color and taken away when their picture goes
+  const TT = {
+    blind: [['color-blind', K.blind, 'text'], ['Color-blind', K.blind, 'text']],
+    guilty: [['guilty', K.guilty, 'text']],
+    letters: [['a', K.guilty, 'tex'], ['b', K.blind, 'tex']],
+    room: [['boring', K.guilty, 'text'], ['stop paying attention', K.blind, 'text']],
+  };
+  const off = (list) => list.map(([p]) => [p, null]);
   const STAMP_BLACK = [['color-blind', K.blind]];
   const STAMP_WHITE = [['not', W_], ['color-blind', K.blind]];
   // the whole courtroom: the bench and the judge, the jury box, two suspect cards (and the wording below them when `verdicts`)
@@ -225,6 +275,7 @@
     ask: 'What has the court established?',
     answer: 'Whoever committed the crime is color-blind: if a person is guilty, then he or she is color-blind.',
   }, async (ctx) => {
+    ctx.tint(TT.blind); // "color-blind" is gold on the board, so it is gold in the words from here on
     ctx.say();
     const b = S.board;
     await ctx.play(Create(b.frame, { runTime: 0.6 }), b.text.show());
@@ -241,10 +292,10 @@
     const n = ctx.narrow;
     // the two answer boxes are built now (and shown in the next step), so the picture leaves room for them
     const w = (S.opts = W.options(ctx.scene, [{ id: 'guilty', text: 'Yes, he must be guilty.' }, { id: 'not-necessarily', text: 'Not necessarily.' }], { size: n ? 15 : 17 }));
-    const b = board(ctx);
+    const b = (S.board = board(ctx)); // the next picture moves its words
     const cb = card(-2.0, 0, 'Mr. Black', 3.3, ctx), cw = card(2.0, 0, 'Miss White', 3.3, ctx);
     ctx.frameNow([-4.0, -2.2, 4.0, 2.3], { insets: Object.assign({ top: Math.ceil(b.h + 18) }, w.inset()), pad: 8 });
-    const st = stamp(ctx, [cb.x, -0.45], STAMP_BLACK);
+    const st = (S.stamp = stamp(ctx, [cb.x, -0.45], STAMP_BLACK));
     await ctx.play(Create(b.frame, { runTime: 0.5 }), b.text.show());
     await ctx.play(LaggedStart([Create(cb.frame, { runTime: 0.6 }), Create(cb.bust, { runTime: 0.7 }), Write(cb.name, { runTime: 0.5 }),
       Create(cw.frame, { runTime: 0.6 }), Create(cw.bust, { runTime: 0.7 }), Write(cw.name, { runTime: 0.5 })], { lagRatio: 0.25 }));
@@ -266,6 +317,9 @@
     ctx.say(ok ? 'Not necessarily. Plenty of innocent people are color-blind too. Let’s draw the fact to see why.'
       : 'Tempting: he matches the fact. But plenty of innocent people are color-blind too. Let’s draw the fact to see why.', 'Mr. Black: let’s draw it.');
     await ctx.play(w.reveal('not-necessarily'));
+    // a real tail after the reveal: the stamp that tempted the guess pulses
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.stamp.parts, { scale: 1.15, runTime: 0.9 }));
   });
 
   // The fact as circles: color-blind (gold) outside, guilty (teal) inside, in a gray box (the "outside both" place).
@@ -320,10 +374,13 @@
     ask: 'How does the fact read as an if-then?',
     answer: 'If a person is guilty, then he or she is color-blind.',
   }, async (ctx) => {
+    ctx.tint(TT.guilty); // "guilty" is teal from this sentence on
     ctx.say();
-    await wipe(ctx, 0.7);
+    const b = S.board;
+    // the board's words stay; everything else goes, then "is color-blind." moves into the if-then and the rest is new
+    await wipe(ctx, 0.7, [b.text.mobs]);
     const sc = (S.sc = eulerScene(ctx, FACT, null));
-    await ctx.play(sc.sent.show());
+    await ctx.play(flyWords(ctx.scene, b.text.tokens, sc.sent, { runTime: 1.5 }));
   });
 
   beat('euler', {
@@ -385,7 +442,7 @@
   });
 
   beat('white-evidence', {
-    learn: 'Now Miss White. Her lawyer, who speaks for her in court, proves that she is not color-blind: see the stamp on her card.',
+    learn: 'Now Miss White. Her lawyer, who speaks for her in court, shows that she isn’t color-blind: see the stamp on her card.',
     teach: 'Proof: Miss White is not color-blind.',
     ask: 'What has Miss White’s lawyer proved?',
     answer: 'That she is not color-blind.',
@@ -415,6 +472,61 @@
     await ctx.play(w.reveal('out'));
     await ctx.play(me.show());
     await ctx.play(Indicate(sc.eu.circle('a'), { scale: 1.12, runTime: 0.9 }));
+  });
+
+  // ================================================================== move it and watch: try to break each verdict
+  // The fact's diagram again, with no suspect: a white dot the learner drags anywhere in the gray box, and two readouts below
+  // the box (gold "color-blind: yes/no", teal "guilty: yes/no"). Continue opens once the dot has been in all three places.
+  const NESTED = LG.layout('nested', ['b', 'a']);
+  beat('break-it', {
+    learn: 'Try to break each side’s conclusion. Drag the white dot around: can it be color-blind but not guilty? Not color-blind but guilty?',
+    teach: 'Drag the white dot: break a conclusion?',
+    ask: 'Is there a spot that is color-blind but not guilty? One that is not color-blind but guilty?',
+    answer: 'Color-blind but not guilty: yes, anywhere between the two circles, so the case against Mr. Black breaks. Not color-blind but guilty: nowhere, so Miss White’s conclusion holds.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), sz = n ? 15 : 17, lineH = sz * ui * 1.5;
+    const bottom = Math.ceil(2 * lineH + 18 * ui);
+    const sc = eulerScene(ctx, FACT, null);
+    ctx.frameNow(sc.box, { insets: { top: sc.top, bottom }, pad: 8 });
+    const sn = ctx.scene, eu = sc.eu, R = sc.R, c = sc.c;
+    const home = eu.anchor('out');
+    const b = sc.box, m = 0.12;
+    const w = (S.drag = W.dragPoint(sn, home.slice(), { bounds: [b[0] + m, b[1] + m, b[2] - m, b[3] - m], label: 'The white dot: drag it around the circles' }));
+    w.mobs[2].el.setAttribute('data-drag', 'pt');
+    const yA = A.y1 - bottom + 8 * ui + lineH / 2;
+    const lineB = Text('', { space: 'hud', at: [A.cx, yA], size: sz, color: K.blind, z: 30 });
+    const lineA = Text('', { space: 'hud', at: [A.cx, yA + lineH], size: sz, color: K.guilty, z: 30 });
+    const yn = (v) => (v ? 'yes' : 'no');
+    const show = (p) => {
+      const r = LG.regionAt(NESTED, [(p[0] - c[0]) / R, (p[1] - c[1]) / R]) || 'out';
+      lineB.setContent(`color-blind: ${yn(r !== 'out')}`);
+      lineA.setContent(`guilty: ${yn(r === 'a')}`);
+      return r;
+    };
+    S.lines = [lineB, lineA];
+    const seen = new Set([show(home)]);
+    await ctx.play(AnimGroup([sc.sent.show(), eu.show(), Create(sc.gray, { runTime: 0.8 })]));
+    if (ctx.rebuilding) { sn.add(lineB, lineA); w.lock(); return; }
+    await ctx.play(AnimGroup([FadeIn(lineB, { runTime: 0.6 }), FadeIn(lineA, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    let told = false;
+    w.on((v) => {
+      seen.add(show(v));
+      if (!told && seen.size >= 3) {
+        told = true;
+        try {
+          ctx.say('Between the circles: color-blind, not guilty. So the case against Mr. Black breaks. Not color-blind yet guilty? Nowhere: hers holds.', 'His case breaks; hers holds everywhere.');
+        } catch (e) { /* the beat changed */ }
+      }
+      sn.requestRender();
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => seen.size >= 3 });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   });
 
   // ================================================================== arguments, deductions, valid
@@ -450,10 +562,11 @@
     });
   }
   const showArg = (m) => AnimGroup([Write(m.head.m, { runTime: 0.6 }), LaggedStart([m.l1.show(), m.l2.show(), m.l3.show()], { lagRatio: 0.7 })]);
+  // lines two and three fold into one if-then: their two colored words move into it, the other words fade, the new ones fade in
   async function foldArg(ctx, m) {
-    await ctx.play(FadeOut([...m.l2.mobs, ...m.l3.mobs], { runTime: 0.6 }));
-    await ctx.play(m.fold.show());
+    await ctx.play(flyWords(ctx.scene, [...m.l2.tokens, ...m.l3.tokens], m.fold, { runTime: 1.6 }));
   }
+  const word = (r, t) => r.tokens.find((k) => k.text === t).mob;
 
   beat('argument', {
     learn: 'The prosecutor’s case as three sentences: the fact, what he proved, and what he says follows. Together they form an *argument*.',
@@ -488,7 +601,7 @@
   });
 
   beat('which-valid', {
-    learn: 'The circles already showed it. Miss White had only one place, so her deduction is valid. Mr. Black had two, so his is invalid.',
+    learn: 'The dot already showed it. No spot breaks Miss White’s conclusion, so her deduction is valid. His breaks, so his is invalid.',
     teach: 'Hers is valid; his is invalid.',
     ask: 'Which of the two deductions is valid?',
     answer: 'Miss White’s. Mr. Black’s conclusion does not have to be true, so his deduction is invalid.',
@@ -498,10 +611,27 @@
     await ctx.play(Write(S.args[0].word, { runTime: 0.7 }));
   });
 
+  // the idea before the fold: the fact runs one way, his case the other; which if-then would carry it? (a pause, then the fold)
+  beat('fold-idea', {
+    learn: 'A second check, by words alone. The fact runs from guilty to color-blind. His case runs back. What if-then would it need?',
+    teach: 'What if-then would Mr. Black’s case need?',
+    ask: 'Which if-then would carry Mr. Black’s case from “color-blind” to “guilty”?',
+    answer: 'If a person is color-blind, then he or she is guilty: the fact with its two halves swapped.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.args[0];
+    await ctx.play(Indicate(word(m.l1, 'guilty'), { scale: 1.25, runTime: 0.8 }));
+    await ctx.play(Indicate(word(m.l1, 'color-blind'), { scale: 1.2, runTime: 0.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(Indicate(word(m.l2, 'color-blind'), { scale: 1.2, runTime: 0.8 }));
+    await ctx.play(Indicate(word(m.l3, 'guilty'), { scale: 1.25, runTime: 0.8 }));
+    await ctx.wait(1.2);
+  });
+
   beat('fold-black', {
-    learn: 'A second check. To get from “color-blind” to “guilty”, his case needs a rule: if a person is color-blind, then he or she is guilty.',
-    teach: 'The rule Mr. Black’s case needs.',
-    ask: 'What rule does Mr. Black’s case need to get from “color-blind” to “guilty”?',
+    learn: 'This one: his last two sentences fold into it. If a person is color-blind, then he or she is guilty.',
+    teach: 'His last two sentences fold into one if-then.',
+    ask: 'How do Mr. Black’s last two sentences fold into one if-then?',
     answer: 'If a person is color-blind, then he or she is guilty.',
   }, async (ctx) => {
     ctx.say();
@@ -521,9 +651,9 @@
   });
 
   beat('fold-white', {
-    learn: 'Miss White’s case needs a rule the same way: if a person is not color-blind, then he or she is not guilty.',
-    teach: 'The rule Miss White’s case needs.',
-    ask: 'What rule does Miss White’s case need to get from “not color-blind” to “not guilty”?',
+    learn: 'Miss White’s last two sentences fold the same way: if a person is not color-blind, then he or she is not guilty.',
+    teach: 'Miss White’s lines fold the same way.',
+    ask: 'What if-then does Miss White’s case need to get from “not color-blind” to “not guilty”?',
     answer: 'If a person is not color-blind, then he or she is not guilty.',
   }, async (ctx) => {
     ctx.say();
@@ -549,6 +679,8 @@
     ask: 'How is Mr. Black’s argument written in letters?',
     answer: 'a → b; b; so a.',
   }, async (ctx) => {
+    // from here the letters carry the colors; the two words go plain, so a caption never has more than two tinted names
+    ctx.tint([...off(TT.blind), ...off(TT.guilty), ...TT.letters]);
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
@@ -558,28 +690,41 @@
     const th = W.measure(texs[0], { tex: true, size: tsz * ui }).h;
     let y = A.y0 + 6 + key.h + gap * 2;
     const rows = [];
-    if (n) {
-      for (let k = 0; k < 3; k++) {
-        const r = rich(ctx, lines[k], [A.cx, y], { size });
-        const t = new E.Label(texs[k], { space: 'hud', at: [A.cx, y + r.h + 4 * ui + th / 2], size: tsz, color: W_, z: 30 });
-        rows.push({ r, t });
-        y += r.h + 4 * ui + th + gap;
-      }
-    } else {
-      // the sentence in a column left of center, its letters to its right
-      const colW = Math.min(A.w - 260 * ui, 520 * ui), lx = A.cx - 80 * ui, tx = lx + colW / 2 + 90 * ui;
-      for (let k = 0; k < 3; k++) {
-        const r = rich(ctx, lines[k], [lx, y], { size, width: colW });
-        const t = new E.Label(texs[k], { space: 'hud', at: [tx, y + r.h / 2], size: tsz, color: W_, z: 30 });
-        rows.push({ r, t });
-        y += Math.max(r.h, th) + gap;
-      }
+    // one row: the sentence, and its letters beside it (below it on a phone); the folded row is placed the same way at row two
+    const colW = Math.min(A.w - 260 * ui, 520 * ui), lx = A.cx - 80 * ui, tx = lx + colW / 2 + 90 * ui;
+    const mkRow = (parts, tex, yy) => {
+      const r = n ? rich(ctx, parts, [A.cx, yy], { size }) : rich(ctx, parts, [lx, yy], { size, width: colW });
+      const t = new Label(tex, { space: 'hud', at: n ? [A.cx, yy + r.h + 4 * ui + th / 2] : [tx, yy + r.h / 2], size: tsz, color: W_, z: 30 });
+      return { r, t, y: yy, h: n ? r.h + 4 * ui + th : Math.max(r.h, th) };
+    };
+    for (let k = 0; k < 3; k++) {
+      const x = mkRow(lines[k], texs[k], y);
+      rows.push(x);
+      y += x.h + gap;
     }
+    // the next step: lines two and three fold into the converse, b → a
+    S.letters = { rows, fold: mkRow(CONVERSE, `${TB}\\to ${TA}`, rows[1].y) };
     await ctx.play(key.show());
     for (const x of rows) {
       await ctx.play(x.r.show());
       await ctx.play(Write(x.t, { runTime: 0.7 }));
     }
+  });
+
+  beat('letters-fold', {
+    learn: 'Fold his last two lines, as before: $b$, so $a$ becomes $b \\to a$. That is $a \\to b$ with its letters swapped: the converse.',
+    teach: 'In letters, his last two lines fold into $b \\to a$.',
+    ask: 'What do “b, so a” fold into, and how is it related to a → b?',
+    answer: 'b → a. It is a → b with its two letters swapped: the converse, which may be false.',
+  }, async (ctx) => {
+    ctx.say();
+    const { rows, fold } = S.letters;
+    // the sentences trade places plainly; the letters move: a rises from "so a", b comes from the line above it, the arrow from a → b
+    await ctx.play(FadeOut([...rows[1].r.mobs, ...rows[2].r.mobs], { runTime: 0.5 }));
+    await ctx.play(AnimGroup([fold.r.show(), FadeOut(rows[1].t, { runTime: 0.6 }),
+      TransformMatchingTex(rows[2].t, fold.t, { extra: [rows[1].t, rows[0].t], runTime: 1.3 })]));
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(rows[0].t, { scale: 1.15, runTime: 0.8 }), Indicate(fold.t, { scale: 1.15, runTime: 0.8 }));
   });
 
   // The four pattern diagrams: a row on a wide stage, a two-by-two block on a phone. Each sits in its own gray box (the "outside
@@ -688,6 +833,7 @@
     ask: 'If an argument is invalid, is its conclusion false?',
     answer: 'Not necessarily. Invalid means the conclusion doesn’t follow from the sentences before it; it may still happen to be true.',
   }, async (ctx) => {
+    ctx.tint([...off(TT.letters), ...TT.guilty, ...TT.blind]); // back to the trial's words and circles
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), ui = ctx.uiScale;
@@ -709,91 +855,7 @@
     await ctx.play(r2.show());
   });
 
-  // ================================================================== practice
-  beat('hidden-if', {
-    learn: 'Some if-thens are written without “if”. A sentence starting “All …” or “No …” can be rewritten as an if-then, as shown here.',
-    teach: '“All …” and “No …” sentences as if-thens.',
-    ask: 'How does “All moths are drawn to candle flames” read as an if-then?',
-    answer: 'If it is a moth, then it is drawn to candle flames.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx, 0.7);
-    const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
-    const size = n ? 15 : 19, width = Math.min(A.w, 720 * ui), gap = (n ? 6 : 8) * ui;
-    const pairs = [
-      [[['All moths are drawn to candle flames.', W_]],
-        [['If it is a ', W_], ['moth', K.guilty], [', then it is ', W_], ['drawn to candle flames', K.blind], ['.', W_]]],
-      [[['No White Elephant Memory School graduate ever forgets.', W_]],
-        [['If someone is a ', W_], ['graduate of that school', K.guilty], [', then he or she ', W_], ['never forgets', K.blind], ['.', W_]]],
-    ];
-    const hs = pairs.map(([p, q]) => [rich(ctx, p, [0, 0], { size, width }).h, rich(ctx, q, [0, 0], { size, width }).h]);
-    const mh = W.measure('means', { size: (n ? 13 : 15) * ui }).h;
-    const total = hs.reduce((s, [a, b]) => s + a + b + mh + 2 * gap, 0) + 28 * ui;
-    let y = Math.max(A.y0 + 6, (A.y0 + A.y1) / 2 - total / 2);
-    const made = pairs.map(([p, q], k) => {
-      const r1 = rich(ctx, p, [A.cx, y], { size, width });
-      y += r1.h + gap;
-      const mean = row(ctx, 'means', y, { size: n ? 13 : 15, color: K.muted });
-      y += mh + gap;
-      const r2 = rich(ctx, q, [A.cx, y], { size, width });
-      y += r2.h + 28 * ui;
-      return { r1, mean, r2 };
-    });
-    for (const m of made) {
-      await ctx.play(m.r1.show());
-      await ctx.play(Write(m.mean.m, { runTime: 0.5 }));
-      await ctx.play(m.r2.show());
-    }
-  });
-
-  beat('sort-args', {
-    learn: 'Four arguments. Is each valid, a converse error or an inverse error? Drag each card onto a bin below, then the arrow at right (check).',
-    teach: 'Drag each card onto a bin below.',
-    ask: 'Which pattern does the Eloise argument follow?',
-    answer: 'a → b, not b, so not a (graduate → never forgets; she forgets; so not a graduate): valid.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx, 0.7);
-    const w = (S.sorter = W.sorter(ctx.scene, CARDS, BINS, {}));
-    ctx.frameNow([-5, -2.5, 5, 2.5], { insets: w.inset(), pad: 8 });
-    await ctx.play(w.show());
-    await ctx.ask(w, { default: Object.assign({}, ARG_KEY) });
-    ctx.say('Leopard: $b$, so $a$, the converse error. Moths: not $a$, so not $b$, the inverse error. Eloise and the pencil are valid.', 'Each argument sorted.');
-    await ctx.play(w.reveal(ARG_KEY));
-    // each argument's pattern, in symbols, above the bins; the leopard and the pencil also say what a and b stand for
-    // (after the key on a wide stage, on a second line on a phone). Placed from measured sizes, so no two meet.
-    const n = ctx.narrow, ui = ctx.uiScale, size = n ? 15 : 17, s = ctx.scene.cam.s;
-    const texs = ARG_PATTERNS.map(([name, tex, key]) => (!key ? `\\text{${name}: }${tex}`
-      : n ? `\\begin{array}{c}\\text{${name}: }${tex}\\\\ ${key}\\end{array}` : `\\text{${name}: }${tex}\\quad ${key}`));
-    const dims = texs.map((t) => W.measure(t, { tex: true, size: size * ui }));
-    let pos;
-    if (n) {
-      const gap = 8 * ui, total = dims.reduce((a, d) => a + d.h, 0) + gap * (dims.length - 1);
-      let y = 0.3 + total / 2 / s;
-      pos = dims.map((d) => { const c = y - d.h / 2 / s; y -= (d.h + gap) / s; return [0, c]; });
-    } else {
-      const gx = 28 * ui, xl = -(Math.max(dims[0].w, dims[2].w) / 2 + gx) / s, xr = (Math.max(dims[1].w, dims[3].w) / 2 + gx) / s;
-      pos = [[xl, 0.7], [xr, 0.7], [xl, -0.5], [xr, -0.5]];
-    }
-    const labs = (S.labs = texs.map((t, i) => new E.Label(t, { at: pos[i], size, color: W_, z: 30 })));
-    await ctx.play(LaggedStart(labs.map((l) => FadeIn(l, { runTime: 0.6 })), { lagRatio: 0.3 }));
-  });
-
-  beat('sort-why', {
-    learn: 'Why is Eloise’s valid? She forgets, so “never forgets” is false for her, and so is “graduate”: not $b$, so not $a$, like Miss White.',
-    teach: 'Why the Eloise argument is valid.',
-    ask: 'Why is the Eloise argument valid?',
-    answer: 'She forgets, so “never forgets” is false for her. Every graduate never forgets, so “graduate” is false for her too: not b, so not a.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(Indicate(S.labs[2], { scale: 1.2, runTime: 1.1 }));
-  });
-
-  // the four sorted arguments written as patterns; the leopard and the pencil carry a key to their letters
-  // (the moths and Eloise had theirs in the "All …" and "No …" step, hypothesis teal and conclusion gold)
-  const keyOf = (a, b) => `(${TA}\\text{: ${a}, }${TB}\\text{: ${b}})`;
-  const ARG_PATTERNS = [['leopard', pat1(...FORMS.p2), keyOf('spots', 'leopard')], ['moths', pat1(...FORMS.p3)], ['Eloise', pat1(...FORMS.p4)],
-    ['pencil', pat1(...FORMS.p1), keyOf('forgot', 'borrow')]];
+  // ================================================================== your turn
   // the classroom: three pupils at desks and a clock at ten to twelve
   function classroom(ctx) {
     const n = ctx.narrow, g = {};
@@ -813,11 +875,12 @@
   };
 
   beat('classroom', {
-    learn: 'A classroom, and an argument about it. Here “if” sits in the middle: “the class is boring” (teal) is the hypothesis.',
+    learn: 'A classroom, and an argument about it. Here “if” sits in the middle of the first sentence: “the class is boring” is the hypothesis.',
     teach: 'The classroom and its argument.',
     ask: 'What is the hypothesis of the first sentence?',
     answer: 'The class is boring. The conclusion is that the students will stop paying attention.',
   }, async (ctx) => {
+    ctx.tint([...off(TT.guilty), ...off(TT.blind), ...TT.room]); // a new picture: "boring" teal, "stop paying attention" gold
     ctx.say();
     await wipe(ctx, 0.7);
     const A = area(ctx), n = ctx.narrow;
@@ -883,6 +946,7 @@
     ask: 'What more would the prosecutor need?',
     answer: 'Evidence that singles Mr. Black out; color blindness only puts him in a crowd.',
   }, async (ctx) => {
+    ctx.tint(off(TT.room));
     ctx.say();
     await wipe(ctx, 0.7);
     const n = ctx.narrow;
