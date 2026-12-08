@@ -200,10 +200,10 @@ test('your turn: the tempting 150° gets its own explanation and a cross; 30° g
   await finishGuess(page);
   const t = await text(page, '#caption');
   assert.match(t, /^150° is the triangle’s own angle at R/);
-  assert.match(t, /linear-pair partner/); assert.match(t, /180\s−\s150\s=\s30°/); assert.match(t, /5\s\+\s25/);
+  assert.match(t, /linear-pair partner/); assert.match(t, /180\s*−\s*150\s*=\s*30(°|∘)/); assert.match(t, /5\s*\+\s*25/);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   await ctx.close();
-  for (const [opt, re] of [['e30', /^30°: the sum of the remote interior angles, 5\s\+\s25/], ['e180', /^180° is the whole straight line at R/]]) {
+  for (const [opt, re] of [['e30', /^30°: the sum of the remote interior angles, 5\s*\+\s*25/], ['e180', /^180° is the whole straight angle at R/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -223,8 +223,8 @@ test('your turn: the tempting 150° gets its own explanation and a cross; 30° g
 
 test('each wrong pick of the other guesses gets its own reason', async () => {
   const cases = [['sum-guess', 'dep', /^It doesn’t depend/], ['sum-guess', 'd360', /^360° is a full turn/], ['sum-guess', 'd90', /^90° is a right angle/],
-    ['oar', 'd30', /^30° is ∡O\s\+\s∡A/], ['oar', 'd60', /^60° is a third of 180°/], ['run-guess', 'x11', /^That makes ∡R\s=\s∡U/], ['run-guess', 'x26', /^That makes them add to 180°/],
-    ['rig', 'd105', /^105° is 30\s\+\s75/], ['rig', 'd45', /^45° would make the sum 150°/], ['exterior-guess', 'one', /^180°\s−\s∡A\s−\s∡B is ∡1/], ['exterior-guess', 'a', /^∡2 is larger than ∡A alone/]];
+    ['oar', 'd30', /^30° is ∡O\s\+\s∡A/], ['oar', 'd60', /^60° is a third of 180°/], ['run-guess', 'x11', /^x = 11 makes ∡R\s=\s∡U, but nothing says they’re equal\. They’re complementary: \(3x\s*\+\s*5\)\s*\+\s*\(4x\s*−\s*6\)\s*=\s*90/], ['run-guess', 'x26', /^x ≈ 25\.9 makes them add to 180°/],
+    ['rig', 'd105', /^105° is 30\s\+\s75/], ['rig', 'd45', /^45° would make the sum 150°/], ['exterior-guess', 'one', /^180(°|∘)\s*−\s*∡A\s*−\s*∡B is ∡1/], ['exterior-guess', 'a', /^∡2 is larger than ∡A alone/]];
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [id, opt, re] of cases) {
     await goTo(page, await idx(page, id)); await settle(page);
@@ -237,6 +237,19 @@ test('each wrong pick of the other guesses gets its own reason', async () => {
     await tapWorld(page, p);
     await finishGuess(page);
     assert.match(await text(page, '#caption'), re, `match-a ${p}`);
+  }
+  await ctx.close();
+});
+
+test('every pick of the equation guesses fits three lines on a phone', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  for (const [id, opts] of [['run-guess', ['x13', 'x11', 'x26']], ['exterior-guess', ['sum', 'one', 'a']], ['sum-guess', ['d90', 'd360', 'dep']]]) {
+    for (const opt of opts) {
+      await goTo(page, await idx(page, id)); await settle(page);
+      await page.locator(`[data-opt="${opt}"]`).click();
+      await finishGuess(page);
+      assert.ok((await lines(page, '#caption')) <= 3, `${id} ${opt} on a phone: ${await text(page, '#caption')}`);
+    }
   }
   await ctx.close();
 });
@@ -286,6 +299,14 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   assert.match(g['meet-abc'].learn, /∡A means the measure of ∠A/);
   // the theorem's card wording is the takeaway's
   assert.match(g['third-cor'].learn, /^The Third Angles Corollary: when two angles of one triangle equal two angles of another, the third angles are equal/);
+  // nothing before the sum guess states the sum, or that it is the same for every triangle
+  const quote = JSON.parse(readFileSync(join(sharedDir, 'quotes.json'), 'utf8'))['06-6-the-angles-of-a-triangle'];
+  for (const s of [quote.text, quote.ask, quote.answer]) assert.doesNotMatch(s, /180|same (exact )?number|every triangle/i, `the quote gives the sum away: ${s}`);
+  for (const id of ids.slice(0, ids.indexOf('sum-guess'))) assert.doesNotMatch(g[id].learn + g[id].teach, /180|same (exact )?number/, `${id} gives the sum away`);
+  // earlier theorems are named where they are used
+  assert.match(g['rig-sides'].learn, /converse of the Isosceles Triangle Theorem/);
+  assert.match(g.equilateral.learn, /Isosceles Triangle Theorem/);
+  assert.match(g.takeaway.learn, /Exterior Angle Sum Theorem/);
   await ctx.close();
 });
 

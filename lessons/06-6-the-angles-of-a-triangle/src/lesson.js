@@ -175,10 +175,10 @@
   const liftTo = (ids, to, k) => { const q = FIG.lift(ids, to, k); return { X: q[0], Y: q[1], Z: q[2] }; };
   const qmarks = (ctx, tri, label = '?') => ['X', 'Y', 'Z'].map((k) => tri.angle(k, { color: K.muted, label, rpx: ctx.narrow ? 22 : 28, size: ctx.narrow ? 15 : 17, fill: 0 }));
   beat('check-idea', {
-    learn: 'To check their work, surveyors add each triangle’s three angles. For every triangle, the sum should be the same exact number.',
+    learn: 'To check their work, surveyors add up each triangle’s three angles and see whether the sum comes out right.',
     teach: 'They check each triangle’s angle sum.',
     ask: 'How can surveyors check a triangle they have measured?',
-    answer: 'Add its three angles: for every triangle the sum should be the same exact number (the lesson shows it is 180°).',
+    answer: 'Add up its three angles and see whether the sum comes out right. What that sum should be is the next question.',
   }, async (ctx) => {
     ctx.say();
     const tri = (S.lift = liftTri(ctx, FIG.LIFT));
@@ -197,8 +197,8 @@
     d90: '90° is a right angle, and one angle of a triangle can be that big all alone. The three add to 180°. Next, test it yourself.',
   };
   beat('sum-guess', {
-    learn: 'What should the three angles of every triangle add up to? Tap 90°, 180°, 360° or It depends on the triangle below.',
-    teach: 'Tap 90°, 180°, 360° or It depends below.',
+    learn: 'What should the three angles of every triangle add up to? Tap 90°, 180°, 360° or “It depends on the triangle”.',
+    teach: 'Tap 90°, 180°, 360° or “It depends”.',
     ask: 'What should the three angles of every triangle add up to: 90°, 180°, 360°, or does it depend on the triangle?',
     answer: '180°, the measure of a straight angle, for every triangle. The lesson first tests it, then proves it.',
   }, async (ctx) => {
@@ -376,10 +376,10 @@
   // ================================================================== three-at-c
   const PA = FIG.ABC;
   beat('three-at-c', {
-    learn: 'Line DE makes three angles at C: ∠1, then ∠2, the triangle’s own angle at C, then ∠3. Together they fill the straight line DE.',
+    learn: 'Line DE makes three angles at C: ∠1, then ∠2, the triangle’s own angle at C, then ∠3. Together they fill the straight angle along line DE.',
     teach: 'Three angles at C: ∠1, ∠2, ∠3.',
     ask: 'Which three angles does line DE make at C?',
-    answer: '∠1 between CD and CA, ∠2 = ∠ACB (the triangle’s angle at C), and ∠3 between CB and CE. Side by side, they fill the straight line DE.',
+    answer: '∠1 between CD and CA, ∠2 = ∠ACB (the triangle’s angle at C), and ∠3 between CB and CE. Side by side, they fill the straight angle along line DE.',
   }, async (ctx) => {
     ctx.say();
     const o = { rpx: ctx.narrow ? 26 : 32, fill: 0.15, size: ctx.narrow ? 15 : 17, labelGap: ctx.narrow ? 8 : 10 };
@@ -484,7 +484,7 @@
 
   // ================================================================== substitute
   beat('substitute', {
-    learn: `Now swap in the copies: ∡1 = ∡A and ∡3 = ∡B, and ∠2 is the triangle’s own ∠C. So ${nb('∡A + ∡B + ∡C = 180°')}.`,
+    learn: `Now swap in the copies: ${nb('∡1 = ∡A')} and ${nb('∡3 = ∡B')}, and ∠2 is the triangle’s own ∠C. So ${nb('∡A + ∡B + ∡C = 180°')}.`,
     teach: '∡A + ∡B + ∡C = 180°.',
     ask: 'How does ∡1 + ∡2 + ∡3 = 180° become a fact about the triangle?',
     answer: 'Substitute ∡A for ∡1 and ∡B for ∡3 (alternate interior angles), and ∠2 is ∠C: so ∡A + ∡B + ∡C = 180°.',
@@ -503,14 +503,14 @@
   const PROOF = [
     { id: 'p', s: '\\text{line } DE \\parallel AB', r: 'The Parallel Postulate' },
     { id: 'a', s: `${col(K.gold, M(1) + ' = ' + M('A'))},\\ ${col(K.pink, M(3) + ' = ' + M('B'))}`, r: 'Alternate Interior Angles Property' },
-    { id: 's', s: `${col(K.gold, M(1))} + ${col(K.peri, M(2))} + ${col(K.pink, M(3))} = 180^{\\circ}`, r: 'Together they fill a straight angle' },
+    { id: 's', s: `${col(K.gold, M(1))} + ${col(K.peri, M(2))} + ${col(K.pink, M(3))} = 180^{\\circ}`, r: 'Betweenness of Rays; a straight angle is 180°' },
     { id: 'c', s: `${col(K.gold, M('A'))} + ${col(K.pink, M('B'))} + ${col(K.peri, M('C'))} = 180^{\\circ}`, r: 'Substitution (∠2 is ∠C)' },
   ];
   beat('proof-table', {
-    learn: 'Here is the same argument as a two-column proof: each statement, with the reason it’s true beside it.',
+    learn: 'Here is the same argument as a two-column proof: each statement, with the reason it’s true.',
     teach: 'The proof in two columns.',
     ask: 'What are the steps of the proof that ∡A + ∡B + ∡C = 180°, and the reason for each?',
-    answer: 'Line DE ∥ AB (the Parallel Postulate); ∡1 = ∡A and ∡3 = ∡B (Alternate Interior Angles Property); ∡1 + ∡2 + ∡3 = 180° (together they fill a straight angle); ∡A + ∡B + ∡C = 180° (substitution, since ∠2 is ∠C).',
+    answer: 'Line DE ∥ AB (the Parallel Postulate); ∡1 = ∡A and ∡3 = ∡B (Alternate Interior Angles Property); ∡1 + ∡2 + ∡3 = 180° (Betweenness of Rays: together they make the straight angle DCE, and a straight angle is 180°); ∡A + ∡B + ∡C = 180° (substitution, since ∠2 is ∠C).',
   }, async (ctx) => {
     ctx.say();
     const p = (S.proof = W.proof(ctx.scene, PROOF, ctx.narrow ? { place: 'top', size: 14 } : { place: 'left', size: 16 }));
@@ -545,8 +545,8 @@
     S.oNames = names3(ctx, P, 14);
     S.oArc = {
       O: arc(ctx, OR.O, OR.A, OR.R, K.gold, { rpx: ctx.narrow ? 60 : 80 }),
-      A: arc(ctx, OR.A, OR.R, OR.O, K.pink, { rpx: ctx.narrow ? 34 : 44 }),
-      R: arc(ctx, OR.R, OR.O, OR.A, K.peri, { rpx: ctx.narrow ? 16 : 20 }),
+      A: arc(ctx, OR.A, OR.R, OR.O, K.pink, { rpx: ctx.narrow ? 22 : 44 }),
+      R: arc(ctx, OR.R, OR.O, OR.A, K.peri, { rpx: ctx.narrow ? 12 : 20 }),
     };
     const ui = ctx.uiScale, sz = ctx.narrow ? 15 : 17;
     S.oTxt = {
@@ -613,12 +613,7 @@
     ctx.say();
     S.card = CH6.card(ctx, SUM_THM);
     await ctx.play(S.card.show());
-    // three empty frames under the card: the corollaries to come
-    const ui = ctx.uiScale, cb = S.card.box(), gap = 12 * ui, bw = Math.min(150 * ui, (cb[2] - 2 * gap) / 3), bh = 44 * ui;
-    const x0 = ctx.size.w / 2 - (3 * bw + 2 * gap) / 2, y = cb[1] + cb[3] + 24 * ui;
-    S.slots = [0, 1, 2].map((i) => W.rectMob([x0 + i * (bw + gap), y, bw, bh], { stroke: K.muted, width: 1.5, z: 30 }));
-    S.slotNums = [0, 1, 2].map((i) => Text(String(i + 1), { space: 'hud', at: [x0 + i * (bw + gap) + bw / 2, y + bh / 2], size: ctx.narrow ? 16 : 18, color: K.muted, z: 31 }));
-    await ctx.play(LaggedStart(S.slots.map((m, i) => AnimGroup([Create(m, { runTime: 0.6 }), FadeIn(S.slotNums[i], { runTime: 0.5 })])), { lagRatio: 0.4 }));
+    await ctx.play(S.card.flash());
   });
 
   // ================================================================== two-triangles: TAC and KLE
@@ -626,13 +621,11 @@
   const taklBox = (ctx) => { const T = takl(ctx); return FIG.box(Object.values(T), ctx.narrow ? 0.7 : 0.8); };
   beat('two-triangles', {
     learn: 'Here are △TAC and △KLE. Matching colors mark equal angles: ∡T = ∡K and ∡A = ∡L. What about the third angles, ∠C and ∠E?',
-    teach: 'Two pairs match: ∡T = ∡K, ∡A = ∡L.',
+    teach: 'Two pairs of equal angles match.',
     ask: 'In triangles TAC and KLE, ∡T = ∡K and ∡A = ∡L. What can you say about ∠C and ∠E?',
     answer: 'They are equal too, as the next step explains.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([S.slots, S.slotNums], 0.4)]));
-    S.slots = null; S.slotNums = null;
     const T = takl(ctx), card = S.card;
     await ctx.play(frame(ctx, taklBox(ctx), { top: card.inset().top }, 0.6));
     const P1 = { T: T.T, A: T.A, C: T.C }, P2 = { K: T.K, L: T.L, E: T.E };
@@ -640,8 +633,8 @@
     S.tNames = [...Object.values(names3(ctx, P1)), ...Object.values(names3(ctx, P2))];
     const o = { rpx: ctx.narrow ? 22 : 28, size: ctx.narrow ? 15 : 17, labelGap: ctx.narrow ? 6 : 8 };
     S.tArc = {
-      T: arc(ctx, T.T, T.A, T.C, K.gold, o), A: arc(ctx, T.A, T.C, T.T, K.pink, o), C: arc(ctx, T.C, T.T, T.A, K.peri, merge(o, { label: '?' })),
-      K: arc(ctx, T.K, T.L, T.E, K.gold, o), L: arc(ctx, T.L, T.E, T.K, K.pink, o), E: arc(ctx, T.E, T.K, T.L, K.peri, merge(o, { label: '?' })),
+      T: arc(ctx, T.T, T.A, T.C, K.gold, o), A: arc(ctx, T.A, T.C, T.T, K.pink, o), C: arc(ctx, T.C, T.T, T.A, K.muted, merge(o, { label: '?' })),
+      K: arc(ctx, T.K, T.L, T.E, K.gold, o), L: arc(ctx, T.L, T.E, T.K, K.pink, o), E: arc(ctx, T.E, T.K, T.L, K.muted, merge(o, { label: '?' })),
     };
     await ctx.play(drawSides(S.tSides));
     await ctx.play(writeAll(S.tNames));
@@ -659,7 +652,8 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.tArc.T.flash(), S.tArc.A.flash(), S.tArc.K.flash(), S.tArc.L.flash()]));
-    S.tArc.C.set({ label: '' }); S.tArc.E.set({ label: '' });
+    // the third angles are now known to be equal: they take one color
+    S.tArc.C.set({ label: '', color: K.peri }); S.tArc.E.set({ label: '', color: K.peri });
     S.ce = tex(`${col(K.peri, M('C'))} = ${col(K.peri, M('E'))}`, ctx.narrow ? [0.3, 2.95] : [-0.6, 3.9], { size: ctx.narrow ? 17 : 19 });
     await ctx.play(AnimGroup([S.tArc.C.flash(), S.tArc.E.flash(), Write(S.ce, { runTime: 0.7 })]));
   });
@@ -710,12 +704,12 @@
   const RN = FIG.RUN;
   const runBox = (ctx) => (ctx.narrow ? [-4.2, -1.1, 4.2, 3.8] : [-4.6, -1.1, 5.2, 3.8]);
   const RUN_SAY = {
-    x13: 'x = 13. The acute angles add to 90°: (3x + 5) + (4x − 6) = 90, so 7x − 1 = 90 and x = 13. Then ∡R = 44° and ∡U = 46°.',
-    x11: `That makes ∡R = ∡U, but nothing says they’re equal. They’re complementary: ${nb('7x − 1 = 90')}, so x = 13, giving 44° and 46°.`,
-    x26: `That makes them add to 180°, but the right angle at N already takes 90°. They add to 90°: ${nb('7x − 1 = 90')}, so x = 13.`,
+    x13: `x = 13. The acute angles add to 90°: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x − 1 = 90')} and x = 13. Then ∡R = 44° and ∡U = 46°.`,
+    x11: `x = 11 makes ∡R = ∡U, but nothing says they’re equal. They’re complementary: ${nb('(3x + 5) + (4x − 6) = 90')}, so x = 13.`,
+    x26: `x ≈ 25.9 makes them add to 180°, but the right angle at N takes 90° of that: ${nb('(3x + 5) + (4x − 6) = 90')}, so x = 13.`,
   };
   beat('run-guess', {
-    learn: `In △RUN, ${nb('UN ⊥ RN')}, so the right angle is at N. ${nb('∡R = (3x + 5)°')} and ${nb('∡U = (4x − 6)°')}. Find x: tap a value below.`,
+    learn: `In △RUN the right angle is at N, since ${nb('UN ⊥ RN')}. Find x from the gold and pink angles. Tap ${nb('x = 13')}, ${nb('x = 11')} or ${nb('x ≈ 25.9')}.`,
     teach: 'Tap x = 13, x = 11 or x ≈ 25.9 below.',
     ask: 'In triangle RUN, UN ⊥ RN, ∡R = (3x + 5)° and ∡U = (4x − 6)°. Find x.',
     answer: 'x = 13: the acute angles are complementary, so (3x + 5) + (4x − 6) = 90, 7x − 1 = 90, x = 13. Then ∡R = 44° and ∡U = 46°, so the triangle is not isosceles.',
@@ -751,10 +745,10 @@
   const BW = FIG.BOW;
   const bowBox = [-0.9, -1.2, 4.9, 4.1];
   beat('equilateral', {
-    learn: 'An *equilateral* triangle has all three sides equal, so, as in isosceles triangles, its three angles are equal too. Each is 180° ÷ 3 = 60°.',
+    learn: `An *equilateral* triangle has all three sides equal, so by the Isosceles Triangle Theorem its three angles are equal too. Each is ${nb('180° ÷ 3 = 60°')}.`,
     teach: 'Equilateral: 60° each.',
     ask: 'Why does each angle of an equilateral triangle measure 60°?',
-    answer: 'Its sides are all equal, so its angles are all equal (equal sides lie across from equal angles), and three equal angles that add to 180° are 60° each: the Equilateral Triangle Corollary.',
+    answer: 'Its sides are all equal, so it is equiangular: its angles are all equal (by the Isosceles Triangle Theorem, the angles opposite equal sides are equal). Three equal angles that add to 180° are 60° each: the Equilateral Triangle Corollary.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), S.card.hide(), fadeAll([S.rSides, S.rNames, S.rSq, S.rTxt, S.rVal], 0.5), ...S.rArc.map((a) => a.hide())]));
@@ -818,17 +812,19 @@
 
   // ================================================================== rig-sides
   beat('rig-sides', {
-    learn: `When two angles of a triangle are equal, the sides across from them are equal, as in isosceles triangles: ${nb('RG = RI')}. So △RIG is isosceles.`,
+    learn: `By the converse of the Isosceles Triangle Theorem, the sides opposite equal angles are equal: ${nb('RG = RI')}. So △RIG is isosceles.`,
     teach: 'RG = RI: △RIG is isosceles.',
     ask: 'Why is triangle RIG isosceles?',
-    answer: '∡I = ∡G = 75°, and the sides across from equal angles are equal: RG (across from ∠I) = RI (across from ∠G).',
+    answer: '∡I = ∡G = 75°, so by the converse of the Isosceles Triangle Theorem the sides opposite them are equal: RG (opposite ∠I) = RI (opposite ∠G).',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, rigBox, { bottom: ctx.narrow ? 40 : 50 }, 0.6)]));
     S.opts = null;
     // ∠G takes ∠I's color: one color, one measure
     S.gArc.G.set({ color: K.pink });
-    await ctx.play(AnimGroup([S.gArc.I.flash(), S.gArc.G.flash()]));
+    const ui = ctx.uiScale, old = S.gTxt.G;
+    S.gTxt.G = tex(`${M('G')} = ${col(K.truth, '75^{\\circ}')}`, RG.G, { dx: 22 * ui, dy: -6 * ui, size: ctx.narrow ? 15 : 17, color: K.pink, align: 'left' });
+    await ctx.play(AnimGroup([S.gArc.I.flash(), S.gArc.G.flash(), fadeAll([old], 0.3), Write(S.gTxt.G, { runTime: 0.6 })]));
     S.gTicks = [CH6.ticks(ctx.scene, RG.R, RG.G, 1), CH6.ticks(ctx.scene, RG.R, RG.I, 1)];
     await ctx.play(AnimGroup([flashSeg(RG.R, RG.G), S.gTicks[0].show()]));
     await ctx.play(AnimGroup([flashSeg(RG.R, RG.I), S.gTicks[1].show()]));
@@ -837,7 +833,7 @@
   // ================================================================== exterior-recall
   const EX = FIG.EXT;
   beat('exterior-recall', {
-    learn: 'Extend side AC of △ABC past C, to D. The new angle, ∠2, is an *exterior angle*: it forms a linear pair with the triangle’s ∠1.',
+    learn: 'Here is a new △ABC. Extend side AC past C, to D. The new angle, ∠2, is an *exterior angle*: it forms a linear pair with the triangle’s ∠1.',
     teach: 'Exterior angle ∠2 at C.',
     ask: 'What is an exterior angle of a triangle?',
     answer: 'An angle that forms a linear pair with an angle of the triangle, made by extending one side: here ∠2 = ∠BCD, beside the triangle’s ∠1 = ∠ACB.',
@@ -896,9 +892,9 @@
 
   // ================================================================== exterior-guess
   const EXG_SAY = {
-    sum: 'Both sums are 180°, so ∡1 + ∡2 = ∡A + ∡B + ∡1. Take ∡1 away from both sides: ∡2 = ∡A + ∡B.',
-    one: '180° − ∡A − ∡B is ∡1, the triangle’s own angle at C. Take ∡1 from both equal sums: ∡2 = ∡A + ∡B.',
-    a: '∡2 is larger than ∡A alone. Both sums are 180°, so ∡1 + ∡2 = ∡A + ∡B + ∡1, and ∡2 = ∡A + ∡B.',
+    sum: `Both sums are 180°, so ${nb('∡1 + ∡2 = ∡A + ∡B + ∡1')}. Take ∡1 away from both sides: ${nb('∡2 = ∡A + ∡B')}.`,
+    one: `${nb('180° − ∡A − ∡B')} is ∡1, the angle inside at C. Since ${nb('∡1 + ∡2 = ∡A + ∡B + ∡1')}, take ∡1 from each side: ${nb('∡2 = ∡A + ∡B')}.`,
+    a: `∡2 is larger than ∡A alone. Both sums are 180°, so ${nb('∡1 + ∡2 = ∡A + ∡B + ∡1')}, and ${nb('∡2 = ∡A + ∡B')}.`,
   };
   beat('exterior-guess', {
     learn: `So how big is the exterior angle ∠2, exactly? Tap ${nb('∡A + ∡B')}, ${nb('180° − ∡A − ∡B')} or ∡A below.`,
@@ -907,7 +903,7 @@
     answer: '∡2 = ∡A + ∡B: both sums are 180°, so ∡1 + ∡2 = ∡A + ∡B + ∡1; take ∡1 from both sides.',
   }, async (ctx) => {
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'sum', text: `${M('A')} + ${M('B')}`, tex: true }, { id: 'one', text: `180^{\\circ} - ${M('A')} - ${M('B')}`, tex: true }, { id: 'a', text: M('A'), tex: true }]));
+    const w = (S.opts = options(ctx, [{ id: 'sum', text: `${M('A')} + ${M('B')}`, tex: true }, { id: 'one', text: `{180^{\\circ} - ${M('A')} - ${M('B')}}`, tex: true }, { id: 'a', text: M('A'), tex: true }]));
     await ctx.play(frame(ctx, FIG.extBox, merge(wordsIns(ctx, 2), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sum' });
@@ -940,9 +936,9 @@
 
   // ================================================================== your-turn
   const YT_SAY = {
-    e30: '30°: the sum of the remote interior angles, 5 + 25. It also forms a linear pair with the 150° angle: 180 − 150 = 30.',
-    e150: '150° is the triangle’s own angle at R. The exterior angle is its linear-pair partner: 180 − 150 = 30°, which is also 5 + 25.',
-    e180: '180° is the whole straight line at R. The exterior angle is only the part outside the triangle: 180 − 150 = 30°.',
+    e30: `30°: the sum of the remote interior angles, ${nb('5 + 25')}. It also forms a linear pair with the 150° angle: ${nb('180 − 150 = 30')}.`,
+    e150: `150° is the triangle’s own angle at R. The exterior angle is its linear-pair partner: ${nb('180 − 150 = 30°')}, which is also ${nb('5 + 25')}.`,
+    e180: `180° is the whole straight angle at R. The exterior angle is only the part outside the triangle: ${nb('180 − 150 = 30°')}.`,
   };
   beat('your-turn', {
     learn: 'Your turn. Back in △OAR, side AR is extended past R. How big is the lavender exterior angle at R? Tap 30°, 150° or 180° below.',
@@ -976,10 +972,10 @@
     : { a: liftTo(FIG.LIFT, [-3.4, 0.2], 1.5), b: liftTo(FIG.LIFT2, [3.4, 0.2], 1.6) });
   const resolveBox = (ctx) => { const t = resolveTo(ctx); return FIG.box([...Object.values(t.a), ...Object.values(t.b)], ctx.narrow ? 1.2 : 1.4); };
   beat('resolve', {
-    learn: 'Back to Kansas. Every triangle’s angles add to exactly 180°, so if a triangle’s measured angles don’t, a measurement is off.',
+    learn: 'Back to Kansas. Every triangle’s angles add to exactly 180°, so if a triangle’s measured angles add to much more or less, a measurement is off.',
     teach: 'Exactly 180°: the surveyors’ check.',
     ask: 'How does the Triangle Angle Sum Theorem help the surveyors?',
-    answer: 'Every triangle’s angles add to exactly 180°, so a measured triangle whose angles don’t add to 180° shows that a measurement is off and must be redone.',
+    answer: 'Every triangle’s angles add to exactly 180°. Measured angles are rounded, so their sum may miss by a little; a triangle whose measured angles add to much more or less than 180° shows that a measurement is off and must be redone.',
   }, async (ctx) => {
     await wipe(ctx);
     S.opts = null;
@@ -992,7 +988,7 @@
     ctx.scene.add(...a.mobs, ...b.mobs);
     // on a phone the camera then moves in past the map's edges, so its two labels go entirely
     const gone = ctx.narrow ? [k.arrowLab, k.state] : [];
-    await ctx.play(AnimGroup(flat(k.all).map((m) => E.Transform(m, { opacity: gone.includes(m) ? 0 : 0.18 }, { runTime: 0.8 }))));
+    await ctx.play(AnimGroup(flat(k.all).map((m) => E.Transform(m, { opacity: gone.includes(m) ? 0 : 0.08 }, { runTime: 0.8 }))));
     await ctx.play(AnimGroup([a.morphTo(t.a, { runTime: 1.2 }), b.morphTo(t.b, { runTime: 1.2 }), frame(ctx, resolveBox(ctx), {}, 1.2)]));
     const qa = qmarks(ctx, a, ''), qb = qmarks(ctx, b, '');
     await ctx.play(LaggedStart(qa.map((m) => m.show()), { lagRatio: 0.3 }));
@@ -1000,7 +996,7 @@
     S.ok = tex('180^{\\circ}', cen(t.a), { size: ctx.narrow ? 17 : 20 });
     await ctx.play(Write(S.ok, { runTime: 0.6 }));
     await ctx.play(LaggedStart(qb.map((m) => m.show()), { lagRatio: 0.3 }));
-    S.bad = tex(col(K.muted, '\\neq 180^{\\circ}'), cen(t.b), { size: ctx.narrow ? 17 : 20 });
+    S.bad = tex('\\neq 180^{\\circ}', cen(t.b), { size: ctx.narrow ? 17 : 20 });
     S.redo = gray(ctx, 'measure again', cen(t.b), { dy: (ctx.narrow ? 62 : 72) * ctx.uiScale });
     await ctx.play(Write(S.bad, { runTime: 0.6 }));
     await ctx.play(AnimGroup([LaggedStart(qb.map((m) => m.flash()), { lagRatio: 0.2 }), Write(S.redo, { runTime: 0.6 })]));
@@ -1015,7 +1011,7 @@
     'Exterior Angle Sum Theorem: an exterior angle of a triangle is equal in measure to the sum of the measures of the remote interior angles.',
   ];
   beat('takeaway', {
-    learn: 'What to keep: a triangle’s three angles always add to exactly 180°. The corollaries and the exterior angle rule all follow from that.',
+    learn: 'What to keep: a triangle’s angles always add to exactly 180°. The corollaries and the Exterior Angle Sum Theorem follow from it.',
     teach: '180°, and what follows from it.',
     ask: 'What do the angles of a triangle add to, and what follows from it?',
     answer: 'Exactly 180° (proved with the Parallel Postulate). From it: the Third Angles, Right Triangle and Equilateral Triangle Corollaries, and the Exterior Angle Sum Theorem.',

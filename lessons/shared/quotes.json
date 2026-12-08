@@ -216,12 +216,12 @@
     "answer": "Distance to a line means the shortest segment, which is the perpendicular one, and any segment can be compared with it by the same ruler."
   },
   "06-6-the-angles-of-a-triangle": {
-    "text": "The assumption that the sum of the three angles is less than 180 degrees leads to a curious geometry, quite different from ours, but thoroughly consistent.",
-    "who": "Carl Friedrich Gauss (1777–1855)",
-    "source": "Letter to Franz Taurinus, 8 November 1824 (English translation)",
+    "text": "…It is written in the language of mathematics, and its characters are triangles, circles, and other geometric figures without which it is humanly impossible to understand a single word of it…",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "The Assayer (Il Saggiatore), Rome, 1623 (trans. Stillman Drake, 1957)",
     "attributed": false,
-    "ask": "On a flat page the angles of a triangle always total 180 degrees. If you tear off the three corners and line them up point to point, what shape do they make?",
-    "answer": "The corners fit together along a straight line, so they total 180 degrees. That fact depends on the parallel postulate."
+    "ask": "Galileo read the world in triangles, and surveyors map whole countries with triangles they measure. Once a triangle's three angles are measured, what could a surveyor check to catch a mistake?",
+    "answer": "Add up the three angles and see whether the sum comes out right. What that sum should be, and why, is what this lesson works out."
   },
   "06-7-two-more-ways-to-prove-triangles-congruent": {
     "text": "Things which coincide with one another are equal to one another.",
