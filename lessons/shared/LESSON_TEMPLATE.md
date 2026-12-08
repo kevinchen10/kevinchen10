@@ -909,7 +909,8 @@ vertex], nameGap 16, size 19, maxDraw 200, z 0 })`, built hidden:
 - `setN(n)`; `toN(n, { runTime 0.6 })`: the outline morphs point by point (both shapes resampled to 720 points from vertex 0); the
   parts fade out over the first 30 %, are rebuilt for the new n at the middle (the getters switch there) and fade back over the last
   30 %. Only the kinds of parts that were on stage come back. A `toN`/`toR` started while another runs sends that one to its end
-  first, so explores can call `scene.play(ng.toN(v))` on every slider stop without waiting.
+  first, so explores can call `scene.play(ng.toN(v))` on every slider stop without waiting. Whether a `toN` has anything to do is
+  decided when it starts, so `Succession([ng.toN(8), ng.toN(5)])` built ahead from n = 5 ends at 5, played or finished.
 - `setR(r)`; `toR(r, { runTime 0.8 })` (scales about c). `pull(d, { runTime 1 })`: every slice moves out by d along its bisector and back.
 - `part(key)` for `'outline'`, `'circle'`, `'center'`, `'radius:i'`, `'apothem'`, `'apothem:mark'`, `'central:i'`, `'slice:i'`,
   `'name:i'`; `parts(prefix)` (e.g. `parts('radius')`, `parts('apothem')`). `set({ color, fill, fillOpacity, width, opacity })`,
@@ -949,11 +950,13 @@ the title, notes and the limit label go through the lesson's tint list.
 `CH14.turtle(scene, { at [0, 0], heading 0, size 1 (the shell is 1.2 by 0.9 world units), color '#FFFFFF', gray false (gray, no pen),
 pen PINK, penWidth 3, unit 0.45 (world units per cm of forward), turnArcs true, z 10 })`: our own line-art robot turtle (shell with
 plates, head with antennae, four wheels, the pen at the shell's center), built hidden.
-- `show({ runTime 1 })` (draws on), `hide()` (turtle, trail and turn marks).
+- `show({ runTime 1 })` (draws on; turn marks a `place()` made while off the stage are built here and fade in), `hide()` (turtle,
+  trail and turn marks).
 - `forward(cm, { speed 6 })` (world units per second; extends the pink trail), `right(deg, { runTime 0.4 })`, `left(deg, …)`; each
   turn leaves a small lavender mark at the corner from straight ahead to the new heading (it keeps its own angle afterwards).
 - `run(program, { repeat 1, speed, turn: { runTime } })` → Succession, program `[['fd', 10], ['rt', 72]]` (also `'lt'`, `'bk'`).
 - `place(at, heading, trailPts = [])` (instant: the turtle, its trail and a turn mark at every corner of the trail and at its end).
+  Either order rebuilds the same picture: `tu.place(at, h, pts); await ctx.play(tu.show());` or show first, then place.
 - `pos()`, `heading()` (not reduced mod 360), `trail()` (mob), `trailPts()`, `spin({ runTime 0.8 })` (one full turn in place),
   `region(pad = 0.6)`, `body`, `mobs`.
 - 14-2: `tu.run([['fd', 10], ['rt', 72]], { repeat: 5 })` walks a regular pentagon of side 4.5 and comes home facing the same way.

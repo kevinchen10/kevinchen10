@@ -430,11 +430,12 @@
     };
     NG.toN = (n, to = {}) => {
       n = Math.max(3, Math.round(n));
-      if (n === st.n && !(active && !active.done && !active.dead)) return own(scene, new Anim({ runTime: 0 }));
       let A = null, B = null, a0 = 1, swapped = false;
       const K = 720;
       const anim = new Anim({ runTime: to.runTime ?? 0.6 }, {
         begin: () => {
+          // decided when it starts, not when it is built: a sequence built ahead of time may come back to the n it started from
+          if (n === st.n && !(active && !active.done && !active.dead)) { anim.noop = true; return; }
           const shown = morphing ? outline.pts.map((p) => p.slice()) : null;
           a0 = partAlpha;
           settle();
@@ -445,7 +446,7 @@
           active = anim;
         },
         update: (a) => {
-          if (anim.dead || !A) return;
+          if (anim.noop || anim.dead || !A) return;
           outline.pts = A.map((p, i) => [p[0] + (B[i][0] - p[0]) * a, p[1] + (B[i][1] - p[1]) * a]);
           if (a < 0.3) setPartAlpha(a0 * (1 - a / 0.3));
           else if (a < 0.7) setPartAlpha(0);
@@ -453,9 +454,9 @@
           if (a >= 0.5 && !swapped) { swapped = true; rebuildFor(n); }
           scene.requestRender();
         },
-        finish: () => { if (anim.dead) return; anim.jump(); active = null; },
+        finish: () => { if (anim.noop || anim.dead) return; anim.jump(); active = null; },
       });
-      anim.jump = () => { if (!swapped || st.n !== n) { swapped = true; rebuildFor(n); } morphing = false; setPartAlpha(1); apply(); };
+      anim.jump = () => { if (anim.noop) return; if (!swapped || st.n !== n) { swapped = true; rebuildFor(n); } morphing = false; setPartAlpha(1); apply(); };
       return own(scene, anim);
     };
     NG.setR = (r) => { settle(); st.r = r; recompute(); apply(); return NG; };
@@ -900,10 +901,44 @@
     TU.heading = () => body.heading;
     TU.trail = () => trail;
     TU.trailPts = () => pts.map((p) => p.slice());
-    TU.show = (so = {}) => own(scene, AnimGroup([
-      Create(body, { runTime: so.runTime ?? 1 }),
-      ...(pts.length > 1 && !trail.scene ? [Create(trail, { runTime: so.runTime ?? 1 })] : []),
-    ]));
+    // a turn mark at every corner of the trail and one at its end, built afresh (the old marks go)
+    const buildMarks = () => {
+      for (const a of arcs) if (a.scene) a.scene.remove(a);
+      arcs.length = 0;
+      if (!st.turnArcs || pts.length < 2) return [];
+      const hd = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
+      const corner = (v, h0, h1) => {
+        const gap = Math.abs(((h1 - h0) % 360 + 540) % 360 - 180);
+        if (gap < 1e-6) return;
+        const arc = turnArc(v, h0, () => h1);
+        arcs.push(arc); scene.add(arc);
+      };
+      for (let i = 1; i < pts.length - 1; i++) corner(pts[i], hd(pts[i - 1], pts[i]), hd(pts[i], pts[i + 1]));
+      const n = pts.length, heading = body.heading;
+      corner(pts[n - 1], hd(pts[n - 2], pts[n - 1]), heading);
+      return arcs.slice();
+    };
+    TU.show = (so = {}) => {
+      const rt = so.runTime ?? 1;
+      // place() before show() leaves the marks unbuilt (the body was off the stage): build them once the body is on and fade them in
+      let fade = null;
+      const marks = new Anim({ runTime: rt, rateFunc: E.rate.linear }, {
+        begin: () => {
+          if (arcs.length || pts.length < 2 || !st.turnArcs) return;
+          const ms = buildMarks();
+          if (!ms.length) return;
+          fade = FadeIn(ms, { runTime: rt });
+          fade.begin(scene);
+        },
+        update: (a) => { if (fade) fade.update(a); },
+        finish: () => { if (fade) fade.finish(); },
+      });
+      return own(scene, AnimGroup([
+        Create(body, { runTime: rt }),
+        ...(pts.length > 1 && !trail.scene ? [Create(trail, { runTime: rt })] : []),
+        marks,
+      ]));
+    };
     TU.hide = (ho = {}) => fadeAll(scene, TU.mobs.flatMap((m) => (m.parts ? [m, m.parts.wedge, m.parts.label] : [m])).filter(onStage), ho.runTime ?? 0.5);
     TU.forward = (cm, fo = {}) => {
       const speed = fo.speed ?? 6, d = cm * st.unit;
@@ -973,18 +1008,7 @@
       pts = trailPts.length ? trailPts.map((p) => p.slice()) : [at.slice()];
       sync();
       if (penOn && pts.length > 1 && body.scene && !trail.scene) scene.add(trail);
-      if (st.turnArcs && body.scene) {
-        const hd = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
-        const corner = (v, h0, h1) => {
-          const gap = Math.abs(((h1 - h0) % 360 + 540) % 360 - 180);
-          if (gap < 1e-6) return;
-          const arc = turnArc(v, h0, () => h1);
-          arcs.push(arc); scene.add(arc);
-        };
-        for (let i = 1; i < pts.length - 1; i++) corner(pts[i], hd(pts[i - 1], pts[i]), hd(pts[i], pts[i + 1]));
-        const n = pts.length;
-        if (n > 1) corner(pts[n - 1], hd(pts[n - 2], pts[n - 1]), heading);
-      }
+      if (body.scene) buildMarks();   // off the stage, show() builds them
       scene.requestRender();
       return TU;
     };

@@ -131,6 +131,10 @@ for (const vpName of ['laptop125', 'phone360']) {
     try {
       const r = await h.ev(() => {
         const ng = __t.ng, out = (m) => m.pts.map((p) => p.slice());
+        // a sequence built ahead of time that comes back to where it started lands there
+        ng.setN(5);
+        E.Succession([ng.toN(8), ng.toN(5)]).finish();
+        const back = { n: ng.n(), pts: ng.part('outline').pts.length };
         ng.toN(12).finish();
         const a = out(ng.part('outline'));
         const got = { n: ng.n(), rho: ng.rho(), alpha: ng.alpha(), radii: ng.parts('radius').filter((m) => m.scene).length, names: ng.parts('name').length };
@@ -139,8 +143,9 @@ for (const vpName of ['laptop125', 'phone360']) {
         ng.setN(10000);
         const big = { pts: ng.part('outline').pts.length, N: ng.N(), n: ng.n(), radii: ng.parts('radius').length, central: ng.central() };
         ng.setN(5);
-        return { a, b, got, big, r: ng.r() };
+        return { a, b, got, big, back, r: ng.r() };
       });
+      assert.deepEqual(r.back, { n: 5, pts: 5 }, 'toN(8) then toN(5), built together, ends at 5');
       assert.equal(r.a.length, 12);
       r.a.forEach((p, i) => closePt(p, r.b[i], 1e-12, `outline vertex ${i}`));
       assert.equal(r.got.n, 12);
@@ -155,6 +160,10 @@ for (const vpName of ['laptop125', 'phone360']) {
       const m = await h.ev(() => { const ng = __t.ng; return { n: ng.n(), pts: ng.part('outline').pts.length, op: ng.parts('radius').map((x) => x.style.opacity), on: ng.parts('radius').filter((x) => x.scene).length }; });
       assert.equal(m.n, 9); assert.equal(m.pts, 9); assert.equal(m.on, 9);
       assert.ok(m.op.every((o) => o === 1), `radii opacity ${m.op}`);
+      // the same there-and-back sequence played (not finished) also ends where it started
+      await h.ev(() => { scene.play(E.Succession([__t.ng.toN(6, { runTime: 0.3 }), __t.ng.toN(9, { runTime: 0.3 })])); });
+      await settle(h, 1200);
+      assert.deepEqual(await h.ev(() => [__t.ng.n(), __t.ng.part('outline').pts.length]), [9, 9], 'played there and back lands back at 9');
       // slices pull out along their bisectors and come back; toR scales about the center
       const s = await h.ev(() => {
         const ng = CH14.ngon(scene, { n: 6, r: 2, c: [1, 0], slices: 'all', fill: CH14.COLORS.PERIWINKLE });
@@ -225,7 +234,9 @@ for (const vpName of ['laptop125', 'phone360']) {
         await h.page.mouse.move(x, y); await h.page.mouse.down();
         assert.ok(await h.ev(() => document.querySelector('[data-step="1"]').classList.contains('key-down')), 'the face drops on press');
         await h.page.mouse.up();
-        assert.ok(await h.ev(() => document.querySelector('[data-step="1"]').classList.contains('key-spring')), 'and springs back');
+        await h.page.waitForTimeout(200);
+        const after = await h.ev(() => { const f = document.querySelector('[data-step="1"]'); return [getComputedStyle(f).translate, f.classList.contains('key-down'), f.classList.contains('key-spring')]; });
+        assert.deepEqual(after, ['none', false, false], 'springs back up and settles well inside 200 ms');
       } else await h.tap('[data-step="1"]');
       await h.tap('[data-step="1"]');
       await settle(h, 200);
@@ -320,16 +331,28 @@ for (const vpName of ['laptop125', 'phone360']) {
         tu2.place([1, 1], 30 - 360, pts);
         out.placedArcs = tu2.mobs.filter((m) => m.parts).map((m) => Math.round(m.deg()));
         out.placedPts = tu2.trailPts().length;
+        // rebuilt the other way round: place() while off the stage, then show() brings the marks back
+        const tu3 = CH14.turtle(scene, { at: [0, 0], heading: 0 });
+        tu3.place([1, 1], 30 - 360, pts);
+        out.preShow = tu3.mobs.filter((m) => m.parts).length;
+        tu3.show().finish();
+        const m3 = tu3.mobs.filter((m) => m.parts);
+        out.shownArcs = m3.map((m) => Math.round(m.deg()));
+        out.shownOn = m3.filter((m) => m.scene && m.style.opacity === 1).length;
+        out.shownTrail = !!tu3.trail().scene;
         const g = CH14.turtle(scene, { gray: true });
         g.show().finish(); g.forward(5).finish();
         out.grayTrail = g.trailPts().length; out.grayOn = !!g.trail().scene;
         out.region = tu.region(0);
-        for (const t of [tu, tu2, g]) t.hide().finish();
+        for (const t of [tu, tu2, tu3, g]) t.hide().finish();
         return out;
       });
       closePt(fin.pos, [1, 1], 1e-9); close(((fin.h - 30) % 360 + 360) % 360 % 360, 0, 1e-9);
       assert.equal(fin.n, 6); close(fin.L, 5 * 4.5, 1e-9); assert.equal(fin.arcs, 5);
       assert.deepEqual(fin.placedArcs, [72, 72, 72, 72, 72]); assert.equal(fin.placedPts, 6);
+      assert.equal(fin.preShow, 0, 'off the stage, place() leaves the marks to show()');
+      assert.deepEqual(fin.shownArcs, [72, 72, 72, 72, 72], 'place then show: five marks, each 72°');
+      assert.equal(fin.shownOn, 5, 'all five on the stage and fully faded in'); assert.equal(fin.shownTrail, true);
       assert.equal(fin.grayTrail, 1); assert.equal(fin.grayOn, false);
       assert.ok(fin.region[0] < 1 && fin.region[2] > 1);
       assert.deepEqual(h.errors, []);
