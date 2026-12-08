@@ -13,7 +13,8 @@ const fly = (id, steps, need) => async (h) => {
   }
 };
 
-// drag the white dot at C (world points), checking the kind label, the comparisons and the lock after each drag
+// drag the white dot at C (world points), checking the kind label, the comparisons and the lock after each drag.
+// C snaps onto a right angle near one, so a step may end exactly on one (on the circle with diameter AB, or above A or B).
 const reshape = (steps) => async (h) => {
   for (const [from, to, kind, open] of steps) {
     await h.drag(from, to);
@@ -22,8 +23,8 @@ const reshape = (steps) => async (h) => {
     const now = t.match(/(acute|right|obtuse)triangle/)?.[1];
     if (now !== kind) h.problem(`reshape: the label should read ${kind} triangle, it reads ${now}`);
     if (!t.includes('∡CBD>∡A') || !t.includes('∡CBD>∡C')) h.problem(`reshape: a comparison broke: ${t}`);
-    if (open && (await h.locked())) h.problem('reshape: Continue still locked after two kinds');
-    if (!open && !(await h.locked())) h.problem('reshape: Continue opened after one kind');
+    if (open && (await h.locked())) h.problem('reshape: Continue still locked after all three kinds');
+    if (!open && !(await h.locked())) h.problem('reshape: Continue opened before all three kinds');
   }
 };
 
@@ -39,10 +40,11 @@ export default {
     sas: pick('sas', 'asa'),
     'whole-guess': pick('whole', 'trans'),
     'other-guess': pick('cn', 'an'),
-    // right: one drag from acute to an obtuse angle at A, then on past B; wrong: a drag that stays acute keeps Continue locked first
+    // right: down onto the circle on AB (a right angle at C), then inside it (obtuse at C); wrong: a drag that stays acute
+    // keeps Continue locked, then a right angle at C (still locked: two kinds), then on past B (obtuse at B)
     reshape: {
-      right: reshape([[[-0.6, 3.6], [-4.6, 2.4], 'obtuse', true], [[-4.6, 2.4], [3.2, 2], 'obtuse', true]]),
-      wrong: reshape([[[-0.6, 3.6], [0.2, 3.2], 'acute', false], [[0.2, 3.2], [-4.6, 2.4], 'obtuse', true]]),
+      right: reshape([[[-0.6, 3.6], [-0.6, 2.5], 'right', false], [[-0.6, 2.5], [-0.6, 1.6], 'obtuse', true]]),
+      wrong: reshape([[[-0.6, 3.6], [0.2, 3.2], 'acute', false], [[0.2, 3.2], [0.2, 2.4], 'right', false], [[0.2, 2.4], [3.2, 2], 'obtuse', true]]),
     },
     'true-false': {
       right: drags([['c1', 't'], ['c2', 'f'], ['c3', 'f'], ['c4', 't']]),

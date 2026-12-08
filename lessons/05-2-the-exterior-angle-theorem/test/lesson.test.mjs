@@ -213,41 +213,63 @@ test('flying the object: Continue stays locked until it has been in all three pl
   await ctx.close();
 });
 
-test('reshaping the triangle: the measures and the comparisons follow C live; Continue opens after two kinds', async () => {
+test('reshaping the triangle: the comparisons follow C live, C snaps onto a right angle, Continue opens after all three kinds', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'reshape'));
   assert.equal(await settle(page), 'exploring');
   assert.equal(await nextLocked(page), true);
+  // the measures are not on screen (their sum would give a later lesson away): read them from where the white dot at C is
   const read = async () => {
     const t = (await labelsText(page)).join('|');
-    const num = (k) => Number((t.match(new RegExp(`∡${k}=(\\d+)°`)) || [])[1]);
-    return { t, cbd: num('CBD'), a: num('A'), c: num('C'), kind: (t.match(/(acute|right|obtuse)triangle/) || [])[1] };
+    const v = await page.evaluate(() => {
+      const e = document.querySelector('[aria-label^="The white dot at C"]'), b = e.getBoundingClientRect(), r = window.scene.svg.getBoundingClientRect();
+      const C = window.scene.cam.toWorld([b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top]);
+      return { C, m: window.EXT.reshape(C) };
+    });
+    return { t, C: v.C, cbd: v.m.cbd, a: v.m.a, c: v.m.c, abc: v.m.abc, kind: (t.match(/(acute|right|obtuse)triangle/) || [])[1], seen: Number((t.match(/kindsseen:(\d)of3/) || [])[1]) };
   };
+  const screen = (p) => page.evaluate((w) => { const rc = window.scene.svg.getBoundingClientRect(), v = window.scene.cam.toScreen(w); return [v[0] + rc.left, v[1] + rc.top]; }, p);
+  // a jump: one pointer move, so the path cannot pass a right angle on the way
+  const jump = async (from, to) => { const a = await screen(from), b = await screen(to); await page.mouse.move(a[0], a[1]); await page.mouse.down(); await page.mouse.move(b[0], b[1]); await page.mouse.up(); await page.waitForTimeout(300); };
   let r = await read();
-  assert.deepEqual([r.cbd, r.a, r.c, r.kind], [126, 56, 70, 'acute'], r.t);
+  assert.deepEqual([Math.round(r.cbd), Math.round(r.a), Math.round(r.c), r.kind], [126, 56, 70, 'acute'], r.t);
   assert.ok(r.t.includes('∡CBD>∡A') && r.t.includes('∡CBD>∡C'), r.t);
-  // mid-drag: the button is still held, and the readouts have already moved with C
-  const [a, b] = await page.evaluate(([p, q]) => {
-    const rc = window.scene.svg.getBoundingClientRect(), s = (w) => { const v = window.scene.cam.toScreen(w); return [v[0] + rc.left, v[1] + rc.top]; };
-    return [s(p), s(q)];
-  }, [[-0.6, 3.6], [-2.6, 3.0]]);
+  assert.ok(!/∡(CBD|A|C)=\d/.test(r.t), `no measure is shown: ${r.t}`);
+  assert.equal(r.seen, 1, r.t);
+  // mid-drag: the button is still held, and the comparisons have already moved with C
+  const [a, b] = [await screen([-0.6, 3.6]), await screen([-2.6, 3.0])];
   await page.mouse.move(a[0], a[1]); await page.mouse.down();
   for (let i = 1; i <= 6; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6);
   await page.waitForTimeout(200);
   r = await read();
   assert.ok(Math.abs(r.a - 82) <= 1 && Math.abs(r.cbd - 147) <= 1 && r.kind === 'acute', r.t);
-  assert.equal(await nextLocked(page), true, 'one kind is not enough');
   await page.mouse.up();
-  // on to an obtuse angle at A: two kinds seen, and ∡CBD still beats both
-  await dragWorld(page, [-2.6, 3.0], [-4.6, 2.4]);
+  // straight on to an obtuse angle at A: two kinds seen, Continue still locked, and ∡CBD still beats both
+  await jump([-2.6, 3.0], [-4.6, 2.4]);
   r = await read();
   assert.equal(r.kind, 'obtuse', r.t);
   assert.ok(r.a > 90 && r.cbd > r.a && r.cbd > r.c, r.t);
   assert.ok(r.t.includes('∡CBD>∡A') && r.t.includes('∡CBD>∡C'), r.t);
+  assert.equal(r.seen, 2, r.t);
+  assert.equal(await nextLocked(page), true, 'two kinds are not enough');
+  // a few pixels off the upright line through A: C snaps onto it, a right angle at A, exactly 90°
+  const off = await page.evaluate(() => 5 * window.scene.uiScale / window.scene.cam.s);
+  await jump([-4.6, 2.4], [-3 - off, 2.4]);
+  r = await read();
+  assert.ok(Math.abs(r.C[0] + 3) < 0.02, `C snapped onto x = -3: ${r.C}`);
+  assert.equal(r.kind, 'right', r.t);
+  assert.ok(Math.abs(r.a - 90) < 0.5, r.t);
+  assert.equal(r.seen, 3, r.t);
   assert.equal(await nextLocked(page), false);
   assert.match(await capS(page), /Itneverbreaks/);
+  // near the circle on AB: a right angle at C, held while the pointer stays near it
+  const q = [-0.5 + 2.5 * Math.cos(1.2) + off * 0.8 * Math.cos(1.2), 2.5 * Math.sin(1.2) + off * 0.8 * Math.sin(1.2)];
+  await jump(r.C, q);
+  r = await read();
+  assert.equal(r.kind, 'right', r.t);
+  assert.ok(Math.abs(r.c - 90) < 0.5, r.t);
   // past B: ∠CBD is acute now, and still the greater
-  await dragWorld(page, [-4.6, 2.4], [3.2, 2]);
+  await jump(r.C, [3.2, 2]);
   r = await read();
   assert.ok(r.cbd < 90 && r.cbd > r.a && r.cbd > r.c && r.kind === 'obtuse', r.t);
   assert.deepEqual(errors, []);
@@ -265,7 +287,7 @@ test('the proof: SAS, then whole greater than its part, and a seven-step table',
   assert.match(await capS(o.page), /ASAneedstwopairsofequalangles/);
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'whole-guess', (p) => p.locator('[data-opt="whole"]').click());
-  assert.match(await capS(o.page), /Thewholeisgreaterthanitspart/);
+  assert.match(await capS(o.page), /thewhole,∡CBD,isgreaterthanitspart,∡CBP/);
   await goTo(o.page, await idx(o.page, 'proof-table')); await settle(o.page);
   assert.equal(await o.page.evaluate(() => new Set([...document.querySelectorAll('[data-row]')].map((e) => e.dataset.row)).size), 7);
   const t = await o.page.evaluate(() => document.body.innerText);
@@ -298,7 +320,7 @@ test('your turn: the tempting ∡U = 76° gets its own explanation and a cross; 
   assert.ok((await labelsText(o.page)).some((s) => s.includes('∡U<104°')));
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'your-turn', (p) => p.locator('[data-opt="more"]').click());
-  assert.match(await capS(o.page), /Theotherwayround/);
+  assert.match(await capS(o.page), /Theotherwayaround/);
   await o.ctx.close();
 });
 
@@ -335,7 +357,7 @@ test('a takeaway beat states the theorem on screen, between the resolve and the 
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['makes a linear pair', 'six exterior angles', 'remote interior angles', 'The Exterior Angle Theorem: an exterior angle of a triangle is greater than either remote interior angle.', 'sets a limit (a bound), not a measure']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  for (const s of ['makes a linear pair', 'six exterior angles', 'remote interior angles', 'The Exterior Angle Theorem: each exterior angle of a triangle is larger than both of its remote interior angles.', 'sets a limit (a bound), not a measure']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

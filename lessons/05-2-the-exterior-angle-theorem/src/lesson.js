@@ -90,6 +90,7 @@
         x += m.w + plan.gap;
         const mob = m.it.tex ? new Label(m.it.tex, op) : Text(m.it.text, op);
         mob.key = m.it.key;
+        mob.rowW = m.w;
         out.push(mob);
       }
     });
@@ -177,7 +178,8 @@
   async function skyAgain(ctx, x, { c = false } = {}) {
     const sky = (S.sky = buildSky(ctx, x));
     camNow(ctx, skySpec(ctx));
-    S.read = skyRead(ctx, sky, c ? ['a1', 'a2', 'c'] : ['a1', 'a2']);
+    // with ∠C on screen only ∡2 and ∡C are read out, so the three measures never sit side by side
+    S.read = skyRead(ctx, sky, c ? ['a2', 'c'] : ['a1', 'a2']);
     sky.wA.style.opacity = WATCH_DIM; sky.wB.style.opacity = WATCH_DIM;
     await ctx.play(AnimGroup([
       LaggedStart(sky.stars.map((s) => FadeIn(s, { runTime: 0.4 })), { lagRatio: 0.03 }),
@@ -353,7 +355,7 @@
 
   // ================================================================== 9. exterior: the name
   beat('exterior', {
-    learn: 'So $\\angle 2$, or $\\angle CBD$, is called an *exterior* angle of the triangle. Exterior means outside, as interior means inside.',
+    learn: 'So $\\angle 2$, or $\\angle CBD$, is called an *exterior* angle of the triangle.',
     teach: '$\\angle 2$ is an exterior angle.',
     ask: 'What is an angle like ∠2 called, and why?',
     answer: 'An exterior angle of triangle ABC: it lies outside the triangle, between side BC and the extension of side AB.',
@@ -442,7 +444,7 @@
     const SAY = {
       n2: 'Two. Extend AB past B, or extend CB past B: each gives one. They are vertical angles, so they’re equal (Vertical Angle Theorem).',
       n1: 'There’s a second one: extend side CB past B, to E. $\\angle ABE$ forms a linear pair with $\\angle ABC$ too. The two are vertical angles: equal.',
-      n3: 'Only two: one for each side through B, extended past B. $\\angle DBE$, across from $\\angle ABC$, isn’t exterior: it’s vertical to $\\angle ABC$.',
+      n3: 'Only two: extend AB past B, or CB past B to E. $\\angle DBE$, across from $\\angle ABC$, isn’t exterior: it’s vertical to $\\angle ABC$.',
     };
     ctx.say(SAY[g], 'Two at each corner, and they are equal.');
     await ctx.play(w.reveal('n2'));
@@ -491,7 +493,7 @@
 
   // ================================================================== 14. remote
   beat('remote', {
-    learn: 'For $\\angle 2$ at B, the angles at the two far corners, $\\angle A$ (our ∠1) and $\\angle C$, are its *remote interior angles*. Remote means far away.',
+    learn: 'For $\\angle 2$ at B, the angles at the two far corners, $\\angle A$ (our $\\angle 1$) and $\\angle C$, are its *remote interior angles*. Remote means far away.',
     teach: '$\\angle A$ and $\\angle C$: remote interior angles.',
     ask: 'Name the remote interior angles for the exterior angle at B.',
     answer: '∠A and ∠C, the triangle’s angles at the other two corners.',
@@ -516,7 +518,7 @@
 
   // ================================================================== 15. fly-c: explore ∠C too
   beat('fly-c', {
-    learn: 'Does $\\angle 2$ beat $\\angle C$ too? Drag the white dot on the object far to the left of A, then far to the right of B. Watch all three measures.',
+    learn: 'Does $\\angle 2$ beat $\\angle C$ too? Drag the white dot on the object far to the left of A, then far to the right of B. Watch the two measures above.',
     teach: 'Drag the white dot far left, then far right.',
     ask: 'How does ∡2 compare with ∡C?',
     answer: '∡2 > ∡C in every position, as ∡2 > ∡1.',
@@ -534,12 +536,12 @@
   });
 
   // ================================================================== 16. theorem
-  const THM = 'The Exterior Angle Theorem: an exterior angle of a triangle is greater than either remote interior angle.';
+  const THM = 'The Exterior Angle Theorem: each exterior angle of a triangle is larger than both of its remote interior angles.';
   beat('theorem', {
     learn: 'This is the *Exterior Angle Theorem*. Trying places can’t cover every place, so it needs a proof, built from rules we already have.',
     teach: 'The Exterior Angle Theorem.',
     ask: 'State the Exterior Angle Theorem.',
-    answer: 'An exterior angle of a triangle is greater than either remote interior angle.',
+    answer: 'Each exterior angle of a triangle is larger than both of its remote interior angles.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -567,18 +569,24 @@
     const top = ctx.insets.top + 14 * ui;
     return { ins: { right: colW }, at: (k) => [x, top + (k + 0.5) * lh], align: 'left', width: colW - 12 * ui, size: 19 };
   }
+  // o.left: the row's left edge in px (a centered row of a phone then starts there instead)
   function note(ctx, k, tex, o = {}) {
     const f = S.nf, ui = ctx.uiScale;
     let size = o.size || f.size;
-    const w = W.measure(tex, { tex: true, size: size * ui }).w;
-    if (w > f.width) size = size * f.width / w;
-    const m = new Label(tex, { space: 'hud', at: f.at(k), align: f.align, size, color: o.color || K.text, z: 30 });
+    let w = W.measure(tex, { tex: true, size: size * ui }).w;
+    if (w > f.width) { size = size * f.width / w; w = f.width; }
+    const at = f.at(k), left = o.left != null ? o.left : null;
+    const m = new Label(tex, { space: 'hud', at: left != null ? [left, at[1]] : at, align: left != null ? 'left' : f.align, size, color: o.color || K.text, z: 30 });
+    m.noteW = w;
     S.notes[k] = m;
     return m;
   }
-  // rewrite note row k in place: the symbols that stay keep their places, the rest fade out or fly in (from `extra` rows)
+  // the left edge of a note row, in px
+  const noteLeft = (m) => (m.align === 'left' ? m.at[0] : m.at[0] - m.noteW / 2);
+  // rewrite note row k in place: the symbols that stay keep their places, the rest fade out or fly in (from `extra` rows).
+  // A centered row (a phone) keeps its old left edge, so the part that stays does not slide when the row gets shorter.
   async function rewrite(ctx, k, tex, o = {}) {
-    const from = S.notes[k], to = note(ctx, k, tex);
+    const from = S.notes[k], to = note(ctx, k, tex, S.nf.align === 'center' ? { left: noteLeft(from) } : {});
     await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
     return to;
   }
@@ -588,7 +596,7 @@
 
   // ================================================================== 17. proof-figure
   beat('proof-figure', {
-    learn: 'Take any triangle ABC, with AB extended past B to D. Is $\\angle CBD$ bigger than $\\angle C$? Measuring one triangle can’t prove it for all.',
+    learn: 'Take any triangle ABC, with AB extended past B to D. Is $\\angle CBD$ bigger than $\\angle C$, whatever the triangle?',
     teach: 'Prove: $\\measuredangle CBD > \\measuredangle C$.',
     ask: 'What do we set out to prove, and why not just measure?',
     answer: 'That the exterior angle ∠CBD is greater than the remote interior angle ∠C. A measurement shows it for this one triangle only; the theorem is about every triangle.',
@@ -642,12 +650,12 @@
   });
 
   // ================================================================== which-move: what carries an angle elsewhere without changing its size?
-  const MOVE_ITEMS = [{ id: 'slide', text: 'Slide it across' }, { id: 'fold', text: 'Fold it over' }, { id: 'spin', text: 'Spin it half a turn' }];
+  const MOVE_ITEMS = [{ id: 'slide', text: 'Slide it across' }, { id: 'fold', text: 'Fold it over' }, { id: 'spin', text: 'Spin the triangle half a turn' }];
   beat('which-move', {
-    learn: 'What could carry $\\angle C$ over to B without changing its size, and land it inside $\\angle CBD$? Tap one of the three moves below.',
+    learn: '$\\angle C$ opens down; $\\angle CBD$ opens up. Which move carries $\\angle C$ to B unchanged, opening into $\\angle CBD$? Tap one of the three moves below.',
     teach: 'Tap one of the three moves below.',
     ask: 'Which move carries ∠C to B, keeping its size, and lands it inside ∠CBD?',
-    answer: 'A half turn: spinning the triangle half around a point keeps every length and angle. A slide or a fold keeps the sizes too, but lands the copy outside ∠CBD.',
+    answer: 'A half turn: spinning the triangle half a turn about a point keeps every length and angle. A slide or a fold keeps the sizes too, but lands the copy outside ∠CBD.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, MOVE_ITEMS));
@@ -656,11 +664,13 @@
     const g = await ctx.ask(w, { default: 'spin' });
     const SAY = {
       spin: 'Yes, a half turn. A spun triangle keeps every length and every angle, and the spin turns $\\angle C$ around to open into $\\angle CBD$.',
-      slide: 'A slide keeps the size, but $\\angle C$ opens downward, so a copy slid to B opens below line AD, outside $\\angle CBD$. A half turn works.',
+      slide: 'A slide keeps the size and the direction, so a copy slid to B still opens downward, below line AD, outside $\\angle CBD$. A half turn works.',
       fold: 'A fold keeps the size, but folding C onto B leaves the copy on A’s side of line CB, outside $\\angle CBD$. A half turn works.',
     };
     ctx.say(SAY[g], 'A half turn keeps every size.');
     await ctx.play(w.reveal('spin'));
+    // the two angles the move must bring together pulse once more
+    await ctx.play(AnimGroup([S.pf.c.flash(), S.pf.cbd.flash()]));
   });
 
   // ================================================================== half-turn: spin about the middle of CB, so C lands on B
@@ -679,7 +689,7 @@
   // after the spin the copy stays, faint, so its corners show where the construction must put its points
   const COPY_DIM = 0.3;
   beat('half-turn', {
-    learn: 'Spin around which point? The one halfway between C and B: then C lands exactly on B, and the copy of $\\angle C$ lands inside $\\angle CBD$.',
+    learn: 'Spin about which point? A half turn sends a point through the center and as far again, so: the point halfway from C to B.',
     teach: 'A half turn about the middle of CB.',
     ask: 'Around which point must the triangle spin, and why there?',
     answer: 'The point halfway between C and B: a half turn about it sends C exactly onto B, so the copy of ∠C lands at B, inside ∠CBD.',
@@ -716,7 +726,7 @@
 
   // ================================================================== 19. double
   beat('double', {
-    learn: 'And A? The spin carries it through M and as far again. So draw a line from A through M on to P, with MP = AM (Ruler Postulate).',
+    learn: 'Same for A: the spin carries it through M and as far again. So draw a line from A through M on to P, with MP = AM (Ruler Postulate).',
     teach: 'P on line AM, past M, with MP = AM.',
     ask: 'How is P placed, and why there?',
     answer: 'On line AM, past M, with MP = AM: that is where the half turn about M sends A. The Ruler Postulate gives a point at any distance along a line.',
@@ -764,7 +774,7 @@
   // ================================================================== 22. sas
   const SAS_ITEMS = [{ id: 'sas', text: 'SAS' }, { id: 'asa', text: 'ASA' }, { id: 'sss', text: 'SSS' }];
   beat('sas', {
-    learn: 'We know CM = MB, AM = MP and $\\measuredangle AMC = \\measuredangle PMB$. Which rule proves $\\triangle ACM \\cong \\triangle PBM$? Tap SAS, ASA or SSS below.',
+    learn: 'CM = MB, AM = MP and $\\measuredangle AMC = \\measuredangle PMB$. Which rule proves ${\\triangle ACM \\cong \\triangle PBM}$? Tap SAS, ASA or SSS below.',
     teach: 'Tap SAS, ASA or SSS below.',
     ask: 'Why is △ACM ≅ △PBM?',
     answer: 'SAS: CM = MB, ∡AMC = ∡PMB, AM = PM, and the equal angles are the ones between the equal sides.',
@@ -778,7 +788,7 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sas' });
     const SAY = {
-      sas: 'Yes, SAS: CM = MB and AM = MP, with the equal angles at M between them. So $\\triangle ACM \\cong \\triangle PBM$.',
+      sas: 'Yes, SAS: CM = MB and AM = MP, with the equal angles at M between them. So ${\\triangle ACM \\cong \\triangle PBM}$.',
       asa: 'ASA needs two pairs of equal angles. We have two pairs of equal sides and the angle between them, at M: that’s SAS.',
       sss: 'We don’t know AC = PB yet. Two pairs of sides and the angles between them are equal: SAS.',
     };
@@ -790,7 +800,7 @@
 
   // ================================================================== 24. matching
   beat('matching', {
-    learn: 'So $\\measuredangle CBP = \\measuredangle C$ for certain: corresponding parts of congruent triangles are equal. The copy of $\\angle C$ really sits inside $\\angle CBD$.',
+    learn: 'So $\\measuredangle CBP = \\measuredangle C$ for certain (corresponding parts of congruent triangles). The angle inside $\\angle CBD$ really is a copy of $\\angle C$.',
     teach: '$\\measuredangle CBP = \\measuredangle C$.',
     ask: 'Why is ∡C = ∡CBP?',
     answer: 'They are corresponding parts of the congruent triangles ACM and PBM. So the copy the spin promised is proved, not just seen.',
@@ -825,7 +835,7 @@
   // ================================================================== 26. whole-guess
   const WHOLE_ITEMS = [{ id: 'whole', text: 'Whole greater than its part' }, { id: 'trans', text: 'Transitive' }, { id: 'three', text: 'Three possibilities' }];
   beat('whole-guess', {
-    learn: 'Which property now gives $\\measuredangle CBD > \\measuredangle CBP$? Tap one of the three properties of inequality below.',
+    learn: 'Back to the plan: which property gives $\\measuredangle CBD > \\measuredangle CBP$? Tap one of the three properties below.',
     teach: 'Tap one of the three properties below.',
     ask: 'Why is ∡CBD > ∡CBP?',
     answer: '∡CBD = ∡CBP + ∡PBD and ∡PBD > 0: the whole is greater than its part.',
@@ -836,20 +846,20 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'whole' });
     const SAY = {
-      whole: 'Yes: $\\measuredangle CBD = \\measuredangle CBP + \\measuredangle PBD$, and $\\measuredangle PBD > 0$. The whole is greater than its part: $\\measuredangle CBD > \\measuredangle CBP$.',
-      trans: 'There’s no chain of > here yet. $\\measuredangle CBD = \\measuredangle CBP + \\measuredangle PBD$ and $\\measuredangle PBD > 0$: the whole is greater than its part.',
-      three: 'That only says one of three things is true. Here $\\measuredangle CBD = \\measuredangle CBP + \\measuredangle PBD$, with $\\measuredangle PBD > 0$: whole greater than its part.',
+      whole: 'Yes: $\\measuredangle PBD > 0$, so the whole, $\\measuredangle CBD$, is greater than its part, $\\measuredangle CBP$.',
+      trans: 'There’s no chain of > here yet. Since $\\measuredangle PBD > 0$, the whole, $\\measuredangle CBD$, is greater than its part, $\\measuredangle CBP$.',
+      three: 'That only says one of three things is true. Since $\\measuredangle PBD > 0$, the whole, $\\measuredangle CBD$, is greater than its part, $\\measuredangle CBP$.',
     };
     ctx.say(SAY[g], 'Whole greater than its part.');
     await ctx.play(w.reveal('whole'));
     await ctx.play(S.pf.pbd.flash());
     // the split line drops its part: "= ∡CBP + ∡PBD" becomes "> ∡CBP", while ∡CBD and ∡CBP stay where they are
-    await rewrite(ctx, 3, `${pk(mA('CBD'))} > ${tl(mA('CBP'))}`);
+    await rewrite(ctx, 3, `${pk(mA('CBD'))} > ${tl(mA('CBP'))}`, { key: [[mA('CBP'), mA('CBP')]] });
   });
 
   // ================================================================== 27. proved
   beat('proved', {
-    learn: 'Now $\\measuredangle CBD > \\measuredangle CBP$, and $\\measuredangle CBP = \\measuredangle C$. Substitution puts $\\measuredangle C$ in its place: $\\measuredangle CBD > \\measuredangle C$.',
+    learn: 'Substitution: $\\measuredangle C$ equals $\\measuredangle CBP$, so it may take its place. The last line now reads exactly like the goal.',
     teach: 'Substitution: $\\measuredangle CBD > \\measuredangle C$.',
     ask: 'How does the proof finish?',
     answer: '∡CBD > ∡CBP and ∡CBP = ∡C, so by substitution ∡CBD > ∡C.',
@@ -903,7 +913,7 @@
 
   // ================================================================== 29. confess
   beat('confess', {
-    learn: 'I have to confess: we proved only half. The theorem says *either* remote interior angle, and we never compared $\\angle CBD$ with $\\angle A$.',
+    learn: 'I have to confess: we proved only half. The theorem says *both* remote interior angles, and we never compared $\\angle CBD$ with $\\angle A$.',
     teach: 'Only half proved: $\\angle A$ is left.',
     ask: 'What did the proof leave out?',
     answer: 'The other remote interior angle: that ∡CBD > ∡A.',
@@ -920,7 +930,7 @@
 
   // ================================================================== 30. other-half: the same trick about N
   beat('other-half', {
-    learn: 'Now the same trick for $\\angle A$: spin the triangle half around N, the midpoint of AB. A lands on B, and the copy of $\\angle A$ with it.',
+    learn: 'Same trick for $\\angle A$: give the triangle a half turn about N, the midpoint of AB. A lands on B, carrying a copy of $\\angle A$.',
     teach: 'Same trick: a half turn about N.',
     ask: 'How do we copy ∠A to B?',
     answer: 'With a half turn about N, the midpoint of AB (Midpoint Postulate): it sends A exactly onto B, so the copy of ∠A lands at B.',
@@ -948,7 +958,7 @@
     learn: 'C lands at a new point; call it Q. Which line builds Q, the way the line through M built P? Tap one of the three lines below.',
     teach: 'Tap one of the three lines below.',
     ask: 'Which line builds Q?',
-    answer: 'From C through N, on past N the same distance again: NQ = CN (Ruler Postulate), just as MP = AM. Then join B to Q.',
+    answer: 'From C through N, on past N the same distance again: NQ = CN (Ruler Postulate), just as MP = AM. Join B to Q: △ANC ≅ △BNQ by SAS (AN = NB, the vertical angles at N, CN = NQ).',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, pf = S.pf;
@@ -960,11 +970,11 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'cn' });
     const SAY = {
-      cn: 'Yes: the spin sends C through N and the same distance past it, as it sent A through M to P. So NQ = CN. Then join B to Q.',
-      an: 'A and N both lie on AB, so that line never leaves AB. The spin sends C through N and the same distance past it: NQ = CN.',
-      cb: 'That line runs along CB and misses N, the center of the spin. The spin sends C through N and the same distance past it: NQ = CN.',
+      cn: 'Yes: C goes through N and as far again. Then join B to Q. SAS again: AN = NB, the vertical angles at N, CN = NQ, so ${\\triangle ANC \\cong \\triangle BNQ}$.',
+      an: 'A and N both lie on AB, so that line never leaves it. C goes through N and as far again: NQ = CN. SAS again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
+      cb: 'That line misses N, the center of the spin. C goes through N and as far again: NQ = CN. SAS again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
     };
-    ctx.say(SAY[g], 'Q: from C through N, with NQ = CN.');
+    ctx.say(SAY[g], '${\\triangle ANC \\cong \\triangle BNQ}$ by SAS.');
     await ctx.play(w.reveal('cn'));
     pf.Q = t.point('Q', PF.Q, { nameDeg: -90 });
     pf.CQ = t.seg('C', 'Q', { color: K.text, width: 2 });
@@ -973,14 +983,21 @@
     await ctx.play(pf.CQ.show({ runTime: 1.2 }));
     await ctx.play(AnimGroup([pf.Q.show(), FadeOut(live(pf.copy2.body), { runTime: 0.6 }), ...pf.u2.map((k) => k.show())]));
     await ctx.play(pf.BQ.show({ runTime: 0.8 }));
+    // the vertical angles at N, marked as those at M were: double white arcs
+    const r = arcR(ctx, 0) - 6;
+    pf.vn = [t.markAt('N', 'A', 'C', { color: K.text, rpx: r, width: 2, fill: 0.1 }), t.markAt('N', 'B', 'Q', { color: K.text, rpx: r, width: 2, fill: 0.1 }),
+      t.markAt('N', 'A', 'C', { color: K.text, rpx: r + 5, width: 2 }), t.markAt('N', 'B', 'Q', { color: K.text, rpx: r + 5, width: 2 })];
+    await ctx.play(LaggedStart(pf.vn.map((a) => a.show()), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([...pf.u1.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 })), ...pf.vn.map((a) => a.flash()), ...pf.u2.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 }))]));
+    await ctx.play(AnimGroup([triFlash([PF.A, PF.N, PF.C]), triFlash([PF.B, PF.N, PF.Q])]));
   });
 
   // ================================================================== 31. other-copy: the copy of ∠A lands inside ∠ABE
   beat('other-copy', {
-    learn: 'SAS again makes $\\measuredangle ABQ = \\measuredangle A$. Extend CB past B to E: the copy sits inside $\\angle ABE$, so $\\measuredangle ABE > \\measuredangle A$.',
+    learn: 'This copy lands below AB, outside $\\angle CBD$. So extend CB past B to E: the copy sits inside $\\angle ABE$, the other exterior angle at B.',
     teach: 'The copy of $\\angle A$ lands inside $\\angle ABE$.',
     ask: 'Where does the copy of ∠A land, and what follows?',
-    answer: 'At B, as ∠ABQ, below AB and inside ∠ABE (CB extended past B to E). △ANC ≅ △BNQ by SAS, so ∡ABQ = ∡A; ∡ABE > ∡ABQ (whole greater than its part), so ∡ABE > ∡A.',
+    answer: 'At B, as ∠ABQ, below AB: outside ∠CBD, but inside ∠ABE (CB extended past B to E). ∡ABQ = ∡A (corresponding parts); ∡ABE > ∡ABQ (whole greater than its part); so ∡ABE > ∡A.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, pf = S.pf;
@@ -1005,7 +1022,7 @@
 
   // ================================================================== 32. vertical-swap
   beat('vertical-swap', {
-    learn: 'And $\\measuredangle ABE = \\measuredangle CBD$: they are vertical angles. Substitution again gives $\\measuredangle CBD > \\measuredangle A$. Both halves are proved.',
+    learn: 'Recall: the two exterior angles at B, $\\angle ABE$ and $\\angle CBD$, are vertical angles, so equal. Substitution: $\\measuredangle CBD > \\measuredangle A$ too.',
     teach: 'Vertical angles: $\\measuredangle CBD > \\measuredangle A$ too.',
     ask: 'Why does ∡ABE > ∡A give ∡CBD > ∡A?',
     answer: '∠ABE and ∠CBD are vertical angles, so ∡ABE = ∡CBD; substitution turns ∡ABE > ∡A into ∡CBD > ∡A.',
@@ -1018,23 +1035,42 @@
     await ctx.play(Write(eq, { runTime: 0.9 }));
     // substitution: ABE fades out of "∡ABE > ∡A", and CBD flies up from "∡ABE = ∡CBD" into its place
     await rewrite(ctx, 1, `${pk(mA('CBD'))} > ${gd(mA('A'))}`, { extra: [eq], key: [['ABE', null], [null, 'CBD']] });
-    await ctx.play(AnimGroup([pf.cbd.flash(), pf.a.flash(), pf.c.flash()]));
+    // the result pulses last, so the beat ends on it
+    await ctx.play(AnimGroup([Indicate(S.notes[1], { scale: 1.1, runTime: 0.9 }), pf.cbd.flash(), pf.a.flash()]));
   });
 
   // ================================================================== one triangle of any kind, reshaped by dragging C
-  // A and B stay put; C follows the drag (S.rs.st.c). The figure, the arcs, the readouts and the kind label all read C every
-  // frame, so a drag updates them live; the beat that builds it (any-kind) resets S.rs, so a replay rebuilds the same picture.
+  // A and B stay put; C follows the drag (S.rs.st.c). The figure, the arcs, the comparisons and the kind label all read C
+  // every frame, so a drag updates them live; the beat that builds it (any-kind) resets S.rs, so a replay rebuilds the same
+  // picture. The three measures are never shown side by side, so their sum stays for a later lesson to find.
   const RS = X.RESHAPE;
-  const rsSpec = (ins) => ({ x0: -6.1, x1: 5.6, y0: 0, y1: RS.box[3], topPx: 42, botPx: 62, ins, maxS: 70 });
+  // a phone, whose stage is narrow, gets a shorter extension BD, a narrower and taller box for C and a narrower x range, so
+  // the triangle is drawn larger and C still has room to move (left of A and right of B for the obtuse shapes)
+  const rsBox = (ctx) => (ctx.narrow ? [-4.6, RS.box[1], 3.4, 5.6] : RS.box);
+  const rsD = (ctx) => (ctx.narrow ? [4.2, 0] : RS.D);
+  const rsSpec = (ctx, ins) => Object.assign(ctx.narrow ? { x0: -4.9, x1: 4.5 } : { x0: -6.1, x1: 5.6 }, { y0: 0, y1: rsBox(ctx)[3], topPx: 42, botPx: 62, ins: merge(ins, counterIns(ctx)), maxS: 70 });
   const KIND_TEX = { acute: '\\text{acute triangle}', right: '\\text{right triangle}', obtuse: '\\text{obtuse triangle}' };
-  // the readouts: the three measures, then the two comparisons, whose sign is read from the measures (whole degrees)
+  // C snaps onto a right angle when it comes within RS_SNAP px of one: the circle on diameter AB (a right angle at C), or
+  // the upright lines through A and B (a right angle at A or at B). Held there, the triangle reads exactly 90°.
+  const RS_SNAP = 8;
+  function snapRight(ctx, q, box) {
+    const tol = RS_SNAP * ctx.uiScale / ctx.scene.cam.s;
+    const A = RS.A, B = RS.B, O = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], r = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2;
+    const d = Math.hypot(q[0] - O[0], q[1] - O[1]);
+    const cands = [[A[0], q[1]], [B[0], q[1]]];
+    if (d > 1e-9) cands.push([O[0] + (q[0] - O[0]) * r / d, O[1] + (q[1] - O[1]) * r / d]);
+    let best = null, bd = tol;
+    for (const c of cands) {
+      const e = Math.hypot(c[0] - q[0], c[1] - q[1]);
+      const inside = c[0] >= box[0] && c[0] <= box[2] && c[1] >= box[1] && c[1] <= box[3];
+      if (inside && e <= bd) { best = c; bd = e; }
+    }
+    return best || q;
+  }
+  // the readouts: the two comparisons, whose sign is read from the measures (whole degrees)
   function rsReadouts(ctx, val) {
     const rel = (a, b) => (a > b ? '>' : a < b ? '<' : '=');
     const items = [[
-      { key: 'cbd', color: K.pink, live: () => `${mA('CBD')} = ${deg(val().cbd)}`, tex: `${mA('CBD')} = 188^{\\circ}` },
-      { key: 'a', color: K.gold, live: () => `${mA('A')} = ${deg(val().a)}`, tex: `${mA('A')} = 188^{\\circ}` },
-      { key: 'c', color: K.teal, live: () => `${mA('C')} = ${deg(val().c)}`, tex: `${mA('C')} = 188^{\\circ}` },
-    ], [
       { key: 'gtA', live: () => `${pk(mA('CBD'))} ${rel(Math.round(val().cbd), Math.round(val().a))} ${gd(mA('A'))}`, tex: `${pk(mA('CBD'))} > ${gd(mA('A'))}` },
       { key: 'gtC', live: () => `${pk(mA('CBD'))} ${rel(Math.round(val().cbd), Math.round(val().c))} ${tl(mA('C'))}`, tex: `${pk(mA('CBD'))} > ${tl(mA('C'))}` },
     ]];
@@ -1050,10 +1086,11 @@
     // the names are placed by hand (A down-left, B and D below, C above), clear of the extension and of the white dot at C
     const t = CH5.tri(ctx.scene, [{ id: 'A', p: RS.A, name: '' }, { id: 'B', p: RS.B, name: '' }, { id: 'C', p: Cf, name: '' }], { size: n ? 16 : 19 });
     const rs = { st, val, t };
-    rs.BD = t.extend('B', 'A', RS.D[0] - RS.B[0], { dash: null });
-    rs.names = [pname(ctx, RS.A, 'A', 225, 22), pname(ctx, RS.B, 'B', -90, 22), pname(ctx, RS.D, 'D', -90, 22), pname(ctx, Cf, 'C', 90, 28)];
-    rs.dots = [pdot(RS.A), pdot(RS.B), pdot(RS.D)];
-    rs.cbd = arc(ctx, RS.B, RS.D, Cf, K.pink, { rpx: n ? 26 : 38, fill: 0.14, width: 2.5 });
+    const D = rsD(ctx);
+    rs.BD = t.extend('B', 'A', D[0] - RS.B[0], { dash: null });
+    rs.names = [pname(ctx, RS.A, 'A', 225, 22), pname(ctx, RS.B, 'B', -90, 22), pname(ctx, D, 'D', -90, 22), pname(ctx, Cf, 'C', 90, 28)];
+    rs.dots = [pdot(RS.A), pdot(RS.B), pdot(D)];
+    rs.cbd = arc(ctx, RS.B, D, Cf, K.pink, { rpx: n ? 26 : 38, fill: 0.14, width: 2.5 });
     rs.a = t.mark('A', { color: K.gold, rpx: n ? 26 : 38, fill: 0.16, width: 2.5 });
     rs.c = t.mark('C', { color: K.teal, rpx: n ? 26 : 38, fill: 0.16, width: 2.5 });
     rs.kind = new Label(KIND_TEX[val().kind], { at: [(RS.A[0] + RS.B[0]) / 2, 0], dy: (n ? 46 : 48) * ctx.uiScale, size: n ? 15 : 17, color: K.text, z: 25 });
@@ -1073,7 +1110,7 @@
     await wipe(ctx);
     ctx.say();
     const rs = (S.rs = buildReshape(ctx));
-    camNow(ctx, rsSpec(rs.ins));
+    camNow(ctx, rsSpec(ctx, rs.ins));
     await ctx.play(rs.t.show());
     await ctx.play(AnimGroup([rs.BD.show(), ...rs.dots.map((d) => FadeIn(d, { runTime: 0.4 })), LaggedStart(rs.names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
     await ctx.play(LaggedStart([rs.cbd.show(), rs.a.show(), rs.c.show()], { lagRatio: 0.4 }));
@@ -1085,20 +1122,28 @@
   // ================================================================== reshape: drag C, try to break the theorem
   beat('reshape', {
     learn: 'Try to break the theorem: drag the white dot at C to reshape the triangle, through all three kinds. Watch the two comparisons at the top.',
-    teach: 'Drag the white dot at C: try to break it.',
+    teach: 'Drag the white dot at C: all three kinds.',
     ask: 'Can you place C so that ∠CBD is not greater than ∠A or ∠C?',
     answer: 'No: acute, right or obtuse, ∡CBD stays greater than both ∡A and ∡C, as the proof says it must.',
   }, async (ctx) => {
     ctx.say();
-    const rs = S.rs, st = rs.st;
-    const w = (S.drag = W.dragPoint(ctx.scene, st.c.slice(), { bounds: RS.box, label: 'The white dot at C: drag it to reshape the triangle' }));
-    if (!ctx.rebuilding) await ctx.play(Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
-    const seen = new Set();
+    const rs = S.rs, st = rs.st, box = rsBox(ctx);
+    // the kind it starts as counts as seen; Continue opens once all three kinds have been
+    const seen = new Set([rs.val().kind]);
+    const count = () => `kinds seen: ${seen.size} of 3`;
+    S.counter = T(count(), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    const w = (S.drag = W.dragPoint(ctx.scene, st.c.slice(), { bounds: box, label: 'The white dot at C: drag it to reshape the triangle' }));
+    if (!ctx.rebuilding) await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    else ctx.scene.add(S.counter);
     let told = false;
     w.on((v) => {
+      // near a right angle, C snaps onto it (the handle follows; the next move of the pointer lets it go again)
+      const q = snapRight(ctx, v, box);
+      if (Math.hypot(q[0] - v[0], q[1] - v[1]) > 1e-9) { w.setDraft(q); return; }
       st.c = v.slice();
       seen.add(rs.val().kind);
-      if (!told && seen.size >= 2) {
+      S.counter.setContent(count());
+      if (!told && seen.size >= 3) {
         told = true;
         say(ctx, 'It never breaks: acute, right or obtuse, $\\measuredangle CBD$ stays greater than both $\\measuredangle A$ and $\\measuredangle C$, as the proof said it must.', 'It never breaks, whatever the kind.');
       }
@@ -1106,7 +1151,7 @@
       ctx.poke();
     });
     if (ctx.rebuilding) { w.lock(); return; }
-    await ctx.explore({ done: () => seen.size >= 2, progress: () => seen.size });
+    await ctx.explore({ done: () => seen.size >= 3, progress: () => seen.size });
     w.lock();
     // one press does it all: leaving the explore moves straight on to the next beat
     await ctx.wait(0.01);
@@ -1223,8 +1268,9 @@
     { tex: '4x + 36 = 180', key: 'e2' },
     { tex: bl('x = 36'), key: 'e3' },
   ], [{ tex: `${gd(mA('U'))} < ${pk('104^{\\circ}')}`, key: 'u' }]];
-  // a line of the worked equation as it reads before a substitution, in the place and size of the line it becomes
-  const lineBefore = (to, tex) => new Label(tex, { space: 'hud', at: to.at.slice(), size: to.size, color: K.text, z: 30 });
+  // a line of the worked equation as it reads before a substitution, in the size of the line it becomes and starting at its
+  // left edge, so the symbols both lines share stay put
+  const lineBefore = (to, tex) => new Label(tex, { space: 'hud', at: [to.at[0] - to.rowW / 2, to.at[1]], align: 'left', size: to.size, color: K.text, z: 30 });
 
   // ================================================================== 37. jud
   beat('jud', {
@@ -1248,9 +1294,10 @@
     S.jj.jde = t.markAt('D', 'E', 'J', { color: K.pink, rpx: rr, fill: 0.14, label: '(3x-4)^{\\circ}', size: lsz, labelGap: lg });
     S.jj.jdu = t.markAt('D', 'J', 'U', { color: K.peri, rpx: rr, fill: 0.14, label: n ? '' : '(x+40)^{\\circ}', size: lsz, labelGap: lg });
     // a phone has no room for (x + 40)° on the arc's bisector, next to side DJ: it sits inside the triangle, above the arc and
-    // off the baseline, so it stays clear of the "?" that later marks ∠U
-    const JHD = 150, JGAP = 52;
-    S.jj.jduLab = n ? new Label('(x+40)^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP * ctx.uiScale, dy: -Math.sin(JHD * Math.PI / 180) * JGAP * ctx.uiScale, size: lsz, color: K.peri, z: 26 }) : null;
+    // off the baseline, so it stays clear of the "?" that later marks ∠U. Teaching mode enlarges text but not the figure, so
+    // its gap is in plain px (not times uiScale), or the label would reach side UJ.
+    const JHD = 150, JGAP = 56;
+    S.jj.jduLab = n ? new Label('(x+40)^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP, dy: -Math.sin(JHD * Math.PI / 180) * JGAP, size: lsz, color: K.peri, z: 26 }) : null;
     await ctx.play(t.show());
     await ctx.play(S.jj.DE.show());
     await ctx.play(S.jj.jde.show());
@@ -1282,7 +1329,7 @@
     // a linear pair adds to 180; then each angle's expression flies up from its arc into the place of the angle
     const e1 = rows.by('e1')[0], pair = lineBefore(e1, `${pk(mA('JDE'))} + ${pr(mA('JDU'))} = 180`);
     await ctx.play(Write(pair, { runTime: 0.9 }));
-    await ctx.play(TransformMatchingTex(pair, e1, { runTime: 1.4, extra: [S.jj.jde.parts.label, S.jj.jduLab || S.jj.jdu.parts.label], key: [['+', '+']] }));
+    await ctx.play(TransformMatchingTex(pair, e1, { runTime: 1.4, extra: [S.jj.jduLab || S.jj.jdu.parts.label, S.jj.jde.parts.label], key: [['+', '+']] }));
     await ctx.play(writeRows(rows.filter((m) => m.key === 'e2' || m.key === 'e3'), 0.7));
     S.jj.jde.set({ label: '104^{\\circ}' });
     if (S.jj.jduLab) S.jj.jduLab.setContent('76^{\\circ}'); else S.jj.jdu.set({ label: '76^{\\circ}' });
@@ -1312,7 +1359,7 @@
     const SAY = {
       less: 'Right. For $\\angle JDE$ the angle $\\angle U$ is a remote interior angle, so the theorem gives $\\measuredangle U < 104^\\circ$ and no more.',
       eq76: '76° belongs to $\\angle JDU$, the angle right beside $\\angle JDE$ at D. $\\angle U$ is at a far corner: the theorem only says $\\measuredangle U < 104^\\circ$.',
-      more: 'The other way round: the exterior angle is the greater one. $\\angle U$ is remote from $\\angle JDE$, so $\\measuredangle U < 104^\\circ$.',
+      more: 'The other way around: the exterior angle is the greater one. $\\angle U$ is remote from $\\angle JDE$, so $\\measuredangle U < 104^\\circ$.',
     };
     ctx.say(SAY[g], '$\\measuredangle U < 104^\\circ$.');
     await ctx.play(w.reveal('less'));
@@ -1358,8 +1405,8 @@
   // ================================================================== 41. resolve: the held guess
   const RESOLVE = {
     yes: 'You said $\\angle 2$ stays bigger, and it must: $\\angle 2$ is an exterior angle of $\\triangle ABC$, $\\angle 1$ a remote interior one. The theorem settles it.',
-    catch: '$\\angle 1$ never catches up: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one, so $\\measuredangle 2 > \\measuredangle 1$ wherever it flies.',
-    equal: 'They never become equal: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one, so $\\measuredangle 2 > \\measuredangle 1$ wherever it flies.',
+    catch: '$\\angle 1$ never catches up: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one: the theorem keeps $\\angle 2$ larger.',
+    equal: 'They never become equal: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one: the theorem keeps $\\angle 2$ larger.',
   };
   beat('resolve', {
     learn: RESOLVE.yes,
@@ -1390,14 +1437,14 @@
     DEF,
     'A triangle has six exterior angles: two at each corner, equal because they are vertical angles.',
     'For an exterior angle, the triangle’s angles at the other two corners are its remote interior angles.',
-    'The Exterior Angle Theorem: an exterior angle of a triangle is greater than either remote interior angle.',
+    THM,
     'It says “greater,” not how much greater: it sets a limit (a bound), not a measure.',
   ];
   beat('takeaway', {
     learn: 'Keep this: an exterior angle always beats its triangle’s two far angles. It sets a limit (a bound), not an exact size.',
     teach: 'What to keep from this lesson.',
     ask: 'State what this lesson proved, and what the theorem does not tell you.',
-    answer: 'An exterior angle of a triangle is greater than either remote interior angle. It does not give the remote angles’ exact sizes, only a bound.',
+    answer: 'Each exterior angle of a triangle is larger than both of its remote interior angles. It does not give the remote angles’ exact sizes, only a bound.',
   }, async (ctx) => {
     await wipe(ctx, 0.8);
     ctx.say();
