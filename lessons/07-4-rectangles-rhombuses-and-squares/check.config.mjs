@@ -4,17 +4,10 @@ const opt = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]
 const readText = (h) => h.screenText();
 // the readout rows, as numbers shown ({ AC: '7.0', ... })
 const rows = (h) => h.page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((r) => { const c = r.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [r.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop().replace(/∘/g, '°')]; })));
-const sort = (pairs) => async (h) => {
-  for (const [c, b] of pairs) { await h.dragSel(`[data-card="${c}"]`, `[data-bin="${b}"]`); await h.page.waitForTimeout(400); }
-};
 
 export default {
   figure: null, // the camera insets already keep each picture clear of the captions; the screenshots are checked by eye
   act: {
-    'hook-sort': {
-      right: sort([['quad', 'fits'], ['para', 'fits'], ['rhom', 'fits'], ['rect', 'fits'], ['trap', 'not']]),
-      wrong: sort([['quad', 'fits'], ['para', 'not'], ['rhom', 'fits'], ['rect', 'not'], ['trap', 'not']]),
-    },
     'rect-para-guess': opt('yes', 'some'),
     'rect-diag-guess': opt('eq', 'dep'),
     // move B, then D: Continue stays locked after one and opens after two; the diagonals stay equal

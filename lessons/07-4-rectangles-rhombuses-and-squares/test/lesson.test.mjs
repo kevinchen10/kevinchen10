@@ -84,11 +84,11 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 39;
-const IDS = ['quote', 'portrait', 'step-back', 'tile', 'recall-names', 'hook-sort', 'rect-recall', 'rect-para-guess', 'rect-para-arcs', 'rect-para', 'rect-inherits',
+const N = 37;
+const IDS = ['quote', 'portrait', 'step-back', 'tile', 'recall-names', 'rect-recall', 'rect-para-guess', 'rect-para-arcs', 'rect-para', 'rect-inherits',
   'rect-diag-guess', 'rect-diag-drag', 'rect-diag-need', 'rect-diag-tri', 'rect-diag-sas', 'rect-diag-thm', 'rect-diag-slant', 'rhombus', 'rhom-para-guess',
   'rhom-para', 'rhom-diag-guess', 'rhom-diag-drag', 'rhom-diag-need', 'rhom-diag-idea', 'rhom-diag-proof', 'rhom-diag-thm', 'square', 'family', 'square-guess',
-  'square-diag', 'kite-guess', 'kite-explore', 'your-turn', 'your-turn-why', 'resolve', 'resolve-picture', 'takeaway', 'teaser'];
+  'square-diag', 'kite-guess', 'kite-explore', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop().replace(/∘/g, '°')]; })));
@@ -97,15 +97,6 @@ const OPTS = { 'rect-para-guess': ['yes', 'no', 'some'], 'rect-diag-guess': ['ac
   'rhom-diag-guess': ['d45', 'd60', 'd90', 'dep'], 'kite-guess': ['yes', 'no'], 'your-turn': ['p37', 'p50', 'p68', 'cant'] };
 // tinted words in the caption and the direction, operators aside: at most three colored symbols in either
 const tinted = (page) => page.evaluate(() => ['#caption', '#direction'].map((s) => [...document.querySelectorAll(`${s} .tint`)].map((e) => e.textContent).filter((t) => !/^[=+−∥≅⊥,.:;]+$/.test(t))));
-// drop name cards into the bins, one by one
-async function sortCards(page, pairs) {
-  for (const [c, b] of pairs) {
-    await page.locator(`[data-card="${c}"]`).waitFor();
-    await page.locator(`[data-bin="${b}"]`).click({ position: { x: 8, y: 30 } });
-    await page.waitForTimeout(250);
-  }
-}
-
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
@@ -134,7 +125,7 @@ test('no visible text names the book, its author or an exercise; US spelling', a
     await goTo(page, i); await settle(page);
     const t = await page.evaluate(() => document.body.innerText);
     assert.doesNotMatch(t, re, `beat ${i}`);
-    assert.doesNotMatch(t, /colour|grey|centre|metre|labelled|Lincoln|Harmon/i, `beat ${i}`);
+    assert.doesNotMatch(t, /colour|grey|centre|metre|labelled|Harmon/i, `beat ${i}`);
   }
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -351,15 +342,16 @@ test('your turn: the tempting “can’t tell” gets its own explanation and a 
   await o.ctx.close();
 });
 
-test('the hook is held, then resolved: a sort with misplaced names is answered in blue, with a count', async () => {
-  const o = await open(LAPTOP, '?mode=learn');
-  await goTo(o.page, await idx(o.page, 'hook-sort')); await settle(o.page);
-  await sortCards(o.page, [['quad', 'fits'], ['para', 'not'], ['rhom', 'fits'], ['rect', 'not'], ['trap', 'not']]);
-  await finishGuess(o.page);
-  assert.match(await capS(o.page), /^Saved:we’llcheckyoursortattheend/);
-  await goTo(o.page, await idx(o.page, 'resolve')); await settle(o.page);
-  assert.match(await capS(o.page), /^Thebluenamesshowwhereyourmisplacedcardsbelong/);
-  assert.match(await bodyText(o.page), /3 of 5 right/);
+test('the hook is resolved with the picture’s own shapes: squares inside a rectangle; the stand-in names Lincoln’s portrait', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  const g = await o.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g['step-back'].learn, /Abraham Lincoln/);
+  assert.match(g['step-back'].learn, /Bell Laboratories/);
+  assert.ok(!IDS.includes('hook-sort') && !IDS.includes('resolve-picture'));
+  assert.equal(IDS.filter((id) => /^Your turn/.test((g[id] && g[id].learn) || '')).length, 1, 'one practice beat only');
+  await goTo(o.page, await idx(o.page, 'resolve'));
+  assert.equal(await settle(o.page), 'done', 'the resolve asks nothing');
+  assert.match(await capS(o.page), /^Backtotheportrait\.Itsbasicshapeisthesquare,andthepictureitselfhastheshapeofarectangle/);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
@@ -390,7 +382,7 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const i = IDS.indexOf('takeaway');
   assert.equal(IDS[i + 1], 'teaser');
-  assert.equal(IDS[i - 1], 'resolve-picture');
+  assert.equal(IDS[i - 1], 'resolve');
   assert.equal(i + 2, IDS.length);
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);

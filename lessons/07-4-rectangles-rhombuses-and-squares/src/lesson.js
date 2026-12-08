@@ -258,10 +258,10 @@
   });
 
   beat('step-back', {
-    learn: 'Step back, and it’s a face. Pictures like this were made at Bell Laboratories, to test how little detail a picture needs to be recognized.',
+    learn: 'Step back: it’s a face. Ours stands in for a famous block portrait of Abraham Lincoln, made at Bell Laboratories.',
     teach: 'From far away: a face.',
     ask: 'What does the picture show from far away, and why was it made?',
-    answer: 'A face. Pictures like it were made at Bell Laboratories, to find out how little detail a picture needs before people recognize it.',
+    answer: 'A face. Ours stands in for a famous block portrait of Abraham Lincoln, made at Bell Laboratories to find out how little detail a picture needs before people recognize it.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([cam(ctx, spec(FAR), { runTime: 2.6 }), tweenTo(S, { gap: 0 }, 2.6)]));
@@ -284,7 +284,7 @@
     await ctx.play(Create(S.frame, { runTime: 1.2 }));
   });
 
-  // ================================================================== the names, and the held sort
+  // ================================================================== the names
   const NAMES = [
     { kind: 'para', name: 'Parallelogram', need: 'both pairs of opposite sides parallel' },
     { kind: 'trap', name: 'Trapezoid', need: 'exactly one pair of opposite sides parallel' },
@@ -321,28 +321,6 @@
       return { mobs, nm, nd };
     });
     await ctx.play(LaggedStart(S.names.map((f) => AnimGroup([FIG.showMini(f.mobs), Write(f.nm, { runTime: 0.5 }), FadeIn(f.nd, { runTime: 0.8 })])), { lagRatio: 0.45 }));
-  });
-
-  const SORT_CARDS = [{ id: 'quad', text: 'Quadrilateral' }, { id: 'para', text: 'Parallelogram' }, { id: 'rhom', text: 'Rhombus' }, { id: 'rect', text: 'Rectangle' }, { id: 'trap', text: 'Trapezoid' }];
-  const SORT_BINS = [{ id: 'fits', text: 'Fits a square' }, { id: 'not', text: 'Doesn’t fit' }];
-  const SORT_KEY = { quad: 'fits', para: 'fits', rhom: 'fits', rect: 'fits', trap: 'not' };
-  const sorter = (ctx, counter) => W.sorter(ctx.scene, SORT_CARDS, SORT_BINS, { size: ctx.narrow ? 14 : 16, counter });
-  beat('hook-sort', {
-    learn: 'Which names fit one little square of the picture? Drag each name card into “Fits a square” or “Doesn’t fit.” We’ll check at the end.',
-    teach: 'Drag each name card to Fits or Doesn’t fit.',
-    ask: 'Which of the names quadrilateral, parallelogram, rhombus, rectangle and trapezoid fit a square?',
-    answer: 'Held until the end of the lesson: every name but trapezoid fits.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx);
-    const w = (S.sorter = sorter(ctx, false));
-    camNow(ctx, spec([-1.6, -1.6, 1.6, 1.6], { ins: { bottom: w.inset().bottom }, maxS: 60 }));
-    S.tile = tileMob(FIG.squarePts([0, 0], 2.6));
-    await ctx.play(AnimGroup([FadeIn(S.tile, { runTime: 0.6 }), w.show()]));
-    S.sort = await ctx.ask(w, { default: Object.assign({}, SORT_KEY) });
-    say(ctx, 'Saved: we’ll check your sort at the end. First, a closer look at rectangles and rhombuses, starting with the rectangle.', 'Your sort is saved for the end.');
-    // the little square's outline runs once around: the sort is held for it
-    await ctx.play(pathFlash(FIG.squarePts([0, 0], 2.6), K.text, true, 2.4));
   });
 
   // ================================================================== the rectangle
@@ -1043,65 +1021,26 @@
   });
 
   // ================================================================== back to the picture
-  const RES_BOX = WD.TILE.wide.box;
-  const RES_SAY = {
-    all: 'All five match: a square is a parallelogram, a rhombus and a rectangle at once. Not a trapezoid: it has two parallel pairs, not one.',
-    some: 'The blue names show where your misplaced cards belong. A square is all four other names at once; not a trapezoid: it has two parallel pairs.',
-  };
   beat('resolve', {
-    learn: RES_SAY.all,
-    teach: 'Every name fits but trapezoid.',
-    ask: 'Which names fit one little square of the picture?',
-    answer: 'Quadrilateral, parallelogram, rhombus and rectangle all fit: a square has four equal sides and four equal angles, so it is a rhombus and a rectangle, and so a parallelogram. Trapezoid does not: a trapezoid has exactly one pair of parallel sides, a square two.',
+    learn: 'Back to the portrait. Its basic shape is the square, and the picture itself has the shape of a rectangle: the two shapes of this lesson.',
+    teach: 'Squares inside a rectangle, again.',
+    ask: 'What two shapes is the portrait built from?',
+    answer: 'Its basic shape, every piece, is the square, and the whole picture is a rectangle: the two special parallelograms this lesson was about.',
   }, async (ctx) => {
     ctx.tint([['JS', null]]);
     await wipe(ctx);
-    const pick = S.sort || SORT_KEY;
-    const w = (S.sorter = sorter(ctx, true));
-    const right = Object.keys(SORT_KEY).every((k) => pick[k] === SORT_KEY[k]);
-    say(ctx, right ? RES_SAY.all : RES_SAY.some, 'Every name fits but trapezoid.');
-    S.gap = GAP;
-    camNow(ctx, spec(RES_BOX, { ins: { bottom: w.inset().bottom }, maxS: 60 }));
-    S.port = makePortrait();
-    const L = WD.TILE.wide;
-    S.tile = tileMob(FIG.squarePts(L.c, L.side));
-    await ctx.play(AnimGroup([FadeIn(S.port.flat(), { runTime: 0.6 }), FadeIn(S.tile, { runTime: 0.6 })]));
-    w.setDraft(pick);
-    w.lock();
-    await ctx.play(w.show());
-    await ctx.play(w.reveal(SORT_KEY));
-  });
-
-  beat('resolve-picture', {
-    learn: 'Each little square’s diagonals are equal, perpendicular and bisecting. The whole picture’s are equal but not perpendicular.',
-    teach: 'Each square has every property.',
-    ask: 'What do the theorems say about the diagonals of one little square, and of the whole picture?',
-    answer: 'A little square’s diagonals are equal, perpendicular and bisect each other. The whole picture is a rectangle, not a square: its diagonals are equal and bisect each other, but are not perpendicular.',
-  }, async (ctx) => {
     ctx.say();
-    const keep = new Set([...S.port.flat(), S.tile]);
-    await ctx.play(FadeOut(ctx.scene.mobs.filter((m) => !keep.has(m)), { runTime: 0.6 }));
-    await ctx.play(cam(ctx, spec(RES_BOX, { maxS: 60 }), { runTime: 0.8 }));
-    const L = WD.TILE.wide, q = FIG.squarePts(L.c, L.side), c = L.c, w = lw(ctx);
-    // the light square dims, so white marks on it can be seen
-    const dim = new PathMob(q, { closed: true, stroke: K.text, width: 2, z: 11, join: 'miter', style: { fill: '#000000', fillOpacity: 0.6 } });
-    await ctx.play(FadeIn(dim, { runTime: 0.5 }));
-    const P = (S.tq = CH7.poly(ctx.scene, ['A', 'B', 'C', 'D'].map((id, k) => ({ id, p: q[k], name: '' })), polyOpts(ctx, { z: 12 })));
-    P.point('E', c, { dot: false, name: '' });
-    const ac = P.seg('A', 'C', { color: K.violet, width: w, z: 12 }), db = P.seg('D', 'B', { color: K.text, width: w, z: 12 });
-    await ctx.play(LaggedStart([Create(ac.line, { runTime: 0.7 }), Create(db.line, { runTime: 0.7 })], { lagRatio: 0.5 }));
-    const ht = [P.ticks('AE', 1, { color: K.violet, at: 0.4 }), P.ticks('EC', 1, { color: K.violet, at: 0.6 }), P.ticks('DE', 1, { color: K.text, at: 0.4 }), P.ticks('EB', 1, { color: K.text, at: 0.6 })];
-    const sq = P.markAt('E', 'C', 'D', { color: K.text, rpx: ctx.narrow ? 10 : 13, width: 2, right: 'auto', label: '' });
-    await ctx.play(AnimGroup([...ht.map((t) => t.show()), sq.show()]));
-    // the whole picture: a rectangle; its diagonals are equal and bisect each other, but cross at a slant
-    const b = PORT_BOX;
-    const R = (S.fr = CH7.poly(ctx.scene, [['A', [b[0], b[1]]], ['B', [b[2], b[1]]], ['C', [b[2], b[3]]], ['D', [b[0], b[3]]]].map(([id, p]) => ({ id, p, name: '' })), polyOpts(ctx, { z: 12 })));
-    await ctx.play(R.show({ runTime: 0.6 }));
-    R.point('E', [0, 0], { dot: false, name: '' });
-    const rac = R.seg('A', 'C', { color: K.violet, width: w, z: 12 }), rdb = R.seg('D', 'B', { color: K.text, width: w, z: 12 });
-    await ctx.play(LaggedStart([Create(rac.line, { runTime: 0.8 }), Create(rdb.line, { runTime: 0.8 })], { lagRatio: 0.5 }));
-    const rt = [R.ticks('AE', 1, { color: K.violet, at: 0.4 }), R.ticks('EC', 1, { color: K.violet, at: 0.6 }), R.ticks('DE', 1, { color: K.text, at: 0.4 }), R.ticks('EB', 1, { color: K.text, at: 0.6 })];
-    await ctx.play(AnimGroup(rt.map((t) => t.show())));
+    S.gap = GAP;
+    const L = TL(ctx);
+    camNow(ctx, spec(L.box));
+    S.port = makePortrait();
+    await ctx.play(LaggedStart(S.port.map((row) => FadeIn(row, { runTime: 0.3 })), { lagRatio: 0.1 }));
+    S.tile = tileMob(cellPts([0, 0], PT.lift[0], PT.lift[1]), { width: 1.5 });
+    ctx.scene.add(S.tile);
+    await ctx.play(Transform(S.tile, { pts: FIG.squarePts(L.c, L.side) }, { runTime: 1.2 }));
+    await ctx.play(pathFlash(FIG.squarePts(L.c, L.side), K.text, true, 1.2));
+    S.frame = frameMob();
+    await ctx.play(Create(S.frame, { runTime: 1.2 }));
   });
 
   // ================================================================== takeaway and teaser
