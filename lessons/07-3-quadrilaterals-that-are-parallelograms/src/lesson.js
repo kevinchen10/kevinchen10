@@ -1034,60 +1034,6 @@
     await ctx.play(LaggedStart(S.five.map((f) => AnimGroup([FIG.showMini(f.mobs), Write(f.lab, { runTime: 0.6 })])), { lagRatio: 0.4 }));
   });
 
-  // ================================================================== true or false
-  const TF_CARDS = [
-    { id: 'c1', text: 'A quadrilateral is a parallelogram if its diagonals bisect each other.', tag: 'diagonals bisect' },
-    { id: 'c2', text: 'A quadrilateral is a parallelogram if at least one pair of opposite sides is parallel.', tag: 'one pair parallel' },
-    { id: 'c3', text: 'A quadrilateral is a parallelogram if it is equilateral.', tag: 'if equilateral' },
-    { id: 'c4', text: 'If a quadrilateral is a parallelogram, then it is equilateral.', tag: 'if a parallelogram' },
-  ];
-  const TF_KEY = { c1: 'true', c2: 'false', c3: 'true', c4: 'false' };
-  beat('tf-sort', {
-    learn: 'Drag each card onto True or False. *Equilateral* means all four sides are equal. Careful: which part follows “if” matters.',
-    teach: 'Drag each card onto True or False.',
-    ask: 'Which of the four statements are true?',
-    answer: 'True: “… a parallelogram if its diagonals bisect each other” (Diagonals Test) and “… a parallelogram if it is equilateral” (Opposite Sides Test). False: one parallel pair (a trapezoid has one), and “if a parallelogram, then equilateral” (most parallelograms have two side lengths).',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx);
-    const w = (S.sorter = W.sorter(ctx.scene, TF_CARDS, [{ id: 'true', text: 'True' }, { id: 'false', text: 'False' }], { size: ctx.narrow ? 14 : 16, counter: true }));
-    await ctx.play(w.show());
-    const d = await ctx.ask(w, { default: Object.assign({}, TF_KEY) });
-    const sc = w.score(TF_KEY);
-    say(ctx, sc.right === sc.total
-      ? 'All four match. Equal sides pass the Opposite Sides Test, but a parallelogram needn’t have equal sides: the “if” and “then” matter.'
-      : 'The blue outlines show the answers. Equilateral passes the Opposite Sides Test, but not the reverse; one parallel pair could be a trapezoid.',
-    'The blue outlines show the answers.');
-    void d;
-    await ctx.play(w.reveal(TF_KEY));
-    await ctx.wait(1.5); // time to read the outlines before Continue
-  });
-
-  const TFW = (ctx) => (ctx.narrow
-    ? { trap: [0.3, 3.2], abcd: [0.1, -3.0], box: [-4.4, -6.0, 4.6, 5.0], gapT: 1.9, gapA: 2.6 }
-    : { trap: [-4.8, 0], abcd: [4.6, -0.1], box: [-8.2, -3.0, 8.6, 2.4], gapT: 2.5, gapA: 2.5 });
-  beat('tf-why', {
-    learn: 'Why the two false cards fail: a trapezoid has a parallel pair but isn’t a parallelogram, and ▱ABCD has sides 5 and 3.7, not all equal.',
-    teach: 'Two counterexamples.',
-    ask: 'Why are “one pair of opposite sides parallel” and “if a parallelogram, then equilateral” false?',
-    answer: 'A trapezoid has a pair of parallel opposite sides but is not a parallelogram. ▱ABCD is a parallelogram with sides 5 and 3.7, so it is not equilateral.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx);
-    const L = TFW(ctx);
-    camNow(ctx, spec(L.box, { topPx: 20, botPx: 34, maxS: 60 }));
-    const sh = (o, m) => Object.fromEntries(Object.entries(m).map(([k, p]) => [k, [p[0] + o[0], p[1] + o[1]]]));
-    const tz = polyOf(ctx, sh(L.trap, WD.TRAP), { names: false });
-    const P = (S.P = polyOf(ctx, sh(L.abcd, WD.ABCD), { poly: { sides: { AB: { label: 'length', dp: 1, size: ctx.narrow ? 15 : 17 }, AD: { label: 'length', dp: 1, size: ctx.narrow ? 15 : 17 } } } }));
-    await ctx.play(LaggedStart([tz.show(), P.show()], { lagRatio: 0.5 }));
-    const tp = [tz.par('PQ', 1, { color: K.gold }), tz.par('SR', 1, { color: K.gold })];
-    const lab = (o, s, g = 2.0) => Text(s, { at: [o[0], o[1] - g], valign: 'top', dy: 8 * ctx.uiScale, size: ctx.narrow ? 14 : 16, color: K.muted, z: 20 });
-    S.tfLabs = [lab(L.trap, 'a trapezoid: not a parallelogram', L.gapT), lab(L.abcd, '▱ABCD: not equilateral', L.gapA)];
-    await ctx.play(AnimGroup([...tp.map((m) => m.show()), Write(S.tfLabs[0], { runTime: 0.6 })]));
-    const pm = PARS(P);
-    await ctx.play(AnimGroup([...pm.map((m) => m.show()), Write(S.tfLabs[1], { runTime: 0.6 }), P.side('AB').flash(), P.side('AD').flash()]));
-  });
-
   // ================================================================== your turn: BUIC
   const BUIC_SPEC = (ctx, ins, box = WD.BUIC_BOX) => spec(box, { topPx: 20, botPx: 20, ins, maxS: 70 });
   const YT_SAY = {
@@ -1143,43 +1089,32 @@
   // ================================================================== back to the room
   const RES_SPEC = (ctx, ins) => spec(PH(ctx).box, { ins, maxS: 60 });
   const ONE_SPEC = (ctx, ins) => { const c = PH(ctx).c[0]; return spec([c[0] - 6.2, c[1] - 3.8, c[0] + 6.2, c[1] + 3.8], { ins, maxS: 60 }); };
-  const RG_SAY = {
-    pe: 'Yes: one pair of opposite sides that looks both parallel and equal. If that were true, the wall would be a parallelogram.',
-    sides: 'That test needs both pairs equal. What we notice is one pair, the upright edges, looking parallel and equal: the Parallel-and-Equal Test.',
-    angles: 'We aren’t comparing angles here. One pair, the upright edges, looks parallel and equal: the Parallel-and-Equal Test.',
-    diag: 'We can’t see the wall’s diagonals. One pair, the upright edges, looks parallel and equal: the Parallel-and-Equal Test.',
-  };
-  beat('resolve-guess', {
-    learn: 'Back to the room. From the camera, the back wall’s left and right edges look parallel and just as tall. Which test uses just that clue?',
-    teach: 'Tap one of the four tests below.',
-    ask: 'The back wall’s upright edges look parallel and equally tall. Which test uses just that clue?',
-    answer: 'The Parallel-and-Equal Test: one pair of opposite sides that look both parallel and equal.',
+  beat('presume', {
+    learn: 'Back to the room. The trick works only because we take its four-sided shapes, the walls and the windows, for parallelograms. They aren’t.',
+    teach: 'Walls, windows: not parallelograms.',
+    ask: 'What assumption makes the room fool us?',
+    answer: 'That every quadrilateral in the room, the walls and the windows, is a parallelogram (as in an ordinary box-shaped room). In this room they are not.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
-    const w = (S.opts = options(ctx, [{ id: 'sides', text: 'Opposite Sides Test' }, { id: 'pe', text: 'Parallel-and-Equal Test' }, { id: 'angles', text: 'Opposite Angles Test' }, { id: 'diag', text: 'Diagonals Test' }]));
-    camNow(ctx, ONE_SPEC(ctx, { bottom: w.inset().bottom }));
+    camNow(ctx, ONE_SPEC(ctx));
     const ph = (S.ph = FIG.photo(ctx, PH(ctx).c[0], 1, 'big'));
     await ctx.play(FadeIn(ph.mobs, { runTime: 0.6 }));
+    const shapes = [ph.back.pts, ...ph.windows.map((m) => m.pts)];
+    await ctx.play(LaggedStart(shapes.map((pts) => pathFlash(pts, K.text, true, 1)), { lagRatio: 0.3 }));
     S.edges = ph.edges.map(([p, q]) => Line(p, q, { stroke: K.gold, width: 4, z: 8 }));
     await ctx.play(AnimGroup(S.edges.map((m) => Create(m, { runTime: 0.8 }))));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'pe' });
-    say(ctx, RG_SAY[g] || RG_SAY.pe, 'The Parallel-and-Equal Test.');
-    await ctx.play(w.reveal('pe'));
-    await ctx.play(AnimGroup(ph.edges.map(([p, q]) => segFlash(p, q, K.gold, 1.2))));
   });
 
   beat('resolve', {
-    learn: 'The edges are parallel, but the right one is far shorter; it only looks as tall because it’s closer. The wall is a trapezoid. The person isn’t huge.',
+    learn: 'The back wall’s upright edges are parallel, but the right one is far shorter; it only looks as tall because it’s closer. A trapezoid.',
     teach: 'Parallel, not equal: a trapezoid.',
     ask: 'Why does the person in the right corner look huge?',
     answer: 'The back wall is a trapezoid: its upright edges are parallel, but the left one is 5.2 tall and the right one only 2.8. The right corner is closer to the camera, so its short edge looks as tall as the left one, and a person standing under its low ceiling looks huge.',
   }, async (ctx) => {
     ctx.say();
     const L = PH(ctx), c = L.c[1];
-    await ctx.play(group([S.opts.hide(), cam(ctx, RES_SPEC(ctx), { runTime: 1 })]));
-    S.opts = null;
+    await ctx.play(cam(ctx, RES_SPEC(ctx), { runTime: 1 }));
     const off = [c[0], c[1] + 0.2];
     const wl = (S.wall = FIG.wall(ctx, off, 1));
     await ctx.play(LaggedStart([Create(wl.left, { runTime: 0.6 }), Create(wl.right, { runTime: 0.6 }), Create(wl.floor, { runTime: 0.6 }), Create(wl.ceiling, { runTime: 0.6 }), AnimGroup(wl.windows.map((m) => Create(m, { runTime: 0.5 })))], { lagRatio: 0.3 }));

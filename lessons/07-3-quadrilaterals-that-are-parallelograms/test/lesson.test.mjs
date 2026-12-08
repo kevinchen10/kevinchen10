@@ -84,16 +84,16 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 42;
+const N = 40;
 const IDS = ['quote', 'room', 'plan', 'closer', 'person', 'back-wall', 'question', 'definition', 'sides-guess', 'sides-flex', 'sss-need', 'sss-idea', 'sss',
   'sss-parallel', 'sides-test', 'converse', 'pe-guess', 'pe-need', 'pe-sas', 'pe-test', 'angles-guess', 'angles-need', 'angles-sub', 'angles-half',
-  'angles-parallel', 'angles-swap', 'angles-test', 'diag-guess', 'diag-explore', 'diag-need', 'diag-proof', 'diag-parallel', 'diag-test', 'five', 'tf-sort', 'tf-why',
-  'your-turn', 'your-turn-why', 'resolve-guess', 'resolve', 'takeaway', 'teaser'];
+  'angles-parallel', 'angles-swap', 'angles-test', 'diag-guess', 'diag-explore', 'diag-need', 'diag-proof', 'diag-parallel', 'diag-test', 'five',
+  'your-turn', 'your-turn-why', 'presume', 'resolve', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop()]; })));
 const RED = ['#fc6255', 'rgb(252, 98, 85)'], GREEN = ['#83c167', 'rgb(131, 193, 103)'];
-const OPTS = { 'sides-guess': ['yes', 'no', 'cant'], 'pe-guess': ['yes', 'no'], 'angles-guess': ['yes', 'no', 'cant'], 'diag-guess': ['yes', 'eq', 'no'], 'your-turn': ['eq', 'other', 'bu-ui'], 'resolve-guess': ['sides', 'pe', 'angles', 'diag'] };
+const OPTS = { 'sides-guess': ['yes', 'no', 'cant'], 'pe-guess': ['yes', 'no'], 'angles-guess': ['yes', 'no', 'cant'], 'diag-guess': ['yes', 'eq', 'no'], 'your-turn': ['eq', 'other', 'bu-ui'] };
 // tinted words in the caption and the direction, operators aside: at most three colored symbols in either
 const tinted = (page) => page.evaluate(() => ['#caption', '#direction'].map((s) => [...document.querySelectorAll(`${s} .tint`)].map((e) => e.textContent).filter((t) => !/^[=+−∥≅,.:;]+$/.test(t))));
 
@@ -308,26 +308,13 @@ test('your turn: the tempting CI = BU gets its own explanation and a cross; the 
   await o.ctx.close();
 });
 
-test('true or false: all four cards on True gets the reasons, not a list of misses; the false cards are then explained', async () => {
-  const o = await open(LAPTOP, '?mode=learn');
-  await goTo(o.page, await idx(o.page, 'tf-sort')); await settle(o.page);
-  for (const c of ['c1', 'c2', 'c3', 'c4']) { await o.page.locator('[data-bin="true"]').click(); await o.page.waitForTimeout(250); void c; }
-  await finishGuess(o.page);
-  assert.match(await capS(o.page), /^Theblueoutlinesshowtheanswers\.EquilateralpassestheOppositeSidesTest,butnotthereverse/);
-  await goTo(o.page, await idx(o.page, 'tf-why')); await settle(o.page);
-  const l = await labelsText(o.page);
-  assert.ok(l.includes('5') && l.includes('3.7'), l.join('|'));
-  assert.deepEqual(o.errors, []);
-  await o.ctx.close();
-});
-
 test('first-timer order: no confession, every new name defined where it appears, and no answer given before it is asked', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);
   assert.doesNotMatch(all, /I have to confess/, 'nothing earlier is taken back');
-  for (const [id, word] of [['sides-test', '*Opposite Sides Test*'], ['converse', '*converse*'], ['pe-test', '*Parallel-and-Equal Test*'], ['angles-test', '*Opposite Angles Test*'], ['diag-test', '*Diagonals Test*'], ['tf-sort', '*Equilateral*'], ['plan', 'A floor plan shows a room from above']]) assert.ok(g[id].learn.includes(word), `${id} defines ${word}`);
+  for (const [id, word] of [['sides-test', '*Opposite Sides Test*'], ['converse', '*converse*'], ['pe-test', '*Parallel-and-Equal Test*'], ['angles-test', '*Opposite Angles Test*'], ['diag-test', '*Diagonals Test*'], ['plan', 'A floor plan shows a room from above']]) assert.ok(g[id].learn.includes(word), `${id} defines ${word}`);
   const upTo = (id) => JSON.stringify(IDS.slice(1, IDS.indexOf(id)).map((x) => g[x].learn));
   assert.doesNotMatch(upTo('sides-guess'), /Opposite Sides Test|enough/);
   assert.doesNotMatch(upTo('pe-guess'), /Parallel-and-Equal/);
@@ -355,11 +342,15 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   await ctx.close();
 });
 
-test('the hook is resolved: the wall’s parallel edges are 5.2 and 2.8; the teaser names the next lesson', async () => {
-  const o = await guessOn(PHONE, 'resolve-guess', tapOpt('sides'));
-  assert.match(await capS(o.page), /^Thattestneedsbothpairsequal/);
+test('the hook is resolved: we took the room’s quadrilaterals for parallelograms; the wall’s parallel edges are 5.2 and 2.8; the teaser names the next lesson', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  const g = await o.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.equal(IDS.filter((id) => /^Your turn/.test((g[id] && g[id].learn) || '')).length, 1, 'one practice beat only');
+  await goTo(o.page, await idx(o.page, 'presume'));
+  assert.equal(await settle(o.page), 'done', 'the resolve asks nothing');
+  assert.match(await capS(o.page), /^Backtotheroom\.Thetrickworksonlybecausewetakeitsfour-sidedshapes.*forparallelograms\.Theyaren’t\./);
   await goTo(o.page, await idx(o.page, 'resolve')); await settle(o.page);
-  assert.match(await capS(o.page), /^Theedgesareparallel,buttherightoneisfarshorter/);
+  assert.match(await capS(o.page), /^Thebackwall’suprightedgesareparallel,buttherightoneisfarshorter/);
   const l = await labelsText(o.page);
   assert.ok(l.includes('5.2') && l.includes('2.8'), l.join('|'));
   await goTo(o.page, await idx(o.page, 'teaser')); await settle(o.page);

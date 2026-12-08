@@ -42,15 +42,6 @@ export default {
         if (r.AE !== r.EC || r.DE !== r.EB) h.problem(`diag-explore: AE ${r.AE}, EC ${r.EC}, DE ${r.DE}, EB ${r.EB}`);
       },
     },
-    'tf-sort': {
-      right: async (h) => {
-        for (const [c, b] of [['c1', 'true'], ['c2', 'false'], ['c3', 'true'], ['c4', 'false']]) { await h.dragSel(`[data-card="${c}"]`, `[data-bin="${b}"]`); await h.page.waitForTimeout(400); }
-      },
-      wrong: async (h) => {
-        for (const c of ['c1', 'c2', 'c3', 'c4']) { await h.dragSel(`[data-card="${c}"]`, '[data-bin="true"]'); await h.page.waitForTimeout(400); }
-      },
-    },
     'your-turn': opt('eq', 'other'),
-    'resolve-guess': opt('pe', 'sides'),
   },
 };

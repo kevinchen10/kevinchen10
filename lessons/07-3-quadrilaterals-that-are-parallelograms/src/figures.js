@@ -68,7 +68,6 @@
     BUIC2: { U: [2.4, -1.0], I: [2.4, 1.0] },
     BUIC_BOX: [-3.4, -2.4, 3.4, 2.9],
     // the trapezoid beside ABCD when the false cards are explained
-    TRAP: { P: [-2.6, -1.4], Q: [2.6, -1.4], R: [1.4, 1.4], S: [-1.0, 1.4] },
   };
   F.W = W;
   W.ABCD_SIDES = { AB: dist(W.ABCD.A, W.ABCD.B), AD: dist(W.ABCD.A, W.ABCD.D) };
