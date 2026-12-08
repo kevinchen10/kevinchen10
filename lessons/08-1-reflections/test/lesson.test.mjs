@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 38;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -57,8 +57,8 @@ async function dragWorld(page, a, b) {
 }
 const EXPLORE = {
   toward: [[[-4, 0.6], [0, 0.6]]],
-  'drag-two': [[[-4, 2.2], [-2, 3]], [[-1.6, -1.2], [3, -2]]],
-  'ram-slide': [[[0, 3.5], [0, -1]]],
+  'drag-two': [[[-4, 2.2], [-2, 3]], [[-2.4, -1.2], [3, -2]]],
+  'ram-slide': [[[0, 3.5], [0, 2.5]], [[0, 2.5], [0, 4.3]]],
 };
 async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
@@ -148,8 +148,8 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['segments', 'half', /^It does cut each in half/], ['segments', 'square', /^A right angle, yes, and also right through the middle/],
-    ['idea', 'one', /^One point is not enough/], ['idea', 'same', /^Every point of a whole line beside ℓ/],
-    ['two-points', 'depends', /^A fair thing to wonder/], ['two-points', 'longer', /^Look at the teal readouts: the same length, 4\.2/],
+    ['idea', 'one', /^One point is not enough/], ['idea', 'same', /^Many points are that far from ℓ, a whole line of them/],
+    ['two-points', 'depends', /^A fair thing to wonder/], ['two-points', 'longer', /^Look at the teal readouts: the same length, 3\.8/],
     ['ram', 'depends', /^Wherever A sits on ℓ/], ['ram', 'never', /^It always is/],
     ['clock', 't1240', /^Tempting: 20 past flips to 40\. But the hour hand flips too/], ['clock', 't1120', /^The hour is right, but the minute hand flips too/]];
   for (const vp of [LAPTOP, PHONE]) {
@@ -200,7 +200,7 @@ test('your turn: the tempting 12:40 gets its own explanation and a red cross; 11
   await b.ctx.close();
 });
 
-test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A′B′ = 4.2; AR = AM = 3.9; CW = C′W′ = 3.9; r', async () => {
+test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A′B′ = 3.8; AR = AM = 3.9; CW = C′W′ = 3.9; r', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const count = (t, s) => t.split(s).length - 1;
   await goTo(page, await idx(page, 'toward')); assert.equal(await settle(page), 'exploring');
@@ -209,7 +209,7 @@ test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A�
   await goTo(page, await idx(page, 'merge')); await settle(page); await page.waitForTimeout(300);
   assert.ok(count(await text(page, '#labels'), '0') >= 2, 'both distances read 0 on the mirror');
   await goTo(page, await idx(page, 'drag-two')); await settle(page); await page.waitForTimeout(300);
-  assert.equal(count(await text(page, '#labels'), '4.2'), 2);
+  assert.equal(count(await text(page, '#labels'), '3.8'), 2);
   await goTo(page, await idx(page, 'ram-slide')); await settle(page); await page.waitForTimeout(300);
   assert.equal(count(await text(page, '#labels'), '3.9'), 2);
   await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
@@ -223,7 +223,7 @@ test('the lesson\'s numbers on screen: distances 4 and 4, then 0 and 0; AB = A�
   await ctx.close();
 });
 
-test('explores: Continue stays locked until P is on the mirror, both dots have moved, and A has slid 2 units', async () => {
+test('explores: Continue stays locked until P is on the mirror, both dots have moved, and A has slid 2 units (staying above RM)', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'toward')); assert.equal(await settle(page), 'exploring');
   assert.equal(await nextLocked(page), true);
@@ -237,13 +237,13 @@ test('explores: Continue stays locked until P is on the mirror, both dots have m
   await dragWorld(page, [-4, 2.2], [-2, 3]);
   assert.match(await screen(page), /moved: 1 of 2/);
   assert.equal(await nextLocked(page), true);
-  await dragWorld(page, [-1.6, -1.2], [3, -2]);
+  await dragWorld(page, [-2.4, -1.2], [3, -2]);
   assert.match(await screen(page), /moved: 2 of 2/);
   assert.equal(await nextLocked(page), false);
   await goTo(page, await idx(page, 'ram-slide')); assert.equal(await settle(page), 'exploring');
   await dragWorld(page, [0, 3.5], [0, 2.5]);
   assert.equal(await nextLocked(page), true);
-  await dragWorld(page, [0, 2.5], [0, 0.5]);
+  await dragWorld(page, [0, 2.5], [0, 4.3]);
   assert.equal(await nextLocked(page), false);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -256,7 +256,7 @@ test('first-timer order: shown before asked, need and idea before each construct
   before('woodcut', 'windmill'); before('pairs', 'mirror'); before('mirror', 'image'); before('image', 'segments'); before('segments', 'perp-bisector');
   before('toward', 'merge'); before('merge', 'definition'); before('need', 'idea'); before('idea', 'arc-1'); before('arc-1', 'arcs-2'); before('arcs-2', 'why-c');
   before('why-c', 'c-is-p'); before('two-points', 'drag-two'); before('drag-two', 'theorem'); before('theorem', 'confess');
-  before('confess', 'proof-need'); before('proof-need', 'trick-idea'); before('trick-idea', 'point-d'); before('point-d', 'mark-c'); before('mark-c', 'sas-1');
+  before('confess', 'proof-need'); before('proof-need', 'trick-idea'); before('trick-idea', 'point-d'); before('point-d', 'sas-need'); before('sas-need', 'mark-c'); before('mark-c', 'sas-1');
   before('sas-1', 'complements'); before('complements', 'sas-2'); before('sas-2', 'ram'); before('ram', 'clock'); before('clock', 'resolve');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));

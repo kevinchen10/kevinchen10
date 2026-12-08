@@ -42,12 +42,12 @@ test('construction: r = 3.6 about P (−3, 0.6) cuts ℓ at A (0, 2.59) and B (0
   assert.equal(pb[1][0], 0);
 });
 
-test('two points: AB = A′B′ ≈ 4.16; C and D where AA′ and BB′ cross ℓ; ∡1 = ∡2 ≈ 49.6°, ∡3 = ∡4 ≈ 40.4°, ∡1 + ∡3 = 90°', () => {
+test('two points: AB = A′B′ ≈ 3.76; C and D where AA′ and BB′ cross ℓ; ∡1 = ∡2 ≈ 49.6°, ∡3 = ∡4 ≈ 40.4°, ∡1 + ∡3 = 90°', () => {
   const T = FIG.TWO;
   assert.deepEqual(CH8.reflect(T.A, T.line), T.A1);
   assert.deepEqual(CH8.reflect(T.B, T.line), T.B1);
-  assert.equal(r(FIG.dist(T.A, T.B)), 4.16);
-  assert.equal(r(FIG.dist(T.A1, T.B1)), 4.16);
+  assert.equal(r(FIG.dist(T.A, T.B)), 3.76);
+  assert.equal(r(FIG.dist(T.A1, T.B1)), 3.76);
   assert.deepEqual(CH8.meet([T.A, T.A1], T.line), T.C);
   assert.deepEqual(CH8.meet([T.B, T.B1], T.line), T.D);
   const a1 = deg(T.D, T.A, T.C), a2 = deg(T.D, T.A1, T.C), a3 = deg(T.D, T.A, T.B), a4 = deg(T.D, T.A1, T.B1);
@@ -61,6 +61,9 @@ test('triangle RAM: M is R reflected; AR = AM wherever A is on ℓ (3.9 at the s
   assert.deepEqual(CH8.reflect(R.R, R.line), R.M);
   assert.equal(r(FIG.dist(R.A, R.R), 1), 3.9);
   for (let y = R.range[0]; y <= R.range[1]; y += 0.5) assert.equal(r(FIG.dist([0, y], R.R), 9), r(FIG.dist([0, y], R.M), 9));
+  // A never reaches RM (y = 1), where the triangle would flatten into a segment
+  assert.ok(R.range[0] > R.R[1] && R.range[0] > R.M[1]);
+  assert.ok(R.range[0] <= R.A[1] && R.A[1] <= R.range[1]);
 });
 
 test('clock: the real clock reads 11:40; its mirror image puts the hands where 12:20 would be', () => {

@@ -34,6 +34,9 @@
   // the woodcut's far edges may then run under the Back and Continue zones
   const woodBox = (ctx) => (ctx.narrow ? [-9.4, -1, 9.4, 8] : WOOD.box);
   const conBox = (ctx) => (ctx.narrow ? [-4.8, -3.4, 4.8, 4.6] : CON.box);
+  // the mirror plane on a phone: P (−4) and P′ (4) stay inside, with less empty space above and below
+  const planeBox = (ctx) => (ctx.narrow ? [-5, -3, 5, 3.4] : PLANE.box);
+  const planeBounds = (ctx) => (ctx.narrow ? [-4.6, -2.8, 0, 2.8] : PLANE.bounds);
   const clockBox = (ctx) => (ctx.narrow ? [-5.8, -3.4, 5.8, 3.4] : CLOCK.box);
   const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
   // a mirror stays inside its figure's box (so it never runs behind the answer boxes) and inside the visible stage
@@ -60,7 +63,7 @@
     { dotColor: o.color || K.white, size: o.size || nm(ctx), z: o.z ?? 12 });
   const showPts = (ps, rt = 0.5) => AnimGroup(ps.map((p) => p.show({ runTime: rt })));
   const dotsOf = (ps) => ps.flatMap((p) => p.dots);
-  const ticks = (ctx, p, q, n) => CH5.ticks(ctx.scene, p, q, n, { len: ctx.narrow ? 9 : 11 });
+  const ticks = (ctx, p, q, n, o = {}) => CH5.ticks(ctx.scene, p, q, n, Object.assign({ len: ctx.narrow ? 9 : 11 }, o));
   // a right-angle square at V between the directions toward P and toward Q
   const square = (ctx, V, P, Q, o = {}) => AN.arc(ctx.scene, V, P, Q, Object.assign({ right: true, rpx: ctx.narrow ? 9 : 11, color: K.white, width: 1.8, z: 13 }, o));
   const angle = (ctx, V, P, Q, color, o = {}) => AN.arc(ctx.scene, V, P, Q, Object.assign({
@@ -97,14 +100,16 @@
     TINTED = keep;
     ctx.tint([...rm, ...list]);
   }
-  const teal = (...names) => names.flatMap((n) => [[n, K.teal, 'text'], [n.replace(/′/g, "'"), K.teal, 'tex']]);
+  // a name with a prime needs a plain-text pattern and a TeX one; a name without one is a single pattern for both (the
+  // player keeps one entry per pattern, so two entries for the same name would leave only the last)
+  const teal = (...names) => names.flatMap((n) => (n.includes('′') ? [[n, K.teal, 'text'], [n.replace(/′/g, "'"), K.teal, 'tex']] : [[n, K.teal]]));
 
   // ================================================================== the woodcut
   function woodcut(ctx) {
     const panel = new PathMob([[0, WOOD.panel[1]], [WOOD.panel[2], WOOD.panel[1]], [WOOD.panel[2], WOOD.panel[3]], [0, WOOD.panel[3]]],
       { closed: true, stroke: 'none', width: 0, z: -2, style: { fill: K.night, fillOpacity: 1 } });
     const night = new PathMob(FIG.nightHorizon, { stroke: K.white, width: 2, z: 0 });
-    const birds = FIG.BIRDS.map((b) => new PathMob(b, { stroke: K.white, width: 2, z: 2, join: 'round' }));
+    const birds = FIG.birds(ctx.narrow).map((b) => new PathMob(b, { stroke: K.white, width: 2, z: 2, join: 'round' }));
     const day = CH8.figure(ctx.scene, FIG.daySpec(), { width: ctx.narrow ? 1.6 : 2 });
     const mirror = CH8.mirror(ctx.scene, WOOD.line, { name: 'ℓ', clip: WOOD.clip, nameAt: 0.07, nameSide: 1, size: nm(ctx), z: 5 });
     return { panel, night, birds, day, mirror };
@@ -120,7 +125,7 @@
   }
 
   beat('woodcut', {
-    learn: 'A famous woodcut: birds fly over two views of one countryside. Day is on the left, night on the right, and each view mirrors the other.',
+    learn: 'A famous woodcut, a print carved in wood: birds fly over two views of one countryside, by day and by night, each mirroring the other.',
     teach: 'A woodcut: two views of one countryside.',
     ask: 'What does the woodcut show, and how are its two halves related?',
     answer: 'Birds flying over two views of the same countryside, by day on the left and by night on the right. Each view is the mirror image of the other.',
@@ -250,7 +255,7 @@
     say(ctx, SEG_SAY[g] || SEG_SAY.both, 'ℓ halves CC′ and WW′ at right angles.');
     await ctx.play(w.reveal('both'));
     const mC = [0, WOOD.C[1]], mW = [0, WOOD.W[1]];
-    S.segMarks = [ticks(ctx, WOOD.C, mC, 1), ticks(ctx, mC, WOOD.C1, 1), ticks(ctx, WOOD.W, mW, 2), ticks(ctx, mW, WOOD.W1, 2)];
+    S.segMarks = [ticks(ctx, WOOD.C, mC, 1), ticks(ctx, mC, WOOD.C1, 1), ticks(ctx, WOOD.W, mW, 2, { at: 0.75 }), ticks(ctx, mW, WOOD.W1, 2, { at: 0.25 })];
     S.squares = [square(ctx, mC, WOOD.C1, [0, 8]), square(ctx, mW, WOOD.W1, [0, -1])];
     await ctx.play(AnimGroup(S.segMarks.map((t) => t.show())));
     await ctx.play(AnimGroup(S.squares.map((s) => s.show())));
@@ -258,7 +263,7 @@
 
   // ================================================================== perp-bisector: the name
   beat('perp-bisector', {
-    learn: 'You met the *perpendicular bisector* in compass constructions: the line that cuts a segment in half at a right angle. ℓ is one for CC′ and WW′.',
+    learn: 'From compass constructions: a *perpendicular bisector* halves a segment at a right angle. So ℓ is the perpendicular bisector of CC′ and WW′.',
     teach: 'ℓ is the perpendicular bisector of each.',
     ask: 'What is a line called that cuts a segment in half at a right angle?',
     answer: 'The segment’s perpendicular bisector. The mirror ℓ is the perpendicular bisector of CC′ and of WW′.',
@@ -272,7 +277,7 @@
 
   // ================================================================== toward: drag P onto the mirror
   function planeFigure(ctx) {
-    const mirror = CH8.mirror(ctx.scene, PLANE.line, { clip: within(ctx, PLANE.box), name: 'ℓ', nameAt: 0.94, nameSide: -1, size: nm(ctx) });
+    const mirror = CH8.mirror(ctx.scene, PLANE.line, { clip: within(ctx, planeBox(ctx)), name: 'ℓ', nameAt: 0.94, nameSide: -1, size: nm(ctx) });
     const P = CH8.figure(ctx.scene, { id: 'P', paths: [], points: { P: { p: () => S.P, nameDeg: 135 } } }, { size: nm(ctx), z: 10 });
     const img = P.image(CH8.reflector(PLANE.line), { color: K.gold, id: 'P1' });
     const foot = () => CH8.foot(S.P, PLANE.line);
@@ -289,7 +294,7 @@
     await wipe(ctx);
     S.wd = null; S.wn = null; S.cc = null; S.ww = null; S.segMarks = null; S.squares = null; S.pbWords = null;
     ctx.say();
-    frameNow(ctx, PLANE.box);
+    frameNow(ctx, planeBox(ctx));
     S.P = PLANE.P.slice();
     const pf = (S.pf = planeFigure(ctx));
     await ctx.play(pf.mirror.show());
@@ -297,7 +302,7 @@
     await ctx.play(pf.img.arrive({ runTime: 1.2 }));
     await ctx.play(AnimGroup(pf.bars.map((b) => b.show())));
     if (ctx.rebuilding) { S.P = [0, PLANE.P[1]]; say(ctx, TOWARD_DONE, 'P is on ℓ.'); return; }
-    const w = (S.drag = W.dragPoint(ctx.scene, S.P, { bounds: PLANE.bounds, label: 'The white dot P: drag it onto the mirror ℓ' }));
+    const w = (S.drag = W.dragPoint(ctx.scene, S.P, { bounds: planeBounds(ctx), label: 'The white dot P: drag it onto the mirror ℓ' }));
     w.on((v) => {
       if (v[0] > -PLANE.snap && v[0] !== 0) { w.setDraft([0, v[1]]); return; }
       S.P = v.slice();
@@ -329,7 +334,7 @@
     return new Anim({ runTime }, { begin: () => { from = S.P.slice(); }, update: (a) => { S.P = [from[0] + (to[0] - from[0]) * a, from[1] + (to[1] - from[1]) * a]; }, finish: () => { S.P = to.slice(); } });
   };
   beat('definition', {
-    learn: 'So: the *reflection* of P through ℓ is P itself if P is on ℓ, and otherwise the point P′ for which ℓ is the perpendicular bisector of PP′.',
+    learn: 'So the image of P, called its *reflection* through ℓ, is P itself if P is on ℓ, and otherwise the point P′ for which ℓ is the perpendicular bisector of PP′.',
     teach: 'The reflection of a point through a line.',
     ask: 'What is the reflection of a point P through a line ℓ?',
     answer: 'P itself if P is on ℓ; otherwise the point P′ for which ℓ is the perpendicular bisector of segment PP′.',
@@ -337,7 +342,7 @@
     ctx.say();
     const pf = S.pf;
     const card = (S.card = CH8.card(ctx.scene, { title: 'Reflection of a point P through a line ℓ', text: 'If P is on ℓ: P itself. Otherwise: the point P′ for which ℓ is the perpendicular bisector of $\\overline{PP\'}$.' }));
-    await ctx.play(AnimGroup([fadeAll(pf.bars.flatMap((b) => b.mobs), 0.4), frame(ctx, PLANE.box, card.inset(), 0.8)]));
+    await ctx.play(AnimGroup([fadeAll(pf.bars.flatMap((b) => b.mobs), 0.4), frame(ctx, planeBox(ctx), card.inset(), 0.8)]));
     await ctx.play(card.show());
     // P goes back off the mirror; on ℓ a second point stays put, its own image
     S.Q = point(ctx, '', [0, -2.2], 0, { tag: 'q', name: '' });
@@ -347,7 +352,9 @@
     S.def = [join(() => S.P, () => CH8.reflect(S.P, PLANE.line)), ticks(ctx, PLANE.P, m, 1), ticks(ctx, m, CH8.reflect(PLANE.P, PLANE.line), 1), square(ctx, m, [4, PLANE.P[1]], [0, 4])];
     await ctx.play(Create(S.def[0], { runTime: 0.7 }));
     await ctx.play(AnimGroup([S.def[1].show(), S.def[2].show(), S.def[3].show()]));
+    S.qWords = Text('on ℓ: its own image', { at: [0.5, -2.2], align: 'left', size: ctx.narrow ? 13 : 15, color: K.muted, z: 16 });
     await ctx.play(AnimGroup([S.Q.show({ runTime: 0.4 }), FadeIn(S.qRing, { runTime: 0.4 })]));
+    await ctx.play(Write(S.qWords, { runTime: 0.6 }));
   });
 
   // ================================================================== fold: finding P′ by hand
@@ -358,9 +365,9 @@
     answer: 'Fold the paper along the mirror line (P lands on P′), or stand a small mirror on the line and look.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.card.hide(), frame(ctx, PLANE.box, {}, 0.8)]));
+    await ctx.play(AnimGroup([S.card.hide(), frame(ctx, planeBox(ctx), {}, 0.8)]));
     S.card = null;
-    const sheet = CH8.figure(ctx.scene, { id: 'sheet', paths: [{ pts: PLANE.sheet, closed: true }], points: { P: { p: PLANE.P, name: '' } } }, { look: 'tracing', z: -1 });
+    const sheet = CH8.figure(ctx.scene, { id: 'sheet', paths: [{ pts: ctx.narrow ? PLANE.sheetNarrow : PLANE.sheet, closed: true }], points: { P: { p: PLANE.P, name: '' } } }, { look: 'tracing', z: -1 });
     const flap = sheet.image(CH8.reflector(PLANE.line), { look: 'tracing', id: 'flap', names: false });
     await ctx.play(sheet.show({ runTime: 0.6 }));
     await ctx.play(flap.arrive({ runTime: 1.8 }));
@@ -386,7 +393,7 @@
     answer: 'The mirror ℓ must be the perpendicular bisector of PC; then, by the definition, C is the reflection of P.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.pf = null; S.Q = null; S.qRing = null; S.def = null;
+    S.pf = null; S.Q = null; S.qRing = null; S.qWords = null; S.def = null;
     ctx.say();
     frameNow(ctx, conBox(ctx));
     const cf = (S.cf = {});
@@ -405,7 +412,7 @@
   const IDEA_SAY = {
     two: 'Yes. Two points, each as far from P as from C, fix the perpendicular bisector of PC: the Equidistant Points Theorem.',
     one: 'One point is not enough: many lines pass through one point. The Equidistant Points Theorem needs two such points.',
-    same: 'Every point of a whole line beside ℓ is that far from ℓ. What fixes the line is two points of ℓ, each as far from P as from C.',
+    same: 'Many points are that far from ℓ, a whole line of them, so that alone doesn’t fix C. Two points of ℓ, each as far from P as from C, do.',
   };
   beat('idea', {
     learn: 'What would force ℓ to be the perpendicular bisector of PC? Tap one of the three boxes below.',
@@ -450,7 +457,7 @@
 
   // ================================================================== arcs-2: arcs about A and B
   beat('arcs-2', {
-    learn: 'Keep the same radius r. Draw an arc about A and another about B, on the other side of ℓ. They cross at a point C.',
+    learn: 'Keep the same radius r, so C will be r from A and from B, just as P is. Draw arcs about A and B across ℓ; they cross at C.',
     teach: 'Arcs of radius r about A and B meet at C.',
     ask: 'What are the next two arcs, and where do they meet?',
     answer: 'Arcs of the same radius r about A and about B, on the far side of ℓ; they cross at the point C.',
@@ -489,6 +496,7 @@
     q.add('ac', 'AC = r');
     q.add('pb', 'PB = r');
     q.add('bc', 'BC = r');
+    q.add('pbbc', 'PB = BC');
     await ctx.play(frame(ctx, conBox(ctx), q.inset(), 0.7));
     cf.ac = CH5.seg(ctx.scene, CON.A, CON.C, { color: K.pink, width: 2, label: 'r', labelColor: K.pink, side: 1, size: ctx.narrow ? 15 : 17, labelGap: 6, z: 6 });
     cf.bc = CH5.seg(ctx.scene, CON.B, CON.C, { color: K.pink, width: 2, label: 'r', labelColor: K.pink, side: -1, size: ctx.narrow ? 15 : 17, labelGap: 6, z: 6 });
@@ -497,7 +505,8 @@
     await ctx.play(q.morph('pa', 'PA = AC', { extra: ['ac'], key: [['r', null], [null, 'AC']], runTime: 1.3 }));
     await ctx.play(AnimGroup([q.show(['pb']), cf.pb.flash()]));
     await ctx.play(AnimGroup([cf.bc.show(), q.show(['bc'])]));
-    await ctx.play(q.morph('pb', 'PB = BC', { extra: ['bc'], key: [['r', null], [null, 'BC']], runTime: 1.3 }));
+    // one morph per beat: the second equation follows the first's pattern, so it is simply written
+    await ctx.play(q.show(['pbbc']));
   });
 
   // ================================================================== c-is-p: C is P′
@@ -555,14 +564,14 @@
   const TWO_SAY = {
     equal: 'Equal, here at least. The mirror flips the pair over, and a flip stretches nothing. Next, try other places for A and B.',
     depends: 'A fair thing to wonder. Here they come out equal. Next you can drag A and B anywhere and see if that ever changes.',
-    longer: 'Look at the teal readouts: the same length, 4.2. A flip moves the pair over without stretching it.',
-    shorter: 'Look at the teal readouts: the same length, 4.2. A flip moves the pair over without stretching it.',
+    longer: 'Look at the teal readouts: the same length, 3.8. A flip moves the pair over without stretching it.',
+    shorter: 'Look at the teal readouts: the same length, 3.8. A flip moves the pair over without stretching it.',
   };
   beat('two-points', {
     learn: 'Now reflect two points, A and B, through ℓ. How does the distance A′B′ between the images compare with AB? Tap a box below.',
     teach: 'Tap the box for A′B′ compared with AB.',
     ask: 'A and B are reflected through ℓ to A′ and B′. How does A′B′ compare with AB?',
-    answer: 'They are equal (here both 4.2): a flip moves the pair without stretching it.',
+    answer: 'They are equal (here both 3.8): a flip moves the pair without stretching it.',
   }, async (ctx) => {
     await wipe(ctx);
     S.cf = null; S.card = null;
@@ -655,10 +664,10 @@
     });
   };
   beat('confess', {
-    learn: 'I have to confess: dragging tried many places for A and B, but not every place. To be sure for all of them, we need a proof.',
+    learn: 'I have to confess: I called it a theorem too soon. Dragging tried many places for A and B, not every place. Only a proof covers them all.',
     teach: 'Dragging is not a proof; we prove it.',
-    ask: 'Why do the drags not prove the theorem?',
-    answer: 'They test many placements of A and B, but not every one. Only a proof covers them all.',
+    ask: 'Why was it too soon to call the statement a theorem?',
+    answer: 'A theorem is a statement that has been proved. The drags test many placements of A and B, but not every one; only a proof covers them all.',
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
@@ -686,7 +695,7 @@
 
   // ================================================================== trick-idea: a corner both triangles share
   beat('trick-idea', {
-    learn: 'Which single point could be a corner of both triangles at once? Think about which points the mirror leaves where they are.',
+    learn: 'We want the second triangle to mirror the first. Which point could be a corner of both? Think of the points the mirror leaves in place.',
     teach: 'Which point can both triangles share?',
     ask: 'Which point could be the third corner of both triangles?',
     answer: 'A point on the mirror ℓ: the mirror leaves it where it is (it is its own image), so it can belong to a triangle and to its image.',
@@ -700,7 +709,7 @@
 
   // ================================================================== point-d: D on the mirror
   beat('point-d', {
-    learn: 'Points of ℓ are their own images. Take D where BB′ crosses ℓ, so BD = B′D, and draw AD and A′D: triangles ABD and A′B′D.',
+    learn: 'Take D where BB′ crosses ℓ: on the mirror, D is its own image. And ℓ halves BB′, so BD = B′D. Draw AD and A′D: triangles ABD and A′B′D.',
     teach: 'D on ℓ: triangles ABD and A′B′D.',
     ask: 'Why choose D on the mirror, where BB′ crosses it?',
     answer: 'D is its own image, so it can be a corner of a triangle and of its image; and since ℓ halves BB′, BD = B′D.',
@@ -714,7 +723,8 @@
     await ctx.play(Create(pr.bb, { runTime: 0.7 }));
     pr.D = point(ctx, 'D', T.D, 315, { tag: 'D' });
     await ctx.play(pr.D.show({ runTime: 0.5 }));
-    pr.tB = [ticks(ctx, T.B, T.D, 3), ticks(ctx, T.D, T.B1, 3)];
+    // the triple ticks sit near B and B′, clear of the angle marks that crowd around D
+    pr.tB = [ticks(ctx, T.B, T.D, 3, { at: 0.3 }), ticks(ctx, T.D, T.B1, 3, { at: 0.7 })];
     await ctx.play(AnimGroup(pr.tB.map((t) => t.show())));
     pr.ad = seg(T.A, T.D, { z: 6 }); pr.a1d = seg(T.A1, T.D, { z: 6 });
     await ctx.play(AnimGroup([Create(pr.ad, { runTime: 0.7 }), Create(pr.a1d, { runTime: 0.7 })]));
@@ -723,26 +733,47 @@
     void tf;
   });
 
-  // ================================================================== mark-c: what S.A.S. still needs
-  beat('mark-c', {
-    learn: 'S.A.S. still needs AD = A′D and ∡3 = ∡4. To get them, mark C where AA′ crosses ℓ. That makes two more triangles, ACD and A′CD.',
-    teach: 'Mark C where AA′ crosses ℓ.',
-    ask: 'What does S.A.S. still need for △ABD ≅ △A′B′D, and which point helps?',
-    answer: 'AD = A′D and ∡3 = ∡4 (the angles at D between those sides). Marking C where AA′ crosses ℓ gives triangles ACD and A′CD to prove them.',
+  // ================================================================== sas-need: what S.A.S. still needs (a pause)
+  beat('sas-need', {
+    learn: 'For S.A.S. on triangles ABD and A′B′D, we have BD = B′D. We still need AD = A′D and the angles between those sides, ∡3 = ∡4. How?',
+    teach: 'S.A.S. still needs AD = A′D and ∡3 = ∡4.',
+    ask: 'What does S.A.S. still need for △ABD ≅ △A′B′D?',
+    answer: 'AD = A′D, and ∡3 = ∡4: the angles at D between AD and BD and between A′D and B′D. BD = B′D is already known.',
   }, async (ctx) => {
     ctx.say();
     const pr = S.pr, T = TWO;
     await ctx.play(fadeAll([pr.f1, pr.f2], 0.4));
     pr.f1 = null; pr.f2 = null;
-    const o3 = { rpx: ctx.narrow ? 22 : 28, fill: 0, width: 2, label: '' };
+    await ctx.play(AnimGroup(pr.tB.map((t) => Indicate(t.mobs, { scale: 1.5, runTime: 0.8 }))));
+    await ctx.play(AnimGroup([flashSeg(T.A, T.D), flashSeg(T.A1, T.D)]));
+    // ∡3 and ∡4: white double arcs, wide enough that the 3 and the 4 sit clear of the squares at D
+    const o3 = { rpx: ctx.narrow ? 34 : 40, fill: 0, width: 2, label: '' };
     pr.a3 = [angle(ctx, T.D, T.A, T.B, K.white, Object.assign({}, o3, { label: '3' })), angle(ctx, T.D, T.A, T.B, K.white, Object.assign({}, o3, { rpx: o3.rpx + 5 }))];
     pr.a4 = [angle(ctx, T.D, T.B1, T.A1, K.white, Object.assign({}, o3, { label: '4' })), angle(ctx, T.D, T.B1, T.A1, K.white, Object.assign({}, o3, { rpx: o3.rpx + 5 }))];
     await ctx.play(AnimGroup([...pr.a3, ...pr.a4].map((a) => a.show())));
+    S.qm = new Label('?', { at: [0, 0.4], dx: 18 * ctx.uiScale, size: ctx.narrow ? 22 : 28, color: K.muted, z: 16 });
+    await ctx.play(Write(S.qm, { runTime: 0.6 }));
+    await ctx.wait(2);
+  });
+
+  // ================================================================== mark-c: the point that helps
+  beat('mark-c', {
+    learn: 'Idea: mark C where AA′ crosses ℓ. Then AD and A′D are sides of two more triangles, ACD and A′CD, that we can compare.',
+    teach: 'Mark C where AA′ crosses ℓ.',
+    ask: 'Which point helps prove AD = A′D and ∡3 = ∡4, and why?',
+    answer: 'C, where AA′ crosses ℓ: then AD and A′D are sides of triangles ACD and A′CD, which can be compared.',
+  }, async (ctx) => {
+    ctx.say();
+    const pr = S.pr, T = TWO;
+    await ctx.play(fadeAll([S.qm], 0.3));
+    S.qm = null;
     pr.aa = join(T.A, T.A1, { z: 3 });
     await ctx.play(Create(pr.aa, { runTime: 0.7 }));
     pr.C = point(ctx, 'C', T.C, 45, { tag: 'C' });
     pr.cd = seg(T.C, T.D, { z: 8 });
     await ctx.play(AnimGroup([pr.C.show({ runTime: 0.5 }), Create(pr.cd, { runTime: 0.6 })]));
+    pr.g1 = fill([T.A, T.C, T.D]); pr.g2 = fill([T.A1, T.C, T.D]);
+    await ctx.play(AnimGroup([FadeIn(pr.g1, { runTime: 0.5 }), FadeIn(pr.g2, { runTime: 0.5 })]));
   });
 
   // ================================================================== sas-1: △ACD ≅ △A′CD
@@ -754,9 +785,6 @@
   }, async (ctx) => {
     ctx.say();
     const pr = S.pr, T = TWO;
-    pr.g1 = fill([T.A, T.C, T.D]); pr.g2 = fill([T.A1, T.C, T.D]);
-    await ctx.play(FadeIn(pr.g1, { runTime: 0.5 }));
-    await ctx.play(FadeIn(pr.g2, { runTime: 0.5 }));
     pr.tA = [ticks(ctx, T.A, T.C, 1), ticks(ctx, T.C, T.A1, 1)];
     pr.sqC = [square(ctx, T.C, T.A, T.D), square(ctx, T.C, T.A1, T.D)];
     await ctx.play(AnimGroup([...pr.tA.map((t) => t.show()), ...pr.sqC.map((s) => s.show())]));
@@ -772,7 +800,7 @@
 
   // ================================================================== complements: ∡3 = ∡4 (habit c)
   beat('complements', {
-    learn: '∡1 and ∡3 fill the right angle at D, and so do ∡2 and ∡4. Complements of equal angles are equal (the Complement Theorem): ∡3 = ∡4.',
+    learn: 'ℓ ⊥ BB′, so ∡1 + ∡3 = 90° and ∡2 + ∡4 = 90°. Complements of equal angles are equal (Complement Theorem), so ∡3 = ∡4.',
     teach: 'Complement Theorem: ∡3 = ∡4.',
     ask: 'Why is ∡3 = ∡4?',
     answer: '∡3 = 90° − ∡1 and ∡4 = 90° − ∡2, because ℓ ⊥ BB′ at D; since ∡1 = ∡2, their complements are equal (Complement Theorem).',
@@ -797,10 +825,10 @@
 
   // ================================================================== sas-2: △ABD ≅ △A′B′D, so AB = A′B′
   beat('sas-2', {
-    learn: 'Now △ABD ≅ △A′B′D by S.A.S.: AD = A′D, ∡3 = ∡4 and BD = B′D. So AB = A′B′. Other placements of A and B go much the same way.',
-    teach: '△ABD ≅ △A′B′D, so AB = A′B′.',
+    learn: 'Now △BAD ≅ △B′A′D by S.A.S.: AD = A′D, ∡3 = ∡4 and BD = B′D. So AB = A′B′. Other placements of A and B go much the same way.',
+    teach: '△BAD ≅ △B′A′D, so AB = A′B′.',
     ask: 'How do the two pairs of congruent triangles prove AB = A′B′?',
-    answer: '△ABD ≅ △A′B′D by S.A.S. (AD = A′D, ∡3 = ∡4, BD = B′D), so their corresponding sides AB and A′B′ are equal.',
+    answer: '△BAD ≅ △B′A′D by S.A.S. (AD = A′D, ∡3 = ∡4, BD = B′D), so their corresponding sides AB and A′B′ are equal.',
   }, async (ctx) => {
     tints(ctx, teal('AB', 'A′B′'));
     ctx.say();
@@ -859,7 +887,7 @@
   });
 
   // ================================================================== ram-slide: A anywhere on ℓ (habit d)
-  const RAM_DONE = 'Wherever A sits on the mirror, AR = AM: the triangle is always isosceles.';
+  const RAM_DONE = 'Wherever A sits on the mirror, AR = AM: triangle RAM is always isosceles.';
   beat('ram-slide', {
     learn: 'Slide the white dot A up and down the mirror. The triangle changes shape, but watch AR and AM.',
     teach: 'Slide A along ℓ; watch AR and AM.',
@@ -888,12 +916,15 @@
 
   // ================================================================== clock: your turn
   function clockFigures(ctx) {
-    const realSpec = FIG.clockSpec(11, 40), seenSpec = FIG.mirrorSpec(realSpec, 'seen');
+    // the seen clock has ticks and hands but no numerals: he reads it by its hands, as anyone would. The real clock's
+    // numerals (path 13 on, before the two hands) write on in gold once the seen clock has folded over
+    const realSpec = FIG.clockSpec(11, 40, { numerals: false }), seenSpec = FIG.mirrorSpec(realSpec, 'seen');
+    const full = FIG.clockSpec(11, 40), nums = { id: 'real-nums', paths: full.paths.slice(13, -2), points: {} };
     const mirror = CH8.mirror(ctx.scene, CLOCK.line, { clip: within(ctx, CLOCK.box), name: 'ℓ', nameAt: 0.95, nameSide: -1, size: nm(ctx) });
     const seen = CH8.figure(ctx.scene, seenSpec, { width: ctx.narrow ? 1.6 : 2, z: 4 });
     const face = new PathMob(realSpec.paths[0].pts, { closed: true, stroke: K.muted, width: 1.5, z: 2 });
     const q = new Label('?', { at: CLOCK.real, size: ctx.narrow ? 30 : 40, color: K.muted, z: 6 });
-    return { mirror, seen, face, q };
+    return { mirror, seen, face, q, nums };
   }
   const CLOCK_SAY = {
     t1140: 'Yes, 11:40. The mirror swaps left and right: the minute hand on the 4 is really on the 8, and the hour hand is just before 12.',
@@ -901,8 +932,8 @@
     t1120: 'The hour is right, but the minute hand flips too: the 4 in the mirror is really the 8, which means 40 minutes. It is 11:40.',
   };
   beat('clock', {
-    learn: 'Your turn. In an old mystery novel, someone sees a clock in a mirror without knowing it. It seems to read 12:20. What time is it really?',
-    teach: 'Your turn: tap the real time below.',
+    learn: 'Your turn. In an old mystery, a man sees a clock in a mirror without realizing it. Its hands seem to say 12:20. Tap the box with the real time.',
+    teach: 'Your turn: tap the box with the real time.',
     ask: 'A clock seen in a mirror seems to read 12:20. What time is it really?',
     answer: '11:40: the mirror swaps left and right, so the minute hand on the 4 is really on the 8 (40 minutes), and the hour hand just past 12 is really just before 12.',
   }, async (ctx) => {
@@ -923,11 +954,13 @@
     await ctx.play(w.reveal('t1140'));
     cl.img = cl.seen.image(CH8.reflector(CLOCK.line), { color: K.gold, names: false, id: 'real' });
     await ctx.play(AnimGroup([fadeAll([cl.q], 0.4), cl.img.arrive({ runTime: 1.8 })]));
+    cl.numerals = CH8.figure(ctx.scene, cl.nums, { color: K.gold, width: ctx.narrow ? 1.6 : 2, z: 4 });
+    await ctx.play(cl.numerals.show({ runTime: 0.8, lag: 0.05 }));
   });
 
   // ================================================================== clock-why: left and right swap
   beat('clock-why', {
-    learn: 'Each tip and its image are level and equally far from the mirror. So the 4 and the 8 swap, and so do the two sides of 12.',
+    learn: 'Each hand’s tip and its image are level and equally far from the mirror. So the 4 and the 8 swap, and so do the two sides of 12.',
     teach: 'Left and right swap: the 4 and the 8.',
     ask: 'Why does the minute hand on the 4 in the mirror mean the 8 on the real clock?',
     answer: 'A point and its image are level and equally far from the mirror on opposite sides, so the 4 (right of center) and the 8 (left of center) swap.',
@@ -938,7 +971,7 @@
     const tipsSeen = [cl.seen.p('Mi'), cl.seen.p('H')], tipsReal = [cl.img.p('Mi'), cl.img.p('H')];
     cl.joins = tipsSeen.map((p, i) => join(p, tipsReal[i], { z: 5 }));
     await ctx.play(LaggedStart(cl.joins.map((j) => Create(j, { runTime: 0.8 })), { lagRatio: 0.5 }));
-    // tick k of the clock spec is path 1 + k: the seen clock's 8 tick sits where a 4 would be
+    // tick k of the clock spec is path 1 + k: the seen clock's 8 tick is mirrored to where a 4 would be
     const tick = (fig, k) => fig.paths[1 + k];
     await ctx.play(AnimGroup([Indicate(tick(cl.seen, 8), { scale: 1.6, runTime: 0.9 }), Indicate(tick(cl.img, 8), { scale: 1.6, runTime: 0.9 }), Indicate(cl.seen.paths[cl.seen.paths.length - 1], { scale: 1.1, runTime: 0.9 }), Indicate(cl.img.paths[cl.img.paths.length - 1], { scale: 1.1, runTime: 0.9 })]));
     await ctx.play(AnimGroup([Indicate(cl.seen.paths[cl.seen.paths.length - 2], { scale: 1.15, runTime: 0.9 }), Indicate(cl.img.paths[cl.img.paths.length - 2], { scale: 1.15, runTime: 0.9 })]));
@@ -965,7 +998,7 @@
     const mC = [0, WOOD.C[1]], mW = [0, WOOD.W[1]];
     const marks = [join(WOOD.C, WOOD.C1, { z: 4 }), join(WOOD.W, WOOD.W1, { z: 4 })];
     await ctx.play(AnimGroup(marks.map((m) => Create(m, { runTime: 0.7 }))));
-    const tk = [ticks(ctx, WOOD.C, mC, 1), ticks(ctx, mC, WOOD.C1, 1), ticks(ctx, WOOD.W, mW, 2), ticks(ctx, mW, WOOD.W1, 2)];
+    const tk = [ticks(ctx, WOOD.C, mC, 1), ticks(ctx, mC, WOOD.C1, 1), ticks(ctx, WOOD.W, mW, 2, { at: 0.75 }), ticks(ctx, mW, WOOD.W1, 2, { at: 0.25 })];
     const sq = [square(ctx, mC, WOOD.C1, [0, 8]), square(ctx, mW, WOOD.W1, [0, -1])];
     await ctx.play(AnimGroup([...tk.map((t) => t.show()), ...sq.map((s) => s.show())]));
     const away = [0, 8];

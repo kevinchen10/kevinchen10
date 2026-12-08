@@ -52,17 +52,22 @@
   // a soaring bird: a flat "m" of two wings, s wide, at (x, y)
   const bird = (x, y, s) => shift([[-1, 0.25], [-0.55, 0.55], [-0.1, 0.12], [0, 0], [0.1, 0.12], [0.55, 0.55], [1, 0.25]], x, y, s / 2);
   F.BIRDS = [[-8.6, 6.8, 1.5], [-5.4, 6.1, 1.3], [-2.4, 7, 1.2], [2.4, 6.3, 1.2], [5.6, 7, 1.4], [8.8, 6.2, 1.5]].map(([x, y, s]) => bird(x, y, s));
+  // on a phone the woodcut is small, so the birds fly higher, and the two by the steeples move in toward ℓ, clear of the
+  // names C and C′ and of the teal readouts above CW and C′W′
+  F.BIRDS_NARROW = [[-8.6, 7.1, 1.5], [-5.4, 7.2, 1.3], [-1.4, 7.4, 1.1], [1.4, 7.4, 1.1], [5.6, 7.2, 1.4], [8.8, 7.1, 1.5]].map(([x, y, s]) => bird(x, y, s));
+  F.birds = (narrow) => (narrow ? F.BIRDS_NARROW : F.BIRDS);
   F.nightHorizon = [[0.25, 2.6], [10.6, 2.6]];
 
   // ---------------------------------------------------------------- the mirror plane, the construction, two points
-  F.PLANE = { box: [-7, -3.6, 7, 3.6], line: [[0, -3.6], [0, 3.6]], P: [-4, 0.6], bounds: [-6, -3, 0, 3], snap: 0.2, sheet: [[-6.6, -3.3], [0, -3.3], [0, 3.3], [-6.6, 3.3]] };
+  F.PLANE = { box: [-7, -3.6, 7, 3.6], line: [[0, -3.6], [0, 3.6]], P: [-4, 0.6], bounds: [-6, -3, 0, 3], snap: 0.2, sheet: [[-6.6, -3.3], [0, -3.3], [0, 3.3], [-6.6, 3.3]], sheetNarrow: [[-4.8, -2.9], [0, -2.9], [0, 2.9], [-4.8, 2.9]] };
   const rP = 3.6, Pc = [-3, 0.6], h = Math.sqrt(rP * rP - Pc[0] * Pc[0]);
   F.CON = { box: [-6.5, -3.4, 6.5, 4.6], line: [[0, -3.4], [0, 4.6]], P: Pc, r: rP, A: [0, r3(Pc[1] + h)], B: [0, r3(Pc[1] - h)], C: [-Pc[0], Pc[1]], Aex: [0, Pc[1] + h], Bex: [0, Pc[1] - h] };
   F.TWO = {
     box: [-7, -3.6, 7, 3.6], line: [[0, -3.6], [0, 3.6]], bounds: [-6, -3, 6, 3.4],
-    A: [-4, 2.2], B: [-1.6, -1.2], A1: [4, 2.2], B1: [1.6, -1.2], C: [0, 2.2], D: [0, -1.2],
+    A: [-4, 2.2], B: [-2.4, -1.2], A1: [4, 2.2], B1: [2.4, -1.2], C: [0, 2.2], D: [0, -1.2],
   };
-  F.RAM = { box: [-6, -3, 6, 5], line: [[0, -3], [0, 5]], R: [-3, 1], M: [3, 1], A: [0, 3.5], range: [-2.5, 4] };
+  // A slides on ℓ only above RM (y = 1), where triangle RAM would flatten into a segment
+  F.RAM = { box: [-6, -3, 6, 5], line: [[0, -3], [0, 5]], R: [-3, 1], M: [3, 1], A: [0, 3.5], range: [1.8, 4.4] };
 
   // ---------------------------------------------------------------- the clock
   // The real clock at (3, 0) shows 11:40: the hour hand 10° before 12, the minute hand on the 8. What the mirror x = 0 shows

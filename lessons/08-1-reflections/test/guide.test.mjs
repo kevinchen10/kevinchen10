@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 37);
+  assert.equal(rows.length, 38);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['Reflection Distance Theorem', 'Equidistant Points Theorem', 'Complement Theorem', 'S.A.S.', 'r = 3.6', 'A (0, 2.59)', 'C (3, 0.6)', '4.16', '49.6°', '40.4°', '3.9', '12:20', '11:40', '12:40', '11:20', 'Day and Night', 'perpendicular bisector']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['Reflection Distance Theorem', 'Equidistant Points Theorem', 'Complement Theorem', 'S.A.S.', 'r = 3.6', 'A (0, 2.59)', 'C (3, 0.6)', '3.76', '49.6°', '40.4°', '3.9', '12:20', '11:40', '12:40', '11:20', 'Day and Night', 'perpendicular bisector']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.doesNotMatch(text.replace('Through the Looking-Glass', ''), /\bbook\b/i, 'the guide never mentions the book');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 10);
