@@ -1,7 +1,7 @@
 // Chapter 4 widgets (congruent triangles): window.CH4. Loaded after angles.js; uses E, G, W and AN.
 // The pure helpers (circleX, rayX, reflect, corr, match, isometry, fourBar) also load in Node (module.exports).
 //
-// FINAL API (the full text is in LESSON_TEMPLATE.md, section 12)
+// FINAL API (the full text is in LESSON_TEMPLATE.md, section 11b)
 //   Pure:   CH4.circleX(c1, r1, c2, r2) | CH4.rayX(p, deg1, q, deg2) | CH4.reflect(pts, a, b) | CH4.corr(src, dst)
 //           CH4.match(src, dst, part) | CH4.isometry(from, to) | CH4.fourBar(p1, p2, l2, l3, l4, theta, prev)
 //   Figures: CH4.poly(scene, verts, opts) | CH4.ticks(scene, p, q, n, opts) | CH4.arcs(scene, v, p, q, n, opts)

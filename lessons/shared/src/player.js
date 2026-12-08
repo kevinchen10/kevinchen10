@@ -40,6 +40,173 @@
     return `<span class="cap">${html}</span>`;
   }
 
+  // ------------------------------------------------------------ tint: color-linked captions
+  // A tint entry [pattern, color(, scope)] colors every whole-token occurrence of `pattern` in what the player shows:
+  // inside $tex$ it wraps the TeX fragment in \textcolor{color}{...}; outside it wraps the plain word(s) in a colored span.
+  // scope 'tex' or 'text' limits an entry to one of the two. Longest patterns win where matches overlap.
+  const RIGHT_WRONG = { '#83c167': 'right', '#fc6255': 'wrong' };
+  const escHTML = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function normColor(c) {
+    if (typeof c !== 'string') return null;
+    c = c.trim().toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(c)) return '#' + c.slice(1).split('').map((x) => x + x).join('');
+    if (/^#[0-9a-f]{6}$/.test(c) || /^[a-z]{3,20}$/.test(c)) return c;
+    return null;
+  }
+  // One entry, checked: { pattern, color, scope } | { pattern, remove: true } | a string saying why it was refused.
+  function checkTint(e) {
+    if (!Array.isArray(e) || e.length < 2) return `tint: an entry must be [pattern, color], got ${JSON.stringify(e)}`;
+    const [pattern, color, scope] = e;
+    if (typeof pattern !== 'string' || !pattern.trim()) return `tint: the pattern must be a non-empty string, got ${JSON.stringify(pattern)}`;
+    if (scope != null && scope !== 'tex' && scope !== 'text') return `tint: scope must be 'tex' or 'text', got ${JSON.stringify(scope)} for "${pattern}"`;
+    if (color === null || color === false) return { pattern: pattern.trim(), remove: true };
+    const c = normColor(color);
+    if (!c) return `tint: "${color}" is not a color (use #rrggbb) for "${pattern}"`;
+    if (RIGHT_WRONG[c]) return `tint: ${color} means ${RIGHT_WRONG[c]}; green and red are only for right and wrong, so "${pattern}" is not tinted`;
+    return { pattern: pattern.trim(), color: c, scope: scope || null };
+  }
+  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // compile a Map pattern -> { color, scope } into a list, longest pattern first
+  function compileTint(map) {
+    const out = [];
+    for (const [pattern, v] of map) out.push({ pattern, color: v.color, scope: v.scope, re: new RegExp(pattern.split(/\s+/).map(reEsc).join('\\s+'), 'g') });
+    return out.sort((a, b) => b.pattern.length - a.pattern.length || (a.pattern < b.pattern ? -1 : 1));
+  }
+  // Non-overlapping matches, longest pattern first; ok(s, e, t) decides whether a candidate counts.
+  function findTint(src, tints, scope, ok) {
+    const taken = [];
+    for (const t of tints) {
+      if (t.scope && t.scope !== scope) continue;
+      t.re.lastIndex = 0;
+      let m;
+      while ((m = t.re.exec(src))) {
+        const s = m.index, e = s + m[0].length;
+        t.re.lastIndex = s + 1;
+        if (e === s || !ok(s, e, t)) continue;
+        if (taken.some((r) => s < r.e && r.s < e)) continue;
+        taken.push({ s, e, color: t.color });
+      }
+    }
+    return taken.sort((a, b) => a.s - b.s);
+  }
+  const wordCh = (ch) => !!ch && /[\p{L}\p{N}_]/u.test(ch);
+  const plainOk = (src) => (s, e) => !(wordCh(src[s]) && wordCh(src[s - 1])) && !(wordCh(src[e - 1]) && wordCh(src[e]));
+  // TeX: whole tokens only (a run of letters and digits is one token), never part of a command name, never inside
+  // \textcolor{..}{..} or \color{..} (the author's own color wins), never an environment name or a length.
+  function groupEnd(tex, i) { // i at '{': index after its matching '}' (or -1)
+    let d = 0;
+    for (let k = i; k < tex.length; k++) {
+      const ch = tex[k];
+      if (ch === '\\') { k++; continue; }
+      if (ch === '{') d++;
+      else if (ch === '}' && --d === 0) return k + 1;
+    }
+    return -1;
+  }
+  function texGuards(tex) {
+    const guards = [];
+    const re = /\\([a-zA-Z]+|.)/g;
+    let m;
+    while ((m = re.exec(tex))) {
+      const s = m.index, name = m[1];
+      let e = s + m[0].length;
+      const groups = { textcolor: 2, color: 1, colorbox: 2, fcolorbox: 3, begin: 1, end: 1, hspace: 1, vspace: 1, kern: 0, mkern: 0, rule: 2, raisebox: 1 }[name];
+      if (groups) {
+        let k = e;
+        for (let g = 0; g < groups; g++) {
+          while (tex[k] === ' ') k++;
+          if (tex[k] !== '{') break;
+          const ge = groupEnd(tex, k);
+          if (ge < 0) break;
+          k = ge;
+        }
+        e = k;
+        re.lastIndex = Math.max(re.lastIndex, e);
+      }
+      guards.push({ s, e });
+    }
+    return guards;
+  }
+  const texWord = (ch) => !!ch && /[A-Za-z0-9]/.test(ch);
+  function tintTex(tex, tints) {
+    const guards = texGuards(tex);
+    const ok = (s, e) => {
+      if (texWord(tex[s]) && (texWord(tex[s - 1]) || tex[s - 1] === '\\')) return false;
+      if (tex[s] === '\\' && tex[s - 1] === '\\') return false;
+      if (texWord(tex[e - 1]) && texWord(tex[e])) return false;
+      if (tex[e - 1] === '\\') return false;
+      for (const g of guards) if (s < g.e && g.s < e && !(s <= g.s && g.e <= e)) return false;
+      let d = 0;
+      for (let k = s; k < e; k++) {
+        if (tex[k] === '\\') { k++; continue; }
+        if (tex[k] === '{') d++;
+        else if (tex[k] === '}' && --d < 0) return false;
+      }
+      return d === 0;
+    };
+    const hits = findTint(tex, tints, 'tex', ok);
+    if (!hits.length) return tex;
+    let out = '', at = 0;
+    for (const h of hits) {
+      const before = tex.slice(0, h.s).replace(/\s+$/, '');
+      // after ^, _ or a command the colored part is one argument, so it gets braces of its own
+      const brace = /[\^_]$/.test(before) || /\\[a-zA-Z]+$/.test(before);
+      const frag = `\\textcolor{${h.color}}{${tex.slice(h.s, h.e)}}`;
+      out += tex.slice(at, h.s) + (brace ? `{${frag}}` : frag);
+      at = h.e;
+    }
+    return out + tex.slice(at);
+  }
+  // Plain text with its tinted stretches wrapped; everything is escaped.
+  function tintPlain(src, ranges, from, to) {
+    let html = '', k = from;
+    for (const r of ranges) {
+      if (r.e <= k || r.s >= to) continue;
+      const s = Math.max(r.s, k), e = Math.min(r.e, to);
+      if (s > k) html += escHTML(src.slice(k, s));
+      html += `<span class="tint" style="color:${r.color}">${escHTML(src.slice(s, e))}</span>`;
+      k = e;
+    }
+    if (k < to) html += escHTML(src.slice(k, to));
+    return html;
+  }
+  // captionHTML with tints: the same markup, every caption character escaped, tinted tokens colored.
+  // With no tints it is captionHTML itself, so lessons without `tint` render exactly as before.
+  function tintedCaptionHTML(text, tints) {
+    if (!tints || !tints.length) return captionHTML(text);
+    const parts = String(text).split(/(\$[^$]+\$)/);
+    let html = '';
+    for (const part of parts) {
+      if (!part) continue;
+      if (part[0] === '$' && part.length > 1 && part[part.length - 1] === '$') {
+        const src = part.slice(1, -1);
+        let tex = tintTex(src, tints), m;
+        if (tex !== src) {
+          // a tint must never break a formula: if the tinted TeX does not parse, show it untinted
+          try { katex.renderToString(tex, { throwOnError: true }); } catch (e) { tex = src; }
+        }
+        try { m = katex.renderToString(tex, { throwOnError: false }); } catch (e) { m = escHTML(part); }
+        html += `<span class="w">${m}</span>`;
+      } else {
+        for (const seg of part.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
+          if (!seg) continue;
+          let tag = null, body = seg;
+          if (/^\*\*[^*]+\*\*$/.test(seg)) { tag = 'b'; body = seg.slice(2, -2); }
+          else if (/^\*[^*]+\*$/.test(seg)) { tag = 'i'; body = seg.slice(1, -1); }
+          const ranges = findTint(body, tints, 'text', plainOk(body));
+          const re = /\s+|\S+/g;
+          let t;
+          while ((t = re.exec(body))) {
+            if (/^\s/.test(t[0])) { html += ' '; continue; }
+            const inner = tintPlain(body, ranges, t.index, t.index + t[0].length);
+            html += `<span class="w">${tag ? `<${tag}>${inner}</${tag}>` : inner}</span>`;
+          }
+        }
+      }
+    }
+    return `<span class="cap">${html}</span>`;
+  }
+
   class Player {
     constructor(beats, scene, dom, lessonMode) {
       this.beats = beats; this.scene = scene; this.dom = dom;
@@ -51,6 +218,9 @@
       this.gate = null;  // current ask/explore gate
       this.ff = false;   // fast-forward requested in this beat
       this.pendingSay = null;
+      this.tintErrors = new Set();
+      this.baseTint = (root.LESSON && root.LESSON.tint) || null;
+      this.resetTint();
       this.reduced = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (this.reduced) scene.timeScale = 0.3;
       // a double-click counts once: its second click (detail 2) would skip the new beat's animation
@@ -90,6 +260,8 @@
           P.setSay(learn, teach, rebuilding || P.scene.instant);
         },
         caption(text) { alive(); P.setSay(text, undefined, rebuilding || P.scene.instant); },
+        // add or replace tint entries from this beat on (going to beat k replays beats 0..k-1, so the tints follow the path)
+        tint(list) { alive(); P.addTint(list); },
         poke() { P.refresh(); },
         draft: () => P.drafts[beat.id],
         // Wait for the learner to commit a guess. `widget` exposes draft, setDraft(v) and onChange.
@@ -148,6 +320,7 @@
       this.scene.measure();
       this.updateInsets();
       this.pendingSay = null;
+      this.resetTint(); // tints come from the lesson, then from beats 0..i as they replay
       this.dom.progress.style.width = `${((i + 1) / this.beats.length * 100).toFixed(3)}%`;
       this.setMode('rebuild');
       try {
@@ -156,7 +329,7 @@
         for (let j = 0; j < upto; j++) await this.beats[j].run(this.makeCtx(j, gen, true));
         if (gen !== this.gen) return;
         this.scene.render();
-        if (this.pendingSay) { this.showSay(this.pendingSay.learn, this.pendingSay.teach, true); this.pendingSay = null; }
+        if (this.pendingSay) { this.showSay(this.pendingSay.learn, this.pendingSay.teach, true, this.pendingSay.tint); this.pendingSay = null; }
         if (finishedHere) { this.scene.instant = false; this.setMode('done'); return; }
         this.scene.instant = !animate;
         this.setMode('running');
@@ -279,17 +452,33 @@
     }
     // learn text is shown as the subtitle (learning mode); teach text as the direction (teaching mode)
     setSay(learn, teach, instant) {
-      if (this.mode === 'rebuild') { this.pendingSay = { learn, teach }; return; }
+      if (this.mode === 'rebuild') { this.pendingSay = { learn, teach, tint: this.tintList() }; return; }
       this.showSay(learn, teach, instant);
     }
-    showSay(learn, teach, instant) {
+    // ------------------------------------------------------------ tint state
+    resetTint() { this.tint = new Map(); this.tintC = null; if (this.baseTint) this.addTint(this.baseTint); }
+    addTint(list) {
+      if (!list) return;
+      if (!Array.isArray(list)) { this.tintError(`tint: expected a list of [pattern, color], got ${JSON.stringify(list)}`); return; }
+      if (typeof list[0] === 'string') list = [list]; // a single [pattern, color]
+      for (const e of list) {
+        const c = checkTint(e);
+        if (typeof c === 'string') { this.tintError(c); continue; }
+        if (c.remove) this.tint.delete(c.pattern);
+        else this.tint.set(c.pattern, { color: c.color, scope: c.scope });
+      }
+      this.tintC = null;
+    }
+    tintError(msg) { if (this.tintErrors.has(msg)) return; this.tintErrors.add(msg); console.error(msg); }
+    tintList() { if (!this.tintC) this.tintC = compileTint(this.tint); return this.tintC; }
+    showSay(learn, teach, instant, tint = this.tintList()) {
       this.say_ = { learn, teach };
       const learning = this.lessonMode === 'learn';
       const on = learning ? this.dom.caption : this.dom.direction, off = learning ? this.dom.direction : this.dom.caption;
       const text = learning ? learn : teach;
       off.innerHTML = '';
       if (text == null || text === '') { on.innerHTML = ''; return; }
-      on.innerHTML = captionHTML(text);
+      on.innerHTML = tint.length ? tintedCaptionHTML(text, tint) : captionHTML(text);
       const words = [...on.querySelectorAll('.w')];
       if (instant || this.reduced) { for (const w of words) { w.style.transition = 'none'; w.classList.add('on'); } return; }
       words.forEach((w, k) => { w.style.transitionDelay = `${Math.min(k * 28, 900)}ms`; });
@@ -341,6 +530,7 @@
 
   root.P = {
     Player, captionHTML, modeStore,
+    tint: { captionHTML: tintedCaptionHTML, check: checkTint, compile: (list) => compileTint(new Map(list.map(checkTint).filter((c) => typeof c !== 'string' && !c.remove).map((c) => [c.pattern, c]))), tex: tintTex },
     start(beats, scene, dom, mode) { const p = new Player(beats, scene, dom, mode); root.player = p; p.start(); return p; },
   };
 })(window);

@@ -360,6 +360,8 @@
       } else if (this.leaves) {
         for (const lf of this.leaves) { lf.style.opacity = ''; lf.style.filter = ''; }
       }
+      // glyphs a TransformMatchingTex is carrying stay hidden in the label itself
+      if (this.hold) for (const e of this.hold) e.style.opacity = 0;
     }
     getGeom() { return typeof this.at === 'function' ? null : { at: this.at.slice() }; }
     setGeom(fn, g) { if (g) this.at = fn(g.at); }
@@ -442,6 +444,8 @@
     return out;
   }
   function Transform(target, props, opts = {}) {
+    // Transform(label, otherLabel) morphs one formula into the other (props that are a Label are not a list of values)
+    if (target instanceof Label && props instanceof Label) return TransformMatchingTex(target, props, opts);
     return each(target, (m) => {
       let from = null;
       return new Anim(opts, {
@@ -494,6 +498,290 @@
       finish: () => { m.scale = 1; },
     }), opts);
   }
+
+  // ---------------------------------------------------------------- moving equations
+  // Pair two lists of glyph texts: a longest common subsequence (same text, same order); among the equally long ones,
+  // the pairing whose glyphs travel least (cost(i, j) in px), so repeated symbols pair with their nearest partner.
+  // Returns [[i, j], ...] in order.
+  function matchGlyphs(a, b, cost) {
+    const n = a.length, m = b.length, BIG = 1e6;
+    const cap = Math.min(1e4, BIG / (Math.min(n, m) + 2)); // so the trips of all matches never outweigh one more match
+    const c = (i, j) => (cost ? Math.min(cap, Math.max(0, cost(i, j))) : 0);
+    const S = [];
+    for (let i = 0; i <= n; i++) S.push(new Float64Array(m + 1));
+    const take = (i, j) => BIG - c(i, j) + S[i + 1][j + 1];
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        let v = Math.max(S[i + 1][j], S[i][j + 1]);
+        if (a[i] === b[j]) v = Math.max(v, take(i, j));
+        S[i][j] = v;
+      }
+    }
+    const pairs = [];
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j] && S[i][j] === take(i, j)) { pairs.push([i, j]); i++; j++; }
+      else if (S[i + 1][j] >= S[i][j + 1]) i++;
+      else j++;
+    }
+    return pairs;
+  }
+  const INK = /[^\s​-‍﻿]/;
+  // The glyphs of a label, in reading order: one per character of KaTeX text, one per word of a Text label.
+  // { text, node, s, e, host } where node/s/e is the stretch of a text node and host the element holding it.
+  function glyphUnits(label) {
+    const el = label && label.el;
+    if (!el) return [];
+    const out = [];
+    const rootEl = el.querySelector('.katex-html') || el;
+    const walk = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      const t = n.data;
+      if (label.isText) {
+        const re = /\S+/g;
+        let w;
+        while ((w = re.exec(t))) out.push({ text: w[0], node: n, s: w.index, e: w.index + w[0].length, host: n.parentElement });
+      } else {
+        let k = 0;
+        for (const ch of t) { if (INK.test(ch)) out.push({ text: ch, node: n, s: k, e: k + ch.length, host: n.parentElement }); k += ch.length; }
+      }
+    }
+    return out;
+  }
+  // The glyph texts of a fragment as the label would show them (TeX through KaTeX, words for a Text label).
+  function fragTexts(label, frag) {
+    if (label.isText) return String(frag).split(/\s+/).filter(Boolean);
+    const div = document.createElement('div');
+    try { katex.render(String(frag), div, { throwOnError: false, output: 'html' }); } catch (e) { div.textContent = String(frag); }
+    const out = [];
+    for (const ch of div.textContent) if (INK.test(ch)) out.push(ch);
+    return out;
+  }
+  // Where a fragment sits among a label's glyphs: the first free occurrence that is a whole token (no letter or digit
+  // glued on either side), else the first free occurrence. Returns its glyph indices, or null.
+  function findFrag(units, seq, used) {
+    if (!seq.length) return null;
+    const alnum = (u) => !!u && /^[\p{L}\p{N}]$/u.test(u.text);
+    let first = null;
+    for (let i = 0; i + seq.length <= units.length; i++) {
+      let hit = true;
+      for (let k = 0; k < seq.length && hit; k++) if (used.has(i + k) || units[i + k].text !== seq[k]) hit = false;
+      if (!hit) continue;
+      const idx = seq.map((_, k) => i + k);
+      const whole = !(alnum(units[i]) && alnum(units[i - 1])) && !(alnum(units[i + seq.length - 1]) && alnum(units[i + seq.length]));
+      if (whole) return idx;
+      if (!first) first = idx;
+    }
+    return first;
+  }
+  const rgbOf = (s) => { const m = String(s).match(/[\d.]+/g); return m && m.length >= 3 ? m.slice(0, 3).map(Number) : [255, 255, 255]; };
+
+  // The layer that carries the moving glyphs. It is drawn after the labels, so it reads where they are in this frame
+  // (a camera move, an updater) and the glyphs follow.
+  class MorphLayer extends Mob {
+    constructor(anim, z) { super({ z }); this.anim = anim; }
+    parentEl(scene) { return scene.labels; }
+    createEl() {
+      const d = document.createElement('div');
+      d.className = 'morph';
+      d.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none';
+      return d;
+    }
+    draw() { this.anim.place(); }
+  }
+
+  // TransformMatchingTex(from, to, { runTime | run_time, extra: [label, ...], key: [[fromFrag, toFrag], ...], rateFunc })
+  // Glyphs with the same text move from their place in `from` to their place in `to`; glyphs only in `from` fade out
+  // and shrink a little where they are; glyphs only in `to` fade in, or fly in from an `extra` label that has them (the
+  // extra labels stay as they are). `key` pairs fragments by hand; a null side leaves the other fragment unpaired
+  // ([fromFrag, null] fades it out, [null, toFrag] lets it come from an extra label). At the end `from` is off the stage
+  // and `to` is on it as usual. While the scene replays instantly it jumps straight there.
+  class MorphTex extends Anim {
+    constructor(from, to, opts = {}) {
+      super(Object.assign({}, opts, { runTime: opts.runTime ?? opts.run_time ?? 1.2 }));
+      this.from = from; this.to = to;
+      this.extra = members(opts.extra || []).filter((m) => m instanceof Label);
+      this.key = opts.key || [];
+      this.toOpacity = opts.to ?? null;
+      this.alpha = 0; this.layer = null; this.glyphs = [];
+    }
+    begin(scene) {
+      scene = scene || this.scene || this.from.scene || this.to.scene;
+      this.scene = scene; this.begun = true;
+      const { from, to } = this;
+      this.fromOp = from.style.opacity;
+      this.toOp = this.toOpacity ?? (to.style.opacity || 1);
+      if (!scene || scene.instant || typeof document === 'undefined') { this.skip = true; return; }
+      to.reveal = 1;
+      to.style.opacity = 0;
+      if (!to.scene) scene.add(to); else to.draw(scene);
+      if (from.scene && from.reveal < 1) { from.reveal = 1; from.draw(scene); }
+      const A = from.scene ? glyphUnits(from) : [], B = glyphUnits(to);
+      const range = document.createRange();
+      const rectOf = (u) => { range.setStart(u.node, u.s); range.setEnd(u.node, u.e); return range.getBoundingClientRect(); };
+      const ctr = (u) => { const r = rectOf(u); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      const pa = A.map(ctr), pb = B.map(ctr);
+      const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+      const pairs = [], usedA = new Set(), usedB = new Set();
+      // pairings by hand first
+      for (const kv of this.key) {
+        const [fa, fb] = kv || [];
+        const ia = fa != null && fa !== '' ? findFrag(A, fragTexts(from, fa), usedA) : null;
+        const ib = fb != null && fb !== '' ? findFrag(B, fragTexts(to, fb), usedB) : null;
+        if ((fa != null && fa !== '' && !ia) || (fb != null && fb !== '' && !ib)) {
+          console.warn(`TransformMatchingTex: key ${JSON.stringify(kv)} names a fragment that is not there`);
+          continue;
+        }
+        if (ia) ia.forEach((i) => usedA.add(i));
+        if (ib) ib.forEach((j) => usedB.add(j));
+        if (ia && ib) for (let k = 0; k < Math.min(ia.length, ib.length); k++) pairs.push([ia[k], ib[k]]);
+      }
+      const keyedB = new Set(pairs.map((p) => p[1]));
+      // then the longest common subsequence of the rest
+      const nKeyed = pairs.length;
+      const ra = A.map((_, i) => i).filter((i) => !usedA.has(i)), rb = B.map((_, j) => j).filter((j) => !usedB.has(j));
+      for (const [i, j] of matchGlyphs(ra.map((i) => A[i].text), rb.map((j) => B[j].text), (i, j) => dist(pa[ra[i]], pb[rb[j]]))) pairs.push([ra[i], rb[j]]);
+      const inOrder = pairs.slice(nKeyed);
+      // and once more among what is left, so a term that changes sides ("+ 25" becomes "- 25") moves across
+      const left = (n, used, k) => [...Array(n).keys()].filter((i) => !used.has(i) && !pairs.some((p) => p[k] === i));
+      const la = left(A.length, usedA, 0), lb = left(B.length, usedB, 1);
+      for (const [i, j] of matchGlyphs(la.map((i) => A[i].text), lb.map((j) => B[j].text), (i, j) => dist(pa[la[i]], pb[lb[j]]))) pairs.push([la[i], lb[j]]);
+      const matchedA = new Set(pairs.map((p) => p[0])), matchedB = new Set(pairs.map((p) => p[1]));
+      // glyphs of `to` still unpaired may come from an extra label
+      const donors = new Map();
+      for (const ex of this.extra) {
+        if (!ex.scene || !ex.el) continue;
+        const X = glyphUnits(ex), px = X.map(ctr);
+        const open = B.map((_, j) => j).filter((j) => !matchedB.has(j) && !donors.has(j));
+        for (const [i, j] of matchGlyphs(X.map((u) => u.text), open.map((j) => B[j].text), (i, j) => dist(px[i], pb[open[j]]))) donors.set(open[j], { label: ex, unit: X[i] });
+      }
+      // one moving glyph for every glyph of `from` and `to`
+      const G = [];
+      // a glyph that changes places with others (it crosses a glyph that keeps its order) hops over them on an arc
+      const crosses = (i, j) => inOrder.some(([i2, j2]) => (i - i2) * (j - j2) < 0);
+      for (const [i, j] of pairs) G.push({ kind: 'move', src: A[i], dst: B[j], srcLabel: from, keyed: keyedB.has(j), arc: crosses(i, j) });
+      // glyphs that fade out (or in) side by side shrink (or grow) together, about the middle of their run
+      let run = null;
+      A.forEach((u, i) => {
+        if (matchedA.has(i)) { run = null; return; }
+        if (!run) run = [];
+        const g = { kind: 'out', src: u, srcLabel: from, run };
+        run.push(g); G.push(g);
+      });
+      run = null;
+      B.forEach((u, j) => {
+        if (matchedB.has(j)) { run = null; return; }
+        const d = donors.get(j);
+        if (d) { run = null; G.push({ kind: 'fly', src: d.unit, dst: u, srcLabel: d.label }); return; }
+        if (!run) run = [];
+        const g = { kind: 'in', dst: u, run };
+        run.push(g); G.push(g);
+      });
+      // hide the real glyphs (the labels keep drawing their bars and lines, which cross-fade)
+      from.hold = new Set(A.map((u) => u.host));
+      to.hold = new Set(B.map((u) => u.host));
+      for (const e of from.hold) e.style.opacity = 0;
+      for (const e of to.hold) e.style.opacity = 0;
+      const z = Math.max(from.z || 0, to.z || 0, ...this.extra.map((m) => m.z || 0)) + 1;
+      this.layer = new MorphLayer(this, z);
+      this.layer.mount(scene); // not in scene.mobs yet: the glyphs need measuring first
+      const L = scene.labels.getBoundingClientRect();
+      const FONT = ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'fontVariant', 'letterSpacing', 'lineHeight'];
+      // a copy of one glyph in its own font, measured where it sits untransformed
+      const copy = (u) => {
+        const cs = getComputedStyle(u.host);
+        const d = document.createElement('div');
+        d.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;white-space:pre;pointer-events:none';
+        const sp = document.createElement('span');
+        sp.textContent = u.text;
+        for (const k of FONT) sp.style[k] = cs[k];
+        d.appendChild(sp);
+        this.layer.el.appendChild(d);
+        const r = sp.getBoundingClientRect();
+        return { el: d, font: [cs.fontFamily, cs.fontStyle, cs.fontWeight, cs.fontVariant].join('|'), bx: r.left - L.left, by: r.top - L.top, w0: Math.max(1e-3, r.width), h0: Math.max(1e-3, r.height), rgb: rgbOf(cs.color) };
+      };
+      for (const g of G) {
+        g.e0 = copy(g.src || g.dst);
+        // a glyph that changes font on the way (upright to italic, say) cross-fades between its two looks
+        // (and so does one that changes size, so it lands exactly as the target draws it, or one a key pairs with another symbol)
+        if (g.src && g.dst) { const e1 = copy(g.dst); if (e1.font !== g.e0.font || g.src.text !== g.dst.text || Math.abs(e1.h0 / g.e0.h0 - 1) > 0.02) g.e1 = e1; else e1.el.remove(); g.rgb1 = e1.rgb; }
+        g.o0 = g.kind === 'fly' ? (g.srcLabel.style.opacity ?? 1) : this.fromOp;
+      }
+      this.glyphs = G;
+      this.range = range;
+      this.rectOf = rectOf;
+      scene.mobs.push(this.layer); // drawn after every label that is already on stage
+      this.place();
+      scene.requestRender();
+    }
+    interpolate(a) {
+      this.alpha = a;
+      if (this.skip || !this.layer) return;
+      this.from.style.opacity = this.fromOp * (1 - a);
+      this.to.style.opacity = this.toOp * a;
+    }
+    // put every moving glyph where it belongs at this alpha, from where the labels are now
+    place() {
+      if (!this.layer || !this.scene) return;
+      const a = this.alpha, L = this.scene.labels.getBoundingClientRect();
+      const box = (u, last) => {
+        const r = this.rectOf(u);
+        if (!r.width && !r.height) return last || null;
+        return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height };
+      };
+      const put = (e, x, y, h, op, rgb) => {
+        const k = h / e.h0;
+        e.el.style.transform = `translate(${(x - e.bx * k).toFixed(3)}px, ${(y - e.by * k).toFixed(3)}px) scale(${k.toFixed(5)})`;
+        e.el.style.opacity = op;
+        e.el.style.color = `rgb(${rgb.map((v) => Math.round(v)).join(', ')})`;
+      };
+      for (const g of this.glyphs) {
+        g.r0 = g.src ? box(g.src, g.r0) : null;
+        g.r1 = g.dst ? box(g.dst, g.r1) : null;
+      }
+      for (const g of this.glyphs) {
+        const r0 = g.r0, r1 = g.r1;
+        if (r0 && r1) {
+          let op = lerp(g.o0, this.toOp, a);
+          // a copy leaving an extra label starts on top of its original: it comes in as it lifts off, so the original
+          // does not look bolder for a moment
+          if (g.kind === 'fly') op *= smooth(a / 0.2);
+          const x = lerp(r0.x, r1.x, a), h = lerp(r0.h, r1.h, a), y = lerp(r0.y, r1.y, a) - (g.arc ? 0.9 * h * Math.sin(Math.PI * a) : 0);
+          const rgb = g.e0.rgb.map((v, i) => lerp(v, g.rgb1[i], a));
+          if (g.e1) { put(g.e0, x, y, h, op * (1 - a), rgb); put(g.e1, x, y, h, op * a, rgb); }
+          else put(g.e0, x, y, h, op, rgb);
+        } else {
+          // fading out shrinks a little about the middle of its run; fading in grows back to full size
+          const r = r0 || r1, s = r0 ? 1 - 0.25 * a : 0.75 + 0.25 * a;
+          if (!r) continue;
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (const q of g.run) { const b = q.r0 || q.r1; if (!b) continue; x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }
+          const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+          put(g.e0, cx + (r.x - cx) * s, cy + (r.y - cy) * s, r.h * s, r0 ? this.fromOp * (1 - a) : this.toOp * a, g.e0.rgb);
+        }
+      }
+    }
+    finish() {
+      if (this.done) return;
+      if (!this.begun) this.begin(this.scene);
+      this.update(1);
+      const { from, to } = this, scene = this.scene || from.scene || to.scene;
+      if (this.layer) { if (this.layer.scene) this.layer.scene.remove(this.layer); else this.layer.unmount(); this.layer = null; }
+      this.glyphs = [];
+      for (const m of [from, to]) {
+        if (m.hold) { for (const e of m.hold) e.style.opacity = ''; m.hold = null; }
+      }
+      if (from.scene) from.scene.remove(from);
+      from.style.opacity = this.fromOp;
+      to.style.opacity = this.toOp;
+      to.reveal = 1;
+      if (scene && !to.scene) scene.add(to);
+      else if (scene) to.draw(scene);
+      this.done = true;
+      if (this.hooks.finish) this.hooks.finish();
+    }
+  }
+  const TransformMatchingTex = (from, to, opts = {}) => new MorphTex(from, to, opts);
 
   // ---------------------------------------------------------------- scene and camera
   class Camera {
@@ -644,7 +932,7 @@
     Wait, Track, tween,
     Mob, PathMob, Line, Poly, Arc, Dot, Glyph, Label, Text, members,
     VGroup: function (mobs) { return new VGroup(mobs); },
-    Create, Uncreate, Write, FadeIn, FadeOut, Transform, Rotate, Shift, MoveAlong, ShowPassingFlash, Indicate,
+    Create, Uncreate, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, matchGlyphs, Rotate, Shift, MoveAlong, ShowPassingFlash, Indicate,
     Camera, Scene, svgEl, mergeInsets,
   };
   const G = root.G || (typeof require !== 'undefined' ? require('./geom.js') : null);
