@@ -277,7 +277,7 @@
     "source": "La Géométrie, Book I, 1637 (trans. D. E. Smith and M. L. Latham, 1925)",
     "attributed": false,
     "ask": "Descartes multiplies two lengths just by drawing one parallel line. What does the parallel line do to the two sides it crosses?",
-    "answer": "It splits both sides in the same ratio, so BE : BD = BC : BA. With BA as the unit, that makes BE equal to BD times BC."
+    "answer": "It splits both sides in the same ratio, so BE/BD = BC/BA. With BA as the unit, that makes BE equal to BD times BC."
   },
   "10-3-similar-polygons": {
     "text": "Similar rectilineal figures are such as have their angles severally equal and the sides about the equal angles proportional.",
