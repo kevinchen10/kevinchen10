@@ -219,9 +219,9 @@ test('opposite: DA is opposite BC and ∠D is opposite ∠B; a wrong pick is tol
   await o.ctx.close();
 });
 
-test('the marked trapezoid: picking Parallelogram is told that ticks mean equal, not parallel', async () => {
+test('the marked trapezoid: picking Parallelogram is told that ticks only say equal, and the drawn sides lean together', async () => {
   const o = await guessOn(LAPTOP, 'name-it', tapOpt('para'));
-  assert.match(await capS(o.page), /^Thetickssaytheslantedsidesareequal,notparallel/);
+  assert.match(await capS(o.page), /^Ticksonlysayequal,neverparallel\.Theseslantedsidesleantogether/);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
@@ -232,6 +232,9 @@ test('the proof: diagonal AC, six steps with their reasons, and the theorem card
   assert.equal(await page.evaluate(() => new Set([...document.querySelectorAll('[data-row]')].map((e) => e.dataset.row).filter((r) => /^p\d$/.test(r))).size), 6);
   const t = await page.evaluate(() => document.body.innerText);
   for (const s of ['Given', 'Two points determine a line', 'Triangle Angle Sum Theorem', 'Addition (step 3)', 'Betweenness of Rays Theorem', 'Substitution (steps 4 and 5)', 'Quadrilateral Angle Sum Theorem']) assert.ok(t.includes(s), s);
+  // on a laptop the figure stays beside the table, and the arcs ∠1 to ∠4 that steps 3 to 5 speak of are back on it
+  const shown = await page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => +getComputedStyle(e).opacity > 0.5).map((e) => e.textContent.replace(/\s/g, '')));
+  for (const k of ['1', '2', '3', '4']) assert.ok(shown.some((x) => x === k || x.startsWith(k + k)), `arc ${k} is labeled on the figure: ${shown.join('|')}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -301,7 +304,7 @@ test('the hook is resolved: the open pane is a trapezoid, the closed pane a rect
   o = await guessOn(PHONE, 'pane-guess', tapOpt('trap'));
   assert.match(await capS(o.page), /^Yes\.Itsleftandrightedgesstandupright/);
   await goTo(o.page, await idx(o.page, 'resolve')); await settle(o.page);
-  assert.match(await capS(o.page), /^Theclosedpaneisarectangle.*paintedasatrapezoid/);
+  assert.match(await capS(o.page), /^Theclosedpanehasfourrightangles:arectangle.*paintedasatrapezoid/);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });

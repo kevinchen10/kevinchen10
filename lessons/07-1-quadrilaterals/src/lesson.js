@@ -148,7 +148,7 @@
 
   // ================================================================== 2. window: the hook
   beat('window', {
-    learn: 'René Magritte painted a window like this. Through the glass we see a cloudy sky, yet the open pane shows only darkness.',
+    learn: 'René Magritte painted a window like this. Through the glass we see a cloudy sky, yet behind the open pane there is only darkness.',
     teach: 'A window painted by René Magritte.',
     ask: 'What is strange about this window?',
     answer: 'The glass seems to show a cloudy sky, but where the right pane has swung open there is only darkness behind it.',
@@ -324,7 +324,7 @@
   });
 
   beat('same-words', {
-    learn: 'The same words work for vertices and angles: A and B, at two ends of a side, are consecutive; A and C are opposite.',
+    learn: 'The same words work for vertices and angles: A and B, the two ends of a side, are consecutive; A and C, not joined by any side, are opposite.',
     teach: 'The same words for vertices and angles.',
     ask: 'Which vertices of ABCD are consecutive to A, and which is opposite A?',
     answer: 'B and D are consecutive to A (each shares a side with it); C is opposite A.',
@@ -365,6 +365,8 @@
     ctx.say();
     S.arc.B.set({ color: K.text, labelColor: K.text });
     await ctx.play(S.arc.B.flash());
+    // back to gray, like the other three: the direction asks for a tap on one of four gray marks
+    S.arc.B.set({ color: K.muted, labelColor: K.muted });
     const w = (S.pick = CH7.pick(ctx.scene, S.q.items({ angles: ['A', 'B', 'C', 'D'] })));
     const g = await ctx.ask(w, { default: 'D' });
     say(ctx, OPP_ANGLE[g] || OPP_ANGLE.D, '∠D is opposite ∠B.');
@@ -532,8 +534,8 @@
 
   // ---- 20. name-it: arrowheads on one pair, ticks on the other
   const NAME_IT = {
-    trap: 'Yes. Only the top and bottom are marked parallel. The ticks say the other two sides are equal, not parallel: they lean together.',
-    para: 'The ticks say the slanted sides are equal, not parallel. Extend them and they meet. Only one pair is parallel: a trapezoid.',
+    trap: 'Yes. Only the top and bottom are marked parallel. Ticks only say the slanted sides are equal; they lean together, so not parallel.',
+    para: 'Ticks only say equal, never parallel. These slanted sides lean together: extended, they meet. One parallel pair: a trapezoid.',
     rhom: 'A rhombus needs all four sides equal; here only the two slanted sides are marked equal. One parallel pair: a trapezoid.',
   };
   const NAME_ITEMS = [{ id: 'para', text: 'Parallelogram' }, { id: 'trap', text: 'Trapezoid' }, { id: 'rhom', text: 'Rhombus' }];
@@ -543,7 +545,7 @@
     learn: 'This one has arrowheads on one pair of sides and ticks on the other pair. Which name fits it? Tap a name in the boxes below.',
     teach: 'Tap the name box that fits the marks.',
     ask: 'Which special name fits a quadrilateral with one pair of sides marked parallel and the other pair marked equal?',
-    answer: 'Trapezoid: only one pair is parallel; the ticks say the other two sides are equal, not parallel, and extended they meet.',
+    answer: 'Trapezoid: only the top and bottom are marked parallel. The ticks only say the slanted sides are equal; they are drawn leaning together, and extended they meet, so they are not parallel.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, NAME_ITEMS));
@@ -777,7 +779,11 @@
     ctx.scene.baseInsets = Object.assign({}, keep, { top: keep.top + C.inset().top });
     const p = (S.proof = W.proof(ctx.scene, PROOF_ROWS(), n ? { place: 'top', size: 15 } : { place: 'left', width: Math.round(0.54 * ctx.size.w), size: 15 }));
     ctx.scene.baseInsets = keep;
-    if (!n) await ctx.play(cam(ctx, proofSpec(ctx, merge({ top: C.inset().top }, { left: p.inset().left })), { runTime: 0.9 }));
+    if (!n) {
+      await ctx.play(cam(ctx, proofSpec(ctx, merge({ top: C.inset().top }, { left: p.inset().left })), { runTime: 0.9 }));
+      // steps 3 to 5 speak of ∠1 to ∠4: their small numbered arcs come back beside the gold arc at A and the teal one at C
+      await ctx.play(LaggedStart([1, 2, 3, 4].map((k) => S.part[k].show()), { lagRatio: 0.3 }));
+    }
     await ctx.play(p.show());
     await ctx.play(C.show());
   });
@@ -853,22 +859,24 @@
     S.vnames = [S.dent, S.conv].flatMap((P) => ['A', 'B', 'C', 'D'].map((v) => P._vertex(v).nameMob));
     await ctx.play(FadeOut(S.vnames, { runTime: 0.4 }));
     await ctx.play(LaggedStart(S.lines.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.15 }));
-    // the two lines along the dent's sides run on through the figure
+    // the two lines along the dent's sides run on through the figure: they brighten but stay dashed, and the dented
+    // figure's own sides thicken, so its outline stays readable among the lines
     const cut = [dl[0], dl[1]];
-    for (const m of cut) m.set({ stroke: K.text, width: 2, dash: null });
+    for (const m of cut) m.set({ stroke: K.text, width: 1.6 });
+    for (const k of QSIDES) S.dent.side(k.join('')).set({ width: 3 });
     await ctx.play(AnimGroup(cut.map((m) => ShowPassingFlash(m, { color: K.text, strokeWidth: 5, runTime: 1.2, width: 0.4 }))));
   });
 
   // ---- 32. assume-convex
   beat('assume-convex', {
-    learn: 'Every quadrilateral with a special name is convex: both diagonals stay inside. From now on, our quadrilaterals are convex.',
+    learn: 'All five special shapes are convex. In a convex one both diagonals run inside, so the proof works. From now on, quadrilaterals are convex.',
     teach: 'From now on: convex, unless we say so.',
     ask: 'Why may we assume quadrilaterals are convex from now on?',
     answer: 'All the specially named quadrilaterals are convex, and in a convex quadrilateral both diagonals lie inside it, so a diagonal really does cut it into two triangles.',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, S.lines, 0.5);
-    for (const k of QSIDES) S.dent.side(k.join('')).set({ color: '#555555' });
+    for (const k of QSIDES) S.dent.side(k.join('')).set({ color: '#555555', width: ctx.narrow ? 1.8 : 2 });
     for (const v of ['A', 'B', 'C', 'D']) S.dent._vertex(v).nameMob.color = '#666666';
     S.words[0].color = '#666666';
     await ctx.play(FadeIn(S.vnames, { runTime: 0.5 }));
@@ -899,8 +907,8 @@
     await wipe(ctx);
     ctx.say();
     await cardFonts();
+    // the theorem's card stays at the top as a reminder, at full size so it can be read
     const C = (S.thm = CH7.card(ctx.scene, THEOREM));
-    C.dock().finish();
     const w = (S.opts = options(ctx, RECT_ITEMS));
     camNow(ctx, RECT_SPEC(ctx, merge(C.inset(), { bottom: w.inset().bottom })));
     const P = (S.rect = polyOf(ctx, grp([0, 0]), WD.RECT, { names: false }));
@@ -1024,7 +1032,7 @@
   });
 
   beat('resolve', {
-    learn: 'The closed pane is a rectangle. The open one is the same rectangle, painted as a trapezoid because it has swung open.',
+    learn: 'The closed pane has four right angles: a rectangle. The open one is the same rectangle, painted as a trapezoid since it swung open.',
     teach: 'A rectangle, swung open.',
     ask: 'What are the two outlines in the painting?',
     answer: 'The closed pane is a rectangle (four right angles); the open pane, the same rectangle turned on its hinges, is painted as a trapezoid.',
@@ -1050,7 +1058,7 @@
     'From now on, quadrilaterals are convex (no dent) unless we say otherwise.',
   ];
   beat('takeaway', {
-    learn: 'What to keep: the words for the parts, the five special names and what each demands, and the 360° total with its rectangle corollary.',
+    learn: 'What to keep: the words for the parts, the five special names and what each demands, the 360° total, and the Rectangle Corollary.',
     teach: 'What to keep from this lesson.',
     ask: 'What are the main ideas of this lesson?',
     answer: 'Consecutive and opposite parts; the five special names (parallelogram, trapezoid, rhombus, rectangle, square) and what each requires; the angles of a quadrilateral add up to 360°, so each angle of a rectangle is 90°; quadrilaterals are convex unless we say otherwise.',
