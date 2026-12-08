@@ -1,0 +1,41 @@
+// What a learner does in "The Angles of a Triangle", for lessons/shared/check.mjs: the taps and drags on each guess and explore beat.
+const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
+
+// the boxes (world units) the captions must not cover: the core of each figure
+const RANCH = [[-2.2, -0.2], [2.2, 2.4]], KANSAS = [[-6.5, -2.8], [6.5, 2.8]], LIFTED = [[-3.6, -1.4], [4.4, 2.6]];
+const ABC = [[-3, -1.5], [3, 2.2]], CONF = [[-3, 0], [3, 3.5]], PROOF = [[-3.3, -1.5], [4.3, 2.2]], OAR = [[-4.5, 0], [4.5, 0.7]];
+const JIB = [[0, 0], [4, 3]], RUN = [[0, 0], [3.3, 3.2]], BOW = [[0, 0], [4, 3.46]], RIG = [[-3.5, 0], [2.5, 3]];
+const EXT = [[-3, 0], [5.5, 3]];
+const FIGURE = {
+  meades: RANCH, triangulation: KANSAS, 'check-idea': LIFTED, 'sum-guess': LIFTED, 'meet-abc': ABC, 'drag-explore': null, confess: CONF, decimals: CONF,
+  'need-proof': ABC, 'draw-de': PROOF, 'three-at-c': PROOF, 'ac-transversal': PROOF, 'match-a': PROOF, 'match-b': PROOF, straight: PROOF, substitute: PROOF,
+  'proof-table': PROOF, 'sum-theorem': PROOF, oar: OAR, 'oar-kind': OAR, 'two-triangles': null, 'third-angles': null, 'third-cor': null,
+  'right-tri': JIB, 'run-guess': RUN, equilateral: BOW, rig: RIG, 'rig-sides': RIG, 'exterior-recall': EXT, remote: EXT, 'two-sums': EXT,
+  'exterior-guess': EXT, 'exterior-theorem': EXT, 'your-turn': OAR, resolve: null, teaser: null,
+};
+// on a phone the two triangles TAC and KLE stack, so their box is only checked through the camera (null above)
+
+export default {
+  figure: (id) => FIGURE[id] || null,
+  act: {
+    'sum-guess': pick('d180', 'dep'),
+    // reshape the triangle three times: C up and left, B up and right, A down and left
+    'drag-explore': {
+      right: async (h) => {
+        await h.drag([0.6, 2.2], [-1.5, 2.6]);
+        if (!(await h.locked())) h.problem('Continue unlocked after one shape');
+        await h.drag([3, -1.5], [4.5, -0.5]);
+        await h.drag([-3, -1.5], [-4, -2.5]);
+        const t = await h.screenText();
+        if (!/=\s*1(79|80|81)\b/.test(t)) h.problem('the sum row does not read 179, 180 or 181 after the drags');
+      },
+    },
+    // tap inside ∠1 (between CD and CA), or inside ∠3
+    'match-a': { right: (h) => h.tapWorld([-0.05, 1.93]), wrong: (h) => h.tapWorld([1.22, 1.87]) },
+    oar: pick('d150', 'd30'),
+    'run-guess': pick('x13', 'x11'),
+    rig: pick('d75', 'd105'),
+    'exterior-guess': pick('sum', 'one'),
+    'your-turn': pick('e30', 'e150'),
+  },
+};
