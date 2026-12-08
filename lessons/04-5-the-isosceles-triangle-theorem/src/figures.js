@@ -1,6 +1,6 @@
 // The numbers of "The Isosceles Triangle Theorem": the looking glass and the triangles held up to it, the proof figure
-// △DEF with its reversed copy △FED, equilateral △GHI, △LAH with two equal angles, equilateral △PLM with U on LM,
-// △PEA with R on PA (the friend's claim), and the kite of triangle cells of the teaser.
+// △DEF with its reversed copy △FED (and E dragged up and down, or the base angles turned together), equilateral △GHI,
+// equilateral △PLM with U on LM, △PEA with R on PA (the friend's claim), and the kite of triangle cells of the teaser.
 // Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.FIG).
 (function (root) {
   const RAD = Math.PI / 180;
@@ -37,14 +37,20 @@
   // the copy is the mirror image of △DEF in x = 3.5, so its letters run F, E, D from left to right
   F.FED = (() => { const m = F.mirrorAll(F.PROOF, F.SHIFT / 2); return { F: m.F, E: m.E, D: m.D }; })();
 
+  // ---------------------------------------------------------------- every isosceles △DEF: E slides up and down the middle
+  // D and F stay put, so ED = EF wherever E is; E's height runs over E_RANGE (base angles from about 41° to 71°)
+  F.E_RANGE = [0.2, 4.2];
+  F.isoAt = (ey) => ({ D: F.PROOF.D.slice(), E: [0, clean(ey)], F: F.PROOF.F.slice() });
+  F.isoMeasures = (ey) => {
+    const { D, E, F: Fv } = F.isoAt(ey);
+    return { ED: dist(E, D), EF: dist(E, Fv), D: angleAt(D, E, Fv), F: angleAt(Fv, D, E) };
+  };
+  // the converse: turn the base angles at D and F together to `deg`; E is where their sides meet
+  F.convE = (deg) => [0, clean(F.PROOF.D[1] + (F.PROOF.F[0] - F.PROOF.D[0]) / 2 * Math.tan(deg * RAD))];
+  F.CONV_SWEEP = [40, 70];
+
   // ---------------------------------------------------------------- equilateral △GHI (side 4, as in the first lesson on triangles)
   F.GHI = { G: [-2, -1.5], H: [2, -1.5], I: [0, clean(-1.5 + 2 * Math.sqrt(3))] };
-
-  // ---------------------------------------------------------------- △LAH with ∡A = ∡H
-  F.LAH = { L: [0, 2.5], A: [-2, -1.5], H: [2, -1.5] };
-
-  // ---------------------------------------------------------------- a scalene triangle on its own (the first one, centered)
-  F.SCAL2 = F.shift(F.SCALENE, [4.25, 0]);
 
   // ---------------------------------------------------------------- equilateral △PLM, U on LM (where the drawing puts it, and how far it slides)
   F.PLM = { P: [0, clean(1.5 * Math.sqrt(3))], L: [-1.5, 0], M: [1.5, 0], U: [0, 0] };

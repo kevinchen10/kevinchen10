@@ -1,4 +1,4 @@
-// "The Isosceles Triangle Theorem": the opening quote, then 38 beats, written for someone meeting the topic for the first
+// "The Isosceles Triangle Theorem": the opening quote, then 39 beats, written for someone meeting the topic for the first
 // time: every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (glass) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -6,13 +6,19 @@
 // lavender (2 arcs); the base DF matched with FD pink (2 ticks); the mirror white, a mirror image or copy dashed gray with a
 // light fill. △PEA: PE = EA gold, ∠P and ∠A teal, ∠1 and ∠2 white, the added ∡PER = ∡AER pink (2 arcs), ER violet (3 ticks).
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+// A caption names a part in its on-screen color from the beat where the figure first draws it in that color (ctx.tint),
+// at most three tinted symbols in a caption; white points, sides and labels stay white in the words.
 (function (root) {
-  const { Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const { Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, TransformMatchingTex } = E;
   const FIG = root.FIG;
   const K = {
     text: '#ffffff', muted: '#888888', teal: '#5cd0b3', pink: '#ee8fc6', gold: '#f0ac5f', lav: '#c08ce8', violet: '#8c93f5',
     guess: '#ffff00', truth: '#58c4dd',
   };
+  // caption colors (ctx.tint): a side's name in words and in TeX alike; an angle as ∠X / ∡X in words and \angle X /
+  // \measuredangle X in TeX
+  const angT = (v, c) => [[`∠${v}`, c, 'text'], [`∡${v}`, c, 'text'], [`\\angle ${v}`, c, 'tex'], [`\\measuredangle ${v}`, c, 'tex']];
+  const sidesT = (ks, c) => ks.map((k) => [k, c]);
   const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
   const S = {};
   const beats = [];
@@ -116,29 +122,13 @@
   const GIVEN = (s) => `${tc(K.muted, '\\text{Given: }')}${s}`;
   const PROVE = (s) => `${tc(K.muted, '\\text{Prove: }')}${s}`;
 
-  // CH4.pick that remembers how each part looked, so clear() puts the figure back the way it was before the picking
-  function makePick(ctx, items, o = {}) {
-    const orig = items.map((it) => {
-      const p = it.fig.part(it.part);
-      if (p.kind === 'side') return { side: p.mob, stroke: p.mob.style.stroke, width: p.mob.style.width };
-      const arc = p.arc();
-      return { arc, shown: !!arc.scene, color: arc.style.stroke, width: arc.style.width };
-    });
-    const w = CH4.pick(ctx.scene, items, o);
-    w.clear = () => {
-      w.destroy();
-      for (const r of orig) {
-        if (r.side) r.side.set({ stroke: r.stroke, width: r.width });
-        else { r.arc.set({ color: r.color, width: r.width }); if (!r.shown && r.arc.scene) ctx.scene.remove(r.arc); }
-      }
-    };
-    return w;
-  }
   // the proof table: right of the figure on a wide stage (narrow enough that the two triangles keep their labels apart), on top of a narrow one
   function table(ctx, rows) {
     const p = CH4.proof(ctx.scene, rows, Object.assign({ start: 1 }, ctx.narrow ? { place: 'top', size: 14 } : { place: 'right', width: Math.round(0.42 * ctx.size.w), size: 16 }));
     return { p, ins: p.inset() };
   }
+  // the statement ('s') or reason ('r') label of a row of a proof table
+  const cellOf = (t, id, part) => t.p.mobs.find((m) => m.attrs && m.attrs['data-row'] === id && m.attrs['data-cell'] === part);
   // an object's own Anim: begin / update(a) / finish, with `a` eased (quintic) unless `linear`
   const tweenAnim = (runTime, update, o = {}) => new E.Anim({ runTime, rateFunc: o.linear ? E.rate.linear : undefined }, {
     begin: () => { if (o.begin) o.begin(); }, update, finish: () => { update(1); if (o.finish) o.finish(); },
@@ -288,6 +278,7 @@
     ask: 'Reading from left to right, how do the letters of the image run?',
     answer: 'F, E, D: the mirror reverses the order, so the image is △DEF read backward.',
   }, async (ctx) => {
+    ctx.tint(sidesT(['DE', 'ED', 'EF', 'FE'], K.gold)); // the gold sides get their letters here
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, GLASS_SPEC(), { runTime: 0.8 })]));
     S.opts = null;
@@ -307,8 +298,8 @@
 
   const SAY_ANG = {
     df: 'Yes: slid back across, the image\'s ∠F lands on ∠D and fits it. Angles that fit on each other are equal.',
-    de: '∠E stays at the top in the mirror. It\'s ∠D and ∠F that trade places, and since the image fits, ∡D = ∡F.',
-    nothing: 'The image fits the triangle, with its ∠F where ∠D was. Corners that fit on each other are equal: ∡D = ∡F.',
+    de: '∠E stays at the top in the mirror. It\'s ∠D and ∠F that trade places, so those are the two that must be equal.',
+    nothing: 'The image fits the triangle, with its ∠F where ∠D was, and corners that fit on each other are equal.',
   };
   beat('ask-angles', {
     learn: 'A copy of △DEF fits its image, letters reversed. What must be true of △DEF\'s angles? Tap one of the three boxes below, then ›.',
@@ -326,6 +317,7 @@
     await ctx.play(cam(ctx, GLASS_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'df' });
+    ctx.tint([...angT('D', K.teal), ...angT('F', K.teal)]); // their arcs draw teal right after
     ctx.say(SAY_ANG[g], '∡D = ∡F: the corners trade places');
     await ctx.play(w.reveal('df'));
     const f = S.iso, img = S.isoImg;
@@ -349,7 +341,7 @@
   }
   const RECALL_SPEC = { x0: FIG.ISO.D[0] - 0.5, x1: FIG.ISO.F[0] + 0.5, y0: FIG.ISO.D[1], y1: FIG.ISO.E[1], lp: 16, rp: 16, tp: 34, bp: 50 };
   beat('opposite-recall', {
-    learn: 'Recall: a side is *opposite* the angle whose corner it misses. ∠F is opposite $\\overline{DE}$ and ∠D is opposite $\\overline{EF}$: the equal sides.',
+    learn: 'Recall: a side is *opposite* the angle whose corner it misses. ∠F is opposite $\\overline{DE}$, and in the same way ∠D is opposite the other gold side.',
     teach: 'Look across from each gold side',
     ask: 'Which angle is opposite DE, and which is opposite EF?',
     answer: '∠F is opposite DE (DE misses F), and ∠D is opposite EF. So the two equal angles face the two equal sides.',
@@ -368,7 +360,7 @@
 
   const CLAIM = 'If two sides of a triangle are equal, the angles opposite them are equal.';
   beat('claim', {
-    learn: 'So equal sides seem to face equal angles. But a picture in a mirror isn\'t a proof, so here is the claim we\'ll now prove.',
+    learn: 'So equal sides seem to face equal angles. Here is that claim in words. The mirror suggests it, but a picture isn\'t a proof.',
     teach: 'Read the claim',
     ask: 'What does the claim say, in your own words?',
     answer: 'In a triangle, if two sides have the same length, then the two angles facing them (opposite them) have the same measure.',
@@ -380,9 +372,59 @@
     await ctx.play(Write(S.claim[0], { runTime: 1.6 }));
   });
 
-  // ================================================================== the proof: △DEF and △FED
+  // ================================================================== every isosceles triangle: drag E up and down
   const PR = FIG.PROOF;
   const PROOF_SPEC = (both, ins, extra) => Object.assign({ x0: PR.D[0], x1: both ? FIG.FED.D[0] : PR.F[0], y0: PR.D[1], y1: PR.E[1], lp: both ? 24 : 34, rp: both ? 24 : 34, tp: 34, bp: both ? 66 : 40, ins }, extra);
+  // room for E at its highest, and for the side readings beside ED and EF
+  const ANY_SPEC = (ctx) => ({ x0: PR.D[0], x1: PR.F[0], y0: PR.D[1], y1: FIG.E_RANGE[1], lp: ctx.narrow ? 46 : 60, rp: ctx.narrow ? 46 : 60, tp: 34, bp: 40 });
+  const ANY_SPAN = 1.5; // how far (world units, top to bottom) E must have been dragged before Continue opens
+  const ANY_DONE = 'However you drag it, $\\measuredangle D = \\measuredangle F$. But trying shapes isn\'t proving: nobody can try them all. So let\'s prove it.';
+  beat('any-iso', {
+    learn: 'Is that true for every isosceles triangle, tall or flat? Drag the white dot at E up and down, and compare ∠D with ∠F.',
+    teach: 'Drag the white dot at E up and down',
+    ask: 'As E moves up and down, ED and EF stay equal. What happens to ∡D and ∡F?',
+    answer: 'They change, but always together: whatever the shape, ∡D = ∡F. Trying shapes is not a proof, though, since nobody can try them all.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.glass = S.iso = S.isoImg = S.arrows = S.claim = null;
+    ctx.say();
+    camNow(ctx, ANY_SPEC(ctx));
+    const f = (S.def = tri(ctx, PR));
+    underF(ctx, f);
+    await ctx.play(f.show({ runTime: 1 }));
+    await ctx.play(LaggedStart([f.mark('ED', { n: 1, color: K.gold }), f.mark('EF', { n: 1, color: K.gold })], { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([f.mark('D', { n: 1, color: K.teal, recolor: false }), f.mark('F', { n: 1, color: K.teal, recolor: false })]));
+    // live readings: the two gold sides beside them, the two teal angles inside them
+    const ms = ctx.narrow ? 15 : 17;
+    S.anyReads = [
+      f.measure('ED', { digits: 1, size: ms, color: K.gold }), f.measure('EF', { digits: 1, size: ms, color: K.gold }),
+      f.measure('D', { digits: 0, size: ms, color: K.teal }), f.measure('F', { digits: 0, size: ms, color: K.teal }),
+    ];
+    await ctx.play(LaggedStart(S.anyReads.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    let lo = PR.E[1], hi = PR.E[1], told = false;
+    const [y0, y1] = FIG.E_RANGE;
+    const w = (S.drag = W.dragPoint(ctx.scene, PR.E.slice(), { bounds: [0, y0, 0, y1], label: 'The white dot at E: drag it up or down' }));
+    w.on((v) => {
+      if (!v) return;
+      f.setVerts({ E: [0, v[1]] });
+      lo = Math.min(lo, v[1]); hi = Math.max(hi, v[1]);
+      if (!told && hi - lo >= ANY_SPAN) {
+        told = true;
+        try { ctx.say(ANY_DONE, 'Equal every time. Now let\'s prove it'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.play(Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
+    await ctx.explore({ done: () => hi - lo >= ANY_SPAN, progress: () => Math.min(1, (hi - lo) / ANY_SPAN) });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== the proof: △DEF and △FED
   const PANEL = () => [
     { tex: GIVEN(`\\text{In }\\triangle DEF,\\ ${tc(K.gold, 'ED = EF')}.`) },
     { tex: PROVE(`${tc(K.teal, '\\measuredangle D = \\measuredangle F')}.`) },
@@ -392,45 +434,102 @@
     { tex: `${tc(K.gold, 'EF = ED')}\\quad${tc(K.muted, '\\text{the given, backward}')}` },
   ];
   beat('given-prove', {
-    learn: 'To prove it, take any △DEF with ED = EF. That much is given. We must prove ∡D = ∡F: the angles opposite those two sides are equal.',
+    learn: 'To prove it, start from what is *given*: in △DEF, ED = EF. What we must *prove*: the angles opposite those sides are equal.',
     teach: 'Read the given and the prove',
     ask: 'What are we given, and what must we prove?',
     answer: 'Given: in △DEF, ED = EF. Prove: ∡D = ∡F.',
   }, async (ctx) => {
-    await wipe(ctx);
-    S.glass = S.iso = S.isoImg = S.arrows = S.claim = null;
     ctx.say();
+    const f = S.def;
+    // the readings and the dot step away, E goes back to where it started, and the arcs come off: they are what we must prove
+    await ctx.play(AnimGroup([FadeOut(live(S.anyReads, S.drag.mobs), { runTime: 0.5 }), f.moveTo({ E: PR.E }, { runTime: 0.9 }), f.unmark('D'), f.unmark('F')]));
+    for (const m of live(S.anyReads, S.drag.mobs)) ctx.scene.remove(m);
+    S.anyReads = S.drag = null;
     S.panel = panel(ctx, PANEL());
-    camNow(ctx, PROOF_SPEC(false, S.panel.ins));
-    const f = (S.def = tri(ctx, PR));
-    underF(ctx, f);
-    await ctx.play(f.show({ runTime: 1 }));
-    await ctx.play(LaggedStart([f.mark('ED', { n: 1, color: K.gold }), f.mark('EF', { n: 1, color: K.gold })], { lagRatio: 0.5 }));
+    await ctx.play(cam(ctx, PROOF_SPEC(false, S.panel.ins), { runTime: 0.8 }));
     await ctx.play(LaggedStart(S.panel.mobs.slice(0, 2).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
   });
 
-  const nameUnder = (ctx, s, x) => new Label(s, { at: [x, PR.D[1]], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
-  beat('two-names', {
-    learn: 'Now borrow the mirror\'s trick. Draw △DEF\'s mirror image beside it and read its letters backward, as △FED. Then compare the two.',
-    teach: 'Compare △DEF with its image △FED',
-    ask: 'What is △FED?',
-    answer: 'The mirror image of △DEF, named with its letters read from left to right: F, E, D.',
+  // what the proof is short of: last lesson's method needs two triangles, and there is only one
+  const UNDER_BP = (ctx) => (ctx.narrow ? 84 : 76);
+  beat('need-two', {
+    learn: 'Last lesson\'s way to prove parts equal: show that two triangles holding them are congruent. But ∠D and ∠F sit in one triangle.',
+    teach: 'Look for a second triangle',
+    ask: 'How did the last lesson prove two parts equal, and why can\'t we do that here yet?',
+    answer: 'It proved two triangles that hold the parts congruent (by S.A.S. or A.S.A.), then used corresponding parts. Here ∠D and ∠F are both in △DEF, and there is no second triangle to compare it with.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(cam(ctx, PROOF_SPEC(true, S.panel.ins), { runTime: 0.9 }));
+    const f = S.def;
+    await ctx.play(cam(ctx, PROOF_SPEC(false, S.panel.ins, { bp: UNDER_BP(ctx) }), { runTime: 0.7 }));
+    await ctx.play(Indicate([f.label('D'), f.label('F')], { scale: 1.4 }));
+    // the congruence we would like to write, with a gap where the second triangle's name should go
+    S.want = new Label(`\\triangle DEF \\cong ${tc(K.muted, '\\triangle\\,?')}`, { at: [0, PR.D[1]], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
+    await ctx.play(Write(S.want, { runTime: 0.9 }));
+    await ctx.play(Indicate(S.want, { scale: 1.15 }));
+  });
+
+  // the idea, as a question: a second triangle just like △DEF, with ∠F where ∠D is
+  beat('idea', {
+    learn: 'So we want a second triangle just like △DEF, but with ∠F sitting where ∠D is. Where have we already seen one?',
+    teach: 'Where have we seen a triangle like that?',
+    ask: 'Where have we already seen a triangle just like △DEF, with ∠F where ∠D was?',
+    answer: 'Behind the looking glass: the mirror image of △DEF has the same shape, and the corners at D and F trade places.',
+  }, async (ctx) => {
+    ctx.say();
+    // the stage makes room on the right for the missing triangle, marked with a question mark
+    await ctx.play(cam(ctx, PROOF_SPEC(true, S.panel.ins, { bp: UNDER_BP(ctx) }), { runTime: 0.9 }));
+    S.qmark = new Label('?', { at: [FIG.SHIFT, (PR.D[1] + PR.E[1]) / 2], size: ctx.narrow ? 44 : 56, color: K.muted, z: 20 });
+    await ctx.play(FadeIn(S.qmark, { runTime: 0.6 }));
+    await ctx.play(Indicate(S.qmark, { scale: 1.25 }));
+    await ctx.wait(0.8); // a moment to think
+  });
+
+  const nameUnder = (ctx, s, x) => new Label(s, { at: [x, PR.D[1]], dy: (ctx.narrow ? 56 : 46) * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.text, z: 26 });
+  // the mirror line halfway between △DEF and the place of its image
+  const MIRROR_X = FIG.SHIFT / 2;
+  beat('two-names', {
+    learn: 'In the looking glass! Flip △DEF over a mirror line. The image has the same shape, and read from left to right, it\'s △FED.',
+    teach: 'Flip △DEF over the mirror line',
+    ask: 'How do we get the second triangle, and what is it called?',
+    answer: 'Flip △DEF over a mirror line: its mirror image. Read from left to right, its letters run F, E, D, so it is △FED.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.def, ui = ctx.uiScale;
+    await ctx.play(FadeOut(live(S.qmark), { runTime: 0.4 }));
+    for (const m of live(S.qmark)) ctx.scene.remove(m);
+    S.qmark = null;
+    // the mirror line draws, a copy of △DEF folds over it (each corner straight across, through the line), and the image stays
+    const ml = new PathMob([[MIRROR_X, PR.D[1] - 0.4], [MIRROR_X, PR.E[1] + 0.4]], { stroke: K.text, width: 1.6 * ui, z: 9, dash: `${6 * ui} ${5 * ui}`, cap: 'round' });
+    await ctx.play(Create(ml, { runTime: 0.7 }));
+    const c = f.copy();
+    await ctx.play(c.show({ runTime: 0.4 }));
+    await ctx.play(c.moveTo({ D: FIG.FED.D, E: FIG.FED.E, F: FIG.FED.F }, { runTime: 1.8 }));
     const g = (S.fed = tri(ctx, FIG.FED, IMG));
     underF(ctx, g);
-    await ctx.play(g.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([c.hide(), g.show({ runTime: 0.8 }), FadeOut(ml, { runTime: 0.8 })]));
+    for (const m of [...c.mobs, ml]) if (m.scene) ctx.scene.remove(m);
+    // the wished-for congruence gives way to the two names, one under each triangle
     S.names = [nameUnder(ctx, '\\triangle DEF', 0), nameUnder(ctx, '\\triangle FED', FIG.SHIFT)];
+    await ctx.play(AnimGroup([FadeOut(live(S.want), { runTime: 0.4 }), cam(ctx, PROOF_SPEC(true, S.panel.ins), { runTime: 0.8 })]));
+    for (const m of live(S.want)) ctx.scene.remove(m);
+    S.want = null;
     await ctx.play(LaggedStart(S.names.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.7 }));
   });
 
+  // A copy of the equation at the start of panel line `from` (its TeX `tex`) moves down onto line `to`, read backward: its
+  // glyphs trade places (a TransformMatchingTex); the words after it on line `to` fade in.
+  function swapDown(ctx, from, tex, to) {
+    const ghost = new Label(tex, { space: 'hud', at: from.at.slice(), align: 'left', valign: 'top', size: from.size, color: from.color, z: 30 });
+    ctx.scene.add(ghost);
+    return TransformMatchingTex(ghost, to, { runTime: 1.3 });
+  }
   beat('pairs', {
     learn: 'Match the letters in order: D with F, E with E, F with D. So $\\overline{ED}$ goes with $\\overline{EF}$, ∠E with ∠E, and $\\overline{EF}$ with $\\overline{ED}$.',
     teach: 'Watch the matching parts light up',
     ask: 'Matching △DEF with △FED letter by letter, which parts pair up?',
     answer: 'D ↔ F, E ↔ E, F ↔ D: so side ED goes with EF, ∠E with ∠E, and side EF with ED.',
   }, async (ctx) => {
+    ctx.tint(angT('E', K.lav)); // its arcs draw lavender here
     ctx.say();
     const f = S.def, g = S.fed;
     await ctx.play(AnimGroup([f.glow('ED'), g.mark('EF', { n: 1, color: K.gold })]));
@@ -439,7 +538,7 @@
   });
 
   beat('pairs-equal', {
-    learn: 'Each pair is equal. ED = EF is given. The image\'s ∠E is just △DEF\'s ∠E seen in the glass, so ∡E = ∡E. EF = ED is the given, backward.',
+    learn: 'Each pair is equal: $ED = EF$ is given, $\\measuredangle E = \\measuredangle E$ is one angle matched with itself, and $EF = ED$ is the given, backward.',
     teach: 'Read why each pair is equal',
     ask: 'Why is each of the three pairs equal?',
     answer: 'ED = EF is given; ∡E = ∡E because anything equals itself (the reflexive property); EF = ED is the given read backward (the symmetric property).',
@@ -448,7 +547,8 @@
     const f = S.def, g = S.fed, m = S.panel.mobs;
     await ctx.play(AnimGroup([Write(m[3], { runTime: 0.7 }), f.glow('ED'), g.glow('EF')]));
     await ctx.play(AnimGroup([Write(m[4], { runTime: 0.7 }), Indicate([f.label('E'), g.label('E')], { scale: 1.4 })]));
-    await ctx.play(AnimGroup([Write(m[5], { runTime: 0.7 }), f.glow('EF'), g.glow('ED')]));
+    // the given, read backward: a copy of ED = EF drops down a line and its two sides trade places
+    await ctx.play(AnimGroup([swapDown(ctx, m[3], tc(K.gold, 'ED = EF'), m[5]), f.glow('EF'), g.glow('ED')]));
   });
 
   const SAY_POST = {
@@ -468,6 +568,8 @@
     const g = await ctx.ask(w, { default: 'sas' });
     ctx.say(SAY_POST[g], 'S.A.S.: ∠E lies between the sides');
     await ctx.play(w.reveal('sas'));
+    // a tail after the reveal: the included angle, between the two pairs of sides, in both triangles
+    await ctx.play(AnimGroup([S.def.glow('E'), S.fed.glow('E')]));
   });
 
   const CPCT = 'Corresponding parts of congruent triangles are equal';
@@ -626,7 +728,14 @@
       e3: [Succession([AnimGroup([f.glow('I'), f.glow('G')]), AnimGroup([f.glow('G'), f.glow('H')])])],
       e4: [f.glow('I'), f.glow('H')], e5: [Indicate([f.label('G'), f.label('H'), f.label('I')], { scale: 1.3 })],
     };
-    for (const r of EQ_ROWS()) await ctx.play(AnimGroup([t.p.show({ from: r.id, upTo: r.id }), Succession([E.Wait(0.4), AnimGroup(glow[r.id])])]));
+    for (const r of EQ_ROWS()) {
+      // row 4 chains row 3's two equations: ∡I, = and ∡H fly down from row 3, and the rest of row 3 stays where it is
+      const show = r.id === 'e4' ? AnimGroup([
+        TransformMatchingTex(new Label('', { space: 'hud', at: cellOf(t, 'e4', 's').at.slice(), size: 16 }), cellOf(t, 'e4', 's'), { extra: [cellOf(t, 'e3', 's')], runTime: 1.4 }),
+        Write(cellOf(t, 'e4', 'r'), { runTime: 0.8 }),
+      ]) : t.p.show({ from: r.id, upTo: r.id });
+      await ctx.play(AnimGroup([show, Succession([E.Wait(0.4), AnimGroup(glow[r.id])])]));
+    }
   });
 
   const COR1 = 'If a triangle is equilateral, it is also equiangular.';
@@ -705,7 +814,7 @@
     { tex: `${tc(K.gold, 'ED = EF')}\\quad${tc(K.muted, '\\text{corresponding sides}')}` },
   ];
   beat('converse-why', {
-    learn: 'Converses aren\'t always true, but this one is. Given ∡D = ∡F in △DEF, prove ED = EF: match △DEF with its image △FED again.',
+    learn: 'Converses aren\'t always true, but this one is. Given $\\measuredangle D = \\measuredangle F$ in △DEF, prove $ED = EF$: match △DEF with its image △FED again.',
     teach: 'Read the given and the prove',
     ask: 'What are we given, and what must we prove?',
     answer: 'Given: in △DEF, ∡D = ∡F. Prove: ED = EF. As before, △DEF is matched with its mirror image, named △FED.',
@@ -727,16 +836,17 @@
   });
 
   beat('converse-pairs', {
-    learn: 'Match the letters in order. ∡D = ∡F is given, DF = FD is the same side, and ∡F = ∡D is the given, backward.',
+    learn: 'Match the letters in order: $\\measuredangle D = \\measuredangle F$ is given, $DF = FD$ is the same side, and $\\measuredangle F = \\measuredangle D$ is the given, backward.',
     teach: 'Watch each pair light up with its reason',
     ask: 'Matching △DEF with △FED letter by letter, which pairs are equal, and why?',
     answer: '∡D = ∡F (given); DF = FD (the same side, read both ways); ∡F = ∡D (the given, read backward).',
   }, async (ctx) => {
+    ctx.tint(sidesT(['DF', 'FD'], K.pink)); // its ticks draw pink here
     ctx.say();
     const f = S.def, g = S.fed, m = S.cpanel.mobs;
     await ctx.play(AnimGroup([Write(m[3], { runTime: 0.7 }), f.glow('D'), g.mark('F', { n: 1, color: K.teal, recolor: false })]));
     await ctx.play(AnimGroup([Write(m[4], { runTime: 0.7 }), f.mark('DF', { n: 2, color: K.pink }), g.mark('FD', { n: 2, color: K.pink })]));
-    await ctx.play(AnimGroup([Write(m[5], { runTime: 0.7 }), f.glow('F'), g.mark('D', { n: 1, color: K.teal, recolor: false })]));
+    await ctx.play(AnimGroup([swapDown(ctx, m[3], tc(K.teal, '\\measuredangle D = \\measuredangle F'), m[5]), f.glow('F'), g.mark('D', { n: 1, color: K.teal, recolor: false })]));
   });
 
   beat('converse-asa', {
@@ -752,46 +862,42 @@
     await ctx.play(AnimGroup([Write(m[7], { runTime: 0.8 }), f.mark('ED', { n: 1, color: K.gold }), f.mark('EF', { n: 1, color: K.gold }), g.mark('ED', { n: 1, color: K.gold }), g.mark('EF', { n: 1, color: K.gold })]));
   });
 
-  const LH = FIG.LAH;
-  const LAH_SPEC = (ins) => ({ x0: LH.A[0], x1: LH.H[0], y0: LH.A[1], y1: LH.L[1], lp: 34, rp: 34, tp: 34, bp: 34, ins });
+  // ================================================================== the converse named, and watched: the base angles turn together
   const CONV_BLOCK = (ctx) => [{ text: 'Isosceles Triangle Converse', size: ctx.narrow ? 16 : 18, color: K.truth }, { text: CONV, size: ctx.narrow ? 15 : 19, gap: 2 }];
-  beat('lah-fig', {
-    learn: 'We\'ll call it the *Isosceles Triangle Converse*. Here is △LAH, with ∡A = ∡H: the two teal arcs mark the equal angles.',
-    teach: 'Look at the equal angles of △LAH',
-    ask: 'What do we know about △LAH?',
-    answer: 'Its angles at A and H are equal: ∡A = ∡H.',
+  const CONV_TOP = FIG.convE(FIG.CONV_SWEEP[1]);
+  const CNAME_SPEC = (ctx, ins) => ({ x0: PR.D[0], x1: PR.F[0], y0: PR.D[1], y1: CONV_TOP[1], lp: ctx.narrow ? 46 : 60, rp: ctx.narrow ? 46 : 60, tp: 30, bp: 34, ins });
+  beat('converse-name', {
+    learn: 'We\'ll call it the *Isosceles Triangle Converse*. Watch the two teal angles change together: the sides opposite them always come out equal.',
+    teach: 'Watch both angles turn together',
+    ask: 'As the two equal angles grow and shrink together, what happens to the sides opposite them?',
+    answer: 'They change too, but they stay equal to each other: whenever ∡D = ∡F, ED = EF. That is the Isosceles Triangle Converse.',
   }, async (ctx) => {
     await wipe(ctx);
     S.cpanel = S.def = S.fed = S.names = null;
     ctx.say();
     const b = topBlock(ctx, CONV_BLOCK(ctx));
-    S.convTop = b.mobs; S.convH = b.h;
-    camNow(ctx, LAH_SPEC(topIns(ctx, b.h)));
+    S.convTop = b.mobs;
+    camNow(ctx, CNAME_SPEC(ctx, topIns(ctx, b.h)));
     await ctx.play(Succession([Write(S.convTop[0], { runTime: 0.5 }), Write(S.convTop[1], { runTime: 1.4 })]));
-    const f = (S.lah = tri(ctx, LH));
+    const f = (S.conv2 = tri(ctx, PR));
+    underF(ctx, f);
     await ctx.play(f.show({ runTime: 1 }));
-    await ctx.play(LaggedStart([f.mark('A', { n: 1, color: K.teal, recolor: false }), f.mark('H', { n: 1, color: K.teal, recolor: false })], { lagRatio: 0.5 }));
-  });
-
-  const SAY_LAH = {
-    right: 'Yes: $\\overline{LH}$ is opposite ∠A and $\\overline{LA}$ is opposite ∠H. Equal angles face equal sides.',
-    ah: '$\\overline{AH}$ joins the two equal angles, so it\'s opposite neither. Opposite ∠A is $\\overline{LH}$; opposite ∠H is $\\overline{LA}$.',
-  };
-  beat('lah-guess', {
-    learn: 'Which two sides of △LAH must be equal? Tap two of the triangle\'s three sides (each turns yellow), then the › arrow.',
-    teach: 'Tap two sides of △LAH, then ›',
-    ask: 'In △LAH, ∡A = ∡H. Which two sides must be equal?',
-    answer: 'LH and LA: LH is opposite ∠A and LA is opposite ∠H, and equal angles face equal sides (the Isosceles Triangle Converse).',
-  }, async (ctx) => {
-    ctx.say();
-    const f = S.lah;
-    const items = [{ id: 'LA', fig: f, part: 'LA' }, { id: 'AH', fig: f, part: 'AH' }, { id: 'LH', fig: f, part: 'HL' }];
-    const w = (S.pick = makePick(ctx, items, { need: 2 }));
-    const g = await ctx.ask(w, { default: ['LA', 'LH'] });
-    ctx.say(g.includes('AH') ? SAY_LAH.ah : SAY_LAH.right, 'LH = LA: opposite ∠A and ∠H');
-    await ctx.play(w.reveal(['LA', 'LH']));
-    // the gold ticks join the picks: the yellow guess and the blue answer stay on screen until the next step
-    await ctx.play(LaggedStart([f.mark('HL', { n: 1, color: K.gold, recolor: false }), f.mark('LA', { n: 1, color: K.gold, recolor: false })], { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([f.mark('D', { n: 1, color: K.teal, recolor: false }), f.mark('F', { n: 1, color: K.teal, recolor: false })]));
+    // the angles inside them, the sides beside them, all live
+    const ms = ctx.narrow ? 15 : 17;
+    S.convReads = [
+      f.measure('D', { digits: 0, size: ms, color: K.teal }), f.measure('F', { digits: 0, size: ms, color: K.teal }),
+      f.measure('ED', { digits: 1, size: ms, color: K.gold }), f.measure('EF', { digits: 1, size: ms, color: K.gold }),
+    ];
+    await ctx.play(LaggedStart(S.convReads.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    // both base angles turn together, from where they are down to 40°, up to 70° and back; E is where their sides meet
+    const start = FIG.angleAt(PR.D, PR.E, PR.F);
+    const turn = (d0, d1, rt) => tweenAnim(rt, (a) => f.setVerts({ E: FIG.convE(d0 + (d1 - d0) * a) }));
+    await ctx.play(turn(start, FIG.CONV_SWEEP[0], 1.4));
+    await ctx.play(turn(FIG.CONV_SWEEP[0], FIG.CONV_SWEEP[1], 2.4));
+    await ctx.play(turn(FIG.CONV_SWEEP[1], start, 1.4));
+    // and the sides opposite them get their gold ticks
+    await ctx.play(LaggedStart([f.mark('ED', { n: 1, color: K.gold }), f.mark('EF', { n: 1, color: K.gold })], { lagRatio: 0.5 }));
   });
 
   beat('corollary2', {
@@ -801,9 +907,7 @@
     answer: 'If a triangle is equiangular, it is also equilateral: each pair of equal angles makes the sides opposite them equal, by the Isosceles Triangle Converse.',
   }, async (ctx) => {
     await wipe(ctx);
-    // the picks of the last step fade with everything else; then the pick lets go of △LAH
-    if (S.pick) { S.pick.clear(); S.pick = null; }
-    S.convTop = S.lah = null;
+    S.convTop = S.conv2 = S.convReads = null;
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow, width = Math.min(stageW(ctx), 620 * ui), hs = n ? 15 : 17, ts = n ? 16 : 20;
     const parts = [['Corollary of the theorem', COR1], ['Corollary of the converse', COR2]];
@@ -819,38 +923,6 @@
     await ctx.play(Succession([Write(S.cors[1][0], { runTime: 0.5 }), Write(S.cors[1][1], { runTime: 1.4 })]));
   });
 
-  // ================================================================== can a scalene triangle have two equal angles?
-  const SC = FIG.SCAL2;
-  // room at the sides for the side lengths (less on a phone, where the triangle needs every pixel for its angle readouts)
-  const SCAL_SPEC = (ins, n) => ({ x0: SC.A[0], x1: SC.B[0], y0: SC.A[1], y1: SC.C[1], lp: n ? 36 : 60, rp: n ? 36 : 60, tp: 34, bp: 40, ins });
-  const SAY_SCAL = {
-    no: 'Right: by the Isosceles Triangle Converse, two equal angles would need equal sides opposite them. A scalene triangle has none.',
-    yes: 'If two angles were equal, the Isosceles Triangle Converse would make two sides equal, so it wouldn\'t be scalene.',
-  };
-  beat('scalene-guess', {
-    learn: 'This triangle is scalene: its sides are 3.5, 4.2 and 3.2 long. Can two of its angles be equal? Tap Yes or No below, then the › arrow.',
-    teach: 'Tap Yes or No, then ›',
-    ask: 'Can a scalene triangle have two equal angles?',
-    answer: 'No: two equal angles would make the sides opposite them equal (the Isosceles Triangle Converse), but a scalene triangle has no two sides equal.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    S.cors = null;
-    ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
-    camNow(ctx, SCAL_SPEC({ bottom: w.inset().bottom }, ctx.narrow));
-    const f = (S.sc = tri(ctx, SC));
-    await ctx.play(f.show({ runTime: 1 }));
-    const ms = ctx.narrow ? 15 : 17;
-    S.scLen = ['AB', 'BC', 'CA'].map((k) => f.measure(k, { digits: 1, size: ms }));
-    await ctx.play(LaggedStart(S.scLen.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'no' });
-    ctx.say(SAY_SCAL[g], 'No: equal angles need equal sides');
-    await ctx.play(w.reveal('no'));
-    S.scAng = ['A', 'B', 'C'].map((k) => f.measure(k, { digits: 0, size: ms, color: K.muted, gap: 40 }));
-    await ctx.play(LaggedStart(S.scAng.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
-  });
-
   // ================================================================== △PLM and U: must be, or only may be?
   const PL = FIG.PLM;
   const PLM_SPEC = (ins, extra) => Object.assign({ x0: PL.L[0], x1: PL.M[0], y0: PL.L[1], y1: PL.P[1], lp: 40, rp: 40, tp: 34, bp: 44, ins }, extra);
@@ -861,7 +933,8 @@
     answer: 'We know △PLM is equilateral and U lies between L and M. That U is the midpoint only looks true: nothing says so.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.opts = S.sc = S.scLen = S.scAng = null;
+    S.cors = null;
+    ctx.tint(sidesT(['PL', 'LP', 'LM', 'ML', 'MP', 'PM'], K.gold)); // its sides turn gold here
     ctx.say();
     camNow(ctx, PLM_SPEC());
     const f = (S.plm = tri(ctx, { P: PL.P, L: PL.L, M: PL.M }));
@@ -928,6 +1001,9 @@
     const uWrong = ['lu', 'pu', 'cong'].some((k) => g[k] !== 'may'), pWrong = ['iso', 'lmpm', 'ang'].some((k) => g[k] !== 'must');
     ctx.say(uWrong ? SAY_SORT.u : pWrong ? SAY_SORT.plm : SAY_SORT.right, 'Facts about U only may be true');
     await ctx.play(w.reveal(SORT_KEY));
+    // a tail after the reveal: U, the point the "only may" cards are about
+    if (S.plmAway) await ctx.wait(0.8);
+    else await ctx.play(Indicate([S.uDot, S.uLab], { scale: 1.6 }));
   });
 
   beat('plm-why', {
@@ -984,6 +1060,7 @@
   }, async (ctx) => {
     await wipe(ctx);
     S.plm = S.uDot = S.uLab = S.pu = S.sorter = S.reads = S.plmAway = null;
+    ctx.tint(sidesT(['PE', 'EP', 'EA', 'AE'], K.gold)); // the equal sides draw gold here
     ctx.say();
     camNow(ctx, PEA_SPEC());
     const ui = ctx.uiScale;
@@ -1046,6 +1123,7 @@
     const g = (S.ytPick = await ctx.ask(w, { default: 'notopp' }));
     ctx.say(SAY_YT[g], '∠1 and ∠2 aren\'t opposite PE and EA');
     await ctx.play(w.reveal('notopp'));
+    await ctx.play(Indicate(S.n12, { scale: 1.4 })); // a tail after the reveal: the two angles the claim is about
   });
 
   const WHY_YES = 'The theorem gives only ∡P = ∡A, the angles opposite the equal sides. ∠1 and ∠2 are at R: as R slides, they change.';
@@ -1055,6 +1133,7 @@
     ask: 'Why can\'t the theorem tell us ∡1 = ∡2?',
     answer: 'It speaks only of ∠P and ∠A, opposite the equal sides. ∠1 and ∠2 change as R moves along PA: here they are about 96.5° and 83.5°, equal only when R is at one spot.',
   }, async (ctx) => {
+    ctx.tint([...angT('P', K.teal), ...angT('A', K.teal)]); // their arcs draw teal here
     if (S.ytPick === 'yes') ctx.say(WHY_YES, 'Watch ∠1 and ∠2 as R slides');
     else ctx.say();
     const f = S.pea;
@@ -1083,11 +1162,12 @@
   });
 
   beat('fix', {
-    learn: 'Add ∡PER = ∡AER and ∡1 = ∡2 does follow, by S.A.S. (PE = AE, ∡PER = ∡AER, ER = ER) and corresponding angles.',
+    learn: 'Add $\\measuredangle PER = \\measuredangle AER$, and then $\\measuredangle 1 = \\measuredangle 2$ does follow: S.A.S. gives △PER ≅ △AER, and ∠1 and ∠2 correspond.',
     teach: 'Watch one more fact make ∡1 = ∡2 true',
     ask: 'What extra fact would make ∡1 = ∡2 true, and why?',
     answer: '∡PER = ∡AER: then PE = AE, ∡PER = ∡AER and ER = ER give △PER ≅ △AER by S.A.S., and ∠1 and ∠2 are corresponding angles, so they are equal.',
   }, async (ctx) => {
+    ctx.tint([...angT('PER', K.pink), ...angT('AER', K.pink), ['ER', K.violet]]); // the halves draw pink, ER violet, in this beat
     ctx.say();
     const ui = ctx.uiScale;
     const lines = [
