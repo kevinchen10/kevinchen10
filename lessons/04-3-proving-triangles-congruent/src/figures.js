@@ -1,6 +1,6 @@
 // The numbers of "Proving Triangles Congruent": the six names of side-angle-side, the two worked figures (two triangles
-// sharing AB, two triangles meeting at the midpoint G), the two right triangles sharing ON, the congruent triangles CHI and
-// MES with their algebra, and the canyon of the teaser.
+// sharing AB, two triangles meeting at the midpoint G), the congruent triangles CHI and MES with their algebra, and the
+// canyon of the teaser.
 // Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.FIG).
 (function (root) {
   const RAD = Math.PI / 180;
@@ -35,15 +35,14 @@
   // ---------------------------------------------------------------- the second figure: HF and IE cross at G, the midpoint of HF
   F.EX2 = { G: [0, 0], H: [-4, 1.5], F: [4, -1.5], I: [-1.5, -3], E: [1.5, 3] };
 
-  // ---------------------------------------------------------------- △HON and △RNO share ON; right angles at N and at O
-  F.HON = { H: [-2, 2], O: [2, -1.5], N: [-2, -1.5], R: [2, -5] };
-
   // ---------------------------------------------------------------- your turn: △CHI ≅ △MES (MES is CHI turned 180°)
-  // CI : CH : HI = 21 : 11 : 15.1 and ∡H = 106°, with CI along the x-axis; M ↔ C, E ↔ H, S ↔ I
+  // CI : CH : HI = 21 : 11 : 15.1 and ∡H = 106°, with CI along the x-axis; M ↔ C, E ↔ H, S ↔ I.
+  // A phone's stage is narrow (so the scale is small) and tall: the triangles stand far apart, so the side labels in the gap
+  // between CI and MS (one above MS, one under CI) have room even when they grow to "2·9 + 3 = 21" and "30 − 9 = 21".
   const CHI0 = { C: [-3.15, 0], H: [-0.76, 2.28], I: [3.15, 0] };
   const MES0 = { M: [3.15, 0], E: [0.76, -2.28], S: [-3.15, 0] };
   F.YT = (narrow) => (narrow
-    ? { chi: shiftAll(CHI0, [0, 1.55]), mes: shiftAll(MES0, [0, -1.55]) }
+    ? { chi: shiftAll(CHI0, [0, 2.3]), mes: shiftAll(MES0, [0, -2.3]) }
     : { chi: shiftAll(CHI0, [-3.85, -1.14]), mes: shiftAll(MES0, [3.85, 1.14]) });
   F.CI = { a: 2, b: 3 };   // CI = 2x + 3
   F.MS = { a: -1, b: 30 }; // MS = 30 − x
@@ -66,13 +65,16 @@
     riders: [[-5.2, -0.4], [-3.3, -0.73]],
     s: 0.6, // the riders' size
     screen: { x: 4.6, y: 0.8, w: 2.4, h: 1.4, post: 0.9 },
-    // a phone's stage is tall and narrow: the same scene drawn closer in, so it can be drawn larger
+    // a phone's stage is tall and narrow: the same scene drawn closer in, so it can be drawn larger; the near rim runs
+    // further out over a narrower canyon, so two riders large enough to read stand on it side by side
     narrow: {
       halfW: 4.4,
-      near: [[-4.4, -0.55], [-3.6, -0.45], [-2.9, -0.65], [-2.2, -0.7], [-1.6, -1.0]],
+      near: [[-4.4, -0.55], [-3.5, -0.45], [-2.7, -0.6], [-1.8, -0.75], [-1.0, -1.0]],
+      nearDrop: [[-1.0, -1.0], [-1.3, -2.2], [-0.7, -3.0], [-1.1, -4.2]],
+      nearDeep: [[-0.7, -5.4], [-1.2, -6.6], [-0.8, -7.8]],
       far: [[1.4, 0.6], [2.2, 0.85], [3.0, 0.55], [3.8, 0.75], [4.4, 0.6]],
-      riders: [[-3.7, -0.5], [-2.35, -0.7]],
-      s: 0.5,
+      riders: [[-3.44, -0.5], [-1.45, -0.9]],
+      s: 0.68,
       screen: { x: 3.0, y: 0.6, w: 1.8, h: 1.1, post: 0.8 },
     },
   };

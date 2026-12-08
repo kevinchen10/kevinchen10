@@ -196,8 +196,8 @@
     "who": "David Hilbert (1862–1943)",
     "source": "Foundations of Geometry (Grundlagen der Geometrie), 1899, congruence axiom III.5 (trans. Townsend, 1902)",
     "attributed": false,
-    "ask": "This is the S.A.S. rule in symbols. Which two sides and which angle are used, and where must the angle sit?",
-    "answer": "Two sides and the angle between them (the angle at A, formed by AB and AC). Then the triangles are congruent, so the other angles match too."
+    "ask": "This is the S.A.S. rule in symbols. (The sign ≡ is an older way to write ≅, “is congruent to”; A′ is read “A prime”.) Which two sides and which angle are used, and where must the angle sit?",
+    "answer": "Two sides and the angle between them (the angle at A, formed by AB and AC). Then the triangles are congruent, so the other angles match too. Tell the class that ≡ here means what we write as ≅, “is congruent to”: AB ≡ A′B′ says the two sides have equal length."
   },
   "04-4-proving-corresponding-parts-equal": {
     "text": "…in determining the distance of ships at sea he must have used it.",

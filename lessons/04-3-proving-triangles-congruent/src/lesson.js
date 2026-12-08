@@ -1,4 +1,4 @@
-// "Proving Triangles Congruent": the opening quote, then 35 beats, written for someone meeting the topic for the first time:
+// "Proving Triangles Congruent": the opening quote, then 36 beats, written for someone meeting the topic for the first time:
 // every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (names) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -318,7 +318,7 @@
   ];
   const sameSet = (g, ids) => Array.isArray(g) && g.length === ids.length && ids.every((x) => g.includes(x));
   beat('mark-sides', {
-    learn: 'First, mark the given on the figure. It says AC = AD: tap the two sides it says are equal, then the › arrow.',
+    learn: 'First, mark the given on the figure. It says ${AC = AD}$: tap the two sides it says are equal, then the › arrow.',
     teach: 'Tap two of the five sides, then the › arrow',
     ask: 'Which two sides does AC = AD say are equal?',
     answer: '$\\overline{AC}$ and $\\overline{AD}$: the side from A to C and the side from A to D. They get matching marks.',
@@ -327,8 +327,8 @@
     const w = (S.pick = makePick(ctx, SIDE_ITEMS(), { need: 2 }));
     const g = await ctx.ask(w, { default: ['AC', 'AD'] });
     ctx.say(sameSet(g, ['AC', 'AD'])
-      ? 'Yes: AC = AD, so $\\overline{AC}$ and $\\overline{AD}$ get matching marks, gold with one tick each.'
-      : 'AC = AD names the side from A to C and the side from A to D. Those two get the matching marks.', 'AC and AD are equal');
+      ? 'Yes: ${AC = AD}$, so $\\overline{AC}$ and $\\overline{AD}$ will get matching marks.'
+      : '${AC = AD}$ names the side from A to C and the side from A to D. Those two get the matching marks.', 'AC and AD are equal');
     await ctx.play(w.reveal(['AC', 'AD']));
     await ctx.play(AnimGroup([S.abc.glow('CA'), S.abd.glow('DA')])); // a tail after the reveal
   });
@@ -392,16 +392,16 @@
   });
 
   const SAY_THIRD = {
-    AB: 'Yes: $\\overline{AB}$ is a side of both triangles, and AB = AB. A shared side always gives a free pair.',
-    BC: 'BC and BD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
-    C: '∠C and ∠D look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
-    ABC: '∠ABC and ∠ABD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
+    AB: 'Yes: $\\overline{AB}$ is a side of both triangles, and ${AB = AB}$. No given is needed for that.',
+    BC: 'BC and BD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and ${AB = AB}$.',
+    C: '∠C and ∠D look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and ${AB = AB}$.',
+    ABC: '∠ABC and ∠ABD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and ${AB = AB}$.',
   };
   beat('third-guess', {
-    learn: 'Which other part of △ABC must equal a part of △ABD, with nothing measured? Tap one unmarked side or angle of △ABC, then ›.',
+    learn: 'Which unmarked part of △ABC do we already know equals a part of △ABD? Tap one side or angle of △ABC, then ›.',
     teach: 'Tap an unmarked part of △ABC, then ›',
-    ask: 'Which part of △ABC must equal a part of △ABD, though nothing about it is given?',
-    answer: 'Side AB: it belongs to both triangles, so AB = AB. A shared side is a free pair.',
+    ask: 'Which unmarked part of △ABC do we already know equals a part of △ABD, with no given about it?',
+    answer: 'Side AB: it belongs to both triangles, so AB = AB, with no given needed.',
   }, async (ctx) => {
     ctx.say();
     const items = [{ id: 'AB', fig: S.abc, part: 'AB' }, { id: 'BC', fig: S.abc, part: 'BC' }, { id: 'C', fig: S.abc, part: 'C' }, { id: 'ABC', fig: S.abc, part: 'B' }];
@@ -636,7 +636,7 @@
   });
 
   beat('marks2', {
-    learn: 'Now mark the given. A midpoint cuts a segment into two equal halves, so G, the midpoint of $\\overline{HF}$, gives GH = GF.',
+    learn: 'Start with the middle fact: G is the midpoint of $\\overline{HF}$. A midpoint cuts a segment in half, so ${GH = GF}$.',
     teach: 'Watch GH and GF get matching marks',
     ask: 'Which pair of equal sides does the midpoint give?',
     answer: 'GH = GF: the midpoint G cuts HF into two equal halves.',
@@ -664,7 +664,7 @@
   });
 
   beat('vertical', {
-    learn: '∠1 and ∠2 face each other where the segments cross: vertical angles. They\'re always equal (the Vertical Angle Theorem): a free pair.',
+    learn: 'Last, the first fact: vertical angles ∠1 and ∠2 are equal (Vertical Angle Theorem). Crossing segments always give this pair free.',
     teach: 'Watch ∠1 and ∠2 get matching marks',
     ask: 'Why is ∡1 = ∡2?',
     answer: '∠1 and ∠2 sit across from each other where HF and IE cross, so they are vertical angles, and the Vertical Angle Theorem says vertical angles are equal. Crossing segments always give this free pair.',
@@ -749,8 +749,10 @@
 
   // ================================================================== your turn: △CHI ≅ △MES with algebra
   const YT_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -3.15, x1: 3.15, y0: -3.83, y1: 3.83, lp: 44, rp: 44, tp: 34, bp: 34, ins } // room for C and M clear of the Back and Continue zones
+    ? { x0: -3.15, x1: 3.15, y0: -4.6, y1: 4.6, lp: 44, rp: 44, tp: 34, bp: 34, ins } // room for C and M clear of the Back and Continue zones
     : { x0: -7, x1: 7, y0: -1.14, y1: 1.14, lp: 20, rp: 20, tp: 40, bp: 40, ins });
+  // a working line rewritten in place of another: the new line takes row k's place
+  const rowLike = (ctx, row, tex, color) => new Label(tex, { space: 'hud', at: row.at.slice(), size: row.size, color: color || K.text, z: 30 });
   // the congruence on the first line at the top, then three lines of working under it
   const ytTop = (ctx) => lineH(ctx) * 4;
   const working = (ctx, texs, colors = []) => {
@@ -783,7 +785,7 @@
 
   const SAY_YT = {
     n21: 'Yes: C ↔ M and I ↔ S, so MS = CI. Then 30 − x = 2x + 3 gives x = 9, and CI = 2·9 + 3 = 21.',
-    n9: 'Close: 30 − x = 2x + 3 does give x = 9. But 9 is x, not the length of $\\overline{CI}$; the next step puts it back.',
+    n9: 'Close: 30 − x = 2x + 3 does give x = 9. But 9 is x, not the length of $\\overline{CI}$; the next steps put it back.',
     n30: '30 appears in 30 − x, but x isn\'t 0. C ↔ M and I ↔ S, so MS = CI: 30 − x = 2x + 3, so x = 9 and CI = 21.',
   };
   beat('your-turn', {
@@ -801,11 +803,28 @@
     await ctx.play(w.reveal('n21'));
     // MS = CI (they correspond); then each length flies up from its side into its place. Written this way round, each
     // expression has just one place it can land: in 2x + 3 = 30 − x the 3 of 2x + 3 could as well take the 3 of 30.
-    S.work = working(ctx, [`${tc(K.gold, '30 - x')} = ${tc(K.gold, '2x + 3')}`, '27 = 3x,\\ x = 9', tc(K.gold, 'CI = 2 \\cdot 9 + 3 = 21')]);
+    // The rows under it (27 = 3x, x = 9) are written by the next beat, which solves the equation.
+    S.work = working(ctx, [`${tc(K.gold, '30 - x')} = ${tc(K.gold, '2x + 3')}`, '27 = 3x', 'x = 9']);
     const pair = new Label(tc(K.gold, 'MS = CI'), { space: 'hud', at: S.work[0].at.slice(), size: S.work[0].size, z: 30 });
     await ctx.play(Write(pair, { runTime: 0.6 }));
     await ctx.play(TransformMatchingTex(pair, S.work[0], { runTime: 1.3, extra: [S.ciLab, S.msLab], key: [['MS', null], ['CI', null]] }));
-    await ctx.play(LaggedStart(S.work.slice(1).map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.8 }));
+  });
+
+  beat('your-turn-solve', {
+    learn: 'Solve it: add x to both sides and subtract 3 from both. Then ${27 = 3x}$, so ${x = 9}$.',
+    teach: 'Move the x\'s to one side and solve for x',
+    ask: 'Solve 30 − x = 2x + 3.',
+    answer: 'Add x and subtract 3 on both sides: 30 − 3 = 2x + x, so 27 = 3x and x = 9.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, YT_SPEC(ctx, topIns(ctx, ytTop(ctx))), { runTime: 0.8 })]));
+    S.opts = null;
+    const [r0, r1, r2] = S.work;
+    // x and 3 trade sides in place: the −x on the left becomes +x on the right, the +3 on the right becomes −3 on the left
+    const moved = rowLike(ctx, r0, '30 - 3 = 2x + x');
+    await ctx.play(TransformMatchingTex(r0, moved, { runTime: 1.3, key: [['x', 'x'], ['3', '3']] }));
+    S.work = [moved, r1, r2];
+    await ctx.play(LaggedStart([r1, r2].map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.8 }));
   });
 
   // a blue line just outside a side, to show the side's length is now known
@@ -816,21 +835,21 @@
     return m;
   };
   beat('your-turn-why', {
-    learn: 'Check it: CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. Corresponding sides agree, as they must.',
+    learn: 'Check it: CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. Corresponding sides agree, as they must.',
     teach: 'Substitute x = 9 into both lengths',
     ask: 'Put x = 9 back into both lengths. What do you get, and why must they agree?',
     answer: 'CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. CI and MS are corresponding sides of congruent triangles, so they must be equal.',
   }, async (ctx) => {
-    if (S.ytPick === 'n9') ctx.say('Put x = 9 back: CI = 2·9 + 3 = 21, and MS = 30 − 9 = 21. They agree, as they must.', 'Substitute x = 9 into both lengths');
+    if (S.ytPick === 'n9') ctx.say('Put x = 9 back: CI = 2·9 + 3 = 21, and MS = 30 − 9 = 21. They agree, as they must.', 'Substitute x = 9 into both lengths');
     else ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, YT_SPEC(ctx, topIns(ctx, ytTop(ctx))), { runTime: 0.8 })]));
-    S.opts = null;
-    // on side CI, x gives way and "·9 = 21" comes down from the working line that found it
-    const ci = besideSide(ctx, S.chi, 'IC', '2 \\cdot 9 + 3 = 21', { color: K.gold });
+    // on side CI, x gives way and the 9 comes down from the working line that found it (x = 9); then both lengths are worked
+    // out (the "= 21" is not in the working line, so it is added after the morph, not flown in)
+    const ci = besideSide(ctx, S.chi, 'IC', '2 \\cdot 9 + 3', { color: K.gold });
     await ctx.play(TransformMatchingTex(S.ciLab, ci, { runTime: 1.3, extra: [S.work[2]] }));
     S.ciLab = ci;
+    ci.setContent('2 \\cdot 9 + 3 = 21');
     S.msLab.setContent('30 - 9 = 21');
-    await ctx.play(Indicate(S.msLab, { scale: 1.3 }));
+    await ctx.play(AnimGroup([Indicate(ci, { scale: 1.3 }), Indicate(S.msLab, { scale: 1.3 })]));
     S.glows = [sideGlow(ctx, S.chi, 'IC'), sideGlow(ctx, S.mes, 'MS')];
     await ctx.play(LaggedStart(S.glows.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.4 }));
   });
@@ -859,10 +878,8 @@
     await ctx.play(TransformMatchingTex(pair, S.work[2], { runTime: 1.4, extra: [S.work[1], S.work[0]], key: [['\\measuredangle H', null], ['\\measuredangle E', null]] }));
   });
 
-  // a working line rewritten in place of another: the new line takes row k's place
-  const rowLike = (ctx, row, tex, color) => new Label(tex, { space: 'hud', at: row.at.slice(), size: row.size, color: color || K.text, z: 30 });
   beat('angles-solve', {
-    learn: 'Solve it: add 5y to both sides and subtract 148 from both. The y\'s gather on one side: −112 = 8y, so y = −14.',
+    learn: 'Solve it: add 5y to both sides and subtract 148 from both. The y\'s gather on one side: ${-112 = 8y}$, so ${y = -14}$.',
     teach: 'Move the y\'s to one side and solve for y',
     ask: 'Solve 36 − 5y = 3y + 148.',
     answer: 'Add 5y and subtract 148 on both sides: 36 − 148 = 3y + 5y, so −112 = 8y and y = −14.',
@@ -879,19 +896,22 @@
   });
 
   beat('angles-check', {
-    learn: 'A negative y is fine: y is not an angle. Put y = −14 back, and both angles come out 106°, as they must.',
+    learn: 'A negative y is fine: y is not an angle. Put ${y = -14}$ back, and both angles come out 106°, as they must.',
     teach: 'Put y = −14 back into both angles',
     ask: 'Is a negative answer a problem? What are ∡H and ∡E?',
-    answer: 'No: y is only a number in the expressions; the angles themselves are ∡H = 36 + 70 = 106° and ∡E = −42 + 148 = 106°.',
+    answer: 'No: y is only a number in the expressions; the angles themselves are ∡H = 36 − 5(−14) = 36 + 70 = 106° and ∡E = 3(−14) + 148 = −42 + 148 = 106°.',
   }, async (ctx) => {
     ctx.say();
     const [r0, r1, r2] = S.work;
-    // y = −14 moves up to the first row; the two checks take the rows under it
-    const checks = [rowLike(ctx, r1, tc(K.teal, '\\measuredangle H = 36 + 70 = 106^{\\circ}')), rowLike(ctx, r2, tc(K.teal, '\\measuredangle E = -42 + 148 = 106^{\\circ}'))];
+    // y = −14 moves up to the first row; ∡H's measure takes the row under it, and −14 flies down into the place of its y
+    const hBefore = rowLike(ctx, r1, tc(K.teal, '\\measuredangle H = 36 - 5y'));
+    const checks = [rowLike(ctx, r1, tc(K.teal, '\\measuredangle H = 36 - 5(-14) = 106^{\\circ}')), rowLike(ctx, r2, tc(K.teal, '\\measuredangle E = 3(-14) + 148 = 106^{\\circ}'))];
     await fadeAway(ctx, [r0, r1], 0.5);
     await ctx.play(E.Transform(r2, { at: r0.at.slice() }, { runTime: 0.6 }));
     S.work = [r2, ...checks];
-    for (const m of checks) await ctx.play(Write(m, { runTime: 0.7 }));
+    await ctx.play(Write(hBefore, { runTime: 0.6 }));
+    await ctx.play(TransformMatchingTex(hBefore, checks[0], { runTime: 1.3, extra: [r2], key: [['y', null]] }));
+    await ctx.play(Write(checks[1], { runTime: 0.8 }));
     await ctx.play(AnimGroup(S.hE.map((a) => Indicate(a.mobs, { scale: 1.3 }))));
   });
 
@@ -942,7 +962,7 @@
 
   const SIX = () => [{ letters: ['S', 'A', 'S'], lang: 'English' }, ...FIG.NAMES.map((nm) => ({ letters: nm.letters, lang: nm.lang })), { letters: FIG.FRENCH.right, lang: 'French' }];
   beat('resolve', {
-    learn: 'Every language spells it differently, yet every proof uses the same idea: two sides and the angle between them.',
+    learn: 'Six spellings, one postulate: every one of these names means two sides and the angle between them.',
     teach: 'Read the row of names',
     ask: 'What do all six names have in common?',
     answer: 'Each is side-angle-side: two sides and the included angle, the S.A.S. Postulate, in six languages.',

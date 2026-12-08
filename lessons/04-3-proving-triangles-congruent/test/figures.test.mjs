@@ -29,12 +29,6 @@ test('the second figure: G is the midpoint of HF, on IE; the triangles are congr
   near(F.angleAt(G, H, I), F.angleAt(G, Fp, E));
 });
 
-test('△HON and △RNO: right angles at N and O, HN = OR', () => {
-  const { H, O, N, R } = F.HON;
-  near(F.angleAt(N, H, O), 90); near(F.angleAt(O, N, R), 90);
-  near(F.dist(H, N), F.dist(O, R));
-});
-
 test('your turn: x = 9, CI = MS = 21; y = -14, both angles 106°', () => {
   const x = F.solve(F.CI, F.MS);
   assert.equal(x, 9);
