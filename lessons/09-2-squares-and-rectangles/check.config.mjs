@@ -26,7 +26,6 @@ export default {
     'square-guess': pick('s-sq', 'four-s'),
     // 6 by 4 -> 5 by 5 (25): the first release on the square opens Continue
     'perimeter-drag': { right: drags('perimeter-drag', /largest so far: (\d+(?:\.\d+)?)/, [[[1, 1], [0, 2], '25']], 'the square') },
-    'ring-guess': pick('n20', 'n100'),
     'your-turn': pick('n3780', 'n1260'),
   },
 };

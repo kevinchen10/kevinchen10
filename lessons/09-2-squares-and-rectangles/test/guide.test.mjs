@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 35);
+  assert.equal(rows.length, 34);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,9 +47,9 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['28 yards by 15 yards', '420', '3,780', '1,260', '56.25', '√6 · √6 = 6', 'α = b h', 'α = s²', 'ρ = 2b + 2h', 'b = 6', '25', '400', 'Rectangle Area Postulate', 'Square Corollary']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['28 yards by 15 yards', '420', '3,780', '1,260', '56.25', '√6 · √6 = 6', 'α = b h', 'α = s²', 'ρ = 2b + 2h', 'b = 6', '25', 'Rectangle Area Postulate', 'Square Corollary']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
 });
 

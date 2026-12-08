@@ -72,14 +72,6 @@ test('perimeter 20 and altitude 4: 2b + 8 = 20 gives b = 6 and area 24; along b 
   for (const g of R.GHOSTS) assert.equal(R.perimeter(g.b, g.h), 20);
 });
 
-test('the boxing ring: 400 square feet, side 20 feet (not 100 or 200)', () => {
-  assert.equal(R.RING.side ** 2, R.RING.area);
-  assert.equal(Math.sqrt(400), 20);
-  assert.notEqual(400 / 4, 20); assert.notEqual(400 / 2, 20);
-  const P = R.RING.pts;
-  assert.ok(near((P[1][0] - P[0][0]) / R.RING.k, 20));
-});
-
 test('the teaser: the two halves of the rectangle each hold half its area', () => {
   const a = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
   assert.ok(near(a(R.SAIL.low), a(R.SAIL.rect) / 2));

@@ -1,6 +1,5 @@
 // World constants and pure helpers for "Squares and Rectangles" (window.RECTS; also require() in Node for the tests).
-// World units, y up. On the court 1 unit = 1 yard; elsewhere 1 unit = 1 unit of length, except the √6 square (1 unit = 1.5)
-// and the boxing ring (1 unit = 5 feet).
+// World units, y up. On the court 1 unit = 1 yard; elsewhere 1 unit = 1 unit of length, except the √6 square (1 unit = 1.5).
 (function (root) {
   const R = {};
   const rect = (x0, y0, w, h) => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]];
@@ -85,11 +84,6 @@
     }
     return out;
   };
-
-  // ------------------------------------------------------------ the boxing ring: a square of 400 square feet, side 20 feet at 0.2
-  R.RING = { side: 20, k: 0.2, area: 400 };
-  R.RING.pts = rect(-2, -2, 4, 4);
-  R.RING.posts = [[-2, -2], [2, -2], [2, 2], [-2, 2]];
 
   // ------------------------------------------------------------ the teaser: a rectangle and its two halves, a mast and a hull
   R.SAIL = { rect: rect(-2, -3, 4, 6), low: [[-2, -3], [2, -3], [-2, 3]], high: [[2, -3], [2, 3], [-2, 3]],

@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 34;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -214,15 +214,6 @@ test('the perimeter explore: ρ stays 20; Continue opens once the 5-by-5 square 
   await ctx.close();
 });
 
-test('the ring: 100 is explained as treating the area as a perimeter; s² = 400 becomes s = 20', async () => {
-  const { ctx, page } = await guessWith(LAPTOP, 'ring-guess', 'n100');
-  assert.match(await text(page, '#caption'), /as a perimeter/);
-  const t = await labels(page);
-  assert.ok(t.includes('s=20'), t.join('|'));
-  assert.ok(t.includes('20ft') && !t.includes('s=?'), `the side reads 20 ft: ${t.join('|')}`);
-  await ctx.close();
-});
-
 test('the court: the held guess comes back in the resolve, judged, with α = 28 · 15 = 420', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'court-guess')); await settle(page);
@@ -266,7 +257,7 @@ test('first-timer order: shown before asked, named after the picture, one confes
   before('court', 'square-yard'); before('square-yard', 'court-guess'); before('three-squared', 'squared'); before('squared', 'square-guess');
   before('small', 'small-guess'); before('rows', 'base-altitude'); before('base-altitude', 'formula'); before('formula', 'drag-rect');
   before('confess', 'postulate'); before('postulate', 'corollary'); before('table', 'perim-sub'); before('perim-20', 'perim-sub');
-  before('ring-guess', 'resolve'); before('resolve', 'your-turn'); before('your-turn', 'your-turn-why');
+  before('resolve', 'your-turn'); before('your-turn', 'your-turn-why');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

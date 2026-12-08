@@ -699,48 +699,6 @@
     await ctx.play(S.ghosts[2].reg.flash());
   });
 
-  // ================================================================== the boxing ring
-  const RG = RX.RING;
-  const RING_BOX = padBox(RG.pts, { l: 0.6, b: 1.1, t: 0.6, r: 0.6 });
-  const RING_OPTS = [{ id: 'n20', text: '20 ft' }, { id: 'n100', text: '100 ft' }, { id: 'n200', text: '200 ft' }];
-  const RING_SAY = {
-    n20: '20 feet is right: $s^2 = 400$ and 20 · 20 = 400, so $s = \\sqrt{400} = 20$.',
-    n100: '100 is 400 ÷ 4, which treats 400 as a perimeter. Here 400 is the area, $s^2$, and 20 · 20 = 400, so the side is 20 feet.',
-    n200: '200 is 400 ÷ 2. The area is $s \\cdot s$, so we need a number that times itself makes 400: 20 feet.',
-  };
-  beat('ring-guess', {
-    learn: 'A boxing ring is a square of 400 square feet (sq ft: squares 1 foot on a side). How long is each side?',
-    teach: 'Tap 20, 100 or 200 in the boxes below.',
-    ask: 'How long is each side of a square of 400 square feet?',
-    answer: '20 feet: s² = 400 and 20 · 20 = 400.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const r = (S.ring = {});
-    const P = RG.pts, ps = 0.16;
-    r.floor = CH9.region(ctx.scene, P, { color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0.25, z: 10 });
-    r.rope = outline(RX.rect(P[0][0] + 0.2, P[0][1] + 0.2, 3.6, 3.6), { stroke: K.muted, width: 1.5, z: 11 });
-    r.posts = RG.posts.map((c) => Poly(RX.rect(c[0] - ps, c[1] - ps, 2 * ps, 2 * ps), { closed: true, stroke: K.muted, width: 1.5, fill: K.muted, fillOpacity: 0.8, z: 13 }));
-    r.area = new Label(`${A} = 400\\,\\text{sq ft}`, { at: [0, 0], size: ctx.narrow ? 16 : 19, color: K.text, z: 26 });
-    r.side = lab(ctx, `${SS} = \\,?`, mid(P[0], P[1]), 'below');
-    const eq = (S.eqs = eqsOf(ctx));
-    const w = (S.opts = options(ctx, RING_OPTS));
-    camNow(ctx, RING_BOX, ins(eq.inset(), { bottom: w.inset().bottom }));
-    await ctx.play(r.floor.show({ runTime: 1 }));
-    await ctx.play(AnimGroup([Create(r.rope, { runTime: 0.8 }), LaggedStart(r.posts.map((m) => FadeIn(m, { runTime: 0.3 })), { lagRatio: 0.3 })]));
-    await ctx.play(AnimGroup([Write(r.area, { runTime: 0.6 }), Write(r.side, { runTime: 0.6 })]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'n20' });
-    tell(ctx, RING_SAY[g] || RING_SAY.n20, 'Each side: 20 feet.');
-    await ctx.play(w.reveal('n20'));
-    await ctx.play(eq.add(`${SS}^2 = 400`, { id: 'ring' }).anim);
-    await ctx.play(eq.replace('ring', `${SS} = 20`, { runTime: 1.2 }));
-    // the side's "?" gives way to its length, gold like s
-    r.s20 = lab(ctx, '20\\,\\text{ft}', mid(P[0], P[1]), 'below', { color: K.gold });
-    await ctx.play(AnimGroup([FadeOut(r.side, { runTime: 0.4 }), Write(r.s20, { runTime: 0.6 })]));
-    await ctx.wait(1.5);
-  });
-
   // ================================================================== the court again (hook resolved)
   beat('resolve', {
     learn: 'Back to the court: $\\alpha = 28 \\cdot 15 = 420$ square yards. 86 is its perimeter, and 43 just adds two sides.',
