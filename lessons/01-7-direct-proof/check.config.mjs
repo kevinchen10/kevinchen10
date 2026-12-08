@@ -15,6 +15,7 @@ export default {
     'sure-guess': opt('links', 'tests'),
     'missing': opt('m1', 'm2'),
     'order': { right: order(['q2', 'q1', 'q4', 'q3']), wrong: order(['q1', 'q2', 'q4', 'q3']) },
+    'flip-idea': opt('cp', 'cv'),
     'your-turn': opt('no', 'yes'),
   },
 };
