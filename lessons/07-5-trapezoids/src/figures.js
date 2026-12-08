@@ -40,6 +40,8 @@
     ISO_TIGHT: [-3.6, -1.9, 3.6, 1.9],
     // shapes the trapezoid passes through, its legs kept equal (the diagonal guess's reveal)
     ISO_MORPH: [{ D: [-0.8, 2.4], C: [0.8, 2.4] }, { D: [-2.6, 0.9], C: [2.6, 0.9] }],
+    // shapes the trapezoid passes through in the bisect question, the bases kept parallel: the first not isosceles
+    BISECT_MORPH: [{ D: [-2.9, 1.6], C: [0.5, 1.6] }, { D: [-0.6, 2.2], C: [2.6, 2.2] }],
     // trapezoid OKAY, tilted: OK ∥ YA (slope −0.172); legs KA 3.82 and YO 3.32
     OKAY: { O: [-3, -1.2], K: [2.8, -2.2], A: [1.39, 1.35], Y: [-1.8, 1.9] },
     OKAY_BOX: [-3.6, -2.8, 3.4, 2.5],

@@ -84,11 +84,11 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 38;
-const IDS = ['quote', 'puzzle', 'remove-top', 'hook-guess', 'bases', 'legs', 'okay-guess', 'okay-legs', 'isosceles', 'base-angles', 'base-guess', 'base-drag',
+const N = 39;
+const IDS = ['quote', 'puzzle', 'remove-top', 'hook-guess', 'bases', 'legs', 'okay-guess', 'okay-legs', 'isosceles', 'family-guess', 'base-angles', 'base-guess', 'base-drag',
   'proof-need', 'proof-idea', 'proof-ce', 'proof-pgram', 'proof-iso', 'proof-corr', 'proof-top', 'proof-top-eq', 'angles-thm',
-  'diag-guess', 'diag-need', 'diag-proof', 'diag-thm', 'bisect-guess', 'family-guess', 'nice', 'nice-e', 'nice-guess',
-  'your-turn', 'your-turn-solve', 'your-turn-angles', 'your-turn-why', 'resolve', 'resolve-why', 'takeaway', 'teaser'];
+  'diag-guess', 'diag-need', 'diag-proof', 'diag-thm', 'bisect-guess', 'nice', 'nice-e', 'nice-guess',
+  'your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-angles', 'your-turn-why', 'resolve', 'resolve-why', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const tapPicks = (ids) => async (p) => { for (const id of ids) { await p.locator(`[data-pick="${id}"]`).click(); await p.waitForTimeout(150); } };
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
@@ -188,6 +188,10 @@ test('the captions color the angle pairs and the diagonal AC as the figure does,
     await goTo(page, await idx(page, id)); await settle(page);
     assert.deepEqual((await tinted(page))[0], [], `${id} tints nothing`);
   }
+  // the puzzle's 60° and 120° arcs are teal and lavender, and so are the numbers in the words
+  await goTo(page, await idx(page, 'resolve-why')); await settle(page);
+  assert.equal(await colorOf(page, '60°'), TEAL);
+  assert.equal(await colorOf(page, '120°'), LAV);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -316,7 +320,7 @@ test('your turn: the tempting x = 25 gets its own explanation and a cross; x = 1
   assert.match(await capS(o.page), /^x=25makes∡B=∡S,asifoppositeangleswereequal/);
   assert.ok(await hudHas(o.page, RED), 'a red cross marks the wrong pick');
   await goTo(o.page, await idx(o.page, 'your-turn-why')); await settle(o.page);
-  assert.match(await capS(o.page), /^x=25set∡B=∡S,asinaparallelogram.*legsaren’tparallel/);
+  assert.match(await capS(o.page), /^x=25usedaparallelogram’srule,∡B=∡S\.BESTisn’taparallelogram,sotheruledoesn’tapply/);
   assert.match((await labelsText(o.page)).join('|'), /∡B=70°\S{1,3}56°=∡S/, 'KaTeX draws ≠ as a slashed =');
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'your-turn', tapOpt('x18'));
@@ -324,8 +328,13 @@ test('your turn: the tempting x = 25 gets its own explanation and a cross; x = 1
   assert.ok(await hudHas(o.page, GREEN), 'a green check marks the right pick');
   await goTo(o.page, await idx(o.page, 'your-turn-solve')); await settle(o.page);
   let l = await labelsText(o.page);
-  for (const s of ['4(x+13)+7(x−10)=180', '11x−18=180', 'x=18']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
+  for (const s of ['4(x+13)+7(x−10)=180', '4x+52+7x−70=180', '11x−18=180']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
   assert.ok(!l.includes('∡E+∡S=180'), 'the expressions took the angles’ places');
+  assert.ok(!l.includes('x=18'), 'x is found in the next beat');
+  await goTo(o.page, await idx(o.page, 'your-turn-x')); await settle(o.page);
+  l = await labelsText(o.page);
+  for (const s of ['4x+52+7x−70=180', '11x=198', 'x=18']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
+  assert.ok(!l.includes('11x−18=180'), '11x − 18 = 180 became 11x = 198');
   await goTo(o.page, await idx(o.page, 'your-turn-angles')); await settle(o.page);
   l = await labelsText(o.page);
   assert.ok(l.includes('∡B=5(18−4)°=70°'), l.join('|'));
@@ -358,6 +367,53 @@ test('the numbers behind the figures: x = 18 gives 70°, 124°, 56°, 110°; x =
   assert.ok(Math.abs(v.pieces.reduce((a, b) => a + b, 0) - v.whole) < 0.005, 'the four pieces fill the trapezoid');
   assert.ok(v.pieces.every((a) => a === v.pieces[0]), 'the four pieces have the same area');
   await ctx.close();
+});
+
+// the screen boxes of the HUD and figure labels whose text matches one of `res`
+const boxesOf = (page, res) => page.evaluate((srcs) => {
+  const rs = srcs.map((x) => new RegExp(x));
+  return [...document.querySelectorAll('.lbl')].filter((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).opacity !== '0').map((e) => {
+    const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+    const t = c.textContent.replace(/\s/g, '').replace(/∘/g, '°'), k = e.querySelector('.katex-html') || e, r = k.getBoundingClientRect();
+    return { t, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+  }).filter((b) => rs.some((re) => re.test(b.t)));
+}, res.map((r) => r.source));
+const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+test('BEST: the three expressions never overlap, in teaching mode on a 360 px phone and on a laptop', async () => {
+  for (const vp of [PHONE, LAPTOP]) {
+    const { ctx, page, errors } = await open(vp, '?mode=teach');
+    // on a laptop the corner expressions leave the figure once they are in the equation (your-turn-solve)
+    for (const id of vp === PHONE ? ['your-turn', 'your-turn-solve', 'your-turn-x'] : ['your-turn']) {
+      await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(200);
+      const b = await boxesOf(page, [/^(∡B=)?5\(x−4\)°$/, /^(∡E=)?4\(x\+13\)°$/, /^(∡S=)?7\(x−10\)°$/]);
+      assert.equal(b.length, 3, `${id} at ${vp.width}: three expressions, got ${b.map((x) => x.t).join('|')}`);
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert.equal(overlap(b[i], b[j]), 0, `${id} at ${vp.width}: ${b[i].t} overlaps ${b[j].t}`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('the diagonals never bisect each other: in each shape the trapezoid passes through, the pieces differ', async () => {
+  const o = await guessOn(LAPTOP, 'bisect-guess', tapOpt('no'));
+  const v = await o.page.evaluate(() => {
+    const W = window.FIG.W, meet = window.CH7.meet, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    return [...W.BISECT_MORPH, { D: W.ISO.D, C: W.ISO.C }].map((s) => {
+      const A = W.ISO.A, B = W.ISO.B, X = meet(A, s.C, B, s.D);
+      return { AX: d(A, X), XC: d(X, s.C), BX: d(B, X), XD: d(X, s.D), legs: [d(A, s.D), d(B, s.C)], par: Math.abs(s.D[1] - s.C[1]) };
+    });
+  });
+  for (const s of v) {
+    assert.ok(s.par < 1e-9, 'the bases stay parallel');
+    assert.ok(Math.abs(s.AX - s.XC) > 0.5 && Math.abs(s.BX - s.XD) > 0.5, JSON.stringify(s));
+  }
+  assert.ok(Math.abs(v[0].legs[0] - v[0].legs[1]) > 0.3, 'the first shape is not isosceles');
+  // the crossing is named; the morph ends where it began, and the Diagonals Test card follows
+  assert.ok((await bodyText(o.page)).includes('Diagonals Test'));
+  assert.ok((await labelsText(o.page)).includes('X'), 'the crossing is named X');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
 });
 
 test('trapezoids sit outside the parallelograms; a wrong spot gets its own explanation', async () => {
