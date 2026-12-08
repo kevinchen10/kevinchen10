@@ -288,12 +288,12 @@
     "answer": "Add up the three angles and see whether the sum comes out right. What that sum should be, and why, is what this lesson works out."
   },
   "06-7-two-more-ways-to-prove-triangles-congruent": {
-    "text": "Things which coincide with one another are equal to one another.",
+    "text": "If two triangles have the two angles equal to two angles respectively, and one side equal to one side, namely… that subtending one of the equal angles, they will also have the remaining sides equal…",
     "who": "Euclid (fl. 300 BC)",
-    "source": "Elements, Book I, Common Notion 4 (c. 300 BC; Heath translation)",
+    "source": "Elements, Book I, Proposition 26 (c. 300 BC; Heath translation)",
     "attributed": false,
-    "ask": "If you can slide and flip one triangle so it lands exactly on another, what do you know about every side and angle?",
-    "answer": "Matching sides and angles all agree, so they are congruent. AAS and HL tell you which few facts are enough to be sure of that."
+    "ask": "Euclid’s “side subtending one of the equal angles” is the side across from it, not between the angles. Is that still enough to make the triangles congruent?",
+    "answer": "Yes: two angles and the side across from one of them are enough. That is AAS. The lesson proves it, then finds one more rule, HL, for right triangles."
   },
   "05-1-properties-of-inequality": {
     "text": "The whole is greater than the part.",
