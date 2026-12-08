@@ -157,7 +157,7 @@
   });
 
   beat('squares-recall', {
-    learn: 'Recall the Pythagorean Theorem: when a right triangle has legs $a$, $b$ and hypotenuse $c$, $a^2 + b^2 = c^2$. Here $9 + 16 = 25$.',
+    learn: 'Recall the Pythagorean Theorem: when a right triangle has legs $a$, $b$ and hypotenuse $c$, ${a^2 + b^2 = c^2}\\text{.}$ Here ${9 + 16 = 25}\\text{.}$',
     teach: 'Watch a square grow on each side.',
     ask: 'What does the Pythagorean Theorem say, and how does the 3-4-5 triangle show it?',
     answer: 'The squares of the two legs add up to the square of the hypotenuse: a² + b² = c². Here 3² + 4² = 9 + 16 = 25 = 5².',
@@ -166,7 +166,9 @@
     const q = (S.eq = eqsOf(ctx));
     makeSquares(ctx);
     await ctx.play(frame(ctx, sqRegion(ctx, q.inset()), q.inset(), 1));
-    await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => AnimGroup([FadeIn(S.sqM[k], { runTime: 0.3 }), E.tween(S.sqT, { [k]: 1 }, { runTime: 0.9 })])), { lagRatio: 0.5 }));
+    // the side labels 3, 4, 5 would sit inside the squares, beside 9, 16, 25: they step aside while the squares show
+    const sideLabs = ['BC', 'CA', 'AB'].map((s) => S.T.side(s).label);
+    await ctx.play(AnimGroup([fadeAll(sideLabs, 0.4), LaggedStart(['a', 'b', 'c'].map((k) => AnimGroup([FadeIn(S.sqM[k], { runTime: 0.3 }), E.tween(S.sqT, { [k]: 1 }, { runTime: 0.9 })])), { lagRatio: 0.5 })]));
     await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => Write(S.sqL[k], { runTime: 0.4 })), { lagRatio: 0.3 }));
     await ctx.play(q.add(`${La}^2 + ${Lb}^2 = ${Lc}^2`, { id: 'l1' }).anim);
     await ctx.play(q.add(`${col(K.gold, '9')} + ${col(K.lav, '16')} = ${col(K.peri, '25')}`, { id: 'l2' }).anim);
@@ -192,13 +194,13 @@
   }
   const figList = () => flat([S.T.mobs, Object.values(S.sqM || {}), Object.values(S.sqL || {})]);
   beat('area-proofs', {
-    learn: 'Earlier, we proved it with areas: four copies of the triangle fill a big square two ways, leaving $c^2$ or $a^2 + b^2$ uncovered.',
+    learn: 'Earlier, we proved it with areas: four copies of the triangle fill a big square two ways, leaving $c^2$ or ${a^2 + b^2}$ uncovered.',
     teach: 'Watch the old area proof pass by.',
     ask: 'How did the earlier proof of the Pythagorean Theorem work?',
     answer: 'With areas: four copies of the right triangle fit in a square of side a + b two ways. One way leaves a square of area c² uncovered, the other leaves squares of areas a² and b², so c² = a² + b².',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(E.Transform(figList(), { opacity: 0.05 }, { runTime: 0.6 }));
+    await ctx.play(E.Transform(figList(), { opacity: 0 }, { runTime: 0.6 }));
     makeGhost(ctx);
     const G = S.gh;
     await ctx.play(Create(G.box, { runTime: 0.8 }));
@@ -209,11 +211,11 @@
     await ctx.play(LaggedStart([Write(G.a2, { runTime: 0.5 }), Write(G.b2, { runTime: 0.5 })], { lagRatio: 0.4 }));
   });
 
-  const HOOK_OPTS = [{ id: 'yes', text: 'Yes, for every right triangle' }, { id: 'no', text: 'No, it needs areas' }, { id: 'only', text: 'Only for 3-4-5' }];
+  const HOOK_OPTS = [{ id: 'yes', text: 'Yes, for every right triangle' }, { id: 'no', text: 'No, only moving areas can' }, { id: 'only', text: 'Only for 3-4-5' }];
   beat('hook-question', {
-    learn: 'This time, a different tool: could similar triangles alone, with no areas, prove $a^2 + b^2 = c^2$? Guess; we’ll check at the end.',
+    learn: 'A new tool: could similar triangles, instead of moving areas, prove ${a^2 + b^2 = c^2}\\text{?}$ Guess; we’ll check at the end.',
     teach: 'Tap one of the three answers below.',
-    ask: 'Could similar triangles alone, with no areas, prove the Pythagorean Theorem?',
+    ask: 'Could similar triangles, instead of moving areas, prove the Pythagorean Theorem?',
     answer: 'Held until the end: yes, for every right triangle. The lesson builds that proof.',
   }, async (ctx) => {
     ctx.say();
@@ -231,9 +233,9 @@
   });
 
   beat('need', {
-    learn: 'With no areas, a square like $3^2$ is just a length times itself, $3 \\cdot 3$. We need a fact about lengths alone that gives a leg times a leg.',
+    learn: 'Without moving areas, a square like $3^2$ is just a length times itself, ${3 \\cdot 3}\\text{.}$ We need a fact about lengths alone that gives a leg times itself.',
     teach: 'Read the gray question.',
-    ask: 'Without areas, what kind of fact do we need?',
+    ask: 'Without moving areas, what kind of fact do we need?',
     answer: 'A fact about lengths alone (a proportion) that produces a leg times itself, such as 3 · 3.',
   }, async (ctx) => {
     ctx.say();
@@ -241,15 +243,18 @@
     await ctx.play(AnimGroup([S.opts.hide(), E.tween(S.sqT, { a: 0, b: 0, c: 0 }, { runTime: 0.8 }), fadeAll([Object.values(S.sqM), Object.values(S.sqL)], 0.8), q.remove('l2')]));
     S.opts = null; S.sqM = null; S.sqL = null;
     await ctx.play(frame(ctx, triRegion(ctx, q.inset()), q.inset(), 0.8));
-    await ctx.play(q.note('\\text{without areas?}', { id: 'n0', near: 'l1' }).anim);
+    // the side lengths come back now that the squares are gone
+    const T = S.T;
+    await ctx.play(LaggedStart([relabel(T.side('BC'), '3', K.gold), relabel(T.side('CA'), '4', K.lav), relabel(T.side('AB'), '5', K.peri)], { lagRatio: 0.3 }));
+    await ctx.play(q.note('\\text{without moving areas?}', { id: 'n0', near: 'l1' }).anim);
     await ctx.play(AnimGroup([flashSeg(Bp, Cp, K.gold), Indicate(S.T.side('BC').label, { scale: 1.5, runTime: 1 })]));
   });
 
   const IDEA_OPTS = [{ id: 'leg', text: 'Each leg is a geometric mean' }, { id: 'alt', text: 'The altitude is a geometric mean' }, { id: 'aa', text: 'Two equal angles mean similar' }];
   const IDEA_SAY = {
     leg: 'Yes: a leg is the geometric mean of the hypotenuse and its projection, so its square is $c$ times that projection.',
-    alt: 'That gives the altitude’s square. For a leg’s square, use the Leg Mean Corollary: $a^2 = c\\,x$.',
-    aa: 'A.A. gives similar triangles, but no square by itself. The Leg Mean Corollary does: $a^2 = c\\,x$.',
+    alt: 'That gives the altitude’s square. For a leg’s square, use the Leg Mean Corollary: a leg squared is $c$ times its projection.',
+    aa: 'A.A. gives similar triangles, but no square by itself. The Leg Mean Corollary does: a leg squared is $c$ times its projection.',
   };
   beat('idea-guess', {
     learn: 'A proportion gives products: means times means equals extremes times extremes. Which fact gives a leg times itself?',
@@ -270,7 +275,7 @@
 
   // ================================================================== the proof with numbers
   beat('do-345-alt', {
-    learn: 'Drop the altitude from C. It cuts the hypotenuse into the legs’ projections: 1.8 under the 3 and 3.2 under the 4.',
+    learn: 'Drop the altitude from C. It cuts the hypotenuse into the projections you found last time: 1.8 under the 3, 3.2 under the 4.',
     teach: 'Watch the altitude cut the hypotenuse.',
     ask: 'Where does the altitude from C cut the hypotenuse of the 3-4-5 triangle?',
     answer: 'At D, into the projections of the legs: BD = 1.8 under the leg 3 and DA = 3.2 under the leg 4 (1.8 + 3.2 = 5).',
@@ -288,7 +293,7 @@
   });
 
   beat('do-345-a', {
-    learn: 'By the Leg Mean Corollary, the 3 is the geometric mean of 5 and its projection 1.8: $\\tfrac{5}{3} = \\tfrac{3}{1.8}$. So $3 \\cdot 3 = 5 \\cdot 1.8$.',
+    learn: 'By the Leg Mean Corollary, the 3 is the geometric mean of 5 and its own projection, 1.8: ${\\tfrac{5}{3} = \\tfrac{3}{1.8}}\\text{.}$ So ${3 \\cdot 3 = 5 \\cdot 1.8}\\text{.}$',
     teach: 'Watch 5/3 = 3/1.8 become 3² = 5 · 1.8.',
     ask: 'What does the Leg Mean Corollary say about the leg 3?',
     answer: '5/3 = 3/1.8, so by the Means-Extremes Property 3 · 3 = 5 · 1.8: both sides are 9.',
@@ -305,7 +310,7 @@
   });
 
   beat('do-345-b', {
-    learn: 'The same for the 4: its projection is 3.2, so $\\tfrac{5}{4} = \\tfrac{4}{3.2}$ and $4 \\cdot 4 = 5 \\cdot 3.2$. Both sides are 16.',
+    learn: 'The same for the 4: its projection is 3.2, so ${\\tfrac{5}{4} = \\tfrac{4}{3.2}}$ and ${4 \\cdot 4 = 5 \\cdot 3.2}\\text{.}$ Both sides are 16.',
     teach: 'Read the second line.',
     ask: 'What does the Leg Mean Corollary say about the leg 4?',
     answer: '5/4 = 4/3.2, so 4 · 4 = 5 · 3.2: both sides are 16.',
@@ -319,7 +324,7 @@
   });
 
   beat('do-345-sum', {
-    learn: 'Add the two lines. On the left is $3^2 + 4^2$, the sum of the legs’ squares we want; on the right, $5 \\cdot 1.8 + 5 \\cdot 3.2$.',
+    learn: 'Add the two lines. On the left is ${3^2 + 4^2}\\text{,}$ the sum of the legs’ squares we want; on the right, ${5 \\cdot 1.8 + 5 \\cdot 3.2}\\text{.}$',
     teach: 'Watch the two lines merge.',
     ask: 'What do the two lines give when added?',
     answer: '3² + 4² = 5 · 1.8 + 5 · 3.2.',
@@ -331,10 +336,10 @@
   });
 
   beat('do-345-fill', {
-    learn: 'Take out the common 5: $5 \\cdot (1.8 + 3.2)$. The two pieces fill the hypotenuse, so $1.8 + 3.2 = 5$, and the sum is $5 \\cdot 5 = 5^2$.',
+    learn: 'Take out the common 5: ${5 \\cdot (1.8 + 3.2)}\\text{.}$ The two pieces fill the hypotenuse, so ${1.8 + 3.2 = 5}\\text{,}$ and the sum is ${5 \\cdot 5 = 5^2}\\text{.}$',
     teach: 'Watch the two 5s become one.',
     ask: 'Why is 5 · 1.8 + 5 · 3.2 equal to 5²?',
-    answer: 'It is 5 · (1.8 + 3.2), and the two pieces 1.8 and 3.2 fill the hypotenuse, 5. So the sum is 5 · 5 = 25 = 5²: the legs’ squares add up to the hypotenuse’s square, with no area used.',
+    answer: 'It is 5 · (1.8 + 3.2), and the two pieces 1.8 and 3.2 fill the hypotenuse, 5. So the sum is 5 · 5 = 25 = 5²: the legs’ squares add up to the hypotenuse’s square, with no areas cut or moved.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -346,7 +351,7 @@
 
   // ================================================================== the proof for every right triangle
   beat('general', {
-    learn: 'Now let the triangle take any right shape. As before, $a$ and $b$ name its legs and $c$ its hypotenuse.',
+    learn: 'Now let the triangle take any shape that keeps its right angle. As before, $a$ and $b$ name its legs and $c$ its hypotenuse.',
     teach: 'Watch the triangle reshape.',
     ask: 'What are the sides of the general right triangle called?',
     answer: 'The legs are a = BC and b = AC, the hypotenuse is c = AB; the right angle is at C.',
@@ -383,7 +388,7 @@
   const n2 = (v) => CH11.num(v, { dp: 2, fixed: true, tex: true });
   const DRAG_DONE = ['Every shape agrees. Now let’s see why it must, for any right triangle at all.', 'Every shape agrees.'];
   beat('drag-proof', {
-    learn: 'Does the pattern hold for every right triangle? Drag C and compare each leg’s square with $c$ times its projection.',
+    learn: 'Does the pattern hold for every right triangle? Drag the white dot at C and compare each leg’s square with $c$ times its projection.',
     teach: 'Drag the dot at C to three new shapes.',
     ask: 'As C moves, how do a² and cx, b² and cy, and a² + b² and c² compare?',
     answer: 'Each pair stays equal for every shape: a² = cx, b² = cy, and a² + b² = c².',
@@ -431,7 +436,7 @@
   }
 
   beat('leg-a', {
-    learn: 'Leg $a$ is the geometric mean of $c$ and its projection $x$: $\\tfrac{c}{a} = \\tfrac{a}{x}$. Means times means equals extremes times extremes: $a^2 = c\\,x$.',
+    learn: 'Leg $a$ is the geometric mean of $c$ and its projection $x$: ${\\tfrac{c}{a} = \\tfrac{a}{x}}\\text{.}$ Means times means equals extremes times extremes: ${a^2 = c\\,x}\\text{.}$',
     teach: 'Watch c/a = a/x become a² = cx.',
     ask: 'What does the Leg Mean Corollary give for leg a?',
     answer: 'c/a = a/x; by the Means-Extremes Property a · a = c · x, so a² = cx.',
@@ -451,9 +456,9 @@
     { id: 'xy', text: 'b^2 = x\\,y', tex: true },
   ];
   const LEGB_SAY = {
-    cy: '$b^2 = c\\,y$: leg $b$ is the mean of the hypotenuse and its own projection, $y$.',
+    cy: '${b^2 = c\\,y}\\text{:}$ leg $b$ is the geometric mean of the hypotenuse and its own projection, $y$.',
     cx: '$x$ is the other leg’s projection. Leg $b$’s own projection is $y$, so its square is the hypotenuse times $y$.',
-    xy: 'The product of the two pieces is the altitude’s square. A leg’s square is the hypotenuse times its own piece: $b^2 = c\\,y$.',
+    xy: 'The product of the two pieces is the altitude’s square. A leg’s square is the hypotenuse times its own piece: ${b^2 = c\\,y}\\text{.}$',
   };
   beat('leg-b', {
     learn: 'What does the same fact say about leg $b$?',
@@ -474,7 +479,7 @@
   });
 
   beat('add', {
-    learn: 'Add the two equations: the legs’ squares on the left, and $c\\,x + c\\,y$ on the right.',
+    learn: 'Add the two equations: the legs’ squares on the left, and ${c\\,x + c\\,y}$ on the right.',
     teach: 'Watch the two lines merge.',
     ask: 'What does adding a² = cx and b² = cy give?',
     answer: 'a² + b² = cx + cy.',
@@ -487,7 +492,7 @@
   });
 
   beat('factor', {
-    learn: 'Both terms on the right share the factor $c$, so $c\\,x + c\\,y = c(x + y)$, by the distributive property.',
+    learn: 'Both terms on the right share the factor $c$, so ${c\\,x + c\\,y = c(x + y)}\\text{,}$ by the distributive property.',
     teach: 'Watch the two c’s become one.',
     ask: 'How can cx + cy be written with c only once?',
     answer: 'c(x + y), by the distributive property.',
@@ -498,12 +503,12 @@
 
   const PIECE_OPTS = [{ id: 'c', text: 'c', tex: true }, { id: 'h', text: 'h', tex: true }, { id: 'ab', text: 'a + b', tex: true }];
   const PIECE_SAY = {
-    c: '$x + y = c$: D is between B and A, so BD + DA = BA, by the Betweenness of Points Theorem.',
-    h: '$h$ stands up from AB; it isn’t made of the pieces. The pieces lie along AB and fill it: $x + y = c$.',
-    ab: 'The legs together are longer than the hypotenuse. The pieces lie along AB and fill it exactly: $x + y = c$.',
+    c: '${x + y = c}\\text{:}$ D is between B and A, so ${\\mathrm{BD} + \\mathrm{DA} = \\mathrm{BA}}\\text{,}$ by the Betweenness of Points Theorem.',
+    h: '$h$ stands up from AB; it isn’t made of the pieces. The pieces lie along AB and fill it: ${x + y = c}\\text{.}$',
+    ab: 'The legs together are longer than the hypotenuse. The pieces lie along AB and fill it exactly: ${x + y = c}\\text{.}$',
   };
   beat('pieces-guess', {
-    learn: 'What is $x + y$, the two pieces of the hypotenuse together?',
+    learn: 'What is ${x + y}\\text{,}$ the two pieces of the hypotenuse together?',
     teach: 'Tap c, h or a + b below.',
     ask: 'What is x + y?',
     answer: 'c: D is between B and A, so BD + DA = BA (the Betweenness of Points Theorem).',
@@ -521,7 +526,7 @@
   });
 
   beat('substitute', {
-    learn: 'Put $c$ in place of $x + y$: the right side becomes $c \\cdot c$.',
+    learn: 'Put $c$ in place of ${x + y}\\text{:}$ the right side becomes ${c \\cdot c}\\text{.}$',
     teach: 'Watch c fly in for x + y.',
     ask: 'What does a² + b² = c(x + y) become when x + y is replaced by c?',
     answer: 'a² + b² = c · c (substitution).',
@@ -535,10 +540,10 @@
   });
 
   beat('square', {
-    learn: 'And $c \\cdot c = c^2$. So $a^2 + b^2 = c^2$, from proportions alone.',
+    learn: 'And ${c \\cdot c = c^2}\\text{.}$ So ${a^2 + b^2 = c^2}\\text{,}$ from proportions.',
     teach: 'Watch c · c become c².',
     ask: 'What is c · c, and what has the proof shown?',
-    answer: 'c · c = c², so a² + b² = c²: the Pythagorean Theorem, from proportions alone.',
+    answer: 'c · c = c², so a² + b² = c²: the Pythagorean Theorem, from proportions.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -548,10 +553,10 @@
 
   const PT = { name: 'The Pythagorean Theorem', text: `In every right triangle, the squares of the two legs add up to the square of the hypotenuse: $${La}^2 + ${Lb}^2 = ${Lc}^2$.` };
   beat('qed', {
-    learn: 'So the Pythagorean Theorem holds, proved with no areas. The letters stood for any right triangle, so it covers every one.',
+    learn: 'So the theorem holds, proved with similar triangles, not moving areas. The letters stood for any right triangle, so it covers every one.',
     teach: 'Read the Pythagorean Theorem card.',
     ask: 'What has the proof shown, and why does it cover every right triangle?',
-    answer: 'The Pythagorean Theorem, proved with similar triangles instead of areas. a, b and c stood for the sides of any right triangle, so it holds for all of them.',
+    answer: 'The Pythagorean Theorem, proved with similar triangles instead of moving areas. a, b and c stood for the sides of any right triangle, so it holds for all of them.',
   }, async (ctx) => {
     ctx.say();
     S.card = card(ctx, PT);
@@ -591,9 +596,9 @@
 
   const YT_OPTS = [{ id: 'c10', text: '10' }, { id: 'c14', text: '14' }, { id: 'c100', text: '100' }];
   const YT_SAY = {
-    c10: '10. $6^2 + 8^2 = 36 + 64 = 100 = c^2$, so $c = \\sqrt{100} = 10$.',
-    c14: '14 adds the legs, but the theorem adds their squares: $6^2 + 8^2 = 100$, so the hypotenuse is 10.',
-    c100: '100 is $c^2$, not $c$. Take the root that isn’t negative: $c = \\sqrt{100} = 10$.',
+    c10: 'It’s 10: ${6^2 + 8^2 = 36 + 64 = 100 = c^2}\\text{,}$ so ${c = \\sqrt{100} = 10}\\text{.}$',
+    c14: '14 adds the legs, but the theorem adds their squares: ${6^2 + 8^2 = 100}\\text{,}$ so the hypotenuse is 10.',
+    c100: '100 is $c^2$, not $c$. Take the root that isn’t negative: ${c = \\sqrt{100} = 10}\\text{.}$',
   };
   beat('your-turn', {
     learn: 'Your turn. A right triangle’s legs are 6 and 8. How long is its hypotenuse?',
@@ -620,7 +625,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Why not 14? The theorem adds the squares of the legs, not the legs: $6^2 + 8^2 = 36 + 64 = 100 = c^2$. So $c = \\sqrt{100} = 10$.',
+    learn: 'Why not 14? The theorem adds the squares of the legs, not the legs: ${6^2 + 8^2 = 36 + 64 = 100 = c^2}\\text{,}$ so ${c = 10}\\text{.}$',
     teach: 'Watch 6 and 8 fly into the theorem.',
     ask: 'Why is the hypotenuse 10 and not 6 + 8 = 14?',
     answer: 'The theorem adds the legs’ squares: 6² + 8² = 36 + 64 = 100 = c², so c = √100 = 10 (the root that isn’t negative).',
@@ -640,7 +645,7 @@
   });
 
   beat('your-turn-short', {
-    learn: 'Squares add; lengths don’t. And 14 is impossible: by the Triangle Inequality Theorem, the hypotenuse is less than $6 + 8$.',
+    learn: 'The legs’ squares add up to $c^2$, but the legs themselves don’t add up to $c$: by the Triangle Inequality Theorem, $c$ is less than ${6 + 8}\\text{.}$',
     teach: 'Compare the legs end to end with AB.',
     ask: 'Why can’t the hypotenuse be 14?',
     answer: 'By the Triangle Inequality Theorem, two sides of a triangle add up to more than the third: 6 + 8 = 14 is more than the hypotenuse, so the hypotenuse is less than 14.',
@@ -660,7 +665,7 @@
   // ================================================================== multiples of a triple
   const small = () => (S.narrow ? FIG.SMALL.narrow : FIG.SMALL.wide);
   beat('scale-copy', {
-    learn: 'Look again: 6, 8, 10 is the 3-4-5 triangle with every side doubled. $6 = 2 \\cdot 3$, $8 = 2 \\cdot 4$ and $10 = 2 \\cdot 5$.',
+    learn: 'Look again: 6, 8, 10 is the 3-4-5 triangle with every side doubled. ${6 = 2 \\cdot 3}\\text{,}$ ${8 = 2 \\cdot 4}$ and ${10 = 2 \\cdot 5}\\text{.}$',
     teach: 'Watch the small triangle grow.',
     ask: 'How are the triangles 3, 4, 5 and 6, 8, 10 related?',
     answer: 'Every side of 6, 8, 10 is twice the matching side of 3, 4, 5: the bigger triangle is the smaller one scaled by 2.',
@@ -688,7 +693,7 @@
 
   const kq = `k^2 ${La}^2 + k^2 ${Lb}^2 = k^2 ${Lc}^2`;
   beat('scale-k', {
-    learn: 'Any multiple works. Take any whole number $k$, and multiply both sides of $a^2 + b^2 = c^2$ by $k^2$.',
+    learn: 'Does every multiple work? For any counting number $k$ (1, 2, 3, …), side $ka$ has square ${(ka)^2 = k^2a^2}\\text{,}$ so multiply ${a^2 + b^2 = c^2}$ by $k^2$.',
     teach: 'Watch k² join each term.',
     ask: 'What do we get by multiplying both sides of a² + b² = c² by k²?',
     answer: 'k²a² + k²b² = k²c² (the multiplication property of equality; k² multiplies each term on the left, by the distributive property).',
@@ -702,10 +707,10 @@
   });
 
   beat('scale-k-2', {
-    learn: '$k^2 a^2$ is $(ka)^2$, so $(ka)^2 + (kb)^2 = (kc)^2$. By the Converse of the Pythagorean Theorem, sides $ka$, $kb$, $kc$ make a right triangle.',
+    learn: '${k^2 a^2}$ is ${(ka)^2}\\text{,}$ so ${(ka)^2 + (kb)^2 = (kc)^2}\\text{.}$ By the Converse of the Pythagorean Theorem those sides make a right triangle: a new triple.',
     teach: 'Watch k² move inside the parentheses.',
     ask: 'Why do sides ka, kb and kc make a right triangle?',
-    answer: 'k²a² = (ka)², so (ka)² + (kb)² = (kc)²; by the Converse of the Pythagorean Theorem the triangle with those sides is right. So a triple times a whole number is a triple: 3, 4, 5 times 2 is 6, 8, 10.',
+    answer: 'k²a² = (ka)², so (ka)² + (kb)² = (kc)²; by the Converse of the Pythagorean Theorem the triangle with those sides is right. So a triple times a counting number is a triple: 3, 4, 5 times 2 is 6, 8, 10.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -715,14 +720,14 @@
 
   // ================================================================== the hook resolved
   const BACK_SAY = {
-    yes: 'Yes. Proportions from similar triangles, and the pieces filling the hypotenuse, gave $a^2 + b^2 = c^2$ with no area at all.',
-    no: 'Areas are one way, not the only way. Proportions of similar triangles gave $a^2 + b^2 = c^2$ by themselves.',
+    yes: 'Yes. Proportions from similar triangles, and the pieces filling the hypotenuse, gave ${a^2 + b^2 = c^2}$ with no areas cut or moved.',
+    no: 'Moving areas is one way, not the only way. Proportions of similar triangles gave ${a^2 + b^2 = c^2}$ with no areas cut or moved.',
     only: 'The proof never used 3, 4 or 5. It worked for any legs $a$ and $b$, so it holds for every right triangle.',
   };
   beat('resolve', {
-    learn: 'So yes: similar triangles alone prove it, for every right triangle. The old page’s 3-4-5 triangle is one case: $9 + 16 = 25$.',
+    learn: 'So yes: similar triangles prove it for every right triangle, with no areas cut or moved. The old page’s 3-4-5 triangle is one case: ${9 + 16 = 25}\\text{.}$',
     teach: 'Compare your guess with the answer.',
-    ask: 'Can similar triangles alone prove the Pythagorean Theorem? How did your guess compare?',
+    ask: 'Can similar triangles, instead of moving areas, prove the Pythagorean Theorem? How did your guess compare?',
     answer: 'Yes, for every right triangle: a² = cx and b² = cy add to a² + b² = c(x + y) = c · c = c². The old page’s 3-4-5 triangle is one case.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
@@ -740,7 +745,7 @@
     await ctx.play(q.add(`${La}^2 + ${Lb}^2 = ${Lc}^2`, { id: 'z1' }).anim);
     await ctx.play(q.add(`${col(K.gold, '9')} + ${col(K.lav, '16')} = ${col(K.peri, '25')}`, { id: 'z2' }).anim);
     await ctx.play(w.show());
-    ctx.say(BACK_SAY[S.hookGuess] || BACK_SAY.yes, 'Similar triangles alone prove it.');
+    ctx.say(BACK_SAY[S.hookGuess] || BACK_SAY.yes, 'Similar triangles prove it too.');
     await ctx.play(w.reveal('yes'));
   });
 
@@ -748,13 +753,13 @@
   const KEEP = [
     `Each leg’s square is $${Lc}$ times its projection: $${La}^2 = ${Lc}\\,${Lx}$ and $${Lb}^2 = ${Lc}\\,${Ly}$.`,
     `Add them; the pieces fill the hypotenuse: $${La}^2 + ${Lb}^2 = ${Lc}(${Lx} + ${Ly}) = ${Lc} \\cdot ${Lc} = ${Lc}^2$.`,
-    'A Pythagorean triple times any whole number is still a triple: 3, 4, 5 gives 6, 8, 10.',
+    'A Pythagorean triple times any counting number is still a triple: 3, 4, 5 gives 6, 8, 10.',
   ];
   beat('takeaway', {
-    learn: 'Keep this: add the two leg facts, use $x + y = c$, and the Pythagorean Theorem appears. Multiples of a triple are triples.',
+    learn: 'Keep this: add the two leg facts, use ${x + y = c}\\text{,}$ and the Pythagorean Theorem appears. Multiples of a triple are triples.',
     teach: 'Read the three lines on screen.',
     ask: 'What are the three things to keep from this lesson?',
-    answer: 'a² = cx and b² = cy (Leg Mean Corollary); adding them and using x + y = c gives a² + b² = c²; multiplying a Pythagorean triple by a whole number gives another triple.',
+    answer: 'a² = cx and b² = cy (Leg Mean Corollary); adding them and using x + y = c gives a² + b² = c²; multiplying a Pythagorean triple by a counting number gives another triple.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
     S.eq = null; S.opts = null; S.page = null; S.pt = null;

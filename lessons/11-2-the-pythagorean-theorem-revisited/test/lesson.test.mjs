@@ -160,7 +160,7 @@ test('every wrong pick of every guess has its own reason, and each fits three li
     ['idea-guess', 'aa', /^A\.A\. gives similar triangles, but no square by itself\./],
     ['leg-b', 'cx', /^x is the other leg’s projection\. Leg b’s own projection is y/], ['leg-b', 'xy', /^The product of the two pieces is the altitude’s square\./],
     ['pieces-guess', 'h', /^h stands up from AB; it isn’t made of the pieces\./], ['pieces-guess', 'ab', /^The legs together are longer than the hypotenuse\./],
-    ['your-turn', 'c100', /^100 is c\s*2, not c\. Take the root that isn’t negative: c\s*=\s*√?\s*100[\s​]*=\s*10\./]];
+    ['your-turn', 'c100', /^100 is c\s*2, not c\. Take the root that isn’t negative: c\s*=\s*√?\s*100[\s​]*=\s*10\s*\./]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     for (const [id, opt, re] of cases) {
@@ -182,22 +182,22 @@ test('your turn: the tempting 14 gets its own explanation and a red cross; 10 ge
   await goTo(page, i); await settle(page);
   await page.locator('[data-opt="c14"]').click();
   await finishGuess(page);
-  assert.match(await text(page, '#caption'), /^14 adds the legs, but the theorem adds their squares: 6\s*2\s*\+\s*8\s*2\s*=\s*100, so the hypotenuse is 10\./);
+  assert.match(await text(page, '#caption'), /^14 adds the legs, but the theorem adds their squares: 6\s*2\s*\+\s*8\s*2\s*=\s*100\s*,\s*so the hypotenuse is 10\./);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
-  // the next two beats say why: squares add, not lengths; and 14 breaks the Triangle Inequality Theorem
+  // the next two beats say why: squares add, not the legs; and 14 breaks the Triangle Inequality Theorem
   await goTo(page, i + 1); await settle(page); await page.waitForTimeout(300);
   assert.match(await text(page, '#caption'), /^Why not 14\? The theorem adds the squares of the legs, not the legs/);
   let t = await screen(page);
   assert.match(t, /36\s*\+\s*64\s*=\s*100/); assert.match(t, /100[\s​]*=\s*10/);
   await goTo(page, i + 2); await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^Squares add; lengths don’t\. And 14 is impossible: by the Triangle Inequality Theorem/);
+  assert.match(await text(page, '#caption'), /^The legs’ squares add up to c\s*2, but the legs themselves don’t add up to c: by the Triangle Inequality Theorem, c is less than 6\s*\+\s*8/);
   assert.match(await screen(page), /6\s*\+\s*8\s*=\s*14/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
   await b.page.locator('[data-opt="c10"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^10\. 6\s*2\s*\+\s*8\s*2\s*=\s*36\s*\+\s*64\s*=\s*100\s*=\s*c\s*2, so c\s*=\s*√?\s*100[\s​]*=\s*10\./);
+  assert.match(await text(b.page, '#caption'), /^It’s 10: 6\s*2\s*\+\s*8\s*2\s*=\s*36\s*\+\s*64\s*=\s*100\s*=\s*c\s*2\s*,\s*so c\s*=\s*√?\s*100[\s​]*=\s*10\s*\./);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   await b.ctx.close();
 });
@@ -209,7 +209,7 @@ test('the held guess: the hook pick waits, until the resolve judges it', async (
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^Saved\. Your guess waits in its box until the end of the lesson\./);
   await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^Areas are one way, not the only way\. Proportions of similar triangles gave/);
+  assert.match(await text(page, '#caption'), /^Moving areas is one way, not the only way\. Proportions of similar triangles gave/);
   assert.match(await screen(page), /9\s*\+\s*16\s*=\s*25/);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -272,10 +272,12 @@ test('first-timer order: shown before asked, numbers before letters, names and w
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre/i);
+  // the similarity facts rest on the Side-Splitter Theorem, proved with areas: the proof is new in method, not area-free
+  assert.doesNotMatch(all, /similar triangles alone|with no areas?\b(?! cut)|no area at all|proportions alone|by themselves/i);
   assert.ok(!ids.some((id) => g[id].learn && g[id].learn.includes('I have to confess')), 'this lesson takes nothing back');
   for (const s of ['Leg Mean Corollary', 'Means-Extremes Property', 'distributive property', 'Betweenness of Points Theorem', 'Triangle Inequality Theorem', 'Converse of the Pythagorean Theorem']) assert.ok(all.includes(s), `names ${s}`);
   assert.ok(g['triple-def'].learn.includes('*Pythagorean triple*'));
-  assert.match(g['scale-k'].learn, /any whole number \$k\$/);
+  assert.match(g['scale-k'].learn, /any counting number \$k\$ \(1, 2, 3, …\)/);
   // nothing before a guess gives its answer away
   for (const [id, re] of [['hook-question', /for every right triangle/i], ['idea-guess', /geometric mean|Leg Mean/], ['leg-b', /b\^2 = c\\,y/], ['pieces-guess', /x \+ y = c/], ['your-turn', /\b10\b/]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 3), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
@@ -295,7 +297,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   const t = await screen(page);
   assert.match(t, /Each leg’s square is c times its projection/);
   assert.match(t, /the pieces fill the hypotenuse/);
-  assert.match(t, /A Pythagorean triple times any whole number is still a triple: 3, 4, 5 gives 6, 8, 10\./);
+  assert.match(t, /A Pythagorean triple times any counting number is still a triple: 3, 4, 5 gives 6, 8, 10\./);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
