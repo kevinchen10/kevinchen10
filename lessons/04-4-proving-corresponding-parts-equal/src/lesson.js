@@ -1,4 +1,4 @@
-// "Proving Corresponding Parts Equal": the opening quote, then 40 beats, written for someone meeting the topic for the
+// "Proving Corresponding Parts Equal": the opening quote, then 41 beats, written for someone meeting the topic for the
 // first time: every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (canyon) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -207,7 +207,7 @@
   }
 
   beat('canyon', {
-    learn: 'Two cowboys stand at the edge of a canyon. Straight across is a drive-in movie theater. How far away is it, when they can\'t get across?',
+    learn: 'Two cowboys stand at a canyon\'s edge, a drive-in movie theater straight across. How far away is it? They can\'t cross to measure it.',
     teach: 'Look at the cowboys and the drive-in',
     ask: 'How could the cowboys find the distance to the drive-in without crossing the canyon?',
     answer: 'They cannot ride across to measure it. The lesson shows how a triangle they can ride on their own side gives the distance.',
@@ -219,22 +219,21 @@
       : { x0: -7, x1: 7, y0: -4.2, y1: 2.6, lp: 10, rp: 10, tp: 16, bp: 10 });
     const o = { stroke: K.text, width: sw(ctx) * ui, z: 10, join: 'round', cap: 'round' };
     const rims = [new PathMob(C.near, o), new PathMob(C.nearDrop, o), new PathMob(C.far, o), new PathMob(C.farDrop, o)];
-    const strata = C.strata.map((pts) => new PathMob(pts, Object.assign({}, o, { stroke: K.muted, width: 1.2 * ui })));
     const sc = C.screen, base = [sc.x - sc.w / 2, sc.y + sc.post];
     const screen = [
       new PathMob([base, [base[0] + sc.w, base[1]], [base[0] + sc.w, base[1] + sc.h], [base[0], base[1] + sc.h]], Object.assign({ closed: true }, o)),
       Line([base[0] + 0.4, sc.y], [base[0] + 0.4, base[1]], o), Line([base[0] + sc.w - 0.4, sc.y], [base[0] + sc.w - 0.4, base[1]], o),
     ];
     const riders = C.riders.flatMap((p) => rider(ctx, p, C.near, C.s));
-    S.side = [...rims, ...strata, ...screen, ...riders];
+    S.side = [...rims, ...screen, ...riders];
     await ctx.play(LaggedStart(rims.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.4 }));
-    await ctx.play(LaggedStart(strata.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
     await ctx.play(AnimGroup([LaggedStart(screen.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }), LaggedStart(riders.map((m) => (m instanceof E.Dot ? FadeIn(m, { runTime: 0.3 }) : Create(m, { runTime: 0.4 }))), { lagRatio: 0.12 })]));
     await ctx.play(Indicate(screen, { scale: 1.08 }));
   });
 
   // ================================================================== the canyon from above: the map
   const M = FIG.MAP;
+  const RIDE_START = add(M.C, [0, -1.5]); // where the turned rider is after ride3, a little way down from C
   const MAP_SPEC = (ins, extra) => Object.assign({ x0: -7.6, x1: 2.0, y0: -4.5, y1: 4.75, lp: 24, rp: 30, tp: 26, bp: 34, ins }, extra);
   // a rider seen from above: a small white ring
   const ring = (ctx, p) => new E.Dot(p, { r: ctx.narrow ? 6 : 7, style: { fill: '#000000', stroke: K.text, width: 2 * ctx.uiScale }, z: 22 });
@@ -260,7 +259,6 @@
     for (let x = M.ell[0][0] + 0.2; x < M.ell[1][0] - 0.1; x += 0.42) mm.hach.push(Line([x, 0.08], [x + 0.1, 0.4], { stroke: K.muted, width: 1.2 * ui, z: 7 }));
     mm.far = new PathMob(FIG.FAR_RIM, o);
     for (let x = M.ell[0][0] + 0.2; x < M.ell[1][0] - 0.1; x += 0.42) { const y = rimY(FIG.FAR_RIM, x); mm.hach.push(Line([x, y - 0.08], [x + 0.1, y - 0.4], { stroke: K.muted, width: 1.2 * ui, z: 7 })); }
-    mm.river = new PathMob(FIG.RIVER, { stroke: K.muted, width: 1.2 * ui, z: 7, dash: `${5 * ui} ${5 * ui}` });
     // the drive-in seen from above: a long thin screen with D at its middle
     const D = M.D;
     mm.screen = new PathMob([[D[0] - 0.7, D[1] - 0.1], [D[0] + 0.7, D[1] - 0.1], [D[0] + 0.7, D[1] + 0.12], [D[0] - 0.7, D[1] + 0.12]], Object.assign({}, o, { closed: true, fill: K.text, fillOpacity: 0.35, z: 9 }));
@@ -271,6 +269,13 @@
     mm.abd = tri(ctx, { A: M.A, B: M.B, D: M.D }, { labels: false, z: 12 });
     mm.cbe = tri(ctx, { C: M.C, E: M.E, B: M.B }, { labels: false, z: 12 });
     mm.abd.side('DA').set({ dash: `${7 * ui} ${6 * ui}` });
+    // the vertical angles at B (teal). A small map (a phone) or a short BA (B dragged near A) would pile the arcs onto
+    // the squares at A and C, so their radius shrinks with BA on screen: at most 0.45 of it (read every frame)
+    const bR = { valueOf: () => Math.min(ctx.narrow ? 22 : 26, 0.45 * FIG.dist(mm.abd.p('A'), mm.abd.p('B')) * ctx.scene.cam.s / ctx.uiScale) };
+    mm.bArcs = [
+      arcMark(ctx, () => mm.abd.p('B'), () => mm.abd.p('A'), () => mm.abd.p('D'), 1, K.teal, { rpx: bR, width: 2, z: 15 }),
+      arcMark(ctx, () => mm.cbe.p('B'), () => mm.cbe.p('C'), () => mm.cbe.p('E'), 1, K.teal, { rpx: bR, width: 2, z: 15 }),
+    ];
     mm.riders = [ring(ctx, add(M.A, [0.55, 0])), ring(ctx, M.A)];
     mm.strides1 = strideMarks(ctx, M.A, M.B, [0, -0.3]);
     mm.strides2 = strideMarks(ctx, M.B, M.C, [0, -0.3]);
@@ -281,8 +286,8 @@
     mm.shadeCBE = new PathMob([M.C, M.B, M.E], { closed: true, stroke: 'none', width: 0, z: 5, style: { fill: K.text, fillOpacity: 0.13 } });
     return mm;
   }
-  // the background of the map: the edges, the canyon floor and the drive-in
-  const mapBack = (mm) => [mm.ell, mm.far, mm.river, ...mm.hach, mm.screen, mm.ellLab];
+  // the background of the map: the two edges of the canyon and the drive-in
+  const mapBack = (mm) => [mm.ell, mm.far, ...mm.hach, mm.screen, mm.ellLab];
   // the whole map as it stands after the proof: every piece in place (for the beats that bring the map back); `bare`
   // leaves out the riders and their stride marks
   function mapAll(ctx, o = {}) {
@@ -301,7 +306,7 @@
   const markAll = (ctx, mm) => AnimGroup([
     mm.abd.mark('A', { kind: 'right', color: K.text, recolor: false }), mm.cbe.mark('C', { kind: 'right', color: K.text, recolor: false }),
     mm.abd.mark('AB', { n: 1, color: K.gold }), mm.cbe.mark('BC', { n: 1, color: K.gold }),
-    mm.abd.mark('B', { n: 1, color: K.teal }), mm.cbe.mark('B', { n: 1, color: K.teal }),
+    ...mm.bArcs.map((a) => a.show()),
   ]);
 
   beat('map', {
@@ -316,7 +321,7 @@
     const mm = (S.m = buildMap(ctx));
     camNow(ctx, MAP_SPEC());
     await ctx.play(AnimGroup([Create(mm.ell, { runTime: 1 }), Create(mm.far, { runTime: 1 })]));
-    await ctx.play(AnimGroup([LaggedStart(mm.hach.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.08 }), Create(mm.river, { runTime: 1.2 })]));
+    await ctx.play(LaggedStart(mm.hach.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.08 }));
     await ctx.play(AnimGroup([Create(mm.screen, { runTime: 0.6 }), FadeIn(mm.riders, { runTime: 0.6 })]));
     await ctx.play(LaggedStart([Write(mm.lab.A, { runTime: 0.4 }), Write(mm.lab.D, { runTime: 0.4 }), Write(mm.ellLab, { runTime: 0.4 })], { lagRatio: 0.8 }));
   });
@@ -334,10 +339,10 @@
     await ctx.play(Indicate(mm.abd.side('DA'), { scale: 1.05 }));
   });
 
-  // the idea before the ride: AD is a side of a triangle with a corner on the edge; an exact copy of that triangle on the
+  // the idea before the ride: a point on the edge makes a triangle with A and D, AD one of its sides; an exact copy of that triangle on the
   // cowboys' own side would have a side as long as AD that they can ride. The ride (the next three beats) builds that copy.
   beat('idea', {
-    learn: 'AD is one side of a triangle with a corner on the edge. What if they could ride out an exact copy of that triangle on their own side?',
+    learn: 'A point on the edge makes a triangle with A and D, and AD is one side. What if they rode out an exact (congruent) copy on their side?',
     teach: 'Look at the triangle that holds AD',
     ask: 'Nobody can ride along AD. What could stand in for it?',
     answer: 'A side of an exact copy of a triangle that has AD as a side, built on the cowboys\' own side, where they can ride: in an exact (congruent) copy, the side that matches AD is just as long.',
@@ -358,7 +363,7 @@
   });
 
   beat('ride1', {
-    learn: 'First, that corner: they ride along the edge to a point B, counting their horses\' strides (one long step, a dot here). One stops at B.',
+    learn: 'First they ride along the edge to that corner, B, counting strides (a horse\'s long step; one dot each). One stops at B.',
     teach: 'Watch the ride from A to B',
     ask: 'What do the cowboys count as they ride from A to B, and why stop at B?',
     answer: 'The strides of their horses: a stride is one long step of a horse, and each small dot on the map is one stride, so the count measures the distance AB. B is the triangle\'s corner on the edge.',
@@ -396,21 +401,33 @@
   });
 
   beat('ride3', {
-    learn: 'AD leaves the edge at a right angle, so he turns straight away from it too, and rides until B lines up with the drive-in. He stops there: E.',
-    teach: 'Watch the rider stop at E',
-    ask: 'Why does the second rider turn straight away from the edge, and where does he stop?',
-    answer: 'To copy the right angle that AD makes with the edge. He stops at E, where his line of sight (the dashed line) through the cowboy at B reaches the drive-in: E, B and D are on one line.',
+    learn: 'At C he turns straight away from the edge, as AD does: the right angle at C copies the one at A.',
+    teach: 'Watch the rider turn at C',
+    ask: 'Why does the second rider turn straight away from the edge at C?',
+    answer: 'To copy the right angle that AD makes with the edge at A (the white square at C matches the one at A).',
   }, async (ctx) => {
     ctx.say();
     const mm = S.m, r2 = mm.riders[1], ce = mm.cbe.side('CE');
     await ctx.play(mm.cbe.mark('C', { kind: 'right', color: K.text, recolor: false }));
-    // the rider goes down from C, the side CE drawing behind him; once he is clear of the edge, his dashed line of sight
-    // through B swings toward D, and he stops where it passes through D: at E
-    const L = FIG.dist(M.C, M.E), start = add(M.C, [0, -0.9]);
+    // the rider sets off down from C, the side CE drawing behind him
+    const L = FIG.dist(M.C, M.E);
+    await ctx.play(tweenAnim(1.2, (a) => { r2.p = lerpP(M.C, RIDE_START, a); ce.partial = [0, clamp01(FIG.dist(M.C, r2.p) / L)]; }, { linear: true, begin: () => { ce.partial = [0, 0]; if (!ce.scene) ctx.scene.add(ce); } }));
+  });
+
+  beat('stop-e', {
+    learn: 'He stops at E, where B lines up with the drive-in along his line of sight (dashed). Then the angles at B match too.',
+    teach: 'Watch the rider stop at E',
+    ask: 'Why does the second rider stop at E?',
+    answer: 'At E his line of sight (the dashed line) through the cowboy at B reaches the drive-in: E, B and D are on one line, so the angles at B match too.',
+  }, async (ctx) => {
+    ctx.say();
+    const mm = S.m, r2 = mm.riders[1], ce = mm.cbe.side('CE');
+    // once he is clear of the edge, his dashed line of sight through B swings toward D, and he stops where it passes
+    // through D: at E
+    const L = FIG.dist(M.C, M.E);
     const at = (p) => { r2.p = p; ce.partial = [0, clamp01(FIG.dist(M.C, p) / L)]; };
     const sightTo = (R) => { mm.sight.pts = [R.slice(), FIG.sightEnd(R)]; };
-    await ctx.play(tweenAnim(0.8, (a) => at(lerpP(M.C, start, a)), { linear: true, begin: () => { ce.partial = [0, 0]; if (!ce.scene) ctx.scene.add(ce); } }));
-    await ctx.play(tweenAnim(3, (a) => { at(lerpP(start, M.E, a)); sightTo(r2.p); }, { begin: () => { sightTo(start); if (!mm.sight.scene) ctx.scene.add(mm.sight); } }));
+    await ctx.play(tweenAnim(3, (a) => { at(lerpP(RIDE_START, M.E, a)); sightTo(r2.p); }, { begin: () => { sightTo(RIDE_START); if (!mm.sight.scene) ctx.scene.add(mm.sight); } }));
     await ctx.play(AnimGroup([Indicate(mm.screen, { scale: 1.3 }), Write(mm.lab.E, { runTime: 0.4 })]));
     // the line of sight becomes two solid sides, BE and BD
     await ctx.play(AnimGroup([Create(mm.cbe.side('EB'), { runTime: 0.6 }), Create(mm.abd.side('BD'), { runTime: 0.6 }), FadeOut(mm.sight, { runTime: 0.6 })]));
@@ -475,7 +492,7 @@
     ctx.say();
     const mm = S.m;
     await ctx.play(AnimGroup([mm.abd.glow('BD'), mm.cbe.glow('EB')]));
-    await ctx.play(AnimGroup([mm.abd.mark('B', { n: 1, color: K.teal }), mm.cbe.mark('B', { n: 1, color: K.teal })]));
+    await ctx.play(AnimGroup(mm.bArcs.map((a) => a.show())));
   });
 
   const SAY_POST = {
@@ -566,10 +583,10 @@
 
   // ---- the two directions: equal parts → congruent (the postulates), congruent → equal parts (the definition)
   beat('def-both', {
-    learn: 'A definition works both ways. Equal parts can prove triangles congruent; congruent triangles give equal parts. Proofs use both.',
+    learn: 'Two directions: S.A.S. and A.S.A. take equal parts to congruent triangles; the definition takes congruent triangles back to equal parts.',
     teach: 'Compare the two directions',
-    ask: 'Which way does S.A.S. go, and which way does "corresponding parts of congruent triangles are equal" go?',
-    answer: 'S.A.S. and A.S.A. go from equal parts to congruent triangles; corresponding parts go from congruent triangles back to equal parts.',
+    ask: 'Which way do S.A.S. and A.S.A. go, and which way does the definition of congruent take us here?',
+    answer: 'The postulates S.A.S. and A.S.A. go from equal parts to congruent triangles; the definition of congruent goes from congruent triangles back to equal parts: corresponding parts of congruent triangles are equal. Proofs use both directions.',
   }, async (ctx) => {
     await wipe(ctx);
     S.m = S.def = S.cpctLab = S.eqLab = null;
@@ -654,10 +671,10 @@
   });
 
   beat('proof-p1', {
-    learn: 'Rows 1 to 4 turn the ride into facts: the turns straight out from the edge make right angles, which are equal; the strides give CB = BA.',
+    learn: 'Rows 1 to 4: AD ⊥ ℓ and CE ⊥ ℓ, so the angles at A and C are right angles, and right angles are equal. Row 4 is the strides.',
     teach: 'Read rows 1 to 4',
     ask: 'Where does each of rows 1 to 4 come from?',
-    answer: 'Row 1 is given; row 2: perpendicular lines form right angles (Four Right Angles Theorem); row 3: right angles are equal (Equal Right Angles Theorem); row 4 is given.',
+    answer: 'Row 1 is given (the drive-in is straight across, and the rider turned straight away from the edge at C); row 2: perpendicular lines form right angles (Four Right Angles Theorem); row 3: right angles are equal (Equal Right Angles Theorem); row 4, CB = BA, is given by the counted strides.',
   }, async (ctx) => {
     ctx.say();
     const mm = S.m;
@@ -682,7 +699,7 @@
     const t = (S.t = table(ctx, PAGE2(), 5));
     t.p.blank('r8', 'r');
     const glow = {
-      r5: [mm.abd.glow('BD'), mm.cbe.glow('EB')], r6: [mm.abd.glow('B'), mm.cbe.glow('B')],
+      r5: [mm.abd.glow('BD'), mm.cbe.glow('EB')], r6: [Indicate(mm.bArcs.flatMap((a) => a.mobs), { scale: 1.12 })],
       r7: [FadeIn(mm.shadeABD, { runTime: 0.5, to: 1 }), FadeIn(mm.shadeCBE, { runTime: 0.5, to: 1 })], r8: [mm.abd.glow('DA'), mm.cbe.glow('CE')],
     };
     for (const r of PAGE2()) await ctx.play(AnimGroup([t.p.show({ from: r.id, upTo: r.id }), Succession([E.Wait(0.4), AnimGroup(glow[r.id])])]));
@@ -715,9 +732,9 @@
   });
 
   // ================================================================== the ride works wherever B is: drag B
-  // B moves along the edge in whole strides, 2 to 7 from A; C stays as far past B, E straight out from C and in line with B
+  // B moves along the edge in whole strides, 4 to 7 from A (nearer A, the marks at A and B would crowd on a phone); C stays as far past B, E straight out from C and in line with B
   // and D. The readings: the strides along the edge, the vertical angles at B, and CE against AD.
-  const B_STRIDES = [2, 7];
+  const B_STRIDES = [4, 7];
   const anyLines = (n) => {
     const r = FIG.rideFor(-n * M.stride), deg = Math.round(FIG.angleAt(r.B, M.A, M.D));
     const ce = Math.round(FIG.dist(r.C, r.E) / M.stride), ad = Math.round(FIG.dist(M.A, M.D) / M.stride);
@@ -816,7 +833,7 @@
 
   // ================================================================== the Third Triangle Theorem
   const THREE_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -2.6, x1: 1.9, y0: -6.5, y1: 6.9, lp: 26, rp: 26, tp: 26, bp: 26, ins }
+    ? { x0: -2.6, x1: 1.9, y0: -7.0, y1: 7.4, lp: 26, rp: 26, tp: 26, bp: 26, ins }
     : { x0: -8.0, x1: 8.0, y0: -1.8, y1: 1.8, lp: 26, rp: 26, tp: 30, bp: 30, ins });
   const CONG3 = [{ tex: '\\triangle ABC \\cong \\triangle GHI' }, { tex: '\\triangle DEF \\cong \\triangle GHI' }];
   beat('third-setup', {
@@ -853,7 +870,8 @@
     answer: 'Yes, always: a tracing of △GHI fits △ABC and fits △DEF (turned over), so △ABC and △DEF fit each other.',
   }, async (ctx) => {
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'No' }, { id: 'cant', text: 'Can\'t tell' }]));
+    // one row of boxes, so the stacked triangles keep their size on a phone (smaller, their letters drift into each other)
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'No' }, { id: 'cant', text: 'Can\'t tell' }], { layout: 'row' }));
     await ctx.play(cam(ctx, THREE_SPEC(ctx, merge(topIns(ctx, S.topH), { bottom: w.inset().bottom })), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
@@ -881,10 +899,10 @@
     return { mobs: [...rowsMake(ctx, half[0], topY(ctx)), ...rowsMake(ctx, half[1], topY(ctx) + lineH(ctx))], h: 2 * lineH(ctx) };
   }
   beat('third-why', {
-    learn: '△ABC ≅ △GHI gives AB = GH; △DEF ≅ △GHI gives GH = DE: corresponding parts. So AB = DE (transitive property).',
+    learn: 'Go through △GHI, their one link: corresponding parts give AB = GH and GH = DE. So AB = DE, by the transitive property.',
     teach: 'Watch AB, GH and DE get matched',
-    ask: 'Why is AB = GH, why is GH = DE, and why does that make AB = DE?',
-    answer: 'AB = GH and GH = DE because corresponding parts of congruent triangles are equal (△ABC ≅ △GHI and △DEF ≅ △GHI); then AB = DE by the transitive property (a = b and b = c give a = c).',
+    ask: 'Why go through △GHI? Why is AB = GH, why is GH = DE, and why does that make AB = DE?',
+    answer: 'To prove △ABC ≅ △DEF we need pairs of equal parts in the two, and all we know links each of them to △GHI. AB = GH and GH = DE because corresponding parts of congruent triangles are equal (△ABC ≅ △GHI and △DEF ≅ △GHI); then AB = DE by the transitive property (a = b and b = c give a = c).',
   }, async (ctx) => {
     ctx.tint(sidesT(['AB', 'GH', 'DE'], K.gold)); // their ticks turn gold here
     ctx.say();
@@ -924,7 +942,7 @@
   const THIRD_TEXT = 'Two triangles congruent to a third triangle are congruent to each other.';
   // the stage for the reshaping: room for △GHI's corner I to wander, and for its copies to follow
   const NAME_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -3.4, x1: 1.9, y0: -6.5, y1: 7.3, lp: 26, rp: 26, tp: 26, bp: 26, ins }
+    ? { x0: -3.4, x1: 1.9, y0: -7.0, y1: 7.8, lp: 26, rp: 26, tp: 26, bp: 26, ins }
     : { x0: -8.0, x1: 8.0, y0: -1.8, y1: 2.3, lp: 26, rp: 26, tp: 30, bp: 30, ins });
   beat('third-name', {
     learn: 'This is the *Third Triangle Theorem*: two triangles congruent to a third triangle are congruent to each other, whatever their shape.',
@@ -980,7 +998,7 @@
     S.hca = tri(ctx, { H: KT.H, C: KT.C, A: KT.A }, { labels: { A: '' } });
     S.dca = tri(ctx, { D: KT.D, C: KT.C, A: KT.A }, { omit: ['CA'], labels: { C: '', A: '' } });
     S.aLab = atHeading(ctx, 'A', KT.A, -90, 20);
-    const nSize = ctx.narrow ? 15 : 17, nPx = ctx.narrow ? 26 : 32;
+    const nSize = ctx.narrow ? 15 : 17, nPx = 32;
     S.n1 = atHeading(ctx, '1', KT.A, 135, nPx, { size: nSize });
     S.n2 = atHeading(ctx, '2', KT.A, 45, nPx, { size: nSize });
     await ctx.play(AnimGroup([S.hca.show({ runTime: 1.2 }), S.dca.show({ runTime: 1.2 })]));
@@ -1006,15 +1024,16 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Write(S.p.mobs[3], { runTime: 0.9 }));
-    S.q90 = atHeading(ctx, '90^{\\circ}?', KT.A, 155, ctx.narrow ? 58 : 70, { size: ctx.narrow ? 14 : 16, color: K.muted });
+    // below the base, under ∠1, halfway from A to H (clear of HC and of the labels A and H at any size)
+    S.q90 = new Label('90^{\\circ}?', { at: lerpP(KT.A, KT.H, 0.5), dy: 20 * ctx.uiScale, size: ctx.narrow ? 14 : 16, color: K.muted, z: 26 });
     await ctx.play(Write(S.q90, { runTime: 0.6 }));
   });
 
   beat('kite-cong', {
-    learn: 'First, triangles: CH = CD, the two halves of ∠HCD are equal, and $\\overline{CA}$ is shared. So △HCA ≅ △DCA by S.A.S.',
+    learn: '∠1 and ∠2 sit in △HCA and △DCA, so prove those congruent first: CH = CD, the halves of ∠HCD are equal, CA is shared. S.A.S.',
     teach: 'Watch the three pairs get marked',
-    ask: 'Which three pairs make △HCA ≅ △DCA, and which postulate?',
-    answer: 'CH = CD (given), ∡HCA = ∡DCA (CA bisects ∠HCD), CA = CA (reflexive property): two sides and the included angle, S.A.S.',
+    ask: 'Why prove △HCA ≅ △DCA, and which three pairs and which postulate do it?',
+    answer: '∠1 and ∠2 are angles of these two triangles, so congruent triangles will tell us about them. CH = CD (given), ∡HCA = ∡DCA (CA bisects ∠HCD), CA = CA (reflexive property): two sides and the included angle, S.A.S.',
   }, async (ctx) => {
     ctx.tint([...sidesT(['CH', 'HC', 'CD', 'DC'], K.gold), sideT('CA', K.pink)]); // their marks draw gold and pink here
     ctx.say();
@@ -1034,8 +1053,8 @@
     nothing: 'The triangles are already congruent, and ∠1 and ∠2 correspond (both at A). So ∡1 = ∡2 right now.',
   };
   beat('kite-angles', {
-    learn: 'Now look at ∠1 and ∠2. What can we say about them? Tap one of the three answers below, then the › arrow.',
-    teach: 'Tap one of the three answers, then ›',
+    learn: 'Now look at ∠1 and ∠2. What can we say about them? Tap one of the three boxes about ∠1 and ∠2 below, then the › arrow.',
+    teach: 'Tap a box about ∠1 and ∠2, then ›',
     ask: 'Since △HCA ≅ △DCA, what do we know about ∠1 and ∠2?',
     answer: '∡1 = ∡2: they are corresponding angles of the congruent triangles (A ↔ A), and corresponding parts of congruent triangles are equal.',
   }, async (ctx) => {
@@ -1179,7 +1198,7 @@
   });
 
   beat('lake-proof', {
-    learn: 'Why it works: each walked as far again past P, and the angles at P are vertical. So S.A.S. makes the triangles congruent: L′K′ = LK.',
+    learn: 'Each walked as far again past P; the angles at P are vertical. S.A.S.: the triangles are congruent, so corresponding sides L′K′ = LK.',
     teach: 'Watch the triangles match at P',
     ask: 'Why is L′K′ = LK?',
     answer: 'PL′ = PL and PK′ = PK (each walked as far again), and ∡LPK = ∡L′PK′ (vertical angles), so △PLK ≅ △PL′K′ by S.A.S.; LK and L′K′ are corresponding sides, so they are equal.',

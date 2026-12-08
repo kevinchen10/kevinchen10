@@ -27,11 +27,6 @@
     nearDrop: [[-1.6, -1.0], [-1.9, -2.2], [-1.3, -3.0], [-1.7, -4.2]],
     far: [[1.4, 0.6], [2.4, 0.9], [3.3, 0.5], [4.6, 0.8], [5.8, 0.6], [7, 0.9]],
     farDrop: [[1.4, 0.6], [1.8, -0.6], [1.2, -1.8], [1.6, -3.0], [1.2, -4.2]],
-    // rock layers in the walls (short gray strokes)
-    strata: [
-      [[-1.75, -1.7], [-3.0, -1.9], [-4.2, -1.75]], [[-1.5, -2.7], [-2.8, -2.9], [-3.6, -2.8]],
-      [[1.55, -0.2], [2.9, -0.05], [4.2, -0.2]], [[1.5, -1.4], [2.6, -1.25], [3.7, -1.4], [4.9, -1.3]], [[1.4, -2.6], [2.5, -2.45], [3.4, -2.6]],
-    ],
     riders: [[-5.2, -0.4], [-3.3, -0.73]],
     s: 0.6,
     screen: { x: 4.6, y: 0.8, w: 2.4, h: 1.4, post: 0.9 },
@@ -39,10 +34,6 @@
       halfW: 4.4,
       near: [[-4.4, -0.55], [-3.6, -0.45], [-2.9, -0.65], [-2.2, -0.7], [-1.6, -1.0]],
       far: [[1.4, 0.6], [2.2, 0.85], [3.0, 0.55], [3.8, 0.75], [4.4, 0.6]],
-      strata: [
-        [[-1.75, -1.7], [-2.9, -1.9], [-3.8, -1.75]], [[-1.5, -2.7], [-2.6, -2.9], [-3.4, -2.8]],
-        [[1.55, -0.2], [2.7, -0.05], [3.8, -0.2]], [[1.5, -1.4], [2.6, -1.25], [3.7, -1.4]], [[1.4, -2.6], [2.5, -2.45], [3.4, -2.6]],
-      ],
       riders: [[-3.7, -0.5], [-2.35, -0.7]],
       s: 0.5,
       screen: { x: 3.0, y: 0.6, w: 1.8, h: 1.1, post: 0.8 },
@@ -64,8 +55,6 @@
   F.rideFor = (bx) => ({ B: [bx, 0], C: [clean(2 * bx), 0], E: [clean(2 * bx), -F.MAP.D[1]] });
   // the far rim, a little jagged
   F.FAR_RIM = [[-7.6, 3.72], [-6.4, 3.86], [-5.3, 3.7], [-4.1, 3.9], [-2.9, 3.74], [-1.7, 3.88], [-0.6, 3.72], [0.6, 3.86], [1.4, 3.75], [2.0, 3.84]];
-  // a river winding along the bottom of the canyon
-  F.RIVER = [[-7.6, 1.7], [-6.2, 2.05], [-4.8, 1.8], [-3.4, 2.15], [-2.0, 1.85], [-0.6, 2.1], [0.8, 1.8], [2.0, 2.0]];
   // the centers of the stride marks from p to q (every stride, starting half a stride out)
   F.strides = (p, q, step = F.MAP.stride) => {
     const L = dist(p, q), n = Math.round(L / step), out = [];
@@ -90,7 +79,7 @@
   // the left, so F's label clears H's). `base` reshapes GHI (the copies follow); the offsets stay those of F.GHI.
   F.THREE = (narrow, base = F.GHI) => {
     const c = centroid(F.GHI), names = ['G', 'H', 'I'];
-    const dx = narrow ? 0 : 5.8, dy = narrow ? 5.3 : 0, ax = narrow ? 1.4 : 0, bx = narrow ? -0.6 : 0;
+    const dx = narrow ? 0 : 5.8, dy = narrow ? 5.8 : 0, ax = narrow ? 1.4 : 0, bx = narrow ? -0.6 : 0;
     const ghi = {}, abc = {}, def = {};
     const L = ['A', 'B', 'C'], R = ['D', 'E', 'F'];
     names.forEach((n, i) => {

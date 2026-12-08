@@ -21,7 +21,7 @@ test('the canyon map: AD ⊥ ℓ and CE ⊥ ℓ, CB = BA, and E, B, D in one lin
 
 test('the ride for any corner B: CB = BA, CE ⊥ ℓ, E, B and D in one line, and CE = AD', () => {
   const { A, D } = F.MAP;
-  for (let n = 2; n <= 7; n++) {
+  for (let n = 4; n <= 7; n++) { // the drag's range
     const { B, C, E } = F.rideFor(-n * F.MAP.stride);
     near(F.dist(C, B), F.dist(B, A));
     near(F.angleAt(C, B, E), 90);
