@@ -152,10 +152,10 @@
   const carRegion = (ctx, i) => FIG.union(CAR.box, S.T.region(0.5, { insets: i }));
 
   beat('end-car-triangle', {
-    learn: 'The end car is nearly a right triangle. The boxcars are 14 feet high, and the ramp rises at $15^\\circ$. How long must the end car be?',
+    learn: 'The end car is nearly a right triangle. Its ramp must reach the other cars’ roofs, 14 feet up, rising at $15^\\circ$. How long must it be?',
     teach: 'Read the car’s height and its angle.',
     ask: 'What do we know about the end car, and what do we want?',
-    answer: 'It is nearly a right triangle 14 feet high whose ramp rises at 15°; we want its length along the track.',
+    answer: 'It is nearly a right triangle 14 feet high, the height of the other cars’ roofs its ramp must reach, and the ramp rises at 15°; we want its length along the track.',
   }, async (ctx) => {
     ctx.say();
     const t = S.train;
@@ -207,9 +207,9 @@
   }
 
   beat('need', {
-    learn: 'At 45° or 30°, our special right triangles would answer at once: a 14-foot car, or one about 24 feet long. At $15^\\circ$ they can’t.',
+    learn: 'At 45° the legs are equal: a 14-foot car. At 30° it is $14\\sqrt{3}$, about 24 feet. At $15^\\circ$ no theorem we know works.',
     teach: 'Watch the 45° and 30° ramps.',
-    ask: 'Why can’t the special right triangles find the 15° car’s length?',
+    ask: 'Why can’t the theorems we know find the 15° car’s length?',
     answer: 'They only cover 45° (legs equal: a 14-foot car) and 30°-60° (the car would be 14√3, about 24 feet). At 15° no theorem we know applies; we need a tool for any angle.',
   }, async (ctx) => {
     ctx.say();
@@ -233,7 +233,7 @@
     const P = TWO(ctx), o = { size: nameSize(ctx) };
     S.T1 = CH11.right(ctx.scene, { A: P.A, B: P.B, C: P.C }, o);
     S.T2 = CH11.right(ctx.scene, { A: P.D, B: P.E, C: P.F }, Object.assign({ names: { A: 'D', B: 'E', C: 'F' } }, o));
-    for (const T of [S.T1, S.T2]) T.mark('A', { color: K.teal, label: '35^\\circ', radius: 34 });
+    for (const T of [S.T1, S.T2]) T.mark('A', { color: K.teal, label: '35^\\circ', radius: ctx.narrow ? 22 : 34 });
   }
   const twoRegion = (ctx, i) => FIG.union(TWO(ctx).box, S.T1.region(0.5, { insets: i }), S.T2.region(0.5, { insets: i }));
 
@@ -241,7 +241,7 @@
   const IDEA_SAY = {
     yes: 'Always: the right angles match and $\\angle A$ = $\\angle D$, so the A.A. Similarity Theorem makes them similar.',
     same: 'Size doesn’t matter. Two pairs of equal angles, the right angles and $\\angle A$ = $\\angle D$, make them similar by A.A.',
-    no: 'They always are: a right angle and one acute angle make two pairs of equal angles, so A.A. makes them similar.',
+    no: 'They always are: the right angles match and the $35^\\circ$ angles match. Two pairs of equal angles make them similar by A.A.',
   };
   beat('idea-guess', {
     learn: 'An idea: compare right triangles that share an angle. These two, of different sizes, each have a $35^\\circ$ angle. Must they be similar?',
@@ -288,7 +288,7 @@
   });
 
   beat('swap', {
-    learn: 'Multiply both sides by $\\mathrm{EF}$ and divide both by $\\mathrm{AC}$. Now each side compares the two legs of one triangle.',
+    learn: 'To keep each fraction inside one triangle, multiply both sides by $\\mathrm{EF}$ and divide both by $\\mathrm{AC}$.',
     teach: 'Watch EF and AC trade places.',
     ask: 'How does BC/EF = AC/DF become a statement about each triangle by itself?',
     answer: 'Multiplying both sides by EF and dividing both by AC gives BC/AC = EF/DF: each ratio now compares the leg across from the 35° angle with the leg beside it, in one triangle.',
@@ -336,7 +336,7 @@
     const n = 3;
     S.cx = CAR.dragStart;
     S.T = CH11.right(ctx.scene, { A: CAR.A, B: rB, C: rC }, { size: nameSize(ctx), sides: colored() });
-    S.T.mark('A', { color: K.teal, label: '15^\\circ', radius: 40 });
+    S.T.mark('A', { color: K.teal, label: '15^\\circ', radius: ctx.narrow ? 28 : 40 });
     const ro = (S.ro = CH11.readout(ctx.scene, [
       { id: 'bc', tex: gBC, value: () => rB()[1] * CAR.ft, dp: 1, unit: ' ft' },
       { id: 'ac', tex: lAC, value: () => S.cx * CAR.ft, dp: 1, unit: ' ft' },
@@ -380,7 +380,9 @@
   // ================================================================== naming the legs: opposite and adjacent
   // on a phone the side labels sit close to the Back and Continue zones, so leave a little more room at the sides
   const wider = (ctx, b, l, r) => (ctx.narrow ? [b[0] - l, b[1], b[2] + r, b[3]] : b);
-  const roleRegion = (ctx, i) => FIG.union(wider(ctx, ROLE.box, 0.4, 1), S.T.region(0.5, { insets: i }));
+  // on a phone the frame hugs the triangle and its words (region() already keeps every word on screen), so the triangle is
+  // drawn as large as the width allows and the angle labels keep clear of the right-angle mark
+  const roleRegion = (ctx, i) => FIG.union(ctx.narrow ? [ROLE.A[0] - 0.2, ROLE.box[1], ROLE.C[0] + 0.2, ROLE.box[3]] : ROLE.box, S.T.region(0.5, { insets: i }));
   beat('opposite-adjacent', {
     learn: 'Name the legs from $\\angle A$. $\\mathrm{BC}$ is across from it: the *opposite* leg. $\\mathrm{AC}$ touches it: the *adjacent* leg (adjacent means next to).',
     teach: 'Read the three words beside the sides.',
@@ -391,7 +393,9 @@
     S.T = null;
     ctx.say();
     S.T = CH11.right(ctx.scene, { A: ROLE.A, B: ROLE.B, C: ROLE.C }, { size: nameSize(ctx), sides: colored() });
-    S.T.mark('A', { color: K.teal, label: '35^\\circ', radius: 36 });
+    S.T.mark('A', { color: K.teal, label: '35^\\circ', radius: ctx.narrow ? 24 : 36 });
+    // on a phone the triangle is small beside its six role words: a smaller 35° sits closer to A, clear of the mark at C
+    if (ctx.narrow) { const arc = S.T.mark('A').arcs[0]; arc.set({ size: 15, labelGap: 8 }); arc.parts.label.size = 15; }
     S.roles = S.T.roles('A', { size: ctx.narrow ? 15 : 17 });
     frameNow(ctx, roleRegion(ctx));
     await ctx.play(S.T.show());
@@ -430,14 +434,14 @@
     BC: '$\\mathrm{BC}$ touches $\\angle B$, so it is adjacent to it. The leg across the triangle from $\\angle B$ is $\\mathrm{AC}$.',
   };
   beat('roles-guess', {
-    learn: 'Now look from $\\angle B$ instead, the pink angle. Which leg is opposite $\\angle B$?',
+    learn: 'Now look from $\\angle B$, the pink angle. Which leg is opposite $\\angle B$? Tap that leg on the triangle.',
     teach: 'Tap the leg across from the pink angle.',
     ask: 'Looking from ∠B, which leg is the opposite one?',
     answer: 'AC: it lies across the triangle from ∠B. BC touches ∠B, so from ∠B it is the adjacent leg; the roles of the legs swap.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.roles.hide());
-    S.T.mark('B', { color: K.pink, radius: 30 });
+    S.T.mark('B', { color: K.pink, radius: ctx.narrow ? 20 : 30 });
     await ctx.play(S.T.mark('B').show());
     const w = (S.pick = legChoice(ctx));
     const g = await ctx.ask(w, { default: 'AC' });
@@ -454,7 +458,7 @@
 
   const TAN_CARD = { name: 'Tangent', text: `In a right triangle, an acute angle’s tangent equals the opposite leg’s length divided by the adjacent leg’s length: $\\tan A = \\frac{${gBC}}{${lAC}}$.` };
   beat('tangent-def', {
-    learn: 'Opposite leg over adjacent leg gets a name: it is the *tangent* of the angle. For $\\angle A$ we write $\\tan A$ ("tangent of A").',
+    learn: 'Opposite leg over adjacent leg gets a name: it is the *tangent* of the angle. For $\\angle A$ we write $\\tan A$ (“tangent of A”).',
     teach: 'Read the card.',
     ask: 'In a right triangle, what is the tangent of angle A?',
     answer: 'The opposite leg’s length divided by the adjacent leg’s length: tan A = BC/AC.',
@@ -466,8 +470,10 @@
     S.legs = S.truth = S.check = S.pick = null;
     S.card = card(ctx, TAN_CARD);
     const i = S.card.inset();
+    // made before the frame is measured, so the frame leaves room for the words
+    const words = S.roles.show();
     await ctx.play(frame(ctx, roleRegion(ctx, i), i, 0.6));
-    await ctx.play(S.roles.show());
+    await ctx.play(words);
     await ctx.play(S.card.show());
     await ctx.play(AnimGroup([flashSeg(ROLE.C, ROLE.B, K.gold), flashSeg(ROLE.A, ROLE.C, K.lav)]));
   });
@@ -490,7 +496,7 @@
   });
 
   beat('trig-word', {
-    learn: 'The tangent belongs to *trigonometry*, which ties sides to angles. Its name joins the Greek for “triangle” and “measurement”.',
+    learn: 'The tangent belongs to *trigonometry*, which ties sides to angles. Its name joins the Greek for “triangle” and “measurement.”',
     teach: 'Read the word and its two parts.',
     ask: 'What does the word trigonometry mean?',
     answer: 'It comes from Greek words for “triangle” and “measurement”: it measures triangles, tying their sides to their angles. The tangent is one of its ratios.',
@@ -549,10 +555,10 @@
   });
 
   beat('tan30', {
-    learn: 'In the 30°-60° right triangle, the legs opposite and beside $30^\\circ$ are $a$ and $a\\sqrt{3}$. Divide both by ${a}\\text{:}$ $\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}$.',
+    learn: 'In the 30°-60° right triangle, the legs opposite and adjacent to $30^\\circ$ are $a$ and $a\\sqrt{3}$. Divide both by ${a}\\text{:}$ ${\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}}\\text{,}$ about 0.577.',
     teach: 'Watch the two a’s cancel.',
     ask: 'What is tan 30°?',
-    answer: 'In a 30°-60° right triangle the leg opposite 30° is a and the leg beside it is a√3, so tan 30° = a/(a√3) = 1/√3, about 0.577.',
+    answer: 'In a 30°-60° right triangle the leg opposite 30° is a and the leg adjacent to it is a√3, so tan 30° = a/(a√3) = 1/√3, about 0.577.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), S.eq.clear(), S.T.hide()]));
@@ -593,7 +599,7 @@
   const ANG_DONE = ['A bigger angle has a bigger tangent. It is 1 at $45^\\circ$, less below and more above, and it shoots up as the angle nears 90°.', 'Bigger angle, bigger tangent.'];
   beat('drag-angle', {
     learn: 'Now change the angle itself. Drag the white dot at B around and watch $\\tan A$. What happens as $\\measuredangle A$ grows?',
-    teach: 'Drag B: three angles, one over 45°.',
+    teach: 'Drag the dot at B to 3 angles, one over 45°.',
     ask: 'As ∡A grows, what happens to tan A?',
     answer: 'It grows: less than 1 below 45°, exactly 1 at 45°, more than 1 above, and it shoots up as the angle nears 90°. A different angle gives a different tangent.',
   }, async (ctx) => {
@@ -691,17 +697,17 @@
     await ctx.play(S.card.show());
   });
 
-  const SH_OPTS = [{ id: 'ox', text: '\\tan 40^\\circ = \\frac{70}{x}', tex: true }, { id: 'xo', text: '\\tan 40^\\circ = \\frac{x}{70}', tex: true }, { id: 'mul', text: 'x = 70 \\cdot \\tan 40^\\circ', tex: true }];
+  const SH_OPTS = [{ id: 'ox', text: '\\tan 40^\\circ = \\dfrac{70}{x}', tex: true }, { id: 'xo', text: '\\tan 40^\\circ = \\dfrac{x}{70}', tex: true }, { id: 'mul', text: 'x = 70 \\cdot \\tan 40^\\circ', tex: true }];
   const SH_SAY = {
-    ox: 'Right: $\\tan 40^\\circ = \\frac{70}{x}$. The person, 70 inches, is opposite the angle, and the shadow is the leg beside it.',
+    ox: 'Right: $\\tan 40^\\circ = \\frac{70}{x}$. The person, 70 inches, is opposite the angle, and the shadow is the leg adjacent to it.',
     xo: 'That puts the adjacent leg on top. The tangent is opposite over adjacent: $\\tan 40^\\circ = \\frac{70}{x}$.',
     mul: 'That would fit if the shadow were opposite the angle. It is adjacent, so $\\tan 40^\\circ = \\frac{70}{x}$.',
   };
   beat('shadow-guess', {
-    learn: 'A person 70 inches tall stands in the sun, at an elevation of $40^\\circ$. Which equation finds the shadow’s length $x$?',
+    learn: 'A person 70 inches tall stands in sunlight; the sun’s angle of elevation is $40^\\circ$. Which equation finds the shadow’s length $x$?',
     teach: 'Tap one of the three equations below.',
-    ask: 'A person 70 inches tall stands in sunlight at an elevation of 40°. Which equation finds the shadow’s length x?',
-    answer: 'tan 40° = 70/x: the person (70 in) is the leg opposite the 40° angle, and the shadow x is the leg beside it.',
+    ask: 'A person 70 inches tall stands in sunlight; the sun’s angle of elevation is 40°. Which equation finds the shadow’s length x?',
+    answer: 'tan 40° = 70/x: the person (70 in) is the leg opposite the 40° angle, and the shadow x is the leg adjacent to it.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.card.hide());
@@ -765,8 +771,8 @@
     await wipe(ctx, 0.6);
     S.T = S.eq = S.table = S.ground = S.person = S.sun = S.ray = null;
     ctx.say();
-    S.T = CH11.right(ctx.scene, { A: MOON.A, B: MOON.B, C: MOON.C }, { names: false, size: nameSize(ctx), sides: colored({ BC: '7\\text{ ft}', CA: '45\\text{ ft}' }) });
-    S.T.mark('A', { color: K.teal, label: '?', radius: ctx.narrow ? 80 : 130 });
+    S.T = CH11.right(ctx.scene, { A: MOON.A, B: MOON.B, C: MOON.C }, { names: { B: false, C: false }, size: nameSize(ctx), sides: colored({ BC: '7\\text{ ft}', CA: '45\\text{ ft}' }) });
+    S.T.mark('A', { color: K.teal, label: '?', radius: ctx.narrow ? 55 : 130 });
     const w = (S.opts = options(ctx, MOON_OPTS, { layout: 'row' }));
     const i = { bottom: w.inset().bottom };
     frameNow(ctx, moonRegion(ctx, i), i);
@@ -797,8 +803,8 @@
     const q = (S.eq = eqsBeside(ctx)), tb = (S.table = tableOf(ctx));
     const i = ins(q.inset(), tb.inset());
     await ctx.play(AnimGroup([tb.show(), frame(ctx, moonRegion(ctx, i), i, 0.6)]));
-    await ctx.play(q.add(`\\tan ${tA} = \\frac{${col(K.gold, '7')}}{${col(K.lav, '45')}}`, { id: 'm' }).anim);
-    await ctx.play(q.replace('m', `\\tan ${tA} \\approx 0.156`, { runTime: 1.2 }));
+    await ctx.play(q.add(`\\tan A = \\frac{${col(K.gold, '7')}}{${col(K.lav, '45')}}`, { id: 'm' }).anim);
+    await ctx.play(q.replace('m', `\\tan A \\approx 0.156`, { runTime: 1.2 }));
     await ctx.play(tb.scrollTo(9, { runTime: 1.2 }));
     await ctx.play(tb.highlight(9, { kind: 'tan' }));
     await ctx.play(q.add(`\\measuredangle ${tA} \\approx ${col(K.teal, '9^\\circ')}`, { id: 'm2' }).anim);
@@ -818,7 +824,7 @@
   }
   const YT_OPTS = [{ id: 'h32', text: 'about 32 m' }, { id: 'h40', text: '40 m' }, { id: 'h448', text: 'about 448 m' }];
   const YT_SAY = {
-    h32: 'Yes, about 32 m. The rise is opposite $15^\\circ$ and 120 meters is beside it: rise = $120 \\cdot \\tan 15^\\circ$, or $120 \\cdot 0.268$.',
+    h32: 'Yes, about 32 m. The rise is opposite $15^\\circ$ and 120 meters is adjacent to it: rise = $120 \\cdot \\tan 15^\\circ$, or $120 \\cdot 0.268$.',
     h40: '40 m treats $15^\\circ$ as a third of 45°, but tangents don’t grow in step with angles: rise = $120 \\cdot 0.268$, about 32 m.',
     h448: '448 m divides by $\\tan 15^\\circ$. Here the unknown is on top: $\\tan 15^\\circ$ = rise ÷ 120, so rise = $120 \\cdot 0.268$, about 32 m.',
   };
@@ -826,7 +832,7 @@
     learn: 'Your turn. A street climbs at $15^\\circ$. Measured level, it runs 120 meters. How much higher is its top end?',
     teach: 'Tap one of the three heights below.',
     ask: 'A street rises at 15° over a level distance of 120 meters. How high does it rise?',
-    answer: 'About 32 m: the rise is opposite the 15° angle and the 120 m is beside it, so rise = 120 · tan 15° ≈ 120 · 0.268 ≈ 32.',
+    answer: 'About 32 m: the rise is opposite the 15° angle and the 120 m is adjacent to it, so rise = 120 · tan 15° ≈ 120 · 0.268 ≈ 32.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
     S.T = S.eq = S.table = S.scene = null;
@@ -862,7 +868,7 @@
     await ctx.play(AnimGroup([tb.show(), frame(ctx, stRegion(ctx, i), i, 0.6)]));
     await ctx.play(tb.scrollTo(45, { runTime: 1 }));
     await ctx.play(tb.highlight(45, { kind: 'tan' }));
-    const third = q.add(`\\tfrac{1}{3} \\cdot \\tan ${D45} \\approx 0.333`, { id: 'w1', color: K.muted });
+    const third = q.add(`\\tan ${D15} \\overset{?}{=} \\tfrac{1}{3} \\tan ${D45} \\approx 0.333`, { id: 'w1', color: K.muted });
     await ctx.play(third.anim);
     await ctx.play(tb.scrollTo(15, { runTime: 1 }));
     await ctx.play(tb.highlight(15, { kind: 'tan' }));
@@ -874,7 +880,7 @@
   });
 
   beat('your-turn-solve', {
-    learn: 'The rise $h$ is opposite $15^\\circ$ and the 120 meters is beside it: $\\tan 15^\\circ = \\frac{h}{120}$. Multiply both sides by 120.',
+    learn: 'The rise $h$ is opposite $15^\\circ$ and the 120 meters is adjacent to it: $\\tan 15^\\circ = \\frac{h}{120}$. Multiply both sides by 120.',
     teach: 'Watch 120 leave the fraction bar.',
     ask: 'How do we find the rise h?',
     answer: 'tan 15° = h/120; multiplying both sides by 120 gives h = 120 · tan 15° ≈ 120 · 0.268 ≈ 32 meters.',
@@ -887,6 +893,9 @@
     await ctx.play(q.replace('y', `${Gh} = ${col(K.lav, '120')} \\cdot \\tan ${D15}`, { runTime: 1.4 }));
     await ctx.play(q.add(`\\approx 120 \\cdot 0.268 \\approx 32`, { id: 'y2' }).anim);
     await ctx.play(relabel(S.T.side('BC'), '\\approx 32\\text{ m}', K.gold));
+    // the longer label needs its own room beside the table
+    const i = ins(q.inset(), S.table.inset());
+    await ctx.play(frame(ctx, stRegion(ctx, i), i, 0.5));
   });
 
   // ================================================================== the hook resolved
@@ -896,7 +905,7 @@
     l24: '24 feet would be a 30° ramp. At $15^\\circ$, gentler still, the car must be about 52 feet long.',
   };
   beat('resolve', {
-    learn: 'Back to the end car. Its height is opposite the $15^\\circ$ angle and its length $x$ is beside it: $\\tan 15^\\circ = \\frac{14}{x}$, so $x = 14 \\div 0.268$.',
+    learn: 'Back to the end car. Its height is opposite the $15^\\circ$ angle and its length $x$ is adjacent to it: $\\tan 15^\\circ = \\frac{14}{x}$, so $x = 14 \\div 0.268$.',
     teach: 'Watch x leave the fraction bar.',
     ask: 'How long must the end car be? How did your guess compare?',
     answer: 'tan 15° = 14/x, so x = 14/tan 15° ≈ 14 ÷ 0.268 ≈ 52 feet: a gentle 15° ramp needs a car almost four times as long as it is high.',

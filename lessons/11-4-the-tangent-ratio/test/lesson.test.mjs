@@ -162,7 +162,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 test('every other wrong pick has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['idea-guess', 'same', /^Size doesn’t matter\. Two pairs of equal angles/],
-    ['idea-guess', 'no', /^They always are: a right angle and one acute angle make two pairs of equal angles/],
+    ['idea-guess', 'no', /^They always are: the right angles match and the 35\s*∘\s*angles match\. Two pairs of equal angles make them similar by A\.A\./],
     ['tan45', 'half', /^The two legs are equal, so their ratio is 1, not 0\.5/],
     ['tan45', 'root2', /compares the hypotenuse with a leg\. The tangent compares the two legs/],
     ['shadow-guess', 'xo', /^That puts the adjacent leg on top\. The tangent is opposite over adjacent/],
@@ -199,12 +199,12 @@ test('your turn: the tempting 40 m gets its own explanation and a red cross; abo
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^40 m treats 15\s*∘\s*as a third of 45°, but tangents don’t grow in step with angles: rise = 120\s*⋅\s*0\.268\s*, about 32 m\./);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
-  // the next beat explains why not 40 with the table: tan 45° = 1, a third would be 0.333, tan 15° is 0.268
+  // the next beat explains why not 40 with the table: tan 45° = 1; the gray guess tan 15° =? a third of tan 45° ≈ 0.333 is struck, tan 15° is 0.268
   await goTo(page, i + 1); await settle(page); await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => document.body.dataset.beatId), 'your-turn-why');
   assert.match(await text(page, '#caption'), /^Why not 40\? At 45\s*∘\s*the rise would be all 120 m \(tan\s*45\s*∘\s*=\s*1\s*\)\. But a third of the angle isn’t a third of the tangent: 0\.268, not 0\.333\./);
   let t = await labelsText(page);
-  assert.ok(t.some((s) => /3\s*1\s*⋅\s*tan\s*45\s*∘\s*≈\s*0\.333/.test(s)), `a third of tan 45° on screen: ${t}`);
+  assert.ok(t.some((s) => /^tan\s*15\s*∘.*3\s*1\s*tan\s*45\s*∘\s*≈\s*0\.333/.test(s)), `the guess tan 15° =? a third of tan 45° on screen: ${t}`);
   assert.ok(t.some((s) => /^tan\s*15\s*∘\s*≈\s*0\.268/.test(s)), `tan 15° ≈ 0.268 on screen: ${t}`);
   assert.ok(t.filter((x) => x === '0.268').length >= 1, `the table ends on tan 15°: ${t}`);
   await goTo(page, i + 2); await settle(page); await page.waitForTimeout(300);
@@ -260,6 +260,8 @@ test('the lesson’s numbers and moving equations: 0.700, tan B, 1/√3, √3, 0
   assert.match(t, /x\s*≈\s*0\.839\s*70/); assert.match(t, /≈\s*83/); assert.match(t, /≈\s*83\s*in/);
   t = await at('backward');
   assert.match(t, /tan\s*A\s*≈\s*0\.156/); assert.match(t, /≈\s*9\s*∘/); assert.match(t, /0\.158/);
+  // the angle the equations call A is labeled A at the shadow’s tip
+  assert.match(t, /(^|\| )A( \||$)/);
   // the figure's own numbers
   const N = FIG.N, r = (v) => Math.round(v);
   assert.deepEqual([r(N.car.len), r(N.car.at45), r(N.car.at30), r(N.shadow.x), r(N.street.rise), r(N.street.divided)], [52, 14, 24, 83, 32, 448]);
@@ -313,6 +315,8 @@ test('first-timer order: shown before asked, the need before the idea, special a
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
+  // the one guess made on the figure says, in the narration too, what to tap
+  assert.match(g['roles-guess'].learn, /Tap that leg on the triangle\./);
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre/i);
   // nothing is taken back, so no confession
   assert.ok(ids.every((id) => !(g[id].learn || '').includes('I have to confess')));
