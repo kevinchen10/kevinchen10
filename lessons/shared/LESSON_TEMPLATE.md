@@ -594,7 +594,7 @@ await ctx.play(TransformMatchingTex(ineq, done, { extra: [sub], key: [['\\measur
   give it about 1 to 1.5 s (`run_time: 1.2` is the default). Never morph a whole line into an unrelated one: use a plain
   FadeOut / FadeIn there.
 
-## 15. Widget APIs added for Chapter 11 (src/ch11.js, `window.CH11`)
+## 18. Widget APIs added for Chapter 11 (src/ch11.js, `window.CH11`)
 
 **Loading.** `ch11.js` is not one of the shared scripts every lesson gets: a Chapter 11 lesson lists `"../shared/src/ch6.js", "../shared/src/ch11.js"`
 as the first two entries of both `scripts` and `guide.scripts` in its `lesson.config.json` (CH11 reuses `CH6.foot`; statement cards and
