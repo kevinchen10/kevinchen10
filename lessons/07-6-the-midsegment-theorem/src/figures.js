@@ -1,5 +1,5 @@
 // Line art and world constants for "The Midsegment Theorem": the wall mirror (a person, the reflection, the sight lines),
-// the triangles PQR, TUA and TYE, the trapezoid puzzle's triangle, the quadrilateral WXYZ, the small marked figures of
+// the triangles PQR and TYE, the quadrilateral WXYZ, the small marked figures of
 // the takeaway (HUD) and the teaser's mirrored village. Line art is stroke-only and white, 2 px, drawn on with Create.
 // World units, y up. Pure numbers live in FIG.W so the tests can read them.
 (function (root) {
@@ -15,7 +15,6 @@
   F.mid = (a, b) => F.lerpPt(a, b, 0.5);
   const dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
   F.dist = dist;
-  const s3 = Math.sqrt(3);
 
   // ---------------------------------------------------------------- the world
   const W = {
@@ -31,15 +30,9 @@
     TRI: { P: [-1.2, 3.2], Q: [-3.6, -1.8], R: [3.6, -1.8] },
     TRI_BOX: [-4.6, -2.6, 4.6, 3.8],
     PROOF_BOX: [-4.6, -2.6, 5.8, 3.8],
-    // △TUA: ∡T = 40°, ∡U = ∡A = 70°; TU = TA = 5 (stands for 50), UA = 3.42 (34); R, N, M the midpoints of TU, TA, UA
-    TUA: { T: [0, 3.2], U: [-1.710, -1.498], A: [1.710, -1.498] },
-    TUA_BOX: [-3.2, -2.4, 3.2, 3.8],
     // △TYE with midsegment RL (R the midpoint of TE, L of YE)
     TYE: { T: [-3.4, -1.6], Y: [3.4, -1.6], E: [0.6, 3.0] },
     TYE_BOX: [-4.4, -2.4, 4.4, 3.6],
-    // the trapezoid puzzle's equilateral triangle, side 8, cut at its midpoints
-    PUZ: { P: [-4, -s3], Q: [4, -s3], R: [0, 3 * s3] },
-    PUZ_BOX: [-5, -2.6, 5, 6],
     // any quadrilateral WXYZ; G, H, J, K the midpoints of WX, XY, YZ, ZW. Its diagonals differ (5.28 and 6.79) and
     // cross far from 90°, so GHJK starts as a plain parallelogram (sides 3.39 and 2.64, angles 70° and 110°), not a
     // rectangle, rhombus or square

@@ -234,7 +234,6 @@
   const TINT_NF = [['NF', K.gold, 'text']];
   const TINT_12 = [['∡1', K.teal], ['∡2', K.teal], ['∠1', K.teal], ['∠2', K.teal]];
   const TINT_34 = [['∡3', K.lav], ['∡4', K.lav], ['∠3', K.lav], ['∠4', K.lav]];
-  const TINT_TUA = [['RN', K.gold, 'text'], ['UA', K.pink, 'text'], ['UM', K.pink, 'text']];
   const TINT_TYE = [['RL', K.gold, 'text'], ['LR', K.gold, 'text'], ['TY', K.pink, 'text']];
   const TINT_XZ = [['XZ', K.pink, 'text'], ['GK', K.gold, 'text'], ['HJ', K.gold, 'text']];
 
@@ -728,134 +727,6 @@
     S.card = await showCard(ctx, CARDS.mid, (ins) => TRI_SPEC(ctx, ins));
   });
 
-  // ================================================================== △TUA
-  const TUA_SPEC = (ctx, ins) => spec(WD.TUA_BOX, { ins, maxS: 85, topPx: 16, botPx: 22 });
-  const TG_SAY = {
-    para: 'Yes. By the theorem, RN ∥ UA and NM ∥ TU, so both pairs of RUMN’s opposite sides are parallel: a parallelogram.',
-    trap: 'Both midsegments give a parallel pair: RN ∥ UM and NM ∥ RU. Two parallel pairs make RUMN a parallelogram, not a trapezoid.',
-    rhom: 'A rhombus needs four equal sides, and nothing makes RN equal NM. Both pairs of sides are parallel: a parallelogram.',
-  };
-  beat('tua-guess', {
-    learn: '△TUA has midpoints R, N and M, so RN and NM are midsegments. What is RUMN? Tap Parallelogram, Trapezoid or Rhombus below.',
-    teach: 'Tap a shape name below.',
-    ask: 'In △TUA, RN and NM are midsegments. What kind of quadrilateral is RUMN?',
-    answer: 'A parallelogram: by the Midsegment Theorem RN ∥ UA (so RN ∥ UM) and NM ∥ TU (so NM ∥ RU). Both pairs of opposite sides are parallel.',
-  }, async (ctx) => {
-    ctx.tint(TINT_TUA);
-    ctx.say();
-    S.card = null;
-    await wipe(ctx);
-    S.sh = null;
-    const w = (S.opts = options(ctx, [{ id: 'para', text: 'Parallelogram' }, { id: 'trap', text: 'Trapezoid' }, { id: 'rhom', text: 'Rhombus' }], { layout: 'auto' }));
-    camNow(ctx, TUA_SPEC(ctx, { bottom: w.inset().bottom }));
-    const P = (S.tua = polyOf(ctx, WD.TUA));
-    P.side('UA').set({ color: K.pink });
-    await drawPoly(ctx, P);
-    S.tR = midPoint(P, 'R', 'T', 'U', 'A');
-    S.tN = midPoint(P, 'N', 'T', 'A', 'U');
-    S.tM = P.point('M', () => mid(P.pt('U'), P.pt('A')), { name: 'M', nameDeg: 270 });
-    S.tTicks = [P.ticks('TR', 1), P.ticks('RU', 1), P.ticks('TN', 2), P.ticks('NA', 2), P.ticks('UM', 3, { color: K.pink }), P.ticks('MA', 3, { color: K.pink })];
-    await ctx.play(LaggedStart([S.tR, S.tN, S.tM].map((x) => x.show()), { lagRatio: 0.4 }));
-    await ctx.play(AnimGroup(S.tTicks.map((t) => t.show())));
-    S.rn = P.seg('R', 'N', { color: K.gold, width: lw(ctx) + 1 });
-    S.nm = P.seg('N', 'M', { width: lw(ctx) });
-    await ctx.play(LaggedStart([Create(S.rn.line, { runTime: 0.7 }), Create(S.nm.line, { runTime: 0.7 })], { lagRatio: 0.6 }));
-    // the quadrilateral asked about, RUMN, outlined once
-    await ctx.play(pathFlash([S.tR.p(), P.pt('U'), S.tM.p(), S.tN.p()], K.text, true, 1.3));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'para' });
-    say(ctx, TG_SAY[g] || TG_SAY.para, 'RUMN is a parallelogram.');
-    await ctx.play(w.reveal('para'));
-    // M is known to be a midpoint by now: UM's triple ticks give way to its arrowhead, so U's corner stays clear
-    S.tPar = [P.par('RN', 1, { color: K.gold }), P.par('UM', 1, { color: K.gold }), P.par('NM', 2), P.par('RU', 2, { at: 0.3 })];
-    S.tShade = P.shade(['R', 'U', 'M', 'N'], { color: K.text, opacity: 0.12 });
-    await ctx.play(AnimGroup([S.tShade.show(), fadeAnim(S.tTicks.slice(4).map((t) => t.mobs), 0.4), ...S.tPar.map((m) => m.show())]));
-    S.tTicks = S.tTicks.slice(0, 4);
-  });
-
-  // a number beside a segment, on the side away from `away`, `px` screen pixels off
-  const segLab = (ctx, tex, p, q, away, px, color = K.text) => new Label(tex, {
-    at: () => {
-      const A = at0(p), B = at0(q), O = at0(away), m = mid(A, B), L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
-      let n = [-(B[1] - A[1]) / L, (B[0] - A[0]) / L];
-      if (n[0] * (O[0] - m[0]) + n[1] * (O[1] - m[1]) > 0) n = [-n[0], -n[1]];
-      const k = px * ctx.uiScale / (ctx.scene.cam.s || 40);
-      return [m[0] + n[0] * k, m[1] + n[1] * k];
-    },
-    size: ctx.narrow ? 14 : 16, color, z: 20,
-  });
-  const arcLab = (ctx, P, v, label, color = K.text) => P.mark(v, { color, rpx: ctx.narrow ? 18 : 22, width: 2, label, labelColor: color, size: ctx.narrow ? 14 : 15, labelGap: 7 });
-  beat('tua-sides', {
-    learn: 'Say ∡T = 40°, ∡U = 70°, TR = 25 and RN = 17. R is the midpoint of TU, so TU = 50; by the theorem, UA = 2 · 17 = 34.',
-    teach: 'TU = 2 · 25 = 50; UA = 2 · 17 = 34.',
-    ask: 'Given TR = 25 and RN = 17, how long are TU and UA?',
-    answer: 'TU = 2 · TR = 50, since R is the midpoint of TU. RN = ½ UA by the Midsegment Theorem, so UA = 2 · RN = 34.',
-  }, async (ctx) => {
-    ctx.say();
-    const P = S.tua, pt = (v) => P.pt(v);
-    await ctx.play(group([S.opts.hide(), S.tShade.hide(), cam(ctx, TUA_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.7 })]));
-    S.opts = null; S.tShade = null;
-    S.tArc = { T: arcLab(ctx, P, 'T', deg('40')), U: arcLab(ctx, P, 'U', deg('70')) };
-    S.tLab = {
-      TR: segLab(ctx, '25', () => pt('T'), S.tR.p, () => pt('A'), 16),
-      RN: segLab(ctx, '17', S.tR.p, S.tN.p, S.tM.p, 14, K.gold),
-    };
-    await ctx.play(LaggedStart([S.tArc.T.show(), S.tArc.U.show(), Write(S.tLab.TR, { runTime: 0.5 }), Write(S.tLab.RN, { runTime: 0.5 })], { lagRatio: 0.4 }));
-    S.rows = [topLine(ctx, 0, `${rm('TU')} = 2 \\cdot 25 = 50`)];
-    await ctx.play(AnimGroup([Write(S.rows[0], { runTime: 0.7 }), segFlash(pt('T'), pt('U'), K.text, 1)]));
-    S.rows.push(topLine(ctx, 1, `${pk(rm('UA'))} = 2 \\cdot ${gd(rm('RN'))}`));
-    await ctx.play(Write(S.rows[1], { runTime: 0.6 }));
-    // 17 flies in from the label on RN, in place of RN
-    const to = topLine(ctx, 1, `${pk(rm('UA'))} = 2 \\cdot ${gd('17')} = 34`);
-    await ctx.play(TransformMatchingTex(S.rows[1], to, { extra: [S.tLab.RN], key: [[gd(rm('RN')), null]], runTime: 1.3 }));
-    S.rows[1] = to;
-    S.tLab.TU = segLab(ctx, `${rm('TU')} = 50`, () => pt('T'), () => pt('U'), () => pt('A'), 78);
-    S.tLab.UA = segLab(ctx, `${pk(rm('UA'))} = 34`, () => pt('U'), () => pt('A'), () => pt('T'), 46);
-    await ctx.play(AnimGroup([Write(S.tLab.TU, { runTime: 0.5 }), Write(S.tLab.UA, { runTime: 0.5 })]));
-  });
-
-  beat('tua-angle', {
-    learn: 'RUMN is a parallelogram, so its opposite sides and angles are equal: UM = RN = 17, and ∡RNM = ∡U = 70°.',
-    teach: 'UM = RN = 17; ∡RNM = ∡U = 70°.',
-    ask: 'How long is UM, and what is ∡RNM?',
-    answer: 'RUMN is a parallelogram, so UM = RN = 17 (Parallelogram Sides Property) and ∡RNM = ∡U = 70° (Parallelogram Angles Property).',
-  }, async (ctx) => {
-    ctx.say();
-    const P = S.tua, pt = (v) => P.pt(v);
-    await ctx.play(fadeAnim(S.rows, 0.4));
-    S.rows = [topLine(ctx, 0, `${pk(rm('UM'))} = ${gd(rm('RN'))} = 17`)];
-    await ctx.play(AnimGroup([segFlash(pt('U'), S.tM.p(), K.pink, 1), segFlash(S.tR.p(), S.tN.p(), K.gold, 1), Write(S.rows[0], { runTime: 0.7 })]));
-    S.tLab.UM = segLab(ctx, '17', () => pt('U'), S.tM.p, () => pt('T'), 14, K.pink);
-    await ctx.play(Write(S.tLab.UM, { runTime: 0.5 }));
-    S.tArc.N = P.markAt('N', 'R', 'M', { color: K.text, rpx: ctx.narrow ? 18 : 22, width: 2, label: deg('70'), size: ctx.narrow ? 14 : 15, labelGap: 7 });
-    await ctx.play(AnimGroup([S.tArc.N.show(), S.tArc.U.flash()]));
-    S.rows.push(topLine(ctx, 1, `${mA(rm('RNM'))} = ${mA(rm('U'))} = ${deg('70')}`));
-    await ctx.play(Write(S.rows[1], { runTime: 0.7 }));
-  });
-
-  // ================================================================== the trapezoid puzzle, again
-  const PUZ_SPEC = (ctx) => spec(WD.PUZ_BOX, { maxS: 60 });
-  beat('callback', {
-    learn: 'Recall the trapezoid lesson’s puzzle? Its cuts were midsegments, so each small triangle has sides half the big one’s: all four match.',
-    teach: 'The puzzle’s cuts were midsegments.',
-    ask: 'Why did joining the midpoints of the equilateral triangle cut it into four identical triangles?',
-    answer: 'The three cuts are midsegments, so each is half as long as the side it is parallel to: every small triangle has sides 4, 4 and 4, half of the big triangle’s 8.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx);
-    S.tua = null;
-    camNow(ctx, PUZ_SPEC(ctx));
-    const { P, Q, R } = WD.PUZ, w = lw(ctx);
-    const mPQ = mid(P, Q), mQR = mid(Q, R), mRP = mid(R, P);
-    S.puz = new PathMob([P, Q, R], { closed: true, stroke: K.text, width: w, z: 6, join: 'miter' });
-    await ctx.play(Create(S.puz, { runTime: 0.9 }));
-    // each cut, then the side it is parallel to: the cut gold, the side pink
-    const cuts = [[mRP, mQR, P, Q], [mPQ, mQR, P, R], [mPQ, mRP, Q, R]];
-    S.cuts = cuts.map(([a, b]) => Line(a, b, { stroke: K.gold, width: w + 1, z: 7 }));
-    await ctx.play(LaggedStart(S.cuts.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
-    for (const [a, b, c, d] of cuts) await ctx.play(AnimGroup([segFlash(a, b, K.gold, 0.9), segFlash(c, d, K.pink, 0.9)]));
-  });
-
   // ================================================================== your turn: △TYE
   const TYE_SPEC = (ctx, ins) => spec(WD.TYE_BOX, { ins, maxS: 60, topPx: 30, botPx: 34 });
   const YT_SAY = {
@@ -871,8 +742,9 @@
   }, async (ctx) => {
     ctx.tint(TINT_TYE);
     ctx.say();
+    S.card = null;
     await wipe(ctx);
-    S.puz = null; S.cuts = null;
+    S.sh = null;
     const w = (S.opts = options(ctx, [{ id: 'm6', text: '−6' }, { id: 'p25', text: '2.5' }, { id: 'p45', text: '45' }], { layout: 'row', markWrong: true }));
     camNow(ctx, TYE_SPEC(ctx, { bottom: w.inset().bottom }));
     const P = (S.tye = polyOf(ctx, WD.TYE));

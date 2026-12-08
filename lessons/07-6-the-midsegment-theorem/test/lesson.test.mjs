@@ -84,16 +84,16 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 42;
+const N = 38;
 const IDS = ['quote', 'mirror', 'hook-guess', 'sight', 'sight-lines', 'need-ab', 'midpoints', 'triangle-ecd', 'define', 'how-many', 'mid-guess', 'mid-drag',
   'proof-need', 'proof-idea', 'extend', 'cong-sides', 'cong', 'equal-rf', 'parallel-rf', 'pgram', 'parallel-mn', 'half', 'theorem',
-  'tua-guess', 'tua-sides', 'tua-angle', 'callback', 'your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-why',
+  'your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-why',
   'any-quad', 'varignon-guess', 'varignon-drag', 'varignon-need', 'varignon-why', 'varignon-equal', 'varignon-end', 'resolve', 'resolve-drag', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop()]; })));
 const RED = ['#fc6255', 'rgb(252, 98, 85)'], GREEN = ['#83c167', 'rgb(131, 193, 103)'];
-const OPTS = { 'hook-guess': ['tall', 'half', 'dep'], 'how-many': ['n1', 'n2', 'n3', 'n6'], 'mid-guess': ['eq', 'half', 'none'], 'tua-guess': ['para', 'trap', 'rhom'],
+const OPTS = { 'hook-guess': ['tall', 'half', 'dep'], 'how-many': ['n1', 'n2', 'n3', 'n6'], 'mid-guess': ['eq', 'half', 'none'],
   'your-turn': ['m6', 'p25', 'p45'], 'varignon-guess': ['para', 'rect', 'dep'] };
 // tinted words in the caption and the direction, operators aside: at most three colored symbols in either
 const tinted = (page) => page.evaluate(() => ['#caption', '#direction'].map((s) => [...document.querySelectorAll(`${s} .tint`)].map((e) => e.textContent).filter((t) => !/^[=+−∥≅⊥,.:;]+$/.test(t))));
@@ -216,7 +216,7 @@ test('every after-guess caption fits, one pick at a time, on a laptop and a phon
   }
 });
 
-test('the numbers behind the figures: the mirror, △PQR, △TUA, △TYE and WXYZ', async () => {
+test('the numbers behind the figures: the mirror, △PQR, △TYE and WXYZ', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const v = await page.evaluate(() => {
     const F = window.FIG, W = F.W, d = F.dist, r = (x, k = 100) => Math.round(x * k) / k;
@@ -225,10 +225,9 @@ test('the numbers behind the figures: the mirror, △PQR, △TUA, △TYE and WXY
       return Math.round(Math.acos((u[0] * w[0] + u[1] * w[1]) / Math.hypot(...u) / Math.hypot(...w)) * 180 / Math.PI); });
     const m0 = F.mirrorAt(W.STAND);
     const walks = [W.WALK[0], -3, W.WALK[1]].map((x) => { const m = F.mirrorAt(x); return [r(m.A[1]), r(m.B[1]), r(d(m.A, m.B))]; });
-    const T = W.TUA, Y = W.TYE, q = W.QUAD, mid = F.mid;
+    const Y = W.TYE, q = W.QUAD, mid = F.mid;
     const G = mid(q.W, q.X), H = mid(q.X, q.Y), J = mid(q.Y, q.Z), K = mid(q.Z, q.W);
     return { A: m0.A, B: m0.B, AB: r(d(m0.A, m0.B)), walks, M: W.M, N: W.N, F: W.F, MN: r(W.MN), QR: r(W.QR),
-      tua: ang([T.T, T.U, T.A]), TU: r(d(T.T, T.U)), UA: r(d(T.U, T.A)),
       tye: r(d(Y.T, Y.Y) / d(mid(Y.T, Y.E), mid(Y.Y, Y.E))),
       yt: { m6: [W.YT.TY(-6), W.YT.LR(-6)], p25: [W.YT.TY(2.5), W.YT.LR(2.5)], p45: [W.YT.TY(45), W.YT.LR(45)] },
       quad: { GK: r(d(G, K)), HJ: r(d(H, J)), GH: r(d(G, H)), JK: r(d(J, K)) }, quadAng: ang([G, H, J, K]) };
@@ -241,8 +240,6 @@ test('the numbers behind the figures: the mirror, △PQR, △TUA, △TYE and WXY
   assert.deepEqual(v.N.map((x) => Math.round(x * 100) / 100), [1.2, 0.7]);
   assert.deepEqual(v.F.map((x) => Math.round(x * 100) / 100), [4.8, 0.7]);
   assert.deepEqual([v.MN, v.QR], [3.6, 7.2]);
-  assert.deepEqual(v.tua, [40, 70, 70]);
-  assert.deepEqual([v.TU, v.UA], [5, 3.42], 'TU stands for 50, UA for 34');
   assert.equal(v.tye, 2, 'TY is drawn twice RL');
   assert.deepEqual(v.yt.m6, [34, 17]);
   assert.equal(v.yt.p25[0], v.yt.p25[1], 'x = 2.5 makes LR = TY');
@@ -296,22 +293,14 @@ test('the proof: RF = PM becomes RF = MQ; MN = ½ MF becomes MN = ½ QR; the the
   await ctx.close();
 });
 
-test('△TUA: RUMN is a parallelogram; TU = 50, UA = 34 (17 flies in for RN), UM = 17, ∡RNM = 70°', async () => {
-  let o = await guessOn(LAPTOP, 'tua-guess', tapOpt('trap'));
-  assert.match(await capS(o.page), /^Bothmidsegmentsgiveaparallelpair/);
-  await o.ctx.close();
-  o = await guessOn(LAPTOP, 'tua-guess', tapOpt('para'));
-  assert.match(await capS(o.page), /^Yes\./);
-  assert.ok(await hudHas(o.page, GREEN), 'a green check marks the right pick');
-  await goTo(o.page, await idx(o.page, 'tua-sides')); await settle(o.page);
-  let l = await labelsText(o.page);
-  for (const s of ['TU=2⋅25=50', 'UA=2⋅17=34', 'TU=50', 'UA=34', '25', '17']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
-  assert.ok(!l.includes('UA=2⋅RN'), '17 took the place of RN');
-  await goTo(o.page, await idx(o.page, 'tua-angle')); await settle(o.page);
-  l = await labelsText(o.page);
-  for (const s of ['UM=RN=17', '∡RNM=∡U=70°']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
-  assert.deepEqual(o.errors, []);
-  await o.ctx.close();
+test('one practice beat only: △TUA and the puzzle callback are gone, △TYE is the your-turn', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.equal(IDS.filter((id) => /^Your turn/.test((g[id] && g[id].learn) || '')).length, 1);
+  assert.doesNotMatch(JSON.stringify(g), /TUA|RUMN|puzzle/);
+  assert.equal(IDS[IDS.indexOf('theorem') + 1], 'your-turn');
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('your turn: the tempting x = 45 gets its own explanation and a cross; x = −6 a check; then the algebra', async () => {
@@ -404,7 +393,7 @@ test('first-timer order: no confession, every new name defined where it appears,
   assert.ok(IDS.indexOf('proof-need') < IDS.indexOf('proof-idea') && IDS.indexOf('proof-idea') < IDS.indexOf('extend'));
   assert.ok(IDS.indexOf('varignon-need') < IDS.indexOf('varignon-why'));
   for (const id of ['proof-idea', 'varignon-need']) assert.match(g[id].learn, /\?$/, `${id} ends with a question`);
-  for (const id of ['hook-guess', 'how-many', 'mid-guess', 'tua-guess', 'your-turn', 'varignon-guess']) assert.match(g[id].learn, /[Tt]ap /, `${id} says what to tap`);
+  for (const id of ['hook-guess', 'how-many', 'mid-guess', 'your-turn', 'varignon-guess']) assert.match(g[id].learn, /[Tt]ap /, `${id} says what to tap`);
   await ctx.close();
 });
 

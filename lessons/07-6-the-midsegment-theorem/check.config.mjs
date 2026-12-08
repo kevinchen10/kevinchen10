@@ -25,7 +25,6 @@ export default {
         if (r.MN === '3.6') h.problem('mid-drag: MN did not change');
       },
     },
-    'tua-guess': opt('para', 'trap'),
     'your-turn': opt('m6', 'p45'),
     'varignon-guess': opt('para', 'dep'),
     'varignon-drag': {
