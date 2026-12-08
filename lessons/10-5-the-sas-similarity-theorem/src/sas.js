@@ -62,9 +62,9 @@
   R.EX_B = 70;
   R.EX_BA = 2;
   R.EX_BC = 3;
-  const EXW = { B: [-7.6, -1.5], C: [-4.6, -1.5] };
+  const EXW = { B: [-8.4, -1.5], C: [-5.4, -1.5] }; // C stays well clear of E, so the names C and E never run together
   EXW.A = add(EXW.B, dir(R.EX_B), R.EX_BA);
-  R.EX_SHIFT = [5.1, 7]; // on a phone △ABC sits above △DEF
+  R.EX_SHIFT = [5.9, 7]; // on a phone △ABC sits above △DEF
   R.exABC = (narrow) => (narrow ? shift(EXW, R.EX_SHIFT) : Object.assign({}, EXW));
   R.EX_E = [-2.5, -1.5];
   R.ED_RANGE = [1, 6];
@@ -84,7 +84,7 @@
     };
   };
   R.equalRatios = (ed, ef) => Math.abs(ed / R.EX_BA - ef / R.EX_BC) < 1e-9;
-  R.EX_VIEW = [-8.1, -2.2, 7, 4.6];
+  R.EX_VIEW = [-8.9, -2.2, 7, 4.6];
   R.EX_VIEW_NARROW = [-3.6, -2.2, 4.5, 8.2];
 
   // ---------------------------------------------------------------- the proof: the last lesson's triangles, ∡B = ∡E = 70° (and 50°

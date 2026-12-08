@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 40;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -209,6 +209,14 @@ test('the altitudes: at 4.5 inches PY is one third of PX (4.5 in and 1.5 in); "e
   const { ctx, page, errors } = await guessWith(LAPTOP, 'altitude-guess', 'third');
   assert.match(await captionOf(page), /^One third:/);
   await has(page, '4.5in'); await has(page, '1.5in');
+  let t = (await labels(page)).map(plain);
+  assert.ok(t.some((s) => /^CD\S31AB$/.test(s)), t.join('|')); // CD = ⅓ AB sits in the equation column, not beside P
+  // the sweep: the card glides to 2 inches and back; at the end both ratios read one third again, and CD = ⅓ AB is gone
+  await goTo(page, await idx(page, 'alt-sweep')); await settle(page); await page.waitForTimeout(300);
+  t = (await labels(page)).map(plain);
+  assert.ok(t.some((s) => /^PXPY\S0\.33$/.test(s)), t.join('|'));
+  assert.ok(t.some((s) => /^ABCD\S0\.33$/.test(s)), t.join('|'));
+  assert.ok(!t.some((s) => /^CD\S31AB$/.test(s)), t.join('|'));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -216,7 +224,7 @@ test('the altitudes: at 4.5 inches PY is one third of PX (4.5 in and 1.5 in); "e
 test('your turn: ∡N (the upside-down place) gets its own explanation and a red cross; ∡I writes △TRU ∼ △IRN', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'n');
   const c = await captionOf(a.page);
-  assert.match(c, /sits where .*T would land in an upside-down image/); assert.match(c, /the ratio pairs RT with RI, so T pairs with I/);
+  assert.match(c, /is across R from .*T, like the flame's top and its image/); assert.match(c, /the ratio pairs RT with RI, so T goes with I/);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'u');
@@ -255,8 +263,8 @@ test('first-timer order: shown before asked, named after the picture, one confes
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['pinhole-box', 'upside-down', 'card', 'move-guess', 'two-triangles', 'vertical', 'one-pair', 'sas-setup', 'sas-explore', 'including',
-    'theorem', 'sas-compare', 'proof-need', 'proof-idea', 'construct', 'split', 'given', 'cancel', 'congruent', 'second-angle', 'proof-done', 'upright',
-    'camera-similar', 'altitudes-show', 'altitude-guess', 'alt-theorem', 'alt-proof', 'alt-ratio', 'confess', 'your-turn', 'your-turn-why',
+    'theorem', 'sas-compare', 'proof-need', 'proof-recall', 'proof-idea', 'construct', 'split', 'given', 'cancel', 'congruent', 'second-angle', 'proof-done', 'upright',
+    'camera-similar', 'altitudes-show', 'distances', 'altitude-guess', 'alt-sweep', 'alt-theorem', 'alt-proof', 'alt-ratio', 'confess', 'your-turn', 'your-turn-why',
     'card-explore', 'resolve', 'guess-back', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
@@ -278,7 +286,7 @@ test('a takeaway beat states the two things to keep on screen, just before the t
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = (await labels(page)).map(plain).join(' ');
-  for (const s of ['Oneequalangle,withthesidesincludingit', 'inproportion:thetrianglesaresimilar(S.A.S.)', 'Insimilartriangles,correspondingaltitudes', 'havetheratioofcorrespondingsides']) assert.ok(t.includes(s), `${s} in ${t}`);
+  for (const s of ['Oneequalangle,withthesidesincludingit', 'inproportion:thetrianglesaresimilar(S.A.S.)', 'Insimilartriangles,theratioofcorrespondingaltitudes', 'equalstheratioofcorrespondingsides']) assert.ok(t.includes(s), `${s} in ${t}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

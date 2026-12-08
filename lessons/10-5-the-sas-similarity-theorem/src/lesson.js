@@ -117,10 +117,13 @@
     C.sides = [FIG.seg(cpt('P'), FL.A), FIG.seg(cpt('P'), FL.B), FIG.seg(cpt('P'), cpt('C')), FIG.seg(cpt('P'), cpt('D'))];
     C.fills = [FIG.region([FL.A, cpt('P'), FL.B], K.text, 0.1), FIG.region([cpt('C'), cpt('P'), cpt('D')], K.text, 0.1)];
     C.pin = FIG.dot(cpt('P'), { r: 3 });
+    // on a phone the flame and the image are small: A and B lean up and down, D and C too, so X (left of the flame) and Y
+    // (right of the image) keep their own room
+    const n = ctx.narrow;
     C.names = {
-      A: FIG.name(ctx, FL.A, 'A', 180, { gap: 14 }), B: FIG.name(ctx, FL.B, 'B', 180, { gap: 14 }),
+      A: FIG.name(ctx, FL.A, 'A', n ? 110 : 180, { gap: n ? 5 : 14 }), B: FIG.name(ctx, FL.B, 'B', n ? 250 : 180, { gap: n ? 5 : 14 }),
       P: FIG.name(ctx, cpt('P'), 'P', 62, { gap: 9 }),
-      C: FIG.name(ctx, cpt('C'), 'C', -38, { gap: 9 }), D: FIG.name(ctx, cpt('D'), 'D', 38, { gap: 9 }),
+      C: FIG.name(ctx, cpt('C'), 'C', n ? 290 : -38, { gap: n ? 5 : 9 }), D: FIG.name(ctx, cpt('D'), 'D', n ? 70 : 38, { gap: n ? 5 : 9 }),
     };
     C.arcP = [AN.arc(ctx.scene, cpt('P'), FL.A, FL.B, { color: K.gold, rpx, label: '', z: 12 }),
       AN.arc(ctx.scene, cpt('P'), cpt('C'), cpt('D'), { color: K.gold, rpx, label: '', z: 12 })];
@@ -149,14 +152,16 @@
     C.dimMid = FIG.live([() => [S.p, DIM_Y - 0.12], () => [S.p, DIM_Y + 0.12]], { stroke: K.text, width: 1.6, z: 7 });
     return C;
   };
-  // the whole scene at once (later visits): candle, card, wall, image, triangles, names and the vertical angles
-  const camAll = (C) => AnimGroup([Create(C.floor, { runTime: 0.4 }), C.candle.show(0.4), Create(C.flame, { runTime: 0.4 }), C.wall.show(0.4),
+  // the whole scene at once (later visits): candle, card, wall, image, triangles, names and the vertical angles, and (dim) the
+  // gray 6-inch line under the floor
+  const camAll = (C, o = {}) => AnimGroup([Create(C.floor, { runTime: 0.4 }), C.candle.show(0.4), Create(C.flame, { runTime: 0.4 }), C.wall.show(0.4),
     C.card.show(0.4), Create(C.image, { runTime: 0.4 }), Create(C.AB, { runTime: 0.4 }), Create(C.CD, { runTime: 0.4 }),
     ...C.sides.map((m) => Create(m, { runTime: 0.5 })), ...C.fills.map((m) => FadeIn(m, { runTime: 0.5 })), FadeIn(C.pin, { runTime: 0.3 }),
-    ...Object.values(C.names).map((m) => Write(m, { runTime: 0.4 })), ...C.arcP.map((m) => m.show())]);
+    ...Object.values(C.names).map((m) => Write(m, { runTime: 0.4 })), ...C.arcP.map((m) => m.show()),
+    ...(o.dim ? [...C.dim.slice(0, 3).map((m) => Create(m, { runTime: 0.4 })), Write(C.dim[3], { runTime: 0.4 })] : [])]);
 
   beat('card', {
-    learn: 'Open the box out: a candle 6 inches from a wall, and between them a card with a pinhole P. AB is the flame, and CD its image on the wall.',
+    learn: 'Now picture the box opened up: a candle 6 inches from a wall, and a card with a pinhole P between them. AB is the flame; CD is its image.',
     teach: 'Read the letters A, B, P, C and D.',
     ask: 'What are A, B, P, C and D in the opened-up camera?',
     answer: 'AB is the candle flame (A its top, B its bottom), P the pinhole in the card, and CD the flame\'s upside-down image on the wall (C the image of A, D the image of B). The wall is 6 inches from the candle.',
@@ -260,6 +265,8 @@
     S.xOut = [wlab(deg1(st.A), () => A.A, { align: 'left', dx: 10 * u, size: ls, color: K.pink }),
       wlab(deg1(st.C), () => A.C, { align: 'left', dx: 6 * u, dy: -16 * u, size: ls, color: K.vio })];
     for (const [k, m] of Object.entries(S.xArcs)) m.set({ size: ls, labelColor: { B: K.gold, E: K.gold, A: K.pink, D: K.pink, C: K.vio, F: K.vio }[k] });
+    // on a phone △ABC is small: the 70° at B sits closer to its arc and smaller, clear of side AC
+    if (ctx.narrow) S.xArcs.B.set({ rpx: 14, labelGap: 2, size: 12 });
   };
 
   beat('sas-setup', {
@@ -310,7 +317,7 @@
     const finish = () => {
       S.counter.setContent(seenText(seen));
       if (seen.eq && seen.ne) {
-        try { ctx.say('When the ratios were equal, the angles matched: ∡D = ∡A and ∡F = ∡C. When the ratios differed, the angles did too.', 'Equal ratios gave equal angles.'); } catch (e) { /* moved on */ }
+        try { ctx.say('When the ratios were equal, the angles matched: ∡D = ∡A and ∡F = ∡C. When the ratios differed, so did the angles.', 'Equal ratios gave equal angles.'); } catch (e) { /* moved on */ }
       }
       ctx.store.ex = Object.assign({}, S.ex); ctx.store.seen = Object.assign({}, seen);
       ctx.poke();
@@ -339,7 +346,7 @@
   });
 
   beat('including', {
-    learn: 'BA and BC are the two sides that form $\\measuredangle B$: we say they *include* it, as an included angle lies between two sides. ED and EF include $\\measuredangle E$.',
+    learn: 'BA and BC form $\\measuredangle B$, so we say they *include* $\\measuredangle B$. Likewise ED and EF include $\\measuredangle E$.',
     teach: 'Watch each 70° angle\'s two sides glow.',
     ask: 'Which sides include ∡B, and which include ∡E?',
     answer: 'BA and BC include ∡B, because they are the two sides that form it; ED and EF include ∡E.',
@@ -359,7 +366,7 @@
     learn: 'Back to equal ratios. One equal angle, with the sides including it in proportion, makes triangles similar: the *S.A.S. Similarity Theorem*.',
     teach: 'Read the theorem card.',
     ask: 'What does the S.A.S. Similarity Theorem say?',
-    answer: 'If an angle of one triangle equals an angle of another, and the sides including those angles are proportional, the triangles are similar.',
+    answer: 'If one angle of a triangle equals one angle of another, and the two sides including those angles are in proportion, the triangles are similar.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -405,10 +412,10 @@
   };
 
   beat('proof-need', {
-    learn: 'Why must it be true? We\'re given $\\measuredangle B = \\measuredangle E$ and $\\tfrac{BA}{ED} = \\tfrac{BC}{EF}$. One more pair of equal angles, and A.A. would finish the job.',
+    learn: 'Now a proof. Given: $\\measuredangle B = \\measuredangle E$ and $\\tfrac{BA}{ED} = \\tfrac{BC}{EF}$ (the explore\'s ratios, flipped). A second pair of equal angles would finish it by A.A.',
     teach: 'Read what we are given.',
     ask: 'What are we given, and what would finish the proof?',
-    answer: 'Given ∡B = ∡E and BA/ED = BC/EF. A second pair of equal angles would make the triangles similar by the A.A. Similarity Theorem.',
+    answer: 'Given ∡B = ∡E and BA/ED = BC/EF (the same condition as ED/BA = EF/BC in the explore, with each ratio turned over). A second pair of equal angles would make the triangles similar by the A.A. Similarity Theorem.',
   }, async (ctx) => {
     paint(ctx, [TG(mA('B')), TG(mA('E'))]);
     await wipe(ctx);
@@ -422,17 +429,12 @@
     await ctx.play(eq.add('\\dfrac{BA}{ED} = \\dfrac{BC}{EF}', { id: 'given' }).anim);
   });
 
-  const IDEA_OPTS = [{ id: 'par', text: 'Parallel to DF' }, { id: 'gf', text: 'Segment GF' }, { id: 'perp', text: 'Perpendicular to ED' }];
-  const IDEA_SAY = {
-    par: 'Parallel to DF. Then the Side-Splitter Corollary can cut △DEF\'s sides in proportion, and the angle the line makes at G will equal ∡D.',
-    gf: 'GF isn\'t parallel to a side, so nothing gets split in proportion. A line through G parallel to DF does that, and copies ∡D at G.',
-    perp: 'A perpendicular makes right angles, which △ABC may not have. A line through G parallel to DF copies ∡D at G instead.',
-  };
-  beat('proof-idea', {
-    learn: 'As in the last lesson, start a copy of △ABC in the corner at E: mark G on ED with EG = BA. Which line through G should come next?',
-    teach: 'Tap Parallel, Segment GF or Perpendicular.',
-    ask: 'G is on ED with EG = BA. Which line through G helps finish the proof?',
-    answer: 'The line through G parallel to DF: the Side-Splitter Corollary then gives proportional pieces of △DEF\'s sides, and its corresponding angle at G equals ∡D.',
+  // the obvious attempt first: the A.A. proof's copy of △ABC in the corner at E, and why it stalls here
+  beat('proof-recall', {
+    learn: 'In the A.A. proof we marked G and H with EG = BA and EH = BC; $\\measuredangle A = \\measuredangle D$ then made GH ∥ DF. Here $\\measuredangle A = \\measuredangle D$ is the goal, not a given.',
+    teach: 'Watch G and H mark the A.A. proof\'s copy.',
+    ask: 'Why can\'t this proof copy the A.A. proof step for step?',
+    answer: 'The A.A. proof marked G and H with EG = BA and EH = BC, then used the given ∡A = ∡D to show GH ∥ DF. Here ∡A = ∡D is what we want to prove, so that step is not available.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -441,11 +443,37 @@
     S.G = FIG.dot(g.G); S.Gn = FIG.name(ctx, g.G, 'G', 160, { gap: 9 });
     await ctx.play(S.tk[0].show());
     await ctx.play(AnimGroup([FadeIn(S.G, { runTime: 0.3 }), Write(S.Gn, { runTime: 0.4 }), S.tk[1].show()]));
+    // H the old way, with a gray dashed GH: only a guess at where the parallel would be
+    const oldH = (S.oldH = { dot: FIG.dot(g.H), name: FIG.name(ctx, g.H, 'H', 270, { gap: 7 }),
+      tk: [CH5.ticks(ctx.scene, A.B, A.C, 2), CH5.ticks(ctx.scene, SAS.E, g.H, 2)],
+      gh: Line(g.G, g.H, { stroke: K.muted, width: 1.8, dash: '6 5', z: 10 }) });
+    await ctx.play(AnimGroup([oldH.tk[0].show(), oldH.tk[1].show(), FadeIn(oldH.dot, { runTime: 0.3 }), Write(oldH.name, { runTime: 0.4 })]));
+    await ctx.play(Create(oldH.gh, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([flash(S.DEF.side('DF').line), flash(oldH.gh, K.muted)]));
+  });
+
+  const IDEA_OPTS = [{ id: 'par', text: 'Parallel to DF' }, { id: 'gf', text: 'Segment GF' }, { id: 'perp', text: 'Perpendicular to ED' }];
+  const IDEA_SAY = {
+    par: 'Parallel to DF. Then the Side-Splitter Corollary can cut △DEF\'s sides in proportion, and the angle the line makes at G will equal ∡D.',
+    gf: 'GF isn\'t parallel to a side, so nothing gets split in proportion. A line through G parallel to DF does that, and copies ∡D at G.',
+    perp: 'A perpendicular makes right angles, which △ABC may not have. A line through G parallel to DF copies ∡D at G instead.',
+  };
+  beat('proof-idea', {
+    learn: 'Keep G on ED with EG = BA, as before, but let H go. Which line through G could make an angle equal to $\\measuredangle D$?',
+    teach: 'Tap Parallel, Segment GF or Perpendicular.',
+    ask: 'G is on ED with EG = BA. Which line through G could make an angle equal to ∡D and help finish the proof?',
+    answer: 'The line through G parallel to DF: its corresponding angle at G equals ∡D, and the Side-Splitter Corollary gives proportional pieces of △DEF\'s sides.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const o = S.oldH;
+    await ctx.play(AnimGroup([o.tk[0].hide(), o.tk[1].hide(), fadeOf([o.dot, o.name, o.gh], 0.4)]));
+    await ctx.play(Indicate([S.Gn, S.tk[0].mob, S.tk[1].mob], { scale: 1.3, runTime: 0.8 }));
     const w = (S.opts = options(ctx, IDEA_OPTS));
     await ctx.play(cam(ctx, triBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const gs = await ctx.ask(w, { default: 'par' });
-    ctx.say(IDEA_SAY[gs] || IDEA_SAY.par, 'Draw the line through G parallel to DF.');
+    ctx.say(IDEA_SAY[gs] || IDEA_SAY.par, 'The line through G parallel to DF.');
     await ctx.play(w.reveal('par'));
     // DF is the side the new line will copy; a moment to read the reason before Continue
     await ctx.play(flash(S.DEF.side('DF').line));
@@ -453,7 +481,7 @@
   });
 
   beat('construct', {
-    learn: 'Through G there is exactly one line parallel to DF: that\'s the Parallel Postulate. Draw it; it meets EF at a point we name H.',
+    learn: 'Through G there is exactly one line parallel to DF: that\'s the Parallel Postulate. We draw it; it meets EF at a point we name H.',
     teach: 'Watch GH draw on, parallel to DF.',
     ask: 'Why can we draw the line through G parallel to DF, and where does it end?',
     answer: 'By the Parallel Postulate there is exactly one line through G parallel to DF; it meets EF at H.',
@@ -571,10 +599,10 @@
 
   // ================================================================== back to the camera: its triangles are similar
   beat('upright', {
-    learn: 'Back to the pinhole. Flame and image stand straight up, so AB ∥ CD, and $\\measuredangle A = \\measuredangle C$ by the Alternate Interior Angles Property.',
-    teach: 'Watch ∡A and ∡C light up.',
+    learn: 'A second pair is easy here: AB ∥ CD (both are vertical), so across line AC, $\\measuredangle A = \\measuredangle C$ by the Alternate Interior Angles Property.',
+    teach: 'Watch AB, CD, then line AC light up.',
     ask: 'Why is ∡A = ∡C in the camera?',
-    answer: 'The flame AB and its image CD both stand straight up, so they are parallel; AC crosses them, and ∡A and ∡C are alternate interior angles, so they are equal.',
+    answer: 'The flame AB and its image CD are both vertical, so they are parallel; line AC crosses them, and ∡A and ∡C are alternate interior angles, so they are equal (the Alternate Interior Angles Property).',
   }, async (ctx) => {
     paint(ctx, [TP(mA('A')), TP(mA('C'))]);
     await wipe(ctx);
@@ -582,8 +610,10 @@
     S.p = SAS.P_START;
     camNow(ctx, cardView());
     const C = (S.cm = makeCam(ctx));
-    await ctx.play(camAll(C));
+    await ctx.play(camAll(C, { dim: true }));
     await ctx.play(AnimGroup([flash(C.AB), flash(C.CD)]));
+    // A, P and C lie on one ray of light: the sides PA and PC together are line AC, the line that crosses AB and CD
+    await ctx.play(AnimGroup([flash(C.sides[0]), flash(C.sides[2])]));
     await ctx.play(AnimGroup([C.arcA.show(), C.arcC.show()]));
   });
 
@@ -617,6 +647,28 @@
     await ctx.play(AnimGroup([C.sq[1].show(), Write(C.xy.Y, { runTime: 0.4 })]));
   });
 
+  beat('distances', {
+    learn: '$PX$ runs level from the flame to the card, so it is the card\'s distance from the candle. $PY$ is its distance from the wall. Together, 6 inches.',
+    teach: 'Watch PX and PY slide down.',
+    ask: 'What distances do PX and PY measure?',
+    answer: 'PX is the card\'s distance from the candle and PY the card\'s distance from the wall; together they make the 6 inches from candle to wall, so PX + PY = 6.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    const C = S.cm, k = { t: 0 };
+    // copies of PX and PY slide straight down onto the gray 6-inch line, end to end, then fade (their lengths wait for the question)
+    const yAt = () => SAS.AXIS + (DIM_Y - SAS.AXIS) * k.t;
+    const drop = [FIG.seg(() => [0, yAt()], () => [S.p, yAt()], { stroke: K.teal, width: 3, z: 9 }),
+      FIG.seg(() => [S.p, yAt()], () => [SAS.WALL, yAt()], { stroke: K.lav, width: 3, z: 9 })];
+    S.drop = drop;
+    await ctx.play(AnimGroup([flash(C.PX, K.teal), flash(C.PY, K.lav)]));
+    await ctx.play(AnimGroup(drop.map((m) => FadeIn(m, { runTime: 0.2 }))));
+    await ctx.play(E.tween(k, { t: 1 }, { runTime: 1.2 }));
+    await ctx.play(Indicate(C.dim[3], { scale: 1.3, runTime: 0.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(fadeOf(drop, 0.5));
+  });
+
   const ALT_OPTS = [{ id: 'third', text: 'PY is one third of PX' }, { id: 'eq', text: 'PY = PX' }, { id: 'ninth', text: 'PY is one ninth of PX' }];
   const ALT_SAY = {
     third: ['One third: $PX$ = 4.5 inches and $PY$ = 1.5. The altitudes have the same ratio as the image to the flame.', [TT('PX'), TL('PY')]],
@@ -624,18 +676,18 @@
     ninth: ['One ninth is one third of one third. In similar triangles every length shrinks by the same ratio, so $PY$ is one third of $PX$.', [TT('PX'), TL('PY')]],
   };
   beat('altitude-guess', {
-    learn: 'Slide the card to 4.5 inches from the candle. Now the image is one third as tall as the flame. How does $PY$ compare with $PX$?',
+    learn: 'The card moves to 4.5 inches from the candle; now the image is one third as tall as the flame. How does $PY$ compare with $PX$?',
     teach: 'Tap one third, PY = PX or one ninth.',
     ask: 'With the card 4.5 inches from the candle, the image is one third as tall as the flame. How does PY compare with PX?',
     answer: 'PY is one third of PX: PX = 4.5 in and PY = 1.5 in, the same ratio as the image to the flame.',
   }, async (ctx) => {
     paint(ctx, [TT('PX'), TL('PY')]);
     ctx.say();
-    const C = S.cm, u = ctx.uiScale;
+    const C = S.cm;
     // the angle marks have done their job; at 4.5 inches they would crowd the small image
     await ctx.play(AnimGroup([E.tween(S, { p: SAS.P_GUESS }, { runTime: 1.4 }), C.arcA.hide(), C.arcC.hide(), ...C.arcP.map((m) => m.hide())]));
-    S.third = wlab('\\tfrac{1}{3}', () => [SAS.WALL, SAS.AXIS + 1], { align: 'right', dx: -12 * u, size: lsz(ctx) + 2, color: K.text });
-    await ctx.play(Write(S.third, { runTime: 0.5 }));
+    // the image's height goes in the equation column, where it cannot be mistaken for a label of P
+    await ctx.play(S.eqs.add('CD = \\tfrac{1}{3}\\,AB', { id: 'third' }).anim);
     const w = (S.opts = options(ctx, ALT_OPTS));
     await ctx.play(cam(ctx, cardView(), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
@@ -650,16 +702,38 @@
     await ctx.wait(1.5);
   });
 
-  const ALT_CARD = { name: 'Corresponding Altitudes Theorem', text: 'In similar triangles, corresponding altitudes have the same ratio as corresponding sides.' };
+  // one card position is not all similar triangles: the card glides near the candle and back, with both ratios live
+  beat('alt-sweep', {
+    learn: 'Only at 4.5 inches? Watch the card glide toward the candle and back: $\\tfrac{PY}{PX}$ and $\\tfrac{CD}{AB}$ change, but always together.',
+    teach: 'Watch the two ratios as the card glides.',
+    ask: 'As the card moves, how do PY/PX and CD/AB compare?',
+    answer: 'They change as the card moves but stay equal at every position: at 4.5 inches both are 1/3, at 3 inches both are 1, at 2 inches both are 2.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    const n = ctx.narrow;
+    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.remove('third')]));
+    const ro = (S.ro = CH10.readout(ctx.scene, [
+      { id: 'r', tex: `\\dfrac{${lav('PY')}}{${teal('PX')}}`, value: () => (SAS.WALL - S.p) / S.p },
+      { id: 'cd', tex: '\\dfrac{CD}{AB}', value: () => { const c = camOf(); return SAS.dist(c.C, c.D) / SAS.dist(c.A, c.B); } },
+    ], { size: n ? 16 : 19, place: 'bottom' }));
+    await ctx.play(AnimGroup([cam(ctx, cardView(), ins(S.eqs.inset(), ro.inset()), 0.6), ro.show()]));
+    await ctx.play(E.tween(S, { p: 2 }, { runTime: 2.4 }));
+    await ctx.wait(0.6);
+    await ctx.play(E.tween(S, { p: SAS.P_GUESS }, { runTime: 2.4 }));
+    await ctx.play(AnimGroup([ro.flash('r'), ro.flash('cd')]));
+  });
+
+  const ALT_CARD = { name: 'Corresponding Altitudes Theorem', text: 'In similar triangles, the ratio of two corresponding altitudes equals the ratio of corresponding sides.' };
   beat('alt-theorem', {
     learn: 'This is the *Corresponding Altitudes Theorem*, true for all similar triangles. Corresponding altitudes start at matching corners.',
     teach: 'Read the theorem card.',
     ask: 'What does the Corresponding Altitudes Theorem say, and what makes two altitudes "corresponding"?',
-    answer: 'In similar triangles, corresponding altitudes have the same ratio as corresponding sides. Corresponding altitudes are drawn from matching corners (here PX and PY, both from P).',
+    answer: 'In similar triangles, the ratio of two corresponding altitudes equals the ratio of corresponding sides. Corresponding altitudes are drawn from matching corners (here PX and PY, both from P).',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.third, 0.3)]));
+    await ctx.play(S.ro.hide());
     const c = (S.card = cardOf(ctx, ALT_CARD.name, ALT_CARD.text));
     await ctx.play(cam(ctx, cardView(), ins(S.eqs.inset(), c.inset()), 0.8));
     await ctx.play(c.show());
@@ -709,10 +783,10 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: I drew the altitudes inside. An obtuse angle puts one outside; the proof changes a bit, but the theorem holds.',
+    learn: 'I have to confess: I drew the altitudes inside. The obtuse angle at A pushes BK outside; the proof changes a bit, but the theorem holds.',
     teach: 'Watch an altitude fall outside the triangle.',
     ask: 'What did the drawings so far quietly assume, and does the theorem still hold without it?',
-    answer: 'That each altitude lands inside its triangle. In a triangle with an obtuse angle the altitude can land on the extension of a side; the proof needs small changes there, and the theorem still holds.',
+    answer: 'That each altitude lands inside its triangle. In a triangle with an obtuse angle (here the angle at A, about 132°) the altitude can land on the extension of a side; the proof needs small changes there, and the theorem still holds.',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx);
@@ -723,6 +797,10 @@
     const t2 = CH10.poly(ctx.scene, ['D', 'E', 'F'].map((id) => ({ id, p: o[id] })), { nameSize: sz });
     S.ob = [t1, t2];
     await ctx.play(AnimGroup([t1.show({ runTime: 0.7 }), t2.show({ runTime: 0.7 })]));
+    // gray arcs mark the obtuse angles at A and D (about 132°)
+    const r = arcR(ctx);
+    S.obArcs = [t1.mark('A', { color: K.muted, radius: r }), t2.mark('D', { color: K.muted, radius: r })];
+    await ctx.play(AnimGroup(S.obArcs.map((m) => m.show())));
     const ext = [Line(o.A, o.K, { stroke: K.muted, width: 1.6, dash: '6 5', z: 4 }), Line(o.D, o.L, { stroke: K.muted, width: 1.6, dash: '6 5', z: 4 })];
     await ctx.play(AnimGroup(ext.map((m) => Create(m, { runTime: 0.6 }))));
     const alts = [Line(o.B, o.K, { stroke: K.teal, width: 3, z: 11 }), Line(o.E, o.L, { stroke: K.lav, width: 3, z: 11 })];
@@ -738,7 +816,7 @@
   const YT_OPTS = [{ id: 'i', text: '\\measuredangle I', tex: true }, { id: 'n', text: '\\measuredangle N', tex: true }, { id: 'u', text: '\\measuredangle U', tex: true }];
   const YT_SAY = {
     i: ['$\\measuredangle I$. The vertical angles at R are equal and the sides including them are proportional, so △TRU ∼ △IRN, with T matching I.', [TP(mA('I'))]],
-    n: ['$\\measuredangle N$ sits where $\\measuredangle T$ would land in an upside-down image. But the ratio pairs RT with RI, so T pairs with I.', [TP(mA('T'))]],
+    n: ['$\\measuredangle N$ is across R from $\\measuredangle T$, like the flame\'s top and its image. But the ratio pairs RT with RI, so T goes with I.', [TP(mA('T'))]],
     u: ['$\\measuredangle U$ is in the same triangle as $\\measuredangle T$. The angle that matches $\\measuredangle T$ is in the other triangle: $\\measuredangle I$.', [TP(mA('T')), TP(mA('I'))]],
   };
   beat('your-turn', {
@@ -797,7 +875,7 @@
   // ================================================================== back to the camera: slide the card
   const placeTodo = (s) => `near the candle: ${s.near ? 'done' : 'not yet'} · near the wall: ${s.far ? 'done' : 'not yet'}`;
   beat('card-explore', {
-    learn: 'Back to the camera. Slide the card yourself, near the candle and near the wall. Watch $PX$, $PY$ and the image on the wall.',
+    learn: 'Back to the camera. Drag the white dot at P to slide the card near the candle, then near the wall. Watch $PX$, $PY$ and the image.',
     teach: 'Drag the white dot at the pinhole P.',
     ask: 'As the card moves between candle and wall, how do PX, PY and the image change?',
     answer: 'PX is the card\'s distance from the candle and PY = 6 − PX. Near the candle PX is small and PY large, so PY/PX and the image are large; near the wall the image is small. CD/AB always equals PY/PX.',
@@ -828,7 +906,7 @@
     const finish = () => {
       S.counter.setContent(placeTodo(todo));
       if (todo.near && todo.far) {
-        try { ctx.say('Near the candle the image grew taller than the flame; near the wall it shrank. CD/AB stayed equal to PY/PX.', 'The image grew near the candle.'); } catch (e) { /* moved on */ }
+        try { ctx.say('Near the candle the image grew taller than the flame; near the wall it shrank. $\\tfrac{CD}{AB}$ stayed equal to $\\tfrac{PY}{PX}$.', 'The image grew near the candle.'); } catch (e) { /* moved on */ }
       }
       ctx.store.p = S.p; ctx.store.todo = Object.assign({}, todo);
       ctx.poke();
@@ -856,7 +934,7 @@
     learn: 'By the Corresponding Altitudes Theorem, $\\tfrac{CD}{AB} = \\tfrac{PY}{PX}$. Multiply both sides by AB: the image\'s height is $CD = AB \\cdot \\tfrac{PY}{PX}$.',
     teach: 'Watch AB move across the equals sign.',
     ask: 'What does the Corresponding Altitudes Theorem say about the image CD?',
-    answer: 'CD/AB = PY/PX (corresponding altitudes have the ratio of corresponding sides), so CD = AB · PY/PX.',
+    answer: 'CD/AB = PY/PX (the ratio of corresponding altitudes equals the ratio of corresponding sides), so CD = AB · PY/PX.',
   }, async (ctx) => {
     paint(ctx, [TL('PY'), TT('PX')]);
     ctx.say();
@@ -870,9 +948,9 @@
   });
 
   const BACK_SAY = {
-    grows: ['You guessed it grows: right. At 2 inches from the candle, $\\tfrac{PY}{PX}$ = 4 ÷ 2 = 2: the image is twice as tall as the flame.', []],
+    grows: ['You guessed it grows: right. At 2 inches from the candle, $\\tfrac{PY}{PX}$ = 4 ÷ 2 = 2: the image is twice as tall as the flame.', [TT('PX'), TL('PY')]],
     shrinks: ['Toward the candle, $PX$ gets smaller and $PY$ bigger, so $\\tfrac{PY}{PX}$ grows, and the image $CD = AB \\cdot \\tfrac{PY}{PX}$ grows with it.', [TT('PX'), TL('PY')]],
-    same: ['The image is $AB \\cdot \\tfrac{PY}{PX}$ tall, and $\\tfrac{PY}{PX}$ changes as the card moves. Toward the candle it grows, and so does the image.', []],
+    same: ['The image is $AB \\cdot \\tfrac{PY}{PX}$ tall, and $\\tfrac{PY}{PX}$ changes as the card moves. Toward the candle it grows, and so does the image.', [TT('PX'), TL('PY')]],
   };
   beat('guess-back', {
     learn: 'Toward the candle, $PX$ shrinks and $PY$ grows, so $\\tfrac{PY}{PX}$ grows. Here is the guess you saved at the start.',
@@ -896,17 +974,17 @@
   // ================================================================== takeaway and teaser
   const KEEP_NARROW = [
     '\\begin{aligned}&\\text{One equal angle, with the sides}\\\\ &\\text{including it in proportion:}\\\\ &\\text{the triangles are similar}\\end{aligned}',
-    '\\begin{aligned}&\\text{In similar triangles, corresponding}\\\\ &\\text{altitudes have the ratio of}\\\\ &\\text{corresponding sides}\\end{aligned}',
+    '\\begin{aligned}&\\text{In similar triangles, the ratio of}\\\\ &\\text{corresponding altitudes equals}\\\\ &\\text{the ratio of corresponding sides}\\end{aligned}',
   ];
   const KEEP_WIDE = [
     '\\begin{aligned}&\\text{One equal angle, with the sides including it}\\\\ &\\text{in proportion: the triangles are similar (S.A.S.)}\\end{aligned}',
-    '\\begin{aligned}&\\text{In similar triangles, corresponding altitudes}\\\\ &\\text{have the ratio of corresponding sides}\\end{aligned}',
+    '\\begin{aligned}&\\text{In similar triangles, the ratio of corresponding altitudes}\\\\ &\\text{equals the ratio of corresponding sides}\\end{aligned}',
   ];
   beat('takeaway', {
-    learn: 'Keep these: an equal angle with proportional sides including it means similar; then altitudes share the sides\' ratio.',
+    learn: 'Keep these two: an equal angle with proportional sides including it means similar; similar triangles\' altitudes keep the sides\' ratio.',
     teach: 'Read the two lines on screen.',
     ask: 'What are the two things to keep from this lesson?',
-    answer: 'One equal angle with the sides including it in proportion makes two triangles similar (the S.A.S. Similarity Theorem); in similar triangles, corresponding altitudes have the ratio of corresponding sides (the Corresponding Altitudes Theorem).',
+    answer: 'One equal angle with the sides including it in proportion makes two triangles similar (the S.A.S. Similarity Theorem); in similar triangles, the ratio of two corresponding altitudes equals the ratio of corresponding sides (the Corresponding Altitudes Theorem).',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx, 0.8);
