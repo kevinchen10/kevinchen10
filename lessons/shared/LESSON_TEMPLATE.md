@@ -520,3 +520,73 @@ await ctx.play(TransformMatchingTex(ineq, done, { extra: [sub], key: [['\\measur
 - One `TransformMatchingTex` per beat, and only when at most about 3 symbols change while the rest of the line stays still;
   give it about 1 to 1.5 s (`run_time: 1.2` is the default). Never morph a whole line into an unrelated one: use a plain
   FadeOut / FadeIn there.
+
+## 15. Widget APIs added for Chapter 10
+
+### CH10 (src/ch10.js, loaded after CH5)
+
+Similar figures: a named polygon that moves as a similarity, a drag handle that rides on a segment, ray or circle, live ratios on the HUD,
+a HUD column of equation lines rewritten with `TransformMatchingTex`, and a statement card. The contract is CH5's: world units, y up; a point
+argument is `[x, y]` or a function returning one (re-read every frame); every Anim's `finish()` lands on the exact final state, even on an Anim
+that was never played; `hide()`, `eqs.remove()` and `eqs.clear()` look at what is on stage when they begin. Defaults are white `#FFFFFF` and gray
+`#888888`; CH10 never picks yellow, blue, green or red, except the truth-blue frame of `readout.mark(id)`. Every object has `mobs` and
+`region(pad)` (world units); the HUD objects (`readout`, `eqs`, `card`) also have `inset()` → `{ right }`, `{ top }` or `{ bottom }` px, for
+`ctx.frame(region, { insets: obj.inset() })`. Only `CH10.handle` takes pointer events and emits events. Reused, not rebuilt: sides are `CH5.seg`
+(ticks `CH5.ticks`), corner marks `AN.arc`, guesses `W.options` / `W.choice`.
+
+Pure helpers (also `require('./ch10.js')` in Node):
+- `CH10.frac(n, d)` → `{ n, d, tex }`: lowest terms, sign on n; `frac(36, 48).tex` = `'\\tfrac{3}{4}'`, `frac(-4, 6).tex` = `'−\\tfrac{2}{3}'`
+  (true minus), `frac(560, 28).tex` = `'20'`. Throws on d = 0 or a non-integer.
+- `CH10.ratioTex(v, { maxDen = 12, dp = 2 })` → the fraction with the smallest d ≤ maxDen within 1e-6 of v (`'\\tfrac{7}{8}'`), else `num(v, { dp, tex: true })`.
+- `CH10.num(v, { dp = 2, tex = false })` → `'2,486'`, `'3.1416'` (dp 4), `'8{,}100'` (tex), `'−1'`, `'28'`.
+- `CH10.split(A, B, C, t)` → `{ D, E }` with D = A + t(B − A), E = A + t(C − A) (DE ∥ BC).
+- `CH10.foot(p, a, b)` → `{ p, t, inside, d }`: foot of the perpendicular from p to line ab, its fraction along a→b, 0 ≤ t ≤ 1, the distance.
+- `CH10.sim(p1, p2, q1, q2, { flip = false })` → `{ k, deg, flip, map(p), inv(p) }`: sends p1→q1, p2→q2 (scale k, turn deg in (−180, 180]);
+  `flip` first reflects across line p1p2. Throws when p1 = p2 or q1 = q2.
+- `CH10.motion(from, to)` → `f(t)`: `to` a sim: scale k^t, turn t·deg, centroid on a straight line, so every frame is similar to `from`; with
+  flip the figure folds flat through a line at t = ½ and comes out turned over. `to` a points array: straight lines. `f(0)`, `f(1)` exact.
+- Projections for `CH10.handle` (`a`, `b`, `o`, `dir`, `c`, `r` may be functions, re-read each call, so a handle can ride on a moving side):
+  `CH10.onSegment(a, b, { t0 = 0, t1 = 1, snapT })` (`.t(p)`), `CH10.onRay(o, dir, { min = 0, max = Infinity, snap })` (`.s(p)`),
+  `CH10.onCircle(c, r, { from = −180, to = 180, snapDeg })` (`.deg(p)`; outside the range it takes the nearer end). Each also has
+  `param(p)`, `at(param)`, `tangent(p)`, `away(p)` and `snapWorld()`.
+
+`CH10.poly(scene, [{ id, p, name = id, dot = false }], { color, width 2, fill null, fillOpacity 0.2, names true, nameSize 20, sides: { AB: { color,
+label, ticks, dash } }, z 5 })`: any number of corners (two make one segment); names sit outside, along each corner's outer bisector.
+- `pts()`, `pt(id)` (function point), `centroid()`, `side('AB' | 'BA')` → `CH5.seg`.
+- `show({ runTime 1, lag 0.15 })` (sides draw on staggered, then names and side labels, then the fill), `hide()`, `flash()` (fill doubles, outline brightens),
+  `fill(color | null, { opacity, runTime 0.6 })`, `setSide(id, { color, label, ticks, dash })` (instant).
+- `mark(vid, { color, label, right 'auto', radius 34 })` → the `AN.arc` at that corner (made once; later calls restyle it).
+- `moveTo(CH10.sim(...) | points, { runTime 1.2 })`: runs `CH10.motion`; afterwards the vertices stay at the target until `follow()`.
+- `copy({ color, fill, names false })` → a new poly at the current points; `region(pad = 0.6)`; `destroy()`.
+
+`CH10.handle(scene, p0, { id, label '' (KaTeX, drawn beside it), labelDir 'auto' | deg, project, bounds [x0, y0, x1, y1], snap, keyStep, value (p) => p,
+valueText, onChange, onRelease, z 20 })`: the white drag dot (dark ring, 8 px, 22 px hit area) pressed and released in the key style
+(`KEY.down` / `KEY.up`, 80 ms spring). It is on stage when made; `show()` pops it in. `bounds` apply before `project`; `snap` rounds an
+unprojected point. DOM: `[data-handle="<id>"]`, role slider, `aria-label` "Drag <label>", `aria-valuetext` from `valueText(p)` (default the
+coordinates). Arrow keys step `keyStep` (default the projection's snap, else 0.1; Shift ×5) along the track; letting go of a key is a release.
+- `p()` (also a function point), `value()`, `draft()` → `{ p, value }`, `setDraft(p)` (instant; one `'change'`, never `'release'`).
+- `on('change', fn)` every move while dragging, `on('release', fn)` once per release, both with `{ p, value }`; `releases` → `[{ p, value, moved }]`
+  (a tap that leaves it in place is a release with `moved: false`).
+- `lock()`, `unlock()`, `locked`, `show()`, `hide()`, `flash()`, `region(pad = 0.4)`, `destroy()`, `mobs`.
+- Explore pattern: `done: () => h.releases.length >= 1`; after `explore` save `ctx.store.saved = h.p()`; on a rebuild call `h.setDraft(ctx.store.saved)` then `h.lock()`.
+
+`CH10.readout(scene, [{ id, tex, value, color, dp 2, frac false, unit '' }], { place 'auto' | 'right' | 'top' | 'bottom', size 20, title '' })`:
+each row shows `tex = value`; `value` is a number or KaTeX string, or a function re-read every frame (numbers through `num`, or `ratioTex`
+with `frac`). `'auto'` is right on stages ≥ 700 px, top otherwise. Slot widths only grow, so a changing value never shakes its neighbors.
+`show({ runTime 0.6 })`, `hide()`, `flash(id)`, `mark(id)` / `unmark(id)` (truth-blue frame), `set(id, { tex, color, value, dp, frac, unit })`,
+`value(id)` (the value text shown, KaTeX), `rect(id)` (stage px), `inset()`, `region()`, `destroy()`.
+
+`CH10.eqs(scene, { place 'auto' | 'right' | 'top' | 'bottom', size 26, gap 10, maxNarrow 4, align 'left', width 300 })`: `'auto'` is a column
+beside the figure (right, `width` px) on stages ≥ 700 px and a stack above it otherwise, where only the last `maxNarrow` lines stay (older ones
+fade and their rows collapse; `rows()` still lists them). A line wider than the column shrinks to fit.
+- `add(tex, { id, color, runTime 0.8 })` → `{ label, anim }`; `note(tex, { id, near })` → `{ label, anim }` (gray, size × 0.7, its own row under `near`).
+- `line(id)` → the current `E.Label`; `replace(id, tex, { extra: [labels | ids], key, runTime 1.2 })` → a TMT Anim (line(id) is the new label once it begins);
+  `merge(ids, tex, { id = ids[0], runTime 1.2 })` → TMT from the first line, the others fly in and their rows collapse; `remove(id)`, `clear()`.
+- `rows()`, `inset()` (wide: `{ right }`; narrow: `{ top }` reserving maxNarrow rows), `region()`, `mobs`.
+
+`CH10.card(scene, { name, text }, { place 'auto' | 'bottom' | 'top', width 520 })`: a gray frame with the name (15 px) and the statement
+(18 px, `$KaTeX$` between dollar signs); bottom of the stage above the caption on wide stages, top on narrow ones. `show({ runTime 0.8 })`
+(frame draws on, then name, then text), `hide()`, `flash()`, `shrink({ to: 'corner' })` (half size, gray, top-left), `rect()`, `inset()`, `region()`.
+
+When a beat uses two HUD objects on the same side (an `eqs` column and a `readout`, both right on a laptop), give one of them another
+`place` (e.g. the readout `'top'`), and merge their insets for `ctx.frame`.
