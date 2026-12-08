@@ -1,11 +1,15 @@
-// "Drawing Conclusions": the opening quote, then 28 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "Drawing Conclusions": the opening quote, then 31 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them. A passage is taken as literally true, and every conclusion is true, false or not certain.
 // Written for a first-time reader: each thing is drawn before it is named or asked about, one idea per caption, and the
 // reason follows each verdict. The three verdicts keep one wording throughout: true = the words guarantee it,
 // false = the words rule it out, not certain = the words don't decide it either way.
+// The verdicts are taught on conclusions drawn from the Muggs story (at least forty bitten, eleven when he died, the Major
+// missed, the candy card); the dinner is the hook only, and the trolls are the one "your turn".
+// Caption colors (LESSON.tint): "almost eleven" is purple like its label; "bitten" and "got candy" are periwinkle and pink like
+// the words of the two arrows, from the step that draws them; the ad's "if" and "then" parts are teal and gold like its headline.
 // S holds what later beats reuse; the first real beat (dinner) resets it, so replaying the beats up to any step rebuilds the same picture.
 (function (root) {
-  const { Text, Create, Write, FadeIn, FadeOut, Transform, Rotate, LaggedStart, AnimGroup, Track, Indicate } = E;
+  const { Text, Label, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Track, Indicate } = E;
   const FG = root.FIG;
   const { K, art } = FG;
   const S = {};
@@ -16,18 +20,26 @@
   quoteBeat.guide.answer = 'Not certain. He would not accept it as true until the words made it clear; calling it true anyway is the rushing (precipitancy) he warns against.';
   beats.push(quoteBeat);
 
-  // ---------------------------------------------------------------- what the sorters hold
+  // ---------------------------------------------------------------- what the widgets hold
   const BINS = [{ id: 'true', text: 'true' }, { id: 'false', text: 'false' }, { id: 'unsure', text: 'not certain' }];
   // (the tags are what stays in a bin; on a phone the three bins are narrow, so the tags there are two to four characters and never say the opposite of their card)
   const forScreen = (ctx, cards) => cards.map((c) => ({ id: c.id, text: c.text, tag: ctx.narrow ? c.tagN : c.tag }));
-  const MUGGS_CARDS = [
-    { id: 'c1', text: 'Muggs was an Airedale.', tag: 'Airedale', tagN: 'dog' },
-    { id: 'c2', text: 'The dog bit at least forty people.', tag: 'forty bitten', tagN: '40' },
-    { id: 'c3', text: 'Muggs was eleven when he died.', tag: 'eleven', tagN: '11' },
-    { id: 'c4', text: 'The Major missed when he fired.', tag: 'Major missed', tagN: 'miss' },
-    { id: 'c5', text: 'Everyone who got candy had been bitten.', tag: 'candy, so bitten', tagN: 'gift' },
+  // three conclusions a reader might draw from the Muggs story: one the words guarantee, one they rule out, one they leave open
+  const CLAIMS = [
+    { id: 'missed', text: 'The Major missed when he fired.', tag: 'The Major missed.' },
+    { id: 'forty', text: 'The dog bit at least forty people.', tag: 'At least forty bitten.' },
+    { id: 'eleven', text: 'Muggs was eleven when he died.', tag: 'Eleven when he died.' },
   ];
-  const MUGGS_KEY = { c1: 'true', c2: 'true', c3: 'false', c4: 'unsure', c5: 'unsure' };
+  const TAG = Object.fromEntries(CLAIMS.map((c) => [c.id, c.tag]));
+  // where each tag sits: [bin, row]. The third bin holds two tags while it waits for its name, the Major's on top.
+  const SLOT = { forty: [0, 0], eleven: [2, 1], missed: [2, 0] };
+  const CANDY_CARD = 'Everyone who got candy had been bitten.';
+  const MUGGS_WORDS = [
+    'Muggs, an Airedale, bit people.',
+    'The writer’s mother sent candy to each person he bit: forty or more names.',
+    'Old Major Moberly once fired at him.',
+    'Muggs lived to be almost eleven.',
+  ];
   const TROLL_CARDS = [
     { id: 't1', text: 'The trolls had been quarreling.', tag: 'quarreling', tagN: 'fuss' },
     { id: 't2', text: 'The dwarves couldn’t hear anything in the sacks.', tag: 'heard nothing', tagN: 'deaf' },
@@ -35,12 +47,7 @@
     { id: 't4', text: 'Bilbo told his side more than once.', tag: 'told again', tagN: 'told' },
   ];
   const TROLL_KEY = { t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' };
-  const GUESSES = [
-    { id: 'meatballs', text: 'There will be meatballs.' },
-    { id: 'person', text: 'Peg is a person.' },
-    { id: 'wife', text: 'Peg is the host’s wife.' },
-  ];
-  const THOUGHT_TAGS = { meatballs: 'There will be meatballs.', person: 'Peg is a person.', wife: 'Peg is the host’s wife.', none: 'There are no meatballs tonight.' };
+  const SPEECH = '“Spaghetti’s on the table, folks. Peg is serving the meatballs.”';
 
   // ---------------------------------------------------------------- helpers
   // fade out everything on the stage (a new scene begins)
@@ -49,6 +56,7 @@
     await ctx.play(FadeOut(list, { runTime }), ...alongside);
   }
   const sz = (ctx) => (ctx.narrow ? 13 : 16); // text size inside the little pictures
+  const tc = (c, s) => `\\textcolor{${c}}{${s}}`;
 
   // The words someone says, in a band under the top edge. Returns the label and the height it takes.
   function band(ctx, text) {
@@ -59,15 +67,18 @@
     return { mob, h: Math.ceil(h + 10) };
   }
 
-  // "What the story says": the key words of a passage, kept on screen while the learner sorts (the pictures are gone by then).
-  // `below` is the height the sorter takes at the bottom. Returns every mob it made.
+  // the dinner table, its host and guests, drawn on (the hook, and again at the end)
+  const drawDinner = (g) => [Create(g.table, { runTime: 0.9 }), Create(g.bowl, { runTime: 0.9 }), Create(g.guestL, { runTime: 0.9 }), Create(g.guestR, { runTime: 0.9 }), Create(g.host, { runTime: 0.9 }), Create(g.door, { runTime: 0.9 })];
+
+  // "What the story says": the key words of a passage, kept on screen while the learner judges (the pictures are gone by then).
+  // `below` is the height the widgets take at the bottom. Returns every mob it made (the title first).
   function recap(ctx, title, lines, below) {
     const ui = ctx.uiScale, ins = ctx.insets, nar = ctx.narrow;
     let size = nar ? 15 : 18;
     const width = Math.min(640, ctx.size.w - ins.left - ins.right - 32);
     const cx = ins.left + (ctx.size.w - ins.left - ins.right) / 2;
     const top = ins.top + 8 * ui, bottom = ctx.size.h - ins.bottom - below - 6 * ui;
-    // teaching mode draws everything larger: the text shrinks until the whole list fits above the dealt card
+    // teaching mode draws everything larger: the text shrinks until the whole list fits above the widgets
     let th, gap, hs, total;
     const measure = () => {
       th = W.measure(title, { size: (size - 2) * ui }).h; gap = (nar ? 9 : 10) * ui;
@@ -86,7 +97,7 @@
   // The three bins (true / false / not certain) as a panel of tags along the bottom.
   function makeBins(ctx) {
     const size = ctx.narrow ? 13 : 15;
-    const L = FG.binLayout(ctx, size, [[THOUGHT_TAGS.meatballs], [THOUGHT_TAGS.none], [THOUGHT_TAGS.person, THOUGHT_TAGS.wife]]);
+    const L = FG.binLayout(ctx, size, [[TAG.forty], [TAG.eleven], [TAG.missed, TAG.eleven]]);
     const names = ['true', 'false', 'not certain'];
     const boxes = L.bins.map((b) => W.rectMob([b.x, b.y, b.w, b.h], { z: 50 }));
     const heads = L.bins.map((b, k) => Text(names[k], { space: 'hud', at: [b.hx, b.hy], size: size + 1, width: ctx.narrow ? 60 * ctx.uiScale : null, color: K.text, z: 51 }));
@@ -97,7 +108,7 @@
 
   // the camera region around some panels
   const panelsBox = (ks, narrow) => FG.union(ks.map((k) => FG.panelBox(k, narrow)), 0.15);
-  // on a narrow stage the pictures stand in one column; above a sorter they slide into a 2 x 2 grid, one shift per picture
+  // on a narrow stage the pictures stand in one column; in the closing strip they slide into a 2 x 2 grid, one shift per picture
   const allMobs = (x) => (x instanceof E.Mob ? [x] : Array.isArray(x) ? x.flatMap(allMobs) : x && typeof x === 'object' ? Object.values(x).flatMap(allMobs) : []);
   const toGrid = (groups, skip = []) => groups.map((g, k) => {
     const [cx, cy] = FG.panelOrigin(k, true), [gx, gy] = FG.gridOrigin(k);
@@ -117,11 +128,11 @@
   }, async (ctx) => {
     for (const k of Object.keys(S)) delete S[k];
     ctx.say();
-    const speech = band(ctx, '“Spaghetti’s on the table, folks. Peg is serving the meatballs.”');
+    const speech = band(ctx, SPEECH);
     S.speech = speech;
     ctx.frameNow(FG.DINNER0, { insets: { top: speech.h + 10 }, pad: 14 });
     const g = (S.g = FG.dinner());
-    await ctx.play(LaggedStart([Create(g.table, { runTime: 0.9 }), Create(g.bowl, { runTime: 0.9 }), Create(g.guestL, { runTime: 0.9 }), Create(g.guestR, { runTime: 0.9 }), Create(g.host, { runTime: 0.9 }), Create(g.door, { runTime: 0.9 })], { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(drawDinner(g), { lagRatio: 0.3 }));
     await ctx.play(LaggedStart([Create(g.talk, { runTime: 0.5 }), Write(speech.mob, { runTime: 2 })], { lagRatio: 0.3 }));
   });
 
@@ -137,91 +148,20 @@
     await ctx.play(LaggedStart([Create(g.thoughtL, { runTime: 1 }), Create(g.thoughtR, { runTime: 1 }), FadeIn(g.query, { runTime: 0.6 })], { lagRatio: 0.35 }));
   });
 
-  beat('guest-thoughts', {
-    learn: 'Which of these three conclusions is *guaranteed*: sure, if the host’s words are true? Tap one box, then press the arrow at right (check).',
-    teach: 'Tap one box, then press check.',
-    ask: 'Which thought does the sentence guarantee?',
-    answer: '“There will be meatballs.” The other two may be true, but the sentence does not settle them.',
-  }, async (ctx) => {
-    ctx.say();
-    const speech = S.speech;
-    const w = (S.opts = W.options(ctx.scene, GUESSES, {}));
-    await ctx.play(ctx.frame(FG.DINNER, { insets: Object.assign({ top: speech.h + 10 }, w.inset()), pad: 14, runTime: 1 }));
-    await ctx.play(w.show());
-    const pick = await ctx.ask(w, { default: 'meatballs' });
-    const ok = pick === 'meatballs';
-    ctx.say(ok ? 'Yes: Peg serves meatballs, so there will be meatballs. Blue marks the answer, yellow your pick, and a gray ? what the words leave open.'
-      : 'Only the meatballs are guaranteed (blue); yellow is your pick. A gray ? marks what the host never says: who Peg is.', 'Guaranteed: the meatballs.');
-    const unknown = GUESSES.filter((x) => x.id !== 'meatballs').map((x) => {
-      const r = w.rect(x.id);
-      return Text('?', { space: 'hud', at: ctx.narrow ? [r.x + r.w + 16, r.y + r.h / 2] : [r.x + r.w / 2, r.y - 16], size: 22, color: K.muted, z: 52 });
-    });
-    S.unknown = unknown;
-    await ctx.play(w.reveal('meatballs'));
-    await ctx.play(LaggedStart(unknown.map((u) => FadeIn(u, { runTime: 0.5 })), { lagRatio: 0.3 }));
-  });
-
-  beat('literally', {
-    learn: 'To judge a conclusion, take the words *literally*: exactly what they say, nothing more. “True” will mean: the words guarantee it.',
-    teach: 'Take the words literally.',
-    ask: 'What does it mean to take the host’s words literally?',
-    answer: 'Accept exactly what they say as true, and add nothing to them: no guessing about who Peg is.',
+  beat('surprise', {
+    learn: 'They have been told exactly what comes next. Yet they may well be in for a surprise. How could that be? Keep the question for later.',
+    teach: 'Told what comes next, yet a surprise?',
+    ask: 'The guests were told what will happen. How could they still be surprised?',
+    answer: 'Hold the question: the lesson comes back to it at the end. (Their conclusions may go beyond what the words say.)',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Indicate(S.speech.mob, { scale: 1.06, runTime: 1.2 }));
-  });
-
-  beat('three-bins', {
-    learn: 'Watch the thoughts drop into bins. Meatballs go in *true*: the words guarantee them. The Peg ones wait in the unnamed bin.',
-    teach: 'Watch the thoughts drop into bins.',
-    ask: 'Why does “There will be meatballs” go in true?',
-    answer: 'The host’s words guarantee it: if Peg is serving meatballs, there are meatballs.',
-  }, async (ctx) => {
-    ctx.say();
-    const speech = S.speech;
-    const b = (S.bins = makeBins(ctx));
-    const w = S.opts;
-    const from = (id) => { const r = w.rect(id); return [r.x + r.w / 2, r.y + r.h / 2]; };
-    const tags = (S.tags = { meatballs: b.tag(THOUGHT_TAGS.meatballs, 0, 0, from('meatballs')), person: b.tag(THOUGHT_TAGS.person, 2, 0, from('person')), wife: b.tag(THOUGHT_TAGS.wife, 2, 1, from('wife')) });
-    // the options fade as the bins appear; their words travel into the bins
-    for (const t of Object.values(tags)) { t.set({ opacity: 0 }); }
-    await ctx.play(ctx.frame(FG.DINNER, { insets: { top: speech.h + 10, bottom: b.inset }, pad: 14, runTime: 1 }),
-      LaggedStart(b.boxes.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }));
-    await ctx.play(LaggedStart([Write(b.heads[0], { runTime: 0.6 }), Write(b.heads[1], { runTime: 0.6 })], { lagRatio: 0.3 }));
-    ctx.scene.add(...Object.values(tags));
-    await ctx.play(w.hide(), FadeOut(S.unknown, { runTime: 0.5 }), FadeOut(S.g.query, { runTime: 0.5 }), ...Object.entries(tags).map(([id, t]) => new AnimGroup([FadeIn(t, { runTime: 0.01 }), Transform(t, { at: b.target(id === 'meatballs' ? 0 : 2, id === 'wife' ? 1 : 0) }, { runTime: 1.4 })])));
-    await ctx.play(Indicate(tags.meatballs, { scale: 1.12, runTime: 0.8 }));
-  });
-
-  beat('false-bin', {
-    learn: 'A new thought: “There are no meatballs tonight.” It goes in *false*, because the host’s words rule it out.',
-    teach: 'No meatballs? That goes in false.',
-    ask: 'Where does “There are no meatballs tonight” go, and why?',
-    answer: 'False: it contradicts the sentence, which says Peg is serving meatballs.',
-  }, async (ctx) => {
-    ctx.say();
-    const b = S.bins, speech = S.speech;
-    const mid = [ctx.size.w / 2, ctx.insets.top + speech.h + 40];
-    const none = (S.none = b.tag(THOUGHT_TAGS.none, 1, 0, mid));
-    await ctx.play(Write(none, { runTime: 1.2 }));
-    await ctx.play(Transform(none, { at: b.target(1, 0) }, { runTime: 1 }));
-  });
-
-  beat('not-certain', {
-    learn: 'Peg may well be a person, but the host’s words don’t settle it either way. So the third bin is called *not certain*.',
-    teach: 'The last bin: not certain.',
-    ask: 'Why are the two Peg thoughts not certain?',
-    answer: 'The host’s words fit a Peg who is a person, a wife, or neither. They do not decide, so the thoughts are neither true nor false.',
-  }, async (ctx) => {
-    ctx.say();
-    const b = S.bins;
-    await ctx.play(Write(b.heads[2], { runTime: 0.8 }));
-    await ctx.play(Indicate([S.tags.person, S.tags.wife], { scale: 1.1, runTime: 0.8 }));
+    await ctx.play(Indicate(S.g.query, { scale: 1.3, runTime: 0.8 }));
   });
 
   // ---------------------------------------------------------------- Muggs
   beat('muggs', {
-    learn: 'Next, a true story a writer told about his dog, Muggs, an *Airedale*: a big, boxy, wiry-haired dog. Muggs bit people.',
+    learn: 'First, a true story a writer told about his dog, Muggs, an *Airedale*: a big, boxy, wiry-haired dog. Muggs bit people.',
     teach: 'Muggs, the biting Airedale.',
     ask: 'What kind of dog was Muggs?',
     answer: 'An Airedale, a big, boxy, wiry-haired dog, and one that bit people.',
@@ -257,7 +197,7 @@
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow;
-    // the first picture fades while the camera moves on, so no sliver of it shows at the edge (it comes back before the sort)
+    // the first picture fades while the camera moves on, so no sliver of it shows at the edge (it comes back in the strip)
     S.pic0 = allMobs([S.frames[0], S.m.list]);
     await ctx.play(ctx.frame(panelsBox([1], nar), { pad: 12, runTime: 1.3 }), Transform(S.pic0, { opacity: 0 }, { runTime: 0.8 }));
     const y = S.m.why;
@@ -277,7 +217,7 @@
   });
 
   beat('muggs-more', {
-    learn: 'Muggs lived to be almost eleven: the eleventh candle is only half as tall. Even when he could hardly walk, he bit a visitor.',
+    learn: 'Muggs lived to be almost eleven. Old and barely able to walk, he still bit a visitor who came to see the writer’s father.',
     teach: 'Almost eleven, and still biting.',
     ask: 'Did Muggs live to be eleven?',
     answer: 'Not quite: almost eleven.',
@@ -286,15 +226,14 @@
     const nar = ctx.narrow, e = S.m.end;
     await ctx.play(ctx.frame(panelsBox([1, 2, 3], nar), { pad: 12, runTime: 1.2 }));
     await ctx.play(LaggedStart([Create(S.frames[3], { runTime: 0.7 }), Create(e.door, { runTime: 0.8 }), Create(e.visitor, { runTime: 0.9 }), Create(e.dog, { runTime: 0.9 })], { lagRatio: 0.3 }));
-    await ctx.play(LaggedStart(e.candles.map((c) => Create(c, { runTime: 0.4 })), { lagRatio: 0.08 }));
-    await ctx.play(LaggedStart([...e.flames.map((f) => FadeIn(f, { runTime: 0.3 })), Write(e.age[0], { runTime: 0.8 })], { lagRatio: 0.1 }));
+    await ctx.play(Write(e.age[0], { runTime: 0.9 }));
   });
 
   beat('muggs-all', {
-    learn: 'That is the whole story. First, one way to test a conclusion; then you sort five. Judge from the story’s words only.',
+    learn: 'That is the whole story, in four pictures. Next come some conclusions a reader might draw from it.',
     teach: 'The four pictures of Muggs’s story.',
-    ask: 'Before sorting: what may you use to judge each conclusion?',
-    answer: 'Only what the story says, taken literally: nothing from outside it, and no guessing.',
+    ask: 'What happens in the story, picture by picture?',
+    answer: 'Muggs bites people (forty or more get candy), someone may have tried to poison him, the Major fires at him, and he lives to almost eleven.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow;
@@ -304,17 +243,96 @@
     await ctx.play(ctx.frame(stripBox([0, 1, 2, 3], nar), { pad: 10, runTime: 1.3 }), FadeOut(words, { runTime: 0.8 }), Transform(S.pic0, { opacity: 1 }, { runTime: 0.8 }), ...slide);
   });
 
-  // ---------------------------------------------------------------- the two-picture test
-  beat('miss', {
-    learn: 'Try one conclusion: “The Major missed.” Picture it true: the shot goes wide and Muggs runs off. Nothing in the story breaks.',
-    teach: 'Picture one: the card is true.',
-    ask: 'If the Major missed, does anything in the story break?',
-    answer: 'No. Muggs runs off and lives to almost eleven, just as the story says.',
+  // ---------------------------------------------------------------- the verdicts, on the story's own conclusions
+  beat('literally', {
+    learn: 'To judge a conclusion, take the story *literally*: exactly what its words say, nothing more. Here are its words.',
+    teach: 'Take the story’s words literally.',
+    ask: 'What does it mean to take the story literally?',
+    answer: 'Accept exactly what its words say as true, and add nothing to them: no guessing, and nothing from outside the story.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    // the boxes of the next step are built now (hidden), so the story's words leave room for them and for the bins after them
+    const w = (S.opts = W.options(ctx.scene, CLAIMS.map(({ id, text }) => ({ id, text })), {}));
+    S.below = Math.max(w.inset().bottom || 0, makeBins(ctx).inset);
+    S.recap = recap(ctx, 'What the story says', MUGGS_WORDS, S.below);
+    await ctx.play(LaggedStart(S.recap.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.2 }));
+  });
+
+  const SURE_WHY = {
+    forty: 'Yes: the list of people he bit reached forty or more names, so at least forty were bitten. Blue marks the answer.',
+    missed: 'The story says the Major fired, never whether he hit. A miss isn’t guaranteed. Yellow: your pick. Blue: the answer.',
+    eleven: 'The story says almost eleven, and that rules out eleven. Yellow: your pick. Blue: the one the words guarantee.',
+  };
+  beat('which-sure', {
+    learn: 'Three conclusions from the story. Which one is *guaranteed*: sure, if the words are true? Tap one box, then press the arrow at right.',
+    teach: 'Tap a conclusion box, then press check.',
+    ask: 'Which of the three conclusions do the story’s words guarantee?',
+    answer: '“The dog bit at least forty people”: the list of people he bit reached forty or more names. The other two are not guaranteed.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.opts;
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'forty' });
+    ctx.say(SURE_WHY[pick] || SURE_WHY.forty, 'Guaranteed: at least forty bitten.');
+    await ctx.play(w.reveal('forty'));
+    // the line that guarantees it
+    await ctx.play(Indicate(S.recap[2], { scale: 1.05, runTime: 0.9 }));
+  });
+
+  beat('three-bins', {
+    learn: 'Each conclusion goes in a bin. At least forty goes in *true*: the words guarantee it. The other two wait in the unnamed bin.',
+    teach: 'Watch them drop into bins.',
+    ask: 'Why does “at least forty bitten” go in true?',
+    answer: 'The story’s words guarantee it: the list of people Muggs bit reached forty or more names.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = (S.bins = makeBins(ctx));
+    const w = S.opts;
+    const from = (id) => { const r = w.rect(id); return [r.x + r.w / 2, r.y + r.h / 2]; };
+    const tags = (S.tags = Object.fromEntries(CLAIMS.map((c) => [c.id, b.tag(c.tag, SLOT[c.id][0], SLOT[c.id][1], from(c.id))])));
+    // the boxes give way to their words, the bins draw on, and each conclusion travels into its bin
+    await ctx.play(w.hide(), LaggedStart(Object.values(tags).map((t) => FadeIn(t, { runTime: 0.5 })), { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart(b.boxes.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart([Write(b.heads[0], { runTime: 0.6 }), Write(b.heads[1], { runTime: 0.6 })], { lagRatio: 0.3 }));
+    await ctx.play(...CLAIMS.map((c) => Transform(tags[c.id], { at: b.target(...SLOT[c.id]) }, { runTime: 1.4 })));
+    await ctx.play(Indicate(tags.forty, { scale: 1.12, runTime: 0.8 }));
+  });
+
+  beat('false-bin', {
+    learn: '“Eleven when he died” goes in *false*: the story says almost eleven, and that rules out eleven.',
+    teach: 'Eleven? That goes in false.',
+    ask: 'Where does “Muggs was eleven when he died” go, and why?',
+    answer: 'False: the story says he lived to be almost eleven, which rules out eleven.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = S.bins;
+    await ctx.play(Indicate(S.recap[4], { scale: 1.06, runTime: 0.9 }));
+    await ctx.play(Transform(S.tags.eleven, { at: b.target(1, 0) }, { runTime: 1.1 }));
+  });
+
+  // the two-picture test: first why neither bin fits, then the question, then the two pictures
+  beat('missed-open', {
+    learn: 'That leaves “The Major missed.” The story never says he missed, but it never says he hit, either. Neither true nor false fits.',
+    teach: 'The Major missed? The story never says.',
+    ask: 'Is “The Major missed” true, false or neither?',
+    answer: 'Neither, so far: the story says he fired, and nothing about a hit or a miss.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.recap[3], { scale: 1.06, runTime: 0.9 }));
+    await ctx.play(Indicate(S.tags.missed, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  beat('two-ways', {
+    learn: 'How could we be sure the words leave it open? What if we could tell the whole story twice, once with a miss and once with a hit?',
+    teach: 'Could the story go both ways?',
+    ask: 'How could you show that the story’s words leave the Major’s card open?',
+    answer: 'Picture the story with the card true, then with it false. If nothing in the story breaks either way, the words don’t decide.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
     // the card sits in a band at the top
-    const text = MUGGS_CARDS[3].text, size = nar ? 16 : 19;
+    const text = CLAIMS[0].text, size = nar ? 16 : 19;
     const cw = Math.min(380, ctx.size.w - ins.left - ins.right - 24), ch = W.measure(text, { size: size * ui, width: cw - 24 }).h + 18;
     const cx = ins.left + (ctx.size.w - ins.left - ins.right) / 2, cy = ins.top + 6 + ch / 2;
     const card = W.rectMob([cx - cw / 2, cy - ch / 2, cw, ch], { z: 50 });
@@ -331,14 +349,12 @@
         g.dog = art(FG.ART.dog, { at: [ox + 5.0, oy + 1.0], h: 1.6 });
         g.speed = [FG.line([ox + 3.3, oy + 1.25], [ox + 3.9, oy + 1.25], { width: 1.6 }), FG.line([ox + 3.2, oy + 0.95], [ox + 3.9, oy + 0.95], { width: 1.6 }), FG.line([ox + 3.4, oy + 0.65], [ox + 3.9, oy + 0.65], { width: 1.6 })];
         g.extra = [];
-      } else { // a graze; the candles keep counting
+      } else { // a graze, a bandage, and he still lives to almost eleven
         g.shot = [FG.line([ox + 3.55, oy + 2.8], [ox + 4.35, oy + 1.15], { dash: '6 6', width: 1.6, stroke: K.muted })];
         g.dog = art(FG.ART.dog, { at: [ox + 4.8, oy + 1.0], h: 1.6 });
         g.speed = [];
         g.extra = art(FG.ART.bandage, { at: [ox + 4.55, oy + 0.93], w: 0.4, h: 0.28, stroke: K.text, width: 1.5 });
-        const cr = FG.candleRow([ox, oy], { x0: 3.0, step: 0.3, base: 3.85, s: 0.55 });
-        g.candles = cr.candles; g.flames = cr.flames;
-        g.age = Text('almost 11', { at: [ox + 4.75, oy + 3.2], size: sz(ctx) * 1.1, color: K.num, z: 30 });
+        g.age = Text('almost 11', { at: [ox + 4.75, oy + 3.9], size: sz(ctx) * 1.2, color: K.eleven, z: 30 });
       }
       g.label = Text(i === 0 ? 'card true' : 'card false', { at: [ox + FG.PW / 2, oy - 0.45], size: nar ? 14 : 17, color: K.text, z: 30 });
       return g;
@@ -347,18 +363,28 @@
     S.tp = { frames, pic, both: boxOf(pos), top: ch + 12 };
     await wipe(ctx, 0.7, ctx.frame(boxOf([pos[0]]), { insets: { top: ch + 12 }, pad: 10, runTime: 1.2 }));
     await ctx.play(LaggedStart([Create(card, { runTime: 0.6 }), Write(cardText, { runTime: 1 })], { lagRatio: 0.3 }));
-    await drawPicture(ctx, 0);
+    await ctx.play(Indicate(cardText, { scale: 1.06, runTime: 0.9 }));
   });
   // one of the two pictures of the Major's shot, labeled "card true" or "card false"
   async function drawPicture(ctx, i) {
     const g = S.tp.pic[i];
     await ctx.play(LaggedStart([Create(S.tp.frames[i], { runTime: 0.6 }), Create(g.major, { runTime: 0.9 }), Create(g.puff, { runTime: 0.5 }), Create(g.shot, { runTime: 0.7 }), Create(g.dog, { runTime: 0.8 }), Create(g.speed, { runTime: 0.4 }), Create(g.extra, { runTime: 0.5 })], { lagRatio: 0.25 }));
-    if (g.candles) await ctx.play(LaggedStart([...g.candles.map((c) => Create(c, { runTime: 0.3 })), ...g.flames.map((f) => FadeIn(f, { runTime: 0.3 })), Write(g.age, { runTime: 0.6 })], { lagRatio: 0.05 }));
+    if (g.age) await ctx.play(Write(g.age, { runTime: 0.6 }));
     await ctx.play(Write(g.label, { runTime: 0.6 }));
   }
 
+  beat('miss', {
+    learn: 'Picture the card true: the shot goes wide and Muggs runs off. He lives on to almost eleven. Nothing in the story breaks.',
+    teach: 'Picture one: the card is true.',
+    ask: 'If the Major missed, does anything in the story break?',
+    answer: 'No. Muggs runs off and lives to almost eleven, just as the story says.',
+  }, async (ctx) => {
+    ctx.say();
+    await drawPicture(ctx, 0);
+  });
+
   beat('two-pictures', {
-    learn: 'Now picture it false: the shot only scratched him, he healed, and he still lived to almost eleven. Nothing in the story breaks.',
+    learn: 'Now picture it false: the shot only grazes him, he heals, and he still lives to almost eleven. Nothing in the story breaks.',
     teach: 'Picture two: the card is false.',
     ask: 'Describe a version of events in which the Major hit Muggs and the story is still true.',
     answer: 'He hit him, the wound healed, and Muggs lived to almost eleven. Since a miss fits too, “missed” is not certain.',
@@ -378,53 +404,35 @@
     await ctx.play(LaggedStart(S.tp.pic.map((g) => Indicate(g.label, { scale: 1.2, runTime: 0.8 })), { lagRatio: 0.5 }));
   });
 
-  // what each card's verdict rests on, for the feedback after the check
-  const MUGGS_WHY = {
-    c1: 'The story calls Muggs an Airedale, so that card is true.',
-    c2: 'The story says the list reached forty or more, so that card is true.',
-    c3: '“Almost eleven” is not eleven, so that card is false.',
-    c4: 'A miss and a scratch both fit the story, so the Major card is not certain.',
-    c5: 'The story says the bitten got candy, not that only they did: not certain.',
-  };
-  const PICK_KEY = ' Yellow: your pick. Blue: the right bin.';
-  beat('sort-muggs', {
-    learn: 'Five conclusions now, one card at a time. Drag a card onto a bin, or tap a bin. After the fifth, press the arrow at right (check).',
-    teach: 'Drag each card onto a bin; press check.',
-    ask: 'Which bin does each conclusion go in?',
-    answer: 'Airedale: true. At least forty: true. Eleven when he died: false (almost eleven). The Major missed: not certain. Everyone who got candy had been bitten: not certain.',
+  beat('not-certain', {
+    learn: 'So the third bin is called *not certain*: the words don’t decide it either way. “The Major missed” stays there.',
+    teach: 'The last bin: not certain.',
+    ask: 'Why is “The Major missed” not certain?',
+    answer: 'The story fits a miss and a hit alike. Its words do not decide, so the card is neither true nor false.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.7);
-    const w = (S.sorter = W.sorter(ctx.scene, forScreen(ctx, MUGGS_CARDS), BINS, {}));
-    const words = recap(ctx, 'What the story says', [
-      'Muggs, an Airedale, bit people.',
-      'The writer’s mother sent candy to each person he bit: forty or more names.',
-      'Old Major Moberly once fired at him.',
-      'Muggs lived to be almost eleven.',
-    ], w.inset().bottom || 0);
-    await ctx.play(LaggedStart(words.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.2 }));
-    await ctx.play(w.show());
-    const d = await ctx.ask(w, { default: Object.assign({}, MUGGS_KEY) });
-    const bad = Object.keys(MUGGS_KEY).find((k) => d[k] !== MUGGS_KEY[k]);
-    ctx.say(bad ? MUGGS_WHY[bad] + PICK_KEY : 'All five right. Two were plainly in the story, one was ruled out by “almost”, and two fit both ways.', 'Each card in its bin.');
-    await ctx.play(w.reveal(MUGGS_KEY));
+    const b = (S.bins = makeBins(ctx));
+    const words = recap(ctx, 'What the story says', MUGGS_WORDS, S.below);
+    const tags = [b.tag(TAG.forty, 0, 0), b.tag(TAG.eleven, 1, 0), b.tag(TAG.missed, 2, 0)];
+    await ctx.play(LaggedStart([...words.map((m) => FadeIn(m, { runTime: 0.4 })), ...b.boxes.map((m) => FadeIn(m, { runTime: 0.4 })), FadeIn(b.heads[0], { runTime: 0.4 }), FadeIn(b.heads[1], { runTime: 0.4 }), ...tags.map((t) => FadeIn(t, { runTime: 0.4 }))], { lagRatio: 0.08 }));
+    await ctx.play(Write(b.heads[2], { runTime: 0.8 }));
+    await ctx.play(Indicate(tags[2], { scale: 1.12, runTime: 0.8 }));
   });
 
-
   // ---------------------------------------------------------------- the candy card: the arrow turned around
-  beat('story-arrow', {
-    learn: 'Now the candy card. The story says: if Muggs bit you, you got candy. We draw that as an arrow, and read it “if bitten, then got candy.”',
-    teach: 'Story: if bitten, then got candy.',
-    ask: 'What does the arrow from “bitten” to “got candy” say?',
-    answer: 'Everyone Muggs bit got candy from the writer’s mother.',
+  beat('candy-card', {
+    learn: 'One more conclusion: “Everyone who got candy had been bitten.” The story does tell of candy and bites. So is the card true?',
+    teach: 'The candy card: true?',
+    ask: 'The card uses the story’s own facts. Does that make it true?',
+    answer: 'Not by itself. Sharing the story’s words is not the same as saying what the story says; the next steps compare the two.',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, ins = ctx.insets, nar = ctx.narrow;
     const size = nar ? 18 : 25, lab = nar ? 14 : 17;
     const free = { x0: ins.left + 10, x1: ctx.size.w - ins.right - 10, y0: ins.top + 6, y1: ctx.size.h - ins.bottom - 6 };
     const cx = (free.x0 + free.x1) / 2, fw = free.x1 - free.x0;
-    const text = MUGGS_CARDS[4].text;
-    const cw = Math.min(420, fw), ch = W.measure(text, { size: size * ui, width: cw - 24 }).h + 20;
+    const cw = Math.min(420, fw), ch = W.measure(CANDY_CARD, { size: size * ui, width: cw - 24 }).h + 20;
     const rowH = 34 * ui, labH = (lab + 8) * ui, gap = 18 * ui;
     const blockH = labH + rowH + gap + ch + gap + labH + rowH;
     let y = free.y0 + Math.max(0, (free.y1 - free.y0 - blockH) / 2);
@@ -432,52 +440,61 @@
     const cardY = y + ch / 2; y += ch + gap;
     const labY2 = y + labH / 2, row2 = y + labH + rowH / 2;
     const card = W.rectMob([cx - cw / 2, cardY - ch / 2, cw, ch], { z: 50, stroke: K.text });
-    const cardText = Text(text, { space: 'hud', at: [cx, cardY], size, width: cw - 24, z: 51 });
-    const ww = [W.measure('bitten', { size: size * ui }).w, W.measure('got candy', { size: size * ui }).w];
-    const alen = Math.min(70 * ui, fw - ww[0] - ww[1] - 40 * ui);
-    const total = ww[0] + ww[1] + alen + 28 * ui, x0 = cx - total / 2;
-    const xa = x0 + ww[0] + 14 * ui, xb = xa + alen;
-    const word = (s, x, w, yy) => Text(s, { space: 'hud', at: [x + w / 2, yy], size, color: K.text, z: 52 });
-    const arrow = (yy) => {
-      const h = 7 * ui;
-      return { shaft: new E.PathMob([[xa, yy], [xb, yy]], { space: 'hud', stroke: K.text, width: 2.5, z: 52 }), head: new E.PathMob([[xb - 2 * h, yy - h], [xb, yy], [xb - 2 * h, yy + h]], { space: 'hud', stroke: K.text, width: 2.5, z: 52 }) };
+    const cardText = Text(CANDY_CARD, { space: 'hud', at: [cx, cardY], size, width: cw - 24, z: 51 });
+    // the two arrows are one KaTeX line each, so the card's line can be made from the story's by moving its words
+    const B = tc(K.bitten, '\\text{bitten}'), G = tc(K.candy, '\\text{got candy}');
+    const row = (tex, yy) => new Label(tex, { space: 'hud', at: [cx, yy], size, z: 52 });
+    S.ar = {
+      size, cardText,
+      L1: Text('the story says', { space: 'hud', at: [cx, labY1], size: lab, color: K.muted, z: 52 }),
+      L2: Text('the card says', { space: 'hud', at: [cx, labY2], size: lab, color: K.muted, z: 52 }),
+      story: `${B} \\;\\rightarrow\\; ${G}`, card: `${G} \\;\\rightarrow\\; ${B}`, B, G, row, row1, row2,
     };
-    const L1 = Text('the story says', { space: 'hud', at: [cx, labY1], size: lab, color: K.muted, z: 52 });
-    const L2 = Text('the card says', { space: 'hud', at: [cx, labY2], size: lab, color: K.muted, z: 52 });
-    const r1 = { a: word('bitten', x0, ww[0], row1), b: word('got candy', xb + 14 * ui, ww[1], row1), arr: arrow(row1) };
-    const r2 = { a: word('bitten', x0, ww[0], row2), b: word('got candy', xb + 14 * ui, ww[1], row2), arr: arrow(row2) };
-    S.ar = { L2, r2, about: [(xa + xb) / 2, row2] };
     await wipe(ctx, 0.7);
     await ctx.play(LaggedStart([Create(card, { runTime: 0.7 }), Write(cardText, { runTime: 1 })], { lagRatio: 0.3 }));
-    await ctx.play(LaggedStart([Write(L1, { runTime: 0.6 }), Write(r1.a, { runTime: 0.5 }), Create(r1.arr.shaft, { runTime: 0.5 }), Create(r1.arr.head, { runTime: 0.3 }), Write(r1.b, { runTime: 0.6 })], { lagRatio: 0.35 }));
+  });
+
+  beat('story-arrow', {
+    learn: 'First, what the story says: if Muggs bit you, you were sent candy. We draw that as an arrow, read “if bitten, then got candy.”',
+    teach: 'Story: if bitten, then got candy.',
+    ask: 'What does the arrow from “bitten” to “got candy” say?',
+    answer: 'Everyone Muggs bit got candy from the writer’s mother.',
+  }, async (ctx) => {
+    // from here on "bitten" and "got candy" are colored in the captions like the words of the arrows
+    ctx.tint([['bitten', K.bitten, 'text'], ['got candy', K.candy, 'text']]);
+    ctx.say();
+    const a = S.ar;
+    a.r1 = a.row(a.story, a.row1);
+    await ctx.play(LaggedStart([Write(a.L1, { runTime: 0.6 }), Write(a.r1, { runTime: 1.4 })], { lagRatio: 0.4 }));
   });
 
   beat('confess', {
-    learn: 'Here is the card’s arrow: the story’s, turned around. If got candy, then bitten. Does the story say that? Watch the arrow swing.',
-    teach: 'The card’s arrow points the other way.',
+    learn: 'Now the card, drawn the same way. It keeps the story’s arrow but swaps its ends: if got candy, then bitten.',
+    teach: 'The card swaps the arrow’s ends.',
     ask: 'Does the story say “got candy, so bitten”?',
-    answer: 'No. The story says if bitten, then got candy. The card turns the arrow around, which is a different claim.',
+    answer: 'No. The story says if bitten, then got candy. The card swaps the two ends, which is a different claim.',
   }, async (ctx) => {
     ctx.say();
-    const { L2, r2, about } = S.ar;
-    await ctx.play(LaggedStart([Write(L2, { runTime: 0.6 }), Write(r2.a, { runTime: 0.5 }), Create(r2.arr.shaft, { runTime: 0.5 }), Create(r2.arr.head, { runTime: 0.3 }), Write(r2.b, { runTime: 0.6 })], { lagRatio: 0.35 }));
-    await ctx.wait(0.4);
-    // the card's arrow swings round: it now runs from "got candy" back to "bitten"
-    await ctx.play(AnimGroup([Rotate(r2.arr.shaft, 180, about, { runTime: 1.2 }), Rotate(r2.arr.head, 180, about, { runTime: 1.2 })]));
+    const a = S.ar;
+    await ctx.play(Write(a.L2, { runTime: 0.6 }));
+    // a copy of the story's line drops to the card's row, and its two words trade places on the way
+    const ghost = a.row(a.story, a.row1);
+    ctx.scene.add(ghost);
+    a.r2 = a.row(a.card, a.row2);
+    await ctx.play(TransformMatchingTex(ghost, a.r2, { runTime: 1.5, key: [['\\text{bitten}', '\\text{bitten}'], ['\\text{got candy}', '\\text{got candy}']] }));
+    await ctx.play(Indicate(a.r2, { scale: 1.08, runTime: 0.8 }));
   });
 
-
   beat('candy-fits', {
-    learn: 'The writer’s mother may have sent candy to friends Muggs never bit. The story fits both ways, so the card is *not certain*.',
+    learn: 'The writer’s mother may also have sent candy to friends Muggs never bit. The story fits both ways, so the card is *not certain*.',
     teach: 'Both ways fit: not certain.',
     ask: 'Why is the candy card not certain?',
     answer: 'The story fits a world where only bitten people got candy, and one where a friend got candy too. It does not decide, so the card is not certain.',
   }, async (ctx) => {
     ctx.say();
-    const { r2 } = S.ar;
-    await ctx.play(Indicate([r2.a, r2.b], { scale: 1.15, runTime: 0.9 }));
+    await ctx.play(Indicate(S.ar.r2, { scale: 1.12, runTime: 0.9 }));
+    await ctx.play(Indicate(S.ar.cardText, { scale: 1.05, runTime: 0.8 }));
   });
-
 
   // ---------------------------------------------------------------- the trolls
   beat('wizard', {
@@ -486,6 +503,7 @@
     ask: 'Who helps Bilbo out of the thornbush?',
     answer: 'A wizard, who steps out from behind a tree, helps Bilbo, a small traveler, out of a thornbush.',
   }, async (ctx) => {
+    ctx.tint([['bitten', null], ['got candy', null]]);
     ctx.say();
     const nar = ctx.narrow, o = FG.panelOrigin;
     S.tf = [0, 1, 2].map((k) => FG.frameMob(k, nar));
@@ -499,7 +517,7 @@
     learn: '*Trolls* are huge, rough giants. The wizard’s voice kept them arguing until daylight made an end of them: finished them off.',
     teach: 'Daylight made an end of the trolls.',
     ask: 'What ended the trolls, according to this passage?',
-    answer: 'Daylight: the light came and made an end of them. The wizard’s voice kept them arguing until then.',
+    answer: 'Daylight: once the light came, they were finished. The wizard’s voice kept them arguing until then.',
   }, async (ctx) => {
     ctx.say();
     const nar = ctx.narrow, b = S.t.b;
@@ -540,6 +558,7 @@
     t4: 'Bilbo told his side twice over, so “more than once” is true.',
     t1: 'The wizard’s voice kept them arguing, so that card is true.',
   };
+  const PICK_KEY = ' Yellow: your pick. Blue: the right bin.';
   beat('your-turn', {
     learn: 'Your turn: four cards about the trolls. Use only what the passage says. Drag each card onto a bin, then press the arrow at right (check).',
     teach: 'Drag each card onto a bin; press check.',
@@ -564,24 +583,23 @@
     else learn = 'All four right. The passage never says how daylight ended the trolls, so stone is a guess: not certain.';
     ctx.say(learn, 'The four cards, checked.');
     await ctx.play(w.reveal(TROLL_KEY));
+    // the words that settle the stone card
+    await ctx.play(Indicate(words[1], { scale: 1.05, runTime: 0.9 }));
   });
 
   // ---------------------------------------------------------------- back to the dinner, what to keep, what comes next
   beat('peg', {
-    learn: 'Back at dinner. The ? in the kitchen door is Peg: the words never say who Peg is. Feeling sure who Peg is treats *not certain* as true.',
+    learn: 'Back at dinner. Taken literally, the host’s words never say who Peg is. Guests who feel sure treat *not certain* as true.',
     teach: 'Back at the dinner table.',
-    ask: 'What mistake would a guest make by feeling sure who Peg is?',
-    answer: 'Treating a not-certain conclusion as if it were true.',
+    ask: 'How could the guests be in for a surprise, after being told what comes next?',
+    answer: 'The words never say who Peg is. A guest who feels sure about Peg treats a not-certain conclusion as true, and may be wrong.',
   }, async (ctx) => {
     ctx.say();
-    const speech = band(ctx, '“Spaghetti’s on the table, folks. Peg is serving the meatballs.”');
-    const b = makeBins(ctx);
+    const speech = band(ctx, SPEECH);
     const g = FG.dinner();
-    const tags = [b.tag(THOUGHT_TAGS.meatballs, 0, 0), b.tag(THOUGHT_TAGS.none, 1, 0), b.tag(THOUGHT_TAGS.person, 2, 0), b.tag(THOUGHT_TAGS.wife, 2, 1)];
     const q = Text('?', { at: [1.9, 4.99], size: ctx.narrow ? 13 : 24, color: K.text, z: 30 });
-    await wipe(ctx, 0.7, ctx.frame(FG.DINNER0, { insets: { top: speech.h + 10, bottom: b.inset }, pad: 14, runTime: 1.2 }));
-    await ctx.play(LaggedStart([Create(g.table, { runTime: 0.9 }), Create(g.bowl, { runTime: 0.9 }), Create(g.guestL, { runTime: 0.9 }), Create(g.guestR, { runTime: 0.9 }), Create(g.host, { runTime: 0.9 }), Create(g.door, { runTime: 0.9 }), Create(g.talk, { runTime: 0.5 }), FadeIn(speech.mob, { runTime: 0.6 })], { lagRatio: 0.15 }));
-    await ctx.play(LaggedStart([...b.boxes.map((m) => Create(m, { runTime: 0.7 })), ...b.heads.map((m) => Write(m, { runTime: 0.5 })), ...tags.map((t) => FadeIn(t, { runTime: 0.5 }))], { lagRatio: 0.12 }));
+    await wipe(ctx, 0.7, ctx.frame(FG.DINNER, { insets: { top: speech.h + 10 }, pad: 14, runTime: 1.2 }));
+    await ctx.play(LaggedStart([...drawDinner(g), Create(g.talk, { runTime: 0.5 }), FadeIn(speech.mob, { runTime: 0.6 }), Create(g.thoughtL, { runTime: 0.8 }), Create(g.thoughtR, { runTime: 0.8 }), FadeIn(g.query, { runTime: 0.5 })], { lagRatio: 0.12 }));
     await ctx.play(Write(q, { runTime: 0.6 }));
     await ctx.play(Indicate(q, { scale: 1.5, runTime: 0.8 }));
   });
@@ -621,36 +639,36 @@
   });
 
   beat('teaser', {
-    learn: 'Next: “if this, then that” sentences, like this sign. Teal is the “if” part, gold is the “then” part, and the arrow reads “then.”',
+    learn: 'Next: “if this, then that” sentences, like this ad’s headline. Teal is the “if” part, gold is the “then” part.',
     teach: 'Next: Conditional Statements.',
-    ask: 'What is the counter promising, and which part is the “if”?',
+    ask: 'What is the ad promising, and which part is the “if”?',
     answer: 'That on a day it runs out of cars, it will find you one from a competitor. The next lesson looks at what such a promise does and does not say.',
   }, async (ctx) => {
+    ctx.tint([['“if”', K.hyp, 'text'], ['“then”', K.concl, 'text']]);
     ctx.say();
     const ui = ctx.uiScale, ins = ctx.insets, nar = ctx.narrow;
     const size = nar ? 18 : 24, width = Math.min(520, ctx.size.w - ins.left - ins.right - 40);
     const t1 = 'If we’re out of cars,', t2 = 'we’ll get you one from our competition.';
     const h1 = W.measure(t1, { size: size * ui, width }).h, h2 = W.measure(t2, { size: size * ui, width }).h;
-    const pad = 14 * ui, gap = 26 * ui;
-    const bh = pad + h1 + gap + h2 + pad, bw = Math.min(width + 40 * ui, ctx.size.w - ins.left - ins.right);
-    const cx = ins.left + (ctx.size.w - ins.left - ins.right) / 2, y0 = ins.top + 8;
-    const sign = W.rectMob([cx - bw / 2, y0, bw, bh], { z: 50, stroke: K.text, width: 2 });
+    // the print ad: a page with its headline at the top and its small print below, drawn as gray lines
+    const pad = 16 * ui, gap = 26 * ui, lineGap = 12 * ui, nLines = 4;
+    const bw = Math.min(width + 40 * ui, ctx.size.w - ins.left - ins.right);
+    const bh = pad + h1 + gap + h2 + 18 * ui + nLines * lineGap + pad;
+    const cx = ins.left + (ctx.size.w - ins.left - ins.right) / 2;
+    const y0 = ins.top + Math.max(8, (ctx.size.h - ins.top - ins.bottom - bh) / 2);
+    const page = W.rectMob([cx - bw / 2, y0, bw, bh], { z: 50, stroke: K.text, width: 2 });
     const a = Text(t1, { space: 'hud', at: [cx, y0 + pad + h1 / 2], size, width, color: K.hyp, z: 51 });
     const bText = Text(t2, { space: 'hud', at: [cx, y0 + pad + h1 + gap + h2 / 2], size, width, color: K.concl, z: 51 });
     const ay = y0 + pad + h1 + gap / 2, h = 6 * ui;
     const shaft = new E.PathMob([[cx, ay - 8 * ui], [cx, ay + 8 * ui]], { space: 'hud', stroke: K.text, width: 2.5, z: 52 });
     const head = new E.PathMob([[cx - h, ay + 8 * ui - h * 1.4], [cx, ay + 8 * ui], [cx + h, ay + 8 * ui - h * 1.4]], { space: 'hud', stroke: K.text, width: 2.5, z: 52 });
-    // the counter, a car and a key rack below the sign
-    const counter = art(FG.ART.counter, { at: [0, 0.35], w: 7.0, h: 1.5 });
-    const clerk = art(FG.ART.bust, { at: [-1.3, 1.95], h: 2.3 });
-    const car = art(FG.ART.car, { at: [-4.3, 0.55], h: 1.6, w: 2.2 });
-    const rack = [FG.rect(1.6, 1.3, 3.6, 2.9, { stroke: K.text, width: 2, z: 5 }), ...[2.0, 2.6, 3.2].map((x) => FG.line([x, 2.7], [x, 2.15], { width: 1.8 })), ...[2.0, 2.6, 3.2].map((x) => FG.ring([x, 2.0], 0.14, { stroke: K.text, width: 1.8, z: 5 }))];
-    await wipe(ctx, 0.7, ctx.frame([-5.4, -0.5, 4.4, 3.1], { insets: { top: bh + 14 }, pad: 12, runTime: 1.2 }));
-    await ctx.play(LaggedStart([Create(sign, { runTime: 0.8 }), Write(a, { runTime: 1.1 }), Write(bText, { runTime: 1.6 })], { lagRatio: 0.45 }));
+    const yp = y0 + pad + h1 + gap + h2 + 18 * ui, lw = bw - 2 * pad;
+    const print = [0, 1, 2, 3].map((k) => new E.PathMob([[cx - lw / 2, yp + k * lineGap], [cx - lw / 2 + lw * [1, 0.94, 0.97, 0.55][k], yp + k * lineGap]], { space: 'hud', stroke: K.faint, width: 2, z: 51 }));
+    await wipe(ctx, 0.7);
+    await ctx.play(LaggedStart([Create(page, { runTime: 0.8 }), Write(a, { runTime: 1.1 }), Write(bText, { runTime: 1.6 }), LaggedStart(print.map((l) => Create(l, { runTime: 0.5 })), { lagRatio: 0.2 })], { lagRatio: 0.45 }));
     const thenLab = Text('then', { space: 'hud', at: [cx + 34 * ui, ay], size: nar ? 15 : 18, color: K.muted, z: 52 });
     await ctx.play(LaggedStart([Create(shaft, { runTime: 0.4 }), Create(head, { runTime: 0.3 }), Write(thenLab, { runTime: 0.5 }), Indicate(a, { scale: 1.08, runTime: 0.7 }), Indicate(bText, { scale: 1.08, runTime: 0.7 })], { lagRatio: 0.4 }));
-    await ctx.play(LaggedStart([Create(counter, { runTime: 1 }), Create(clerk, { runTime: 0.9 }), Create(rack, { runTime: 0.8 }), Create(car, { runTime: 1 })], { lagRatio: 0.3 }));
   });
 
-  root.LESSON = { title: 'Drawing Conclusions', beats };
+  root.LESSON = { title: 'Drawing Conclusions', beats, tint: [['almost eleven', K.eleven, 'text']] };
 })(window);

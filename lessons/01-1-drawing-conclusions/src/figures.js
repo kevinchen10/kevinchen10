@@ -1,11 +1,12 @@
 // Line art for "Drawing Conclusions": a tiny path language (so every drawing is a few short strings),
-// and the scenes built from it: the dinner table, Muggs the dog, the trolls and sacks, the rental counter.
+// and the scenes built from it: the dinner table, Muggs the dog, the trolls and sacks.
 // All drawings are new, stroke-only line art in world units (y up). Pictures are drawn into boxes of 100 x 100
 // "art units" (y down) and placed with art(d, { at, h, w }).
 (function (root) {
   const { PathMob, Text } = E;
   const K = { text: '#ffffff', muted: '#888888', faint: '#555555', guess: '#ffff00', truth: '#58c4dd', right: '#83c167', wrong: '#fc6255',
-    hyp: '#5cd0b3', concl: '#f0ac5f', num: '#f0ac5f' };
+    hyp: '#5cd0b3', concl: '#f0ac5f', // the ad's "if" and "then" parts (the next lesson's colors)
+    eleven: '#c08ce8', bitten: '#8c93f5', candy: '#ee8fc6' }; // "almost eleven"; the two words of the candy arrows
 
   // ---------------------------------------------------------------- the path language
   // M x y | L x y | C x1 y1 x2 y2 x y | Q x1 y1 x y | Z | O cx cy r (circle) | R x y w h (rectangle) | E cx cy rx ry (ellipse)
@@ -76,7 +77,6 @@
     awning: 'M4 40 L96 40 L96 60 C86 74 76 74 66 60 C56 74 46 74 36 60 C26 74 16 74 6 60 Z',
     signPost: 'M50 8 L50 100',
     sign: 'R 4 14 92 60',
-    flame: 'M50 2 C66 30 64 90 50 98 C36 90 34 30 50 2',
     bandage: 'R 20 36 60 28 M50 36 L50 64 M20 50 L80 50',
     thorn: 'M0 92 L10 56 L20 86 L30 46 L42 84 L52 50 L62 88 L72 44 L84 86 L94 58 L100 92 M10 56 L2 54 M30 46 L22 38 M52 50 L60 38 M72 44 L82 36',
     tree: 'M40 100 L42 52 M60 100 L58 52 M42 70 L28 58 M58 66 L72 54',
@@ -84,8 +84,6 @@
     // a speech balloon with a tail at its lower left and two short lines of talk
     balloon: 'E 50 40 46 32 M24 62 L10 84 L40 70 M30 34 L70 34 M30 48 L60 48',
     faceMad: 'O 50 50 22 M36 36 L46 44 M64 36 L54 44 O 44 52 1.8 O 56 52 1.8 M42 66 C47 60 53 60 58 66',
-    car: 'M4 72 L10 54 L34 54 L46 38 L74 38 L86 54 L96 58 L96 72 Z M10 54 L86 54 M46 38 L46 54 M28 72 O 28 74 9 O 72 74 9',
-    counter: 'R 0 30 100 8 M6 38 L6 100 M94 38 L94 100 M6 100 L94 100 M32 38 L32 100 M68 38 L68 100',
   };
 
   // a bumpy closed line (a thought cloud or a treetop), centered at c
@@ -132,24 +130,13 @@
   // a union of panel boxes (for the camera)
   const union = (boxes, pad = 0.2) => [Math.min(...boxes.map((b) => b[0])) - pad, Math.min(...boxes.map((b) => b[1])) - pad, Math.max(...boxes.map((b) => b[2])) + pad, Math.max(...boxes.map((b) => b[3])) + pad];
 
-  // a row of eleven birthday candles, the last one only half height ("almost eleven"), each with a gold flame
-  function candleRow([ox, oy], { x0, step, base, s = 1 }) {
-    const candles = [], flames = [];
-    for (let k = 0; k < 11; k++) {
-      const half = k === 10, x = ox + x0 + k * step, h = (half ? 0.3 : 0.6) * s;
-      candles.push(rect(x - 0.1 * s, oy + base, x + 0.1 * s, oy + base + h, { stroke: K.text, width: 1.6, z: 5 }));
-      flames.push(...art(ART.flame, { at: [x, oy + base + h + 0.2 * s], h: 0.38 * s, w: 0.24 * s, stroke: K.num, width: 1.6 }));
-    }
-    return { candles, flames };
-  }
-
   // Muggs, panel 0: the candy list.  Returns named groups; positions are panel-local, shifted by (ox, oy).
   function muggsList([ox, oy], sz) {
     const g = {};
     g.dog = art(ART.dog, { at: [ox + 1.5, oy + 1.5], h: 2.7 });
     g.boxes = [art(ART.box, { at: [ox + 3.5, oy + 0.75], h: 1.3 }), art(ART.box, { at: [ox + 3.5, oy + 1.8], h: 1.3 }), art(ART.box, { at: [ox + 3.5, oy + 2.85], h: 1.3 })].flat();
     g.list = art(ART.list, { at: [ox + 5.3, oy + 2.5], w: 2.6, h: 4.2 });
-    g.count = Text('0', { at: [ox + 2.3, oy + 4.5], size: sz * 1.9, color: K.num, z: 30 });
+    g.count = Text('0', { at: [ox + 2.3, oy + 4.5], size: sz * 1.9, color: K.text, z: 30 });
     return g;
   }
   // panel 1: Muggs and a food bowl with a question mark over it (someone may have meant harm)
@@ -172,14 +159,13 @@
     g.sign = [...art(ART.sign, { at: [ox + 5.35, oy + 3.25], w: 1.9, h: 0.95, stroke: K.muted, width: 1.6 }), Text('East Broad St.', { at: [ox + 5.35, oy + 3.25], size: sz * 0.64, color: K.muted, z: 30 })];
     return g;
   }
-  // panel 3: old Muggs bites the visitor, and the candles
+  // panel 3: old Muggs bites the visitor; "almost 11" in the corner
   function muggsEnd([ox, oy], sz) {
     const g = {};
     g.door = art(ART.door, { at: [ox + 1.0, oy + 1.75], w: 2.1, h: 3.5, stroke: K.muted, width: 1.6 });
     g.visitor = art(ART.visitor, { at: [ox + 2.7, oy + 1.75], h: 3.2 });
     g.dog = art(ART.dogOld, { at: [ox + 3.75, oy + 0.85], h: 1.7, flip: true });
-    Object.assign(g, candleRow([ox, oy], { x0: 0.55, step: 0.5, base: 3.85 }));
-    g.age = [Text('almost 11', { at: [ox + 4.6, oy + 2.95], size: sz * 1.25, color: K.num, z: 30 })];
+    g.age = [Text('almost 11', { at: [ox + 4.85, oy + 3.6], size: sz * 1.4, color: K.eleven, z: 30 })];
     return g;
   }
 
@@ -257,5 +243,5 @@
     return out;
   }
 
-  root.FIG = { K, ART, art, parse, cloud, ring, rect, line, dots, DINNER, DINNER0, PW, PH, GAP, panelOrigin, gridOrigin, gridBox, panelBox, frameMob, union, dinner, muggsList, muggsWhy, muggsShot, muggsEnd, trollsRescue, trollsLight, trollsSacks, candleRow, binLayout };
+  root.FIG = { K, ART, art, parse, cloud, ring, rect, line, dots, DINNER, DINNER0, PW, PH, GAP, panelOrigin, gridOrigin, gridBox, panelBox, frameMob, union, dinner, muggsList, muggsWhy, muggsShot, muggsEnd, trollsRescue, trollsLight, trollsSacks, binLayout };
 })(window);

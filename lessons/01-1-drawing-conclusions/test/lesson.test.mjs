@@ -20,14 +20,12 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'sort-muggs', 'story-arrow', 'confess', 'candy-fits', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
+const IDS = ['quote', 'dinner', 'conclusion', 'surprise', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'literally', 'which-sure', 'three-bins', 'false-bin', 'missed-open', 'two-ways', 'miss', 'two-pictures', 'both-fit', 'not-certain', 'candy-card', 'story-arrow', 'confess', 'candy-fits', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
-  'guest-thoughts': 'meatballs',
-  'sort-muggs': { c1: 'true', c2: 'true', c3: 'false', c4: 'unsure', c5: 'unsure' },
+  'which-sure': 'forty',
   'your-turn': { t1: 'true', t2: 'false', t3: 'unsure', t4: 'true' },
 };
-const ALL_TRUE = { c1: 'true', c2: 'true', c3: 'true', c4: 'true', c5: 'true' };
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -159,13 +157,8 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 test('every after-reveal caption of the guess beats fits, for each kind of wrong answer', async () => {
   const cases = [
-    ['guest-thoughts', 'person'],
-    ['sort-muggs', ALL_TRUE],
-    ['sort-muggs', { c1: 'false', c2: 'true', c3: 'false', c4: 'unsure', c5: 'unsure' }],
-    ['sort-muggs', { c1: 'true', c2: 'unsure', c3: 'false', c4: 'unsure', c5: 'unsure' }],
-    ['sort-muggs', { c1: 'true', c2: 'true', c3: 'true', c4: 'unsure', c5: 'unsure' }],
-    ['sort-muggs', { c1: 'true', c2: 'true', c3: 'false', c4: 'true', c5: 'unsure' }],
-    ['sort-muggs', { c1: 'true', c2: 'true', c3: 'false', c4: 'unsure', c5: 'true' }],
+    ['which-sure', 'missed'],
+    ['which-sure', 'eleven'],
     ['your-turn', { t1: 'true', t2: 'false', t3: 'true', t4: 'true' }],
     ['your-turn', { t1: 'true', t2: 'false', t3: 'false', t4: 'true' }],
     ['your-turn', { t1: 'true', t2: 'true', t3: 'unsure', t4: 'true' }],
@@ -183,27 +176,32 @@ test('every after-reveal caption of the guess beats fits, for each kind of wrong
   }
 });
 
-test('the dinner: three thoughts, the meatballs are the only guaranteed one, and the guess stays beside the truth', async () => {
+test('which is guaranteed: three conclusions from the Muggs story, only "at least forty" is, and the guess stays beside the truth', async () => {
+  for (const [pick, why] of [['eleven', /almost eleven, and that rules out eleven/], ['missed', /fired, never whether he hit/]]) {
+    const { ctx, page } = await open(LAPTOP, '?mode=learn');
+    await goTo(page, await idx(page, 'which-sure'));
+    await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
+    const opts = await page.$$eval('[data-opt]', (e) => e.map((x) => x.getAttribute('data-opt')));
+    assert.deepEqual(opts, ['missed', 'forty', 'eleven']);
+    await page.click(`[data-opt="${pick}"]`);
+    assert.equal(await nextLocked(page), false);
+    await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
+    await page.waitForTimeout(800);
+    const s = await strokes(page);
+    assert.ok(s.some((c) => c === '#ffff00' || c === 'rgb(255, 255, 0)'), 'the learner\'s pick is yellow');
+    assert.ok(s.some((c) => c === '#58c4dd' || c === 'rgb(88, 196, 221)'), 'the right box is framed blue');
+    assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'a wrong pick gets no green or red mark here');
+    assert.match(await text(page, '#caption'), why, `the feedback answers the pick "${pick}"`);
+    await ctx.close();
+  }
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'guest-thoughts'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
-  const opts = await page.$$eval('[data-opt]', (e) => e.map((x) => x.getAttribute('data-opt')));
-  assert.deepEqual(opts, ['meatballs', 'person', 'wife']);
-  await page.click('[data-opt="person"]');
-  assert.equal(await nextLocked(page), false);
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
-  await page.waitForTimeout(800);
-  const s = await strokes(page);
-  assert.ok(s.some((c) => c === '#ffff00' || c === 'rgb(255, 255, 0)'), 'the learner\'s pick is yellow');
-  assert.ok(s.some((c) => c === '#58c4dd' || c === 'rgb(88, 196, 221)'), 'the right box is framed blue');
-  assert.ok(!s.some((c) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(c)), 'a wrong pick gets no green or red mark here');
-  assert.match(await text(page, '#caption'), /Only the meatballs are guaranteed/);
-  assert.equal((await hudText(page)).filter((t) => t === '?').length >= 2, true, 'a gray ? by each unsettled thought');
+  await guess(page, 'which-sure', 'forty');
+  assert.match(await text(page, '#caption'), /^Yes: .*forty or more names/);
   await ctx.close();
 });
 
-test('the three bins: true and false are named first, the blank bin is named "not certain" last, and the peg beat shows the thoughts in their bins', async () => {
+test('the three bins: true and false are named first, the blank bin is named "not certain" last, and the peg beat shows only the dinner', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'three-bins'));
   await settle(page);
@@ -211,107 +209,75 @@ test('the three bins: true and false are named first, the blank bin is named "no
   let t = await hudText(page);
   assert.ok(t.includes('true') && t.includes('false'), 'three-bins names true and false');
   assert.ok(!t.includes('not certain'), 'the third bin is still blank on three-bins');
-  assert.ok(!t.includes('There are no meatballs tonight.'), 'the false thought comes on its own step');
+  for (const s of ['At least forty bitten.', 'Eleven when he died.', 'The Major missed.']) assert.ok(t.includes(s), `three-bins shows "${s}"`);
+  const at = async (s) => page.evaluate((x) => { const l = [...document.querySelectorAll('#labels .lbl')].find((e) => e.textContent.trim() === x); const b = l.getBoundingClientRect(); return [b.x + b.width / 2, b.y]; }, s);
+  const binX = async () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => ['true', 'false'].includes(e.textContent.trim())).map((e) => { const b = e.getBoundingClientRect(); return b.x + b.width / 2; }));
+  const [xTrue, xFalse] = await binX();
+  assert.ok(Math.abs((await at('At least forty bitten.'))[0] - xTrue) < 40, 'forty sits in the true bin');
+  assert.ok((await at('Eleven when he died.'))[0] > xFalse + 100, 'eleven still waits in the blank bin');
   await goTo(page, await idx(page, 'false-bin'));
   await settle(page);
   await page.waitForTimeout(600);
   t = await hudText(page);
-  assert.ok(t.includes('There are no meatballs tonight.') && !t.includes('not certain'), 'false-bin adds the false thought, the third bin still blank');
+  assert.ok(!t.includes('not certain'), 'false-bin: the third bin is still blank');
+  assert.ok(Math.abs((await at('Eleven when he died.'))[0] - xFalse) < 40, 'eleven moves into the false bin');
   await goTo(page, await idx(page, 'not-certain'));
   await settle(page);
   await page.waitForTimeout(600);
   t = await hudText(page);
-  for (const s of ['true', 'false', 'not certain', 'There will be meatballs.', 'Peg is a person.', 'Peg is the host’s wife.', 'There are no meatballs tonight.']) assert.ok(t.includes(s), `not-certain shows "${s}"`);
-  assert.equal(t.filter((x) => x === '?').length, 0, 'the thought-cloud ? marks fade out with the bins (the thoughts are tags now), and the options and their marks are gone');
+  for (const s of ['true', 'false', 'not certain', 'At least forty bitten.', 'Eleven when he died.', 'The Major missed.', 'What the story says']) assert.ok(t.includes(s), `not-certain shows "${s}"`);
   await goTo(page, await idx(page, 'peg'));
   await settle(page);
   await page.waitForTimeout(600);
   t = await hudText(page);
-  for (const s of ['true', 'false', 'not certain', 'There will be meatballs.', 'There are no meatballs tonight.', 'Peg is a person.', 'Peg is the host’s wife.']) assert.ok(t.includes(s), `peg shows "${s}"`);
-  assert.equal(t.filter((x) => x === '?').length, 1, 'the kitchen door keeps its ? (nobody says who Peg is)');
+  for (const s of ['true', 'false', 'not certain', 'At least forty bitten.', 'The Major missed.']) assert.ok(!t.includes(s), `peg no longer shows "${s}"`);
+  assert.equal(t.filter((x) => x === '?').length, 3, 'the kitchen door has its ? (nobody says who Peg is), and each thought cloud keeps one');
   await ctx.close();
 });
 
-test('Muggs: the counter climbs to 40+, the candles stop at almost 11, and the cards are the five we designed', async () => {
+test('Muggs: the counter climbs to 40+, "almost 11" is purple and no candles are drawn', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'candy'));
   await settle(page);
   await page.waitForTimeout(300);
-  assert.ok((await hudText(page)).includes('40+'), 'the gold counter reads 40+');
+  assert.ok((await hudText(page)).includes('40+'), 'the counter reads 40+');
   await goTo(page, await idx(page, 'muggs-more'));
   await settle(page);
   await page.waitForTimeout(300);
   const t = await hudText(page);
   assert.ok(t.includes('almost 11') && t.includes('Seneca Hotel') && t.includes('East Broad St.'));
-  // the numbers are the story's: gold
-  const gold = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /almost 11|40\+/.test(l.textContent)).map((l) => getComputedStyle(l).color));
-  assert.ok(gold.length >= 1 && gold.every((c) => c === 'rgb(240, 172, 95)'), `story numbers are gold: ${gold}`);
-  // eleven candles, ten whole and the last half height
-  const key = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'sort-muggs').guide.answer);
-  assert.match(key, /forty/); assert.match(key, /almost eleven/);
-  await goTo(page, await idx(page, 'sort-muggs'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
-  assert.equal(await page.$$eval('[data-bin]', (e) => e.map((x) => x.getAttribute('data-bin')).join(',')), 'true,false,unsure');
-  const first = await page.$eval('[data-card]', (e) => e.getAttribute('aria-label'));
-  assert.equal(first, 'card: Muggs was an Airedale.');
+  const purple = async () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /almost 11/.test(l.textContent)).map((l) => getComputedStyle(l).color));
+  assert.deepEqual(await purple(), ['rgb(192, 140, 232)'], '"almost 11" is purple, the color "almost eleven" has in the captions');
+  // the candles are gone: the only gold strokes left in the lesson are the ad's, never in the story pictures
+  assert.equal((await strokes(page)).filter((c) => /f0ac5f/i.test(c)).length, 0, 'no gold candle flames');
+  await goTo(page, await idx(page, 'two-pictures'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await purple(), ['rgb(192, 140, 232)'], 'the graze picture keeps "almost 11" in purple');
+  // the caption colors "almost eleven" like the label
+  const tint = await page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => [e.textContent, getComputedStyle(e).color]));
+  assert.deepEqual(tint, [['almost', 'rgb(192, 140, 232)'], ['eleven', 'rgb(192, 140, 232)']]);
   await ctx.close();
 });
 
-test('sorting Muggs: a real drag places the first card, Continue opens only after all five, and 5 of 5 right is shown', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'sort-muggs'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
-  const box = async (sel) => (await page.locator(sel).first().boundingBox());
-  const a = await box('[data-card="c1"]'), b = await box('[data-bin="true"]');
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
-  await page.mouse.up();
-  await page.waitForSelector('[data-tag="c1"]');
-  const order = ['true', 'false', 'unsure', 'unsure'];
-  for (let k = 0; k < 4; k++) {
-    assert.equal(await nextLocked(page), true, `locked after ${k + 1} cards`);
-    await page.click(`[data-bin="${order[k]}"]`);
-    await page.waitForTimeout(150);
-  }
-  assert.equal(await nextLocked(page), false);
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
-  await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('5 of 5 right'));
-  await ctx.close();
-});
-
-test('sorting Muggs with everything marked true: 2 of 5 right, the guesses stay yellow and the truth appears in blue', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guess(page, 'sort-muggs', ALL_TRUE);
-  await page.waitForTimeout(1500);
-  assert.ok((await hudText(page)).includes('2 of 5 right'), 'c1 and c2 are the only true ones');
-  const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
-  assert.ok(colors.filter((c) => c === 'rgb(255, 255, 0)').length === 5, 'five yellow guesses stay on screen');
-  assert.ok(colors.filter((c) => c === 'rgb(88, 196, 221)').length === 3, 'three blue truths: false for eleven, not certain twice');
-  const st = await strokes(page);
-  assert.equal(st.filter((c) => /fc6255|252, 98, 85/i.test(c)).length, 0, 'no red cross in the Muggs sort: red crosses appear only on the your-turn beat');
-  assert.match(await text(page, '#caption'), /“Almost eleven” is not eleven|Yellow: your pick/, 'the feedback answers the learner’s own mistake');
-  await ctx.close();
-});
-
-test('the confession: two arrows that point opposite ways', async () => {
+test('the confession: the story line and the card line hold the same two words, swapped', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
   await page.waitForTimeout(500);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl .katex-html')].map((e) => { const b = e.getBoundingClientRect(); return { y: b.y, t: e.textContent.replace(/\s+/g, ' ').trim() }; }).sort((a, b) => a.y - b.y).map((r) => r.t));
+  assert.deepEqual(rows, ['bitten→got candy', 'got candy→bitten'], 'the story line on top, the card line below');
   const t = await hudText(page);
-  assert.equal(t.filter((s) => s === 'bitten').length, 2);
-  assert.equal(t.filter((s) => s === 'got candy').length, 2);
   assert.ok(t.includes('Everyone who got candy had been bitten.'));
-  // each arrow is a shaft and a head; the head's tip is on the right for the story and on the left for the card
-  const arrows = await page.evaluate(() => [...document.querySelectorAll('#stage path')].map((p) => { const b = p.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, d: p.getAttribute('d') }; }).filter((q) => q.w > 40 && q.h < 2).sort((a, b) => a.y - b.y));
-  assert.equal(arrows.length, 2, 'two arrow shafts');
-  const heads = await page.evaluate(() => [...document.querySelectorAll('#stage path')].map((p) => { const b = p.getBoundingClientRect(); const d = p.getAttribute('d') || ''; const pts = (d.match(/-?\d+\.?\d*/g) || []).map(Number); return { y: b.y, w: b.width, h: b.height, tipX: pts[2], x0: pts[0], x1: pts[4] }; }).filter((q) => q.h > 8 && q.h < 30 && q.w < 30).sort((a, b) => a.y - b.y));
-  assert.equal(heads.length, 2, 'two arrow heads');
-  assert.ok(heads[0].tipX > heads[0].x0, 'the story arrow points right');
-  assert.ok(heads[1].tipX < heads[1].x0, 'the card arrow points left');
+  assert.ok(t.includes('the story says') && t.includes('the card says'));
+  // the words keep their colors as they swap, and the caption colors them the same way
+  const cap = await page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => [e.textContent, getComputedStyle(e).color]));
+  assert.deepEqual(cap, [['got', 'rgb(238, 143, 198)'], ['candy', 'rgb(238, 143, 198)'], ['bitten', 'rgb(140, 147, 245)']]);
+  // a mode switch (instant replay) rebuilds the same two lines
+  await page.keyboard.press('t');
+  await page.waitForTimeout(1500);
+  const again = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl .katex-html')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).sort());
+  assert.deepEqual(again, ['bitten→got candy', 'got candy→bitten']);
   await ctx.close();
 });
 
@@ -352,7 +318,7 @@ test('your turn: all four right gets the stone note too, and the other wrong ans
 
 test('locked guess beats ignore a tap on the next zone (teaching mode keeps the direction)', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=teach');
-  await goTo(page, await idx(page, 'sort-muggs'));
+  await goTo(page, await idx(page, 'your-turn'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
@@ -367,7 +333,7 @@ test('the trolls caption gives the fact behind "Bilbo told his part more than on
   const src = readFileSync(join(here, 'src', 'lesson.js'), 'utf8');
   const tags = Object.fromEntries([...src.matchAll(/id: '([ct]\d)', text: '[^']*'[^}]*?tagN: '([^']*)'/g)].map((m) => [m[1], m[2]]));
   assert.equal(tags.t2, 'deaf', 'the dwarves could hear: the false card is "deaf", never "heard"');
-  assert.equal(Object.keys(tags).length, 9, 'all nine cards have a phone tag');
+  assert.equal(Object.keys(tags).length, 4, 'all four cards have a phone tag');
   for (const [id, t] of Object.entries(tags)) assert.ok(t.length <= 4, `${id} phone tag "${t}" is at most 4 characters (the check mark must not touch it)`);
 });
 
@@ -385,7 +351,7 @@ test('on a phone each story beat ends with every picture its caption names fully
   await ctx.close();
 });
 
-test('the teaser: the rental sign is teal then gold, and the next lesson is named in teaching mode only', async () => {
+test('the teaser: the ad headline is teal then gold, with nothing drawn around the ad, and the next lesson is named in teaching mode only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=teach');
   await goTo(page, await idx(page, 'teaser'));
   await settle(page);
@@ -394,6 +360,8 @@ test('the teaser: the rental sign is teal then gold, and the next lesson is name
   const cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
   assert.deepEqual(cols.find((c) => /out of cars/.test(c[0])), ['If we’re out of cars,', 'rgb(92, 208, 179)']);
   assert.deepEqual(cols.find((c) => /competition/.test(c[0])), ['we’ll get you one from our competition.', 'rgb(240, 172, 95)']);
+  // only the ad: its page, four gray lines of small print and the arrow (no counter, clerk, key rack or car)
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((p) => parseFloat(p.getAttribute('opacity') ?? '1') > 0.1).length), 7);
   const learn = await open(LAPTOP, '?mode=learn');
   await goTo(learn.page, await idx(learn.page, 'teaser'));
   await settle(learn.page);
@@ -441,21 +409,25 @@ test('first-timer order: each new word is defined on screen before a step asks t
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '' })));
   const at = (id) => beats.findIndex((b) => b.id === id);
   const defined = (word) => beats.findIndex((b) => b.learn.includes(`*${word}*`));
-  for (const [word, before] of [['conclusion', 'guest-thoughts'], ['guaranteed', 'three-bins'], ['literally', 'sort-muggs'], ['not certain', 'sort-muggs'], ['Airedale', 'sort-muggs'], ['two-picture test', 'sort-muggs'], ['passage', 'your-turn'], ['Trolls', 'your-turn'], ['Dwarves', 'your-turn']]) {
+  for (const [word, before] of [['conclusion', 'which-sure'], ['guaranteed', 'three-bins'], ['literally', 'which-sure'], ['Airedale', 'which-sure'], ['not certain', 'candy-fits'], ['two-picture test', 'not-certain'], ['passage', 'your-turn'], ['Trolls', 'your-turn'], ['Dwarves', 'your-turn']]) {
     const k = defined(word);
     assert.ok(k > 0 && k < at(before), `"${word}" is defined (step ${k}) before ${before} (step ${at(before)})`);
   }
   // the arrow is explained on its own step before the card's arrow swings round
   assert.ok(at('story-arrow') === at('confess') - 1);
   assert.match(beats[at('story-arrow')].learn, /if bitten, then got candy/);
-  // the two-picture test comes before the Muggs sort; the candy card's arrow is explained only after the learner has sorted it
-  assert.ok(at('both-fit') < at('sort-muggs'), 'both-fit comes before sort-muggs');
-  for (const id of ['story-arrow', 'confess', 'candy-fits']) assert.ok(at(id) > at('sort-muggs'), `${id} comes after sort-muggs`);
+  // the two-picture test is discovered, not announced: the problem, then the question, then the pictures, then its name
+  assert.ok(at('false-bin') < at('missed-open') && at('missed-open') < at('two-ways') && at('two-ways') < at('miss') && at('both-fit') < at('not-certain'));
+  assert.match(beats[at('two-ways')].learn, /\?/, 'the idea is posed as a question');
+  // the candy card is shown (and looks true) before its arrow is drawn; the arrows come after the bins are named
+  assert.ok(at('not-certain') < at('candy-card') && at('candy-card') === at('story-arrow') - 1);
+  // exactly one practice beat
+  assert.equal(beats.filter((b) => /your turn/i.test(b.learn)).length, 1, 'one your-turn');
   await ctx.close();
 });
 
-test('both sorts keep the passage words on screen, and the story pictures are gone', async () => {
-  for (const [id, words] of [['sort-muggs', ['What the story says', 'forty or more names', 'almost eleven']], ['your-turn', ['What the passage says', 'made an end of them', 'tell his side twice']]]) {
+test('the guess and the sort keep the passage words on screen, and the story pictures are gone', async () => {
+  for (const [id, words] of [['which-sure', ['What the story says', 'forty or more names', 'almost eleven']], ['your-turn', ['What the passage says', 'made an end of them', 'tell his side twice']]]) {
     for (const [vp, mode] of [[LAPTOP, 'learn'], [PHONE, 'learn'], [LAPTOP, 'teach'], [PHONE, 'teach']]) {
       const { ctx, page } = await open(vp, `?mode=${mode}`);
       await goTo(page, await idx(page, id));
@@ -466,7 +438,7 @@ test('both sorts keep the passage words on screen, and the story pictures are go
       // the recap never runs into the dealt card or the bins
       const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() && getComputedStyle(l).opacity > 0.5).map((l) => { const b = l.getBoundingClientRect(); return { t: l.textContent.trim().slice(0, 20), y: b.y, b: b.bottom, x: b.x, r: b.right }; }));
       const rec = boxes.filter((b) => /^(What the|Muggs, an|Muggs lived|The writer|Old Major|The wizard|The dwarves|Once untied)/.test(b.t));
-      const card = await page.$eval('[data-card]', (e) => { const b = e.getBoundingClientRect(); return b.y; });
+      const card = await page.$$eval('[data-card], [data-opt]', (els) => Math.min(...els.map((e) => e.getBoundingClientRect().y)));
       for (const r of rec) assert.ok(r.b <= card + 1 && r.y >= 0 && r.x >= 0 && r.r <= vp.width, `${id} at ${vp.width} ${mode}: recap line outside its room ${JSON.stringify(r)} card at ${card}`);
       await ctx.close();
     }
