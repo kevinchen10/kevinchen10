@@ -578,7 +578,8 @@
     W.draggable(overlay.el, { move: (e) => { if (!w.locked) put(worldAt(e), true); } });
     let grab = [0, 0];
     W.draggable(hit.el, {
-      start: (e) => { const q = worldAt(e), s = at(); grab = [s[0] - q[0], s[1] - q[1]]; },
+      // a grab area that has not caught up with a new spot yet acts like a tap on the overlay
+      start: (e) => { const q = worldAt(e), s = at(); grab = Math.hypot(q[0] - s[0], q[1] - s[1]) * scene.cam.s > Math.max(22, st.r + 14) ? [0, 0] : [s[0] - q[0], s[1] - q[1]]; },
       move: (e) => { if (w.locked) return; const q = worldAt(e); put([q[0] + grab[0], q[1] + grab[1]], true); },
     });
     overlay.el.addEventListener('focus', () => { focused = true; showRing(); });
@@ -621,10 +622,10 @@
       const tdot = new Dot(T(), { r: Math.max(4, st.r - 3), style: { fill: TRUTH, stroke: 'none' }, z: st.z + 3 });
       tdot.addUpdater(() => { tdot.p = T(); });
       const made = [tdot];
-      // the name heads along nameDeg, unless the pick is close by: then it heads away from the pick
+      // the name heads along nameDeg, unless the pick is close by or lies that way: then it heads away from the pick
       const d0 = (ro.nameDeg ?? 45) * RAD, given = [Math.cos(d0), Math.sin(d0)];
       const apart = () => { if (!pick) return null; const t = T(), v = [t[0] - pick[0], t[1] - pick[1]], L = Math.hypot(v[0], v[1]); return L * scene.cam.s > 3 ? { v: [v[0] / L, v[1] / L], px: L * scene.cam.s } : null; };
-      const nameDir = () => { const a = apart(); return a && a.px < 40 * k ? a.v : given; };
+      const nameDir = () => { const a = apart(); if (a && (a.px < 40 * k || -a.v[0] * given[0] - a.v[1] * given[1] > Math.cos(40 * RAD))) return a.v; return given; };
       const markDir = () => { const a = apart(); if (a) return [-a.v[0], -a.v[1]]; return ro.name ? [-given[0], -given[1]] : [Math.SQRT1_2, Math.SQRT1_2]; };
       const first = [Create(tdot, { runTime: 0.5 * rt })];
       if (ro.name) {

@@ -575,6 +575,8 @@ stacked; a line too wide for the box is set smaller. `add(id, tex, { num: '(1)',
 `TransformMatchingTex` from the line's current tex to `tex` in place (matching glyphs glide, glyphs of `extra` lines fly in as copies;
 `finish()` leaves the new tex), `tex(id)`, `line(id)` (the Label), `label(id)` (the number Label), `rowBox(id)` → DOMRect, `inset()`, `mobs`.
 Lines go through the tint list too (a pattern must be a whole token: tint `A` reaches `A G` but not `AG`).
+card and eqs both default to right (wide) or bottom (narrow) and do not avoid each other: when both are on stage, give one of them
+another place (for example eqs `place: ctx.narrow ? 'top' : 'left'`) and pass both insets to `ctx.frame`.
 
 `CH8.list(scene, items, { size 17 (narrow 15), width 520 (narrow: stage width − 32), top 0.12 (of the stage height), numbered false })`:
 the takeaway list, white bullets (or 1., 2., …), each item HTML with `$…$` and tints; the font shrinks 0.5 px at a time until the

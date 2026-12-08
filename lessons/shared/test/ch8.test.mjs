@@ -278,6 +278,7 @@ for (const vp of VPS) {
     // clamped to the bounds
     await h.ev(() => __t.g.setDraft([40, -9]));
     assert.deepEqual(await h.ev(() => __t.g.draft), [10.5, 0]);
+    await frames(h);
     await h.tapWorld([3.7, 3.5]);
     // judge (pure)
     assert.equal(await h.ev(() => __t.g.judge([3.8, 3.4])), 'right');
