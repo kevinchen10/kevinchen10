@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 35;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -174,7 +174,7 @@ test('the growing triangle: Continue opens only after k = 2 or 3, another k and 
   await dragWorld(page, [3, 0], [4, 0]);
   t = (await lbl(page)).join('|');
   assert.match(t, /k=2(\||$)/); assert.match(t, /=4(\||$)/);
-  assert.match(await bodyText(page), /● k = 2 or 3\s+○ another k\s+○ reshape/);
+  assert.match(await bodyText(page), /● k = 2 or 3\s+○ one more k\s+○ reshape/);
   assert.equal(await nextLocked(page), true);
   await dragWorld(page, [0.6, 1.2], [1.4, 1.0]);
   assert.equal(await nextLocked(page), true);
@@ -183,6 +183,7 @@ test('the growing triangle: Continue opens only after k = 2 or 3, another k and 
   assert.match(t, /k=3(\||$)/); assert.match(t, /=9(\||$)/);
   assert.equal(await nextLocked(page), false);
   assert.match(await captionOf(page), /^Every time, the perimeters' ratio was/);
+  assert.match(await captionOf(page), /4 gray copies of △DEF fill △ABC/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -204,7 +205,8 @@ test('the proofs: ρ△ABC = r · ρ△DEF, CG/FH = AB/DE, and the areas\' ratio
 
 test('the trapezoid: perimeter 115; your turn 675, and 270 (the area scaled like a length) gets its own explanation and a red cross', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'a270');
-  assert.match(await captionOf(a.page), /^270 = 2\.5 · 108 grows the area like a length\. Areas take the square of the ratio: 2\.5² · 108 = 675\./);
+  assert.match(await captionOf(a.page), /^270 = 2\.5 · 108 grows the area like a length\. Areas take the square of the ratio: .*· 108 = 675\./);
+  assert.ok(await a.page.evaluate(() => [...document.querySelectorAll('#caption .tint')].some((e) => e.textContent === '2.5')), '2.5 is tinted in the words');
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'a115');
@@ -216,7 +218,7 @@ test('the trapezoid: perimeter 115; your turn 675, and 270 (the area scaled like
   await hasL(page, 'α=675');
   await at(page, 'trap-perim'); await hasL(page, 'ρ=115');
   await at(page, 'your-turn-why'); await hasL(page, 'α=270');
-  assert.match(await captionOf(page), /2\.5 · 108 = 270/);
+  assert.match(await captionOf(page), /½ · h\(a \+ b\) is 2\.5 · 108 = 270/);
   await at(page, 'your-turn-up'); await hasL(page, 'α=675');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -230,7 +232,7 @@ test('going back from areas: LING\'s sides are √2 times HURD\'s; shapes on a 3
   assert.match(await captionOf(b.page), /^√2 times, about 1\.41/);
   await b.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'pythagoras-guess', 'sq');
-  assert.match(await captionOf(page), /^Not only squares/);
+  assert.match(await captionOf(page), /^Not only squares\. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 \(Area Ratio Theorem\)/);
   for (const s of ['3.9', '6.9', '10.8']) await hasL(page, s);
   await at(page, 'pythagoras-why');
   const t = (await lbl(page)).join('|');
@@ -244,7 +246,7 @@ test('first-timer order: one confession, the theorem names, US spelling', async 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   assert.deepEqual(ids, ['quote', 'diamonds', 'run', 'ratio-sides', 'squares-similar', 'area-guess', 'simplest', 'scale-setup', 'scale-explore',
     'perimeter-theorem', 'perim-setup', 'perim-times', 'perim-add', 'perim-factor', 'perim-sub', 'area-theorem', 'area-need', 'area-idea', 'area-divide',
-    'area-swap', 'area-sq', 'confess', 'trap', 'trap-perim', 'your-turn', 'your-turn-why', 'your-turn-up', 'double-area', 'pythagoras-guess',
+    'area-cancel', 'area-swap', 'area-sq', 'confess', 'trap', 'trap-perim', 'your-turn', 'your-turn-why', 'your-turn-up', 'double-area', 'pythagoras-guess',
     'pythagoras-why', 'resolve', 'resolve-square', 'takeaway', 'teaser']);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);

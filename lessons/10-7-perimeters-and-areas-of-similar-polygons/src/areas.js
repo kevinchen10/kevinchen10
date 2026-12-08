@@ -121,6 +121,8 @@
     PA.HURD = { H: [-4, -1 + h], U: [-4 + w, -1 + h], R: [-4 + w, -1], D: [-4, -1] };
     PA.LING = { L: [0, 0], I: [2, 0], N: [2, -1], G: [0, -1] };
     PA.RECT_BOX = [-4.5, -1.5, 2.5, 0.5];
+    // on a phone the two stack: HURD moves up and to the right, above LING's left half
+    PA.RECT_NARROW = { HURD: Object.fromEntries(Object.entries(PA.HURD).map(([k, p]) => [k, add(p, [2.3, 1.6])])), box: [-2, -1.6, 2.6, 1.4] };
   }
 
   // ---------------------------------------------------------------- the 3-4-5 right triangle and the similar shapes on its sides

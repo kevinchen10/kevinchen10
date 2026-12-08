@@ -10,14 +10,14 @@ const GROW = [[0, 0], [6, 1.2]];
 const PROOF = [[-2.4, -1.5], [2.4, 3.6]];
 const PENT = [[0.6, 0], [3, 2.6]];
 const TRAP = [[-1.5, -2], [7.6, 2.5]];
-const RECT = [[-4, -1], [2, 0]];
+const RECT = [[0, -1], [2, 0]];                    // LING: HURD moves above it on a phone
 const TRI = [[-2.6, -3.4], [4.6, 4.9]];
 const TEASE = [[0, 0], [4, 3]];
 const WORLD = {
   diamonds: DIAMONDS, run: DIAMONDS, 'ratio-sides': DIAMONDS, 'squares-similar': DIAMONDS, 'area-guess': DIAMONDS,
   simplest: SQUARES, 'scale-setup': GROW, 'scale-explore': GROW, 'perimeter-theorem': GROW,
   'perim-setup': PROOF, 'perim-times': PROOF, 'perim-add': PROOF, 'perim-factor': PROOF, 'perim-sub': PROOF, 'area-theorem': PROOF,
-  'area-need': PROOF, 'area-idea': PROOF, 'area-divide': PROOF, 'area-swap': PROOF, 'area-sq': PROOF,
+  'area-need': PROOF, 'area-idea': PROOF, 'area-divide': PROOF, 'area-cancel': PROOF, 'area-swap': PROOF, 'area-sq': PROOF,
   confess: PENT, trap: TRAP, 'trap-perim': TRAP, 'your-turn': TRAP, 'your-turn-why': TRAP, 'your-turn-up': TRAP,
   'double-area': RECT, 'pythagoras-guess': TRI, 'pythagoras-why': TRI, resolve: DIAMONDS, 'resolve-square': DIAMONDS,
   takeaway: null, teaser: TEASE,
@@ -36,7 +36,7 @@ export default {
           if (k < steps.length - 1 && !(await h.locked())) h.problem('scale-explore: Continue opened before all three tasks');
         }
         const t = await h.screenText();
-        if (!/● k = 2 or 3\s+● another k\s+● reshape/.test(t)) h.problem('scale-explore: the checklist should be full');
+        if (!/● k = 2 or 3\s+● one more k\s+● reshape/.test(t)) h.problem('scale-explore: the checklist should be full');
       },
     },
     'area-idea': pick('same', 'eq'),

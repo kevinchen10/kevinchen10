@@ -37,9 +37,11 @@
   const RHO = vio('\\rho'), ALPHA = teal('\\alpha');
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
   // (at most three tinted symbols in any caption)
-  const PATTERNS = ['90', '60', '360', '240', '8,100', '3,600', '\\rho', '\\alpha', 'r', 'k', '46', '115', '108', '270', '675', '2.5', 'LING', 'HURD'];
+  const PATTERNS = ['90', '60', '360', '240', '8,100', '3,600', '\\rho', '\\alpha', 'r', 'k', '46', '115', '108', '270', '675', '2.5', '1.5', '√2', 'LING', 'HURD'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TV = (p) => [p, K.vio], TT = (p) => [p, K.teal], TL = (p) => [p, K.lav, 'tex'];
+  // the side ratios written as numbers (2.5, 1.5, √2) are lavender in words and formulas alike, as on screen
+  const TN = (p) => [p, K.lav];
   const TRHO = [`\\rho`, K.vio, 'tex'], TALPHA = [`\\alpha`, K.teal, 'tex'];
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
@@ -78,7 +80,7 @@
   const inside = (ctx, dm, tex, color, row = 1) => FIG.wlab(tex, dm.c, { size: ctx.narrow ? 14 : 17, color, dy: (row * 22 - 14) * ctx.uiScale });
 
   beat('diamonds', {
-    learn: 'Baseball dates from the 1830s; softball came about 50 years later. Each is played on a square "diamond," with sides of 90 and 60 feet.',
+    learn: 'Baseball began in the 1830s; softball about 50 years later. Both use a square "diamond": 90-foot sides in baseball, 60 in softball.',
     teach: 'Watch the two diamonds draw on.',
     ask: 'What shapes are baseball and softball played on, and how long are their sides?',
     answer: 'Both are played on a square called a diamond: a baseball diamond has sides of 90 feet, a softball diamond sides of 60 feet. Baseball has been played since the 1830s; softball came about 50 years later.',
@@ -149,7 +151,9 @@
     paint(ctx, [TG('90'), TP('60')]);
     ctx.say();
     const d = S.dia;
-    await ctx.play(fadeOf([S.trails, S.lRun], 0.5));
+    // the gray bases and home plates sit on the corners: they step aside while the right-angle marks are shown
+    S.baseMarks = [d.ball.bases, d.ball.home, d.soft.bases, d.soft.home].flat();
+    await ctx.play(fadeOf([S.trails, S.lRun, S.baseMarks], 0.5));
     const sq = (dm, color) => dm.corners.map((v, i) => AN.arc(ctx.scene, v, dm.corners[(i + 3) % 4], dm.corners[(i + 1) % 4], { color, rpx: ctx.narrow ? 11 : 14, width: 1.8, label: '', z: 9 }));
     S.rightMarks = [...sq(d.ball, K.text), ...sq(d.soft, K.text)];
     await ctx.play(LaggedStart(S.rightMarks.map((m) => m.show()), { lagRatio: 0.12 }));
@@ -158,17 +162,17 @@
 
   const AREA_OPTS = [{ id: 'a15', text: '1.5 times' }, { id: 'a225', text: '2.25 times' }, { id: 'a3', text: '3 times' }];
   beat('area-guess', {
-    learn: 'Their sides have ratio $\\tfrac{90}{60} = 1.5$. The baseball diamond\'s area is how many times the softball diamond\'s area? Guess now.',
-    teach: 'Tap one of the three boxes below.',
+    learn: 'Their sides have ratio $\\tfrac{90}{60} = 1.5$. The baseball diamond\'s area is how many times the softball diamond\'s? Tap 1.5, 2.25 or 3 times below.',
+    teach: 'Tap 1.5, 2.25 or 3 times below.',
     ask: 'The sides have ratio 90/60 = 1.5. How many times the softball diamond\'s area is the baseball diamond\'s area?',
     answer: 'Held until the end: 2.25 times. The areas are 8,100 and 3,600 square feet, and 8,100/3,600 = (90/60)² = 1.5² = 2.25.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('90'), TP('60')]);
+    paint(ctx, [TG('90'), TP('60'), TL('1.5')]);
     ctx.say();
     const d = S.dia, eq = S.eqs;
-    await ctx.play(AnimGroup([...S.rightMarks.map((m) => m.hide()), d.ball.showFill(), d.soft.showFill()]));
-    await ctx.play(eq.add(`\\dfrac{${gold('90')}}{${pink('60')}} = 1.5`, { id: 'r15' }).anim);
+    await ctx.play(AnimGroup([...S.rightMarks.map((m) => m.hide()), ...S.baseMarks.map((m) => FadeIn(m, { runTime: 0.4 })), d.ball.showFill(), d.soft.showFill()]));
+    await ctx.play(eq.add(`\\dfrac{${gold('90')}}{${pink('60')}} = ${lav('1.5')}`, { id: 'r15' }).anim);
     const w = (S.opts = options(ctx, AREA_OPTS));
     await ctx.play(cam(ctx, d.box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
@@ -250,13 +254,13 @@
   ];
 
   beat('scale-setup', {
-    learn: 'Now triangles. Pink △DEF grows from its corner D into gold △ABC, each side $k$ times as long as its match. Here $k = 1.5$.',
+    learn: 'Now triangles. Pink △DEF grows from D into gold △ABC: same angles, each side $k$ times as long, so △ABC ∼ △DEF. Here $k = 1.5$.',
     teach: 'Watch △DEF grow into △ABC.',
     ask: 'How is △ABC made from △DEF, and what is k?',
     answer: '△ABC is △DEF grown from the corner D (which is also A): every side of △ABC is k times as long as the matching side of △DEF. Here k = 1.5, so the two triangles are similar with sides in the ratio k.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TL('k')]);
+    paint(ctx, [TL('k'), TL('1.5')]);
     await wipe(ctx);
     ctx.say();
     S.F = X.F0.slice(); S.k = 1;
@@ -273,15 +277,15 @@
   });
 
   const dot = (on) => (on ? '●' : '○');
-  const steps = (s) => `${dot(s.whole)} k = 2 or 3     ${dot(s.another)} another k     ${dot(s.reshape)} reshape`;
+  const steps = (s) => `${dot(s.whole)} k = 2 or 3     ${dot(s.another)} one more k     ${dot(s.reshape)} reshape`;
   const exploreState = () => {
     const seen = S.seen || [];
     return { whole: seen.some((k) => Math.abs(k - 2) < 1e-6 || Math.abs(k - 3) < 1e-6), another: seen.length >= 2, reshape: !!S.reshaped };
   };
   const exploreDone = () => { const s = exploreState(); return s.whole && s.another && s.reshape; };
-  const DONE_SAY = 'Every time, the perimeters\' ratio was $k$, and the areas\' ratio was $k^2$, $k$ times $k$. At $k$ = 2 or 3, count the gray copies of △DEF.';
+  const DONE_SAY = 'Every time, the perimeters\' ratio was $k$ and the areas\' ratio $k^2$. At $k = 2$, 4 gray copies of △DEF fill △ABC: 2 · 2. At $k = 3$, 9: 3 · 3.';
   beat('scale-explore', {
-    learn: 'Drag the white dot at B to change $k$, and the one at F to reshape. The readout compares perimeters, $\\rho$, and areas, $\\alpha$, with $k$.',
+    learn: 'Drag the white dot at B to $k$ = 2 or 3, then to one more $k$, and drag the dot at F to reshape. Watch the $\\rho$ and $\\alpha$ ratios in the readout.',
     teach: 'Drag the white dots at B and F.',
     ask: 'As k and the shape change, how do the perimeters\' ratio and the areas\' ratio compare with k?',
     answer: 'The perimeters\' ratio always equals k, and the areas\' ratio always equals k², whatever the shape. At k = 2, four copies of △DEF tile △ABC; at k = 3, nine.',
@@ -381,16 +385,16 @@
     ...['A', 'B', 'C', 'D', 'E', 'F'].map((k) => Write(f.names[k], { runTime: 0.4 }))]);
 
   beat('perim-setup', {
-    learn: 'Why? Take similar triangles △ABC ∼ △DEF. Matching sides are proportional, so all three side ratios are one number. Call it $r$.',
+    learn: 'Why? Similar triangles △ABC ∼ △DEF have proportional sides: all three side ratios are one number. Call it $r$, as $k$ was in the drag.',
     teach: 'Read the three ratios equal to r.',
     ask: 'In similar triangles △ABC ∼ △DEF, what is r?',
     answer: 'The common value of the three side ratios: AB/DE = BC/EF = CA/FD = r. Similar polygons have proportional corresponding sides, so the three ratios are one number (here 1.6).',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TL('r')]);
+    paint(ctx, [TL('r'), TL('k')]);
     await wipe(ctx);
     ctx.say();
-    const eq = (S.eqs = eqsOf(ctx));
+    const eq = (S.eqs = eqsOf(ctx, { width: 420 }));
     camNow(ctx, proofBox(ctx), eq.inset());
     const f = (S.pf = makeProof(ctx));
     await ctx.play(showTris(f));
@@ -436,14 +440,19 @@
     await ctx.play(eq.add(`${RHO}\\triangle ABC = AB + BC + CA`, { id: 'P' }).anim);
     await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
     await ctx.play(f.abc.flash());
-    await ctx.play(eq.replace('P', `${RHO}\\triangle ABC = ${lav('r')} \\cdot DE + ${lav('r')} \\cdot EF + ${lav('r')} \\cdot FD`, {
+    // on a phone the long line takes two rows, so it keeps its full size
+    const sum = ctx.narrow
+      ? `\\begin{aligned}${RHO}\\triangle ABC &= ${lav('r')} \\cdot DE + ${lav('r')} \\cdot EF\\\\ &\\quad + ${lav('r')} \\cdot FD\\end{aligned}`
+      : `${RHO}\\triangle ABC = ${lav('r')} \\cdot DE + ${lav('r')} \\cdot EF + ${lav('r')} \\cdot FD`;
+    await ctx.play(eq.replace('P', sum, {
       extra: ['t1', 't2', 't3'],
       key: [['AB', null], ['BC', null], ['CA', null], [null, 'r \\cdot DE'], [null, 'r \\cdot EF'], [null, 'r \\cdot FD']], runTime: 1.5,
     }));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));   // the two-row line on a phone needs room
   });
 
   beat('perim-factor', {
-    learn: 'Every term has the factor $r$, so the distributive property takes it out front, as the new line shows.',
+    learn: 'Every term has the factor $r$, so the distributive property, read backward, puts $r$ once in front of a bracket.',
     teach: 'Watch r move out front.',
     ask: 'How does r · DE + r · EF + r · FD become r(DE + EF + FD)?',
     answer: 'Each term has the factor r; the distributive property, read backward, writes the sum as r times (DE + EF + FD).',
@@ -510,7 +519,7 @@
     begin(ctx);
     paint(ctx, [TL('r')]);
     ctx.say();
-    const f = S.pf, eq = (S.eqs = eqsOf(ctx));
+    const f = S.pf, eq = (S.eqs = eqsOf(ctx, { width: 420 }));
     await ctx.play(AnimGroup([S.card.hide(), S.ro2.hide()]));
     await ctx.play(eq.add(`\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\;?`, { id: 'A0', color: K.muted }).anim);
     await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.6));
@@ -524,11 +533,11 @@
   const ALT_SAY = {
     same: ['Ratio $r$. The Corresponding Altitudes Theorem: matching altitudes of similar triangles have the ratio of matching sides.', [TL('r')]],
     eq: ['△ABC is taller too: $\\tfrac{CG}{FH} = \\tfrac{AB}{DE} = r$, by the Corresponding Altitudes Theorem.', [TL('r')]],
-    sq: ['$r^2$ is what we hope to find for the areas. An altitude is a length, and every length grows by $r$: $\\tfrac{CG}{FH} = r$.', [TL('r')]],
+    sq: ['$r^2$ is what we hope to find for the areas. An altitude is a length: by the Corresponding Altitudes Theorem, $\\tfrac{CG}{FH} = r$.', [TL('r')]],
   };
   beat('area-idea', {
-    learn: 'The altitudes CG and FH are drawn dashed, each meeting its base at a right angle. How does CG compare with FH?',
-    teach: 'Tap one of the three boxes below.',
+    learn: 'The altitudes CG and FH are drawn dashed, each meeting its base at a right angle. How does CG compare with FH? Tap a box below.',
+    teach: 'Tap ratio r, equal or ratio r² below.',
     ask: 'CG and FH are matching altitudes in the two similar triangles. How do their lengths compare?',
     answer: 'CG/FH = AB/DE = r, by the Corresponding Altitudes Theorem: in similar triangles, corresponding altitudes have the same ratio as corresponding sides.',
   }, async (ctx) => {
@@ -550,25 +559,43 @@
     await ctx.wait(1);
   });
 
+  const HALF = '\\tfrac12';
   beat('area-divide', {
-    learn: 'Divide one area formula by the other. The ½s cancel, and what is left splits into two ratios: $\\tfrac{AB}{DE}$ times $\\tfrac{CG}{FH}$.',
-    teach: 'Watch the ½s cancel.',
+    learn: '△ABC\'s area is ½ · AB · CG, and △DEF\'s is ½ · DE · FH. To compare them, divide the first by the second.',
+    teach: 'Watch the two area formulas merge.',
     ask: 'What is α△ABC / α△DEF, written with the bases and altitudes?',
-    answer: 'α△ABC / α△DEF = (½ · AB · CG)/(½ · DE · FH). The ½s cancel, leaving (AB/DE) · (CG/FH).',
+    answer: 'α△ABC = ½ · AB · CG and α△DEF = ½ · DE · FH, so α△ABC / α△DEF = (½ · AB · CG)/(½ · DE · FH).',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
     const eq = S.eqs;
     await ctx.play(AnimGroup([S.opts.hide(), eq.remove('A0')]));
-    await ctx.play(eq.add(`\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\dfrac{\\tfrac12 \\cdot AB \\cdot CG}{\\tfrac12 \\cdot DE \\cdot FH}`, { id: 'A1' }).anim);
+    await ctx.play(eq.add(`${ALPHA}\\triangle ABC = ${HALF} \\cdot AB \\cdot CG`, { id: 'fA' }).anim);
+    await ctx.play(eq.add(`${ALPHA}\\triangle DEF = ${HALF} \\cdot DE \\cdot FH`, { id: 'fD' }).anim);
     await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.5));
     await ctx.wait(0.4);
+    await ctx.play(eq.merge(['fA', 'fD'], `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\dfrac{${HALF} \\cdot AB \\cdot CG}{${HALF} \\cdot DE \\cdot FH}`, { id: 'A1', runTime: 1.4 }));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+  });
+
+  beat('area-cancel', {
+    learn: 'The ½s cancel, and what is left splits into two ratios: $\\tfrac{AB}{DE}$ times $\\tfrac{CG}{FH}$.',
+    teach: 'Watch the ½s cancel.',
+    ask: 'What is left of (½ · AB · CG)/(½ · DE · FH) once the ½s cancel?',
+    answer: '(AB · CG)/(DE · FH), which is the product of two ratios: (AB/DE) · (CG/FH).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.wait(0.3);
     await ctx.play(eq.replace('A1', `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\dfrac{AB}{DE} \\cdot \\dfrac{CG}{FH}`, { runTime: 1.4 }));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
   });
 
   beat('area-swap', {
-    learn: 'The Corresponding Altitudes Theorem says $\\tfrac{CG}{FH} = \\tfrac{AB}{DE}$. Substitute it for $\\tfrac{CG}{FH}$.',
+    learn: 'The Corresponding Altitudes Theorem says $\\tfrac{CG}{FH} = \\tfrac{AB}{DE}$, so $\\tfrac{AB}{DE}$ can take the place of $\\tfrac{CG}{FH}$.',
     teach: 'Watch AB/DE replace CG/FH.',
     ask: 'Why may we put AB/DE in place of CG/FH?',
     answer: 'The two ratios are equal by the Corresponding Altitudes Theorem, so the substitution property lets either replace the other.',
@@ -650,7 +677,7 @@
       ];
     };
     t.sl = two(at.small, vio('46'), teal('108'), ctx.narrow ? 'right' : 'above');
-    t.bl = two(at.big, '?', '?');
+    t.bl = two(at.big, '{?}', '{?}');                 // braced, so KaTeX spaces "= ?" like an equation
     const b = at.big;
     t.times = FIG.wlab(`${gray('\\text{sides }')}${lav('\\times 2.5')}`, [(b[0][0] + b[1][0]) / 2, b[0][1]], { size: ctx.narrow ? 14 : 16, color: K.text, valign: 'top', dy: 8 * u });
     return t;
@@ -664,7 +691,7 @@
     answer: 'The small one has perimeter 46 and area 108. The big one is similar to it, with every side 2.5 times as long.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TV('46'), TT('108'), TL('2.5')]);
+    paint(ctx, [TV('46'), TT('108'), TN('2.5')]);
     await wipe(ctx);
     ctx.say();
     const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 3 }));
@@ -683,7 +710,7 @@
     answer: '115: by the Perimeter Ratio Theorem the perimeters have the ratio of the sides, 2.5, and 2.5 · 46 = 115.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TV('46'), TV('115'), TL('2.5')]);
+    paint(ctx, [TV('46'), TV('115'), TN('2.5')]);
     ctx.say();
     const t = S.trap, eq = S.eqs;
     await ctx.play(eq.add(`${RHO} = ${lav('2.5')} \\cdot ${vio('46')} = ${vio('115')}`, { id: 'tp' }).anim);
@@ -694,12 +721,12 @@
 
   const YT_OPTS = [{ id: 'a270', text: '270' }, { id: 'a675', text: '675' }, { id: 'a115', text: '115' }];
   const YT_SAY = {
-    a675: ['675. By the Area Ratio Theorem the areas\' ratio is 2.5², which is 6.25, and 6.25 · 108 = 675.', [TT('675'), TT('108'), TL('2.5')]],
-    a270: ['270 = 2.5 · 108 grows the area like a length. Areas take the square of the ratio: 2.5² · 108 = 675.', [TT('108'), TT('675'), TL('2.5')]],
-    a115: ['115 is the perimeter, a length. The area takes the square of the ratio: 2.5² · 108 = 675.', [TV('115'), TT('675'), TL('2.5')]],
+    a675: ['675. By the Area Ratio Theorem the areas\' ratio is $2.5^2$, which is 6.25, and 6.25 · 108 = 675.', [TT('675'), TT('108'), TN('2.5')]],
+    a270: ['270 = 2.5 · 108 grows the area like a length. Areas take the square of the ratio: $2.5^2$ · 108 = 675.', [TT('108'), TT('675'), TN('2.5')]],
+    a115: ['115 is the perimeter, a length. The area takes the square of the ratio: $2.5^2$ · 108 = 675.', [TV('115'), TT('675'), TN('2.5')]],
   };
   beat('your-turn', {
-    learn: 'Your turn: what is the big trapezoid\'s area?',
+    learn: 'Your turn: what is the big trapezoid\'s area? Tap 270, 675 or 115 below.',
     teach: 'Tap 270, 675 or 115 below.',
     ask: 'A trapezoid has perimeter 46 and area 108. A similar trapezoid has sides 2.5 times as long. What is its area?',
     answer: '675. By the Area Ratio Theorem the areas have the ratio 2.5² = 6.25, and 6.25 · 108 = 675.',
@@ -733,13 +760,13 @@
   const STRETCH_ACROSS = `${gray('\\text{across }')}${lav('\\times 2.5')}`;
   const stretchArea = () => `${ALPHA} = ${teal(fmt(108 * S.st.sx * S.st.sy, 0))}`;
   beat('your-turn-why', {
-    learn: 'Why the square? Stretch the small trapezoid 2.5 times across. Every row of it gets 2.5 times as long, so its area becomes 2.5 · 108 = 270.',
+    learn: 'Why the square? Stretch the small trapezoid 2.5 times across: both bases grow 2.5 times, the height doesn\'t, so ½ · h(a + b) is 2.5 · 108 = 270.',
     teach: 'Watch the copy stretch across.',
     ask: 'Stretched 2.5 times across only, what does the small trapezoid\'s area become?',
-    answer: '2.5 · 108 = 270: every row across it gets 2.5 times as long, as a rectangle\'s area b · h grows with its base. But this shape is not yet similar to the big one: it is only as tall as the small one.',
+    answer: '2.5 · 108 = 270: by the Trapezoid Area Theorem the area is ½ · h(a + b); the bases a and b each grow 2.5 times and the height h stays, so the area grows 2.5 times. But this shape is not yet similar to the big one: it is only as tall as the small one.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TT('108'), TT('270'), TL('2.5')]);
+    paint(ctx, [TT('108'), TT('270'), TN('2.5')]);
     ctx.say();
     const t = S.trap, eq = S.eqs, u = ctx.uiScale;
     await ctx.play(AnimGroup([S.opts.hide(), eq.remove('tp'), eq.remove('ta')]));
@@ -758,13 +785,13 @@
   });
 
   beat('your-turn-up', {
-    learn: 'Now stretch it 2.5 times up, onto the big trapezoid. Its area grows 2.5 times again: 2.5 · 270 = 675. Two stretches make 2.5².',
+    learn: 'Now stretch it 2.5 times up: the height grows 2.5 times, so the area grows 2.5 times again: 2.5 · 270 = 675. That\'s $2.5^2$ in all.',
     teach: 'Watch the copy stretch up.',
     ask: 'Stretched 2.5 times up as well, what does the area become, and why is that 2.5²?',
-    answer: '2.5 · 270 = 675. The area was multiplied by 2.5 for the stretch across and by 2.5 again for the stretch up: 2.5 · 2.5 · 108 = 2.5² · 108 = 675. A length gets only one of the two stretches, which is why the perimeter is only 2.5 times as long.',
+    answer: '2.5 · 270 = 675. In ½ · h(a + b) the height h grows 2.5 times and the bases stay, so the area is multiplied by 2.5 again: 2.5 · 2.5 · 108 = 2.5² · 108 = 675. A length gets only one of the two stretches, which is why the perimeter is only 2.5 times as long.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TT('270'), TT('675'), TL('2.5')]);
+    paint(ctx, [TT('270'), TT('675'), TN('2.5')]);
     ctx.say();
     const t = S.trap;
     await ctx.play(E.tween(S.st, { sy: TR.k }, { runTime: 1.6 }));
@@ -781,8 +808,8 @@
     s4: 'Sides 4 times as long would give 4² = 16 times the area. We need a ratio whose square is 2: √2, about 1.41.',
   };
   beat('double-area', {
-    learn: 'LING and HURD are similar rectangles, and LING\'s area is twice HURD\'s. LING\'s sides are how many times as long as HURD\'s?',
-    teach: 'Tap one of the three boxes below.',
+    learn: 'LING and HURD are similar rectangles; LING\'s area is twice HURD\'s. LING\'s sides are how many times as long as HURD\'s? Tap a box.',
+    teach: 'Tap 2, √2 or 4 times below.',
     ask: 'Similar rectangles LING and HURD: LING\'s area is twice HURD\'s. How many times as long are LING\'s sides?',
     answer: '√2 times, about 1.41: the areas\' ratio, 2, is the square of the sides\' ratio, and the positive number whose square is 2 is √2.',
   }, async (ctx) => {
@@ -791,23 +818,26 @@
     await wipe(ctx);
     ctx.say();
     const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 3 })), sc = ctx.scene;
-    camNow(ctx, PA.RECT_BOX, eq.inset());
+    // side by side on a laptop; on a phone HURD stacks above LING
+    const hurd = ctx.narrow ? PA.RECT_NARROW.HURD : PA.HURD, box = ctx.narrow ? PA.RECT_NARROW.box : PA.RECT_BOX;
+    camNow(ctx, box, eq.inset());
     const rect = (o, color) => CH10.poly(sc, Object.keys(o).map((id) => ({ id, p: o[id] })), { color, width: 2.5, names: false, fill: K.teal, fillOpacity: 0.2, z: 7 });
-    S.hurd = rect(PA.HURD, K.pink); S.ling = rect(PA.LING, K.gold);
+    S.hurd = rect(hurd, K.pink); S.ling = rect(PA.LING, K.gold);
     const c = (o) => PA.centroid(Object.values(o));
     const names = (o) => Object.keys(o).map((id) => { const p = o[id], m = c(o); return FIG.name(ctx, p, id, Math.atan2(p[1] - m[1], p[0] - m[0]) * 180 / Math.PI); });
-    S.rectNames = [...names(PA.HURD), ...names(PA.LING)];
+    S.rectNames = [...names(hurd), ...names(PA.LING)];
     await ctx.play(LaggedStart([S.hurd.show({ runTime: 0.8 }), S.ling.show({ runTime: 0.8 })], { lagRatio: 0.5 }));
     await ctx.play(AnimGroup(S.rectNames.map((m) => Write(m, { runTime: 0.4 }))));
     await ctx.play(eq.add(`${ALPHA}\\,${gold('\\mathrm{LING}')} = 2 \\cdot ${ALPHA}\\,${pink('\\mathrm{HURD}')}`, { id: 'two' }).anim);
     const w = (S.opts = options(ctx, RECT_OPTS));
-    await ctx.play(cam(ctx, PA.RECT_BOX, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(cam(ctx, box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sr2' });
+    paint(ctx, [TG('LING'), TP('HURD'), TN('√2')]);
     ctx.say(RECT_SAY[g] || RECT_SAY.sr2, 'LING\'s sides are √2 times as long.');
     await ctx.play(w.reveal('sr2'));
     await ctx.play(eq.add(`(${lav('\\sqrt{2}')})^2 = 2`, { id: 'sq2' }).anim);
-    await ctx.play(cam(ctx, PA.RECT_BOX, ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
+    await ctx.play(cam(ctx, box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
     await ctx.wait(1);
   });
 
@@ -836,15 +866,15 @@
 
   const PY_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'sq', text: 'Only squares do that' }];
   const PY_SAY = {
-    yes: 'Yes. The three triangles are similar, so their areas are one number times 3², 4² and 5²: times 9, 16 and 25. And 9 + 16 = 25.',
-    no: 'They do. The three triangles are similar, so their areas are one number times 3², 4² and 5²: times 9, 16 and 25. And 9 + 16 = 25.',
-    sq: 'Not only squares. The triangles are similar, so their areas are one number times 3², 4² and 5²: times 9, 16 and 25. And 9 + 16 = 25.',
+    yes: 'Yes. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 (Area Ratio Theorem), and 9 + 16 = 25.',
+    no: 'They do. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 (Area Ratio Theorem), and 9 + 16 = 25.',
+    sq: 'Not only squares. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 (Area Ratio Theorem), and 9 + 16 = 25.',
   };
   beat('pythagoras-guess', {
-    learn: 'On each side of a right triangle with sides 3, 4 and 5, build an equilateral triangle. Do the two smaller areas add up to the biggest?',
-    teach: 'Tap one of the three boxes below.',
+    learn: 'Equilateral triangles stand on the sides 3, 4 and 5 of a right triangle. Do the two smaller areas add up to the biggest? Tap a box below.',
+    teach: 'Tap Yes, No or Only squares below.',
     ask: 'Equilateral triangles stand on the three sides of a 3-4-5 right triangle. Do the two smaller ones\' areas add up to the biggest one\'s?',
-    answer: 'Yes. All equilateral triangles are similar, so by the Area Ratio Theorem their areas are one number times 3², 4² and 5² (about 3.9, 6.9 and 10.8), and 9 + 16 = 25.',
+    answer: 'Yes. All equilateral triangles are similar: compared with the one on a side of 1, by the Area Ratio Theorem the three are 3², 4² and 5² times its area (about 3.9, 6.9 and 10.8), and 9 + 16 = 25.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -860,17 +890,17 @@
     await ctx.play(cam(ctx, PA.TRI_BOX, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
-    ctx.say(PY_SAY[g] || PY_SAY.yes, 'Yes: 9 + 16 = 25, times one number.');
+    ctx.say(PY_SAY[g] || PY_SAY.yes, 'Yes: 9 + 16 = 25 (Area Ratio Theorem).');
     await ctx.play(w.reveal('yes'));
     await ctx.play(AnimGroup(r.areas.map((m) => Write(m, { runTime: 0.5 }))));
     await ctx.wait(1);
   });
 
   beat('pythagoras-why', {
-    learn: 'Any three similar shapes work. The Pythagorean Theorem says 9 + 16 = 25; similar shapes only multiply all three by one number.',
+    learn: 'Any similar shapes work: each has 9, 16 or 25 times the area of the same shape on a side of 1. And 9 + 16 = 25 is the Pythagorean Theorem.',
     teach: 'Watch the shapes on the sides change.',
     ask: 'Why do the two smaller areas keep adding up to the biggest as the shapes change?',
-    answer: 'At every moment the three shapes are similar, so their areas are one number times 9, 16 and 25 (the squares of the sides 3, 4 and 5), and 9 + 16 = 25 by the Pythagorean Theorem. Squares are just the case where the number is 1.',
+    answer: 'At every moment the three shapes are similar, so by the Area Ratio Theorem each is its side squared (9, 16 and 25) times the same shape on a side of 1, and 9 + 16 = 25 by the Pythagorean Theorem. Squares are just the case where the shape on a side of 1 has area 1.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -890,9 +920,9 @@
 
   // ================================================================== back to the diamonds
   const BACK_SAY = {
-    a225: ['You guessed 2.25 times: right. The sides\' ratio, 1.5, is used twice: 1.5 · 1.5 = 2.25.', []],
-    a15: ['1.5 is the ratio of the sides and of the perimeters. Areas take that ratio twice: 1.5 · 1.5 = 2.25.', []],
-    a3: ['3 is 1.5 + 1.5. Areas multiply the ratio by itself instead: 1.5 · 1.5 = 2.25.', []],
+    a225: ['You guessed 2.25 times: right. The sides\' ratio, 1.5, is used twice: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
+    a15: ['1.5 is the ratio of the sides and of the perimeters. Areas take that ratio twice: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
+    a3: ['3 is 1.5 + 1.5. Areas multiply the ratio by itself instead: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
   };
   beat('resolve', {
     learn: 'Back to the diamonds. Their areas are 90² = 8,100 and 60² = 3,600 square feet, so the ratio of the areas is $\\tfrac{90^2}{60^2}$.',
@@ -927,7 +957,7 @@
     answer: '2.25 times: 90²/60² = (90/60)² = 1.5² = 2.25. The sides and the perimeters have ratio 1.5; the areas have its square.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('90'), TP('60')]);
+    paint(ctx, [TG('90'), TP('60'), TL('1.5')]);
     ctx.say();
     const eq = S.eqs, d = S.dia;
     await ctx.play(AnimGroup([eq.remove('b2'), eq.remove('s2')]));
