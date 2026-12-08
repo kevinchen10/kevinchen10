@@ -19,16 +19,18 @@ test('the canyon map: AD ⊥ ℓ and CE ⊥ ℓ, CB = BA, and E, B, D in one lin
   near(end[0], D[0]); near(end[1], D[1]);
 });
 
-test('△KOA ≅ △AEK pairs OA with EK, KO with AE and KA with AK', () => {
-  const { K, O, A, E } = F.KOA;
-  const pr = F.pairsOf('KOA', 'AEK');
-  assert.deepEqual(pr.sides, [['KO', 'AE'], ['OA', 'EK'], ['KA', 'AK']]);
-  assert.deepEqual(pr.angles, [['K', 'A'], ['O', 'E'], ['A', 'K']]);
-  const P = { K, O, A, E };
-  near(F.dist(O, A), F.dist(E, K));
-  near(F.dist(K, O), F.dist(A, E));
-  near(F.angleAt(O, K, A), F.angleAt(E, A, K));
-  void P;
+test('the ride for any corner B: CB = BA, CE ⊥ ℓ, E, B and D in one line, and CE = AD', () => {
+  const { A, D } = F.MAP;
+  for (let n = 2; n <= 7; n++) {
+    const { B, C, E } = F.rideFor(-n * F.MAP.stride);
+    near(F.dist(C, B), F.dist(B, A));
+    near(F.angleAt(C, B, E), 90);
+    assert.ok(F.collinear(E, B, D));
+    near(F.dist(C, E), F.dist(A, D));
+    near(F.dist(C, E) / F.MAP.stride, 9);
+  }
+  const r = F.rideFor(F.MAP.B[0]);
+  assert.deepEqual([r.B, r.C, r.E], [F.MAP.B, F.MAP.C, F.MAP.E]); // the ride on the map is one of them
 });
 
 test('three triangles: ABC and DEF are each congruent to GHI (DEF turned over), so to each other', () => {
@@ -41,6 +43,12 @@ test('three triangles: ABC and DEF are each congruent to GHI (DEF turned over), 
     const cross = (t, [a, b, c]) => (t[b][0] - t[a][0]) * (t[c][1] - t[a][1]) - (t[b][1] - t[a][1]) * (t[c][0] - t[a][0]);
     assert.ok(Math.sign(cross(abc, 'ABC')) === Math.sign(cross(ghi, 'GHI')));
     assert.ok(Math.sign(cross(def, 'DEF')) === -Math.sign(cross(ghi, 'GHI')));
+  }
+  // reshaping GHI (as the theorem's beat does) keeps both copies congruent to it
+  for (const narrow of [false, true]) {
+    const { ghi, abc, def } = F.THREE(narrow, { G: F.GHI.G, H: F.GHI.H, I: [0.3, 1.85] });
+    near(F.dist(abc.A, abc.C), F.dist(ghi.G, ghi.I)); near(F.dist(def.D, def.F), F.dist(ghi.G, ghi.I));
+    near(F.dist(abc.B, abc.C), F.dist(def.E, def.F));
   }
 });
 

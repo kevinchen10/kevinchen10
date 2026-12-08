@@ -59,7 +59,7 @@ async function tapParts(page, ids) { for (const id of ids) { await tapPart(page,
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 42);
+  assert.equal(beats.length, 41);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -144,8 +144,6 @@ test('the canyon: CE is the match for AD; each wrong segment gets its own reason
   for (const [beatId, pick, re] of [
     ['which-dist', 'CE', /^That's the cowboys' idea: CE should equal AD/], ['which-dist', 'BE', /^BE runs slantwise, along the line of sight/],
     ['which-dist', 'CB', /^CB runs along the edge, and it equals BA/],
-    ['koa-guess', 'EK', /^Yes: O and A are the 2nd and 3rd letters of KOA/], ['koa-guess', 'KA', /^KA is in both triangles, but it isn't OA's match/],
-    ['koa-guess', 'AE', /^AE uses the 1st and 2nd letters of AEK/],
   ]) {
     await goTo(page, await idx(page, beatId)); await settle(page);
     assert.equal(await nextLocked(page), true);
@@ -184,17 +182,20 @@ test('the canyon: CE is the match for AD; each wrong segment gets its own reason
   await ctx.close();
 });
 
-test('the lesson\'s own numbers: KOA ≅ AEK pairs, the third triangle chain, the lake 8.5 against 6', async () => {
+test('the lesson\'s own numbers: AD = CE read off the congruence, the third triangle chain, the lake 8.5 against 6', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'koa-all')); await settle(page); await page.waitForTimeout(300);
+  // AD = CE is built from the congruence's letters (the moving equation leaves only the finished line)
+  await goTo(page, await idx(page, 'def-read')); await settle(page); await page.waitForTimeout(300);
   let t = (await shown(page)).replace(/\s+/g, '');
-  for (const s of ['△KOA≅△AEK', 'OA=EK', 'KO=AE', 'KA=AK', '∡KOA=∡AEK', '∡OKA=∡EAK', '∡OAK=∡EKA']) assert.ok(t.includes(s), `koa-all shows ${s}`);
+  for (const s of ['△ABD≅△CBE', 'Correspondingpartsofcongruenttrianglesareequal.', 'AD=CE']) assert.ok(t.includes(s), `def-read shows ${s}`);
+  // the chain AB = GH, GH = DE ends as AB = DE: GH = DE leaves the stage
   await goTo(page, await idx(page, 'third-why')); await settle(page); await page.waitForTimeout(300);
-  t = (await shown(page)).replace(/\s+/g, '');
-  for (const s of ['AB=GH=DE']) assert.ok(t.includes(s), `third-why shows ${s}`);
+  t = (await page.evaluate(() => window.scene.labels.innerText)).replace(/\s+/g, ''); // the stage's notes, not the caption
+  assert.ok(t.includes('AB=DE'), 'third-why shows AB = DE');
+  assert.ok(!t.includes('GH=DE') && !t.includes('AB=GH'), 'third-why leaves only AB = DE');
   await goTo(page, await idx(page, 'third-sas')); await settle(page); await page.waitForTimeout(300);
   t = (await shown(page)).replace(/\s+/g, '');
-  for (const s of ['AB=GH=DE', 'AC=GI=DF', '∡A=∡G=∡D', '△ABC≅△DEF(S.A.S.)']) assert.ok(t.includes(s), `third-sas shows ${s}`);
+  for (const s of ['AB=DE', 'AC=DF', '∡A=∡D', '△ABC≅△DEF(S.A.S.)']) assert.ok(t.includes(s), `third-sas shows ${s}`);
   await goTo(page, await idx(page, 'third-name')); await settle(page); await page.waitForTimeout(300);
   assert.match((await shown(page)).replace(/\s+/g, ' '), /Third Triangle Theorem Two triangles congruent to a third triangle are congruent to each other\./);
   // the lavender arcs of ∠1 and ∠2 leave once the right-angle squares take their place
@@ -244,7 +245,11 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('canyon', 'map'); before('ride3', 'which-dist'); before('two-tri', 'post-guess'); before('vertical', 'post-guess');
-  before('cpct', 'def-back'); before('def-back', 'def-read'); before('koa-fig', 'koa-guess'); before('proof-p2', 'step8-guess');
+  before('cpct', 'def-back'); before('def-back', 'def-read'); before('proof-p2', 'step8-guess'); before('step8-guess', 'any-b'); before('any-b', 'pattern');
+  // the idea comes before the ride that builds it, and after the beat that shows why AD can't be ridden
+  before('across', 'idea'); before('idea', 'ride1'); before('ride1', 'ride2'); before('ride3', 'which-dist');
+  assert.equal(ids.filter((x) => /^koa-/.test(x)).length, 0, 'the △KOA ≅ △AEK drill is gone: the lake is the one your-turn');
+  assert.equal(ids.filter((x) => /^your-turn$/.test(x)).length, 1);
   before('third-setup', 'third-guess'); before('third-why', 'third-sas'); before('third-sas', 'third-name'); before('kite-fig', 'kite-given'); before('kite-given', 'kite-goal'); before('kite-cong', 'kite-angles');
   before('lake-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve'); before('resolve', 'takeaway');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
@@ -264,5 +269,82 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   assert.match(t, /prove the triangles congruent/);
   assert.match(t, /Third Triangle Theorem: two triangles congruent to a third triangle are congruent to each other\./);
   assert.equal(g.teaser.teach, 'Next: The Isosceles Triangle Theorem');
+  await ctx.close();
+});
+
+test('drag B: the triangles follow a whole stride at a time, CE stays 9 strides like AD, and Continue opens', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'any-b'));
+  assert.equal(await settle(page), 'exploring');
+  assert.equal(await nextLocked(page), true);
+  let t = (await shown(page)).replace(/\s+/g, '');
+  for (const s of ['BA=CB=6strides', '∡ABD=∡CBE=56', 'CE=9,AD=9strides']) assert.ok(t.includes(s), `any-b starts with ${s}`);
+  await drag(page, [-3, 0], [-1.9, 0.4]); // off the edge on purpose: B stays on it
+  await page.waitForTimeout(300);
+  t = (await shown(page)).replace(/\s+/g, '');
+  for (const s of ['BA=CB=4strides', 'CE=9,AD=9strides']) assert.ok(t.includes(s), `after the drag: ${s}`);
+  const v = await page.evaluate(() => window.scene.mobs.find((m) => m.el && m.el.getAttribute && m.el.getAttribute('role') === 'slider').p);
+  assert.deepEqual(v, [-2, 0]);
+  assert.equal(await nextLocked(page), false);
+  assert.match(await text(page, '#caption'), /^Wherever B is, CE comes out 9 strides, as long as AD/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('color-linked captions: a part is named in its color, never more than three tinted symbols, never green or red', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const tinted = () => page.evaluate(() => {
+    const cap = document.querySelector('#caption');
+    // one symbol per tinted word span; inside a formula, the glyphs of one color in one formula are one symbol
+    const out = [], inTex = new Map();
+    for (const el of cap.querySelectorAll('*')) {
+      const c = el.style && el.style.color;
+      if (!c) continue;
+      let up = el.parentElement, nested = false;
+      while (up && up !== cap) { if (up.style && up.style.color) { nested = true; break; } up = up.parentElement; }
+      if (nested) continue;
+      const tex = el.closest('.katex');
+      if (!tex) { out.push({ text: el.textContent.trim(), color: c }); continue; }
+      const key = [tex, c];
+      const hit = [...inTex.keys()].find((k) => k[0] === tex && k[1] === c);
+      if (hit) inTex.get(hit).text += el.textContent.trim(); else { const o = { text: el.textContent.trim(), color: c }; inTex.set(key, o); out.push(o); }
+    }
+    return out;
+  });
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    const ts = await tinted();
+    assert.ok(new Set(ts.map((x) => x.text)).size <= 3, `${id}: ${ts.map((x) => x.text).join(', ')}`);
+    for (const x of ts) assert.ok(!/131, 193, 103|252, 98, 85/.test(x.color), `${id}: ${x.text} is green or red`);
+  }
+  const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); return tinted(); };
+  const has = (ts, text, rgb) => ts.some((x) => x.text === text && x.color === rgb);
+  const GOLD = 'rgb(240, 172, 95)', TEAL = 'rgb(92, 208, 179)', PINK = 'rgb(238, 143, 198)', VIOLET = 'rgb(140, 147, 245)';
+  let ts = await at('ride1');
+  assert.equal(ts.length, 0, 'nothing is colored before the gold ticks');
+  ts = await at('ride2');
+  assert.ok(has(ts, 'CB', GOLD) && has(ts, 'BA', GOLD), 'ride2: CB and BA gold');
+  ts = await at('vertical');
+  assert.ok(has(ts, '∠ABD', TEAL) && has(ts, '∠CBE', TEAL), 'vertical: the angles at B teal');
+  ts = await at('cpct');
+  assert.ok(has(ts, 'AD', PINK) && has(ts, 'CE', PINK), 'cpct: AD and CE pink');
+  ts = await at('third-setup');
+  assert.equal(ts.length, 0, 'a new figure starts with no colors');
+  ts = await at('third-why');
+  assert.ok(has(ts, 'AB', GOLD) && has(ts, 'GH', GOLD) && has(ts, 'DE', GOLD), 'third-why: AB, GH and DE gold');
+  ts = await at('your-turn-why');
+  assert.ok(has(ts, 'LP', GOLD) && has(ts, 'PK', PINK) && has(ts, 'LK', VIOLET), 'your-turn-why: the walks gold and pink, the lake violet');
+  ts = await at('resolve');
+  assert.ok(has(ts, 'CE', PINK) && has(ts, 'AD', PINK), 'resolve: CE and AD pink again');
+  await ctx.close();
+});
+
+test('a tinted name never lights up inside a triangle\'s name (△PL′K′ stays white in the lake proof)', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'lake-proof')); await settle(page);
+  const spans = await page.$$eval('#caption .tint', (els) => els.map((e) => e.textContent));
+  assert.deepEqual(spans.sort(), ['LK', 'L′K′']);
   await ctx.close();
 });
