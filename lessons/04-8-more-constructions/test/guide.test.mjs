@@ -48,7 +48,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['equidistant', 'perpendicular bisector', 'Equidistant Points Theorem', 'S.S.S.', 'S.A.S.', 'Equal Pair Theorem', 'CA = CB', 'DA = DB',
-    '△ACD ≅ △BCD', '△ACE ≅ △BCE', '∡3 + ∡3 = 180°', 'AE = BE', '6 cm', '4 cm', '3 cm', '2.5 cm', '70°', '35°', '△TUG', '1.29', 'stuck at an opening of 3', 'gap of 2', 'AM = BM', 'AA′ = BB′']) assert.ok(text.includes(s), `names ${s}`);
+    '△ACD ≅ △BCD', '△ACE ≅ △BCE', '∡3 + ∡3 = 180°', 'AE = BE', '6 cm', '4 cm', '3 cm', '2.5 cm', '50°', '25°', '120°', '60°', '△TUG', '1.29', 'stuck at an opening of 2.5', 'gap of 3', 'AM = BM', 'AA′ = BB′']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();

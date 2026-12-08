@@ -33,17 +33,17 @@
   };
 
   // ---------------------------------------------------------------- the rusted compass (hook and resolution)
-  // AB is 8 long and the compass is stuck at 3: arcs from A and B stop 2 short of each other.
-  F.HOOK = { A: [-4, 0], B: [4, 0], r: 3 };
-  F.HOOK.gap = clean(dist(F.HOOK.A, F.HOOK.B) - 2 * F.HOOK.r);   // 2
-  F.HOOK.A1 = [F.HOOK.A[0] + F.HOOK.r, 0];                          // A′ (−1, 0): one stuck opening in from A
-  F.HOOK.B1 = [F.HOOK.B[0] - F.HOOK.r, 0];                          // B′ (1, 0)
-  F.HOOK.X = circleX(F.HOOK.A1, F.HOOK.r, F.HOOK.B1, F.HOOK.r);     // the arcs from A′ and B′ cross at (0, ±2.828)
+  // AB is 8 long and the compass is stuck at 2.5: arcs from A and B stop 3 short of each other.
+  F.HOOK = { A: [-4, 0], B: [4, 0], r: 2.5 };
+  F.HOOK.gap = clean(dist(F.HOOK.A, F.HOOK.B) - 2 * F.HOOK.r);   // 3
+  F.HOOK.A1 = [F.HOOK.A[0] + F.HOOK.r, 0];                          // A′ (−1.5, 0): one stuck opening in from A
+  F.HOOK.B1 = [F.HOOK.B[0] - F.HOOK.r, 0];                          // B′ (1.5, 0)
+  F.HOOK.X = circleX(F.HOOK.A1, F.HOOK.r, F.HOOK.B1, F.HOOK.r);     // the arcs from A′ and B′ cross at (0, ±2)
   F.HOOK.M = [0, 0];
   F.HOOK.arcA = [-62, 62];        // the arc about A (and about A′): wide enough to cross the axis above and below
   F.HOOK.arcB = [118, 242];
-  F.HOOK.arcA1 = [-80, 80];      // the arcs about A′ and B′ reach the crossings at about ±70.5° from the axis
-  F.HOOK.arcB1 = [100, 260];
+  F.HOOK.arcA1 = [-72, 72];      // the arcs about A′ and B′ reach the crossings at about ±53° from the axis
+  F.HOOK.arcB1 = [108, 252];
 
   // ---------------------------------------------------------------- equidistant points
   F.EQ = { A: [-3, 0], B: [3, 0], C: [0, 2.6], P0: [2.5, 2.5], bounds: [-5, -4, 5, 4.2] };
@@ -67,7 +67,9 @@
   F.SEG.arcB = [118, 242];
 
   // ---------------------------------------------------------------- bisecting an angle: ∠A (sides at headings 0 and θ)
-  F.ANG = { A: [-3, -1.5], theta: 70, side: 5, r: 3, r2: 2.5, range: [40, 100], ray: 6 };
+  F.ANG = { A: [-1.5, -1.5], theta: 50, side: 5, r: 2.5, r2: 2.5, range: [50, 120], ray: 5.8 };
+  // r2 = r: the arcs about B and C must reach past the middle of BC for every opening up to 120° (BC/2 = 2.17 there),
+  // and D stays inside the drawn sides even at 50° (D is 4.53 from A)
   F.angle = (theta = F.ANG.theta) => {
     const g = F.ANG, B = polar(g.A, g.r, 0), C = polar(g.A, g.r, theta);
     const xs = circleX(B, g.r2, C, g.r2);

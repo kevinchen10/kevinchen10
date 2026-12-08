@@ -233,7 +233,7 @@ test('the lesson\'s own numbers: the moving equations end where they should, and
   assert.ok(t.includes('opening=2.5cm') && t.includes('AB=3cm'), `the opening ends at 2.5 cm (${t.slice(0, 120)})`);
   await goTo(page, await idx(page, 'ang-any')); await settle(page); await page.waitForTimeout(300);
   t = await flat(page);
-  assert.ok(t.includes('∡BAD=35°') && t.includes('∡CAD=35°'), 'the angle comes back to 70°, halves 35°');
+  assert.ok(t.includes('∡BAD=25°') && t.includes('∡CAD=25°'), 'the angle comes back to 50°, halves 25°');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
   const dots = await page.evaluate(() => window.scene.mobs.filter((m) => m.p && m.style && m.style.fill && m.p[1] === -1.5).map((m) => ({ p: m.p, c: m.style.fill })));
   const foot = dots.find((d) => d.c === '#5cd0b3'), mid = dots.find((d) => d.c === '#ffffff' && Math.abs(d.p[0]) < 1e-9);
@@ -264,7 +264,7 @@ test('your turn: "Yes, always" gets its own explanation and a cross, then the ne
   await b.page.evaluate(() => document.getElementById('next').click());
   await b.page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(b.page); await b.page.waitForTimeout(300);
-  assert.match(await text(b.page, '#caption'), /^Constructed: the bisector meets/);
+  assert.match(await text(b.page, '#caption'), /^Watch the compass bisect ∠G\. Its ray meets/);
   await b.ctx.close();
 });
 

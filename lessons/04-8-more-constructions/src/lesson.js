@@ -144,6 +144,17 @@
     return m;
   };
   const ticks = (ctx, p, q, n, color) => CH4.ticks(ctx.scene, p, q, n, { color, width: 2 });
+  // the length from p to q (p left of q, both at one height) shown as a measure line |——| `off` px under the world height
+  // y0, with one tick at its middle
+  function measure(ctx, p, q, color, y0 = p[1], off = 34) {
+    const bar = 6 * ctx.uiScale, gap = 3 * ctx.uiScale;
+    const at = (x, dyPx) => { const k = 1 / ctx.scene.cam.s; return [x, y0 - (off * ctx.uiScale + dyPx) * k]; };
+    const ends = () => { const k = gap / ctx.scene.cam.s; return [p[0] + k, q[0] - k]; };
+    const line = new PathMob([[0, 0], [0, 0]], { stroke: color, width: 2 * ctx.uiScale, z: 12, cap: 'round', join: 'round' });
+    line.addUpdater((m) => { const [x0, x1] = ends(); m.pts = [at(x0, -bar), at(x0, bar), at(x0, 0), at(x1, 0), at(x1, -bar), at(x1, bar)]; });
+    const t = CH4.ticks(ctx.scene, () => at(ends()[0], 0), () => at(ends()[1], 0), 1, { color, width: 2, z: 13 });
+    return { mobs: [line, ...t.mobs], show: () => AnimGroup([Create(line, { runTime: 0.7 }), Succession([E.Wait(0.4), t.show()])]) };
+  }
   // n arcs at v from the ray toward p to the ray toward q
   const arcMark = (ctx, v, p, q, n, color, o = {}) => CH4.arcs(ctx.scene, v, p, q, n, Object.assign({ color, width: 2.5, rpx: ctx.narrow ? 22 : 26 }, o));
   const square = (ctx, v, p, q) => CH4.arcs(ctx.scene, v, p, q, 1, { color: K.text, width: 2, right: true, rpx: ctx.narrow ? 13 : 15 });
@@ -304,7 +315,7 @@
   };
   const eqCount = (n) => `Marks: ${Math.min(n, FIG.EQ_NEED)} of ${FIG.EQ_NEED}`;
   beat('equi-explore', {
-    learn: 'Test it: drag the white dot P. Each time you let go where PA = PB, it leaves a blue mark. Leave three marks.',
+    learn: 'Test it: drag the white dot P. The numbers show PA and PB. Let go where they match to leave a blue mark. Leave three marks.',
     teach: 'Drag the white dot P until PA = PB',
     ask: 'Drag P to places where PA = PB. Where do the marks end up?',
     answer: 'On one line, through the midpoint of AB and perpendicular to it.',
@@ -414,13 +425,14 @@
     drop([S.bisLine]); S.bisLine = null;
     await ctx.play(S.sq.show());
     await ctx.play(AnimGroup(S.halfTicks.map((t) => t.show())));
-    S.bisName = Text('perpendicular bisector', { at: [0, EQ.bounds[3] - 0.5], dx: 10 * ctx.uiScale, align: 'left', size: ctx.narrow ? 14 : 16, color: K.truth, z: 26 });
+    // beside the line's top: on its right on a wide stage, on its left on a narrow one (it would run off the right edge)
+    S.bisName = Text('perpendicular bisector', { at: [0, EQ.bounds[3] - 0.5], dx: (ctx.narrow ? -10 : 10) * ctx.uiScale, align: ctx.narrow ? 'right' : 'left', size: ctx.narrow ? 14 : 16, color: K.truth, z: 26 });
     await ctx.play(Write(S.bisName, { runTime: 0.8 }));
   });
 
   const THEOREM = 'Equidistant Points Theorem: In a plane, two points each equidistant from the endpoints of a segment determine the perpendicular bisector of the segment.';
   beat('theorem', {
-    learn: 'Two points fix exactly one line. So two points, each equidistant from A and B, fix the perpendicular bisector. That\'s a theorem.',
+    learn: 'Two points fix one line, so two points each equidistant from A and B fix the perpendicular bisector: the Equidistant Points Theorem.',
     teach: 'Read the Equidistant Points Theorem',
     ask: 'Why are two points equidistant from A and B enough to fix the perpendicular bisector?',
     answer: 'Two points determine exactly one line, and both lie on the perpendicular bisector: the Equidistant Points Theorem.',
@@ -483,7 +495,7 @@
   });
 
   beat('proof-need', {
-    learn: 'Mark E where line CD crosses AB. What we must prove is about ∠3, ∠4, AE and BE, and all four are parts of △ACE and △BCE.',
+    learn: 'Mark E where CD crosses AB. Perpendicular is about ∠3 and ∠4; bisect is about AE and BE. All four sit in △ACE and △BCE.',
     teach: 'Look at E and the two small triangles',
     ask: 'Which parts must we show something about, and which triangles hold them?',
     answer: 'The angles ∠3 and ∠4 at E (for perpendicular) and the segments AE and BE (for bisect). They are parts of △ACE and △BCE.',
@@ -499,7 +511,7 @@
   });
 
   beat('proof-stuck', {
-    learn: 'Can we show △ACE ≅ △BCE? They share CE, and CA = CB: two pairs of sides. But S.A.S. needs the angles between them, at C, too.',
+    learn: 'Can we show △ACE ≅ △BCE? They share CE, and CA = CB: two pairs of sides. But S.A.S. also needs the angles between them: ∠1 and ∠2.',
     teach: 'Note: the angles at C are still unknown',
     ask: 'What do △ACE and △BCE have in common so far, and what is missing for S.A.S.?',
     answer: 'CE is shared and CA = CB: two pairs of sides. Missing: the included angles at C, which nothing so far says are equal.',
@@ -510,7 +522,8 @@
     await ctx.play(Create(S.ce, { runTime: 0.6 }));
     await ctx.play(AnimGroup([Indicate(S.ce, { scale: 1.04 }), Indicate(S.ca, { scale: 1.04 })]));
     S.n12 = [angNum(ctx, 1), angNum(ctx, 2)];
-    S.q12 = new Label('?', { at: PFG.C, dy: -60 * ctx.uiScale, size: ctx.narrow ? 17 : 20, color: K.muted, z: 26 });
+    // the open question beside C, right of it and above CB (clear of the Prove line on top)
+    S.q12 = new Label('\\measuredangle 1 = \\measuredangle 2\\,?', { at: PFG.C, dx: 30 * ctx.uiScale, dy: 14 * ctx.uiScale, align: 'left', size: ctx.narrow ? 14 : 16, color: K.muted, z: 26 });
     await ctx.play(LaggedStart([...S.n12, S.q12].map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.4 }));
   });
 
@@ -550,7 +563,7 @@
     ctx.say(SAY_CD[g], 'S.S.S.: three pairs of sides');
     await ctx.play(w.reveal('sss'));
     S.cdSeg = seg(ctx, PFG.C, Dp, { color: K.violet, w: 3, z: 10 });
-    S.cdT = ticks(ctx, PFG.C, Dp, 3, K.violet);
+    S.cdT = ticks(ctx, PFG.E, Dp, 3, K.violet);   // on the lower part of CD, clear of the numbers 3 and 4
     await ctx.play(AnimGroup([Create(S.cdSeg, { runTime: 0.7 }), S.cdT.show()]));
     await ctx.wait(0.6);
   });
@@ -565,8 +578,8 @@
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, PFS(topIns(ctx, S.givenH)), { runTime: 0.8 })]));
     S.opts = null;
-    S.a1 = arcMark(ctx, PFG.C, PFG.A, nudge(PFG.C, PFG.E, PFG.A, 3), 1, K.teal);
-    S.a2 = arcMark(ctx, PFG.C, nudge(PFG.C, PFG.E, PFG.B, 3), PFG.B, 1, K.teal);
+    S.a1 = arcMark(ctx, PFG.C, PFG.A, nudge(PFG.C, PFG.E, PFG.A, 8), 1, K.teal);
+    S.a2 = arcMark(ctx, PFG.C, nudge(PFG.C, PFG.E, PFG.B, 8), PFG.B, 1, K.teal);
     await ctx.play(AnimGroup([S.a1.show(), S.a2.show(), ...S.n12.map((m) => Indicate(m, { scale: 1.4 }))]));
     for (const m of S.n12) m.set({ color: K.teal });
     await ctx.play(fadeAnim(S.big, 0.5));
@@ -651,7 +664,7 @@
     ask: 'Why is AE = BE, and what does it tell us about line CD?',
     answer: 'AE and BE are corresponding sides of the congruent triangles ACE and BCE, so they are equal; E is the midpoint, so line CD bisects AB. With the right angles, CD is the perpendicular bisector.',
   }, async (ctx) => {
-    tints(ctx, segs(['AE', 'BE'], K.truth));
+    tints(ctx, [...segs(['AE', 'BE'], K.truth), ['CD', K.truth]]);
     ctx.say();
     await ctx.play(fadeAnim(S.eqs, 0.5));
     drop(S.eqs); S.eqs = null; S.givenH = 0;
@@ -709,7 +722,7 @@
     ask: 'Give the reason for each of rows 7 to 11.',
     answer: '7 Corresponding parts of congruent triangles are equal; 8 Equal Pair Theorem; 9 Definition of perpendicular; 10 Corresponding parts of congruent triangles are equal; 11 Definition of bisect.',
   }, async (ctx) => {
-    tints(ctx, segs(['AE', 'BE'], K.truth));
+    tints(ctx, [...segs(['AE', 'BE'], K.truth), ['CD', K.truth]]);
     ctx.say();
     await ctx.play(S.t.p.hide());
     const t = (S.t = table(ctx, ROWS2, 7));
@@ -760,8 +773,8 @@
     S.cdSeg = seg(ctx, PFG.C, Dp, { color: K.violet, w: 3, z: 10 });
     await ctx.play(AnimGroup([LaggedStart(S.big.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.4 }), Create(S.cdSeg, { runTime: 0.6 })]));
     // ∡1 = ∡2
-    S.a1 = arcMark(ctx, PFG.C, PFG.A, nudge(PFG.C, PFG.E, PFG.A, 3), 1, K.teal);
-    S.a2 = arcMark(ctx, PFG.C, nudge(PFG.C, PFG.E, PFG.B, 3), PFG.B, 1, K.teal);
+    S.a1 = arcMark(ctx, PFG.C, PFG.A, nudge(PFG.C, PFG.E, PFG.A, 8), 1, K.teal);
+    S.a2 = arcMark(ctx, PFG.C, nudge(PFG.C, PFG.E, PFG.B, 8), PFG.B, 1, K.teal);
     await ctx.play(AnimGroup([S.a1.show(), S.a2.show()]));
     // S.A.S.: the small triangles ACE and BCE, CE shared
     await ctx.play(fadeAnim([S.big, S.cdSeg], 0.4));
@@ -785,7 +798,7 @@
   const SEG_SPEC = (ins) => spec([-3.3, -3.7, 3.3, 3.7], ins, { lp: 26, rp: 26 });
   const segAB = (ctx) => [seg(ctx, SG.A, SG.B), ...named(ctx, SG.A, 'A', 195), ...named(ctx, SG.B, 'B', -15), word(ctx, '6 cm', [-2, 0], -90, 16)];
   beat('seg-need', {
-    learn: 'To bisect this 6 cm $\\overline{AB}$, we need two points equidistant from A and B. How could a compass make them?',
+    learn: 'To bisect this 6 cm $\\overline{AB}$, the theorem says two points equidistant from A and B will do. How could a compass make them?',
     teach: 'Think: what makes equidistant points?',
     ask: 'To bisect AB we need two points each equidistant from A and B. How could a compass produce them?',
     answer: 'Arcs with the same opening drawn from A and from B: where they cross, a point is that one opening from A and from B.',
@@ -810,7 +823,7 @@
     S.arcB = arcMob(ctx, SG.B, () => S.r, SG.arcB[0], SG.arcB[1]);
   }
   beat('bisect-seg', {
-    learn: 'Swing arcs with one opening, 4\u00a0cm here, from A and from B. Where they cross, at C and D, a point is 4\u00a0cm from both: equidistant.',
+    learn: 'Swing arcs with one opening, 4\u00a0cm here, from A and from B. Each crossing, C and D, is 4\u00a0cm from both ends: equidistant.',
     teach: 'Watch the arcs cross at C and D',
     ask: 'Why is each crossing equidistant from A and B?',
     answer: 'It lies on the arc about A and on the arc about B, both drawn with the same opening, so it is that opening from A and from B.',
@@ -875,7 +888,7 @@
   });
 
   beat('draw-cd', {
-    learn: 'Back to a 4 cm opening. Draw the line through C and D. By the theorem it\'s the perpendicular bisector, so it cuts $\\overline{AB}$ at its midpoint.',
+    learn: 'Back to 4 cm. By the Equidistant Points Theorem, line CD is the perpendicular bisector: it cuts $\\overline{AB}$ at its midpoint.',
     teach: 'Watch line CD cut AB in half',
     ask: 'Why does line CD cut AB at its midpoint?',
     answer: 'C and D are each equidistant from A and B, so by the Equidistant Points Theorem they determine the perpendicular bisector, which passes through the midpoint of AB.',
@@ -901,7 +914,9 @@
 
   // ================================================================== bisecting an angle
   const AG = FIG.ANG;
-  const ANG_SPEC = (ins) => spec([-4.2, -2.1, 2.3, 3.6], ins, { lp: 26, rp: 26, bp: 30 });
+  // the 50° angle and its construction; ANG_WIDE also holds ∠A opened to 120° (its upper side reaches x = −4)
+  const ANG_SPEC = (ins) => spec([-1.9, -2.1, 3.9, 2.6], ins, { lp: 26, rp: 26, bp: 30 });
+  const ANG_WIDE = (ins) => spec([-4.3, -2.1, 3.9, 3.6], ins, { lp: 26, rp: 26, bp: 30 });
   const ang = () => FIG.angle(S.th);
   beat('ang-need', {
     learn: 'Now bisect an angle: draw the ray that splits ∠A into two equal angles. By eye it could be off, and we have no protractor.',
@@ -919,14 +934,14 @@
     S.aPt = named(ctx, AG.A, 'A', 200);
     await ctx.play(AnimGroup([LaggedStart(S.sides.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }), FadeIn(S.aPt, { runTime: 0.4 })]));
     // a try by eye: a little off the middle, dashed gray with a "?"
-    S.try = [seg(ctx, AG.A, FIG.polar(AG.A, 4.6, 40), { color: K.muted, w: 1.6, dash: [7, 6] }),
-      new Label('?', { at: FIG.polar(AG.A, 5.1, 40), size: ctx.narrow ? 16 : 19, color: K.muted, z: 26 })];
+    S.try = [seg(ctx, AG.A, FIG.polar(AG.A, 4.6, 32), { color: K.muted, w: 1.6, dash: [7, 6] }),
+      new Label('?', { at: FIG.polar(AG.A, 5.1, 32), size: ctx.narrow ? 16 : 19, color: K.muted, z: 26 })];
     await ctx.play(AnimGroup([Create(S.try[0], { runTime: 0.7 }), FadeIn(S.try[1], { runTime: 0.7 })]));
     void ui;
   });
 
   beat('ang-idea', {
-    learn: 'Copying an angle built triangles from equal lengths, and equal sides forced equal angles. Could two such triangles split ∠A?',
+    learn: 'When we copied an angle, triangles built from equal lengths came out with equal angles. Could two such triangles split ∠A?',
     teach: 'Think: can two triangles split ∠A?',
     ask: 'How could two congruent triangles, side by side inside ∠A, split it into equal halves?',
     answer: 'If two triangles share a side from A along the middle ray and have their other sides equal in pairs, S.S.S. makes them congruent, so their angles at A are equal: the ray bisects ∠A.',
@@ -940,7 +955,7 @@
     S.ghost = [new PathMob([AG.A, a.B, a.D], { closed: true, stroke: K.muted, width: 1.5 * ui, z: 6 }), new PathMob([AG.A, a.C, a.D], { closed: true, stroke: K.muted, width: 1.5 * ui, z: 6 })];
     for (const m of S.ghost) m.style.dash = `${6 * ui} ${4 * ui}`;
     await ctx.play(LaggedStart(S.ghost.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.5 }));
-    S.q = new Label('?', { at: [-0.2, 2.3], size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
+    S.q = new Label('?', { at: FIG.polar(AG.A, 4.2, 40), size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
     await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
     await ctx.wait(1.4);
   });
@@ -1011,7 +1026,7 @@
     ask: 'Which reason proves △ABD ≅ △ACD, and why does that make the ray AD bisect ∠A?',
     answer: 'S.S.S.: AB = AC (one arc about A), BD = CD (one opening about B and C), and AD = AD. Then ∠BAD and ∠CAD are corresponding angles, so they are equal.',
   }, async (ctx) => {
-    tints(ctx, segs(['BD', 'CD'], K.pink));
+    tints(ctx, [...segs(['BD', 'CD'], K.pink), ...segs(['AD'], K.violet)]);
     ctx.say();
     S.bd = [seg(ctx, () => ang().B, () => ang().D, { color: K.pink, w: 2.5, z: 10, dash: [6, 5] }), seg(ctx, () => ang().C, () => ang().D, { color: K.pink, w: 2.5, z: 10, dash: [6, 5] })];
     S.adSeg = seg(ctx, AG.A, () => ang().D, { color: K.violet, w: 3, z: 10 });
@@ -1028,8 +1043,8 @@
       AnimGroup(S.bd.map((m) => Indicate(m, { scale: 1.06 }))),
       Indicate(S.adSeg, { scale: 1.04 }),
     ]));
-    S.halves = [arcMark(ctx, AG.A, () => ang().B, nudge(AG.A, () => ang().D, () => ang().B, 2.5), 1, K.teal, { rpx: ctx.narrow ? 34 : 40 }),
-      arcMark(ctx, AG.A, nudge(AG.A, () => ang().D, () => ang().C, 2.5), () => ang().C, 1, K.teal, { rpx: ctx.narrow ? 34 : 40 })];
+    S.halves = [arcMark(ctx, AG.A, () => ang().B, nudge(AG.A, () => ang().D, () => ang().B, 8), 1, K.teal, { rpx: ctx.narrow ? 34 : 40 }),
+      arcMark(ctx, AG.A, nudge(AG.A, () => ang().D, () => ang().C, 8), () => ang().C, 1, K.teal, { rpx: ctx.narrow ? 34 : 40 })];
     await ctx.play(AnimGroup(S.halves.map((h) => h.show())));
   });
 
@@ -1046,15 +1061,14 @@
     drop(S.shades); S.opts = S.shades = null;
     const b = topBlock(ctx, [{ tex: halvesTex(), size: ctx.narrow ? 16 : 19 }]);
     S.read = b.mobs;
-    await ctx.play(AnimGroup([cam(ctx, ANG_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }), FadeIn(S.read, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([cam(ctx, ANG_WIDE(topIns(ctx, b.h)), { runTime: 0.8 }), FadeIn(S.read, { runTime: 0.5 })]));
     let last = '';
     S.read[0].addUpdater((m) => { const t = halvesTex(); if (t !== last) { last = t; m.setContent(t); } });
     const to = (deg, runTime) => { let t0 = 0; return tweenAnim(runTime, (a) => { S.th = t0 + (deg - t0) * a; }, { begin: () => { t0 = S.th; } }); };
-    await ctx.play(to(AG.range[0], 1.8));
-    await ctx.wait(0.3);
-    await ctx.play(to(AG.range[1], 2.4));
-    await ctx.wait(0.3);
-    await ctx.play(to(AG.theta, 1.6));
+    // from 50° open wide to 120°, then back to 50°
+    await ctx.play(to(AG.range[1], 2.8));
+    await ctx.wait(0.4);
+    await ctx.play(to(AG.range[0], 2.4));
   });
 
   // ================================================================== your turn: △TUG
@@ -1077,7 +1091,7 @@
   });
 
   const SAY_YT = {
-    notalways: 'Right: halving the angle doesn\'t halve the side across from it. It lands in the middle only when GT = GU.',
+    notalways: 'Right: halving the angle doesn\'t halve the side across from it. Here GT is much shorter than GU, so it misses the middle.',
     always: 'Tempting, since it bisects the angle. But halving an angle doesn\'t halve the side across from it. The next step shows it.',
     never: 'Sometimes it does: when GT = GU, the two halves of the triangle match by S.A.S. Here GT ≠ GU, so it misses.',
   };
@@ -1085,7 +1099,7 @@
     learn: 'Does the bisector of ∠G also bisect $\\overline{TU}$ into two equal parts? Tap one of the three boxes below, then ›.',
     teach: 'Tap one of the three boxes, then ›',
     ask: 'Does the bisector of ∠G also bisect TU?',
-    answer: 'Not always. Here it meets TU about 1.3 units left of the midpoint, because GT is much shorter than GU. It hits the midpoint only when GT = GU.',
+    answer: 'Not always. Here it meets TU about 1.3 units left of the midpoint, because GT is much shorter than GU. It hits the midpoint when GT = GU; here it doesn\'t.',
   }, async (ctx) => {
     tints(ctx, angs(['G'], K.teal));
     ctx.say();
@@ -1100,12 +1114,12 @@
 
   const WHY_ALWAYS = 'Halving the angle doesn\'t halve the opposite side. GT is much shorter than GU, so the bisector lands closer to T.';
   beat('your-turn-why', {
-    learn: 'Constructed: the bisector meets $\\overline{TU}$ at the teal dot, and the midpoint is the white one. GT is shorter than GU, so it lands nearer T.',
+    learn: 'Watch the compass bisect ∠G. Its ray meets $\\overline{TU}$ at the teal dot, left of the white midpoint: GT is shorter, so it lands nearer T.',
     teach: 'Compare the foot with the midpoint',
     ask: 'Where does the bisector of ∠G meet TU, compared with the midpoint of TU?',
     answer: 'At about (−1.29, −1.5), some 1.29 units left of the midpoint (0, −1.5): nearer T, because GT (about 4.1) is much shorter than GU (about 8.1).',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, angs(['G'], K.teal));
     if (S.ytPick === 'always') ctx.say(WHY_ALWAYS, 'Compare the bisector\'s foot with the midpoint'); else ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, TUG_SPEC(), { runTime: 0.8 })]));
     S.opts = null;
@@ -1166,14 +1180,16 @@
     drop([S.q, S.failArcs]); S.q = S.failArcs = null;
     const cp = S.cp;
     await ctx.play(cp.setTo(HK.A, HK.B, { runTime: 0.9 }));
-    const a = cp.arc(-14, 14, { runTime: 0.6 });
+    const a = cp.arc(-12, 12, { runTime: 0.6 });
     await ctx.play(a.anim);
-    S.a1 = named(ctx, HK.A1, "A'", -150, { px: 20 });
+    // on a narrow stage A′ and B′ sit straight below their points, clear of the short arcs and of M
+    const n = ctx.narrow;
+    S.a1 = named(ctx, HK.A1, "A'", n ? -90 : -150, { px: n ? 24 : 20 });
     await ctx.play(FadeIn(S.a1, { runTime: 0.4 }));
     await ctx.play(cp.setTo(HK.B, HK.A, { runTime: 0.9 }));
-    const b = cp.arc(166, 194, { runTime: 0.6 });
+    const b = cp.arc(168, 192, { runTime: 0.6 });
     await ctx.play(b.anim);
-    S.b1 = named(ctx, HK.B1, "B'", -30, { px: 20 });
+    S.b1 = named(ctx, HK.B1, "B'", n ? -90 : -30, { px: n ? 24 : 20 });
     await ctx.play(FadeIn(S.b1, { runTime: 0.4 }));
     S.stepArcs = [a.mob, b.mob];
     await ctx.play(cp.moveTo([0, 0.9], { runTime: 0.7 }));
@@ -1184,12 +1200,12 @@
   });
 
   beat('resolve-arcs', {
-    learn: 'Now A′B′ is short enough: the stuck opening is more than half of it, so arcs from A′ and B′ cross. Their line bisects $\\overline{A\'B\'}$ at M.',
+    learn: 'Now A′B′ is short enough: the stuck opening is more than half of it, so arcs from A′ and B′ cross. Their line bisects $\\overline{A\'B\'}$ at $M$.',
     teach: 'Watch the arcs from A′ and B′ cross',
     ask: 'Why can the stuck compass bisect A′B′ when it couldn\'t bisect AB?',
     answer: 'A′B′ is shorter than twice the stuck opening, so the opening is more than half of A′B′ and the arcs cross; the line through the crossings is its perpendicular bisector, through its midpoint M.',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, [['M', K.truth, 'tex']]);
     ctx.say();
     const cp = S.cp;
     cp.setState({ at: HK.A1, r: HK.r, heading: HK.arcA1[1] });
@@ -1207,20 +1223,22 @@
     const l = se.draw(HK.X[0], HK.X[1], { extend: 0.3, runTime: 1, color: K.truth, width: 2.5 });
     S.midLine = l.mob;
     await ctx.play(l.anim);
-    S.mPt = named(ctx, HK.M, 'M', 135, { px: 18, dot: K.truth, label: { color: K.truth } });
+    // M above and to the left, clear of the blue line and of the pink ticks
+    S.mPt = named(ctx, HK.M, 'M', 140, { px: ctx.narrow ? 20 : 18, dot: K.truth, label: { color: K.truth } });
     S.half = [seg(ctx, HK.A1, HK.M, { color: K.pink, w: 3, z: 11 }), seg(ctx, HK.M, HK.B1, { color: K.pink, w: 3, z: 11 })];
-    S.halfT = [ticks(ctx, HK.A1, HK.M, 2, K.pink), ticks(ctx, HK.M, HK.B1, 2, K.pink)];
+    const tk = (p, q) => CH4.ticks(ctx.scene, p, q, 2, { color: K.pink, width: 2, len: ctx.narrow ? 8 : 10, gap: ctx.narrow ? 3 : 4 });
+    S.halfT = [tk(HK.A1, HK.M), tk(HK.M, HK.B1)];
     await ctx.play(AnimGroup([FadeIn(S.mPt, { runTime: 0.4 }), ...S.half.map((m) => Create(m, { runTime: 0.6 })), ...S.halfT.map((t) => t.show())]));
   });
 
   const RS = { cut: `${tc(K.gold, "AA'")} = ${tc(K.gold, "BB'")}`, half: `${tc(K.pink, "A'M")} = ${tc(K.pink, "B'M")}` };
   beat('resolve-same', {
-    learn: 'Is M the midpoint of AB too? A to M is a gold piece plus a pink half, and so is B to M. So AM\u00a0=\u00a0BM.',
-    teach: 'Watch AM turn into BM',
+    learn: 'Is $M$ the midpoint of AB too? From each end, the way to it is a gold piece plus a pink half. So AM\u00a0=\u00a0BM.',
+    teach: 'Watch AA′ + A′M become BB′ + B′M',
     ask: 'Why is M also the midpoint of AB?',
     answer: 'AM = AA′ + A′M (A′ is between A and M). Substituting the equal lengths BB′ for AA′ and B′M for A′M gives BB′ + B′M, which is BM. So AM = BM.',
   }, async (ctx) => {
-    tints(ctx, segs(['AM', 'BM'], K.truth));
+    tints(ctx, [...segs(['AM', 'BM'], K.truth), ['M', K.truth, 'tex']]);
     ctx.say();
     const ui = ctx.uiScale, size = ctx.narrow ? 16 : 20, cx = centerX(ctx);
     const h = W.measure(RS.cut, { tex: true, size: size * ui }).h, gap = 6 * ui;
@@ -1240,22 +1258,25 @@
     S.eqs[2] = to;
     const L4 = new Label(`\\text{so } ${tc(K.truth, 'AM = BM')}`, { space: 'hud', at: [cx, y2], size, z: 30 });
     S.eqs.push(L4);
-    await ctx.play(FadeIn(L4, { runTime: 0.6 }));
-    S.am = [seg(ctx, HK.A, HK.M, { color: K.truth, w: 2, z: 8 }), seg(ctx, HK.M, HK.B, { color: K.truth, w: 2, z: 8 })];
-    await ctx.play(AnimGroup([Indicate(S.mPt, { scale: 1.6 }), ...S.am.map((m) => Create(m, { runTime: 0.6 }))]));
+    // AM and BM as blue measures under the figure (below the lower crossing, clear of every label), one blue tick each,
+    // drawn with the line "so AM = BM"
+    const yLow = HK.X[1][1] - 0.3;
+    S.am = [measure(ctx, HK.A, HK.M, K.truth, yLow, 14), measure(ctx, HK.M, HK.B, K.truth, yLow, 14)];
+    await ctx.play(AnimGroup([FadeIn(L4, { runTime: 0.6 }), ...S.am.map((m) => m.show())]));
+    await ctx.play(Indicate(S.mPt, { scale: 1.6 }));
   });
 
   const RES_SAY = {
-    yes: 'You said yes, and it works: step in from both ends, bisect the shorter A′B′, and its midpoint M is the midpoint of AB too.',
-    no: 'It can be done after all: step in from both ends, bisect the shorter A′B′, and its midpoint M is the midpoint of AB too.',
+    yes: 'You said yes, and it works: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
+    no: 'It can be done after all: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
   };
   beat('resolve', {
-    learn: 'So yes: step in from both ends, bisect the shorter A′B′, and its midpoint M is the midpoint of AB too.',
+    learn: 'So yes: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
     teach: 'Compare your guess with the answer',
     ask: 'Can the friend find the exact midpoint of AB with the stuck compass? How?',
     answer: 'Yes: mark A′ and B′ one stuck opening in from A and B; arcs from A′ and B′ cross, and the line through the crossings bisects A′B′ at M; AM = BM, so M is the midpoint of AB.',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, [['M', K.truth, 'tex']]);
     await ctx.play(fadeAnim(S.eqs, 0.5));
     drop(S.eqs); S.eqs = null;
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
@@ -1274,7 +1295,7 @@
     'To bisect an angle: an arc from the vertex, then equal arcs from where it crosses the sides; draw the ray to where they meet. S.S.S. says why.',
   ];
   beat('takeaway', {
-    learn: 'What to keep: two points equidistant from a segment\'s ends fix its perpendicular bisector. That bisects segments; S.S.S. bisects angles.',
+    learn: 'What to keep: two points equidistant from a segment\'s ends fix its perpendicular bisector. Arcs find them. S.S.S. backs the angle bisection.',
     teach: 'What to keep from this lesson',
     ask: 'What fixes the perpendicular bisector of a segment, and how are segments and angles bisected?',
     answer: 'Two points each equidistant from the endpoints. Segments: equal arcs from both ends, more than half the segment, and the line through their crossings. Angles: an arc from the vertex, equal arcs from its crossings, the ray to their meeting point; S.S.S. proves it.',
