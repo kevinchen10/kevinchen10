@@ -57,7 +57,7 @@ async function dragWorld(page, a, b) {
 }
 const EXPLORE = {
   'turn-tracing': [[[1.888, 2.331], [-2.298, 1.928]], [[-2.298, 1.928], [-1.888, -2.331]]],
-  'turn-mirror': [[[2.5, 4.33], [3.83, 3.214]], [[4.5, -1], [3.5, -1.5]]],
+  'turn-mirror': [[[2.8, 4.85], [4.29, 3.6]], [[4.5, -1], [3.5, -1.5]]],
 };
 async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
@@ -145,7 +145,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['which-move', 'fold', /^A fold turns it upside down, but it still faces right/], ['which-move', 'slide', /^A slide keeps it right side up/],
+  const cases = [['which-move', 'fold', /^Folded over the horizontal line between them, it turns upside down but still faces right/], ['which-move', 'slide', /^A slide keeps it right side up/],
     ['crossing', 'slide', /^Parallel mirrors make a slide, but these cross/], ['crossing', 'one', /^One reflection would leave it flipped over/],
     ['guess-angle', 'a60', /^Tempting, but two copies of the 60° angle x fit inside ∡APG/], ['guess-angle', 'dep', /^A fair worry\. Here ∡APG is 120°, twice 60°/],
     ['your-turn', 'a90', /^90° is the angle between the mirrors, not the turn/], ['your-turn', 'a45', /^The turn is not half the angle between the mirrors but twice it/]];
@@ -188,7 +188,7 @@ test('your turn: the tempting 90° gets its own explanation and a red cross; 180
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const i = await idx(page, 'your-turn');
   await goTo(page, i); await settle(page);
-  assert.match(await text(page, '#caption'), /^Your turn\. Here ℓ₁ and ℓ₂ are perpendicular\. NO is reflected through ℓ₁, then ℓ₂, to N′O′/);
+  assert.match(await text(page, '#caption'), /^Your turn\. Here ℓ₁ ⊥ ℓ₂\. Segment NO is reflected through ℓ₁, then ℓ₂, to N′O′\. What is this rotation’s magnitude\?/);
   await page.locator('[data-opt="a90"]').click();
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /90° is the angle between the mirrors, not the turn\. The turn is twice that, 180°/);
@@ -225,7 +225,7 @@ test('the lesson\'s numbers on screen: a 180° turn of the tortoise; x = 60° an
   assert.match(await screen(page), /∡APG = 120°/);
   assert.equal(await at('turn-mirror'), 'exploring');
   assert.match(await screen(page), /moved: 0 of 2/);
-  await dragWorld(page, [2.5, 4.33], [3.83, 3.214]);
+  await dragWorld(page, [2.8, 4.85], [4.29, 3.6]);
   assert.match(await screen(page), /x = 40° .*∡APG = 80° .*moved: 1 of 2/);
   assert.equal(await nextLocked(page), true);
   await dragWorld(page, [4.5, -1], [3.5, -1.5]);
@@ -272,7 +272,8 @@ test('first-timer order: shown before asked, need and idea before the reason, wo
     ['center-magnitude', /\*center\*.*\*magnitude\*/], ['your-turn-why', /\*half-turn\*/]]) assert.match(g[id].learn, re, id);
   assert.match(g.pinned.learn, /pin/, 'what a pin does is shown before the pin is asked about');
   assert.match(g['why-need'].learn, /\?/);
-  assert.match(g['why-idea'].learn, /^What does a reflection keep\?/, 'the idea is posed as a question');
+  assert.match(g['why-idea'].ask, /^What does a reflection keep/, 'the idea is posed as a question');
+  assert.match(g['why-idea'].learn, /ℓ₁ flips ray PA onto PD, and ℓ₂ flips PD onto PG/, 'the reason for the cuts comes with them');
   assert.match(g.halves.learn, /Isometry Angle Theorem/);
   assert.match(g.sum.learn, /Betweenness of Rays Theorem/);
   assert.match(g.isometry.learn, /isometry/);
@@ -295,7 +296,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   await page.waitForTimeout(300);
   const t = await screen(page);
   assert.match(t, /rotation is the composite of two reflections through intersecting lines/);
-  assert.match(t, /magnitude, the angle every point turns through, is twice the angle between the mirrors/);
+  assert.match(t, /magnitude, the angle every point turns through, is twice x, the acute \(or right\) angle between the mirrors/);
   assert.match(t, /Every rotation is an isometry/);
   assert.deepEqual(errors, []);
   await ctx.close();

@@ -28,8 +28,17 @@ test('tortoises: the bottom one is the half-turn of the top one about P, and ref
   }));
   const headTop = top.paths[8].pts[3], headFold = CH8.reflect(headTop, [[0, 0], [1, 0]]), headBottom = bottom.paths[8].pts[3];
   assert.ok(headFold[0] > 0 && headBottom[0] < 0, 'folded, the head still points right; the bottom one points left');
-  // P halves each pair: head, tail, foot
-  for (const k of ['head', 'tail', 'foot']) { const p = T.marks[k], q = CH8.turn(p, T.P, 180); assert.ok(near([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], T.P)); }
+  // P halves each pair: head, tail, top of the shell
+  for (const k of ['head', 'tail', 'shell']) { const p = T.marks[k], q = CH8.turn(p, T.P, 180); assert.ok(near([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], T.P)); }
+  // the three partner segments run well apart (as lines through P, at least 30° between any two), and P's name sits at
+  // least 30° from each of them, so no two segments, ticks or the name pile up
+  const lineDeg = (p) => ((FIG.heading(T.P, p) % 180) + 180) % 180;
+  const apart = (a, b) => { const d = Math.abs(a - b) % 180; return Math.min(d, 180 - d); };
+  const ls = ['head', 'tail', 'shell'].map((k) => lineDeg(T.marks[k]));
+  for (let i = 0; i < 3; i++) {
+    for (let j = i + 1; j < 3; j++) assert.ok(apart(ls[i], ls[j]) >= 30, `segments ${i} and ${j} are ${apart(ls[i], ls[j])}° apart`);
+    assert.ok(apart(ls[i], T.pinNameDeg % 180) >= 30, `P's name clears segment ${i}`);
+  }
 });
 
 test('triangles: D, E, F and G, H, I; the turn is 120° = 2 × 60° about P for every point', () => {
@@ -80,6 +89,16 @@ test('the other order: through ℓ₂ first, A turns 120° clockwise, to heading
     for (const q of [back(T[k]), CH8.reflect(T[k], FIG.line(60))]) assert.ok(inBox(q, FIG.TRI.orderBox));
   }
   assert.equal(r(FIG.heading([0, 0], back(T.A)), 1), -132.5);
+  // the sweep of ℓ₂ in that beat: both ways round stay equal and opposite, and every image stays in the view
+  const [hi, home] = FIG.TRI.orderSweep;
+  assert.equal(home, FIG.TRI.h2);
+  for (let h = home; h <= hi; h += 2.5) {
+    const there = CH8.then(R(FIG.line(0)), R(FIG.line(h))), andBack = CH8.then(R(FIG.line(h)), R(FIG.line(0)));
+    for (const k of ['A', 'B', 'C']) {
+      assert.ok(near(there(T[k]), CH8.turn(T[k], [0, 0], 2 * h)) && near(andBack(T[k]), CH8.turn(T[k], [0, 0], -2 * h)), `${k} turns ±${2 * h}°`);
+      for (const q of [there(T[k]), andBack(T[k])]) assert.ok(inBox(q, FIG.TRI.orderBox), `${q} in the view at ℓ₂ ${h}°`);
+    }
+  }
 });
 
 test('your turn: with ℓ₁ ⊥ ℓ₂, NO goes to N′(−1.5, −2.8), O′(−3.5, −1.2): a half-turn, 180° = 2 × 90°', () => {

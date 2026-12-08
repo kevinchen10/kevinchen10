@@ -36,7 +36,7 @@ export default {
     'turn-mirror': {
       right: async (h) => {
         const counter = async () => (await h.screenText()).match(/moved: (\d) of 2/)?.[1];
-        await h.drag([2.5, 4.33], [3.83, 3.214]);
+        await h.drag([2.8, 4.85], [4.29, 3.6]);
         await h.page.waitForTimeout(300);
         if ((await counter()) !== '1') h.problem(`turn-mirror: the counter should read 1, it reads ${await counter()}`);
         if (!(await h.locked())) h.problem('turn-mirror: Continue opened after one drag');

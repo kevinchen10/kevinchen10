@@ -55,8 +55,10 @@
     { pts: [[-0.95, -0.35], [-1.05, -0.75], [-0.8, -0.75]] }, { pts: [[-0.6, -0.35], [-0.55, -0.62]] }, // back legs
     { pts: [[-1.6, -0.22], [-1.92, -0.4]] }, // tail
   ];
-  // three points and their partners, for the pin beat: the head tip, the tip of the tail, the front foot
-  F.TORT.marks = { head: F.TORT.head, tail: F.add(F.TORT.at, [-1.92, -0.4]), foot: F.add(F.TORT.at, [1.3, -0.75]) };
+  // three points and their partners, for the pin beat: the head tip (heading 51°), the tip of the tail (about 134°) and the
+  // top of the shell (90°), so the three dashed partner segments through P run well apart; P's name sits at 190° in that beat
+  F.TORT.marks = { head: F.TORT.head, tail: F.add(F.TORT.at, [-1.92, -0.4]), shell: F.add(F.TORT.at, [0, 0.95]) };
+  F.TORT.pinNameDeg = 190;
   F.TORT.demoPin = F.TORT.marks.tail;
   // the top tortoise, and the bottom one (its half-turn about P), as CH8.figure specs; the eye is a dot
   F.tortoiseSpec = (id = 'top', upsideDown = false) => {
@@ -73,7 +75,7 @@
   // fixed offsets from A, so dragging A moves the triangle without turning it. D, E, F lie between the mirrors; G, H, I
   // beyond ℓ₂: the turn is 120°, twice x.
   F.TRI = {
-    P: [0, 0], A: [4.5, -1], dB: [-2.1, -1.4], dC: [0.3, -1.8], h1: 0, h2: 60, m2len: 5,
+    P: [0, 0], A: [4.5, -1], dB: [-2.1, -1.4], dC: [0.3, -1.8], h1: 0, h2: 60, m2len: 5.6,
     box: [-5, -3.5, 6.5, 6.2], boxNarrow: [-4.6, -3.4, 6.2, 6.0],
     // the circles about P through A, B and C reach down to y −5.6
     circleBox: [-6, -6, 6.4, 6.2],
@@ -82,8 +84,9 @@
     dragBox: [-5.2, -3.6, 6.5, 6.5],
     // the reason for 2x: around P, the rays to A, D and G and the two mirrors
     whyBox: [-2.2, -1.8, 5.2, 5], whyBoxNarrow: [-2.2, -1.6, 5.2, 4.9],
-    // the mirrors in the other order: A lands at heading −132.5°
-    orderBox: [-5.6, -4, 6.5, 6.2],
+    // the mirrors in the other order: A lands at heading −132.5°; in that beat ℓ₂ sweeps from 60° up to 80° and back, so
+    // both images stay in the view
+    orderBox: [-5.6, -4, 6.5, 6.2], orderSweep: [80, 60],
   };
   F.triPts = (A = F.TRI.A) => ({ A: A.slice(), B: F.add(A, F.TRI.dB), C: F.add(A, F.TRI.dC) });
   F.line = (deg, c = F.TRI.P) => [c.slice(), F.polar(c, 1, deg)];

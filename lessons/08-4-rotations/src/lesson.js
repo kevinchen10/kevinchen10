@@ -104,8 +104,15 @@
   const HEAD = 8, LEGS = [9, 10, 11, 12];
   const parts = (f, ks) => ks.map((k) => f.paths[k]);
   const tracingOf = (ctx, f, id, o = {}) => f.copy(Object.assign({ id, look: 'tracing', names: false, z: 6 }, o));
-  // the pin P: a white dot and its name
-  const pinP = (ctx) => point(ctx, P0, 'P', 225, { r: 5 });
+  // the pin P: a white dot and its name (down-left of P, clear of crossing mirrors; at TORT.pinNameDeg while the partner
+  // segments and the turning ray are shown)
+  const pinP = (ctx, nameDeg = 225, gap) => point(ctx, P0, 'P', nameDeg, { r: 5, gap });
+  // move P's name to another heading: the old name fades as the new one writes
+  function moveName(ctx, nameDeg) {
+    const np = pinP(ctx, nameDeg), old = S.P.lab;
+    S.P = { dot: S.P.dot, lab: np.lab, mobs: [S.P.dot, np.lab], show: np.show };
+    return AnimGroup([FadeOut(old, { runTime: 0.4 }), Write(np.lab, { runTime: 0.5 })]);
+  }
 
   beat('tortoises', {
     learn: 'Two drawings of a tortoise: one right side up, one upside down. Every point of the top tortoise has a partner point in the bottom one.',
@@ -126,15 +133,15 @@
 
   // ================================================================== which-move: fold, slide or turn?
   const WM_SAY = {
-    turn: 'Yes. Folded, the tracing still faces right; slid, it stays right side up. Only a turn makes it upside down and facing left.',
-    fold: 'A fold turns it upside down, but it still faces right, and the bottom one faces left. Only a turn makes it fit.',
+    turn: 'Yes. Folded over the horizontal line, it still faces right; slid, it stays right side up. Only a turn makes it upside down and facing left.',
+    fold: 'Folded over the horizontal line between them, it turns upside down but still faces right; the bottom one faces left. Only a turn fits.',
     slide: 'A slide keeps it right side up. Only a turn makes it fit: upside down and facing left.',
   };
   beat('which-move', {
     learn: 'A fold over a line, a slide, or a turn: which move could carry the top tortoise onto the bottom one? Tap a box below.',
     teach: 'Tap the box with the move that fits.',
     ask: 'Which move could carry the top tortoise onto the bottom one: a fold over a line, a slide, or a turn?',
-    answer: 'A turn. A fold over a horizontal line turns it upside down but leaves it facing right; a slide keeps it right side up. Only a half turn makes it upside down and facing left.',
+    answer: 'A turn. A fold over a horizontal line turns it upside down but leaves it facing right; a slide keeps it right side up. Only a half-turn makes it upside down and facing left.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tt;
@@ -219,7 +226,7 @@
   });
 
   // ================================================================== pin: call it P; each pair is halved by P
-  const PAIRS = ['head', 'tail', 'foot'];
+  const PAIRS = ['head', 'tail', 'shell'];
   beat('pin', {
     learn: 'Call the pin P. Each point of the top tortoise and its partner below sit on opposite sides of P, just as far from it.',
     teach: 'The pin P halves each pair.',
@@ -231,7 +238,7 @@
     if (g) g.lock();
     await ctx.play(fadeAll([...(g ? g.mobs : []), ...S.tr.mobs], 0.5));
     S.guess = null; S.tr = null;
-    S.P = pinP(ctx);
+    S.P = pinP(ctx, TORT.pinNameDeg, 18);
     await ctx.play(S.P.show());
     S.halves = [];
     for (let i = 0; i < PAIRS.length; i++) {
@@ -268,14 +275,14 @@
     S.arc = turnArc(ctx);
     await ctx.play(AnimGroup([fan.show(), FadeIn(S.hdot, { runTime: 0.4 })]));
     ctx.scene.add(S.arc);
-    if (ctx.rebuilding) { S.turn = 180; fan.set('h', TORT.target); say(ctx, TT_DONE, 'A half turn: 180°.'); return; }
+    if (ctx.rebuilding) { S.turn = 180; fan.set('h', TORT.target); say(ctx, TT_DONE, 'A half-turn: 180°.'); return; }
     let done = false;
     const w = (S.drag = fan.drag('h', { range: TORT.range, snap: 1, label: 'The white dot on the tracing’s head: drag it to turn the tracing about P' }));
     w.on((d) => {
       let turn = d.deg - TORT.headDeg;
       if (Math.abs(turn - 180) <= TORT.snapTol && turn !== 180) { turn = 180; fan.set('h', TORT.target); }
       S.turn = turn;
-      if (!done && turn === 180) { done = true; say(ctx, TT_DONE, 'A half turn: 180°.'); }
+      if (!done && turn === 180) { done = true; say(ctx, TT_DONE, 'A half-turn: 180°.'); }
       ctx.poke();
     });
     await ctx.explore({ done: () => done });
@@ -285,7 +292,7 @@
 
   // ================================================================== rotation-image: the name
   beat('rotation-image', {
-    learn: 'Turning a figure about a fixed point like P is called a *rotation*. The bottom tortoise is a *rotation image* of the top one.',
+    learn: 'Think of turning a figure about a fixed point like P as a *rotation*. The bottom tortoise is a *rotation image* of the top one.',
     teach: 'A turn about a point: a rotation.',
     ask: 'What is a rotation, and what is the bottom tortoise called?',
     answer: 'Turning a figure about a fixed point. The bottom tortoise is a rotation image of the top one: a turn of 180° about P carries one onto the other.',
@@ -315,7 +322,7 @@
   }
   beat('crossing', {
     learn: 'Two reflections through parallel mirrors make a slide. What do two reflections through mirrors that cross at P make? Tap a box below.',
-    teach: 'Tap what crossing mirrors make.',
+    teach: 'Tap the box with what they make.',
     ask: 'Two reflections through parallel mirrors make a slide. What do two reflections through mirrors that cross at P make?',
     answer: 'A turn about P. Reflecting the top tortoise through ℓ₁ and then through ℓ₂ lands it exactly on the bottom tortoise, as the turn about P did.',
   }, async (ctx) => {
@@ -324,7 +331,8 @@
     await ctx.play(fadeAll([...S.tr.mobs, ...S.fan.mobs, ...arcMobs(S.arc)], 0.5));
     S.tr = null; S.fan = null; S.arc = null;
     S.grey = tortMirrors(ctx, false);
-    await ctx.play(AnimGroup([S.grey.l1.show(), S.grey.l2.show()]));
+    // P's name moves back down-left, between the mirrors
+    await ctx.play(AnimGroup([S.grey.l1.show(), S.grey.l2.show(), moveName(ctx, 225)]));
     const w = (S.opts = options(ctx, [{ id: 'slide', text: 'A slide' }, { id: 'turn', text: 'A turn about P' }, { id: 'one', text: 'A single reflection' }]));
     await ctx.play(frame(ctx, tortBox(ctx), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
@@ -363,7 +371,7 @@
 
   // ================================================================== definition (card)
   beat('definition', {
-    learn: 'So a *rotation* is defined as the composite of two reflections through *intersecting* (crossing) lines: a translation’s recipe, with crossing mirrors.',
+    learn: 'To make it exact: a *rotation* is the composite of two reflections through *intersecting* lines, a translation’s recipe with crossing mirrors.',
     teach: 'Definition of a rotation.',
     ask: 'How is a rotation defined?',
     answer: 'A transformation is a rotation if and only if it is the composite of two reflections, one after the other, through intersecting lines.',
@@ -415,7 +423,8 @@
   // ================================================================== same-angle: a tracing turns about P onto △GHI
   const RAYS = ['A', 'B', 'C'];
   const rayTo = (p, o = {}) => seg(P0, p, Object.assign({ stroke: K.muted, width: 1.5, dash: '5 5', cap: 'butt', z: 3 }, o));
-  const turnRpx = (ctx, i) => (ctx.narrow ? [26, 36, 46] : [30, 42, 54])[i];
+  // A's turn is the outermost arc: it stays on as ∡APG, well outside the small teal arc x between the mirrors
+  const turnRpx = (ctx, i) => (ctx.narrow ? [46, 26, 36] : [54, 30, 42])[i];
   beat('same-angle', {
     learn: 'A tracing of △ABC turns about P onto △GHI. ∡APG, ∡BPH and ∡CPI grow together: every point turns through the same angle.',
     teach: 'All points turn through one angle.',
@@ -434,6 +443,9 @@
     await ctx.play(AnimGroup([tr.arrive({ how: 'fade', runTime: 0.5 }), ...S.fixed.map((m) => Create(m, { runTime: 0.6 }))]));
     for (const m of [...S.moving, ...S.turns]) ctx.scene.add(m);
     await ctx.play(tween(S, { turn: 120 }, 2.6));
+    // the moving rays now end on G, H and I: dashed rays PG, PH and PI take their place
+    S.toImg = RAYS.map((k) => rayTo(t.ghi.p(k)));
+    ctx.scene.add(...S.toImg);
     await ctx.play(AnimGroup([tr.hide({ runTime: 0.5 }), fadeAll(S.moving, 0.5)]));
     S.tr = null; S.moving = null;
     // the three turns, laid on top of each other: they match
@@ -451,18 +463,18 @@
     ctx.say();
     const t = S.tri;
     // keep the turn of A (rays PA and PG); the other two step back
-    await ctx.play(fadeAll([...S.turns.slice(1).flatMap(arcMobs), ...S.fixed.slice(1)], 0.5));
+    await ctx.play(fadeAll([...S.turns.slice(1).flatMap(arcMobs), ...S.fixed.slice(1), ...S.toImg.slice(1)], 0.5));
     // the turn of A stays, now measured to G itself (the same arc, so nothing moves)
     for (const m of arcMobs(S.turns[0])) ctx.scene.remove(m);
     S.apg = apgArc(ctx, turnRpx(ctx, 0));
     ctx.scene.add(S.apg);
     S.turns = null;
     S.pa = S.fixed[0]; S.fixed = null;
-    S.pg = rayTo(t.ghi.p('A'));
-    await ctx.play(Create(S.pg, { runTime: 0.6 }));
+    S.pg = S.toImg[0]; S.toImg = null;
     S.words = [
       words(ctx, 'center', P0, K.white, { dx: -46 * ctx.uiScale, dy: 30 * ctx.uiScale, size: small(ctx) }),
-      words(ctx, 'magnitude', FIG.polar(P0, ctx.narrow ? 1.7 : 1.9, 150), K.pink, { size: small(ctx) }), // the empty corner left of PG, clear of the triangles
+      // the empty corner left of PG, clear of the triangles, the arc and ℓ₁
+      words(ctx, 'magnitude', ctx.narrow ? FIG.polar(P0, 2.9, 145) : FIG.polar(P0, 2.3, 148), K.pink, { size: small(ctx) }),
     ];
     await ctx.play(AnimGroup([Indicate(t.P.mobs, { scale: 1.6, runTime: 0.8 }), Write(S.words[0], { runTime: 0.6 })]));
     await ctx.play(AnimGroup([S.apg.flash(), Write(S.words[1], { runTime: 0.6 })]));
@@ -475,7 +487,7 @@
     return new PathMob(pts, { stroke: K.muted, width: 1.5, z: 2, cap: 'butt' });
   };
   beat('circles', {
-    learn: 'As it turns, each point stays just as far from P, so it moves along a circle about P: through A and G, through B and H, through C and I.',
+    learn: 'As the tracing turns, each point keeps its distance from P, so it moves on a circle about P: through A and G, B and H, C and I.',
     teach: 'Each point moves on a circle about P.',
     ask: 'Draw circles about P through A, B and C. What do you notice?',
     answer: 'The circle through A passes through G, the one through B through H, and the one through C through I: turning about P keeps each point’s distance from P.',
@@ -494,24 +506,24 @@
 
   // ================================================================== guess-angle: the turn against the mirror angle
   // small: inside the numbered pieces around P (the why beats), so its name clears their arcs
-  const xArc = (ctx, small) => arcAt(ctx, P0, () => FIG.polar(P0, 1, TRI.h1), () => FIG.polar(P0, 1, S.t.h2), { rpx: small ? 18 : ctx.narrow ? 24 : 28, color: K.teal, label: 'x', size: ctx.narrow ? 14 : 16, labelGap: small ? 3 : 8 });
-  const apgArc = (ctx, rpx) => arcAt(ctx, P0, () => S.tri.abc.p('A'), () => S.tri.ghi.p('A'), { rpx: rpx || (ctx.narrow ? 26 : 30), color: K.pink, width: 2.2, label: '' });
+  const xArc = (ctx, small) => arcAt(ctx, P0, () => FIG.polar(P0, 1, TRI.h1), () => FIG.polar(P0, 1, S.t.h2), { rpx: small ? 18 : ctx.narrow ? 22 : 26, color: K.teal, label: 'x', size: ctx.narrow ? 14 : 16, labelGap: small ? 3 : 5 });
+  const apgArc = (ctx, rpx) => arcAt(ctx, P0, () => S.tri.abc.p('A'), () => S.tri.ghi.p('A'), { rpx: rpx || turnRpx(ctx, 0), color: K.pink, width: 2.2, label: '' });
   const GA_SAY = {
-    a120: 'Yes, 120°: twice the angle between the mirrors. Next, drag things around to test other places.',
-    a60: 'Tempting, but two copies of the 60° angle x fit inside ∡APG. The turn is 120°, twice the angle between the mirrors.',
-    dep: 'A fair worry. Here ∡APG is 120°, twice 60°. Next, drag the triangle and the violet mirror to test other places.',
+    a120: 'Yes, 120°: twice x, the angle between the mirrors. Next, drag things around to test other places.',
+    a60: 'Tempting, but two copies of the 60° angle x fit inside ∡APG. The turn is 120°, twice x.',
+    dep: 'A fair worry. Here ∡APG is 120°, twice 60°. Next, drag the triangle and ℓ₂ to test other places.',
   };
   beat('guess-angle', {
-    learn: 'The mirrors cross at 60°: call that angle x. Through what angle does the rotation turn each point? What is ∡APG? Tap a box below.',
+    learn: 'Call the 60° angle from ℓ₁ to ℓ₂ x (the teal arc). Through what angle does each point turn: what is ∡APG? Tap a box below.',
     teach: 'Tap the box with the size of ∡APG.',
     ask: 'The mirrors cross at an angle x = 60°. Through what angle does the rotation turn each point: what is ∡APG?',
-    answer: '120°: twice the angle between the mirrors. Two copies of the 60° angle x fill ∡APG exactly.',
+    answer: '120°: twice x, the acute angle between the mirrors. Two copies of the 60° angle x fill ∡APG exactly.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
     await ctx.play(AnimGroup([fadeAll(S.circles, 0.5), frame(ctx, triBox(ctx), tagIns(ctx, 1), 0.7)]));
     S.circles = null;
-    // the turn of A, measured from P: a fresh pink arc (inside) replaces the one of the tracing
+    // the angle x between the mirrors: a small teal arc inside the pink ∡APG
     S.x = xArc(ctx);
     S.xTag = tag(ctx, 'x = 60°', K.teal, 0);
     await ctx.play(AnimGroup([S.x.show(), Write(S.xTag, { runTime: 0.5 })]));
@@ -536,7 +548,7 @@
   // ================================================================== turn-mirror: drag ℓ₂ and the triangle (habit d)
   const TM_DONE = 'Wherever they go, ∡APG stays exactly twice x.';
   beat('turn-mirror', {
-    learn: 'Drag the white dot on the violet mirror to turn it, and the white dot at A to move the triangle. Watch x and ∡APG.',
+    learn: 'Drag the white dot on ℓ₂ to turn it, and the white dot at A to move the triangle. Watch x and ∡APG.',
     teach: 'Drag the white dots on ℓ₂ and at A.',
     ask: 'As the second mirror turns and the triangle moves, how do x and ∡APG change?',
     answer: 'Both can change, but ∡APG is always exactly 2x: for example x = 40° gives ∡APG = 80°.',
@@ -547,6 +559,8 @@
     const old = [...(S.opts ? others(ctx, [...triMobs(t), ...arcMobs(S.apg), S.pa, S.pg, ...arcMobs(S.x), S.xTag, S.apgTag, ...S.copies.flatMap(arcMobs)]) : []), ...S.copies.flatMap(arcMobs)];
     S.opts = null; S.copies = null;
     t.def.set({ opacity: 1 });
+    // only A, D and G matter here: the other names step back, so they cannot pile up as the mirror turns
+    for (const f of [t.abc, t.def, t.ghi]) for (const m of f.names) if (m.ptId !== 'A') m.set({ opacity: 0 });
     await ctx.play(AnimGroup([fadeAll([...old, S.pa, S.pg], 0.4), frame(ctx, TRI.dragBox, tagIns(ctx, 3), 0.7)]));
     S.pa = null; S.pg = null;
     // the pink turn of A follows the drags; its readout and x's too
@@ -570,7 +584,7 @@
     S.mdot = new Dot(fan.ray('m').tip(), { r: 8, style: { fill: K.white, stroke: 'none' }, z: 30 });
     S.mdot.addUpdater((m) => { m.p = fan.ray('m').tip(); });
     ctx.scene.add(S.mdot);
-    const wm = fan.drag('m', { range: TRI.range, snap: 1, label: 'The white dot on the violet mirror: drag it to turn the mirror about P' });
+    const wm = fan.drag('m', { range: TRI.range, snap: 1, label: 'The white dot on ℓ₂: drag it to turn the mirror about P' });
     wm.on((d) => {
       S.t.h2 = d.deg;
       if (!st.moved.M && Math.abs(d.deg - TRI.h2) >= 3) { st.moved.M = true; done(); }
@@ -625,16 +639,19 @@
       3: dbl(PC.d, TRI.h2, '3'), 4: dbl(TRI.h2, PC.g, '4'),
     };
   };
+  const WI_ASK = 'What does a reflection keep that could help?';
   beat('why-idea', {
-    learn: 'What does a reflection keep? Angle measures. So cut ∡APG along both mirrors and along the ray PD: four angles, numbered 1 to 4.',
+    learn: 'A reflection keeps angle measures. ℓ₁ flips ray PA onto PD, and ℓ₂ flips PD onto PG. So cut ∡APG at ℓ₁, PD and ℓ₂: angles 1 to 4.',
     teach: 'Cut ∡APG along the mirrors and PD.',
     ask: 'What does a reflection keep, and where should ∡APG be cut to use it?',
     answer: 'Angle measures. Cut ∡APG along ℓ₁, along the ray PD and along ℓ₂: ℓ₁ carries PA to PD, and ℓ₂ carries PD to PG, so the pieces come in matching pairs.',
   }, async (ctx) => {
-    ctx.say();
+    // the question first, on its own; it stands for a moment before the answer and the cuts
+    say(ctx, WI_ASK, 'What does a reflection keep?');
     await ctx.play(fadeAll([S.qm], 0.3));
     S.qm = null;
-    await ctx.wait(1.2); // the question stands for a moment before the cuts answer it
+    await ctx.wait(1.2);
+    ctx.say();
     const t = S.tri;
     // the rays PA, PD, PG in white, over the dimmed triangles; A, D and G themselves stay bright
     const ends = [[t.abc, TRI.A], [t.def, t.def.p('A')], [t.ghi, t.ghi.p('A')]];
@@ -688,7 +705,7 @@
   });
 
   beat('halves-2', {
-    learn: 'In the same way, reflecting through ℓ₂ carries D to G and leaves P and ℓ₂ in place, so ∡3 folds onto ∡4: ∡3 = ∡4.',
+    learn: 'In the same way, reflecting through ℓ₂ carries D to G and leaves P and ℓ₂ in place, so ∠3 folds onto ∠4: ∡3 = ∡4.',
     teach: '∡3 = ∡4.',
     ask: 'Why is ∡3 = ∡4?',
     answer: 'The reflection through ℓ₂ carries D to G and leaves P and ℓ₂ in place, so it carries ∠3 onto ∠4; reflections keep angle measures, so ∡3 = ∡4.',
@@ -743,7 +760,7 @@
 
   // ================================================================== two-x: ∡2 + ∡3 is the angle between the mirrors (habit c)
   beat('two-x', {
-    learn: '∡2 and ∡3 together fill the angle between the mirrors, x. So ∡APG = 2x: the turn is twice the angle between the mirrors.',
+    learn: '∡2 and ∡3 fill x, the angle between the mirrors. So ∡APG = 2x. Other placements split ∡APG differently but give 2x too.',
     teach: '∡APG = 2x.',
     ask: 'Why is ∡APG = 2x?',
     answer: '∡2 and ∡3 sit side by side and fill the angle x between ℓ₁ and ℓ₂, so ∡2 + ∡3 = x. Substituting into ∡APG = 2(∡2 + ∡3) gives ∡APG = 2x.',
@@ -779,26 +796,44 @@
   });
 
   // ================================================================== order: ℓ₂ first, then ℓ₁
+  // the pink turn A to G (counterclockwise, inside) and A to the new image (clockwise, outside); the inner arc's number sits
+  // between ℓ₂ and the ray PG, where neither line runs through it
+  const ORD = (ctx) => (ctx.narrow ? { ccw: 34, cw: 50, lab: 58 } : { ccw: 42, cw: 58, lab: 72 });
+  const pxWorld = (ctx, px) => px * (ctx.scene.uiScale || 1) / ctx.scene.cam.s;
   beat('order', {
     learn: 'Through ℓ₂ first and then ℓ₁, △ABC still turns 120°, but the other way round: the turn runs from the first mirror toward the second.',
     teach: 'Swap the mirrors: the turn reverses.',
     ask: 'What happens if △ABC is reflected through ℓ₂ first and then through ℓ₁?',
-    answer: 'It turns about P by the same 120°, but clockwise instead of counterclockwise: the turn runs from the first mirror toward the second.',
+    answer: 'It turns about P by the same 120°, but clockwise instead of counterclockwise: the turn runs from the first mirror toward the second, wherever ℓ₂ points.',
   }, async (ctx) => {
     ctx.say();
-    const t = S.tri;
+    const t = S.tri, o = ORD(ctx);
     await ctx.play(AnimGroup([fadeAll([...S.ticks.flatMap((k) => k.mobs), ...t.def.mobs], 0.5), frame(ctx, TRI.orderBox, {}, 0.8)]));
     S.ticks = null;
-    // the first way round, for comparison: A to G, counterclockwise
-    S.apg = arcAt(ctx, P0, () => t.abc.p('A'), () => t.ghi.p('A'), { rpx: ctx.narrow ? 36 : 44, color: K.pink, label: deg });
-    await ctx.play(S.apg.show());
+    const hA = () => FIG.heading(P0, t.abc.p('A')), hG = () => FIG.heading(P0, t.ghi.p('A'));
+    const turnNow = () => Math.round(FIG.ccw(hA(), hG()));
+    // the first way round, for comparison: A to G, counterclockwise, with the rays PA and PG
+    S.ordRays = [rayTo(() => t.abc.p('A')), rayTo(() => t.ghi.p('A'))];
+    S.apg = arcAt(ctx, P0, () => t.abc.p('A'), () => t.ghi.p('A'), { rpx: o.ccw, color: K.pink, label: '' });
+    const midDeg = () => S.t.h2 + FIG.ccw(S.t.h2, hG()) / 2;
+    S.apgNum = label(ctx, deg(120), () => FIG.polar(P0, pxWorld(ctx, o.lab), midDeg()), K.pink, { size: ctx.narrow ? 15 : 17 });
+    S.apgNum.addUpdater((m) => m.setContent(deg(turnNow())));
+    await ctx.play(AnimGroup(S.ordRays.map((m) => Create(m, { runTime: 0.6 }))));
+    await ctx.play(AnimGroup([S.apg.show(), Write(S.apgNum, { runTime: 0.6 })]));
     t.j1 = t.abc.image(T2, { color: K.gold, names: false, id: 'abc-2' });
     t.j2 = t.j1.image(T1, { color: K.pink, names: false, id: 'abc-21' });
     await ctx.play(t.j1.arrive({ runTime: 1.4 }));
     await ctx.play(t.j2.arrive({ runTime: 1.4 }));
-    S.back = arcAt(ctx, P0, () => t.abc.p('A'), () => t.j2.p('A'), { dir: 'cw', rpx: ctx.narrow ? 36 : 44, color: K.pink, label: deg });
-    await ctx.play(AnimGroup([S.back.show(), t.j1.hide({ runTime: 0.6 })]));
-    await ctx.play(AnimGroup([S.apg.flash(), S.back.flash()]));
+    // the new image of A: its ray from P and the clockwise turn, on a wider arc so the two turns stay apart
+    S.ordRays.push(rayTo(() => t.j2.p('A')));
+    S.back = arcAt(ctx, P0, () => t.abc.p('A'), () => t.j2.p('A'), { dir: 'cw', rpx: o.cw, color: K.pink, label: deg });
+    await ctx.play(AnimGroup([Create(S.ordRays[2], { runTime: 0.6 }), t.j1.hide({ runTime: 0.6 })]));
+    await ctx.play(S.back.show());
+    await ctx.play(AnimGroup([Indicate([...t.j2.dots.filter((d) => d.ptId === 'A'), ...t.ghi.dots.filter((d) => d.ptId === 'A')], { scale: 2, runTime: 0.8 }), S.apg.flash(), S.back.flash()]));
+    // turn ℓ₂ (habit d): both images and both turns follow, always the same size and opposite ways
+    const [hi, home] = TRI.orderSweep;
+    await ctx.play(tween(S.t, { h2: hi }, 1.6));
+    await ctx.play(tween(S.t, { h2: home }, 1.6));
   });
 
   // ================================================================== your turn: perpendicular mirrors
@@ -809,7 +844,7 @@
     a45: 'The turn is not half the angle between the mirrors but twice it: 2 × 90° = 180°.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Here ℓ₁ and ℓ₂ are perpendicular. NO is reflected through ℓ₁, then ℓ₂, to N′O′. What is the magnitude? Tap a box below.',
+    learn: 'Your turn. Here ℓ₁ ⊥ ℓ₂. Segment NO is reflected through ℓ₁, then ℓ₂, to N′O′. What is this rotation’s magnitude? Tap a box below.',
     teach: 'Your turn: tap the box with the magnitude.',
     ask: 'ℓ₁ ⊥ ℓ₂ at P. Segment NO is reflected through ℓ₁ and its image through ℓ₂, giving N′O′. What is the magnitude of this rotation?',
     answer: '180°: twice the 90° between the mirrors. N′ lies straight across P from N, and O′ straight across from O.',
@@ -836,7 +871,7 @@
     await ctx.play(frame(ctx, ytBox(ctx), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'a180' });
-    say(ctx, YT_SAY[g] || YT_SAY.a180, 'Magnitude 180°: a half turn.');
+    say(ctx, YT_SAY[g] || YT_SAY.a180, 'Magnitude 180°: a half-turn.');
     await ctx.play(w.reveal('a180'));
     S.ytRays = [rayTo(YT.N), rayTo(() => n2.p('N'))];
     S.ytArc = arcAt(ctx, P0, YT.N, () => n2.p('N'), { rpx: ctx.narrow ? 30 : 36, color: K.pink, label: deg });
@@ -895,14 +930,14 @@
   // ================================================================== takeaway
   const KEEP = [
     'A *rotation* is the composite of two reflections through intersecting lines: a turn about the point where they cross, its *center*.',
-    'Its *magnitude*, the angle every point turns through, is twice the angle between the mirrors: ∡APG = 2x.',
+    'Its *magnitude*, the angle every point turns through, is twice x, the acute (or right) angle between the mirrors: ∡APG = 2x.',
     'Every rotation is an isometry. The turn runs from the first mirror toward the second.',
   ];
   beat('takeaway', {
-    learn: 'Keep these: a rotation is two reflections through crossing mirrors, it turns twice their angle, and it keeps every distance.',
+    learn: 'Keep these: a rotation is two reflections through crossing mirrors; it turns twice their angle x and keeps every distance.',
     teach: 'Takeaway: rotation, center, magnitude 2x.',
     ask: 'What are the things to keep from this lesson?',
-    answer: 'A rotation is the composite of two reflections through intersecting lines, a turn about their crossing point (the center); its magnitude is twice the angle between the mirrors, ∡APG = 2x; every rotation is an isometry, and the turn runs from the first mirror toward the second.',
+    answer: 'A rotation is the composite of two reflections through intersecting lines, a turn about their crossing point (the center); its magnitude is twice x, the acute (or right) angle between the mirrors, ∡APG = 2x; every rotation is an isometry, and the turn runs from the first mirror toward the second.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
