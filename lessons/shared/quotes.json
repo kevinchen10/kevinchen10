@@ -262,5 +262,45 @@
     "attributed": false,
     "ask": "A frog jumps 4 feet and then 6 feet. Why is landing 12 feet away impossible, and what would the donkey do instead?",
     "answer": "Two jumps cover at most 4 + 6 = 10 feet, and the straight path is shortest. The hungry donkey walks the one straight side, not two; Proclus says seeing that is not the same as proving it."
+  },
+  "11-1-proportions-in-a-right-triangle": {
+    "text": "If in a right-angled triangle a perpendicular be drawn from the right angle to the base, the straight line so drawn is a mean proportional between the segments of the base.",
+    "who": "Euclid (c. 300 BC)",
+    "source": "Elements, Book VI, Proposition 8, Porism (Heath translation)",
+    "attributed": false,
+    "ask": "The altitude to the hypotenuse cuts it into two pieces. What does \"mean proportional\" say about how long the altitude is compared with those pieces?",
+    "answer": "The altitude is the middle term of a proportion: piece to altitude equals altitude to the other piece, so altitude squared equals the product of the two pieces."
+  },
+  "11-2-the-pythagorean-theorem-revisited": {
+    "text": "In right-angled triangles the square on the side subtending the right angle is equal to the squares on the sides containing the right angle.",
+    "who": "Euclid (c. 300 BC)",
+    "source": "Elements, Book I, Proposition 47 (Heath translation)",
+    "attributed": false,
+    "ask": "Which side is \"the side subtending the right angle,\" and what does Euclid say about the square built on it?",
+    "answer": "It is the hypotenuse, the side opposite the right angle. Its square equals the two squares on the legs added together."
+  },
+  "11-3-isosceles-and-30-60-right-triangles": {
+    "text": "The diagonal of the square is incommensurate with the side, because odd numbers are equal to evens if it is supposed to be commensurate.",
+    "who": "Aristotle (384–322 BC)",
+    "source": "Prior Analytics I.23, 41a (Jenkinson translation)",
+    "attributed": false,
+    "ask": "In an isosceles right triangle with legs 1, the hypotenuse is the square root of 2. What does Aristotle say is impossible about comparing it with a leg?",
+    "answer": "No ratio of whole numbers can match the diagonal to the side, so the square root of 2 cannot be written as a fraction."
+  },
+  "11-4-the-tangent-ratio": {
+    "text": "[Thales] measured the pyramids by the shadow they cast, observing at the hour when our own shadow is equal to our height.",
+    "who": "Thales of Miletus (c. 624–c. 546 BC), as reported by Hieronymus of Rhodes",
+    "source": "Diogenes Laertius, Lives of the Eminent Philosophers I.27 (Hicks translation)",
+    "attributed": true,
+    "ask": "When your shadow equals your height, what is the tangent of the sun's angle, and what does that tell you about the pyramid's shadow?",
+    "answer": "The tangent is 1 (45 degrees), so the pyramid's height equals the length of its shadow. Other sun angles give other ratios of height to shadow."
+  },
+  "11-5-the-sine-and-cosine-ratios": {
+    "text": "You, who wish to study great and wonderful things, who wonder about the movement of the stars, must read these theorems about triangles.",
+    "who": "Regiomontanus (1436–1476)",
+    "source": "De triangulis omnimodis, 1464 (published 1533), note to readers",
+    "attributed": false,
+    "ask": "Why would someone who studies stars need a way to turn an angle in a right triangle into side lengths?",
+    "answer": "Stars are too far to measure with a ruler, so angles are all we can observe; sine and cosine turn those angles into distances and heights."
   }
 }
