@@ -5,3 +5,6 @@ test/fixture-quote/index.html
 test/fixture-quote/guide.html
 test/fixture-widgets/index.html
 test/fixture-angles/index.html
+test/fixtures/*/index.html
+test/fixtures/*/guide.html
+test/fixtures/*/shots/

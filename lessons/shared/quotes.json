@@ -230,5 +230,37 @@
     "attributed": false,
     "ask": "If you can slide and flip one triangle so it lands exactly on another, what do you know about every side and angle?",
     "answer": "Matching sides and angles all agree, so they are congruent. AAS and HL tell you which few facts are enough to be sure of that."
+  },
+  "05-1-properties-of-inequality": {
+    "text": "The whole is greater than the part.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Common Notion 5 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "How does Euclid’s line apply to numbers?",
+    "answer": "If b > 0, then a + b > a: the whole beats its part. The lesson ends with exactly this rule."
+  },
+  "05-2-the-exterior-angle-theorem": {
+    "text": "In any triangle, if one of the sides be produced, the exterior angle is greater than either of the interior and opposite angles.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Proposition 16 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Two observers watch a flying object. Which angle is the exterior angle, and which two angles are the remote interior ones it beats?",
+    "answer": "At B: the angle between the ground beyond B and the line of sight is greater than the angle at A and the angle at the object, wherever it flies."
+  },
+  "05-3-triangle-side-and-angle-inequalities": {
+    "text": "In any triangle the greater angle is subtended by the greater side.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Proposition 19 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Seen from above, near edge B of the king’s picture, which line of sight is longer, and which angle faces it?",
+    "answer": "EA is longer, and ∠B, the angle facing it, is the larger: the greater angle faces the greater side."
+  },
+  "05-4-the-triangle-inequality-theorem": {
+    "text": "The Epicureans oppose the present theorem, asserting that it is manifest even to an ass.",
+    "who": "Proclus (412–485)",
+    "source": "Commentary on the First Book of Euclid's Elements, on Proposition I.20 (trans. Thomas Taylor, 1792)",
+    "attributed": false,
+    "ask": "A frog jumps 4 feet and then 6 feet. Why is landing 12 feet away impossible, and what would the donkey do instead?",
+    "answer": "Two jumps cover at most 4 + 6 = 10 feet, and the straight path is shortest. The hungry donkey walks the one straight side, not two; Proclus says seeing that is not the same as proving it."
   }
 }
