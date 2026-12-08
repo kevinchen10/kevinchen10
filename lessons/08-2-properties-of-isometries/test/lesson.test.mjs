@@ -155,7 +155,7 @@ test('every wrong pick of every guess has its own reason, and each fits three li
   const cases = [['stretch', 'no', /^The shape did change, but that is allowed/],
     ['line-guess', 'not', /^Here they land on a line/], ['line-guess', 'any', /^They land on a line, and B′ is still between/],
     ['idea', 'betw', /^That one needs the points on a line/], ['idea', 'refl', /^That works for reflections only/],
-    ['triangle', 'no', /^Turned over, yes, but a mirror image can still be congruent/], ['triangle', 'refl', /^Any isometry would do/],
+    ['triangle', 'no', /^Turned over, yes, but a mirror image can still be congruent/], ['triangle', 'cant', /^S\.S\.S\. needs only the three sides/],
     ['ruler-idea', 'ab2', /^A is not on the mirror/], ['ruler-idea', 'xb', /^B goes to B′, not to itself/],
     ['your-turn', 'no', /^True, no single mirror turns A into C/], ['your-turn', 'par', /^Crossing or parallel/]];
   for (const vp of [LAPTOP, PHONE]) {

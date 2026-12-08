@@ -96,7 +96,7 @@
   const letBox = (ctx) => (ctx.narrow ? LET.boxNarrow : LET.box);
   const LMIR = CH8.reflector(LET.line);
   function lettering(ctx) {
-    const mirror = CH8.mirror(ctx.scene, LET.line, { name: 'ℓ', clip: within(ctx, LET.box), nameAt: 0.94, nameSide: -1, size: nm(ctx), z: 2 });
+    const mirror = CH8.mirror(ctx.scene, LET.line, { name: 'ℓ', clip: within(ctx, LET.mirrorBox), nameAt: 0.94, nameSide: -1, size: nm(ctx), z: 2 });
     const word = CH8.figure(ctx.scene, FIG.wordSpec(), { width: ctx.narrow ? 2.2 : 3, z: 4 });
     const img = word.image(LMIR, { color: K.gold, names: false, id: 'word-image' });
     return { mirror, word, img };
@@ -105,9 +105,10 @@
   function keptMarks(ctx) {
     const st = LET.stem, st1 = reflectAll(st, LET.line), V = LET.vee, V1 = { V: CH8.reflect(V.V, LET.line), P: CH8.reflect(V.P, LET.line), Q: CH8.reflect(V.Q, LET.line) };
     const o = { size: ctx.narrow ? 13 : 15, labelGap: 6 };
-    const s0 = lenSeg(ctx, st[0], st[1], [0, -2], Object.assign({ side: 1 }, o));
-    const s1 = lenSeg(ctx, st1[0], st1[1], [0, 0], Object.assign({ side: -1 }, o));
-    const ao = { rpx: ctx.narrow ? 9 : 12, width: 2.5, fill: 0.25, label: '' };
+    // each length label sits by the end of its stem farther from ℓ, so the mirror line never runs through it
+    const s0 = lenSeg(ctx, st[0], st[1], [0, -2], Object.assign({ side: 1, labelAt: 0.2 }, o));
+    const s1 = lenSeg(ctx, st1[0], st1[1], [0, 0], Object.assign({ side: -1, labelAt: 0 }, o));
+    const ao = { rpx: 16, width: 2.5, fill: 0.25, label: (m) => `${Math.round(m)}^{\\circ}`, labelColor: K.teal, size: ctx.narrow ? 12 : 14, labelGap: 4 };
     const a0 = angle(ctx, V.V, V.P, V.Q, K.teal, ao), a1 = angle(ctx, V1.V, V1.P, V1.Q, K.teal, ao);
     return { segs: [s0, s1], arcs: [a0, a1], mobs: () => [...s0.mobs, ...s1.mobs, a0, a1] };
   }
@@ -170,7 +171,7 @@
 
   // ================================================================== pairs: every point has one partner
   beat('pairs', {
-    learn: 'Fold the page along ℓ, and each point of the word lands on its partner in the image. Every point has exactly one partner, both ways.',
+    learn: 'Fold along ℓ: each word point lands on exactly one image point, and each image point comes from exactly one word point.',
     teach: 'Each point has exactly one partner.',
     ask: 'How are the points of the word and the points of its image paired?',
     answer: 'Each point of the word has exactly one partner in the image (where it lands when the page is folded along ℓ), and each point of the image has exactly one partner in the word.',
@@ -213,9 +214,9 @@
     T.inverse = () => { const I = (x) => (Array.isArray(x[0]) ? x.map(FIG.stretchInverse) : FIG.stretchInverse(x)); I.kind = 'stretch'; I.path = (p, t) => { const q = FIG.stretchInverse(p); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }; I.lines = []; I.inverse = () => T; return I; };
     return T;
   })();
-  const sqBox = (ctx) => (ctx.narrow ? [-5.6, -2.6, 7, 2.6] : SQ.box);
+  const sqBox = (ctx) => (ctx.narrow ? SQ.boxNarrow : SQ.box);
   beat('square', {
-    learn: 'Here is another pairing. The square CHUM is pulled into the trapezoid C′H′U′M′: every point of the square goes to one point of it.',
+    learn: 'Now the square CHUM is pulled out of shape into the trapezoid C′H′U′M′. Watch where each corner goes.',
     teach: 'CHUM is pulled into C′H′U′M′.',
     ask: 'How does the square CHUM become the trapezoid C′H′U′M′?',
     answer: 'It is pulled out of shape: each point of the square goes to one point of the trapezoid (C to C′, H to H′, and so on).',
@@ -250,9 +251,13 @@
     const g = await ctx.ask(w, { default: 'yes' });
     say(ctx, ST_SAY[g] || ST_SAY.yes, 'Yes: it is a transformation.');
     await ctx.play(w.reveal('yes'));
+    // the edge points and their partners, one pair at a time, each pair pulsing as it joins
     const ps = SQ.edge, qs = ps.map(FIG.stretch);
     S.edge = [...ps.map((p) => dot(p, K.white)), ...qs.map((q) => dot(q, K.gold)), ...ps.map((p, i) => join(p, qs[i], { z: 2 }))];
-    await ctx.play(LaggedStart(ps.map((p, i) => AnimGroup([FadeIn([S.edge[i], S.edge[i + 4]], { runTime: 0.4 }), Create(S.edge[i + 8], { runTime: 0.5 })])), { lagRatio: 0.5 }));
+    await ctx.play(Succession(ps.map((p, i) => Succession([
+      AnimGroup([FadeIn([S.edge[i], S.edge[i + 4]], { runTime: 0.3 }), Create(S.edge[i + 8], { runTime: 0.5 })]),
+      Indicate([S.edge[i], S.edge[i + 4]], { scale: 1.9, runTime: 0.6 }),
+    ]))));
   });
 
   // ================================================================== isometry (card)
@@ -277,7 +282,7 @@
 
   // ================================================================== reflection-iso: every reflection is one
   beat('reflection-iso', {
-    learn: 'The Reflection Distance Theorem: a reflection keeps every distance, as each stroke shows. So every reflection is an isometry.',
+    learn: 'The Reflection Distance Theorem: a reflection keeps every distance, as the P’s stem shows. So every reflection is an isometry.',
     teach: 'Every reflection is an isometry.',
     ask: 'Why is every reflection an isometry?',
     answer: 'A reflection is a transformation (one partner each), and by the Reflection Distance Theorem it keeps the distance between any two points.',
@@ -310,9 +315,9 @@
     return { mirror, base, abc, img, gline };
   }
   const LG_SAY = {
-    between: 'Yes, here: on a line, with B′ between. Next, drag the points and the mirror to test other places.',
-    not: 'Here they land on a line. Next, drag the points and the mirror and see whether they ever leave it.',
-    any: 'They land on a line, and B′ is still between A′ and C′. Next, drag things to see if the order ever changes.',
+    between: 'Yes, here: on a line, with B′ between. Next, slide B and turn the mirror to test other places.',
+    not: 'Here they land on a line. Next, slide B and turn the mirror to see whether they ever leave it.',
+    any: 'They land on a line, and B′ is still between A′ and C′. Next, slide B and turn the mirror to see if the order changes.',
   };
   beat('line-guess', {
     learn: 'A, B and C lie on one line, with B between A and C. Reflect all three through ℓ. Where will A′, B′ and C′ land? Tap a box below.',
@@ -408,7 +413,7 @@
       A: { p: () => S.pf.A1, name: 'A′', nameDeg: -90 }, B: { p: () => S.pf.B1, name: 'B′', nameDeg: 90 }, C: { p: () => S.pf.C1, name: 'C′', nameDeg: -90 },
     } }, { dotColor: K.gold, size: nm(ctx), z: 10 });
     const sides = [['A1', 'B1'], ['B1', 'C1'], ['A1', 'C1']].map(([a, b]) => seg(() => S.pf[a], () => S.pf[b], { stroke: K.gold, width: 1.5, dash: '6 5', z: 4 }));
-    const words = Text('any isometry: no mirror', { at: [PF.A[0] - 0.4, ctx.narrow ? -3.55 : -3.2], align: 'left', size: small(ctx), color: K.muted, z: 16 });
+    const words = Text('any isometry: no mirror', { at: [PF.A[0] - 0.4, PF.A[1]], dy: (ctx.narrow ? 50 : 56) * ctx.uiScale, align: 'left', size: small(ctx), color: K.muted, z: 16 });
     return { base, abc, img, sides, words };
   }
   const tweenPF = (to, runTime = 1) => {
@@ -420,7 +425,7 @@
     });
   };
   beat('goal', {
-    learn: 'With a mirror we could watch it happen. But an isometry is any pairing that keeps distance, with no mirror to look at. Is that enough?',
+    learn: 'A mirror let us watch A′, B′ and C′ stay on a line. An isometry only promises equal distances. Is that enough to force it?',
     teach: 'Goal: prove it for every isometry.',
     ask: 'Why don’t the drags settle the question for every isometry?',
     answer: 'They tried one kind of isometry (reflections) and a few places. An isometry is any transformation that keeps distance; the only fact we may use is that distances are kept.',
@@ -446,7 +451,7 @@
     refl: 'That works for reflections only, and our isometry may be any distance-keeping pairing. Off a line, the points make a triangle.',
   };
   beat('idea', {
-    learn: 'Suppose A′, B′ and C′ were not on one line. Which theorem says something about A′B′ + B′C′ then? Tap one of the three boxes below.',
+    learn: 'Indirect proof: suppose A′, B′ and C′ are not on one line. Which theorem speaks about A′B′ + B′C′ then? Tap one of the boxes.',
     teach: 'Tap the box with the theorem for this case.',
     ask: 'If A′, B′ and C′ were not on one line, which theorem would tell us something about A′B′ + B′C′?',
     answer: 'The Triangle Inequality Theorem: the three points would make a triangle, and two sides of a triangle add up to more than the third.',
@@ -483,7 +488,7 @@
     return q;
   }
   beat('suppose', {
-    learn: 'So suppose they are not on a line, as in an indirect proof. They make a triangle, and the Triangle Inequality Theorem gives line (1).',
+    learn: 'So the Triangle Inequality Theorem, used on triangle A′B′C′, gives line (1). Now we look for a contradiction.',
     teach: 'Suppose not: (1) A′B′ + B′C′ > A′C′.',
     ask: 'How does the proof begin, and what is line (1)?',
     answer: 'Indirectly: suppose A′, B′, C′ are not collinear. Then they form a triangle, and the Triangle Inequality Theorem gives A′B′ + B′C′ > A′C′.',
@@ -579,15 +584,16 @@
 
   // ================================================================== zero: another contradiction (habit c)
   beat('zero', {
-    learn: 'So A′B′ = 0. But A′ and B′ are different points, and the distance between different points is never zero. Another contradiction.',
+    learn: 'So A′B′ = 0. But line (3) says A′B′ = AB, and A and B are different points, so AB is not 0. Another contradiction.',
     teach: 'A′B′ = 0: impossible.',
     ask: 'Why is A′B′ = 0 impossible?',
-    answer: 'A′ and B′ are images of different points, so they are different points too (one partner each), and the distance between two different points is never zero.',
+    answer: 'By line (3), A′B′ = AB, and AB is not 0 because A and B are different points. So A′B′ cannot be 0.',
   }, async (ctx) => {
     ctx.say();
     const p = S.p;
     await ctx.play(S.eq.morph('e6', T8, { runTime: 1.1 }));
-    await ctx.play(Indicate([p.img.dots[0], p.img.dots[1], ...p.img.names.slice(0, 2)], { scale: 1.6, runTime: 1 }));
+    await ctx.play(Indicate(S.eq.line('e3'), { scale: 1.12, runTime: 0.8 }));
+    await ctx.play(Indicate([p.abc.dots[0], p.abc.dots[1], ...p.abc.names.slice(0, 2)], { scale: 1.6, runTime: 1 }));
   });
 
   // ================================================================== confess: the case with C′ in the middle
@@ -610,7 +616,7 @@
 
   // ================================================================== theorem2 (card)
   beat('theorem2', {
-    learn: 'The *Isometry Betweenness Theorem*: an isometry keeps collinear points (points on one line) collinear, and the middle one stays between.',
+    learn: '*Isometry Betweenness Theorem*: an isometry keeps collinear points (points on one line) collinear, and the point between stays between.',
     teach: 'Betweenness is kept.',
     ask: 'What does the Isometry Betweenness Theorem say?',
     answer: 'An isometry keeps collinear points collinear, and the point between stays between: if A-B-C, then A′-B′-C′.',
@@ -629,7 +635,7 @@
   const TR_SAY = {
     sss: 'Yes. The isometry keeps all three sides, so the triangles match side for side, and S.S.S. makes them congruent.',
     no: 'Turned over, yes, but a mirror image can still be congruent. All three pairs of sides are equal, so S.S.S. makes them congruent.',
-    refl: 'Any isometry would do: all we used is that the three sides keep their lengths. S.S.S. does the rest.',
+    cant: 'S.S.S. needs only the three sides, and the reflection keeps all three. No angles needed.',
   };
   beat('triangle', {
     learn: '△PAL is reflected through ℓ. Is its image, △P′A′L′, congruent to △PAL? Tap one of the three boxes below.',
@@ -649,7 +655,7 @@
     await ctx.play(tri.show({ runTime: 0.8 }));
     await ctx.play(img.arrive({ runTime: 1.4 }));
     const w = (S.opts = options(ctx, [
-      { id: 'sss', text: 'Yes, by S.S.S.' }, { id: 'refl', text: 'Yes, but only for a reflection' }, { id: 'no', text: 'No: it is turned over' },
+      { id: 'sss', text: 'Yes, by S.S.S.' }, { id: 'cant', text: 'Can’t tell: no angles are given' }, { id: 'no', text: 'No: it is turned over' },
     ]));
     await ctx.play(frame(ctx, triBox(ctx), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
@@ -682,13 +688,29 @@
   // ================================================================== angle-need: angles too?
   const angG = (ctx) => (ctx.narrow ? FIG.ANGV : ANG);
   const angBox = (ctx) => (ctx.narrow ? [-3, -6.2, 3.2, 6.2] : ANG.box);
+  // the angle's sides can open and close about A (S.angTurn: each side turns by that many degrees, in opposite directions),
+  // and every point built on them follows: B, C, their images and both arcs
+  const angPts = (ctx) => {
+    const G = angG(ctx), d = () => S.angTurn || 0;
+    const on1 = (p) => () => CH8.turn(p, G.A, d()), on2 = (p) => () => CH8.turn(p, G.A, -d());
+    return { S1: on1(G.S1), S2: on2(G.S2), B: on1(G.B), C: on2(G.C) };
+  };
   function angleFigure(ctx) {
-    const G = angG(ctx);
+    const G = angG(ctx), P = angPts(ctx);
+    S.angTurn = 0;
     const mirror = CH8.mirror(ctx.scene, G.line, { name: 'ℓ', clip: within(ctx, G.box), nameAt: 0.95, nameSide: -1, size: nm(ctx), z: 2 });
-    const ang = CH8.figure(ctx.scene, { id: 'ang', paths: [{ pts: [G.S1, 'A', G.S2] }], points: { A: { p: G.A, nameDeg: G.names.A } } }, { size: nm(ctx), z: 6 });
+    const ang = CH8.figure(ctx.scene, { id: 'ang', paths: [{ pts: [P.S1, 'A', P.S2] }], points: { A: { p: G.A, nameDeg: G.names.A } } }, { size: nm(ctx), z: 6 });
     const img = ang.image(CH8.reflector(G.line), { color: K.gold, id: 'ang1' });
-    return { mirror, ang, img };
+    return { mirror, ang, img, P };
   }
+  const tweenAng = (to, runTime) => {
+    let from = 0;
+    return new Anim({ runTime }, {
+      begin: () => { from = S.angTurn || 0; },
+      update: (a) => { S.angTurn = from + (to - from) * a; },
+      finish: () => { S.angTurn = to; },
+    });
+  };
   beat('angle-need', {
     learn: 'Does an isometry keep angles too? Here are ∠A and its image ∠A′. An angle has no third side for S.S.S. How could we give it one?',
     teach: 'Goal: show that ∡A = ∡A′.',
@@ -703,7 +725,8 @@
     await ctx.play(af.mirror.show());
     await ctx.play(af.ang.show({ runTime: 0.8 }));
     await ctx.play(af.img.arrive({ runTime: 1.4 }));
-    af.arcs = [angle(ctx, G.A, G.S1, G.S2, K.white, { fill: 0, width: 2, label: '' }), angle(ctx, af.img.p('A'), CH8.reflect(G.S1, G.line), CH8.reflect(G.S2, G.line), K.white, { fill: 0, width: 2, label: '' })];
+    const R = (f) => () => CH8.reflect(f(), G.line);
+    af.arcs = [angle(ctx, G.A, af.P.S1, af.P.S2, K.white, { fill: 0, width: 2, label: '' }), angle(ctx, af.img.p('A'), R(af.P.S1), R(af.P.S2), K.white, { fill: 0, width: 2, label: '' })];
     await ctx.play(AnimGroup(af.arcs.map((a) => a.show())));
     S.qm = new Label('?', { at: [0, 0], dx: ctx.narrow ? 0 : 18 * ctx.uiScale, dy: ctx.narrow ? -16 * ctx.uiScale : 0, size: ctx.narrow ? 22 : 28, color: K.muted, z: 16 });
     await ctx.play(Write(S.qm, { runTime: 0.5 }));
@@ -722,9 +745,9 @@
     await ctx.play(fadeAll([S.qm], 0.3));
     S.qm = null;
     const G = angG(ctx);
-    af.bc = CH8.figure(ctx.scene, { id: 'bc', paths: [{ pts: ['B', 'C'] }], points: { B: { p: G.B, nameDeg: G.names.B }, C: { p: G.C, nameDeg: G.names.C } } }, { size: nm(ctx), z: 8 });
+    af.bc = CH8.figure(ctx.scene, { id: 'bc', paths: [{ pts: ['B', 'C'] }], points: { B: { p: af.P.B, nameDeg: G.names.B }, C: { p: af.P.C, nameDeg: G.names.C } } }, { size: nm(ctx), z: 8 });
     await ctx.play(af.bc.show({ runTime: 0.8 }));
-    af.f0 = fill([G.A, G.B, G.C]);
+    af.f0 = fill([G.A, af.P.B, af.P.C]);
     await ctx.play(FadeIn(af.f0, { runTime: 0.5 }));
   });
 
@@ -740,25 +763,29 @@
     const G = angG(ctx);
     af.bc1 = af.bc.image(CH8.reflector(G.line), { color: K.gold, id: 'bc1' });
     await ctx.play(af.bc1.arrive({ runTime: 1.4 }));
-    af.f1 = fill([af.img.p('A'), af.bc1.p('B'), af.bc1.p('C')], { style: { fill: K.gold, fillOpacity: 0.12 } });
+    af.f1 = fill([af.img.p('A'), () => af.bc1.p('B'), () => af.bc1.p('C')], { style: { fill: K.gold, fillOpacity: 0.12 } });
     await ctx.play(FadeIn(af.f1, { runTime: 0.5 }));
     await ctx.play(AnimGroup([Indicate([af.f0, af.f1], { scale: 1.05, runTime: 0.9 }), ...af.arcs.map((a) => a.flash())]));
   });
 
   // ================================================================== theorem3 (card)
   beat('theorem3', {
-    learn: 'So an isometry keeps the measure of every angle: here both are 42°. This is the *Isometry Angle Theorem*.',
+    learn: 'So an isometry keeps every angle’s measure: as ∠A opens and closes, ∠A′ matches it, ending at 42°. This is the *Isometry Angle Theorem*.',
     teach: 'The Isometry Angle Theorem.',
     ask: 'What does the Isometry Angle Theorem say?',
-    answer: 'An isometry keeps every angle’s measure: an angle and its image are equal in measure (here both 42°).',
+    answer: 'An isometry keeps every angle’s measure: an angle and its image are equal in measure (as ∠A opens to 65° and closes to 25°, ∠A′ matches it; here both end at 42°).',
   }, async (ctx) => {
+    tints(ctx, [['42°', K.teal]]);
     ctx.say();
     const af = S.af;
+    for (const a of af.arcs) a.set({ color: K.teal, label: (m) => `${Math.round(m)}^{\\circ}`, labelColor: K.teal, rpx: ctx.narrow ? 34 : 44 });
+    await ctx.play(AnimGroup(af.arcs.map((a) => a.flash())));
+    // one short morph: the sides open, close and come back, the two teal readouts matching all the way (habit d)
+    const half = (deg) => (deg - ANG.deg) / 2;
+    await ctx.play(Succession([tweenAng(half(ANG.opens[0]), 1.2), tweenAng(half(ANG.opens[1]), 1.4), tweenAng(0, 1)]));
     const card = (S.card = CH8.card(ctx.scene, { title: 'Isometry Angle Theorem', text: 'An isometry keeps every angle’s measure.' }));
     await ctx.play(frame(ctx, angBox(ctx), card.inset(), 0.7));
     await ctx.play(card.show());
-    for (const a of af.arcs) a.set({ color: K.teal, label: (m) => `${Math.round(m)}^{\\circ}`, labelColor: K.teal, rpx: ctx.narrow ? 34 : 44 });
-    await ctx.play(AnimGroup(af.arcs.map((a) => a.flash())));
   });
 
   // ================================================================== keeps: everything an isometry keeps
@@ -783,7 +810,7 @@
   });
 
   // ================================================================== ruler-need: a straightedge puzzle
-  const rulBox = (ctx) => (ctx.narrow ? [-4.6, -3.4, 5, 3] : RUL.box);
+  const rulBox = (ctx) => (ctx.narrow ? [-4.6, -4.1, 5, 3] : RUL.box);
   beat('ruler-need', {
     learn: 'A puzzle: B′ is the reflection of B through ℓ. Find A′, the reflection of A, with a straightedge alone: no compass and no folding.',
     teach: 'Goal: find A′ with a straightedge alone.',
@@ -799,8 +826,10 @@
     r.A = point(ctx, 'A', RUL.A, 50); r.B = point(ctx, 'B', RUL.B, 225); r.B1 = point(ctx, 'B′', RUL.B1, -45, { color: K.gold });
     await ctx.play(r.mirror.show());
     await ctx.play(showPts([r.A, r.B, r.B1]));
-    r.edge = new PathMob([[-4.6, -2.75], [-3, -2.75], [-3, -2.45], [-4.6, -2.45]], { closed: true, stroke: K.muted, width: 1.5, z: 2 });
-    r.words = Text('straightedge only', { at: ctx.narrow ? [-4.6, -3.1] : [-2.8, -2.6], align: 'left', size: small(ctx), color: K.muted, z: 16 });
+    // a gray straightedge with its words beside it, in one row; on a phone the row sits below the mirror's lower end
+    const ey = ctx.narrow ? -3.75 : -2.6, ex = ctx.narrow ? [-4.5, -3.5] : [-4.6, -3];
+    r.edge = new PathMob([[ex[0], ey - 0.15], [ex[1], ey - 0.15], [ex[1], ey + 0.15], [ex[0], ey + 0.15]], { closed: true, stroke: K.muted, width: 1.5, z: 2 });
+    r.words = Text('straightedge only', { at: [ex[1], ey], dx: 10 * ctx.uiScale, align: 'left', size: small(ctx), color: K.muted, z: 16 });
     await ctx.play(AnimGroup([Create(r.edge, { runTime: 0.7 }), Write(r.words, { runTime: 0.7 })]));
   });
 
@@ -811,7 +840,7 @@
     xb: 'B goes to B′, not to itself. X stays put, being on the mirror, so the image line runs through X and B′.',
   };
   beat('ruler-idea', {
-    learn: 'Line AB meets ℓ at X. Its image is a line too, since lines stay lines. Tap the box with two points that image line must pass through.',
+    learn: 'A straightedge only draws lines, and lines stay lines. Draw line AB: it meets ℓ at X. Tap the box with two points its image must pass through.',
     teach: 'Tap the box naming two points.',
     ask: 'Line AB meets the mirror at X. Which two points must the image of line AB pass through?',
     answer: 'X and B′: X is on the mirror, so it is its own image, and B’s image is B′.',
@@ -855,10 +884,10 @@
 
   // ================================================================== ruler-2: a second line pins A′ down
   beat('ruler-2', {
-    learn: 'Line AB′ meets ℓ at Y, and its image runs through Y and B. A′ is where the two gold lines cross. Folding A over ℓ confirms it.',
+    learn: 'Line AB′ meets ℓ at Y. Its image runs through Y and through B, since B′ reflects back to B. A′ lies on both gold lines: where they cross.',
     teach: 'A′ is where XB′ meets YB.',
     ask: 'How does a second line pin A′ down?',
-    answer: 'Line AB′ meets ℓ at Y; its image passes through Y (its own image) and B (the image of B′), and also through A′. A′ lies on both gold lines, so it is where they cross.',
+    answer: 'Line AB′ meets ℓ at Y; its image passes through Y (its own image) and B (B′ reflects back to B), and also through A′. A′ lies on both gold lines, so it is where they cross; folding A over ℓ lands on it.',
   }, async (ctx) => {
     ctx.say();
     const r = S.ru;
@@ -899,7 +928,7 @@
   }
   beat('your-turn', {
     learn: 'Your turn. Figure A is reflected through ℓ₁ to figure B, then B through ℓ₂ to figure C. Is C an image of A under some isometry? Tap a box.',
-    teach: 'Your turn: tap the box for C.',
+    teach: 'Your turn: tap Yes, No or Only if parallel.',
     ask: 'Figure A is reflected through ℓ₁ to B, then B through ℓ₂ to C. Is C the image of A under some isometry?',
     answer: 'Yes: each reflection keeps every distance, so the two in a row do too. The pairing of A with C is a transformation that keeps distance, an isometry, though no single reflection does it.',
   }, async (ctx) => {
@@ -938,19 +967,28 @@
     const y = S.yt;
     const old = S.opts ? others(ctx, [...y.l1.mobs, ...y.l2.mobs, ...y.A.mobs, ...y.B.mobs, ...y.C.mobs, ...y.names, ...y.stems.flatMap((s) => s.mobs)]) : [];
     S.opts = null;
-    await ctx.play(AnimGroup([fadeAll(old, 0.4), frame(ctx, ytBox(ctx), {}, 0.6)]));
+    // the chain of equal distances, written out and joined (habit c): B drops out, C flies in from the line that has it
+    const q = (S.eq = CH8.eqs(ctx.scene, { place: eqPlace(ctx), width: ctx.narrow ? 180 : 260 }));
+    const row = (a, b) => `\\text{stem in ${a}} = \\text{stem in ${b}}`;
+    q.add('y1', row('A', 'B'));
+    q.add('y2', row('B', 'C'));
+    q.add('y3', row('A', 'B')); // a copy of the first line until it is rewritten
+    await ctx.play(AnimGroup([fadeAll(old, 0.4), frame(ctx, ytBox(ctx), q.inset(), 0.6)]));
     await ctx.play(fadeAll(y.stems[1].mobs, 0.4));
     y.joins = ['S0', 'S1', 'K'].map((k) => join(y.A.p(k), y.C.p(k), { z: 3 }));
     await ctx.play(LaggedStart(y.joins.map((j) => Create(j, { runTime: 0.7 })), { lagRatio: 0.4 }));
+    await ctx.play(q.show(['y1', 'y2']));
+    await ctx.play(q.show(['y3']));
+    await ctx.play(q.morph('y3', row('A', 'C'), { extra: ['y2'], runTime: 1.2 }));
     await ctx.play(AnimGroup([y.stems[0].flash(), y.stems[2].flash()]));
   });
 
   // ================================================================== resolve: back to the lettering
   beat('resolve', {
-    learn: 'Back to the lettering. The mirror writing keeps every length, straight stroke and angle, as any isometry must. Only place and facing changed.',
-    teach: 'Kept all but the facing.',
+    learn: 'Back to the lettering: lengths, strokes and angles are kept, as in any isometry. Only place and facing change: the turn runs the other way.',
+    teach: 'Kept all but place and facing.',
     ask: 'What did the reflection of PROBLEM keep, and what did it change?',
-    answer: 'It kept every length, every straight stroke and every angle, as every isometry must. Only the word’s place and its facing (the way it reads) changed.',
+    answer: 'It kept every length, every straight stroke and every angle, as every isometry must. Only the word’s place and its facing changed: the way it reads, and a clockwise turning arrow under it became counterclockwise.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
@@ -961,11 +999,13 @@
     await ctx.play(lt.img.arrive({ runTime: 1.4 }));
     S.km = keptMarks(ctx);
     await ctx.play(showKept(S.km));
-    const ar = CH8.figure(ctx.scene, FIG.arrowSpec(), { color: K.white, width: 2, z: 4 });
-    const ar1 = ar.image(LMIR, { color: K.gold, names: false, id: 'arrow-image' });
+    // a clockwise turning arrow under the word; its image turns counterclockwise, which shows the facing flipped
+    const ar = CH8.figure(ctx.scene, FIG.turnSpec(), { color: K.white, width: 2.5, z: 4 });
+    const ar1 = ar.image(LMIR, { color: K.gold, names: false, id: 'turn-image' });
     S.arrows = [ar, ar1];
-    await ctx.play(ar.show({ runTime: 0.7 }));
+    await ctx.play(ar.show({ runTime: 0.9 }));
     await ctx.play(ar1.arrive({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([ShowPassingFlash(ar.paths[0], { color: K.white, runTime: 1 }), ShowPassingFlash(ar1.paths[0], { color: K.gold, runTime: 1 })]));
   });
 
   // ================================================================== takeaway
@@ -997,8 +1037,10 @@
     await wipe(ctx);
     ctx.say();
     frameNow(ctx, ctx.narrow ? SHOP.boxNarrow : SHOP.box);
-    const l = CH8.mirror(ctx.scene, SHOP.left, { name: '', color: K.lav, arrows: false, z: 2 });
-    const r = CH8.mirror(ctx.scene, SHOP.right, { name: '', color: K.peri, arrows: false, z: 2 });
+    // each mirror stops at its wall's ends (its own two points), not at the stage's edges
+    const wall = [-20, SHOP.left[0][1], 20, SHOP.left[1][1]];
+    const l = CH8.mirror(ctx.scene, SHOP.left, { name: '', color: K.lav, arrows: false, clip: wall, z: 2 });
+    const r = CH8.mirror(ctx.scene, SHOP.right, { name: '', color: K.peri, arrows: false, clip: wall, z: 2 });
     const man = CH8.figure(ctx.scene, FIG.customerSpec(), { width: ctx.narrow ? 1.6 : 2, z: 4 });
     await ctx.play(AnimGroup([l.show(), r.show()]));
     await ctx.play(man.show({ runTime: 1 }));

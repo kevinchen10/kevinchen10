@@ -52,30 +52,41 @@
   F.LET = {
     word: 'PROBLEM', at, letterX,
     line: [[r3(-4.9 * L20[0]), r3(-4.9 * L20[1])], [r3(7.6 * L20[0]), r3(7.6 * L20[1])]],
-    box: [-3.4, -3.2, 7.4, 6.6], boxNarrow: [-3, -3.2, 7, 6.6],
+    box: [-3.4, -3.6, 7.4, 6.6], boxNarrow: [-3, -3.6, 7, 6.6],
+    // ℓ is drawn from x = −2.6 on, so its lower arrowhead stays clear of the P's stem and the stem's length labels
+    mirrorBox: [-2.6, -3.6, 7.4, 6.6],
     // the P's stem (a stroke whose length is shown) and three of its corners (the partners in `pairs`)
     stem: [[at[0], at[1]], [at[0], at[1] + 1.2]],
     corners: [[at[0], at[1]], [at[0], r3(at[1] + 1.2)], [r3(at[0] + 0.8), r3(at[1] + 0.8)]],
     // the M's middle corner (vertex V) and the two ends of its arms
     vee: { V: [r3(M0 + 0.45), r3(at[1] + 0.5)], P: [r3(M0), r3(at[1] + 1.2)], Q: [r3(M0 + 0.9), r3(at[1] + 1.2)] },
-    // the reading arrow under the word
-    arrow: [[r3(at[0]), r3(at[1] - 0.5)], [r3(M0 + 0.9), r3(at[1] - 0.5)]],
+    // a small clockwise turning arrow under the middle of the word: its center and radius (a reflection makes it turn
+    // counterclockwise, which no slide or turn can do)
+    turn: { c: [r3((at[0] + M0 + 0.9) / 2), r3(at[1] - 0.85)], r: 0.5 },
   };
   F.wordSpec = (id = 'word') => {
     const paths = [];
     'PROBLEM'.split('').forEach((ch, i) => { for (const s of LETTER[ch]) paths.push({ pts: shift(s, letterX[i], at[1]), width: 3 }); });
     return { id, paths, points: {} };
   };
-  F.arrowSpec = (id = 'arrow') => {
-    const [a, b] = F.LET.arrow;
-    return { id, paths: [{ pts: [a, b] }, { pts: [[r3(b[0] - 0.3), r3(b[1] + 0.18)], b, [r3(b[0] - 0.3), r3(b[1] - 0.18)]] }], points: {} };
+  // the turning arrow: an arc from 110° clockwise through 290° of a circle, with an arrowhead at its end
+  F.turnSpec = (id = 'turn') => {
+    const { c, r } = F.LET.turn, a0 = 110, sweep = -290, n = 30;
+    const at2 = (deg) => [r3(c[0] + r * Math.cos(deg * RAD)), r3(c[1] + r * Math.sin(deg * RAD))];
+    const arc = Array.from({ length: n + 1 }, (_, k) => at2(a0 + (sweep * k) / n));
+    const e = a0 + sweep, E2 = at2(e), d = [Math.sin(e * RAD), -Math.cos(e * RAD)], nn = [-d[1], d[0]], h = 0.24, w = 0.16;
+    const barb = (s) => [r3(E2[0] - h * d[0] + s * w * nn[0]), r3(E2[1] - h * d[1] + s * w * nn[1])];
+    return { id, paths: [{ pts: arc }, { pts: [barb(1), E2, barb(-1)] }], points: {} };
   };
+  // which way a closed run of points turns: 1 counterclockwise, -1 clockwise (the sign of its signed area)
+  F.turning = (pts) => { let a = 0; for (let i = 0; i < pts.length - 1; i++) a += pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1]; return Math.sign(a); };
 
   // ---------------------------------------------------------------- square CHUM pulled into trapezoid C′H′U′M′
+  // the trapezoid sits 1 lower than the square, so no trail joining a corner to its partner runs along an edge
   F.SQ = {
-    box: [-6, -2.6, 6.5, 2.6],
+    box: [-6, -3.6, 6.5, 2.6], boxNarrow: [-5.6, -3.6, 7, 2.6],
     C: [-4.5, 1.5], H: [-1.5, 1.5], U: [-1.5, -1.5], M: [-4.5, -1.5],
-    C1: [2.5, 1.5], H1: [4.5, 1.5], U1: [5.5, -1.5], M1: [1.5, -1.5],
+    C1: [2.5, 0.5], H1: [4.5, 0.5], U1: [5.5, -2.5], M1: [1.5, -2.5],
     // points on the square's edges whose partners flash in `stretch`
     edge: [[-3, 1.5], [-1.5, 0], [-3, -1.5], [-4.5, 0]],
   };
@@ -134,6 +145,8 @@
   F.ANG = {
     box: [-5.4, -2.2, 5.4, 2.4], line: [[0, -2.2], [0, 2.4]],
     A: A0, S1, S2, B: [r3(A0[0] + 2.8 * u1[0]), r3(A0[1] + 2.8 * u1[1])], C: [r3(A0[0] + 2.8 * u2[0]), r3(A0[1] + 2.8 * u2[1])],
+    // the openings ∠A passes through in `theorem3` (each side turns by half the change, so the picture stays in its box)
+    opens: [65, 25],
   };
   F.ANG.deg = F.angle(A0, S1, S2);
   // the same angle turned a quarter turn (mirror across, A on top), for phone screens: (x, y) goes to (y, −x)
@@ -168,7 +181,7 @@
 
   // ---------------------------------------------------------------- the teaser: a barber shop with facing mirrors
   // mirrors at x = −2 and x = 2; the customer at 0 faces right; the first images of one chain land at 4, −8, 12
-  F.SHOP = { box: [-10.5, -2.6, 14.5, 3.4], boxNarrow: [-10, -2.6, 6, 3.4], left: [[-2, -2.4], [-2, 3.2]], right: [[2, -2.4], [2, 3.2]] };
+  F.SHOP = { box: [-10.5, -2.6, 14.5, 3.4], boxNarrow: [-9, -2.6, 5, 3.4], left: [[-2, -2.4], [-2, 3.2]], right: [[2, -2.4], [2, 3.2]] };
   F.customerSpec = (id = 'customer') => ({
     id,
     paths: [
