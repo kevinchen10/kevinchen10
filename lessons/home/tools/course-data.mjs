@@ -14,6 +14,7 @@ const CH = [
     ['03-1-rays-and-angles', 'Rays and Angles'], ['03-2-the-protractor-postulate', 'The Protractor Postulate'],
     ['03-3-betweenness-of-rays', 'Betweenness of Rays'], ['03-4-complementary-and-supplementary-angles', 'Complementary and Supplementary Angles'],
     ['03-5-linear-pairs-and-vertical-angles', 'Linear Pairs and Vertical Angles'], ['03-6-parallel-and-perpendicular-lines', 'Parallel and Perpendicular Lines']] },
+  { n: 4, title: 'Congruence' },
   { n: 5, title: 'Inequalities' },
   { n: 6, title: 'Parallel Lines' },
 ];

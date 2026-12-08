@@ -311,6 +311,116 @@ window.COURSE = {
    ]
   },
   {
+   "n": 4,
+   "title": "Congruence",
+   "lessons": [
+    {
+     "dir": "04-1-triangles",
+     "n": 1,
+     "title": "Triangles",
+     "beats": 40,
+     "status": "ready",
+     "hook": "solid",
+     "guide": true,
+     "quote": {
+      "text": "The one which we maintain to be the most beautiful of all the many triangles is that of which the double forms a third triangle which is equilateral.",
+      "who": "Plato (c. 428–348 BC)"
+     }
+    },
+    {
+     "dir": "04-2-congruent-polygons",
+     "n": 2,
+     "title": "Congruent Polygons",
+     "beats": 37,
+     "status": "ready",
+     "hook": "tiling",
+     "guide": true,
+     "quote": {
+      "text": "Things which coincide with one another are equal to one another.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "04-3-proving-triangles-congruent",
+     "n": 3,
+     "title": "Proving Triangles Congruent",
+     "beats": 37,
+     "status": "ready",
+     "hook": "names",
+     "guide": true,
+     "quote": {
+      "text": "If for two triangles ABC and A′B′C′ the congruences AB ≡ A′B′, AC ≡ A′C′, ∠BAC ≡ ∠B′A′C′ hold, then the congruence ∠ABC ≡ ∠A′B′C′ is also satisfied.",
+      "who": "David Hilbert (1862–1943)"
+     }
+    },
+    {
+     "dir": "04-4-proving-corresponding-parts-equal",
+     "n": 4,
+     "title": "Proving Corresponding Parts Equal",
+     "beats": 42,
+     "status": "ready",
+     "hook": "canyon",
+     "guide": true,
+     "quote": {
+      "text": "…in determining the distance of ships at sea he must have used it.",
+      "who": "Proclus (412–485), reporting Eudemus on Thales (c. 624–546 BC)"
+     }
+    },
+    {
+     "dir": "04-5-the-isosceles-triangle-theorem",
+     "n": 5,
+     "title": "The Isosceles Triangle Theorem",
+     "beats": 39,
+     "status": "ready",
+     "hook": "glass",
+     "guide": true,
+     "quote": {
+      "text": "First, there’s the room you can see through the glass—that’s just the same as our drawing room, only the things go the other way.",
+      "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
+     }
+    },
+    {
+     "dir": "04-6-the-sss-congruence-theorem",
+     "n": 6,
+     "title": "The S.S.S. Congruence Theorem",
+     "beats": 40,
+     "status": "ready",
+     "hook": "kite",
+     "guide": true,
+     "quote": {
+      "text": "A closed spatial figure allows no changes, as long as it is not ripped apart.",
+      "who": "Leonhard Euler (1707–1783)"
+     }
+    },
+    {
+     "dir": "04-7-constructions",
+     "n": 7,
+     "title": "Constructions",
+     "beats": 39,
+     "status": "ready",
+     "hook": "tools",
+     "guide": true,
+     "quote": {
+      "text": "Geometry does not teach us to draw these lines, but requires them to be drawn.",
+      "who": "Isaac Newton (1643–1727)"
+     }
+    },
+    {
+     "dir": "04-8-more-constructions",
+     "n": 8,
+     "title": "More Constructions",
+     "beats": 43,
+     "status": "ready",
+     "hook": "rusty",
+     "guide": true,
+     "quote": {
+      "text": "Any problem in geometry can easily be reduced to such terms that a knowledge of the lengths of certain straight lines is sufficient for its construction.",
+      "who": "René Descartes (1596–1650)"
+     }
+    }
+   ]
+  },
+  {
    "n": 5,
    "title": "Inequalities",
    "lessons": [
@@ -459,7 +569,7 @@ window.COURSE = {
      "hook": "glider",
      "guide": true,
      "quote": {
-      "text": "Things which coincide with one another are equal to one another.",
+      "text": "If two triangles have the two angles equal to two angles respectively, and one side equal to one side, namely… that subtending one of the equal angles, they will also have the remaining sides equal…",
       "who": "Euclid (fl. 300 BC)"
      }
     }
