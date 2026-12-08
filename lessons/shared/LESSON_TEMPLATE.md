@@ -594,7 +594,7 @@ await ctx.play(TransformMatchingTex(ineq, done, { extra: [sub], key: [['\\measur
   give it about 1 to 1.5 s (`run_time: 1.2` is the default). Never morph a whole line into an unrelated one: use a plain
   FadeOut / FadeIn there.
 
-## 15. Widget APIs added for Chapter 10
+## 17. Widget APIs added for Chapter 10
 
 ### CH10 (src/ch10.js, loaded after CH5)
 
