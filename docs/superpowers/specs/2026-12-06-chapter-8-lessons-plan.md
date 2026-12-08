@@ -1627,7 +1627,7 @@ Test values (from the lessons):
 - `opts`: `{ id: 'pg', bounds: [x0, y0, x1, y1], start: null, snap: 0, r: 8 (px), label: 'Tap to place your guess' }`. `start: null` means no draft until the first tap; `snap` is a grid step (0 = none).
 - Look: a yellow (`#FFFF00`) dot with a thin yellow crosshair; it can be dragged after placing.
 - DOM: a transparent overlay over `bounds` with `data-track="<id>"`; the dot carries `data-marker="<id>"`. Keyboard: Tab focuses the overlay, arrow keys move the draft 0.1 (Shift: 0.5), Enter commits.
-- API: `draft()` → `[x, y]` or `null`; `setDraft(p)`; `committed()` → `true` after the first placement; `onDraft(fn)` (every move), `onCommit(fn)` (first placement); `lock()` (no more moves); `value()` → the draft (for `ctx.ask`); `judge(truth, tol = 0.6)` → `'right'` or `'wrong'` (pure).
+- API: `draft` (a property, as on every W widget: undefined until the first placement, then `[x, y]`; this is what `ctx.ask` reads); `pos()` → the dot now or `null`; `setDraft(p)` places and commits; `committed()` → `true` after the first placement; `onDraft(fn)` (every move), `onCommit(fn)` (first placement); `lock()` (no more moves); `value()` → the draft (for `ctx.ask`); `judge(truth, tol = 0.6)` → `'right'` or `'wrong'` (pure).
 - `reveal(truth, { tol = 0.6, markWrong = false, name = null, nameDeg = 45, runTime = 1 })` → Anim: the true point draws in truth blue (`#58C4DD`) with its white name; within `tol`, a green ✓ appears beside the pick; otherwise a dashed grey segment joins pick and truth, and only with `markWrong` a red ✗ marks the pick.
 - `ctx.ask(widget, { default })`: Continue unlocks on commit; `ask` returns the draft; on rebuild the beat calls `setDraft(saved)`, `lock()`, then `reveal` (as `W.options`). Instant replay places the saved draft and the finished reveal with no animation.
 
@@ -1654,7 +1654,7 @@ Kept lesson-local (one lesson each): all scene line art (woodcut, lettering, bar
 ### 4.6 Tests
 
 - `lessons/shared/test/ch8.test.mjs` (Node): every test value in §4.3; the order of `then`; `path(p, 0)`, `path(p, 1)` and `inverse()` for each kind; `perpBisector` throws on equal points; `meet` returns `null` for parallels.
-- `lessons/shared/test/ch8-ui.test.mjs` (browser, as the Chapter 5 UI tests): a figure's `arrive` with a reflector, finished, sits exactly on the reflection; a live image follows a dragged source point and a dragged mirror; `pointGuess.judge` inside and outside `tol`, and rebuild with `setDraft` + `lock`; `card`, `eqs` and `list` fit at 360×740 and 1093×530 without overflow; `eqs.morph(...).finish()` leaves the target tex.
+- Browser tests (as the Chapter 5 UI tests; built into `ch8.test.mjs` itself rather than a separate `ch8-ui.test.mjs`): a figure's `arrive` with a reflector, finished, sits exactly on the reflection; a live image follows a dragged source point and a dragged mirror; `pointGuess.judge` inside and outside `tol`, and rebuild with `setDraft` + `lock`; `card`, `eqs` and `list` fit at 360×740 and 1093×530 without overflow; `eqs.morph(...).finish()` leaves the target tex.
 
 ## 5. Decisions
 
