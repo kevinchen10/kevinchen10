@@ -216,34 +216,28 @@
   const off = (list) => list.map(([p]) => [p, null]);
   const STAMP_BLACK = [['color-blind', K.blind]];
   const STAMP_WHITE = [['not', W_], ['color-blind', K.blind]];
-  // the whole courtroom: the bench and the judge, the jury box, two suspect cards (and the wording below them when `verdicts`)
+  // the whole courtroom: the jury box and the two suspect cards, side by side on a wide stage and the cards below the jury on a
+  // phone (and the wording below the cards when `verdicts`)
   function court(ctx, verdicts) {
     const n = ctx.narrow, g = {};
-    const line = (p, q) => FG.line(p, q, { width: 2.5 });
     if (!n) {
-      g.bench = [line([-2.4, 1.35], [2.4, 1.35]), line([-2.4, 1.35], [-2.4, 0]), line([2.4, 1.35], [2.4, 0]), line([-2.4, 0], [2.4, 0])];
-      g.judge = art(FG.ART.bust, { at: [0, 2.5], h: 2.2 });
-      g.gavel = art(FG.ART.gavel, { at: [1.5, 1.8], h: 0.8, stroke: K.muted });
-      g.jury = [FG.rect(-9.6, 0, -5.6, 3.2, { stroke: K.muted, width: 2, z: 5 })];
-      [[-8.6, 2.35], [-6.6, 2.35], [-8.6, 0.95], [-6.6, 0.95]].forEach((p) => g.jury.push(art(FG.ART.bust, { at: p, h: 1.3 })));
-      g.juryName = Text('jury', { at: [-7.6, -0.4], size: 14, color: K.muted, z: 30 });
-      g.black = card(4.8, 1.2, 'Mr. Black', 2.8, ctx);
-      g.white = card(8.2, 1.2, 'Miss White', 2.8, ctx);
-      g.box = [-10, verdicts ? -2.9 : -0.9, 9.8, 4.1];
+      g.jury = [FG.rect(-6.1, 0, -2.1, 3.2, { stroke: K.muted, width: 2, z: 5 })];
+      [[-5.1, 2.35], [-3.1, 2.35], [-5.1, 0.95], [-3.1, 0.95]].forEach((p) => g.jury.push(art(FG.ART.bust, { at: p, h: 1.3 })));
+      g.juryName = Text('jury', { at: [-4.1, -0.4], size: 14, color: K.muted, z: 30 });
+      g.black = card(1.3, 1.2, 'Mr. Black', 2.8, ctx);
+      g.white = card(4.7, 1.2, 'Miss White', 2.8, ctx);
+      g.box = [-6.5, verdicts ? -2.9 : -0.9, 6.3, 3.6];
     } else {
-      g.bench = [line([-2.2, 2.8], [2.2, 2.8]), line([-2.2, 2.8], [-2.2, 1.6]), line([2.2, 2.8], [2.2, 1.6]), line([-2.2, 1.6], [2.2, 1.6])];
-      g.judge = art(FG.ART.bust, { at: [0, 3.9], h: 2.0 });
-      g.gavel = art(FG.ART.gavel, { at: [1.4, 3.12], h: 0.75, stroke: K.muted });
       g.jury = [FG.rect(-3.2, 0, 3.2, 1.4, { stroke: K.muted, width: 2, z: 5 })];
       [-2.4, -0.8, 0.8, 2.4].forEach((x) => g.jury.push(art(FG.ART.bust, { at: [x, 0.7], h: 1.0 })));
       g.juryName = Text('jury', { at: [0, -0.4], size: 13, color: K.muted, z: 30 });
       g.black = card(-1.75, -3.3, 'Mr. Black', 3.1, ctx);
       g.white = card(1.75, -3.3, 'Miss White', 3.1, ctx);
-      g.box = [-3.4, verdicts ? -7.4 : -5.5, 3.4, 5.0];
+      g.box = [-3.4, verdicts ? -7.4 : -5.5, 3.4, 1.8];
     }
     return g;
   }
-  const courtParts = (g) => live([g.bench, g.judge, g.gavel, g.jury, g.juryName, g.black.frame, g.black.bust, g.black.name, g.white.frame, g.white.bust, g.white.name]);
+  const courtParts = (g) => live([g.jury, g.juryName, g.black.frame, g.black.bust, g.black.name, g.white.frame, g.white.bust, g.white.name]);
   // the fact on a board along the top
   function board(ctx) {
     const A = area(ctx), ui = ctx.uiScale;
@@ -254,17 +248,17 @@
 
   // ================================================================== the trial
   beat('trial', {
-    learn: 'A trial. Mr. Black and Miss White are *suspects*: one may have done the crime. The *jury*, in the box, decides who is guilty.',
+    learn: 'A trial. Mr. Black and Miss White are *suspects*: one may have done it. The *jury*, in the box, gives the *verdict*: guilty or not.',
     teach: 'A courtroom, a jury and two suspects.',
     ask: 'Who are the suspects, and who decides?',
-    answer: 'Mr. Black and Miss White. The jury decides whether a suspect is guilty.',
+    answer: 'Mr. Black and Miss White. The jury gives the verdict: whether a suspect is guilty.',
   }, async (ctx) => {
     for (const k of Object.keys(S)) delete S[k];
     ctx.say();
     const g = court(ctx, false), b = board(ctx);
     S.board = b; // written in the next step; the courtroom already leaves room for it
     ctx.frameNow(g.box, { insets: { top: Math.ceil(b.h + 18) }, pad: 10 });
-    await ctx.play(LaggedStart([Create(g.bench, { runTime: 0.9 }), Create(g.judge, { runTime: 0.9 }), Create(g.gavel, { runTime: 0.5 }), Create(g.jury, { runTime: 1 }), Write(g.juryName, { runTime: 0.5 })], { lagRatio: 0.25 }));
+    await ctx.play(LaggedStart([Create(g.jury, { runTime: 1 }), Write(g.juryName, { runTime: 0.5 })], { lagRatio: 0.25 }));
     await ctx.play(LaggedStart([Create(g.black.frame, { runTime: 0.6 }), Create(g.black.bust, { runTime: 0.7 }), Write(g.black.name, { runTime: 0.5 }),
       Create(g.white.frame, { runTime: 0.6 }), Create(g.white.bust, { runTime: 0.7 }), Write(g.white.name, { runTime: 0.5 })], { lagRatio: 0.25 }));
   });
@@ -293,9 +287,10 @@
     // the two answer boxes are built now (and shown in the next step), so the picture leaves room for them
     const w = (S.opts = W.options(ctx.scene, [{ id: 'guilty', text: 'Yes, he must be guilty.' }, { id: 'not-necessarily', text: 'Not necessarily.' }], { size: n ? 15 : 17 }));
     const b = (S.board = board(ctx)); // the next picture moves its words
-    const cb = card(-2.0, 0, 'Mr. Black', 3.3, ctx), cw = card(2.0, 0, 'Miss White', 3.3, ctx);
+    // on a phone the cards are a little wider and the stamp a size smaller, so it clears the card's sides and the head above it
+    const cwid = n ? 3.7 : 3.3, cb = card(-2.0, 0, 'Mr. Black', cwid, ctx), cw = card(2.0, 0, 'Miss White', cwid, ctx);
     ctx.frameNow([-4.0, -2.2, 4.0, 2.3], { insets: Object.assign({ top: Math.ceil(b.h + 18) }, w.inset()), pad: 8 });
-    const st = (S.stamp = stamp(ctx, [cb.x, -0.45], STAMP_BLACK));
+    const st = (S.stamp = stamp(ctx, [cb.x, n ? -0.5 : -0.45], STAMP_BLACK, { size: n ? 12 : 14 }));
     await ctx.play(Create(b.frame, { runTime: 0.5 }), b.text.show());
     await ctx.play(LaggedStart([Create(cb.frame, { runTime: 0.6 }), Create(cb.bust, { runTime: 0.7 }), Write(cb.name, { runTime: 0.5 }),
       Create(cw.frame, { runTime: 0.6 }), Create(cw.bust, { runTime: 0.7 }), Write(cw.name, { runTime: 0.5 })], { lagRatio: 0.25 }));
@@ -323,17 +318,19 @@
   });
 
   // The fact as circles: color-blind (gold) outside, guilty (teal) inside, in a gray box (the "outside both" place).
-  // On a phone the outer name sits higher on its circle (120 degrees), so it stays inside the gray box.
+  // On a phone the outer name sits higher on its circle (120 degrees), and its size is measured against the room left of the circle
+  // at the stage's real scale (a size or two smaller in teaching mode), so it stays inside the gray box.
   // On a wide stage the person's card sits left of the diagram, on a phone above it. `who`: null, or { name, stamp } for a card;
   // the card is wide enough for its stamp at the stage's real scale.
-  // The scene frames itself (the card's width depends on the camera); `o.top` is the top band in px (default: the sentence).
+  // The scene frames itself (the card's width depends on the camera); `o.top` is the top band in px (default: the sentence),
+  // `o.bottom` a band kept free below it in px (default none).
   function eulerScene(ctx, parts, who, o = {}) {
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
     const sent = parts ? rich(ctx, parts, [A.cx, A.y0 + 4], { size: n ? 15 : 18 }) : { mobs: [], h: -14, show: () => E.Wait(0) };
     const top = o.top ?? Math.ceil(sent.h + 14);
     const R = 3, c = who ? (n ? [0, -0.6] : [3.9, 0]) : [0, 0];
-    const eu = euler(ctx, [{ id: 'b', label: o.outer || 'color-blind', color: o.outerColor || K.blind, angle: n ? 120 : 130 }, { id: 'a', label: o.inner || 'guilty', color: o.innerColor || K.guilty, angle: 90 }], 'nested', c, R);
-    let box = eu.region();
+    const region = [c[0] - 1.45 * R, c[1] - 1.2 * R, c[0] + 1.45 * R, c[1] + 1.2 * R]; // what eu.region() gives
+    let box = region.slice();
     const gray = [FG.rect(box[0], box[1], box[2], box[3], { stroke: K.muted, width: 1.5, z: 2 })];
     const chip = {};
     if (who) {
@@ -341,7 +338,7 @@
       let cw = 5.5;
       const boxFor = () => (n ? [-Math.max(4.4, cw / 2 + 0.15), box[1], Math.max(4.4, cw / 2 + 0.15), at[1] + ch / 2] : [at[0] - cw / 2, box[1], box[2], box[3]]);
       for (let k = 0; k < 4; k++) {
-        ctx.frameNow(boxFor(), { insets: { top }, pad: 8 });
+        ctx.frameNow(boxFor(), { insets: { top, bottom: o.bottom ?? 0 }, pad: 8 });
         cw = Math.max(5.5, 1.9 + (stampPx + 24 * ui) / ctx.scene.cam.s);
       }
       chip.at = at; chip.cw = cw;
@@ -350,11 +347,20 @@
       chip.name = Text(who.name, { at: [at[0] - cw / 2 + 1.9, at[1] + 0.5], align: 'left', size: n ? 14 : 16, color: K.text, z: 30 });
       box = boxFor();
     }
-    ctx.frameNow(box, { insets: { top }, pad: 8 });
+    ctx.frameNow(box, { insets: { top, bottom: o.bottom ?? 0 }, pad: 8 });
+    // the outer name ends 3 px left of the point at 120 degrees (x = -R/2); keep 10 px between its start and the gray box
+    const outer = o.outer || 'color-blind', base = n ? 14 : 16;
+    let lsz = base;
+    if (n) {
+      const room = 0.95 * R * ctx.scene.cam.s - 3 - 10 * ui, wide = W.measure(outer, { size: base * ui }).w;
+      if (wide > room) lsz = Math.max(11, Math.floor(base * room / wide));
+    }
+    const eu = euler(ctx, [{ id: 'b', label: outer, color: o.outerColor || K.blind, angle: n ? 120 : 130 }, { id: 'a', label: o.inner || 'guilty', color: o.innerColor || K.guilty, angle: 90 }], 'nested', c, R, lsz);
     return { sent, top, eu, gray, chip, R, c, box, ui };
   }
-  // a spot in the gold ring (outside the teal circle), clear of the tap spot a learner or the checker would use
-  const ringSpot = (sc) => [sc.c[0] + sc.R * 0.05, sc.c[1] + sc.R * 0.62];
+  // a spot in the gold ring's lower right (outside the teal circle), clear of the teal circle's name above it and of the tap spot
+  // a learner or the checker would use (the ring's anchor, upper right)
+  const ringSpot = (sc) => [sc.c[0] + sc.R * 0.5, sc.c[1] - sc.R * 0.5];
   // the stamp of a chip, after the camera is set
   function chipStamp(ctx, sc, parts) {
     const n = ctx.narrow, at = sc.chip.at, cw = sc.chip.cw;
@@ -479,8 +485,8 @@
   // the box (gold "color-blind: yes/no", teal "guilty: yes/no"). Continue opens once the dot has been in all three places.
   const NESTED = LG.layout('nested', ['b', 'a']);
   beat('break-it', {
-    learn: 'Try to break each side’s conclusion. Drag the white dot around: can it be color-blind but not guilty? Not color-blind but guilty?',
-    teach: 'Drag the white dot: break a conclusion?',
+    learn: 'The white dot is any person. Drag it through all three places: is anyone color-blind but not guilty? Not color-blind but guilty?',
+    teach: 'Drag the white dot to all three places.',
     ask: 'Is there a spot that is color-blind but not guilty? One that is not color-blind but guilty?',
     answer: 'Color-blind but not guilty: yes, anywhere between the two circles, so the case against Mr. Black breaks. Not color-blind but guilty: nowhere, so Miss White’s conclusion holds.',
   }, async (ctx) => {
@@ -488,8 +494,7 @@
     await wipe(ctx, 0.7);
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), sz = n ? 15 : 17, lineH = sz * ui * 1.5;
     const bottom = Math.ceil(2 * lineH + 18 * ui);
-    const sc = eulerScene(ctx, FACT, null);
-    ctx.frameNow(sc.box, { insets: { top: sc.top, bottom }, pad: 8 });
+    const sc = eulerScene(ctx, FACT, null, { bottom });
     const sn = ctx.scene, eu = sc.eu, R = sc.R, c = sc.c;
     const home = eu.anchor('out');
     const b = sc.box, m = 0.12;
@@ -516,7 +521,7 @@
       if (!told && seen.size >= 3) {
         told = true;
         try {
-          ctx.say('Between the circles: color-blind, not guilty. So the case against Mr. Black breaks. Not color-blind yet guilty? Nowhere: hers holds.', 'His case breaks; hers holds everywhere.');
+          ctx.say('Between the circles: color-blind, not guilty, so Mr. Black’s case breaks. Not color-blind yet guilty? Nowhere: Miss White’s case holds.', 'His case breaks; hers holds everywhere.');
         } catch (e) { /* the beat changed */ }
       }
       sn.requestRender();
@@ -581,7 +586,7 @@
   });
 
   beat('deduction', {
-    learn: 'Here is Miss White’s lawyer’s argument too. Getting the last sentence from the ones before it is called a *deduction*.',
+    learn: 'Beside it, the argument of Miss White’s lawyer. Getting the last sentence from the ones before it is called a *deduction*.',
     teach: 'Miss White’s argument beside it.',
     ask: 'What is a deduction?',
     answer: 'Getting the last sentence of an argument from the sentences before it.',
@@ -601,7 +606,7 @@
   });
 
   beat('which-valid', {
-    learn: 'The dot already showed it. No spot breaks Miss White’s conclusion, so her deduction is valid. His breaks, so his is invalid.',
+    learn: 'The dot showed it: no spot breaks Miss White’s conclusion, so hers is valid. Mr. Black’s breaks: his is invalid.',
     teach: 'Hers is valid; his is invalid.',
     ask: 'Which of the two deductions is valid?',
     answer: 'Miss White’s. Mr. Black’s conclusion does not have to be true, so his deduction is invalid.',
@@ -613,7 +618,7 @@
 
   // the idea before the fold: the fact runs one way, his case the other; which if-then would carry it? (a pause, then the fold)
   beat('fold-idea', {
-    learn: 'A second check, by words alone. The fact runs from guilty to color-blind. His case runs back. What if-then would it need?',
+    learn: 'A second check, in words. The fact goes from guilty to color-blind. His case goes the other way. What if-then would it need?',
     teach: 'What if-then would Mr. Black’s case need?',
     ask: 'Which if-then would carry Mr. Black’s case from “color-blind” to “guilty”?',
     answer: 'If a person is color-blind, then he or she is guilty: the fact with its two halves swapped.',
@@ -629,7 +634,7 @@
   });
 
   beat('fold-black', {
-    learn: 'This one: his last two sentences fold into it. If a person is color-blind, then he or she is guilty.',
+    learn: 'The fact turned around. His last two sentences fold into it: if a person is color-blind, then he or she is guilty.',
     teach: 'His last two sentences fold into one if-then.',
     ask: 'How do Mr. Black’s last two sentences fold into one if-then?',
     answer: 'If a person is color-blind, then he or she is guilty.',
@@ -774,8 +779,8 @@
   }
 
   beat('pattern-1', {
-    learn: 'Four patterns start from $a \\to b$. Simplest: the white dot, a person, is in $a$. Circle $a$ is inside $b$, so the dot is too: *valid*.',
-    teach: 'Pattern one: a, so b. Valid.',
+    learn: 'From $a \\to b$, line two can say $a$, $b$, not $a$ or not $b$: four patterns. First $a$: $a$ is in $b$, so the dot is too: *valid*.',
+    teach: 'Pattern one: $a$, so $b$. Valid.',
     ask: 'If the dot is in circle a, where else must it be?',
     answer: 'In circle b too, because circle a lies inside circle b.',
   }, async (ctx) => {
@@ -787,7 +792,7 @@
 
   beat('pattern-2', {
     learn: 'Mr. Black’s: $b$, so $a$. In $b$, the dot may be in $a$ (dashed) or not. Not forced: it leans on the converse, the *converse error*.',
-    teach: 'Pattern two: b, so a. The converse error.',
+    teach: 'Pattern two: $b$, so $a$. The converse error.',
     ask: 'Which pattern did the prosecutor use against Mr. Black?',
     answer: 'a → b, b, so a: the converse error.',
   }, async (ctx) => {
@@ -807,7 +812,7 @@
 
   beat('pattern-4', {
     learn: 'Miss White’s pattern: not $b$, so not $a$. Outside $b$, the dot is outside $a$ too. Forced: *valid*. It is the contrapositive.',
-    teach: 'Pattern four: not b, so not a. Valid.',
+    teach: 'Pattern four: not $b$, so not $a$. Valid.',
     ask: 'Why is “not b, so not a” valid?',
     answer: 'Circle a lies inside circle b, so a point outside b is outside a too. It is the contrapositive of a → b.',
   }, async (ctx) => {
@@ -856,14 +861,13 @@
   });
 
   // ================================================================== your turn
-  // the classroom: three pupils at desks and a clock at ten to twelve
+  // the classroom: three pupils at desks on a floor line (the box keeps a margin around them, so they are not drawn huge)
   function classroom(ctx) {
     const n = ctx.narrow, g = {};
-    const xs = n ? [-2.9, 0, 2.9] : [-4.2, -1.4, 1.4];
+    const xs = [-2.9, 0, 2.9];
     g.pupils = xs.map((x) => art(FG.ART.pupil, { at: [x, 0.3], h: 2.6, w: 2.8 }));
-    g.clock = art(FG.ART.clock, { at: n ? [0, 3.3] : [4.2, 2.3], h: n ? 2.2 : 2.4 });
-    g.floor = [FG.line(n ? [-4.4, -1.0] : [-5.8, -1.0], n ? [4.4, -1.0] : [5.8, -1.0], { stroke: K.muted, width: 1.6 })];
-    g.box = n ? [-4.6, -1.3, 4.6, 4.7] : [-5.8, -1.3, 5.8, 3.8];
+    g.floor = [FG.line(n ? [-4.4, -1.0] : [-4.6, -1.0], n ? [4.4, -1.0] : [4.6, -1.0], { stroke: K.muted, width: 1.6 })];
+    g.box = n ? [-4.6, -1.3, 4.6, 2.0] : [-5.8, -1.3, 5.8, 2.6];
     return g;
   }
   const argLines = (ctx, y, width) => {
@@ -875,7 +879,7 @@
   };
 
   beat('classroom', {
-    learn: 'A classroom, and an argument about it. Here “if” sits in the middle of the first sentence: “the class is boring” is the hypothesis.',
+    learn: 'A classroom, and an argument about it. Careful: in the first sentence, “if” sits in the middle, as in an earlier lesson.',
     teach: 'The classroom and its argument.',
     ask: 'What is the hypothesis of the first sentence?',
     answer: 'The class is boring. The conclusion is that the students will stop paying attention.',
@@ -891,7 +895,7 @@
     const g = classroom(ctx);
     S.room = { arg, top };
     ctx.frameNow(g.box, { insets: Object.assign({ top }, w.inset()), pad: 8 });
-    await ctx.play(LaggedStart([Create(g.floor, { runTime: 0.5 }), Create(g.pupils, { runTime: 1 }), Create(g.clock, { runTime: 0.9 })], { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart([Create(g.floor, { runTime: 0.5 }), Create(g.pupils, { runTime: 1 })], { lagRatio: 0.3 }));
     await ctx.play(LaggedStart(arg.lines.map((r) => r.show()), { lagRatio: 0.6 }));
   });
 
@@ -923,8 +927,11 @@
       return [r[0], Math.min(r[1], -0.85 * R - (tagDy + tagH + 6) / sc), r[2], Math.max(r[3], R + (6 + nameH + 6) / sc)];
     };
     let box = boxFor();
-    for (let k = 0; k < 4; k++) { ctx.frameNow(box, { insets: Object.assign({ top }, w.inset()), pad: 6 }); box = boxFor(); }
-    ctx.frameNow(box, { insets: Object.assign({ top }, w.inset()), pad: 6 });
+    // on a wide stage, 16 px more below the box than the answer boxes take, so a check or cross beside a box never sits on the
+    // gray box (a phone stacks the answer boxes, and its marks sit beside them, clear of the diagram)
+    const ins = { top, bottom: (w.inset().bottom || 0) + (n ? 0 : 16 * ui) };
+    for (let k = 0; k < 4; k++) { ctx.frameNow(box, { insets: ins, pad: 6 }); box = boxFor(); }
+    ctx.frameNow(box, { insets: ins, pad: 6 });
     const gray = [FG.rect(box[0], box[1], box[2], box[3], { stroke: K.muted, width: 1.5, z: 2 })];
     // the teal circle's name sits inside it, wrapped to fit, so it never crosses a stroke
     const nsz = n ? 13 : 16, nw = Math.ceil(W.measure('class is', { size: nsz * ctx.uiScale }).w + 6);
@@ -953,12 +960,13 @@
     const g = court(ctx, true);
     ctx.frameNow(g.box, { pad: 10 });
     const wd = (n ? 3.0 : 2.7) * ctx.scene.cam.s;
-    const py = g.black.yc - 3.0;
-    const vb = Text('no verdict from this evidence', { at: [g.black.x, py], size: n ? 14 : 15, width: wd, color: K.muted, z: 30 });
-    const vw = Text('not guilty: it follows', { at: [g.white.x, py], size: n ? 14 : 15, width: wd, color: W_, z: 30 });
+    // both verdicts hang from the same top line, so their first lines line up
+    const py = g.black.yc - 2.35;
+    const vb = Text('no verdict from this evidence', { at: [g.black.x, py], size: n ? 14 : 15, width: wd, valign: 'top', color: K.muted, z: 30 });
+    const vw = Text('not guilty: it follows', { at: [g.white.x, py], size: n ? 14 : 15, width: wd, valign: 'top', color: W_, z: 30 });
     for (const m of courtParts(g)) ctx.scene.add(m);
     S.verdicts = [vb, vw];
-    await ctx.play(LaggedStart([Create(g.bench, { runTime: 0.6 }), Create(g.judge, { runTime: 0.6 }), Create(g.gavel, { runTime: 0.4 }), Create(g.jury, { runTime: 0.8 }), Write(g.juryName, { runTime: 0.4 })], { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart([Create(g.jury, { runTime: 0.8 }), Write(g.juryName, { runTime: 0.4 })], { lagRatio: 0.2 }));
     await ctx.play(LaggedStart([Create(g.black.frame, { runTime: 0.5 }), Create(g.black.bust, { runTime: 0.6 }), Write(g.black.name, { runTime: 0.4 }),
       Create(g.white.frame, { runTime: 0.5 }), Create(g.white.bust, { runTime: 0.6 }), Write(g.white.name, { runTime: 0.4 })], { lagRatio: 0.2 }));
     await ctx.wait(0.3);
@@ -1019,11 +1027,12 @@
     const l2 = rich(ctx, [['sleepy flowers', K.sleepy], [' → ', W_], ['silent flowers', K.silent]], [A.cx, A.y0 + 6 + l1.h + gap], { size });
     const q = row(ctx, '?', A.y0 + 6 + l1.h + l2.h + 2 * gap, { size: n ? 26 : 32 });
     const top = Math.ceil(l1.h + l2.h + q.h + 3 * gap + 14);
-    const xs = n ? [-2.8, -1.4, 0, 1.4, 2.8] : [-4.4, -2.2, 0, 2.2, 4.4], hs = n ? [1.7, 1.7, 2.5, 1.7, 1.7] : [2.4, 2.4, 3.4, 2.4, 2.4];
-    const tulips = xs.map((x, i) => art(FG.ART.tulip, { at: [x, -0.3 + hs[i] / 2], h: hs[i], w: hs[i] * 0.9 }));
+    // the next lesson's flower bed: round-petaled flowers with the taller tiger-lily in the middle
+    const xs = n ? [-2.8, -1.4, 0, 1.4, 2.8] : [-4.4, -2.2, 0, 2.2, 4.4], hs = n ? [1.9, 1.9, 2.5, 1.9, 1.9] : [2.6, 2.6, 3.4, 2.6, 2.6];
+    const flowers = xs.map((x, i) => (i === 2 ? art(FG.ART.lily, { at: [x, -0.3 + hs[i] / 2], h: hs[i], w: hs[i] * 0.61 }) : art(FG.ART.flower, { at: [x, -0.3 + hs[i] / 2], h: hs[i] })));
     const ground = [FG.line([n ? -3.4 : -5.6, -0.3], [n ? 3.4 : 5.6, -0.3], { stroke: K.muted, width: 1.6 })];
     ctx.frameNow([n ? -3.5 : -5.8, -0.5, n ? 3.5 : 5.8, n ? 2.4 : 3.3], { insets: { top }, pad: 8 });
-    await ctx.play(LaggedStart([Create(ground, { runTime: 0.5 }), ...tulips.map((t) => Create(t, { runTime: 0.9 }))], { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart([Create(ground, { runTime: 0.5 }), ...flowers.map((t) => Create(t, { runTime: 0.9 }))], { lagRatio: 0.2 }));
     await ctx.play(l1.show());
     await ctx.play(l2.show());
     await ctx.play(Write(q.m, { runTime: 0.8 }));

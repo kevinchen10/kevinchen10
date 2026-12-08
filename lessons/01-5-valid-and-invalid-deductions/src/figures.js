@@ -1,5 +1,5 @@
-// Line art for "Valid and Invalid Deductions": a courtroom (bench, gavel, jury box), suspect cards, a classroom with a clock,
-// a tulip with a tiny face. All drawings are new, stroke-only, in world units (y up). Pictures are drawn into boxes of
+// Line art for "Valid and Invalid Deductions": a courtroom (jury box), suspect cards, a classroom of pupils at desks,
+// and the next lesson's flower bed (round-petaled flowers and a tiger-lily, drawn as in that lesson). All drawings are new, stroke-only, in world units (y up). Pictures are drawn into boxes of
 // 100 x 100 "art units" (y down) and placed with art(d, { at, h, w }).
 (function (root) {
   const { PathMob } = E;
@@ -44,18 +44,19 @@
       { closed: sp.closed, stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 }));
   }
 
+  // a ring of n small round petals around (cx, cy) at distance d
+  const petals = (cx, cy, d, r, n) => Array.from({ length: n }, (_, k) => { const a = 2 * Math.PI * k / n; return `O ${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)} ${r}`; }).join(' ');
+
   // ---------------------------------------------------------------- the pictures (100 x 100 boxes, y down)
   const ART = {
-    // head and shoulders (the judge, a juror, a suspect)
+    // head and shoulders (a juror, a suspect)
     bust: 'O 50 28 11 M42 44 C20 50 20 70 20 92 L80 92 C80 70 80 50 58 44',
-    // a judge's gavel
-    gavel: 'R 36 8 40 22 M56 30 L56 46 M56 46 L18 90',
     // a pupil behind a desk: head and shoulders, the desk top and two legs
     pupil: 'O 50 22 10 M42 36 C26 40 26 52 26 62 L74 62 C74 52 74 40 58 36 M10 62 L90 62 L90 68 L10 68 Z M20 68 L20 96 M80 68 L80 96',
-    // a wall clock at ten to twelve: the hour hand just left of twelve, the minute hand at ten
-    clock: 'O 50 50 42 M50 12 L50 20 M88 50 L80 50 M50 88 L50 80 M12 50 L20 50 M50 50 L48 30 M50 50 L24 35 O 50 50 2',
-    // a tulip with a tiny face: cup, two eyes, a smile, a stem and a leaf
-    tulip: 'M28 28 C28 58 72 58 72 28 L62 14 L50 28 L38 14 Z O 43 36 1.8 O 57 36 1.8 M44 44 C48 49 52 49 56 44 M50 55 L50 100 M50 84 C64 76 72 82 78 72 C66 68 55 72 50 84',
+    // the next lesson's flower bed: a flower on a long stem (ring of petals, a smiling face, two leaves)
+    flower: 'O 50 24 8 ' + petals(50, 24, 13.5, 4, 8) + ' O 47 22 1.2 O 53 22 1.2 M46 27 C48 29 52 29 54 27 M50 32 L50 98 M50 70 C60 60 70 62 74 54 M50 80 C40 70 30 72 26 64',
+    // and the tall tiger-lily among them: pointed petals instead of round ones
+    lily: 'O 50 30 9 M45 22 C41 12 45 4 50 1 C55 4 59 12 55 22 M42 27 C32 22 22 14 12 12 C18 24 28 34 42 36 M58 27 C68 22 78 14 88 12 C82 24 72 34 58 36 O 46 28 1.4 O 54 28 1.4 M45 33 C48 36 52 36 55 33 M50 39 L50 98 M50 70 C60 60 70 62 74 54 M50 82 C40 72 30 74 26 66',
   };
 
   const ring = (c, r, o = {}) => { const pts = []; for (let k = 0; k < 40; k++) { const a = 2 * Math.PI * k / 40; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return new PathMob(pts, { closed: true, stroke: o.stroke || K.muted, width: o.width || 1.6, z: o.z ?? 4 }); };

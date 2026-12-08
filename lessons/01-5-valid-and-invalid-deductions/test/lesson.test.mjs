@@ -352,7 +352,7 @@ test('your turn: the right answer gets a green check and a different explanation
   await ctx.close();
 });
 
-test('the classroom: three pupils at desks and a clock at ten to twelve', async () => {
+test('the classroom: three pupils at desks, and no prop that hints at the answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'your-turn'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
@@ -360,8 +360,9 @@ test('the classroom: three pupils at desks and a clock at ten to twelve', async 
   assert.ok(t.includes(squash('The students will stop paying attention if the class is boring.')));
   assert.ok(t.includes(squash('The class isn’t boring.')) && t.includes(squash('So the students will pay attention.')));
   assert.deepEqual(await page.$$eval('[data-opt]', (e) => e.map((x) => x.getAttribute('data-opt'))), ['valid', 'converse', 'inverse']);
-  const [pupil, clock] = await page.evaluate(() => [window.FIG.art(window.FIG.ART.pupil, { at: [0, 0], h: 1 }).length, window.FIG.art(window.FIG.ART.clock, { at: [0, 0], h: 1 }).length]);
-  assert.ok(pupil >= 4 && clock >= 6);
+  const [pupil, art] = await page.evaluate(() => [window.FIG.art(window.FIG.ART.pupil, { at: [0, 0], h: 1 }).length, Object.keys(window.FIG.ART)]);
+  assert.ok(pupil >= 4);
+  assert.deepEqual(art.filter((k) => /clock|gavel|judge|tulip/.test(k)), [], 'no clock, gavel, judge or tulip art: the scenes keep to the book');
   await ctx.close();
 });
 
@@ -391,7 +392,7 @@ test('the verdicts: Miss White is cleared in white, Mr. Black gets no verdict in
   await ctx.close();
 });
 
-test('the teaser: tulips with faces and two if-thens, and the next lesson is named in teaching mode only', async () => {
+test('the teaser: the flower bed with the tiger-lily and two if-thens, and the next lesson is named in teaching mode only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=teach');
   await goTo(page, await idx(page, 'teaser'));
   await settle(page);
@@ -399,6 +400,7 @@ test('the teaser: tulips with faces and two if-thens, and the next lesson is nam
   assert.match(await text(page, '#direction'), /Next: Arguments with Two Premises\./);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('too-soft bed → sleepy flowers')) && t.includes(squash('sleepy flowers → silent flowers')) && t.includes('?'));
+  assert.ok(await page.evaluate(() => window.FIG.ART.lily && window.FIG.ART.flower), 'the teaser draws the next lesson\'s flowers and tiger-lily');
   const learn = await open(LAPTOP, '?mode=learn');
   await goTo(learn.page, await idx(learn.page, 'teaser'));
   await settle(learn.page);
@@ -527,7 +529,7 @@ test('break it: Continue waits until the dot has been outside, between the circl
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     await goTo(page, await idx(page, 'break-it'));
     await waitMode(page, 'exploring');
-    assert.match(await text(page, '#caption'), /^Try to break each side’s conclusion\. Drag the white dot around/);
+    assert.match(await text(page, '#caption'), /^The white dot is any person\. Drag it through all three places/);
     assert.equal(await nextLocked(page), true, 'locked before any drag');
     const read = async () => squash(await page.evaluate(() => document.body.innerText));
     assert.ok((await read()).includes('color-blind:no') && (await read()).includes('guilty:no'), 'the dot starts outside both circles');
@@ -538,7 +540,7 @@ test('break it: Continue waits until the dot has been outside, between the circl
       assert.ok(t.includes(`color-blind:${cb}`) && t.includes(`guilty:${g}`), `${to} at ${vp.width}: ${t}`);
     }
     assert.equal(await nextLocked(page), false, 'open once the dot has been in all three places');
-    assert.match(await text(page, '#caption'), /^Between the circles: color-blind, not guilty\. So the case against Mr\. Black breaks/);
+    assert.match(await text(page, '#caption'), /^Between the circles: color-blind, not guilty, so Mr\. Black’s case breaks\. .*Nowhere: Miss White’s case holds\.$/);
     assert.ok((await captionLines(page)) <= limit, `the after-drag caption fits at ${vp.width}`);
     // the two readouts are gold and teal, like the circles they read
     const cols = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#labels .lbl')].filter((l) => /^(color-blind|guilty): (yes|no)$/.test(l.textContent.trim())).map((l) => [l.textContent.trim().split(':')[0], getComputedStyle(l).color])));
@@ -596,7 +598,7 @@ test('captions take the figure colors (color-blind gold, guilty teal, letters a 
   t = await at('letters-fold');
   assert.ok(t.some(([s, c]) => s === 'a' && c === rgb('teal')) && t.some(([s, c]) => s === 'b' && c === rgb('gold')), JSON.stringify(t));
   t = await at('classroom');
-  assert.deepEqual(t, [['boring', rgb('teal')]]);
+  assert.deepEqual(t, [], 'the classroom caption leaves the hypothesis for the learner to find');
   t = await at('resolve');
   assert.deepEqual(t, [], 'the closing scene has no colored words');
   const n = await page.evaluate(() => window.LESSON.beats.length);
@@ -636,13 +638,13 @@ test('first-timer order: every object is shown, and every word named, before a s
   before('place-white', 'break-it'); before('break-it', 'valid'); before('fold-idea', 'fold-black'); before('letters', 'letters-fold'); before('letters-fold', 'pattern-2');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   // each new word is set in italics (*word*) where it first appears
-  const defined = { trial: ['suspects', 'jury'], fact: ['Color-blind'], 'black-evidence': ['prosecutor'], argument: ['argument'], deduction: ['deduction'],
+  const defined = { trial: ['suspects', 'jury', 'verdict'], fact: ['Color-blind'], 'black-evidence': ['prosecutor'], argument: ['argument'], deduction: ['deduction'],
     valid: ['valid', 'invalid'], 'black-converse': ['converse'], 'two-arguments': ['contrapositive'], 'pattern-2': ['converse error'], 'pattern-3': ['inverse error'] };
   for (const [id, words] of Object.entries(defined)) for (const w of words) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
   // guess directions name the boxes, the diagram or the cards, and the check arrow
   for (const id of ['black-guess', 'your-turn']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right/, id);
   for (const id of ['place-black', 'place-white']) assert.match(g[id].learn, /Tap a spot in the circles or the gray box, then the arrow at right \(check\)\./, id);
-  assert.match(g['break-it'].learn, /Drag the white dot around/);
+  assert.match(g['break-it'].learn, /^The white dot is any person\. Drag it through all three places/);
   for (const id of ['black-guess', 'place-black', 'place-white', 'break-it', 'your-turn']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the diagram|the white dot)/i, `${id} teach direction names the action and the object`);
   await ctx.close();
 });

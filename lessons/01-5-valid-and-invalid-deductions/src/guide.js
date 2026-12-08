@@ -9,7 +9,7 @@
     },
     concepts: [
       { name: 'Checking a deduction with an Euler diagram', beats: ['trial', 'fact', 'black-evidence', 'black-guess', 'as-if-then', 'euler', 'regions', 'place-black', 'black-why', 'white-evidence', 'place-white', 'break-it'],
-        how: 'The courtroom words (suspect, jury, prosecutor, lawyer) and color-blind are explained as they appear. The fact is rewritten as "if a person is guilty, then he or she is color-blind" (its words move from the board into the if-then) and drawn as a small circle inside a big one, in a gray box; the three places a person can be are numbered before any tap. Mr. Black can sit in two places, so no verdict is justified; Miss White can only sit outside both circles, so she is not guilty. Then the learner drags a dot anywhere, reading "color-blind" and "guilty" below the box: between the circles the dot is color-blind but not guilty, which breaks the case against Mr. Black; no spot is not color-blind yet guilty, so Miss White\'s conclusion holds wherever she stands.' },
+        how: 'The courtroom words (suspect, jury, verdict, prosecutor, lawyer) and color-blind are explained as they appear. The fact is rewritten as "if a person is guilty, then he or she is color-blind" (its words move from the board into the if-then) and drawn as a small circle inside a big one, in a gray box; the three places a person can be are numbered before any tap. Mr. Black can sit in two places, so no verdict is justified; Miss White can only sit outside both circles, so she is not guilty. Then the learner drags a dot, standing for any person, through all three places, reading "color-blind" and "guilty" below the box: between the circles the dot is color-blind but not guilty, which breaks the case against Mr. Black; no spot is not color-blind yet guilty, so Miss White\'s conclusion holds wherever she stands.' },
       { name: 'Arguments, deductions and validity', beats: ['argument', 'deduction', 'valid', 'which-valid'],
         how: 'Each side\'s case is written as three sentences and called an argument; reaching the last sentence from the others is a deduction. A deduction is valid when its last sentence must be true whenever the sentences before it are. The dragged dot already showed that Miss White\'s is valid and Mr. Black\'s is invalid.' },
       { name: 'Folding an argument into one if-then', beats: ['fold-idea', 'fold-black', 'black-converse', 'fold-white', 'two-arguments'],
@@ -21,7 +21,7 @@
     ],
     examples: [
       { name: 'The trial (two verdicts)', beats: ['trial', 'fact', 'black-evidence', 'black-guess', 'place-black', 'white-evidence', 'place-white', 'resolve'],
-        onScreen: 'A courtroom with a judge, a jury box and two suspect cards, and a board with the one fact the court has proved. Later each suspect\'s card is stamped and the suspect is placed in the circles.',
+        onScreen: 'A courtroom with a jury box and two suspect cards, and a board with the one fact the court has proved. Later each suspect\'s card is stamped and the suspect is placed in the circles.',
         predict: 'Must the jury find Mr. Black guilty? Where does each suspect belong in the diagram?',
         reveal: 'Mr. Black: somewhere inside the color-blind circle, no verdict. Miss White: outside both circles, so not guilty.' },
       { name: 'Breaking a conclusion (the dragged dot)', beats: ['break-it'],
@@ -37,7 +37,7 @@
         predict: 'Which pattern did the prosecutor use against Mr. Black?',
         reveal: 'a → b, b, so a: the converse error.' },
       { name: 'The classroom (judged)', beats: ['classroom', 'your-turn'],
-        onScreen: 'A classroom with three pupils and a clock at ten to twelve, and the argument written along the top. After the guess, an Euler diagram in a gray box with a dashed "this class?" marker outside the circles and a dashed "before lunch?" marker in the ring.',
+        onScreen: 'A classroom with three pupils at desks, and the argument written along the top. After the guess, an Euler diagram in a gray box with a dashed "this class?" marker outside the circles and a dashed "before lunch?" marker in the ring.',
         predict: 'Is the argument valid?',
         reveal: 'No: the inverse error. A class that is not boring can still lose attention.' },
     ],
@@ -49,7 +49,7 @@
     ],
     // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
     screens: {
-      'trial': 'A courtroom draws on: a judge behind a bench with a gavel, a jury box of four heads labeled "jury", and two suspect cards, Mr. Black and Miss White. Room is left at the top for a board.',
+      'trial': 'A courtroom draws on: a jury box of four heads labeled "jury", and two suspect cards beside it (below it on a phone), Mr. Black and Miss White. Room is left at the top for a board.',
       'fact': 'A board along the top writes the fact: "Whoever committed the crime is color-blind", with color-blind in gold.',
       'black-evidence': 'The board and the two suspect cards, larger. A gold stamp, "color-blind", lands on Mr. Black\'s card.',
       'black-guess': 'Two boxes appear below: "Yes, he must be guilty." and "Not necessarily." After the guess the right box has a blue frame beside the yellow pick, and the "color-blind" stamp on Mr. Black\'s card pulses.',
@@ -78,11 +78,11 @@
       'pattern-4': 'The fourth diagram, in its own gray box: "a → b, not b / so not a". The dot sits outside both circles and stays. "valid" writes.',
       'patterns': 'All four diagrams in a row (two by two on a phone). The two "valid" words pulse, then the two errors.',
       'confess': '"Invalid does not mean innocent." above Mr. Black\'s card and the diagram. Two dashed white markers, one in each region; the one inside the guilty circle gets a solid white dot. "He might still be guilty." writes under the heading.',
-      'classroom': 'A new picture: three pupils at desks and a wall clock at ten to twelve; the classroom argument writes along the top, "boring" in teal and "stop paying attention" in gold.',
+      'classroom': 'A new picture: three pupils at desks on a floor line; the classroom argument writes along the top, "boring" in teal and "stop paying attention" in gold.',
       'your-turn': 'Three boxes appear below. After the guess an Euler diagram in a gray box: boring inside stop paying attention, a dashed "this class?" marker outside the circles (inside the box), and a dashed "before lunch?" marker in the ring. A red cross marks a wrong pick.',
-      'resolve': 'The courtroom again. Under Miss White "not guilty: it follows" in white; under Mr. Black "no verdict from this evidence" in gray.',
+      'resolve': 'The courtroom again: the jury box and the two cards. Under Miss White "not guilty: it follows" in white; under Mr. Black "no verdict from this evidence" in gray.',
       'takeaway': 'A numbered list of four lines: what makes a deduction valid; the two valid patterns; the converse error and the inverse error; invalid does not mean false.',
-      'teaser': 'Five tulips with tiny faces, the middle one taller. Two if-thens write above them: "too-soft bed → sleepy flowers" and "sleepy flowers → silent flowers", then a question mark.',
+      'teaser': 'A flower bed: four flowers with tiny faces and, in the middle, a taller tiger-lily. Two if-thens write above them: "too-soft bed → sleepy flowers" and "sleepy flowers → silent flowers", then a question mark.',
     },
     background: [
       'The valid patterns are traditionally called modus ponens (a → b, a, so b) and modus tollens (a → b, not b, so not a). The two errors are called affirming the consequent (the converse error) and denying the antecedent (the inverse error).',
