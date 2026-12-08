@@ -20,17 +20,15 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'duck', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
-  'new-year', 'holiday', 'test-defs', 'counter', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'reword', 'letters', 'a-if-b', 'iff', 'iff-short', 'duck-iff',
-  'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'duck', 'reactions', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
+  'test-idea', 'new-year', 'holiday', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'reword', 'letters', 'point-test', 'only-arrow', 'a-if-b', 'if-arrow',
+  'iff', 'iff-short', 'double-arrow', 'duck-iff', 'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'flip-guess': 'must',
-  'test-defs': { k1: 'good', k2: 'not', k3: 'not', k4: 'good' },
   birthday: 'different',
   'your-turn': 'may-refuse',
 };
-const ALL_GOOD = { k1: 'good', k2: 'good', k3: 'good', k4: 'good' };
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -48,6 +46,8 @@ async function open(vp, q) {
 }
 const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate: false }); }, i); // never return the promise: a guess beat waits
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 25000 });
+// the explore beat moves straight on once its explore is done, so the caption tests read it while it waits for the drag
+const waitMode = (page, m) => page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 25000 });
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
 const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
@@ -163,7 +163,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-reveal caption of the guess beats fits, for each kind of wrong answer', async () => {
-  const cases = [['flip-guess', 'might-not'], ['test-defs', ALL_GOOD], ['birthday', 'same'], ['your-turn', 'must']];
+  const cases = [['flip-guess', 'might-not'], ['birthday', 'same'], ['your-turn', 'must']];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     for (const [id, d] of cases) {
       const { ctx, page } = await open(vp, '?mode=learn');
@@ -175,12 +175,26 @@ test('every after-reveal caption of the guess beats fits, for each kind of wrong
   }
 });
 
-test('the hook: three friends, a ball, and one crouch; the two meanings come back at the end', async () => {
+test('the hook: three friends, a hockey puck, one crouch; the comic strip is named; the two meanings come back at the end', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'duck'));
   await settle(page);
   await page.waitForTimeout(400);
   assert.ok((await page.evaluate(() => document.body.innerText)).includes('Duck!'), 'the balloon says Duck!');
+  assert.match(await text(page, '#caption'), /comic strip Broom-Hilda/, 'the original gag is named in the caption');
+  assert.match(await text(page, '#caption'), /hockey puck/);
+  // the flying thing is a puck (a filled dark disk), not a ball: no white dot on the stage
+  const puck = async () => page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('fill') || '').toLowerCase() === '#555555').map((p) => { const b = p.getBoundingClientRect(); return [b.x + b.width / 2, b.width / b.height]; }));
+  let pk = await puck();
+  assert.equal(pk.length, 2, 'the puck is its edge band and its top face');
+  assert.ok(pk.every(([, r]) => r > 1.6), `a puck is wide and flat: ${JSON.stringify(pk)}`);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#stage circle').length), 0, 'no ball');
+  const x0 = pk[0][0];
+  await goTo(page, await idx(page, 'reactions'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  pk = await puck();
+  assert.ok(pk[0][0] > x0 + 300, `the puck has flown across to the right: ${x0} -> ${pk[0][0]}`);
   await goTo(page, await idx(page, 'resolve'));
   await settle(page);
   await page.waitForTimeout(500);
@@ -275,55 +289,6 @@ test('New Year: the first definition works both ways, the second fails, and the 
   await ctx.close();
 });
 
-test('sorting definitions: the four cards in order, a real drag then taps, 4 of 4 right, then two counterexamples', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'test-defs'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
-  assert.deepEqual(await page.$$eval('[data-bin]', (e) => e.map((x) => x.getAttribute('data-bin'))), ['good', 'not']);
-  assert.equal(await page.$eval('[data-card]', (e) => e.getAttribute('aria-label')), 'card: Dry ice is frozen carbon dioxide.');
-  const box = async (sel) => (await page.locator(sel).first().boundingBox());
-  const a = await box('[data-card="k1"]'), b = await box('[data-bin="good"]');
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
-  await page.mouse.up();
-  await page.waitForSelector('[data-tag="k1"]');
-  for (const [k, id] of [['not', 'k2'], ['not', 'k3'], ['good', 'k4']]) {
-    assert.equal(await nextLocked(page), true, `locked before ${id}`);
-    await page.click(`[data-bin="${k}"]`);
-    await page.waitForTimeout(150);
-  }
-  assert.equal(await nextLocked(page), false);
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
-  await page.waitForTimeout(1800);
-  assert.ok((await hudText(page)).includes('4 of 4 right'));
-  await goTo(page, await idx(page, 'counter'));
-  await settle(page);
-  await page.waitForTimeout(600);
-  const t = await hudText(page);
-  assert.ok(t.includes('a spotted dog: also black and white fur') && t.includes('a violin: also four strings'));
-  await ctx.close();
-});
-
-test('sorting definitions with all four marked good: 2 of 4 right, guesses yellow, the truth in blue', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guess(page, 'test-defs', ALL_GOOD);
-  await page.waitForTimeout(1800);
-  assert.ok((await hudText(page)).includes('2 of 4 right'), 'dry ice and the extraterrestrial are the only good ones');
-  const colors = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => getComputedStyle(l).color));
-  assert.equal(colors.filter((c) => c === rgb('yellow')).length, 4, 'four yellow guesses stay on screen');
-  assert.equal(colors.filter((c) => c === rgb('blue')).length, 2, 'two blue truths: skunk and ukulele are not definitions');
-  await ctx.close();
-});
-
-test('the violin has exactly four strings', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  const n = await page.evaluate(() => window.FIG.art(window.FIG.ART.violin, { at: [0, 0], h: 1 }).filter((m) => m.pts.length === 2 && Math.abs(m.pts[0][0] - m.pts[1][0]) < 1e-9 && Math.abs(m.pts[0][1] - m.pts[1][1]) > 0.5).length);
-  assert.equal(n, 4);
-  await ctx.close();
-});
-
 test('birthday: the two sentences, the wrong pick "same" is corrected, and the two diagrams nest the opposite ways', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'gift'));
@@ -345,31 +310,134 @@ test('birthday: the two sentences, the wrong pick "same" is corrected, and the t
   await goTo(page, await idx(page, 'reword'));
   await settle(page);
   await page.waitForTimeout(1500);
-  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('You get presents only if it’s your birthday.')), 'the "only if" sentence is reworded with presents first');
+  const after = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(after.includes(squash('You get presents only if it’s your birthday.')), 'the "only if" sentence is reworded with presents first');
+  assert.ok(!after.includes(squash('Only if it’s your birthday do')), 'the old order is gone: its words moved, none is left behind');
   const lc = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
   assert.deepEqual(lc.find((c) => c[0] === 'presents'), ['presents', rgb('teal')], 'presents is a (teal), as in the letter pictures');
   assert.deepEqual(lc.find((c) => c[0] === 'birthday'), ['birthday', rgb('gold')], 'birthday is b (gold)');
   await ctx.close();
 });
 
-test('iff: the letters a and b end as a double arrow and the duck definition is written as an iff', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'iff'));
-  await settle(page);
-  await page.waitForTimeout(800);
-  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('a if and only if b.')), 'the long form has its own step');
+test('letters: each row is rewritten by moving its symbols, and the duck definition ends as an iff', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const rows = async () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.querySelector('.katex') && getComputedStyle(l).opacity > 0.5).map((l) => l.textContent.replace(/\s+/g, '')));
+  const expect = { letters: ['aonlyifb'], 'only-arrow': ['aonlyifb', 'a→b'], 'a-if-b': ['aifb'], 'if-arrow': ['aifb', 'b→a'], iff: ['aifandonlyifb', 'b→a'], 'iff-short': ['aiffb', 'b→a'], 'double-arrow': ['aiffb', 'a↔b'] };
+  for (const [id, want] of Object.entries(expect)) {
+    await goTo(page, await idx(page, id));
+    await settle(page);
+    await page.waitForTimeout(500);
+    const r = await rows();
+    for (const w of want) assert.ok(r.includes(w), `${id}: the row ${w} is on screen: ${JSON.stringify(r)}`);
+    assert.ok(r.filter((x) => !/means/.test(x)).length === want.length, `${id}: no row is left behind: ${JSON.stringify(r)}`);
+  }
+  // the two rows keep one left edge, so a row that is rewritten never re-centers
+  const lefts = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.querySelector('.katex') && !/means/.test(l.textContent)).map((l) => Math.round(l.getBoundingClientRect().left)));
+  assert.ok(lefts.length === 2 && Math.abs(lefts[0] - lefts[1]) <= 1, `rows start at one left edge: ${lefts}`);
+  // a is teal and b gold in every row
+  const cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl .katex [style*="color"]')].map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  for (const [t, c] of cols.filter(([t]) => t === 'a' || t === 'b')) assert.equal(c, rgb(t === 'a' ? 'teal' : 'gold'), t);
+  assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('a↔b means a→b and b→a')), 'the note says what the double arrow means');
   await goTo(page, await idx(page, 'duck-iff'));
   await settle(page);
   await page.waitForTimeout(800);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('An animal is a duck if and only if it is an aquatic bird with a flat bill and webbed feet.')));
-  const cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
-  assert.deepEqual(cols.find((c) => c[0] === 'An'), ['An', rgb('teal')], 'the word being defined is teal');
-  assert.deepEqual(cols.find((c) => c[0] === 'aquatic'), ['aquatic', rgb('gold')], 'the definition is gold');
-  assert.ok(cols.some((c) => c[0] === 'a' && c[1] === rgb('teal')) && cols.some((c) => c[0] === 'b' && c[1] === rgb('gold')), 'the diagram keeps its letters');
-  // the settled frame shows both the double arrow and the abbreviation
-  assert.ok(cols.some((c) => c[0] === '↔'), 'the double arrow stays on screen');
-  assert.ok(t.includes(squash('also written “a iff b”')) && t.includes(squash('means a → b and b → a')), 'iff and its meaning stay on screen');
+  const lc = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
+  assert.deepEqual(lc.find((c) => c[0] === 'An'), ['An', rgb('teal')], 'the word being defined is teal');
+  assert.deepEqual(lc.find((c) => c[0] === 'aquatic'), ['aquatic', rgb('gold')], 'the definition is gold');
+  assert.ok(lc.some((c) => c[0] === 'a' && c[1] === rgb('teal')) && lc.some((c) => c[0] === 'b' && c[1] === rgb('gold')), 'the diagram keeps its letters');
+  assert.ok(t.includes(squash('a↔b means a→b and b→a')), 'the meaning of the double arrow stays on screen');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the point in the letter diagram: Continue waits until the dot has been in a, in the ring and outside; inside a is always inside b', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'point-test'));
+  await waitMode(page, 'exploring');
+  assert.match(await text(page, '#caption'), /^Drag the white dot/);
+  assert.equal(await nextLocked(page), true, 'locked before any drag');
+  const read = async () => squash(await page.evaluate(() => document.body.innerText));
+  assert.ok((await read()).includes(squash('inside circle a: yes')) && (await read()).includes(squash('inside circle b: yes')));
+  for (const [to, inA, inB] of [['b', 'no', 'yes'], ['out', 'no', 'no']]) {
+    const a = await page.locator('[data-drag="pt"]').boundingBox(), b = await page.locator(`[data-region-anchor="${to}"]`).first().boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    const t = await read();
+    assert.ok(t.includes(squash(`inside circle a: ${inA}`)) && t.includes(squash(`inside circle b: ${inB}`)), `${to}: ${t}`);
+  }
+  assert.equal(await nextLocked(page), false, 'open once the dot has been in all three places');
+  assert.match(await text(page, '#caption'), /^Never\. Inside circle .* is always inside .*, wherever the dot goes/);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.beatId === 'only-arrow', null, { timeout: 25000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the converse comes down word by word: one copy of each word, the halves traded, no word left over', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'turn-around'));
+    await settle(page);
+    await page.waitForTimeout(400);
+    const words = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl.text')].filter((l) => getComputedStyle(l).opacity > 0.3).map((l) => { const b = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(b.y), Math.round(b.x)]; }));
+    const ducks = words.filter(([w]) => w === 'duck' || w === 'duck,' || w === 'duck.');
+    assert.equal(ducks.length, 2, `one "duck" in each sentence: ${JSON.stringify(ducks)}`);
+    const aq = words.filter(([w]) => w === 'aquatic');
+    assert.equal(aq.length, 2, 'one "aquatic" in each sentence');
+    // in the first sentence "duck" comes before "aquatic"; in the converse after it
+    const lines = [...new Set(words.map((w) => w[1]))].sort((a, b) => a - b);
+    const order = (w) => [w[1], w[2]];
+    const [d1, d2] = ducks.map(order).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const [a1, a2] = aq.map(order).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    assert.ok(d1[0] < a1[0] || (d1[0] === a1[0] && d1[1] < a1[1]), 'first sentence: duck, then the definition');
+    assert.ok(a2[0] < d2[0] || (a2[0] === d2[0] && a2[1] < d2[1]), 'converse: the definition, then duck');
+    assert.ok(lines.length >= 2);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('captions take the figure colors (duck teal, its definition gold, presents teal, birthday gold, letters a and b), at most three tinted names, never green or red', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // each word is its own span, so the tinted words of one phrase ("crazy", "about", "chocolate") are joined back when they stand side by side
+  const tinted = async () => page.evaluate(() => {
+    const out = [];
+    let prevW = null;
+    for (const e of document.querySelectorAll('#caption .tint, #caption .katex-html [style*="color"]')) {
+      const col = getComputedStyle(e).color, w = e.closest('.w'), last = out[out.length - 1];
+      const joined = last && last[1] === col && e.classList.contains('tint') && prevW && w.previousElementSibling === prevW && w.firstElementChild === e;
+      if (joined) last[0] += ' ' + e.textContent.trim(); else out.push([e.textContent.trim(), col]);
+      prevW = e.classList.contains('tint') && w.lastElementChild === e ? w : null;
+    }
+    return out;
+  });
+  const at = async (id) => { await goTo(page, await idx(page, id)); await page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 25000 }); return tinted(); };
+  let t = await at('definition');
+  assert.deepEqual(t, [['duck', rgb('teal')]]);
+  t = await at('as-if-then');
+  assert.ok(t.some(([s, c]) => s === 'duck' && c === rgb('teal')) && t.some(([s, c]) => s === 'its definition' && c === rgb('gold')), JSON.stringify(t));
+  t = await at('gift');
+  assert.ok(t.some(([s, c]) => /birthday/.test(s) && c === rgb('gold')) && t.some(([s, c]) => /presents/.test(s) && c === rgb('teal')), JSON.stringify(t));
+  t = await at('a-if-b');
+  assert.ok(t.some(([s, c]) => s === 'a' && c === rgb('teal')) && t.some(([s, c]) => s === 'b' && c === rgb('gold')), JSON.stringify(t));
+  t = await at('your-turn');
+  assert.ok(t.some(([s, c]) => s === 'crazy about chocolate' && c === rgb('gold')), JSON.stringify(t));
+  t = await at('resolve');
+  assert.deepEqual(t, [], 'the closing scene has no colored words');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i);
+    await page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 25000 });
+    t = await tinted();
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    assert.ok(new Set(t.map(([s]) => s.toLowerCase())).size <= 3, `${id}: at most three tinted names: ${JSON.stringify(t)}`);
+    assert.ok(t.every(([, c]) => c !== 'rgb(131, 193, 103)' && c !== 'rgb(252, 98, 85)'), `${id}: no green or red`);
+  }
   await ctx.close();
 });
 
@@ -438,13 +506,18 @@ test('your turn: the right answer gets a green check and a different explanation
   await ctx.close();
 });
 
-test('locked guess beats ignore a tap on the next zone (teaching mode keeps the direction)', async () => {
+test('locked guess and explore beats ignore a tap on the next zone (teaching mode keeps the direction)', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=teach');
-  await goTo(page, await idx(page, 'test-defs'));
+  await goTo(page, await idx(page, 'flip-guess'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
   await page.evaluate(() => document.getElementById('next').click());
   assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking');
-  assert.match(await text(page, '#direction'), /Drag each card onto a bin/);
+  assert.match(await text(page, '#direction'), /Tap “Yes” or “No”/);
+  await goTo(page, await idx(page, 'point-test'));
+  await waitMode(page, 'exploring');
+  await page.evaluate(() => document.getElementById('next').click());
+  assert.equal(await page.evaluate(() => document.body.dataset.mode), 'exploring');
+  assert.match(await text(page, '#direction'), /Drag the white dot/);
   await ctx.close();
 });
 
@@ -482,9 +555,10 @@ test('first-timer directions: every guess step names the boxes or cards, and new
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   for (const id of ['flip-guess', 'birthday', 'your-turn']) assert.match(g[id].learn, /Tap a box below, then the arrow at right \(check\)\./, id);
-  assert.match(g['test-defs'].learn, /Drag each card onto a bin below, then the arrow at right \(check\)\./);
+  assert.match(g['point-test'].learn, /^Drag the white dot/);
+  assert.match(g['point-test'].teach, /^Drag the white dot/);
   for (const [id, re] of [['definition', /\*definition\* says exactly what a word means/], ['definition', /\*Aquatic\* means/], ['duck-bird', /\*webbed feet\*: toes joined by skin/],
-    ['turn-around', /\*converse\*/], ['lodge', /\*lodge\* is a club/], ['teaser', /\*culprit\*, whoever did the crime/]]) assert.match(g[id].learn, re, id);
+    ['turn-around', /\*converse\*/], ['iff-short', /\*iff\*/], ['lodge', /\*lodge\* is a club/], ['teaser', /\*culprit\*, whoever did the crime/]]) assert.match(g[id].learn, re, id);
   for (const b of Object.values(g)) for (const k of ['learn', 'teach']) assert.doesNotMatch(b[k] || '', /tap your answer|tap one\b|colour|grey|centre/i);
   await ctx.close();
 });

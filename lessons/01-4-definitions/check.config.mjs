@@ -1,41 +1,34 @@
-// What a learner does in "Definitions", for lessons/shared/check.mjs: the taps and drags on each guess beat.
-// the first card is really dragged onto its bin; the rest are tapped in (a tap near the bottom of a bin, below the stacked tags)
-const tapBin = async (h, id) => {
-  const b = await h.page.locator(`[data-bin="${id}"]`).first().boundingBox();
-  if (!b) throw new Error(`no bin ${id}`);
-  const x = b.x + b.width / 2, y = b.y + b.height - 10;
-  if (h.touch) await h.page.touchscreen.tap(x, y); else await h.page.mouse.click(x, y);
-};
-const sorterRight = (keys) => async (h) => {
-  await h.dragSel('[data-card]', `[data-bin="${keys[0]}"]`);
-  for (let k = 1; k < keys.length; k++) {
-    await h.page.waitForTimeout(450);
-    if (!(await h.locked())) h.problem(`Continue should be locked until all ${keys.length} cards are placed (after ${k})`);
-    await tapBin(h, keys[k]);
+// What a learner does in "Definitions", for lessons/shared/check.mjs: the taps and drags on each guess and explore beat.
+// Drag the white dot from circle a into the ring of b, then outside both, reading the two lines and the lock after each move.
+const walk = async (h) => {
+  const read = async () => (await h.screenText()).replace(/\s+/g, ' ');
+  const steps = [['b', 'no', 'yes', false], ['out', 'no', 'no', true]];
+  for (const [to, inA, inB, open] of steps) {
+    await h.dragSel('[data-drag="pt"]', `[data-region-anchor="${to}"]`);
+    await h.page.waitForTimeout(500);
+    const t = await read();
+    if (!t.includes(`inside circle a: ${inA}`)) h.problem(`point-test: the teal line should read ${inA}: ${t}`);
+    if (!t.includes(`inside circle b: ${inB}`)) h.problem(`point-test: the gold line should read ${inB}: ${t}`);
+    if (open && (await h.locked())) h.problem('point-test: Continue still locked after the dot was in a, in the ring and outside');
+    if (!open && !(await h.locked())) h.problem('point-test: Continue opened before the dot had been outside both circles');
   }
-  await h.page.waitForTimeout(450);
-};
-const sorterTaps = (keys) => async (h) => {
-  for (const k of keys) { await tapBin(h, k); await h.page.waitForTimeout(450); }
 };
 
 export default {
   // the drawing's world box that the captions must not cover (null where the picture is made of screen-space parts)
-  // the three friends (their ground line, heads and the ball's path), and the duck on its water line
+  // the three friends (their ground line, heads and the puck's path), the duck on its water line, and the letter diagram
   figure: (id) => {
-    const friends = [[0.1, 0], [13.9, 5.9]], duck = [[-2.0, -1.9], [2.0, 1.6]];
-    return ({ duck: friends, 'two-meanings': friends, context: friends, 'why-define': friends, resolve: friends,
-      'duck-bird': duck, definition: duck, 'same-meaning': duck }[id] || null);
+    const friends = [[0.1, 0], [13.9, 5.9]], duck = [[-2.0, -1.9], [2.0, 1.6]], letters = [[-4.06, -3.36], [4.06, 3.36]];
+    return ({ duck: friends, reactions: friends, 'two-meanings': friends, context: friends, 'why-define': friends, resolve: friends,
+      'duck-bird': duck, definition: duck, 'same-meaning': duck,
+      letters, 'point-test': letters, 'only-arrow': letters, 'a-if-b': letters, 'if-arrow': letters, iff: letters, 'iff-short': letters, 'double-arrow': letters, 'duck-iff': letters }[id] || null);
   },
   act: {
     'flip-guess': {
       right: (h) => h.clickSel('[data-opt="must"]'),
       wrong: (h) => h.clickSel('[data-opt="might-not"]'),
     },
-    'test-defs': {
-      right: sorterRight(['good', 'not', 'not', 'good']),
-      wrong: sorterTaps(['good', 'good', 'good', 'good']),
-    },
+    'point-test': { right: walk },
     birthday: {
       right: (h) => h.clickSel('[data-opt="different"]'),
       wrong: (h) => h.clickSel('[data-opt="same"]'),
