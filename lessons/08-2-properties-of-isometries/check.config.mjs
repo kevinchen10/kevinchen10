@@ -9,13 +9,13 @@ const KEY = [['len', 'kept'], ['straight', 'kept'], ['angle', 'kept'], ['reads',
 
 // the core of each picture (world units), by beat
 const LET = [[-2.2, -2.7], [6.5, 5.9]], LETR = [[-2.2, -3.55], [6.5, 5.9]], SQ = [[-4.5, -2.5], [5.5, 1.5]], LINE = [[-3.4, -2.2], [6.8, 3]], PF = [[-4, -2.4], [0, 2.4]];
-const TRI = [[-4, -0.8], [4, 2.6]], ANG = [[-4.6, -1.4], [4.6, 1.6]], RUL = [[-4, -1.9], [4, 1.4]], YT = [[-3.6, -3.2], [3.6, 3.2]], SHOP = [[-9, -2.2], [5, 2]];
+const TRI = [[-4, -0.8], [4, 2.6]], ANG = [[-4.6, -1.4], [4.6, 1.6]], YT = [[-3.6, -3.2], [3.6, 3.2]], SHOP = [[-9, -2.2], [5, 2]];
 const FIGURE = {
   lettering: LET, 'kept-changed': LET, pairs: LET, transformation: LET, 'reflection-iso': LET, keeps: LET, resolve: LETR,
   square: SQ, stretch: SQ, isometry: SQ, 'line-guess': LINE, 'line-drag': LINE,
   goal: PF, idea: PF, suppose: PF, facts: PF, substitute: PF, contradiction: PF, 'middle-q': PF, 'sub-2': PF, 'cancel-2': PF, zero: PF, confess: PF, theorem2: PF,
   triangle: TRI, theorem4: TRI, 'angle-need': ANG, 'angle-idea': ANG, 'angle-do': ANG, theorem3: ANG,
-  'ruler-need': RUL, 'ruler-idea': RUL, 'ruler-1': RUL, 'ruler-2': RUL, 'your-turn': YT, 'your-turn-why': YT, teaser: SHOP,
+  'your-turn': YT, 'your-turn-why': YT, teaser: SHOP,
 };
 
 export default {
@@ -39,7 +39,6 @@ export default {
     },
     idea: pick('tri', 'betw'),
     triangle: pick('sss', 'cant'),
-    'ruler-idea': pick('xb2', 'ab2'),
     'your-turn': pick('yes', 'no'),
   },
 };

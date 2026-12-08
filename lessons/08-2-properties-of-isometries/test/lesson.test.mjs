@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 35;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -62,7 +62,7 @@ async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
 }
-const OPT = { stretch: ['yes', 'no'], 'line-guess': ['between', 'not'], idea: ['tri', 'betw'], triangle: ['sss', 'no'], 'ruler-idea': ['xb2', 'ab2'], 'your-turn': ['yes', 'no'] };
+const OPT = { stretch: ['yes', 'no'], 'line-guess': ['between', 'not'], idea: ['tri', 'betw'], triangle: ['sss', 'no'], 'your-turn': ['yes', 'no'] };
 const KEY = [['len', 'kept'], ['straight', 'kept'], ['angle', 'kept'], ['reads', 'changed'], ['place', 'changed']];
 async function dragSel(page, from, to) {
   const a = await page.locator(from).first().boundingBox(), b = await page.locator(to).first().boundingBox();
@@ -156,7 +156,6 @@ test('every wrong pick of every guess has its own reason, and each fits three li
     ['line-guess', 'not', /^Here they land on a line/], ['line-guess', 'any', /^They land on a line, and B′ is still between/],
     ['idea', 'betw', /^That one needs the points on a line/], ['idea', 'refl', /^That works for reflections only/],
     ['triangle', 'no', /^Turned over, yes, but a mirror image can still be congruent/], ['triangle', 'cant', /^S\.S\.S\. needs only the three sides/],
-    ['ruler-idea', 'ab2', /^A is not on the mirror/], ['ruler-idea', 'xb', /^B goes to B′, not to itself/],
     ['your-turn', 'no', /^True, no single mirror turns A into C/], ['your-turn', 'par', /^Crossing or parallel/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -260,7 +259,7 @@ test('first-timer order: shown before asked, need and idea before each trick, na
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['lettering', 'kept-changed', 'pairs', 'transformation', 'square', 'stretch', 'isometry', 'reflection-iso', 'line-guess', 'line-drag', 'goal', 'idea', 'suppose',
     'facts', 'substitute', 'contradiction', 'middle-q', 'sub-2', 'cancel-2', 'zero', 'confess', 'theorem2', 'triangle', 'theorem4', 'angle-need', 'angle-idea', 'angle-do', 'theorem3',
-    'keeps', 'ruler-need', 'ruler-idea', 'ruler-1', 'ruler-2', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'keeps', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   for (let k = 1; k < order.length; k++) before(order[k - 1], order[k]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -275,7 +274,7 @@ test('first-timer order: shown before asked, need and idea before each trick, na
   // each trick is a question before it is done
   for (const id of ['goal', 'angle-need']) assert.match(g[id].learn, /\?/);
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['stretch', /may change the shape|is a transformation too/i], ['line-guess', /stay(s)? on a line|B′ between/], ['idea', /Triangle Inequality/], ['triangle', /S\.S\.S\.|congruent/], ['ruler-idea', /X and B′/], ['your-turn', /isometry image|two in a row/]]) {
+  for (const [id, re] of [['stretch', /may change the shape|is a transformation too/i], ['line-guess', /stay(s)? on a line|B′ between/], ['idea', /Triangle Inequality/], ['triangle', /S\.S\.S\.|congruent/], ['your-turn', /isometry image|two in a row/]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();

@@ -3,7 +3,7 @@
 (function () {
   const summary = {
     overview: {
-      bigIdea: 'A transformation pairs the points of two sets, each with exactly one partner (a one-to-one correspondence); an isometry is a transformation that keeps distance, and every reflection is one. From distance alone follow three more properties: an isometry keeps collinear points collinear with the middle point in the middle (proved indirectly, with the Triangle Inequality Theorem), a triangle and its image are congruent (S.S.S.), and every angle keeps its measure (by building a triangle on the angle). Collinearity is then used to find a reflection with a straightedge alone, and two reflections in a row are seen to make an isometry that is no single reflection.',
+      bigIdea: 'A transformation pairs the points of two sets, each with exactly one partner (a one-to-one correspondence); an isometry is a transformation that keeps distance, and every reflection is one. From distance alone follow three more properties: an isometry keeps collinear points collinear with the middle point in the middle (proved indirectly, with the Triangle Inequality Theorem), a triangle and its image are congruent (S.S.S.), and every angle keeps its measure (by building a triangle on the angle). Two reflections in a row are then seen to make an isometry that is no single reflection.',
       time: 'About 16–18 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
     },
     concepts: [
@@ -17,12 +17,10 @@
         how: 'A, B, C on a line with A-B-C are reflected; the class predicts where the images land and then drags B and the mirror while two teal sums, AB + BC = AC and A′B′ + B′C′ = A′C′, update. For every isometry the proof is indirect: if A′, B′, C′ were not collinear, the Triangle Inequality Theorem gives (1) A′B′ + B′C′ > A′C′; the Betweenness of Points Theorem gives (2) AB + BC = AC; the isometry gives (3) equal distances; substituting gives (4) A′B′ + B′C′ = A′C′, contradicting (1). If A′ were in the middle, (5) A′B′ + A′C′ = B′C′; substituting (4) gives 2A′B′ = 0, so A′B′ = 0; but A′B′ = AB by (3), and AB is not 0 since A and B are different points. The case with C′ in the middle is confessed as skipped (it goes the same way). The Isometry Betweenness Theorem.' },
       { name: 'Triangles and angles are kept', beats: ['triangle', 'theorem4', 'angle-need', 'angle-idea', 'angle-do', 'theorem3', 'keeps'],
         how: '△PAL and its image have three pairs of equal sides, so they are congruent by S.S.S.: the Isometry Triangle Theorem. An angle has no third side, so points B and C are marked on the sides of ∠A and BC is drawn; their images lie on the sides of ∠A′ (lines stay lines), △ABC ≅ △A′B′C′, and ∡A = ∡A′ = 42°: the Isometry Angle Theorem. The lettering returns with a card listing what every isometry keeps.' },
-      { name: 'Using collinearity: a straightedge construction', beats: ['ruler-need', 'ruler-idea', 'ruler-1', 'ruler-2'],
-        how: 'Given B and its reflection B′, find the reflection of A with a straightedge alone. Line AB meets ℓ at X, its own image, so the image of line AB is line XB′, and A′ is on it. Likewise line AB′ meets ℓ at Y, and its image is line YB. A′ is where XB′ and YB cross; folding A over ℓ confirms it.' },
       { name: 'Two reflections make an isometry (your turn)', beats: ['your-turn', 'your-turn-why'],
         how: 'A letter P (figure A) is reflected through ℓ₁ to B, then B through ℓ₂ to C. No single mirror takes A to C, yet the pairing of A with C keeps every distance, so it is an isometry.' },
       { name: 'The lettering, resolved', beats: ['resolve', 'takeaway'],
-        how: 'The mirror writing keeps every length, straight stroke and angle, as every isometry must; only its place and its facing change (a clockwise turning arrow under the word becomes counterclockwise). The takeaway lists the two definitions and what every isometry keeps.' },
+        how: 'The mirror writing keeps every length, straight stroke and angle, as every isometry must; only its place and its facing change: the mirror writing reads the other way. The takeaway lists the two definitions and what every isometry keeps.' },
     ],
     examples: [
       { name: 'The lettering PROBLEM (hook and resolve)', beats: ['lettering', 'kept-changed', 'pairs', 'transformation', 'reflection-iso', 'keeps', 'resolve'],
@@ -45,10 +43,6 @@
         onScreen: '△PAL left of a vertical mirror and its gold image, then matching ticks (one, two, three); ∠A (42°) with B and C 2.8 from A on its sides, and its gold image.',
         predict: 'Whether the image triangle is congruent (yes by S.S.S.; “can’t tell: no angles are given” and “no, it is turned over” are offered).',
         reveal: 'Congruent by S.S.S.; then ∡A = ∡A′ = 42°.' },
-      { name: 'The straightedge puzzle', beats: ['ruler-need', 'ruler-idea', 'ruler-1', 'ruler-2'],
-        onScreen: 'A vertical mirror ℓ; A, B and the gold B′; lines AB and AB′ meet ℓ at X and Y; gold lines XB′ and YB cross at A′.',
-        predict: 'Which two points the image of line AB must pass through.',
-        reveal: 'X (its own image) and B′.' },
       { name: 'The letter P reflected twice (your turn)', beats: ['your-turn', 'your-turn-why'],
         onScreen: 'Perpendicular mirrors ℓ₁ (vertical, lavender) and ℓ₂ (horizontal, violet); figure A white at the upper left, B gold at the upper right, C pink at the lower right; teal stem lengths 2.4.',
         predict: 'Whether C is the image of A under some isometry; “No: C is not a reflection of A” is the tempting wrong answer.',
@@ -63,8 +57,6 @@
         say: 'Congruent means the sides and angles match in pairs; S.S.S. needs nothing about facing. A triangle and its mirror image are congruent.' },
       { wrong: 'Saying figure C is no isometry image of A because no single mirror takes A to C.',
         say: 'An isometry is any transformation that keeps distance. Each reflection keeps distance, so two in a row do too.' },
-      { wrong: 'Taking the image of line AB through A and B′ in the straightedge puzzle.',
-        say: 'Only points on the mirror are their own images. X is on the mirror, so the image line passes through X and B′; A goes to A′.' },
     ],
     screens: {
       'lettering': 'A lavender line ℓ at 20° draws from the middle outward; PROBLEM writes in block letters at the lower right; a gold copy folds over ℓ into mirror writing at the upper left.',
@@ -96,13 +88,9 @@
       'angle-do': 'B, C and BC fold over the mirror onto the sides of ∠A′ (gold B′, C′); △A′B′C′ fills; both triangles and both arcs pulse.',
       'theorem3': 'Both arcs turn teal and read 42°; the sides of ∠A open to 65°, close to 25° and return to 42°, with B, C, the gold images and both teal readouts following and always equal; then a card: “Isometry Angle Theorem”.',
       'keeps': 'The lettering returns; a card “Every isometry keeps” lists distance, lines with the middle point, angle measure and congruent triangles; teal stem lengths and arcs.',
-      'ruler-need': 'A new picture: vertical mirror ℓ, A and B on the left, gold B′; at the lower left a small gray straightedge with the words “straightedge only” beside it (on a phone, below the mirror’s end).',
-      'ruler-idea': 'Line AB draws and meets ℓ at X; three boxes. After the tap X and B′ pulse.',
-      'ruler-1': 'A gold line through X and B′ draws past B′; gray words “A′ is on this line”.',
-      'ruler-2': 'Line AB′ draws and meets ℓ at Y; a gold line through B and Y draws; their crossing becomes gold A′; a white dot folds from A over ℓ onto A′.',
       'your-turn': 'A new picture: ℓ₁ (vertical, lavender) and ℓ₂ (horizontal, violet); a white letter P labeled A at the upper left folds over ℓ₁ to gold B, which folds over ℓ₂ to pink C; three boxes. After the tap: a check or a cross; teal stem lengths 2.4 on A, B and C.',
       'your-turn-why': 'The boxes fade; B’s length fades; gray dashed segments join three points of A to their partners in C; beside the picture “stem in A = stem in B” and “stem in B = stem in C” write, then a copy of the first becomes “stem in A = stem in C” (B fades, C flies in from the second line); the two teal lengths flash.',
-      'resolve': 'The lettering returns: teal stem lengths and corner arcs (65°); a small white arrow turning clockwise under PROBLEM, and its gold image, which turns counterclockwise; both arrows flash along their turn.',
+      'resolve': 'The lettering returns: PROBLEM folds over ℓ into its gold mirror writing, which reads the other way; teal stem lengths and corner arcs (65°).',
       'takeaway': 'The stage clears; three numbered rows: transformation, isometry, what every isometry keeps.',
       'teaser': 'Two facing mirrors (violet on the left wall, lavender on the right) and a seated customer in side view; gold copies appear in turn in the right mirror, then farther out on the left, then farther right, each fainter (a phone shows the first two copies). The mirrors stop at the walls’ ends.',
     },
@@ -110,8 +98,8 @@
       'The lettering is by Scott Kim, whose “inversions” make words that read the same after a reflection or a turn. A companion design reflects the word SOLUTION in a remarkable way, but its design is not described here, so we draw only PROBLEM.',
       'The proof of the Isometry Betweenness Theorem uses only distance: the Triangle Inequality Theorem (two sides of a triangle add to more than the third), the Betweenness of Points Theorem (A-B-C exactly when AB + BC = AC) and substitution. The case with C′ in the middle goes like the case with A′ in the middle, with A′ and C′ trading roles.',
       'The angle proof is for angles that are not straight: a straight angle’s sides make one line, and the Isometry Betweenness Theorem already keeps it straight. The triangle theorem is shown before the angle theorem because the angle proof uses it.',
-      'Follow-ups: prove that a reflection keeps a pair of vertical angles equal; show that if M and G are the reflections of A and I through a line through O, where A-O-I and O is on the mirror, then M-O-G; find the reflection of a second point with a straightedge, given one point and its reflection, for other placements.',
-      'Numbers used on screen. Lettering: ℓ through the origin at 20°; PROBLEM from (−1, −2.2), letters 0.8 wide (M 0.9) and 1.2 tall, 0.3 apart. Square: C (−4.5, 1.5), H (−1.5, 1.5), U (−1.5, −1.5), M (−4.5, −1.5); trapezoid C′ (2.5, 0.5), H′ (4.5, 0.5), U′ (5.5, −2.5), M′ (1.5, −2.5); CH = 3, C′H′ = 2. Line: A (−3.4, −2), B from (−2, −2), C (0, −2); mirror through (1.4, −4) and (0.6, 3.4). △PAL: P (−4, 1.6), A (−1.4, 2.6), L (−2.4, −0.8), mirror x = 0. Angle: A (−4.6, 0), sides toward (−0.6, 1.6) and (−0.8, −1.4), 42° (each side turns about A by half the change as it opens to 65° and closes to 25°). Straightedge: A (−4, 1.4), B (−1.6, −0.6), B′ (1.6, −0.6), X (0, −1.93), Y (0, −0.03), A′ (4, 1.4). These coordinates are our choices for clear drawings.',
+      'Follow-ups: prove that a reflection keeps a pair of vertical angles equal; show that if M and G are the reflections of A and I through a line through O, where A-O-I and O is on the mirror, then M-O-G.',
+      'Numbers used on screen. Lettering: ℓ through the origin at 20°; PROBLEM from (−1, −2.2), letters 0.8 wide (M 0.9) and 1.2 tall, 0.3 apart. Square: C (−4.5, 1.5), H (−1.5, 1.5), U (−1.5, −1.5), M (−4.5, −1.5); trapezoid C′ (2.5, 0.5), H′ (4.5, 0.5), U′ (5.5, −2.5), M′ (1.5, −2.5); CH = 3, C′H′ = 2. Line: A (−3.4, −2), B from (−2, −2), C (0, −2); mirror through (1.4, −4) and (0.6, 3.4). △PAL: P (−4, 1.6), A (−1.4, 2.6), L (−2.4, −0.8), mirror x = 0. Angle: A (−4.6, 0), sides toward (−0.6, 1.6) and (−0.8, −1.4), 42° (each side turns about A by half the change as it opens to 65° and closes to 25°). These coordinates are our choices for clear drawings.',
     ],
   };
   window.GUIDE_SUMMARY = summary;

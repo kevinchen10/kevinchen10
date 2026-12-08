@@ -11,7 +11,7 @@ const inBox = (p, b) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= 
 
 test('lettering: PROBLEM and its reflection through the 20° line fit the picture; stem 1.2, the M’s corner about 65°', () => {
   const L = FIG.LET;
-  const pts = [...FIG.wordSpec().paths, ...FIG.turnSpec().paths].flatMap((p) => p.pts);
+  const pts = FIG.wordSpec().paths.flatMap((p) => p.pts);
   for (const p of pts) { assert.ok(inBox(p, L.box)); assert.ok(inBox(CH8.reflect(p, L.line), L.box), `${CH8.reflect(p, L.line)} is in the box`); }
   assert.equal(r(Math.atan2(L.line[1][1] - L.line[0][1], L.line[1][0] - L.line[0][0]) * 180 / Math.PI, 1), 20);
   // every letter lies on the far side of ℓ from its image
@@ -22,10 +22,6 @@ test('lettering: PROBLEM and its reflection through the 20° line fit the pictur
   const V = L.vee, V1 = [V.V, V.P, V.Q].map((p) => CH8.reflect(p, L.line));
   assert.equal(Math.round(FIG.angle(V.V, V.P, V.Q)), 65);
   assert.equal(Math.round(FIG.angle(V1[0], V1[1], V1[2])), 65);
-  // the turning arrow under the word runs clockwise; its image runs counterclockwise
-  const arc = FIG.turnSpec().paths[0].pts;
-  assert.equal(FIG.turning(arc), -1);
-  assert.equal(FIG.turning(arc.map((p) => CH8.reflect(p, L.line))), 1);
 });
 
 test('square CHUM pulled into trapezoid C′H′U′M′: corners go to corners, one-to-one, CH = 3 but C′H′ = 2', () => {
@@ -74,15 +70,6 @@ test('triangle PAL and the angle: images keep every side and the 42° angle', ()
     assert.equal(Math.round(FIG.angle(m(A.A), m(s1), m(s2))), deg);
     for (const p of [s1, s2, m(s1), m(s2)]) assert.ok(inBox(p, A.box), `${p} is in the box at ${deg}°`);
   }
-});
-
-test('straightedge puzzle: X (0, −1.93) and Y (0, −0.03); lines XB′ and YB cross at A′ (4, 1.4), the reflection of A', () => {
-  const R = FIG.RUL;
-  assert.deepEqual(R.X.map((v) => r(v)), [0, -1.93]);
-  assert.deepEqual(R.Y.map((v) => r(v)), [0, -0.03]);
-  assert.deepEqual(CH8.reflect(R.A, R.line), R.A1);
-  assert.deepEqual(CH8.reflect(R.B, R.line), R.B1);
-  assert.deepEqual(R.cross.map((v) => r(v, 6)), R.A1);
 });
 
 test('your turn: two reflections take figure A to C, keep every distance, and are no single reflection', () => {

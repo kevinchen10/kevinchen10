@@ -9,7 +9,7 @@
 (function (root) {
   const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, ShowPassingFlash } = E;
   const FIG = root.FIG, K = FIG.K;
-  const { LET, SQ, LINE, PF, TRI, ANG, RUL, YT, SHOP } = FIG;
+  const { LET, SQ, LINE, PF, TRI, ANG, YT, SHOP } = FIG;
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -809,106 +809,6 @@
     await ctx.play(showKept(S.km));
   });
 
-  // ================================================================== ruler-need: a straightedge puzzle
-  const rulBox = (ctx) => (ctx.narrow ? [-4.6, -4.1, 5, 3] : RUL.box);
-  beat('ruler-need', {
-    learn: 'A puzzle: B′ is the reflection of B through ℓ. Find A′, the reflection of A, with a straightedge alone: no compass and no folding.',
-    teach: 'Goal: find A′ with a straightedge alone.',
-    ask: 'B′ is the reflection of B through ℓ. How could we find A′ with only a straightedge?',
-    answer: 'By drawing lines only: the plan is to find two lines that A′ must lie on, and take their crossing point.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    tints(ctx, []);
-    ctx.say();
-    frameNow(ctx, rulBox(ctx));
-    const r = (S.ru = {});
-    r.mirror = CH8.mirror(ctx.scene, RUL.line, { name: 'ℓ', clip: within(ctx, RUL.box), nameAt: 0.95, nameSide: -1, size: nm(ctx), z: 2 });
-    r.A = point(ctx, 'A', RUL.A, 50); r.B = point(ctx, 'B', RUL.B, 225); r.B1 = point(ctx, 'B′', RUL.B1, -45, { color: K.gold });
-    await ctx.play(r.mirror.show());
-    await ctx.play(showPts([r.A, r.B, r.B1]));
-    // a gray straightedge with its words beside it, in one row; on a phone the row sits below the mirror's lower end
-    const ey = ctx.narrow ? -3.75 : -2.6, ex = ctx.narrow ? [-4.5, -3.5] : [-4.6, -3];
-    r.edge = new PathMob([[ex[0], ey - 0.15], [ex[1], ey - 0.15], [ex[1], ey + 0.15], [ex[0], ey + 0.15]], { closed: true, stroke: K.muted, width: 1.5, z: 2 });
-    r.words = Text('straightedge only', { at: [ex[1], ey], dx: 10 * ctx.uiScale, align: 'left', size: small(ctx), color: K.muted, z: 16 });
-    await ctx.play(AnimGroup([Create(r.edge, { runTime: 0.7 }), Write(r.words, { runTime: 0.7 })]));
-  });
-
-  // ================================================================== ruler-idea: the image of line AB
-  const RI_SAY = {
-    xb2: 'Yes. X is on the mirror, so it is its own image, and B goes to B′. So the image of line AB runs through X and B′.',
-    ab2: 'A is not on the mirror, so A is not its own image: the image line passes through A′, which we want. It runs through X and B′.',
-    xb: 'B goes to B′, not to itself. X stays put, being on the mirror, so the image line runs through X and B′.',
-  };
-  beat('ruler-idea', {
-    learn: 'A straightedge only draws lines, and lines stay lines. Draw line AB: it meets ℓ at X. Tap the box with two points its image must pass through.',
-    teach: 'Tap the box naming two points.',
-    ask: 'Line AB meets the mirror at X. Which two points must the image of line AB pass through?',
-    answer: 'X and B′: X is on the mirror, so it is its own image, and B’s image is B′.',
-  }, async (ctx) => {
-    ctx.say();
-    const r = S.ru;
-    await ctx.play(fadeAll([r.edge, r.words], 0.4));
-    r.edge = null; r.words = null;
-    const L = FIG.longer(RUL.A, RUL.X, 0.5, 0.6);
-    r.ab = seg(L[0], L[1], { z: 5 });
-    await ctx.play(Create(r.ab, { runTime: 0.9 }));
-    r.X = point(ctx, 'X', RUL.X, 180);
-    await ctx.play(r.X.show({ runTime: 0.4 }));
-    const w = (S.opts = options(ctx, [{ id: 'ab2', text: 'A and B′' }, { id: 'xb2', text: 'X and B′' }, { id: 'xb', text: 'X and B' }]));
-    await ctx.play(frame(ctx, rulBox(ctx), { bottom: w.inset().bottom }, 0.6));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'xb2' });
-    say(ctx, RI_SAY[g] || RI_SAY.xb2, 'The image line passes X and B′.');
-    await ctx.play(w.reveal('xb2'));
-    await ctx.play(Indicate([...r.X.dots, ...r.B1.dots], { scale: 1.8, runTime: 0.8 }));
-  });
-
-  // ================================================================== ruler-1: A′ is on line XB′
-  beat('ruler-1', {
-    learn: 'A is on line AB, so A′ is on its image: the gold line through X and B′. One more line will pin A′ down.',
-    teach: 'A′ is on line XB′.',
-    ask: 'Why must A′ lie on line XB′?',
-    answer: 'A lies on line AB, and an isometry keeps collinear points collinear, so A′ lies on the image of line AB, which is line XB′.',
-  }, async (ctx) => {
-    ctx.say();
-    const r = S.ru;
-    const old = S.opts ? others(ctx, [...r.mirror.mobs, ...r.A.mobs, ...r.B.mobs, ...r.B1.mobs, ...r.X.mobs, r.ab]) : [];
-    S.opts = null;
-    await ctx.play(AnimGroup([fadeAll(old, 0.4), frame(ctx, rulBox(ctx), {}, 0.6)]));
-    const L = FIG.longer(RUL.X, RUL.A1, 0.5, 0.6);
-    r.xb = seg(L[0], L[1], { stroke: K.gold, z: 5 });
-    await ctx.play(Create(r.xb, { runTime: 1 }));
-    r.words = Text('A′ is on this line', { at: ctx.narrow ? [4.9, 2.4] : [2.6, 1.9], align: ctx.narrow ? 'right' : 'center', size: small(ctx), color: K.muted, z: 16 });
-    await ctx.play(Write(r.words, { runTime: 0.7 }));
-  });
-
-  // ================================================================== ruler-2: a second line pins A′ down
-  beat('ruler-2', {
-    learn: 'Line AB′ meets ℓ at Y. Its image runs through Y and through B, since B′ reflects back to B. A′ lies on both gold lines: where they cross.',
-    teach: 'A′ is where XB′ meets YB.',
-    ask: 'How does a second line pin A′ down?',
-    answer: 'Line AB′ meets ℓ at Y; its image passes through Y (its own image) and B (B′ reflects back to B), and also through A′. A′ lies on both gold lines, so it is where they cross; folding A over ℓ lands on it.',
-  }, async (ctx) => {
-    ctx.say();
-    const r = S.ru;
-    await ctx.play(fadeAll([r.words], 0.3));
-    r.words = null;
-    const L = FIG.longer(RUL.A, RUL.Y, 0.5, 0.6);
-    r.ab1 = seg(L[0], L[1], { z: 5 });
-    await ctx.play(Create(r.ab1, { runTime: 0.9 }));
-    r.Y = point(ctx, 'Y', RUL.Y, 125);
-    await ctx.play(r.Y.show({ runTime: 0.4 }));
-    const M = FIG.longer(RUL.B, RUL.A1, 0.5, 0.6);
-    r.yb = seg(M[0], M[1], { stroke: K.gold, z: 5 });
-    await ctx.play(Create(r.yb, { runTime: 1 }));
-    r.A1 = point(ctx, 'A′', RUL.A1, 60, { color: K.gold });
-    await ctx.play(r.A1.show({ runTime: 0.5 }));
-    // the check: A folds over ℓ and lands on A′
-    r.fold = CH8.figure(ctx.scene, { id: 'fA', paths: [], points: { A: { p: RUL.A, name: '' } } }, { dotColor: K.white, z: 13 }).image(CH8.reflector(RUL.line), { color: K.white, names: false, id: 'fA1' });
-    await ctx.play(r.fold.arrive({ runTime: 1.4 }));
-    await ctx.play(Indicate([...r.A1.dots, ...r.fold.dots], { scale: 1.8, runTime: 0.8 }));
-  });
-
   // ================================================================== your-turn: two reflections in a row
   const ytBox = (ctx) => (ctx.narrow ? [-4.4, -3.8, 4.4, 3.8] : YT.box);
   const YT_SAY = {
@@ -985,10 +885,10 @@
 
   // ================================================================== resolve: back to the lettering
   beat('resolve', {
-    learn: 'Back to the lettering: lengths, strokes and angles are kept, as in any isometry. Only place and facing change: the turn runs the other way.',
+    learn: 'Back to the lettering: lengths, strokes and angles are kept, as in any isometry. Only place and facing change: it reads backward.',
     teach: 'Kept all but place and facing.',
     ask: 'What did the reflection of PROBLEM keep, and what did it change?',
-    answer: 'It kept every length, every straight stroke and every angle, as every isometry must. Only the word’s place and its facing changed: the way it reads, and a clockwise turning arrow under it became counterclockwise.',
+    answer: 'It kept every length, every straight stroke and every angle, as every isometry must. Only the word’s place and its facing changed: its mirror image reads the other way.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
@@ -999,13 +899,6 @@
     await ctx.play(lt.img.arrive({ runTime: 1.4 }));
     S.km = keptMarks(ctx);
     await ctx.play(showKept(S.km));
-    // a clockwise turning arrow under the word; its image turns counterclockwise, which shows the facing flipped
-    const ar = CH8.figure(ctx.scene, FIG.turnSpec(), { color: K.white, width: 2.5, z: 4 });
-    const ar1 = ar.image(LMIR, { color: K.gold, names: false, id: 'turn-image' });
-    S.arrows = [ar, ar1];
-    await ctx.play(ar.show({ runTime: 0.9 }));
-    await ctx.play(ar1.arrive({ runTime: 1.2 }));
-    await ctx.play(AnimGroup([ShowPassingFlash(ar.paths[0], { color: K.white, runTime: 1 }), ShowPassingFlash(ar1.paths[0], { color: K.gold, runTime: 1 })]));
   });
 
   // ================================================================== takeaway
