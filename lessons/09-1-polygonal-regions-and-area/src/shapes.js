@@ -91,15 +91,6 @@
     [[-156.7, 20.9], [-156.4, 21.0], [-155.98, 20.72], [-156.4, 20.6]],
     [[-155.88, 20.25], [-155.0, 19.75], [-155.6, 18.95], [-156.05, 19.7]],
   ];
-  // two real states, for the size question (coarse outlines), and Utah again in the resolve
-  const UTAH_LL = [[-114.05, 37.0], [-109.05, 37.0], [-109.05, 41.0], [-111.05, 41.0], [-111.05, 42.0], [-114.05, 42.0]];
-  const TENN_LL = [[-90.3, 35.0], [-84.3, 35.0], [-81.65, 36.6], [-89.5, 36.5], [-89.7, 36.0]];
-  // a stretch of the Florida coast with its bays, for the confession: [lon, lat] from the Georgia line south and around
-  const FLORIDA_FINE = [
-    [-81.45, 30.7], [-81.4, 30.15], [-81.2, 29.6], [-80.95, 29.15], [-80.6, 28.6], [-80.6, 28.15], [-80.35, 27.55], [-80.1, 26.9],
-    [-80.05, 26.3], [-80.15, 25.75], [-80.35, 25.35], [-80.6, 25.15], [-81.05, 25.2], [-81.2, 25.5], [-81.75, 25.95],
-    [-81.95, 26.5], [-82.2, 26.85], [-82.55, 27.3], [-82.7, 27.75], [-82.65, 28.2], [-82.75, 28.75], [-83.05, 29.15], [-83.6, 29.85], [-84.0, 30.05],
-  ];
   const LON0 = -96, LAT0 = 37.5;
   const proj = (cosLat, lon0, lat0) => ([lon, lat]) => [(lon - lon0) * cosLat, lat - lat0];
   const fitTo = (pts, box) => {
@@ -128,33 +119,18 @@
       alaska,
       split: [at(ts[0]), at(ts[ts.length - 1])],
       hawaii: HAWAII.map((isl) => isl.map((ll) => thi.f(phi(ll)))),
-      utah: UTAH_LL.map(on48),
-      tenn: TENN_LL.map(on48),
-      floridaFine: FLORIDA_FINE.map(on48),
       on48,
       // where the counts go: 35 on the lower 48, 2 above Alaska, 1 above Hawaii
       at35: on48([-99, 40.5]), at2: [(ab[0] + ab[2]) / 2, ab[3] + 0.55], at1: (() => { const h = SH.box(HAWAII.flat().map((ll) => thi.f(phi(ll)))); return [(h[0] + h[2]) / 2, h[3] + 0.5]; })(),
     };
   };
-  // the stretch of the straight-sided map that the confession compares with the curved coast (the lower 48's Florida points)
-  SH.FLORIDA_RANGE = [27, 33]; // indices into the lower 48 outline: Jacksonville around to the Big Bend
-  // a smooth curve through points (Catmull-Rom), `n` steps per span
-  SH.smooth = (P, n = 8) => {
-    const out = [];
-    for (let i = 0; i < P.length - 1; i++) {
-      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
-      for (let s = 0; s < n; s++) {
-        const t = s / n, t2 = t * t, t3 = t2 * t;
-        out.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
-      }
-    }
-    out.push(P[P.length - 1].slice());
-    return out;
+  // Hawaii's five islands, large, for the resolve: each island is a convex four-sided outline, so the fan from its first
+  // corner cuts it into two triangles
+  SH.hawaiiBig = (narrow) => {
+    const phi = proj(Math.cos(20.5 * RAD), -157.5, 20.6);
+    const t = fitTo(HAWAII.flat().map(phi), narrow ? [-3.6, -2.4, 3.6, 2.4] : [-6, -2.6, 6, 2.6]);
+    return HAWAII.map((isl) => isl.map((ll) => t.f(phi(ll))));
   };
-
-  // ------------------------------------------------------------------ Utah, for the resolve (a real outline, coarse)
-  // southwest corner first, so the fan from vertex 0 gives 4 triangles
-  SH.UTAH = SH.scale([[-1.95, -2.5], [1.95, -2.5], [1.95, 1.5], [0.39, 1.5], [0.39, 2.5], [-1.95, 2.5]], 1.2);
 
   // ------------------------------------------------------------------ the first triangle, and its congruent partner
   SH.TRI = [[-2.5, -1.6], [2.8, -1.2], [0.4, 2.2]];
@@ -175,7 +151,6 @@
   SH.A = [-3.5, 0]; SH.C = [3, 0]; SH.B0 = [-0.5, -2.2];
   SH.mirrorD = (B) => SH.reflect(B, SH.A, SH.C);
   SH.kite = (B = SH.B0) => ({ A: SH.A, B, C: SH.C, D: SH.mirrorD(B) });
-  SH.KITE_BOX = { x0: -2.5, y0: -2.8, x1: 1.5, y1: -0.8 };
   SH.hexagon = (r = 2, c = [0, 0]) => Array.from({ length: 6 }, (_, i) => [clean(c[0] + r * Math.cos(i * 60 * RAD)), clean(c[1] + r * Math.sin(i * 60 * RAD))]);
   SH.hexCenterCut = (r = 2, c = [0, 0]) => { const H = SH.hexagon(r, c); return H.map((p, i) => [c.slice(), p, H[(i + 1) % 6]]); };
   SH.hexCornerCut = (r = 2, c = [0, 0], k = 3) => SH.fan(SH.hexagon(r, c), k);
@@ -192,11 +167,14 @@
   SH.shapeCenters = (narrow) => (narrow ? [[0, 6.1], [0, 0.6], [0, -5.2]] : [[-5.4, 0], [0, 0], [5.6, 0]]);
   SH.SHAPE_KITE_K = 0.6;
 
-  // ------------------------------------------------------------------ the rhombus SHEI
-  SH.RH = { S: [-3, 0], H: [0, 1.8], E: [3, 0], I: [0, -1.8], K: [0, 0] };
-  SH.SE = 6; SH.HI = 3.6;
-  SH.rhombusArea = () => SH.area([SH.RH.S, SH.RH.H, SH.RH.E, SH.RH.I]); // 10.8
-  SH.quarters = () => { const { S, H, E, I, K } = SH.RH; return { SHK: [S, H, K], HEK: [H, E, K], EIK: [E, I, K], ISK: [I, S, K] }; };
+  // ------------------------------------------------------------------ the your-turn: △SUL and △TAN, equal areas, not congruent
+  // SL = 5 with U 4 above it, TN = 8 with A 2.5 above it: both areas 10. Wide: side by side on one line; narrow: SUL on top.
+  const SUL = { S: [-6.5, 0], U: [-5, 4], L: [-1.5, 0] }, TAN = { T: [0.5, 0], A: [4.5, 2.5], N: [8.5, 0] };
+  const moved = (o, d) => Object.fromEntries(Object.entries(o).map(([k, p]) => [k, [clean(p[0] + d[0]), clean(p[1] + d[1])]]));
+  SH.SUL_TAN = {
+    wide: Object.assign({}, SUL, TAN),
+    narrow: Object.assign({}, moved(SUL, [4.5, 4.5]), moved(TAN, [-4.5, -0.5])),
+  };
 
   root.SHAPES = SH;
   if (typeof module !== 'undefined' && module.exports) module.exports = SH;

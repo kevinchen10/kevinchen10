@@ -39,25 +39,17 @@ const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 30000 });
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
-const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
 async function finishGuess(page) {
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 30000 });
   await page.waitForTimeout(200);
 }
-async function dragWorld(page, a, b) {
-  const [p, q] = await page.evaluate(([x, y]) => [window.scene.cam.toScreen(x), window.scene.cam.toScreen(y)], [a, b]);
-  await page.mouse.move(p[0], p[1]); await page.mouse.down();
-  for (let k = 1; k <= 8; k++) await page.mouse.move(p[0] + (q[0] - p[0]) * k / 8, p[1] + (q[1] - p[1]) * k / 8);
-  await page.mouse.up();
-  await page.waitForTimeout(300);
-}
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 40);
+  assert.equal(beats.length, 24);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -136,144 +128,77 @@ test('the map: 1 + 2 + 35 = 38, and the hook comes back in the resolve', async (
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn])));
   assert.match(g['map-size'], /what number/i);
   assert.match(g.resolve, /size is its area/);
-  assert.match(g.resolve, /cut it into triangles/);
+  assert.match(g.resolve, /cut into triangles/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('the fewest-triangles guess: 6 and 3 each get their own reason; 4 is right', async () => {
-  for (const [opt, re] of [['six', /isn't the fewest/], ['three', /too few/], ['four', /Four is right/]]) {
-    const { ctx, page } = await open(LAPTOP, '?mode=learn');
-    await goTo(page, await idx(page, 'fewest-guess')); await settle(page);
-    await page.locator(`[data-opt="${opt}"]`).click();
-    await finishGuess(page);
-    assert.match(await text(page, '#caption'), re);
-    await ctx.close();
-  }
-  const g = await (async () => { const { ctx, page } = await open(LAPTOP, '?mode=learn'); const r = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn]))); await ctx.close(); return r; })();
-  assert.match(g.corners, /720/);
-  assert.match(g['too-few'], /540/);
-});
-
-test('the kite guess: S.A.S. is explained with the three pairs of sides', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'kite-guess')); await settle(page);
-  await page.locator('[data-opt="sas"]').click();
-  await finishGuess(page);
-  const t = await text(page, '#caption');
-  assert.match(t, /none is known/); assert.match(t, /AC\s=\sAC/); assert.match(t, /S\.S\.S\./);
-  await ctx.close();
-});
-
-test('the kite equations end as αABCD = 2 · α△ABC, rewritten in place', async () => {
-  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'kite-double')); await settle(page);
-  await page.waitForTimeout(300);
-  const t = await page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, ''); }));
-  assert.ok(t.includes('α△ABC=α△ADC'), t.join('|'));
-  assert.ok(t.includes('αABCD=2⋅α△ABC'), t.join('|'));
-  assert.ok(!t.some((s) => s.includes('α△ABC+α△ADC')), 'the second line was rewritten, not added');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
-test('the rhombus: the four-term sum from part (b) morphs into αSHEI = 4 · α△SHK, then into a quarter', async () => {
-  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  const eqText = () => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, ''); }));
-  await goTo(page, await idx(page, 'rhombus-sum')); await settle(page); await page.waitForTimeout(300);
-  let t = await eqText();
-  assert.ok(t.includes('αSHEI=α△SHK+α△HEK+α△EIK+α△ISK'), t.join('|'));
-  await goTo(page, await idx(page, 'rhombus-four')); await settle(page); await page.waitForTimeout(300);
-  t = await eqText();
-  assert.ok(t.includes('αSHEI=4⋅α△SHK'), t.join('|'));
-  assert.ok(!t.some((s) => s.includes('α△HEK')), 'the sum was rewritten, not added');
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
-test('the rhombus guess: the fractions on the keys are large enough to read on a phone', async () => {
-  const { ctx, page } = await open(PHONE, '?mode=teach');
-  await goTo(page, await idx(page, 'rhombus-guess')); await settle(page); await page.waitForTimeout(300);
-  const hs = await page.evaluate(() => [...document.querySelectorAll('.katex .mfrac .vlist-t')].map((e) => e.getBoundingClientRect().height));
-  assert.ok(hs.length >= 3, `three fractions on screen (${hs.length})`);
-  assert.ok(hs.every((h) => h >= 30), `each fraction at least 30 px tall: ${hs.join(', ')}`);
-  await ctx.close();
-});
-
-test('the kite explore: Continue opens after B is dragged to two different shapes; the halves stay equal', async () => {
-  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'kite-drag')); await settle(page);
-  assert.equal(await nextLocked(page), true);
-  await dragWorld(page, [-0.5, -2.2], [-1.8, -1.2]);
-  assert.equal(await nextLocked(page), true);
-  assert.match(await page.evaluate(() => document.body.innerText), /shapes tried: 1 of 2/);
-  await dragWorld(page, [-1.8, -1.2], [1, -2.6]);
-  assert.equal(await nextLocked(page), false);
-  assert.match(await page.evaluate(() => document.body.innerText), /shapes tried: 2 of 2/);
-  assert.match(await text(page, '#caption'), /stay equal/);
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
-test('the lesson\'s own numbers: kite halves equal for every B, rhombus quarters, the hexagon and Utah cuts', () => {
-  for (const B of [SH.B0, [-2.5, -2.8], [1.5, -0.8], [-1.8, -1.2], [1, -2.6]]) {
-    const k = SH.kite(B);
-    assert.ok(Math.abs(SH.area([k.A, k.B, k.C]) - SH.area([k.A, k.C, k.D])) < 1e-9);
-    assert.ok(Math.abs(SH.dist(k.A, k.B) - SH.dist(k.A, k.D)) < 1e-9 && Math.abs(SH.dist(k.C, k.B) - SH.dist(k.C, k.D)) < 1e-9);
-  }
-  assert.equal(SH.dist(SH.RH.S, SH.RH.E), 6);
-  assert.ok(Math.abs(SH.dist(SH.RH.H, SH.RH.I) - 3.6) < 1e-12);
-  assert.ok(Math.abs(SH.rhombusArea() - 10.8) < 1e-9);
-  for (const q of Object.values(SH.quarters())) assert.ok(Math.abs(SH.area(q) - 2.7) < 1e-9);
-  const she = SH.area([SH.RH.S, SH.RH.H, SH.RH.E]), shi = SH.area([SH.RH.S, SH.RH.H, SH.RH.I]);
-  assert.ok(Math.abs(she - 5.4) < 1e-9 && Math.abs(shi - 5.4) < 1e-9);
+test('the lesson\'s own numbers: kite halves equal, the hexagon cuts, △SUL and △TAN, and Hawaii in triangles', () => {
+  const k = SH.kite();
+  assert.ok(Math.abs(SH.area([k.A, k.B, k.C]) - SH.area([k.A, k.C, k.D])) < 1e-9);
+  assert.ok(Math.abs(SH.dist(k.A, k.B) - SH.dist(k.A, k.D)) < 1e-9 && Math.abs(SH.dist(k.C, k.B) - SH.dist(k.C, k.D)) < 1e-9);
   assert.equal(SH.hexCornerCut().length, 4);
   assert.equal(SH.hexCenterCut().length, 6);
   assert.equal(SH.star().pieces.length, 12);
-  const fan = SH.fan(SH.UTAH, 0);
-  assert.equal(fan.length, 4);
-  assert.ok(Math.abs(fan.reduce((s, t) => s + SH.area(t), 0) - SH.area(SH.UTAH)) < 1e-9);
+  // the your-turn pair: equal areas (10 each), not congruent (TN = 8 is longer than every side of △SUL), on both stages
+  for (const y of [SH.SUL_TAN.wide, SH.SUL_TAN.narrow]) {
+    const sul = [y.S, y.U, y.L], tan = [y.T, y.A, y.N];
+    assert.ok(Math.abs(SH.area(sul) - 10) < 1e-9 && Math.abs(SH.area(tan) - 10) < 1e-9);
+    const sides = (P) => [0, 1, 2].map((i) => SH.dist(P[i], P[(i + 1) % 3]));
+    assert.equal(SH.dist(y.T, y.N), 8);
+    assert.ok(sides(sul).every((s) => s < 8));
+    assert.deepEqual(sides(sul).map((s) => +s.toFixed(1)).sort(), [4.3, 5, 5.3]);
+  }
+  // the resolve: each of Hawaii's islands is a convex region that fans into two triangles with the same total area
+  for (const n of [false, true]) {
+    const big = SH.hawaiiBig(n);
+    assert.equal(big.length, 5);
+    for (const p of big) {
+      const f = SH.fan(p, 0);
+      assert.equal(f.length, 2);
+      assert.ok(Math.abs(f.reduce((s, t) => s + SH.area(t), 0) - SH.area(p)) < 1e-9);
+    }
+  }
   // the congruent pair: the right triangle is an isometric image of the left (same sides)
   for (const n of [false, true]) {
     const p = SH.pair(n), sides = (P) => [0, 1, 2].map((i) => SH.dist(P[i], P[(i + 1) % 3])).sort();
     sides(p.left).forEach((s, i) => assert.ok(Math.abs(s - sides(p.right)[i]) < 1e-9));
   }
   // the overlap of the slid piece with the other is a real region, smaller than either piece
-  const k = SH.kite(), up = SH.shift([k.A, k.D, k.C], [0, -1.4]), ov = SH.clip(up, [k.A, k.B, k.C]);
+  const up = SH.shift([k.A, k.D, k.C], [0, -1.4]), ov = SH.clip(up, [k.A, k.B, k.C]);
   assert.ok(SH.area(ov) > 1 && SH.area(ov) < SH.area(up));
 });
 
-test('your turn: the tempting "equal areas, so congruent" gets its own explanation and a cross', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  const i = await idx(page, 'your-turn');
-  await goTo(page, i); await settle(page);
-  await page.locator('[data-opt="eq-cong"]').click();
-  await finishGuess(page);
-  const t = await text(page, '#caption');
-  assert.match(t, /not congruent/); assert.match(t, /SE\s=\s6/); assert.match(t, /HI\s=\s3\.6/); assert.match(t, /why that's allowed/);
-  assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
-  await ctx.close();
+test('your turn: each wrong choice gets its own explanation and a cross; the right one is explained by TN = 8', async () => {
+  const i = await (async () => { const { ctx, page } = await open(LAPTOP, '?mode=learn'); const r = await idx(page, 'your-turn'); await ctx.close(); return r; })();
+  for (const [opt, re, cross] of [['yes', /part \(a\) says only/, true], ['angles', /No angles needed/, true], ['no', /Right: not congruent/, false]]) {
+    const { ctx, page } = await open(LAPTOP, '?mode=learn');
+    await goTo(page, i); await settle(page);
+    await page.locator(`[data-opt="${opt}"]`).click();
+    await finishGuess(page);
+    const t = await text(page, '#caption');
+    assert.match(t, re); assert.match(t, /TN\s=\s8/);
+    if (cross) assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
+    await ctx.close();
+  }
   const b = await open(LAPTOP, '?mode=learn');
-  await goTo(b.page, i); await settle(b.page);
-  await b.page.locator('[data-opt="eq-not"]').click();
-  await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /two of the four equal quarters/);
-  const why = await b.page.evaluate(() => window.LESSON.beats.find((x) => x.id === 'your-turn-why').guide.learn);
-  assert.match(why, /converse is false/);
+  const why = await b.page.evaluate(() => window.LESSON.beats.find((x) => x.id === 'your-turn-why').guide);
+  assert.match(why.learn, /one way only/);
+  assert.match(why.answer, /false converse/);
   await b.ctx.close();
 });
 
-test('first-timer order: shown before asked, named after the picture, and one confession', async () => {
+test('first-timer order: shown before asked, named after the picture, and no confession', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  before('triangle', 'region'); before('region', 'regions'); before('regions', 'polygonal'); before('polygonal', 'fewest-guess');
+  before('triangle', 'region'); before('region', 'regions'); before('regions', 'polygonal'); before('polygonal', 'area-idea');
   before('same-shape', 'postulate'); before('adds-up', 'postulate'); before('postulate', 'alpha'); before('alpha', 'kite');
-  before('kite', 'kite-guess'); before('rhombus', 'rhombus-guess'); before('your-turn-setup', 'your-turn'); before('confess', 'resolve');
+  before('kite', 'kite-equal'); before('kite-sum', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
-  assert.equal(g.filter((x) => /I have to confess/.test(x.learn || '')).length, 1);
+  assert.equal(g.filter((x) => /I have to confess/.test(x.learn || '')).length, 0);
   assert.doesNotMatch(all, /colour|centre|grey|metre|labelled/i);
   await ctx.close();
 });

@@ -208,12 +208,12 @@
     "answer": "Two jumps cover at most 4 + 6 = 10 feet, and the straight path is shortest. The hungry donkey walks the one straight side, not two; Proclus says seeing that is not the same as proving it."
   },
   "09-1-polygonal-regions-and-area": {
-    "text": "Things which coincide with one another are equal to one another.",
+    "text": "Triangles which are on the same base and in the same parallels are equal to one another.",
     "who": "Euclid (fl. 300 BC)",
-    "source": "Elements, Book I, Common Notion 4 (Heath translation)",
+    "source": "Elements, Book I, Proposition 37 (trans. T. L. Heath, 1908)",
     "attributed": false,
-    "ask": "If you can slide one polygon exactly onto another, what must be true of their areas, and why?",
-    "answer": "Their areas must be equal: if the two shapes fit exactly, they cover the same amount of flat space."
+    "ask": "Euclid calls triangles of quite different shapes “equal”. If they need not fit on each other, in what sense are they equal?",
+    "answer": "In area: they cover the same amount of the flat plane, though they are not congruent. This lesson agrees on what area must do, and ends with two such triangles."
   },
   "09-2-squares-and-rectangles": {
     "text": "Of all the rectangles formed by parts of a straight line, the one of greatest area is obtained when the line is divided into two equal parts.",
