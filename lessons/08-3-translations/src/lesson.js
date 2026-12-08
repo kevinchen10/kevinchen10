@@ -9,7 +9,7 @@
 (function (root) {
   const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, ShowPassingFlash } = E;
   const FIG = root.FIG, K = FIG.K;
-  const { SHOP, TRI, DOG, TORT } = FIG;
+  const { SHOP, TRI, TORT } = FIG;
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -732,47 +732,6 @@
     S.ticks = pairs.flatMap(([a, b, n]) => [t.abc, t.ghi].map((f) => CH5.ticks(ctx.scene, f.p(a), f.p(b), n, { len: ctx.narrow ? 9 : 11, z: 12 })));
     await ctx.play(LaggedStart(S.ticks.map((k) => k.show()), { lagRatio: 0.2 }));
     await ctx.play(AnimGroup([t.abc.flash(), t.ghi.flash()]));
-  });
-
-  // ================================================================== bulldogs: find the two mirrors
-  const BD_SAY = {
-    half: 'Yes. The slide is twice the gap, so the gap is half the slide. And the tracks cross both mirrors at right angles.',
-    full: 'That gap would slide the dog twice too far. The slide is twice the gap, so the gap must be half the slide.',
-    along: 'Mirrors along the slide would slide the dog sideways, across the arrow. Tracks cross mirrors at right angles, so the mirrors are ⊥ to the slide.',
-  };
-  beat('bulldogs', {
-    learn: 'In a tiled picture of dogs, this one slides onto its copy. Where must two parallel mirrors go to make that slide? Tap a box below.',
-    teach: 'Tap the box that places the mirrors.',
-    ask: 'A dog slides diagonally onto its copy. Where would two parallel mirrors have to be to make that slide?',
-    answer: 'Perpendicular to the slide (across it), half the slide’s length apart: the slide is twice the gap, and the tracks cross both mirrors at right angles.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    tints(ctx, []);
-    ctx.say();
-    frameNow(ctx, DOG.box);
-    const dog = CH8.figure(ctx.scene, FIG.dogSpec('dog'), { width: ctx.narrow ? 1.8 : 2, z: 5 });
-    const copy = CH8.figure(ctx.scene, FIG.dogSpec('dog2', DOG.end), { color: K.pink, width: ctx.narrow ? 1.8 : 2, z: 5 });
-    const ar = arrow(FIG.add(DOG.start, [0.35, 0.8]), FIG.add(DOG.end, [0.35, 0.8]), K.pink, { width: 2, dash: '7 5', cap: 'butt', z: 3 });
-    S.dg = { dog, copy, ar };
-    await ctx.play(dog.show({ runTime: 1 }));
-    await ctx.play(AnimGroup([copy.show({ runTime: 1 }), ar.show(1)]));
-    const w = (S.opts = options(ctx, [
-      { id: 'along', text: '∥ to the slide, half its length apart' }, { id: 'half', text: '⊥ to the slide, half its length apart' }, { id: 'full', text: '⊥ to the slide, its full length apart' },
-    ]));
-    await ctx.play(frame(ctx, DOG.box, { bottom: w.inset().bottom }, 0.6));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'half' });
-    say(ctx, BD_SAY[g] || BD_SAY.half, '⊥ mirrors, half the slide apart.');
-    await ctx.play(w.reveal('half'));
-    const clip = within(ctx, DOG.box);
-    S.dg.m1 = CH8.mirror(ctx.scene, DOG.l1, { name: 'ℓ₁', clip, nameAt: 0.9, nameSide: -1, size: nm(ctx), z: 2 });
-    S.dg.m2 = CH8.mirror(ctx.scene, DOG.l2, { name: 'ℓ₂', color: K.peri, clip, nameAt: 0.1, nameSide: 1, size: nm(ctx), z: 2 });
-    await ctx.play(AnimGroup([S.dg.m1.show(), S.dg.m2.show()]));
-    S.dg.i1 = dog.image(CH8.reflector(DOG.l1), { color: K.gold, names: false, id: 'dog-1', z: 6 });
-    S.dg.i2 = S.dg.i1.image(CH8.reflector(DOG.l2), { color: K.pink, names: false, id: 'dog-2', z: 6 });
-    await ctx.play(S.dg.i1.arrive({ runTime: 1.2 }));
-    await ctx.play(S.dg.i2.arrive({ runTime: 1.2 }));
-    await ctx.play(AnimGroup([S.dg.i2.flash(), copy.flash()]));
   });
 
   // ================================================================== order: ℓ₂ first, then ℓ₁ (your turn)

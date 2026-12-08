@@ -1,5 +1,5 @@
 // Line art and numbers for "Translations": the barber shop with facing mirrors (the customer and the chain of images that
-// starts in the right mirror), triangle ABC between two parallel mirrors, a dog sliding to the lower right, and the
+// starts in the right mirror), triangle ABC between two parallel mirrors, and the
 // tortoises of the teaser. Everything here is plain data (CH8.figure specs, points and pure maths), so it also loads in
 // Node for the tests; the drawings are new, stroke-only line art.
 // Colors, one per quantity for the whole lesson: the first mirror ℓ₁ lavender, the second mirror ℓ₂ violet; the first
@@ -82,29 +82,6 @@
     const D = F.flipX(A, l1x), G = F.flipX(D, l2x);
     return { D, G, s: r3(l1x - A[0]), ds: r3(l2x - D[0]), AG: r3(G[0] - A[0]), d: r3(l2x - l1x) };
   };
-
-  // ---------------------------------------------------------------- the dog
-  // a simple dog of our own, 2.4 wide, facing right, drawn about its anchor; it slides from (−3, 1.2) to (2.2, −1.2)
-  const DOG = [
-    { pts: [[-0.85, 0.15], [0.5, 0.15], [0.62, -0.42], [-0.85, -0.42]], closed: true }, // body
-    { pts: [[0.42, 0.1], [0.5, 0.52], [0.8, 0.64], [1.2, 0.42], [1.2, 0.26], [0.72, 0.18], [0.42, 0.1]], closed: true }, // head and snout
-    { pts: [[0.56, 0.55], [0.46, 0.82], [0.72, 0.62]] }, // ear
-    { pts: [[0.48, -0.42], [0.52, -0.95]] }, { pts: [[0.24, -0.42], [0.24, -0.95]] }, // front legs
-    { pts: [[-0.52, -0.42], [-0.56, -0.95]] }, { pts: [[-0.76, -0.42], [-0.8, -0.95]] }, // back legs
-    { pts: [[-0.85, 0.1], [-1.2, 0.5]] }, // tail
-  ];
-  F.DOG = { start: [-3, 1.2], end: [2.2, -1.2], box: [-6, -3.2, 6, 3.4], m1: [-1.7, 0.6], m2: [0.9, -0.6], eye: [0.86, 0.44] };
-  F.DOG.v = [r3(F.DOG.end[0] - F.DOG.start[0]), r3(F.DOG.end[1] - F.DOG.start[1])];
-  F.DOG.len = Math.hypot(F.DOG.v[0], F.DOG.v[1]);
-  // each mirror runs across the slide (perpendicular to it), through its point
-  const across = (p) => { const u = [-F.DOG.v[1] / F.DOG.len, F.DOG.v[0] / F.DOG.len]; return [[r3(p[0] - 3 * u[0]), r3(p[1] - 3 * u[1])], [r3(p[0] + 3 * u[0]), r3(p[1] + 3 * u[1])]]; };
-  F.DOG.l1 = across(F.DOG.m1);
-  F.DOG.l2 = across(F.DOG.m2);
-  F.DOG.gap = Math.abs(((F.DOG.m2[0] - F.DOG.m1[0]) * F.DOG.v[0] + (F.DOG.m2[1] - F.DOG.m1[1]) * F.DOG.v[1]) / F.DOG.len);
-  F.dogSpec = (id = 'dog', at = F.DOG.start) => ({
-    id, paths: DOG.map((p) => ({ pts: shift(p.pts, at[0], at[1]), closed: !!p.closed })),
-    points: { E: { p: F.add(at, F.DOG.eye), name: '', dot: true } },
-  });
 
   // ---------------------------------------------------------------- the teaser: two tortoises
   const TORT = [

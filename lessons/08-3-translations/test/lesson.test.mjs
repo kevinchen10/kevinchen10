@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 32;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -63,7 +63,7 @@ async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
 }
-const OPT = { tracks: ['par-eq', 'par-diff'], 'guess-2d': ['2d', 'dep'], bulldogs: ['half', 'full'], order: ['left', 'same'], three: ['refl', 'trans'] };
+const OPT = { tracks: ['par-eq', 'par-diff'], 'guess-2d': ['2d', 'dep'], order: ['left', 'same'], three: ['refl', 'trans'] };
 async function answer(page, id, wrong) {
   if (id === 'same-way') return tapWorld(page, wrong ? [3.8, 0] : [-7.8, 0]);
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
@@ -148,7 +148,6 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['tracks', 'par-diff', /^Parallel, yes, but all three are 12 long/], ['tracks', 'meet', /^They never meet/],
     ['guess-2d', 'dep', /^A fair worry\. Here d is 6 and AG is 12/], ['guess-2d', 'd', /^Look at the brackets: it takes two copies of the gap/],
-    ['bulldogs', 'full', /^That gap would slide the dog twice too far/], ['bulldogs', 'along', /^Mirrors along the slide would slide the dog sideways, across the arrow/],
     ['order', 'same', /^Tempting, with the same two mirrors\. But order matters/], ['order', 'back', /^It would come back only if both reflections used the same mirror/],
     ['three', 'trans', /^A slide would keep him facing right/], ['three', 'neither', /^It is a plain reflection image/]];
   for (const vp of [LAPTOP, PHONE]) {
@@ -270,7 +269,7 @@ test('first-timer order: shown before asked, need and idea before the count, wor
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['barber', 'images', 'same-way', 'flips', 'tracing', 'slide-2', 'slide-1', 'translation', 'two-mirrors', 'composite', 'definition', 'triangles', 'tracks',
-    'magnitude', 'guess-2d', 'drag', 'why-need', 'why-idea', 'through-d', 'pieces', 'pieces-2', 'cancel', 'two-d', 'isometry', 'bulldogs', 'order', 'order-why', 'three', 'four', 'resolve', 'takeaway', 'teaser'];
+    'magnitude', 'guess-2d', 'drag', 'why-need', 'why-idea', 'through-d', 'pieces', 'pieces-2', 'cancel', 'two-d', 'isometry', 'order', 'order-why', 'three', 'four', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -283,7 +282,7 @@ test('first-timer order: shown before asked, need and idea before the count, wor
   assert.match(g['through-d'].learn, /right angles/, 'why D is on AG is said before the cut at D');
   assert.match(g.isometry.learn, /isometry/);
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['same-way', /image 2 faces right|faces the same way/i], ['tracks', /parallel and equally long|equally long/i], ['guess-2d', /twice|2d/], ['bulldogs', /half/],
+  for (const [id, re] of [['same-way', /image 2 faces right|faces the same way/i], ['tracks', /parallel and equally long|equally long/i], ['guess-2d', /twice|2d/],
     ['order', /to the left|first mirror toward/], ['three', /reflection image|odd number/]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }

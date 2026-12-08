@@ -67,21 +67,3 @@ test('your turn: ℓ₂ first, then ℓ₁, takes A to (16.5, 1.6) and then to (
   const o = FIG.TRI.orderBox;
   for (const p of [A, j, m]) assert.ok(p[0] > o[0] && p[0] < o[2]);
 });
-
-test('the dog: a slide of (5.2, −2.4); two mirrors across it, half its length apart, carry the dog onto its copy', () => {
-  const D = FIG.DOG;
-  assert.deepEqual(D.v, [5.2, -2.4]);
-  assert.equal(r(D.len, 2), 5.73);
-  assert.equal(r(D.gap, 2), 2.86);
-  assert.equal(r(2 * D.gap, 6), r(D.len, 6));
-  // each mirror is perpendicular to the slide
-  for (const l of [D.l1, D.l2]) { const u = [l[1][0] - l[0][0], l[1][1] - l[0][1]]; assert.ok(Math.abs(u[0] * D.v[0] + u[1] * D.v[1]) < 1e-2); }
-  const T = CH8.then(R(D.l1), R(D.l2));
-  for (const p of FIG.dogSpec().paths.flatMap((pa) => pa.pts)) {
-    const q = T(p), want = [p[0] + D.v[0], p[1] + D.v[1]];
-    assert.ok(FIG.dist(q, want) < 0.02, `${p} lands on its copy`);
-    assert.ok(q[0] > D.box[0] && q[0] < D.box[2] && q[1] > D.box[1] && q[1] < D.box[3]);
-    const mid = CH8.reflect(p, D.l1);
-    assert.ok(mid[0] > D.box[0] && mid[0] < D.box[2] && mid[1] > D.box[1] && mid[1] < D.box[3], 'the first image stays on the stage');
-  }
-});
