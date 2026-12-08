@@ -75,8 +75,8 @@
   });
 
   beat('safe', {
-    learn: 'Dams today are designed with mathematics. Engineers must know how hard the water pushes on a dam, hardest deep down.',
-    teach: 'Watch water push the dam.',
+    learn: 'Dams today are designed with mathematics. Engineers must know how hard the water pushes. It pushes hardest deep down.',
+    teach: 'Watch the water push on the dam.',
     ask: 'What must engineers know about the water behind a dam?',
     answer: 'How hard it pushes on the dam\'s face; the push is strongest near the bottom, where the water is deepest.',
   }, async (ctx) => {
@@ -84,7 +84,7 @@
     await wipe(ctx);
     ctx.say();
     camNow(ctx, SP.DAM.prismBox);
-    S.water = FIG.water(ctx);
+    S.water = FIG.water(ctx, { clear: ymClear });
     S.prism = FIG.prism(ctx);
     S.push = FIG.push(ctx);
     await ctx.play(AnimGroup([S.prism.show(1.2), S.water.show(1)]));
@@ -97,8 +97,10 @@
     names: { top: 'D', b1: 'A', b2: 'M', c1: 'X', c2: 'Y' },
     colors: { t1: K.text, d1: K.text, t2: K.text, d2: K.text },
   });
+  // the hatching of the water stops short of the label on YM (its "?", later "200 m"), so the label never sits on a dashed line
+  const ymClear = () => (S.dam && S.dam.seg.d2.label.scene ? S.dam.seg.d2.label : null);
   beat('section', {
-    learn: 'Slice the dam straight across and look at the cut face: a triangle, △DAM. Its side $\\overline{AM}$ lies along the ground.',
+    learn: 'Cut through the dam from top to bottom and look at the cut face: a triangle, △DAM. Its side $\\overline{AM}$ lies along the ground.',
     teach: 'Watch the dam\'s cut face become △DAM.',
     ask: 'What shape is the dam\'s cross section, and which side lies on the ground?',
     answer: 'A triangle, △DAM, with its side AM along the ground.',
@@ -112,7 +114,7 @@
   });
 
   beat('level', {
-    learn: 'Still water is level. So the water line across the dam, $XY$, is parallel to the ground $AM$: $XY \\parallel AM$.',
+    learn: 'Still water is level, and so is the ground. So the water line $XY$ is parallel to the ground $AM$: $XY \\parallel AM$.',
     teach: 'Watch the water line XY draw on.',
     ask: 'Why is the water line XY parallel to the ground AM?',
     answer: 'Still water is level, and so is the ground, so XY ∥ AM.',
@@ -136,6 +138,7 @@
     ctx.say();
     const s = S.dam.seg.d2;
     await ctx.play(E.Transform(s.line, { stroke: K.teal, width: 4 }, { runTime: 0.7 }));
+    s.set({ color: K.teal, width: 4 }); // kept by every later set() on this piece (a label, say)
     await ctx.play(ShowPassingFlash(s.line, { color: K.teal, strokeWidth: 7, runTime: 1 }));
   });
 
@@ -152,8 +155,9 @@
     for (const [k, tex, c] of steps) {
       d.seg[k].set({ label: tex, labelColor: c });
       await ctx.play(AnimGroup([E.Transform(d.seg[k].line, { stroke: c }, { runTime: 0.5 }), Write(d.seg[k].label, { runTime: 0.5 })]));
+      d.seg[k].set({ color: c });
     }
-    d.seg.d2.set({ label: '?', labelColor: K.teal });
+    d.seg.d2.set({ label: '?', labelColor: K.teal, color: K.teal, width: 4 });
     await ctx.play(Write(d.seg.d2.label, { runTime: 0.5 }));
   });
 
@@ -179,21 +183,34 @@
   // ================================================================== the simplest cut: a midsegment
   const SW = SP.SWF;
   beat('simplest', {
-    learn: 'Start with the simplest cut. In △SWF, T and I are the midpoints of $\\overline{FS}$ and $\\overline{FW}$: the tick marks show the equal halves.',
-    teach: 'Watch T and I mark the midpoints.',
-    ask: 'Where are T and I, and what do the tick marks say?',
-    answer: 'T is the midpoint of FS and I the midpoint of FW; matching ticks mark equal halves (FT = TS, FI = IW).',
+    learn: 'The water line $XY$ cuts the dam\'s triangle parallel to its base. Try the simplest such cut first, in a new triangle, △SWF.',
+    teach: 'Watch the water line, then △SWF.',
+    ask: 'How does the water line cut the dam\'s triangle?',
+    answer: 'Straight across, parallel to the base AM. We study the simplest cut of that kind first, in a new triangle SWF.',
   }, async (ctx) => {
-    paint(ctx);
-    await wipe(ctx);
+    paint(ctx, [TL('XY')]);
     ctx.say();
+    const d = S.dam;
+    await ctx.play(AnimGroup([S.opts.hide(), ShowPassingFlash(d.seg.cut.line, { color: K.lav, strokeWidth: 7, runTime: 1 }), ShowPassingFlash(d.seg.base.line, { color: K.text, strokeWidth: 6, runTime: 1 })]));
+    await wipe(ctx);
     camNow(ctx, SW.box);
     const f = (S.swf = FIG.cutTri(ctx, {
       top: SW.F, b1: SW.S, b2: SW.W, c1: SW.T, c2: SW.I, names: { top: 'F', b1: 'S', b2: 'W', c1: 'T', c2: 'I' },
       colors: { t1: K.text, d1: K.text, t2: K.text, d2: K.text },
     }));
-    S.ticks = [CH5.ticks(ctx.scene, SW.F, SW.T, 1), CH5.ticks(ctx.scene, SW.T, SW.S, 1), CH5.ticks(ctx.scene, SW.F, SW.I, 2), CH5.ticks(ctx.scene, SW.I, SW.W, 2)];
     await ctx.play(f.showOutline(1));
+  });
+
+  beat('midpoints', {
+    learn: 'T and I are the midpoints of $\\overline{FS}$ and $\\overline{FW}$: the tick marks show the equal halves.',
+    teach: 'Watch T and I mark the midpoints.',
+    ask: 'Where are T and I, and what do the tick marks say?',
+    answer: 'T is the midpoint of FS and I the midpoint of FW; matching ticks mark equal halves (FT = TS, FI = IW).',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const f = S.swf;
+    S.ticks = [CH5.ticks(ctx.scene, SW.F, SW.T, 1), CH5.ticks(ctx.scene, SW.T, SW.S, 1), CH5.ticks(ctx.scene, SW.F, SW.I, 2), CH5.ticks(ctx.scene, SW.I, SW.W, 2)];
     await ctx.play(f.showPoints(0.5));
     await ctx.play(LaggedStart(S.ticks.map((t) => t.show()), { lagRatio: 0.3 }));
   });
@@ -268,7 +285,7 @@
   const abcTri = (ctx) => FIG.cutTri(ctx, { top: Apt, b1: AB.B, b2: AB.C, c1: Dpt, c2: Ept, names: { top: 'A', b1: 'B', b2: 'C', c1: 'D', c2: 'E' } });
   const ratio = (p, q, r) => SP.dist(pt(p), pt(q)) / SP.dist(pt(q), pt(r));
   beat('general', {
-    learn: 'Is it only midpoints? Take any triangle, △ABC, and a line $DE$ parallel to $BC$, with D on $\\overline{AB}$ and E on $\\overline{AC}$.',
+    learn: 'Do other parallel lines cut both sides in the same ratio? Take any △ABC, with D on $\\overline{AB}$, E on $\\overline{AC}$ and $DE \\parallel BC$.',
     teach: 'Watch △ABC and DE draw on.',
     ask: 'What is drawn in △ABC?',
     answer: 'A segment DE parallel to the side BC, with D on AB and E on AC.',
@@ -291,7 +308,7 @@
   const todo = (done) => { const left = TASKS.filter(([k]) => !done[k]).map(([, s]) => s); return left.length ? `to do: ${left.join(', ')}` : 'all three done'; };
   beat('other-cuts', {
     learn: 'Slide the white dot at D close to A, then close to B. Then drag the dot at A to reshape the triangle. Watch both ratios.',
-    teach: 'Drag dot D, then dot A.',
+    teach: 'Drag the white dots: first D, then A.',
     ask: 'As D slides and the triangle changes shape, how do AD/DB and AE/EC compare?',
     answer: 'They stay equal every time: a line parallel to BC cuts AB and AC in the same ratio.',
   }, async (ctx) => {
@@ -333,7 +350,7 @@
     await moveOn(ctx);
   });
 
-  const THM = { name: 'The Side-Splitter Theorem', text: () => `When a line parallel to a triangle's side meets the other two sides at different points, it cuts them in the same ratio: $\\dfrac{${gold('AD')}}{${pink('DB')}} = \\dfrac{${vio('AE')}}{${teal('EC')}}$.` };
+  const THM = { name: 'The Side-Splitter Theorem', text: () => `When a line parallel to a triangle's side meets the other two sides at two different points (not at their shared corner), it cuts them in the same ratio: $\\dfrac{${gold('AD')}}{${pink('DB')}} = \\dfrac{${vio('AE')}}{${teal('EC')}}$.` };
   beat('theorem', {
     learn: 'This is the *Side-Splitter Theorem*: a line parallel to a triangle\'s side cuts the other two sides in the same ratio.',
     teach: 'Read the Side-Splitter Theorem card.',
@@ -363,15 +380,15 @@
     const eq = (S.eqs = eqsOf(ctx));
     await ctx.play(cam(ctx, AB.box, eq.inset(), 0.8));
     await ctx.play(eq.add(gray(`\\dfrac{AD}{DB} = \\dfrac{AE}{EC}\\;?`), { id: 'q' }).anim);
-    await ctx.play(AnimGroup([ShowPassingFlash(S.abc.seg.t1.line, { color: K.text, runTime: 0.9 }), ShowPassingFlash(S.abc.seg.t2.line, { color: K.text, runTime: 0.9 })]));
+    await ctx.play(AnimGroup([ShowPassingFlash(Line(AB.A, AB.B), { color: K.text, strokeWidth: 6, runTime: 1 }), ShowPassingFlash(Line(AB.A, AB.C), { color: K.text, strokeWidth: 6, runTime: 1 })]));
   });
 
   const ID = SP.IDEA;
-  beat('shared-altitude', {
-    learn: 'Areas might. These two triangles share a top corner, and their bases, 2 and 3, lie on one line. So they share the altitude $h$.',
-    teach: 'Watch the shared altitude.',
-    ask: 'Why do the two triangles have the same altitude?',
-    answer: 'Their bases lie on one line and they share the top corner, so the perpendicular h from that corner to the line serves both.',
+  beat('areas-might', {
+    learn: 'Areas might: a piece of a side can be a triangle\'s base. Look at two triangles with bases 2 and 3 on one line.',
+    teach: 'Watch two triangles with bases 2 and 3.',
+    ask: 'How could areas help to compare pieces of sides?',
+    answer: 'A piece of a side can be the base of a triangle, and a triangle\'s area depends on its base.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -379,7 +396,18 @@
     await ctx.play(fadeOf(S.abcOn, 0.6));
     S.idea = FIG.idea(ctx);
     camNow(ctx, ID.box, S.eqs.inset());
-    await ctx.play(S.idea.show());
+    await ctx.play(S.idea.showBases());
+  });
+
+  beat('shared-altitude', {
+    learn: 'They share a top corner, and their bases lie on one line. So one perpendicular serves both: they share the altitude $h$.',
+    teach: 'Watch the shared altitude h drop.',
+    ask: 'Why do the two triangles have the same altitude?',
+    answer: 'Their bases lie on one line and they share the top corner, so the perpendicular h from that corner to the line serves both.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    await ctx.play(S.idea.showAlt());
   });
 
   const IDEA_OPTS = [{ id: 'ratio', text: 'Their ratio is 2/3' }, { id: 'same', text: 'They\'re equal' }, { id: 'cant', text: 'We can\'t tell without h' }];
@@ -482,27 +510,41 @@
     await ctx.play(eq.replace('r2', small('ADE', 'DEC', vio('AE'), teal('EC')), { runTime: 1.3 }));
   });
 
-  const BR_OPTS = [{ id: 'equal', text: 'They\'re equal' }, { id: 'deb', text: '△DEB is bigger' }, { id: 'dec', text: '△DEC is bigger' }];
-  const BR_SAY = {
-    equal: 'Equal! Since $DE \\parallel BC$, BH = CI by the Equal Perpendiculars Theorem. Same base DE and the same altitude: equal areas.',
-    deb: 'They look different, but BC is parallel to DE, so B and C are equally far from it: BH = CI. Same base, same altitude.',
-    dec: 'They look different, but BC is parallel to DE, so B and C are equally far from it: BH = CI. Same base, same altitude.',
-  };
-  beat('bridge-guess', {
-    learn: 'Now compare △DEB and △DEC. Both stand on the base $\\overline{DE}$. How do their areas compare?',
-    teach: 'Tap one of the three boxes below.',
-    ask: '△DEB and △DEC share the base DE. How do their areas compare?',
-    answer: 'They are equal: DE ∥ BC, so the altitudes BH and CI to line DE are equal (Equal Perpendiculars Theorem), and the base is the same.',
+  // what the proof still needs: the two lines differ only in their bottom areas
+  beat('bridge-need', {
+    learn: 'Both area lines start with α\u2060△ADE; only the bottoms differ: α\u2060△DEB and α\u2060△DEC. If those were equal, $\\tfrac{AD}{DB}$ would equal $\\tfrac{AE}{EC}$.',
+    teach: 'Watch the two bottom areas light up.',
+    ask: 'What would finish the proof?',
+    answer: 'Knowing that α△DEB = α△DEC: then the two lines would have the same left side, so AD/DB would equal AE/EC.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([fadeOf([S.dg, S.sqG.mobs, S.nG, S.fADE], 0.5), E.Transform(S.be, { stroke: K.text }, { runTime: 0.5 }), FadeIn(S.fDEB, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([fadeOf([S.dg, S.sqG.mobs, S.nG, S.fADE], 0.5), E.Transform(S.be, { stroke: K.text }, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Indicate(S.eqs.line('r1'), { scale: 1.1, runTime: 0.8 }), Indicate(S.eqs.line('r2'), { scale: 1.1, runTime: 0.8 })]));
+    await ctx.play(FadeIn(S.fDEB, { runTime: 0.6 }));
+    const pulse = (m) => Succession([E.Transform(m, { fillOpacity: 0.34 }, { runTime: 0.5 }), E.Transform(m, { fillOpacity: 0.12 }, { runTime: 0.5 })]);
+    await ctx.play(AnimGroup([pulse(S.fDEB), pulse(S.fDEC)]));
+  });
+
+  const BR_OPTS = [{ id: 'equal', text: 'They\'re equal' }, { id: 'deb', text: '△DEB is bigger' }, { id: 'dec', text: '△DEC is bigger' }];
+  const BR_SAY = {
+    equal: ['Right: equal. Watch why.', 'Equal. Watch why.'],
+    deb: ['They look different, but their areas are equal. Watch why.', 'Equal. Watch why.'],
+    dec: ['They look different, but their areas are equal. Watch why.', 'Equal. Watch why.'],
+  };
+  beat('bridge-guess', {
+    learn: 'So compare △DEB and △DEC. Both stand on the base $\\overline{DE}$. How do their areas compare?',
+    teach: 'Tap one of the three boxes below.',
+    ask: '△DEB and △DEC share the base DE. How do their areas compare?',
+    answer: 'They are equal: DE ∥ BC, so the altitudes BH and CI to line DE are equal (Equal Perpendiculars Theorem); same base, same altitude, so equal areas (Equal Areas Corollary).',
+  }, async (ctx) => {
+    paint(ctx, [TL('DE')]);
+    ctx.say();
     const w = (S.opts = options(ctx, BR_OPTS));
     await ctx.play(cam(ctx, AB.bridgeBox, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'equal' });
-    paint(ctx, [TL('DE')]);
-    ctx.say(BR_SAY[g] || BR_SAY.equal, 'Equal areas: BH = CI.');
+    ctx.say(...(BR_SAY[g] || BR_SAY.equal));
     await ctx.play(w.reveal('equal'));
     // line DE runs on, dashed, and B and C each drop a perpendicular to it
     S.ext = FIG.dashed(ap('H'), ap('I'), { color: K.muted, width: 1.5 });
@@ -518,6 +560,7 @@
     await ctx.play(Create(S.ext, { runTime: 0.7 }));
     await ctx.play(AnimGroup([Create(S.bh, { runTime: 0.7 }), Create(S.ci, { runTime: 0.7 }), S.sqH.show(), S.sqI.show(), Write(S.nH, { runTime: 0.5 }), Write(S.nI, { runTime: 0.5 })]));
     await ctx.play(AnimGroup(S.l36.map((m) => Write(m, { runTime: 0.5 }))));
+    ctx.say('Since $DE \\parallel BC$, B and C are equally far from line $DE$: BH = CI, by the Equal Perpendiculars Theorem.', 'BH = CI, since DE ∥ BC.');
     // a gray corner P slides from B to C along BC: the triangle DEP keeps its area all the way
     const gp = { s: 0 }, P = () => SP.lerp(AB.B, AB.C, gp.s);
     const ghost = Poly([AB.D, AB.E, P()], { closed: true, stroke: K.muted, width: 1.5, dash: '5 4', z: 7 });
@@ -531,16 +574,17 @@
       await ctx.play(E.tween(gp, { s: 1 }, { runTime: 2.6 }));
       await ctx.play(fadeOf(S.ghost, 0.4));
     }
+    ctx.say('Same base $DE$, same altitude BH = CI: equal areas, by the Equal Areas Corollary.', 'Equal areas: BH = CI.');
     await ctx.play(S.eqs.add(`${aT('DEB')} = ${aT('DEC')}`, { id: 'br' }).anim);
   });
 
   beat('substitute', {
-    learn: 'Equals can replace equals (the substitution property). So in the second line, α\u2060△DEB takes the place of α\u2060△DEC.',
+    learn: 'Equals can replace equals (the substitution property). So in the line ending in $\\tfrac{AE}{EC}$, α\u2060△DEB takes the place of α\u2060△DEC.',
     teach: 'Watch α△DEB take α△DEC\'s place.',
-    ask: 'What changes in the second line, and why may we change it?',
+    ask: 'What changes in the line ending in AE/EC, and why may we change it?',
     answer: 'α△DEC becomes α△DEB, since the two areas are equal: α△ADE/α△DEB = AE/EC.',
   }, async (ctx) => {
-    paint(ctx);
+    paint(ctx, [TV('AE'), TT('EC')]);
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.l36], 0.4)]));
     await ctx.play(S.eqs.replace('r2', small('ADE', 'DEB', vio('AE'), teal('EC')), {
@@ -565,12 +609,12 @@
   // ================================================================== the corollary
   const COR_OPTS = [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'No' }, { id: 'mid', text: 'Only for a midsegment' }];
   const COR_SAY = {
-    yes: 'Yes: wherever DE is, $\\tfrac{AD}{AB}$ and $\\tfrac{AE}{AC}$ stay equal, as the readout shows while D slides.',
-    mid: 'Not only for a midsegment: slide D anywhere, and $\\tfrac{AD}{AB}$ and $\\tfrac{AE}{AC}$ stay equal.',
+    yes: 'Yes: wherever $DE$ is, $\\tfrac{AD}{AB}$ and $\\tfrac{AE}{AC}$ stay equal, as the readout shows while D slides.',
+    mid: 'Not only for a midsegment: wherever D slides, $\\tfrac{AD}{AB}$ and $\\tfrac{AE}{AC}$ stay equal, as the readout shows.',
     no: 'Watch the readout: as D slides, $\\tfrac{AD}{AB}$ and $\\tfrac{AE}{AC}$ stay equal at every position.',
   };
   beat('corollary-guess', {
-    learn: 'Each top piece is part of a whole side. Is top piece over whole side the same on both sides, ${\\tfrac{AD}{AB} = \\tfrac{AE}{AC}\\,?}$',
+    learn: 'Each top piece is part of a whole side. Is $\\tfrac{AD}{AB}$, top piece over whole side, equal to $\\tfrac{AE}{AC}$?',
     teach: 'Tap one of the three boxes below.',
     ask: 'With DE ∥ BC, is AD/AB = AE/AC?',
     answer: 'Yes, always: for every position of the parallel DE, AD/AB and AE/AC are equal.',
@@ -584,24 +628,25 @@
     await ctx.play(cam(ctx, AB.box, { bottom: w.inset().bottom }, 0.5));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
-    ctx.say(COR_SAY[g] || COR_SAY.yes, 'AD/AB = AE/AC for every DE.');
     await ctx.play(w.reveal('yes'));
     const ro = (S.ro = CH10.readout(ctx.scene, [
       { id: 'b', tex: `\\dfrac{${gold('AD')}}{AB}`, value: () => SP.dist(Apt(), Dpt()) / SP.dist(Apt(), AB.B), dp: 2 },
       { id: 'c', tex: `\\dfrac{${vio('AE')}}{AC}`, value: () => SP.dist(Apt(), Ept()) / SP.dist(Apt(), AB.C), dp: 2 },
     ], { size: ctx.narrow ? 17 : 20 }));
     await ctx.play(AnimGroup([cam(ctx, AB.box, ins(ro.inset(), { bottom: w.inset().bottom }), 0.6), ro.show()]));
+    paint(ctx, [TG('AD'), TV('AE'), TL('DE')]);
+    ctx.say(COR_SAY[g] || COR_SAY.yes, 'AD/AB = AE/AC for every DE.');
     if (!ctx.rebuilding) {
       await ctx.play(Succession([E.tween(S.st, { t: 0.2 }, { runTime: 1.2 }), E.tween(S.st, { t: 0.8 }, { runTime: 2 }), E.tween(S.st, { t: AB.t }, { runTime: 1.2 })]));
     }
   });
 
-  const COR = { name: 'Side-Splitter Corollary', text: 'When a line parallel to a triangle\'s side meets the other two sides at different points, the pieces it cuts off are proportional to the whole sides.' };
+  const COR = { name: 'Side-Splitter Corollary', text: 'When a line parallel to a triangle\'s side meets the other two sides at two different points (not at their shared corner), the pieces it cuts off are proportional to the whole sides.' };
   beat('corollary', {
-    learn: 'This is the *Side-Splitter Corollary*: the parallel cuts off pieces proportional to the whole sides. So also ${\\tfrac{DB}{AB} = \\tfrac{EC}{AC}}\\text{.}$',
+    learn: 'This is the *Side-Splitter Corollary*: the pieces cut off are proportional to the whole sides. Bottom pieces too: ${\\tfrac{DB}{AB} = \\tfrac{EC}{AC}}\\text{.}$',
     teach: 'Read the Side-Splitter Corollary card.',
     ask: 'State the Side-Splitter Corollary.',
-    answer: 'A line parallel to one side that meets the other two sides at different points cuts off pieces proportional to the whole sides: AD/AB = AE/AC and DB/AB = EC/AC.',
+    answer: 'A line parallel to one side that meets the other two sides at two different points (not at A) cuts off pieces proportional to the whole sides: AD/AB = AE/AC and DB/AB = EC/AC.',
   }, async (ctx) => {
     paint(ctx, [TP('DB'), TT('EC')]);
     ctx.say();
@@ -641,7 +686,7 @@
   const YT_SAY = {
     n16: 'Right, 16. Top over bottom on both sides: $\\tfrac{12}{IN} = \\tfrac{18}{24}$, so 18 · $IN$ = 12 · 24 = 288, and ${IN = 16}\\text{.}$',
     n9: '9 comes from $\\tfrac{12}{IN} = \\tfrac{24}{18}$: top over bottom on one side, but bottom over top on the other. That pairs the pieces wrongly.',
-    n18: '18 adds the same 6 that DE adds to WD. But the sides are cut in the same ratio, not by the same difference: $IN$ = 16.',
+    n18: '18 adds the same 6 that $DE$ adds to $WD$. But the sides are cut in the same ratio, not by the same difference: $IN$ = 16.',
   };
   beat('your-turn', {
     learn: 'Your turn: use the Side-Splitter Theorem to find $IN$.',
@@ -656,9 +701,12 @@
     await ctx.play(cam(ctx, WN.box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'n16' });
+    if (g === 'n18') paint(ctx, [TP('IN'), TT('DE'), TV('WD')]);
     ctx.say(YT_SAY[g] || YT_SAY.n16, 'IN = 16.');
     await ctx.play(w.reveal('n16'));
     await ctx.play(eq.add(`\\dfrac{${gold('12')}}{${pink('IN')}} = \\dfrac{${vio('18')}}{${teal('24')}}`, { id: 'y1' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('y1', `${vio('18')}\\cdot ${pink('IN')} = ${gold('12')}\\cdot ${teal('24')}`, { runTime: 1.3 }));
     await ctx.play(eq.add(`${pink('IN')} = ${pink('16')}`, { id: 'y2' }).anim);
     const sg = S.wne.seg.d1;
     await ctx.play(FadeOut(sg.label, { runTime: 0.3 }));
@@ -696,7 +744,7 @@
     ctx.say();
     const eq = (S.eqs = eqsOf(ctx));
     camNow(ctx, DM.box, eq.inset());
-    S.water = FIG.water(ctx);
+    S.water = FIG.water(ctx, { clear: ymClear });
     const d = (S.dam = FIG.cutTri(ctx, {
       top: DM.D, b1: DM.A, b2: DM.M, c1: DM.X, c2: DM.Y, names: { top: 'D', b1: 'A', b2: 'M', c1: 'X', c2: 'Y' },
       labels: { t1: '80\\text{ m}', d1: '160\\text{ m}', t2: '100\\text{ m}', d2: '?' },
@@ -704,6 +752,8 @@
     d.seg.d2.set({ width: 4 });
     await ctx.play(AnimGroup([S.water.show(0.8), d.showOutline(1)]));
     await ctx.play(AnimGroup([d.showPoints(0.4), d.showCut(0.6), d.showLabels(['t1', 'd1', 't2', 'd2'])]));
+    S.par = [FIG.chevrons(ctx, DM.Y, DM.X, 1), FIG.chevrons(ctx, DM.M, DM.A, 1)];
+    await ctx.play(AnimGroup(S.par.map((c) => c.show())));
     await ctx.play(eq.add(`\\dfrac{${gold('DX')}}{${pink('XA')}} = \\dfrac{${vio('DY')}}{${teal('YM')}}`, { id: 'd1' }).anim);
     await ctx.play(eq.add(`\\dfrac{${gold('80')}}{${pink('160')}} = \\dfrac{${vio('100')}}{${teal('YM')}}`, { id: 'd2' }).anim);
   });
@@ -727,7 +777,7 @@
 
   const BACK_SAY = {
     y200: 'You guessed 200 meters: right! The parallel water line cuts both sides of the dam in the same ratio, $\\tfrac{1}{2}$.',
-    y180: '180 adds the same 20 that DY adds to DX. But the sides are cut in the same ratio, not by the same difference: $YM$ = 200.',
+    y180: '180 adds the same 20 that $DY$ adds to $DX$. But the sides are cut in the same ratio, not by the same difference: $YM$ = 200.',
     y128: '128 pairs the pieces the wrong way: $\\tfrac{100}{160} = \\tfrac{80}{YM}$. Top over bottom on both sides gives 200.',
   };
   beat('guess-back', {
@@ -742,6 +792,7 @@
     w.setDraft(S.ymGuess); w.lock();
     await ctx.play(cam(ctx, DM.box, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
+    if (S.ymGuess === 'y180') paint(ctx, [TT('YM'), TV('DY'), TG('DX')]);
     ctx.say(BACK_SAY[S.ymGuess] || BACK_SAY.y200, 'YM = 200 m.');
     await ctx.play(w.reveal('y200'));
   });

@@ -27,6 +27,13 @@
     return lab;
   };
   F.halo = halo;
+  // a world label's box [x0, y0, x1, y1] in world units, grown by pad px on every side
+  F.labelBox = (ctx, lab, pad = 0) => {
+    const u = ui(ctx), k = 1 / ctx.scene.cam.s, p = pt(lab.at);
+    const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+    const cx = p[0] + lab.dx * k, cy = p[1] - lab.dy * k, hw = (m.w / 2 + pad * u) * k, hh = (m.h / 2 + pad * u) * k;
+    return [cx - hw, cy - hh, cx + hw, cy + hh];
+  };
 
   // a name beside a point, pushed `gap` px along the heading head() (radians, y up), clear of the label's own box
   F.name = (ctx, p, tex, head, o = {}) => {
@@ -181,11 +188,24 @@
 
   // ---------------------------------------------------------------- the dam seen whole, with the water pressing on it
   // water: gray fill and dashed hatching left of the face DM up to the water's height, the surface line out to the left
-  F.water = (ctx) => {
+  // o.clear: () => a Label (or null) the hatching keeps clear of: a dashed line that would pass through the label's box
+  // stops short of it, so the label on the wet face (its "?", later "200 m") never sits on a line
+  F.water = (ctx, o = {}) => {
     const d = SP.DAM, x0 = d.box[0], h = d.water;
     const face = (y) => d.M[0] + (d.D[0] - d.M[0]) * y / d.D[1];
     const body = Poly([[x0, 0], d.M, d.Y, [x0, h]], { closed: true, stroke: 'none', width: 0, fill: K.muted, fillOpacity: 0.22, z: 2 });
-    const hatch = [1.4, 2.8, 4.2, 5.6].map((y) => Line([x0 + 0.3, y], [face(y) - 0.35, y], { stroke: K.muted, width: 1, dash: '6 6', z: 3 }));
+    const hatch = [1.4, 2.8, 4.2, 5.6].map((y) => {
+      const m = Line([x0 + 0.3, y], [face(y) - 0.35, y], { stroke: K.muted, width: 1, dash: '6 6', z: 3 });
+      if (o.clear) {
+        m.addUpdater(() => {
+          let end = face(y) - 0.35;
+          const lab = o.clear(), b = lab && m.scene ? F.labelBox(ctx, lab, 8) : null;
+          if (b && y >= b[1] && y <= b[3] && end > b[0]) end = Math.max(x0 + 0.3, b[0]);
+          m.pts = [[x0 + 0.3, y], [end, y]];
+        });
+      }
+      return m;
+    });
     const surface = Line([x0, h], d.Y, { stroke: K.muted, width: 2, z: 4 });
     const ground = Line([x0, 0], [d.box[2], 0], { stroke: K.muted, width: 1.5, z: 3 });
     const T = { body, hatch, surface, ground, mobs: [body, ...hatch, surface, ground] };
@@ -228,11 +248,12 @@
     const h = halo(new Label('h', { at: lerp(I.apex, I.foot, 0.45), align: 'left', dx: 7 * ui(ctx), size: sz, color: K.text, z: 20 }));
     const sq = F.square(ctx, I.foot, I.b2, I.apex);
     const T = { left, right, base2, base3, alt, mobs: [left, right, base2, base3, l2, l3, alt, h, ...sq.mobs] };
-    T.show = () => Succession([
+    // the two triangles and their bases, then the shared altitude
+    T.showBases = () => Succession([
       AnimGroup([Create(left, { runTime: 0.9 }), Create(right, { runTime: 0.9 })]),
       AnimGroup([Create(base2, { runTime: 0.5 }), Create(base3, { runTime: 0.5 }), Write(l2, { runTime: 0.5 }), Write(l3, { runTime: 0.5 })]),
-      AnimGroup([Create(alt, { runTime: 0.7 }), sq.show(), Write(h, { runTime: 0.5 })]),
     ]);
+    T.showAlt = () => AnimGroup([Create(alt, { runTime: 0.7 }), sq.show(), Write(h, { runTime: 0.5 })]);
     return T;
   };
 

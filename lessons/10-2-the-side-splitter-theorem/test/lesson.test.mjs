@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 38;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -204,7 +204,7 @@ test('your turn: the tempting 9 gets its own explanation and a red cross; 18 is 
   assert.match(c, /9 comes from/); assert.match(c, /bottom over top on the other/);
   assert.ok(await a.page.evaluate(() => document.getElementById('hud').innerHTML.toLowerCase().includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   const l = (await labels(a.page)).map(plain);
-  assert.ok(l.includes('IN12=2418'), l.join('|'));
+  assert.ok(l.includes('18⋅IN=12⋅24'), l.join('|')); // 12/IN = 18/24 has become 18 · IN = 12 · 24
   assert.ok(l.includes('IN=16') && l.includes('16'), l.join('|'));
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'n18');
@@ -242,9 +242,9 @@ test('first-timer order: shown before asked, named after the picture, no confess
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  before('johnstown', 'safe'); before('section', 'level'); before('numbers', 'ym-guess'); before('simplest', 'midsegment');
-  before('pieces', 'midsegment-ratio'); before('general', 'other-cuts'); before('other-cuts', 'theorem'); before('need', 'shared-altitude');
-  before('shared-altitude', 'idea-guess'); before('idea-guess', 'draw-be'); before('draw-be', 'ratio-1'); before('ratio-2', 'bridge-guess');
+  before('johnstown', 'safe'); before('section', 'level'); before('numbers', 'ym-guess'); before('simplest', 'midpoints'); before('midpoints', 'midsegment');
+  before('pieces', 'midsegment-ratio'); before('general', 'other-cuts'); before('other-cuts', 'theorem'); before('need', 'areas-might'); before('areas-might', 'shared-altitude');
+  before('shared-altitude', 'idea-guess'); before('idea-guess', 'draw-be'); before('draw-be', 'ratio-1'); before('ratio-2', 'bridge-need'); before('bridge-need', 'bridge-guess');
   before('bridge-guess', 'substitute'); before('substitute', 'chain'); before('corollary-guess', 'corollary'); before('wne', 'your-turn');
   before('your-turn', 'your-turn-why'); before('resolve', 'resolve-solve'); before('resolve-solve', 'guess-back');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

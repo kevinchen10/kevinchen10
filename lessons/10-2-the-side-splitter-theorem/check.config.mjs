@@ -15,9 +15,9 @@ const IDEA = [[-2.6, -0.7], [3.6, 3.5]];
 const WNE = [[-3.8, -0.6], [5.8, 6.8]];
 const WORLD = {
   johnstown: VALLEY, safe: PRISM, section: DAM, level: DAM, contact: DAM, numbers: DAM, 'ym-guess': DAM,
-  simplest: SWF, midsegment: SWF, pieces: SWF, 'midsegment-ratio': SWF,
-  general: ABC_X, 'other-cuts': ABC_X, theorem: ABC_X, need: ABC, 'shared-altitude': IDEA, 'idea-guess': IDEA,
-  'draw-be': ABC, 'ratio-1': ABC, 'draw-dc': ABC, 'ratio-2': ABC, 'bridge-guess': ABC_B, substitute: ABC, chain: ABC,
+  simplest: SWF, midpoints: SWF, midsegment: SWF, pieces: SWF, 'midsegment-ratio': SWF,
+  general: ABC_X, 'other-cuts': ABC_X, theorem: ABC_X, need: ABC, 'areas-might': IDEA, 'shared-altitude': IDEA, 'idea-guess': IDEA,
+  'draw-be': ABC, 'ratio-1': ABC, 'draw-dc': ABC, 'ratio-2': ABC, 'bridge-need': ABC, 'bridge-guess': ABC_B, substitute: ABC, chain: ABC,
   'corollary-guess': ABC, corollary: ABC, wne: WNE, 'your-turn': WNE, 'your-turn-why': WNE,
   resolve: DAM, 'resolve-solve': DAM, 'guess-back': DAM,
 };
