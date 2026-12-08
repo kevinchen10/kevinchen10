@@ -500,3 +500,61 @@ await ctx.play(TransformMatchingTex(ineq, done, { extra: [sub], key: [['\\measur
 - One `TransformMatchingTex` per beat, and only when at most about 3 symbols change while the rest of the line stays still;
   give it about 1 to 1.5 s (`run_time: 1.2` is the default). Never morph a whole line into an unrelated one: use a plain
   FadeOut / FadeIn there.
+
+## 15. Widget APIs added for Chapter 9
+
+### CH9 (src/ch9.js, loaded after CH5)
+Shared figures for the area chapter. The pure helpers also load in Node (`require('../src/ch9.js')`). The contract is
+CH5's: world units with y up; a point is `[x, y]` or a function returning one (re-read every frame); every animating
+method returns an Anim whose `finish()` sets the exact end state (instant replay, Back, resize); a `hide()` made before its
+mobs are on stage still removes them. Defaults are white `#FFFFFF` and gray `#888888`; pass every quantity color. The one
+color CH9 picks is the truth blue frame of `readout.mark`. Every object has `mobs` and `region(pad)`; the HUD objects
+(`readout`, `eqs`, `card`) also have `inset()` (`{ right }`, `{ top }` or `{ bottom }` px) for `ctx.frame(region, { insets })`,
+and an `offset` option (px) so two of them can stack on one edge. Only `CH9.handle` takes input.
+
+```
+CH9.area(pts) -> shoelace area >= 0          CH9.foot(p, a, b) -> { p, t, inside, d }
+CH9.heron(a, b, c) -> { s, f: [s, s-a, s-b, s-c], area2, area (NaN below -1e-9), kind: CH5.kind }
+CH9.num(v, { dp = 1, tex = false }) -> '1,296' | '56.25' | '−1' | '3{,}780' (tex)
+CH9.onLine(a, b, { t0 = 0, t1 = 1 }) -> project      CH9.onCircle(c, r, { from, to }) -> project (headings in degrees)
+
+CH9.region(scene, pts, { color, fill = color, fillOpacity 0.25, width 2, dash, z 5, label '' | KaTeX | 'area' | (area) => KaTeX,
+                         labelColor, labelAt, size 18, dp 1 })
+  -> pts() area() centroid() show({ runTime }) hide() fill(color, { opacity, runTime }) flash() set({...}) moveTo(pts2)
+     isometry({ shift, turn, about = centroid, flip: [p, q] }, { runTime }) copy(opts) region(pad) mobs line fillMob label
+CH9.grid(scene, origin, u, v, nu, nv, { color, width 1, fill, fillOpacity 0.3, z 3, order 'row' | 'cell',
+                                        counter: { at, size 20, color, place 'hud' | 'world', tex: (n) => KaTeX } })
+  -> cells() showLines() fill({ upTo, by, lag 0.08, runTime }) unfill() count() set({ nu, nv, upTo: n | 'all' })
+     morph({ u, v, origin }, { runTime 1.5 }) at(s, t) highlight(i, j, { color }) hide() region(pad) mobs lines counter
+CH9.altitude(scene, from, a, b, { color, width 2.5, ext true, extColor, extDash '6 5', right true, markColor,
+                                  foot: { name, dot, nameDeg }, label '' | KaTeX | 'length', labelColor, dp 1, unit '', size 17 })
+  -> foot() len() inside() seg ext (null while the foot is on segment ab) mark show() hide() set({ color, label }) region() mobs
+CH9.handle(scene, p0, { id, label, project, bounds, snap 0 | n | fn, keyStep 0.25, onRelease, valueText })
+  -> draft value p() setDraft(q) on(fn) onChange lock() destroy() releases lastRelease() hide() region() mobs
+CH9.readout(scene, [{ id, tex, value: () => n, color, dp 1, unit '', text true, bar false | { max }, stack: rowId, max }],
+            { place 'right' | 'top' | 'bottom', size 17, title '', width, offset 0 })
+  -> show() hide() flash(id) mark(id) unmark(id) value(id) rect(id) inset() box() region() mobs
+CH9.eqs(scene, { place 'right' | 'top', width, size 20 | 17, gap 10, align 'left' | 'center', maxNarrow 4, reserve, offset 0 })
+  -> add(tex, { id, color }) -> { label, anim }  line(id)  replace(id, tex, { extra, key, runTime 1.2, color })
+     remove(id) clear() rows() inset() box() region() mobs
+CH9.card(scene, { name (<= 48), text (<= 240, $...$ KaTeX) }, { place 'top' | 'bottom' | 'right', width, size 17, frame, offset 0 })
+  -> show() hide() flash() highlight(phrase, color) inset() box() region() mobs
+```
+- `region.isometry`: flip, then turn about `about`, then shift. A turn and a shift keep every side and the area at every
+  frame. A flip folds the figure over line pq (each point moves straight across the line to its mirror image), so its
+  area passes through 0 halfway, as a fold must; the end is the exact mirror image. `moveTo` and `isometry` replace a
+  function `pts` with their end vertices.
+- `grid`: a fractional count (7.5) makes the last column or row half cells and the corner a quarter cell. `fill` goes in row
+  order from the origin's row; `by: 'row'` fills a whole row at once, so the counter shows 8, 16, 24, ... `upTo` counts
+  cells in that order. `set` is instant and is meant to run every frame (a rectangle the learner drags). Things drawn
+  through `grid.at(s, t)` with function points follow `morph`.
+- `altitude`: the dashed gray extension runs from the base end nearer the foot to the foot, and appears and vanishes as a
+  live foot crosses an end. The right-angle mark sits between the altitude and the base ray toward the farther end.
+- `handle`: `setDraft(q)` applies bounds, `project`, `snap`, bounds again. A drag release, a tap and every arrow key press
+  (by `keyStep`, Shift x4) push onto `releases`. In a rebuild, restore with `setDraft(saved)` then `lock()`; `releases` is
+  not restored, so Done rules read `ctx.store`. The checker finds it as `[data-handle="<id>"]`.
+- `readout`: a `stack` row has no line of its own; its bar continues the host's bar (scaled by the host's `bar.max`), its name
+  joins the host's with " + ", and the line's number is the line's total. `text: false` shows no number.
+- `eqs`: on a narrow stage the lines past `maxNarrow` fade out from the top and the rest move up. `replace` is one
+  `TransformMatchingTex`; `extra` labels (figure labels, other lines) donate glyphs.
+- `card`: longer names or texts throw. `highlight("congruent", color)` matches whole words, ignoring punctuation glued on.
