@@ -1,4 +1,4 @@
-// "Polygonal Regions and Area": the opening quote, then 38 beats, written for someone meeting the topic for the first time:
+// "Polygonal Regions and Area": the opening quote, then 39 beats, written for someone meeting the topic for the first time:
 // every shape is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (map) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -108,7 +108,7 @@
   });
 
   beat('map-size', {
-    learn: 'The aim was states more even in people and in size. People can be counted. But what number tells how big Utah or Tennessee is?',
+    learn: 'The aim: states closer in population and in size. People can be counted, but what number tells how big Utah or Tennessee is?',
     teach: 'Keep this question for the end.',
     ask: 'What number could measure the size of a state?',
     answer: 'Not answered yet: the lesson builds that number, called area, and comes back to the states at the end.',
@@ -165,10 +165,10 @@
     return { kite, hex, star, box: join(...[kite, hex, star].map((s) => boxOf(s.outline, 0.4))) };
   }
   beat('regions', {
-    learn: 'Many shapes can be cut into triangular regions: this four-sided shape into 2, a hexagon (six sides) into 6, a six-pointed star into 12.',
+    learn: 'Many shapes can be cut into triangular regions: a four-sided shape into 2, a hexagon into 6 equilateral ones, a six-pointed star into 12.',
     teach: 'Watch each shape split into triangles.',
     ask: 'How many triangular regions is each shape cut into?',
-    answer: 'The four-sided shape into 2, the hexagon into 6 (from its center), the star into 12.',
+    answer: 'The four-sided shape into 2, the hexagon into 6 equilateral triangles (from its center), the star into 12.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -187,7 +187,7 @@
   });
 
   beat('polygonal', {
-    learn: 'A *polygonal region* is made of a *finite* number of triangular regions (few enough to count) that don\'t overlap. Neighbors share only edges.',
+    learn: 'A *polygonal region* is made of a *finite* number of triangular regions (few enough to count) that don\'t overlap, sharing only edges or corners.',
     teach: 'Watch two neighbors share an edge.',
     ask: 'What is a polygonal region?',
     answer: 'A region made of a finite number of triangular regions that do not overlap; neighboring pieces share only edges or corners.',
@@ -248,10 +248,10 @@
   });
 
   beat('corners', {
-    learn: 'Why not 3? Each corner of this hexagon is two 60° corners of the six equilateral triangles, so 120°. Six corners make 720°.',
+    learn: 'Why not 3? Each corner of this hexagon is two 60° angles of equilateral triangles: 120°. All six corners: ${6 \\cdot 120^{\\circ} = 720^{\\circ}}$.',
     teach: 'Watch each corner\'s 120° add up.',
     ask: 'How many degrees do the hexagon\'s six corners hold in all?',
-    answer: 'Each corner is 60° + 60° = 120° (two corners of equilateral triangles), so 6 · 120° = 720°.',
+    answer: 'Each corner is 60° + 60° = 120° (two angles of equilateral triangles), so 6 · 120° = 720°.',
   }, async (ctx) => {
     ctx.say();
     const eq = (S.hexEqs = eqsOf(ctx));
@@ -260,14 +260,18 @@
     await ctx.play(LaggedStart(S.hexCuts.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.15 }));
     S.hexArcs = HEX.map((v, i) => AN.arc(ctx.scene, v, HEX[(i + 5) % 6], HEX[(i + 1) % 6], { rpx: ctx.narrow ? 16 : 20, color: K.text, width: 2, fill: 0.12, label: '', right: false, z: 12 }));
     await ctx.play(LaggedStart(S.hexArcs.map((a) => a.show()), { lagRatio: 0.2 }));
+    // the left corner's two 60° angles, one inside each equilateral triangle that meets there
+    const V = HEX[3], r60 = 0.95, sz60 = ctx.narrow ? 13 : 15;
+    S.sixties = [30, -30].map((d) => new Label('60^{\\circ}', { at: [V[0] + r60 * Math.cos(d * Math.PI / 180), V[1] + r60 * Math.sin(d * Math.PI / 180)], size: sz60, color: K.text, z: 20 }));
+    await ctx.play(LaggedStart(S.sixties.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.5 }));
     await ctx.play(eq.add('6 \\cdot 120^{\\circ} = 720^{\\circ}').anim);
   });
 
   beat('too-few', {
-    learn: 'A triangle\'s angles add up to 180°, so 3 triangles have only 540°, short of the 720° needed. 4 triangles have 720°: just enough.',
+    learn: 'Triangle corners must fill every corner of the hexagon. 3 triangles hold only ${3 \\cdot 180^{\\circ} = 540^{\\circ}}$, short of 720°; 4 hold 720°.',
     teach: 'Compare the sums with 720°.',
     ask: 'Why can\'t three triangles make the hexagon?',
-    answer: 'Three triangles hold 3 · 180° = 540° of angles, less than the 720° its corners need. Four hold 4 · 180° = 720°.',
+    answer: 'The triangles\' corners must fill every corner of the hexagon, 720° in all. Three triangles hold only 3 · 180° = 540°; four hold 4 · 180° = 720°.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.hexEqs;
@@ -278,7 +282,7 @@
   // ================================================================== what area must do
   beat('area-idea', {
     learn: 'Area is a positive number that goes with every polygonal region. Before any formula, we first agree on what area must do.',
-    teach: 'Watch the region get a number.',
+    teach: 'Watch the region get its label.',
     ask: 'What kind of thing is the area of a polygonal region?',
     answer: 'A positive number that goes with the region. Before computing any, we agree on rules it must follow.',
   }, async (ctx) => {
@@ -377,13 +381,13 @@
 
   const POSTULATE = {
     name: 'The Area Postulate',
-    text: 'Every polygonal region has an area, a positive number, such that (a) if two triangles are congruent, the regions they bound have equal areas; (b) if a region is cut into pieces that don\'t overlap, its area is the sum of theirs.',
+    text: 'Every polygonal region has an area, a positive number, such that (a) if two triangles are congruent, their triangular regions have equal areas; (b) if a region is cut into pieces that don\'t overlap, its area is the sum of theirs.',
   };
   beat('postulate', {
     learn: 'Together these two agreements are the *Area Postulate*, a rule we accept without proof. The rest of this chapter is built on it.',
     teach: 'Read parts (a) and (b) on the card.',
     ask: 'What does the Area Postulate say?',
-    answer: 'Every polygonal region has a positive area; (a) congruent triangles bound regions of equal area; (b) the area of a region made of non-overlapping pieces is the sum of their areas.',
+    answer: 'Every polygonal region has a positive area; (a) congruent triangles have triangular regions of equal area; (b) the area of a region made of non-overlapping pieces is the sum of their areas.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -426,7 +430,7 @@
     return k;
   }
   beat('alpha', {
-    learn: 'We write α (alpha) for area, as we wrote ρ for perimeter. So $\\alpha ABCD$ means the area of the region bounded by ABCD.',
+    learn: 'As ρ meant perimeter, α (alpha) means area. $\\alpha ABCD$ is the area of the region bounded by ABCD: the region with ABCD as its border.',
     teach: 'Read α as "the area of".',
     ask: 'What does αABCD mean?',
     answer: 'The area of the region bounded by quadrilateral ABCD.',
@@ -471,7 +475,7 @@
 
   const KITE_ITEMS = [{ id: 'sss', text: 'S.S.S.' }, { id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }];
   beat('kite-guess', {
-    learn: 'Part (a) would make their areas equal if $\\triangle ABC$ and $\\triangle ADC$ are congruent. Which reason proves they are?',
+    learn: 'If $\\triangle ABC$ and $\\triangle ADC$ are congruent, part (a) makes their areas equal. Which reason proves they\'re congruent?',
     teach: 'Tap S.S.S., S.A.S. or A.S.A. below.',
     ask: 'Why are △ABC and △ADC congruent?',
     answer: 'S.S.S.: AB = AD, CB = CD, and AC = AC (a side of both).',
@@ -482,8 +486,8 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sss' });
     if (g === 'sss') tell(ctx, 'S.S.S.: AB = AD, CB = CD, and AC is a side of both. Three pairs of equal sides make the triangles congruent.', 'Congruent by S.S.S.');
-    else if (g === 'sas') tell(ctx, 'S.A.S. needs a pair of equal angles, and none is known. But all three sides pair up: AB = AD, CB = CD, AC = AC. So S.S.S.', 'Congruent by S.S.S.');
-    else tell(ctx, 'A.S.A. needs two pairs of equal angles, and none is known. But all three sides pair up: AB = AD, CB = CD, AC = AC. So S.S.S.', 'Congruent by S.S.S.');
+    else if (g === 'sas') tell(ctx, 'S.A.S. needs a pair of equal angles, and none is known. But all three sides pair up: AB = AD, CB = CD, $\\text{AC = AC}$. So S.S.S.', 'Congruent by S.S.S.');
+    else tell(ctx, 'A.S.A. needs two pairs of equal angles, and none is known. But all three sides pair up: AB = AD, CB = CD, $\\text{AC = AC}$. So S.S.S.', 'Congruent by S.S.S.');
     await ctx.play(w.reveal('sss'));
     const ac = Line(SH.A, SH.C, { stroke: K.text, width: 3, z: 9 });
     await ctx.play(AnimGroup([...S.k.ticks.map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.8 })), ShowPassingFlash(ac, { color: K.text, strokeWidth: 5, runTime: 1 })]));
@@ -491,7 +495,7 @@
   });
 
   beat('kite-equal', {
-    learn: 'Congruent triangles bound regions of equal area: part (a) of the Area Postulate. So $\\alpha\\triangle ABC = \\alpha\\triangle ADC$.',
+    learn: 'Part (a) of the Area Postulate: congruent triangles have regions of equal area. So $\\alpha\\triangle ABC = \\alpha\\triangle ADC$.',
     teach: 'Watch the first line appear.',
     ask: 'What does part (a) of the Area Postulate give here?',
     answer: 'α△ABC = α△ADC, because △ABC ≅ △ADC.',
@@ -517,7 +521,7 @@
 
   beat('kite-sub', {
     learn: 'The first line says $\\alpha\\triangle ADC$ equals $\\alpha\\triangle ABC$, so we may put $\\alpha\\triangle ABC$ in its place in the second line.',
-    teach: 'Watch α△ABC replace α△ADC.',
+    teach: 'Watch $\\alpha\\triangle ABC$ replace $\\alpha\\triangle ADC$.',
     ask: 'What changes when α△ABC is substituted for α△ADC?',
     answer: 'The second line becomes αABCD = α△ABC + α△ABC (substitution, using the first line).',
   }, async (ctx) => {
@@ -564,7 +568,7 @@
         if (SH.dist(v, start) >= 0.8 && tried.every((q) => SH.dist(v, q) >= 0.8)) tried.push(v.slice());
         ctx.store.B = v.slice(); ctx.store.n = tried.length;
         S.counter.setContent(`shapes tried: ${Math.min(tried.length, SHAPES_NEEDED)} of ${SHAPES_NEEDED}`);
-        if (tried.length === SHAPES_NEEDED) { try { tell(ctx, 'However B moves, the teal and lavender bars stay equal, and together they make the whole: each half is always half.', 'The halves stay equal.'); } catch (e) { /* the beat has moved on */ } }
+        if (tried.length === SHAPES_NEEDED) { try { tell(ctx, 'However B moves, the teal and lavender bars stay equal and together make the whole: each triangle is always half of ABCD.', 'The halves stay equal.'); } catch (e) { /* the beat has moved on */ } }
         ctx.poke();
       },
     }));
@@ -613,7 +617,7 @@
     await ctx.play(AnimGroup([rh.right.show(), LaggedStart(rh.ticks.map((t) => t.show()), { lagRatio: 0.3 })]));
   });
 
-  const FRAC = [{ id: 'half', text: '\\tfrac{1}{2}', tex: true }, { id: 'third', text: '\\tfrac{1}{3}', tex: true }, { id: 'quarter', text: '\\tfrac{1}{4}', tex: true }];
+  const FRAC = [{ id: 'half', text: '\\dfrac{1}{2}', tex: true }, { id: 'third', text: '\\dfrac{1}{3}', tex: true }, { id: 'quarter', text: '\\dfrac{1}{4}', tex: true }];
   beat('rhombus-guess', {
     learn: 'How big is one piece? What fraction of $\\alpha SHEI$ is $\\alpha\\triangle SHK$, the teal triangle?',
     teach: 'Tap ½, ⅓ or ¼ in the boxes below.',
@@ -628,13 +632,14 @@
       EIK: CH9.region(ctx.scene, Q.EIK, { color: K.teal, width: 0, fill: K.teal, fillOpacity: 0.18, z: 6 }),
       ISK: CH9.region(ctx.scene, Q.ISK, { color: K.teal, width: 0, fill: K.teal, fillOpacity: 0.18, z: 6 }),
     };
-    const w = (S.opts = options(ctx, FRAC));
+    // the fractions are the whole choice, so they get a larger size and one row of keys on every screen
+    const w = (S.opts = options(ctx, FRAC, { size: ctx.narrow ? 22 : 24, layout: 'row' }));
     await ctx.play(AnimGroup([cam(ctx, RH_BOX, { bottom: w.inset().bottom }, 0.8), S.q4.SHK.show({ runTime: 0.8 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'quarter' });
     if (g === 'quarter') tell(ctx, 'One fourth. The diagonals cut SHEI into four triangles, and the next beats show that all four have the same area.', 'One fourth.');
     else if (g === 'half') tell(ctx, '$\\triangle SHK$ is half of △SHE, the top half of SHEI. So it is half of a half: one fourth of SHEI, not one half.', 'One fourth.');
-    else tell(ctx, 'The diagonals make four pieces, not three: △SHK, △HEK, △EIK and △ISK. They turn out to be equal, so each is one fourth.', 'One fourth.');
+    else tell(ctx, 'The diagonals make four pieces, not three: $\\triangle SHK$, △HEK, △EIK and △ISK. They turn out to be equal, so each is one fourth.', 'One fourth.');
     await ctx.play(w.reveal('quarter'));
     await ctx.wait(2);
   });
@@ -653,21 +658,36 @@
   });
 
   beat('rhombus-sum', {
-    learn: 'Part (a): congruent, so their areas are equal. Part (b): the four make SHEI. Together: $\\alpha SHEI = 4 \\cdot \\alpha\\triangle SHK$.',
-    teach: 'Watch the equation appear.',
-    ask: 'How do parts (a) and (b) give αSHEI = 4 · α△SHK?',
-    answer: 'Part (b): αSHEI is the sum of the four triangles\' areas; part (a): the four areas are equal. So the sum is 4 · α△SHK.',
+    learn: 'The four triangles don\'t overlap and together make SHEI. So part (b) of the Area Postulate gives $\\alpha SHEI$ as the sum of their four areas.',
+    teach: 'Watch the sum of the four areas appear.',
+    ask: 'What does part (b) of the Area Postulate give for the rhombus?',
+    answer: 'αSHEI = α△SHK + α△HEK + α△EIK + α△ISK: the four triangles do not overlap and together make SHEI.',
   }, async (ctx) => {
     ctx.say();
     const eq = (S.eqs = eqsOf(ctx));
     await ctx.play(cam(ctx, RH_BOX, eq.inset(), 0.8));
-    await ctx.play(eq.add(`\\alpha SHEI = 4 \\cdot ${aSHK}`, { id: 'r1' }).anim);
+    // on a phone the four-term sum takes two lines, so it is not shrunk to fit the width
+    const sum = ctx.narrow
+      ? `\\begin{aligned} \\alpha SHEI &= ${aSHK} + \\alpha\\triangle HEK \\\\ &\\quad + \\alpha\\triangle EIK + \\alpha\\triangle ISK \\end{aligned}`
+      : `\\alpha SHEI = ${aSHK} + \\alpha\\triangle HEK + \\alpha\\triangle EIK + \\alpha\\triangle ISK`;
+    await ctx.play(eq.add(sum, { id: 'r1' }).anim);
+    await ctx.play(LaggedStart(Object.values(S.q4).map((r) => r.flash()), { lagRatio: 0.3 }));
+  });
+
+  beat('rhombus-four', {
+    learn: 'Part (a): the four triangles are congruent, so their areas are equal. Four equal areas make ${\\alpha SHEI = 4 \\cdot \\alpha\\triangle SHK}$.',
+    teach: 'Watch the sum become 4 times one.',
+    ask: 'How does part (a) turn the sum into αSHEI = 4 · α△SHK?',
+    answer: 'Part (a): the four congruent triangles have equal areas, so the sum of the four is 4 · α△SHK.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.replace('r1', `\\alpha SHEI = 4 \\cdot ${aSHK}`, { key: [['\\alpha\\triangle SHK', '\\alpha\\triangle SHK']], runTime: 1.4 }));
     await ctx.play(LaggedStart(Object.values(S.q4).map((r) => r.flash()), { lagRatio: 0.3 }));
   });
 
   beat('rhombus-quarter', {
     learn: 'Divide both sides by 4 (the division property): $\\alpha\\triangle SHK = \\tfrac14 \\cdot \\alpha SHEI$. Each triangle is a quarter of the rhombus.',
-    teach: 'Watch the equation solve for α△SHK.',
+    teach: 'Watch the equation solve for $\\alpha\\triangle SHK$.',
     ask: 'What is α△SHK in terms of αSHEI?',
     answer: 'α△SHK = ¼ · αSHEI, dividing both sides of αSHEI = 4 · α△SHK by 4.',
   }, async (ctx) => {
@@ -678,13 +698,13 @@
 
   // ================================================================== your turn: △SHE and △SHI
   const SHE = [R.S, R.H, R.E], SHI = [R.S, R.H, R.I];
-  const yourShift = (narrow) => (narrow ? { she: [0, -5.4], shi: [1, -8.9] } : { she: [-4.5, -4.6], shi: [5.5, -4] });
+  const yourShift = (narrow) => (narrow ? { she: [0, -6.0], shi: [1.6, -10.2] } : { she: [-4.5, -4.6], shi: [5.5, -4] });
   const yourBox = (narrow) => { const d = yourShift(narrow); return join(RH_BOX, boxOf([...SH.shift(SHE, d.she), ...SH.shift(SHI, d.shi)], 0.6)); };
   beat('your-turn-setup', {
-    learn: 'Now look at $\\triangle SHE$ and $\\triangle SHI$: two halves of the same rhombus, cut along different diagonals. SE is 6 units long; HI is 3.6.',
+    learn: 'Now look at $\\triangle SHE$ and $\\triangle SHI$, cut from the same rhombus, one along each diagonal. SE is 6 units long; HI is 3.6.',
     teach: 'Watch the two triangles slide out.',
     ask: 'How are △SHE and △SHI cut from the rhombus?',
-    answer: '△SHE is the half above diagonal SE; △SHI is the half to the left of diagonal HI.',
+    answer: '△SHE is cut off by diagonal SE (the part above it); △SHI is cut off by diagonal HI (the part to its left).',
   }, async (ctx) => {
     ctx.say();
     const d = yourShift(ctx.narrow);
@@ -699,7 +719,7 @@
       letter(ctx, 'S', () => gp()[0], 180, { size: ls }), letter(ctx, 'H', () => gp()[1], 90, { size: ls }), letter(ctx, 'E', () => gp()[2], 0, { size: ls }),
       letter(ctx, 'S', () => pp()[0], 180, { size: ls }), letter(ctx, 'H', () => pp()[1], 90, { size: ls }), letter(ctx, 'I', () => pp()[2], -90, { size: ls }),
     ];
-    const ui = ctx.uiScale, se = SH.shift(SHE, d.she), hi = SH.shift(SHI, d.shi);
+    const ui = ctx.uiScale, se = (S.seBase = SH.shift(SHE, d.she)), hi = SH.shift(SHI, d.shi);
     S.len6 = new Label('6', { at: [(se[0][0] + se[2][0]) / 2, se[0][1]], dy: 16 * ui, size: ctx.narrow ? 16 : 18, color: K.text, z: 20 });
     S.len36 = new Label('3.6', { at: [hi[1][0], (hi[1][1] + hi[2][1]) / 2], dx: 22 * ui, size: ctx.narrow ? 16 : 18, color: K.text, z: 20 });
     await ctx.play(LaggedStart(S.copyLetters.map((l) => Write(l, { runTime: 0.3 })), { lagRatio: 0.15 }));
@@ -708,9 +728,9 @@
 
   const YOUR = [{ id: 'eq-cong', text: 'Equal areas, congruent' }, { id: 'eq-not', text: 'Equal areas, not congruent' }, { id: 'diff', text: 'Different areas' }];
   const YOUR_SAY = {
-    'eq-not': 'Yes: equal areas, since each holds two of the four equal quarters. But not congruent: their third sides are SE = 6 and HI = 3.6.',
-    'eq-cong': 'Equal areas, yes: two quarters each. But not congruent: the third sides differ, SE = 6 and HI = 3.6. Next: why that\'s allowed.',
-    diff: 'The areas match: each triangle holds two of the four equal quarters. And they aren\'t congruent, since SE = 6 but HI = 3.6.',
+    'eq-not': 'Yes: equal areas, since each holds two of the four equal quarters. But not congruent: their third sides are $\\text{SE = 6}$ and $\\text{HI = 3.6}$.',
+    'eq-cong': 'Equal areas, yes: two quarters each. But not congruent: the third sides differ, $\\text{SE = 6}$ and $\\text{HI = 3.6}$. Next: why that\'s allowed.',
+    diff: 'The areas match: each triangle holds two of the four equal quarters. And they aren\'t congruent, since $\\text{SE = 6}$ but $\\text{HI = 3.6}$.',
   };
   beat('your-turn', {
     learn: 'Your turn. Do $\\triangle SHE$ and $\\triangle SHI$ have equal areas? Are they congruent?',
@@ -729,8 +749,8 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Part (a) runs one way only: congruent triangles have equal areas. Its converse is false: equal areas don\'t make triangles congruent.',
-    teach: 'Watch the copy of △SHI fail to fit.',
+    learn: 'A copy of $\\triangle SHI$ can\'t cover $\\triangle SHE$. So part (a) runs one way only: its converse is false, as equal areas don\'t make triangles congruent.',
+    teach: 'Watch the copy of $\\triangle SHI$ fail to fit.',
     ask: 'Does "equal areas" imply "congruent"?',
     answer: 'No. Part (a)\'s converse is false: △SHE and △SHI have equal areas but are not congruent.',
   }, async (ctx) => {
@@ -746,13 +766,20 @@
     await ctx.play(AnimGroup([Indicate(S.len6, { scale: 1.4, runTime: 0.8 }), Indicate(S.len36, { scale: 1.4, runTime: 0.8 })]));
     await ctx.play(tryC.isometry({ flip: [G[1], G[0]] }, { runTime: 1.4 }));
     await ctx.play(tryC.flash());
+    // it still does not fit: the copy fades to a dashed outline, so the lengths under it stay readable
+    // the 6 steps along its side SE, out from under the copy's last position
+    const se = S.seBase, to6 = [se[0][0] + 0.8 * (se[2][0] - se[0][0]), se[0][1]];
+    let from6 = null;
+    const slide6 = new Anim({ runTime: 0.6 }, { begin: () => { from6 = S.len6.at.slice(); }, update: (a) => { S.len6.at = [from6[0] + (to6[0] - from6[0]) * a, from6[1] + (to6[1] - from6[1]) * a]; }, finish: () => { S.len6.at = to6.slice(); } });
+    tryC.set({ dash: '6 5' });
+    await ctx.play(AnimGroup([tryC.fill(null, { opacity: 0, runTime: 0.6 }), slide6]));
   });
 
   // ================================================================== confession and resolve
   beat('confess', {
-    learn: 'I have to confess: my map cheated. Real borders and coasts curve, so a real state isn\'t a polygonal region at all.',
+    learn: 'I have to confess: my map cheated. Coasts and many borders curve, so most real states aren\'t polygonal regions at all.',
     teach: 'Compare the curved coast and ours.',
-    ask: 'Why isn\'t a real state a polygonal region?',
+    ask: 'Why aren\'t most real states polygonal regions?',
     answer: 'Its coasts and some borders curve; a polygonal region has only straight sides.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -773,10 +800,10 @@
   });
 
   beat('resolve', {
-    learn: 'Still, a state\'s size is its area: trace it with straight sides, cut it into triangles, add their areas. Short sides hug curves better.',
+    learn: 'Still, a state\'s size is its area: trace it with short straight sides, cut it into triangles and add. The sum comes very close to its area.',
     teach: 'Watch Utah split into triangles.',
     ask: 'How can we find the area of a state?',
-    answer: 'Trace it with straight sides (shorter sides fit curves better), cut that polygon into triangular regions, and add their areas.',
+    answer: 'Trace it with short straight sides, cut that polygon into triangular regions, and add their areas: the sum comes very close to the state\'s area. Utah, with straight borders, is the easy case.',
   }, async (ctx) => {
     ctx.say();
     const m = S.map.m;
@@ -811,7 +838,7 @@
   // ================================================================== takeaway and teaser
   const KEEP = [
     'A polygonal region is made of a finite number of triangular regions that don\'t overlap.',
-    'The Area Postulate: (a) congruent triangles bound regions of equal area; (b) the area of a whole is the sum of the areas of its pieces.',
+    'The Area Postulate: (a) congruent triangles have triangular regions of equal area; (b) the area of a whole is the sum of the areas of its pieces.',
     'Part (a) runs one way only: equal areas don\'t make two triangles congruent.',
   ];
   beat('takeaway', {

@@ -57,7 +57,7 @@ async function dragWorld(page, a, b) {
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 39);
+  assert.equal(beats.length, 40);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -65,7 +65,7 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
     if (b.id !== 'quote') {
       assert.ok(b.g.learn.replace(/\$|\\[a-z]+|[{}]/g, '').length <= 150, `${b.id} learn is ${b.g.learn.length} characters`);
-      assert.ok(b.g.teach.length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
+      assert.ok(b.g.teach.replace(/\$|\\[a-z]+|[{}]/g, '').length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
     }
   }
   assert.equal(beats[0].id, 'quote');
@@ -151,8 +151,8 @@ test('the fewest-triangles guess: 6 and 3 each get their own reason; 4 is right'
     await ctx.close();
   }
   const g = await (async () => { const { ctx, page } = await open(LAPTOP, '?mode=learn'); const r = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn]))); await ctx.close(); return r; })();
-  assert.match(g.corners, /720°/);
-  assert.match(g['too-few'], /540°/);
+  assert.match(g.corners, /720/);
+  assert.match(g['too-few'], /540/);
 });
 
 test('the kite guess: S.A.S. is explained with the three pairs of sides', async () => {
@@ -161,7 +161,7 @@ test('the kite guess: S.A.S. is explained with the three pairs of sides', async 
   await page.locator('[data-opt="sas"]').click();
   await finishGuess(page);
   const t = await text(page, '#caption');
-  assert.match(t, /none is known/); assert.match(t, /AC = AC/); assert.match(t, /S\.S\.S\./);
+  assert.match(t, /none is known/); assert.match(t, /AC\s=\sAC/); assert.match(t, /S\.S\.S\./);
   await ctx.close();
 });
 
@@ -174,6 +174,29 @@ test('the kite equations end as αABCD = 2 · α△ABC, rewritten in place', asy
   assert.ok(t.includes('αABCD=2⋅α△ABC'), t.join('|'));
   assert.ok(!t.some((s) => s.includes('α△ABC+α△ADC')), 'the second line was rewritten, not added');
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the rhombus: the four-term sum from part (b) morphs into αSHEI = 4 · α△SHK, then into a quarter', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const eqText = () => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, ''); }));
+  await goTo(page, await idx(page, 'rhombus-sum')); await settle(page); await page.waitForTimeout(300);
+  let t = await eqText();
+  assert.ok(t.includes('αSHEI=α△SHK+α△HEK+α△EIK+α△ISK'), t.join('|'));
+  await goTo(page, await idx(page, 'rhombus-four')); await settle(page); await page.waitForTimeout(300);
+  t = await eqText();
+  assert.ok(t.includes('αSHEI=4⋅α△SHK'), t.join('|'));
+  assert.ok(!t.some((s) => s.includes('α△HEK')), 'the sum was rewritten, not added');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the rhombus guess: the fractions on the keys are large enough to read on a phone', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=teach');
+  await goTo(page, await idx(page, 'rhombus-guess')); await settle(page); await page.waitForTimeout(300);
+  const hs = await page.evaluate(() => [...document.querySelectorAll('.katex .mfrac .vlist-t')].map((e) => e.getBoundingClientRect().height));
+  assert.ok(hs.length >= 3, `three fractions on screen (${hs.length})`);
+  assert.ok(hs.every((h) => h >= 30), `each fraction at least 30 px tall: ${hs.join(', ')}`);
   await ctx.close();
 });
 
@@ -227,7 +250,7 @@ test('your turn: the tempting "equal areas, so congruent" gets its own explanati
   await page.locator('[data-opt="eq-cong"]').click();
   await finishGuess(page);
   const t = await text(page, '#caption');
-  assert.match(t, /not congruent/); assert.match(t, /SE = 6/); assert.match(t, /HI = 3\.6/); assert.match(t, /why that's allowed/);
+  assert.match(t, /not congruent/); assert.match(t, /SE\s=\s6/); assert.match(t, /HI\s=\s3\.6/); assert.match(t, /why that's allowed/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
