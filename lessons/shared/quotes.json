@@ -374,5 +374,53 @@
     "attributed": false,
     "ask": "The mirror is a segment joining two points on a triangle and parallel to its base. If it joins the midpoints, how does its length compare with the base?",
     "answer": "It is exactly half the base. Cutting both sides in the same 1 to 1 ratio makes the joining segment parallel to the base and half as long."
+  },
+  "08-1-reflections": {
+    "text": "Perhaps Looking-glass milk isn’t good to drink—",
+    "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)",
+    "source": "Through the Looking-Glass, ch. 1, 1871",
+    "attributed": false,
+    "ask": "Alice wonders about the world behind the mirror. If ℓ is the mirror, what is the same about a point and its image, and what is reversed?",
+    "answer": "The image is the same distance from the mirror, on the other side, so sizes and distances match. What flips is the left-right order, like a hand and its mirror image."
+  },
+  "08-2-properties-of-isometries": {
+    "text": "If a curved surface is developed upon any other surface whatever, the measure of curvature in each point remains unchanged.",
+    "who": "Carl Friedrich Gauss (1777–1855)",
+    "source": "Disquisitiones generales circa superficies curvas, 1827 (trans. Morehead and Hiltebeitel, 1902)",
+    "attributed": false,
+    "ask": "Gauss says some measurement survives when a surface is moved without stretching. When we reflect a figure, which measurements survive?",
+    "answer": "Lengths and angle measures. An isometry keeps distances, so it keeps every segment length and every angle measure, even though positions change."
+  },
+  "08-3-translations": {
+    "text": "The motions of bodies included in a given space are the same among themselves, whether that space is at rest, or moves uniformly forwards in a right line without any circular motion.",
+    "who": "Isaac Newton (1643–1727)",
+    "source": "Principia, Corollary V to the Laws of Motion, 1687 (trans. Andrew Motte, 1729)",
+    "attributed": false,
+    "ask": "Newton describes a space sliding forward in a straight line with no turning. Which transformation is that, and what happens to the things inside it?",
+    "answer": "A translation. Every point moves the same distance in the same direction, so the things inside keep their shapes and their positions relative to one another."
+  },
+  "08-4-rotations": {
+    "text": "In whatever way a sphere is turned about its center, it is always possible to assign a diameter whose direction agrees with that of the initial state.",
+    "who": "Leonhard Euler (1707–1783)",
+    "source": "Novi Commentarii Academiae Scientiarum Petropolitanae 20, 1775–76, theorem as rendered into English by Johan Sten",
+    "attributed": false,
+    "ask": "Pin the tracing of the tortoise at P and turn it. Which point stays exactly where it was, and how does that echo Euler's theorem?",
+    "answer": "The pin P. A turn about a center leaves its center fixed, and Euler says that for a sphere turned about its center there is always a whole line of fixed points, the axis."
+  },
+  "08-5-congruence-and-isometries": {
+    "text": "Things which coincide with one another are equal to one another.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Common Notion 4 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "The puzzle asks you to lay one horse drawing on the other. If a rotation can make them coincide, what does Euclid say about them?",
+    "answer": "They are equal, which we call congruent. An isometry that carries one figure exactly onto the other shows the figures are congruent, even when they are not polygons."
+  },
+  "08-6-symmetry": {
+    "text": "Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?",
+    "who": "William Blake (1757–1827)",
+    "source": "“The Tyger”, Songs of Experience, 1794",
+    "attributed": false,
+    "ask": "A tiger’s face is close to its own mirror image but not exact. Which line would you test, and what would make the face symmetric about it?",
+    "answer": "A vertical line through the center. The face has reflection symmetry about it only if each point reflects onto a point of the face, so the figure coincides with its reflection."
   }
 }
