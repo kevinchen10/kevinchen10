@@ -21,8 +21,10 @@ export default {
     'per-vertex': pick('n2', 'n1'),
     'all-six': pick('n6', 'n3'),
     'fly-c': { right: fly('fly-c', [[[1, 5], [-6, 5], '1'], [[-6, 5], [6, 5], '2']], '2') },
+    'which-move': pick('spin', 'slide'),
     sas: pick('sas', 'asa'),
     'whole-guess': pick('whole', 'trans'),
+    'other-guess': pick('cn', 'an'),
     'true-false': {
       right: drags([['c1', 't'], ['c2', 'f'], ['c3', 'f'], ['c4', 't']]),
       wrong: drags([['c1', 'f'], ['c2', 't'], ['c3', 't'], ['c4', 'f']]),
