@@ -343,13 +343,48 @@ test('Who’s Who: the second premise is swapped, then denied into its contrapos
   await ctx.close();
 });
 
+test('one color per phrase: only the shared words are in color, so "you" and "Captain Spaulding" stay white in every premise', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const cols = async (id) => {
+    await goTo(page, await idx(page, id));
+    await settle(page);
+    await page.waitForTimeout(1500);
+    return page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => [l.textContent.trim(), getComputedStyle(l).color]));
+  };
+  const who = await cols('who');
+  const colored = (c) => [rgb('teal'), rgb('gold'), rgb('pink')].includes(c[1]);
+  assert.ok(!who.some((c) => c[0] === 'you' && colored(c)), `"you" is white in both Who’s Who premises: ${JSON.stringify(who.filter((c) => c[0] === 'you'))}`);
+  assert.equal(who.filter((c) => c[0] === 'know' && c[1] === rgb('gold')).length, 2, 'know what’s what is gold in both');
+  const sp = await cols('spaulding');
+  assert.ok(sp.filter((c) => /^(Captain|Spaulding)$/.test(c[0])).every((c) => !colored(c)), 'Captain Spaulding is white in both premises');
+  assert.equal(sp.filter((c) => c[0] === 'he' && colored(c)).length, 0, '"he" is white');
+  assert.equal(sp.filter((c) => /^can’t$/.test(c[0]) && c[1] === rgb('pink')).length, 2, 'can’t play cards is pink in both');
+  await ctx.close();
+});
+
+test('still valid: the word "valid" and the key under it have room between them', async () => {
+  for (const [vp, q] of [[LAPTOP, '?mode=learn'], [LAPTOP, '?mode=teach'], [PHONE, '?mode=learn'], [PHONE, '?mode=teach']]) {
+    const { ctx, page } = await open(vp, q);
+    await goTo(page, await idx(page, 'still-valid'));
+    await settle(page);
+    await page.waitForTimeout(1500);
+    const g = await page.evaluate(() => {
+      const box = (re) => { const l = [...document.querySelectorAll('#labels .lbl')].find((e) => re.test(e.textContent.trim())); const b = l.getBoundingClientRect(); return [b.top, b.bottom]; };
+      return { valid: box(/^valid$/), key: box(/false/) };
+    });
+    // the boxes include line spacing, so the ink gap is larger than this
+    assert.ok(g.key[0] - g.valid[1] >= 4, `${vp.width} ${q}: valid ${g.valid}, key ${g.key}`);
+    await ctx.close();
+  }
+});
+
 test('your turn: the tempting wrong answer gets its own explanation and a red cross; the circles show both pictures', async () => {
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page } = await open(vp, '?mode=learn');
     await guess(page, 'your-turn', 'o1');
     const cap = await text(page, '#caption');
-    assert.match(cap, /Tempting: they share a phrase/);
-    assert.match(cap, /Nothing follows/);
+    assert.match(cap, /Tempting after Who’s Who/);
+    assert.match(cap, /no rewrite makes them chain/);
     await page.waitForTimeout(1500);
     const s = await strokes(page);
     assert.equal(s.filter((c) => /fc6255/i.test(c)).length, 1, 'one red cross beside the wrong pick');
@@ -363,7 +398,7 @@ test('your turn: the tempting wrong answer gets its own explanation and a red cr
   await ctx.close();
   const r = await open(LAPTOP, '?mode=learn');
   await guess(r.page, 'your-turn', 'o3');
-  assert.match(await text(r.page, '#caption'), /^Right\./);
+  assert.match(await text(r.page, '#caption'), /^Right\. .*no “not” to flip/);
   await r.page.waitForTimeout(500);
   assert.equal((await strokes(r.page)).filter((c) => /83c167/i.test(c)).length, 1, 'one green check');
   // the next step draws the circles: jungle (teal) and cheetahs (gold) inside can't play cards (pink)
@@ -464,8 +499,9 @@ test('first-timer order: every sentence and picture is shown, and every word nam
   const defined = { premises: ['argument', 'premises', 'conclusion'], syllogism: ['syllogism'], 'chain-rule': ['chain'], 'still-valid': ['valid', 'form'], who: ['Who’s Who'], 'who-contra': ['contrapositive'] };
   for (const [id, words] of Object.entries(defined)) for (const w of words) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
   // guess directions name the boxes or the cards, and the check arrow
-  for (const id of ['follows-guess', 'who-idea', 'your-turn', 'breadcrumbs']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right \(check\)\./, id);
-  assert.match(g['who-guess'].learn, /Tap a box below, then the arrow at right \(check\)\./);
+  for (const id of ['follows-guess', 'who-guess', 'who-idea', 'your-turn', 'breadcrumbs']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right \(check\)\./, id);
+  // why Who's Who chains after a rewrite: its second premise ends in "don't" know what's what
+  assert.match(g['who-need'].learn, /don’t\*? know what’s what/);
   assert.match(g['try-break'].learn, /Drag the white dot in teal/);
   for (const id of ['follows-guess', 'try-break', 'who-guess', 'who-idea', 'your-turn', 'breadcrumbs']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the box|the white dot|yes or no)/i, `${id} teach direction names the action and the object`);
   for (const b of Object.values(g)) assert.doesNotMatch(b.learn || '', /tap your answer/i);
