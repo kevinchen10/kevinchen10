@@ -84,8 +84,8 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 38;
-const IDS = ['quote', 'portrait', 'step-back', 'tile', 'recall-names', 'hook-sort', 'rect-recall', 'rect-para-guess', 'rect-para', 'rect-inherits',
+const N = 39;
+const IDS = ['quote', 'portrait', 'step-back', 'tile', 'recall-names', 'hook-sort', 'rect-recall', 'rect-para-guess', 'rect-para-arcs', 'rect-para', 'rect-inherits',
   'rect-diag-guess', 'rect-diag-drag', 'rect-diag-need', 'rect-diag-tri', 'rect-diag-sas', 'rect-diag-thm', 'rect-diag-slant', 'rhombus', 'rhom-para-guess',
   'rhom-para', 'rhom-diag-guess', 'rhom-diag-drag', 'rhom-diag-need', 'rhom-diag-idea', 'rhom-diag-proof', 'rhom-diag-thm', 'square', 'family', 'square-guess',
   'square-diag', 'kite-guess', 'kite-explore', 'your-turn', 'your-turn-why', 'resolve', 'resolve-picture', 'takeaway', 'teaser'];
@@ -182,6 +182,12 @@ test('the captions color the diagonal AC violet, as the figure does; side names 
   }
   await goTo(page, await idx(page, 'rhom-para')); await settle(page);
   assert.equal(await colorOf('AB'), null, 'sides are drawn white, so their names stay white');
+  // JS is drawn violet in JAME, so its name is violet in the words; the tint ends with JAME
+  for (const id of ['your-turn', 'your-turn-why']) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    assert.equal(await colorOf('JS'), 'rgb(140, 147, 245)', `${id} tints JS`);
+  }
+  assert.ok(await page.evaluate(() => !window.LESSON.beats.slice(window.LESSON.beats.findIndex((b) => b.id === 'resolve')).some((b) => /\bJS\b/.test(b.guide.learn))), 'no later caption names JS');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -283,6 +289,19 @@ test('the theorems appear on cards, by name, with their statements', async () =>
   await ctx.close();
 });
 
+test('on a phone the S.A.S. pairs take a row each, large enough to read; DB = CA follows in the next row', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  await goTo(page, await idx(page, 'rect-diag-sas')); await settle(page);
+  await page.waitForTimeout(300);
+  const order = await readOrder(page);
+  for (const s of ['DA = CB', '∡DAB = ∡CBA = 90', 'AB = AB', '△DAB ≅ △CBA']) assert.ok(order.replace(/\s/g, '').includes(s.replace(/\s/g, '')), `${s} in ${order}`);
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => /DA=CB|AB=AB/.test(e.textContent.replace(/\s/g, ''))).map((e) => e.getBoundingClientRect().height));
+  assert.ok(sizes.length >= 2 && sizes.every((h) => h >= 14), `rows ${sizes.join(', ')} px tall`);
+  await goTo(page, await idx(page, 'rect-diag-thm')); await settle(page);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('the rectangle proof: △DAB ≅ △CBA by S.A.S., then DB = CA', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'rect-diag-sas')); await settle(page);
@@ -290,6 +309,15 @@ test('the rectangle proof: △DAB ≅ △CBA by S.A.S., then DB = CA', async () 
   assert.ok(l.includes('△DAB≅△CBA'), l);
   await goTo(page, await idx(page, 'rect-diag-thm')); await settle(page);
   assert.ok((await bodyText(page)).replace(/\s/g, '').includes('matchingpartsofcongruenttriangles'), 'the caption gives the reason');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('on a phone the › of a direction stays on the same line as its name, arrow', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  await goTo(page, await idx(page, 'square-guess')); await settle(page);
+  const tops = await page.evaluate(() => { const ws = [...document.querySelectorAll('#caption .w')]; const k = ws.findIndex((e) => e.textContent === '›'); return k < 0 ? null : [ws[k], ws[k + 1]].map((e) => Math.round(e.getBoundingClientRect().top)); });
+  assert.ok(tops && tops[0] === tops[1], `› and arrow on one line: ${tops}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -330,7 +358,7 @@ test('the hook is held, then resolved: a sort with misplaced names is answered i
   await finishGuess(o.page);
   assert.match(await capS(o.page), /^Saved:we’llcheckyoursortattheend/);
   await goTo(o.page, await idx(o.page, 'resolve')); await settle(o.page);
-  assert.match(await capS(o.page), /^Bluetagsshowtherest/);
+  assert.match(await capS(o.page), /^Thebluenamesshowwhereyourmisplacedcardsbelong/);
   assert.match(await bodyText(o.page), /3 of 5 right/);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();

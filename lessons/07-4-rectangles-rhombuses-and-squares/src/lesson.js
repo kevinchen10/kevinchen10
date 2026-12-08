@@ -33,7 +33,16 @@
   // A caption must not wrap inside an equation ("SE =" at a line's end, "13" on the next): each =, +, ⊥ or ≅ that stands
   // as a word is tied, with the words on both sides of it, into one span that does not wrap.
   const OPS = new Set(['=', '+', '−', '≅', '∥', '⊥']);
+  // a control's mark stays with its name: "the › arrow" never breaks after the ›
+  const tieNext = (cap, a, b) => {
+    const box = document.createElement('span');
+    box.style.whiteSpace = 'nowrap';
+    cap.insertBefore(box, a);
+    for (let n = a; n;) { const next = n.nextSibling; box.appendChild(n); if (n === b) break; n = next; }
+  };
   function tieEquations(cap) {
+    const ws0 = [...cap.children].filter((e) => e.classList.contains('w'));
+    for (let k = 0; k + 1 < ws0.length; k++) if (ws0[k].textContent === '›') tieNext(cap, ws0[k], ws0[k + 1]);
     const ws = [...cap.children].filter((e) => e.classList.contains('w'));
     for (let k = 0; k < ws.length;) {
       if (!(k + 2 < ws.length && OPS.has(ws[k + 1].textContent))) { k++; continue; }
@@ -388,11 +397,11 @@
   });
 
   const RECT_CARD_SPEC = (ctx) => (ins) => RECT_SPEC(ctx, ins);
-  beat('rect-para', {
-    learn: 'Its opposite angles are equal in pairs, as the arcs show. So the Opposite Angles Test makes it a parallelogram: the *Rectangle Theorem*.',
-    teach: 'Rectangle Theorem.',
-    ask: 'Why is every rectangle a parallelogram, and what is the Rectangle Theorem?',
-    answer: 'All four angles of a rectangle are equal, so in particular ∡A = ∡C and ∡B = ∡D. By the Opposite Angles Test it is a parallelogram. Rectangle Theorem: all rectangles are parallelograms.',
+  beat('rect-para-arcs', {
+    learn: 'All four angles are equal, so both pairs of opposite angles are equal too: ∡A = ∡C and ∡B = ∡D. The arcs mark the two pairs.',
+    teach: 'Opposite angles equal, in two pairs.',
+    ask: 'Why are the opposite angles of a rectangle equal?',
+    answer: 'All four angles of a rectangle are equal, so in particular ∡A = ∡C and ∡B = ∡D: both pairs of opposite angles are equal.',
   }, async (ctx) => {
     ctx.say();
     const P = S.sh.poly;
@@ -401,6 +410,17 @@
     S.arc = { A: amark(ctx, P, 'A', K.teal), C: amark(ctx, P, 'C', K.teal), B: amark(ctx, P, 'B', K.lav, 2), D: amark(ctx, P, 'D', K.lav, 2) };
     await ctx.play(AnimGroup([S.arc.A.show(), S.arc.C.show()]));
     await ctx.play(AnimGroup([S.arc.B.show(), S.arc.D.show()]));
+  });
+
+  beat('rect-para', {
+    learn: 'Both pairs of opposite angles are equal, so the Opposite Angles Test makes it a parallelogram: the *Rectangle Theorem*.',
+    teach: 'Rectangle Theorem.',
+    ask: 'Why is every rectangle a parallelogram, and what is the Rectangle Theorem?',
+    answer: 'Both pairs of opposite angles of a rectangle are equal, so by the Opposite Angles Test it is a parallelogram. Rectangle Theorem: all rectangles are parallelograms.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.C.flash(), S.arc.B.flash(), S.arc.D.flash()]));
     S.card = await recallThenCard(ctx, CARDS.angles, CARDS.rect, RECT_CARD_SPEC(ctx), async () => {
       S.par = PARS(P);
       await ctx.play(AnimGroup([S.par[0].show(), S.par[1].show()]));
@@ -457,7 +477,7 @@
   const lenRow = (P, a, b, color) => ({ id: a + b, label: rm(a + b), value: () => P.length(a, b), color });
   const movedText = (sh) => `dots moved: ${Math.min(2, sh.moved())} of 2`;
   beat('rect-diag-drag', {
-    learn: 'Drag the white dot at B along the bottom, or the one at D up and down; it stays a rectangle. Watch the lengths of AC and DB above.',
+    learn: 'Drag the white dot at B along the bottom, then the one at D up and down; it stays a rectangle. Watch AC and DB above.',
     teach: 'Drag the white dots at B and D.',
     ask: 'As the rectangle changes shape, what happens to its diagonals?',
     answer: 'They change length, but always together: AC = DB every time.',
@@ -479,26 +499,27 @@
 
   // ---- why: what we need, where to look, then the proof
   beat('rect-diag-need', {
-    learn: 'Equal lengths come from congruent triangles, whose matching sides are equal. Which two triangles have DB and AC as sides?',
+    learn: 'One way to prove two lengths equal: make them matching sides of congruent triangles. Which triangles have DB and AC as sides?',
     teach: 'Which triangles have DB and AC as sides?',
     ask: 'How can we prove DB = AC, and what do we need first?',
-    answer: 'Through congruent triangles, whose corresponding sides are equal. First we need a triangle with side DB and one with side AC.',
+    answer: 'One way is through congruent triangles, whose corresponding sides are equal. First we need a triangle with side DB and one with side AC.',
   }, async (ctx) => {
     ctx.say();
     const sh = S.sh, P = sh.poly;
     sh.lock();
     await ctx.play(S.read.hide());
     S.read = null;
-    await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, RECT_SPEC(ctx, topIns(ctx, 2)), { runTime: 1 })]));
+    // room for the proof's rows: on a phone the S.A.S. line is split into three, so five rows in all
+    await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, RECT_SPEC(ctx, topIns(ctx, ctx.narrow ? 5 : 2)), { runTime: 1 })]));
     S.rows = [topLine(ctx, 0, `${rm('DB')} = ${vi(rm('AC'))}\\ \\ ?`, { color: K.muted })];
     await ctx.play(AnimGroup([Write(S.rows[0], { runTime: 0.8 }), segFlash(P.pt('D'), P.pt('B'), K.text, 1), segFlash(P.pt('A'), P.pt('C'), K.violet, 1)]));
   });
 
   beat('rect-diag-tri', {
-    learn: 'Take △DAB, which has side DB, and △CBA, which has side CA. The two triangles overlap, and both have the bottom side, AB.',
+    learn: 'Take △DAB, with side DB, and △CBA, with side CA. They overlap and share side AB: a free pair of equal sides.',
     teach: '△DAB and △CBA share side AB.',
     ask: 'Which two triangles contain the diagonals, and what do they share?',
-    answer: '△DAB contains DB and △CBA contains CA. They overlap, and AB is a side of both.',
+    answer: '△DAB contains DB and △CBA contains CA. They overlap, and AB is a side of both: AB = AB, a free pair.',
   }, async (ctx) => {
     ctx.say();
     const P = S.sh.poly;
@@ -523,10 +544,12 @@
     S.rights = ['A', 'B'].map((v) => rightMark(ctx, P, v));
     await ctx.play(AnimGroup(S.rights.map((m) => m.show())));
     await ctx.play(segFlash(pt('A'), pt('B'), K.text, 0.9));
-    S.rows = [topLine(ctx, 0, `${rm('DA')} = ${rm('CB')},\\quad ${mA(rm('DAB'))} = ${mA(rm('CBA'))} = ${deg('90')},\\quad ${rm('AB')} = ${rm('AB')}`)];
-    await ctx.play(Write(S.rows[0], { runTime: 1 }));
-    S.rows.push(topLine(ctx, 1, '\\triangle \\mathrm{DAB} \\cong \\triangle \\mathrm{CBA}'));
-    await ctx.play(Write(S.rows[1], { runTime: 0.8 }));
+    // the three equal pairs: one row on a laptop; on a phone one row each, so they stay large enough to read
+    const facts = [`${rm('DA')} = ${rm('CB')}`, `${mA(rm('DAB'))} = ${mA(rm('CBA'))} = ${deg('90')}`, `${rm('AB')} = ${rm('AB')}`];
+    S.rows = ctx.narrow ? facts.map((f, k) => topLine(ctx, k, f)) : [topLine(ctx, 0, facts.join(',\\quad '))];
+    await ctx.play(LaggedStart(S.rows.map((r) => Write(r, { runTime: 0.8 })), { lagRatio: 0.6 }));
+    S.rows.push(topLine(ctx, S.rows.length, '\\triangle \\mathrm{DAB} \\cong \\triangle \\mathrm{CBA}'));
+    await ctx.play(Write(S.rows[S.rows.length - 1], { runTime: 0.8 }));
   });
 
   beat('rect-diag-thm', {
@@ -538,8 +561,8 @@
     ctx.say();
     const P = S.sh.poly;
     await ctx.play(group([S.sh1.hide(), S.sh2.hide()]));
-    S.rows.push(topLine(ctx, 2, `${rm('DB')} = ${vi(rm('CA'))}`));
-    await ctx.play(AnimGroup([segFlash(P.pt('D'), P.pt('B'), K.text, 1), segFlash(P.pt('C'), P.pt('A'), K.violet, 1), Write(S.rows[2], { runTime: 0.7 })]));
+    S.rows.push(topLine(ctx, S.rows.length, `${rm('DB')} = ${vi(rm('CA'))}`));
+    await ctx.play(AnimGroup([segFlash(P.pt('D'), P.pt('B'), K.text, 1), segFlash(P.pt('C'), P.pt('A'), K.violet, 1), Write(S.rows[S.rows.length - 1], { runTime: 0.7 })]));
     await ctx.play(group([fadeAnim(S.rows, 0.5), ...S.ticks.map((t) => t.hide()), ...S.rights.map((m) => m.hide())]));
     S.rows = null; S.ticks = null; S.rights = null;
     S.card = await showCard(ctx, CARDS.rectDiag, RECT_CARD_SPEC(ctx));
@@ -572,7 +595,8 @@
     update: (a) => { const r = FIG.rhomAt(lerp(d0, d1, a)); for (const id of P.ids) P._vertex(id).over = r[id]; },
     finish: () => { const r = FIG.rhomAt(d1); for (const id of P.ids) P._vertex(id).over = r[id]; },
   });
-  const RHOM_TICKS = (P) => ['AB', 'BC', 'CD', 'DA'].map((id) => P.ticks(id, 1, { color: K.teal }));
+  // the rhombus's ticks sit off center (at 0.3), so the parallel arrowheads at the side midpoints never cover them
+  const RHOM_TICKS = (P, at = 0.5) => ['AB', 'BC', 'CD', 'DA'].map((id) => P.ticks(id, 1, { color: K.teal, at }));
   beat('rhombus', {
     learn: 'Next, a rhombus: all four sides equal, as the matching ticks show. Is a rhombus a parallelogram too? One of our tests may tell.',
     teach: 'A rhombus: four equal sides.',
@@ -584,7 +608,7 @@
     camNow(ctx, RHOM_SPEC(ctx));
     const sh = (S.rh = newRhom(ctx)), P = sh.poly;
     await ctx.play(P.show());
-    S.rt = RHOM_TICKS(P);
+    S.rt = RHOM_TICKS(P, 0.3);
     await ctx.play(LaggedStart(S.rt.map((t) => t.show()), { lagRatio: 0.5 }));
   });
 
@@ -655,7 +679,7 @@
     return d;
   };
   beat('rhom-diag-guess', {
-    learn: 'Draw its diagonals, violet AC and white DB; they cross at E. What angle do they make there? Tap 45°, 60°, 90° or It depends below.',
+    learn: 'Here are its diagonals, violet AC and white DB, crossing at E. What angle do they make there? Tap 45°, 60°, 90° or It depends below.',
     teach: 'Tap 45°, 60°, 90° or It depends below.',
     ask: 'At what angle do the diagonals of a rhombus cross?',
     answer: 'At 90°, in every rhombus: the diagonals are perpendicular.',
@@ -722,7 +746,7 @@
     await ctx.play(AnimGroup([Write(S.rows[0], { runTime: 0.8 }), ...S.rt.map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.9 }))]));
   });
 
-  // the perpendicular bisector of AC, and two sample points on it, each as far from A as from C
+  // two sample points, each as far from A as from C (equal ticks), then the line through them: AC's perpendicular bisector
   beat('rhom-diag-idea', {
     learn: 'Recall: two points, each as far from A as from C, fix AC’s *perpendicular bisector*, the line through its middle at 90°.',
     teach: 'Equidistant Points Theorem.',
@@ -740,16 +764,20 @@
     const e = WD.RHOM_E, a = WD.RHOM.A, c = WD.RHOM.C;
     const u = [(c[0] - a[0]), (c[1] - a[1])], L = Math.hypot(u[0], u[1]), n = [-u[1] / L, u[0] / L];
     const along = (k) => [e[0] + n[0] * k, e[1] + n[1] * k];
-    S.bis = dashed(along(-1), along(1), visBox(ctx, [-6, -4, 6, 4], S.card.inset()));
-    await ctx.play(Create(S.bis, { runTime: 0.8 }));
     S.demo = [];
-    for (const k of [0.75, -2.1]) {
+    // each point's two dashed segments carry the same ticks (one for the first point, two for the second)
+    for (const [k, nt] of [[0.75, 1], [-2.1, 2]]) {
       const q = along(k);
       const dot = new Dot(q, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 12 });
       const qa = Line(q, a, { stroke: K.muted, width: 1.5, dash: '4 4', z: 5 }), qc = Line(q, c, { stroke: K.muted, width: 1.5, dash: '4 4', z: 5 });
-      S.demo.push(dot, qa, qc);
+      const tk = [CH5.ticks(ctx.scene, q, a, nt, { color: K.muted, width: 1.5, len: 10 }), CH5.ticks(ctx.scene, q, c, nt, { color: K.muted, width: 1.5, len: 10 })];
       await ctx.play(AnimGroup([FadeIn(dot, { runTime: 0.3 }), Create(qa, { runTime: 0.7 }), Create(qc, { runTime: 0.7 })]));
+      await ctx.play(AnimGroup(tk.map((t) => t.show())));
+      S.demo.push(dot, qa, qc, ...tk.map((t) => t.mob));
     }
+    // the two points fix a line: dashed, through both
+    S.bis = dashed(along(-1), along(1), visBox(ctx, [-6, -4, 6, 4], S.card.inset()));
+    await ctx.play(Create(S.bis, { runTime: 0.8 }));
     S.demoSq = P.markAt('E', 'C', 'D', { color: K.muted, rpx: ctx.narrow ? 12 : 15, width: 1.5, right: 'auto', label: '' });
     S.demo.push(S.demoSq);
     await ctx.play(S.demoSq.show());
@@ -820,7 +848,7 @@
   const FAM = ['quad', 'para', 'rect', 'rhom'];
   const famSq = (F) => (F.layout === 'tall' ? { c: [0, 6.0], s: 1.2, box: [-3.6, -8.05, 3.6, 6.8], dest: [0, 0.52], ds: 0.4 } : { c: [7.8, 1.6], s: 1.2, box: [-6.4, -3.6, 8.6, 3.6], dest: [-2.4, -1.35], ds: 0.36 });
   beat('family', {
-    learn: 'Picture each family as a region, as in an Euler diagram. Every rectangle and every rhombus lies inside the parallelograms.',
+    learn: 'Here each kind of quadrilateral is a region, as in an Euler diagram. Every rectangle and every rhombus lies inside the parallelograms.',
     teach: 'The families as regions.',
     ask: 'How do the families of quadrilaterals fit inside one another?',
     answer: 'The parallelograms are a region inside the quadrilaterals, and the rectangles and the rhombuses are regions inside the parallelograms (Rectangle Theorem, Rhombus Theorem). The two overlap.',
@@ -890,7 +918,7 @@
     yes: 'Tempting, but no. A rhombus’s diagonals are perpendicular, but the converse fails. Next: build a shape that shows why.',
   };
   beat('kite-guess', {
-    learn: 'Now the converse: if a quadrilateral’s diagonals are perpendicular, must it be a rhombus? Tap Yes or No below.',
+    learn: 'A rhombus has perpendicular diagonals. The converse: if a quadrilateral does, must it be a rhombus? Tap Yes or No below.',
     teach: 'Tap Yes or No below.',
     ask: 'If the diagonals of a quadrilateral are perpendicular, must it be a rhombus?',
     answer: 'No. Perpendicular diagonals that do not bisect each other make other shapes, such as a kite.',
@@ -919,8 +947,8 @@
 
   const diffText = (X) => { const h = X.halves(); return `EA and EC differ by ${Math.min(0.5, Math.abs(h.EA - h.EC)).toFixed(1)} of 0.5`; };
   beat('kite-explore', {
-    learn: 'Drag any white dot along its diagonal; the diagonals stay perpendicular. Make EA and EC clearly different, then look at the sides.',
-    teach: 'Drag a white dot along its diagonal.',
+    learn: 'Drag the white dot at A or C along its diagonal; the diagonals stay perpendicular. Make EA and EC clearly different, then look at the sides.',
+    teach: 'Drag the white dot at A or C.',
     ask: 'Can a quadrilateral with perpendicular diagonals fail to be a rhombus?',
     answer: 'Yes. With EA and EC unequal, the diagonals are still perpendicular, but the sides are no longer all equal.',
   }, async (ctx) => {
@@ -953,12 +981,13 @@
     p68: '68 is the perimeter of the whole rectangle, 2 · (10 + 24). △JSE’s sides are JS, SE and JE: 13 + 13 + 24 = 50.',
   };
   beat('your-turn', {
-    learn: 'Your turn. JAME is a rectangle; its diagonals meet at S. JA = 10, JE = 24 and JS = 13. What is the perimeter of △JSE? Tap a choice below.',
+    learn: 'Your turn. In rectangle JAME, JA = 10, JE = 24, JS = 13. What is the perimeter of △JSE? Tap 37, 50, 68 or Can’t tell.',
     teach: 'Tap 37, 50, 68 or Can’t tell below.',
     ask: 'In rectangle JAME, the diagonals JM and AE meet at S; JA = 10, JE = 24, JS = 13. What is the perimeter of △JSE?',
     answer: '50. The diagonals of a rectangle are equal and bisect each other, so SE = JS = 13, and 13 + 13 + 24 = 50.',
   }, async (ctx) => {
-    ctx.tint([['EA', null], ['EC', null]]);
+    // JS is drawn violet (the segment, its 13 and the rows), so its name is violet in the words too
+    ctx.tint([['EA', null], ['EC', null], ['JS', K.violet, 'text']]);
     ctx.say();
     await wipe(ctx);
     const w = (S.opts = options(ctx, [{ id: 'p37', text: '37' }, { id: 'p50', text: '50' }, { id: 'p68', text: '68' }, { id: 'cant', text: 'Can’t tell' }], { layout: ctx.narrow ? undefined : 'row', markWrong: true }));
@@ -1017,7 +1046,7 @@
   const RES_BOX = WD.TILE.wide.box;
   const RES_SAY = {
     all: 'All five match: a square is a parallelogram, a rhombus and a rectangle at once. Not a trapezoid: it has two parallel pairs, not one.',
-    some: 'Blue tags show the rest: a square is all four other names at once. Not a trapezoid: that has one parallel pair, a square two.',
+    some: 'The blue names show where your misplaced cards belong. A square is all four other names at once; not a trapezoid: it has two parallel pairs.',
   };
   beat('resolve', {
     learn: RES_SAY.all,
@@ -1025,6 +1054,7 @@
     ask: 'Which names fit one little square of the picture?',
     answer: 'Quadrilateral, parallelogram, rhombus and rectangle all fit: a square has four equal sides and four equal angles, so it is a rhombus and a rectangle, and so a parallelogram. Trapezoid does not: a trapezoid has exactly one pair of parallel sides, a square two.',
   }, async (ctx) => {
+    ctx.tint([['JS', null]]);
     await wipe(ctx);
     const pick = S.sort || SORT_KEY;
     const w = (S.sorter = sorter(ctx, true));
@@ -1043,7 +1073,7 @@
   });
 
   beat('resolve-picture', {
-    learn: 'Each little square has it all: diagonals equal, perpendicular and bisecting. The frame’s diagonals are equal but not perpendicular.',
+    learn: 'Each little square’s diagonals are equal, perpendicular and bisecting. The whole picture’s are equal but not perpendicular.',
     teach: 'Each square has every property.',
     ask: 'What do the theorems say about the diagonals of one little square, and of the whole picture?',
     answer: 'A little square’s diagonals are equal, perpendicular and bisect each other. The whole picture is a rectangle, not a square: its diagonals are equal and bisect each other, but are not perpendicular.',
