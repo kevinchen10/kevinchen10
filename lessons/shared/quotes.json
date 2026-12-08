@@ -422,5 +422,53 @@
     "attributed": false,
     "ask": "A tiger’s face is close to its own mirror image but not exact. Which line would you test, and what would make the face symmetric about it?",
     "answer": "A vertical line through the center. The face has reflection symmetry about it only if each point reflects onto a point of the face, so the figure coincides with its reflection."
+  },
+  "13-1-concyclic-points": {
+    "text": "About a given triangle to circumscribe a circle.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book IV, Proposition 5 (T. L. Heath translation, 1908)",
+    "attributed": false,
+    "ask": "Three points that are not in a line always have a circle through them. What makes a fourth point join that circle or miss it?",
+    "answer": "The fourth point is on the circle only if it sits at the same distance from the center as the other three, so it needs the right angle with the others. Any other position lies inside or outside."
+  },
+  "13-2-cyclic-quadrilaterals": {
+    "text": "The opposite angles of quadrilaterals in circles are equal to two right angles.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book III, Proposition 22 (T. L. Heath translation, 1908)",
+    "attributed": false,
+    "ask": "If opposite angles of a four-sided figure add to two right angles, what does that tell you about a circle?",
+    "answer": "Their sum is 180 degrees, and the converse also holds: such a quadrilateral has a circle through all four of its corners."
+  },
+  "13-3-incircles": {
+    "text": "In a given triangle to inscribe a circle.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book IV, Proposition 4 (T. L. Heath translation, 1908)",
+    "attributed": false,
+    "ask": "Where must the center of a circle sit if it touches all three sides of a triangle from inside?",
+    "answer": "It must be the same distance from all three sides, so it lies where the angle bisectors meet."
+  },
+  "13-4-cevas-theorem": {
+    "text": "Magnitudes are in equilibrium at distances reciprocally proportional to their weights.",
+    "who": "Archimedes (c. 287–212 BCE)",
+    "source": "On the Equilibrium of Planes, Book I, Propositions 6 and 7 (paraphrase of the law of the lever)",
+    "attributed": true,
+    "ask": "Put weights on the corners of a triangle so a cevian balances: how does a weight ratio become a length ratio?",
+    "answer": "The heavier end sits closer to the balance point, so the two segment lengths are in the inverse ratio of the weights. Multiplying such ratios around the triangle gives 1."
+  },
+  "13-5-the-centroid-of-a-triangle": {
+    "text": "The centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.",
+    "who": "Archimedes (c. 287–212 BCE)",
+    "source": "On the Equilibrium of Planes, Book I, Proposition 14 (T. L. Heath translation, 1897)",
+    "attributed": false,
+    "ask": "If you cut a triangle from cardboard, where would you put your finger to balance it?",
+    "answer": "At the point where the medians cross, the centroid, which lies one third of the way up each median from its side."
+  },
+  "13-6-constructions": {
+    "text": "To describe a circle with any centre and distance.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book I, Postulate 3 (T. L. Heath translation, 1908)",
+    "attributed": false,
+    "ask": "With only a straightedge and a compass, which two moves does every construction use?",
+    "answer": "Drawing a straight line through two points and drawing a circle around a point; every construction is a chain of these."
   }
 }
