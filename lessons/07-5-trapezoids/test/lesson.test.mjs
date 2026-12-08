@@ -84,18 +84,17 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 39;
-const IDS = ['quote', 'puzzle', 'remove-top', 'hook-guess', 'bases', 'legs', 'okay-guess', 'okay-legs', 'isosceles', 'family-guess', 'base-angles', 'base-guess', 'base-drag',
+const N = 34;
+const IDS = ['quote', 'puzzle', 'remove-top', 'hook-guess', 'bases', 'legs', 'isosceles', 'family-guess', 'base-angles', 'base-guess', 'base-drag',
   'proof-need', 'proof-idea', 'proof-ce', 'proof-pgram', 'proof-iso', 'proof-corr', 'proof-top', 'proof-top-eq', 'angles-thm',
-  'diag-guess', 'diag-need', 'diag-proof', 'diag-thm', 'bisect-guess', 'nice', 'nice-e', 'nice-guess',
+  'diag-guess', 'diag-need', 'diag-proof', 'diag-thm', 'bisect-guess',
   'your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-angles', 'your-turn-why', 'resolve', 'resolve-why', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
-const tapPicks = (ids) => async (p) => { for (const id of ids) { await p.locator(`[data-pick="${id}"]`).click(); await p.waitForTimeout(150); } };
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop().replace(/∘/g, '°')]; })));
 const RED = ['#fc6255', 'rgb(252, 98, 85)'], GREEN = ['#83c167', 'rgb(131, 193, 103)'];
 const OPTS = { 'hook-guess': ['a', 'b', 'c'], 'base-guess': ['eq', 'gt', 'dep'], 'diag-guess': ['eq', 'gt', 'dep'], 'bisect-guess': ['yes', 'no', 'some'],
-  'nice-guess': ['ni-ce', 'ic-en', 'both', 'neither'], 'your-turn': ['x18', 'x25', 'x72'] };
+  'your-turn': ['x18', 'x25', 'x72'] };
 // tinted words in the caption and the direction, operators aside: at most three colored symbols in either
 const tinted = (page) => page.evaluate(() => ['#caption', '#direction'].map((s) => [...document.querySelectorAll(`${s} .tint`)].map((e) => e.textContent).filter((t) => !/^[=+−∥≅⊥,.:;]+$/.test(t))));
 const colorOf = (page, word) => page.evaluate((w) => { const e = [...document.querySelectorAll('#caption .tint')].find((x) => x.textContent === w); return e ? getComputedStyle(e).color : null; }, word);
@@ -183,8 +182,8 @@ test('the captions color the angle pairs and the diagonal AC as the figure does,
     await goTo(page, await idx(page, id)); await settle(page);
     assert.ok([await colorOf(page, 'AC'), await colorOf(page, 'CA')].includes(VIOLET), `${id} tints the diagonal AC`);
   }
-  // NICE's and BEST's arcs are white: ∡C and ∡B are not tinted there
-  for (const id of ['nice', 'your-turn']) {
+  // BEST's arcs are white: ∡B is not tinted there
+  for (const id of ['your-turn']) {
     await goTo(page, await idx(page, id)); await settle(page);
     assert.deepEqual((await tinted(page))[0], [], `${id} tints nothing`);
   }
@@ -213,26 +212,11 @@ test('every after-guess caption fits, one pick at a time, on a laptop and a phon
       await guessOn(vp, id, tapOpt(pk), o);
       await check(`${id}/${pk}`);
     }
-    for (const pk of [['KA', 'YO'], ['OK', 'AY'], ['KA', 'AY']]) { await guessOn(vp, 'okay-guess', tapPicks(pk), o); await check(`okay-guess/${pk}`); }
     for (const a of ['quad', 'para', 'rect']) { await guessOn(vp, 'family-guess', (p) => p.locator(`[data-region-anchor="${a}"]`).click(), o); await check(`family-guess/${a}`); }
     assert.equal(seen.size, total, 'every pick gets its own explanation');
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   }
-});
-
-test('OKAY: picking the bases explains them; the legs measure 3.8 and 3.3', async () => {
-  let o = await guessOn(LAPTOP, 'okay-guess', tapPicks(['OK', 'AY']));
-  assert.match(await capS(o.page), /^OKandYAaretheparallelpair,sothey’rethebases,eventilted/);
-  await o.ctx.close();
-  o = await guessOn(LAPTOP, 'okay-guess', tapPicks(['YO', 'KA']));
-  assert.match(await capS(o.page), /^Yes:KAandYO/);
-  assert.ok(await hudHas(o.page, GREEN), 'a green check marks the right pair');
-  await goTo(o.page, await idx(o.page, 'okay-legs')); await settle(o.page);
-  const r = await rows(o.page);
-  assert.deepEqual([r.KA, r.YO], ['3.8', '3.3']);
-  assert.deepEqual(o.errors, []);
-  await o.ctx.close();
 });
 
 test('the isosceles trapezoid: base angles 66° and 114°; dragging D keeps both pairs equal; Continue opens after 1.0 of travel', async () => {
@@ -295,24 +279,14 @@ test('the diagonals: AC = DB = 5.9, equal while the trapezoid changes shape; △
   await o.ctx.close();
 });
 
-test('NICE: 93 + 84 + 96 + ∡E = 360 becomes 273 + ∡E = 360, then ∡E = 87°; NI ∥ CE', async () => {
+test('one practice beat only: OKAY and NICE are gone, BEST is the your-turn', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'nice')); await settle(page);
-  let l = await labelsText(page);
-  assert.ok(l.includes('273°+∡E=360°'), l.join('|'));
-  for (const s of ['93°', '84°', '96°']) assert.ok(l.includes(s), `${s} on an arc`);
-  await goTo(page, await idx(page, 'nice-e')); await settle(page);
-  l = await labelsText(page);
-  assert.ok(l.includes('∡E=360°−273°=87°'), l.join('|'));
-  assert.ok(l.includes('87°'));
-  await ctx.close();
-  const o = await guessOn(LAPTOP, 'nice-guess', tapOpt('both'));
-  assert.match(await capS(o.page), /^Onlyonepair/);
-  l = await labelsText(o.page);
-  assert.ok(l.includes('∡I+∡C=84°+96°=180°') && l.includes('∡C+∡E=96°+87°=183°'), l.join('|'));
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.equal(IDS.filter((id) => /^Your turn/.test((g[id] && g[id].learn) || '')).length, 1);
+  assert.doesNotMatch(JSON.stringify(g), /OKAY|NICE/);
+  assert.equal(IDS[IDS.indexOf('bisect-guess') + 1], 'your-turn');
   assert.deepEqual(errors, []);
-  assert.deepEqual(o.errors, []);
-  await o.ctx.close();
+  await ctx.close();
 });
 
 test('your turn: the tempting x = 25 gets its own explanation and a cross; x = 18 a check; then the algebra and the four angles', async () => {
@@ -352,18 +326,15 @@ test('the numbers behind the figures: x = 18 gives 70°, 124°, 56°, 110°; x =
       const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]];
       return Math.round(Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI); });
     return { x18: [f.B(18), f.E(18), f.S(18)], x25: [f.B(25), f.S(25)], x72: [f.B(72), f.E(72)], drawn: ang(['B', 'E', 'S', 'T'].map((k) => W.BEST[k])),
-      nice: ang(['N', 'I', 'C', 'E'].map((k) => W.NICE[k])), iso: Math.round(W.ISO_ANGLE * 10) / 10, diag: Math.round(W.ISO_DIAG * 100) / 100,
-      okay: [W.OKAY_LEGS.KA, W.OKAY_LEGS.YO].map((x) => Math.round(x * 10) / 10),
+      iso: Math.round(W.ISO_ANGLE * 10) / 10, diag: Math.round(W.ISO_DIAG * 100) / 100,
       pieces: Object.values(W.PIECES).map((p) => Math.round(window.FIG.area(p) * 1000) / 1000), whole: Math.round(window.FIG.area(Object.values(W.TRAP)) * 1000) / 1000 };
   });
   assert.deepEqual(v.x18, [70, 124, 56]);
   assert.deepEqual(v.x25, [105, 105]);
   assert.deepEqual(v.x72, [340, 340]);
   assert.deepEqual(v.drawn, [70, 124, 56, 110]);
-  assert.deepEqual(v.nice, [93, 84, 96, 87]);
   assert.equal(v.iso, 66.4);
   assert.equal(v.diag, 5.94);
-  assert.deepEqual(v.okay, [3.8, 3.3]);
   assert.ok(Math.abs(v.pieces.reduce((a, b) => a + b, 0) - v.whole) < 0.005, 'the four pieces fill the trapezoid');
   assert.ok(v.pieces.every((a) => a === v.pieces[0]), 'the four pieces have the same area');
   await ctx.close();
@@ -461,16 +432,14 @@ test('first-timer order: no confession, every new name defined where it appears,
     ['angles-thm', '*Isosceles Trapezoid Angles Theorem*'], ['diag-thm', '*Isosceles Trapezoid Diagonals Theorem*']]) assert.ok(g[id].learn.includes(word), `${id} defines ${word}`);
   const upTo = (id) => JSON.stringify(IDS.slice(1, IDS.indexOf(id)).map((x) => g[x].learn));
   assert.doesNotMatch(upTo('hook-guess'), /smaller trapezoid|half-size/i);
-  assert.doesNotMatch(upTo('okay-guess'), /KA and YO/);
   assert.doesNotMatch(upTo('base-guess'), /∡A = ∡B|base angles .* equal/);
   assert.doesNotMatch(upTo('diag-guess'), /AC = DB|DB = AC|diagonals .* equal/);
   assert.doesNotMatch(upTo('bisect-guess'), /never bisect/);
-  assert.doesNotMatch(upTo('nice-guess'), /NI ∥ CE/);
   assert.doesNotMatch(upTo('your-turn'), /x = 18/);
   // the proof opens with what we need and an idea posed as a question, before the construction
   assert.ok(IDS.indexOf('proof-need') < IDS.indexOf('proof-idea') && IDS.indexOf('proof-idea') < IDS.indexOf('proof-ce'));
   for (const id of ['proof-idea', 'diag-need']) assert.match(g[id].learn, /\?$/, `${id} ends with a question`);
-  for (const id of ['hook-guess', 'okay-guess', 'base-guess', 'diag-guess', 'bisect-guess', 'family-guess', 'nice-guess', 'your-turn']) assert.match(g[id].learn, /[Tt]ap /, `${id} says what to tap`);
+  for (const id of ['hook-guess', 'base-guess', 'diag-guess', 'bisect-guess', 'family-guess', 'your-turn']) assert.match(g[id].learn, /[Tt]ap /, `${id} says what to tap`);
   await ctx.close();
 });
 

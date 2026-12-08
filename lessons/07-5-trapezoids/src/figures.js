@@ -1,6 +1,6 @@
 // Line art and world constants for "Trapezoids": the puzzle (an equilateral triangle cut at its midpoints, the trapezoid
 // left when the top piece is gone, and the four pieces that answer it), the isosceles trapezoid ABCD, the trapezoids
-// OKAY, NICE and BEST, the small marked figures (HUD, for the hook's choices and the takeaway) and the teaser's mirror.
+// BEST, the small marked figures (HUD, for the hook's choices and the takeaway) and the teaser's mirror.
 // Line art is stroke-only and white, 2 px, drawn on with Create; the puzzle's four pieces are the only filled art.
 // World units, y up. Pure numbers live in FIG.W so the tests can read them.
 (function (root) {
@@ -42,13 +42,6 @@
     ISO_MORPH: [{ D: [-0.8, 2.4], C: [0.8, 2.4] }, { D: [-2.6, 0.9], C: [2.6, 0.9] }],
     // shapes the trapezoid passes through in the bisect question, the bases kept parallel: the first not isosceles
     BISECT_MORPH: [{ D: [-2.9, 1.6], C: [0.5, 1.6] }, { D: [-0.6, 2.2], C: [2.6, 2.2] }],
-    // trapezoid OKAY, tilted: OK ∥ YA (slope −0.172); legs KA 3.82 and YO 3.32
-    OKAY: { O: [-3, -1.2], K: [2.8, -2.2], A: [1.39, 1.35], Y: [-1.8, 1.9] },
-    OKAY_BOX: [-3.6, -2.8, 3.4, 2.5],
-    // quadrilateral NICE: ∡N = 93°, ∡I = 84°, ∡C = 96°, ∡E = 87°; NI ∥ CE
-    NICE: { N: [-3, -1.6], I: [3, -1.6], C: [2.664, 1.6], E: [-3.168, 1.6] },
-    NICE_ANG: { N: 93, I: 84, C: 96, E: 87 },
-    NICE_BOX: [-4.0, -2.2, 3.6, 2.2],
     // trapezoid BEST, bases BE and TS: at x = 18, ∡B = 70°, ∡E = 124°, ∡S = 56°, ∡T = 110°
     BEST: { B: [-2.6, -1.4], E: [1.8, -1.4], S: [3.689, 1.4], T: [-1.581, 1.4] },
     BEST_X: 18,
@@ -61,7 +54,6 @@
   W.ISO_DIAG = dist(W.ISO.A, W.ISO.C);
   // the angle at A between AB and AD, in degrees
   W.ISO_ANGLE = Math.atan2(W.ISO.D[1] - W.ISO.A[1], W.ISO.D[0] - W.ISO.A[0]) * 180 / Math.PI;
-  W.OKAY_LEGS = { KA: dist(W.OKAY.K, W.OKAY.A), YO: dist(W.OKAY.Y, W.OKAY.O) };
   // BEST's angles as functions of x
   W.BEST_EXPR = { B: (x) => 5 * (x - 4), E: (x) => 4 * (x + 13), S: (x) => 7 * (x - 10) };
 

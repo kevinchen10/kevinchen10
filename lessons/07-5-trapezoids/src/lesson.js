@@ -6,7 +6,7 @@
 // Colors, one per quantity: gold the marks on the bases (arrowheads), pink the marks on the legs (ticks, and the arrowheads
 // of the parallelogram in the proof); the sides themselves are drawn white, so their names stay white in the words. Teal the
 // base angles at the long base (∠A, ∠B, and ∠CEB in the proof), lavender those at the short base (∠D, ∠C); violet the
-// diagonal AC. DB, the points, NICE's and BEST's arcs and the family diagram are white. The puzzle's four pieces, on a stage
+// diagonal AC. DB, the points, BEST's arcs and the family diagram are white. The puzzle's four pieces, on a stage
 // with no bases, legs or angle pairs, take gold, pink, teal and lavender, one each. The learner's guess yellow, the truth
 // blue; green and red only mean right and wrong.
 (function (root) {
@@ -320,59 +320,6 @@
     S.legLab = [new Label('\\text{leg}', { at: out('A', 'D', 26), size: sz, color: K.pink, z: 20 }), new Label('\\text{leg}', { at: out('B', 'C', 26), size: sz, color: K.pink, z: 20 })];
     await ctx.play(AnimGroup([segFlash(pt('A'), pt('D'), K.pink, 1), segFlash(pt('B'), pt('C'), K.pink, 1)]));
     await ctx.play(LaggedStart(S.legLab.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.5 }));
-  });
-
-  // ================================================================== OKAY
-  const OKAY_SPEC = (ctx, ins) => spec(WD.OKAY_BOX, { ins, maxS: 70, topPx: 10, botPx: 10 });
-  const OK_SAY = {
-    right: 'Yes: KA and YO. OK and YA are parallel, so they are the bases, even tilted; the other two sides are the legs.',
-    bases: 'OK and YA are the parallel pair, so they’re the bases, even tilted. The legs are the other two sides: KA and YO.',
-    one: 'One of those is a leg. The legs are both sides that aren’t marked parallel: KA and YO.',
-  };
-  const okSay = (g) => {
-    const s = new Set(Array.isArray(g) ? g : []);
-    if (s.has('KA') && s.has('YO')) return OK_SAY.right;
-    if (s.has('OK') && s.has('AY')) return OK_SAY.bases;
-    return OK_SAY.one;
-  };
-  beat('okay-guess', {
-    learn: 'OKAY is a trapezoid with OK ∥ YA (the gold arrowheads). Which two sides are its legs? Tap two white sides, then the › arrow.',
-    teach: 'Tap OKAY’s two legs, then ›.',
-    ask: 'In trapezoid OKAY with OK ∥ YA, which sides are the bases and which are the legs?',
-    answer: 'The bases are the parallel sides, OK and YA; the legs are the other two, KA and YO.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx);
-    camNow(ctx, OKAY_SPEC(ctx, topIns(ctx, 1)));
-    const P = (S.okay = polyOf(ctx, WD.OKAY));
-    await ctx.play(P.show());
-    S.okPar = [P.par('OK', 1, { color: K.gold }), P.par('YA', 1, { color: K.gold })];
-    S.okRow = topLine(ctx, 0, `\\overline{${rm('OK')}} \\parallel \\overline{${rm('YA')}}`);
-    await ctx.play(AnimGroup([...S.okPar.map((m) => m.show()), Write(S.okRow, { runTime: 0.7 })]));
-    const w = (S.okPick = CH7.pick(ctx.scene, P.items({ sides: ['OK', 'KA', 'AY', 'YO'] }), { need: 2 }));
-    const g = await ctx.ask(w, { default: ['KA', 'YO'] });
-    say(ctx, okSay(g), 'KA and YO are the legs.');
-    await ctx.play(w.reveal(['KA', 'YO']));
-    const pt = (v) => P.pt(v);
-    await ctx.play(AnimGroup([segFlash(pt('K'), pt('A'), K.pink, 1), segFlash(pt('Y'), pt('O'), K.pink, 1)]));
-  });
-
-  beat('okay-legs', {
-    learn: 'The readout measures OKAY’s legs: KA is 3.8, YO only 3.3. So a trapezoid’s legs don’t have to be equal.',
-    teach: 'OKAY’s legs: 3.8 and 3.3.',
-    ask: 'Are OKAY’s legs equal?',
-    answer: 'No: KA is about 3.8 and YO about 3.3. Nothing in the definition of a trapezoid makes its legs equal.',
-  }, async (ctx) => {
-    ctx.say();
-    const P = S.okay;
-    await ctx.play(group([S.okPick.hide(), fadeAnim(S.okRow, 0.4)]));
-    S.okPick = null; S.okRow = null;
-    const row = (a, b) => ({ id: a + b, label: rm(a + b), value: () => P.length(a, b), dp: 1 });
-    const R = (S.read = CH7.readout(ctx.scene, [row('K', 'A'), row('Y', 'O')]));
-    await ctx.play(AnimGroup([R.show(), cam(ctx, OKAY_SPEC(ctx, R.inset()), { runTime: 0.7 })]));
-    const pt = (v) => P.pt(v);
-    await ctx.play(AnimGroup([segFlash(pt('K'), pt('A'), K.pink, 1), R.flash('KA')]));
-    await ctx.play(AnimGroup([segFlash(pt('Y'), pt('O'), K.pink, 1), R.flash('YO')]));
   });
 
   beat('isosceles', {
@@ -828,79 +775,6 @@
     await ctx.play(S.card.flash());
   });
 
-  // ================================================================== NICE
-  const NICE_SPEC = (ctx, ins) => spec(WD.NICE_BOX, { topPx: 30, botPx: 30, ins, maxS: 70 });
-  const niceArc = (ctx, P, v, label, color = K.text) => P.mark(v, { color, rpx: ctx.narrow ? 18 : 22, width: 2, label, labelColor: color, size: ctx.narrow ? 14 : 16, labelGap: 8 });
-  beat('nice', {
-    learn: 'In NICE, ∡N = 93°, ∡I = 84° and ∡C = 96°. What is ∡E? The four angles add up to 360°: the Quadrilateral Angle Sum Theorem.',
-    teach: 'The four angles add to 360°.',
-    ask: 'In quadrilateral NICE, ∡N = 93°, ∡I = 84° and ∡C = 96°. How can we find ∡E?',
-    answer: 'The angles of a quadrilateral add up to 360° (Quadrilateral Angle Sum Theorem): 93° + 84° + 96° + ∡E = 360°, so 273° + ∡E = 360°.',
-  }, async (ctx) => {
-    // NICE's arcs are white: the angle names go back to white in the words
-    ctx.tint(untint(TINT_AB, TINT_DC, TINT_E, TINT_DIAG));
-    ctx.say();
-    await wipe(ctx);
-    camNow(ctx, NICE_SPEC(ctx, topIns(ctx, 1)));
-    const P = (S.nice = polyOf(ctx, WD.NICE));
-    await ctx.play(P.show());
-    S.niceArc = { N: niceArc(ctx, P, 'N', deg('93')), I: niceArc(ctx, P, 'I', deg('84')), C: niceArc(ctx, P, 'C', deg('96')), E: niceArc(ctx, P, 'E', '?', K.muted) };
-    await ctx.play(LaggedStart(['N', 'I', 'C', 'E'].map((v) => S.niceArc[v].show()), { lagRatio: 0.4 }));
-    S.rows = [topLine(ctx, 0, `${deg('93')} + ${deg('84')} + ${deg('96')} + ${mAr('E')} = ${deg('360')}`)];
-    await ctx.play(Write(S.rows[0], { runTime: 1 }));
-    // the three known angles combine into one number
-    const to = topLine(ctx, 0, `${deg('273')} + ${mAr('E')} = ${deg('360')}`);
-    await ctx.play(TransformMatchingTex(S.rows[0], to, { key: [[`${deg('93')} + ${deg('84')} + ${deg('96')}`, null]], runTime: 1.3 }));
-    S.rows[0] = to;
-  });
-
-  beat('nice-e', {
-    learn: 'Subtract 273° from both sides, which keeps them equal: ∡E = 360° − 273° = 87°.',
-    teach: '∡E = 87°.',
-    ask: 'What is ∡E?',
-    answer: '87°: subtracting 273° from both sides of 273° + ∡E = 360° gives ∡E = 360° − 273° = 87°.',
-  }, async (ctx) => {
-    ctx.say();
-    const P = S.nice;
-    // 273° crosses to the other side and becomes a subtraction
-    const to = topLine(ctx, 0, `${mAr('E')} = ${deg('360')} - ${deg('273')} = ${deg('87')}`);
-    await ctx.play(TransformMatchingTex(S.rows[0], to, { runTime: 1.4 }));
-    S.rows[0] = to;
-    const old = S.niceArc.E;
-    S.niceArc.E = niceArc(ctx, P, 'E', deg('87'));
-    await ctx.play(AnimGroup([old.hide(), S.niceArc.E.show()]));
-  });
-
-  const NG_SAY = {
-    'ni-ce': 'Yes. Along IC, ∡I + ∡C = 180°, so NI ∥ CE; along CE, ∡C + ∡E = 183°, so IC and EN aren’t parallel. NICE is a trapezoid.',
-    both: 'Only one pair. ∡I + ∡C = 180°, so NI ∥ CE; but ∡C + ∡E = 183°, so IC and EN aren’t parallel. NICE is a trapezoid.',
-    'ic-en': 'Along CE, ∡C + ∡E = 183°, not 180°, so IC and EN aren’t parallel. Along IC, ∡I + ∡C = 180°, so NI ∥ CE.',
-    neither: 'Along IC, ∡I + ∡C = 84° + 96° = 180°, so NI ∥ CE, by the Same-Side Interior Angles Test. NICE is a trapezoid.',
-  };
-  beat('nice-guess', {
-    learn: 'Which sides of NICE are parallel? Look for two angles along one side that add up to 180°. Tap one of the four choices below.',
-    teach: 'Tap one of the four choices below.',
-    ask: 'Which sides of NICE are parallel, and why? What kind of quadrilateral is it?',
-    answer: 'NI ∥ CE: along side IC, ∡I + ∡C = 84° + 96° = 180°, so by the Same-Side Interior Angles Test NI ∥ CE. Along CE, ∡C + ∡E = 183°, so IC and EN are not parallel. NICE is a trapezoid (not an isosceles one: its base angles 93° and 84° differ).',
-  }, async (ctx) => {
-    ctx.say();
-    const P = S.nice, pt = (v) => P.pt(v);
-    const w = (S.opts = options(ctx, [{ id: 'ni-ce', text: '\\overline{\\mathrm{NI}} \\parallel \\overline{\\mathrm{CE}}', tex: true }, { id: 'ic-en', text: '\\overline{\\mathrm{IC}} \\parallel \\overline{\\mathrm{EN}}', tex: true },
-      { id: 'both', text: 'Both pairs' }, { id: 'neither', text: 'Neither pair' }], { layout: ctx.narrow ? undefined : 'row' }));
-    await ctx.play(group([fadeAnim(S.rows, 0.4), cam(ctx, NICE_SPEC(ctx, merge(topIns(ctx, 2), { bottom: w.inset().bottom })), { runTime: 0.7 })]));
-    S.rows = null;
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'ni-ce' });
-    say(ctx, NG_SAY[g] || NG_SAY['ni-ce'], 'NI ∥ CE: NICE is a trapezoid.');
-    await ctx.play(w.reveal('ni-ce'));
-    S.rows = [topLine(ctx, 0, `${mAr('I')} + ${mAr('C')} = ${deg('84')} + ${deg('96')} = ${deg('180')}`)];
-    await ctx.play(AnimGroup([Write(S.rows[0], { runTime: 0.8 }), segFlash(pt('I'), pt('C'), K.text, 1), S.niceArc.I.flash(), S.niceArc.C.flash()]));
-    S.rows.push(topLine(ctx, 1, `${mAr('C')} + ${mAr('E')} = ${deg('96')} + ${deg('87')} = ${deg('183')}`, { color: K.muted }));
-    await ctx.play(AnimGroup([Write(S.rows[1], { runTime: 0.8 }), segFlash(pt('C'), pt('E'), K.muted, 1)]));
-    S.nicePar = [P.par('NI', 1, { color: K.gold }), P.par('EC', 1, { color: K.gold })];
-    await ctx.play(AnimGroup(S.nicePar.map((m) => m.show())));
-  });
-
   // ================================================================== your turn: trapezoid BEST
   const BEST_SPEC = (ctx, ins) => spec(WD.BEST_BOX, { topPx: 34, botPx: 34, ins, maxS: 70 });
   const EXPR = { B: '5(x - 4)', E: '4(x + 13)', S: '7(x - 10)' };
@@ -935,6 +809,8 @@
     ask: 'In trapezoid BEST the bases are BE and TS; ∡B = 5(x − 4)°, ∡E = 4(x + 13)°, ∡S = 7(x − 10)°. What is x?',
     answer: 'x = 18. ∠E and ∠S lie along the leg ES between the parallel bases, so 4(x + 13) + 7(x − 10) = 180; 4x + 52 + 7x − 70 = 180, 11x − 18 = 180, 11x = 198, x = 18.',
   }, async (ctx) => {
+    // BEST's arcs are white: the angle names go back to white in the words
+    ctx.tint(untint(TINT_AB, TINT_DC, TINT_E, TINT_DIAG));
     ctx.say();
     await wipe(ctx);
     const w = (S.opts = options(ctx, [{ id: 'x18', text: '18' }, { id: 'x25', text: '25' }, { id: 'x72', text: '72' }], { layout: 'row', markWrong: true }));
