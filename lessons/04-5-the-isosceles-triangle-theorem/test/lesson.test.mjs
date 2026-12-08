@@ -16,7 +16,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 40;
+const BEATS = 38;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -53,20 +53,6 @@ async function drag(page, from, to) {
   await page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 4 }); await page.mouse.move(b[0], b[1], { steps: 4 });
   await page.mouse.up();
 }
-// drag the dealt cards of the sorter, one at a time, onto their boxes
-async function sortCards(page, plan) {
-  for (const [card, bin] of plan) {
-    await page.waitForSelector(`[data-card="${card}"]`, { timeout: 15000 });
-    await page.waitForTimeout(300);
-    // tap the bin's empty lower-left corner: the tags already placed stack from the top and would take the tap
-    const b = page.locator(`[data-bin="${bin}"]`).first(), r = await b.boundingBox();
-    await b.click({ position: { x: 8, y: r.height - 8 } });
-    await page.waitForTimeout(500);
-  }
-}
-const SORT_RIGHT = [['iso', 'must'], ['lmpm', 'must'], ['ang', 'must'], ['lu', 'may'], ['pu', 'may'], ['cong', 'may']];
-const SORT_U = [['iso', 'must'], ['lmpm', 'must'], ['ang', 'must'], ['lu', 'must'], ['pu', 'may'], ['cong', 'may']];
-const SORT_P = [['iso', 'may'], ['lmpm', 'must'], ['ang', 'must'], ['lu', 'may'], ['pu', 'may'], ['cong', 'may']];
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -125,10 +111,8 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
       const id = await page.evaluate(() => document.body.dataset.beatId);
       assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} before: ${await text(page, '#caption')}`);
       if (m !== 'asking') continue;
-      // every answer gets its own caption: each option, each pair of sides, each kind of sorting
-      let tries;
-      if (id === 'plm-sort') tries = [SORT_RIGHT, SORT_U, SORT_P].map((pl) => (p) => sortCards(p, pl));
-      else tries = (await page.$$eval('[data-opt]', (els) => els.map((e) => e.dataset.opt))).map((o) => (p) => p.locator(`[data-opt="${o}"]`).first().click());
+      // every answer gets its own caption
+      const tries = (await page.$$eval('[data-opt]', (els) => els.map((e) => e.dataset.opt))).map((o) => (p) => p.locator(`[data-opt="${o}"]`).first().click());
       assert.ok(tries.length >= 2, `${id} has answers to try`);
       for (let k = 0; k < tries.length; k++) {
         if (k > 0) { await goTo(page, i); await settle(page); await page.waitForTimeout(150); }
@@ -169,14 +153,6 @@ test('every guess: each pick gets its own caption; the right ones begin with Yes
     }
     assert.equal(seen.size, 1 + wrongs.length, `${beatId}: every pick has its own caption`);
   }
-  // △PLM: a card about U in "must", or a card about △PLM in "may", each has its own reason
-  for (const [plan, re] of [[SORT_RIGHT, /^All six right/], [SORT_U, /^LU = UM and the other facts about U look true/], [SORT_P, /^△PLM is equilateral, so it's isosceles/]]) {
-    await goTo(page, await idx(page, 'plm-sort')); await settle(page);
-    assert.equal(await nextLocked(page), true);
-    await sortCards(page, plan);
-    await finishGuess(page);
-    assert.match(await text(page, '#caption'), re);
-  }
   await ctx.close();
 });
 
@@ -199,7 +175,7 @@ test('the lesson\'s own numbers: FED, the five-row proofs, the converse\'s readi
   await goTo(page, await idx(page, 'name')); await settle(page); await page.waitForTimeout(300);
   assert.match((await shown(page)).replace(/\s+/g, ' '), /Isosceles Triangle Theorem If two sides of a triangle are equal, the angles opposite them are equal\./);
   await goTo(page, await idx(page, 'converse-name')); await settle(page); await page.waitForTimeout(300);
-  assert.match((await shown(page)).replace(/\s+/g, ' '), /Isosceles Triangle Converse If two angles of a triangle are equal, the sides opposite them are equal\./);
+  assert.match((await shown(page)).replace(/\s+/g, ' '), /Isosceles Triangle Converse \(the converse of the Isosceles Triangle Theorem\) If two angles of a triangle are equal, the sides opposite them are equal\./);
   t = await flat(page);
   assert.equal((t.match(/63°/g) || []).length, 2, 'converse-name ends with both base angles 63°');
   assert.equal((t.match(/4\.5/g) || []).length, 2, 'converse-name ends with ED and EF both 4.5');
@@ -213,7 +189,10 @@ test('the lesson\'s own numbers: FED, the five-row proofs, the converse\'s readi
   for (const s of ['∡1=96.5°', '∡2=83.5°']) assert.ok(t.includes(s), `your-turn-why ends on ${s}`);
   await goTo(page, await idx(page, 'fix')); await settle(page); await page.waitForTimeout(300);
   t = await flat(page);
-  for (const s of ['∡PER=∡AER', '△PER≅△AER(S.A.S.)', '∡1=∡2(correspondingangles)', '∡1=90.0°', '∡2=90.0°']) assert.ok(t.includes(s), `fix shows ${s}`);
+  for (const s of ['∡PER=∡AER', '∡1=90.0°', '∡2=90.0°']) assert.ok(t.includes(s), `fix shows ${s}`);
+  await goTo(page, await idx(page, 'fix-sas')); await settle(page); await page.waitForTimeout(300);
+  t = await flat(page);
+  for (const s of ['∡PER=∡AER', '△PER≅△AER(S.A.S.)', '∡1=∡2(correspondingangles)']) assert.ok(t.includes(s), `fix-sas shows ${s}`);
   await ctx.close();
 });
 
@@ -253,23 +232,27 @@ test('first-timer order, one confession that takes back the second triangle, the
   before('opposite-recall', 'claim'); before('claim', 'any-iso'); before('any-iso', 'given-prove'); before('given-prove', 'need-two');
   before('need-two', 'idea'); before('idea', 'two-names'); before('two-names', 'pairs'); before('pairs', 'pairs-equal'); before('pairs-equal', 'pairs-guess');
   before('pairs-guess', 'proof'); before('proof-end', 'confess'); before('confess', 'name'); before('corollary-word', 'equi-guess'); before('equi-why', 'corollary1');
-  before('converse', 'converse-why'); before('converse-why', 'converse-pairs'); before('converse-pairs', 'converse-asa'); before('converse-asa', 'converse-name'); before('converse-name', 'corollary2'); before('corollary2', 'plm-fig');
-  before('plm-fig', 'plm-sort'); before('plm-sort', 'plm-why'); before('pea-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'fix');
-  before('fix', 'resolve'); before('resolve', 'takeaway');
+  before('converse', 'converse-why'); before('converse-why', 'converse-pairs'); before('converse-pairs', 'converse-asa'); before('converse-asa', 'converse-name'); before('converse-name', 'corollary2'); before('corollary2', 'pea-fig');
+  before('pea-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'fix');
+  before('fix', 'fix-sas'); before('fix-sas', 'resolve'); before('resolve', 'takeaway');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.equal((all.match(/I have to confess/g) || []).length, 1);
-  assert.match(g.confess.learn, /^I have to confess: I drew a second triangle, but there's only one/);
+  assert.match(g.confess.learn, /^I have to confess: there was only one triangle\. △FED is △DEF read backward; the proof matched it with itself/);
   assert.match(g.name.learn, /Isosceles Triangle Theorem\*\. If two sides of a triangle are equal, the angles opposite them are equal\./);
   assert.match(g['corollary-word'].learn, /called a \*corollary\*/);
   assert.match(g['converse-name'].learn, /Isosceles Triangle Converse/);
+  // A.S.A. and S.A.S. each name what lies between: the side between the angles, and the shared side
+  assert.match(g['converse-asa'].learn, /DF lies between the teal angles at D and F: A\.S\.A\./);
+  assert.match(g['fix-sas'].learn, /shared side ER: S\.A\.S\./);
+  assert.doesNotMatch(JSON.stringify(g.teaser), /hundreds/);
   // the idea is asked before the construction is shown: the question beat names no mirror, the next one answers it
   assert.match(g.idea.learn, /\?$/);
   assert.doesNotMatch(g.idea.learn, /mirror|looking glass|FED/i);
   assert.match(g['two-names'].learn, /looking glass/);
   // exactly one "your turn"
   assert.equal(ids.filter((x) => /your-turn$/.test(x)).length, 1);
-  for (const gone of ['lah-fig', 'lah-guess', 'scalene-guess']) assert.ok(!ids.includes(gone), `${gone} is gone`);
+  for (const gone of ['lah-fig', 'lah-guess', 'scalene-guess', 'plm-fig', 'plm-sort', 'plm-why']) assert.ok(!ids.includes(gone), `${gone} is gone`);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   assert.doesNotMatch(all, /\b(colour|grey|centre|metre|labelled)\b/i);
   const i = ids.indexOf('takeaway');
@@ -349,12 +332,14 @@ test('color-linked captions: a part is named in its color, never more than three
     await goTo(page, i); await settle(page);
     const id = await page.evaluate(() => document.body.dataset.beatId);
     const ts = await tinted();
-    assert.ok(new Set(ts.map((x) => x.text)).size <= 3, `${id}: ${ts.map((x) => x.text).join(', ')}`);
+    // a one-color formula such as ∡D=∡F names two symbols: count each side of = or ≅ on its own
+    const syms = new Set(ts.flatMap((x) => x.text.split(/[=≅]/).map((y) => y.trim()).filter(Boolean)));
+    assert.ok(syms.size <= 3, `${id}: ${[...syms].join(', ')}`);
     for (const x of ts) assert.ok(!/131, 193, 103|252, 98, 85/.test(x.color), `${id}: ${x.text} is green or red`);
   }
   const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); return tinted(); };
   const has = (ts, text, rgb) => ts.some((x) => x.text === text && x.color === rgb);
-  const GOLD = 'rgb(240, 172, 95)', TEAL = 'rgb(92, 208, 179)', PINK = 'rgb(238, 143, 198)', LAV = 'rgb(192, 140, 232)';
+  const GOLD = 'rgb(240, 172, 95)', TEAL = 'rgb(92, 208, 179)', PINK = 'rgb(238, 143, 198)', LAV = 'rgb(192, 140, 232)', VIOLET = 'rgb(140, 147, 245)';
   let ts = await at('iso-mirror');
   assert.equal(ts.length, 0, 'nothing is named in color before the corners have letters');
   ts = await at('opposite-recall');
@@ -366,10 +351,12 @@ test('color-linked captions: a part is named in its color, never more than three
   ts = await at('pairs');
   assert.ok(has(ts, '∠E', LAV) && has(ts, 'ED', GOLD), 'pairs: ∠E lavender, ED gold');
   ts = await at('converse-pairs');
-  assert.ok(ts.some((x) => x.color === PINK) && ts.some((x) => x.color === TEAL), 'converse-pairs: DF = FD pink, the angles teal');
+  assert.ok(has(ts, 'DF', PINK) && has(ts, '∠D', TEAL) && has(ts, '∠F', TEAL), 'converse-pairs: DF pink, the angles teal');
   ts = await at('pea-fig');
   assert.ok(has(ts, 'PE', GOLD) && has(ts, 'EA', GOLD), 'pea-fig: PE and EA gold');
   ts = await at('fix');
   assert.ok(ts.some((x) => x.color === PINK), 'fix: ∡PER = ∡AER pink');
+  ts = await at('fix-sas');
+  assert.ok(has(ts, 'ER', VIOLET) && has(ts, 'PE', GOLD) && has(ts, 'AE', GOLD), 'fix-sas: PE and AE gold, ER violet');
   await ctx.close();
 });

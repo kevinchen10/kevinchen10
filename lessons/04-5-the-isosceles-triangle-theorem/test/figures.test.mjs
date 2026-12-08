@@ -60,15 +60,6 @@ test('the converse: base angles turned together to any size meet at a point E wi
   near(E0[0], F.PROOF.E[0]); near(E0[1], F.PROOF.E[1]);
 });
 
-test('△PLM: the facts about the triangle hold wherever U is; the facts about U only at the middle', () => {
-  for (const ux of [F.U_RANGE[0], -0.5, 0, 0.7, F.U_RANGE[1]]) {
-    const f = F.plmFacts(ux);
-    near(f.LM, f.PM, 1e-6); near(f.PL, f.LM, 1e-6); near(f.LPM, f.M, 1e-6);
-    near(f.LU + f.UM, 3);
-    if (ux === 0) { near(f.LU, f.UM); near(f.PUL, f.PUM); } else { assert.ok(Math.abs(f.LU - f.UM) > 0.5); assert.ok(Math.abs(f.PUL - f.PUM) > 10); }
-  }
-});
-
 test('△PEA: PE = EA, ∡P = ∡A, ∡1 ≈ 96.5° and ∡2 ≈ 83.5°; equal only when R is at the middle', () => {
   const { P, E, A, R } = F.PEA;
   near(F.dist(P, E), F.dist(E, A));

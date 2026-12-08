@@ -1,6 +1,6 @@
 // The numbers of "The Isosceles Triangle Theorem": the looking glass and the triangles held up to it, the proof figure
 // △DEF with its reversed copy △FED (and E dragged up and down, or the base angles turned together), equilateral △GHI,
-// equilateral △PLM with U on LM, △PEA with R on PA (the friend's claim), and the kite of triangle cells of the teaser.
+// △PEA with R on PA (the friend's claim), and the kite of triangle cells of the teaser.
 // Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.FIG).
 (function (root) {
   const RAD = Math.PI / 180;
@@ -51,15 +51,6 @@
 
   // ---------------------------------------------------------------- equilateral △GHI (side 4, as in the first lesson on triangles)
   F.GHI = { G: [-2, -1.5], H: [2, -1.5], I: [0, clean(-1.5 + 2 * Math.sqrt(3))] };
-
-  // ---------------------------------------------------------------- equilateral △PLM, U on LM (where the drawing puts it, and how far it slides)
-  F.PLM = { P: [0, clean(1.5 * Math.sqrt(3))], L: [-1.5, 0], M: [1.5, 0], U: [0, 0] };
-  F.U_RANGE = [-1.2, 1.2];
-  // the facts that hold wherever U sits, and those that hold only for some places of U
-  F.plmFacts = (ux) => {
-    const { P, L, M } = F.PLM, U = [ux, 0];
-    return { LU: dist(L, U), UM: dist(U, M), PUL: angleAt(U, P, L), PUM: angleAt(U, P, M), PL: dist(P, L), LM: dist(L, M), PM: dist(P, M), LPM: angleAt(P, L, M), M: angleAt(M, P, L) };
-  };
 
   // ---------------------------------------------------------------- your turn: △PEA with PE = EA, R on PA; ∠1 = ∠PRE, ∠2 = ∠ARE
   F.PEA = { P: [-3, -1.5], E: [0, 2], A: [3, -1.5], R: [-0.4, -1.5] };
