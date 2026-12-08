@@ -219,16 +219,24 @@
   F.direct = F.directOf(F.TRI);
   F.TRI.narrow.direct = F.directOf(F.TRI.narrow);
   F.TRI.direct = F.direct;
-  // two mirrors are enough: △DEF only turned, not turned over (70° clockwise about O); the fewer beat sweeps the turn
-  // through `sweep` (it stays only turned, so two mirrors every time)
-  function fewLayout(T, O, o) {
-    const deg = -70;
-    const def = CH8.turn([T.A, T.B, T.C], O, deg);
-    return Object.assign({ O, deg, D: def[0], E: def[1], F: def[2], sweep: [-60, -85] }, o);
+  // ---------------------------------------------------------------- two mirrors are enough: ABCD and EFGH
+  // EFGH is ABCD only turned (90° about O), not turned over. The recipe: ℓ₁, the perpendicular bisector of AE,
+  // carries ABCD to EB′C′D′; ℓ₂, the perpendicular bisector of B′F, carries EB′C′D′ onto EFGH, so two mirrors do it.
+  // Both mirrors pass through O (O is as far from A as from E, and as far from B′ as from F), so they cross at the
+  // center of the turn. Wide: ABCD at the lower left, EFGH at the right (turned counterclockwise), O above, and ℓ₁ the
+  // upright line x = −1; narrow (a phone): ABCD at the bottom, EFGH above it (turned clockwise), O between them.
+  function quadLayout(abcd, O, deg, box) {
+    const efgh = CH8.turn(abcd, O, deg).map((p) => p.map(r3));
+    const l1 = CH8.perpBisector(abcd[0], efgh[0]);
+    const first = CH8.reflect(abcd, l1);
+    const l2 = CH8.perpBisector(first[1], efgh[1]);
+    const second = CH8.reflect(first, l2);
+    const [A, B, C, D] = abcd, [E, F_, G, H] = efgh;
+    return { A, B, C, D, E, F: F_, G, H, O, deg, box, l1, l2, first, second };
   }
-  F.FEW = fewLayout(F.TRI, [-1, -5], { box: [-7, -5.8, 6.2, 3] });
-  F.FEW.narrow = fewLayout(F.TRI.narrow, [-3.3, 0.6], { box: [-3.7, -5.9, 3.6, 5.3] });
-  F.fewAt = (deg, W = F.FEW, T = F.TRI) => CH8.turn([T.A, T.B, T.C], W.O, deg);
+  const QD = [[-5.6, 1.6], [-2.6, 2.2], [-2.2, -0.2], [-5.2, -1.0]];
+  F.QUAD = quadLayout(QD, [-1, 6.2], 90, [-6.4, -1.8, 7, 8.2]);
+  F.QUAD.narrow = quadLayout(QD.map((p) => F.add(p, [4, 2.6]).map(r3)), [1, 6.4], -90, [-4.6, 0.8, 3.3, 12.2]);
 
   // ---------------------------------------------------------------- the angles, reflected twice
   // ∠A at V opens 50° (sides at headings 5° and 55°); ℓ₁ is the vertical line x = −1.6; ℓ₂ runs through (−1.6, 2.8) at

@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 31;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -253,7 +253,7 @@ test('first-timer order: shown before asked, need and idea before the recipe, wo
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['horses', 'riders', 'which-move', 'half-turn', 'confess', 'definition', 'why-definition', 'agrees', 'kinds', 'name-moves', 'a-to-d', 'composites',
-    'triangles', 'need', 'idea', 'first', 'second', 'd-stays', 'on-mirror', 'third', 'composite', 'fewer', 'move-def', 'angles', 'your-turn', 'your-turn-why',
+    'triangles', 'need', 'idea', 'first', 'second', 'd-stays', 'on-mirror', 'third', 'composite', 'move-def', 'fewer', 'fewer-2', 'center', 'angles', 'your-turn', 'your-turn-why',
     'your-turn-why-2', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));

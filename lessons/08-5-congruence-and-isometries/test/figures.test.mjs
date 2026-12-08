@@ -83,20 +83,25 @@ test('triangles: matching sides, △DEF turned over, and the three-mirror recipe
   for (const p of [N.A, N.B, N.C, N.D, N.E, N.F, ...rn.first, ...rn.second]) assert.ok(inBox(p, N.box), `${p} in the phone frame`);
 });
 
-test('two mirrors suffice when △DEF is only turned; they cross at the center, at every turn of the sweep', () => {
-  for (const [T, W] of [[FIG.TRI, FIG.FEW], [FIG.TRI.narrow, FIG.FEW.narrow]]) {
-    const rec = FIG.recipe([T.A, T.B, T.C], [W.D, W.E, W.F]);
-    assert.equal(rec.used, 2);
-    assert.equal(rec.l3, null);
-    assert.deepEqual(rp(CH8.meet(rec.l1, rec.l2)), rp(W.O));
-    for (let a = W.sweep[1]; a <= W.sweep[0]; a += 1) {
-      const def = FIG.fewAt(a, W, T), rc = FIG.recipe([T.A, T.B, T.C], def);
-      assert.equal(rc.used, 2, `turned ${a}°: two mirrors`);
-      for (const p of [...def, ...rc.first, W.O]) assert.ok(inBox(p, W.box), `${p} in the frame at ${a}°`);
-    }
+test('two mirrors suffice for ABCD and EFGH (only turned): ℓ₁ and ℓ₂ carry ABCD onto EFGH and cross at the center O', () => {
+  const near = (p, q, t = 1e-9) => Math.hypot(p[0] - q[0], p[1] - q[1]) < t;
+  for (const Q of [FIG.QUAD, FIG.QUAD.narrow]) {
+    const abcd = [Q.A, Q.B, Q.C, Q.D], efgh = [Q.E, Q.F, Q.G, Q.H];
+    // EFGH is ABCD turned 90° about O: every side and the distance from O are kept
+    efgh.forEach((p, i) => assert.ok(Math.abs(FIG.dist(p, Q.O) - FIG.dist(abcd[i], Q.O)) < 1e-9));
+    for (let i = 0; i < 4; i++) assert.ok(Math.abs(FIG.dist(abcd[i], abcd[(i + 1) % 4]) - FIG.dist(efgh[i], efgh[(i + 1) % 4])) < 1e-9);
+    assert.equal(Math.abs(Q.deg), 90);
+    // ℓ₁ sends A to E; ℓ₂ sends B′ to F, and with it C′ to G and D′ to H: two mirrors, no third
+    assert.ok(near(Q.first[0], Q.E));
+    Q.second.forEach((p, i) => assert.ok(near(p, efgh[i], 1e-9), `${p} lands on ${efgh[i]}`));
+    // both mirrors pass through O, so they cross at the center of the turn
+    assert.ok(CH8.dist(Q.O, Q.l1) < 1e-9 && CH8.dist(Q.O, Q.l2) < 1e-9);
+    assert.ok(near(CH8.meet(Q.l1, Q.l2), Q.O, 1e-9));
+    for (const p of [...abcd, ...efgh, ...Q.first, Q.O]) assert.ok(inBox(p, Q.box), `${p} in the frame`);
   }
-  assert.deepEqual(rp(FIG.FEW.O), [-1, -5]);
-  assert.deepEqual(rp(FIG.FEW.D), [3.817, 1.648]);
+  assert.deepEqual(FIG.QUAD.l1.map((p) => rp(p)[0]), [-1, -1]); // ℓ₁ is the upright line x = −1 on a laptop
+  assert.deepEqual([FIG.QUAD.E, FIG.QUAD.F, FIG.QUAD.G, FIG.QUAD.H], [[3.6, 1.6], [3, 4.6], [5.4, 5], [6.2, 2]]);
+  assert.deepEqual(FIG.QUAD.first.slice(1).map((p) => rp(p)), [[0.6, 2.2], [0.2, -0.2], [3.2, -1]]);
 });
 
 test('the drag: over the whole range the recipe needs three mirrors and every point stays in the frame', () => {

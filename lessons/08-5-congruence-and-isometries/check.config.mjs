@@ -11,14 +11,15 @@ const sort = (bins) => async (h) => {
 
 // the core of each picture (world units), by beat: the part shown on every screen size
 const CARD_A = [[-4.5, -4.2], [4.5, 4.2]], PENT = [[-10.8, -1], [-1.6, 1.1]], KINDS = [[-2.2, -1], [1.2, 1]];
-// the triangles sit side by side on a laptop and stacked on a phone: the core is the middle part that both layouts fill
-const TRI = [[-2.2, -3.6], [1.4, 1.6]], FEW = [[-1.3, -4.4], [1.3, -0.3]], ANG = [[-4.5, -1.2], [3.2, 3.6]], YT = [[-5.5, -0.8], [5, 0.8]];
+// the triangles (and the quadrilaterals) sit side by side on a laptop and stacked on a phone: the core is the middle part
+// that both layouts fill
+const TRI = [[-2.2, -3.6], [1.4, 1.6]], QUAD = [[-3.6, 1.6], [2.4, 6]], ANG = [[-4.5, -1.2], [3.2, 3.6]], YT = [[-5.5, -0.8], [5, 0.8]];
 const FACE = [[-2.6, -3], [2.6, 3.2]];
 const FIGURE = {
   horses: CARD_A, riders: CARD_A, 'which-move': CARD_A, 'half-turn': CARD_A, confess: CARD_A, definition: CARD_A, 'why-definition': CARD_A,
   kinds: KINDS, 'name-moves': PENT, 'a-to-d': PENT, composites: PENT,
   triangles: TRI, need: TRI, idea: TRI, first: TRI, second: TRI, 'd-stays': TRI, 'on-mirror': TRI, third: TRI, composite: TRI,
-  fewer: FEW, 'move-def': TRI, angles: ANG, 'your-turn': YT, 'your-turn-why': YT, 'your-turn-why-2': YT, resolve: CARD_A, teaser: FACE,
+  'move-def': TRI, fewer: QUAD, 'fewer-2': QUAD, center: QUAD, angles: ANG, 'your-turn': YT, 'your-turn-why': YT, 'your-turn-why-2': YT, resolve: CARD_A, teaser: FACE,
 };
 
 // the explore: D slid (to (2.6, −3.2) on a laptop, 0.6 left and 0.4 up on a phone), then F turned 25° about the new D

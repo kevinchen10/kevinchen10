@@ -9,7 +9,7 @@
 (function (root) {
   const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, ShowPassingFlash } = E;
   const FIG = root.FIG, K = FIG.K;
-  const { PUZ, SMALL, KINDS, PENT, TRI, FEW, ANG, YT, FACE } = FIG;
+  const { PUZ, SMALL, KINDS, PENT, TRI, QUAD, ANG, YT, FACE } = FIG;
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -732,50 +732,6 @@
     S.i1 = null; S.i2 = null; S.i3 = null; S.n1 = null; S.n2 = null;
   });
 
-  // ================================================================== fewer: two mirrors are sometimes enough
-  beat('fewer', {
-    learn: 'Two flips leave a figure facing its first way, so a △DEF that is only turned needs just two mirrors. Crossing mirrors make a rotation.',
-    teach: 'Sometimes two mirrors suffice.',
-    ask: 'When are two mirrors enough, and what do two reflections make?',
-    answer: 'When △DEF is a turned (or slid) copy, not a turned-over one: two flips leave a figure facing its first way, so after two mirrors the third corner already lands on F. Two reflections through crossing mirrors make a rotation about their crossing point; through parallel mirrors, a translation.',
-  }, async (ctx) => {
-    ctx.say();
-    const t = S.t, T = S.T, Wf = ctx.narrow ? FEW.narrow : FEW;
-    await ctx.play(fadeAll([...S.run.mobs, ...S.l1.mobs, ...S.l2.mobs, ...S.l3.mobs, ...t.def.mobs, ...t.tD.flatMap((k) => k.mobs)], 0.5));
-    S.run = null; S.l1 = null; S.l2 = null; S.l3 = null;
-    await ctx.play(frame(ctx, Wf.box, tagIns(ctx, 1), 0.7));
-    // △DEF only turned about the white point: S.few.deg is the turn, swept below (it stays only turned)
-    S.few = { deg: Wf.deg };
-    const few = () => FIG.fewAt(S.few.deg, Wf, T);
-    const rf = () => FIG.recipe([T.A, T.B, T.C], few());
-    const def2 = (S.def2 = CH8.figure(ctx.scene, triSpec('def-2', [0, 1, 2].map((i) => () => few()[i]), ['D', 'E', 'F'], [null, null, 90]), { size: nm(ctx), z: 6 }));
-    S.tD2 = tickTri(ctx, def2);
-    await ctx.play(def2.show({ runTime: 0.8 }));
-    await ctx.play(AnimGroup(S.tD2.map((k) => k.show())));
-    const clip = mirrorClip(ctx, Wf.box);
-    const m1 = () => rf().l1, m2 = () => rf().l2;
-    S.f1 = CH8.mirror(ctx.scene, m1, { name: 'ℓ₁', clip, nameAt: 0.92, nameSide: -1, size: nm(ctx), z: 2 });
-    S.f2 = CH8.mirror(ctx.scene, m2, { name: 'ℓ₂', color: K.peri, clip, nameAt: ctx.narrow ? 0.85 : 0.3, size: nm(ctx), z: 2 });
-    const j1 = t.abc.image(CH8.reflector(m1), { color: K.gold, names: false, id: 'few-1', z: 5 });
-    const j2 = j1.image(CH8.reflector(m2), { color: K.pink, names: false, id: 'few-2', z: 5 });
-    S.fewImgs = [j1, j2];
-    await ctx.play(S.f1.show());
-    await ctx.play(j1.arrive({ runTime: 1.4 }));
-    await ctx.play(S.f2.show());
-    await ctx.play(j2.arrive({ runTime: 1.4 }));
-    await ctx.play(AnimGroup([j2.flash(), def2.flash()]));
-    S.fo = point(ctx, Wf.O, '', 0, { r: 5 });
-    await ctx.play(S.fo.show(0.4));
-    await ctx.play(Indicate(S.fo.mobs, { scale: 2.2, runTime: 0.9 }));
-    // turn △DEF to other angles (habit d): the mirrors follow, the pink copy stays on it, and two mirrors always do
-    S.fewTag = tag(ctx, `mirrors used: ${rf().used}`, K.white, 0);
-    S.fewTag.addUpdater((m) => m.setContent(`mirrors used: ${rf().used}`));
-    await ctx.play(Write(S.fewTag, { runTime: 0.4 }));
-    await ctx.play(tween(S.few, { deg: Wf.sweep[0] }, 1.4));
-    await ctx.play(tween(S.few, { deg: Wf.sweep[1] }, 2.2));
-    await ctx.play(tween(S.few, { deg: Wf.deg }, 1.4));
-  });
-
   // ================================================================== move-def: drag △DEF (habit d)
   const MD_DONE = 'Wherever △DEF goes, three reflections carry △ABC exactly onto it. The mirror recipe always works.';
   beat('move-def', {
@@ -788,11 +744,11 @@
     ctx.say();
     const t = S.t;
     const T = S.T;
-    const old = [...S.def2.mobs, ...S.tD2.flatMap((k) => k.mobs), ...S.f1.mobs, ...S.f2.mobs, ...S.fewImgs.flatMap((f) => f.mobs), ...S.fo.mobs, S.fewTag];
-    S.def2 = null; S.tD2 = null; S.f1 = null; S.f2 = null; S.fewImgs = null; S.fo = null; S.fewTag = null;
+    // the composite's pink run and its three mirrors give way to live ones; △ABC and △DEF stay
+    const old = [...S.run.mobs, ...S.l1.mobs, ...S.l2.mobs, ...S.l3.mobs];
+    S.run = null; S.l1 = null; S.l2 = null; S.l3 = null;
     await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, T.dragBox, tagIns(ctx, 2), 0.8)]));
     S.def = { D: T.D.slice(), turn: 0 };
-    await ctx.play(AnimGroup([FadeIn(t.def.mobs, { runTime: 0.5 }), ...t.tD.map((k) => k.show())]));
     // the live chain: gold, pink, then the last image on △DEF; the three mirrors
     const i1 = t.abc.image(CH8.reflector(L1), { color: K.gold, names: false, id: 'live-1', z: 5 });
     const i2 = i1.image(CH8.reflector(L2), { color: K.pink, names: false, id: 'live-2', z: 5 });
@@ -835,6 +791,96 @@
     await ctx.explore({ done: () => count() === 2 });
     for (const w of S.drags) w.lock();
     await leave(ctx);
+  });
+
+  // ================================================================== fewer: two mirrors are sometimes enough (ABCD and EFGH)
+  // EFGH is ABCD only turned; the recipe's first two mirrors already carry ABCD onto it, and they cross at the center
+  const quadOf = (ctx) => (ctx.narrow ? QUAD.narrow : QUAD);
+  const QK = ['A', 'B', 'C', 'D'];
+  const quadSpec = (id, pts, names) => ({ id, paths: [{ pts: QK, closed: true }],
+    points: Object.fromEntries(QK.map((k, i) => [k, { p: pts[i], name: names[i] }])) });
+  const quadMid = (ps) => [ps.reduce((a, p) => a + p[0], 0) / ps.length, ps.reduce((a, p) => a + p[1], 0) / ps.length];
+  const GOLD_Q = [['EB′C′D′', K.gold, 'text']];
+  beat('fewer', {
+    learn: 'A new pair: EFGH is ABCD only turned, not turned over. As before, reflect ABCD through ℓ₁, the perpendicular bisector of AE.',
+    teach: 'Reflect through ℓ₁: EB′C′D′.',
+    ask: 'Where does ABCD land when it is reflected through ℓ₁, the perpendicular bisector of AE?',
+    answer: 'A lands on E (that is how ℓ₁ was chosen), and B, C and D land at new points B′, C′ and D′: the gold EB′C′D′.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, GOLD_Q);
+    ctx.say();
+    const Q = (S.Q = quadOf(ctx));
+    frameNow(ctx, Q.box, tagIns(ctx, 1));
+    const abcd = CH8.figure(ctx.scene, quadSpec('abcd', [Q.A, Q.B, Q.C, Q.D], QK), { size: nm(ctx), z: 6 });
+    const efgh = CH8.figure(ctx.scene, quadSpec('efgh', [Q.E, Q.F, Q.G, Q.H], ['E', 'F', 'G', 'H']), { size: nm(ctx), z: 6 });
+    S.qd = { abcd, efgh };
+    await ctx.play(abcd.show({ runTime: 0.8 }));
+    await ctx.play(efgh.show({ runTime: 0.8 }));
+    const ae = dashed(Q.A, Q.E);
+    await ctx.play(Create(ae, { runTime: 0.6 }));
+    const clip = mirrorClip(ctx, Q.box);
+    S.qd.l1 = CH8.mirror(ctx.scene, Q.l1, { name: 'ℓ₁', color: K.lav, clip, nameAt: 0.9, nameSide: -1, size: nm(ctx), z: 2 });
+    await ctx.play(S.qd.l1.show());
+    await ctx.play(fadeAll([ae], 0.3));
+    const i1 = (S.qd.i1 = abcd.image(CH8.reflector(Q.l1), { color: K.gold, names: false, id: 'quad-1', z: 5 }));
+    const c1 = () => quadMid(QK.map((k) => i1.p(k)));
+    S.qd.n1 = ['B', 'C', 'D'].map((k) => liveName(ctx, () => i1.p(k), `${k}′`, c1));
+    await ctx.play(i1.arrive({ runTime: 1.6 }));
+    await ctx.play(AnimGroup(S.qd.n1.map((n) => Write(n, { runTime: 0.5 }))));
+  });
+
+  // ================================================================== fewer-2: the second mirror finishes the job
+  beat('fewer-2', {
+    learn: 'Then reflect through ℓ₂, the perpendicular bisector of B′F. The figure lands on all of EFGH: two flips leave it facing its first way.',
+    teach: 'Reflect through ℓ₂: onto EFGH.',
+    ask: 'After the reflection through ℓ₂, the perpendicular bisector of B′F, why is no third mirror needed?',
+    answer: 'The reflection through ℓ₂ carries EB′C′D′ exactly onto EFGH: C′ lands on G and D′ on H as well. Each flip turns a figure over, so two flips leave it facing its first way, as EFGH does.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const Q = S.Q, q = S.qd;
+    const bf = dashed(() => q.i1.p('B'), Q.F);
+    await ctx.play(Create(bf, { runTime: 0.6 }));
+    q.l2 = CH8.mirror(ctx.scene, Q.l2, { name: 'ℓ₂', color: K.peri, clip: mirrorClip(ctx, Q.box), nameAt: 0.9, nameSide: 1, size: nm(ctx), z: 2 });
+    await ctx.play(q.l2.show());
+    await ctx.play(fadeAll([bf], 0.3));
+    q.i1.set({ opacity: 0.35 });
+    for (const n of q.n1) n.set({ opacity: 0.35 });
+    q.i2 = q.i1.image(CH8.reflector(Q.l2), { color: K.pink, names: false, id: 'quad-2', z: 7 });
+    await ctx.play(q.i2.arrive({ runTime: 1.6 }));
+    await ctx.play(AnimGroup([q.i2.flash(), q.efgh.flash()]));
+    S.qTag = tag(ctx, 'mirrors used: 2', K.white, 0);
+    await ctx.play(Write(S.qTag, { runTime: 0.4 }));
+  });
+
+  // ================================================================== center: two crossing mirrors make a rotation
+  beat('center', {
+    learn: 'ℓ₁ and ℓ₂ cross at O. Two reflections through crossing mirrors make a rotation: EFGH is ABCD turned 90° about O, the center.',
+    teach: 'The mirrors cross at the center, O.',
+    ask: 'Where do ℓ₁ and ℓ₂ meet, and what single motion carries ABCD onto EFGH?',
+    answer: 'At O, the center of the rotation: the two reflections make a rotation about O, here through 90°, carrying ABCD onto EFGH. (Two reflections through parallel mirrors would make a translation instead.)',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const Q = S.Q, q = S.qd;
+    q.O = point(ctx, Q.O, 'O', 35, { r: 5 }); // up and right of O: clear of both mirrors and the arc
+    await ctx.play(q.O.show(0.4));
+    await ctx.play(AnimGroup([Indicate(q.O.mobs, { scale: 2, runTime: 0.9 }), q.l1.flash(), q.l2.flash()]));
+    q.oa = dashed(Q.O, Q.A); q.oe = dashed(Q.O, Q.E);
+    const rpx = ctx.narrow ? 30 : 38;
+    q.turn = AN.arc(ctx.scene, Q.O, Q.A, Q.E, { right: false, rpx, color: K.pink, width: 2.5, label: '', z: 9 });
+    // ℓ₁ bisects the angle AOE, so the measure sits beside the bisector, on E's side, not on ℓ₁ itself
+    const unit = (v) => { const L = Math.hypot(v[0], v[1]); return [v[0] / L, v[1] / L]; };
+    const ua = unit([Q.A[0] - Q.O[0], Q.A[1] - Q.O[1]]), ue = unit([Q.E[0] - Q.O[0], Q.E[1] - Q.O[1]]);
+    const u = unit([ua[0] + ue[0], ua[1] + ue[1]]);
+    let n = [-u[1], u[0]];
+    if (n[0] * ue[0] + n[1] * ue[1] < 0) n = [-n[0], -n[1]];
+    const R = (rpx + 14) * ctx.uiScale, side = 14 * ctx.uiScale;
+    q.deg = label(ctx, '90^{\\circ}', Q.O, K.pink, { size: ctx.narrow ? 14 : 16, dx: u[0] * R + n[0] * side, dy: -(u[1] * R + n[1] * side), z: 17 });
+    await ctx.play(AnimGroup([Create(q.oa, { runTime: 0.6 }), Create(q.oe, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([q.turn.show(), Write(q.deg, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([q.abcd.flash(), q.efgh.flash()]));
   });
 
   // ================================================================== angles: reflected twice
