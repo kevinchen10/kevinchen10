@@ -128,8 +128,8 @@
   // ---------------------------------------------------------------- the three ways (and the one that is not): a small triangle and its copy
   F.SMALL = { X: [0, 0], Y: [2.2, 0], Z: [0.6, 1.4] };
   F.WAYS = ['sas', 'asa', 'sss', 'aaa'];
-  // where each pair sits: one row of four on a wide stage, one column of four on a narrow one
-  F.waysAt = (narrow) => F.WAYS.map((id, k) => (narrow ? [0, clean(-k * 3.6)] : [clean(k * 6.6), 0]));
+  // where each pair sits: two rows of two on a wide stage, one column of four on a narrow one
+  F.waysAt = (narrow) => F.WAYS.map((id, k) => (narrow ? [0, clean(-k * 3.6)] : [clean((k % 2) * 6.6), clean(-Math.floor(k / 2) * 3.6)]));
   F.wayPair = (id, at) => {
     const a = F.shift(F.SMALL, at);
     const b = id === 'aaa' ? F.shift(F.scaleAll(F.SMALL, 1.5), [at[0] + 2.7, at[1]]) : F.shift(F.SMALL, [at[0] + 3, at[1]]);

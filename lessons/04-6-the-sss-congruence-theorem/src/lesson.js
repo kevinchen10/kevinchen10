@@ -342,7 +342,11 @@
     const ui = ctx.uiScale, n = ctx.narrow, cx = centerX(ctx);
     const mid = (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2;
     const dx = Math.min(stageW(ctx) / 4 + 6 * ui, 150 * ui), y1 = mid - (n ? 74 : 76) * ui, y2 = mid + (n ? 40 : 46) * ui;
-    return { cx, dx, y1, y2, ui, n };
+    // the box font: the two postulate boxes (12 px padding each side, 12 px apart) must fit across the stage
+    let size = n ? 15 : 18;
+    const bw = (z) => Math.max(...['S.A.S. Postulate', 'Earlier theorems'].map((x) => W.measure(x, { size: z * ui }).w));
+    while (size > 12 && 2 * (bw(size) + 24 * ui) + 12 * ui > stageW(ctx)) size--;
+    return { cx, dx, y1, y2, ui, n, size, bw: bw(size) };
   }
   beat('not-post', {
     learn: 'S.A.S. is a postulate: a rule we agreed to accept without proof. The claim can be proved from S.A.S. and earlier theorems, so it\'s a theorem.',
@@ -354,12 +358,12 @@
     S.straws = S.claim = S.one = S.crowd = null;
     ctx.say();
     const L = postLayout(ctx), ui = L.ui, small = L.n ? 13 : 15;
-    const bw = Math.max(...['S.A.S. Postulate', 'Earlier theorems'].map((x) => W.measure(x, { size: (L.n ? 15 : 18) * ui }).w));
+    const bw = L.bw;
     L.dx = Math.max(L.dx, bw / 2 + 18 * ui); // the two boxes (12 px padding each side) never touch
-    const b1 = box(ctx, 'S.A.S. Postulate', L.cx - L.dx, L.y1, { w: bw }), b2 = box(ctx, 'Earlier theorems', L.cx + L.dx, L.y1, { w: bw });
+    const b1 = box(ctx, 'S.A.S. Postulate', L.cx - L.dx, L.y1, { w: bw, size: L.size }), b2 = box(ctx, 'Earlier theorems', L.cx + L.dx, L.y1, { w: bw, size: L.size });
     const g1 = T('assumed', [L.cx - L.dx, L.y1 + 30 * ui], { size: small, color: K.muted }), g2 = T('proved before', [L.cx + L.dx, L.y1 + 30 * ui], { size: small, color: K.muted });
-    const cw = W.measure('S.S.S. Congruence Theorem', { size: (L.n ? 15 : 18) * ui }).w;
-    const b3 = box(ctx, 'the claim', L.cx, L.y2, { w: cw });
+    const cw = W.measure('S.S.S. Congruence Theorem', { size: L.size * ui }).w;
+    const b3 = box(ctx, 'the claim', L.cx, L.y2, { w: cw, size: L.size });
     const g3 = T('proved', L.n ? [L.cx, L.y2 + 30 * ui] : [L.cx + cw / 2 + 52 * ui, L.y2], { size: small, color: K.muted }); // under the box on a phone
     const top = L.y1 + 44 * ui, bot = L.y2 - 26 * ui;
     const arrows = [hudArrow(ctx, [L.cx - L.dx * 0.6, top], [L.cx - 16 * ui, bot]), hudArrow(ctx, [L.cx + L.dx * 0.6, top], [L.cx + 16 * ui, bot])];
@@ -379,7 +383,7 @@
   }, async (ctx) => {
     ctx.say();
     const L = postLayout(ctx), ui = L.ui, p = S.post;
-    const name = T('S.S.S. Congruence Theorem', [L.cx, L.y2], { size: L.n ? 15 : 18, color: K.truth });
+    const name = T('S.S.S. Congruence Theorem', [L.cx, L.y2], { size: L.size, color: K.truth });
     await ctx.play(AnimGroup([FadeOut(p.b3[1], { runTime: 0.4 }), Succession([E.Wait(0.3), Write(name, { runTime: 0.9 })])]));
     p.b3[1] = name;
     const line = new Label(`${tc(K.gold, '\\text{side}')},\\ ${tc(K.pink, '\\text{side}')},\\ ${tc(K.violet, '\\text{side}')}`, { space: 'hud', at: [L.cx, L.y2 + (L.n ? 60 : 40) * ui], size: L.n ? 16 : 19, color: K.text, z: 30 });
@@ -511,10 +515,11 @@
     { id: 'r5', s: '\\triangle APC \\cong \\triangle DEF', r: 'S.A.S. Postulate' },
   ];
   // the figure for the proof pages: on a phone only △ABC and △APC (the table takes the top of the stage)
-  const pageSpec = (ctx, ins) => PF(ctx, { ins, def: !ctx.narrow });
+  const pageSpec = (ctx, ins, all) => PF(ctx, { ins, def: !ctx.narrow && !all });
   // on a phone △DEF steps off the stage while a page or the angle sums fill the top, and comes back after
-  const defOff = (ctx) => {
-    if (!ctx.narrow || S.defOff) return E.Wait(0);
+  // (with `all`, on every stage: pages two and three, whose angle marks need the room)
+  const defOff = (ctx, all) => {
+    if ((!ctx.narrow && !all) || S.defOff) return E.Wait(0);
     S.defOff = live(S.def.mobs);
     return FadeOut(S.defOff, { runTime: 0.5 });
   };
@@ -633,11 +638,11 @@
     for (const m of live(S.shR)) ctx.scene.remove(m);
     S.shR = null;
     const t = (S.t = table(ctx, ROWS2(), 6));
-    await ctx.play(AnimGroup([defOff(ctx), cam(ctx, pageSpec(ctx, t.ins), { runTime: 0.8 })]));
-    const a = S.abc, p = S.apc, d = S.def;
+    await ctx.play(AnimGroup([defOff(ctx, true), cam(ctx, pageSpec(ctx, t.ins, true), { runTime: 0.8 })]));
+    const a = S.abc, p = S.apc;
     await showRows(ctx, t, ROWS2(), {
       r6: [Indicate(S.bp, { scale: 1.05 })], r7: [a.glow('AB'), p.glow('AP')], r8: [Indicate(S.a12.flatMap((x) => x.mobs), { scale: 1.3 })],
-      r9: [p.glow('PC'), d.glow('EF')], r10: [a.glow('BC'), p.glow('PC')], r11: [Indicate(S.a34.flatMap((x) => x.mobs), { scale: 1.3 })],
+      r9: [p.glow('PC')], r10: [a.glow('BC'), p.glow('PC')], r11: [Indicate(S.a34.flatMap((x) => x.mobs), { scale: 1.3 })],
     });
   });
 
@@ -661,7 +666,7 @@
     answer: 'Because ∡1 = ∡2 and ∡3 = ∡4: adding equals to equals gives equals (the addition property).',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.t.p.hide());
+    await ctx.play(AnimGroup([S.t.p.hide(), ctx.narrow ? E.Wait(0) : defOn()])); // on a phone △DEF stays off until the last guess
     S.t = null;
     S.eqs = null;
     await eqBlock(ctx, 1);
@@ -676,7 +681,7 @@
   }, async (ctx) => {
     ctx.say();
     await eqBlock(ctx, 2);
-    const r = ctx.narrow ? 46 : 56, o = { width: 3.5, rpx: r };
+    const r = ctx.narrow ? 58 : 68, o = { width: 3.5, rpx: r }; // outside the numbers 1 to 4
     S.whole = [arcMark(ctx, B, A_, C_, 1, K.text, o), arcMark(ctx, Pp, A_, C_, 1, K.text, o)];
     await ctx.play(S.whole[0].show());
     await ctx.play(Indicate([...S.whole[0].mobs, ...S.a12[0].mobs, ...S.a34[0].mobs], { scale: 1.12 }));
@@ -747,7 +752,7 @@
     const t = (S.t = table(ctx, ROWS3(ctx.narrow), 12));
     const back = S.angOff || [];
     S.angOff = null;
-    await ctx.play(AnimGroup([defOff(ctx), cam(ctx, pageSpec(ctx, t.ins), { runTime: 0.8 }), ...(back.length ? [FadeIn(back, { runTime: 0.6 })] : [])]));
+    await ctx.play(AnimGroup([defOff(ctx, true), cam(ctx, pageSpec(ctx, t.ins, true), { runTime: 0.8 }), ...(back.length ? [FadeIn(back, { runTime: 0.6 })] : [])]));
     const a = S.abc, p = S.apc, d = S.def;
     await showRows(ctx, t, ROWS3(ctx.narrow), {
       r12: [Indicate([...S.a12.flatMap((x) => x.mobs), ...S.a34.flatMap((x) => x.mobs)], { scale: 1.3 })],
@@ -983,7 +988,7 @@
     await ctx.play(AnimGroup([FadeIn(S.shY, { runTime: 0.6 }), S.hor.color('RH', K.violet), S.hrTicks.show()]));
     await ctx.play(LaggedStart(S.ytTop.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.6 }));
     const Hp = HD.H;
-    S.hArcs = [arcMark(ctx, Hp, HD.O, nudge(Hp, HD.R, HD.O, 4), 1, K.teal, { rpx: ctx.narrow ? 30 : 36 }), arcMark(ctx, Hp, HD.D, nudge(Hp, HD.R, HD.D, 4), 1, K.teal, { rpx: ctx.narrow ? 30 : 36 })];
+    S.hArcs = [arcMark(ctx, Hp, HD.O, nudge(Hp, HD.R, HD.O, 9), 1, K.teal, { rpx: ctx.narrow ? 30 : 36 }), arcMark(ctx, Hp, HD.D, nudge(Hp, HD.R, HD.D, 9), 1, K.teal, { rpx: ctx.narrow ? 30 : 36 })];
     await ctx.play(LaggedStart(S.hArcs.map((a) => a.show()), { lagRatio: 0.5 }));
   });
 
@@ -1027,7 +1032,14 @@
     const c = k.cells[1];
     const sidePts = (i) => [() => c.corners()[i], () => c.corners()[(i + 1) % 3]];
     const tks = [[0, 1, K.gold], [1, 2, K.pink], [2, 3, K.violet]].map(([i, n, col]) => CH4.ticks(ctx.scene, ...sidePts(i), n, { color: col, width: 2 * ui }));
-    await ctx.play(AnimGroup([E.Transform(c.tri, { fillOpacity: 0.3 }, { runTime: 0.6 }), ...tks.map((t) => t.show())]));
+    // the camera closes in on the lit cell while its three sides get their marks, then backs off for the gust
+    const xs = c.c.tri.map((p) => p[0]), ys = c.c.tri.map((p) => p[1]);
+    const CELL = { x0: Math.min(...xs) - 0.7, x1: Math.max(...xs) + 0.7, y0: Math.min(...ys) - 0.7, y1: Math.max(...ys) + 0.7, lp: 16, rp: 16, tp: 16, bp: 16 };
+    await ctx.play(AnimGroup([E.Transform(c.tri, { fillOpacity: 0.3 }, { runTime: 0.6 }), cam(ctx, CELL, { runTime: 1.2 })]));
+    await ctx.play(LaggedStart(tks.map((t) => t.show()), { lagRatio: 0.5 }));
+    await ctx.wait(0.6);
+    await ctx.play(AnimGroup([cam(ctx, KITE_SPEC(), { runTime: 1.2 }), FadeOut(live(tks.map((t) => t.mobs)), { runTime: 0.6 })]));
+    for (const m of live(tks.map((t) => t.mobs))) ctx.scene.remove(m);
     // a gust: gray streaks pass, the kite tilts and rights itself, and every cell keeps its shape
     const gusts = [[-4.5, 1.6], [-4.8, 0.2], [-4.4, -1.2]].map(([x, y]) => new PathMob([[x, y], [x + 2.2, y + 0.1]], { stroke: K.muted, width: 1.5 * ui }));
     const tilt = (to, rt) => { let r0 = 0; return tweenAnim(rt, (a) => { k.st.rot = r0 + (to - r0) * a; }, { begin: () => { r0 = k.st.rot; } }); };
@@ -1059,7 +1071,7 @@
 
   // ================================================================== teaser: a straightedge and a compass
   const TEASE = {
-    learn: 'Next: Euclid drew with two tools only, a straightedge (a ruler without marks) and a compass. What can they draw?',
+    learn: 'Next: Euclid drew with two tools only, a straightedge (a ruler without marks) and a compass (for circles). What can they draw?',
     teach: 'Next: Constructions',
     ask: 'What could you draw with only a straightedge and a compass?',
     answer: 'The next lesson shows it: lines through two points and circles about a point, and from them copies of segments, angles and whole triangles.',
