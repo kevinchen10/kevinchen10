@@ -12,7 +12,7 @@ const FIGURE = {
   kite: KITE, 'kite-triangle': KITE, 'height-guess': KITE, need: KITE, 'idea-guess': KITE, 'drag-length': KITE, 'why-same': KITE,
   roles: ROLE, 'sine-def': ROLE, 'sine-b': ROLE, 'sine-guess': GAM, 'cos-def': ROLE, 'cos-b': ROLE, 'sin-cos-link': ROLE,
   'exact-45': S45, 'exact-30': S30, 'exact-60': S30, 'drag-angle': TURN, table: TURN, backward: TURN, 'backward-guess': TURN,
-  'which-ratio': TOTEM, 'totem-solve': TOTEM, 'your-turn': CROW, 'your-turn-why': CROW, 'your-turn-solve': CROW,
+  'which-ratio': TOTEM, 'totem-solve': TOTEM, 'totem-value': TOTEM, 'your-turn': CROW, 'your-turn-why': CROW, 'your-turn-solve': CROW, 'your-turn-divide': CROW,
   resolve: KITE, 'resolve-cos': KITE, 'three-ratios': ROLE, teaser: ANTS,
 };
 

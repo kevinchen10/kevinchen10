@@ -129,11 +129,15 @@
     S.L = 1.4;
     frameNow(ctx, KITE.box);
     const k = (S.ks = kiteScene(ctx));
-    S.string = new PathMob([KITE.A, kB()], { stroke: K.muted, width: 1.5, z: 4 });
+    // the string is violet and the 35° arc teal from the start, as the caption names them
+    S.string = new PathMob([KITE.A, kB()], { stroke: K.peri, width: 1.5, z: 4 });
     S.string.addUpdater((m) => { m.pts = [KITE.A, kB()]; });
+    S.T = kiteTriangle(ctx, { BC: 'h = {?}', AB: '500\\text{ ft}' });
+    S.T.mark('A', { color: K.teal, label: '35^\\circ', radius: 40 });
     await ctx.play(AnimGroup([Create(k.ground, { runTime: 0.6 }), LaggedStart(k.flier.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 }), Create(k.reel, { runTime: 0.5 })]));
     await ctx.play(AnimGroup([FadeIn(k.kite, { runTime: 0.5 }), Create(S.string, { runTime: 0.5 })]));
     await ctx.play(E.tween(S, { L: KITE.L }, { runTime: 2.6 }));
+    await ctx.play(S.T.mark('A').show());
   });
 
   beat('kite-triangle', {
@@ -143,12 +147,10 @@
     answer: 'The string (500 ft, the hypotenuse), a line straight down from the kite and the ground between them; the angle at the ground is 35°. We want the height, the leg straight under the kite.',
   }, async (ctx) => {
     ctx.say();
-    S.T = kiteTriangle(ctx, { BC: 'h = {?}', AB: '500\\text{ ft}' });
-    S.T.mark('A', { color: K.teal, label: '35^\\circ', radius: 40 });
     await ctx.play(frame(ctx, kiteRegion(ctx), {}, 0.6));
     await ctx.play(AnimGroup([S.T.show(), fadeAll([S.string], 0.6)]));
     S.string = null;
-    await ctx.play(S.T.mark('A').show());
+    await ctx.play(S.T.mark('A').flash());
     await ctx.play(AnimGroup([flashSeg(kC, kB, K.gold), Indicate(S.T.side('BC').label, { scale: 1.4, runTime: 1 })]));
   });
 
@@ -194,7 +196,7 @@
   };
   beat('idea-guess', {
     learn: 'An idea: keep the angle at $35^\\circ$ but let out more string. Does the kite’s height ÷ the string’s length change?',
-    teach: 'Tap one of the three answers below.',
+    teach: 'Tap same, bigger or smaller below.',
     ask: 'If the angle stays 35° while more string goes out, does height ÷ string change?',
     answer: 'It stays the same: every right triangle with a 35° angle is similar to every other, so the ratio of any two sides is the same.',
   }, async (ctx) => {
@@ -274,7 +276,9 @@
     answer: 'Every right triangle with a 35° angle has two pairs of equal angles with every other (the right angles and the 35° angles), so they are similar by A.A., and similar triangles’ sides are in the same ratios.',
   }, async (ctx) => {
     ctx.say();
-    const lens = (ctx.store.seen && ctx.store.seen.length ? ctx.store.seen : [200, 350, 600]).filter((f) => f !== ft(KITE.L));
+    let lens = (ctx.store.seen && ctx.store.seen.length ? ctx.store.seen : [200, 350, 600]).filter((f) => f !== ft(KITE.L));
+    // on a phone the 35° label sits where a short triangle's upright side would cross it: those ghosts are left out
+    if (ctx.narrow) { lens = lens.filter((f) => f > 250); if (!lens.length) lens = [350, 600]; }
     await ctx.play(AnimGroup([endDrag(), E.tween(S, { L: KITE.L }, { runTime: 0.8 })]));
     S.ghosts = lens.map((f) => {
       const P = KITE.at(f / KITE.ft);
@@ -415,7 +419,7 @@
   });
 
   beat('cos-b', {
-    learn: 'From $\\angle B$, the leg $\\mathrm{BC}$ touches the angle, so it is adjacent. So $\\cos B$ is $\\mathrm{BC}$ ÷ $\\mathrm{AB}$.',
+    learn: 'From $\\angle B$, the leg $\\mathrm{BC}$ touches the angle, so it is the adjacent leg: $\\cos B$ is $\\mathrm{BC}$ ÷ $\\mathrm{AB}$.',
     teach: 'Watch the words move to angle B.',
     ask: 'What is cos B in the same triangle?',
     answer: 'cos B = BC/AB: from ∠B the adjacent leg is BC.',
@@ -434,7 +438,7 @@
 
   const LINK_OPTS = [{ id: 'equal', text: 'They’re equal' }, { id: 'bigger', text: 'sin A is bigger' }, { id: 'sum1', text: 'They add up to 1' }];
   const LINK_SAY = {
-    equal: 'Equal: both are $\\mathrm{BC}$ ÷ $\\mathrm{AB}$. The two acute angles are complementary, and a cosine is the sine of the complement: the “co” in cosine.',
+    equal: 'Equal: both are $\\mathrm{BC}$ ÷ $\\mathrm{AB}$. Angles A and B are complementary, so an angle’s cosine is its complement’s sine: the “co” in cosine.',
     bigger: 'Both are $\\mathrm{BC}$ ÷ $\\mathrm{AB}$, the same fraction, so $\\sin A = \\cos B$. The “co” in cosine stands for the complement.',
     sum1: 'Both are $\\mathrm{BC}$ ÷ $\\mathrm{AB}$, so they are equal, not two parts that add up to 1. Watch the two lines merge.',
   };
@@ -463,7 +467,7 @@
   const s30Region = (ctx, i) => FIG.union(FIG.S30.box, S.T.region(0.5, { insets: i }));
   const E45_OPTS = [{ id: 'r2', text: '\\dfrac{1}{\\sqrt{2}}', tex: true }, { id: 'half', text: '\\dfrac{1}{2}', tex: true }, { id: 'one', text: '1' }];
   const E45_SAY = {
-    r2: '$\\frac{1}{\\sqrt{2}}$, about 0.707: the opposite leg is 1 and the hypotenuse is $\\sqrt{2}$. $\\cos 45^\\circ$ is the same, since the legs are equal.',
+    r2: '$\\frac{1}{\\sqrt{2}}$: the opposite leg is 1 and the hypotenuse $\\sqrt{2}$, about 1.414, and 1 ÷ 1.414 is about 0.707. $\\cos 45^\\circ$ is the same: the legs are equal.',
     half: '$\\frac{1}{2}$ would need a hypotenuse of 2. Here the opposite leg is 1 and the hypotenuse $\\sqrt{2}$: $\\sin 45^\\circ = \\frac{1}{\\sqrt{2}}$, about 0.707.',
     one: '1 is $\\tan 45^\\circ$, leg over leg. The sine divides by the hypotenuse, $\\sqrt{2}$: $\\sin 45^\\circ = \\frac{1}{\\sqrt{2}}$, about 0.707.',
   };
@@ -490,7 +494,7 @@
     ctx.say(E45_SAY[g] || E45_SAY.r2, 'sin 45° = 1/√2 ≈ 0.707.');
     await ctx.play(w.reveal('r2'));
     await ctx.play(AnimGroup([flashSeg(P.C, P.B, K.gold), flashSeg(P.A, P.B, K.peri)]));
-    await ctx.play(q.add(`\\sin ${D45} = \\frac{${col(K.gold, '1')}}{${col(K.peri, '\\sqrt{2}')}} \\approx 0.707`, { id: 's45' }).anim);
+    await ctx.play(q.add(`\\sin ${D45} = \\frac{${col(K.gold, '1')}}{${col(K.peri, '\\sqrt{2}')}} \\approx \\frac{${col(K.gold, '1')}}{${col(K.peri, '1.414')}} \\approx 0.707`, { id: 's45' }).anim);
     await ctx.play(q.add(`\\cos ${D45} = \\frac{${col(K.lav, '1')}}{${col(K.peri, '\\sqrt{2}')}} \\approx 0.707`, { id: 'c45' }).anim);
   });
 
@@ -635,7 +639,7 @@
   const BACK_SAY = {
     a22: 'About 22°: in the cosine column, 0.927 is in the row for 22°. A cosine near 1 belongs to a small angle.',
     a68: '0.927 is $\\sin 68^\\circ$, in the sine column. In the cosine column 0.927 is at 22°: a cosine near 1 means a small angle.',
-    a43: 'Near 43° it is the tangent that is about 0.93. In the cosine column, 0.927 is in the row for 22°.',
+    a43: '43° is too big: at $35^\\circ$ the cosine was already down to 0.819. 0.927 is closer to 1, so the angle is smaller: 22°.',
   };
   beat('backward-guess', {
     learn: 'Now you: if $\\cos A = 0.927$, about how big is $\\measuredangle A$? Think of how the cosine changed as the string turned.',
@@ -714,28 +718,48 @@
   });
 
   beat('totem-solve', {
-    learn: 'The height $h$ is opposite $39^\\circ$ and the 100 feet is adjacent: $\\tan 39^\\circ = \\frac{h}{100}$. Multiply both sides by 100: $h = 100 \\cdot 0.810$, about 81 feet.',
+    learn: 'The height $h$ is opposite $39^\\circ$ and the 100 feet is adjacent: $\\tan 39^\\circ = \\frac{h}{100}$. Multiply both sides by 100: $h = 100 \\tan 39^\\circ$.',
     teach: 'Watch 100 leave the fraction bar.',
-    ask: 'How tall is the totem pole?',
-    answer: 'tan 39° = h/100, so h = 100 · tan 39° ≈ 100 · 0.810 = 81: about 81 feet.',
+    ask: 'How do we get h by itself in tan 39° = h/100?',
+    answer: 'Multiply both sides by 100: h = 100 · tan 39°.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
-    const q = (S.eq = eqsBeside(ctx)), tb = (S.table = tableOf(ctx));
-    const i = ins(q.inset(), tb.inset());
-    await ctx.play(AnimGroup([tb.show(), frame(ctx, totemRegion(ctx, i), i, 0.6), relabel(S.T.side('BC'), 'h', K.gold)]));
+    const q = (S.eq = eqsBeside(ctx));
+    const i = q.inset();
+    await ctx.play(AnimGroup([frame(ctx, totemRegion(ctx, i), i, 0.6), relabel(S.T.side('BC'), 'h', K.gold)]));
     await ctx.play(q.add(`\\tan ${D39} = \\frac{${Gh}}{${col(K.lav, '100')}}`, { id: 't' }).anim);
     await ctx.play(q.replace('t', `${Gh} = ${col(K.lav, '100')} \\tan ${D39}`, { runTime: 1.4 }));
+  });
+
+  beat('totem-value', {
+    learn: 'The table gives $\\tan 39^\\circ$ as 0.810. So $h$ is about $100 \\cdot 0.810$, which is 81: the pole is about 81 feet tall.',
+    teach: 'Watch 0.810 fly in from the table.',
+    ask: 'How tall is the totem pole?',
+    answer: 'tan 39° ≈ 0.810 (from the table), so h ≈ 100 · 0.810 = 81: about 81 feet.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq, tb = (S.table = tableOf(ctx));
+    const i = ins(q.inset(), tb.inset());
+    await ctx.play(AnimGroup([tb.show(), frame(ctx, totemRegion(ctx, i), i, 0.6)]));
     await ctx.play(tb.scrollTo(39, { runTime: 1 }));
     await ctx.play(tb.highlight(39, { kind: 'tan' }));
-    await ctx.play(q.add(`\\approx ${col(K.lav, '100')} \\cdot 0.810 = 81`, { id: 't2' }).anim);
+    await ctx.play(q.replace('t', `${Gh} \\approx ${col(K.lav, '100')} \\cdot 0.810`, { extra: [tb.cell('tan', 39)], key: [[`\\tan ${D39}`, null]], runTime: 1.4 }));
+    await ctx.play(q.add('= 81', { id: 't2' }).anim);
     await ctx.play(relabel(S.T.side('BC'), '\\approx 81\\text{ ft}', K.gold));
     await ctx.play(frame(ctx, totemRegion(ctx, i), i, 0.4));
   });
 
   // ================================================================== your turn: the crow
-  const crowRegion = (ctx, i) => FIG.union(CROW.box, S.T.region(0.5, { insets: i }));
+  // on a phone the crow's frame is tighter, so the wide, low figure uses the stage's full width
+  const crowRegion = (ctx, i) => (ctx.narrow
+    ? FIG.union(CROW.tight, S.T.region(0.15, { insets: i }))
+    : FIG.union(CROW.box, S.T.region(0.5, { insets: i })));
+  // the values at 20° the crow problem needs: the table at the right on a laptop, one gray line on top on a phone
+  const AT20 = 'At 20°: sin 0.342, cos 0.940, tan 0.364';
+  const at20Ins = (ctx) => ({ top: Math.round(34 * ctx.uiScale) });
+  const crowIns = (ctx) => (S.table ? S.table.inset() : S.at20 ? at20Ins(ctx) : {});
   function crowScene() {
     const trunk = CROW.trunk.map((l) => new PathMob(l, gray));
     const branch = new PathMob(CROW.branch, gray), twig = new PathMob(CROW.twig, gray);
@@ -753,18 +777,18 @@
   }
   const YT_OPTS = [{ id: 'f9', text: 'about 9 ft' }, { id: 'f69', text: 'about 69 ft' }, { id: 'f73', text: 'about 73 ft' }];
   const YT_SAY = {
-    f73: 'Yes, about 73 feet. The 25 feet is opposite the angle and the flight is the hypotenuse: $\\sin 20^\\circ = \\frac{25}{x}$.',
+    f73: 'Yes, about 73 feet. The 25 feet is opposite the angle and the flight is the hypotenuse: $\\sin 20^\\circ$ = 25 ÷ flight.',
     f9: '9 feet multiplies 25 by $\\sin 20^\\circ$, which makes the flight shorter than the branch is high. The flight is the hypotenuse: about 73 feet.',
     f69: '69 feet is the ground the crow passes over, from the tangent. The flight is the hypotenuse: $25 \\div \\sin 20^\\circ$, about 73 feet.',
   };
   beat('your-turn', {
-    learn: 'Your turn. A crow on a branch 25 feet up swoops straight down to its food, at $20^\\circ$ to the ground. How long is its flight?',
+    learn: 'Your turn. A crow on a branch 25 feet up swoops in a straight line down to its food, at $20^\\circ$ to the ground. How long is its flight?',
     teach: 'Tap about 9 ft, 69 ft or 73 ft below.',
     ask: 'A crow on a branch 25 feet up swoops in a straight line to food on the ground, at 20° to the ground. How long is its flight?',
     answer: 'About 73 feet: the 25 feet is the leg opposite the 20° angle and the flight is the hypotenuse, so sin 20° = 25/x and x = 25 ÷ 0.342 ≈ 73.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
-    S.T = S.eq = S.table = S.scene = null;
+    S.T = S.eq = S.table = S.scene = S.at20 = null;
     ctx.say();
     S.T = CH11.right(ctx.scene, { A: CROW.A, B: CROW.B, C: CROW.C }, {
       names: false, size: nameSize(ctx),
@@ -772,7 +796,16 @@
     });
     S.T.mark('A', { color: K.teal, label: '20^\\circ', radius: ctx.narrow ? 44 : 60 });
     const w = (S.opts = options(ctx, YT_OPTS, { layout: ctx.narrow ? 'column' : 'row', markWrong: true }));
-    const i = { bottom: w.inset().bottom };
+    // the 20° row of the table, scrolled to but not framed: it gives the ratios, not the answer
+    let vals;
+    if (ctx.narrow) {
+      S.at20 = Text(AT20, { space: 'hud', at: [midX(ctx), ctx.insets.top + 16 * ctx.uiScale], size: 14, color: K.muted, z: 30 });
+      vals = FadeIn(S.at20, { runTime: 0.5 });
+    } else {
+      const tb = (S.table = tableOf(ctx));
+      vals = Succession([tb.scrollTo(20, { runTime: 0 }), tb.show()]);
+    }
+    const i = ins({ bottom: w.inset().bottom }, crowIns(ctx));
     frameNow(ctx, crowRegion(ctx, i), i);
     const sc = (S.scene = crowScene());
     S.cp = 0;
@@ -781,6 +814,7 @@
     await ctx.play(FadeIn(S.crow, { runTime: 0.4 }));
     await ctx.play(S.T.show());
     await ctx.play(AnimGroup([S.T.mark('A').show(), E.tween(S, { cp: 1 }, { runTime: 1.6 })]));
+    await ctx.play(vals);
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'f73' });
     ctx.say(YT_SAY[g] || YT_SAY.f73, 'The flight is about 73 ft.');
@@ -799,29 +833,53 @@
     ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
-    const x = 2.4, y1 = CROW.nine;
+    // on a phone the bar stands farther along the ground with its label under the ground line, clear of the flight, the
+    // right-angle mark and the 20° label
+    const x = ctx.narrow ? 4.5 : 2.4, y1 = CROW.nine;
     S.nine = [new PathMob([[x, 0], [x, y1]], { stroke: K.muted, width: 4, z: 6 }),
-      Text('9 ft', { at: [x, y1], size: ctx.narrow ? 13 : 15, color: K.muted, z: 6, dy: -12 * ctx.uiScale })];
-    await ctx.play(frame(ctx, crowRegion(ctx), {}, 0.5));
+      ctx.narrow
+        ? Text('9 ft', { at: [x, 0], size: 13, color: K.muted, z: 6, dy: 11 * ctx.uiScale })
+        : Text('9 ft', { at: [x, y1], size: 15, color: K.muted, z: 6, dy: -12 * ctx.uiScale })];
+    const i = crowIns(ctx);
+    await ctx.play(frame(ctx, crowRegion(ctx, i), i, 0.5));
     await ctx.play(AnimGroup([Create(S.nine[0], { runTime: 0.6 }), FadeIn(S.nine[1], { runTime: 0.6 })]));
     await ctx.play(AnimGroup([flashSeg(CROW.C, CROW.B, K.gold), Indicate(S.T.side('BC').label, { scale: 1.4, runTime: 1 })]));
     await ctx.play(flashSeg(CROW.B, CROW.A, K.peri));
   });
 
   beat('your-turn-solve', {
-    learn: 'The 25 feet is opposite $20^\\circ$ and the flight $x$ is the hypotenuse: $\\sin 20^\\circ = \\frac{25}{x}$. Dividing 25 by a sine, less than 1, makes it bigger.',
+    learn: 'Call the flight $x$: $\\sin 20^\\circ = \\frac{25}{x}$. Multiply both sides by $x$ and divide both by $\\sin 20^\\circ$: $x = 25 \\div \\sin 20^\\circ$.',
     teach: 'Watch x leave the fraction bar.',
-    ask: 'How long is the crow’s flight?',
-    answer: 'sin 20° = 25/x; multiplying both sides by x and dividing both by sin 20° gives x = 25/sin 20° ≈ 25 ÷ 0.342 ≈ 73 feet.',
+    ask: 'How do we get x by itself in sin 20° = 25/x?',
+    answer: 'Multiply both sides by x (x · sin 20° = 25), then divide both by sin 20°: x = 25/sin 20°.',
   }, async (ctx) => {
     ctx.say();
-    const q = (S.eq = eqsOf(ctx));
-    const i = q.inset();
+    const q = (S.eq = eqsBeside(ctx));
+    const i = ins(q.inset(), crowIns(ctx));
     await ctx.play(AnimGroup([fadeAll(S.nine, 0.4), frame(ctx, crowRegion(ctx, i), i, 0.6), relabel(S.T.side('AB'), 'x', K.peri)]));
     S.nine = null;
     await ctx.play(q.add(`\\sin ${D20} = \\frac{${col(K.gold, '25')}}{${Px}}`, { id: 'y' }).anim);
     await ctx.play(q.replace('y', `${Px} = \\frac{${col(K.gold, '25')}}{\\sin ${D20}}`, { runTime: 1.4 }));
-    await ctx.play(q.add(`\\approx \\frac{${col(K.gold, '25')}}{0.342} \\approx 73`, { id: 'y2' }).anim);
+  });
+
+  beat('your-turn-divide', {
+    learn: 'The table gives $\\sin 20^\\circ$ as 0.342. So $x$ is $25 \\div 0.342$, about 73: the crow flies about 73 feet.',
+    teach: 'Watch 0.342 fly in from the table.',
+    ask: 'How long is the crow’s flight?',
+    answer: 'sin 20° ≈ 0.342 (from the table), so x = 25 ÷ 0.342 ≈ 73: about 73 feet.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq, fresh = !S.table;
+    const tb = S.table || (S.table = tableOf(ctx));
+    const i = ins(q.inset(), tb.inset());
+    // on a phone the table takes the gray line's place
+    const anims = [frame(ctx, crowRegion(ctx, i), i, 0.6)];
+    if (fresh) anims.push(fadeAll([S.at20], 0.4), Succession([tb.scrollTo(20, { runTime: 0 }), tb.show()]));
+    await ctx.play(AnimGroup(anims));
+    S.at20 = null;
+    await ctx.play(tb.highlight(20, { kind: 'sin' }));
+    await ctx.play(q.replace('y', `${Px} \\approx \\frac{${col(K.gold, '25')}}{0.342}`, { extra: [tb.cell('sin', 20)], key: [[`\\sin ${D20}`, null]], runTime: 1.4 }));
+    await ctx.play(q.add('\\approx 73', { id: 'y2' }).anim);
     await ctx.play(relabel(S.T.side('AB'), '\\approx 73\\text{ ft}', K.peri));
   });
 
@@ -832,13 +890,13 @@
     k500: '500 feet is the string itself, the hypotenuse. The height is a leg, so it is shorter: 287 feet.',
   };
   beat('resolve', {
-    learn: 'Back to the kite. Its height $h$ is opposite $35^\\circ$ and the string is the hypotenuse: $\\sin 35^\\circ = \\frac{h}{500}\\text{,}$ so $h = 500 \\cdot 0.574$.',
+    learn: 'Back to the kite. Its height $h$ is opposite $35^\\circ$ and the string is the hypotenuse: $\\sin 35^\\circ = \\frac{h}{500}\\text{,}$ so $h = 500 \\sin 35^\\circ$, and $\\sin 35^\\circ$ is 0.574 (the kite’s ratio).',
     teach: 'Watch 500 leave the fraction bar.',
     ask: 'How high is the kite? How did your guess compare?',
     answer: 'sin 35° = h/500, so h = 500 · sin 35° ≈ 500 · 0.574 = 287 feet.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
-    S.T = S.eq = S.scene = S.crow = null;
+    S.T = S.eq = S.scene = S.crow = S.table = S.at20 = null;
     ctx.say();
     S.L = KITE.L;
     const q = (S.eq = eqsOf(ctx));

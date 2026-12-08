@@ -99,6 +99,7 @@
   CROW.trunk = [[[-0.25, 0], [-0.25, 6.2]], [[0.25, 0], [0.25, 5.4]]];
   CROW.branch = [[0.25, 5.4], [1.6, 5.9]];
   CROW.twig = [[-0.25, 5.0], [-1.3, 5.6]];
+  CROW.tight = [-1.4, -0.3, 14.2, 6.3];                // a tighter frame for a phone: the twig, the trunk's top, the landed crow
   CROW.nine = 9 / 5;                                   // a 9-ft bar beside the 25-ft leg, in world units
   F.CROW = CROW;
   // a small gray bird at p, facing left (dir -1) or right

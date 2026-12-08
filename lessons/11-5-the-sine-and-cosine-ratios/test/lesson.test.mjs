@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 32;
+const BEATS = 34;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -173,7 +173,7 @@ test('every other wrong pick has its own reason, and each fits three lines on a 
     ['exact-45', 'half', /would need a hypotenuse of 2\./],
     ['exact-45', 'one', /^1 is tan\s*45\s*∘\s*, leg over leg\./],
     ['backward-guess', 'a68', /^0\.927 is sin\s*68\s*∘\s*, in the sine column\./],
-    ['backward-guess', 'a43', /^Near 43° it is the tangent that is about 0\.93\./],
+    ['backward-guess', 'a43', /^43° is too big: at 35\s*∘\s*the cosine was already down to 0\.819\./],
     ['which-ratio', 'sin', /^The sine needs the hypotenuse, the line of sight, which we don’t know\./],
     ['which-ratio', 'cos', /^The cosine needs the hypotenuse, which we don’t know\./],
     ['your-turn', 'f69', /^69 feet is the ground the crow passes over, from the tangent\./]];
@@ -197,6 +197,8 @@ test('your turn: the tempting 9 ft gets its own explanation and a red cross; abo
   const i = await idx(page, 'your-turn');
   await goTo(page, i); await settle(page);
   assert.match(await screen(page), /25 ft/);
+  const row = (await labelsText(page)).join(' | ');
+  for (const v of ['0.342', '0.940', '0.364']) assert.ok(row.includes(v), `the table shows ${v} at 20°: ${row}`);
   await page.locator('[data-opt="f9"]').click();
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^9 feet multiplies 25 by sin\s*20\s*∘\s*, which makes the flight shorter than the branch is high\. The flight is the hypotenuse: about 73 feet\./);
@@ -208,9 +210,13 @@ test('your turn: the tempting 9 ft gets its own explanation and a red cross; abo
   assert.ok((await labelsText(page)).includes('9 ft'), 'the gray 9 ft bar is labeled');
   await goTo(page, i + 2); await settle(page); await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => document.body.dataset.beatId), 'your-turn-solve');
-  const t = await labelsText(page);
+  let t = await labelsText(page);
   assert.ok(t.some((s) => /^x\s*=\s*sin\s*20\s*∘\s*25/.test(s)), `x = 25/sin 20° on screen: ${t}`);
-  assert.ok(t.some((s) => /≈\s*0\.342\s*25\s*≈\s*73/.test(s)), `≈ 25/0.342 ≈ 73 on screen: ${t}`);
+  await goTo(page, i + 3); await settle(page); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.body.dataset.beatId), 'your-turn-divide');
+  t = await labelsText(page);
+  assert.ok(t.some((s) => /^x\s*≈\s*0\.342\s*25$/.test(s)), `x ≈ 25/0.342 on screen: ${t}`);
+  assert.ok(t.some((s) => /^≈\s*73$/.test(s)), `≈ 73 on screen: ${t}`);
   assert.ok(t.some((s) => /≈\s*73\s*ft/.test(s)), 'the flight is labeled about 73 ft');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -221,6 +227,12 @@ test('your turn: the tempting 9 ft gets its own explanation and a red cross; abo
   assert.match(await text(b.page, '#caption'), /^Yes, about 73 feet\. The 25 feet is opposite the angle and the flight is the hypotenuse/);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   await b.ctx.close();
+  // on a phone one gray line gives the same three values instead of the table
+  const c = await open(PHONE, '?mode=learn');
+  await goTo(c.page, i); await settle(c.page);
+  assert.ok((await labelsText(c.page)).includes('At 20°: sin 0.342, cos 0.940, tan 0.364'), 'the gray line of values at 20°');
+  assert.deepEqual(c.errors, []);
+  await c.ctx.close();
 });
 
 test('the held guess: the kite pick waits until the resolve: h = 500 sin 35°, about 287 feet; then the ground, about 410 feet', async () => {
@@ -265,7 +277,9 @@ test('the lesson’s numbers and moving equations: sin and cos of A and B, sin A
   t = await at('backward');
   assert.match(t, /sin\s*A\s*=\s*0\.755/); assert.match(t, /∡\s*A\s*≈\s*49\s*∘/);
   t = await at('totem-solve');
-  assert.match(t, /h\s*=\s*100\s*tan\s*39/); assert.match(t, /≈\s*100\s*⋅\s*0\.810\s*=\s*81/); assert.match(t, /≈\s*81\s*ft/);
+  assert.match(t, /h\s*=\s*100\s*tan\s*39/);
+  t = await at('totem-value');
+  assert.match(t, /h\s*≈\s*100\s*⋅\s*0\.810/); assert.match(t, /(^|\| )=\s*81( \||$)/); assert.match(t, /≈\s*81\s*ft/);
   // the table's own values, computed the way the table does
   const CH11 = createRequire(import.meta.url)('../../shared/src/ch11.js');
   assert.deepEqual([CH11.ratio('sin', 35), CH11.ratio('cos', 35), CH11.ratio('tan', 39), CH11.ratio('sin', 20), CH11.ratio('tan', 20)], [0.574, 0.819, 0.81, 0.342, 0.364]);
