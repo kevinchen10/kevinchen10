@@ -87,12 +87,15 @@
   };
 
   // ---------------------------------------------------------------- SSA: ∡A = 35°, AB = 5, BC = 3.4
-  F.SSA = { A: [0, 0], B: [5, 0], rayDeg: 35, rayLen: 7, bc: 3.4, start: 125, range: [60, 175], snap: 0.5,
+  // side BC starts at 70°, below the ray (C ≈ (6.16, 3.19); the ray is at y ≈ 4.31 there), so it closes nothing yet
+  F.SSA = { A: [0, 0], B: [5, 0], rayDeg: 35, rayLen: 7, bc: 3.4, start: 70, range: [60, 175], snap: 0.5,
     C1: [1.859, 1.302], C2: [4.851, 3.397], land: [157.5, 92.5] };
   F.ssaBox = [-1, -1, 6.5, 4.4];
 
   // ---------------------------------------------------------------- the right case: ∡A = 90°, AB = 5, BC = 5.8
-  F.RC = { A: [0, 0], B: [5, 0], up: 4, bc: 5.8, top: [0, 2.939], low: [0, -2.939] };
+  // BC starts at 118° from B (inside the frame) and swings to the landing at 149.55°; its lengths stay under 6.2 so both
+  // crossings stay on the drawn rays
+  F.RC = { A: [0, 0], B: [5, 0], up: 4, bc: 5.8, top: [0, 2.939], low: [0, -2.939], from: 118, long: 6.2, short: 5.4 };
   F.rcBox = [-1.5, -3.6, 6.5, 4.2];
 
   // ---------------------------------------------------------------- a right triangle: the legs and the hypotenuse
@@ -102,13 +105,14 @@
   // ---------------------------------------------------------------- the HL proof
   // right angles at C and F; AB = DE = 5 (hypotenuses), BC = EF = 4 (legs); G on ray DF past F with FG = AC = 3
   F.HL_WIDE = { A: [-2.5, -1], B: [-5.5, 3], C: [-5.5, -1], D: [5.5, -1], E: [2.5, 3], F: [2.5, -1], G: [-0.5, -1] };
-  F.HL_NARROW = { A: [1.5, 3], B: [-1.5, 7], C: [-1.5, 3], D: [3, -2.4], E: [0, 1.6], F: [0, -2.4], G: [-3, -2.4] };
+  F.HL_NARROW = { A: [1.5, 3.6], B: [-1.5, 7.6], C: [-1.5, 3.6], D: [3, -2.4], E: [0, 1.6], F: [0, -2.4], G: [-3, -2.4] };
   F.hl = (narrow) => (narrow ? F.HL_NARROW : F.HL_WIDE);
-  F.hlBox = (narrow) => (narrow ? [-3.7, -3.3, 3.7, 7.6] : [-6.5, -2, 6.5, 4]);
+  F.hlBox = (narrow) => (narrow ? [-3.7, -3.3, 3.7, 8.2] : [-6.5, -2, 6.5, 4]);
 
   // ---------------------------------------------------------------- △SAV and △ORY: right angles at A and R, AV = RY
   F.SAV_WIDE = { S: [-4.5, 2.2], A: [-4.5, -1], V: [-1.5, -1], O: [4.5, 2.2], R: [4.5, -1], Y: [1.5, -1] };
-  F.SAV_NARROW = { S: [-3.9, 2.2], A: [-3.9, -1], V: [-0.9, -1], O: [3.9, 2.2], R: [3.9, -1], Y: [0.9, -1] };
+  // on a phone the legs AV and RY are 2.6 long, so V and Y stay well apart
+  F.SAV_NARROW = { S: [-3.9, 2.2], A: [-3.9, -1], V: [-1.3, -1], O: [3.9, 2.2], R: [3.9, -1], Y: [1.3, -1] };
   F.sav = (narrow) => (narrow ? F.SAV_NARROW : F.SAV_WIDE);
   F.savBox = (narrow) => (narrow ? [-4.7, -1.9, 4.7, 3] : [-5.5, -2, 5.5, 3]);
 
