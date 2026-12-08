@@ -219,8 +219,9 @@ test('when: the hook asks which half of the ad says when the promise applies; a 
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'when', 'wrong');
   assert.match(await text(w.page, '#caption'), /^That half is what you get\. Blue marks the half that says when: only on a day they are out of cars\./);
+  // a red cross belongs to the your-turn step only
   const red = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.ok(red >= 1, 'a wrong pick gets a cross');
+  assert.equal(red, 0, 'no cross on a wrong pick here');
   await w.ctx.close();
 });
 
@@ -260,6 +261,10 @@ test('parts: the sentence names its hypothesis and conclusion, then shrinks to a
 
 test('mars: the conclusion is "it will come as news to you"; a wrong tap is corrected, a right tap checked', async () => {
   const r = await open(LAPTOP, '?mode=learn');
+  // the ad is a stand-in page like the first one: no picture, only the headline and gray lines
+  await goTo(r.page, await idx(r.page, 'mars'));
+  await settle(r.page);
+  assert.equal(await r.page.evaluate(() => window.scene.mobs.filter((m) => typeof m.d === 'string' && m.box).length), 0, 'no drawing beside the ad');
   await answer(r.page, 'mars', 'right');
   assert.match(await text(r.page, '#caption'), /^Yes: the conclusion is “it will come as news to you”/);
   const marks = await r.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
@@ -267,9 +272,9 @@ test('mars: the conclusion is "it will come as news to you"; a wrong tap is corr
   await r.ctx.close();
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'mars', 'wrong');
-  assert.match(await text(w.page, '#caption'), /^Not quite: blue marks the conclusion/);
-  const marks2 = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.ok(marks2 >= 1, 'a cross for a wrong tap');
+  assert.match(await text(w.page, '#caption'), /^Not quite\. Blue marks the conclusion, the part that follows/);
+  const marks2 = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
+  assert.equal(marks2, 0, 'no cross: red crosses belong to the your-turn step only');
   await w.ctx.close();
 });
 
@@ -355,7 +360,7 @@ test('ghost: "If a creature is a ghost, it has no shadow" is right; the converse
   assert.match(t, /^Blue marks the answer\. Yours says every shadowless thing is a ghost/);
   assert.match(t, /a stone in the dark/);
   const cross = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.ok(cross >= 1, 'a wrong pick gets a cross');
+  assert.equal(cross, 0, 'no cross: red crosses belong to the your-turn step only');
   // the circles come in the next step
   await goTo(w.page, await idx(w.page, 'ghost-circles'));
   await settle(w.page);

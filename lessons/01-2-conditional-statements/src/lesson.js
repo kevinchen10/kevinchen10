@@ -6,30 +6,30 @@
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // S holds what later beats reuse; the first real beat (ad, step 2) resets it, so replaying the beats up to any step always rebuilds the same picture.
 (function (root) {
-  const { Line, Poly, Dot, Glyph, Label, Text, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, Indicate, LaggedStart, AnimGroup, Track, ShowPassingFlash, Shift } = E;
+  const { Line, Dot, Glyph, Label, Text, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, Indicate, LaggedStart, AnimGroup, Track, ShowPassingFlash } = E;
   const { GLY } = root.FIG;
   const K = { text: '#ffffff', muted: '#888888', faint: '#555555', guess: '#ffff00', truth: '#58c4dd', hyp: '#5cd0b3', con: '#f0ac5f' };
   // Caption colors (LESSON.tint), added by the beat that first draws each in color: the words hypothesis and conclusion and the
   // letters a and b (teal and gold, like the two halves of every sentence), then the names on each Euler diagram's circles.
   const TINT = {
-    parts: [['hypothesis', K.hyp, 'text'], ['conclusion', K.con, 'text'], ['a', K.hyp, 'tex'], ['b', K.con, 'tex']],
+    parts: [['hypothesis', K.hyp, 'text'], ['conclusion', K.con, 'text'], ['Hypothesis', K.hyp, 'text'], ['Conclusion', K.con, 'text'], ['a', K.hyp, 'tex'], ['b', K.con, 'tex']],
     ozarks: [['Ozarks', K.hyp, 'text'], ['United States', K.con, 'text']],
     ghost: [['Ghosts', K.hyp, 'text'], ['ghosts', K.hyp, 'text'], ['ghost', K.hyp, 'text'], ['no shadow', K.con, 'text']],
     texas: [['Texas', K.hyp, 'text'], ['no state income tax', K.con, 'text']],
     ad: [['out of cars', K.hyp, 'text'], ['rival’s car', K.con, 'text']],
+    leap: [['a year is a leap year', K.hyp, 'text'], ['it has 366 days', K.con, 'text']],
+    snow: [['it is snowing', K.hyp, 'text']],
   };
   const S = {};
   const lerp = (a, b, t) => a + (b - a) * t;
   const R = 4; // radius of every Euler diagram, in world units; they all sit at the origin
   const REG = {
-    mars: [0, 0, 12, 5],
     eu: [-5.8, -5.6, 5.8, 5.3],        // the diagram, its labels above and a line of words below
     apart: [-6.9, -5.0, 7.1, 5.3],     // the two circles side by side, before the teal one slides in
     apartNarrow: [-6.4, -4.6, 6.7, 4.8],
     euPlain: [-4.2, -4.1, 4.2, 4.6],   // the circles and their labels above (wider on a phone: a tag at the outside anchor must clear the edge zone)
     euNarrow: [-5.4, -4.6, 5.4, 4.6],
     euNarrowWide: [-6.9, -4.1, 6.9, 4.6], // Texas: a label runs out to the right of the circles
-    snow: [0, 0, 10, 5],
     tea: [0, 0, 16, 8],
     teaNarrow: [0, 0, 16, 12],
   };
@@ -102,16 +102,70 @@
       Text(words[1], { space: 'hud', at: [x0 + w[0] + gap + w[1] / 2, y], size, color: K.con, z: 30 }),
     ];
   }
-  const euler = (ctx, circles) => LG.euler(ctx.scene, {
+  // The small circle's name sits above it, inside the gold ring. Where the drawing is small it slides sideways, and if need be shrinks
+  // a little, so that the gold outline never cuts it. While the circles stand apart it keeps its place (f blends the two during a slide).
+  function tuck(eu) {
+    const lab = eu.label('a'), base = lab.at, size0 = lab.size, ring = eu.circle('b');
+    lab.at = () => {
+      const p = base(), P = ring.pts, sc = lab.scene, el = lab.el;
+      if (!sc || !el || !el.offsetWidth || !P || P.length < 12) return p;
+      const k = sc.cam.s, n = P.length;
+      let cx = 0, cy = 0;
+      for (const q of P) { cx += q[0]; cy += q[1]; }
+      cx /= n; cy /= n;
+      const r = Math.hypot(P[0][0] - cx, P[0][1] - cy);
+      const f = Math.max(0, Math.min(1, (r - Math.hypot(p[0] - cx, p[1] - cy)) / (0.3 * r)));
+      if (!f) { lab.size = size0; return p; }
+      const px = parseFloat(el.style.fontSize) || size0 * (sc.uiScale || 1);
+      let s = 1, x = cx;
+      for (; s >= 0.749; s -= 0.05) {
+        const q = (size0 * s * (sc.uiScale || 1)) / px, hw = (el.offsetWidth * q / 2 + 4) / k;
+        const top = p[1] + (6 + el.offsetHeight * q) / k - cy; // the label's bottom is 6 px above the small circle
+        if (Math.abs(top) >= r) continue;
+        const half = Math.sqrt(r * r - top * top);
+        if (hw > half) continue;
+        x = Math.min(Math.max(p[0], cx - half + hw), cx + half - hw);
+        break;
+      }
+      s = Math.max(s, 0.75);
+      lab.size = size0 * (1 - f * (1 - s));
+      return [p[0] + f * (x - p[0]), p[1]];
+    };
+    return eu;
+  }
+  // On a laptop the Texas diagram is drawn small (the sorting bins need the room), and no spot inside the gold ring is wide enough
+  // for "people in Texas": the name goes to the left of the gold circle, with a short teal line to its circle.
+  function sideLabel(eu) {
+    const lab = eu.label('a');
+    Object.assign(lab, { at: [-1.1 * R, -0.18 * R], align: 'right', valign: 'middle', dx: -4, dy: 0 });
+    return Line([-1.08 * R, -0.18 * R], [-0.79 * R, -0.18 * R], { stroke: K.hyp, width: 1.4, z: 39 });
+  }
+  const euler = (ctx, circles) => tuck(LG.euler(ctx.scene, {
     circles: circles.map((c, i) => Object.assign({}, c, ctx.narrow && i === 0 ? { angle: 90 } : {})),
     layout: 'nested', R, center: [0, 0], labelSize: ctx.narrow ? 12 : 16,
-  });
+  }));
+  // A stand-in page for a print ad: a frame around the headline (its box b, in px), and the small print below it, from y = yPrint,
+  // drawn as two short paragraphs of gray lines. Returns [frame, ...lines].
+  function adPage(ctx, b, yPrint) {
+    const ins = ctx.insets, ui = ctx.uiScale, pad = 14 * ui, lineGap = 11 * ui;
+    const x0 = Math.max(ins.left + 2, b.x - pad), x1 = Math.min(ctx.size.w - ins.right - 2, b.x + b.w + pad);
+    const rows = [[0, 1], [1, 0.94], [2, 0.97], [3, 0.55], [4.6, 1], [5.6, 0.9], [6.6, 0.72]];
+    const y0 = b.y - 16 * ui, y1 = yPrint + 6.6 * lineGap + pad;
+    const page = W.rectMob([x0, y0, x1 - x0, y1 - y0], { stroke: K.text, width: 2, z: 4 });
+    const lw = x1 - x0 - 2 * pad;
+    const print = rows.map(([k, f]) => new E.PathMob([[x0 + pad, yPrint + k * lineGap], [x0 + pad + lw * f, yPrint + k * lineGap]], { space: 'hud', stroke: K.faint, width: 2, z: 4 }));
+    return [page, ...print];
+  }
 
   // ---------------------------------------------------------------- the beats
-  const taxPerson = (ctx, p, label, leadTo) => {
-    const dot = new Dot(p, { r: 6, z: 50 });
-    const t = Text(label, { at: leadTo || p, dx: leadTo ? 8 : 10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
-    return leadTo ? [Line(p, leadTo, { stroke: K.muted, width: 1.4, z: 49 }), dot, t] : [dot, t];
+  // A white dot with its name: beside it, beside the end of a gray line (o.lead), under that line's end (o.lead and o.below),
+  // or right under the dot (o.below alone). The dot is always the item at index 1 when there is a line, else index 0.
+  const taxPerson = (ctx, p, label, o = {}) => {
+    const dot = new Dot(p, { r: 6, z: 50 }), size = ctx.narrow ? 14 : 16;
+    const t = o.below
+      ? Text(label, { at: o.lead || p, dy: o.lead ? 4 : 10, align: 'center', valign: 'top', size, z: 51 })
+      : Text(label, { at: o.lead || p, dx: o.lead ? 8 : 10, align: 'left', size, z: 51 });
+    return o.lead ? [Line(p, o.lead, { stroke: K.muted, width: 1.4, z: 49 }), dot, t] : [dot, t];
   };
 
   const beats = [];
@@ -131,7 +185,7 @@
   // 2 ------------------------------------------------------------------
   // The hook is the print ad itself: a stand-in page (the headline, and the small print as gray lines), not the original artwork.
   beat('ad', {
-    learn: 'An old magazine ad from Avis, a car-rental company, redrawn here as plain lines. Its big headline makes a promise.',
+    learn: 'An old magazine ad from Avis, a car-rental company, redrawn here as plain lines. Its headline makes a promise.',
     teach: 'An old car-rental ad, and its headline.',
     ask: 'What is the headline promising?',
     answer: 'A car from a rival company, on a day this company has run out of cars of its own.',
@@ -151,14 +205,9 @@
     for (const k of ['a', 'b']) it.phrase(k).color = K.text;
     S.it = it;
     // the page: a frame around the headline, with the small print below it drawn as gray lines
-    const pad = 14 * ui, lineGap = 11 * ui, x0 = Math.max(ins.left + 2, S.signX - pad), x1 = Math.min(ctx.size.w - ins.right - 2, S.signX + pw + pad);
-    // two short paragraphs of small print under the headline
-    const rows = [[0, 1], [1, 0.94], [2, 0.97], [3, 0.55], [4.6, 1], [5.6, 0.9], [6.6, 0.72]];
-    const hb = it.bounds().h, yp = S.signY + hb + 22 * ui, y0 = S.signY - 16 * ui, y1 = yp + 6.6 * lineGap + pad;
-    const page = W.rectMob([x0, y0, x1 - x0, y1 - y0], { stroke: K.text, width: 2, z: 4 });
-    const lw = x1 - x0 - 2 * pad;
-    const print = rows.map(([k, f]) => new E.PathMob([[x0 + pad, yp + k * lineGap], [x0 + pad + lw * f, yp + k * lineGap]], { space: 'hud', stroke: K.faint, width: 2, z: 4 }));
-    S.page = [page, ...print];
+    const hb = it.bounds().h;
+    S.page = adPage(ctx, { x: S.signX, y: S.signY, w: pw, h: hb }, S.signY + hb + 22 * ui);
+    const [page, ...print] = S.page;
     await ctx.play(Create(page, { runTime: 0.8 }));
     await ctx.play(it.show(), LaggedStart(print.map((l) => Create(l, { runTime: 0.5 })), { lagRatio: 0.2 }));
   });
@@ -187,7 +236,7 @@
     const it = S.it;
     LG.highlight.clear(it.phrase('b'));
     await ctx.play(Indicate(it.mobs, { scale: 1.04, runTime: 0.7 }));
-    const w = it.askPart({ markWrong: true });
+    const w = it.askPart();
     ctx.say();
     await ctx.ask(w, { default: 'b' });
     ctx.say(w.draft === 'a'
@@ -236,7 +285,7 @@
 
   // 6 ------------------------------------------------------------------
   beat('parts', {
-    learn: 'After “if” comes the *hypothesis*: the condition. After “then” comes the *conclusion*: what is promised when the condition is true.',
+    learn: 'After “if” comes the *hypothesis*: the condition. After “then” comes the *conclusion*: the part the promise leads to.',
     teach: 'Hypothesis and conclusion.',
     ask: 'In the rental promise, which part is the hypothesis?',
     answer: '“We’re out of cars.” The conclusion is “we’ll get you one from our competition.”',
@@ -327,28 +376,26 @@
   }, async (ctx) => {
     ctx.say('Another old ad, this one from the airline Qantas. It is an if-then too, with the word “then” left out.', 'Another ad: an if-then too.');
     await wipe(ctx);
-    const it = sentence(ctx, { a: 'life is discovered on Mars', b: 'it will come as news to you', colors: { a: K.hyp, b: K.con }, form: 'plain', text: 'If {a}, {b}.' }, { white: true });
+    // the same kind of stand-in page as the first ad: a frame, the headline inside it, and gray lines for the small print.
+    // The headline sits a little lower than a plain sentence, to leave room for the frame above it; the small print starts
+    // below the spot where "hypothesis" and "conclusion" are written after the reveal.
+    const ins = ctx.insets, ui = ctx.uiScale, top = ins.top + 14 + 18 * ui;
+    const it = sentence(ctx, { a: 'life is discovered on Mars', b: 'it will come as news to you', colors: { a: K.hyp, b: K.con }, form: 'plain', text: 'If {a}, {b}.' },
+      { white: true, at: [midX(ins, ctx.size.w), top] });
     S.it = it;
-    const top = below(it, 52);
-    ctx.frameNow(REG.mars, { pad: 14, insets: { top } });
-    const px = ctx.narrow ? 64 : 100;
-    const rocket = new Glyph(GLY.rocket, { at: [2.6, 1.7], size: px, dy: 0, style: { stroke: K.text, width: 2.2 }, z: 5 });
-    const planet = new Glyph(GLY.planet, { at: [9.4, 2.6], size: px * 1.25, style: { stroke: K.text, width: 2.2 }, z: 5 });
-    const arc = [];
-    for (let i = 0; i <= 24; i++) { const t = i / 24; arc.push([lerp(3.6, 7.6, t), 1.7 + 2.0 * Math.sin(Math.PI * t * 0.95)]); }
-    const path = Poly(arc, { stroke: K.muted, width: 1.6, dash: '4 6', z: 4 });
-    await ctx.play(LaggedStart([Create(rocket, { runTime: 1.0 }), Create(path, { runTime: 1.2 }), Create(planet, { runTime: 1.2 })], { lagRatio: 0.35 }));
-    await ctx.play(it.show());
-    const w = it.askPart({ markWrong: true });
+    const hb = it.bounds();
+    const [page, ...print] = adPage(ctx, { x: hb.x, y: top, w: hb.w, h: hb.h }, top + hb.h + 52 * ui);
+    await ctx.play(Create(page, { runTime: 0.8 }));
+    await ctx.play(it.show(), LaggedStart(print.map((l) => Create(l, { runTime: 0.5 })), { lagRatio: 0.2 }));
+    const w = it.askPart();
     ctx.say();
     await ctx.ask(w, { default: 'a' });
     ctx.say(w.draft === 'b'
       ? 'Yes: the conclusion is “it will come as news to you”, what follows if the hypothesis, life on Mars, is true.'
-      : 'Not quite: blue marks the conclusion, what follows: “it will come as news to you”. The hypothesis is life on Mars.',
+      : 'Not quite. Blue marks the conclusion, the part that follows: “it will come as news to you”. Life on Mars is the hypothesis.',
     'Hypothesis teal, conclusion gold.');
     await revealPart(ctx, w, 'b');
-    const ins = ctx.insets;
-    const lg = legend(ctx, ins.top + 14 + it.bounds().h + 26 * ctx.uiScale, undefined, it);
+    const lg = legend(ctx, top + hb.h + 26 * ui, undefined, it);
     await ctx.play(Transform(it.phrase('a'), { color: K.hyp }, { runTime: 0.8 }), Transform(it.phrase('b'), { color: K.con }, { runTime: 0.8 }));
     await ctx.play(LaggedStart(lg.map((m) => Write(m)), { lagRatio: 0.5 }));
   });
@@ -386,10 +433,10 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(FadeOut(S.leg, { runTime: 0.5 }));
-    const eu = LG.euler(ctx.scene, {
+    const eu = tuck(LG.euler(ctx.scene, {
       circles: OZ.map((c, i) => Object.assign({}, c, ctx.narrow && i === 0 ? { angle: 90 } : {})),
       geom: APART, R, center: [0, 0], labelSize: ctx.narrow ? 12 : 16,
-    });
+    }));
     S.eu = eu;
     ctx.frameNow(ctx.narrow ? REG.apartNarrow : REG.apart, { pad: 12, insets: { top: below(S.it, 8) } });
     await ctx.play(eu.show());
@@ -416,7 +463,7 @@
 
   // 12c ----------------------------------------------------------------
   beat('where-teal', {
-    learn: 'So where could the teal circle go, to make every dot inside it a dot inside the gold circle too? Think before you go on.',
+    learn: 'So where should the teal circle go, so that every dot inside it is inside the gold circle too? Think, then go on.',
     teach: 'Ask: where must the teal circle go?',
     ask: 'Where must the teal circle go, so that every point inside it is also inside the gold one?',
     answer: 'Wholly inside the gold circle.',
@@ -429,7 +476,7 @@
 
   // 13 -----------------------------------------------------------------
   beat('euler', {
-    learn: 'Inside it. Slide the teal circle into the gold one, and the person from the Ozarks is inside the United States circle too.',
+    learn: 'Inside it. Watch the teal circle slide into the gold one: now the person from the Ozarks is inside the United States circle too.',
     teach: 'The teal circle slides inside the gold one.',
     ask: 'Why must the Ozarks circle sit inside the other one?',
     answer: 'Everyone who lives in the Ozarks lives in the United States, so every point of the small circle must be in the big one.',
@@ -458,8 +505,10 @@
     sc.remove(S.dot);
     const w = (S.drag = W.dragPoint(sc, p0.slice(), { bounds: [-1.38 * R, -1.02 * R, 1.38 * R, 1.12 * R], label: 'The white dot: drag it around the circles' }));
     const yn = (v) => (v ? 'yes' : 'no');
-    const lineA = Text('', { at: [0, ctx.narrow ? -4.75 : -4.5], size: sz, color: K.hyp, z: 30 });
-    const lineB = Text('', { at: [0, ctx.narrow ? -5.45 : -5.15], size: sz, color: K.con, z: 30 });
+    // the second line sits one text height below the first (in world units), so the two never touch at any size or text scale
+    const yA = ctx.narrow ? -4.7 : -4.5;
+    const lineA = Text('', { at: [0, yA], size: sz, color: K.hyp, z: 30 });
+    const lineB = Text('', { at: () => [0, yA - Math.max(0.65, (sz * ctx.uiScale * 1.45) / sc.cam.s)], size: sz, color: K.con, z: 30 });
     const show = (p) => {
       const r = where(p);
       lineA.setContent(`lives in the Ozarks: ${yn(r.inA)}`);
@@ -565,6 +614,7 @@
     ask: 'Rewrite “All leap years have 366 days” as an if-then.',
     answer: 'If a year is a leap year, then it has 366 days.',
   }, async (ctx) => {
+    ctx.tint(TINT.leap);
     ctx.say();
     const cx = midX(ctx.insets, ctx.size.w);
     const it = LG.ifThen(ctx.scene, LEAP, { at: [cx, S.ys[0]], size: sizeOf(ctx), width: S.lineW });
@@ -589,7 +639,7 @@
     const w = W.options(sc, [
       { id: 'g1', text: 'If a creature is a ghost, it has no shadow.' },
       { id: 'g2', text: 'If a creature has no shadow, it is a ghost.' },
-    ], { size: ctx.narrow ? 15 : 17, markWrong: true });
+    ], { size: ctx.narrow ? 15 : 17 });
     await ctx.play(w.show());
     ctx.say();
     await ctx.ask(w, { default: 'g2' });
@@ -616,15 +666,17 @@
     const topIns = Math.ceil(14 + sizeOf(ctx) * ctx.uiScale * 1.6 + 8);
     await ctx.play(frameOf(ctx, plainRegion(ctx), { top: topIns, bottom: S.ghostW.inset().bottom + 28 * ctx.uiScale }));
     await ctx.play(eu.show());
-    const stone = taxPerson(ctx, [0.62 * R, 0.05 * R], ctx.narrow ? 'a stone' : 'a stone in the dark', [1.1 * R, 0.05 * R]);
+    // on a phone the name goes right under the dot, inside the gold ring, clear of the arrow at the right edge
+    const stone = ctx.narrow ? taxPerson(ctx, [0.62 * R, 0.05 * R], 'a stone', { below: true })
+      : taxPerson(ctx, [0.62 * R, 0.05 * R], 'a stone in the dark', { lead: [1.1 * R, 0.05 * R] });
     ctx.scene.add(...stone);
     await ctx.play(FadeIn(stone, { runTime: 0.7 }));
-    await ctx.play(Indicate(stone[1], { scale: 1.8, runTime: 0.7 }));
+    await ctx.play(Indicate(stone.find((m) => m instanceof Dot), { scale: 1.8, runTime: 0.7 }));
   });
 
   // 23a ----------------------------------------------------------------
   beat('if-middle', {
-    learn: 'The Ozarks if-then, said in another order: “if” sits in the middle. Wherever it sits, “if” marks the hypothesis.',
+    learn: 'The Ozarks if-then, said in another order: now “if” sits in the middle. Watch which half turns teal.',
     teach: 'The “if” can come in the middle.',
     ask: 'Which half of “You live in the United States if you live in the Ozarks” is the hypothesis?',
     answer: '“You live in the Ozarks”: it follows the word “if”. The sentence says the same as “If you live in the Ozarks, then you live in the United States.”',
@@ -651,20 +703,20 @@
   }, async (ctx) => {
     ctx.say('Your turn. “It is cold outside if it is snowing.” Which half is the hypothesis?', 'Your turn: find the hypothesis.');
     await wipe(ctx);
-    // one size for the whole beat: the size at which the rearranged sentence, "If it is snowing, then it is cold outside.", fits on one line
-    const full = 'If it is snowing, then it is cold outside.';
-    const it = sentence(ctx, { a: 'it is snowing', b: 'it is cold outside', colors: { a: K.hyp, b: K.con }, form: 'b-if-a' }, { white: true, fitSpec: { a: full, b: full } });
+    // one size for the whole beat: the size at which the rearranged sentence, "If it is snowing, then it is cold outside.", fits on one line.
+    // The sentence stands alone in the middle of the stage, with room above it for the check or cross.
+    const full = 'If it is snowing, then it is cold outside.', ins = ctx.insets;
+    const at = [midX(ins, ctx.size.w), ins.top + 14];
+    // (one line on a phone too: a sentence on two lines would put the check or cross, drawn above the picked half, on the line above)
+    const it = sentence(ctx, { a: 'it is snowing', b: 'it is cold outside', colors: { a: K.hyp, b: K.con }, form: 'b-if-a' },
+      { white: true, fitSpec: { a: full, b: full }, at, size: ctx.narrow ? 19 : 26 });
+    at[1] = ins.top + Math.max(40 * ctx.uiScale, (ctx.size.h - ins.top - ins.bottom - it.bounds().h) / 2);
     S.it = it;
-    ctx.frameNow(REG.snow, { pad: 14, insets: { top: below(it, 20) } });
-    const flakes = [[1.0, 3.8], [2.4, 1.7], [3.6, 3.3], [4.9, 1.2], [5.6, 4.0], [6.9, 2.1], [8.0, 3.6], [9.0, 1.4], [7.7, 0.8]]
-      .map(([x, y]) => new Glyph(GLY.snow, { at: [x, y + 3], size: ctx.narrow ? 22 : 28, style: { stroke: K.text, width: 1.8 }, z: 5 }));
     await ctx.play(it.show());
-    const fall = flakes.map((m) => new AnimGroup([FadeIn(m, { runTime: 0.8 }), Shift(m, [0, -3], { runTime: 2.2 })]));
-    ctx.scene.add(...flakes);
-    await ctx.play(LaggedStart(fall, { lagRatio: 0.12 }));
     const w = it.askPart({ markWrong: true });
     ctx.say();
     await ctx.ask(w, { default: 'b' });
+    ctx.tint(TINT.snow); // only now, after the guess: "it is snowing" is teal in the words too, as on screen
     const right = w.draft === 'a';
     ctx.say(right
       ? 'Right: “if” marks the hypothesis, wherever it sits. Rearranged: if it is snowing, then it is cold outside.'
@@ -700,16 +752,18 @@
     ctx.say();
     const eu = euler(ctx, [{ id: 'b', label: 'people who pay no state income tax', color: K.con }, { id: 'a', label: 'people in Texas', color: K.hyp }]);
     S.eu = eu;
+    const lead = ctx.narrow ? null : sideLabel(eu);
     ctx.frameNow(ctx.narrow ? REG.euNarrowWide : plainRegion(ctx), { pad: 10, insets: { top: below(S.it, 6) } });
-    await ctx.play(eu.show());
+    if (lead) ctx.scene.add(lead);
+    await ctx.play(eu.show(), ...(lead ? [Create(lead, { runTime: 1.2 })] : []));
   });
 
   // 26a ----------------------------------------------------------------
   beat('texas-shows', {
-    learn: 'A diagram *shows* a sentence if the sentence is true for anyone, wherever they could stand in it. Next, three sentences to test.',
-    teach: 'Shown: true wherever anyone stands.',
+    learn: 'A diagram *shows* a sentence when the sentence is true for every person, wherever their dot sits. Next: three sentences to test.',
+    teach: 'Shown: true wherever a dot sits.',
     ask: 'When does a diagram show a sentence?',
-    answer: 'When the sentence is true for anyone, anywhere in the diagram.',
+    answer: 'When the sentence is true for every person, wherever their dot sits in the diagram.',
   }, async (ctx) => {
     ctx.say();
     const eu = S.eu;
@@ -766,7 +820,9 @@
     answer: 'People who pay no state income tax but live somewhere other than Texas.',
   }, async (ctx) => {
     ctx.say();
-    const inRing = taxPerson(ctx, [0.62 * R, 0.05 * R], ctx.narrow ? 'elsewhere' : 'lives elsewhere, pays none', [1.1 * R, 0.05 * R]);
+    // on a phone the name goes under the circles, at the end of a line from the dot, clear of the arrow at the right edge
+    const inRing = ctx.narrow ? taxPerson(ctx, [0.55 * R, -0.45 * R], 'lives elsewhere, pays none', { lead: [0.3 * R, -1.08 * R], below: true })
+      : taxPerson(ctx, [0.62 * R, 0.05 * R], 'lives elsewhere, pays none', { lead: [1.1 * R, 0.05 * R] });
     ctx.scene.add(...inRing);
     await ctx.play(FadeIn(inRing, { runTime: 0.7 }));
     await ctx.play(Indicate(inRing[1], { scale: 1.8, runTime: 0.7 }));

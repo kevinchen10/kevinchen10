@@ -3,14 +3,11 @@ const R = 4; // every Euler diagram has radius 4 and sits at the origin
 const EULER = [[-1.45 * R, -1.2 * R], [1.45 * R, 1.2 * R]]; // the diagram's world box
 const PLAIN = [[-4.2, -4.1], [4.2, 4.6]]; // the circles and their labels, without the line of words below
 const APART = [[-6.0, -4.0], [6.4, 4.4]]; // the two circles side by side, before the teal one slides in
-const MARS = [[0, 0], [12, 5]];
-const SNOW = [[0, 0], [10, 5]];
 const TEA = [[0, 0], [16, 8]]; // the drawing; on a phone the two sentences sit above it, in a taller view
 const WORLD = {
-  mars: MARS,
   'draw-it': APART, apart: APART, 'where-teal': APART,
   euler: EULER, 'walk-in': EULER, 'euler-name': EULER, 'circle-rule': EULER, regions: PLAIN,
-  'ghost-circles': PLAIN, 'your-turn': SNOW,
+  'ghost-circles': PLAIN,
   'texas-diagram': PLAIN, 'texas-out': PLAIN, 'texas-shows': PLAIN, texas: PLAIN, 'texas-ring': PLAIN,
   resolve: EULER, 'only-teal': EULER, teaser: TEA,
 };
