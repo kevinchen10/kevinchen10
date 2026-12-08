@@ -187,6 +187,8 @@ for (const vp of VPS) {
     closePt(await h.ev(() => __t.P.pt()), onArc(25), 1e-9, 'P restored');
     closePt(await h.ev(() => __t.Q.pt()), [-3, -2], 1e-9, 'Q restored');
     assert.ok(await h.ev(() => __ev.some((e) => e[1] === 'restored')), 'setDraft fired restored');
+    assert.equal(await h.ev(() => __t.P.releases() + __t.Q.releases()), 0, 'the counters restart on a rebuild');
+    assert.equal(await h.locked(), false, 'progress kept in ctx.store keeps Continue open after a rebuild');
     // lock: muted, no input
     await h.ev(() => __t.Q.lock());
     await frames(h);
@@ -271,6 +273,7 @@ for (const vp of VPS) {
     await rebuild(h, 'exploring');
     closePt(await h.ev(() => __t.T.pt('C')), draft.C, 1e-9, 'C restored');
     assert.deepEqual(await h.ev(() => __t.T.kinds()), draft.kinds, 'kinds restored');
+    assert.equal(await h.locked(), false, 'Continue stays open after a rebuild');
     L = await live();
     closePt(L.c, L.O, 1e-9, 'the circle is rebuilt on the restored triangle');
     assert.deepEqual(h.errors, []);
@@ -444,6 +447,105 @@ test('CH13 parts finish exactly without playing, hide, and refuse bad input (lap
   assert.equal(r.pbOn, true); assert.equal(r.glyphs, 0);
   assert.equal(r.left, 0, 'hide removes everything');
   assert.match(r.noId, /id/); assert.match(r.noFeet, /feet/);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+// ---------------------------------------------------------------- review fixes
+for (const vp of VPS) {
+  test(`CH13.tri bounds hold only the dragged corner; with no bounds a corner stays on the free stage (${vp})`, async () => {
+    const h = await open(vp, { beat: BEAT.scratch });
+    // the fixed corners A and B lie outside the box that C keeps to
+    await h.ev(() => {
+      const T = CH13.tri(scene, { A: [-3, -1.6], B: [3.2, -1.6], C: [0.4, 2.8] }, { handles: ['C'], bounds: [-4, 0.3, 4.2, 3.2] });
+      T.show().finish(); scene.render();
+      window.__s = { T };
+    });
+    await dragHandle(h, 'C', [0.1, 1.5]);
+    closePt(await h.ev(() => __s.T.pt('C')), [0.1, 1.5], 0.06, 'C moves although A and B are outside its box');
+    assert.equal(await h.ev(() => __s.T.releases()), 1);
+    // and still keeps to the box
+    await dragHandle(h, 'C', [0.1, -0.5]);
+    const C1 = await h.ev(() => __s.T.pt('C'));
+    assert.ok(C1[1] >= 0.3 - 1e-9 && C1[1] < 0.4, `C stops at the bottom of its box (${C1})`);
+    await h.ev(() => { __s.T.destroy(); });
+    // no bounds: a corner dragged to the window's corner stays inside the free stage, 14 px in
+    await h.ev(() => {
+      const T = CH13.tri(scene, { A: [-3, -1.6], B: [3.2, -1.6], C: [0.4, 2.8] });
+      T.show().finish(); scene.render();
+      window.__s = { T };
+    });
+    await drag(h, await handleAt(h, 'C'), [2, 2]);
+    await frames(h);
+    const r = await h.ev(() => ({ C: __s.T.pt('C'), box: CH13.stageBox(scene, 14), moved: __s.T.pt('C')[1] !== 2.8 }));
+    assert.ok(r.moved, 'C moved');
+    const [x0, y0, x1, y1] = r.box;
+    assert.ok(r.C[0] >= x0 - 1e-6 && r.C[0] <= x1 + 1e-6 && r.C[1] >= y0 - 1e-6 && r.C[1] <= y1 + 1e-6, `C ${r.C} stays in the free stage ${r.box}`);
+    assert.ok(Math.min(r.C[0] - x0, y1 - r.C[1]) < 0.05, `C reached the edge of the free stage (${r.C}, ${r.box})`);
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+test('CH13 review fixes: compass arcs take the short way, meeting dots sit above the sides, copy picks, locks survive a re-show (laptop125)', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    const out = {};
+    const K = CH13.construct(scene);
+    // the swept angle of a compass arc about its center
+    const sweep = (m, c) => {
+      let s = 0;
+      for (let i = 1; i < m.pts.length; i++) {
+        const a0 = Math.atan2(m.pts[i - 1][1] - c[1], m.pts[i - 1][0] - c[0]), a1 = Math.atan2(m.pts[i][1] - c[1], m.pts[i][0] - c[0]);
+        let d = a1 - a0; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+        s += Math.abs(d);
+      }
+      return s * 180 / Math.PI;
+    };
+    const firstArc = (fn, c) => { const n0 = K.compass.marks.length; const res = fn(); res.anim.finish(); return sweep(K.compass.marks[n0], c); };
+    const V = [-3.5, -2], a = [3, -2], b = [0.5, 3.2], P = [1.5, 3];
+    out.bis = [firstArc(() => K.angleBisector(V, a, b), V), firstArc(() => K.angleBisector(V, b, a), V),
+      firstArc(() => K.angleBisector([3.2, -1.6], [-3, -1.6], [0.4, 2.8]), [3.2, -1.6])];
+    out.perp = [firstArc(() => K.perpFrom(P, V, a), P), firstArc(() => K.perpFrom(P, a, V), P)];
+    K.clear({ all: true }).finish();
+    // copy: one of the two circle crossings, gray
+    const both = K.copy(2, [0, 0], { circle: [[1.5, 0], 1.5] });
+    both.anim.finish();
+    const n0 = K.compass.marks.length, d0 = K.compass.mobs.length;
+    const one = K.copy(2, [0, 0], { circle: [[1.5, 0], 1.5] }, { pick: 'last', name: 'C', colors: ['#888888'] });
+    one.anim.finish();
+    out.copy = { both: both.points, one: one.points, arcs: K.compass.marks.length - n0,
+      dots: K.compass.mobs.slice(d0).filter((m) => m instanceof E.Dot).map((m) => m.style.fill) };
+    const two = K.copy(2, [0, 0], { circle: [[1.5, 0], 1.5] }, { pick: [1, 0], colors: [undefined, '#888888'] });
+    out.copy.two = two.points;
+    K.clear({ all: true }).finish();
+    // the meeting dot and its name sit above the sides
+    const tri = { A: [-3, -1.6], B: [3, -1.6], C: [0, 1.4] };
+    const f1 = CH13.family(scene, tri, 'perpBisector', { meet: { name: 'O' } });
+    const f2 = CH13.family(scene, tri, 'altitude', { meet: { name: 'H', z: 20 } });
+    out.z = [f1.mobs.filter((m) => m.r === 6 || m instanceof E.Label).map((m) => m.z), f2.mobs.find((m) => m.r === 6).z];
+    // a handle locked before show, hidden and shown again, stays out of the tab order
+    const H = CH13.handle(scene, [0, 0], { id: 'k' });
+    const st = () => [H.el.getAttribute('tabindex'), H.el.getAttribute('aria-disabled')];
+    H.lock(); H.show().finish();
+    out.lock = [st()];
+    H.hide().finish(); H.show().finish();
+    out.lock.push(st());
+    H.unlock(); H.hide().finish(); H.show().finish();
+    out.lock.push(st());
+    H.destroy();
+    return out;
+  });
+  for (const s of [...r.bis, ...r.perp]) assert.ok(s < 180, `the first arc sweeps ${s} degrees`);
+  close(r.bis[0], r.bis[1], 1e-6, 'either order draws the same arc'); close(r.perp[0], r.perp[1], 1e-6, 'either order draws the same arc');
+  assert.equal(r.copy.both.length, 2);
+  assert.equal(r.copy.one.length, 1); closePt(r.copy.one[0], r.copy.both[1], 1e-9, 'pick last keeps the second crossing');
+  assert.equal(r.copy.arcs, 1, 'one arc for one crossing');
+  assert.deepEqual(r.copy.dots, ['#888888'], 'one gray dot');
+  assert.deepEqual(r.copy.two.map((p) => p.map((v) => Math.round(v * 1e9))), r.copy.both.map((p) => p.map((v) => Math.round(v * 1e9))), 'an array keeps the crossings in order');
+  assert.ok(r.z[0].length === 2 && r.z[0].every((z) => z >= 12), `meeting dot and name above the sides (${r.z[0]})`);
+  assert.equal(r.z[1], 20, 'meet.z');
+  assert.deepEqual(r.lock, [['-1', 'true'], ['-1', 'true'], ['0', null]]);
   assert.deepEqual(h.errors, []);
   await h.ctx.close();
 });

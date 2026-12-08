@@ -371,14 +371,17 @@
     w.set = (p) => { place(pt(p)); return w; };
     w.setDraft = (p) => { if (p === undefined || p === null) return; place(pt(p)); emit({ restored: true }); };
     w.releases = () => nRel;
+    // the state goes into hit.attrs too: the engine re-applies them whenever the hit dot is added to the scene again (show after lock)
     w.lock = () => {
       w.locked = true;
       knob.set({ fill: MUTED }); ring.set({ opacity: 0 }); hit.set({ hit: false });
+      hit.attrs.tabindex = -1; hit.attrs['aria-disabled'] = 'true';
       hit.el.setAttribute('tabindex', -1); hit.el.setAttribute('aria-disabled', 'true'); hit.el.style.cursor = '';
     };
     w.unlock = () => {
       w.locked = false;
       knob.set({ fill: WHITE }); hit.set({ hit: 'all' });
+      hit.attrs.tabindex = 0; delete hit.attrs['aria-disabled'];
       hit.el.setAttribute('tabindex', 0); hit.el.removeAttribute('aria-disabled'); hit.el.style.cursor = 'grab';
     };
     // the hit area and the ring at once, the dot fades in, the name writes
@@ -413,10 +416,16 @@
     const [a, b, c] = ids;
     const sign0 = Math.sign(area2(cur[a], cur[b], cur[c])) || 1;
     const angOf = (S) => { const m = CH13.angles(S[a], S[b], S[c]); return { [a]: m[0], [b]: m[1], [c]: m[2] }; };
-    const valid = (S) => {
+    // is S legal with corner id (a handle) moved? The box (bounds, else the free stage 14 px in, read on each call because the camera
+    // changes on a resize) holds the corner being moved only: fixed corners may lie outside it, and a corner left outside by a resize
+    // does not freeze the others.
+    const valid = (S, id) => {
       const P = ids.map((k) => S[k]);
       if (P.some((p) => !p || !Number.isFinite(p[0]) || !Number.isFinite(p[1]))) return false;
-      if (st.bounds) { const [x0, y0, x1, y1] = st.bounds; if (P.some((p) => p[0] < x0 - 1e-9 || p[0] > x1 + 1e-9 || p[1] < y0 - 1e-9 || p[1] > y1 + 1e-9)) return false; }
+      if (id) {
+        const [x0, y0, x1, y1] = st.bounds || stageBox(scene, 14), q = S[id];
+        if (q[0] < x0 - 1e-9 || q[0] > x1 + 1e-9 || q[1] < y0 - 1e-9 || q[1] > y1 + 1e-9) return false;
+      }
       if (Math.sign(area2(P[0], P[1], P[2])) !== sign0) return false;
       for (let i = 0; i < 3; i++) if (dist(P[i], P[(i + 1) % 3]) < st.minSide - 1e-9) return false;
       const m = CH13.angles(P[0], P[1], P[2]);
@@ -428,12 +437,12 @@
     // as far along the move from the corner's place toward target as the rules allow
     const constrain = (id, target) => {
       target = [clean(target[0]), clean(target[1])];
-      if (valid(withPt(id, target))) return target;
+      if (valid(withPt(id, target), id)) return target;
       const from = cur[id];
       let lo = 0, hi = 1, best = null;
       for (let i = 0; i < 18; i++) {
         const m = (lo + hi) / 2, p = lerpPt(from, target, m);
-        if (valid(withPt(id, p))) { lo = m; best = p; } else hi = m;
+        if (valid(withPt(id, p), id)) { lo = m; best = p; } else hi = m;
       }
       return best || from.slice();
     };
@@ -483,7 +492,7 @@
         onMove: (p) => { cur = withPt(k, p); latch(); emit(k); },
         onRelease: (p, info) => {
           const s = snapFor(k);
-          if (s && valid(withPt(k, s)) && (!info.key || dist(s, cur[k]) < dist(s, info.from) - 1e-12)) {
+          if (s && valid(withPt(k, s), k) && (!info.key || dist(s, cur[k]) < dist(s, info.from) - 1e-12)) {
             cur = withPt(k, [clean(s[0]), clean(s[1])]); handles[k].set(cur[k]); latch();
           }
           const kd = CH13.kind(cur[a], cur[b], cur[c]);
@@ -726,11 +735,13 @@
     // the meeting point, shown only while the three lines meet
     let meetMobs = [];
     if (mo) {
-      const dotM = gated(new E.Dot([0, 0], { r: mo.r, style: { fill: mo.color, stroke: 'none' }, z: z + 3 }));
+      // above the triangle's sides (CH7.poly, z 10): in a right triangle the meeting point sits on a side or at a corner
+      const zM = mo.z ?? Math.max(z + 3, 12);
+      const dotM = gated(new E.Dot([0, 0], { r: mo.r, style: { fill: mo.color, stroke: 'none' }, z: zM }));
       dotM.addUpdater(() => { const M = F.meet(); const on = M && F.spread() < tol; dotM.vis = on ? 1 : 0; if (M) dotM.p = M; });
       meetMobs = [dotM];
       if (mo.name) {
-        const nm = gated(new E.Label(tex(mo.name), { at: () => dotM.p, size: 19, color: WHITE, z: z + 3 }));
+        const nm = gated(new E.Label(tex(mo.name), { at: () => dotM.p, size: 19, color: WHITE, z: zM }));
         pushOff(nm, mo.nameDir ?? 45, 12);
         nm.addUpdater(() => { nm.vis = dotM.vis; });
         meetMobs.push(nm);
@@ -816,13 +827,14 @@
       const cr = C6.circles(P1, r2, P2, r2);
       if (!cr.length) throw new Error('CH13.construct.angleBisector: r2 is too small');
       const X = cr.reduce((s, p) => (dist(p, v) > dist(s, v) ? p : s));
-      const ha = headingOf(v, a), sw = shortSweep(ha, headingOf(v, b)), pad = 10 * Math.sign(sw || 1);
+      // the first arc runs counterclockwise from the smaller heading to the larger, so it takes the short way whatever the order of a and b
+      const ha = headingOf(v, a), sw = shortSweep(ha, headingOf(v, b)), lo = ha + Math.min(0, sw) - 10, hi = ha + Math.max(0, sw) + 10;
       const u = unit(sub(X, v));
       let reachTo;
       if ((so.reach || 'side') === 'ray') { const c = G.clipLine(v, X, stageBox(scene, 6)); reachTo = c ? (dot(sub(c[1], c[0]), u) >= 0 ? c[1] : c[0]) : X; }
       else reachTo = CH13.bisectFoot(v, a, b);
       const se = edge(v, X, { span: [0, Math.max(dist(v, X), dot(sub(reachTo, v), u))], color: so.color || color0, arrows: false });
-      return done([opening(v, r1, ha), arc(v, r1, ha - pad, ha + sw + pad), opening(P1, r2, headingOf(P1, X)), around(P1, r2, X), around(P2, r2, X), se.anim],
+      return done([opening(v, r1, ha), arc(v, r1, lo, hi), opening(P1, r2, headingOf(P1, X)), around(P1, r2, X), around(P2, r2, X), se.anim],
         { ray: se.line, point: X });
     };
     T.perpFrom = (p, a, b, so = {}) => {
@@ -834,10 +846,10 @@
       const [U1, U2] = U, r2 = so.r2 ?? r;
       const cr = C6.circles(U1, r2, U2, r2);
       const X = cr.reduce((s, q) => (dist(q, p) > dist(s, p) ? q : s));
-      const h1 = headingOf(p, U1), sw = shortSweep(h1, headingOf(p, U2)), pad = 12 * Math.sign(sw || 1);
+      const h1 = headingOf(p, U1), sw = shortSweep(h1, headingOf(p, U2)), lo = h1 + Math.min(0, sw) - 12, hi = h1 + Math.max(0, sw) + 12;
       const ft = CH13.foot(p, a, b);
       const se = edge(p, X, { span: [0, dist(p, X)], color: so.color || color0, arrows: false });
-      return done([opening(p, r, h1), arc(p, r, h1 - pad, h1 + sw + pad), opening(U1, r2, headingOf(U1, X)), around(U1, r2, X), around(U2, r2, X), se.anim],
+      return done([opening(p, r, h1), arc(p, r, lo, hi), opening(U1, r2, headingOf(U1, X)), around(U1, r2, X), around(U2, r2, X), se.anim],
         { line: se.line, foot: ft });
     };
     T.perpAt = (p, a, b, so = {}) => {
@@ -864,12 +876,20 @@
         const h0 = headingOf(cc, from);
         points = C6.circles(from, R, cc, rr).sort((x, y) => norm(headingOf(cc, x) - h0) - norm(headingOf(cc, y) - h0));
       }
+      // pick: keep only some crossings (an index, 'first', 'last' or an array of indexes into the ordered crossings)
+      if (so.pick !== undefined && so.pick !== null) {
+        const n = points.length, idx = (k) => (k === 'first' ? 0 : k === 'last' ? n - 1 : k < 0 ? n + k : k);
+        const keep = (Array.isArray(so.pick) ? so.pick : [so.pick]).map(idx).filter((i) => Number.isInteger(i) && i >= 0 && i < n);
+        points = [...new Set(keep)].sort((x, y) => x - y).map((i) => points[i]);
+      }
+      // names and colors go to the kept points in order
       const names = Array.isArray(so.name) ? so.name : so.name ? [so.name] : [];
+      const colors = Array.isArray(so.colors) ? so.colors : [];
       const anims = [];
       if (typeof seg !== 'number') anims.push(K.measure(pt(seg[0]), pt(seg[1]), { runTime: MOVE * 2 }));
       if (points.length) anims.push(opening(from, R, headingOf(from, points[0])));
       for (const x of points) anims.push(around(from, R, x, 12));
-      points.forEach((x, i) => anims.push(T.mark(x, names[i] || '', { color: so.color })));
+      points.forEach((x, i) => anims.push(T.mark(x, names[i] || '', { color: colors[i] || so.color })));
       return done(anims, { points });
     };
     T.circle = (center, through, so = {}) => {

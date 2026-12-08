@@ -22,11 +22,12 @@
     ctx.scene.add(stoneDot);
     await ctx.play(circ.show({ runTime: 0.4 }));
     await ctx.play(P.show(), Q.show());
-    for (const H of [P, Q]) H.on((e) => { st[H.id] = e.p; window.__ev.push([H.id, e.released ? 'release' : e.restored ? 'restored' : 'move']); ctx.poke(); });
+    for (const H of [P, Q]) H.on((e) => { st[H.id] = e.p; if (e.released) st.released = true; window.__ev.push([H.id, e.released ? 'release' : e.restored ? 'restored' : 'move']); ctx.poke(); });
     if (st.P) P.setDraft(st.P);
     if (st.Q) Q.setDraft(st.Q);
     window.__t = { circ, P, Q, on };
-    await ctx.explore({ done: () => P.releases() + Q.releases() >= 1 });
+    // progress lives in ctx.store: releases() counts from the last rebuild
+    await ctx.explore({ done: () => !!st.released });
   });
 
   // a triangle whose corners drag, with its circumcircle and perpendicular bisectors live; right and equilateral snaps
@@ -41,9 +42,9 @@
     await ctx.play(fam.show());
     await ctx.play(circ.show(), fam.showMeet());
     if (st.tri) { T.setDraft(st.tri); if (st.lockTri) T.lock(); }
-    T.on((e) => { st.tri = T.draft; if (e.released) window.__ev.push(['tri', e.id]); ctx.poke(); });
+    T.on((e) => { st.tri = T.draft; if (e.released) { st.released = true; window.__ev.push(['tri', e.id]); } ctx.poke(); });
     window.__t = { T, circ, fam };
-    await ctx.explore({ done: () => T.releases() >= 1 });
+    await ctx.explore({ done: () => !!st.released });
   });
 
   // a fixed triangle with its medians, altitudes and angle bisectors, an incircle; it morphs to an obtuse triangle
@@ -76,9 +77,9 @@
     await ctx.play(T.show());
     await ctx.play(X.show(), Y.show(), Z.show());
     await ctx.play(fam.show(), fam.showMeet());
-    for (const H of [X, Y, Z]) { if (st[H.id]) H.setDraft(st[H.id]); H.on((e) => { st[H.id] = e.p; ctx.poke(); }); }
+    for (const H of [X, Y, Z]) { if (st[H.id]) H.setDraft(st[H.id]); H.on((e) => { st[H.id] = e.p; if (e.released) st.released = true; ctx.poke(); }); }
     window.__t = { T, X, Y, Z, fam, ceva: () => CH13.ceva(A, B, C, X.pt(), Y.pt(), Z.pt()) };
-    await ctx.explore({ done: () => X.releases() + Y.releases() + Z.releases() >= 1 });
+    await ctx.explore({ done: () => !!st.released });
   });
 
   // straightedge and compass: a perpendicular bisector, an equilateral triangle, a circle, marks

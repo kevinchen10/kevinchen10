@@ -912,17 +912,23 @@ Browser only: `CH13.stageBox(scene, inPx = 0)` → the free stage (inside the ch
   `project`, then the nearest magnet within reach (while dragging and on release). A press that travels under 3 px is a tap, not a release.
   Arrow keys move 0.1 (Shift 0.5), project, and count as a release; on a key step a magnet acts only when the step moved toward it, so arrows
   can always leave it. `draft` (the point), `p()` (live point), `pt()`, `set(p)` (no events), `setDraft(p)` (`restored: true`), `on(fn)` →
-  `{ id, p, released, restored }`, `releases()`, `lock()` (muted dot, no input, `aria-disabled`), `unlock()`, `show()` (hit at once, dot fades
+  `{ id, p, released, restored }`, `releases()`, `lock()` (muted dot, no input, `aria-disabled`, out of the tab order; it stays locked when hidden and shown again), `unlock()`, `show()` (hit at once, dot fades
   in, name writes), `hide()`, `region(pad)`, `label`, `el`, `mobs`, `destroy()`.
 - `CH13.tri(scene, { A, B, C }, { handles (all; [] = fixed), bounds, minAngle (15), maxAngle (165), minSide (0.8), valid(map), snap: { right:
-  degrees, equilateral: units }, names (true), poly (CH7.poly options) })` → explore widget. The triangle never flips its orientation; a drag
-  to a place that breaks a rule goes as far along the move as allowed (bisection). Snaps on release: `equilateral` (within that distance of
+  degrees, equilateral: units }, names (true), poly (CH7.poly options) })` → explore widget. `bounds` `[x0, y0, x1, y1]` is the box the
+  dragged corner stays in (default: the free stage 14 px in, read on every move, so it follows a resize); only the corner being moved is
+  held to it, so fixed corners may lie outside it. The triangle never flips its orientation; a drag to a place that breaks a rule goes as far
+  along the move as allowed (bisection). Snaps on release: `equilateral` (within that distance of
   the apex on the other two corners, same side) first, then `right` (an angle within that many degrees of 90: the dragged corner moves onto
   the circle on the opposite side as diameter for its own angle, or onto the perpendicular to the side at another corner). `poly`
   (CH7.poly with live points), `handles` (`CH13.handle`s, ids = corner ids), `ids`, `p(id)`, `pt(id)`, `pts()`, `angles()` → `{ A, B, C }`,
   `kind(tol)`, `kinds()` (kinds seen at releases, in order), `releases()`, `moved()` (corners moved ≥ 0.3), `on(fn)` → `{ id, pts, released,
-  restored }`, `draft` = `{ A, B, C, kinds }` (plain JSON; `setDraft` restores the kinds too), `lock()`, `unlock()`, `show({ lag })`
+  restored }`, `draft` = `{ A, B, C, kinds }` (plain JSON; `setDraft` restores the kinds too, not the counters), `lock()`, `unlock()`, `show({ lag })`
   (outline, names, handles), `hide()`, `morphTo(map, { runTime = 2 })` (quintic; dependents follow every frame), `region(pad)`, `mobs`, `destroy()`.
+- **Counters restart on a rebuild.** `handle.releases()`, `tri.releases()` and `tri.moved()` count from the last rebuild: `setDraft`
+  restores the points and the kinds, not the counters, so a `done` rule built on them locks Continue again after a resize partway through
+  an explore. Keep explore progress (spots, places, snaps, "released once") in `ctx.store` and restore it before `explore()`, or use
+  `kinds()`, which the draft carries.
 - `CH13.circle(scene, { c, r } | { through: [A, B, C] } | { inscribed: [A, B, C] }, { color (white), width (2), dash (px array), z (4),
   startDeg (90), fill (none), fillOpacity (0.15) })` → live circle; it fades out while there is no circle (collinear points) and back when
   there is. `show({ runTime = 1 })` (draws on counterclockwise from `startDeg`), `hide()`, `flash()`, `set({ c, r })`, `center()`, `radius()`, `mob`.
@@ -934,7 +940,8 @@ Browser only: `CH13.stageBox(scene, inPx = 0)` → the free stage (inside the ch
   (default true; white: 1, 2, 3 ticks on the halves for members A, B, C of medians and perpendicular bisectors, right-angle squares for
   perpendicular bisectors and altitudes, 1, 2, 3 nested equal-angle arcs for bisectors), `extend` (altitudes, 'auto': the altitude dashed on
   to the meeting point and the side dashed out to a foot beyond it, only when needed; `false` for none), `meet` (`{ name, color: white, r: 6,
-  tol: 0.02, nameDir: 45 }`: a dot shown only while `spread() < tol`), `gap` (cevians: a gray filled triangle while they miss).
+  tol: 0.02, nameDir: 45, z }`: a dot shown only while `spread() < tol`; it and its name sit at `z`, default the larger of the family's
+  z + 3 and 12, above the triangle's sides (z 10), since a right triangle's circumcenter or orthocenter lies on a side or a corner), `gap` (cevians: a gray filled triangle while they miss).
   `line(id)` → `{ path, mobs, ends(), show({ runTime }), hide(), recolor(c) }` (perpendicular bisector lines draw out from the midpoint),
   `foot(id)`, `mid(id)` (perpendicular bisectors and medians; else `null`), `meet()` (members A and B cross, or `null`), `spread()`,
   `show({ ids, lag = 0.4, marks = true, runTime })`, `hide(ids)`, `showMeet()`, `hideMeet()`, `flash(ids)`, `recolor(c)`, `region(pad)`, `mobs`.
@@ -944,8 +951,10 @@ Browser only: `CH13.stageBox(scene, inPx = 0)` → the free stage (inside the ch
   `clear()`) and runs the straightedge (0.5 s). `perpBisector(a, b, { r = 0.7·ab, box, color })` → `{ anim, line, mid, cross: [left of
   a→b, right] }`; `angleBisector(v, a, b, { r1, r2, reach: 'side' | 'ray', color })` → `{ anim, ray, point }`; `perpFrom(p, a, b, { r, r2,
   color })` → `{ anim, line, foot }` (the line runs from p through the arcs' crossing beyond ab); `perpAt(p, a, b, { r1, r2, len, color })`
-  → `{ anim, line }` (len each way from p); `copy([p, q] | length, from, { line: [p, q] } | { ray: [p, q] } | { circle: [c, r] }, { name
-  (string or array), color })` → `{ anim, points }` (in order along the line or counterclockwise from `from`); `circle(center, through,
+  → `{ anim, line }` (len each way from p); `copy([p, q] | length, from, { line: [p, q] } | { ray: [p, q] } | { circle: [c, r] }, { pick, name
+  (string or array), color, colors })` → `{ anim, points }` (in order along the line or counterclockwise from `from`; `pick` (an index,
+  negative from the end, `'first'`, `'last'` or an array of them) keeps only those crossings for the arcs, dots and `points`; `name` and
+  `colors` (per point, else `color`) go to the kept points in order); `circle(center, through,
   { color })` → `{ anim, mob }` (a white figure, not a gray arc); `equilateral(a, b, { side = 1, color })` → `{ anim, apex, lines }`;
   `line(p, q, { box, segment, color, arrows })` → `{ anim, line }`; `mark(p, name, { dir = 90, color })` → Anim; `clear({ all = false })` → Anim
   (fades the arcs; with `all` every line, circle and point too). `compass`, `mobs`, `region(pad)`. Lines are `CH6.line`s (`recolor`, `ends`).
