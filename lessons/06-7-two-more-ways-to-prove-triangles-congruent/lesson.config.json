@@ -1,0 +1,2 @@
+{ "title": "Two More Ways to Prove Triangles Congruent", "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

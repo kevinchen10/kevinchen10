@@ -357,6 +357,97 @@ Every button a learner presses is a key: the mode choices, Resume / Start over, 
 `KEY.html(label, cls)` gives the markup, `KEY.wire(root)` sizes them, and `KEY.down(els, d)` / `KEY.up(els)` press any
 elements with the CSS `translate` property (SVG transforms untouched). The Back / Continue edge zones are not keys.
 
+## 11b. Widget APIs added for Chapter 4
+
+### CH4 (src/ch4.js, loaded after AN)
+
+One global, `window.CH4`. Sizes are CSS px × `scene.uiScale`; world units, y up. Colors: line art `#FFFFFF`, muted `#888888` (tracings,
+construction arcs, pins, rust), the learner's guess `#FFFF00`, revealed truth `#58C4DD`, the check mark via `W.mark`, a cross only with `markWrong`;
+every other color is the lesson's. Every method that returns an Anim ends in a state that depends only on the widget's stored state, so the
+player's instant replay (`scene.instant`) lands every figure, mark and tool where the live run left it. Tappable and draggable elements have a
+role, `tabindex="0"`, an `aria-label`, and a data attribute for `check.config.mjs` (`data-part`, `data-pin`); they lose the tab stop on `lock()`.
+Regions are `[x0, y0, x1, y1]` arrays that also carry `.x0 .y0 .x1 .y1`, so `ctx.frame(fig.region())` works.
+
+Pure helpers (also `require('./ch4.js')` in Node):
+- `CH4.circleX(c1, r1, c2, r2)` → `[]` | `[p]` | `[p, q]`; with two points the first lies to the left of the direction c1 → c2; tangency within 1e-9 gives one point.
+- `CH4.rayX(p, deg1, q, deg2)` → `[x, y]` | `null` (parallel, or the crossing is behind either start). Headings in degrees counterclockwise from +x.
+- `CH4.reflect(pts, a, b)` → new points reflected across line ab.
+- `CH4.corr('ABC', 'FED')` → `{ A: 'F', B: 'E', C: 'D' }` (throws on different lengths or a repeated letter); `CH4.match('ABC', 'FED', 'CAB')` → `'DFE'`.
+- `CH4.isometry(from, to)` → `{ mirror, angle, shift, map(p) }`; `map(p) = R(angle)·M·p + shift` with M the flip y → −y when `mirror`. Throws when not congruent (1e-6 of the size).
+- `CH4.fourBar(p1, p2, l2, l3, l4, theta, prev)` → `{ p3, p4 }` | `null`. The frame p1-p2-p3-p4 runs counterclockwise (p3 is turned clockwise from p2→p1 by
+  the interior angle `theta`); of the two closings it returns `circleX(p1, l4, p3, l3)[prev.branch]` when `prev.branch` is 0 or 1, else the one
+  nearer `prev.p4` (without `prev`, the convex one).
+
+`CH4.poly(scene, verts, opts)` → fig. `verts` `{ A: [x, y], ... }` in drawing order, or an array (names `'0'`, `'1'`, ...); 3 to 50 vertices.
+- opts `{ color '#ffffff', width 2, fill null, fillOpacity 0.12, dash null | [a, b] px, labels true | false | { A: "A'" }, labelGap 16, labelSize 20, labelColor, dots false, omit [], z 10 }`.
+  `omit: ['AB']`: those sides never go on stage (`show()` skips them, they are not in `mobs`), but their geometry stays for labels, regions and keys.
+  Two figures that share a side (△ABC and △ABD on AB, a reflexive side): draw a shared side in one figure only, and pick, mark or color it through
+  the figure that draws it (`CH4.pick` throws on an omitted side). Otherwise both copies sit at the same z and the later one hides the other's color.
+  A label sits outside the figure on its vertex's bisector (outside a reflex corner too) and follows the figure.
+- Keys: a side is two names in either order (`'AB'`, `'BA'`, also the closing side `'CA'`/`'AC'`); an angle is one vertex (`'B'`, between its neighbors)
+  or three names with the vertex in the middle (`'CAB'`). `'B'`, `'ABC'` and `'CBA'` are one angle. Arrays of names work too.
+- `p(name)`, `verts()`, `names()` (instant); `side(key)` → its Line mob; `label(name)` → its Label; `angle(key, o)` → an `AN.arc` made on first use and cached
+  (o goes to `AN.arc`; default color the figure's; `dir` 'short').
+- `show({ runTime 1.2, labels true })`: sides draw on, staggered, then labels write. `hide()`.
+- `mark(key, { n 1, color '#fff', kind 'tick' | 'arc' | 'right', recolor true })`: n ticks across a side (`CH4.ticks`) or n arcs / a square at an angle (`CH4.arcs`);
+  with `recolor` the side, or the cached angle arc, turns `color` too. A second mark on the same part replaces the first. `unmark(key)`.
+- `color(key, color)` (side or angle arc), `glow(key)` (Indicate) Anims.
+- `measure(key, { digits 1, unit '' (sides) | '°' (angles), color, size 18, gap })` → a live Label, not yet in the scene: `ctx.play(Write(label))`.
+  A side's reading sits outside the side; an angle's sits inside the angle, 48 px out on its bisector.
+- `copy(opts)` → a new fig on the same vertices; default tracing look (dash [6, 4], gray stroke and fill, fill opacity 0.12, no labels).
+- `setVerts(verts)` (instant, all or some vertices), `moveTo(verts, { runTime 1 })` Anim; sides, labels, marks, arcs and measures follow.
+- `moveOnto(target, order, { runTime 1.6 })`: vertex `order[i]` goes onto the target's i-th vertex (`'CED'` or `['C', 'E', 'D']`). Keeping orientation: slides and turns.
+  Reversing it: slides and turns (55%) to the mirror image of the target across an axis through the target's center along its longest side, flips across that axis
+  (a squash through zero width, 35%), then settles. Ends exactly on the target. Throws at the call when the figures are not congruent.
+- `region(pad 0.6)` (vertices, labels, shown measures), `mobs`. `part(key)` is the geometry `CH4.pick` reads.
+
+`CH4.ticks(scene, p, q, n, { color, len 10, gap 4, width 2 })` and `CH4.arcs(scene, v, p, q, n, { color, rpx 26, step 5, width 2, right false })` (points or functions
+returning points) → `{ show(), hide() Anims, setEnds(...) (instant), color(c) (instant), mobs }`. Arcs go the short way round; `right: true` draws one square.
+
+`CH4.pick(scene, items, { need 1, max need, markWrong false })` → guess widget for `ctx.ask(w, { default })`.
+- items `[{ id, fig, part, label? }]` (a side or angle key of a `CH4.poly`) or `[{ id, mob, hit?, label? }]` (any mob, optional hit mob).
+- Hit areas (transparent, on top): a side is a 28 px band trimmed 18 px at each end; an angle a wedge between its sides, 44 px or less than half the
+  shorter adjacent side (0.48 of it), so neighboring wedges never overlap on a small figure (side bands sit above wedges).
+  DOM: role button, `aria-label` ("side B C", "angle B"), `aria-pressed`, `data-part="<id>"`; Enter or Space toggles; a dashed ring shows keyboard
+  focus only (`:focus-visible`), not after a mouse or touch tap.
+- A tap toggles a part between its own color and yellow (3.5 px). An angle arc that was not on stage appears while picked. need 1: a new tap moves the pick,
+  a second tap on the pick takes it back. need > 1: a tap beyond `max` drops the oldest. `draft` is the id (need 1) or the sorted ids once exactly `need` are picked.
+- `picked()` (pick order), `setDraft(v)`, `lock()`, `destroy()`, `pointOf(id)` (a side's middle; a point inside an angle's wedge, on its bisector, clear of every
+  side band: tap it in walkthroughs).
+- `reveal(right)` Anim (`right` an id or ids): truth-blue overlays (4 px on a side, 3 px arc on an angle); on a picked part the overlay sits just outside the yellow
+  pick (7 px out from a side, 8 px out from the arc) so both show; a ✓ beside each picked right part; a ✗ beside each picked wrong part only with `markWrong`.
+  `judge()` → 'right' when the picked set equals the right set, else 'wrong' (undefined before `reveal`).
+
+`CH4.compass(scene, { at, r 2, heading 60, leg 4, rust false, color, z 25 })` → tool. Two legs of length `leg` hinged at a knob (the hinge on the left of
+point → pencil), metal point at `at`, pencil at `at + r·(cos, sin)(heading)`; `rust` adds fixed gray speckles.
+- `show()`, `hide()`, `moveTo(p, { runTime 0.8 })` (lifted and carried), `open(r, { runTime 0.6 })` (with `rust` and a new r: a shudder, the opening stays),
+  `setTo(p, q, { runTime 0.9 })` (point on p, pencil on q; with `rust` the opening stays and it shudders) Anims.
+- `arc(fromDeg, toDeg, { color '#888888', width 1.5, dash, runTime 1 })` → `{ mob, anim }`: the pencil turns to `fromDeg` (0.35 s, nothing drawn), then sweeps to
+  `toDeg` (sign of to − from = direction) while the arc draws on in step; the arc is centered where the point is when the sweep begins and stays in the scene.
+  `circle(opts)` → `{ mob, anim }`, a full turn from the current heading.
+- `glow(color)` Anim: a 3 px line from point to pencil in `color` ("the compass holds AB"); it follows the tool; `glow(null)` fades it.
+- `state()` → `{ at, r, heading }`, `setState(s)` (instant), `region(pad)`, `mobs` (the arcs it drew are not among them).
+
+`CH4.straightedge(scene, { color, z 24, at [0, 0], len 8, deg 0 })` → tool; `at`/`len`/`deg` are where `show()` lays it (a 0.4-unit-thick bar).
+- `draw(p, q, { extend 0, ray false, color '#fff', width 2, dash, side 1, runTime 1 })` → `{ mob, anim }`: the bar slides in along pq (on the left of p → q; `side: -1`
+  the right), the line draws on just beside its edge, the bar fades out. `extend` is world units past each end (with `ray`, past q only). `show()`, `hide()`, `mobs`.
+
+`CH4.frame(scene, { pts, pins, drag, colors, joint 'dot', width 3, range, label })` → explore widget (jointed straws; `draft` stays undefined).
+- 3 points, 2 pins: rigid; the handle follows the pointer at most 0.15 units, then springs back (0.3 s, three shakes). The driving angle cannot change.
+- 3 points, 1 pin: the triangle turns about the pin after the pointer; the driving angle is the heading pin → handle.
+- 4 points, 2 adjacent pins: a four-bar linkage (`CH4.fourBar`); the driving angle is the interior angle at the handle's pinned neighbor. The closing (which side
+  of the line from the far pin to the handle the free corner lies on) is locked when the frame is made, so the frame never crosses, even when it is driven past
+  the angle where it stops and back; where it can't close it stops at the nearest angle that does. Drags clamp to `range` (default [15, 165]); `setAngle`/`bendTo` don't.
+- Only the invisible hit dot is on stage when the frame is made; `show()` draws the sides, pins, joints and handle.
+- Pins are gray dots on small gray stands; the handle is a white dot (26 px hit, role slider, `aria-valuenow` = driving angle, `data-pin="<i>"`); ← → change the
+  driving angle by 2° (on a rigid frame a key nudges it and it springs back).
+- `on(fn)` (`{ pts, angles }` on every move), `onRelease(fn)` (`{ moved }`: world distance from the handle's spot at the press to where the pointer let go, before any
+  spring-back; key presses report `{ moved, key: true }`, a rigid frame's key push counts as 0.5), `lock()`, `pts()`, `angles()` (interior, degrees), `angle()` (driving),
+  `setAngle(deg)` (instant; call it after `await ctx.explore(...)` with the saved value so both runs end alike), `bendTo(deg, { runTime 1 })`, `show()`, `hide()`,
+  `destroy()`, `region(pad)`, `mobs`.
+
+`CH4.proof(scene, rows, { ...W.proof opts, start 1 })` → the `W.proof` widget with each statement prefixed `\textcolor{#888888}{n.}\;` counted from `start`
+(no number column), so the pages of a long proof keep their numbers. `fill`/`set` on a statement keep its number; `number(id)` → its row number.
 ## 12. Widget APIs added for Chapter 5
 
 ### CH5 (src/ch5.js, loaded after AN)
@@ -418,6 +509,79 @@ Arcs aim at the apex, at the meeting point, or at the ends of the gap. For flat 
 stretch of base no arc crosses (05-4 ROY and KEN: x = 1.5; `baseAt` overrides, as a fraction along P→Q; a triangle keeps 0.5); the flat
 meeting point's name sits below the base, 45° toward the longer bar (`xDeg` overrides the heading), and it and the gap label move out until
 they clear the arcs; each bar's label slides toward the bar's outer end until it clears them.
+
+## 12b. Widget APIs added for Chapter 6 (src/ch6.js, `window.CH6`)
+
+**Loading.** `ch6.js` is not one of the shared scripts every lesson gets: a Chapter 6 lesson lists `"../shared/src/ch6.js"` first in both
+`scripts` and `guide.scripts` of its `lesson.config.json`. It runs after the shared engine and uses `E`, `W`, `AN` and `G`.
+A lesson test that builds in a temp folder must keep that path working: make the temp folder's parent hold a link named `shared`
+to `lessons/shared` (`symlinkSync(sharedDir, join(dirname(tmp), 'shared'))`), as `shared/test/ch6.test.mjs` does for its fixture.
+The pure helpers load in Node: `require('../../shared/src/ch6.js')`.
+
+World units, y up; headings in degrees counterclockwise from +x; sizes in CSS px × `scene.uiScale`. Points may be `[x, y]` or functions
+returning one (followed live). Every Anim ends in its final state at once when `scene.instant` is set. Figure objects have `mobs`,
+`show(opts)`, `hide()` (Anims) and `region(pad = 0.5)` (a world box for `ctx.frame`). Colors default to white; idle marks muted `#888888`;
+`CH6.COLORS` = `{ WHITE, MUTED, GUESS, TRUTH, LAVENDER, GOLD, PINK, PERIWINKLE, TEAL }` (the chapter's color roles).
+
+Pure helpers: `CH6.meet(p, q, r, s)` (where line pq meets line rs, `null` when parallel), `CH6.foot(p, a, b)`, `CH6.dist(p, a, b)`,
+`CH6.circleLine(c, r, p, q)` (0, 1 or 2 points, ordered along p→q), `CH6.circles(c1, r1, c2, r2)` (the point left of c1→c2 first),
+`CH6.angles3(A, B, C)` (`{ A, B, C }` in degrees), `CH6.crossAngles(t, h1, h2)` (`{ 1..8 }`), `CH6.fmt(x)` (as `NL.fmt`: `114,591.6`).
+
+- `CH6.line(scene, p, q, { box | span: [s0, s1], color, width (2), dash (px array), arrows (true), name, nameAt ('end' | 'start' | 0..1),
+  nameSide (1 = left of p→q, −1), nameSize (18), z (5) })`: a line with an arrowhead at each end, clipped to `box` (or drawn from p + s0·u
+  to p + s1·u). `show({ runTime })`, `hide()`, `set(p, q)`, `ends()`, `heading()`, `recolor(c)` Anim, `dash(pxArray | null)` (dashed or solid
+  again, any time); `path`, `heads`, `label`. The arrowheads follow `path`'s stroke and width, so `W.choice` on `line.path` colors the whole line.
+- `CH6.parallelMarks(scene, p, q, n, { color, at (0.5), dash })`: n chevrons pointing p→q, 7 px apart; `dash: true` = claimed, not yet checked.
+  `show()` (fade in), `hide()`, `set({ dash, color })`.
+- `CH6.ticks(scene, p, q, n, { color, at, len (10), gap (5) })`: equal-length marks across a segment. `show()`, `hide()`, `color(c)` Anim.
+- `CH6.cross(scene, { A, B, t, h1, h2, box, names, labels, colors, rpx (30; 26 narrow), size (16; 14 narrow), spans, nameAt, nameSide, dash, nameSectors })`:
+  two lines cut by a transversal. At A (on ℓ₁): ∠1 top left, ∠2 top right, ∠3 bottom left, ∠4 bottom right; ∠5–∠8 the same at B.
+  `show({ ids: ['l1', 'l2', 't', 'names'], lag })`, `hide()`, `lines` ({ l1, l2, t }), `deg(n)`, `state()`, `meet()` (null when |h1 − h2| < 0.05°).
+  - `angle(n)` → the `AN.arc` of ∠n (made on first use, not yet shown; it stops a few degrees short of the lines, except a right angle, drawn as a square;
+    its `deg()` is the angle itself, the same as `X.deg(n)`);
+    `angles({ ids, color, label: 'number' | 'measure' | 'both' | '', lag })` Anim shows or recolors several; `color(n, c)` Anim.
+  - `pick({ ids, markWrong })` → guess widget: tap a wedge (`[data-angle="n"]`, role button, aria-label "angle n"); the pick turns yellow; draft = n.
+    `reveal(right)`: the right arc turns blue (a right pick keeps a yellow arc just outside it), ✓ by a right pick, ✗ by a wrong pick only with markWrong. `judge()`.
+  - `turn('l1' | 'l2', { range [-30, 30], snap 1, handleAt 5, onRelease, label })` → explore widget: a white handle (`[data-turn="l2"]`, role slider,
+    aria-valuenow = heading) handleAt units out along the line's right half; the line turns about its crossing; draft = heading;
+    `on(fn)` gets `{ h, deg, meet }`; onRelease once per release and per arrow key.
+  - `setHeading(line, h)` (instant), `turnTo(line, h, { runTime })` Anim; turning `'t'` turns it about the middle of AB while A and B slide along their lines.
+  - `meetMark({ name: 'C', from: 'B', color, text })` → live mark: a dot and name where the lines meet inside `box`; otherwise an arrow at the box edge and
+    "C: 18 units from B"; the gray words "never meet" when parallel. `show()`, `hide()`, `state()` → `{ kind: 'dot' | 'edge' | 'never', units, ... }`.
+    `text: (units) => KaTeX | [row, row, ...]` writes your own words (units unrounded), e.g. 6.3's
+    `` (u) => ['\\text{meets }\\ell', `\\text{${CH6.fmt(Math.round(u * 10) / 10)} units}`, '\\text{from }D'] ``. The rows sit on one line when there is
+    room before the crossing; otherwise they stack under (or over) the arrow, aligned to its tip, clear of the crossing, the lines and the names (the arrow
+    moves to the line's other side only if that is the one place they fit). On a phone keep each row to about 80 px (12 characters), or the words shrink.
+  - `dash: { l1, l2, t }` (px arrays) start a line dashed; `X.lines.l2.dash([6, 4])` / `.dash(null)` switch it later (6.1's `must-meet` and `contradiction`).
+- `CH6.compass(scene, { color (muted), z (6) })`: `arc(center, r, from, to, { dir: 'ccw' | 'cw', runTime: 1 })` (a compass glyph opens and traces
+  the arc, then fades; the 1.5 px gray arc stays), `measure(p, q, { runTime })`, `straightedge(p, q, { box | span, color, arrows })` → `{ anim, line }`,
+  `dot(p, name, { color, dir })` Anim, `clear()` (fades the arcs), `marks`, `mobs`, `region(pad)`. Standing tools that stay until hidden:
+  `glyph(at, r, heading)` (the compass: needle at `at`, pencil `r` units away toward `heading`) and `ruler(p, q)` (a plain ruler with no marks along pq),
+  each → `{ mobs, show(), hide() }` (6.2's compass and straightedge beside a fresh line).
+- `CH6.slider(scene, a, b, { snap (0.1), start, id, name, nameSide, label, onRelease })` → explore widget on segment ab: white handle
+  `[data-slider="<id>"]` (role slider, aria-valuenow = x to 0.1); draft = the point (the start point at first); `on(fn)` gets `{ t, p }`;
+  `point()`, `set(p)` (projects onto ab), `lock()`, `show()`, `hide()`. The lesson draws the line itself.
+- `CH6.triangle(scene, { pts: { O: [..], A: [..], R: [..] }, labels, color, width (2), size (18), z (6) })`: `show({ lag })`, `hide()` (with its arcs and ticks),
+  `pts()`, `set({ id: p })`, `morphTo({ id: p }, { runTime })` Anim, `measures()`, `side('OA')` (either order), `angle(id, { color, label: 'measure' | KaTeX | '',
+  digits (0), rpx, fill, right })` → `AN.arc` that follows the corner, `ticks('OA', n, opts)` → `CH6.ticks` that follows the side, `region(pad)`.
+- `CH6.card(ctx, { name, text }, { place: 'top' | 'bottom', insets, z })`: a theorem or definition card on the HUD; plain text with inline `$KaTeX$`;
+  name 21 px (18 narrow), text 17 px (15 narrow), width min(stage − 32 px, 640 px × uiScale), thin gray frame. `show()`, `hide()`, `flash()`,
+  `inset()` (→ `{ top }` or `{ bottom }` for `ctx.frame` insets and for `CH6.keep`), `box()` → `[x, y, w, h]`.
+- `CH6.keep(ctx, items, { insets, size })`: the takeaway list, 1 to 5 numbered rows centered in the free area (width ≤ 780 px × uiScale; the text shrinks
+  if it would not fit). A row is a string (inline `$KaTeX$`), colored parts `[[text, color], ...]`, or `{ row, icon: (box) => mobs }`
+  (box = `[x, y, 40, 28]` px × uiScale, hud mobs). `show({ lag: 0.7 })`, `hide()`, `inset()`, `rows`, `box()`.
+- `CH6.measureRich(text | parts, { size, width })` → `{ w, h }` px, for laying out the same rich text elsewhere.
+
+**Narrow stages (< 700 px).** Build every Chapter 6 figure for the phone as well as the laptop (`scene.size.w < 700`):
+- **Box.** A 13-unit cross box such as [−6.5, −3.4, 6.5, 3.4] gives about 16 px per unit at 360×740 and A–B only 57 px apart: the arcs of the two
+  crossings touch, their numbers interleave, "t" sits on "A", a wrong pick's ✗ lands beside the other crossing's number, and the tap wedges are 27×25 px.
+  On a narrow stage give `CH6.cross` a box about 7.2 units wide, e.g. [−3.6, −3.4, 3.6, 3.4] for 6.1 and 6.4 (about 28 px per unit, A–B 100 px,
+  48 px wedges, no number overlaps).
+- **Names.** Add `nameSide: { t: -1 }` to move "t" off "A". In teaching mode also move ℓ₁'s name (`nameAt` or `nameSide`), which meets ∡2's number.
+- **Turn handle.** In that box the handle stops about 3.5 units out, not at `handleAt`. Walkthrough drags start from the handle's live position
+  (`h.center('[data-turn="l2"]')`), never from the plan's (5.163, −0.558).
+- **Meeting point.** In that box C stays outside for |h₂| ≤ 30°, so only the edge arrow and "never meet" appear, never the dot.
+- **Triangles.** Pass a smaller `rpx` or `labelGap` to `tri.angle`: with the defaults at 360 px the 6.6 confession triangle's measures overlap (61° over 78.8°).
 
 ## 13. Agent tools (verify, lint, taught)
 

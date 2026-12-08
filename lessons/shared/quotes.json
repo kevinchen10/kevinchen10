@@ -175,6 +175,126 @@
     "ask": "Bolyai's strange new universe began with Euclid's rule about parallels. On the cube, edges DL and KT never meet. What else must be true for them to be parallel?",
     "answer": "They must also lie in one plane, as DL and KT do in the front face. Never meeting is not enough on its own; the cube shows why."
   },
+  "04-1-triangles": {
+    "text": "The one which we maintain to be the most beautiful of all the many triangles is that of which the double forms a third triangle which is equilateral.",
+    "who": "Plato (c. 428–348 BC)",
+    "source": "Timaeus, c. 360 BC (trans. Benjamin Jowett)",
+    "attributed": false,
+    "ask": "Plato says doubling his favorite triangle gives an equilateral one. Which triangle in the picture could he mean, and what does doubling it do?",
+    "answer": "A right triangle with a 30° and a 60° angle. Two copies placed back to back along their long leg make a triangle with three 60° angles, so all three sides are equal."
+  },
+  "04-2-congruent-polygons": {
+    "text": "Things which coincide with one another are equal to one another.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Common Notion 4, c. 300 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "If a tracing of one tile lies exactly on another, the two coincide. What does that tell you about their sides and angles?",
+    "answer": "Every side and angle lands on a matching side or angle, so the matching parts are equal; the tracing may slide, turn or be turned over."
+  },
+  "04-3-proving-triangles-congruent": {
+    "text": "If for two triangles ABC and A′B′C′ the congruences AB ≡ A′B′, AC ≡ A′C′, ∠BAC ≡ ∠B′A′C′ hold, then the congruence ∠ABC ≡ ∠A′B′C′ is also satisfied.",
+    "who": "David Hilbert (1862–1943)",
+    "source": "Foundations of Geometry (Grundlagen der Geometrie), 1899, congruence axiom III.5 (trans. Townsend, 1902)",
+    "attributed": false,
+    "ask": "This is the S.A.S. rule in symbols. Which two sides and which angle are used, and where must the angle sit?",
+    "answer": "Two sides and the angle between them (the angle at A, formed by AB and AC). Then the triangles are congruent, so the other angles match too."
+  },
+  "04-4-proving-corresponding-parts-equal": {
+    "text": "…in determining the distance of ships at sea he must have used it.",
+    "who": "Proclus (412–485), reporting Eudemus on Thales (c. 624–546 BC)",
+    "source": "Commentary on the First Book of Euclid's Elements, on I.26, c. 450 (the wording varies by translation)",
+    "attributed": true,
+    "ask": "Thales could not walk out to a ship, yet he could still know its distance. How does a congruent triangle on the shore give the distance to something you cannot reach?",
+    "answer": "Build a triangle you can measure that is congruent to the one with the unreachable side. Corresponding parts of congruent triangles are equal, so the measured side equals the distance you want."
+  },
+  "04-5-the-isosceles-triangle-theorem": {
+    "text": "First, there’s the room you can see through the glass—that’s just the same as our drawing room, only the things go the other way.",
+    "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)",
+    "source": "Through the Looking-Glass, ch. 1, 1871",
+    "attributed": false,
+    "ask": "Alice says the room behind the glass is just like hers, “only the things go the other way.” What does she mean?",
+    "answer": "A mirror swaps left and right: writing reads backward, and a right hand looks like a left one. The lesson asks which shapes look no different after that swap."
+  },
+  "04-6-the-sss-congruence-theorem": {
+    "text": "A closed spatial figure allows no changes, as long as it is not ripped apart.",
+    "who": "Leonhard Euler (1707–1783)",
+    "source": "Opuscula varii argumenti, 1766 (wording as quoted in R. Connelly, 1977)",
+    "attributed": false,
+    "ask": "Bell built his kites from triangles because they hold their shape. Why does a triangle keep its shape when a four-sided frame can collapse?",
+    "answer": "Three side lengths leave only one possible triangle, so it cannot wobble. A four-sided frame with the same side lengths can be squashed into many shapes."
+  },
+  "04-7-constructions": {
+    "text": "Geometry does not teach us to draw these lines, but requires them to be drawn.",
+    "who": "Isaac Newton (1643–1727)",
+    "source": "Principia, Preface to the first edition, 1687 (trans. Andrew Motte, 1729)",
+    "attributed": false,
+    "ask": "Newton says geometry asks for lines and circles to be drawn. Which two tools do we use to draw them, and what rules do they follow?",
+    "answer": "A straightedge for lines and a compass for circles and arcs. Using only these, every step is something we can justify."
+  },
+  "04-8-more-constructions": {
+    "text": "Any problem in geometry can easily be reduced to such terms that a knowledge of the lengths of certain straight lines is sufficient for its construction.",
+    "who": "René Descartes (1596–1650)",
+    "source": "La Géométrie, 1637 (trans. Smith and Latham; other translations differ slightly)",
+    "attributed": false,
+    "ask": "To bisect a segment or an angle you only need some equal lengths. Which equal lengths do the arcs of the compass give you?",
+    "answer": "Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the bisector or perpendicular."
+  },
+  "06-1-proving-lines-parallel": {
+    "text": "In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.",
+    "who": "Nikolai Lobachevsky (1792–1856)",
+    "source": "Geometrical Researches on the Theory of Parallels, 1840 (Halsted translation, 1891)",
+    "attributed": false,
+    "ask": "The imperfection Lobachevsky had in mind was the theory of parallels. Before you use any special rule about parallels, what can equal angles alone already prove?",
+    "answer": "Equal corresponding or alternate interior angles are enough to prove two lines parallel, with no extra rule needed."
+  },
+  "06-2-perpendicular-lines": {
+    "text": "When a straight line set up on a straight line makes the adjacent angles equal to one another, each of the equal angles is right, and the straight line standing on the other is called a perpendicular.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Definition 10 (c. 300 BC; Joyce edition)",
+    "attributed": false,
+    "ask": "Euclid defines a right angle by two equal neighbors, with no degrees at all. How could you test that a corner is square using only a fold?",
+    "answer": "Fold the paper along one line so the two sides land on each other; if the adjacent angles match, each one is a right angle."
+  },
+  "06-3-the-parallel-postulate": {
+    "text": "I have measured that bottomless night, and all the light and all the joy of my life went out there.",
+    "who": "Farkas Bolyai (1775–1856)",
+    "source": "Letter to his son János, 4 April 1820, on his failed attempts to prove the parallel postulate (Benkő, Bolyai-levelek, 1975; translations vary)",
+    "attributed": false,
+    "ask": "Farkas Bolyai spent years on one problem about parallel lines and warned his son to keep away from it. What do you think “that bottomless night” was?",
+    "answer": "Years of work on one problem that never ended in an answer. This lesson shows the problem, and why it could not be solved the way he tried."
+  },
+  "06-4-some-consequences-of-the-parallel-postulate": {
+    "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of the straight line.",
+    "who": "Giovanni Girolamo Saccheri (1667–1733)",
+    "source": "Euclides ab omni naevo vindicatus, 1733",
+    "attributed": false,
+    "ask": "Saccheri argued about a four-sided figure with two right angles at its base. Once parallels are Euclidean, what must the other two angles be?",
+    "answer": "Both must be right angles, so the figure is a rectangle. Saccheri rejected the other options without a real proof."
+  },
+  "06-5-more-on-distance": {
+    "text": "Lines have a length independent of position, so that every line may be measured by every other.",
+    "who": "Bernhard Riemann (1826–1866)",
+    "source": "On the Hypotheses which lie at the Bases of Geometry, 1854 (Clifford translation, 1873)",
+    "attributed": false,
+    "ask": "If lengths do not depend on where a segment sits, what makes the distance from a ship to a coast line well defined?",
+    "answer": "Distance to a line means the shortest segment, which is the perpendicular one, and any segment can be compared with it by the same ruler."
+  },
+  "06-6-the-angles-of-a-triangle": {
+    "text": "…It is written in the language of mathematics, and its characters are triangles, circles, and other geometric figures without which it is humanly impossible to understand a single word of it…",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "The Assayer (Il Saggiatore), Rome, 1623 (trans. Stillman Drake, 1957)",
+    "attributed": false,
+    "ask": "Galileo read the world in triangles, and surveyors map whole countries with triangles they measure. Once a triangle’s three angles are measured, what could a surveyor check to catch a mistake?",
+    "answer": "Add up the three angles and see whether the sum comes out right. What that sum should be, and why, is what this lesson works out."
+  },
+  "06-7-two-more-ways-to-prove-triangles-congruent": {
+    "text": "If two triangles have the two angles equal to two angles respectively, and one side equal to one side, namely… that subtending one of the equal angles, they will also have the remaining sides equal…",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Proposition 26 (c. 300 BC; Heath translation)",
+    "attributed": false,
+    "ask": "Euclid’s “side subtending one of the equal angles” is the side across from it, not between the angles. Is that still enough to make the triangles congruent?",
+    "answer": "Yes: two angles and the side across from one of them are enough. That is AAS. The lesson proves it, then finds one more rule, HL, for right triangles."
+  },
   "05-1-properties-of-inequality": {
     "text": "The whole is greater than the part.",
     "who": "Euclid (fl. 300 BC)",

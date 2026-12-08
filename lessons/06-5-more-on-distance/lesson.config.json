@@ -1,0 +1,2 @@
+{ "title": "More on Distance", "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

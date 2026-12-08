@@ -311,6 +311,116 @@ window.COURSE = {
    ]
   },
   {
+   "n": 4,
+   "title": "Congruence",
+   "lessons": [
+    {
+     "dir": "04-1-triangles",
+     "n": 1,
+     "title": "Triangles",
+     "beats": 40,
+     "status": "ready",
+     "hook": "solid",
+     "guide": true,
+     "quote": {
+      "text": "The one which we maintain to be the most beautiful of all the many triangles is that of which the double forms a third triangle which is equilateral.",
+      "who": "Plato (c. 428–348 BC)"
+     }
+    },
+    {
+     "dir": "04-2-congruent-polygons",
+     "n": 2,
+     "title": "Congruent Polygons",
+     "beats": 37,
+     "status": "ready",
+     "hook": "tiling",
+     "guide": true,
+     "quote": {
+      "text": "Things which coincide with one another are equal to one another.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "04-3-proving-triangles-congruent",
+     "n": 3,
+     "title": "Proving Triangles Congruent",
+     "beats": 37,
+     "status": "ready",
+     "hook": "names",
+     "guide": true,
+     "quote": {
+      "text": "If for two triangles ABC and A′B′C′ the congruences AB ≡ A′B′, AC ≡ A′C′, ∠BAC ≡ ∠B′A′C′ hold, then the congruence ∠ABC ≡ ∠A′B′C′ is also satisfied.",
+      "who": "David Hilbert (1862–1943)"
+     }
+    },
+    {
+     "dir": "04-4-proving-corresponding-parts-equal",
+     "n": 4,
+     "title": "Proving Corresponding Parts Equal",
+     "beats": 42,
+     "status": "ready",
+     "hook": "canyon",
+     "guide": true,
+     "quote": {
+      "text": "…in determining the distance of ships at sea he must have used it.",
+      "who": "Proclus (412–485), reporting Eudemus on Thales (c. 624–546 BC)"
+     }
+    },
+    {
+     "dir": "04-5-the-isosceles-triangle-theorem",
+     "n": 5,
+     "title": "The Isosceles Triangle Theorem",
+     "beats": 39,
+     "status": "ready",
+     "hook": "glass",
+     "guide": true,
+     "quote": {
+      "text": "First, there’s the room you can see through the glass—that’s just the same as our drawing room, only the things go the other way.",
+      "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
+     }
+    },
+    {
+     "dir": "04-6-the-sss-congruence-theorem",
+     "n": 6,
+     "title": "The S.S.S. Congruence Theorem",
+     "beats": 40,
+     "status": "ready",
+     "hook": "kite",
+     "guide": true,
+     "quote": {
+      "text": "A closed spatial figure allows no changes, as long as it is not ripped apart.",
+      "who": "Leonhard Euler (1707–1783)"
+     }
+    },
+    {
+     "dir": "04-7-constructions",
+     "n": 7,
+     "title": "Constructions",
+     "beats": 39,
+     "status": "ready",
+     "hook": "tools",
+     "guide": true,
+     "quote": {
+      "text": "Geometry does not teach us to draw these lines, but requires them to be drawn.",
+      "who": "Isaac Newton (1643–1727)"
+     }
+    },
+    {
+     "dir": "04-8-more-constructions",
+     "n": 8,
+     "title": "More Constructions",
+     "beats": 43,
+     "status": "ready",
+     "hook": "rusty",
+     "guide": true,
+     "quote": {
+      "text": "Any problem in geometry can easily be reduced to such terms that a knowledge of the lengths of certain straight lines is sufficient for its construction.",
+      "who": "René Descartes (1596–1650)"
+     }
+    }
+   ]
+  },
+  {
    "n": 5,
    "title": "Inequalities",
    "lessons": [
@@ -364,6 +474,103 @@ window.COURSE = {
      "quote": {
       "text": "The Epicureans oppose the present theorem, asserting that it is manifest even to an ass.",
       "who": "Proclus (412–485)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Parallel Lines",
+   "lessons": [
+    {
+     "dir": "06-1-proving-lines-parallel",
+     "n": 1,
+     "title": "Proving Lines Parallel",
+     "beats": 43,
+     "status": "ready",
+     "hook": "horizon",
+     "guide": true,
+     "quote": {
+      "text": "In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.",
+      "who": "Nikolai Lobachevsky (1792–1856)"
+     }
+    },
+    {
+     "dir": "06-2-perpendicular-lines",
+     "n": 2,
+     "title": "Perpendicular Lines",
+     "beats": 39,
+     "status": "ready",
+     "hook": "tower",
+     "guide": true,
+     "quote": {
+      "text": "When a straight line set up on a straight line makes the adjacent angles equal to one another, each of the equal angles is right, and the straight line standing on the other is called a perpendicular.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "06-3-the-parallel-postulate",
+     "n": 3,
+     "title": "The Parallel Postulate",
+     "beats": 35,
+     "status": "ready",
+     "hook": "puzzle",
+     "guide": true,
+     "quote": {
+      "text": "I have measured that bottomless night, and all the light and all the joy of my life went out there.",
+      "who": "Farkas Bolyai (1775–1856)"
+     }
+    },
+    {
+     "dir": "06-4-some-consequences-of-the-parallel-postulate",
+     "n": 4,
+     "title": "Some Consequences of the Parallel Postulate",
+     "beats": 38,
+     "status": "ready",
+     "hook": "eratosthenes",
+     "guide": true,
+     "quote": {
+      "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of the straight line.",
+      "who": "Giovanni Girolamo Saccheri (1667–1733)"
+     }
+    },
+    {
+     "dir": "06-5-more-on-distance",
+     "n": 5,
+     "title": "More on Distance",
+     "beats": 40,
+     "status": "ready",
+     "hook": "ship",
+     "guide": true,
+     "quote": {
+      "text": "Lines have a length independent of position, so that every line may be measured by every other.",
+      "who": "Bernhard Riemann (1826–1866)"
+     }
+    },
+    {
+     "dir": "06-6-the-angles-of-a-triangle",
+     "n": 6,
+     "title": "The Angles of a Triangle",
+     "beats": 39,
+     "status": "ready",
+     "hook": "meades",
+     "guide": true,
+     "quote": {
+      "text": "…It is written in the language of mathematics, and its characters are triangles, circles, and other geometric figures without which it is humanly impossible to understand a single word of it…",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    },
+    {
+     "dir": "06-7-two-more-ways-to-prove-triangles-congruent",
+     "n": 7,
+     "title": "Two More Ways to Prove Triangles Congruent",
+     "beats": 43,
+     "status": "ready",
+     "hook": "glider",
+     "guide": true,
+     "quote": {
+      "text": "If two triangles have the two angles equal to two angles respectively, and one side equal to one side, namely… that subtending one of the equal angles, they will also have the remaining sides equal…",
+      "who": "Euclid (fl. 300 BC)"
      }
     }
    ]
