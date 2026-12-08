@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 40;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -213,42 +213,41 @@ test('the hinge: it opens at 120° with c² = 37, not matched; Continue opens at
   await ctx.close();
 });
 
-test('7, 24, 25: "No" gets its own explanation, and the squares become 49 + 576 = 625', async () => {
-  const g = await guessWith(LAPTOP, 'converse-guess', 'no');
-  assert.match(await text(g.page, '#caption'), /Check the squares/);
-  await goTo(g.page, await idx(g.page, 'converse-check')); await settle(g.page); await g.page.waitForTimeout(300);
-  const t = await labels(g.page);
-  assert.ok(t.includes('49+576=625'), t.join('|'));
-  // the your turn's 225 and 289 are not shown before it
-  for (const id of ['converse-guess', 'converse-check']) {
-    const g2 = await g.page.evaluate((x) => JSON.stringify(window.LESSON.beats.find((b) => b.id === x).guide), id);
-    assert.doesNotMatch(g2, /225|289|\b8\b|\b15\b|\b17\b/, id);
+test('the worked example: 225 and 289 are not shown before it; x² + 225 = 289 gives x² = 64 and x = 8', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  for (const id of ids.slice(0, ids.indexOf('example'))) {
+    const g2 = await page.evaluate((x) => JSON.stringify(window.LESSON.beats.find((b) => b.id === x).guide), id);
+    assert.doesNotMatch(g2, /225|289/, id);
   }
-  assert.deepEqual(g.errors, []);
-  await g.ctx.close();
-});
-
-test('your turn: the tempting 22.7 gets a cross and its own explanation; x² + 225 = 289 gives x² = 64 and x = 8', async () => {
-  const a = await guessWith(LAPTOP, 'your-turn', 'n22');
-  assert.match(await text(a.page, '#caption'), /from adding 225 \+ 289/);
-  assert.ok(await a.page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
-  const g = await a.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
-  assert.match(g['your-turn-why'], /treats 289 as a leg's square/);
-  assert.match(g['your-turn-why'], /sits on the hypotenuse/);
-  await goTo(a.page, await idx(a.page, 'your-turn-why')); await settle(a.page); await a.page.waitForTimeout(300);
-  let t = await labels(a.page);
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
+  assert.match(g.example, /289 is on the hypotenuse/);
+  await goTo(page, await idx(page, 'example')); await settle(page); await page.waitForTimeout(300);
+  let t = await labels(page);
   assert.ok(t.includes('x2+225=289'), t.join('|'));
-  await goTo(a.page, await idx(a.page, 'your-turn-solve')); await settle(a.page); await a.page.waitForTimeout(300);
-  t = await labels(a.page);
+  await goTo(page, await idx(page, 'example-solve')); await settle(page); await page.waitForTimeout(300);
+  t = await labels(page);
   assert.ok(t.includes('x2=289−225=64'), t.join('|'));
   assert.ok(t.some((x) => /^x=.*64.*=8$/.test(x)), t.join('|'));
   assert.ok(t.includes('64') && t.includes('x=8'), t.join('|'));
-  await a.ctx.close();
-  const b = await guessWith(LAPTOP, 'your-turn', 'n64');
-  assert.match(await text(b.page, '#caption'), /third square's area/);
-  await b.ctx.close();
-  const c = await guessWith(LAPTOP, 'your-turn', 'n8');
-  assert.match(await text(c.page, '#caption'), /^8\./);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('your turn: 30 and 10 each get a cross and their own explanation; a² + (3a)² = 10² comes down to a² = 10 and α = 15', async () => {
+  for (const [opt, re] of [['n30', /rectangle on the two legs/], ['n10', /square on the short leg/]]) {
+    const a = await guessWith(LAPTOP, 'your-turn', opt);
+    assert.match(await text(a.page, '#caption'), re);
+    assert.ok(await a.page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
+    await a.ctx.close();
+  }
+  const c = await guessWith(LAPTOP, 'your-turn', 'n15');
+  assert.match(await text(c.page, '#caption'), /^Right: 15\./);
+  await goTo(c.page, await idx(c.page, 'your-turn-why')); await settle(c.page); await c.page.waitForTimeout(300);
+  const t = await labels(c.page);
+  assert.ok(t.includes('a2=10'), t.join('|'));
+  assert.ok(!t.some((x) => /9a2/.test(x)), `the equation was rewritten in place: ${t.join('|')}`);
+  assert.ok(t.some((x) => /^α=.*a.*3a.*=15$/.test(x)), t.join('|'));
   await c.ctx.close();
 });
 
@@ -276,8 +275,8 @@ test('first-timer order: shown before asked, named after the picture, one confes
   before('need', 'copies'); before('copies', 'idea-guess'); before('square2', 'square2-why'); before('square2-why', 'square2-area');
   before('converse-why', 'converse-build'); before('converse-build', 'converse-equal');
   before('idea-guess', 'square1'); before('square1-why', 'hole'); before('hole', 'square2'); before('equal', 'subtract');
-  before('angle-drag', 'converse'); before('converse', 'converse-why'); before('converse-sss', 'converse-angle'); before('converse-angle', 'converse-guess');
-  before('your-turn', 'your-turn-why'); before('your-turn-why', 'your-turn-solve'); before('your-turn-solve', 'resolve');
+  before('angle-drag', 'converse'); before('converse', 'converse-why'); before('converse-sss', 'converse-angle'); before('converse-angle', 'example');
+  before('example', 'example-solve'); before('example-solve', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, ...b.guide })));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

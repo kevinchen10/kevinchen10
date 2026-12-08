@@ -821,68 +821,13 @@
     await ctx.play(AnimGroup([q.gRight.flash(), q.bRight.flash()]));
   });
 
-  // ---------------------------------------------------------------- 7, 24, 25: is it right?
-  const T7 = PT.T7;
-  const RIGHT_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'cant', text: 'Can\'t tell' }];
-  const RIGHT_SAY = {
-    yes: 'Yes: ${7^2 + 24^2 = 25^2}$. By the converse, the angle across from the side of 25 is a right angle.',
-    no: 'Check the squares: ${49 + 576 = 625}$, which is $25^2$. They match, so by the converse it is a right triangle.',
-    cant: 'The three sides are enough: ${49 + 576 = 625 = 25^2}$, so the converse says it is a right triangle.',
-  };
-  beat('converse-guess', {
-    learn: 'A triangle has sides 7, 24 and 25. Is it a right triangle?',
-    teach: 'Tap Yes, No or Can\'t tell below.',
-    ask: 'A triangle has sides 7, 24 and 25. Is it a right triangle?',
-    answer: 'Yes: 7² + 24² = 49 + 576 = 625 = 25², so by the converse the angle across from 25 is a right angle.',
-  }, async (ctx) => {
-    await ctx.play(fadeOf([S.eqs.mobs], 0.4));
-    S.eqs = null;
-    await wipe(ctx);
-    ctx.say();
-    const t = (S.t7 = {});
-    t.tri = Poly([T7.P, T7.Q, T7.R], { closed: true, stroke: K.text, width: 2.5, z: 10, join: 'round' });
-    t.labs = [sideLab(ctx, '24', T7.P, T7.Q, T7.R, { out: true, gap: 12 }), sideLab(ctx, '7', T7.P, T7.R, T7.Q, { out: true, gap: 12 }), sideLab(ctx, '25', T7.Q, T7.R, T7.P, { out: true, gap: 12 })];
-    const w = (S.opts = options(ctx, RIGHT_OPTS));
-    camNow(ctx, T7.box, { bottom: w.inset().bottom });
-    await ctx.play(Create(t.tri, { runTime: 1 }));
-    await ctx.play(LaggedStart(t.labs.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.4 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'yes' });
-    tell(ctx, RIGHT_SAY[g] || RIGHT_SAY.yes, 'Yes, it is a right triangle.');
-    await ctx.play(w.reveal('yes'));
-    await ctx.wait(1.5);
-  });
-
-  beat('converse-check', {
-    learn: 'Square each side: ${49 + 576 = 625}$. The two smaller squares add up to the largest exactly, so the angle across from 25 is right.',
-    teach: 'Watch each side get squared.',
-    ask: 'How does squaring the sides 7, 24 and 25 decide the question?',
-    answer: '7² = 49, 24² = 576 and 25² = 625, and 49 + 576 = 625; by the converse, the angle across from the side of 25 is a right angle.',
-  }, async (ctx) => {
-    ctx.say();
-    const eq = (S.eqs = eqsOf(ctx, { place: 'top', align: 'center', reserve: 1 }));
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, T7.box, eq.inset(), 0.8)]));
-    await ctx.play(eq.add('7^2 + 24^2 \\overset{?}{=} 25^2', { id: 'sq' }).anim);
-    await ctx.wait(0.4);
-    await ctx.play(eq.replace('sq', '49 + 576 = 625', { key: [['7^2', '49'], ['24^2', '576'], ['25^2', '625']], runTime: 1.4 }));
-    S.t7.right = rightMark(ctx, T7.P, T7.Q, T7.R);
-    await ctx.play(S.t7.right.show());
-    await ctx.play(S.t7.right.flash());
-  });
-
-  // ================================================================== your turn: squares 225 and 289, the 289 on the hypotenuse
+  // ================================================================== a worked example: squares 225 and 289, the 289 on the hypotenuse
   const YT = PT.YT;
-  const YT_OPTS = [{ id: 'n8', text: '8' }, { id: 'n22', text: 'about 22.7' }, { id: 'n64', text: '64' }];
-  const YT_SAY = {
-    n8: '8. The square on the hypotenuse equals the other two together: $x^2 + 225 = 289$, so $x^2 = 64$ and $x = 8$.',
-    n22: '22.7 is about $\\sqrt{514}$, from adding 225 + 289. That treats the hypotenuse\'s square like a leg\'s. Next: why that fails.',
-    n64: '64 is the third square\'s area, $x^2$. The side $x$ is its square root: $x = \\sqrt{64} = 8$.',
-  };
-  beat('your-turn', {
-    learn: 'Your turn. The squares on two sides of this right triangle are 225 and 289, and the 289 is on the hypotenuse. How long is $x$?',
-    teach: 'Tap 8, 22.7 or 64 in the boxes below.',
-    ask: 'The squares on two sides of a right triangle are 225 (on a leg) and 289 (on the hypotenuse). How long is the third side, x?',
-    answer: '8: x² + 225 = 289, so x² = 64 and x = 8. About 22.7 = √514 comes from adding the two squares as if 289 were on a leg.',
+  beat('example', {
+    learn: 'Two squares on this right triangle are 225 and 289. The 289 is on the hypotenuse, so the other two add up to it: ${x^2 + 225 = 289}$.',
+    teach: 'Watch two squares add up to 289.',
+    ask: 'The squares on a leg and on the hypotenuse are 225 and 289. What equation does x satisfy?',
+    answer: 'x² + 225 = 289: the squares on the legs add up to the square on the hypotenuse, and 289 is on the hypotenuse. Adding 225 + 289 would treat 289 as a leg\'s square.',
   }, async (ctx) => {
     await ctx.play(fadeOf([S.eqs.mobs], 0.4));
     S.eqs = null;
@@ -898,35 +843,18 @@
     y.lb = lab(ctx, '225', center(YT.sq.b), null, { size: big });
     y.lc = lab(ctx, '289', center(YT.sq.c), null, { size: big });
     y.lx = lab(ctx, '?', center(YT.sq.x), null, { size: big });
-    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
-    camNow(ctx, YT.box, { bottom: w.inset().bottom });
+    const eq = (S.eqs = eqsOf(ctx, ctx.narrow ? { place: 'top', align: 'center', reserve: 2 } : {}));
+    camNow(ctx, YT.box, eq.inset());
     await ctx.play(Create(y.tri, { runTime: 0.9 }));
     await ctx.play(AnimGroup([y.right.show(), Create(y.side, { runTime: 0.6 }), Write(y.x, { runTime: 0.5 })]));
     await ctx.play(LaggedStart(['b', 'c', 'x'].map((k) => y.sq[k].show({ runTime: 0.8 })), { lagRatio: 0.4 }));
     await ctx.play(AnimGroup([Write(y.lb, { runTime: 0.5 }), Write(y.lc, { runTime: 0.5 }), Write(y.lx, { runTime: 0.5 })]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'n8' });
-    tell(ctx, YT_SAY[g] || YT_SAY.n8, 'x is 8.');
-    await ctx.play(w.reveal('n8'));
-    await ctx.wait(2);
-  });
-
-  beat('your-turn-why', {
-    learn: 'Adding 225 and 289 treats 289 as a leg\'s square. It sits on the hypotenuse, so the other two squares add up to it: $x^2 + 225 = 289$.',
-    teach: 'Watch two squares add up to 289.',
-    ask: 'Why is adding 225 + 289 wrong here?',
-    answer: 'The theorem adds the squares on the legs to get the square on the hypotenuse. 289 is on the hypotenuse, so it is the total: x² + 225 = 289.',
-  }, async (ctx) => {
-    ctx.say();
-    const y = S.yt;
-    const eq = (S.eqs = eqsOf(ctx, ctx.narrow ? { place: 'top', align: 'center', reserve: 2 } : {}));
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, YT.box, eq.inset(), 0.8)]));
     await ctx.play(AnimGroup([y.sq.c.flash({ runTime: 1.2 }), ShowPassingFlash(y.sq.c.line, { color: K.violet, strokeWidth: 7, runTime: 1.2 })]));
     await ctx.play(AnimGroup([y.sq.x.flash({ runTime: 0.8 }), y.sq.b.flash({ runTime: 0.8 })]));
     await ctx.play(eq.add(`${gold('x^2')} + 225 = 289`, { id: 'yt' }).anim);
   });
 
-  beat('your-turn-solve', {
+  beat('example-solve', {
     learn: 'Take 225 from both sides: ${x^2 = 289 - 225 = 64}$. A side is the square root that isn\'t negative, so ${x = \\sqrt{64} = 8}$.',
     teach: 'Watch 225 move across the equals sign.',
     ask: 'How do you get x from x² + 225 = 289?',
@@ -941,6 +869,68 @@
     // beside the left side of the small square (also of length x), where there is room on a phone too
     y.x8 = lab(ctx, gold('x = 8'), [YT.C[0], YT.C[1] - YT.x * YT.k / 2], 'left', { gap: 9, size: labSize(ctx) + 1 });
     await ctx.play(AnimGroup([FadeOut(y.x, { runTime: 0.4 }), Write(y.x8, { runTime: 0.6 })]));
+  });
+
+  // ================================================================== your turn: one leg three times the other, hypotenuse 10
+  const Y3 = PT.Y3;
+  const Y3_OPTS = [{ id: 'n10', text: '10' }, { id: 'n15', text: '15' }, { id: 'n30', text: '30' }];
+  const Y3_SAY = {
+    n15: 'Right: 15. ${a^2 + (3a)^2 = 10^2}$ gives ${10a^2 = 100}$, so ${a^2 = 10}$; the area is ${\\tfrac12 \\cdot a \\cdot 3a = \\tfrac32 a^2 = 15}$.',
+    n30: '30 is ${a \\cdot 3a = 3a^2}$, the rectangle on the two legs. The triangle is half of it: ${\\tfrac12 \\cdot 30 = 15}$.',
+    n10: '10 is ${a^2}$, the square on the short leg. The area is ${\\tfrac12 \\cdot a \\cdot 3a = \\tfrac32 a^2 = 15}$.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. This right triangle\'s long leg is 3 times its short leg, and its hypotenuse is 10. What is the triangle\'s area?',
+    teach: 'Tap 10, 15 or 30 in the boxes below.',
+    ask: 'A right triangle\'s long leg is 3 times its short leg, and its hypotenuse is 10. What is its area?',
+    answer: '15: a² + (3a)² = 10², so 10a² = 100 and a² = 10; the area is ½ · a · 3a = (3/2)a² = 15.',
+  }, async (ctx) => {
+    await ctx.play(fadeOf([S.eqs.mobs], 0.4));
+    S.eqs = null;
+    await wipe(ctx);
+    ctx.say();
+    const y = (S.y3 = {});
+    y.reg = region(ctx, [Y3.C, Y3.A, Y3.B], { width: 2.5, fill: K.teal, fillOpacity: 0, z: 10 });
+    y.right = rightMark(ctx, Y3.C, Y3.A, Y3.B);
+    y.ca = seg(Y3.C, Y3.A, K.lav);
+    y.cb = seg(Y3.C, Y3.B, K.gold);
+    y.ab = seg(Y3.A, Y3.B, K.violet);
+    y.la = sideLab(ctx, gold('a'), Y3.C, Y3.B, Y3.A, { out: true, gap: 12 });
+    y.l3a = sideLab(ctx, lav('3a'), Y3.C, Y3.A, Y3.B, { out: true, gap: 12 });
+    y.l10 = sideLab(ctx, violet('10'), Y3.A, Y3.B, Y3.C, { out: true, gap: 12 });
+    const w = (S.opts = options(ctx, Y3_OPTS, { markWrong: true }));
+    camNow(ctx, Y3.box, { bottom: w.inset().bottom });
+    await ctx.play(Create(y.reg.line, { runTime: 0.9 }));
+    ctx.scene.add(...y.reg.mobs.filter((m) => m !== y.reg.label && m !== y.reg.line));
+    await ctx.play(AnimGroup([y.right.show(), Create(y.cb, { runTime: 0.6 }), Create(y.ca, { runTime: 0.6 }), Create(y.ab, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart([y.la, y.l3a, y.l10].map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n15' });
+    tell(ctx, Y3_SAY[g] || Y3_SAY.n15, 'The area is 15.');
+    await ctx.play(w.reveal('n15'));
+    await ctx.wait(2);
+  });
+
+  beat('your-turn-why', {
+    learn: 'By the theorem ${a^2 + (3a)^2 = 10^2}$, so ${10a^2 = 100}$ and ${a^2 = 10}$. No need for $a$ itself: the area is ${\\tfrac12 \\cdot a \\cdot 3a = \\tfrac32 a^2 = 15}$.',
+    teach: 'Watch the equation shrink to a² = 10.',
+    ask: 'How does the Pythagorean Theorem give the area without finding a?',
+    answer: 'a² + 9a² = 100 gives a² = 10. The area is ½ · a · 3a = (3/2)a², and (3/2) · 10 = 15. (a itself is √10, about 3.16.)',
+  }, async (ctx) => {
+    ctx.say();
+    const y = S.y3;
+    const eq = (S.eqs = eqsOf(ctx, { place: 'top', align: 'center', reserve: 2 }));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, Y3.box, eq.inset(), 0.8)]));
+    S.opts = null;
+    await ctx.play(eq.add(`${gold('a')}^2 + (${lav('3a')})^2 = ${violet('10')}^2`, { id: 'p' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('p', `${gold('a')}^2 + 9${gold('a')}^2 = 100`, { runTime: 1.2 }));
+    await ctx.play(eq.replace('p', `10${gold('a')}^2 = 100`, { runTime: 1.2 }));
+    await ctx.play(eq.replace('p', `${gold('a')}^2 = 10`, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([
+      eq.add(`${teal('\\alpha')} = \\tfrac12 \\cdot ${gold('a')} \\cdot ${lav('3a')} = \\tfrac32 \\cdot 10 = ${teal('15')}`, { id: 'ar' }).anim,
+      y.reg.fill(K.teal, { opacity: 0.3, runTime: 1 }),
+    ]));
   });
 
   // ================================================================== back to the signal (hook resolved)

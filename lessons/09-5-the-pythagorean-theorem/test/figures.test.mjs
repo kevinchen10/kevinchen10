@@ -71,7 +71,7 @@ test('the hinge: sides 3 and 4, opening at 120°; c² is 25 only at 90°, more w
   for (let d = F.ANG.min; d <= F.ANG.max; d++) assert.ok(inBox(F.angA(d), F.ANG.box), `${d}°`);
 });
 
-test('the converse: the given and built triangles have the same three sides; 7, 24, 25 is right', () => {
+test('the converse: the given and built triangles have the same three sides', () => {
   for (const narrow of [false, true]) {
     const v = F.cvPts(narrow);
     for (const k of ['given', 'built']) {
@@ -81,14 +81,19 @@ test('the converse: the given and built triangles have the same three sides; 7, 
       assert.ok([t.G, t.P, t.Q].every((p) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]), `${k} fits its box`);
     }
   }
-  const { P, Q, R, k, box } = F.T7;
-  assert.ok(near(F.hyp(P, Q) / k, 24) && near(F.hyp(P, R) / k, 7) && near(F.hyp(Q, R) / k, 25));
-  assert.equal(7 ** 2 + 24 ** 2, 25 ** 2);
-  assert.ok([P, Q, R].every((p) => p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3]));
-  assert.ok(near(F.angleAt(P, Q, R), 90));
 });
 
-test('your turn: squares 225 and 289 (on the hypotenuse) give x = 8; adding them gives about 22.7', () => {
+test('your turn: one leg three times the other, hypotenuse 10: a² = 10, area 15; inside its box', () => {
+  const Y = F.Y3;
+  assert.ok(near(F.angleAt(Y.C, Y.A, Y.B), 90));
+  assert.ok(near(F.hyp(Y.C, Y.A), 3 * F.hyp(Y.C, Y.B)));
+  assert.ok(near(F.hyp(Y.A, Y.B) / Y.k, 10));
+  assert.ok(near((F.hyp(Y.C, Y.B) / Y.k) ** 2, 10));
+  assert.ok(near(F.area([Y.C, Y.A, Y.B]) / Y.k ** 2, 15));
+  assert.ok([Y.C, Y.A, Y.B].every((p) => p[0] > Y.box[0] + 0.5 && p[0] < Y.box[2] - 0.5 && p[1] > Y.box[1] + 0.5 && p[1] < Y.box[3] - 0.5));
+});
+
+test('the worked example: squares 225 and 289 (on the hypotenuse) give x = 8; adding them gives about 22.7', () => {
   assert.ok(near(F.YT.x, 8) && near(F.YT.side15, 15) && near(F.YT.side17, 17));
   assert.ok(near(F.area(F.YT.sq.b) / F.YT.k ** 2, 225) && near(F.area(F.YT.sq.c) / F.YT.k ** 2, 289) && near(F.area(F.YT.sq.x) / F.YT.k ** 2, 64));
   assert.equal(Math.round(F.YT.wrong * 10) / 10, 22.7);

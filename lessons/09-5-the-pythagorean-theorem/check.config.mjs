@@ -25,7 +25,6 @@ export default {
     'idea-guess': pick('apb', 'c'),
     // the hinge opens at 120°: close it past 90° to 60°, then bring it to 90°
     'angle-drag': { right: drags('angle-drag', /bars matched: (yes|not yet)/, [[[-3.5, 1.964], [0.5, 1.964], 'not yet'], [[0.5, 1.964], [-1.5, 2.5], 'yes']], 'the bars matched') },
-    'converse-guess': pick('yes', 'no'),
-    'your-turn': pick('n8', 'n22'),
+    'your-turn': pick('n15', 'n30'),
   },
 };

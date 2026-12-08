@@ -152,21 +152,20 @@
   };
   F.cvBox = (narrow) => (narrow ? [-2.6, -5.9, 2.6, 6.1] : [-6.6, -3, 5.1, 3.1]);
 
-  // ---------------------------------------------------------------- 7, 24, 25 (△LOT of the triangle-area lesson), 0.16 of a unit per unit, turned 25°
-  F.T7 = (() => {
-    const k = 0.16, t = 25 * RAD, P = [-1.9, -1.4];
-    const Q = add(P, [24 * k * Math.cos(t), 24 * k * Math.sin(t)]); // the side of 24
-    const R = add(P, [7 * k * Math.cos(t + Math.PI / 2), 7 * k * Math.sin(t + Math.PI / 2)]); // the side of 7
-    return { P, Q, R, k, box: [-3.1, -2.2, 2.3, 0.9] };
-  })();
-
-  // ---------------------------------------------------------------- your turn: squares 225 (on CA) and 289 (on the hypotenuse); CB = x = 8
+  // ---------------------------------------------------------------- the worked example: squares 225 (on CA) and 289 (on the hypotenuse); CB = x = 8
   F.YT = { C: [-1, -1], B: [1, -1], A: [-1, 2.75], k: 0.25, box: [-5.2, -3.5, 5.2, 5.2] };
   F.YT.sq = { x: F.squareOn(F.YT.C, F.YT.B, F.YT.A), b: F.squareOn(F.YT.A, F.YT.C, F.YT.B), c: F.squareOn(F.YT.A, F.YT.B, F.YT.C) };
   F.YT.x = hyp(F.YT.C, F.YT.B) / F.YT.k; // 8
   F.YT.side15 = hyp(F.YT.C, F.YT.A) / F.YT.k; // 15
   F.YT.side17 = hyp(F.YT.A, F.YT.B) / F.YT.k; // 17
   F.YT.wrong = Math.sqrt(225 + 289); // about 22.7, the tempting answer
+
+  // ---------------------------------------------------------------- your turn: one leg three times the other, hypotenuse 10
+  // the right angle at C; CA = 3a along the bottom, CB = a up the left, a = √10; 1 world unit = 1 / k
+  F.Y3 = (() => {
+    const k = 0.55, a = Math.sqrt(10), C = [-2.6, -1.2];
+    return { k, a, C, A: [C[0] + 3 * a * k, C[1]], B: [C[0], C[1] + a * k], box: [-3.6, -2.1, 3.6, 1.7] };
+  })();
 
   // ---------------------------------------------------------------- the teaser: Florida, Cuba, Hispaniola, Puerto Rico and Bermuda (coarse)
   // longitude and latitude to world units

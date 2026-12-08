@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 40);
+  assert.equal(rows.length, 39);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,9 +47,9 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['9 + 16 = 25', '49 + 576 = 625', 'x² + 225 = 289', 'x² = 64', '√514', '4T + c² = 4T + a² + b²', 'c² = a² + b²', 'Pythagorean Theorem', 'Converse of the Pythagorean Theorem', 'Right Triangle Corollary', 'Area Postulate', 'S.S.S.', 'Percival Lowell']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['9 + 16 = 25', 'x² + 225 = 289', 'x² = 64', '10a² = 100', '(3/2)a² = 15', '4T + c² = 4T + a² + b²', 'c² = a² + b²', 'Pythagorean Theorem', 'Converse of the Pythagorean Theorem', 'Right Triangle Corollary', 'Area Postulate', 'S.S.S.', 'Percival Lowell']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 5);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
 });
 
