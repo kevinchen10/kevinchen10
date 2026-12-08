@@ -69,13 +69,22 @@
     await ctx.wait(0.01);
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   }
+  // a copy of line `fromId` slides down into a new line `id` and turns into `tex` (TransformMatchingTex): what stays the same
+  // keeps its place, what changes fades or flies in from `extra`
+  function morphDown(ctx, eq, fromId, id, tex, o = {}) {
+    const src = eq.line(fromId), at = typeof src.at === 'function' ? src.at() : src.at;
+    const copy = new Label(src.content, { space: 'hud', at: at.slice(), align: src.align, valign: src.valign, size: src.size, color: src.color, z: 30 });
+    ctx.scene.add(copy);
+    const { label } = eq.add(tex, { id });
+    return E.TransformMatchingTex(copy, label, Object.assign({ runTime: 1.3 }, o));
+  }
   const region = (ctx, pts, o = {}) => CH9.region(ctx.scene, pts, Object.assign({ color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0, z: 10 }, o));
   const addRegion = (ctx, r) => ctx.scene.add(...r.mobs.filter((m) => m !== r.label));
 
   // ================================================================== the yacht (hook)
   const Y = TR.YACHT;
   // the yacht's parts follow S.yx, its offset along the water
-  function buildYacht(ctx, x0) {
+  function buildYacht(ctx, x0, seaHalf = Y.sea[2]) {
     S.yx = x0;
     const sh = (p) => [p[0] + S.yx, p[1]];
     const live = (pts, o) => { const m = Poly(pts.map(sh), o); m.addUpdater(() => { m.pts = pts.map(sh); }); return m; };
@@ -86,7 +95,7 @@
     y.boom = live(Y.boom, { stroke: K.text, width: 3.5, z: 13 });
     y.jib = region(ctx, () => Y.jib.map(sh), { width: 2, fill: K.text, z: 9 });
     y.sail = region(ctx, () => Y.sail.map(sh), { width: 2.5, z: 10 });
-    y.sea = Line([Y.sea[0], Y.sea[1]], [Y.sea[2], Y.sea[1]], { stroke: K.muted, width: 1.5, z: 8 });
+    y.sea = Line([-seaHalf, Y.sea[1]], [seaHalf, Y.sea[1]], { stroke: K.muted, width: 1.5, z: 8 });
     return y;
   }
   const yachtMobs = (y) => [y.hull, y.keel, y.mast, y.boom, y.jib.line, y.jib.fillMob, y.sail.line, y.sail.fillMob];
@@ -153,7 +162,7 @@
     await ctx.play(Indicate(S.yacht.right, { scale: 1.3, runTime: 0.8 }));
   });
 
-  const SAIL_OPTS = [{ id: 'one', text: '1 edge' }, { id: 'two', text: '2: the edges at the right angle' }, { id: 'three', text: 'All 3 edges' }];
+  const SAIL_OPTS = [{ id: 'one', text: '1 edge' }, { id: 'two', text: '2 edges' }, { id: 'three', text: 'All 3 edges' }];
   beat('sail-guess', {
     learn: 'To find the mainsail\'s area, how few of its edges must we measure? Guess now; we\'ll check at the end.',
     teach: 'Tap 1 edge, 2 edges or all 3 edges below.',
@@ -229,7 +238,7 @@
   const IDEA_SAY = {
     rect: 'A rectangle. The copy fills the empty corner across from B, and the two triangles share the side $\\overline{AC}$.',
     bigger: 'Laid along $\\overline{AC}$, the copy doesn\'t stretch a side; it fills the empty corner across from B and makes four sides: a rectangle.',
-    trap: 'A trapezoid has only one pair of parallel sides. Here both pairs come out parallel, so the shape is a rectangle.',
+    trap: 'A trapezoid has only one pair of parallel sides. Here both pairs are parallel and the corners are right angles: a rectangle.',
   };
   // the copy waits beside the triangle (below it on a phone), then turns halfway around into the corner across from B
   const copyOff = (ctx) => (ctx.narrow ? [0, -5.6] : [6.4, 0]);
@@ -258,10 +267,10 @@
   });
 
   beat('construct', {
-    learn: 'To be sure it fits exactly, draw the line through A that\'s parallel to $\\overline{BC}$ and the line through C that\'s parallel to $\\overline{AB}$. They cross at D.',
+    learn: 'To be sure, build it. A rectangle\'s opposite sides are parallel, so draw parallels to $\\overline{BC}$ through A and to $\\overline{AB}$ through C. They meet at D.',
     teach: 'Watch two parallels meet at D.',
     ask: 'How is the fourth corner D found exactly?',
-    answer: 'D is where two lines cross: the one through A that is parallel to BC, and the one through C that is parallel to AB.',
+    answer: 'A rectangle\'s opposite sides are parallel, so D is where two lines cross: the one through A parallel to BC, and the one through C parallel to AB.',
   }, async (ctx) => {
     ctx.say();
     const t = S.rt;
@@ -275,7 +284,7 @@
   });
 
   beat('rectangle', {
-    learn: 'Both pairs of opposite sides are parallel, so ABCD is a parallelogram. Its consecutive angles add to 180°, so with B at 90°, all four are 90°.',
+    learn: 'ABCD\'s opposite sides are parallel: it\'s a parallelogram. Consecutive angles add to 180°, so with B at 90°, all four are 90°: a rectangle.',
     teach: 'Watch right angles at A, C, D.',
     ask: 'Why is ABCD a rectangle?',
     answer: 'Its opposite sides are parallel, so it is a parallelogram; by the Parallelogram Angles Property consecutive angles add to 180°, so with B = 90° every angle is 90°: a rectangle.',
@@ -313,7 +322,7 @@
   const RECT_EQ = `${A_} ABCD = ${pink('AB')} \\cdot ${gold('BC')}`;
   beat('half', {
     learn: 'By the Rectangle Area Postulate, $\\alpha ABCD = AB \\cdot BC$. The two equal halves fill it, so $2 \\cdot \\alpha\\triangle ABC = AB \\cdot BC$.',
-    teach: 'Watch the two equations write on.',
+    teach: 'Watch αABCD turn into 2 · α△ABC.',
     ask: 'What equation do the rectangle and its two halves give?',
     answer: 'αABCD = AB · BC (base times altitude), and αABCD is twice α△ABC, so 2 · α△ABC = AB · BC.',
   }, async (ctx) => {
@@ -322,7 +331,8 @@
     await ctx.play(cam(ctx, rtBox(ctx), eq.inset(), 0.8));
     await ctx.play(eq.add(RECT_EQ, { id: 'r' }).anim);
     await ctx.wait(0.3);
-    await ctx.play(eq.add(`2 \\cdot ${A_}\\triangle ABC = ${pink('AB')} \\cdot ${gold('BC')}`, { id: 'h' }).anim);
+    // the rectangle's area is two triangles' areas: αABCD becomes 2 · α△ABC, the right side stays
+    await ctx.play(morphDown(ctx, eq, 'r', 'h', `2 \\cdot ${A_}\\triangle ABC = ${pink('AB')} \\cdot ${gold('BC')}`));
   });
 
   beat('halve', {
@@ -336,12 +346,12 @@
     await ctx.play(S.rt.reg.flash());
   });
 
-  const RIGHT_THM = { name: 'Right Triangle Area Theorem', text: 'Every right triangle\'s area equals half of one leg\'s length multiplied by the other leg\'s length.' };
+  const RIGHT_THM = { name: 'Right Triangle Area Theorem', text: 'Every right triangle\'s area equals half of its two legs\' lengths multiplied together.' };
   beat('right-thm', {
-    learn: 'That\'s the *Right Triangle Area Theorem*: a right triangle\'s area is half of one leg\'s length times the other\'s.',
+    learn: 'That\'s the *Right Triangle Area Theorem*: a right triangle\'s area is half of its two legs\' lengths multiplied together.',
     teach: 'Read the theorem on the card.',
     ask: 'What does the Right Triangle Area Theorem say?',
-    answer: 'Every right triangle\'s area is half of one leg\'s length times the other leg\'s length.',
+    answer: 'Every right triangle\'s area equals half of its two legs\' lengths multiplied together: α = ½ · AB · BC here.',
   }, async (ctx) => {
     ctx.say();
     const card = (S.card = cardOf(ctx, RIGHT_THM, 'bottom'));
@@ -374,7 +384,7 @@
   });
 
   beat('altitude', {
-    learn: 'An *altitude* of a triangle runs from a vertex straight to the line through the opposite side, meeting it at a right angle. That side is its *base*.',
+    learn: 'As in a rectangle, a triangle\'s *altitude* meets its *base* at a right angle. It runs from a vertex to the line through the opposite side, the base.',
     teach: 'Watch BD drop from B onto AC.',
     ask: 'What is an altitude of a triangle, and what is its base?',
     answer: 'A segment from a vertex that meets the line through the opposite side at a right angle; that side is its base. Here BD is the altitude to base AC.',
@@ -392,7 +402,7 @@
   const OT = TR.OT;
   const OUT_OPTS = [{ id: 'inside', text: 'Inside AC' }, { id: 'outside', text: 'Past C, on line AC' }, { id: 'at-c', text: 'Exactly at C' }];
   const OUT_SAY = {
-    outside: 'Right: the angle at C is obtuse, so B hangs out past C. The perpendicular from B lands on line AC extended, outside the triangle.',
+    outside: 'Right: the angle at C is obtuse, so B hangs out past C. The perpendicular from B lands on line $\\overline{AC}$ extended, outside the triangle.',
     inside: 'B hangs out past C, because the angle at C is obtuse. So the perpendicular from B lands past C, outside the triangle.',
     'at-c': 'Only if the angle at C were a right angle. It is obtuse, so the perpendicular from B lands past C.',
   };
@@ -423,7 +433,7 @@
   });
 
   beat('three-cases', {
-    learn: 'So an altitude can lie inside the triangle, be one of its sides, or lie outside it. We want one area rule for all three.',
+    learn: 'So an altitude can lie inside the triangle, be a side (a right triangle\'s leg), or lie outside. We want one rule for all three.',
     teach: 'Compare the three altitudes.',
     ask: 'Where can an altitude of a triangle lie?',
     answer: 'Inside the triangle, along one of its sides (in a right triangle), or outside it (when the angle at the base is obtuse).',
@@ -436,7 +446,9 @@
     S.cases = cs.map((c, i) => {
       const reg = region(ctx, c.pts, { width: 2 });
       const base = seg(c.a, c.b, K.gold, { width: 3.5 });
-      const alt = i === 1 ? { show: () => Create(seg(c.apex, c.a, K.pink, { width: 3.5 }), { runTime: 0.6 }) } : CH9.altitude(ctx.scene, c.apex, c.a, c.b, { color: K.pink, width: 3.5 });
+      // a right triangle's leg is its altitude: it gets the same right-angle mark as the other two
+      const leg = i === 1 ? seg(c.apex, c.a, K.pink, { width: 3.5 }) : null, mark = i === 1 ? rightMark(ctx, c.a, c.b, c.apex, { rpx: 16, color: K.pink }) : null;
+      const alt = i === 1 ? { show: () => AnimGroup([Create(leg, { runTime: 0.6 }), mark.show()]) } : CH9.altitude(ctx.scene, c.apex, c.a, c.b, { color: K.pink, width: 3.5 });
       const low = Math.min(...c.pts.map((p) => p[1]));
       const word = new Label(`\\text{${words[i]}}`, { at: [(Math.min(...c.pts.map((p) => p[0])) + Math.max(...c.pts.map((p) => p[0]))) / 2, low], valign: 'top', dy: 12 * ctx.uiScale, size: sz, color: K.muted, z: 26 });
       return { reg, base, alt, word };
@@ -484,7 +496,7 @@
 
   const BD = pink('BD'), AC = gold('AC');
   beat('sum', {
-    learn: 'By the Area Postulate the two pieces add up. Each piece is a right triangle, so each area is half the product of its legs.',
+    learn: 'By the Area Postulate the two pieces add up. Each piece is a right triangle, so each area is half of its two legs\' lengths multiplied together.',
     teach: 'Watch each piece become ½ · leg · leg.',
     ask: 'What are the areas of the two pieces?',
     answer: 'α△ADB = ½ · AD · BD and α△BDC = ½ · DC · BD (each a right triangle with legs along BD and AC), and α△ABC is their sum.',
@@ -616,16 +628,17 @@
 
   const COROLLARY = { name: 'Equal Areas Corollary', text: 'Two triangles whose bases are equal and whose altitudes are equal have the same area.' };
   beat('corollary', {
-    learn: 'The base and the altitude never changed, so neither did the area. That\'s the *Equal Areas Corollary*, on the card.',
+    learn: 'B stayed on a line parallel to $\\overline{AC}$, so the altitude stayed 4.5. Same base, same altitude, same area: the *Equal Areas Corollary*.',
     teach: 'Read the corollary on the card.',
     ask: 'What does the Equal Areas Corollary say, and why is it true?',
     answer: 'Two triangles whose bases are equal and whose altitudes are equal have the same area, since each area is ½ · base · altitude.',
   }, async (ctx) => {
     ctx.say();
     const d = S.lv;
-    await ctx.play(AnimGroup([S.lro.hide(), FadeOut(S.counter, { runTime: 0.4 }), S.handle.hide(), d.alt.hide(), FadeOut(d.bname, { runTime: 0.4 })]));
-    const xs = [-5.4, 1.6, 5.8];
-    d.ghosts = xs.map((x) => region(ctx, [GT.A, [x, LV.y], GT.C], { width: 1.5, fill: K.teal, fillOpacity: 0.12, z: 9 }));
+    // the learner's last triangle goes too, so the three copies below stand apart
+    await ctx.play(AnimGroup([S.lro.hide(), FadeOut(S.counter, { runTime: 0.4 }), S.handle.hide(), d.alt.hide(), FadeOut(d.bname, { runTime: 0.4 }), fadeOf([d.reg.line, d.reg.fillMob], 0.5)]));
+    const xs = [-5, -0.8, 4.8];
+    d.ghosts = xs.map((x) => region(ctx, [GT.A, [x, LV.y], GT.C], { width: 1.5, fill: K.teal, fillOpacity: 0.15, z: 9 }));
     const card = (S.card = cardOf(ctx, COROLLARY, 'bottom'));
     await ctx.play(cam(ctx, LV.box, card.inset(), 0.8));
     await ctx.play(LaggedStart(d.ghosts.map((g) => g.show({ runTime: 0.8 })), { lagRatio: 0.4 }));
@@ -670,7 +683,7 @@
   });
 
   beat('lou-area', {
-    learn: 'Its altitude is LT = 24, so by the Triangle Area Theorem, $\\alpha\\triangle LOU = \\tfrac12 \\cdot 25 \\cdot 24 = 300$.',
+    learn: 'Its altitude is $LT = 24$, so by the Triangle Area Theorem, $\\alpha\\triangle LOU = \\tfrac12 \\cdot 25 \\cdot 24 = 300$.',
     teach: 'Watch 25 and 24 fly into the formula.',
     ask: 'What is the area of △LOU?',
     answer: '½ · OU · LT = ½ · 25 · 24 = 300.',
@@ -685,9 +698,9 @@
 
   const LOU_OPTS = [{ id: 'n10', text: '10' }, { id: 'n20', text: '20' }, { id: 'n24', text: '24' }];
   const LOU_SAY = {
-    n20: '20. It\'s the same triangle, so its area is still 300: $\\tfrac12 \\cdot 30 \\cdot OS = 300$, which gives OS = 20.',
-    n10: '10 forgets the ½: $30 \\cdot 10 = 300$ is a rectangle\'s area. With the half, $\\tfrac12 \\cdot 30 \\cdot OS = 300$ gives OS = 20.',
-    n24: '24 is LT, the altitude to a different base. A longer base needs a shorter altitude for the same area: OS = 20.',
+    n20: '20. It\'s the same triangle, so its area is still 300: $\\tfrac12 \\cdot 30 \\cdot OS = 300$, which gives $OS = 20$.',
+    n10: '10 forgets the ½: $30 \\cdot 10 = 300$ is a rectangle\'s area. With the half, $\\tfrac12 \\cdot 30 \\cdot OS = 300$ gives $OS = 20$.',
+    n24: '24 is $LT$, the altitude to a different base. A longer base needs a shorter altitude for the same area: $OS = 20$.',
   };
   beat('lou-guess', {
     learn: 'Now take $\\overline{LU}$, 30 long, as the base instead. Its altitude is $\\overline{OS}$, from O. How long is $\\overline{OS}$?',
@@ -742,7 +755,7 @@
     ask: 'How do the diagonals of a rhombus meet?',
     answer: 'At right angles: by the Rhombus Diagonals Theorem, the diagonals EA and GR are perpendicular, crossing at N.',
   }, async (ctx) => {
-    ctx.tint([['OU', null], ['LT', null], ['LU', null], ['OS', null], ['EA', K.gold, 'tex'], ['GR', K.pink, 'tex'], ['GN', K.pink, 'tex'], ['NR', K.pink, 'tex']]);
+    ctx.tint([['OU', null], ['LT', null], ['LU', null], ['OS', null], ['EA', K.gold, 'tex'], ['GR', K.pink, 'tex']]);
     await wipe(ctx);
     ctx.say();
     const r = (S.rh = {});
@@ -763,11 +776,12 @@
   });
 
   beat('rhombus-split', {
-    learn: 'How can triangles help? Cut along $\\overline{EA}$: two triangles on the base $\\overline{EA}$. Since $\\overline{GR} \\perp \\overline{EA}$, their altitudes are $\\overline{GN}$ and $\\overline{NR}$.',
+    learn: 'Can triangles help? $\\overline{EA}$ cuts it into two, on that base. The diagonals are perpendicular, so their altitudes are $\\overline{GN}$ and $\\overline{NR}$.',
     teach: 'Watch EA cut the rhombus in two.',
     ask: 'How does diagonal EA turn the rhombus into triangles we can handle?',
     answer: 'It cuts GERA into △GEA and △REA, both on base EA; since GR is perpendicular to EA, GN and NR are their altitudes.',
   }, async (ctx) => {
+    ctx.tint([['GN', K.pink, 'tex'], ['NR', K.pink, 'tex']]);
     ctx.say();
     const r = S.rh;
     r.gea = region(ctx, [RH.G, RH.E, RH.A], { width: 0, fill: K.teal, fillOpacity: 0.3, z: 8 });
@@ -782,7 +796,7 @@
 
   const EA = gold('EA'), GN = pink('GN'), NR = pink('NR'), GR = pink('GR');
   beat('rhombus-sum', {
-    learn: 'Each triangle\'s area is ½ · base · altitude, so $\\alpha GERA = \\tfrac12 \\cdot EA \\cdot GN + \\tfrac12 \\cdot EA \\cdot NR$. Take $\\tfrac12 \\cdot EA$ out front, as before.',
+    learn: 'Each triangle\'s area is ½ · base · altitude: $\\tfrac12 \\cdot EA \\cdot GN$ and $\\tfrac12 \\cdot EA \\cdot NR$. Both share $\\tfrac12 \\cdot EA,$ so take it out front, as before.',
     teach: 'Watch ½ · EA come out front.',
     ask: 'How do the two triangles\' areas combine?',
     answer: 'αGERA = ½ · EA · GN + ½ · EA · NR = ½ · EA(GN + NR), by the distributive property.',
@@ -795,26 +809,39 @@
   });
 
   beat('rhombus-end', {
-    learn: 'N is between G and R, so $GN + NR = GR$ and $\\alpha GERA = \\tfrac12 \\cdot EA \\cdot GR$. Here that\'s $\\tfrac12 \\cdot 4 \\cdot 7 = 14$ square units.',
+    learn: 'N is between G and R, so $GN + NR = GR$ by the Betweenness of Points Theorem. That leaves $\\alpha GERA = \\tfrac12 \\cdot EA \\cdot GR$.',
     teach: 'Watch GN + NR become GR.',
+    ask: 'Why does GN + NR become GR, and what does that leave?',
+    answer: 'N lies between G and R, so GN + NR = GR by the Betweenness of Points Theorem; that leaves αGERA = ½ · EA · GR.',
+  }, async (ctx) => {
+    ctx.tint([['GN', null], ['NR', null]]); // at most three colors in the words: GR, α and EA
+    ctx.say();
+    const eq = S.eqs, r = S.rh;
+    await ctx.play(AnimGroup([ShowPassingFlash(r.gr, { color: K.pink, strokeWidth: 8, runTime: 1 }), eq.replace('g', `${A_} GERA = ${half} \\cdot ${EA} \\cdot ${GR}`, { runTime: 1.3 })]));
+  });
+
+  beat('rhombus-num', {
+    learn: 'Here the diagonals measure $EA = 4$ and $GR = 7$. Put them in: $\\alpha GERA = \\tfrac12 \\cdot 4 \\cdot 7 = 14$ square units.',
+    teach: 'Watch 4 and 7 fly into the formula.',
     ask: 'What is the area of rhombus GERA?',
-    answer: 'GN + NR = GR (betweenness), so αGERA = ½ · EA · GR = ½ · 4 · 7 = 14 square units.',
+    answer: 'EA = 4 and GR = 7, so αGERA = ½ · EA · GR = ½ · 4 · 7 = 14 square units.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs, r = S.rh;
-    await ctx.play(eq.replace('g', `${A_} GERA = ${half} \\cdot ${EA} \\cdot ${GR}`, { runTime: 1.3 }));
-    r.l4 = lab(ctx, gold('4'), mid(RH.N, RH.A), 'right', { gap: 10 });
-    r.l7 = lab(ctx, pink('7'), mid(RH.G, RH.N), 'below', { gap: 10 });
-    await ctx.play(AnimGroup([Write(r.l4, { runTime: 0.5 }), Write(r.l7, { runTime: 0.5 })]));
-    await ctx.play(eq.add(`${A_} GERA = ${half} \\cdot ${gold('4')} \\cdot ${pink('7')} = ${teal('14')}`, { id: 'g2' }).anim);
+    // the two lengths go in the equation column, each beside its whole diagonal's name, so neither is read as a half
+    const len = eq.add(`${EA} = ${gold('4')},\\; ${GR} = ${pink('7')}`, { id: 'len' });
+    await ctx.play(AnimGroup([len.anim, ShowPassingFlash(r.ea, { color: K.gold, strokeWidth: 8, runTime: 1 }), ShowPassingFlash(r.gr, { color: K.pink, strokeWidth: 8, runTime: 1 })]));
+    await ctx.wait(0.3);
+    await ctx.play(morphDown(ctx, eq, 'g', 'g2', `${A_} GERA = ${half} \\cdot ${gold('4')} \\cdot ${pink('7')} = ${teal('14')}`, { extra: [len.label], key: [['EA', null], ['GR', null]] }));
+    await ctx.play(AnimGroup([r.gea.fill(K.teal, { opacity: 0.3, runTime: 0.6 }), r.rea.fill(K.teal, { opacity: 0.3, runTime: 0.6 })]));
   });
 
-  const RHOMBUS_THM = { name: 'Rhombus Area Theorem', text: 'Every rhombus\'s area equals half of one diagonal\'s length multiplied by the other diagonal\'s length.' };
+  const RHOMBUS_THM = { name: 'Rhombus Area Theorem', text: 'Every rhombus\'s area equals half of its two diagonals\' lengths multiplied together.' };
   beat('rhombus-thm', {
-    learn: 'That\'s the *Rhombus Area Theorem*: a rhombus\'s area is half of one diagonal\'s length times the other\'s.',
+    learn: 'That\'s the *Rhombus Area Theorem*: a rhombus\'s area is half of its two diagonals\' lengths multiplied together.',
     teach: 'Read the theorem on the card.',
     ask: 'What does the Rhombus Area Theorem say?',
-    answer: 'Every rhombus\'s area is half of one diagonal\'s length times the other diagonal\'s length.',
+    answer: 'Every rhombus\'s area equals half of its two diagonals\' lengths multiplied together: here ½ · EA · GR.',
   }, async (ctx) => {
     ctx.say();
     const card = (S.card = cardOf(ctx, RHOMBUS_THM, 'bottom'));
@@ -833,7 +860,7 @@
   };
   beat('your-turn', {
     learn: 'Your turn. Three "triangles" have sides 5, 5 and 6 cm; 5, 5 and 8 cm; and 5, 5 and 10 cm. Which has the largest area?',
-    teach: 'Tap one of the four answers below.',
+    teach: 'Tap a set of lengths, or Two of them tie.',
     ask: 'Which of the "triangles" 5, 5, 6; 5, 5, 8; 5, 5, 10 cm has the largest area?',
     answer: 'Two of them tie: 5, 5, 6 and 5, 5, 8 both have area 12 square centimeters; 5, 5, 10 lies flat, with area 0.',
   }, async (ctx) => {
@@ -856,10 +883,10 @@
   const BLANK = [['\\,', '\\;', '\\:'], ['\\,\\,', '\\;\\;', '\\:\\:'], ['\\,\\,\\,', '\\;\\;\\;', '\\:\\:\\:']];
   const trioBox = (ctx) => (ctx.narrow ? [-6.2, -3.1, 6.2, 18] : [-15.4, -2.2, 18.2, 5.6]);
   beat('your-turn-why', {
-    learn: 'The longest base was the tempting pick. But 5 + 5 = 10 exactly, so the two arcs meet on the base itself: that "triangle" lies flat, with area 0.',
+    learn: 'The 10 was tempting, but 5 + 5 = 10 isn\'t more than 10, so the Triangle Inequality Theorem rules out 5, 5, 10: it lies flat, area 0.',
     teach: 'Watch the three constructions.',
     ask: 'What goes wrong with 5, 5 and 10 cm?',
-    answer: 'The two 5 cm arcs from the ends of the 10 cm base meet on the base itself (5 + 5 = 10), so the "triangle" is flat and its area is 0.',
+    answer: 'Any two sides must be longer together than the third (the Triangle Inequality Theorem), and 5 + 5 = 10 is not: the 5 cm arcs meet on the 10 cm base itself, so the "triangle" is flat and its area is 0.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.trioLines, 0.5)]));
@@ -893,8 +920,8 @@
   // ================================================================== the hinge (live): two 5 cm sides opening
   const HG = TR.HINGE;
   beat('hinge', {
-    learn: 'Hinge two 5 cm sides at the top and drag them open. The area grows, passes 12 at bases 6 and 8, then shrinks toward 0 near 10.',
-    teach: 'Drag the white dot to open the hinge wide.',
+    learn: 'Drag the big white dot at the right end to open the hinged 5 cm sides. Watch the area as the base grows toward 10.',
+    teach: 'Drag the big white dot at the right end.',
     ask: 'As two 5 cm sides open, what happens to the base, the altitude and the area?',
     answer: 'The base grows and the altitude shrinks; the area rises to its most (about 12.5, at a right angle), passes 12 at bases 6 and 8, and falls toward 0 as the base nears 10.',
   }, async (ctx) => {
@@ -919,7 +946,7 @@
       { id: 'a', tex: '\\alpha', color: K.teal, dp: 1, value: () => TR.hingeArea(d.th), bar: { max: 12.5 }, max: 12.5 },
     ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
     let widest = TR.hingeBase(HG.th0);
-    const cnt = () => `widest base so far: ${CH9.num(widest)} cm`;
+    const cnt = () => `widest base so far: ${CH9.num(widest)} cm${widest >= 9.5 ? '' : ' (open it to almost 10)'}`;
     S.counter = T(cnt(), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
     camNow(ctx, HG.box, ins(ro.inset(), counterIns(ctx)));
     await ctx.play(AnimGroup([FadeIn(d.reg.fillMob, { runTime: 0.6 }), Create(d.sides[0], { runTime: 0.7 }), Create(d.sides[1], { runTime: 0.7 }), FadeIn(d.hdot, { runTime: 0.4 })]));
@@ -932,7 +959,7 @@
         widest = Math.max(widest, TR.hingeBase(TR.hingeOf(v)));
         ctx.store.Q = v.slice(); ctx.store.widest = widest;
         S.counter.setContent(cnt());
-        if (done()) { try { tell(ctx, 'Wide open, the two sides almost lie flat along a 10 cm base, and the area is nearly 0.', 'Wide open, the area is nearly 0.'); } catch (e) { /* the beat has moved on */ } }
+        if (done()) { try { tell(ctx, 'The area rose past 12 at base 6, fell back to 12 at base 8, and wide open, almost flat along 10 cm, it\'s nearly 0.', 'Wide open, the area is nearly 0.'); } catch (e) { /* the beat has moved on */ } }
         ctx.poke();
       },
     }));
@@ -964,7 +991,7 @@
     ctx.tint([['mast', K.pink, 'text'], ['boom', K.gold, 'text']]);
     await wipe(ctx);
     ctx.say();
-    const y = buildYacht(ctx, 0);
+    const y = buildYacht(ctx, 0, 5.5); // a shorter sea, clear of the player's arrows on a phone
     const w = (S.opts = options(ctx, SAIL_OPTS));
     w.setDraft(S.sailGuess || 'two');
     w.lock();
@@ -987,13 +1014,13 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    'Right Triangle Area Theorem: a right triangle\'s area is half the product of its legs.',
-    'Triangle Area Theorem: α = ½ · base · altitude, for any base, whether the altitude falls inside, along a side or outside.',
+    'Right Triangle Area Theorem: a right triangle\'s area is half of its two legs\' lengths multiplied together.',
+    'Triangle Area Theorem: α\u00a0=\u00a0½\u00a0·\u00a0base\u00a0·\u00a0altitude, for any base, whether the altitude falls inside, along a side or outside.',
     'Equal Areas Corollary: equal bases and equal altitudes give equal areas.',
-    'Rhombus Area Theorem: a rhombus\'s area is half the product of its diagonals.',
+    'Rhombus Area Theorem: a rhombus\'s area is half of its two diagonals\' lengths multiplied together.',
   ];
   beat('takeaway', {
-    learn: 'Keep these: a triangle\'s area is ½ · base · altitude, for any base, wherever its altitude falls. A rhombus\'s is half its diagonals\' product.',
+    learn: 'Keep these: a triangle\'s area is ½ · base · altitude, for any base. A rhombus\'s is half of its two diagonals\' lengths multiplied together.',
     teach: 'Read the four lines on screen.',
     ask: 'What are the things to keep from this lesson?',
     answer: 'The Right Triangle Area Theorem, the Triangle Area Theorem (½ · base · altitude, for any base, the altitude inside, a side or outside), the Equal Areas Corollary and the Rhombus Area Theorem.',

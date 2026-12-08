@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 43;
+const BEATS = 44;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -142,6 +142,9 @@ test('the right triangle: 2 · α△ABC = AB · BC becomes α△ABC = ½ · AB �
   assert.ok(t.includes('αABCD=AB⋅BC'), t.join('|'));
   assert.ok(t.includes('α△ABC=21​⋅AB⋅BC') || t.some((x) => /^α△ABC=.*AB⋅BC$/.test(x) && x.includes('1') && x.includes('2')), t.join('|'));
   assert.ok(!t.includes('2⋅α△ABC=AB⋅BC'), 'the halving rewrote the line');
+  await goTo(page, await idx(page, 'half')); await settle(page); await page.waitForTimeout(300);
+  t = await labels(page);
+  assert.ok(t.includes('αABCD=AB⋅BC') && t.includes('2⋅α△ABC=AB⋅BC'), `the rectangle line stays and its copy became 2 · α△ABC: ${t.join('|')}`);
   await goTo(page, await idx(page, 'betweenness')); await settle(page); await page.waitForTimeout(300);
   t = await labels(page);
   assert.ok(t.some((x) => /^α△ABC=.*⋅BD⋅AC$/.test(x)), t.join('|'));
@@ -191,13 +194,19 @@ test('△LOU: α = ½ · 25 · 24 = 300; 10 is explained as forgetting the ½; �
   await g.ctx.close();
 });
 
-test('rhombus GERA: ½ · EA(GN + NR) becomes ½ · EA · GR, and ½ · 4 · 7 = 14', async () => {
+test('rhombus GERA: ½ · EA(GN + NR) becomes ½ · EA · GR; EA = 4 and GR = 7 give ½ · 4 · 7 = 14', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'rhombus-end')); await settle(page); await page.waitForTimeout(300);
-  const t = await labels(page);
+  let t = await labels(page);
   assert.ok(t.some((x) => /^αGERA=.*⋅EA⋅GR$/.test(x)), t.join('|'));
-  assert.ok(t.some((x) => /^αGERA=.*⋅4⋅7=14$/.test(x)), t.join('|'));
   assert.ok(!t.some((x) => x.includes('GN+NR')), t.join('|'));
+  assert.ok(!t.includes('4') && !t.includes('7'), `no bare 4 or 7 beside a half-diagonal: ${t.join('|')}`);
+  await goTo(page, await idx(page, 'rhombus-num')); await settle(page); await page.waitForTimeout(300);
+  t = await labels(page);
+  assert.ok(t.some((x) => /^αGERA=.*⋅EA⋅GR$/.test(x)), t.join('|'));
+  assert.ok(t.includes('EA=4,GR=7'), t.join('|'));
+  assert.ok(t.some((x) => /^αGERA=.*⋅4⋅7=14$/.test(x)), t.join('|'));
+  assert.ok(!t.includes('4') && !t.includes('7'), `no bare 4 or 7 beside a half-diagonal: ${t.join('|')}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -209,6 +218,7 @@ test('your turn: the tempting 5, 5, 10 gets a cross and its own explanation; it 
   const g = await a.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
   assert.match(g['your-turn-why'], /tempting/);
   assert.match(g['your-turn-why'], /5 \+ 5 = 10/);
+  assert.match(g['your-turn-why'], /Triangle Inequality Theorem/);
   assert.match(g['your-turn-why'], /area 0/);
   await goTo(a.page, await idx(a.page, 'your-turn-why')); await settle(a.page); await a.page.waitForTimeout(300);
   let t = await labels(a.page);
@@ -227,6 +237,7 @@ test('the hinge: Continue opens only once the base passes 9.5; the readout shows
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'hinge')); await settle(page);
   assert.equal(await nextLocked(page), true);
+  assert.match(await page.evaluate(() => document.body.innerText), /widest base so far: 5 cm \(open it to almost 10\)/);
   await dragWorld(page, [2.5, -1.33], [3, -1]); // θ ≈ 36.9°: base 6, altitude 4
   let t = await labels(page);
   assert.ok(t.includes('6cm') && t.includes('4cm') && t.includes('12'), t.join('|'));
@@ -234,6 +245,7 @@ test('the hinge: Continue opens only once the base passes 9.5; the readout shows
   await dragWorld(page, [3, -1], [4.98, 2.56]);
   assert.equal(await nextLocked(page), false);
   assert.match(await text(page, '#caption'), /nearly 0/);
+  assert.match(await text(page, '#caption'), /12 at base 6/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -280,6 +292,12 @@ test('a takeaway beat states the four results to keep on screen, just before the
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText);
   for (const s of ['Right Triangle Area Theorem', 'Triangle Area Theorem', 'Equal Areas Corollary', 'Rhombus Area Theorem']) assert.match(t, new RegExp(s));
+  // each theorem keeps one wording: the naming caption, the takeaway line (and the card, checked in the guide's answers)
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide])));
+  for (const [id, w] of [['right-thm', 'half of its two legs\' lengths multiplied together'], ['rhombus-thm', 'half of its two diagonals\' lengths multiplied together']]) {
+    assert.ok(g[id].learn.includes(w) && g[id].answer.includes(w), `${id} says "${w}"`);
+    assert.ok(t.includes(w), `the takeaway says "${w}"`);
+  }
   assert.deepEqual(errors, []);
   await ctx.close();
 });
