@@ -3,13 +3,13 @@
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (yacht) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors, one per quantity: gold a base (and its numbers), pink an altitude (and every segment shown equal to it), teal the
-// area being found and α, lavender a second piece (and LU, the second base of LOU), violet OS (LOU's second altitude);
+// area being found and α, lavender a second piece;
 // white outlines and letters, gray construction lines. The learner's guess yellow, the truth blue; green and red only mean
 // right and wrong.
 (function (root) {
   const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, tween } = E;
   const TR = root.TRI;
-  const K = { text: '#FFFFFF', muted: '#888888', teal: '#5CD0B3', gold: '#F0AC5F', pink: '#EE8FC6', lav: '#C08CE8', violet: '#8C93F5', truth: '#58C4DD' };
+  const K = { text: '#FFFFFF', muted: '#888888', teal: '#5CD0B3', gold: '#F0AC5F', pink: '#EE8FC6', lav: '#C08CE8', truth: '#58C4DD' };
   // Colors in the words: α teal everywhere; each section adds its own segments with ctx.tint (inside $...$ only).
   const TINT = [['\\alpha', K.teal, 'tex']];
   const S = {};
@@ -54,7 +54,7 @@
   const mid = TR.mid;
   const along = (p, q, t) => [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])];
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
-  const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s), lav = (s) => col(K.lav, s), violet = (s) => col(K.violet, s);
+  const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s), lav = (s) => col(K.lav, s);
   const A_ = teal('\\alpha');
   const half = '\\tfrac{1}{2}';
   const eqsOf = (ctx, o = {}) => CH9.eqs(ctx.scene, Object.assign({ reserve: ctx.narrow ? 2 : undefined }, o));
@@ -646,107 +646,6 @@
     await ctx.play(card.flash());
   });
 
-  // ================================================================== triangle LOU: two bases, two altitudes, one area
-  const LO = TR.LOU;
-  function buildLOU(ctx) {
-    const l = (S.lou = {});
-    l.reg = region(ctx, [LO.L, LO.O, LO.U]);
-    l.ou = seg(LO.O, LO.U, K.gold);
-    l.names = names(ctx, [['L', LO.L, 90], ['O', LO.O, 200], ['U', LO.U, -20]]);
-    l.alt = CH9.altitude(ctx.scene, LO.L, LO.O, LO.U, { color: K.pink, width: 4, foot: { name: 'T', size: nameSize(ctx), nameDeg: -90 } });
-    l.l7 = lab(ctx, gold('7'), mid(LO.O, LO.T), 'below', { gap: 30 });
-    l.l18 = lab(ctx, gold('18'), mid(LO.T, LO.U), 'below', { gap: 12 });
-    l.l24 = lab(ctx, pink('24'), along(LO.T, LO.L, 0.3), 'left', { gap: 7 });
-    return l;
-  }
-  const louBox = (ctx) => LO.box;
-  beat('lou', {
-    learn: 'In △LOU, the segment $\\overline{LT}$ is an altitude to the base $\\overline{OU}$. Since OT = 7 and TU = 18, the base is $OU = 7 + 18 = 25$.',
-    teach: 'Watch 7 and 18 add up to the base OU.',
-    ask: 'How long is the base OU?',
-    answer: 'T is between O and U, so OU = OT + TU = 7 + 18 = 25.',
-  }, async (ctx) => {
-    ctx.tint([['AC', null], ['BD', null], ['OU', K.gold, 'tex'], ['LT', K.pink, 'tex']]);
-    await wipe(ctx);
-    ctx.say();
-    const l = buildLOU(ctx);
-    const eq = (S.eqs = eqsOf(ctx, { reserve: ctx.narrow ? 3 : undefined }));
-    camNow(ctx, louBox(ctx), eq.inset());
-    await ctx.play(Create(l.reg.line, { runTime: 1 }));
-    addRegion(ctx, l.reg);
-    await ctx.play(AnimGroup([Create(l.ou, { runTime: 0.6 }), LaggedStart(l.names.map((n) => Write(n, { runTime: 0.4 })), { lagRatio: 0.3 })]));
-    await ctx.play(l.alt.show({ runTime: 0.9 }));
-    await ctx.play(AnimGroup([Write(l.l7, { runTime: 0.5 }), Write(l.l18, { runTime: 0.5 }), Write(l.l24, { runTime: 0.5 })]));
-    await ctx.play(eq.add(`${gold('OU')} = ${gold('7')} + ${gold('18')}`, { id: 'ou' }).anim);
-    await ctx.wait(0.3);
-    await ctx.play(eq.replace('ou', `${gold('OU')} = ${gold('25')}`, { runTime: 1.2 }));
-  });
-
-  beat('lou-area', {
-    learn: 'Its altitude is $LT = 24$, so by the Triangle Area Theorem, $\\alpha\\triangle LOU = \\tfrac12 \\cdot 25 \\cdot 24 = 300$.',
-    teach: 'Watch 25 and 24 fly into the formula.',
-    ask: 'What is the area of △LOU?',
-    answer: '½ · OU · LT = ½ · 25 · 24 = 300.',
-  }, async (ctx) => {
-    ctx.say();
-    const eq = S.eqs, l = S.lou;
-    await ctx.play(eq.add(`${A_}\\triangle LOU = ${half} \\cdot ${gold('OU')} \\cdot ${pink('LT')}`, { id: 'a' }).anim);
-    await ctx.wait(0.3);
-    await ctx.play(eq.replace('a', `${A_}\\triangle LOU = ${half} \\cdot ${gold('25')} \\cdot ${pink('24')}`, { extra: [eq.line('ou'), l.l24], key: [['OU', null], ['LT', null]], runTime: 1.4 }));
-    await ctx.play(AnimGroup([eq.add(`${A_}\\triangle LOU = ${teal('300')}`, { id: 'a3' }).anim, l.reg.fill(K.teal, { opacity: 0.25, runTime: 0.8 })]));
-  });
-
-  const LOU_OPTS = [{ id: 'n10', text: '10' }, { id: 'n20', text: '20' }, { id: 'n24', text: '24' }];
-  const LOU_SAY = {
-    n20: '20. It\'s the same triangle, so its area is still 300: $\\tfrac12 \\cdot 30 \\cdot OS = 300$, which gives $OS = 20$.',
-    n10: '10 forgets the ½: $30 \\cdot 10 = 300$ is a rectangle\'s area. With the half, $\\tfrac12 \\cdot 30 \\cdot OS = 300$ gives $OS = 20$.',
-    n24: '24 is $LT$, the altitude to a different base. A longer base needs a shorter altitude for the same area: $OS = 20$.',
-  };
-  beat('lou-guess', {
-    learn: 'Now take $\\overline{LU}$, 30 long, as the base instead. Its altitude is $\\overline{OS}$, from O. How long is $\\overline{OS}$?',
-    teach: 'Tap 10, 20 or 24 in the boxes below.',
-    ask: 'With base LU = 30, how long is the altitude OS?',
-    answer: '20: the area is still 300, and ½ · 30 · OS = 300 gives OS = 20.',
-  }, async (ctx) => {
-    ctx.tint([['LU', K.lav, 'tex'], ['OS', K.violet, 'tex']]);
-    ctx.say();
-    const l = S.lou, eq = S.eqs;
-    await ctx.play(AnimGroup([eq.remove('ou'), eq.remove('a'), fadeOf([l.l7, l.l18], 0.4)]));
-    const w = (S.opts = options(ctx, LOU_OPTS));
-    l.lu = seg(LO.L, LO.U, K.lav);
-    l.l30 = lab(ctx, lav('30'), [LO.L[0] + 0.72 * (LO.U[0] - LO.L[0]), LO.L[1] + 0.72 * (LO.U[1] - LO.L[1])], 35); // clear of S, the midpoint of LU
-    l.os = Line(LO.O, LO.S, { stroke: K.violet, width: 3, dash: '7 6', z: 14 });
-    l.sname = vname(ctx, 'S', LO.S, 60);
-    l.sq = rightMark(ctx, LO.S, LO.U, LO.O);
-    l.osq = lab(ctx, violet('?'), along(LO.O, LO.S, 0.74), 125, { size: ctx.narrow ? 18 : 20 });
-    await ctx.play(cam(ctx, louBox(ctx), ins(eq.inset(), { bottom: w.inset().bottom }), 0.8));
-    await ctx.play(AnimGroup([Create(l.lu, { runTime: 0.7 }), Write(l.l30, { runTime: 0.6 })]));
-    await ctx.play(AnimGroup([Create(l.os, { runTime: 0.8 }), Write(l.sname, { runTime: 0.5 }), l.sq.show(), Write(l.osq, { runTime: 0.5 })]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'n20' });
-    tell(ctx, LOU_SAY[g] || LOU_SAY.n20, 'OS is 20.');
-    await ctx.play(w.reveal('n20'));
-    await ctx.wait(1.5);
-  });
-
-  beat('lou-why', {
-    learn: 'One triangle has one area, whichever base we pick: $\\tfrac12 \\cdot 30 \\cdot OS = 300$, so $15 \\cdot OS = 300$ and $OS = 20$.',
-    teach: 'Watch ½ · 30 become 15.',
-    ask: 'Why must OS be 20?',
-    answer: 'The area is 300 with either base, so ½ · 30 · OS = 300; ½ · 30 = 15, and 15 · OS = 300 gives OS = 20.',
-  }, async (ctx) => {
-    ctx.say();
-    const l = S.lou, eq = S.eqs;
-    await ctx.play(S.opts.hide());
-    l.os2 = Line(LO.O, LO.S, { stroke: K.violet, width: 4, z: 14 });
-    l.l20 = lab(ctx, violet('20'), along(LO.O, LO.S, 0.74), 125, { size: ctx.narrow ? 16 : 18 });
-    await ctx.play(AnimGroup([Create(l.os2, { runTime: 0.7 }), FadeOut([l.os, l.osq], { runTime: 0.5 })]));
-    await ctx.play(eq.add(`${half} \\cdot ${lav('30')} \\cdot ${violet('OS')} = ${teal('300')}`, { id: 'w' }).anim);
-    await ctx.wait(0.3);
-    await ctx.play(eq.replace('w', `15 \\cdot ${violet('OS')} = ${teal('300')}`, { runTime: 1.3 }));
-    await ctx.play(AnimGroup([eq.add(`${violet('OS')} = ${violet('20')}`, { id: 'w2' }).anim, Write(l.l20, { runTime: 0.6 })]));
-  });
-
   // ================================================================== the rhombus
   const RH = TR.RH;
   beat('rhombus', {
@@ -755,7 +654,7 @@
     ask: 'How do the diagonals of a rhombus meet?',
     answer: 'At right angles: by the Rhombus Diagonals Theorem, the diagonals EA and GR are perpendicular, crossing at N.',
   }, async (ctx) => {
-    ctx.tint([['OU', null], ['LT', null], ['LU', null], ['OS', null], ['EA', K.gold, 'tex'], ['GR', K.pink, 'tex']]);
+    ctx.tint([['AC', null], ['BD', null], ['EA', K.gold, 'tex'], ['GR', K.pink, 'tex']]);
     await wipe(ctx);
     ctx.say();
     const r = (S.rh = {});

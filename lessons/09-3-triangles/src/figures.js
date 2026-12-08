@@ -70,17 +70,6 @@
   F.LIVE = { y: 2.5, x0: -6.5, x1: 6.5, box: [-7, -2.9, 7, 3.3] };
   F.liveArea = (bx) => area([F.GT.A, [bx, F.LIVE.y], F.GT.C]); // always 15.75
 
-  // ---------------------------------------------------------------- triangle LOU (1 world unit = 4)
-  F.LOU = { k: 4, O: [-4.25, -3], T: [-2.5, -3], U: [2, -3], L: [-2.5, 3] };
-  F.LOU.S = foot(F.LOU.O, F.LOU.L, F.LOU.U);
-  const lk = (p, q) => hyp(p, q) * F.LOU.k;
-  Object.assign(F.LOU, {
-    OT: lk(F.LOU.O, F.LOU.T), TU: lk(F.LOU.T, F.LOU.U), OU: lk(F.LOU.O, F.LOU.U), LT: lk(F.LOU.L, F.LOU.T),
-    LU: lk(F.LOU.L, F.LOU.U), LO: lk(F.LOU.L, F.LOU.O), OS: lk(F.LOU.O, F.LOU.S),
-  });
-  F.LOU.area = area([F.LOU.L, F.LOU.O, F.LOU.U]) * F.LOU.k * F.LOU.k; // 300
-  F.LOU.box = [-5.4, -4.1, 3.4, 4];
-
   // ---------------------------------------------------------------- rhombus GERA, diagonals crossing at N
   F.RH = { G: [-3.5, 0], E: [0, 2], R: [3.5, 0], A: [0, -2], N: [0, 0] };
   F.RH.EA = hyp(F.RH.E, F.RH.A); // 4

@@ -24,7 +24,6 @@ export default {
     'outside-guess': pick('outside', 'inside'),
     // B: past C (outside), back inside, then past A
     'live-base': { right: drags('live-base', /spots tried: (\d) of 3/, [[[-0.8, 2.5], [5.5, 2.5], '1'], [[5.5, 2.5], [-2, 2.5], '2'], [[-2, 2.5], [-6, 2.5], '3']], 'three spots') },
-    'lou-guess': pick('n20', 'n10'),
     'your-turn': pick('tie', 't10'),
     // the hinge: close it to a base of about 3.4, then open it to about 9.96
     'hinge': { right: drags('hinge', /widest base so far: ([\d.]+) cm/, [[[2.5, -1.33], [1.71, -1.70], '5'], [[1.71, -1.70], [4.98, 2.56], '10']], 'the wide opening') },

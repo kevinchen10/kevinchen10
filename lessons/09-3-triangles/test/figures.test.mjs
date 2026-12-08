@@ -21,13 +21,6 @@ test('the acute triangle: base 7, altitude 4.5, area 15.75 = ½ · BD · (AD + D
   assert.ok(f[0] > F.OT.C[0], 'the obtuse triangle\'s foot lies past C');
 });
 
-test('△LOU: OT 7, TU 18, OU 25, LT 24, LU 30, area 300, OS 20', () => {
-  const L = F.LOU;
-  for (const [k, v] of Object.entries({ OT: 7, TU: 18, OU: 25, LT: 24, LU: 30, LO: 25, OS: 20, area: 300 })) assert.ok(near(L[k], v), `${k} = ${L[k]}`);
-  assert.ok(near(0.5 * L.OU * L.LT, 300)); assert.ok(near(0.5 * L.LU * L.OS, 300));
-  assert.notEqual(30 * 10, 0.5 * 30 * 10); // the tempting 10 forgets the ½
-});
-
 test('rhombus GERA: diagonals 4 and 7 cross at right angles, area 14', () => {
   const R = F.RH;
   assert.equal(R.EA, 4); assert.equal(R.GR, 7); assert.equal(R.GN + R.NR, R.GR);

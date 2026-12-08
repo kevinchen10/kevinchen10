@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 44;
+const BEATS = 40;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -177,23 +177,6 @@ test('B slides along the parallel: Continue opens after 3 spots with one outside
   await ctx.close();
 });
 
-test('△LOU: α = ½ · 25 · 24 = 300; 10 is explained as forgetting the ½; ½ · 30 · OS = 300 becomes 15 · OS = 300 and OS = 20', async () => {
-  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'lou-area')); await settle(page); await page.waitForTimeout(300);
-  let t = await labels(page);
-  assert.ok(t.some((x) => /^α△LOU=.*⋅25⋅24$/.test(x)), t.join('|'));
-  assert.ok(t.includes('α△LOU=300'), t.join('|'));
-  assert.ok(t.includes('OU=25') && !t.includes('OU=7+18'), t.join('|'));
-  await goTo(page, await idx(page, 'lou-why')); await settle(page); await page.waitForTimeout(300);
-  t = await labels(page);
-  assert.ok(t.includes('15⋅OS=300') && t.includes('OS=20'), t.join('|'));
-  assert.deepEqual(errors, []);
-  await ctx.close();
-  const g = await guessWith(LAPTOP, 'lou-guess', 'n10');
-  assert.match(await text(g.page, '#caption'), /forgets the ½/);
-  await g.ctx.close();
-});
-
 test('rhombus GERA: ½ · EA(GN + NR) becomes ½ · EA · GR; EA = 4 and GR = 7 give ½ · 4 · 7 = 14', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'rhombus-end')); await settle(page); await page.waitForTimeout(300);
@@ -272,7 +255,7 @@ test('first-timer order: shown before asked, named after the picture, one confes
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('yacht', 'mainsail'); before('right-angle', 'sail-guess'); before('right-tri', 'need'); before('need', 'idea-guess'); before('idea-guess', 'construct');
   before('halve', 'right-thm'); before('not-right', 'altitude'); before('altitude', 'outside-guess'); before('area-thm', 'confess'); before('confess', 'live-base');
-  before('live-base', 'corollary'); before('lou-area', 'lou-guess'); before('rhombus', 'rhombus-thm'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'hinge');
+  before('live-base', 'corollary'); before('rhombus', 'rhombus-thm'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'hinge');
   before('hinge', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
