@@ -91,6 +91,12 @@
     return { mobs, show: (runTime = 0.5) => AnimGroup(mobs.map((m) => Create(m, { runTime }))), hide: () => fade(mobs) };
   };
 
+  // a short tick across the middle of an angle mark (AN.arc), so two halves of a bisected angle drawn at one radius read as two
+  // equal marks instead of one arc over the whole angle
+  F.arcTick = (arc, o = {}) => live([() => arc.mid(1 - (o.half ?? 0.27)), () => arc.mid(1 + (o.half ?? 0.27))],
+    { stroke: o.color || K.lav, width: o.width || 2, z: o.z || 12 });
+  F.arcTicks = (arcs, o = {}) => arcs.map((a) => F.arcTick(a, o));
+
   // ---------------------------------------------------------------- a small paper airplane seen from above, nose at `at()` pointing
   // along heading `deg()` (degrees); its two wings, a faint paper fill and the fold down the middle
   const DART = { nose: [0.55, 0], left: [-0.45, 0.42], right: [-0.45, -0.42], tail: [-0.3, 0] };

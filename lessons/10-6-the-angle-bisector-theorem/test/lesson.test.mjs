@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 31;
+const BEATS = 32;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -189,7 +189,7 @@ test('the proof: not necessarily similar (A.A. and S.A.S. get their own reasons)
   assert.match(await captionOf(a.page), /^A\.A\. needs two pairs of equal angles/);
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'similar-try', 'sas');
-  assert.match(await captionOf(b.page), /what we want to prove, so we can't assume it/);
+  assert.match(await captionOf(b.page), /^S\.A\.S\. Similarity needs the sides around .* in proportion\. Nothing gives us that, and the angles at A and C differ: 73° and 57°/);
   await b.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'similar-try', 'no');
   assert.match(await captionOf(page), /^Not necessarily: only .* is sure\. Here △ABD's other angles are 73° and 82°, and △DBC's are 57° and 98°/);
@@ -213,7 +213,9 @@ test('△AON: NA = 40 (22.5 and 35 get their own reasons), then OU = 14 and UN =
   assert.match(await captionOf(page), /^40\. The theorem gives/);
   await has(page, '2015=NA30'); await has(page, '15⋅NA=600'); await has(page, 'NA=40'); await has(page, '40');
   await goTo(page, await idx(page, 'aon-second')); await settle(page); await page.waitForTimeout(300);
-  await has(page, 'OU=14,UN=16'); await has(page, 'AO=15+20=35'); await has(page, '14'); await has(page, '16');
+  await has(page, 'AO=15+20=35'); await has(page, '35'); await has(page, 'UNOU=ANAO=87');
+  await goTo(page, await idx(page, 'aon-parts')); await settle(page); await page.waitForTimeout(300);
+  await has(page, '30÷15=2'); await has(page, 'OU=7⋅2=14'); await has(page, 'UN=8⋅2=16'); await has(page, '14'); await has(page, '16');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -228,13 +230,13 @@ test('your turn: swapping RO and RE gets its own explanation and a red cross; RO
   assert.match(await captionOf(b.page), /^Equal sides would put V at the middle of OE, but 18 ≠ 27/);
   await b.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'r30');
-  assert.match(await captionOf(page), /^Right\. .* and RO \+ RE = 120 − 18 − 27 = 75/);
+  assert.match(await captionOf(page), /^Right\. .* and RO \+ RE = 120 − 18 − 27 = 75, which is 2 \+ 3 = 5 parts of 15/);
   assert.equal(await red(page), false);
   await has(page, '30'); await has(page, '45'); await has(page, 'RO+RE=75');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
   assert.match(await captionOf(page), /^Each side goes with the piece it touches/);
   await goTo(page, await idx(page, 'oer-kind')); await settle(page); await page.waitForTimeout(300);
-  await has(page, 'OE=18+27=45=RE');
+  await has(page, 'OE=18+27=45=RE'); await has(page, '45');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -257,7 +259,7 @@ test('first-timer order: shown before asked, named after the picture, no confess
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['contest', 'symmetric', 'lopsided', 'flat', 'edges-guess', 'bisects', 'drag-apex', 'theorem', 'name', 'similar-try', 'need-parallel', 'idea',
-    'extend', 'split', 'isosceles-guess', 'corr', 'alt', 'angles-chain', 'iso-sides', 'substitute', 'aon', 'aon-guess', 'aon-second', 'your-turn',
+    'extend', 'split', 'isosceles-guess', 'corr', 'alt', 'angles-chain', 'iso-sides', 'substitute', 'aon', 'aon-guess', 'aon-second', 'aon-parts', 'your-turn',
     'your-turn-why', 'oer-kind', 'resolve', 'midpoint', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

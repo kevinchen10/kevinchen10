@@ -116,6 +116,7 @@
   const R2 = cp([(81 + 36 - 81) / 18, Math.sqrt(36 - ((81 + 36 - 81) / 18) ** 2)]); // RO = 6, RE = 9, OE = 9 units
   R.OER = { O: O2, E: E2, R: R2, V: cp(R.lerp(O2, E2, 18 / 45)) };
   R.OER_BOX = [-0.6, -0.6, 9.6, 6.3];
+  R.OER_BOX_UNDER = [-0.6, -2.6, 9.6, 6.3]; // with room under OE for the bracket that marks its whole length
   R.OER_PERIM = 120;
 
   root.BIS = R;

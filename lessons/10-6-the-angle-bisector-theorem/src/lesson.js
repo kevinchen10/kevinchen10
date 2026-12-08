@@ -95,6 +95,7 @@
     f.tkBack = [CH5.ticks(sc, P.A, P.D, 2), CH5.ticks(sc, P.D, P.C, 2)];
     const arc = (v, p, q, o = {}) => AN.arc(sc, v, p, q, Object.assign({ color: K.lav, rpx: r, label: '', labelColor: K.lav, size: as, labelGap: 10, z: 12 }, o));
     f.arc1 = arc(P.B, P.A, P.D); f.arc2 = arc(P.B, P.D, P.C);
+    f.half12 = FIG.arcTicks([f.arc1, f.arc2]); // one tick across each half: the two halves are equal
     f.lBA = FIG.sideLabel(ctx, P.B, P.A, '7\\text{ in}', cen, { color: K.gold });
     f.lBC = FIG.sideLabel(ctx, P.B, P.C, '8\\text{ in}', cen, { color: K.pink });
     f.names = {
@@ -114,7 +115,7 @@
   // the lopsided plane at once (later visits): paper, colored edges, labels, names, the center line and its arcs
   const planeAll = (f, o = {}) => AnimGroup([
     FadeIn(f.paper, { runTime: 0.4 }), f.BA.show({ runTime: 0.5 }), f.BC.show({ runTime: 0.5 }), f.AD.show({ runTime: 0.5 }), f.DC.show({ runTime: 0.5 }),
-    f.BD.show({ runTime: 0.5 }), f.arc1.show(), f.arc2.show(), FadeIn(f.dD, { runTime: 0.3 }),
+    f.BD.show({ runTime: 0.5 }), f.arc1.show(), f.arc2.show(), ...f.half12.map((m) => Create(m, { runTime: 0.5 })), FadeIn(f.dD, { runTime: 0.3 }),
     ...['B', 'A', 'C', 'D'].map((k) => Write(f.names[k], { runTime: 0.4 })),
     ...(o.labels === false ? [] : [Write(f.lBA, { runTime: 0.4 }), Write(f.lBC, { runTime: 0.4 })]),
   ]);
@@ -148,10 +149,10 @@
   });
 
   beat('symmetric', {
-    learn: 'Most paper airplanes are *symmetric*: equally long wings at equal angles to the center line, the fold down the middle.',
+    learn: 'Most paper airplanes are *symmetric*, so they fly straight: equal wings at equal angles to the center line (the fold).',
     teach: 'Watch the two wings match.',
     ask: 'What makes a paper airplane symmetric?',
-    answer: 'Its two wings are equally long (the tick marks) and make equal angles with the center line, the fold down the middle (the lavender arcs); folding along the center line lays one wing exactly on the other.',
+    answer: 'Its two wings are equally long (the tick marks) and make equal angles with the center line, the fold down the middle (the lavender arcs, each with one tick); folding along the center line lays one wing exactly on the other. Planes are made this way so that they fly straight.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -165,6 +166,7 @@
     await ctx.play(f.BD.show({ runTime: 0.7 }));
     await ctx.play(AnimGroup([f.tk[0].show(), f.tk[1].show()]));
     await ctx.play(AnimGroup([f.arc1.show(), f.arc2.show()]));
+    await ctx.play(AnimGroup(f.half12.map((m) => Create(m, { runTime: 0.4 }))));
   });
 
   beat('lopsided', {
@@ -185,10 +187,10 @@
   });
 
   beat('flat', {
-    learn: 'The plane is flat, so its back edge AC is straight. The center line meets it at D, cutting it into two pieces, $AD$ and $DC$.',
+    learn: 'Take the back edge AC to be one straight line, so both wings lie flat. The center line meets it at D, cutting it into $AD$ and $DC$.',
     teach: 'Watch D appear on the back edge.',
     ask: 'Where is D, and what are AD and DC?',
-    answer: 'D is where the center line meets the straight back edge AC; it cuts the back edge into the pieces AD (next to A) and DC (next to C).',
+    answer: 'We take the back edge AC to be one straight line (that is what lets both wings lie flat). D is where the center line meets it; it cuts the back edge into the pieces AD (next to A) and DC (next to C).',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TV('AD'), TT('DC')]);
@@ -202,8 +204,8 @@
 
   const EDGE_OPTS = [
     { id: 'equal', text: 'AD = DC', tex: true },
-    { id: 'r78', text: '\\tfrac{AD}{DC} = \\tfrac{7}{8}', tex: true },
-    { id: 'r87', text: '\\tfrac{AD}{DC} = \\tfrac{8}{7}', tex: true },
+    { id: 'r78', text: '\\dfrac{AD}{DC} = \\dfrac{7}{8}', tex: true },
+    { id: 'r87', text: '\\dfrac{AD}{DC} = \\dfrac{8}{7}', tex: true },
   ];
   beat('edges-guess', {
     learn: 'How does D divide the back edge? Make a guess now; we will check it at the end of the lesson.',
@@ -241,8 +243,8 @@
   // ================================================================== the reshaping: B moves, BD keeps bisecting ∠B
   const tries = (n) => `tries: ${Math.min(n, 3)} of 3`;
   beat('drag-apex', {
-    learn: 'Drag the white dot at B to reshape the triangle; D moves so that BD keeps bisecting ∠B. Watch the two ratios in the readout.',
-    teach: 'Drag the white dot at B, three times.',
+    learn: 'Drag the white dot at B to three different places; D moves so BD keeps bisecting ∠B. Watch the two ratios in the readout.',
+    teach: 'Drag the white dot at B to 3 places.',
     ask: 'As B moves and BD keeps bisecting ∠B, how do AD/DC and AB/BC compare?',
     answer: 'They change with the shape but are always equal: at the start both are 0.875 (7/8), and both are 1 exactly when AB = BC.',
   }, async (ctx) => {
@@ -328,7 +330,7 @@
   const SIM_SAY = {
     no: ['Not necessarily: only $\\measuredangle 1 = \\measuredangle 2$ is sure. Here △ABD\'s other angles are 73° and 82°, and △DBC\'s are 57° and 98°.', [TL(mA(1)), TL(mA(2))]],
     aa: ['A.A. needs two pairs of equal angles. $\\measuredangle 1 = \\measuredangle 2$ is one, but the others differ: 73° and 82° against 57° and 98°.', [TL(mA(1)), TL(mA(2))]],
-    sas: ['S.A.S. Similarity needs the sides around the equal angles in proportion. That\'s what we want to prove, so we can\'t assume it.', []],
+    sas: ['S.A.S. Similarity needs the sides around $\\measuredangle 1$ and $\\measuredangle 2$ in proportion. Nothing gives us that, and the angles at A and C differ: 73° and 57°.', [TL(mA(1)), TL(mA(2))]],
   };
   beat('similar-try', {
     learn: 'Why is it true? Proportional sides often come from similar triangles. BD splits △ABC into △ABD and △DBC. Are they similar?',
@@ -341,7 +343,7 @@
     ctx.say();
     const f = S.f, P = f.P;
     await ctx.play(AnimGroup([S.card.hide(), fadeOf(S.note.mobs, 0.4)]));
-    S.halves = [FIG.region([P.A, P.B, P.D], K.vio, 0.16, 3), FIG.region([P.D, P.B, P.C], K.teal, 0.16, 3)];
+    S.halves = [FIG.region([P.A, P.B, P.D], K.text, 0.1, 3), FIG.region([P.D, P.B, P.C], K.muted, 0.24, 3)];
     await ctx.play(LaggedStart(S.halves.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
     const w = (S.opts = options(ctx, SIM_OPTS));
     await ctx.play(cam(ctx, box(BIS.PROOF_BOX), { bottom: w.inset().bottom }, 0.6));
@@ -381,13 +383,13 @@
   // the sweeping parallel to BD (model: a level line at height S.sw.y, across the proof box)
   const PAR_X = [-11.7, 3.95];
   beat('idea', {
-    learn: 'So let\'s add a parallel. Which line parallel to BD would help? Watch a few parallels sweep across the triangle.',
+    learn: 'BD cuts AC into $AD$ and $DC$. If BD were parallel to a side of some triangle, the Side-Splitter Theorem would apply. Which parallel helps?',
     teach: 'Watch the parallels sweep and stop at C.',
     ask: 'Which line parallel to BD helps, and why that one?',
-    answer: 'The one through C. Then C is a corner of the new triangle, so BD cuts its side AC into exactly the two pieces we care about, AD and DC.',
+    answer: 'The one through C. A new triangle with a corner at C has side AC, which BD cuts into exactly the two pieces we care about, AD and DC.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx);
+    paint(ctx, [TV('AD'), TT('DC')]);
     ctx.say();
     await ctx.play(fadeOf(S.sketch.mobs, 0.5));
     await ctx.wait(1.5);
@@ -398,15 +400,15 @@
     await ctx.play(E.tween(S.sw, { y: BIS.PLANE.C[1] }, { runTime: 1 }));
     await ctx.play(AnimGroup([Indicate(S.f.names.C, { scale: 1.5, runTime: 0.8 }), flash(ln, K.text)]));
     paint(ctx, [TV('AD'), TT('DC')]);
-    ctx.say('The one through C. Then C is a corner, and BD cuts that corner\'s side AC into exactly our two pieces, $AD$ and $DC$.', 'The parallel through C.');
+    ctx.say('The one through C. A new triangle with a corner at C has side AC, which BD cuts into $AD$ and $DC$.', 'The parallel through C.');
     await ctx.wait(1.2);
   });
 
   beat('extend', {
-    learn: 'Extend side AB past B until it meets that line, and call the meeting point E. Now △AEC has BD parallel to its side EC.',
+    learn: 'BD also passes through B, so extend AB past B until it meets that line, at E. Now △AEC has BD parallel to its side EC.',
     teach: 'Watch AB extend to meet the line at E.',
     ask: 'How is the point E made, and what triangle does it give?',
-    answer: 'Side AB is extended past B until it meets the line through C parallel to BD; they meet at E. In △AEC, BD is parallel to the side EC, with B on AE and D on AC.',
+    answer: 'BD passes through B, so the new triangle\'s other side should run through B: side AB is extended past B until it meets the line through C parallel to BD, at E. In △AEC, BD is parallel to the side EC, with B on AE and D on AC.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -437,17 +439,17 @@
   const ISO_OPTS = [{ id: 'iso', text: 'Isosceles' }, { id: 'equi', text: 'Equilateral' }, { id: 'right', text: 'Right' }];
   const ISO_SAY = {
     iso: 'Isosceles. The next steps show why: its angles at E and at C turn out to be equal.',
-    equi: 'Its angle at B is 130° here, far from 60°, so it isn\'t equilateral. Its angles at E and C are equal: it\'s isosceles.',
-    right: 'None of its angles is a right angle: they are 25°, 25° and 130°. Two equal angles make it isosceles.',
+    equi: 'Its angle at B is clearly wider than 90°, far from the 60° of an equilateral triangle. Its angles at E and C turn out equal: it\'s isosceles.',
+    right: 'Its angle at B is wider than 90°, the other two narrower: none is a right angle. Its angles at E and C turn out equal: isosceles.',
   };
   beat('isosceles-guess', {
-    learn: 'Look at △BCE, the triangle with corners B, C and E. What kind of triangle is it?',
+    learn: 'BE and $BC$ (8 in) are both sides of △BCE, the triangle with corners B, C and E. What kind of triangle is it?',
     teach: 'Tap one of the three boxes below.',
     ask: 'What kind of triangle is △BCE?',
     answer: 'Isosceles: its angles at E and C are equal (25° each here), so the sides facing them, BC and BE, are equal.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx);
+    paint(ctx, [TP('BC')]);
     ctx.say();
     const f = S.f;
     await ctx.play(FadeIn(f.bce, { runTime: 0.6 }));
@@ -514,7 +516,7 @@
   });
 
   beat('iso-sides', {
-    learn: 'Equal angles face equal sides: the Isosceles Triangle Converse. ∡3 faces BC and ∡4 faces BE, so $BE = BC$.',
+    learn: 'Equal angles face equal sides: the Isosceles Triangle Converse. ∡3 faces $BC$ and ∡4 faces $BE$, so the two are equal.',
     teach: 'Watch BE turn pink like BC.',
     ask: 'Why is BE = BC?',
     answer: 'In △BCE the angles at E and C are equal (∡3 = ∡4). The side facing ∡3 is BC and the side facing ∡4 is BE, so by the Isosceles Triangle Converse, BE = BC.',
@@ -545,7 +547,7 @@
     await ctx.wait(0.3);
     await ctx.play(eq.replace('p', `\\dfrac{${vio('AD')}}{${teal('DC')}} = \\dfrac{${gold('AB')}}{${pink('BC')}}`, { extra: ['be'], key: [['BE', null], [null, 'BC']], runTime: 1.4 }));
     await ctx.play(AnimGroup([fadeOf([f.BE.mobs, f.CE.mobs, f.dE, f.names.E, f.bce,
-      f.ch.map((c) => c.mobs), f.tkIso.map((t) => t.mobs)], 0.6), f.arc3.hide(), f.arc4.hide(), eq.remove('be')]));
+      f.ch.map((c) => c.mobs), f.tkIso.map((t) => t.mobs)], 0.6), f.arc3.hide(), f.arc4.hide(), eq.remove('be'), eq.remove('ang')]));
     await ctx.play(AnimGroup([flash(f.AD.line, K.vio), flash(f.DC.line, K.teal), flash(f.BA.line, K.gold), flash(f.BC.line, K.pink)]));
   });
 
@@ -574,10 +576,11 @@
     a.dR = FIG.dot(AON.R);
     const r = arcR(ctx);
     a.arcs = [AN.arc(sc, AON.N, AON.O, AON.R, { color: K.lav, rpx: r, label: '', z: 12 }), AN.arc(sc, AON.N, AON.R, AON.A, { color: K.lav, rpx: r, label: '', z: 12 })];
+    a.arcs.push(...FIG.arcTicks(a.arcs));
     await ctx.play(LaggedStart([a.ON, a.OR, a.RA, a.NA].map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.3 }));
     await ctx.play(AnimGroup([FadeIn(a.dR, { runTime: 0.3 }), ...Object.values(a.names).map((m) => Write(m, { runTime: 0.4 }))]));
     await ctx.play(a.NR.show({ runTime: 0.6 }));
-    await ctx.play(AnimGroup(a.arcs.map((m) => m.show())));
+    await ctx.play(AnimGroup(a.arcs.map((m) => (m.show ? m.show() : Create(m, { runTime: 0.5 })))));
     await ctx.play(LaggedStart(['ON', 'OR', 'RA', 'NA'].map((k) => Write(a.l[k], { runTime: 0.5 })), { lagRatio: 0.3 }));
   });
 
@@ -617,37 +620,60 @@
   });
 
   beat('aon-second', {
-    learn: 'Now let AU bisect ∠OAN instead. Then $\\tfrac{OU}{UN} = \\tfrac{35}{40} = \\tfrac{7}{8}$. ON is 30 mm, 15 parts of 2 mm, so OU = 14 and UN = 16.',
-    teach: 'Watch U split ON.',
-    ask: 'In the same triangle, AU bisects ∠OAN. How does U split ON?',
-    answer: 'The sides beside the angle at A are AO = 15 + 20 = 35 and AN = 40, so OU/UN = 35/40 = 7/8. ON = 30 splits into 7 + 8 = 15 equal parts of 2 mm: OU = 14 mm and UN = 16 mm.',
+    learn: 'Now let AU bisect ∠OAN instead. Then $\\tfrac{OU}{UN} = \\tfrac{AO}{AN} = \\tfrac{35}{40} = \\tfrac{7}{8}$.',
+    teach: 'Watch AU bisect ∠A and split ON.',
+    ask: 'In the same triangle, AU bisects ∠OAN. In what ratio does U split ON?',
+    answer: 'The sides beside the angle at A are AO = 15 + 20 = 35 and AN = 40, so by the Angle Bisector Theorem OU/UN = AO/AN = 35/40 = 7/8.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TV('OU'), TT('UN')]);
     ctx.say();
     const eq = S.eqs, a = S.aon, sc = ctx.scene, r = arcR(ctx);
-    await ctx.play(AnimGroup([S.opts.hide(), eq.clear(), fadeOf([a.NR.mobs, a.dR, a.names.R], 0.5), ...a.arcs.map((m) => m.hide())]));
+    await ctx.play(AnimGroup([S.opts.hide(), eq.clear(), fadeOf([a.NR.mobs, a.dR, a.names.R, a.arcs], 0.5)]));
     await ctx.play(cam(ctx, BIS.AON_BOX, eq.inset(), 0.5));
     // AO is one side now: gold, 35
     const seg = (p, q, c, o = {}) => CH5.seg(sc, p, q, Object.assign({ color: c, width: 2.5, z: 9 }, o));
     a.AO = seg(AON.O, AON.A, K.gold);
     a.l.AO = FIG.sideLabel(ctx, AON.O, AON.A, '35', aonCen, { color: K.gold });
-    await ctx.play(AnimGroup([fadeOf([a.l.OR, a.l.RA, a.OR.mobs, a.RA.mobs], 0.4), a.AO.show({ runTime: 0.6 })]));
+    await ctx.play(AnimGroup([fadeOf([a.l.OR, a.l.RA, a.OR.mobs, a.RA.mobs], 0.4), a.AO.show({ runTime: 0.6 }), Write(a.l.AO, { runTime: 0.5 })]));
     await ctx.play(eq.add(`${gold('AO')} = 15 + 20 = ${gold('35')}`, { id: 'ao' }).anim);
-    // the bisector from A
+    // the bisector from A, its two equal halves ticked
     a.AU = seg(AON.A, AON.U, K.text, { width: 2 });
-    a.dU = FIG.dot(AON.U); a.nU = FIG.name(ctx, AON.U, 'U', 270, { gap: 6 });
+    a.dU = FIG.dot(AON.U); a.nU = FIG.name(ctx, AON.U, 'U', 45, { gap: 6 }); // above ON, inside the triangle: the 30 and later the 14 and 16 sit below
     a.arcsA = [AN.arc(sc, AON.A, AON.O, AON.U, { color: K.lav, rpx: r + 6, label: '', z: 12 }), AN.arc(sc, AON.A, AON.U, AON.N, { color: K.lav, rpx: r + 6, label: '', z: 12 })];
+    a.tickA = FIG.arcTicks(a.arcsA);
     await ctx.play(a.AU.show({ runTime: 0.7 }));
-    await ctx.play(AnimGroup([FadeIn(a.dU, { runTime: 0.3 }), Write(a.nU, { runTime: 0.4 }), ...a.arcsA.map((m) => m.show())]));
-    // ON splits at U into OU (violet) and UN (teal)
+    await ctx.play(AnimGroup([FadeIn(a.dU, { runTime: 0.3 }), Write(a.nU, { runTime: 0.4 }), ...a.arcsA.map((m) => m.show()), ...a.tickA.map((m) => Create(m, { runTime: 0.5 }))]));
+    // ON splits at U into OU (violet) and UN (teal); the 30 stays for the next step
     a.OU = seg(AON.O, AON.U, K.vio); a.UN = seg(AON.U, AON.N, K.teal);
-    a.l.OU = FIG.sideLabel(ctx, AON.O, AON.U, '14', aonCen, { color: K.vio }); a.l.UN = FIG.sideLabel(ctx, AON.U, AON.N, '16', aonCen, { color: K.teal });
+    await ctx.play(AnimGroup([a.OU.show({ runTime: 0.6 }), a.UN.show({ runTime: 0.6 })]));
     await ctx.play(eq.add(`\\dfrac{${vio('OU')}}{${teal('UN')}} = \\dfrac{${gold('AO')}}{${pink('AN')}} = \\dfrac{7}{8}`, { id: 'r' }).anim);
-    await ctx.play(AnimGroup([fadeOf([a.l.ON, a.ON.mobs], 0.4), a.OU.show({ runTime: 0.6 }), a.UN.show({ runTime: 0.6 })]));
-    await ctx.play(eq.add(`${vio('OU')} = 14,\\ \\ ${teal('UN')} = 16`, { id: 'r2' }).anim);
     await ctx.play(cam(ctx, BIS.AON_BOX, eq.inset(), 0.4));
-    await ctx.play(AnimGroup([Write(a.l.OU, { runTime: 0.5 }), Write(a.l.UN, { runTime: 0.5 })]));
+  });
+
+  beat('aon-parts', {
+    learn: 'So $OU$ is 7 parts and $UN$ is 8 parts of one size. ON = 30 is 7 + 8 = 15 parts of 2 mm: OU = 7 · 2 = 14 and UN = 8 · 2 = 16.',
+    teach: 'Watch ON split into 15 equal parts.',
+    ask: 'OU/UN = 7/8 and ON = 30. How long are OU and UN?',
+    answer: 'OU/UN = 7/8 means OU is 7 and UN is 8 parts of one size, so ON = 30 is 7 + 8 = 15 equal parts of 30 ÷ 15 = 2 mm: OU = 7 · 2 = 14 mm and UN = 8 · 2 = 16 mm.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TV('OU'), TT('UN')]);
+    ctx.say();
+    const eq = S.eqs, a = S.aon, sc = ctx.scene;
+    await ctx.play(eq.remove('ao'));
+    // 15 equal parts of ON: gray ticks, the 7th at U
+    a.parts = Array.from({ length: 14 }, (_, k) => CH5.ticks(sc, AON.O, AON.N, 1, { at: (k + 1) / 15, len: 9, color: K.muted, width: 1.6, z: 10 }));
+    await ctx.play(LaggedStart(a.parts.map((t) => t.show({ runTime: 0.25 })), { lagRatio: 0.25 }));
+    await ctx.play(AnimGroup([flash(a.ON.line, K.gold), Indicate(a.l.ON, { scale: 1.4, runTime: 0.8 })]));
+    await ctx.play(eq.add(`${gold('30')} \\div 15 = 2`, { id: 'unit' }).anim);
+    await ctx.play(AnimGroup([flash(a.OU.line, K.vio)]));
+    await ctx.play(eq.add(`${vio('OU')} = 7 \\cdot 2 = 14`, { id: 'r2' }).anim);
+    await ctx.play(AnimGroup([flash(a.UN.line, K.teal)]));
+    await ctx.play(eq.add(`${teal('UN')} = 8 \\cdot 2 = 16`, { id: 'r3' }).anim);
+    await ctx.play(cam(ctx, BIS.AON_BOX, eq.inset(), 0.4));
+    a.l.OU = FIG.sideLabel(ctx, AON.O, AON.U, '14', aonCen, { color: K.vio }); a.l.UN = FIG.sideLabel(ctx, AON.U, AON.N, '16', aonCen, { color: K.teal });
+    await ctx.play(AnimGroup([fadeOf([a.l.ON, a.ON.mobs], 0.4), Write(a.l.OU, { runTime: 0.5 }), Write(a.l.UN, { runTime: 0.5 })]));
   });
 
   // ================================================================== your turn: △OER
@@ -655,7 +681,7 @@
   const oerCen = () => [(OER.O[0] + OER.E[0] + OER.R[0]) / 3, (OER.O[1] + OER.E[1] + OER.R[1]) / 3];
   const YT_OPTS = [{ id: 'r30', text: 'RO\u00a0=\u00a030, RE\u00a0=\u00a045' }, { id: 'r45', text: 'RO\u00a0=\u00a045, RE\u00a0=\u00a030' }, { id: 'r375', text: 'Both 37.5' }];
   const YT_SAY = {
-    r30: ['Right. $\\tfrac{RO}{RE} = \\tfrac{18}{27} = \\tfrac{2}{3}$, and RO + RE = 120 − 18 − 27 = 75: 2 parts and 3 parts of 15.', [TG('RO'), TP('RE')]],
+    r30: ['Right. $\\tfrac{RO}{RE} = \\tfrac{18}{27} = \\tfrac{2}{3}$, and RO + RE = 120 − 18 − 27 = 75, which is 2 + 3 = 5 parts of 15: RO = 30 and RE = 45.', [TG('RO'), TP('RE')]],
     r45: ['That swaps them. $OV$ touches RO, so RO goes with the shorter piece: $\\tfrac{RO}{RE} = \\tfrac{18}{27}$, so RO = 30 and RE = 45.', [TV('OV'), TG('RO'), TP('RE')]],
     r375: ['Equal sides would put V at the middle of OE, but 18 ≠ 27. Instead $\\tfrac{RO}{RE} = \\tfrac{18}{27} = \\tfrac{2}{3}$: RO = 30 and RE = 45.', [TG('RO'), TP('RE')]],
   };
@@ -663,7 +689,7 @@
     learn: 'Your turn. △OER has perimeter 120 mm, and RV bisects ∠ORE. $OV = 18$ and $VE = 27$. Find RO and RE.',
     teach: 'Tap one of the three boxes below.',
     ask: 'In △OER the perimeter is 120 mm, RV bisects ∠ORE, OV = 18 and VE = 27. How long are RO and RE?',
-    answer: 'RO = 30 mm and RE = 45 mm. RO/RE = OV/VE = 18/27 = 2/3, and RO + RE = 120 − 45 = 75, which is 5 parts of 15: RO = 2 · 15, RE = 3 · 15.',
+    answer: 'RO = 30 mm and RE = 45 mm. RO/RE = OV/VE = 18/27 = 2/3, so RO is 2 parts and RE 3 parts of one size; RO + RE + 45 = 120 gives RO + RE = 75, which is 2 + 3 = 5 parts of 15: RO = 2 · 15 = 30, RE = 3 · 15 = 45.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TV('OV'), TT('VE')]);
@@ -681,9 +707,10 @@
     y.dV = FIG.dot(OER.V);
     const r = arcR(ctx);
     y.arcs = [AN.arc(sc, OER.R, OER.O, OER.V, { color: K.lav, rpx: r, label: '', z: 12 }), AN.arc(sc, OER.R, OER.V, OER.E, { color: K.lav, rpx: r, label: '', z: 12 })];
+    y.tickR = FIG.arcTicks(y.arcs);
     await ctx.play(LaggedStart([y.RO, y.RE, y.OV, y.VE].map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.3 }));
     await ctx.play(AnimGroup([FadeIn(y.dV, { runTime: 0.3 }), ...Object.values(y.names).map((m) => Write(m, { runTime: 0.4 }))]));
-    await ctx.play(AnimGroup([y.RV.show({ runTime: 0.6 }), ...y.arcs.map((m) => m.show())]));
+    await ctx.play(AnimGroup([y.RV.show({ runTime: 0.6 }), ...y.arcs.map((m) => m.show()), ...y.tickR.map((m) => Create(m, { runTime: 0.5 }))]));
     await ctx.play(LaggedStart(['OV', 'VE', 'RO', 'RE'].map((k) => Write(y.l[k], { runTime: 0.5 })), { lagRatio: 0.3 }));
     await ctx.play(eq.add(gray('\\rho\\,\\triangle OER = 120'), { id: 'rho' }).anim);
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
@@ -695,8 +722,11 @@
     ctx.say(s[0], 'RO = 30 mm, RE = 45 mm.');
     await ctx.play(w.reveal('r30'));
     await ctx.play(eq.add(`\\dfrac{${gold('RO')}}{${pink('RE')}} = \\dfrac{${vio('18')}}{${teal('27')}} = \\dfrac{2}{3}`, { id: 'yr' }).anim);
-    await ctx.play(eq.add(`${gold('RO')} + ${pink('RE')} = 75`, { id: 'ys' }).anim);
+    // the perimeter, less the 18 + 27 of OE: 45 and 120 leave, 75 arrives
+    await ctx.play(eq.add(`${gold('RO')} + ${pink('RE')} + 45 = 120`, { id: 'ys' }).anim);
     await ctx.play(cam(ctx, BIS.OER_BOX, ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('ys', `${gold('RO')} + ${pink('RE')} = 75`, { key: [['+ 45', null], ['120', null], [null, '75']], runTime: 1.3 }));
     y.l.RO.setContent('30'); y.l.RE.setContent('45');
     await ctx.play(AnimGroup([Indicate(y.l.RO, { scale: 1.4, runTime: 0.8 }), Indicate(y.l.RE, { scale: 1.4, runTime: 0.8 })]));
     await ctx.wait(1);
@@ -727,11 +757,21 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    const eq = S.eqs, sc = ctx.scene;
+    const eq = S.eqs, sc = ctx.scene, y = S.oer, u = ctx.uiScale;
     await ctx.play(eq.add(`OE = 18 + 27 = 45 = ${pink('RE')}`, { id: 'oe' }).anim);
-    await ctx.play(cam(ctx, BIS.OER_BOX, eq.inset(), 0.4));
-    S.oerTicks = [CH5.ticks(sc, OER.O, OER.E, 1, { at: 0.75 }), CH5.ticks(sc, OER.R, OER.E, 1)];
+    await ctx.play(cam(ctx, BIS.OER_BOX_UNDER, eq.inset(), 0.6));
+    // the whole of OE: a gray bracket under it (below the 18, the 27 and the name V), labeled 45, with the tick on it
+    const down = (px) => px * u / sc.cam.s;
+    const deep = ctx.narrow ? 46 : 52, hook = 7;
+    const bO = () => [OER.O[0], OER.O[1] - down(deep)], bE = () => [OER.E[0], OER.E[1] - down(deep)];
+    const br = FIG.live([() => [OER.O[0], OER.O[1] - down(deep - hook)], bO, bE, () => [OER.E[0], OER.E[1] - down(deep - hook)]], { stroke: K.muted, width: 1.6, z: 8 });
+    const l45 = FIG.wlab('45', () => FIG.lerp(bO(), bE(), 0.5), { valign: 'top', dy: 6 * u, size: ctx.narrow ? 15 : 17, color: K.muted });
+    S.oerTicks = [CH5.ticks(sc, bO, bE, 1), CH5.ticks(sc, OER.R, OER.E, 1)];
+    S.oerBracket = [br, l45];
+    await ctx.play(AnimGroup([flash(y.OV.line), flash(y.VE.line)]));
+    await ctx.play(AnimGroup([Create(br, { runTime: 0.6 }), Write(l45, { runTime: 0.5 })]));
     await ctx.play(AnimGroup(S.oerTicks.map((t) => t.show())));
+    await ctx.play(AnimGroup([Indicate(l45, { scale: 1.3, runTime: 0.8 }), Indicate(y.l.RE, { scale: 1.3, runTime: 0.8 })]));
   });
 
   // ================================================================== back to the plane
@@ -744,7 +784,7 @@
     learn: 'Back to the plane. Its center line BD bisects the nose angle, so the theorem fixes how D cuts the back edge. Here\'s your saved guess.',
     teach: 'Watch 7 and 8 drop in; compare your saved guess.',
     ask: 'How does D divide the lopsided plane\'s back edge, and how did your guess compare?',
-    answer: 'AD/DC = AB/BC = 7/8, by the Angle Bisector Theorem: the center line bisects the angle at the nose. AD is about 2.99 inches and DC about 3.42.',
+    answer: 'AD/DC = AB/BC = 7/8, by the Angle Bisector Theorem: the center line bisects the angle at the nose. The data fix only this ratio, not the two lengths.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -794,8 +834,8 @@
 
   // ================================================================== takeaway and teaser
   const KEEP_NARROW = [
-    `\\begin{aligned}&\\text{A bisector of a triangle's angle cuts}\\\\ &\\text{the opposite side in the ratio of the}\\\\ &\\text{other two sides: } \\dfrac{${vio('AD')}}{${teal('DC')}} = \\dfrac{${gold('AB')}}{${pink('BC')}}\\end{aligned}`,
-    '\\begin{aligned}&\\text{Each piece goes with the side}\\\\ &\\text{it touches.}\\end{aligned}',
+    `\\begin{aligned}&\\text{A bisector of a triangle's angle}\\\\ &\\text{cuts the opposite side in the}\\\\ &\\text{ratio of the other two sides:}\\\\ &\\dfrac{${vio('AD')}}{${teal('DC')}} = \\dfrac{${gold('AB')}}{${pink('BC')}}\\end{aligned}`,
+    '\\begin{aligned}&\\text{Each piece goes with}\\\\ &\\text{the side it touches.}\\end{aligned}',
   ];
   const KEEP_WIDE = [
     `\\begin{aligned}&\\text{A bisector of a triangle's angle cuts the opposite side}\\\\ &\\text{in the ratio of the other two sides: } \\dfrac{${vio('AD')}}{${teal('DC')}} = \\dfrac{${gold('AB')}}{${pink('BC')}}\\end{aligned}`,
