@@ -40,6 +40,7 @@
     // ▱ABCD: angles 67.6° and 112.4°; AB = DC = 5.0, AD = BC = 3.7; the diagonals AC = 7.2 and DB = 5.0 cross at E (0.2, 0.1)
     ABCD: { A: [-3, -1.6], B: [2, -1.6], C: [3.4, 1.8], D: [-1.6, 1.8] },
     ABCD_BOX: [-4.6, -2.6, 4.6, 2.8],
+    ABCD_TIGHT: [-3.5, -1.9, 3.9, 2.1],
     BOUNDS: [-4.4, -2.6, 4.4, 2.8],
     // four shapes a drag might pass through (A stays; C = B + D − A), drawn faintly in the confession
     GHOSTS: [

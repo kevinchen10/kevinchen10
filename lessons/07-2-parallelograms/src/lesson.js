@@ -243,7 +243,8 @@
   });
 
   // ================================================================== ▱ABCD
-  const ABCD_SPEC = (ctx, ins) => spec(WD.ABCD_BOX, { topPx: 26, botPx: 26, ins, maxS: 70 });
+  // the drag beats frame the whole box a corner may reach; every other beat frames ▱ABCD itself, larger
+  const ABCD_SPEC = (ctx, ins, roomy = false) => spec(roomy ? WD.ABCD_BOX : WD.ABCD_TIGHT, { topPx: 26, botPx: 26, ins, maxS: 70 });
   const E0 = [0.2, 0.1]; // where the grown shape A is centered: ▱ABCD's center
   beat('what-share', {
     learn: 'By definition, a parallelogram has both pairs of opposite sides parallel. What else must every parallelogram have? Let’s find out.',
@@ -360,7 +361,7 @@
     S.opts = null;
     const R = (S.read = CH7.readout(ctx.scene, [lenRow(sh, 'A', 'B', K.gold), lenRow(sh, 'D', 'C', K.gold), lenRow(sh, 'A', 'D', K.pink), lenRow(sh, 'B', 'C', K.pink)]));
     explore(ctx, sh, 'Every shape you made kept AB = DC and AD = BC.', 'Opposite sides stay equal.');
-    await ctx.play(AnimGroup([R.show(), cam(ctx, ABCD_SPEC(ctx, merge(R.inset(), counterIns(ctx))), { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ABCD_SPEC(ctx, merge(R.inset(), counterIns(ctx)), true), { runTime: 0.7 })]));
     await runExplore(ctx, sh);
   });
 
@@ -381,7 +382,8 @@
   });
 
   // ================================================================== the proof of the Sides Property
-  const LINE_BOX = [-4.9, -2.5, 5.1, 2.7];
+  // the sides stretched into lines run to the edge of the picture (a phone's picture is narrower)
+  const LINE_BOX = (ctx) => (ctx.narrow ? [-3.9, -2.3, 4.3, 2.5] : [-4.9, -2.5, 5.1, 2.7]);
   beat('diagonal-db', {
     learn: 'A proof covers every parallelogram at once. Start by drawing diagonal DB: it cuts ▱ABCD into two triangles, △DCB and △BAD.',
     teach: 'DB makes △DCB and △BAD.',
@@ -408,7 +410,7 @@
   }, async (ctx) => {
     ctx.say();
     const P = S.sh.poly;
-    S.lines = [dashed(P.pt('D'), P.pt('C'), LINE_BOX), dashed(P.pt('A'), P.pt('B'), LINE_BOX)];
+    S.lines = [dashed(P.pt('D'), P.pt('C'), LINE_BOX(ctx)), dashed(P.pt('A'), P.pt('B'), LINE_BOX(ctx))];
     await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.9 }))));
     S.db.set({ width: 3.5 });
     await ctx.play(segFlash(P.pt('D'), P.pt('B'), K.text, 0.9));
@@ -441,7 +443,7 @@
     ctx.say();
     const P = S.sh.poly;
     await fadeAway(ctx, S.lines, 0.5);
-    S.lines = [dashed(P.pt('A'), P.pt('D'), LINE_BOX), dashed(P.pt('B'), P.pt('C'), LINE_BOX)];
+    S.lines = [dashed(P.pt('A'), P.pt('D'), LINE_BOX(ctx)), dashed(P.pt('B'), P.pt('C'), LINE_BOX(ctx))];
     await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.9 }))));
     S.ang[3] = amark(ctx, P, ANG[3], K.lav, 2, '3', { rpx: ctx.narrow ? 24 : 30 });
     S.ang[4] = amark(ctx, P, ANG[4], K.lav, 2, '4', { rpx: ctx.narrow ? 24 : 30 });
@@ -550,7 +552,7 @@
     say(ctx, CONSEC_SAY[g] || CONSEC_SAY.d180, '∡A + ∡D = 180°.');
     await ctx.play(w.reveal('d180'));
     for (const v of ['A', 'D']) { S.arc[v].set({ color: K.text, labelColor: K.text }); S.arc[v].setLabel(''); }
-    S.lines = [dashed(P.pt('A'), P.pt('B'), LINE_BOX), dashed(P.pt('D'), P.pt('C'), LINE_BOX), dashed(P.pt('A'), P.pt('D'), LINE_BOX)];
+    S.lines = [dashed(P.pt('A'), P.pt('B'), LINE_BOX(ctx)), dashed(P.pt('D'), P.pt('C'), LINE_BOX(ctx)), dashed(P.pt('A'), P.pt('D'), LINE_BOX(ctx))];
     S.rows = [topLine(ctx, 0, `${mA('A')} + ${mA('D')} = ${deg('180')}`)];
     await ctx.play(AnimGroup([Transform(ad, { width: lw(ctx) }, { runTime: 0.5 }), ...S.lines.map((m) => Create(m, { runTime: 0.9 }))]));
     await ctx.play(Write(S.rows[0], { runTime: 0.8 }));
@@ -583,7 +585,7 @@
     S.arc.C = amark(ctx, P, 'C', K.text, 1, '', { rpx: ctx.narrow ? 22 : 28 });
     await ctx.play(AnimGroup([S.arc.B.show(), S.arc.C.show()]));
     for (const [u, v, l1, l2] of CONSEC_STEPS) {
-      const ls = [dashed(P.pt(l1[0]), P.pt(l1[1]), LINE_BOX), dashed(P.pt(l2[0]), P.pt(l2[1]), LINE_BOX), dashed(P.pt(u), P.pt(v), LINE_BOX)];
+      const ls = [dashed(P.pt(l1[0]), P.pt(l1[1]), LINE_BOX(ctx)), dashed(P.pt(l2[0]), P.pt(l2[1]), LINE_BOX(ctx)), dashed(P.pt(u), P.pt(v), LINE_BOX(ctx))];
       const row = topLine(ctx, 1, `${mA(u)} + ${mA(v)} = ${deg('180')}`);
       await ctx.play(group([fadeAnim(S.lines, 0.4), fadeAnim(S.rows.slice(1), 0.4)]));
       S.lines = ls;
@@ -701,7 +703,7 @@
     S.opts = null;
     const R = (S.read = CH7.readout(ctx.scene, [lenRow(sh, 'A', 'E', K.violet), lenRow(sh, 'E', 'C', K.violet), lenRow(sh, 'D', 'E', K.text), lenRow(sh, 'E', 'B', K.text)]));
     explore(ctx, sh, 'In every shape you made, each diagonal was cut into two equal pieces. Next: why.', 'Equal halves, every time.');
-    await ctx.play(AnimGroup([R.show(), cam(ctx, ABCD_SPEC(ctx, merge(R.inset(), counterIns(ctx))), { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ABCD_SPEC(ctx, merge(R.inset(), counterIns(ctx)), true), { runTime: 0.7 })]));
     await runExplore(ctx, sh);
   });
 
@@ -810,7 +812,7 @@
     await ctx.play(AnimGroup([P.side('SL').flash(), P.side('ED').flash()]));
   });
 
-  const STAG_SPEC = (ctx, ins) => spec([-3.4, -1.8, 4.0, 1.8], { topPx: 30, botPx: ctx.narrow ? 48 : 30, ins, maxS: 70 });
+  const STAG_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.0, -1.5, 3.6, 1.5] : [-3.4, -1.8, 4.0, 1.8], { topPx: 30, botPx: ctx.narrow ? 48 : 30, ins, maxS: 70 });
   const STAG_ITEMS = [{ id: 'ge-et', text: 'x + 20 = 2 - x', tex: true }, { id: 'ge-sa', text: 'x + 20 = 2(6 - x)', tex: true }];
   const STAG_SAY = {
     'ge-et': 'Yes. The diagonals bisect each other, so E is the midpoint of GT: GE = ET.',
@@ -832,7 +834,8 @@
     S.stE = Ept;
     const sz = ctx.narrow ? 15 : 17;
     S.sa = P.seg('S', 'A', { color: K.violet, width: 2.5 });
-    S.ge = P.seg('G', 'E', { color: K.text, label: 'x + 20', size: sz, side: 1, labelAt: ctx.narrow ? 0.65 : 0.5 });
+    // each label sits in its own one of the four triangles the diagonals make: GE's in GSE, ET's in ETA, SA's in SET
+    S.ge = P.seg('G', 'E', { color: K.text, label: 'x + 20', size: sz, side: -1, labelAt: ctx.narrow ? 0.35 : 0.55 });
     S.et = P.seg('E', 'T', { color: K.text, label: '2 - x', size: sz, side: 1 });
     // SA's length: in the thin wedge under SA on a laptop; a phone has no room there, so it goes under side ST
     S.saLab = ctx.narrow
@@ -866,17 +869,16 @@
     S.et.set({ label: '11' });
     await ctx.play(AnimGroup([Write(st.rows[3], { runTime: 0.7 }), S.ge.flash(), S.et.flash()]));
     const P = S.stag, sz = ctx.narrow ? 15 : 17;
-    // under SA on a laptop; over it on a phone, where the wedge under SA is too thin
-    const sd = ctx.narrow ? 1 : -1;
-    const se = P.seg('S', 'E', { color: K.violet, width: 2.5, label: '15', labelColor: K.violet, size: sz, side: sd });
-    const ea = P.seg('E', 'A', { color: K.violet, width: 2.5, label: '15', labelColor: K.violet, size: sz, side: sd });
+    // SE's label in the triangle SET, EA's in GEA: clear of GE's (in GSE) and ET's (in ETA); near E on a phone, where those triangles are widest
+    const se = P.seg('S', 'E', { color: K.violet, width: 2.5, label: '15', labelColor: K.violet, size: sz, side: -1, labelAt: ctx.narrow ? 0.72 : 0.5 });
+    const ea = P.seg('E', 'A', { color: K.violet, width: 2.5, label: '15', labelColor: K.violet, size: sz, side: 1, labelAt: ctx.narrow ? 0.28 : 0.5 });
     ctx.scene.add(se.line, ea.line);
     await ctx.play(AnimGroup([FadeOut(S.saLab, { runTime: 0.4 }), Write(st.rows[4], { runTime: 0.7 })]));
     await ctx.play(AnimGroup([Write(se.label, { runTime: 0.5 }), Write(ea.label, { runTime: 0.5 })]));
   });
 
   // ================================================================== your turn: CART
-  const CART_SPEC = (ctx, ins) => spec([-3.4, -1.9, 3.4, 1.9], { topPx: 30, botPx: 30, ins, maxS: 70 });
+  const CART_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.1, -1.75, 3.1, 1.75] : [-3.4, -1.9, 3.4, 1.9], { topPx: 30, botPx: 30, ins, maxS: 70 });
   const YT_ITEMS = [{ id: 'x20', text: '20' }, { id: 'x35', text: '35' }, { id: 'x40', text: '40' }];
   const YT_SAY = {
     x35: 'Yes. ∠C and ∠A are consecutive, so 3x + (x + 40) = 180: 4x = 140 and x = 35. So ∡C = 105° and ∡A = 75°.',
@@ -897,7 +899,7 @@
     await ctx.play(P.show());
     const pm = [P.par('CA', 1, { color: K.gold }), P.par('TR', 1, { color: K.gold }), P.par('CT', 2, { color: K.pink }), P.par('AR', 2, { color: K.pink })];
     await ctx.play(AnimGroup(pm.map((m) => m.show())));
-    const rp = ctx.narrow ? 24 : 30;
+    const rp = ctx.narrow ? 20 : 30;
     S.carc = { C: amark(ctx, P, 'C', K.teal, 1, '3x^{\\circ}', { rpx: rp }), A: amark(ctx, P, 'A', K.lav, 2, '(x + 40)^{\\circ}', { rpx: rp }) };
     await ctx.play(LaggedStart([S.carc.C.show(), S.carc.A.show()], { lagRatio: 0.5 }));
     await ctx.play(w.show());
@@ -923,7 +925,7 @@
     await ctx.play(MoveAlong(runner, ['C', 'A', 'R', 'T', 'C'].map((v) => P.pt(v)), { runTime: 2.4, rateFunc: E.rate.smooth }));
     await ctx.play(FadeOut(runner, { runTime: 0.4 }));
     await ctx.play(pathFlash([P.pt('C'), P.pt('A')], K.text, false, 0.9));
-    const rp = ctx.narrow ? 24 : 30;
+    const rp = ctx.narrow ? 20 : 30;
     S.carc.R = amark(ctx, P, 'R', K.teal, 1, deg('105'), { rpx: rp });
     S.carc.T = amark(ctx, P, 'T', K.lav, 2, deg('75'), { rpx: rp });
     S.carc.C.setLabel(deg('105'));
@@ -973,7 +975,7 @@
     'Parallelogram Sides Property: the opposite sides of a parallelogram are equal.',
     'Parallelogram Angles Property: the opposite angles of a parallelogram are equal, and its consecutive angles are supplementary (they add up to 180°).',
     'Parallelogram Diagonals Property: the diagonals of a parallelogram bisect each other.',
-    'Each was proved with a diagonal, alternate interior angles and congruent triangles; dragging only suggested it.',
+    'Each was proved from the parallel sides alone, with interior angles and congruent triangles (A.S.A.); dragging only suggested it.',
   ];
   beat('takeaway', {
     learn: 'To keep: opposite sides and angles of a parallelogram are equal, consecutive angles add to 180°, and the diagonals bisect each other.',
