@@ -1,4 +1,4 @@
-// "The Exterior Angle Theorem": the opening quote, then 47 beats, written for someone meeting the topic for the first time:
+// "The Exterior Angle Theorem": the opening quote, then 43 beats, written for someone meeting the topic for the first time:
 // every angle is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (ufo) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -149,7 +149,6 @@
     const Cf = () => [st.x, st.y];
     const b = skyBox(ctx);
     const sky = { st, Cf };
-    sky.stars = FIG.stars(ctx, [b.x0, 2.4, b.x1, 6.4], ctx.narrow ? 20 : 40);
     sky.ground = FIG.ground(ctx, b.x0 - 1, b.x1 + 1, [SK.A[0], SK.B[0], SK.D[0]]);
     sky.wA = FIG.watcher(ctx, SK.A[0]);
     sky.wB = FIG.watcher(ctx, SK.B[0]);
@@ -182,7 +181,6 @@
     S.read = skyRead(ctx, sky, c ? ['a2', 'c'] : ['a1', 'a2']);
     sky.wA.style.opacity = WATCH_DIM; sky.wB.style.opacity = WATCH_DIM;
     await ctx.play(AnimGroup([
-      LaggedStart(sky.stars.map((s) => FadeIn(s, { runTime: 0.4 })), { lagRatio: 0.03 }),
       FIG.drawGround(sky.ground),
       FadeIn([sky.wA, sky.wB, ...sky.dots, ...sky.names], { runTime: 0.8 }),
     ]));
@@ -203,7 +201,7 @@
     const enter = ctx.narrow ? 7.0 : 10, b = skyBox(ctx);
     const sky = (S.sky = buildSky(ctx, b.x1 + 2.5));
     camNow(ctx, skySpec(ctx));
-    await ctx.play(AnimGroup([LaggedStart(sky.stars.map((s) => FadeIn(s, { runTime: 0.4 })), { lagRatio: 0.04 }), FIG.drawGround(sky.ground)]));
+    await ctx.play(FIG.drawGround(sky.ground));
     await ctx.play(LaggedStart([Create(sky.wA, { runTime: 0.8 }), Create(sky.wB, { runTime: 0.8 })], { lagRatio: 0.5 }));
     await ctx.play(LaggedStart([...sky.dots.map((d) => FadeIn(d, { runTime: 0.4 })), ...sky.names.map((n) => Write(n, { runTime: 0.5 }))], { lagRatio: 0.25 }));
     ctx.scene.add(...sky.saucer.mobs);
@@ -384,12 +382,12 @@
   });
 
   // ================================================================== 11. definition
-  const DEF = 'An exterior angle of a polygon makes a linear pair with one of the polygon’s own angles.';
+  const DEF = 'An exterior angle of a polygon: any angle that makes a linear pair with an angle of the polygon.';
   beat('definition', {
     learn: 'That is the test for an exterior angle: it makes a linear pair with an angle of the polygon. So by the Linear Pair Theorem they add to 180°.',
     teach: 'Exterior angle: makes a linear pair.',
     ask: 'Define an exterior angle of a polygon. What do it and the angle beside it add up to?',
-    answer: 'An angle that makes a linear pair with one of the polygon’s own angles. The two add up to 180° (Linear Pair Theorem).',
+    answer: 'Any angle that makes a linear pair with an angle of the polygon. The two add up to 180° (Linear Pair Theorem).',
   }, async (ctx) => {
     ctx.say();
     const sky = S.sky, ui = ctx.uiScale;
@@ -432,7 +430,7 @@
     S.cu.BD = Line(CU.B, CU.D, { stroke: K.text, width: 2, z: 7 });
     S.cu.dots = [pdot(CU.A), pdot(CU.B), pdot(CU.C), pdot(CU.D)];
     await ctx.play(AnimGroup([
-      FadeOut(live(sky.stars, sky.ground.mobs, sky.wA, sky.wB, sky.saucer.mobs, sky.names, sky.cName, sky.dots, sky.D, S.def, S.sum), { runTime: 0.8 }),
+      FadeOut(live(sky.ground.mobs, sky.wA, sky.wB, sky.saucer.mobs, sky.names, sky.cName, sky.dots, sky.D, S.def, S.sum), { runTime: 0.8 }),
       cam(ctx, cuSpec({ bottom: w.inset().bottom }), { runTime: 1.2 }),
     ]));
     S.def = S.sum = null;
@@ -485,7 +483,7 @@
       arc(ctx, CU.C, ends[2], CU.B, K.pink, { rpx: ctx.narrow ? 22 : 30 }), arc(ctx, CU.C, ends[3], CU.A, K.pink, { rpx: ctx.narrow ? 22 : 30 }),
     ];
     // A and C step out from between the new dashed sides
-    await ctx.play(AnimGroup([nudge(ctx, cu.names[0], 205, 54), nudge(ctx, cu.names[2], 81, 54)]));
+    await ctx.play(AnimGroup([nudge(ctx, cu.names[0], 205, ctx.narrow ? 42 : 54), nudge(ctx, cu.names[2], 81, 54)]));
     await ctx.play(LaggedStart(cu.more.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
     await ctx.play(LaggedStart(cu.moreArcs.map((a) => a.show()), { lagRatio: 0.3 }));
     await ctx.play(AnimGroup([sky.a2.flash(), cu.abe.flash(), ...cu.moreArcs.map((a) => a.flash())]));
@@ -772,12 +770,12 @@
   });
 
   // ================================================================== 22. sas
-  const SAS_ITEMS = [{ id: 'sas', text: 'SAS' }, { id: 'asa', text: 'ASA' }, { id: 'sss', text: 'SSS' }];
+  const SAS_ITEMS = [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'S.S.S.' }];
   beat('sas', {
-    learn: 'CM = MB, AM = MP and $\\measuredangle AMC = \\measuredangle PMB$. Which rule proves ${\\triangle ACM \\cong \\triangle PBM}$? Tap SAS, ASA or SSS below.',
-    teach: 'Tap SAS, ASA or SSS below.',
+    learn: 'CM = MB, AM = MP and $\\measuredangle AMC = \\measuredangle PMB$. Which rule proves ${\\triangle ACM \\cong \\triangle PBM}$? Tap S.A.S., A.S.A. or S.S.S. below.',
+    teach: 'Tap S.A.S., A.S.A. or S.S.S. below.',
     ask: 'Why is △ACM ≅ △PBM?',
-    answer: 'SAS: CM = MB, ∡AMC = ∡PMB, AM = PM, and the equal angles are the ones between the equal sides.',
+    answer: 'S.A.S.: CM = MB, ∡AMC = ∡PMB, AM = PM, and the equal angles are the ones between the equal sides.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, SAS_ITEMS));
@@ -788,13 +786,13 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sas' });
     const SAY = {
-      sas: 'Yes, SAS: CM = MB and AM = MP, with the equal angles at M between them. So ${\\triangle ACM \\cong \\triangle PBM}$.',
-      asa: 'ASA needs two pairs of equal angles. We have two pairs of equal sides and the angle between them, at M: that’s SAS.',
-      sss: 'We don’t know AC = PB yet. Two pairs of sides and the angles between them are equal: SAS.',
+      sas: 'Yes, S.A.S.: CM = MB and AM = MP, with the equal angles at M between them. So ${\\triangle ACM \\cong \\triangle PBM}$.',
+      asa: 'A.S.A. needs two pairs of equal angles. We have two pairs of equal sides and the angle between them, at M: that’s S.A.S.',
+      sss: 'We don’t know AC = PB yet. Two pairs of sides and the angles between them are equal: S.A.S.',
     };
-    ctx.say(SAY[g], '$\\triangle ACM \\cong \\triangle PBM$ by SAS.');
+    ctx.say(SAY[g], '$\\triangle ACM \\cong \\triangle PBM$ by S.A.S.');
     await ctx.play(w.reveal('sas'));
-    const m = note(ctx, 1, `\\triangle ACM \\cong \\triangle PBM\\ ${bl('(\\text{SAS})')}`);
+    const m = note(ctx, 1, `\\triangle ACM \\cong \\triangle PBM\\ ${bl('(\\text{S.A.S.})')}`);
     await ctx.play(Write(m, { runTime: 1 }));
   });
 
@@ -879,7 +877,7 @@
   const PROOF_ROWS = () => [
     { id: 's1', s: '\\mathrm{CM} = \\mathrm{MB},\\ \\mathrm{AM} = \\mathrm{MP}', r: 'M is the midpoint of CB; P placed by the Ruler Postulate' },
     { id: 's2', s: `${mA('AMC')} = ${mA('PMB')}`, r: 'Vertical Angle Theorem' },
-    { id: 's3', s: '\\triangle ACM \\cong \\triangle PBM', r: 'SAS (steps 1 and 2)' },
+    { id: 's3', s: '\\triangle ACM \\cong \\triangle PBM', r: 'S.A.S. (steps 1 and 2)' },
     { id: 's4', s: `${tl(mA('C'))} = ${tl(mA('CBP'))}`, r: 'Corresponding parts of congruent triangles' },
     { id: 's5', s: `${pk(mA('CBD'))} = ${tl(mA('CBP'))} + ${lv(mA('PBD'))}`, r: 'Betweenness of Rays Theorem' },
     { id: 's6', s: `${pk(mA('CBD'))} > ${tl(mA('CBP'))}`, r: 'Whole greater than its part' },
@@ -890,7 +888,7 @@
     learn: 'Here is the whole argument written as a proof: each statement, with the reason it is true.',
     teach: 'The proof, step by step.',
     ask: 'Give the steps of the proof and a reason for each.',
-    answer: '1 CM = MB, AM = MP (midpoint; Ruler Postulate). 2 ∡AMC = ∡PMB (vertical angles). 3 △ACM ≅ △PBM (SAS). 4 ∡C = ∡CBP (corresponding parts). 5 ∡CBD = ∡CBP + ∡PBD (Betweenness of Rays). 6 ∡CBD > ∡CBP (whole greater than its part). 7 ∡CBD > ∡C (substitution).',
+    answer: '1 CM = MB, AM = MP (midpoint; Ruler Postulate). 2 ∡AMC = ∡PMB (vertical angles). 3 △ACM ≅ △PBM (S.A.S.). 4 ∡C = ∡CBP (corresponding parts). 5 ∡CBD = ∡CBP + ∡PBD (Betweenness of Rays). 6 ∡CBD > ∡CBP (whole greater than its part). 7 ∡CBD > ∡C (substitution).',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow;
@@ -958,7 +956,7 @@
     learn: 'C lands at a new point; call it Q. Which line builds Q, the way the line through M built P? Tap one of the three lines below.',
     teach: 'Tap one of the three lines below.',
     ask: 'Which line builds Q?',
-    answer: 'From C through N, on past N the same distance again: NQ = CN (Ruler Postulate), just as MP = AM. Join B to Q: △ANC ≅ △BNQ by SAS (AN = NB, the vertical angles at N, CN = NQ).',
+    answer: 'From C through N, on past N the same distance again: NQ = CN (Ruler Postulate), just as MP = AM. Join B to Q: △ANC ≅ △BNQ by S.A.S. (AN = NB, the vertical angles at N, CN = NQ).',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, pf = S.pf;
@@ -970,11 +968,11 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'cn' });
     const SAY = {
-      cn: 'Yes: C goes through N and as far again. Then join B to Q. SAS again: AN = NB, the vertical angles at N, CN = NQ, so ${\\triangle ANC \\cong \\triangle BNQ}$.',
-      an: 'A and N both lie on AB, so that line never leaves it. C goes through N and as far again: NQ = CN. SAS again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
-      cb: 'That line misses N, the center of the spin. C goes through N and as far again: NQ = CN. SAS again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
+      cn: 'Yes: C goes through N and as far again. Then join B to Q. S.A.S. again: AN = NB, the vertical angles at N, CN = NQ, so ${\\triangle ANC \\cong \\triangle BNQ}$.',
+      an: 'A and N both lie on AB, so that line never leaves it. C goes through N and as far again: NQ = CN. S.A.S. again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
+      cb: 'That line misses N, the center of the spin. C goes through N and as far again: NQ = CN. S.A.S. again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
     };
-    ctx.say(SAY[g], '${\\triangle ANC \\cong \\triangle BNQ}$ by SAS.');
+    ctx.say(SAY[g], '${\\triangle ANC \\cong \\triangle BNQ}$ by S.A.S.');
     await ctx.play(w.reveal('cn'));
     pf.Q = t.point('Q', PF.Q, { nameDeg: -90 });
     pf.CQ = t.seg('C', 'Q', { color: K.text, width: 2 });
@@ -1102,7 +1100,7 @@
 
   // ================================================================== any-kind: the figure, and the three kinds named
   beat('any-kind', {
-    learn: 'The proof never used the kind of triangle: *acute* (every angle under 90°), *right* (one angle of 90°) or *obtuse* (one angle over 90°).',
+    learn: 'The proof never used the kind of triangle: acute (every angle under 90°), right (one angle of 90°) or obtuse (one angle over 90°).',
     teach: 'Acute, right or obtuse: the proof covers each.',
     ask: 'What are the three kinds of triangle, by their angles? Which kind did the proof need?',
     answer: 'Acute (every angle under 90°), right (one angle of 90°), obtuse (one angle over 90°). The proof needed none in particular: it never used the kind.',
@@ -1158,108 +1156,6 @@
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   });
 
-  // ================================================================== the three kinds of triangle
-  function kindsLayout(ctx, ins) {
-    const n = ctx.narrow;
-    // a phone puts them in two rows (acute and right side by side, obtuse under them), so each is drawn as large as the
-    // room above the true-or-false bins allows
-    const off = n ? [[-3.7, 0], [3.7, 0], [0, -5.9]] : [[-8.2, 0], [0, 0], [8.2, 0]];
-    const box = n ? { x0: -7.5, x1: 7.5, y0: -8.7, y1: 4.6 } : { x0: -12.2, x1: 12.2, y0: -1.6, y1: 4.6 };
-    return { off, spec: Object.assign(box, { topPx: 6, botPx: 22, ins, maxS: 70 }) };
-  }
-  function buildKinds(ctx, ins) {
-    const L = kindsLayout(ctx, ins), n = ctx.narrow;
-    const rS = n ? 11 : 20;
-    const kinds = X.KINDS.map((k, i) => {
-      const o = L.off[i], P = k.pts.map((p) => [p[0] + o[0], p[1] + o[1]]);
-      const sides = [0, 1, 2].map((j) => Line(P[j], P[(j + 1) % 3], { stroke: K.text, width: 2, z: 7 }));
-      const ext = [], arcs = [], pairs = [];
-      P.forEach((v, j) => {
-        const a = P[(j + 1) % 3], b = P[(j + 2) % 3];
-        const ea = past(a, v, X.EXTEND), eb = past(b, v, X.EXTEND);
-        ext.push(Line(v, ea, { stroke: K.text, width: 1.6, dash: '5 4', z: 6 }), Line(v, eb, { stroke: K.text, width: 1.6, dash: '5 4', z: 6 }));
-        const x1 = arc(ctx, v, ea, b, K.pink, { rpx: rS, fill: 0.18, width: 2 }), x2 = arc(ctx, v, eb, a, K.pink, { rpx: rS, fill: 0.18, width: 2 });
-        arcs.push(x1, x2);
-        pairs.push([x1, x2]);
-      });
-      const inner = k.id === 'right' ? arc(ctx, P[0], P[1], P[2], K.text, { rpx: rS - 4, fill: 0, width: 2 }) : null;
-      // on a phone the stack can shrink a lot, so the name sits a fixed world distance under its triangle
-      const label = new Label(`\\text{${k.name}}`, { at: [o[0], o[1] - (n ? 2.0 : 1.4)], dy: n ? 0 : 14 * ctx.uiScale, size: n ? 14 : 16, color: K.muted, z: 20 });
-      return { id: k.id, P, sides, ext, arcs, pairs, inner, label };
-    });
-    return { L, kinds };
-  }
-
-  // ================================================================== 33. three-kinds
-  beat('three-kinds', {
-    learn: 'Now the three kinds side by side, each with every side extended both ways, so all six of its exterior angles show.',
-    teach: 'Six exterior angles on each kind of triangle.',
-    ask: 'Which kinds of triangle does the theorem cover?',
-    answer: 'All of them: acute, right and obtuse. The proof never used the kind of triangle.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const B = (S.kinds = buildKinds(ctx, {}));
-    camNow(ctx, B.L.spec);
-    for (const k of B.kinds) {
-      await ctx.play(AnimGroup([LaggedStart(k.sides.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }), Write(k.label, { runTime: 0.6 })]));
-    }
-    await ctx.play(LaggedStart(B.kinds.map((k) => LaggedStart(k.ext.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.15 })), { lagRatio: 0.3 }));
-    await ctx.play(LaggedStart(B.kinds.map((k) => LaggedStart(k.arcs.map((a) => a.show({ runTime: 0.4 })), { lagRatio: 0.15 })), { lagRatio: 0.3 }));
-    const r = B.kinds[1];
-    await ctx.play(r.inner.show());
-  });
-
-  // ================================================================== 34. true-false
-  const TF_CARDS = [
-    { id: 'c1', text: 'In some triangles, every exterior angle is obtuse.', tag: 'All six obtuse' },
-    { id: 'c2', text: 'An exterior angle can be smaller than a remote interior angle.', tag: 'Smaller than remote' },
-    { id: 'c3', text: 'A triangle’s six exterior angles can all be different sizes.', tag: 'All six different' },
-    { id: 'c4', text: 'An exterior angle can equal one of the triangle’s angles.', tag: 'Equals triangle angle' },
-  ];
-  const TF_BINS = [{ id: 't', text: 'True' }, { id: 'f', text: 'False' }];
-  const TF_KEY = { c1: 't', c2: 'f', c3: 'f', c4: 't' };
-  beat('true-false', {
-    learn: 'Use the three triangles to decide. Drag each card below onto True or False.',
-    teach: 'Drag each card onto True or False.',
-    ask: 'True or false: all six exterior angles can be obtuse; one can be smaller than a remote interior angle; all six can differ; one can equal an angle of the triangle.',
-    answer: 'True; false; false; true.',
-  }, async (ctx) => {
-    ctx.say();
-    const w = (S.sorter = W.sorter(ctx.scene, TF_CARDS.map((c) => Object.assign({}, c)), TF_BINS, { size: ctx.narrow ? 14 : 16, counter: true }));
-    await ctx.play(cam(ctx, kindsLayout(ctx, { bottom: w.inset().bottom + 8 }).spec, { runTime: 0.8 }));
-    await ctx.play(w.show());
-    await ctx.ask(w, { default: Object.assign({}, TF_KEY) });
-    ctx.say('Next, the reason behind each card, using the triangles above.', 'Each card in its bin.');
-    await ctx.play(w.reveal(TF_KEY));
-  });
-
-  // ================================================================== 35. tf-why: cards 1 and 2
-  beat('tf-why', {
-    learn: 'All six obtuse: true for the acute triangle, since each is 180° minus an acute angle. Smaller than a remote angle: false, by the theorem.',
-    teach: 'Six obtuse: true. Smaller: false.',
-    ask: 'Why can all six exterior angles be obtuse, but none be smaller than a remote interior angle?',
-    answer: 'An acute angle’s supplement is obtuse, so an acute triangle has six obtuse exterior angles. The Exterior Angle Theorem says an exterior angle is always the greater.',
-  }, async (ctx) => {
-    ctx.say();
-    const acute = S.kinds.kinds[0];
-    await ctx.play(LaggedStart(acute.arcs.map((a) => a.flash()), { lagRatio: 0.2 }));
-    await ctx.play(AnimGroup(S.kinds.kinds.flatMap((k) => k.sides.map((m) => ShowPassingFlash(m, { color: K.text, strokeWidth: 4, runTime: 0.9 })))));
-  });
-
-  // ================================================================== 36. tf-why-2: cards 3 and 4
-  beat('tf-why-2', {
-    learn: 'All six different: false; the two at a corner are vertical angles, so equal. Equal to a triangle’s angle: true at a right angle, 90° and 90°.',
-    teach: 'All different: false. Equal: true.',
-    ask: 'Why can’t all six exterior angles differ? When does an exterior angle equal an angle of the triangle?',
-    answer: 'The two exterior angles at a vertex are vertical angles, so equal: three sizes at most. At a right angle, the exterior angle is also 90°.',
-  }, async (ctx) => {
-    ctx.say();
-    const [acute, right] = S.kinds.kinds;
-    for (const pair of acute.pairs) await ctx.play(AnimGroup(pair.map((a) => a.flash())));
-    await ctx.play(AnimGroup([right.inner.flash(), ...right.pairs[0].map((a) => a.flash())]));
-  });
-
   // ================================================================== triangle JUD
   const JU = X.JUD;
   const judSpec = (ctx, ins) => ({ x0: -5.0, x1: 6.4, y0: -0.6, y1: 4.7, topPx: 20, botPx: 26, ins, maxS: 80 });
@@ -1295,9 +1191,9 @@
     S.jj.jdu = t.markAt('D', 'J', 'U', { color: K.peri, rpx: rr, fill: 0.14, label: n ? '' : '(x+40)^{\\circ}', size: lsz, labelGap: lg });
     // a phone has no room for (x + 40)° on the arc's bisector, next to side DJ: it sits inside the triangle, above the arc and
     // off the baseline, so it stays clear of the "?" that later marks ∠U. Teaching mode enlarges text but not the figure, so
-    // its gap is in plain px (not times uiScale), or the label would reach side UJ.
+    // both its gap and its size are in plain px (size divided by uiScale), or the label would reach side UJ.
     const JHD = 150, JGAP = 56;
-    S.jj.jduLab = n ? new Label('(x+40)^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP, dy: -Math.sin(JHD * Math.PI / 180) * JGAP, size: lsz, color: K.peri, z: 26 }) : null;
+    S.jj.jduLab = n ? new Label('(x+40)^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP, dy: -Math.sin(JHD * Math.PI / 180) * JGAP, size: lsz / ctx.uiScale, color: K.peri, z: 26 }) : null;
     await ctx.play(t.show());
     await ctx.play(S.jj.DE.show());
     await ctx.play(S.jj.jde.show());
@@ -1305,29 +1201,18 @@
     if (S.jj.jduLab) await ctx.play(Write(S.jj.jduLab, { runTime: 0.6 }));
   });
 
-  // ================================================================== 38. jud-x
-  const JX_ITEMS = [{ id: 'x22', text: 'x = 22', tex: true }, { id: 'x34', text: 'x = 34', tex: true }, { id: 'x36', text: 'x = 36', tex: true }];
+  // ================================================================== jud-x: the linear pair, worked
   beat('jud-x', {
-    learn: 'Find x. Tap $x = 22$, $x = 34$ or $x = 36$ below.',
-    teach: 'Tap $x = 22$, $x = 34$ or $x = 36$ below.',
+    learn: 'The two angles form a linear pair, so they add to 180°. That gives $4x + 36 = 180$, so $x = 36$: ${\\measuredangle JDE = 104^\\circ}$ and ${\\measuredangle JDU = 76^\\circ}$.',
+    teach: '$x = 36$: $\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.',
     ask: 'Find x, ∡JDE and ∡JDU.',
     answer: 'The two angles are a linear pair, so (3x − 4) + (x + 40) = 180: 4x + 36 = 180, x = 36. Then ∡JDE = 104° and ∡JDU = 76°.',
   }, async (ctx) => {
     ctx.say();
-    const w = (S.opts = options(ctx, JX_ITEMS));
-    await ctx.play(cam(ctx, judSpec(ctx, merge(S.judIns, { bottom: w.inset().bottom })), { runTime: 0.8 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'x36' });
-    const SAY = {
-      x36: 'Yes. A linear pair adds to 180°: $4x + 36 = 180$, so $x = 36$. Then $\\measuredangle JDE = 104^\\circ$ and $\\measuredangle JDU = 76^\\circ$.',
-      x22: '$x = 22$ makes the two angles equal. But they’re a linear pair, so they add to 180°: ${4x + 36 = 180}$, and ${x = 36}$.',
-      x34: 'Check the numbers: $-4 + 40 = 36$, so $4x + 36 = 180$ and $x = 36$. Then $\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.',
-    };
-    ctx.say(SAY[g], '$x = 36$: $\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.');
-    await ctx.play(w.reveal('x36'));
     const rows = (S.judRows = rowsMake(ctx, S.judPlan));
     // a linear pair adds to 180; then each angle's expression flies up from its arc into the place of the angle
     const e1 = rows.by('e1')[0], pair = lineBefore(e1, `${pk(mA('JDE'))} + ${pr(mA('JDU'))} = 180`);
+    await ctx.play(AnimGroup([S.jj.jde.flash(), S.jj.jdu.flash()]));
     await ctx.play(Write(pair, { runTime: 0.9 }));
     await ctx.play(TransformMatchingTex(pair, e1, { runTime: 1.4, extra: [S.jj.jduLab || S.jj.jdu.parts.label, S.jj.jde.parts.label], key: [['+', '+']] }));
     await ctx.play(writeRows(rows.filter((m) => m.key === 'e2' || m.key === 'e3'), 0.7));
@@ -1349,11 +1234,10 @@
     answer: '∡U < 104°, by the Exterior Angle Theorem; its exact size is not determined.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.opts.hide());
     const w = (S.opts = options(ctx, YT_ITEMS, { markWrong: true }));
     S.jj.u = S.jt.mark('U', { color: K.gold, rpx: ctx.narrow ? 28 : 40, fill: 0.16, label: '?', size: ctx.narrow ? 15 : 17, labelGap: 6 });
     await ctx.play(S.jj.u.show());
-    await ctx.play(S.jj.u.flash());
+    await ctx.play(AnimGroup([S.jj.u.flash(), cam(ctx, judSpec(ctx, merge(S.judIns, { bottom: w.inset().bottom })), { runTime: 0.8 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'less' });
     const SAY = {
@@ -1405,8 +1289,8 @@
   // ================================================================== 41. resolve: the held guess
   const RESOLVE = {
     yes: 'You said $\\angle 2$ stays bigger, and it must: $\\angle 2$ is an exterior angle of $\\triangle ABC$, $\\angle 1$ a remote interior one. The theorem settles it.',
-    catch: '$\\angle 1$ never catches up: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one: the theorem keeps $\\angle 2$ larger.',
-    equal: 'They never become equal: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one: the theorem keeps $\\angle 2$ larger.',
+    catch: '$\\angle 1$ never catches up: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one, so the theorem keeps it larger.',
+    equal: 'They never become equal: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one, so the theorem keeps it larger.',
   };
   beat('resolve', {
     learn: RESOLVE.yes,

@@ -48,14 +48,9 @@ async function finishGuess(page) {
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.waitForTimeout(200);
 }
-const TF = [['c1', 't'], ['c2', 'f'], ['c3', 'f'], ['c4', 't']];
-async function sortCards(page, pairs) {
-  for (const [c, b] of pairs) { await page.locator(`[data-card="${c}"]`).first().dragTo(page.locator(`[data-bin="${b}"]`).first()); await page.waitForTimeout(500); }
-}
 // make any guess at all on the current beat
-async function anyGuess(page, id) {
-  if (id === 'true-false') await sortCards(page, TF);
-  else await page.locator('[data-opt]').first().click();
+async function anyGuess(page) {
+  await page.locator('[data-opt]').first().click();
 }
 async function guessOn(vp, id, act, o) {
   o = o || await open(vp, '?mode=learn');
@@ -82,7 +77,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 48);
+  assert.equal(beats.length, 44);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -143,7 +138,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
       const id = await page.evaluate(() => document.body.dataset.beatId);
       assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} before: ${await text(page, '#caption')}`);
       if (m === 'asking') {
-        await anyGuess(page, id);
+        await anyGuess(page);
         await finishGuess(page);
         assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} after: ${await text(page, '#caption')}`);
       }
@@ -154,7 +149,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone', async () => {
-  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], 'which-move': ['slide', 'fold', 'spin'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'other-guess': ['an', 'cb', 'cn'], 'jud-x': ['x22', 'x34', 'x36'], 'your-turn': ['less', 'eq76', 'more'] };
+  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], 'which-move': ['slide', 'fold', 'spin'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'other-guess': ['an', 'cb', 'cn'], 'your-turn': ['less', 'eq76', 'more'] };
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
     for (const [id, ids] of Object.entries(PICKS)) {
@@ -282,29 +277,30 @@ test('per vertex: one exterior angle is not enough; the second one at B is drawn
   await o.ctx.close();
 });
 
-test('the proof: SAS, then whole greater than its part, and a seven-step table', async () => {
+test('the proof: S.A.S., then whole greater than its part, and a seven-step table', async () => {
   let o = await guessOn(LAPTOP, 'sas', (p) => p.locator('[data-opt="asa"]').click());
-  assert.match(await capS(o.page), /ASAneedstwopairsofequalangles/);
+  assert.match(await capS(o.page), /A\.S\.A\.needstwopairsofequalangles/);
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'whole-guess', (p) => p.locator('[data-opt="whole"]').click());
   assert.match(await capS(o.page), /thewhole,∡CBD,isgreaterthanitspart,∡CBP/);
   await goTo(o.page, await idx(o.page, 'proof-table')); await settle(o.page);
   assert.equal(await o.page.evaluate(() => new Set([...document.querySelectorAll('[data-row]')].map((e) => e.dataset.row)).size), 7);
   const t = await o.page.evaluate(() => document.body.innerText);
-  for (const s of ['Vertical Angle Theorem', 'SAS (steps 1 and 2)', 'Betweenness of Rays Theorem', 'Whole greater than its part', 'Substitution (steps 4 and 6)']) assert.ok(t.includes(s), s);
+  for (const s of ['Vertical Angle Theorem', 'S.A.S. (steps 1 and 2)', 'Betweenness of Rays Theorem', 'Whole greater than its part', 'Substitution (steps 4 and 6)']) assert.ok(t.includes(s), s);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
 
-test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76°; x = 22 gets its own explanation', async () => {
-  let o = await guessOn(LAPTOP, 'jud-x', (p) => p.locator('[data-opt="x36"]').click());
-  const t = (await labelsText(o.page)).join('|');
+test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76° are worked on screen, with no guess', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'jud-x'));
+  assert.equal(await settle(page), 'done');
+  await page.waitForTimeout(200);
+  const t = (await labelsText(page)).join('|');
   for (const s of ['(3x−4)+(x+40)=180', '4x+36=180', 'x=36', '104°', '76°']) assert.ok(t.includes(s), `${s} in ${t}`);
-  await o.ctx.close();
-  o = await guessOn(LAPTOP, 'jud-x', (p) => p.locator('[data-opt="x22"]').click());
-  assert.match(await capS(o.page), /x=22makesthetwoanglesequal/);
-  assert.match(await capS(o.page), /linearpair/);
-  await o.ctx.close();
+  assert.match(await capS(page), /linearpair/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('your turn: the tempting ∡U = 76° gets its own explanation and a cross; ∡U < 104° a check', async () => {
@@ -332,7 +328,7 @@ test('first-timer order: each thing is shown before it is named or asked about',
   before('triangle', 'interior-exterior'); before('interior-exterior', 'exterior'); before('exterior', 'linear-pair'); before('linear-pair', 'definition');
   before('definition', 'per-vertex'); before('per-vertex', 'all-six'); before('all-six', 'remote'); before('remote', 'fly-c'); before('fly-c', 'theorem');
   before('theorem', 'proof-figure'); before('proof-figure', 'goal'); before('goal', 'which-move'); before('which-move', 'half-turn'); before('half-turn', 'midpoint'); before('midpoint', 'double'); before('vertical', 'sas'); before('sas', 'matching'); before('split', 'whole-guess'); before('proved', 'proof-table');
-  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('any-kind', 'reshape'); before('reshape', 'three-kinds'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
+  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('any-kind', 'reshape'); before('reshape', 'jud');
   before('jud', 'jud-x'); before('jud-x', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);

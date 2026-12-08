@@ -1,6 +1,5 @@
 // What a learner does in "The Exterior Angle Theorem", for lessons/shared/check.mjs: the taps and drags on each guess and explore beat.
 const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
-const drags = (cards) => async (h) => { for (const [card, bin] of cards) { await h.dragSel(`[data-card="${card}"]`, `[data-bin="${bin}"]`); await h.page.waitForTimeout(600); } };
 // drag the flying object along its path (world points), checking the counter and the lock after each drag
 const fly = (id, steps, need) => async (h) => {
   const counter = async () => (await h.screenText()).match(/tried: (\d) of \d/)?.[1];
@@ -46,11 +45,6 @@ export default {
       right: reshape([[[-0.6, 3.6], [-0.6, 2.5], 'right', false], [[-0.6, 2.5], [-0.6, 1.6], 'obtuse', true]]),
       wrong: reshape([[[-0.6, 3.6], [0.2, 3.2], 'acute', false], [[0.2, 3.2], [0.2, 2.4], 'right', false], [[0.2, 2.4], [3.2, 2], 'obtuse', true]]),
     },
-    'true-false': {
-      right: drags([['c1', 't'], ['c2', 'f'], ['c3', 'f'], ['c4', 't']]),
-      wrong: drags([['c1', 'f'], ['c2', 't'], ['c3', 't'], ['c4', 'f']]),
-    },
-    'jud-x': pick('x36', 'x22'),
     'your-turn': pick('less', 'eq76'),
   },
 };

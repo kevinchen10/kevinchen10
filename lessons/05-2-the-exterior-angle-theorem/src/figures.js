@@ -1,10 +1,10 @@
-// Line art for "The Exterior Angle Theorem": the ground, the two watchers, the flying object and its path, the night
-// stars, and the stretched portrait of the teaser. Everything is stroke-only and new; shapes that move read their
+// Line art for "The Exterior Angle Theorem": the ground, the two watchers, the flying object and its path, and the
+// stretched portrait of the teaser. Everything is stroke-only and new; shapes that move read their
 // position from a small state object every frame, so a beat can move them with a plain Anim.
 // Colors, one per quantity for the whole lesson: gold ∠1 = ∠A (and ∠U), pink every exterior angle, periwinkle the
 // interior angle beside it, teal ∠C (and its copy ∠CBP, and ∠J), lavender ∠PBD. Line art white, muted gray.
 (function (root) {
-  const { PathMob, Dot, Line, Create, FadeIn, AnimGroup, LaggedStart } = E;
+  const { PathMob, Line, Create, FadeIn, AnimGroup, LaggedStart } = E;
   const K = {
     text: '#ffffff', muted: '#888888', gold: '#f0ac5f', pink: '#ee8fc6', peri: '#8c93f5', teal: '#5cd0b3', lav: '#c08ce8',
     guess: '#ffff00', truth: '#58c4dd',
@@ -14,13 +14,6 @@
   F.tc = tc;
   const lerp = (a, b, t) => a + (b - a) * t;
   F.lerp = lerp;
-  // a small deterministic "random" number in [0, 1) for star k
-  const rnd = (k) => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-
-  // ---------------------------------------------------------------- the night sky
-  F.stars = (ctx, box, n) => Array.from({ length: n }, (_, k) => new Dot([lerp(box[0] + 0.3, box[2] - 0.3, rnd(k)), lerp(box[1], box[3], rnd(k + 50))],
-    { r: 1.4 + rnd(k + 9) * 1.1, style: { fill: K.muted, stroke: 'none' }, z: 1 }));
-
   // the ground: a white line, short gray hatching under it, left open around the points named below it
   F.ground = (ctx, x0, x1, gaps = []) => {
     const line = Line([x0, 0], [x1, 0], { stroke: K.text, width: ctx.narrow ? 1.6 : 2, z: 6 });

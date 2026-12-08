@@ -42,18 +42,6 @@
     };
   };
 
-  // ---------------------------------------------------------------- three kinds of triangle
-  EXT.KINDS = [
-    { id: 'acute', name: 'acute', pts: [[-2, 0], [2, 0], [0.4, 3]] },
-    { id: 'right', name: 'right', pts: [[-2, 0], [2, 0], [-2, 3]] },
-    { id: 'obtuse', name: 'obtuse', pts: [[-2.5, 0], [2.5, 0], [-1.6, 1.6]] },
-  ];
-  EXT.EXTEND = 1.4;
-  // the interior angles of a triangle, in the order of its points
-  EXT.interior = (pts) => pts.map((v, i) => EXT.angleAt(v, pts[(i + 1) % 3], pts[(i + 2) % 3]));
-  // its six exterior angles: two at each corner, each 180° minus the interior angle there
-  EXT.exterior = (pts) => EXT.interior(pts).flatMap((a) => [180 - a, 180 - a]);
-
   // ---------------------------------------------------------------- one triangle to reshape: A and B fixed, C dragged in a box
   // AB is extended past B to D. The box keeps C above AB with every angle at least 7°, so the triangle stays a real one.
   EXT.RESHAPE = { A: [-3, 0], B: [2, 0], D: [5, 0], C: [-0.6, 3.6], box: [-5.5, 1, 4, 4.0] };

@@ -40,19 +40,6 @@ test('the proof figure: M is the midpoint of CB, MP = AM, and the angles match',
   assert.ok(g.CBD > g.C && g.CBD > g.A);
 });
 
-test('three kinds of triangle: their angles, and the true-or-false facts', () => {
-  const [acute, right, obtuse] = EXT.KINDS.map((k) => EXT.interior(k.pts));
-  [51.3, 61.9, 66.7].forEach((v) => assert.ok(acute.some((a) => Math.abs(a - v) < 0.06)));
-  [90, 36.9, 53.1].forEach((v) => assert.ok(right.some((a) => Math.abs(a - v) < 0.06)));
-  [60.6, 21.3, 98.0].forEach((v) => assert.ok(obtuse.some((a) => Math.abs(a - v) < 0.06)));
-  // all six exterior angles of the acute triangle are obtuse
-  assert.ok(EXT.exterior(EXT.KINDS[0].pts).every((e) => e > 90));
-  // never six different sizes: two at each corner are equal
-  for (const k of EXT.KINDS) assert.ok(new Set(EXT.exterior(k.pts).map((e) => e.toFixed(6))).size <= 3);
-  // the right triangle: an exterior angle of 90°, equal to the angle inside
-  assert.ok(EXT.exterior(EXT.KINDS[1].pts).some((e) => Math.abs(e - 90) < 1e-9));
-});
-
 test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76°, and ∡U stays under 104° as J slides', () => {
   const x = EXT.judX();
   assert.equal(x, 36);
