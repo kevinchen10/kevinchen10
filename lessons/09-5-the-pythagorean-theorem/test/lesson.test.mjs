@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 40;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -186,16 +186,19 @@ test('the proof: 4T + c² and 4T + a² + b², equal; taking 4T from both sides l
   await g.ctx.close();
 });
 
-test('the hinge: Continue opens only after a far angle and then 90°; c² reads 25 at 90°', async () => {
+test('the hinge: it opens at 120° with c² = 37, not matched; Continue opens at 90°, where c² reads 25', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'angle-drag')); await settle(page);
   assert.equal(await nextLocked(page), true);
-  await dragWorld(page, [-2, 1.5], [-3.5, 1.098]);
   let t = await labels(page);
-  assert.ok(t.includes('37') && t.includes('120∘'), `c² = 37 at 120°: ${t.join('|')}`);
+  assert.ok(t.includes('37') && t.includes('120∘'), `c² = 37 at 120° to start: ${t.join('|')}`);
+  assert.match(await page.evaluate(() => document.body.innerText), /bars matched: not yet/);
+  await dragWorld(page, [-3.5, 1.964], [0.5, 1.964]);
+  t = await labels(page);
+  assert.ok(t.includes('13') && t.includes('60∘'), `c² = 13 at 60°: ${t.join('|')}`);
   assert.equal(await nextLocked(page), true);
   assert.match(await page.evaluate(() => document.body.innerText), /bars matched: not yet/);
-  await dragWorld(page, [-3.5, 1.098], [-2, 1.5]);
+  await dragWorld(page, [0.5, 1.964], [-1.5, 2.5]);
   t = await labels(page);
   assert.ok(t.filter((x) => x === '25').length >= 2, t.join('|'));
   assert.equal(await nextLocked(page), false);
@@ -203,16 +206,24 @@ test('the hinge: Continue opens only after a far angle and then 90°; c² reads 
   await goTo(page, await idx(page, 'converse-equal')); await settle(page); await page.waitForTimeout(300);
   t = await labels(page);
   assert.ok(t.includes('c′2=c2') && t.includes('c2=a2+b2'), t.join('|'));
+  await goTo(page, await idx(page, 'converse-sss')); await settle(page); await page.waitForTimeout(300);
+  t = await labels(page);
+  assert.ok(t.includes('c′=c') && t.includes('c′2=c2'), t.join('|'));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('8, 15, 17: "No" gets its own explanation, and the squares become 64 + 225 = 289', async () => {
+test('7, 24, 25: "No" gets its own explanation, and the squares become 49 + 576 = 625', async () => {
   const g = await guessWith(LAPTOP, 'converse-guess', 'no');
   assert.match(await text(g.page, '#caption'), /Check the squares/);
   await goTo(g.page, await idx(g.page, 'converse-check')); await settle(g.page); await g.page.waitForTimeout(300);
   const t = await labels(g.page);
-  assert.ok(t.includes('64+225=289'), t.join('|'));
+  assert.ok(t.includes('49+576=625'), t.join('|'));
+  // the your turn's 225 and 289 are not shown before it
+  for (const id of ['converse-guess', 'converse-check']) {
+    const g2 = await g.page.evaluate((x) => JSON.stringify(window.LESSON.beats.find((b) => b.id === x).guide), id);
+    assert.doesNotMatch(g2, /225|289|\b8\b|\b15\b|\b17\b/, id);
+  }
   assert.deepEqual(g.errors, []);
   await g.ctx.close();
 });
@@ -262,6 +273,8 @@ test('first-timer order: shown before asked, named after the picture, one confes
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('figure', 'names'); before('names', 'square-areas'); before('square-areas', 'compare-guess'); before('compare-guess', 'simplest');
   before('add', 'drag'); before('drag', 'pythagoras'); before('pythagoras', 'confess'); before('confess', 'need'); before('need', 'idea-guess');
+  before('need', 'copies'); before('copies', 'idea-guess'); before('square2', 'square2-why'); before('square2-why', 'square2-area');
+  before('converse-why', 'converse-build'); before('converse-build', 'converse-equal');
   before('idea-guess', 'square1'); before('square1-why', 'hole'); before('hole', 'square2'); before('equal', 'subtract');
   before('angle-drag', 'converse'); before('converse', 'converse-why'); before('converse-sss', 'converse-angle'); before('converse-angle', 'converse-guess');
   before('your-turn', 'your-turn-why'); before('your-turn-why', 'your-turn-solve'); before('your-turn-solve', 'resolve');
@@ -283,7 +296,7 @@ test('a takeaway beat states the results to keep on screen, just before the teas
   assert.equal(ids[i - 1], 'resolve');
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
-  const t = await page.evaluate(() => document.body.innerText);
+  const t = (await page.evaluate(() => document.body.innerText)).replace(/\u00a0/g, ' ');
   for (const s of ['Pythagorean Theorem', 'c² = a² + b²', 'across from the right angle', 'converse']) assert.ok(t.includes(s), `the takeaway says "${s}"`);
   // the theorem keeps one wording: the card's beat, its answer, and the takeaway line
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide])));

@@ -55,27 +55,36 @@ test('the proof: both squares have side a + b = 5.5; the first holds 4T + c², t
   }
 });
 
-test('the hinge: sides 4 and 3; c² is 25 only at 90°, more when wider, less when narrower', () => {
+test('the hinge: sides 3 and 4, opening at 120°; c² is 25 only at 90°, more when wider, less when narrower', () => {
   assert.ok(near(F.angC2(90), 25));
   for (let d = F.ANG.min; d <= F.ANG.max; d++) {
     if (d < 90) assert.ok(F.angC2(d) < 25 - 0.4, `${d}°`);
     if (d > 90) assert.ok(F.angC2(d) > 25 + 0.4, `${d}°`);
   }
-  assert.ok(near(F.hyp(F.ANG.C, F.angA(120)), 3));
-  assert.ok(near(F.angA(120)[0], -3.5) && Math.abs(F.angA(120)[1] - 1.098) < 0.001, 'the checker drags to (-3.5, 1.098)');
+  assert.equal(F.ANG.start, 120);
+  assert.ok(near(F.angC2(120), 37, 1e-9) && near(F.angC2(60), 13, 1e-9));
+  assert.ok(near(F.hyp(F.ANG.C, F.ANG.B), 3) && near(F.hyp(F.ANG.C, F.angA(120)), 4));
+  assert.ok(near(F.angA(120)[0], -3.5) && Math.abs(F.angA(120)[1] - 1.964) < 0.001, 'the checker starts at (-3.5, 1.964)');
+  assert.ok(near(F.angA(60)[0], 0.5) && Math.abs(F.angA(60)[1] - 1.964) < 0.001, 'and drags to (0.5, 1.964)');
+  assert.ok(near(F.angA(90)[0], -1.5) && near(F.angA(90)[1], 2.5), 'then to (-1.5, 2.5)');
+  const inBox = (p, b) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+  for (let d = F.ANG.min; d <= F.ANG.max; d++) assert.ok(inBox(F.angA(d), F.ANG.box), `${d}°`);
 });
 
-test('the converse: the given and built triangles have the same three sides; 8, 15, 17 is right', () => {
+test('the converse: the given and built triangles have the same three sides; 7, 24, 25 is right', () => {
   for (const narrow of [false, true]) {
     const v = F.cvPts(narrow);
     for (const k of ['given', 'built']) {
       const t = v[k];
-      assert.ok(near(F.hyp(t.G, t.P), 4) && near(F.hyp(t.G, t.Q), 3) && near(F.hyp(t.P, t.Q), 5));
+      assert.ok(near(F.hyp(t.G, t.P), 3) && near(F.hyp(t.G, t.Q), 4) && near(F.hyp(t.P, t.Q), 5));
+      const b = F.cvBox(narrow);
+      assert.ok([t.G, t.P, t.Q].every((p) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]), `${k} fits its box`);
     }
   }
-  const { P, Q, R, k } = F.T8;
-  assert.ok(near(F.hyp(P, Q) / k, 15) && near(F.hyp(P, R) / k, 8) && near(F.hyp(Q, R) / k, 17));
-  assert.equal(8 ** 2 + 15 ** 2, 17 ** 2);
+  const { P, Q, R, k, box } = F.T7;
+  assert.ok(near(F.hyp(P, Q) / k, 24) && near(F.hyp(P, R) / k, 7) && near(F.hyp(Q, R) / k, 25));
+  assert.equal(7 ** 2 + 24 ** 2, 25 ** 2);
+  assert.ok([P, Q, R].every((p) => p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3]));
   assert.ok(near(F.angleAt(P, Q, R), 90));
 });
 

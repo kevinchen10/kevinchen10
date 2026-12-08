@@ -23,8 +23,8 @@ export default {
     // B out to a = 4, A down to b = 2.5, B back to a = 2: three new shapes
     'drag': { right: drags('drag', /shapes tried: (\d) of 3/, [[[1.5, -1], [2.5, -1], '1'], [[-1.5, 3], [-1.5, 1.5], '2'], [[2.5, -1], [0.5, -1], '3']], 'three shapes') },
     'idea-guess': pick('apb', 'c'),
-    // open the angle to 120°, then bring it back to 90°
-    'angle-drag': { right: drags('angle-drag', /bars matched: (yes|not yet)/, [[[-2, 1.5], [-3.5, 1.098], 'not yet'], [[-3.5, 1.098], [-2, 1.5], 'yes']], 'the bars matched') },
+    // the hinge opens at 120°: close it past 90° to 60°, then bring it to 90°
+    'angle-drag': { right: drags('angle-drag', /bars matched: (yes|not yet)/, [[[-3.5, 1.964], [0.5, 1.964], 'not yet'], [[0.5, 1.964], [-1.5, 2.5], 'yes']], 'the bars matched') },
     'converse-guess': pick('yes', 'no'),
     'your-turn': pick('n8', 'n22'),
   },

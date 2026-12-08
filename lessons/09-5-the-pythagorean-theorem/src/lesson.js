@@ -147,10 +147,10 @@
   });
 
   beat('mars', {
-    learn: 'Early in the 1900s, many scientists thought intelligent beings might live on Mars. One was the American astronomer Percival Lowell.',
+    learn: 'In the early 1900s, some scientists wondered whether Mars had thinking inhabitants. One was the American astronomer Percival Lowell.',
     teach: 'Watch Mars appear.',
-    ask: 'Who, early in the 1900s, thought intelligent beings might live on Mars?',
-    answer: 'Many scientists of the time, among them the American astronomer Percival Lowell.',
+    ask: 'Who, in the early 1900s, wondered whether Mars had thinking inhabitants?',
+    answer: 'Some scientists of the time, among them the American astronomer Percival Lowell.',
   }, async (ctx) => {
     reset();
     ctx.say();
@@ -258,7 +258,7 @@
   const COMPARE_OPTS = [{ id: 'bigger', text: 'The big square is bigger' }, { id: 'smaller', text: 'The big square is smaller' }, { id: 'equal', text: 'They\'re equal' }];
   beat('compare-guess', {
     learn: 'Compare the big square on $c$ with the two small squares together. Guess now; we\'ll check at the end.',
-    teach: 'Tap one of the three boxes below.',
+    teach: 'Tap bigger, smaller or equal below.',
     ask: 'How does the square on the hypotenuse compare with the two squares on the legs together?',
     answer: 'Held until the end of the lesson. (They\'re equal: c² = a² + b², the Pythagorean Theorem.)',
   }, async (ctx) => {
@@ -273,10 +273,10 @@
 
   // ---------------------------------------------------------------- the simplest case: legs 3 and 4, counted
   beat('simplest', {
-    learn: 'Start simple: legs 3 and 4 units, as the grid counts. With its mirror image it forms the 5, 5, 6 triangle whose area we found, so $c$ is 5.',
+    learn: 'Start simple: legs 3 and 4. Flip it across the leg of 4: base 6, altitude 4, the 5, 5, 6 triangle we measured. So $c$ is 5.',
     teach: 'Count the grid units along each leg.',
     ask: 'How long is the hypotenuse when the legs are 3 and 4?',
-    answer: '5. The triangle and its mirror image across the leg of 4 make the 5, 5, 6 triangle from the triangle-area lesson, whose altitude is 4; each half has legs 3 and 4 and a slanted side of 5.',
+    answer: '5. Flipped across the leg of 4, the triangle and its mirror image make a triangle with base 3 + 3 = 6 and altitude 4: the 5, 5, 6 triangle measured in the triangle-area lesson. Its slanted sides are 5, and one of them is c.',
   }, async (ctx) => {
     ctx.say();
     const h = S.hk, P = h.P();
@@ -287,29 +287,34 @@
       counter: { place: 'world', at: center(h.sqPts.b()), size: ctx.narrow ? 20 : 24, tex: (n) => lav(CH9.num(n, { dp: 0, tex: true })) } });
     await ctx.play(AnimGroup([S.gA.showLines({ runTime: 1 }), S.gB.showLines({ runTime: 1 })]));
     const sz = labSize(ctx) + 1;
-    const legOut = { out: ctx.narrow, gap: ctx.narrow ? 10 : 15 };
-    h.num = { a: sideLab(ctx, gold('3'), P.C, P.B, P.A, { size: sz, t: 0.45, ...legOut }), b: sideLab(ctx, lav('4'), P.C, P.A, P.B, { size: sz, t: 0.32, ...legOut }),
-      c: sideLab(ctx, violet('5'), P.A, P.B, P.C, { size: sz, t: ctx.narrow ? 0.5 : 0.64, gap: ctx.narrow ? 11 : 15 }) };
+    // on a phone the legs' numbers go on the squares' far sides (each as long as its leg), clear of the counts inside them
+    h.num = ctx.narrow
+      ? { a: lab(ctx, gold('3'), [P.C[0] + HK.a / 2, P.C[1] - HK.a], 'below', { gap: 6, size: sz }), b: lab(ctx, lav('4'), [P.C[0] - HK.b, P.C[1] + HK.b / 2], 'left', { gap: 8, size: sz }) }
+      : { a: sideLab(ctx, gold('3'), P.C, P.B, P.A, { size: sz, t: 0.45, gap: 15 }), b: sideLab(ctx, lav('4'), P.C, P.A, P.B, { size: sz, t: 0.32, gap: 15 }) };
+    h.num.c = sideLab(ctx, violet('5'), P.A, P.B, P.C, { size: sz, t: ctx.narrow ? 0.5 : 0.64, gap: ctx.narrow ? 11 : 15 });
     await ctx.play(AnimGroup([FadeOut([h.lab.a, h.lab.b], { runTime: 0.4 }), Write(h.num.a, { runTime: 0.5 }), Write(h.num.b, { runTime: 0.5 })]));
     // the mirror image across the leg of 4: the 5, 5, 6 triangle
     const M = HK.mirrorB;
     S.mirror = Poly([P.A, P.C, M], { closed: true, stroke: K.text, width: 2, dash: '7 6', z: 13 });
     S.mirror5 = sideLab(ctx, violet('5'), M, P.A, P.C, { size: sz, out: true, gap: 12 });
     await ctx.play(Create(S.mirror, { runTime: 1 }));
+    // the base of the 5, 5, 6 triangle: 3 + 3 = 6, with the leg of 4 as its altitude
+    await ctx.play(AnimGroup([ShowPassingFlash(Line(M, P.B, { stroke: K.text, width: 3, z: 14 }), { color: K.text, strokeWidth: 7, runTime: 1 }),
+      ShowPassingFlash(h.side.b, { color: K.lav, strokeWidth: 8, runTime: 1 })]));
     await ctx.play(Write(S.mirror5, { runTime: 0.5 }));
     await ctx.play(AnimGroup([FadeOut(h.lab.c, { runTime: 0.4 }), Write(h.num.c, { runTime: 0.5 }), ShowPassingFlash(h.side.c, { color: K.violet, strokeWidth: 8, runTime: 1 })]));
-    await ctx.wait(0.6);
-    await ctx.play(FadeOut([S.mirror, S.mirror5], { runTime: 0.6 }));
   });
 
   beat('count', {
-    learn: 'Now count: $a^2 = 3 \\cdot 3 = 9$ unit squares, and $b^2 = 4 \\cdot 4 = 16$. The tilted square won\'t fit the grid, but $c^2 = 5 \\cdot 5 = 25$.',
+    learn: 'Now count: ${a^2 = 3 \\cdot 3 = 9}$ unit squares, and ${b^2 = 4 \\cdot 4 = 16}$. The tilted square won\'t fit the grid, but ${c^2 = 5 \\cdot 5 = 25}$.',
     teach: 'Watch the small squares fill and count.',
     ask: 'What are the areas of the three squares when the sides are 3, 4 and 5?',
     answer: '9 and 16 on the legs (counted on the grid, or 3 · 3 and 4 · 4), and 5 · 5 = 25 on the hypotenuse.',
   }, async (ctx) => {
     ctx.say();
     const h = S.hk;
+    // the mirror image has done its job
+    await ctx.play(FadeOut([S.mirror, S.mirror5], { runTime: 0.5 }));
     await ctx.play(S.gA.fill({ by: 'cell', lag: 0.12 }));
     await ctx.play(S.gB.fill({ by: 'cell', lag: 0.09 }));
     S.c25 = lab(ctx, violet('5 \\cdot 5 = 25'), center(h.sqPts.c()), null, { size: ctx.narrow ? 18 : 22 });
@@ -317,7 +322,7 @@
   });
 
   beat('add', {
-    learn: 'And $9 + 16 = 25$. For this triangle, the big square equals the two small squares together, exactly.',
+    learn: `And $${gold('9')} + ${lav('16')} = ${violet('25')}$. For this triangle, the big square equals the two small squares together, exactly.`,
     teach: 'Watch the small squares\' bars add up.',
     ask: 'How do 9 and 16 compare with 25?',
     answer: '9 + 16 = 25: the square on the hypotenuse equals the two squares on the legs together.',
@@ -329,7 +334,9 @@
       { id: 'sb', stack: 's', tex: 'b^2', color: K.lav, value: () => h.b * h.b },
       { id: 'c2', tex: 'c^2', color: K.violet, dp: 2, value: () => PT.hyp(h.P().A, h.P().B) ** 2, bar: { max: 32 }, max: 99.99 },
     ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
-    S.sum = lab(ctx, `${gold('9')} + ${lav('16')} = ${violet('25')}`, ctx.narrow ? [-3.95, -2.7] : [3.9, -2.7], null, { size: ctx.narrow ? 18 : 24 });
+    // on a phone it ends just left of the gold square, under the lavender one
+    S.sum = ctx.narrow ? lab(ctx, `${gold('9')} + ${lav('16')} = ${violet('25')}`, [HK.C[0] - 0.15, -2.7], 'left', { gap: 4, size: 18 })
+      : lab(ctx, `${gold('9')} + ${lav('16')} = ${violet('25')}`, [3.9, -2.7], null, { size: 24 });
     await ctx.play(cam(ctx, HK.box, ro.inset(), 0.8));
     await ctx.play(ro.show());
     await ctx.play(Write(S.sum, { runTime: 0.8 }));
@@ -396,7 +403,7 @@
   const THM_WORDS = 'the square of the hypotenuse\'s length equals the squares of the two legs\' lengths added together';
   const PY_THM = { name: 'The Pythagorean Theorem', text: `In a right triangle, ${THM_WORDS}: $${C2} = ${A2} + ${B2}$.` };
   beat('pythagoras', {
-    learn: 'This is the *Pythagorean Theorem*, perhaps the most famous in all of geometry: in a right triangle, $c^2 = a^2 + b^2$.',
+    learn: 'What we just saw is geometry\'s best-known theorem, the *Pythagorean Theorem*: for any right triangle, ${c^2 = a^2 + b^2}$.',
     teach: 'Read the theorem on the card.',
     ask: 'What does the Pythagorean Theorem say?',
     answer: `In a right triangle, ${THM_WORDS}: c² = a² + b².`,
@@ -444,7 +451,20 @@
   const sqFrame = (ctx, o) => Poly([o, [o[0] + PR.s, o[1]], [o[0] + PR.s, o[1] + PR.s], [o[0], o[1] + PR.s]], { closed: true, stroke: K.text, width: 2.5, z: 13, join: 'miter' });
 
   beat('need', {
-    learn: 'Areas can give that reason. Make four copies of one right triangle, legs and hypotenuse colored as before. Call each copy\'s area $T$.',
+    learn: 'Idea: fill one big square two ways with the same four triangles, leaving $c^2$ uncovered once, $a^2$ and $b^2$ the other. Would those match?',
+    teach: 'Watch the squares on c, a and b.',
+    ask: 'What idea could prove the theorem for every right triangle at once?',
+    answer: 'Fill one big square in two ways with the same four copies of the triangle, once leaving the square on c uncovered and once the squares on a and b. Same square minus the same four triangles: the uncovered parts must have equal areas.',
+  }, async (ctx) => {
+    ctx.say();
+    const h = S.hk;
+    await ctx.play(h.sq.c.flash({ runTime: 1 }));
+    await ctx.wait(0.3);
+    await ctx.play(AnimGroup([h.sq.a.flash({ runTime: 1 }), h.sq.b.flash({ runTime: 1 })]));
+  });
+
+  beat('copies', {
+    learn: 'Make four copies of one right triangle, legs and hypotenuse colored as before. Call each copy\'s area $T$.',
     teach: 'Watch four copies of the triangle appear.',
     ask: 'What does the proof start from?',
     answer: 'Four copies of one right triangle with legs a and b and hypotenuse c; each copy has area T.',
@@ -508,10 +528,10 @@
   });
 
   beat('square1-why', {
-    learn: 'At each hole corner, $T$\'s two acute angles lie along a straight side. They add to 90° (Right Triangle Corollary), so the hole\'s angle is 90°.',
+    learn: 'At a hole corner, the hole\'s angle and two acute angles of the triangle fill 180°. Those two add to 90° (Right Triangle Corollary), leaving 90°.',
     teach: 'Watch three angles fill a straight line.',
     ask: 'Why is each angle of the hole a right angle?',
-    answer: 'At a hole corner on a side of the big square, the hole\'s angle sits between the two different acute angles of T, and the three make a straight angle, 180°. The acute angles add to 90° (the Right Triangle Corollary), so the hole\'s angle is 180° − 90° = 90°.',
+    answer: 'At a hole corner on a side of the big square, the hole\'s angle sits between the two different acute angles of the triangle, and the three make a straight angle, 180°. The acute angles add to 90° (the Right Triangle Corollary), so the hole\'s angle is 180° − 90° = 90°.',
   }, async (ctx) => {
     ctx.say();
     const o1 = PT.proofAt(ctx.narrow).o1;
@@ -553,10 +573,10 @@
   });
 
   beat('square2', {
-    learn: 'Slide copies of the four triangles into a second square of the same size, as two rectangles. Left uncovered: squares $a^2$ and $b^2$.',
+    learn: 'Now the second way: slide copies of the four triangles into a second square of side $a + b$, as two rectangles. What\'s left uncovered?',
     teach: 'Watch the triangles form two rectangles.',
     ask: 'What is left uncovered when the same four triangles form two rectangles in a second square of side a + b?',
-    answer: 'Two squares: one with side a (area a²) and one with side b (area b²).',
+    answer: 'Two gaps, which the next step shows are squares: one with side a and one with side b.',
   }, async (ctx) => {
     ctx.say();
     const o2 = PT.proofAt(ctx.narrow).o2;
@@ -567,17 +587,35 @@
     for (const t of S.tris2) t.add();
     const target = at2(ctx, PT.rects());
     await ctx.play(LaggedStart(S.tris2.map((t, k) => slidePts(t, 'pts', target[k], 1.4)), { lagRatio: 0.35 }));
+    // the side lengths, as on the first square: a then b along the bottom, b then a up the left side
+    S.side2 = [lab(ctx, gold('a'), [o2[0] + PR.a / 2, o2[1]], 'below', { gap: 8 }), lab(ctx, lav('b'), [o2[0] + PR.a + PR.b / 2, o2[1]], 'below', { gap: 8 }),
+      lab(ctx, lav('b'), [o2[0], o2[1] + PR.b / 2], 'left', { gap: 8 }), lab(ctx, gold('a'), [o2[0], o2[1] + PR.b + PR.a / 2], 'left', { gap: 8 })];
+    await ctx.play(LaggedStart(S.side2.map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.3 }));
+  });
+
+  beat('square2-why', {
+    learn: 'Two gaps. Up the left side, $a + b$ minus the rectangle\'s $b$ leaves $a$, so that gap is a square of side $a$. Likewise the other has side $b$.',
+    teach: 'Watch each gap fill as a square.',
+    ask: 'Why are the two uncovered gaps squares of side a and side b?',
+    answer: 'Each side of the big square is a + b. Up the left side the lower rectangle takes b, leaving a, and the rectangle below the gap is a wide, so that gap is a square of side a (area a²). Along the bottom the rectangle takes a, leaving b, so the other gap is a square of side b (area b²).',
+  }, async (ctx) => {
+    ctx.say();
+    const o2 = PT.proofAt(ctx.narrow).o2;
     const left = PT.leftovers();
     S.sqA = fillOnly(ctx, PT.shift(left.a, o2), K.gold, 0.3, 7);
     S.sqB = fillOnly(ctx, PT.shift(left.b, o2), K.lav, 0.3, 7);
     S.sqALab = lab(ctx, A2, center(PT.shift(left.a, o2)), null, { size: labSize(ctx) + 2 });
     S.sqBLab = lab(ctx, B2, center(PT.shift(left.b, o2)), null, { size: labSize(ctx) + 2 });
+    const upA = Line([o2[0], o2[1] + PR.b], [o2[0], o2[1] + PR.s], { stroke: K.gold, width: 3, z: 14 });
+    const alongB = Line([o2[0] + PR.a, o2[1]], [o2[0] + PR.s, o2[1]], { stroke: K.lav, width: 3, z: 14 });
+    await ctx.play(ShowPassingFlash(upA, { color: K.gold, strokeWidth: 7, runTime: 1 }));
     await ctx.play(AnimGroup([FadeIn(S.sqA.fillMob, { runTime: 0.6 }), Write(S.sqALab, { runTime: 0.5 })]));
+    await ctx.play(ShowPassingFlash(alongB, { color: K.lav, strokeWidth: 7, runTime: 1 }));
     await ctx.play(AnimGroup([FadeIn(S.sqB.fillMob, { runTime: 0.6 }), Write(S.sqBLab, { runTime: 0.5 })]));
   });
 
   beat('square2-area', {
-    learn: 'By the Area Postulate again, the second square\'s area is the four triangles plus the two squares: $4T + a^2 + b^2$.',
+    learn: 'By the Area Postulate again, the second square\'s area is the four triangles plus the two squares: ${4T + a^2 + b^2}$.',
     teach: 'Watch the second square\'s area add up.',
     ask: 'What is the area of the second big square?',
     answer: '4T + a² + b²: four triangles of area T, the square on a and the square on b (the Area Postulate).',
@@ -595,7 +633,9 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([ShowPassingFlash(S.frame1, { color: K.text, strokeWidth: 6, runTime: 1.2 }), ShowPassingFlash(S.frame2, { color: K.text, strokeWidth: 6, runTime: 1.2 })]));
-    await ctx.play(S.eqs.add(`${T4} + ${C2} = ${T4} + ${A2} + ${B2}`, { id: 'both' }).anim);
+    // 4T + c² slides down from the first line, and 4T + a² + b² flies in from the second
+    await ctx.play(morphDown(ctx, S.eqs, 'one', 'both', `${T4} + ${C2} = ${T4} + ${A2} + ${B2}`,
+      { extra: [S.eqs.line('two')], key: [['\\text{area of first square}', null], ['4T + c^2', '4T + c^2']] }));
   });
 
   beat('subtract', {
@@ -613,9 +653,9 @@
   // ================================================================== the converse: unlock the right angle
   const AG = PT.ANG;
   beat('angle-drag', {
-    learn: 'Now unlock the right angle: sides 4 and 3 stay, the angle between them changes. Drag the white dot. When does $c^2$ match $a^2 + b^2 = 25$?',
+    learn: 'Now unlock the right angle: sides 3 and 4 stay, the angle between them changes. Drag the white dot. When does $c^2$ match $a^2 + b^2 = 25$?',
     teach: 'Drag the white dot until the bars match.',
-    ask: 'With sides 4 and 3 hinged, at what angle does c² equal a² + b² = 25?',
+    ask: 'With sides 3 and 4 hinged, at what angle does c² equal a² + b² = 25?',
     answer: 'Only at 90°. Wider than 90° makes c² more than 25; narrower makes it less.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -624,16 +664,17 @@
     const A = () => PT.angA(g.deg), C = AG.C, B = AG.B;
     g.A = A;
     g.a = seg(C, B, K.gold); g.b = seg(C, A, K.lav); g.c = seg(A, B, K.violet);
-    g.la = sideLab(ctx, gold('a = 4'), C, B, A, { out: true, gap: 13 });
-    g.lb = sideLab(ctx, lav('b = 3'), C, A, B, { out: true, gap: ctx.narrow ? 26 : 30 });
+    g.la = sideLab(ctx, gold('a = 3'), C, B, A, { out: true, gap: 13 });
+    g.lb = sideLab(ctx, lav('b = 4'), C, A, B, { out: true, gap: ctx.narrow ? 26 : 30 });
     g.lc = sideLab(ctx, violet('c'), A, B, C, { out: true, gap: 13 });
     g.arc = AN.arc(ctx.scene, C, B, A, { rpx: ctx.narrow ? 24 : 30, color: K.text, width: 2, right: false, fill: 0, label: 'measure', size: ctx.narrow ? 14 : 16, z: 15 });
     const ro = (S.ro = CH9.readout(ctx.scene, [
-      { id: 's', tex: 'a^2', color: K.gold, dp: 1, value: () => 16, bar: { max: 42 }, max: 99.9 },
-      { id: 'sb', stack: 's', tex: 'b^2', color: K.lav, value: () => 9 },
+      { id: 's', tex: 'a^2', color: K.gold, dp: 1, value: () => 9, bar: { max: 42 }, max: 99.9 },
+      { id: 'sb', stack: 's', tex: 'b^2', color: K.lav, value: () => 16 },
       { id: 'c2', tex: 'c^2', color: K.violet, dp: 1, value: () => PT.angC2(g.deg), bar: { max: 42 }, max: 99.9 },
     ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
-    let far = false, matched = false;
+    // it opens at 120°, so the bars start apart; a release at exactly 90° matches them
+    let tried = false, matched = false;
     const cnt = () => `bars matched: ${matched ? 'yes' : 'not yet'}`;
     S.counter = T(cnt(), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
     camNow(ctx, AG.box, ins(ro.inset(), counterIns(ctx)));
@@ -647,13 +688,13 @@
       snap: (q) => PT.angA(degOf(q)), keyStep: 0.1, valueText: (q) => `${degOf(q)} degrees`,
       onRelease: (v) => {
         const d = degOf(v);
-        if (Math.abs(d - 90) >= 10) far = true;
-        if (far && d === 90) matched = true;
-        ctx.store.deg = d; ctx.store.far = far; ctx.store.matched = matched;
+        tried = true;
+        if (d === 90) matched = true;
+        ctx.store.deg = d; ctx.store.matched = matched;
         S.counter.setContent(cnt());
         try {
           if (matched) tell(ctx, 'They match only at 90°. Open the angle wider and $c^2$ grows past 25; close it and $c^2$ shrinks below.', 'They match only at 90°.');
-          else if (far) tell(ctx, `At ${d}° the bars don't match. Now find the angle where they do.`, 'Find the angle where the bars match.');
+          else tell(ctx, `At ${d}° the bars don't match. Keep looking for the angle where they do.`, 'Find the angle where the bars match.');
         } catch (e) { /* the beat has moved on */ }
         ctx.poke();
       },
@@ -661,12 +702,12 @@
     h.on((v) => { g.deg = degOf(v); ctx.scene.requestRender(); ctx.poke(); });
     if (ctx.rebuilding) {
       if (ctx.store.deg) h.setDraft(PT.angA(ctx.store.deg));
-      far = !!ctx.store.far; matched = !!ctx.store.matched;
+      matched = !!ctx.store.matched; tried = matched;
       S.counter.setContent(cnt());
       h.lock();
       return;
     }
-    await ctx.explore({ done, progress: () => (far ? 1 : 0) + (matched ? 1 : 0) });
+    await ctx.explore({ done, progress: () => (tried ? 1 : 0) + (matched ? 1 : 0) });
     h.lock();
     await moveOn(ctx);
   });
@@ -688,24 +729,24 @@
     await ctx.play(AnimGroup([card.flash(), g.arc.flash()]));
   });
 
-  // why the converse holds: a right triangle with the same legs, then S.S.S.
+  // why the converse holds: a right triangle built from sides a and b, then S.S.S.
   function buildConverse(ctx) {
     const v = PT.cvPts(ctx.narrow), q = (S.cv = { v });
     const G = v.given, R = v.built;
     q.given = Poly([G.G, G.P, G.Q], { closed: true, stroke: K.text, width: 2, z: 10, join: 'round' });
     q.gSides = [seg(G.G, G.P, K.gold, { width: 3.5 }), seg(G.G, G.Q, K.lav, { width: 3.5 }), seg(G.P, G.Q, K.violet, { width: 3.5 })];
     q.gLabs = [sideLab(ctx, gold('a'), G.G, G.P, G.Q, { out: true, gap: 12, t: 0.68 }), sideLab(ctx, lav('b'), G.G, G.Q, G.P, { out: true, gap: 12, t: 0.68 }), sideLab(ctx, violet('c'), G.P, G.Q, G.G, { out: true, gap: 24 })];
-    q.q = lab(ctx, '?', G.G, 45, { color: K.muted, size: ctx.narrow ? 20 : 24, gap: 14 });
+    q.q = lab(ctx, '?', G.G, 27, { color: K.muted, size: ctx.narrow ? 20 : 24, gap: 14 });
     q.bSides = [seg(R.G, R.P, K.gold, { width: 3.5 }), seg(R.G, R.Q, K.lav, { width: 3.5 }), seg(R.P, R.Q, K.violet, { width: 3.5 })];
     q.bLabs = [sideLab(ctx, gold('a'), R.G, R.P, R.Q, { out: true, gap: 12, t: 0.68 }), sideLab(ctx, lav('b'), R.G, R.Q, R.P, { out: true, gap: 12, t: 0.68 }), sideLab(ctx, violet("c'"), R.P, R.Q, R.G, { out: true, gap: 24 })];
     q.bRight = rightMark(ctx, R.G, R.P, R.Q);
     return q;
   }
   beat('converse-why', {
-    learn: 'Why is it true? Beside our triangle, build a right triangle with the same legs. Call its hypotenuse $c\'$, read "c prime," a new name for now.',
-    teach: 'Watch a right triangle with our legs form.',
-    ask: 'How does the proof of the converse start?',
-    answer: 'Beside the triangle with c² = a² + b², build a right triangle whose legs are a and b, and call its hypotenuse c′.',
+    learn: 'Why is it true? Our triangle has $c^2 = a^2 + b^2$, but we can\'t measure its ? angle. We can build a triangle we know is right, to compare.',
+    teach: 'Watch our triangle appear.',
+    ask: 'We can\'t measure the ? angle. What can we do instead?',
+    answer: 'Build a second triangle that we know is right, from the same a and b, and compare the two triangles.',
   }, async (ctx) => {
     await ctx.play(AnimGroup([S.ro.hide(), S.card.hide()]));
     await wipe(ctx);
@@ -716,6 +757,16 @@
     await ctx.play(AnimGroup([Create(q.given, { runTime: 0.8 }), ...q.gSides.map((s) => Create(s, { runTime: 0.8 }))]));
     await ctx.play(AnimGroup([...q.gLabs.map((l) => Write(l, { runTime: 0.5 })), Write(q.q, { runTime: 0.5 })]));
     await ctx.play(eq.add(`${C2} = ${A2} + ${B2}`, { id: 'given' }).anim);
+  });
+
+  beat('converse-build', {
+    learn: 'Beside it, put sides $a$ and $b$ around a right angle. Call the new third side $c\'$, read "c prime," as we don\'t know its length yet.',
+    teach: 'Watch a right triangle get built.',
+    ask: 'What triangle is built beside the given one?',
+    answer: 'A right triangle whose two sides around the right angle are a and b; its third side, the hypotenuse, is called c′ (c prime) until we know its length.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.cv;
     await ctx.play(Create(q.bSides[0], { runTime: 0.6 }));
     await ctx.play(AnimGroup([q.bRight.show(), Create(q.bSides[1], { runTime: 0.6 })]));
     await ctx.play(AnimGroup([Write(q.bLabs[0], { runTime: 0.4 }), Write(q.bLabs[1], { runTime: 0.4 })]));
@@ -724,7 +775,7 @@
   });
 
   beat('converse-equal', {
-    learn: 'The new triangle is right, so the Pythagorean Theorem gives $c\'^2$ the same sum as ours. So $c\'^2 = c^2$.',
+    learn: 'Ours has ${c^2 = a^2 + b^2}$. The new one is right, so the Pythagorean Theorem gives ${c\'^2 = a^2 + b^2}$ too. So ${c\'^2 = c^2}$.',
     teach: 'Watch c² take the place of a² + b².',
     ask: 'Why is c′² equal to c²?',
     answer: 'The built triangle is a right triangle, so c′² = a² + b² (the Pythagorean Theorem); the given triangle has a² + b² = c², so c′² = c² (substitution).',
@@ -746,7 +797,8 @@
   }, async (ctx) => {
     ctx.say();
     const q = S.cv, G = q.v.given, R = q.v.built;
-    await ctx.play(S.eqs.add(`${violet("c'")} = ${violet('c')}`, { id: 'root' }).anim);
+    // c′² = c² slides down and its two squares drop away: c′ = c
+    await ctx.play(morphDown(ctx, S.eqs, 'built', 'root', `${violet("c'")} = ${violet('c')}`));
     q.ticks = [
       CH5.ticks(ctx.scene, G.G, G.P, 1, { color: K.text }), CH5.ticks(ctx.scene, R.G, R.P, 1, { color: K.text }),
       CH5.ticks(ctx.scene, G.G, G.Q, 2, { color: K.text }), CH5.ticks(ctx.scene, R.G, R.Q, 2, { color: K.text }),
@@ -769,29 +821,29 @@
     await ctx.play(AnimGroup([q.gRight.flash(), q.bRight.flash()]));
   });
 
-  // ---------------------------------------------------------------- 8, 15, 17: is it right?
-  const T8 = PT.T8;
+  // ---------------------------------------------------------------- 7, 24, 25: is it right?
+  const T7 = PT.T7;
   const RIGHT_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'cant', text: 'Can\'t tell' }];
   const RIGHT_SAY = {
-    yes: 'Yes: $8^2 + 15^2 = 17^2$. By the converse, the angle across from the side of 17 is a right angle.',
-    no: 'Check the squares: $64 + 225 = 289$, which is $17^2$. They match, so by the converse it is a right triangle.',
-    cant: 'The three sides are enough: $64 + 225 = 289 = 17^2$, so the converse says it is a right triangle.',
+    yes: 'Yes: ${7^2 + 24^2 = 25^2}$. By the converse, the angle across from the side of 25 is a right angle.',
+    no: 'Check the squares: ${49 + 576 = 625}$, which is $25^2$. They match, so by the converse it is a right triangle.',
+    cant: 'The three sides are enough: ${49 + 576 = 625 = 25^2}$, so the converse says it is a right triangle.',
   };
   beat('converse-guess', {
-    learn: 'A triangle has sides 8, 15 and 17. Is it a right triangle?',
+    learn: 'A triangle has sides 7, 24 and 25. Is it a right triangle?',
     teach: 'Tap Yes, No or Can\'t tell below.',
-    ask: 'A triangle has sides 8, 15 and 17. Is it a right triangle?',
-    answer: 'Yes: 8² + 15² = 64 + 225 = 289 = 17², so by the converse the angle across from 17 is a right angle.',
+    ask: 'A triangle has sides 7, 24 and 25. Is it a right triangle?',
+    answer: 'Yes: 7² + 24² = 49 + 576 = 625 = 25², so by the converse the angle across from 25 is a right angle.',
   }, async (ctx) => {
     await ctx.play(fadeOf([S.eqs.mobs], 0.4));
     S.eqs = null;
     await wipe(ctx);
     ctx.say();
-    const t = (S.t8 = {});
-    t.tri = Poly([T8.P, T8.Q, T8.R], { closed: true, stroke: K.text, width: 2.5, z: 10, join: 'round' });
-    t.labs = [sideLab(ctx, '15', T8.P, T8.Q, T8.R, { out: true, gap: 12 }), sideLab(ctx, '8', T8.P, T8.R, T8.Q, { out: true, gap: 12 }), sideLab(ctx, '17', T8.Q, T8.R, T8.P, { out: true, gap: 12 })];
+    const t = (S.t7 = {});
+    t.tri = Poly([T7.P, T7.Q, T7.R], { closed: true, stroke: K.text, width: 2.5, z: 10, join: 'round' });
+    t.labs = [sideLab(ctx, '24', T7.P, T7.Q, T7.R, { out: true, gap: 12 }), sideLab(ctx, '7', T7.P, T7.R, T7.Q, { out: true, gap: 12 }), sideLab(ctx, '25', T7.Q, T7.R, T7.P, { out: true, gap: 12 })];
     const w = (S.opts = options(ctx, RIGHT_OPTS));
-    camNow(ctx, T8.box, { bottom: w.inset().bottom });
+    camNow(ctx, T7.box, { bottom: w.inset().bottom });
     await ctx.play(Create(t.tri, { runTime: 1 }));
     await ctx.play(LaggedStart(t.labs.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.4 }));
     await ctx.play(w.show());
@@ -802,20 +854,20 @@
   });
 
   beat('converse-check', {
-    learn: 'Square each side: $64 + 225 = 289$. The two smaller squares add up to the largest exactly, so the angle across from 17 is right.',
+    learn: 'Square each side: ${49 + 576 = 625}$. The two smaller squares add up to the largest exactly, so the angle across from 25 is right.',
     teach: 'Watch each side get squared.',
-    ask: 'How does squaring the sides 8, 15 and 17 decide the question?',
-    answer: '8² = 64, 15² = 225 and 17² = 289, and 64 + 225 = 289; by the converse, the angle across from the side of 17 is a right angle.',
+    ask: 'How does squaring the sides 7, 24 and 25 decide the question?',
+    answer: '7² = 49, 24² = 576 and 25² = 625, and 49 + 576 = 625; by the converse, the angle across from the side of 25 is a right angle.',
   }, async (ctx) => {
     ctx.say();
     const eq = (S.eqs = eqsOf(ctx, { place: 'top', align: 'center', reserve: 1 }));
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, T8.box, eq.inset(), 0.8)]));
-    await ctx.play(eq.add('8^2 + 15^2 \\overset{?}{=} 17^2', { id: 'sq' }).anim);
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, T7.box, eq.inset(), 0.8)]));
+    await ctx.play(eq.add('7^2 + 24^2 \\overset{?}{=} 25^2', { id: 'sq' }).anim);
     await ctx.wait(0.4);
-    await ctx.play(eq.replace('sq', '64 + 225 = 289', { key: [['8^2', '64'], ['15^2', '225'], ['17^2', '289']], runTime: 1.4 }));
-    S.t8.right = rightMark(ctx, T8.P, T8.Q, T8.R);
-    await ctx.play(S.t8.right.show());
-    await ctx.play(S.t8.right.flash());
+    await ctx.play(eq.replace('sq', '49 + 576 = 625', { key: [['7^2', '49'], ['24^2', '576'], ['25^2', '625']], runTime: 1.4 }));
+    S.t7.right = rightMark(ctx, T7.P, T7.Q, T7.R);
+    await ctx.play(S.t7.right.show());
+    await ctx.play(S.t7.right.flash());
   });
 
   // ================================================================== your turn: squares 225 and 289, the 289 on the hypotenuse
@@ -875,7 +927,7 @@
   });
 
   beat('your-turn-solve', {
-    learn: 'Take 225 from both sides: $x^2 = 289 - 225 = 64$. A side is the square root that isn\'t negative, so $x = \\sqrt{64} = 8$.',
+    learn: 'Take 225 from both sides: ${x^2 = 289 - 225 = 64}$. A side is the square root that isn\'t negative, so ${x = \\sqrt{64} = 8}$.',
     teach: 'Watch 225 move across the equals sign.',
     ask: 'How do you get x from x² + 225 = 289?',
     answer: 'Subtract 225 from both sides: x² = 64 (the third square\'s area). Then x is the square root that isn\'t negative: x = √64 = 8.',
@@ -939,7 +991,7 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    `The Pythagorean Theorem: for any right triangle, ${THM_WORDS}, c² = a² + b².`,
+    `The Pythagorean Theorem: for any right triangle, ${THM_WORDS}, c²\u00a0=\u00a0a²\u00a0+\u00a0b².`,
     'The hypotenuse c is the side across from the right angle; a and b are the legs.',
     'Its converse: if c² = a² + b², the angle across from c is a right angle.',
   ];

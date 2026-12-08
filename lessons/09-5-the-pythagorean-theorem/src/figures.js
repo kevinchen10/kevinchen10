@@ -131,32 +131,33 @@
     });
   };
 
-  // ---------------------------------------------------------------- the hinge: sides 4 (gold) and 3 (lavender) at C, angle theta
-  F.ANG = { C: [-2, -1.5], a: 4, b: 3, min: 50, max: 130, start: 90 };
+  // ---------------------------------------------------------------- the hinge: sides 3 (gold, CB) and 4 (lavender, CA) at C, angle theta
+  // It opens at 120° (c² = 37), so nothing matches until the learner finds 90°.
+  F.ANG = { C: [-1.5, -1.5], a: 3, b: 4, min: 50, max: 130, start: 120 };
   F.ANG.B = [F.ANG.C[0] + F.ANG.a, F.ANG.C[1]];
   F.angA = (deg) => [F.ANG.C[0] + F.ANG.b * Math.cos(deg * RAD), F.ANG.C[1] + F.ANG.b * Math.sin(deg * RAD)];
   F.angC2 = (deg) => { const A = F.angA(deg); return hyp(A, F.ANG.B) ** 2; }; // 25 at 90°, more when wider, less when narrower
-  F.ANG.box = [-4.6, -2.4, 2.8, 2.2];
+  F.ANG.box = [-4.7, -2.4, 2.3, 3.1];
 
-  // ---------------------------------------------------------------- the converse: a triangle with c² = a² + b², and a right one built with legs a, b
-  // Sides 4 and 3 meet at the vertex G (the angle we ask about); the given triangle is turned by -18° so nothing marks it as right.
-  F.CV = { a: 4, b: 3, turn: -18 };
+  // ---------------------------------------------------------------- the converse: a triangle with c² = a² + b², and a right one built with sides a, b
+  // Sides 3 (a) and 4 (b) meet at the vertex G (the angle we ask about); the given triangle is turned by -18° so nothing marks it as right.
+  F.CV = { a: 3, b: 4, turn: -18 };
   F.cvPts = (narrow) => {
     const t = F.CV.turn * RAD, rot = (v) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
-    const g0 = narrow ? [-1.6, 1.1] : [-6.2, -1.1], r0 = narrow ? [-1.6, -4.6] : [1.2, -1.6];
+    const g0 = narrow ? [-1.6, 1.5] : [-5.9, -1.4], r0 = narrow ? [-1.6, -5] : [1.4, -1.6];
     return {
       given: { G: g0, P: add(g0, rot([F.CV.a, 0])), Q: add(g0, rot([0, F.CV.b])) },
       built: { G: r0, P: add(r0, [F.CV.a, 0]), Q: add(r0, [0, F.CV.b]) },
     };
   };
-  F.cvBox = (narrow) => (narrow ? [-2.6, -5.5, 3.2, 4.8] : [-6.8, -2.6, 5.8, 2.4]);
+  F.cvBox = (narrow) => (narrow ? [-2.6, -5.9, 2.6, 6.1] : [-6.6, -3, 5.1, 3.1]);
 
-  // ---------------------------------------------------------------- 8, 15, 17 (a quarter of a unit per unit of length), turned 25°
-  F.T8 = (() => {
-    const k = 0.25, t = 25 * RAD, P = [-1.2, -1.6];
-    const Q = add(P, [15 * k * Math.cos(t), 15 * k * Math.sin(t)]); // the side of 15
-    const R = add(P, [8 * k * Math.cos(t + Math.PI / 2), 8 * k * Math.sin(t + Math.PI / 2)]); // the side of 8
-    return { P, Q, R, k, box: [-2.9, -2.4, 2.7, 1.1] };
+  // ---------------------------------------------------------------- 7, 24, 25 (△LOT of the triangle-area lesson), 0.16 of a unit per unit, turned 25°
+  F.T7 = (() => {
+    const k = 0.16, t = 25 * RAD, P = [-1.9, -1.4];
+    const Q = add(P, [24 * k * Math.cos(t), 24 * k * Math.sin(t)]); // the side of 24
+    const R = add(P, [7 * k * Math.cos(t + Math.PI / 2), 7 * k * Math.sin(t + Math.PI / 2)]); // the side of 7
+    return { P, Q, R, k, box: [-3.1, -2.2, 2.3, 0.9] };
   })();
 
   // ---------------------------------------------------------------- your turn: squares 225 (on CA) and 289 (on the hypotenuse); CB = x = 8
