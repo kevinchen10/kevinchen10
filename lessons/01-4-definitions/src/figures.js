@@ -1,4 +1,4 @@
-// Line art for "Definitions": three friends and a hockey puck, a duck and a goose, a calendar page and fireworks,
+// Line art for "Definitions": three friends and a hockey puck, a duck and a goose, a calendar page,
 // a gift box, a lodge door with a moose-head sign, a courtroom bench.
 // All drawings are new, stroke-only, in world units (y up). Pictures are drawn into boxes of 100 x 100 "art units" (y down)
 // and placed with art(d, { at, h, w }).
@@ -60,8 +60,8 @@
     // a duck seen from the side, facing right: round body, small head, a flat rounded bill, and a webbed foot
     // (three toes fanned from the ankle, their tips joined by a scalloped web of skin)
     duck: 'M16 58 C16 80 70 84 82 60 C86 52 80 48 72 50 C60 52 30 54 16 58 Z M16 58 L6 46 L24 54 O 74 34 11 M83 30 C90 29 96 30 99 33 C101 35 100 39 97 40 C92 41 87 40 83 39 O 77 31 1.6 M70 44 L66 54 M44 78 L44 89 M33 95 L44 89 L57 94 M44 89 L45 97 M33 95 Q39 92 45 97 Q51 92 57 94',
-    // a goose: the same parts, but a long neck and a bigger body (the same webbed foot)
-    goose: 'M10 66 C10 86 62 90 74 68 C78 60 72 56 64 58 C52 60 24 62 10 66 Z M10 66 L2 56 L16 62 M66 58 C80 52 80 36 74 22 O 72 14 8 M78 14 L92 17 L78 20 O 74 12 1.4 M42 84 L42 92 M31 97 L42 92 L55 96 M42 92 L43 99 M31 97 Q37 94 43 99 Q49 94 55 96',
+    // a goose: the same parts, but a long neck and a bigger body, a short deep flat bill with a rounded tip (the same webbed foot)
+    goose: 'M10 66 C10 86 62 90 74 68 C78 60 72 56 64 58 C52 60 24 62 10 66 Z M10 66 L2 56 L16 62 M66 58 C80 52 80 36 74 22 O 72 14 8 M79 10 C84 9 89 10 91 13 C93 16 91 19 87 19 C84 19 81 18 79 18 O 74 12 1.4 M42 84 L42 92 M31 97 L42 92 L55 96 M42 92 L43 99 M31 97 Q37 94 43 99 Q49 94 55 96',
     // a calendar page: header bar, two rings and a grid
     calendar: 'R 14 18 72 72 M14 38 L86 38 M32 10 L32 24 M68 10 L68 24',
     // a gift box with a bow
@@ -98,15 +98,6 @@
     pts.push([c[0] + rx * Math.cos(ta + gap), c[1] + ry * Math.sin(ta + gap)]);
     return new PathMob(pts, { stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 6 });
   }
-  // a burst of rays around c (fireworks): n rays from r0 to r1, with every other one shorter
-  function burst(c, r0, r1, n = 12, o = {}) {
-    const out = [];
-    for (let k = 0; k < n; k++) {
-      const a = 2 * Math.PI * k / n + (o.turn || 0), rr = r1 * (k % 2 ? 0.7 : 1);
-      out.push(line([c[0] + r0 * Math.cos(a), c[1] + r0 * Math.sin(a)], [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)], { stroke: o.stroke || K.text, width: o.width || 2, z: 6 }));
-    }
-    return out;
-  }
   // a dotted arc from p to q rising by `lift` (the ball's flight); returns the points
   function arcPts(p, q, lift, n = 40) {
     const pts = [];
@@ -114,5 +105,5 @@
     return pts;
   }
 
-  root.FIG = { K, ART, art, parse, ring, line, rect, balloon, burst, arcPts };
+  root.FIG = { K, ART, art, parse, ring, line, rect, balloon, arcPts };
 })(window);

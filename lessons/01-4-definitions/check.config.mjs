@@ -1,5 +1,5 @@
 // What a learner does in "Definitions", for lessons/shared/check.mjs: the taps and drags on each guess and explore beat.
-// Drag the white dot from circle a into the ring of b, then outside both, reading the two lines and the lock after each move.
+// Drag the white dot from circle a into the ring of b, then outside both, reading the two yes/no readouts and the lock after each move.
 const walk = async (h) => {
   const read = async () => (await h.screenText()).replace(/\s+/g, ' ');
   const steps = [['b', 'no', 'yes', false], ['out', 'no', 'no', true]];
@@ -7,8 +7,8 @@ const walk = async (h) => {
     await h.dragSel('[data-drag="pt"]', `[data-region-anchor="${to}"]`);
     await h.page.waitForTimeout(500);
     const t = await read();
-    if (!t.includes(`inside circle a: ${inA}`)) h.problem(`point-test: the teal line should read ${inA}: ${t}`);
-    if (!t.includes(`inside circle b: ${inB}`)) h.problem(`point-test: the gold line should read ${inB}: ${t}`);
+    if (!t.includes(`inside circle a: ${inA}`)) h.problem(`point-test: the teal readout should read ${inA}: ${t}`);
+    if (!t.includes(`inside circle b: ${inB}`)) h.problem(`point-test: the gold readout should read ${inB}: ${t}`);
     if (open && (await h.locked())) h.problem('point-test: Continue still locked after the dot was in a, in the ring and outside');
     if (!open && !(await h.locked())) h.problem('point-test: Continue opened before the dot had been outside both circles');
   }

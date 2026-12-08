@@ -457,8 +457,30 @@ test('the confession: the goose ends inside the duck circle, and the three words
   assert.match(cap, /^I have to confess/);
   const all = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide.learn || ''));
   assert.equal(all.filter((l) => /I have to confess/.test(l)).length, 1, 'the confession happens once');
-  assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'exactly').guide.learn), /A defined word means its definition, no more and no less/);
+  // the confession ties the goose to the converse test, and the next step says what to do about it
+  assert.match(cap, /its converse fails, so my definition is too loose/);
+  assert.match(await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'exactly').guide.learn), /a word means its definition, no more, no less.*Test a definition before you use it/);
   await ctx.close();
+});
+
+test('the goose checklist: each "yes" stands clear to the right of every word, in both modes, on a phone and a laptop', async () => {
+  for (const vp of [PHONE, LAPTOP]) {
+    for (const mode of ['teach', 'learn']) {
+      const { ctx, page } = await open(vp, `?mode=${mode}`);
+      await goTo(page, await idx(page, 'goose'));
+      await settle(page);
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        const box = (s) => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() === s).map((l) => l.getBoundingClientRect());
+        const words = ['aquatic bird', 'flat bill', 'webbed feet'].flatMap(box), yes = box('yes'), duck = box('duck');
+        return { right: Math.max(...words.map((b) => b.right)), yesLeft: Math.min(...yes.map((b) => b.left)), n: yes.length, top: Math.min(...words.map((b) => b.top)), duckBottom: Math.max(...duck.map((b) => b.bottom)) };
+      });
+      assert.equal(r.n, 3, 'three yeses');
+      assert.ok(r.yesLeft - r.right >= 6, `${vp.width}/${mode}: "yes" starts ${r.yesLeft - r.right}px after the longest word`);
+      if (vp === PHONE) assert.ok(r.top - r.duckBottom >= 12, `${mode}: the list starts ${r.top - r.duckBottom}px under the circle's "duck" label`);
+      await ctx.close();
+    }
+  }
 });
 
 test('your turn: the tempting wrong answer (they must let him in) gets its own explanation and a red cross', async () => {
@@ -549,6 +571,21 @@ test('takeaway: the step before the teaser lists what to keep', async () => {
   for (const s0 of ['mean exactly the same thing', 'its converse is true too', '“a only if b” means a → b', '“a if b” means b → a', '“a iff b”', 'a ↔ b', 'Definitions are written this way']) assert.ok(t.includes(squash(s0)), `the takeaway says "${s0}"`);
   for (const k of ['1', '2', '3', '4']) assert.ok((await hudText(page)).includes(k), `row ${k} is numbered`);
   await ctx.close();
+  // on a phone in teaching mode (the biggest text on the smallest stage) no arrow statement breaks across two lines
+  const ph = await open(PHONE, '?mode=teach');
+  await goTo(ph.page, await idx(ph.page, 'takeaway'));
+  await settle(ph.page);
+  await ph.page.waitForTimeout(600);
+  const bad = await ph.page.evaluate(() => {
+    const ls = [...document.querySelectorAll('#labels .lbl')].map((l) => ({ t: l.textContent.trim(), b: l.getBoundingClientRect() }));
+    const cy = (b) => b.top + b.height / 2;
+    const arrows = ls.filter((l) => l.t === '→' || l.t === '↔');
+    const near = (A, side) => ls.some((l) => /^[ab]$/.test(l.t) && Math.abs(cy(l.b) - cy(A.b)) < 3 && (side < 0 ? Math.abs(A.b.left - l.b.right) < 4 : Math.abs(l.b.left - A.b.right) < 4));
+    return { n: arrows.length, broken: arrows.filter((A) => !near(A, -1) || !near(A, 1)).length };
+  });
+  assert.equal(bad.n, 3, 'three arrows in the takeaway');
+  assert.equal(bad.broken, 0, 'every arrow sits on one line with its two letters');
+  await ph.ctx.close();
 });
 
 test('first-timer directions: every guess step names the boxes or cards, and new words are defined where they first appear', async () => {
@@ -558,7 +595,7 @@ test('first-timer directions: every guess step names the boxes or cards, and new
   assert.match(g['point-test'].learn, /^Drag the white dot/);
   assert.match(g['point-test'].teach, /^Drag the white dot/);
   for (const [id, re] of [['definition', /\*definition\* says exactly what a word means/], ['definition', /\*Aquatic\* means/], ['duck-bird', /\*webbed feet\*: toes joined by skin/],
-    ['turn-around', /\*converse\*/], ['iff-short', /\*iff\*/], ['lodge', /\*lodge\* is a club/], ['teaser', /\*culprit\*, whoever did the crime/]]) assert.match(g[id].learn, re, id);
+    ['turn-around', /\*converse\*/], ['iff-short', /the four words “if and only if” fold into one, \*iff\*/], ['lodge', /\*lodge\* is a club/], ['teaser', /\*culprit\*, whoever did the crime/]]) assert.match(g[id].learn, re, id);
   for (const b of Object.values(g)) for (const k of ['learn', 'teach']) assert.doesNotMatch(b[k] || '', /tap your answer|tap one\b|colour|grey|centre/i);
   await ctx.close();
 });

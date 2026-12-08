@@ -6,8 +6,9 @@
 // "crazy about chocolate" gold.
 // The captions use the same colors (LESSON.tint, then ctx.tint as each picture comes and goes): a word or letter drawn teal or
 // gold on screen is teal or gold in the words too, and never more than three different tinted names in one caption.
-// A sentence that is rewritten moves its own words: the converse of the duck sentence and the reworded birthday sentence fly
-// word by word into place (flyWords), and the sentences in letters change by moving their symbols (TransformMatchingTex).
+// A sentence that is rewritten moves its own words: the word and definition on the duck card move into the if-then (cardInto),
+// the converse of the duck sentence and the reworded birthday sentence fly word by word into place (flyWords), and the
+// sentences in letters change by moving their symbols (TransformMatchingTex).
 // S holds what later beats reuse; the first real beat (duck, step 2) resets it, so replaying the beats up to any step always
 // rebuilds the same picture. A beat that starts a new picture wipes the stage; a beat that adds to the picture before it builds on S.
 (function (root) {
@@ -64,14 +65,15 @@
   };
   // A colored sentence of wrapped words, placed with its top edge at at[1] (centered on at[0], or from at[0] when align is 'left').
   // parts: [[text, color], ...]; a part that starts without a space is glued to the word before it ("duck" + ", then").
+  // Lines break only at ordinary spaces: a no-break space (\u00a0) keeps its neighbors on one line ("a → b").
   function rich(ctx, parts, at, o = {}) {
     const ui = ctx.uiScale, size = o.size ?? fs(ctx), px = size * ui, width = o.width ?? area(ctx).w, align = o.align || 'center';
     const space = px * 0.3, lh = px * 1.5;
     const units = [];
     let cur = null;
     for (const [txt, color] of parts) {
-      for (const piece of txt.match(/\s+|\S+/g) || []) {
-        if (/^\s+$/.test(piece)) { cur = null; continue; }
+      for (const piece of txt.match(/[ \t\n]+|[^ \t\n]+/g) || []) {
+        if (/^[ \t\n]+$/.test(piece)) { cur = null; continue; }
         const tok = { text: piece, color, w: W.measure(piece, { size: px }).w };
         if (cur) cur.push(tok); else { cur = [tok]; units.push(cur); }
       }
@@ -348,8 +350,11 @@
   }, async (ctx) => {
     ctx.tint(TINT.defn); // "its definition" is gold, like the second half of the sentence
     ctx.say();
-    const A = area(ctx), ui = ctx.uiScale;
-    await wipe(ctx, 0.7);
+    const A = area(ctx), ui = ctx.uiScale, card = S.card;
+    // the duck picture and "means exactly the same as" fade; the word and its definition stay, to move into the sentence
+    const stay = [card.mobs[0], card.mobs[2]];
+    const rest = ctx.scene.mobs.filter((m) => !stay.includes(m));
+    if (rest.length) await ctx.play(FadeOut(rest, { runTime: 0.7 }));
     const w = W.options(ctx.scene, [{ id: 'must', text: 'Yes, it must be true.' }, { id: 'might-not', text: 'No, it might be false.' }], { size: ctx.narrow ? 15 : 17 });
     const f = rich(ctx, ifThen(FWD.a, FWD.b, K.word, K.defn), [A.cx + 12 * ui, A.y0 + 4], { width: A.w - 30 * ui });
     const y2 = A.y0 + 4 + hgt(f) + 22 * ui;
@@ -357,8 +362,43 @@
     c.dim(0.55);
     const q = LG.truth(ctx.scene, [c.tokens[0].x - 18 * ui, c.tokens[0].y], null, { space: 'hud', size: 14, label: false });
     S.flip = { w, f, c, q, top: Math.ceil(4 + hgt(f) + 22 * ui + hgt(c) + 14) };
-    await ctx.play(f.show());
+    // "duck" flies from the card to its place after "If", the definition to its place after "then"; the other words fade in
+    await ctx.play(cardInto(ctx, card, f));
   });
+  // The card's word (row 0) and definition (row 2) move up into the if-then sentence `f` and hand over to its words: the teal
+  // "duck" token comes from the card's "duck", each word of the definition from its spot along the card's definition row.
+  function cardInto(ctx, card, f) {
+    const scene = ctx.scene, [wordMob, defMob] = [card.mobs[0], card.mobs[2]];
+    const defWords = DEF.split(' ');
+    const toks = f.tokens;
+    const duckJ = toks.findIndex((t) => t.text === 'duck' && t.color === K.word);
+    // the definition's words are the last gold tokens of the sentence (after "it is")
+    const gold = toks.map((t, j) => j).filter((j) => toks[j].color === K.defn);
+    const defJ = gold.slice(gold.length - defWords.length);
+    const xs = defJ.map((j) => toks[j].x), mid = [(Math.min(...xs) + Math.max(...xs)) / 2, defJ.reduce((a, j) => a + toks[j].y, 0) / defJ.length];
+    const w0 = wordMob.at.slice(), d0 = defMob.at.slice();
+    // the card's definition row is wider or narrower than the sentence's: its words start spread over the row's own width
+    const row = defRows(ctx)[2], rowW = Math.min(row.width, W.measure(DEF, { size: row.size * ctx.uiScale }).w);
+    const spread = Math.min(1.5, rowW / Math.max(1, Math.max(...xs) - Math.min(...xs)));
+    const from = new Map([[duckJ, w0], ...defJ.map((j) => [j, [d0[0] + (toks[j].x - mid[0]) * spread, d0[1]]])]);
+    const lerp = (p, q, a) => [p[0] + (q[0] - p[0]) * a, p[1] + (q[1] - p[1]) * a];
+    let ready = false;
+    return Track((a) => {
+      if (!ready) { ready = true; scene.add(...f.mobs); }
+      toks.forEach((t, j) => {
+        const p = from.get(j);
+        if (!p) { t.mob.style.opacity = Math.max(0, 2 * a - 1); return; }
+        t.mob.at = lerp(p, [t.x, t.y], a);
+        t.mob.style.opacity = Math.min(1, 2 * a);
+      });
+      // the card's own text travels the same way and fades as the sentence's words take over
+      wordMob.at = lerp(w0, [toks[duckJ].x, toks[duckJ].y], a);
+      defMob.at = lerp(d0, mid, a);
+      wordMob.style.opacity = defMob.style.opacity = Math.max(0, 1 - 2 * a);
+      if (a >= 1) scene.remove(wordMob, defMob);
+      scene.requestRender();
+    }, { runTime: 1.5 });
+  }
 
   beat('turn-around', {
     learn: 'Swap the two halves and you get its *converse*, as last lesson: watch the halves trade places. The dashed ring means: not decided yet.',
@@ -434,7 +474,7 @@
 
   // ================================================================== testing a definition by its converse
   beat('new-year', {
-    learn: 'Check its converse. “If it is New Year’s Day, then it is January 1” turns around into a true sentence too: a good definition.',
+    learn: 'The test: check the converse. “If it is New Year’s Day, then it is January 1” turns around into a true sentence: a good definition.',
     teach: 'A good definition: true both ways.',
     ask: 'Is “If it is January 1, then it is New Year’s Day” true?',
     answer: 'Yes. The statement and its converse are both true, so it is a good definition.',
@@ -464,14 +504,13 @@
       rows.push({ s1, s2, lamp, tag, good });
     }
     y = y00 + total;
-    // the calendar: January 1 first, then (next step) a summer date with fireworks
+    // the calendar: January 1 first, then (next step) a summer date
     const cal = calendar([0, 0], 3.2, 'Jan 1', K.text);
-    const fire = [FG.burst([-1.9, 1.1], 0.28, 0.9, 10), FG.burst([1.2, 1.9], 0.22, 0.7, 10, { turn: 0.3 }), FG.burst([1.9, 0.2], 0.18, 0.55, 8)].flat();
-    const rightBox = [-2.8, -2.2, 2.8, 2.9];
+    const rightBox = [-2.4, -2.0, 2.4, 2.0];
     const calJuly = calendar([0, 0], 3.2, 'Jul 4', K.text);
     const halfW = n ? 0 : colW + 24 * ui;
     ctx.frameNow(rightBox, { insets: n ? { top: Math.ceil(y - A.y0 + 14 * ui) } : { left: Math.ceil(halfW) }, pad: 10 });
-    S.ny = { rows, cal, calJuly, fire };
+    S.ny = { rows, cal, calJuly };
     await ctx.play(rows[0].s1.show());
     await ctx.play(rows[0].s2.show());
     await ctx.play(AnimGroup([FadeIn(rows[0].lamp, { runTime: 0.5 }), Write(rows[0].tag, { runTime: 1 }), Create(cal.page, { runTime: 0.9 }), Write(cal.day, { runTime: 0.5 }), Write(cal.head, { runTime: 0.5 })]));
@@ -484,11 +523,11 @@
     answer: 'Its converse is false: there are other holidays, so a holiday is not always New Year’s Day.',
   }, async (ctx) => {
     ctx.say();
-    const { rows, cal, calJuly, fire } = S.ny;
+    const { rows, cal, calJuly } = S.ny;
     await ctx.play(rows[1].s1.show());
     await ctx.play(rows[1].s2.show());
     await ctx.play(FadeOut([cal.day, cal.head], { runTime: 0.4 }));
-    await ctx.play(AnimGroup([FadeIn(rows[1].lamp, { runTime: 0.5 }), Write(rows[1].tag, { runTime: 1 }), Write(calJuly.day, { runTime: 0.5 }), Write(calJuly.head, { runTime: 0.5 }), LaggedStart(fire.map((f) => Create(f, { runTime: 0.4 })), { lagRatio: 0.05 })]));
+    await ctx.play(AnimGroup([FadeIn(rows[1].lamp, { runTime: 0.5 }), Write(rows[1].tag, { runTime: 1 }), Write(calJuly.day, { runTime: 0.5 }), Write(calJuly.head, { runTime: 0.5 })]));
   });
 
   // two Euler diagrams of the birthday pair: wide stage side by side, narrow stage stacked
@@ -598,11 +637,12 @@
   });
 
   beat('reword', {
-    learn: 'Same meaning, new order: watch the words move. “You get presents only if it’s your birthday.” Its circle sits inside birthday.',
+    learn: 'Watch the words move: “You get presents only if it’s your birthday.” Same meaning. The presents circle sits inside birthday.',
     teach: 'Reword it: presents only if birthday.',
     ask: 'Say the second sentence with “you get presents” first.',
     answer: '“You get presents only if it’s your birthday.” Presents comes first, and its circle sits inside the birthday circle.',
   }, async (ctx) => {
+    ctx.tint(TINT.reword); // only "presents" and "birthday" stay tinted, so the sentence and the circle names are two colors, not four names
     ctx.say();
     const { t } = S.bd, d = S.pair;
     // the same words move into their new order: "it's your birthday" and "you get presents" trade places, "do" drops out
@@ -658,7 +698,7 @@
   });
 
   beat('point-test', {
-    learn: 'Drag the white dot around the circles and watch the two lines below. Can you put the dot inside $a$ but outside $b$?',
+    learn: 'Drag the white dot around the circles and watch the two yes/no readouts below. Can you put the dot inside $a$ but outside $b$?',
     teach: 'Drag the white dot: inside $a$ but outside $b$?',
     ask: 'Can a point be inside circle a but outside circle b?',
     answer: 'No. Wherever the dot goes, inside a is inside b too: a point is inside a only if it is inside b.',
@@ -719,7 +759,7 @@
   });
 
   beat('a-if-b', {
-    learn: 'Drop the “only”: “$a$ if $b$”. Now the circles change places, because whatever is inside $b$ must be inside $a$.',
+    learn: 'Drop “only”: “$a$ if $b$”. The “if” goes with $b$: if a point is in $b$, it is in $a$. So $b$ sits inside $a$, like birthday in presents.',
     teach: 'Drop “only”: “$a$ if $b$”, circle $b$ inside $a$.',
     ask: 'In the picture of “a if b”, which circle is inside the other?',
     answer: 'Circle b is inside circle a: a point is inside a if it is inside b, as birthday sits inside presents in the “if” picture.',
@@ -734,7 +774,7 @@
   });
 
   beat('if-arrow', {
-    learn: 'The “if” goes with the letter after it: if $b$, then $a$. As an arrow, $b \\to a$, the converse. Watch the letters trade places.',
+    learn: 'So “$a$ if $b$” is “if $b$, then $a$”: as an arrow, $b \\to a$, the converse of $a \\to b$. Watch the letters trade places.',
     teach: '“$a$ if $b$” is $b \\to a$: the letters swap.',
     ask: 'What does “a if b” mean, as an if-then?',
     answer: 'If b, then a: b → a, the converse of a → b. Like “you get presents if it’s your birthday”.',
@@ -749,7 +789,7 @@
   });
 
   beat('iff', {
-    learn: 'When both hold, each circle is inside the other, so the two are one circle. Then we say “$a$ *if and only if* $b$”.',
+    learn: 'If $a \\to b$ and $b \\to a$ both hold, each circle is inside the other, so they are one circle. We say “$a$ *if and only if* $b$”.',
     teach: 'Both at once: “$a$ if and only if $b$”.',
     ask: 'When can we say “a if and only if b”?',
     answer: 'When a → b and b → a are both true: the two circles are one.',
@@ -765,7 +805,7 @@
   });
 
   beat('iff-short', {
-    learn: 'A short form: the three words “if and only if” fold into one, *iff*. So “$a$ iff $b$” is read “$a$ if and only if $b$”.',
+    learn: 'A short form: the four words “if and only if” fold into one, *iff*. So “$a$ iff $b$” is read “$a$ if and only if $b$”.',
     teach: 'Short form: “$a$ iff $b$”.',
     ask: 'What does “iff” stand for?',
     answer: '“If and only if.”',
@@ -831,12 +871,16 @@
     const duckArt = art(FG.ART.duck, { at: [cc[0] - (n ? 1.05 : 0.95), cc[1] - 0.1], h: n ? 1.5 : 1.7 }); // the duck sits in its circle first, so the two birds can be compared
     const goose = art(FG.ART.goose, { at: gooseAt, h: gh, flip: false });
     const name = Text('goose', { at: [gooseAt[0], gooseAt[1] - gh * 0.5 - 0.4], size: n ? 14 : 16, color: K.text, z: 30 });
-    const ws = [['aquatic bird', 1.5], ['flat bill', 0.75], ['webbed feet', 0]];
-    const wx = n ? -3.9 : 0.8, wy = n ? -1.6 : 0.2; // on a phone the words sit well under the circle's "duck" label
-    const words = ws.map(([s, dy]) => Text(s, { at: [wx, wy + dy - (n ? 0.5 : 0)], size: n ? 15 : 18, color: K.text, align: 'left', z: 30 }));
-    const yes = ws.map(([s, dy]) => Text('yes', { at: [wx + (n ? 3.0 : 3.5), wy + dy - (n ? 0.5 : 0)], size: n ? 15 : 18, color: K.text, align: 'left', z: 30 }));
     const box = n ? [-4.6, -4.8, 4.6, 6.5] : [-7.4, -2.6, 9.0, 3.0];
     ctx.frameNow(box, { pad: 6 });
+    const ws = [['aquatic bird', 1.5], ['flat bill', 0.75], ['webbed feet', 0]];
+    const wx = n ? -3.9 : 0.8, wy = n ? -2.6 : 0.2; // on a phone the words sit well under the circle's "duck" label
+    // each "yes" stands a gap to the right of the longest word, measured at the size it is drawn (teaching mode makes text bigger)
+    const size = n ? 15 : 18, cam = ctx.scene.cam;
+    const longest = Math.max(...ws.map(([s]) => W.measure(s, { size: size * ctx.uiScale }).w));
+    const yesX = wx + (longest + 14 * ctx.uiScale) / cam.s;
+    const words = ws.map(([s, dy]) => Text(s, { at: [wx, wy + dy], size, color: K.text, align: 'left', z: 30 }));
+    const yes = ws.map(([s, dy]) => Text('yes', { at: [yesX, wy + dy], size, color: K.text, align: 'left', z: 30 }));
     S.goose = { goose, name, words, yes, land, gooseAt };
     await ctx.play(eu.show());
     await ctx.play(Create(duckArt, { runTime: 1 }));
@@ -845,10 +889,10 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: by the definition I gave you, a goose counts as a duck. But a goose is not a duck, so my definition is too loose.',
-    teach: 'A goose fits: it counts as a duck.',
-    ask: 'Is the definition wrong, or is the goose a duck?',
-    answer: 'As a description of the real bird it is too loose. But in geometry a defined word means exactly its definition, so by this definition the goose counts as a duck.',
+    learn: 'I have to confess: by my definition a goose counts as a duck. For real birds its converse fails, so my definition is too loose.',
+    teach: 'A goose fits: too loose a definition.',
+    ask: 'Which sentence does the goose break: the definition or its converse?',
+    answer: 'The converse. “If an animal is an aquatic bird with a flat bill and webbed feet, then it is a duck” fails for a goose, so the definition is too loose for real birds.',
   }, async (ctx) => {
     ctx.say();
     const { goose, name, words, yes, land, gooseAt } = S.goose;
@@ -857,10 +901,10 @@
   });
 
   beat('exactly', {
-    learn: 'A defined word means its definition, no more and no less, even when that surprises us. So definitions are chosen with great care.',
-    teach: 'A defined word means exactly its definition.',
+    learn: 'In geometry a word means its definition, no more, no less, so a loose one lets in a goose. Test a definition before you use it.',
+    teach: 'A word means its definition: test it first.',
     ask: 'What does the goose teach us about writing definitions?',
-    answer: 'Choose them with care: whatever fits the definition counts, and nothing else does.',
+    answer: 'A word means exactly its definition, so a loose definition lets in things it should not. Test it by its converse before using it.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Indicate(live([S.goose.goose, S.goose.name]), { runTime: 0.9, scale: 1.1 }));
@@ -993,11 +1037,13 @@
     ctx.say();
     await wipe(ctx, 0.8);
     const a = ['a', K.word], b = ['b', K.defn];
+    // an arrow statement never breaks across lines: the arrow and its spaces are one no-break piece glued between the letters
+    const to = ['\u00a0→\u00a0', W_], both = ['\u00a0↔\u00a0', W_];
     await keepList(ctx, [
       [['In geometry a ', W_], ['word', K.word], [' and its ', W_], ['definition', K.defn], [' mean exactly the same thing.', W_]],
       [['So a definition works both ways: its converse is true too. If the converse can be false, it is not a definition.', W_]],
-      [['“', W_], a, [' only if ', W_], b, ['” means ', W_], a, [' → ', W_], b, ['. “', W_], a, [' if ', W_], b, ['” means ', W_], b, [' → ', W_], a, ['.', W_]],
-      [['Both at once: “', W_], a, [' if and only if ', W_], b, ['”, or “', W_], a, [' iff ', W_], b, ['”, or ', W_], a, [' ↔ ', W_], b, ['. Definitions are written this way.', W_]],
+      [['“', W_], a, [' only if ', W_], b, ['” means ', W_], a, to, b, ['. “', W_], a, [' if ', W_], b, ['” means ', W_], b, to, a, ['.', W_]],
+      [['Both at once: “', W_], a, [' if and only if ', W_], b, ['”, or “', W_], a, [' iff ', W_], b, ['”, or ', W_], a, both, b, ['. Definitions are written this way.', W_]],
     ]);
   });
 
@@ -1043,13 +1089,15 @@
     newYear: [['New Year’s Day', K.word, 'text'], ['January 1', K.defn, 'text'], ['a holiday', K.defn, 'text']],
     birthday: [['you get presents', K.word, 'text'], ['You get presents', K.word, 'text'], ['presents', K.word, 'text'], ['it’s your birthday', K.defn, 'text'], ['birthday', K.defn, 'text']],
     letters: [['a', K.word, 'tex'], ['b', K.defn, 'tex']],
-    lodge: [['a member', K.word, 'text'], ['member', K.word, 'text'], ['crazy about chocolate', K.defn, 'text']],
+    lodge: [['a member', K.word, 'text'], ['member', K.word, 'text'], ['members', K.word, 'text'], ['Members', K.word, 'text'], ['crazy about chocolate', K.defn, 'text'],
+      ['chocolate lovers', K.defn, 'text'], ['chocolate lover', K.defn, 'text']],
   };
   const TINT = {
     duck: T.duck,
     defn: T.defn,
     newYear: [...off(T.duck), ...off(T.defn), ...T.newYear],
     birthday: [...off(T.newYear), ...T.birthday],
+    reword: off(T.birthday.filter(([p]) => p !== 'presents' && p !== 'birthday')),
     letters: [...off(T.birthday), ...T.letters],
     goose: [...off(T.letters), ...T.duck],
     lodge: [...off(T.duck), ...T.lodge],
