@@ -872,3 +872,80 @@ another place (for example eqs `place: ctx.narrow ? 'top' : 'left'`) and pass bo
 the takeaway list, white bullets (or 1., 2., …), each item HTML with `$…$` and tints; the font shrinks 0.5 px at a time until the
 list fits above the caption band. Keep each item within 3 lines at 360 px (a console warning says when one is longer).
 `{ els, mobs, size, lines() (lines per item), show({ lag 0.35 }), hide(), inset(), box() }`.
+
+## 16. Widget APIs added for Chapter 13
+
+### CH13 (src/ch13.js, `window.CH13`)
+
+**Loading.** `build.mjs` loads `src/ch13.js` for every lesson and guide (after `ch8.js`). It reads `G`, `E`, `W` and `CH7` when a method is
+called, and `CH6` only inside `CH13.construct`; `ch6.js` is not a shared script, so a Chapter 13 lesson lists `"../shared/src/ch6.js"`
+(and, as the chapter plan says, `"../shared/src/ch13.js"` after it: harmless, the second copy replaces `window.CH13` with an identical
+object) first in both `scripts` and `guide.scripts`. A lesson test that builds in a temp folder needs the `shared` link beside it (as
+`shared/test/ch13.test.mjs` does). The pure helpers load in Node: `require('../../shared/src/ch13.js')`.
+
+World units, y up; headings in degrees counterclockwise from +x; sizes in CSS px × `scene.uiScale`. Wherever a point is taken it may be
+`[x, y]` or a function returning one, followed live through mob updaters. Every Anim carries its scene, so `finish()` lands the final state
+even on an Anim that was never played (a rebuild that jumps to a later beat shows the finished figure), and under `scene.instant` it ends at
+once. `CH13.COLORS` has the values of `CH6.COLORS` (`WHITE`, `MUTED #888888`, `GUESS`, `TRUTH`, `LAVENDER #c08ce8`, `GOLD #f0ac5f`,
+`PINK #ee8fc6`, `PERIWINKLE #8c93f5`, `TEAL #5cd0b3`); CH13 never draws green or red. Figures are built hidden and have `mobs`,
+`show(opts)` → Anim, `hide()` → Anim, `region(pad = 0.5)`, `destroy()`. Explore widgets follow `W.base` (`draft`, `setDraft(v)`, `on(fn)`,
+`onChange`, `lock()`, `destroy()`, `mobs`): `on` listeners fire synchronously after each change, then `onChange(draft)`.
+`setDraft(saved)` restores without animation and fires one `on` call with `restored: true` (register `on` first); drafts are plain JSON.
+
+Pure helpers (Node and browser; points in, new arrays out):
+`circumcenter(A, B, C)` (`null` when collinear: twice the area below 1e-9), `circumradius`, `circleThrough` → `{ c, r }`, `incenter`,
+`inradius` (area ÷ half the perimeter), `centroid`, `orthocenter` (`A + B + C − 2·circumcenter`, `null` when collinear), `foot(P, A, B)`
+(not clamped), `footT(P, A, B)` (0 at A, 1 at B), `bisectorDir(V, A, B)` (unit), `bisectFoot(V, A, B)` (on segment AB),
+`cevianFeet(A, B, C, P)` → `{ X on AB (line CP), Y on BC (line AP), Z on CA (line BP) }` (`null` entries when parallel),
+`ceva(A, B, C, X, Y, Z)` → `{ r1: AX/XB, r2: BY/YC, r3: CZ/ZA, product }`, `gap(l1, l2, l3)` (lines `[p, q]`) → `[P12, P23, P31]` or `null`,
+`spread(l1, l2, l3)` (longest side of that gap; 0 when concurrent, `Infinity` with two parallels), `angles(A, B, C)` → `[A, B, C]` degrees,
+`kind(A, B, C, tol = 0.5)` → `'acute' | 'right' | 'obtuse'`, `equilateralApex(p, q, side = 1)` (left of p→q; −1 right), `meet(p, q, r, s)`.
+Projections `f(p) → [x, y]`: `onCircle(c, r, { from, to, snapDeg })` (counterclockwise arc from heading `from` to `to`, whole circle if
+omitted; a point off the arc goes to the nearer end; `f.deg(p)`), `onSegment(a, b, { t0 = 0, t1 = 1, snapT })` (`f.t(p)`),
+`inTriangle(A, B, C, { margin = 0 })` (a point inside stays; else the nearest point of the triangle shrunk by `margin`), `inBox([x0, y0, x1, y1])`.
+Browser only: `CH13.stageBox(scene, inPx = 0)` → the free stage (inside the chrome's insets) as a world box.
+
+- `CH13.handle(scene, p0, { id (required), project (default inBox(bounds)), bounds (default the free stage, 14 px in), magnet: [{ onto:
+  [x, y] | (p) => [x, y], within }], label (KaTeX, white; plain names become upright), labelDir (45), labelSize (19), aria ("Drag point <id>"),
+  onMove(p), onRelease(p, { key, from }) })` → explore widget. `W.dragPoint`'s look (white 8 px dot, 14 px focus ring, 26 px hit, all
+  × uiScale); DOM `[data-handle="<id>"]`, role slider, `aria-valuetext` "x, y" to 0.1. A drag keeps its grab offset and goes through
+  `project`, then the nearest magnet within reach (while dragging and on release). A press that travels under 3 px is a tap, not a release.
+  Arrow keys move 0.1 (Shift 0.5), project, and count as a release; on a key step a magnet acts only when the step moved toward it, so arrows
+  can always leave it. `draft` (the point), `p()` (live point), `pt()`, `set(p)` (no events), `setDraft(p)` (`restored: true`), `on(fn)` →
+  `{ id, p, released, restored }`, `releases()`, `lock()` (muted dot, no input, `aria-disabled`), `unlock()`, `show()` (hit at once, dot fades
+  in, name writes), `hide()`, `region(pad)`, `label`, `el`, `mobs`, `destroy()`.
+- `CH13.tri(scene, { A, B, C }, { handles (all; [] = fixed), bounds, minAngle (15), maxAngle (165), minSide (0.8), valid(map), snap: { right:
+  degrees, equilateral: units }, names (true), poly (CH7.poly options) })` → explore widget. The triangle never flips its orientation; a drag
+  to a place that breaks a rule goes as far along the move as allowed (bisection). Snaps on release: `equilateral` (within that distance of
+  the apex on the other two corners, same side) first, then `right` (an angle within that many degrees of 90: the dragged corner moves onto
+  the circle on the opposite side as diameter for its own angle, or onto the perpendicular to the side at another corner). `poly`
+  (CH7.poly with live points), `handles` (`CH13.handle`s, ids = corner ids), `ids`, `p(id)`, `pt(id)`, `pts()`, `angles()` → `{ A, B, C }`,
+  `kind(tol)`, `kinds()` (kinds seen at releases, in order), `releases()`, `moved()` (corners moved ≥ 0.3), `on(fn)` → `{ id, pts, released,
+  restored }`, `draft` = `{ A, B, C, kinds }` (plain JSON; `setDraft` restores the kinds too), `lock()`, `unlock()`, `show({ lag })`
+  (outline, names, handles), `hide()`, `morphTo(map, { runTime = 2 })` (quintic; dependents follow every frame), `region(pad)`, `mobs`, `destroy()`.
+- `CH13.circle(scene, { c, r } | { through: [A, B, C] } | { inscribed: [A, B, C] }, { color (white), width (2), dash (px array), z (4),
+  startDeg (90), fill (none), fillOpacity (0.15) })` → live circle; it fades out while there is no circle (collinear points) and back when
+  there is. `show({ runTime = 1 })` (draws on counterclockwise from `startDeg`), `hide()`, `flash()`, `set({ c, r })`, `center()`, `radius()`, `mob`.
+- `CH13.family(scene, tri | { A, B, C }, kind, opts)` with kind `'perpBisector' | 'angleBisector' | 'median' | 'altitude' | 'cevian'`: three
+  members keyed by corner (member A: the perpendicular bisector of BC, the bisector of ∠A, the median, altitude or cevian from A). Options:
+  `color` (lavender, gold, pink, periwinkle; white cevians), `width` (2), `z` (5), `box` (clip box; default the free stage), `reach`
+  (perpendicular bisectors `'line'` (default) or `'segment'` midpoint → meeting point; angle bisectors `'segment'` to the opposite side
+  (default) or `'ray'` to the box), `feet` (cevians, required: `{ A: on BC, B: on CA, C: on AB }`, e.g. handle `p` functions), `marks`
+  (default true; white: 1, 2, 3 ticks on the halves for members A, B, C of medians and perpendicular bisectors, right-angle squares for
+  perpendicular bisectors and altitudes, 1, 2, 3 nested equal-angle arcs for bisectors), `extend` (altitudes, 'auto': the altitude dashed on
+  to the meeting point and the side dashed out to a foot beyond it, only when needed; `false` for none), `meet` (`{ name, color: white, r: 6,
+  tol: 0.02, nameDir: 45 }`: a dot shown only while `spread() < tol`), `gap` (cevians: a gray filled triangle while they miss).
+  `line(id)` → `{ path, mobs, ends(), show({ runTime }), hide(), recolor(c) }` (perpendicular bisector lines draw out from the midpoint),
+  `foot(id)`, `mid(id)` (perpendicular bisectors and medians; else `null`), `meet()` (members A and B cross, or `null`), `spread()`,
+  `show({ ids, lag = 0.4, marks = true, runTime })`, `hide(ids)`, `showMeet()`, `hideMeet()`, `flash(ids)`, `recolor(c)`, `region(pad)`, `mobs`.
+  On a phone, four families' marks at once crowd a small triangle: pass `marks: false` to the ones not being taught.
+- `CH13.construct(scene, { color (white), arcColor (muted), z (6) })` on `CH6.compass` (needs ch6.js): every recipe computes its points
+  when called and returns `{ anim, ... }`; the anim opens the compass (0.3 s), draws each arc (0.6 s, a 1.5 px gray stroke that stays until
+  `clear()`) and runs the straightedge (0.5 s). `perpBisector(a, b, { r = 0.7·ab, box, color })` → `{ anim, line, mid, cross: [left of
+  a→b, right] }`; `angleBisector(v, a, b, { r1, r2, reach: 'side' | 'ray', color })` → `{ anim, ray, point }`; `perpFrom(p, a, b, { r, r2,
+  color })` → `{ anim, line, foot }` (the line runs from p through the arcs' crossing beyond ab); `perpAt(p, a, b, { r1, r2, len, color })`
+  → `{ anim, line }` (len each way from p); `copy([p, q] | length, from, { line: [p, q] } | { ray: [p, q] } | { circle: [c, r] }, { name
+  (string or array), color })` → `{ anim, points }` (in order along the line or counterclockwise from `from`); `circle(center, through,
+  { color })` → `{ anim, mob }` (a white figure, not a gray arc); `equilateral(a, b, { side = 1, color })` → `{ anim, apex, lines }`;
+  `line(p, q, { box, segment, color, arrows })` → `{ anim, line }`; `mark(p, name, { dir = 90, color })` → Anim; `clear({ all = false })` → Anim
+  (fades the arcs; with `all` every line, circle and point too). `compass`, `mobs`, `region(pad)`. Lines are `CH6.line`s (`recolor`, `ends`).
