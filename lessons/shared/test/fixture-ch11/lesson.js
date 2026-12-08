@@ -53,15 +53,15 @@
     await ctx.explore({ done: () => hs.releases.length + hf.releases.length >= 1 });
   });
 
-  // the side roles for the angle at A, then at B; marks with one and two arcs
+  // the side roles for the angle at A, then at B; marks with one and two arcs; framed with T.region, which takes in the words
   beat('roles', async (ctx) => {
     ctx.say('Opposite and adjacent.', 'Look.');
     const T = CH11.right(ctx.scene, { A: [-2.5, -1.5], B: [2.5, 2], C: [2.5, -1.5] }, { sides: { BC: { color: GOLD, label: 'a' }, CA: { color: PINK, label: 'b' }, AB: { label: 'c' } } });
-    ctx.frameNow(T.region(1.4));
+    const R = T.roles('A');
+    ctx.frameNow(T.region(0.4));
     await ctx.play(T.show());
     const mA = T.mark('A', { label: '35^{\\circ}' });
     await ctx.play(mA.show());
-    const R = T.roles('A');
     await ctx.play(R.show());
     await ctx.play(R.set('B'));
     const mB = T.mark('B', { arcs: 2 });

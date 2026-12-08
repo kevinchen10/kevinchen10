@@ -10,7 +10,8 @@
 //   Default colors are white #FFFFFF and gray #888888; the lesson passes every quantity color. CH11 never picks yellow, blue,
 //   green or red itself; the exceptions are the truth-blue #58C4DD frames of readout.mark(id) and table.highlight(deg).
 //   Every object has mobs (an array) and region(pad = 0.5) -> [x0, y0, x1, y1] in world units; HUD objects (readout, eqs, table)
-//   also have inset() -> { right } | { top } | { bottom } in px, for ctx.frame(region, { insets }).
+//   also have inset() -> { right } | { top } | { bottom } in px, for ctx.frame(region, { insets }). Two HUD objects on one stage
+//   share a place under 'auto': give one of them place 'bottom' (e.g. eqs) and frame with E.mergeInsets(a.inset(), b.inset()).
 //   Only CH11.handle takes pointer events and emits events ('change', 'release').
 //
 //   Pure helpers (Node and browser)
@@ -57,11 +58,18 @@
 //             (made on the first call, restyled by later ones; the second arc sits 5 px inside the first),
 //          altitude({ name 'D', h {}, x {}, y {}, mark true, markTo 'A' | 'B' }) -> { D (function point), info() (CH11.cut now),
 //             show({ runTime 0.8 }) (CD drops from C, then the mark and D, then BD and DA take their colors, then the labels),
-//             hide(), h, x, y (CH5.seg for CD, BD, DA with { color, label, labelSide }), mark (AN.arc at D), name, mobs },
+//             hide(), h, x, y (CH5.seg for CD, BD, DA with { color, label, labelSide }), mark (AN.arc at D), name, labels(), mobs }
+//             CD's label sits on the side of the longer piece of AB; the labels of BD and DA slide toward B and A until they
+//             clear D's name; while the altitude is on stage AB's label drops to a second row under them (when it sits on the
+//             far side of AB from C), and hide() (or the triangle's hide()) brings it back,
 //          roles(id 'A' | 'B', { size 16 }) -> { show(), hide(), set(other) Anim (the two leg words slide to their new sides;
 //             "hypotenuse" stays), id(), words { opposite, adjacent, hypotenuse }, mobs }  (white words outside the sides,
 //             beyond the side labels),
-//          region(pad = 0.6), destroy(), mobs }
+//          region(pad = 0.6, { insets, labels true }) -> the corners plus pad, and the box of every label the figure shows or
+//             will show: names, side labels, and the labels and role words (in both layouts) of every altitude and roles() made
+//             and not hidden since, sized for the scale ctx.frame(region, { insets }) gives; labels false: the corners only.
+//             Make the altitude and roles before framing with it; pass the same insets as the frame.
+//          destroy(), mobs }
 //
 //   CH11.readout(scene, [{ id, tex, value, color '#FFFFFF', dp 2, fixed false, unit '' }], { place 'auto' | 'right' | 'top' |
 //                'bottom', size 20, title '' })   'auto': right on stages >= 700 px wide, else top. A row shows `tex = value`;
@@ -490,7 +498,8 @@
       if (third.length) steps.push(E.AnimGroup(third));
       return own(scene, E.Succession(steps));
     };
-    T.hide = () => fadeOnStage(scene, () => T.mobs);
+    // everything fades; AB's label goes back to its own row and the altitudes and role words count as hidden
+    T.hide = () => andThen(fadeOnStage(scene, () => T.mobs), () => { setAbGap(GAP); for (const x of attached) x.off = true; });
     T.flash = () => {
       let base = null;
       return own(scene, new E.Anim({ runTime: 0.9, rateFunc: E.rate.thereAndBack }, {
@@ -575,43 +584,78 @@
       scene.requestRender();
       return M;
     };
+    // AB's label drops to a second row while an altitude is on stage (under the row of x, y and the foot's name), when it
+    // sits on the side away from C; gapRow is the gap in px for that row
+    const GAP = 12, gapRow = GAP + Math.round(labelSize * 1.5);
+    let abGap = GAP;
+    const setAbGap = (g) => { abGap = g; segs.AB.set({ labelGap: g }); };
+    const abAwayFromC = () => {
+      const so = sideOpts.AB || {}, s = so.labelSide ?? 'auto';
+      if (s === 'auto') return true;
+      const A = cur('A'), B = cur('B'), u = unitv(sub(B, A)), nn = [-u[1], u[0]], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      return s * dot(nn, sub(cur('C'), m)) < 0;
+    };
+    // an Anim that tweens AB's label gap to `to` (read when it begins) alongside the rest
+    const abGapAnim = (to, runTime) => {
+      let from = GAP, goal = GAP;
+      return own(scene, new E.Anim({ runTime }, {
+        begin: () => { from = abGap; goal = typeof to === 'function' ? to() : to; },
+        update: (a) => setAbGap(lerp(from, goal, a)),
+        finish: () => setAbGap(goal),
+      }));
+    };
+    // run `inner` (an Anim) and then `after()` when it finishes, even when finished without being played
+    const andThen = (inner, after) => own(scene, new E.Anim({ runTime: inner.runTime, rateFunc: E.rate.linear }, {
+      begin: (sc) => { inner.scene = inner.scene || sc || scene; inner.begin(sc || scene); },
+      update: (t) => inner.update(t),
+      finish: () => { inner.finish(); after(); },
+    }));
     T.altitude = (ao = {}) => {
       const so = (k) => ao[k] || {};
       const info = () => CH11.cut(cur('A'), cur('B'), cur('C'));
       const D = () => info().D;
       const C = () => cur('C'), Bp = () => cur('B'), Ap = () => cur('A');
-      const seg = (p, q, s, away) => CH5.seg(scene, p, q, { color: s.color || st.color, width: st.width, z: st.z + 1, label: s.label || '', side: s.labelSide ?? 'auto', away, size: labelSize });
-      const h = seg(C, D, so('h'), Bp);       // CD, its label toward A (the wider side)
-      const x = seg(Bp, D, so('x'), C);       // BD, its label away from C
-      const y = seg(D, Ap, so('y'), C);       // DA, its label away from C
+      const seg = (p, q, s, away, extra) => CH5.seg(scene, p, q, Object.assign({ color: s.color || st.color, width: st.width, z: st.z + 1, label: s.label || '', side: s.labelSide ?? 'auto', away, size: labelSize }, extra));
+      const nm = ao.name === undefined ? 'D' : ao.name;
+      const name = nm ? new E.Label(tex(String(nm)), { at: D, size: st.size, color: st.color, z: st.z + 3 }) : null;
+      // the foot's name: on the far side of AB from C, 8 px out (px offsets, y down, and its measured box)
+      const nameOff = () => {
+        let d = sub(D(), C());
+        if (len(d) < 1e-9) { const ab = sub(Ap(), Bp()); d = [-ab[1], ab[0]]; if (dot(d, sub(centroid(), D())) > 0) d = [-d[0], -d[1]]; }
+        const hd = Math.atan2(d[1], d[0]), ux = Math.cos(hd), uy = Math.sin(hd);
+        const m = measureTex(name.content, name.size * ui(scene)), off = 8 * ui(scene) + half(m, ux, uy);
+        return { dx: ux * off, dy: -uy * off, m };
+      };
+      // the name's box as a closed world polyline (with 2 px to spare), for the x and y labels to keep clear of
+      const nameBox = () => {
+        if (!name || !name.content) return [];
+        const o = nameOff(), k = 1 / scene.cam.s, p = D(), cx = p[0] + o.dx * k, cy = p[1] - o.dy * k;
+        const hw = (o.m.w / 2 + 2 * ui(scene)) * k, hh = (o.m.h / 2 + 2 * ui(scene)) * k;
+        return [[[cx - hw, cy - hh], [cx + hw, cy - hh], [cx + hw, cy + hh], [cx - hw, cy + hh], [cx - hw, cy - hh]]];
+      };
+      // CD's label goes toward the longer piece of AB, the wider side of the altitude
+      const wide = () => (dist(D(), Bp()) <= dist(D(), Ap()) ? Bp() : Ap());
+      const h = seg(C, D, so('h'), wide);
+      const x = seg(Bp, D, so('x'), C, { clear: nameBox, slideTo: 0 });   // BD, its label away from C, sliding toward B
+      const y = seg(D, Ap, so('y'), C, { clear: nameBox, slideTo: 1 });   // DA, its label away from C, sliding toward A
       const toward = ao.markTo === 'B' ? Bp : Ap;
       const mark = ao.mark === false ? null : ownArc(scene, AN.arc(scene, D, C, toward, { dir: 'short', right: 'auto', color: st.color, width: st.width, rpx: 20, z: st.z + 2 }));
-      const nm = ao.name === undefined ? 'D' : ao.name;
-      let name = null;
-      if (nm) {
-        name = new E.Label(tex(String(nm)), { at: D, size: st.size, color: st.color, z: st.z + 3 });
-        name.addUpdater(() => {
-          let d = sub(D(), C());
-          if (len(d) < 1e-9) { const ab = sub(Ap(), Bp()); d = [-ab[1], ab[0]]; if (dot(d, sub(centroid(), D())) > 0) d = [-d[0], -d[1]]; }
-          const hd = Math.atan2(d[1], d[0]), ux = Math.cos(hd), uy = Math.sin(hd);
-          // below the base, clear of the colored pieces' labels on either side
-          const m = measureTex(name.content, name.size * ui(scene)), off = 8 * ui(scene) + half(m, ux, uy);
-          name.dx = ux * off; name.dy = -uy * off;
-        });
-      }
-      const Aobj = { D, info, h, x, y, mark, name };
+      if (name) name.addUpdater(() => { const o = nameOff(); name.dx = o.dx; name.dy = o.dy; });
+      const Aobj = { D, info, h, x, y, mark, name, off: false };
       Object.defineProperty(Aobj, 'mobs', { get: () => [...h.mobs, ...x.mobs, ...y.mobs, mark, name].filter(Boolean) });
+      Aobj.labels = () => [h.label, x.label, y.label, name].filter((l) => l && l.content);
       Aobj.show = (so2 = {}) => {
         const rt = so2.runTime ?? 0.8;
-        const steps = [E.Create(h.line, { runTime: rt })];
+        const steps = [E.AnimGroup([E.Create(h.line, { runTime: rt }), abGapAnim(() => (abAwayFromC() ? gapRow : GAP), rt)])];
         const mid = [mark && mark.show(), name && E.Write(name, { runTime: 0.5 })].filter(Boolean);
         if (mid.length) steps.push(E.AnimGroup(mid));
         steps.push(E.AnimGroup([E.Create(x.line, { runTime: rt }), E.Create(y.line, { runTime: rt })]));
         const words = [h, x, y].filter((S) => S.label.content).map((S) => E.Write(S.label, { runTime: 0.6 }));
         if (words.length) steps.push(E.AnimGroup(words));
+        Aobj.off = false;
         return own(scene, E.Succession(steps));
       };
-      Aobj.hide = () => fadeOnStage(scene, () => Aobj.mobs);
+      Aobj.hide = () => own(scene, E.AnimGroup([andThen(fadeOnStage(scene, () => Aobj.mobs), () => { Aobj.off = true; }), abGapAnim(GAP, 0.5)]));
       attached.push(Aobj);
       return Aobj;
     };
@@ -647,8 +691,20 @@
       const R = { words };
       Object.defineProperty(R, 'mobs', { get: () => Object.values(words) });
       R.id = () => (st2.a >= 1 ? st2.to : st2.from);
-      R.show = () => own(scene, E.LaggedStart(Object.values(words).map((l) => E.Write(l, { runTime: 0.6 })), { lagRatio: 0.2 }));
-      R.hide = () => fadeOnStage(scene, () => R.mobs);
+      R.off = false;
+      // where each word would sit for the angle at A and at B (anchor in world units, offset and box in px), for region()
+      R.boxes = () => {
+        const out = [];
+        for (const k of ['A', 'B']) {
+          for (const word of ['opposite', 'adjacent', 'hypotenuse']) {
+            const lab = words[word], w = placeOn(word, ROLE_SIDES[k][word], lab), m = measureText(word, lab.size * ui(scene));
+            out.push({ p: w.mid, dx: w.dx, dy: w.dy, w: m.w, h: m.h });
+          }
+        }
+        return out;
+      };
+      R.show = () => { R.off = false; return own(scene, E.LaggedStart(Object.values(words).map((l) => E.Write(l, { runTime: 0.6 })), { lagRatio: 0.2 })); };
+      R.hide = () => andThen(fadeOnStage(scene, () => R.mobs), () => { R.off = true; });
       R.set = (other, so = {}) => {
         if (!ROLE_SIDES[other]) throw new Error(`CH11.right: roles for the angle at A or B, not "${other}"`);
         return own(scene, new E.Anim({ runTime: so.runTime ?? 1, rateFunc: E.rate.linear }, {
@@ -660,7 +716,47 @@
       attached.push(R);
       return R;
     };
-    T.region = (pad = 0.6) => boxOf([cur('A'), cur('B'), cur('C')], pad);
+    // the labels the figure shows or will show, each { p (world anchor), dx, dy (px offset, y down), w, h (px box) }: the names,
+    // the side labels, and the labels and role words of each altitude and roles() made and not hidden since (both role layouts)
+    const labelItems = () => {
+      const live = attached.filter((x) => !x.off);
+      const out = [];
+      const add = (lab) => {
+        for (const u of lab.updaters) u(lab, scene);
+        if (!lab.content) return;
+        const m = lab.isText ? measureText(lab.content, lab.size * ui(scene)) : measureTex(lab.content, lab.size * ui(scene));
+        out.push({ p: (typeof lab.at === 'function' ? lab.at() : lab.at).slice(), dx: lab.dx, dy: lab.dy, w: m.w, h: m.h });
+      };
+      const keep = abGap, target = live.some((x) => x.labels) && abAwayFromC() ? gapRow : GAP;
+      if (target !== keep) segs.AB.set({ labelGap: target });
+      try {
+        nameLabs.forEach(add);
+        sideList().forEach((S) => add(S.label));
+        for (const x of live) { if (x.labels) x.labels().forEach(add); if (x.boxes) out.push(...x.boxes()); }
+      } finally { if (target !== keep) segs.AB.set({ labelGap: keep }); }
+      return out;
+    };
+    // the corners plus pad, and every label's box plus 4 px, measured at the scale ctx.frame(region, { insets }) will give
+    T.region = (pad = 0.6, ro = {}) => {
+      const base = boxOf([cur('A'), cur('B'), cur('C')], pad);
+      if (ro.labels === false) return base;
+      const items = labelItems();
+      if (!items.length) return base;
+      const opts = scene.fitOpts ? scene.fitOpts({ insets: ro.insets }) : { insets: ro.insets || {} };
+      const m = 4 * ui(scene);
+      let box = base;
+      for (let i = 0; i < 20; i++) {
+        const s = scene.cam.fit(box, scene.size, opts).s, pts = [[base[0], base[1]], [base[2], base[3]]];
+        for (const it of items) {
+          const cx = it.p[0] + it.dx / s, cy = it.p[1] - it.dy / s, hw = (it.w / 2 + m) / s, hh = (it.h / 2 + m) / s;
+          pts.push([cx - hw, cy - hh], [cx + hw, cy + hh]);
+        }
+        const next = boxOf(pts, 0), still = next.every((v, j) => Math.abs(v - box[j]) < 1e-4);
+        box = next;
+        if (still) break;
+      }
+      return box;
+    };
     T.destroy = () => { scene.remove(...T.mobs); };
     return T;
   }

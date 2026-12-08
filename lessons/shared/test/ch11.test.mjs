@@ -225,6 +225,32 @@ for (const vp of VPS) {
     assert.equal(await h.ev(() => __t.h.value()), 150, 'clamped at 150');
     await drag(h, await handleAt(h, 'C'), await h.toScreen([4.4, -1.4]));
     assert.equal(await h.ev(() => __t.h.value()), 30, 'clamped at 30');
+    // CD's label sits on the side of the longer piece of AB: at least half its width plus 4 px from both legs, either way past 90
+    for (const deg of [130, 50]) {
+      await h.ev((d) => __t.h.setDraft(__t.track.at(d)), deg);
+      await frames(h);
+      const g = await h.ev(() => {
+        const P = __t.T.pts(), S = (p) => scene.cam.toScreen(p), r = __t.alt.h.label.el.getBoundingClientRect(), o = scene.svg.getBoundingClientRect();
+        return { c: [r.x - o.x + r.width / 2, r.y - o.y + r.height / 2], w: r.width, A: S(P.A), B: S(P.B), C: S(P.C) };
+      });
+      const toSeg = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))); return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
+      for (const [leg, a] of [['CA', g.A], ['CB', g.B]]) {
+        const dd = toSeg(g.c, g.C, a);
+        assert.ok(dd >= g.w / 2 + 4, `${deg}°: h is ${dd.toFixed(1)} px from ${leg} (needs ${(g.w / 2 + 4).toFixed(1)})`);
+      }
+    }
+    // no two labels on stage overlap, at 30, 90 and 150 degrees (AB's label c sits in a second row under x, D and y)
+    const ovl = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
+    for (const deg of [30, 90, 150]) {
+      await h.ev((d) => __t.h.setDraft(__t.track.at(d)), deg);
+      await frames(h);
+      const boxes = await h.ev(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => +getComputedStyle(l).opacity > 0.5 && l.textContent.trim())
+        .map((l) => { const r = l.getBoundingClientRect(); return { t: l.textContent, b: [r.left, r.top, r.right, r.bottom] }; }));
+      assert.ok(['c', 'D', 'x', 'y', 'h'].every((t) => boxes.some((x) => x.t === t)), `${deg}°: the labels are on stage`);
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        assert.ok(!ovl(boxes[i].b, boxes[j].b), `${deg}°: "${boxes[i].t}" overlaps "${boxes[j].t}" (${boxes[i].b.map(Math.round)} / ${boxes[j].b.map(Math.round)})`);
+      }
+    }
     // keys: along the circle by one snap (2 degrees), Shift x5; letting go of a key is a release
     await h.ev(() => __t.h.setDraft(__t.track.at(100)));
     const nRel = await h.ev(() => __t.h.releases.length);
@@ -258,6 +284,20 @@ for (const vp of VPS) {
     await frames(h);
     const i2 = await h.ev(() => __t.alt.info());
     assert.equal(await h.ev(() => __t.rd.value('xy')), CH11.num(i2.x * i2.y));
+    // AB's label: in the second row while the altitude is on stage, back in the first once it is hidden
+    const cGap = () => h.ev(() => {
+      const P = __t.T.pts(), a = scene.cam.toScreen(P.A), b = scene.cam.toScreen(P.B), r = __t.T.side('AB').label.el.getBoundingClientRect(), o = scene.svg.getBoundingClientRect();
+      return { gap: (r.y - o.y) - Math.max(a[1], b[1]), h: r.height };
+    });
+    const row2 = await cGap();
+    assert.ok(row2.gap > 30, `c in the second row (${row2.gap.toFixed(1)} px below AB)`);
+    await play(h, '__t.alt.hide()', false);
+    await frames(h);
+    const row1 = await cGap();
+    close(row1.gap, 12, 1.5, 'c back in the first row');
+    await play(h, '__t.alt.show()');
+    await frames(h);
+    close((await cGap()).gap, row2.gap, 0.5, 'c in the second row again');
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
   });
@@ -456,6 +496,12 @@ for (const vp of VPS) {
     assert.equal(await h.ev(() => __t.tb.cell('tan', 35).el.style.fontSize), '22.5px', 'table: 18 px x 1.25');
     const r = await h.ev(() => __t.tb.rowRect(35)), stage = await h.ev(() => scene.size);
     assert.ok(r.y + r.h <= stage.h && r.x + r.w <= stage.w, 'the table still fits');
+    // the roles beat frames with T.region, which takes in the names, side labels and role words: all inside the safe area
+    await h.goto(BEAT.roles, 'done');
+    const safe = await h.ev(() => { const o = scene.svg.getBoundingClientRect(), b = scene.baseInsets; return [o.x + b.left, o.x + scene.size.w - b.right]; });
+    const labs = await h.ev(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => +getComputedStyle(l).opacity > 0.5).map((l) => { const q = l.getBoundingClientRect(); return [l.textContent, q.left, q.right]; }));
+    assert.ok(labs.some((l) => l[0] === 'adjacent'), 'the role words are on stage');
+    for (const [t, l, rr] of labs) assert.ok(l >= safe[0] - 0.5 && rr <= safe[1] + 0.5, `"${t}" (${l.toFixed(1)}..${rr.toFixed(1)}) inside the safe area ${safe.map((v) => v.toFixed(1))}`);
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
   });

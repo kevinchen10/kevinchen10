@@ -608,6 +608,7 @@ played, so instant replay and rebuilds give the played picture; a `hide()` made 
 white `#FFFFFF` and gray `#888888`; the lesson passes every quantity color. CH11 never picks yellow, blue, green or red, except the truth-blue
 `#58C4DD` frames of `readout.mark(id)` and `table.highlight(deg)`. Every object has `mobs` and `region(pad)`; the HUD objects (`readout`, `eqs`,
 `table`) also have `inset()` → `{ right }`, `{ top }` or `{ bottom }` px for `ctx.frame(region, { insets })` (merge several with `E.mergeInsets`).
+Two HUD widgets on one stage: give one of them `place: 'bottom'` (e.g. `eqs`) and frame with `E.mergeInsets(a.inset(), b.inset())`.
 Only `CH11.handle` takes pointer events and emits events.
 
 **Pure helpers (Node and browser)**
@@ -633,9 +634,15 @@ Only `CH11.handle` takes pointer events and emits events.
   `right: 'auto'`), names outside, side labels outside beside the midpoints. → `pts()`, `pt(id)` (function point), `angle(id)`, `side(id)` → `CH5.seg`
   (either letter order), `setSide(id, { color, label, ticks, dash })` (instant), `show({ runTime 1, lag 0.15 })`, `hide()`, `flash()`,
   `fill(color | null, { opacity 0.2, runTime 0.6 })`, `morphTo({ A, B, C }, { runTime 1.2 })` (vertices fixed there afterwards),
+  `region(pad = 0.6, { insets, labels = true })`: the corners plus pad and the box of every label the figure shows or will show (names, side
+  labels, and the labels and role words, in both layouts, of each `altitude` and `roles` made and not hidden since), sized for the scale
+  `ctx.frame(region, { insets })` gives. Make the altitude and role words first, then frame with `T.region(pad, { insets })` (the same insets
+  as the frame), so no word ends up in the player's side zones; `labels: false` gives the corners only.
   - `mark('A' | 'B', { color, arcs (1 | 2), label, radius (30) })` → `{ arcs, show(), hide(), flash(), deg(), mobs }` (made once; later calls restyle it).
   - `altitude({ name 'D', h {}, x {}, y {}, mark true, markTo 'A' | 'B' })` → `{ D, info(), show({ runTime 0.8 }), hide(), h, x, y, mark, name, mobs }`:
     `h`, `x`, `y` are the `CH5.seg`s CD, BD, DA (`{ color, label, labelSide }`); `show` drops CD from C, then colors BD and DA over AB.
+    CD's label sits on the side of the longer piece; the labels of BD and DA slide toward B and A until they clear D's name; while the
+    altitude is on stage AB's label (side c) drops to a second row under them, and `hide()` brings it back.
   - `roles('A' | 'B', { size 16 })` → `{ show(), hide(), set(other) Anim, id(), words, mobs }`: white "opposite", "adjacent", "hypotenuse" outside the
     sides, beyond their labels; `set` slides the two leg words to their new sides ("hypotenuse" stays).
 - `CH11.readout(scene, [{ id, tex, value, color, dp (2), fixed, unit ('°' | ' ft' | '') }], { place ('auto' | 'right' | 'top' | 'bottom'), size (20), title })`:
