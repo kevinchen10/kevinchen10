@@ -56,7 +56,7 @@ async function tapParts(page, ids) { for (const id of ids) { await page.locator(
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 37);
+  assert.equal(beats.length, 36);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -247,8 +247,14 @@ test('first-timer order, the confession and the takeaway', async () => {
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('trace', 'confess'); before('slide-fails', 'fit-guess'); before('corr-name', 'congruent-def'); before('parts-equal', 'congruent-def');
   before('congruent-sym', 'read-eq'); before('marks', 'order-guess'); before('sas-hinge', 'sas-post'); before('asa-explore', 'asa-post');
-  before('sas-post', 'name-guess'); before('asa-post', 'your-turn');
+  before('three-pairs', 'your-turn'); before('asa-post', 'your-turn');
+  // one practice beat only: the your-turn (PIN and PEN); the extra postulate-naming question is gone
+  assert.equal(ids.filter((x) => /your-turn$|name-guess/.test(x)).join(','), 'your-turn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  // the hook's stand-in tiles name the print they stand in for
+  assert.match(g.tiling.learn, /M\. C\. Escher/);
+  // the quicker test is asked for before the tracing is shown
+  assert.match(g['polygon-50'].learn, /Is there a quicker test\?$/);
   assert.match(g.confess.learn, /^I have to confess: I said slide and turn/);
   assert.match(g.trace.learn, /Slide and turn the tracing/);
   const all = JSON.stringify(Object.values(g));
@@ -266,5 +272,51 @@ test('first-timer order, the confession and the takeaway', async () => {
   assert.match(t, /mirror images are congruent/);
   assert.match(t, /S\.A\.S\. \(two sides and the included angle\) or A\.S\.A\. \(two angles and the included side\)/);
   assert.equal(g.teaser.teach, 'Next: Proving Triangles Congruent');
+  await ctx.close();
+});
+
+test('color-linked captions: AB gold, the shared side PN pink; never more than three tinted symbols in a caption', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  // one entry per tinted name: a plain-word .tint span, or the glyphs of one formula that share a color (KaTeX colors each glyph)
+  const tinted = (sel) => page.evaluate((s) => {
+    const out = [...document.querySelectorAll(`${s} .tint`)].map((e) => ({ t: e.textContent.trim(), c: getComputedStyle(e).color }));
+    document.querySelectorAll(`${s} .katex`).forEach((k) => {
+      const by = new Map();
+      k.querySelectorAll('[style*="color"]').forEach((e) => { if (e.querySelector('[style*="color"]')) return; const c = getComputedStyle(e).color; by.set(c, (by.get(c) || '') + e.textContent.trim()); });
+      for (const [c, t] of by) out.push({ t, c });
+    });
+    return out;
+  }, sel);
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const names = new Set((await tinted('#caption')).map((x) => x.t).filter(Boolean));
+    assert.ok(names.size <= 3, `beat ${i} tints ${[...names].join(', ')}`);
+  }
+  await goTo(page, await idx(page, 'read-eq')); await settle(page);
+  assert.ok((await tinted('#caption')).some((x) => x.t === 'AB' && x.c === 'rgb(240, 172, 95)'), 'AB is gold in the words');
+  await goTo(page, await idx(page, 'your-turn-why')); await settle(page);
+  assert.ok((await tinted('#caption')).some((x) => x.t === 'PN' && x.c === 'rgb(238, 143, 198)'), 'PN is pink in the words');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('moving equations: the congruence grows out of the correspondence; AB = FE is read off it; F and D trade places', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const top = async () => (await shown(page)).replace(/\s+/g, '');
+  await goTo(page, await idx(page, 'congruent-sym')); await settle(page); await page.waitForTimeout(200);
+  let t = await top();
+  assert.ok(t.includes('△ABC≅△FED') && !t.includes('ABC↔FED'), 'the correspondence became the congruence');
+  // read-eq, played through with the right side: AB = FE appears under the congruence
+  await goTo(page, await idx(page, 'read-eq')); await settle(page);
+  await tapParts(page, ['FE']);
+  await finishGuess(page);
+  await page.waitForTimeout(300);
+  t = await top();
+  assert.ok(t.includes('△ABC≅△FED') && t.includes('AB=FE'), 'AB = FE sits under △ABC ≅ △FED');
+  await goTo(page, await idx(page, 'order-guess')); await settle(page); await page.waitForTimeout(200);
+  t = await top();
+  assert.ok(t.includes('△ABC≅△DEF?') && !t.includes('△ABC≅△FED'), 'F and D traded places');
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

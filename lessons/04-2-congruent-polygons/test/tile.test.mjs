@@ -49,8 +49,6 @@ test('the hinge, the two rays and the your-turn figures', () => {
   assert.ok(T.newTry(100, [], 50)); assert.ok(!T.newTry(55, [], 50)); assert.ok(!T.newTry(95, [100], 50));
   const C = T.asaC(120);
   near(T.angleAt(T.ASA.A, T.ASA.B, C), 40); near(T.angleAt(T.ASA.B, T.ASA.A, C), 60);
-  near(T.dist(T.CAS.A, T.CAS.S), T.dist(T.HEW.E, T.HEW.W));
-  near(T.angleAt(T.CAS.S, T.CAS.C, T.CAS.A), T.angleAt(T.HEW.W, T.HEW.H, T.HEW.E));
   const K = T.KITE;
   near(T.dist(K.P, K.I), T.dist(K.P, K.E));
   near(T.angleAt(K.P, K.I, K.N), T.angleAt(K.P, K.E, K.N));
