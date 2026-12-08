@@ -97,6 +97,9 @@
     TINTED = keep;
     ctx.tint([...rm, ...list]);
   }
+  // 2d where it means the slide is pink, like AG; the gap's own d stays teal (written out where it stands next to a number)
+  const SLIDE = [['2d', K.pink, 'tex']];
+  const tl = (s) => s.replace(/d/g, `\\textcolor{${K.teal}}{d}`);
 
   // ================================================================== the barber shop
   const OP = [1, 0.9, 0.78, 0.66, 0.55];
@@ -279,7 +282,7 @@
 
   // ================================================================== slide-1: image 1 needs the paper turned over
   beat('slide-1', {
-    learn: 'Now slide the tracing onto image 1. It faces the wrong way, so it won’t fit. Only after the paper is turned over does it match.',
+    learn: 'Now the tracing slides onto image 1. It faces the wrong way, so it won’t fit until the paper is turned over.',
     teach: 'Image 1 needs a flip; image 2 only a slide.',
     ask: 'Why does the tracing fit image 1 only after the paper is turned over?',
     answer: 'Image 1 faces left and the slid tracing still faces right: sliding never changes the facing. Turning the paper over (a flip) makes it face left and fit.',
@@ -301,7 +304,7 @@
   // ================================================================== translation: a slide without turning
   const slideArrow = (from, to) => arrow([cx(from), SHOP.arrowY], [cx(to), SHOP.arrowY], K.pink, { z: 9 });
   beat('translation', {
-    learn: 'Sliding a figure from one place to another without turning it is a *translation*. Image 2 is a *translation image* of the man.',
+    learn: 'Think of a *translation* as sliding a figure without turning it. Image 2 is a *translation image* of the man.',
     teach: 'A slide without turning: a translation.',
     ask: 'What is a translation? Which image is a translation image of the man?',
     answer: 'Sliding a figure from one place to another without turning it. Image 2 is a translation image of the man: the slid tracing fits it.',
@@ -353,7 +356,7 @@
 
   // ================================================================== definition (card)
   beat('definition', {
-    learn: 'So a *translation* is defined as the composite of two reflections through parallel lines: a slide, made with two mirrors.',
+    learn: 'To make that exact, a *translation* is defined as the composite of two reflections through parallel lines.',
     teach: 'Definition of a translation.',
     ask: 'How is a translation defined?',
     answer: 'A transformation is a translation if and only if it is the composite of two reflections, one after the other, through parallel lines.',
@@ -389,6 +392,11 @@
     return { l1, l2, marks, abc, def, ghi };
   }
   const showMirrors = (t) => AnimGroup([t.l1.show(), t.l2.show(), ...t.marks.map((m) => FadeIn(m, { runTime: 0.6 }))]);
+  // On phones the triangle scene is small. In the drag and the count only A, D and G keep their names, and the count frames
+  // the track AG alone: △GHI (all but G) and the other two tracks step aside until the isometry beat brings them back.
+  const sideNames = (t) => [t.abc, t.def, t.ghi].flatMap((f) => f.names.slice(1));
+  const offTrack = (t) => [...t.ghi.paths, ...t.ghi.dots.slice(1), ...(S.tracks || []).slice(1)];
+  const countBox = (ctx) => (ctx.narrow ? TRI.countBoxNarrow : TRI.box);
   beat('triangles', {
     learn: '△ABC through ℓ₁ gives △DEF; △DEF through ℓ₂ gives △GHI. The mirrors are parallel, so △GHI is a translation image of △ABC.',
     teach: '△ABC to △DEF (in ℓ₁) to △GHI (in ℓ₂).',
@@ -502,13 +510,15 @@
     await ctx.play(frame(ctx, triBox(ctx), Object.assign({ bottom: w.inset().bottom }, tagIns(ctx, 1)), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: '2d' });
+    tints(ctx, SLIDE);
     say(ctx, G2_SAY[g] || G2_SAY['2d'], 'Here AG = 12 = $2d$.');
     await ctx.play(w.reveal('2d'));
     // two copies of the gap drop onto AG and fill it exactly
     const A = S.tri.abc.p('A'), yA = A[1] - 0.32;
     S.cp = { x: [TRI.l1x, TRI.l1x], y: dimY(ctx) };
-    const c1 = dim(ctx, () => S.cp.x[0], () => S.cp.x[0] + (S.t.l2 - TRI.l1x), () => S.cp.y, K.teal, '');
-    const c2 = dim(ctx, () => S.cp.x[1], () => S.cp.x[1] + (S.t.l2 - TRI.l1x), () => S.cp.y, K.teal, '');
+    // each copy keeps its own d, so "d + d = AG" reads on screen
+    const c1 = dim(ctx, () => S.cp.x[0], () => S.cp.x[0] + (S.t.l2 - TRI.l1x), () => S.cp.y, K.teal, 'd', { below: true });
+    const c2 = dim(ctx, () => S.cp.x[1], () => S.cp.x[1] + (S.t.l2 - TRI.l1x), () => S.cp.y, K.teal, 'd', { below: true });
     S.copies = [c1, c2];
     for (const c of S.copies) for (const m of c.mobs) ctx.scene.add(m);
     const d = S.t.l2 - TRI.l1x;
@@ -530,7 +540,7 @@
     const old = others(ctx, [...t.l1.mobs, ...t.l2.mobs, ...t.marks, ...t.abc.mobs, ...t.def.mobs, ...t.ghi.mobs, ...S.tracks, ...S.gap.mobs]);
     S.opts = null; S.copies = null; S.trackLen = null; S.agLen = null;
     S.tri.def.set({ opacity: 1 });
-    await ctx.play(fadeAll(old, 0.4));
+    await ctx.play(fadeAll([...old, ...(ctx.narrow ? sideNames(t) : [])], 0.4));
     S.rd = tag(ctx, '', K.teal, 0);
     S.ra = tag(ctx, '', K.pink, 1);
     const upd = () => {
@@ -582,8 +592,8 @@
     S.drags = null;
     await ctx.play(AnimGroup([tween(S.t, { off: [0, 0], l2: TRI.l2x }, 1), fadeAll([S.rd, S.ra, S.counter], 0.5)]));
     S.rd = null; S.ra = null; S.counter = null;
-    await ctx.play(frame(ctx, triBox(ctx), {}, 0.6));
     const t = S.tri;
+    await ctx.play(AnimGroup([frame(ctx, countBox(ctx), {}, 0.6), ...(ctx.narrow ? [fadeAll(offTrack(t), 0.5)] : [])]));
     for (const f of [t.abc, t.ghi]) f.set({ opacity: 0.35 });
     t.def.set({ opacity: 0.35 });
     for (const m of S.tracks.slice(1)) m.set({ opacity: 0.25 });
@@ -592,24 +602,44 @@
     await ctx.play(Write(S.qm, { runTime: 0.5 }));
   });
 
-  // ================================================================== why-idea: cut AG into pieces (habit a)
+  // ================================================================== why-idea: what does a reflection tell us? (habit a)
   const yA = () => TRI.A[1];
+  const cut = (x) => seg([x, yA() - 0.25], [x, yA() + 0.25], { stroke: K.white, width: 2.5, z: 10, cap: 'butt' });
   beat('why-idea', {
-    learn: 'Idea: AG passes through D. Cut it at D and where it crosses the two mirrors. What do we know about each of the four pieces?',
-    teach: 'Cut AG at D and at the two mirrors.',
-    ask: 'Where can the track AG be cut so that each piece is something we know?',
-    answer: 'At D and where it crosses ℓ₁ and ℓ₂: four pieces, each running from a point to a mirror.',
+    learn: 'What does a reflection tell us? How far a point and its image are from the mirror. So cut AG where it meets each mirror.',
+    teach: 'Cut AG where it meets each mirror.',
+    ask: 'What does a reflection tell us, and where should the track AG be cut to use it?',
+    answer: 'How far a point and its image are from the mirror: just as far on both sides. So cut AG where it crosses ℓ₁ and ℓ₂; each piece then runs between a point and a mirror.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(fadeAll([S.qm], 0.3));
     S.qm = null;
+    await ctx.wait(1.2); // the question stands for a moment before the cuts answer it
     const t = S.tri;
+    await ctx.play(AnimGroup([t.l1.flash(), t.l2.flash()]));
+    S.cuts = [TRI.l1x, TRI.l2x].map(cut);
+    await ctx.play(LaggedStart(S.cuts.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== through-d: why D is on AG
+  beat('through-d', {
+    learn: 'D is on AG too: AD and DG both cross the parallel mirrors at right angles, so they run in one straight line through D. Cut there as well.',
+    teach: 'D is on AG: cut there too.',
+    ask: 'Why does the track AG pass through D?',
+    answer: 'AD crosses ℓ₁ at right angles (ℓ₁ is the perpendicular bisector of AD), and DG crosses ℓ₂ at right angles. The mirrors are parallel, so AD and DG run the same way across them, in one line through D.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri, P0 = FIG.pieces();
     t.def.set({ opacity: 1 });
     await ctx.play(Indicate([...t.def.dots.slice(0, 1), ...t.def.names.slice(0, 1)], { scale: 1.6, runTime: 0.8 }));
-    const cuts = [TRI.l1x, FIG.pieces().D[0], TRI.l2x];
-    S.cuts = cuts.map((x) => seg([x, yA() - 0.25], [x, yA() + 0.25], { stroke: K.white, width: 2.5, z: 10, cap: 'butt' }));
-    await ctx.play(LaggedStart(S.cuts.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.5 }));
-    await ctx.wait(1.2);
+    // A to D, then D to G, each square to its mirror
+    const legs = [seg(TRI.A, P0.D, { stroke: K.white, width: 3, z: 8 }), seg(P0.D, P0.G, { stroke: K.white, width: 3, z: 8 })];
+    const sq = [TRI.l1x, TRI.l2x].map((x) => AN.arc(ctx.scene, [x, yA()], [x - 1, yA()], [x, yA() + 1], { right: true, rpx: ctx.narrow ? 7 : 9, color: K.white, width: 1.5, fill: 0, label: '', z: 9 }));
+    for (let i = 0; i < 2; i++) await ctx.play(AnimGroup([Create(legs[i], { runTime: 0.7 }), sq[i].show()]));
+    const cd = cut(P0.D[0]);
+    S.cuts.push(cd);
+    await ctx.play(Create(cd, { runTime: 0.4 }));
+    await ctx.play(fadeAll([...legs, ...sq], 0.5));
   });
 
   // ================================================================== pieces: s and s
@@ -631,33 +661,39 @@
   });
 
   // ================================================================== pieces-2: d − s and d − s; AG = 2s + 2(d − s)
-  const E1 = '\\mathrm{AG} = 2s + 2(d - s)', E2 = '\\mathrm{AG} = 2s + 2d - 2s', E3 = '\\mathrm{AG} = 2d';
+  const E0 = '\\mathrm{AG} = s + s + (d - s) + (d - s)', E1 = '\\mathrm{AG} = 2s + 2(d - s)';
+  const E2 = `\\mathrm{AG} = 2s + ${tl('2d')} - 2s`, E3 = '\\mathrm{AG} = 2d';
   const eqPlace = (ctx) => (ctx.narrow ? 'bottom' : 'right');
   beat('pieces-2', {
-    learn: 'D is $s$ past the first mirror, so $d - s$ short of the second, and G lands $d - s$ beyond it. Adding up the four pieces gives the equation.',
+    learn: 'D is $s$ past the first mirror, so $d - s$ short of the second, and G lands $d - s$ beyond it. Add the four pieces, then pair up the equal ones.',
     teach: '$\\mathrm{AG} = 2s + 2(d - s)$.',
     ask: 'Why are the last two pieces of AG both d − s long, and what does that make AG?',
-    answer: 'The mirrors are d apart and D is s past ℓ₁, so D is d − s from ℓ₂; its reflection G is d − s beyond ℓ₂. Adding the four pieces: AG = 2s + 2(d − s).',
+    answer: 'The mirrors are d apart and D is s past ℓ₁, so D is d − s from ℓ₂; its reflection G is d − s beyond ℓ₂. Adding the four pieces: AG = s + s + (d − s) + (d − s) = 2s + 2(d − s).',
   }, async (ctx) => {
+    tints(ctx, []); // here 2d is two copies of the gap, so its d stays teal
     ctx.say();
     const D = P.D[0], G = P.G[0];
-    const tl = (s) => s.replace(/d/g, `\\textcolor{${K.teal}}{d}`);
     S.pc.push(piece(D, TRI.l2x), piece(TRI.l2x, G));
     S.pl.push(pieceLab(ctx, tl('d - s'), D, TRI.l2x), pieceLab(ctx, tl('d - s'), TRI.l2x, G));
-    // the two short pieces: labels below the track (G's name sits above), pushed apart sideways
-    S.pl[2].dy = 15 * ctx.uiScale; S.pl[3].dy = 15 * ctx.uiScale;
-    S.pl[2].dx = -(ctx.narrow ? 10 : 4) * ctx.uiScale; S.pl[3].dx = (ctx.narrow ? 10 : 4) * ctx.uiScale;
+    // the two short pieces: labels below the track (G's name sits above), pushed apart sideways; on phones, where each
+    // piece is shorter than its label, the second label sits a row lower so the two never touch
+    S.pl[2].dy = (ctx.narrow ? 16 : 15) * ctx.uiScale; S.pl[3].dy = (ctx.narrow ? 36 : 15) * ctx.uiScale;
+    S.pl[2].dx = (ctx.narrow ? -2 : -4) * ctx.uiScale; S.pl[3].dx = (ctx.narrow ? 8 : 4) * ctx.uiScale;
     for (let i = 2; i < 4; i++) await ctx.play(AnimGroup([Create(S.pc[i], { runTime: 0.6 }), Write(S.pl[i], { runTime: 0.5 })]));
     const q = (S.eq = CH8.eqs(ctx.scene, { place: eqPlace(ctx), width: ctx.narrow ? (ctx.size.w - 120) / ctx.uiScale : 300 }));
-    q.add('e1', E1);
-    await ctx.play(frame(ctx, triBox(ctx), q.inset(), 0.7));
-    await ctx.play(q.show(['e1']));
+    q.add('e1', E0);
+    await ctx.play(frame(ctx, countBox(ctx), q.inset(), 0.7));
+    // the sum writes itself from the pieces: each term flies in from its piece's label
+    await ctx.play(E.TransformMatchingTex(new Label('\\mathrm{AG} =', { space: 'hud', at: [0, 0] }), q.line('e1'), { extra: S.pl, runTime: 1.5 }));
+    await ctx.wait(0.4);
+    // equal pieces pair up: s + s is 2s, and the two (d − s) are 2(d − s)
+    await ctx.play(q.morph('e1', E1, { key: [['s + s', '2s']], runTime: 1.2 }));
   });
 
   // ================================================================== cancel: open the bracket (habit c)
   beat('cancel', {
-    learn: 'Multiply out the bracket, as the distributive property allows: 2 times $(d - s)$ is $2d - 2s$.',
-    teach: '$\\mathrm{AG} = 2s + 2d - 2s$.',
+    learn: `Multiply out the bracket, as the distributive property allows: 2 times $(d - s)$ is $${tl('2d')} - 2s$.`,
+    teach: `$${E2}$.`,
     ask: 'What does multiplying out the bracket give?',
     answer: '2(d − s) = 2d − 2s, so AG = 2s + 2d − 2s.',
   }, async (ctx) => {
@@ -667,12 +703,12 @@
 
   // ================================================================== two-d: the s terms cancel (habit c)
   beat('two-d', {
-    learn: 'The $2s$ and the $-2s$ cancel, leaving $\\mathrm{AG} = 2d$. Where A started made no difference: $s$ dropped out. The slide is twice the gap.',
+    learn: 'The $2s$ and $-2s$ cancel: $\\mathrm{AG} = 2d$, and $s$, set by where A starts, is gone. Other starting places split AG differently but give $2d$ too.',
     teach: '$\\mathrm{AG} = 2d$.',
     ask: 'Why does AG = 2d not depend on where A starts?',
     answer: 'The terms 2s and −2s cancel, so s, which depends on where A is, drops out: AG = 2d.',
   }, async (ctx) => {
-    tints(ctx, [['2d', K.pink]]);
+    tints(ctx, SLIDE);
     ctx.say();
     await ctx.play(S.eq.morph('e1', E3, { runTime: 1.3 }));
     await ctx.play(AnimGroup([Indicate(S.eq.line('e1'), { scale: 1.15, runTime: 0.9 }), ShowPassingFlash(S.tracks[0], { color: K.pink, runTime: 1 })]));
@@ -691,6 +727,7 @@
     S.eq = null; S.pc = null; S.pl = null; S.cuts = null; S.tracks = null; S.gap = null;
     await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, triBox(ctx), {}, 0.7)]));
     for (const f of [t.abc, t.def, t.ghi]) f.set({ opacity: 1 });
+    if (ctx.narrow) await ctx.play(FadeIn([...t.ghi.paths, ...t.ghi.dots.slice(1), ...sideNames(t)].filter((m) => !m.scene), { runTime: 0.5 }));
     const pairs = [['A', 'B', 1], ['B', 'C', 2], ['C', 'A', 3]];
     S.ticks = pairs.flatMap(([a, b, n]) => [t.abc, t.ghi].map((f) => CH5.ticks(ctx.scene, f.p(a), f.p(b), n, { len: ctx.narrow ? 9 : 11, z: 12 })));
     await ctx.play(LaggedStart(S.ticks.map((k) => k.show()), { lagRatio: 0.2 }));
@@ -701,10 +738,10 @@
   const BD_SAY = {
     half: 'Yes. The slide is twice the gap, so the gap is half the slide. And the tracks cross both mirrors at right angles.',
     full: 'That gap would slide the dog twice too far. The slide is twice the gap, so the gap must be half the slide.',
-    along: 'Mirrors along the slide would flip the dog to the side. Tracks cross the mirrors at right angles, so the mirrors are ⊥ to the slide.',
+    along: 'Mirrors along the slide would slide the dog sideways, across the arrow. Tracks cross mirrors at right angles, so the mirrors are ⊥ to the slide.',
   };
   beat('bulldogs', {
-    learn: 'This dog, from a tiled picture, slides down to the right onto its copy. Where must two parallel mirrors go? Tap a box below.',
+    learn: 'In a tiled picture of dogs, this one slides onto its copy. Where must two parallel mirrors go to make that slide? Tap a box below.',
     teach: 'Tap the box that places the mirrors.',
     ask: 'A dog slides diagonally onto its copy. Where would two parallel mirrors have to be to make that slide?',
     answer: 'Perpendicular to the slide (across it), half the slide’s length apart: the slide is twice the gap, and the tracks cross both mirrors at right angles.',
@@ -748,22 +785,22 @@
   const orderB = (ctx) => (ctx.narrow ? TRI.orderBoxB : TRI.orderBox);
   beat('order', {
     learn: 'Your turn. Reflect △ABC through ℓ₂ first, and then through ℓ₁. Where does it land? Tap a box below.',
-    teach: 'Your turn: tap the box for ℓ₂, then ℓ₁.',
+    teach: 'Your turn: where does it land? Tap a box.',
     ask: 'Reflect △ABC through ℓ₂ first, then through ℓ₁. Where does it land?',
     answer: '2d to the left of △ABC (here 12 to the left, with A at (−16.5, 1.6)): the same distance as before, but the other way.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, SLIDE);
     ctx.say();
     S.t = { off: [0, 0], l2: TRI.l2x };
-    frameNow(ctx, triBox(ctx), ctx.narrow ? tagIns(ctx, 1) : {});
+    frameNow(ctx, triBox(ctx), tagIns(ctx, 1));
     const t = (S.tri = triangles(ctx, TRI.orderBox, { names: !ctx.narrow }));
     await ctx.play(showMirrors(t));
     await ctx.play(t.abc.show({ runTime: 0.8 }));
     const fw = `\\textcolor{${K.peri}}{\\ell_2}\\text{ first, then }\\textcolor{${K.lav}}{\\ell_1}`;
-    // on phones the words sit at the top left, clear of the mirrors' names
-    S.firstWords = ctx.narrow ? label(ctx, fw, tagAt(ctx, 0), K.white, { space: 'hud', align: 'left', size: 15, z: 30 }) : label(ctx, fw, [3, TRI.dimY], K.white, { size: 18 });
-    const top = ctx.narrow ? tagIns(ctx, 1) : {};
+    // the words sit at the top left, clear of the mirrors' names when the view widens
+    S.firstWords = label(ctx, fw, tagAt(ctx, 0), K.white, { space: 'hud', align: 'left', size: ctx.narrow ? 15 : 17, z: 30 });
+    const top = tagIns(ctx, 1);
     await ctx.play(Write(S.firstWords, { runTime: 0.8 }));
     const w = (S.opts = options(ctx, [
       { id: 'same', text: 'On △GHI again' }, { id: 'left', text: '2d to the left of △ABC' }, { id: 'back', text: 'Back where it started' },
@@ -788,24 +825,30 @@
 
   // ================================================================== order-why: the slide runs from the first mirror to the second
   beat('order-why', {
-    learn: 'The slide always runs from the first mirror toward the second. Swap the order, and a slide just as long runs the other way.',
+    learn: 'The count measured the gap from the first mirror to the second, so the slide points that way. Swap the order to reverse it.',
     teach: 'Slide: first mirror toward second.',
     ask: 'Why does swapping the order of the mirrors reverse the slide?',
-    answer: 'The slide always points from the first mirror toward the second: ℓ₁ then ℓ₂ slides right by 2d, ℓ₂ then ℓ₁ slides left by 2d.',
+    answer: 'The count measured the gap from the first mirror to the second, so the slide points from the first mirror toward the second: ℓ₁ then ℓ₂ slides right by 2d, ℓ₂ then ℓ₁ slides left by 2d.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
     const old = [...(S.opts ? others(ctx, [...t.l1.mobs, ...t.l2.mobs, ...t.marks, ...t.abc.mobs, ...t.j2.mobs, ...S.leftArrow.mobs, S.leftLab]) : []), ...t.j1.mobs];
     S.opts = null; S.firstWords = null;
-    await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, TRI.bothBox, {}, 0.9)]));
+    await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, TRI.bothBox, ctx.narrow ? tagIns(ctx, 2) : {}, 0.9)]));
     await ctx.play(t.ghi.arrive({ how: 'fade', runTime: 0.7 }));
     const y = TRI.A[1];
     S.rightArrow = arrow([TRI.A[0], y], [TRI.A[0] + 12, y], K.pink);
     await ctx.play(S.rightArrow.show(1));
     const tex = (a, b) => `\\textcolor{${a[1]}}{\\ell_${a[0]}} \\to \\textcolor{${b[1]}}{\\ell_${b[0]}}`;
-    S.orderLabs = [
-      label(ctx, tex([1, K.lav], [2, K.peri]), [TRI.A[0] + 7.5, y], K.white, { dy: 16 * ctx.uiScale, size: ctx.narrow ? 14 : 17 }),
-      label(ctx, tex([2, K.peri], [1, K.lav]), [TRI.A[0] - 6, y], K.white, { dy: 16 * ctx.uiScale, size: ctx.narrow ? 14 : 17 }),
+    // on a phone the mirrors stand close together, so a two-row key at the top left says which arrow is which order
+    const key = (arr, a, b) => `\\textcolor{${K.pink}}{${arr}}\\;\\;\\textcolor{${a[1]}}{\\ell_${a[0]}}\\text{ then }\\textcolor{${b[1]}}{\\ell_${b[0]}}`;
+    const hud = { space: 'hud', align: 'left', size: 15, z: 30 };
+    S.orderLabs = ctx.narrow ? [
+      label(ctx, key('\\longrightarrow', [1, K.lav], [2, K.peri]), tagAt(ctx, 0), K.white, hud),
+      label(ctx, key('\\longleftarrow', [2, K.peri], [1, K.lav]), tagAt(ctx, 1), K.white, hud),
+    ] : [
+      label(ctx, tex([1, K.lav], [2, K.peri]), [TRI.A[0] + 7.5, y], K.white, { dy: 16 * ctx.uiScale, size: 17 }),
+      label(ctx, tex([2, K.peri], [1, K.lav]), [TRI.A[0] - 6, y], K.white, { dy: 16 * ctx.uiScale, size: 17 }),
     ];
     await ctx.play(fadeAll([S.leftLab], 0.3));
     S.leftLab = null;
@@ -891,17 +934,22 @@
     ask: 'Which barber-shop images face the same way as the man, and why?',
     answer: 'The even ones (2, 4, …): each pair of reflections is a translation of magnitude 8, twice the 4 between the mirrors. The odd ones face him: an odd number of reflections makes a reflection image.',
   }, async (ctx) => {
+    tints(ctx, [['4', K.teal], ['8', K.pink]]);
     ctx.say();
     S.eights = S.arrows.map((a, i) => label(ctx, '8', [(cx(2 * i) + cx(2 * i + 2)) / 2, SHOP.arrowY], K.pink, { dy: 14 * ctx.uiScale, size: ctx.narrow ? 13 : 16 }));
     await ctx.play(LaggedStart(S.eights.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.4 }));
     S.gap4 = dim(ctx, SHOP.l2[0][0], SHOP.l1[0][0], ctx.narrow ? 4.7 : SHOP.gapY, K.teal, '4');
     await ctx.play(S.gap4.show());
-    // which kind each image is: words over the images on a wide stage, a two-line key at the top left on a phone
+    // which kind each image is: words under the images, below the floor and the 8s, on a wide stage; a two-line key at the
+    // top left on a phone
     const kinds = [[1, 'reflection'], [2, 'translation'], [3, 'reflection'], [4, 'translation']];
     if (ctx.narrow) {
       S.kinds = [tag(ctx, 'gold: reflection images', K.gold, 0), tag(ctx, 'pink: translation images', K.pink, 1)];
       await ctx.play(frame(ctx, wideBox(), tagIns(ctx, 2), 0.6));
-    } else S.kinds = kinds.map(([n, s]) => words(ctx, s, [cx(n), SHOP.numY + 0.5], imgColor(n), { size: 14 }));
+    } else {
+      S.kinds = kinds.map(([n, s]) => words(ctx, s, [cx(n), SHOP.arrowY], imgColor(n), { size: 14, dy: 36 * ctx.uiScale }));
+      await ctx.play(frame(ctx, SHOP.wideLow, {}, 0.6));
+    }
     await ctx.play(LaggedStart(S.kinds.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.3 }));
     await ctx.play(LaggedStart([S.sh.ims[1].flash(), S.sh.ims[3].flash()], { lagRatio: 0.5 }));
   });
@@ -920,6 +968,7 @@
     answer: 'A composite is one transformation after another; a translation is the composite of two reflections through parallel lines; its magnitude is twice the gap, AG = 2d; every translation is an isometry, and the slide runs from the first mirror toward the second.',
   }, async (ctx) => {
     await wipe(ctx);
+    tints(ctx, SLIDE);
     ctx.say();
     S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
     await ctx.play(S.keep.show({ lag: 0.6 }));

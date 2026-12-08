@@ -4,12 +4,14 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 
 // the core of each picture (world units), by beat
 const SHOP = [[-9, -2.4], [13, 2.6]], WIDE = [[-17, -2.4], [13, 2.6]], TRI = [[-4.6, -1.5], [9.9, 1.7]], DRAG = [[-4.6, -2.4], [12.8, 2.4]];
+// the count frames the track AG (on a phone △GHI steps aside then)
+const COUNT = [[-4.6, -1.5], [7.6, 1.7]], RESOLVE = [[-17, -3.9], [13, 2.6]]; // the resolve's words sit below the floor
 const ORDER = [[-16.6, -1.5], [16.6, 1.7]], BOTH = [[-16.6, -1.5], [9.9, 1.7]], DOG = [[-4.2, -2.2], [3.4, 2.1]], TORT = [[-1.9, -1.8], [1.9, 1.9]];
 const FIGURE = {
   barber: SHOP, images: SHOP, 'same-way': SHOP, flips: SHOP, tracing: SHOP, 'slide-2': SHOP, 'slide-1': SHOP, translation: SHOP,
-  'two-mirrors': SHOP, composite: SHOP, definition: SHOP, three: SHOP, four: WIDE, resolve: WIDE,
-  triangles: TRI, tracks: TRI, magnitude: TRI, 'guess-2d': TRI, drag: DRAG, 'why-need': TRI, 'why-idea': TRI, pieces: TRI, 'pieces-2': TRI,
-  cancel: TRI, 'two-d': TRI, isometry: TRI, order: ORDER, 'order-why': BOTH, bulldogs: DOG, teaser: TORT,
+  'two-mirrors': SHOP, composite: SHOP, definition: SHOP, three: SHOP, four: WIDE, resolve: RESOLVE,
+  triangles: TRI, tracks: TRI, magnitude: TRI, 'guess-2d': TRI, drag: DRAG, 'why-need': COUNT, 'why-idea': COUNT, 'through-d': COUNT, pieces: COUNT,
+  'pieces-2': COUNT, cancel: COUNT, 'two-d': COUNT, isometry: TRI, order: ORDER, 'order-why': BOTH, bulldogs: DOG, teaser: TORT,
 };
 
 export default {

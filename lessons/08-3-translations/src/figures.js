@@ -28,6 +28,8 @@
     centers: [0, 4, -8, 12, -16],
     box: [-10, -3.5, 14, 4.2], boxNarrow: [-9.4, -3.5, 13.4, 4.2],
     wide: [-17.6, -3.5, 14, 4.2],
+    // the resolve on a wide stage: room below the floor for the words under the images
+    wideLow: [-17.6, -4.4, 14, 4.2],
     // the tracing's handle, on the paper in front of the customer's chest; image 2 is the customer slid 8 to the left
     handle: [0.2, 0.3],
     numY: 2.35, faceY: -2.85, flipY: -3.3, arrowY: -2.95, gapY: 3.55,
@@ -65,6 +67,8 @@
     // the drag: A in a box, ℓ₂ sideways; snapped to tenths so the readouts are exact
     aBox: [-4.6, 0.8, -3, 2.2], l2Range: [5, 7], snap: 0.1,
     dragBox: [-5.2, -3, 13.4, 3.3], dragBoxNarrow: [-5.8, -3, 13.4, 3.3],
+    // the count on a phone: the track AG alone, from A to G, with the gap's bracket above it
+    countBoxNarrow: [-5.2, -2.6, 8.2, 4.8],
     // your turn (ℓ₂ first, then ℓ₁): A goes to (16.5, 1.6), then to (−16.5, 1.6)
     orderBox: [-17.6, -3, 17.6, 3.3], orderBoxA: [-6.4, -3, 17.6, 3.3], orderBoxB: [-17.6, -3, 7.2, 3.3], bothBox: [-17.6, -3, 10.8, 3.3],
   };

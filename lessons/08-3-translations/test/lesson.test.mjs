@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 32;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -148,7 +148,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['tracks', 'par-diff', /^Parallel, yes, but all three are 12 long/], ['tracks', 'meet', /^They never meet/],
     ['guess-2d', 'dep', /^A fair worry\. Here d is 6 and AG is 12/], ['guess-2d', 'd', /^Look at the brackets: it takes two copies of the gap/],
-    ['bulldogs', 'full', /^That gap would slide the dog twice too far/], ['bulldogs', 'along', /^Mirrors along the slide would flip the dog/],
+    ['bulldogs', 'full', /^That gap would slide the dog twice too far/], ['bulldogs', 'along', /^Mirrors along the slide would slide the dog sideways, across the arrow/],
     ['order', 'same', /^Tempting, with the same two mirrors\. But order matters/], ['order', 'back', /^It would come back only if both reflections used the same mirror/],
     ['three', 'trans', /^A slide would keep him facing right/], ['three', 'neither', /^It is a plain reflection image/]];
   for (const vp of [LAPTOP, PHONE]) {
@@ -229,6 +229,10 @@ test('the lesson\'s numbers on screen: tracks 12; d 6 and AG 12, then d 5 and AG
   assert.match(p2, /AG\s*=\s*2s\s*\+\s*2\(d\s*−\s*s\)/);
   await at('cancel');
   assert.match(await text(page, '#labels'), /AG\s*=\s*2s\s*\+\s*2d\s*−\s*2s/);
+  // the gap's d stays teal everywhere it is drawn, the d of 2d in the opened bracket included
+  const dColors = await page.evaluate(() => [...document.querySelectorAll('#labels .katex-html *')].filter((e) => !e.childElementCount && e.textContent === 'd').map((e) => getComputedStyle(e).color));
+  assert.ok(dColors.length >= 4, `${dColors.length} d's on screen`);
+  assert.ok(dColors.every((c) => c === 'rgb(92, 208, 179)'), `every d is teal: ${dColors.join(', ')}`);
   await at('two-d');
   assert.match(await text(page, '#labels'), /AG\s*=\s*2d/);
   assert.doesNotMatch(await text(page, '#labels'), /2s/);
@@ -266,7 +270,7 @@ test('first-timer order: shown before asked, need and idea before the count, wor
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['barber', 'images', 'same-way', 'flips', 'tracing', 'slide-2', 'slide-1', 'translation', 'two-mirrors', 'composite', 'definition', 'triangles', 'tracks',
-    'magnitude', 'guess-2d', 'drag', 'why-need', 'why-idea', 'pieces', 'pieces-2', 'cancel', 'two-d', 'isometry', 'bulldogs', 'order', 'order-why', 'three', 'four', 'resolve', 'takeaway', 'teaser'];
+    'magnitude', 'guess-2d', 'drag', 'why-need', 'why-idea', 'through-d', 'pieces', 'pieces-2', 'cancel', 'two-d', 'isometry', 'bulldogs', 'order', 'order-why', 'three', 'four', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -275,7 +279,8 @@ test('first-timer order: shown before asked, need and idea before the count, wor
   assert.doesNotMatch(all, /I have to confess/, 'nothing is taken back in this lesson');
   for (const [id, re] of [['tracing', /\*tracing\*/], ['translation', /\*translation\*/], ['composite', /\*composite\*/], ['definition', /\*translation\*.*composite of two reflections through parallel lines/], ['magnitude', /\*magnitude\*/]]) assert.match(g[id].learn, re, id);
   assert.match(g['why-need'].learn, /\?/);
-  assert.match(g['why-idea'].learn, /^Idea:.*\?/);
+  assert.match(g['why-idea'].learn, /^What does a reflection tell us\?/, 'the idea is posed as a question');
+  assert.match(g['through-d'].learn, /right angles/, 'why D is on AG is said before the cut at D');
   assert.match(g.isometry.learn, /isometry/);
   // nothing before a guess gives its answer away
   for (const [id, re] of [['same-way', /image 2 faces right|faces the same way/i], ['tracks', /parallel and equally long|equally long/i], ['guess-2d', /twice|2d/], ['bulldogs', /half/],
