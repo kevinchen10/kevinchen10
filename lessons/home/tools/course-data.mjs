@@ -14,13 +14,14 @@ const CH = [
     ['03-1-rays-and-angles', 'Rays and Angles'], ['03-2-the-protractor-postulate', 'The Protractor Postulate'],
     ['03-3-betweenness-of-rays', 'Betweenness of Rays'], ['03-4-complementary-and-supplementary-angles', 'Complementary and Supplementary Angles'],
     ['03-5-linear-pairs-and-vertical-angles', 'Linear Pairs and Vertical Angles'], ['03-6-parallel-and-perpendicular-lines', 'Parallel and Perpendicular Lines']] },
+  { n: 5, title: 'Inequalities' },
 ];
-const dirs = fs.readdirSync(L).filter(d => /^0\d-\d+-|^00-intro$/.test(d)).sort();
+const dirs = fs.readdirSync(L).filter(d => /^\d\d-\d+-|^00-intro$/.test(d)).sort();
 const browser = await chromium.launch(); const page = await browser.newPage();
 const thumbs = {}; const course = { chapters: [] };
 for (const c of CH) {
   const ch = { n: c.n, title: c.title, lessons: [] };
-  const mine = c.dirs || dirs.filter(d => d.startsWith(`0${c.n}-`) && fs.existsSync(path.join(L, d, 'lesson.config.json')));
+  const mine = c.dirs || dirs.filter(d => d.startsWith(`${String(c.n).padStart(2, '0')}-`) && fs.existsSync(path.join(L, d, 'lesson.config.json')));
   for (const d of mine) {
     const title = JSON.parse(fs.readFileSync(path.join(L, d, 'lesson.config.json'), 'utf8')).title;
     let beats = null;

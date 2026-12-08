@@ -1,7 +1,7 @@
 // Chapter 7 figures and widgets: window.CH7. Loaded after ch5.js; it reads E, W, AN, CH5 and G when a method is called.
 // The pure helpers (meet, parallel, angles, convex, classify, round, FAMILY, familyRegion) also load in Node (module.exports).
 //
-// FINAL API (the full description is in LESSON_TEMPLATE.md, section 13)
+// FINAL API (the full description is in LESSON_TEMPLATE.md, section 12c)
 //   World units, y up. Headings in degrees counterclockwise from +x. Sizes in px are CSS px x scene.uiScale.
 //   A point argument is [x, y] or a function returning [x, y]; mobs built from function points re-read them every frame.
 //   Every method that animates returns an engine Anim that carries its scene, so finish() sets the final state exactly even on

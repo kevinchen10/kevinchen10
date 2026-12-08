@@ -1,7 +1,10 @@
 // Walk every beat of a lesson in both modes at four viewports, the way a learner would:
 // guesses by real taps, explores by real drags, Continue by real clicks.
 // A last pass drives the whole lesson in teaching mode with Page Down only (a presentation clicker).
-// Usage: node lessons/shared/check.mjs <lessonDir> [--vp=phone,laptop125] [--mode=learn,teach] [--no-shots] [--no-keys]
+// Usage: node lessons/shared/check.mjs <lessonDir> [--vp=phone,laptop125] [--mode=learn,teach] [--no-shots] [--no-keys] [--fast]
+// --fast plays every animation 5 times faster (the engine's scene.timeScale = 0.2; CSS transitions off) and shortens the waits
+// below that only wait for animation by the same factor. Each beat still settles before it is checked and photographed, so the
+// screenshots and problems are the same as without it. verify.mjs passes --fast.
 // Everything specific to one lesson lives in <lessonDir>/check.config.mjs:
 //   export default {
 //     figure: [[x0, y0], [x1, y1]] | null | (beatId, index) => box | null,   // world-unit box the captions must not cover
@@ -11,6 +14,9 @@
 //       problem(msg), check(label), shot(suffix), locked(), screenText() }
 // `wrong` is required on every guess beat (the wrong-guess pass reports a problem without it); on an explore beat it is optional and falls back to `right`.
 // A beat that locks Continue needs an `act` entry.
+// After the walks, a separate "layout warnings" section (learning mode, never failures) lists figure labels that are partly off
+// screen, that overlap each other by more than 20% of the smaller one's text, or that sit under the subtitle or the controls:
+//   layout warning: <NN-beatId> <viewport>: <what, quoting the labels>
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,13 +26,16 @@ import { chromium, VIEWPORTS, noHScroll } from './test/helpers.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const dirArg = argv.find((a) => !a.startsWith('--'));
-if (!dirArg) { console.error('usage: node check.mjs <lessonDir> [--vp=..] [--mode=..] [--no-shots] [--no-keys]'); process.exit(2); }
+if (!dirArg) { console.error('usage: node check.mjs <lessonDir> [--vp=..] [--mode=..] [--no-shots] [--no-keys] [--fast]'); process.exit(2); }
 const root = resolve(dirArg);
 const arg = (k, d) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
 const vps = arg('vp', Object.keys(VIEWPORTS).join(',')).split(',');
 const modes = arg('mode', 'learn,teach').split(',');
 const shots = !argv.includes('--no-shots');
 const keysPass = !argv.includes('--no-keys');
+const fast = argv.includes('--fast');
+const SPEED = 0.2; // with --fast: the engine's timeScale, and the factor on the waits that only wait for animation
+const animWait = (ms) => (fast ? Math.max(150, Math.round(ms * SPEED)) : ms);
 for (const v of vps) if (!VIEWPORTS[v]) { console.error(`unknown viewport ${v}; choose from ${Object.keys(VIEWPORTS).join(', ')}`); process.exit(2); }
 
 const cfgFile = join(root, 'check.config.mjs');
@@ -79,6 +88,68 @@ const quoteProblems = (page) => page.evaluate(() => {
   return [...new Set(out)];
 });
 const textOf = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
+// Layout warnings (learning mode; never failures): the visible figure labels (#labels .lbl, the engine's Label and Text) measured by
+// their glyphs' own text boxes (Range rects of their text, so no padding and no KaTeX struts): a label partly outside the screen,
+// two labels overlapping by more than 20% of the smaller one's text, a label under the subtitle, the direction line or the
+// player's controls (the Back and Continue zones, the progress line, the mode label).
+const layoutIssues = (page) => page.evaluate(() => {
+  const out = [];
+  const W = innerWidth, H = innerHeight;
+  const opacityOf = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const labs = [];
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (opacityOf(el) < 0.15) continue;
+    const rects = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim() || opacityOf(n.parentElement) < 0.15) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) if (q.width > 0.5 && q.height > 0.5) rects.push({ l: q.left, t: q.top, r: q.right, b: q.bottom });
+    }
+    if (!rects.length) continue;
+    const area = rects.reduce((a, q) => a + (q.r - q.l) * (q.b - q.t), 0);
+    const box = { l: Math.min(...rects.map((q) => q.l)), t: Math.min(...rects.map((q) => q.t)), r: Math.max(...rects.map((q) => q.r)), b: Math.max(...rects.map((q) => q.b)) };
+    const text = el.textContent.replace(/[\u200b\u2061]/g, '').replace(/\s+/g, ' ').trim();
+    labs.push({ rects, area, box, text: text.length > 40 ? text.slice(0, 39) + '…' : text });
+  }
+  const inter = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const q = (s) => `"${s}"`;
+  // (a) partly outside the screen (a label wholly outside is parked, not shown)
+  for (const L of labs) {
+    const b = L.box, inside = b.r > 0 && b.l < W && b.b > 0 && b.t < H;
+    if (!inside) continue;
+    const sides = [b.l < -1 && 'left', b.r > W + 1 && 'right', b.t < -1 && 'top', b.b > H + 1 && 'bottom'].filter(Boolean);
+    if (sides.length) out.push(`label ${q(L.text)} partly outside the screen (${sides.join(', ')})`);
+  }
+  // (b) two labels overlapping by more than 20% of the smaller one's text area
+  for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
+    const A = labs[i], B = labs[j];
+    if (!inter(A.box, B.box)) continue;
+    let o = 0;
+    for (const a of A.rects) for (const b of B.rects) o += inter(a, b);
+    const f = o / Math.min(A.area, B.area);
+    if (f > 0.2) out.push(`labels ${q(A.text)} and ${q(B.text)} overlap (${Math.round(f * 100)}% of the smaller)`);
+  }
+  // (c) a label under the subtitle, the direction line or the controls
+  const parts = [];
+  const add = (sel, name, textOnly) => {
+    const el = document.querySelector(sel);
+    if (!el || el.hidden || !el.getClientRects().length || getComputedStyle(el).display === 'none') return;
+    if (textOnly && !el.textContent.trim()) return;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) parts.push({ name, text: !!textOnly, box: { l: r.left, t: r.top, r: r.right, b: r.bottom } });
+  };
+  add('#caption', 'the subtitle', true); add('#direction', 'the direction line', true);
+  add('#back', 'the Back zone'); add('#next', 'the Continue zone'); add('#progress', 'the progress line'); add('#mode-label', 'the mode label');
+  for (const L of labs) for (const P of parts) {
+    let o = 0;
+    for (const a of L.rects) { const w = Math.min(a.r, P.box.r) - Math.max(a.l, P.box.l), h = Math.min(a.b, P.box.b) - Math.max(a.t, P.box.t); if (w > 2 && h > 2) o += w * h; }
+    // any overlap with the subtitle or direction text band; a sliver under a mostly clear edge zone is not worth a warning
+    if (o > 0 && (P.text || o / L.area >= 0.1)) out.push(`label ${q(L.text)} under ${P.name} (${Math.round(100 * o / L.area)}% of it)`);
+  }
+  return [...new Set(out)];
+});
+const layoutWarnings = new Map(); // "<beat> <viewport>: <what>" -> walk notes
 
 // One full walk. `keys` drives Continue with Page Down only (and checks it never skips a locked beat).
 async function walk({ mode, name, keys, wrong }) {
@@ -89,6 +160,17 @@ async function walk({ mode, name, keys, wrong }) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
+  // --fast: the moment the page creates its scene (before the first beat runs), speed up its animations and turn off CSS transitions
+  if (fast) await page.addInitScript((s) => {
+    let sc;
+    Object.defineProperty(window, 'scene', { configurable: true, get: () => sc, set: (v) => {
+      sc = v;
+      if (v) v.timeScale = s;
+      const st = document.createElement('style');
+      st.textContent = '*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; }';
+      (document.head || document.documentElement).appendChild(st);
+    } });
+  }, SPEED);
   await page.goto(pathToFileURL(join(root, 'index.html')).href + `?mode=${mode}`);
   await page.waitForFunction(() => window.player && window.LESSON);
   const touch = !!vp.hasTouch;
@@ -125,6 +207,15 @@ async function walk({ mode, name, keys, wrong }) {
       if (sub || (await textOf(page, '#caption'))) problems.push(`${tag} ${what}: subtitle shown in teaching mode`);
       const bad = await misplaced(page, '#direction', fig);
       if (bad) problems.push(`${tag} ${what}: direction ${bad}`);
+    }
+    if (mode === 'learn' && id !== 'quote') {
+      try {
+        for (const w of await layoutIssues(page)) {
+          const k = `${tag} ${name}: ${w}`;
+          if (!layoutWarnings.has(k)) layoutWarnings.set(k, new Set());
+          layoutWarnings.get(k).add(wrong ? 'wrong' : 'right');
+        }
+      } catch (e) { /* a measurement that fails is not a lesson problem */ }
     }
     if (id === 'quote') for (const p of await quoteProblems(page)) problems.push(`${tag} ${what}: ${p}`);
     if (!(await noHScroll(page))) problems.push(`${tag} ${what}: horizontal scroll`);
@@ -177,7 +268,7 @@ async function walk({ mode, name, keys, wrong }) {
     if (m === 'asking') {
       shotOn = true;
       if (!(await locked(page))) problems.push(`${tag}: Continue not locked before a guess`);
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(animWait(700));
       await checkText('question');
       await shot(`${tag}-ask`);
       if (keys) { await page.keyboard.press('PageDown'); await page.waitForTimeout(150); if ((await beatNo(page)) !== i) problems.push(`${tag}: Page Down skipped an unanswered guess`); }
@@ -191,19 +282,19 @@ async function walk({ mode, name, keys, wrong }) {
       await settle(page);
     } else if (m === 'exploring') {
       if (!(await locked(page))) problems.push(`${tag}: Continue not locked while exploring`);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(animWait(500));
       await checkText('explore');
       await shot(`${tag}-explore`);
       if (keys) { await page.keyboard.press('PageDown'); await page.waitForTimeout(150); if ((await beatNo(page)) !== i) problems.push(`${tag}: Page Down skipped the explore`); }
       if (!(await doAct(id))) break;
-      await page.waitForTimeout(950);
+      await page.waitForTimeout(animWait(950));
       if (await locked(page)) problems.push(`${tag}: Continue still locked after the exploring`);
       await shot(`${tag}-ready`);
       if (i === n - 1) break;
       await advance(i); // leaving an explore moves straight on to the next beat
       continue;
     }
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(animWait(900));
     await checkText('done');
     await shot(tag);
     if (i < n - 1) await advance(i);
@@ -226,5 +317,9 @@ const attempt = async (label, opts) => {
 for (const mode of modes) for (const name of vps) await attempt(`${mode} ${name}`, { mode, name, keys: false });
 if (modes.includes('learn')) for (const name of vps) await attempt(`learn ${name} (wrong guesses)`, { mode: 'learn', name, keys: false, wrong: true });
 if (keysPass) for (const name of vps) await attempt(`teach mode by Page Down ${name}`, { mode: 'teach', name, keys: true });
+if (layoutWarnings.size) {
+  console.log(`layout warnings (${layoutWarnings.size}; learning mode, not failures):`);
+  for (const [k, walks] of layoutWarnings) console.log(`layout warning: ${k}${walks.has('right') ? '' : ' (after a wrong guess)'}`);
+}
 await browser.close();
 process.exit(failures ? 1 : 0);

@@ -51,6 +51,7 @@ once the lesson moves on, so your first real beat starts on a black stage and sh
   So every beat must rebuild the same picture whatever the path: keep shared state in one object `S`, reset it in your first beat, store a learner's guess in `ctx.store`.
 - ctx: `say`, `play(anim)`, `wait(s)`, `frame(region, opts)` / `frameNow(region)` (camera, world units, y up), `size`, `narrow` (< 700 px wide), `uiScale` (1.25 in teaching mode), `insets`, `rebuilding`, `store`,
   `ask(widget, { default })` (waits for a guess; Continue is locked until one exists), `explore({ done, ... })` (Continue locked until `done()`).
+  `tint(list)` colors symbols in captions like the figure (section 14); `TransformMatchingTex` moves the symbols of an equation (section 14).
 - Widgets in `W` (shared/src/widgets.js): `choice`, `dragPoint`, `pathMarker`, `angleMarker`, `mark(at, ok)`; the intro's `figures.js` shows `tapPoint` and a draggable `housePoint`.
 - Animate with `Create`/`Write`/`FadeIn`/`LaggedStart` (quintic easing, draw-on strokes, staggered reveals). HUD text (`space: 'hud'`) ignores the camera: place it from `ctx.insets` and `ctx.size`.
 - Colors: background `#000`, text `#fff`, muted `#888`, guess `#ffff00`, truth `#58C4DD`, right `#83C167`, wrong `#FC6255`.
@@ -418,7 +419,7 @@ stretch of base no arc crosses (05-4 ROY and KEN: x = 1.5; `baseAt` overrides, a
 meeting point's name sits below the base, 45° toward the longer bar (`xDeg` overrides the heading), and it and the gap label move out until
 they clear the arcs; each bar's label slides toward the bar's outer end until it clears them.
 
-## 13. Widget APIs added for Chapter 7
+## 12c. Widget APIs added for Chapter 7
 
 ### CH7 (src/ch7.js, loaded after CH5)
 
@@ -523,3 +524,104 @@ sides false | true | polyOpts, colors: { a '#8C93F5', b '#FFFFFF' }, snap 0.1 })
   and sets `draft` to the region under it (a region not in `ids` moves the dot only); each region in `ids` also has a focusable 12 px-radius
   anchor `[data-region-anchor="<id>"]` (Enter, Space or a tap picks it, the dot at the anchor). `setDraft(id)`, `dot()`, `judge(right)`,
   `reveal(right)` (the right region shaded blue at 0.25, the dot stays yellow, ✓ by it when right, ✗ only with `markWrong`), `hide()`, `lock()`.
+## 13. Agent tools (verify, lint, taught)
+
+```
+node lessons/shared/verify.mjs lessons/<nn-name> [--brief <book-section.txt>] [--vp=laptop125,phone360] [--skip=check,tests,lint] [--slow]
+node lessons/shared/lint.mjs lessons/<nn-name> [--brief <book-section.txt>]
+node lessons/shared/taught.mjs lessons/<nn-name> [--roots <other-checkout>/lessons,...]
+```
+- `verify` runs build, lint, tests and check (both modes; screenshots as usual) and prints one line per stage, then every failure
+  (failing tests with their first assertion message; check problems, one line per message with its beats), then every lint and layout
+  warning. Passes are not listed. Full output: `<lessonDir>/shots/verify/<stage>.log`. Exit code 1 on any failure. Use it instead of the three commands.
+  It runs check with `--fast` (animations 5 times faster, waits shortened; every beat still settles, so the screenshots are the same,
+  about 4 times quicker); `--slow` runs check at normal speed. `check.mjs --fast` does the same on its own.
+- `lint` (static, no browser) quotes the beat and text of: banned text (the author, exercise or page numbers; an error), UK spellings,
+  teach lines whose tap/drag/choose direction does not name the object, 7+ words shared with the brief (`--brief`), and a guess
+  whose right option text is already in the learn caption of one of the 2 beats before. Warnings need judgment, not a forced rewrite.
+- check's `layout warning:` lines (learning mode, not failures): a figure label partly off screen, two labels overlapping by more than 20%,
+  or a label under the subtitle, the direction line or the controls. Look at that beat's screenshot and fix the real ones.
+- `taught` lists, for every earlier lesson in course order, the terms it defined, the named results, the math symbols it first used and its
+  takeaway, then this chapter's other lessons: what a caption may use without explaining again.
+
+## 14. Color-linked captions and moving equations
+
+Two 3Blue1Brown habits: a symbol in a sentence has the color of the thing it names on screen, and algebra is shown by moving
+the symbols, not only by saying what changed.
+
+### Color-linked captions (src/player.js)
+```
+root.LESSON = { title, beats, tint: [[pattern, color(, scope)], ...] }
+ctx.tint(list)          add or replace entries from this beat on; [pattern, null] removes one; a single [pattern, color] works too
+```
+- Every caption and direction the player shows is tinted: learning-mode subtitles, teaching-mode directions, and every
+  `ctx.say` / `ctx.caption` (feedback included). The printable teacher's guide is never tinted.
+- A pattern is matched as a whole token, case-sensitive, in the caption's source text. Inside `$...$` it wraps the matching
+  TeX in `\textcolor{color}{...}`: `'\\angle C'` colors `\angle C` but not `\angle CB` or `\angle CBD`; `'AB'` colors
+  `\overline{AB}`'s AB but not `\overline{ABC}`; a letter inside a command name, an environment name or a
+  `\textcolor{..}{..}` the caption already has (the author's own color wins) is never touched; whitespace in a pattern
+  matches any whitespace. Outside TeX it wraps the matching words in `<span class="tint">`: `'AB'` colors "AB," but not
+  "ABC". Longest patterns win where matches overlap. `*italic*` and `**bold**` keep working around a tinted word.
+- `scope` `'tex'` or `'text'` limits an entry to formulas or to plain words. A single capital also matches the word "A"
+  and the pronoun "I", so tint a point named A with `['A', color, 'tex']` and write it as `$A$` in captions.
+- Tints follow the beats: going to beat k replays beats 0..k-1, so the tints are always those of beats 0..k
+  (Back, a resize and a mode switch included). Call `ctx.tint` before the `ctx.say` it should color.
+- Colors are `#rgb`, `#rrggbb` or a CSS color name. The right and wrong colors `#83C167` and `#FC6255` are refused with a
+  console error (green and red mean only right and wrong), as is anything that is not a color; the entry is ignored.
+- Once a lesson has a tint, caption text is HTML-escaped (it always shows as text). A lesson without `tint` renders its
+  captions byte for byte as before.
+
+```js
+const K = { teal: '#5cd0b3', gold: '#f0ac5f', pink: '#ee8fc6' };
+// ... beats ...
+beat('copy', guide, async (ctx) => {
+  ctx.tint([['\\measuredangle CBP', K.teal]]);   // the copy of angle C is teal from here on, like its arc
+  ctx.say();
+});
+root.LESSON = { title: 'The Exterior Angle Theorem', beats,
+  tint: [['\\angle C', K.teal], ['\\measuredangle C', K.teal], ['\\angle CBD', K.pink], ['\\measuredangle CBD', K.pink]] };
+```
+
+### Moving equations: TransformMatchingTex (src/engine.js)
+```
+E.TransformMatchingTex(from, to, { runTime | run_time (1.2), rateFunc (smooth), extra: [label, ...], key: [[fromFrag, toFrag], ...] }) -> Anim
+```
+- `from` and `to` are two KaTeX `Label`s (or two `Text`s), in world or HUD space. Glyphs are matched by their text, one per
+  character of KaTeX output (one per word of a `Text`), in order: a longest common subsequence, ties broken by the shortest
+  trip, then once more among what is left, so a term that changes sides moves across (it hops over the glyphs it crosses).
+- Matched glyphs move from their place in `from` to their place in `to` (quintic easing; a glyph that changes size or
+  font, an exponent coming down, lands exactly as `to` draws it). Glyphs only in `from` fade out and shrink a little in
+  place; glyphs only in `to` fade in. Bars and lines (an `\overline`, a fraction bar) cross-fade with their labels.
+- `extra`: labels that can donate glyphs. A glyph of `to` with no partner in `from` that matches a glyph of an extra label
+  flies in from there (a copy; the extra label stays as it is). This is how "∠C comes from the line above" is shown.
+- `key`: pairings by hand, applied first. `[fromFrag, toFrag]` pairs the two fragments glyph by glyph (B can turn into D);
+  `[fromFrag, null]` makes a fragment of `from` fade out; `[null, toFrag]` leaves a fragment of `to` unpaired so it fades
+  in or comes from an `extra`. Fragments are TeX (KaTeX text for `Text` labels); the first free whole-token occurrence is
+  used (in `∡CBD > ∡C`, `'\\measuredangle C'` is the second one).
+- At the end `from` is off the stage (its opacity restored, like FadeOut) and `to` is on it at its own opacity. The glyphs
+  are read from the labels every frame, so a camera move during the morph is followed. When the scene is instant (replay,
+  Back, Next pressed mid-animation) it jumps to the end state and leaves nothing behind. Don't change either label's
+  content while it runs.
+- `Transform(fromLabel, toLabel, opts)` with two labels is the same as `TransformMatchingTex`. (`Transform(mob, { props })`
+  still tweens properties; before, two labels gave nothing useful.)
+
+```js
+// substitution: m∠CBD > m∠CBP and m∠CBP = m∠C give m∠CBD > m∠C
+const sub = new Label(`${mA('CBP')} = ${tl(mA('C'))}`, { space: 'hud', at: [cx, y0], size });
+const ineq = new Label(`${mA('CBD')} > ${mA('CBP')}`, { space: 'hud', at: [cx, y1], size });
+const done = new Label(`${mA('CBD')} > ${tl(mA('C'))}`, { space: 'hud', at: [cx, y1], size });
+await ctx.play(TransformMatchingTex(ineq, done, { extra: [sub], key: [['\\measuredangle CBP', null]], run_time: 1.4 }));
+// ∡CBD > stays put, ∡CBP fades out where it was, and the teal ∡C flies down from the line above into its slot
+```
+
+### Usage rules
+- Every symbol or name in a caption that is drawn on screen in a color gets that same color through `tint`: one color per
+  quantity for the whole lesson, the same color in the figure, the proof table and the words, never green or red.
+- Use `TransformMatchingTex` whenever a step rewrites an equation or inequality (substitution, adding to both sides,
+  combining terms) instead of only stating the change in words: show the old line, morph it into the new one, and let the
+  caption say why the step is allowed.
+- Tint only the quantities the beat's figure is about, at most 3 tinted symbols in any one caption. White points and
+  labels stay white in the words too. Never tint every letter: a rainbow caption is a defect.
+- One `TransformMatchingTex` per beat, and only when at most about 3 symbols change while the rest of the line stays still;
+  give it about 1 to 1.5 s (`run_time: 1.2` is the default). Never morph a whole line into an unrelated one: use a plain
+  FadeOut / FadeIn there.
