@@ -24,8 +24,8 @@ export default {
     // 8 by 5 -> 5 by 3 -> 10 by 6 -> 6 by 7
     'drag-rect': { right: drags('drag-rect', /sizes tried: (\d) of 3/, [[[2, 1.5], [-1, -0.5], '1'], [[-1, -0.5], [4, 2.5], '2'], [[4, 2.5], [0, 3.5], '3']], 'three sizes') },
     'square-guess': pick('s-sq', 'four-s'),
-    // 6 by 4 -> 5 by 5 (25) -> 8 by 2
-    'perimeter-drag': { right: drags('perimeter-drag', /largest so far: (\d+(?:\.\d+)?)/, [[[1, 1], [0, 2], '25'], [[0, 2], [3, -1], '25']], 'the square') },
+    // 6 by 4 -> 5 by 5 (25): the first release on the square opens Continue
+    'perimeter-drag': { right: drags('perimeter-drag', /largest so far: (\d+(?:\.\d+)?)/, [[[1, 1], [0, 2], '25']], 'the square') },
     'ring-guess': pick('n20', 'n100'),
     'your-turn': pick('n3780', 'n1260'),
   },

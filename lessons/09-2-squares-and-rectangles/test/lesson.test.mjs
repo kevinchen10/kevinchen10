@@ -185,7 +185,17 @@ test('the perimeter-20 rectangle: ρ = 2b + 2h becomes 20 = 2b + 2 · 4, then 12
   await ctx.close();
 });
 
-test('the perimeter explore: ρ stays 20; Continue opens once the 5-by-5 square (25) is found', async () => {
+test('the perimeter explore: ρ stays 20; Continue opens once the 5-by-5 square (25) is found, even on the first drag', async () => {
+  {
+    const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+    await goTo(page, await idx(page, 'perimeter-drag')); await settle(page);
+    assert.equal(await nextLocked(page), true);
+    await dragWorld(page, [1, 1], [0, 2]);
+    assert.equal(await nextLocked(page), false, 'the first release on the square opens Continue');
+    assert.match(await text(page, '#caption'), /Found it/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'perimeter-drag')); await settle(page);
   assert.equal(await nextLocked(page), true);
@@ -209,6 +219,7 @@ test('the ring: 100 is explained as treating the area as a perimeter; s² = 400 
   assert.match(await text(page, '#caption'), /as a perimeter/);
   const t = await labels(page);
   assert.ok(t.includes('s=20'), t.join('|'));
+  assert.ok(t.includes('20ft') && !t.includes('s=?'), `the side reads 20 ft: ${t.join('|')}`);
   await ctx.close();
 });
 
@@ -240,8 +251,8 @@ test('your turn: the tempting 1,260 gets its own explanation and a cross; the ne
   const b = await guessWith(LAPTOP, 'your-turn', 'n3780');
   assert.match(await text(b.page, '#caption'), /84 · 45 = 3,780/);
   const g = await b.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
-  assert.match(g['your-turn-why'], /tempting slip/);
-  assert.match(g['your-turn-why'], /3 · 3 = 9 square feet, not 3/);
+  assert.match(g['your-turn-why'], /tempting mistake/);
+  assert.match(g['your-turn-why'], /3 \\cdot 3 = 9\}\$ square feet, not 3/);
   await goTo(b.page, await idx(b.page, 'feet-check')); await settle(b.page); await b.page.waitForTimeout(300);
   const l = await labels(b.page);
   assert.ok(l.includes('α=84⋅45') && l.includes('420⋅9=3,780') && l.includes('α=3,780sqft'), l.join('|'));

@@ -150,7 +150,7 @@
 
   // ================================================================== counting unit squares
   beat('three-squared', {
-    learn: 'Start small. A *unit square* is 1 unit on each side, as a square yard is 1 yard. A square 3 units on a side holds 3 · 3 = 9 of them.',
+    learn: 'Start small. A *unit square* is 1 unit on each side, as a square yard is 1 yard. A square 3 units on a side holds ${3 \\cdot 3 = 9}$ of them.',
     teach: 'Watch the nine unit squares fill and count.',
     ask: 'How many unit squares fill a square 3 units on a side?',
     answer: '3 rows of 3: 3 · 3 = 9.',
@@ -170,7 +170,7 @@
   });
 
   beat('squared', {
-    learn: 'A number times itself, like 3 · 3, is written $3^2$ and read "3 squared": it counts the unit squares in a square of side 3.',
+    learn: 'As in the lesson on equality, 3 · 3 is written $3^2$, "3 squared": it counts the unit squares in a square of side 3.',
     teach: 'Watch 3 · 3 become 3².',
     ask: 'Why is 3 · 3 called "3 squared"?',
     answer: 'It counts the unit squares in a square 3 units on a side. It is written 3².',
@@ -224,10 +224,10 @@
   });
 
   beat('rows', {
-    learn: 'Row by row: 8, 16, 24, 32, 40. Five rows of 8 make 5 · 8 = 40 unit squares, so we say its area is 40 *square units*.',
+    learn: 'Row by row: 8, 16, 24, 32, 40. The squares don\'t overlap, so part (b) of the Area Postulate adds them: area 40 *square units*.',
     teach: 'Watch the rows fill and count.',
-    ask: 'Why is the count 5 · 8?',
-    answer: 'Five rows, each of 8 squares: 5 · 8 = 40. The area is 40 square units.',
+    ask: 'Why is the count 5 · 8, and why is it the area?',
+    answer: 'Five rows, each of 8 squares: 5 · 8 = 40. The squares don\'t overlap, so part (b) of the Area Postulate adds their areas: 40 square units.',
   }, async (ctx) => {
     ctx.say();
     const eq = (S.eqs = eqsOf(ctx));
@@ -237,10 +237,10 @@
   });
 
   beat('base-altitude', {
-    learn: 'Call the bottom side the *base* $b$ and the side meeting it at a right angle the *altitude* $h$ (h for height). Here $b = 8$ and $h = 5$.',
+    learn: 'Two sides that meet, like the bottom and the left, can be the *base* $b$ and the *altitude* $h$ (h for height). Here ${b = 8}$ and ${h = 5}$.',
     teach: 'Watch b and h get their colors.',
     ask: 'What are the base and the altitude of a rectangle?',
-    answer: 'Two sides that meet at a right angle: the base b along the bottom and the altitude h up the side. Here b = 8 and h = 5.',
+    answer: 'Any two sides that meet at a corner (at a right angle): here the base b along the bottom and the altitude h up the left side, b = 8 and h = 5.',
   }, async (ctx) => {
     ctx.say();
     const s = S.sm;
@@ -256,7 +256,7 @@
   });
 
   beat('formula', {
-    learn: 'Each of the $h$ rows holds $b$ squares, so a rectangle\'s area is its base times its altitude: $\\alpha = b\\,h$. Here that is 8 · 5 = 40.',
+    learn: 'Each of the $h$ rows holds $b$ squares, so a rectangle\'s area is its base times its altitude: $\\alpha = b\\,h$. Here that is ${8 \\cdot 5 = 40}$.',
     teach: 'Watch 8 and 5 fly into the formula.',
     ask: 'What formula gives the area of a rectangle?',
     answer: 'α = b h, base times altitude: here α = 8 · 5 = 40 square units.',
@@ -329,7 +329,7 @@
   const HF = RX.HALF;
   const HALF_BOX = padBox(HF, { l: 1.4, b: 1.2, t: 1.4 });
   beat('half', {
-    learn: 'Sides needn\'t be whole numbers. This 7.5-by-7.5 square holds 49 whole squares, 14 half squares and one quarter square.',
+    learn: 'Sides don\'t have to be whole numbers. This 7.5‑by‑7.5 square holds 49 whole squares, 14 half squares and one quarter square.',
     teach: 'Watch whole, half and quarter squares fill.',
     ask: 'What pieces fill a 7.5-by-7.5 square?',
     answer: '49 whole unit squares (7 rows of 7), 14 half squares along two sides (7 + 7), and one quarter square in the corner.',
@@ -352,7 +352,7 @@
   });
 
   beat('half-sum', {
-    learn: 'Add the pieces: 49 + 7 + 0.25 = 56.25. And 7.5 · 7.5 = 56.25 too, so base times altitude still counts the squares.',
+    learn: '14 halves make 7 and a quarter is 0.25: ${49 + 7 + 0.25 = 56.25}$. And ${7.5 \\cdot 7.5 = 56.25}$ too, so base times altitude still counts.',
     teach: 'Watch the pieces add up.',
     ask: 'Do the pieces agree with 7.5 · 7.5?',
     answer: 'Yes: 49 + 14 · ½ + ¼ = 49 + 7 + 0.25 = 56.25, and 7.5 · 7.5 = 56.25.',
@@ -391,10 +391,10 @@
   });
 
   beat('strips', {
-    learn: '4 whole squares fit inside. The strips left over are about 0.45 wide, neither whole nor half squares, so no count gives the exact area.',
+    learn: 'Four whole squares fit, leaving strips about 0.45 wide. No size of small square fits $\\sqrt{6}$ exactly, so no count gives the exact area.',
     teach: 'Watch the strips that are left over.',
     ask: 'What is left after the whole squares fill the √6 square?',
-    answer: 'Strips about 0.45 of a unit wide. They are not whole, half or quarter squares, so counting cannot reach the exact area.',
+    answer: 'Strips about 0.45 of a unit wide. No size of small square fits a side of √6 exactly (no fraction times itself makes 6), so counting cannot reach the exact area.',
   }, async (ctx) => {
     ctx.say();
     const r = S.r6, st = RX.root6Strips();
@@ -406,10 +406,10 @@
     await ctx.play(AnimGroup(r.strips.map((s) => s.flash())));
   });
 
-  const POSTULATE = { name: 'Rectangle Area Postulate', text: 'Every rectangle\'s area equals the length of its base multiplied by the length of its altitude: $\\alpha = b\\,h$.' };
+  const POSTULATE = { name: 'Rectangle Area Postulate', text: `Every rectangle's area equals the length of its base multiplied by the length of its altitude: $${A} = ${B}\\,${H}$.` };
   const cardOf = (ctx, content, place) => CH9.card(ctx.scene, content, Object.assign({ place, size: ctx.narrow ? 15 : 17 }, ctx.narrow ? { width: ctx.size.w - ctx.insets.left - ctx.insets.right - 8 } : {}));
   beat('postulate', {
-    learn: 'So we accept the rule without proof, as a *postulate*: the *Rectangle Area Postulate*. It covers every rectangle, whole sides or not.',
+    learn: 'We accept the rule without proof as a second postulate, beside the Area Postulate: the *Rectangle Area Postulate*.',
     teach: 'Read the postulate on the card.',
     ask: 'What does the Rectangle Area Postulate say?',
     answer: 'Every rectangle\'s area equals the length of its base multiplied by the length of its altitude: α = b h.',
@@ -422,7 +422,7 @@
   });
 
   beat('root6', {
-    learn: 'So the $\\sqrt{6}$ square has area $\\sqrt{6} \\cdot \\sqrt{6} = 6$ exactly, since $\\sqrt{6}$ times itself is 6. No count of squares could show that.',
+    learn: 'Now the $\\sqrt{6}$ square has area $\\sqrt{6} \\cdot \\sqrt{6} = 6$ exactly, since $\\sqrt{6}$ times itself is 6. No count of squares could show that.',
     teach: 'Watch √6 · √6 become 6.',
     ask: 'What is the area of the square with side √6?',
     answer: '√6 · √6 = 6 square units, by the postulate: √6 is the number that times itself makes 6.',
@@ -443,8 +443,8 @@
   const SQ_OPTS = [{ id: 'four-s', text: '4s', tex: true }, { id: 's-sq', text: 's^2', tex: true }, { id: 'two-s', text: '2s', tex: true }];
   const SQ_SAY = {
     's-sq': '$s^2$ is right: base $s$ times altitude $s$ is $s \\cdot s$, written $s^2$ and read "s squared".',
-    'four-s': '$4s$ is the perimeter, the distance around. Area is base times altitude: $s \\cdot s = s^2$.',
-    'two-s': '$2s$ is $s + s$, the sum of two sides. Area multiplies them: $s \\cdot s = s^2$.',
+    'four-s': '$4\\,s$ is the perimeter, the distance around. Area is base times altitude: $s \\cdot s = s^2$.',
+    'two-s': '$2\\,s$ is $s + s$, the sum of two sides. Area multiplies them: $s \\cdot s = s^2$.',
   };
   beat('square-guess', {
     learn: 'In a square, base and altitude have the same length: its side $s$. A square is a rectangle, so what is its area?',
@@ -472,7 +472,7 @@
     await ctx.wait(1.5);
   });
 
-  const COROLLARY = { name: 'Square Corollary', text: 'Every square\'s area equals the length of its side multiplied by itself, the square of its side: $\\alpha = s^2$.' };
+  const COROLLARY = { name: 'Square Corollary', text: `Every square's area equals the length of its side multiplied by itself, the square of its side: $${A} = ${SS}^2$.` };
   beat('corollary', {
     learn: 'That\'s the *Square Corollary*, a result that follows at once from the postulate: a square\'s area is its side squared.',
     teach: 'Read the corollary on the card.',
@@ -490,11 +490,12 @@
   const FV = RX.FIVE;
   const FIVE_BOX = padBox(FV, { l: 1, b: 1, t: 1.3 });
   beat('five-squared', {
-    learn: 'For example, a square with sides 5 units long has area $5^2 = 25$ square units: 5 rows of 5 unit squares.',
+    learn: 'Try it on a 5‑by‑5 square: 5 rows of 5 unit squares, so its area is $5^2 = 25$ square units.',
     teach: 'Watch the 5-by-5 square fill.',
     ask: 'What is the area of a square with sides 5 units long?',
     answer: '5² = 25 square units.',
   }, async (ctx) => {
+    ctx.tint([['5', K.gold, 'tex'], ['25', K.teal, 'tex']]); // like the gold sides and the teal count; the table removes them
     ctx.say();
     const eq = S.eqs;
     await ctx.play(AnimGroup([S.card.hide(), eq.clear(), fadeOf([S.sq.line, S.sq.lb, S.sq.lh], 0.5)]));
@@ -513,11 +514,12 @@
 
   // ================================================================== perimeter and area side by side
   beat('table', {
-    learn: 'Perimeter adds up the four sides; area multiplies base and altitude. Keep the two formulas for each shape apart.',
+    learn: 'Perimeter adds the sides: $s$ four times, or $b$ twice and $h$ twice. Area multiplies base by altitude. Don\'t mix them up.',
     teach: 'Read the table of ρ and α.',
     ask: 'What are the perimeter and the area of a square and of a rectangle?',
     answer: 'Square with side s: ρ = 4s and α = s². Rectangle: ρ = 2b + 2h and α = b h.',
   }, async (ctx) => {
+    ctx.tint([['5', null], ['25', null]]);
     await wipe(ctx);
     ctx.say();
     const i = ctx.insets, ui = ctx.uiScale, n = ctx.narrow;
@@ -574,7 +576,7 @@
   });
 
   beat('perim-sub', {
-    learn: 'The table says $\\rho = 2b + 2h$. Put in what we know, 20 for $\\rho$ and 4 for $h$: that gives $20 = 2b + 8$.',
+    learn: 'The table says $\\rho = 2\\,b + 2\\,h$. Put in what we know, 20 for $\\rho$ and 4 for $h$: that gives $20 = 2\\,b + 8$.',
     teach: 'Watch 20 and 4 fly into ρ = 2b + 2h.',
     ask: 'What equation do ρ = 20 and h = 4 give?',
     answer: '20 = 2b + 2 · 4, that is, 20 = 2b + 8.',
@@ -589,7 +591,7 @@
   });
 
   beat('perim-solve', {
-    learn: 'Take 8 from both sides: $12 = 2b$. Half of 12 is 6, so the base is $b = 6$.',
+    learn: 'Take 8 from both sides: $12 = 2\\,b$. Half of 12 is 6, so the base is $b = 6$.',
     teach: 'Watch the equation give the base.',
     ask: 'What is the base?',
     answer: 'Subtracting 8 from both sides gives 12 = 2b; dividing by 2 gives b = 6.',
@@ -618,7 +620,7 @@
 
   // ================================================================== keep ρ = 20, change the shape (live)
   beat('perimeter-drag', {
-    learn: 'Keep the perimeter at 20 but change the shape: the white dot slides along the dashed line. Which shape gives the most area?',
+    learn: 'Keep the perimeter at 20: along the dashed line $b + h$ is always 10. Drag the white dot along it. Which shape gives the most area?',
     teach: 'Drag the white dot along the dashed line.',
     ask: 'With the perimeter fixed at 20, which rectangle has the most area?',
     answer: 'The 5-by-5 square, with area 25. The ρ bar never moves while the α bar does.',
@@ -656,7 +658,8 @@
         rel++; best = Math.max(best, z.b * z.h);
         ctx.store.P = v.slice(); ctx.store.best = best; ctx.store.rel = rel;
         S.counter.setContent(`largest so far: ${CH9.num(best, { dp: 2 })}`);
-        if (best >= 25 - 1e-9 && rel >= 2) { try { tell(ctx, 'Found it: $b = h = 5$, a square, gives 25, the most. And all the while $\\rho$ stayed 20.', 'The most area: the 5-by-5 square.'); } catch (e) { /* the beat has moved on */ } }
+        // the starting 6 by 4 (24) is already a comparison, so the first release on the 5-by-5 square opens Continue
+        if (z.b * z.h >= 25 - 1e-9) { try { tell(ctx, 'Found it: $b = h = 5$, a square, gives 25, the most. And all the while $\\rho$ stayed 20.', 'The most area: the 5‑by‑5 square.'); } catch (e) { /* the beat has moved on */ } }
         ctx.poke();
       },
     }));
@@ -667,7 +670,7 @@
       h.lock();
       return;
     }
-    await ctx.explore({ done: () => best >= 25 - 1e-9 && rel >= 2, progress: () => rel });
+    await ctx.explore({ done: () => best >= 25 - 1e-9, progress: () => rel });
     h.lock();
     await moveOn(ctx);
   });
@@ -706,7 +709,7 @@
     n200: '200 is 400 ÷ 2. The area is $s \\cdot s$, so we need a number that times itself makes 400: 20 feet.',
   };
   beat('ring-guess', {
-    learn: 'A boxing ring is a square with an area of 400 square feet. How long is each of its sides?',
+    learn: 'A boxing ring is a square of 400 square feet (sq ft: squares 1 foot on a side). How long is each side?',
     teach: 'Tap 20, 100 or 200 in the boxes below.',
     ask: 'How long is each side of a square of 400 square feet?',
     answer: '20 feet: s² = 400 and 20 · 20 = 400.',
@@ -732,6 +735,9 @@
     await ctx.play(w.reveal('n20'));
     await ctx.play(eq.add(`${SS}^2 = 400`, { id: 'ring' }).anim);
     await ctx.play(eq.replace('ring', `${SS} = 20`, { runTime: 1.2 }));
+    // the side's "?" gives way to its length, gold like s
+    r.s20 = lab(ctx, '20\\,\\text{ft}', mid(P[0], P[1]), 'below', { color: K.gold });
+    await ctx.play(AnimGroup([FadeOut(r.side, { runTime: 0.4 }), Write(r.s20, { runTime: 0.6 })]));
     await ctx.wait(1.5);
   });
 
@@ -793,14 +799,16 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Times 3 is the tempting slip. A square yard is 3 feet by 3 feet, so it holds 3 · 3 = 9 square feet, not 3.',
+    learn: 'Multiplying by 3 is the tempting mistake. A square yard is 3 feet by 3 feet, so it holds ${3 \\cdot 3 = 9}$ square feet, not 3.',
     teach: 'Watch one square yard split up.',
     ask: 'How many square feet are in one square yard, and why?',
     answer: '9: a square yard is 3 feet by 3 feet, and 3 · 3 = 9.',
   }, async (ctx) => {
     ctx.say();
     const Y = RX.YARD;
-    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.clear(), fadeOf([S.court.lab28, S.court.lab15], 0.4), cam(ctx, RX.YARD_BOX, null, 1.6)]));
+    // close in on the corner yard; the court's outline dims to gray and its inner lines fade, so only the yard stands out
+    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.clear(), fadeOf([S.court.lab28, S.court.lab15, S.court.inner], 0.4),
+      E.Transform(S.court.outline, { stroke: K.muted }, { runTime: 0.8 }), cam(ctx, RX.YARD_BOX, null, 1.6)]));
     const y = (S.ysplit = {});
     y.cell = outline(Y, { width: 2.5, z: 16 });
     y.grid = gridOf(ctx, Y[0], 1 / 3, 3, 3, { order: 'cell', z: 14, counter: worldCounter(ctx) });
@@ -812,7 +820,7 @@
   });
 
   beat('feet-check', {
-    learn: 'So the court covers $420 \\cdot 9 = 3{,}780$ square feet. Measured in feet it is 84 by 45, and $84 \\cdot 45 = 3{,}780$ too.',
+    learn: 'So the court covers ${420 \\cdot 9 = 3{,}780}$ square feet. In feet it is $84$ by $45$ (28 · 3 by 15 · 3), and ${84 \\cdot 45 = 3{,}780}$ too.',
     teach: 'Watch 84 and 45 fly into the formula.',
     ask: 'How can we check 3,780 square feet a second way?',
     answer: 'In feet the court is 84 by 45 (28 · 3 and 15 · 3), and 84 · 45 = 3,780.',
@@ -821,7 +829,8 @@
     ctx.say();
     const c = S.court, C = RX.COURT;
     const eq = (S.eqs = eqsOf(ctx, { reserve: ctx.narrow ? 3 : undefined }));
-    await ctx.play(AnimGroup([fadeOf([...S.ysplit.ft, S.ysplit.grid.counter].filter((m) => m && m.scene), 0.4), cam(ctx, courtBox(ctx), eq.inset(), 1.4)]));
+    await ctx.play(AnimGroup([fadeOf([...S.ysplit.ft, S.ysplit.grid.counter].filter((m) => m && m.scene), 0.4), cam(ctx, courtBox(ctx), eq.inset(), 1.4),
+      E.Transform(c.outline, { stroke: K.text }, { runTime: 0.8 }), FadeIn(c.inner, { runTime: 0.8 })]));
     await ctx.play(eq.add(`420 \\cdot 9 = ${teal('3{,}780')}`, { id: 'k1' }).anim);
     await ctx.play(eq.add(`${A} = ${gold('28')} \\cdot ${pink('15')}`, { id: 'k2' }).anim);
     c.lab84 = lab(ctx, '84\\,\\text{ft}', [0, C.y0], 'below', { color: K.gold });
@@ -835,7 +844,7 @@
   const KEEP = [
     'Rectangle Area Postulate: a rectangle\'s area is its base times its altitude, α = b h.',
     'Square Corollary: a square\'s area is the square of its side, α = s².',
-    'Area multiplies lengths, so its units are squared too: 1 square yard = 3 · 3 = 9 square feet.',
+    'Area multiplies lengths, so its units are squared too: 1 square yard = 3 · 3 = 9 square feet.',
   ];
   beat('takeaway', {
     learn: 'Keep these: a rectangle\'s area is $b\\,h$ and a square\'s is $s^2$. Area multiplies lengths, so its units are squared too.',
