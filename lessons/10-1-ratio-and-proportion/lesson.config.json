@@ -1,0 +1,2 @@
+{ "title": "Ratio and Proportion", "scripts": ["src/ratio.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/ratio.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
