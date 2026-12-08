@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 40;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -174,6 +174,9 @@ test('the proof: a/b = c/d becomes a/b · b d = c/d · b d, then a d = b c', asy
   assert.ok(t.includes('ad=bc'), t.join('|'));
   const body = await page.evaluate(() => document.body.innerText);
   assert.match(body, /extremes/); assert.match(body, /means/);
+  await goTo(page, await idx(page, 'solve-me')); await settle(page); await page.waitForTimeout(300);
+  t = (await labels(page)).map((s) => s.replace(/​/g, ''));
+  assert.ok(t.includes('200⋅x=10⋅560'), t.join('|'));
   await goTo(page, await idx(page, 'solve-divide')); await settle(page); await page.waitForTimeout(300);
   t = (await labels(page)).map((s) => s.replace(/​/g, ''));
   assert.ok(t.includes('x=28'), t.join('|'));
@@ -230,7 +233,7 @@ test('your turn: the tempting yes gets its own explanation and a red cross; 2,48
   assert.ok(l.some((s) => s.includes('≠') || s.includes('≠')), l.join('|'));
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'no');
-  assert.match(await text(b.page, '#caption'), /differ by 1/);
+  assert.match(await text(b.page, '#caption'), /Equal ratios would give equal products/);
   const g = await b.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
   assert.match(g['your-turn-why'], /Why did yes tempt us/);
   assert.match(g['your-turn-why'], /3\.1428… against 3\.1415…/);
@@ -259,7 +262,7 @@ test('first-timer order: shown before asked, named after the picture, no confess
   before('ratio', 'ratio-def'); before('same-ratio', 'proportion'); before('proportional', 'similar-word'); before('terms', 'means');
   before('means', 'which-means'); before('products-guess', 'need-fractions'); before('need-fractions', 'clear-idea'); before('clear-idea', 'multiply');
   before('cancel', 'me-property'); before('same-means', 'geo-def'); before('pi', 'your-turn'); before('your-turn', 'your-turn-why');
-  before('your-turn-why', 'resolve');
+  before('your-turn-why', 'resolve'); before('solve-car', 'solve-me'); before('solve-me', 'solve-divide'); before('diameter', 'pi');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

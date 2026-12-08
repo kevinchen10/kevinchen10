@@ -4,8 +4,26 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 const narrow = (h) => h.page.evaluate(() => window.scene.size.w < 700);
 const swap = (n, p) => (n ? [p[1], p[0]] : p);
 
+// The world box of the picture on stage in each beat (null where the stage holds only equations and cards, or where the
+// camera is zoomed onto the model: there the car is larger than the screen). The top view of the car lies flat on a
+// laptop, [0, 0]-[5.6, 2], and stands upright on a phone, [0, 0]-[2, 5.6]; this function does not know the viewport, so
+// it checks the part both share, the car's rear end [0, 0]-[2, 2] (on a phone the end nearest the captions). The resolve
+// beat's inset of true sizes sits beside the photo on a laptop and below it on a phone, so only the photo is checked there.
+const PHOTO = [[-6, -4.7], [6, 4.1]];
+const TRUE = [[-0.5, -0.6], [7, 2.2]];
+const PLAN = [[0, 0], [2, 2]];
+const BARS = [[-0.6, -2], [10, 3.9]];
+const ROLL = [[-4, -0.9], [1.2, 1.6]];
+const DAM = [[-12.5, -1], [7.5, 11.5]];
+const WORLD = {
+  photo: PHOTO, band: PHOTO, puzzle: PHOTO, 'true-size': TRUE,
+  measures: PLAN, ratio: PLAN, 'ratio-def': PLAN, units: PLAN, 'same-ratio': PLAN, proportion: PLAN, proportional: PLAN,
+  'similar-word': PLAN, 'try-more': BARS, 'solve-car': PLAN, 'solve-me': PLAN, 'solve-divide': PLAN,
+  diameter: ROLL, pi: ROLL, 'scale-up': PLAN, resolve: PHOTO, teaser: DAM,
+};
+
 export default {
-  figure: null, // the camera insets already keep each picture clear of the captions; the screenshots are checked by eye
+  figure: (id) => WORLD[id] || null,
   act: {
     puzzle: pick('model', 'same'),
     'model-guess': pick('l28', 'l370'),

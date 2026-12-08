@@ -33,8 +33,8 @@
     curbs: [-4.4, 3.6],                       // the near and far edges of the street
     stripes: [-1.8, 0.3, 1.6],                // thin lines across the band
     arrows: [-3.75, 2.15],                    // where the band's width is marked, just in front of each car
-    nearCar: { x: -1.6, y: -3.3, w: 3.2 },    // the light car (the model), its bottom-left corner
-    farCar: { x: -1.6, y: 2.5, w: 3.2 },      // the dark car (the real one)
+    nearCar: { x: -1.6, y: -3.3, w: 3.2 },    // the white car (the model), its bottom-left corner
+    farCar: { x: -1.6, y: 2.5, w: 3.2 },      // the gray car (the real one)
   };
   // the band's width at height y (it narrows toward the far curb)
   R.bandWidth = (y) => {
@@ -91,9 +91,10 @@
     width: { seg: [[5.6, 0], [5.6, 2]], n: [1, 0] },
     mlength: { seg: [[0, 0], [5.6, 0]], n: [0, -1] },   // the model's length and width are marked on the other two sides
     mwidth: { seg: [[0, 0], [0, 2]], n: [-1, 0] },
-    wheelbase: { seg: [[WHEEL_X[0], 0.2], [WHEEL_X[1], 0.2]] }, // low, so the car's line passes under the model and its labels
-    windshield: { seg: [[4.4, 0.2], [4.4, 1.8]] },
-    hood: { seg: [[4.4, 1.0], [5.6, 1.0]] },
+    // lab: where the gold length is written, a fraction t along the segment, on the side n
+    wheelbase: { seg: [[WHEEL_X[0], 0.2], [WHEEL_X[1], 0.2]], lab: { t: 0, n: [-1, 0] } }, // low, so the car's line passes under the model and its labels; its length is written behind its start
+    windshield: { seg: [[4.4, 0.2], [4.4, 1.8]], lab: { t: 0.25, n: [1, 0] } },
+    hood: { seg: [[4.4, 1.0], [5.6, 1.0]], lab: { t: 0.5, n: [0, 1] } },
   };
   const S = (s) => (p) => R.homo(p, s);
   R.carTop = (s = 1) => ({

@@ -112,7 +112,27 @@
       dx: n[0] * (off + gap), dy: -n[1] * (off + gap),
     }));
     const d = { line, label, mobs: [line, label] };
-    d.show = (rt = 0.7) => AnimGroup([Create(line, { runTime: rt }), Write(label, { runTime: rt })]);
+    // o.tuck = { at: () => world point, dx, dy (px) }: d.tuck(true) moves the label there (right-aligned) and draws a gray
+    // leader from the dimension line to it; d.tuck(false) puts it back. Used on phones, where the model is too small for
+    // its labels to sit beside it without running over the car's lines.
+    if (o.tuck) {
+      const home = { at: label.at, dx: label.dx, dy: label.dy, align: label.align, valign: label.valign };
+      const tk = o.tuck;
+      d.tucked = false;
+      d.leader = Poly([[0, 0], [0, 0]], { stroke: K.muted, width: 1, z: (o.z || 18) - 1 });
+      d.leader.addUpdater(() => {
+        const { A1, B1 } = ends(), mid = [(A1[0] + B1[0]) / 2, (A1[1] + B1[1]) / 2];
+        if (!d.tucked) { d.leader.pts = [mid, mid]; return; }
+        const s = ctx.scene.cam.s, q = tk.at();
+        d.leader.pts = [mid, [q[0] + (tk.dx + 3 * u) / s, q[1] - tk.dy / s]];
+      });
+      d.mobs.push(d.leader);
+      d.tuck = (on) => {
+        d.tucked = !!on;
+        Object.assign(label, on ? { at: tk.at, dx: tk.dx, dy: tk.dy, align: 'right', valign: 'middle' } : home);
+      };
+    }
+    d.show = (rt = 0.7) => AnimGroup([Create(line, { runTime: rt }), Write(label, { runTime: rt }), ...(d.leader ? [Create(d.leader, { runTime: rt })] : [])]);
     d.lineOnly = (rt = 0.7) => Create(line, { runTime: rt });
     return d;
   };
@@ -139,13 +159,18 @@
     const F0 = R.FEATURES;
     const seg = (id, s) => () => R.feature(id, typeof s === 'function' ? s() : s).map(M);
     const nn = (v) => M(v);
+    // where a tucked label goes: left of the car's outline, level with the model's middle, dy px lower (phone only)
+    const tuckAt = (dy) => (ctx.narrow ? { at: () => [0, M(R.CENTER)[1]], dx: -8 * ui(ctx), dy: dy * ui(ctx) } : null);
     // the car's two gold lengths (above and right on a laptop), the model's two pink ones (below and left of it)
     P.dims = {
       length: F.dim(ctx, () => seg('length', 1)()[0], () => seg('length', 1)()[1], nn(F0.length.n), { color: K.gold, tex: '560\\text{ cm}', off: 16 }),
       width: F.dim(ctx, () => seg('width', 1)()[0], () => seg('width', 1)()[1], nn(F0.width.n), { color: K.gold, tex: '200\\text{ cm}', off: 16 }),
-      mlength: F.dim(ctx, () => seg('mlength', () => st.s)()[0], () => seg('mlength', () => st.s)()[1], nn(F0.mlength.n), { color: K.pink, tex: '28\\text{ cm}', off: 9, tick: 4 }),
-      mwidth: F.dim(ctx, () => seg('mwidth', () => st.s)()[0], () => seg('mwidth', () => st.s)()[1], nn(F0.mwidth.n), { color: K.pink, tex: '10\\text{ cm}', off: 9, tick: 4 }),
+      mlength: F.dim(ctx, () => seg('mlength', () => st.s)()[0], () => seg('mlength', () => st.s)()[1], nn(F0.mlength.n), { color: K.pink, tex: '28\\text{ cm}', off: 9, tick: 4, tuck: tuckAt(-12) }),
+      mwidth: F.dim(ctx, () => seg('mwidth', () => st.s)()[0], () => seg('mwidth', () => st.s)()[1], nn(F0.mwidth.n), { color: K.pink, tex: '10\\text{ cm}', off: 9, tick: 4, tuck: tuckAt(12) }),
     };
+    // on a phone, zoomed out: the model's two labels stand just outside the car's left side, one above the other, with
+    // gray leaders (P.tuck(true)); zoomed in on the model they sit beside it (P.tuck(false))
+    P.tuck = (on) => { if (ctx.narrow) for (const k of ['mlength', 'mwidth']) P.dims[k].tuck(on); };
     P.seg = seg;
     P.draw = (rt = 1.2) => LaggedStart([AnimGroup([Create(car.body, { runTime: rt }), ...car.wheels.map((m) => FadeIn(m, { runTime: rt * 0.6 }))]),
       LaggedStart(car.inner.map((m) => Create(m, { runTime: rt * 0.6 })), { lagRatio: 0.2 })], { lagRatio: 0.5 });
@@ -165,9 +190,18 @@
     // px of label room on each side, so the gold and pink labels always fit
     P.room = () => {
       const u = ui(ctx);
-      return ctx.narrow ? { top: 40 * u, right: 82 * u, bottom: 12 * u, left: 12 * u } : { top: 42 * u, right: 92 * u, bottom: 14 * u, left: 14 * u };
+      return ctx.narrow ? { top: 40 * u, right: 82 * u, bottom: 12 * u, left: 66 * u } : { top: 42 * u, right: 92 * u, bottom: 14 * u, left: 14 * u }; // left: room for the model's tucked labels
     };
     return P;
+  };
+
+  // a gold length written beside one of the car's features (R.FEATURES[id].lab: where along it, and on which side)
+  F.featLabel = (ctx, P, id, tex) => {
+    const u = ui(ctx), f = R.FEATURES[id], n = P.M(f.lab.n), gap = 7 * u;
+    const at = () => { const [a, b] = P.seg(id, 1)(); return [a[0] + (b[0] - a[0]) * f.lab.t, a[1] + (b[1] - a[1]) * f.lab.t]; };
+    const o = { at, size: ctx.narrow ? 13 : 15, color: K.gold, z: 22, dx: n[0] * gap, dy: -n[1] * gap };
+    if (n[1] > 0.5) o.valign = 'bottom'; else if (n[1] < -0.5) o.valign = 'top'; else if (n[0] > 0.5) o.align = 'left'; else o.align = 'right';
+    return new HaloLabel(tex, o);
   };
 
   // one copy of the model's width (pink, with end ticks), flying from the model to its place beside the car
