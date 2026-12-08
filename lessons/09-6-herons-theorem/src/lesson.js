@@ -136,7 +136,7 @@
     m.dots = [MP.F, MP.B, MP.P].map((p) => new Dot(p, { r: 5, z: 16 }));
     const sz = ctx.narrow ? 14 : 16;
     m.names = [
-      Text('Florida', { at: MP.F, align: 'right', dx: -10, dy: 12, size: sz, color: K.muted, z: 18 }),
+      Text('Florida', { at: MP.F, align: 'right', dx: -14, dy: 16, size: sz, color: K.muted, z: 18 }),
       Text('Bermuda', { at: MP.B, align: 'right', dx: -10, dy: -4, size: sz, color: K.muted, z: 18 }),
       Text('Puerto Rico', { at: MP.P, valign: 'top', dy: 14, size: sz, color: K.muted, z: 18 }),
     ];
@@ -145,7 +145,8 @@
     const ls = ctx.narrow ? 14 : 17, ext = [ls * 4, ls * 1.1];
     m.lab = {
       a: sideLab(ctx, '1{,}000\\text{ mi}', MP.P, MP.B, MP.F, { out: true, gap: 6, ext, size: ls, t: 0.42 }),
-      b: sideLab(ctx, '1{,}000\\text{ mi}', MP.F, MP.P, MP.B, { out: true, gap: 6, ext, size: ls }),
+      // inside the triangle: outside, it would sit on the islands
+      b: sideLab(ctx, '1{,}000\\text{ mi}', MP.F, MP.P, MP.B, { gap: 6, ext, size: ls, t: 0.55 }),
       c: sideLab(ctx, '1{,}100\\text{ mi}', MP.F, MP.B, MP.P, { out: true, gap: 6, ext, size: ls, t: 0.45 }),
     };
     return m;
@@ -200,7 +201,8 @@
     for (const k of ['c', 'b', 'a']) await ctx.play(AnimGroup([Create(m.side[k], { runTime: 0.6 }), Write(m.lab[k], { runTime: 0.5 })]));
   });
 
-  const SIZE_OPTS = [{ id: 'n3100', text: '3,100 sq mi' }, { id: 'n460k', text: 'About 460,000 sq mi' }, { id: 'n1100k', text: '1,100,000 sq mi' }];
+  // worded alike, so no option stands out; a no-break space keeps "sq mi" together
+  const SIZE_OPTS = [{ id: 'n3100', text: 'About 3,100 sq\u00a0mi' }, { id: 'n460k', text: 'About 460,000 sq\u00a0mi' }, { id: 'n1100k', text: 'About 1,100,000 sq\u00a0mi' }];
   beat('size-guess', {
     learn: 'How many square miles does the Bermuda Triangle cover? Make a guess now; we\'ll check it at the end.',
     teach: 'Tap one of the three areas below.',
@@ -238,7 +240,7 @@
     yes: 'They can\'t: the same three sides make them congruent, by S.S.S., and the Area Postulate gives congruent triangles equal areas.',
   };
   beat('sss-guess', {
-    learn: 'Every area formula so far needs an altitude, and here we know only sides. Can two triangles with the same three sides have different areas?',
+    learn: 'Our triangle area formulas need an altitude, and here we know only sides. Can two triangles with the same three sides have different areas?',
     teach: 'Tap Yes or No below.',
     ask: 'Can two triangles with the same three sides have different areas?',
     answer: 'No. Three pairs of equal sides make the triangles congruent (S.S.S.), and congruent triangles have equal areas (the Area Postulate). So the three sides settle the area.',
@@ -290,14 +292,16 @@
     const end = (k, i) => () => e.seg[k][i];
     e.side = { a: seg(end('a', 0), end('a', 1), K.gold, { width: 4 }), b: seg(end('b', 0), end('b', 1), K.lav, { width: 4 }), c: seg(end('c', 0), end('c', 1), K.violet, { width: 4 }) };
     const sz = labSize(ctx) + 1;
-    e.num = { a: sideLab(ctx, '17', EX.L, EX.R, EX.T, { out: true, gap: 7, ext: numExt(sz, '17'), size: sz }), b: sideLab(ctx, '10', EX.R, EX.T, EX.L, { out: true, gap: 7, ext: numExt(sz, '10'), size: sz }), c: sideLab(ctx, '9', EX.T, EX.L, EX.R, { out: true, gap: 7, ext: numExt(sz, '9'), size: sz }) };
+    // each side's letter beside its length, so a, b, c are 17, 10, 9 from here on
+    const nl = (k, n) => `${col(CL[k], k)} = ${n}`;
+    e.num = { a: sideLab(ctx, nl('a', 17), EX.L, EX.R, EX.T, { out: true, gap: 7, ext: numExt(sz, 'a = 17'), size: sz }), b: sideLab(ctx, nl('b', 10), EX.R, EX.T, EX.L, { out: true, gap: 7, ext: numExt(sz, 'b = 10'), size: sz }), c: sideLab(ctx, nl('c', 9), EX.T, EX.L, EX.R, { out: true, gap: 7, ext: numExt(sz, 'c = 9'), size: sz }) };
     e.ghost = Poly([EX.L, EX.R, EX.T], { closed: true, stroke: K.muted, width: 1.5, dash: '6 5', z: 8, join: 'round' });
     return e;
   }
   const barOf = (p, q, color, o = {}) => seg(p, q, color, Object.assign({ width: 8, cap: 'butt', z: 14 }, o));
 
   beat('perimeter', {
-    learn: 'Take a triangle with sides 17, 10 and 9. Heron\'s formula starts from the perimeter: straighten the sides into one line, $17 + 10 + 9 = 36$.',
+    learn: 'Take a triangle with sides $a = 17$, $b = 10$ and $c = 9$. Laid end to end they make its perimeter, ${17 + 10 + 9 = 36}$.',
     teach: 'Watch the sides form one line.',
     ask: 'What is the perimeter of a triangle with sides 17, 10 and 9?',
     answer: '36: the three sides laid end to end, 17 + 10 + 9.',
@@ -352,7 +356,7 @@
   });
 
   beat('s-minus', {
-    learn: 'How far does $s$ reach past each side? $18 - 17 = 1$, $18 - 10 = 8$ and $18 - 9 = 9$. Call these three numbers the *gaps*.',
+    learn: 'How far does $s$ reach past each side? ${18 - 17 = 1}$, ${18 - 10 = 8}$ and ${18 - 9 = 9}$. Call these three numbers the *gaps*.',
     teach: 'Watch each side laid against s.',
     ask: 'How far does s reach past each side of the 17, 10, 9 triangle?',
     answer: 's − a = 18 − 17 = 1, s − b = 18 − 10 = 8 and s − c = 18 − 9 = 9: the three gaps.',
@@ -381,10 +385,11 @@
     await ctx.play(cam(ctx, EX.rowBox(ctx.narrow), S.eqs.inset(), 0.8));
   });
 
-  const HERON_WORDS = 'if the sides of a triangle measure a, b and c, and s is its semiperimeter, its area is √(s(s − a)(s − b)(s − c))';
+  const HERON_ROOT = '√(s(s − a)(s − b)(s − c))';
+  const HERON_WORDS = `if the sides of a triangle measure a, b and c, and s is its semiperimeter, its area is ${HERON_ROOT}`;
   const HERON_CARD = { name: 'Heron\'s Theorem', text: 'If the sides of a triangle measure $a$, $b$ and $c$, and $s$ is its semiperimeter, its area is $\\sqrt{s(s-a)(s-b)(s-c)}$.' };
   beat('theorem', {
-    learn: '*Heron\'s Theorem*: a triangle\'s area is the square root of $s$ times its three gaps. The card says it in symbols.',
+    learn: '*Heron\'s Theorem*: multiply $s$ by its three gaps, then take the square root; that is the area. The card says it in symbols.',
     teach: 'Read the theorem on the card.',
     ask: 'What does Heron\'s Theorem say?',
     answer: `${HERON_WORDS[0].toUpperCase()}${HERON_WORDS.slice(1)}. In words: multiply s by its three gaps, then take the square root.`,
@@ -428,7 +433,7 @@
   // ================================================================== a check on a right triangle
   const RT = HT.RT;
   beat('check-right', {
-    learn: 'Check it on a triangle whose area we already know, the right triangle 9, 12, 15. Heron gives $\\sqrt{2{,}916} = 54$, and $\\tfrac12 \\cdot 9 \\cdot 12 = 54$.',
+    learn: 'Check it on the right triangle 9, 12, 15: $s = 18$, the gaps are 9, 6 and 3, and Heron gives ${\\sqrt{2{,}916} = 54}$, the same as $\\tfrac12 \\cdot 9 \\cdot 12$.',
     teach: 'Watch both formulas give 54.',
     ask: 'Does Heron\'s formula agree with the right triangle formula for the triangle 9, 12, 15?',
     answer: 'Yes: s = 18, the gaps are 9, 6 and 3, and √(18 · 9 · 6 · 3) = √2,916 = 54; the legs give ½ · 9 · 12 = 54 (the Right Triangle Area Theorem).',
@@ -477,7 +482,7 @@
   }
   const SPOTS = 3;
   beat('live', {
-    learn: 'Drag $C$ anywhere. Heron\'s value, from the sides alone, always matches $\\tfrac12 \\cdot c \\cdot h$, from a base and its altitude.',
+    learn: 'Does Heron\'s value always match $\\tfrac12 \\cdot c \\cdot h$? Drag the white dot at C to 3 spots above the base and compare the two numbers.',
     teach: 'Drag the white dot at C; try 3 spots.',
     ask: 'Does Heron\'s value match ½ · c · h for every triangle?',
     answer: 'Yes, at every spot: the two readout lines always agree, because both give the triangle\'s area.',
@@ -520,10 +525,10 @@
   });
 
   beat('flat', {
-    learn: 'Squash $C$ down onto the base: the last gap, $s - c$, shrinks to 0, and so does the area. It\'s like the flat 5, 5, 10 "triangle" from before.',
-    teach: 'Watch C flatten onto the base.',
-    ask: 'What happens to Heron\'s value when C is squashed onto the base?',
-    answer: 'The two slanted sides together become exactly as long as the base, so s − c = 0 and the product, and the area, are 0, as for the flat 5, 5, 10 "triangle" of the triangle-area lesson.',
+    learn: 'Now C slides onto the base. Then the two slanted sides add up to exactly $c$, so $s = c$ and the last gap, $s - c$, is 0.',
+    teach: 'Watch C slide down onto the base.',
+    ask: 'What happens to the gap s − c when C slides onto the base?',
+    answer: 'The two slanted sides together become exactly as long as the base c, so s = (a + b + c)/2 = c and s − c = 0.',
   }, async (ctx) => {
     ctx.say();
     const v = S.lv;
@@ -540,7 +545,18 @@
     await ctx.play(slide(v, 'C', LV.C0, 0.8));
     await ctx.play(AnimGroup([v.alt.hide(), FadeOut(v.lab.c, { runTime: 0.3 })]));
     await ctx.play(slide(v, 'C', HT.PROOF.D, 2));
-    await ctx.play(AnimGroup([ro.flash('sc'), ro.flash('heron')]));
+    await ctx.play(ro.flash('sc'));
+  });
+
+  beat('flat-zero', {
+    learn: 'A gap of 0 makes the whole product 0, so the area is 0 too, like the flat 5, 5, 10 "triangle" of the triangle-area lesson.',
+    teach: 'Watch both area values sit at 0.',
+    ask: 'Why is Heron\'s value 0 when C lies on the base?',
+    answer: 'One factor, s − c, is 0, so the product s(s − a)(s − b)(s − c) and its square root are 0: a flat "triangle" has no area, like the 5, 5, 10 "triangle" of the triangle-area lesson.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.ro.flash('heron'), S.ro.flash('half')]));
+    await ctx.wait(0.8);
   });
 
   // ================================================================== why it works: the proof's outline
@@ -584,7 +600,7 @@
   });
 
   beat('proof-pyth', {
-    learn: 'The Pythagorean Theorem, once in each right triangle: the left one gives the first line, the right one the second. Both share the same $h^2$.',
+    learn: 'The Pythagorean Theorem in each right triangle: the gold one gives ${h^2 + x^2 = a^2}$, the lavender one the $b^2$ line, with the same $h^2$.',
     teach: 'Watch one equation for each right triangle.',
     ask: 'What does the Pythagorean Theorem say in each of the two right triangles?',
     answer: 'In △CBD: h² + x² = a². In △CAD: h² + (c − x)² = b².',
@@ -599,20 +615,27 @@
   });
 
   beat('proof-x', {
-    learn: 'Subtract the second line from the first: $h^2$ drops out, leaving only $x$ and the sides. Solved for $x$, that gives the third line.',
+    learn: 'Subtract the $b^2$ line from the $a^2$ line: $h^2$ drops out. A few lines of algebra then solve for $x$.',
     teach: 'Watch h² drop out and x appear.',
     ask: 'How does the proof find x from the sides?',
-    answer: 'Subtracting the two equations cancels h²; what is left is solved for x: x = (a² − b² + c²)/2c, from the sides alone.',
+    answer: 'Subtracting the two equations cancels h², leaving x² − (c − x)² = a² − b²; a few lines of algebra solve that for x: x = (a² − b² + c²)/2c, from the sides alone.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs;
     await ctx.play(AnimGroup([Indicate(eq.line('p1'), { scale: 1.06, runTime: 0.8 }), Indicate(eq.line('p2'), { scale: 1.06, runTime: 0.8 })]));
-    await ctx.play(eq.add(cx('x = \\frac{a^2 - b^2 + c^2}{2c}'), { id: 'x' }).anim);
+    // the a² line minus the b² line, then the two h² terms flash with the altitude and drop out
+    await ctx.play(eq.add(cx('(h^2 + x^2) - (h^2 + (c - x)^2) = a^2 - b^2'), { id: 'd' }).anim);
+    const alt = S.lv.alt.seg && S.lv.alt.seg.line;
+    await ctx.play(AnimGroup([Indicate(eq.line('d'), { scale: 1.04, runTime: 0.8 }), alt ? ShowPassingFlash(alt, { color: K.pink, strokeWidth: 8, runTime: 0.8 }) : E.Wait(0.8)]));
+    await ctx.play(eq.replace('d', cx('x^2 - (c - x)^2 = a^2 - b^2'), { key: [['h^2', null], ['h^2', null]], runTime: 1.3 }));
+    await ctx.wait(0.4);
+    await ctx.play(eq.add(cx('x = \\dfrac{a^2 - b^2 + c^2}{2c}'), { id: 'x' }).anim);
+    await ctx.play(cam(ctx, LV.box, eq.inset(), 0.6));
     await ctx.play(ShowPassingFlash(Line(LV.B, HT.PROOF.D, { stroke: K.text, width: 4, z: 15 }), { color: K.text, strokeWidth: 8, runTime: 1 }));
   });
 
   beat('proof-sq', {
-    learn: 'Now take $x^2$ from both sides of the first line, by the subtraction property. That leaves $h^2 = a^2 - x^2$.',
+    learn: 'Take $x^2$ from both sides of ${h^2 + x^2 = a^2}$: ${h^2 = a^2 - x^2}$. Heron\'s formula is a product, so we want $h^2$ as a product too.',
     teach: 'Watch x² move across the equals sign.',
     ask: 'What is h² in terms of a and x?',
     answer: 'h² = a² − x², from h² + x² = a² by the subtraction property of equality.',
@@ -705,7 +728,7 @@
   });
 
   beat('proof-end', {
-    learn: 'Divide both sides by 16: $4c^2h^2 / 16$ is $(\\tfrac12 \\cdot c \\cdot h)^2$, the area squared. Take square roots, and that\'s Heron\'s Theorem.',
+    learn: 'Divide both sides by 16: $4 c^2 h^2 / 16$ is $\\tfrac14 c^2 h^2$, which is ${(\\tfrac12 \\cdot c \\cdot h)^2}$, the area squared. Take square roots: Heron\'s Theorem.',
     teach: 'Watch 16 divide away.',
     ask: 'How does the last line become Heron\'s Theorem?',
     answer: 'Dividing by 16 gives c²h²/4 = (½ · c · h)² = s(s − a)(s − b)(s − c). The area ½ · c · h is the square root of that (lengths and areas are positive).',
@@ -718,26 +741,32 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: between finding $x$ and the four factors, I skipped about a page of algebra. You saw its outline, and each step holds.',
+    learn: 'I have to confess: I skipped algebra twice, in solving for $x$ and between $x$ and the four factors. Each skipped step holds.',
     teach: 'Look over the outline of the proof.',
     ask: 'What did the proof on screen leave out?',
-    answer: 'The algebra between finding x and the four factors: putting x into (a − x)(a + x), clearing the fractions and factoring twice more. Every line is in the background section of this guide.',
+    answer: 'Two stretches of algebra: solving x² − (c − x)² = a² − b² for x, and the page between x and the four factors (putting x into (a − x)(a + x), clearing the fractions and factoring twice more). Every line is in the background section of this guide.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([fadeOf([S.eqs.mobs], 0.4)]));
     await wipe(ctx, 0.5);
-    const eq = (S.eqs = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 14 : 17, gap: ctx.narrow ? 6 : 8, maxNarrow: 9 }));
+    const eq = (S.eqs = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 14 : 17, gap: ctx.narrow ? 6 : 8, maxNarrow: 10 }));
     const lines = [
-      ['h^2 + x^2 = a^2', 1], ['h^2 + (c - x)^2 = b^2', 1], ['x = \\frac{a^2 - b^2 + c^2}{2c}', 1], ['h^2 = (a - x)(a + x)', 1],
+      ['h^2 + x^2 = a^2', 1], ['h^2 + (c - x)^2 = b^2', 1],
+      ['\\cdots\\ \\text{a few lines of algebra}\\ \\cdots', 0],
+      ['x = \\dfrac{a^2 - b^2 + c^2}{2c}', 1], ['h^2 = (a - x)(a + x)', 1],
       ['\\cdots\\ \\text{about a page of algebra}\\ \\cdots', 0],
-      ['4c^2h^2 = (b + c - a)(a + b - c)(a + c - b)(a + b + c)', 1], ['4c^2h^2 = 16 \\cdot s(s - a)(s - b)(s - c)', 1], [`\\alpha = \\tfrac12 \\cdot c \\cdot h = ${HERON}`, 1],
+      // on a phone the long product takes two lines, as in the proof itself
+      // (colored piece by piece: cx must not touch the environment's name)
+      ctx.narrow ? [`\\begin{aligned} ${cx('4c^2h^2')} &= ${cx('(b + c - a)(a + b - c)')} \\\\ &\\quad \\cdot ${cx('(a + c - b)(a + b + c)')} \\end{aligned}`, 2] : ['4c^2h^2 = (b + c - a)(a + b - c)(a + c - b)(a + b + c)', 1],
+      ['4c^2h^2 = 16 \\cdot s(s - a)(s - b)(s - c)', 1], [`\\alpha = \\tfrac12 \\cdot c \\cdot h = ${HERON}`, 1],
     ];
-    for (const [t, on] of lines) await ctx.play(eq.add(on ? cx(t) : t, { color: on ? K.text : K.muted }).anim);
+    // 1: a proof line, colored here; 2: a proof line colored already; 0: a gray marker for skipped algebra
+    for (const [t, on] of lines) await ctx.play(eq.add(on === 1 ? cx(t) : t, { color: on ? K.text : K.muted }).anim);
   });
 
   beat('triangle-ineq', {
     learn: 'Can a gap be negative? Twice the first gap is $b + c - a$, and the Triangle Inequality Theorem says $b + c$ is more than $a$. So it can\'t.',
-    teach: 'Watch b + c outlast a.',
+    teach: 'Watch b + c outlast a as C moves.',
     ask: 'Why is s − a never negative for a real triangle?',
     answer: '2(s − a) = b + c − a, and by the Triangle Inequality Theorem b + c > a, so s − a > 0. The same holds for the other two gaps, so the formula never takes the root of a negative number.',
   }, async (ctx) => {
@@ -755,6 +784,8 @@
     await ctx.play(AnimGroup([...Object.values(v.side).map((s) => Create(s, { runTime: 0.7 })), ...Object.values(v.lab).map((l) => Write(l, { runTime: 0.5 })), ...v.names.map((n) => FadeIn(n, { runTime: 0.5 }))]));
     await ctx.play(ro.show());
     await ctx.play(AnimGroup([ro.flash('bc'), ro.flash('a')]));
+    // C wanders, once close to the base: the bars change, and b + c stays the longer
+    for (const p of HT.LIVE.ineqPath) await ctx.play(slide(v, 'C', p, 1.3));
   });
 
   // ================================================================== your turn: an isosceles triangle with sides 4 and 10
@@ -840,21 +871,6 @@
   });
 
   // ================================================================== the equilateral triangle
-  beat('root-rule', {
-    learn: 'One more tool: the root of a product is the product of the roots. $\\sqrt{16 \\cdot 9}$ and $\\sqrt{16} \\cdot \\sqrt{9}$ are both 12.',
-    teach: 'Watch both lines come to 12.',
-    ask: 'Why is √(16 · 9) equal to √16 · √9?',
-    answer: 'Both are 12: √(16 · 9) = √144 = 12 and √16 · √9 = 4 · 3 = 12. In general √x · √y, times itself, gives x · y, so it is the square root of x · y.',
-  }, async (ctx) => {
-    await ctx.play(S.opts.hide());
-    await wipe(ctx);
-    ctx.say();
-    const eq = (S.eqs = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 18 : 24, gap: 14, offset: ctx.narrow ? 40 : 60 }));
-    await ctx.play(eq.add('\\sqrt{16 \\cdot 9} = \\sqrt{144} = 12', { id: 'r1' }).anim);
-    await ctx.play(eq.add('\\sqrt{16} \\cdot \\sqrt{9} = 4 \\cdot 3 = 12', { id: 'r2' }).anim);
-    await ctx.play(eq.add('(4 \\cdot 3) \\cdot (4 \\cdot 3) = 16 \\cdot 9', { id: 'r3', color: K.muted }).anim);
-  });
-
   const EQ = HT.EQ;
   function buildEqui(ctx) {
     const q = (S.eq = {});
@@ -865,11 +881,12 @@
     return q;
   }
   beat('equilateral', {
-    learn: 'An equilateral triangle has all three sides $a$, so its perimeter is $3a$ and $s = \\tfrac{3a}{2}$. Each gap is $s - a = \\tfrac{a}{2}$. Into the formula they go.',
+    learn: 'An equilateral triangle has all three sides $a$, so its perimeter is $3a$ and ${s = \\tfrac{3a}{2}}$. Each gap is ${s - a = \\tfrac{a}{2}}$. Into the formula they go.',
     teach: 'Watch the gaps fly into the formula.',
     ask: 'What are s and the gaps for an equilateral triangle with side a?',
     answer: 's = 3a/2, and each gap is s − a = a/2, so the area is √(3a/2 · a/2 · a/2 · a/2).',
   }, async (ctx) => {
+    await ctx.play(S.opts.hide());
     await wipe(ctx, 0.5);
     ctx.say();
     const q = buildEqui(ctx);
@@ -886,7 +903,7 @@
   });
 
   beat('equi-multiply', {
-    learn: 'Multiply: the tops give $3 \\cdot a \\cdot a \\cdot a \\cdot a$, written $3a^4$ ("$a$ to the fourth"), and the bottoms give $2 \\cdot 2 \\cdot 2 \\cdot 2 = 16$.',
+    learn: 'Multiply: the tops give ${3 \\cdot a \\cdot a \\cdot a \\cdot a}$, written $3a^4$ ("$a$ to the fourth"), and the bottoms give ${2 \\cdot 2 \\cdot 2 \\cdot 2 = 16}$.',
     teach: 'Watch the four fractions become one.',
     ask: 'What is 3a/2 · a/2 · a/2 · a/2?',
     answer: '3a⁴/16: the numerators multiply to 3 · a · a · a · a = 3a⁴ (a⁴ means a · a · a · a) and the denominators to 2 · 2 · 2 · 2 = 16.',
@@ -895,14 +912,48 @@
     await ctx.play(S.eqs.replace('h', cx('\\alpha = \\sqrt{\\tfrac{3a^4}{16}}'), { runTime: 1.4 }));
   });
 
+  // the product rule for roots, where it is needed: first the need (a question and a pause), then the rule, checked on
+  // the 1,296 met with the 17, 10, 9 triangle (1,296 = 16 · 81); the triangle and its lines step aside meanwhile
+  beat('root-need', {
+    learn: 'To simplify $\\sqrt{3a^4/16}$, we\'d like the root of $a^4/16$ on its own. Can a square root be split over a product?',
+    teach: 'Read the gray question.',
+    ask: 'To simplify √(3a⁴/16), we would like the root of a⁴/16 alone. Can a square root be split over a product?',
+    answer: 'Yes: the root of a product is the product of the roots, so √(3 · a⁴/16) = √3 · √(a⁴/16). The next screen checks it on numbers.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(Indicate(eq.line('h'), { scale: 1.06, runTime: 0.8 }));
+    await ctx.play(eq.add(cx('\\sqrt{3 \\cdot \\tfrac{a^4}{16}} \\overset{?}{=} \\sqrt{3} \\cdot \\sqrt{\\tfrac{a^4}{16}}'), { id: 'q', color: K.muted }).anim);
+    await ctx.play(cam(ctx, EQ.box, eq.inset(), 0.6));
+    await ctx.wait(1.5);
+  });
+
+  const equiMobs = () => { const q = S.eq; return [q.side, q.lab]; };
+  beat('root-rule', {
+    learn: 'Yes: the root of a product is the product of the roots. $\\sqrt{16 \\cdot 81}$ and $\\sqrt{16} \\cdot \\sqrt{81}$ are both 36, since ${(4 \\cdot 9) \\cdot (4 \\cdot 9) = 16 \\cdot 81}$.',
+    teach: 'Watch both lines come to 36.',
+    ask: 'Why is √(16 · 81) equal to √16 · √81?',
+    answer: 'Both are 36: √(16 · 81) = √1,296 = 36, the area of the 17, 10, 9 triangle, and √16 · √81 = 4 · 9 = 36. In general √x · √y, times itself, gives x · y, so it is the square root of x · y.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf(equiMobs(), 0.5), fadeOf([S.eqs.mobs], 0.5)]));
+    const rr = (S.rr = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 18 : 24, gap: 14, offset: ctx.narrow ? 40 : 60 }));
+    await ctx.play(rr.add('\\sqrt{16 \\cdot 81} = \\sqrt{1{,}296} = 36', { id: 'r1' }).anim);
+    await ctx.play(rr.add('\\sqrt{16} \\cdot \\sqrt{81} = 4 \\cdot 9 = 36', { id: 'r2' }).anim);
+    await ctx.play(rr.add('(4 \\cdot 9) \\cdot (4 \\cdot 9) = 16 \\cdot 81', { id: 'r3', color: K.muted }).anim);
+  });
+
   beat('equi-corollary', {
-    learn: 'Split the root: $\\sqrt{3a^4/16} = \\sqrt{a^4/16} \\cdot \\sqrt3$, and $\\sqrt{a^4/16} = a^2/4$, since $a^2/4$ times itself is $a^4/16$.',
+    learn: 'So split the root: $\\sqrt{3a^4/16} = \\sqrt{a^4/16} \\cdot \\sqrt3$, and $\\sqrt{a^4/16} = a^2/4$, since $a^2/4$ times itself is $a^4/16$.',
     teach: 'Watch a⁴/16 leave the root as a²/4.',
     ask: 'Why is √(3a⁴/16) equal to (a²/4)√3?',
     answer: 'By the product rule, √(3a⁴/16) = √(a⁴/16) · √3, and √(a⁴/16) = a²/4 because (a²/4) · (a²/4) = a⁴/16.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.eqs.replace('h', cx('\\alpha = \\tfrac{a^2}{4}\\sqrt{3}'), { runTime: 1.4 }));
+    const eq = S.eqs, back = [...equiMobs().flat(), ...eq.mobs.filter((m) => m !== eq.line('q'))];
+    await ctx.play(AnimGroup([fadeOf([S.rr.mobs], 0.5), eq.remove('q'), FadeIn(back, { runTime: 0.6 })]));
+    await ctx.play(cam(ctx, EQ.box, eq.inset(), 0.5));
+    await ctx.play(eq.replace('h', cx('\\alpha = \\tfrac{a^2}{4}\\sqrt{3}'), { runTime: 1.4 }));
   });
 
   const EQ_CARD = { name: 'Equilateral Triangle Area Corollary', text: 'If each side of an equilateral triangle has length $a$, its area is $\\tfrac{a^2}{4}\\sqrt{3}$.' };
@@ -958,7 +1009,7 @@
     learn: 'This 6-by-4 frame is hinged at its corners, as in the parallelograms lesson. Could a formula like Heron\'s give its area from its four sides alone?',
     teach: 'Tap Yes or No below.',
     ask: 'Could a formula find the area of a quadrilateral from its four sides alone?',
-    answer: 'No: a hinged frame with sides 6, 4, 6, 4 can be a rectangle of area 24 or lean into a thin parallelogram of area 12 (at 30°), so four sides don\'t fix the area. Three sides do fix a triangle (S.S.S.).',
+    answer: 'No: a hinged frame with sides 6, 4, 6, 4 can be a rectangle of area 24 or lean into a thin parallelogram of area 12 (at 30°), so four sides don\'t fix the area. Three sides do fix a triangle (S.S.S.). The opening quote\'s rule works only when all four corners lie on one circle; of these shapes only the rectangle\'s do.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -978,6 +1029,8 @@
     await ctx.play(FadeIn(S.frameArea, { runTime: 0.4 }));
     await ctx.play(tween(f, { phi: FR.phi1 }, { runTime: 2.2 }));
     await ctx.play(tween(f, { phi: FR.phi0 }, { runTime: 1.6 }));
+    // the opening quote gave a quadrilateral's area from its sides: its rule needs one more thing
+    if (!ctx.rebuilding) { await ctx.wait(1); tell(ctx, 'And the opening quote\'s rule? It needs all four corners on one circle. Of all these shapes, only the rectangle has that.', 'The quote\'s rule needs a circle.'); }
     await ctx.wait(1);
   });
 
@@ -1019,11 +1072,12 @@
   // ================================================================== takeaway and teaser
   const KEEP = [
     'Three sides settle a triangle\'s area. The semiperimeter is half the perimeter: s\u00a0=\u00a0(a\u00a0+\u00a0b\u00a0+\u00a0c)/2.',
-    `Heron's Theorem: ${HERON_WORDS}.`,
+    // no-break spaces inside the formula, so a phone never breaks it
+    `Heron's Theorem: ${HERON_WORDS.replace(HERON_ROOT, HERON_ROOT.replace(/ /g, '\u00a0'))}.`,
     'Equilateral Triangle Area Corollary: an equilateral triangle with side a has area (a²/4)√3.',
   ];
   beat('takeaway', {
-    learn: 'Keep these: three sides settle a triangle\'s area, Heron\'s formula finds it through the semiperimeter, and an equilateral one is $\\tfrac{a^2}{4}\\sqrt3$.',
+    learn: 'Keep these: three sides settle a triangle\'s area, Heron\'s formula finds it, and an equilateral triangle\'s area is $\\tfrac{a^2}{4}\\sqrt3$.',
     teach: 'Read the three lines on screen.',
     ask: 'What are the things to keep from this lesson?',
     answer: `Three sides settle a triangle's area; Heron's Theorem: ${HERON_WORDS}; and the Equilateral Triangle Area Corollary, (a²/4)√3.`,

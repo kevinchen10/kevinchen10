@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 40;
+const BEATS = 42;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -201,6 +201,11 @@ test('the proof: the lines it shows, from the two right triangles to Heron\'s Th
   const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return labels(page); };
   let t = await at('proof-x');
   assert.ok(t.includes('h2+x2=a2') && t.includes('h2+(c−x)2=b2'), t.join('|'));
+  // subtracting drops h², shown as its own line before x
+  assert.ok(t.includes('x2−(c−x)2=a2−b2') && t.some((x) => x.startsWith('x=')), t.join('|'));
+  // the captions name the lines they mean, never "the first line"
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
+  for (const id of ['proof-pyth', 'proof-x', 'proof-sq']) assert.doesNotMatch(g[id], /(first|second|third) line/, id);
   t = await at('proof-diff');
   assert.ok(t.includes('h2=(a−x)(a+x)') && t.includes('a+x') && t.includes('a−x'), t.join('|'));
   t = await at('proof-s');
@@ -250,6 +255,9 @@ test('the Bermuda Triangle: the held guess comes back in the resolve, judged; s 
   await page.locator('[data-opt="n3100"]').click();
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /kept/);
+  // the three areas are worded alike, so none gives itself away
+  const page0 = (await page.evaluate(() => document.body.innerText)).replace(/\u00a0/g, ' ');
+  for (const o of ['About 3,100 sq mi', 'About 460,000 sq mi', 'About 1,100,000 sq mi']) assert.ok(page0.includes(o), o);
   assert.ok(!(await page.evaluate(() => document.getElementById('hud').innerHTML.toLowerCase().includes('#58c4dd'))), 'the held guess is not revealed');
   await page.evaluate(() => window.player.goTo(window.LESSON.beats.findIndex((b) => b.id === 'resolve'), { animate: false, fresh: true }));
   await settle(page); await page.waitForTimeout(300);
@@ -269,7 +277,7 @@ test('first-timer order: shown before asked, named after the picture, one confes
   before('semiperimeter', 's-minus'); before('s-minus', 'theorem'); before('theorem', 'example-guess'); before('live', 'proof-need');
   before('proof-need', 'proof-idea'); before('proof-idea', 'proof-pyth'); before('proof-sq', 'proof-diff'); before('proof-end', 'confess');
   before('triangle-ineq', 'your-turn'); before('your-turn', 'your-turn-why'); before('root-rule', 'equi-corollary'); before('equi-multiply', 'equi-corollary');
-  before('four-sides', 'resolve');
+  before('four-sides', 'resolve'); before('equi-multiply', 'root-need'); before('root-need', 'root-rule');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, ...b.guide })));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

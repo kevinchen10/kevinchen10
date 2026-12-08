@@ -102,13 +102,16 @@
     const a = hyp(F.LIVE.B, C), b = hyp(C, F.LIVE.A), c = hyp(F.LIVE.B, F.LIVE.A), h = C[1] - F.LIVE.B[1], H = F.heron(a, b, c);
     return { a, b, c, h, s: H.s, gaps: H.gaps, heron: H.area, half: c * h / 2 };
   };
+  // where C goes while the Triangle Inequality bars are shown: right and low (close to the base), up on the left, back
+  F.LIVE.ineqPath = [[3.2, 0.35], [-1.5, 3.2], F.LIVE.C0];
   F.PROOF = { D: [F.LIVE.C0[0], F.LIVE.B[1]] };
   F.PROOF.x = hyp(F.LIVE.B, F.PROOF.D); // 2.2
   F.PROOF.h = hyp(F.LIVE.C0, F.PROOF.D); // 4.2
   // the difference of squares: a square of side a with a square of side x cut from its corner (sizes chosen for the picture)
-  F.DIFF = { a: 2.6, x: 1.1 };
-  F.diffAt = (narrow) => (narrow ? [-1.85, -7.2] : [6.3, -2]);
-  F.diffBox = (narrow) => (narrow ? [-5.5, -8.2, 5.5, 4] : [-5.5, -2.7, 10.6, 4]);
+  // the picture sits under the proof triangle at every size, so it can be drawn large: its square is 3.6 on a side
+  F.DIFF = { a: 3.6, x: 1.5 };
+  F.diffAt = () => [-2.55, -7.6];
+  F.diffBox = () => [-5.5, -8.7, 5.5, 4];
   // the L-shape as two rectangles: the bottom strip (a by a - x) stays; the top-left piece (a - x by x) turns a quarter
   // turn and lands on the right, so the whole becomes a rectangle a + x wide and a - x tall
   F.diffPieces = (o) => {
