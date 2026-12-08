@@ -84,10 +84,10 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 40;
-const IDS = ['quote', 'room', 'plan', 'closer', 'back-wall', 'question', 'definition', 'sides-guess', 'sides-flex', 'sss-need', 'sss-idea', 'sss',
+const N = 42;
+const IDS = ['quote', 'room', 'plan', 'closer', 'person', 'back-wall', 'question', 'definition', 'sides-guess', 'sides-flex', 'sss-need', 'sss-idea', 'sss',
   'sss-parallel', 'sides-test', 'converse', 'pe-guess', 'pe-need', 'pe-sas', 'pe-test', 'angles-guess', 'angles-need', 'angles-sub', 'angles-half',
-  'angles-parallel', 'angles-test', 'diag-guess', 'diag-explore', 'diag-need', 'diag-proof', 'diag-parallel', 'diag-test', 'five', 'tf-sort', 'tf-why',
+  'angles-parallel', 'angles-swap', 'angles-test', 'diag-guess', 'diag-explore', 'diag-need', 'diag-proof', 'diag-parallel', 'diag-test', 'five', 'tf-sort', 'tf-why',
   'your-turn', 'your-turn-why', 'resolve-guess', 'resolve', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
@@ -174,6 +174,12 @@ test('the captions color what the figure colors: angles by their arcs, the diago
   assert.equal(await colorOf('∡3'), 'rgb(192, 140, 232)');
   await goTo(page, await idx(page, 'diag-parallel')); await settle(page);
   assert.equal(await colorOf('AC'), 'rgb(140, 147, 245)');
+  // the rows above the figure keep side names white too: only angles and the diagonal AC are colored
+  for (const id of ['sss', 'pe-sas', 'diag-parallel', 'your-turn']) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    const html = await page.evaluate(() => document.getElementById('labels').innerHTML.toLowerCase());
+    assert.doesNotMatch(html, /#f0ac5f|#ee8fc6|rgb\(240, 172, 95\)|rgb\(238, 143, 198\)/, `${id} writes a side name in gold or pink`);
+  }
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -277,7 +283,10 @@ test('the angle sum: ∡C and ∡D are swapped for their partners, then 2∡A + 
   l = await labelsText(page);
   for (const s of ['2∡A+2∡B=360°', '∡A+∡B=180°']) assert.ok(l.includes(s), `angles-half shows ${s}: ${l.join('|')}`);
   await goTo(page, await idx(page, 'angles-parallel')); await settle(page);
-  assert.ok((await labelsText(page)).includes('∡A+∡D=180°'));
+  assert.ok(!(await labelsText(page)).includes('∡A+∡D=180°'), 'the second sum waits for its own step');
+  await goTo(page, await idx(page, 'angles-swap')); await settle(page);
+  l = await labelsText(page);
+  for (const s of ['∡C=∡A,∡D=∡B', '∡A+∡B=180°', '∡A+∡D=180°']) assert.ok(l.includes(s), `angles-swap shows ${s}: ${l.join('|')}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -291,7 +300,7 @@ test('your turn: the tempting CI = BU gets its own explanation and a cross; the 
   assert.match(await capS(o.page), /^Yes\.WithBC=UI,onepairofoppositesidesisbothparallelandequal:theParallel-and-EqualTest/);
   assert.ok(await hudHas(o.page, GREEN), 'a green check marks the right pick');
   await goTo(o.page, await idx(o.page, 'your-turn-why')); await settle(o.page);
-  assert.match(await capS(o.page), /^HereBC∥UIandCI=BU,yetBUandCIslopetogether:BUICisatrapezoid/);
+  assert.match(await capS(o.page), /^HereBC∥UIandCI=BU,yetBUandCIcloseintowardeachother:BUICisatrapezoid/);
   const l = await labelsText(o.page);
   assert.equal(l.filter((s) => s === '4.9').length, 2, l.join('|'));
   assert.ok(l.includes('3.6') && l.includes('2'), l.join('|'));
@@ -304,7 +313,7 @@ test('true or false: all four cards on True gets the reasons, not a list of miss
   await goTo(o.page, await idx(o.page, 'tf-sort')); await settle(o.page);
   for (const c of ['c1', 'c2', 'c3', 'c4']) { await o.page.locator('[data-bin="true"]').click(); await o.page.waitForTimeout(250); void c; }
   await finishGuess(o.page);
-  assert.match(await capS(o.page), /^Theblueoutlinesshowtheanswers\.Equilateralmakesaparallelogram,butnotthereverse/);
+  assert.match(await capS(o.page), /^Theblueoutlinesshowtheanswers\.EquilateralpassestheOppositeSidesTest,butnotthereverse/);
   await goTo(o.page, await idx(o.page, 'tf-why')); await settle(o.page);
   const l = await labelsText(o.page);
   assert.ok(l.includes('5') && l.includes('3.7'), l.join('|'));
@@ -341,7 +350,7 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['A quadrilateral is a parallelogram if:', 'both pairs of opposite sides are parallel (the definition),', 'both pairs of opposite sides are equal (Opposite Sides Test),', 'one pair of opposite sides is both parallel and equal (Parallel-and-Equal Test),', 'both pairs of opposite angles are equal (Opposite Angles Test), or', 'its diagonals bisect each other (Diagonals Test).']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  for (const s of ['A quadrilateral is a parallelogram if:', 'both pairs of opposite sides are parallel (the definition),', 'both pairs of opposite sides are equal (Opposite Sides Test),', 'one pair of opposite sides is both parallel and equal (Parallel-and-Equal Test),', 'both pairs of opposite angles are equal (Opposite Angles Test), or', 'its diagonals bisect each other (Diagonals Test).', 'One parallel pair alone is not enough.']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

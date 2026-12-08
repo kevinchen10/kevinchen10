@@ -30,8 +30,11 @@
       back: [[-3.5, -2], [3.5, -2], [3.5, 2], [-3.5, 2]],
       corners: [[[-3.5, -2], [-6, -3.6]], [[3.5, -2], [6, -3.6]], [[3.5, 2], [6, 3.6]], [[-3.5, 2], [-6, 3.6]]],
       windows: [[[-2.1, 0], [-1, 0], [-1, 1.3], [-2.1, 1.3]], [[1, 0], [2.1, 0], [2.1, 1.3], [1, 1.3]]],
-      small: { feet: [-2.85, -2], h: 1.6 },   // photo 1: in the left back corner
-      big: { feet: [2.85, -2], h: 3.6 },      // photo 2: in the right back corner, the head nearly at the ceiling
+      // one person, really 2.4 tall on the scale of the face-on wall below: the left corner is 1.3 times as far as it seems,
+      // the right one 0.7 times, so the photos show them 2.4 / 1.3 and 2.4 / 0.7 tall
+      PERSON: 2.4,
+      small: { feet: [-2.85, -2], h: 1.85 },  // photo 1: in the left back corner
+      big: { feet: [2.85, -2], h: 3.43 },     // photo 2: in the right back corner, the head close under the ceiling
     },
     // floor plans seen from above, relative to each plan's center: the room as it looks, and as it is built
     PLANS: {
@@ -50,6 +53,13 @@
     ABCD_BOX: [-4.6, -2.6, 4.6, 2.8],
     ABCD_TIGHT: [-3.5, -1.9, 3.9, 2.1],
     HINGE: [35, 145],                         // ∡A stays between these while the frame bends
+    // where D slides in the Parallel-and-Equal guess (C follows at D + (B − A)), inside ABCD_TIGHT
+    PE_SLIDE: [[-3.3, 1.3], [-1.2, 2.0]],
+    // shapes the Opposite Angles guess morphs through, all parallelograms (∡A = ∡C, ∡B = ∡D): ∡A about 55° and 120°
+    ANG_MORPH: [
+      { A: [-3.2, -1.3], B: [1.9, -1.3], C: [3.62, 1.16], D: [-1.48, 1.16] },
+      { A: [-1.8, -1.6], B: [2.5, -1.6], C: [0.9, 1.17], D: [-3.4, 1.17] },
+    ],
     // the crossing diagonals: E (0.2, 0.1); AC at 208° with halves 3.62, DB at 316.6° with halves 2.48
     CROSS: { at: [0.2, 0.1], a: { deg: 208, ea: 3.62, ec: 3.62 }, b: { deg: 316.6, eb: 2.48, ed: 2.48 }, range: { a: [1.2, 4.2], b: [1.0, 3.2], between: [25, 155] } },
     CROSS_BOX: [-4.6, -3.4, 4.6, 3.6],
@@ -119,13 +129,16 @@
     const cm = D.cam, cb = [[-0.22, -0.32], [0.22, -0.32], [0.22, -0.02], [-0.22, -0.02]].map((q) => P([cm[0] + q[0], cm[1] + q[1]]));
     const lens = [[-0.1, -0.02], [-0.16, 0.14], [0.16, 0.14], [0.1, -0.02]].map((q) => P([cm[0] + q[0], cm[1] + q[1]]));
     const camera = [new PathMob(cb, { closed: true, stroke: K.text, width: 1.6, z: 7, join: 'miter' }), new PathMob(lens, { closed: true, stroke: K.text, width: 1.6, z: 7, join: 'miter' })];
-    // the camera's sight lines to the two back corners
+    // the camera's sight lines to the two back corners; in the built plan each runs on to the farther of its two corners
+    // (the built one or the one the room seems to have), and the seemed back wall stays as a faint ghost
     const eye = P([cm[0], cm[1] + 0.14]);
-    const sight = [D.walls[1], D.walls[2]].map((q) => Line(eye, P(q), { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 }));
+    const far = (i) => { const q = D.walls[i], s = W.SEEN.walls[i]; return dist(eye, P(s)) > dist(eye, P(q)) ? s : q; };
+    const sight = [1, 2].map((i) => Line(eye, P(far(i)), { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 }));
+    const ghost = kind === 'built' ? new PathMob(W.SEEN.walls.slice(1, 3).map(P), { stroke: K.dim, width: 1.5, z: 5 }) : null;
     // a person in each back corner (gray dots), a little inside the room
     const inward = (q, r) => { const m = [(D.walls[1][0] + D.walls[2][0]) / 2, (D.walls[0][1] + D.walls[1][1]) / 2]; return P([q[0] + (m[0] - q[0]) * r, q[1] + (m[1] - q[1]) * r]); };
     const people = [inward(D.walls[1], 0.14), inward(D.walls[2], 0.14)];
-    return { walls, camera, sight, people, eye, mobs: [walls, ...camera, ...sight], P };
+    return { walls, camera, sight, ghost, people, eye, mobs: [walls, ...camera, ...sight, ghost].filter(Boolean), P };
   };
 
   // ---------------------------------------------------------------- the back wall, face-on

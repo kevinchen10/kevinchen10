@@ -3,8 +3,9 @@
 // each reveal, and before each proof a beat on what we need and a beat that asks how to get it.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (room) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors, one per quantity: gold the sides AB and DC (the back wall's upright edges, BC and UI in BUIC), pink AD and BC (the
-// wall's floor and ceiling edges, BU and CI in BUIC), teal ∠1 = ∠2 and ∠A = ∠C, lavender ∠3 = ∠4 and ∠B = ∠D, violet the
+// Colors, one per quantity: gold the marks on AB and DC (the back wall's upright edges, BC and UI in BUIC), pink those on AD
+// and BC (the wall's floor and ceiling edges, BU and CI in BUIC); the sides themselves are drawn white, so their names stay
+// white in the rows and the words; teal ∠1 = ∠2 and ∠A = ∠C, lavender ∠3 = ∠4 and ∠B = ∠D, violet the
 // diagonal AC and its halves; DB, the room and the points are white, the people gray.
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -115,7 +116,7 @@
   // ---- KaTeX bits
   const mA = (s) => `\\measuredangle ${s}`;
   const rm = (s) => `\\mathrm{${s}}`;
-  const gd = (s) => tc(K.gold, s), pk = (s) => tc(K.pink, s), tl = (s) => tc(K.teal, s), lv = (s) => tc(K.lav, s), vi = (s) => tc(K.violet, s);
+  const tl = (s) => tc(K.teal, s), lv = (s) => tc(K.lav, s), vi = (s) => tc(K.violet, s);
   const deg = (s) => `${s}^{\\circ}`;
 
   const polyOpts = (ctx, o = {}) => Object.assign({ width: lw(ctx), size: ctx.narrow ? 16 : 19, nameGap: ctx.narrow ? 10 : 14 }, o);
@@ -148,8 +149,8 @@
     return Line(q, s ? s[1] : q, { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 });
   }
 
-  // ---- the working of a computation: rows beside the figure on a wide stage, above it on a narrow one;
-  // a row rewritten in place with TransformMatchingTex keeps its left edge, so the symbols that stay do not slide
+  // ---- the working of a computation: rows beside the figure on a wide stage (left-aligned), above it on a narrow one
+  // (centered); a row rewritten in place with TransformMatchingTex lands where a fresh row would, and the kept symbols move there
   const NOTE_SLOTS = 4;
   function notesFrame(ctx) {
     const ui = ctx.uiScale, lh = lineH(ctx);
@@ -162,45 +163,56 @@
     const top = ctx.insets.top + 20 * ui;
     return { ins: { right: colW + 28 * ui }, at: (k) => [x, top + (k + 0.5) * lh], align: 'left', width: colW - 12 * ui, size: 20 }; // a gap, so C's name never reads as part of a row
   }
-  function note(ctx, k, tex, o = {}) {
+  // a row's label, not yet kept in S.notes (a copy of a row starts this way)
+  function noteLabel(ctx, k, tex, o = {}) {
     const f = S.nf, ui = ctx.uiScale;
     let size = o.size || f.size;
-    let w = W.measure(tex, { tex: true, size: size * ui }).w;
-    if (w > f.width) { size = size * f.width / w; w = f.width; }
-    const at = f.at(k), left = o.left != null ? o.left : null;
-    const m = new Label(tex, { space: 'hud', at: left != null ? [left, at[1]] : at, align: left != null ? 'left' : f.align, size, color: o.color || K.text, z: 30 });
-    m.noteW = w;
+    const w = W.measure(tex, { tex: true, size: size * ui }).w;
+    if (w > f.width) size = size * f.width / w;
+    return new Label(tex, { space: 'hud', at: f.at(k), align: f.align, size, color: o.color || K.text, z: 30 });
+  }
+  function note(ctx, k, tex, o = {}) {
+    const m = noteLabel(ctx, k, tex, o);
     S.notes[k] = m;
     return m;
   }
-  // the dashed extensions stop short of the rows: left of the column on a wide stage, below the rows on a narrow one
+  // the stage between the insets (and `ins` more), in world units, cut down to `b`: dashed lines stop at its edges
+  const visBox = (ctx, b, ins = {}) => {
+    const c = ctx.scene.cam, i = merge(ctx.insets, ins);
+    const [x0, y1] = c.toWorld([i.left, i.top]), [x1, y0] = c.toWorld([ctx.size.w - i.right, ctx.size.h - i.bottom]);
+    return [Math.max(b[0], x0), Math.max(b[1], y0), Math.min(b[2], x1), Math.min(b[3], y1)];
+  };
+  // the dashed extensions stop short of the rows (left of the column on a wide stage, below the rows on a narrow one)
+  // and above the captions
   const notesLineBox = (ctx) => {
-    const b = LINE_BOX(ctx).slice(), c = ctx.scene.cam;
+    const b = visBox(ctx, LINE_BOX(ctx)), c = ctx.scene.cam;
     if (ctx.narrow) b[3] = Math.min(b[3], c.toWorld([0, ctx.insets.top + NOTE_SLOTS * lineH(ctx) + 8])[1]);
     else b[2] = Math.min(b[2], c.toWorld([ctx.size.w - ctx.insets.right - Math.round(Math.min(380 * ctx.uiScale, 0.42 * stageW(ctx))) - 10 * ctx.uiScale, 0])[0]);
     return b;
   };
-  const noteLeft = (m) => (m.align === 'left' ? m.at[0] : m.at[0] - m.noteW / 2);
   async function rewrite(ctx, k, tex, o = {}) {
-    const from = S.notes[k], to = note(ctx, k, tex, S.nf.align === 'center' ? { left: noteLeft(from) } : {});
+    const from = o.from || S.notes[k], to = note(ctx, k, tex);
+    if (o.from && !o.from.scene) ctx.scene.add(o.from);
     await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
     return to;
   }
 
-  // ---- a numbered list on a clear stage (the takeaway); `icons(k, x, y, w)` may draw a small figure in place of each number
-  function list(ctx, items, head, icons) {
+  // ---- a numbered list on a clear stage (the takeaway); `icons(k, x, y, w)` may draw a small figure in place of each number;
+  // `foot` is a muted line under the list, with no number or figure
+  function list(ctx, items, head, icons, foot) {
     const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
     const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 800 * ui);
     const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
     const numW = (icons ? (n ? 64 : 84) : (n ? 24 : 34)) * ui;
     const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
     const iconH = icons ? numW * 0.62 : 0;
-    let size = n ? 15 : 18, hs, gap, total, hh;
+    let size = n ? 15 : 18, hs, gap, total, hh, fh;
     for (;;) {
       hh = head ? W.measure(head, { size: (size + 1) * ui, width }).h + 10 * ui : 0;
+      fh = foot ? W.measure(foot, { size: size * ui, width: width - numW }).h + 12 * ui : 0;
       hs = items.map((s) => Math.max(iconH, W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25));
       gap = (n ? 8 : 10) * ui;
-      total = hh + hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+      total = hh + hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1) + fh;
       if (total <= availH || size <= 12) break;
       size -= 0.5;
     }
@@ -214,6 +226,7 @@
       out.push([...mark, Text(s, { space: 'hud', at: [left + numW, ty], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 })]);
       y += hs[k] + gap;
     });
+    if (foot) out.push([Text(foot, { space: 'hud', at: [left + numW, y - gap + 12 * ui], align: 'left', valign: 'top', width: width - numW, size, color: K.muted, z: 30 })]);
     return out;
   }
 
@@ -265,10 +278,10 @@
   const planLabel = (ctx, c, s) => Text(s, { at: [c[0], c[1] - 2.0], valign: 'top', dy: 4 * ctx.uiScale, size: ctx.narrow ? 13 : 15, color: K.muted, z: 20 });
   const PLAN_SPEC = (ctx) => spec(PL(ctx).box, { botPx: 24, maxS: 95 });
   beat('plan', {
-    learn: 'A floor plan shows a room from above. From the camera, this room looks like a plain box, its back wall square to the sides.',
+    learn: 'A floor plan shows a room from above; the small box is the camera. From it, the room looks like a plain box with right-angle corners.',
     teach: 'The room as we think we see it, from above.',
     ask: 'What is a floor plan, and what shape does the room seem to have?',
-    answer: 'A floor plan is the room seen from above. The room seems to be an ordinary box: a rectangular floor, with the back wall straight across and square to the side walls.',
+    answer: 'A floor plan is the room seen from above; the small box is the camera. The room seems to be an ordinary box: a rectangular floor, with the back wall straight across, at right angles to the side walls.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -282,18 +295,30 @@
   });
 
   beat('closer', {
-    learn: 'But the room is really built like this: the back wall slants. Its right corner is much closer to the camera, so a person there looks bigger.',
-    teach: 'The right corner is closer to the camera.',
-    ask: 'How is the room really built, and why does a person in the right corner look bigger?',
-    answer: 'The back wall slants: its left corner is far from the camera and its right corner near. Both corners sit on the same sight lines as in an ordinary room, so the camera cannot tell; a nearer person looks bigger.',
+    learn: 'But it’s really built like this. Each back corner sits on the same dashed sight line as before, so the camera can’t tell the difference.',
+    teach: 'Same sight lines, different room.',
+    ask: 'How is the room really built, and why can’t the camera tell?',
+    answer: 'The back wall slants: its left corner is farther from the camera than it seems and its right corner nearer. Each corner still sits on the same sight line as the corner of an ordinary room, so the camera’s picture is the same.',
   }, async (ctx) => {
     ctx.say();
     const L = PL(ctx);
     const b = (S.built = FIG.plan(ctx, L.c[1], 'built'));
     S.builtLab = planLabel(ctx, L.c[1], 'how it is built');
-    await ctx.play(Create(b.walls, { runTime: 1 }));
-    await ctx.play(AnimGroup([...b.camera.map((m) => FadeIn(m, { runTime: 0.5 })), Write(S.builtLab, { runTime: 0.6 })]));
-    await ctx.play(AnimGroup(b.sight.map((m) => Create(m, { runTime: 0.8 }))));
+    await ctx.play(AnimGroup([Create(b.ghost, { runTime: 0.6 }), ...b.camera.map((m) => FadeIn(m, { runTime: 0.5 }))]));
+    await ctx.play(AnimGroup([Create(b.walls, { runTime: 1 }), Write(S.builtLab, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup(b.sight.map((m) => Create(m, { runTime: 0.9 }))));
+    // each built corner and the ghost's corner on its sight line
+    await ctx.play(AnimGroup(b.sight.map((m) => pathFlash(m.pts.slice(), K.text, false, 1))));
+  });
+
+  beat('person', {
+    learn: 'The gray dots mark where the person stood in each photo. The real right corner is much nearer the camera, so they look bigger.',
+    teach: 'The right corner is closer to the camera.',
+    ask: 'Why does the person in the right corner look bigger?',
+    answer: 'In the room as built, the right back corner is much nearer the camera than the left one. A nearer person looks bigger, but since the room looks like an ordinary box, we blame the person’s size.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = S.built;
     const r = ctx.narrow ? 5 : 6;
     S.dots = [...S.seen.people, ...b.people].map((q) => new Dot(q, { r, style: { fill: K.muted, stroke: 'none' }, z: 9 }));
     await ctx.play(LaggedStart(S.dots.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.3 }));
@@ -421,9 +446,8 @@
   });
 
   // ---- why: what we need, how to get it, then the proof
-  const qArc = (ctx, P, v) => amark(ctx, P, v, K.muted, 1, '?', { rpx: ctx.narrow ? 20 : 26, labelColor: K.muted });
   beat('sss-need', {
-    learn: 'We were told only lengths. Lines are parallel if alternate interior angles are equal. So where could equal angles come from?',
+    learn: 'We know only lengths. The Alternate Interior Angles Test needs equal angles to prove sides parallel. Where could they come from?',
     teach: 'Parallel needs angles; we know only lengths.',
     ask: 'What test proves two lines parallel, and why can’t we use it right away?',
     answer: 'The Alternate Interior Angles Test: if a line crossing two lines makes equal alternate interior angles, the two lines are parallel. Here we know only that opposite sides are equal, nothing about angles.',
@@ -434,9 +458,9 @@
     await ctx.play(group([S.read.hide(), fadeAnim(S.lines, 0.5)]));
     S.lines = null;
     await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, ABCD_SPEC(ctx, topIns(ctx, 3)), { runTime: 1 })]));
+    void P;
+    await ctx.play(LaggedStart(S.ticks.map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.8 })), { lagRatio: 0.2 }));
     await ctx.play(AnimGroup(S.ticks.map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.8 }))));
-    S.q = ['A', 'B', 'C', 'D'].map((v) => qArc(ctx, P, v));
-    await ctx.play(LaggedStart(S.q.map((a) => a.show()), { lagRatio: 0.25 }));
   });
 
   beat('sss-idea', {
@@ -446,8 +470,6 @@
     answer: 'Through congruent triangles, whose corresponding parts are equal. First we need two triangles inside ABCD.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup(S.q.map((a) => a.hide())));
-    S.q = null;
     S.rows = [topLine(ctx, 0, '\\triangle \\;\\cong\\; \\triangle\\ \\ ?', { color: K.muted })];
     await ctx.play(Write(S.rows[0], { runTime: 0.8 }));
     await ctx.play(pathFlash(['A', 'B', 'C', 'D'].map((v) => S.sh.poly.pt(v)), K.text, true, 1.2));
@@ -469,7 +491,7 @@
     await ctx.play(s1.show());
     await ctx.play(AnimGroup([s1.hide(), s2.show()]));
     await ctx.play(s2.hide());
-    S.rows = [topLine(ctx, 0, `${gd(rm('DC'))} = ${gd(rm('AB'))},\\quad ${pk(rm('CB'))} = ${pk(rm('AD'))},\\quad ${rm('DB')} = ${rm('DB')}`)];
+    S.rows = [topLine(ctx, 0, `${rm('DC')} = ${rm('AB')},\\quad ${rm('CB')} = ${rm('AD')},\\quad ${rm('DB')} = ${rm('DB')}`)];
     await ctx.play(AnimGroup([segFlash(pt('D'), pt('C'), K.gold, 0.8), segFlash(pt('A'), pt('B'), K.gold, 0.8)]));
     await ctx.play(AnimGroup([segFlash(pt('C'), pt('B'), K.pink, 0.8), segFlash(pt('A'), pt('D'), K.pink, 0.8)]));
     await ctx.play(AnimGroup([segFlash(pt('D'), pt('B'), K.text, 0.8), Write(S.rows[0], { runTime: 0.9 })]));
@@ -478,7 +500,7 @@
   });
 
   beat('sss-parallel', {
-    learn: 'Matching parts of congruent triangles are equal, so ∡1 = ∡2. They’re alternate interior angles along DB, so DC ∥ AB.',
+    learn: 'Matching parts of congruent triangles are equal, so ∡1 = ∡2. They’re alternate interior angles with DB as a transversal, so DC ∥ AB.',
     teach: 'So DC ∥ AB.',
     ask: 'Why is DC ∥ AB?',
     answer: '∠1 and ∠2 are corresponding parts of the congruent triangles, so ∡1 = ∡2. They are alternate interior angles of DC and AB with the transversal DB, so DC ∥ AB (Alternate Interior Angles Test).',
@@ -496,7 +518,7 @@
   });
 
   beat('sides-test', {
-    learn: 'In the same way ∡3 = ∡4, so AD ∥ BC. Both pairs of opposite sides are parallel: a parallelogram. This is the *Opposite Sides Test*.',
+    learn: 'In the same way ∡3 = ∡4, so AD ∥ BC: both pairs parallel, a parallelogram. Equal opposite sides are enough: the *Opposite Sides Test*.',
     teach: 'Opposite Sides Test.',
     ask: 'Why is ABCD a parallelogram, and what is the Opposite Sides Test?',
     answer: '∡3 = ∡4 (corresponding parts) are alternate interior angles of AD and BC, so AD ∥ BC; with DC ∥ AB both pairs are parallel. Opposite Sides Test: a quadrilateral is a parallelogram if both pairs of opposite sides are equal.',
@@ -516,6 +538,45 @@
     S.card = await showCard(ctx, CARDS.sides, (ins) => ABCD_SPEC(ctx, ins));
   });
 
+  // On a narrow stage an if-then sentence takes two lines, "If <a>," and "then <b>.", so the words keep a readable size; the
+  // halves trade lines (and the lines re-center) while "If", the comma, "then" and the period stay on theirs.
+  function ifThen2(ctx, sp, o) {
+    const ui = ctx.uiScale, size = o.size, lh = size * ui * 1.45, sw = size * ui * 0.28, cx = o.at[0], top = o.at[1];
+    const wd = (t) => W.measure(t, { size: size * ui }).w;
+    const pieces = { If: 'If', a: sp.a, c: ',', then: 'then', b: sp.b, p: '.' };
+    const layout = (swapped) => {
+      const [x, y] = swapped ? ['b', 'a'] : ['a', 'b'];
+      const out = {};
+      [[['If', true], [x, true], ['c', false]], [['then', true], [y, true], ['p', false]]].forEach((line, k) => {
+        const total = line.reduce((t, [key, gap], j) => t + wd(pieces[key]) + (j && gap ? sw : 0), 0);
+        let left = cx - total / 2;
+        line.forEach(([key, gap], j) => { if (j && gap) left += sw; out[key] = [left, top + (k + 0.5) * lh]; left += wd(pieces[key]); });
+      });
+      return out;
+    };
+    let pos = layout(false);
+    const labs = Object.keys(pieces).map((key) => [key, Text(pieces[key], { space: 'hud', at: () => pos[key], align: 'left', size, color: K.text, z: 30 })]);
+    const mobs = labs.map((l) => l[1]);
+    return {
+      mobs,
+      show: () => E.Succession(labs.map(([, m]) => Write(m, { runTime: 0.5 }))),
+      converse: () => {
+        const from = layout(false), to = layout(true);
+        return new Anim({ runTime: 1.2 }, {
+          update: (a) => {
+            const out = {};
+            for (const key in to) {
+              const side = key === 'a' ? 1 : key === 'b' ? -1 : 0;
+              out[key] = [lerp(from[key][0], to[key][0], a) + side * Math.sin(Math.PI * a) * 24 * ui, lerp(from[key][1], to[key][1], a)];
+            }
+            pos = out;
+          },
+          finish: () => { pos = to; },
+        });
+      },
+    };
+  }
+
   // the test and the property, as if-then sentences; the property's halves trade places
   beat('converse', {
     learn: 'Compare it with the Parallelogram Sides Property. The two parts trade places: the test is the property’s *converse*. Here both are true.',
@@ -533,18 +594,20 @@
     const sp = { a: 'both pairs of opposite sides are equal', b: 'the quadrilateral is a parallelogram', form: 'if-then' };
     // Each half must fit on one line: a half that wraps pushes the comma and the period out to the edge. Better still, "If",
     // the first half and ", then" share a line, so "If" is never left on its own.
-    const width = Math.min(stageW(ctx) - 8, 700 * ui);
+    // on a phone the sentences may run over the side zones (their arrows sit level with the gap between the sentences)
+    const width = n ? ctx.size.w - 16 * ui : Math.min(stageW(ctx) - 8, 700 * ui);
     const fits = (px, ts) => ts.every((t) => W.measure(t, { size: px * ui }).w <= width - 16 * ui);
-    const lines = [`If ${sp.a}, then`, `If ${sp.b}, then`];
+    const lines = n ? [`If ${sp.a},`, `then ${sp.b}.`, `If ${sp.b},`, `then ${sp.a}.`] : [`If ${sp.a}, then`, `If ${sp.b}, then`];
     let size = n ? 16 : 20;
     while (size > 12.5 && !fits(size, lines)) size -= 0.5;
-    while (size > 11 && !fits(size, [sp.a, sp.b])) size -= 0.5;
-    const y1 = midY - gapY, y2 = midY + 22 * ui;
+    while (!n && size > 11 && !fits(size, [sp.a, sp.b])) size -= 0.5;
+    const y1 = midY - gapY, y2 = midY + (n ? 44 : 22) * ui;
+    const make = (y) => (n ? ifThen2(ctx, sp, { at: [centerX(ctx), y], size }) : LG.ifThen(ctx.scene, sp, { at: [centerX(ctx), y], size, width }));
     S.nameT = T('Opposite Sides Test', [centerX(ctx), y1 - 14 * ui], { size: n ? 14 : 16, color: K.muted });
-    S.ifT = LG.ifThen(ctx.scene, sp, { at: [centerX(ctx), y1 + 4 * ui], size, width });
+    S.ifT = make(y1 + 4 * ui);
     await ctx.play(AnimGroup([Write(S.nameT, { runTime: 0.5 }), S.ifT.show()]));
     S.nameP = T('Parallelogram Sides Property', [centerX(ctx), y2 - 14 * ui], { size: n ? 14 : 16, color: K.muted });
-    S.ifP = LG.ifThen(ctx.scene, sp, { at: [centerX(ctx), y2 + 4 * ui], size, width });
+    S.ifP = make(y2 + 4 * ui);
     await ctx.play(S.ifP.show());
     await ctx.wait(0.4);
     await ctx.play(S.ifP.converse());
@@ -562,17 +625,24 @@
     await wipe(ctx);
     const w = (S.opts = options(ctx, YN, { layout: 'row' }));
     camNow(ctx, ABCD_SPEC(ctx, { bottom: w.inset().bottom }));
-    const sh = (S.sh = newShape(ctx)), P = sh.poly;
+    const P = polyOf(ctx, WD.ABCD);
+    S.sh = { poly: P };
     await ctx.play(P.show());
     S.par = PARS(P, 'gold');
     S.ticks = TICKS(P, 'gold', { at: 0.3 });
     await ctx.play(AnimGroup([...S.par.map((m) => m.show()), ...S.ticks.map((t) => t.show())]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
-    say(ctx, g === 'no' ? 'It must be one: a pair of opposite sides that is both parallel and equal forces the other pair into place. Next: why.' : 'Yes. One pair that is both parallel and equal forces the other pair into place. Next: why.', 'One pair parallel and equal is enough.');
+    say(ctx, g === 'no' ? 'It must be one: a pair both parallel and equal fixes the other pair. However D slides, AD and BC stay parallel. Next: why.' : 'Yes. One pair both parallel and equal fixes the other pair: however D slides, AD and BC stay parallel. Next: why.', 'One pair parallel and equal is enough.');
     await ctx.play(w.reveal('yes'));
-    await ctx.play(AnimGroup([segFlash(P.pt('D'), P.pt('C'), K.gold, 1.2), segFlash(P.pt('A'), P.pt('B'), K.gold, 1.2)]));
-    await ctx.play(AnimGroup(S.par.map((m) => m.flash ? m.flash() : Indicate(m.mobs, { runTime: 0.8 }))));
+    // slide D, with C kept at D + (B − A) so DC stays parallel and equal to AB; the dashed lines along AD and BC stay parallel
+    const box = visBox(ctx, LINE_BOX(ctx), { bottom: w.inset().bottom });
+    S.lines = [dashed(P.p('A'), P.p('D'), box), dashed(P.p('B'), P.p('C'), box)];
+    await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.6 }))));
+    const AB = [WD.ABCD.B[0] - WD.ABCD.A[0], WD.ABCD.B[1] - WD.ABCD.A[1]];
+    for (const D of [...WD.PE_SLIDE, WD.ABCD.D]) await ctx.play(P.morph({ D, C: [D[0] + AB[0], D[1] + AB[1]] }, { runTime: 0.7 }));
+    await ctx.play(fadeAnim(S.lines, 0.4));
+    S.lines = null;
   });
 
   beat('pe-need', {
@@ -607,7 +677,7 @@
     await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.7 }))));
     S.ang = { 1: amark(ctx, P, ANG[1], K.teal, 1, '1'), 2: amark(ctx, P, ANG[2], K.teal, 1, '2') };
     await ctx.play(LaggedStart([S.ang[1].show(), S.ang[2].show()], { lagRatio: 0.5 }));
-    S.rows = [topLine(ctx, 0, `${gd(rm('DC'))} = ${gd(rm('AB'))},\\quad ${tl(mA('1'))} = ${tl(mA('2'))},\\quad ${rm('DB')} = ${rm('DB')}`)];
+    S.rows = [topLine(ctx, 0, `${rm('DC')} = ${rm('AB')},\\quad ${tl(mA('1'))} = ${tl(mA('2'))},\\quad ${rm('DB')} = ${rm('DB')}`)];
     await ctx.play(Write(S.rows[0], { runTime: 0.9 }));
     const s1 = P.shade('DCB', { color: K.text, opacity: 0.13 }), s2 = P.shade('BAD', { color: K.text, opacity: 0.13 });
     await ctx.play(AnimGroup([fadeAnim(S.lines, 0.4), s1.show(), s2.show()].filter(Boolean)));
@@ -617,7 +687,7 @@
     await ctx.play(AnimGroup([s1.hide(), s2.hide()]));
     const pt2 = TICKS(P, 'pink');
     S.ticks.push(...pt2);
-    S.rows.push(topLine(ctx, 2, `${pk(rm('CB'))} = ${pk(rm('AD'))}`));
+    S.rows.push(topLine(ctx, 2, `${rm('CB')} = ${rm('AD')}`));
     await ctx.play(AnimGroup([segFlash(pt('C'), pt('B'), K.pink, 0.9), segFlash(pt('A'), pt('D'), K.pink, 0.9), ...pt2.map((t) => t.show()), Write(S.rows[2], { runTime: 0.7 })]));
   });
 
@@ -632,7 +702,7 @@
     S.card = await showCard(ctx, fresh, specFn);
   }
   beat('pe-test', {
-    learn: 'Both pairs of opposite sides are equal now: ABCD is a parallelogram by the Opposite Sides Test. Call this the *Parallel-and-Equal Test*.',
+    learn: 'By the Opposite Sides Test, ABCD is a parallelogram. So one pair both parallel and equal is enough: the *Parallel-and-Equal Test*.',
     teach: 'Parallel-and-Equal Test.',
     ask: 'Why is ABCD a parallelogram, and what does the Parallel-and-Equal Test say?',
     answer: 'DC = AB (given) and CB = AD (just proved): both pairs of opposite sides are equal, so the Opposite Sides Test applies. Parallel-and-Equal Test: a quadrilateral is a parallelogram if two opposite sides are both parallel and equal.',
@@ -645,9 +715,9 @@
 
   // ================================================================== 3. both pairs of opposite angles equal
   const ANG_SAY = {
-    yes: 'Yes. Equal opposite angles are enough, with nothing known about the sides. Next: why, using the 360° total.',
-    cant: 'The sides turn out not to matter: equal opposite angles are enough. Next: why, using the 360° total.',
-    no: 'It must be one: equal opposite angles are enough, with nothing known about the sides. Next: why, using the 360° total.',
+    yes: 'Yes. Equal opposite angles are enough, whatever the sides: the dashed lines stay parallel. Next: why, from the 360° total.',
+    cant: 'The sides don’t matter: as the shape changes, the dashed lines stay parallel in pairs. Next: why, from the 360° total.',
+    no: 'It must be one: with opposite angles equal, the dashed lines stay parallel as it changes. Next: why, from the 360° total.',
   };
   beat('angles-guess', {
     learn: 'Now say both pairs of opposite angles are equal, as the matching arcs show. Must ABCD be a parallelogram? Tap Yes, No or Can’t tell.',
@@ -669,8 +739,14 @@
     const g = await ctx.ask(w, { default: 'yes' });
     say(ctx, ANG_SAY[g] || ANG_SAY.yes, 'Equal opposite angles are enough.');
     await ctx.play(w.reveal('yes'));
-    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.C.flash()]));
-    await ctx.play(AnimGroup([S.arc.B.flash(), S.arc.D.flash()]));
+    // the shape changes (∡A from about 55° to 120°, the sides' ratio too) with opposite angles kept equal; the arcs and the
+    // dashed lines along the sides follow, and the dashed lines stay parallel in pairs
+    const box = visBox(ctx, LINE_BOX(ctx), { bottom: w.inset().bottom });
+    S.lines = [['A', 'B'], ['D', 'C'], ['A', 'D'], ['B', 'C']].map(([a, b]) => dashed(P.p(a), P.p(b), box));
+    await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.6 }))));
+    for (const to of [...WD.ANG_MORPH, WD.ABCD]) await ctx.play(P.morph(to, { runTime: 0.9 }));
+    await ctx.play(fadeAnim(S.lines, 0.4));
+    S.lines = null;
   });
 
   beat('angles-need', {
@@ -729,23 +805,40 @@
   });
 
   beat('angles-parallel', {
-    learn: 'Along AB, ∠A and ∠B are same-side interior angles adding to 180°, so AD ∥ BC. The same works along AD, so AB ∥ DC as well.',
-    teach: 'Same-side interior angles: both pairs ∥.',
-    ask: 'Why are AD ∥ BC and AB ∥ DC?',
-    answer: 'With AB as the transversal, ∠A and ∠B are same-side interior angles summing to 180°, so AD ∥ BC (Same-Side Interior Angles Test). In the same way ∡A + ∡D = 180°, so AB ∥ DC.',
+    learn: 'With AB as a transversal, ∠A and ∠B are same-side interior angles adding to 180°. By the Same-Side Interior Angles Test, AD ∥ BC.',
+    teach: 'Same-side interior angles: AD ∥ BC.',
+    ask: 'Why is AD ∥ BC?',
+    answer: 'With AB as the transversal, ∠A and ∠B are same-side interior angles, and ∡A + ∡B = 180°, so AD ∥ BC (Same-Side Interior Angles Test).',
   }, async (ctx) => {
     ctx.say();
     const P = S.P, pt = (v) => P.pt(v), box = notesLineBox(ctx);
     S.lines = [dashed(pt('A'), pt('B'), box), dashed(pt('A'), pt('D'), box), dashed(pt('B'), pt('C'), box)];
     await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.8 }))));
-    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.B.flash()]));
+    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.B.flash(), Indicate(S.notes[2], { scale: 1.08, runTime: 0.9 })]));
     S.par = PARS(P, 'pink');
     await ctx.play(AnimGroup(S.par.map((m) => m.show())));
+  });
+
+  beat('angles-swap', {
+    learn: '∡D equals ∡B, so it can take the place of ∡B in the sum: the angles at A and D add to 180° as well. So AB ∥ DC too.',
+    teach: 'Swap ∡D in for ∡B: AB ∥ DC.',
+    ask: 'Why is AB ∥ DC?',
+    answer: 'Since ∡D = ∡B, substituting into ∡A + ∡B = 180° gives ∡A + ∡D = 180°. With AD as the transversal, ∠A and ∠D are same-side interior angles adding to 180°, so AB ∥ DC (Same-Side Interior Angles Test).',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.P, pt = (v) => P.pt(v), box = notesLineBox(ctx);
     await ctx.play(fadeAnim(S.lines, 0.4));
+    S.lines = null;
+    // a copy of row 2 becomes row 3: ∡B fades out and ∡D flies in from row 0, where ∡D = ∡B
+    const copy = noteLabel(ctx, 2, S.notes[2].content);
+    await ctx.play(AnimGroup([S.arc.B.flash(), S.arc.D.flash()]));
+    await rewrite(ctx, 3, `${tl(mA('A'))} + ${lv(mA('D'))} = ${deg('180')}`, {
+      from: copy, extra: [S.notes[0]], runTime: 1.2,
+      key: [['\\measuredangle B', null], [null, '\\measuredangle D']],
+    });
     S.lines = [dashed(pt('A'), pt('D'), box), dashed(pt('A'), pt('B'), box), dashed(pt('D'), pt('C'), box)];
     await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.8 }))));
-    note(ctx, 3, `${tl(mA('A'))} + ${lv(mA('D'))} = ${deg('180')}`);
-    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.D.flash(), Write(S.notes[3], { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.D.flash()]));
     const g = PARS(P, 'gold');
     S.par.push(...g);
     await ctx.play(AnimGroup(g.map((m) => m.show())));
@@ -837,8 +930,8 @@
   });
 
   beat('diag-need', {
-    learn: 'Aim at a test we have. The Parallel-and-Equal Test needs DC and AB parallel and equal. Which triangles hold DC and AB?',
-    teach: 'Which triangles hold DC and AB?',
+    learn: 'Let’s reach a test we already have. The Parallel-and-Equal Test needs DC and AB parallel and equal. Which triangles contain DC and AB?',
+    teach: 'Which triangles contain DC and AB?',
     ask: 'Which test will the proof aim at, and where are DC and AB?',
     answer: 'The Parallel-and-Equal Test: show DC and AB are both parallel and equal. They are sides of △DEC and △BEA, the triangles the diagonals cut off at the top and bottom.',
   }, async (ctx) => {
@@ -876,7 +969,7 @@
   });
 
   beat('diag-parallel', {
-    learn: 'So DC = AB, and ∡3 = ∡4. Those are alternate interior angles along AC, so DC ∥ AB too: one pair both parallel and equal.',
+    learn: 'So DC = AB, and ∡3 = ∡4. They’re alternate interior angles with AC as a transversal, so DC ∥ AB too: one pair parallel and equal.',
     teach: 'One pair parallel and equal.',
     ask: 'Why are DC and AB both equal and parallel?',
     answer: 'They are corresponding sides of the congruent triangles, so DC = AB; and ∡3 = ∡4 (corresponding angles) are alternate interior angles of DC and AB with the transversal AC, so DC ∥ AB.',
@@ -890,7 +983,7 @@
     await ctx.play(pathFlash([pt('D'), pt('C'), pt('A'), pt('B')], K.lav, false, 1.3));
     S.ticks = TICKS(P, 'gold', { at: 0.3 });
     S.par = PARS(P, 'gold');
-    S.rows.push(topLine(ctx, 2, `${gd(rm('DC'))} = ${gd(rm('AB'))},\\quad ${gd(rm('DC'))} \\parallel ${gd(rm('AB'))}`));
+    S.rows.push(topLine(ctx, 2, `${rm('DC')} = ${rm('AB')},\\quad ${rm('DC')} \\parallel ${rm('AB')}`));
     await ctx.play(AnimGroup([segFlash(pt('D'), pt('C'), K.gold, 0.9), segFlash(pt('A'), pt('B'), K.gold, 0.9), ...S.ticks.map((t) => t.show()), ...S.par.map((m) => m.show()), Write(S.rows[2], { runTime: 0.8 })]));
   });
 
@@ -925,7 +1018,7 @@
     return out;
   }
   beat('five', {
-    learn: 'Five ways in all. Opposite sides: parallel, or equal. One pair: parallel and equal. Opposite angles equal. Diagonals bisecting.',
+    learn: 'Five ways: both pairs of opposite sides parallel, or equal; one pair parallel and equal; equal opposite angles; bisecting diagonals.',
     teach: 'Five ways to prove a parallelogram.',
     ask: 'What five facts each show that a quadrilateral is a parallelogram?',
     answer: 'Both pairs of opposite sides parallel (the definition); both pairs of opposite sides equal; one pair of opposite sides both parallel and equal; both pairs of opposite angles equal; diagonals that bisect each other.',
@@ -962,8 +1055,8 @@
     const d = await ctx.ask(w, { default: Object.assign({}, TF_KEY) });
     const sc = w.score(TF_KEY);
     say(ctx, sc.right === sc.total
-      ? 'All four match. Equal sides make a parallelogram, but a parallelogram needn’t have equal sides: the “if” and “then” matter.'
-      : 'The blue outlines show the answers. Equilateral makes a parallelogram, but not the reverse; and one parallel pair could be a trapezoid.',
+      ? 'All four match. Equal sides pass the Opposite Sides Test, but a parallelogram needn’t have equal sides: the “if” and “then” matter.'
+      : 'The blue outlines show the answers. Equilateral passes the Opposite Sides Test, but not the reverse; one parallel pair could be a trapezoid.',
     'The blue outlines show the answers.');
     void d;
     await ctx.play(w.reveal(TF_KEY));
@@ -1015,7 +1108,7 @@
     const P = (S.buic = polyOf(ctx, WD.BUIC));
     await ctx.play(P.show());
     S.bpar = [P.par('BC', 1, { color: K.gold }), P.par('UI', 1, { color: K.gold })];
-    S.ytRow = topLine(ctx, 0, `${gd('\\overline{\\mathrm{BC}}')} \\parallel ${gd('\\overline{\\mathrm{UI}}')}`);
+    S.ytRow = topLine(ctx, 0, '\\overline{\\mathrm{BC}} \\parallel \\overline{\\mathrm{UI}}');
     await ctx.play(AnimGroup([...S.bpar.map((m) => m.show()), Write(S.ytRow, { runTime: 0.8 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'eq' });
@@ -1027,7 +1120,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Here BC ∥ UI and CI = BU, yet BU and CI slope together: BUIC is a trapezoid. The equal pair must be the parallel pair.',
+    learn: 'Here BC ∥ UI and CI = BU, yet BU and CI close in toward each other: BUIC is a trapezoid. The equal pair must be the parallel pair.',
     teach: 'BUIC is a trapezoid.',
     ask: 'Why isn’t “BC ∥ UI and CI = BU” enough?',
     answer: 'Move U and I toward each other: BC ∥ UI still, and BU = CI = 4.9, but BC = 3.6 and UI = 2. BU and CI meet when extended, so BUIC is an isosceles trapezoid, not a parallelogram.',
@@ -1057,9 +1150,9 @@
     diag: 'We can’t see the wall’s diagonals. One pair, the upright edges, looks parallel and equal: the Parallel-and-Equal Test.',
   };
   beat('resolve-guess', {
-    learn: 'Back to the room. From the camera, the back wall’s left and right edges look parallel and just as tall. Which test is our eye using?',
+    learn: 'Back to the room. From the camera, the back wall’s left and right edges look parallel and just as tall. Which test uses just that clue?',
     teach: 'Tap one of the four tests below.',
-    ask: 'The back wall’s upright edges look parallel and equally tall. Which test is the eye using?',
+    ask: 'The back wall’s upright edges look parallel and equally tall. Which test uses just that clue?',
     answer: 'The Parallel-and-Equal Test: one pair of opposite sides that look both parallel and equal.',
   }, async (ctx) => {
     ctx.say();
@@ -1096,7 +1189,7 @@
     S.wallPar = [CH7.par(ctx.scene, wl.p, wl.s, 1, { color: K.gold }), CH7.par(ctx.scene, wl.q, wl.r, 1, { color: K.gold })];
     await ctx.play(AnimGroup([...S.wallPar.map((m) => m.show()), Write(labL, { runTime: 0.6 }), Write(labR, { runTime: 0.6 }), segFlash(wl.p, wl.s, K.gold, 0.9), segFlash(wl.q, wl.r, K.gold, 0.9)]));
     // the same person, at true size, in each corner of the real wall: tall room at the left, a low ceiling at the right
-    const h = 2.3, xl = -2.85, xr = 2.85;
+    const h = WD.ROOM.PERSON, xl = -2.85, xr = 2.85;
     const pl = FIG.person([off[0] + xl, off[1] + FIG.wallY(xl, false)], h), pr = FIG.person([off[0] + xr, off[1] + FIG.wallY(xr, false)], h);
     await ctx.play(LaggedStart([pl.show(), pr.show()], { lagRatio: 0.5 }));
     await ctx.play(AnimGroup([Indicate(S.ph.person.mobs, { scale: 1.06, runTime: 0.9 }), Indicate(pr.mobs, { scale: 1.1, runTime: 0.9 })]));
@@ -1109,8 +1202,9 @@
     'both pairs of opposite sides are equal (Opposite Sides Test),',
     'one pair of opposite sides is both parallel and equal (Parallel-and-Equal Test),',
     'both pairs of opposite angles are equal (Opposite Angles Test), or',
-    'its diagonals bisect each other (Diagonals Test). One parallel pair alone is not enough.',
+    'its diagonals bisect each other (Diagonals Test).',
   ];
+  const KEEP_FOOT = 'One parallel pair alone is not enough.';
   beat('takeaway', {
     learn: 'What to keep: five ways to prove a quadrilateral is a parallelogram. One parallel pair is never enough; parallel and equal, together, is.',
     teach: 'What to keep from this lesson.',
@@ -1119,9 +1213,10 @@
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.8);
-    const rows = (S.keep = list(ctx, KEEP, KEEP_HEAD, (k, x, y, w) => FIG.mini(FIVE[k], x, y, w)));
+    const rows = (S.keep = list(ctx, KEEP, KEEP_HEAD, (k, x, y, w) => FIG.mini(FIVE[k], x, y, w), KEEP_FOOT));
     await ctx.play(FadeIn(rows[0], { runTime: 0.5 }));
-    await ctx.play(LaggedStart(rows.slice(1).map((r) => AnimGroup([FIG.showMini(r.slice(0, -1)), Write(r[r.length - 1], { runTime: 0.9 })])), { lagRatio: 0.5 }));
+    await ctx.play(LaggedStart(rows.slice(1, -1).map((r) => AnimGroup([FIG.showMini(r.slice(0, -1)), Write(r[r.length - 1], { runTime: 0.9 })])), { lagRatio: 0.5 }));
+    await ctx.play(Write(rows[rows.length - 1][0], { runTime: 0.8 }));
   });
 
   beat('teaser', {
