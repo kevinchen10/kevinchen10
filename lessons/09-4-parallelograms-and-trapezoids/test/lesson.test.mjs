@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 40;
+const BEATS = 43;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -217,7 +217,18 @@ test('C slides: Continue opens only after both ends; the area is 14 at a = 0 and
   t = await labels(page);
   assert.ok(t.includes('8') && t.includes('28'), t.join('|'));
   assert.equal(await nextLocked(page), false);
-  assert.match(await text(page, '#caption'), /One formula covers both/);
+  assert.match(await text(page, '#caption'), /Does the formula still fit them\?/);
+  // the two ends go into the formula: 0, then b, flies into a's place
+  await goTo(page, await idx(page, 'trap-tri')); await settle(page); await page.waitForTimeout(300);
+  t = await labels(page);
+  assert.ok(t.some((x) => /^αABCD=.*⋅h\(0\+b\)=.*⋅hb$/.test(x)), t.join('|'));
+  await goTo(page, await idx(page, 'trap-para')); await settle(page); await page.waitForTimeout(300);
+  t = await labels(page);
+  assert.ok(t.some((x) => /^αABCD=.*⋅h\(b\+b\)=hb$/.test(x)), t.join('|'));
+  assert.ok(!t.some((x) => /h\(0\+b\)/.test(x)), t.join('|'));
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
+  assert.match(g['trap-morph'], /white dot at C along the dashed line/);
+  assert.match(g['shear-drag'], /white dot at B along the dashed line/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -232,7 +243,7 @@ test('your turn: the tempting "stays the same" gets a cross and its own explanat
   assert.match(g['your-turn-why'], /below 4/);
   await goTo(a.page, await idx(a.page, 'your-turn-why')); await settle(a.page); await a.page.waitForTimeout(300);
   const t = await labels(a.page);
-  assert.ok(t.includes('18.4') && t.includes('20') && t.includes('3.1'), t.join('|'));
+  assert.ok(t.includes('18.4') && t.includes('20') && t.includes('3.06'), t.join('|'));
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'less');
   assert.match(await text(b.page, '#caption'), /^Smaller/);
@@ -259,7 +270,8 @@ test('first-timer order: shown before asked, named after the picture, no confess
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('fish2', 'size-guess'); before('para', 'alt-def'); before('same-height', 'para-guess'); before('para-guess', 'need'); before('need', 'diagonal');
-  before('cancel', 'para-thm'); before('para-thm', 'shear-drag'); before('shear-drag', 'perim-guess'); before('trap-height', 'trap-guess');
+  before('cancel', 'para-thm'); before('para-thm', 'any-base'); before('any-base', 'para-num'); before('para-thm', 'shear-drag');
+  before('trap-morph', 'trap-tri'); before('trap-tri', 'trap-para'); before('trap-para', 'your-turn'); before('shear-drag', 'perim-guess'); before('trap-height', 'trap-guess');
   before('trap-need', 'trap-idea'); before('trap-idea', 'trap-perp'); before('trap-letters', 'trap-thm'); before('trap-thm', 'trap-morph');
   before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

@@ -46,6 +46,8 @@
   F.PG.still = [-4.9, -2.75, 4.7, 2.3];
   // altitudes dropped from points of BC in `alt-def` (the last one lands past D, on line AD extended)
   F.PG.drops = [0, 1.6, 3.2];
+  // `any-base`: the altitude to base AB, from D (its foot lands inside AB); AB times it is 21 too
+  F.PG.footAB = (() => { const { A, B, D } = F.PG, d = [B[0] - A[0], B[1] - A[1]], t = ((D[0] - A[0]) * d[0] + (D[1] - A[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]); return [A[0] + t * d[0], A[1] + t * d[1]]; })();
   // where the altitudes stand side by side in `same-height`
   F.PG.row = [5.2, 5.6, 6.0, 6.4];
 
@@ -57,6 +59,8 @@
   F.trapArea = (a, b, h) => 0.5 * h * (a + b);
   F.TZ.area = F.trapArea(F.TZ.a, F.TZ.b, F.TZ.h); // 19.25
   F.tzA = (cx) => cx - F.TZ.B[0]; // the top base a for C at x = cx (0 at cx = -2, 8 at cx = 6)
+  // the figure's own box for the steps that show it still (F at x = 4 and its name); the drag of C uses TZ.box
+  F.TZ.still = [-4.9, -2.75, 4.9, 2.3];
 
   // ---------------------------------------------------------------- your turn: the hinged 6-by-4 frame, pushed over to angle phi
   F.FRAME = { A: [-3, -2], D: [3, -2], side: 4, base: 6, phi0: 90, phi1: 50, box: [-3.9, -2.8, 4.9, 2.7], leanBox: [-3.7, -2.8, 6.3, 2.7] }; // leanBox: upright through 50° (C reaches x = 5.57)

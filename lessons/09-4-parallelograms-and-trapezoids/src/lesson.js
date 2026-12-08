@@ -10,9 +10,11 @@
   const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, tween } = E;
   const PT = root.PT;
   const K = { text: '#FFFFFF', muted: '#888888', teal: '#5CD0B3', gold: '#F0AC5F', pink: '#EE8FC6', lav: '#C08CE8', violet: '#8C93F5' };
-  // Colors in the words (inside $...$ only): α teal, the base AD gold, the altitudes BE and DF pink, the perimeter ρ violet.
+  // Colors in the words (inside $...$ only): α teal, the base AD gold, the altitudes BE and DF pink, the perimeter ρ violet,
+  // the triangles △ABD teal and △CDB lavender.
   // The trapezoid section adds BC and the letters a, b, h with ctx.tint.
-  const TINT = [['\\alpha', K.teal, 'tex'], ['AD', K.gold, 'tex'], ['BE', K.pink, 'tex'], ['DF', K.pink, 'tex'], ['\\rho', K.violet, 'tex']];
+  const TINT = [['\\alpha', K.teal, 'tex'], ['AD', K.gold, 'tex'], ['BE', K.pink, 'tex'], ['DF', K.pink, 'tex'], ['\\rho', K.violet, 'tex'],
+    ['\\alpha\\triangle ABD', K.teal, 'tex'], ['\\triangle ABD', K.teal, 'tex'], ['\\triangle CDB', K.lav, 'tex']];
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -143,7 +145,7 @@
   });
 
   beat('fish2', {
-    learn: 'In *On Growth and Form*, Thompson slanted the rectangles into parallelograms. The fish became *Sternoptyx diaphana*, of a different genus.',
+    learn: 'Thompson slanted the rectangles in *On Growth and Form*. The fish became *Sternoptyx diaphana*, of another genus (group of species).',
     teach: 'Watch the copy\'s grid lean over.',
     ask: 'What happens to the fish when the grid\'s rectangles are slanted into parallelograms?',
     answer: 'It becomes the shape of another species, Sternoptyx diaphana, from a different genus.',
@@ -232,7 +234,7 @@
   });
 
   beat('same-height', {
-    learn: 'They\'re all equal: perpendicular segments joining two parallel lines have one length. That\'s the Equal Perpendiculars Theorem.',
+    learn: 'They\'re equal: by the Equal Perpendiculars Theorem, perpendicular segments joining two parallel lines all have the same length.',
     teach: 'Watch the altitudes line up.',
     ask: 'Why are all the altitudes between AD and BC equal?',
     answer: 'They are perpendicular segments joining two parallel lines, and by the Equal Perpendiculars Theorem all such segments have the same length.',
@@ -291,7 +293,7 @@
   });
 
   beat('diagonal', {
-    learn: 'One straight cut does it: the diagonal $\\overline{BD}$, joining two opposite corners. It splits ▱ABCD into two triangles, △ABD and △CDB.',
+    learn: 'One straight cut does it: the diagonal $\\overline{BD}$, joining two opposite corners. It splits ▱ABCD into two triangles, $\\triangle ABD$ and $\\triangle CDB$.',
     teach: 'Watch diagonal BD cut it in two.',
     ask: 'How does one cut turn ▱ABCD into triangles?',
     answer: 'The diagonal BD splits it into △ABD and △CDB.',
@@ -308,7 +310,7 @@
   });
 
   beat('congruent', {
-    learn: 'Opposite sides of a parallelogram are equal and BD is shared, so △ABD ≅ △CDB by S.S.S. The Area Postulate gives them equal areas.',
+    learn: 'Opposite sides of a parallelogram are equal and BD is shared, so $\\triangle ABD \\cong \\triangle CDB$ by S.S.S. The Area Postulate gives them equal areas.',
     teach: 'Watch the matching sides get their marks.',
     ask: 'Why do △ABD and △CDB have equal areas?',
     answer: 'AB = CD and AD = CB (the Parallelogram Sides Property) and BD is shared, so △ABD ≅ △CDB by S.S.S.; congruent triangles have equal areas by the Area Postulate.',
@@ -323,7 +325,7 @@
   });
 
   beat('tri-area', {
-    learn: 'The two triangles make up ▱ABCD, and their areas are equal. So $\\alpha\\,\\text{▱}ABCD$ is twice the area of △ABD.',
+    learn: 'By the Area Postulate, ▱ABCD\'s area is the two triangles\' areas added. They\'re equal, so $\\alpha\\,\\text{▱}ABCD$ is twice the area of $\\triangle ABD$.',
     teach: 'Watch the sum become a double.',
     ask: 'How is α▱ABCD related to α△ABD?',
     answer: 'By the Area Postulate α▱ABCD = α△ABD + α△CDB, and the two areas are equal, so α▱ABCD = 2 · α△ABD.',
@@ -337,7 +339,7 @@
   });
 
   beat('double', {
-    learn: '$\\overline{BE}$ is also △ABD\'s altitude to the base $\\overline{AD}$, so by the Triangle Area Theorem, $\\alpha\\triangle ABD = \\tfrac12 \\cdot AD \\cdot BE$.',
+    learn: '$\\overline{BE}$ is also $\\triangle ABD$\'s altitude to the base $\\overline{AD}$, so by the Triangle Area Theorem, $\\alpha\\triangle ABD = \\tfrac12 \\cdot AD \\cdot BE$.',
     teach: 'Watch α△ABD become ½ · AD · BE.',
     ask: 'What is α△ABD?',
     answer: 'BE is the altitude of △ABD to base AD, so α△ABD = ½ · AD · BE, and α▱ABCD = 2 · ½ · AD · BE.',
@@ -368,7 +370,7 @@
   const PG_WORDS = 'a base\'s length times the length of the altitude drawn to it';
   const PG_THM = { name: 'Parallelogram Area Theorem', text: `Every parallelogram's area equals ${PG_WORDS}: $${A_} = ${gold('b')}\\,${pink('h')}$. Any side may be the base.` };
   beat('para-thm', {
-    learn: `That's the *Parallelogram Area Theorem*: a parallelogram's area is ${PG_WORDS}, for any base.`,
+    learn: `That's the *Parallelogram Area Theorem*: a parallelogram's area is ${PG_WORDS}.`,
     teach: 'Read the theorem on the card.',
     ask: 'What does the Parallelogram Area Theorem say?',
     answer: `Every parallelogram's area equals ${PG_WORDS}: α = b h, and any side may be the base.`,
@@ -380,6 +382,21 @@
     await ctx.play(card.flash());
   });
 
+  // why any side may be the base: the altitude to AB, from D, and the same proof with the corners renamed
+  beat('any-base', {
+    learn: 'Any side can be the base. For AB, the altitude comes from D. Rename the corners so AB is called AD, and the same proof works.',
+    teach: 'Watch the altitude from D to AB.',
+    ask: 'Why may any side of a parallelogram be taken as its base?',
+    answer: 'Rename the corners so the chosen side is AD; the same proof (diagonal, congruent triangles, Triangle Area Theorem) gives that base times the altitude drawn to it. For base AB the altitude comes from D.',
+  }, async (ctx) => {
+    ctx.say();
+    const g = S.pg;
+    await ctx.play(ShowPassingFlash(Line(PG.A, PG.B, { stroke: K.text, width: 2, z: 14 }), { color: K.text, strokeWidth: 7, runTime: 1 }));
+    g.altAB = CH9.altitude(ctx.scene, PG.D, PG.A, PG.B, { color: K.text, width: 3, z: 14 });
+    await ctx.play(g.altAB.show({ runTime: 1.1 }));
+    await ctx.wait(0.8);
+  });
+
   beat('para-num', {
     learn: 'Here the base is $AD = 6$ and the altitude is $BE = 3.5$, so $\\alpha\\,\\text{▱}ABCD = 6 \\cdot 3.5 = 21$ square units.',
     teach: 'Watch 6 and 3.5 fly into the formula.',
@@ -388,7 +405,7 @@
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs, g = S.pg;
-    await ctx.play(S.card.hide());
+    await ctx.play(AnimGroup([S.card.hide(), fadeOf([g.altAB.mobs], 0.5)]));
     await ctx.play(cam(ctx, PG.still, eq.inset(), 0.6));
     g.l6 = lab(ctx, gold('6'), [0.6, PG.A[1]], 'below', { gap: 12 }); // right of E's name, under AD
     g.l35 = lab(ctx, pink('3.5'), [PG.B[0], -0.6], 'right', { gap: 8 });
@@ -400,7 +417,7 @@
   // ================================================================== slide the top side (live): same base, same altitude, same area
   const SPOTS = 3;
   beat('shear-drag', {
-    learn: 'Slide the top side along its line, so the figure leans more or less. Try 3 spots, far apart. Watch the base, the altitude and the area.',
+    learn: 'Drag the white dot at B along the dashed line to 3 spots, far apart. Watch the base, the altitude and the area.',
     teach: 'Drag the white dot at B to 3 spots.',
     ask: 'As the top side slides along its line, what happens to the base, the altitude and the area?',
     answer: 'Nothing: AD stays 6, BE stays 3.5 (the distance between the parallel lines), so the area stays 21 at every spot.',
@@ -503,7 +520,7 @@
     return z;
   }
   beat('trapezoid', {
-    learn: 'Now a *trapezoid*, ABCD: just one pair of its sides are parallel, its *bases*. Here they are $\\overline{AD}$ along the bottom and $\\overline{BC}$ along the top.',
+    learn: 'Now a *trapezoid*, ABCD: just one pair of its sides is parallel, its *bases*. Here they are $\\overline{AD}$ along the bottom and $\\overline{BC}$ along the top.',
     teach: 'Watch the two bases, AD and BC, light up.',
     ask: 'What are the bases of trapezoid ABCD?',
     answer: 'Its one pair of parallel sides: AD along the bottom and BC along the top.',
@@ -513,7 +530,7 @@
     await wipe(ctx);
     ctx.say();
     const z = buildTZ(ctx);
-    camNow(ctx, TZ.box);
+    camNow(ctx, TZ.still);
     await ctx.play(Create(z.reg.line, { runTime: 1.1 }));
     addRegion(ctx, z.reg);
     await ctx.play(LaggedStart(z.names.map((n) => Write(n, { runTime: 0.4 })), { lagRatio: 0.3 }));
@@ -522,7 +539,7 @@
   });
 
   beat('trap-height', {
-    learn: 'Call the bases\' lengths $b$ and $a$. An altitude joins them at a right angle, as in the parallelogram; call its length $h$.',
+    learn: 'Call the bases\' lengths $b$ and $a$, and the length of an altitude between them $h$.',
     teach: 'Watch the letters b, a and h appear.',
     ask: 'What do the letters a, b and h stand for?',
     answer: 'b and a are the lengths of the bases AD and BC; h is the length of the altitude BE between them.',
@@ -545,7 +562,7 @@
     half: 'Right: $\\tfrac12 \\cdot h\\,(a + b)$, half the altitude times the sum of the bases. The next steps prove it.',
     ah: '$a \\cdot h$ is too small: it leaves out the parts beyond the short base. The area is $\\tfrac12 \\cdot h\\,(a + b)$.',
     bh: '$b \\cdot h$ is a parallelogram on the long base, too big. The area is $\\tfrac12 \\cdot h\\,(a + b)$.',
-    full: '$h\\,(a + b)$ is twice too big: it\'s the area of two such trapezoids fitted together. One is $\\tfrac12 \\cdot h\\,(a + b)$.',
+    full: '$h\\,(a + b)$ is even more than $b \\cdot h$, the rectangle on the long base, which already holds the whole trapezoid. The area is $\\tfrac12 \\cdot h\\,(a + b)$.',
   };
   beat('trap-guess', {
     learn: 'What is the trapezoid\'s area, written with $a$, $b$ and $h$?',
@@ -555,7 +572,7 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, TRAP_OPTS));
-    await ctx.play(cam(ctx, TZ.box, { bottom: w.inset().bottom }, 0.8));
+    await ctx.play(cam(ctx, TZ.still, { bottom: w.inset().bottom }, 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'half' });
     tell(ctx, TRAP_SAY[g] || TRAP_SAY.half, 'The area is ½\u00a0·\u00a0h(a\u00a0+\u00a0b).');
@@ -565,14 +582,14 @@
 
   // ---------------------------------------------------------------- the proof: the need, the idea (DF), the sum
   beat('trap-need', {
-    learn: 'The parallelogram\'s trick fails here. Diagonal $\\overline{BD}$ still cuts ABCD into two triangles, but △CDB is smaller, so they aren\'t congruent.',
+    learn: 'The parallelogram\'s trick fails here. Diagonal $\\overline{BD}$ still cuts ABCD into two triangles, but $\\triangle CDB$ is smaller, so they aren\'t congruent.',
     teach: 'Watch diagonal BD split the trapezoid.',
     ask: 'Why can\'t the trapezoid\'s area be found by doubling one triangle?',
     answer: 'BD cuts it into △ABD and △CDB, but they aren\'t congruent (△CDB is smaller), so their areas differ.',
   }, async (ctx) => {
     ctx.say();
     const z = S.tz;
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, TZ.box, null, 0.8)]));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, TZ.still, null, 0.8)]));
     z.bd = seg(TZ.B, TZ.D, K.muted, { width: 2, z: 12 });
     await ctx.play(Create(z.bd, { runTime: 0.8 }));
     z.abd = region(ctx, [TZ.A, TZ.B, TZ.D], { width: 0, fill: K.teal, fillOpacity: 0.3, z: 8 });
@@ -583,7 +600,7 @@
   });
 
   beat('trap-idea', {
-    learn: 'So add their areas instead. △ABD has base $\\overline{AD}$ and altitude $\\overline{BE}$. △CDB has base $\\overline{BC}$. Where is its altitude?',
+    learn: 'So add their areas instead. $\\triangle ABD$\'s base and altitude are already drawn. $\\triangle CDB$ has base $\\overline{BC}$. Where is its altitude?',
     teach: 'Think: where is △CDB\'s altitude?',
     ask: '△CDB has base BC. Where is its altitude to that base?',
     answer: 'It runs from D, the corner across from BC, to line BC at a right angle; it lands on BC extended past C.',
@@ -598,7 +615,7 @@
   });
 
   beat('trap-perp', {
-    learn: 'It must meet line BC at a right angle. So extend $\\overline{BC}$ past C, and drop $\\overline{DF}$ from D straight up to it, landing at F.',
+    learn: 'It must meet line $BC$ at a right angle. So extend $\\overline{BC}$ past C and draw $\\overline{DF}$ from D straight up to it, meeting it at F.',
     teach: 'Watch DF rise from D to line BC, extended.',
     ask: 'Where is the altitude of △CDB to base BC?',
     answer: 'DF, from D to F on line BC extended past C, meeting it at a right angle.',
@@ -619,7 +636,7 @@
     ctx.say();
     const z = S.tz;
     const eq = (S.eqs = eqsOf(ctx));
-    await ctx.play(cam(ctx, TZ.box, eq.inset(), 0.8));
+    await ctx.play(cam(ctx, TZ.still, eq.inset(), 0.8));
     z.ticks = [CH5.ticks(ctx.scene, TZ.B, TZ.E, 1, { color: K.text, at: 0.3 }), CH5.ticks(ctx.scene, TZ.D, TZ.F, 1, { color: K.text, at: 0.3 })];
     await ctx.play(AnimGroup([...z.ticks.map((t) => t.show()), ShowPassingFlash(z.alt.seg.line, { color: K.pink, strokeWidth: 8, runTime: 1 }), ShowPassingFlash(z.df.seg.line, { color: K.pink, strokeWidth: 8, runTime: 1 })]));
     await ctx.play(eq.add(`${pink('DF')} = ${pink('BE')}`, { id: 'de' }).anim);
@@ -684,21 +701,21 @@
     ctx.tint([['AD', K.gold, 'tex'], ['BC', K.lav, 'tex'], ['BE', K.pink, 'tex']]);
     ctx.say();
     const card = (S.card = cardOf(ctx, TZ_THM, 'bottom'));
-    await ctx.play(cam(ctx, TZ.box, ins(S.eqs.inset(), card.inset()), 0.8));
+    await ctx.play(cam(ctx, TZ.still, ins(S.eqs.inset(), card.inset()), 0.8));
     await ctx.play(card.show());
     await ctx.play(card.flash());
   });
 
   beat('trap-num', {
-    learn: 'Here $b = 8$, $a = 3$ and $h = 3.5$. So the trapezoid\'s area is $\\tfrac12 \\cdot 3.5 \\cdot (3 + 8) = 19.25$ square units.',
+    learn: 'Here $b = 8$, $a = 3$ and $h = 3.5$. So the trapezoid\'s area is $\\tfrac12 \\cdot 3.5\\,(3 + 8) = 19.25$ square units.',
     teach: 'Watch 3.5, 3 and 8 fly into the formula.',
     ask: 'What is the area of the trapezoid?',
-    answer: 'b = 8, a = 3 and h = 3.5, so αABCD = ½ · 3.5 · (3 + 8) = ½ · 3.5 · 11 = 19.25 square units.',
+    answer: 'b = 8, a = 3 and h = 3.5, so αABCD = ½ · 3.5(3 + 8) = ½ · 3.5 · 11 = 19.25 square units.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs;
     await ctx.play(AnimGroup([S.card.hide(), eq.remove('s')]));
-    await ctx.play(cam(ctx, TZ.box, eq.inset(), 0.6));
+    await ctx.play(cam(ctx, TZ.still, eq.inset(), 0.6));
     const v = eq.add(`${gold('b')} = ${gold('8')},\\; ${lav('a')} = ${lav('3')},\\; ${pink('h')} = ${pink('3.5')}`, { id: 'v' });
     await ctx.play(v.anim);
     await ctx.wait(0.3);
@@ -708,10 +725,10 @@
 
   // ================================================================== slide C (live): the formula holds a triangle and a parallelogram too
   beat('trap-morph', {
-    learn: 'Drag C along the top line, all the way left and then all the way right. Watch the top base $a$ and the area.',
-    teach: 'Drag the white dot C to each end.',
+    learn: 'Drag the white dot at C along the dashed line, all the way left, then all the way right. Watch $a$ and the area.',
+    teach: 'Drag the white dot at C to each end.',
     ask: 'What does the trapezoid become when its top base a shrinks to 0, and when it grows to b?',
-    answer: 'At a = 0 a triangle, with area ½ · h · b; at a = b a parallelogram, with area h · b. The trapezoid formula gives both.',
+    answer: 'At a = 0 a triangle (area 14 here); at a = b a parallelogram (area 28). Neither is a trapezoid any more.',
   }, async (ctx) => {
     ctx.tint([['AD', null], ['BC', null], ['BE', null]]);
     ctx.say();
@@ -734,7 +751,7 @@
     await ctx.play(AnimGroup([Create(z.track, { runTime: 0.8 }), ro.show(), FadeIn(S.counter, { runTime: 0.5 })]));
     const done = () => low && high;
     const h = (S.handle = CH9.handle(ctx.scene, z.C, {
-      id: 'C', label: 'The white dot at C: drag it along the top line', project: (q) => [q[0], TZ.y], bounds: [TZ.cMin, TZ.y, TZ.cMax, TZ.y], keyStep: 0.5,
+      id: 'C', label: 'The white dot at C: drag it along the dashed line', project: (q) => [q[0], TZ.y], bounds: [TZ.cMin, TZ.y, TZ.cMax, TZ.y], keyStep: 0.5,
       onRelease: (v) => {
         const a = PT.tzA(v[0]);
         if (a <= 0.1) low = true;
@@ -742,7 +759,7 @@
         ctx.store.C = v.slice(); ctx.store.low = low; ctx.store.high = high;
         S.counter.setContent(cnt());
         try {
-          if (done()) tell(ctx, 'At $a = 0$ it\'s a triangle, area $\\tfrac12 \\cdot h \\cdot b$. At $a = b$ it\'s a parallelogram, area $h \\cdot b$. One formula covers both.', 'One formula covers both ends.');
+          if (done()) tell(ctx, 'At $a = 0$ it\'s a triangle; at $a = b$, a parallelogram. Neither end is a trapezoid. Does the formula still fit them?', 'A triangle and a parallelogram: does the formula fit?');
         } catch (e) { /* the beat has moved on */ }
         ctx.poke();
       },
@@ -758,6 +775,45 @@
     await ctx.explore({ done, progress: () => (low ? 1 : 0) + (high ? 1 : 0) });
     h.lock();
     await moveOn(ctx);
+  });
+
+  // the two ends, put into the formula: a = 0 (C on B) and a = b (C at the far end)
+  const TZ_F = `${TZ_A} = ${half} \\cdot ${pink('h')}\\,(${lav('a')} + ${gold('b')})`;
+  beat('trap-tri', {
+    learn: 'It does. With $a = 0$ the formula gives $\\tfrac12 \\cdot h\\,(0 + b) = \\tfrac12 \\cdot h\\,b$: half the base times the altitude, the triangle\'s area.',
+    teach: 'Watch 0 take the place of a.',
+    ask: 'What does the trapezoid formula give when a = 0?',
+    answer: '½ · h(0 + b) = ½ · h b, half the base times the altitude: the Triangle Area Theorem (½ · 3.5 · 8 = 14 here).',
+  }, async (ctx) => {
+    ctx.say();
+    const z = S.tz;
+    await ctx.play(AnimGroup([S.ro.hide(), S.handle.hide(), fadeOf([S.counter, z.track], 0.4)]));
+    S.ro = null; S.handle = null;
+    const eq = (S.eqs = eqsOf(ctx));
+    // C lands on B: the top base and C's name go with it (triangle ABD has neither)
+    await ctx.play(AnimGroup([cam(ctx, TZ.still, eq.inset(), 1), tween(z.C, { 0: TZ.cMin }, { runTime: 1 }), FadeOut([z.la, z.names[2]], { runTime: 0.6 })]));
+    await ctx.play(eq.add(TZ_F, { id: 'f' }).anim);
+    const v = eq.add(`${lav('a')} = ${lav('0')}`, { id: 'v' });
+    await ctx.play(v.anim);
+    await ctx.wait(0.3);
+    await ctx.play(morphDown(ctx, eq, 'f', 'z', `${TZ_A} = ${half} \\cdot ${pink('h')}\\,(${lav('0')} + ${gold('b')}) = ${half} \\cdot ${pink('h')}\\,${gold('b')}`, { extra: [v.label], key: [['a', null]], runTime: 1.4 }));
+  });
+
+  beat('trap-para', {
+    learn: 'With $a = b$ it gives $\\tfrac12 \\cdot h\\,(b + b) = h\\,b$: the base times the altitude, the parallelogram\'s area. One formula fits all three shapes.',
+    teach: 'Watch b take the place of a.',
+    ask: 'What does the trapezoid formula give when a = b?',
+    answer: '½ · h(b + b) = ½ · h · 2b = h b, base times altitude: the Parallelogram Area Theorem (3.5 · 8 = 28 here).',
+  }, async (ctx) => {
+    ctx.say();
+    const z = S.tz, eq = S.eqs;
+    await ctx.play(AnimGroup([eq.remove('z'), eq.remove('v')]));
+    await ctx.play(AnimGroup([cam(ctx, TZ.box, eq.inset(), 1.4), tween(z.C, { 0: TZ.cMax }, { runTime: 1.4 })]));
+    await ctx.play(FadeIn([z.names[2], z.la], { runTime: 0.5 }));
+    const v = eq.add(`${lav('a')} = ${gold('b')}`, { id: 'v' });
+    await ctx.play(v.anim);
+    await ctx.wait(0.3);
+    await ctx.play(morphDown(ctx, eq, 'f', 'z', `${TZ_A} = ${half} \\cdot ${pink('h')}\\,(${gold('b')} + ${gold('b')}) = ${pink('h')}\\,${gold('b')}`, { extra: [v.label], key: [['a', null]], runTime: 1.4 }));
   });
 
   // ================================================================== your turn: the hinged 6-by-4 frame
@@ -780,13 +836,12 @@
     more: 'The base stays 6, and the altitude can only drop below 4 as the frame leans. So the area gets smaller.',
   };
   beat('your-turn', {
-    learn: 'Your turn. This 6-by-4 frame is hinged at its corners. Push its top over to the right. What happens to the area inside?',
+    learn: 'Your turn. This 6-by-4 frame is hinged at its corners. If its top is pushed over to the right, what happens to the area inside?',
     teach: 'Tap one of the three boxes below.',
     ask: 'A 6-by-4 rectangular frame hinged at its corners is pushed over into a parallelogram. What happens to its area?',
     answer: 'It gets smaller: the sides stay 6 and 4, but the altitude falls below 4 (24 square units upright, about 18.4 at 50°).',
   }, async (ctx) => {
     ctx.tint([['a', null], ['b', null], ['h', null]]);
-    await ctx.play(AnimGroup([S.ro.hide(), S.handle.hide()]));
     await wipe(ctx);
     ctx.say();
     const f = buildFrame(ctx);
@@ -818,7 +873,7 @@
     const P = () => PT.framePts(f.phi);
     f.alt = CH9.altitude(ctx.scene, () => P().B, FR.A, FR.D, { color: K.pink, width: 4, z: 14 });
     const ro = (S.ro = CH9.readout(ctx.scene, [
-      { id: 'h', tex: '\\text{altitude}', color: K.pink, dp: 1, value: () => PT.frameAlt(f.phi), max: 10 },
+      { id: 'h', tex: '\\text{altitude}', color: K.pink, dp: 2, value: () => PT.frameAlt(f.phi), max: 10 }, // 3.06 at 50°, so 6 · 3.06 ≈ 18.4 checks
       { id: 'p', tex: '\\rho', color: K.violet, dp: 1, value: () => PT.framePerim(), max: 99.9 },
       { id: 'a', tex: '\\alpha', color: K.teal, dp: 1, value: () => PT.frameArea(f.phi), bar: { max: 24 }, max: 99.9 },
     ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
