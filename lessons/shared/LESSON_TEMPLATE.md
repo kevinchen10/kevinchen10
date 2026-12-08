@@ -500,3 +500,83 @@ await ctx.play(TransformMatchingTex(ineq, done, { extra: [sub], key: [['\\measur
 - One `TransformMatchingTex` per beat, and only when at most about 3 symbols change while the rest of the line stays still;
   give it about 1 to 1.5 s (`run_time: 1.2` is the default). Never morph a whole line into an unrelated one: use a plain
   FadeOut / FadeIn there.
+
+## 15. Widget APIs added for Chapter 8
+
+### CH8 (src/ch8.js, loaded after CH5)
+
+Reflections, slides and turns: pure helpers and motions, line-art figures whose images follow them live, mirror lines, a
+tap-a-spot guess, and three HUD parts (a definition or theorem card, an equation stack that morphs in place, the takeaway list).
+World units, y up. A point is `[x, y]` or a function returning one; a line is `[p, q]` (two distinct points, either may be a
+function) or a function returning such a pair; live points and lines are re-read every frame, so call `ctx.poke()` from the
+driving `W.dragPoint` / `fan.drag`. Every method that animates returns an Anim that carries its scene, so `finish()` (instant
+replay, Back, resize) lands exactly where playing does. Sizes in px are CSS px × `scene.uiScale`. Colors default to white
+`#FFFFFF` or grey `#888888`; only `pointGuess` uses yellow (the guess) and truth blue (its answer). Point names are always white.
+World parts have `region(pad)` → `[x0, y0, x1, y1]`; HUD parts have `inset()` → `{ right }`, `{ left }`, `{ top }` or `{ bottom }`
+in px for `ctx.frame(region, { insets })`.
+
+Pure helpers and motions (also `require('./ch8.js')` in Node):
+- `CH8.reflect(x, line)`, `CH8.turn(x, c, deg)` (counterclockwise), `CH8.slide(x, v)`: `x` a point or an array of points.
+- `CH8.foot(p, line)`, `CH8.perpBisector(p, q)` → `[m, m + rot90(q − p)]` (throws when p = q), `CH8.meet(l1, l2)` → point or
+  `null` for parallels, `CH8.lineAngle(l1, l2)` → [0, 90], `CH8.dist(p, line)` ≥ 0, `CH8.side(p, line)` → 1 left of p0→p1, −1 right, 0 on it.
+- Motions are functions `T(x)` (a point or an array) with `T.kind`, `T.path(p, t)` (t in [0, 1]; `path(p, 0)` = p, `path(p, 1)` = T(p)),
+  `T.inverse()` and `T.lines` (the mirror lines used): `CH8.reflector(line)` ('reflect': `F + (p − F)·cos(πt)`, the fold seen
+  edge-on, F the foot), `CH8.slider(v)` ('slide'), `CH8.turner(c, deg)` ('turn'), `CH8.then(T1, T2, …)` ('composite': T1 first,
+  each part in an equal slice of t). Lines, centers and vectors may be live.
+- 08-3: `CH8.then(CH8.reflector([[0, 0], [0, 1]]), CH8.reflector([[6, 0], [6, 1]]))([-4.5, 1.6])` → `[7.5, 1.6]`.
+
+`CH8.figure(scene, spec, opts)`:
+- `spec`: `{ id, paths: [{ pts: [ref, …], closed, dash, width }], points: { A: { p, name = id, nameDeg, dot = true } } }`. A ref is a
+  point id or a literal `[x, y]` (plain line art, moved with the figure). `name: ''` draws no name. Without `nameDeg` a name sits away
+  from the figure's center; a given `nameDeg` turns, slides and flips with the figure.
+- `opts`: `{ color '#FFFFFF', dotColor (color), width 2, z 0, names true, size 19, nameGap 16, look 'line' | 'tracing' (grey strokes,
+  0.08 white fill on closed paths), prime '', rename ({ A: 'D', … }) }`.
+- `p(id)`, `pts()`, `pos(ref)`, `name(id)`, `paths`, `dots`, `names`, `mobs`;
+  `show({ lag 0.08, runTime 1.2 })` (paths draw on staggered, dots fade in, names write; `runTime: 0` puts it all on stage at once),
+  `hide({ runTime 0.5 })`.
+- `image(T, { color, dotColor, prime '′', rename, look, names, id })` → a new figure, built hidden, whose every point is T(source point),
+  live: it follows drags of the source and of the lines in T. `arrive({ how 'move' | 'fade', runTime 1.4 })` (on an image): with
+  'move' it starts on top of its source and travels along `T.path` (a reflector folds through the mirror, a composite runs its parts
+  in turn), then its names write; 'fade' fades it in where it ends.
+- `moveBy(T, { runTime 1.2 })` moves the figure itself along `T.path` and leaves it at T (images of it follow). `copy(opts)` → a static,
+  hidden figure where this one is now (a tracing copy is grey unless given a color).
+- `pickable({ pad 0.25 })` → `{ mob, hit }` for `W.choice` items: `mob` recolors every path, `hit` is the padded hull, `data-fig="<id>"`.
+- `set({ color, width, dash, opacity })`, `flash()` (Indicate on every path), `nameDir(id)`, `region(pad = 0.5)`.
+
+`CH8.mirror(scene, line, { name 'ℓ', color '#C08CE8', nameColor (color), clip (the free stage, 6 px in), width 2.5, dash, arrows true,
+nameAt 0.92, nameSide 1 (left of p→q) | −1, size 19, z 1 })`: the line clipped to the frame (re-clipped every frame), arrowheads
+at both ends, the name at `nameAt` along the clipped segment. Names such as `'ℓ₁'` or `"A′"` become KaTeX (`CH8.nameTex`).
+`line()` (current), `ends()` (clipped), `show({ runTime 0.9 })` (draws from the middle outward, then arrows and name), `hide()`,
+`flash()`, `set({ color, width, dash, opacity })`, `lineMob`, `heads`, `nameMob`, `mobs`, `region(pad = 0.5)` (around the line's two points).
+
+`CH8.pointGuess(scene, { id 'pg', bounds [x0, y0, x1, y1], start null, snap 0, r 8, label 'Tap to place your guess', z 40 })`:
+- A tap (or drag) anywhere in `bounds` (`data-track="<id>"`) places the yellow dot with its thin yellow crosshair; the dot
+  (`data-marker="<id>"`) drags, keeping the grab offset. Keyboard: Tab focuses the track, arrows move 0.1 (Shift 0.5, at least `snap`),
+  Enter or Space commits. Clamped to bounds, snapped to a `snap` grid.
+- **`draft` is a property** (as every W widget): `undefined` until the first placement, then `[x, y]`, which is what `ctx.ask` reads
+  and returns. `pos()` → the dot now or `null` (a keyboard draft exists before it is committed); `committed()`; `setDraft(p)`
+  (places and commits; `null` clears); `onDraft(fn)` (every move), `onCommit(fn)` (first placement), `on(fn)`; `lock()`; `value()`
+  (= draft); `judge(truth, tol = 0.6)` → 'right' | 'wrong' (pure; 'wrong' with no draft); `judged()` after a reveal.
+- `reveal(truth, { tol 0.6, markWrong false, name, nameDeg 45, size 19, runTime 1 })`: the answer draws as a truth-blue dot (on top of
+  the guess, smaller) with its white name; within `tol` a green check beside the pick, else a dashed grey line from the pick to the
+  answer and, only with `markWrong`, a red cross. The name and the mark move away from a close pick. `revealMobs`.
+- `await ctx.ask(g, { default: [x, y] })`; on a rebuild the player calls `setDraft(saved)` and `lock()`, and the beat plays
+  `g.reveal(...)` as usual (instantly).
+
+`CH8.card(scene, { title, text, place, width, size, titleColor '#888888', frame true })`: an HTML card in the label layer.
+`text` and `title` take `$…$` KaTeX, `*italic*`, `**bold**`, and go through the lesson's tint list. `place` 'right' | 'left' | 'top' |
+'bottom' (default right on a stage ≥ 700 px wide, bottom on a narrow one); width 360 px (narrow: stage width − 32); size 17 (narrow 15).
+`{ el, mob, place, show({ runTime 0.6 }) (fades in rising 8 px), hide(), flash(), highlight(phrase, color) (colors that phrase, as a
+tint would, and pulses it; green and red are refused), inset(), box() → DOMRect }`.
+
+`CH8.eqs(scene, { place (as card), width 340 (narrow: stage width − 32), size 19 (narrow 16), numbered false })`: KaTeX lines, left-aligned,
+stacked; a line too wide for the box is set smaller. `add(id, tex, { num: '(1)', color })` (hidden; numbers grey in a left column),
+`show(ids = all, { lag 0.3 })` (Write, staggered), `hide(ids)`, `morph(id, tex, { extra: [ids], key, runTime 1.2 })` →
+`TransformMatchingTex` from the line's current tex to `tex` in place (matching glyphs glide, glyphs of `extra` lines fly in as copies;
+`finish()` leaves the new tex), `tex(id)`, `line(id)` (the Label), `label(id)` (the number Label), `rowBox(id)` → DOMRect, `inset()`, `mobs`.
+Lines go through the tint list too (a pattern must be a whole token: tint `A` reaches `A G` but not `AG`).
+
+`CH8.list(scene, items, { size 17 (narrow 15), width 520 (narrow: stage width − 32), top 0.12 (of the stage height), numbered false })`:
+the takeaway list, white bullets (or 1., 2., …), each item HTML with `$…$` and tints; the font shrinks 0.5 px at a time until the
+list fits above the caption band. Keep each item within 3 lines at 360 px (a console warning says when one is longer).
+`{ els, mobs, size, lines() (lines per item), show({ lag 0.35 }), hide(), inset(), box() }`.
