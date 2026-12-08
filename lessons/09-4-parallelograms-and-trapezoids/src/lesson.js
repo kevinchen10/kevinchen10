@@ -816,7 +816,62 @@
     await ctx.play(morphDown(ctx, eq, 'f', 'z', `${TZ_A} = ${half} \\cdot ${pink('h')}\\,(${gold('b')} + ${gold('b')}) = ${pink('h')}\\,${gold('b')}`, { extra: [v.label], key: [['a', null]], runTime: 1.4 }));
   });
 
-  // ================================================================== your turn: the hinged 6-by-4 frame
+  // ================================================================== your turn: parallelograms RAVE and HOLS, equal perimeters
+  const PS = PT.PGS;
+  // one parallelogram: its region, names, base (gold), slanted side, altitude from the top-left corner (pink) and ρ above it
+  function buildPg(ctx, key) {
+    const sp = PS[key], P = PT.cornersOf(sp, PT.pgsAt(ctx.narrow)[key]);
+    const g = { key, sp, P };
+    g.reg = region(ctx, P);
+    g.names = [vname(ctx, key[0], P[0], 225), vname(ctx, key[1], P[1], -45), vname(ctx, key[2], P[2], 45), vname(ctx, key[3], P[3], 135)];
+    g.alt = CH9.altitude(ctx.scene, P[3], P[0], P[1], { color: K.pink, width: 3, z: 14 });
+    g.lb = lab(ctx, gold(String(sp.base)), mid(P[0], P[1]), 'below', { gap: 10 });
+    g.ls = lab(ctx, String(sp.side), mid(P[0], P[3]), 'left', { gap: 10 });
+    g.lh = lab(ctx, pink(String(sp.alt)), [P[3][0], P[0][1] + sp.alt * 0.55], 'right', { gap: 8 });
+    g.lp = lab(ctx, `${violet('\\rho')} = ${sp.perim}`, [(P[0][0] + P[2][0]) / 2, P[2][1]], 'above', { gap: 16 });
+    return g;
+  }
+  async function drawPgs(ctx, gs) {
+    await ctx.play(AnimGroup(gs.map((g) => Create(g.reg.line, { runTime: 0.9 }))));
+    for (const g of gs) addRegion(ctx, g.reg);
+    await ctx.play(AnimGroup(gs.flatMap((g) => [...g.names, g.lb, g.ls].map((m) => Write(m, { runTime: 0.5 })))));
+    await ctx.play(AnimGroup(gs.flatMap((g) => [g.alt.show({ runTime: 0.7 }), Write(g.lh, { runTime: 0.5 })])));
+    await ctx.play(AnimGroup(gs.map((g) => Write(g.lp, { runTime: 0.6 }))));
+  }
+  // the two area lines sit above the pair, so the pair can use the stage's full width
+  const pgEqs = (ctx) => eqsOf(ctx, { place: 'top', align: 'center', reserve: 2 });
+  const pgArea = (g) => `${A_}\\,\\text{▱}${g.key} = ${gold(String(g.sp.base))} \\cdot ${pink(String(g.sp.alt))} = ${teal(String(g.sp.area))}`;
+  const YT_OPTS = [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'No, not always' }, { id: 'rect', text: 'Only for rectangles' }];
+  const YT_SAY = {
+    no: 'Right. Both perimeters are 20, but $\\alpha\\,\\text{▱}RAVE = 6 \\cdot 3 = 18$ and $\\alpha\\,\\text{▱}HOLS = 7 \\cdot 2 = 14$.',
+    yes: 'Tempting, but no. Both perimeters are 20, yet $\\alpha\\,\\text{▱}RAVE = 6 \\cdot 3 = 18$ and $\\alpha\\,\\text{▱}HOLS = 7 \\cdot 2 = 14$.',
+    rect: 'Rectangles fail too: 6 by 4 and 5 by 5 both have perimeter 20, but areas 24 and 25. And here the areas are 18 and 14.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. ▱RAVE and ▱HOLS both have perimeter $\\rho = 20$. If two parallelograms have equal perimeters, must their areas be equal?',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Parallelograms RAVE and HOLS both have perimeter 20. Must parallelograms with equal perimeters have equal areas?',
+    answer: 'No: αRAVE = 6 · 3 = 18 but αHOLS = 7 · 2 = 14, although both perimeters are 20.',
+  }, async (ctx) => {
+    ctx.tint([['a', null], ['b', null], ['h', null]]);
+    await wipe(ctx);
+    ctx.say();
+    const gs = (S.pgs = ['RAVE', 'HOLS'].map((k) => buildPg(ctx, k)));
+    const eq = (S.eqs = pgEqs(ctx));
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, PT.pgsBox(ctx.narrow), ins(eq.inset(), { bottom: w.inset().bottom }));
+    await drawPgs(ctx, gs);
+    await ctx.play(w.show());
+    const ans = await ctx.ask(w, { default: 'no' });
+    tell(ctx, YT_SAY[ans] || YT_SAY.no, 'Same perimeter, different areas.');
+    await ctx.play(w.reveal('no'));
+    for (const [i, g] of gs.entries()) {
+      await ctx.play(AnimGroup([eq.add(pgArea(g), { id: `a${i}` }).anim, g.reg.fill(K.teal, { opacity: 0.25, runTime: 0.8 })]));
+    }
+    await ctx.wait(1.5);
+  });
+
+  // ================================================================== why: the hinged 6-by-4 frame keeps ρ, not α
   const FR = PT.FRAME;
   function buildFrame(ctx) {
     const f = (S.fr = { phi: FR.phi0 });
@@ -829,69 +884,54 @@
     f.l4 = lab(ctx, '4', () => mid(P().A, P().B), 'left', { gap: 12, size: sz });
     return f;
   }
-  const FRAME_OPTS = [{ id: 'same', text: 'It stays the same' }, { id: 'less', text: 'It gets smaller' }, { id: 'more', text: 'It gets bigger' }];
-  const FRAME_SAY = {
-    less: 'Smaller. The sides stay 6 and 4, but the leaning side of 4 is no longer the altitude. The altitude shrinks, and so does the area.',
-    same: 'Tempting after the sliding top side, but this frame changes in a different way. The next step shows how.',
-    more: 'The base stays 6, and the altitude can only drop below 4 as the frame leans. So the area gets smaller.',
-  };
-  beat('your-turn', {
-    learn: 'Your turn. This 6-by-4 frame is hinged at its corners. If its top is pushed over to the right, what happens to the area inside?',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'A 6-by-4 rectangular frame hinged at its corners is pushed over into a parallelogram. What happens to its area?',
-    answer: 'It gets smaller: the sides stay 6 and 4, but the altitude falls below 4 (24 square units upright, about 18.4 at 50°).',
+  beat('your-turn-why', {
+    learn: 'A 6-by-4 frame hinged at its corners keeps $\\rho = 20$ as it leans. Its altitude falls from 4 to 3, so its area falls from 24 to 18: ▱RAVE.',
+    teach: 'Watch the hinged frame lean.',
+    ask: 'A hinged 6-by-4 frame leans over. What happens to its perimeter and its area?',
+    answer: 'The perimeter stays 20, since the sides keep their lengths. The altitude, the shortest way down, falls below 4, so the area 6 · h shrinks: at altitude 3 it is 18, the shape of RAVE.',
   }, async (ctx) => {
-    ctx.tint([['a', null], ['b', null], ['h', null]]);
-    await wipe(ctx);
     ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    await wipe(ctx);
     const f = buildFrame(ctx);
-    const w = (S.opts = options(ctx, FRAME_OPTS, { markWrong: true }));
-    camNow(ctx, FR.box, { bottom: w.inset().bottom });
-    await ctx.play(Create(f.line, { runTime: 1.1 }));
+    const P = () => PT.framePts(f.phi);
+    f.alt = CH9.altitude(ctx.scene, () => P().B, FR.A, FR.D, { color: K.pink, width: 4, z: 14 });
+    const ro = (S.ro = CH9.readout(ctx.scene, [
+      { id: 'h', tex: '\\text{altitude}', color: K.pink, dp: 1, value: () => PT.frameAlt(f.phi), max: 10 },
+      { id: 'p', tex: '\\rho', color: K.violet, dp: 1, value: () => PT.framePerim(), max: 99.9 },
+      { id: 'a', tex: '\\alpha', color: K.teal, dp: 1, value: () => PT.frameArea(f.phi), bar: { max: 24 }, max: 99.9 },
+    ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
+    camNow(ctx, FR.leanBox, ro.inset());
+    await ctx.play(Create(f.line, { runTime: 1 }));
     ctx.scene.add(f.fill.fillMob);
     await ctx.play(AnimGroup([LaggedStart(f.hinges.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.3 }), Write(f.l6, { runTime: 0.5 }), Write(f.l4, { runTime: 0.5 })]));
     // a gray arrow above the top side: the push
     const y = FR.A[1] + FR.side + 0.45, x0 = FR.A[0] + 0.3, x1 = x0 + 1.6;
     f.push = [Line([x0, y], [x1, y], { stroke: K.muted, width: 2, z: 12 }), Poly([[x1 - 0.3, y + 0.2], [x1, y], [x1 - 0.3, y - 0.2]], { closed: false, stroke: K.muted, width: 2, z: 12 })];
-    await ctx.play(AnimGroup(f.push.map((m) => Create(m, { runTime: 0.6 }))));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'less' });
-    tell(ctx, FRAME_SAY[g] || FRAME_SAY.less, 'The area gets smaller.');
-    await ctx.play(w.reveal('less'));
-    await ctx.wait(2);
-  });
-
-  beat('your-turn-why', {
-    learn: 'Sliding kept the altitude. Hinges keep the sides: the side of 4 leans, and the altitude, the shortest way down, falls below 4.',
-    teach: 'Watch the altitude shrink.',
-    ask: 'Why does the hinged frame lose area when the sliding top side didn\'t?',
-    answer: 'Sliding kept the altitude 3.5. The hinged frame keeps its sides, so the side of 4 leans; the altitude is the perpendicular, the shortest way down, so it is less than 4, and 6 · h shrinks from 24 to about 18.4 at 50°.',
-  }, async (ctx) => {
-    ctx.say();
-    const f = S.fr;
-    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(f.push, 0.4)]));
-    const P = () => PT.framePts(f.phi);
-    f.alt = CH9.altitude(ctx.scene, () => P().B, FR.A, FR.D, { color: K.pink, width: 4, z: 14 });
-    const ro = (S.ro = CH9.readout(ctx.scene, [
-      { id: 'h', tex: '\\text{altitude}', color: K.pink, dp: 2, value: () => PT.frameAlt(f.phi), max: 10 }, // 3.06 at 50°, so 6 · 3.06 ≈ 18.4 checks
-      { id: 'p', tex: '\\rho', color: K.violet, dp: 1, value: () => PT.framePerim(), max: 99.9 },
-      { id: 'a', tex: '\\alpha', color: K.teal, dp: 1, value: () => PT.frameArea(f.phi), bar: { max: 24 }, max: 99.9 },
-    ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
-    await ctx.play(cam(ctx, FR.leanBox, ro.inset(), 0.8));
-    await ctx.play(AnimGroup([f.alt.show({ runTime: 0.8 }), ro.show()]));
+    await ctx.play(AnimGroup([...f.push.map((m) => Create(m, { runTime: 0.6 })), f.alt.show({ runTime: 0.8 }), ro.show()]));
+    await ctx.play(fadeOf(f.push, 0.4));
     await ctx.play(tween(f, { phi: FR.phi1 }, { runTime: 2.8 }));
     await ctx.play(ro.flash('a'));
   });
 
+  // ================================================================== the reverse: RAVE and VERD, equal areas
   beat('two-ways', {
-    learn: 'So area and perimeter can part ways. Sliding the top kept the area at 21 while $\\rho$ grew; the hinges keep $\\rho$ at 20 while the area shrinks.',
-    teach: 'Compare perimeter and area.',
-    ask: 'Do equal perimeters mean equal areas, or equal areas equal perimeters?',
-    answer: 'Neither. The sliding parallelogram kept its area 21 while its perimeter grew; the hinged frame kept its perimeter 20 while its area shrank.',
+    learn: 'The reverse fails too. ▱VERD has the same area as ▱RAVE, $9 \\cdot 2 = 18$, but its perimeter is $\\rho = 23$, not 20.',
+    teach: 'Compare ▱RAVE and ▱VERD.',
+    ask: 'If two parallelograms have equal areas, must they have equal perimeters?',
+    answer: 'No: RAVE and VERD both have area 18 (6 · 3 and 9 · 2), but perimeters 20 and 23. The sliding top side showed it too: the area stayed 21 while ρ grew.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.ro.flash('p'));
-    await ctx.play(S.ro.flash('a'));
+    await ctx.play(S.ro.hide());
+    S.ro = null;
+    await wipe(ctx);
+    const gs = (S.pgs = ['RAVE', 'VERD'].map((k) => buildPg(ctx, k)));
+    const eq = (S.eqs = pgEqs(ctx));
+    camNow(ctx, PT.pgsBox(ctx.narrow), eq.inset());
+    await drawPgs(ctx, gs);
+    await ctx.play(AnimGroup(gs.map((g, i) => eq.add(pgArea(g), { id: `a${i}` }).anim).concat(gs.map((g) => g.reg.fill(K.teal, { opacity: 0.25, runTime: 0.8 })))));
+    await ctx.play(AnimGroup(gs.map((g) => Indicate(g.lp, { scale: 1.3, runTime: 0.9 }))));
   });
 
   // ================================================================== the fish again (hook resolved)
@@ -906,7 +946,6 @@
     ask: 'How do the two fish compare in size?',
     answer: 'They are the same size: each slanted cell is a parallelogram with the same base (1.5) and altitude (1.2) as its rectangle, so by the Parallelogram Area Theorem the same area.',
   }, async (ctx) => {
-    await ctx.play(S.ro.hide());
     await wipe(ctx);
     ctx.say();
     const at = PT.fishAt(ctx.narrow);

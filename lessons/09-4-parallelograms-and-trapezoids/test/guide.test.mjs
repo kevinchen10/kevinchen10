@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['21', '19.25', '6 · 3.5 = 21', '½ · 3.5(3 + 8) = 19.25', '18.4', 'α = b h', 'α = ½ h(a + b)', 'Parallelogram Area Theorem', 'Trapezoid Area Theorem', 'Equal Perpendiculars Theorem', 'Argyropelecus olfersi', 'Sternoptyx diaphana']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['21', '19.25', '6 · 3.5 = 21', '½ · 3.5(3 + 8) = 19.25', 'RAVE', 'HOLS', 'VERD', '9 · 2 = 18', 'α = b h', 'α = ½ h(a + b)', 'Parallelogram Area Theorem', 'Trapezoid Area Theorem', 'Equal Perpendiculars Theorem', 'Argyropelecus olfersi', 'Sternoptyx diaphana']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();

@@ -49,11 +49,31 @@ test('any side may be the base: the altitude to AB comes from D, lands on AB, an
   assert.ok(near(F.hyp(A, B) * F.hyp(D, G), 21));
 });
 
-test('the hinged frame: area 24 upright, about 18.4 at 50°, perimeter 20 throughout', () => {
+test('the hinged frame: area 24 upright, 18 at altitude 3 (a copy of RAVE), perimeter 20 throughout', () => {
   assert.ok(near(F.frameArea(90), 24));
-  assert.ok(Math.abs(F.frameArea(50) - 18.4) < 0.05);
+  assert.ok(near(F.frameAlt(F.FRAME.phi1), 3) && near(F.frameArea(F.FRAME.phi1), 18));
   assert.equal(F.framePerim(), 20);
-  const p = F.framePts(50);
+  const p = F.framePts(F.FRAME.phi1);
   assert.ok(near(F.hyp(p.A, p.B), 4) && near(F.hyp(p.B, p.C), 6));
-  assert.ok(near(F.area([p.A, p.B, p.C, p.D]), F.frameArea(50)));
+  assert.ok(near(F.area([p.A, p.B, p.C, p.D]), 18));
+  assert.ok(p.C[0] < F.FRAME.leanBox[2] - 0.3, 'the leaned frame stays inside its box');
+});
+
+test('RAVE, HOLS and VERD: perimeters 20, 20, 23; areas 18, 14, 18; each a parallelogram with its labeled sides', () => {
+  const want = { RAVE: [20, 18], HOLS: [20, 14], VERD: [23, 18] };
+  for (const narrow of [false, true]) {
+    for (const [k, [rho, a]] of Object.entries(want)) {
+      const sp = F.PGS[k], P = F.cornersOf(sp, F.pgsAt(narrow)[k]);
+      assert.equal(sp.perim, rho); assert.equal(sp.area, a);
+      assert.ok(near(F.hyp(P[0], P[1]), sp.base) && near(F.hyp(P[2], P[3]), sp.base));
+      assert.ok(near(F.hyp(P[0], P[3]), sp.side) && near(F.hyp(P[1], P[2]), sp.side));
+      assert.ok(near(P[3][1] - P[0][1], sp.alt));
+      assert.ok(near(F.area(P), a));
+      assert.ok(sp.off > 0 && sp.off < sp.base, 'the altitude from the top-left corner lands on the base');
+      const box = F.pgsBox(narrow);
+      for (const q of P) assert.ok(q[0] > box[0] + 0.8 && q[0] < box[2] - 0.6 && q[1] > box[1] + 0.8 && q[1] < box[3] - 1, `${k} fits its box`);
+    }
+  }
+  // RAVE is the frame leaned to altitude 3
+  assert.deepEqual([F.PGS.RAVE.base, F.PGS.RAVE.side, F.PGS.RAVE.alt], [F.FRAME.base, F.FRAME.side, 3]);
 });

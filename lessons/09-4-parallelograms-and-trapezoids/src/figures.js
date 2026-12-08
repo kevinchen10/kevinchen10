@@ -62,15 +62,30 @@
   // the figure's own box for the steps that show it still (F at x = 4 and its name); the drag of C uses TZ.box
   F.TZ.still = [-4.9, -2.75, 4.9, 2.3];
 
-  // ---------------------------------------------------------------- your turn: the hinged 6-by-4 frame, pushed over to angle phi
-  F.FRAME = { A: [-3, -2], D: [3, -2], side: 4, base: 6, phi0: 90, phi1: 50, box: [-3.9, -2.8, 4.9, 2.7], leanBox: [-3.7, -2.8, 6.3, 2.7] }; // leanBox: upright through 50° (C reaches x = 5.57)
+  // ---------------------------------------------------------------- your turn: parallelograms RAVE, HOLS and VERD
+  // each leans right: the bottom side is the base, the top side sits off = sqrt(side² − alt²) along. RAVE and HOLS share a
+  // perimeter (20) but not an area (18 and 14); RAVE and VERD share an area (18) but not a perimeter (20 and 23).
+  F.PGS = { RAVE: { base: 6, side: 4, alt: 3 }, HOLS: { base: 7, side: 3, alt: 2 }, VERD: { base: 9, side: 2.5, alt: 2 } };
+  for (const sp of Object.values(F.PGS)) Object.assign(sp, { off: Math.sqrt(sp.side * sp.side - sp.alt * sp.alt), perim: 2 * (sp.base + sp.side), area: sp.base * sp.alt });
+  // its corners in order (bottom-left, bottom-right, top-right, top-left) from the bottom-left corner o
+  F.cornersOf = (sp, o) => [o, [o[0] + sp.base, o[1]], [o[0] + sp.base + sp.off, o[1] + sp.alt], [o[0] + sp.off, o[1] + sp.alt]];
+  // bottom-left corners: side by side on a wide stage (HOLS and VERD take turns on the right), stacked on a narrow one
+  F.pgsAt = (narrow) => (narrow
+    ? { RAVE: [-4.6, 1.6], HOLS: [-4.6, -3.2], VERD: [-5.2, -3.2] }
+    : { RAVE: [-9.6, -1.5], HOLS: [1, -1.5], VERD: [0.6, -1.5] });
+  F.pgsBox = (narrow) => (narrow ? [-6.1, -4.4, 6.1, 5.9] : [-10.8, -2.7, 11.9, 2.9]);
+
+  // ---------------------------------------------------------------- the hinged 6-by-4 frame, pushed over to angle phi
+  // it leans until its altitude is 3: then it is a copy of RAVE (sides 6 and 4, altitude 3)
+  F.FRAME = { A: [-3, -2], D: [3, -2], side: 4, base: 6, phi0: 90, box: [-3.9, -2.8, 4.9, 2.7], leanBox: [-3.7, -2.8, 6.3, 2.7] }; // leanBox: upright through phi1 (C reaches x = 5.65)
   const RAD = Math.PI / 180;
+  F.FRAME.phi1 = Math.asin(3 / 4) / RAD; // about 48.6°
   F.framePts = (phi) => {
     const A = F.FRAME.A, B = [A[0] + F.FRAME.side * Math.cos(phi * RAD), A[1] + F.FRAME.side * Math.sin(phi * RAD)];
     return { A, B, C: [B[0] + F.FRAME.base, B[1]], D: F.FRAME.D };
   };
-  F.frameAlt = (phi) => F.FRAME.side * Math.sin(phi * RAD); // 4 upright, about 3.06 at 50°
-  F.frameArea = (phi) => F.FRAME.base * F.frameAlt(phi); // 24 upright, about 18.4 at 50°
+  F.frameAlt = (phi) => F.FRAME.side * Math.sin(phi * RAD); // 4 upright, 3 at phi1
+  F.frameArea = (phi) => F.FRAME.base * F.frameAlt(phi); // 24 upright, 18 at phi1
   F.framePerim = () => 2 * (F.FRAME.base + F.FRAME.side); // 20, whatever the lean
 
   // ---------------------------------------------------------------- the teaser: a right triangle with a square on each side

@@ -27,6 +27,6 @@ export default {
     'trap-guess': pick('half', 'bh'),
     // C: to the left end (a triangle), then to the right end (a parallelogram)
     'trap-morph': { right: drags('trap-morph', /ends reached: (\d) of 2/, [[[1, 1.5], [-2.5, 1.5], '1'], [[-2, 1.5], [6.5, 1.5], '2']], 'both ends') },
-    'your-turn': pick('less', 'same'),
+    'your-turn': pick('no', 'yes'),
   },
 };

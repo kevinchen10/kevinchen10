@@ -233,20 +233,28 @@ test('C slides: Continue opens only after both ends; the area is 14 at a = 0 and
   await ctx.close();
 });
 
-test('your turn: the tempting "stays the same" gets a cross and its own explanation; the frame falls from 24 to 18.4 with ρ = 20', async () => {
-  const a = await guessWith(LAPTOP, 'your-turn', 'same');
-  assert.match(await text(a.page, '#caption'), /Tempting after the sliding top side/);
-  assert.ok(await a.page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
-  const g = await a.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
-  assert.match(g['your-turn-why'], /Sliding kept the altitude/);
-  assert.match(g['your-turn-why'], /Hinges keep the sides/);
-  assert.match(g['your-turn-why'], /below 4/);
-  await goTo(a.page, await idx(a.page, 'your-turn-why')); await settle(a.page); await a.page.waitForTimeout(300);
-  const t = await labels(a.page);
-  assert.ok(t.includes('18.4') && t.includes('20') && t.includes('3.06'), t.join('|'));
-  await a.ctx.close();
-  const b = await guessWith(LAPTOP, 'your-turn', 'less');
-  assert.match(await text(b.page, '#caption'), /^Smaller/);
+test('your turn: each wrong pick gets a cross and its own explanation; the frame keeps ρ = 20 as α falls to 18; VERD has ρ = 23', async () => {
+  for (const [opt, re] of [['yes', /^Tempting, but no/], ['rect', /^Rectangles fail too/]]) {
+    const a = await guessWith(LAPTOP, 'your-turn', opt);
+    assert.match(await text(a.page, '#caption'), re);
+    assert.ok(await a.page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
+    await a.ctx.close();
+  }
+  const b = await guessWith(LAPTOP, 'your-turn', 'no');
+  assert.match(await text(b.page, '#caption'), /^Right/);
+  await b.page.waitForTimeout(300);
+  let t = await labels(b.page);
+  assert.ok(t.some((x) => /^α▱RAVE=6⋅3=18$/.test(x)) && t.some((x) => /^α▱HOLS=7⋅2=14$/.test(x)), t.join('|'));
+  const g = await b.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((x) => [x.id, x.guide.learn])));
+  assert.match(g['your-turn'], /must their areas be equal\?/);
+  assert.match(g['your-turn-why'], /hinged/);
+  assert.match(g['two-ways'], /reverse/);
+  await goTo(b.page, await idx(b.page, 'your-turn-why')); await settle(b.page); await b.page.waitForTimeout(300);
+  t = await labels(b.page);
+  assert.ok(t.includes('18') && t.includes('20') && t.includes('3') && !t.includes('24'), t.join('|'));
+  await goTo(b.page, await idx(b.page, 'two-ways')); await settle(b.page); await b.page.waitForTimeout(300);
+  t = await labels(b.page);
+  assert.ok(t.some((x) => /^α▱VERD=9⋅2=18$/.test(x)) && t.some((x) => /ρ=23/.test(x)), t.join('|'));
   await b.ctx.close();
 });
 
@@ -273,7 +281,7 @@ test('first-timer order: shown before asked, named after the picture, no confess
   before('cancel', 'para-thm'); before('para-thm', 'any-base'); before('any-base', 'para-num'); before('para-thm', 'shear-drag');
   before('trap-morph', 'trap-tri'); before('trap-tri', 'trap-para'); before('trap-para', 'your-turn'); before('shear-drag', 'perim-guess'); before('trap-height', 'trap-guess');
   before('trap-need', 'trap-idea'); before('trap-idea', 'trap-perp'); before('trap-letters', 'trap-thm'); before('trap-thm', 'trap-morph');
-  before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
+  before('your-turn', 'your-turn-why'); before('your-turn-why', 'two-ways'); before('two-ways', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
