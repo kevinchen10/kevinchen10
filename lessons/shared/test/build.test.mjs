@@ -27,7 +27,7 @@ test('scripts load in the documented order, the lesson between the player and ma
   buildFixture();
   const html = readFileSync(join(root, 'test/fixture/index.html'), 'utf8');
   const order = [...html.matchAll(/<script>\/\* ([^ ]+) \*\//g)].map((m) => m[1].replace(/^.*\//, ''));
-  assert.deepEqual(order, ['quotes.json', 'katex.min.js', 'geom.js', 'engine.js', 'glyphs.js', 'keys.js', 'widgets.js', 'options.js', 'connect.js', 'proof.js', 'logic.js', 'numberline.js', 'angles.js', 'ch4.js', 'ch5.js', 'quote.js', 'player.js', 'lesson.js', 'main.js']);
+  assert.deepEqual(order, ['quotes.json', 'katex.min.js', 'geom.js', 'engine.js', 'glyphs.js', 'keys.js', 'widgets.js', 'options.js', 'connect.js', 'proof.js', 'logic.js', 'numberline.js', 'angles.js', 'ch4.js', 'ch5.js', 'ch7.js', 'quote.js', 'player.js', 'lesson.js', 'main.js']);
 });
 
 test('a lesson with a guide config also gets a guide.html', (t) => {

@@ -583,6 +583,112 @@ Pure helpers: `CH6.meet(p, q, r, s)` (where line pq meets line rs, `null` when p
 - **Meeting point.** In that box C stays outside for |h₂| ≤ 30°, so only the edge arrow and "never meet" appear, never the dot.
 - **Triangles.** Pass a smaller `rpx` or `labelGap` to `tri.angle`: with the defaults at 360 px the 6.6 confession triangle's measures overlap (61° over 78.8°).
 
+## 12c. Widget APIs added for Chapter 7
+
+### CH7 (src/ch7.js, loaded after CH5)
+
+`build.mjs` loads `src/ch7.js` for every lesson and guide (after `ch5.js`), so a lesson's `lesson.config.json` does not list it
+(listing it as well is harmless: the second copy replaces `window.CH7` with an identical object).
+Same contract as CH5: world units, y up; headings in degrees counterclockwise from +x; sizes in px are CSS px × `scene.uiScale`. A point
+argument is `[x, y]` or a function returning one, re-read every frame. Every method that animates returns an engine Anim that carries its
+scene, so `finish()` sets the final state exactly even on an Anim that was never played; a `hide()` made before its mobs are on stage still
+removes them. Lines default to white `#FFFFFF`, construction to gray `#888888`. Only `CH7.pick` and `family.choice` use the guess yellow
+`#FFFF00` (the learner's pick) and the truth blue `#58C4DD` (`reveal()`), with ✓/✗ from `W.mark` (✗ only with `markWrong`). Names are upright
+KaTeX capitals, 19 px. Interactive objects (`pick`, `shape`, `cross`, `family.choice`) follow the `W.base` contract (`draft`, `setDraft(v)`,
+`on(fn)`, `onChange`, `lock()`, `destroy()`, `mobs`). Every object has `mobs`; figures have `region(pad)` → `[x0, y0, x1, y1]`; HUD objects
+have `inset()` (px beyond the scene's own insets, for `ctx.frame(region, { insets })`) and `rect()` → `[x, y, w, h]` px.
+
+**Rebuilds.** Build the objects in `run`. On `ctx.rebuilding`: an asked widget gets its answer back through `ctx.ask` (which calls
+`setDraft` and `lock`), then the beat calls `reveal()` as it does live; an explore restores its state with `S.setDraft(ctx.store.state)` and
+calls `S.lock()` (keep `ctx.store.state = S.draft` up to date from `S.on`). Nothing in ch7.js keeps state between beats.
+`test/fixture-ch7/lesson.js` has a working beat for every object.
+
+Pure helpers (also `require('./ch7.js')` in Node):
+- `CH7.meet(p, q, r, s)` → where line pq meets line rs, or `null` when parallel (|cross| < 1e-9).
+- `CH7.parallel(p, q, r, s, tol = 0.5)` → directions of pq and rs within `tol` degrees, either orientation.
+- `CH7.angles(pts)` → interior angles in vertex order (a reflex angle at a dent); any simple polygon, either orientation.
+- `CH7.convex(pts)` → every turn the same sign, no three consecutive points in a line, total turn 360° (a star is not convex).
+- `CH7.classify(pts, { tol = 0.5, ltol = 0.02 })` (four points) → `{ convex, parallelPairs, equalOpposite, equalAll, anglesEqual, names, best }`.
+  `names` ⊆ parallelogram, rhombus (convex, four sides within `ltol`), rectangle (convex, angles within `tol` of each other), square,
+  trapezoid (exactly one pair parallel), isoTrapezoid (a trapezoid with equal legs). A rhombus or rectangle is always listed as a
+  parallelogram. `best`: square > rhombus > rectangle > parallelogram > isoTrapezoid > trapezoid > `'quadrilateral'`; `'concave'` when not convex.
+- `CH7.round(values, total)` → whole numbers adding up to `total` (largest remainder, ties to the earlier index). 7.1: 69, 74, 92, 125.
+- `CH7.FAMILY` → `{ wide, tall }`, each `{ box, circles: { para, rect, rhom, trap, iso } ([cx, cy, r]), anchors: { quad, para, rect, rhom,
+  square, trap, iso }, labels: { id: { text, at, maxW, align, valign, dx, dy } }, size (15 wide, 13 tall) }`, geometry as in the Chapter 7 plan.
+- `CH7.familyRegion(layout, p, shown = all)` → `'square' | 'rect' | 'rhom' | 'para' | 'iso' | 'trap' | 'quad'` (innermost shown region),
+  `null` outside the box. A hidden circle counts as part of the region around it; `'square'` needs both the rect and rhom circles shown.
+
+`CH7.poly(scene, [{ id, p, name = id, nameDeg }], { color, width 2, size 19, nameGap 16, sides: { AB: segOpts }, z 10, dots false })`:
+- Names sit outside the figure on the outer bisector of each corner. Sides are `CH5.seg`s ('AB', …, closing 'DA'), side labels `'auto'`.
+- `ids`, `p(id)` → a **function** point (live), `pt(id)` → `[x, y]` now, `pts()`, `angle(v)`, `length(a, b)`, `centroid()`, `kind()`
+  (`classify().best`; `'triangle'` for three), `meet(a, b, c, d)` → a function point on lines ab and cd (keeps its last value while parallel).
+- `side(id)` (either orientation; throws if not a side), `seg(a, b, opts)` (cached; opts on an existing one go to its `set()`),
+  `point(id, p, { name, nameDeg, dot true, color })` → `{ id, mobs, p(), show(), hide() }` (its id then works everywhere).
+- `ticks(id, n, opts)` → `CH5.ticks`, `par(id, n, opts)` → `CH7.par` (pointing from the first letter to the second), `mark(v, opts)` →
+  `AN.arc` of the interior angle (reflex at a dent; `right: false` by default), `markAt(v, a, b, opts)` → `AN.arc` of ∠avb (`right: false`),
+  `right(v, opts)` → `mark` with `right: 'auto'`, `shade(['A', 'B', 'E'] | 'ABE', { color, opacity 0.15 })` → `{ mob, show(), hide(), set() }`.
+- `items({ sides: [...] | true, angles: [...] | true, points: [...] })` → items for `CH7.pick`: a side's hit is a 30 px transparent band, an
+  angle's the wedge to 45% of the shorter side (its `mob` is the vertex's interior mark, made if needed and drawn only while picked), a
+  point's a 24 px-radius circle. Each item also has `copy(color)` and `markAt()` for the reveal.
+- `show({ lag 0.25, runTime 0.8 })`, `hide()`, `morph(newPts | { id: p }, { runTime 1 })` (straight lines, quintic easing), `region(pad = 0.6)`.
+
+`CH7.par(scene, p, q, n = 1, { at 0.5, len 10, spacing 8, color, width 2, z 14 })` → n open arrowheads from p toward q, centered at `at`:
+`{ mob, mobs, show(), hide(), set({ n, color }), region(pad = 0.2) }`.
+
+`CH7.card(scene, { name, text, place 'top' | 'bottom', width, size })` → a HUD card: gray 1.5 px frame, 10 px radius, black inside; the name
+bold on its own line, then the text (`$…$` is KaTeX), wrapped to `width` (default stage width − 64, at most 760); 17 px (14 under 700 px).
+It sits 8 px inside the scene's insets. `{ frame, text, mobs, show() (frame draws, then the text writes), hide(), flash(), dock() (0.7 scale,
+pinned 4 px under the top inset, text kept), inset() → { top } ({ bottom } for an undocked bottom card), rect() }`.
+
+`CH7.readout(scene, rows, { place 'top-right' ('top' under 700 px) | 'top', size 17 (14), offset 0 })` → a live HUD table:
+- Number rows `{ id, label (KaTeX), value: () => number, unit '' | '°' | 'cm', dp (1; 0 for '°'), color }` show "label = value".
+  Text rows `{ id, text: () => string, color }`. Sum rows `{ id, label, sum: [ids], unit, total }` under a gray rule: with `total` (and a
+  true sum within 0.5 of it) the summed rows show `CH7.round(values, total)` and the sum shows `total`, so the shown numbers add up exactly.
+- Values only: it never colors or judges. `offset` (px) moves it down, e.g. under a card: `{ offset: card.inset().top }`.
+- `{ mob, mobs, show(), hide(), flash(id), set(id, fields), values() → { id: number shown }, rowRect(id) (px, for a frame), inset()
+  → { right } for 'top-right' or { top } for 'top', rect() }`. Merge insets: `{ insets: Object.assign({}, card.inset(), readout.inset()) }`.
+
+`CH7.pick(scene, items, { need 1, markWrong false, pickWidth 3.5 })` → a guess widget (W.choice picks one and has no reveal):
+- A tap toggles an item (yellow at `pickWidth`); with `need` picked, a new pick drops the oldest. `draft`: undefined until `need` are
+  picked, then the id (need 1) or the ids in item order. `setDraft(id | ids)`, `picked()` (in pick order), `judge(right)` (any order).
+- `reveal(right)` → blue copies beside the right items (sides 7 px outside, a wider arc, a ring), picks stay yellow; a ✓ by each pick when
+  the answer is right, a ✗ by each wrong pick with `markWrong`. `hide()` fades the reveal and the yellow, and locks. `lock()`.
+- DOM: `[data-pick="<id>"]`, `role="button"`, `aria-pressed`, `aria-label` ("side DA", "angle D", "point E"); Enter or Space picks.
+
+`CH7.shape(scene, { A: [x, y], … } (3 or 4, in order), { mode, handles, bounds, minSide 0.8, minAngle 15, range, snap 0.1, poly })`:
+- `'free'`: every vertex has a handle; a move that would make it concave, flip it, shorten a side below `minSide`, shrink an angle below
+  `minAngle` or leave `bounds` is refused (the vertex goes as far along the drag as the rules allow).
+- `'parallelogram'`: handles B, D; A fixed; C = B + D − A. `'rectangle'`: B along line AB (`range.B`: x interval), D along the
+  perpendicular at A (`range.D`: y interval); C = B + D − A. `'hinge'`: D on the circle about A of radius |AD|, ∡A in `range.angle`
+  (default [15, 165]); C = B + D − A. `'isoTrapezoid'`: D in `range.x` × `range.y`; C is D mirrored in AB's perpendicular bisector;
+  refused when ||AB| − |DC|| < 0.3. The general rules (convex, minSide, minAngle, bounds) hold in every mode.
+- Handles as `W.dragPoint` (8 px dot, 26 px hit, focus ring): `[data-handle="<id>"]`, `role="slider"`, "Drag corner D". Arrow keys move by
+  `snap` (Shift ×5); hinge: 1° per press.
+- `poly` (the CH7.poly it drives), `p(id)` (function), `pt(id)`, `pts()`, `kind()`, `handles`, `draft` (`{ id: [x, y] }`, undefined until
+  the first move), `setDraft(map)` (no checks), `moved()` (distinct handles ever 0.3 from their start), `turned()` (largest |∡A − ∡A₀| so
+  far), `travel()` (total handle distance), `on(fn)` → `fn({ pts, id, kind })` after every accepted move, `show()` (figure, then handles),
+  `reset({ runTime 0.8 })`, `hide()`, `lock()` (removes the handles), `region()`.
+
+`CH7.cross(scene, { at, a: { deg, ea, ec }, b: { deg, eb, ed }, locks: { bisect, perp, equal }, handles, range: { a, b, between }, names,
+sides false | true | polyOpts, colors: { a '#8C93F5', b '#FFFFFF' }, snap 0.1 })`:
+- A = E + ea·u(a.deg), C = E − ec·u(a.deg), B = E + eb·u(b.deg), D = E − ed·u(b.deg). `bisect`: ea = ec, eb = ed, handles A and B (dragging
+  turns the diagonal and sets its half). `perp`: b.deg = a.deg + 90 and every handle slides along its own ray. `equal`: ea + ec = eb + ed (the
+  other diagonal scales). Halves stay in `range.a` / `range.b`, ∡AEB in `range.between`.
+- `state()`, `halves()` → `{ EA, EC, EB, ED }`, `angle()` (∡AEB), `quad()`, `kind()`, `diagonals { a, b }`, `poly` (with `sides`), `p(k)`,
+  `moved()`, `draft` / `setDraft(state)`, `on(fn)` (state), `show()`, `showSides()`, `reset()`, `hide()`, `lock()`, `region()`.
+  Handles: `[data-handle="cross-A"]` …, same look and keys as `CH7.shape`.
+
+`CH7.family(scene, { layout 'auto' ('tall' under 700 px) | 'wide' | 'tall', show (default all), labels true })`:
+- White 2 px outlines; labels white KaTeX text in their regions, shrunk to fit their region (never below 12 px) on small stages; at
+  360 × 740 every label keeps its full 13 px. "Quadrilaterals" sits in the box's top-left corner. Wide: the rect and rhom circles side
+  by side; tall: the rect circle stacked over the rhom circle, the trapezoid circles below the parallelogram circle.
+- `{ layout, mobs, shown(), show(ids) (draws regions in order: outline, then label), add(id), hide(), label(id, text) (plain words, or
+  KaTeX when it has a backslash), shade(id, { color, opacity 0.2 }) (the exact region, through a mask), unshade(id), anchor(id), region(pad = 0.4) }`.
+- `choice({ ids (default: the regions shown), markWrong false })` → a guess widget: a tap anywhere in the box puts a yellow 8 px dot there
+  and sets `draft` to the region under it (a region not in `ids` moves the dot only); each region in `ids` also has a focusable 12 px-radius
+  anchor `[data-region-anchor="<id>"]` (Enter, Space or a tap picks it, the dot at the anchor). `setDraft(id)`, `dot()`, `judge(right)`,
+  `reveal(right)` (the right region shaded blue at 0.25, the dot stays yellow, ✓ by it when right, ✗ only with `markWrong`), `hide()`, `lock()`.
+
 ## 13. Agent tools (verify, lint, taught)
 
 ```
