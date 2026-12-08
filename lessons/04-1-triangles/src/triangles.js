@@ -45,10 +45,12 @@
   T.DEF = { D: [-2, -1.5], E: [0, 2.5], F: [2, -1.5] };
   T.GHI = { G: [-2, -1.5], H: [2, -1.5], I: [0, clean(-1.5 + 2 * Math.sqrt(3))] };
   T.FEB = { F: [-3.5, -1], E: [3.5, -1], B: [-1.5, 0.9] };
-  T.JAN = { J: [0, 3], A: [-2.2, -1.5], N: [2.2, -1.5] };
   T.MAY = { M: [-2, 2.5], A: [3, -1.5], Y: [-2, -1.5] };
   T.RIGHT = { A: [-3, -1.5], B: [3.5, -1.5], C: [-3, 2.5] };      // △ABC with C dragged above A: a right angle at A
   T.OBTUSE = { A: [-3, -1.5], B: [3.5, -1.5], C: [-3.5, 1.2] };   // C dragged past A: an obtuse angle at A
+  // where corner A of △ABC wanders while ∠A and its opposite side BC stay lit: a triangle with an obtuse angle at C, one
+  // with an obtuse angle at A, then home again (every stop inside △ABC's own frame, x -3..3.5, y -1.5..2.6)
+  T.WANDER = [[-2.6, 1.6], [1, -0.6], [-3, -1.5]];
 
   // the side lengths and angles of a triangle given as { P: [x, y], Q: .., R: .. } (keys in drawing order)
   T.sides = (tri) => {

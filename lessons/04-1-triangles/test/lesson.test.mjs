@@ -52,12 +52,12 @@ async function finishGuess(page) {
   await page.waitForTimeout(200);
 }
 async function tapParts(page, ids) { for (const id of ids) { await page.locator(`[data-part="${id}"]`).first().click(); await page.waitForTimeout(100); } }
-const NEED2 = ['feb', 'jan'];
+const NEED2 = []; // no guess beat asks for two parts any more
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 40);
+  assert.equal(beats.length, 39);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -172,10 +172,15 @@ test('your turn: the tempting △OCT and △NOV gets its own explanation and a c
   assert.match(t, /share a 60° angle and a 3 cm side/);
   assert.match(t, /third part/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
-  // the next beat explains the tempting pick in its own words
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
-  await settle(page);
+  // the question how to check a match, then the tracing of △DEC, then the step that lays △NOV on △OCT explains the
+  // tempting pick in its own words
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.deepEqual(ids.slice(i + 1, i + 4), ['how-check', 'trace', 'your-turn-why']);
+  for (let k = 1; k <= 3; k++) {
+    await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction((x) => +document.body.dataset.beat === x, i + k);
+    await settle(page);
+  }
   assert.match(await text(page, '#caption'), /third part is a 95° angle; △NOV.s is another 3 cm side/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
@@ -211,9 +216,12 @@ test('first-timer order and the confession: isosceles is first said as two, then
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  before('sides', 'opp-guess'); before('opposite', 'opp-guess'); before('included-angle', 'feb'); before('isosceles', 'iso-guess');
+  before('sides', 'opp-guess'); before('opposite', 'opp-guess'); before('included-angle', 'any-shape'); before('isosceles', 'iso-guess');
   before('iso-guess', 'confess'); before('side-defs', 'rev-guess'); before('angle-kinds', 'explore-angles'); before('angle-defs', 'kind-guess');
-  before('legs', 'jan'); before('right-parts', 'may'); before('recipes', 'your-turn');
+  before('pairs', 'any-shape'); before('how-check', 'trace'); before('recipes', 'your-turn');
+  // one practice beat only: the your-turn on the three recipes
+  assert.deepEqual(ids.filter((x) => /^(feb|feb-opp|jan|may)$/.test(x)), []);
+  assert.equal(ids.filter((x) => /your-turn$/.test(x)).length, 1);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   assert.match(g.confess.learn, /^I have to confess/);
   assert.match(g.confess.learn, /at least\* two/);
@@ -264,4 +272,54 @@ test('review fixes: the small triangles are named, your turn keeps its cue, and 
   assert.ok(Math.abs(sParts - sTurn) / sTurn < 0.2, 'three-parts shows the whole row again');
   assert.deepEqual(p.errors, []);
   await p.ctx.close();
+});
+
+test('caption colors follow the figure: a lit part is named in its color, never more than three per caption', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  // the tinted tokens of a beat's caption and direction, with the tints in force at that beat
+  const tinted = () => page.evaluate(() => {
+    const list = window.player.tintList(), b = window.LESSON.beats[window.player.i];
+    const out = {};
+    for (const key of ['learn', 'teach']) {
+      const src = (b.guide && b.guide[key]) || '', got = new Set();
+      src.replace(/\$([^$]+)\$/g, (m, tex) => { for (const x of window.P.tint.tex(tex, list).matchAll(/\\textcolor\{([^}]*)\}\{([^}]*)\}/g)) got.add(`${x[2]} ${x[1]}`); return ''; });
+      const html = window.P.tint.captionHTML(src.replace(/\$[^$]+\$/g, ' '), list);
+      // the caption wraps each word on its own, so a tinted phrase ("3 cm") comes as neighboring tinted words: join them
+      let prev = null;
+      for (const x of html.matchAll(/<span class="tint" style="color:([^"]*)">([^<]*)<\/span>/g)) {
+        const gap = prev ? html.slice(prev.end, x.index).replace(/<[^>]*>/g, '') : null;
+        if (prev && prev.color === x[1] && /^\s+$/.test(gap)) prev.text += ' ' + x[2];
+        else { if (prev) got.add(`${prev.text} ${prev.color}`); prev = { text: x[2], color: x[1] }; }
+        prev.end = x.index + x[0].length;
+      }
+      if (prev) got.add(`${prev.text} ${prev.color}`);
+      out[key] = [...got].sort();
+    }
+    return out;
+  });
+  const teal = '#5cd0b3', violet = '#8c93f5', pink = '#ee8fc6', gold = '#f0ac5f';
+  const expect = {
+    'included-side': [`AB ${violet}`, `∠A ${teal}`, `∠B ${teal}`],
+    'included-angle': [`AB ${violet}`, `CA ${violet}`, `∠A ${teal}`],
+    opposite: [`AB ${violet}`, `∠C ${teal}`],
+    'opp-guess': [`∠A ${teal}`],
+    'any-shape': [`BC ${violet}`, `∠A ${teal}`],
+    scalene: [],
+    legs: [`DE ${gold}`, `EF ${gold}`],
+    'right-parts': [`MA ${pink}`, `MY ${violet}`, `YA ${violet}`],
+    'your-turn-why': [`3 cm ${gold}`, `60° ${teal}`],
+  };
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const t = await tinted();
+    for (const key of ['learn', 'teach']) assert.ok(t[key].length <= 3, `${ids[i]} ${key} tints ${t[key].join(', ')}`);
+    if (expect[ids[i]]) assert.deepEqual(t.learn, expect[ids[i]].sort(), ids[i]);
+  }
+  // the recipes' feedback names all three quantities in their card colors
+  const yt = await page.evaluate(() => window.P.tint.captionHTML('a 3 cm side with a 60° angle at one end and a 95° angle', window.player.tintList()));
+  for (const c of ['#f0ac5f', '#5cd0b3', '#c08ce8']) assert.ok(yt.includes(`color:${c}`), `the your-turn feedback shows ${c}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });

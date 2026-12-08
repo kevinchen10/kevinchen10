@@ -40,12 +40,21 @@ test('△FEB: 43.5° at F, 20.8° at E, 115.7° at B (they add to 180.0); scalen
   assert.equal(T.byAngles(T.FEB), 'obtuse');
 });
 
-test('△JAN has JA = JN; △MAY has its right angle at Y, so MA is the hypotenuse (the longest side)', () => {
-  const j = T.sides(T.JAN);
-  near(j.JA, j.NJ);
+test('△MAY has its right angle at Y, so MA is the hypotenuse (the longest side)', () => {
   const m = T.angles(T.MAY), s = T.sides(T.MAY);
   near(m.Y, 90);
   assert.ok(s.MA > s.AY && s.MA > s.YM);
+});
+
+test('A wanders through an obtuse angle at C and one at A, inside the frame, and comes home; BC never moves', () => {
+  const stops = T.WANDER.map((A) => ({ A, B: T.ABC.B, C: T.ABC.C }));
+  const big = stops.map((t) => { const a = T.angles(t); return Object.keys(a).find((k) => a[k] > 90) || null; });
+  assert.deepEqual(big, ['C', 'A', null]);
+  for (const t of stops) {
+    assert.ok(t.A[0] >= -3 && t.A[0] <= 3.5 && t.A[1] >= -1.5 && t.A[1] <= 2.6);
+    for (const v of Object.values(T.angles(t))) assert.ok(v > 15, 'never close to flat');
+  }
+  assert.deepEqual(T.WANDER[T.WANDER.length - 1], T.ABC.A);
 });
 
 test('the drag at C: past A is obtuse, straight above A snaps to a right angle, a high C stays acute', () => {
