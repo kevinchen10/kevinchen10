@@ -82,7 +82,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 46);
+  assert.equal(beats.length, 48);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -213,6 +213,47 @@ test('flying the object: Continue stays locked until it has been in all three pl
   await ctx.close();
 });
 
+test('reshaping the triangle: the measures and the comparisons follow C live; Continue opens after two kinds', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'reshape'));
+  assert.equal(await settle(page), 'exploring');
+  assert.equal(await nextLocked(page), true);
+  const read = async () => {
+    const t = (await labelsText(page)).join('|');
+    const num = (k) => Number((t.match(new RegExp(`∡${k}=(\\d+)°`)) || [])[1]);
+    return { t, cbd: num('CBD'), a: num('A'), c: num('C'), kind: (t.match(/(acute|right|obtuse)triangle/) || [])[1] };
+  };
+  let r = await read();
+  assert.deepEqual([r.cbd, r.a, r.c, r.kind], [126, 56, 70, 'acute'], r.t);
+  assert.ok(r.t.includes('∡CBD>∡A') && r.t.includes('∡CBD>∡C'), r.t);
+  // mid-drag: the button is still held, and the readouts have already moved with C
+  const [a, b] = await page.evaluate(([p, q]) => {
+    const rc = window.scene.svg.getBoundingClientRect(), s = (w) => { const v = window.scene.cam.toScreen(w); return [v[0] + rc.left, v[1] + rc.top]; };
+    return [s(p), s(q)];
+  }, [[-0.6, 3.6], [-2.6, 3.0]]);
+  await page.mouse.move(a[0], a[1]); await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6);
+  await page.waitForTimeout(200);
+  r = await read();
+  assert.ok(Math.abs(r.a - 82) <= 1 && Math.abs(r.cbd - 147) <= 1 && r.kind === 'acute', r.t);
+  assert.equal(await nextLocked(page), true, 'one kind is not enough');
+  await page.mouse.up();
+  // on to an obtuse angle at A: two kinds seen, and ∡CBD still beats both
+  await dragWorld(page, [-2.6, 3.0], [-4.6, 2.4]);
+  r = await read();
+  assert.equal(r.kind, 'obtuse', r.t);
+  assert.ok(r.a > 90 && r.cbd > r.a && r.cbd > r.c, r.t);
+  assert.ok(r.t.includes('∡CBD>∡A') && r.t.includes('∡CBD>∡C'), r.t);
+  assert.equal(await nextLocked(page), false);
+  assert.match(await capS(page), /Itneverbreaks/);
+  // past B: ∠CBD is acute now, and still the greater
+  await dragWorld(page, [-4.6, 2.4], [3.2, 2]);
+  r = await read();
+  assert.ok(r.cbd < 90 && r.cbd > r.a && r.cbd > r.c && r.kind === 'obtuse', r.t);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('per vertex: one exterior angle is not enough; the second one at B is drawn', async () => {
   const o = await guessOn(LAPTOP, 'per-vertex', (p) => p.locator('[data-opt="n1"]').click());
   assert.match(await capS(o.page), /There’sasecondone:extendsideCBpastB/);
@@ -269,7 +310,7 @@ test('first-timer order: each thing is shown before it is named or asked about',
   before('triangle', 'interior-exterior'); before('interior-exterior', 'exterior'); before('exterior', 'linear-pair'); before('linear-pair', 'definition');
   before('definition', 'per-vertex'); before('per-vertex', 'all-six'); before('all-six', 'remote'); before('remote', 'fly-c'); before('fly-c', 'theorem');
   before('theorem', 'proof-figure'); before('proof-figure', 'goal'); before('goal', 'which-move'); before('which-move', 'half-turn'); before('half-turn', 'midpoint'); before('midpoint', 'double'); before('vertical', 'sas'); before('sas', 'matching'); before('split', 'whole-guess'); before('proved', 'proof-table');
-  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
+  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('any-kind', 'reshape'); before('reshape', 'three-kinds'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
   before('jud', 'jud-x'); before('jud-x', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);

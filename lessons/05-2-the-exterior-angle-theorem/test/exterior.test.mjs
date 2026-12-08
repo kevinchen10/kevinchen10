@@ -69,3 +69,23 @@ test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76°, and ∡U stays under 
   assert.ok(EXT.judAt(EXT.SLIDE[0]).U < 8);
   assert.ok(EXT.judAt(EXT.SLIDE[1]).U > 75);
 });
+
+test('one triangle reshaped: wherever C goes in its box, the readouts keep ∡CBD above ∡A and ∡C', () => {
+  const s = EXT.reshape(EXT.RESHAPE.C);
+  assert.deepEqual([s.cbd, s.a, s.c].map(Math.round), [126, 56, 70]);
+  assert.equal(s.kind, 'acute');
+  const [x0, y0, x1, y1] = EXT.RESHAPE.box, kinds = new Set();
+  for (let x = x0; x <= x1 + 1e-9; x += 0.05) {
+    for (let y = y0; y <= y1 + 1e-9; y += 0.05) {
+      const r = EXT.reshape([x, y]);
+      kinds.add(r.kind);
+      assert.ok(Math.min(r.a, r.abc, r.c) > 7, `a real triangle at ${x}, ${y}`);
+      assert.ok(Math.round(r.cbd) > Math.round(r.a) && Math.round(r.cbd) > Math.round(r.c), `at ${x}, ${y}`);
+      near(r.cbd + r.abc, 180, 1e-9); // a linear pair
+    }
+  }
+  assert.deepEqual([...kinds].sort(), ['acute', 'obtuse', 'right']);
+  assert.equal(EXT.reshape([-3, 3]).kind, 'right');
+  assert.equal(EXT.kindOf([89.6, 45, 45.4]), 'right');
+  assert.equal(EXT.kindOf([89.4, 45, 45.6]), 'acute');
+});

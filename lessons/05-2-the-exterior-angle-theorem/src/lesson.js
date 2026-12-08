@@ -1,4 +1,4 @@
-// "The Exterior Angle Theorem": the opening quote, then 45 beats, written for someone meeting the topic for the first time:
+// "The Exterior Angle Theorem": the opening quote, then 47 beats, written for someone meeting the topic for the first time:
 // every angle is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (ufo) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -8,6 +8,18 @@
   const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, Anim } = E;
   const FIG = root.FIG, K = FIG.K, X = root.EXT, SK = X.SKY, PF = X.PROOF;
   const { tc, lerp } = FIG;
+  // Colors in the words: each angle named in a caption or direction takes the color its arc has on screen (matched as whole
+  // tokens, inside $...$ TeX). Points, sides and triangles are white on screen, so they stay white in the words; the
+  // expressions (3x − 4) and (x + 40) stay white too, so no caption carries more than three tinted quantities.
+  const TINT = [
+    ['\\angle 1', K.gold], ['\\measuredangle 1', K.gold], ['\\angle A', K.gold], ['\\measuredangle A', K.gold],
+    ['\\angle ABQ', K.gold], ['\\measuredangle ABQ', K.gold], ['\\angle U', K.gold], ['\\measuredangle U', K.gold],
+    ['\\angle 2', K.pink], ['\\measuredangle 2', K.pink], ['\\angle CBD', K.pink], ['\\measuredangle CBD', K.pink],
+    ['\\angle ABE', K.pink], ['\\measuredangle ABE', K.pink], ['\\angle JDE', K.pink], ['\\measuredangle JDE', K.pink],
+    ['\\angle ABC', K.peri], ['\\measuredangle ABC', K.peri], ['\\angle JDU', K.peri], ['\\measuredangle JDU', K.peri],
+    ['\\angle C', K.teal], ['\\measuredangle C', K.teal], ['\\angle CBP', K.teal], ['\\measuredangle CBP', K.teal],
+    ['\\angle PBD', K.lav], ['\\measuredangle PBD', K.lav],
+  ];
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -479,7 +491,7 @@
 
   // ================================================================== 14. remote
   beat('remote', {
-    learn: 'For $\\angle 2$ at B, the angles at the two far corners, $\\angle A$ (our $\\angle 1$) and $\\angle C$, are its *remote interior angles*. Remote means far away.',
+    learn: 'For $\\angle 2$ at B, the angles at the two far corners, $\\angle A$ (our ∠1) and $\\angle C$, are its *remote interior angles*. Remote means far away.',
     teach: '$\\angle A$ and $\\angle C$: remote interior angles.',
     ask: 'Name the remote interior angles for the exterior angle at B.',
     answer: '∠A and ∠C, the triangle’s angles at the other two corners.',
@@ -997,6 +1009,98 @@
     await ctx.play(AnimGroup([pf.cbd.flash(), pf.a.flash(), pf.c.flash()]));
   });
 
+  // ================================================================== one triangle of any kind, reshaped by dragging C
+  // A and B stay put; C follows the drag (S.rs.st.c). The figure, the arcs, the readouts and the kind label all read C every
+  // frame, so a drag updates them live; the beat that builds it (any-kind) resets S.rs, so a replay rebuilds the same picture.
+  const RS = X.RESHAPE;
+  const rsSpec = (ins) => ({ x0: -6.1, x1: 5.6, y0: 0, y1: RS.box[3], topPx: 42, botPx: 62, ins, maxS: 70 });
+  const KIND_TEX = { acute: '\\text{acute triangle}', right: '\\text{right triangle}', obtuse: '\\text{obtuse triangle}' };
+  // the readouts: the three measures, then the two comparisons, whose sign is read from the measures (whole degrees)
+  function rsReadouts(ctx, val) {
+    const rel = (a, b) => (a > b ? '>' : a < b ? '<' : '=');
+    const items = [[
+      { key: 'cbd', color: K.pink, live: () => `${mA('CBD')} = ${deg(val().cbd)}`, tex: `${mA('CBD')} = 188^{\\circ}` },
+      { key: 'a', color: K.gold, live: () => `${mA('A')} = ${deg(val().a)}`, tex: `${mA('A')} = 188^{\\circ}` },
+      { key: 'c', color: K.teal, live: () => `${mA('C')} = ${deg(val().c)}`, tex: `${mA('C')} = 188^{\\circ}` },
+    ], [
+      { key: 'gtA', live: () => `${pk(mA('CBD'))} ${rel(Math.round(val().cbd), Math.round(val().a))} ${gd(mA('A'))}`, tex: `${pk(mA('CBD'))} > ${gd(mA('A'))}` },
+      { key: 'gtC', live: () => `${pk(mA('CBD'))} ${rel(Math.round(val().cbd), Math.round(val().c))} ${tl(mA('C'))}`, tex: `${pk(mA('CBD'))} > ${tl(mA('C'))}` },
+    ]];
+    const plan = rowsPlan(ctx, items, { size: ctx.narrow ? 16 : 20 });
+    const ms = rowsMake(ctx, plan);
+    const live = Object.fromEntries(items.flat().map((it) => [it.key, it.live]));
+    for (const m of ms) { m.setContent(live[m.key]()); m.addUpdater(() => m.setContent(live[m.key]())); }
+    return { mobs: ms, height: plan.height };
+  }
+  function buildReshape(ctx) {
+    const st = { c: RS.C.slice() };
+    const Cf = () => st.c, val = () => X.reshape(st.c), n = ctx.narrow;
+    // the names are placed by hand (A down-left, B and D below, C above), clear of the extension and of the white dot at C
+    const t = CH5.tri(ctx.scene, [{ id: 'A', p: RS.A, name: '' }, { id: 'B', p: RS.B, name: '' }, { id: 'C', p: Cf, name: '' }], { size: n ? 16 : 19 });
+    const rs = { st, val, t };
+    rs.BD = t.extend('B', 'A', RS.D[0] - RS.B[0], { dash: null });
+    rs.names = [pname(ctx, RS.A, 'A', 225, 22), pname(ctx, RS.B, 'B', -90, 22), pname(ctx, RS.D, 'D', -90, 22), pname(ctx, Cf, 'C', 90, 28)];
+    rs.dots = [pdot(RS.A), pdot(RS.B), pdot(RS.D)];
+    rs.cbd = arc(ctx, RS.B, RS.D, Cf, K.pink, { rpx: n ? 26 : 38, fill: 0.14, width: 2.5 });
+    rs.a = t.mark('A', { color: K.gold, rpx: n ? 26 : 38, fill: 0.16, width: 2.5 });
+    rs.c = t.mark('C', { color: K.teal, rpx: n ? 26 : 38, fill: 0.16, width: 2.5 });
+    rs.kind = new Label(KIND_TEX[val().kind], { at: [(RS.A[0] + RS.B[0]) / 2, 0], dy: (n ? 46 : 48) * ctx.uiScale, size: n ? 15 : 17, color: K.text, z: 25 });
+    rs.kind.addUpdater((m) => m.setContent(KIND_TEX[val().kind]));
+    rs.read = rsReadouts(ctx, val);
+    rs.ins = { top: rs.read.height };
+    return rs;
+  }
+
+  // ================================================================== any-kind: the figure, and the three kinds named
+  beat('any-kind', {
+    learn: 'The proof never used the kind of triangle: *acute* (every angle under 90°), *right* (one angle of 90°) or *obtuse* (one angle over 90°).',
+    teach: 'Acute, right or obtuse: the proof covers each.',
+    ask: 'What are the three kinds of triangle, by their angles? Which kind did the proof need?',
+    answer: 'Acute (every angle under 90°), right (one angle of 90°), obtuse (one angle over 90°). The proof needed none in particular: it never used the kind.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const rs = (S.rs = buildReshape(ctx));
+    camNow(ctx, rsSpec(rs.ins));
+    await ctx.play(rs.t.show());
+    await ctx.play(AnimGroup([rs.BD.show(), ...rs.dots.map((d) => FadeIn(d, { runTime: 0.4 })), LaggedStart(rs.names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(LaggedStart([rs.cbd.show(), rs.a.show(), rs.c.show()], { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(rs.read.mobs.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
+    await ctx.play(Write(rs.kind, { runTime: 0.6 }));
+    await ctx.play(Indicate(rs.kind, { scale: 1.15, runTime: 0.8 }));
+  });
+
+  // ================================================================== reshape: drag C, try to break the theorem
+  beat('reshape', {
+    learn: 'Try to break the theorem: drag the white dot at C to reshape the triangle, through all three kinds. Watch the two comparisons at the top.',
+    teach: 'Drag the white dot at C: try to break it.',
+    ask: 'Can you place C so that ∠CBD is not greater than ∠A or ∠C?',
+    answer: 'No: acute, right or obtuse, ∡CBD stays greater than both ∡A and ∡C, as the proof says it must.',
+  }, async (ctx) => {
+    ctx.say();
+    const rs = S.rs, st = rs.st;
+    const w = (S.drag = W.dragPoint(ctx.scene, st.c.slice(), { bounds: RS.box, label: 'The white dot at C: drag it to reshape the triangle' }));
+    if (!ctx.rebuilding) await ctx.play(Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
+    const seen = new Set();
+    let told = false;
+    w.on((v) => {
+      st.c = v.slice();
+      seen.add(rs.val().kind);
+      if (!told && seen.size >= 2) {
+        told = true;
+        say(ctx, 'It never breaks: acute, right or obtuse, $\\measuredangle CBD$ stays greater than both $\\measuredangle A$ and $\\measuredangle C$, as the proof said it must.', 'It never breaks, whatever the kind.');
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => seen.size >= 2, progress: () => seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
   // ================================================================== the three kinds of triangle
   function kindsLayout(ctx, ins) {
     const n = ctx.narrow;
@@ -1031,7 +1135,7 @@
 
   // ================================================================== 33. three-kinds
   beat('three-kinds', {
-    learn: 'The proof never used the kind of triangle. Here are all three: acute (all angles under 90°), right (one 90°), obtuse (one over 90°).',
+    learn: 'Now the three kinds side by side, each with every side extended both ways, so all six of its exterior angles show.',
     teach: 'Six exterior angles on each kind of triangle.',
     ask: 'Which kinds of triangle does the theorem cover?',
     answer: 'All of them: acute, right and obtuse. The proof never used the kind of triangle.',
@@ -1332,5 +1436,5 @@
     ]));
   });
 
-  root.LESSON = { title: 'The Exterior Angle Theorem', beats };
+  root.LESSON = { title: 'The Exterior Angle Theorem', beats, tint: TINT };
 })(window);

@@ -13,6 +13,20 @@ const fly = (id, steps, need) => async (h) => {
   }
 };
 
+// drag the white dot at C (world points), checking the kind label, the comparisons and the lock after each drag
+const reshape = (steps) => async (h) => {
+  for (const [from, to, kind, open] of steps) {
+    await h.drag(from, to);
+    await h.page.waitForTimeout(500);
+    const t = await h.page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, ''); }).join('|'));
+    const now = t.match(/(acute|right|obtuse)triangle/)?.[1];
+    if (now !== kind) h.problem(`reshape: the label should read ${kind} triangle, it reads ${now}`);
+    if (!t.includes('∡CBD>∡A') || !t.includes('∡CBD>∡C')) h.problem(`reshape: a comparison broke: ${t}`);
+    if (open && (await h.locked())) h.problem('reshape: Continue still locked after two kinds');
+    if (!open && !(await h.locked())) h.problem('reshape: Continue opened after one kind');
+  }
+};
+
 export default {
   figure: null, // the camera insets already keep each picture clear of the captions; the screenshots are checked by eye
   act: {
@@ -25,6 +39,11 @@ export default {
     sas: pick('sas', 'asa'),
     'whole-guess': pick('whole', 'trans'),
     'other-guess': pick('cn', 'an'),
+    // right: one drag from acute to an obtuse angle at A, then on past B; wrong: a drag that stays acute keeps Continue locked first
+    reshape: {
+      right: reshape([[[-0.6, 3.6], [-4.6, 2.4], 'obtuse', true], [[-4.6, 2.4], [3.2, 2], 'obtuse', true]]),
+      wrong: reshape([[[-0.6, 3.6], [0.2, 3.2], 'acute', false], [[0.2, 3.2], [-4.6, 2.4], 'obtuse', true]]),
+    },
     'true-false': {
       right: drags([['c1', 't'], ['c2', 'f'], ['c3', 'f'], ['c4', 't']]),
       wrong: drags([['c1', 'f'], ['c2', 't'], ['c3', 't'], ['c4', 'f']]),
