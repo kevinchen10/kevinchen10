@@ -872,3 +872,88 @@ another place (for example eqs `place: ctx.narrow ? 'top' : 'left'`) and pass bo
 the takeaway list, white bullets (or 1., 2., …), each item HTML with `$…$` and tints; the font shrinks 0.5 px at a time until the
 list fits above the caption band. Keep each item within 3 lines at 360 px (a console warning says when one is longer).
 `{ els, mobs, size, lines() (lines per item), show({ lag 0.35 }), hide(), inset(), box() }`.
+
+## 16. Widget APIs added for Chapter 14
+
+### CH14 (src/ch14.js, loaded after CH8 by the shared build)
+
+Regular polygons that morph to another number of sides, a HUD slider over listed values, a HUD table that fills row by row, and
+the line-art robot turtle. It uses G, E, W, AN and CH5 only. World units, y up; angles in degrees, counterclockwise from +x; a point
+is `[x, y]`. Sizes in px are CSS px × `scene.uiScale`. Every method that animates returns an Anim that carries its scene, so `finish()`
+(instant replay, Back, resize) lands exactly where playing does, and every animated method has an instant twin (`setN` / `toN`,
+`setR` / `toR`, `setRows` / `addRow`, `place` / `run`). Colors default to white `#FFFFFF`, gray `#888888` or the chapter roles in
+`CH14.COLORS`: `GOLD #F0AC5F` radius, `TEAL #5CD0B3` apothem, `LAVENDER #C08CE8` central angle, `PINK #EE8FC6` length around,
+`PERIWINKLE #8C93F5` area. Nothing defaults to yellow, green or red; truth blue only in `table.highlight`. Point names are white.
+World parts have `region(pad)`; HUD parts have `inset()` for `ctx.frame(region, { insets })`. Widgets are rebuilt by each beat's
+`run`: what an explore must keep goes in `ctx.store` and comes back with `slider.setDraft`, `ngon.setN` and `table.setRows`.
+
+Pure helpers (also `require('./ch14.js')` in Node): `sinDeg(d)`, `cosDeg(d)` (exact at multiples of 90°), `N(n)` = n sin(180°/n),
+`M(n)` = n sin(180°/n) cos(180°/n), `side(n, r)` = 2r sin(180°/n), `apothem(n, r)` = r cos(180°/n), `perimeter(n, r)` = 2N(n)r,
+`area(n, r)` = M(n)r², `verts(c, r, n, rot = 90)` (vertex 0 at heading `rot`, then counterclockwise), `resample(pts, k)` (k points
+evenly by length along the closed polyline, `pts[0]` first), `name(n)` ("equilateral triangle", "square", "regular pentagon" …
+"regular decagon" for 3…10, else `null`), `fmt(x, dp, { cut = false })` (dp places, Unicode minus, never "−0"; `cut` rounds to 10
+places, truncates to dp and adds "…" when nonzero digits were dropped: `fmt(N(3), 5, { cut: true })` → "2.59807…").
+
+`CH14.ngon(scene, { c [0, 0], r 3.5, n 5, rot 90, color '#FFFFFF', width 2, fill null, fillOpacity 0.25, circle false | true |
+{ color '#888888', dash }, center false, radii false | 'all' | [i…], radiusColor GOLD, apothem false | side index, apothemColor TEAL,
+central false | 'all' | [i…], centralColor LAVENDER, centralLabel (n) => tex, slices false | 'all' | [i…], names null | [name per
+vertex], nameGap 16, size 19, maxDraw 200, z 0 })`, built hidden:
+- Side i joins vertex i to vertex i + 1. The apothem goes to the middle of side `apothem` with a white right-angle mark (`AN.arc`);
+  central angles are `AN.arc` marks at the center (never drawn as right-angle squares); a slice is the triangle from the center to
+  its side, filled with `fill` (periwinkle when none); with slices the outline itself is not filled.
+- Above `maxDraw` sides the shape is drawn as a `maxDraw`-gon; every getter uses the true n.
+- Getters (live, usable as `CH7.readout` values): `n()`, `r()`, `c()`, `verts()` (true n), `s()`, `h()`, `rho()`, `alpha()`, `N()`,
+  `M()`, `central()` (360/n). `mobs`, `region(pad = 0.5)` (circle box; names add 0.6).
+- `show({ lag 0.06, runTime 1.2 })` (outline draws on, then circle, center, radii, apothem, central marks, slices and names staggered),
+  `hide({ runTime 0.5 })`.
+- `setN(n)`; `toN(n, { runTime 0.6 })`: the outline morphs point by point (both shapes resampled to 720 points from vertex 0); the
+  parts fade out over the first 30 %, are rebuilt for the new n at the middle (the getters switch there) and fade back over the last
+  30 %. Only the kinds of parts that were on stage come back. A `toN`/`toR` started while another runs sends that one to its end
+  first, so explores can call `scene.play(ng.toN(v))` on every slider stop without waiting.
+- `setR(r)`; `toR(r, { runTime 0.8 })` (scales about c). `pull(d, { runTime 1 })`: every slice moves out by d along its bisector and back.
+- `part(key)` for `'outline'`, `'circle'`, `'center'`, `'radius:i'`, `'apothem'`, `'apothem:mark'`, `'central:i'`, `'slice:i'`,
+  `'name:i'`; `parts(prefix)` (e.g. `parts('radius')`, `parts('apothem')`). `set({ color, fill, fillOpacity, width, opacity })`,
+  `flash(key = 'outline')`.
+
+`CH14.slider(scene, { id, values (increasing), start values[0], name 'n' (KaTeX), fmt (v) => String(v), log false, arrows false,
+width (px, default min(560, free width − 16)), place 'bottom' | 'top', color '#FFFFFF', label 'Slide to choose n', insets })`: built
+hidden; `show({ runTime 0.5 })` puts it on stage and wires the input.
+- It stays inside the free stage between the edge zones (the zones are Back and Continue). `insets` keeps more of the stage free
+  (as `W.options`), so it can sit above a `CH8.eqs` at the bottom: `insets: eqs.inset()`; `inset()` then includes that band.
+- DOM: the track group `data-slider="<id>"` (role slider, `aria-valuenow`, `aria-valuetext`, Tab-focusable; ←/→/↑/↓, Home, End step
+  it); inside it one hit area per stop `data-stop="<value>"` (role button, `aria-label` "n = 5") reaching halfway to its neighbors; the
+  handle dot `data-handle="<id>"`; arrows (with `arrows: true`) are key buttons `data-step="-1"` / `data-step="1"` in the shared key look
+  (the face drops on press and springs back in 80 ms; Enter or Space presses them).
+- A tap on a stop moves the handle there; a drag carries the handle along the track and snaps to the nearest stop on release.
+  `on(fn)` fires `fn({ value, index })` each time the stop under the handle changes (tap, drag, key, arrow), so a drag from 8 to 20
+  passes 9, 10, 12, 16 on its way; `onRelease(fn)` fires on release (taps, keys and arrows release at once).
+- Stop labels: all, or on a stage under 700 px with more than 12 stops every other one, or sparser until no two touch; the first
+  and the last are always printed; the label under the handle is white, the rest gray. Every stop stays tappable.
+- `value()`, `index()`, `draft()` (the stop under the handle while dragging), `setDraft(v)` (instant, no `on`), `visited()` → Set
+  (the start and every stop reached), `lock()` (input ignored, handle gray), `locked()`, `x(v)` (a stop's px x), `hide()`,
+  `inset()` → `{ bottom }` or `{ top }`, `rect()` → `[x, y, w, h]` px, `mobs`.
+
+`CH14.table(scene, { cols: [{ id, head (KaTeX or $…$ text), fmt (v) => string, color '#FFFFFF', align 'right' }], title (gray KaTeX
+line), place 'right' (stage ≥ 700 px) | 'top' (narrower) | 'left' | 'bottom', width, size 17 (narrow 14), maxRows 8, reserve
+(maxRows; the rows the inset makes room for), narrowCols (ids kept under 700 px), insets })`: an HTML table in the label layer.
+Values print through `fmt`; a value made of digits, signs, ".", ",", "…" and "°" is set in KaTeX, anything else as HUD text. Heads,
+the title, notes and the limit label go through the lesson's tint list.
+- `show({ runTime 0.5 })`; `addRow(values, { runTime 0.4 })` (the row fades and slides in; the table comes on stage if it is not;
+  past `maxRows` the oldest row goes); `setRows(rows)` (instant, for a rebuild; puts the table on stage); `rows()` (copies).
+- `highlight(i, { color '#58C4DD' })` frames row i (only where a beat reveals a truth); `note(i, tex, { color })` writes a small note
+  between rows i and i + 1 at the right edge (`data-note`); `limitLine(colId, tex)` a white dashed rule under that column with its
+  label below, right-aligned across the columns before it.
+- `hide()`, `inset()` → `{ right }`, `{ left }`, `{ top }` or `{ bottom }` (including `insets`), `rect()`, `el`, `mobs`.
+- On a wide stage with a table the equations go `left`; on a narrow one the table goes `top` (below a card with `insets: card.inset()`).
+
+`CH14.turtle(scene, { at [0, 0], heading 0, size 1 (the shell is 1.2 by 0.9 world units), color '#FFFFFF', gray false (gray, no pen),
+pen PINK, penWidth 3, unit 0.45 (world units per cm of forward), turnArcs true, z 10 })`: our own line-art robot turtle (shell with
+plates, head with antennae, four wheels, the pen at the shell's center), built hidden.
+- `show({ runTime 1 })` (draws on), `hide()` (turtle, trail and turn marks).
+- `forward(cm, { speed 6 })` (world units per second; extends the pink trail), `right(deg, { runTime 0.4 })`, `left(deg, …)`; each
+  turn leaves a small lavender mark at the corner from straight ahead to the new heading (it keeps its own angle afterwards).
+- `run(program, { repeat 1, speed, turn: { runTime } })` → Succession, program `[['fd', 10], ['rt', 72]]` (also `'lt'`, `'bk'`).
+- `place(at, heading, trailPts = [])` (instant: the turtle, its trail and a turn mark at every corner of the trail and at its end).
+- `pos()`, `heading()` (not reduced mod 360), `trail()` (mob), `trailPts()`, `spin({ runTime 0.8 })` (one full turn in place),
+  `region(pad = 0.6)`, `body`, `mobs`.
+- 14-2: `tu.run([['fd', 10], ['rt', 72]], { repeat: 5 })` walks a regular pentagon of side 4.5 and comes home facing the same way.
