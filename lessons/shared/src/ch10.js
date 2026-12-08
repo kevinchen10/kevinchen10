@@ -54,25 +54,36 @@
 //          lock(), unlock(), locked, show(), hide(), flash(), region(pad = 0.4), destroy(), mobs }
 //     With a projection that has param/at (the three above), the handle keeps its param, so it rides on a side that moves.
 //
-//   CH10.readout(scene, [{ id, tex, value, color '#FFFFFF', dp 2, frac false, unit '' }], { place 'auto' | 'right' | 'top' | 'bottom',
-//                size 20, title '' })      'auto': right on stages >= 700 px wide, else top. A row shows `tex = value`; value is a
+//   CH10.readout(scene, [{ id, tex, value, color '#FFFFFF', dp 2, frac false, unit '' ('°' is drawn as a degree sign, no space),
+//                hidden false }], { place 'auto' | 'right' | 'top' | 'bottom', size 20, title '', offset { top, bottom, x } (stage px,
+//                numbers or functions) })      'auto': right on stages >= 700 px wide, else top. A row shows `tex = value`; value is a
 //                number (num, or ratioTex with frac) or a KaTeX string, re-read every frame. Slot widths only grow (no jitter).
-//     -> { show({ runTime 0.6 }), hide(), flash(id), mark(id) / unmark(id) (truth-blue frame, instant), set(id, { tex, color, value, dp,
-//          frac, unit }) (instant), value(id) -> the value text now shown (KaTeX, with its unit), rect(id) -> { x, y, w, h } stage px,
+//                A hidden row takes no room until showRow / add opens it.
+//     -> { show({ runTime 0.6 }) (the rows not hidden), hide(), flash(id), mark(id) (truth-blue frame, instant),
+//          strike(id, { runTime 0.6, color gray }) -> Anim (a gray line drawn on across the row), unmark(id) (takes the frame and the
+//          strike away, instant), add(row, { after, runTime 0.6 }) -> Anim (a new row, opened and faded in), showRow(id) / hideRow(id)
+//          -> Anim (the other rows make room / close the gap), rows() -> ids, set(id, { tex, color, value, dp, frac, unit }) (instant),
+//          value(id) -> the value text now shown (KaTeX, with its unit), rect(id) -> { x, y, w, h } stage px,
 //          inset(), region(pad = 0), destroy(), mobs }
 //
 //   CH10.eqs(scene, { place 'auto' | 'right' | 'top' | 'bottom', size 26, gap 10, maxNarrow 4, align 'left' | 'center' | 'right',
-//                     width 300 (px, the column beside the figure) })
+//                     width 300 (px, the column beside the figure), offset { top, bottom, x } (stage px, numbers or functions) })
 //     'auto': a column beside the figure (right) on stages >= 700 px wide, above it (top) otherwise. Off the 'right' column only
 //     the last maxNarrow rows stay; older ones fade and collapse (rows() still lists them). A line wider than the column shrinks.
 //     -> { add(tex, { id, color '#FFFFFF', runTime 0.8 }) -> { label, anim }, note(tex, { id, near }) -> { label, anim } (gray,
 //          size x 0.7, its own row under line `near`), line(id) -> E.Label, replace(id, tex, { extra [labels | ids], key, color,
 //          runTime 1.2 }) -> TMT Anim (line(id) is the new label once it begins), merge(ids, tex, { id = ids[0], color, runTime 1.2 })
 //          -> Anim (TMT from the first line, the others fly in and collapse), remove(id) Anim, clear() Anim, rows() -> ids,
-//          inset(), region(pad = 0), mobs }
+//          rect(id) -> { x, y, w, h } stage px (the line as drawn now), glyph(id, frag, { nth 0 }) -> () => { x, y, w, h } (stage px,
+//          the nth occurrence in reading order of frag's glyphs in the line, read again on every call: it follows the line through
+//          Write, replace, a merge into it and the narrow collapse; it keeps its last rect once the line is removed),
+//          strike(id, { runTime 0.6, color gray }) -> Anim (a gray line drawn on across the line; remove, clear, replace and merge
+//          take it away), inset(), region(pad = 0), mobs }
 //
-//   CH10.card(scene, { name, text }, { place 'auto' | 'bottom' | 'top', width 520 })   'auto': bottom (above the caption) on
-//                stages >= 700 px wide, top otherwise. `text` may hold $KaTeX$ between dollar signs. Gray frame, white words.
+//   CH10.card(scene, { name, text }, { place 'auto' | 'bottom' | 'top', width 520, offset { top, bottom, x } (stage px, numbers or
+//                functions) })   'auto': bottom (above the caption) on stages >= 700 px wide, top otherwise. `text` may hold $KaTeX$
+//                between dollar signs. Gray frame, white words. offset moves it down from the top (top), up from the bottom (bottom)
+//                or sideways (x, + is right): stack it under another HUD object's inset(), or set two narrower cards side by side.
 //     -> { show({ runTime 0.8 }) (frame draws on, then the name, then the text), hide(), flash(), shrink({ to: 'corner' })
 //          (small and gray in the top-left corner), inset(), region(pad = 0), rect() -> { x, y, w, h }, mobs }
 (function (root) {
@@ -268,6 +279,74 @@
     }
     return sizeCache.get(key);
   };
+  // A KaTeX line laid out as an E.Label draws it (a .lbl in #labels, untransformed): its box and one rect per glyph
+  // (character), relative to the label's top-left corner. Glyphs come in the order KaTeX writes them.
+  const INK = /[^\s\u200b-\u200d\ufeff]/;
+  const glyphCache = new Map();
+  const glyphLayout = (content, px) => {
+    const key = px + '|' + content;
+    if (glyphCache.has(key)) return glyphCache.get(key);
+    if (glyphCache.size > 400) glyphCache.clear();
+    const el = document.createElement('div');
+    el.className = 'lbl';
+    el.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;font-size:${px}px`;
+    try { katex.render(String(content), el, { throwOnError: false, output: 'html' }); } catch (e) { el.textContent = String(content); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const box = el.getBoundingClientRect(), units = [], range = document.createRange();
+    const walk = document.createTreeWalker(el.querySelector('.katex-html') || el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      let k = 0;
+      for (const ch of n.data) {
+        if (INK.test(ch)) {
+          range.setStart(n, k); range.setEnd(n, k + ch.length);
+          const r = range.getBoundingClientRect();
+          units.push({ text: ch, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+        }
+        k += ch.length;
+      }
+    }
+    el.remove();
+    const out = { w: box.width, h: box.height, units };
+    if (!document.fonts || document.fonts.status === 'loaded') glyphCache.set(key, out); // KaTeX's fonts still loading: measure again
+    return out;
+  };
+  // the glyph texts of a KaTeX fragment, as TransformMatchingTex's key reads them
+  const fragChars = (frag) => {
+    const div = document.createElement('div');
+    try { katex.render(String(frag), div, { throwOnError: false, output: 'html' }); } catch (e) { div.textContent = String(frag); }
+    return [...div.textContent].filter((ch) => INK.test(ch));
+  };
+  // the occurrences of `seq` among `units` (no overlaps), in reading order: left to right, then top to bottom
+  const occurrences = (units, seq) => {
+    const out = [];
+    for (let i = 0; i + seq.length <= units.length; i++) {
+      if (seq.every((c, k) => units[i + k].text === c)) { out.push(seq.map((_, k) => i + k)); i += seq.length - 1; }
+    }
+    const cx = (u) => u.x + u.w / 2;
+    return out.sort((a, b) => { const A = units[a[0]], B = units[b[0]], dx = cx(A) - cx(B); return Math.abs(dx) > 2 ? dx : A.y - B.y; });
+  };
+  // where a HUD label is drawn now: its laid-out glyphs at `px` and a map from label-local px to stage px
+  // (the same transform as E.Label.draw: translate to the point, shift by the alignment, scale about the center)
+  const placeLabel = (lab, px) => {
+    const G = glyphLayout(lab.content, px);
+    const p = lab.point();
+    const ax = lab.align === 'left' ? 0 : lab.align === 'right' ? -1 : -0.5, ay = lab.valign === 'top' ? 0 : lab.valign === 'bottom' ? -1 : -0.5;
+    const off = lab.offset || [0, 0], k = lab.scale ?? 1;
+    const x0 = p[0] + (lab.dx || 0) + off[0] + ax * G.w, y0 = p[1] + (lab.dy || 0) + off[1] + ay * G.h;
+    const rectIn = (x, y, w, h) => ({ x: x0 + G.w / 2 + k * (x - G.w / 2), y: y0 + G.h / 2 + k * (y - G.h / 2), w: w * k, h: h * k });
+    return { G, rectIn, box: rectIn(0, 0, G.w, G.h) };
+  };
+  // a gray line drawn across a HUD rect, from its lower left to its upper right (a flat line would hide in a fraction bar)
+  const strikeMob = (scene, rectFn, color) => {
+    const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: color || GRAY, width: 2.5, z: 41 });
+    m.addUpdater(() => {
+      const r = rectFn(), p = 5 * ui(scene);
+      m.pts = [[r.x - p, r.y + r.h * 0.72], [r.x + r.w + p, r.y + r.h * 0.28]];
+    });
+    return m;
+  };
+  // an { top, bottom, x } px offset (each a number or a function, re-read every frame)
+  const offsetOf = (o) => (k) => { const v = o && o[k]; return (typeof v === 'function' ? v() : v) || 0; };
   const half = (m, ux, uy) => Math.abs(ux) * m.w / 2 + Math.abs(uy) * m.h / 2;
   const tex = (name) => (/^[A-Za-z0-9'′]+$/.test(name) ? `\\mathrm{${name.replace(/′/g, "'")}}` : name);
   const plain = (s) => String(s).replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}$^_]/g, '').replace(/\s+/g, ' ').trim();
@@ -635,15 +714,18 @@
 
   // ------------------------------------------------------------ CH10.readout
   function readout(scene, rows, o = {}) {
-    const st = Object.assign({ place: 'auto', size: 20, title: '' }, o);
+    const st = Object.assign({ place: 'auto', size: 20, title: '', offset: null }, o);
     const R = {};
-    const recs = rows.map((r) => ({ id: r.id, tex: r.tex ?? '', value: r.value, color: r.color || WHITE, dp: r.dp ?? 2, frac: !!r.frac, unit: r.unit || '', w: 0, h: 0, label: null, frame: null }));
+    const off = offsetOf(st.offset);
+    // k: how much room the row takes (0 hidden, 1 shown; in between while it opens or closes)
+    const mkRec = (r) => ({ id: r.id, tex: r.tex ?? '', value: r.value, color: r.color || WHITE, dp: r.dp ?? 2, frac: !!r.frac, unit: r.unit || '', w: 0, h: 0, label: null, frame: null, strike: null, hidden: !!r.hidden, k: r.hidden ? 0 : 1 });
+    const recs = rows.map(mkRec);
     const get = (id) => { const r = recs.find((x) => x.id === id); if (!r) throw new Error(`CH10.readout: no row "${id}"`); return r; };
+    const unitTex = (u) => (u === '°' ? '^{\\circ}' : u ? `\\text{ ${u}}` : '');
     const valueTex = (r) => {
       const v = typeof r.value === 'function' ? r.value() : r.value;
-      let s = typeof v === 'number' ? (r.frac ? CH10.ratioTex(v, { dp: r.dp }) : CH10.num(v, { dp: r.dp, tex: true })) : v == null ? '' : String(v);
-      if (r.unit) s += `\\text{ ${r.unit}}`;
-      return s;
+      const s = typeof v === 'number' ? (r.frac ? CH10.ratioTex(v, { dp: r.dp }) : CH10.num(v, { dp: r.dp, tex: true })) : v == null ? '' : String(v);
+      return s + unitTex(r.unit);
     };
     const rowTex = (r) => (r.tex ? `${r.tex} = ${valueTex(r)}` : valueTex(r));
     const where = () => (st.place === 'auto' ? (scene.size.w >= 700 ? 'right' : 'top') : st.place);
@@ -657,50 +739,61 @@
       const pos = new Map();
       let box;
       if (w === 'right') {
-        const colW = Math.max(tw, ...recs.map((r) => r.w));
-        const x = A.right - colW;
-        let y = A.top + 8 * u + (title ? th + gy : 0);
-        for (const r of recs) { pos.set(r.id, [x, y]); y += r.h + gy; }
-        box = { x, y: A.top + 8 * u, w: colW, h: y - gy - (A.top + 8 * u) };
+        const colW = Math.max(tw, ...recs.map((r) => r.w * r.k));
+        const x = A.right - colW + off('x'), top0 = A.top + 8 * u + off('top');
+        let y = top0 + (title ? th + gy : 0), bottom = top0 + th;
+        for (const r of recs) { pos.set(r.id, [x, y]); if (r.k > 0) bottom = Math.max(bottom, y + r.h * r.k); y += (r.h + gy) * r.k; }
+        box = { x, y: top0, w: colW, h: bottom - top0 };
       } else {
-        // rows side by side, wrapped into lines that fit the stage, centered
+        // rows side by side, wrapped into lines that fit the stage, centered (a row that is opening takes k of its room)
         const lines = [[]];
         let lw = 0;
         for (const r of recs) {
-          const cur = lines[lines.length - 1];
-          if (cur.length && lw + gx + r.w > A.w - 8 * u) { lines.push([r]); lw = r.w; } else { cur.push(r); lw += (cur.length > 1 ? gx : 0) + r.w; }
+          const cur = lines[lines.length - 1], started = cur.some((q) => q.k > 0);
+          if (r.k > 0 && started && lw + gx + r.w > A.w - 8 * u) { lines.push([r]); lw = r.w * r.k; } else { cur.push(r); lw += ((started ? gx : 0) + r.w) * r.k; }
         }
-        const lineH = lines.map((l) => Math.max(0, ...l.map((r) => r.h)));
+        const lineH = lines.map((l) => Math.max(0, ...l.map((r) => r.h * r.k)));
         const total = (title ? th + gy : 0) + lineH.reduce((s, h) => s + h, 0) + gy * (lines.length - 1);
-        const y0 = w === 'bottom' ? A.bottom - 6 * u - total : A.top + 6 * u;
+        const y0 = w === 'bottom' ? A.bottom - 6 * u - total - off('bottom') : A.top + 6 * u + off('top');
         let y = y0 + (title ? th + gy : 0), maxW = tw;
         lines.forEach((l, k) => {
-          const width = l.reduce((s, r) => s + r.w, 0) + gx * (l.length - 1);
+          let width = 0, started = false;
+          for (const r of l) { width += ((started ? gx : 0) + r.w) * r.k; if (r.k > 0) started = true; }
           maxW = Math.max(maxW, width);
-          let x = A.left + (A.w - width) / 2;
-          for (const r of l) { pos.set(r.id, [x, y + (lineH[k] - r.h) / 2]); x += r.w + gx; }
+          let x = A.left + (A.w - width) / 2 + off('x');
+          started = false;
+          for (const r of l) {
+            if (started) x += gx * r.k;
+            pos.set(r.id, [x, y + (lineH[k] - r.h) / 2]);
+            x += r.w * r.k;
+            if (r.k > 0) started = true;
+          }
           y += lineH[k] + gy;
         });
-        box = { x: A.left + (A.w - maxW) / 2, y: y0, w: maxW, h: total };
+        box = { x: A.left + (A.w - maxW) / 2 + off('x'), y: y0, w: maxW, h: total };
       }
       return { pos, box, where: w, title: [box.x, box.y] };
     };
     const rectOf = (r, L = layout()) => { const p = L.pos.get(r.id); return { x: p[0], y: p[1], w: r.w, h: r.h }; };
-    for (const r of recs) {
+    const makeLabel = (r) => {
       r.label = new E.Label(rowTex(r), { space: 'hud', at: () => layout().pos.get(r.id), align: 'left', valign: 'top', size: st.size, color: r.color, z: 40 });
       r.label.addUpdater(() => { const c = rowTex(r); if (c !== r.label.content) r.label.setContent(c); r.label.color = r.color; });
-    }
+    };
+    recs.forEach(makeLabel);
     const frameFor = (r) => {
       const f = W.rectMob([0, 0, 1, 1], { stroke: TRUTH, width: 2, z: 39 });
       f.addUpdater(() => { const q = rectOf(r), p = 5 * ui(scene); f.pts = rectPts({ x: q.x - p, y: q.y - p, w: q.w + 2 * p, h: q.h + 2 * p }); });
       return f;
     };
-    Object.defineProperty(R, 'mobs', { get: () => [title, ...recs.map((r) => r.label), ...recs.map((r) => r.frame)].filter(Boolean) });
+    const marks = (r) => [r.frame, r.strike].filter(Boolean);
+    // the readout is on stage when its title or any other row is
+    const live = (except) => (title && title.scene) || recs.some((q) => q !== except && q.label.scene);
+    Object.defineProperty(R, 'mobs', { get: () => [title, ...recs.map((r) => r.label), ...recs.map((r) => r.frame), ...recs.map((r) => r.strike)].filter(Boolean) });
     R.show = (so = {}) => {
-      const rt = so.runTime ?? 0.6;
-      const parts = [title, ...recs.map((r) => r.label)].filter(Boolean).map((m) => E.FadeIn(m, { runTime: rt }));
-      const frames = recs.filter((r) => r.frame).map((r) => E.FadeIn(r.frame, { runTime: rt }));
-      return own(scene, E.AnimGroup([E.LaggedStart(parts, { lagRatio: 0.15 }), ...frames]));
+      const rt = so.runTime ?? 0.6, shown = recs.filter((r) => !r.hidden);
+      const parts = [title, ...shown.map((r) => r.label)].filter(Boolean).map((m) => E.FadeIn(m, { runTime: rt }));
+      const extras = shown.flatMap(marks).map((m) => E.FadeIn(m, { runTime: rt }));
+      return own(scene, E.AnimGroup([E.LaggedStart(parts, { lagRatio: 0.15 }), ...extras]));
     };
     R.hide = () => fadeOnStage(scene, () => R.mobs, 0.5);
     R.flash = (id) => own(scene, E.Indicate(get(id).label, { scale: 1.15, runTime: 0.8 }));
@@ -710,7 +803,58 @@
       if (r.label.scene && !r.frame.scene) scene.add(r.frame);
       return R;
     };
-    R.unmark = (id) => { const r = get(id); if (r.frame) { if (r.frame.scene) scene.remove(r.frame); r.frame = null; } return R; };
+    R.unmark = (id) => {
+      const r = get(id);
+      for (const m of marks(r)) if (m.scene) scene.remove(m);
+      r.frame = null; r.strike = null;
+      return R;
+    };
+    R.strike = (id, so = {}) => {
+      const r = get(id), rt = so.runTime ?? 0.6;
+      return lazy(scene, rt, () => {
+        if (!r.strike) r.strike = strikeMob(scene, () => rectOf(r), so.color);
+        if (!r.label.scene || r.strike.scene) return null; // not on stage: show() / showRow() bring it in
+        return E.Create(r.strike, { runTime: rt });
+      });
+    };
+    // open a hidden row: the rows around it make room while it fades in
+    R.showRow = (id, so = {}) => {
+      const r = get(id), rt = so.runTime ?? 0.6;
+      return lazy(scene, rt, () => {
+        if (!live(r)) { r.hidden = false; r.k = 1; return null; }
+        if (!r.hidden && r.k === 1 && r.label.scene) return null;
+        r.hidden = false;
+        const k0 = r.k, ms = [r.label, ...marks(r)];
+        return new E.Anim({ runTime: rt }, {
+          begin: () => { for (const m of ms) { m.style.opacity = 0; if (!m.scene) scene.add(m); } },
+          update: (a) => { r.k = lerp(k0, 1, a); const op = clamp((a - 0.3) / 0.7, 0, 1); for (const m of ms) m.style.opacity = op; },
+          finish: () => { r.k = 1; for (const m of ms) m.style.opacity = 1; scene.requestRender(); },
+        });
+      });
+    };
+    // close a row: it fades out and the rows around it close the gap; it takes no room afterwards
+    R.hideRow = (id, so = {}) => {
+      const r = get(id), rt = so.runTime ?? 0.5;
+      return lazy(scene, rt, () => {
+        const on = [r.label, ...marks(r)].filter((m) => m.scene);
+        if (!on.length) { r.hidden = true; r.k = 0; return null; }
+        const k0 = r.k, op0 = on.map((m) => m.style.opacity);
+        return new E.Anim({ runTime: rt }, {
+          update: (a) => { r.k = lerp(k0, 0, a); on.forEach((m, i) => { m.style.opacity = op0[i] * (1 - a); }); },
+          finish: () => { r.k = 0; r.hidden = true; on.forEach((m, i) => { scene.remove(m); m.style.opacity = op0[i]; }); },
+        });
+      });
+    };
+    // a new row (at the end, or right after row `after`), hidden until the returned Anim opens it
+    R.add = (row, ao = {}) => {
+      if (recs.some((x) => x.id === row.id)) throw new Error(`CH10.readout: row "${row.id}" exists`);
+      const r = mkRec(Object.assign({}, row, { hidden: true }));
+      makeLabel(r);
+      const i = ao.after !== undefined ? recs.indexOf(get(ao.after)) + 1 : recs.length;
+      recs.splice(i, 0, r);
+      return R.showRow(r.id, { runTime: ao.runTime ?? 0.6 });
+    };
+    R.rows = () => recs.map((r) => r.id);
     R.set = (id, so = {}) => {
       const r = get(id);
       for (const k of ['tex', 'color', 'value', 'dp', 'frac', 'unit']) if (so[k] !== undefined) r[k] = so[k];
@@ -722,7 +866,7 @@
     R.rect = (id) => rectOf(get(id));
     R.inset = () => {
       const L = layout(), u = ui(scene), A = area(scene);
-      if (L.where === 'right') return { right: L.box.w + 16 * u };
+      if (L.where === 'right') return { right: A.right - L.box.x + 16 * u };
       if (L.where === 'bottom') return { bottom: A.bottom - L.box.y + 10 * u };
       return { top: L.box.y + L.box.h - A.top + 10 * u };
     };
@@ -734,16 +878,17 @@
 
   // ------------------------------------------------------------ CH10.eqs
   function eqs(scene, o = {}) {
-    const st = Object.assign({ place: 'auto', size: 26, gap: 10, maxNarrow: 4, align: 'left', width: 300 }, o);
+    const st = Object.assign({ place: 'auto', size: 26, gap: 10, maxNarrow: 4, align: 'left', width: 300, offset: null }, o);
     const Q = {};
-    const slots = [];                         // { id, label, note, live, gone, k (row height factor), x, y, h }
+    const off = offsetOf(st.offset);
+    const slots = [];                         // { id, label, note, live, gone, k (row height factor), x, y, h, px, strike }
     let count = 0;
     const where = () => (st.place === 'auto' ? (scene.size.w >= 700 ? 'right' : 'top') : st.place);
     const get = (id) => { const s = slots.find((x) => x.id === id); if (!s) throw new Error(`CH10.eqs: no line "${id}"`); return s; };
     const column = () => {
       const u = ui(scene), A = area(scene), w = where();
-      if (w === 'right') { const colW = Math.min(st.width * u, A.w * 0.45); return { x0: A.right - colW, colW, w }; }
-      return { x0: A.left + 8 * u, colW: A.w - 16 * u, w };
+      if (w === 'right') { const colW = Math.min(st.width * u, A.w * 0.45); return { x0: A.right - colW + off('x'), colW, w }; }
+      return { x0: A.left + 8 * u + off('x'), colW: A.w - 16 * u, w };
     };
     const indent = () => 14 * ui(scene);
     const layout = () => {
@@ -755,7 +900,7 @@
         s.px = base * f; s.h = m.h * f;
       }
       const total = vis.reduce((t, s) => t + (s.h + gap) * s.k, 0) - (vis.length ? gap * vis[vis.length - 1].k : 0);
-      let y = C.w === 'bottom' ? A.bottom - 8 * u - total : A.top + 8 * u;
+      let y = C.w === 'bottom' ? A.bottom - 8 * u - total - off('bottom') : A.top + 8 * u + off('top');
       const y0 = y;
       for (const s of vis) {
         s.y = y; y += (s.h + gap) * s.k;
@@ -774,7 +919,15 @@
     const freeze = (lab) => { if (typeof lab.at === 'function') { const p = lab.at(); lab.at = [p[0], p[1]]; } };
     const newSlot = (id, note) => {
       if (id !== undefined && slots.some((s) => s.id === id)) throw new Error(`CH10.eqs: line "${id}" exists`);
-      return { id: id ?? `l${++count}`, label: null, note, live: false, gone: false, k: 1, x: 0, y: 0, h: 0, px: 0 };
+      return { id: id ?? `l${++count}`, label: null, note, live: false, gone: false, k: 1, x: 0, y: 0, h: 0, px: 0, strike: null };
+    };
+    // a slot's label as it is drawn now (stage px): its laid-out glyphs and box
+    const placed = (s) => { layout(); const lab = s.label; return placeLabel(lab, s.px && s.live ? s.px : lab.size * ui(scene)); };
+    // fade a slot's strike out (it is gone at the end)
+    const dropStrike = (s, runTime) => {
+      const m = s.strike;
+      s.strike = null;
+      return m && m.scene ? [E.FadeOut(m, { runTime })] : [];
     };
     // rows leaving the stage off the wide column: only the last maxNarrow stay
     const overflow = () => {
@@ -787,6 +940,7 @@
       for (const s of ss) { s.leaving = true; freeze(s.label); }
       return [
         ...ss.filter((s) => s.label.scene).map((s) => E.FadeOut(s.label, { runTime })),
+        ...ss.flatMap((s) => dropStrike(s, runTime)),
         new E.Anim({ runTime }, {
           update: (a) => { for (const s of ss) s.k = 1 - a; },
           finish: () => {
@@ -829,7 +983,7 @@
         freeze(from);
         s.label = nl; s.live = true;
         const extra = (ro.extra || []).map((e) => (typeof e === 'string' ? get(e).label : e));
-        return E.TransformMatchingTex(from, nl, { extra, key: ro.key || [], runTime: rt });
+        return E.AnimGroup([E.TransformMatchingTex(from, nl, { extra, key: ro.key || [], runTime: rt }), ...dropStrike(s, Math.min(rt, 0.5))]);
       };
       return lazy(scene, rt, make);
     };
@@ -845,31 +999,61 @@
         freeze(from);
         first.label = nl; first.id = nid; first.live = true;
         const extra = others.map((s) => s.label).filter((l) => l.scene);
-        return E.AnimGroup([E.TransformMatchingTex(from, nl, { extra, runTime: rt }), ...leave(others, rt, true)]);
+        return E.AnimGroup([E.TransformMatchingTex(from, nl, { extra, runTime: rt }), ...dropStrike(first, Math.min(rt, 0.5)), ...leave(others, rt, true)]);
       });
     };
     Q.remove = (id) => lazy(scene, 0.6, () => E.AnimGroup(leave([get(id)], 0.6, true)));
     Q.clear = () => lazy(scene, 0.6, () => (slots.length ? E.AnimGroup(leave(slots.slice(), 0.6, true)) : null));
     Q.rows = () => slots.map((s) => s.id);
+    Q.rect = (id) => placed(get(id)).box;
+    // a function point for a HUD mob's updater: the rect (stage px) of the nth occurrence (reading order) of `frag`'s glyphs
+    // in line `id`, read again on every call. It follows the slot, so it stays with the line through Write, replace, a merge
+    // into it and a narrow stage's collapse; after the line is removed it keeps its last rect.
+    Q.glyph = (id, frag, go = {}) => {
+      const s = get(id), nth = go.nth ?? 0, seq = fragChars(frag);
+      if (!seq.length) throw new Error(`CH10.eqs.glyph: "${frag}" has no glyphs`);
+      let last = null, warned = false;
+      return () => {
+        if (!slots.includes(s)) return last || { x: 0, y: 0, w: 0, h: 0 };
+        const P = placed(s), hit = occurrences(P.G.units, seq)[nth];
+        if (!hit) {
+          if (!warned) { warned = true; console.warn(`CH10.eqs.glyph: no "${frag}" (nth ${nth}) in line "${s.id}"`); }
+          return last || P.box;
+        }
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const i of hit) { const u = P.G.units[i]; x0 = Math.min(x0, u.x); y0 = Math.min(y0, u.y); x1 = Math.max(x1, u.x + u.w); y1 = Math.max(y1, u.y + u.h); }
+        return (last = P.rectIn(x0, y0, x1 - x0, y1 - y0));
+      };
+    };
+    // cross a line out: a gray stroke drawn on across it; remove, clear, replace and merge take it away
+    Q.strike = (id, so = {}) => {
+      const s = get(id), rt = so.runTime ?? 0.6;
+      return lazy(scene, rt, () => {
+        if (!slots.includes(s)) return null;
+        if (!s.strike) s.strike = strikeMob(scene, () => placed(s).box, so.color);
+        return s.strike.scene ? null : E.Create(s.strike, { runTime: rt });
+      });
+    };
     Q.inset = () => {
-      const L = layout(), u = ui(scene);
-      if (L.where === 'right') return { right: L.colW + 16 * u };
+      const L = layout(), u = ui(scene), A = area(scene);
+      if (L.where === 'right') return { right: A.right - L.x0 + 16 * u };
       const sample = measureTex('\\tfrac{AB}{CD} = 1', st.size * u).h;
       const reserve = Math.max(L.h, Math.min(st.maxNarrow, 4) * sample + (Math.min(st.maxNarrow, 4) - 1) * st.gap * u);
-      if (L.where === 'bottom') return { bottom: reserve + 16 * u };
-      return { top: reserve + 16 * u };
+      if (L.where === 'bottom') return { bottom: reserve + 16 * u + off('bottom') };
+      return { top: reserve + 16 * u + off('top') };
     };
     Q.region = (pad = 0) => { const L = layout(); return hudRegion(scene, { x: L.x0, y: L.y0, w: L.colW, h: Math.max(1, L.h) }, pad); };
-    Object.defineProperty(Q, 'mobs', { get: () => slots.map((s) => s.label).filter(Boolean) });
+    Object.defineProperty(Q, 'mobs', { get: () => slots.flatMap((s) => [s.label, s.strike]).filter(Boolean) });
     return Q;
   }
   CH10.eqs = eqs;
 
   // ------------------------------------------------------------ CH10.card
   function card(scene, content = {}, o = {}) {
-    const st = Object.assign({ place: 'auto', width: 520 }, o);
+    const st = Object.assign({ place: 'auto', width: 520, offset: null }, o);
     const name = content.name || '', text = content.text || '';
     const C = {};
+    const off = offsetOf(st.offset);
     const u = ui(scene), A0 = area(scene);
     const where = () => (st.place === 'auto' ? (scene.size.w >= 700 ? 'bottom' : 'top') : st.place);
     const padX = 14 * u, padY = 10 * u, nameSize = 15, textSize = 18;
@@ -882,7 +1066,7 @@
     const state = { corner: 0 };
     const rect = () => {
       const A = area(scene), uu = ui(scene);
-      const home = { x: A.left + (A.w - w) / 2, y: where() === 'bottom' ? A.bottom - 8 * uu - h : A.top + 8 * uu };
+      const home = { x: A.left + (A.w - w) / 2 + off('x'), y: where() === 'bottom' ? A.bottom - 8 * uu - h - off('bottom') : A.top + 8 * uu + off('top') };
       const k = lerp(1, SMALL, state.corner);
       const corner = { x: A.left + 8 * uu, y: A.top + 8 * uu };
       return { x: lerp(home.x, corner.x, state.corner), y: lerp(home.y, corner.y, state.corner), w: w * k, h: h * k, k };

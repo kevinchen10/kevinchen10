@@ -570,23 +570,47 @@ coordinates). Arrow keys step `keyStep` (default the projection's snap, else 0.1
 - `lock()`, `unlock()`, `locked`, `show()`, `hide()`, `flash()`, `region(pad = 0.4)`, `destroy()`, `mobs`.
 - Explore pattern: `done: () => h.releases.length >= 1`; after `explore` save `ctx.store.saved = h.p()`; on a rebuild call `h.setDraft(ctx.store.saved)` then `h.lock()`.
 
-`CH10.readout(scene, [{ id, tex, value, color, dp 2, frac false, unit '' }], { place 'auto' | 'right' | 'top' | 'bottom', size 20, title '' })`:
-each row shows `tex = value`; `value` is a number or KaTeX string, or a function re-read every frame (numbers through `num`, or `ratioTex`
-with `frac`). `'auto'` is right on stages ≥ 700 px, top otherwise. Slot widths only grow, so a changing value never shakes its neighbors.
-`show({ runTime 0.6 })`, `hide()`, `flash(id)`, `mark(id)` / `unmark(id)` (truth-blue frame), `set(id, { tex, color, value, dp, frac, unit })`,
-`value(id)` (the value text shown, KaTeX), `rect(id)` (stage px), `inset()`, `region()`, `destroy()`.
+`CH10.readout(scene, [{ id, tex, value, color, dp 2, frac false, unit '', hidden false }], { place 'auto' | 'right' | 'top' | 'bottom', size 20,
+title '', offset })`: each row shows `tex = value`; `value` is a number or KaTeX string, or a function re-read every frame (numbers through `num`,
+or `ratioTex` with `frac`). `unit: '°'` draws a degree sign with no space (`value(id)` = `'67.9^{\\circ}'`); any other unit follows a space
+(`'6.8\\text{ cm}'`). `'auto'` is right on stages ≥ 700 px, top otherwise. Slot widths only grow, so a changing value never shakes its neighbors.
+`show({ runTime 0.6 })` (every row not hidden), `hide()`, `flash(id)`, `mark(id)` (truth-blue frame), `strike(id)` → Anim (a gray line drawn on
+across the row), `unmark(id)` (takes the frame and the strike away), `set(id, { tex, color, value, dp, frac, unit })`, `value(id)` (the value
+text shown, KaTeX), `rect(id)` (stage px), `rows()`, `inset()`, `region()`, `destroy()`.
+- A row that appears later: `add(row, { after, runTime 0.6 })` → Anim (the new row goes at the end or right after row `after`, the others make
+  room and it fades in), or make it with `hidden: true` and open it with `showRow(id)`. `hideRow(id)` fades a row out and closes the gap.
+  A hidden row takes no room. All three run at once when the readout is not on stage yet (the next `show()` brings the open rows).
 
-`CH10.eqs(scene, { place 'auto' | 'right' | 'top' | 'bottom', size 26, gap 10, maxNarrow 4, align 'left', width 300 })`: `'auto'` is a column
+`CH10.eqs(scene, { place 'auto' | 'right' | 'top' | 'bottom', size 26, gap 10, maxNarrow 4, align 'left', width 300, offset })`: `'auto'` is a column
 beside the figure (right, `width` px) on stages ≥ 700 px and a stack above it otherwise, where only the last `maxNarrow` lines stay (older ones
 fade and their rows collapse; `rows()` still lists them). A line wider than the column shrinks to fit.
 - `add(tex, { id, color, runTime 0.8 })` → `{ label, anim }`; `note(tex, { id, near })` → `{ label, anim }` (gray, size × 0.7, its own row under `near`).
 - `line(id)` → the current `E.Label`; `replace(id, tex, { extra: [labels | ids], key, runTime 1.2 })` → a TMT Anim (line(id) is the new label once it begins);
   `merge(ids, tex, { id = ids[0], runTime 1.2 })` → TMT from the first line, the others fly in and their rows collapse; `remove(id)`, `clear()`.
 - `rows()`, `inset()` (wide: `{ right }`; narrow: `{ top }` reserving maxNarrow rows), `region()`, `mobs`.
+- `rect(id)` → `{ x, y, w, h }`, the line as drawn now, in stage px (the space of `readout.rect`).
+- `glyph(id, frag, { nth = 0 })` → a function returning the stage-px rect of the nth occurrence of `frag` in line `id` (its glyphs as KaTeX draws
+  them, as a TMT `key` matches them; occurrences count left to right, then top to bottom). It is read again on every call, so a HUD mob's
+  updater can hang off it: it follows the line through Write, `replace`, a `merge` into it and the narrow stage's collapse, and keeps its last
+  rect once the line is gone. Use it for anything anchored to a symbol: gray labels under the terms of a proportion, a bracket under the means,
+  arrows pairing the letters of a similarity. Example: `const a = Q.glyph('p', 'a');` then a gray `E.Text('1st', { space: 'hud', at: () =>
+  { const r = a(); return [r.x + r.w / 2, r.y + r.h + 4]; }, valign: 'top', size: 13, color: '#888888' })`.
+- `strike(id, { runTime 0.6 })` → Anim: a gray line drawn on across the line (lower left to upper right, so it never hides in a fraction bar);
+  `remove`, `clear`, `replace` and `merge` take it away.
 
-`CH10.card(scene, { name, text }, { place 'auto' | 'bottom' | 'top', width 520 })`: a gray frame with the name (15 px) and the statement
+`CH10.card(scene, { name, text }, { place 'auto' | 'bottom' | 'top', width 520, offset })`: a gray frame with the name (15 px) and the statement
 (18 px, `$KaTeX$` between dollar signs); bottom of the stage above the caption on wide stages, top on narrow ones. `show({ runTime 0.8 })`
 (frame draws on, then name, then text), `hide()`, `flash()`, `shrink({ to: 'corner' })` (half size, gray, top-left), `rect()`, `inset()`, `region()`.
 
+`offset: { top, bottom, x }` (card, readout, eqs): stage px (already scaled, like `inset()`), each a number or a function re-read every frame.
+`top` moves an object placed at the top (or the right column) down, `bottom` moves one placed at the bottom up, `x` moves it sideways (+ is
+right); `inset()` includes the offset.
+
 When a beat uses two HUD objects on the same side (an `eqs` column and a `readout`, both right on a laptop), give one of them another
-`place` (e.g. the readout `'top'`), and merge their insets for `ctx.frame`.
+`place` (e.g. the readout `'top'`), or stack one under the other with `offset: { top: () => other.inset().top }`, and merge their insets for
+`ctx.frame` (when one is stacked under the other, use the lower one's inset alone for that side: it already covers both).
+- On phones a card and an eqs column both default to `'top'` and would overlap: give the card `place: 'bottom'` (above the caption), or
+  stack them with an offset.
+- Two cards at once (a new statement beside an earlier one): on a laptop give both a `width` under half the stage (e.g. 400) and
+  `offset: { x: -210 }` / `{ x: 210 }`; on a phone (too narrow for two) put one `'top'` and one `'bottom'`, or stack the second under the first
+  with `place: 'top', offset: { top: () => first.inset().top }`.

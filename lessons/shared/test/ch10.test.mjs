@@ -461,6 +461,109 @@ for (const vp of VPS) {
     await h.ctx.close();
   });
 
+  test(`CH10.eqs glyph, rect and strike; readout rows, degrees and strike; HUD offsets (${vp})`, async () => {
+    const h = await open(vp, { beat: BEAT.scratch });
+    await h.ev(() => {
+      // a glyph's rect as the browser draws it, relative to the stage (the svg)
+      window.__live = (lab, ch) => {
+        const svg = scene.svg.getBoundingClientRect(), rg = document.createRange();
+        const w = document.createTreeWalker(lab.el.querySelector('.katex-html'), NodeFilter.SHOW_TEXT);
+        for (let n; (n = w.nextNode());) {
+          const k = n.data.indexOf(ch);
+          if (k >= 0) { rg.setStart(n, k); rg.setEnd(n, k + 1); const r = rg.getBoundingClientRect(); return { x: r.left - svg.left, y: r.top - svg.top, w: r.width, h: r.height }; }
+        }
+        return null;
+      };
+      window.__box = (lab) => { const svg = scene.svg.getBoundingClientRect(), r = lab.el.getBoundingClientRect(); return { x: r.left - svg.left, y: r.top - svg.top, w: r.width, h: r.height }; };
+      window.__inst = async (a) => { scene.instant = true; try { await scene.play(a); } finally { scene.instant = false; } };
+      window.__strikes = () => scene.mobs.filter((m) => m instanceof E.PathMob && m.style.stroke === '#888888' && m.pts.length === 2);
+    });
+    const sameRect = (a, b, msg) => { for (const k of ['x', 'y', 'w', 'h']) close(a[k], b[k], 1, `${msg} ${k}`); };
+    // the four terms of a proportion, each where the browser draws it
+    await h.ev(async () => { window.Q = CH10.eqs(scene, { maxNarrow: 2 }); await __inst(Q.add('\\frac{a}{b} = \\frac{c}{d}', { id: 'p' }).anim); window.G = Object.fromEntries(['a', 'b', 'c', 'd'].map((c) => [c, Q.glyph('p', c)])); });
+    const g = {};
+    for (const c of ['a', 'b', 'c', 'd']) {
+      g[c] = await h.ev((x) => G[x](), c);
+      sameRect(g[c], await h.ev((x) => __live(Q.line('p'), x), c), `glyph ${c}`);
+    }
+    assert.ok(g.a.y + g.a.h <= g.b.y + 1 && g.c.y + g.c.h <= g.d.y + 1, 'numerators over denominators');
+    assert.ok(Math.abs((g.a.x + g.a.w / 2) - (g.b.x + g.b.w / 2)) < 3, 'a over b');
+    assert.ok(g.b.x + g.b.w < g.c.x, 'the first fraction left of the second');
+    sameRect(await h.ev(() => Q.rect('p')), await h.ev(() => __box(Q.line('p'))), 'rect');
+    assert.equal(await h.ev(() => { const f = CH10.eqs(scene); f.add('x + x', { id: 'z' }); const r0 = f.glyph('z', 'x')(), r1 = f.glyph('z', 'x', { nth: 1 })(); return r1.x > r0.x; }), true, 'nth counts left to right');
+    // strike: a gray line across the line; a replace takes it away, the glyphs follow the new line
+    await h.ev(() => __inst(Q.strike('p')));
+    const sp = await h.ev(() => __strikes().map((m) => m.pts)), pr = await h.ev(() => Q.rect('p'));
+    assert.equal(sp.length, 1, 'one strike');
+    assert.ok(sp[0][0][0] < pr.x && sp[0][1][0] > pr.x + pr.w && sp[0][0][1] > sp[0][1][1], 'lower left to upper right, across the line');
+    await h.ev(() => __inst(Q.strike('p')));
+    assert.equal(await h.ev(() => __strikes().length), 1, 'striking twice draws one line');
+    await h.ev(() => __inst(Q.replace('p', 'a\\,d = b\\,c')));
+    assert.equal(await h.ev(() => __strikes().length), 0, 'replace takes the strike away');
+    for (const c of ['a', 'd']) sameRect(await h.ev((x) => G[x](), c), await h.ev((x) => __live(Q.line('p'), x), c), `after replace ${c}`);
+    // two more lines: on a phone (maxNarrow 2) line p collapses and x moves up; the glyphs follow
+    await h.ev(async () => { await __inst(Q.add('x = 1', { id: 'x' }).anim); window.GX = Q.glyph('x', '1'); await __inst(Q.strike('x')); });
+    const x0 = await h.ev(() => GX());
+    await h.ev(() => __inst(Q.add('y = 2', { id: 'y' }).anim));
+    const x1 = await h.ev(() => GX());
+    sameRect(x1, await h.ev(() => __live(Q.line('x'), '1')), 'after the collapse');
+    if (vp === 'phone360') {
+      assert.ok(x1.y < x0.y - 10, 'line x moved up');
+      assert.equal(await h.ev(() => scene.has(Q.line('p'))), false, 'line p left');
+      assert.ok(Number.isFinite((await h.ev(() => G.a())).x), 'a glyph of a line that left still gives a rect');
+    } else close(x1.y, x0.y, 0.5, 'the column keeps line x');
+    const sx = await h.ev(() => __strikes().map((m) => m.pts)), rx = await h.ev(() => Q.rect('x'));
+    close((sx[0][0][1] + sx[0][1][1]) / 2, rx.y + rx.h / 2, 1, 'the strike moved with its line');
+    // a merge into x: the glyph follows, the strike goes
+    await h.ev(() => __inst(Q.merge(['x', 'y'], 'x + 1 = y')));
+    sameRect(await h.ev(() => GX()), await h.ev(() => __live(Q.line('x'), '1')), 'after the merge');
+    assert.equal(await h.ev(() => __strikes().length), 0, 'merge takes the strike away');
+    await h.ev(() => __inst(Q.clear()));
+
+    // readout: degrees with no space, a hidden row takes no room, rows open and close, a row is struck out
+    await h.ev(() => { window.R = CH10.readout(scene, [{ id: 'a', tex: '\\angle P', value: 67.9, unit: '°' }, { id: 'b', tex: 'AB', value: 2.5, hidden: true }]); });
+    assert.equal(await h.ev(() => R.value('a')), '67.9^{\\circ}');
+    assert.deepEqual(await h.ev(() => R.inset()), await h.ev(() => CH10.readout(scene, [{ id: 'a', tex: '\\angle P', value: 67.9, unit: '°' }]).inset()), 'a hidden row takes no room');
+    await h.ev(() => __inst(R.show()));
+    assert.equal(await h.ev(() => scene.has(R.mobs[1])), false, 'show() leaves the hidden row out');
+    assert.ok(!(await texts(h)).some((t) => t.includes('67.9 °')), 'no space before the degree sign');
+    await h.ev(() => __inst(R.showRow('b')));
+    const ra = await h.ev(() => R.rect('a')), rb = await h.ev(() => R.rect('b'));
+    assert.equal(await h.ev(() => scene.has(R.mobs[1]) && R.mobs[1].style.opacity), 1, 'row b is open');
+    assert.ok(rb.y >= ra.y + ra.h || rb.x >= ra.x + ra.w, 'b clear of a');
+    await h.ev(() => __inst(R.add({ id: 'c', tex: 'c', value: 3 }, { after: 'a' })));
+    assert.deepEqual(await h.ev(() => R.rows()), ['a', 'c', 'b']);
+    const rc = await h.ev(() => R.rect('c'));
+    assert.ok(rc.y >= ra.y + ra.h || rc.x >= ra.x + ra.w, 'c after a');
+    await h.ev(() => __inst(R.strike('c')));
+    assert.equal(await h.ev(() => __strikes().length), 1, 'row c struck out');
+    await h.ev(() => R.unmark('c'));
+    assert.equal(await h.ev(() => __strikes().length), 0, 'unmark takes the strike away');
+    await h.ev(() => __inst(R.hideRow('a')));
+    assert.equal(await h.ev(() => scene.has(R.mobs[0])), false, 'row a closed');
+    const rc2 = await h.ev(() => R.rect('c'));
+    if (vp === 'laptop125') close(rc2.y, ra.y, 0.5, 'c moved up into the room a left');
+    else assert.ok(rc2.x < rc.x, 'c moved left into the room a left');
+    await h.ev(() => __inst(R.hide()));
+
+    // offsets: a card stacked under another HUD object, or moved sideways; eqs and readout the same
+    const cards = await h.ev(() => {
+      const plain = CH10.card(scene, { name: 'N', text: 'T' }, { place: 'top', width: 300 }).rect();
+      const moved = CH10.card(scene, { name: 'N', text: 'T' }, { place: 'top', width: 300, offset: { top: 40, x: () => 30 } });
+      const low = CH10.card(scene, { name: 'N', text: 'T' }, { place: 'bottom', width: 300 }).rect();
+      const up = CH10.card(scene, { name: 'N', text: 'T' }, { place: 'bottom', width: 300, offset: { bottom: 25 } }).rect();
+      return { plain, moved: moved.rect(), ins: moved.inset(), low, up };
+    });
+    close(cards.moved.y - cards.plain.y, 40, 1e-6); close(cards.moved.x - cards.plain.x, 30, 1e-6); close(cards.up.y - cards.low.y, -25, 1e-6);
+    close(cards.ins.top, cards.moved.y + cards.moved.h - (await h.ev(() => scene.baseInsets.top)) + 8, 1e-6, 'the inset covers the moved card');
+    const eo = await h.ev(() => [CH10.eqs(scene, { place: 'top' }).inset().top, CH10.eqs(scene, { place: 'top', offset: { top: 50 } }).inset().top]);
+    close(eo[1] - eo[0], 50, 1e-6, 'eqs inset with an offset');
+    const ro = await h.ev(() => [CH10.readout(scene, [{ id: 'a', tex: 'a', value: 1 }], { place: 'top' }).rect('a'), CH10.readout(scene, [{ id: 'a', tex: 'a', value: 1 }], { place: 'top', offset: { top: 20 } }).rect('a')]);
+    close(ro[1].y - ro[0].y, 20, 1e-6, 'readout offset');
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+
   test(`CH10 instant replay: finish() and the player's rebuild give the played picture (${vp})`, async () => {
     const h = await open(vp, { beat: BEAT.scratch });
     await h.ev(() => {
@@ -503,6 +606,17 @@ for (const vp of VPS) {
         },
         eqsMany: () => { const Q = CH10.eqs(scene, { maxNarrow: 2 }); return [1, 2, 3, 4].map((i) => () => Q.add(`z_${i} = ${i}`).anim); },
         eqsClear: () => { const Q = CH10.eqs(scene); const steps = [() => Q.add('a = b').anim, () => Q.add('c = d').anim]; return [...steps, () => Q.clear()]; },
+        eqsStrike: () => {
+          const Q = CH10.eqs(scene, { maxNarrow: 2 });
+          return [() => Q.add('\\frac{12}{IN} = \\frac{24}{18}', { id: 'p' }).anim, () => Q.strike('p'), () => Q.add('x = 1', { id: 'x' }).anim, () => Q.strike('x'),
+            () => Q.replace('x', 'x = 2'), () => Q.strike('x'), () => Q.add('y = 3', { id: 'y' }).anim, () => Q.strike('y')];
+        },
+        eqsStrikeClear: () => { const Q = CH10.eqs(scene); return [() => Q.add('a = b', { id: 'a' }).anim, () => Q.strike('a'), () => Q.clear()]; },
+        readoutRows: () => {
+          const R = CH10.readout(scene, [{ id: 'a', tex: '\\tfrac{AB}{ED}', value: 0.61, color: '#f0ac5f' }, { id: 'b', tex: 'b', value: 2, hidden: true }]);
+          return [() => R.show(), () => R.showRow('b'), () => R.add({ id: 'c', tex: '\\angle D', value: 67.9, unit: '°' }, { after: 'a' }), () => R.strike('a'), () => R.hideRow('b')];
+        },
+        readoutStrikeHide: () => { const R = CH10.readout(scene, [{ id: 'a', tex: 'a', value: 1 }]); return [() => R.show(), () => R.strike('a'), () => R.hide()]; },
         card: () => { const K = CH10.card(scene, { name: 'Ratio', text: 'The ratio of $a$ to $b$ is $\\tfrac{a}{b}$.' }); return [() => K.show(), () => K.flash(), () => K.shrink({ to: 'corner' })]; },
         cardHideEarly: () => { const K = CH10.card(scene, { name: 'Ratio', text: 'Words.' }); const hide = K.hide(); return [() => K.show(), now(hide)]; },
       };
@@ -520,7 +634,7 @@ for (const vp of VPS) {
         return { snap: __snap(), left: scene.mobs.length, labels: document.querySelectorAll('#labels .lbl').length };
       };
     });
-    const EMPTY = ['polyHide', 'polyHideEarly', 'handleHide', 'readoutHide', 'eqsClear', 'cardHideEarly'];
+    const EMPTY = ['polyHide', 'polyHideEarly', 'handleHide', 'readoutHide', 'eqsClear', 'cardHideEarly', 'eqsStrikeClear', 'readoutStrikeHide'];
     for (const n of await h.ev(() => Object.keys(__cases))) {
       const runs = {};
       for (const how of ['play', 'instant', 'finish']) {
