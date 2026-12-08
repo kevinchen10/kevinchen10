@@ -84,11 +84,11 @@ const readOrder = (page) => page.evaluate(() => {
 });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 
-const N = 41;
+const N = 42;
 const IDS = ['quote', 'mirror', 'hook-guess', 'sight', 'sight-lines', 'need-ab', 'midpoints', 'triangle-ecd', 'define', 'how-many', 'mid-guess', 'mid-drag',
   'proof-need', 'proof-idea', 'extend', 'cong-sides', 'cong', 'equal-rf', 'parallel-rf', 'pgram', 'parallel-mn', 'half', 'theorem',
   'tua-guess', 'tua-sides', 'tua-angle', 'callback', 'your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-why',
-  'any-quad', 'varignon-guess', 'varignon-drag', 'varignon-need', 'varignon-why', 'varignon-end', 'resolve', 'resolve-drag', 'takeaway', 'teaser'];
+  'any-quad', 'varignon-guess', 'varignon-drag', 'varignon-need', 'varignon-why', 'varignon-equal', 'varignon-end', 'resolve', 'resolve-drag', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop()]; })));
@@ -231,7 +231,7 @@ test('the numbers behind the figures: the mirror, △PQR, △TUA, △TYE and WXY
       tua: ang([T.T, T.U, T.A]), TU: r(d(T.T, T.U)), UA: r(d(T.U, T.A)),
       tye: r(d(Y.T, Y.Y) / d(mid(Y.T, Y.E), mid(Y.Y, Y.E))),
       yt: { m6: [W.YT.TY(-6), W.YT.LR(-6)], p25: [W.YT.TY(2.5), W.YT.LR(2.5)], p45: [W.YT.TY(45), W.YT.LR(45)] },
-      quad: { GK: r(d(G, K)), HJ: r(d(H, J)), GH: r(d(G, H)), JK: r(d(J, K)) } };
+      quad: { GK: r(d(G, K)), HJ: r(d(H, J)), GH: r(d(G, H)), JK: r(d(J, K)) }, quadAng: ang([G, H, J, K]) };
   });
   assert.deepEqual(v.A, [0, 5.2]);
   assert.deepEqual(v.B, [0, 2.5]);
@@ -249,6 +249,9 @@ test('the numbers behind the figures: the mirror, △PQR, △TUA, △TYE and WXY
   assert.equal(v.yt.p45[1], 2 * v.yt.p45[0], 'x = 45 makes LR = 2 · TY');
   assert.equal(v.quad.GK, v.quad.HJ);
   assert.equal(v.quad.GH, v.quad.JK);
+  // a plain parallelogram, not a rhombus or rectangle: the picture must not suggest a special answer
+  assert.deepEqual([v.quad.GK, v.quad.GH], [2.64, 3.39]);
+  assert.deepEqual(v.quadAng, [110, 70, 110, 70]);
   await ctx.close();
 });
 
@@ -330,21 +333,22 @@ test('your turn: the tempting x = 45 gets its own explanation and a cross; x = �
   assert.ok(!l.includes('x=−6'), 'x is found in the next beat');
   await goTo(o.page, await idx(o.page, 'your-turn-x')); await settle(o.page);
   l = await labelsText(o.page);
-  for (const s of ['−30=5x', 'x=−6', 'TY=−6+40=34', 'LR=17']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
+  for (const s of ['−30=5x', 'x=−6', 'TY=−6+40=34', 'LR=3(−6)+35=17']) assert.ok(l.includes(s), `${s} in ${l.join('|')}`);
   assert.ok(!l.includes('TY=x+40'), 'x was replaced in the label');
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
 
-test('the midpoint parallelogram: GK = ½ XZ and HJ = ½ XZ merge into GK = HJ', async () => {
+test('the midpoint parallelogram: GK = ½ XZ and HJ = ½ XZ merge into GK = HJ, then the test card', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'varignon-why')); await settle(page);
   let l = await labelsText(page);
   assert.ok(l.includes('GK=21XZ') && l.includes('HJ=21XZ'), l.join('|'));
+  await goTo(page, await idx(page, 'varignon-equal')); await settle(page);
+  l = await labelsText(page);
+  assert.ok(l.includes('GK=HJ') && !l.includes('HJ=21XZ'), l.join('|'));
   await goTo(page, await idx(page, 'varignon-end')); await settle(page);
   assert.ok((await bodyText(page)).includes('Parallel-and-Equal Test'));
-  l = await labelsText(page);
-  assert.ok(!l.includes('HJ=21XZ'), l.join('|'));
   assert.deepEqual(errors, []);
   await ctx.close();
 });

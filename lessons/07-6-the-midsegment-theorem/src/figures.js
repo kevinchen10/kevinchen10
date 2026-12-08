@@ -40,10 +40,12 @@
     // the trapezoid puzzle's equilateral triangle, side 8, cut at its midpoints
     PUZ: { P: [-4, -s3], Q: [4, -s3], R: [0, 3 * s3] },
     PUZ_BOX: [-5, -2.6, 5, 6],
-    // any quadrilateral WXYZ; G, H, J, K the midpoints of WX, XY, YZ, ZW
-    QUAD: { W: [-3.4, -1.8], X: [3.2, -2.4], Y: [2.4, 2.2], Z: [-1.6, 2.6] },
-    QUAD_BOX: [-4.6, -3, 4.4, 3.2],
-    QUAD_BOUNDS: [-4.4, -2.8, 4.2, 3.0],
+    // any quadrilateral WXYZ; G, H, J, K the midpoints of WX, XY, YZ, ZW. Its diagonals differ (5.28 and 6.79) and
+    // cross far from 90°, so GHJK starts as a plain parallelogram (sides 3.39 and 2.64, angles 70° and 110°), not a
+    // rectangle, rhombus or square
+    QUAD: { W: [-3.2, -2.2], X: [2.6, -1.0], Y: [1.6, 2.6], Z: [-2.2, 1.2] },
+    QUAD_BOX: [-4.4, -2.9, 3.8, 3.2],
+    QUAD_BOUNDS: [-4.2, -2.7, 3.6, 3.0],
     // the teaser
     TEASE_BOX: [-7.4, -2.6, 7.4, 4.2],
   };

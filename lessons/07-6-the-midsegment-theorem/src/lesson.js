@@ -129,7 +129,7 @@
   const lv = (s) => tc(K.lav, s);
   const deg = (s) => `${s}^{\\circ}`;
   const half = '\\tfrac{1}{2}';
-  const seg = (s) => `\\overline{${rm(s)}}`;
+  const seg = (s, f = (x) => x) => `\\overline{${f(rm(s))}}`;
 
   const polyOpts = (ctx, o = {}) => Object.assign({ width: lw(ctx), size: ctx.narrow ? 16 : 19, nameGap: ctx.narrow ? 10 : 14 }, o);
   const polyOf = (ctx, map, o = {}) => CH7.poly(ctx.scene, Object.keys(map).map((id) => ({ id, p: map[id], name: o.names === false ? '' : id })), polyOpts(ctx, o.poly));
@@ -347,10 +347,10 @@
   });
 
   beat('need-ab', {
-    learn: 'The two sight lines cross the wall at A and B. Only that part of the wall has to be mirror: the mirror needs to span just AB.',
+    learn: 'The lines you look along cross the wall at A and B. You see your whole reflection between them, so the mirror needs only AB.',
     teach: 'The mirror only needs to span AB.',
     ask: 'Which part of the wall must be covered by mirror?',
-    answer: 'Only the stretch between A and B, where the sight lines EC and ED cross the wall.',
+    answer: 'Only the stretch between A and B, where the lines you look along, EC and ED, cross the wall: all the light from your reflection reaches your eyes through that stretch.',
   }, async (ctx) => {
     ctx.tint(TINT_AB);
     ctx.say();
@@ -363,7 +363,7 @@
   beat('midpoints', {
     learn: 'From how mirrors reflect light, one can prove that A and B are the midpoints of EC and ED. We take that as given.',
     teach: 'A and B are midpoints.',
-    ask: 'Where do A and B sit on the sight lines?',
+    ask: 'Where do A and B sit on the lines EC and ED?',
     answer: 'A and B are the midpoints of EC and ED; this follows from how a mirror reflects light, and we take it as given.',
   }, async (ctx) => {
     ctx.say();
@@ -391,7 +391,7 @@
   const PROOF_SPEC = (ctx, ins) => spec(WD.PROOF_BOX, { ins, maxS: 60, topPx: 14, botPx: 14 });
   const newTri = (ctx) => CH7.shape(ctx.scene, WD.TRI, { mode: 'free', bounds: WD.TRI_BOX, minSide: 1.5, minAngle: 20, poly: polyOpts(ctx) });
   beat('define', {
-    learn: 'A segment joining the midpoints of two sides of a triangle is a *midsegment*. So in △PQR, MN is a midsegment.',
+    learn: 'Call a segment like AB, joining the midpoints of two sides of a triangle, a *midsegment*. In △PQR, M and N are midpoints, so MN is one.',
     teach: 'A midsegment joins two midpoints.',
     ask: 'What is a midsegment of a triangle?',
     answer: 'A segment whose two ends are the midpoints of two of the triangle’s sides. In △PQR, M is the midpoint of PQ and N of PR, so MN is a midsegment.',
@@ -441,7 +441,7 @@
   });
 
   const MG_SAY = {
-    half: 'Yes: two copies of MN fill QR exactly, and they look parallel. Next, reshape the triangle and see if that lasts.',
+    half: 'Yes: two copies of MN fill QR exactly, and MN looks parallel to it. Next, reshape the triangle and see if that lasts.',
     none: 'There is one: two copies of MN fill QR exactly, and MN looks parallel to it. Next, reshape the triangle and watch.',
     eq: 'Two copies of MN fill QR, so MN is only half as long. It looks parallel too. Next, reshape the triangle and watch.',
   };
@@ -499,10 +499,10 @@
 
   // ================================================================== why: what we need, an idea, the construction
   beat('proof-need', {
-    learn: 'Why must it be so? A parallelogram’s opposite sides are parallel and equal, but MN is only half as long as QR.',
+    learn: 'Why? Opposite sides of a parallelogram are parallel and equal. Could MN and QR be opposite sides of one? No: MN is too short.',
     teach: 'A parallelogram? MN is too short.',
     ask: 'Which shape could give us parallel and equal sides, and why can’t MN and QR be its opposite sides as they are?',
-    answer: 'A parallelogram: its opposite sides are parallel (definition) and equal (Parallelogram Sides Property). But MN is half as long as QR, so MN cannot be the side opposite QR.',
+    answer: 'A parallelogram: its opposite sides are parallel (definition) and equal (Parallelogram Sides Property). But MN is shorter than QR, so as they are, MN and QR cannot be opposite sides of one.',
   }, async (ctx) => {
     ctx.say();
     const sh = S.sh, P = sh.poly;
@@ -510,11 +510,12 @@
     await ctx.play(group([S.read.hide(), fadeAnim(S.ext, 0.5)]));
     S.read = null; S.ext = null;
     await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, PROOF_SPEC(ctx, topIns(ctx, 1)), { runTime: 1 })]));
-    S.goal = topLine(ctx, 0, `${seg('MN')} \\parallel ${seg('QR')},\\ \\ ${gd(rm('MN'))} = ${half}\\,${pk(rm('QR'))}\\ \\ ?`, { color: K.muted });
+    S.goal = topLine(ctx, 0, `${seg('MN', gd)} \\parallel ${seg('QR', pk)},\\ \\ ${gd(rm('MN'))} = ${half}\\,${pk(rm('QR'))}\\ \\ ?`, { color: K.muted });
     await ctx.play(Write(S.goal, { runTime: 0.9 }));
     // QR slides up to MN's level, centered on it: it overhangs MN at both ends
     const Q = P.pt('Q'), R = P.pt('R'), m = mid(S.M.p(), S.N.p()), hw = (R[0] - Q[0]) / 2;
-    S.ghostQR = new PathMob([Q, R], { stroke: K.pink, width: 2, dash: '6 5', z: 9 });
+    // below MN's segment (z 9): where they overlap, the gold MN stays on top and only the pink overhang shows
+    S.ghostQR = new PathMob([Q, R], { stroke: K.pink, width: 2, dash: '6 5', z: 8 });
     ctx.scene.add(S.ghostQR);
     await ctx.play(Transform(S.ghostQR, { pts: [[m[0] - hw, m[1]], [m[0] + hw, m[1]]] }, { runTime: 1.3 }));
     await ctx.play(segFlash(S.M.p(), S.N.p(), K.gold, 0.9));
@@ -542,10 +543,10 @@
   });
 
   beat('extend', {
-    learn: 'So extend MN past N to a point F with NF = MN; the Ruler Postulate lets us. Then draw RF. Is QRFM a parallelogram?',
+    learn: 'Extend MN past N to F with NF = MN (Ruler Postulate); draw RF. A parallelogram QRFM would need RF ∥ MQ and RF = MQ.',
     teach: 'Extend MN to F, NF = MN; draw RF.',
-    ask: 'How is F chosen, and what do we draw next?',
-    answer: 'F is on line MN beyond N with NF = MN (the Ruler Postulate gives a point at any distance along a line). Then RF is drawn; the question is whether QRFM is a parallelogram.',
+    ask: 'How is F chosen, what do we draw next, and what would make QRFM a parallelogram?',
+    answer: 'F is on line MN beyond N with NF = MN (the Ruler Postulate gives a point at any distance along a line). Then RF is drawn. If RF ∥ MQ and RF = MQ, the Parallel-and-Equal Test makes QRFM a parallelogram.',
   }, async (ctx) => {
     ctx.tint(TINT_NF);
     ctx.say();
@@ -564,21 +565,25 @@
     S.ghostRF = null;
     await ctx.play(AnimGroup([segFlash(S.M.p(), S.N.p(), K.gold, 1), segFlash(S.N.p(), WD.F, K.gold, 1), fadeAnim(S.goal, 0.6)]));
     S.goal = null;
+    // what we'd want: RF and MQ, the two sides that would be opposite in QRFM
+    await ctx.play(AnimGroup([segFlash(P.pt('R'), WD.F, K.text, 1.1), segFlash(P.pt('Q'), S.M.p(), K.text, 1.1)]));
   });
 
   // the proof's rows at the top; on a phone a pair that would be too small is split over two rows
   beat('cong-sides', {
-    learn: 'Look at △PMN and △RFN. They have MN = NF, as we built it, and PN = NR, since N is the midpoint of PR.',
-    teach: 'MN = NF and PN = NR.',
-    ask: 'Which sides of △PMN and △RFN are equal, and why?',
-    answer: 'MN = NF, because F was chosen that way, and PN = NR, because N is the midpoint of PR.',
+    learn: 'RF sits in △RFN, and PM, which equals MQ, sits in △PMN. Congruent? MN = NF, as built, and PN = NR, since N is the midpoint of PR.',
+    teach: '△PMN ≅ △RFN? MN = NF, PN = NR.',
+    ask: 'Why look at △PMN and △RFN, and which of their sides are equal?',
+    answer: 'RF is a side of △RFN, and PM, which equals MQ, is a side of △PMN: if the triangles are congruent, RF = PM = MQ. MN = NF, because F was chosen that way, and PN = NR, because N is the midpoint of PR.',
   }, async (ctx) => {
     ctx.say();
     const P = S.sh.poly;
     await ctx.play(cam(ctx, PROOF_SPEC(ctx, topIns(ctx, 3)), { runTime: 0.6 }));
     S.sh1 = P.shade(['P', 'M', 'N'], { color: K.text, opacity: 0.15 });
     S.sh2 = P.shade(['R', 'F', 'N'], { color: K.text, opacity: 0.15 });
-    await ctx.play(AnimGroup([S.sh1.show(), S.sh2.show()]));
+    // RF in its triangle, PM in its own
+    await ctx.play(AnimGroup([S.sh2.show(), segFlash(P.pt('R'), WD.F, K.text, 1)]));
+    await ctx.play(AnimGroup([S.sh1.show(), segFlash(P.pt('P'), S.M.p(), K.text, 1)]));
     S.rows = [topLine(ctx, 0, `${gd(rm('MN'))} = ${gd(rm('NF'))},\\quad ${rm('PN')} = ${rm('NR')}`)];
     await ctx.play(AnimGroup([segFlash(S.M.p(), S.N.p(), K.gold, 1), segFlash(S.N.p(), WD.F, K.gold, 1)]));
     await ctx.play(AnimGroup([segFlash(P.pt('P'), S.N.p(), K.text, 1), segFlash(S.N.p(), P.pt('R'), K.text, 1), Indicate(S.triTicks[2].mob, { scale: 1.5, runTime: 0.9 }), Indicate(S.triTicks[3].mob, { scale: 1.5, runTime: 0.9 })]));
@@ -645,7 +650,8 @@
     await ctx.play(AnimGroup([S.a3.flash(), S.a4.flash(), fadeAnim(S.rows[1], 0.4)]));
     S.rows = [S.rows[0], topLine(ctx, 1, `${lv(mA('3'))} = ${lv(mA('4'))}`)];
     await ctx.play(Write(S.rows[1], { runTime: 0.6 }));
-    S.par1 = [P.par('MQ', 1, { at: 0.55 }), P.par('RF', 1, { at: 0.45 })];
+    // both point up (Q to M, R to F), and sit below the single ticks at the middle of MQ and RF
+    S.par1 = [P.par('QM', 1, { at: 0.3 }), P.par('RF', 1, { at: 0.3 })];
     await ctx.play(AnimGroup(S.par1.map((m) => m.show())));
     S.rows.push(topLine(ctx, 2, `${seg('MQ')} \\parallel ${seg('RF')}`));
     await ctx.play(Write(S.rows[2], { runTime: 0.6 }));
@@ -683,12 +689,12 @@
     await ctx.play(AnimGroup([pathFlash([S.M.p(), WD.F], K.gold, false, 1.1), segFlash(P.pt('Q'), P.pt('R'), K.pink, 1.1)]));
     S.par2 = [P.par('MF', 2, { at: 0.75 }), P.par('QR', 2, { at: 0.6 })];
     await ctx.play(AnimGroup(S.par2.map((m) => m.show())));
-    S.rows = [topLine(ctx, 0, `${seg('MF')} \\parallel ${seg('QR')}`), topLine(ctx, 1, `${rm('MF')} = ${pk(rm('QR'))}`)];
+    S.rows = [topLine(ctx, 0, `${seg('MF')} \\parallel ${seg('QR', pk)}`), topLine(ctx, 1, `${rm('MF')} = ${pk(rm('QR'))}`)];
     await ctx.play(LaggedStart(S.rows.map((r) => Write(r, { runTime: 0.6 })), { lagRatio: 0.6 }));
     await ctx.play(S.shade.hide());
     S.shade = null;
     await ctx.play(segFlash(S.M.p(), S.N.p(), K.gold, 1));
-    S.rows.push(topLine(ctx, 2, `${seg('MN')} \\parallel ${seg('QR')}`));
+    S.rows.push(topLine(ctx, 2, `${seg('MN', gd)} \\parallel ${seg('QR', pk)}`));
     await ctx.play(Write(S.rows[2], { runTime: 0.6 }));
   });
 
@@ -730,7 +736,7 @@
     rhom: 'A rhombus needs four equal sides, and nothing makes RN equal NM. Both pairs of sides are parallel: a parallelogram.',
   };
   beat('tua-guess', {
-    learn: 'In △TUA, R, N and M are midpoints, so RN and NM are midsegments. What kind of shape is RUMN? Tap a name below.',
+    learn: '△TUA has midpoints R, N and M, so RN and NM are midsegments. What is RUMN? Tap Parallelogram, Trapezoid or Rhombus below.',
     teach: 'Tap a shape name below.',
     ask: 'In △TUA, RN and NM are midsegments. What kind of quadrilateral is RUMN?',
     answer: 'A parallelogram: by the Midsegment Theorem RN ∥ UA (so RN ∥ UM) and NM ∥ TU (so NM ∥ RU). Both pairs of opposite sides are parallel.',
@@ -754,13 +760,17 @@
     S.rn = P.seg('R', 'N', { color: K.gold, width: lw(ctx) + 1 });
     S.nm = P.seg('N', 'M', { width: lw(ctx) });
     await ctx.play(LaggedStart([Create(S.rn.line, { runTime: 0.7 }), Create(S.nm.line, { runTime: 0.7 })], { lagRatio: 0.6 }));
+    // the quadrilateral asked about, RUMN, outlined once
+    await ctx.play(pathFlash([S.tR.p(), P.pt('U'), S.tM.p(), S.tN.p()], K.text, true, 1.3));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'para' });
     say(ctx, TG_SAY[g] || TG_SAY.para, 'RUMN is a parallelogram.');
     await ctx.play(w.reveal('para'));
-    S.tPar = [P.par('RN', 1, { color: K.gold }), P.par('UM', 1, { color: K.gold, at: 0.35 }), P.par('NM', 2), P.par('RU', 2, { at: 0.3 })];
+    // M is known to be a midpoint by now: UM's triple ticks give way to its arrowhead, so U's corner stays clear
+    S.tPar = [P.par('RN', 1, { color: K.gold }), P.par('UM', 1, { color: K.gold }), P.par('NM', 2), P.par('RU', 2, { at: 0.3 })];
     S.tShade = P.shade(['R', 'U', 'M', 'N'], { color: K.text, opacity: 0.12 });
-    await ctx.play(AnimGroup([S.tShade.show(), ...S.tPar.map((m) => m.show())]));
+    await ctx.play(AnimGroup([S.tShade.show(), fadeAnim(S.tTicks.slice(4).map((t) => t.mobs), 0.4), ...S.tPar.map((m) => m.show())]));
+    S.tTicks = S.tTicks.slice(0, 4);
   });
 
   // a number beside a segment, on the side away from `away`, `px` screen pixels off
@@ -826,7 +836,7 @@
   // ================================================================== the trapezoid puzzle, again
   const PUZ_SPEC = (ctx) => spec(WD.PUZ_BOX, { maxS: 60 });
   beat('callback', {
-    learn: 'Remember the trapezoid lesson’s puzzle? Its cuts were midsegments, each half a side, so the four small triangles match.',
+    learn: 'Recall the trapezoid lesson’s puzzle? Its cuts were midsegments, so each small triangle has sides half the big one’s: all four match.',
     teach: 'The puzzle’s cuts were midsegments.',
     ask: 'Why did joining the midpoints of the equilateral triangle cut it into four identical triangles?',
     answer: 'The three cuts are midsegments, so each is half as long as the side it is parallel to: every small triangle has sides 4, 4 and 4, half of the big triangle’s 8.',
@@ -894,7 +904,8 @@
     answer: 'TY = 2 · LR, so x + 40 = 2(3x + 35); multiplied out, x + 40 = 6x + 70.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(group([S.opts.hide(), cam(ctx, TYE_SPEC(ctx, topIns(ctx, 4)), { runTime: 0.7 })]));
+    // a phone keeps a fifth row free: LR's working goes there, too wide to sit between R and L
+    await ctx.play(group([S.opts.hide(), cam(ctx, TYE_SPEC(ctx, topIns(ctx, ctx.narrow ? 5 : 4)), { runTime: 0.7 })]));
     S.opts = null;
     S.rows = [topLine(ctx, 0, `${pk(rm('TY'))} = 2 \\cdot ${gd(rm('LR'))}`)];
     await ctx.play(Write(S.rows[0], { runTime: 0.7 }));
@@ -907,7 +918,7 @@
   });
 
   beat('your-turn-x', {
-    learn: 'Take x and 70 from both sides: −30 = 5x, so x = −6. A negative x is fine: TY = −6 + 40 = 34, and LR = 17, half of it.',
+    learn: 'Take x and 70 from both sides: −30 = 5x, so x = −6. A negative x is fine: TY = −6 + 40 = 34 and LR = 3(−6) + 35 = 17, half of it.',
     teach: 'x = −6: TY = 34, LR = 17.',
     ask: 'What is x, and how long are TY and LR?',
     answer: 'Subtracting x and 70 from both sides gives −30 = 5x, so x = −6. Then TY = −6 + 40 = 34 and LR = 3(−6) + 35 = 17, half of TY.',
@@ -922,7 +933,14 @@
     const ty = new Label(`${pk(rm('TY'))} = -6 + 40 = 34`, { at: () => mid(P.pt('T'), P.pt('Y')), dy: 22 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 });
     await ctx.play(TransformMatchingTex(S.yLab.TY, ty, { extra: [S.rows[3]], key: [['x', null]], runTime: 1.4 }));
     S.yLab.TY = ty;
-    const lr = new Label(`${gd(rm('LR'))} = 17`, { at: () => mid(S.yR.p(), S.yL.p()), dy: 20 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 });
+    // LR worked out from its own expression: in its label on a laptop; on a phone, too wide for the gap between R and
+    // L, in a row under x = −6, and the label shows the result
+    const lrWork = `${gd(rm('LR'))} = 3(-6) + 35 = 17`;
+    const lr = new Label(ctx.narrow ? `${gd(rm('LR'))} = 17` : lrWork, { at: () => mid(S.yR.p(), S.yL.p()), dy: 20 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 });
+    if (ctx.narrow) {
+      S.rows.push(topLine(ctx, 4, lrWork));
+      await ctx.play(Write(S.rows[4], { runTime: 0.7 }));
+    }
     await ctx.play(AnimGroup([FadeOut(S.yLab.LR, { runTime: 0.4 }), Write(lr, { runTime: 0.6 })]));
     S.yLab.LR = lr;
   });
@@ -952,7 +970,7 @@
   const newQuad = (ctx) => CH7.shape(ctx.scene, WD.QUAD, { mode: 'free', bounds: WD.QUAD_BOUNDS, minSide: 1.5, minAngle: 20, poly: polyOpts(ctx) });
   const VAR_IDS = [['G', 'W', 'X', 'Y'], ['H', 'X', 'Y', 'W'], ['J', 'Y', 'Z', 'W'], ['K', 'Z', 'W', 'X']];
   beat('any-quad', {
-    learn: 'Now draw any quadrilateral, WXYZ. Mark the midpoints of its four sides, G, H, J and K, and join them in order to make GHJK.',
+    learn: 'Now take any quadrilateral, WXYZ. Mark the midpoints G, H, J and K of its four sides, and join them in order to make GHJK.',
     teach: 'Join the midpoints of WXYZ in order.',
     ask: 'What is GHJK?',
     answer: 'The quadrilateral made by joining the midpoints G, H, J, K of the sides WX, XY, YZ, ZW of WXYZ, in order.',
@@ -1067,24 +1085,38 @@
     await ctx.play(Write(S.rows[1], { runTime: 0.6 }));
     await ctx.play(S.qShade.hide());
     S.qShade = null;
-    S.qPar = [P.par('KG', 1, { color: K.gold }), P.par('HJ', 1, { color: K.gold }), P.par('XZ', 1, { color: K.pink, at: 0.4 })];
+    // all three point up-left: G to K, H to J, X to Z
+    S.qPar = [P.par('GK', 1, { color: K.gold }), P.par('HJ', 1, { color: K.gold }), P.par('XZ', 1, { color: K.pink, at: 0.4 })];
     await ctx.play(AnimGroup(S.qPar.map((m) => m.show())));
   });
 
-  beat('varignon-end', {
-    learn: 'So GK and HJ are parallel and equal: each is half of XZ. By the Parallel-and-Equal Test, GHJK is a parallelogram, whatever WXYZ is.',
-    teach: 'GK and HJ: parallel and equal.',
-    ask: 'Why is GHJK a parallelogram?',
-    answer: 'GK and HJ are both parallel to XZ, so parallel to each other, and both are half of XZ, so equal. Two opposite sides parallel and equal: a parallelogram by the Parallel-and-Equal Test.',
+  beat('varignon-equal', {
+    learn: 'Both are half of XZ, so they are equal: GK = HJ.',
+    teach: 'Both half of XZ: GK = HJ.',
+    ask: 'Why is GK = HJ?',
+    answer: 'GK = ½ XZ and HJ = ½ XZ: both are half of the same segment XZ, so GK = HJ.',
   }, async (ctx) => {
     ctx.say();
-    const P = S.q.poly;
     // the two halves of XZ meet: GK = ½ XZ and HJ = ½ XZ give GK = HJ, the HJ flying up from the second row
     const to = topLine(ctx, 0, `${gd(rm('GK'))} = ${gd(rm('HJ'))}`);
     await ctx.play(TransformMatchingTex(S.rows[0], to, { extra: [S.rows[1]], key: [[`${half}\\,${pk(rm('XZ'))}`, null]], runTime: 1.3 }));
     S.rows[0] = to;
-    await ctx.play(AnimGroup([FadeOut(S.rows[1], { runTime: 0.4 }), ...S.qPar.slice(0, 2).map((m) => Indicate(m.mob, { scale: 1.5, runTime: 0.9 })), segFlash(S.qm.G.p(), S.qm.K.p(), K.gold, 1), segFlash(S.qm.H.p(), S.qm.J.p(), K.gold, 1)]));
-    await ctx.play(FadeOut(S.rows[0], { runTime: 0.4 }));
+    await ctx.play(AnimGroup([FadeOut(S.rows[1], { runTime: 0.4 }), segFlash(S.qm.G.p(), S.qm.K.p(), K.gold, 1), segFlash(S.qm.H.p(), S.qm.J.p(), K.gold, 1)]));
+    S.rows[1] = null;
+  });
+
+  beat('varignon-end', {
+    learn: 'Both are also parallel to XZ, so GK ∥ HJ (Parallel to a Third Line Theorem). Parallel-and-Equal Test: GHJK is a parallelogram.',
+    teach: 'GK ∥ HJ too: a parallelogram.',
+    ask: 'Why is GK ∥ HJ, and why is GHJK a parallelogram?',
+    answer: 'GK and HJ are both parallel to XZ, so GK ∥ HJ by the Parallel to a Third Line Theorem. With GK = HJ, two opposite sides are parallel and equal: a parallelogram by the Parallel-and-Equal Test.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.q.poly;
+    // both parallel to XZ, so parallel to each other: the three arrowheads pulse
+    S.rows[1] = topLine(ctx, 1, `${seg('GK', gd)} \\parallel ${seg('HJ', gd)}`);
+    await ctx.play(AnimGroup([...S.qPar.map((m) => Indicate(m.mob, { scale: 1.5, runTime: 0.9 })), segFlash(P.pt('X'), P.pt('Z'), K.pink, 1), Write(S.rows[1], { runTime: 0.6 })]));
+    await ctx.play(fadeAnim(S.rows, 0.4));
     S.rows = null;
     S.card = await showCard(ctx, CARDS.test, (ins) => QUAD_SPEC(ctx, ins));
     await ctx.play(S.card.flash());
@@ -1183,7 +1215,7 @@
   });
 
   beat('teaser', {
-    learn: 'Next chapter: a famous woodcut shows a village by day and by night, each the mirror of the other. Mirrors become moves.',
+    learn: 'Next chapter: a famous woodcut shows a village by day and by night, each the other’s mirror image. We begin with reflections.',
     teach: 'Next chapter: reflections.',
     ask: 'How is the right half of the picture related to the left half?',
     answer: 'Open; the next chapter, on transformations, starts with reflections: each point on one side has a mirror image on the other.',

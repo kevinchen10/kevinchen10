@@ -30,13 +30,15 @@ export default {
     'varignon-guess': opt('para', 'dep'),
     'varignon-drag': {
       right: async (h) => {
-        await h.drag([-3.4, -1.8], [-4.0, 0.4]);
+        // W, then Y: GHJK goes from sides 3.4 and 2.6 to 3.8 and 2.6, angles 70° to 44°
+        await h.drag([-3.2, -2.2], [-3.9, -0.9]);
         await h.page.waitForTimeout(300);
-        await h.drag([2.4, 2.2], [3.4, 1.0]);
+        await h.drag([1.6, 2.6], [3.2, 1.6]);
         await h.page.waitForTimeout(500);
         if (await h.locked()) h.problem('varignon-drag: Continue still locked after two corners');
         const r = await rows(h);
         if (r.GK !== r.HJ || r.GH !== r.JK) h.problem(`varignon-drag: GK ${r.GK}, HJ ${r.HJ}, GH ${r.GH}, JK ${r.JK}`);
+        if (r.GK === r.GH) h.problem(`varignon-drag: GHJK should not have four equal sides (${r.GK}, ${r.GH})`);
       },
     },
     // walk back 2 units: A and B stay put, AB stays 2.7
