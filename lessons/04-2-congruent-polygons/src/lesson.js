@@ -6,7 +6,7 @@
 // white (1, 2, 3 arcs); tracings dashed gray; the learner's guess yellow, the truth blue; green and red only mean right and wrong.
 // A caption names a part in its on-screen color only while the figure shows it in that color (ctx.tint, beat by beat, at most
 // three tinted symbols in a caption): AB gold, ∡A teal, ∡B lavender, the hinge's sides 3 gold and 4 pink and its 60° teal,
-// the rays' 40° teal, PI and PE gold, the shared side PN pink. White points and labels stay white in the words.
+// the rays' 40° teal, ∠B and its locked 60° lavender, PI and PE gold, the shared side PN pink. White points and labels stay white in the words.
 (function (root) {
   const { Dot, Label, Text, Line, Poly, PathMob, Glyph, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Track, TransformMatchingTex } = E;
   const TILE = root.TILE;
@@ -193,7 +193,7 @@
   const DEG2 = 130;
 
   beat('polygon-50', {
-    learn: 'Each tile is a polygon with 50 vertices (corners), so 50 sides and 50 angles: 100 parts to compare. Is there a quicker test?',
+    learn: 'One tile has 50 vertices (corners), so 50 sides and 50 angles. Checking two tiles match means 100 comparisons. Is there a quicker test?',
     teach: 'Count the 50 vertices: is there a quicker test?',
     ask: 'How many vertices does one tile have? How many sides and angles? Is there a quicker way to compare two tiles than measuring every part?',
     answer: '50 vertices, 50 sides and 50 angles: 100 parts to compare. A quicker test (the next step): trace one tile and see whether the tracing fits the other.',
@@ -248,7 +248,7 @@
   }
 
   beat('correspond', {
-    learn: 'Each vertex of the tracing lands on a vertex of the other tile: A lands on A′ (read “A prime”), B on B′, C on C′, and so on.',
+    learn: 'The tracing carried each vertex of the first tile onto one of the second: A lands on A′ (read “A prime”), B on B′, C on C′, and so on.',
     teach: 'Watch A land on A′, then B and C',
     ask: 'Where does vertex A of the first tile land?',
     answer: 'On the vertex we call A′ of the second tile; each vertex lands on exactly one vertex.',
@@ -308,7 +308,7 @@
   });
 
   beat('congruent-def', {
-    learn: 'Polygons are *congruent* iff some correspondence of their vertices makes all corresponding sides and angles equal.',
+    learn: 'So *congruent* polygons are exact copies: some correspondence of their vertices makes all corresponding sides and angles equal.',
     teach: 'Read the definition of congruent',
     ask: 'When are two polygons congruent?',
     answer: 'Iff there is a correspondence between their vertices that makes every pair of corresponding sides equal and every pair of corresponding angles equal. Informally: one is an exact copy of the other.',
@@ -492,7 +492,7 @@
     DF: 'AB uses the 1st and 2nd letters of ABC. The 1st and 2nd letters of FED are F and E, so AB = FE, not DF.',
   };
   beat('read-eq', {
-    learn: 'Use the letters alone: $\\overline{AB}$ matches which side of △FED? Tap one of the three sides of △FED, then the › arrow.',
+    learn: 'Read it from the letters of △ABC ≅ △FED: which side of △FED matches $\\overline{AB}$? Tap one of its three sides, then the › arrow.',
     teach: 'Tap a side of △FED, then the › arrow',
     ask: 'In △ABC ≅ △FED, which side of △FED is equal to $\\overline{AB}$?',
     answer: '$\\overline{FE}$: A and B are the 1st and 2nd letters of ABC, and F and E are the 1st and 2nd letters of FED.',
@@ -702,7 +702,7 @@
   };
   const HOWMANY = [{ id: 'one', text: 'Exactly one size and shape' }, { id: 'two', text: 'Two different ones' }, { id: 'many', text: 'Many different ones' }];
   beat('sas-guess', {
-    learn: 'Lock the angle between them at 60°. How many different triangles can be made with these parts? Tap a box below, then the › arrow.',
+    learn: 'Now the angle between them is locked at 60°. How many different triangles can these parts make? Tap a box below, then the › arrow.',
     teach: 'Tap how many triangles fit, then ›',
     ask: 'With sides 3 and 4 and the angle between them locked at 60°, how many different triangles are there?',
     answer: 'Exactly one: the angle fixes the direction of the side of 4, so its end, and with it the third side, has only one place.',
@@ -758,7 +758,7 @@
     return { nm: nm.mob, st: st.mob, figs, marks: (f) => marks(ctx, f) };
   }
   beat('sas-post', {
-    learn: 'The hinge convinces us, so we accept this without proof, as a *postulate*, a rule we agree to start from: the S.A.S. Postulate.',
+    learn: 'The hinge convinces us, so we take this as a *postulate*, a rule we accept without proof: the S.A.S. Postulate, for side-angle-side.',
     teach: 'Read the S.A.S. Postulate',
     ask: 'State the S.A.S. Postulate.',
     answer: 'If two sides and the included angle of one triangle are equal to two sides and the included angle of another triangle, the triangles are congruent.',
@@ -774,7 +774,7 @@
   });
 
   beat('sas-included', {
-    learn: 'S.A.S. means side-angle-side. As in the Triangles lesson, the *included* angle is the one between the two sides: our hinge angle.',
+    learn: 'As in the Triangles lesson, the *included* angle is the one between the two sides: our hinge angle, the A of S.A.S.',
     teach: 'Point to the included angle',
     ask: 'What do the letters S.A.S. stand for, and which angle is the included angle?',
     answer: 'Side-angle-side. The included angle is the angle between the two sides, formed where they meet, like the angle of the hinge.',
@@ -813,7 +813,7 @@
   }
 
   beat('asa-explore', {
-    learn: 'Side $\\overline{AB}$ with a 40° angle at A, and a ray from B; C is where the rays cross. Drag the white dot on the ray from B to three spots.',
+    learn: 'Another set of three: side $\\overline{AB}$, a ray from A at 40° and a ray from B, crossing at C. Drag the white dot on the ray from B to three spots.',
     teach: 'Drag the white dot on the ray from B',
     ask: 'Keep side AB and the 40° angle at A, and turn the ray from B. What happens to C?',
     answer: 'C slides along the ray from A: each angle at B gives a different crossing point, so the angles at the ends of AB decide the triangle.',
@@ -861,12 +861,12 @@
     many: 'Each locked angle fixes a ray, and the rays from A and B cross at just one point. So the triangle has one size and shape.',
   };
   beat('asa-guess', {
-    learn: 'Lock ∠B at 60° too. With AB and both end angles fixed, how many different triangles can be made? Tap a box below, then the › arrow.',
+    learn: 'Now ∠B is locked at 60°. With AB and both its end angles fixed, how many different triangles fit? Tap a box below, then the › arrow.',
     teach: 'Tap how many triangles fit, then ›',
     ask: 'With AB fixed, ∡A = 40° and ∡B = 60°, how many different triangles are there?',
     answer: 'Exactly one: each angle fixes the direction of a ray, and the two rays cross at only one point, C.',
   }, async (ctx) => {
-    ctx.tint([tint('40°', null, 'text'), tint('∠B', K.lav, 'text')]);
+    ctx.tint([tint('40°', null, 'text'), tint('∠B', K.lav, 'text'), tint('60°', K.lav, 'text')]);
     ctx.say();
     const f = S.asa;
     S.asaDrag.lock(); S.asaDrag.destroy();
@@ -888,7 +888,7 @@
     ask: 'State the A.S.A. Postulate. What do the letters stand for?',
     answer: 'If two angles and the included side of one triangle are equal to two angles and the included side of another triangle, the triangles are congruent. A.S.A. means angle-side-angle: the side lies between the two angles.',
   }, async (ctx) => {
-    ctx.tint(tint('∠B', null, 'text'));
+    ctx.tint([tint('∠B', null, 'text'), tint('60°', null, 'text')]);
     await wipe(ctx);
     S.asa = S.opts = S.tries = null;
     ctx.say();
@@ -944,9 +944,10 @@
     const a = (S.pin = tri(ctx, { P: k.P, I: k.I, N: k.N })), b = (S.pen = tri(ctx, { P: k.P, E: k.E, N: k.N }, { omit: ['NP'], labels: { P: '', N: '', E: 'E' } }));
     await ctx.play(LaggedStart([a.show(), b.show()], { lagRatio: 0.5 }));
     await ctx.play(AnimGroup([a.mark('PI', { n: 1, color: K.gold }), b.mark('PE', { n: 1, color: K.gold })]));
-    // the two halves of ∠IPE, each trimmed 6° on the PN side so they show as two separate equal arcs, not one
+    // the two halves of ∠IPE, each trimmed 8° on the PN side and drawn large, so they show as two separate equal arcs, not one
     const nearPN = (deg) => () => add(k.P, rotV(sub(k.N, k.P), deg));
-    S.ytArcs = [CH4.arcs(ctx.scene, () => k.P, () => k.I, nearPN(-6), 1, { color: K.teal, width: 2.5 }), CH4.arcs(ctx.scene, () => k.P, nearPN(6), () => k.E, 1, { color: K.teal, width: 2.5 })];
+    const ytArc = { color: K.teal, width: 2.5, rpx: ctx.narrow ? 30 : 36 };
+    S.ytArcs = [CH4.arcs(ctx.scene, () => k.P, () => k.I, nearPN(-8), 1, ytArc), CH4.arcs(ctx.scene, () => k.P, nearPN(8), () => k.E, 1, ytArc)];
     await ctx.play(AnimGroup(S.ytArcs.map((m) => m.show())));
     await ctx.play(w.show());
     const g = (S.ytPick = await ctx.ask(w, { default: 'sas' }));

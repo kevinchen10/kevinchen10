@@ -255,6 +255,13 @@ test('first-timer order, the confession and the takeaway', async () => {
   assert.match(g.tiling.learn, /M\. C\. Escher/);
   // the quicker test is asked for before the tracing is shown
   assert.match(g['polygon-50'].learn, /Is there a quicker test\?$/);
+  assert.match(g['polygon-50'].learn, /Checking two tiles match/);
+  // congruent is tied to "exact copy"; the locks are described, not commanded; S.A.S. is spelled out where it is named
+  assert.match(g['congruent-def'].learn, /congruent\* polygons are exact copies/);
+  assert.match(g['sas-guess'].learn, /^Now the angle between them is locked at 60°/);
+  assert.match(g['asa-guess'].learn, /^Now ∠B is locked at 60°/);
+  assert.match(g['sas-post'].learn, /S\.A\.S\. Postulate, for side-angle-side/);
+  assert.match(g['read-eq'].learn, /letters of △ABC ≅ △FED/);
   assert.match(g.confess.learn, /^I have to confess: I said slide and turn/);
   assert.match(g.trace.learn, /Slide and turn the tracing/);
   const all = JSON.stringify(Object.values(g));
@@ -295,6 +302,8 @@ test('color-linked captions: AB gold, the shared side PN pink; never more than t
   }
   await goTo(page, await idx(page, 'read-eq')); await settle(page);
   assert.ok((await tinted('#caption')).some((x) => x.t === 'AB' && x.c === 'rgb(240, 172, 95)'), 'AB is gold in the words');
+  await goTo(page, await idx(page, 'asa-guess')); await settle(page);
+  assert.ok((await tinted('#caption')).some((x) => x.t === '60°' && x.c === 'rgb(192, 140, 232)'), 'the locked 60° at B is lavender in the words');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page);
   assert.ok((await tinted('#caption')).some((x) => x.t === 'PN' && x.c === 'rgb(238, 143, 198)'), 'PN is pink in the words');
   assert.deepEqual(errors, []);
