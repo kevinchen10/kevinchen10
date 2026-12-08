@@ -54,6 +54,17 @@
   // its six exterior angles: two at each corner, each 180° minus the interior angle there
   EXT.exterior = (pts) => EXT.interior(pts).flatMap((a) => [180 - a, 180 - a]);
 
+  // ---------------------------------------------------------------- one triangle to reshape: A and B fixed, C dragged in a box
+  // AB is extended past B to D. The box keeps C above AB with every angle at least 7°, so the triangle stays a real one.
+  EXT.RESHAPE = { A: [-3, 0], B: [2, 0], D: [5, 0], C: [-0.6, 3.6], box: [-5.5, 1, 4, 4.0] };
+  // the kind of a triangle from its three angles, read in whole degrees as the readouts show them
+  EXT.kindOf = (angles) => { const m = Math.round(Math.max(...angles)); return m === 90 ? 'right' : m > 90 ? 'obtuse' : 'acute'; };
+  EXT.reshape = (C) => {
+    const { A, B, D } = EXT.RESHAPE;
+    const a = EXT.angleAt(A, B, C), abc = EXT.angleAt(B, A, C), c = EXT.angleAt(C, A, B);
+    return { a, abc, c, cbd: EXT.angleAt(B, C, D), kind: EXT.kindOf([a, abc, c]) };
+  };
+
   // ---------------------------------------------------------------- triangle JUD
   EXT.JUD = { U: [-4, 0], D: [2, 0], E: [5.5, 0], J: [0.98, 4.08] };
   // (3x − 4) + (x + 40) = 180: a linear pair
