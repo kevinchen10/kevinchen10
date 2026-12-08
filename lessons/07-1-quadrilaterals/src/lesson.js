@@ -201,10 +201,10 @@
 
   // ================================================================== 5. two-outlines
   beat('two-outlines', {
-    learn: 'The closed pane and the open one were painted with different outlines. By the end of this lesson, each will have an exact name.',
-    teach: 'Two outlines we will name by the end.',
-    ask: 'How do the two outlines differ?',
-    answer: 'The closed pane’s outline has square corners; the open pane’s outline has upright sides but a top and bottom that slope toward each other.',
+    learn: 'Lifted out, the two outlines look quite different, yet each one closes up with exactly four sides. Such a shape gets a name next.',
+    teach: 'Two closed outlines, four sides each.',
+    ask: 'What do the two outlines have in common?',
+    answer: 'Each is closed and made of four straight sides joined end to end, however differently the two were painted.',
   }, async (ctx) => {
     ctx.say();
     const w = S.win, L = lift(ctx);
@@ -321,6 +321,8 @@
     const g = await ctx.ask(w, { default: 'DA' });
     say(ctx, OPP_SIDE[g] || OPP_SIDE.DA, 'DA is opposite BC.');
     await ctx.play(w.reveal('DA'));
+    // the pair, once more (also keeps a quick second tap on a phone from landing as a double tap)
+    await ctx.play(Succession([lineFlash(S.q.side('BC'), 0.6), lineFlash(S.q.side('DA'), 0.6)]));
   });
 
   beat('same-words', {
@@ -530,41 +532,6 @@
   }, async (ctx) => {
     ctx.say();
     await addShape(ctx, 'square', 5);
-  });
-
-  // ---- 20. name-it: arrowheads on one pair, ticks on the other
-  const NAME_IT = {
-    trap: 'Yes. Only the top and bottom are marked parallel. Ticks only say the slanted sides are equal; they lean together, so not parallel.',
-    para: 'Ticks only say equal, never parallel. These slanted sides lean together: extended, they meet. One parallel pair: a trapezoid.',
-    rhom: 'A rhombus needs all four sides equal; here only the two slanted sides are marked equal. One parallel pair: a trapezoid.',
-  };
-  const NAME_ITEMS = [{ id: 'para', text: 'Parallelogram' }, { id: 'trap', text: 'Trapezoid' }, { id: 'rhom', text: 'Rhombus' }];
-  const MK_C = [0, -0.9];
-  const nameSpec = (ctx, ins) => spec(ctx.narrow ? [-5.3, -2.6, 5.3, 7.6] : [-7.4, -2.6, 7.4, 5.9], { ins, maxS: 70 });
-  beat('name-it', {
-    learn: 'This one has arrowheads on one pair of sides and ticks on the other pair. Which name fits it? Tap a name in the boxes below.',
-    teach: 'Tap the name box that fits the marks.',
-    ask: 'Which special name fits a quadrilateral with one pair of sides marked parallel and the other pair marked equal?',
-    answer: 'Trapezoid: only the top and bottom are marked parallel. The ticks only say the slanted sides are equal; they are drawn leaning together, and extended they meet, so they are not parallel.',
-  }, async (ctx) => {
-    ctx.say();
-    const w = (S.opts = options(ctx, NAME_ITEMS));
-    const names = S.gal.shapes.map((s) => s.name);
-    // in the small strip the marks would swamp the shapes: only the outlines and names stay, as a reminder
-    const galMarks = live(S.gal.shapes.flatMap((s) => s.marks.flatMap((m) => m.mobs || [m])));
-    await ctx.play(AnimGroup([FadeOut(galMarks, { runTime: 0.6 }), S.gal.relayout('strip'), cam(ctx, nameSpec(ctx, { bottom: w.inset().bottom }), { runTime: 1.2 }), Transform(names, { color: K.muted, size: ctx.narrow ? 11 : 12 }, { runTime: 1.2 })]));
-    const g = grp(MK_C);
-    const P = (S.mk = CH7.poly(ctx.scene, verts(g, WD.MARKED, ['w', 'x', 'y', 'z']), { width: ctx.narrow ? 1.8 : 2 }));
-    const marks = [P.par('wx', 1, { color: K.gold }), P.par('zy', 1, { color: K.gold }), P.ticks('wz', 2, { color: K.pink }), P.ticks('xy', 2, { color: K.pink })];
-    await ctx.play(P.show({ runTime: 0.8 }));
-    await ctx.play(AnimGroup(marks.map((m) => m.show())));
-    await ctx.play(w.show());
-    const pick = await ctx.ask(w, { default: 'trap' });
-    say(ctx, NAME_IT[pick] || NAME_IT.trap, 'Ticks mean equal, not parallel.');
-    await ctx.play(w.reveal('trap'));
-    const apex = P.meet('w', 'z', 'x', 'y')();
-    S.mkExt = [Line(P.pt('z'), apex, { stroke: K.muted, width: 1.5, dash: '5 5', z: 5 }), Line(P.pt('y'), apex, { stroke: K.muted, width: 1.5, dash: '5 5', z: 5 })];
-    await ctx.play(AnimGroup(S.mkExt.map((m) => Create(m, { runTime: 1 }))));
   });
 
   // ================================================================== the angles: 360°
@@ -996,53 +963,20 @@
   });
 
   // ================================================================== back to the window
-  const PANE_ITEMS = [{ id: 'para', text: 'Parallelogram' }, { id: 'rect', text: 'Rectangle' }, { id: 'trap', text: 'Trapezoid' }];
-  const PANE_SAY = {
-    trap: 'Yes. Its left and right edges stand upright, so they’re parallel, but its top and bottom slope together. One pair: a trapezoid.',
-    rect: 'The real pane is a rectangle, but swung open it’s painted slanting: only its left and right edges stay parallel. That’s a trapezoid.',
-    para: 'Its top and bottom edges slope toward each other: extend them and they meet. Only one pair is parallel, so it’s a trapezoid.',
-  };
-  beat('pane-guess', {
-    learn: 'Back to the window. In the painting, which name fits the outline of the open pane? Tap a name in the boxes below.',
-    teach: 'Tap the name box for the open pane.',
-    ask: 'Which special name fits the outline of the open pane in the painting?',
-    answer: 'Trapezoid: its left and right edges are upright and parallel, but its top and bottom slope toward each other, so exactly one pair is parallel.',
+  beat('resolve', {
+    learn: 'Back to the window: each pane’s frame is a quadrilateral made solid. Yet the window itself comes from an unreal world.',
+    teach: 'Each pane frame: a solid quadrilateral.',
+    ask: 'What do the frames of the painted window panes have to do with this lesson?',
+    answer: 'Each frame is a quadrilateral made solid: four straight sides joined end to end. The window itself still comes from an unreal world, with sky on the glass and darkness behind.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const L = lift(ctx);
     const st = (S.wst = { t: 1, L: L.L.slice(), R: L.R.slice() });
     const win = (S.win = FIG.window(ctx, st));
-    const w = (S.opts = options(ctx, PANE_ITEMS));
-    camNow(ctx, outSpec(ctx, { bottom: w.inset().bottom }, true));
+    camNow(ctx, outSpec(ctx));
     await ctx.play(LaggedStart([win.closed.show({ runTime: 0.6, lag: 0.15 }), win.open.show({ runTime: 0.6, lag: 0.15 })], { lagRatio: 0.4 }));
-    await ctx.play(pathFlash(win.open.pts(), K.text, true, 1.4));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'trap' });
-    say(ctx, PANE_SAY[g] || PANE_SAY.trap, 'The open pane: a trapezoid.');
-    await ctx.play(w.reveal('trap'));
-    const O = win.open;
-    S.paneMarks = [O.par('ad', 1, { color: K.gold }), O.par('bc', 1, { color: K.gold })];
-    await ctx.play(AnimGroup(S.paneMarks.map((m) => m.show())));
-    // the top and bottom run on to the right, closing in on each other
-    const xEnd = ctx.narrow ? 3.0 : 9.4, ext = (p, q) => { const t = (xEnd - p[0]) / (q[0] - p[0]); return [xEnd, p[1] + t * (q[1] - p[1])]; };
-    const a = O.pt('a'), b = O.pt('b'), c = O.pt('c'), d = O.pt('d');
-    S.paneExt = [Line(b, ext(a, b), { stroke: K.muted, width: 1.5, dash: '5 5', z: 5 }), Line(c, ext(d, c), { stroke: K.muted, width: 1.5, dash: '5 5', z: 5 })];
-    await ctx.play(AnimGroup(S.paneExt.map((m) => Create(m, { runTime: 1 }))));
-  });
-
-  beat('resolve', {
-    learn: 'The closed pane has four right angles: a rectangle. The open one is the same rectangle, painted as a trapezoid since it swung open.',
-    teach: 'A rectangle, swung open.',
-    ask: 'What are the two outlines in the painting?',
-    answer: 'The closed pane is a rectangle (four right angles); the open pane, the same rectangle turned on its hinges, is painted as a trapezoid.',
-  }, async (ctx) => {
-    ctx.say();
-    const win = S.win;
-    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(live(S.paneExt), { runTime: 0.6 })]));
-    S.opts = null;
-    S.paneSq = ['e', 'f', 'g', 'h'].map((v) => win.closed.right(v, { color: K.text, rpx: ctx.narrow ? 12 : 16, width: 2, label: '' }));
-    await ctx.play(LaggedStart(S.paneSq.map((m) => m.show()), { lagRatio: 0.25 }));
+    await ctx.play(Succession([pathFlash(win.closed.pts(), K.text, true, 1.1), pathFlash(win.open.pts(), K.text, true, 1.1)]));
     await ctx.play(AnimGroup([tweenTo(S.wst, { L: [0, 0], R: [0, 0] }, 1.3), cam(ctx, winSpec(ctx), { runTime: 1.3 })]));
     await ctx.play(AnimGroup([Create(win.outer, { runTime: 0.9 }), Create(win.bar, { runTime: 0.9 }), FadeIn(win.glass, { runTime: 0.9 }), FadeIn(win.strip, { runTime: 0.9 })]));
     await ctx.play(LaggedStart(win.clouds.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }));

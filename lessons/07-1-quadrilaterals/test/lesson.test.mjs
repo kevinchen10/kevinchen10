@@ -75,11 +75,11 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 
 
 
-const N = 40;
+const N = 38;
 const IDS = ['quote', 'window', 'unreal', 'frames', 'two-outlines', 'quadrilateral', 'abcd', 'sides-angles', 'consecutive', 'opposite', 'opp-side',
-  'same-words', 'opp-angle', 'marks', 'parallelogram', 'trapezoid', 'rhombus', 'rectangle', 'square', 'name-it', 'triangle-sum', 'sum-guess', 'sum-explore',
+  'same-words', 'opp-angle', 'marks', 'parallelogram', 'trapezoid', 'rhombus', 'rectangle', 'square', 'triangle-sum', 'sum-guess', 'sum-explore',
   'diagonal', 'split', 'two-triangles', 'pieces', 'proof', 'confess', 'convex', 'side-lines', 'assume-convex', 'rect-guess', 'corollary', 'your-turn',
-  'your-turn-why', 'pane-guess', 'resolve', 'takeaway', 'teaser'];
+  'your-turn-why', 'resolve', 'takeaway', 'teaser'];
 // a tap on a W.options box or on a CH7.pick item
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const tapPick = async (page, id) => { const b = await page.locator(`[data-pick="${id}"]`).first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
@@ -156,7 +156,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone', async () => {
-  const OPTS = { 'name-it': ['trap', 'para', 'rhom'], 'sum-guess': ['d180', 'd270', 'd360', 'dep'], 'rect-guess': ['d45', 'd90', 'd120', 'dep'], 'your-turn': ['rect', 'square', 'rhom'], 'pane-guess': ['para', 'rect', 'trap'] };
+  const OPTS = { 'sum-guess': ['d180', 'd270', 'd360', 'dep'], 'rect-guess': ['d45', 'd90', 'd120', 'dep'], 'your-turn': ['rect', 'square', 'rhom'] };
   const PICKS = { 'opp-side': ['DA', 'AB', 'CD', 'BC'], 'opp-angle': ['D', 'C', 'A', 'B'] };
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
@@ -173,7 +173,7 @@ test('every after-guess caption fits, one pick at a time, on a laptop and a phon
       seen.add(c);
       assert.ok((await lines(o.page, '#caption')) <= limit, `${id}/${pk} at ${vp.width}: ${c}`);
     }
-    assert.equal(seen.size, 25, 'every pick gets its own explanation');
+    assert.equal(seen.size, 19, 'every pick gets its own explanation');
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   }
@@ -215,13 +215,6 @@ test('opposite: DA is opposite BC and ∠D is opposite ∠B; a wrong pick is tol
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'opp-angle', (p) => tapPick(p, 'D'));
   assert.match(await capS(o.page), /^Yes:∠D,acrossthefigure/);
-  assert.deepEqual(o.errors, []);
-  await o.ctx.close();
-});
-
-test('the marked trapezoid: picking Parallelogram is told that ticks only say equal, and the drawn sides lean together', async () => {
-  const o = await guessOn(LAPTOP, 'name-it', tapOpt('para'));
-  assert.match(await capS(o.page), /^Ticksonlysayequal,neverparallel\.Theseslantedsidesleantogether/);
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
@@ -277,9 +270,8 @@ test('first-timer order, the one confession, and no answer given before it is as
   assert.doesNotMatch(upTo('sum-guess'), /360/);
   assert.doesNotMatch(upTo('rect-guess'), /90°|rectangle[^.]*right angle/);
   assert.doesNotMatch(upTo('your-turn'), /BOLT is|BOLT can|BOLT must/);
-  assert.doesNotMatch(upTo('pane-guess'), /open pane is|painted as a trapezoid/);
   assert.doesNotMatch(g['two-outlines'].learn, /trapezoid|rectangle/i);
-  for (const id of ['opp-side', 'opp-angle', 'name-it', 'sum-guess', 'rect-guess', 'your-turn', 'pane-guess']) assert.match(g[id].learn, /Tap (one of the four|a name in the boxes|a size in the boxes|180°)/, `${id} says what to tap`);
+  for (const id of ['opp-side', 'opp-angle', 'sum-guess', 'rect-guess', 'your-turn']) assert.match(g[id].learn, /Tap (one of the four|a name in the boxes|a size in the boxes|180°)/, `${id} says what to tap`);
   await ctx.close();
 });
 
@@ -297,14 +289,15 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   await ctx.close();
 });
 
-test('the hook is resolved: the open pane is a trapezoid, the closed pane a rectangle', async () => {
-  let o = await guessOn(LAPTOP, 'pane-guess', tapOpt('rect'));
-  assert.match(await capS(o.page), /^Therealpaneisarectangle,butswungopen/);
-  await o.ctx.close();
-  o = await guessOn(PHONE, 'pane-guess', tapOpt('trap'));
-  assert.match(await capS(o.page), /^Yes\.Itsleftandrightedgesstandupright/);
-  await goTo(o.page, await idx(o.page, 'resolve')); await settle(o.page);
-  assert.match(await capS(o.page), /^Theclosedpanehasfourrightangles:arectangle.*paintedasatrapezoid/);
-  assert.deepEqual(o.errors, []);
-  await o.ctx.close();
+test('the hook is resolved: the pane frames are models of quadrilaterals, in an unreal window; one practice beat only', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.equal(IDS.filter((id) => /^Your turn/.test((g[id] && g[id].learn) || '')).length, 1);
+  assert.ok(!IDS.includes('name-it') && !IDS.includes('pane-guess'));
+  await goTo(page, await idx(page, 'resolve'));
+  assert.equal(await settle(page), 'done');
+  assert.match(await capS(page), /^Backtothewindow:eachpane’sframeisaquadrilateralmadesolid\.Yetthewindowitselfcomesfromanunrealworld\./);
+  assert.doesNotMatch(JSON.stringify(g.resolve), /trapezoid|rectangle/i);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });

@@ -22,11 +22,9 @@ export default {
   act: {
     'opp-side': pick('DA', 'AB'),
     'opp-angle': pick('D', 'C'),
-    'name-it': opt('trap', 'para'),
     'sum-guess': opt('d360', 'dep'),
     'sum-explore': { right: reshape },
     'rect-guess': opt('d90', 'dep'),
     'your-turn': opt('rect', 'square'),
-    'pane-guess': opt('trap', 'rect'),
   },
 };
