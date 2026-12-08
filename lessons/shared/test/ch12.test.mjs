@@ -203,6 +203,16 @@ for (const vp of ['laptop125', 'phone360']) {
     assert.equal(await h.ev(() => __t.circ.deg('A')), want, 'the same point after the rebuild');
     close(await h.ev(() => __t.arc.measure()), CH12.norm(200 - want), 1e-9);
     assert.equal(await h.ev(() => document.querySelectorAll('[data-handle="A"]').length), 1, 'one handle after the rebuild');
+    // the handle carries the name A: a short arc's measure keeps off it as well as off B
+    for (const deg of [190, 185, 180]) {
+      await h.ev((d) => __t.h.setDraft([3 * Math.cos(d * Math.PI / 180), 3 * Math.sin(d * Math.PI / 180)]), deg);
+      await frames(h);
+      const LB = await labelBoxes(h), want = `${200 - deg}∘`;
+      const mm = LB.find((l) => l.text === want), A = LB.find((l) => l.text === 'A'), B2 = LB.find((l) => l.text === 'B');
+      assert.ok(mm && A && B2, `labels ${LB.map((l) => l.text)}`);
+      assert.ok(!overlaps(mm.box, A.box), `${want} is clear of the handle's A`);
+      assert.ok(!overlaps(mm.box, B2.box), `${want} is clear of B`);
+    }
     quiet(h);
     await h.ctx.close();
   });
@@ -270,6 +280,21 @@ for (const vp of ['laptop125', 'phone360']) {
     closePt(await h.ev(() => __t.circ.pt('S')()), [-2, 0], 1e-9, 'S follows the handle');
     await h.ev(() => { __t.circ.follow('S', null); __t.h.setDraft([0, -5]); });
     closePt(await h.ev(() => __t.circ.pt('S')()), [-2, 0], 1e-9, 'frozen where it was');
+    // on a full circle a scripted move goes the short way round (350 to 10 passes 0), or the way dir says
+    const way = await h.ev(() => {
+      const c = CH12.circle(scene, { r: 2 }), at = (d) => CH12.onCircle([0, 0], 2).at(d);
+      const w = CH12.handle(scene, at(350), { id: 'W', project: CH12.onCircle(c.c, c.r) });
+      const deg = () => Math.round(CH12.norm(Math.atan2(w.p()[1], w.p()[0]) * 180 / Math.PI) * 1e6) / 1e6;
+      const out = {};
+      for (const dir of ['short', 'ccw', 'cw']) {
+        w.setDraft(at(350));
+        const a = w.moveTo(at(10), dir === 'short' ? {} : { dir });
+        a.begin(scene); a.update(0.5); out[dir] = deg(); a.finish(); out[dir + 'End'] = deg();
+      }
+      w.destroy();
+      return out;
+    });
+    assert.deepEqual(way, { short: 0, shortEnd: 10, ccw: 0, ccwEnd: 10, cw: 180, cwEnd: 10 });
     await instant(h, '__t.minor.recolor("#888888")');
     assert.equal(await h.ev(() => __t.minor.path.style.stroke), '#888888');
     await instant(h, '__t.circ.hide()');
@@ -342,6 +367,40 @@ for (const vp of ['laptop125', 'phone360']) {
     assert.equal(await h.ev(() => __t.sec.mobs.filter((m) => m.scene).length), 0);
     await instant(h, '__t.sec.show()');
     assert.ok(await h.ev(() => __t.sec.mobs.filter((m) => m.scene).length > 6));
+    // names move between lines: inside [A, D] and [B, C]; outside rename(0, ['A', 'C']) then rename(1, ['B', 'D'])
+    const out = await h.ev(() => {
+      const c = CH12.circle(scene, { r: 3 });
+      const s = CH12.secants(scene, c, { P: [0.8, -0.5], lines: [{ h: 120, names: ['A', 'D'] }, { h: 60, names: ['B', 'C'] }] });
+      s.moveTo([0, -4.2]).finish();
+      s.rename(0, ['A', 'C']);
+      const mid = { C: c.pt('C')(), D: c.pt('D')() };
+      s.rename(1, ['B', 'D']);
+      // a name another point of the circle holds is refused, and nothing changes
+      c.add('Z', 30);
+      let refused = '';
+      try { s.rename(0, ['Z', 'B']); } catch (e) { refused = e.message; }
+      const ids = [...'ABCDZ'].filter((n) => c.has(n)).join('');
+      return { mid, C: c.pt('C')(), D: c.pt('D')(), A: c.pt('A')(), BA: c.arc('B', 'A').measure(), CD: c.arc('C', 'D').measure(), refused, ids };
+    });
+    closePt(out.mid.C, [-0.747, -2.905], 0.001, 'C after the first rename'); closePt(out.mid.D, [0.747, -2.905], 0.001, 'D moved to line 1');
+    closePt(out.C, [-0.747, -2.905], 0.001, 'C'); closePt(out.D, [0.747, -2.905], 0.001, 'D');
+    closePt(out.A, [-2.890, 0.805], 0.001, 'A');
+    close(out.BA, 148.85, 0.05, 'arc BA'); close(out.CD, 28.85, 0.05, 'arc CD');
+    assert.match(out.refused, /Z/); assert.equal(out.ids, 'ABCDZ', 'a refused rename leaves every name in place');
+    // with center: false the id O is free for an outside point; while the center is marked it stays the center's
+    const o = await h.ev(() => {
+      const c = CH12.circle(scene, { r: 3, center: false });
+      const before = c.pt('O')();
+      c.add('O', [-4.219, 0]); c.add('A', 90);
+      const s = c.seg('O', 'A');
+      const marked = CH12.circle(scene, { r: 3 }), named = CH12.circle(scene, { r: 3, center: 'H' });
+      const refuse = (k) => { try { k.add('O', [5, 0]); return ''; } catch (e) { return e.message; } };
+      return { before, O: c.pt('O')(), ends: s.ends(), has: c.has('O'), marked: refuse(marked), named: refuse(named), H: named.pt('H')() };
+    });
+    assert.deepEqual(o.before, [0, 0], 'O is the center until a point takes the id');
+    assert.deepEqual(o.O, [-4.219, 0]); assert.deepEqual(o.ends[0], [-4.219, 0]); closePt(o.ends[1], [0, 3], 1e-9);
+    assert.equal(o.has, true);
+    assert.match(o.marked, /center/); assert.match(o.named, /center/); assert.deepEqual(o.H, [0, 0]);
     quiet(h);
     await h.ctx.close();
   });

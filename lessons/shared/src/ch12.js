@@ -37,11 +37,13 @@
 //     role="slider", tabindex 0, aria-label (the label as plain text, or the id) and aria-valuetext (valueText(p)).
 //     Arrow keys move it keyStep (Shift x5) along the projection (left/down back, right/up forward), else in x and y; letting go
 //     of the key is a release. With onCircle / onSegment the handle keeps its angle or t, so it rides a circle that moves.
+//     Its label counts as a point name: arc labels and a circle's center name keep off it, so the handle can carry a name.
 //     -> { p() (also a function point), value() -> opts.value(p()), draft() -> { p, value }, setDraft(p) (instant, bounded,
 //          projected and snapped; one 'change', never 'release'), on('change' | 'release', fn) (fn({ p, value })),
 //          on(fn) = on('change', fn), releases [{ p, value }], lock(), unlock(), locked, show() Anim, hide() Anim, flash() Anim,
-//          moveTo(p, { runTime = 0.8 }) Anim (scripted and projected: along the circle or segment; 'change' each frame, never
-//          'release'), region(pad = 0.5), destroy(), mobs }
+//          moveTo(p, { runTime = 0.8, dir = 'short' | 'ccw' | 'cw' }) Anim (scripted and projected: along the circle or segment;
+//          on a full circle the short way round unless dir says; 'change' each frame, never 'release'), region(pad = 0.5),
+//          destroy(), mobs }
 //
 //   CH12.circle(scene, { c = [0, 0], r = 3 (number or function), color = '#FFFFFF', width = 2, center = 'O' (KaTeX name; false
 //               hides the center dot and name), centerDir = 'auto' | heading, points = {}, nameSize = 18, z = 5 })
@@ -49,8 +51,9 @@
 //     A degree puts the point on the circle; a function point is used as given (not pushed onto the circle). Names sit outside,
 //     0.35 units beyond the point, away from the center ('out'); the center's name sits in the widest gap between its points
 //     and the lines that pass near it (or at centerDir). A secant crossing's name turns off its own line (up to 60 degrees).
-//     -> { c(), r(), pt(id) -> function point ('O' or the center's own name gives the center; it looks the id up on every call,
-//          so it follows a rename), deg(id) -> direction from the center now, in [0, 360), has(id), visible(id),
+//     -> { c(), r(), pt(id) -> function point (the center's name, and 'O' unless center is false, give the center; with
+//          center: false, 'O' gives the center until a point takes that id; it looks the id up on every call, so it follows a
+//          rename), deg(id) -> direction from the center now, in [0, 360), has(id), visible(id),
 //          add(id, degOrFn, { name, nameDir, dot }) (instant: shown at the next show(), or at once when the circle is shown),
 //          remove(id), setDeg(id, deg) (instant), moveTo(id, deg, { runTime = 1, dir = 'short' | 'ccw' | 'cw' }) Anim (the point
 //          travels along the circle), follow(id, fn) (follow a function point, e.g. a handle's p; null freezes it where it is),
@@ -66,7 +69,7 @@
 //                 set({ color, label, width, labelColor }) (instant), mobs }
 //            'measure' is the degrees rounded to a whole number with a degree sign. The stroke lies over the circle and follows both
 //            ends every frame. Its label sits labelGap units outside the circle at the arc's middle and slides along the circle
-//            off any point name and off the labels of arcs made before it.
+//            off any point name (a handle's label too) and off the labels of arcs made before it.
 //          region(pad = 0.5) (circle, names and arc labels), destroy(), mobs }
 //     A point a CH12.secants line no longer meets is hidden, and so are the segs and arcs that use it.
 //
@@ -80,7 +83,9 @@
 //          angle() (at P, between the rays to line 0's and line 1's ahead points, in [0, 180]; NaN when one is hidden),
 //          piece(name) -> a live CH5.seg from P to that crossing in colors[name], over the white line (made on first call),
 //          setP(p) (instant; a function point is followed), moveTo(p, { runTime = 1.2 }) Anim (straight), setHeading(i, h),
-//          turnTo(i, h, { runTime = 1 }) Anim, rename(i, [ahead, other]) (instant: the names swap on the circle),
+//          turnTo(i, h, { runTime = 1 }) Anim, rename(i, [ahead, other]) (instant: line i's crossings take the names; a name
+//          another of these lines holds moves over, and that crossing takes the name line i gives up, so inside [A, D] and
+//          [B, C] become [A, C] and [B, D] with rename(0, ['A', 'C']); every name is checked before anything changes),
 //          show({ lag = 0.2 }) Anim (lines draw on from P outward, then P, then the crossings, then any pieces), hide() Anim,
 //          region(pad = 0.5), destroy(), mobs }
 //
@@ -159,7 +164,7 @@
     };
     const proj = (p) => at(param(p));
     return Object.assign(proj, {
-      kind: 'circle', step: snapDeg, deg: param, param, at,
+      kind: 'circle', step: snapDeg, deg: param, param, at, range: [from, to],
       tangent: (p) => { const d = param(p) * RAD; return [-Math.sin(d), Math.cos(d)]; },
       away: (p) => param(p),
       snapWorld: () => (snapDeg ? num(r) * snapDeg * RAD : 0),
@@ -288,6 +293,13 @@
     return boxAt(p[0] + lab.dx, p[1] + lab.dy, m);
   };
 
+  // the screen boxes of the CH12.handle labels on stage (a name a handle carries is an obstacle like a point's name)
+  const handleLabelBoxes = (scene) => {
+    const out = [];
+    for (const m of scene.mobs) { if (!m.ch12HandleLabel || !m.el) continue; const bx = labelBox(m, scene); if (bx) out.push(bx); }
+    return out;
+  };
+
   // ------------------------------------------------------------ CH12.handle
   function handle(scene, p0, o = {}) {
     const st = Object.assign({ id: 'h', label: '', labelDir: 'auto', project: null, bounds: null, snap: null, keyStep: null, value: (p) => p, valueText: null, onChange: null, onRelease: null, z: 20 }, o);
@@ -319,6 +331,7 @@
     let label = null;
     if (st.label) {
       label = new E.Label(tex(String(st.label)), { at: H.p, size: 19, color: WHITE, z: st.z + 4 });
+      label.ch12HandleLabel = true;            // arc labels and a circle's center name keep off it
       label.addUpdater(() => {
         const d = st.labelDir === 'auto' ? (proj && proj.away ? proj.away(H.p()) : 45) : num(st.labelDir);
         const h = d * RAD, ux = Math.cos(h), uy = Math.sin(h);
@@ -427,16 +440,30 @@
     };
     H.hide = () => fadeOnStage(scene, () => H.mobs, 0.4);
     H.flash = () => own(scene, E.AnimGroup([E.Indicate(dotM, { scale: 1.6, runTime: 0.8 }), label && E.Indicate(label, { scale: 1.2, runTime: 0.8 })]));
+    // on a full circle (onCircle with a 360-degree range) the handle goes the short way round unless dir says 'ccw' or 'cw'
+    const fullCircle = byParam && proj.kind === 'circle' && proj.range && proj.range[1] - proj.range[0] >= 360 - 1e-9;
     H.moveTo = (target, mo = {}) => {
-      let from = null, to = null;
+      const dir = mo.dir || 'short';
+      let from = null, to = null, end = null;
       return own(scene, new E.Anim({ runTime: mo.runTime ?? 0.8 }, {
-        begin: () => { from = byParam ? state : H.p(); to = fit(target); },
+        begin: () => {
+          from = byParam ? state : H.p(); end = fit(target); to = end;
+          if (fullCircle) {
+            const d = CH12.norm(end - from);
+            to = from + (dir === 'ccw' ? d : dir === 'cw' ? (d === 0 ? 0 : d - 360) : wrap180(end - from));
+          }
+        },
         update: (a) => {
           const next = byParam ? lerp(from, to, a) : (proj ? fit([lerp(from[0], to[0], a), lerp(from[1], to[1], a)]) : [lerp(from[0], to[0], a), lerp(from[1], to[1], a)]);
           if (same(next, state)) return;
           state = next; sync(); emit('change');
         },
-        finish: () => { if (!same(to, state)) { state = to; sync(); emit('change'); } else { state = to; sync(); } },
+        finish: () => {
+          if (end === null) end = fit(target);
+          const moved = !(byParam ? Math.abs(proj.at(end)[0] - H.p()[0]) < 1e-12 && Math.abs(proj.at(end)[1] - H.p()[1]) < 1e-12 : same(end, state));
+          state = end; sync();
+          if (moved) emit('change');
+        },
       }));
     };
     H.region = (pad = 0.5) => { const p = H.p(); return [p[0] - pad, p[1] - pad, p[0] + pad, p[1] + pad]; };
@@ -452,10 +479,13 @@
     const K = {};
     K.c = () => pt(cSrc).slice();
     K.r = () => num(rSrc);
-    const centerIds = new Set(['O']);
+    // ids reserved for the center: its own name, and 'O' while the center is marked. With center: false nothing is reserved
+    // ('O' still gives the center until a point takes that id, e.g. an outside point named O).
+    const centerIds = new Set();
+    if (st.center !== false) centerIds.add('O');
     if (typeof st.center === 'string' && st.center) centerIds.add(st.center);
-    const isCenter = (id) => centerIds.has(id);
     const points = new Map();                  // id -> entry
+    const isCenter = (id) => centerIds.has(id) || (id === 'O' && st.center === false && !points.has('O'));
     const segs = [], arcs = [];
     let shown = false;
 
@@ -485,12 +515,13 @@
             if (!(mob instanceof E.PathMob) || mob === ring || !mob.el || mob.space !== 'world' || mob.pts.length !== 2) continue;
             lines.push(mob.pts.map((p) => scene.cam.toScreen(p)));
           }
+          const names = handleLabelBoxes(scene);
           const want = st.centerDir === 'auto' ? widestGap(hs) : num(st.centerDir);
           let best = at(want);
           if (st.centerDir === 'auto') {
             for (let k = 0; k < 36; k++) {
               const c = at(want + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 10);
-              if (!lines.some((l) => segHitsBox(l[0], l[1], c.box))) { best = c; break; }
+              if (!lines.some((l) => segHitsBox(l[0], l[1], c.box)) && !names.some((b) => overlap(b, c.box))) { best = c; break; }
             }
           }
           const ux = best.ux, uy = best.uy, off = best.off;
@@ -541,6 +572,7 @@
       return e;
     };
     K._entry = (id) => entry(id);
+    K._reserved = (id) => centerIds.has(id);
     K.has = (id) => isCenter(id) || points.has(id);
     K.visible = (id) => isCenter(id) || (points.has(id) && vis(points.get(id)));
     K.pt = (id) => {
@@ -555,7 +587,7 @@
       return CH12.norm(Math.round(headingOf(C, P) * 1e9) / 1e9); // 120, not 120.000000000003
     };
     K.add = (id, spec, ao = {}) => {
-      if (isCenter(id)) throw new Error(`CH12.circle: "${id}" names the center`);
+      if (centerIds.has(id)) throw new Error(`CH12.circle: "${id}" names the center`);
       if (points.has(id)) K.remove(id);
       const e = makeEntry(id, spec, ao);
       points.set(id, e);
@@ -574,6 +606,7 @@
       const e = entry(oldId);
       if (oldId === newId) return;
       if (points.has(newId)) throw new Error(`CH12.circle: point "${newId}" exists`);
+      if (centerIds.has(newId)) throw new Error(`CH12.circle: "${newId}" names the center`);
       points.delete(oldId);
       e.id = newId;
       if (e.label) e.label.setContent(tex(String(newId)));
@@ -693,6 +726,7 @@
         const obstacles = [];
         for (const e of points.values()) { if (!vis(e) || !e.label || !e.label.scene) continue; const bx = labelBox(e.label, scene); if (bx) obstacles.push(bx); }
         if (cName && cName.scene) { const bx = labelBox(cName, scene); if (bx) obstacles.push(bx); }
+        obstacles.push(...handleLabelBoxes(scene));
         for (const other of arcs) { if (other === T) break; if (other.box && other.lab.scene) obstacles.push(other.box); }
         // slide along the circle (within the arc when it can), then further out, until the label is clear of the obstacles
         const place = (deg, extra) => {
@@ -706,9 +740,12 @@
         if (!clear(best)) {
           let found = null;
           const span = Math.max(8, Math.abs(s) / 2 + 12);
-          for (let push = 0; push <= 3 && !found; push++) {
-            for (let d = 3; d <= span && !found; d += 3) {
-              for (const sg of [1, -1]) { const c = place(mid + sg * d, push * 6 * u); if (clear(c)) { found = c; break; } }
+          // within the arc (and a little past its ends) first, then further round the circle
+          for (const [d0, d1] of [[3, span], [span + 3, Math.max(span + 3, 60)]]) {
+            for (let push = 0; push <= 3 && !found; push++) {
+              for (let d = d0; d <= d1 && !found; d += 3) {
+                for (const sg of [1, -1]) { const c = place(mid + sg * d, push * 6 * u); if (clear(c)) { found = c; break; } }
+              }
             }
           }
           if (found) best = found;
@@ -775,6 +812,7 @@
   CH12.circle = circle;
 
   // ------------------------------------------------------------ CH12.secants
+  let secantsMade = 0;                         // a number per secants, for its temporary keys in rename
   function secants(scene, circ, o = {}) {
     const st = Object.assign({ P: [0, 0], pName: 'P', lines: [], box: null, colors: {}, width: 2, z: 7 }, o);
     let pSrc = st.P;
@@ -891,24 +929,72 @@
         finish: () => { L[i].h = h; scene.requestRender(); },
       }));
     };
+    // rename(i, [ahead, other]): the crossings of line i take new names. A name another line of these secants holds moves over:
+    // that crossing takes the name line i gives up (inside [A, D] and [B, C] become [A, C] and [B, D] outside). Every name is
+    // checked before anything changes, so a refusal leaves the figure as it was.
+    const secId = ++secantsMade;
+    const slotFn = (j, k) => (k === 0 ? slots[j].ahead : slots[j].other);
+    const slotVis = (j, k) => (k === 0 ? slots[j].aheadVis : slots[j].otherVis);
     S.rename = (i, names) => {
-      const [oa, oo] = L[i].names, [na, no] = names;
-      const sl = slots[i];
-      if (na === oo && no === oa) {
+      if (!L[i]) throw new Error(`CH12.secants: no line ${i}`);
+      const want = [names[0] || null, names[1] || null];
+      const [oa, oo] = L[i].names, [na, no] = want;
+      if (na && na === no) throw new Error(`CH12.secants: line ${i} cannot name both crossings "${na}"`);
+      if (na === oa && no === oo) return S;
+      if (na === oo && no === oa && na && no) {
         // the two names change places: each keeps its dot and label, and takes the other slot
-        const ea = circ._entry(oa), eo = circ._entry(oo);
+        const sl = slots[i], ea = circ._entry(oa), eo = circ._entry(oo);
         ea.fn = sl.other; ea.vis = sl.otherVis; ea.last = null;
         eo.fn = sl.ahead; eo.vis = sl.aheadVis; eo.last = null;
         [ea.nameDir, eo.nameDir] = [eo.nameDir, ea.nameDir];
-      } else {
-        // new names: the entries keep their slots and take the new names (through a temporary key, so a ↔ swap never collides)
-        const tmpA = `__sec${i}a`, tmpO = `__sec${i}o`;
-        if (oa) circ._rename(oa, tmpA);
-        if (oo) circ._rename(oo, tmpO);
-        if (oa) circ._rename(tmpA, na);
-        if (oo) circ._rename(tmpO, no);
+        L[i].names = [na, no];
+        scene.requestRender();
+        return S;
       }
-      L[i].names = [na, no];
+      // every slot's name now and after: line i takes its new names; a slot of another line that held one of them takes a
+      // name line i gives up (the one from the same end when it is free)
+      const cur = L.map((l) => [l.names[0] || null, l.names[1] || null]);
+      const next = cur.map((x) => x.slice());
+      next[i] = want.slice();
+      const freed = cur[i].filter((n) => n && !want.includes(n));
+      for (let k = 0; k < 2; k++) {
+        const n = want[k];
+        if (!n || cur[i][k] === n) continue;
+        L.forEach((l, j) => {
+          if (j === i) return;
+          for (let kk = 0; kk < 2; kk++) {
+            if (cur[j][kk] !== n) continue;
+            const pref = cur[i][k], give = pref && freed.includes(pref) ? pref : freed[0] || null;
+            if (give) freed.splice(freed.indexOf(give), 1);
+            next[j][kk] = give;
+          }
+        });
+      }
+      // check everything first
+      const mine = new Set(cur.flat().filter(Boolean)), seen = new Set();
+      for (const n of next.flat()) {
+        if (!n) continue;
+        if (seen.has(n)) throw new Error(`CH12.secants: two crossings would be named "${n}"`);
+        seen.add(n);
+        if (n === st.pName) throw new Error(`CH12.secants: "${n}" names P`);
+        if (circ._reserved(n)) throw new Error(`CH12.secants: "${n}" names the center`);
+        if (!mine.has(n) && circ.has(n)) throw new Error(`CH12.secants: "${n}" names another point of the circle`);
+      }
+      // then move every changed entry to a temporary key, and from there to its new name (so no step collides)
+      const changed = [];
+      L.forEach((l, j) => { for (let k = 0; k < 2; k++) if (cur[j][k] !== next[j][k]) changed.push([j, k]); });
+      const tmp = (j, k) => `__sec${secId}_${j}_${k}`;
+      for (const [j, k] of changed) if (cur[j][k] && circ.has(cur[j][k])) circ._rename(cur[j][k], tmp(j, k));
+      for (const [j, k] of changed) {
+        const had = circ.has(tmp(j, k)), n = next[j][k];
+        if (had && n) circ._rename(tmp(j, k), n);
+        else if (had) circ.remove(tmp(j, k));
+        else if (n) {
+          circ.add(n, slotFn(j, k), { quiet: true, vis: slotVis(j, k), nameDir: clearOf(j, slotFn(j, k)) });
+          if (pDot.scene) scene.add(...circ._entry(n).mobs());
+        }
+      }
+      L.forEach((l, j) => { l.names = next[j]; });
       scene.requestRender();
       return S;
     };

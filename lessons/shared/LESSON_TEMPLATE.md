@@ -837,19 +837,23 @@ segments and ticks `CH5.seg` / `CH5.ticks`, angle marks `AN.arc`, guesses `W.opt
     role="slider", tabindex 0, aria-label (the label as plain text, or the id) and aria-valuetext (valueText(p)).
     Arrow keys move it keyStep (Shift x5) along the projection (left/down back, right/up forward), else in x and y; letting go
     of the key is a release. With onCircle / onSegment the handle keeps its angle or t, so it rides a circle that moves.
+    Its label counts as a point name: arc labels and a circle's center name keep off it, so the handle can carry a name.
     -> { p() (also a function point), value() -> opts.value(p()), draft() -> { p, value }, setDraft(p) (instant, bounded,
          projected and snapped; one 'change', never 'release'), on('change' | 'release', fn) (fn({ p, value })),
          on(fn) = on('change', fn), releases [{ p, value }], lock(), unlock(), locked, show() Anim, hide() Anim, flash() Anim,
-         moveTo(p, { runTime = 0.8 }) Anim (scripted and projected: along the circle or segment; 'change' each frame, never
-         'release'), region(pad = 0.5), destroy(), mobs }
+         moveTo(p, { runTime = 0.8, dir = 'short' | 'ccw' | 'cw' }) Anim (scripted and projected: along the circle or segment;
+         on a full circle the short way round unless dir says; 'change' each frame, never 'release'), region(pad = 0.5),
+         destroy(), mobs }
 
   CH12.circle(scene, { c = [0, 0], r = 3 (number or function), color = '#FFFFFF', width = 2, center = 'O' (KaTeX name; false
-              hides the center dot and name), points = {}, nameSize = 18, z = 5 })
+              hides the center dot and name), centerDir = 'auto' | heading, points = {}, nameSize = 18, z = 5 })
     points: { id: deg | function point | { deg | at, name = id (KaTeX, or false), nameDir = 'out' | heading, dot = true } }.
     A degree puts the point on the circle; a function point is used as given (not pushed onto the circle). Names sit outside,
-    0.35 units beyond the point, away from the center ('out'); the center's name sits in the widest gap between its points.
-    -> { c(), r(), pt(id) -> function point ('O' or the center's own name gives the center; it looks the id up on every call,
-         so it follows a rename), deg(id) -> direction from the center now, in [0, 360), has(id), visible(id),
+    0.35 units beyond the point, away from the center ('out'); the center's name sits in the widest gap between its points
+    and the lines that pass near it (or at centerDir). A secant crossing's name turns off its own line (up to 60 degrees).
+    -> { c(), r(), pt(id) -> function point (the center's name, and 'O' unless center is false, give the center; with
+         center: false, 'O' gives the center until a point takes that id; it looks the id up on every call, so it follows a
+         rename), deg(id) -> direction from the center now, in [0, 360), has(id), visible(id),
          add(id, degOrFn, { name, nameDir, dot }) (instant: shown at the next show(), or at once when the circle is shown),
          remove(id), setDeg(id, deg) (instant), moveTo(id, deg, { runTime = 1, dir = 'short' | 'ccw' | 'cw' }) Anim (the point
          travels along the circle), follow(id, fn) (follow a function point, e.g. a handle's p; null freezes it where it is),
@@ -865,7 +869,7 @@ segments and ticks `CH5.seg` / `CH5.ticks`, angle marks `AN.arc`, guesses `W.opt
                 set({ color, label, width, labelColor }) (instant), mobs }
            'measure' is the degrees rounded to a whole number with a degree sign. The stroke lies over the circle and follows both
            ends every frame. Its label sits labelGap units outside the circle at the arc's middle and slides along the circle
-           off any point name and off the labels of arcs made before it.
+           off any point name (a handle's label too) and off the labels of arcs made before it.
          region(pad = 0.5) (circle, names and arc labels), destroy(), mobs }
     A point a CH12.secants line no longer meets is hidden, and so are the segs and arcs that use it.
 
@@ -879,7 +883,9 @@ segments and ticks `CH5.seg` / `CH5.ticks`, angle marks `AN.arc`, guesses `W.opt
          angle() (at P, between the rays to line 0's and line 1's ahead points, in [0, 180]; NaN when one is hidden),
          piece(name) -> a live CH5.seg from P to that crossing in colors[name], over the white line (made on first call),
          setP(p) (instant; a function point is followed), moveTo(p, { runTime = 1.2 }) Anim (straight), setHeading(i, h),
-         turnTo(i, h, { runTime = 1 }) Anim, rename(i, [ahead, other]) (instant: the names swap on the circle),
+         turnTo(i, h, { runTime = 1 }) Anim, rename(i, [ahead, other]) (instant: line i's crossings take the names; a name
+         another of these lines holds moves over, and that crossing takes the name line i gives up, so inside [A, D] and
+         [B, C] become [A, C] and [B, D] with rename(0, ['A', 'C']); every name is checked before anything changes),
          show({ lag = 0.2 }) Anim (lines draw on from P outward, then P, then the crossings, then any pieces), hide() Anim,
          region(pad = 0.5), destroy(), mobs }
 
@@ -910,6 +916,11 @@ circ.add('A', h.p, { name: false });               // the handle carries the nam
 const arc = circ.arc('A', 'B', { color: GOLD, label: 'measure' });
 await ctx.play(circ.show()); await ctx.play(arc.show());
 ```
+
+**A point named O.** With `center: false` the id `'O'` is free: `circ.add('O', [-4.219, 0])` names an outside point O, and
+`circ.pt('O')` and `circ.seg('O', 'A')` use it (add it before you ask for `circ.pt('O')`). While the center is marked, `'O'` stays
+the center's: give such a point another id and a display name, `circ.add('Q', [-4.219, 0], { name: 'O' })`, or make it the
+secants' P (`pName: 'O'`, with `sec.piece(name)` for the segments from it).
 
 **Narrow stages.** `CH12.eqs` sits above the figure on stages under 700 px: frame with `ctx.frame(circ.region(), { insets: Q.inset() })`
 and keep `maxNarrow` (4) lines in mind; older lines fade off the top. Arc labels slide along the circle off point names; on a
