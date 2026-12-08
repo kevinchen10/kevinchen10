@@ -524,14 +524,14 @@ CH9.region(scene, pts, { color, fill = color, fillOpacity 0.25, width 2, dash, z
      isometry({ shift, turn, about = centroid, flip: [p, q] }, { runTime }) copy(opts) region(pad) mobs line fillMob label
 CH9.grid(scene, origin, u, v, nu, nv, { color, width 1, fill, fillOpacity 0.3, z 3, order 'row' | 'cell',
                                         counter: { at, size 20, color, place 'hud' | 'world', tex: (n) => KaTeX } })
-  -> cells() showLines() fill({ upTo, by, lag 0.08, runTime }) unfill() count() set({ nu, nv, upTo: n | 'all' })
+  -> cells() showLines() fill({ only, upTo, by, lag 0.08, runTime }) unfill() count() set({ nu, nv, upTo: n | 'all' })
      morph({ u, v, origin }, { runTime 1.5 }) at(s, t) highlight(i, j, { color }) hide() region(pad) mobs lines counter
 CH9.altitude(scene, from, a, b, { color, width 2.5, ext true, extColor, extDash '6 5', right true, markColor,
                                   foot: { name, dot, nameDeg }, label '' | KaTeX | 'length', labelColor, dp 1, unit '', size 17 })
   -> foot() len() inside() seg ext (null while the foot is on segment ab) mark show() hide() set({ color, label }) region() mobs
-CH9.handle(scene, p0, { id, label, project, bounds, snap 0 | n | fn, keyStep 0.25, onRelease, valueText })
+CH9.handle(scene, p0, { id, label, project, bounds, snap 0 | n | fn, snapOrigin, keyStep 0.25, onRelease, valueText })
   -> draft value p() setDraft(q) on(fn) onChange lock() destroy() releases lastRelease() hide() region() mobs
-CH9.readout(scene, [{ id, tex, value: () => n, color, dp 1, unit '', text true, bar false | { max }, stack: rowId, max }],
+CH9.readout(scene, [{ id, tex, value: () => n, color, dp 1, unit '', text true, bar false | { max }, stack: rowId, max, name }],
             { place 'right' | 'top' | 'bottom', size 17, title '', width, offset 0 })
   -> show() hide() flash(id) mark(id) unmark(id) value(id) rect(id) inset() box() region() mobs
 CH9.eqs(scene, { place 'right' | 'top', width, size 20 | 17, gap 10, align 'left' | 'center', maxNarrow 4, reserve, offset 0 })
@@ -546,15 +546,24 @@ CH9.card(scene, { name (<= 48), text (<= 240, $...$ KaTeX) }, { place 'top' | 'b
   function `pts` with their end vertices.
 - `grid`: a fractional count (7.5) makes the last column or row half cells and the corner a quarter cell. `fill` goes in row
   order from the origin's row; `by: 'row'` fills a whole row at once, so the counter shows 8, 16, 24, ... `upTo` counts
-  cells in that order. `set` is instant and is meant to run every frame (a rectangle the learner drags). Things drawn
+  cells in that order. `only: (cell) => boolean` keeps the cells (`{ i, j, frac }`) it accepts before `upTo` counts, so the
+  whole squares can fill first: `fill({ only: (c) => c.frac === 1 })` (49 on the 7.5 grid), then `c.frac === 0.5` (56),
+  then `fill()` (56.25). `set` is instant and is meant to run every frame (a rectangle the learner drags). Things drawn
   through `grid.at(s, t)` with function points follow `morph`.
 - `altitude`: the dashed gray extension runs from the base end nearer the foot to the foot, and appears and vanishes as a
-  live foot crosses an end. The right-angle mark sits between the altitude and the base ray toward the farther end.
-- `handle`: `setDraft(q)` applies bounds, `project`, `snap`, bounds again. A drag release, a tap and every arrow key press
-  (by `keyStep`, Shift x4) push onto `releases`. In a rebuild, restore with `setDraft(saved)` then `lock()`; `releases` is
+  live foot crosses an end. The right-angle mark sits between the altitude and the base ray toward the farther end; its
+  side is min(11.2 px x uiScale, 0.45 x the altitude), so it never reaches past the top of a short altitude.
+- `handle`: `setDraft(q)` applies bounds, `project`, `snap`, bounds again. A numeric `snap` rounds x and y separately to
+  `snapOrigin + k * snap`; `snapOrigin` defaults to the low corner of `bounds` (else `[0, 0]`), so drag-rect's bounds
+  `[-5, -2.5, 6, 3.5]` with snap 1 give whole b and h from the corner (−6, −3.5). A snap along a slanted line (x + y = 2) or
+  by angle (1°) must be a function, since rounding x and y separately leaves the line. A drag release, a tap and every
+  arrow key press push onto `releases`; an arrow moves by `keyStep` (Shift x4) and, when the snap would round that straight
+  back, doubles the step (up to 64 x) until the point moves. In a rebuild, restore with `setDraft(saved)` then `lock()`; `releases` is
   not restored, so Done rules read `ctx.store`. The checker finds it as `[data-handle="<id>"]`.
 - `readout`: a `stack` row has no line of its own; its bar continues the host's bar (scaled by the host's `bar.max`), its name
-  joins the host's with " + ", and the line's number is the line's total. `text: false` shows no number.
+  joins the host's with " + " (rows with an empty `tex` are left out), and the line's number is the line's total. A host's
+  `name` (KaTeX) is the line's own name, in white when rows stack: `{ id: 'abc', tex: '\\alpha\\triangle ABC', name:
+  '\\alpha ABCD', bar: { max } }` with `{ id: 'adc', stack: 'abc' }` reads αABCD over two bars end to end. `text: false` shows no number.
 - `eqs`: on a narrow stage the lines past `maxNarrow` fade out from the top and the rest move up. `replace` is one
   `TransformMatchingTex`; `extra` labels (figure labels, other lines) donate glyphs.
 - `card`: longer names or texts throw. `highlight("congruent", color)` matches whole words, ignoring punctuation glued on.

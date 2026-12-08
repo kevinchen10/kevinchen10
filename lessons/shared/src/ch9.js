@@ -26,7 +26,7 @@
 //          mobs, line, fillMob, label }      (moveTo and isometry replace a function `pts` with their end vertices)
 //   CH9.grid(scene, origin, u, v, nu, nv, { color #888888, width 1, fill '#5CD0B3', fillOpacity 0.3, z 3, order 'row' | 'cell',
 //                                           counter: null | { at, size 20, color #FFFFFF, place 'hud' | 'world', tex: (n) => KaTeX } })
-//     -> { cells() [{ i, j, pts, frac }], showLines({ runTime 1 }), fill({ upTo = all (cells, in row order), by = order, lag 0.08, runTime }),
+//     -> { cells() [{ i, j, pts, frac }], showLines({ runTime 1 }), fill({ only: (cell { i, j, frac }) => bool, upTo = all (cells, in row order, after `only`), by = order, lag 0.08, runTime }),
 //          unfill(), count(), set({ nu, nv, upTo ('all' | n) }), morph({ u, v, origin }, { runTime 1.5 }), at(s, t),
 //          highlight(i, j, { color #FFFFFF }), hide(), region(pad 0.2), mobs, lines, counter }
 //   CH9.altitude(scene, from, a, b, { color, width 2.5, ext true, extColor #888888, extDash '6 5', right true, markColor = color,
@@ -34,13 +34,19 @@
 //                                     size 17, side 'auto', away (default: the base end nearer the foot), z 10 })
 //     -> { foot(), len(), inside(), seg (CH5.seg), ext (getter: { line, mobs } while the foot is off segment ab, else null),
 //          mark, show({ runTime 1 }), hide(), set({ color, label }), region(pad 0.3), mobs }
-//   CH9.handle(scene, p0, { id (required), label (required), project, bounds, snap 0 | n | fn, keyStep 0.25, onRelease, valueText })
+//     The right-angle mark is a square of side min(11.2 px x uiScale, 0.45 x the altitude), so a short altitude keeps it small.
+//   CH9.handle(scene, p0, { id (required), label (required), project, bounds, snap 0 | n | fn, snapOrigin, keyStep 0.25, onRelease, valueText })
+//     A numeric snap rounds x and y to snapOrigin + k x snap (snapOrigin: the low corner of bounds, else [0, 0]). A snap along a
+//     slanted line or by angle must be a function. An arrow key moves by keyStep (Shift x4), doubling the step (up to 64 x)
+//     until the snapped point moves; every press is a release.
 //     -> W.base widget: draft, value, p(), setDraft(q), on(fn), onChange, lock(), destroy(), releases, lastRelease(), hide(),
 //        region(pad 0.3), mobs. DOM: the hit circle is data-handle="<id>", role slider, aria-valuetext.
 //   CH9.readout(scene, rows, { place 'right' (>= 700 px) | 'top' | 'bottom', size 17, title '', width, offset 0 })
-//     rows [{ id, tex, value: () => n, color #FFFFFF, dp 1, unit '', text true, bar false | { max }, stack null | rowId, max }]
+//     rows [{ id, tex, value: () => n, color #FFFFFF, dp 1, unit '', text true, bar false | { max }, stack null | rowId, max, name }]
 //     A stacked row has no line of its own: its bar continues the host's bar on the host's line (scaled by the host's bar.max),
-//     its name joins the host's ("a^2 + b^2"), and the line's number is the line's total. `max` sizes the number column.
+//     its name joins the host's ("a^2 + b^2"; rows with an empty tex are left out), and the line's number is the line's total.
+//     A host's `name` (KaTeX) replaces the line's name, in white when rows stack ("\alpha ABCD" over two bars). `max` sizes
+//     the number column.
 //     -> { show(), hide(), flash(id), mark(id), unmark(id), value(id), rect(id) -> { x, y, w, h }, inset(), region(), mobs }
 //   CH9.eqs(scene, { place 'right' (>= 700 px) | 'top', width, size 20 (17 below 700 px), gap 10, align 'left' | 'center',
 //                    maxNarrow 4, reserve (lines the top inset holds; maxNarrow), offset 0 })
@@ -375,7 +381,8 @@
     Gd.fill = (fo = {}) => {
       const by = fo.by ?? st.order, lag = fo.lag ?? 0.08;
       const n = fo.upTo === undefined || fo.upTo === 'all' ? Infinity : fo.upTo;
-      const todo = ordered().slice(0, n).filter((r) => !r.filled);
+      const pool = fo.only ? ordered().filter((r) => fo.only({ i: r.i, j: r.j, frac: clean(fracOf(r)) })) : ordered();
+      const todo = pool.slice(0, n).filter((r) => !r.filled);
       let parts, step, d;
       if (by === 'row') {
         const rows = [];
@@ -461,6 +468,15 @@
     Object.defineProperty(A, 'ext', { get: () => (need() ? extObj : null) });
     A.extLine = extLine;
     const mark = st.right ? AN.arc(scene, footP, from, far, { right: true, rpx: 16, color: st.markColor || st.color, width: 2, z: st.z + 1 }) : null;
+    // runs after AN.arc's own updater: the square shrinks with a short altitude (side at most 0.45 of its length)
+    if (mark) mark.addUpdater(() => {
+      const f = F(), V = f.p, P = pt(from), Q = far(), dq = dist(V, Q);
+      const k = Math.min(0.7 * 16 * ui(scene) / scene.cam.s, 0.45 * f.d);
+      if (f.d < 1e-9 || dq < 1e-9 || k <= 0) { mark.pts = [V, V, V]; mark.parts.wedge.pts = [V, V, V, V]; return; }
+      const u1 = [(P[0] - V[0]) / f.d, (P[1] - V[1]) / f.d], u2 = [(Q[0] - V[0]) / dq, (Q[1] - V[1]) / dq];
+      const A1 = [V[0] + k * u1[0], V[1] + k * u1[1]], B1 = [A1[0] + k * u2[0], A1[1] + k * u2[1]], C1 = [V[0] + k * u2[0], V[1] + k * u2[1]];
+      mark.pts = [A1, B1, C1]; mark.parts.wedge.pts = [V, A1, B1, C1];
+    });
     A.mark = mark;
     let nameLab = null, dot = null;
     if (st.foot && (st.foot.name || st.foot.dot)) {
@@ -498,13 +514,17 @@
   CH9.altitude = altitude;
 
   // ------------------------------------------------------------ CH9.handle
+  const KEY_DIRS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   function handle(scene, p0, o = {}) {
     if (!o.id) throw new Error('CH9.handle: an id is required');
     if (!o.label) throw new Error('CH9.handle: a label (the aria-label) is required');
-    const st = Object.assign({ project: (q) => q, bounds: null, snap: 0, keyStep: 0.25, onRelease: null, valueText: (q) => `${CH9.num(q[0], { dp: 2 })}, ${CH9.num(q[1], { dp: 2 })}` }, o);
+    const st = Object.assign({ project: (q) => q, bounds: null, snap: 0, snapOrigin: null, keyStep: 0.25, onRelease: null, valueText: (q) => `${CH9.num(q[0], { dp: 2 })}, ${CH9.num(q[1], { dp: 2 })}` }, o);
     const w = W.base();
     const box = (q) => (st.bounds ? [clamp(q[0], st.bounds[0], st.bounds[2]), clamp(q[1], st.bounds[1], st.bounds[3])] : q);
-    const snap = typeof st.snap === 'function' ? st.snap : st.snap > 0 ? (q) => [clean(Math.round(q[0] / st.snap) * st.snap), clean(Math.round(q[1] / st.snap) * st.snap)] : (q) => q;
+    // a numeric snap counts its multiples from snapOrigin (default: the low corner of bounds, else the origin)
+    const so0 = st.snapOrigin || (st.bounds ? [st.bounds[0], st.bounds[1]] : [0, 0]);
+    const snapAxis = (v, o0) => clean(o0 + Math.round((v - o0) / st.snap) * st.snap);
+    const snap = typeof st.snap === 'function' ? st.snap : st.snap > 0 ? (q) => [snapAxis(q[0], so0[0]), snapAxis(q[1], so0[1])] : (q) => q;
     const process = (q) => box(snap(st.project(box(pt(q).slice())))).slice();
     w.value = process(p0);
     w.releases = [];
@@ -534,12 +554,17 @@
     });
     hit.el.addEventListener('keydown', (e) => {
       if (w.locked) return;
-      const k = st.keyStep * (e.shiftKey ? 4 : 1), v = w.value.slice();
-      if (e.key === 'ArrowRight') v[0] += k; else if (e.key === 'ArrowLeft') v[0] -= k;
-      else if (e.key === 'ArrowUp') v[1] += k; else if (e.key === 'ArrowDown') v[1] -= k; else return;
+      const d = KEY_DIRS[e.key];
+      if (!d) return;
       e.preventDefault(); e.stopPropagation();
       ring.set({ opacity: 1 });
-      w.setDraft(v); release();
+      // a snap can round one step straight back, so the step doubles (up to 64 times) until the point moves
+      const k = st.keyStep * (e.shiftKey ? 4 : 1), v0 = w.value.slice();
+      for (let m = 1; m <= 64; m *= 2) {
+        const q = process([v0[0] + d[0] * k * m, v0[1] + d[1] * k * m]);
+        if (dist(q, v0) > 1e-9) { w.setDraft(q); break; }
+      }
+      release();
     });
     hit.el.addEventListener('focus', () => { let fv = true; try { fv = hit.el.matches(':focus-visible'); } catch (err) { /* old browser */ } if (fv) ring.set({ opacity: 1 }); });
     hit.el.addEventListener('blur', () => ring.set({ opacity: 0 }));
@@ -562,7 +587,7 @@
     const total = (L) => L.rows.reduce((s, r) => s + r.value(), 0);
     const numTex = (L, v) => CH9.num(v, { dp: L.host.dp, tex: true }) + (L.host.unit ? `\\text{ ${L.host.unit}}` : '');
     for (const L of lines) {
-      L.name = L.rows.length === 1 ? L.host.tex : L.rows.map((r) => `\\textcolor{${r.color}}{${r.tex}}`).join(' + ');
+      L.name = L.host.name != null ? L.host.name : L.rows.length === 1 ? L.host.tex : L.rows.filter((r) => r.tex).map((r) => `\\textcolor{${r.color}}{${r.tex}}`).join(' + ');
       L.m = measureTex(L.name, fs);
       L.showNum = L.host.text !== false;
       L.bars = L.rows.some((r) => r.bar);

@@ -492,6 +492,100 @@ for (const vp of VPS) {
   });
 }
 
+test('CH9.handle: arrow keys move a snapped handle on every press; a numeric snap counts from the low corner of bounds', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const keys = async (id, list) => {
+    await h.ev((k) => document.querySelector(`[data-handle="${k}"]`).focus(), id);
+    const out = [];
+    for (const k of list) { await h.page.keyboard.press(k); out.push(await h.ev((i) => __k[i].p(), id)); }
+    return out;
+  };
+  await h.ev(() => {
+    const onX = (q) => { const x = Math.min(4, Math.max(-4, (q[0] - q[1] + 2) / 2)); return [x, 2 - x]; };
+    window.__k = {
+      // drag-rect: corner (-6, -3.5), whole b and h
+      r1: CH9.handle(scene, [2, 1.5], { id: 'r1', label: 'r1', bounds: [-5, -2.5, 6, 3.5], snap: 1 }),
+      // snap 0.5 alone, from the origin
+      r2: CH9.handle(scene, [1, 1], { id: 'r2', label: 'r2', snap: 0.5 }),
+      // on the slanted line x + y = 2, snapped by a function to half units of x
+      r3: CH9.handle(scene, [2, 0], { id: 'r3', label: 'r3', project: onX, snap: (q) => { const x = Math.round(q[0] * 2) / 2; return [x, 2 - x]; } }),
+      // an explicit snapOrigin
+      r4: CH9.handle(scene, [0.2, 0.2], { id: 'r4', label: 'r4', snap: 1, snapOrigin: [0.25, 0.75] }),
+    };
+  });
+  assert.deepEqual(await h.ev(() => __k.r1.p()), [2, 1.5], 'the start keeps h = 5: snapped from the corner of the bounds, not the origin');
+  assert.deepEqual(await h.ev(() => __k.r4.p()), [0.25, -0.25], 'snapOrigin');
+  const r1 = await keys('r1', ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowDown']);
+  assert.deepEqual(r1, [[3, 1.5], [2, 1.5], [2, 2.5], [2, 1.5], [2, 0.5]], 'snap 1: every arrow moves exactly 1');
+  assert.equal(await h.ev(() => __k.r1.releases.length), 5, 'each press is a release');
+  const r2 = await keys('r2', ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp']);
+  assert.deepEqual(r2, [[0.5, 1], [0.5, 0.5], [1, 0.5], [1, 1]], 'snap 0.5: Left and Down move 0.5 too');
+  const r3 = await keys('r3', ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Shift+ArrowLeft']);
+  let prev = [2, 0];
+  for (const q of r3) {
+    close(q[0] + q[1], 2, 1e-9, 'on x + y = 2');
+    assert.ok(Math.hypot(q[0] - prev[0], q[1] - prev[1]) > 0.1, `the press moved the point (${prev} to ${q})`);
+    prev = q;
+  }
+  assert.deepEqual(r3.slice(0, 3).map((q) => q[0]), [2.5, 2, 1.5]);
+  // at a bound the press still counts, and nothing moves
+  await h.ev(() => __k.r1.setDraft([6, 3.5]));
+  const edge = await keys('r1', ['ArrowRight']);
+  assert.deepEqual(edge, [[6, 3.5]]);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('CH9 review fixes: readout line names, grid fill by kind of cell, a short altitude keeps a small right-angle mark', async () => {
+  for (const vp of VPS) {
+    const h = await open(vp, { beat: BEAT.scratch });
+    // a line named alpha ABCD stacked from two bars
+    const ro = await h.ev(() => {
+      const ro = CH9.readout(scene, [
+        { id: 'abc', tex: '\\alpha\\triangle ABC', name: '\\alpha ABCD', value: () => 6, color: '#5cd0b3', bar: { max: 20 } },
+        { id: 'adc', tex: '\\alpha\\triangle ADC', value: () => 4, color: '#b39ddb', stack: 'abc' },
+      ]);
+      ro.show().finish();
+      const two = CH9.readout(scene, [{ id: 'a', tex: 'a', value: () => 1, color: '#5cd0b3' }, { id: 'b', tex: '', value: () => 2, color: '#b39ddb', stack: 'a' }], { place: 'bottom' });
+      const labs = ro.mobs.filter((m) => m.content !== undefined).map((m) => m.content);
+      const bar = (c) => ro.mobs.filter((m) => m.style && m.style.fill === c)[0].pts;
+      return { labs, color: ro.mobs.find((m) => m.content === '\\alpha ABCD').color, a: bar('#5cd0b3'), b: bar('#b39ddb'), two: two.mobs.filter((m) => m.content !== undefined).map((m) => m.content) };
+    });
+    assert.ok(ro.labs.includes('\\alpha ABCD'), 'the line has its own name');
+    assert.ok(!ro.labs.some((s) => s.includes('+')), 'no joined name');
+    assert.equal(ro.color.toLowerCase(), '#ffffff', 'the stacked line name is white');
+    assert.ok((await texts(h)).some((s) => /^αABCD$/.test(s.replace(/\s/g, ''))), 'αABCD on screen');
+    assert.ok((await texts(h)).includes('10'), 'the line total');
+    close(ro.b[0][0], ro.a[1][0], 1e-9, 'end to end'); close(ro.b[0][1], ro.a[0][1], 1e-9, 'on one line');
+    assert.ok(ro.two.some((s) => /^\\textcolor\{#5cd0b3\}\{a\}$/.test(s)), `an empty tex is left out of the join: ${ro.two}`);
+    // whole squares, then halves, then the quarter
+    const counts = await h.ev(() => {
+      const g = CH9.grid(scene, [-3.75, -3.75], [1, 0], [0, 1], 7.5, 7.5);
+      const out = [];
+      g.fill({ only: (c) => c.frac === 1 }).finish(); out.push(g.count());
+      g.fill({ only: (c) => c.frac === 0.5 }).finish(); out.push(g.count());
+      g.fill().finish(); out.push(g.count());
+      g.unfill().finish();
+      g.fill({ only: (c) => c.frac === 1, upTo: 7 }).finish(); out.push(g.count());
+      return out;
+    });
+    assert.deepEqual(counts, [49, 56, 56.25, 7]);
+    // the right-angle mark of a short altitude stays below its top; a long one keeps the 11.2 px square
+    const mk = await h.ev(() => {
+      const s = CH9.altitude(scene, [0.3, -1.98], [-3.5, -2], [3.5, -2]);
+      const L = CH9.altitude(scene, [-0.8, 2.5], [-3.5, -2], [3.5, -2]);
+      scene.add(s.mark, L.mark); scene.render();
+      return { s: s.mark.pts, L: L.mark.pts, px: 0.7 * 16 * scene.uiScale / scene.cam.s };
+    });
+    for (const p of mk.s) assert.ok(p[1] <= -2 + 0.45 * 0.02 + 1e-9 && p[1] >= -2 - 1e-9, `the short mark stays under the top: ${p}`);
+    close(mk.s[0][0], 0.3, 1e-9, 'the short mark sits at the foot');
+    close(mk.L[0][1] + 2, mk.px, 1e-9, 'the long mark keeps its size');
+    close(mk.L[2][0] - -0.8, mk.px, 1e-9, 'toward the farther end');
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  }
+});
+
 test('CH9 figures follow teaching mode: sizes scale with uiScale', async () => {
   const h = await open('laptop125', { mode: 'teach', beat: BEAT.handle, state: 'exploring' });
   assert.equal(await h.ev(() => scene.uiScale), 1.25);
