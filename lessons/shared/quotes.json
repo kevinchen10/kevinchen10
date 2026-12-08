@@ -374,5 +374,61 @@
     "attributed": false,
     "ask": "The mirror is a segment joining two points on a triangle and parallel to its base. If it joins the midpoints, how does its length compare with the base?",
     "answer": "It is exactly half the base. Cutting both sides in the same 1 to 1 ratio makes the joining segment parallel to the base and half as long."
+  },
+  "12-1-circles-radii-and-chords": {
+    "text": "Nature is an infinite sphere of which the center is everywhere and the circumference nowhere.",
+    "who": "Blaise Pascal (1623–1662)",
+    "source": "Pensées (posthumous, 1670), in the Trotter translation",
+    "attributed": false,
+    "ask": "What does a circle's center have to do with every point on its edge?",
+    "answer": "Every point on the circle is the same distance from the center, so every radius is the same length, and the center is what ties the whole circle together."
+  },
+  "12-2-tangents": {
+    "text": "This is not only the most useful and most general problem in geometry that I know, but even that I have ever desired to know.",
+    "who": "René Descartes (1596–1650)",
+    "source": "La Géométrie, 1637, on drawing a line at right angles to a curve",
+    "attributed": false,
+    "ask": "Why would a line that meets a curve at a right angle help you find the tangent there?",
+    "answer": "The tangent and the perpendicular through the same point are tied together; for a circle the tangent is perpendicular to the radius, so knowing one gives the other."
+  },
+  "12-3-central-angles-and-arcs": {
+    "text": "The ultimate ratio of the arc, chord, and tangent, any one to any other, is the ratio of equality.",
+    "who": "Isaac Newton (1643–1727)",
+    "source": "Principia Mathematica, 1687, Book I, Lemma VII (Motte translation)",
+    "attributed": false,
+    "ask": "When an arc gets very short, how do the arc and its chord compare?",
+    "answer": "They become nearly the same length, so a small arc is almost a straight segment, which is why arcs and chords change together with the central angle."
+  },
+  "12-4-inscribed-angles": {
+    "text": "In a circle the angle at the centre is double of the angle at the circumference, when the angles have the same circumference as base.",
+    "who": "Euclid (c. 300 BC)",
+    "source": "Elements, Book III, Proposition 20 (Heath translation)",
+    "attributed": false,
+    "ask": "If the angle at the center is 80 degrees, what is an inscribed angle on the same arc?",
+    "answer": "It is half as big, 40 degrees, because the inscribed angle always takes half of the central angle on the same arc."
+  },
+  "12-5-secant-angles": {
+    "text": "In equal circles equal angles stand on equal circumferences, whether they stand at the centres or at the circumferences.",
+    "who": "Euclid (c. 300 BC)",
+    "source": "Elements, Book III, Proposition 26 (Heath translation)",
+    "attributed": false,
+    "ask": "Why can an angle be described by the arcs it cuts off?",
+    "answer": "In a circle, angles and the arcs they cut off go together: the arcs fix the angle, which is how secant angles come from arc measures."
+  },
+  "12-6-tangent-segments": {
+    "text": "From a given point to draw a straight line touching a given circle.",
+    "who": "Euclid (c. 300 BC)",
+    "source": "Elements, Book III, Proposition 17 (Heath translation)",
+    "attributed": false,
+    "ask": "From a point outside a circle, how many tangent lines can you draw, and how do their lengths compare?",
+    "answer": "There are two, one on each side, and the two tangent segments from the outside point are equal in length."
+  },
+  "12-7-chord-and-secant-segments": {
+    "text": "If in a circle two straight lines cut one another, the rectangle contained by the segments of the one is equal to the rectangle contained by the segments of the other.",
+    "who": "Euclid (c. 300 BC)",
+    "source": "Elements, Book III, Proposition 35 (Heath translation)",
+    "attributed": false,
+    "ask": "If two chords cross, and one is cut into 3 and 8, what do you know about the other?",
+    "answer": "The two pieces of the other chord multiply to 24 as well, because the products of the pieces of crossing chords are equal."
   }
 }
