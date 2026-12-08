@@ -20,18 +20,17 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'premises', 'letters', 'syllogism', 'chain-rule',
-  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
+const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'try-break', 'premises', 'letters', 'syllogism', 'chain-rule',
+  'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-need', 'who-idea', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
   'bread', 'breadcrumbs', 'bread-ifs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
 // the right answers, and one wrong set per guess beat
 const RIGHT = {
   'follows-guess': 'must',
-  'which-pairs': { p1: 'syl', p2: 'no', p3: 'no', p4: 'syl' },
   'who-guess': 'flip',
+  'who-idea': 'contra',
   'your-turn': 'o3',
   breadcrumbs: 'two-meanings',
 };
-const WRONG_PAIRS = { p1: 'syl', p2: 'syl', p3: 'syl', p4: 'no' };
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -165,7 +164,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-reveal caption fits for each kind of wrong answer', async () => {
-  const cases = [['follows-guess', 'not-necessarily'], ['which-pairs', WRONG_PAIRS], ['who-guess', 'none'], ['your-turn', 'o1'], ['your-turn', 'o2'], ['breadcrumbs', 'false-premise'], ['breadcrumbs', 'valid-true']];
+  const cases = [['follows-guess', 'not-necessarily'], ['who-guess', 'none'], ['who-idea', 'converse'], ['who-idea', 'inverse'], ['your-turn', 'o1'], ['your-turn', 'o2'], ['breadcrumbs', 'false-premise'], ['breadcrumbs', 'valid-true']];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     for (const [id, d] of cases) {
       const { ctx, page } = await open(vp, '?mode=learn');
@@ -240,42 +239,62 @@ test('syllogism: premise, premise, conclusion, then a → b, b → c, a → c an
   await ctx.close();
 });
 
-test('which pairs: the four cards in order, real drag then taps, 4 of 4 right, and the wrong set scores 1', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'which-pairs'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 25000 });
-  assert.deepEqual(await page.$$eval('[data-bin]', (e) => e.map((x) => x.getAttribute('data-bin'))), ['syl', 'no']);
-  const box = async (sel) => (await page.locator(sel).first().boundingBox());
-  const a = await box('[data-card="p1"]'), b = await box('[data-bin="syl"]');
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
-  await page.mouse.up();
-  await page.waitForSelector('[data-tag="p1"]');
-  for (const [k, id] of [['no', 'p2'], ['no', 'p3'], ['syl', 'p4']]) {
-    assert.equal(await nextLocked(page), true, `locked before ${id}`);
-    await page.click(`[data-bin="${k}"]`);
-    await page.waitForTimeout(150);
+test('try-break: the white dot pulls teal, teal pushes gold, gold stops at pink’s edge, and teal never leaves pink', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'try-break'));
+    await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 25000 });
+    assert.equal(await nextLocked(page), true, 'Continue starts locked');
+    let circ = await circlesOf(page, 20);
+    const by = (c) => circ.filter((o) => o.s === c);
+    assert.equal(by('#f0ac5f').length, 1, 'the gold circle is back');
+    assert.ok(insideBox(by('#5cd0b3')[0].b, by('#f0ac5f')[0].b) && insideBox(by('#f0ac5f')[0].b, by('#ee8fc6')[0].b), 'teal inside gold inside pink');
+    // a pull that does not reach the wall leaves Continue locked
+    const h = await page.locator('[data-drag="pt"]').first().boundingBox();
+    const x0 = h.x + h.width / 2, y0 = h.y + h.height / 2;
+    await page.mouse.move(x0, y0); await page.mouse.down();
+    await page.mouse.move(x0 + 6, y0 - 4, { steps: 3 }); await page.mouse.up();
+    await page.waitForTimeout(200);
+    assert.equal(await nextLocked(page), true, 'a small move does not open Continue');
+    // a long pull up and to the right: the dot stops short, gold sits against pink's edge, teal is still inside pink
+    await page.mouse.move(x0 + 6, y0 - 4); await page.mouse.down();
+    await page.mouse.move(x0 + vp.width * 0.6, y0 - vp.height * 0.6, { steps: 10 }); await page.mouse.up();
+    await page.waitForTimeout(300);
+    circ = await circlesOf(page, 20);
+    const t = by('#5cd0b3')[0].b, g = by('#f0ac5f')[0].b, pk = by('#ee8fc6')[0].b;
+    assert.ok(insideBox(t, g), 'teal stays inside gold');
+    assert.ok(g.right <= pk.right + 2 && g.y >= pk.y - 2, 'gold stays inside pink');
+    assert.ok(pk.right - g.right < 30 || g.y - pk.y < 30, 'gold was pushed against pink’s edge');
+    assert.ok(squash(await page.evaluate(() => document.body.innerText)).includes(squash('teal inside pink: yes')));
+    assert.equal(await nextLocked(page), false, 'Continue opens once gold has met pink’s edge');
+    assert.match(await text(page, '#caption'), /Gold hits pink’s edge and stops/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
   }
-  assert.equal(await nextLocked(page), false);
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 25000 });
-  await page.waitForTimeout(2200);
-  assert.ok((await hudText(page)).includes('4 of 4 right'));
-  assert.ok(squash((await hudText(page)).join('')).includes('thelastpair,readtheotherway'));
+});
+
+test('letters: the conclusion a → c is built from the premises, and the b of each premise is ringed', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'letters'));
+  await settle(page);
+  await page.waitForTimeout(3500);
+  const t = squash(await page.evaluate(() => document.body.innerText));
+  assert.ok(t.includes(squash('a → b')) && t.includes(squash('b → c')) && t.includes(squash('a → c')), 'all three lines in letters');
+  assert.ok(!t.includes(squash('If the bed is too soft')), 'the sentences gave way to the letters');
+  await goTo(page, await idx(page, 'chain-rule'));
+  await settle(page);
+  await page.waitForTimeout(1500);
+  // the two rings sit on the b glyphs: the end of the first line and the start of the second
+  const rb = await page.evaluate(() => {
+    const rings = [...document.querySelectorAll('#stage path')].filter((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#888888').map((p) => p.getBoundingClientRect());
+    const bs = [...document.querySelectorAll('#labels .katex-html')].flatMap((k) => [...k.querySelectorAll('span')].filter((sp) => sp.children.length === 0 && sp.textContent === 'b')).map((sp) => sp.getBoundingClientRect());
+    return { rings: rings.map((r) => [r.x + r.width / 2, r.y + r.height / 2]), bs: bs.map((r) => [r.x + r.width / 2, r.y + r.height / 2]) };
+  });
+  assert.equal(rb.rings.length, 2, 'two rings');
+  assert.equal(rb.bs.length, 2, 'two b glyphs');
+  for (const [x, y] of rb.bs) assert.ok(rb.rings.some(([u, v]) => Math.hypot(u - x, v - y) < 10), `a ring sits on the b at ${x}, ${y}: ${JSON.stringify(rb.rings)}`);
+  assert.deepEqual(errors, []);
   await ctx.close();
-  const nl = await open(LAPTOP, '?mode=learn');
-  await goTo(nl.page, await idx(nl.page, 'no-link'));
-  await settle(nl.page);
-  await nl.page.waitForTimeout(1500);
-  const notes = squash((await hudText(nl.page)).join(''));
-  assert.ok(notes.includes('bothstartata') && notes.includes('bothendatc'), 'the pairs that do not chain are explained');
-  await nl.ctx.close();
-  const w = await open(LAPTOP, '?mode=learn');
-  await guess(w.page, 'which-pairs', WRONG_PAIRS);
-  await w.page.waitForTimeout(1500);
-  assert.ok((await hudText(w.page)).includes('1 of 4 right'));
-  await w.ctx.close();
 });
 
 test('the map argument: Whangamata teal, Auckland gold, New Zealand pink; the confession moves Whangamata out of Auckland but inside New Zealand', async () => {
@@ -438,17 +457,17 @@ test('first-timer order: every sentence and picture is shown, and every word nam
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('garden', 'ground'); before('lily-argument', 'link'); before('third', 'follows-guess'); before('circles', 'combine'); before('combine', 'drop-middle');
-  before('premises', 'syllogism'); before('letters', 'syllogism'); before('chain-rule', 'which-pairs'); before('map', 'whangamata'); before('confess', 'still-valid');
-  before('who', 'who-guess'); before('who-guess', 'who-swap'); before('who-swap', 'who-flip'); before('who-flip', 'who-contra'); before('who-contra', 'who-chain'); before('spaulding', 'your-turn'); before('your-turn', 'spaulding-circles'); before('bread', 'breadcrumbs'); before('breadcrumbs', 'bread-ifs'); before('bread-ifs', 'bread-rewrite');
+  before('premises', 'syllogism'); before('letters', 'syllogism'); before('drop-middle', 'try-break'); before('chain-rule', 'map'); before('map', 'whangamata'); before('confess', 'still-valid');
+  before('who', 'who-guess'); before('who-guess', 'who-need'); before('who-need', 'who-idea'); before('who-idea', 'who-swap'); before('who-guess', 'who-swap'); before('who-swap', 'who-flip'); before('who-flip', 'who-contra'); before('who-contra', 'who-chain'); before('spaulding', 'your-turn'); before('your-turn', 'spaulding-circles'); before('bread', 'breadcrumbs'); before('breadcrumbs', 'bread-ifs'); before('bread-ifs', 'bread-rewrite');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   // each new word is set in italics (*word*) where it first appears
   const defined = { premises: ['argument', 'premises', 'conclusion'], syllogism: ['syllogism'], 'chain-rule': ['chain'], 'still-valid': ['valid', 'form'], who: ['Who’s Who'], 'who-contra': ['contrapositive'] };
   for (const [id, words] of Object.entries(defined)) for (const w of words) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
   // guess directions name the boxes or the cards, and the check arrow
-  for (const id of ['follows-guess', 'your-turn', 'breadcrumbs']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right \(check\)\./, id);
+  for (const id of ['follows-guess', 'who-idea', 'your-turn', 'breadcrumbs']) assert.match(g[id].learn, /Tap one of the (two|three) boxes below, then the arrow at right \(check\)\./, id);
   assert.match(g['who-guess'].learn, /Tap a box below, then the arrow at right \(check\)\./);
-  assert.match(g['which-pairs'].learn, /Drag each card onto a bin below, then the arrow at right \(check\)\./);
-  for (const id of ['follows-guess', 'which-pairs', 'who-guess', 'your-turn', 'breadcrumbs']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the box)/i, `${id} teach direction names the action and the object`);
+  assert.match(g['try-break'].learn, /Drag the white dot in teal/);
+  for (const id of ['follows-guess', 'try-break', 'who-guess', 'who-idea', 'your-turn', 'breadcrumbs']) assert.match(g[id].teach, /^(Your turn: )?(tap|drag) (a|one|each|the box|the white dot|yes or no)/i, `${id} teach direction names the action and the object`);
   for (const b of Object.values(g)) assert.doesNotMatch(b.learn || '', /tap your answer/i);
   await ctx.close();
 });
