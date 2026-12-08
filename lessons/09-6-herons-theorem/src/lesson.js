@@ -912,8 +912,8 @@
     await ctx.play(S.eqs.replace('h', cx('\\alpha = \\sqrt{\\tfrac{3a^4}{16}}'), { runTime: 1.4 }));
   });
 
-  // the product rule for roots, where it is needed: first the need (a question and a pause), then the rule, checked on
-  // the 1,296 met with the 17, 10, 9 triangle (1,296 = 16 · 81); the triangle and its lines step aside meanwhile
+  // the product rule for roots, where it is needed: first the need (a question and a pause), then the rule, shown inside
+  // the worked example √(18 · 1 · 8 · 9) = 36 (18 · 8 = 144 and 1 · 9 = 9); the triangle and its lines step aside meanwhile
   beat('root-need', {
     learn: 'To simplify $\\sqrt{3a^4/16}$, we\'d like the root of $a^4/16$ on its own. Can a square root be split over a product?',
     teach: 'Read the gray question.',
@@ -930,17 +930,17 @@
 
   const equiMobs = () => { const q = S.eq; return [q.side, q.lab]; };
   beat('root-rule', {
-    learn: 'Yes: the root of a product is the product of the roots. $\\sqrt{16 \\cdot 81}$ and $\\sqrt{16} \\cdot \\sqrt{81}$ are both 36, since ${(4 \\cdot 9) \\cdot (4 \\cdot 9) = 16 \\cdot 81}$.',
+    learn: 'Yes: the root of a product is the product of the roots. In our example, ${\\sqrt{18 \\cdot 8} \\cdot \\sqrt{1 \\cdot 9} = 12 \\cdot 3 = 36}$.',
     teach: 'Watch both lines come to 36.',
-    ask: 'Why is √(16 · 81) equal to √16 · √81?',
-    answer: 'Both are 36: √(16 · 81) = √1,296 = 36, the area of the 17, 10, 9 triangle, and √16 · √81 = 4 · 9 = 36. In general √x · √y, times itself, gives x · y, so it is the square root of x · y.',
+    ask: 'Why is √(18 · 1 · 8 · 9) equal to √(18 · 8) · √(1 · 9)?',
+    answer: 'Both are 36, the area of the 17, 10, 9 triangle: √1,296 = 36, and √144 · √9 = 12 · 3 = 36. In general √x · √y, times itself, gives x · y, so it is the square root of x · y.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([fadeOf(equiMobs(), 0.5), fadeOf([S.eqs.mobs], 0.5)]));
     const rr = (S.rr = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 18 : 24, gap: 14, offset: ctx.narrow ? 40 : 60 }));
-    await ctx.play(rr.add('\\sqrt{16 \\cdot 81} = \\sqrt{1{,}296} = 36', { id: 'r1' }).anim);
-    await ctx.play(rr.add('\\sqrt{16} \\cdot \\sqrt{81} = 4 \\cdot 9 = 36', { id: 'r2' }).anim);
-    await ctx.play(rr.add('(4 \\cdot 9) \\cdot (4 \\cdot 9) = 16 \\cdot 81', { id: 'r3', color: K.muted }).anim);
+    await ctx.play(rr.add('\\sqrt{18 \\cdot 1 \\cdot 8 \\cdot 9} = \\sqrt{1{,}296} = 36', { id: 'r1' }).anim);
+    await ctx.play(rr.add('\\sqrt{18 \\cdot 8} \\cdot \\sqrt{1 \\cdot 9} = 12 \\cdot 3 = 36', { id: 'r2' }).anim);
+    await ctx.play(rr.add('(12 \\cdot 3) \\cdot (12 \\cdot 3) = 144 \\cdot 9 = 1{,}296', { id: 'r3', color: K.muted }).anim);
   });
 
   beat('equi-corollary', {

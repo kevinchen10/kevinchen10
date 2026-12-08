@@ -167,6 +167,20 @@ test('17, 10, 9: s = 18, gaps 1, 8 and 9; the area is √(18 · 1 · 8 · 9) = �
   await h.ctx.close();
 });
 
+test('the product rule for roots is shown inside the worked example: √(18 · 1 · 8 · 9) = √(18 · 8) · √(1 · 9) = 12 · 3 = 36', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'root-rule')); await settle(page); await page.waitForTimeout(300);
+  const t = await labels(page);
+  assert.ok(t.some((x) => x.includes('18⋅1⋅8⋅9') && /1,296=36$/.test(x)), t.join('|'));
+  assert.ok(t.some((x) => x.includes('18⋅8') && x.includes('1⋅9') && /12⋅3=36$/.test(x)), t.join('|'));
+  assert.ok(t.some((x) => /^\(12⋅3\)⋅\(12⋅3\)=144⋅9=1,296$/.test(x)), t.join('|'));
+  assert.ok(!t.some((x) => /16⋅81/.test(x)), 'no other numbers are split');
+  const g = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'root-rule').guide.learn);
+  assert.match(g, /our example/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('9, 12, 15: Heron gives √2,916 = 54, and ½ · 9 · 12 = 54', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'check-right')); await settle(page); await page.waitForTimeout(300);
