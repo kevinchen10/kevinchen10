@@ -231,7 +231,9 @@ test('the three bins: true and false are named first, the blank bin is named "no
   await page.waitForTimeout(600);
   t = await hudText(page);
   for (const s of ['true', 'false', 'not certain', 'At least forty bitten.', 'The Major missed.']) assert.ok(!t.includes(s), `peg no longer shows "${s}"`);
-  assert.equal(t.filter((x) => x === '?').length, 3, 'the kitchen door has its ? (nobody says who Peg is), and each thought cloud keeps one');
+  assert.equal(t.filter((x) => x === '?').length, 3, 'a ? beside the host\'s words (nobody says who Peg is), and each thought cloud keeps one');
+  // no kitchen door: the scene has only what the story gives (a table and its bowl, two guests, the host and his words)
+  assert.deepEqual(await page.evaluate(() => Object.keys(window.FIG.dinner()).sort()), ['bowl', 'guestL', 'guestR', 'host', 'query', 'table', 'talk', 'thoughtL', 'thoughtR']);
   await ctx.close();
 });
 
@@ -246,6 +248,9 @@ test('Muggs: the counter climbs to 40+, "almost 11" is purple and no candles are
   await page.waitForTimeout(300);
   const t = await hudText(page);
   assert.ok(t.includes('almost 11') && t.includes('Seneca Hotel') && t.includes('East Broad St.'));
+  // the street's name is no smaller than 12 px on a laptop, so it can be read
+  const signPx = await page.evaluate(() => parseFloat(getComputedStyle([...document.querySelectorAll('#labels .lbl')].find((l) => l.textContent.trim() === 'East Broad St.')).fontSize));
+  assert.ok(signPx >= 12, `the street sign's words are ${signPx} px`);
   const purple = async () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /almost 11/.test(l.textContent)).map((l) => getComputedStyle(l).color));
   assert.deepEqual(await purple(), ['rgb(192, 140, 232)'], '"almost 11" is purple, the color "almost eleven" has in the captions');
   // the candles are gone: the only gold strokes left in the lesson are the ad's, never in the story pictures
@@ -253,10 +258,30 @@ test('Muggs: the counter climbs to 40+, "almost 11" is purple and no candles are
   await goTo(page, await idx(page, 'two-pictures'));
   await settle(page);
   await page.waitForTimeout(300);
-  assert.deepEqual(await purple(), ['rgb(192, 140, 232)'], 'the graze picture keeps "almost 11" in purple');
+  assert.deepEqual(await purple(), ['rgb(192, 140, 232)', 'rgb(192, 140, 232)'], 'both pictures (the miss and the graze) carry "almost 11" in purple');
   // the caption colors "almost eleven" like the label
   const tint = await page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => [e.textContent, getComputedStyle(e).color]));
   assert.deepEqual(tint, [['almost', 'rgb(192, 140, 232)'], ['eleven', 'rgb(192, 140, 232)']]);
+  await ctx.close();
+});
+
+test('the story list draws "almost eleven" in purple, so the pulse in false-bin lands on the purple words', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'false-bin'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  const spans = await page.evaluate(() => {
+    const l = [...document.querySelectorAll('#labels .lbl')].find((e) => e.textContent.trim() === 'Muggs lived to be almost eleven.');
+    return l ? [...l.querySelectorAll('span')].filter((s) => s.textContent.trim()).map((s) => [s.textContent, getComputedStyle(s).color]) : null;
+  });
+  assert.ok(spans, 'the story list has the line "Muggs lived to be almost eleven."');
+  const purple = spans.filter((x) => x[1] === 'rgb(192, 140, 232)').map((x) => x[0]);
+  assert.deepEqual(purple, ['almost', 'eleven'], 'exactly "almost eleven" is purple');
+  await goTo(page, await idx(page, 'miss'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  const ages = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /almost 11/.test(l.textContent)).length);
+  assert.equal(ages, 1, 'picture one of the two-picture test carries "almost 11", which its caption names');
   await ctx.close();
 });
 
@@ -332,9 +357,26 @@ test('the trolls caption gives the fact behind "Bilbo told his part more than on
   await ctx.close();
   const src = readFileSync(join(here, 'src', 'lesson.js'), 'utf8');
   const tags = Object.fromEntries([...src.matchAll(/id: '([ct]\d)', text: '[^']*'[^}]*?tagN: '([^']*)'/g)].map((m) => [m[1], m[2]]));
-  assert.equal(tags.t2, 'deaf', 'the dwarves could hear: the false card is "deaf", never "heard"');
-  assert.equal(Object.keys(tags).length, 4, 'all four cards have a phone tag');
-  for (const [id, t] of Object.entries(tags)) assert.ok(t.length <= 4, `${id} phone tag "${t}" is at most 4 characters (the check mark must not touch it)`);
+  assert.deepEqual(tags, { t1: 'argued', t2: 'can’t hear', t3: 'stone', t4: 'told twice' }, 'short tags that echo their cards');
+  assert.doesNotMatch(tags.t2, /^heard/, 'the dwarves could hear: the false card\'s tag never says "heard"');
+  for (const [id, t] of Object.entries(tags)) assert.ok(t.length <= 12, `${id} phone tag "${t}" is short (it may wrap to two lines)`);
+});
+
+test('on a phone the your-turn tags sit inside their bins, and no check or cross covers a tag', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  await guess(page, 'your-turn', { t1: 'true', t2: 'false', t3: 'true', t4: 'true' });
+  await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => {
+    const box = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, r: b.right, b: b.bottom, t: e.textContent.trim() }; };
+    const tags = [...document.querySelectorAll('#labels .lbl')].filter((l) => ['argued', 'can’t hear', 'stone', 'told twice'].includes(l.textContent.trim().replace(/\s+/g, ' '))).map(box);
+    const bins = [...document.querySelectorAll('[data-bin]')].map(box);
+    const marks = [...document.querySelectorAll('#stage path')].filter((p) => /83c167|131, 193, 103|fc6255|252, 98, 85/i.test(p.getAttribute('stroke') || '')).map(box);
+    return { tags, bins, marks };
+  });
+  assert.ok(r.tags.length >= 4, `the four tags show: ${JSON.stringify(r.tags)}`);
+  for (const t of r.tags) assert.ok(r.bins.some((b) => t.x >= b.x - 1 && t.r <= b.r + 1 && t.y >= b.y - 1 && t.b <= b.b + 1), `tag "${t.t}" sits inside a bin`);
+  for (const m of r.marks) for (const t of r.tags) assert.ok(m.r <= t.x + 1 || m.x >= t.r - 1 || m.b <= t.y + 1 || m.y >= t.b - 1, `a mark covers tag "${t.t}"`);
+  await ctx.close();
 });
 
 test('on a phone each story beat ends with every picture its caption names fully in view', async () => {
@@ -394,7 +436,7 @@ test('the takeaway: just before the teaser, it lists on screen what to keep, in 
     await settle(page);
     await page.waitForTimeout(600);
     const t = await hudText(page);
-    for (const s of ['Take the passage literally: only what it says.', 'True: the words guarantee it.', 'False: the words rule it out.', 'Not certain: the words don’t decide it either way (the two-picture test).', 'A statement turned around is a new claim: test it too.', 'The usual mistake: treating not certain as true.']) assert.ok(t.includes(s), `${vp.width}: the takeaway shows "${s}"`);
+    for (const s of ['Take the passage literally: only what it says.', 'True: the words guarantee it.', 'False: the words rule it out.', 'Not certain: the words don’t decide it either way (the two-picture test).', 'Swap the ends of an if-then and you get a new claim: test it too.', 'The usual mistake: treating not certain as true.']) assert.ok(t.includes(s), `${vp.width}: the takeaway shows "${s}"`);
     // every row is inside the screen and the rows do not overlap
     const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim()).map((l) => { const b = l.getBoundingClientRect(); return { x: b.x, r: b.right, y: b.y, b: b.bottom }; }).sort((a, b) => a.y - b.y));
     for (const b of boxes) assert.ok(b.x >= 0 && b.r <= vp.width && b.y >= 0 && b.b <= vp.height, `${vp.width}: a takeaway row is off screen ${JSON.stringify(b)}`);

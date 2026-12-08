@@ -22,7 +22,7 @@ const sorterTaps = (keys) => async (h) => {
 
 export default {
   // the drawing's world box that the captions must not cover (null where it depends on the screen)
-  figure: (id) => ({ dinner: [[0.1, 0.9], [13.7, 7.0]], conclusion: [[0.1, 0.9], [13.7, 8.4]], surprise: [[0.1, 0.9], [13.7, 8.4]], peg: [[0.1, 0.9], [13.7, 8.4]] }[id] || null),
+  figure: (id) => ({ dinner: [[3.3, 0.9], [13.7, 7.0]], conclusion: [[3.3, 0.9], [13.7, 8.4]], surprise: [[3.3, 0.9], [13.7, 8.4]], peg: [[3.3, 0.9], [13.7, 8.4]] }[id] || null),
   act: {
     'which-sure': {
       right: (h) => h.clickSel('[data-opt="forty"]'),

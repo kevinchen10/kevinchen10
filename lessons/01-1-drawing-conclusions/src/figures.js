@@ -59,9 +59,10 @@
     // a bust behind a table: head, shoulders, body down to the table top
     bust: 'O 50 18 9 M45 22 C48 25 52 25 55 22 M28 46 C34 31 66 31 72 46 M32 45 L32 100 M68 45 L68 100 O 46 16 0.8 O 54 16 0.8',
     hair: 'M40 14 C40 3 60 3 60 14',
-    // a big rough troll, outline only
-    troll: 'O 50 17 13 M44 12 L48 15 M56 12 L52 15 M43 22 C47 27 53 27 57 22 M30 38 C20 60 22 90 38 100 L62 100 C78 90 80 60 70 38 C58 30 42 30 30 38 M30 42 L12 66 M70 42 L88 66 M38 100 L36 100 M62 100 L64 100',
-    quarrel: 'M44 6 L52 12 L44 18 L52 24',
+    // a big rough troll, outline only: scowling brows and a frown
+    troll: 'O 50 17 13 M43 11 L48 15 M57 11 L52 15 M43 25 C47 20 53 20 57 25 M30 38 C20 60 22 90 38 100 L62 100 C78 90 80 60 70 38 C58 30 42 30 30 38 M30 42 L12 66 M70 42 L88 66 M38 100 L36 100 M62 100 L64 100',
+    // an angry zigzag between two quarreling heads
+    quarrel: 'M40 8 L60 28 L40 50 L60 72 L40 92',
     // a wizard with a pointed hat, beard and staff, arm stretched out to the right
     wizard: 'O 50 25 7 M38 22 L50 0 L62 22 Z M45 31 L50 46 L55 31 M44 32 L38 96 M56 32 L62 96 M38 96 L62 96 M56 40 L96 52 M72 18 L74 96',
     // a Airedale-like dog, facing right: boxy body, stiff tail, wiry beard
@@ -97,11 +98,10 @@
   const line = (p, q, o = {}) => new PathMob([p, q], { stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 });
   const dots = (p, q, n, o = {}) => { const out = []; for (let k = 0; k < n; k++) out.push(ring([p[0] + (q[0] - p[0]) * k / (n - 1), p[1] + (q[1] - p[1]) * k / (n - 1)], (o.r0 || 0.08) + (o.r1 - (o.r0 || 0.08)) * k / (n - 1), o)); return out; };
 
-  // ---------------------------------------------------------------- the dinner scene, box [0,0] to [13.8, 8.6]
-  const DINNER = [0, 0.5, 13.8, 8.5], DINNER0 = [0, 0.5, 13.8, 7.2];
+  // ---------------------------------------------------------------- the dinner scene, box [3.2, 0.5] to [13.8, 8.5]
+  const DINNER = [3.2, 0.5, 13.8, 8.5], DINNER0 = [3.2, 0.5, 13.8, 7.2];
   function dinner() {
     const g = {};
-    g.door = art(ART.door, { at: [1.9, 3.75], h: 6.2, w: 6.2, stroke: K.muted, width: 1.8 });
     g.table = art(ART.table, { at: [7.6, 2.4], w: 7.6, h: 3.0 }); // top at y = 2.7
     g.bowl = art(ART.bowl, { at: [7.6, 3.25], w: 1.9, h: 1.7 });
     g.guestL = art(ART.bust, { at: [5.7, 4.5], h: 3.6 });
@@ -148,15 +148,21 @@
     return g;
   }
   // panel 2: the Major, a shot, the hotel awning, the street sign
-  function muggsShot([ox, oy], sz) {
+  function muggsShot([ox, oy], sz, narrow) {
     const g = {};
     g.awning = art(ART.awning, { at: [ox + 2.0, oy + 4.55], w: 3.6, h: 0.95, stroke: K.muted, width: 1.6 });
     g.hotel = [Text('Seneca Hotel', { at: [ox + 2.0, oy + 4.0], size: sz, color: K.muted, z: 30 })];
     g.major = art(ART.major, { at: [ox + 1.6, oy + 2.1], h: 3.5 });
     g.puff = art(ART.puff, { at: [ox + 3.55, oy + 2.55], h: 1.2, stroke: K.muted, width: 1.5 });
-    g.dog = art(ART.dog, { at: [ox + 4.35, oy + 0.95], h: 1.7 });
-    g.post = art(ART.signPost, { at: [ox + 5.35, oy + 1.69], w: 0.2, h: 3.17, stroke: K.muted, width: 1.6 });
-    g.sign = [...art(ART.sign, { at: [ox + 5.35, oy + 3.25], w: 1.9, h: 0.95, stroke: K.muted, width: 1.6 }), Text('East Broad St.', { at: [ox + 5.35, oy + 3.25], size: sz * 0.64, color: K.muted, z: 30 })];
+    g.dog = art(ART.dog, { at: [ox + 4.2, oy + 0.95], h: 1.7 });
+    g.post = art(ART.signPost, { at: [ox + 5.25, oy + 1.69], w: 0.2, h: 3.17, stroke: K.muted, width: 1.6 });
+    // the street's name is big enough to read on a phone, where it takes two lines
+    // (the board's outline sits from 14 to 74 in its box, so its middle is 6% of h above at; its bottom meets the post at y = 3.02)
+    const bh = narrow ? 1.6 : 1.1, sy = oy + 3.02 + 0.24 * bh, mid = sy + 0.06 * bh;
+    const words = narrow
+      ? [Text('East Broad', { at: [ox + 5.25, mid + 0.2], size: sz * 0.85, color: K.muted, z: 30 }), Text('St.', { at: [ox + 5.25, mid - 0.2], size: sz * 0.85, color: K.muted, z: 30 })]
+      : [Text('East Broad St.', { at: [ox + 5.25, mid], size: sz * 0.8, color: K.muted, z: 30 })];
+    g.sign = [...art(ART.sign, { at: [ox + 5.25, sy], w: 2.2, h: bh, stroke: K.muted, width: 1.6 }), ...words];
     return g;
   }
   // panel 3: old Muggs bites the visitor; "almost 11" in the corner
@@ -185,7 +191,7 @@
     g.trolls = [
       ...art(ART.troll, { at: [ox + 1.2, oy + 2.0], h: 2.7 }), ...art(ART.troll, { at: [ox + 3.2, oy + 1.8], h: 2.5 }), ...art(ART.troll, { at: [ox + 5.2, oy + 2.0], h: 2.7 }),
     ];
-    g.quarrel = [...art(ART.quarrel, { at: [ox + 2.15, oy + 3.2], h: 0.9 }), ...art(ART.quarrel, { at: [ox + 4.2, oy + 3.2], h: 0.9, flip: true })];
+    g.quarrel = [...art(ART.quarrel, { at: [ox + 2.2, oy + 3.05], w: 0.4, h: 0.62, width: 2.2 }), ...art(ART.quarrel, { at: [ox + 4.2, oy + 3.05], w: 0.4, h: 0.62, width: 2.2, flip: true })];
     // sunrise: a horizon and rays spreading from the right-hand corner
     const c = [ox + 5.55, oy + 4.35];
     g.sun = [ring(c, 0.38, { stroke: K.text, width: 2 })];
