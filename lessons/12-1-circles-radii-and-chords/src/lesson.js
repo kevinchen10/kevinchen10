@@ -142,7 +142,7 @@
     radius: { name: 'Radius', text: 'A radius is a segment from the center to a point of the circle. Its length is also called the radius.' },
     concentric: { name: 'Concentric', text: 'Circles in one plane are concentric when they share the same center.' },
     radii: { name: 'Equal Radii Corollary', text: 'Every radius of a circle has the same length.' },
-    chord: { name: 'Chord, diameter', text: 'A chord is a segment whose two ends lie on the circle. A diameter is a chord through the center, and $d = 2r$.' },
+    chord: { name: 'Chord, diameter', text: 'A chord is a segment whose two ends lie on the circle. A diameter is a chord through the center.' },
     perp: { name: 'Perpendicular Chord Theorem', text: 'A line through the center that is perpendicular to a chord cuts that chord into two equal halves.' },
     mid: { name: 'Chord Midpoint Theorem', text: 'A line through the center and the midpoint of a chord that isn’t a diameter is perpendicular to the chord.' },
     bis: { name: 'Chord Bisector Theorem', text: 'The perpendicular bisector of any chord passes through the circle’s center.' },
@@ -175,7 +175,7 @@
   });
 
   beat('ants-hours', {
-    learn: 'A drawing kept by the American Museum of Natural History shows a real ant mill: the ants circled for over thirty hours, until all died.',
+    learn: 'A drawing kept by the American Museum of Natural History shows real army ants that circled for over thirty hours, until all died.',
     teach: 'Keep watching the rings.',
     ask: 'How long did the ants in the museum’s drawing keep circling?',
     answer: 'For more than thirty hours, until every one of them had died.',
@@ -189,7 +189,7 @@
   const RING_ITEMS = [{ id: 'center', text: 'The same center' }, { id: 'length', text: 'The same length around' }, { id: 'none', text: 'Nothing in particular' }];
   const ringOptions = (ctx) => options(ctx, RING_ITEMS, { layout: ctx.narrow ? 'column' : 'row' });
   beat('ring-guess', {
-    learn: 'The ants walk in rings, one inside another. What might all the rings share? Guess now; we’ll check soon.',
+    learn: 'The ants walk in rings, one inside another. What might all the rings share? Tap a box below; we’ll check soon.',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'The ants walk in rings, one inside another. What might all the rings share?',
     answer: 'Held for a few steps: they share one center (they are concentric).',
@@ -227,8 +227,8 @@
 
   const SPOT_GAP = 40;
   beat('drag-p', {
-    learn: 'Drag P anywhere on the circle and watch the readout. It shows OP, the distance from P to the center.',
-    teach: 'Drag the white dot at P to three spots.',
+    learn: 'Drag P to three spots far apart on the circle. The readout shows OP, the distance from P to the center.',
+    teach: 'Drag the white dot P to three far spots.',
     ask: 'As P moves around the circle, what happens to OP?',
     answer: 'OP stays 3.00 wherever P is: every point of the circle is the same distance from the center, and no other point is.',
   }, async (ctx) => {
@@ -370,7 +370,7 @@
   // ================================================================== chords and the diameter
   const BOT_DIR = (p) => () => degOf(at0(p));
   beat('chord', {
-    learn: 'A segment that joins two points of a circle is a *chord*. Chords can be short or long, depending on where their ends sit.',
+    learn: 'A segment with both ends on the circle is a *chord*. Chords can be short or long, depending on where their ends sit.',
     teach: 'Look at the chord AB.',
     ask: 'What is a chord?',
     answer: 'A segment whose two ends both lie on the circle, like AB.',
@@ -438,7 +438,7 @@
   });
 
   beat('d-2r', {
-    learn: 'A diameter is two radii end to end, so $d = r + r$. In short, $d = 2 r$: here $6 = 2 \\cdot 3$.',
+    learn: 'A diameter is two radii end to end, so ${d = r + r}$. In short, ${d = 2 r}$: here ${6 = 2 \\cdot 3}$.',
     teach: 'Watch r + r become 2r.',
     ask: 'Why is a diameter twice the radius?',
     answer: 'It runs from the circle through the center to the circle again: one radius on each side of O, so d = r + r = 2r. Here 6 = 2 · 3.',
@@ -490,6 +490,7 @@
     ask: 'What is drawn now?',
     answer: 'A chord AB and a line through the center O that crosses it at C, at a right angle.',
   }, async (ctx) => {
+    ctx.tint([['OC', K.lav]]);
     ctx.say();
     const Q = S.eqs; S.eqs = null;
     await ctx.play(group([Q && Q.clear(), fadeAnim([S.bars, S.barLab, S.dLab, S.AB, S.A.mobs, S.B.mobs], 0.6), cam(ctx, BOX, {}, 0.7)]));
@@ -508,7 +509,7 @@
     never: 'It always does. Let’s see why it has to happen.',
   };
   beat('perp-guess', {
-    learn: 'This line through O is perpendicular to chord AB. Does it cut AB into two equal halves?',
+    learn: 'This line through O is perpendicular to chord AB. Does it cut AB into two equal halves? Tap a box below.',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'A line through the center is perpendicular to chord AB. Does it cut AB into two equal halves?',
     answer: 'Yes, always: the next steps prove it.',
@@ -541,14 +542,15 @@
   });
 
   beat('perp-idea', {
-    learn: 'What could tie O to A and to B with equal lengths? Radii! Draw OA and OB. Now there are two right triangles, △OCA and △OCB.',
-    teach: 'Watch the two radii draw on.',
+    learn: 'What could join O to A and to B with two equal lengths? Think for a moment.',
+    teach: 'Ask: what could join O to A and to B?',
     ask: 'What can we draw to join O to A and to B, and why is it useful?',
     answer: 'The radii OA and OB. They are equal (all radii are), and they make two right triangles, △OCA and △OCB, with the right angles at C.',
   }, async (ctx) => {
     ctx.tint([...NO_HALVES, ...TINT_OAOB]);
     ctx.say();
-    await ctx.wait(1.2);
+    await ctx.wait(2);
+    say(ctx, 'Radii! Draw OA and OB. Now there are two right triangles, △OCA and △OCB.', 'Watch the two radii draw on.');
     S.OA = segMob(O, () => S.aAt(), K.gold, 2.5, 9);
     S.OB = segMob(O, () => S.bAt(), K.gold, 2.5, 9);
     await ctx.play(LaggedStart([Create(S.OA, { runTime: 0.7 }), Create(S.OB, { runTime: 0.7 })], { lagRatio: 0.5 }));
@@ -570,7 +572,7 @@
     await ctx.play(Write(S.hl, { runTime: 0.5 }));
     S.tAC = ticks(ctx, () => S.aAt(), () => S.cAt());
     S.tCB = ticks(ctx, () => S.cAt(), () => S.bAt());
-    await ctx.play(AnimGroup([S.tAC.show(), S.tCB.show(), S.eqs.replace('q', '\\mathrm{AC} = \\mathrm{CB}', { runTime: 1 })]));
+    await ctx.play(AnimGroup([S.tAC.show(), S.tCB.show(), S.eqs.replace('q', `${pk(rm('AC'))} = ${pk(rm('CB'))}`, { runTime: 1 })]));
   });
 
   beat('perp-card', {
@@ -625,7 +627,7 @@
   });
 
   beat('turn-around', {
-    learn: 'Turn it around: a line through O passes through the midpoint C of chord AB. Must it be perpendicular to AB?',
+    learn: 'Now the converse: a line through O passes through the midpoint C of chord AB. Must it be perpendicular to AB?',
     teach: 'Look at the line through O and C.',
     ask: 'If a line through the center passes through the midpoint of a chord, must it be perpendicular to the chord?',
     answer: 'The next beats answer it: yes, unless the chord is a diameter.',
@@ -648,10 +650,10 @@
   const EQUI_SAY = {
     bis: 'Yes: two points each equidistant from A and B fix AB’s perpendicular bisector (the Equidistant Points Theorem). So OC ⊥ AB.',
     par: 'OC crosses AB, so it can’t be parallel. Two points each equidistant from A and B fix AB’s perpendicular bisector.',
-    rad: 'OC stops short of the circle. Two points each equidistant from A and B fix AB’s perpendicular bisector, so OC ⊥ AB.',
+    rad: 'A radius ends on the circle; line OC runs on past it. Two points equidistant from A and B fix AB’s perpendicular bisector.',
   };
   beat('equi-guess', {
-    learn: 'O is the same distance from A and B (radii), and so is C (the midpoint). What does that make line OC?',
+    learn: 'O is the same distance from A and B (radii), and so is C (the midpoint). What does that make line OC? Tap a box.',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'O is equidistant from A and B (radii), and so is the midpoint C. What does that make line OC?',
     answer: 'AB’s perpendicular bisector: two points each equidistant from the ends of a segment fix its perpendicular bisector (the Equidistant Points Theorem). So OC ⊥ AB.',
@@ -689,7 +691,7 @@
     S.OA = S.OB = null;
     S.O.setDir(300);
     await ctx.play(AnimGroup([tweenS('degA', F2.A, 2), tweenS('degB', F2.B, 2), fadeAnim(S.C.mobs, 1.8)].filter(Boolean)));
-    await ctx.play(S.O.flash());
+    await ctx.play(AnimGroup([Transform(S.AB, { stroke: K.violet }, { runTime: 0.6 }), S.O.flash()]));
     S.ang = AN.arc(ctx.scene, O, () => S.bAt(), () => polar(O, 1, S.h), { color: K.text, rpx: ctx.narrow ? 30 : 36, width: 2, label: 'measure', size: ctx.narrow ? 15 : 17, right: false, z: 13 });
     await ctx.play(S.ang.show());
     await ctx.play(tweenS('h', F2.TURN, 1.6));
@@ -697,7 +699,7 @@
   });
 
   beat('mid-card', {
-    learn: 'So the fact holds for every chord except a diameter. That’s the Chord Midpoint Theorem, with its exception written in.',
+    learn: 'Every line through O halves a diameter, at any angle. So the fact holds for every chord except a diameter: the Chord Midpoint Theorem.',
     teach: 'Read the card: Chord Midpoint Theorem.',
     ask: 'What does the Chord Midpoint Theorem say, and which chords does it leave out?',
     answer: 'A line through the center and the midpoint of a chord that isn’t a diameter is perpendicular to the chord. Diameters are left out.',
@@ -705,7 +707,7 @@
     ctx.say();
     await ctx.play(group([fadeAnim(S.ang, 0.4), tweenS('h', 90, 1)]));
     S.ang = null;
-    await ctx.play(AnimGroup([tweenS('degA', L.A, 1.4), tweenS('degB', L.B, 1.4)]));
+    await ctx.play(AnimGroup([tweenS('degA', L.A, 1.4), tweenS('degB', L.B, 1.4), Transform(S.AB, { stroke: K.pink }, { runTime: 1.4 })]));
     S.O.setDir(O_DIR);
     await ctx.play(AnimGroup([S.C.show(), S.rmC.show()]));
     S.card = await showCard(ctx, CARDS.mid, BOX);
@@ -716,13 +718,14 @@
   const bisMid = () => mid(S.aAt(), S.bAt());
   const bisH = () => FIG.bisHeading(degOf(S.aAt()), degOf(S.bAt()) < degOf(S.aAt()) ? degOf(S.bAt()) + 360 : degOf(S.bAt()));
   beat('bisector', {
-    learn: 'Now construct a chord’s perpendicular bisector with compass arcs, as you did in the constructions before. Look where it goes.',
+    learn: 'Where does a chord’s perpendicular bisector go? Compass arcs from A and B draw it, as in the constructions lesson. Watch.',
     teach: 'Watch the arcs and the dashed line.',
     ask: 'How is the perpendicular bisector of chord AB constructed, and where does it go?',
     answer: 'Arcs of one radius from A and from B cross at two points, each equidistant from A and B; the line through them is the perpendicular bisector. It runs right through the center O.',
   }, async (ctx) => {
+    ctx.tint([['diameter', null]]); // no diameter is drawn from here on
     ctx.say();
-    await ctx.play(group([hideCard(), fadeAnim([S.line, S.AB, S.A.mobs, S.B.mobs, S.C.mobs, S.tAC.mobs, S.tCB.mobs], 0.6), S.rmC && S.rmC.scene ? S.rmC.hide() : null]));
+    await ctx.play(group([hideCard(), fadeAnim([S.line, S.AB, S.A.mobs, S.B.mobs, S.C.mobs, S.tAC.mobs, S.tCB.mobs], 0.6), S.rmC && S.rmC.scene ? S.rmC.hide() : null, cam(ctx, BOX, {}, 0.7)]));
     S.line = S.tAC = S.tCB = S.rmC = null;
     S.aAt = () => P3(BI.A);
     S.bAt = () => P3(BI.B);
@@ -730,7 +733,7 @@
     S.A = ptMob(ctx, () => S.aAt(), 'A');
     S.B = ptMob(ctx, () => S.bAt(), 'B');
     S.AB = segMob(() => S.aAt(), () => S.bAt(), K.pink, 3, 10);
-    S.O.setDir(145);
+    S.O.setDir(10); // O's name sits right of O, clear of the arcs that cross just below-left of it
     await ctx.play(AnimGroup([S.A.show(), S.B.show()]));
     await ctx.play(Create(S.AB, { runTime: 0.7 }));
     // the two crossings of the arcs, on the bisector, 1.503 from C each way
@@ -758,6 +761,7 @@
     if (!st.degs) st.degs = [];
     const comp = S.comp; S.comp = null;
     await ctx.play(comp.clear());
+    S.O.setDir(145);
     const h = (S.hB = handle(ctx, BI.B, 'B', onCircle(200, 350)));
     kill(S.B.mobs);
     S.bAt = h.p;
@@ -782,10 +786,10 @@
   });
 
   beat('suppose', {
-    learn: 'Why? Suppose the bisector missed O, like this gray line. Then line OC would also be ⊥ AB, by the Chord Midpoint Theorem.',
-    teach: 'Look at the two lines at C.',
-    ask: 'Suppose the perpendicular bisector missed the center. What else would be perpendicular to AB at C?',
-    answer: 'The line OC: it joins the center to the midpoint of a chord that isn’t a diameter, so by the Chord Midpoint Theorem it is perpendicular to AB as well.',
+    learn: 'Why must it pass through O? Try the opposite: suppose the bisector missed O, like this gray line. What would follow?',
+    teach: 'Look at the gray line that misses O.',
+    ask: 'How can we show that the perpendicular bisector must pass through the center?',
+    answer: 'Suppose it doesn’t and follow where that leads, an indirect proof. The gray line plays the bisector that misses O.',
   }, async (ctx) => {
     ctx.say();
     const R = S.read; S.read = null;
@@ -795,8 +799,9 @@
     S.bAt = () => P3(BI.B);
     S.B = ptMob(ctx, () => S.bAt(), 'B');
     ctx.scene.add(...S.B.mobs);
-    // the dashed line turns about C until it misses O: the impossible "suppose" picture, in gray
-    S.gh = bisH();
+    // the dashed line turns about C until it misses O: the impossible "suppose" picture, in gray. Heading bisH() - 180
+    // is the same line as bisH(), and from there the turn to BI.GHOST is short and never crosses the chord.
+    S.gh = bisH() - 180;
     S.bisH = () => S.gh;
     S.O.setDir(10); // the gray line will pass to the left of O
     await ctx.play(AnimGroup([S.rmC.hide(), Transform(S.bis, { stroke: K.muted }, { runTime: 0.6 })]));
@@ -806,22 +811,42 @@
     const top = polar(S.cAt(), 5.25, BI.GHOST);
     S.supLab = Text('suppose', { at: [top[0] + 0.25, top[1]], align: 'left', size: ctx.narrow ? 14 : 15, color: K.muted, z: 18 });
     await ctx.play(AnimGroup([S.rmGhost.show(), Write(S.supLab, { runTime: 0.6 })]));
+  });
+
+  beat('suppose-oc', {
+    learn: 'The gray line passes through C but misses O, so C isn’t O: AB isn’t a diameter. By the Chord Midpoint Theorem, OC ⊥ AB too.',
+    teach: 'Watch segment OC draw on.',
+    ask: 'Suppose the perpendicular bisector missed the center. What else would be perpendicular to AB at C?',
+    answer: 'The line OC. The bisector passes through C but not O, so C isn’t O and AB isn’t a diameter; by the Chord Midpoint Theorem, OC is perpendicular to AB as well.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(LaggedStart([S.C.flash(), S.O.flash()], { lagRatio: 0.5 }));
     S.OC = segMob(O, () => S.cAt(), K.lav, 2.5, 9);
     S.rmOC = rightMark(ctx, () => S.cAt(), () => S.bAt(), O, K.text);
     await ctx.play(Create(S.OC, { runTime: 0.8 }));
     await ctx.play(S.rmOC.show());
   });
 
+  beat('two-perps', {
+    learn: 'Two perpendiculars to AB at C? Through a point on a line there is exactly one (Perpendicular Through a Point on a Line).',
+    teach: 'Look at the two right-angle marks at C.',
+    ask: 'What is wrong with having two perpendiculars to AB at C?',
+    answer: 'Through a point on a line there is exactly one perpendicular to the line (Perpendicular Through a Point on a Line), so the gray line and OC can’t both be perpendicular to AB at C.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.rmGhost.flash(), S.rmOC.flash()]));
+    await ctx.wait(0.3);
+    await ctx.play(AnimGroup([S.rmGhost.flash(), S.rmOC.flash()]));
+  });
+
   beat('bisector-card', {
-    learn: 'Two perpendiculars to AB at C? A point on a line has only one. So the bisector passes through O: the Chord Bisector Theorem.',
+    learn: 'So the supposition is false: the perpendicular bisector passes through O. That’s the Chord Bisector Theorem.',
     teach: 'Read the card: Chord Bisector Theorem.',
     ask: 'Why can’t the perpendicular bisector miss the center?',
     answer: 'Then the bisector and OC would be two different lines perpendicular to AB at C, but through a point on a line there is exactly one perpendicular. So the supposition is false: the bisector passes through O.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.rmGhost.flash(), S.rmOC.flash()]));
-    await ctx.wait(0.4);
-    await ctx.play(group([fadeAnim([S.supLab, S.rmGhost], 0.5), tweenS('gh', bisH(), 1.2)]));
+    await ctx.play(group([fadeAnim([S.supLab, S.rmGhost], 0.5), tweenS('gh', bisH() - 180, 1.2)]));
     S.supLab = S.rmGhost = null;
     S.O.setDir(145);
     await ctx.play(AnimGroup([Transform(S.bis, { stroke: K.text }, { runTime: 0.5 }), S.O.flash()]));
@@ -830,17 +855,17 @@
 
   // ================================================================== your turn: circle H
   const YT = WD.YT;
-  const TINT_YT = [['diameter', null], ['chord', null], ['HU', K.gold], ['BU', K.pink], ['MU', K.pink]];
+  const TINT_YT = [['diameter', null], ['chord', null], ['HU', K.gold], ['BU', K.pink], ['MU', K.pink], ['RA', K.violet]];
   const YT_SAY = {
     b8: 'Yes, 8. Half of BU is 4, and BU is twice that. Next, where the 4 comes from.',
     b4: '4 is only MU, half of the chord. BU is twice as long. Here’s where the 4 comes from.',
     b10: '10 is the diameter RA, twice HU. BU is shorter than a diameter. Here’s how to find it.',
   };
   beat('your-turn', {
-    learn: 'Your turn. In circle H, diameter RA cuts chord BU into two equal halves at M. HU = 5 and HM = 3. How long is BU?',
+    learn: 'Your turn. In circle H, diameter RA cuts chord BU in half at M. HU = 5 and HM = 3. How long is BU? Tap 4, 8 or 10.',
     teach: 'Tap 4, 8 or 10 below.',
     ask: 'In circle H, diameter RA cuts chord BU into two equal halves at M; HU = 5 and HM = 3. How long is BU?',
-    answer: 'BU = 8. RA ⊥ BU (Chord Midpoint Theorem), so in right △HMU, MU² = 5² − 3² = 16 and MU = 4; M is the midpoint, so BU = 2 · 4 = 8.',
+    answer: 'BU = 8. BU isn’t a diameter, so RA ⊥ BU (Chord Midpoint Theorem), and in right △HMU, MU² = 5² − 3² = 16 and MU = 4; M is the midpoint, so BU = 2 · 4 = 8.',
   }, async (ctx) => {
     ctx.tint(TINT_YT);
     ctx.say();
@@ -873,7 +898,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'RA halves chord BU, so RA ⊥ BU (Chord Midpoint Theorem). The Pythagorean Theorem in △HMU then gives MU = 4.',
+    learn: 'RA halves BU, not a diameter, so RA ⊥ BU (Chord Midpoint Theorem); the Pythagorean Theorem in △HMU gives MU = 4.',
     teach: 'Watch the numbers fly into the equation.',
     ask: 'Why is △HMU a right triangle, and how long is MU?',
     answer: 'RA passes through the center and the midpoint M of BU, which is not a diameter, so RA ⊥ BU (Chord Midpoint Theorem). Then HM² + MU² = HU²: 3² + MU² = 5², MU² = 25 − 9 = 16, MU = 4.',
@@ -886,15 +911,15 @@
     S.fill = new PathMob([YT.H, YT.M, YT.U], { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: K.text, fillOpacity: 0.14 } });
     await ctx.play(S.rmM.show());
     await ctx.play(FadeIn(S.fill, { runTime: 0.6 }));
-    await ctx.play(Q.add('HM^2 + MU^2 = HU^2', { id: 'py' }).anim);
+    await ctx.play(Q.add(`${rm('HM')}^2 + ${rm('MU')}^2 = ${rm('HU')}^2`, { id: 'py' }).anim);
     await ctx.wait(0.3);
-    await ctx.play(Q.replace('py', `3^2 + MU^2 = ${gd('5')}^2`, { extra: [S.lab3, S.lab5], key: [['HM', null], ['HU', null]], runTime: 1.3 }));
-    await ctx.play(Q.note('MU^2 = 25 - 9 = 16', { id: 'sq', near: 'py' }).anim);
-    await ctx.play(Q.add('MU = 4', { id: 'mu' }).anim);
+    await ctx.play(Q.replace('py', `3^2 + ${rm('MU')}^2 = ${gd('5')}^2`, { extra: [S.lab3, S.lab5], key: [[rm('HM'), null], [rm('HU'), null]], runTime: 1.3 }));
+    await ctx.play(Q.note(`${rm('MU')}^2 = 25 - 9 = 16`, { id: 'sq', near: 'py' }).anim);
+    await ctx.play(Q.add(`${rm('MU')} = 4`, { id: 'mu' }).anim);
   });
 
   beat('your-turn-double', {
-    learn: 'M is the midpoint, so BU is twice MU: 2 · 4 = 8. The answer 4 stops halfway across the chord.',
+    learn: 'M is the midpoint, so BU is twice MU: ${2 \\cdot 4 = 8}$. The answer 4 stops halfway across the chord.',
     teach: 'Watch 4 fly in from MU.',
     ask: 'Why is BU twice MU, and why is 4 the tempting wrong answer?',
     answer: 'M is the midpoint of BU, so BM = MU = 4 and BU = 2 · 4 = 8. The answer 4 is MU alone: it stops halfway across the chord.',
@@ -902,9 +927,9 @@
     ctx.say();
     const Q = S.eqs;
     await ctx.play(AnimGroup([segFlash(YT.B, YT.M, K.pink, 1), segFlash(YT.M, YT.U, K.pink, 1), ...S.ytTicks.map((t) => Indicate(t.mob, { scale: 1.6, runTime: 0.9 }))]));
-    await ctx.play(Q.add('BU = 2\\,MU', { id: 'bu' }).anim);
+    await ctx.play(Q.add(`${rm('BU')} = 2\\,${rm('MU')}`, { id: 'bu' }).anim);
     await ctx.wait(0.3);
-    await ctx.play(Q.replace('bu', 'BU = 2 \\cdot 4 = 8', { extra: ['mu'], key: [['MU', null]], runTime: 1.3 }));
+    await ctx.play(Q.replace('bu', `${rm('BU')} = 2 \\cdot 4 = 8`, { extra: ['mu'], key: [[rm('MU'), null]], runTime: 1.3 }));
   });
 
   // ================================================================== takeaway and teaser
@@ -913,13 +938,32 @@
     'A line through the center that is ⊥ to a chord halves it; one that halves a chord (not a diameter) is ⊥ to it.',
     'The perpendicular bisector of every chord passes through the center.',
   ];
+  // the hook comes back: the ants' rings, each a circle fixed by its center and its radius
+  beat('ants-return', {
+    learn: 'Back to the ants: each ring was a circle, fixed by just its center and its radius. All four rings shared one center.',
+    teach: 'Look back at the ants’ rings.',
+    ask: 'What fixes each of the ants’ rings, and what do the four rings share?',
+    answer: 'Each ring is a circle, fixed by its center and its radius. All four share one center: they are concentric.',
+  }, async (ctx) => {
+    ctx.tint([['HU', null], ['BU', null], ['MU', null], ['RA', null]]);
+    ctx.say();
+    await wipe(ctx, 0.6);
+    camNow(ctx, ANT_BOX);
+    const a = (S.ants = FIG.ants(ctx));
+    S.O = ptMob(ctx, O, 'O', { dir: 260 });
+    S.ringRadii = WD.RINGS.map(([r], k) => segMob(O, polar(O, r, RING_RADII[k]), K.gold, 2.5, 6));
+    await ctx.play(a.show());
+    if (!ctx.rebuilding) a.spin();
+    await ctx.play(AnimGroup([S.O.show(), LaggedStart(S.ringRadii.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 })]));
+  });
+
   beat('takeaway', {
-    learn: 'What to keep: radii are equal, a diameter is two radii, and a line through the center meets a chord in a very tidy way.',
+    learn: 'What to keep: all radii are equal, a diameter is two radii, and three facts about a line through the center and a chord.',
     teach: 'Read the three rows.',
     ask: 'What are the three things to keep from this lesson?',
     answer: 'Every radius of a circle has the same length, and d = 2r; a line through the center is perpendicular to a chord exactly when it halves it (diameters aside); every chord’s perpendicular bisector passes through the center.',
   }, async (ctx) => {
-    ctx.tint([['HU', null], ['BU', null], ['MU', null]]);
+    ctx.tint([['radius', null], ['radii', null], ['r', null], ['d', null]]);
     ctx.say();
     await wipe(ctx, 0.7);
     S.keep = CH6.keep(ctx, KEEP);

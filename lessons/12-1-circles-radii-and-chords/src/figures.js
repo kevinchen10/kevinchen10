@@ -2,7 +2,7 @@
 // alone: the walking ants (our own stand-in, short gray dashes on rings, never a copy of the museum drawing) and the
 // pebble's ripples. World units, y up; angles in degrees counterclockwise from +x.
 (function (root) {
-  const { PathMob, Dot, Create, FadeIn, FadeOut, LaggedStart, AnimGroup, Anim, Text } = E;
+  const { PathMob, Dot, Create, FadeOut, LaggedStart, AnimGroup, Anim, Text } = E;
   const RAD = Math.PI / 180;
   const F = {};
   const K = F.K = {
@@ -46,9 +46,8 @@
 
   // ------------------------------------------------------------ the ants: gray dashes walking on four rings
   // Each dash is 0.22 long and lies along its ring. They walk counterclockwise while they are on stage (never while the
-  // scene replays instantly or the learner asked for reduced motion: then they stand still). A few loose dashes sit off
-  // the rings, the way some ants in a real mill wander at its edge.
-  const LOOSE = [[3.75, 52, 20], [3.6, 128, 75], [0.4, 230, 10], [3.75, 300, 140], [2.05, 345, 60], [1.35, 165, 120]];
+  // scene replays instantly or the learner asked for reduced motion: then they stand still). Every dash lies on a ring:
+  // the lesson's text says only that the ants walk in circles that seem to share a center.
   F.ants = (ctx) => {
     const st = { t0: null, raf: null };
     const t = () => (st.t0 == null ? 0 : (performance.now() - st.t0) / 1000);
@@ -62,14 +61,9 @@
       });
       return m;
     }));
-    const loose = LOOSE.map(([r, deg, h]) => {
-      const c = polar([0, 0], r, deg), u = [0.11 * Math.cos(h * RAD), 0.11 * Math.sin(h * RAD)];
-      return new PathMob([[c[0] - u[0], c[1] - u[1]], [c[0] + u[0], c[1] + u[1]]], { stroke: K.muted, width: w, cap: 'round', z: 4 });
-    });
     st.rings = rings;
-    st.mobs = [...rings.flat(), ...loose];
-    st.show = () => LaggedStart([...rings.map((ring) => LaggedStart(ring.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.15 })),
-      LaggedStart(loose.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.3 })], { lagRatio: 0.35 });
+    st.mobs = rings.flat();
+    st.show = () => LaggedStart(rings.map((ring) => LaggedStart(ring.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.15 })), { lagRatio: 0.35 });
     st.hide = () => AnimGroup(st.mobs.filter((m) => m.scene).map((m) => FadeOut(m, { runTime: 0.6 })));
     st.spin = () => {
       if (ctx.reduced || st.raf != null) return;

@@ -16,7 +16,7 @@ async function walk(h, id, degs, check) {
 }
 const ANT_BOX = [[-4, -3.8], [4, 3.8]], BOX = [[-4.2, -3.8], [4.2, 3.8]], YT = [[-4, -3.8], [4, 3.8]];
 const FIGURE = {
-  ants: ANT_BOX, 'ants-hours': ANT_BOX, 'ring-guess': ANT_BOX, concentric: ANT_BOX, 'concentric-card': ANT_BOX, ripples: ANT_BOX,
+  ants: ANT_BOX, 'ants-hours': ANT_BOX, 'ring-guess': ANT_BOX, concentric: ANT_BOX, 'concentric-card': ANT_BOX, ripples: ANT_BOX, 'ants-return': ANT_BOX,
   'your-turn': YT, 'your-turn-why': YT, 'your-turn-double': YT,
 };
 

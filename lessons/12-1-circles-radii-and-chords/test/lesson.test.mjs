@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -162,7 +162,7 @@ test('every wrong pick of every guess has its own reason, and each fits three li
   const cases = [['ring-guess', 'length', /^The inner rings are shorter around, so their lengths differ\. What all four share is one center/, 'concentric'],
     ['ring-guess', 'none', /^They do share something: one center, marked here/, 'concentric'],
     ['perp-guess', 'sometimes', /^It works for every chord\./], ['perp-guess', 'never', /^It always does\./],
-    ['equi-guess', 'par', /^OC crosses AB, so it can’t be parallel\./], ['equi-guess', 'rad', /^OC stops short of the circle\./],
+    ['equi-guess', 'par', /^OC crosses AB, so it can’t be parallel\./], ['equi-guess', 'rad', /^A radius ends on the circle; line OC runs on past it\./],
     ['your-turn', 'b4', /^4 is only MU, half of the chord\. BU is twice as long\./], ['your-turn', 'b10', /^10 is the diameter RA, twice HU\. BU is shorter than a diameter\./]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -251,7 +251,7 @@ test('first-timer order: shown before asked, the need before the idea before the
   before('chord', 'through-center'); before('through-center', 'diameter'); before('diameter', 'd-2r');
   before('line-meets', 'perp-guess'); before('perp-guess', 'perp-need'); before('perp-need', 'perp-idea'); before('perp-idea', 'perp-do'); before('perp-do', 'perp-card');
   before('turn-around', 'equi-guess'); before('equi-guess', 'confess'); before('confess', 'mid-card');
-  before('bisector', 'suppose'); before('suppose', 'bisector-card'); before('bisector-card', 'your-turn');
+  before('bisector', 'suppose'); before('suppose', 'suppose-oc'); before('suppose-oc', 'two-perps'); before('two-perps', 'bisector-card'); before('bisector-card', 'your-turn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre/i);
