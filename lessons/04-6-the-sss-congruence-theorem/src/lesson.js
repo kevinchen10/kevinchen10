@@ -1,4 +1,4 @@
-// "The S.S.S. Congruence Theorem": the opening quote, then 37 beats, written for someone meeting the topic for the first
+// "The S.S.S. Congruence Theorem": the opening quote, then 39 beats, written for someone meeting the topic for the first
 // time: every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (kite) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -121,11 +121,11 @@
       return r;
     });
   }
-  // a framed word in the HUD, centered at (cx, cy): [frame, label]
+  // a framed word in the HUD, centered at (cx, cy): [frame, label]; with o.wrap (px) the words wrap to that width
   function box(ctx, s, cx, cy, o = {}) {
-    const ui = ctx.uiScale, size = o.size || (ctx.narrow ? 15 : 18), m = W.measure(s, { size: size * ui });
-    const pw = 12 * ui, ph = 8 * ui, w = (o.w ?? m.w) + 2 * pw, h = m.h + 2 * ph;
-    return [W.rectMob([cx - w / 2, cy - h / 2, w, h], { stroke: o.frame || K.muted, width: 1.5 * ui, z: 29 }), T(s, [cx, cy], { size, color: o.color || K.text })];
+    const ui = ctx.uiScale, size = o.size || (ctx.narrow ? 15 : 18), m = W.measure(s, { size: size * ui, width: o.wrap });
+    const pw = 12 * ui, ph = 8 * ui, w = (o.w ?? m.w) + 2 * pw, h = (o.h ?? m.h) + 2 * ph;
+    return [W.rectMob([cx - w / 2, cy - h / 2, w, h], { stroke: o.frame || K.muted, width: 1.5 * ui, z: 29 }), T(s, [cx, cy], Object.assign({ size, color: o.color || K.text }, o.wrap ? { width: o.wrap } : {}))];
   }
   // a HUD arrow from a to b (px)
   function hudArrow(ctx, a, b, color = K.text) {
@@ -211,7 +211,7 @@
     neither: 'The triangle can\'t change shape unless a straw stretches, so it holds. Push both on the next screen.',
   };
   beat('hold-guess', {
-    learn: 'Gray pins hold each frame\'s bottom corners. Push each top sideways: which frame keeps its shape? Tap one of the four boxes below, then ›.',
+    learn: 'Pinned at the bottom, which frame keeps its shape if you push its top sideways? Tap one of the four boxes below, then ›.',
     teach: 'Tap one of the four boxes, then ›',
     ask: 'With its bottom corners pinned, which straw frame keeps its shape when its top is pushed sideways?',
     answer: 'The triangle. The square\'s corners can turn, so it folds over; the triangle can\'t change shape unless a straw stretches.',
@@ -302,7 +302,7 @@
   const CLAIM = 'If the three sides of one triangle are equal to the three sides of another triangle, the triangles are congruent.';
   const claimBlock = (ctx) => topBlock(ctx, [{ text: CLAIM, size: ctx.narrow ? 16 : 19 }], { maxW: 680 });
   beat('claim', {
-    learn: 'If three sides fix a triangle\'s shape, two triangles with equal sides must be copies of each other. Here is that claim.',
+    learn: 'If three sides fix a triangle\'s shape, two triangles whose sides match pair by pair must be copies. Here is that claim.',
     teach: 'Read the claim',
     ask: 'What does the claim say, in your own words?',
     answer: 'Two triangles whose three sides match one for one are congruent: the same size and shape.',
@@ -316,7 +316,7 @@
 
   const CROWD_SPEC = (ins) => ({ x0: -10.3, x1: 0.7, y0: -4.3, y1: 2.7, lp: 16, rp: 16, tp: 16, bp: 16, ins });
   beat('confess', {
-    learn: 'I have to confess: I said three straws fit only one way, but I showed you one triangle, not every triangle. That needs a proof.',
+    learn: 'I have to confess: I said three straws seem to fit only one way, but I tested one triangle, not every triangle. That needs a proof.',
     teach: 'Note: one example is not a proof',
     ask: 'Why doesn\'t the straw experiment prove the claim?',
     answer: 'It tests one triangle; the claim is about every pair of triangles. Only a proof covers them all.',
@@ -342,17 +342,20 @@
     const ui = ctx.uiScale, n = ctx.narrow, cx = centerX(ctx);
     const mid = (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2;
     const dx = Math.min(stageW(ctx) / 4 + 6 * ui, 150 * ui), y1 = mid - (n ? 74 : 76) * ui, y2 = mid + (n ? 40 : 46) * ui;
-    // the box font: the two postulate boxes (12 px padding each side, 12 px apart) must fit across the stage
+    // the box font: the two postulate boxes (12 px padding each side, 12 px apart) must fit across the stage;
+    // below 13 px the words wrap onto two lines instead
     let size = n ? 15 : 18;
-    const bw = (z) => Math.max(...['S.A.S. Postulate', 'Earlier theorems'].map((x) => W.measure(x, { size: z * ui }).w));
-    while (size > 12 && 2 * (bw(size) + 24 * ui) + 12 * ui > stageW(ctx)) size--;
-    return { cx, dx, y1, y2, ui, n, size, bw: bw(size) };
+    const avail = (stageW(ctx) - 12 * ui) / 2 - 24 * ui;
+    const bw = (z) => Math.max(...['S.A.S. and other postulates', 'Earlier theorems'].map((x) => W.measure(x, { size: z * ui }).w));
+    while (size > 13 && bw(size) > avail) size--;
+    const wrap = bw(size) > avail ? Math.floor(avail) : null;
+    return { cx, dx, y1, y2, ui, n, size, wrap, bw: wrap || bw(size) };
   }
   beat('not-post', {
-    learn: 'S.A.S. is a postulate: a rule we agreed to accept without proof. The claim can be proved from S.A.S. and earlier theorems, so it\'s a theorem.',
+    learn: 'S.A.S. is a postulate: a rule we accept without proof. The claim can be proved from postulates like it and earlier theorems: a theorem.',
     teach: 'Compare: assumed or proved',
     ask: 'What is the difference between a postulate and a theorem? Which is the claim?',
-    answer: 'A postulate is accepted without proof; a theorem is proved from postulates. The claim can be proved from S.A.S., so it is a theorem.',
+    answer: 'A postulate is accepted without proof; a theorem is proved from postulates and earlier theorems. The claim can be proved from S.A.S., other postulates and earlier theorems, so it is a theorem.',
   }, async (ctx) => {
     await wipe(ctx);
     S.straws = S.claim = S.one = S.crowd = null;
@@ -360,12 +363,16 @@
     const L = postLayout(ctx), ui = L.ui, small = L.n ? 13 : 15;
     const bw = L.bw;
     L.dx = Math.max(L.dx, bw / 2 + 18 * ui); // the two boxes (12 px padding each side) never touch
-    const b1 = box(ctx, 'S.A.S. Postulate', L.cx - L.dx, L.y1, { w: bw, size: L.size }), b2 = box(ctx, 'Earlier theorems', L.cx + L.dx, L.y1, { w: bw, size: L.size });
-    const g1 = T('assumed', [L.cx - L.dx, L.y1 + 30 * ui], { size: small, color: K.muted }), g2 = T('proved before', [L.cx + L.dx, L.y1 + 30 * ui], { size: small, color: K.muted });
+    // both boxes as tall as the first one's words (they may wrap to two lines on a narrow stage)
+    const bh = W.measure('S.A.S. and other postulates', { size: L.size * ui, width: L.wrap }).h;
+    const bo = { w: bw, h: bh, size: L.size, wrap: L.wrap };
+    const b1 = box(ctx, 'S.A.S. and other postulates', L.cx - L.dx, L.y1, bo), b2 = box(ctx, 'Earlier theorems', L.cx + L.dx, L.y1, bo);
+    const extra = (bh - W.measure('S', { size: L.size * ui }).h) / 2; // the boxes' half height past one line
+    const g1 = T('assumed', [L.cx - L.dx, L.y1 + extra + 30 * ui], { size: small, color: K.muted }), g2 = T('proved before', [L.cx + L.dx, L.y1 + extra + 30 * ui], { size: small, color: K.muted });
     const cw = W.measure('S.S.S. Congruence Theorem', { size: L.size * ui }).w;
     const b3 = box(ctx, 'the claim', L.cx, L.y2, { w: cw, size: L.size });
     const g3 = T('proved', L.n ? [L.cx, L.y2 + 30 * ui] : [L.cx + cw / 2 + 52 * ui, L.y2], { size: small, color: K.muted }); // under the box on a phone
-    const top = L.y1 + 44 * ui, bot = L.y2 - 26 * ui;
+    const top = L.y1 + extra + 44 * ui, bot = L.y2 - 26 * ui;
     const arrows = [hudArrow(ctx, [L.cx - L.dx * 0.6, top], [L.cx - 16 * ui, bot]), hudArrow(ctx, [L.cx + L.dx * 0.6, top], [L.cx + 16 * ui, bot])];
     S.post = { b1, b2, b3, g1, g2, g3, arrows };
     await ctx.play(LaggedStart([AnimGroup([Create(b1[0], { runTime: 0.5 }), Write(b1[1], { runTime: 0.6 })]), AnimGroup([Create(b2[0], { runTime: 0.5 }), Write(b2[1], { runTime: 0.6 })])], { lagRatio: 0.5 }));
@@ -432,15 +439,12 @@
     answer: 'Build a copy of △DEF under △ABC on the shared side AC, then show that △ABC matches the copy; both triangles are then congruent to the copy.',
   }, async (ctx) => {
     ctx.say();
-    // a faint copy of △DEF slides over, turns over, and settles under AC; then it fades
-    const g = S.def.copy();
+    // a faint copy of △DEF slides over, turns over, and settles under AC, where it stays until the build starts
+    const g = (S.planCopy = S.def.copy());
     const target = tri(ctx, FIG.APC, { labels: false });
     await ctx.play(g.show({ runTime: 0.5 }));
     await ctx.play(g.moveOnto(target, 'DEF', { runTime: 2.2 }));
     await ctx.play(Indicate(live(g.mobs), { scale: 1.04 }));
-    await ctx.wait(0.4);
-    await ctx.play(g.hide());
-    for (const m of g.mobs) if (m.scene) ctx.scene.remove(m);
   });
 
   beat('build-ray', {
@@ -454,6 +458,10 @@
     const end = FIG.RAY_END, dir = sub(end, A);
     S.ray = [new PathMob([A, end], { stroke: K.text, width: 1.6 * ui, z: 8 }), W.chevron(end, dir, { stroke: K.text, width: 1.6 * ui, z: 8 })];
     S.rayArc = arcMark(ctx, AB.A, AB.C, FIG.P, 1, K.teal);
+    // the sketch of the plan gives way to the real build
+    await ctx.play(S.planCopy.hide());
+    for (const m of S.planCopy.mobs) if (m.scene) ctx.scene.remove(m);
+    S.planCopy = null;
     await ctx.play(S.def.mark('D', { n: 1, color: K.teal, recolor: false }));
     await ctx.play(Succession([Create(S.ray[0], { runTime: 1 }), Create(S.ray[1], { runTime: 0.3 })]));
     await ctx.play(S.rayArc.show());
@@ -601,11 +609,11 @@
     S.a12 = lav;
   });
 
-  beat('angles-34', {
-    learn: 'On the right, PC = EF (the copy matches △DEF) and BC = EF, so BC = PC. △CBP is isosceles: ∡3 = ∡4.',
-    teach: 'Watch ∠3 and ∠4 get marked',
-    ask: 'Why is BC = PC, and what follows?',
-    answer: 'PC = EF because △APC ≅ △DEF, and BC = EF is given, so BC = PC. Then △CBP is isosceles and its angles opposite BC and PC are equal: ∡3 = ∡4.',
+  beat('bc-pc', {
+    learn: 'On the right, PC = EF (the copy matches △DEF) and BC = EF, so BC = PC: △CBP is isosceles too.',
+    teach: 'Watch PC turn pink like BC',
+    ask: 'Why is BC = PC?',
+    answer: 'PC = EF because △APC ≅ △DEF (corresponding parts), and BC = EF is given, so BC = PC: △CBP has two equal sides, so it is isosceles.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), FadeOut(live(S.shL), { runTime: 0.5 }), cam(ctx, PF(ctx), { runTime: 0.8 })]));
@@ -614,6 +622,15 @@
     await ctx.play(AnimGroup([S.apc.mark('PC', { n: 2, color: K.pink }), S.def.glow('EF')]));
     S.shR = shade(ctx, [C_, B, Pp]);
     await ctx.play(AnimGroup([FadeIn(S.shR, { runTime: 0.6 }), S.abc.glow('BC'), S.apc.glow('PC')]));
+  });
+
+  beat('angles-34', {
+    learn: '∠3 and ∠4 face PC and BC, so by the Isosceles Triangle Theorem again, ∡3 = ∡4.',
+    teach: 'Watch ∠3 and ∠4 get marked',
+    ask: 'Why is ∡3 = ∡4?',
+    answer: '∠3 (at B) and ∠4 (at P) are the angles of △CBP opposite the equal sides PC and BC, so the Isosceles Triangle Theorem makes them equal.',
+  }, async (ctx) => {
+    ctx.say();
     S.n34 = [angNum(ctx, 3), angNum(ctx, 4)];
     S.a34 = [angArcs(ctx, 3, 3, K.text), angArcs(ctx, 4, 3, K.text)];
     await ctx.play(AnimGroup([...S.a34.map((a) => a.show()), ...S.n34.map((m) => Write(m, { runTime: 0.5 }))]));
@@ -628,7 +645,7 @@
     { id: 'r11', s: '\\measuredangle 3 = \\measuredangle 4', r: 'Isosceles Triangle Theorem' },
   ];
   beat('proof-p2', {
-    learn: 'Page two: two isosceles triangles, each giving a pair of equal angles.',
+    learn: 'Page two: two isosceles triangles, each giving equal angles. Row 7 puts AP in place of DE in AB = DE: substitution.',
     teach: 'Read rows 6 to 11',
     ask: 'Give the reason for each of rows 6 to 11.',
     answer: '6 Two points determine exactly one line; 7 Substitution (AP = DE put into AB = DE); 8 Isosceles Triangle Theorem; 9 Corresponding parts of congruent triangles are equal; 10 Transitive property; 11 Isosceles Triangle Theorem.',
@@ -660,8 +677,8 @@
     await ctx.play(AnimGroup([cam(ctx, PF(ctx, { ins: topIns(ctx, b.h), def: o.def ?? !ctx.narrow }), { runTime: 0.8 }), Succession([E.Wait(0.3), Write(S.eqs[k - 1], { runTime: 1.2 })])]));
   }
   beat('add', {
-    learn: 'Add the two equations: ∡1 + ∡3 = ∡2 + ∡4. Equal amounts added to equal amounts give equal sums: the addition property.',
-    teach: 'Watch the two equations add',
+    learn: 'Add ∡1 = ∡2 and ∡3 = ∡4: ∡1 + ∡3 = ∡2 + ∡4. Equals added to equals give equal sums: the addition property.',
+    teach: 'Watch ∡1 = ∡2 and ∡3 = ∡4 add',
     ask: 'Why is ∡1 + ∡3 = ∡2 + ∡4?',
     answer: 'Because ∡1 = ∡2 and ∡3 = ∡4: adding equals to equals gives equals (the addition property).',
   }, async (ctx) => {
@@ -673,6 +690,18 @@
     await ctx.play(Succession([Indicate([...S.a12[0].mobs, ...S.a34[0].mobs], { scale: 1.3 }), Indicate([...S.a12[1].mobs, ...S.a34[1].mobs], { scale: 1.3 })]));
   });
 
+  // the wide arc over a whole angle (∠ABC or ∠APC): its radius follows the camera, about 0.72 of BA on screen, so it passes
+  // between the middle ticks of the sides and the far corners; never closer than the numbers 1 to 4 plus 14 px
+  function wholeArc(ctx, v, p, q) {
+    const ui = ctx.uiScale, numPx = ((ctx.narrow ? 40 : 46) + 14) * ui;
+    const m = new PathMob([[0, 0], [0, 0]], { stroke: K.text, width: 3.5 * ui, z: 13, cap: 'butt' });
+    m.addUpdater(() => {
+      const s = ctx.scene.cam.s, r = Math.max(0.72 * FIG.dist(B, A_), numPx / s);
+      const a = FIG.heading(v, p), sweep = wrap180(FIG.heading(v, q) - a), n = Math.max(4, Math.ceil(Math.abs(sweep) / 3));
+      m.pts = Array.from({ length: n + 1 }, (_, i) => { const t = (a + sweep * i / n) * Math.PI / 180; return [v[0] + r * Math.cos(t), v[1] + r * Math.sin(t)]; });
+    });
+    return { mobs: [m], show: () => Create(m, { runTime: 0.4 }) };
+  }
   beat('whole', {
     learn: '$\\overline{BP}$ runs between the sides of ∠ABC, so ∡1 + ∡3 = ∡ABC (the Betweenness of Rays Theorem). Likewise ∡2 + ∡4 = ∡APC.',
     teach: 'Watch the angle pairs combine',
@@ -681,31 +710,40 @@
   }, async (ctx) => {
     ctx.say();
     await eqBlock(ctx, 2);
-    const r = ctx.narrow ? 58 : 68, o = { width: 3.5, rpx: r }; // outside the numbers 1 to 4
-    S.whole = [arcMark(ctx, B, A_, C_, 1, K.text, o), arcMark(ctx, Pp, A_, C_, 1, K.text, o)];
+    S.whole = [wholeArc(ctx, B, A_, C_), wholeArc(ctx, Pp, A_, C_)];
     await ctx.play(S.whole[0].show());
     await ctx.play(Indicate([...S.whole[0].mobs, ...S.a12[0].mobs, ...S.a34[0].mobs], { scale: 1.12 }));
     await ctx.play(S.whole[1].show());
     await ctx.play(Indicate([...S.whole[1].mobs, ...S.a12[1].mobs, ...S.a34[1].mobs], { scale: 1.12 }));
   });
 
+  beat('substitute', {
+    learn: 'Put each whole angle in place of its sum: ∡ABC = ∡APC. Putting equals in place of equals is substitution.',
+    teach: 'Watch ∡ABC = ∡APC appear',
+    ask: 'Why is ∡ABC = ∡APC?',
+    answer: '∡ABC = ∡1 + ∡3 and ∡APC = ∡2 + ∡4, and the two sums are equal; putting each whole angle in place of its sum gives ∡ABC = ∡APC (substitution).',
+  }, async (ctx) => {
+    ctx.say();
+    await eqBlock(ctx, 3);
+    await ctx.play(Indicate(S.whole.flatMap((x) => x.mobs), { scale: 1.12 }));
+  });
+
   beat('sas-again', {
-    learn: 'Substitute: ∡ABC = ∡APC. Around those angles, AB = AP and BC = PC. S.A.S. again: △ABC ≅ △APC.',
+    learn: 'Around those equal angles, AB = AP and BC = PC: two sides and the angle between them. S.A.S.: △ABC ≅ △APC.',
     teach: 'Watch △ABC and △APC match',
     ask: 'Why is △ABC ≅ △APC?',
     answer: 'AB = AP, ∡ABC = ∡APC and BC = PC: two sides and the angle between them, so S.A.S.',
   }, async (ctx) => {
     ctx.say();
-    await eqBlock(ctx, 3);
-    await ctx.play(Indicate(S.whole.flatMap((x) => x.mobs), { scale: 1.12 }));
     await ctx.play(AnimGroup([S.abc.glow('AB'), S.apc.glow('AP')]));
+    await ctx.play(Indicate(S.whole.flatMap((x) => x.mobs), { scale: 1.12 }));
     await ctx.play(AnimGroup([S.abc.glow('BC'), S.apc.glow('PC')]));
     await ctx.play(Indicate(live(S.abc.mobs, S.apc.mobs), { scale: 1.04 }));
   });
 
   const SAY_FIN = {
     third: 'Yes: △ABC and △DEF are each congruent to a third triangle, △APC, so they\'re congruent to each other.',
-    sas: 'S.A.S. compares sides and angles. Here we have two congruences with △APC, and the Third Triangle Theorem joins them.',
+    sas: 'S.A.S. needs an angle of △ABC equal to one of △DEF, and we know none. The Third Triangle Theorem joins the two congruences.',
     refl: 'The reflexive property says a thing equals itself. Here two triangles are each congruent to △APC: the Third Triangle Theorem.',
   };
   beat('final-guess', {
@@ -797,31 +835,33 @@
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), lp: 30, rp: 30, tp: 30, bp: 34, ins };
   };
+  // the three angle pairs: △LEG's vertex, △ION's vertex, the number of arcs, the color
+  const AAA_PAIRS = [['L', 'I', 1, K.teal], ['E', 'O', 2, K.lav], ['G', 'N', 3, K.text]];
   beat('aaa-fig', {
-    learn: 'What about angles alone? △LEG and △ION have all three pairs of angles equal: ∡L = ∡I, ∡E = ∡O and ∡G = ∡N (matching arcs).',
-    teach: 'Look at the arcs on △LEG and △ION',
-    ask: 'Which angles of △LEG and △ION are equal?',
-    answer: 'All three pairs: ∡L = ∡I, ∡E = ∡O and ∡G = ∡N (40°, 60° and 80°).',
+    learn: 'What about angles alone? Here is △LEG, its angles marked with one, two and three arcs: ∡L = 40°, ∡E = 60° and ∡G = 80°.',
+    teach: 'Look at the arcs on △LEG',
+    ask: 'What are the three angles of △LEG?',
+    answer: '∡L = 40°, ∡E = 60° and ∡G = 80°, marked with one, two and three arcs.',
   }, async (ctx) => {
     await wipe(ctx);
     S.thm = S.thmFigs = null;
     ctx.say();
+    // the camera leaves room for a second triangle, which only comes after the guess
     camNow(ctx, AAA_SPEC(ctx));
-    const leg = (S.leg = tri(ctx, LG)), ion = (S.ion = tri(ctx, FIG.aaaAt(ctx.narrow).ION));
-    await ctx.play(AnimGroup([leg.show({ runTime: 1 }), ion.show({ runTime: 1 })]));
-    const pairs = [['L', 'I', 1, K.teal], ['E', 'O', 2, K.lav], ['G', 'N', 3, K.text]];
-    await ctx.play(LaggedStart(pairs.map(([a, b, n, c]) => AnimGroup([leg.mark(a, { n, color: c, recolor: false }), ion.mark(b, { n, color: c, recolor: false })])), { lagRatio: 0.6 }));
+    const leg = (S.leg = tri(ctx, LG));
+    await ctx.play(leg.show({ runTime: 1 }));
+    await ctx.play(LaggedStart(AAA_PAIRS.map(([a, , n, c]) => leg.mark(a, { n, color: c, recolor: false })), { lagRatio: 0.6 }));
   });
 
   const SAY_AAA = {
-    notnec: 'Right: △ION is an enlarged △LEG. Same angles, but longer sides, so they aren\'t congruent.',
-    yes: 'Look at their sizes: △ION is an enlarged △LEG. Same angles, longer sides: not congruent.',
+    notnec: 'Right: △ION has the same three angles, but it is △LEG enlarged 1.6 times. Longer sides: not congruent.',
+    yes: 'No: △ION has the same three angles but is △LEG enlarged 1.6 times, so its sides are longer.',
   };
   beat('aaa-guess', {
-    learn: 'Must △LEG and △ION be congruent? Tap one of the two boxes below, then ›.',
+    learn: 'If another triangle has these same three angles, must it be congruent to △LEG? Tap one of the two boxes below, then ›.',
     teach: 'Tap one of the two boxes, then ›',
-    ask: 'Three pairs of angles are equal. Must the triangles be congruent?',
-    answer: 'Not necessarily: △ION is △LEG enlarged 1.6 times. The angles match but the sides don\'t, so they are not congruent.',
+    ask: 'Another triangle has the same three angles as △LEG. Must it be congruent to △LEG?',
+    answer: 'Not necessarily: △ION has the same angles but is △LEG enlarged 1.6 times. The angles match but the sides don\'t, so they are not congruent.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'notnec', text: 'Not necessarily' }]));
@@ -830,6 +870,10 @@
     const g = await ctx.ask(w, { default: 'notnec' });
     ctx.say(SAY_AAA[g], 'Not necessarily: △ION is larger');
     await ctx.play(w.reveal('notnec'));
+    // △ION, the same three angles and 1.6 times as large, draws with matching arcs
+    const ion = (S.ion = tri(ctx, FIG.aaaAt(ctx.narrow).ION));
+    await ctx.play(ion.show({ runTime: 1 }));
+    await ctx.play(LaggedStart(AAA_PAIRS.map(([, b, n, c]) => ion.mark(b, { n, color: c, recolor: false })), { lagRatio: 0.4 }));
     // a tracing of △LEG laid on △ION: it falls well short
     const c = (S.legCopy = S.leg.copy());
     await ctx.play(c.show({ runTime: 0.4 }));
@@ -849,7 +893,7 @@
     return { x0: Math.min(...xs) - 0.2, x1: Math.max(...xs) + 6.2, y0: Math.min(...ys), y1: Math.max(...ys) + 2.1, lp: 20, rp: 20, tp: 20, bp: 44 };
   };
   beat('three-ways', {
-    learn: 'So there are three ways to prove triangles congruent: S.A.S., A.S.A. and S.S.S. Three pairs of equal angles is not one of them.',
+    learn: 'So there are three ways to prove triangles congruent: S.A.S., A.S.A. and S.S.S. Matching all three angles is not one of them.',
     teach: 'Compare the three ways',
     ask: 'Name the three ways to prove two triangles congruent so far. Why isn\'t "three equal angles" one of them?',
     answer: 'S.A.S., A.S.A. and S.S.S. Three equal angles fix the shape but not the size, as △LEG and △ION show.',
@@ -962,7 +1006,7 @@
     await ctx.play(w.reveal('yes'));
   });
 
-  const WHY_CANT = 'No measuring needed. First, S.S.S.: HO = HD, OR = DR and the shared HR give △HOR ≅ △HDR. So ∡OHE = ∡DHE (teal).';
+  const WHY_CANT = 'No measuring needed: by S.S.S., △HOR ≅ △HDR (HO = HD, OR = DR, shared HR). Their angles at H correspond: ∡OHE = ∡DHE.';
   // step k's lines at the top: one line a step, or two on a phone (the congruence, then what it gives)
   const YT = [
     ['\\triangle HOR \\cong \\triangle HDR\\ \\ (\\text{S.S.S.})', tc(K.teal, '\\measuredangle OHE = \\measuredangle DHE')],
@@ -971,7 +1015,7 @@
   const ytLines = (ctx, k) => YT.slice(0, k).flatMap(([c, r]) => (ctx.narrow ? [c, r] : [`${c}\\quad ${r}`]))
     .map((tex, i) => ({ tex, size: ctx.narrow ? 15 : 18, gap: ctx.narrow ? (i % 2 === 0 ? 10 : 2) : 6 }));
   beat('your-turn-why', {
-    learn: 'Step one, S.S.S.: HO = HD, OR = DR and the shared side HR give △HOR ≅ △HDR. So the angles at H match: ∡OHE = ∡DHE.',
+    learn: 'Step one, S.S.S.: HO = HD, OR = DR and the shared HR give △HOR ≅ △HDR. Their angles at H correspond, so ∡OHE = ∡DHE.',
     teach: 'Watch S.S.S. match △HOR and △HDR',
     ask: 'Why is ∡OHE = ∡DHE?',
     answer: 'HO = HD, OR = DR and HR = HR give △HOR ≅ △HDR by S.S.S.; ∠OHE and ∠DHE are corresponding angles, so they are equal.',

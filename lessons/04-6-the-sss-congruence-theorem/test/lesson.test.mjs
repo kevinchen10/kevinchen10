@@ -16,7 +16,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 38;
+const BEATS = 40;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -246,7 +246,7 @@ test('your turn: "Can\'t tell without measuring" gets its own explanation and a 
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^No measuring needed\. First, S\.S\.S\.: HO = HD, OR = DR and the shared HR give △HOR ≅ △HDR/);
+  assert.match(await text(page, '#caption'), /^No measuring needed: by S\.S\.S\., △HOR ≅ △HDR \(HO = HD, OR = DR, shared HR\)\. Their angles at H correspond/);
   await ctx.close();
   for (const [o, re] of [['yes', /^Yes: S\.S\.S\. gives △HOR ≅ △HDR/], ['no', /^It must be: two congruences in a row force OE = DE/]]) {
     const b = await open(LAPTOP, '?mode=learn');
@@ -257,7 +257,7 @@ test('your turn: "Can\'t tell without measuring" gets its own explanation and a 
     await b.page.evaluate(() => document.getElementById('next').click());
     await b.page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
     await settle(b.page); await b.page.waitForTimeout(300);
-    assert.match(await text(b.page, '#caption'), /^Step one, S\.S\.S\.: HO = HD, OR = DR and the shared side HR/);
+    assert.match(await text(b.page, '#caption'), /^Step one, S\.S\.S\.: HO = HD, OR = DR and the shared HR give △HOR ≅ △HDR\. Their angles at H correspond/);
     await b.ctx.close();
   }
 });
@@ -267,15 +267,15 @@ test('first-timer order, one confession that takes back the straw evidence, the 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['kite', 'straws', 'hold-guess', 'push', 'why-rigid', 'claim', 'confess', 'not-post', 'sss-name', 'setup', 'plan', 'build-ray', 'build-p', 'apc-guess', 'proof-p1',
-    'draw-bp', 'angles-12', 'angles-34', 'proof-p2', 'add', 'whole', 'sas-again', 'final-guess', 'proof-p3', 'theorem', 'aaa-fig', 'aaa-guess', 'three-ways',
+    'draw-bp', 'angles-12', 'bc-pc', 'angles-34', 'proof-p2', 'add', 'whole', 'substitute', 'sas-again', 'final-guess', 'proof-p3', 'theorem', 'aaa-fig', 'aaa-guess', 'three-ways',
     'pak-fig', 'pak-guess', 'hodr-fig', 'your-turn', 'your-turn-why', 'midpoint', 'resolve', 'takeaway', 'teaser'];
   for (let k = 1; k < order.length; k++) before(order[k - 1], order[k]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.equal((all.match(/I have to confess/g) || []).length, 1);
-  assert.match(g.confess.learn, /^I have to confess: I said three straws fit only one way, but I showed you one triangle/);
+  assert.match(g.confess.learn, /^I have to confess: I said three straws seem to fit only one way, but I tested one triangle/);
   assert.match(g['why-rigid'].learn, /we say it's \*rigid\*/);
-  assert.match(g['not-post'].learn, /^S\.A\.S\. is a postulate: a rule we agreed to accept without proof\. The claim can be proved from S\.A\.S\. and earlier theorems/);
+  assert.match(g['not-post'].learn, /^S\.A\.S\. is a postulate: a rule we accept without proof\. The claim can be proved from postulates like it and earlier theorems/);
   assert.match(g['sss-name'].learn, /S\.S\.S\. Congruence Theorem\*\. S\.S\.S\. stands for side, side, side/);
   assert.match(g.kite.learn, /^Alexander Graham Bell/);
   assert.match(g.resolve.learn, /^Back to the kite/);
