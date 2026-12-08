@@ -43,13 +43,16 @@ test('the difference: AR = 5, CO = 2, XY = AR, YZ = CO, XZ = 3', () => {
   near(F.dist(d.Y, d.ON), d.co); near(F.dist(d.X, d.ON), 7);
 });
 
-test('PUMA keeps its four sides 4, 3, 3.5, 2.5 at 100°, 70° and 110°, in three different shapes', () => {
+test('PUMA keeps its four sides 4, 3, 3.5, 2.5 at 100°, 110° and 70°, in three different shapes', () => {
   const shapes = [F.PUMA.angleU, ...F.PUMA.bends].map((t) => {
     const q = F.pumaAt(t);
     near(F.dist(q.P, q.U), 4); near(F.dist(q.U, q.M), 3); near(F.dist(q.M, q.A), 3.5, 1e-8); near(F.dist(q.A, q.P), 2.5, 1e-8);
     near(F.angleAt(q.U, q.P, q.M), t, 1e-6);
     return q;
   });
-  assert.ok(F.dist(shapes[0].A, shapes[1].A) > 1 && F.dist(shapes[0].A, shapes[2].A) > 0.5);
+  assert.ok(F.dist(shapes[0].A, shapes[1].A) > 0.5 && F.dist(shapes[0].A, shapes[2].A) > 1);
   for (const s of F.PUMA_SEGS) near(F.dist(s.p, s.q), F.PUMA[s.id]);
+  // it comes to rest far from its first shape, so the two read as different
+  assert.equal(F.PUMA.bends[F.PUMA.bends.length - 1], 70);
+  assert.ok(F.dist(shapes[0].A, shapes[2].A) > 1.5);
 });

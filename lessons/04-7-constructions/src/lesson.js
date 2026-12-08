@@ -1,4 +1,4 @@
-// "Constructions": the opening quote, then 37 beats, written for someone meeting the topic for the first time: every tool
+// "Constructions": the opening quote, then 38 beats, written for someone meeting the topic for the first time: every tool
 // and figure is on screen before it is named or asked about, one idea per beat, a reason after each step.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (tools) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -170,9 +170,9 @@
   const tl = (ctx) => (ctx.narrow ? FIG.TOOLS_NARROW : TL);
   const TOOLS_SPEC = (ctx, ins) => spec(tl(ctx).box, ins);
   beat('tools', {
-    learn: 'Since Euclid\'s time, geometers have drawn with just two tools: a straightedge for lines, and a compass for circles.',
+    learn: 'Euclid drew his figures with just two tools, and people still do: a straightedge for lines and a compass for circles.',
     teach: 'Look at the two tools',
-    ask: 'What two tools have geometers drawn with since Euclid\'s time, and what does each draw?',
+    ask: 'What two tools did Euclid draw his figures with, and what does each draw?',
     answer: 'A straightedge, which draws lines, and a compass, which draws circles.',
   }, async (ctx) => {
     reset();
@@ -242,19 +242,25 @@
   });
 
   beat('arc', {
-    learn: 'Part of a circle is called an *arc*. Arcs drawn with the compass locate points; the straightedge then joins the points with lines.',
-    teach: 'Watch an arc draw',
-    ask: 'What is an arc, and what are arcs used for in a drawing?',
-    answer: 'Part of a circle. Arcs locate points; the straightedge then draws the lines through those points.',
+    learn: 'Part of a circle is an *arc*. Where an arc crosses a line or another arc, it marks a point; the straightedge then joins such points.',
+    teach: 'Watch the arc cross a line and mark a point',
+    ask: 'What is an arc, and what does it do where it crosses a line or another arc?',
+    answer: 'Part of a circle. Where it crosses a line or another arc it marks a point; the straightedge then draws lines through such points.',
   }, async (ctx) => {
     ctx.say();
     const a = tl(ctx).arc;
+    // a short line for the arc to cross: through the arc's point at heading 40, slanting down to the right
+    const X = FIG.polar(a.at, a.r, 40), u = [Math.cos(-25 * FIG.RAD), Math.sin(-25 * FIG.RAD)];
+    S.crossLine = seg(ctx, [X[0] - 0.6 * u[0], X[1] - 0.6 * u[1]], [X[0] + 1.1 * u[0], X[1] + 1.1 * u[1]]);
+    await ctx.play(Create(S.crossLine, { runTime: 0.6 }));
     S.cp.setState({ at: a.at, r: a.r, heading: a.from });
     await ctx.play(S.cp.show());
     const k = S.cp.arc(a.from, a.to, { runTime: 1.2 });
     S.arc = k.mob;
     await ctx.play(k.anim);
-    S.arcName = word(ctx, 'arc', FIG.polar(a.at, a.r, 70), 70, 18, { color: K.text });
+    S.crossDot = pdot(X, K.text, 5);
+    await ctx.play(AnimGroup([FadeIn(S.crossDot, { runTime: 0.4 }), Indicate(S.crossDot, { scale: 1.6 })]));
+    S.arcName = word(ctx, 'arc', FIG.polar(a.at, a.r, 75), 75, 18, { color: K.text });
     await ctx.play(Write(S.arcName, { runTime: 0.5 }));
   });
 
@@ -270,15 +276,15 @@
     return { ruler, prot, all: [...ruler, ...prot] };
   }
   beat('construction-def', {
-    learn: 'Drawings made with only a straightedge and a compass are called *constructions*. No ruler, no protractor: nothing gets measured.',
+    learn: 'Use only these two tools, no ruler and no protractor, and what you draw is called a *construction*. Nothing in it gets measured.',
     teach: 'Read what a construction is',
     ask: 'What is a construction? Which tools are not allowed?',
     answer: 'A drawing made with only a straightedge and a compass; a ruler with marks and a protractor are left out, so nothing is measured.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(fadeAnim([S.circle, S.center, S.radius, S.radName, S.cName, S.arc, S.arcName], 0.5));
-    drop([S.circle, S.center, S.radius, S.radName, S.cName, S.arc, S.arcName]);
-    S.circle = S.center = S.radius = S.radName = S.cName = S.arc = S.arcName = S.rad = null;
+    await ctx.play(fadeAnim([S.circle, S.center, S.radius, S.radName, S.cName, S.arc, S.arcName, S.crossLine, S.crossDot], 0.5));
+    drop([S.circle, S.center, S.radius, S.radName, S.cName, S.arc, S.arcName, S.crossLine, S.crossDot]);
+    S.circle = S.center = S.radius = S.radName = S.cName = S.arc = S.arcName = S.rad = S.crossLine = S.crossDot = null;
     const c = tl(ctx).compass;
     await ctx.play(AnimGroup([S.se.show(), S.cp.setTo(c.at, [c.at[0] + c.r, c.at[1]], { runTime: 1 })]));
     const ot = (S.other = otherTools(ctx));
@@ -310,7 +316,7 @@
     await ctx.play(S.abc.show({ runTime: 1.2 }));
     await ctx.play(w.show());
     S.hookPick = await ctx.ask(w, { default: 'yes' });
-    ctx.say('Saved: we\'ll come back to it at the end. First, smaller things to copy, starting with a single segment.', 'Saved for the end');
+    ctx.say('Saved: we\'ll come back to it at the end. We\'ll build up to it, one piece at a time.', 'Saved for the end');
     await ctx.play(w.hide());
     S.opts = null;
     await ctx.wait(1.2); // a moment to read the note (it also keeps a quick double tap on › from skipping ahead)
@@ -324,7 +330,7 @@
   const useSeg = (ctx) => Object.assign(SG, ctx.narrow ? SEG_NARROW : SEG_WIDE);
   const SEG_SPEC = (ins) => spec([SG.line[0][0], SG.C[1], SG.line[1][0], 5.1], ins, { bp: 34 });
   beat('seg-given', {
-    learn: 'Start smaller: copying a segment. Here\'s $\\overline{AB}$, and a line ℓ with a point C on it.',
+    learn: 'First, a single segment. Here\'s $\\overline{AB}$ and a line ℓ with a point C on it.',
     teach: 'Look at segment AB and line ℓ',
     ask: 'What is given?',
     answer: 'A segment AB, and a line ℓ with a point C on it.',
@@ -346,25 +352,26 @@
   });
 
   const segGap = (s) => Math.abs(s - SG.len);
+  // the miss is told as a multiple of AB: the picture has no scale, so units would mean nothing
   const SAY_SEG = (s) => (segGap(s) <= FIG.SEG_CLOSE
-    ? 'Close: your mark is within half a unit of the right spot. Eyes can get close, but the compass will put D exactly.'
-    : `Your mark is ${segGap(s).toFixed(1)} units off: eyes are rough. The compass will put D exactly, as the next steps show.`);
+    ? 'Close: your CD is nearly as long as AB. Eyes can get close, but the compass will put D exactly.'
+    : `Your mark makes CD about ${Math.max(0.1, s / SG.len).toFixed(1)} times AB: eyes are rough. The compass will put D exactly.`);
   beat('seg-guess', {
     learn: 'By eye, where on ℓ should D go, so that CD = AB? Drag the gray dot along line ℓ, then ›.',
     teach: 'Drag the gray dot along line ℓ, then ›',
     ask: 'By eye, where on ℓ should D go so that CD = AB?',
-    answer: 'About 4.1 units to the right of C. An eye estimate can be close, but only the compass will put D exactly.',
+    answer: 'To the right of C, exactly as far from C as B is from A. An eye estimate can be close, but only the compass will put D exactly.',
   }, async (ctx) => {
     tints(ctx, segs(['AB', 'CD'], K.gold));
     ctx.say();
-    const m = (S.mark = W.pathMarker(ctx.scene, SG.track, { start: 0, step: 0.1, bigStep: 1, label: 'Point D: drag the gray dot along line ℓ' }));
+    const m = (S.mark = W.pathMarker(ctx.scene, SG.track, { start: FIG.SEG_START, step: 0.1, bigStep: 1, label: 'Point D: drag the gray dot along line ℓ' }));
     const s = (S.segGuess = await ctx.ask(m, { default: SG.len }));
-    ctx.say(SAY_SEG(s), segGap(s) <= FIG.SEG_CLOSE ? 'Close: within half a unit' : 'An eye estimate is rough');
+    ctx.say(SAY_SEG(s), segGap(s) <= FIG.SEG_CLOSE ? 'Close: nearly as long as AB' : 'An eye estimate is rough');
     await ctx.wait(1.2); // a moment to read the note (it also keeps a quick double tap on › from skipping ahead)
   });
 
   beat('seg-idea', {
-    learn: 'Eyes are rough, and the straightedge can\'t measure. A compass can\'t read a length either, but lifted, it keeps its opening. Can that help?',
+    learn: 'A compass can\'t measure a length either, but it keeps its opening when you lift it. Could that carry AB over to ℓ?',
     teach: 'Think: how to carry AB over?',
     ask: 'A compass keeps its opening when it is lifted. How could that help copy AB onto ℓ?',
     answer: 'Open the compass to fit AB exactly, then carry it to C without changing the opening.',
@@ -376,7 +383,9 @@
     await ctx.play(cp.open(2.4, { runTime: 0.7 }));
     await ctx.play(cp.open(1.8, { runTime: 0.6 }));
     await ctx.play(cp.moveTo([4.2, 1.4], { runTime: 0.9 }));
-    S.q = new Label('?', { at: [5.2, 3.6], size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
+    // the "?" beside the compass, left of its hinge and clear of both legs
+    const c = cp.state(), hinge = [c.at[0] + c.r / 2, c.at[1] + Math.sqrt(9 - c.r * c.r / 4)];
+    S.q = new Label('?', { at: [hinge[0] - 1.2, hinge[1] - 0.5], size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
     await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
     await ctx.wait(1.2);
   });
@@ -453,7 +462,7 @@
     S.bPts = [pdot(AG.B), atHeading(ctx, 'B', AG.B, 225, 16), pdot(AG.C), atHeading(ctx, 'C', AG.C, -90, 18)];
   }
   beat('ang-given', {
-    learn: 'Next, copy an angle. Here\'s ∠A, and a ray $\\overrightarrow{BC}$, which will be one side of the copy.',
+    learn: 'Next, copy an angle. Here\'s ∠A and a ray $\\overrightarrow{BC}$ that will be one side of the copy.',
     teach: 'Look at ∠A and the ray from B',
     ask: 'What is given, and what are we asked to draw?',
     answer: 'An angle, ∠A, and a ray BC; we want a second ray from B so that the angle at B equals ∠A.',
@@ -511,7 +520,7 @@
   });
 
   beat('ang-arc1', {
-    learn: 'Yes: three sides fix a triangle, angles and all. So build a triangle inside ∠A: an arc centered on A crosses both sides, at D and E.',
+    learn: 'Yes: three sides fix a triangle, angles and all. So make one at A: an arc centered on A crosses the sides at D and E, the corners of △ADE.',
     teach: 'Watch the arc cross both sides of ∠A',
     ask: 'Where is the arc centered, and where does it cross the sides?',
     answer: 'At A; it crosses the sides at D and E, so AD = AE (both are radii of that arc). With DE, they make a triangle inside ∠A.',
@@ -529,11 +538,10 @@
     S.dPt = [pdot(() => ang().D), atHeading(ctx, 'D', () => ang().D, () => th() - 40, 18)];
     S.ePt = [pdot(a.E), atHeading(ctx, 'E', a.E, -45, 18)];
     await ctx.play(LaggedStart([...S.dPt, ...S.ePt].map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.25 }));
-    // the two radii AD and AE glow gold, then fade
-    const r1 = seg(ctx, AG.A, a.D, { color: K.gold, w: 3, z: 11 }), r2 = seg(ctx, AG.A, a.E, { color: K.gold, w: 3, z: 11 });
-    await ctx.play(AnimGroup([Create(r1, { runTime: 0.6 }), Create(r2, { runTime: 0.6 })]));
-    await ctx.wait(0.4);
-    await fadeAway(ctx, [r1, r2], 0.5);
+    // the two radii AD and AE draw in gold and stay gold (AD follows the opening when ∠A is dragged later)
+    S.rAD = seg(ctx, AG.A, () => ang().D, { color: K.gold, w: 3, z: 11 });
+    S.rAE = seg(ctx, AG.A, a.E, { color: K.gold, w: 3, z: 11 });
+    await ctx.play(AnimGroup([Create(S.rAD, { runTime: 0.6 }), Create(S.rAE, { runTime: 0.6 })]));
   });
 
   beat('ang-arc2', {
@@ -551,6 +559,8 @@
     const a = ang();
     S.fPt = [pdot(a.F), atHeading(ctx, 'F', a.F, -45, 18)];
     await ctx.play(LaggedStart(S.fPt.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
+    S.rBF = seg(ctx, AG.B, a.F, { color: K.gold, w: 3, z: 11 });
+    await ctx.play(Create(S.rBF, { runTime: 0.6 }));
     await ctx.play(S.cp.glow(null));
     await ctx.play(S.cp.hide()); // put away until the next opening, so it doesn't cover B
   });
@@ -561,7 +571,7 @@
     none: 'With only the long arc, the new side could cross it anywhere. Copying DE pins down where it crosses.',
   };
   beat('ang-step3', {
-    learn: 'The arc from B matches the one from A. To copy how wide ∠A opens, the compass needs a new opening. Which? Tap a box below, then ›.',
+    learn: 'The arc from B matches the one from A. What should the compass do next, to copy how wide ∠A opens? Tap a box below, then ›.',
     teach: 'Tap one of the three boxes, then ›',
     ask: 'Which length should the compass copy next?',
     answer: 'DE, the distance between the two crossings: it fixes how far apart the sides of ∠A are at that radius.',
@@ -580,7 +590,7 @@
   });
 
   beat('ang-g', {
-    learn: 'Set the compass to DE, put its point on F: the new arc crosses the long arc at G. Draw $\\overrightarrow{BG}$. The new ∠B should match ∠A.',
+    learn: 'Set the compass to DE and put its point on F: the new arc crosses the long arc at G. The ray $\\overrightarrow{BG}$ then makes ∠B, which should match ∠A.',
     teach: 'Watch the arcs meet at G',
     ask: 'How is G found, and what is drawn through it?',
     answer: 'An arc about F with radius DE crosses the long arc about B at G; the straightedge draws the ray BG.',
@@ -604,12 +614,15 @@
     const l = se.draw(AG.B, a.rayTip, { ray: true, runTime: 1 });
     S.bg = l.mob;
     await ctx.play(l.anim);
+    // BG, a radius of the long arc, gold like the other three
+    S.rBG = seg(ctx, AG.B, () => ang().G, { color: K.gold, w: 3, z: 11 });
+    await ctx.play(Create(S.rBG, { runTime: 0.6 }));
     S.bArc = CH4.arcs(ctx.scene, AG.B, () => ang().F, () => ang().rayTip, 1, { color: K.teal, width: 2.5, rpx: ctx.narrow ? 24 : 28 });
     await ctx.play(S.bArc.show());
   });
 
   const SAY_WHY = {
-    sss: 'Yes: all four radii are equal, from one compass opening, and FG = DE. Three pairs of sides: S.S.S.',
+    sss: 'Yes: AD, AE, BF and BG all come from one compass opening, and FG = DE. Three pairs of sides: S.S.S.',
     sas: 'S.A.S. needs ∡B = ∡A already, and that\'s what we want. We copied only lengths, three pairs of sides: S.S.S.',
     asa: 'We copied no angles at all, only lengths with the compass. Three pairs of equal sides give S.S.S.',
   };
@@ -631,12 +644,10 @@
     tints(ctx, [...segs(['FG', 'DE'], K.pink), ...angs(['A', 'B'], K.teal)]);
     ctx.say(SAY_WHY[g], 'S.S.S.: three pairs of equal sides');
     await ctx.play(w.reveal('sss'));
-    // the three pairs, in turn: the radii (gold), then the chords (pink)
-    const a = ang(), ui = ctx.uiScale;
-    const flash = (p, q, c) => E.ShowPassingFlash(new PathMob([p, q], { stroke: c, width: 4 * ui, z: 12 }), { color: c, runTime: 0.8 });
+    // the three pairs, in turn: the gold radii BF and AE, then BG and AD, then the pink chords
     await ctx.play(Succession([
-      AnimGroup([flash(AG.B, a.F, K.gold), flash(AG.A, a.E, K.gold)]),
-      AnimGroup([flash(AG.B, a.G, K.gold), flash(AG.A, a.D, K.gold)]),
+      AnimGroup([Indicate(S.rBF, { scale: 1.06 }), Indicate(S.rAE, { scale: 1.06 })]),
+      AnimGroup([Indicate(S.rBG, { scale: 1.06 }), Indicate(S.rAD, { scale: 1.06 })]),
       AnimGroup([Indicate(S.fg, { scale: 1.06 }), Indicate(S.de, { scale: 1.06 })]),
     ]));
   });
@@ -733,13 +744,13 @@
   }
   const TRI_SPEC = (ins) => spec(TBOX, ins, { bp: 30 });
   beat('tri-given', {
-    learn: 'Now a whole triangle, △ABC. First copy $\\overline{AB}$ onto a line ℓ as $\\overline{DE}$, the way we copied a segment.',
+    learn: 'Now a whole triangle, △ABC. First copy $\\overline{AB}$ onto a line ℓ as $\\overline{DE}$ just as we copied a segment.',
     teach: 'Watch AB copied onto ℓ as DE',
     ask: 'What is the first step in copying △ABC?',
     answer: 'Copy one side, AB, onto a line ℓ as DE: compass from A to B, then an arc from D across ℓ.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.fan = S.bc = S.aArc = S.bArc = S.aPts = S.bPts = S.cp = S.arcA = S.arcB = S.arcF = S.dPt = S.ePt = S.fPt = S.gPt = S.de = S.fg = S.bg = S.read = S.drag = null;
+    S.fan = S.bc = S.aArc = S.bArc = S.aPts = S.bPts = S.cp = S.arcA = S.arcB = S.arcF = S.dPt = S.ePt = S.fPt = S.gPt = S.de = S.fg = S.bg = S.read = S.drag = S.rAD = S.rAE = S.rBF = S.rBG = null;
     S.liveArcs = false;
     useTri(ctx);
     tints(ctx, segs(['AB', 'DE'], K.gold));
@@ -822,7 +833,7 @@
   });
 
   beat('tri-f', {
-    learn: 'The arcs cross at F. Draw $\\overline{DF}$ and $\\overline{EF}$. All three pairs of sides match, so by S.S.S., △DEF ≅ △ABC.',
+    learn: 'The arcs cross at F. Draw $\\overline{DF}$ and $\\overline{EF}$ to close it. All three pairs of sides match, so by S.S.S., △DEF ≅ △ABC.',
     teach: 'Watch the copy close up',
     ask: 'Why is △DEF ≅ △ABC?',
     answer: 'DE = AB, DF = AC and EF = BC, each copied with the compass; three pairs of equal sides, so S.S.S.',
@@ -861,7 +872,7 @@
   const DD = FIG.DIFF;
   const DIFF_SPEC = (ins) => spec([-6.2, -2.2, 4.1, 3.9], ins, { bp: 30 });
   beat('diff-q', {
-    learn: 'Constructions can do arithmetic, too. Here are $\\overline{AR}$ and $\\overline{CO}$. How could you build a segment of length ${AR - CO}$?',
+    learn: 'Constructions can do arithmetic, too. How could you build a segment of length ${AR - CO}$ from the segments $\\overline{AR}$ and $\\overline{CO}$ shown here?',
     teach: 'Look at segments AR and CO',
     ask: 'How could a straightedge and compass make a segment of length AR − CO?',
     answer: 'Copy AR onto a line, then copy CO from its end back toward its start; what is left is AR − CO.',
@@ -879,11 +890,11 @@
   });
 
   const SAY_DIFF = {
-    back: 'Yes: going back from Y by CO takes that much away. What\'s left, from X to the new point, is ${AR - CO}$.',
-    on: 'Going on past Y adds CO: that gives ${AR + CO}$. To take CO away, copy it back toward X.',
+    back: 'Yes: going back from Y by CO takes that much away. What\'s left, from X to the new point, is ${AR - CO}$ long.',
+    on: 'Going on past Y adds CO, giving ${AR + CO}$ instead. To take CO away, copy it back toward X.',
   };
   beat('diff-guess', {
-    learn: 'On a line, AR is copied as $\\overline{XY}$. Now copy CO with the metal point on Y. Which way gives ${AR - CO}$? Tap a box below, then ›.',
+    learn: 'AR is copied onto a line as $\\overline{XY}$ here. Now copy CO from Y. Which way makes ${AR - CO}$ appear? Tap a box below, then ›.',
     teach: 'Tap one of the two boxes, then ›',
     ask: 'With the compass set to CO and its point on Y, which way should the arc go to make AR − CO?',
     answer: 'Back toward X: that takes CO away from XY, leaving XZ = AR − CO. Going on past Y would add, giving AR + CO.',
@@ -907,6 +918,9 @@
     await ctx.play(cp.setTo(DD.CO[0], DD.CO[1], { runTime: 0.9 }));
     await ctx.play(cp.glow(K.pink));
     await ctx.play(cp.moveTo(DD.Y, { runTime: 0.9 }));
+    // stood upright on Y, its pencil raised off ℓ, so the opening points neither way before the choice
+    const h0 = cp.state().heading;
+    await ctx.play(tweenAnim(0.6, (a) => cp.setState({ heading: h0 + (90 - h0) * a })));
     const w = (S.opts = options(ctx, [{ id: 'back', text: 'Back toward X' }, { id: 'on', text: 'On past Y' }]));
     await ctx.play(cam(ctx, DIFF_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }));
     await ctx.play(w.show());
@@ -922,7 +936,7 @@
   const EQ_XZ = `${tc(K.truth, 'XZ')} = ${tc(K.gold, 'XY')} - ${tc(K.pink, 'YZ')}`;
   const EQ_DONE = `${tc(K.truth, 'XZ')} = ${tc(K.gold, 'AR')} - ${tc(K.pink, 'CO')}`;
   beat('diff-show', {
-    learn: 'Going back by CO leaves XZ, so ${XZ = AR - CO}$. Copying a length onward adds it; copying it back takes it away.',
+    learn: 'XZ is what\'s left: ${XZ = AR - CO}$ exactly. Copying a length onward adds it; copying it back takes it away.',
     teach: 'Watch XZ light up',
     ask: 'Why is XZ = AR − CO?',
     answer: 'XZ = XY − YZ because Z lies between X and Y; XY was copied from AR and YZ from CO, so substituting gives XZ = AR − CO.',
@@ -960,11 +974,12 @@
   const PM = FIG.PUMA, psegs = (ctx) => (ctx.narrow ? FIG.PUMA_SEGS_NARROW : FIG.PUMA_SEGS);
   const PCOL = { PU: K.gold, UM: K.pink, MA: K.violet, AP: K.lav };
   const PUMA_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.2, -2.1, 3.2, 6.8] : [-4.1, -2.1, 4.9, 4.5], ins, { bp: 30 });
-  beat('puma-fig', {
+  // the four given segments only: the build gets a beat of its own, with each step named in the caption
+  beat('puma-given', {
     learn: 'Your turn. Four segments, PU, UM, MA and AP, are used to construct a *quadrilateral* (a four-sided figure) named PUMA.',
-    teach: 'Watch PUMA built from four segments',
-    ask: 'How is PUMA built from the four segments?',
-    answer: 'PU is copied first; M is a point on the arc of radius UM about U; A is where the arcs of radius AP about P and MA about M cross.',
+    teach: 'Your turn: look at the four segments',
+    ask: 'What is given, and what will be built from it?',
+    answer: 'Four segments, PU, UM, MA and AP; they will be the sides of a quadrilateral named PUMA.',
   }, async (ctx) => {
     await wipe(ctx);
     S.cp = S.l = S.xPt = S.yPt = S.zPt = S.xy = S.yz = S.xz = S.ar = S.co = S.eqs = S.eqXZ = S.arcY = S.arcZ = null;
@@ -975,6 +990,16 @@
     S.given = psegs(ctx).map((s) => [seg(ctx, s.p, s.q, { color: PCOL[s.id], w: 3 }), pdot(s.p, K.text, 3.5), pdot(s.q, K.text, 3.5),
       atHeading(ctx, s.a, s.p, 180, 10, { size: ctx.narrow ? 15 : 17 }), atHeading(ctx, s.b, s.q, 0, 10, { size: ctx.narrow ? 15 : 17 })]);
     await ctx.play(LaggedStart(S.given.map((g) => AnimGroup([Create(g[0], { runTime: 0.6 }), FadeIn(g.slice(1), { runTime: 0.5 })])), { lagRatio: 0.35 }));
+  });
+
+  beat('puma-build', {
+    learn: 'PU is copied first. M is put on an arc of radius UM centered on U; then arcs of radius AP and MA, centered on P and M, cross at A.',
+    teach: 'Watch PUMA built step by step',
+    ask: 'How is PUMA built from the four segments? How is M placed, and how is A found?',
+    answer: 'PU is copied first; M is put on the arc of radius UM centered on U; A is where the arcs of radius AP centered on P and MA centered on M cross.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
     const PSEGS = psegs(ctx), q = FIG.pumaAt(PM.angleU), cp = (S.cp = compass(ctx, { at: PSEGS[0].p, r: 1.2, heading: 0 })), rt = 0.7;
     const se = CH4.straightedge(ctx.scene, {});
     const named = (p, s, deg) => [pdot(p), atHeading(ctx, s, p, deg, 17)];
@@ -1044,27 +1069,32 @@
     if (S.ytPick === 'yes') ctx.say(WHY_YES, 'Watch PUMA flex'); else ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
-    // the drawn PUMA gives way to a jointed frame in the same place; a gray tracing of the first shape stays behind
+    // the drawn PUMA gives way to four sides that follow the angle at U; a gray tracing of the first shape stays behind
     const q = FIG.pumaAt(PM.angleU), ui = ctx.uiScale;
     S.ghost = new PathMob([q.P, q.U, q.M, q.A], { closed: true, stroke: K.muted, width: 1.5 * ui, z: 6 });
     S.ghost.style.dash = `${6 * ui} ${4 * ui}`;
     await ctx.play(AnimGroup([fadeAnim([S.arcs.map((a) => a.mob), S.given, S.sides, S.pu], 0.6), cam(ctx, PUMA_SPEC(ctx), { runTime: 0.8 })]));
     drop([S.arcs.map((a) => a.mob), S.given, S.sides, S.pu]);
     S.arcs = S.given = S.sides = S.pu = null;
-    const f = (S.frame = CH4.frame(ctx.scene, { pts: [q.P, q.U, q.M, q.A], pins: [0, 1], drag: 2, colors: [PCOL.PU, PCOL.UM, PCOL.MA, PCOL.AP], width: 3, label: 'Corner M of PUMA' }));
-    f.lock();
-    // the point names follow the corners
+    // four plain sides and four corner dots, all read from the angle at U (nothing on it can be dragged)
+    const st = (S.flex = { t: PM.angleU });
+    const at = () => FIG.pumaAt(st.t), corner = (k) => () => at()[k];
+    const ids = ['P', 'U', 'M', 'A'], cols = [PCOL.PU, PCOL.UM, PCOL.MA, PCOL.AP];
+    S.frame = [...ids.map((k, i) => seg(ctx, corner(k), corner(ids[(i + 1) % 4]), { color: cols[i], w: 3, z: 10 })), ...ids.map((k) => pdot(corner(k)))];
     drop([S.mPt, S.aPt, S.pPt, S.uPt]);
-    // P and U sit level with their pins, M clear of the frame's handle
-    S.pPt = [atHeading(ctx, 'P', q.P, 180, 18)];
-    S.uPt = [atHeading(ctx, 'U', q.U, 0, 18)];
-    S.mPt = [atHeading(ctx, 'M', () => f.pts()[2], 45, 24)];
-    S.aPt = [atHeading(ctx, 'A', () => f.pts()[3], 135, 18)];
+    // each name sits outside the shape, away from the corner's two sides (A and M read their heading from the shape's middle)
+    const mid = () => { const p = at(); return [(p.P[0] + p.U[0] + p.M[0] + p.A[0]) / 4, (p.P[1] + p.U[1] + p.M[1] + p.A[1]) / 4]; };
+    const out = (k) => () => { const p = at()[k], c = mid(); return FIG.heading(c, p); };
+    S.pPt = [atHeading(ctx, 'P', q.P, 215, 18)];
+    S.uPt = [atHeading(ctx, 'U', q.U, -35, 18)];
+    S.mPt = [atHeading(ctx, 'M', corner('M'), out('M'), 18)];
+    S.aPt = [atHeading(ctx, 'A', corner('A'), out('A'), 18)];
     ctx.scene.add(S.ghost);
-    await ctx.play(AnimGroup([f.show(), FadeIn([...S.pPt, ...S.uPt, ...S.mPt, ...S.aPt], { runTime: 0.4 })]));
-    await ctx.play(f.bendTo(PM.bends[0], { runTime: 1.6 }));
+    await ctx.play(AnimGroup([LaggedStart(S.frame.slice(0, 4).map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }), FadeIn(S.frame.slice(4), { runTime: 0.4 }), FadeIn([...S.pPt, ...S.uPt, ...S.mPt, ...S.aPt], { runTime: 0.4 })]));
+    const bend = (to, runTime) => { let t0 = 0; return tweenAnim(runTime, (a) => { st.t = t0 + (to - t0) * a; }, { begin: () => { t0 = st.t; } }); };
+    await ctx.play(bend(PM.bends[0], 1.6));
     await ctx.wait(0.4);
-    await ctx.play(f.bendTo(PM.bends[1], { runTime: 2 }));
+    await ctx.play(bend(PM.bends[1], 2));
     await ctx.play(Indicate(S.ghost, { scale: 1.03 }));
   });
 
@@ -1080,7 +1110,7 @@
     answer: 'Yes: copy AB onto a line as DE, swing an arc of radius AC about D and one of radius BC about E; they cross at F, and △DEF ≅ △ABC by S.S.S.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.frame = S.ghost = S.mPt = S.aPt = S.pPt = S.uPt = S.cp = null;
+    S.frame = S.flex = S.ghost = S.mPt = S.aPt = S.pPt = S.uPt = S.cp = null;
     useTri(ctx);
     tints(ctx, []);
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
@@ -1137,7 +1167,7 @@
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow;
     const name = 'Next: More Constructions', size = n ? 17 : 20;
-    const titled = n || ui === 1;
+    const titled = ui === 1; // learning mode only: in teaching mode the direction already names the next lesson
     const th0 = titled ? W.measure(name, { size: size * ui }).h : 0;
     S.next = titled ? T(name, [centerX(ctx), topY(ctx) + th0 / 2], { size }) : null;
     camNow(ctx, spec([-4.5, -2.4, 4.5, 3.2], topIns(ctx, th0 + 8 * ui)));

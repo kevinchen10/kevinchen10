@@ -70,6 +70,7 @@
   F.SEG.len = dist(F.SEG.A, F.SEG.B);                       // √17 ≈ 4.123
   F.SEG.D = [clean(F.SEG.C[0] + F.SEG.len), F.SEG.C[1]];    // (0.123, −2)
   F.SEG_CLOSE = 0.5;                                        // an eye estimate within half a unit counts as close
+  F.SEG_START = 0.6;                                        // the gray marker starts a little right of C, not on its dot
   F.SEG_ARC = [-16, 16];                                    // the arc about C crosses ℓ at heading 0
 
   // ---------------------------------------------------------------- copying an angle: ∠A (sides at headings 0 and θ) onto the ray from B
@@ -97,7 +98,7 @@
   F.DIFF.ar = dist(...F.DIFF.AR); F.DIFF.co = dist(...F.DIFF.CO);
 
   // ---------------------------------------------------------------- PUMA: PU 4, UM 3, MA 3.5, AP 2.5; P and U pinned
-  F.PUMA = { PU: 4, UM: 3, MA: 3.5, AP: 2.5, P: [-2, -1.5], U: [2, -1.5], angleU: 100, bends: [70, 110] };
+  F.PUMA = { PU: 4, UM: 3, MA: 3.5, AP: 2.5, P: [-2, -1.5], U: [2, -1.5], angleU: 100, bends: [110, 70] };   // it flexes to 110° at U, then comes to rest at 70°, far from its first shape
   // the quadrilateral PUMA with interior angle t at U (degrees): M is UM from U, A the crossing of the circle about P
   // (radius AP) and the circle about M (radius MA) that keeps PUMA convex; null when the sides can't close
   F.pumaAt = (t = F.PUMA.angleU) => {

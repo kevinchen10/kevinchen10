@@ -16,7 +16,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 38;
+const BEATS = 39;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -185,7 +185,10 @@ test('every guess: each pick gets its own caption; the right ones begin with Yes
 test('the eye estimate: Continue locked until the dot moves; within half a unit is close, never a cross', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const i = await idx(page, 'seg-guess');
-  for (const [p, re] of [[[0.12, -2], /^Close: your mark is within half a unit/], [[4.5, -2], /^Your mark is 4\.4 units off: eyes are rough/]]) {
+  // the gray marker starts a little right of C, so it never hides C's dot
+  const start = await page.evaluate(() => window.FIG.SEG_START);
+  assert.ok(start >= 0.4, `the marker starts ${start} from C`);
+  for (const [p, re] of [[[0.12, -2], /^Close: your CD is nearly as long as AB/], [[4.5, -2], /^Your mark makes CD about 2\.1 times AB: eyes are rough/]]) {
     await goTo(page, i); await settle(page); await page.waitForTimeout(150);
     assert.equal(await nextLocked(page), true);
     await tapWorld(page, p);
@@ -232,11 +235,17 @@ test('the lesson\'s own numbers: AR − CO on screen, and PUMA\'s four sides at 
   const t = await flat(page);
   for (const s of ['XY=AR', 'YZ=CO', 'XZ=AR−CO']) assert.ok(t.includes(s), `diff-show shows ${s}`);
   assert.ok(!t.includes('XZ=XY−YZ'), 'the morph replaced XY − YZ');
-  const sides = await page.evaluate(() => [100, 70, 110].map((a) => { const F = window.FIG, q = F.pumaAt(a); return [F.dist(q.P, q.U), F.dist(q.U, q.M), F.dist(q.M, q.A), F.dist(q.A, q.P)].map((x) => Math.round(x * 100) / 100); }));
+  const sides = await page.evaluate(() => [100, 110, 70].map((a) => { const F = window.FIG, q = F.pumaAt(a); return [F.dist(q.P, q.U), F.dist(q.U, q.M), F.dist(q.M, q.A), F.dist(q.A, q.P)].map((x) => Math.round(x * 100) / 100); }));
   for (const s of sides) assert.deepEqual(s, [4, 3, 3.5, 2.5]);
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
-  const u = await page.evaluate(() => +document.querySelector('[data-pin="2"]').getAttribute('aria-valuenow'));
-  assert.ok(Math.abs(u - 110) <= 1, `the frame ends with 110° at U (${u})`);
+  // the flexing PUMA has no drag handle, and comes to rest at 70° at U: its pink side UM ends at that shape's M
+  assert.equal(await page.evaluate(() => document.querySelector('[data-pin]')), null, 'nothing on the flexing PUMA looks draggable');
+  const m = await page.evaluate(() => {
+    const um = window.scene.mobs.find((x) => x.pts && x.pts.length === 2 && x.style && x.style.stroke === '#ee8fc6' && Math.hypot(x.pts[0][0] - 2, x.pts[0][1] + 1.5) < 1e-6);
+    return um && um.pts[1];
+  });
+  const m70 = await page.evaluate(() => window.FIG.pumaAt(70).M);
+  assert.ok(m && Math.hypot(m[0] - m70[0], m[1] - m70[1]) < 1e-3, `PUMA ends with 70° at U (M at ${m})`);
   await goTo(page, await idx(page, 'tri-f')); await settle(page); await page.waitForTimeout(300);
   const f = await page.evaluate(() => window.FIG.TRI_F);
   assert.deepEqual(f, [2, 1.3]);
@@ -288,15 +297,15 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['tools', 'straightedge', 'compass', 'circle-def', 'arc', 'construction-def', 'hook-q', 'seg-given', 'seg-guess', 'seg-idea', 'seg-set', 'seg-copy', 'seg-why',
     'ang-given', 'ang-need', 'ang-idea', 'ang-arc1', 'ang-arc2', 'ang-step3', 'ang-g', 'ang-why-guess', 'ang-cpct', 'ang-any', 'tri-given', 'tri-idea', 'tri-arc1', 'tri-guess', 'tri-f',
-    'diff-q', 'diff-guess', 'diff-show', 'puma-fig', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'diff-q', 'diff-guess', 'diff-show', 'puma-given', 'puma-build', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /I have to confess/);
-  assert.match(g.tools.learn, /^Since Euclid's time/);
+  assert.match(g.tools.learn, /^Euclid drew his figures with just two tools/);
   assert.match(g['circle-def'].learn, /\*circle\*.*\*center\*.*\*radius\*/);
   assert.match(g.arc.learn, /\*arc\*/);
-  assert.match(g['construction-def'].learn, /\*constructions\*/);
+  assert.match(g['construction-def'].learn, /\*construction\*/);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   assert.doesNotMatch(all, /\b(colour|grey|centre|metre|labelled)\b/i);
   const i = ids.indexOf('takeaway');
