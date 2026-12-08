@@ -65,11 +65,12 @@
     if (mode === 'pair') return { cL: [0, 4.7], cR: [0, -6.1], showL: true, showR: true, dimL: false, dimR: false, region: PAIR.NSTACK };
     return { cL: [0, 0], cR: [0, 0], showL: mode === 'left', showR: mode === 'right', dimL: false, dimR: false, region: PAIR.NONE };
   }
-  const euler = (ctx, side, center) => {
+  // outerAngle: where the outer circle's name sits on a phone (90 = on top; the outside step moves it inside its box)
+  const euler = (ctx, side, center, outerAngle = 90) => {
     const circles = side === 'L'
       ? [{ id: 'b', label: 'I breathe', color: K.con }, { id: 'a', label: 'I sleep', color: K.hyp }]
       : [{ id: 'a', label: 'I sleep', color: K.hyp }, { id: 'b', label: 'I breathe', color: K.con }];
-    return LG.euler(ctx.scene, { circles: circles.map((c, i) => Object.assign({}, c, ctx.narrow && i === 0 ? { angle: 90 } : {})), layout: 'nested', R, center, labelSize: ctx.narrow ? 14 : 16 });
+    return LG.euler(ctx.scene, { circles: circles.map((c, i) => Object.assign({}, c, ctx.narrow && i === 0 ? { angle: outerAngle } : {})), layout: 'nested', R, center, labelSize: ctx.narrow ? 14 : 16 });
   };
   // the font size at which the longest statement still fits a column, and the height one row needs in world units
   function rowFont(ctx, colPx) {
@@ -121,7 +122,7 @@
     const g = framePair(ctx, mode, !!spec.lamps);
     const out = { g, L: [], R: [], rows: {} };
     if (g.showL) {
-      out.eL = euler(ctx, 'L', g.cL);
+      out.eL = euler(ctx, 'L', g.cL, spec.outerAngle);
       out.L.push(out.eL.mobs);
       for (const [key, i, ops, sym] of spec.L || []) { out.rows[key] = statement(ctx, g, g.cL, i, ops, sym); out.L.push(out.rows[key].mobs); }
     }
@@ -233,10 +234,10 @@
 
   // ================================================================== the tea party
   beat('tea-party', {
-    learn: 'A silly tea party in a story: the Hatter, the March Hare (a big rabbit), a sleepy Dormouse (a mouse-like animal) and Alice.',
+    learn: 'The mad tea party in Lewis Carroll’s Alice in Wonderland: the Hatter, the March Hare, Alice and a sleepy, mouse-like Dormouse.',
     teach: 'The tea party: four guests at one table.',
     ask: 'Who is at the table?',
-    answer: 'The Hatter, the March Hare (a big rabbit), the Dormouse (a small, sleepy, mouse-like animal) and Alice, in a silly tea party from a story.',
+    answer: 'The Hatter, the March Hare (a hare), the Dormouse (a small, sleepy, mouse-like animal) and Alice, at the mad tea party in Alice in Wonderland, by Lewis Carroll.',
   }, async (ctx) => {
     for (const k of Object.keys(S)) delete S[k];
     ctx.say();
@@ -249,7 +250,7 @@
   });
 
   beat('talk', {
-    learn: 'Alice says meaning what you say is the same as saying what you mean. The Hatter says no, and mocks her with a pair of his own.',
+    learn: 'Alice says meaning what you say is the same as saying what you mean. The Hatter says no, and answers with two sentences of his own.',
     teach: 'Alice’s claim and the Hatter’s reply.',
     ask: 'Why does the Hatter laugh at Alice?',
     answer: 'Swapping the two halves of a sentence can change what it says, and he gives an example.',
@@ -270,7 +271,7 @@
   });
 
   beat('same-guess', {
-    learn: 'Same words, swapped order. Do they say the same thing? Tap a box below, then the arrow at right (it says “check” once you pick).',
+    learn: 'Is the Hatter right? Do these two say the same thing? Tap a box below, then the arrow at right (it says “check” once you pick).',
     teach: 'Tap “same” or “different” below.',
     ask: 'Do the two sentences say the same thing?',
     answer: 'No. Everything I eat I see, but I don’t eat everything I see.',
@@ -377,7 +378,7 @@
 
   // ================================================================== is the converse true?
   beat('lamps', {
-    learn: 'Now let “I” mean you, not the Dormouse. The first sentence is the original, and it is true: asleep, you still breathe (white dot).',
+    learn: 'Now let “I” mean you, not the Dormouse. The original, on top, is true for you: asleep, you still breathe. Its white dot says “true”.',
     teach: 'The original is true for you.',
     ask: 'Is “if I sleep, then I breathe” true?',
     answer: 'Yes, for an ordinary person: anyone asleep is still breathing.',
@@ -495,24 +496,26 @@
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
-    const st = buildPair(ctx, 'left', { L: [['A', 0, []]], R: [['C', 0, ['converse']]] });
+    // on a phone the big circle's name moves from its top to its upper left, so it sits inside the box drawn below
+    const st = buildPair(ctx, 'left', { L: [['A', 0, []]], R: [['C', 0, ['converse']]], outerAngle: 122 });
     S.st = st;
     await showPair(ctx, st);
     const g = st.g, c = g.cL;
     const line = rowText(ctx, g, c, 1, 'Say I am not breathing.');
-    // the whole box is the picture: a spot outside both circles counts, so the box is drawn before the tap
-    const cs = ctx.scene.cam.toScreen(c), kx = 1.45 * R * ctx.scene.cam.s, ky = 1.2 * R * ctx.scene.cam.s;
-    const ty = cs[1] - (ctx.narrow ? (R + 1.35) * ctx.scene.cam.s : ky);
+    // the whole box is the picture: a spot outside both circles counts, so the box is drawn before the tap.
+    // It is drawn exactly where the tappable area and the blue shading end (LG.BOX), at every size
+    const cs = ctx.scene.cam.toScreen(c), kx = LG.BOX[0] * R * ctx.scene.cam.s, ky = LG.BOX[1] * R * ctx.scene.cam.s;
+    const ty = cs[1] - ky;
     const frame = Poly([[cs[0] - kx, ty], [cs[0] + kx, ty], [cs[0] + kx, cs[1] + ky], [cs[0] - kx, cs[1] + ky], [cs[0] - kx, ty]], { space: 'hud', stroke: K.muted, width: 1.5, z: 4 });
     ctx.scene.add(line, frame);
     await ctx.play(Create(frame, { runTime: 0.8 }), Write(line));
     const w = st.eL.regionChoice();
     await ctx.ask(w, { default: 'a' });
     const pick = w.draft;
-    const tail = 'So if I do not breathe, then I do not sleep.';
-    ctx.say(pick === 'out' ? `Right: outside both circles. A non-breather is outside “I breathe”, so outside “I sleep” too. ${tail}`
-      : pick === 'a' ? `Not the small circle: sleepers breathe. The spot is outside “I breathe”, so outside “I sleep” too. ${tail}`
-        : `Not the big circle: that is where people breathe. The spot is outside it, and so outside the small one too. ${tail}`, 'Outside the big circle, outside the small.');
+    // the last line, "not breathing → not sleeping", writes on under the picture, so the caption stops before it
+    ctx.say(pick === 'out' ? 'Right: outside both circles. A non-breather is outside “I breathe”, so outside “I sleep” too.'
+      : pick === 'a' ? 'Not the small circle: sleepers breathe. The spot is outside “I breathe”, so outside “I sleep” too.'
+        : 'Not the big circle: that is where people breathe. The spot is outside it, and so outside the small one too.', 'Outside the big circle, outside the small.');
     await ctx.play(w.reveal('out'));
     const it = new Dot([g.cL[0] - R * 1.15, g.cL[1] - R * 0.8], { r: 6, z: 50 });
     const itLab = Text('me', { at: () => it.p, dx: 10, dy: -10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
@@ -591,7 +594,7 @@
   const sleepBox = (c) => [c[0] - (1.45 - SMALL) * R, c[1] - (1.2 - SMALL) * R, c[0] + (1.45 - SMALL) * R, c[1] + (1.2 - SMALL) * R];
   const HOME = [-0.28, -0.18]; // the inner circle's center in the 'nested' layout, in units of R
   beat('any-picture', {
-    learn: 'Does that hold for any picture? Drag the white dot on the small “I sleep” circle. Can you make one sentence true and the other false?',
+    learn: 'Move the small “I sleep” circle by its white dot. Can you make one sentence true and the other false?',
     teach: 'Drag the white dot on the “I sleep” circle.',
     ask: 'Can you move the small circle so that one sentence is true and the other false?',
     answer: 'No. Inside the big circle both are true; poked out, someone sleeps without breathing, and that breaks both at once.',
@@ -603,12 +606,75 @@
     const right = Math.min(Math.max(A.bounds().x + A.bounds().w, B.bounds().x + B.bounds().w) + (ctx.narrow ? 14 : 24) * ui, ctx.size.w - 12);
     const mkLamp = (it) => { const b = it.bounds(); return LG.truth(ctx.scene, [right, b.y + px(ctx, g.font) * 0.75], true, { space: 'hud', size: 14, label: !ctx.narrow }); };
     const lamps = [mkLamp(A), mkLamp(B)];
-    // the gray dot: someone asleep and not breathing, in the part of the small circle that pokes out
-    const wit = new Dot([c[0], c[1]], { r: 6, style: { fill: K.muted, stroke: 'none' }, z: 45 });
-    wit.style.opacity = 0;
-    ctx.scene.add(wit);
+    // the gray dot: someone asleep and not breathing, in the part of the small circle that pokes out, with its name beside it
+    // on a phone the name keeps one small size in both modes (teaching mode's larger type leaves it no free spot)
+    const WR = 6, witSize = ctx.narrow ? 11.5 / ui : 14;
+    const wit = new Dot([c[0], c[1]], { r: WR, style: { fill: K.muted, stroke: 'none' }, z: 45 });
+    // the name: one line on a laptop, two short lines on a phone, placed by placeWit wherever it crosses nothing
+    const witLines = ctx.narrow ? ['asleep,', 'not breathing'] : ['asleep, not breathing'];
+    const lh = witSize * ui * 1.35, witW = Math.max(...witLines.map((t) => W.measure(t, { size: witSize * ui }).w)), witH = lh * witLines.length;
+    let witBox = [0, 0];
+    const witLab = witLines.map((t, k) => Text(t, { space: 'hud', at: () => [witBox[0], witBox[1] - witH / 2 + lh * (k + 0.5)], size: witSize, color: K.muted, z: 46 }));
+    // a thin gray line from the name to the dot, for when the nearest free spot is a little way off
+    const lead = Line([0, 0], [0, 0], { space: 'hud', stroke: K.muted, width: 1, z: 44 });
+    // For each spot the dot may take (the roomiest first), try spots for the name around it (16 directions, near to farther)
+    // and keep the dot and name that best stay off the big circle, the small circle's outline, the circles' names, the Back
+    // and Continue arrows, the statements below and the screen's edges, with a short line between them that misses the handle
+    const placeWit = (u, spots) => {
+      const s_ = ctx.scene.cam.s, o = sp(ctx, c), m = sp(ctx, [c[0] + u[0] * R, c[1] + u[1] * R]);
+      const small = [m, SMALL * R * s_];
+      const rowsTop = sp(ctx, rowTop(g, c, 0))[1] - 6;
+      const base = ctx.scene.labels.getBoundingClientRect();
+      const rel = (r) => [r.left - base.left - 6, r.top - base.top - 6, r.right - base.left + 6, r.bottom - base.top + 6];
+      const avoid = ['a', 'b'].map((id) => rel(eu.label(id).el.getBoundingClientRect()));
+      for (const sel of ['#back svg', '#next svg']) { const e = document.querySelector(sel); if (e) avoid.push(rel(e.getBoundingClientRect())); }
+      const crosses = (box, [p, r]) => {
+        const nx = Math.min(Math.max(p[0], box[0]), box[2]), ny = Math.min(Math.max(p[1], box[1]), box[3]);
+        const near = Math.hypot(nx - p[0], ny - p[1]);
+        const far = Math.max(...[[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].map((v) => Math.hypot(v[0] - p[0], v[1] - p[1])));
+        return near < r + 4 && far > r - 4;
+      };
+      const meets = (A, B) => A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3];
+      let best = null;
+      for (const spot of spots) {
+        const q = sp(ctx, [c[0] + R * spot.p[0], c[1] + R * spot.p[1]]);
+        for (const gap of [8, 20, 36, 56, 80, 110, 140]) for (let k = 0; k < 16; k++) {
+          const ang = k * Math.PI / 8, ex = Math.cos(ang), ey = Math.sin(ang);
+          const reach = WR + gap + witW / 2 * Math.abs(ex) + witH / 2 * Math.abs(ey);
+          const ctr = [q[0] + ex * reach, q[1] + ey * reach];
+          const box = [ctr[0] - witW / 2, ctr[1] - witH / 2, ctr[0] + witW / 2, ctr[1] + witH / 2];
+          let bad = 0;
+          // the side insets hold only the Back and Continue arrows (avoided above), so the name may use the screen's whole width
+          if (box[0] < 8 || box[2] > ctx.size.w - 8 || box[1] < ctx.insets.top + 4 || box[3] > rowsTop) bad += 100;
+          // never on the big ("I breathe") circle: the person it names is not breathing
+          if (Math.hypot(Math.min(Math.max(o[0], box[0]), box[2]) - o[0], Math.min(Math.max(o[1], box[1]), box[3]) - o[1]) < R * s_ + 4) bad += 20;
+          if (crosses(box, small)) bad += 10;
+          for (const a_ of avoid) if (meets(box, a_)) bad += 10;
+          // the line to a farther name must not run over the white handle at the small circle's center, or over a name
+          if (gap > 20) {
+            const nx = Math.min(Math.max(q[0], box[0]), box[2]) - q[0], ny = Math.min(Math.max(q[1], box[1]), box[3]) - q[1];
+            const t = Math.max(0, Math.min(1, ((m[0] - q[0]) * nx + (m[1] - q[1]) * ny) / (nx * nx + ny * ny || 1)));
+            if (Math.hypot(q[0] + t * nx - m[0], q[1] + t * ny - m[1]) < 14) bad += 10;
+            for (let i = 1; i < 10; i++) { const x = q[0] + nx * i / 10, y = q[1] + ny * i / 10; if (avoid.some((a_) => x > a_[0] && x < a_[2] && y > a_[1] && y < a_[3])) { bad += 5; break; } }
+          }
+          // prefer a near name, and a roomy spot for the dot
+          const score = bad + gap / 25 - spot.room * R * s_ / 20;
+          if (!best || score < best.score) best = { score, ctr, box, gap, q, spot };
+        }
+      }
+      wit.p = [c[0] + R * best.spot.p[0], c[1] + R * best.spot.p[1]];
+      const q = best.q;
+      witBox = best.ctr;
+      // the line runs from the dot's edge to the nearest point of the name's box, only when the name is not right beside the dot
+      const b = best.box, nx = Math.min(Math.max(q[0], b[0]), b[2]), ny = Math.min(Math.max(q[1], b[1]), b[3]);
+      const d = Math.hypot(nx - q[0], ny - q[1]);
+      lead.pts = best.gap > 20 && d > WR + 4 ? [[q[0] + (nx - q[0]) / d * (WR + 2), q[1] + (ny - q[1]) / d * (WR + 2)], [nx - (nx - q[0]) / d * 3, ny - (ny - q[1]) / d * 3]] : [q, q];
+    };
+    const witAll = [wit, lead, ...witLab];
+    for (const m of witAll) m.style.opacity = 0;
+    ctx.scene.add(...witAll);
     const home = [c[0] + HOME[0] * R, c[1] + HOME[1] * R];
-    const L = (S.live = { lamps, wit, inside: true, home, eu });
+    const L = (S.live = { lamps, witAll, inside: true, home, eu });
     hide(lamps);
     await ctx.play(LaggedStart(lamps.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
     const w = W.dragPoint(ctx.scene, home.slice(), { bounds: sleepBox(c), label: 'The white dot on the small I sleep circle: drag it to move the circle' });
@@ -620,16 +686,28 @@
       settle(ctx, eu.morph({ b: { c: [0, 0], r: 1 }, a: { c: u, r: SMALL } }));
       const inside = d + SMALL <= 1.001;
       if (inside !== L.inside) { L.inside = inside; for (const m of lamps) settle(ctx, m.set(inside)); }
+      // the gray dot goes to the spot of the part poking out that is farthest from both outlines and from the white handle
+      // (at the small circle's center); it shows only once that spot has room around it, i.e. the part poking out is about
+      // 3 dot radii wide
+      const spots = [];
       if (!inside) {
-        // halfway between the big circle and the far edge of the small one, along the line from the big circle's center
-        const k = (1 + d + SMALL) / 2, e = d > 1e-6 ? [u[0] / d, u[1] / d] : [1, 0];
-        wit.p = [c[0] + R * e[0] * k, c[1] + R * e[1] * k];
-        wit.style.opacity = 1;
+        const s_ = ctx.scene.cam.s, handle = 20 / s_ / R; // the handle's ring, in units of R
+        for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
+          const p = [u[0] + SMALL * (i / 8 - 1), u[1] + SMALL * (j / 8 - 1)];
+          const room = Math.min(Math.hypot(p[0], p[1]) - 1, SMALL - Math.hypot(p[0] - u[0], p[1] - u[1]), Math.hypot(p[0] - u[0], p[1] - u[1]) - handle);
+          if (room * R * s_ >= 1.4 * WR) spots.push({ p, room });
+        }
+        spots.sort((x, y) => y.room - x.room);
+      }
+      const wide = spots.length > 0;
+      if (wide) {
+        placeWit(u, spots.filter((x, i) => i < 8 || i % 3 === 0).slice(0, 30));
+        for (const m of witAll) m.style.opacity = 1;
         seen = true;
-      } else wit.style.opacity = 0;
+      } else for (const m of witAll) m.style.opacity = 0;
       if (seen && !told) {
         told = true;
-        try { ctx.say('Poked out, the gray dot sleeps without breathing. It breaks both sentences at once: both marks turn false together.', 'Both sentences turn false together.'); } catch (e) { /* the beat changed */ }
+        try { ctx.say('Poked out, the gray dot is someone asleep but not breathing. That breaks both sentences: both turn false together.', 'Both sentences turn false together.'); } catch (e) { /* the beat changed */ }
       }
       ctx.scene.requestRender();
       ctx.poke();
@@ -655,7 +733,7 @@
     if (S.drag) await ctx.play(FadeOut(S.drag.mobs, { runTime: 0.4 }));
     if (!L.inside) {
       L.inside = true;
-      await ctx.play(AnimGroup([L.eu.morph('nested'), FadeOut(L.wit, { runTime: 0.4 }), ...L.lamps.map((m) => m.set(true))]));
+      await ctx.play(AnimGroup([L.eu.morph('nested'), FadeOut(L.witAll, { runTime: 0.4 }), ...L.lamps.map((m) => m.set(true))]));
     } else await ctx.play(L.eu.morph('nested'));
     const eq = rowText(ctx, g, g.cL, 3, 'logically equivalent');
     ctx.scene.add(eq);
@@ -743,10 +821,19 @@
     for (const r of rows) pin(r, ['If', '.']);
     await ctx.play(AnimGroup(rows.map((r) => r.toSymbols())));
     for (const r of rows) lowerFirst(r);
-    // each row's name, in gray at its left
-    const names = [['original', st.rows.A], ['contrapositive', st.rows.B], ['converse', st.rows.C], ['inverse', st.rows.E]].map(([t, r]) => {
+    // each row's name, in gray at its left. Its left edge must stay clear of the Back arrow at the screen's left edge:
+    // when a name would reach it, all four rows slide right together by what that name needs
+    const ui = ctx.uiScale, nameSize = ctx.narrow ? 12 : 15, gapPx = 14 * ui;
+    const named = [['original', st.rows.A], ['contrapositive', st.rows.B], ['converse', st.rows.C], ['inverse', st.rows.E]];
+    const clear = ctx.insets.left + 34 * ui;
+    const need = Math.max(0, ...named.map(([t, r]) => clear - (r.bounds().x - gapPx - W.measure(t, { size: nameSize * ui }).w)));
+    if (need > 0.5) {
+      const dx = need / ctx.scene.cam.s, from = rows.map((r) => r.at[0]);
+      await ctx.play(Track((a) => rows.forEach((r, k) => { r.at[0] = from[k] + dx * a; }), { runTime: 0.5 }));
+    }
+    const names = named.map(([t, r]) => {
       const b = r.bounds();
-      return Text(t, { space: 'hud', at: [b.x - 14 * ctx.uiScale, b.y + b.h * 0.42], align: 'right', size: ctx.narrow ? 13 : 15, color: K.muted, z: 30 });
+      return Text(t, { space: 'hud', at: [b.x - gapPx, b.y + b.h * 0.42], align: 'right', size: nameSize, color: K.muted, z: 30 });
     });
     await ctx.play(LaggedStart(names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
   });
@@ -785,16 +872,20 @@
     S.st = st;
     await showPair(ctx, st);
     const g = st.g;
-    // the Dormouse snores beside his diagram
-    const big = ctx.narrow ? 60 : 104, thin = { stroke: K.text, width: 2, z: 5 };
-    const at = ctx.narrow ? [-3.5, -2.2] : [0.2, 1.6];
+    // the Dormouse snores beside his diagram. A phone has no room beside it, so there he sleeps, smaller, at the left of the
+    // two free rows under the statement (the next step writes in the first row under it), his z's rising in those rows
+    const big = ctx.narrow ? 50 : 104, thin = { stroke: K.text, width: 2, z: 5 };
+    const at = ctx.narrow ? [g.cR[0] - 2.6, rowMid(ctx, g, g.cR, 3)[1] + 0.25] : [0.2, 1.6];
     const sleeper = new Glyph(GLY.dormouse, { at, size: big, style: thin, z: 5 });
     ctx.scene.add(sleeper);
     await ctx.play(Create(sleeper, { runTime: 1.1 }));
-    const zs = [0, 1, 2].map((i) => Text('z', { at: [at[0] + 0.55 + i * 0.32, at[1] + 0.35 + i * 0.5], size: 14 + i * 4, color: K.muted, z: 30 }));
+    // the z's rise up and to the right, away from the circle; on a phone they drift more to the right than up
+    const zAt = (i) => (ctx.narrow ? [at[0] + 0.75 + 0.55 * i, at[1] + 0.1 + 0.25 * i] : [at[0] + 0.55 + i * 0.32, at[1] + 0.35 + i * 0.5]);
+    const zs = [0, 1, 2].map((i) => Text('z', { at: zAt(i), size: (ctx.narrow ? 12 : 14) + i * 4, color: K.muted, z: 30 }));
     ctx.scene.add(...zs);
     hide(zs);
-    await ctx.play(LaggedStart(zs.map((m) => AnimGroup([FadeIn(m, { runTime: 0.8, to: 1 }), Shift(m, [0.25, 0.5], { runTime: 1.6 })])), { lagRatio: 0.45 }));
+    const drift = ctx.narrow ? [0.25, 0.2] : [0.25, 0.5];
+    await ctx.play(LaggedStart(zs.map((m) => AnimGroup([FadeIn(m, { runTime: 0.8, to: 1 }), Shift(m, drift, { runTime: 1.6 })])), { lagRatio: 0.45 }));
     // for him, sleeping and breathing are the same moments: the two circles slide together
     await ctx.play(st.eR.morph({ a: { c: [0, 0], r: 0.93 }, b: { c: [0, 0], r: 1 } }));
     // one circle now: one label for both
@@ -847,7 +938,7 @@
   }
 
   beat('recipes', {
-    learn: 'Now in letters. Swap the two halves of $a \\to b$ and you get its converse, $b \\to a$: watch the two letters trade places.',
+    learn: 'Each move again, in letters. Swap the halves of $a \\to b$ and you get its converse, $b \\to a$: watch $a$ and $b$ trade places.',
     teach: 'The converse: swap the halves.',
     ask: 'What is the converse of a → b?',
     answer: 'b → a: the hypothesis and the conclusion trade places.',
@@ -1047,7 +1138,7 @@
   });
 
   beat('alice-differ', {
-    learn: 'Someone who keeps a secret means things they never say. So Alice’s converse can be false, the two differ, and the Hatter is right.',
+    learn: 'A person keeping a secret means something but never says it. So “If I mean it, I say it” can be false: the Hatter is right.',
     teach: 'Alice’s converse can be false.',
     ask: 'Why do Alice’s two sentences differ?',
     answer: 'A person who keeps a secret means it but does not say it, so “if I mean it, I say it” is false. The Hatter is right.',
@@ -1072,7 +1163,7 @@
       `The converse of ${nb(`${A_} → ${B_}`)} is ${nb(`${B_} → ${A_}`)}: swap the halves. It can be false even when ${nb(`${A_} → ${B_}`)} is true.`,
       `The inverse is ${nb(`not ${A_} → not ${B_}`)}: deny both halves. It can be false too.`,
       `The contrapositive is ${nb(`not ${B_} → not ${A_}`)}: swap and deny. It is logically equivalent to ${nb(`${A_} → ${B_}`)}: both true, or both false.`,
-      'Logically equivalent statements draw the same diagram, so they are both true or both false.',
+      `Logically equivalent statements draw the same diagram: ${nb(`${A_} → ${B_}`)} goes with its contrapositive, and the converse with the inverse. Each pair is both true or both false.`,
     ], { size: ctx.narrow ? 16 : 20 });
   });
 
@@ -1098,9 +1189,9 @@
     await ctx.play(Write(shout));
   });
 
-  // the captions take the colors of the sentences and circles: "I sleep" (and its denial) teal, "I breathe" gold, and in
-  // formulas the letters a teal and b gold; plain-word "a" is the article, so the letters are tinted inside TeX only
-  const TINT = [['I sleep', K.hyp, 'text'], ['I breathe', K.con, 'text'], ['I do not sleep', K.hyp, 'text'], ['I do not breathe', K.con, 'text'],
-    ['a', K.hyp, 'tex'], ['b', K.con, 'tex']];
+  // the captions take the colors of the sentences and circles: "I sleep" teal, "I breathe" gold, and in formulas the letters
+  // a teal and b gold; plain-word "a" is the article, so the letters are tinted inside TeX only. A denied phrase ("I do not
+  // sleep") stays untinted: on screen its "not" is white, and a caption cannot color the phrase around a white word
+  const TINT = [['I sleep', K.hyp, 'text'], ['I breathe', K.con, 'text'], ['a', K.hyp, 'tex'], ['b', K.con, 'tex']];
   root.LESSON = { title: 'Equivalent Statements', beats, tint: TINT };
 })(window);

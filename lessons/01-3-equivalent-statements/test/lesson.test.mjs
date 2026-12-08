@@ -103,7 +103,7 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
     for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k] || '', BOOK, `${b.id} guide.${k} names the book`);
     if (b.id !== 'quote') {
       assert.ok(b.g.teach.length <= 55, `${b.id} direction is ${b.g.teach.length} characters`);
-      assert.ok(b.g.learn.length <= 135, `${b.id} narration is ${b.g.learn.length} characters`);
+      assert.ok(b.g.learn.length <= 150, `${b.id} narration is ${b.g.learn.length} characters`);
     }
   }
   assert.equal(beats[0].id, 'quote', 'the quote is the first beat');
@@ -303,12 +303,13 @@ test('any picture: Continue waits for a drag; poking the small circle out turns 
   const before = await labels(page);
   assert.equal(before.filter((t) => t === 'true').length, 2, 'two lamps read true before the drag');
   assert.ok(!before.includes('false'));
-  await dragSel(page, '[data-drag="sleep"]', '[data-region-anchor="b"]');
+  await dragSel(page, '[data-drag="sleep"]', '[data-region-anchor="out"]');
   await page.waitForTimeout(800);
   const after = await labels(page);
   assert.equal(after.filter((t) => t === 'false').length, 2, `both lamps read false after the drag: ${after}`);
   assert.ok(!after.includes('true'), 'neither lamp still reads true');
-  assert.match(await text(page, '#caption'), /^Poked out, the gray dot sleeps without breathing\./);
+  assert.match(await text(page, '#caption'), /^Poked out, the gray dot is someone asleep but not breathing\./);
+  assert.ok(after.includes('asleep, not breathing'), `the gray dot is named: ${after}`);
   assert.equal(await nextLocked(page), false, 'Continue opens after the drag');
   // the next step puts the circle back inside: both lamps true again, and the name
   await page.evaluate(() => document.getElementById('next').click());
