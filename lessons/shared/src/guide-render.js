@@ -30,6 +30,9 @@
     const o = s.overview || {};
     const sec = (id, title, body) => `<section id="${id}"><h2>${esc(title)}</h2>${body}</section>`;
     const out = [];
+    // a way back from the guide: to this lesson, or to the course at this lesson's chapter (on the site)
+    const chap = /\/learn\/(\d\d)-[a-z0-9-]+\/[^/]*$/.exec(location.pathname);
+    out.push(`<nav class="guide-back"><a href="index.html">\u2190 Back to the lesson</a>${chap ? ` <a href="../../index.html#/learn/geometry/${+chap[1]}">All lessons</a>` : ''}</nav>`);
     out.push(`<header><p class="kicker">Teacher's guide</p><h1>${esc(lesson.title)}</h1><p class="note">For the teacher. Not for projecting.</p></header>`);
     const q = window.LESSON_QUOTE;
     const quoteHtml = q && q.text ? `<blockquote id="quote" class="quote"><p>${tex(q.text)}</p><footer>${esc(window.Q ? window.Q.byline(q) : '\u2014 ' + q.who)}${q.source ? `<br><span class="src">Source: ${tex(q.source)}${q.attributed ? ' (the wording is traditional, not documented)' : ''}</span>` : ''}</footer></blockquote>` : '';

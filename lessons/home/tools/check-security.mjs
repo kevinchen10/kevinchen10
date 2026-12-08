@@ -188,14 +188,16 @@ try {
     await visit('home: deep links', async () => {
       for (const h of ['#/learn', '#/learn/geometry', '#/learn/geometry/1', '#/learn/geometry/2', '#/learn/geometry/3', '#/learn/nowhere']) { await page.goto('about:blank'); await page.goto(BASE + h); await wait(2600); }
     });
-    await visit('home: a lesson guide from its panel (new tab)', async () => {
+    await visit('home: a lesson guide from its panel, then its back links', async () => {
       await page.goto(BASE + '#/learn/geometry/1'); await wait(3000);
       await page.locator('.zm-mode button[data-m="teach"]').click(); await wait(1500); // the guide button shows in teach mode
       const g = page.locator('.zm-guide').first();
       if (!(await g.count())) return note('no guide link on the chapter view');
-      const [popup] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }), g.click()]);
-      await popup.waitForLoadState('load'); await popup.waitForTimeout(2500);
-      await popup.close();
+      await g.click();
+      await page.waitForURL(/\/learn\/[^/]+\/guide\.html$/, { timeout: 15000 }); await wait(2500);
+      await page.locator('.guide-back a').nth(1).click(); await wait(3000);   // All lessons: the course at this chapter
+      await page.goto(BASE + 'learn/01-1-drawing-conclusions/guide.html'); await wait(1500);
+      await page.locator('.guide-back a').first().click(); await wait(2500); // Back to the lesson
     });
     await visit('home → lesson → back', async () => {
       await page.goto(BASE + '#/learn/geometry/1'); await wait(3000);
