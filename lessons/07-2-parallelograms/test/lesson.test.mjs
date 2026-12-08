@@ -72,16 +72,16 @@ async function dragWorld(page, from, to) {
 }
 const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '').replace(/∘/g, '°'); }));
 
-const N = 39;
+const N = 35;
 const IDS = ['quote', 'octopus', 'octo-guess', 'surprise', 'what-share', 'abcd', 'symbol', 'sides-guess', 'sides-drag', 'confess', 'diagonal-db',
   'alt-lines', 'alt-1', 'alt-2', 'asa-parts', 'asa', 'sides-thm', 'consec-guess', 'consec-why', 'consec-all', 'opp-guess', 'angles-thm',
-  'diagonals', 'diag-guess', 'diag-drag', 'bisect', 'diag-angles', 'diag-proof', 'diag-thm', 'sled', 'sled-solve', 'stag-guess', 'stag-solve',
+  'diagonals', 'diag-guess', 'diag-drag', 'bisect', 'diag-angles', 'diag-proof', 'diag-thm',
   'your-turn', 'your-turn-why', 'your-turn-pairs', 'resolve', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop()]; })));
 const RED = ['#fc6255', 'rgb(252, 98, 85)'], GREEN = ['#83c167', 'rgb(131, 193, 103)'];
-const OPTS = { 'octo-guess': ['a', 'b', 'c'], 'sides-guess': ['always', 'some', 'never'], 'consec-guess': ['d90', 'd180', 'd360'], 'opp-guess': ['eq', 'sum', 'none'], 'diag-guess': ['eq', 'gt', 'dep'], 'stag-guess': ['ge-et', 'ge-sa'], 'your-turn': ['x20', 'x35', 'x40'] };
+const OPTS = { 'octo-guess': ['a', 'b', 'c'], 'sides-guess': ['always', 'some', 'never'], 'consec-guess': ['d90', 'd180', 'd360'], 'opp-guess': ['eq', 'sum', 'none'], 'diag-guess': ['eq', 'gt', 'dep'], 'your-turn': ['x20', 'x35', 'x40'] };
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -149,7 +149,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before every guess', 
 test('on a phone, a caption never wraps inside an equation', async () => {
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   const eqs = () => page.evaluate(() => { const lh = parseFloat(getComputedStyle(document.querySelector('#caption')).lineHeight); return [...document.querySelectorAll('#caption .cap > .eq')].map((s) => [s.textContent.replace(/\s+/g, ' '), Math.round(s.getBoundingClientRect().height / lh)]); });
-  for (const [id, want] of [['your-turn', '∡A = (x + 40)°.'], ['sled-solve', '2x + 10 = 30 − 3x,'], ['opp-guess', null], ['your-turn-why', '3x + (x + 40) = 180:']]) {
+  for (const [id, want] of [['your-turn', '∡A = (x + 40)°.'], ['opp-guess', null], ['your-turn-why', '3x + (x + 40) = 180:']]) {
     await goTo(page, await idx(page, id)); await settle(page);
     await page.waitForTimeout(150);
     const got = await eqs();
@@ -238,22 +238,14 @@ test('the three Properties appear on cards, by name, with their statements', asy
   await ctx.close();
 });
 
-test('SLED: x = 4 and SL = ED = 18; STAG: x = −9, GE = ET = 11, GT = 22, SA = 30, SE = EA = 15', async () => {
+test('one practice beat only: SLED and STAG are gone, CART is the your-turn', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'sled-solve')); await settle(page);
-  let l = await labelsText(page);
-  for (const s of ['2(x+5)=3(10−x)', '2x+10=30−3x', '5x=20', 'x=4']) assert.ok(l.includes(s), `SLED shows ${s}: ${l.join('|')}`);
-  assert.equal(l.filter((s) => s === '18').length, 2);
-  const o = await guessOn(LAPTOP, 'stag-guess', tapOpt('ge-sa'));
-  assert.match(await capS(o.page), /^SAistheotherdiagonal,thewholeofit/);
-  await goTo(o.page, await idx(o.page, 'stag-solve')); await settle(o.page);
-  l = await labelsText(o.page);
-  for (const s of ['x+20=2−x', '2x=−18', 'x=−9', 'GE=ET=11,GT=22', 'SA=2(6+9)=30']) assert.ok(l.includes(s), `STAG shows ${s}: ${l.join('|')}`);
-  assert.equal(l.filter((s) => s === '11').length, 2);
-  assert.equal(l.filter((s) => s === '15').length, 2);
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.equal(IDS.filter((id) => /^Your turn/.test((g[id] && g[id].learn) || '')).length, 1);
+  assert.doesNotMatch(JSON.stringify(g), /SLED|STAG/);
+  assert.equal(IDS[IDS.indexOf('diag-thm') + 1], 'your-turn');
   assert.deepEqual(errors, []);
-  assert.deepEqual(o.errors, []);
-  await ctx.close(); await o.ctx.close();
+  await ctx.close();
 });
 
 test('your turn: the tempting x = 20 gets its own explanation and a cross; CART then reads 105°, 75°, 105°, 75°', async () => {
@@ -295,7 +287,7 @@ test('first-timer order, the one confession, and no answer given before it is as
   assert.doesNotMatch(upTo('opp-guess'), /∡A = ∡C|opposite angles are equal/);
   assert.doesNotMatch(upTo('diag-guess'), /AE = EC|bisect|midpoint/);
   assert.doesNotMatch(upTo('your-turn'), /x = 35|105/);
-  for (const id of ['octo-guess', 'sides-guess', 'consec-guess', 'opp-guess', 'diag-guess', 'stag-guess', 'your-turn']) assert.match(g[id].learn, /[Tt]ap (A, B or C|Always|90°|one of the three|one of the two|20, 35 or 40)/, `${id} says what to tap`);
+  for (const id of ['octo-guess', 'sides-guess', 'consec-guess', 'opp-guess', 'diag-guess', 'your-turn']) assert.match(g[id].learn, /[Tt]ap (A, B or C|Always|90°|one of the three|one of the two|20, 35 or 40)/, `${id} says what to tap`);
   await ctx.close();
 });
 

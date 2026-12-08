@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 39);
+  assert.equal(rows.length, 35);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['x = 4', 'SL = ED = 18', 'x = −9', 'GE = ET = 11, GT = 22', 'SA = 30', 'SE = EA = 15', 'x = 35', '105°', '75°', 'Parallelogram Sides Property', 'Parallelogram Angles Property', 'Parallelogram Diagonals Property', 'A.S.A.', 'Supplement Theorem', 'Same-Side Interior Angles Property', 'Alternate Interior Angles Property', 'AC = 7.2', 'DB = 5.0']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['x = 35', '105°', '75°', 'Parallelogram Sides Property', 'Parallelogram Angles Property', 'Parallelogram Diagonals Property', 'A.S.A.', 'Supplement Theorem', 'Same-Side Interior Angles Property', 'Alternate Interior Angles Property', 'AC = 7.2', 'DB = 5.0']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
   await ctx.close();

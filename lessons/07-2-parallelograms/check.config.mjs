@@ -26,7 +26,6 @@ export default {
     'opp-guess': opt('eq', 'sum'),
     'diag-guess': opt('eq', 'dep'),
     'diag-drag': { right: reshape('diag-drag', [['AE', 'EC'], ['DE', 'EB']]) },
-    'stag-guess': opt('ge-et', 'ge-sa'),
     'your-turn': opt('x35', 'x20'),
   },
 };

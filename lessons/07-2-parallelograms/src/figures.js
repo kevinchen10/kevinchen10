@@ -49,9 +49,6 @@
       { B: [1.8, -2.2], D: [-0.8, 2.0] },
       { B: [2.2, -0.8], D: [-3.4, 1.6] },
     ],
-    SLED: { S: [-2.8, -1.3], L: [2.2, -1.3], E: [3.2, 1.3], D: [-1.8, 1.3] },
-    STAG: { S: [-2.6, -1.2], T: [2.4, -1.2], A: [3.2, 1.2], G: [-1.8, 1.2] },
-    STAG_E: [0.3, 0],
     CART: { C: [-2, -1.3], A: [2.6, -1.3], R: [1.9, 1.31], T: [-2.7, 1.31] },
     // the teaser's room, seen from the doorway: the back wall, the corner lines, two windows; two people in the back corners
     ROOM: {

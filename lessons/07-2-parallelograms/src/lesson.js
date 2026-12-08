@@ -2,8 +2,8 @@
 // angle and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (octopus) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors, one per quantity: gold the sides AB and DC (SL and ED in SLED), pink AD and BC, teal ∠1 = ∠2 and ∠A = ∠C (∠C = ∠R in
-// CART), lavender ∠3 = ∠4, ∠5 = ∠6 and ∠B = ∠D (∠A = ∠T in CART), violet the diagonal AC (SA in STAG); DB and GT are white.
+// Colors, one per quantity: gold the sides AB and DC, pink AD and BC, teal ∠1 = ∠2 and ∠A = ∠C (∠C = ∠R in
+// CART), lavender ∠3 = ∠4, ∠5 = ∠6 and ∠B = ∠D (∠A = ∠T in CART), violet the diagonal AC; DB is white.
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
   const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, MoveAlong, Anim } = E;
@@ -103,16 +103,6 @@
     return new Label(tex, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 6 + (k + 0.5) * lineH(ctx)], size: s, color: o.color || K.text, z: 30 });
   }
   const topIns = (ctx, rows) => ({ top: rows * lineH(ctx) + 10 });
-  // A column of KaTeX lines (the working of a computation): at the right of a wide stage, at the top of a narrow one.
-  function stack(ctx, texs) {
-    const ui = ctx.uiScale, n = ctx.narrow;
-    if (n) return { rows: texs.map((t, k) => topLine(ctx, k, t)), inset: topIns(ctx, texs.length) };
-    const size = 20, w = Math.max(...texs.map((t) => W.measure(t, { tex: true, size: size * ui }).w));
-    const right = ctx.size.w - ctx.insets.right - 16 * ui, x = right - w, h = lineH(ctx);
-    const y0 = (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2 - (texs.length * h) / 2;
-    const rows = texs.map((t, k) => new Label(t, { space: 'hud', at: [x, y0 + (k + 0.5) * h], align: 'left', size, color: K.text, z: 30 }));
-    return { rows, inset: { right: Math.ceil(w + 40 * ui) } };
-  }
   // A card sizes its box from a measurement of its text that is kept for good: measured before the bold face has
   // loaded, the box comes out a line short. So the faces are loaded first (at most 1.5 s).
   async function cardFonts() {
@@ -809,105 +799,6 @@
     await showCard(ctx, CARD_DIAG, (ins) => ABCD_SPEC(ctx, ins));
   });
 
-  // ================================================================== SLED and STAG: the properties at work
-  const SLED_SPEC = (ctx, ins) => spec([-3.6, -1.9, 4.0, 1.9], { topPx: 30, botPx: 30, ins, maxS: 70 });
-  beat('sled', {
-    learn: 'Putting the properties to work: in ▱SLED, side SL is 2(x + 5) long and side ED is 3(10 − x). They’re opposite sides, so they’re equal.',
-    teach: 'SL and ED are opposite: equal.',
-    ask: 'In ▱SLED, SL = 2(x + 5) and ED = 3(10 − x). Why are these two expressions equal?',
-    answer: 'SL and ED are opposite sides of a parallelogram, so they are equal (Parallelogram Sides Property).',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    camNow(ctx, SLED_SPEC(ctx));
-    const P = (S.sled = polyOf(ctx, WD.SLED, { poly: { sides: { SL: { color: K.gold, label: '2(x + 5)', labelColor: K.gold }, ED: { color: K.gold, label: '3(10 - x)', labelColor: K.gold } } } }));
-    await ctx.play(P.show());
-    const pm = [P.par('SL', 1, { color: K.gold }), P.par('DE', 1, { color: K.gold }), P.par('SD', 2, { color: K.pink }), P.par('LE', 2, { color: K.pink })];
-    await ctx.play(AnimGroup(pm.map((m) => m.show())));
-    await ctx.play(AnimGroup([P.side('SL').flash(), P.side('ED').flash()]));
-  });
-
-  const SLED_WORK = ['2(x + 5) = 3(10 - x)', '2x + 10 = 30 - 3x', '5x = 20', 'x = 4'];
-  beat('sled-solve', {
-    learn: 'Set them equal: 2(x + 5) = 3(10 − x), so 2x + 10 = 30 − 3x, 5x = 20 and x = 4. Then SL = 18 and ED = 18.',
-    teach: 'x = 4, so SL = ED = 18.',
-    ask: 'Find x, SL and ED.',
-    answer: '2(x + 5) = 3(10 − x) gives 2x + 10 = 30 − 3x, so 5x = 20 and x = 4. SL = 2(4 + 5) = 18 and ED = 3(10 − 4) = 18.',
-  }, async (ctx) => {
-    ctx.say();
-    const P = S.sled;
-    const st = (S.work = stack(ctx, SLED_WORK));
-    await ctx.play(cam(ctx, SLED_SPEC(ctx, st.inset), { runTime: 0.8 }));
-    for (const r of st.rows) await ctx.play(Write(r, { runTime: 0.7 }));
-    await ctx.play(Indicate(st.rows[3], { scale: 1.15 }));
-    P.side('SL').set({ label: '18' });
-    P.side('ED').set({ label: '18' });
-    await ctx.play(AnimGroup([P.side('SL').flash(), P.side('ED').flash()]));
-  });
-
-  const STAG_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.0, -1.5, 3.6, 1.5] : [-3.4, -1.8, 4.0, 1.8], { topPx: 30, botPx: 48, ins, maxS: 70 });
-  const STAG_ITEMS = [{ id: 'ge-et', text: 'x + 20 = 2 - x', tex: true }, { id: 'ge-sa', text: 'x + 20 = 2(6 - x)', tex: true }];
-  const STAG_SAY = {
-    'ge-et': 'Yes. The diagonals bisect each other, so E is the midpoint of GT: GE = ET.',
-    'ge-sa': 'SA is the other diagonal, the whole of it; nothing makes it equal to GE. E is the midpoint of GT, so GE = ET.',
-  };
-  beat('stag-guess', {
-    learn: 'In ▱STAG, diagonals SA and GT cross at E: GE = x + 20, ET = 2 − x, SA = 2(6 − x). Which equation finds x? Tap one of the two below.',
-    teach: 'Tap one of the two equations below.',
-    ask: 'In ▱STAG the diagonals SA and GT cross at E; GE = x + 20, ET = 2 − x, SA = 2(6 − x). Which equation finds x?',
-    answer: 'x + 20 = 2 − x: the diagonals bisect each other, so E is the midpoint of GT and GE = ET.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const w = (S.opts = options(ctx, STAG_ITEMS, ctx.narrow ? {} : { layout: 'row' }));
-    camNow(ctx, STAG_SPEC(ctx, { bottom: w.inset().bottom }));
-    const P = (S.stag = polyOf(ctx, WD.STAG));
-    await ctx.play(P.show());
-    const Ept = P.point('E', () => WD.STAG_E, { nameDeg: -90 });
-    S.stE = Ept;
-    const sz = ctx.narrow ? 15 : 17;
-    S.sa = P.seg('S', 'A', { color: K.violet, width: 2.5 });
-    // each label sits in its own one of the four triangles the diagonals make: GE's in GSE, ET's in ETA, SA's in SET
-    S.ge = P.seg('G', 'E', { color: K.text, label: 'x + 20', size: sz, side: -1, labelAt: ctx.narrow ? 0.35 : 0.55 });
-    S.et = P.seg('E', 'T', { color: K.text, label: '2 - x', size: sz, side: 1 });
-    // SA's length, named in full under side ST: a bare label beside SA would read as the length of the half SE
-    S.saLab = new Label('\\mathrm{SA} = 2(6 - x)', { at: () => FIG.lerpPt(P.pt('S'), P.pt('T'), 0.5), dy: 30 * ctx.uiScale, size: sz, color: K.violet, z: 20 });
-    await ctx.play(LaggedStart([Create(S.sa.line, { runTime: 0.8 }), AnimGroup([Create(S.ge.line, { runTime: 0.8 }), Create(S.et.line, { runTime: 0.8 })])], { lagRatio: 0.5 }));
-    await ctx.play(Ept.show());
-    await ctx.play(AnimGroup([Write(S.ge.label, { runTime: 0.6 }), Write(S.et.label, { runTime: 0.6 }), Write(S.saLab, { runTime: 0.6 })]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'ge-et' });
-    say(ctx, STAG_SAY[g] || STAG_SAY['ge-et'], 'GE = ET.');
-    await ctx.play(w.reveal('ge-et'));
-    S.stTicks = [P.ticks('GE', 2, { color: K.text, at: 0.3 }), P.ticks('ET', 2, { color: K.text, at: 0.7 })];
-    await ctx.play(AnimGroup(S.stTicks.map((t) => t.show())));
-  });
-
-  const STAG_WORK = ['x + 20 = 2 - x', '2x = -18', 'x = -9', '\\mathrm{GE} = \\mathrm{ET} = 11,\\ \\mathrm{GT} = 22', `${vi('\\mathrm{SA}')} = 2(6 + 9) = 30`];
-  beat('stag-solve', {
-    learn: 'x + 20 = 2 − x gives x = −9. That’s fine, since only lengths must be positive: GE = ET = 11, GT = 22; SA = 30, halves 15 and 15.',
-    teach: 'x = −9: GT = 22, SA = 30.',
-    ask: 'Find x, GE, GT, SA and SE.',
-    answer: 'x + 20 = 2 − x gives x = −9. GE = −9 + 20 = 11 and ET = 2 + 9 = 11, so GT = 22. SA = 2(6 + 9) = 30, and SE = EA = 15.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(S.opts.hide());
-    S.opts = null;
-    const st = (S.work = stack(ctx, STAG_WORK));
-    await ctx.play(cam(ctx, STAG_SPEC(ctx, st.inset), { runTime: 0.8 }));
-    for (const r of st.rows.slice(0, 3)) await ctx.play(Write(r, { runTime: 0.6 }));
-    S.ge.set({ label: '11' });
-    S.et.set({ label: '11' });
-    await ctx.play(AnimGroup([Write(st.rows[3], { runTime: 0.7 }), S.ge.flash(), S.et.flash()]));
-    const P = S.stag, sz = ctx.narrow ? 15 : 17;
-    // SE's label in the triangle SET, EA's in GEA: clear of GE's (in GSE) and ET's (in ETA); near E on a phone, where those triangles are widest
-    const se = P.seg('S', 'E', { color: K.violet, width: 2.5, label: '15', labelColor: K.violet, size: sz, side: -1, labelAt: ctx.narrow ? 0.72 : 0.5 });
-    const ea = P.seg('E', 'A', { color: K.violet, width: 2.5, label: '15', labelColor: K.violet, size: sz, side: 1, labelAt: ctx.narrow ? 0.28 : 0.5 });
-    ctx.scene.add(se.line, ea.line);
-    await ctx.play(AnimGroup([FadeOut(S.saLab, { runTime: 0.4 }), Write(st.rows[4], { runTime: 0.7 })]));
-    await ctx.play(AnimGroup([Write(se.label, { runTime: 0.5 }), Write(ea.label, { runTime: 0.5 })]));
-  });
-
   // ================================================================== your turn: CART
   const CART_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.1, -1.75, 3.1, 1.75] : [-3.4, -1.9, 3.4, 1.9], { topPx: 30, botPx: 30, ins, maxS: 70 });
   const YT_ITEMS = [{ id: 'x20', text: '20' }, { id: 'x35', text: '35' }, { id: 'x40', text: '40' }];
@@ -1057,6 +948,6 @@
     await ctx.play(LaggedStart([R.small.show(), R.big.show()], { lagRatio: 0.6 }));
   });
 
-  void Succession; void pk; void gd; void Text;
+  void Succession; void pk; void gd; void Text; void vi;
   root.LESSON = { title: 'Parallelograms', beats };
 })(window);
