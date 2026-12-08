@@ -82,7 +82,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 43);
+  assert.equal(beats.length, 46);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -154,7 +154,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone', async () => {
-  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'jud-x': ['x22', 'x34', 'x36'], 'your-turn': ['less', 'eq76', 'more'] };
+  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], 'which-move': ['slide', 'fold', 'spin'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'other-guess': ['an', 'cb', 'cn'], 'jud-x': ['x22', 'x34', 'x36'], 'your-turn': ['less', 'eq76', 'more'] };
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
     for (const [id, ids] of Object.entries(PICKS)) {
@@ -268,8 +268,8 @@ test('first-timer order: each thing is shown before it is named or asked about',
   before('ufo', 'sight-angles'); before('sight-angles', 'stops'); before('stops', 'always'); before('always', 'fly');
   before('triangle', 'interior-exterior'); before('interior-exterior', 'exterior'); before('exterior', 'linear-pair'); before('linear-pair', 'definition');
   before('definition', 'per-vertex'); before('per-vertex', 'all-six'); before('all-six', 'remote'); before('remote', 'fly-c'); before('fly-c', 'theorem');
-  before('theorem', 'proof-figure'); before('vertical', 'sas'); before('sas', 'half-turn'); before('split', 'whole-guess'); before('proved', 'proof-table');
-  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-copy'); before('other-copy', 'vertical-swap'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
+  before('theorem', 'proof-figure'); before('proof-figure', 'goal'); before('goal', 'which-move'); before('which-move', 'half-turn'); before('half-turn', 'midpoint'); before('midpoint', 'double'); before('vertical', 'sas'); before('sas', 'matching'); before('split', 'whole-guess'); before('proved', 'proof-table');
+  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('three-kinds', 'true-false'); before('true-false', 'tf-why');
   before('jud', 'jud-x'); before('jud-x', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);

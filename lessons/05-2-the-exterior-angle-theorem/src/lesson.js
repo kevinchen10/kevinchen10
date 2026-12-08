@@ -1,4 +1,4 @@
-// "The Exterior Angle Theorem": the opening quote, then 42 beats, written for someone meeting the topic for the first time:
+// "The Exterior Angle Theorem": the opening quote, then 45 beats, written for someone meeting the topic for the first time:
 // every angle is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (ufo) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -569,10 +569,10 @@
 
   // ================================================================== 17. proof-figure
   beat('proof-figure', {
-    learn: 'Take any triangle ABC, with side AB extended past B to D. We’ll prove $\\measuredangle CBD > \\measuredangle C$. The plan: copy $\\angle C$ inside $\\angle CBD$.',
+    learn: 'Take any triangle ABC, with AB extended past B to D. Is $\\angle CBD$ bigger than $\\angle C$? Measuring one triangle can’t prove it for all.',
     teach: 'Prove: $\\measuredangle CBD > \\measuredangle C$.',
-    ask: 'What do we set out to prove, and what is the plan?',
-    answer: 'That the exterior angle ∠CBD is greater than the remote interior angle ∠C, by building a copy of ∠C that fits inside ∠CBD.',
+    ask: 'What do we set out to prove, and why not just measure?',
+    answer: 'That the exterior angle ∠CBD is greater than the remote interior angle ∠C. A measurement shows it for this one triangle only; the theorem is about every triangle.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -590,36 +590,124 @@
     await ctx.play(LaggedStart([S.pf.cbd.show(), S.pf.c.show()], { lagRatio: 0.5 }));
     const m = note(ctx, 0, `\\text{Prove: }${pk(mA('CBD'))} > ${tl(mA('C'))}`);
     await ctx.play(Write(m, { runTime: 1 }));
+    // a measurement, for this one triangle only
+    const v = X.proofAngles();
+    S.measure = note(ctx, 1, `${tl(mA('C'))} \\approx ${deg(v.C)},\\ ${pk(mA('CBD'))} \\approx ${deg(v.CBD)}\\ \\text{(this one only)}`, { color: K.muted });
+    S.notes[1] = null;
+    await ctx.play(Write(S.measure, { runTime: 0.9 }));
+  });
+
+  // ================================================================== goal: a copy of ∠C inside ∠CBD would make it a part of a whole
+  const rotAbout = (p, c, d) => { const a = d * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; };
+  // a wedge for the angle at v from heading of p to heading of q, radius r (world)
+  const wedgePts = (v, p, q, r) => {
+    const a = Math.atan2(p[1] - v[1], p[0] - v[0]), b0 = Math.atan2(q[1] - v[1], q[0] - v[0]);
+    let d = b0 - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    return [v, ...Array.from({ length: 17 }, (_, i) => [v[0] + r * Math.cos(a + d * i / 16), v[1] + r * Math.sin(a + d * i / 16)])];
+  };
+  const wedgeR = (ctx) => (arcR(ctx, 1) * ctx.uiScale) / ctx.scene.cam.s;
+  beat('goal', {
+    learn: 'The two angles sit at different corners. But a copy of $\\angle C$ at B, inside $\\angle CBD$, would be a part of it, and a whole is greater than its part.',
+    teach: 'Wanted: a copy of $\\angle C$ inside $\\angle CBD$.',
+    ask: 'The angles sit at different corners: how would a copy of ∠C at B, inside ∠CBD, help?',
+    answer: 'The copy would be a part of ∠CBD, and a whole is greater than its part, so ∡CBD would be greater than the copy, which has the size of ∠C.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.measure, 0.5);
+    S.measure = null;
+    // the imagined copy: a dashed teal wedge at B, opening from BC toward D
+    S.pf.ghost = new PathMob(wedgePts(PF.B, PF.C, PF.P, wedgeR(ctx)), { closed: true, stroke: K.teal, width: 2, dash: '5 4', z: 13, style: { fill: K.teal, fillOpacity: 0.12 } });
+    await ctx.play(S.pf.c.flash());
+    await ctx.play(Create(S.pf.ghost, { runTime: 1 }));
+    await ctx.play(S.pf.cbd.flash());
+  });
+
+  // ================================================================== which-move: what carries an angle elsewhere without changing its size?
+  const MOVE_ITEMS = [{ id: 'slide', text: 'Slide it across' }, { id: 'fold', text: 'Fold it over' }, { id: 'spin', text: 'Spin it half a turn' }];
+  beat('which-move', {
+    learn: 'What could carry $\\angle C$ over to B without changing its size, and land it inside $\\angle CBD$? Tap one of the three moves below.',
+    teach: 'Tap one of the three moves below.',
+    ask: 'Which move carries ∠C to B, keeping its size, and lands it inside ∠CBD?',
+    answer: 'A half turn: spinning the triangle half around a point keeps every length and angle. A slide or a fold keeps the sizes too, but lands the copy outside ∠CBD.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, MOVE_ITEMS));
+    await ctx.play(cam(ctx, proofSpec(ctx, PROOF_TOP, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'spin' });
+    const SAY = {
+      spin: 'Yes, a half turn. A spun triangle keeps every length and every angle, and the spin turns $\\angle C$ around to open into $\\angle CBD$.',
+      slide: 'A slide keeps the size, but $\\angle C$ opens downward, so a copy slid to B opens below line AD, outside $\\angle CBD$. A half turn works.',
+      fold: 'A fold keeps the size, but folding C onto B leaves the copy on A’s side of line CB, outside $\\angle CBD$. A half turn works.',
+    };
+    ctx.say(SAY[g], 'A half turn keeps every size.');
+    await ctx.play(w.reveal('spin'));
+  });
+
+  // ================================================================== half-turn: spin about the middle of CB, so C lands on B
+  // a white copy of a triangle, carrying a colored wedge at one corner, that turns half a turn about c
+  function halfTurnCopy(ctx, tri3, c, wedge, color) {
+    const r = wedgeR(ctx);
+    const base = tri3.map((p) => p.slice()), wbase = wedgePts(wedge[0], wedge[1], wedge[2], r);
+    const st = { d: 0 };
+    const body = new PathMob(base, { closed: true, stroke: K.text, width: 2.5, z: 13, style: { fill: K.text, fillOpacity: 0.14 } });
+    const wd = new PathMob(wbase, { closed: true, stroke: color, width: 2, z: 14, style: { fill: color, fillOpacity: 0.45 } });
+    const place = () => { body.pts = base.map((p) => rotAbout(p, c, st.d)); wd.pts = wbase.map((p) => rotAbout(p, c, st.d)); };
+    body.addUpdater(place);
+    const turn = new Anim({ runTime: 2.4 }, { update: (a) => { st.d = 180 * a; }, finish: () => { st.d = 180; } });
+    return { mobs: [body, wd], body, wd, turn };
+  }
+  // after the spin the copy stays, faint, so its corners show where the construction must put its points
+  const COPY_DIM = 0.3;
+  beat('half-turn', {
+    learn: 'Spin around which point? The one halfway between C and B: then C lands exactly on B, and the copy of $\\angle C$ lands inside $\\angle CBD$.',
+    teach: 'A half turn about the middle of CB.',
+    ask: 'Around which point must the triangle spin, and why there?',
+    answer: 'The point halfway between C and B: a half turn about it sends C exactly onto B, so the copy of ∠C lands at B, inside ∠CBD.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 0.8 })]));
+    S.opts = null;
+    S.pf.mid = pdot(PF.M);
+    await ctx.play(FadeIn(S.pf.mid, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.pf.mid, { scale: 2, runTime: 0.6 }));
+    const cp = (S.pf.copy = halfTurnCopy(ctx, [PF.A, PF.B, PF.C], PF.M, [PF.C, PF.A, PF.B], K.teal));
+    await ctx.play(FadeIn(cp.mobs, { runTime: 0.6 }));
+    await ctx.play(cp.turn);
+    // the copy's wedge stays on the imagined one; the copy itself stays faint, showing where A landed
+    await ctx.play(AnimGroup([FadeOut(live(S.pf.ghost), { runTime: 0.8 }), fadeTo(cp.body, COPY_DIM)]));
+    S.pf.ghost = null;
   });
 
   // ================================================================== 18. midpoint
   beat('midpoint', {
-    learn: 'Mark M, the midpoint of side CB, so CM = MB. Every segment has exactly one midpoint (Midpoint Postulate).',
+    learn: 'That point is M, the *midpoint* of CB: CM = MB, which is why C lands on B. Each segment has one midpoint (Midpoint Postulate).',
     teach: 'M, the midpoint of CB: CM = MB.',
-    ask: 'Why is CM = MB?',
-    answer: 'M is the midpoint of CB (a segment has exactly one midpoint, by the Midpoint Postulate), and a midpoint cuts a segment into two equal parts.',
+    ask: 'Why is M the midpoint of CB, and why is CM = MB?',
+    answer: 'The spin must send C exactly onto B, so its center is halfway between them. A segment has exactly one midpoint (Midpoint Postulate), and it cuts the segment into two equal parts.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
     S.pf.M = t.point('M', PF.M, { nameDeg: 78 });
     S.pf.t1 = [CH5.ticks(ctx.scene, PF.C, PF.M, 1, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.M, PF.B, 1, { len: tickLen(ctx) })];
-    await ctx.play(S.pf.M.show());
+    await ctx.play(AnimGroup([S.pf.M.show(), FadeOut(live(S.pf.mid), { runTime: 0.3 })]));
+    S.pf.mid = null;
     await ctx.play(LaggedStart(S.pf.t1.map((k) => k.show()), { lagRatio: 0.5 }));
   });
 
   // ================================================================== 19. double
   beat('double', {
-    learn: 'Draw a line from A through M, and go on past M the same distance again, to a point P: MP = AM. The Ruler Postulate lets us place P.',
+    learn: 'And A? The spin carries it through M and as far again. So draw a line from A through M on to P, with MP = AM (Ruler Postulate).',
     teach: 'P on line AM, past M, with MP = AM.',
-    ask: 'How is P placed, and why may we place it?',
-    answer: 'On line AM, past M, with MP = AM; the Ruler Postulate gives a point at any distance along a line.',
+    ask: 'How is P placed, and why there?',
+    answer: 'On line AM, past M, with MP = AM: that is where the half turn about M sends A. The Ruler Postulate gives a point at any distance along a line.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
     S.pf.P = t.point('P', PF.P, { nameDeg: 45 });
     S.pf.AP = t.seg('A', 'P', { color: K.text, width: 2 });
     await ctx.play(S.pf.AP.show({ runTime: 1.4 }));
-    await ctx.play(S.pf.P.show());
+    await ctx.play(AnimGroup([S.pf.P.show(), FadeOut(live(S.pf.copy.body), { runTime: 0.6 })]));
     S.pf.t2 = [CH5.ticks(ctx.scene, PF.A, PF.M, 2, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.M, PF.P, 2, { len: tickLen(ctx) })];
     await ctx.play(LaggedStart(S.pf.t2.map((k) => k.show()), { lagRatio: 0.5 }));
   });
@@ -627,10 +715,10 @@
   // ================================================================== 20. join
   const triFlash = (pts, color = K.text) => ShowPassingFlash(new PathMob([...pts, pts[0]], { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime: 1.1, width: 0.4 });
   beat('join', {
-    learn: 'Join B to P. Now two triangles meet at M: $\\triangle ACM$ on the left and $\\triangle PBM$ on the right.',
+    learn: 'Join B to P. If the spin really works, it carries $\\triangle ACM$ exactly onto $\\triangle PBM$, and $\\angle C$ onto $\\angle CBP$.',
     teach: 'Join BP: $\\triangle ACM$ and $\\triangle PBM$.',
-    ask: 'Which two triangles does the construction make?',
-    answer: '△ACM and △PBM, which meet at M.',
+    ask: 'Which two triangles does the construction make, and what should the spin do with them?',
+    answer: '△ACM and △PBM, which meet at M. The half turn about M should carry △ACM onto △PBM, and ∠C onto ∠CBP.',
   }, async (ctx) => {
     ctx.say();
     S.pf.BP = S.tri.seg('B', 'P', { color: K.text, width: 2 });
@@ -641,7 +729,7 @@
 
   // ================================================================== 21. vertical
   beat('vertical', {
-    learn: 'At M, $\\angle AMC$ and $\\angle PMB$ are vertical angles: lines CB and AP cross there. So they’re equal, by the Vertical Angle Theorem.',
+    learn: 'But a picture can fool us, so let’s prove it. Lines CB and AP cross at M, so $\\angle AMC$ and $\\angle PMB$ are vertical angles: equal.',
     teach: '$\\measuredangle AMC = \\measuredangle PMB$: vertical angles.',
     ask: 'Why is ∡AMC = ∡PMB?',
     answer: 'They are vertical angles, made by the crossing lines CB and AP (Vertical Angle Theorem).',
@@ -681,52 +769,18 @@
     await ctx.play(Write(m, { runTime: 1 }));
   });
 
-  // ================================================================== 23. half-turn
-  const rotAbout = (p, c, d) => { const a = d * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; };
-  // a wedge for the angle at v from heading of p to heading of q, radius r (world)
-  const wedgePts = (v, p, q, r) => {
-    const a = Math.atan2(p[1] - v[1], p[0] - v[0]), b0 = Math.atan2(q[1] - v[1], q[0] - v[0]);
-    let d = b0 - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-    return [v, ...Array.from({ length: 17 }, (_, i) => [v[0] + r * Math.cos(a + d * i / 16), v[1] + r * Math.sin(a + d * i / 16)])];
-  };
-  // a white copy of a triangle, carrying a colored wedge at one corner, that turns half a turn about c
-  function halfTurnCopy(ctx, tri3, c, wedge, color) {
-    const r = (arcR(ctx, 1) * ctx.uiScale) / ctx.scene.cam.s;
-    const base = tri3.map((p) => p.slice()), wbase = wedgePts(wedge[0], wedge[1], wedge[2], r);
-    const st = { d: 0 };
-    const body = new PathMob(base, { closed: true, stroke: K.text, width: 2.5, z: 13, style: { fill: K.text, fillOpacity: 0.14 } });
-    const wd = new PathMob(wbase, { closed: true, stroke: color, width: 2, z: 14, style: { fill: color, fillOpacity: 0.45 } });
-    const place = () => { body.pts = base.map((p) => rotAbout(p, c, st.d)); wd.pts = wbase.map((p) => rotAbout(p, c, st.d)); };
-    body.addUpdater(place);
-    const turn = new Anim({ runTime: 2.4 }, { update: (a) => { st.d = 180 * a; }, finish: () => { st.d = 180; } });
-    return { mobs: [body, wd], body, wd, turn };
-  }
-  beat('half-turn', {
-    learn: 'See it: turn a copy of $\\triangle ACM$ half a turn about M. C lands on B and A lands on P, so it fits $\\triangle PBM$ exactly.',
-    teach: '$\\triangle ACM$ turns onto $\\triangle PBM$.',
-    ask: 'Where do A and C land when △ACM turns half a turn about M?',
-    answer: 'A lands on P and C on B: the copy covers △PBM exactly, as congruent triangles should.',
+  // ================================================================== 24. matching
+  beat('matching', {
+    learn: 'So $\\measuredangle CBP = \\measuredangle C$ for certain: corresponding parts of congruent triangles are equal. The copy of $\\angle C$ really sits inside $\\angle CBD$.',
+    teach: '$\\measuredangle C = \\measuredangle CBP$.',
+    ask: 'Why is ∡C = ∡CBP?',
+    answer: 'They are corresponding parts of the congruent triangles ACM and PBM. So the copy the spin promised is proved, not just seen.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 0.8 })]));
     S.opts = null;
-    const cp = (S.pf.copy = halfTurnCopy(ctx, [PF.A, PF.C, PF.M], PF.M, [PF.C, PF.A, PF.B], K.teal));
-    await ctx.play(FadeIn(cp.mobs, { runTime: 0.6 }));
-    await ctx.play(cp.turn);
-    await ctx.play(triFlash([PF.P, PF.B, PF.M]));
-  });
-
-  // ================================================================== 24. matching
-  beat('matching', {
-    learn: 'So $\\angle C$ and $\\angle CBP$ match: corresponding parts of congruent triangles are equal. A copy of $\\angle C$ now sits inside $\\angle CBD$.',
-    teach: '$\\measuredangle C = \\measuredangle CBP$.',
-    ask: 'Why is ∡C = ∡CBP?',
-    answer: 'They are corresponding parts of the congruent triangles ACM and PBM.',
-  }, async (ctx) => {
-    ctx.say();
     S.pf.cbp = S.tri.markAt('B', 'C', 'P', { color: K.teal, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
-    await ctx.play(AnimGroup([FadeOut(live(S.pf.copy.body), { runTime: 0.8 }), S.pf.cbp.show()]));
-    await ctx.play(FadeOut(live(S.pf.copy.wd), { runTime: 0.4 }));
+    await ctx.play(AnimGroup([FadeOut(live(S.pf.copy.wd), { runTime: 0.8 }), S.pf.cbp.show()]));
     await ctx.play(AnimGroup([S.pf.c.flash(), S.pf.cbp.flash()]));
     const m = note(ctx, 2, `${tl(mA('C'))} = ${tl(mA('CBP'))}`);
     await ctx.play(Write(m, { runTime: 0.9 }));
@@ -844,12 +898,12 @@
     await ctx.play(AnimGroup([S.pf.a.flash(), S.pf.cbd.flash()]));
   });
 
-  // ================================================================== 30. other-half: N and Q
+  // ================================================================== 30. other-half: the same trick about N
   beat('other-half', {
-    learn: 'Now copy $\\angle A$ the same way, around N, the midpoint of AB: go from C through N, on past N the same distance again, to Q.',
-    teach: 'N halves AB; Q past N, with NQ = CN.',
-    ask: 'Where are N and Q, and why may we place them?',
-    answer: 'N is the midpoint of AB (Midpoint Postulate); Q is on line CN, past N, with NQ = CN (Ruler Postulate): the same moves as M and P.',
+    learn: 'Now the same trick for $\\angle A$: spin the triangle half around N, the midpoint of AB. A lands on B, and the copy of $\\angle A$ with it.',
+    teach: 'Same trick: a half turn about N.',
+    ask: 'How do we copy ∠A to B?',
+    answer: 'With a half turn about N, the midpoint of AB (Midpoint Postulate): it sends A exactly onto B, so the copy of ∠A lands at B.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, pf = S.pf;
@@ -859,31 +913,61 @@
       cam(ctx, proofSpec(ctx, PROOF_ALL), { runTime: 1.2 }),
     ]));
     pf.N = t.point('N', PF.N, { nameDeg: 228 });
+    pf.u1 = [CH5.ticks(ctx.scene, PF.A, PF.N, 1, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.N, PF.B, 1, { len: tickLen(ctx) })];
+    await ctx.play(AnimGroup([pf.N.show(), ...pf.u1.map((k) => k.show())]));
+    const cp = (pf.copy2 = halfTurnCopy(ctx, [PF.A, PF.B, PF.C], PF.N, [PF.A, PF.B, PF.C], K.gold));
+    await ctx.play(FadeIn(cp.mobs, { runTime: 0.5 }));
+    await ctx.play(cp.turn);
+    // the gold wedge stays at B; the copy stays faint, showing where C landed
+    await ctx.play(fadeTo(cp.body, COPY_DIM));
+  });
+
+  // ================================================================== other-guess: predict the construction of Q
+  const LINE_ITEMS = [{ id: 'an', text: 'From A through N' }, { id: 'cb', text: 'From C through B' }, { id: 'cn', text: 'From C through N' }];
+  beat('other-guess', {
+    learn: 'C lands at a new point; call it Q. Which line builds Q, the way the line through M built P? Tap one of the three lines below.',
+    teach: 'Tap one of the three lines below.',
+    ask: 'Which line builds Q?',
+    answer: 'From C through N, on past N the same distance again: NQ = CN (Ruler Postulate), just as MP = AM. Then join B to Q.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri, pf = S.pf;
+    const w = (S.opts = options(ctx, LINE_ITEMS));
+    // on a phone only one note row is in use here, so the tall figure takes the rest of the notes band
+    const spec = ctx.narrow ? Object.assign({}, PROOF_ALL, { topPx: 14, botPx: 24, ins: { top: lineH(ctx) + 8, bottom: w.inset().bottom }, maxS: 80 })
+      : proofSpec(ctx, PROOF_ALL, { bottom: w.inset().bottom });
+    await ctx.play(cam(ctx, spec, { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'cn' });
+    const SAY = {
+      cn: 'Yes: the spin sends C through N and the same distance past it, as it sent A through M to P. So NQ = CN. Then join B to Q.',
+      an: 'A and N both lie on AB, so that line never leaves AB. The spin sends C through N and the same distance past it: NQ = CN.',
+      cb: 'That line runs along CB and misses N, the center of the spin. The spin sends C through N and the same distance past it: NQ = CN.',
+    };
+    ctx.say(SAY[g], 'Q: from C through N, with NQ = CN.');
+    await ctx.play(w.reveal('cn'));
     pf.Q = t.point('Q', PF.Q, { nameDeg: -90 });
     pf.CQ = t.seg('C', 'Q', { color: K.text, width: 2 });
     pf.BQ = t.seg('B', 'Q', { color: K.text, width: 2 });
-    pf.u1 = [CH5.ticks(ctx.scene, PF.A, PF.N, 1, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.N, PF.B, 1, { len: tickLen(ctx) })];
     pf.u2 = [CH5.ticks(ctx.scene, PF.C, PF.N, 2, { len: tickLen(ctx), at: 0.35 }), CH5.ticks(ctx.scene, PF.N, PF.Q, 2, { len: tickLen(ctx) })];
-    await ctx.play(AnimGroup([pf.N.show(), ...pf.u1.map((k) => k.show())]));
     await ctx.play(pf.CQ.show({ runTime: 1.2 }));
-    await ctx.play(AnimGroup([pf.Q.show(), ...pf.u2.map((k) => k.show())]));
+    await ctx.play(AnimGroup([pf.Q.show(), FadeOut(live(pf.copy2.body), { runTime: 0.6 }), ...pf.u2.map((k) => k.show())]));
     await ctx.play(pf.BQ.show({ runTime: 0.8 }));
   });
 
   // ================================================================== 31. other-copy: the copy of ∠A lands inside ∠ABE
   beat('other-copy', {
-    learn: 'The copy of $\\angle A$ lands at B below AB, inside $\\angle ABE$, made by extending CB past B to E. So $\\measuredangle ABE > \\measuredangle A$.',
+    learn: 'SAS again makes $\\measuredangle ABQ = \\measuredangle A$. Extend CB past B to E: the copy sits inside $\\angle ABE$, so $\\measuredangle ABE > \\measuredangle A$.',
     teach: 'The copy of $\\angle A$ lands inside $\\angle ABE$.',
     ask: 'Where does the copy of ∠A land, and what follows?',
     answer: 'At B, as ∠ABQ, below AB and inside ∠ABE (CB extended past B to E). △ANC ≅ △BNQ by SAS, so ∡ABQ = ∡A; ∡ABE > ∡ABQ (whole greater than its part), so ∡ABE > ∡A.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, pf = S.pf;
-    const cp = (pf.copy2 = halfTurnCopy(ctx, [PF.A, PF.N, PF.C], PF.N, [PF.A, PF.B, PF.C], K.gold));
-    await ctx.play(FadeIn(cp.mobs, { runTime: 0.5 }));
-    await ctx.play(cp.turn);
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_ALL), { runTime: 0.8 })]));
+    S.opts = null;
     pf.abq = t.markAt('B', 'A', 'Q', { color: K.gold, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
-    await ctx.play(AnimGroup([FadeOut(live(cp.mobs), { runTime: 0.8 }), pf.abq.show()]));
+    await ctx.play(AnimGroup([FadeOut(live(pf.copy2.wd), { runTime: 0.8 }), pf.abq.show()]));
     pf.BE = t.extend('B', 'C', 3.5, { name: 'E', dash: '6 5', nameDeg: -10 });
     pf.abe = t.markAt('B', 'A', 'E', { color: K.pink, rpx: arcR(ctx, 2), fill: 0.12, width: 2.5 });
     // B's name steps out of the way of the new dashed side BE, into the gap between BE and BD
