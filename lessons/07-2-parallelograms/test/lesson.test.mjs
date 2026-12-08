@@ -72,11 +72,11 @@ async function dragWorld(page, from, to) {
 }
 const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '').replace(/∘/g, '°'); }));
 
-const N = 38;
+const N = 39;
 const IDS = ['quote', 'octopus', 'octo-guess', 'surprise', 'what-share', 'abcd', 'symbol', 'sides-guess', 'sides-drag', 'confess', 'diagonal-db',
   'alt-lines', 'alt-1', 'alt-2', 'asa-parts', 'asa', 'sides-thm', 'consec-guess', 'consec-why', 'consec-all', 'opp-guess', 'angles-thm',
   'diagonals', 'diag-guess', 'diag-drag', 'bisect', 'diag-angles', 'diag-proof', 'diag-thm', 'sled', 'sled-solve', 'stag-guess', 'stag-solve',
-  'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+  'your-turn', 'your-turn-why', 'your-turn-pairs', 'resolve', 'takeaway', 'teaser'];
 const tapOpt = (id) => (p) => p.locator(`[data-opt="${id}"]`).click();
 const hudHas = (page, color) => page.evaluate((c) => { const h = document.getElementById('hud').innerHTML.toLowerCase() + document.getElementById('world').innerHTML.toLowerCase(); return h.includes(c[0]) || h.includes(c[1]); }, color);
 const rows = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [e.dataset.row, c.textContent.replace(/\s/g, '').split('=').pop()]; })));
@@ -146,6 +146,21 @@ test('captions fit: two lines at 1093 px, three at 360 px, before every guess', 
   }
 });
 
+test('on a phone, a caption never wraps inside an equation', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  const eqs = () => page.evaluate(() => { const lh = parseFloat(getComputedStyle(document.querySelector('#caption')).lineHeight); return [...document.querySelectorAll('#caption .cap > .eq')].map((s) => [s.textContent.replace(/\s+/g, ' '), Math.round(s.getBoundingClientRect().height / lh)]); });
+  for (const [id, want] of [['your-turn', '∡A = (x + 40)°.'], ['sled-solve', '2x + 10 = 30 − 3x,'], ['opp-guess', null], ['your-turn-why', '3x + (x + 40) = 180:']]) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    await page.waitForTimeout(150);
+    const got = await eqs();
+    assert.ok(got.length > 0 || want === null, `${id} ties its equations: ${JSON.stringify(got)}`);
+    if (want) assert.ok(got.some(([t]) => t === want), `${id} keeps “${want}” together: ${JSON.stringify(got)}`);
+    for (const [t, n] of got) assert.equal(n, 1, `${id}: “${t}” wraps`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone; each pick gets its own explanation', async () => {
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
@@ -163,9 +178,10 @@ test('every after-guess caption fits, one pick at a time, on a laptop and a phon
   }
 });
 
-test('the octopus: B is the odd one out; most people pick C, and the caption says why', async () => {
+test('the octopus: B is the odd one out; a pick of C hears why counting sides misleads, and why the octopus differs', async () => {
   const o = await guessOn(LAPTOP, 'octo-guess', tapOpt('c'));
-  assert.match(await capS(o.page), /^MostpeoplepickC:it’stheonlyonewithsixsidesandadent/);
+  assert.match(await capS(o.page), /^Countingsides,Cistheoddone:sixsidesandadent\.Buttheoctopus’seyesworkdifferently/);
+  assert.doesNotMatch(await capS(o.page), /Mostpeople/);
   assert.ok((await o.page.evaluate(() => document.body.innerText)).includes('alike to the octopus'));
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
@@ -250,7 +266,10 @@ test('your turn: the tempting x = 20 gets its own explanation and a cross; CART 
   assert.ok(await hudHas(o.page, GREEN), 'a green check marks the right pick');
   assert.ok((await labelsText(o.page)).includes('3x+(x+40)=180'));
   await goTo(o.page, await idx(o.page, 'your-turn-why')); await settle(o.page);
-  assert.match(await capS(o.page), /^InCART,CandAareneighbors/);
+  assert.match(await capS(o.page), /^CandAareneighborsinCART,so3x\+\(x\+40\)=180:4x=140,x=35/);
+  assert.ok((await labelsText(o.page)).includes('4x=140,x=35'));
+  await goTo(o.page, await idx(o.page, 'your-turn-pairs')); await settle(o.page);
+  assert.match(await capS(o.page), /^Theequalpairsaretheoppositeangles/);
   const l = await labelsText(o.page);
   assert.equal(l.filter((s) => s === '105°').length, 2, l.join('|'));
   assert.equal(l.filter((s) => s === '75°').length, 2, l.join('|'));
@@ -276,7 +295,7 @@ test('first-timer order, the one confession, and no answer given before it is as
   assert.doesNotMatch(upTo('opp-guess'), /∡A = ∡C|opposite angles are equal/);
   assert.doesNotMatch(upTo('diag-guess'), /AE = EC|bisect|midpoint/);
   assert.doesNotMatch(upTo('your-turn'), /x = 35|105/);
-  for (const id of ['octo-guess', 'sides-guess', 'consec-guess', 'opp-guess', 'diag-guess', 'stag-guess', 'your-turn']) assert.match(g[id].learn, /[Tt]ap (A, B or C|Always|90°|one of the three|one below|20, 35 or 40)/, `${id} says what to tap`);
+  for (const id of ['octo-guess', 'sides-guess', 'consec-guess', 'opp-guess', 'diag-guess', 'stag-guess', 'your-turn']) assert.match(g[id].learn, /[Tt]ap (A, B or C|Always|90°|one of the three|one of the two|20, 35 or 40)/, `${id} says what to tap`);
   await ctx.close();
 });
 
@@ -294,7 +313,7 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   await ctx.close();
 });
 
-test('the hook is resolved: A and B carry the marks of every property, C none; the teaser names the next lesson', async () => {
+test('the hook is resolved: A and B carry the marks of every property, C is no parallelogram; the teaser names the next lesson', async () => {
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   await goTo(page, await idx(page, 'resolve')); await settle(page);
   assert.match(await capS(page), /^Backtotheoctopus\.Tous,AandBshareallweproved/);

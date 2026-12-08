@@ -220,8 +220,8 @@
     "who": "Isaac Newton (1643–1727)",
     "source": "Principia, Laws of Motion, Corollary I, 1687 (trans. Andrew Motte, 1729)",
     "attributed": false,
-    "ask": "Two pushes act on a body, one along each side of a parallelogram. Which segment shows where the body ends up, and which property of parallelograms makes the picture work?",
-    "answer": "The diagonal. Opposite sides of a parallelogram are parallel and equal, so each push can be drawn on either side and the corner you reach is the same."
+    "ask": "Two pushes act along two sides of a parallelogram. Which segment shows where the body ends up?",
+    "answer": "The diagonal from the corner where the pushes start; the lesson shows what else every parallelogram guarantees."
   },
   "07-3-quadrilaterals-that-are-parallelograms": {
     "text": "The arts of measuring and numbering and weighing come to the rescue of the human understanding … the apparent greater or less … give way before calculation and measure.",

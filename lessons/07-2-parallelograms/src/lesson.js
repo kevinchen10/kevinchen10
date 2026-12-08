@@ -24,6 +24,35 @@
   const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
   const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
   const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+
+  // A caption (the learning-mode subtitle) must not wrap inside an equation ("AD =" at a line's end, "BC" on the next). The player splits a caption
+  // into word spans at every space (non-breaking ones too), so here each =, +, − or ≅ that stands as a word is tied,
+  // with the words on both sides of it, into one span that does not wrap. The word spans themselves are kept, so they
+  // still fade in one by one.
+  const OPS = new Set(['=', '+', '−', '≅']);
+  function tieEquations(cap) {
+    const ws = [...cap.children].filter((e) => e.classList.contains('w'));
+    for (let k = 0; k < ws.length;) {
+      if (!(k + 2 < ws.length && OPS.has(ws[k + 1].textContent))) { k++; continue; }
+      let j = k + 2;
+      while (j + 2 < ws.length && OPS.has(ws[j + 1].textContent)) j += 2;
+      const box = document.createElement('span');
+      box.className = 'eq';
+      box.style.whiteSpace = 'nowrap';
+      cap.insertBefore(box, ws[k]);
+      for (let n = ws[k]; n;) { const next = n.nextSibling; box.appendChild(n); if (n === ws[j]) break; n = next; }
+      k = j + 1;
+    }
+  }
+  function watchCaptions() {
+    for (const id of ['caption']) {
+      const el = document.getElementById(id);
+      if (el) new MutationObserver(() => { for (const c of el.querySelectorAll('.cap:not([data-tied])')) { c.dataset.tied = '1'; tieEquations(c); } }).observe(el, { childList: true });
+    }
+  }
+  if (typeof MutationObserver !== 'undefined' && root.document) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchCaptions); else watchCaptions();
+  }
   const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
 
   async function wipe(ctx, runTime = 0.6) {
@@ -190,15 +219,15 @@
 
   const OCTO_ITEMS = IDS3.map((id) => ({ id: id.toLowerCase(), text: id }));
   const OCTO_SAY = {
-    b: 'Yes, B. In the experiments the octopus treated A and C alike and B as the odd one out. Most people pick C.',
-    c: 'Most people pick C: it’s the only one with six sides and a dent. But in the experiments the octopus treated A and C alike, B as different.',
+    b: 'Yes, B. In the experiments the octopus treated A and C alike and B as different: an octopus’s eyes sort shapes in their own way.',
+    c: 'Counting sides, C is the odd one: six sides and a dent. But the octopus’s eyes work differently: to it, A and C looked alike, B different.',
     a: 'In the experiments the octopus treated A and C alike, and B as the odd one out. Its eyes sort shapes differently from ours.',
   };
   beat('octo-guess', {
     learn: 'To the octopus, two of these look alike and one looks different. Which one looks different to it? Tap A, B or C in the boxes below.',
     teach: 'Tap A, B or C in the boxes below.',
     ask: 'Two of the three shapes look alike to an octopus and one looks different. Which one looks different?',
-    answer: 'B. In the experiments the octopus treated A and C alike and B as different. Most people pick C, the only six-sided shape.',
+    answer: 'B. In the experiments the octopus treated A and C alike and B as different: its eyes sort shapes in their own way. Counting sides would single out C, the only six-sided shape.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, OCTO_ITEMS, { layout: 'row' }));
@@ -367,7 +396,7 @@
 
   // ---- confess
   beat('confess', {
-    learn: 'I have to confess: dragging only checks the shapes we happen to make, and the readout rounds. It suggests the rule; it doesn’t prove it.',
+    learn: 'I have to confess: dragging only checks the shapes we happen to make, with rounded readings. It suggests the rule; it doesn’t prove it.',
     teach: 'Measuring is not proving.',
     ask: 'Does dragging and measuring prove that opposite sides are equal?',
     answer: 'No. It only checks the shapes we happened to make, with rounded readings. It suggests the rule; a proof must cover every parallelogram.',
@@ -382,8 +411,10 @@
   });
 
   // ================================================================== the proof of the Sides Property
-  // the sides stretched into lines run to the edge of the picture (a phone's picture is narrower)
-  const LINE_BOX = (ctx) => (ctx.narrow ? [-3.9, -2.3, 4.3, 2.5] : [-4.9, -2.5, 5.1, 2.7]);
+  // the sides stretched into lines run to the edge of the picture (a phone's picture is narrower); the steep sides AD and
+  // BC need height to read as long lines, so the beats that stretch them frame the whole box (LINES_SPEC)
+  const LINE_BOX = (ctx) => (ctx.narrow ? [-3.9, -3.3, 4.3, 3.3] : [-4.9, -3.3, 5.1, 3.3]);
+  const LINES_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.9, -3.3, 4.3, 3.3] : [-3.8, -3.3, 4.1, 3.3], { topPx: 4, botPx: 4, ins, maxS: 70 });
   beat('diagonal-db', {
     learn: 'A proof covers every parallelogram at once. Start by drawing diagonal DB: it cuts ▱ABCD into two triangles, △DCB and △BAD.',
     teach: 'DB makes △DCB and △BAD.',
@@ -392,7 +423,8 @@
   }, async (ctx) => {
     ctx.say();
     const sh = S.sh, P = sh.poly;
-    await ctx.play(AnimGroup([S.read.hide(), FadeOut(live(S.ghosts, S.ghostQ), { runTime: 0.5 })]));
+    // the side ticks go too: the proof must not start from what it sets out to show
+    await ctx.play(AnimGroup([S.read.hide(), FadeOut(live(S.ghosts, S.ghostQ), { runTime: 0.5 }), ...S.ticks.map((t) => t.hide())]));
     await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, ABCD_SPEC(ctx, topIns(ctx, 2)), { runTime: 1 })]));
     S.db = P.seg('D', 'B', { color: K.text, width: lw(ctx) });
     await ctx.play(Create(S.db.line, { runTime: 0.9 }));
@@ -418,7 +450,7 @@
 
   const ANG = { 1: ['D', 'C', 'B'], 2: ['B', 'A', 'D'], 3: ['D', 'A', 'B'], 4: ['B', 'C', 'D'], 5: ['C', 'D', 'A'], 6: ['A', 'B', 'C'] };
   beat('alt-1', {
-    learn: '∠1 and ∠2 are *alternate interior angles*: between the parallels, on either side of DB. The Alternate Interior Angles Property: ∡1 = ∡2.',
+    learn: '∠1 and ∠2 are *alternate interior angles*: between the parallels, one on each side of DB. Alternate Interior Angles Property: ∡1 = ∡2.',
     teach: '∡1 = ∡2: alternate interior angles.',
     ask: 'Why is ∡1 = ∡2?',
     answer: 'DB crosses the parallel lines DC and AB; ∠1 and ∠2 are alternate interior angles, so they are equal (Alternate Interior Angles Property).',
@@ -442,7 +474,7 @@
   }, async (ctx) => {
     ctx.say();
     const P = S.sh.poly;
-    await fadeAway(ctx, S.lines, 0.5);
+    await ctx.play(group([fadeAnim(S.lines, 0.5), cam(ctx, LINES_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.8 })]));
     S.lines = [dashed(P.pt('A'), P.pt('D'), LINE_BOX(ctx)), dashed(P.pt('B'), P.pt('C'), LINE_BOX(ctx))];
     await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.9 }))));
     S.ang[3] = amark(ctx, P, ANG[3], K.lav, 2, '3', { rpx: ctx.narrow ? 24 : 30 });
@@ -463,7 +495,7 @@
   }, async (ctx) => {
     ctx.say();
     const P = S.sh.poly;
-    await fadeAway(ctx, S.lines, 0.5);
+    await ctx.play(group([fadeAnim(S.lines, 0.5), cam(ctx, ABCD_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.8 })]));
     S.lines = null;
     const r = topLine(ctx, 0, ASA_ROW);
     await ctx.play(AnimGroup([FadeOut(S.rows, { runTime: 0.4 }), Write(r, { runTime: 1 })]));
@@ -486,7 +518,7 @@
     await ctx.play(FadeOut(tri, { runTime: 0.4 }));
   }
   beat('asa', {
-    learn: 'By A.S.A., two angles and the side between them make the triangles *congruent*: exact copies. Half a turn puts △BAD on △DCB.',
+    learn: 'By A.S.A., two angles and the side between them make the triangles *congruent* (≅): exact copies. Half a turn puts △BAD on △DCB.',
     teach: '△DCB ≅ △BAD by A.S.A.',
     ask: 'Why are △DCB and △BAD congruent?',
     answer: 'By A.S.A.: two angles (∡1 = ∡2, ∡4 = ∡3) and the side between them (DB, shared) match. Turned half a turn about the middle of DB, △BAD lands exactly on △DCB.',
@@ -520,7 +552,7 @@
     await ctx.play(AnimGroup([FadeOut(live(S.rows), { runTime: 0.5 }), ...[1, 2, 3, 4].map((k) => S.ang[k].hide())]));
     S.rows = null;
     await ctx.play(AnimGroup([segFlash(P.pt('D'), P.pt('C'), K.gold, 0.8), segFlash(P.pt('A'), P.pt('B'), K.gold, 0.8), S.ticks[0].show(), S.ticks[1].show()]));
-    await ctx.play(AnimGroup([segFlash(P.pt('A'), P.pt('D'), K.pink, 0.8), segFlash(P.pt('B'), P.pt('C'), K.pink, 0.8)]));
+    await ctx.play(AnimGroup([segFlash(P.pt('A'), P.pt('D'), K.pink, 0.8), segFlash(P.pt('B'), P.pt('C'), K.pink, 0.8), S.ticks[2].show(), S.ticks[3].show()]));
     await showCard(ctx, CARD_SIDES, (ins) => ABCD_SPEC(ctx, ins));
   });
 
@@ -554,12 +586,12 @@
     for (const v of ['A', 'D']) { S.arc[v].set({ color: K.text, labelColor: K.text }); S.arc[v].setLabel(''); }
     S.lines = [dashed(P.pt('A'), P.pt('B'), LINE_BOX(ctx)), dashed(P.pt('D'), P.pt('C'), LINE_BOX(ctx)), dashed(P.pt('A'), P.pt('D'), LINE_BOX(ctx))];
     S.rows = [topLine(ctx, 0, `${mA('A')} + ${mA('D')} = ${deg('180')}`)];
-    await ctx.play(AnimGroup([Transform(ad, { width: lw(ctx) }, { runTime: 0.5 }), ...S.lines.map((m) => Create(m, { runTime: 0.9 }))]));
+    await ctx.play(AnimGroup([Transform(ad, { width: lw(ctx) }, { runTime: 0.5 }), cam(ctx, LINES_SPEC(ctx, merge(topIns(ctx, 1), { bottom: w.inset().bottom })), { runTime: 0.8 }), ...S.lines.map((m) => Create(m, { runTime: 0.9 }))]));
     await ctx.play(Write(S.rows[0], { runTime: 0.8 }));
   });
 
   beat('consec-why', {
-    learn: 'Same-Side Interior Angles Property: between parallels, same-side interior angles are *supplementary*: they add to 180°.',
+    learn: 'Same-Side Interior Angles Property: when a line crosses two parallels, the interior angles on one side are *supplementary*: they add to 180°.',
     teach: 'Same-side interior: supplementary.',
     ask: 'Which property gives ∡A + ∡D = 180°, and what does supplementary mean?',
     answer: 'The Same-Side Interior Angles Property: between parallel lines, interior angles on the same side of a transversal are supplementary (their measures add up to 180°).',
@@ -567,14 +599,14 @@
     ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
-    await ctx.play(cam(ctx, ABCD_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.6 }));
+    await ctx.play(cam(ctx, LINES_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.6 }));
     await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.D.flash()]));
     await ctx.play(Indicate(S.rows[0], { scale: 1.12 }));
   });
 
   const CONSEC_STEPS = [['A', 'B', ['A', 'D'], ['B', 'C']], ['B', 'C', ['A', 'B'], ['D', 'C']], ['C', 'D', ['A', 'D'], ['B', 'C']]];
   beat('consec-all', {
-    learn: 'Each side of ▱ABCD crosses a pair of parallel sides, so the same holds all around: every two consecutive angles are supplementary.',
+    learn: 'Each side of ▱ABCD is a transversal of the other two, parallel, sides. So all around, every two consecutive angles are supplementary.',
     teach: 'Consecutive angles: supplementary.',
     ask: 'Which pairs of angles of ▱ABCD are supplementary?',
     answer: 'Every pair of consecutive angles: ∠A and ∠B, ∠B and ∠C, ∠C and ∠D, ∠D and ∠A. Each side is a transversal of the other two, parallel, sides.',
@@ -597,7 +629,7 @@
 
   const OPP_ITEMS = [{ id: 'eq', text: '\\measuredangle A = \\measuredangle C', tex: true }, { id: 'sum', text: '\\measuredangle A + \\measuredangle C = 180^{\\circ}', tex: true }, { id: 'none', text: 'We can’t tell' }];
   const OPP_SAY = {
-    eq: 'Yes. Each makes 180° with ∠D, so each is 180° − ∡D: ∡A = ∡C. Supplements of the same angle are equal: the Supplement Theorem.',
+    eq: 'Yes: each is 180° − ∡D, so ∡A = ∡C. Supplements of the same angle are equal: the Supplement Theorem.',
     sum: 'That’s true of consecutive angles. ∠A and ∠C each add with ∠D to 180°, so each is 180° − ∡D: they’re equal.',
     none: 'We can: each adds with ∠D to make 180°, so each is 180° − ∡D. They’re equal, by the Supplement Theorem.',
   };
@@ -666,7 +698,7 @@
   const DIAG_ITEMS = [{ id: 'eq', text: 'AE = EC' }, { id: 'gt', text: 'AE > EC' }, { id: 'dep', text: 'It depends on the shape' }];
   const DIAG_SAY = {
     eq: 'Yes, AE = EC: E is the midpoint of AC. It’s the midpoint of DB too: DE = EB. Next, reshape it and see.',
-    dep: 'It holds in every parallelogram: AE = EC, and DE = EB too. Next, reshape it and watch.',
+    dep: 'It doesn’t depend on the shape: in every parallelogram AE = EC, and DE = EB too. Next, reshape it and watch.',
     gt: 'They’re equal, and they stay equal however the parallelogram is shaped: AE = EC, and DE = EB too.',
   };
   const DTICKS = (ctx, P) => [P.ticks('AE', 1, { color: K.violet }), P.ticks('EC', 1, { color: K.violet }), P.ticks('DE', 2, { color: K.text }), P.ticks('EB', 2, { color: K.text })];
@@ -702,7 +734,7 @@
     await ctx.play(S.opts.hide());
     S.opts = null;
     const R = (S.read = CH7.readout(ctx.scene, [lenRow(sh, 'A', 'E', K.violet), lenRow(sh, 'E', 'C', K.violet), lenRow(sh, 'D', 'E', K.text), lenRow(sh, 'E', 'B', K.text)]));
-    explore(ctx, sh, 'In every shape you made, each diagonal was cut into two equal pieces. Next: why.', 'Equal halves, every time.');
+    explore(ctx, sh, 'In every shape you made, each diagonal was cut into two equal pieces.', 'Equal halves, every time.');
     await ctx.play(AnimGroup([R.show(), cam(ctx, ABCD_SPEC(ctx, merge(R.inset(), counterIns(ctx)), true), { runTime: 0.7 })]));
     await runExplore(ctx, sh);
   });
@@ -730,7 +762,8 @@
   }, async (ctx) => {
     ctx.say();
     const sh = S.sh, P = sh.poly;
-    await ctx.play(AnimGroup([S.read.hide(), sh.reset({ runTime: 1 }), cam(ctx, ABCD_SPEC(ctx, topIns(ctx, 2)), { runTime: 1 })]));
+    // the diagonal ticks go with the readout: the proof must not start from what it sets out to show
+    await ctx.play(AnimGroup([S.read.hide(), ...S.dt.map((t) => t.hide()), sh.reset({ runTime: 1 }), cam(ctx, ABCD_SPEC(ctx, topIns(ctx, 2)), { runTime: 1 })]));
     S.shades = [P.shade('DEC', { color: K.text, opacity: 0.13 }), P.shade('BEA', { color: K.text, opacity: 0.13 })];
     await ctx.play(AnimGroup(S.shades.map((s) => s.show())));
     S.ang = {
@@ -744,7 +777,7 @@
   });
 
   beat('diag-proof', {
-    learn: 'And DC = AB, by the Parallelogram Sides Property: the side between those angles. So by A.S.A. again, △DEC ≅ △BEA.',
+    learn: 'DC = AB too, by the Parallelogram Sides Property, and DC lies between ∠1 and ∠5. So by A.S.A. again, △DEC ≅ △BEA.',
     teach: '△DEC ≅ △BEA by A.S.A.',
     ask: 'Why are △DEC and △BEA congruent?',
     answer: 'By A.S.A.: ∡1 = ∡2, ∡5 = ∡6, and the side between them, DC = AB (Parallelogram Sides Property).',
@@ -771,8 +804,8 @@
     const P = S.sh.poly, Ep = S.E.p();
     await ctx.play(group([fadeAnim(S.rows, 0.5), ...S.shades.map((s) => s.hide()), ...[1, 2, 5, 6].map((k) => S.ang[k].hide())]));
     S.rows = null;
-    await ctx.play(AnimGroup([segFlash(P.pt('D'), Ep, K.text, 0.8), segFlash(P.pt('B'), Ep, K.text, 0.8)]));
-    await ctx.play(AnimGroup([segFlash(Ep, P.pt('C'), K.violet, 0.8), segFlash(Ep, P.pt('A'), K.violet, 0.8)]));
+    await ctx.play(AnimGroup([segFlash(P.pt('D'), Ep, K.text, 0.8), segFlash(P.pt('B'), Ep, K.text, 0.8), S.dt[2].show(), S.dt[3].show()]));
+    await ctx.play(AnimGroup([segFlash(Ep, P.pt('C'), K.violet, 0.8), segFlash(Ep, P.pt('A'), K.violet, 0.8), S.dt[0].show(), S.dt[1].show()]));
     await showCard(ctx, CARD_DIAG, (ins) => ABCD_SPEC(ctx, ins));
   });
 
@@ -812,14 +845,14 @@
     await ctx.play(AnimGroup([P.side('SL').flash(), P.side('ED').flash()]));
   });
 
-  const STAG_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.0, -1.5, 3.6, 1.5] : [-3.4, -1.8, 4.0, 1.8], { topPx: 30, botPx: ctx.narrow ? 48 : 30, ins, maxS: 70 });
+  const STAG_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.0, -1.5, 3.6, 1.5] : [-3.4, -1.8, 4.0, 1.8], { topPx: 30, botPx: 48, ins, maxS: 70 });
   const STAG_ITEMS = [{ id: 'ge-et', text: 'x + 20 = 2 - x', tex: true }, { id: 'ge-sa', text: 'x + 20 = 2(6 - x)', tex: true }];
   const STAG_SAY = {
     'ge-et': 'Yes. The diagonals bisect each other, so E is the midpoint of GT: GE = ET.',
     'ge-sa': 'SA is the other diagonal, the whole of it; nothing makes it equal to GE. E is the midpoint of GT, so GE = ET.',
   };
   beat('stag-guess', {
-    learn: 'In ▱STAG, diagonals SA and GT cross at E. GE = x + 20, ET = 2 − x and SA = 2(6 − x). Which equation finds x? Tap one below.',
+    learn: 'In ▱STAG, diagonals SA and GT cross at E: GE = x + 20, ET = 2 − x, SA = 2(6 − x). Which equation finds x? Tap one of the two below.',
     teach: 'Tap one of the two equations below.',
     ask: 'In ▱STAG the diagonals SA and GT cross at E; GE = x + 20, ET = 2 − x, SA = 2(6 − x). Which equation finds x?',
     answer: 'x + 20 = 2 − x: the diagonals bisect each other, so E is the midpoint of GT and GE = ET.',
@@ -837,10 +870,8 @@
     // each label sits in its own one of the four triangles the diagonals make: GE's in GSE, ET's in ETA, SA's in SET
     S.ge = P.seg('G', 'E', { color: K.text, label: 'x + 20', size: sz, side: -1, labelAt: ctx.narrow ? 0.35 : 0.55 });
     S.et = P.seg('E', 'T', { color: K.text, label: '2 - x', size: sz, side: 1 });
-    // SA's length: in the thin wedge under SA on a laptop; a phone has no room there, so it goes under side ST
-    S.saLab = ctx.narrow
-      ? new Label('\\mathrm{SA} = 2(6 - x)', { at: () => FIG.lerpPt(P.pt('S'), P.pt('T'), 0.5), dy: 30 * ctx.uiScale, size: sz, color: K.violet, z: 20 })
-      : new Label('2(6 - x)', { at: () => FIG.lerpPt(P.pt('S'), WD.STAG_E, 0.45), dx: 26 * ctx.uiScale, dy: 14 * ctx.uiScale, size: sz, color: K.violet, z: 20 });
+    // SA's length, named in full under side ST: a bare label beside SA would read as the length of the half SE
+    S.saLab = new Label('\\mathrm{SA} = 2(6 - x)', { at: () => FIG.lerpPt(P.pt('S'), P.pt('T'), 0.5), dy: 30 * ctx.uiScale, size: sz, color: K.violet, z: 20 });
     await ctx.play(LaggedStart([Create(S.sa.line, { runTime: 0.8 }), AnimGroup([Create(S.ge.line, { runTime: 0.8 }), Create(S.et.line, { runTime: 0.8 })])], { lagRatio: 0.5 }));
     await ctx.play(Ept.show());
     await ctx.play(AnimGroup([Write(S.ge.label, { runTime: 0.6 }), Write(S.et.label, { runTime: 0.6 }), Write(S.saLab, { runTime: 0.6 })]));
@@ -854,7 +885,7 @@
 
   const STAG_WORK = ['x + 20 = 2 - x', '2x = -18', 'x = -9', '\\mathrm{GE} = \\mathrm{ET} = 11,\\ \\mathrm{GT} = 22', `${vi('\\mathrm{SA}')} = 2(6 + 9) = 30`];
   beat('stag-solve', {
-    learn: 'x + 20 = 2 − x gives 2x = −18, so x = −9. A negative x is fine: GE = ET = 11, so GT = 22; SA = 30, cut by E into 15 and 15.',
+    learn: 'x + 20 = 2 − x gives x = −9. That’s fine, since only lengths must be positive: GE = ET = 11, GT = 22; SA = 30, halves 15 and 15.',
     teach: 'x = −9: GT = 22, SA = 30.',
     ask: 'Find x, GE, GT, SA and SE.',
     answer: 'x + 20 = 2 − x gives x = −9. GE = −9 + 20 = 11 and ET = 2 + 9 = 11, so GT = 22. SA = 2(6 + 9) = 30, and SE = EA = 15.',
@@ -911,36 +942,50 @@
   });
 
   beat('your-turn-why', {
-    learn: 'In CART, C and A are neighbors: consecutive angles, which add to 180°. The equal pairs are the opposites: C and R, A and T.',
+    learn: 'C and A are neighbors in CART, so 3x + (x + 40) = 180: 4x = 140, x = 35. So ∡C = 105° and ∡A = 75°: not equal at all.',
     teach: 'Consecutive angles add to 180°.',
-    ask: 'Why are ∠C and ∠A not equal in ▱CART?',
-    answer: 'In CART the letters go around the figure, so C and A are consecutive: their angles add to 180°. The equal (opposite) pairs are ∠C and ∠R, ∠A and ∠T.',
+    ask: 'Why are ∠C and ∠A not equal in ▱CART, and what is x?',
+    answer: 'In CART the letters go around the figure, so C and A are consecutive: their angles add to 180°. 3x + (x + 40) = 180, 4x = 140, x = 35; ∡C = 105° and ∡A = 75°.',
   }, async (ctx) => {
     ctx.say();
     const P = S.cart;
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, CART_SPEC(ctx, topIns(ctx, 1)), { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, CART_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.8 })]));
     S.opts = null;
     const runner = new Dot(P.pt('C'), { r: 6, style: { fill: K.text, stroke: 'none' }, z: 25 });
     ctx.scene.add(runner);
     await ctx.play(MoveAlong(runner, ['C', 'A', 'R', 'T', 'C'].map((v) => P.pt(v)), { runTime: 2.4, rateFunc: E.rate.smooth }));
     await ctx.play(FadeOut(runner, { runTime: 0.4 }));
     await ctx.play(pathFlash([P.pt('C'), P.pt('A')], K.text, false, 0.9));
-    const rp = ctx.narrow ? 20 : 30;
-    S.carc.R = amark(ctx, P, 'R', K.teal, 1, deg('105'), { rpx: rp });
-    S.carc.T = amark(ctx, P, 'T', K.lav, 2, deg('75'), { rpx: rp });
+    S.ytRow2 = topLine(ctx, 1, '4x = 140,\\ x = 35');
+    await ctx.play(Write(S.ytRow2, { runTime: 0.8 }));
     S.carc.C.setLabel(deg('105'));
     S.carc.A.setLabel(deg('75'));
     await ctx.play(AnimGroup([S.carc.C.flash(), S.carc.A.flash()]));
-    await ctx.play(LaggedStart([S.carc.R.show(), S.carc.T.show()], { lagRatio: 0.5 }));
+  });
+
+  beat('your-turn-pairs', {
+    learn: 'The equal pairs are the opposite angles: ∠C and ∠R, ∠A and ∠T. So ∡R = 105° and ∡T = 75°.',
+    teach: 'Opposite angles: ∡R = 105°, ∡T = 75°.',
+    ask: 'What are ∡R and ∡T in ▱CART?',
+    answer: '∡R = ∡C = 105° and ∡T = ∡A = 75°: the opposite angles of a parallelogram are equal (Parallelogram Angles Property).',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.cart, rp = ctx.narrow ? 20 : 30;
+    S.carc.R = amark(ctx, P, 'R', K.teal, 1, deg('105'), { rpx: rp });
+    S.carc.T = amark(ctx, P, 'T', K.lav, 2, deg('75'), { rpx: rp });
+    await ctx.play(AnimGroup([S.carc.C.flash(), pathFlash([P.pt('C'), P.pt('R')], K.teal, false, 0.9)]));
+    await ctx.play(S.carc.R.show());
+    await ctx.play(AnimGroup([S.carc.A.flash(), pathFlash([P.pt('A'), P.pt('T')], K.lav, false, 0.9)]));
+    await ctx.play(S.carc.T.show());
   });
 
   // ================================================================== back to the octopus
   const RES = (ctx) => WD.RESOLVE[ctx.narrow ? 'narrow' : 'wide'];
   beat('resolve', {
-    learn: 'Back to the octopus. To us, A and B share all we proved: equal opposite sides and angles, and diagonals that bisect each other. C has none.',
-    teach: 'A and B share every property; C, none.',
+    learn: 'Back to the octopus. To us, A and B share all we proved: equal opposite sides and angles, bisecting diagonals. C isn’t a parallelogram.',
+    teach: 'A and B have every property; C doesn’t.',
     ask: 'What do shapes A and B share that C does not?',
-    answer: 'A and B are parallelograms: opposite sides equal, opposite angles equal, consecutive angles supplementary, diagonals bisecting each other. C, a concave hexagon, has none of these.',
+    answer: 'A and B are parallelograms: opposite sides equal, opposite angles equal, consecutive angles supplementary, diagonals bisecting each other. C, a concave hexagon, is not a parallelogram.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
@@ -951,17 +996,22 @@
     for (const m of [cd.C.frame, cd.C.shape]) m.set({ stroke: '#555555' });
     cd.C.letter.color = '#777777';
     await ctx.play(showCards(cd));
-    // on A and B: ticks on the opposite sides, arcs on the opposite angles, both diagonals crossing at their middle
+    // on A and B: ticks on the opposite sides, teal single and lavender double arcs on the opposite angles (as on ▱ABCD),
+    // both diagonals, and ticks on their halves where they cross: violet single on one, white double on the other
     const marks = ['A', 'B'].map((id) => {
       const c = cd[id], ids = ['p', 'q', 'r', 's'];
       const P = CH7.poly(ctx.scene, ids.map((v, j) => ({ id: v, p: at(c.g, WD.OCTO[id][j]), name: '' })), { width: lw(ctx), z: 7 });
       const sm = { len: 8, gap: 4 }, r = ctx.narrow ? 11 : 12;
+      const arc = (v, color, rpx) => P.mark(v, { color, rpx, width: 2, label: '' });
+      const [pp, , rr] = WD.OCTO[id], mid = at(c.g, [(pp[0] + rr[0]) / 2, (pp[1] + rr[1]) / 2]);
+      const half = (v, n, color) => root.CH5.ticks(ctx.scene, () => P.pt(v), mid, n, Object.assign({ color }, sm));
       return [
         P.ticks('pq', 1, Object.assign({ color: K.gold }, sm)), P.ticks('sr', 1, Object.assign({ color: K.gold }, sm)),
         P.ticks('ps', 2, Object.assign({ color: K.pink }, sm)), P.ticks('qr', 2, Object.assign({ color: K.pink }, sm)),
-        P.mark('p', { color: K.teal, rpx: r, width: 2, label: '' }), P.mark('r', { color: K.teal, rpx: r, width: 2, label: '' }),
-        P.mark('q', { color: K.lav, rpx: r, width: 2, label: '' }), P.mark('s', { color: K.lav, rpx: r, width: 2, label: '' }),
+        arc('p', K.teal, r), arc('r', K.teal, r),
+        arc('q', K.lav, r - 2.5), arc('q', K.lav, r + 2.5), arc('s', K.lav, r - 2.5), arc('s', K.lav, r + 2.5),
         P.seg('p', 'r', { color: K.violet, width: 1.8 }), P.seg('q', 's', { color: K.text, width: 1.5 }),
+        half('p', 1, K.violet), half('r', 1, K.violet), half('q', 2, K.text), half('s', 2, K.text),
       ];
     });
     const show = (m) => (m.line ? Create(m.line, { runTime: 0.7 }) : m.show());
