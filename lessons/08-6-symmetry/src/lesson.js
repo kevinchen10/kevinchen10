@@ -130,8 +130,8 @@
   }
 
   beat('face', {
-    learn: 'A face, with a line down its middle. The left half looks a lot like the mirror image of the right half. But is it exactly?',
-    teach: 'A face and a line down its middle.',
+    learn: 'Our drawing of a famous photograph of Edgar Allan Poe, split by a line. Each half looks like the other mirrored. But is it exactly?',
+    teach: 'Poe’s face and a line down its middle.',
     ask: 'Is the left half of a face the mirror image of the right half?',
     answer: 'Nearly, but not exactly: look closely and the eyebrows, the mouth corners, the hair and the ears differ a little from side to side.',
   }, async (ctx) => {
@@ -174,7 +174,7 @@
   });
 
   beat('composites', {
-    learn: 'Each half plus its mirror image: two pieced-together faces (call them composite faces) that look like two different people.',
+    learn: 'Poe’s face, split and doubled: two pieced-together faces (call them composite faces) that look like two different people.',
     teach: 'Two composites pieced from one face.',
     ask: 'How do the two composite faces differ?',
     answer: 'The left-half face has both eyebrows high, a frown-like mouth, a dip in the hair on each side and large ears; the right-half face has both eyebrows low, a smile and small ears. They look like two different people.',

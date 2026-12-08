@@ -272,6 +272,8 @@ test('first-timer order: shown before asked, words defined where they first appe
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre|labelled/i);
   assert.doesNotMatch(all, /I have to confess/, 'nothing is taken back in this lesson');
   assert.match(g.composites.learn, /pieced-together faces \(call them composite faces\)/, 'composite is said where it first appears');
+  // the face is a stand-in drawing, so the caption names the original
+  assert.match(g.face.learn, /famous photograph of Edgar Allan Poe/);
   assert.doesNotMatch(g.composites.learn, /\*composite\*/, 'composite was defined in the lesson on translations: not a new word here');
   assert.match(g.coincide.learn, /\*coincides\* with its reflection/, 'coincide is said where it first appears');
   assert.match(g.definition.learn, /\*reflection symmetry\*.*\*line of symmetry\*.*bilateral symmetry/);

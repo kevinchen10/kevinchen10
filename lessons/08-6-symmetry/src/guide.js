@@ -107,7 +107,7 @@
       'teaser': 'A rough white outline of a country draws on and gray lines split it into many regions.',
     },
     background: [
-      'The best-known composite pictures of this kind are of the writer Edgar Allan Poe, from “Symmetry” (1972), by Bernal, Hamilton and Ricci. The lesson uses a line-art face of its own; no real person is shown.',
+      'The best-known composite pictures of this kind are of the writer Edgar Allan Poe, from “Symmetry” (1972), by Bernal, Hamilton and Ricci. The lesson draws a line-art face of its own in place of the photograph, and its captions name the original.',
       'Block letters vary with the typeface. In many fonts B, C, D, E, K have a horizontal line of symmetry; A, H, I, M, O, T, U, V, W, X, Y a vertical one; H, I, O, X have both lines and a half-turn; N, S, Z only a half-turn.',
       'Snowflakes have six lines of symmetry and turns of 60°. A figure with two lines of symmetry crossing at an angle x also has rotation symmetry through 2x about their crossing point (the lesson on rotations).',
       'Follow-ups: draw a quadrilateral with exactly one line of symmetry (a kite or an isosceles trapezoid); one with rotation symmetry but no reflection symmetry (most parallelograms); a parallelogram with exactly two lines (a rectangle or a rhombus that is not a square); a rhombus with four lines (only a square).',

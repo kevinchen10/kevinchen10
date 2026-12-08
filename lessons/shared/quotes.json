@@ -248,11 +248,11 @@
     "answer": "They are equal, which we call congruent. An isometry that carries one figure exactly onto the other shows the figures are congruent, even when they are not polygons."
   },
   "08-6-symmetry": {
-    "text": "Symmetry, as wide or as narrow as you may define its meaning, is one idea by which man through the ages has tried to comprehend and create order, beauty, and perfection.",
-    "who": "Hermann Weyl (1885–1955)",
-    "source": "Symmetry, 1952",
+    "text": "Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?",
+    "who": "William Blake (1757–1827)",
+    "source": "“The Tyger”, Songs of Experience, 1794",
     "attributed": false,
-    "ask": "A face is close to its own mirror image but not exact. Which line would you test, and what would make the face symmetric about it?",
+    "ask": "A tiger’s face is close to its own mirror image but not exact. Which line would you test, and what would make the face symmetric about it?",
     "answer": "A vertical line through the center. The face has reflection symmetry about it only if each point reflects onto a point of the face, so the figure coincides with its reflection."
   }
 }
