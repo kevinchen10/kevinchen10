@@ -1039,8 +1039,9 @@
     frameNow(ctx, ctx.narrow ? SHOP.boxNarrow : SHOP.box);
     // each mirror stops at its wall's ends (its own two points), not at the stage's edges
     const wall = [-20, SHOP.left[0][1], 20, SHOP.left[1][1]];
-    const l = CH8.mirror(ctx.scene, SHOP.left, { name: '', color: K.lav, arrows: false, clip: wall, z: 2 });
-    const r = CH8.mirror(ctx.scene, SHOP.right, { name: '', color: K.peri, arrows: false, clip: wall, z: 2 });
+    // the colors of the next lesson's opening: the right mirror (reflected in first) lavender, the left one violet
+    const l = CH8.mirror(ctx.scene, SHOP.left, { name: '', color: K.peri, arrows: false, clip: wall, z: 2 });
+    const r = CH8.mirror(ctx.scene, SHOP.right, { name: '', color: K.lav, arrows: false, clip: wall, z: 2 });
     const man = CH8.figure(ctx.scene, FIG.customerSpec(), { width: ctx.narrow ? 1.6 : 2, z: 4 });
     await ctx.play(AnimGroup([l.show(), r.show()]));
     await ctx.play(man.show({ runTime: 1 }));

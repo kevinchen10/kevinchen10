@@ -104,7 +104,7 @@
       'your-turn-why': 'The boxes fade; B’s length fades; gray dashed segments join three points of A to their partners in C; beside the picture “stem in A = stem in B” and “stem in B = stem in C” write, then a copy of the first becomes “stem in A = stem in C” (B fades, C flies in from the second line); the two teal lengths flash.',
       'resolve': 'The lettering returns: teal stem lengths and corner arcs (65°); a small white arrow turning clockwise under PROBLEM, and its gold image, which turns counterclockwise; both arrows flash along their turn.',
       'takeaway': 'The stage clears; three numbered rows: transformation, isometry, what every isometry keeps.',
-      'teaser': 'Two facing mirrors (lavender and violet) and a seated customer in side view; gold copies appear in turn in the right mirror, then farther out on the left, then farther right, each fainter (a phone shows the first two copies). The mirrors stop at the walls’ ends.',
+      'teaser': 'Two facing mirrors (violet on the left wall, lavender on the right) and a seated customer in side view; gold copies appear in turn in the right mirror, then farther out on the left, then farther right, each fainter (a phone shows the first two copies). The mirrors stop at the walls’ ends.',
     },
     background: [
       'The lettering is by Scott Kim, whose “inversions” make words that read the same after a reflection or a turn. A companion design reflects the word SOLUTION in a remarkable way, but its design is not described here, so we draw only PROBLEM.',
