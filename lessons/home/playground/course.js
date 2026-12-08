@@ -367,6 +367,103 @@ window.COURSE = {
      }
     }
    ]
+  },
+  {
+   "n": 6,
+   "title": "Parallel Lines",
+   "lessons": [
+    {
+     "dir": "06-1-proving-lines-parallel",
+     "n": 1,
+     "title": "Proving Lines Parallel",
+     "beats": 43,
+     "status": "ready",
+     "hook": "horizon",
+     "guide": true,
+     "quote": {
+      "text": "In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.",
+      "who": "Nikolai Lobachevsky (1792–1856)"
+     }
+    },
+    {
+     "dir": "06-2-perpendicular-lines",
+     "n": 2,
+     "title": "Perpendicular Lines",
+     "beats": 39,
+     "status": "ready",
+     "hook": "tower",
+     "guide": true,
+     "quote": {
+      "text": "When a straight line set up on a straight line makes the adjacent angles equal to one another, each of the equal angles is right, and the straight line standing on the other is called a perpendicular.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "06-3-the-parallel-postulate",
+     "n": 3,
+     "title": "The Parallel Postulate",
+     "beats": 35,
+     "status": "ready",
+     "hook": "puzzle",
+     "guide": true,
+     "quote": {
+      "text": "I have measured that bottomless night, and all the light and all the joy of my life went out there.",
+      "who": "Farkas Bolyai (1775–1856)"
+     }
+    },
+    {
+     "dir": "06-4-some-consequences-of-the-parallel-postulate",
+     "n": 4,
+     "title": "Some Consequences of the Parallel Postulate",
+     "beats": 38,
+     "status": "ready",
+     "hook": "eratosthenes",
+     "guide": true,
+     "quote": {
+      "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of the straight line.",
+      "who": "Giovanni Girolamo Saccheri (1667–1733)"
+     }
+    },
+    {
+     "dir": "06-5-more-on-distance",
+     "n": 5,
+     "title": "More on Distance",
+     "beats": 40,
+     "status": "ready",
+     "hook": "ship",
+     "guide": true,
+     "quote": {
+      "text": "Lines have a length independent of position, so that every line may be measured by every other.",
+      "who": "Bernhard Riemann (1826–1866)"
+     }
+    },
+    {
+     "dir": "06-6-the-angles-of-a-triangle",
+     "n": 6,
+     "title": "The Angles of a Triangle",
+     "beats": 39,
+     "status": "ready",
+     "hook": "meades",
+     "guide": true,
+     "quote": {
+      "text": "…It is written in the language of mathematics, and its characters are triangles, circles, and other geometric figures without which it is humanly impossible to understand a single word of it…",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    },
+    {
+     "dir": "06-7-two-more-ways-to-prove-triangles-congruent",
+     "n": 7,
+     "title": "Two More Ways to Prove Triangles Congruent",
+     "beats": 43,
+     "status": "ready",
+     "hook": "glider",
+     "guide": true,
+     "quote": {
+      "text": "Things which coincide with one another are equal to one another.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    }
+   ]
   }
  ]
 };
