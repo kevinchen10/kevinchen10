@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -186,7 +186,7 @@ test('your turn: the tempting 2.5 cm gets its own explanation and a red cross; 1
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   // the next beat says why the middle is wrong
   await goTo(page, i + 1); await settle(page);
-  assert.match(await text(page, '#caption'), /^Why not 2\.5\? D is the midpoint only when the legs are equal\./);
+  assert.match(await text(page, '#caption'), /^Why not 2\.5\? By a2\s?=\s?c\s?x, each piece is its leg² ÷ 5: 9 ÷ 5 and 16 ÷ 5\. Equal only if the legs are equal, so D sits nearer B\./);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
@@ -265,7 +265,7 @@ test('first-timer order: shown before asked, the angles before the similarity, n
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('far-mark', 'far-guess'); before('far-guess', 'resolve'); before('resolve', 'guess-back');
   before('general', 'letters'); before('letters', 'need'); before('pieces', 'shape-guess'); before('shape-guess', 'pull-apart');
-  before('pull-apart', 'drag-angles'); before('drag-angles', 'angles-why'); before('angles-why', 'aa'); before('aa', 'theorem'); before('theorem', 'order');
+  before('pull-apart', 'drag-angles'); before('drag-angles', 'angles-why'); before('angles-why', 'angles-equal'); before('angles-equal', 'angles-bcd'); before('angles-bcd', 'aa'); before('aa', 'theorem'); before('theorem', 'order');
   before('small-pair', 'ratio-guess'); before('ratio-guess', 'mean'); before('mean', 'h-squared'); before('h-squared', 'drag-mean');
   before('shadow-light', 'projection'); before('projection', 'big-pair'); before('big-pair', 'leg-guess'); before('leg-guess', 'leg-mean');
   before('leg-mean', 'your-turn'); before('your-turn', 'resolve');

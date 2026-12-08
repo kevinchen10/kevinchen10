@@ -44,8 +44,8 @@ test('the morph keeps a right triangle on every frame and ends at the general tr
 test('the pulled-apart copies land as scaled copies of △ABC in a row, with room between them', () => {
   const g = F.gen();
   const d1 = F.dest(g, 1, false), d2 = F.dest(g, 2, false);
-  assert.deepEqual([d1.A, d1.B, d1.C].map((p) => p.map((v) => r(v))), [[6.6, -1.5], [13.153, -1.5], [10.997, 1.579]]);
-  assert.deepEqual([d2.A, d2.B, d2.C].map((p) => p.map((v) => r(v))), [[15.2, -1.5], [19.789, -1.5], [18.279, 0.656]]);
+  assert.deepEqual([d1.A, d1.B, d1.C].map((p) => p.map((v) => r(v))), [[7.3, -1.5], [13.853, -1.5], [11.697, 1.579]]);
+  assert.deepEqual([d2.A, d2.B, d2.C].map((p) => p.map((v) => r(v))), [[16.6, -1.5], [21.189, -1.5], [19.679, 0.656]]);
   for (const narrow of [false, true]) {
     for (const k of [1, 2]) {
       const keys = F.pullKeys(g, k, narrow), P = F.pieces(g)[k], D = F.dest(g, k, narrow);

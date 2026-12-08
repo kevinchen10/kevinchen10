@@ -106,10 +106,10 @@ function hookLabels(ctx) {
   const piece = (p, q, color) => new PathMob([p, q], { stroke: color, width: 4, z: 6, cap: 'butt' });
 
   beat('square-tool', {
-    learn: 'A carpenter’s square is two straight arms joined at a right angle. A geometry book from 1556 measures a distance with one.',
+    learn: 'A carpenter’s square is two arms joined at a right angle. A geometry book printed in 1556 shows how to measure distances with one.',
     teach: 'Watch the carpenter’s square draw on.',
     ask: 'What is a carpenter’s square, and what will it be used for here?',
-    answer: 'Two straight arms joined at a right angle (here one arm is twice as long as the other). A geometry book from 1556 uses it to measure a distance on the ground.',
+    answer: 'Two straight arms joined at a right angle (here one arm is twice as long as the other). A geometry book printed in 1556 shows how to measure a distance on the ground with one.',
   }, async (ctx) => {
     reset();
     S.narrow = ctx.narrow;
@@ -186,10 +186,10 @@ function hookLabels(ctx) {
   });
 
   beat('big-triangle', {
-    learn: 'The sight lines and the ground make a triangle. Its right angle is at the square’s corner, and the post drops from there.',
+    learn: 'The sight lines and ground form a triangle, right-angled at the corner. The post stands straight up from the ground to it.',
     teach: 'Watch the triangle fill.',
     ask: 'What shape do the two sight lines and the ground make?',
-    answer: 'A right triangle: its right angle is at the square’s corner, and the post runs from that corner straight down to the opposite side.',
+    answer: 'A right triangle with its right angle at the square’s corner. The post stands straight up from the ground (the side opposite that corner) to the corner: it is perpendicular to the ground.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), fadeAll(S.sq.all, 0.6), frame(ctx, hookBox(ctx), {}, 0.6)]));
@@ -222,10 +222,10 @@ function hookLabels(ctx) {
   const DRAG_BOX = [-4.9, -2.3, 4.9, 3.4];
 
   beat('general', {
-    learn: 'Now take any right triangle, cut the same way. CD, from the right angle C perpendicular to AB, is the *altitude to the hypotenuse*.',
+    learn: 'Now take any right triangle. CD, like the post, runs from the right angle C perpendicular to AB: the *altitude to the hypotenuse*.',
     teach: 'Watch the triangle reshape.',
     ask: 'What is the altitude to the hypotenuse?',
-    answer: 'The segment from the right angle C perpendicular to the hypotenuse AB: here CD.',
+    answer: 'The segment from the right angle C perpendicular to the hypotenuse AB, like the post to the ground: here CD.',
   }, async (ctx) => {
     hookTint(ctx, false);
     ctx.say();
@@ -360,6 +360,7 @@ function hookLabels(ctx) {
     return scale(a) >= scale(c) ? a : c;
   };
   const rowBox = () => (S.narrow ? FIG.ROW.narrow.box : FIG.ROW.wide.box);
+  const copyRegion = (ctx, i) => home(() => FIG.union(S.cp[1].region(0.5, { insets: i }), S.cp[2].region(0.5, { insets: i })));
   const rowRegion = (ctx, i) => home(() => FIG.union(rowBox(), S.T.region(0.5, { insets: i }), S.cp[1].region(0.5, { insets: i }), S.cp[2].region(0.5, { insets: i })));
   function showCopies() {
     if (S.cpOn) return Wait(0.01);
@@ -480,23 +481,37 @@ function hookLabels(ctx) {
   });
 
   beat('angles-equal', {
-    learn: 'Both sums are 90°, so ∡A + ∡ACD = ∡A + ∡B. Take ∡A away from both sides: ∡ACD = ∡B. In the same way, ∡BCD = ∡A.',
+    learn: 'Both sums are 90°, so ${\\measuredangle A + \\measuredangle ACD} = {\\measuredangle A + \\measuredangle B}$. Take ∡A away from both sides: $\\measuredangle ACD = \\measuredangle B$.',
     teach: 'Watch 90° become ∡A + ∡B.',
-    ask: 'Why is ∡ACD = ∡B, and why is ∡BCD = ∡A?',
-    answer: 'Both ∡A + ∡ACD and ∡A + ∡B equal 90°, so they are equal; subtracting ∡A gives ∡ACD = ∡B. In △CBD, ∡BCD + ∡B = 90° = ∡A + ∡B gives ∡BCD = ∡A.',
+    ask: 'Why is ∡ACD = ∡B?',
+    answer: 'Both ∡A + ∡ACD and ∡A + ∡B equal 90°, so they are equal; subtracting ∡A from both sides gives ∡ACD = ∡B.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
     await ctx.play(q.replace('l1', '\\measuredangle A + \\measuredangle ACD = \\measuredangle A + \\measuredangle B', { extra: ['l2'], runTime: 1.4 }));
     await ctx.play(q.add('\\measuredangle ACD = \\measuredangle B', { id: 'l3' }).anim);
     await ctx.play(AnimGroup([S.cArcs[1].flash(), S.cArcs[2].flash(), S.T.mark('B').flash()]));
-    await ctx.play(q.add('\\measuredangle BCD = \\measuredangle A', { id: 'l4' }).anim);
+  });
+
+  beat('angles-bcd', {
+    learn: 'In △CBD, ${\\measuredangle BCD + \\measuredangle B} = 90^\\circ$ too, and 90° is ${\\measuredangle A + \\measuredangle B}$. Take ∡B away from both: $\\measuredangle BCD = \\measuredangle A$.',
+    teach: 'Watch 90° become ∡A + ∡B again.',
+    ask: 'Why is ∡BCD = ∡A?',
+    answer: 'In right △CBD the acute angles add to 90°: ∡BCD + ∡B = 90° = ∡A + ∡B. Subtracting ∡B from both sides gives ∡BCD = ∡A.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.remove('l1'));
+    await ctx.play(AnimGroup([pulseFill(S.fCBD), S.cArcs[0].flash(), S.T.mark('B').flash()]));
+    await ctx.play(q.add('\\measuredangle BCD + \\measuredangle B = 90^{\\circ}', { id: 'l4' }).anim);
+    await ctx.play(q.replace('l4', '\\measuredangle BCD + \\measuredangle B = \\measuredangle A + \\measuredangle B', { extra: ['l2'], runTime: 1.4 }));
+    await ctx.play(q.add('\\measuredangle BCD = \\measuredangle A', { id: 'l5' }).anim);
     await ctx.play(AnimGroup([S.cArcs[0].flash(), S.T.mark('A').flash()]));
   });
 
   // ================================================================== A.A. and the theorem
   beat('aa', {
-    learn: 'So each small triangle has a right angle and shares an acute angle with △ABC. By the A.A. Similarity Theorem, each is similar to △ABC.',
+    learn: 'Each small triangle has a right angle and shares ∠A or ∠B with △ABC. By the A.A. Similarity Theorem, each is similar to △ABC.',
     teach: 'Read the two similarities.',
     ask: 'Why is △ACD similar to △ABC, and why is △CBD?',
     answer: '△ACD and △ABC both have a right angle and share ∠A; △CBD and △ABC both have a right angle and share ∠B. Two equal pairs of angles: A.A.',
@@ -516,10 +531,10 @@ function hookLabels(ctx) {
   const simTex = (k) => SIM.map((t) => `\\triangle ${t.map((L, i) => (k == null || i === k ? L : col(K.muted, L))).join('')}`).join(' \\sim ');
   const HAT = { name: 'Hypotenuse Altitude Theorem', text: 'Drawing the altitude from a right triangle’s right angle to its hypotenuse makes two smaller triangles; all three triangles are similar.' };
   beat('theorem', {
-    learn: 'By the Third Triangle Similarity Corollary, △ACD and △CBD are similar too. All three match: the *Hypotenuse Altitude Theorem*.',
+    learn: '△ACD and △CBD are each similar to △ABC, so they’re similar to each other (Third Triangle Similarity Corollary). All three match.',
     teach: 'Read the new theorem’s card.',
     ask: 'State the Hypotenuse Altitude Theorem.',
-    answer: 'The altitude from the right angle to the hypotenuse makes two smaller triangles, and all three triangles are similar: △ABC ∼ △ACD ∼ △CBD.',
+    answer: 'The altitude from the right angle to the hypotenuse makes two smaller triangles, and all three triangles are similar: △ABC ∼ △ACD ∼ △CBD. (△ACD ∼ △CBD because both are similar to △ABC: the Third Triangle Similarity Corollary.)',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -621,7 +636,7 @@ function hookLabels(ctx) {
   const fracXH = `\\dfrac{${Lx}}{h} = \\dfrac{h}{${Ly}}`;
   const AMC = { name: 'Altitude Mean Corollary', text: `In a right triangle, the altitude to the hypotenuse is the geometric mean of the hypotenuse’s two pieces: $\\frac{${Lx}}{h} = \\frac{h}{${Ly}}$.` };
   beat('mean', {
-    learn: '$h$ sits in both middle places of $\\tfrac{x}{h} = \\tfrac{h}{y}$, so $h$ is the geometric mean between $x$ and $y$. That’s the *Altitude Mean Corollary*.',
+    learn: 'Both means of $\\tfrac{x}{h} = \\tfrac{h}{y}$ are $h$, so $h$ is the geometric mean between $x$ and $y$: the *Altitude Mean Corollary*.',
     teach: 'Read the Altitude Mean Corollary card.',
     ask: 'State the Altitude Mean Corollary.',
     answer: 'In a right triangle, the altitude to the hypotenuse is the geometric mean of the two pieces of the hypotenuse: x/h = h/y.',
@@ -634,7 +649,10 @@ function hookLabels(ctx) {
     await ctx.play(AnimGroup([Indicate(q.line('m'), { scale: 1.15, runTime: 1 }), Indicate([S.cp[2].side('CA').label, S.cp[1].side('BC').label], { scale: 1.6, runTime: 1 })]));
     S.card = card(ctx, AMC);
     const i = rowEq(ctx, S.card.inset());
-    await ctx.play(AnimGroup([frame(ctx, rowRegion(ctx, i), i, 0.8), S.card.show()]));
+    // on a phone the stacked row, the column and the card crowd the stage: △ABC (not used by this proportion) steps out
+    // while the card shows, and the two copies get the room
+    if (S.narrow) await ctx.play(AnimGroup([dimT(S.T, bigNamesL(), 0), frame(ctx, copyRegion(ctx, i), i, 0.8), S.card.show()]));
+    else await ctx.play(AnimGroup([frame(ctx, rowRegion(ctx, i), i, 0.8), S.card.show()]));
   });
 
   beat('h-squared', {
@@ -645,7 +663,7 @@ function hookLabels(ctx) {
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
-    await ctx.play(fadeAll(S.card.mobs, 0.4));
+    await ctx.play(AnimGroup([fadeAll(S.card.mobs, 0.4), S.narrow ? dimT(S.T, bigNamesL(), 1) : Wait(0.01)]));
     S.card = null;
     await ctx.play(q.note('\\text{means: } h,\\ h \\quad \\text{extremes: } ' + `${Lx},\\ ${Ly}`, { id: 'me', near: 'm' }).anim);
     await ctx.play(q.replace('m', `h^2 = ${Lx}\\,${Ly}`, { runTime: 1.4 }));
@@ -698,7 +716,7 @@ function hookLabels(ctx) {
     return out;
   }
   beat('shadow-light', {
-    learn: 'Shine light straight down onto the hypotenuse. Leg $a$ casts a shadow on it: the piece $x$. The other leg’s shadow is $y$.',
+    learn: 'Leg $a$ sits over which piece of the hypotenuse? Shine light straight down onto AB: $a$’s shadow is $x$, and the other leg’s is $y$.',
     teach: 'Watch each leg cast its shadow on AB.',
     ask: 'With light falling straight down onto the hypotenuse, what shadow does each leg cast?',
     answer: 'Leg a’s shadow is the piece x = BD; leg b’s shadow is the piece y = DA.',
@@ -781,7 +799,7 @@ function hookLabels(ctx) {
   const LMC = { name: 'Leg Mean Corollary', text: `In a right triangle, a leg’s length is the geometric mean of the hypotenuse and that leg’s projection: $\\frac{${Lc}}{${La}} = \\frac{${La}}{${Lx}}$ and $\\frac{${Lc}}{${Lb}} = \\frac{${Lb}}{${Ly}}$.` };
   beat('leg-mean', {
     learn: '$\\tfrac{c}{a} = \\tfrac{a}{x}$ gives $a^2 = c\\,x$: each leg is the geometric mean of the hypotenuse and its own projection. The *Leg Mean Corollary*.',
-    teach: 'Watch c/a = a/x become a² = cx.',
+    teach: 'Watch a² = cx appear, then hold as C moves.',
     ask: 'State the Leg Mean Corollary, and what it gives for legs a and b.',
     answer: 'Each leg is the geometric mean of the hypotenuse and its own projection: c/a = a/x and c/b = b/y, so a² = cx and b² = cy.',
   }, async (ctx) => {
@@ -790,10 +808,21 @@ function hookLabels(ctx) {
     S.opts = null;
     const q = S.eq;
     await ctx.play(q.replace('p', `${La}^2 = ${Lc}\\,${Lx}`, { runTime: 1.4 }));
+    // for every shape: back on the cut figure, C swings along its path while a² and c · x stay equal
+    const cut = () => FIG.cut(Ap(), Bp(), Cp());
+    const ro = (S.ro = CH11.readout(ctx.scene, [
+      { id: 'a2', tex: `${La}^2`, value: () => cut().a ** 2, dp: 2, color: K.white },
+      { id: 'cx', tex: `${Lc} \\cdot ${Lx}`, value: () => cut().c * cut().x, dp: 2, color: K.white },
+    ], { place: 'bottom', size: ctx.narrow ? 17 : 20 }));
+    const i0 = ins(q.inset(), ro.inset());
+    await ctx.play(AnimGroup([frame(ctx, FIG.union(DRAG_BOX, home(() => S.T.region(0.4, { insets: i0 }))), i0, 1), hideCopies(), showAlt(), ro.show()]));
+    await ctx.play(Succession([E.tween(S, { theta: 45 }, { runTime: 1.4 }), E.tween(S, { theta: 115 }, { runTime: 2 }), E.tween(S, { theta: GEN.theta }, { runTime: 1.2 })]));
+    await ctx.play(ro.hide());
+    S.ro = null;
     await ctx.play(q.add(`${Lb}^2 = ${Lc}\\,${Ly}`, { id: 'p2' }).anim);
     S.card = card(ctx, LMC);
-    const i = rowEq(ctx, S.card.inset());
-    await ctx.play(AnimGroup([frame(ctx, rowRegion(ctx, i), i, 0.8), S.card.show()]));
+    const i = ins(q.inset(), S.card.inset());
+    await ctx.play(AnimGroup([frame(ctx, cutRegion(ctx, i), i, 0.8), S.card.show()]));
   });
 
   // ================================================================== your turn: the 3-4-5 triangle
@@ -809,9 +838,9 @@ function hookLabels(ctx) {
   const ytRegion = (ctx, i) => FIG.union(YT.box, S.yt.region(0.5, { insets: i }));
   const YT_OPTS = [{ id: 'x18', text: '1.8 cm' }, { id: 'x25', text: '2.5 cm' }, { id: 'x32', text: '3.2 cm' }];
   const YT_SAY = {
-    x18: '1.8 cm. The 3-cm leg is the mean of the hypotenuse and its projection: $3^2 = 5x$, so $x$ = 9 ÷ 5 = 1.8.',
-    x25: '2.5 cm would put D in the middle of AB. It isn’t there: $3^2 = 5x$, so $x$ = 1.8. The next step shows why.',
-    x32: '3.2 cm is the other piece, the projection of the 4-cm leg. For the 3-cm leg, $3^2 = 5x$ gives $x$ = 1.8.',
+    x18: '1.8 cm. The 3-cm leg is the mean of the hypotenuse and its projection: $3^2 = 5\\,x$, so $x$ = 9 ÷ 5 = 1.8.',
+    x25: '2.5 cm would put D in the middle of AB. It isn’t there: $3^2 = 5\\,x$, so $x$ = 1.8. The next step shows why.',
+    x32: '3.2 cm is the other piece, the projection of the 4-cm leg. For the 3-cm leg, $3^2 = 5\\,x$ gives $x$ = 1.8.',
   };
   beat('your-turn', {
     learn: 'Your turn. A right triangle’s legs are 3 cm and 4 cm, and its hypotenuse is 5 cm. How long is $x$, the projection of the 3-cm leg?',
@@ -837,10 +866,10 @@ function hookLabels(ctx) {
   });
 
   beat('your-turn-why', {
-    learn: 'Why not 2.5? D is the midpoint only when the legs are equal. The shorter leg casts the shorter shadow, so D sits nearer B.',
+    learn: 'Why not 2.5? By $a^2 = c\\,x$, each piece is its leg² ÷ 5: 9 ÷ 5 and 16 ÷ 5. Equal only if the legs are equal, so D sits nearer B.',
     teach: 'Watch 3 and 5 fly into a² = cx.',
     ask: 'Why isn’t x half the hypotenuse, 2.5 cm?',
-    answer: 'D is the midpoint of AB only when the legs are equal. The shorter leg has the shorter projection, so D is nearer B: 3² = 5x gives x = 1.8.',
+    answer: 'By the Leg Mean Corollary each piece is its own leg squared ÷ the hypotenuse: x = 9 ÷ 5 = 1.8 and y = 16 ÷ 5 = 3.2. The pieces are equal (D in the middle) only when the legs are equal; here the 3-cm leg is shorter, so D sits nearer B.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
@@ -851,7 +880,7 @@ function hookLabels(ctx) {
     const ui = ctx.uiScale;
     S.midTick = new PathMob([YT.M, YT.M], { stroke: K.muted, width: 2, z: 9 });
     S.midTick.addUpdater((m, sc) => { const k = 9 * ui / sc.cam.s; m.pts = [[YT.M[0], YT.M[1] - k], [YT.M[0], YT.M[1] + k]]; });
-    S.midLab = tex('\\text{middle}', YT.M, { dy: -16 * ui, size: ctx.narrow ? 13 : 15, color: K.muted });
+    S.midLab = tex('\\text{middle}', YT.M, { dx: -26 * ui, dy: -20 * ui, size: ctx.narrow ? 13 : 15, color: K.muted });
     await ctx.play(AnimGroup([Create(S.midTick, { runTime: 0.4 }), FadeIn(S.midLab, { runTime: 0.4 })]));
     await ctx.play(q.add(`${La}^2 = ${Lc}\\,${Lx}`, { id: 'r1' }).anim);
     await ctx.play(q.replace('r1', `${col(K.gold, '3')}^2 = ${col(K.peri, '5')}\\,${Lx}`, { extra: [S.yt.side('BC').label, S.yt.side('AB').label], runTime: 1.4 }));
@@ -894,7 +923,7 @@ function hookLabels(ctx) {
     return [S.ground.line, ...S.ground.hatch, S.post, S.nearSight, S.farSight, S.nearPiece, S.farPiece, S.nearDot, ...S.sq.all, ...Object.values(S.labels)];
   }
   beat('resolve', {
-    learn: 'Back to the square. The post is the altitude to the hypotenuse, so $h^2 = x\\,y$ gives $8^2 = 2y$. So $y = 64 \\div 2 = 32.$',
+    learn: 'Back to the square: the post is the altitude to the hypotenuse, so $h^2 = x\\,y$ gives $8^2 = 2\\,y$, and $y = 32$.',
     teach: 'Watch 8 and 2 fly into h² = xy.',
     ask: 'How does h² = xy find the far mark?',
     answer: 'The square’s corner is the right angle and the post is the altitude: h = 8 and x = 2, so 8² = 2y and y = 32 feet.',
@@ -978,13 +1007,17 @@ function hookLabels(ctx) {
     const T = S.T;
     T.setSide('BC', { color: K.gold, label: 'a' }); T.setSide('CA', { color: K.lav, label: 'b' }); T.setSide('AB', { color: K.peri, label: 'c' });
     S.alt.h.set({ label: 'h' }); S.alt.x.set({ label: 'x', labelColor: K.teal }); S.alt.y.set({ label: 'y', labelColor: K.pink });
-    const q = (S.eq = eqsOf(ctx));
+    const q = (S.eq = eqsOf(ctx, { align: 'right', width: ctx.narrow ? 160 : 200 }));
     frameNow(ctx, cutRegion(ctx, q.inset()), q.inset());
     await ctx.play(T.show());
     await ctx.play(AnimGroup([S.alt.show(), LaggedStart(Object.values(S.bigNames).map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 })]));
+    // the labels set before show() have no content yet, so show() leaves them out: write them now
+    await ctx.play(LaggedStart([Write(S.alt.h.label, { runTime: 0.4 }), Write(S.alt.x.label, { runTime: 0.4 }), Write(S.alt.y.label, { runTime: 0.4 })], { lagRatio: 0.3 }));
     S.altOn = true;
-    await ctx.play(q.add(`${La}^2 = ${Lc}\\,${Lx} \\qquad ${Lb}^2 = ${Lc}\\,${Ly}`, { id: 't' }).anim);
-    await ctx.play(q.replace('t', `${La}^2 = ${Lc}\\,${Lx} \\;\\;${col(K.muted, '+')}\\;\\; ${Lb}^2 = ${Lc}\\,${Ly} \\;\\;${col(K.muted, '?')}`, { runTime: 1 }));
+    // stacked like column addition: the two facts, a gray + before the second, a gray ? under them
+    await ctx.play(q.add(`${La}^2 = ${Lc}\\,${Lx}`, { id: 't1' }).anim);
+    await ctx.play(q.add(`${col(K.muted, '+')}\\;\\; ${Lb}^2 = ${Lc}\\,${Ly}`, { id: 't2' }).anim);
+    await ctx.play(q.add(col(K.muted, '?'), { id: 't3' }).anim);
   });
 
   root.LESSON = {

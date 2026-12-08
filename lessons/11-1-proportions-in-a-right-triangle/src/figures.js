@@ -87,8 +87,8 @@
   // piece 1 is △ACD and piece 2 is △CBD. Each is written with the roles of △ABC: role A is its one-arc corner, role B its two-arc
   // corner, role C its right angle. In the row each lands as a copy of △ABC: role X goes to start + k (X − A), k = its scale.
   const ROW = {
-    wide: { s1: [6.6, -1.5], s2: [15.2, -1.5], box: [-4.6, -2.2, 20.4, 3.2] },
-    narrow: { s1: [-4, -7.5], s2: [-4, -12.9], box: [-4.6, -13.6, 4.6, 3.2] },
+    wide: { s1: [7.3, -1.5], s2: [16.6, -1.5], box: [-4.6, -2.2, 21.8, 3.2] },
+    narrow: { s1: [-4, -8.4], s2: [-4, -14.2], box: [-4.6, -14.9, 4.6, 3.2] },
   };
   F.ROW = ROW;
   F.pieces = (P) => {
