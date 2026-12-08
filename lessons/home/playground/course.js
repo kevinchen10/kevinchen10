@@ -441,7 +441,7 @@ window.COURSE = {
      "dir": "05-2-the-exterior-angle-theorem",
      "n": 2,
      "title": "The Exterior Angle Theorem",
-     "beats": 43,
+     "beats": 44,
      "status": "ready",
      "hook": "ufo",
      "guide": true,
@@ -570,6 +570,90 @@ window.COURSE = {
      "guide": true,
      "quote": {
       "text": "If two triangles have the two angles equal to two angles respectively, and one side equal to one side, namely… that subtending one of the equal angles, they will also have the remaining sides equal…",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Quadrilaterals",
+   "lessons": [
+    {
+     "dir": "07-1-quadrilaterals",
+     "n": 1,
+     "title": "Quadrilaterals",
+     "beats": 38,
+     "status": "ready",
+     "hook": "window",
+     "guide": true,
+     "quote": {
+      "text": "The hypothesis of the acute angle is absolutely false, because it is repugnant to the nature of straight lines.",
+      "who": "Girolamo Saccheri (1667–1733)"
+     }
+    },
+    {
+     "dir": "07-2-parallelograms",
+     "n": 2,
+     "title": "Parallelograms",
+     "beats": 35,
+     "status": "ready",
+     "hook": "octopus",
+     "guide": true,
+     "quote": {
+      "text": "A body, by two forces conjoined, will describe the diagonal of a parallelogram, in the same time that it would describe the sides, by those forces apart.",
+      "who": "Isaac Newton (1643–1727)"
+     }
+    },
+    {
+     "dir": "07-3-quadrilaterals-that-are-parallelograms",
+     "n": 3,
+     "title": "Quadrilaterals That Are Parallelograms",
+     "beats": 40,
+     "status": "ready",
+     "hook": "room",
+     "guide": true,
+     "quote": {
+      "text": "The arts of measuring and numbering and weighing come to the rescue of the human understanding … the apparent greater or less … give way before calculation and measure.",
+      "who": "Plato (c. 428–348 BC)"
+     }
+    },
+    {
+     "dir": "07-4-rectangles-rhombuses-and-squares",
+     "n": 4,
+     "title": "Rectangles, Rhombuses, and Squares",
+     "beats": 37,
+     "status": "ready",
+     "hook": "portrait",
+     "guide": true,
+     "quote": {
+      "text": "That is the line which the learned call the diagonal; and if this is the proper name, you are prepared to affirm that the double space is the square of the diagonal?",
+      "who": "Plato (c. 428–348 BC)"
+     }
+    },
+    {
+     "dir": "07-5-trapezoids",
+     "n": 5,
+     "title": "Trapezoids",
+     "beats": 34,
+     "status": "ready",
+     "hook": "puzzle",
+     "guide": true,
+     "quote": {
+      "text": "Symmetry, as wide or as narrow as you may define its meaning, is one idea by which man through the ages has tried to comprehend and create order, beauty, and perfection.",
+      "who": "Hermann Weyl (1885–1955)"
+     }
+    },
+    {
+     "dir": "07-6-the-midsegment-theorem",
+     "n": 6,
+     "title": "The Midsegment Theorem",
+     "beats": 38,
+     "status": "ready",
+     "hook": "mirror",
+     "guide": true,
+     "quote": {
+      "text": "If a straight line be drawn parallel to one of the sides of a triangle, it will cut the sides of the triangle proportionally.",
       "who": "Euclid (fl. 300 BC)"
      }
     }
