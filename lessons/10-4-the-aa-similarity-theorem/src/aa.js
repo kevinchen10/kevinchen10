@@ -75,10 +75,11 @@
     const u = (p, q) => { const L = R.dist(p, q); return [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; };
     return { G2: add(D, u(D, E), R.AB), H2: add(D, u(D, F), R.AC) };
   };
-  // the gray Side-Splitter reminder: a small triangle cut by a line parallel to its base, halfway up
-  R.SKETCH = { top: [5.4, 2.6], left: [4, -1.5], right: [7, -1.5], t: 0.5 };
+  // the gray Side-Splitter reminder: a small triangle cut by a line parallel to its base, halfway up. On a laptop it sits above
+  // and to the right of △DEF, clear of DF, so the box widens only a little and the triangles keep their size
+  R.SKETCH = { top: [2.75, 4], left: [1.55, 1], right: [3.95, 1], t: 0.5 };
   R.SKETCH_NARROW = { top: [2.25, 8.5], left: [1.45, 6.2], right: [3.05, 6.2], t: 0.5 };
-  R.SKETCH_BOX = [-8, -2.2, 7.6, 4.2];
+  R.SKETCH_BOX = [-8, -2.2, 4.25, 4.3];
 
   // ---------------------------------------------------------------- three triangles with the same angles (the corollary)
   // a 50°-70°-60° triangle with base BC = 3s, B at `at`

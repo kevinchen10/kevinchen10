@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -143,16 +143,16 @@ const captionOf = (page) => text(page, '#caption');
 const red = (page) => page.evaluate(() => { const h = document.getElementById('hud').innerHTML; return h.toLowerCase().includes('#fc6255') || h.includes('rgb(252, 98, 85)'); });
 
 test('the redwood: the held guess is saved, then judged after AB/6 = 115/2 gives 345; each wrong height gets its own reason', async () => {
-  for (const [opt, re] of [['h123', /123 adds the three lengths/], ['h690', /forgets to divide by the 2 feet/], ['h345', /You guessed 345 feet: right/]]) {
+  for (const [opt, re] of [['h123', /123 just adds the lengths/], ['h690', /forgets to divide by the 2 feet/], ['h345', /You guessed 345 feet: right/]]) {
     const { ctx, page, errors } = await guessWith(LAPTOP, 'height-guess', opt);
-    assert.match(await captionOf(page), /^Saved\. Your guess waits/);
+    assert.match(await captionOf(page), /^Saved\. Your guess comes back at the end/);
     await goTo(page, await idx(page, 'guess-back')); await settle(page); await page.waitForTimeout(300);
     assert.match(await captionOf(page), re);
     const sel = await page.evaluate((o) => { const e = document.querySelector(`[data-opt="${o}"]`); return !!e; }, opt);
     assert.ok(sel, 'the saved guess is back in its box');
     if (opt === 'h345') {
       const t = (await labels(page)).map(plain);
-      assert.ok(t.some((s) => s.includes('6AB') && s.includes('2115')), t.join('|')); // AB/6 = 115/2 (fractions read bottom first)
+      assert.ok(t.some((s) => s.startsWith('AB') && s.includes('26⋅115')), t.join('|')); // AB = 6 · 115/2 (fractions read bottom first)
       assert.ok(t.some((s) => s.endsWith('345') && s.startsWith('AB')), t.join('|'));
       assert.ok(t.includes('345ft'), 'the "?" became 345 ft');
     }
@@ -183,7 +183,7 @@ test('△DEF resized: Continue opens only after two sizes, and the three ratios 
   assert.match(await bodyText(page), /sizes tried: 2 of 2/);
   assert.equal((await labels(page)).map(plain).filter((s) => /^(EDBA|EFBC|DFAC)=75$/.test(s)).length, 3, (await labels(page)).join('|'));
   assert.equal(await nextLocked(page), false);
-  assert.match(await captionOf(page), /stay equal to each other/);
+  assert.match(await captionOf(page), /At both sizes you tried, the three ratios stayed equal/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -243,7 +243,7 @@ test('first-timer order: shown before asked, named after the picture, no confess
   before('theorem', 'proof-need'); before('proof-need', 'tool'); before('tool', 'proof-idea'); before('proof-idea', 'copy-points');
   before('copy-points', 'sas'); before('sas', 'parallel'); before('parallel', 'gh-parallel'); before('gh-parallel', 'split'); before('split', 'swap-in');
   before('swap-in', 'second-copy'); before('second-copy', 'chain'); before('chain', 'corollary'); before('corollary', 'resolve');
-  before('resolve', 'resolve-solve'); before('resolve-solve', 'guess-back'); before('shadow', 'shadow-sim'); before('shadow-sim', 'your-turn');
+  before('resolve', 'resolve-solve'); before('resolve-solve', 'resolve-times'); before('resolve-times', 'guess-back'); before('shadow', 'shadow-sim'); before('shadow-sim', 'your-turn');
   before('your-turn', 'your-turn-why');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
@@ -263,7 +263,7 @@ test('a takeaway beat states the three things to keep on screen, just before the
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await bodyText(page);
-  for (const s of ['Two pairs of equal angles: the triangles are similar (A.A.)', 'Then their matching sides are proportional', 'Two triangles similar to a third are similar to each other']) assert.ok(t.includes(s), s);
+  for (const s of ['Two pairs of equal angles: the triangles are similar (A.A.)', 'Then their matching sides are proportional', 'If two triangles are each similar to a third triangle,', 'they are similar to each other']) assert.ok(t.includes(s), s);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

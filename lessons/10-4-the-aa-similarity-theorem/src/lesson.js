@@ -37,7 +37,7 @@
   const mA = (v) => `\\measuredangle ${v}`;
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
   // (at most three tinted symbols in any caption)
-  const PATTERNS = ['AB', 'MB', 'MD', 'GH', 'BE', 'DE', ...['AMB', 'CMD', 'A', 'B', 'C', 'D', 'E', 'F', 'EGH'].map(mA)];
+  const PATTERNS = ['AB', 'MB', 'MD', 'GH', 'BE', 'DE', '50^\\circ', '70^\\circ', ...['AMB', 'CMD', 'A', 'B', 'C', 'D', 'E', 'F', 'EGH'].map(mA)];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list.map(([p, c]) => [p, c, 'tex'])]);
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TV = (p) => [p, K.vio], TT = (p) => [p, K.teal], TL = (p) => [p, K.lav];
   // the explore counter, just above the caption band
@@ -170,7 +170,7 @@
   });
 
   beat('three-lengths', {
-    learn: 'The eye is 6 feet up, $MD$ = 2 feet and $MB$ = 115 feet. The tree and the person both stand straight up, at right angles to the ground.',
+    learn: 'The eye is 6 feet up ($CD$ = 6), $MD$ = 2 feet and $MB$ = 115 feet. Tree and person both stand at right angles to the ground.',
     teach: 'Read the three lengths.',
     ask: 'Which lengths are known, and which angles are right angles?',
     answer: 'CD = 6 ft (the eye height), MD = 2 ft, MB = 115 ft; the angles at B and D are right angles.',
@@ -199,14 +199,14 @@
     await ctx.play(cam(ctx, MB_, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     S.hGuess = await ctx.ask(w, { default: 'h345' });
-    ctx.say('Saved. Your guess waits in its box until the end of the lesson.', 'Guess saved for the end.');
+    ctx.say('Saved. Your guess comes back at the end of the lesson.', 'Guess saved for the end.');
     // point back at the "?" the guess is about; this also gives the saved answer a moment before Continue moves on
     await ctx.play(Indicate(S.mir.labels.AB, { scale: 1.6, runTime: 1.2 }));
     await ctx.wait(1.2);
   });
 
   beat('triangles', {
-    learn: 'Two triangles appear: △ABM, with the tree, and △CDM, with the person. If they are similar, the tree\'s height will follow.',
+    learn: 'Two triangles: △ABM with the tree, △CDM with the person. If they\'re similar, their proportional sides give the tree\'s height.',
     teach: 'Watch the two triangles fill.',
     ask: 'Which two triangles does the mirror make?',
     answer: '△ABM (the tree, the ground to the mirror, the ray down) and △CDM (the person, the ground to the mirror, the ray up).',
@@ -232,14 +232,14 @@
     await ctx.play(AnimGroup([Indicate(Mr.sq[0], { scale: 1.5, runTime: 0.8 }), Indicate(Mr.sq[1], { scale: 1.5, runTime: 0.8 })]));
   });
 
-  const THIRD_OPTS = [{ id: 'equal', text: 'They\'re equal too' }, { id: 'maybe', text: 'Not necessarily' }];
+  const THIRD_OPTS = [{ id: 'equal', text: 'Equal too' }, { id: 'maybe', text: 'Not necessarily' }];
   const THIRD_SAY = {
     equal: 'Equal. Each triangle\'s angles add to 180°, so when two pairs match, the third pair does too: that is the Third Angles Corollary.',
     maybe: 'They must be equal: in each triangle the third angle is 180° minus the other two, and those two match.',
   };
   beat('third-angle', {
     learn: 'What about the third pair of angles, $\\measuredangle A$ and $\\measuredangle C$?',
-    teach: 'Tap one of the two boxes below.',
+    teach: 'Tap Equal too or Not necessarily below.',
     ask: 'In △ABM and △CDM, two pairs of angles are equal. What about the third pair, ∡A and ∡C?',
     answer: 'They are equal too: each triangle\'s angles add to 180°, so the third angle is 180° minus the other two (the Third Angles Corollary).',
   }, async (ctx) => {
@@ -247,8 +247,9 @@
     ctx.say();
     const rpx = ctx.narrow ? 22 : 28;
     S.arcA = AN.arc(ctx.scene, MI.A, MI.B, MI.M, { color: K.pink, rpx, label: '?', labelColor: K.pink, size: ctx.narrow ? 14 : 16, z: 12 });
-    // on a phone the small triangle is short, so C's "?" sits closer to its arc to stay clear of "2 ft" below
-    S.arcC = AN.arc(ctx.scene, MI.C, MI.D, MI.M, { color: K.pink, rpx: ctx.narrow ? 18 : rpx, labelGap: ctx.narrow ? 4 : 14, label: '?', labelColor: K.pink, size: ctx.narrow ? 14 : 16, z: 12 });
+    // on a phone the small triangle has no room for a "?" beside M, D and the lengths: the pink arc and the pink ∡C in the caption
+    // mark it there
+    S.arcC = AN.arc(ctx.scene, MI.C, MI.D, MI.M, { color: K.pink, rpx: ctx.narrow ? 18 : rpx, label: ctx.narrow ? '' : '?', labelColor: K.pink, size: 16, z: 12 });
     await ctx.play(AnimGroup([S.arcA.show(), S.arcC.show()]));
     const w = (S.opts = options(ctx, THIRD_OPTS));
     await ctx.play(cam(ctx, MB_, { bottom: w.inset().bottom }, 0.6));
@@ -295,12 +296,12 @@
   };
 
   beat('two-triangles', {
-    learn: 'Leave the tree for a moment. △ABC has angles of 50° at A and 70° at B; △DEF has the same two angles at D and E.',
+    learn: 'Leave the tree for a moment. △ABC has angles of $50^\\circ$ at A and $70^\\circ$ at B; △DEF has the same two angles at D and E.',
     teach: 'Watch two new triangles draw on.',
     ask: 'What do △ABC and △DEF have in common?',
     answer: 'Two pairs of equal angles: 50° at A and at D, 70° at B and at E.',
   }, async (ctx) => {
-    paint(ctx);
+    paint(ctx, [TG('50^\\circ'), TP('70^\\circ')]);
     await wipe(ctx);
     ctx.say();
     S.st = { ef: AA.EF_START };
@@ -315,23 +316,26 @@
   const SIZE_TODO = (k) => `sizes tried: ${Math.min(k, 2)} of 2`;
   // each value is a full-size fraction, as large as the ratio it belongs to
   const bigRatio = (v) => CH10.ratioTex(v).replace('\\tfrac', '\\dfrac');
+  // every value sits in a slot as wide as the widest fraction it can show (10/13), so the readout keeps one layout from the first
+  // frame (a phone never reflows from one row into two); on a laptop the slot also reaches down, which spaces the stacked rows
+  const slotted = (ctx, v) => `\\mathrlap{${bigRatio(v)}}\\rule[${ctx.narrow ? 0 : -1.25}em]{1.35em}{0em}`;
   const sideRatios = () => {
     const P = AA.def(S.st.ef), A = S.abcPts;
     return { ba: AA.dist(A.B, A.A) / AA.dist(P.E, P.D), bc: AA.dist(A.B, A.C) / AA.dist(P.E, P.F), ac: AA.dist(A.A, A.C) / AA.dist(P.D, P.F) };
   };
   beat('fixed-shape', {
-    learn: 'Drag the white dot at F to resize △DEF; its angles at D and E stay 50° and 70°. Watch the three side ratios as it changes size.',
+    learn: 'Drag the white dot at F to resize △DEF; its angles at D and E stay $50^\\circ$ and $70^\\circ$. Watch the three side ratios as it changes size.',
     teach: 'Drag the white dot at F, twice.',
     ask: 'As △DEF changes size with ∡D = ∡A and ∡E = ∡B, what happens to BA/ED, BC/EF and AC/DF?',
     answer: 'They change together and stay equal to each other: the sides stay proportional, so the triangles stay similar.',
   }, async (ctx) => {
-    paint(ctx);
+    paint(ctx, [TG('50^\\circ'), TP('70^\\circ')]);
     ctx.say();
     const n = ctx.narrow;
     const ro = (S.ro = CH10.readout(ctx.scene, [
-      { id: 'ba', tex: '\\dfrac{BA}{ED}', value: () => bigRatio(sideRatios().ba) },
-      { id: 'bc', tex: '\\dfrac{BC}{EF}', value: () => bigRatio(sideRatios().bc) },
-      { id: 'ac', tex: '\\dfrac{AC}{DF}', value: () => bigRatio(sideRatios().ac) },
+      { id: 'ba', tex: '\\dfrac{BA}{ED}', value: () => slotted(ctx, sideRatios().ba) },
+      { id: 'bc', tex: '\\dfrac{BC}{EF}', value: () => slotted(ctx, sideRatios().bc) },
+      { id: 'ac', tex: '\\dfrac{AC}{DF}', value: () => slotted(ctx, sideRatios().ac) },
     ], { size: n ? 15 : 19, place: n ? 'top' : 'right' }));
     const sizes = new Set();
     S.counter = T(SIZE_TODO(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
@@ -344,7 +348,7 @@
     const finish = () => {
       S.counter.setContent(SIZE_TODO(sizes.size));
       if (sizes.size >= 2) {
-        try { ctx.say('At every size the three ratios stay equal to each other. So the sides of △DEF stay proportional to the sides of △ABC.', 'The three ratios stay equal.'); } catch (e) { /* moved on */ }
+        try { ctx.say('At both sizes you tried, the three ratios stayed equal: △DEF\'s sides stayed proportional to △ABC\'s.', 'The three ratios stayed equal.'); } catch (e) { /* moved on */ }
       }
       ctx.store.ef = S.st.ef; ctx.store.sizes = [...sizes];
       ctx.poke();
@@ -385,10 +389,10 @@
 
   // ================================================================== the proof
   beat('proof-need', {
-    learn: 'Dragging tried a few sizes, and a few cases are not a proof. To prove the theorem, we must show these three ratios are always equal.',
+    learn: 'Two sizes are not a proof. To prove the theorem, we must show these three ratios are equal at every size.',
     teach: 'Read the goal in gray.',
     ask: 'Why isn\'t dragging F enough, and what must a proof show?',
-    answer: 'Trying a few sizes is not a proof; a proof must show BA/ED = BC/EF = AC/DF for any two triangles with two pairs of equal angles.',
+    answer: 'Trying two sizes is not a proof; a proof must show BA/ED = BC/EF = AC/DF for any two triangles with two pairs of equal angles.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -422,10 +426,25 @@
     cross: 'It can\'t cross DF: the copy\'s top angle equals $\\measuredangle A$, which equals $\\measuredangle D$, so its third side runs parallel to DF.',
     on: 'Only if the triangles were the same size. △ABC is smaller, so the copy\'s third side sits inside △DEF, parallel to DF.',
   };
+  // on a phone the boxes shrink the figure, and D's name above the apex would sit in line between B and C ("B D C"): while the
+  // boxes are up, it moves round to the right of the apex, level with it (S.dHead.k blends from its own place, 0, to the new heading, 1)
+  const steerD = (ctx) => {
+    const lab = S.DEF.mobs.find((m) => m.content === '\\mathrm{D}');
+    if (!lab) return;
+    const u = ctx.uiScale;
+    lab.addUpdater(() => {
+      const st = S.dHead;
+      if (!st || !st.k) return;
+      const h = st.deg * Math.PI / 180, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = 12 * u + Math.abs(ux) * m.w / 2 + Math.abs(uy) * m.h / 2;
+      lab.dx += (ux * off - lab.dx) * st.k; lab.dy += (-uy * off - lab.dy) * st.k;
+    });
+  };
   beat('proof-idea', {
-    learn: 'But △DEF has no line inside it parallel to a side. What if a copy of △ABC slides into the corner at E? How does the copy\'s third side lie?',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'A copy of △ABC is fitted into the corner of △DEF at E. How does its third side lie compared with DF?',
+    learn: 'But △DEF has no line parallel to a side. Picture this copy of △ABC in the corner at E: how will its side across from E lie?',
+    teach: 'Tap Parallel, Crossing or On top of DF.',
+    ask: 'A copy of △ABC is to be fitted into the corner of △DEF at E. How will its side across from E lie, compared with DF?',
     answer: 'Parallel to DF: the copy\'s top angle equals ∡A, which equals ∡D, and equal corresponding angles make parallel lines.',
   }, async (ctx) => {
     paint(ctx);
@@ -436,19 +455,24 @@
     const ghost = (S.ghost = S.ABC.copy({ color: K.muted }));
     for (const s of ['AB', 'BC', 'CA']) ghost.side(s).set({ dash: '6 5' });
     await ctx.play(ghost.show({ runTime: 0.4 }));
-    await ctx.play(ghost.moveTo(CH10.sim(A.B, A.C, AA.E, cp.H), { runTime: 1.6 }));
+    // the copy only lifts off △ABC: where its side lands in the corner is the question, so it slides there after the guess
+    const lift = ctx.narrow ? [0.55, 0.2] : [0.6, 0.45], up = (p) => [p[0] + lift[0], p[1] + lift[1]];
+    await ctx.play(ghost.moveTo(CH10.sim(A.B, A.C, up(A.B), up(A.C)), { runTime: 0.8 }));
     const w = (S.opts = options(ctx, IDEA_OPTS));
-    await ctx.play(cam(ctx, triBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
+    if (ctx.narrow) { S.dHead = { deg: -5, k: 0 }; steerD(ctx); }
+    await ctx.play(AnimGroup([cam(ctx, triBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6),
+      ctx.narrow ? E.tween(S.dHead, { k: 1 }, { runTime: 0.6 }) : E.Wait(0.01)]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'par' });
     paint(ctx, g === 'on' ? [] : [TG(mA('A')), TG(mA('D'))]);
     ctx.say(IDEA_SAY[g] || IDEA_SAY.par, 'The copy\'s third side is parallel to DF.');
+    await ctx.play(ghost.moveTo(CH10.sim(up(A.B), up(A.C), AA.E, cp.H), { runTime: 1.4 }));
     await ctx.play(w.reveal('par'));
     await ctx.play(flash(ghost.side('AC').line));
   });
 
   beat('copy-points', {
-    learn: 'To place the copy exactly, use a compass: mark G on ED with EG = BA, and H on EF with EH = BC. Then draw GH.',
+    learn: 'The copy\'s sides along ED and EF are BA and BC, the lengths in our goal. Mark G with EG = BA, H with EH = BC, and draw GH.',
     teach: 'Watch the compass mark G and H.',
     ask: 'How are G and H chosen?',
     answer: 'G on ED with EG = BA and H on EF with EH = BC, measured off with a compass; then GH is drawn.',
@@ -456,7 +480,7 @@
     paint(ctx);
     ctx.say();
     const A = S.abcPts, cp = AA.copyE(), D = AA.def(AA.EF_START);
-    await ctx.play(AnimGroup([S.opts.hide(), FIG.fade(S.ghost.mobs, 0.5)]));
+    await ctx.play(AnimGroup([S.opts.hide(), FIG.fade(S.ghost.mobs, 0.5), S.dHead ? E.tween(S.dHead, { k: 0 }, { runTime: 0.5 }) : E.Wait(0.01)]));
     await ctx.play(cam(ctx, triBox(ctx), S.eqs.inset(), 0.5));
     // one tick on BA and EG, two on BC and EH
     S.tk = [CH5.ticks(ctx.scene, A.B, A.A, 1), CH5.ticks(ctx.scene, A.B, A.C, 2)];
@@ -557,10 +581,10 @@
   });
 
   beat('second-copy', {
-    learn: 'Do the same in the corner at D: a copy of △ABC there has its third side parallel to EF, and the same steps give $\\tfrac{BA}{ED} = \\tfrac{AC}{DF}$.',
+    learn: '$\\tfrac{AC}{DF}$ is still missing. Fit a copy at D, AB on DE and AC on DF: its third side is parallel to EF, and the same steps give $\\tfrac{BA}{ED} = \\tfrac{AC}{DF}$.',
     teach: 'Watch a second copy fit at D.',
-    ask: 'How is the third ratio found?',
-    answer: 'A second copy of △ABC in the corner at D (DG₂ = AB, DH₂ = AC) has its third side parallel to EF; the same steps give BA/ED = AC/DF.',
+    ask: 'Which ratio is still missing, and how is it found?',
+    answer: 'AC/DF. A second copy of △ABC in the corner at D (DG₂ = AB along DE, DH₂ = AC along DF) has its third side parallel to EF; the same steps give BA/ED = AC/DF.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -571,6 +595,9 @@
     for (const s of ['AB', 'BC', 'CA']) ghost.side(s).set({ dash: '6 5' });
     await ctx.play(ghost.show({ runTime: 0.4 }));
     await ctx.play(ghost.moveTo(CH10.sim(A.A, A.B, D.D, c2.G2), { runTime: 1.6 }));
+    // one tick on AB and DG₂, three on AC and DH₂: the copy's sides along DE and DF
+    S.tk2 = [CH5.ticks(ctx.scene, A.A, A.B, 1), CH5.ticks(ctx.scene, D.D, c2.G2, 1), CH5.ticks(ctx.scene, A.A, A.C, 3), CH5.ticks(ctx.scene, D.D, c2.H2, 3)];
+    await ctx.play(LaggedStart(S.tk2.map((t) => t.show()), { lagRatio: 0.3 }));
     S.G2H2 = Line(c2.G2, c2.H2, { stroke: K.lav, width: 2.5, z: 11 });
     await ctx.play(Create(S.G2H2, { runTime: 0.6 }));
     S.ch2 = [FIG.chevrons(ctx, c2.G2, c2.H2, 2, { color: K.text }), FIG.chevrons(ctx, D.E, D.F, 2, { color: K.text })];
@@ -580,7 +607,7 @@
   });
 
   beat('chain', {
-    learn: 'All three pairs of sides are proportional, and the third angles match, $\\measuredangle C = \\measuredangle F$. So △ABC ∼ △DEF: the theorem is proved.',
+    learn: 'All three pairs of sides are proportional, and the third angles match by the Third Angles Corollary, $\\measuredangle C = \\measuredangle F$. So △ABC ∼ △DEF.',
     teach: 'Watch the two proportions join.',
     ask: 'How do the two proportions finish the proof?',
     answer: 'They share BA/ED, so BA/ED = BC/EF = AC/DF; with ∡C = ∡F (third angles), all angles are equal and all sides proportional: △ABC ∼ △DEF.',
@@ -588,7 +615,7 @@
     paint(ctx, [TV(mA('C')), TV(mA('F'))]);
     ctx.say();
     const eq = S.eqs;
-    await ctx.play(AnimGroup([FIG.fade([S.ghost2.mobs, S.G2H2, S.ch2.map((c) => c.mobs)], 0.5)]));
+    await ctx.play(AnimGroup([FIG.fade([S.ghost2.mobs, S.G2H2, S.ch2.map((c) => c.mobs), S.tk2.map((t) => t.mobs)], 0.5)]));
     await ctx.play(eq.merge(['p1', 'p2'], '\\dfrac{BA}{ED} = \\dfrac{BC}{EF} = \\dfrac{AC}{DF}', { runTime: 1.4 }));
     const r = arcR(ctx);
     S.arcs.C = S.ABC.mark('C', { color: K.vio, radius: r, label: '' });
@@ -602,9 +629,9 @@
   const COR = { name: 'Third Triangle Similarity Corollary', text: 'If two triangles are each similar to a third triangle, they are similar to each other.' };
   const coroBox = (ctx) => (ctx.narrow ? AA.CORO_BOX_NARROW : AA.CORO_BOX);
   beat('corollary', {
-    learn: 'Two triangles similar to a third both have its angles, so by A.A. they are similar to each other: the *Third Triangle Similarity Corollary*.',
+    learn: 'If two triangles are each similar to a third, both have its angles; by A.A. they\'re similar: the *Third Triangle Similarity Corollary*.',
     teach: 'Read the corollary card.',
-    ask: 'Why are two triangles that are similar to a third similar to each other?',
+    ask: 'If two triangles are each similar to a third, why are they similar to each other?',
     answer: 'Each has the third triangle\'s angles, so they have two pairs of equal angles with each other; by A.A. they are similar.',
   }, async (ctx) => {
     paint(ctx);
@@ -656,18 +683,31 @@
   });
 
   beat('resolve-solve', {
-    learn: 'Put in the lengths: $\\tfrac{AB}{6} = \\tfrac{115}{2}$. Multiply both sides by 6: $AB$ = 6 · 115 ÷ 2 = 345. The tree is 345 feet tall.',
+    learn: 'Put in the lengths from the figure, $CD$ = 6, $MB$ = 115 and $MD$ = 2: the proportion becomes $\\tfrac{AB}{6} = \\tfrac{115}{2}$.',
     teach: 'Watch the lengths fly into the proportion.',
-    ask: 'Solve AB/CD = MB/MD with CD = 6, MB = 115 and MD = 2.',
-    answer: 'AB/6 = 115/2; multiplying both sides by 6 gives AB = 6 · 115 ÷ 2 = 345 ft.',
+    ask: 'What does AB/CD = MB/MD become with CD = 6, MB = 115 and MD = 2?',
+    answer: 'AB/6 = 115/2.',
   }, async (ctx) => {
-    paint(ctx, [TT('AB')]);
+    paint(ctx, [TV('MB'), TL('MD')]);
     ctx.say();
     const eq = S.eqs, L = S.mir.labels;
     await ctx.wait(0.3);
     await ctx.play(eq.replace('p', `\\dfrac{${teal('AB')}}{6} = \\dfrac{${vio('115')}}{${lav('2')}}`,
       { extra: [L.CD, L.MB, L.MD], key: [['CD', null], ['MB', null], ['MD', null]], runTime: 1.4 }));
-    await ctx.play(eq.add(`${teal('AB')} = \\dfrac{6 \\cdot ${vio('115')}}{${lav('2')}} = ${teal('345')}`, { id: 'ab' }).anim);
+  });
+
+  beat('resolve-times', {
+    learn: 'Multiply both sides by 6: the 6 under $AB$ moves across to multiply 115. So $AB$ = 6 · 115 ÷ 2 = 345: the tree is 345 feet tall.',
+    teach: 'Watch the 6 move across the equals sign.',
+    ask: 'Solve AB/6 = 115/2.',
+    answer: 'Multiplying both sides by 6 gives AB = 6 · 115 ÷ 2 = 345 ft.',
+  }, async (ctx) => {
+    paint(ctx, [TT('AB')]);
+    ctx.say();
+    const eq = S.eqs, L = S.mir.labels;
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('p', `${teal('AB')} = \\dfrac{6 \\cdot ${vio('115')}}{${lav('2')}}`, { runTime: 1.3 }));
+    await ctx.play(eq.add(`${teal('AB')} = ${teal('345')}`, { id: 'ab' }).anim);
     await ctx.play(cam(ctx, MB_, eq.inset(), 0.4));
     const lab = L.AB;
     await ctx.play(FadeOut(lab, { runTime: 0.3 }));
@@ -676,8 +716,8 @@
   });
 
   const BACK_SAY = {
-    h345: 'You guessed 345 feet: right. The tree is $\\tfrac{115}{2}$ = 57.5 times as tall as the eye is high, as 115 feet is 57.5 times 2 feet.',
-    h123: '123 adds the three lengths. Similar triangles multiply instead: the tree is 57.5 times as tall as the eye is high, as 115 is 57.5 times 2.',
+    h345: 'You guessed 345 feet: right. The tree is $\\tfrac{115}{2}$ = 57.5 times as tall as the eye is high, because 115 feet is 57.5 times 2 feet.',
+    h123: '123 just adds the lengths. Similar triangles scale: 115 is 57.5 times 2, so the tree is 57.5 times 6 feet.',
     h690: '690 is 6 · 115: it forgets to divide by the 2 feet between the person and the mirror. 690 ÷ 2 = 345.',
   };
   beat('guess-back', {
@@ -727,10 +767,10 @@
     return Sh;
   };
   beat('shadow', {
-    learn: 'Another way uses the sun: stand where your shadow\'s tip meets the tree\'s. Here the person is 6 feet tall and 20 feet from the tree.',
+    learn: 'Another way uses the sun: stand so your shadow\'s tip E meets the tree\'s. One sun ray then passes the treetop A and your head C.',
     teach: 'Read the three lengths.',
-    ask: 'How is the shadow method set up, and what is measured?',
-    answer: 'The person stands so that the tips of the two shadows meet at E; the person is 6 ft tall, 20 ft from the tree, and 10 ft from E.',
+    ask: 'How is the shadow method set up, and what do the letters mark?',
+    answer: 'The person stands so that the tips of the two shadows meet at E; one sun ray then passes the treetop A and the head C on its way to E. The person is 6 ft tall, 20 ft from the tree and 10 ft from E.',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx);
@@ -746,12 +786,12 @@
   });
 
   beat('shadow-sim', {
-    learn: 'The tip E is 10 feet from the person. △ABE and △CDE share $\\measuredangle E$, and both have a right angle, so △ABE ∼ △CDE by A.A.',
+    learn: 'You\'re 6 feet tall, 20 feet from the tree; $DE$ = 10 feet. △ABE and △CDE share $\\measuredangle E$ and right angles at B and D, so they\'re similar by A.A.',
     teach: 'Watch the two triangles outline.',
     ask: 'Why is △ABE similar to △CDE?',
     answer: 'They share ∡E, and ∡B = ∡D are both right angles: two pairs of equal angles, so they are similar by A.A.',
   }, async (ctx) => {
-    paint(ctx, [TG(mA('E'))]);
+    paint(ctx, [TL('DE'), TG(mA('E'))]);
     ctx.say();
     const rpx = ctx.narrow ? 24 : 30;
     S.arcE = AN.arc(ctx.scene, SH.E, SH.A, SH.B, { color: K.gold, rpx, label: '', z: 12 });
@@ -801,10 +841,16 @@
     ctx.say();
     await ctx.play(S.opts.hide());
     await ctx.play(cam(ctx, AA.SHADOW_BOX, S.eqs.inset(), 0.5));
-    const u = ctx.uiScale, off = ctx.narrow ? 0.95 : 0.85;
-    const be = (S.be = Line([SH.B[0], SH.B[1] - off], [SH.E[0], SH.E[1] - off], { stroke: K.vio, width: 3, z: 9 }));
-    const ends = [SH.B, SH.E].map((p) => Line([p[0], p[1] - off + 0.15], [p[0], p[1] - off - 0.15], { stroke: K.vio, width: 2, z: 9 }));
-    S.beLab = wlab(`${vio('BE')} = 20 + 10 = 30\\text{ ft}`, [(SH.B[0] + SH.E[0]) / 2, SH.B[1] - off], { valign: 'top', dy: 6 * u, size: lsz(ctx) });
+    // the bar sits a fixed number of pixels under the ground, below the length labels (8 px down) and D's name (7 px down), at
+    // every zoom; the world offset is read from the camera each frame
+    const u = ctx.uiScale, sz = lsz(ctx);
+    const labH = W.measure('20\\text{ ft}', { tex: true, size: sz * u }).h, nameH = W.measure('D', { tex: true, size: (ctx.narrow ? 17 : 19) * u }).h;
+    const px = Math.max(8 * u + labH, 7 * u + nameH) + 9 * u;
+    const k = () => 1 / (ctx.scene.cam.s || 40), off = () => px * k();
+    const at = (p, dy = 0) => () => [p[0], p[1] - off() + dy * k()];
+    const be = (S.be = FIG.live([at(SH.B), at(SH.E)], { stroke: K.vio, width: 3, z: 9 }));
+    const ends = [SH.B, SH.E].map((p) => FIG.live([at(p, 6 * u), at(p, -6 * u)], { stroke: K.vio, width: 2, z: 9 }));
+    S.beLab = wlab(`${vio('BE')} = 20 + 10 = 30\\text{ ft}`, at([(SH.B[0] + SH.E[0]) / 2, SH.B[1]]), { valign: 'top', dy: 6 * u, size: sz });
     S.beMobs = [be, ...ends, S.beLab];
     await ctx.play(AnimGroup([Create(be, { runTime: 1 }), ...ends.map((m) => Create(m, { runTime: 0.3 }))]));
     await ctx.play(Write(S.beLab, { runTime: 0.6 }));
@@ -819,19 +865,19 @@
   const KEEP = [
     '\\text{Two pairs of equal angles: the triangles are similar (A.A.)}',
     '\\text{Then their matching sides are proportional}',
-    '\\text{Two triangles similar to a third are similar to each other}',
+    '\\begin{aligned}&\\text{If two triangles are each similar to a third triangle,}\\\\ &\\text{they are similar to each other}\\end{aligned}',
   ];
   // on a phone the long lines break short, so all three can share one large size
   const KEEP_NARROW = [
     '\\begin{aligned}&\\text{Two pairs of equal angles: the}\\\\ &\\text{triangles are similar (A.A.)}\\end{aligned}',
     '\\begin{aligned}&\\text{Then their matching sides}\\\\ &\\text{are proportional}\\end{aligned}',
-    '\\begin{aligned}&\\text{Two triangles similar to a third}\\\\ &\\text{are similar to each other}\\end{aligned}',
+    '\\begin{aligned}&\\text{If two triangles are each similar}\\\\ &\\text{to a third triangle, they are}\\\\ &\\text{similar to each other}\\end{aligned}',
   ];
   beat('takeaway', {
     learn: 'Keep this: for triangles, two pairs of equal angles are enough for similarity, and then the matching sides are proportional.',
     teach: 'Read the three lines on screen.',
     ask: 'What are the three things to keep from this lesson?',
-    answer: 'Two pairs of equal angles make triangles similar (A.A.); then their matching sides are proportional; two triangles similar to a third are similar to each other.',
+    answer: 'Two pairs of equal angles make triangles similar (A.A.); then their matching sides are proportional; if two triangles are each similar to a third triangle, they are similar to each other.',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx, 0.8);

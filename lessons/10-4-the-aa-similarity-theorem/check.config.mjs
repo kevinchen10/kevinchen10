@@ -18,7 +18,7 @@ const WORLD = {
   'two-triangles': DEF, 'fixed-shape': DEF, theorem: DEF, 'proof-need': DEF, tool: DEF, 'proof-idea': DEF, 'copy-points': DEF, sas: DEF,
   parallel: DEF, 'gh-parallel': DEF, split: DEF, 'swap-in': DEF, 'second-copy': DEF, chain: DEF,
   corollary: CORO,
-  resolve: MIRROR, 'resolve-solve': MIRROR, 'guess-back': MIRROR,
+  resolve: MIRROR, 'resolve-solve': MIRROR, 'resolve-times': MIRROR, 'guess-back': MIRROR,
   shadow: SHADOW, 'shadow-sim': SHADOW, 'your-turn': SHADOW, 'your-turn-why': SHADOW,
   teaser: TEASER,
 };
