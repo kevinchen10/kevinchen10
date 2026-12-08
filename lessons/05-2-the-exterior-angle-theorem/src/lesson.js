@@ -5,7 +5,7 @@
 // Colors, one per quantity: gold ∠1 = ∠A (and ∠U), pink every exterior angle, periwinkle the interior angle beside it,
 // teal ∠C (and its copy ∠CBP), lavender ∠PBD; the learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
-  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, Anim } = E;
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, Anim, TransformMatchingTex } = E;
   const FIG = root.FIG, K = FIG.K, X = root.EXT, SK = X.SKY, PF = X.PROOF;
   const { tc, lerp } = FIG;
   // Colors in the words: each angle named in a caption or direction takes the color its arc has on screen (matched as whole
@@ -553,7 +553,8 @@
   // ================================================================== the proof figure
   const PROOF_TOP = { x0: -5.5, x1: 6.5, y0: -0.6, y1: 5.4 };
   const PROOF_ALL = { x0: -5.5, x1: 6.5, y0: -5.2, y1: 5.4 };
-  const NOTE_SLOTS = 6;
+  // a rewritten line changes in place (TransformMatchingTex), so the first half needs four rows and the second half three
+  const NOTE_SLOTS = 4;
   // the notes: a column beside the figure on a wide stage, rows above it on a narrow one
   function notesFrame(ctx) {
     const ui = ctx.uiScale, lh = lineH(ctx);
@@ -574,6 +575,12 @@
     const m = new Label(tex, { space: 'hud', at: f.at(k), align: f.align, size, color: o.color || K.text, z: 30 });
     S.notes[k] = m;
     return m;
+  }
+  // rewrite note row k in place: the symbols that stay keep their places, the rest fade out or fly in (from `extra` rows)
+  async function rewrite(ctx, k, tex, o = {}) {
+    const from = S.notes[k], to = note(ctx, k, tex);
+    await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
+    return to;
   }
   const proofSpec = (ctx, box, ins) => Object.assign({}, box, { topPx: 14, botPx: 24, ins: merge(S.nf.ins, ins), maxS: 80 });
   const tickLen = (ctx) => (ctx.narrow ? 10 : 12);
@@ -784,7 +791,7 @@
   // ================================================================== 24. matching
   beat('matching', {
     learn: 'So $\\measuredangle CBP = \\measuredangle C$ for certain: corresponding parts of congruent triangles are equal. The copy of $\\angle C$ really sits inside $\\angle CBD$.',
-    teach: '$\\measuredangle C = \\measuredangle CBP$.',
+    teach: '$\\measuredangle CBP = \\measuredangle C$.',
     ask: 'Why is ∡C = ∡CBP?',
     answer: 'They are corresponding parts of the congruent triangles ACM and PBM. So the copy the spin promised is proved, not just seen.',
   }, async (ctx) => {
@@ -794,7 +801,7 @@
     S.pf.cbp = S.tri.markAt('B', 'C', 'P', { color: K.teal, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
     await ctx.play(AnimGroup([FadeOut(live(S.pf.copy.wd), { runTime: 0.8 }), S.pf.cbp.show()]));
     await ctx.play(AnimGroup([S.pf.c.flash(), S.pf.cbp.flash()]));
-    const m = note(ctx, 2, `${tl(mA('C'))} = ${tl(mA('CBP'))}`);
+    const m = note(ctx, 2, `${tl(mA('CBP'))} = ${tl(mA('C'))}`);
     await ctx.play(Write(m, { runTime: 0.9 }));
   });
 
@@ -836,8 +843,8 @@
     ctx.say(SAY[g], 'Whole greater than its part.');
     await ctx.play(w.reveal('whole'));
     await ctx.play(S.pf.pbd.flash());
-    const m = note(ctx, 4, `${lv(mA('PBD'))} > 0,\\text{ so }${bl(`${mA('CBD')} > ${mA('CBP')}`)}`);
-    await ctx.play(Write(m, { runTime: 1.2 }));
+    // the split line drops its part: "= ∡CBP + ∡PBD" becomes "> ∡CBP", while ∡CBD and ∡CBP stay where they are
+    await rewrite(ctx, 3, `${pk(mA('CBD'))} > ${tl(mA('CBP'))}`);
   });
 
   // ================================================================== 27. proved
@@ -850,11 +857,12 @@
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 0.8 })]));
     S.opts = null;
-    await ctx.play(AnimGroup([Indicate(S.notes[4], { scale: 1.08 }), Indicate(S.notes[2], { scale: 1.08 })]));
+    await ctx.play(AnimGroup([Indicate(S.notes[3], { scale: 1.08 }), Indicate(S.notes[2], { scale: 1.08 })]));
     await ctx.play(AnimGroup([S.pf.cbp.flash(), S.pf.c.flash()]));
-    const m = note(ctx, 5, bl(`${mA('CBD')} > ${mA('C')}`), { size: S.nf.size + 2 });
-    await ctx.play(Write(m, { runTime: 1 }));
-    await ctx.play(AnimGroup([S.pf.cbd.flash(), S.pf.c.flash()]));
+    // substitution: CBP fades out of "∡CBD > ∡CBP", and the C of "∡CBP = ∡C" flies down into its place
+    await rewrite(ctx, 3, `${pk(mA('CBD'))} > ${tl(mA('C'))}`, { extra: [S.notes[2]], key: [['CBP', null], [null, 'C']] });
+    // the line now reads exactly as the goal at the top
+    await ctx.play(AnimGroup([Indicate(S.notes[0], { scale: 1.06 }), Indicate(S.notes[3], { scale: 1.1 }), S.pf.cbd.flash(), S.pf.c.flash()]));
   });
 
   // ================================================================== 28. proof-table
@@ -989,8 +997,10 @@
     await ctx.play(AnimGroup([pf.abe.flash(), pf.abq.flash()]));
     await fadeAway(ctx, S.notes, 0.4);
     S.notes = [];
-    const rows = [note(ctx, 0, `${gd(mA('A'))} = ${gd(mA('ABQ'))}`), note(ctx, 1, `${pk(mA('ABE'))} > ${gd(mA('ABQ'))} = ${gd(mA('A'))}`)];
+    const rows = [note(ctx, 0, `${gd(mA('ABQ'))} = ${gd(mA('A'))}`), note(ctx, 1, `${pk(mA('ABE'))} > ${gd(mA('ABQ'))}`)];
     await ctx.play(writeRows(rows, 0.7));
+    // substitution: ABQ fades out of "∡ABE > ∡ABQ", and the A of "∡ABQ = ∡A" flies down into its place
+    await rewrite(ctx, 1, `${pk(mA('ABE'))} > ${gd(mA('A'))}`, { extra: [rows[0]], key: [['ABQ', null], [null, 'A']] });
   });
 
   // ================================================================== 32. vertical-swap
@@ -1004,8 +1014,10 @@
     const pf = S.pf;
     await ctx.play(AnimGroup([flashLine(PF.A, PF.D), flashLine(PF.C, PF.E)]));
     await ctx.play(AnimGroup([pf.abe.flash(), pf.cbd.flash()]));
-    const rows = [note(ctx, 2, `${pk(mA('ABE'))} = ${pk(mA('CBD'))}`), note(ctx, 3, bl(`${mA('CBD')} > ${mA('A')}`), { size: S.nf.size + 2 })];
-    await ctx.play(writeRows(rows, 0.8));
+    const eq = note(ctx, 2, `${pk(mA('ABE'))} = ${pk(mA('CBD'))}`);
+    await ctx.play(Write(eq, { runTime: 0.9 }));
+    // substitution: ABE fades out of "∡ABE > ∡A", and CBD flies up from "∡ABE = ∡CBD" into its place
+    await rewrite(ctx, 1, `${pk(mA('CBD'))} > ${gd(mA('A'))}`, { extra: [eq], key: [['ABE', null], [null, 'CBD']] });
     await ctx.play(AnimGroup([pf.cbd.flash(), pf.a.flash(), pf.c.flash()]));
   });
 
@@ -1210,7 +1222,9 @@
     { tex: `(${pk('3x-4')}) + (${pr('x+40')}) = 180`, key: 'e1' },
     { tex: '4x + 36 = 180', key: 'e2' },
     { tex: bl('x = 36'), key: 'e3' },
-  ], [{ tex: bl(`${gd(mA('U'))} < 104^{\\circ}`), key: 'u' }]];
+  ], [{ tex: `${gd(mA('U'))} < ${pk('104^{\\circ}')}`, key: 'u' }]];
+  // a line of the worked equation as it reads before a substitution, in the place and size of the line it becomes
+  const lineBefore = (to, tex) => new Label(tex, { space: 'hud', at: to.at.slice(), size: to.size, color: K.text, z: 30 });
 
   // ================================================================== 37. jud
   beat('jud', {
@@ -1265,7 +1279,11 @@
     ctx.say(SAY[g], '$x = 36$: $\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.');
     await ctx.play(w.reveal('x36'));
     const rows = (S.judRows = rowsMake(ctx, S.judPlan));
-    await ctx.play(writeRows(rows.filter((m) => m.key !== 'u'), 0.7));
+    // a linear pair adds to 180; then each angle's expression flies up from its arc into the place of the angle
+    const e1 = rows.by('e1')[0], pair = lineBefore(e1, `${pk(mA('JDE'))} + ${pr(mA('JDU'))} = 180`);
+    await ctx.play(Write(pair, { runTime: 0.9 }));
+    await ctx.play(TransformMatchingTex(pair, e1, { runTime: 1.4, extra: [S.jj.jde.parts.label, S.jj.jduLab || S.jj.jdu.parts.label], key: [['+', '+']] }));
+    await ctx.play(writeRows(rows.filter((m) => m.key === 'e2' || m.key === 'e3'), 0.7));
     S.jj.jde.set({ label: '104^{\\circ}' });
     if (S.jj.jduLab) S.jj.jduLab.setContent('76^{\\circ}'); else S.jj.jdu.set({ label: '76^{\\circ}' });
     await ctx.play(AnimGroup([S.jj.jde.flash(), S.jj.jdu.flash(), ...(S.jj.jduLab ? [Indicate(S.jj.jduLab, { scale: 1.25 })] : [])]));
@@ -1299,8 +1317,10 @@
     ctx.say(SAY[g], '$\\measuredangle U < 104^\\circ$.');
     await ctx.play(w.reveal('less'));
     S.jj.u.set({ label: '' });
-    const u = S.judRows.by('u');
-    await ctx.play(writeRows(u));
+    // the theorem gives ∡U < ∡JDE; the 104° flies up from the arc into the place of ∡JDE
+    const u = S.judRows.by('u')[0], thm = lineBefore(u, `${gd(mA('U'))} < ${pk(mA('JDE'))}`);
+    await ctx.play(Write(thm, { runTime: 0.8 }));
+    await ctx.play(TransformMatchingTex(thm, u, { runTime: 1.3, extra: [S.jj.jde.parts.label], key: [['\\measuredangle JDE', null], [null, '104^{\\circ}']] }));
   });
 
   // ================================================================== 40. your-turn-why

@@ -339,3 +339,33 @@ test('a takeaway beat states the theorem on screen, between the resolve and the 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('substitutions move symbols: after the morph, and after an instant replay, only the target line shows and no morph is left', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const morphs = () => page.evaluate(() => document.querySelectorAll('.morph').length);
+    const shown = async () => (await labelsText(page)).join('|');
+    for (const [id, want, gone] of [['proved', '∡CBD>∡C', ['∡CBD>∡CBP', '∡CBD=∡CBP+∡PBD']], ['vertical-swap', '∡CBD>∡A', ['∡ABE>∡A', '∡ABE>∡ABQ']]]) {
+      const i = await idx(page, id);
+      // animated: the beat plays its morph to the end
+      await page.evaluate((k) => { window.player.goTo(k); }, i);
+      assert.equal(await settle(page), 'done');
+      await page.waitForTimeout(200);
+      let t = await shown();
+      assert.ok(t.split('|').includes(want), `${id} ends with ${want}: ${t}`);
+      for (const g of gone) assert.ok(!t.split('|').includes(g), `${id}: ${g} is left on screen: ${t}`);
+      assert.equal(await morphs(), 0, `${id}: a morph layer is left after the animation`);
+      // instant replay: the beat is rebuilt with no animation, and the final line simply appears
+      await goTo(page, i); await settle(page);
+      await page.waitForTimeout(200);
+      t = await shown();
+      assert.ok(t.split('|').includes(want), `${id} after replay: ${t}`);
+      for (const g of gone) assert.ok(!t.split('|').includes(g), `${id} after replay: ${g} is left: ${t}`);
+      assert.equal(await morphs(), 0, `${id}: a morph layer is left after a replay`);
+      // no glyph of the target is left hidden by the morph
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('.lbl')].some((e) => [...e.querySelectorAll('*')].some((x) => x.style.opacity === '0'))), false, `${id}: a glyph is still held hidden`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
