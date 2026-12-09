@@ -3,15 +3,15 @@
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (train-collision) resets it, so replaying the beats up to any step rebuilds the same picture.
 // Colors (one per quantity, for the whole lesson): the leg across from the angle at A, BC, gold (the car's 14 ft, EF, the
-// person's 70 in, the creature's 7 ft, the street's rise h); the leg beside it, AC, lavender (the car's length x, DF, the
+// person's 70 in, the palm tree's 21 ft, the street's rise h); the leg beside it, AC, lavender (the car's length x, DF, the
 // shadows, the street's 120 m); the hypotenuse violet; the angle at A (and D) teal; the angle at B pink when it is the focus.
-// Corner letters, right-angle marks and the words opposite, adjacent and hypotenuse white; trains, wheels, the sun, the moon,
-// the stick figures and notes gray. The learner's guess is yellow and the truth blue; green and red only mean right and
+// Corner letters, right-angle marks and the words opposite, adjacent and hypotenuse white; trains, wheels, the sun, the palm tree,
+// the stick figure and notes gray. The learner's guess is yellow and the truth blue; green and red only mean right and
 // wrong. Captions take the colors of the lengths and angles they name (tint), never more than three in one caption.
 (function (root) {
   const { Label, Text, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Wait } = E;
   const FIG = root.FIG, K = FIG.K, CH6 = root.CH6, CH11 = root.CH11;
-  const TR = FIG.TR, CAR = FIG.CAR, ROLE = FIG.ROLE, TURN = FIG.TURN, SH = FIG.SH, MOON = FIG.MOON, ST = FIG.ST;
+  const TR = FIG.TR, CAR = FIG.CAR, ROLE = FIG.ROLE, TURN = FIG.TURN, SH = FIG.SH, PALM = FIG.PALM, ST = FIG.ST;
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -754,61 +754,66 @@
     await ctx.play(relabel(S.T.side('CA'), '\\approx 83\\text{ in}', K.lav));
   });
 
-  // ================================================================== the table backward: the moon's angle
-  const moonRegion = (ctx, i) => FIG.union(MOON.box, S.T.region(0.5, { insets: i }));
-  const MOON_OPTS = [{ id: 'a9', text: '9°' }, { id: 'a16', text: '16°' }, { id: 'a81', text: '81°' }];
-  const MOON_SAY = {
-    a9: 'About 9°: $\\tan A = 7 \\div 45$, about 0.156, and the table’s closest tangent, 0.158, belongs to 9°.',
-    a16: '0.156 is the tangent, not the angle. Look 0.156 up in the tangent column: the closest is 0.158, at 9°.',
-    a81: '81° is the angle at the creature’s head. At the shadow’s tip, $\\tan A = 7 \\div 45$, about 0.156, so the angle is about 9°.',
+  // ================================================================== the table backward: the sun over the palm tree
+  const palmRegion = (ctx, i) => FIG.union(PALM.box, S.T.region(0.5, { insets: i }));
+  const PALM_OPTS = [{ id: 'a35', text: '35°' }, { id: 'a55', text: '55°' }, { id: 'a70', text: '70°' }];
+  const PALM_SAY = {
+    a35: 'About 35°: $\\tan A = 21 \\div 30 = 0.700$, and in the table 0.700 belongs to 35°.',
+    a55: '55° is the angle at the treetop. At the shadow’s tip, $\\tan A = 21 \\div 30 = 0.700$, and 0.700 belongs to 35°.',
+    a70: '0.700 is the tangent, not the angle. Look 0.700 up in the tangent column: it sits beside 35°.',
   };
-  beat('moon-guess', {
-    learn: 'A creature 7 feet tall casts a moonlight shadow 45 feet long. What is the moon’s angle of elevation?',
-    teach: 'Tap 9°, 16° or 81° below.',
-    ask: 'A creature 7 feet tall casts a moonlight shadow 45 feet long. What is the moon’s angle of elevation?',
-    answer: 'About 9°: tan A = 7/45 ≈ 0.156, and the closest tangent in the table, 0.158, belongs to 9°.',
+  function palmMobs() {
+    const p = FIG.palm(PALM.C, PALM.B[1]);
+    return [new PathMob(p.trunk, Object.assign({ closed: true }, gray)), ...p.fronds.map((f) => new PathMob(f, gray))];
+  }
+  beat('palm-guess', {
+    learn: 'A 21-foot palm tree throws a 30-foot shadow on level ground. What is the sun’s angle of elevation?',
+    teach: 'Tap 35°, 55° or 70° below.',
+    ask: 'A 21-foot palm tree throws a 30-foot shadow. What is the sun’s angle of elevation?',
+    answer: 'About 35°: tan A = 21/30 = 0.700, and in the table 0.700 belongs to 35°.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
     S.T = S.eq = S.table = S.ground = S.person = S.sun = S.ray = null;
     ctx.say();
-    S.T = CH11.right(ctx.scene, { A: MOON.A, B: MOON.B, C: MOON.C }, { names: { B: false, C: false }, size: nameSize(ctx), sides: colored({ BC: '7\\text{ ft}', CA: '45\\text{ ft}' }) });
-    S.T.mark('A', { color: K.teal, label: '?', radius: ctx.narrow ? 55 : 130 });
-    const w = (S.opts = options(ctx, MOON_OPTS, { layout: 'row' }));
+    S.T = CH11.right(ctx.scene, { A: PALM.A, B: PALM.B, C: PALM.C }, { names: { B: false, C: false }, size: nameSize(ctx), sides: colored({ BC: '21\\text{ ft}', CA: '30\\text{ ft}' }) });
+    S.T.mark('A', { color: K.teal, label: '?', radius: ctx.narrow ? 30 : 42 });
+    const w = (S.opts = options(ctx, PALM_OPTS, { layout: 'row' }));
     const i = { bottom: w.inset().bottom };
-    frameNow(ctx, moonRegion(ctx, i), i);
-    const g0 = new PathMob([[MOON.box[0], 0], [MOON.box[2], 0]], { stroke: K.muted, width: 1.5, z: 2 });
-    const moon = new PathMob(FIG.circle(MOON.moon, 0.35), Object.assign({ closed: true }, gray));
-    const ray = new PathMob([MOON.moon, MOON.B], { stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
-    S.scene = [g0, moon, ray, ...stickMobs(MOON.C, 1.4)];
-    await ctx.play(AnimGroup([Create(g0, { runTime: 0.6 }), LaggedStart(S.scene.slice(3).map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 })]));
-    await ctx.play(AnimGroup([Create(moon, { runTime: 0.6 }), Create(ray, { runTime: 0.6 })]));
+    frameNow(ctx, palmRegion(ctx, i), i);
+    const g0 = new PathMob([[PALM.box[0], 0], [PALM.box[2], 0]], { stroke: K.muted, width: 1.5, z: 2 });
+    const sun = new PathMob(FIG.circle(PALM.sun, 0.35), Object.assign({ closed: true }, gray));
+    const ray = new PathMob([PALM.sun, PALM.B], { stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
+    const tree = palmMobs();
+    S.scene = [g0, sun, ray, ...tree];
+    await ctx.play(AnimGroup([Create(g0, { runTime: 0.6 }), LaggedStart(tree.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(AnimGroup([Create(sun, { runTime: 0.6 }), Create(ray, { runTime: 0.6 })]));
     await ctx.play(S.T.show());
     await ctx.play(S.T.mark('A').show());
     await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'a9' });
-    ctx.say(MOON_SAY[g] || MOON_SAY.a9, 'About 9°.');
-    await ctx.play(w.reveal('a9'));
+    const g = await ctx.ask(w, { default: 'a35' });
+    ctx.say(PALM_SAY[g] || PALM_SAY.a35, 'About 35°.');
+    await ctx.play(w.reveal('a35'));
     await ctx.play(S.T.mark('A').flash());
   });
 
   beat('backward', {
-    learn: 'The table works backward too: find the tangent in its column, then read the angle beside it. 0.156 is closest to 0.158, at 9°.',
-    teach: 'Watch the table find 0.156.',
+    learn: 'The table works backward too: find the tangent in its column, then read the angle beside it. 0.700 sits beside 35°.',
+    teach: 'Watch the table find 0.700.',
     ask: 'How do we find an angle when we know its tangent?',
-    answer: 'Look in the tangent column for the value closest to it and read the angle in the same row: 0.156 is closest to 0.158, so the moon is about 9° up.',
+    answer: 'Look in the tangent column for the value (or the closest one) and read the angle in the same row: 0.700 belongs to 35°, so the sun is 35° up.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
     const q = (S.eq = eqsBeside(ctx)), tb = (S.table = tableOf(ctx));
     const i = ins(q.inset(), tb.inset());
-    await ctx.play(AnimGroup([tb.show(), frame(ctx, moonRegion(ctx, i), i, 0.6)]));
-    await ctx.play(q.add(`\\tan A = \\frac{${col(K.gold, '7')}}{${col(K.lav, '45')}}`, { id: 'm' }).anim);
-    await ctx.play(q.replace('m', `\\tan A \\approx 0.156`, { runTime: 1.2 }));
-    await ctx.play(tb.scrollTo(9, { runTime: 1.2 }));
-    await ctx.play(tb.highlight(9, { kind: 'tan' }));
-    await ctx.play(q.add(`\\measuredangle ${tA} \\approx ${col(K.teal, '9^\\circ')}`, { id: 'm2' }).anim);
-    S.T.mark('A', { label: '9^\\circ' });
+    await ctx.play(AnimGroup([tb.show(), frame(ctx, palmRegion(ctx, i), i, 0.6)]));
+    await ctx.play(q.add(`\\tan A = \\frac{${col(K.gold, '21')}}{${col(K.lav, '30')}}`, { id: 'm' }).anim);
+    await ctx.play(q.replace('m', `\\tan A = 0.700`, { runTime: 1.2 }));
+    await ctx.play(tb.scrollTo(35, { runTime: 1.2 }));
+    await ctx.play(tb.highlight(35, { kind: 'tan' }));
+    await ctx.play(q.add(`\\measuredangle ${tA} \\approx ${col(K.teal, '35^\\circ')}`, { id: 'm2' }).anim);
+    S.T.mark('A', { label: '35^\\circ' });
     await ctx.play(S.T.mark('A').flash());
   });
 

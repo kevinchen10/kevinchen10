@@ -76,7 +76,7 @@ async function explore(page, id) {
   if (!DRAGS[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of DRAGS[id]) await dragWorld(page, a, b);
 }
-const OPT = { 'length-guess': ['l52', 'l14'], 'idea-guess': ['yes', 'no'], tan45: ['one', 'root2'], 'shadow-guess': ['ox', 'xo'], 'moon-guess': ['a9', 'a16'], 'your-turn': ['h32', 'h40'] };
+const OPT = { 'length-guess': ['l52', 'l14'], 'idea-guess': ['yes', 'no'], tan45: ['one', 'root2'], 'shadow-guess': ['ox', 'xo'], 'palm-guess': ['a35', 'a70'], 'your-turn': ['h32', 'h40'] };
 const LEGS = { 'roles-guess': [[-1, -1.5], [2, 0.6]] };
 async function answer(page, id, wrong) {
   if (LEGS[id]) return tapWorld(page, LEGS[id][wrong ? 1 : 0]);
@@ -167,8 +167,8 @@ test('every other wrong pick has its own reason, and each fits three lines on a 
     ['tan45', 'root2', /compares the hypotenuse with a leg\. The tangent compares the two legs/],
     ['shadow-guess', 'xo', /^That puts the adjacent leg on top\. The tangent is opposite over adjacent/],
     ['shadow-guess', 'mul', /^That would fit if the shadow were opposite the angle\. It is adjacent/],
-    ['moon-guess', 'a16', /^0\.156 is the tangent, not the angle\./],
-    ['moon-guess', 'a81', /^81° is the angle at the creature’s head\./],
+    ['palm-guess', 'a70', /^0\.700 is the tangent, not the angle\./],
+    ['palm-guess', 'a55', /^55° is the angle at the treetop\./],
     ['your-turn', 'h448', /^448 m divides by tan\s*15\s*∘\s*\. Here the unknown is on top/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -259,14 +259,14 @@ test('the lesson’s numbers and moving equations: 0.700, tan B, 1/√3, √3, 0
   t = await at('shadow-divide');
   assert.match(t, /x\s*≈\s*0\.839\s*70/); assert.match(t, /≈\s*83/); assert.match(t, /≈\s*83\s*in/);
   t = await at('backward');
-  assert.match(t, /tan\s*A\s*≈\s*0\.156/); assert.match(t, /≈\s*9\s*∘/); assert.match(t, /0\.158/);
+  assert.match(t, /tan\s*A\s*=\s*0\.700/); assert.match(t, /≈\s*35\s*∘/); assert.match(t, /0\.700/);
   // the angle the equations call A is labeled A at the shadow’s tip
   assert.match(t, /(^|\| )A( \||$)/);
   // the figure's own numbers
   const N = FIG.N, r = (v) => Math.round(v);
   assert.deepEqual([r(N.car.len), r(N.car.at45), r(N.car.at30), r(N.shadow.x), r(N.street.rise), r(N.street.divided)], [52, 14, 24, 83, 32, 448]);
-  assert.equal(FIG.tan3(15), 0.268); assert.equal(FIG.tan3(40), 0.839); assert.equal(FIG.tan3(9), 0.158); assert.equal(FIG.tan3(8), 0.141);
-  assert.equal(Math.round(N.moon.t * 1000) / 1000, 0.156);
+  assert.equal(FIG.tan3(15), 0.268); assert.equal(FIG.tan3(40), 0.839); assert.equal(FIG.tan3(35), 0.700); assert.equal(FIG.tan3(34), 0.675); assert.equal(FIG.tan3(36), 0.727);
+  assert.equal(Math.round(N.palm.t * 1000) / 1000, 0.700);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -310,7 +310,7 @@ test('first-timer order: shown before asked, the need before the idea, special a
   before('end-car-triangle', 'length-guess'); before('length-guess', 'need'); before('need', 'idea-guess'); before('idea-guess', 'two-triangles');
   before('two-triangles', 'swap'); before('swap', 'same-ratio'); before('same-ratio', 'drag-size'); before('opposite-adjacent', 'roles-guess');
   before('roles-guess', 'tangent-def'); before('tangent-def', 'tan-b'); before('tan45', 'tan30'); before('tan60', 'drag-angle'); before('drag-angle', 'table');
-  before('elevation', 'shadow-guess'); before('shadow-guess', 'shadow-solve'); before('moon-guess', 'backward');
+  before('elevation', 'shadow-guess'); before('shadow-guess', 'shadow-solve'); before('palm-guess', 'backward');
   before('your-turn', 'your-turn-why'); before('your-turn-why', 'your-turn-solve'); before('your-turn-solve', 'resolve');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -322,7 +322,7 @@ test('first-timer order: shown before asked, the need before the idea, special a
   assert.ok(ids.every((id) => !(g[id].learn || '').includes('I have to confess')));
   for (const s of ['A.A. Similarity Theorem', '*opposite*', '*adjacent*', '*tangent*', '*trigonometry*', '*angle of elevation*']) assert.ok(all.includes(s), `names ${s}`);
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['length-guess', /52/], ['idea-guess', /similar/i], ['tan45', /= 1\b|is 1\b/], ['shadow-guess', /70\}\{x\}|70\/x/], ['moon-guess', /9°|9\^/], ['your-turn', /32/]]) {
+  for (const [id, re] of [['length-guess', /52/], ['idea-guess', /similar/i], ['tan45', /= 1\b|is 1\b/], ['shadow-guess', /70\}\{x\}|70\/x/], ['palm-guess', /35°|35\^/], ['your-turn', /32/]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();

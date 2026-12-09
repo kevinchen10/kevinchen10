@@ -1,11 +1,11 @@
 // World constants and pure geometry for "The Tangent Ratio": the two trains of 1895 (one rides over the other on rails laid
 // over the roofs), the end car drawn to scale, the two 35° triangles, the 15° ramp that is stretched, the triangle whose angle
-// turns, the two special triangles, the person and the sun, the creature and the moon, the street and the kite of the teaser.
+// turns, the two special triangles, the person and the sun, the palm tree and its shadow, the street and the kite of the teaser.
 // Everything here also loads in Node: require('./figures.js').
 // Colors (one per quantity, for the whole lesson): the leg across from the angle in focus at A, BC, gold (the car's height,
-// EF, the person, the creature, the street's rise); the leg beside it, AC, lavender (the car's length, DF, the shadows, the
+// EF, the person, the palm tree, the street's rise); the leg beside it, AC, lavender (the car's length, DF, the shadows, the
 // street's 120 m); the hypotenuse violet; the angle in focus at A (and D) teal; the angle at B pink when it is the focus; corner
-// letters, right-angle marks and the words opposite, adjacent and hypotenuse white; trains, wheels, the sun, the moon, the
+// letters, right-angle marks and the words opposite, adjacent and hypotenuse white; trains, wheels, the sun, the palm tree, the
 // stick figures and notes gray. Yellow is only the learner's guess and blue only the truth; green and red only mean right and wrong.
 (function (root) {
   const RAD = Math.PI / 180;
@@ -33,12 +33,12 @@
 
   // ---------------------------------------------------------------- the lesson's numbers
   // the end car: 14 ft high, 15°, so 14 ÷ 0.268 ≈ 52 ft long (14 ft at 45°, 14√3 ≈ 24 ft at 30°);
-  // the person: 70 in, sun at 40°, shadow 70 ÷ 0.839 ≈ 83 in; the creature: 7 ft, shadow 45 ft, tan ≈ 0.156, about 9°;
+  // the person: 70 in, sun at 40°, shadow 70 ÷ 0.839 ≈ 83 in; the palm tree: 21 ft, shadow 30 ft, tan = 0.700, about 35°;
   // the street: 15° over 120 m, rise 120 · 0.268 ≈ 32 m (not 40 m, not 448 m)
   F.N = {
     car: { h: 14, deg: 15, len: 14 / 0.268, at45: 14, at30: 14 * Math.sqrt(3) },
     shadow: { h: 70, deg: 40, x: 70 / 0.839 },
-    moon: { h: 7, s: 45, t: 7 / 45 },
+    palm: { h: 21, s: 30, t: 21 / 30 },
     street: { run: 120, deg: 15, rise: 120 * 0.268, third: 40, divided: 120 / 0.268 },
   };
 
@@ -150,12 +150,23 @@
   SH.box = [-5, -0.8, 3.4, 6.2];
   F.SH = SH;
 
-  // ---------------------------------------------------------------- the creature and the moon (1 unit = 5 ft), to scale
-  // the creature C (0, 0)–B (0, 1.4) (7 ft); its moonlight shadow to A (−9, 0) (45 ft); the moon on the line from A through B
-  const MOON = { A: [-9, 0], C: [0, 0], B: [0, 1.4] };
-  MOON.moon = add(MOON.B, mul(sub(MOON.B, MOON.A), 0.3));
-  MOON.box = [-9.7, -0.8, 3.6, 2.8];
-  F.MOON = MOON;
+  // ---------------------------------------------------------------- the palm tree and its shadow (1 unit = 5 ft), to scale
+  // the tree C (0, 0)–B (0, 4.2) (21 ft); its shadow to A (−6, 0) (30 ft); the sun on the line from A through the treetop B
+  const PALM = { A: [-6, 0], C: [0, 0], B: [0, 4.2] };
+  PALM.sun = add(PALM.B, mul(sub(PALM.B, PALM.A), 0.4));
+  PALM.box = [-6.7, -0.8, 3.6, 6.6];
+  F.PALM = PALM;
+  // the tree's outline: a trunk that narrows a little toward the top, and five drooping fronds from the treetop
+  F.palm = (foot, h) => {
+    const [x, y] = foot, top = [x, y + h];
+    const trunk = [[x - 0.05 * h, y], [x - 0.03 * h, y + 0.5 * h], [x - 0.02 * h, y + h], [x + 0.02 * h, y + h], [x + 0.035 * h, y + 0.5 * h], [x + 0.05 * h, y]];
+    const fronds = [[-1, 0.15], [-0.6, 0.45], [0.15, 0.55], [0.65, 0.4], [1, 0.1]].map(([dx, dy]) => {
+      const pts = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push([top[0] + dx * 0.32 * h * t, top[1] + dy * 0.32 * h * t - 0.16 * h * t * t]); }
+      return pts;
+    });
+    return { trunk, fronds };
+  };
 
   // ---------------------------------------------------------------- your turn: the street (1 unit = 10 m)
   F.ST = { A: [0, 0], C: [12, 0], B: [12, 12 * tan(15)], box: [-0.8, -0.8, 13, 4] };
@@ -172,7 +183,7 @@
       legs: [[x - 0.14 * h, y], [x, hip], [x + 0.14 * h, y]],
     };
   };
-  // a circle as a polyline (the sun, the moon)
+  // a circle as a polyline (the sun)
   F.circle = (c, r, n = 40) => { const pts = []; for (let i = 0; i < n; i++) { const f = (i / n) * 2 * Math.PI; pts.push([c[0] + r * Math.cos(f), c[1] + r * Math.sin(f)]); } return pts; };
 
   // ---------------------------------------------------------------- the teaser: a kite on 500 ft of string

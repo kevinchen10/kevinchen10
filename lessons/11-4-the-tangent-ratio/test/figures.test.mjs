@@ -32,15 +32,16 @@ test('the two 35° triangles: legs 2.80/4 and 4.20/6, both 0.700, in both layout
   }
 });
 
-test('the shadow, the moon and the street: their angles and the sun and moon on the line of sight', () => {
-  const S = F.SH, M = F.MOON, T = F.ST;
+test('the shadow, the palm tree and the street: their angles and the suns on the line of sight', () => {
+  const S = F.SH, M = F.PALM, T = F.ST;
   assert.equal(r(F.angle(S.A, S.C, S.B)), 40);
   assert.equal(Math.round(-S.A[0] * 20), 83);
   const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   assert.ok(Math.abs(cross(S.A, S.B, S.sun)) < 1e-9, 'the sun is on the line from the shadow’s tip through the head');
-  assert.ok(Math.abs(cross(M.A, M.B, M.moon)) < 1e-9, 'the moon is on the line from the shadow’s tip through the head');
-  assert.equal(r(M.B[1] / -M.A[0]), 0.156);
-  assert.equal(Math.round(F.angle(M.A, M.C, M.B)), 9);
+  assert.ok(Math.abs(cross(M.A, M.B, M.sun)) < 1e-9, 'the sun is on the line from the shadow’s tip through the treetop');
+  assert.equal(r(M.B[1] / -M.A[0]), 0.700);
+  assert.equal(Math.round(F.angle(M.A, M.C, M.B)), 35);
+  assert.equal(r((M.B[1] * 5) / 21), 1); assert.equal(r((-M.A[0] * 5) / 30), 1);
   assert.equal(r(F.angle(T.A, T.C, T.B)), 15);
   assert.equal(Math.round(T.B[1] * 10), 32);
 });

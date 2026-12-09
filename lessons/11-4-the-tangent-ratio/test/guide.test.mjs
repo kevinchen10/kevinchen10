@@ -48,7 +48,7 @@ test('guide: names the lesson\'s own numbers and names, and never the source', a
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['1895', '14 feet', '15°', '0.268', '52 feet', '0.700', 'A.A. Similarity Theorem', 'tan A = BC/AC', 'tan B = AC/BC', 'trigonometry',
-    'tan 45° = 1', '1/√3', '0.577', '√3', '1.732', '57.290', 'angle of elevation', '70 inches', '0.839', '83 inches', '7/45', '0.156', '0.158', '9°',
+    'tan 45° = 1', '1/√3', '0.577', '√3', '1.732', '57.290', 'angle of elevation', '70 inches', '0.839', '83 inches', '21/30 = 0.700', '35°', 'tan A = 21/30',
     '120 · tan 15°', '32 meters', '40 m', '448 m', 'palm tree', '8:20 a.m.']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);

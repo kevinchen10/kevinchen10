@@ -3,16 +3,16 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 
 // the boxes (world units) the captions must not cover: the core of each figure. The trains, the end car, the part of the two
 // 35° triangles that is on screen in both layouts, the stretched ramp, the roles triangle, the special triangles, the turning
-// triangle, the shadow, the moon, the street and the kite. The trig word and the takeaway have no figure box.
+// triangle, the shadow, the palm tree, the street and the kite. The trig word and the takeaway have no figure box.
 const TRAINS = [[-1.2, -2], [3.7, -0.55]], CARF = [[0, 0], [13, 3.5]], TWO = [[0, -1.5], [3, 1.7]], RAMP = [[0, 0], [8, 2.1]];
 const ROLE = [[-4, -1.5], [2, 2.7]], S45 = [[-1, -1], [1, 1]], S30 = [[-1.7, -1], [1.7, 1]], TURN = [[-3, -2], [0, 0.8]];
-const SH = [[-4.1, 0], [0, 3.5]], MOON = [[-9, 0], [0, 1.4]], ST = [[0, 0], [12, 3.2]], KITE = [[-4.3, -2], [3, 3.9]];
+const SH = [[-4.1, 0], [0, 3.5]], PALM = [[-6, 0], [0, 4.2]], ST = [[0, 0], [12, 3.2]], KITE = [[-4.3, -2], [3, 3.9]];
 const FIGURE = {
   'train-collision': TRAINS, 'ramp-car': TRAINS, 'end-car-triangle': CARF, 'length-guess': CARF, need: CARF,
   'idea-guess': TWO, 'two-triangles': TWO, swap: TWO, 'same-ratio': TWO, 'drag-size': RAMP,
   'opposite-adjacent': ROLE, 'not-adjacent': ROLE, 'roles-guess': ROLE, 'tangent-def': ROLE, 'tan-b': ROLE,
   tan45: S45, tan30: S30, tan60: S30, 'drag-angle': TURN, table: TURN,
-  elevation: SH, 'shadow-guess': SH, 'shadow-solve': SH, 'shadow-divide': SH, 'moon-guess': MOON, backward: MOON,
+  elevation: SH, 'shadow-guess': SH, 'shadow-solve': SH, 'shadow-divide': SH, 'palm-guess': PALM, backward: PALM,
   'your-turn': ST, 'your-turn-why': ST, 'your-turn-solve': ST, resolve: CARF, teaser: KITE,
 };
 
@@ -45,7 +45,7 @@ export default {
       },
     },
     'shadow-guess': pick('ox', 'xo'),
-    'moon-guess': pick('a9', 'a16'),
+    'palm-guess': pick('a35', 'a70'),
     'your-turn': pick('h32', 'h40'),
   },
 };
