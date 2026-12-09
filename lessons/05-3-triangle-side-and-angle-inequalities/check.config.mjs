@@ -21,7 +21,6 @@ export default {
     'drag-eye': { right: eye([[[2.4, -2.2], [-2.4, -2.2], '1'], [[-2.4, -2.2], [2.4, -2.2], '2']], '2') },
     'exterior-guess': pick('ext', 'rem'),
     'less-case': pick('lt', 'gt'),
-    'ale-largest': { right: (h) => h.tapWorld([0.573, 1.509]), wrong: (h) => h.tapWorld([-1.362, 0.379]) },
     'your-turn': pick('ru', 'rm'),
   },
 };
