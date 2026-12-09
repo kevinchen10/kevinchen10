@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 34);
+  assert.equal(rows.length, 33);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and names, and never the source', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['500 feet', '35°', '0.574', '287 feet', '0.819', '410 feet', 'A.A.', 'sin A = BC/AB', 'cos A = AC/AB', 'sin B = AC/AB', 'cos B = BC/AB',
+  for (const s of ['500 feet', '35°', '0.574', '287 feet', '0.819', '350 feet', 'A.A.', 'sin A = BC/AB', 'cos A = AC/AB', 'sin B = AC/AB', 'cos B = BC/AB',
     'GM/AM', 'sin A = cos B', '1/√2', '0.707', '√3/2', '0.866', '0.755', '49°', '0.927', '22°', '68°', '100 feet', '39°', '0.810', '81 feet',
     '25 feet', '20°', '0.342', '73 feet', '9 feet', 'trigonometric ratios', 'sin² A + cos² A = 1', 'golfer', 'army ants']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));

@@ -13,13 +13,13 @@ const FIGURE = {
   roles: ROLE, 'sine-def': ROLE, 'sine-b': ROLE, 'sine-guess': GAM, 'cos-def': ROLE, 'cos-b': ROLE, 'sin-cos-link': ROLE,
   'exact-45': S45, 'exact-30': S30, 'exact-60': S30, 'drag-angle': TURN, table: TURN, backward: TURN, 'backward-guess': TURN,
   'which-ratio': TOTEM, 'totem-solve': TOTEM, 'totem-value': TOTEM, 'your-turn': CROW, 'your-turn-why': CROW, 'your-turn-solve': CROW, 'your-turn-divide': CROW,
-  resolve: KITE, 'resolve-cos': KITE, 'three-ratios': ROLE, teaser: ANTS,
+  resolve: KITE, 'three-ratios': ROLE, teaser: ANTS,
 };
 
 export default {
   figure: (id) => FIGURE[id] || null,
   act: {
-    'height-guess': pick('k290', 'k410'),
+    'height-guess': pick('k290', 'k350'),
     'idea-guess': pick('same', 'up'),
     // three new lengths of string: 200 ft, 600 ft, then 350 ft
     'drag-length': {

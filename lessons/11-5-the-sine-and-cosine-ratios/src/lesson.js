@@ -3,7 +3,7 @@
 // each reveal. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds
 // what later beats reuse; the first real beat (kite) resets it, so replaying the beats up to any step rebuilds the same picture.
 // Colors (one per quantity, for the whole lesson): the leg opposite the angle at A, BC, gold (the kite's height h, the totem
-// pole, the crow's 25 ft); the leg adjacent to it, AC, lavender (the kite's ground distance d, the 100 ft to the pole, the
+// pole, the crow's 25 ft); the leg adjacent to it, AC, lavender (the kite's ground distance, the 100 ft to the pole, the
 // crow's ground run); the hypotenuse AB violet (the string, the line of sight, the crow's flight x); the angle at A teal; the
 // angle at B pink when it is the focus. Letters, right-angle marks and the words opposite, adjacent and hypotenuse white; the
 // flier, the kite, the ground, the pole, the tree, the crow and the ants gray. The learner's guess is yellow and the truth
@@ -42,7 +42,7 @@
   const mr = (s) => `\\mathrm{${s}}`;
   // the lesson's colored symbols, as they are written in equation lines
   const gBC = col(K.gold, mr('BC')), lAC = col(K.lav, mr('AC')), pAB = col(K.peri, mr('AB'));
-  const Gh = col(K.gold, 'h'), Ld = col(K.lav, 'd'), Px = col(K.peri, 'x');
+  const Gh = col(K.gold, 'h'), Px = col(K.peri, 'x');
   const D35 = col(K.teal, '35^\\circ'), D39 = col(K.teal, '39^\\circ'), D20 = col(K.teal, '20^\\circ'), D45 = col(K.teal, '45^\\circ');
   const D30 = col(K.teal, '30^\\circ'), D60 = col(K.pink, '60^\\circ');
   const tA = col(K.teal, 'A');
@@ -154,10 +154,10 @@
     await ctx.play(AnimGroup([flashSeg(kC, kB, K.gold), Indicate(S.T.side('BC').label, { scale: 1.4, runTime: 1 })]));
   });
 
-  const H_OPTS = [{ id: 'k290', text: 'about 290 ft' }, { id: 'k410', text: 'about 410 ft' }, { id: 'k500', text: '500 ft' }];
+  const H_OPTS = [{ id: 'k290', text: 'about 290 ft' }, { id: 'k350', text: 'about 350 ft' }, { id: 'k500', text: '500 ft' }];
   beat('height-guess', {
-    learn: 'Guess the kite’s height now: about 290, about 410 or 500 feet? We’ll check your guess at the end.',
-    teach: 'Tap 290 ft, 410 ft or 500 ft below.',
+    learn: 'Guess the kite’s height now: about 290, about 350 or 500 feet? We’ll check your guess at the end.',
+    teach: 'Tap 290 ft, 350 ft or 500 ft below.',
     ask: 'A kite flies on 500 feet of straight string at 35° to the ground. About how high is it?',
     answer: 'Held until the end: about 287 feet (500 · sin 35°). The lesson builds the ratio that finds it.',
   }, async (ctx) => {
@@ -886,7 +886,7 @@
   // ================================================================== the hook resolved
   const BACK_KITE = {
     k290: 'About 290 feet: 287, using the table’s sine. The kite flies a little more than half as high as its string is long.',
-    k410: '410 feet is how far the kite is across the ground, not how high. The height is opposite $35^\\circ$: 287 feet.',
+    k350: '350 feet is $500 \\cdot 0.700$: the tangent. But 500 is the hypotenuse, so use the sine: 287 feet.',
     k500: '500 feet is the string itself, the hypotenuse. The height is a leg, so it is shorter: 287 feet.',
   };
   beat('resolve', {
@@ -918,24 +918,6 @@
     await ctx.play(w.reveal('k290'));
   });
 
-  beat('resolve-cos', {
-    learn: 'The cosine finds the ground distance $d$, adjacent to $35^\\circ$: $d = 500 \\cdot 0.819$, about 410 feet. The kite is farther across than up.',
-    teach: 'Watch 500 leave the fraction bar.',
-    ask: 'How far across the ground is the kite from the flier?',
-    answer: 'cos 35° = d/500, so d = 500 · cos 35° ≈ 500 · 0.819 ≈ 410 feet: the ground leg is adjacent to the 35° angle.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(S.opts.hide());
-    S.opts = null;
-    const q = S.eq;
-    await ctx.play(AnimGroup([q.clear(), relabel(S.T.side('CA'), 'd', K.lav)]));
-    await ctx.play(frame(ctx, kiteRegion(ctx, q.inset()), q.inset(), 0.5));
-    await ctx.play(q.add(`\\cos ${D35} = \\frac{${Ld}}{${col(K.peri, '500')}}`, { id: 'd' }).anim);
-    await ctx.play(q.replace('d', `${Ld} = ${col(K.peri, '500')} \\cos ${D35}`, { runTime: 1.4 }));
-    await ctx.play(q.add(`\\approx ${col(K.peri, '500')} \\cdot 0.819 \\approx 410`, { id: 'd2' }).anim);
-    await ctx.play(relabel(S.T.side('CA'), '\\approx 410\\text{ ft}', K.lav));
-  });
-
   // ================================================================== the three ratios, takeaway and teaser
   beat('three-ratios', {
     learn: 'Sine, cosine and tangent are the *trigonometric ratios*. Pick the one that links the side you know with the side you want.',
@@ -944,7 +926,7 @@
     answer: 'sin A = opposite/hypotenuse, cos A = adjacent/hypotenuse, tan A = opposite/adjacent. Choose the one whose two sides are the side you know and the side you want.',
   }, async (ctx) => {
     await wipe(ctx, 0.6);
-    S.T = S.eq = S.ks = null;
+    S.T = S.eq = S.ks = S.opts = null;
     ctx.say();
     S.T = roleTriangle(ctx);
     S.roles = S.T.roles('A', { size: ctx.narrow ? 15 : 17 });

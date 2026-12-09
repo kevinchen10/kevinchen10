@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -79,7 +79,7 @@ async function explore(page, id) {
   if (!DRAGS[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of DRAGS[id]) await dragWorld(page, a, b);
 }
-const OPT = { 'height-guess': ['k290', 'k410'], 'idea-guess': ['same', 'up'], 'sine-guess': ['gm_am', 'ag_am'], 'sin-cos-link': ['equal', 'sum1'],
+const OPT = { 'height-guess': ['k290', 'k350'], 'idea-guess': ['same', 'up'], 'sine-guess': ['gm_am', 'ag_am'], 'sin-cos-link': ['equal', 'sum1'],
   'exact-45': ['r2', 'one'], 'backward-guess': ['a22', 'a68'], 'which-ratio': ['tan', 'sin'], 'your-turn': ['f73', 'f9'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
@@ -235,24 +235,21 @@ test('your turn: the tempting 9 ft gets its own explanation and a red cross; abo
   await c.ctx.close();
 });
 
-test('the held guess: the kite pick waits until the resolve: h = 500 sin 35°, about 287 feet; then the ground, about 410 feet', async () => {
+test('the held guess: the kite pick waits until the resolve: h = 500 sin 35°, about 287 feet; the tempting 350 is the tangent', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'height-guess')); await settle(page);
-  await page.locator('[data-opt="k410"]').click();
+  await page.locator('[data-opt="k350"]').click();
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^Saved\. Your guess waits in its box until the end of the lesson\./);
   await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^410 feet is how far the kite is across the ground, not how high\. The height is opposite 35\s*∘\s*: 287 feet\.$/);
+  assert.match(await text(page, '#caption'), /^350 feet is 500\s*⋅\s*0\.700\s*: the tangent\. But 500 is the hypotenuse, so use the sine: 287 feet\.$/);
   let t = await labelsText(page);
   assert.ok(t.some((s) => /^h\s*=\s*500\s*sin\s*35/.test(s)), `h = 500 sin 35° on screen: ${t}`);
   assert.ok(t.some((s) => /≈\s*500\s*⋅\s*0\.574\s*=\s*287/.test(s)), `≈ 500 · 0.574 = 287 on screen: ${t}`);
   assert.ok(t.some((s) => /≈\s*287\s*ft/.test(s)), 'the height is labeled about 287 ft');
-  assert.ok(await page.evaluate(() => document.querySelector('[data-opt="k410"]') !== null));
-  await goTo(page, await idx(page, 'resolve-cos')); await settle(page); await page.waitForTimeout(300);
-  t = await labelsText(page);
-  assert.ok(t.some((s) => /^d\s*=\s*500\s*cos\s*35/.test(s)), `d = 500 cos 35° on screen: ${t}`);
-  assert.ok(t.some((s) => /≈\s*500\s*⋅\s*0\.819\s*≈\s*410/.test(s)), `≈ 500 · 0.819 ≈ 410 on screen: ${t}`);
-  assert.ok(t.some((s) => /≈\s*410\s*ft/.test(s)), 'the ground is labeled about 410 ft');
+  assert.ok(await page.evaluate(() => document.querySelector('[data-opt="k350"]') !== null));
+  // the kite stops at its height: no ground distance is worked out
+  assert.ok(!t.some((s) => /410/.test(s)), `no 410 on screen: ${t}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -344,7 +341,7 @@ test('first-timer order: shown before asked, the need before the idea, names bef
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   const i = ids.indexOf('takeaway');
-  assert.ok(i > ids.indexOf('resolve-cos'));
+  assert.ok(i > ids.indexOf('resolve')); assert.equal(ids.indexOf('resolve-cos'), -1);
   assert.equal(ids[i + 1], 'teaser'); assert.equal(i + 2, ids.length);
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);
   const t = await screen(page);
