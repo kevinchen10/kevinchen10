@@ -724,8 +724,8 @@ window.COURSE = {
      "hook": "horses",
      "guide": true,
      "quote": {
-      "text": "Things which coincide with one another are equal to one another.",
-      "who": "Euclid (fl. 300 BC)"
+      "text": "Mathematics is the art of giving the same name to different things.",
+      "who": "Henri Poincaré (1854–1912)"
      }
     },
     {
@@ -739,6 +739,90 @@ window.COURSE = {
      "quote": {
       "text": "Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?",
       "who": "William Blake (1757–1827)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Area",
+   "lessons": [
+    {
+     "dir": "09-1-polygonal-regions-and-area",
+     "n": 1,
+     "title": "Polygonal Regions and Area",
+     "beats": 24,
+     "status": "ready",
+     "hook": "map",
+     "guide": true,
+     "quote": {
+      "text": "Triangles which are on the same base and in the same parallels are equal to one another.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "09-2-squares-and-rectangles",
+     "n": 2,
+     "title": "Squares and Rectangles",
+     "beats": 34,
+     "status": "ready",
+     "hook": "court",
+     "guide": true,
+     "quote": {
+      "text": "Of all the rectangles formed by parts of a straight line, the one of greatest area is obtained when the line is divided into two equal parts.",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    },
+    {
+     "dir": "09-3-triangles",
+     "n": 3,
+     "title": "Triangles",
+     "beats": 40,
+     "status": "ready",
+     "hook": "yacht",
+     "guide": true,
+     "quote": {
+      "text": "For a triangle, the result of a perpendicular with the half-side is the area.",
+      "who": "Aryabhata (476–c. 550)"
+     }
+    },
+    {
+     "dir": "09-4-parallelograms-and-trapezoids",
+     "n": 4,
+     "title": "Parallelograms and Trapezoids",
+     "beats": 43,
+     "status": "ready",
+     "hook": "nature",
+     "guide": true,
+     "quote": {
+      "text": "It is written in the language of mathematics, and its characters are triangles, circles, and other geometrical figures.",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    },
+    {
+     "dir": "09-5-the-pythagorean-theorem",
+     "n": 5,
+     "title": "The Pythagorean Theorem",
+     "beats": 39,
+     "status": "ready",
+     "hook": "mars",
+     "guide": true,
+     "quote": {
+      "text": "Geometry has two great treasures: one is the Theorem of Pythagoras; the other, the division of a line into extreme and mean ratio. The first we may compare to a measure of gold.",
+      "who": "Johannes Kepler (1571–1630)"
+     }
+    },
+    {
+     "dir": "09-6-herons-theorem",
+     "n": 6,
+     "title": "Heron's Theorem",
+     "beats": 42,
+     "status": "ready",
+     "hook": "bermuda",
+     "guide": true,
+     "quote": {
+      "text": "The accurate [area] is the square root from the product of the halves of the sums of the sides diminished by [each] side of the quadrilateral.",
+      "who": "Brahmagupta (c. 598–c. 668)"
      }
     }
    ]
