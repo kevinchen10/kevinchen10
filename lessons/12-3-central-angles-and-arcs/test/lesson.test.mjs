@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -208,6 +208,7 @@ test('the lesson\'s numbers: 120° and 240°, a 120° rainbow at depth 1.8, chor
       ab: F.ccw(W.CIRC.A, W.CIRC.B), acb: 360 - F.ccw(W.CIRC.A, W.CIRC.B), semi: F.ccw(W.CIRC.A, W.CIRC.SEMI),
       vis: F.visible(W.BOW.DEEP, W.BOW.RADII[0]), hid: F.hidden(W.BOW.DEEP, W.BOW.RADII[0]), flat: F.visible(0, 3.6),
       chAB: F.ccw(W.CH.A, W.CH.B), chCD: F.ccw(W.CH.C, W.CH.D), lenAB: F.chord(3, F.ccw(W.CH.A, W.CH.B)),
+      acOpp: F.ccw(W.CH.A, W.CH.C), bdOpp: F.ccw(W.CH.B, W.CH.D),
       BU: F.dist(Y.B, pU) * Y.SCALE, UR: F.dist(pU, pR) * Y.SCALE, UL: F.dist(pU, pL) * Y.SCALE, RE: F.dist(pR, pE) * Y.SCALE,
       arcUL: F.ccw(Y.U, Y.L),
     };
@@ -216,6 +217,8 @@ test('the lesson\'s numbers: 120° and 240°, a 120° rainbow at depth 1.8, chor
   assert.equal(F.ab, 120); assert.equal(F.acb, 240); assert.equal(F.semi, 180);
   assert.equal(r(F.vis), 120); assert.equal(r(F.hid), 240); assert.equal(r(F.flat), 180);
   assert.equal(F.chAB, 60); assert.equal(F.chCD, 60); assert.equal(r(F.lenAB), 3);
+  // the chords are not a half-turn of each other: ∠AOB and ∠COD must not be vertical angles
+  assert.notEqual(F.acOpp, 180); assert.notEqual(F.bdOpp, 180);
   assert.equal(r(F.BU), 4); assert.equal(r(F.UR), 2); assert.equal(r(F.UL), 4); assert.equal(r(F.RE), 6); assert.equal(F.arcUL, 60);
   // on screen: the measures and the rewrites
   await goTo(page, await idx(page, 'major-tmt')); await settle(page); await page.waitForTimeout(300);
@@ -226,6 +229,12 @@ test('the lesson\'s numbers: 120° and 240°, a 120° rainbow at depth 1.8, chor
   assert.match(t, /\b4\b/); assert.match(t, /\b2\b/);
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
   assert.match(await screen(page), /UL\s*=\s*m\s*RE\s*=\s*60\s*[°∘]/);
+  await goTo(page, await idx(page, 'your-turn-length')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await screen(page), /RE\s*=\s*BR\s*=\s*4\s*\+\s*2\s*=\s*6/);
+  // the Equal Arcs proof is written out: the arcs turn into the angles, then S.A.S. and the chords
+  await goTo(page, await idx(page, 'arcs-sas')); await settle(page); await page.waitForTimeout(300);
+  t = await screen(page);
+  assert.match(t, /AOB\s*=\s*∡?\s*COD/); assert.match(t, /AOB\s*≅\s*△?\s*COD/); assert.match(t, /S\.A\.S\./); assert.match(t, /AB\s*=\s*CD/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -260,8 +269,8 @@ test('first-timer order: shown before asked, the need before the idea before the
   before('rainbow', 'semicircle'); before('sun-up', 'rainbow-guess'); before('central', 'arc-grows'); before('arc-grows', 'measure-arc');
   before('measure-arc', 'two-arcs'); before('two-arcs', 'naming'); before('naming', 'major-guess'); before('major-guess', 'major-tmt');
   before('semi-arc', 'degree-card'); before('degree-card', 'drag-arc'); before('addition-q', 'drag-c'); before('drag-c', 'addition-card');
-  before('chords-q', 'chords-guess'); before('chords-guess', 'chords-need'); before('chords-need', 'chords-idea'); before('chords-idea', 'chords-sss');
-  before('chords-sss', 'chords-do'); before('chords-do', 'chords-card'); before('chords-card', 'arcs-guess'); before('arcs-guess', 'arcs-card');
+  before('chords-q', 'chords-guess'); before('chords-guess', 'chords-slide'); before('chords-slide', 'chords-need'); before('chords-need', 'chords-idea'); before('chords-idea', 'chords-sss');
+  before('chords-sss', 'chords-do'); before('chords-do', 'chords-card'); before('chords-card', 'arcs-guess'); before('arcs-guess', 'arcs-sas'); before('arcs-sas', 'arcs-card'); before('semi-arc', 'semi-name');
   before('arcs-card', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'your-turn-length'); before('your-turn-length', 'rainbow-resolve');
   before('rainbow-resolve', 'rainbow-drag');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));

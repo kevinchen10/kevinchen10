@@ -134,6 +134,11 @@
   // ================================================================== the hook: a rainbow over the horizon
   const BW = WD.BOW;
   function bowFigure(ctx) { S.bow = FIG.bow(ctx, S); return S.bow; }
+  // the "not to scale" note: beside the sun on a laptop; on a phone the bands come close to the sun's side, so the note
+  // sits above the sun, left-aligned at the frame's edge, clear of the outer band at every depth
+  const scaleNote = (ctx) => (ctx.narrow
+    ? gnote(ctx, 'not to scale', [BW.BOX[0], BW.SUN_UP + 1], { size: 12, align: 'left' })
+    : gnote(ctx, 'not to scale', [BW.SUN + 0.3, -0.5], { size: 13 }));
   const BOW_ITEMS = [{ id: 'less', text: 'Less than half' }, { id: 'half', text: 'Exactly half' }, { id: 'more', text: 'More than half' }];
   const bowOptions = (ctx) => options(ctx, BOW_ITEMS, { layout: ctx.narrow ? 'column' : 'row' });
 
@@ -169,7 +174,7 @@
   });
 
   beat('sun-up', {
-    learn: 'Now the sun climbs higher in the sky. When it does, the rainbow’s center drops below the horizon, and its circles drop with it.',
+    learn: 'Now the sun climbs higher. Then the rainbow’s center sinks below the horizon, and its circles sink with it. Picture them lower.',
     teach: 'Watch the sun climb.',
     ask: 'What happens to the rainbow’s center when the sun is above the horizon?',
     answer: 'It sinks below the horizon, and the rainbow’s circles sink with it.',
@@ -177,7 +182,7 @@
     ctx.say();
     const b = S.bow;
     await ctx.play(AnimGroup([...b.bands, ...b.hidden].map((m) => Transform(m, { opacity: 0.25 }, { runTime: 0.8 }))));
-    S.scaleNote = gnote(ctx, 'not to scale', [BW.SUN + 0.3, -0.5], { size: ctx.narrow ? 12 : 13 });
+    S.scaleNote = scaleNote(ctx);
     await ctx.play(AnimGroup([tweenS('sunY', BW.SUN_UP, 1.4), FadeOut(S.cLab, { runTime: 0.4 }), Write(S.scaleNote, { runTime: 0.6 })]));
     S.cLab = null;
     // a gray arrow down from the center, with a gray note
@@ -244,7 +249,7 @@
   });
 
   beat('measure-arc', {
-    learn: 'So we measure an arc by its central angle: $\\measuredangle AOB = 120^\\circ$, so arc AB measures 120°. We write $m\\overgroup{AB} = 120^\\circ$, “the measure of arc AB”.',
+    learn: 'So we measure an arc by its central angle: ${\\measuredangle AOB = 120^\\circ}$, so arc AB measures 120°. We write ${m\\overgroup{AB} = 120^\\circ}$, “the measure of arc AB”.',
     teach: 'Watch the angle become its arc.',
     ask: 'How is an arc measured, and what does arc AB measure when ∡AOB = 120°?',
     answer: 'By its central angle: since ∡AOB = 120°, arc AB measures 120°. We write mAB = 120° (with an arc sign over AB), read “the measure of arc AB”.',
@@ -276,10 +281,10 @@
   });
 
   beat('naming', {
-    learn: 'Both arcs end at A and B. So $\\overgroup{AB}$ names the minor arc; the major arc, or a semicircle, adds a middle letter, a point on it: $\\overgroup{ACB}$.',
+    learn: 'Both arcs end at A and B, so two letters can’t tell them apart. $\\overgroup{AB}$ names the minor arc; the major arc adds a point on it: $\\overgroup{ACB}$.',
     teach: 'Read the two arc names.',
     ask: 'How is a minor arc named, and how is a major arc named? Why the extra letter?',
-    answer: 'A minor arc by its two endpoints, AB (with an arc sign over them). Both arcs end at A and B, so a major arc (or a semicircle) gets a third letter between them, a point on that arc: ACB.',
+    answer: 'A minor arc by its two endpoints, AB (with an arc sign over them). Both arcs end at A and B, so two letters can’t tell them apart: the major arc gets a third letter between them, a point on that arc: ACB.',
   }, async (ctx) => {
     ctx.tint(T_ARC_WORDS_OFF); // the two symbols carry the colors here
     ctx.say();
@@ -352,6 +357,19 @@
     await ctx.play(AnimGroup([S.ang.flash(), S.arcAB.flash(), S.arcBA.flash()]));
   });
 
+  beat('semi-name', {
+    learn: 'Two letters can’t tell the two halves apart either, so a semicircle’s name adds a point on it too. The lower one, through C, is $\\overgroup{ACB}$.',
+    teach: 'Read the lower semicircle’s name.',
+    ask: 'How is a semicircle named, and why does it need three letters?',
+    answer: 'Like a major arc: its two ends with a point on it between them. Both halves end at A and B, so two letters can’t tell them apart; the lower one here, through C, is ACB.',
+  }, async (ctx) => {
+    ctx.tint([[og('ACB'), K.violet, 'tex']]); // the lower half is still drawn violet
+    ctx.say();
+    S.nameACB = glabel(ctx, tc(K.violet, og('ACB')), [0, -2.05]);
+    await ctx.play(Indicate(S.circ._entry('C').mobs(), { runTime: 0.8 })); // the point on it
+    await ctx.play(AnimGroup([Write(S.nameACB, { runTime: 0.7 }), S.arcBA.flash()]));
+  });
+
   beat('degree-card', {
     learn: 'Together these rules give the *degree measure* of any arc. Each one comes from the central angle and the 360° of a full turn.',
     teach: 'Read the card: Degree measure of an arc.',
@@ -360,6 +378,8 @@
   }, async (ctx) => {
     ctx.tint(T_ARCS);
     ctx.say();
+    await ctx.play(group([fadeAnim([S.nameACB], 0.5)]));
+    S.nameACB = null;
     await ctx.play(S.circ.moveTo('B', CI.B, { runTime: 1 }));
     S.card = await showCard(ctx, CARDS.degree, ciBox);
   });
@@ -393,12 +413,13 @@
   // ================================================================== the Arc Addition Postulate
   const AD = WD.ADD;
   beat('addition-q', {
-    learn: 'Now C moves onto arc AB. It splits arc AB into two pieces, $\\overgroup{AC}$ and $\\overgroup{CB}$. And $\\overgroup{ACB}$ now means “from A through C to B”.',
+    learn: 'C moves onto arc AB, splitting it into $\\overgroup{AC}$ and $\\overgroup{CB}$. A three-letter name runs from A through C to B: here $\\overgroup{ACB}$ is the top arc.',
     teach: 'Look at the two pieces of arc AB.',
     ask: 'What happens when a point C lies on arc AB, and what does the name ACB mean then?',
     answer: 'C splits arc AB into two smaller arcs, AC and CB. The name ACB means the arc from A through C to B: here the whole arc AB.',
   }, async (ctx) => {
-    ctx.tint([['minor arc', null], ['major arc', null], [og('AC'), K.teal, 'tex'], [og('CB'), K.pink, 'tex']]);
+    // ACB now names the top arc, drawn teal and pink: its violet (the faded major arc) goes
+    ctx.tint([['minor arc', null], ['major arc', null], [og('ACB'), null], [og('AC'), K.teal, 'tex'], [og('CB'), K.pink, 'tex']]);
     ctx.say();
     const circ = S.circ, R = S.read; S.read = null;
     await ctx.play(group([R && R.hide(), S.hB.moveTo(P3(CI.B), { runTime: 0.8 }), cam(ctx, ciBox, {}, 0.7)]));
@@ -437,8 +458,8 @@
   });
 
   beat('addition-card', {
-    learn: 'Adding arcs looks like betweenness of points. But A, C and B aren’t on one line, so we accept it as a postulate: the Arc Addition Postulate.',
-    teach: 'Read the card: the Arc Addition Postulate.',
+    learn: 'Adding arcs looks like betweenness of points. But that theorem needs points on one line, and A, C and B aren’t on one.',
+    teach: 'Compare the arc with A, C and B in a row.',
     ask: 'Why is the Arc Addition Postulate taken as a postulate here?',
     answer: 'It looks like betweenness of points (AC + CB = AB when C is between A and B on a line), but A, C and B are not on one line, so that theorem does not apply. We accept the arc version without proof.',
   }, async (ctx) => {
@@ -458,12 +479,16 @@
     await ctx.wait(1.2);
     await ctx.play(fadeAnim(S.row, 0.5));
     S.row = null;
+    say(ctx, 'So that theorem can’t be used here. We accept the arc version unproved: the Arc Addition Postulate.', 'Read the card: the Arc Addition Postulate.');
     S.card = await showCard(ctx, CARDS.addition, ciBox);
   });
 
   // ================================================================== equal chords and equal arcs
   const CHD = WD.CH;
-  const ptA = () => P3(CHD.A), ptB = () => P3(CHD.B), ptC = () => P3(CHD.C), ptD = () => P3(CHD.D);
+  const ptA = () => P3(CHD.A), ptB = () => P3(CHD.B);
+  // C and D are read from the circle, so chord CD and its tick follow them when they slide (chords-slide)
+  const ptC = () => (S.circ && S.circ.has('C') ? S.circ.pt('C')() : P3(CHD.C));
+  const ptD = () => (S.circ && S.circ.has('D') ? S.circ.pt('D')() : P3(CHD.D));
   beat('chords-q', {
     learn: 'A new picture: two chords of circle O, AB and CD. One tick on each means the chords have equal lengths.',
     teach: 'Look at the two chords and their ticks.',
@@ -486,7 +511,7 @@
     S.chCD = segMob(ptC, ptD, K.pink, 3, 10);
     await ctx.play(AnimGroup([Create(S.chAB, { runTime: 0.8 }), Create(S.chCD, { runTime: 0.8 })]));
     S.tAB = ticks(ctx, ptA(), ptB(), 1, K.pink);
-    S.tCD = ticks(ctx, ptC(), ptD(), 1, K.pink);
+    S.tCD = ticks(ctx, ptC, ptD, 1, K.pink);
     await ctx.play(AnimGroup([S.tAB.show(), S.tCD.show()]));
   });
 
@@ -515,16 +540,33 @@
     await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
   });
 
+  beat('chords-slide', {
+    learn: 'Watch chord CD slide around the circle, keeping its length. Wherever it sits, its minor arc measures 60°, the same as arc AB.',
+    teach: 'Watch chord CD slide around the circle.',
+    ask: 'As chord CD slides around the circle, keeping its length, what happens to the measure of its minor arc?',
+    answer: 'It stays 60°, the same as arc AB: wherever a chord of that length sits in this circle, its minor arc measures the same.',
+  }, async (ctx) => {
+    ctx.tint([['minor arcs', null]]);
+    ctx.say();
+    const w = S.opts; S.opts = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, {}, 0.7)]));
+    S.arcAB.set({ label: 'measure' }); S.arcCD.set({ label: 'measure' });
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
+    // C and D ride together, 60° apart, round past the bottom and the right to the top right, then back
+    const span = CHD.D - CHD.C, slide = (to, dir) => AnimGroup([S.circ.moveTo('C', to, { runTime: 2.4, dir }), S.circ.moveTo('D', to + span, { runTime: 2.4, dir })]);
+    await ctx.play(slide(CHD.SLIDE, 'ccw'));
+    await ctx.wait(0.4);
+    await ctx.play(slide(CHD.C, 'cw'));
+  });
+
   beat('chords-need', {
-    learn: 'Each minor arc measures its central angle, so we need $\\measuredangle AOB = \\measuredangle COD$. Judging by eye won’t prove that.',
+    learn: 'Each minor arc measures its central angle, so we need $\\measuredangle AOB = \\measuredangle COD$. Measuring a few cases won’t prove that.',
     teach: 'Look at the two central angles.',
     ask: 'What must we show to prove that the two minor arcs are equal?',
     answer: 'That their central angles are equal, ∡AOB = ∡COD, since each minor arc measures the same as its central angle.',
   }, async (ctx) => {
-    ctx.tint([['minor arcs', null], ['\\measuredangle AOB', K.lav, 'tex'], ['\\measuredangle COD', K.lav, 'tex'], ['\\angle AOB', K.lav, 'tex'], ['\\angle COD', K.lav, 'tex']]);
+    ctx.tint([['minor arc', K.teal, 'text'], ['\\measuredangle AOB', K.lav, 'tex'], ['\\measuredangle COD', K.lav, 'tex'], ['\\angle AOB', K.lav, 'tex'], ['\\angle COD', K.lav, 'tex']]);
     ctx.say();
-    const w = S.opts; S.opts = null;
-    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, {}, 0.7)]));
     S.arcAB.set({ label: '?' }); S.arcCD.set({ label: '?' });
     await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
     S.sides = [ptA, ptB, ptC, ptD].map((p) => segMob(O, p, K.lav, 2, 8));
@@ -538,12 +580,13 @@
     learn: 'How do we usually prove that two angles are equal? Think back to triangles for a moment.',
     teach: 'Ask: what proves two angles equal?',
     ask: 'How can we prove that ∡AOB = ∡COD?',
-    answer: 'Make the angles parts of congruent triangles: the radii OA and OB with chord AB close △AOB around ∠AOB, and OC, OD with CD close △COD. If the triangles are congruent, the angles are equal.',
+    answer: 'Make the angles corresponding parts of congruent triangles: the radii OA and OB with chord AB make △AOB around ∠AOB, and OC, OD with CD make △COD around ∠COD. If the triangles are congruent, the angles are equal.',
   }, async (ctx) => {
-    ctx.tint([['radii', K.gold, 'text'], ['\\angle COD', null]]);
+    // the follow-up names both angles, lavender like their marks; the chord stays plain, so three tints at most
+    ctx.tint([['radii', K.gold, 'text'], ['chord', null], ['\\angle AOB', K.lav, 'tex'], ['\\angle COD', K.lav, 'tex']]);
     ctx.say();
     await ctx.wait(2.2);
-    say(ctx, 'Make them parts of congruent triangles: radii OA, OB and chord AB close one around $\\angle AOB$; likewise for $\\angle COD$.', 'Watch the radii close two triangles.');
+    say(ctx, 'Put each angle in a triangle: radii OA, OB and chord AB make △AOB around $\\angle AOB$; OC, OD and CD make △COD around $\\angle COD$.', 'Watch the radii close two triangles.');
     S.angAB.set({ label: '' }); S.angCD.set({ label: '' });
     await ctx.play(AnimGroup(S.sides.map((m) => Transform(m, { stroke: K.gold, width: 3 }, { runTime: 0.8 }))));
     S.fills = [fill([O, ptA(), ptB()]), fill([O, ptC(), ptD()])];
@@ -556,7 +599,7 @@
     ask: 'Why is △AOB congruent to △COD?',
     answer: 'OA = OC and OB = OD because every radius of a circle has the same length (Equal Radii Corollary), and AB = CD is given: three pairs of equal sides, so the triangles are congruent by S.S.S.',
   }, async (ctx) => {
-    ctx.tint([['\\angle AOB', null]]);
+    ctx.tint([['\\angle AOB', null], ['\\angle COD', null]]);
     ctx.say();
     const Q = (S.eqs = CH12.eqs(ctx.scene));
     await ctx.play(cam(ctx, ciBox, Q.inset(), 0.7));
@@ -569,8 +612,8 @@
   });
 
   beat('chords-do', {
-    learn: 'Matching parts of congruent triangles are equal, so $\\measuredangle AOB = \\measuredangle COD$, and the minor arcs they measure are equal too.',
-    teach: 'Watch the angles turn into their arcs.',
+    learn: 'Corresponding parts of congruent triangles are equal, so $\\measuredangle AOB = \\measuredangle COD$.',
+    teach: 'Watch the two central angles flash.',
     ask: 'How does ∡AOB = ∡COD give equal arcs?',
     answer: 'A minor arc measures the same as its central angle, so each angle can be replaced by its arc: mAB = mCD (substitution).',
   }, async (ctx) => {
@@ -579,6 +622,8 @@
     const Q = S.eqs;
     await ctx.play(AnimGroup([S.angAB.flash(), S.angCD.flash()]));
     await ctx.play(Q.add('\\measuredangle AOB = \\measuredangle COD', { id: 'ang' }).anim);
+    await ctx.wait(0.6);
+    say(ctx, 'Each minor arc measures its central angle, so the arcs are equal too.', 'Watch the angles turn into their arcs.');
     await ctx.play(Q.note('\\text{a minor arc measures its central angle}', { id: 'why', near: 'ang' }).anim);
     await ctx.wait(0.3);
     await ctx.play(Q.replace('ang', `${mA('AB')} = ${mA('CD')}`, { key: [['\\measuredangle AOB', mA('AB')], ['\\measuredangle COD', mA('CD')]], runTime: 1.3 }));
@@ -605,7 +650,7 @@
     hl: 'HL needs right triangles, and these have no right angle. Radius, central angle, radius: that’s S.A.S.',
   };
   beat('arcs-guess', {
-    learn: 'Now run it backward: equal minor arcs mean equal central angles. Which congruence would then make AB = CD? Tap a box.',
+    learn: 'Now the converse: equal minor arcs give equal central angles. Which congruence test then proves the chords equal? Tap a box.',
     teach: 'Tap S.A.S., S.S.S. or HL below.',
     ask: 'If the minor arcs AB and CD are equal, which congruence shows that the chords AB and CD are equal?',
     answer: 'S.A.S.: OA = OC and OB = OD (radii), with the equal central angles ∡AOB = ∡COD between them.',
@@ -625,20 +670,42 @@
     await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
   });
 
+  beat('arcs-sas', {
+    learn: 'Equal minor arcs give equal central angles, $\\measuredangle AOB = \\measuredangle COD$. Radius, angle, radius: △AOB ≅ △COD by S.A.S., so ${AB = CD}$.',
+    teach: 'Watch the arcs turn back into their angles.',
+    ask: 'How do equal minor arcs AB and CD give equal chords?',
+    answer: 'Each minor arc measures its central angle, so mAB = mCD gives ∡AOB = ∡COD. With OA = OC and OB = OD (radii) on either side, △AOB ≅ △COD by S.A.S., and AB = CD as corresponding parts.',
+  }, async (ctx) => {
+    ctx.tint([['central angles', null], ['minor arcs', K.teal, 'text']]);
+    ctx.say();
+    const w = S.opts; S.opts = null;
+    const Q = (S.eqs = CH12.eqs(ctx.scene));
+    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, Q.inset(), 0.7)]));
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
+    await ctx.play(Q.add(`${mA('AB')} = ${mA('CD')}`, { id: 'arc' }).anim);
+    await ctx.wait(0.3);
+    // the arcs' names turn back into their angles' (chords-do, run the other way)
+    await ctx.play(Q.replace('arc', '\\measuredangle AOB = \\measuredangle COD', { key: [[mA('AB'), '\\measuredangle AOB'], [mA('CD'), '\\measuredangle COD']], runTime: 1.3 }));
+    // radius, angle, radius
+    await ctx.play(AnimGroup([segFlash(O, ptA, K.gold), segFlash(O, ptC, K.gold), S.angAB.flash(), S.angCD.flash(), segFlash(O, ptB, K.gold), segFlash(O, ptD, K.gold)]));
+    await ctx.play(Q.add('\\triangle AOB \\cong \\triangle COD', { id: 'tri' }).anim);
+    await ctx.play(Q.note('\\text{S.A.S.}', { id: 'sas', near: 'tri' }).anim);
+    await ctx.play(Q.add('AB = CD', { id: 'ch' }).anim);
+    S.tAB = ticks(ctx, ptA(), ptB(), 1, K.pink);
+    S.tCD = ticks(ctx, ptC, ptD, 1, K.pink);
+    await ctx.play(AnimGroup([segFlash(ptA, ptB, K.pink), segFlash(ptC, ptD, K.pink), S.tAB.show(), S.tCD.show()]));
+  });
+
   beat('arcs-card', {
     learn: 'So equal minor arcs have equal chords: the Equal Arcs Theorem. In one circle, chords and their minor arcs go together, both ways.',
     teach: 'Read the card: Equal Arcs Theorem.',
-    ask: 'What does the Equal Arcs Theorem say, and how is it proved?',
-    answer: 'In one circle, minor arcs of equal measure have chords of equal length. Equal arcs give equal central angles; with the equal radii around them, △AOB ≅ △COD by S.A.S., so AB = CD.',
+    ask: 'What does the Equal Arcs Theorem say?',
+    answer: 'In one circle, minor arcs of equal measure have chords of equal length. With the Equal Chords Theorem: in one circle, chords and their minor arcs are equal together, both ways.',
   }, async (ctx) => {
-    ctx.tint([['central angles', null], ...T_CHORDS]);
+    ctx.tint([['minor arcs', K.teal, 'text'], ...T_CHORDS]);
     ctx.say();
-    const w = S.opts; S.opts = null;
-    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, {}, 0.7)]));
-    await ctx.play(AnimGroup([segFlash(O, ptA, K.gold), segFlash(O, ptC, K.gold), S.angAB.flash(), S.angCD.flash(), segFlash(O, ptB, K.gold), segFlash(O, ptD, K.gold)]));
-    S.tAB = ticks(ctx, ptA(), ptB(), 1, K.pink);
-    S.tCD = ticks(ctx, ptC(), ptD(), 1, K.pink);
-    await ctx.play(AnimGroup([S.tAB.show(), S.tCD.show()]));
+    const Q = S.eqs; S.eqs = null;
+    await ctx.play(group([Q && Q.clear()]));
     S.card = await showCard(ctx, CARDS.arcs, ciBox);
   });
 
@@ -688,7 +755,7 @@
 
   beat('your-turn-why', {
     learn: 'Each triangle is equilateral, so each of its angles is 60°. The angle at B is the central angle of both arcs, so each arc measures 60°.',
-    teach: 'Watch the two lines merge into one.',
+    teach: 'Watch two equations become one.',
     ask: 'Why does each arc measure 60°?',
     answer: 'An equilateral triangle’s angles are all 60° (Equilateral Triangle Corollary), so ∡B = 60°. The angle at B is the central angle of arc UL and of arc RE, so each measures 60°.',
   }, async (ctx) => {
@@ -718,6 +785,15 @@
     S.lab4c = glabel(ctx, tc(K.pink, '4'), [0, YT.R1 * Math.sin(60 * Math.PI / 180) - 0.38]);
     S.lab6c = glabel(ctx, tc(K.pink, '6'), [0, YT.R2 + 0.38]);
     await ctx.play(AnimGroup([segFlash(yP(YT.R1, YT.U), yP(YT.R1, YT.L), K.pink), Write(S.lab4c, { runTime: 0.5 })]));
+    // RE = BR = BU + UR, then 4 and 2 fly in from their labels on the figure
+    const Q = S.eqs;
+    if (Q) {
+      const re = tc(K.pink, 'RE'); // the chord's name in its color, as in the caption
+      await ctx.play(Q.add(`${re} = BR = BU + UR`, { id: 'len' }).anim);
+      await ctx.wait(0.3);
+      await ctx.play(Q.replace('len', `${re} = BR = 4 + 2`, { extra: [S.lab4, S.lab2], key: [['BU', null], ['UR', null]], runTime: 1.3 }));
+      await ctx.play(Q.append('len', `= ${tc(K.pink, '6')}`, { runTime: 0.8 }));
+    }
     await ctx.play(AnimGroup([segFlash(yP(YT.R2, YT.U), yP(YT.R2, YT.L), K.pink), Write(S.lab6c, { runTime: 0.5 })]));
     // gray dashed rays every 60°: they cut both circles into six equal slices
     S.sixths = [0, 180, 240, 300].map((d) => new PathMob([YT.B, yP(YT.R2, d)], { stroke: K.muted, width: 1.5, dash: '6 5', z: 7 }));
@@ -758,7 +834,7 @@
     camNow(ctx, BW.LOW, w.inset());
     S.depth = 0; S.sunY = BW.SUN_UP;
     const b = bowFigure(ctx);
-    S.scaleNote = gnote(ctx, 'not to scale', [BW.SUN + 0.3, -0.5], { size: ctx.narrow ? 12 : 13 });
+    S.scaleNote = scaleNote(ctx);
     await ctx.play(AnimGroup([Create(b.horizon, { runTime: 0.6 }), ...b.sun.map((m) => FadeIn(m, { runTime: 0.6 })), FadeIn(S.scaleNote, { runTime: 0.6 })]));
     await ctx.play(LaggedStart(b.bands.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.25 }));
     await ctx.play(w.show());

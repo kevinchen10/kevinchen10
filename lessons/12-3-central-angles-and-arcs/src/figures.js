@@ -45,8 +45,10 @@
     CIRC: { BOX: [-4.2, -3.8, 4.2, 3.8], A: 30, B: 150, C: 240, O_DIR: 270, FROM: 40, TO: 200, SNAP: 5, SEMI: 210, SMALL: 70, BIG: 175 },
     // C on arc AB: it rides from 35° to 145°, starting at 70°
     ADD: { C: 70, FROM: 35, TO: 145 },
-    // two chords of length 3: arcs of 60° each
-    CH: { A: 100, B: 160, C: 280, D: 340, O_DIR: 220 },
+    // two chords of length 3: arcs of 60° each. C is not opposite A (nor D opposite B), so ∠AOB and ∠COD are not vertical
+    // angles; O's name sits in the widest gap between the four radii (290° round to 100°). In chords-slide C rides to SLIDE
+    // and back, D 60° ahead of it, clear of A and B.
+    CH: { A: 100, B: 160, C: 230, D: 290, O_DIR: 15, SLIDE: 10 },
     // your turn, 1 unit = 2 of the problem's units: BU = 4 is 2 units, UR = 2 is 1, BR = 6 is 3
     YT: { B: [0, 0], R1: 2, R2: 3, U: 60, L: 120, SCALE: 2, BOX: [-3.6, -3.4, 3.6, 3.6] },
     // the teaser: a theater seen from above (not to scale)
