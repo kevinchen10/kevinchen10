@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 43;
+const BEATS = 45;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -64,7 +64,6 @@ async function answer(page, id, wrong) {
   const ang = { 'find-corresponding': [7, 6], 'alternate-pair': [5, 6], 'alt-test': [2, 1] };
   if (opt[id]) await page.locator(`[data-opt="${opt[id][wrong ? 1 : 0]}"]`).click();
   else if (ang[id]) await page.locator(`[data-angle="${ang[id][wrong ? 1 : 0]}"]`).first().click();
-  else if (id === 'which-transversal') await tapWorld(page, await page.evaluate((w) => { const q = window.FIG.quiz(window.scene.size.w < 700); return w ? q.tapB : q.tapA; }, wrong));
   else throw new Error(`no answer for ${id}`);
 }
 
@@ -188,19 +187,6 @@ test('turning l2: a learner who predicted "Nowhere" is told the guess was right'
   await ctx.close();
 });
 
-test('the transversal quiz: the line through X and the line beside n each get their own reason', async () => {
-  for (const [line, re] of [['b', /at one point, X/], ['c', /never meets n/]]) {
-    const { ctx, page } = await open(LAPTOP, '?mode=learn');
-    await goTo(page, await idx(page, 'which-transversal')); await settle(page);
-    assert.equal(await nextLocked(page), true);
-    await page.locator('path[aria-label="line ' + line + '"]').first().click({ force: true });
-    await finishGuess(page);
-    const t = await text(page, '#caption');
-    assert.match(t, re); assert.match(t, /line a/);
-    await ctx.close();
-  }
-});
-
 test('the indirect proof: the Exterior Angle Theorem gives ∡2 > ∡6, and "equal" is explained as only what we supposed', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'bigger')); await settle(page);
@@ -235,10 +221,14 @@ test('first-timer order: things are shown before they are named or asked about; 
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  before('above', 'names'); before('names', 'parallel-def'); before('crossing', 'transversal'); before('transversal', 'which-transversal');
+  before('above', 'names'); before('names', 'parallel-def'); before('walk', 'one-place'); before('one-place', 'crossing'); before('crossing', 'transversal');
   before('four-angles', 'interior'); before('corresponding', 'find-corresponding'); before('alternate', 'alternate-pair');
   before('predict', 'turn-l2'); before('triangle', 'exterior'); before('exterior', 'remote'); before('remote', 'bigger');
-  before('contradiction', 'theorem'); before('alt-test', 'alt-name'); before('four-lines', 'your-turn');
+  before('seem', 'how-never'); before('how-never', 'suppose');
+  before('contradiction', 'theorem'); before('alt-test', 'alt-name'); before('two-perp', 'two-perp-name'); before('four-lines', 'your-turn');
+  // exactly one "your turn"
+  assert.equal(ids.filter((x) => /your-turn/.test(x)).length, 1);
+  assert.ok(!ids.includes('which-transversal'), 'the extra transversal quiz is gone');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
   assert.doesNotMatch(all, /I have to confess/);
@@ -283,4 +273,39 @@ test('a wrong angle pick stays yellow beside the blue truth, after the pairs fla
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+test('moving equations: each corollary rewrites its line in place, ending at ∡2 = ∡6', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const rows = () => page.evaluate(() => [...document.querySelectorAll('#hud .lbl, .lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => (e.querySelector('.katex-html') || e).textContent.replace(/\s+/g, '')));
+  for (const [id, right] of [['alt-test', 2], ['same-side-test', 'supp']]) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    if (typeof right === 'number') await page.locator(`[data-angle="${right}"]`).first().click();
+    else await page.locator(`[data-opt="${right}"]`).click();
+    await finishGuess(page);
+    const r = await rows();
+    assert.ok(r.includes('∡2=∡6'), `${id}: the rewritten row reads ∡2 = ∡6 (rows: ${r.join(' | ')})`);
+  }
+  await goTo(page, await idx(page, 'two-perp')); await settle(page);
+  await page.waitForTimeout(300);
+  assert.ok((await rows()).includes('∡2=∡6'), 'two-perp: 90° gives way to ∡6');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('color-linked captions: t is lavender, the gold pair is gold, no caption has more than three tinted symbols', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  const tinted = () => page.evaluate(() => [...document.querySelectorAll('#caption .tint, #caption [style*="color"]')].map((e) => ({ t: e.textContent.replace(/\s+/g, ''), c: getComputedStyle(e).color })));
+  await goTo(page, await idx(page, 'corresponding')); await settle(page);
+  const c = await tinted();
+  assert.ok(c.some((x) => /∠2/.test(x.t) && x.c === 'rgb(240, 172, 95)'), '∠2 is gold in the words');
+  assert.ok(c.some((x) => /t/.test(x.t) && x.c === 'rgb(192, 140, 232)'), 't is lavender in the words');
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const k = new Set((await tinted()).map((x) => x.t.replace(/[∠∡]/, '∠'))).size;
+    assert.ok(k <= 3, `beat ${i}: ${k} tinted symbols`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
