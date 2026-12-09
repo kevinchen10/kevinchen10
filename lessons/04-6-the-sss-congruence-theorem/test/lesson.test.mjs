@@ -16,7 +16,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 43;
+const BEATS = 45;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -180,6 +180,12 @@ test('every guess: each pick gets its own caption; the right ones begin with Yes
   await goTo(page, await idx(page, 'apc-guess')); await settle(page);
   await page.locator('[data-opt="sss"]').click(); await finishGuess(page);
   assert.match(await text(page, '#caption'), /^S\.S\.S\. is what we're trying to prove, so we can't use it yet/);
+  // after the last guess the two congruences chain on screen into △ABC ≅ △DEF
+  await goTo(page, await idx(page, 'final-guess')); await settle(page);
+  await page.locator('[data-opt="third"]').click(); await finishGuess(page);
+  const st = await stageFlat(page);
+  assert.equal(st.split('△ABC≅△DEF').length - 1, 1, 'final-guess ends on △ABC ≅ △DEF');
+  for (const s of ['△ABC≅△APC', '△APC≅△DEF']) assert.ok(!st.includes(s), `final-guess no longer shows ${s}`);
   await ctx.close();
 });
 
@@ -210,7 +216,7 @@ test('the push: Continue stays locked until both frames are pushed; the square l
   await ctx.close();
 });
 
-test('the lesson\'s own numbers: the given, the sixteen rows on three pages, △LEG and △ION, the three ways, HODR', async () => {
+test('the lesson\'s own numbers: the given, the sixteen rows on three pages, △LEG and △ION, the three ways, HORD', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'setup')); await settle(page); await page.waitForTimeout(300);
   let t = await flat(page);
@@ -265,7 +271,7 @@ test('your turn: "Can\'t tell without measuring" gets its own explanation and a 
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^No measuring needed: the two given pairs and the shared side HR make △HOR ≅ △HDR by S\.S\.S\. So ∡OHE = ∡DHE/);
+  assert.match(await text(page, '#caption'), /^No measuring needed\. OE and DE are sides of △HOE and △HDE; S\.A\.S\. matches those two once their angles at H are equal/);
   await ctx.close();
   for (const [o, re] of [['yes', /^Yes: S\.S\.S\. gives △HOR ≅ △HDR/], ['no', /^It must be: two congruences in a row force OE = DE/]]) {
     const b = await open(LAPTOP, '?mode=learn');
@@ -276,7 +282,7 @@ test('your turn: "Can\'t tell without measuring" gets its own explanation and a 
     await b.page.evaluate(() => document.getElementById('next').click());
     await b.page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
     await settle(b.page); await b.page.waitForTimeout(300);
-    assert.match(await text(b.page, '#caption'), /^Step one: the two given pairs and the shared side HR make △HOR ≅ △HDR by S\.S\.S\. So their angles at H match/);
+    assert.match(await text(b.page, '#caption'), /^Why\? OE and DE are sides of △HOE and △HDE\. S\.A\.S\. can match those two once/);
     await b.ctx.close();
   }
 });
@@ -286,25 +292,30 @@ test('first-timer order, one confession that takes back the straw evidence, the 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['kite', 'straws', 'hold-guess', 'push', 'why-rigid', 'claim', 'confess', 'not-post', 'sss-name', 'setup', 'no-angle', 'third', 'plan', 'build-ray', 'build-p',
-    'apc-guess', 'proof-p1', 'ab-ap', 'bc-pc', 'need-angle', 'draw-bp', 'angles-12', 'angles-34', 'proof-p2', 'add', 'whole', 'substitute', 'sas-again', 'final-guess', 'proof-p3',
-    'any-shape', 'theorem', 'aaa-fig', 'aaa-guess', 'three-ways', 'hodr-fig', 'your-turn', 'your-turn-why', 'midpoint', 'resolve', 'takeaway', 'teaser'];
+    'apc-guess', 'proof-p1', 'ab-ap', 'bc-pc', 'need-angle', 'one-triangle', 'draw-bp', 'angles-12', 'angles-34', 'proof-p2', 'add', 'whole', 'substitute', 'sas-again', 'final-guess', 'proof-p3',
+    'any-shape', 'theorem', 'aaa-fig', 'aaa-guess', 'three-ways', 'hord-fig', 'your-turn', 'yt-need', 'your-turn-why', 'midpoint', 'resolve', 'takeaway', 'teaser'];
   for (let k = 1; k < order.length; k++) before(order[k - 1], order[k]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.equal((all.match(/I have to confess/g) || []).length, 1);
   assert.match(g.confess.learn, /^I have to confess: I said three straws seem to fit only one way, but I tested one triangle/);
   assert.match(g['why-rigid'].learn, /we say it's \*rigid\*/);
-  assert.match(g['not-post'].learn, /^S\.A\.S\. is a postulate: a rule we accept without proof\. The claim can be proved from postulates like it and earlier theorems/);
+  assert.match(g['not-post'].learn, /^S\.A\.S\. is a postulate, accepted without proof\. Our claim can be proved from postulates and earlier theorems, so it's a theorem/);
   assert.match(g['sss-name'].learn, /S\.S\.S\. Congruence Theorem\*\. S\.S\.S\. stands for side, side, side/);
   assert.match(g.kite.learn, /^Alexander Graham Bell/);
   assert.match(g.resolve.learn, /^Back to the kite/);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   // the construction is discovered, not announced: why the direct way fails and the idea come before the build
   assert.doesNotMatch(all, /The plan:/);
-  assert.match(g['no-angle'].learn, /need a pair of equal angles, and we know none/);
+  assert.match(g['no-angle'].learn, /^S\.A\.S\. needs one pair of equal angles and A\.S\.A\. two, but we know none/);
+  assert.match(g.plan.learn, /AC = DF, so the copy can share side AC/);
   assert.match(g.third.learn, /How could that help\?$/);
-  assert.match(g['need-angle'].learn, /How could AB and AP share one\?$/);
-  // the one "your turn" is the four-sided figure HODR; there is no other practice
+  assert.match(g['need-angle'].learn, /^S\.A\.S\. also needs the angles between those sides/);
+  assert.match(g['one-triangle'].learn, /^The Isosceles Triangle Theorem .* How could AB and AP be in one\?$/);
+  assert.match(g['your-turn-why'].learn, /^Step one: .* Corresponding parts: ∡OHE = ∡DHE, as E is on HR/);
+  // the kite comes back as it was: no wind or gusts the lesson never had
+  assert.doesNotMatch(g.resolve.learn, /wind|gust/i);
+  // the one "your turn" is the four-sided figure HORD; there is no other practice
   assert.ok(!ids.some((x) => /pak/.test(x)));
   assert.doesNotMatch(all, /\b(colour|grey|centre|metre|labelled)\b/i);
   const i = ids.indexOf('takeaway');
@@ -337,7 +348,7 @@ test('move it and watch: dragging B reshapes △ABC, the copy follows, ∡ABC = 
   await page.waitForTimeout(300);
   assert.deepEqual(await reads(), [96, 96]);
   assert.equal(await nextLocked(page), false);
-  assert.match(await text(page, '#caption'), /^Whatever the shape, the same steps go through/);
+  assert.match(await text(page, '#caption'), /^For every shape where BP crosses AC, the same steps go through/);
   // dragged far off, B stops at the edge of its range: BP still crosses AC between A and C
   await drag(page, [0.6, 2], [6, -4]);
   await page.waitForTimeout(300);
@@ -391,7 +402,7 @@ test('color-linked captions: a part is named in its color, never more than three
   ts = await at('bc-pc');
   assert.ok(has(ts, 'BC', PINK) && has(ts, 'PC', PINK) && has(ts, 'EF', PINK), 'bc-pc: BC, EF and PC pink');
   ts = await at('add');
-  assert.ok(has(ts, '∡1', LAV) && has(ts, '∡2', LAV) && !ts.some((x) => x.text === '∡3'), 'add: ∡1 and ∡2 lavender, ∡3 white');
+  assert.ok(has(ts, '∠1', LAV) && has(ts, '∠2', LAV) && !ts.some((x) => /^[∠∡]3$/.test(x.text)), 'add: ∠1 and ∠2 lavender, ∠3 white');
   ts = await at('aaa-fig');
   assert.ok(has(ts, '∡L', TEAL) && has(ts, '∡E', LAV), 'aaa-fig: ∡L teal, ∡E lavender, ∡G white');
   ts = await at('your-turn-why');

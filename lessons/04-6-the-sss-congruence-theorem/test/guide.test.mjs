@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 43);
+  assert.equal(rows.length, 45);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['S.S.S. Congruence Theorem', 'Bell', 'straw', 'rigid', 'AB = DE', 'BC = EF', 'AC = DF', '△APC ≅ △DEF', 'AB = AP', '∡1 = ∡2', '∡3 = ∡4', 'Betweenness of Rays Theorem', 'Third Triangle Theorem', '△LEG', '△ION', '40°', '1.6', 'AB = AP', 'BC = PC', '∡ABC = ∡APC', 'HODR', 'OE = DE', 'S.A.S.', 'A.S.A.']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['S.S.S. Congruence Theorem', 'Bell', 'straw', 'rigid', 'AB = DE', 'BC = EF', 'AC = DF', '△APC ≅ △DEF', 'AB = AP', '∡1 = ∡2', '∡3 = ∡4', 'Betweenness of Rays Theorem', 'Third Triangle Theorem', '△LEG', '△ION', '40°', '1.6', 'AB = AP', 'BC = PC', '∡ABC = ∡APC', 'HORD', 'OE = DE', 'S.A.S.', 'A.S.A.']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
