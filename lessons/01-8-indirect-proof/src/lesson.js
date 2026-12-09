@@ -1,12 +1,17 @@
-// "Indirect Proof": the opening quote, then 40 beats, written for someone meeting proofs by contradiction for the first time:
+// "Indirect Proof": the opening quote, then 41 beats, written for someone meeting proofs by contradiction for the first time:
 // every object is drawn before it is named or asked about, one idea per caption, and the reason follows every reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // Colors: the supposition (the assumed opposite of what we want) is periwinkle in every proof; a hypothesis is teal and a
 // conclusion gold; the contradiction is a white zigzag; the learner's guess is yellow and the truth blue; green and red
 // only mean right and wrong. Statement truth is a lamp: white and filled for true, gray and hollow for false.
+// The captions use the same colors (ctx.tint, set beat by beat with tints()): a phrase or letter drawn periwinkle, teal or
+// gold on screen is that color in the words while its picture is up, never more than three tinted pieces in one caption.
+// Before the doors proof supposes anything, two beats show why a direct chain has nowhere to start and ask how door A
+// was ruled out, so the supposition arrives as the answer to a need. In the football proof the Bears' 18 becomes
+// 7 + ? = 18 and then ? = 18 - 7 = 11 (TransformMatchingTex), and hops of 6 and 7 along a strip run through every mix.
 // Each beat clears the stage itself (or keeps what it says it keeps), so replaying the beats up to any step rebuilds the same picture.
 (function (root) {
-  const { Text, PathMob, Glyph, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, Shift, Anim } = E;
+  const { Text, Label, PathMob, Glyph, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Succession, Indicate, Shift } = E;
   const FG = root.FIG, PZ = root.PUZ;
   const { K, art } = FG;
   const S = {};
@@ -36,14 +41,23 @@
   const tick = (at, ctx, o = {}) => new Glyph(GLYPH.check, { at, space: 'hud', size: (o.size || 22), style: { stroke: K.text, width: 3 }, z: 31 });
   const settle = (ctx, anim) => { anim.begin(ctx.scene); anim.finish(); ctx.scene.render(); };
   const to = (m, props, runTime = 0.45) => Transform(m, props, { runTime });
-  // a short horizontal shake of some mobs
-  const shake = (mobs, px, runTime = 0.7) => {
-    const ms = live([mobs]);
-    return new Anim({ runTime, rateFunc: E.rate.linear }, {
-      update: (a) => { for (const m of ms) m.offset = [Math.sin(a * 7 * Math.PI) * px * (1 - a), 0]; },
-      finish: () => { for (const m of ms) m.offset = [0, 0]; },
-    });
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a quantity the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the
+  // rest off, so a caption is tinted only while its picture is up. The letters a and b are tinted only inside $...$.
+  const TT = {
+    supp: [['she is not in room B', K.suppose, 'text']],
+    concl: [['she is in room B', K.b, 'text']],
+    thm: [['the king’s rule', K.a, 'text'], ['the lady is in room B', K.b, 'text']],
+    room: [['the lady is in room B', K.b, 'text']],
+    ab: [['a', K.a, 'tex'], ['b', K.b, 'tex'], ['not b', K.suppose, 'text']],
+    tailor: [['make the coat last', K.a, 'text'], ['sews the pants first', K.b, 'text'], ['sew the pants first', K.b, 'text']],
+    bears: [['the Bears scored 18', K.suppose, 'text'], ['?', K.suppose, 'tex'], ['11', K.suppose]],
   };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([p]) => p));
+    ctx.tint([...ALLT.filter(([p]) => !keep.has(p)).map(([p]) => [p, null]), ...on]);
+  }
 
   // A colored sentence of wrapped words, placed with its top edge at at[1] (centered on at[0]).
   // parts: [[text, color], ...]; a part that starts without a space is glued to the word before it.
@@ -237,7 +251,7 @@
     learn: 'To help him, the king hangs a sign over each door. Read the two signs: each says something about who is in the rooms.',
     teach: 'A sign over each door.',
     ask: 'What does each sign say?',
-    answer: 'Sign A: the lady is behind A and the tiger behind B. Sign B: one room holds a lady and the other a tiger.',
+    answer: 'Sign A: the lady is behind A and the tiger behind B. Sign B: one of the two rooms has the lady, the other has the tiger.',
   }, async (ctx) => {
     ctx.say();
     const L = doorLayout(ctx);
@@ -268,6 +282,7 @@
     const g = S.sg;
     await ctx.play(FadeIn(ROOMS.map((X) => g.lamps[X]), { runTime: 0.6 }));
     await ctx.play(Indicate(ROOMS.map((X) => g.lamps[X]), { scale: 1.4, runTime: 0.9 }));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   // 4 ------------------------------------------------------------------
@@ -285,6 +300,9 @@
     const pick = await ctx.ask(w, { default: 'B' });
     S.pick = pick;
     ctx.say('Your pick is framed in yellow. Hold that guess: before anyone opens a door, we test each door against the signs.', 'Guess marked. Now test both doors.');
+    // a real tail after the guess: the picked door pulses (a beat that ended here would end inside the next tap's double-tap guard)
+    await ctx.play(Indicate([d.frames[pick], d.letters[pick]], { scale: 1.08, runTime: 0.9 }));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
   });
 
   // 5 ------------------------------------------------------------------
@@ -331,13 +349,14 @@
     learn: 'Why? Sign B just repeats the setup: one lady, one tiger. So it is true whichever room she is in.',
     teach: 'Sign B is true whatever the door.',
     ask: 'Why is sign B true whichever door hides the lady?',
-    answer: 'It only repeats how the rooms are set up: one holds a lady and the other a tiger. That is so wherever she is.',
+    answer: 'It only repeats how the rooms are set up: a lady in one, a tiger in the other. That is so wherever she is.',
   }, async (ctx) => {
     ctx.say();
     const L = (S.L = doorLayout(ctx)), g = S.sg;
     frameDoors(ctx, L);
     await ctx.play(Indicate([g.frames.B, g.texts.B], { scale: 1.06, runTime: 0.9 }));
     await ctx.play(g.lamps.B.set(true));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('sign-a', {
@@ -352,6 +371,41 @@
     await ctx.play(Indicate([g.frames.A, g.texts.A], { scale: 1.06, runTime: 0.9 }));
     await imagine(ctx, 'A');
     await ctx.play(Indicate(g.verdict.both, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // the need before the trick: a proof can't open doors, and the rule alone gives a direct chain nowhere to start
+  beat('need', {
+    learn: 'But a proof can’t look behind doors. A direct proof would chain on from the king’s rule, yet the rule never says which sign is false.',
+    teach: 'No peeking: where can a proof start?',
+    ask: 'Why can’t a direct proof just chain from the king’s rule to room B?',
+    answer: 'The rule doesn’t say which sign is false, so it gives the chain nothing to start from.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), g = S.sg;
+    frameDoors(ctx, L);
+    // the imagined pair leaves, the doors shut, the lamps go back to "?" and the verdict row empties
+    const gone = S.imagined || [];
+    S.imagined = [];
+    const out = [swing('A', 0), swing('B', 0), Transform(live([g.verdict.both, g.verdict.one]), { opacity: 0 }, { runTime: 0.4 }), g.lamps.A.set(null), g.lamps.B.set(null)];
+    if (gone.length) out.push(FadeOut(gone, { runTime: 0.4 }));
+    await ctx.play(AnimGroup(out));
+    await ctx.play(Indicate(g.rule, { scale: 1.08, runTime: 0.9 }));
+    await ctx.play(Indicate(ROOMS.map((X) => g.lamps[X]), { scale: 1.4, runTime: 0.9 }));
+  });
+
+  // the idea, as a question: how was door A ruled out without opening it? (a pause; the next beat answers)
+  beat('idea', {
+    learn: 'Yet we ruled out door A without looking behind it. How did we do that? Think back before you go on.',
+    teach: 'Ask: how did we rule out door A?',
+    ask: 'How did we rule out door A without looking behind it?',
+    answer: 'We imagined the lady behind it and found that both signs would then be true, which breaks the king’s rule.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), d = S.d;
+    frameDoors(ctx, L);
+    await ctx.play(Indicate([d.frames.A, d.letters.A], { scale: 1.08, runTime: 1 }));
+    await ctx.wait(2); // a pause to think
+    await ctx.play(Indicate([d.frames.A, d.letters.A], { scale: 1.08, runTime: 0.9 }));
   });
 
   // ---------------------------------------------------------------- the chains
@@ -393,23 +447,26 @@
   // 6 ------------------------------------------------------------------
   // the proof of the doors, one link per beat: the supposition, where it leads, the contradiction, the conclusion, the name
   beat('suppose', {
-    learn: 'Now as a proof. Its first line is a *supposition*: something taken as true for now, only to see where it leads.',
+    learn: 'We imagined her behind A, and the rule broke. A proof does that too: it takes “she is not in room B” as true for now, a *supposition*.',
     teach: 'The proof starts: suppose not B.',
-    ask: 'Where does the proof start?',
-    answer: 'With the opposite of what it wants to prove.',
+    ask: 'Where does the proof start, and why there?',
+    answer: 'With the opposite of what it wants to prove, “she is not in room B”, taken as true for now to see whether it breaks the rule.',
   }, async (ctx) => {
+    tints(ctx, TT.supp); // the supposition box is periwinkle
     ctx.say();
     await wipe(ctx, 0.7);
     const ch = (S.chain = LG.chain(ctx.scene, [CH.s1, CH.s2, CH.s3], { layout: 'column', place: 'center', size: chainSize(ctx) }));
     await ctx.play(ch.show({ upTo: 's1' }));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('then', {
-    learn: 'Follow where it leads. If she is not in room B, she is in room A, the only other room. Then both signs are true, as we saw.',
+    learn: 'Follow where it leads. If she isn’t in room B, she must be in room A, the only other room. Then both signs are true, as we saw.',
     teach: 'Then she is in A, and both signs are true.',
     ask: 'Why must she be in room A?',
     answer: 'There are only two rooms, and we supposed she is not in B.',
   }, async (ctx) => {
+    tints(ctx, TT.supp);
     ctx.say();
     await ctx.play(S.chain.show({ upTo: 's2' }));
     await ctx.wait(0.3);
@@ -424,6 +481,7 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.chain.contradiction('s3', CH.bad.text));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('conclude', {
@@ -432,9 +490,11 @@
     ask: 'Why does the contradiction prove she is in room B?',
     answer: 'Supposing she was not in B led to the impossible, so that supposition is false, and she is in B.',
   }, async (ctx) => {
+    tints(ctx, TT.supp, TT.concl); // the struck supposition is periwinkle, the new last box gold
     ctx.say();
     await strikeSupposition(ctx, S.chain);
     await ctx.play(S.chain.append(CH.s5));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('indirect', {
@@ -547,6 +607,7 @@
     ask: 'What does reductio ad absurdum mean?',
     answer: 'Reducing to the absurd: we supposed the opposite of what we wanted and followed it until it was impossible.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await wipe(ctx, 0.6);
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), cy = (A.y0 + A.y1) / 2;
@@ -573,19 +634,22 @@
     ask: 'What did the doors proof show, as an if-then sentence?',
     answer: 'If the king’s rule holds (one sign true, one false), then the lady is in room B.',
   }, async (ctx) => {
+    tints(ctx, TT.thm); // the if-part is teal, the then-part gold, in the sentence and in the words
     ctx.say();
     await wipe(ctx, 0.7);
     const T = thmLayout(ctx);
     S.thm = rich(ctx, THM, [T.A.cx, T.y0], { width: T.width, size: T.size });
     await ctx.play(S.thm.show());
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('letters', {
-    learn: 'Its if-part is the *hypothesis*; its then-part is the *conclusion*. We write a for the hypothesis and b for the conclusion.',
-    teach: 'a is the if-part, b the then-part.',
+    learn: 'As before, its if-part is the *hypothesis* and its then-part the *conclusion*. Now write $a$ for the one and $b$ for the other.',
+    teach: '$a$ is the if-part, $b$ the then-part.',
     ask: 'What do a and b stand for?',
     answer: 'a stands for the if-part (the hypothesis), b for the then-part (the conclusion). Here a is the king’s rule, b is “the lady is in room B”.',
   }, async (ctx) => {
+    tints(ctx, TT.thm, TT.ab);
     ctx.say();
     const T = thmLayout(ctx);
     const keys = THM_KEYS.map((k, i) => rich(ctx, k, [T.A.cx, T.yk[i]], { width: T.width, size: T.ks }));
@@ -597,20 +661,22 @@
   });
 
   beat('direct', {
-    learn: 'Last lesson’s proofs were *direct*: to prove “if a, then b”, start from a and chain straight to b, one step at a time.',
-    teach: 'A direct proof: from a straight to b.',
+    learn: 'Last lesson’s proofs were *direct*: to prove “if a, then b”, start from $a$ and chain straight to $b$, one step at a time.',
+    teach: 'A direct proof: from $a$ straight to $b$.',
     ask: 'Where does a direct proof start, and where does it end?',
     answer: 'It starts from a, the hypothesis, and ends at b, the conclusion.',
   }, async (ctx) => {
+    tints(ctx, TT.ab); // the rows show a, b and not b in their colors
     ctx.say();
     await wipe(ctx, 0.7);
     S.pat = patternRows(ctx);
     const p = S.pat[0];
     await ctx.play(AnimGroup([Write(p.title, { runTime: 0.5 }), p.row.show()]));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('pattern', {
-    learn: 'An indirect proof starts from *not b*, the opposite of the conclusion, and chains on until it clashes with something, like a.',
+    learn: 'An indirect proof starts from *not b*, which denies the conclusion, and chains on until it clashes with something, like $a$.',
     teach: 'Indirect: from not b to a contradiction.',
     ask: 'What does an indirect proof assume first?',
     answer: 'The opposite of the conclusion it wants to prove.',
@@ -624,8 +690,8 @@
 
   // the indirect row's words: 0 "not b", 1 "…", 2 "contradiction with", 3 "a", 4 "so", 5 "b"
   beat('doors-ab', {
-    learn: 'Back to the doors: not b was “she is not in room B”. It chained to a clash with a, the king’s rule. So b: she is in room B.',
-    teach: 'Doors: not b clashes with a, the rule.',
+    learn: 'Back to the doors: not b was “she is not in room B”. It led to a clash with $a$, the king’s rule. So $b$ holds: room B.',
+    teach: 'Doors: not b clashes with $a$, the rule.',
     ask: 'In the doors proof, what were a and b?',
     answer: 'a: the king’s rule (one sign true, one false). b: the lady is in room B.',
   }, async (ctx) => {
@@ -636,7 +702,7 @@
   });
 
   beat('so-b', {
-    learn: 'If a is true, “not b” can’t be, since it clashed with a. So b is true. That proves “if a, then b”, as a direct proof does.',
+    learn: 'So if $a$ is true, “not b” can’t be: they clash. Then $b$ is true. That proves “if a, then b”, just as a direct proof does.',
     teach: 'Both kinds prove “if a, then b”.',
     ask: 'Why does a contradiction with a prove b?',
     answer: 'If a is true, then not b is impossible, so b must be true.',
@@ -647,105 +713,6 @@
     await ctx.play(Indicate([d[0], d[2], w[3], w[5]], { scale: 1.3, runTime: 0.9 }));
   });
 
-  // ---------------------------------------------------------------- the bridge hand
-  const BR = { region: [-4.7, -3.4, 4.7, 4.05], cols: [-3.6, -1.2, 1.2, 3.6], slotY: [2.55, 1.65, 0.75], pivot: [0, -2.7], cardW: 1.5, cardH: 2.7, spread: 0.85 };
-  const SUITS = ['spade', 'heart', 'diamond', 'club'];
-  const BRIDGE_LINES = ['Suppose no suit has more than three cards.', '13 cards, but only 12 places (4 suits × 3).', 'So some suit has more than three cards.'];
-  const stackH = (ctx, lines, width) => lines.reduce((a, s) => a + measure(ctx, s, fs(ctx), width).h, 0) + 8 * ctx.uiScale * (lines.length - 1);
-
-  // the hand fanned under four suit columns (the guess beat adds the answer boxes and makes room for them)
-  beat('hand', {
-    learn: 'In the card game bridge, each player gets a *hand* of 13 cards. Every card is in one of four *suits*: spades, hearts, diamonds, clubs.',
-    teach: 'A bridge hand: 13 cards, four suits.',
-    ask: 'How many cards are in a hand, and how many suits are there?',
-    answer: '13 cards and 4 suits.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx, 0.7);
-    ctx.frameNow(BR.region, { insets: { top: 0 }, pad: 6 });
-    // the hand: 13 cards fanned about a point under the middle, then the four suits above four empty columns
-    const hand = Array.from({ length: PZ.BRIDGE.cards }, (_, i) => {
-      const ang = (i / (PZ.BRIDGE.cards - 1) - 0.5) * 2 * BR.spread * -1;
-      return FG.poly(FG.cardPts(BR.pivot, BR.cardW, BR.cardH, ang), { closed: true, stroke: K.text, width: 2, z: 5 + i, fill: '#000000', join: 'miter' });
-    });
-    const suits = SUITS.map((s, k) => art(FG.ART[s], { at: [BR.cols[k], 3.55], h: 0.95, w: 0.95, width: 2 }));
-    S.hand = hand; S.suits = suits;
-    await ctx.play(LaggedStart(hand.map((c) => Create(c, { runTime: 0.5 })), { lagRatio: 0.12 }));
-    await ctx.play(LaggedStart(suits.map((s) => Create(s, { runTime: 0.6 })), { lagRatio: 0.25 }));
-  });
-
-  // a pause to count before the question: nothing new is drawn, the four suits pulse
-  beat('hand-count', {
-    learn: 'Suppose each suit held at most three cards. How many cards could the four suits hold in all? Think about it.',
-    teach: 'Think: 3 cards per suit, 4 suits.',
-    ask: 'If each suit holds at most 3 cards, how many cards fit in all four suits?',
-    answer: '4 × 3 = 12 cards.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(Indicate(S.suits, { scale: 1.3, runTime: 1 }));
-  });
-
-  beat('bridge', {
-    learn: 'So must every hand have a suit with four or more cards? Tap “Yes, always.” or “Not necessarily.”, then press the arrow.',
-    teach: 'Tap Yes or Not, then the arrow.',
-    ask: 'Prove it indirectly.',
-    answer: 'Suppose no suit has more than three cards. Then the hand has at most 4 × 3 = 12 cards, contradicting the fact that it has 13. So some suit has more than three.',
-  }, async (ctx) => {
-    ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
-    const w = (S.opts = W.options(ctx.scene, [{ id: 'yes', text: 'Yes, always.' }, { id: 'maybe', text: 'Not necessarily.' }], { size: n ? 15 : 17, markWrong: true }));
-    const wide = Math.min(A.w, 700 * ui);
-    const top = Math.ceil(stackH(ctx, BRIDGE_LINES, wide) + 12 * ui);
-    const hand = S.hand, suits = S.suits;
-    await ctx.play(ctx.frame(BR.region, { insets: Object.assign({ top: 0 }, w.inset()), pad: 6, runTime: 0.7 }));
-    await ctx.play(w.show());
-    const pick = await ctx.ask(w, { default: 'yes' });
-    ctx.say(pick === 'yes' ? 'Yes. Blue marks the right answer. Suppose the opposite: at most 3 per suit is 12 cards, but the hand has 13.'
-      : 'Not quite. Suppose the opposite: at most 3 per suit holds only 12 cards. The 13th has nowhere to go, so some suit has four or more.', 'Suppose the opposite: 13 cards, 12 places.');
-    await ctx.play(w.reveal('yes'));
-    // room for the three lines of the proof, then the lines one at a time
-    await ctx.play(ctx.frame(BR.region, { insets: Object.assign({ top }, w.inset()), pad: 6, runTime: 0.8 }));
-    const yTop = A.y0 + 2;
-    const lineMobs = [];
-    let y = yTop;
-    const mkLine = (s, color) => { const h = measure(ctx, s, fs(ctx), wide).h; const m = hud(s, [A.cx, y + h / 2], { width: wide, size: fs(ctx), color }); lineMobs.push(m); y += h + 8 * ui; return m; };
-    const l1 = mkLine(BRIDGE_LINES[0], K.suppose), l2 = mkLine(BRIDGE_LINES[1], K.text), l3 = mkLine(BRIDGE_LINES[2], K.b);
-    const zy = l2.at[1], zw = 30 * ui;
-    const zg = zig(A.cx - W.measure(BRIDGE_LINES[1], { size: fs(ctx) * ui }).w / 2 - zw - 10 * ui, A.cx - W.measure(BRIDGE_LINES[1], { size: fs(ctx) * ui }).w / 2 - 10 * ui, zy, ctx);
-    await ctx.play(Write(l1, { runTime: 1.4 }));
-    // 12 places: three slots under each suit
-    const slots = [];
-    BR.cols.forEach((x, c) => BR.slotY.forEach((yy) => slots.push(FG.poly(FG.rectPts(x - 0.6, yy - 0.37, x + 0.6, yy + 0.37), { closed: true, stroke: K.muted, width: 1.5, dash: '4 4', z: 2 }))));
-    await ctx.play(LaggedStart(slots.map((s) => Create(s, { runTime: 0.35 })), { lagRatio: 0.06 }));
-    // deal 12 cards in; the 13th has nowhere to go
-    const moves = [];
-    for (let i = 0; i < 12; i++) {
-      const c = Math.floor(i / 3), r = i % 3;
-      moves.push(Transform(hand[i], { pts: FG.cardPts([BR.cols[c], BR.slotY[r] - 0.35], 1.0, 0.7, 0) }, { runTime: 0.55 }));
-    }
-    await ctx.play(LaggedStart(moves, { lagRatio: 0.22 }));
-    const left = hand[12];
-    await ctx.play(Transform(left, { pts: FG.cardPts([0, -2.45], 1.1, 1.6, 0) }, { runTime: 0.7 }));
-    await ctx.play(shake(left, 8, 0.8));
-    await ctx.play(AnimGroup([Write(l2, { runTime: 1 }), Create(zg, { runTime: 0.8 })]));
-    await ctx.play(Write(l3, { runTime: 1.2 }));
-    S.bridgeMobs = live([hand, slots, suits, lineMobs, zg]);
-    S.bridgeLines = { l1, l2, l3, zg };
-  });
-
-  beat('bridge-why', {
-    learn: 'The same three steps as the doors: suppose the opposite, reach a contradiction (13 cards, only 12 places), then conclude.',
-    teach: 'Suppose, contradict, conclude.',
-    ask: 'Which line is the supposition, and which the contradiction?',
-    answer: 'The supposition: no suit has more than three cards. The contradiction: 13 cards, but only 12 places.',
-  }, async (ctx) => {
-    ctx.say();
-    const b = S.bridgeLines;
-    await ctx.play(Indicate(b.l1, { scale: 1.1, runTime: 0.9 }));
-    await ctx.play(AnimGroup([Indicate(b.l2, { scale: 1.1, runTime: 0.9 }), Indicate(b.zg, { scale: 1.3, runTime: 0.9 })]));
-    await ctx.play(Indicate(b.l3, { scale: 1.1, runTime: 0.9 }));
-  });
-
   // 9 ------------------------------------------------------------------
   beat('confess', {
     learn: 'Is it fair to suppose something that might be false? Yes: if it leads to the impossible, that proves it false.',
@@ -753,6 +720,7 @@
     ask: 'Why is it fair to assume something we believe is false?',
     answer: 'We only assume it to show it leads to a contradiction; that proves it false, which proves the conclusion.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await wipe(ctx, 0.7);
     const ch = (S.chain = LG.chain(ctx.scene, [CH.s1, CH.s2, CH.s3, CH.bad, CH.s5], { layout: 'column', place: 'center', size: chainSize(ctx) }));
@@ -787,6 +755,7 @@
     ask: 'What does the theorem say?',
     answer: 'If a tailor wants to make the coat last, he sews the pants first.',
   }, async (ctx) => {
+    tints(ctx, TT.tailor); // the theorem's if-part is teal and its then-part gold, on screen and in the words
     ctx.say();
     await wipe(ctx, 0.7);
     const n = ctx.narrow, T = tailorLayout(ctx);
@@ -811,8 +780,8 @@
   });
 
   beat('parts', {
-    learn: 'Like the doors theorem, it has a hypothesis, the if-part (teal, a blue-green), and a conclusion, the then-part (amber).',
-    teach: 'Hypothesis: teal. Conclusion: amber.',
+    learn: 'Like the doors theorem, it has a hypothesis, “make the coat last” (the if-part), and a conclusion, “sews the pants first”.',
+    teach: 'The hypothesis and the conclusion.',
     ask: 'What is the hypothesis, and what is the conclusion?',
     answer: 'Hypothesis: a tailor wants to make the coat last. Conclusion: he sews the pants first.',
   }, async (ctx) => {
@@ -843,19 +812,22 @@
     const sup = rich(ctx, SUP, [A.cx, A.y0 + 2 + T.thH + T.gap + 4 * ui], { width: T.width, size: T.size });
     const keep = rich(ctx, KEEP, [A.cx, A.y0 + 2 + T.thH + T.gap + 4 * ui + T.h2 + T.gap], { width: T.width, size: T.size });
     await ctx.play(ctx.frame(T.region, { insets: Object.assign({ top: T.top2 }, w.inset()), pad: 8, runTime: 0.8 }));
+    S.tl.sup = sup;
     await ctx.play(sup.show());
     await ctx.play(AnimGroup([Indicate(th.tokens.filter((t) => t.color === K.b).map((t) => t.mob), { scale: 1.25, runTime: 1 })]));
     await ctx.play(keep.show());
   });
 
   beat('tailor-stop', {
-    learn: 'That is only step 1 of an indirect proof. Here we stop: this drill is about what to suppose, not about finishing the proof.',
-    teach: 'The tailor drill is step 1 only.',
-    ask: 'What did the tailor drill practice?',
+    learn: 'That is only step 1 of an indirect proof. Here we stop: this example is about what to suppose, not about finishing the proof.',
+    teach: 'The tailor example is step 1 only.',
+    ask: 'What did the tailor example show?',
     answer: 'Choosing the first line of an indirect proof: suppose the opposite of the conclusion and keep the hypothesis.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.wait(0.2);
+    // the supposition, step 1, pulses once (a beat that ended at once would end inside the next tap's double-tap guard)
+    await ctx.play(Indicate(S.tl.sup.mobs, { scale: 1.08, runTime: 0.9 }));
+    await ctx.wait(1.2);
   });
 
   // ---------------------------------------------------------------- the football game
@@ -886,7 +858,12 @@
     return L;
   }
   const NOTE = 'In this game, second-half points come only 6 or 7 at a time.';
-  const FOOT = ['Suppose the Bears scored 18.', '7 + 11 = 18, but 11 can’t be made.', 'So the Packers scored 18.'];
+  const FOOT = ['Suppose the Bears scored 18.', 'But 6s and 7s can’t make 11.', 'So the Packers scored 18.'];
+  // the Bears' 18 as an equation, then the 7 taken across: ? is their second-half points (periwinkle, like the ring at 11)
+  const QM = `{\\textcolor{${K.suppose}}{?}}`; // braced: a bare ? is a closing symbol in TeX, which would squeeze the + before it
+  const EQ_A = `7 + ${QM} = 18`, EQ_B = `${QM} = 18 - 7 = \\textcolor{${K.suppose}}{11}`;
+  // the hops of the strip: one score from 0, then a second score from 6 or 7 (7 + 6 is the same total as 6 + 7)
+  const HOPS = [[0, 6, '6'], [0, 7, '7'], [6, 12, '6 + 6 = 12'], [6, 13, '6 + 7 = 13'], [7, 14, '7 + 7 = 14']];
 
   // the scoreboard: a frame, the team names, the half-time row and the final row (still one cell), and the note under it
   function buildBoard(ctx) {
@@ -898,9 +875,46 @@
     const head = [T('Bears', [L.colX[1], L.rows.head]), T('Packers', [L.colX[2], L.rows.head])];
     const half = [T('Half-time', [L.x0 + L.cw[0] / 2, L.rows.half], { color: K.muted }), T(String(G.half.bears), [L.colX[1], L.rows.half]), T(String(G.half.packers), [L.colX[2], L.rows.half])];
     const finLab = T('Final', [L.x0 + L.cw[0] / 2, L.rows.fin], { color: K.muted });
-    const finBoth = T(`${G.final[0]} to ${G.final[1]}`, [(L.colX[1] + L.colX[2]) / 2, L.rows.fin]);
+    // KaTeX, so the 18 can later fly from here into the equation glyph by glyph
+    const finBoth = new Label(`${G.final[0]}\\text{ to }${G.final[1]}`, { space: 'hud', at: [(L.colX[1] + L.colX[2]) / 2, L.rows.fin], size: L.fsz, color: K.text, z: 30 });
     const note = hud(NOTE, [L.noteX, L.noteTop + L.noteH / 2], { width: L.noteW, size: L.fsz - 1, color: K.muted });
     return { L, T, frame, hl, head, half, finLab, finBoth, note };
+  }
+
+  // where the working goes (right of the board on wide stages, under it on phones): the supposition, the equation,
+  // the strip of second-half totals with room for the hops above it, then the contradiction and the conclusion
+  function footWork(ctx, L) {
+    const ui = ctx.uiScale, rw = L.rw, cx = L.rcx, W_ = {};
+    let y = L.rtop;
+    const h1 = measure(ctx, FOOT[0], L.fsz, rw).h;
+    W_.l1Y = y + h1 / 2; y += h1 + 8 * ui;
+    W_.eqSize = L.fsz + 2;
+    const eqH = W.measure(EQ_B, { tex: true, size: W_.eqSize * ui }).h;
+    W_.eqX = cx - W.measure(EQ_B, { tex: true, size: W_.eqSize * ui }).w / 2; // both rows share this left edge, so nothing re-centers
+    W_.eqY = y + eqH / 2; y += eqH + 10 * ui;
+    W_.labText = 'second-half points 6s and 7s can make';
+    const labH = measure(ctx, W_.labText, L.fsz - 2, rw).h;
+    W_.labY = y + labH / 2; y += labH + 4 * ui;
+    W_.step = Math.min(30 * ui, rw / (STRIP_TO + 1)); W_.sx0 = cx - W_.step * STRIP_TO / 2;
+    W_.dotR = Math.min(5 * ui, W_.step * 0.28); W_.numSize = Math.max(9, Math.min(14, 0.7 * W_.step / ui));
+    W_.arcH = 22 * ui;
+    W_.sy = y + W_.arcH + 6 * ui + W_.dotR;
+    y = W_.sy + W_.dotR + 12 * ui + W_.numSize * ui * 0.7 + 12 * ui;
+    W_.h2 = measure(ctx, FOOT[1], L.fsz, rw - 44 * ui).h;
+    W_.l2Y = y + W_.h2 / 2; y += W_.h2 + 10 * ui;
+    const h3 = measure(ctx, FOOT[2], L.fsz, rw).h;
+    W_.l3Y = y + h3 / 2;
+    W_.x = (v) => W_.sx0 + v * W_.step;
+    return W_;
+  }
+  // a hop along the strip from total a to total b: an arc above the dots with an arrowhead at its end
+  function hop(ctx, F, a, b) {
+    const ui = ctx.uiScale, xa = F.x(a), xb = F.x(b), base = F.sy - F.dotR - 3 * ui, H = F.arcH * (a ? 1 : 0.7);
+    const pts = [];
+    for (let k = 0; k <= 24; k++) { const t = k / 24; pts.push([xa + (xb - xa) * t, base - H * 4 * t * (1 - t)]); }
+    const e = pts[24], p = pts[22], ang = Math.atan2(e[1] - p[1], e[0] - p[0]), hh = 6 * ui;
+    pts.push([e[0] - hh * Math.cos(ang - 0.5), e[1] - hh * Math.sin(ang - 0.5)], e, [e[0] - hh * Math.cos(ang + 0.5), e[1] - hh * Math.sin(ang + 0.5)]);
+    return new PathMob(pts, { space: 'hud', stroke: K.text, width: 1.6, z: 31 });
   }
 
   beat('game', {
@@ -909,6 +923,7 @@
     ask: 'Who is ahead at half-time?',
     answer: 'The Bears, 7 to 6.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await wipe(ctx, 0.7);
     const B = (S.board = buildBoard(ctx));
@@ -924,6 +939,7 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(Write(S.board.note, { runTime: 1.1 }));
+    await ctx.wait(0.8); // a moment to read before the next tap
   });
 
   beat('your-turn', {
@@ -933,74 +949,113 @@
     answer: 'The Packers. Suppose the Bears scored 18; then they scored 11 in the second half, which no combination of 6s and 7s gives. So the Bears scored 13 (7 + 6) and the Packers 18 (6 + 6 + 6).',
   }, async (ctx) => {
     ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale;
+    const n = ctx.narrow;
     const w = (S.opts = W.options(ctx.scene, [{ id: 'bears', text: 'The Bears.' }, { id: 'packers', text: 'The Packers.' }], { size: n ? 15 : 17, markWrong: true }));
-    const { L, T, frame, hl, head, half, finLab, finBoth, note } = S.board;
+    const { L, frame, hl, head, half, finLab, finBoth, note } = S.board;
     await ctx.play(AnimGroup([Write(finLab, { runTime: 0.5 }), Write(finBoth, { runTime: 0.9 })]));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'packers' });
-    ctx.say(pick === 'packers' ? 'Right. Suppose the Bears had 18: after their 7 they’d need 11 more, and 6s and 7s can’t make 11. So the Packers won.'
-      : 'Not quite. The half-time lead tempts you. But Bears 18 needs 11 more after their 7, and 6s and 7s can’t make 11. The Packers won.', 'Bears 18 is impossible.');
+    ctx.say(pick === 'packers' ? 'Right. Now prove it: an indirect proof shows the Bears can’t have scored 18.'
+      : 'Not quite. The half-time lead tempts you. But Bears 18 needs 11 more after their 7, and 6s and 7s can’t make 11.', 'The Packers. Now prove it.');
     await ctx.play(w.reveal('packers'));
-    // the scoreboard slides left, then: the supposition, the strip of what 6s and 7s can make, the contradiction, the conclusion
+    // a real tail after the reveal: on wide stages the board slides left to make room for the proof; the final row pulses
     if (L.dx) await ctx.play(Shift(live([frame, hl, head, half, finLab, finBoth, note]), [L.dx, 0], { runTime: 0.9 }));
-    const rw = L.rw;
-    let y = L.rtop;
-    const cx = L.rcx;
-    const h1 = measure(ctx, FOOT[0], L.fsz, rw).h;
-    const l1 = hud(FOOT[0], [cx, y + h1 / 2], { width: rw, size: L.fsz, color: K.suppose });
-    y += h1 + 10 * ui;
-    // the strip: dots at 0 .. 14, filled when 6s and 7s can make that many points
-    const step = Math.min(30 * ui, rw / (STRIP_TO + 1)), sx0 = cx - step * STRIP_TO / 2;
-    const dotR = Math.min(5 * ui, step * 0.28), numSize = Math.max(9, Math.min(14, 0.7 * step / ui));
-    const lab = hud('points you can score in the second half', [cx, y + 8 * ui], { size: L.fsz - 2, color: K.muted, width: rw });
-    const labH = measure(ctx, 'points you can score in the second half', L.fsz - 2, rw).h;
-    y += labH + 6 * ui;
-    const sy = y + dotR + 2 * ui;
-    const base = hline([sx0 - step * 0.4, sy], [sx0 + step * (STRIP_TO + 0.4), sy], { stroke: K.faint, width: 1.5 });
-    const dots = [], nums = [];
-    for (let v = 0; v <= STRIP_TO; v++) {
-      const ok = PZ.makeable(v), need = v === 11;
-      const x = sx0 + v * step;
-      dots.push(new E.Dot([x, sy], { space: 'hud', r: need ? dotR * 1.25 : dotR, style: ok ? { fill: K.text, stroke: 'none', width: 0 } : { fill: 'none', stroke: need ? K.suppose : K.muted, width: need ? 2.2 : 1.5, dash: need ? '3 3' : null }, z: 31 }));
-      nums.push(Text(String(v), { space: 'hud', at: [x, sy + dotR + 12 * ui], size: numSize, color: ok ? K.text : (need ? K.suppose : K.muted), z: 31 }));
-    }
-    y = sy + dotR + 12 * ui + numSize * ui * 0.7 + 12 * ui;
-    const h2 = measure(ctx, FOOT[1], L.fsz, rw - 44 * ui).h;
-    const tw = W.measure(FOOT[1], { size: L.fsz * ui }).w;
-    const l2 = hud(FOOT[1], [cx + 20 * ui, y + h2 / 2], { width: rw - 44 * ui, size: L.fsz });
-    const lw = Math.min(tw, rw - 44 * ui);
-    const zg = zig(cx + 20 * ui - lw / 2 - 40 * ui, cx + 20 * ui - lw / 2 - 8 * ui, y + h2 / 2, ctx, { teeth: 3 });
-    y += h2 + 10 * ui;
-    const h3 = measure(ctx, FOOT[2], L.fsz, rw).h;
-    const l3 = hud(FOOT[2], [cx, y + h3 / 2], { width: rw, size: L.fsz, color: K.b });
-    await ctx.play(Write(l1, { runTime: 1.2 }));
-    await ctx.play(AnimGroup([Create(base, { runTime: 0.5 }), Write(lab, { runTime: 0.8 })]));
-    await ctx.play(LaggedStart([...dots.map((d) => FadeIn(d, { runTime: 0.3 })), ...nums.map((t) => FadeIn(t, { runTime: 0.3 }))], { lagRatio: 0.04 }));
-    await ctx.play(AnimGroup([Indicate(nums[11], { scale: 1.5, runTime: 0.9 }), Write(l2, { runTime: 1.2 }), Create(zg, { runTime: 0.8 })]));
-    await ctx.play(Write(l3, { runTime: 1 }));
-    // the scoreboard fills in: Bears 13, Packers 18, in the truth color
-    const f1 = T(String(G.final[1]), [L.colX[1] + L.dx, L.rows.fin], { color: K.truth }), f2 = T(String(G.final[0]), [L.colX[2] + L.dx, L.rows.fin], { color: K.truth });
-    // the final row's cell splits only now that the two scores are apart
-    const xs = L.x0 + L.dx + L.cw[0] + L.cw[1];
-    const finDiv = hline([xs, L.y0 + L.rh * 2], [xs, L.y0 + L.rh * 3]);
-    await ctx.play(FadeOut(finBoth, { runTime: 0.4 }));
-    await ctx.play(AnimGroup([Create(finDiv, { runTime: 0.4 }), LaggedStart([Write(f1, { runTime: 0.5 }), Write(f2, { runTime: 0.5 })], { lagRatio: 0.4 })]));
-    S.foot = { dots, nums, l2, zg, f1, f2 };
+    await ctx.play(Indicate(finBoth, { scale: 1.15, runTime: 0.9 }));
   });
 
-  // why 11 is out: the filled dots are the totals 6s and 7s can make; the gap at 11 pulses
-  beat('eleven', {
-    learn: 'Filled dots are totals 6s and 7s can make (0 is no points). The dashed ring is 11, the total the Bears would need: not filled.',
-    teach: '6s and 7s make 6, 7, 12, 13, 14, but not 11.',
-    ask: 'Why can’t the Bears have scored 18?',
-    answer: 'They would need exactly 11 points in the second half, and no mix of 6s and 7s makes 11.',
+  // the supposition, then the Bears' 18 as an equation: the 7 flies in from the half-time row, the 18 from the final row
+  beat('suppose-18', {
+    learn: 'Now the proof. Suppose the Bears scored 18. Their 7 at half-time plus their second-half points, $?$, would make 18.',
+    teach: 'Suppose Bears 18: $7 + {?} = 18$.',
+    ask: 'What does the proof suppose, and why that?',
+    answer: 'That the Bears scored 18: the opposite of what we want to prove. Then 7 + ? = 18, where ? is their second-half points.',
+  }, async (ctx) => {
+    tints(ctx, TT.bears);
+    ctx.say();
+    const B = S.board, L = B.L, F = (S.fw = footWork(ctx, L));
+    await ctx.play(S.opts.hide()); // the two answers have done their job
+    const l1 = hud(FOOT[0], [L.rcx, F.l1Y], { width: L.rw, size: L.fsz, color: K.suppose });
+    const eqA = new Label(EQ_A, { space: 'hud', at: [F.eqX, F.eqY], align: 'left', size: F.eqSize, color: K.text, z: 30 });
+    const blank = new Label('', { space: 'hud', at: [F.eqX, F.eqY], align: 'left', size: F.eqSize, color: K.text, z: 30 });
+    S.foot = { l1, eqA };
+    await ctx.play(Write(l1, { runTime: 1.1 }));
+    await ctx.play(TransformMatchingTex(blank, eqA, { extra: [B.half[1], B.finBoth], runTime: 1.4 }));
+  });
+
+  // the 7 crosses to the other side: ? = 18 - 7 = 11
+  beat('need-11', {
+    learn: 'Take the 7 away from the 18: $? = 18 - 7 = 11$. The Bears would need exactly 11 points in the second half.',
+    teach: 'So $? = 18 - 7 = 11$.',
+    ask: 'How many second-half points would the Bears need for 18?',
+    answer: '18 − 7 = 11.',
   }, async (ctx) => {
     ctx.say();
-    const F = S.foot;
-    const made = PZ.makeableUpTo(STRIP_TO);
-    await ctx.play(LaggedStart(made.map((v) => Indicate([F.dots[v], F.nums[v]], { scale: 1.5, runTime: 0.6 })), { lagRatio: 0.3 }));
-    await ctx.play(Indicate([F.dots[11], F.nums[11]], { scale: 1.8, runTime: 1 }));
+    const F = S.fw, f = S.foot;
+    const eqB = new Label(EQ_B, { space: 'hud', at: [F.eqX, F.eqY], align: 'left', size: F.eqSize, color: K.text, z: 30 });
+    f.eqB = eqB;
+    await ctx.play(TransformMatchingTex(f.eqA, eqB, { runTime: 1.3 }));
+    await ctx.play(Indicate(eqB, { scale: 1.12, runTime: 0.9 }));
+  });
+
+  // every mix of 6s and 7s, as hops along a strip of totals: one score lands on 6 or 7, two on 12 to 14; 11 is jumped over
+  beat('eleven', {
+    learn: 'Can 6s and 7s make 11? Watch: one score gives 6 or 7, too few. Two give 12, 13 or 14, too many. More scores only add more.',
+    teach: 'Watch the hops: 6s and 7s skip 11.',
+    ask: 'Why can’t the Bears have scored 18?',
+    answer: 'They would need exactly 11 points in the second half, and no mix of 6s and 7s makes 11: one score is at most 7, two are at least 12.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.board.L, F = S.fw, ui = ctx.uiScale, cx = L.rcx;
+    const lab = hud(F.labText, [cx, F.labY], { size: L.fsz - 2, color: K.muted, width: L.rw });
+    const base = hline([F.x(0) - F.step * 0.4, F.sy], [F.x(STRIP_TO) + F.step * 0.4, F.sy], { stroke: K.faint, width: 1.5 });
+    // hollow rings for every total; the ring at 11, the total the Bears would need, is dashed periwinkle
+    const rings = [], fills = [], nums = [];
+    for (let v = 0; v <= STRIP_TO; v++) {
+      const need = v === 11, x = F.x(v);
+      rings.push(new E.Dot([x, F.sy], { space: 'hud', r: need ? F.dotR * 1.25 : F.dotR, style: { fill: '#000000', stroke: need ? K.suppose : K.muted, width: need ? 2.2 : 1.5, dash: need ? '3 3' : null }, z: 31 }));
+      fills.push(new E.Dot([x, F.sy], { space: 'hud', r: F.dotR, style: { fill: K.text, stroke: 'none', width: 0 }, z: 32 }));
+      nums.push(Text(String(v), { space: 'hud', at: [x, F.sy + F.dotR + 12 * ui], size: F.numSize, color: need ? K.suppose : K.muted, z: 31 }));
+    }
+    const sum = hud(HOPS[0][2], [cx, F.l2Y], { size: L.fsz, color: K.text });
+    Object.assign(S.foot, { rings, fills, nums, lab, base, sum });
+    await ctx.play(AnimGroup([Create(base, { runTime: 0.5 }), Write(lab, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart([...rings.map((d) => FadeIn(d, { runTime: 0.3 })), ...nums.map((t) => FadeIn(t, { runTime: 0.3 }))], { lagRatio: 0.04 }));
+    await ctx.play(FadeIn(fills[0], { runTime: 0.4 })); // 0: no points yet
+    const made = new Set([0]);
+    for (const [a, b, s] of HOPS) {
+      sum.setContent(s);
+      const anims = [Create(hop(ctx, F, a, b), { runTime: 0.55 })];
+      if (!made.has(b)) { made.add(b); anims.push(Succession([E.Wait(0.4), FadeIn(fills[b], { runTime: 0.3 })])); } // the dot fills as the hop lands
+      if (a === 0 && b === 6) anims.push(FadeIn(sum, { runTime: 0.3 }));
+      else anims.push(Indicate(sum, { scale: 1.08, runTime: 0.5 }));
+      await ctx.play(AnimGroup(anims));
+    }
+    await ctx.play(Indicate([rings[11], nums[11]], { scale: 1.8, runTime: 1 }));
+  });
+
+  // the contradiction and the conclusion; the scoreboard fills in
+  beat('packers', {
+    learn: 'So Bears 18 would need 11, which 6s and 7s can’t make: a contradiction. The supposition is false. The Packers scored 18.',
+    teach: 'A contradiction: the Packers scored 18.',
+    ask: 'What does the contradiction prove?',
+    answer: 'That the supposition (the Bears scored 18) is false. So the Packers scored 18 and won, 18 to 13.',
+  }, async (ctx) => {
+    ctx.say();
+    const B = S.board, L = B.L, F = S.fw, f = S.foot, ui = ctx.uiScale, cx = L.rcx, rw = L.rw;
+    const tw = W.measure(FOOT[1], { size: L.fsz * ui }).w, lw = Math.min(tw, rw - 44 * ui);
+    const l2 = hud(FOOT[1], [cx + 20 * ui, F.l2Y], { width: rw - 44 * ui, size: L.fsz });
+    const zg = zig(cx + 20 * ui - lw / 2 - 40 * ui, cx + 20 * ui - lw / 2 - 8 * ui, F.l2Y, ctx, { teeth: 3 });
+    const l3 = hud(FOOT[2], [cx, F.l3Y], { width: rw, size: L.fsz, color: K.b });
+    await ctx.play(FadeOut(f.sum, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([Write(l2, { runTime: 1.1 }), Create(zg, { runTime: 0.8 })]));
+    await ctx.play(Write(l3, { runTime: 1 }));
+    // the scoreboard fills in: Bears 13, Packers 18, in the truth color; the final row's cell splits only now
+    const f1 = B.T(String(G.final[1]), [L.colX[1] + L.dx, L.rows.fin], { color: K.truth }), f2 = B.T(String(G.final[0]), [L.colX[2] + L.dx, L.rows.fin], { color: K.truth });
+    const xs = L.x0 + L.dx + L.cw[0] + L.cw[1];
+    const finDiv = hline([xs, L.y0 + L.rh * 2], [xs, L.y0 + L.rh * 3]);
+    await ctx.play(FadeOut(B.finBoth, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([Create(finDiv, { runTime: 0.4 }), LaggedStart([Write(f1, { runTime: 0.5 }), Write(f2, { runTime: 0.5 })], { lagRatio: 0.4 })]));
+    Object.assign(f, { l2, zg, l3, f1, f2 });
   });
 
   beat('check-scores', {
@@ -1009,17 +1064,20 @@
     ask: 'Can the real scores be made from 6s and 7s?',
     answer: 'Yes. Bears 7 + 6 = 13. Packers 6 + 6 + 6 = 18.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await ctx.play(Indicate([S.foot.f1, S.foot.f2], { scale: 1.3, runTime: 0.9 }));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
   });
 
   // 12 -----------------------------------------------------------------
   beat('resolve', {
-    learn: 'Back to the doors. He opens B, and there is the lady. Sign A lied and sign B told the truth, just as the proof said.',
-    teach: 'Door B: the lady.',
-    ask: 'Which sign lied?',
-    answer: 'Sign A: it said the lady was in room A.',
+    learn: 'Back to the doors. The old tale behind this puzzle never says which door he opened. The proof answers it: the lady is in room B.',
+    teach: 'Back to the doors: the lady is in room B.',
+    ask: 'Which sign is false?',
+    answer: 'Sign A: it says the lady is in room A. Sign B is true.',
   }, async (ctx) => {
+    tints(ctx, TT.room); // the proof's conclusion is gold on screen and in the words
     ctx.say();
     await wipe(ctx, 0.7);
     S.geo = geoFor(ctx);
@@ -1035,39 +1093,40 @@
     const blue = FG.poly(FG.archPts(bl.cx, bl.w + 0.36, bl.h + 0.18), { stroke: K.truth, width: 2.6, z: 5 });
     const check = pick === 'B' ? W.mark([bl.cx + bl.w / 2 + 0.35, bl.h + 0.15], true, { dx: 6, dy: -6, mobOpts: { z: 53 } }) : null;
     S.verdictMarks = { blue, check };
-    const lh = bl.h * 0.78;
-    const lady = art(FG.ART.lady, { at: [bl.cx, lh / 2 + 0.05], h: lh, w: lh * 0.66, z: 6 });
+    // the proof's own last line, in the conclusion's gold, where the verdict row was; no door is opened
+    const concl = hud('So the lady is in room B.', [L.cx, L.verdictY], { size: L.ruleSize, color: K.b });
     await ctx.play(LaggedStart([Create(d.ground, { runTime: 0.4 }), Create(d.wall, { runTime: 0.7 }), Create(ROOMS.map((X) => d.frames[X]), { runTime: 0.5 }),
       Create(ROOMS.map((X) => d.leaves[X]), { runTime: 0.5 }), Write(ROOMS.map((X) => d.letters[X]), { runTime: 0.4 }), Create(d.man, { runTime: 0.6 })], { lagRatio: 0.2 }));
     await ctx.play(LaggedStart([Write(g.rule, { runTime: 0.6 }), Create([g.frames.A, g.frames.B], { runTime: 0.5 }), Write([g.texts.A, g.texts.B], { runTime: 0.9 }), FadeIn(ROOMS.map((X) => g.lamps[X]), { runTime: 0.4 })], { lagRatio: 0.2 }));
     await ctx.wait(0.2);
-    await ctx.play(swing('B', 1, 0.9));
-    await ctx.play(Create(lady, { runTime: 0.7 }));
-    await ctx.play(Shift(lady, [ctx.narrow ? 0 : bl.w * 0.75, 0], { runTime: 1.2 }));
-    await ctx.play(AnimGroup([g.lamps.A.set(truth.A), g.lamps.B.set(truth.B), Transform(g.verdict.one, { opacity: 1 }, { runTime: 0.6 })]));
+    await ctx.play(Write(concl, { runTime: 1 }));
+    await ctx.play(AnimGroup([g.lamps.A.set(truth.A), g.lamps.B.set(truth.B)]));
+    await ctx.play(Indicate(concl, { scale: 1.1, runTime: 0.9 }));
   });
 
   // the frames come in their own step: blue is the true door, yellow the learner's guess
   beat('resolve-guess', {
-    learn: 'The blue frame marks the true door, B. Yellow was your guess. The proof settled it before any door opened.',
+    learn: 'The blue frame marks the right door, B. Yellow was your guess. The proof settled it without opening a door.',
     teach: 'Blue: the true door. Yellow: your guess.',
     ask: 'Did he need to see behind the doors to know?',
-    answer: 'No. The proof settled it before any door opened.',
+    answer: 'No. The proof settled it without opening a door.',
   }, async (ctx) => {
     const pick = S.pick || 'B';
     ctx.say(pick === 'B' ? 'You guessed B, and the proof agrees. The blue frame marks the true door; yellow was your guess.'
       : 'You guessed A, but the proof shows B. The blue frame marks the true door; yellow was your guess.', 'Blue: the true door. Yellow: your guess.');
     const { blue, check } = S.verdictMarks;
     await ctx.play(AnimGroup([Create(blue, { runTime: 0.8 }), ...(check ? [FadeIn(check, { runTime: 0.5 })] : [])]));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
   });
 
   // what to keep: the three steps of every indirect proof in the lesson
   beat('takeaway', {
-    learn: 'Three steps to keep. The doors, the cards and the football score all followed them.',
+    learn: 'Three steps to keep. The doors proof and the football proof both followed them.',
     teach: 'The three steps of an indirect proof.',
     ask: 'What are the three steps of an indirect proof?',
     answer: 'Suppose the opposite of what you want to prove. Reason until you reach a contradiction. Conclude that the supposition is false, so what you wanted is true.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await wipe(ctx, 0.7);
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
@@ -1157,7 +1216,7 @@
     answer: 'Not without going in circles; the next lesson shows how geometry avoids it.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.wait(0.2);
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
   });
 
   root.LESSON = { title: 'Indirect Proof', beats };

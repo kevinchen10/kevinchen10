@@ -1,6 +1,5 @@
-// The maths behind the lesson's four puzzles, kept apart from the drawing so tests can pin the numbers.
+// The math behind the lesson's two puzzles, kept apart from the drawing so tests can pin the numbers.
 //   doors:    the lady-or-tiger signs and the king's rule (exactly one sign is true)
-//   bridge:   13 cards, four suits, at most three of each suit
 //   football: half-time 7 to 6 (Bears ahead), then points come 6 or 7 at a time, final 18 to 13
 (function (root) {
   // ---------------------------------------------------------------- the two doors
@@ -11,12 +10,6 @@
   const fitsRule = (lady) => trueCount(lady) === 1; // the king: one sign is true and one is false
   const DOORS = ['A', 'B'];
   const ladyRooms = () => DOORS.filter(fitsRule);
-
-  // ---------------------------------------------------------------- the bridge hand
-  const BRIDGE = { cards: 13, suits: 4, perSuitCap: 3 };
-  const bridgePlaces = () => BRIDGE.suits * BRIDGE.perSuitCap; // 12
-  // deal the hand one card at a time into the first suit with room; returns the card number that has nowhere to go (or 0)
-  const bridgeStuck = () => (BRIDGE.cards > bridgePlaces() ? bridgePlaces() + 1 : 0);
 
   // ---------------------------------------------------------------- the football game
   const GAME = { half: { bears: 7, packers: 6 }, final: [18, 13], steps: [6, 7] };
@@ -38,7 +31,7 @@
     return teams.filter((t) => canScore(t, big) && teams.filter((u) => u !== t).every((u) => canScore(u, small)));
   }
 
-  const PUZ = { signs, trueCount, fitsRule, ladyRooms, BRIDGE, bridgePlaces, bridgeStuck, GAME, makeable, makeableUpTo, secondHalfNeeded, canScore, winner };
+  const PUZ = { signs, trueCount, fitsRule, ladyRooms, GAME, makeable, makeableUpTo, secondHalfNeeded, canScore, winner };
   if (typeof module !== 'undefined' && module.exports) module.exports = PUZ;
   else root.PUZ = PUZ;
 })(typeof window !== 'undefined' ? window : globalThis);
