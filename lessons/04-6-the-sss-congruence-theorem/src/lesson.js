@@ -1,20 +1,26 @@
-// "The S.S.S. Congruence Theorem": the opening quote, then 39 beats, written for someone meeting the topic for the first
+// "The S.S.S. Congruence Theorem": the opening quote, then 42 beats, written for someone meeting the topic for the first
 // time: every object is shown before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (kite) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors (one per quantity): AB = DE (and AP) gold, 1 tick; BC = EF (and PC) pink, 2 ticks; AC = DF violet, 3 ticks;
 // ∡CAP = ∡D teal, 1 arc; ∡1 = ∡2 lavender, 2 arcs; ∡3 = ∡4 white, 3 arcs; the whole angles ∠ABC and ∠APC a wide white arc.
 // Straws, kite and figures white line art; pins and the kite's braces gray. △LEG and △ION: the three angle pairs teal,
-// lavender, white. Your turn: HO = HD gold, OR = DR pink, HR violet, the two halves of the angle at H teal.
+// lavender, white. Your turn: HO = HD gold, OR = DR pink, HR violet, the two halves of the angle at H teal, OE = DE blue.
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+// A caption names a part in its on-screen color from the beat where the figure first draws it in that color (ctx.tint),
+// at most three tinted symbols in a caption; white points, sides, angles and labels stay white in the words.
 (function (root) {
-  const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, TransformMatchingTex } = E;
   const FIG = root.FIG;
   const K = {
     text: '#ffffff', muted: '#888888', teal: '#5cd0b3', pink: '#ee8fc6', gold: '#f0ac5f', lav: '#c08ce8', violet: '#8c93f5',
     guess: '#ffff00', truth: '#58c4dd',
   };
   const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  // caption colors (ctx.tint): a side's name in words and in TeX alike (either order of its letters); an angle as ∠X / ∡X in
+  // words and \angle X / \measuredangle X in TeX
+  const angT = (v, c) => [[`∠${v}`, c, 'text'], [`∡${v}`, c, 'text'], [`\\angle ${v}`, c, 'tex'], [`\\measuredangle ${v}`, c, 'tex']];
+  const sidesT = (ks, c) => ks.flatMap((k) => [[k, c], [k[1] + k[0], c]]);
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -223,6 +229,7 @@
     const g = await ctx.ask(w, { default: 'tri' });
     ctx.say(SAY_HOLD[g], 'The triangle keeps its shape');
     await ctx.play(w.reveal('tri'));
+    await ctx.play(Indicate(live(S.fr.tri.mobs), { scale: 1.05, runTime: 1.5 })); // point back at the frame that holds
   });
 
   const PUSHED = 'The square leans over into a new shape. The triangle won\'t budge: its white dot springs back.';
@@ -411,13 +418,14 @@
   const PROVE = `${tc(K.muted, '\\text{Prove: }')}\\triangle ABC \\cong \\triangle DEF`;
   const givenBlock = (ctx) => topBlock(ctx, [{ tex: GIVEN, size: ctx.narrow ? 15 : 18 }, { tex: PROVE, size: ctx.narrow ? 15 : 18 }]);
   beat('setup', {
-    learn: 'Given: AB = DE, BC = EF and AC = DF (matching ticks). Prove △ABC ≅ △DEF. Nothing is known about the angles.',
+    learn: 'Given: three pairs of equal sides, shown by matching ticks and colors. Prove △ABC ≅ △DEF. Nothing is known about the angles.',
     teach: 'Read the given and the prove',
     ask: 'What are we given, and what must we prove?',
     answer: 'Given: AB = DE, BC = EF and AC = DF. Prove: △ABC ≅ △DEF. Nothing is given about the angles.',
   }, async (ctx) => {
     await wipe(ctx);
     S.post = null;
+    ctx.tint([...sidesT(['AB', 'DE'], K.gold), ...sidesT(['BC', 'EF'], K.pink), ...sidesT(['AC', 'DF'], K.violet)]); // the sides draw in these colors here
     ctx.say();
     const b = givenBlock(ctx);
     S.given = b.mobs; S.givenH = b.h;
@@ -432,33 +440,68 @@
     await ctx.play(LaggedStart(S.given.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.7 }));
   });
 
-  beat('plan', {
-    learn: 'The plan: build a copy of △DEF right under △ABC, sharing side $\\overline{AC}$. Then show that the copy matches △ABC too.',
-    teach: 'Watch the plan sketch itself',
-    ask: 'What is the plan of the proof?',
-    answer: 'Build a copy of △DEF under △ABC on the shared side AC, then show that △ABC matches the copy; both triangles are then congruent to the copy.',
+  // ================================================================== why the direct way fails, and the idea of a third triangle
+  // a gray "?" on the bisector of the angle at v (an angle nobody knows)
+  const qMark = (ctx, v, p, q) => atHeading(ctx, '?', v, FIG.bisector(v, p, q), ctx.narrow ? 38 : 44, { color: K.muted, size: ctx.narrow ? 16 : 18 });
+  beat('no-angle', {
+    learn: 'S.A.S. and A.S.A. each need a pair of equal angles, and we know none. Measuring ∠B and ∠E would settle only this one drawing.',
+    teach: 'Note: no angle is known to be equal',
+    ask: 'Why can\'t we prove △ABC ≅ △DEF with S.A.S. or A.S.A. right away?',
+    answer: 'Both need a pair of equal angles, and nothing is given about the angles. A measurement would describe only this one drawing, not every pair of triangles.',
   }, async (ctx) => {
     ctx.say();
-    // a faint copy of △DEF slides over, turns over, and settles under AC, where it stays until the build starts
+    const d = defAt(ctx);
+    S.qArcs = [arcMark(ctx, AB.B, AB.A, AB.C, 1, K.muted), arcMark(ctx, d.E, d.D, d.F, 1, K.muted)];
+    S.qLab = [qMark(ctx, AB.B, AB.A, AB.C), qMark(ctx, d.E, d.D, d.F)];
+    await ctx.play(LaggedStart(S.qArcs.map((a, k) => AnimGroup([a.show(), Write(S.qLab[k], { runTime: 0.5 })])), { lagRatio: 0.5 }));
+    await ctx.play(Indicate(S.qLab, { scale: 1.4 }));
+  });
+
+  beat('third', {
+    learn: 'Another way in: what if a third triangle, a copy of △DEF, stood right against △ABC? How could that help?',
+    teach: 'Think: how could a third triangle help?',
+    ask: 'We can\'t compare △ABC with △DEF directly. How could a copy of △DEF, placed against △ABC, help?',
+    answer: 'If △ABC were congruent to the copy as well, both triangles would be congruent to one and the same triangle, and that ties △ABC to △DEF.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, [S.qArcs.map((a) => a.mobs), S.qLab], 0.5);
+    S.qArcs = S.qLab = null;
+    // a faint copy of △DEF lifts off it; it waits there while the question sinks in
     const g = (S.planCopy = S.def.copy());
+    await ctx.play(g.show({ runTime: 0.6 }));
+    // it drifts part of the way toward △ABC (up toward it on a phone), into the gap between the two
+    await ctx.play(g.moveTo(FIG.shift(defAt(ctx), ctx.narrow ? [1.2, 2.2] : [-1.4, -2.2]), { runTime: 1.2 }));
+    await ctx.play(Indicate(live(g.mobs), { scale: 1.06 }));
+    await ctx.wait(1.2);
+  });
+
+  beat('plan', {
+    learn: 'If △ABC matched the copy too, both would match one triangle. So put the copy under △ABC, turned over, sharing side $\\overline{AC}$.',
+    teach: 'Watch the copy settle under AC',
+    ask: 'Where does the copy of △DEF go, and why there?',
+    answer: 'Under △ABC, turned over, on its side AC: since AC = DF, the copy can share that side, and △ABC and the copy then sit side by side where they can be compared.',
+  }, async (ctx) => {
+    ctx.say();
+    // the faint copy slides over, turns over, and settles under AC, where it stays until the build starts
+    const g = S.planCopy;
     const target = tri(ctx, FIG.APC, { labels: false });
-    await ctx.play(g.show({ runTime: 0.5 }));
     await ctx.play(g.moveOnto(target, 'DEF', { runTime: 2.2 }));
-    await ctx.play(Indicate(live(g.mobs), { scale: 1.04 }));
+    await ctx.play(AnimGroup([Indicate(live(g.mobs), { scale: 1.04 }), S.abc.glow('CA')]));
   });
 
   beat('build-ray', {
-    learn: 'Below $\\overline{AC}$, draw a ray from A at the same angle to $\\overline{AC}$ as ∠D (teal). The Protractor Postulate lets us draw any angle.',
+    learn: 'To be sure the copy matches, build it from △DEF\'s parts. AC already equals DF. Next, copy ∠D at A, below AC (Protractor Postulate).',
     teach: 'Watch the ray from A appear',
     ask: 'How is the ray from A drawn, and why are we allowed to draw it?',
-    answer: 'It makes the same angle with AC as ∠D makes with DF; the Protractor Postulate says a ray at any angle can be drawn.',
+    answer: 'It makes the same angle with AC as ∠D makes with DF, so the copy gets the angle of △DEF between those sides; the Protractor Postulate says a ray at any angle can be drawn.',
   }, async (ctx) => {
+    ctx.tint([...angT('D', K.teal), ...angT('CAP', K.teal), ...angT('PAC', K.teal)]); // their arcs draw teal here
     ctx.say();
     const ui = ctx.uiScale, A = AB.A;
     const end = FIG.RAY_END, dir = sub(end, A);
     S.ray = [new PathMob([A, end], { stroke: K.text, width: 1.6 * ui, z: 8 }), W.chevron(end, dir, { stroke: K.text, width: 1.6 * ui, z: 8 })];
     S.rayArc = arcMark(ctx, AB.A, AB.C, FIG.P, 1, K.teal);
-    // the sketch of the plan gives way to the real build
+    // the sketch gives way to the real build
     await ctx.play(S.planCopy.hide());
     for (const m of S.planCopy.mobs) if (m.scene) ctx.scene.remove(m);
     S.planCopy = null;
@@ -469,11 +512,12 @@
   });
 
   beat('build-p', {
-    learn: 'On the ray, mark P so that AP = DE (gold): the Ruler Postulate lets us mark off any length. Then draw $\\overline{CP}$.',
+    learn: 'Then copy the side DE: on the ray, mark P so that AP = DE (Ruler Postulate). Draw $\\overline{CP}$ to close the copy, △APC.',
     teach: 'Watch P get marked',
     ask: 'Where is P, and why are we allowed to put it there?',
-    answer: 'On the ray, so that AP = DE; the Ruler Postulate says a segment of any length can be marked off along a ray.',
+    answer: 'On the ray, so that AP = DE, the side of △DEF next to ∠D; the Ruler Postulate says a segment of any length can be marked off along a ray.',
   }, async (ctx) => {
+    ctx.tint(sidesT(['AP'], K.gold)); // AP draws gold here
     ctx.say();
     const apc = (S.apc = tri(ctx, FIG.APC, { labels: false, omit: ['CA'] }));
     S.pLab = atHeading(ctx, 'P', FIG.P, -90, 18);
@@ -487,9 +531,9 @@
   });
 
   const SAY_APC = {
-    sas: 'Yes: AP = DE, ∡CAP = ∡D, and AC = DF. Two sides and the included angle: S.A.S.',
-    asa: 'Only one pair of angles was made equal, ∡CAP = ∡D, between two pairs of sides. That\'s S.A.S.',
-    sss: 'S.S.S. is what we\'re trying to prove, so we can\'t use it yet. AP = DE, ∡CAP = ∡D and AC = DF give S.A.S.',
+    sas: 'Yes: the copy has two sides of △DEF and the angle between them, ∡CAP = ∡D. Two sides and the included angle: S.A.S.',
+    asa: 'Only one pair of angles was made equal, ∡CAP = ∡D, and it lies between two copied sides. That\'s S.A.S.',
+    sss: 'S.S.S. is what we\'re trying to prove, so we can\'t use it yet. Two sides and the angle between them were copied: S.A.S.',
   };
   beat('apc-guess', {
     learn: 'Compare the new △APC (shaded) with △DEF. Which reason proves △APC ≅ △DEF? Tap one of the three boxes below, then ›.',
@@ -559,20 +603,103 @@
     });
   });
 
-  beat('draw-bp', {
-    learn: 'Now join B to P. AB = DE and AP = DE, so AB = AP. Two equal sides: △ABP is isosceles.',
-    teach: 'Watch BP join B to P',
-    ask: 'Why is △ABP isosceles?',
-    answer: 'AB = DE (given) and AP = DE (how P was chosen), so AB = AP: two equal sides.',
+  // ================================================================== △ABC against the copy: two pairs of sides, then the angles
+  // the short lines over the figure (centered, one per row); a line rewritten in place keeps its row
+  const NOTE = (ctx) => (ctx.narrow ? 15 : 18);
+  const noteBlock = (ctx, texs) => topBlock(ctx, texs.map((tex) => ({ tex, size: NOTE(ctx) })));
+  // the camera for △ABC, △APC (and △DEF, back on stage) under `h` px of lines
+  const sidesSpec = (ctx, h) => PF(ctx, { ins: topIns(ctx, h) });
+  const AB_DE = tc(K.gold, 'AB = DE'), AP_DE = tc(K.gold, 'AP = DE'), AB_AP = tc(K.gold, 'AB = AP');
+  const BC_EF = tc(K.pink, 'BC = EF'), EF_PC = tc(K.pink, 'EF = PC'), BC_PC = tc(K.pink, 'BC = PC');
+  beat('ab-ap', {
+    learn: 'Now compare △ABC with the copy △APC. AB = DE, and AP = DE by the way P was chosen. So AP can take the place of DE: AB = AP.',
+    teach: 'Watch AP take the place of DE',
+    ask: 'Why is AB = AP?',
+    answer: 'AB = DE is given and AP = DE by the choice of P; putting AP in place of DE in AB = DE gives AB = AP (substitution).',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.t.p.hide(), cam(ctx, PF(ctx), { runTime: 0.8 }), defOn()]));
+    const b = noteBlock(ctx, [AB_DE, AP_DE]);
+    await ctx.play(AnimGroup([S.t.p.hide(), defOn(), cam(ctx, sidesSpec(ctx, b.h), { runTime: 0.8 })]));
     S.t = null;
+    const [l0, l1] = b.mobs;
+    await ctx.play(AnimGroup([Write(l0, { runTime: 0.7 }), S.abc.glow('AB'), S.def.glow('DE')]));
+    await ctx.play(AnimGroup([Write(l1, { runTime: 0.7 }), S.apc.glow('AP'), S.def.glow('DE')]));
+    // substitution: DE leaves "AB = DE", and the AP of "AP = DE" flies up into its place
+    const to = noteBlock(ctx, [AB_AP, AP_DE]).mobs[0];
+    await ctx.play(TransformMatchingTex(l0, to, { extra: [l1], key: [['DE', null], [null, 'AP']], runTime: 1.3 }));
+    await ctx.play(AnimGroup([FadeOut(l1, { runTime: 0.5 }), S.abc.glow('AB'), S.apc.glow('AP')]));
+    ctx.scene.remove(l1);
+    S.notes = [to]; S.notesH = b.h;
+  });
+
+  beat('bc-pc', {
+    learn: 'Likewise BC = EF, and EF = PC because the copy matches △DEF (corresponding parts). Chain the two: BC = PC (transitive).',
+    teach: 'Watch BC = EF become BC = PC',
+    ask: 'Why is BC = PC?',
+    answer: 'PC = EF because △APC ≅ △DEF (corresponding parts of congruent triangles are equal), and BC = EF is given, so BC = PC (transitive property).',
+  }, async (ctx) => {
+    ctx.tint(sidesT(['PC'], K.pink)); // PC turns pink here
+    ctx.say();
+    const b = noteBlock(ctx, [AB_AP, BC_EF, EF_PC]);
+    const [, l1, l2] = b.mobs;
+    await ctx.play(cam(ctx, sidesSpec(ctx, b.h), { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Write(l1, { runTime: 0.7 }), S.abc.glow('BC'), S.def.glow('EF')]));
+    await ctx.play(AnimGroup([Write(l2, { runTime: 0.7 }), S.apc.mark('PC', { n: 2, color: K.pink }), S.def.glow('EF')]));
+    // transitive: EF leaves "BC = EF", and the PC of "EF = PC" flies up into its place
+    const to = noteBlock(ctx, [AB_AP, BC_PC, EF_PC]).mobs[1];
+    await ctx.play(TransformMatchingTex(l1, to, { extra: [l2], key: [['EF', null], [null, 'PC']], runTime: 1.3 }));
+    await ctx.play(AnimGroup([FadeOut(l2, { runTime: 0.5 }), S.abc.glow('BC'), S.apc.glow('PC')]));
+    ctx.scene.remove(l2);
+    S.notes = [S.notes[0], to]; S.notesH = b.h;
+  });
+
+  // the wide arc over a whole angle (∠ABC or ∠APC): its radius follows the camera, about 0.72 of BA on screen, so it passes
+  // between the middle ticks of the sides and the far corners; never closer than the numbers 1 to 4 plus 14 px
+  function wholeArc(ctx, v, p, q, color = K.text) {
+    const ui = ctx.uiScale, numPx = ((ctx.narrow ? 40 : 46) + 14) * ui;
+    const m = new PathMob([[0, 0], [0, 0]], { stroke: color, width: 3.5 * ui, z: 13, cap: 'butt' });
+    m.addUpdater(() => {
+      const s = ctx.scene.cam.s, r = Math.max(0.72 * FIG.dist(AB.B, AB.A), numPx / s);
+      const a = FIG.heading(v, p), sweep = wrap180(FIG.heading(v, q) - a), n = Math.max(4, Math.ceil(Math.abs(sweep) / 3));
+      m.pts = Array.from({ length: n + 1 }, (_, i) => { const t = (a + sweep * i / n) * Math.PI / 180; return [v[0] + r * Math.cos(t), v[1] + r * Math.sin(t)]; });
+    });
+    return { mobs: [m], show: () => Create(m, { runTime: 0.4 }) };
+  }
+  beat('need-angle', {
+    learn: 'S.A.S. also needs ∡ABC = ∡APC. Equal sides give equal angles, but only inside one triangle. How could AB and AP share one?',
+    teach: 'Think: put AB and AP in one triangle',
+    ask: 'S.A.S. still needs ∡ABC = ∡APC. The Isosceles Triangle Theorem turns equal sides into equal angles, but only inside one triangle. How could AB and AP become sides of one triangle?',
+    answer: 'Join B to P: then AB and AP are two sides of △ABP, and BC and PC two sides of △CBP.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = noteBlock(ctx, [AB_AP, BC_PC, `${tc(K.muted, '\\measuredangle ABC = \\measuredangle APC\\ ?')}`]);
+    const q = b.mobs[2];
+    S.notes = [S.notes[0], S.notes[1], q]; S.notesH = b.h;
+    await ctx.play(cam(ctx, sidesSpec(ctx, b.h), { runTime: 0.6 }));
+    // the two angles S.A.S. needs, unknown: gray wide arcs
+    S.qWhole = [wholeArc(ctx, AB.B, AB.A, AB.C, K.muted), wholeArc(ctx, FIG.P, AB.A, AB.C, K.muted)];
+    await ctx.play(AnimGroup([Write(q, { runTime: 0.8 }), ...S.qWhole.map((a) => a.show())]));
+    // the equal sides sit in different triangles
+    await ctx.play(AnimGroup([S.abc.glow('AB'), S.apc.glow('AP')]));
+    await ctx.wait(1.2);
+  });
+
+  beat('draw-bp', {
+    learn: 'Join B to P. Now AB and AP are two sides of one triangle, △ABP, so it is isosceles. And on the other side, so is △CBP.',
+    teach: 'Watch BP join B to P',
+    ask: 'Why are △ABP and △CBP isosceles?',
+    answer: 'In △ABP, AB = AP; in △CBP, BC = PC. Each has two equal sides.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([FadeOut(live(S.notes, S.qWhole.map((a) => a.mobs)), { runTime: 0.5 }), cam(ctx, PF(ctx), { runTime: 0.8 })]));
+    for (const m of live(S.notes, S.qWhole.map((a) => a.mobs))) ctx.scene.remove(m);
+    S.notes = S.qWhole = null;
     S.bp = new PathMob([AB.B, FIG.P], { stroke: K.text, width: sw(ctx) * ctx.uiScale, z: 9 });
     await ctx.play(Create(S.bp, { runTime: 1 }));
     S.shL = shade(ctx, [AB.A, AB.B, FIG.P]);
-    await ctx.play(FadeIn(S.shL, { runTime: 0.6 }));
-    await ctx.play(AnimGroup([S.abc.glow('AB'), S.apc.glow('AP')]));
+    await ctx.play(AnimGroup([FadeIn(S.shL, { runTime: 0.6 }), S.abc.glow('AB'), S.apc.glow('AP')]));
+    S.shR = shade(ctx, [AB.C, AB.B, FIG.P]);
+    await ctx.play(AnimGroup([FadeIn(S.shR, { runTime: 0.6 }), S.abc.glow('BC'), S.apc.glow('PC')]));
   });
 
   // the numbered angles at B and P: ∠1 = ∠ABP, ∠2 = ∠APB (on A's side of BP); ∠3 = ∠CBP, ∠4 = ∠CPB (on C's side)
@@ -581,9 +708,9 @@
   const angNum = (ctx, k) => { const [v, p, q] = ANG[k]; return atHeading(ctx, String(k), v, FIG.bisector(v, p, q), ctx.narrow ? 40 : 46, { size: ctx.narrow ? 15 : 17 }); };
   const angArcs = (ctx, k, n, color) => { const [v, p, q] = ANG[k]; return arcMark(ctx, v, p, nudge(v, q, p, 3), n, color); };
   const SAY_12 = {
-    eq12: 'Yes: in △ABP, AB = AP, and ∠2 and ∠1 are opposite them. By the Isosceles Triangle Theorem, ∡1 = ∡2.',
-    eqA: '∠BAP sits between the equal sides, so it\'s opposite neither. ∠1 and ∠2 face AP and AB, so ∡1 = ∡2.',
-    nothing: '△ABP is isosceles, so the Isosceles Triangle Theorem applies: the angles opposite AB and AP are equal, ∡1 = ∡2.',
+    eq12: 'Yes: ∠1 and ∠2 face the two equal sides of △ABP, so the Isosceles Triangle Theorem gives ∡1 = ∡2.',
+    eqA: '∠BAP sits between the equal sides, so it faces neither of them. ∠1 and ∠2 face them, so ∡1 = ∡2.',
+    nothing: '△ABP is isosceles, so the Isosceles Triangle Theorem applies: the angles facing its equal sides are equal, ∡1 = ∡2.',
   };
   beat('angles-12', {
     learn: '∠1 and ∠2 are the angles of △ABP at B and at P. What do we know about them? Tap one of the three boxes below, then ›.',
@@ -592,6 +719,8 @@
     answer: '∡1 = ∡2: they are the angles opposite the equal sides AP and AB, so the Isosceles Triangle Theorem makes them equal.',
   }, async (ctx) => {
     ctx.say();
+    await fadeAway(ctx, S.shR, 0.4);
+    S.shR = null;
     S.n12 = [angNum(ctx, 1), angNum(ctx, 2)];
     S.a12 = [angArcs(ctx, 1, 1, K.text), angArcs(ctx, 2, 1, K.text)];
     await ctx.play(AnimGroup([...S.a12.map((a) => a.show()), ...S.n12.map((m) => Write(m, { runTime: 0.5 }))]));
@@ -602,35 +731,27 @@
     await ctx.play(cam(ctx, PF(ctx, { ins: { bottom: w.inset().bottom } }), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'eq12' });
+    ctx.tint([...angT('1', K.lav), ...angT('2', K.lav)]); // their arcs turn lavender right after
     ctx.say(SAY_12[g], '∡1 = ∡2: opposite AP and AB');
     await ctx.play(w.reveal('eq12'));
     const lav = [angArcs(ctx, 1, 2, K.lav), angArcs(ctx, 2, 2, K.lav)];
     await ctx.play(AnimGroup([...S.a12.map((a) => a.hide()), ...lav.map((a) => a.show())]));
     S.a12 = lav;
-  });
-
-  beat('bc-pc', {
-    learn: 'On the right, PC = EF (the copy matches △DEF) and BC = EF, so BC = PC: △CBP is isosceles too.',
-    teach: 'Watch PC turn pink like BC',
-    ask: 'Why is BC = PC?',
-    answer: 'PC = EF because △APC ≅ △DEF (corresponding parts), and BC = EF is given, so BC = PC: △CBP has two equal sides, so it is isosceles.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(live(S.shL), { runTime: 0.5 }), cam(ctx, PF(ctx), { runTime: 0.8 })]));
-    for (const m of live(S.shL)) ctx.scene.remove(m);
-    S.opts = S.shL = null;
-    await ctx.play(AnimGroup([S.apc.mark('PC', { n: 2, color: K.pink }), S.def.glow('EF')]));
-    S.shR = shade(ctx, [C_, B, Pp]);
-    await ctx.play(AnimGroup([FadeIn(S.shR, { runTime: 0.6 }), S.abc.glow('BC'), S.apc.glow('PC')]));
+    await ctx.play(Indicate(lav.flatMap((a) => a.mobs), { scale: 1.3 }));
   });
 
   beat('angles-34', {
-    learn: '∠3 and ∠4 face PC and BC, so by the Isosceles Triangle Theorem again, ∡3 = ∡4.',
+    learn: '∠3 and ∠4 face the equal sides PC and BC of △CBP, so by the Isosceles Triangle Theorem again, ∡3 = ∡4.',
     teach: 'Watch ∠3 and ∠4 get marked',
     ask: 'Why is ∡3 = ∡4?',
     answer: '∠3 (at B) and ∠4 (at P) are the angles of △CBP opposite the equal sides PC and BC, so the Isosceles Triangle Theorem makes them equal.',
   }, async (ctx) => {
     ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(live(S.shL), { runTime: 0.5 }), cam(ctx, PF(ctx), { runTime: 0.8 })]));
+    for (const m of live(S.shL)) ctx.scene.remove(m);
+    S.opts = S.shL = null;
+    S.shR = shade(ctx, [C_, B, Pp]);
+    await ctx.play(AnimGroup([FadeIn(S.shR, { runTime: 0.6 }), S.abc.glow('BC'), S.apc.glow('PC')]));
     S.n34 = [angNum(ctx, 3), angNum(ctx, 4)];
     S.a34 = [angArcs(ctx, 3, 3, K.text), angArcs(ctx, 4, 3, K.text)];
     await ctx.play(AnimGroup([...S.a34.map((a) => a.show()), ...S.n34.map((m) => Write(m, { runTime: 0.5 }))]));
@@ -645,7 +766,7 @@
     { id: 'r11', s: '\\measuredangle 3 = \\measuredangle 4', r: 'Isosceles Triangle Theorem' },
   ];
   beat('proof-p2', {
-    learn: 'Page two: two isosceles triangles, each giving equal angles. Row 7 puts AP in place of DE in AB = DE: substitution.',
+    learn: 'Page two: the sides that match, and the two isosceles triangles, each giving a pair of equal angles.',
     teach: 'Read rows 6 to 11',
     ask: 'Give the reason for each of rows 6 to 11.',
     answer: '6 Two points determine exactly one line; 7 Substitution (AP = DE put into AB = DE); 8 Isosceles Triangle Theorem; 9 Corresponding parts of congruent triangles are equal; 10 Transitive property; 11 Isosceles Triangle Theorem.',
@@ -663,19 +784,21 @@
     });
   });
 
-  // the equations above the figure in the last part of the proof
+  // the equations above the figure in the last part of the proof: the two equal pairs add into one line; the two whole
+  // angles are written under it, each as its own piece on the left (∡ABC, ∡APC) so that a substitution can lift it out
+  const EQ_12 = tc(K.lav, '\\measuredangle 1 = \\measuredangle 2');
+  const EQ_34 = '\\measuredangle 3 = \\measuredangle 4';
   const EQ_ADD = `${tc(K.lav, '\\measuredangle 1')} + \\measuredangle 3 = ${tc(K.lav, '\\measuredangle 2')} + \\measuredangle 4`;
-  const EQ_WHOLE = '\\measuredangle ABC = \\measuredangle 1 + \\measuredangle 3,\\quad \\measuredangle APC = \\measuredangle 2 + \\measuredangle 4';
+  const WHOLE = [['\\measuredangle ABC', `{} = ${tc(K.lav, '\\measuredangle 1')} + \\measuredangle 3`], ['\\measuredangle APC', `{} = ${tc(K.lav, '\\measuredangle 2')} + \\measuredangle 4`]];
   const EQ_SUB = '\\measuredangle ABC = \\measuredangle APC';
-  const eqLines = (ctx, k) => [EQ_ADD, EQ_WHOLE, EQ_SUB].slice(0, k).map((tex) => ({ tex, size: ctx.narrow ? 14 : 18 }));
-  async function eqBlock(ctx, k, o = {}) {
-    const b = topBlock(ctx, eqLines(ctx, k));
-    const old = S.eqs || [];
-    // the lines already on stage stay; the new one writes
-    S.eqs = b.mobs.map((m, i) => old[i] || m);
-    S.eqH = b.h;
-    await ctx.play(AnimGroup([cam(ctx, PF(ctx, { ins: topIns(ctx, b.h), def: o.def ?? !ctx.narrow }), { runTime: 0.8 }), Succession([E.Wait(0.3), Write(S.eqs[k - 1], { runTime: 1.2 })])]));
+  // a line made of two labels side by side, centered as one line at height y
+  function splitLine(ctx, lhs, rhs, y) {
+    const ui = ctx.uiScale, size = NOTE(ctx);
+    const wl = W.measure(lhs, { tex: true, size: size * ui }).w, wr = W.measure(rhs, { tex: true, size: size * ui }).w;
+    const x0 = centerX(ctx) - (wl + wr) / 2, o = { space: 'hud', align: 'left', size, color: K.text, z: 30 };
+    return [new Label(lhs, Object.assign({ at: [x0, y] }, o)), new Label(rhs, Object.assign({ at: [x0 + wl, y] }, o))];
   }
+  const eqSpec = (ctx, h) => PF(ctx, { ins: topIns(ctx, h), def: !ctx.narrow });
   beat('add', {
     learn: 'Add ∡1 = ∡2 and ∡3 = ∡4: ∡1 + ∡3 = ∡2 + ∡4. Equals added to equals give equal sums: the addition property.',
     teach: 'Watch ∡1 = ∡2 and ∡3 = ∡4 add',
@@ -683,53 +806,65 @@
     answer: 'Because ∡1 = ∡2 and ∡3 = ∡4: adding equals to equals gives equals (the addition property).',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.t.p.hide(), ctx.narrow ? E.Wait(0) : defOn()])); // on a phone △DEF stays off until the last guess
+    const b = noteBlock(ctx, [EQ_12, EQ_34]);
+    // on a phone △DEF stays off until the last guess
+    await ctx.play(AnimGroup([S.t.p.hide(), ctx.narrow ? E.Wait(0) : defOn(), cam(ctx, eqSpec(ctx, b.h), { runTime: 0.8 })]));
     S.t = null;
-    S.eqs = null;
-    await eqBlock(ctx, 1);
+    const [l0, l1] = b.mobs;
+    await ctx.play(AnimGroup([Write(l0, { runTime: 0.7 }), Indicate(S.a12.flatMap((x) => x.mobs), { scale: 1.3 })]));
+    await ctx.play(AnimGroup([Write(l1, { runTime: 0.7 }), Indicate(S.a34.flatMap((x) => x.mobs), { scale: 1.3 })]));
+    // the two lines add: ∡3 and ∡4 fly up from the second line into the first, and the plus signs appear
+    const to = noteBlock(ctx, [EQ_ADD, EQ_34]).mobs[0];
+    await ctx.play(TransformMatchingTex(l0, to, {
+      extra: [l1], key: [['\\measuredangle 1', '\\measuredangle 1'], ['\\measuredangle 2', '\\measuredangle 2'], [null, '\\measuredangle 3'], [null, '\\measuredangle 4']], runTime: 1.4,
+    }));
+    await ctx.play(FadeOut(l1, { runTime: 0.5 }));
+    ctx.scene.remove(l1);
+    S.eqs = [to];
     await ctx.play(Succession([Indicate([...S.a12[0].mobs, ...S.a34[0].mobs], { scale: 1.3 }), Indicate([...S.a12[1].mobs, ...S.a34[1].mobs], { scale: 1.3 })]));
   });
 
-  // the wide arc over a whole angle (∠ABC or ∠APC): its radius follows the camera, about 0.72 of BA on screen, so it passes
-  // between the middle ticks of the sides and the far corners; never closer than the numbers 1 to 4 plus 14 px
-  function wholeArc(ctx, v, p, q) {
-    const ui = ctx.uiScale, numPx = ((ctx.narrow ? 40 : 46) + 14) * ui;
-    const m = new PathMob([[0, 0], [0, 0]], { stroke: K.text, width: 3.5 * ui, z: 13, cap: 'butt' });
-    m.addUpdater(() => {
-      const s = ctx.scene.cam.s, r = Math.max(0.72 * FIG.dist(B, A_), numPx / s);
-      const a = FIG.heading(v, p), sweep = wrap180(FIG.heading(v, q) - a), n = Math.max(4, Math.ceil(Math.abs(sweep) / 3));
-      m.pts = Array.from({ length: n + 1 }, (_, i) => { const t = (a + sweep * i / n) * Math.PI / 180; return [v[0] + r * Math.cos(t), v[1] + r * Math.sin(t)]; });
-    });
-    return { mobs: [m], show: () => Create(m, { runTime: 0.4 }) };
-  }
   beat('whole', {
-    learn: '$\\overline{BP}$ runs between the sides of ∠ABC, so ∡1 + ∡3 = ∡ABC (the Betweenness of Rays Theorem). Likewise ∡2 + ∡4 = ∡APC.',
+    learn: '$\\overline{BP}$ runs between the sides of ∠ABC, so ∡ABC = ∡1 + ∡3 (the Betweenness of Rays Theorem). Likewise ∡APC = ∡2 + ∡4.',
     teach: 'Watch the angle pairs combine',
     ask: 'Why is ∡1 + ∡3 the whole of ∡ABC?',
     answer: 'The ray from B through P lies between rays BA and BC, so by the Betweenness of Rays Theorem the two parts add up to the whole angle; the same at P.',
   }, async (ctx) => {
     ctx.say();
-    await eqBlock(ctx, 2);
+    const full = WHOLE.map(([l, r]) => `${l} ${r}`);
+    const b = noteBlock(ctx, [EQ_ADD, ...full]);
+    S.eqH = b.h;
+    S.wl = [1, 2].map((k) => splitLine(ctx, ...WHOLE[k - 1], b.mobs[k].at[1]));
+    await ctx.play(cam(ctx, eqSpec(ctx, b.h), { runTime: 0.8 }));
     S.whole = [wholeArc(ctx, B, A_, C_), wholeArc(ctx, Pp, A_, C_)];
-    await ctx.play(S.whole[0].show());
-    await ctx.play(Indicate([...S.whole[0].mobs, ...S.a12[0].mobs, ...S.a34[0].mobs], { scale: 1.12 }));
-    await ctx.play(S.whole[1].show());
-    await ctx.play(Indicate([...S.whole[1].mobs, ...S.a12[1].mobs, ...S.a34[1].mobs], { scale: 1.12 }));
+    for (let k = 0; k < 2; k++) {
+      await ctx.play(AnimGroup([S.whole[k].show(), ...S.wl[k].map((m) => Write(m, { runTime: 0.9 }))]));
+      await ctx.play(Indicate([...S.whole[k].mobs, ...S.a12[k].mobs, ...S.a34[k].mobs], { scale: 1.12 }));
+    }
   });
 
   beat('substitute', {
     learn: 'Put each whole angle in place of its sum: ∡ABC = ∡APC. Putting equals in place of equals is substitution.',
-    teach: 'Watch ∡ABC = ∡APC appear',
+    teach: 'Watch the whole angles take over',
     ask: 'Why is ∡ABC = ∡APC?',
     answer: '∡ABC = ∡1 + ∡3 and ∡APC = ∡2 + ∡4, and the two sums are equal; putting each whole angle in place of its sum gives ∡ABC = ∡APC (substitution).',
   }, async (ctx) => {
     ctx.say();
-    await eqBlock(ctx, 3);
+    const full = WHOLE.map(([l, r]) => `${l} ${r}`);
+    const to = noteBlock(ctx, [EQ_SUB, ...full]).mobs[0];
+    await ctx.play(AnimGroup(S.wl.map((p) => Indicate(p[0], { scale: 1.15 }))));
+    // each sum fades out, and its whole angle flies up from the line below into its place
+    await ctx.play(TransformMatchingTex(S.eqs[0], to, {
+      extra: [S.wl[0][0], S.wl[1][0]],
+      key: [['\\measuredangle 1 + \\measuredangle 3', null], ['\\measuredangle 2 + \\measuredangle 4', null], [null, '\\measuredangle ABC'], [null, '\\measuredangle APC']],
+      runTime: 1.4,
+    }));
+    S.eqs = [to];
     await ctx.play(Indicate(S.whole.flatMap((x) => x.mobs), { scale: 1.12 }));
   });
 
   beat('sas-again', {
-    learn: 'Around those equal angles, AB = AP and BC = PC: two sides and the angle between them. S.A.S.: △ABC ≅ △APC.',
+    learn: '∠ABC and ∠APC each sit between a matching pair of sides. Two sides and the angle between them: S.A.S., △ABC ≅ △APC.',
     teach: 'Watch △ABC and △APC match',
     ask: 'Why is △ABC ≅ △APC?',
     answer: 'AB = AP, ∡ABC = ∡APC and BC = PC: two sides and the angle between them, so S.A.S.',
@@ -755,9 +890,10 @@
     ctx.say();
     // the angle marks have done their work: they step off (and come back for page three)
     S.angOff = live(...S.a12.map((x) => x.mobs), ...S.a34.map((x) => x.mobs), S.n12, S.n34, ...S.whole.map((x) => x.mobs));
-    await ctx.play(FadeOut([...live(S.eqs), ...S.angOff], { runTime: 0.5 }));
-    for (const m of live(S.eqs)) ctx.scene.remove(m);
-    S.eqs = null;
+    const eqs = live(S.eqs, S.wl);
+    await ctx.play(FadeOut([...eqs, ...S.angOff], { runTime: 0.5 }));
+    for (const m of eqs) ctx.scene.remove(m);
+    S.eqs = S.wl = null;
     const b = topBlock(ctx, [{ tex: '\\triangle ABC \\cong \\triangle APC', size: ctx.narrow ? 15 : 18 }, { tex: '\\triangle APC \\cong \\triangle DEF', size: ctx.narrow ? 15 : 18 }]);
     S.two = b.mobs;
     const w = (S.opts = options(ctx, [{ id: 'third', text: 'Third Triangle Theorem' }, { id: 'sas', text: 'S.A.S. Postulate' }, { id: 'refl', text: 'Reflexive property' }]));
@@ -767,7 +903,7 @@
     const g = await ctx.ask(w, { default: 'third' });
     ctx.say(SAY_FIN[g], 'The Third Triangle Theorem');
     await ctx.play(w.reveal('third'));
-    await ctx.play(Indicate(live(S.apc.mobs), { scale: 1.05 }));
+    await ctx.play(Indicate(live(S.apc.mobs), { scale: 1.05, runTime: 1.5 }));
   });
 
   const ROWS3 = (narrow) => [
@@ -799,6 +935,67 @@
     });
   });
 
+  // ================================================================== move it and watch: the same steps for every shape
+  // B is dragged inside FIG.B_RANGE (BP always crosses AC between A and C); P, the copy △APC, BP, the numbered angles' arcs
+  // and the two readings at the top follow
+  const LIVE_SPEC = (ins) => { const r = FIG.B_RANGE; return { x0: AB.A[0], x1: AB.C[0], y0: -r[3], y1: r[3], lp: 30, rp: 30, tp: 30, bp: 44, ins }; };
+  const LIVE_SPAN = 1.5; // how far (world units, across plus up and down) B must have been dragged before Continue opens
+  const LIVE_DONE = 'Whatever the shape, the same steps go through: two isosceles triangles, and ∡ABC = ∡APC every time.';
+  beat('any-shape', {
+    learn: 'Did the proof need this particular triangle? Drag the white dot at B to reshape △ABC, and watch ∡ABC and ∡APC at the top.',
+    teach: 'Drag the white dot at B to reshape △ABC',
+    ask: 'As B moves, the copy △APC and the two isosceles triangles follow. What stays true?',
+    answer: 'AB = AP and BC = PC, so the two isosceles triangles are always there, and ∡ABC = ∡APC every time: the steps of the proof never used the shape.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.abc = S.def = S.defOff = S.angOff = S.apc = S.pLab = S.rayArc = S.bp = S.a12 = S.a34 = S.n12 = S.n34 = S.whole = S.t = null;
+    ctx.say();
+    const ui = ctx.uiScale, st = { b: AB.B.slice() }, f = () => FIG.proofAt(st.b);
+    const deg = (v) => `${Math.round(v)}°`;
+    const read = () => { const o = f(); return `∡ABC = ${deg(FIG.angleAt(o.B, o.A, o.C))}\u2003\u2003∡APC = ${deg(FIG.angleAt(o.P, o.A, o.C))}`; };
+    const size = ctx.narrow ? 15 : 17, h = W.measure(read(), { size: size * ui }).h;
+    camNow(ctx, LIVE_SPEC(topIns(ctx, h)));
+    const abc = tri(ctx, AB), apc = tri(ctx, FIG.APC, { omit: ['CA'], labels: { A: '', C: '' } });
+    const bp = new PathMob([AB.B, FIG.P], { stroke: K.text, width: sw(ctx) * ui, z: 9 });
+    bp.addUpdater(() => { const o = f(); bp.pts = [o.B, o.P]; });
+    // the four numbered angles, as their arcs: [vertex, the far corner, the other end of BP]
+    const L = { 1: () => [f().B, f().A, f().P], 2: () => [f().P, f().A, f().B], 3: () => [f().B, f().C, f().P], 4: () => [f().P, f().C, f().B] };
+    const liveArc = (k, n, color) => arcMark(ctx, () => L[k]()[0], () => L[k]()[1], () => { const [v, p, q] = L[k](); return nudge(v, q, p, 3); }, n, color);
+    const arcs = [liveArc(1, 2, K.lav), liveArc(2, 2, K.lav), liveArc(3, 3, K.text), liveArc(4, 3, K.text)];
+    const reading = T(read(), [centerX(ctx), topY(ctx) + h / 2], { size });
+    S.live = { abc, apc, bp, arcs, reading };
+    await ctx.play(AnimGroup([abc.show({ runTime: 0.8 }), apc.show({ runTime: 0.8 }), Create(bp, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([
+      abc.mark('AB', { n: 1, color: K.gold }), abc.mark('BC', { n: 2, color: K.pink }), abc.mark('CA', { n: 3, color: K.violet }),
+      apc.mark('AP', { n: 1, color: K.gold }), apc.mark('PC', { n: 2, color: K.pink }), ...arcs.map((a) => a.show()),
+    ]));
+    await ctx.play(Write(reading, { runTime: 0.6 }));
+    let x0 = st.b[0], x1 = st.b[0], y0 = st.b[1], y1 = st.b[1], told = false;
+    const span = () => (x1 - x0) + (y1 - y0);
+    const w = (S.drag = W.dragPoint(ctx.scene, AB.B.slice(), { bounds: FIG.B_RANGE, label: 'The white dot at B: drag it to reshape the triangle' }));
+    w.on((v) => {
+      if (!v) return;
+      st.b = v.slice();
+      const o = f();
+      abc.setVerts({ B: o.B }); apc.setVerts({ P: o.P });
+      reading.setContent(read());
+      x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]);
+      if (!told && span() >= LIVE_SPAN) {
+        told = true;
+        try { ctx.say(LIVE_DONE, 'The same steps work for every shape'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.play(Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
+    await ctx.explore({ done: () => span() >= LIVE_SPAN, progress: () => Math.min(1, span() / LIVE_SPAN) });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
   // ================================================================== the theorem
   const SSS = 'If the three sides of one triangle are equal to the three sides of another triangle, the triangles are congruent.';
   const thmBlock = (ctx) => topBlock(ctx, [{ text: 'S.S.S. Congruence Theorem', size: ctx.narrow ? 16 : 19, color: K.truth }, { text: SSS, size: ctx.narrow ? 15 : 18, gap: 4 }], { maxW: 680 });
@@ -809,7 +1006,7 @@
     answer: 'If the three sides of one triangle are equal to the three sides of another triangle, the triangles are congruent.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.abc = S.def = S.defOff = S.angOff = S.apc = S.pLab = S.rayArc = S.bp = S.a12 = S.a34 = S.n12 = S.n34 = S.whole = S.t = null;
+    S.live = S.drag = null;
     ctx.say();
     const b = thmBlock(ctx);
     S.thm = b.mobs;
@@ -845,6 +1042,7 @@
   }, async (ctx) => {
     await wipe(ctx);
     S.thm = S.thmFigs = null;
+    ctx.tint([...angT('L', K.teal), ...angT('E', K.lav)]); // their arcs draw teal and lavender here (∠G's white)
     ctx.say();
     // the camera leaves room for a second triangle, which only comes after the guess
     camNow(ctx, AAA_SPEC(ctx));
@@ -920,60 +1118,26 @@
     }
   });
 
-  // ================================================================== a shared side
-  const PAK_SPEC = (ins) => ({ x0: FIG.PAK.P[0], x1: FIG.CKA.C[0], y0: FIG.PAK.A[1], y1: FIG.PAK.K[1], lp: 30, rp: 30, tp: 30, bp: 30, ins });
-  beat('pak-fig', {
-    learn: 'In this figure, AP = KC (gold) and PK = CA (pink). △PAK and △CKA share the side $\\overline{AK}$.',
-    teach: 'Look at the two triangles sharing AK',
-    ask: 'What is given about △PAK and △CKA?',
-    answer: 'AP = KC and PK = CA; the two triangles share the side AK.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    S.ways = null;
-    ctx.say();
-    camNow(ctx, PAK_SPEC());
-    const pak = (S.pak = tri(ctx, FIG.PAK)), cka = (S.cka = tri(ctx, FIG.CKA, { omit: ['KA'], labels: { K: '', A: '' } }));
-    await ctx.play(pak.show({ runTime: 1 }));
-    await ctx.play(cka.show({ runTime: 0.8 }));
-    await ctx.play(AnimGroup([pak.mark('AP', { n: 1, color: K.gold }), cka.mark('KC', { n: 1, color: K.gold })]));
-    await ctx.play(AnimGroup([pak.mark('PK', { n: 2, color: K.pink }), cka.mark('CA', { n: 2, color: K.pink })]));
-    await ctx.play(pak.glow('AK'));
-  });
-
-  const SAY_PAK = {
-    sss: 'Yes: AP = KC and PK = CA are given, and AK = KA is shared. Three pairs of sides: S.S.S.',
-    sas: 'No angle is known equal here. With the shared side AK = KA, all three pairs of sides match: S.S.S.',
-    asa: 'No angles are known equal at all. The two given pairs of sides and the shared AK make it S.S.S.',
-  };
-  beat('pak-guess', {
-    learn: 'Which reason proves △PAK ≅ △CKA? Tap one of the three boxes below, then ›.',
-    teach: 'Tap one of the three boxes, then ›',
-    ask: 'AP = KC and PK = CA. Which reason proves △PAK ≅ △CKA?',
-    answer: 'S.S.S.: AP = KC and PK = CA are given, and the shared side AK equals itself (KA), so all three pairs of sides are equal.',
-  }, async (ctx) => {
-    ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'S.S.S.' }]));
-    await ctx.play(cam(ctx, PAK_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'sss' });
-    ctx.say(SAY_PAK[g], 'S.S.S.: AK is the third pair');
-    await ctx.play(w.reveal('sss'));
-    await ctx.play(S.pak.mark('AK', { n: 3, color: K.violet }));
-  });
-
   // ================================================================== your turn: the four-sided figure HODR
   const HD = FIG.HODR, Ept = FIG.E;
   const HODR_SPEC = (ins) => ({ x0: HD.O[0], x1: HD.D[0], y0: HD.R[1], y1: HD.H[1], lp: 34, rp: 34, tp: 30, bp: 30, ins });
+  const HGIVEN = { tex: `${tc(K.muted, '\\text{Given: }')}${tc(K.gold, 'HO = HD')},\\ ${tc(K.pink, 'OR = DR')}`, size: 0 };
+  // the given line at the top, and under it the lines of the reasoning so far (k steps)
+  const hodrTop = (ctx, k) => topBlock(ctx, [Object.assign({}, HGIVEN, { size: ctx.narrow ? 15 : 18 }), ...ytLines(ctx, k)]);
   beat('hodr-fig', {
-    learn: 'Your turn. In this figure, HO = HD (gold) and OR = DR (pink). E is the point where $\\overline{HR}$ crosses $\\overline{OD}$.',
+    learn: 'Your turn. In the figure HODR, the ticks show two pairs of equal sides. E is where $\\overline{HR}$ crosses $\\overline{OD}$.',
     teach: 'Look at the four-sided figure HODR',
     ask: 'What is given about the figure HODR?',
     answer: 'HO = HD and OR = DR; the segments HR and OD cross at E, so E lies between O and D.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.pak = S.cka = S.opts = null;
+    S.ways = null;
+    // the gold and pink pairs draw here; DE is no longer the proof's gold side
+    ctx.tint([...sidesT(['HO', 'HD'], K.gold), ...sidesT(['OR', 'DR'], K.pink), ['DE', null], ['ED', null]]);
     ctx.say();
-    camNow(ctx, HODR_SPEC());
+    const top = hodrTop(ctx, 0);
+    S.ytTop = top.mobs;
+    camNow(ctx, HODR_SPEC(topIns(ctx, top.h)));
     const ui = ctx.uiScale;
     const hor = (S.hor = tri(ctx, { H: HD.H, O: HD.O, R: HD.R })), hdr = (S.hdr = tri(ctx, { H: HD.H, D: HD.D, R: HD.R }, { omit: ['RH'], labels: { H: '', R: '' } }));
     S.od = new PathMob([HD.O, HD.D], { stroke: K.text, width: sw(ctx) * ui, z: 9 });
@@ -984,6 +1148,7 @@
     await ctx.play(AnimGroup([hor.mark('OR', { n: 2, color: K.pink }), hdr.mark('DR', { n: 2, color: K.pink })]));
     await ctx.play(Create(S.od, { runTime: 0.8 }));
     await ctx.play(AnimGroup([FadeIn(S.eDot, { runTime: 0.4 }), Write(S.eLab, { runTime: 0.4 })]));
+    await ctx.play(Write(S.ytTop[0], { runTime: 0.8 }));
   });
 
   const SAY_YT = {
@@ -999,14 +1164,15 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes, it must be' }, { id: 'no', text: 'No' }, { id: 'cant', text: 'Can\'t tell without measuring' }], { markWrong: true }));
-    await ctx.play(cam(ctx, HODR_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(cam(ctx, HODR_SPEC(merge(topIns(ctx, hodrTop(ctx, 0).h), { bottom: w.inset().bottom })), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = (S.ytPick = await ctx.ask(w, { default: 'yes' }));
     ctx.say(SAY_YT[g], 'Yes: E must be the midpoint');
     await ctx.play(w.reveal('yes'));
+    await ctx.play(Indicate(live(S.eDot, S.eLab), { scale: 1.4, runTime: 1.5 })); // the point the question is about
   });
 
-  const WHY_CANT = 'No measuring needed: by S.S.S., △HOR ≅ △HDR (HO = HD, OR = DR, shared HR). Their angles at H correspond: ∡OHE = ∡DHE.';
+  const WHY_CANT = 'No measuring needed: the two given pairs and the shared side HR make △HOR ≅ △HDR by S.S.S. So ∡OHE = ∡DHE.';
   // step k's lines at the top: one line a step, or two on a phone (the congruence, then what it gives)
   const YT = [
     ['\\triangle HOR \\cong \\triangle HDR\\ \\ (\\text{S.S.S.})', tc(K.teal, '\\measuredangle OHE = \\measuredangle DHE')],
@@ -1015,37 +1181,40 @@
   const ytLines = (ctx, k) => YT.slice(0, k).flatMap(([c, r]) => (ctx.narrow ? [c, r] : [`${c}\\quad ${r}`]))
     .map((tex, i) => ({ tex, size: ctx.narrow ? 15 : 18, gap: ctx.narrow ? (i % 2 === 0 ? 10 : 2) : 6 }));
   beat('your-turn-why', {
-    learn: 'Step one, S.S.S.: HO = HD, OR = DR and the shared HR give △HOR ≅ △HDR. Their angles at H correspond, so ∡OHE = ∡DHE.',
+    learn: 'Step one: the two given pairs and the shared side HR make △HOR ≅ △HDR by S.S.S. So their angles at H match: ∡OHE = ∡DHE.',
     teach: 'Watch S.S.S. match △HOR and △HDR',
     ask: 'Why is ∡OHE = ∡DHE?',
     answer: 'HO = HD, OR = DR and HR = HR give △HOR ≅ △HDR by S.S.S.; ∠OHE and ∠DHE are corresponding angles, so they are equal.',
   }, async (ctx) => {
+    ctx.tint([['HR', K.violet], ['RH', K.violet], ...angT('OHE', K.teal), ...angT('DHE', K.teal)]); // HR turns violet, the arcs at H draw teal
     if (S.ytPick === 'cant') ctx.say(WHY_CANT, 'Watch S.S.S. match △HOR and △HDR'); else ctx.say();
     await ctx.play(S.opts.hide());
     S.opts = null;
-    const b = topBlock(ctx, ytLines(ctx, 1));
-    S.ytTop = b.mobs;
+    const b = hodrTop(ctx, 1);
+    const fresh1 = b.mobs.slice(S.ytTop.length);
+    S.ytTop = [...S.ytTop, ...fresh1];
     await ctx.play(cam(ctx, HODR_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }));
     S.shY = [shade(ctx, [HD.H, HD.O, HD.R]), shade(ctx, [HD.H, HD.D, HD.R])];
     // the shared side HR: violet, its ticks below E so they stay clear of E's dot and label
     S.hrTicks = CH4.ticks(ctx.scene, Ept, HD.R, 3, { color: K.violet });
     await ctx.play(AnimGroup([FadeIn(S.shY, { runTime: 0.6 }), S.hor.color('RH', K.violet), S.hrTicks.show()]));
-    await ctx.play(LaggedStart(S.ytTop.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.6 }));
+    await ctx.play(LaggedStart(fresh1.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.6 }));
     const Hp = HD.H;
     S.hArcs = [arcMark(ctx, Hp, HD.O, nudge(Hp, HD.R, HD.O, 9), 1, K.teal, { rpx: ctx.narrow ? 30 : 36 }), arcMark(ctx, Hp, HD.D, nudge(Hp, HD.R, HD.D, 9), 1, K.teal, { rpx: ctx.narrow ? 30 : 36 })];
     await ctx.play(LaggedStart(S.hArcs.map((a) => a.show()), { lagRatio: 0.5 }));
   });
 
   beat('midpoint', {
-    learn: 'Step two, S.A.S.: HO = HD, ∡OHE = ∡DHE and the shared side HE give △HOE ≅ △HDE. So OE = DE: E is the midpoint.',
+    learn: 'Step two: △HOE ≅ △HDE by S.A.S. (a given pair, the angles at H, the shared HE). So OE = DE: E is the midpoint.',
     teach: 'Watch S.A.S. match △HOE and △HDE',
     ask: 'Why is OE = DE?',
     answer: 'HO = HD, ∡OHE = ∡DHE and HE = HE give △HOE ≅ △HDE by S.A.S.; OE and DE are corresponding sides, so they are equal and E is the midpoint of OD.',
   }, async (ctx) => {
+    ctx.tint([...sidesT(['OE', 'DE'], K.truth)]); // the two halves draw blue here
     ctx.say();
     await ctx.play(FadeOut(live(S.shY), { runTime: 0.5 }));
     for (const m of live(S.shY)) ctx.scene.remove(m);
-    const b = topBlock(ctx, ytLines(ctx, 2));
+    const b = hodrTop(ctx, 2);
     const had = S.ytTop.length, fresh = b.mobs.slice(had);
     S.ytTop = [...S.ytTop, ...fresh];
     await ctx.play(cam(ctx, HODR_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }));

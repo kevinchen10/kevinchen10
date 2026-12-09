@@ -64,15 +64,26 @@ test('△LEG and △ION: angles 40°, 60° and 80°, longest side 3, and △ION 
   assert.equal(F.aaaAt(false).ION, F.ION);
 });
 
-test('△PAK and △CKA: AP = KC, PK = CA, sharing AK; HODR: HO = HD, OR = DR, and E is the midpoint of OD', () => {
-  const { P, A, K } = F.PAK, C = F.CKA.C;
-  near(F.dist(A, P), F.dist(K, C)); near(F.dist(P, K), F.dist(C, A));
-  assert.deepEqual(F.CKA.K, K); assert.deepEqual(F.CKA.A, A);
+test('HODR: HO = HD, OR = DR, and E is the midpoint of OD', () => {
   const { H, O, D, R } = F.HODR;
   near(F.dist(H, O), F.dist(H, D)); near(F.dist(O, R), F.dist(D, R));
   assert.deepEqual(F.E, [0, 0.5]);
   near(F.dist(O, F.E), F.dist(F.E, D));
   near(F.dist(O, F.E), 2.5);
+});
+
+test('the live proof figure: B stays in its range, P is B reflected in AC, BP crosses AC between A and C, ∡ABC = ∡APC', () => {
+  const [x0, y0, x1, y1] = F.B_RANGE;
+  assert.deepEqual(F.proofAt(F.ABC.B).P, F.P);
+  assert.deepEqual(F.proofAt([9, -9]).B, [x1, y0]);
+  assert.deepEqual(F.proofAt([-9, 9]).B, [x0, y1]);
+  for (const b of [[x0, y0], [x0, y1], [x1, y0], [x1, y1], [0.6, 2], F.ABC.B]) {
+    const { A, B, C, P } = F.proofAt(b);
+    const X = F.cross(B, P, A, C);
+    assert.ok(X && X[0] > A[0] + 0.5 && X[0] < C[0] - 0.5, `BP crosses AC inside it for B = ${b}`);
+    near(F.dist(A, B), F.dist(A, P)); near(F.dist(C, B), F.dist(C, P));
+    near(F.angleAt(B, A, C), F.angleAt(P, A, C));
+  }
 });
 
 test('the kite: fifteen cells, and the three ways laid out in one row or one column', () => {
