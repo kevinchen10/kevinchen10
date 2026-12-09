@@ -38,9 +38,9 @@ const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const tag = (name, src) => `<script>/* ${name} */\n${safe(src)}\n</script>`;
 
-const SHARED_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/keys.js', 'src/widgets.js', 'src/options.js', 'src/connect.js', 'src/proof.js', 'src/logic.js', 'src/numberline.js', 'src/angles.js', 'src/ch4.js', 'src/ch5.js', 'src/ch7.js', 'src/ch8.js', 'src/ch9.js', 'src/ch10.js', 'src/quote.js', 'src/player.js'];
+const SHARED_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/keys.js', 'src/widgets.js', 'src/options.js', 'src/connect.js', 'src/proof.js', 'src/logic.js', 'src/numberline.js', 'src/angles.js', 'src/ch4.js', 'src/ch5.js', 'src/ch7.js', 'src/ch8.js', 'src/ch9.js', 'src/ch10.js', 'src/ch15.js', 'src/quote.js', 'src/player.js'];
 
-const GUIDE_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/keys.js', 'src/widgets.js', 'src/options.js', 'src/connect.js', 'src/proof.js', 'src/logic.js', 'src/numberline.js', 'src/angles.js', 'src/ch4.js', 'src/ch5.js', 'src/ch7.js', 'src/ch8.js', 'src/ch9.js', 'src/ch10.js', 'src/quote.js', 'src/guide-render.js'];
+const GUIDE_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/keys.js', 'src/widgets.js', 'src/options.js', 'src/connect.js', 'src/proof.js', 'src/logic.js', 'src/numberline.js', 'src/angles.js', 'src/ch4.js', 'src/ch5.js', 'src/ch7.js', 'src/ch8.js', 'src/ch9.js', 'src/ch10.js', 'src/ch15.js', 'src/quote.js', 'src/guide-render.js'];
 
 // The opening quote of a lesson comes from quotes.json, keyed by the lesson's folder name.
 // (A lesson.config.json may carry its own "quote" object instead; the test fixtures do.)
