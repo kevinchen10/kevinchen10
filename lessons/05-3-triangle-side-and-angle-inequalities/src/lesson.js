@@ -99,8 +99,8 @@
 
   // ================================================================== 2. portrait: the hook
   beat('portrait', {
-    learn: 'This is a portrait of the young King Edward VI of England, painted about 480 years ago. From the front, it looks badly stretched.',
-    teach: 'A stretched portrait of a king.',
+    learn: 'A stand-in for a famous portrait of young King Edward VI of England, painted in 1546. From the front, it looks badly stretched.',
+    teach: 'Our stand-in for a stretched portrait.',
     ask: 'What is odd about the portrait?',
     answer: 'From the front, the face is stretched sideways almost past recognition.',
   }, async (ctx) => {
@@ -202,10 +202,10 @@
 
   // ================================================================== 4. overhead
   beat('overhead', {
-    learn: 'From above: edge AB, eye E. EA and EB are your lines of sight (the straight paths from your eye to each edge). They make triangle EAB.',
-    teach: 'From above: edge AB, eye E, triangle EAB.',
-    ask: 'What do the eye and the picture’s edge make, seen from above?',
-    answer: 'Triangle EAB: the picture’s edge AB and the two lines of sight EA and EB.',
+    learn: 'Seen from above, the picture is just a segment AB: A is its left edge, B its right. Your eye stands in front of it, at E.',
+    teach: 'Seen from above: picture AB, eye E.',
+    ask: 'What does the picture look like from above, and where are its edges?',
+    answer: 'A segment AB: A is the picture’s left edge and B its right edge; the eye E stands in front of it.',
   }, async (ctx) => {
     ctx.say();
     await fadeAway(ctx, S.portParts, 0.8);
@@ -215,6 +215,17 @@
     await ctx.play(FIG.drawWall(ov.wall));
     await ctx.play(AnimGroup([ov.AB.show({ runTime: 0.9 }), Write(vA.nameMob, { runTime: 0.6 }), Write(vB.nameMob, { runTime: 0.6 })]));
     await ctx.play(AnimGroup([ov.eye.show(), Write(vE.nameMob, { runTime: 0.6 })]));
+  });
+
+  // ================================================================== sight-lines: the two lines of sight close the triangle
+  beat('sight-lines', {
+    learn: 'EA and EB are your lines of sight: the straight paths from your eye to the two edges. With AB, they make triangle EAB.',
+    teach: 'Lines of sight EA and EB: triangle EAB.',
+    ask: 'What do the eye and the picture make, seen from above?',
+    answer: 'Triangle EAB: the picture AB and the two lines of sight EA and EB.',
+  }, async (ctx) => {
+    ctx.say();
+    const ov = S.ov;
     await ctx.play(LaggedStart([ov.EA.show({ runTime: 0.9 }), ov.EB.show({ runTime: 0.9 })], { lagRatio: 0.5 }));
     await ctx.play(triFlash([OV.A, OV.B, ov.st.p]));
   });
@@ -250,8 +261,8 @@
 
   // ================================================================== 6. centered
   beat('centered', {
-    learn: 'Here you stand in the middle. Your eye is as far from A as from B: EA = EB. A triangle with two equal sides is called *isosceles*.',
-    teach: 'Centered: EA = EB, an isosceles triangle.',
+    learn: 'Here you stand in the middle. Your eye is as far from A as from B: ${\\mathrm{EA} = \\mathrm{EB}}$. A triangle with two equal sides is called *isosceles*.',
+    teach: 'Centered: ${\\mathrm{EA} = \\mathrm{EB}}$, an isosceles triangle.',
     ask: 'When the eye is centered, how do EA and EB compare?',
     answer: 'They are equal (5 and 5): triangle EAB is isosceles.',
   }, async (ctx) => {
@@ -280,7 +291,7 @@
     await ctx.play(cam(ctx, ovSpec(ctx, { bottom: w.inset().bottom }), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'eq' });
-    const wrong = 'Not when centered: EA = EB, and the angles opposite equal sides are equal (the Isosceles Triangle Theorem). Both are 53°.';
+    const wrong = 'Not when centered: ${\\mathrm{EA} = \\mathrm{EB}}$, and the angles opposite equal sides are equal (the Isosceles Triangle Theorem). Both are 53°.';
     const SAY = {
       eq: 'Equal, 53° each: flip the figure left to right and it looks the same. Angles opposite equal sides are equal: the *Isosceles Triangle Theorem*.',
       gt: wrong, lt: wrong,
@@ -295,8 +306,8 @@
 
   // ================================================================== 8. near-edge
   beat('near-edge', {
-    learn: 'Now walk close to edge B, where the face looked normal. Your eye is much farther from A than from B: EA > EB.',
-    teach: 'Near edge B: EA > EB.',
+    learn: 'Now walk close to edge B, where the face looked normal. Your eye is much farther from A than from B: ${\\mathrm{EA} > \\mathrm{EB}}$.',
+    teach: 'Near edge B: ${\\mathrm{EA} > \\mathrm{EB}}$.',
     ask: 'Near edge B, which line of sight is longer?',
     answer: 'EA: about 5.8 against 2.3.',
   }, async (ctx) => {
@@ -344,9 +355,9 @@
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
   beat('drag-eye', {
-    learn: 'Drag the white dot on the eye close to A, then close to B. Blue boxes in the readouts above mark the longer side and the larger angle.',
+    learn: 'Drag the white dot on the eye near A, then near B. Blue boxes in the numbers at the top mark the longer side and the larger angle.',
     teach: 'Drag the white dot: near A, then near B.',
-    ask: 'What pattern did the readouts show?',
+    ask: 'What pattern did the numbers at the top show?',
     answer: 'The larger angle was always opposite the longer side; when the sides were equal, so were the angles.',
   }, async (ctx) => {
     ctx.say();
@@ -403,7 +414,7 @@
   const THM1 = 'Unequal Sides Theorem: if two sides of a triangle are unequal, the angles opposite them are unequal, and the larger angle is opposite the longer side.';
   const THM2 = 'Unequal Angles Theorem: if two angles of a triangle are unequal, the sides opposite them are unequal, and the longer side is opposite the larger angle.';
   beat('theorem', {
-    learn: 'In fact every triangle does, and we’ll prove it. Call it the *Unequal Sides Theorem*: the larger angle is opposite the longer side.',
+    learn: 'Every triangle does, as we’ll prove: the *Unequal Sides Theorem*. The larger angle faces (in the quote, “is subtended by”) the longer side.',
     teach: 'The Unequal Sides Theorem.',
     ask: 'State the Unequal Sides Theorem.',
     answer: 'If two sides of a triangle are unequal, the angles opposite them are unequal, and the larger angle is opposite the longer side.',
@@ -416,13 +427,15 @@
   });
 
   // ================================================================== the proof figure
-  // the notes: a column beside the figure on a wide stage, a grid of two columns above it on a narrow one (three rows for the
-  // proof: Given | Prove, CD = CA | ∡1 = ∡2, the line that is rewritten step by step | ∡2 > ∡B; the converse uses a fourth)
-  function notesFrame(ctx, rows = 3) {
+  // the notes: a column beside the figure on a wide stage; above it on a narrow one, where "Given" and "Prove" each take a
+  // full row (so both keep the notes' size) and the proof's lines share a grid of two columns under them: CD = CA | ∡1 = ∡2,
+  // the line that is rewritten step by step | ∡2 > ∡B. The converse places its own rows (casePos).
+  function notesFrame(ctx) {
     const ui = ctx.uiScale;
     if (ctx.narrow) {
       const lh = Math.round(28 * ui), top = ctx.insets.top + 4, colW = stageW(ctx) / 2, x0 = centerX(ctx) - stageW(ctx) / 2;
-      return { ins: { top: rows * lh + 8 }, at: (k) => [x0 + ((k % 2) + 0.5) * colW, top + (Math.floor(k / 2) + 0.5) * lh], align: 'center', width: colW - 8, size: 15, lh, x0, colW, top };
+      const at = (k) => (k < 2 ? [centerX(ctx), top + (k + 0.5) * lh] : [x0 + ((k % 2) + 0.5) * colW, top + (Math.floor(k / 2) + 1.5) * lh]);
+      return { ins: { top: 4 * lh + 8 }, at, align: 'center', width: colW - 8, widthAt: (k) => (k < 2 ? stageW(ctx) - 16 : colW - 8), size: 15, lh, x0, colW, top };
     }
     const lh = Math.round(34 * ui);
     const colW = Math.round(Math.min(330 * ui, 0.36 * stageW(ctx)));
@@ -432,7 +445,7 @@
   }
   // o.left: the row's left edge in px (a centered row of a phone then starts there instead)
   function note(ctx, k, tex, o = {}) {
-    const f = S.nf, ui = ctx.uiScale, maxW = o.width || f.width;
+    const f = S.nf, ui = ctx.uiScale, maxW = o.width || (f.widthAt ? f.widthAt(k) : f.width);
     let size = o.size || f.size;
     const w = W.measure(tex, { tex: true, size: size * ui }).w;
     if (w > maxW) size = size * maxW / w;
@@ -442,6 +455,17 @@
     m.box = { at, w: Math.min(w, maxW), align };
     S.notes[k] = m;
     return m;
+  }
+  // the proof's "Given" and "Prove" rows share one size: the smaller of the two that fit their column, so on a phone the
+  // goal is not drawn smaller than the given beside it
+  const GIVEN_TEX = `\\text{Given: }${gd(nm('BC'))} > ${pr(nm('AC'))}`;
+  const PROVE_TEX = `\\text{Prove: }${tl(mA('CAB'))} > ${pk(mA('B'))}`;
+  function headSize(ctx) {
+    const f = S.nf, ui = ctx.uiScale;
+    return Math.min(...[GIVEN_TEX, PROVE_TEX].map((tex, k) => {
+      const room = f.widthAt ? f.widthAt(k) : f.width, w = W.measure(tex, { tex: true, size: f.size * ui }).w;
+      return w > room ? f.size * room / w : f.size;
+    }));
   }
   const noteLeft = (m) => (m.box.align === 'left' ? m.box.at[0] : m.box.at[0] - m.box.w / 2);
   // rewrite note row k in place: the symbols that stay keep their places, the rest fade out or fly in (from `extra` rows).
@@ -466,7 +490,7 @@
   // ================================================================== 13. proof-figure
   beat('proof-figure', {
     learn: 'Trying triangles can’t cover them all, so here is a proof. Take any triangle ABC whose side BC is longer than its side AC.',
-    teach: 'Triangle ABC with BC > AC.',
+    teach: 'Triangle ABC with ${\\mathrm{BC} > \\mathrm{AC}}$.',
     ask: 'Why does the pattern need a proof?',
     answer: 'Trying positions shows a pattern in the triangles we tried; only a proof shows it for every triangle.',
   }, async (ctx) => {
@@ -484,13 +508,13 @@
     t.seg('B', 'C', { color: K.gold }); t.seg('C', 'A', { color: K.peri });
     await ctx.play(t.seg('B', 'C').flash());
     await ctx.play(t.seg('C', 'A').flash());
-    const m = note(ctx, 0, `\\text{Given: }${gd(nm('BC'))} > ${pr(nm('AC'))}`);
+    const m = note(ctx, 0, GIVEN_TEX, { size: headSize(ctx) });
     await ctx.play(Write(m, { runTime: 0.9 }));
   });
 
   // ================================================================== 14. goal
   beat('goal', {
-    learn: 'Facing the longer side is the angle at A; we write it in full, $\\angle CAB$. Facing the shorter is $\\angle B$. Goal: $\\measuredangle CAB > \\measuredangle B$.',
+    learn: 'Facing the longer side is the angle at A; A will soon have three angles, so we call it $\\angle CAB$. Facing the shorter is $\\angle B$. Goal: $\\measuredangle CAB > \\measuredangle B$.',
     teach: 'Prove: $\\measuredangle CAB > \\measuredangle B$.',
     ask: 'Which angles are opposite BC and AC?',
     answer: '∠CAB is opposite BC; ∠B is opposite AC.',
@@ -503,7 +527,7 @@
     await ctx.play(AnimGroup([S.pf.cab.flash(), t.seg('B', 'C').flash()]));
     await ctx.play(S.pf.b.show());
     await ctx.play(AnimGroup([S.pf.b.flash(), t.seg('C', 'A').flash()]));
-    const m = note(ctx, 1, `\\text{Prove: }${tl(mA('CAB'))} > ${pk(mA('B'))}`);
+    const m = note(ctx, 1, PROVE_TEX, { size: headSize(ctx) });
     await ctx.play(Write(m, { runTime: 0.9 }));
   });
 
@@ -516,7 +540,7 @@
     return { size, width, h, at: [centerX(ctx) - right / 2, ctx.size.h - ctx.insets.bottom - 6 * ui - h / 2], ins: { bottom: Math.round(h + 14 * ui) } };
   }
   beat('need', {
-    learn: 'The given is about sides; the goal is about angles. The one theorem we have that turns sides into angles needs two equal sides.',
+    learn: 'The given is about sides, the goal about angles. Our tool for that, the Isosceles Triangle Theorem, works only with two equal sides.',
     teach: 'Sides to angles: only equal sides so far.',
     ask: 'What does the proof have to get from, and to? Which theorem we already know does that, and why can’t it be used as it is?',
     answer: 'From sides (BC > AC) to angles (∡CAB > ∡B). The Isosceles Triangle Theorem turns sides into angles, but only equal sides into equal angles, and BC and AC are unequal.',
@@ -542,7 +566,8 @@
     ctx.say();
     const t = S.tri;
     await ctx.play(t.seg('C', 'A').flash());
-    S.q = new Label('?', { at: SD.along(PF.C, PF.B, 0.5 * SD.dist(PF.C, PF.B)), dx: 16 * ctx.uiScale, dy: -16 * ctx.uiScale, size: ctx.narrow ? 20 : 24, color: K.muted, z: 20 });
+    // the "?" sits inside the triangle, not on a side, so it does not point at the answer
+    S.q = new Label('?', { at: [(PF.A[0] + PF.B[0] + PF.C[0]) / 3, (PF.A[1] + PF.B[1] + PF.C[1]) / 3], size: ctx.narrow ? 20 : 24, color: K.muted, z: 20 });
     await ctx.play(Write(S.q, { runTime: 0.6 }));
     await ctx.wait(2.2);
     await ctx.play(AnimGroup([t.seg('C', 'A').flash(), Indicate(S.q, { scale: 1.3 })]));
@@ -550,10 +575,10 @@
 
   // ================================================================== 15. swing
   beat('swing', {
-    learn: 'Copy CA onto the longer side: swing a compass of length CA from C onto CB. CA < CB, so it lands at D between C and B: CD = CA.',
-    teach: 'D on CB with CD = CA.',
+    learn: 'Copy CA onto the longer side: open a compass to CA and swing it from C onto CB. Since ${\\mathrm{CA} < \\mathrm{CB}}$, it lands at D between C and B.',
+    teach: 'D on CB with ${\\mathrm{CD} = \\mathrm{CA}}$.',
     ask: 'How is D chosen, and why does it fall between C and B?',
-    answer: 'D is on CB with CD = CA (Ruler Postulate); CA < CB, so D lies between C and B.',
+    answer: 'D is the point of ray CB with CD = CA (the Ruler Postulate gives exactly one such point); CA < CB, so D lies between C and B.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, len = ctx.narrow ? 10 : 12;
@@ -571,7 +596,7 @@
 
   // ================================================================== 16. isosceles
   beat('isosceles', {
-    learn: 'Join A to D. Triangle ACD has CA = CD, so it is isosceles, and the angles opposite those equal sides are equal: $\\measuredangle 1 = \\measuredangle 2$.',
+    learn: 'Join A to D. Triangle ACD has ${\\mathrm{CA} = \\mathrm{CD}}$, so it is isosceles, and the angles opposite those equal sides are equal: $\\measuredangle 1 = \\measuredangle 2$.',
     teach: '$\\measuredangle 1 = \\measuredangle 2$: Isosceles Triangle Theorem.',
     ask: 'Why is ∡1 = ∡2?',
     answer: '△ACD is isosceles (CA = CD); the angles opposite its equal sides are equal (Isosceles Triangle Theorem).',
@@ -628,7 +653,7 @@
   // ================================================================== 19. exterior-guess
   const EXT_ITEMS = [{ id: 'ext', text: 'An exterior angle of △ADB' }, { id: 'rem', text: 'A remote interior angle of △ADB' }, { id: 'neither', text: 'Neither' }];
   beat('exterior-guess', {
-    learn: 'Now $\\angle 2$ must beat $\\angle B$. In triangle ADB, is $\\angle 2$ an exterior angle, a remote interior angle, or neither? Tap a box below.',
+    learn: 'To finish, we need $\\measuredangle 2 > \\measuredangle B$. In triangle ADB, is $\\angle 2$ an exterior angle, a remote interior angle or neither? Tap one of the three boxes.',
     teach: 'Tap exterior, remote interior or neither.',
     ask: 'Why is ∡2 > ∡B?',
     answer: '∠2 is an exterior angle of △ADB (it forms a linear pair with ∠ADB) and ∠B a remote interior angle, so ∡2 > ∡B (Exterior Angle Theorem).',
@@ -756,6 +781,21 @@
     await ctx.play(Write(S.proofQ, { runTime: 0.7 }));
   });
 
+  // ================================================================== converse-idea: why not prove it straight, and what to try instead
+  beat('converse-idea', {
+    learn: 'The Unequal Sides Theorem only goes from sides to angles. So try each way the two sides could compare: which fits the unequal angles?',
+    teach: 'Try each way the two sides could compare.',
+    ask: 'Why can’t the Unequal Sides Theorem prove its converse straight away, and what can we try instead?',
+    answer: 'It starts from sides, and the converse starts from angles. Instead, try each way the two sides could compare (longer, equal, shorter) and see which fits the given angles.',
+  }, async (ctx) => {
+    ctx.say();
+    // the tool we have, in its gray frame, pulses; then a pause: no buttons, just a question
+    const fp = S.box1.frame.pts, ring = new PathMob([...fp, fp[0]], { space: 'hud', stroke: K.text, width: 1.5, z: 29 });
+    await ctx.play(AnimGroup([Indicate(S.box1.txt, { scale: 1.04, runTime: 0.9 }), ShowPassingFlash(ring, { color: K.text, strokeWidth: 3, runTime: 1.1, width: 0.4 })]));
+    await ctx.wait(2.2);
+    await ctx.play(Indicate(S.box2.txt, { scale: 1.03, runTime: 0.8 }));
+  });
+
   // ================================================================== the converse figure: C slides along y = 3.4
   const CS = SD.CASES;
   // the notes: "Given" and "Prove" in the first two rows, the three cases under them (k = 2, 3, 4); on a phone each of
@@ -774,8 +814,8 @@
   // ================================================================== 24. three-cases
   const CASES = [['gt', '>'], ['eq', '='], ['lt', '<']];
   beat('three-cases', {
-    learn: 'Now the angle at A is given larger than the angle at B, and we want to prove BC > AC. Exactly one of these three is true.',
-    teach: 'Given: larger angle at A. Prove: BC > AC.',
+    learn: 'Given: the angle at A is larger than the angle at B. Prove ${\\mathrm{BC} > \\mathrm{AC}}$. By the three possibilities property, exactly one of these is true.',
+    teach: 'Given: larger angle at A. Prove: ${\\mathrm{BC} > \\mathrm{AC}}$.',
     ask: 'What is given, what must be proved, and in which three ways can BC and AC compare?',
     answer: 'Given ∡CAB > ∡B; prove BC > AC. BC > AC, BC = AC or BC < AC: exactly one is true (three possibilities property).',
   }, async (ctx) => {
@@ -804,8 +844,8 @@
 
   // ================================================================== 25. suppose: the indirect proof's assumption
   beat('suppose', {
-    learn: 'Suppose BC > AC is false. Then BC = AC or BC < AC. We’ll show that each one leads to a contradiction.',
-    teach: 'Suppose not: then BC = AC or BC < AC.',
+    learn: 'Suppose ${\\mathrm{BC} > \\mathrm{AC}}$ is false. Then ${\\mathrm{BC} = \\mathrm{AC}}$ or ${\\mathrm{BC} < \\mathrm{AC}}$. We’ll show that each one leads to a contradiction.',
+    teach: 'Suppose ${\\mathrm{BC} > \\mathrm{AC}}$ is false.',
     ask: 'With what assumption does this proof begin?',
     answer: 'That BC > AC is false; then BC = AC or BC < AC (three possibilities property).',
   }, async (ctx) => {
@@ -819,8 +859,8 @@
 
   // ================================================================== 26. equal-case
   beat('equal-case', {
-    learn: 'If BC = AC, the triangle is isosceles, so the angles opposite those sides are equal. But the angle at A is given larger: a contradiction.',
-    teach: 'BC = AC is ruled out.',
+    learn: 'If ${\\mathrm{BC} = \\mathrm{AC}}$, the triangle is isosceles, so the angles opposite those sides are equal. But the angle at A is given larger: a contradiction.',
+    teach: '${\\mathrm{BC} = \\mathrm{AC}}$ is ruled out.',
     ask: 'Why can’t BC = AC?',
     answer: 'Then ∡CAB = ∡B (Isosceles Triangle Theorem), contradicting ∡CAB > ∡B.',
   }, async (ctx) => {
@@ -844,8 +884,8 @@
     { id: 'gt', text: '\\measuredangle CAB > \\measuredangle B', tex: true },
   ];
   beat('less-case', {
-    learn: 'If BC < AC, what does the Unequal Sides Theorem say about the angles? Tap one of the three comparisons below.',
-    teach: 'Tap the comparison BC < AC gives.',
+    learn: 'If ${\\mathrm{BC} < \\mathrm{AC}}$, what does the Unequal Sides Theorem say about the angles? Tap one of the three comparisons below.',
+    teach: 'Tap the comparison ${\\mathrm{BC} < \\mathrm{AC}}$ gives.',
     ask: 'If BC < AC, what follows, and what does it contradict?',
     answer: '∡CAB < ∡B (Unequal Sides Theorem: the angle opposite the longer side AC is ∠B), contradicting ∡CAB > ∡B.',
   }, async (ctx) => {
@@ -854,8 +894,8 @@
     S.cv.tk = null;
     const w = (S.opts = options(ctx, LESS_ITEMS));
     await ctx.play(cam(ctx, caseSpec(ctx, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    // C stays where BC = AC while the question is asked: the picture must not show the answer before the tap
     await ctx.play(Indicate(S.caseRows[2], { scale: 1.15 }));
-    await ctx.play(glideX(S.cst, CS.lt, 1.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'lt' });
     const SAY = {
@@ -863,8 +903,9 @@
       gt: 'That’s what we were given, not what follows. If AC is longer, the angle opposite it, $\\angle B$, is larger: $\\measuredangle CAB < \\measuredangle B$.',
       eq: 'Equal angles come with equal sides. If AC is longer, the angle opposite it, $\\angle B$, is larger: $\\measuredangle CAB < \\measuredangle B$.',
     };
-    ctx.say(SAY[g], 'A contradiction: BC < AC is ruled out.');
-    await ctx.play(w.reveal('lt'));
+    ctx.say(SAY[g], '${\\mathrm{BC} < \\mathrm{AC}}$ is ruled out too.');
+    // then C slides on until AC is the longer side, and the picture confirms it: ∠B grows past ∠CAB
+    await ctx.play(AnimGroup([w.reveal('lt'), glideX(S.cst, CS.lt, 1.8)]));
     await ctx.play(AnimGroup([S.ct.seg('C', 'A').flash(), S.cv.b.flash()]));
     S.cv.s2 = strike(ctx, S.caseRows[2]);
     await ctx.play(Create(S.cv.s2, { runTime: 0.6 }));
@@ -872,8 +913,8 @@
 
   // ================================================================== 28. only-one
   beat('only-one', {
-    learn: 'Both ways for BC not to be longer contradict the given, so BC > AC. Suppose the opposite, reach a contradiction: an *indirect proof*.',
-    teach: 'So BC > AC: an indirect proof.',
+    learn: 'Both ways for BC not to be longer contradict the given, so ${\\mathrm{BC} > \\mathrm{AC}}$. Suppose the opposite, reach a contradiction: an *indirect proof*.',
+    teach: 'So ${\\mathrm{BC} > \\mathrm{AC}}$: an indirect proof.',
     ask: 'What do the two contradictions tell us, and what kind of proof is this?',
     answer: 'The supposition that BC > AC is false cannot hold, so BC > AC. Supposing the opposite and reaching a contradiction is an indirect proof.',
   }, async (ctx) => {
@@ -928,7 +969,7 @@
   // ================================================================== 36. your-turn-why
   const rumSpec = (ctx, ins) => ({ x0: -3.5, x1: 3.5, y0: -0.1, y1: 2.45, topPx: 30, botPx: 30, ins, maxS: 90 });
   beat('your-turn-why', {
-    learn: 'RU faces $100^\\circ$, so it’s longest; RM faces $30^\\circ$, so it’s shortest. A $100^\\circ$ angle is obtuse, so RUM is an obtuse triangle.',
+    learn: 'By the Unequal Angles Theorem, RU (facing $100^\\circ$) is longest, RM (facing $30^\\circ$) shortest. With a $100^\\circ$ angle, RUM is an obtuse triangle.',
     teach: 'Longest RU, shortest RM; obtuse.',
     ask: 'Which side of △RUM is the shortest, and what kind of triangle is RUM?',
     answer: 'RM, opposite the smallest angle, ∠U (30°), by the Unequal Angles Theorem. ∡M = 100° is obtuse, so RUM is an obtuse triangle.',
@@ -955,7 +996,7 @@
 
   // ================================================================== 37. resolve
   beat('resolve', {
-    learn: 'Back to the portrait, from above. Near edge B, EA is the longer line of sight, so the angle at B must be larger: the theorem says so.',
+    learn: 'Back to the portrait from above. Near edge B, EA is the longer line of sight, so the Unequal Sides Theorem says $\\angle B$ must be larger.',
     teach: 'Near edge B: EA is longer, so $\\measuredangle B > \\measuredangle A$.',
     ask: 'Seen from near edge B, which angle is larger, and why must it be?',
     answer: '∠B, because it is opposite the longer side, EA (Unequal Sides Theorem).',
@@ -1033,7 +1074,7 @@
 
   // ================================================================== 40. teaser
   beat('teaser', {
-    learn: 'Next: a frog jumps 4 feet, then 6 feet. If it doesn’t turn, it lands 10 feet from the start. If it turns, could it land 8 feet away? 12 feet?',
+    learn: 'Next: a frog jumps 4 feet, turns, then jumps 6 feet. Could it land 8 feet from where it started? 12 feet?',
     teach: 'Next: The Triangle Inequality Theorem.',
     ask: 'After jumps of 4 feet and 6 feet, could the frog land 8 feet from where it started? 12 feet?',
     answer: 'Open; the next lesson shows that 8 feet is possible and 12 feet is not: without a turn the frog lands 10 feet away, and with one it lands less than 10 feet away.',

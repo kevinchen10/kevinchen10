@@ -41,7 +41,7 @@ const nextLocked = (page) => page.evaluate(() => document.getElementById('next')
 // the caption without KaTeX's hidden MathML copy, all white space removed (KaTeX spaces relations with margins, not spaces)
 const capS = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, '').replace(/∘/g, '°'); }); // KaTeX draws ^\circ as ∘
 // guide text without its $ signs and TeX commands, as a reader sees it
-const plain = (s) => s.replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-z]+ ?/g, '').replace(/[{}]/g, '');
+const plain = (s) => s.replace(/\u00a0/g, ' ').replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-z]+ ?/g, '').replace(/[{}]/g, '');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
 async function finishGuess(page) {
   await page.evaluate(() => document.getElementById('next').click());
@@ -75,7 +75,7 @@ async function dragWorld(page, from, to) {
 const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '').replace(/∘/g, '°'); }));
 
 
-const N = 36;
+const N = 38;
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
@@ -241,8 +241,8 @@ test('first-timer order: each thing is shown before it is named or asked about',
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  const chain = ['portrait', 'edge', 'overhead', 'opposite', 'centered', 'centered-angles', 'near-edge', 'near-angles', 'drag-eye', 'pattern', 'theorem',
-    'proof-figure', 'goal', 'need', 'idea', 'swing', 'isosceles', 'part', 'swap', 'exterior-guess', 'chain', 'proof-table', 'converse', 'confess', 'three-cases',
+  const chain = ['portrait', 'edge', 'overhead', 'sight-lines', 'opposite', 'centered', 'centered-angles', 'near-edge', 'near-angles', 'drag-eye', 'pattern', 'theorem',
+    'proof-figure', 'goal', 'need', 'idea', 'swing', 'isosceles', 'part', 'swap', 'exterior-guess', 'chain', 'proof-table', 'converse', 'confess', 'converse-idea', 'three-cases',
     'suppose', 'equal-case', 'less-case', 'only-one', 'your-turn', 'your-turn-why',
     'resolve', 'resolve-view', 'takeaway', 'teaser'];
   for (let i = 1; i < chain.length; i++) before(chain[i - 1], chain[i]);
@@ -282,8 +282,10 @@ test('a takeaway beat states the theorems on screen, between the resolve and the
 test('the indirect proof states its goal and its assumption; the letter rule comes with the first opposite sides; RUM is obtuse', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
-  assert.match(plain(g['three-cases'].learn), /we want to prove BC > AC/);
-  assert.match(g.suppose.learn, /^Suppose BC > AC is false\. Then BC = AC or BC < AC/);
+  assert.match(plain(g['three-cases'].learn), /Prove BC > AC\. By the three possibilities property, exactly one of these is true/);
+  assert.match(g['converse-idea'].learn, /only goes from sides to angles/);
+  assert.match(g.portrait.learn, /^A stand-in for a famous portrait/);
+  assert.match(plain(g.suppose.learn), /^Suppose BC > AC is false\. Then BC = AC or BC < AC/);
   assert.match(g.suppose.ask, /assumption/);
   assert.match(g['only-one'].learn, /Suppose the opposite, reach a contradiction: an \*indirect proof\*/);
   assert.match(g.opposite.teach, /EB: no A in its name/);
@@ -346,13 +348,14 @@ test('the proof line is rewritten in place (∡CAB > ∡1, > ∡2, > ∡B), and 
 test('the construction is motivated before it is built, and the teaser asks the next lesson’s own question', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
-  assert.match(g.need.learn, /needs two equal sides/);
+  assert.match(g.need.learn, /the Isosceles Triangle Theorem, works only with two equal sides/);
   assert.match(g.idea.learn, /\?/);
   assert.doesNotMatch(g.idea.learn + g.need.learn, /compass|\bD\b/);
   assert.match(g.swing.learn, /^Copy CA onto the longer side/);
   await goTo(page, await idx(page, 'need')); await settle(page);
   assert.match(await page.evaluate(() => document.body.innerText), /Isosceles Triangle Theorem: equal sides face equal angles/);
-  assert.match(plain(g.teaser.learn), /8 feet away\? 12 feet\?/);
+  assert.match(plain(g.teaser.learn), /8 feet from where it started\? 12 feet\?/);
+  assert.doesNotMatch(g.teaser.learn, /10 feet/);
   assert.doesNotMatch(g.teaser.answer, /\b2 feet/);
   assert.deepEqual(errors, []);
   await ctx.close();
