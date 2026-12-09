@@ -20,7 +20,8 @@
     { id: 'sub', l: '7', r: '3x-8', lf: () => 7, rf: (x) => 3 * x - 8, why: 'subtraction property (x taken from each side)' },
     { id: 'add', l: '15', r: '3x', lf: () => 15, rf: (x) => 3 * x, why: 'addition property (8 added to each side)' },
     { id: 'div', l: '5', r: 'x', lf: () => 5, rf: (x) => x, why: 'division property (each side divided by 3)' },
-    { id: 'sym', l: 'x', r: '5', lf: (x) => x, rf: () => 5, why: 'symmetric property' },
+    // swapped: x and 5 trade places, each keeping the color it had in line 5 (x gold, 5 teal)
+    { id: 'sym', swapped: true, l: 'x', r: '5', lf: (x) => x, rf: () => 5, why: 'symmetric property' },
   ];
   // the two sides of a line at a given x
   EQ.sides = (id, x) => { const s = EQ.STEPS.find((t) => t.id === id); return [s.lf(x), s.rf(x)]; };
@@ -37,7 +38,8 @@
     transitive: cast.every((a) => cast.every((b) => cast.every((c) => !(rel(a, b) && rel(b, c)) || rel(a, c)))),
   });
   EQ.isEquivalence = (rel, cast) => { const p = EQ.props(rel, cast); return p.reflexive && p.symmetric && p.transitive; };
-  // the cast the lesson draws: three snails, a row of balls with colors and heights, three friends
+  // the casts the tests check the three relations on: three snails, a row of balls (these exist only for the tests; the
+  // lesson draws the snails and the three friends, never the balls)
   EQ.SNAIL_PACE = { A: 2, B: 2, C: 2 };   // every snail crawls 2 units a minute
   EQ.BALLS = [{ id: 'p', color: 'red', age: 5 }, { id: 'q', color: 'red', age: 3 }, { id: 'r', color: 'blue', age: 3 }, { id: 's', color: 'blue', age: 1 }];
   EQ.FRIENDS = [['A', 'B'], ['B', 'C']];   // A knows B, B knows C, A does not know C

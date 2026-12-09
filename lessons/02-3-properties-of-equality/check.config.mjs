@@ -22,7 +22,7 @@ export default {
   figure: (id) => {
     const BARS = [[-1, -3.6], [25, 2.4]], ROOTS = [[-4.5, -0.3], [4.5, 3.9]];
     return ({ 'two-bars': BARS, bars: BARS, 'same-number': [[-1, -0.5], [25, 1]],
-      square: [[-0.6, -0.4], [3.2, 3.2]], squares: ROOTS, 'root-sign': ROOTS, 'mtal-points': [[-1, -0.6], [7, 0.6]], mtal: [[-1, -0.6], [7, 0.6]] }[id] || null);
+      squares: ROOTS, 'root-sign': ROOTS, 'mtal-points': [[-1, -0.6], [7, 0.6]], mtal: [[-1, -0.6], [7, 0.6]] }[id] || null);
   },
   act: {
     bars,

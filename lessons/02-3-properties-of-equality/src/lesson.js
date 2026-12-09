@@ -1,4 +1,4 @@
-// "Properties of Equality": the opening quote, then 35 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "Properties of Equality": the opening quote, then 36 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them. S holds what later beats reuse; the first real beat (opinion) resets it, so replaying
 // the beats up to any step always rebuilds the same picture.
 // Written for a first-time learner: every object is on screen before a caption names it or asks about it, one idea per beat,
@@ -6,7 +6,8 @@
 // Colors: the left side of an equation teal, the right side gold (in the laws, a is always teal, b gold and c pink), property
 // names white, the learner's guess yellow and the truth blue; green and red only mean right and wrong.
 // The captions use the same colors (tints(), called by every beat): a side or a letter drawn teal, gold or pink is that color in
-// the words while its picture is up, never more than three tinted names in one caption, and nothing is tinted before a guess.
+// the words while its picture is up, never more than three tinted names in one caption, and nothing is tinted before a guess
+// unless it is only the line being asked about (line 4's 15 and 3x, which give nothing away).
 // Each rewritten line of an equation is shown by moving its symbols (TransformMatchingTex): a copy of the line above slides
 // down into the new line, and a symbol that comes from elsewhere (a substituted 3) flies in from where it is written.
 (function (root) {
@@ -41,6 +42,7 @@
     c: [['c', K.third, 'tex']],
     line1: [['4x - 8', K.right, 'tex']],
     line3: [['7', K.left, 'tex'], ['3x - 8', K.right, 'tex']],
+    line4: [['15', K.left, 'tex'], ['3x', K.right, 'tex']],
     y3: [['y', K.left, 'tex'], ['3', K.right]],
     mtal: [['MT', K.left, 'tex'], ['AL', K.right, 'tex']],
   };
@@ -288,7 +290,7 @@
     learn: 'Under the bars, a line of values for $x$ holds a gray dot. Drag the dot along it until the two bars are the same length.',
     teach: 'Drag the gray dot until the bars match.',
     ask: 'For which x are the bars equal? Is there more than one answer?',
-    answer: 'Only x = 5: 7 + 5 = 12 and 4(5 − 2) = 12.',
+    answer: 'x = 5: 7 + 5 = 12 and 4(5 − 2) = 12. The drag finds no other, but it tries only some values; the solution that follows shows 5 is the only answer.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
@@ -299,8 +301,8 @@
     const g = await ctx.ask(S.mk, { default: Q.ANSWER });
     const l = fmt(Q.left(g)), r = fmt(Q.right(g));
     ctx.say(g === Q.ANSWER
-      ? '$x = 5$: both bars are 12. Move $x$ either way and one bar outgrows the other. One answer, not an opinion.'
-      : `At $x = ${fmt(g)}$ the bars are ${l} and ${r}. They match only at $x = 5$, both 12. One answer, not an opinion.`, 'The bars at x = 5.');
+      ? '$x = 5$: both bars are 12. Move $x$ either way and one bar outgrows the other. Is 5 the only answer?'
+      : `At $x = ${fmt(g)}$ the bars are ${l} and ${r}. They match at $x = 5$, both 12. Is that the only match?`, 'The bars at x = 5.');
     await ctx.play(S.mk.reveal(Q.ANSWER, { label: '5' }));
     await ctx.play(AnimGroup([S.bt.moveTo({ b: 12 }, { runTime: 1.3 }), S.bg.moveTo({ b: 12 }, { runTime: 1.3 })]));
     S.eqSign = dyn(new Label('=', { at: [12, 0], dx: 14 * ui, dy: -31 * ui, size: 18, color: K.text, z: 30 }));
@@ -416,7 +418,7 @@
   });
 
   // ================================================================== the solution table and its two bars
-  const ROWS = Q.STEPS.map((t) => ({ id: t.id, s: t.bothGold ? `${R(t.l)}=${R(t.r)}` : `${L(t.l)}=${R(t.r)}`, r: t.why }));
+  const ROWS = Q.STEPS.map((t) => ({ id: t.id, s: t.bothGold ? `${R(t.l)}=${R(t.r)}` : t.swapped ? `${R(t.l)}=${L(t.r)}` : `${L(t.l)}=${R(t.r)}`, r: t.why }));
   const SOLVE = { x0: -0.9, x1: 17.2, topPx: 112, botPx: 44 };
   // the bars' line, its two bars and their values; both start at 12 (x = 5)
   function solutionBars(ctx, ins) {
@@ -427,11 +429,20 @@
     S.lt = valLabel(S.bt, K.left); S.lg = valLabel(S.bg, K.right);
     // the equation being solved, over the bars: its teal side is the teal bar, its gold side the gold bar
     S.solveEq = new Label(`\\text{equation: }${EQ_TEX}`, { at: [6, 0], dy: -86 * ctx.uiScale, size: n ? 18 : 20, z: 30 });
+    // a narrow stage (or the camera pulled back for the answer boxes) could push its left end under the Back arrow: shrink it
+    // to fit between the side insets and slide it inside them, whatever the zoom
+    const base = n ? 18 : 20, perPx = W.measure(S.solveEq.content, { tex: true, size: 100 }).w / 100;
+    S.solveEq.addUpdater((m, sc) => {
+      const ins = sc.baseInsets, ui = sc.uiScale || 1, lo = ins.left + 8, hi = sc.size.w - ins.right - 8;
+      m.size = base * Math.min(1, (hi - lo) / (perPx * base * ui));
+      const w = perPx * m.size * ui, x = sc.cam.toScreen([6, 0])[0];
+      m.dx = Math.max(0, lo - (x - w / 2)) + Math.min(0, hi - (x + w / 2));
+    });
     return pl;
   }
 
   beat('solve', {
-    learn: 'Dragging tried only some values of $x$. Might another one work? To be sure, rewrite the equation until $x$ stands alone, a reason per step.',
+    learn: 'The bars show both sides at $x = 5$. But dragging tried only some values: might another work? Rewrite until $x$ stands alone.',
     teach: 'Rewrite it step by step until $x$ stands alone.',
     ask: 'Why isn’t dragging the dot enough to be sure that x = 5 is the only answer?',
     answer: 'The dot tried only some values, in steps of one half. A chain of steps, each with a reason everyone accepts, covers every number. The bars start at 12, both sides at x = 5.',
@@ -448,10 +459,10 @@
   });
 
   beat('table', {
-    learn: 'Line 1 starts from the right side: $4(x-2)$ is 4 times $x$ minus 4 times 2, or $4x - 8$. That’s the *distributive property*.',
-    teach: 'Line 1: the distributive property.',
-    ask: 'Why is 4(x − 2) the same as 4x − 8?',
-    answer: 'The 4 multiplies each part inside the brackets: 4 times x minus 4 times 2 is 4x − 8. That is the distributive property.',
+    learn: 'Each line: a statement, then its reason. Free $x$ from the brackets: $4(x-2)$ is 4 times $x$ minus 4 times 2: the *distributive property*.',
+    teach: 'Line 1 frees $x$ from the brackets.',
+    ask: 'Why start by rewriting 4(x − 2), and why is it the same as 4x − 8?',
+    answer: 'The x inside the brackets can’t be moved on its own until the brackets are gone. The 4 multiplies each part inside: 4 times x minus 4 times 2 is 4x − 8. That is the distributive property, written as line 1’s reason.',
   }, async (ctx) => {
     tints(ctx, TT.eq, TT.line1);
     ctx.say();
@@ -491,7 +502,7 @@
   });
 
   beat('subtract', {
-    learn: 'Take $x$ from each side: both bars lose the same piece, so they stay equal. Line 3, $7 = 3x - 8$, is the *subtraction property*.',
+    learn: 'Take $x$ from each side: both bars lose the same piece, so they stay equal. Line 3, $7 = 3x - 8$, has the reason *subtraction property*.',
     teach: 'Line 3: the subtraction property.',
     ask: 'Why are the two sides still equal after x is taken from each?',
     answer: 'Equal amounts minus the same piece stay equal: the subtraction property.',
@@ -509,11 +520,12 @@
 
   beat('which-property', {
     learn: 'Line 4 is $15 = 3x$. Watch what happens to both bars. Then tap its reason: Addition, Subtraction or Symmetric, below.',
-    teach: 'Tap the reason for line 4.',
+    teach: 'Tap the box with line 4’s reason.',
     ask: 'Which property takes 7 = 3x − 8 to 15 = 3x?',
     answer: 'The addition property: 8 is added to each side.',
   }, async (ctx) => {
-    tints(ctx);
+    // line 4's two sides are tinted as the table draws them (15 teal, 3x gold); that gives nothing of the reason away
+    tints(ctx, TT.line4);
     ctx.say();
     // line 4: an 8-piece is added to each side; its reason is left blank
     await morphRow(ctx, S.tbl, 'add', { prev: 'sub', key: [['7', null], ['-8', null]], blank: true });
@@ -537,10 +549,10 @@
   });
 
   beat('divide', {
-    learn: 'Line 5 divides each side by 3 (any number but 0): cut each bar into 3 equal parts, keep one. Both are 5: the *division property*.',
+    learn: 'Line 5 divides each side by 3 (never by 0: that has no answer). Cut each bar in 3 equal parts, keep one: the *division property*.',
     teach: 'Line 5: the division property.',
     ask: 'Why may we divide both sides by 3?',
-    answer: 'Equal numbers divided by the same number (never 0) stay equal: the division property.',
+    answer: 'Equal numbers divided by the same number stay equal: the division property. Never by 0, since dividing by 0 has no answer. Both bars end at 5.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
@@ -582,6 +594,8 @@
   // the two laws, both starting at one left edge, so the morph from + to × keeps the part that does not change still
   const ADD_LAW = `\\text{if }${L('a')}=${R('b')}\\text{, then }${L('a')}+c=${R('b')}+c`;
   const MUL_LAW = `\\text{if }${L('a')}=${R('b')}\\text{, then }${L('a')}c=${R('b')}c`;
+  // the same law for two equations: "and c = d" comes in, and the c on the right becomes d
+  const MUL2_LAW = `\\text{if }${L('a')}=${R('b')}\\text{ and }c=d\\text{, then }${L('a')}c=${R('b')}d`;
   beat('any-number', {
     learn: 'Lines 3 to 5 did the same to both sides. Does that work for every number $c$? Watch both bars get the same piece $c$ as it changes.',
     teach: 'The same piece $c$ on both bars, for any $c$.',
@@ -615,10 +629,10 @@
   });
 
   beat('multiply', {
-    learn: 'Stretch both bars by the same factor $c$, any number at all, and they stay equal too. That is the *multiplication property*.',
+    learn: 'Stretch both bars by the same number $c$, and they stay equal too. That is the *multiplication property*.',
     teach: 'Both bars stretched by the same factor $c$.',
     ask: 'If a = b, why is ac = bc?',
-    answer: 'Both sides are one number, so multiplying each by c gives one number again: the multiplication property. Dividing works the same way, except never by 0.',
+    answer: 'Both sides are one number, so multiplying each by c gives one number again: the multiplication property. Dividing works the same way, except never by 0. (The bars show only positive factors; the property holds for every c.)',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
@@ -634,6 +648,29 @@
     await ctx.play(TransformMatchingTex(S.law, law2, { runTime: 1.2 }));
     S.law = law2;
     await ctx.play(Indicate([law2, S.lt, S.lg], { scale: 1.1, runTime: 0.8 }));
+  });
+
+  beat('c-equals-d', {
+    learn: 'If $c = d$ too, $c$ and $d$ name one number, so stretching $a$ by $c$ and $b$ by $d$ keeps them equal. Likewise $a + c = b + d$.',
+    teach: 'If $c = d$ as well.',
+    ask: 'If a = b and c = d, why is ac = bd, and why is a + c = b + d?',
+    answer: 'c and d are two names for one number, so multiplying (or adding) by c and by d does the same thing to two names of one number. The results name one number too.',
+  }, async (ctx) => {
+    tints(ctx, TT.a, TT.b);
+    ctx.say();
+    const ui = ctx.uiScale;
+    // the stretch of the last beat (by 2) is c on the teal bar and d on the gold bar: one number, two names
+    const law3 = dyn(new Label(MUL2_LAW, { at: [S.lawX, 0], dy: -86 * ui, size: S.law.size, align: 'left', z: 30 }));
+    // a narrow stage: the longer line shrinks so it still fits between the side insets
+    const lo = ctx.insets.left + 8, hi = ctx.size.w - ctx.insets.right - 8;
+    const lw = W.measure(MUL2_LAW, { tex: true, size: S.law.size * ui }).w, k = Math.min(1, (hi - lo) / lw);
+    law3.size = S.law.size * k;
+    const left = ctx.scene.cam.toScreen([S.lawX, 0])[0];
+    law3.dx = Math.max(0, lo - left) + Math.min(0, hi - (left + lw * k));
+    await ctx.play(TransformMatchingTex(S.law, law3, { runTime: 1.3 }));
+    S.law = law3;
+    await ctx.play(Indicate([S.bt, S.lt], { scale: 1.08, runTime: 0.7 }));
+    await ctx.play(Indicate([S.bg, S.lg], { scale: 1.08, runTime: 0.7 }));
   });
 
   // ================================================================== substitution
@@ -679,25 +716,22 @@
 
   // ================================================================== squares and square roots
   beat('square', {
-    learn: '$3^2$, said “3 squared”, means $3 \\times 3 = 9$: a 3-by-3 square holds 9 small squares. So 3 is a *square root* of 9.',
-    teach: '$3^2 = 3 \\times 3 = 9$.',
+    learn: '$3^2$, said “3 squared”, is $3 \\times 3 = 9$. A number whose square is 9 is a *square root* of 9, so 3 is one.',
+    teach: '$3^2 = 3 \\times 3 = 9$: 3 is a square root of 9.',
     ask: 'What is a square root of 9?',
     answer: 'A number whose square is 9; 3 is one, since 3 × 3 = 9.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx);
     ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale, ins = ctx.insets;
-    const eq = dyn(M('3^2=3\\times 3=9', [cx(ctx), ins.top + 34], { size: n ? 28 : 34 }));
-    camNow(ctx, { x0: -1.2, x1: 4.2, top: 3.6, bot: 0.6, ins: { top: 70 } });
-    const cells = [];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells.push(dyn(Poly([[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]], { closed: true, stroke: K.text, width: 2, z: 10 })));
-    const side = dyn(new Label('3', { at: [1.5, 0], dy: 22 * ui, size: 22, color: K.text, z: 30 }));
-    const side2 = dyn(new Label('3', { at: [0, 1.5], dx: -20 * ui, size: 22, color: K.text, z: 30 }));
+    const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
+    const mid = (i.top + ctx.size.h - i.bottom) / 2;
+    const eq = dyn(M('3^2=3\\times 3=9', [cx(ctx), mid - 24 * ui], { size: n ? 30 : 38 }));
+    const root9 = dyn(T('3 is a square root of 9', [cx(ctx), mid + 34 * ui], { size: n ? 17 : 20, color: K.muted }));
     await ctx.play(Write(eq, { runTime: 1.2 }));
-    await ctx.play(LaggedStart(cells.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.25 }));
-    await ctx.play(AnimGroup([Write(side, { runTime: 0.5 }), Write(side2, { runTime: 0.5 })]));
-    await ctx.play(Indicate(cells, { scale: 1.04, runTime: 0.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(Indicate(eq, { scale: 1.08, runTime: 0.8 }));
+    await ctx.play(Write(root9, { runTime: 1 }));
   });
 
   beat('root-rule', {
@@ -716,10 +750,10 @@
   });
 
   beat('squares', {
-    learn: 'Test it. If $x^2 = 9$, must $x$ be 3, the square root we found? Tap Yes or No below.',
+    learn: 'Test it: $x^2$ and 9 are equal, so the rule says their roots, $x$ and 3, are equal. Must $x$ be 3? Tap Yes or No below.',
     teach: 'Tap Yes or No: if $x^2 = 9$, is $x = 3$?',
     ask: 'If x² = 9, what can x be?',
-    answer: '3 or −3.',
+    answer: '3 or −3: a negative times a negative is positive, so (−3) × (−3) = 9 as well.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx);
@@ -731,7 +765,8 @@
     await ctx.play(Write(S.x2, { runTime: 1.2 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
-    ctx.say(g === 'no' ? 'No: $(-3) \\times (-3) = 9$ too. $x$ could be 3 or −3.' : 'Not necessarily: $(-3) \\times (-3) = 9$ too. $x$ could be 3 or −3.', 'Two numbers square to 9.');
+    ctx.say(g === 'no' ? 'No: a negative times a negative is positive, so $(-3) \\times (-3) = 9$ too. $x$ could be 3 or −3.'
+      : 'Not necessarily: a negative times a negative is positive, so $(-3) \\times (-3) = 9$ too. $x$ could be 3 or −3.', 'Two numbers square to 9.');
     await ctx.play(w.reveal('no'));
     // on a phone only −3, 0 and 3 are labeled, so the labels never run together
     S.nl = NL.line(ctx.scene, { y: 0, at: 0, unit: 1, span: [-4, 4], ticks: { every: 1, label: n ? [-3, 0, 3] : 1 }, id: 'roots' });
@@ -766,7 +801,7 @@
     learn: 'I have to confess: my rule was loose. 9 has two roots, so the *square roots property* uses √, the one that isn’t negative.',
     teach: 'The square roots property.',
     ask: 'Why does the square roots property use √, and why does it need a = b ≥ 0?',
-    answer: 'Both 3 and −3 square to 9; √ picks the one that is not negative, so the property gives one answer. A negative number has no square root, hence ≥ 0.',
+    answer: 'Both 3 and −3 square to 9; √ picks the one that is not negative, so the property gives one answer. “≥ 0” means 0 or more: no number times itself is negative, so a negative number has no square root.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx);
@@ -774,28 +809,31 @@
     const n = ctx.narrow, ins = ctx.insets;
     const title = dyn(T('square roots property', [cx(ctx), ins.top + 18], { size: n ? 17 : 19 }));
     const prop = dyn(M(PROP, [cx(ctx), ins.top + 54], { size: n ? 19 : 26 }));
-    // the note shrinks to keep a margin on a narrow stage (teaching mode draws everything larger)
-    const noteTex = '\\ge 0\\text{: a negative number has no square root}', noteFs = n ? 15 : 18;
-    const noteFit = Math.min(1, (ctx.size.w - 64) / W.measure(noteTex, { tex: true, size: noteFs * ctx.uiScale }).w);
-    const note = dyn(M(noteTex, [cx(ctx), ins.top + (n ? 92 : 100)], { size: noteFs * noteFit, color: K.muted }));
+    // what "≥ 0" means and why it is there: one line on a wide stage, three on a phone; each shrinks to keep a margin on a
+    // narrow stage (teaching mode draws everything larger)
+    const noteFs = n ? 15 : 18, ui = ctx.uiScale;
+    const noteLines = n ? ['\\ge 0\\text{ means 0 or more: a negative}', '\\text{number has no square root, since no}', '\\text{number times itself is negative}']
+      : ['\\ge 0\\text{ means 0 or more: a negative number has no square root, since no number times itself is negative}'];
+    const note = noteLines.map((t, k) => dyn(M(t, [cx(ctx), ins.top + (n ? 84 + 21 * k * ui : 100)], {
+      size: noteFs * Math.min(1, (ctx.size.w - 64) / W.measure(t, { tex: true, size: noteFs * ui }).w), color: K.muted })));
     await ctx.play(Write(title, { runTime: 0.8 }));
     await ctx.play(Write(prop, { runTime: 2 }));
     await ctx.wait(0.4);
     await ctx.play(Indicate(prop, { scale: 1.06, runTime: 0.8 }));
-    await ctx.play(Write(note, { runTime: 1 }));
+    await ctx.play(LaggedStart(note.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
   });
 
   beat('mtal-points', {
-    learn: 'Points $M$, $T$, $A$, $L$ lie on a line. We are told $MT^2 = AL^2$: the length $MT$ squared equals $AL$ squared.',
+    learn: 'Points $M$, $T$, $A$, $L$ lie on a line, and $MT^2 = AL^2$: length $MT$ squared is $AL$ squared. Does that force $MT = AL$?',
     teach: 'Given: $MT^2 = AL^2$.',
-    ask: 'What does MT² mean?',
-    answer: 'The length MT, the distance from M to T, squared: MT times MT.',
+    ask: 'What does MT² mean, and does MT² = AL² force MT = AL?',
+    answer: 'MT² is the length MT, the distance from M to T, squared: MT times MT. Yes, here it does force MT = AL, unlike x² = 9, because lengths are never negative (the next step shows how).',
   }, async (ctx) => {
     tints(ctx, TT.mtal);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, pts = Q.MTAL;
     // four points M, T, A, L with MT and AL as bars; the property stays above them
-    camNow(ctx, { x0: -1.2, x1: 7.2, topPx: 52, botPx: 190, ins: { top: n ? 124 : 134 } });
+    camNow(ctx, { x0: -1.2, x1: 7.2, topPx: 52, botPx: 190, ins: { top: n ? 160 : 134 } }); // under the property and its note
     const axis = dyn(Line([-0.8, 0], [6.8, 0], { stroke: K.text, width: 2, z: 10 }));
     const heads = dyn([W.chevron(() => [-0.8, 0], [-1, 0], { stroke: K.text, width: 2, z: 10 }), W.chevron(() => [6.8, 0], [1, 0], { stroke: K.text, width: 2, z: 10 })]);
     const dots = Object.entries(pts).map(([, x]) => dyn(new Dot([x, 0], { r: 6, style: { fill: K.text, stroke: 'none' }, z: 20 })));
@@ -810,7 +848,7 @@
   });
 
   beat('mtal', {
-    learn: '$MT$ and $AL$ are lengths, never negative, so each is the root √ names. The square roots property gives $MT = AL$.',
+    learn: '$MT$ and $AL$ are lengths, never negative, so $\\sqrt{MT^2}$ is $MT$ and $\\sqrt{AL^2}$ is $AL$. The square roots property gives $MT = AL$.',
     teach: 'Lengths, so $MT = AL$.',
     ask: 'Why may we conclude MT = AL from MT² = AL²?',
     answer: 'The square roots property gives √(MT²) = √(AL²). MT and AL are lengths, never negative, so those roots are MT and AL themselves.',
@@ -1024,14 +1062,15 @@
     ['symmetric', '\\text{if }a=b\\text{, then }b=a'],
     ['transitive', '\\text{if }a=b\\text{ and }b=c\\text{, then }a=c'],
     ['substitution', '\\text{if }a=b\\text{, then }a\\text{ can replace }b'],
-    ['addition, subtraction, multiplication, division', '\\text{do the same to both sides (never divide by 0)}'],
+    // a third entry is a second line for the same row
+    ['addition, subtraction, multiplication, division', '\\text{do the same to both sides (never divide by 0)}', '\\text{and if }c=d\\text{: }a+c=b+d\\text{ and }ac=bd'],
     ['square roots', '\\text{if }a=b\\ge 0\\text{, then }\\sqrt{a}=\\sqrt{b}'],
   ];
   beat('takeaway', {
-    learn: 'Keep these properties of equality. All come from one idea: $a = b$ means one number. Write one as the reason for each step.',
+    learn: 'Keep these properties of equality. All come from one idea: $a = b$ means one number. Each step of a solution has one as its reason.',
     teach: 'The properties of equality.',
     ask: 'Name the properties of equality from this lesson and say what each allows.',
-    answer: 'Reflexive (a = a), symmetric (a = b gives b = a), transitive, substitution, addition, subtraction, multiplication and division (the same to both sides, never dividing by 0), and square roots (for a = b ≥ 0).',
+    answer: 'Reflexive (a = a), symmetric (a = b gives b = a), transitive, substitution, addition, subtraction, multiplication and division (the same to both sides, never dividing by 0; and with c = d, a + c = b + d and ac = bd), and square roots (for a = b ≥ 0).',
   }, async (ctx) => {
     await wipe(ctx, 0.8);
     tints(ctx);
@@ -1040,22 +1079,27 @@
     const left = i.left + (n ? 10 : 40) * ui;
     // wide: names and laws shrink together if the longest row would not fit; narrow (law under name): each line fits on its own
     const avW = ctx.size.w - i.right - left - 12, colGap = 28 * ui, nm0 = n ? 14 : 18, law0 = n ? 16 : 21;
-    const nameWs = KEEP.map(([nm]) => W.measure(nm, { size: nm0 * ui }).w), lawWs = KEEP.map(([, law]) => W.measure(law, { tex: true, size: law0 * ui }).w);
-    const nameW = Math.max(...nameWs), fit = n ? 1 : Math.min(1, avW / (nameW + colGap + Math.max(...lawWs)));
-    const nameFs = (k) => nm0 * (n ? Math.min(1, avW / nameWs[k]) : fit), lawFs = (k) => law0 * (n ? Math.min(1, avW / lawWs[k]) : fit);
+    const nameWs = KEEP.map(([nm]) => W.measure(nm, { size: nm0 * ui }).w);
+    const lawWs = KEEP.map(([, ...ls]) => ls.map((law) => W.measure(law, { tex: true, size: law0 * ui }).w));
+    const nameW = Math.max(...nameWs), fit = n ? 1 : Math.min(1, avW / (nameW + colGap + Math.max(...lawWs.flat())));
+    const nameFs = (k) => nm0 * (n ? Math.min(1, avW / nameWs[k]) : fit), lawFs = (k, j) => law0 * (n ? Math.min(1, avW / lawWs[k][j]) : fit);
+    // a row with a second law line is 1.6 rows tall
+    const units = KEEP.reduce((a, r) => a + 1 + 0.6 * (r.length - 2), 0);
     const rowH = (n ? 50 : 40) * ui, top0 = i.top + (n ? 14 : 10) * ui;
     const avail = ctx.size.h - i.bottom - top0;
-    const gap = Math.min(rowH * 1.3, avail / KEEP.length);
-    const top = top0 + Math.max(0, (avail - gap * KEEP.length) / 2);
-    const lawX = n ? left : left + nameW * fit + colGap;
-    const rows = KEEP.map(([nm, law], k) => {
-      const y = top + k * gap + (n ? 0 : gap / 2 - 10 * ui);
+    const gap = Math.min(rowH * 1.3, avail / units);
+    const top = top0 + Math.max(0, (avail - gap * units) / 2);
+    const lawX = n ? left : left + nameW * fit + colGap, lineStep = Math.min(gap * 0.6, (n ? 22 : 28) * ui);
+    let at = top;
+    const rows = KEEP.map(([nm, ...ls], k) => {
+      const y = at + (n ? 0 : gap / 2 - 10 * ui);
+      at += gap * (1 + 0.6 * (ls.length - 1));
       return [
         dyn(T(nm, [left, y], { align: 'left', size: nameFs(k), color: K.text, text: true })),
-        dyn(M(law, [lawX, y + (n ? 22 * ui : 0)], { align: 'left', size: lawFs(k) })),
+        ...ls.map((law, j) => dyn(M(law, [lawX, y + (n ? 22 * ui : 0) + j * lineStep], { align: 'left', size: lawFs(k, j) }))),
       ];
     });
-    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([Write(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.5 }));
+    await ctx.play(LaggedStart(rows.map(([nm, ...ls]) => AnimGroup([Write(nm, { runTime: 0.5 }), ...ls.map((l) => Write(l, { runTime: 0.9 }))])), { lagRatio: 0.5 }));
   });
 
   // ================================================================== the next lesson
