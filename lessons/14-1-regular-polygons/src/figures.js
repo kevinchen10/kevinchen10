@@ -76,7 +76,7 @@
   F.TRI = { box: [-4, -2.6, 4, 2.6], pts: [[-2, -1.6], [2, -1.6], [0, r3(-1.6 + 2 * Math.sqrt(3))]], side: 4, angle: 60 };
   // rhombus: sides 3, angles 60° and 120°; rectangle 4 by 2; the square between them, side 1.6
   const RHOMBUS = [[-5.8, -1.3], [-2.8, -1.3], [-1.3, 1.298], [-4.3, 1.298]];
-  const SQUARE0 = [[-5.8, -1.3], [-2.8, -1.3], [-2.8, 1.7], [-5.8, 1.7]];   // the "?" outline: four sides of 3, before it leans
+  const SQUARE0 = [[-5.8, -1.3], [-2.8, -1.3], [-2.8, 1.7], [-5.8, 1.7]];   // the "?" outline: four sides of 3, shown before the rhombus
   const RECT = [[1.5, -1], [5.5, -1], [5.5, 1], [1.5, 1]];
   const SQ = [[-0.7, -0.8], [0.9, -0.8], [0.9, 0.8], [-0.7, 0.8]];
   F.QUAD = {

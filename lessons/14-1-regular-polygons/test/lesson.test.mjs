@@ -19,7 +19,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -144,7 +144,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['sides-angles', 'sides', /^The sides are equal, and so are the angles: each one measures 120°/], ['sides-angles', 'angles', /^The angles are equal, each 120°, and so are the sides/],
-    ['four-q', 'yes', /^Lean the square over: this rhombus still has four sides of 3, but its angles are 60° and 120°/],
+    ['four-q', 'yes', /^This rhombus has four sides of 3, yet its angles are 60° and 120°/],
     ['idea', 'right', /^A right angle at D would not put D on the circle/], ['idea', 'look', /^A drawing can be off by a hair/],
     ['sas', 'sss', /^S\.S\.S\. needs OD = OA, which is what we want to prove/], ['sas', 'none', /^We have enough: OB = OC/],
     ['apothem-q', 'near', /^It meets DE exactly halfway/], ['apothem-q', 'depends', /^It is always the midpoint: every side is a chord/],
@@ -184,8 +184,9 @@ test('your turn: “True” gets its own explanation and a red cross; “False�
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   // why: the converse, and the half-diagonal √5
   await goTo(b.page, i + 1); await settle(b.page);
-  assert.match(await text(b.page, '#caption'), /converse of our theorem/);
-  assert.match(await text(b.page, '#caption'), /half a diagonal, √5, from every corner/);
+  assert.match(await text(b.page, '#caption'), /^The converse is false/);
+  assert.match(await text(b.page, '#caption'), /Each diagonal is √\(4² \+ 2²\) = √20; they bisect each other, so where they cross is √5 from every corner/);
+  assert.match(await text(b.page, '#labels'), /half/, 'the half-diagonal equation is on screen');
   // KaTeX draws the radical sign as an SVG path, so the label's text is just "5"
   assert.ok(await b.page.$$eval('#labels .katex', (ks) => ks.some((k) => k.querySelector('.sqrt') && /5/.test(k.textContent))), 'a √5 label on a half-diagonal');
   await b.ctx.close();
@@ -219,6 +220,8 @@ test('the lesson’s numbers on screen: sides 3 and angles 120°, the rhombus’
   assert.equal(await at('four-q'), 'asking');
   await page.locator('[data-opt="no"]').click();
   await finishGuess(page);
+  assert.match(await text(page, '#caption'), /^Right\. This rhombus has four sides of 3/);
+  assert.doesNotMatch(await text(page, '#caption'), /lean/i, 'no hinged frame: the square does not lean over');
   assert.equal((await labels()).match(/60∘/g).length, 2);
   assert.equal((await labels()).match(/120∘/g).length, 2);
   await at('rectangle');
@@ -241,6 +244,13 @@ test('the lesson’s numbers on screen: sides 3 and angles 120°, the rhombus’
   assert.match(await labels(), /∡3=∡4/);
   await at('od');
   assert.match(await labels(), /OD=OA/);
+  // the caption's words take the colors of what they name: gold radii, lavender central angles, at most three per caption
+  await at('central-equal');
+  // (a tinted phrase may be wrapped one word at a time)
+  const tinted = await page.$$eval('#caption .tint', (els) => els.map((e) => `${e.textContent.trim()} ${getComputedStyle(e).color}`));
+  assert.deepEqual(tinted.sort(), ['angles rgb(192, 140, 232)', 'central rgb(192, 140, 232)', 'radii rgb(240, 172, 95)']);
+  await at('circle-abc');
+  assert.ok((await page.$$eval('#caption .tint', (els) => els.length)) <= 3, 'circle-abc tints at most three words');
   // central angles: 72° each, then 360°/n live
   assert.equal(await at('central-q'), 'asking');
   await page.locator('[data-opt="a72"]').click();
@@ -267,7 +277,7 @@ test('first-timer order: shown before asked, words defined where they first appe
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['flakes', 'hexagon', 'circle-q', 'sides-angles', 'convex', 'regular', 'triangles', 'four-q', 'rectangle', 'family', 'more-sides',
-    'need', 'three-corners', 'idea', 'circle-abc', 'isosceles', 'subtract', 'three-four', 'sas', 'od', 'e-too', 'theorem', 'center-radius', 'apothem',
+    'need', 'three-corners', 'idea', 'two-triangles', 'circle-abc', 'isosceles', 'subtract', 'three-four', 'sas', 'od', 'e-too', 'theorem', 'center-radius', 'apothem',
     'apothem-q', 'central', 'central-equal', 'central-q', 'central-n', 'central-rule', 'your-turn', 'your-turn-why', 'resolve', 'resolve-side',
     'side-radius', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);

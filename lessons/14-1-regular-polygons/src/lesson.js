@@ -73,8 +73,8 @@
   const rm = (s) => `\\mathrm{${s}}`;
   // move a point's name to heading a (degrees), keeping its distance
   const nameTo = (ctx, p, a, gap = 21) => { if (!p || !p.lab) return; const off = gap * ctx.uiScale, r = a * Math.PI / 180; p.lab.dx = Math.cos(r) * off; p.lab.dy = -Math.sin(r) * off; };
-  // central-angle marks stay small, so the name O fits outside them
-  const cRpx = (ctx) => (ctx.narrow ? 12 : 15);
+  // the ring of five central-angle marks: small enough for O's name to sit outside it
+  const cRpx = (ctx) => (ctx.narrow ? 18 : 22);
   const nameOf = (n) => CH14.name(n) || `regular ${n}-gon`;
 
   // ---------------------------------------------------------------- caption colors
@@ -122,7 +122,7 @@
   });
 
   beat('hexagon', {
-    learn: 'Join the six tips of a flake in order and you get a *hexagon*, a polygon with six sides. Every flake here makes one.',
+    learn: 'Join the six tips of a flake in order and you get a *hexagon*, a polygon with six sides. Every flake we drew makes one.',
     teach: 'Join the tips: a hexagon.',
     ask: 'What figure do the tips of a flake make?',
     answer: 'A hexagon: a polygon with six sides and six corners.',
@@ -164,13 +164,13 @@
 
   // ================================================================== equal sides, equal angles
   const SA_SAY = {
-    both: 'Both. Every side measures 3 and every angle measures 120°. The flake grows the same way in all six directions.',
+    both: 'Both. The ticks show six equal sides of 3, and the arcs show six equal angles of 120°.',
     sides: 'The sides are equal, and so are the angles: each one measures 120°. Look at the arcs at the corners.',
     angles: 'The angles are equal, each 120°, and so are the sides: each one measures 3. Look at the ticks on the sides.',
   };
   beat('sides-angles', {
     learn: 'Look at the hexagon’s six sides and six angles. What do they have in common? Tap a box below.',
-    teach: 'Tap what the six sides and angles share.',
+    teach: 'Tap the box naming what is equal.',
     ask: 'What do the six sides and the six angles of the flake’s hexagon have in common?',
     answer: 'Both: the six sides are equal (each 3) and the six angles are equal (each 120°).',
   }, async (ctx) => {
@@ -233,7 +233,7 @@
 
   // ================================================================== triangles: one brings the other
   beat('triangles', {
-    learn: 'For triangles, equal sides bring equal angles, and equal angles bring equal sides, as we proved. So every equilateral triangle is regular.',
+    learn: 'In a triangle, equal sides bring equal angles, and back (Isosceles Triangle Theorem). A triangle is always convex: equilateral is regular.',
     teach: 'Equilateral triangles are regular.',
     ask: 'Is every equilateral triangle regular?',
     answer: 'Yes. By the corollaries of the Isosceles Triangle Theorem, an equilateral triangle is also equiangular (each angle 60°), and a triangle is always convex.',
@@ -254,8 +254,8 @@
   // ================================================================== four sides: the rhombus
   const QL = (ctx) => (ctx.narrow ? QUAD.narrow : QUAD.wide);
   const FQ_SAY = {
-    no: 'Right. Lean the square over: this rhombus still has four sides of 3, but two angles of 60° and two of 120°. Equilateral, not equiangular.',
-    yes: 'Lean the square over: this rhombus still has four sides of 3, but its angles are 60° and 120°. Equal sides did not force equal angles.',
+    no: 'Right. This rhombus has four sides of 3, but two angles of 60° and two of 120°. Equilateral, not equiangular.',
+    yes: 'This rhombus has four sides of 3, yet its angles are 60° and 120°. Equal sides did not force equal angles.',
   };
   beat('four-q', {
     learn: 'Now four sides. If a quadrilateral’s four sides are equal, must its four angles be equal too? Tap a box below.',
@@ -268,13 +268,11 @@
     ctx.say();
     const L = QL(ctx);
     frameNow(ctx, L.rhBox);
-    S.lean = { t: 0 };
-    const at = (i) => () => { const a = L.square0[i], b = L.rhombus[i], t = S.lean.t; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
-    S.qp = [0, 1, 2, 3].map(at);
-    S.quad = new PathMob(S.qp.map((f) => f()), { closed: true, stroke: K.muted, width: 1.8, dash: '7 5', z: 6, join: 'miter' });
-    S.quad.addUpdater((m) => { m.pts = S.qp.map((f) => f()); });
-    S.qTicks = S.qp.map((p, i) => ticks(ctx, p, S.qp[(i + 1) % 4], 1, { color: K.muted }));
-    const c = FIG.mid(L.square0[0], L.square0[2]);
+    // a gray dashed outline with four equal sides stands for "any quadrilateral with four equal sides"
+    const Q0 = L.square0;
+    S.quad = poly(Q0, { stroke: K.muted, width: 1.8, dash: '7 5' });
+    S.qTicks = Q0.map((p, i) => ticks(ctx, p, Q0[(i + 1) % 4], 1, { color: K.muted }));
+    const c = FIG.mid(Q0[0], Q0[2]);
     S.qMark = words(ctx, '?', c, K.muted, { size: ctx.narrow ? 22 : 28 });
     await ctx.play(Create(S.quad, { runTime: 1 }));
     await ctx.play(AnimGroup([...S.qTicks.map((t) => t.show()), FadeIn(S.qMark, { runTime: 0.4 })]));
@@ -286,13 +284,14 @@
     say(ctx, FQ_SAY[g] || FQ_SAY.no, 'A rhombus: equal sides, unequal angles.');
     await ctx.play(w.reveal('no'));
     S.opts = since(ctx, before);
-    await ctx.play(FadeOut(S.qMark, { runTime: 0.3 }));
+    // the "?" outline goes; a still rhombus with four sides of 3 is drawn in its place
+    await ctx.play(fadeAll([S.quad, ...S.qTicks.flatMap((t) => t.mobs), S.qMark], 0.4));
     S.qMark = null;
-    // the square leans over into the rhombus: its sides keep their length, its angles change
-    await ctx.play(AnimGroup([E.tween(S.lean, { t: 1 }, { runTime: 1.4 }), Transform(S.quad, { stroke: K.white, width: lw(ctx) }, { runTime: 0.6 })]));
-    S.quad.set({ dash: null });
-    for (const t of S.qTicks) t.set({ color: K.white });
     const R = L.rhombus;
+    S.quad = poly(R, { width: lw(ctx) });
+    S.qTicks = R.map((p, i) => ticks(ctx, p, R[(i + 1) % 4], 1));
+    await ctx.play(Create(S.quad, { runTime: 0.9 }));
+    await ctx.play(AnimGroup(S.qTicks.map((t) => t.show())));
     // the 120° corners are only 1.5 apart across the short diagonal: their labels sit close in, near their own corners
     S.qArcs = R.map((p, i) => mark(ctx, p, R[(i + 3) % 4], R[(i + 1) % 4], i % 2 ? { label: deg(120), rpx: ctx.narrow ? 13 : 17, labelGap: ctx.narrow ? 4 : 6 } : { label: deg(60) }));
     S.qLens = [0, 2].map((i) => {
@@ -303,7 +302,7 @@
   });
 
   beat('rectangle', {
-    learn: 'And the other way round: this rectangle has four right angles, but sides of 4 and 2. Of all quadrilaterals, only a square is regular.',
+    learn: 'And back: this rectangle’s four angles are equal, but its sides are 4 and 2. Equal sides and equal angles together make a square.',
     teach: 'Rectangle: no. Square: regular.',
     ask: 'Must an equiangular quadrilateral be regular? Which quadrilaterals are regular?',
     answer: 'No: a 4-by-2 rectangle has four right angles but unequal sides. Only a square is both equilateral and equiangular, so the regular quadrilaterals are the squares.',
@@ -424,7 +423,7 @@
 
   const NL_ = (ctx) => (ctx.narrow ? NEED.narrow : NEED.wide);
   beat('three-corners', {
-    learn: 'Through any three corners some circle passes, by the Circumcircle Theorem. The rest is the hard part: this rhombus’s fourth corner misses.',
+    learn: 'Any three corners have a circle through them: the Circumcircle Theorem. But other corners can miss it, like this rhombus’s fourth corner.',
     teach: 'Three corners fit; a fourth may not.',
     ask: 'Why is it not enough to draw a circle through three of the corners?',
     answer: 'Some circle passes through any three corners (any triangle is cyclic), but the other corners need not lie on it: a rhombus that is not a square has a fourth corner off the circle through the other three.',
@@ -460,6 +459,10 @@
     await ctx.play(Create(S.circle, { runTime: 1.2 }));
     await ctx.play(S.O.show());
     await ctx.play(Indicate([corner('D'), corner('E')], { scale: 2.4, runTime: 0.9 }));
+    // the segments the boxes name, drawn faint first: OA (a radius) and OD
+    S.rad = { A: dashed(P.O, P.A, { width: 2, z: 8 }) };
+    S.od = dashed(P.O, P.D, { width: 2, z: 8 });
+    await ctx.play(AnimGroup([Create(S.rad.A, { runTime: 0.6 }), Create(S.od, { runTime: 0.6 })]));
     const before = new Set(ctx.scene.mobs);
     const w = options(ctx, [{ id: 'od', text: 'Show that OD equals the radius OA' }, { id: 'right', text: 'Show that ∠ODC is a right angle' },
       { id: 'look', text: 'Trust how it looks in the drawing' }], { layout: ctx.narrow ? 'column' : 'auto' });
@@ -469,12 +472,12 @@
     say(ctx, ID_SAY[g] || ID_SAY.od, 'Prove OD = OA.');
     await ctx.play(w.reveal('od'));
     S.opts = since(ctx, before);
-    S.rad = { A: seg(P.O, P.A, { stroke: K.gold, width: 2.5, z: 8 }) };
-    S.od = dashed(P.O, P.D, { width: 2, z: 8 });
     const m = FIG.mid(P.O, P.D);
     S.odQ = words(ctx, '?', [m[0] + 0.35, m[1] + 0.2], K.muted, { size: ctx.narrow ? 16 : 20 });
-    await ctx.play(Create(S.rad.A, { runTime: 0.6 }));
-    await ctx.play(AnimGroup([Create(S.od, { runTime: 0.6 }), FadeIn(S.odQ, { runTime: 0.4 })]));
+    // OA is a radius: it turns gold and solid; OD keeps its dash and gets a "?"
+    await ctx.play(Transform(S.rad.A, { stroke: K.gold, width: 2.5 }, { runTime: 0.6 }));
+    S.rad.A.set({ dash: null });
+    await ctx.play(FadeIn(S.odQ, { runTime: 0.4 }));
   });
 
   // the equations beside the figure (right on a wide stage, on top on a narrow one)
@@ -482,15 +485,34 @@
   const pentFrame = (ctx, rt = 0.6) => frame(ctx, pb(ctx), S.eq ? S.eq.inset() : {}, rt);
   // the sliding n-gon has no names or circle, so on a phone its box hugs it: the central-angle label stays inside
   const ngBox = (ctx) => { const e = PENT.r + 0.35; return ctx.narrow ? [-e, -e, e, e] : PB; };
-  beat('circle-abc', {
-    learn: 'Draw OA, OB and OC. They are radii of the circle we drew, so they are equal: OA = OB = OC.',
-    teach: 'Radii, so OA = OB = OC.',
-    ask: 'Why are OA, OB and OC equal?',
-    answer: 'They are radii of the circle through A, B and C, and every radius of a circle has the same length.',
+
+  // why two triangles: OD and OA are sides of △OCD and △OBA
+  beat('two-triangles', {
+    learn: 'OD is a side of △OCD, and OA is a side of △OBA. If we can prove those two triangles congruent, then OD = OA.',
+    teach: 'Congruent triangles give OD = OA.',
+    ask: 'How could two triangles help us show that OD = OA?',
+    answer: 'OD is a side of △OCD and OA the matching side of △OBA. If the two triangles are congruent, their corresponding sides are equal, so OD = OA.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(fadeAll(S.opts, 0.4));
     S.opts = null;
+    S.fOBA = fill([P.O, P.B, P.A], K.muted, 0.16);
+    S.fOCD = fill([P.O, P.C, P.D], K.muted, 0.16);
+    await ctx.play(pentFrame(ctx, 0.6));
+    await ctx.play(FadeIn(S.fOCD, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.od, { scale: 1.06, runTime: 0.6 }));
+    await ctx.play(FadeIn(S.fOBA, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.rad.A, { scale: 1.06, runTime: 0.6 }));
+  });
+
+  beat('circle-abc', {
+    learn: 'Start with what we know. Draw the radii to B and C. Every radius of one circle has the same length, so these three are equal.',
+    teach: 'Radii, so OA = OB = OC.',
+    ask: 'Why are OA, OB and OC equal?',
+    answer: 'They are radii of the circle through A, B and C, and every radius of a circle has the same length.',
+  }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text'], ['radius', K.gold, 'text']]);
+    ctx.say();
     S.rad.B = seg(P.O, P.B, { stroke: K.gold, width: 2.5, z: 8 });
     S.rad.C = seg(P.O, P.C, { stroke: K.gold, width: 2.5, z: 8 });
     const q = (S.eq = eqsAt(ctx));
@@ -502,12 +524,15 @@
   });
 
   beat('isosceles', {
-    learn: 'In △OBC, OB = OC, so the angles opposite those sides are equal: ∡1 = ∡2, by the Isosceles Triangle Theorem.',
+    learn: 'Now the angles at B and C. In △OBC, OB = OC, so the angles opposite them are equal: ∡1 = ∡2, by the Isosceles Triangle Theorem.',
     teach: 'OB = OC, so ∡1 = ∡2.',
     ask: 'Why is ∡1 = ∡2?',
     answer: 'In △OBC the sides OB and OC are equal radii, and by the Isosceles Triangle Theorem the angles opposite them, ∠1 at B and ∠2 at C, are equal.',
   }, async (ctx) => {
+    tints(ctx, []);
     ctx.say();
+    await ctx.play(fadeAll([S.fOBA, S.fOCD], 0.4));
+    S.fOBA = S.fOCD = null;
     S.fOBC = fill([P.O, P.B, P.C]);
     S.a1 = mark(ctx, P.B, P.O, P.C, { label: '1' });
     S.a2 = mark(ctx, P.C, P.B, P.O, { label: '2' });
@@ -561,7 +586,7 @@
   };
   beat('sas', {
     learn: 'And AB = CD, since a regular pentagon is equilateral. What can we now prove about △OBA and △OCD? Tap a box below.',
-    teach: 'Tap what the marks prove.',
+    teach: 'Tap the box that says what the marks prove.',
     ask: 'With OB = OC, ∡3 = ∡4 and AB = CD, what can we prove about △OBA and △OCD?',
     answer: '△OBA ≅ △OCD by S.A.S.: two sides (OB and BA, OC and CD) and the angle between them (∠3, ∠4) are equal. S.S.S. would need OA = OD, which is what we are trying to prove.',
   }, async (ctx) => {
@@ -667,6 +692,7 @@
     ask: 'What are the center and a radius of a regular polygon?',
     answer: 'The center is the center of the circle through its corners; a radius is a segment from the center to a corner (and its length is also called the radius).',
   }, async (ctx) => {
+    tints(ctx, [['radius', K.gold, 'text']]); // the word, like the gold segment and its gold label
     ctx.say();
     await ctx.play(AnimGroup([fadeAll(S.card.mobs, 0.5), frame(ctx, pb(ctx), {}, 0.7)]));
     S.card = null;
@@ -685,10 +711,11 @@
     ask: 'What is an apothem of a regular polygon?',
     answer: 'A segment from the center perpendicular to one of the sides, like OG to side DE.',
   }, async (ctx) => {
+    tints(ctx, []);
     ctx.say();
     S.og = seg(P.O, P.G, { stroke: K.teal, width: 2.5, z: 8 });
     S.ogMark = mark(ctx, P.G, P.O, P.D, { rpx: ctx.narrow ? 9 : 11, width: 1.5 });
-    S.G = point(ctx, P.G, 'G', 245, { gap: 20, r: 4 }); // below DE, left of the right-angle mark
+    S.G = point(ctx, P.G, 'G', 150, { gap: ctx.narrow ? 16 : 18, r: 4 }); // inside the pentagon, left of OG, clear of DE and the circle
     S.aWord = words(ctx, 'apothem', ctx.narrow ? [-1.3, -0.9] : [-1.0, -1.35], K.teal, { size: ctx.narrow ? 13 : 16 });
     await ctx.play(Create(S.og, { runTime: 0.8 }));
     await ctx.play(AnimGroup([S.ogMark.show({ runTime: 0.4 }), S.G.show()]));
@@ -729,18 +756,19 @@
     learn: 'In a regular polygon, a *central angle* is the angle between the radii to two corners in a row, like ∠DOE.',
     teach: 'Central angle: ∠DOE, between radii.',
     ask: 'In a regular polygon, what is a central angle?',
-    answer: 'An angle formed by the radii drawn to two consecutive corners, such as ∠DOE.',
+    answer: 'The angle at the center between the radii to two corners in a row, such as ∠DOE.',
   }, async (ctx) => {
     ctx.say();
     const old = [...S.opts, S.og, ...arcMobs(S.ogMark), ...S.G.mobs, S.aWord, S.dg, S.ge, ...S.dgT.mobs, ...S.geT.mobs, S.cWord, S.rWord, S.rOB];
     S.opts = S.og = S.ogMark = S.G = S.aWord = S.dg = S.ge = S.dgT = S.geT = S.cWord = S.rWord = S.rOB = null;
     await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, pb(ctx), {}, 0.7)]));
-    nameTo(ctx, S.O, 342, 28); // outside the small central-angle marks, between the radii OC and OD
+    nameTo(ctx, S.O, 342, 28); // outside the central-angle mark, between the radii OC and OD
     S.rad = {};
     for (const n of ['D', 'E']) S.rad[n] = seg(P.O, P[n], { stroke: K.gold, width: 2.5, z: 8 });
     await ctx.play(AnimGroup([Create(S.rad.D, { runTime: 0.6 }), Create(S.rad.E, { runTime: 0.6 })]));
-    S.cDOE = mark(ctx, P.O, P.D, P.E, { color: K.lav, width: 2.5, rpx: cRpx(ctx) });
-    S.cWord = words(ctx, 'central angle', [0, -2.12], K.lav, { size: ctx.narrow ? 13 : 16 });
+    S.cDOE = mark(ctx, P.O, P.D, P.E, { color: K.lav, width: 2.5, rpx: ctx.narrow ? 26 : 34, fill: 0.2 });
+    // the words just under the arc, between the radii, two short lines so they stay clear of OD, OE and DE
+    S.cWord = words(ctx, 'central angle', [0, ctx.narrow ? -1.75 : -1.2], K.lav, { size: ctx.narrow ? 13 : 15, width: ctx.narrow ? 52 : 60 });
     await ctx.play(S.cDOE.show({ runTime: 0.6 }));
     await ctx.play(Write(S.cWord, { runTime: 0.6 }));
   });
@@ -752,11 +780,16 @@
     ask: 'Why are the five central angles of a regular pentagon equal?',
     answer: 'Each of the five triangles around O has two sides that are radii and a third side that is a side of the pentagon; all these are equal, so the triangles are congruent by S.S.S., and their angles at O are equal.',
   }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text']]);
     ctx.say();
     for (const n of ['A', 'B', 'C']) S.rad[n] = seg(P.O, P[n], { stroke: K.gold, width: 2.5, z: 8 });
     await ctx.play(LaggedStart(['A', 'B', 'C'].map((n) => Create(S.rad[n], { runTime: 0.5 })), { lagRatio: 0.4 }));
-    // the other four central angles, counterclockwise from D: E to A, A to B, B to C, C to D
+    // all five central angles, counterclockwise from D, in one smaller size: D to E, E to A, A to B, B to C, C to D
+    // O is named by now: its name steps aside so the ring of marks, and the 360° turn after it, stay clear
+    const old = [...arcMobs(S.cDOE), ...(S.O.lab ? [S.O.lab] : [])];
+    S.cDOE = mark(ctx, P.O, P.D, P.E, { color: K.lav, width: 2.5, rpx: cRpx(ctx) });
     S.cMarks = [['E', 'A'], ['A', 'B'], ['B', 'C'], ['C', 'D']].map(([p, q]) => mark(ctx, P.O, P[p], P[q], { color: K.lav, width: 2.5, rpx: cRpx(ctx) }));
+    await ctx.play(AnimGroup([fadeAll(old, 0.4), S.cDOE.show({ runTime: 0.4 })]));
     await ctx.play(LaggedStart(S.cMarks.map((m) => m.show({ runTime: 0.4 })), { lagRatio: 0.3 }));
     S.slices = RING.map((n, i) => fill([P.O, P[n], P[RING[(i + 1) % 5]]], K.white, 0.18));
     for (const f of S.slices) { await ctx.play(FadeIn(f, { runTime: 0.3 })); await ctx.play(FadeOut(f, { runTime: 0.3 })); }
@@ -770,10 +803,11 @@
   };
   beat('central-q', {
     learn: 'How large is each central angle of a regular pentagon? Tap a box below.',
-    teach: 'Tap a size: each central angle?',
+    teach: 'Tap the size of each central angle.',
     ask: 'How large is each central angle of a regular pentagon?',
     answer: '72°: the five equal central angles fill the 360° around the center, and 360° ÷ 5 = 72°.',
   }, async (ctx) => {
+    tints(ctx, []);
     ctx.say();
     await ctx.play(FadeOut(S.cWord, { runTime: 0.4 }));
     S.cWord = words(ctx, '?°', [0, -1.25], K.muted, { size: ctx.narrow ? 14 : 17 });
@@ -892,29 +926,35 @@
     S.ytDots = YT.rect.map((p) => new Dot(p, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 9 }));
     await ctx.play(Create(S.ytRect, { runTime: 0.8 }));
     await ctx.play(AnimGroup([Create(S.ytCircle, { runTime: 1 }), FadeIn(S.ytDots, { runTime: 0.4 })]));
-    S.ytLens = [label(ctx, '4', [0, -1.38], K.white, { size: ctx.narrow ? 14 : 17 }), label(ctx, '2', [2.38, 0], K.white, { size: ctx.narrow ? 14 : 17 })];
+    S.ytLens = [label(ctx, '4', [0, -1.38], K.white, { size: ctx.narrow ? 14 : 17 }), label(ctx, '2', [1.7, 0], K.white, { size: ctx.narrow ? 14 : 17 })] // inside, beside its side: the circle passes just outside x = 2;
     await ctx.play(AnimGroup(S.ytLens.map((l) => Write(l, { runTime: 0.5 }))));
   });
 
   beat('your-turn-why', {
-    learn: 'The converse of our theorem is false. The equal diagonals bisect each other, so their midpoint is half a diagonal, √5, from every corner.',
+    learn: 'The converse is false. Each diagonal is √(4² + 2²) = √20; they bisect each other, so where they cross is √5 from every corner.',
     teach: 'The converse is false.',
     ask: 'Why does one circle pass through the corners of the rectangle, and what does that show?',
-    answer: 'A rectangle’s diagonals are equal and bisect each other, so their crossing point is the same distance, √5 (half of √(4² + 2²) = √20), from all four corners. So a polygon can be cyclic without being regular: the converse of the theorem is false.',
+    answer: 'Each diagonal is √(4² + 2²) = √20 (Pythagorean Theorem). A rectangle’s diagonals bisect each other, so their crossing point is ½√20 = √5 from all four corners. So a polygon can be cyclic without being regular: the converse of the theorem is false.',
   }, async (ctx) => {
     tints(ctx, [['√5', K.gold, 'text']]);
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([...S.opts, ...S.card.mobs], 0.5), frame(ctx, YT.box, {}, 0.7)]));
+    const q = (S.eq = eqsAt(ctx));
+    const g5 = `\\textcolor{${K.gold}}{\\sqrt{5}}`;
+    q.add('d', '\\text{diagonal} = \\sqrt{4^2 + 2^2} = \\sqrt{20}');
+    q.add('h', '\\text{half} = \\tfrac{1}{2}\\,\\text{diagonal}');
+    await ctx.play(AnimGroup([fadeAll([...S.opts, ...S.card.mobs], 0.5), frame(ctx, YT.box, q.inset(), 0.7)]));
     S.opts = null; S.card = null;
     const R = YT.rect;
     S.diag = [dashed(R[0], R[2], { z: 4 }), dashed(R[1], R[3], { z: 4 })];
     await ctx.play(LaggedStart(S.diag.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([Indicate(S.ytLens, { scale: 1.4, runTime: 0.8 }), q.show(['d'])]));
     S.ctr = new Dot([0, 0], { r: 4, style: { fill: K.white, stroke: 'none' }, z: 9 });
     S.half = seg([0, 0], R[2], { stroke: K.gold, width: 2.5, z: 6 });
     S.halfLab = label(ctx, '\\sqrt{5}', [0.85, 0.85], K.gold, { size: ctx.narrow ? 14 : 17 });
-    await ctx.play(FadeIn(S.ctr, { runTime: 0.3 }));
+    await ctx.play(AnimGroup([FadeIn(S.ctr, { runTime: 0.3 }), q.show(['h'])]));
+    // the diagonal's length flies down from the line above into the half
+    await ctx.play(q.morph('h', `\\text{half} = \\tfrac{1}{2}\\sqrt{20} = ${g5}`, { extra: ['d'], key: [['\\text{diagonal}', null]], runTime: 1.3 }));
     await ctx.play(AnimGroup([Create(S.half, { runTime: 0.6 }), Write(S.halfLab, { runTime: 0.5 })]));
-    await ctx.play(Indicate(S.ytLens, { scale: 1.4, runTime: 0.8 }));
   });
 
   // ================================================================== resolve: the snowflake
@@ -947,10 +987,11 @@
 
   beat('resolve-side', {
     learn: 'Draw the six radii. Each central angle is 360° ÷ 6 = 60°, and each triangle around the center has two equal sides, both radii.',
-    teach: '60° at O and two radii: equilateral.',
+    teach: '60° at the center, and two equal radii.',
     ask: 'What can we say about the triangles around the center of the flake’s hexagon?',
     answer: 'Each has a 60° angle at the center (360° ÷ 6) and two sides that are radii, so it is isosceles with a 60° angle between its equal sides.',
   }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text']]);
     ctx.say();
     // the boxes, the blue frame and the mark go; the stage keeps the flake, its hexagon and the circle
     const keep = new Set([...S.flake, ...S.hex, S.hexCircle]);
@@ -966,16 +1007,18 @@
   });
 
   beat('side-radius', {
-    learn: 'Its other two angles are equal and share 180° − 60° = 120°: 60° each. An equiangular triangle is equilateral, so each side equals the radius.',
+    learn: 'This triangle’s base angles face equal radii, so they are equal: (180° − 60°) ÷ 2 = 60°. Equiangular, so equilateral: side = radius.',
     teach: 'A regular hexagon’s side equals its radius.',
     ask: 'How does the side of a regular hexagon compare with its radius?',
     answer: 'They are equal. Each triangle around the center has a 60° angle between two radii, so its other two angles share 120° equally: 60° each. An equiangular triangle is equilateral, so the hexagon’s side equals the radius, 3.',
   }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text'], ['radius', K.gold, 'text']]);
     ctx.say();
     const T = HEX.tips;
     S.slice = fill([[0, 0], T[0], T[1]], K.white, 0.2);
     await ctx.play(FadeIn(S.slice, { runTime: 0.5 }));
-    S.sArcs = [mark(ctx, T[0], [0, 0], T[1], { rpx: ctx.narrow ? 14 : 18 }), mark(ctx, T[1], T[0], [0, 0], { rpx: ctx.narrow ? 14 : 18 })];
+    const base = { rpx: ctx.narrow ? 14 : 18, label: deg(60), size: ctx.narrow ? 11 : 13, labelGap: ctx.narrow ? 6 : 8 };
+    S.sArcs = [mark(ctx, T[0], [0, 0], T[1], base), mark(ctx, T[1], T[0], [0, 0], base)];
     await ctx.play(AnimGroup(S.sArcs.map((a) => a.show({ runTime: 0.4 }))));
     S.sTicks = [ticks(ctx, [0, 0], T[0], 1), ticks(ctx, [0, 0], T[1], 1), ticks(ctx, T[0], T[1], 1)];
     await ctx.play(AnimGroup(S.sTicks.map((t) => t.show())));
@@ -1003,7 +1046,7 @@
 
   // ================================================================== teaser: the robot turtle
   beat('teaser', {
-    learn: 'Next: a robot turtle walks 10 cm, turns, and repeats. How far must it walk to trace a whole regular pentagon?',
+    learn: 'Next: a robot turtle walks a regular pentagon whose corners lie on a circle of radius 10 cm. How far does it walk?',
     teach: 'Next: the perimeter of a regular polygon.',
     ask: 'How could we find how far the turtle walks around a regular pentagon?',
     answer: 'That distance is the pentagon’s perimeter. The next lesson finds the perimeter of any regular polygon from its number of sides and its radius.',
@@ -1019,6 +1062,6 @@
 
   root.LESSON = {
     title: 'Regular Polygons', beats,
-    tint: [['OA', K.gold], ['OB', K.gold], ['OC', K.gold], ['apothem', K.teal, 'text'], ['OG', K.teal], ['central angle', K.lav, 'text'], ['\\tfrac{360^\\circ}{n}', K.lav]],
+    tint: [['OA', K.gold], ['OB', K.gold], ['OC', K.gold], ['apothem', K.teal, 'text'], ['OG', K.teal], ['central angle', K.lav, 'text'], ['central angles', K.lav, 'text'], ['\\tfrac{360^\\circ}{n}', K.lav]],
   };
 })(window);
