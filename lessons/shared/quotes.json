@@ -422,5 +422,53 @@
     "attributed": false,
     "ask": "A tiger’s face is close to its own mirror image but not exact. Which line would you test, and what would make the face symmetric about it?",
     "answer": "A vertical line through the center. The face has reflection symmetry about it only if each point reflects onto a point of the face, so the figure coincides with its reflection."
+  },
+  "09-1-polygonal-regions-and-area": {
+    "text": "Triangles which are on the same base and in the same parallels are equal to one another.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book I, Proposition 37 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid calls triangles of quite different shapes “equal”. If they need not fit on each other, in what sense are they equal?",
+    "answer": "In area: they cover the same amount of the flat plane, though they are not congruent. This lesson agrees on what area must do, and ends with two such triangles."
+  },
+  "09-2-squares-and-rectangles": {
+    "text": "Of all the rectangles formed by parts of a straight line, the one of greatest area is obtained when the line is divided into two equal parts.",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "Two New Sciences, Fourth Day, 1638 (Crew and de Salvio translation)",
+    "attributed": false,
+    "ask": "You have a fixed length of fence for a rectangle. Which shape holds the most area, and what does that tell you about squares?",
+    "answer": "The square holds the most: splitting the length equally gives the biggest product, so the square is the best rectangle."
+  },
+  "09-3-triangles": {
+    "text": "For a triangle, the result of a perpendicular with the half-side is the area.",
+    "who": "Aryabhata (476–c. 550)",
+    "source": "Aryabhatiya, Ganitapada 6, 499",
+    "attributed": false,
+    "ask": "How does this rule say to find a triangle's area, and where does the half come from?",
+    "answer": "Multiply the height by half the base. The half appears because a triangle fills half of the rectangle or parallelogram built on the same base and height."
+  },
+  "09-4-parallelograms-and-trapezoids": {
+    "text": "It is written in the language of mathematics, and its characters are triangles, circles, and other geometrical figures.",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "The Assayer, 1623 (Drake and O'Malley translation)",
+    "attributed": false,
+    "ask": "When a grid of rectangles is sheared into parallelograms, what stays the same, and why does that let us compare shapes?",
+    "answer": "The base and the height stay the same, so the area stays the same: geometry lets us compare the two shapes without measuring every piece."
+  },
+  "09-5-the-pythagorean-theorem": {
+    "text": "Geometry has two great treasures: one is the Theorem of Pythagoras; the other, the division of a line into extreme and mean ratio. The first we may compare to a measure of gold.",
+    "who": "Johannes Kepler (1571–1630)",
+    "source": "Attributed to Kepler; wording varies by translation",
+    "attributed": true,
+    "ask": "Why might someone compare the Pythagorean theorem to gold?",
+    "answer": "It is valuable and useful everywhere: from two sides of a right triangle it gives the third, which turns up in measuring, building and navigating."
+  },
+  "09-6-herons-theorem": {
+    "text": "The accurate [area] is the square root from the product of the halves of the sums of the sides diminished by [each] side of the quadrilateral.",
+    "who": "Brahmagupta (c. 598–c. 668)",
+    "source": "Brahmasphutasiddhanta, 628 (translation as quoted by Colebrooke)",
+    "attributed": false,
+    "ask": "Heron's rule uses the sides of a triangle only. What does that suggest about how the area is built from the sides?",
+    "answer": "The three side lengths alone fix a triangle, so they are enough to give its area; Brahmagupta's rule extends the same pattern to four sides."
   }
 }

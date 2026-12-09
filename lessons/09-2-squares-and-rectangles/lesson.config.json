@@ -1,0 +1,2 @@
+{ "title": "Squares and Rectangles", "scripts": ["src/rects.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/rects.js", "src/lesson.js", "src/guide.js"] } }

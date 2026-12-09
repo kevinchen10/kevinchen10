@@ -1,0 +1,83 @@
+// Teacher's guide for "Polygonal Regions and Area": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Area is a positive number that goes with every polygonal region, a region built from triangular regions that do not overlap. Before any formula, we agree on two rules for it (the Area Postulate): congruent triangles have triangular regions of equal area, and the area of a whole is the sum of its non-overlapping pieces. Every later area formula is built on these two rules, and the first rule only runs one way: equal areas do not make triangles congruent.',
+      time: 'About 12–15 minutes in teaching mode, with two minutes for the "your turn". Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Triangular and polygonal regions', beats: ['triangle', 'region', 'regions', 'polygonal'],
+        how: 'A triangle draws on as an outline, then its inside fills: the triangle plus its inside is a triangular region, and area belongs to regions, not outlines. A four-sided shape, a hexagon and a six-pointed star are cut into 2, 6 and 12 triangular regions, and a polygonal region is defined as a finite number of triangular regions that do not overlap.' },
+      { name: 'What area must do: the Area Postulate', beats: ['area-idea', 'same-shape', 'same-area', 'adds-up', 'overlap', 'postulate'],
+        how: 'A lavender copy of a teal triangle slides, turns and flips onto a congruent outline and covers it exactly (part a). The two halves of a four-sided shape pull apart and close, and their bars (lengths with no numbers) stack into the whole\'s bar (part b). Sliding one piece onto the other shows why pieces must not overlap. The card states the postulate, accepted without proof.' },
+      { name: 'The symbol α', beats: ['alpha', 'alpha-tri'],
+        how: 'α (alpha) means "the area of", as ρ meant "the perimeter of": αABCD and α△ABC are shown under their regions.' },
+      { name: 'Using the postulate: a diagonal that halves ABCD', beats: ['kite', 'kite-equal', 'kite-sum'],
+        how: 'In ABCD with AB = AD and CB = CD, diagonal AC is a side of both halves, so △ABC ≅ △ADC by S.S.S. Part (a) gives α△ABC = α△ADC, and part (b) gives αABCD = α△ABC + α△ADC.' },
+      { name: 'A converse that fails: equal areas, not congruent (your turn)', beats: ['your-turn', 'your-turn-why'],
+        how: '△SUL and △TAN have equal areas, as their bars show, but TN = 8 is longer than every side of △SUL (5, 4.3 and 5.3), so they are not congruent. A copy of △SUL slid onto △TAN does not cover it: part (a) does not run backward.' },
+      { name: 'The states, resolved', beats: ['resolve', 'takeaway'],
+        how: 'A state\'s size is its area. Hawaii, the one state the plan keeps, is five islands; traced with straight sides, each is a polygonal region, cut here into two triangles, and the triangles\' areas add up to Hawaii\'s (part b).' },
+    ],
+    examples: [
+      { name: 'The 38-state map (hook and resolve)', beats: ['map', 'map-plan', 'map-size', 'resolve'],
+        onScreen: 'A coarse straight-sided outline of the United States with Alaska and Hawaii as insets; Hawaii stays 1 state, Alaska splits into 2, the rest makes 35: 1 + 2 + 35 = 38. Alaska (lavender) and Hawaii (teal) are highlighted.',
+        predict: 'What number could measure how big a state is.',
+        reveal: 'Its area: trace the state with short straight sides, cut it into triangles and add their areas. Hawaii\'s five islands are cut into 10 triangles, and a bar named αHawaii grows piece by piece.' },
+      { name: 'ABCD cut by diagonal AC', beats: ['alpha', 'alpha-tri', 'kite', 'kite-equal', 'kite-sum'],
+        onScreen: 'A four-sided shape with AB = AD (one tick mark) and CB = CD (two), diagonal AC, △ABC teal and △ADC lavender.',
+        predict: '—',
+        reveal: '△ABC ≅ △ADC by S.S.S.; then α△ABC = α△ADC and αABCD = α△ABC + α△ADC.' },
+      { name: '△SUL and △TAN (your turn)', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'Gold △SUL with SL = 5 and U 4 above it (sides 5, 4.3, 5.3) and pink △TAN with TN = 8 and A 2.5 above it, side by side on one line (stacked on a phone); two equal bars, α△SUL and α△TAN (both areas are 10 square units, though no numbers are shown).',
+        predict: 'Whether the two triangles are congruent.',
+        reveal: 'Not congruent: TN = 8 is longer than every side of △SUL. "Equal areas, so congruent" is the tempting wrong answer.' },
+    ],
+    mistakes: [
+      { wrong: 'Saying a triangle "has" an area.',
+        say: 'The triangle is three segments, an outline; the region (triangle plus inside) is what has an area.' },
+      { wrong: 'Adding the areas of overlapping pieces.',
+        say: 'Slide one piece onto the other: the shared part would be counted twice. Pieces may share only edges and corners.' },
+      { wrong: 'Picking S.A.S. or A.S.A. for △ABC and △ADC.',
+        say: 'No angle is known to be equal; all three sides pair up (AC is shared), so S.S.S.' },
+      { wrong: 'Reading part (a) backward: "equal areas, so congruent".',
+        say: '△SUL and △TAN have equal areas, but TN = 8 is longer than every side of △SUL. Part (a) runs one way, like an if-then whose converse is false.' },
+    ],
+    screens: {
+      'map': 'A coarse straight-sided outline of the 48 connected states draws on; Alaska and Hawaii fade in as insets (to the left on a laptop, below on a phone).',
+      'map-plan': 'Hawaii pulses and a "1" writes over it; a dashed gray line splits Alaska and "2" writes; "35" writes over the rest; "1 + 2 + 35 = 38" writes at the top. The dashed line is a schematic split, not the proposal\'s border.',
+      'map-size': 'The numbers fade. Alaska fills lavender and Hawaii\'s islands teal, with a gray question mark between them.',
+      'triangle': 'The map is gone; a white triangle draws on.',
+      'region': 'The inside of the triangle fills teal and pulses.',
+      'regions': 'Three shapes draw on: a four-sided shape, a hexagon and a six-pointed star (stacked on a phone). Gray cut lines split them into 2, 6 (equilateral, around the hexagon\'s center) and 12 triangles, each filling teal in turn.',
+      'polygonal': 'The star alone, larger. Two neighboring triangles pulse and their shared edge flashes white. The caption adds that pieces may share edges or corners, nothing more.',
+      'area-idea': 'The hexagon\'s region, teal, with the label "area = ?" beside it.',
+      'same-shape': 'A teal triangle and a white outline of a congruent triangle, flipped and turned. A lavender copy of the teal triangle slides, flips and turns onto the outline.',
+      'same-area': 'The teal triangle and the lavender copy pulse twice.',
+      'adds-up': 'The four-sided shape\'s two halves (teal below, lavender above) pull apart. Bars appear at the side (at the top on a phone): ▼ teal, ▲ lavender, and "whole" with the two bars end to end. The halves close again.',
+      'overlap': 'The lavender piece slides down onto the teal one; the overlap fills gray and flashes twice; the piece slides back.',
+      'postulate': 'A card at the top: "The Area Postulate" with parts (a) and (b). Under it, (a) a teal triangle and a lavender congruent copy, (b) the two halves of the four-sided shape.',
+      'alpha': 'The four-sided shape, lettered A, B, C, D, with a faint white fill and "αABCD" beside it.',
+      'alpha-tri': 'Diagonal AC draws gray; the region below it fills teal; "α△ABC" writes in teal.',
+      'kite': 'The area labels fade; single tick marks on AB and AD, double on CB and CD; △ADC fills lavender.',
+      'kite-equal': '"α△ABC = α△ADC" writes beside the figure (above it on a phone); both halves pulse.',
+      'kite-sum': '"αABCD = α△ABC + α△ADC" writes under it; the halves pulse in turn.',
+      'your-turn': 'A new picture: gold △SUL and pink △TAN side by side (stacked on a phone), their letters, the lengths 5, 4.3 and 5.3 on △SUL and 8 on TN; two equal bars, α△SUL and α△TAN, at the side (at the top on a phone). Three boxes: "Yes: equal areas make them congruent", "No, they are not congruent", "Can\'t tell without the angles". After the tap the second is framed blue; a wrong pick gets a red cross.',
+      'your-turn-why': 'The boxes go. A copy of △SUL slides so that S lands on T, with SL along TN: L falls short of N and U sticks out above △TAN. The copy flashes, the 8 pulses, and the copy fades to a dashed gold outline.',
+      'resolve': 'The map draws on again; Hawaii\'s five islands fill teal; the rest of the map fades as the islands grow. A gray diagonal cuts each island into 2 triangles (teal and lavender), and a bar named αHawaii grows piece by piece.',
+      'takeaway': 'Three numbered lines: what a polygonal region is, the Area Postulate (a) and (b), and that part (a) runs one way only.',
+      'teaser': 'A basketball court outline draws on, and a gray grid of squares fades in over it.',
+    },
+    background: [
+      'Why a postulate: defining area from scratch needs limits, so the chapter agrees on what area must do. The next lesson adds the one other rule taken on trust, the area of a rectangle, and every other formula in the chapter follows from these.',
+      'Any convex polygon with n sides can be cut from one corner into n − 2 triangles, and no fewer, since its angles add up to (n − 2) · 180°: a hexagon into 4. Each of the map\'s Hawaiian islands is a convex four-sided outline, so one diagonal cuts it into 2.',
+      'Problem to try: the six-pointed star is the hexagon\'s 6 central equilateral triangles plus 6 more on its sides, all 12 congruent; so by the Area Postulate the star has twice the area of the hexagon. More generally, a cut-and-rearrange puzzle keeps area because of part (b): the whole\'s area is the sum of its pieces\' areas, however they are arranged.',
+      'The proposal to redraw the country as 38 states was a real one, meant to even out population and size; its borders are not shown, only the counts: Hawaii kept, Alaska in two, 35 from the rest.',
+      'In the opening quote Euclid calls triangles on the same base and between the same parallels “equal”: equal in area, though they are seldom congruent. That is the lesson\'s your-turn: equal areas do not make triangles congruent.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
