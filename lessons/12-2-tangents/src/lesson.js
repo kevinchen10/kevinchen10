@@ -139,7 +139,7 @@
   const CARDS = {
     tangent: { name: 'Tangent', text: 'A tangent is a line in a circle’s plane that meets the circle at exactly one point, its point of contact.' },
     tr: { name: 'Tangent Radius Theorem', text: 'A tangent line meets the radius at its point of contact at a right angle.' },
-    conv: { name: 'Converse of the Tangent Radius Theorem', text: 'A line perpendicular to a radius at the radius’s outer end touches the circle only there: it is a tangent.' },
+    conv: { name: 'Converse of the Tangent Radius Theorem', text: 'A line perpendicular to a radius where the radius meets the circle touches the circle only there: it is a tangent.' },
   };
 
   // ---- tints: each quantity in the color it is drawn in, from the beat where it is first drawn so
@@ -321,9 +321,9 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'a90' });
     const AFTER = {
-      a90: '90°, it seems. Turn a line about A and see that no other angle works.',
-      depends: 'It looks like 90° on every circle. Turn a line about A and see that no other angle works.',
-      less: 'It looks like exactly 90°. Turn a line about A and see that no other angle works.',
+      a90: '90°, it seems. Turn a line about A and watch when it touches the circle only once.',
+      depends: 'It doesn’t seem to depend on the circle: here it looks like exactly 90°. Turn a line about A and test other angles.',
+      less: 'It looks like exactly 90°. Turn a line about A and watch when it touches the circle only once.',
     };
     say(ctx, AFTER[g] || AFTER.a90, 'It looks like 90°.');
     await ctx.play(w.reveal('a90'));
@@ -332,8 +332,8 @@
 
   const TURN_N = 3;
   beat('turn-line', {
-    learn: 'Drag the white dot to turn the line about A. The readout shows its angle with OA and how many points it shares with the circle.',
-    teach: 'Drag the white dot to three angles.',
+    learn: 'Drag the big white dot on the line to turn it about A. The readout gives its angle with OA and its number of points on the circle.',
+    teach: 'Drag the big white dot to 3 angles.',
     ask: 'As the line turns about A, when does it meet the circle at only one point?',
     answer: 'Only when its angle with OA is 90°. At any other angle it cuts the circle a second time.',
   }, async (ctx) => {
@@ -374,7 +374,7 @@
   });
 
   // ================================================================== the Tangent Radius Theorem, by an indirect proof
-  const PF = WD.PROOF, C = PF.C, D = PF.D, CA = dist(C, A);
+  const PF = WD.PROOF, PB = PF.BOX, C = PF.C, D = PF.D, CA = dist(C, A);
   beat('indirect', {
     learn: 'Why exactly 90°? Use an indirect proof: suppose a tangent at A is not perpendicular to OA, and look for a contradiction.',
     teach: 'Look at the supposed tangent, dashed.',
@@ -384,37 +384,23 @@
     ctx.tint(TINT_TANGENT);
     ctx.say();
     const R = S.read; S.read = null;
-    await ctx.play(group([R && R.hide(), fadeAnim([S.hT.mobs, S.ang, S.second], 0.5), cam(ctx, TU.BOX, {}, 0.7)]));
+    await ctx.play(group([R && R.hide(), fadeAnim([S.hT.mobs, S.ang, S.second], 0.5), cam(ctx, PB, {}, 0.7)]));
     S.hT.lock();
-    // the turned line settles back to the tangent, then tilts to 20°: the impossible "suppose" picture, teal dashed
+    // the turned line settles back to the tangent, then tilts to 30°: the impossible "suppose" picture, teal dashed
     const th0 = S.tAt();
     S.hT = S.ang = S.second = null;
     S.th = th0;
     await ctx.play(tweenS('th', 0, 0.6));
-    const dashed = lineMob(A, () => S.th, TU.BOX, K.teal, 2.5, 8, '9 6');
+    const dashed = lineMob(A, () => S.th, PB, K.teal, 2.5, 8, '9 6');
     await ctx.play(AnimGroup([FadeOut(S.tan, { runTime: 0.4 }), FadeIn(dashed, { runTime: 0.4 })]));
     S.tan = dashed;
     await ctx.play(tweenS('th', PF.H, 1.2));
-    S.supLab = gnote(ctx, 'suppose: a tangent, not ⊥ OA', [0, -5.05]);
+    S.supLab = gnote(ctx, 'suppose: a tangent, not ⊥ OA', PF.NOTE);
     await ctx.play(Write(S.supLab, { runTime: 0.7 }));
   });
 
-  beat('foot', {
-    learn: 'Through O there’s exactly one perpendicular to the line (Perpendicular Through a Point off a Line). It lands at C, not A, as OA isn’t ⊥.',
-    teach: 'Watch OC drop to the line.',
-    ask: 'What can we draw from O to the supposed tangent, and why does it miss A?',
-    answer: 'The perpendicular OC: from a point off a line, only one line can be drawn perpendicular to it. It meets the line at C, not at A, because we supposed OA is not perpendicular.',
-  }, async (ctx) => {
-    ctx.say();
-    S.OC = segMob(O, C, K.text, 2, 9);
-    S.C = ptMob(ctx, C, 'C', { dir: PF.H - 90 });
-    S.rmC = rightMark(ctx, C, O, D);
-    await ctx.play(Create(S.OC, { runTime: 0.9 }));
-    await ctx.play(AnimGroup([S.C.show(), S.rmC.show()]));
-  });
-
   beat('need-point', {
-    learn: 'A tangent meets the circle only once. So a second point of this line at distance $r$ from O would break the supposition.',
+    learn: 'A tangent meets the circle only once. A second point of this line at distance $r$ from O would be on the circle too: a contradiction.',
     teach: 'Look for a second point.',
     ask: 'What would we need to find to reach a contradiction?',
     answer: 'A second point of the line at distance r from O: it would lie on the circle, and a tangent meets the circle only once.',
@@ -423,11 +409,36 @@
     ctx.say();
     S.rA = glabel(ctx, gd('r'), [-0.38, -1.5]);
     await ctx.play(AnimGroup([segFlash(O, A, K.gold, 1), Write(S.rA, { runTime: 0.6 }), S.A.flash()]));
-    await ctx.play(ShowPassingFlash(new PathMob([A, polar(A, 4.6, PF.H)], { stroke: K.teal, width: 3 }), { color: K.teal, strokeWidth: 6, runTime: 1.2, width: 0.3 }));
+    await ctx.play(ShowPassingFlash(new PathMob([A, polar(A, 4.1, PF.H)], { stroke: K.teal, width: 3 }), { color: K.teal, strokeWidth: 6, runTime: 1.2, width: 0.3 }));
+  });
+
+  beat('foot', {
+    learn: 'To look for one, draw the perpendicular from O to the line. There’s exactly one (Perpendicular Through a Point off a Line).',
+    teach: 'Watch the ⊥ from O drop to the line.',
+    ask: 'What can we draw from O to the supposed tangent, and how many such lines are there?',
+    answer: 'The perpendicular from O to the line: from a point off a line, exactly one line can be drawn perpendicular to it (Perpendicular Through a Point off a Line).',
+  }, async (ctx) => {
+    ctx.say();
+    S.OC = segMob(O, C, K.text, 2, 9);
+    S.rmC = rightMark(ctx, C, O, D);
+    await ctx.play(Create(S.OC, { runTime: 0.9 }));
+    await ctx.play(S.rmC.show());
+  });
+
+  beat('foot-c', {
+    learn: 'It meets the line at a point C. C isn’t A, since we supposed OA isn’t ⊥ the line.',
+    teach: 'Look at C, beside A.',
+    ask: 'Where does the perpendicular from O meet the line, and why is that point not A?',
+    answer: 'At a point C. It cannot be A, because we supposed that OA is not perpendicular to the line.',
+  }, async (ctx) => {
+    ctx.say();
+    S.C = ptMob(ctx, C, 'C', { dir: PF.H - 90 });
+    await ctx.play(S.C.show());
+    await ctx.play(AnimGroup([S.C.flash(), S.A.flash(), S.rmC.flash()]));
   });
 
   beat('mirror', {
-    learn: 'Where could such a point be? A sits on one side of C, at the foot of OC. Think for a moment.',
+    learn: 'Where could such a point be? C is where OC meets the line, and A is on one side of C. Think for a moment.',
     teach: 'Ask: where else could a point be r from O?',
     ask: 'Where on the line could a second point at distance r from O be, and how do we mark it?',
     answer: 'On the other side of C, just as far from C as A is: mark D with CD = CA, and draw OD.',
@@ -467,7 +478,7 @@
     S.fills = [fill([O, C, A]), fill([O, C, D])];
     await ctx.play(LaggedStart(S.fills.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.6 }));
     const w = (S.opts = options(ctx, [{ id: 'eq', text: 'OD = OA' }, { id: 'long', text: 'OD is longer' }, { id: 'short', text: 'OD is shorter' }]));
-    await ctx.play(cam(ctx, TU.BOX, w.inset(), 0.7));
+    await ctx.play(cam(ctx, PB, w.inset(), 0.7));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'eq' });
     say(ctx, SAS_SAY[g] || SAS_SAY.eq, 'OD = OA, by S.A.S.');
@@ -481,17 +492,17 @@
     ask: 'Why does OD = OA put D on the circle, and why is that a contradiction?',
     answer: 'Every point at distance r from O is on the circle, so D is. Then the line meets the circle at A and at D, two points, but a tangent meets it at exactly one.',
   }, async (ctx) => {
-    ctx.tint([['OD', K.gold], ['r', K.gold, 'tex']]);
+    ctx.tint([['OD', K.gold], ['r', K.gold, 'tex'], ['tangent', null]]); // at most three tinted symbols: OD, OA, r
     ctx.say();
     const w = S.opts; S.opts = null;
-    await ctx.play(group([w && w.hide(), fadeAnim(S.fills, 0.5), cam(ctx, TU.BOX, {}, 0.7)]));
+    await ctx.play(group([w && w.hide(), fadeAnim(S.fills, 0.5), cam(ctx, PB, {}, 0.7)]));
     S.fills = null;
     S.OD = segMob(O, D, K.gold, 3, 10);
     S.rD = glabel(ctx, gd('r'), polar(mid(O, D), 0.4, degOf(D) + 90));
     await ctx.play(AnimGroup([FadeOut(S.ODd, { runTime: 0.5 }), Create(S.OD, { runTime: 0.7 }), Write(S.rD, { runTime: 0.6 })]));
     S.ODd = null;
     await ctx.play(S.D.flash());
-    S.two = gnote(ctx, '2 points!', ctx.narrow ? [3.05, -1.35] : [3.55, -2.7]);
+    S.two = gnote(ctx, '2 points!', [2.95, -2.6]);
     await ctx.play(AnimGroup([S.A.flash(), S.D.flash(), Write(S.two, { runTime: 0.6 })]));
   });
 
@@ -501,23 +512,23 @@
     ask: 'What does the Tangent Radius Theorem say, and why is it true?',
     answer: 'A tangent is perpendicular to the radius that ends at its point of contact. Supposing otherwise gave a second point D on the circle, which a tangent cannot have.',
   }, async (ctx) => {
-    ctx.tint([['OD', null], ['r', null], ...TINT_RADIUS]);
+    ctx.tint([['OD', null], ['r', null], ...TINT_RADIUS, ...TINT_TANGENT]);
     ctx.say();
     await ctx.play(fadeAnim([S.OC, S.C.mobs, S.rmC, S.D.mobs, S.tCA.mobs, S.tCD.mobs, S.OD, S.rD, S.rA, S.two, S.supLab], 0.6));
     S.OC = S.C = S.rmC = S.D = S.tCA = S.tCD = S.OD = S.rD = S.rA = S.two = S.supLab = null;
     await ctx.play(tweenS('th', 0, 1.1));
-    const solid = lineMob(A, 0, TU.BOX, K.teal, 2.5, 8);
+    const solid = lineMob(A, 0, PB, K.teal, 2.5, 8);
     await ctx.play(AnimGroup([FadeOut(S.tan, { runTime: 0.5 }), FadeIn(solid, { runTime: 0.5 })]));
     S.tan = solid;
     S.rmA = rightMark(ctx, A, O, [1, -3]);
     await ctx.play(S.rmA.show());
-    S.card = await showCard(ctx, CARDS.tr, TU.BOX);
+    S.card = await showCard(ctx, CARDS.tr, PB);
   });
 
   const CT = WD.CONTACT;
   beat('drag-contact', {
-    learn: 'Drag the point of contact A around the circle. The tangent at A follows it. Watch its angle with OA.',
-    teach: 'Drag the white dot at A to three spots.',
+    learn: 'The tangent follows its point of contact A, now a white dot. Drag A to three spots far apart around the circle and watch its angle with OA.',
+    teach: 'Drag dot A to 3 spots far apart.',
     ask: 'Wherever the point of contact is, what angle does the tangent make with the radius?',
     answer: 'Always 90°, at every point of the circle: the Tangent Radius Theorem holds for every tangent.',
   }, async (ctx) => {
@@ -559,20 +570,20 @@
     ask: 'Must a line be a tangent when it is perpendicular to a radius where that radius meets the circle?',
     answer: 'The next steps prove that it must: it touches the circle only at A.',
   }, async (ctx) => {
-    ctx.tint([...TINT_RADIUS]);
+    ctx.tint([...TINT_RADIUS, ['tangent', null]]); // the line is white: not known to be a tangent until converse-card
     ctx.say();
     const R = S.read; S.read = null;
-    await ctx.play(group([R && R.hide(), S.hA.moveTo(A, { runTime: 0.8 }), cam(ctx, TU.BOX, {}, 0.7)]));
+    await ctx.play(group([R && R.hide(), S.hA.moveTo(A, { runTime: 0.8 }), cam(ctx, PB, {}, 0.7)]));
     kill(S.hA.mobs, S.OA, S.tan, S.rmA);
     S.hA = null;
     S.O.setDir(-135);
     S.A = ptMob(ctx, A, 'A', { dir: 250 });
     S.OA = segMob(O, A, K.gold, 3, 10);
-    S.tan = lineMob(A, 0, TU.BOX, K.teal, 2.5, 8);
+    S.tan = lineMob(A, 0, PB, K.teal, 2.5, 8);
     S.rmA = rightMark(ctx, A, O, [1, -3]);
     ctx.scene.add(...S.A.mobs, S.OA, S.tan);
     await ctx.play(AnimGroup([S.rmA.show(), Transform(S.tan, { stroke: K.text, width: lw(ctx) }, { runTime: 0.7 })]));
-    S.q = glabel(ctx, '?', [3.9, -2.5], { color: K.muted, size: ctx.narrow ? 20 : 24 });
+    S.q = glabel(ctx, '?', [3.1, -2.45], { color: K.muted, size: ctx.narrow ? 20 : 24 });
     await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
   });
 
@@ -582,12 +593,12 @@
     ask: 'Suppose the line met the circle again at B. What kind of triangle is OAB, and why?',
     answer: 'Isosceles: OA and OB are both radii of the circle, so they are equal.',
   }, async (ctx) => {
-    ctx.tint([['OA', K.gold]]);
+    ctx.tint([['OA', K.gold], ['radii', null]]); // OB is drawn gray dashed, so "radii" stays white
     ctx.say();
-    const dashed = lineMob(A, 0, TU.BOX, K.text, lw(ctx), 8, '9 6');
+    const dashed = lineMob(A, 0, PB, K.text, lw(ctx), 8, '9 6');
     await ctx.play(AnimGroup([FadeOut(S.tan, { runTime: 0.5 }), FadeIn(dashed, { runTime: 0.5 }), fadeAnim(S.q, 0.4)]));
     S.tan = dashed; S.q = null;
-    S.supLab = gnote(ctx, 'suppose', [-3.6, -2.6]);
+    S.supLab = gnote(ctx, 'suppose (B can’t truly be drawn)', PF.NOTE);
     S.B = ptMob(ctx, CV.B, 'B', { dir: -60, color: K.muted });
     S.OB = segMob(O, CV.B, K.muted, 2.5, 9, '7 6');
     await ctx.play(AnimGroup([Write(S.supLab, { runTime: 0.5 }), S.B.show()]));
@@ -612,7 +623,7 @@
     S.qB = AN.arc(ctx.scene, CV.B, O, A, { color: K.muted, rpx: ctx.narrow ? 24 : 28, width: 2, label: '?', labelGap: 4, right: false, size: ctx.narrow ? 15 : 17, z: 13 });
     await ctx.play(AnimGroup([S.rmA.flash(), S.qB.show()]));
     const w = (S.opts = options(ctx, [{ id: 'b90', text: '90°' }, { id: 'b45', text: '45°' }, { id: 'bany', text: 'It can’t be told' }]));
-    await ctx.play(cam(ctx, TU.BOX, w.inset(), 0.7));
+    await ctx.play(cam(ctx, PB, w.inset(), 0.7));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'b90' });
     say(ctx, ISO_SAY[g] || ISO_SAY.b90, '∡OBA = 90° too.');
@@ -628,7 +639,7 @@
   }, async (ctx) => {
     ctx.say();
     const w = S.opts; S.opts = null;
-    await ctx.play(group([w && w.hide(), fadeAnim(S.qB, 0.4), cam(ctx, TU.BOX, {}, 0.7)]));
+    await ctx.play(group([w && w.hide(), fadeAnim(S.qB, 0.4), cam(ctx, PB, {}, 0.7)]));
     S.qB = null;
     S.rmB = rightMark(ctx, CV.B, O, A, K.muted);
     await ctx.play(S.rmB.show());
@@ -650,10 +661,10 @@
     ctx.say();
     await ctx.play(fadeAnim([S.one, S.supLab, S.tOA.mobs], 0.5));
     S.one = S.supLab = S.tOA = null;
-    const solid = lineMob(A, 0, TU.BOX, K.teal, 2.5, 8);
+    const solid = lineMob(A, 0, PB, K.teal, 2.5, 8);
     await ctx.play(AnimGroup([FadeOut(S.tan, { runTime: 0.6 }), FadeIn(solid, { runTime: 0.6 })]));
     S.tan = solid;
-    S.card = await showCard(ctx, CARDS.conv, TU.BOX);
+    S.card = await showCard(ctx, CARDS.conv, PB);
   });
 
   beat('both', {
@@ -687,7 +698,7 @@
     ask: 'BD is tangent to circle N at D; BD = 15 and BN = 17. How long is the radius DN?',
     answer: 'DN = 8. By the Tangent Radius Theorem ∠D is a right angle, so BN is the hypotenuse: DN² = 17² − 15² = 289 − 225 = 64, and DN = 8.',
   }, async (ctx) => {
-    ctx.tint([['radius', null], ['radii', null], ['tangent', K.teal, 'text'], ['BD', K.teal], ['DN', K.gold]]);
+    ctx.tint([['radius', null], ['radii', null], ['tangent', K.teal, 'text'], ['BD', K.teal], ['DN', K.gold], ['BD²', K.teal, 'text'], ['DN²', K.gold, 'text']]);
     ctx.say();
     const cards = S.cards || [];
     await ctx.play(group(cards.map((c) => c.hide())));
@@ -715,10 +726,10 @@
   });
 
   beat('your-turn-why', {
-    learn: 'By the Tangent Radius Theorem, ∠D is a right angle. So BN, across from it, is the hypotenuse: DN² + BD² = BN².',
+    learn: 'By the Tangent Radius Theorem, ∠D is right, so BN, across from it, is the hypotenuse. By the Pythagorean Theorem, DN² + BD² = BN².',
     teach: 'Watch 15 and 17 fly into the equation.',
     ask: 'Why is △BND a right triangle, and which side is its hypotenuse?',
-    answer: 'BD is tangent at D and DN is the radius to D, so they are perpendicular (Tangent Radius Theorem): ∠D is right, and BN, across from it, is the hypotenuse. So DN² + BD² = BN², that is DN² + 15² = 17².',
+    answer: 'BD is tangent at D and DN is the radius to D, so they are perpendicular (Tangent Radius Theorem): ∠D is right, and BN, across from it, is the hypotenuse. By the Pythagorean Theorem DN² + BD² = BN², that is DN² + 15² = 17².',
   }, async (ctx) => {
     ctx.tint([['tangent', null]]);
     ctx.say();
@@ -735,14 +746,16 @@
   });
 
   beat('your-turn-solve', {
-    learn: 'So DN² = 289 − 225 = 64, and DN = 8. Adding the squares instead (about 22.7) treats BN as a leg, but BN faces the right angle.',
-    teach: 'Watch DN = 8 appear.',
+    learn: 'Take 15² from both sides: DN² = 64, so DN = 8. Adding the squares (about 22.7) treats BN as a leg, but BN faces the right angle.',
+    teach: 'Watch 15² cross the = sign.',
     ask: 'How long is DN, and why is “about 22.7” wrong?',
-    answer: 'DN² = 289 − 225 = 64, so DN = 8. About 22.7 comes from 15² + 17², which treats BN as a leg; but BN is across from the right angle, so it is the hypotenuse, the longest side.',
+    answer: 'Taking 15² from both sides, DN² = 17² − 15² = 289 − 225 = 64, so DN = 8. About 22.7 comes from 15² + 17², which treats BN as a leg; but BN is across from the right angle, so it is the hypotenuse, the longest side.',
   }, async (ctx) => {
     ctx.say();
     const Q = S.eqs;
-    await ctx.play(Q.note(`${rm('DN')}^2 = 289 - 225 = 64`, { id: 'sq', near: 'py' }).anim);
+    // 15² crosses the equals sign: the plus fades and a minus comes in on the right
+    await ctx.play(Q.replace('py', `${rm('DN')}^2 = 17^2 - ${tl('15')}^2`, { runTime: 1.2 }));
+    await ctx.play(Q.note(`= 289 - 225 = 64`, { id: 'sq', near: 'py' }).anim);
     await ctx.play(Q.add(`${rm('DN')} = 8`, { id: 'dn' }).anim);
     S.lab8 = glabel(ctx, gd('8'), [-0.35, -0.8]);
     await ctx.play(AnimGroup([FadeOut(S.labQ, { runTime: 0.5 }), FadeIn(S.lab8, { runTime: 0.5 })]));
@@ -762,7 +775,7 @@
     ask: 'Let go at P, which path does the weight take? (The guess from the start is judged here.)',
     answer: 'Path 3, straight ahead: a line that meets the weight’s circle only at P, the tangent at P.',
   }, async (ctx) => {
-    ctx.tint([['BD', null], ['DN', null], ['tangent', K.teal, 'text']]);
+    ctx.tint([['BD', null], ['DN', null], ['BD²', null], ['DN²', null], ['tangent', K.teal, 'text']]);
     ctx.say();
     await wipe(ctx);
     for (const k of Object.keys(S)) if (k !== 'fly') delete S[k];

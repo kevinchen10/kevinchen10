@@ -29,7 +29,7 @@
   F.pointsOn = (t) => (Math.abs(t) < 1e-9 ? 1 : 2);
 
   // ------------------------------------------------------------ the world
-  const A = [0, -3], PH = 20;
+  const A = [0, -3], PH = 30;
   const C = F.foot([0, 0], A, PH);
   const D = [2 * C[0] - A[0], 2 * C[1] - A[1]];
   F.W = {
@@ -40,8 +40,10 @@
     MEET: { BOX: [-4.6, -3.8, 4.6, 4.8], YS: [4.2, 1.5, 3] },          // the level lines: 0, 2 and 1 points
     WORDS: { WIDE: [-4.6, -3.8, 10.2, 4.8], NARROW: [-4.6, -8, 4.6, 4.8] },
     // the turning line, the proofs and the dragged point of contact: A at the bottom of circle O
-    TURN: { BOX: [-4.6, -5.6, 4.6, 3.8], A, HR: 2.4, FROM: -60, TO: 60, START: 30, SNAP: 5 },
-    PROOF: { A, H: PH, C, D },
+    // (its box is tall so the handle fits at -60°; it starts at -30°, so the second crossing shows on the far side of A)
+    TURN: { BOX: [-4.6, -5.6, 4.6, 3.8], A, HR: 2.4, FROM: -60, TO: 60, START: -30, SNAP: 5 },
+    // the two proofs need no handle room: a tighter box, with a row above the circle for the gray "suppose" note
+    PROOF: { A, H: PH, C, D, BOX: [-3.6, -4.1, 3.6, 3.95], NOTE: [0, 3.55] },
     CONTACT: { START: 270, GAP: 40 },
     CONV: { B: [1.8, -3] },
     // your turn, 1 unit = 5 of the problem's units: BD = 15 is 3 units, BN = 17 is 3.4, DN = 8 is 1.6

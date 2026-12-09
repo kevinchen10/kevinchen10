@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 32;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -69,7 +69,7 @@ const polar = (at, r, deg) => [at[0] + r * Math.cos(deg * RAD), at[1] + r * Math
 // a handle on a circle about c (radius r) walks from one angle to the next
 async function walk(page, c, r, from, degs) { let d = from; for (const t of degs) { await dragWorld(page, polar(c, r, d), polar(c, r, t)); d = t; } }
 async function explore(page, id) {
-  if (id === 'turn-line') return walk(page, [0, -3], 2.4, 30, [-20, 45, 0]);
+  if (id === 'turn-line') return walk(page, [0, -3], 2.4, -30, [-20, 45, 0]);
   if (id === 'drag-contact') return walk(page, [0, 0], 3, 270, [330, 30, 200]);
   throw new Error(`no explore for ${id}`);
 }
@@ -154,7 +154,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['angle-guess', 'depends', /^It looks like 90° on every circle\./], ['angle-guess', 'less', /^It looks like exactly 90°\./],
+  const cases = [['angle-guess', 'depends', /^It doesn’t seem to depend on the circle: here it looks like exactly 90°\./], ['angle-guess', 'less', /^It looks like exactly 90°\./],
     ['sas-guess', 'long', /^By S\.A\.S\. the two triangles are congruent, so OD = OA exactly\./],
     ['iso-guess', 'b45', /^45° would fit if the 90° were between the equal sides\./], ['iso-guess', 'bany', /^It can: the Isosceles Triangle Theorem/],
     ['your-turn', 'd22', /^That treats 17 as a leg\./], ['your-turn', 'd2', /^2 is 17 − 15/],
@@ -207,7 +207,8 @@ test('the lesson\'s numbers: r = 3, CD = CA and OD = 3, BD = 15, BN = 17, DN = 8
   const { A, C, D } = W.PROOF;
   assert.equal(r(len(C, A), 3), r(len(C, D), 3));
   assert.equal(r(len([0, 0], D), 6), 3);
-  assert.deepEqual(C.map((v) => r(v, 3)), [0.964, -2.649]);
+  assert.deepEqual(C.map((v) => r(v, 3)), [1.299, -2.25]);
+  assert.equal(r(len(C, A), 3), 1.5);
   // circle N is drawn at 1 world unit per 5 units: BD = 15, BN = 17, DN = 8
   const Y = Object.fromEntries(['N', 'D', 'B'].map((k) => [k, W.YT[k].map((v) => v * W.YT.SCALE)]));
   assert.equal(r(len(Y.B, Y.D)), 15); assert.equal(r(len(Y.B, Y.N)), 17); assert.equal(r(len(Y.D, Y.N)), 8);
@@ -234,7 +235,7 @@ test('the turning line: one point only at 90° with OA, and Continue waits for i
     assert.ok(Math.abs(Math.hypot(q[0], q[1]) - 3) < 1e-9, `the second point lies on the circle at ${t}`);
   }
   await goTo(page, await idx(page, 'turn-line')); assert.equal(await settle(page), 'exploring');
-  await walk(page, [0, -3], 2.4, 30, [-20, 45, 30]);
+  await walk(page, [0, -3], 2.4, -30, [-20, 45, 30]);
   await page.waitForTimeout(300);
   assert.equal(await nextLocked(page), true, 'three angles without the one-point angle keep Continue locked');
   assert.match(await text(page, '#caption'), /^Now find the angle where the line shares only one point with the circle\./);
@@ -250,14 +251,14 @@ test('first-timer order: shown before asked, the need before the idea before the
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('whirl', 'paths'); before('paths', 'fly-guess'); before('meet-count', 'tangent-card'); before('tangent-card', 'angle-guess');
-  before('angle-guess', 'turn-line'); before('turn-line', 'indirect'); before('indirect', 'foot'); before('foot', 'need-point');
-  before('need-point', 'mirror'); before('mirror', 'sas-guess'); before('sas-guess', 'two-points'); before('two-points', 'tr-card');
+  before('angle-guess', 'turn-line'); before('turn-line', 'indirect'); before('indirect', 'need-point'); before('need-point', 'foot');
+  before('foot', 'foot-c'); before('foot-c', 'mirror'); before('mirror', 'sas-guess'); before('sas-guess', 'two-points'); before('two-points', 'tr-card');
   before('tr-card', 'converse-q'); before('converse-q', 'converse-suppose'); before('converse-suppose', 'iso-guess'); before('iso-guess', 'converse-do');
   before('converse-do', 'converse-card'); before('converse-card', 'your-turn'); before('your-turn', 'fly-resolve'); before('fly-resolve', 'phrase');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre/i);
-  for (const s of ['Tangent Radius Theorem', 'Converse of the Tangent Radius Theorem', 'Perpendicular Through a Point off a Line', 'point of contact', 'S.A.S.', 'Isosceles Triangle Theorem']) assert.ok(all.includes(s), `names ${s}`);
+  for (const s of ['Tangent Radius Theorem', 'Converse of the Tangent Radius Theorem', 'Pythagorean Theorem', 'Perpendicular Through a Point off a Line', 'point of contact', 'S.A.S.', 'Isosceles Triangle Theorem']) assert.ok(all.includes(s), `names ${s}`);
   // exactly one your-turn beat, and no confession in this lesson
   assert.equal(ids.filter((id) => id === 'your-turn').length, 1);
   assert.doesNotMatch(all, /I have to confess/);

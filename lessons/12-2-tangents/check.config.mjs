@@ -18,11 +18,13 @@ async function walk(h, id, spots, check) {
   }
 }
 const HOOK = [[-6.6, -3.8], [3.4, 5.4]], MEET = [[-4.6, -3.8], [4.6, 4.8]], TURN = [[-4.6, -5.6], [4.6, 3.8]];
+const PROOF = [[-3.6, -4.1], [3.6, 3.95]];
 const YT = [[-2.4, -2.6], [4.2, 2.2]], TEASE = [[-4.6, -3], [4.6, 3.4]];
 const FIGURE = {
   whirl: HOOK, release: HOOK, paths: HOOK, 'fly-guess': HOOK, 'fly-resolve': HOOK, 'fly-why': HOOK, phrase: HOOK,
   'meet-count': MEET, 'tangent-card': MEET, 'two-words': MEET,
   both: [[-4.2, -3.8], [4.2, 3.4]],
+  ...Object.fromEntries(['indirect', 'need-point', 'foot', 'foot-c', 'mirror', 'sas-guess', 'two-points', 'tr-card', 'converse-q', 'converse-suppose', 'iso-guess', 'converse-do', 'converse-card'].map((id) => [id, PROOF])),
   'your-turn': YT, 'your-turn-why': YT, 'your-turn-solve': YT, teaser: TEASE,
 };
 
@@ -33,8 +35,8 @@ export default {
     'angle-guess': opt('a90', 'depends'),
     'turn-line': {
       right: async (h) => {
-        // -20° (110° with OA, 2 points), 45° (45° with OA, 2 points), then 0° (90°, 1 point) finishes the explore
-        await walk(h, 'turn-line', [T(30), T(-20), T(45)], (r, i) => {
+        // the handle starts at -30°: -20° (110° with OA, 2 points), 45° (45° with OA, 2 points), then 0° (90°, 1 point) finishes the explore
+        await walk(h, 'turn-line', [T(-30), T(-20), T(45)], (r, i) => {
           const want = [null, ['110°', '2'], ['45°', '2']][i];
           if (r.ang !== want[0] || r.pts !== want[1]) h.problem(`turn-line: reads ${r.ang}, ${r.pts} after drag ${i}`);
         });
