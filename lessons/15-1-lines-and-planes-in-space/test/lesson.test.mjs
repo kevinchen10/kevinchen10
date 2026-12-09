@@ -138,7 +138,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('the staircase: the held guess is saved, then judged at the end; a wrong pick is told it cannot be built', async () => {
-  for (const [opt, re] of [['yes', /^It can’t be built\. Each tread lies in a level plane/], ['no', /^You said no, and you were right/]]) {
+  for (const [opt, re] of [['yes', /^It can’t be built\. Each step’s flat top, its tread, lies in a level plane/], ['no', /^Right: it can’t be built\. Each step’s flat top, its tread/]]) {
     const { ctx, page, errors } = await guessWith(LAPTOP, 'stairs-q', opt);
     assert.match(await captionOf(page), /^Your guess is saved/);
     await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
@@ -170,7 +170,7 @@ test('three lines over plane A: only the level line never meets it; the gentle l
 test('the tilting line: Continue opens only once it rests level, and then it never meets plane A', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'tilt')); await settle(page);
-  assert.match(await bodyText(page), /meets plane A at the white dot/);
+  assert.match(await bodyText(page), /meets plane A at the gray dot/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="R"]', '[data-spot="down"]');
   assert.match(await bodyText(page), /meets plane A far to the right/); // z = 0.9: it meets plane A at x = 10
@@ -178,7 +178,7 @@ test('the tilting line: Continue opens only once it rests level, and then it nev
   await dragSel(page, '[data-handle="R"]', '[data-spot="level"]');
   assert.match(await bodyText(page), /never meets plane A/);
   assert.equal(await nextLocked(page), false);
-  assert.match(await captionOf(page), /Only level does it never meet: then the line and the plane are parallel/);
+  assert.match(await captionOf(page), /Only a level line never meets it: then the line and the plane are parallel/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -204,6 +204,22 @@ test('ℓ stays at 90° to n all the way round; m makes 55° with n until n is t
   await ctx.close();
 });
 
+test('q and plane B: a line of plane B turned about T stays at 90° to q; Continue opens after 180° of turning', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'q-perp')); await settle(page);
+  assert.match(await readout(page), /anglebetweenqandthelavenderline=90°/);
+  assert.equal(await nextLocked(page), true);
+  await dragSel(page, '[data-handle="b"]', '[data-spot="b0"]');
+  assert.match(await readout(page), /=90°/);
+  assert.equal(await nextLocked(page), true);
+  await dragSel(page, '[data-handle="b"]', '[data-spot="b180"]');
+  assert.match(await readout(page), /=90°/);
+  assert.equal(await nextLocked(page), false);
+  assert.match(await captionOf(page), /^Wherever the line of plane B through T points, .* makes a right angle with it\. So .* ⊥ plane B\.$/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('the hinged wall: upright reads 90° and perpendicular; leaned to 125° it reads 55° and not perpendicular', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'hinge')); await settle(page);
@@ -213,6 +229,12 @@ test('the hinged wall: upright reads 90° and perpendicular; leaned to 125° it 
   assert.match(await readout(page), /=55°/);
   assert.match(await bodyText(page), /plane A and plane B: not perpendicular/);
   assert.equal(await nextLocked(page), false);
+  // dragged back upright, Continue stays open and the oblique beat still plays (it leans the wall again first)
+  await dragSel(page, '[data-handle="wall"]', '[data-spot="upright"]');
+  assert.match(await bodyText(page), /plane A and plane B: perpendicular/);
+  assert.equal(await nextLocked(page), false);
+  await page.evaluate(() => document.getElementById('next').click()); await page.waitForTimeout(500); await settle(page); await page.waitForTimeout(300);
+  assert.ok((await bodyText(page)).includes('Oblique (definition)'));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -226,7 +248,7 @@ test('your turn: "True" gets its own explanation and a red cross; "False" is rig
   assert.match(await captionOf(page), /^False\. The front wall and the side wall are both perpendicular to the floor/);
   assert.ok(!(await red(page)), 'no red on a right pick');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await captionOf(page), /on a flat page, two lines perpendicular to a third are parallel/);
+  assert.match(await captionOf(page), /on a flat page, two lines ⊥ a third are parallel\. Not in space, as the cube’s edges showed/);
   assert.match(await bodyText(page), /on a flat page/);
   assert.deepEqual(errors, []);
   await ctx.close();

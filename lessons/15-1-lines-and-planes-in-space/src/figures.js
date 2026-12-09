@@ -44,11 +44,14 @@
     const sc = (v, k) => [v[0] * k, v[1] * k];
     const inner = outer.map(([a, b]) => [sc(a, IN), sc(b, IN)]);
     const mid = outer.map(([a, b]) => [sc(a, MID), sc(b, MID)]);
-    // corners of the four flights (the first point of each flight's first tread), for the roof 0.8 below
+    // corners of the four flights (the first point of each flight's first tread); the roof is their diamond, scaled out by
+    // ROOF.k and lowered by ROOF.dz, so that its outline runs around the whole staircase and crosses none of its lines
     const corners = [0, 4, 8, 12].map((i) => outer[i][0]);
-    const all = [...outer.flat(), ...inner.flat()];
+    const ROOF = { k: 1.22, dz: 0.25 };
+    const roof = corners.map((c) => [c[0] * ROOF.k, c[1] * ROOF.k - ROOF.dz]);
+    const all = [...outer.flat(), ...inner.flat(), ...roof];
     const box = [Math.min(...all.map((v) => v[0])) - 0.6, Math.min(...all.map((v) => v[1])) - 1.4, Math.max(...all.map((v) => v[0])) + 0.6, Math.max(...all.map((v) => v[1])) + 0.6];
-    return { RISE, len, outer, inner, mid, corners, box, d };
+    return { RISE, len, outer, inner, mid, corners, roof, box, d };
   })();
 
   // the walker's path: along the middle of every tread, up every riser, back to the start
@@ -64,7 +67,6 @@
     ground: { a: [-7, 7], b: [-5, 5] },
     box: { corner: [-4, -2.5, 0], dims: [8, 5, 4] },
     rail: { a: [-6.5, -4, 1.2], b: [-1, -4, 1.2], posts: [-6.5, -3.75, -1] },
-    tri: [[0, 0, 0], [3, 0, 0], [1, 2, 0]], triPatch: { a: [-1, 4], b: [-1, 3] },
     // the walls: plane B the front wall's plane (y = -2.5), plane C the back wall's (y = 2.5), D the right wall's (x = 4)
     wallB: { origin: [0, -2.5, 0], u: [1, 0, 0], v: [0, 0, 1], a: [-5.5, 5.5], b: [-1.5, 5.5] },
     wallC: { origin: [0, 2.5, 0], u: [1, 0, 0], v: [0, 0, 1], a: [-5.5, 5.5], b: [-1.5, 5.5] },
@@ -72,14 +74,16 @@
     roof: { origin: [0, 0, 4], u: [1, 0, 0], v: [0, 1, 0], a: [-5.5, 5.5], b: [-4, 4] },
     T: [1.5, -2.5, 0],
   };
-  // three lines over plane A (meet-q): seen from the front (yaw 0, pitch 15), so a level line is level on screen
+  // three lines over plane A (meet-q): seen from the front (yaw 0, pitch 18), so a level line is level on screen. On screen
+  // every drawn line sits above the patch's back edge, no two cross, and the steep line's meeting point is well below the
+  // level line's extension (so the level line never seems to touch the plane)
   const LINES = {
-    view: { yaw: 0, pitch: 15, scale: 0.62, at: [0, -0.4] },
+    view: { yaw: 0, pitch: 18, scale: 0.62, at: [0, -0.4] },
     patch: { a: [-6, 6], b: [-4, 4] },
     x0: -5, x1: 0,
-    level: { y: -2.5, z: (x) => 1.2 },
-    gentle: { y: 0, z: (x) => 1.8 - 0.12 * (x + 5) },    // meets plane A at x = 10
-    steep: { y: 2.5, z: (x) => 3.2 - 0.4 * (x + 5) },    // meets plane A at x = 3
+    level: { y: -2.5, z: (x) => 2.5 },
+    gentle: { y: 0, z: (x) => 2 - 0.2 * x },             // drops 0.2 per unit; meets plane A at x = 10
+    steep: { y: 2.5, z: (x) => 1.5 - 0.5 * x },          // drops 0.5 per unit; meets plane A at x = 3
   };
   const meetX = (line) => { const z0 = line.z(0), z1 = line.z(1), s = z1 - z0; return Math.abs(s) < 1e-12 ? null : -z0 / s; };
   // one tilting line (tilt): through L, and through the handle R at x = 1 on a vertical track
@@ -160,8 +164,7 @@
       });
       return { edges, rungs, mobs: [...edges, ...rungs] };
     });
-    const roofPts = STAIRS.corners.map((c) => [c[0] * 1.08, c[1] * 1.08 - 0.8]);
-    const roof = Poly(roofPts, { closed: true, stroke: K.muted, width: 1.5, z: 2 });
+    const roof = Poly(STAIRS.roof, { closed: true, stroke: K.muted, width: 1.5, z: 2 });
     const mobs = [roof, ...flights.flatMap((f) => f.mobs)];
     return {
       mobs, roof, flights,

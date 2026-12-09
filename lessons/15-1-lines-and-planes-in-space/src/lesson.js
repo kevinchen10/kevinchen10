@@ -63,7 +63,8 @@
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   }
   const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
-  // a pick item for CH7.pick from a CH15 segment: the segment's mob, a wide transparent hit band, a mark beside its right end
+  // a pick item for CH7.pick from a CH15 segment: the segment's mob, a wide transparent hit band, a mark below-left of its
+  // left end (clear of the meeting points, which lie far to the right)
   const segItem = (ctx, sp, id, seg, label) => {
     const pts = () => seg.ends3().map((p) => sp.view().project(p));
     // the band bends by a hair at its middle so a level segment's box is not zero-high (a zero-high box counts as hidden)
@@ -72,7 +73,7 @@
     hit.addUpdater(() => { hit.pts = band(); });
     return {
       id, mob: seg.mob, hit, hitMode: 'stroke', label,
-      markAt: () => { const [, b] = pts(), k = 26 * ctx.uiScale / ctx.scene.cam.s; return [b[0] + k, b[1]]; },
+      markAt: () => { const [a] = pts(), k = 26 * ctx.uiScale / ctx.scene.cam.s; return [a[0] - k, a[1] - 0.7 * k]; },
     };
   };
 
@@ -97,15 +98,16 @@
 
   const STAIRS_OPTS = [{ id: 'no', text: 'No, it cannot be built' }, { id: 'yes', text: 'Yes, if it is built carefully' }, { id: 'round', text: 'Only if the loop is round' }];
   beat('stairs-q', {
-    learn: 'Could a real staircase climb at every step, yet bring you back to the start? Tap a box below; we come back to it.',
+    learn: 'Could a real staircase climb at every step, yet bring you back to the start? Tap a box below; we answer it at the end.',
     teach: 'Tap one of the three boxes below.',
     ask: 'Could a real staircase climb at every step and still bring you back to where you began?',
     answer: 'Held until the end: no. Every tread lies in a level plane, each step up reaches a higher one, and parallel planes never meet.',
   }, async (ctx) => {
     ctx.say();
     const dot = new Dot(FIG.walkPath()[0], { r: 5, style: { fill: K.text, stroke: 'none', width: 0 }, z: 12 });
-    const m = ST.mid[0][0], n = ST.mid[0][1];
-    const q = new Label('?', { at: [(m[0] + n[0]) / 2, (m[1] + n[1]) / 2 + 0.55], size: 20, color: K.muted, z: 12 });
+    // the "?" sits just outside the loop, above-left of the first step
+    const m = ST.mid[0][0];
+    const q = new Label('?', { at: [m[0] - 0.5, m[1] + 1.1], size: 30, color: K.text, z: 12 });
     S.walker = [dot, q];
     await ctx.play(FadeIn(dot, { runTime: 0.3 }));
     await ctx.play(MoveAlong(dot, FIG.walkPath(), { runTime: 5 }));
@@ -121,12 +123,13 @@
   // ================================================================== into space: the block world
   const B = FIG.BLOCK;
   const blockSpace = (ctx, view = {}) => newSpace(ctx, Object.assign({ scale: B.scale, at: B.at }, view));
-  const groundTag = (sp) => tag(sp, [-5.7, -4.3, 0], 'A');
+  // plane A's tag: at the front-left corner, or (once the block is gone and k runs to the front-left) the back-left one
+  const groundTag = (sp, at = [-5.7, -4.3, 0]) => tag(sp, at, 'A');
   // the block world's pieces (not on stage yet)
   const makeBlock = (sp, o = {}) => {
     const Bk = {};
     Bk.ground = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: B.ground.a, b: B.ground.b });
-    Bk.tagA = groundTag(sp);
+    Bk.tagA = groundTag(sp, o.tagAt);
     Bk.box = sp.box(B.box.corner, B.box.dims);
     if (o.rail) {
       Bk.rail = sp.seg(B.rail.a, B.rail.b, { color: K.text, width: 2.5 });
@@ -135,27 +138,26 @@
     return Bk;
   };
   const wallPlane = (sp, w, color = K.peri, opacity = 0.12) => sp.plane(w, { fill: color, fillOpacity: opacity, stroke: color, width: 1 });
+  const groundBox = (sp, extra = []) => boxOf(sp, [[-7, -5, 0], [7, -5, 0], [7, 5, 0], [-7, 5, 0], ...extra], 0.4);
+  const BLOCK_PTS = [[-4, -2.5, 4], [4, -2.5, 4], [4, 2.5, 4], [-4, 2.5, 4]];
 
   beat('space', {
-    learn: 'Every figure so far lay in one plane: the page. Buildings and stairs live in space, where lines and planes can sit in new ways.',
+    learn: 'Most figures so far lay flat on one plane, the page; a few, like the cube, stood in space. Buildings and stairs live there too.',
     teach: 'From the flat page into space.',
     ask: 'How is space different from the flat page?',
-    answer: 'On the page every figure lies in one plane; in space lines and planes can sit in new ways (a line above a plane, two planes meeting).',
+    answer: 'On the page a figure lies in one plane; in space lines and planes can sit in new ways (a line above a plane, two planes meeting).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
+    // the ground's own rectangle, seen from straight above (it looks like a flat page), then tipped to a slant
     const sp = blockSpace(ctx, { yaw: 0, pitch: 90 });
-    S.ground = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: B.triPatch.a, b: B.triPatch.b });
-    S.tri = sp.poly(B.tri, { color: K.text, width: 2 });
+    S.ground = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: B.ground.a, b: B.ground.b });
     camNow(ctx, sp.region(0.4, { anyView: true }));
     await ctx.play(S.ground.show({ runTime: 0.8 }));
-    await ctx.play(S.tri.show({ runTime: 0.8 }));
     await ctx.wait(0.4);
     await ctx.play(sp.turnTo({ yaw: -30, pitch: 20 }, { runTime: 2.4 }));
   });
 
-  const groundBox = (sp, extra = []) => boxOf(sp, [[-7, -5, 0], [7, -5, 0], [7, 5, 0], [-7, 5, 0], ...extra], 0.4);
-  const BLOCK_PTS = [[-4, -2.5, 4], [4, -2.5, 4], [4, 2.5, 4], [-4, 2.5, 4]];
   beat('plane-drawn', {
     learn: 'A plane goes on forever, so we can’t draw all of it. We draw a rectangle lying in it, seen at a slant, and name the plane: plane A.',
     teach: 'A plane: drawn as a slanted rectangle.',
@@ -164,8 +166,7 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    await ctx.play(AnimGroup([S.tri.hide(), S.ground.toPatch({ a: B.ground.a, b: B.ground.b }, { runTime: 1.2 }), cam(ctx, groundBox(sp, BLOCK_PTS), null, 1.2)]));
-    S.tri.destroy();
+    await ctx.play(cam(ctx, groundBox(sp, BLOCK_PTS), null, 1));
     await ctx.play(S.ground.flash());
     S.tagA = groundTag(sp);
     await ctx.play(S.tagA.show({ runTime: 0.6 }));
@@ -223,15 +224,15 @@
   const linePt = (name, x) => [x, LN[name].y, lineZ(name, x)];
   const linesSpace = (ctx) => newSpace(ctx, LN.view);
   const linesPlane = (sp) => sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: LN.patch.a, b: LN.patch.b });
-  const linesTag = (sp) => tag(sp, [-5.3, -3.4, 0], 'A');
-  const LINES_PTS = [[-6, -4, 0], [6, -4, 0], [6, 4, 0], [-6, 4, 0], [-5, 2.5, 3.4]];
+  const linesTag = (sp) => tag(sp, [-5.75, -3.5, 0], 'A');
+  const LINES_PTS = [[-6, -4, 0], [6, -4, 0], [6, 4, 0], [-6, 4, 0], [-5, 2.5, 4.2]];
   const MEET_SAY = {
     level: 'Yes. The steep line meets plane A just past its end, and the gentle one far away. The level line keeps its height and never meets it.',
     gentle: 'It looks almost level, but it sinks a little with every step to the right, so far away it meets plane A. Only the level line never does.',
     steep: 'The steep line meets plane A just past its end. The level line keeps its height forever, so it never meets the plane.',
   };
   beat('meet-q', {
-    learn: 'Three lines above plane A; gray dashes show how high each end is. Imagine each line going on forever. Which one never meets plane A?',
+    learn: 'Three lines above plane A; gray dashes show each end’s height. Picture each going on forever. Tap the line that never meets plane A.',
     teach: 'Tap one of the three white lines.',
     ask: 'Each line goes on forever both ways. Which of the three never meets plane A?',
     answer: 'The level one. The steep line meets plane A just past its drawn end and the gentle one far to the right (10 units on); the level line keeps its height and never meets it.',
@@ -266,7 +267,7 @@
     const exts = Object.entries(ext).map(([name, [a, b]]) => sp.seg(linePt(name, a), linePt(name, b), { color: K.muted, width: 1.5, dash: '6 5' }));
     const meets = [[FIG.meetX(LN.steep), LN.steep.y, 0], [FIG.meetX(LN.gentle), LN.gentle.y, 0]].map((p) => sp.point(p, { color: K.text, size: 4.5 }));
     S.exts = [...exts, ...meets];
-    const far = boxOf(sp, [[-8, -4, 0], [12.5, -4, 0], [12.5, 4, 0], [-8, 4, 0], [-8, 0, 2.2], [-6.5, 2.5, 3.8]], 0.4);
+    const far = boxOf(sp, [[-8, -4, 0], [12.5, -4, 0], [12.5, 4, 0], [-8, 4, 0], [-8, 0, LN.gentle.z(-8)], [-6.5, 2.5, LN.steep.z(-6.5)]], 0.4);
     await ctx.play(AnimGroup([S.plane.toPatch({ a: [-8, 12.5] }, { runTime: 1 }), cam(ctx, far, null, 1)]));
     await ctx.play(AnimGroup(exts.map((m) => m.show({ runTime: 1.2 }))));
     await ctx.play(LaggedStart(meets.map((m) => m.show({ runTime: 0.4 })), { lagRatio: 0.6 }));
@@ -287,14 +288,14 @@
     if (xm === null) return 'never meets plane A';
     if (xm > 6) return 'meets plane A far to the right';
     if (xm < -6) return 'meets plane A far to the left';
-    return 'meets plane A at the white dot';
+    return 'meets plane A at the gray dot';
   };
   const ZSPAN = TL.z[1] - TL.z[0];
   const zOfT = (t) => TL.z[0] + ZSPAN * t;
   const tOfZ = (z) => (z - TL.z[0]) / ZSPAN;
   beat('tilt', {
-    learn: 'Drag the white dot at the line’s right end up and down to tilt it. The words at the top say where it meets plane A. Make it never meet.',
-    teach: 'Drag the white dot at the line’s right end.',
+    learn: 'Drag the big white dot along the gray dashed post to tilt the line. The words at the top say where it meets plane A. Make it never meet.',
+    teach: 'Drag the white dot on the gray dashed post.',
     ask: 'How must a line sit so that it never meets plane A?',
     answer: 'Level. Tilted even a little, it meets plane A somewhere (far away if the tilt is small); only a level line never meets it.',
   }, async (ctx) => {
@@ -306,10 +307,10 @@
     const above = sp.seg(() => tiltParts().above[0], () => tiltParts().above[1], { color: K.text, width: 2.5 });
     const below = sp.seg(() => (tiltParts().below || tiltParts().above)[0], () => (tiltParts().below || tiltParts().above)[1], { color: K.text, width: 2, behind: true });
     below.mob.addUpdater(() => { below.mob.style.strokeOpacity = tiltParts().below ? 1 : 0; });
-    const meet = sp.point(() => [Math.max(-6, Math.min(6, FIG.tiltMeet(S.zR) ?? 0)), 0, 0], { color: K.text, size: 4.5 });
+    const meet = sp.point(() => [Math.max(-6, Math.min(6, FIG.tiltMeet(S.zR) ?? 0)), 0, 0], { color: K.muted, size: 4.5 });
     meet.dot.addUpdater(() => { const xm = FIG.tiltMeet(S.zR); meet.dot.style.opacity = xm !== null && Math.abs(xm) <= 6 ? 1 : 0; });
     const post = sp.seg([TL.Rx, 0, TL.z[0]], [TL.Rx, 0, TL.z[1]], { color: K.muted, width: 1, dash: '3 4' });
-    const fixed = sp.point(TL.L, { color: K.text, size: 4 });
+    const fixed = sp.point(TL.L, { color: K.muted, size: 4 });
     S.tilt = { above, below, meet, post, fixed };
     S.status = T(tiltStatus(), topAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.text });
     S.status.addUpdater(() => S.status.setContent(tiltStatus()));
@@ -326,7 +327,7 @@
       const last = h.releases[h.releases.length - 1];
       if (last && last.moved && leveled()) S.leveled = true;
       ctx.store.zR = S.zR; ctx.store.leveled = !!S.leveled;
-      if (S.leveled && leveled()) sayNow(ctx, 'Tilt it even a little and it meets plane A somewhere. Only level does it never meet: then the line and the plane are parallel.', 'Level: the line never meets the plane.');
+      if (S.leveled && leveled()) sayNow(ctx, 'Tilted even a little, it meets plane A somewhere. Only a level line never meets it: then the line and the plane are parallel.', 'Level: the line never meets the plane.');
       ctx.poke();
     });
     if (ctx.rebuilding) {
@@ -372,13 +373,16 @@
     return F;
   };
   const nEnd = (k = 1) => () => FIG.nDir(S.theta).map((v) => v * FT.n * k);
-  const makeNO = (sp) => {
+  // right-angle marks are drawn larger on a phone, where 0.45 units is only a few pixels
+  const rightSize = (ctx) => (ctx.narrow ? 1 : 0.45);
+  const makeNO = (ctx, sp) => {
     S.n = sp.seg(nEnd(-1), nEnd(1), { color: K.lav, width: 2.5 });
-    S.nName = sp.label(nEnd(1.13), 'n', { color: K.lav, size: 20, dir: () => null, gap: 0 });
+    // n's name sits at the end away from its handle (the handle rides the other end)
+    S.nName = sp.label(nEnd(-1.13), 'n', { color: K.lav, size: 20, dir: () => null, gap: 0 });
     S.o = sp.seg([0, -FT.n, 0], [0, FT.n, 0], { color: K.lav, width: 2.5 });
     S.oName = sp.label([0, FT.n * 1.13, 0], 'o', { color: K.lav, size: 20, dir: () => null, gap: 0 });
-    S.rN = sp.right(FT.P, [0, 0, 1], () => FIG.nDir(S.theta), { size: 0.45 });
-    S.rO = sp.right(FT.P, [0, 0, 1], [0, 1, 0], { size: 0.45 });
+    S.rN = sp.right(FT.P, [0, 0, 1], () => FIG.nDir(S.theta), { size: rightSize(ctx) });
+    S.rO = sp.right(FT.P, [0, 0, 1], [0, 1, 0], { size: rightSize(ctx) });
   };
 
   beat('edges', {
@@ -455,7 +459,7 @@
     const g = await ctx.ask(w, { default: 'foot' });
     ctx.say(FOOT_SAY[g] || FOOT_SAY.foot, 'Test $\\ell$ against the lines through P.');
     await ctx.play(w.reveal('foot'));
-    makeNO(sp);
+    makeNO(ctx, sp);
     await ctx.play(AnimGroup([S.n.show({ runTime: 0.8 }), S.o.show({ runTime: 0.8 })]));
     await ctx.play(AnimGroup([S.nName.show({ runTime: 0.4 }), S.oName.show({ runTime: 0.4 })]));
     await ctx.play(LaggedStart([S.rN.show({ runTime: 0.4 }), S.rO.show({ runTime: 0.4 })], { lagRatio: 0.6 }));
@@ -538,7 +542,7 @@
     S.m = sp.seg(FT.P, FIG.mDir().map((v) => v * FT.mLen), { color: K.pink, width: 2.5 });
     S.mName = sp.label(FIG.mDir().map((v) => v * FT.mLen), 'm', { color: K.pink, size: 20, dir: 20, gap: 8 });
     S.arcMN = sp.arc(FT.P, FIG.mDir(), () => FIG.nDir(S.theta), { r: 1.1, color: K.text });
-    S.rMN = sp.right(FT.P, FIG.mDir(), () => FIG.nDir(S.theta), { size: 0.45 });
+    S.rMN = sp.right(FT.P, FIG.mDir(), () => FIG.nDir(S.theta), { size: rightSize(ctx) });
     S.arcMN.mob.addUpdater(() => { S.arcMN.mob.style.strokeOpacity = atSnap() ? 0 : 1; });
     S.rMN.mob.addUpdater(() => { S.rMN.mob.style.strokeOpacity = atSnap() ? 1 : 0; });
     await ctx.play(AnimGroup([S.m.show({ runTime: 0.8 }), S.mName.show({ runTime: 0.6 })]));
@@ -645,14 +649,17 @@
   const FLOOR_PTS = [[-7, -2.5, 5], [7, -2.5, 5], [-7, -2.5, -1.5], [7, -2.5, -1.5]];
   const floorBox = (sp) => groundBox(sp, FLOOR_PTS);
   beat('meet-line', {
-    learn: 'The floor’s plane A and the front wall’s plane B do meet. Where? All along the bottom of the wall, in a line we name $k$.',
+    learn: 'The ground’s plane A (the block’s floor) and the front wall’s plane B do meet. Where? All along the bottom of the wall, in a line we name $k$.',
     teach: 'Plane A and plane B meet in line $k$.',
     ask: 'Where do the floor’s plane A and the front wall’s plane B meet?',
     answer: 'All along the bottom of the front wall: in a line, k.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    await ctx.play(AnimGroup([S.card.hide(), S.planeC.hide(), S.tagC.hide(), S.Bk.box.hide()]));
+    await ctx.play(AnimGroup([S.card.hide(), S.planeC.hide(), S.tagC.hide(), S.Bk.box.hide(), S.Bk.tagA.hide()]));
+    // plane A's tag moves to the back-left corner, clear of k's left end
+    S.tagA = groundTag(sp, [-6.3, 4.2, 0]);
+    await ctx.play(S.tagA.show({ runTime: 0.4 }));
     await ctx.play(AnimGroup([S.planeB.toPatch({ a: [-7, 7] }, { runTime: 0.8 }), cam(ctx, floorBox(sp), null, 0.8)]));
     S.k = kSeg(sp);
     S.kName = sp.label([7.6, -2.5, 0], 'k', { color: K.text, size: 20, dir: () => null, gap: 0 });
@@ -700,13 +707,13 @@
 
   const QQ_OPTS = [{ id: 'perp', text: 'The line in plane A perpendicular to k' }, { id: 'along', text: 'The line k itself' }, { id: 'slant', text: 'A line in plane A at 45° to k' }];
   const QQ_SAY = {
-    perp: 'Yes: $q$, in the floor, perpendicular to $k$. Because the wall stands straight up, $q$ is perpendicular to the whole of plane B.',
+    perp: 'Yes: $q$, in the floor through T, perpendicular to $k$. Because the wall stands straight up, $q$ should be ⊥ plane B. Next we check.',
     along: '$k$ lies in plane B itself, so it can’t stand out from it. Use $q$ instead: in the floor, through T, perpendicular to $k$.',
     slant: 'A line at 45° to $k$ runs into the wall at a slant. The line to use is $q$: in the floor, through T, perpendicular to $k$.',
   };
   const TP = B.T;
   beat('q-q', {
-    learn: 'Perhaps one line can settle it. T is a point on $k$. Which line through T, drawn in plane A, should be perpendicular to plane B?',
+    learn: 'We know when a line is ⊥ a plane. T is a point on $k$. Which line through T in plane A should be perpendicular to plane B?',
     teach: 'Tap one of the three boxes below.',
     ask: 'T is a point on k. Which line through T in the floor’s plane A should be perpendicular to plane B?',
     answer: 'The line q in plane A through T perpendicular to k: because the wall stands straight up, q is perpendicular to plane B.',
@@ -724,31 +731,59 @@
     await ctx.play(w.reveal('perp'));
     S.q = sp.seg([TP[0], -5.5, 0], [TP[0], 0.5, 0], { color: K.gold, width: 2.5 });
     S.qName = sp.label([TP[0], 0.95, 0], 'q', { color: K.gold, size: 20, dir: () => null, gap: 0 });
-    S.rQK = sp.right(TP, [0, 1, 0], [1, 0, 0], { size: 0.5 });
+    S.rQK = sp.right(TP, [0, 1, 0], [1, 0, 0], { size: ctx.narrow ? 0.8 : 0.5 });
     await ctx.play(S.q.show({ runTime: 0.8 }));
     await ctx.play(AnimGroup([S.qName.show({ runTime: 0.4 }), S.rQK.show({ runTime: 0.4 })]));
   });
 
-  const upLine = (sp) => {
-    const at = (k) => () => CH15.v3.add(TP, FIG.wallUp(S.phi).map((v) => v * k));
-    S.up = sp.seg(at(-1.2), at(4.6), { color: K.lav, width: 2.5 });
-    S.rQU = sp.right(TP, [0, 1, 0], () => FIG.wallUp(S.phi), { size: 0.5 });
+  // a lavender line of plane B through T: S.beta degrees from k toward the wall's up-direction (upright at 90°; it leans with
+  // the wall in hinge). Above the floor it is solid; below it, dashed, and longer as it turns toward k, so it stays centered on T.
+  const dirB = () => { const b = S.beta * RAD, u = FIG.wallUp(S.phi); return [Math.cos(b), u[1] * Math.sin(b), u[2] * Math.sin(b)]; };
+  const upLine = (ctx, sp) => {
+    const at = (k) => () => CH15.v3.add(TP, dirB().map((v) => v * k()));
+    S.up = sp.seg(at(() => 0), at(() => 4.6), { color: K.lav, width: 2.5 });
+    S.upLow = sp.seg(at(() => 0), at(() => -(1.2 + 3.4 * Math.cos(S.beta * RAD) ** 2)), { color: K.lav, width: 2, behind: true });
+    S.rQU = sp.right(TP, [0, 1, 0], dirB, { size: ctx.narrow ? 0.8 : 0.5 });
   };
+  const angQB = () => Math.acos(Math.min(1, Math.abs(CH15.v3.dot([0, 1, 0], dirB())))) / RAD;
   beat('q-perp', {
-    learn: '$q$ makes a right angle with $k$, and with the wall’s upright line through T: with every line of plane B through T. So it is ⊥ plane B.',
-    teach: '$q$ is perpendicular to plane B.',
-    ask: 'Why is q perpendicular to plane B?',
-    answer: 'q meets plane B at T and makes right angles with k and with the wall’s upright line through T (as with every line of plane B through T).',
+    learn: '$q$ meets plane B at T. Drag the white dot on the lavender line to turn it about T in plane B. Watch its angle with $q$, shown at the top.',
+    teach: 'Drag the lavender line’s white dot.',
+    ask: 'As a line of plane B turns about T, what angle does it make with q? Is q perpendicular to plane B?',
+    answer: 'Always 90°: q makes a right angle with every line of plane B through T, so q is perpendicular to plane B.',
   }, async (ctx) => {
     ctx.say();
-    const sp = S.sp;
+    const sp = S.sp, n = ctx.narrow;
     await ctx.play(S.opts.hide());
-    await ctx.play(cam(ctx, floorBox(sp), null, 0.5));
-    upLine(sp);
-    await ctx.play(S.up.show({ runTime: 0.8 }));
-    await ctx.play(S.rQK.flash());
+    S.beta = 90;
+    upLine(ctx, sp);
+    S.ro = CH10.readout(ctx.scene, [{ id: 'a', tex: angTex(col(K.gold, 'q'), `\\text{the } ${col(K.lav, '\\text{lavender line}')}`), value: angQB, unit: '°', dp: 0 }], { place: 'top', size: n ? 13 : 18 });
+    S.counter = T(spinText(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, floorBox(sp), ins(S.ro.inset(), counterIns(ctx)), 0.6), S.up.show({ runTime: 0.8 }), S.upLow.show({ runTime: 0.8 })]));
     await ctx.play(S.rQU.show({ runTime: 0.4 }));
-    await ctx.play(S.rQU.flash());
+    await ctx.play(AnimGroup([S.ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const QB_R = 3;
+    const proj = sp.track.arc(TP, [1, 0, 0], [0, 0, 1], QB_R, { from: 0, to: 180 });
+    sp.spot('b0', CH15.v3.add(TP, [QB_R, 0, 0]));
+    sp.spot('b180', CH15.v3.add(TP, [-QB_R, 0, 0]));
+    const h = (S.hB = CH10.handle(ctx.scene, proj.at(S.beta), { id: 'b', project: proj, valueText: () => `the lavender line is turned ${Math.round(S.beta)} degrees from k` }));
+    h.on('change', (v) => { S.beta = proj.param(v.p); S.counter.setContent(spinText(proj.turned())); ctx.scene.requestRender(); });
+    h.on('release', () => {
+      ctx.store.beta = S.beta;
+      if (proj.turned() >= SPIN_NEED - 2) sayNow(ctx, 'Wherever the line of plane B through T points, $q$ makes a right angle with it. So $q$ ⊥ plane B.', '$q$ ⊥ plane B.');
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      S.beta = ctx.store.beta ?? 0;
+      h.setDraft(proj.at(S.beta));
+      S.counter.setContent(spinText(SPIN_NEED));
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => proj.turned() >= SPIN_NEED - 2 });
+    h.lock();
+    await moveOn(ctx);
   });
 
   beat('perp-planes-def', {
@@ -759,6 +794,8 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
+    // the turning line goes back to stand upright in the wall: the wall's upright line through T
+    await ctx.play(AnimGroup([fadeOf([S.hB.mobs, S.counter], 0.4), S.ro.hide(), E.tween(S, { beta: 90 }, { runTime: 0.8 })]));
     const c = (S.card = cardOf(ctx, 'Perpendicular planes (definition)', 'Two planes are perpendicular iff one of them contains a line perpendicular to the other.'));
     await ctx.play(cam(ctx, floorBox(sp), c.inset(), 0.8));
     await ctx.play(c.show());
@@ -768,8 +805,8 @@
   const HG = FIG.HINGE;
   const hingeStatus = () => (Math.abs(S.phi - 90) < 1e-6 ? 'plane A and plane B: perpendicular' : 'plane A and plane B: not perpendicular');
   beat('hinge', {
-    learn: 'Drag the white dot at the top of plane B to lean the wall toward you or away. When are plane A and plane B perpendicular?',
-    teach: 'Drag the white dot at the top of plane B.',
+    learn: 'Drag the white dot on plane B’s upright line to lean the wall toward you or away. When are plane A and plane B perpendicular?',
+    teach: 'Drag the white dot on plane B’s upright line.',
     ask: 'As plane B leans about k, when are plane A and plane B perpendicular?',
     answer: 'Only when the wall is upright: then q makes a right angle with the wall’s line through T. Leaning, the angle at T is not 90°.',
   }, async (ctx) => {
@@ -779,7 +816,7 @@
     S.arcQ = sp.arc(TP, [0, 1, 0], () => FIG.wallUp(S.phi), { r: 1.2, color: K.text });
     S.arcQ.mob.addUpdater(() => { S.arcQ.mob.style.strokeOpacity = Math.abs(S.phi - 90) < 1e-6 ? 0 : 1; });
     S.rQU.mob.addUpdater(() => { S.rQU.mob.style.strokeOpacity = Math.abs(S.phi - 90) < 1e-6 ? 1 : 0; });
-    S.ro = CH10.readout(ctx.scene, [{ id: 'a', tex: `\\text{angle at } T \\text{ between } ${col(K.gold, 'q')} \\text{ and the wall}`, value: () => FIG.angleQ(S.phi), unit: '°', dp: 0 }], { place: 'top', size: n ? 15 : 18 });
+    S.ro = CH10.readout(ctx.scene, [{ id: 'a', tex: `\\text{angle at } T \\text{ between } ${col(K.gold, 'q')} \\text{ and the wall’s line}`, value: () => FIG.angleQ(S.phi), unit: '°', dp: 0 }], { place: 'top', size: n ? 15 : 18 });
     S.status = T(hingeStatus(), [0, 0], { size: n ? 14 : 16, color: K.muted });
     S.status.at = () => [centerX(ctx), ctx.insets.top + S.ro.inset().top + 4 * ctx.uiScale];
     S.status.addUpdater(() => S.status.setContent(hingeStatus()));
@@ -789,11 +826,12 @@
     await ctx.play(AnimGroup([cam(ctx, hingeBox, top, 0.6), S.ro.show(), FadeIn(S.status, { runTime: 0.4 }), S.arcQ.show({ runTime: 0.3 })]));
     const proj = sp.track.arc(TP, [0, -1, 0], [0, 0, 1], HG.r, { from: HG.from, to: HG.to, snaps: [HG.snap], snapTol: HG.snapTol });
     sp.spot('lean', CH15.v3.add(TP, FIG.wallUp(HG.lean).map((v) => v * HG.r)));
+    sp.spot('upright', CH15.v3.add(TP, FIG.wallUp(90).map((v) => v * HG.r)));
     const h = (S.hW = CH10.handle(ctx.scene, proj.at(S.phi), { id: 'wall', project: proj, valueText: () => hingeStatus() }));
     h.on('change', (v) => { S.phi = proj.param(v.p); ctx.scene.requestRender(); });
     h.on('release', () => {
       ctx.store.phi = S.phi;
-      if (Math.abs(S.phi - 90) >= 20) { S.leaned = true; sayNow(ctx, 'Leaning, plane B still meets plane A in $k$, but $q$ no longer makes a right angle with the wall. Only upright are the planes perpendicular.', 'Upright: perpendicular. Leaning: not.'); }
+      if (Math.abs(S.phi - 90) >= 20) { S.leaned = true; sayNow(ctx, 'Leaning, plane B still meets plane A in $k$, but $q$ is no longer ⊥ the wall’s line through T. Only upright are the planes perpendicular.', 'Upright: perpendicular. Leaning: not.'); }
       ctx.poke();
     });
     if (ctx.rebuilding) {
@@ -809,7 +847,7 @@
   });
 
   beat('oblique-def', {
-    learn: 'Meeting, but not at right angles, has one name: oblique. Plane B is oblique to plane A, and so is $m$.',
+    learn: 'Meeting without being perpendicular has its own name: oblique. Plane B is oblique to plane A, and so is the leaning line $m$.',
     teach: 'Oblique: meeting, but not perpendicular.',
     ask: 'What do we call two planes, or a line and a plane, that meet but are not perpendicular?',
     answer: 'Oblique: the leaning plane B and plane A, and the leaning line m and plane A.',
@@ -817,6 +855,8 @@
     ctx.say();
     const n = ctx.narrow;
     await ctx.play(fadeOf([S.hW.mobs, S.status, S.ro.mobs], 0.4));
+    // the card calls plane B oblique: if the wall was dragged back upright, lean it again first
+    if (Math.abs(S.phi - 90) < 20) await ctx.play(E.tween(S, { phi: HG.lean }, { runTime: 0.8 }));
     // the leaning line m on its own small patch of plane A, beside the wall (below it on a phone)
     const sp2 = (S.sp2 = CH15.space(ctx.scene, { scale: 0.42, at: n ? [0, -6.2] : [8.6, -1.4] }));
     const pl = sp2.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: [-3, 3], b: [-2.2, 2.2] });
@@ -853,7 +893,7 @@
   };
   const CORNER_PTS = [...WALL_PTS, [4, 4, 5], [4, -4, -1.5]];
   beat('your-turn', {
-    learn: 'Your turn. Is the statement in the box true or false?',
+    learn: 'Your turn. Is the statement in the box true or false? Tap True or False below.',
     teach: 'Tap True or False below.',
     ask: 'True or false: two planes that are both perpendicular to a third plane are parallel to each other.',
     answer: 'False. The block’s front and side walls are both perpendicular to the floor, yet they meet along the corner edge, so they are not parallel.',
@@ -878,7 +918,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Why it tempts: on a flat page, two lines perpendicular to a third are parallel. In a room’s corner, two upright walls still meet.',
+    learn: 'Why it tempts: on a flat page, two lines ⊥ a third are parallel. Not in space, as the cube’s edges showed: these two walls meet.',
     teach: 'Flat-page rules can fail in space.',
     ask: 'Why is “True” tempting, and why is it wrong?',
     answer: 'On a flat page two lines perpendicular to a third line are parallel; in space plane B and plane D are both perpendicular to the floor and still meet along the corner.',
@@ -906,18 +946,18 @@
 
   // ================================================================== the staircase again (hook resolved)
   const RESOLVE_SAY = {
-    no: 'You said no, and you were right. Each tread lies in a level plane, parallel to the ground, and each step up moves you to a higher one.',
-    other: 'It can’t be built. Each tread lies in a level plane, parallel to the ground, and each step up moves you to a higher one.',
+    no: 'Right: it can’t be built. Each step’s flat top, its tread, lies in a level plane, parallel to the ground; each step up reaches a higher one.',
+    other: 'It can’t be built. Each step’s flat top, its tread, lies in a level plane, parallel to the ground; each step up reaches a higher one.',
   };
   beat('resolve', {
-    learn: 'It can’t be built. Each tread lies in a level plane, parallel to the ground, and each step up moves you to a higher one.',
-    teach: 'Every tread lies in a level plane.',
+    learn: 'It can’t be built. Each step’s flat top, its tread, lies in a level plane, parallel to the ground; each step up reaches a higher one.',
+    teach: 'Each step’s flat top lies in a level plane.',
     ask: 'Back to the staircase: what do its treads tell us?',
     answer: 'Each tread lies in a level plane, parallel to the ground, and every step up reaches a higher such plane.',
   }, async (ctx) => {
     await wipe(ctx);
     const g = S.stairsGuess;
-    ctx.say(g === 'no' ? RESOLVE_SAY.no : RESOLVE_SAY.other, 'Every tread lies in a level plane.');
+    ctx.say(g === 'no' ? RESOLVE_SAY.no : RESOLVE_SAY.other, 'Each step’s flat top lies in a level plane.');
     const w = (S.opts = options(ctx, STAIRS_OPTS));
     w.setDraft(g); w.lock();
     camNow(ctx, ST.box, ins(topIns(ctx), { bottom: w.inset().bottom }));
@@ -1008,6 +1048,7 @@
   root.LESSON = {
     title: 'Lines and Planes in Space', beats,
     tint: [['\\ell', K.gold, 'tex'], ['q', K.gold, 'tex'], ['m', K.pink, 'tex'], ['n', K.lav, 'tex'], ['o', K.lav, 'tex'],
-      ['plane B', K.peri, 'text'], ['plane C', K.peri, 'text'], ['plane D', K.peri, 'text']],
+      ['plane B', K.peri, 'text'], ['plane C', K.peri, 'text'], ['plane D', K.peri, 'text'],
+      ['Plane B', K.peri, 'text'], ['Plane C', K.peri, 'text'], ['Plane D', K.peri, 'text']],
   };
 })(window);

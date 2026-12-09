@@ -14,6 +14,32 @@ test('three lines: the steep one meets plane A at x = 3, the gentle one at x = 1
   for (const k of ['level', 'gentle', 'steep']) for (const x of [FIG.LINES.x0, FIG.LINES.x1]) assert.ok(FIG.LINES[k].z(x) > 0);
 });
 
+test('three lines, seen as the lesson shows them (yaw 0, pitch 18): above the patch, never crossing, the steep meeting point clear of the level line', () => {
+  const L = FIG.LINES, p = L.view.pitch * Math.PI / 180;
+  const sy = (y, z) => z * Math.cos(p) + y * Math.sin(p);   // screen height at yaw 0
+  const back = sy(L.patch.b[1], 0);
+  for (const x of [L.x0, L.x1]) {
+    const h = ['level', 'gentle', 'steep'].map((k) => sy(L[k].y, L[k].z(x)));
+    assert.ok(h.every((v) => v > back), 'every drawn line sits above the patch\'s back edge');
+    assert.ok(h[0] < h[1] && h[1] < h[2], 'level below gentle below steep: no crossing');
+  }
+  assert.ok(sy(L.level.y, L.level.z(0)) - sy(L.steep.y, 0) > 0.5, 'the steep line\'s meeting point is well below the level line');
+  assert.ok(near(L.gentle.z(0) - L.gentle.z(1), 0.2) && near(L.steep.z(0) - L.steep.z(1), 0.5));
+});
+
+test('the rooftop outline crosses none of the staircase\'s lines', () => {
+  const S = FIG.STAIRS, segs = [];
+  for (const set of [S.outer, S.inner]) for (let i = 0; i < 16; i++) { segs.push(set[i]); if (i % 4 < 3) segs.push([set[i][1], set[i + 1][0]]); }
+  for (let i = 0; i < 16; i++) { segs.push([S.outer[i][0], S.inner[i][0]]); segs.push([S.outer[i][1], S.inner[i][1]]); }
+  const cross = (a, b, c, d) => {
+    const r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]], den = r[0] * q[1] - r[1] * q[0];
+    if (Math.abs(den) < 1e-12) return false;
+    const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  };
+  for (let i = 0; i < 4; i++) for (const g of segs) assert.ok(!cross(S.roof[i], S.roof[(i + 1) % 4], g[0], g[1]));
+});
+
 test('the tilting line meets plane A at x = -5 + 9 / (1.5 - z) and never when level', () => {
   assert.equal(FIG.tiltMeet(1.5), null);
   assert.ok(near(FIG.tiltMeet(0.6), 5));

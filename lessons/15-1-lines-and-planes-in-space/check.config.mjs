@@ -36,6 +36,7 @@ export default {
     lean: { right: drags('lean', 'n', ['n90']) },
     'walls-q': pick('back', 'roof'),
     'q-q': pick('perp', 'along'),
+    'q-perp': { right: drags('q-perp', 'b', ['b0', 'b180']) },
     hinge: { right: drags('hinge', 'wall', ['lean']) },
     'your-turn': pick('false', 'true'),
   },
