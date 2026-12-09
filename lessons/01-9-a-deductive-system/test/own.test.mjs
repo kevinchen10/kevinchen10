@@ -18,8 +18,9 @@ test('the football rulebook counter runs up to 197, and the next step says what 
   await page.waitForTimeout(300);
   const t = await stageText(page);
   assert.match(t, /197 rules/);
-  assert.match(t, /its words: terms, defined or not/);
-  assert.match(t, /its rules: postulates/);
+  assert.match(t, /what its terms mean: like definitions/);
+  assert.match(t, /its rules: like postulates/);
+  assert.doesNotMatch(t, /touchdown|\bball\b/, 'only what the section says: terms and rules');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -77,23 +78,72 @@ test('picking a roll that is not a double points the learner at the doubles', as
   await ctx.close();
 });
 
-test('the card sort ends in the theorem the two postulates prove, whichever way it was sorted', async () => {
-  for (const kind of ['right', 'wrong']) {
-    const { ctx, page } = await open(LAPTOP, '?mode=learn');
-    await guessAndReveal(page, 'card-terms', kind, 2500);
-    assert.match(await text(page, '#caption'), kind === 'right' ? /^Two definitions name things: a finance charge and a supercheck\./ : /^Blue shows the right bins; yellow tags are your picks\./);
-    assert.ok(await page.locator('[data-tag]').count() >= 4, `${kind}: the learner's tags stay after the reveal`);
-    // the next step chains the two postulates into the theorem, above the sort
-    await page.evaluate(() => document.getElementById('next').click());
-    await page.waitForFunction(() => document.body.dataset.beatId === 'card-theorem' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
-    await page.waitForTimeout(1500);
-    const t = await stageText(page);
-    assert.match(t, /If you go over your limit, the fee is added to your new balance\./, `${kind}: theorem`);
-    assert.match(t, /Theorem: If you go over your limit/, `${kind}: the gold box is labeled`);
-    assert.match(t, /Postulate: If your balance goes past your credit limit, you are charged a fee\./);
-    assert.equal(await page.locator('[data-tag]').count(), 0, `${kind}: the sort is gone, nothing is left pending`);
+test('the words tree is built from the agreement’s two definitions, and its bottom words are the undefined terms', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'undefined'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const t = await stageText(page);
+  assert.match(t, /A “transaction finance charge” is a charge you pay each time a new advance goes onto your account\./);
+  assert.match(t, /A “supercheck” is a special check you can write against your credit-card account\./);
+  for (const w of ['transaction finance charge', 'supercheck', 'charge', 'advance', 'account', 'check', 'undefined terms']) assert.ok(t.includes(w), w);
+  assert.doesNotMatch(t, /\bmoney\b/, 'no words the agreement does not use');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a definition and a postulate are the agreement’s first and last sentences', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'card-kinds'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const t = await stageText(page);
+  assert.match(t, /transaction finance charge/);
+  assert.match(t, /If your card goes missing or is stolen, you agree to report it right away\./);
+  assert.doesNotMatch(t, /balance/, 'no invented definition of balance');
+  await ctx.close();
+});
+
+test('two postulates of the agreement chain into a theorem whose words fly in from them', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'card-link'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  let t = await stageText(page);
+  assert.match(t, /If you go past your credit limit, you are charged a fee\./);
+  assert.match(t, /If a fee is charged to you, it is added to your new balance\./);
+  assert.doesNotMatch(t, /If you go past your credit limit, the fee/, 'the theorem is not on screen before the question');
+  await goTo(page, await idx(page, 'card-theorem'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  t = await stageText(page);
+  assert.match(t, /If you go past your credit limit, the fee is added to your new balance\./);
+  assert.match(t, /(^|\n)theorem(\n|$)/);
+  assert.match(t, /(^|\n)postulates(\n|$)/);
+  // the caption names the theorem in gold, like its frame
+  const tint = await page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => [e.textContent, getComputedStyle(e).color]));
+  assert.deepEqual(tint, [['theorem', 'rgb(240, 172, 95)']]);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('no caption or direction tints more than three names, and none is green or red', async () => {
+  const problems = [];
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page, errors } = await open(LAPTOP, `?mode=${mode}`);
+    const n = await page.evaluate(() => window.LESSON.beats.length);
+    for (let i = 0; i < n; i++) {
+      await goTo(page, i);
+      await settle(page);
+      const tints = await page.evaluate(() => [...document.querySelectorAll('#caption .tint, #direction .tint')].map((e) => getComputedStyle(e).color));
+      const id = await page.evaluate(() => document.body.dataset.beatId);
+      if (tints.length > 3) problems.push(`${mode} ${id}: ${tints.length} tints`);
+      for (const c of tints) if (/rgb\(252, 98, 85\)|rgb\(131, 193, 103\)/.test(c)) problems.push(`${mode} ${id}: ${c}`);
+    }
+    assert.deepEqual(errors, []);
     await ctx.close();
   }
+  assert.deepEqual(problems, []);
 });
 
 test('your turn: the tempting answer, Miss Scarlet, gets its own explanation and a cross', async () => {
@@ -216,21 +266,27 @@ test('the Boddy puzzle gets a hint before it asks, and its marks are explained a
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn })));
   const at = (id) => beats.findIndex((b) => b.id === id);
-  assert.ok(at('boddy') < at('boddy-hint') && at('boddy-hint') < at('your-turn') && at('your-turn') < at('boddy-marks') && at('boddy-marks') < at('boddy-system'));
+  assert.ok(at('boddy') < at('boddy-stall') && at('boddy-stall') < at('boddy-hint') && at('boddy-hint') < at('your-turn') && at('your-turn') < at('boddy-marks') && at('boddy-marks') < at('boddy-system'));
+  // why the obvious attempt fails comes first, then the idea as a question, and neither names the answer
+  assert.match(beats[at('boddy-stall')].learn, /direct proof/);
   assert.match(beats[at('boddy-hint')].learn, /indirect proof/);
+  assert.match(beats[at('boddy-hint')].learn, /\?$/);
+  for (const id of ['boddy-stall', 'boddy-hint']) assert.doesNotMatch(beats[at(id)].learn, /Mustard/);
   assert.match(beats[at('boddy-marks')].learn, /periwinkle/);
   assert.match(beats[at('boddy-marks')].learn, /zigzag/);
   await ctx.close();
 });
 
-test('a changed postulate gives a changed result, shown with the dice rule', async () => {
+test('a changed rule gives a changed game, shown with football’s rulebook, and the dice keep their own rules', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'swap-dice'));
+  await goTo(page, await idx(page, 'swap-game'));
   await settle(page);
-  await page.waitForTimeout(5000);
+  await page.waitForTimeout(800);
   const t = await stageText(page);
-  assert.match(t, /Rule 1: on a sum of 7 or 9, you win\./);
-  assert.match(t, /So the roll 4 and 5 wins\./);
+  assert.match(t, /one rule changed/);
+  assert.match(t, /a somewhat different game/);
+  const src = await page.evaluate(() => window.LESSON.beats.map((b) => JSON.stringify(b.guide)).join(' '));
+  assert.doesNotMatch(src, /7 or 9/, 'no invented dice rule');
   await ctx.close();
 });
 
@@ -243,5 +299,9 @@ test('the grid shows each square’s sum before the tap, and the new rules are s
   assert.match(t, /(^|\n)12(\n|$)/, 'the 6 + 6 square shows its sum');
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'grid-cover').guide.learn);
   assert.match(learn, /sufficient/);
+  assert.match(learn, /36/);
+  // after the ring has visited every roll, it is gone and all three rules are at full strength again
+  const ops = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => /^Rule \d/.test(e.textContent.trim())).map((e) => getComputedStyle(e).opacity));
+  assert.deepEqual(ops, ['1', '1', '1']);
   await ctx.close();
 });

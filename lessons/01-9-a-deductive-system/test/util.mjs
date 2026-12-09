@@ -55,18 +55,8 @@ export const stageText = (page) => page.evaluate(() => document.getElementById('
 
 // what a learner does on each guess beat: real clicks and real drags
 const clickSel = (sel) => (page) => page.click(sel);
-const center = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, sel);
-async function dragCard(page, card, bin) {
-  const a = await center(page, `[data-card="${card}"]`), t = await center(page, `[data-bin="${bin}"]`);
-  await page.mouse.move(...a); await page.mouse.down();
-  for (let s = 1; s <= 8; s++) await page.mouse.move(a[0] + (t[0] - a[0]) * s / 8, a[1] + (t[1] - a[1]) * s / 8);
-  await page.mouse.up();
-  await page.waitForTimeout(450);
-}
-const sort = (bins) => async (page) => { for (let k = 0; k < bins.length; k++) await dragCard(page, `c${k + 1}`, bins[k]); };
 export const ACT = {
   italian: { right: clickSel('[data-opt="known"]'), wrong: clickSel('[data-opt="keep"]') },
-  'card-terms': { right: sort(['def', 'post', 'def', 'post']), wrong: sort(['post', 'post', 'def', 'def']) },
   sufficient: { right: clickSel('[data-sum="5"]'), wrong: clickSel('[data-sum="7"]') },
   consistent: { right: clickSel('[data-cell="3-3"]'), wrong: clickSel('[data-cell="1-2"]') },
   'your-turn': { right: clickSel('[data-opt="mustard"]'), wrong: clickSel('[data-opt="scarlet"]'), unknown: clickSel('[data-opt="unknown"]') },
