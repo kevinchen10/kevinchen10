@@ -58,7 +58,7 @@ async function drag(page, from, to) {
 }
 // three releases where PA = PB, from P's start (2.5, 2.5)
 const hunt = async (page) => {
-  for (const [p, q] of [[[2.5, 2.5], [0.02, 2]], [[0, 2], [0.03, -1.5]], [[0, -1.5], [-0.02, 3.6]]]) { await drag(page, p, q); await page.waitForTimeout(300); }
+  for (const [p, q] of [[[2.5, 2.5], [0.02, 2]], [[0, 2], [0.03, -1.5]], [[0, -1.5], [-0.02, 3.3]]]) { await drag(page, p, q); await page.waitForTimeout(300); }
 };
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
@@ -124,7 +124,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
         await drag(page, [1.5, 1], [0.02, 2]); await page.waitForTimeout(300);
         await fits(`${id} after one mark`);
         await drag(page, [0, 2], [0.03, -1.5]); await page.waitForTimeout(300);
-        await drag(page, [0, -1.5], [-0.02, 3.6]); await page.waitForTimeout(400);
+        await drag(page, [0, -1.5], [-0.02, 3.3]); await page.waitForTimeout(400);
         assert.equal(await nextLocked(page), false, `${id}: three marks unlock`);
         await fits(`${id} after three marks`);
         continue;
@@ -140,7 +140,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
       }
     }
     // the pick-dependent captions after a guess
-    for (const [beatId, pick, nextId] of [['your-turn', 'always', 'your-turn-why'], ['hook-q', 'no', 'resolve'], ['equi-guess', 'scatter', 'equi-explore']]) {
+    for (const [beatId, pick, nextId] of [['your-turn', 'yes', 'your-turn-why'], ['hook-q', 'no', 'resolve'], ['equi-guess', 'scatter', 'equi-explore']]) {
       await goTo(page, await idx(page, beatId)); await settle(page); await page.waitForTimeout(150);
       await page.locator(`[data-opt="${pick}"]`).click();
       await finishGuess(page);
@@ -156,7 +156,7 @@ test('every guess: each pick gets its own caption; the right ones begin with Yes
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [beatId, right, wrongs] of [
     ['cd-guess', 'sss', ['sas', 'asa']], ['right-guess', 'right', ['acute', 'cant']], ['open-guess', 'more', ['any', 'exact']],
-    ['ang-why-guess', 'sss', ['sas', 'asa']], ['your-turn', 'notalways', ['always', 'never']],
+    ['ang-why-guess', 'sss', ['sas', 'asa']], ['your-turn', 'no', ['yes']],
   ]) {
     const seen = new Set();
     for (const o of [right, ...wrongs]) {
@@ -203,7 +203,7 @@ test('the hunt: Continue stays locked until three marks; a release where PA ≠ 
     assert.match(await shown(page), /Marks: 1 of 3/);
     await drag(page, [0, 2.2], [0.03, -1.5]); await page.waitForTimeout(300);
     assert.equal(await nextLocked(page), true);
-    await drag(page, [0, -1.5], [-0.02, 3.6]); await page.waitForTimeout(500);
+    await drag(page, [0, -1.5], [-0.02, 3.3]); await page.waitForTimeout(500);
     assert.match(await shown(page), /Marks: 3 of 3/);
     assert.equal(await nextLocked(page), false);
     assert.match(await text(page, '#caption'), re);
@@ -242,29 +242,31 @@ test('the lesson\'s own numbers: the moving equations end where they should, and
   await ctx.close();
 });
 
-test('your turn: "Yes, always" gets its own explanation and a cross, then the next step explains it again', async () => {
+test('your turn: "Yes" gets its own explanation and a cross, then the next step explains it again', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const i = await idx(page, 'your-turn');
   await goTo(page, i); await settle(page);
   assert.equal(await nextLocked(page), true);
-  await page.locator('[data-opt="always"]').click();
+  await page.locator('[data-opt="yes"]').click();
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^Tempting, since it bisects the angle\. But halving an angle doesn't halve the side across from it/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^Halving the angle doesn't halve the opposite side\. GT is much shorter than GU/);
+  assert.match(await text(page, '#caption'), /^Halving the angle doesn't halve the opposite side\. Watch: the ray meets TU at the teal dot/);
+  assert.match(await shown(page), /Your guess: yes, it also bisects TU/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
-  await b.page.locator('[data-opt="notalways"]').click();
+  await b.page.locator('[data-opt="no"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^Right: halving the angle doesn't halve the side across from it/);
+  assert.match(await text(b.page, '#caption'), /^Right: here it lands left of the middle, nearer T/);
   await b.page.evaluate(() => document.getElementById('next').click());
   await b.page.waitForFunction((k) => +document.body.dataset.beat === k + 1, i);
   await settle(b.page); await b.page.waitForTimeout(300);
   assert.match(await text(b.page, '#caption'), /^Watch the compass bisect ∠G\. Its ray meets/);
+  assert.match(await shown(b.page), /Your guess: no, it doesn't bisect TU/);
   await b.ctx.close();
 });
 

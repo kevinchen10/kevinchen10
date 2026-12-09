@@ -297,8 +297,6 @@
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
-    await fadeAway(ctx, [S.c, S.cab, S.cTicks.map(mobsOf)], 0.5);
-    S.c = S.cab = S.cTicks = null;
     const w = (S.opts = options(ctx, EQ_OPTS));
     await ctx.play(AnimGroup([cam(ctx, EQ_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
     S.equiPick = await ctx.ask(w, { default: 'line' });
@@ -321,6 +319,9 @@
     answer: 'On one line, through the midpoint of AB and perpendicular to it.',
   }, async (ctx) => {
     tints(ctx, segs(['PA', 'PB'], K.text));
+    // C and its gold sides step back: the hunt is for points of the learner's own
+    await fadeAway(ctx, [S.c, S.cab, S.cTicks && S.cTicks.map(mobsOf)], 0.4);
+    S.c = S.cab = S.cTicks = null;
     const st = ctx.store;
     st.marks = st.marks || [];
     const done = () => st.marks.length >= FIG.EQ_NEED;
@@ -365,7 +366,7 @@
       return S.tick;
     };
     const w = (S.drag = W.dragPoint(ctx.scene, P.p, {
-      bounds: EQ.bounds, label: 'Point P: drag it until PA equals PB',
+      bounds: EQ.drag, label: 'Point P: drag it until PA equals PB',
       onRelease: (v) => {
         if (w.locked || done()) return;
         const s = FIG.eqSnap(v);
@@ -432,10 +433,10 @@
 
   const THEOREM = 'Equidistant Points Theorem: In a plane, if two points are each equidistant from the two ends of a segment, the line through them is its perpendicular bisector.';
   beat('theorem', {
-    learn: 'Two points fix one line, so two points each equidistant from A and B fix the perpendicular bisector: the Equidistant Points Theorem.',
+    learn: 'Each such point lies on the perpendicular bisector, and two points fix a line, so any two fix it: the Equidistant Points Theorem.',
     teach: 'Read the Equidistant Points Theorem',
     ask: 'Why are two points equidistant from A and B enough to fix the perpendicular bisector?',
-    answer: 'Two points determine exactly one line, and both lie on the perpendicular bisector: the Equidistant Points Theorem.',
+    answer: 'Every point equidistant from A and B lies on the perpendicular bisector, and two points determine exactly one line, so any two of them fix it: the Equidistant Points Theorem.',
   }, async (ctx) => {
     tints(ctx, [['perpendicular bisector', K.truth, 'text']]);
     ctx.say();
@@ -495,7 +496,7 @@
   });
 
   beat('proof-need', {
-    learn: 'Mark E where CD crosses AB. Perpendicular is about ∠3 and ∠4; bisect is about AE and BE. All four sit in △ACE and △BCE.',
+    learn: 'E is where line CD crosses AB. Perpendicular needs ∠3 and ∠4; bisect needs AE and BE. All four are in △ACE and △BCE.',
     teach: 'Look at E and the two small triangles',
     ask: 'Which parts must we show something about, and which triangles hold them?',
     answer: 'The angles ∠3 and ∠4 at E (for perpendicular) and the segments AE and BE (for bisect). They are parts of △ACE and △BCE.',
@@ -539,8 +540,6 @@
     drop([S.small, S.q12]); S.small = S.q12 = null;
     await ctx.play(AnimGroup([Indicate(S.n12, { scale: 1.5 })]));
     await ctx.wait(1.6);
-    S.big = [shade([PFG.A, PFG.C, Dp]), shade([PFG.B, PFG.C, Dp])];
-    await ctx.play(LaggedStart(S.big.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
   });
 
   const SAY_CD = {
@@ -556,6 +555,9 @@
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
+    // the bigger triangles the caption names shade first
+    S.big = [shade([PFG.A, PFG.C, Dp]), shade([PFG.B, PFG.C, Dp])];
+    await ctx.play(LaggedStart(S.big.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
     const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'S.S.S.' }]));
     await ctx.play(AnimGroup([cam(ctx, PFS(merge(topIns(ctx, S.givenH), { bottom: w.inset().bottom })), { runTime: 0.8 }), w.show()]));
     const g = await ctx.ask(w, { default: 'sss' });
@@ -684,7 +686,7 @@
   const CP = 'Corresponding parts of congruent triangles are equal';
   const ROWS1 = [
     { id: 'r1', s: `${tc(K.gold, 'CA = CB')}\\text{ and }${tc(K.pink, 'DA = DB')}`, r: 'Given' },
-    { id: 'r2', s: tc(K.violet, 'CD = CD'), r: 'Reflexive property' },
+    { id: 'r2', s: 'CD = CD', r: 'Reflexive property' },
     { id: 'r3', s: '\\triangle ACD \\cong \\triangle BCD', r: 'S.S.S. Congruence Theorem' },
     { id: 'r4', s: tc(K.teal, '\\measuredangle 1 = \\measuredangle 2'), r: CP },
     { id: 'r5', s: tc(K.violet, 'CE = CE'), r: 'Reflexive property' },
@@ -857,7 +859,7 @@
   const SAY_OPEN = {
     more: 'Yes: each arc has to reach past the midpoint, so the opening must be more than half of AB, here more than 3 cm.',
     any: 'Not any: an opening of half of AB or less never reaches past the midpoint, so the arcs can\'t cross. That\'s the rusted compass\'s trouble!',
-    exact: 'AB works, but so does any opening more than half of AB, 3 cm here. Each arc just has to reach past the midpoint.',
+    exact: 'AB works, but so does any opening more than half of AB (more than 3 cm here). Each arc just has to reach past the midpoint.',
   };
   const openTex = () => `\\text{opening} = ${tc(K.gold, `${fmt1(S.r)}\\text{ cm}`)}\\qquad \\tfrac{1}{2}AB = 3\\text{ cm}`;
   beat('open-guess', {
@@ -893,7 +895,7 @@
     ask: 'Why does line CD cut AB at its midpoint?',
     answer: 'C and D are each equidistant from A and B, so by the Equidistant Points Theorem they determine the perpendicular bisector, which passes through the midpoint of AB.',
   }, async (ctx) => {
-    tints(ctx, [['perpendicular bisector', K.truth, 'text']]);
+    tints(ctx, [['perpendicular bisector', K.truth, 'text'], ['CD', K.truth]]);
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), fadeAnim(S.read, 0.4), cam(ctx, SEG_SPEC(), { runTime: 0.8 })]));
     drop(S.read); S.opts = S.read = null;
@@ -961,7 +963,7 @@
   });
 
   beat('bisect-ang', {
-    learn: 'Build them. Put the compass point on A and swing an arc across both sides of ∠A, at B and C. Then AB = AC: both are radii of that arc.',
+    learn: 'Build them. Put the compass point on A and swing an arc across both sides of ∠A, at B and C. Then AB = AC: each is a radius of that arc.',
     teach: 'Watch the arc cross the sides at B, C',
     ask: 'Why is AB = AC?',
     answer: 'B and C both lie on one arc centered at A, so each is one compass opening (a radius) from A.',
@@ -1017,7 +1019,7 @@
 
   const SAY_ANG = {
     sss: 'Yes: the compass made two pairs of equal sides, and AD is shared: S.S.S. So ∠BAD and ∠CAD correspond, and they\'re equal.',
-    sas: 'S.A.S. needs a pair of equal angles, and that\'s what we\'re trying to show. The compass gave three pairs of sides: S.S.S.',
+    sas: 'S.A.S. needs equal angles, and that\'s what we\'re trying to show. The compass gave two pairs of equal sides, and AD is shared: S.S.S.',
     asa: 'We copied lengths, not angles. Two pairs of equal sides from the compass and the shared side AD make S.S.S.',
   };
   beat('ang-why-guess', {
@@ -1091,38 +1093,41 @@
   });
 
   const SAY_YT = {
-    notalways: 'Right: halving the angle doesn\'t halve the side across from it. Here GT is much shorter than GU, so it misses the middle.',
-    always: 'Tempting, since it bisects the angle. But halving an angle doesn\'t halve the side across from it. The next step shows it.',
-    never: 'Sometimes it does: when GT = GU, the two halves of the triangle match by S.A.S. Here GT ≠ GU, so it misses.',
+    no: 'Right: here it lands left of the middle, nearer T, the end of the shorter side GT. It would hit the middle only if GT = GU.',
+    yes: 'Tempting, since it bisects the angle. But halving an angle doesn\'t halve the side across from it. The next step shows it.',
   };
+  const YT_GUESS = { yes: 'Your guess: yes, it also bisects TU', no: 'Your guess: no, it doesn\'t bisect TU' };
   beat('your-turn', {
-    learn: 'Does the bisector of ∠G also bisect $\\overline{TU}$ into two equal parts? Tap one of the three boxes below, then ›.',
-    teach: 'Tap one of the three boxes, then ›',
+    learn: 'Does the bisector of ∠G also bisect $\\overline{TU}$ into two equal parts? Tap Yes or No below, then ›.',
+    teach: 'Tap Yes or No below, then ›',
     ask: 'Does the bisector of ∠G also bisect TU?',
-    answer: 'Not always. Here it meets TU about 1.3 units left of the midpoint, because GT is much shorter than GU. It hits the midpoint when GT = GU; here it doesn\'t.',
+    answer: 'No. Here it meets TU about 1.3 units left of the midpoint, nearer T, the end of the shorter side GT. It would hit the midpoint only if GT = GU.',
   }, async (ctx) => {
     tints(ctx, angs(['G'], K.teal));
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'always', text: 'Yes, always' }, { id: 'notalways', text: 'Not always' }, { id: 'never', text: 'Never' }], { markWrong: true }));
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }], { markWrong: true }));
     await ctx.play(AnimGroup([cam(ctx, TUG_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
-    const g = (S.ytPick = await ctx.ask(w, { default: 'notalways' }));
+    const g = (S.ytPick = await ctx.ask(w, { default: 'no' }));
     tints(ctx, []);
-    ctx.say(SAY_YT[g], 'Not always');
-    await ctx.play(w.reveal('notalways'));
+    ctx.say(SAY_YT[g], 'No: it lands nearer T');
+    await ctx.play(w.reveal('no'));
     await ctx.play(AnimGroup([Indicate(S.gArc.mobs, { scale: 1.3 }), S.tug.glow('TU')])); // back to the angle and the side the question is about
     await ctx.wait(1); // a moment to read the note (it also keeps a quick double tap on › from skipping ahead)
   });
 
-  const WHY_ALWAYS = 'Halving the angle doesn\'t halve the opposite side. GT is much shorter than GU, so the bisector lands closer to T.';
+  const WHY_YES = 'Halving the angle doesn\'t halve the opposite side. Watch: the ray meets TU at the teal dot, left of the white midpoint, nearer T.';
   beat('your-turn-why', {
-    learn: 'Watch the compass bisect ∠G. Its ray meets $\\overline{TU}$ at the teal dot, left of the white midpoint: GT is shorter, so it lands nearer T.',
-    teach: 'Compare the foot with the midpoint',
+    learn: 'Watch the compass bisect ∠G. Its ray meets $\\overline{TU}$ at the teal dot, left of the white midpoint: nearer T, the end of the shorter side GT.',
+    teach: 'Compare the teal dot with the midpoint',
     ask: 'Where does the bisector of ∠G meet TU, compared with the midpoint of TU?',
-    answer: 'At about (−1.29, −1.5), some 1.29 units left of the midpoint (0, −1.5): nearer T, because GT (about 4.1) is much shorter than GU (about 8.1).',
+    answer: 'At about (−1.29, −1.5), some 1.29 units left of the midpoint (0, −1.5): nearer T, the end of the shorter side GT (about 4.1, against about 8.1 for GU).',
   }, async (ctx) => {
     tints(ctx, angs(['G'], K.teal));
-    if (S.ytPick === 'always') ctx.say(WHY_ALWAYS, 'Compare the bisector\'s foot with the midpoint'); else ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, TUG_SPEC(), { runTime: 0.8 })]));
+    if (S.ytPick === 'yes') ctx.say(WHY_YES, 'Compare the teal dot with the midpoint'); else ctx.say();
+    // the learner's guess stays on screen, in yellow, while the answer is built
+    const b = topBlock(ctx, [{ text: YT_GUESS[S.ytPick] || YT_GUESS.no, size: ctx.narrow ? 14 : 16, color: K.guess }], { maxW: 600 });
+    S.top = b.mobs;
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, TUG_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }), FadeIn(S.top, { runTime: 0.5 })]));
     S.opts = null;
     // the angle bisection on ∠G: an arc about G, two arcs about where it crosses the sides, the ray on to TU
     const cp = (S.cp = compass(ctx, { at: TG.G, r: TG.r, heading: TG.arcG[0], leg: 2.4 }));
@@ -1201,7 +1206,7 @@
   });
 
   beat('resolve-arcs', {
-    learn: 'Now A′B′ is short enough: the stuck opening is more than half of it, so arcs from A′ and B′ cross. Their line bisects $\\overline{A\'B\'}$ at $M$.',
+    learn: 'A′B′ is short enough: the stuck opening is more than half of it, so arcs from A′ and B′ cross. The line through the crossings bisects $\\overline{A\'B\'}$ at $M$.',
     teach: 'Watch the arcs from A′ and B′ cross',
     ask: 'Why can the stuck compass bisect A′B′ when it couldn\'t bisect AB?',
     answer: 'A′B′ is shorter than twice the stuck opening, so the opening is more than half of A′B′ and the arcs cross; the line through the crossings is its perpendicular bisector, through its midpoint M.',
@@ -1296,7 +1301,7 @@
     'To bisect an angle: an arc from the vertex, then equal arcs from where it crosses the sides; draw the ray to where they meet. S.S.S. says why.',
   ];
   beat('takeaway', {
-    learn: 'What to keep: two points equidistant from a segment\'s ends fix its perpendicular bisector. Arcs find them. S.S.S. backs the angle bisection.',
+    learn: 'To keep: two points equidistant from a segment\'s ends fix its perpendicular bisector. Arcs find them; S.S.S. explains angle bisection.',
     teach: 'What to keep from this lesson',
     ask: 'What fixes the perpendicular bisector of a segment, and how are segments and angles bisected?',
     answer: 'Two points each equidistant from the endpoints. Segments: equal arcs from both ends, more than half the segment, and the line through their crossings. Angles: an arc from the vertex, equal arcs from its crossings, the ray to their meeting point; S.S.S. proves it.',

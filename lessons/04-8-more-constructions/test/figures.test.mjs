@@ -25,6 +25,9 @@ test('equidistant: a release snaps onto the middle line only when PA and PB near
   assert.equal(F.eqSnap([2.5, 2.5]), null);
   for (const p of F.EQ_DEFAULT) near(F.dist(p, F.EQ.A), F.dist(p, F.EQ.B));
   near(F.dist(F.EQ.C, F.EQ.A), F.dist(F.EQ.C, F.EQ.B));
+  // P stays well below the arrowhead of the perpendicular bisector (drawn to y = 4.1), so no mark sits on it
+  assert.ok(F.EQ.drag[3] <= 3.5 && F.EQ.drag[3] < F.EQ.bounds[3] - 0.5);
+  for (const p of F.EQ_DEFAULT) assert.ok(p[1] <= F.EQ.drag[3]);
 });
 
 test('bisecting a 6 cm segment: an opening of 4 crosses at (0, ±2.646); 3 only touches; 2.5 misses', () => {

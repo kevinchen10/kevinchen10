@@ -237,7 +237,7 @@
     "source": "La Géométrie, 1637 (trans. Smith and Latham; other translations differ slightly)",
     "attributed": false,
     "ask": "To bisect a segment or an angle you only need some equal lengths. Which equal lengths do the arcs of the compass give you?",
-    "answer": "Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the bisector or perpendicular."
+    "answer": "Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the segment's perpendicular bisector."
   },
   "06-1-proving-lines-parallel": {
     "text": "In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.",

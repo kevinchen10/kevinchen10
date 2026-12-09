@@ -13,7 +13,7 @@ const hunt = async (h) => {
   await h.drag([0, 2], [0.03, -1.5]);
   await h.page.waitForTimeout(300);
   if (!(await h.locked())) h.problem('Continue unlocked after only two marks');
-  await h.drag([0, -1.5], [-0.02, 3.6]);
+  await h.drag([0, -1.5], [-0.02, 3.3]);
   await h.page.waitForTimeout(400);
   if (!/Marks: 3 of 3/.test(await h.screenText())) h.problem('the counter does not read "Marks: 3 of 3" after three marks');
 };
@@ -28,6 +28,6 @@ export default {
     'right-guess': opt('right', 'cant'),
     'open-guess': opt('more', 'any'),
     'ang-why-guess': opt('sss', 'sas'),
-    'your-turn': opt('notalways', 'always'),
+    'your-turn': opt('no', 'yes'),
   },
 };
