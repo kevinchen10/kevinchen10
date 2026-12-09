@@ -4,8 +4,9 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, capText, nextLocked, capt
 
 const GUESS = ['between-guess', 'no-between', 'detour', 'other-way', 'proof', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
-const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'theorem', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
+// KaTeX puts a zero-width space after a struck-through letter; a reader never sees it
+const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|').replace(/\u200b/g, '');
+const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'slide-b', 'theorem', 'why-prove', 'idea', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-cancel', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
 
 // ---- the numbers of this lesson
 
@@ -168,6 +169,64 @@ test('sum: AB = 1, BC = 2, AC = 3 and AB + BC = AC, then the theorem named in it
   await ctx.close();
 });
 
+test('slide-b: Continue stays locked until B has been dragged to three new places; the parts change, the sum stays 3', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'slide-b'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 40000 });
+  await page.waitForTimeout(600);
+  assert.equal(await nextLocked(page), true, 'locked before any drag');
+  assert.match(await stageText(page), /0 of 3 places tried/);
+  const drag = async (a, b) => {
+    const [fx, fy] = await toScreen(page, [a, 0]), [tx, ty] = await toScreen(page, [b, 0]);
+    await page.mouse.move(fx, fy);
+    await page.mouse.down();
+    await page.mouse.move((fx + tx) / 2, fy, { steps: 4 });
+    await page.mouse.move(tx, ty, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+  };
+  for (const [k, [a, b, sum]] of [[5, 5.6, '1.6+1.4=3'], [5.6, 6.3, '2.3+0.7=3'], [6.3, 4.6, '0.6+2.4=3']].entries()) {
+    await drag(a, b);
+    const t = norm(await stageText(page));
+    assert.ok(t.includes(`AB+BC=AC${sum}`), `after drag ${k + 1}: ${t}`);
+    assert.match(t, new RegExp(`${k + 1}of3placestried`));
+    if (k < 2) assert.equal(await nextLocked(page), true, `still locked after ${k + 1} places`);
+  }
+  assert.equal(await nextLocked(page), false, 'open after three places');
+  assert.match(await capText(page), /^Wherever B sits between them, the gold parts add up to the pink whole: AB\+BC=AC\./);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions take the colors of the figure: AB and BC gold, AC pink, never more than three tinted names', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // the caption's tinted pieces (KaTeX colors glyph by glyph), joined per color
+  const tinted = () => page.evaluate(() => {
+    const by = {};
+    for (const e of document.querySelectorAll('#caption .tint, #caption .katex-html [style*="color"]')) {
+      if (e.parentElement.closest('#caption .tint, #caption .katex-html [style*="color"]')) continue;
+      const c = getComputedStyle(e).color;
+      by[c] = (by[c] || '') + e.textContent.replace(/\s+/g, '');
+    }
+    return by;
+  });
+  await goTo(page, await idx(page, 'theorem'));
+  await settle(page);
+  const t = await tinted();
+  assert.equal(t['rgb(240, 172, 95)'], 'ABBC', `AB and BC are gold: ${JSON.stringify(t)}`);
+  assert.equal(t['rgb(238, 143, 198)'], 'AC', `AC is pink: ${JSON.stringify(t)}`);
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    // each beat turns on only the names its figure draws in color: never more than three
+    const on = await page.evaluate(() => [...window.player.tint.keys()]);
+    assert.ok(on.length <= 3, `beat ${i}: ${on.join(' ')}`);
+    for (const c of Object.keys(await tinted())) assert.ok(!['rgb(131, 193, 103)', 'rgb(252, 98, 85)'].includes(c), `beat ${i} tints with green or red`);
+  }
+  await ctx.close();
+});
+
 test('proof: five rows, the last reason blank until the guess, then filled with Substitution (steps 3 and 4)', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'proof'));
@@ -197,9 +256,15 @@ test('the proof is written one step per screen before the guess', async () => {
     await page.waitForTimeout(1200);
     return page.evaluate(() => [...new Set([...document.querySelectorAll('[data-row]')].filter((e) => e.textContent.trim()).map((e) => e.getAttribute('data-row')))]);
   };
+  assert.deepEqual(await rowsAt('idea'), [], 'the question comes before any row');
+  assert.match(norm(await stageText(page)), /\?/, 'a question mark over the gold bar');
   assert.deepEqual(await rowsAt('proof-plan'), ['s1']);
   assert.deepEqual(await rowsAt('proof-step2'), ['s1', 's2']);
   assert.deepEqual(await rowsAt('proof-step3'), ['s1', 's2', 's3']);
+  const s3 = () => page.evaluate(() => document.querySelector('[data-row="s3"][data-cell="s"]').textContent.replace(/[\s\u200b]+/g, ''));
+  assert.doesNotMatch(await s3(), /\)=c/, 'step 3 first shows only the sum of the two parts');
+  assert.deepEqual(await rowsAt('proof-cancel'), ['s1', 's2', 's3']);
+  assert.match(await s3(), /\(c−b\)=c−a/, 'then the b’s cancel and c − a is left');
   assert.deepEqual(await rowsAt('proof-step4'), ['s1', 's2', 's3', 's4']);
   assert.match(await text(page, '#caption'), /^Step 4/);
   await ctx.close();
