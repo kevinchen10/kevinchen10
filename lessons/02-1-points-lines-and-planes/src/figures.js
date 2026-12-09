@@ -93,17 +93,7 @@
     return out;
   }
   const straightPts = (a, b, n = 30) => [...Array(n)].map((_, i) => [a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)]);
-  // a coil of string lying on the ground at c, with a tail that ends at `tie`
-  function coil(c, tie, o = {}) {
-    const pts = [];
-    for (let k = 0; k <= 36; k++) { const a = k * 0.5, r = 0.08 + 0.02 * k; pts.push([c[0] + r * Math.cos(a), c[1] + 0.45 * r * Math.sin(a)]); }
-    const end = pts[pts.length - 1];
-    const tail = spline([end, [(end[0] + tie[0]) / 2 + 0.2, (end[1] + tie[1]) / 2 - 0.3], tie], false, 8);
-    return path([...pts, ...tail], Object.assign({ stroke: K.text, width: 2, z: 9 }, o));
-  }
-  // the string that is pulled taut, with the same look as the coil
-  const string = (a, b, o = {}) => line(a, b, Object.assign({ stroke: K.text, width: 2.5, z: 12 }, o));
-  // a dashed grey mark for the gap between the string and a post it misses
+  // a dashed grey mark for the gap between a line and a point it misses
   const gapMark = (a, b) => line(a, b, { stroke: K.muted, width: 2, style: { dash: '4 4' }, z: 11 });
 
   // ---------------------------------------------------------------- a camera on a stand (three or four legs), oblique view
@@ -135,13 +125,6 @@
     return [[-a, -b], [a, -b], [a, b], [-a, b]].map(([s, t]) => [c[0] + s + shear[0] * t, c[1] + shear[1] * t]);
   }
   const board = (pts, o = {}) => closedPath(pts, Object.assign({ stroke: K.lav, width: 2, fill: K.lav, fillOpacity: 0.16, z: 4 }, o));
-  // a pin pushed into a board at p: a short upright with a round head
-  function pin(p, o = {}) {
-    const shaft = line(p, [p[0], p[1] + 0.62], { stroke: K.text, width: 2.2, z: 14 });
-    const head = new Dot([p[0], p[1] + 0.66], { r: 5.5, style: { fill: K.text, stroke: 'none' }, z: 15 });
-    return { shaft, head, mobs: [shaft, head] };
-  }
-
   // ---------------------------------------------------------------- the dog and the girl (the ruler is a shared widget)
   // The dog faces us with its mouth open; the corners of its mouth are at x0 and x1, on the line y = yLip.
   function dog(x0, x1, yLip) {
@@ -195,7 +178,7 @@
   // a ring (hollow dot) around a world point; r is in screen pixels
   const ring = (p, r, color = K.text, width = 1.6) => new Dot(p, { r, style: { fill: 'none', stroke: color, width }, z: 20 });
 
-  const FIG = { K, spline, soften, circle, ellipse, path, closedPath, line, dunes, bird, smallPost, post, footOf, POST_H, slackPts, resample, straightPts, coil, string, gapMark,
-    stand, boardPts, board, pin, dog, girl, tex, word, ring, ap };
+  const FIG = { K, spline, soften, circle, ellipse, path, closedPath, line, dunes, bird, smallPost, post, footOf, POST_H, slackPts, resample, straightPts, gapMark,
+    stand, boardPts, board, dog, girl, tex, word, ring, ap };
   root.FIG = FIG;
 })(window);

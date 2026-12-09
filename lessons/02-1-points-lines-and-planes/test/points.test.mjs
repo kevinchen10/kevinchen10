@@ -7,18 +7,29 @@ const P = require('../src/points.js');
 const G = require('../../shared/src/geom.js');
 const at = (list, id) => list.find((x) => x[0] === id)[1];
 
-test('three of the four posts lie on one line and the third is 0.70 off it', () => {
-  const [p1, p2, p3, p4] = P.POSTS.map((x) => x[1]);
-  assert.ok(G.collinear(p1, p2, p4), 'P1, P2 and P4 are collinear');
-  assert.ok(!G.collinear(p1, p2, p3) && !G.collinear(p1, p3, p4) && !G.collinear(p2, p3, p4), 'P3 is on no line through two others');
-  assert.ok(Math.abs(P.distToLine(p1, p4, p3) - 0.7) < 0.01, `P3 is ${P.distToLine(p1, p4, p3)} off the line`);
-  assert.equal(P.ODD, 'P3');
+test('A, B and C are noncollinear: C is 2.9 off the line through A and B', () => {
+  const { A, B, C } = P.ABC;
+  assert.ok(!G.collinear(A, B, C), 'no line holds A, B and C');
+  assert.ok(Math.abs(P.distToLine(A, B, C) - 2.9) < 0.01, `C is ${P.distToLine(A, B, C)} off the line`);
 });
-test('the foot of the gap mark is on the string', () => {
-  const [p1, , p3, p4] = P.POSTS.map((x) => x[1]);
-  const f = P.footOnLine(p1, p4, p3);
-  assert.ok(G.collinear(p1, p4, f, 1e-9));
-  assert.ok(Math.abs(Math.hypot(f[0] - p3[0], f[1] - p3[1]) - P.distToLine(p1, p4, p3)) < 1e-9);
+test('the foot of the gap mark is on line AB, where C slides to make the three collinear', () => {
+  const { A, B, C } = P.ABC;
+  const f = P.footOnLine(A, B, C);
+  assert.ok(G.collinear(A, B, f, 1e-9));
+  assert.ok(Math.abs(Math.hypot(f[0] - C[0], f[1] - C[1]) - P.distToLine(A, B, C)) < 1e-9);
+});
+test('as m turns, its one crossing with l stays on l and on m, and on the stage', () => {
+  const { Q, psi0, psi1, psi2 } = P.ONCE;
+  const c0 = P.crossAt(psi0);
+  assert.ok(Math.hypot(c0[0] + 3, c0[1]) < 1e-9, 'm starts through A = (-3, 0)');
+  for (const [from, to] of [[psi0, psi1], [psi1, psi2]]) {
+    for (let k = 0; k <= 40; k++) {
+      const psi = from + (to - from) * k / 40, c = P.crossAt(psi);
+      assert.ok(Math.abs(c[1] - 0.3 * (c[0] + 3)) < 1e-9, 'on l');
+      assert.ok(Math.abs((c[0] - Q[0]) * Math.sin(psi) - (c[1] - Q[1]) * Math.cos(psi)) < 1e-9, 'on m');
+      assert.ok(c[0] >= -3.01 && c[0] <= 4.6 && Math.abs(c[1]) <= 2.4, `crossing ${c} stays on the stage`);
+    }
+  }
 });
 test('the point sets keep every three apart from a line', () => {
   for (const [name, set, min] of [['three', P.THREE, 1], ['four', P.FOUR, 1], ['five', P.FIVE, 2.2], ['six', P.SIX, 1], ['ten', P.TEN, 0.5]]) {

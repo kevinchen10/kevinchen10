@@ -15,9 +15,8 @@
     });
   }
 
-  // ---- four posts in a row: where the string ties on (world units). P1, P2 and P4 lie on one line; P3 is off it.
-  const POSTS = [['P1', [-6, -1]], ['P2', [-2, 0]], ['P3', [1.5, 0.15]], ['P4', [6, 2]]];
-  const ODD = 'P3';
+  // ---- three noncollinear points A, B, C: no line holds all three (C sits well off the line through A and B)
+  const ABC = { A: [-3.4, -1.2], B: [3.6, -0.3], C: [0.3, 2.2] };
   // distance from point r to the line through p and q
   function distToLine(p, q, r) {
     const cross = Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
@@ -27,6 +26,15 @@
   function footOnLine(p, q, r) {
     const d = [q[0] - p[0], q[1] - p[1]], t = ((r[0] - p[0]) * d[0] + (r[1] - p[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]);
     return [p[0] + d[0] * t, p[1] + d[1] * t];
+  }
+
+  // ---- two straight lines: l is y = 0.3(x + 3); m turns about its point Q (where B landed on it), from its first
+  // direction psi0 through psi1 and back to psi2 (radians). crossAt(psi) is the one point the two lines share.
+  const ONCE = { Q: [3, -1.8], psi0: Math.atan2(-0.3, 1), psi1: -110 * Math.PI / 180, psi2: -60 * Math.PI / 180 };
+  function crossAt(psi) {
+    const [qx, qy] = ONCE.Q, c = Math.cos(psi), s = Math.sin(psi);
+    const t = (0.3 * (qx + 3) - qy) / (s - 0.3 * c);
+    return [qx + t * c, qy + t * s];
   }
 
   // ---- point sets for counting lines
@@ -75,7 +83,7 @@
   // ---- the ruler at the end: the dog's mouth spans from 6 to 9 inches
   const MOUTH = [6, 9];
 
-  const PTS = { DESERT, SEEDS, desertLines, POSTS, ODD, distToLine, footOnLine, THREE, FOUR, FIVE, FIVE_CLIP, SIX, SIX_CLIP, TEN, DECAGON_R, COUNT_LINE, linesFor, pairsOf, minSeparation, anyThreeCollinear, TEN_OPTIONS, tenTimesNine, MOUTH };
+  const PTS = { DESERT, SEEDS, desertLines, ABC, ONCE, crossAt, distToLine, footOnLine, THREE, FOUR, FIVE, FIVE_CLIP, SIX, SIX_CLIP, TEN, DECAGON_R, COUNT_LINE, linesFor, pairsOf, minSeparation, anyThreeCollinear, TEN_OPTIONS, tenTimesNine, MOUTH };
   if (typeof module !== 'undefined' && module.exports) module.exports = PTS;
   else root.PTS = PTS;
 })(typeof window !== 'undefined' ? window : globalThis);

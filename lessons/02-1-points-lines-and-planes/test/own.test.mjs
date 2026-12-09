@@ -5,15 +5,15 @@ import { LAPTOP, open, goTo, settle, idx, text, stageText, guessAndReveal } from
 
 const caption = (page) => text(page, '#caption');
 
-test('ten points: 90 is the tempting answer and gets its own explanation, with 10 × 9 = 90 and 90 ÷ 2 = 45 on the stage', async () => {
+test('ten points: 90 is the tempting answer and gets its own explanation, and 10 × 9 = 90 becomes 10 × 9 ÷ 2 = 45 on the stage', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'wrong', 2500);
   assert.match(await caption(page), /90 is tempting/);
   assert.match(await caption(page), /every line was counted from both its ends/);
   assert.match(await caption(page), /Half of 90: 45/);
-  const seen = await stageText(page);
-  assert.match(seen, /90 ÷ 2 = 45/);
-  assert.doesNotMatch(seen, /10 × 9 = 90/, 'the first equation gives way to the second');
+  const seen = (await stageText(page)).replace(/\s/g, '');
+  assert.match(seen, /10×9÷2=45/);
+  assert.doesNotMatch(seen, /10×9=90/, 'the first equation turns into the second');
   await guessAndReveal(page, 'your-turn', 'right', 2500);
   assert.match(await caption(page), /^Right: 45/);
   await guessAndReveal(page, 'your-turn', 'other', 2500);
@@ -55,17 +55,20 @@ test('the lines through 6 points are 15 in number', async () => {
   await ctx.close();
 });
 
-test('the post the string misses is the third, and a wrong tap is told so without “Right”', async () => {
+test('A, B and C: no line holds all three, a wrong “yes” is told why, and the words follow', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'odd-post', 'right', 1500);
-  assert.match(await caption(page), /^Right: the tight string runs past/);
-  await guessAndReveal(page, 'odd-post', 'wrong', 1500);
-  assert.match(await caption(page), /^The tight string runs past.*blue ring/);
-  // the names come in the next step, once the picture is there
+  await guessAndReveal(page, 'abc', 'right', 1500);
+  assert.match(await caption(page), /^No\. Rule one gives just one line through/);
+  await guessAndReveal(page, 'abc', 'wrong', 1500);
+  assert.match(await caption(page), /^No line can\. Rule one gives just one line through .* misses/);
+  // the learner's yellow pick stays beside the blue frame of the right answer
+  const frames = await page.evaluate(() => window.scene.mobs.filter((m) => m.style && (m.style.stroke === '#ffff00' || m.style.stroke === '#58c4dd')).map((m) => m.style.stroke));
+  assert.ok(frames.includes('#ffff00') && frames.includes('#58c4dd'), `yellow pick and blue truth: ${frames}`);
+  // the names come in the next step, once the picture is there; C ends back off the line
   await goTo(page, await idx(page, 'collinear'));
   await settle(page);
-  assert.match(await stageText(page), /collinear/);
-  assert.match(await stageText(page), /noncollinear/);
+  const seen = (await stageText(page)).replace(/\s/g, '');
+  assert.match(seen, /noncollinear/);
   await ctx.close();
 });
 
@@ -89,24 +92,27 @@ test('the camera stand: three legs rest flat, and a wrong answer still ends on �
   await ctx.close();
 });
 
-test('the four claims: all four right gives 4 of 4, and all “true” gives 2 of 4', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'true-false', 'right', 500);
-  assert.match(await stageText(page), /4 of 4 right/);
-  await guessAndReveal(page, 'true-false', 'wrong', 500);
-  assert.match(await stageText(page), /2 of 4 right/);
-  await ctx.close();
-});
-
-test('the confession says two straight lines through A and B would both hold A and B, then names the postulate', async () => {
+test('the confession asks which rule two straight lines through A and B would break, then names it', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'bent').guide.learn);
   assert.match(learn, /I have to confess/);
-  assert.match(learn, /two lines through two points/);
+  assert.match(learn, /two straight lines both passed through \$A\$ and \$B\$\. Which rule would that break\?/);
   await goTo(page, await idx(page, 'bent'));
   await settle(page);
-  assert.match(await caption(page), /only one line through two points/);
+  assert.match(await caption(page), /two points determine exactly one line/);
   assert.match(await caption(page), /cross at most once/, 'the second caption is on screen once the lines straighten');
+  await ctx.close();
+});
+
+test('as m turns, it always shares exactly one point with ℓ, and that point stays on ℓ', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'once'));
+  await settle(page);
+  assert.match(await stageText(page), /points shared by ℓ and m: 1/);
+  const x = await page.evaluate(() => window.scene.mobs.filter((m) => m.constructor.name === 'Dot' && m.r === 7).map((m) => m.p));
+  assert.equal(x.length, 1, 'one crossing dot');
+  const [cx, cy] = x[0];
+  assert.ok(Math.abs(cy - 0.3 * (cx + 3)) < 1e-6, `the crossing (${cx}, ${cy}) lies on ℓ`);
   await ctx.close();
 });
 
@@ -117,14 +123,5 @@ test('the teaser puts the dog’s lips at 6 and 9', async () => {
   assert.match(await caption(page), /one lip at 6, the other at 9/);
   const teal = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.style.color === 'rgb(92, 208, 179)').map((l) => l.textContent.trim()));
   assert.deepEqual(teal.sort(), ['6', '9']);
-  await ctx.close();
-});
-
-test('odd-post: the learner’s pick shows in yellow beside the blue truth ring', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'odd-post', 'wrong', 1800);
-  const seen = await page.evaluate(() => window.scene.mobs.filter((m) => m.constructor.name === 'Dot' && m.style && m.style.stroke === '#ffff00').map((m) => m.p || m.at));
-  assert.ok(seen.length >= 1, 'a yellow mark exists');
-  assert.ok(seen.some((p) => p && Math.abs(p[0] - 6) < 0.01 && Math.abs(p[1] - 2) < 0.01), `a yellow ring at P4: ${JSON.stringify(seen)}`);
   await ctx.close();
 });

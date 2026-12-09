@@ -59,24 +59,26 @@ const tapWorld = (p) => async (page) => {
   const [x, y] = await page.evaluate((q) => window.scene.cam.toScreen(q), p);
   await page.mouse.click(x, y);
 };
-const center = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, sel);
-export async function dragCard(page, card, bin) {
-  const a = await center(page, `[data-card="${card}"]`), t = await center(page, `[data-bin="${bin}"]`);
+// a real mouse drag between two world points
+export async function dragWorld(page, from, to) {
+  const [a, t] = await page.evaluate(([p, q]) => [window.scene.cam.toScreen(p), window.scene.cam.toScreen(q)], [from, to]);
   await page.mouse.move(...a); await page.mouse.down();
   for (let s = 1; s <= 8; s++) await page.mouse.move(a[0] + (t[0] - a[0]) * s / 8, a[1] + (t[1] - a[1]) * s / 8);
   await page.mouse.up();
   await page.waitForTimeout(450);
 }
-const sort = (bins) => async (page) => { for (let k = 0; k < bins.length; k++) await dragCard(page, `c${k + 1}`, bins[k]); };
+// the three drops of B on any-two (the place it starts from first)
+export const B_PLACES = [[1.77, 0.92], [-5, 2.5], [5, -3], [-4, -3.4]];
+const dragB = async (page) => { for (let k = 1; k < B_PLACES.length; k++) await dragWorld(page, B_PLACES[k - 1], B_PLACES[k]); };
 export const PAIRS = [['q1', 'q2'], ['q1', 'q3'], ['q1', 'q4'], ['q1', 'q5'], ['q2', 'q3'], ['q2', 'q4'], ['q2', 'q5'], ['q3', 'q4'], ['q3', 'q5'], ['q4', 'q5']];
 export async function joinPairs(page, pairs) {
   for (const [a, b] of pairs) { await page.click(`[data-pt="${a}"]`); await page.click(`[data-pt="${b}"]`); await page.waitForTimeout(650); }
 }
 export const ACT = {
   posts: { right: clickSel('[data-opt="two"]'), wrong: clickSel('[data-opt="one"]'), three: clickSel('[data-opt="three"]') },
-  'odd-post': { right: tapWorld([1.5, 0.15]), wrong: tapWorld([6, 2]) },
+  'any-two': { right: dragB },
+  abc: { right: clickSel('[data-opt="no"]'), wrong: clickSel('[data-opt="yes"]') },
   tripod: { right: clickSel('[data-opt="wobble"]'), wrong: clickSel('[data-opt="steady"]') },
-  'true-false': { right: sort(['true', 'false', 'true', 'false']), wrong: sort(['true', 'true', 'true', 'true']) },
   'five-lines': { right: (page) => joinPairs(page, PAIRS) },
   six: { right: tapWorld([0, -6.6]), wrong: tapWorld([-1.5, -6.6]) },
   'your-turn': { right: clickSel('[data-opt="n45"]'), wrong: clickSel('[data-opt="n90"]'), other: clickSel('[data-opt="n50"]') },
