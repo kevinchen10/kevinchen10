@@ -1,14 +1,20 @@
-// "Properties of Inequality": the opening quote, then 36 beats, written for someone meeting the topic for the first time:
+// "Properties of Inequality": the opening quote, then 34 beats, written for someone meeting the topic for the first time:
 // every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (bar) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors by letter, for the whole lesson: a gold, b pink, c periwinkle, d lavender; the learner's guess yellow, the truth
-// blue; green and red only mean right and wrong.
+// blue; green and red only mean right and wrong. The captions use the same colors (LESSON.tint): a letter a, b, c or d
+// written $a$ takes its color, and so does each angle named by its arcs; points and rays are white on screen and in words.
 (function (root) {
-  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim } = E;
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim } = E;
   const FIG = root.FIG, K = FIG.K, ORD = root.ORD;
   const { tc, A, B, C, D } = FIG;
   const lerp = FIG.lerp;
+  const TINT = [
+    ['a', K.a, 'tex'], ['b', K.b, 'tex'], ['c', K.c, 'tex'], ['d', K.d, 'tex'],
+    ['\\angle APB', K.a], ['\\measuredangle APB', K.a], ['\\angle BPC', K.b], ['\\measuredangle BPC', K.b],
+    ['\\angle APC', K.c], ['\\measuredangle APC', K.c],
+  ];
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -165,34 +171,35 @@
 
   // ================================================================== 3. out-of-place: the guess
   const OOP_SAY = {
-    k3: 'Yes, the little man. He is shorter than the man on his right, so the row goes up there instead of down.',
-    k4: 'He is taller than the little man beside him, true. But the little man is the one out of place: he belongs at the far right.',
-    k5: 'Not him: the little man stands to his left and is shorter than him. Moving the little man to the far right fixes the whole row.',
+    k4: 'Yes, the little man. He is shorter than the man on his right, so the row goes up there instead of down.',
+    k5: 'Close: the row goes up between him and the little man, so those two are out of order. The bartender blames the little fellow.',
+    k3: 'He is taller than both men on his right, so he is in order. The little man breaks it: he is shorter than the man on his right.',
     k1: 'That man is taller than everyone to his right, so he is in order. The little man breaks it: he is shorter than the man on his right.',
   };
   OOP_SAY.k2 = OOP_SAY.k1;
+  const LM = ORD.LITTLE; // the little man's place in the row; c stands on his right, a on his left
   beat('out-of-place', {
     learn: 'But one man stands in the wrong place. Tap the customer who breaks the tallest-to-shortest order.',
     teach: 'Tap the customer who is in the wrong place.',
     ask: 'Which customer is out of place, and why?',
-    answer: 'The little man (third from the left): he is shorter than the man on his right.',
+    answer: 'The little man (fourth from the left): he is shorter than the man on his right.',
   }, async (ctx) => {
     ctx.say();
     const men = S.men;
     await ctx.play(LaggedStart(men.map((p) => Indicate(p.body, { scale: 1.06, runTime: 0.5 })), { lagRatio: 0.5 }));
     const w = W.choice(ctx.scene, men.map((p, i) => ({ id: ORD.IDS[i], mob: p.body, hit: p.hit, label: `customer ${i + 1} from the left` })));
     S.oopChoice = w;
-    const g = await ctx.ask(w, { default: 'k3' });
+    const g = await ctx.ask(w, { default: 'k4' });
     ctx.say(OOP_SAY[g], 'The little man is out of place.');
     // dashed lines from head to head: each one slopes down, except the one from the little man to his neighbor
     const dl = (S.slopes = men.slice(0, -1).map((p, i) => Line(p.head(), men[i + 1].head(), { stroke: K.text, width: 1.4, dash: '5 5', z: 14 })));
     await ctx.play(LaggedStart(dl.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
-    await ctx.play(ShowPassingFlash(dl[2], { color: K.text, strokeWidth: ctx.narrow ? 4 : 5, runTime: 0.9 }));
-    const k3 = men[2].st;
-    S.oopFrame = new PathMob([[k3.x - 0.95, -0.15], [k3.x + 0.95, -0.15], [k3.x + 0.95, k3.h + 0.2], [k3.x - 0.95, k3.h + 0.2]], { closed: true, stroke: K.truth, width: 2.5, z: 15, join: 'miter' });
+    await ctx.play(ShowPassingFlash(dl[LM], { color: K.text, strokeWidth: ctx.narrow ? 4 : 5, runTime: 0.9 }));
+    const lm = men[LM].st;
+    S.oopFrame = new PathMob([[lm.x - 0.95, -0.15], [lm.x + 0.95, -0.15], [lm.x + 0.95, lm.h + 0.2], [lm.x - 0.95, lm.h + 0.2]], { closed: true, stroke: K.truth, width: 2.5, z: 15, join: 'miter' });
     await ctx.play(Create(S.oopFrame, { runTime: 0.8 }));
-    if (g === 'k3') {
-      S.oopMark = W.mark([k3.x + 0.95, k3.h + 0.2], true, { dx: 14 * ctx.uiScale, dy: -12 * ctx.uiScale });
+    if (g === ORD.IDS[LM]) {
+      S.oopMark = W.mark([lm.x + 0.95, lm.h + 0.2], true, { dx: 14 * ctx.uiScale, dy: -12 * ctx.uiScale });
       await ctx.play(FadeIn(S.oopMark, { runTime: 0.4 }));
     }
   });
@@ -209,14 +216,14 @@
     const dx = ctx.narrow ? 1.18 : 1.15;
     await fadeAway(ctx, [S.slopes, S.oopFrame, S.oopMark], 0.5);
     if (ctx.narrow) {
-      // on a phone the view zooms in on the middle three: the first and last customers and the glass would be cut at the
-      // edges, under the arrows, so they fade out instead of staying half on screen
-      await fadeAway(ctx, [men[0].body, men[4].body, S.bar.glass], 0.5);
-      await ctx.play(cam(ctx, barSpec(ctx, { top: hookRowsH(ctx) }, { x0: -3.9, x1: 4.5 }), { runTime: 1 }));
+      // on a phone the view zooms in on the three at the right: the first two customers and the glass would be cut at the
+      // edges, or crowd the marks, so they fade out instead of staying half on screen
+      await fadeAway(ctx, [men[0].body, men[1].body, S.bar.glass], 0.5);
+      await ctx.play(cam(ctx, barSpec(ctx, { top: hookRowsH(ctx) }, { x0: -1.5, x1: 6.9 }), { runTime: 1 }));
     } else {
-      await ctx.play(AnimGroup([0, 4].map((i) => Transform(men[i].body, { stroke: K.muted }, { runTime: 0.7 }))));
+      await ctx.play(AnimGroup([0, 1].map((i) => Transform(men[i].body, { stroke: K.muted }, { runTime: 0.7 }))));
     }
-    S.marks = [['a', K.a], ['b', K.b], ['c', K.c]].map(([l, col], i) => FIG.hmark(ctx, men[i + 1].st, l, col, dx));
+    S.marks = [['a', K.a], ['b', K.b], ['c', K.c]].map(([l, col], i) => FIG.hmark(ctx, men[LM - 1 + i].st, l, col, dx));
     await ctx.play(LaggedStart(S.marks.map((m) => m.show()), { lagRatio: 0.6 }));
   });
 
@@ -263,27 +270,13 @@
     answer: '$c > b$.',
   }, async (ctx) => {
     ctx.say();
-    const ui = ctx.uiScale, row = S.hookRow, from = row.by('bc'), to = row.by('cb');
-    // the copy of "b < c" turns end for end: b and c trade places as the symbol flips
-    const size = from.size, wB = W.measure(B(), { tex: true, size: size * ui }).w, wC = W.measure(C(), { tex: true, size: size * ui }).w;
-    const fx = from.at[0], tx = to.at[0], y = from.at[1], half0 = from.w / 2, half1 = to.w / 2;
-    const pb = new Label(B(), { space: 'hud', at: [fx - half0 + wB / 2, y], size, z: 31 });
-    const pc = new Label(C(), { space: 'hud', at: [fx + half0 - wC / 2, y], size, z: 31 });
-    const lt = new Label('<', { space: 'hud', at: [fx, y], size, z: 31 });
-    const gt = new Label('>', { space: 'hud', at: [tx, y], size, z: 31 });
-    S.flip = [pb, pc, lt, gt];
-    ctx.scene.add(pb, pc, lt);
-    await ctx.play(AnimGroup([
-      Transform(pb, { at: [tx + half1 - wB / 2, y] }, { runTime: 1.4 }),
-      Transform(pc, { at: [tx - half1 + wC / 2, y] }, { runTime: 1.4 }),
-      Transform(lt, { at: [tx, y] }, { runTime: 1.4 }),
-    ]));
-    await ctx.play(AnimGroup([FadeOut(lt, { runTime: 0.4 }), FadeIn(gt, { runTime: 0.4 })]));
-    // the real "c > b" takes over from the pieces, so later beats can move it as one
-    ctx.scene.add(to);
-    ctx.scene.remove(pb, pc, gt);
+    const row = S.hookRow, from = row.by('bc'), to = row.by('cb');
+    // a copy of "b < c" turns end for end into "c > b": b and c trade places as the symbol flips
+    const copy = new Label(`${B()}<${C()}`, { space: 'hud', at: from.at.slice(), size: from.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, to, { key: [['<', '>']], runTime: 1.4 }));
     // the swap the bartender wants: c to the left of b
-    const a3 = S.men[2], a4 = S.men[3];
+    const a3 = S.men[LM], a4 = S.men[LM + 1];
     const p0 = [a3.st.x, a3.st.h + 0.45], p1 = [a4.st.x, a4.st.h + 0.45], apex = Math.max(p0[1], p1[1]) + 1.1;
     const pts = Array.from({ length: 21 }, (_, i) => { const t = i / 20; return [lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t) + 4 * (apex - (p0[1] + p1[1]) / 2) * t * (1 - t)]; });
     const curve = new PathMob(pts, { stroke: K.text, width: 2, z: 16 });
@@ -572,7 +565,10 @@
     // c slides into b's place
     await ctx.play(FadeOut(S.bars.b.mobs.filter(hasKid), { runTime: 0.5 }));
     await ctx.play(AnimGroup([FIG.tweenSt(c.st, { x: BX.b, w: BW }, { runTime: 1.1 }), FIG.tweenSt(S.gapSt, { x1: 2.3 }, { runTime: 1.1 })]));
-    await ctx.play(Write(rows.by('ac'), { runTime: 0.6 }));
+    // a copy of "a > b" becomes "a > c": b fades where it was and c comes over from "b = c"
+    const ab = rows.by('ab'), copy = new Label(`${A()}>${B()}`, { space: 'hud', at: ab.at.slice(), size: ab.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('ac'), { extra: [rows.by('bc')], runTime: 1.3 }));
     await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
   });
 
@@ -613,12 +609,23 @@
       gapTo(ORD.BARS.b + c, ORD.BARS.a + c, 1.2),
     ]));
     await ctx.play(ShowPassingFlash(S.bars.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.8 }));
-    await ctx.play(Write(rows.by('sum'), { runTime: 0.9 }));
+    // a copy of "a > b" grows into "a + c > b + c", each c flying up from its block (left block first, as they land)
+    const ab = rows.by('ab'), copy = new Label(`${A()}>${B()}`, { space: 'hud', at: ab.at.slice(), size: ab.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('sum'), { extra: [ba.lab, bb.lab], runTime: 1.4 }));
+    // any block will do: c shrinks and grows on both bars at once, and the gap between the tops keeps its length
+    const cTo = (h, runTime) => {
+      let from = 0;
+      const set = (v) => { ba.st.h = bb.st.h = v; S.gapSt.lo = ORD.BARS.b + v; S.gapSt.hi = ORD.BARS.a + v; };
+      return new Anim({ runTime }, { begin: () => { from = ba.st.h; }, update: (t) => set(lerp(from, h, t)), finish: () => set(h) });
+    };
+    for (const [h, t] of [[0.5, 1.1], [1.6, 1.3], [c, 0.8]]) await ctx.play(cTo(h, t));
+    await ctx.play(ShowPassingFlash(S.bars.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.8 }));
   });
 
   // ================================================================== 17. add-two: a taller block on the taller bar
   beat('add-two', {
-    learn: 'Now the taller bar gets the taller block, $c > d$. $a$ was ahead and gains more: $a + c > b + d$. These are the *addition properties*.',
+    learn: 'Now the taller bar gets the taller block: $c > d$. Bar $a$ was ahead and gains more, so it stays ahead. These are the *addition properties*.',
     teach: 'The addition properties.',
     ask: 'State the two addition properties.',
     answer: 'If $a > b$, then $a + c > b + c$. If $a > b$ and $c > d$, then $a + c > b + d$.',
@@ -711,66 +718,50 @@
     await ctx.play(Write(rows.by('two'), { runTime: 0.8 }));
   });
 
+  // ================================================================== times-two: x > 4, both sides doubled
+  const T2_ITEMS = [{ id: 'gt', text: '2x>8', tex: true }, { id: 'lt', text: '2x<8', tex: true }, { id: 'cant', text: 'Can’t tell' }];
+  const T2_SAY = {
+    gt: 'Yes. $x$ is more than 4, so two of $x$ make more than two 4s, which make 8: $2x > 8$. Doubling kept $a$ ahead of $b$ the same way.',
+    lt: 'Doubling can’t turn the order around. $x$ is more than 4, so two of $x$ make more than two 4s, which make 8: $2x > 8$.',
+    cant: 'We can tell, whatever $x$ is. It is more than 4, so two of $x$ make more than two 4s, which make 8: $2x > 8$.',
+  };
+  beat('times-two', {
+    learn: 'Now with numbers. All we know is $x > 4$. What follows about $2x$, twice $x$? Tap $2x > 8$, $2x < 8$ or Can’t tell below.',
+    teach: 'Tap $2x > 8$, $2x < 8$ or Can’t tell below.',
+    ask: 'If $x > 4$, how does $2x$ compare with 8?',
+    answer: '$2x > 8$: doubling both sides keeps the order.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, T2_ITEMS));
+    await fadeAway(ctx, S.rows, 0.4);
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: 'x>4', key: 'x4' }, { tex: '\\times 2', key: 'times', color: K.muted }], [{ tex: '2x>8', key: 'res' }]], { bottom: w.inset().bottom, spec: { y1: 10.6 } }));
+    await ctx.play(Write(rows.by('x4'), { runTime: 0.7 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'gt' });
+    ctx.say(T2_SAY[pick], '$x > 4$ gives $2x > 8$.');
+    await ctx.play(w.reveal('gt'));
+    // both sides times 2: a copy of "x > 4" becomes "2x > 8", the 2 coming over from "× 2" and the 4 turning into 8
+    await ctx.play(Write(rows.by('times'), { runTime: 0.6 }));
+    const x4 = rows.by('x4'), copy = new Label('x>4', { space: 'hud', at: x4.at.slice(), size: x4.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('res'), { extra: [rows.by('times')], key: [['4', '8']], runTime: 1.3 }));
+    await ctx.play(Indicate(rows.by('res'), { scale: 1.2, runTime: 0.8 }));
+  });
+
   // ================================================================== 20. multiply-rule: any positive multiplier
   beat('multiply-rule', {
-    learn: 'Any positive number $c$ works the same way: if $a > b$ and $c > 0$, then $ac > bc$. Here $ac$ means $a$ times $c$. This is the *multiplication property*.',
-    teach: 'Multiplication: $ac > bc$, when $c > 0$.',
+    learn: 'Any positive number $c$ works like 2: if $a > b$ and $c > 0$, then ${a}{c} > {b}{c}$. Here ${a}{c}$ means $a$ times $c$. This is the *multiplication property*.',
+    teach: 'Multiplication: ${a}{c} > {b}{c}$, when $c > 0$.',
     ask: 'State the multiplication property. What does $ac$ mean?',
     answer: 'If $a > b$ and $c > 0$, then $ac > bc$; $ac$ means $a$ times $c$.',
   }, async (ctx) => {
     ctx.say();
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
     await fadeAway(ctx, S.rows, 0.4);
     const rows = (S.rows = await barsRows(ctx, [[{ tex: `\\text{If }${A()}>${B()}\\text{ and }\\underline{${C()}>0},\\text{ then }${A()}${C()}>${B()}${C()}.`, key: 'stmt', split: true }], [{ text: 'multiplication property', key: 'name' }]], { spec: { y1: 10.6 } }));
     await ctx.play(Write(rows.by('stmt'), { runTime: 1.2 }));
     await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
-  });
-
-  // ================================================================== 21. why-positive: times -1
-  const NLU = 0.9;
-  const nlHalf = (ctx) => (ctx.narrow ? 6 : 7);
-  const nlSpec = (ctx, ins) => ({ x0: -nlHalf(ctx) * NLU - 0.5, x1: nlHalf(ctx) * NLU + 0.5, y0: 0, y1: 5 * NLU + 0.3, topPx: 26, botPx: 30, ins });
-  const WP_SAY = {
-    lt: 'Right: $-5$ lies left of $-4$, and farther left means smaller, so $-5 < -4$. A negative multiplier flips the order; $c$ must be positive.',
-    gt: '$5 > 4$, but $-5$ lies left of $-4$, and left means smaller: $-5 < -4$. A negative multiplier flips the order, so $c$ must be positive.',
-  };
-  beat('why-positive', {
-    learn: 'Why must $c$ be positive? Multiply both sides of $5 > 4$ by $-1$. Which is true then? Tap $-5 > -4$ or $-5 < -4$ below.',
-    teach: 'Tap $-5 > -4$ or $-5 < -4$ below.',
-    ask: 'What happens to $5 > 4$ when both sides are multiplied by $-1$?',
-    answer: 'The order flips: $-5 < -4$. That is why the multiplication and division properties need $c > 0$.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'gt', text: '−5 > −4' }, { id: 'lt', text: '−5 < −4' }]));
-    const plan = rowsPlan(ctx, [[{ tex: `${A('5')}>${B('4')}`, key: 'fact' }, { tex: `\\times(${C('-1')}):\\ ${tc(K.truth, '-5<-4')}`, key: 'res' }]]);
-    const ins = { top: plan.height, bottom: w.inset().bottom };
-    camNow(ctx, nlSpec(ctx, ins));
-    const rows = (S.rows = rowsMake(ctx, plan));
-    const nl = (S.nl = NL.line(ctx.scene, { y: 0, unit: NLU, span: [-nlHalf(ctx), nlHalf(ctx)], ticks: { every: 1, label: ctx.narrow ? [-6, 0, 6] : 1 } }));
-    await ctx.play(nl.show({ runTime: 1 }));
-    const ui = ctx.uiScale;
-    // 5 and 4 as points on the line, each with its number above it
-    const pt = (v, color) => {
-      const st = { t: 0 }; // 0: at v; 1: swung over to -v
-      const pos = () => { const ang = Math.PI * st.t, r = Math.abs(v) * NLU; return [r * Math.cos(ang) * Math.sign(v), r * Math.sin(ang)]; };
-      const dot = new Dot(pos(), { r: 6, style: { fill: color, stroke: 'none' }, z: 20 });
-      dot.addUpdater((m) => { m.p = pos(); });
-      const lab = new Label(String(v), { at: pos, dy: -18 * ui, size: ctx.narrow ? 17 : 20, color, z: 22 });
-      return { st, dot, lab, mobs: [dot, lab], v };
-    };
-    const p5 = pt(5, K.a), p4 = pt(4, K.b);
-    S.pts = [p5, p4];
-    await ctx.play(LaggedStart([p5, p4].map((p) => AnimGroup([FadeIn(p.dot, { runTime: 0.4 }), Write(p.lab, { runTime: 0.4 })])), { lagRatio: 0.5 }));
-    await ctx.play(Write(rows.by('fact'), { runTime: 0.6 }));
-    await ctx.play(w.show());
-    const pick = await ctx.ask(w, { default: 'lt' });
-    ctx.say(WP_SAY[pick], 'Times $-1$ flips the order.');
-    await ctx.play(w.reveal('lt'));
-    // each point swings over 0 to its mirror place
-    const swing = (p) => new Anim({ runTime: 1.8 }, { update: (a) => { p.st.t = a; }, finish: () => { p.st.t = 1; p.lab.setContent(`-${p.v}`); p.lab.dx = (p.v === 5 ? -1 : 1) * 9 * ui; } });
-    await ctx.play(AnimGroup([swing(p5), swing(p4)]));
-    await ctx.play(AnimGroup([Indicate(p5.lab, { scale: 1.3 }), Indicate(p4.lab, { scale: 1.3 })]));
-    await ctx.play(Write(rows.by('res'), { runTime: 0.9 }));
   });
 
   // ================================================================== 22. divide: halve both bars
@@ -848,7 +839,8 @@
 
   // ================================================================== the angles
   const FAN = { A: 10, B: 60, C: 125, len: 4 };
-  const fanBox = () => ({ x0: -3.0, x1: 4.6, y0: -0.5, y1: 4.0 });
+  // on a phone the box runs further right, so the label A stays clear of the Continue arrow at the stage's edge
+  const fanBox = (ctx) => ({ x0: -3.0, x1: ctx && ctx.narrow ? 5.4 : 4.6, y0: -0.5, y1: 4.0 });
   function buildFan(ctx) {
     const fan = AN.fan(ctx.scene, { at: [0, 0], name: '\\mathit{P}', nameDeg: -90, len: FAN.len, rays: [
       { id: 'A', deg: FAN.A, name: '\\mathit{A}', at: FAN.len + 0.45, dot: false, width: 2 },
@@ -865,6 +857,13 @@
   const mA = (s, color) => tc(color, `\\measuredangle ${s}`);
   const SPLIT = `${mA('APC', K.c)}=${mA('APB', K.a)}+${mA('BPC', K.b)}`;
 
+  // the rows above the rays: the theorem's equation, the measures (live while ray PB turns), and what follows
+  const NUMS = (p, q) => `${C(`${p + q}^\\circ`)}=${A(`${p}^\\circ`)}+${B(`${q}^\\circ`)}`;
+  const RES = `${mA('APC', K.c)}>${mA('APB', K.a)}`;
+  const angPlan = (ctx) => rowsPlan(ctx, [[{ tex: SPLIT, key: 'eq' }], [{ tex: NUMS(FAN.B - FAN.A, FAN.C - FAN.B), key: 'nums' }],
+    [{ tex: tc(K.truth, '\\measuredangle BPC>0'), key: 'pos' }, { tex: RES, key: 'res' }]]);
+  const fanSpec = (ctx, ins) => Object.assign(fanBox(ctx), { topPx: 14, botPx: 22, ins, maxS: 70 });
+
   // ================================================================== 24. angles
   beat('angles', {
     learn: 'Now angles. Three rays from $P$, with ray $PB$ between $PA$ and $PC$. The whole angle, $\\angle APC$, is made of two parts: $\\angle APB$ and $\\angle BPC$.',
@@ -874,27 +873,45 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const plan = rowsPlan(ctx, [[{ tex: SPLIT }], [{ tex: `${tc(K.truth, '\\measuredangle BPC>0')},\\text{ so }${tc(K.truth, '\\measuredangle APC>\\measuredangle APB')}` }]]);
+    const plan = angPlan(ctx);
     S.angIns = { top: plan.height };
-    camNow(ctx, Object.assign(fanBox(ctx), { topPx: 14, botPx: 22, ins: S.angIns, maxS: 70 }));
+    camNow(ctx, fanSpec(ctx, S.angIns));
+    S.rows = rowsMake(ctx, plan);
     const f = buildFan(ctx);
     await ctx.play(f.fan.show({ lag: 0.3 }));
     await ctx.play(LaggedStart([f.apb.show(), f.bpc.show(), f.apc.show()], { lagRatio: 0.5 }));
   });
 
-  // ================================================================== 25. split: the Betweenness of Rays Theorem
-  beat('split', {
-    learn: 'The Betweenness of Rays Theorem says the parts add up to the whole: $\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$. ($\\measuredangle$ means the measure.)',
-    teach: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$.',
-    ask: 'What equation does the Betweenness of Rays Theorem give here?',
-    answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$.',
+  // ================================================================== need: a look is not a reason
+  beat('need', {
+    learn: '$\\angle APC$ looks bigger than $\\angle APB$, but a look is not a reason. Which earlier result ties a whole angle to its parts?',
+    teach: 'What ties $\\angle APC$ to its parts?',
+    ask: 'Why isn’t "it looks bigger" enough? Which earlier result connects a whole angle with its parts?',
+    answer: 'Looks can mislead, so we need a reason. The Betweenness of Rays Theorem: the two parts add up to the whole.',
   }, async (ctx) => {
     ctx.say();
-    const plan = rowsPlan(ctx, [[{ tex: SPLIT, key: 'eq' }], [{ tex: `${tc(K.truth, '\\measuredangle BPC>0')},\\text{ so }${tc(K.truth, '\\measuredangle APC>\\measuredangle APB')}`, key: 'res' }]]);
-    const rows = (S.rows = rowsMake(ctx, plan));
+    const f = S.fan, res = S.rows.by('res');
+    await ctx.play(f.apc.flash());
+    await ctx.play(f.apb.flash());
+    // the claim, still with a question mark: it is what we want a reason for
+    S.angQ = new Label(`${RES}\\;\\textcolor{${K.muted}}{?}`, { space: 'hud', at: res.at.slice(), size: res.size, z: 30 });
+    await ctx.play(Write(S.angQ, { runTime: 0.9 }));
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== 25. split: the Betweenness of Rays Theorem
+  beat('split', {
+    learn: 'The Betweenness of Rays Theorem says the parts add up to the whole: $\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$. The measures above agree.',
+    teach: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$.',
+    ask: 'What equation does the Betweenness of Rays Theorem give here?',
+    answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$; here $115^\\circ = 50^\\circ + 65^\\circ$.',
+  }, async (ctx) => {
+    ctx.say();
+    const rows = S.rows;
     await ctx.play(Write(rows.by('eq'), { runTime: 1.2 }));
     const f = S.fan;
     for (const arc of [f.apc, f.apb, f.bpc]) await ctx.play(arc.flash());
+    await ctx.play(Write(rows.by('nums'), { runTime: 0.9 }));
   });
 
   // ================================================================== 26. which-part
@@ -906,19 +923,66 @@
   };
   beat('which-part', {
     learn: 'So why must $\\measuredangle APC$ be greater than $\\measuredangle APB$? Tap the fact below that settles it: $\\measuredangle BPC > 0$, $\\measuredangle APB > 0$ or $\\measuredangle APC < 180^\\circ$.',
-    teach: 'Tap a box: why is $\\measuredangle APC > \\measuredangle APB$?',
+    teach: 'Tap the fact below that settles it.',
     ask: 'Why is $\\measuredangle APC > \\measuredangle APB$?',
     answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$ and $\\measuredangle BPC > 0$.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, WP_ITEMS));
-    await ctx.play(cam(ctx, Object.assign(fanBox(ctx), { topPx: 14, botPx: 22, ins: Object.assign({}, S.angIns, { bottom: w.inset().bottom }), maxS: 70 }), { runTime: 0.8 }));
+    await ctx.play(cam(ctx, fanSpec(ctx, Object.assign({}, S.angIns, { bottom: w.inset().bottom })), { runTime: 0.8 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'bpc' });
     ctx.say(WHICH_SAY[pick], '$\\measuredangle BPC > 0$, so $\\measuredangle APC > \\measuredangle APB$.');
     await ctx.play(w.reveal('bpc'));
-    await ctx.play(S.fan.bpc.flash());
-    await ctx.play(Write(S.rows.by('res'), { runTime: 1.2 }));
+    const rows = S.rows;
+    await ctx.play(AnimGroup([S.fan.bpc.flash(), Write(rows.by('pos'), { runTime: 0.9 })]));
+    // drop the piece that is more than 0: a copy of the equation loses "+ ∡BPC" and its = turns into >
+    await fadeAway(ctx, [S.angQ], 0.4);
+    S.angQ = null;
+    const eq = rows.by('eq'), copy = new Label(SPLIT, { space: 'hud', at: eq.at.slice(), size: eq.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('res'), { key: [['=', '>']], runTime: 1.4 }));
+    await ctx.play(Indicate(rows.by('res'), { scale: 1.2, runTime: 0.8 }));
+  });
+
+  // ================================================================== sweep: turn ray PB, the whole still wins
+  const SWEEP = { range: [FAN.A + 12, FAN.C - 12], near: 18, need: 2 }; // 12° short of each side keeps the labels apart
+  beat('sweep', {
+    learn: 'Turn ray $PB$ yourself: drag the gray circle at its tip close to $PA$, then close to $PC$. Watch the measures above.',
+    teach: 'Drag ray $PB$ close to $PA$, then close to $PC$.',
+    ask: 'Wherever ray PB points between PA and PC, which is bigger, ∠APC or ∠APB? Why?',
+    answer: '∠APC, always: ∠BPC stays above 0°, however small, so the whole beats the part.',
+  }, async (ctx) => {
+    ctx.say();
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    const ui = ctx.uiScale, f = S.fan, nums = S.rows.by('nums');
+    await ctx.play(cam(ctx, fanSpec(ctx, Object.assign({}, S.angIns, { bottom: Math.round(30 * ui) })), { runTime: 0.7 }));
+    const seen = new Set();
+    const count = () => `places tried: ${seen.size} of ${SWEEP.need}`;
+    S.counter = T(count(), [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ui], { size: ctx.narrow ? 15 : 17, color: K.muted });
+    const w = (S.drag = f.fan.drag('B', { range: SWEEP.range, label: 'Ray PB: drag its tip to turn it between PA and PC' }));
+    let told = false;
+    w.on(() => {
+      const p = Math.round(f.fan.angle('A', 'B')), q = Math.round(f.fan.angle('B', 'C'));
+      nums.setContent(NUMS(p, q));
+      if (p <= SWEEP.near) seen.add('A');
+      if (q <= SWEEP.near) seen.add('C');
+      S.counter.setContent(count());
+      if (!told && seen.size >= SWEEP.need) {
+        told = true;
+        ctx.say('Close to $PA$ or close to $PC$, $\\measuredangle BPC$ stays above 0, so $\\measuredangle APC$ always beats $\\measuredangle APB$.', 'Wherever $PB$ is, the whole wins.');
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { ctx.scene.add(S.counter); w.lock(); return; }
+    await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    await ctx.explore({ done: () => seen.size >= SWEEP.need, progress: () => seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   });
 
   // ================================================================== 27. whole-part: the property
@@ -932,10 +996,11 @@
     ctx.say();
     if (S.opts) await ctx.play(S.opts.hide());
     S.opts = null;
-    await fadeAway(ctx, S.rows, 0.5);
+    await fadeAway(ctx, [S.rows, S.drag && S.drag.mobs, S.counter], 0.5);
+    S.drag = S.counter = null;
     const plan = rowsPlan(ctx, [[{ text: 'whole greater than its part', key: 'name' }], [{ tex: `\\text{If }${C()}=${A()}+${B()}\\text{ and }${B()}>0,\\text{ then }${C()}>${A()}.`, key: 'stmt', split: true }]]);
-    const n = ctx.narrow, bx = n ? 0.8 : 7.0, by = n ? -5.2 : 0;
-    const box = n ? { x0: -3.0, x1: 4.6, y0: -5.4, y1: 4.0 } : { x0: -3.0, x1: 8.6, y0: -0.5, y1: 4.0 };
+    const n = ctx.narrow, bx = n ? 1.2 : 7.0, by = n ? -5.2 : 0;
+    const box = n ? { x0: -3.0, x1: 5.4, y0: -5.4, y1: 4.0 } : { x0: -3.0, x1: 8.6, y0: -0.5, y1: 4.0 };
     await ctx.play(cam(ctx, Object.assign(box, { topPx: 14, botPx: 22, ins: { top: plan.height }, maxS: 70 }), { runTime: 1 }));
     const rows = (S.rows = rowsMake(ctx, plan));
     await ctx.play(Write(rows.by('name'), { runTime: 0.9 }));
@@ -948,115 +1013,6 @@
     S.wpBar = [pa, pb, whole];
     await ctx.play(LaggedStart([pa.show(0.6), pb.show(0.6), whole.show(0.8)], { lagRatio: 0.6 }));
     await ctx.play(AnimGroup([Indicate(pb.lab, { scale: 1.5 }), ShowPassingFlash(pb.rect, { color: K.b, strokeWidth: 6, runTime: 0.9 })]));
-  });
-
-  // ================================================================== 28-29. naming the property: two sorts
-  const SORT1 = {
-    cards: [
-      { id: 'c1', text: 'If x < y and y < 0, then x < 0.', tag: 'x\u00a0<\u00a0y, y\u00a0<\u00a00: x\u00a0<\u00a00' },
-      { id: 'c2', text: 'If x < 3 and y < 7, then x + y < 10.', tag: 'x\u00a0<\u00a03, y\u00a0<\u00a07: x+y\u00a0<\u00a010' },
-      { id: 'c3', text: 'If x = y + z and z > 0, then x > y.', tag: 'x = y\u00a0+\u00a0z: x\u00a0>\u00a0y' },
-    ],
-    bins: [{ id: 'trans', text: 'Transitive', brk: 'Transi- tive' }, { id: 'add', text: 'Addition', brk: 'Addi- tion' }, { id: 'whole', text: 'Whole greater than its part' }],
-    key: { c1: 'trans', c2: 'add', c3: 'whole' },
-  };
-  const SORT2 = {
-    cards: [
-      { id: 'c1', text: 'If x > y and y = z, then x > z.', tag: 'y\u00a0=\u00a0z: x\u00a0>\u00a0z' },
-      { id: 'c2', text: 'Either x > y, x = y, or x < y.', tag: 'x\u00a0>\u00a0y, x\u00a0=\u00a0y or x\u00a0<\u00a0y' },
-      { id: 'c3', text: 'If x > 4, then 2x > 8.', tag: 'x\u00a0>\u00a04: 2x\u00a0>\u00a08' },
-    ],
-    bins: [{ id: 'subst', text: 'Substitution', brk: 'Substi- tution' }, { id: 'three', text: 'Three possibilities', brk: 'Three possi- bilities' }, { id: 'mult', text: 'Multiplication', brk: 'Multipli- cation' }],
-    key: { c1: 'subst', c2: 'three', c3: 'mult' },
-  };
-  // The sorter shrinks every bin title until its longest word fits its bin. On a narrow stage a long word that would end up
-  // under 12 px is passed with a break point instead (its `brk` form, e.g. "Substi- tution"), so it wraps onto two lines;
-  // the bin keeps its whole name for a screen reader.
-  const SORT_PX = (ctx) => (ctx.narrow ? 14 : 16);
-  function sortBins(ctx, bins) {
-    const ui = ctx.uiScale, A = W.area(ctx.scene), fontPx = SORT_PX(ctx);
-    const inner = Math.min(260 * ui, (A.w - 10 * ui * (bins.length - 1)) / bins.length) - 16 * ui;
-    const longest = (t) => Math.max(...t.split(/\s+/).map((wd) => W.measure(wd, { size: fontPx * ui }).w));
-    return bins.map((b) => (b.brk && fontPx * inner / longest(b.text) < 12 ? Object.assign({}, b, { text: b.brk }) : b));
-  }
-  async function sortBeat(ctx, def, after, afterTeach) {
-    await wipe(ctx);
-    ctx.say();
-    const bins = sortBins(ctx, def.bins);
-    const w = (S.sorter = W.sorter(ctx.scene, def.cards.map((c) => Object.assign({}, c)), bins, { size: SORT_PX(ctx), counter: true }));
-    for (const b of def.bins) for (const el of document.querySelectorAll(`[data-bin="${b.id}"]`)) el.setAttribute('aria-label', b.text);
-    camNow(ctx, { x0: -5, x1: 5, y0: 0, y1: 3, ins: { bottom: w.inset().bottom + 10 } });
-    await ctx.play(w.show());
-    await ctx.ask(w, { default: Object.assign({}, def.key) });
-    ctx.say(after, afterTeach);
-    await ctx.play(w.reveal(def.key));
-  }
-  beat('sort-1', {
-    learn: 'Each statement below uses one property. Drag each card onto Transitive, Addition or Whole greater than its part.',
-    teach: 'Drag each card onto its property.',
-    ask: 'Name the property used in each statement.',
-    answer: 'Transitive; addition; whole greater than its part.',
-  }, (ctx) => sortBeat(ctx, SORT1, '$x < y$ and $y < 0$ chain through $y$: transitive. $x < 3$ and $y < 7$ add up: addition. $x = y + z$, $z > 0$: whole greater than its part.', 'Each card in its bin.'));
-  beat('sort-2', {
-    learn: 'Three more statements. Drag each card below onto Substitution, Three possibilities or Multiplication.',
-    teach: 'Drag each card onto its property.',
-    ask: 'Name the property used in each statement.',
-    answer: 'Substitution; three possibilities; multiplication.',
-  }, (ctx) => sortBeat(ctx, SORT2, '$z$ takes the place of $y$: substitution. Exactly one of three: three possibilities. Both sides doubled, and $2 > 0$: multiplication.', 'Each card in its bin.'));
-
-  // ================================================================== 30-31. facts about distances
-  const FACTS = [
-    { key: 'f1', tex: '\\text{Fact 1: }TK>RK' },
-    { key: 'f2', tex: '\\text{Fact 2: }RA<CK' },
-    { key: 'f3', tex: '\\text{Fact 3: }CK<TR' },
-    { key: 'f4', tex: '\\text{Fact 4: }RK=RA+AK' },
-  ];
-  function factsPlan(ctx) {
-    const lines = [
-      // on a phone the reminder takes two lines rather than shrinking to a whisper
-      ...(ctx.narrow
-        ? [[{ tex: '\\text{two letters side by side, like } RA\\text{,}', key: 'hint', color: K.muted, size: 15 }], [{ tex: '\\text{mean the distance from } R \\text{ to } A', key: 'hint2', color: K.muted, size: 15 }]]
-        : [[{ tex: '\\text{two letters side by side, like } RA\\text{: the distance from } R \\text{ to } A', key: 'hint', color: K.muted, size: 17 }]]),
-      ...FACTS.map((f) => [f]),
-      [{ tex: '\\text{Prove: }RA<TR', key: 'claim' }],
-      [{ tex: tc(K.truth, 'RA<CK\\text{ and }CK<TR,\\text{ so }RA<TR'), key: 'res' }],
-    ];
-    return rowsPlan(ctx, lines, { size: ctx.narrow ? 17 : 21 });
-  }
-  beat('facts-intro', {
-    learn: 'Next, four facts about distances between points $T$, $R$, $A$, $C$ and $K$. No picture needed: $RA$, two letters side by side, is the distance from $R$ to $A$.',
-    teach: 'Four facts about distances.',
-    ask: 'What does $RA$ stand for?',
-    answer: 'The distance from $R$ to $A$.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const rows = (S.rows = rowsMake(ctx, factsPlan(ctx)));
-    await ctx.play(AnimGroup(rows.filter((m) => m.key && m.key.startsWith('hint')).map((m) => Write(m, { runTime: 1 }))));
-    await ctx.play(LaggedStart(FACTS.map((f) => Write(rows.by(f.key), { runTime: 0.8 })), { lagRatio: 0.5 }));
-  });
-  const FACT_ITEMS = [{ id: 't23', text: 'Facts 2 and 3: transitive' }, { id: 'w4', text: 'Fact 4: whole greater than its part' }, { id: 's14', text: 'Facts 1 and 4: substitution' }];
-  const FACT_SAY = {
-    t23: 'Yes. $RA < CK$ and $CK < TR$: $CK$ links them, so $RA < TR$. That’s the transitive property, written with $<$.',
-    w4: 'Fact 4 gives $RK > RA$, a different claim. $RA < TR$ takes facts 2 and 3, $RA < CK$ and $CK < TR$: transitive.',
-    s14: 'Facts 1 and 4 give $TK > RA + AK$, a different claim. $RA < TR$ takes facts 2 and 3, $RA < CK$ and $CK < TR$: transitive.',
-  };
-  beat('facts', {
-    learn: 'Which facts, and which property, prove that $RA < TR$? Tap one of the three reasons below.',
-    teach: 'Tap one of the three reasons below.',
-    ask: 'Which facts and property prove $RA < TR$? What do facts 1 and 4 prove?',
-    answer: 'Facts 2 and 3, transitive. Facts 1 and 4 give $TK > RA + AK$ by substitution (and fact 4 alone gives $RK > RA$).',
-  }, async (ctx) => {
-    ctx.say();
-    const w = (S.opts = options(ctx, FACT_ITEMS));
-    const rows = S.rows;
-    await ctx.play(Write(rows.by('claim'), { runTime: 0.8 }));
-    await ctx.play(w.show());
-    const pick = await ctx.ask(w, { default: 't23' });
-    ctx.say(FACT_SAY[pick], 'Facts 2 and 3: transitive.');
-    await ctx.play(w.reveal('t23'));
-    await ctx.play(AnimGroup([Indicate(rows.by('f2'), { scale: 1.15 }), Indicate(rows.by('f3'), { scale: 1.15 })]));
-    await ctx.play(Write(rows.by('res'), { runTime: 0.9 }));
   });
 
   // ================================================================== 32. example: 12 = 3 + 9
@@ -1079,6 +1035,8 @@
     answer: '$12 > 3$ (because $9 > 0$) and $12 > 9$ (because $3 > 0$).',
   }, async (ctx) => {
     await wipe(ctx);
+    // the numbers take their pieces' colors in the words: 12 the whole, 3 and 9 the parts
+    ctx.tint([['12', K.c, 'tex'], ['3', K.a, 'tex'], ['9', K.b, 'tex']]);
     ctx.say();
     const plan = rowsPlan(ctx, [[{ tex: `${C('12')}=${A('3')}+${B('9')}`, key: 'eq' }], [{ tex: `${C('12')}>${A('3')},\\text{ because }${B('9')}>0`, key: 'r1' }, { tex: `${C('12')}>${B('9')},\\text{ because }${A('3')}>0`, key: 'r2' }]]);
     camNow(ctx, numSpec({ top: plan.height }));
@@ -1100,11 +1058,12 @@
   const ytPlan = (ctx) => rowsPlan(ctx, [[{ tex: `${C('7')}=${A('-4')}+${B('11')}`, key: 'eq' }], [{ tex: `${tc(K.truth, '11>0')},\\text{ so }${tc(K.truth, '7>-4')}`, key: 'res' }], [{ tex: `${B('11')}+(${A('-4')})=${C('7')}<${B('11')}`, key: 'why' }]]);
   beat('your-turn', {
     learn: 'Your turn: $7 = -4 + 11$. What does the whole greater than its part property give? Tap $7 > -4$ only, $7 > 11$ only or Both.',
-    teach: 'Tap a box: what does $7 = -4 + 11$ give?',
+    teach: 'Tap $7 > -4$ only, $7 > 11$ only or Both.',
     ask: 'Which inequality follows from $7 = -4 + 11$, and why not the other?',
     answer: '$7 > -4$, because $11 > 0$. Not $7 > 11$: that would need $-4 > 0$.',
   }, async (ctx) => {
     await wipe(ctx);
+    ctx.tint([['12', null], ['3', null], ['9', null], ['7', K.c, 'tex'], ['-4', K.a, 'tex'], ['11', K.b, 'tex']]);
     ctx.say();
     const w = (S.opts = options(ctx, YT_ITEMS, { markWrong: true }));
     const plan = ytPlan(ctx);
@@ -1167,34 +1126,37 @@
 
   // ================================================================== 35. resolve: back at the bar
   beat('resolve', {
-    learn: 'Back at the bar, the little man moves to the end. Each man is taller than the next; by the transitive property the first beats them all.',
-    teach: 'Back to the bar: tallest to shortest.',
-    ask: 'Why is the first man taller than the last?',
-    answer: 'Each man is taller than the next; by the transitive property, applied again and again, the first is taller than every man after him.',
+    learn: 'Back at the bar, the little man and $c$ trade places. Now they stand as $c > b$ reads: the taller fellow on the left, as the bartender wants.',
+    teach: 'Back to the bar: $c > b$, the taller on the left.',
+    ask: 'What does the bartender want the little man and his right-hand neighbor to do, and why?',
+    answer: 'Trade places, so that they stand as c > b reads: the taller man, c, on the left. Then every man is taller than the man on his right.',
   }, async (ctx) => {
     await wipe(ctx);
+    ctx.tint([['7', null], ['-4', null], ['11', null]]);
     ctx.say();
     // on a phone the camera frames the five men alone, so the picture uses more of the stage; the bartender and the glass
-    // stay out of shot (the counter runs off both edges)
+    // stay out of shot (the counter runs off both edges). The letters under the feet need room below the floor.
     const n = ctx.narrow;
-    camNow(ctx, barSpec(ctx, {}, n ? { x0: -5.8, x1: 5.8, y1: 9.1 } : { y1: 8.6 }));
+    camNow(ctx, barSpec(ctx, {}, n ? { x0: -5.8, x1: 5.8, y1: 8.4, botPx: 34 } : { y1: 8.0, botPx: 34 }));
     const { scene, men } = buildBar(ctx);
     const drawn = n ? AnimGroup([Create(scene.floor, { runTime: 1 }), LaggedStart(scene.counter.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.2 })]) : FIG.drawBar(scene);
     await ctx.play(AnimGroup([drawn, drawMen(men, 0.7)]));
-    // the little man walks to the right end; the two men on his right each step one place left
-    const xs = ORD.xs(ctx.narrow), slots = ORD.fixedSlots(ORD.HEIGHTS);
-    await ctx.play(AnimGroup(slots.map((who, place) => FIG.tweenSt(men[who].st, { x: xs[place] }, { runTime: 2.2 }))));
+    const lb = FIG.footLetter(ctx, men[LM].st, 'b', K.b), lc = FIG.footLetter(ctx, men[LM + 1].st, 'c', K.c);
+    S.resLetters = [lb, lc];
+    await ctx.play(AnimGroup([Write(lb, { runTime: 0.5 }), Write(lc, { runTime: 0.5 })]));
+    // the little man and c trade places: c steps left, the little man steps right
+    const xs = ORD.xs(n), slots = ORD.fixedSlots(ORD.HEIGHTS);
+    men[LM].body.z = 9;
+    await ctx.play(AnimGroup(slots.map((who, place) => FIG.tweenSt(men[who].st, { x: xs[place] }, { runTime: 1.8 }))));
+    // "c > b" above the pair, in the order they now stand
+    const y = Math.max(ORD.HEIGHTS[LM], ORD.HEIGHTS[LM + 1]) + 0.9;
+    S.cb = new Label(`${C()}>${B()}`, { at: [(xs[LM] + xs[LM + 1]) / 2, y], size: n ? 21 : 25, z: 22 });
+    await ctx.play(Write(S.cb, { runTime: 0.8 }));
+    // the head-to-head lines of the guess again: now every one slopes down
     const order = slots.map((who) => men[who]);
-    // the row of ">" signs sits well clear of the heads, and the long ">" above it
-    const y = n ? 7.5 : 7.15;
-    const gts = order.slice(0, -1).map((p, i) => new Label('>', { at: [(p.st.x + order[i + 1].st.x) / 2, y], size: n ? 17 : 22, z: 20 }));
-    S.gts = gts;
-    await ctx.play(LaggedStart(gts.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.6 }));
-    // one long ">" over the whole row: wide at the first man, its point at the last
-    const x0 = xs[0], x1 = xs[4], yc = n ? 8.5 : 8.0, hgt = 0.45;
-    const big = new PathMob([[x0, yc + hgt], [x1, yc], [x0, yc - hgt]], { stroke: K.text, width: 2.4, z: 20, join: 'miter' });
-    S.big = big;
-    await ctx.play(Create(big, { runTime: 1.2 }));
+    S.slopes = order.slice(0, -1).map((p, i) => Line(p.head(), order[i + 1].head(), { stroke: K.text, width: 1.4, dash: '5 5', z: 14 }));
+    await ctx.play(LaggedStart(S.slopes.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(Indicate(S.cb, { scale: 1.3, runTime: 0.8 }));
   });
 
   // ================================================================== 36. takeaway
@@ -1203,12 +1165,12 @@
     'Transitive: if $a > b$ and $b > c$, then $a > c$.',
     'Substitution: an equal number can take another’s place.',
     'Adding or subtracting the same number keeps the order, and so does adding the bigger number to the bigger side.',
-    'Multiplying or dividing by a positive number keeps the order; a negative one flips it.',
+    'Multiplying or dividing by a positive number keeps the order.',
     'Whole greater than its part: if $c = a + b$ and $b > 0$, then $c > a$.',
     'Transitive, addition and subtraction work with $<$ too, read right to left.',
   ];
   beat('takeaway', {
-    learn: 'Keep these rules: each is a safe step with an inequality. Two traps: a negative multiplier, and a part below 0.',
+    learn: 'Keep these rules; each is a safe step. Mind two conditions: a positive multiplier or divisor, and the other part above 0.',
     teach: 'What to keep from this lesson.',
     ask: 'List the properties of inequality from this lesson.',
     answer: 'Three possibilities; transitive; substitution; addition and subtraction; multiplication and division by a positive number; whole greater than its part (the other part must be above 0); transitive, addition and subtraction with $<$ as well.',
@@ -1278,5 +1240,5 @@
     await ctx.play(LaggedStart(sight.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.5 }));
   });
 
-  root.LESSON = { title: 'Properties of Inequality', beats };
+  root.LESSON = { title: 'Properties of Inequality', beats, tint: TINT };
 })(window);

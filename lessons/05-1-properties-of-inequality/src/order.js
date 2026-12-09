@@ -2,9 +2,11 @@
 // Pure: loads in the page (window.ORD) and in Node (require) for the unit tests.
 (function (root) {
   const ORD = {};
-  // the five customers along the bar, left to right (world units, feet on the floor)
-  ORD.HEIGHTS = [6.6, 6.0, 3.9, 5.4, 4.8];
+  // the five customers along the bar, left to right (world units, feet on the floor): the little man (fourth) stands just
+  // left of a taller man, c; a is the man on the little man's left
+  ORD.HEIGHTS = [6.6, 6.0, 5.4, 3.9, 4.8];
   ORD.IDS = ['k1', 'k2', 'k3', 'k4', 'k5'];
+  ORD.LITTLE = 3;
   // where they stand: a wide stage keeps the bartender's whole bar, a phone squeezes the row together
   ORD.xs = (narrow) => (narrow ? [-4.8, -2.4, 0, 2.4, 4.8] : [-8, -4.5, -1, 2.5, 6]);
   ORD.bartender = (narrow) => (narrow ? -7.4 : -11.4);
@@ -13,16 +15,15 @@
 
   // strictly decreasing, left to right: the order the bartender wants
   ORD.descending = (hs) => hs.every((h, i) => i === 0 || hs[i - 1] > h);
-  // the one customer whose removal leaves the rest in order (null if none, or if more than one would do)
-  ORD.outOfPlace = (hs) => {
-    const fits = hs.map((_, i) => ORD.descending(hs.filter((__, j) => j !== i)));
-    const at = fits.map((f, i) => (f ? i : -1)).filter((i) => i >= 0);
-    return at.length === 1 ? at[0] : null;
+  // the places where the row goes up instead of down: i where hs[i] < hs[i + 1]
+  ORD.rises = (hs) => hs.slice(0, -1).map((h, i) => (h < hs[i + 1] ? i : -1)).filter((i) => i >= 0);
+  // which index ends up where after the fix: the two men of the only rise trade places (slot[i] = who stands in place i)
+  ORD.fixedSlots = (hs) => {
+    const ids = hs.map((_, i) => i), r = ORD.rises(hs);
+    if (r.length === 1) { const k = r[0]; [ids[k], ids[k + 1]] = [ids[k + 1], ids[k]]; }
+    return ids;
   };
-  // the row after the fix: the out-of-place man walks to the end, everyone else keeps their order
-  ORD.fixed = (hs) => { const k = ORD.outOfPlace(hs); return k === null ? hs.slice() : [...hs.filter((_, j) => j !== k), hs[k]]; };
-  // which index ends up where after the fix: slot[i] = the customer who stands in place i
-  ORD.fixedSlots = (hs) => { const k = ORD.outOfPlace(hs); const ids = hs.map((_, i) => i); return [...ids.filter((j) => j !== k), k]; };
+  ORD.fixed = (hs) => ORD.fixedSlots(hs).map((i) => hs[i]);
 
   // three men a, b, c: the two pictures with a > b and c > b, and the staircase with a > b and b > c
   ORD.TWO_TALLER = [{ a: 5.6, b: 3.6, c: 4.8 }, { a: 4.8, b: 3.6, c: 5.6 }];
@@ -42,6 +43,8 @@
     return out;
   };
   ORD.EXAMPLE = { whole: 12, p: 3, q: 9 };
+  // the multiplication example: x > 4, both sides times 2
+  ORD.TIMES = { lo: 4, k: 2 };
   ORD.YOUR_TURN = { whole: 7, p: -4, q: 11 };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = ORD;
