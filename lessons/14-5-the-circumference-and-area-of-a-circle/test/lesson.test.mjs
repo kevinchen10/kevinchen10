@@ -21,7 +21,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 32;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -44,12 +44,20 @@ const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b)
 const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }, sel);
 const screen = async (page) => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
-// tinted symbols in the caption: each outermost tinted span counts once
+// tinted symbols in the caption: each outermost tinted span counts once; a tinted phrase of several words ("10 cubits")
+// is one span per word, so tinted words in neighboring word boxes with the same color count once
 const tinted = (page) => page.evaluate(() => {
   const sel = '.tint, [style*="color"]';
   const all = [...document.querySelectorAll('#caption .cap ' + sel.split(', ').join(', #caption .cap '))];
   const top = all.filter((e) => !all.some((o) => o !== e && o.contains(e)));
-  return top.length;
+  let n = 0, prev = null;
+  for (const e of top) {
+    const w = e.classList.contains('tint') ? e.closest('.w') : null;
+    const same = prev && w && prev.w && prev.w.nextElementSibling === w && prev.color === e.style.color;
+    if (!same) n++;
+    prev = { w, color: e.style.color };
+  }
+  return n;
 });
 async function finishGuess(page) {
   await page.evaluate(() => document.getElementById('next').click());
@@ -64,7 +72,7 @@ async function tapLine(page, v) {
   }, v);
   await page.mouse.click(p[0], p[1]);
 }
-const OPT = { idea: ['polys', 'string'], 'perimeters-q': ['around', 'none'], 'pool-q': ['three', 'p314'], 'area-q': ['pi', 'twopi'], 'your-turn': ['r916', 'r34'] };
+const OPT = { idea: ['polys', 'string'], 'perimeters-q': ['limit', 'grow'], 'pool-q': ['three', 'p314'], 'area-q': ['pi', 'twopi'], 'your-turn': ['r916', 'r34'] };
 const EXPLORE = { table: [6, 12, 24, 100, 1000, 10000] };
 async function answer(page, id, wrong) {
   if (id === 'orbit-q') return tapLine(page, wrong ? 186 : 580);
@@ -188,10 +196,10 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['idea', 'square', /^One square is a rough fit/], ['idea', 'string', /^A string measures one circle roughly/],
-    ['perimeters-q', 'diam', /^Even the triangle’s perimeter is longer than the diameter/], ['perimeters-q', 'none', /^They grow, but by less and less/],
+    ['perimeters-q', 'grow', /^They do grow, but by less and less/],
     ['pool-q', 'p314', /^That is close to π itself, but these numbers give/], ['pool-q', 'p10', /^10 is the distance across, the diameter/],
-    ['area-q', 'twopi', /^The 2 belongs to the circumference/], ['area-q', 'none', /^M grows, but by less and less, and never passes π/],
-    ['your-turn', 'r34', /^3 : 4 compares the radii, and the circumferences too/], ['your-turn', 'r2764', /^That cubes the radii/]];
+    ['area-q', 'twopi', /^The 2 belongs to the circumference.*can be proved/], ['area-q', 'none', /^M grows, but by less and less, and never passes π.*can be proved/],
+    ['your-turn', 'r34', /^3:4 compares the radii, and the circumferences too/], ['your-turn', 'r2764', /^That cubes the radii/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     for (const [id, opt, re] of cases) {
@@ -215,17 +223,17 @@ test('your turn: “3 : 4” gets its own explanation and a red cross; 9 : 16 a 
   assert.match(await screen(page), /Two circles have radii 6 and 8\./);
   await page.locator('[data-opt="r34"]').click();
   await finishGuess(page);
-  assert.match(await text(page, '#caption'), /^3 : 4 compares the radii, and the circumferences too\. But area grows with the square of the radius: 36π : 64π = 9 : 16\./);
+  assert.match(await text(page, '#caption'), /^3:4 compares the radii, and the circumferences too\. But area grows with the square of the radius: 36π:64π=9:16\./);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
   await b.page.locator('[data-opt="r916"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^Yes, 9 : 16\. The areas are 36π and 64π/);
+  assert.match(await text(b.page, '#caption'), /^Yes, 9:16\. The areas are 36π and 64π/);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   await goTo(b.page, i + 1); await settle(b.page); await b.page.waitForTimeout(300);
-  assert.match(await text(b.page, '#caption'), /^Circumferences compare like the radii, 3 : 4\. Areas compare like the radii squared, 9 : 16/);
+  assert.match(await text(b.page, '#caption'), /^Circumferences compare like the radii, 3 : 4; areas like their squares, 9 : 16, as the Area Ratio Theorem says/);
   const labs = (await text(b.page, '#labels')).replace(/[\s​]+/g, '');
   for (const s of ['36:64=9:16', '=3:4']) assert.ok(labs.includes(s), `your-turn-why shows ${s}: ${labs}`);
   await b.ctx.close();
@@ -265,7 +273,8 @@ test('the lesson’s numbers on screen: the tables, π, the formulas, the pool a
   await page.waitForTimeout(400);
   { const s = await scr(); for (const v of ['2.59807…', '3.00000', '3.10582…', '3.13262…', '3.14107…', '3.14158…', '3.14159…']) assert.ok(s.includes(v), `the N table shows ${v}`); }
   await at('pi-limit');
-  assert.ok((await scr()).includes('π=3.1415926536…'));
+  assert.ok((await scr()).includes('π≈3.1415926536'), 'the limit line says π rounded, with no false digits');
+  assert.ok(!(await scr()).includes('3.1415926536…'));
   await at('c-2pir');
   assert.ok((await labels()).includes('c=2πr'));
   await at('c-over-d');
@@ -284,6 +293,9 @@ test('the lesson’s numbers on screen: the tables, π, the formulas, the pool a
   await at('pir2');
   assert.ok((await labels()).includes('α=πr2'));
   await at('pi-digits');
+  assert.ok((await labels()).includes('3.14159265358979323846'), 'the exact digits');
+  assert.ok(!(await labels()).includes('3.1415926536'), 'the rounded value comes in the next beat');
+  await at('pi-rounded');
   assert.ok((await labels()).includes('π≈3.1415926536'));
   await at('radius-3');
   assert.ok((await labels()).includes('c=2π(3)=6π'));
@@ -318,7 +330,7 @@ test('first-timer order: shown before asked, words defined where they first appe
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['orbit', 'orbit-q', 'need', 'idea', 'polygons', 'perimeters-q', 'circ-def', 'recall', 'table', 'pi-limit', 'c-2pir', 'c-theorem',
     'c-over-2r', 'c-over-d', 'every-circle', 'pool', 'pool-q', 'area-polys', 'area-def', 'area-recall', 'area-q', 'pir2', 'area-theorem',
-    'pi-digits', 'radius-3', 'radius-3-area', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'pi-digits', 'pi-rounded', 'radius-3', 'radius-3-area', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -329,7 +341,12 @@ test('first-timer order: shown before asked, words defined where they first appe
   assert.match(g['circ-def'].learn, /\*circumference\*/);
   assert.match(g['area-def'].learn, /\*area\*/);
   assert.match(g.pool.learn, /\*cubit\*/);
-  assert.match(g['pi-digits'].learn, /\*irrational\*/);
+  assert.match(g['pi-digits'].learn, /\*irrational\*: no fraction of whole numbers equals it/);
+  assert.match(g['pi-rounded'].learn, /Rounded to ten places/);
+  assert.doesNotMatch(g.need.learn, /straight edge/, 'no straight edge prop');
+  assert.match(g['your-turn-why'].learn, /Area Ratio Theorem/);
+  assert.match(g['c-over-2r'].learn, /division property of equality/);
+  assert.match(g['c-over-d'].learn, /Call the diameter \$d\$/);
   assert.match(g['radius-3'].learn, /\*in terms of π\*/);
   assert.match(g['c-theorem'].learn, /\*Circumference Theorem\*/);
   assert.match(g['area-theorem'].learn, /\*Circle Area Theorem\*/);

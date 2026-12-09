@@ -100,7 +100,7 @@
     f.sunLab = words(ctx, 'sun', [0, 0], K.white, { size: ctx.narrow ? 13 : 15 });
     f.path = circle([0, 0], L.R, { width: 1.6, dash: '7 7', z: 4 });
     f.rad = seg([0, 0], [L.R, 0], { stroke: K.gold, width: 3, z: 7 });
-    f.radLab = label(ctx, RADIUS_TEX(ctx), [(L.ray[1] + L.R) / 2 - 0.15, 0], K.gold, { size: ctx.narrow ? 13 : 16, dy: (ctx.narrow ? -22 : -25) * k });
+    f.radLab = label(ctx, RADIUS_TEX(ctx), [(L.ray[1] + L.R) / 2 - (ctx.narrow ? 0.25 : 0.15), 0], K.gold, { size: ctx.narrow ? 12 : 16, dy: (ctx.narrow ? -24 : -25) * k });
     const at = () => [L.R * Math.cos(O.a * RAD), L.R * Math.sin(O.a * RAD)];
     f.earth = new Dot(at(), { r: 7, style: { fill: K.white, stroke: 'none' }, z: 12 });
     f.earth.addUpdater(() => { f.earth.p = at(); });
@@ -164,7 +164,7 @@
     await ctx.play(S.line.show());
     const w = mileMarker(S.line.nl);
     S.orbitGuess = await ctx.ask(w, { default: 600 });
-    say(ctx, 'Your guess is saved. To check it we need the distance around a circle, and a circle has no straight sides to add up.', 'Guess saved; we check it at the end.');
+    say(ctx, 'Your guess is saved. We check it at the end, once we can measure around a circle.', 'Guess saved; we check it at the end.');
     // the path the question is about pulses (this also keeps a quick second tap from counting as a double click)
     await ctx.play(Indicate(S.o.path, { scale: 1.03, runTime: 1.2 }));
     await ctx.wait(1);
@@ -185,10 +185,10 @@
     return c;
   }
   beat('need', {
-    learn: 'To find a perimeter, we add up straight sides. A circle has none, and a straight edge touches it at just one point. So what is the distance around?',
+    learn: 'A perimeter adds up straight sides, but a circle has none. So what does “the distance around” a circle mean?',
     teach: 'Goal: the distance around a circle.',
     ask: 'Why can’t we find the distance around a circle the way we find a polygon’s perimeter?',
-    answer: 'A perimeter adds up straight sides, and a circle has none; a straight edge laid against it touches it at just one point. We first need to say what “the distance around” a circle means.',
+    answer: 'A perimeter adds up straight sides, and a circle has none. We first need to say what “the distance around” a circle means.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
@@ -196,18 +196,13 @@
     frameNow(ctx, TC.box);
     const c = (S.tc = tableCircle(ctx));
     await ctx.play(c.show());
-    // a gray straight edge, laid against the circle: it touches it at one point only
-    const x = TC.r, h = 2.7, w = 0.32;
-    S.edge = poly([[x, -h], [x + w, -h], [x + w, h], [x, h]], { stroke: K.muted, width: 1.6, z: 7 });
-    S.touch = new Dot([x, 0], { r: 5, style: { fill: K.white, stroke: 'none' }, z: 10 });
-    await ctx.play(Create(S.edge, { runTime: 0.8 }));
-    await ctx.play(FadeIn(S.touch, { runTime: 0.4 }));
-    await ctx.play(Indicate(S.touch, { scale: 1.8, runTime: 0.8 }));
+    // the curved rim is what we want to measure
+    await ctx.play(Indicate(c.circle, { scale: 1.04, runTime: 1 }));
   });
 
   const IDEA_SAY = {
     polys: 'Yes. We can find the perimeter of any regular polygon, and with more sides it hugs the circle more closely.',
-    square: 'One square is a rough fit, and its gap never closes. Polygons inside, with more and more sides, close in on the circle.',
+    square: 'One square is a rough fit, and its gap never closes. Polygons inside, with more and more sides, fit more and more closely.',
     string: 'A string measures one circle roughly. We want an exact number for every circle, and polygons inside can give one.',
   };
   beat('idea', {
@@ -217,11 +212,9 @@
     answer: 'Fit regular polygons inside it, with more and more sides: we can find any regular polygon’s perimeter, and with more sides the polygon hugs the circle more closely.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(fadeAll([S.edge, S.touch], 0.5));
-    S.edge = S.touch = null;
     const before = new Set(ctx.scene.mobs);
     const w = options(ctx, [{ id: 'square', text: 'One square drawn around it' }, { id: 'polys', text: 'Polygons inside, with more and more sides' },
-      { id: 'string', text: 'Wrap a string around it, then measure' }], { layout: 'column' });
+      { id: 'string', text: 'Wrap a string around it, then measure' }], { layout: ctx.narrow ? 'column' : 'row' });
     await ctx.play(frame(ctx, TC.box, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(AnimGroup([w.show(), Indicate(S.tc.circle, { scale: 1.04, runTime: 1 })]));
     const g = await ctx.ask(w, { default: 'polys' });
@@ -266,28 +259,26 @@
   });
 
   const PER_SAY = {
-    around: 'The distance around the circle. The polygons squeeze ever closer to it, so their perimeters close in on its length.',
-    diam: 'Even the triangle’s perimeter is longer than the diameter, and they only grow. They close in on the distance around the circle.',
-    none: 'They grow, but by less and less, since each polygon stays inside its circle. They close in on the distance around it.',
+    limit: 'Yes. Each polygon stays inside its circle and hugs it ever closer, so the perimeters close in on a limit: the distance around the circle.',
+    grow: 'They do grow, but by less and less: each polygon stays inside its circle. So they close in on a limit, the distance around the circle.',
   };
   beat('perimeters-q', {
-    learn: 'Each pink path is a perimeter. As the number of sides grows, what limit do the perimeters approach? Tap a box below.',
-    teach: 'Tap the box with the limit.',
-    ask: 'As an inscribed regular polygon gets more and more sides, what do the perimeters approach as a limit?',
-    answer: 'The distance around the circle: the polygons squeeze ever closer to it, so their perimeters close in on its length.',
+    learn: 'More sides make the pink perimeter longer. Does it grow without end, or close in on a limit? Tap a box below.',
+    teach: 'Tap the box with what the perimeters do.',
+    ask: 'As an inscribed regular polygon gets more and more sides, do the perimeters grow without end, or approach a limit? What limit?',
+    answer: 'They approach a limit, the distance around the circle: each polygon stays inside its circle and hugs it ever closer, so the perimeters grow by less and less and close in on its length.',
   }, async (ctx) => {
     ctx.say();
     const L = PL(ctx), f = S.pf;
     S.traces = POLYS.ns.map((n, i) => poly(FIG.verts(L.c[i], L.R, n), { stroke: K.pink, width: 3, z: 7, join: 'round' }));
     await ctx.play(LaggedStart(S.traces.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.4 }));
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'diam', text: 'The circle’s diameter' }, { id: 'around', text: 'The distance around the circle' },
-      { id: 'none', text: 'Nothing: they grow without end' }]);
+    const w = options(ctx, [{ id: 'grow', text: 'Grow without end' }, { id: 'limit', text: 'Close in on a limit' }], { layout: 'row' });
     await ctx.play(frame(ctx, L.box, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'around' });
-    say(ctx, PER_SAY[g] || PER_SAY.around, 'They approach the distance around.');
-    await ctx.play(w.reveal('around'));
+    const g = await ctx.ask(w, { default: 'limit' });
+    say(ctx, PER_SAY[g] || PER_SAY.limit, 'They close in on the distance around.');
+    await ctx.play(w.reveal('limit'));
     S.opts = since(ctx, before);
     await ctx.play(Indicate([S.traces[3], f.circles[3]], { scale: 1.08, runTime: 1.1 }));
     await ctx.wait(1);
@@ -299,9 +290,11 @@
     ask: 'What is the circumference of a circle?',
     answer: 'The limit approached by the perimeters of its inscribed regular polygons as the number of sides grows: the distance around the circle.',
   }, async (ctx) => {
+    tints(ctx, [['circumference', K.pink, 'text']]);
     ctx.say();
-    await ctx.play(fadeAll(S.opts, 0.4));
-    S.opts = null;
+    // the boxes and the pink perimeter traces fade, so the pink rims below stand alone
+    await ctx.play(fadeAll([...S.opts, ...S.traces], 0.4));
+    S.opts = S.traces = null;
     const card = (S.card = cardAt(ctx, 'Circumference', 'The *circumference* of a circle: the limit approached by the perimeters of its inscribed regular polygons.',
       { place: 'top', width: 560 }));
     await ctx.play(frame(ctx, PL(ctx).box, card.inset(), 0.7));
@@ -314,8 +307,8 @@
 
   // ================================================================== N settles down: c = 2πr
   beat('recall', {
-    learn: 'To find these perimeters, recall the Regular Polygon Perimeter Theorem: $\\rho = 2Nr$, with $N = n\\sin\\tfrac{180^\\circ}{n}$. Only $N$ changes with $n$.',
-    teach: 'Recall: $\\rho = 2Nr$, $N = n\\sin\\tfrac{180^\\circ}{n}$.',
+    learn: 'Recall the Regular Polygon Perimeter Theorem: $\\rho = 2N r$, with $N = n\\sin\\tfrac{180^\\circ}{n}$. In one circle $r$ stays the same, so only $N$ changes with $n$.',
+    teach: 'Recall: $\\rho = 2N r$, $N = n\\sin\\tfrac{180^\\circ}{n}$.',
     ask: 'What is the perimeter of a regular polygon with n sides and radius r?',
     answer: 'ρ = 2Nr, where N = n sin(180°/n): the Regular Polygon Perimeter Theorem. For one circle r stays the same, so only N changes as the number of sides grows.',
   }, async (ctx) => {
@@ -385,16 +378,16 @@
   });
 
   beat('pi-limit', {
-    learn: 'N settles down, as we saw in the lesson on limits. It can be proved that its limit is π, about 3.1415926536.',
+    learn: 'N settles down, as we saw in the lesson on limits. It can be proved that its limit is π, which rounds to 3.1415926536.',
     teach: 'N approaches π.',
     ask: 'What is the limit of N = n sin(180°/n) as n grows?',
-    answer: 'π, about 3.1415926536. The table only suggests it; it can be proved.',
+    answer: 'π, which rounded to ten places is 3.1415926536. The table only suggests it; it can be proved.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([fadeAll([...S.slider.mobs, S.count], 0.5), S.ng.toN(10000, { runTime: 0.5 })]));
     S.slider = S.count = null;
     await ctx.play(frame(ctx, TC.box, S.table.inset(), 0.5));
-    await ctx.play(S.table.limitLine('N', `\\pi = ${FIG.PI10}\\ldots`));
+    await ctx.play(S.table.limitLine('N', `\\pi \\approx ${FIG.PI10}`));
   });
 
   beat('c-2pir', {
@@ -426,17 +419,17 @@
     answer: 'A circle with radius r has circumference c = 2πr.',
   }, async (ctx) => {
     ctx.say();
-    const card = (S.card = cardAt(ctx, 'Circumference Theorem', 'A circle with radius $r$ has circumference $c = 2\\pi r$.'));
+    const card = (S.card = cardAt(ctx, 'Circumference Theorem', 'A circle with radius $r$ has circumference ${c = 2\\pi r}$.'));
     await ctx.play(frame(ctx, TC.box, merge(S.eq.inset(), card.inset()), 0.6));
     await ctx.play(card.show());
     await ctx.play(Indicate(S.rim, { scale: 1.03, runTime: 1 }));
   });
 
   beat('c-over-2r', {
-    learn: 'Divide both sides of the equation by $2r$, as the properties of equality allow. The circumference over $2r$ is π.',
+    learn: 'Is $c$ divided by some length the same for every circle? Divide both sides by 2r (division property of equality): ${\\tfrac{c}{2r} = \\pi}$.',
     teach: 'Divide both sides by $2r$.',
     ask: 'What equation do we get by dividing both sides of c = 2πr by 2r?',
-    answer: 'c/(2r) = π: the circumference divided by twice the radius is π.',
+    answer: 'c/(2r) = π, by the division property of equality: the circumference divided by twice the radius is π, the same number for every circle.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([fadeAll(S.card.mobs, 0.4), frame(ctx, TC.box, S.eq.inset(), 0.6)]));
@@ -445,10 +438,10 @@
   });
 
   beat('c-over-d', {
-    learn: 'A diameter is two radii, so $2r$ is the diameter. Swap it in: the circumference divided by the diameter is π.',
+    learn: 'Call the diameter $d$: it is two radii, so d = 2r. Substitute d for 2r: $\\tfrac{c}{d} = \\pi$, the circumference over the diameter.',
     teach: 'A diameter is two radii: $\\tfrac{c}{d} = \\pi$.',
     ask: 'What does d = 2r mean, and what is the circumference divided by the diameter?',
-    answer: 'A diameter is made of two radii, so d = 2r. Putting d in for 2r gives c/d = π: the ratio of a circle’s circumference to its diameter is π.',
+    answer: 'd names the diameter, which is made of two radii, so d = 2r. Substituting d for 2r (the substitution property) gives c/d = π: the ratio of a circle’s circumference to its diameter is π.',
   }, async (ctx) => {
     ctx.say();
     const R = S.R, k = ctx.uiScale;
@@ -520,7 +513,7 @@
     answer: 'Its distance across, 10 cubits (a diameter), and its distance around, 30 cubits (a circumference). A cubit is about the length of a forearm.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['10 cubits', K.gold, 'text'], ['30 cubits', K.pink, 'text']]);
     ctx.say();
     frameNow(ctx, POOL.fig.box);
     const f = (S.pool = poolFig(ctx));
@@ -553,10 +546,15 @@
     await ctx.play(w.reveal('three'));
     S.opts = since(ctx, before);
     const q = (S.eq = eqsAt(ctx));
-    q.add('cd', `\\dfrac{c}{d} = \\dfrac{${tc(K.pink, '30')}}{${tc(K.gold, '10')}} = 3`);
-    q.add('pi', `${tc(K.gold, '10')}\\pi \\approx 31.4 \\text{ cubits}`, { color: K.muted });
+    q.add('cd', '\\dfrac{c}{d} = \\pi');
     await ctx.play(frame(ctx, POOL.fig.box, merge(q.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(q.show(['cd']));
+    await ctx.wait(0.3);
+    // π fades, and 30 and 10 fly in from the pool's labels
+    const f = S.pool;
+    await ctx.play(morphX(q, 'cd', `\\dfrac{c}{d} = \\dfrac{${tc(K.pink, '30')}}{${tc(K.gold, '10')}} = 3`, { labels: [f.cLab, f.dLab], key: [['\\pi', null]], runTime: 1.3 }));
+    q.add('pi', `${tc(K.gold, '10')}\\pi \\approx 31.4 \\text{ cubits}`, { color: K.muted });
+    await ctx.play(frame(ctx, POOL.fig.box, merge(q.inset(), { bottom: w.inset().bottom }), 0.4));
     await ctx.play(q.show(['pi']));
   });
 
@@ -592,8 +590,8 @@
   });
 
   beat('area-recall', {
-    learn: 'Recall the Regular Polygon Area Theorem: $\\alpha = Mr^2$, with $M = n\\sin\\tfrac{180^\\circ}{n}\\cos\\tfrac{180^\\circ}{n}$. Again only $M$ changes with $n$.',
-    teach: 'Recall: $\\alpha = Mr^2$.',
+    learn: 'Recall the Regular Polygon Area Theorem: $\\alpha = M r^2$, with $M = n\\sin\\tfrac{180^\\circ}{n}\\cos\\tfrac{180^\\circ}{n}$. Again only $M$ changes with $n$.',
+    teach: 'Recall: $\\alpha = M r^2$.',
     ask: 'What is the area of a regular polygon with n sides and radius r?',
     answer: 'α = Mr², where M = n sin(180°/n) cos(180°/n): the Regular Polygon Area Theorem. For one circle only M changes as the number of sides grows.',
   }, async (ctx) => {
@@ -616,15 +614,15 @@
     { id: 'M', head: '$M$', fmt: (v) => FIG.cut(v, 5) },
   ];
   const AREA_SAY = {
-    pi: 'π. M climbs more slowly than N did, but it settles at the same limit, π.',
-    twopi: 'The 2 belongs to the circumference, $2\\pi r$. M stays below π and settles at π itself.',
-    none: 'M grows, but by less and less, and never passes π. Its limit is π.',
+    pi: 'π. M climbs more slowly than N, but it settles at the same limit, π; this too can be proved.',
+    twopi: 'The 2 belongs to the circumference, $2\\pi r$. M stays below π, and it can be proved that its limit is π itself.',
+    none: 'M grows, but by less and less, and never passes π. It can be proved that its limit is π.',
   };
   beat('area-q', {
     learn: 'Before we fill the table: as n grows, what limit do you expect M to approach? Tap a box below.',
     teach: 'Tap the box with the limit of M.',
     ask: 'As the number of sides grows, what is the limit of M = n sin(180°/n) cos(180°/n)?',
-    answer: 'π, the same limit as N: 1.29903…, 2.59807…, 3.00000, 3.10582…, 3.13952…, 3.14157…, 3.14159…. M climbs more slowly than N but settles at π.',
+    answer: 'π, the same limit as N: 1.29903…, 2.59807…, 3.00000, 3.10582…, 3.13952…, 3.14157…, 3.14159…. M climbs more slowly than N but settles at π; the table suggests it, and it can be proved.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(fadeAll(S.eq.mobs, 0.4));
@@ -642,11 +640,11 @@
     // the polygon gains sides while the column fills
     await ctx.play(tb.addRow(FIG.MROW(3)));
     for (const n of STOPS.slice(1)) await ctx.play(AnimGroup([S.ng.toN(n, { runTime: 0.5 }), tb.addRow(FIG.MROW(n), { runTime: 0.5 })]));
-    await ctx.play(tb.limitLine('M', `\\pi = ${FIG.PI10}\\ldots`));
+    await ctx.play(tb.limitLine('M', `\\pi \\approx ${FIG.PI10}`));
   });
 
   beat('pir2', {
-    learn: 'The areas $Mr^2$ close in on the circle’s area, and M closes in on π. So the area of a circle is $\\pi r^2$.',
+    learn: 'The areas $M r^2$ close in on the circle’s area, and M closes in on π. So the area of a circle is $\\pi r^2$.',
     teach: 'The area: $\\alpha = \\pi r^2$.',
     ask: 'Why is the area of a circle πr²?',
     answer: 'The areas Mr² of the inscribed polygons close in on the circle’s area, and M closes in on π, so the area is πr².',
@@ -680,26 +678,41 @@
   });
 
   // ================================================================== π itself
+  const PI_BOX = [-4, -3.2, 4, 3];
   const DIGIT_ROWS = (() => {
     const d = FIG.PI_DIGITS.slice(2);
     return [`3.${d.slice(0, 10)}\\;${d.slice(10, 20)}`, `${d.slice(20, 30)}\\;${d.slice(30, 40)}`, `${d.slice(40, 50)}\\;${d.slice(50, 60)}\\ldots`];
   })();
+  const PI_BIG = (ctx) => ({ size: ctx.narrow ? 26 : 34 });
   beat('pi-digits', {
-    learn: 'π is *irrational*: its decimals never end and never repeat. Computers have found more than 29 million of its places.',
+    learn: 'π is *irrational*: no fraction of whole numbers equals it, so its decimals never end and never repeat.',
     teach: 'π is irrational: its decimals never end.',
     ask: 'What kind of number is π?',
-    answer: 'Irrational: its decimals never end and never repeat. Computers have found more than 29 million places; rounded to ten places, π ≈ 3.1415926536.',
+    answer: 'Irrational: no fraction of whole numbers equals it (22/7 is only close), so its decimals never end and never repeat: 3.14159265358979323846….',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
     ctx.say();
-    const box = [-4, -3.2, 4, 3];
-    frameNow(ctx, box);
-    S.pi = label(ctx, `\\pi \\approx ${FIG.PI10}`, [0, 1.7], K.white, { size: ctx.narrow ? 26 : 34 });
-    await ctx.play(Write(S.pi, { runTime: 1.2 }));
+    frameNow(ctx, PI_BOX);
+    S.pi = label(ctx, '\\pi', [0, 1.7], K.white, PI_BIG(ctx));
+    await ctx.play(Write(S.pi, { runTime: 0.8 }));
+    // its exact digits, in groups of ten, fading out: they never end
     S.digits = DIGIT_ROWS.map((tex, i) => label(ctx, tex, [0, 0.1 - 1.05 * i], K.muted, { size: ctx.narrow ? 15 : 18 }));
     S.digits.forEach((m, i) => { m.style.opacity = [0.95, 0.6, 0.3][i]; });
     await ctx.play(LaggedStart(S.digits.map((m) => Write(m, { runTime: 1.2 })), { lagRatio: 0.7 }));
+  });
+
+  beat('pi-rounded', {
+    learn: 'Computers have found over 29 million decimal places. Rounded to ten places (the next digit is 8), ${\\pi \\approx 3.1415926536}$.',
+    teach: 'Rounded: π ≈ 3.1415926536.',
+    ask: 'What is π rounded to ten decimal places?',
+    answer: '3.1415926536: the tenth place is 5 and the next digit is 8, so the 5 rounds up to 6. Computers have found more than 29 million decimal places.',
+  }, async (ctx) => {
+    ctx.say();
+    // π gains its rounded value; ≈ says it is not exact
+    const to = label(ctx, `\\pi \\approx ${FIG.PI10}`, [0, 1.7], K.white, PI_BIG(ctx));
+    await ctx.play(TransformMatchingTex(S.pi, to, { runTime: 1.2 }));
+    S.pi = to;
   });
 
   // ================================================================== a circle with radius 3
@@ -717,8 +730,8 @@
     return f;
   }
   beat('radius-3', {
-    learn: 'Radius $\\overline{OA}$ is 3, so the circumference is $c = 2\\pi(3) = 6\\pi$. Leaving π as a symbol, *in terms of π*, keeps the answer exact.',
-    teach: 'Radius 3: $c = 2\\pi(3) = 6\\pi$.',
+    learn: `Radius $\\overline{OA}$ is 3, so the circumference is \${c = 2\\pi(${tc(K.gold, '3')}) = 6\\pi}$. Leaving π as a symbol, *in terms of π*, keeps the answer exact.`,
+    teach: `Radius 3: \${c = 2\\pi(${tc(K.gold, '3')}) = 6\\pi}$.`,
     ask: 'What is the circumference of a circle with radius 3, in terms of π?',
     answer: 'c = 2πr = 2π(3) = 6π. Leaving π as a symbol (“in terms of π”) keeps the answer exact; 6π is about 18.85.',
   }, async (ctx) => {
@@ -739,8 +752,8 @@
   });
 
   beat('radius-3-area', {
-    learn: 'Its area is $\\alpha = \\pi(3)^2 = 9\\pi$. Square the radius first, since $3^2 = 9$, then multiply by π.',
-    teach: 'Radius 3: $\\alpha = \\pi(3)^2 = 9\\pi$.',
+    learn: `Its area is \${\\alpha = \\pi(${tc(K.gold, '3')})^2 = 9\\pi}$. Square the radius first, since $3^2 = 9$, then multiply by π.`,
+    teach: `Area: \${\\alpha = \\pi(${tc(K.gold, '3')})^2 = 9\\pi}$`,
     ask: 'What is the area of a circle with radius 3, in terms of π?',
     answer: 'α = πr² = π(3)² = 9π (about 28.27). Square the radius first, then multiply by π: not (3π)², which is 9π².',
   }, async (ctx) => {
@@ -776,10 +789,11 @@
     f.fill = () => LaggedStart(['a', 'b'].map((key) => FadeIn(f[key].disk, { runTime: 0.6 })), { lagRatio: 0.5 });
     return f;
   }
+  // each formula is one braced KaTeX group, so a ratio such as 9 : 16 never breaks across lines
   const YT_SAY = {
-    r916: 'Yes, 9 : 16. The areas are 36π and 64π, and 36 : 64 = 9 : 16.',
-    r34: '3 : 4 compares the radii, and the circumferences too. But area grows with the square of the radius: 36π : 64π = 9 : 16.',
-    r2764: 'That cubes the radii. Area grows with the square of the radius: π(6)² = 36π and π(8)² = 64π, so 9 : 16.',
+    r916: 'Yes, ${9 : 16}$. The areas are $36\\pi$ and $64\\pi$, and ${36 : 64 = 9 : 16}$.',
+    r34: '${3 : 4}$ compares the radii, and the circumferences too. But area grows with the square of the radius: ${36\\pi : 64\\pi = 9 : 16}$.',
+    r2764: 'That cubes the radii. Area grows with the square of the radius: ${\\pi(6)^2 = 36\\pi}$ and ${\\pi(8)^2 = 64\\pi}$, so ${9 : 16}$.',
   };
   beat('your-turn', {
     learn: 'Your turn. Two circles have radii 6 and 8. What is the ratio of their areas? Tap a box below.',
@@ -788,7 +802,7 @@
     answer: '9 : 16. The areas are π(6)² = 36π and π(8)² = 64π, and 36π : 64π = 36 : 64 = 9 : 16. (3 : 4 is the ratio of the radii and of the circumferences.)',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['6', K.gold], ['8', K.gold]]); // the radii, gold like the figure's labels (36 and 64 stay white: whole tokens only)
     ctx.say();
     const L = YL(ctx);
     S.card = CH8.card(ctx.scene, { text: 'Two circles have radii 6 and 8.', place: 'top', width: ctx.narrow ? undefined : 360 });
@@ -808,7 +822,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Circumferences compare like the radii, 3 : 4. Areas compare like the radii squared, 9 : 16, just as for similar polygons.',
+    learn: 'Circumferences compare like the radii, 3 : 4; areas like their squares, 9 : 16, as the Area Ratio Theorem says for similar polygons.',
     teach: 'Circumferences 3 : 4; areas 9 : 16.',
     ask: 'Why do the areas compare as 9 : 16 when the radii compare as 3 : 4?',
     answer: 'Each area is π times the radius squared, so π cancels and the squares remain: 36 : 64 = 9 : 16. The circumferences, 2π times the radius, compare like the radii: 12π : 16π = 3 : 4. As with similar polygons (the Area Ratio Theorem), areas go with the square of the ratio.',
@@ -818,13 +832,13 @@
     S.opts = S.card = null;
     const q = (S.eq = eqsAt(ctx));
     const six = tc(K.gold, '6'), eight = tc(K.gold, '8');
-    q.add('ar', `\\pi \\cdot ${six}^2 : \\pi \\cdot ${eight}^2`);
+    q.add('ar', `\\pi \\cdot ${six}^2 : \\pi \\cdot ${eight}^2 = 36\\pi : 64\\pi`);
     q.add('ci', `2\\pi \\cdot ${six} : 2\\pi \\cdot ${eight} = 3 : 4`, { color: K.pink });
     await ctx.play(frame(ctx, YL(ctx).box, q.inset(), 0.6));
     await ctx.play(q.show(['ar']));
     await ctx.wait(0.3);
-    // the π's cancel; 6² and 8² become 36 and 64
-    await ctx.play(q.morph('ar', '36 : 64 = 9 : 16', { runTime: 1.3 }));
+    // the π's cancel and fade; = 9 : 16 fades in
+    await ctx.play(q.morph('ar', `\\pi \\cdot ${six}^2 : \\pi \\cdot ${eight}^2 = 36 : 64 = 9 : 16`, { runTime: 1.3 }));
     await ctx.play(q.show(['ci']));
   });
 
@@ -838,7 +852,7 @@
     answer: 'c = 2πr = 2π(93 million) ≈ 584 million miles a year; divided by 365 days, about 1.6 million miles a day.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['93\\text{ million}', K.gold, 'tex']]);
     const g = S.orbitGuess === undefined ? 600 : S.orbitGuess;
     say(ctx, Math.abs(g - ORBIT.truth) <= ORBIT.tol ? RES_CLOSE : RES_FAR, 'About 584 million miles a year.');
     const L = OL(ctx);
@@ -872,11 +886,11 @@
   // ================================================================== takeaway and teaser
   const KEEP = [
     'A circle’s *circumference* and *area* are limits: of the perimeters and of the areas of its inscribed regular polygons.',
-    'Circumference Theorem: $c = 2\\pi r$, so $\\tfrac{c}{d} = \\pi$ for every circle.',
-    'Circle Area Theorem: $\\alpha = \\pi r^2$. So areas of circles compare like the squares of their radii.',
+    'Circumference Theorem: ${c = 2\\pi r}$, so ${\\tfrac{c}{d} = \\pi}$ for every circle.',
+    'Circle Area Theorem: ${\\alpha = \\pi r^2}$. So areas of circles compare like the squares of their radii.',
   ];
   beat('takeaway', {
-    learn: 'Keep these: a circle’s measures are limits of its polygons’ measures, and both theorems rest on one number, π.',
+    learn: 'Keep these: a circle’s measures are limits of its polygons’ measures, and both theorems rest on π.',
     teach: 'Takeaway: both theorems use π.',
     ask: 'What are the things to keep from this lesson?',
     answer: 'A circle’s circumference and area are the limits of the perimeters and the areas of its inscribed regular polygons; c = 2πr, so c/d = π for every circle; α = πr², so areas of circles compare like the squares of their radii.',
@@ -884,26 +898,26 @@
     await wipe(ctx);
     tints(ctx, []);
     ctx.say();
-    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, width: ctx.narrow ? (ctx.size.w - 112) / ctx.uiScale : undefined });
+    // on a wide stage the list is larger and lower, so it fills the stage instead of sitting small at the top
+    S.keep = CH8.list(ctx.scene, KEEP, ctx.narrow ? { numbered: true, width: (ctx.size.w - 112) / ctx.uiScale }
+      : { numbered: true, width: 640, size: 21, top: 0.2 });
     await ctx.play(S.keep.show({ lag: 0.6 }));
   });
 
-  // the pizza: an outline with a crust ring, cut into one slice (60° to 120°) and the rest
+  // the pizza: a round outline cut into one slice (60° to 120°) and the rest
   function pizzaFig(ctx) {
     const P = PIZZA, [a0, a1] = P.slice;
     const sector = (d0, d1, r) => [[0, 0], ...FIG.arcPts([0, 0], r, d0, d1, 64)];
     const f = {};
     f.rest = poly(sector(a1, a0 + 360, P.R), { width: lw(ctx), z: 5, join: 'round' });
-    f.restCrust = new PathMob(FIG.arcPts([0, 0], P.crust, a1, a0 + 360, 64), { stroke: K.white, width: 1.4, z: 5 });
     f.slice = poly(sector(a0, a1, P.R), { width: lw(ctx), z: 6, join: 'round' });
-    f.sliceCrust = new PathMob(FIG.arcPts([0, 0], P.crust, a0, a1, 24), { stroke: K.white, width: 1.4, z: 6 });
-    f.mobs = () => [f.rest, f.restCrust, f.slice, f.sliceCrust];
+    f.mobs = () => [f.rest, f.slice];
     return f;
   }
   beat('teaser', {
-    learn: 'Next: a pizza and one slice of it. How much of the pizza’s area, and how much of its crust, does one slice get?',
+    learn: 'Next: a pizza and one slice of it. How much of the pizza’s area, and how much of its curved edge, does one slice get?',
     teach: 'Next: sectors and arcs.',
-    ask: 'How much of a round pizza, and of its crust, does one slice get?',
+    ask: 'How much of a round pizza’s area, and of its curved edge, does one slice get?',
     answer: 'The next lesson answers it: a slice is a sector of the circle, and its share is set by its angle.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -912,10 +926,9 @@
     frameNow(ctx, PIZZA.box);
     const f = (S.pizza = pizzaFig(ctx));
     await ctx.play(AnimGroup([Create(f.rest, { runTime: 1.2 }), Create(f.slice, { runTime: 0.5 })]));
-    await ctx.play(AnimGroup([Create(f.restCrust, { runTime: 0.8 }), Create(f.sliceCrust, { runTime: 0.4 })]));
     await ctx.wait(0.3);
     const lift = (m) => { let p0; return new E.Anim({ runTime: 1 }, { begin: () => { p0 = m.pts.map((p) => p.slice()); }, update: (a) => { m.pts = p0.map(([x, y]) => [x, y + PIZZA.pull * a]); }, finish: () => { m.pts = p0.map(([x, y]) => [x, y + PIZZA.pull]); } }); };
-    await ctx.play(AnimGroup([lift(f.slice), lift(f.sliceCrust)]));
+    await ctx.play(lift(f.slice));
   });
 
   root.LESSON = {

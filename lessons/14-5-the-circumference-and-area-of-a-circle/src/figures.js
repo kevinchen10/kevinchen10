@@ -85,8 +85,8 @@
     narrow: { a: { c: [0, 2.75], R: 1.8 }, b: { c: [0, -2.15], R: 2.4 }, box: [-2.9, -4.9, 2.9, 4.9] },
   };
 
-  // ---------------------------------------------------------------- the pizza of the teaser: a crust ring and one slice
-  F.PIZZA = { R: 3, crust: 2.6, box: [-4.2, -4, 4.2, 4], slice: [60, 120], pull: 0.7 };
+  // ---------------------------------------------------------------- the pizza of the teaser: a round outline and one slice
+  F.PIZZA = { R: 3, box: [-4.2, -4, 4.2, 4], slice: [60, 120], pull: 0.7 };
 
   // points on a circle, counterclockwise from deg0 to deg1
   F.arcPts = (c, r, deg0, deg1, k = 96) => Array.from({ length: k + 1 }, (_, i) => {

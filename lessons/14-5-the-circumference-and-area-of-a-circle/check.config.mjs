@@ -31,7 +31,7 @@ export default {
   act: {
     'orbit-q': { right: noteWidth(mile(580)), wrong: noteWidth(mile(186)) },
     idea: pick('polys', 'string'),
-    'perimeters-q': pick('around', 'none'),
+    'perimeters-q': pick('limit', 'grow'),
     table: {
       right: async (h) => {
         if (!(await h.locked())) h.problem('table: Continue is open before the slide');
