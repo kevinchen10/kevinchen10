@@ -1,0 +1,2 @@
+{ "title": "The Side-Splitter Theorem", "scripts": ["src/split.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/split.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

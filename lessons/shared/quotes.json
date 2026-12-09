@@ -470,5 +470,61 @@
     "attributed": false,
     "ask": "Heron's rule uses the sides of a triangle only. What does that suggest about how the area is built from the sides?",
     "answer": "The three side lengths alone fix a triangle, so they are enough to give its area; Brahmagupta's rule extends the same pattern to four sides."
+  },
+  "10-1-ratio-and-proportion": {
+    "text": "A ratio is a sort of relation in respect of size between two magnitudes of the same kind.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book V, Definition 3 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid says a ratio compares two magnitudes of the same kind. Why does it make sense to compare two lengths, but not a length and a weight?",
+    "answer": "A ratio is a quotient of two numbers measured in the same unit, so the units cancel. A length divided by a weight has no single unit, so it gives no pure ratio to compare."
+  },
+  "10-2-the-side-splitter-theorem": {
+    "text": "I have only to join the points A and C, and draw DE parallel to CA; then BE is the product of BD and BC.",
+    "who": "René Descartes (1596–1650)",
+    "source": "La Géométrie, Book I, 1637 (trans. D. E. Smith and M. L. Latham, 1925)",
+    "attributed": false,
+    "ask": "Descartes multiplies two lengths just by drawing one parallel line. What does the parallel line do to the two sides it crosses?",
+    "answer": "It cuts the two lines from B in proportion, so BD/BA = BE/BC. With BA as the unit, that makes BE equal to BD times BC."
+  },
+  "10-3-similar-polygons": {
+    "text": "Similar rectilineal figures are such as have their angles severally equal and the sides about the equal angles proportional.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book VI, Definition 1 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid asks for two things at once, equal angles and proportional sides. Why is one of them alone not enough, for example for a square and a long rectangle?",
+    "answer": "A square and a long rectangle have all angles equal (90°) but sides in different ratios, so they are not similar. Both conditions must hold together."
+  },
+  "10-4-the-aa-similarity-theorem": {
+    "text": "In equiangular triangles the sides about the equal angles are proportional, and those are corresponding sides which subtend the equal angles.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book VI, Proposition 4 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid gives a shortcut for triangles. Which two things must you know, and what do you get for free?",
+    "answer": "Two pairs of equal angles are enough, since the third pair then matches too. The sides across from equal angles then come in the same ratio, so the triangles are similar."
+  },
+  "10-5-the-sas-similarity-theorem": {
+    "text": "If two triangles have one angle equal to one angle and the sides about the equal angles proportional, the triangles will be equiangular.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book VI, Proposition 6 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "Euclid says the sides must be about the equal angle. Why would equal proportions of two sides that do not touch that angle not be enough?",
+    "answer": "Then the angle is not between those sides, so it does not pin down the triangle's shape. The angle must be the one the two proportional sides form."
+  },
+  "10-6-the-angle-bisector-theorem": {
+    "text": "If an angle of a triangle be bisected and the straight line cutting the angle cut the base also, the segments of the base will have the same ratio as the remaining sides of the triangle.",
+    "who": "Euclid (fl. 300 BC)",
+    "source": "Elements, Book VI, Proposition 3 (trans. T. L. Heath, 1908)",
+    "attributed": false,
+    "ask": "A bisector splits the angle into two equal halves. Does it split the opposite side into two equal halves too?",
+    "answer": "Only when the two sides next to the angle are equal. Otherwise the longer side gets the longer piece of the base, in the same ratio as the sides."
+  },
+  "10-7-perimeters-and-areas-of-similar-polygons": {
+    "text": "And is not that four times four? … And four times is not double? — No, indeed. — But how much? — Four times as much.",
+    "who": "Plato (c. 428–348 BC)",
+    "source": "Meno, c. 380 BC (trans. Benjamin Jowett, 1871), Socrates and the boy doubling a square",
+    "attributed": false,
+    "ask": "Doubling each side of a square gave the boy a square four times as large. What does that say about the area of any similar polygon whose sides are doubled?",
+    "answer": "Its perimeter doubles, but its area is multiplied by 2 × 2 = 4. Areas of similar polygons go with the square of the ratio of their sides."
   }
 }
