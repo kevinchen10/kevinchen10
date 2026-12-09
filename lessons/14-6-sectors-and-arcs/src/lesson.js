@@ -13,6 +13,8 @@
   const { PIZZA: P, CRUST, LIVE, DOG, TEASER } = FIG;
   const O = [0, 0];
   const pbox = (ctx) => (ctx.narrow ? P.boxNarrow : P.box);
+  // the live figures reach lower: their counter sits under the circle, clear of B's name at the bottom
+  const lbox = (ctx) => (ctx.narrow ? LIVE.boxNarrow : LIVE.box);
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -155,14 +157,17 @@
     f.sliceFill = ride(fill(sPts), sPts);
     f.restFill = fill(rPts);
     const arcAB = FIG.arcPts(O, P.R, P.a0, P.a1, 32);
-    f.arcM = ride(open(arcAB, { stroke: K.lav, width: 4.5, z: 9 }), arcAB);
+    // the measure's arc runs just inside the rim, so the pink crust on the rim stays visible beside it
+    const arcIn = FIG.arcPts(O, P.R - 0.14, P.a0, P.a1, 32);
+    f.arcM = ride(open(arcIn, { stroke: K.lav, width: 3.5, z: 9 }), arcIn);
     f.mLab = label(ctx, 'm\\overgroup{AB} = 60^\\circ', () => up([0, P.R + 0.78]), K.lav, { size: ctx.narrow ? 15 : 18 });
     f.crust = ride(open(arcAB, { stroke: K.pink, width: 4.5, z: 9 }), arcAB);
     f.rimPink = circle(O, P.R, { stroke: K.pink, width: 4, z: 8 });
     const major = FIG.arcPts(O, P.R, P.a1, P.a0 + 360, 120);
     f.arcRest = open(major, { stroke: K.lav, width: 4.5, z: 9 });
-    f.angRest = open(FIG.arcPts(O, 1.05, P.a1, P.a0 + 360, 96), { stroke: K.lav, width: 2.5, z: 8 });
-    f.restLab = label(ctx, '300^\\circ', FIG.polar(O, 1.75, 300), K.lav, { size: ctx.narrow ? 14 : 16 });
+    // wide enough that O's name sits inside it and the lifted slice's own 60° mark stays apart from it
+    f.angRest = open(FIG.arcPts(O, 1.4, P.a1, P.a0 + 360, 96), { stroke: K.lav, width: 2.5, z: 8 });
+    f.restLab = label(ctx, '300^\\circ', FIG.polar(O, 2.15, 300), K.lav, { size: ctx.narrow ? 14 : 16 });
     // the whole pizza becomes its two pieces at once (no visible change), so the slice can move
     f.cut = () => step(() => {
       const sc = ctx.scene;
@@ -229,7 +234,7 @@
     });
   }
   const SLICE_SAY = {
-    sixth: 'Yes, $\\tfrac{1}{6}$. Six slices like it fill the pizza, since $6 \\cdot 60^\\circ = 360^\\circ$: the slice takes 60 of the 360 degrees around the center.',
+    sixth: 'Yes, $\\tfrac{1}{6}$. Six slices like it fill the pizza, since ${6 \\cdot 60^\\circ = 360^\\circ}$: the slice takes 60 of the 360 degrees around the center.',
     sixtieth: '60 is the slice’s angle, but the pizza has 360°, not 60 equal parts. Six slices like it fill the pizza, so the slice is $\\tfrac{1}{6}$.',
     third: 'Three such slices make only 180°, half the pizza. It takes six of them to fill all 360°, so the slice is $\\tfrac{1}{6}$.',
   };
@@ -263,17 +268,17 @@
   });
 
   beat('sector', {
-    learn: 'A piece like the slice is a *sector* of the circle: the region enclosed by two radii, here OA and OB, and the arc joining their ends.',
-    teach: 'Sector: two radii and an arc.',
+    learn: 'A piece like the slice is a *sector*: the region cut off by one arc of a circle, here arc AB, and the radii to its two ends, OA and OB.',
+    teach: 'Sector: one arc and the radii to its ends.',
     ask: 'What is a sector of a circle?',
-    answer: 'The region enclosed by two radii of the circle and the arc joining their ends: the slice is enclosed by the radii OA and OB and the arc AB.',
+    answer: 'The region cut off by one arc of a circle and the radii to that arc’s two ends: the slice is cut off by the arc AB and the radii OA and OB.',
   }, async (ctx) => {
     tints(ctx, [['sector', K.peri, 'text']]);
     ctx.say();
     const f = S.pz;
     await ctx.play(fadeAll([...S.opts, ...S.copies.flatMap((x) => [x.out, x.ang, x.lab])], 0.5));
     S.opts = S.copies = null;
-    const card = (S.card = cardAt(ctx, 'Sector', 'A *sector* of a circle is the region enclosed by two of its radii and the arc joining their ends.'));
+    const card = (S.card = cardAt(ctx, 'Sector', 'A *sector* is the region cut off by one arc of a circle and the radii to that arc’s two ends.'));
     await ctx.play(frame(ctx, pbox(ctx), merge(S.eq.inset(), card.inset()), 0.6));
     await ctx.play(AnimGroup([FadeIn(f.sliceFill, { runTime: 0.8 }), Write(f.names, { runTime: 0.6 })]));
     await ctx.play(card.show());
@@ -281,11 +286,11 @@
 
   beat('arc-m', {
     learn: 'The slice’s arc AB measures 60° too: an arc’s degree measure is the measure of its central angle. We write $m\\overgroup{AB} = 60^\\circ$.',
-    teach: 'Arc AB measures $m\\overgroup{AB} = 60^\\circ$.',
+    teach: 'The arc’s measure: $m\\overgroup{AB} = 60^\\circ$.',
     ask: 'What is the degree measure of the slice’s arc AB, and why?',
     answer: '60°: an arc’s degree measure is the measure of its central angle, here ∠AOB = 60°. We write m⌒AB = 60°.',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, [['60°', K.lav, 'text']]);
     ctx.say();
     const f = S.pz;
     await ctx.play(fadeAll(S.card.mobs, 0.4));
@@ -296,12 +301,12 @@
   });
 
   beat('pizza-area', {
-    learn: 'Now areas, shown in violet. By the Circle Area Theorem, the whole pizza has area $\\pi r^2 = \\pi(12)^2 = 144\\pi$ square inches.',
+    learn: 'Now areas, shown in violet. By the Circle Area Theorem, the whole pizza has area ${\\pi r^2 = \\pi(12)^2 = 144\\pi}$ square inches.',
     teach: 'The whole pizza: $144\\pi$ square inches.',
     ask: 'What is the area of the whole pizza?',
     answer: 'By the Circle Area Theorem, α = πr² = π(12)² = 144π square inches (about 452.4).',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, [['12', K.gold, 'tex']]);
     ctx.say();
     const f = S.pz, q = S.eq;
     await ctx.play(FadeIn(f.restFill, { runTime: 0.8 }));
@@ -322,12 +327,14 @@
     ctx.say();
     const f = S.pz, q = S.eq;
     await ctx.play(FadeOut(f.restFill, { runTime: 0.6 }));
-    q.add('slice', `\\alpha = ${SIXTH}`);
+    q.add('slice', `\\alpha = ${SIXTH} \\cdot`);
+    q.add('sliceV', '= 24\\pi \\approx 75.4');
     await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.4));
     await ctx.play(q.show(['slice']));
     await ctx.wait(0.3);
-    // 144π flies down from the line of the whole pizza
-    await ctx.play(morphX(q, 'slice', `\\alpha = ${SIXTH} \\cdot 144\\pi = 24\\pi \\approx 75.4`, { ids: ['pizza'] }));
+    // 144π flies down from the line of the whole pizza; the product is worked out on the next line
+    await ctx.play(morphX(q, 'slice', `\\alpha = ${SIXTH} \\cdot 144\\pi`, { ids: ['pizza'] }));
+    await ctx.play(q.show(['sliceV']));
   });
 
   beat('fraction', {
@@ -340,7 +347,7 @@
     const f = S.pz, q = S.eq;
     await ctx.play(AnimGroup([Indicate(f.mLab, { scale: 1.15, runTime: 0.9 }), Indicate(q.line('six'), { scale: 1.1, runTime: 0.9 })]));
     // ⅙ fades; 60 flies in from the arc's label and 360 from the line above
-    await ctx.play(morphX(q, 'slice', `\\alpha = ${SHARE} \\cdot 144\\pi = 24\\pi \\approx 75.4`,
+    await ctx.play(morphX(q, 'slice', `\\alpha = ${SHARE} \\cdot 144\\pi`,
       { ids: ['six'], labels: [f.mLab], key: [[SIXTH, null], [null, SHARE]], runTime: 1.3 }));
   });
 
@@ -381,7 +388,7 @@
     { id: 'share', label: `\\tfrac{${tc(K.lav, 'm')}}{360}`, value: () => L.m / 360, dp: 3, color: K.white },
     { id: 'area', text: () => `area $= ${FIG.num(FIG.sectorPi(L.m, P.inches))}\\pi$ in²`, color: K.peri },
   ];
-  const ANY_DONE = 'Whatever its arc measures, the sector takes $\\tfrac{m}{360}$ of the pizza, and so $\\tfrac{m}{360}$ of the pizza’s area.';
+  const ANY_DONE = 'Whatever its arc measures, the sector is $\\tfrac{m}{360}$ of the pizza, so its area is $\\tfrac{m}{360}$ of $144\\pi$.';
   const ANY_DONE_T = 'A sector takes $\\tfrac{m}{360}$ of the area.';
   beat('any-angle', {
     learn: 'Drag the white dot B around the pizza to change the slice. Make it thinner, then bigger than half. Watch $m$, its arc’s measure.',
@@ -395,8 +402,8 @@
     const st = ctx.store;
     const f = (S.sec = liveSector(ctx)), L = f.L;
     const rd = (S.read = CH7.readout(ctx.scene, sectorRows(L)));
-    S.count = words(ctx, 'slices tried: 0 of 2', [0, -P.R - 0.6], K.muted, { size: ctx.narrow ? 13 : 15 });
-    frameNow(ctx, pbox(ctx), rd.inset());
+    S.count = words(ctx, 'slices tried: 0 of 2', [0, LIVE.countY], K.muted, { size: ctx.narrow ? 13 : 15 });
+    frameNow(ctx, lbox(ctx), rd.inset());
     await ctx.play(f.show());
     const hd = (S.hd = handle(ctx, {
       id: 'B', label: 'Point B: drag it around the pizza to change the slice',
@@ -429,7 +436,7 @@
   });
 
   beat('sector-theorem', {
-    learn: 'This is the *Sector Area Theorem*: a sector whose arc measures $m^\\circ$ has area $\\tfrac{m}{360}\\pi r^2$. The slice showed why.',
+    learn: 'The *Sector Area Theorem*: a sector whose arc measures $m^\\circ$ has area $\\tfrac{m}{360}\\pi r^2$. The slice showed why: its share of 360° is its share of the area.',
     teach: 'Sector Area Theorem: $\\tfrac{m}{360}\\pi r^2$.',
     ask: 'What does the Sector Area Theorem say?',
     answer: 'A sector whose arc measures m° has area (m/360)πr²: its arc is m/360 of the 360° around the center, so the sector is m/360 of the circle’s area πr².',
@@ -444,13 +451,13 @@
 
   // ================================================================== the rest of the pizza
   beat('rest', {
-    learn: 'What is left of the pizza is a sector too. Its arc is the major arc, so it measures $360^\\circ - 60^\\circ = 300^\\circ$.',
+    learn: 'The rest is a sector too: the same radii OA and OB, with the major arc between them, ${360^\\circ - 60^\\circ = 300^\\circ}$.',
     teach: 'The rest: a sector with a 300° arc.',
     ask: 'Why is the rest of the pizza a sector, and what does its arc measure?',
-    answer: 'It is enclosed by the radii OA and OB and an arc, the major arc from B around to A. A major arc measures 360° minus its minor arc: 360° − 60° = 300°.',
+    answer: 'It is cut off by one arc, the major arc from B around to A, and the radii OA and OB to that arc’s ends. A major arc measures 360° minus its minor arc: 360° − 60° = 300°.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['300^\\circ', K.lav, 'tex']]);
     ctx.say();
     frameNow(ctx, pbox(ctx));
     await ctx.play(cutPizza(ctx));
@@ -462,9 +469,9 @@
   });
 
   const REST_SAY = {
-    a120: 'Yes, $120\\pi$. The rest takes 300 of the 360 degrees, $\\tfrac{300}{360} = \\tfrac{5}{6}$ of $144\\pi$. It checks: $144\\pi - 24\\pi = 120\\pi$.',
+    a120: 'Yes, $120\\pi$. The rest takes 300 of the 360 degrees, $\\tfrac{300}{360} = \\tfrac{5}{6}$ of $144\\pi$. It checks: ${144\\pi - 24\\pi = 120\\pi}$.',
     a300: '300 is the arc’s measure in degrees, not an area. The rest is $\\tfrac{300}{360} = \\tfrac{5}{6}$ of the pizza: $\\tfrac{5}{6}(144\\pi) = 120\\pi$.',
-    a144: '$144\\pi$ is the whole pizza. Take the slice away: $144\\pi - 24\\pi = 120\\pi$, which is $\\tfrac{300}{360}$ of $144\\pi$.',
+    a144: '$144\\pi$ is the whole pizza. Take the slice away: ${144\\pi - 24\\pi = 120\\pi}$, which is $\\tfrac{300}{360}$ of $144\\pi$.',
   };
   beat('rest-q', {
     learn: 'How large is the rest of the pizza, in square inches? Tap a box below.',
@@ -579,13 +586,13 @@
     ctx.say();
     const f = S.pz, q = S.eq;
     await ctx.play(FadeOut(f.rimPink, { runTime: 0.6 }));
-    q.add('crust', `\\text{crust} = ${SHARE}`);
-    q.add('crustV', '\\approx 12.57\\text{ in}', { color: K.muted });
+    q.add('crust', `\\text{crust} = ${SHARE} \\cdot`);
+    q.add('crustV', '= 4\\pi \\approx 12.57\\text{ in}');
     await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.4));
     await ctx.play(q.show(['crust']));
     await ctx.wait(0.3);
-    // 24π flies down from the circumference
-    await ctx.play(morphX(q, 'crust', `\\text{crust} = ${SHARE} \\cdot 24\\pi = 4\\pi`, { ids: ['c'] }));
+    // 24π flies down from the circumference; the product is worked out on the next line
+    await ctx.play(morphX(q, 'crust', `\\text{crust} = ${SHARE} \\cdot 24\\pi`, { ids: ['c'] }));
     await ctx.play(q.show(['crustV']));
   });
 
@@ -644,7 +651,7 @@
   const ARC_DONE = 'A wider angle or a bigger radius makes the arc longer. But its measure $m$ depends on the angle alone.';
   const ARC_DONE_T = '$\\ell$ grows with both; $m$ with the angle only.';
   beat('arc-drag', {
-    learn: 'Two white dots: B changes the arc’s angle, A changes the radius. Drag both. Which numbers change, $m$ or $\\ell$?',
+    learn: 'Two white dots: B turns the central angle, A changes the radius. Drag both. Which numbers change, $m$ or $\\ell$?',
     teach: 'Drag the white dots A and B.',
     ask: 'When the angle or the radius of an arc changes, which change: its measure m, its length ℓ, or both?',
     answer: 'Turning B changes both m and ℓ; sliding A (the radius) changes only ℓ. The length depends on the angle and the radius; the measure on the angle alone.',
@@ -655,8 +662,8 @@
     const st = ctx.store;
     const f = (S.arc = liveArc(ctx)), L = f.L;
     const rd = (S.read = CH7.readout(ctx.scene, arcRows(L)));
-    S.count = words(ctx, 'dots moved: 0 of 2', [0, -P.R - 0.6], K.muted, { size: ctx.narrow ? 13 : 15 });
-    frameNow(ctx, pbox(ctx), rd.inset());
+    S.count = words(ctx, 'dots moved: 0 of 2', [0, LIVE.countY], K.muted, { size: ctx.narrow ? 13 : 15 });
+    frameNow(ctx, lbox(ctx), rd.inset());
     await ctx.play(f.show());
     const hb = (S.hb = handle(ctx, {
       id: 'B', label: 'Point B: drag it around to change the arc’s angle',
@@ -713,8 +720,9 @@
   });
 
   // ================================================================== the bulldog (your turn)
-  // our own small line-art bulldog, facing left, its collar at the rope's end; `at` is a function (it follows the rope)
-  function dogArt(ctx, at) {
+  // our own small line-art bulldog, facing left, its collar at the rope's end; `at` is a function (it follows the rope), and
+  // `shift` the dog's offset from that end
+  function dogArt(ctx, at, shift) {
     const s = 1.9;
     const shape = [
       { pts: FIG.arcPts([0.55, -0.15], 1, 0, 360, 40).map(([x, y]) => [0.55 + (x - 0.55) * 0.95, -0.15 + (y + 0.15) * 0.5]), closed: true }, // body
@@ -728,7 +736,7 @@
     return shape.map((p) => {
       const local = p.pts.map(([x, y]) => [x * s, y * s]);
       const m = new PathMob(local, { closed: !!p.closed, stroke: K.white, width: 1.5, z: 11, join: 'round', cap: 'round' });
-      m.addUpdater((mm) => { const c = at(); mm.pts = local.map(([x, y]) => [c[0] + x + 0.3, c[1] + y - 0.45]); });
+      m.addUpdater((mm) => { const c = at(), d = shift(); mm.pts = local.map(([x, y]) => [c[0] + x + d[0], c[1] + y + d[1]]); });
       return m;
     });
   }
@@ -738,6 +746,14 @@
     if (R.mode === 'long') { const c = DOG.parts[1].c; return [T, c, FIG.polar(c, DOG.parts[1].r, h)]; }
     if (R.mode === 'wide') { const c = DOG.parts[2].c; return [T, c, FIG.polar(c, DOG.parts[2].r, h)]; }
     return [T, FIG.polar(T, DOG.rope, h)];
+  }
+  // where the dog sits beside the rope's end: as the rope comes round onto a wall of the shed, the dog stays outside it
+  // (right of the 12-foot wall's far end, above the 10-foot wall's top) instead of being drawn on the roof
+  function dogShift(R) {
+    const c01 = (x) => Math.min(1, Math.max(0, x));
+    if (R.mode === 'long') return [0.3 + 1.9 * c01(R.h / 90), -0.45];
+    if (R.mode === 'wide') { const t = 1 - c01(R.h / 30); return [0.3 + 0.6 * t, -0.45 + 2.4 * t]; }
+    return [0.3, -0.45];
   }
   function dogFig(ctx) {
     const R = (S.rope = { mode: 'big', h: DOG.rest });
@@ -753,8 +769,10 @@
     f.rope = open(ropePts(R), { stroke: K.gold, width: 2.5, z: 9 });
     f.rope.addUpdater((m) => { m.pts = ropePts(R); });
     f.knot = new Dot(DOG.T, { r: 4, style: { fill: K.gold, stroke: 'none' }, z: 10 });
+    // the gold "15 ft" stays where the rope first lay, inside the big sector, beside that radius, through the sum: the 15 in
+    // the equations links to it (beside the walls it would read as a length of the shed)
     f.ropeLab = label(ctx, '15\\text{ ft}', FIG.polar(DOG.T, 8.2, DOG.rest + 16), K.gold, { size: ctx.narrow ? 13 : 16 });
-    f.dog = dogArt(ctx, () => { const p = ropePts(R); return p[p.length - 1]; });
+    f.dog = dogArt(ctx, () => { const p = ropePts(R); return p[p.length - 1]; }, () => dogShift(R));
     // what the dog can reach, violet: each sector grows from its first edge as the rope sweeps it
     const between = (p, a, b) => (Math.abs(b - a) < 0.01 ? [p.c, p.c, p.c] : FIG.sectorPts(p.c, p.r, Math.min(a, b), Math.max(a, b), 60));
     f.fills = DOG.parts.map((p) => {
@@ -765,8 +783,11 @@
     });
     // their angles, lavender: 270° at T, the two 90° corners
     f.angs = DOG.parts.map((p) => open(FIG.arcPts(p.c, p.id === 'big' ? 2.2 : 1.1, p.d0, p.d1, 48), { stroke: K.lav, width: 2.5, z: 8 }));
-    f.ang270 = label(ctx, '270^\\circ', FIG.polar(DOG.T, 3.6, 200), K.lav, { size: ctx.narrow ? 13 : 16 });
-    f.lab3 = label(ctx, '3\\text{ ft}', FIG.polar(DOG.parts[1].c, 4.2, 40), K.gold, { size: ctx.narrow ? 13 : 16 });
+    f.ang270 = label(ctx, '270^\\circ', FIG.polar(DOG.T, 4.4, 210), K.lav, { size: ctx.narrow ? 13 : 16 });
+    // the two 90° corners: each label up and to the right of its mark, inside its small sector
+    f.ang90 = [DOG.parts[1], DOG.parts[2]].map((p) => label(ctx, '90^\\circ', p.c, K.lav, { size: ctx.narrow ? 13 : 16, dx: 22 * k, dy: -22 * k }));
+    // 3 ft under the radius it labels (past the 12-foot wall, like "12 ft"), 5 ft past the arc above the top corner
+    f.lab3 = label(ctx, '3\\text{ ft}', [DOG.parts[1].c[0] + DOG.parts[1].r / 2, 0], K.gold, { size: ctx.narrow ? 13 : 16, dy: 14 * k });
     f.lab5 = label(ctx, '5\\text{ ft}', FIG.polar(DOG.parts[2].c, 6.2, 55), K.gold, { size: ctx.narrow ? 13 : 16 });
     f.show = () => Succession([
       AnimGroup([FadeIn(f.shedFill, { runTime: 0.6 }), Create(f.shed, { runTime: 1 }), FadeIn(f.fills, { runTime: 0.1 })]),
@@ -805,13 +826,13 @@
   const DOG_NEAR = DOG.near;
 
   beat('bulldog', {
-    learn: 'Dilcue’s bulldog is on a rope 15 feet long, tied at a corner of a shed that measures 12 feet by 10 feet.',
+    learn: 'Seen from above: Dilcue’s bulldog is tied by a 15-foot rope to a corner of a shed 12 feet by 10 feet.',
     teach: 'A 15-foot rope tied at a shed’s corner.',
     ask: 'What does the picture show?',
     answer: 'A shed seen from above, 12 feet by 10 feet, and a bulldog on a 15-foot rope tied at one of its corners.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, [['15 feet', K.gold, 'text']]);
+    tints(ctx, [['15-foot', K.gold, 'text']]);
     ctx.say();
     frameNow(ctx, DOG_NEAR);
     const f = (S.dog = dogFig(ctx));
@@ -852,9 +873,10 @@
     ask: 'What can the dog reach with the rope pulled straight from the corner?',
     answer: 'A sector of radius 15 whose arc measures 270°: three quarters of the circle, since the shed fills the last quarter. Its area is (270/360)π(15)² = 168.75π.',
   }, async (ctx) => {
+    tints(ctx, [['270°', K.lav, 'text'], ['15', K.gold, 'text']]);
     ctx.say();
     const f = S.dog;
-    await ctx.play(fadeAll([...S.opts, f.ropeLab], 0.4));
+    await ctx.play(fadeAll(S.opts, 0.4));
     S.opts = null;
     const q = (S.eq = eqsAt(ctx));
     q.add('big', partTex(big));
@@ -866,11 +888,12 @@
   });
 
   beat('reach-corners', {
-    learn: 'Along the 12-foot wall, 3 feet of rope is left past the corner: a 90° sector. Along the 10-foot wall, 5 feet is left: another.',
+    learn: 'Past the 12-foot wall, ${15 - 12 = 3}$ feet of rope swings a 90° sector; past the 10-foot wall, ${15 - 10 = 5}$ feet.',
     teach: 'Two 90° sectors, radii 3 and 5 feet.',
     ask: 'Where else can the dog reach, once the rope bends around a corner of the shed?',
     answer: 'Past the far corner of the 12-foot wall, 15 − 12 = 3 feet of rope sweeps a 90° sector; past the corner of the 10-foot wall, 15 − 10 = 5 feet sweeps another. Areas (90/360)π(3)² = 2.25π and (90/360)π(5)² = 6.25π.',
   }, async (ctx) => {
+    tints(ctx, [['3', K.gold, 'tex'], ['5', K.gold, 'tex'], ['90°', K.lav, 'text']]);
     ctx.say();
     const f = S.dog, q = S.eq;
     q.add('long', partTex(long));
@@ -878,11 +901,11 @@
     await ctx.play(frame(ctx, DOG_BOX(ctx), q.inset(), 0.5));
     // past the corner at the end of the 12-foot wall
     await ctx.play(sweep('long', long.d0, long.d1, 1.3));
-    await ctx.play(AnimGroup([Create(f.angs[1], { runTime: 0.5 }), Write(f.lab3, { runTime: 0.5 }), q.show(['long'])]));
+    await ctx.play(AnimGroup([Create(f.angs[1], { runTime: 0.5 }), Write(f.ang90[0], { runTime: 0.5 }), Write(f.lab3, { runTime: 0.5 }), q.show(['long'])]));
     // and past the corner at the end of the 10-foot wall
     await ctx.play(blink([f.rope, ...f.dog], () => { S.rope.mode = 'wide'; S.rope.h = 90; }, 0.6));
     await ctx.play(sweep('wide', 90, 0, 1.3));
-    await ctx.play(AnimGroup([Create(f.angs[2], { runTime: 0.5 }), Write(f.lab5, { runTime: 0.5 }), q.show(['wide'])]));
+    await ctx.play(AnimGroup([Create(f.angs[2], { runTime: 0.5 }), Write(f.ang90[1], { runTime: 0.5 }), Write(f.lab5, { runTime: 0.5 }), q.show(['wide'])]));
   });
 
   beat('your-turn-sum', {
@@ -929,7 +952,7 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    'A *sector* is the region enclosed by two radii of a circle and the arc joining their ends.',
+    'A *sector* is the region cut off by one arc of a circle and the radii to that arc’s two ends.',
     'Sector Area Theorem: a sector whose arc measures $m^\\circ$ has area $\\tfrac{m}{360}\\pi r^2$.',
     'Arc Length Theorem: that arc has length $\\ell = \\tfrac{m}{360} \\cdot 2\\pi r$. Its measure $m$ is in degrees; its length $\\ell$ in inches, feet or other units.',
   ];
@@ -937,7 +960,7 @@
     learn: 'Keep these: a sector or an arc of $m^\\circ$ is $\\tfrac{m}{360}$ of the whole circle, of its area or of its circumference.',
     teach: 'Takeaway: the share $\\tfrac{m}{360}$.',
     ask: 'What are the things to keep from this lesson?',
-    answer: 'A sector is enclosed by two radii and the arc joining their ends; a sector whose arc measures m° has area (m/360)πr²; the arc has length ℓ = (m/360) · 2πr; m is in degrees, ℓ in units of length.',
+    answer: 'A sector is cut off by one arc of a circle and the radii to that arc’s two ends; a sector whose arc measures m° has area (m/360)πr²; the arc has length ℓ = (m/360) · 2πr; m is in degrees, ℓ in units of length.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
@@ -956,7 +979,7 @@
     return { line: seg(p, q, { width: lw(ctx), z: 8 }), heads: [head(q, u), head(p, [-u[0], -u[1]])], ...o };
   }
   beat('teaser', {
-    learn: 'Next: geometry leaves the flat page. A line above the ground can run on forever and never meet it. How else can a line and a plane sit?',
+    learn: 'Next: geometry leaves the flat page. The flat shape is a plane, like the ground, and the line above never meets it. How else can they sit?',
     teach: 'Next: lines and planes in space.',
     ask: 'How can a line and a plane sit in space?',
     answer: 'The next chapter answers it: a line can run above a plane and never meet it (like a railing above the ground), cross it, or stand perpendicular to it.',

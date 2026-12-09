@@ -52,6 +52,10 @@
   // edge OA stays at 60°; B goes around, so the arc measures m from 10° to 350° in steps of 5°.
   // The live arc's radius runs from 4 to 12 inches in steps of 0.5 (A slides along its 60° radius).
   F.LIVE = { a0: 60, mMin: 10, mMax: 350, snap: 5, rMin: 4, rMax: 12, rSnap: 0.5 };
+  // the gray counter sits well under the circle, so B's name never lands on it when B is near the bottom; the box reaches it
+  F.LIVE.countY = -F.PIZZA.R - 1.4;
+  F.LIVE.box = [-5, -5.4, 5, 4.6];
+  F.LIVE.boxNarrow = [-4.4, -5.4, 4.4, 4.8];
   // the arc measure for a pointer at heading h (degrees), kept off the closed wedge around A and continuous with prev:
   // a heading in that wedge sticks to the end the slice was nearer
   F.LIVE.mFrom = (h, prev) => {

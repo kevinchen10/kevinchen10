@@ -87,7 +87,7 @@ async function answer(page, id, wrong) {
 }
 async function explore(page, id) {
   if (id === 'any-angle') { await drag(page, at(120), at(90)); await drag(page, at(90), at(180)); await drag(page, at(180), at(300)); return; }
-  if (id === 'arc-drag') { await drag(page, at(120), at(180)); await drag(page, at(60), at(60, 6 * FIG.PIZZA.scale)); return; }
+  if (id === 'arc-drag') { await drag(page, at(120), at(180)); await drag(page, at(60), at(60, 8 * FIG.PIZZA.scale)); return; }
   throw new Error(`no explore for ${id}`);
 }
 const NAMES = new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'); // names that must never appear, encoded
@@ -124,6 +124,9 @@ test('the lesson’s numbers: the pizza, its slice and crust, the rest, and the 
   assert.equal(FIG.LIVE.mFrom(62, 20), 10);
   assert.equal(FIG.LIVE.mFrom(58, 300), 350);
   assert.equal(FIG.LIVE.rFrom(1.8), 6);
+  assert.equal(FIG.LIVE.rFrom(8 * FIG.PIZZA.scale), 8);
+  assert.equal(FIG.fix(FIG.arcLength(120, 8), 2), '16.76', 'the arc-drag walkthrough ends on a length other than the start');
+  assert.ok(FIG.LIVE.countY < -FIG.PIZZA.R - 1 && FIG.LIVE.box[1] < FIG.LIVE.countY, 'the counter sits under B’s lowest name, inside the box');
 });
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
@@ -283,9 +286,9 @@ test('the lesson’s numbers on screen: the pizza’s area, the slice, the rest,
   await go('pizza-area');
   assert.ok((await labels()).includes('α=π(12)2=144π'), await labels());
   await go('slice-area');
-  assert.ok((await labels()).includes('α=61⋅144π=24π≈75.4'), await labels());
+  assert.ok((await labels()).includes('α=61⋅144π') && (await labels()).includes('=24π≈75.4'), await labels());
   await go('fraction');
-  assert.ok((await labels()).includes('α=36060⋅144π=24π≈75.4'), await labels());
+  assert.ok((await labels()).includes('α=36060⋅144π') && (await labels()).includes('=24π≈75.4'), await labels());
   assert.equal(await go('any-angle'), 'exploring');
   assert.match(await scr(), /slicestried:0of2/);
   assert.match(await scr(), /area=24πin²/);
@@ -301,14 +304,14 @@ test('the lesson’s numbers on screen: the pizza’s area, the slice, the rest,
   await go('circumference');
   assert.ok((await labels()).includes('c=2π(12)=24π'), await labels());
   await go('crust-a');
-  assert.ok((await labels()).includes('crust=36060⋅24π=4π') && (await labels()).includes('≈12.57in'), await labels());
+  assert.ok((await labels()).includes('crust=36060⋅24π') && (await labels()).includes('=4π≈12.57in'), await labels());
   await go('m-vs-l');
   assert.ok((await labels()).includes('ℓAB=4πin'), await labels());
   assert.equal(await go('arc-drag'), 'exploring');
   assert.match(await scr(), /dotsmoved:0of2/);
   await explore(page, 'arc-drag');
-  // 120° of radius 6: ℓ = (120/360) · 2π · 6 = 4π ≈ 12.57
-  assert.match(await scr(), /ℓ=12\.57in/);
+  // 120° of radius 8: ℓ = (120/360) · 2π · 8 ≈ 16.76, so ℓ visibly changed from the starting 12.57
+  assert.match(await scr(), /ℓ=16\.76in/);
   await go('arc-theorem');
   assert.match(await scr(), /ArcLengthTheorem/);
   await go('resolve');
@@ -328,13 +331,13 @@ test('the explores lock Continue until done, and keep their state when the lesso
   assert.equal(await locked(), true);
   await drag(page, at(90), at(180));
   await drag(page, at(180), at(300));
-  assert.match(await text(page, '#caption'), /^Whatever its arc measures, the sector takes/);
+  assert.match(await text(page, '#caption'), /^Whatever its arc measures, the sector is/);
   assert.equal(await locked(), false);
   await goTo(page, await idx(page, 'arc-drag'));
   assert.equal(await settle(page), 'exploring');
   await drag(page, at(120), at(180));
   assert.equal(await locked(), true);
-  await drag(page, at(60), at(60, 6 * FIG.PIZZA.scale));
+  await drag(page, at(60), at(60, 8 * FIG.PIZZA.scale));
   assert.match(await text(page, '#caption'), /^A wider angle or a bigger radius makes the arc longer/);
   assert.equal(await locked(), false);
   assert.deepEqual(errors, []);
@@ -352,6 +355,9 @@ test('first-timer order: shown before asked, words defined where they first appe
   assert.doesNotMatch(all, /I have to confess/, 'nothing is taken back in this lesson');
   assert.match(g.slice.learn, /central angle/);
   assert.match(g.sector.learn, /\*sector\*/);
+  // the arc is chosen first, so the definition names one region; the rest of the pizza then fits it with the major arc
+  assert.match(g.sector.learn, /cut off by one arc of a circle/);
+  assert.match(g.rest.learn, /sector too: the same radii OA and OB, with the major arc between them/);
   assert.match(g['arc-m'].learn, /m\\overgroup\{AB\} = 60/);
   assert.match(g['m-vs-l'].learn, /stands for length/);
   assert.match(g['pizza-area'].learn, /Circle Area Theorem/);
@@ -376,7 +382,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await screen(page);
-  assert.match(t, /A sector is the region enclosed by two radii/);
+  assert.match(t, /A sector is the region cut off by one arc of a circle and the radii to that arc’s two ends/);
   assert.match(t, /Sector Area Theorem/);
   assert.match(t, /Arc Length Theorem/);
   await goTo(page, i + 1); await settle(page);
