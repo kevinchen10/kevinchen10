@@ -180,7 +180,7 @@ test('the frog: d = 9.4 ft after the two jumps, 8 ft after the eight guess, 10 f
   assert.ok(t.includes('d=10ft'), t);
   for (const s of ['|8|', '|10|', '|12|']) assert.ok(`|${t}|`.includes(s), `${s} on the tape in ${t}`);
   assert.ok(!`|${t}|`.includes('|2|'), `the tape marks no 2 ft: ${t}`);
-  assert.match(await capS(o.page), /straightonisthefarthest.*4\+6=10ft/);
+  assert.match(await capS(o.page), /^No:12ftistoofar\.Evenjumpingstraighton,itgetsonly4\+6=10ftaway\.$/);
   assert.deepEqual(errors, []);
   await o.ctx.close();
 });
@@ -270,11 +270,16 @@ test('captions take the colors of what they name: the jumps, d, the sides and th
   assert.ok(has(l, '4 ft', 'rgb(240, 172, 95)') && has(l, '6 ft', 'rgb(238, 143, 198)') && has(l, 'd', 'rgb(92, 208, 179)'), JSON.stringify(l));
   l = await tints('proof-figure');
   assert.ok(has(l, 'AB', 'rgb(240, 172, 95)') && has(l, 'BC', 'rgb(238, 143, 198)') && has(l, 'AC', 'rgb(92, 208, 179)'), JSON.stringify(l));
-  // a rainbow is a defect: no caption tints more than three symbols
+  // the 4 and the 6 of a sum take their jumps' colors, beside d
+  for (const id of ['no-turn', 'turned', 'resolve']) {
+    l = await tints(id);
+    assert.ok(has(l, '4', 'rgb(240, 172, 95)') && has(l, '6', 'rgb(238, 143, 198)') && has(l, 'd', 'rgb(92, 208, 179)'), `${id}: ${JSON.stringify(l)}`);
+  }
+  // a rainbow is a defect: no caption tints more than three symbols (a symbol named twice, like d in words and in d < 4 + 6, is one)
   const n = await page.evaluate(() => window.LESSON.beats.length);
   for (let i = 1; i < n; i++) {
     await goTo(page, i); await settle(page);
-    const k = (await page.evaluate(PIECES)).length;
+    const k = new Set((await page.evaluate(PIECES)).map(([w, c]) => `${w}|${c}`)).size;
     const id = await page.evaluate(() => document.body.dataset.beatId);
     assert.ok(k <= 3, `${id} tints ${k} symbols`);
   }
@@ -338,15 +343,21 @@ test('first-timer order, the confession, and no answer given before it is asked'
   assert.match(g.theorem.learn, /\*Triangle Inequality Theorem\*/);
   // the turn is free in the guesses; the explore asks for what it reveals; the bound holds only with a triangle
   assert.match(g.eight.learn, /may turn any amount/);
-  assert.match(g['swing-jump'].learn, /Can d ever come out above 10 ft\?$/);
+  assert.match(g['swing-jump'].learn, /past straight up\. Can d go past 10 ft\?$/);
   assert.match(g['no-turn'].learn, /no triangle\.$/);
   // the construction is discovered, not announced: why the obvious route fails, the idea as a question, then the steps
   assert.match(g.bent.learn, /Unequal Angles Theorem.*not one side/);
   assert.match(g.straighten.learn, /\?$/);
-  assert.match(g.join.learn, /one triangle, ACD/);
+  assert.match(g.join.learn, /AD faces the angle at C and AC faces the angle at D: we must compare those two angles/);
   // the lesson stays with the opening question: no smallest distance, no 2-to-10 band
   assert.doesNotMatch(JSON.stringify(ids.map((x) => g[x].learn)), /\b2 ft|d > 2|straight back/);
-  assert.match(g.detour.learn, /donkey/);
+  assert.match(g.detour.learn, /opening quote calls this obvious even to an ass, a donkey\.$/);
+  assert.doesNotMatch(g.detour.learn, /food/);
+  // a postulate or theorem is named where it is used
+  assert.match(g.swing.learn, /BD = BC \(Ruler Postulate\)/);
+  assert.match(g.part.learn, /Betweenness of Rays Theorem/);
+  // no answer before the live figure: the twelve feedback stops at straight on
+  assert.doesNotMatch(JSON.stringify(g.twelve), /closer/);
   assert.doesNotMatch(g.isosceles.learn, /base angles/);
   assert.doesNotMatch(g.teaser.learn, /wherever/);
   const upTo = (id) => JSON.stringify(ids.slice(0, ids.indexOf(id) + 1).map((x) => g[x].learn));
@@ -380,6 +391,26 @@ test('the hook is resolved: d < 4 + 6 becomes d < 10, with the jump at 8 ft and 
   const t = await labelsText(page);
   assert.ok(t.includes('d<10') && t.includes('d=8ft') && t.includes('12') && !t.includes('d<4+6'), t.join('|'));
   assert.match(await capS(page), /8ftfits,12ftnever,and10ftonlystraighton\.$/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('straight on, d drops below the tape with its name centered under it; the laptop frames the jumps in the middle', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const where = () => page.evaluate(() => {
+    const r = window.scene.svg.getBoundingClientRect(), s = (w) => window.scene.cam.toScreen(w);
+    const d = [...document.querySelectorAll('.lbl')].find((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '') === 'd'; });
+    const b = d.getBoundingClientRect();
+    return { dx: b.left + b.width / 2 - r.left, dy: b.top + b.height / 2 - r.top, x5: s([5, 0])[0], y0: s([0, 0])[1], xS: s([0, 0])[0], xF: s([8.6, 3.86])[0], w: r.width };
+  });
+  await goTo(page, await idx(page, 'two-jumps')); await settle(page);
+  let p = await where();
+  const mid = (p.xS + p.xF) / 2;
+  assert.ok(Math.abs(mid - p.w / 2) < 0.08 * p.w, `the jumps sit near the middle (${mid} of ${p.w})`);
+  await goTo(page, await idx(page, 'no-turn')); await settle(page);
+  p = await where();
+  assert.ok(p.dy > p.y0 + 40, `d's name sits under the tape's numbers (${p.dy} vs the tape at ${p.y0})`);
+  assert.ok(Math.abs(p.dx - p.x5) < 6, `d's name is centered under S to F (${p.dx} vs ${p.x5})`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
