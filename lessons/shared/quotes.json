@@ -526,5 +526,69 @@
     "attributed": false,
     "ask": "Doubling each side of a square gave the boy a square four times as large. What does that say about the area of any similar polygon whose sides are doubled?",
     "answer": "Its perimeter doubles, but its area is multiplied by 2 × 2 = 4. Areas of similar polygons go with the square of the ratio of their sides."
+  },
+  "15-1-lines-and-planes-in-space": {
+    "text": "A straight line is at right angles to a plane when it makes right angles with all the straight lines which meet it and are in the plane.",
+    "who": "Euclid (fl. c. 300 BC)",
+    "source": "Elements, Book XI, Definition 3, c. 300 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "Why does a line need to be square to every line through its foot in the plane, not just one?",
+    "answer": "One right angle is not enough: a leaning pole can be square to one line in the ground and still tilt. Being perpendicular to the plane means square to all of them."
+  },
+  "15-2-rectangular-solids": {
+    "text": "To earth, then, let us assign the cubical form; for earth is the most immoveable of the four.",
+    "who": "Plato (c. 428–348 BC)",
+    "source": "Timaeus, c. 360 BC (trans. Benjamin Jowett, 1871)",
+    "attributed": false,
+    "ask": "Why might a box with square corners seem the steadiest shape to rest on the ground?",
+    "answer": "Its flat faces meet at right angles, so it sits flat and does not roll or tip easily. That same corner geometry is what makes its volume length times width times height."
+  },
+  "15-3-prisms": {
+    "text": "A prism is a solid figure contained by planes, two of which, namely those which are opposite, are equal, similar and parallel, while the rest are parallelograms.",
+    "who": "Euclid (fl. c. 300 BC)",
+    "source": "Elements, Book XI, Definition 13, c. 300 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "Which faces of a prism are the two special ones, and what shape are all the others?",
+    "answer": "The two opposite bases are congruent and parallel; every other face is a parallelogram (a rectangle in a right prism)."
+  },
+  "15-4-the-volume-of-a-prism": {
+    "text": "Parallelepipedal solids which are on equal bases and of the same height are equal to one another.",
+    "who": "Euclid (fl. c. 300 BC)",
+    "source": "Elements, Book XI, Proposition 31, c. 300 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "If two boxes have the same base area and the same height, must they hold the same amount, even if one leans?",
+    "answer": "Yes. A leaning stack of the same layers holds as much as a straight one, so volume is base area times height."
+  },
+  "15-5-pyramids": {
+    "text": "We must give no small share of the credit to Democritus, who was the first to make the assertion with regard to the said figure, though without proof.",
+    "who": "Archimedes (c. 287–212 BC)",
+    "source": "The Method (letter to Eratosthenes), c. 250 BC (trans. T. L. Heath, 1912)",
+    "attributed": false,
+    "ask": "The claim was that a pyramid is one third of the prism with the same base and height. Why is a third surprising?",
+    "answer": "Many expect half, since the pyramid tapers to a point. Three pyramids of equal base and height exactly fill the prism."
+  },
+  "15-6-cylinders-and-cones": {
+    "text": "Any cone is a third part of the cylinder which has the same base with it and equal height.",
+    "who": "Euclid (fl. c. 300 BC)",
+    "source": "Elements, Book XII, Proposition 10, c. 300 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "How would you check, with a cone-shaped cup and a can of the same size, that this is true?",
+    "answer": "Fill the cone and pour it into the can: it takes three cones to fill it. So the cone's volume is one third of base area times height."
+  },
+  "15-7-spheres": {
+    "text": "The surface of any sphere is equal to four times the greatest circle in it.",
+    "who": "Archimedes (c. 287–212 BC)",
+    "source": "On the Sphere and Cylinder, Book I, Proposition 33, c. 225 BC (trans. T. L. Heath)",
+    "attributed": false,
+    "ask": "What is the greatest circle in a sphere, and what area formula does this statement give?",
+    "answer": "It is a circle through the center, with the sphere's radius. Four times its area is 4πr², the sphere's surface area."
+  },
+  "15-8-similar-solids": {
+    "text": "If one wishes to maintain in a great giant the same proportion of limb as in an ordinary man, he must find a harder and stronger material for the bones.",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "Two New Sciences, 1638 (trans. Stillman Drake, 1974; Crew and de Salvio, 1914)",
+    "attributed": false,
+    "ask": "Why can't a person scaled up ten times in every direction just walk around as before?",
+    "answer": "Weight grows with volume (ten cubed) but bone strength with cross-section area (ten squared), so the scaled-up bones carry far more load per area."
   }
 }
