@@ -60,16 +60,23 @@
   const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
   // an instant step inside a Succession (it also runs when the Anim is only finished, in a replay)
   const now = (fn) => new E.Anim({ runTime: 0.01 }, { begin: fn });
-  // a face of a solid lights up light gray for a moment
-  const blink = (solid, k, opacity = 0.35) => E.Succession([solid.fillFace(k, K.light, { opacity, runTime: 0.3 }), E.Wait(0.15), solid.fillFace(k, null, { runTime: 0.3 })]);
+  // a face of a solid lights up light gray for a moment, then takes back its own fill (restore { color, opacity }) or none
+  const blink = (solid, k, opacity = 0.35, restore = null) => E.Succession([solid.fillFace(k, K.light, { opacity, runTime: 0.3 }), E.Wait(0.15),
+    restore ? solid.fillFace(k, restore.color, { opacity: restore.opacity, runTime: 0.3 }) : solid.fillFace(k, null, { runTime: 0.3 })]);
   // a net's face (a fill mob) takes a color
   const paint = (m, color, opacity = 0.25, runTime = 0.6) => E.Succession([now(() => m.set({ fill: color, fillOpacity: 0 })), E.Transform(m, { fillOpacity: opacity }, { runTime })]);
   // a label drawn on a small black patch (it hides the lines it sits on)
+  const backed = (lab) => {
+    const mk = lab.createEl;
+    lab.createEl = function () { const el = mk.call(this); el.style.background = '#000'; el.style.padding = '0 3px'; el.style.borderRadius = '3px'; return el; };
+    return lab;
+  };
   // a word at a 3D point (plain text, never tinted)
   const word = (sp, p3, s, o = {}) => Text(s, { at: () => sp.view().project(P3(p3)), size: o.size || 15, color: o.color || K.muted, z: 9, dx: o.dx || 0, dy: o.dy || 0 });
   // a gray number that counts up beside a solid
   const tally = (sp, p3) => sp.label(p3, '', { color: K.muted, size: 18, dir: -90, gap: 4 });
-  const countFaces = (solid, names, lab, word1) => E.Succession(names.map((k, i) => AnimGroup([blink(solid, k, 0.4), now(() => lab.setTex(`\\text{${i + 1} ${i ? word1 + 's' : word1}}`))])));
+  // fills: each face's own fill, which it takes back after it blinks
+  const countFaces = (solid, names, lab, word1, fills = {}) => E.Succession(names.map((k, i) => AnimGroup([blink(solid, k, 0.4, fills[k]), now(() => lab.setTex(`\\text{${i + 1} ${i ? word1 + 's' : word1}}`))])));
   const fillsOf = (base, lat, n, bo = 0.25, lo = 0.2) => {
     const f = { base: { color: K.teal, opacity: bo }, top: { color: K.teal, opacity: bo } };
     if (lat) for (let i = 0; i < n; i++) f['lat' + i] = { color: K.peri, opacity: lo };
@@ -87,8 +94,8 @@
   const columnBox = (sp) => boxOf(sp, colPts(COL), 0.9);
 
   beat('postpile', {
-    learn: 'In the Sierra Nevada of California stand the rock columns of the Devils Postpile, some 60 feet tall. Most of them have six sides.',
-    teach: 'Rock columns, some 60 feet tall.',
+    learn: 'In the Sierra Nevada of California stand the rock columns of the Devils Postpile, some of them 60 feet tall. Most have six sides.',
+    teach: 'Rock columns, some of them 60 feet tall.',
     ask: 'What do the rock columns of the Devils Postpile look like?',
     answer: 'Tall columns of rock, some of them 60 feet high. Most have six sides, with a flat top and a flat bottom.',
   }, async (ctx) => {
@@ -166,9 +173,24 @@
 
   // ================================================================== the recipe: planes A and B, R, ℓ
   const RC = FIG.RC, H = RC.H, L0 = RC.L0;
+  const R_MID = [0, 1, 2].map((j) => RC.R.reduce((a, p) => a + p[j], 0) / RC.R.length);
   const top3 = [L0[0], L0[1], H];
   const at3 = (ab) => [top3[0] + ab[0], top3[1] + ab[1], H];
-  const recipeBox = (sp) => {
+  // on a narrow stage: the prism and ℓ at the leans the beats use (or every lean the drag allows), with the smaller plane
+  // patches' names; the patches may run off the sides
+  const patchOf = (ctx) => (ctx.narrow ? RC.patchNarrow : RC.patch);
+  const LEANS = [[0, 0], RC.lean, RC.sway];
+  const DISK = [...Array(16).keys()].map((k) => [RC.disk * Math.cos(k * Math.PI / 8), RC.disk * Math.sin(k * Math.PI / 8)]);
+  const recipeBox = (ctx, sp, leans = LEANS) => {
+    if (ctx.narrow) {
+      const P = RC.patchNarrow, n = [P.a[0] + 0.1 * (P.a[1] - P.a[0]) - 0.3, P.b[0] + 0.12 * (P.b[1] - P.b[0])];
+      const pts = [[n[0], n[1], 0], [n[0], n[1], H]];
+      for (const ab of leans) {
+        const vec = FIG.vecOf(ab);
+        pts.push(...RC.R, ...RC.R.map((p) => v3.add(p, vec)), v3.add(L0, v3.scale(vec, -0.3)), v3.add(L0, v3.scale(vec, 1.3)));
+      }
+      return boxOf(sp, pts, 0.4);
+    }
     const pts = [];
     for (const z of [0, H]) for (const a of RC.patch.a) for (const b of RC.patch.b) pts.push([a, b, z]);
     // ℓ reaches 0.3 of its rise below plane A and above plane B, at any lean the drag allows
@@ -178,7 +200,8 @@
   };
   const recipeWorld = (ctx) => {
     const sp = newSpace(ctx, { pitch: 24 });
-    const pl = (z, name) => sp.plane({ origin: [0, 0, z], u: [1, 0, 0], v: [0, 1, 0], a: RC.patch.a, b: RC.patch.b }, { name });
+    const P = patchOf(ctx);
+    const pl = (z, name) => sp.plane({ origin: [0, 0, z], u: [1, 0, 0], v: [0, 1, 0], a: P.a, b: P.b }, { name });
     S.pA = pl(0, 'A'); S.pB = pl(H, 'B');
     S.R = sp.poly(RC.R, { color: K.teal, width: 2.5, fill: K.teal, fillOpacity: 0.25 });
     S.ab = [0, 0];
@@ -207,9 +230,11 @@
     await wipe(ctx);
     ctx.say();
     const sp = recipeWorld(ctx);
-    camNow(ctx, recipeBox(sp));
+    camNow(ctx, recipeBox(ctx, sp));
+    S.Rname = sp.label(R_MID, 'R', { color: K.teal, size: 20, gap: 0 });
     await ctx.play(LaggedStart([S.pA.show({ runTime: 0.8 }), S.pB.show({ runTime: 0.8 })], { lagRatio: 0.5 }));
     await ctx.play(S.R.show({ runTime: 0.9 }));
+    await ctx.play(S.Rname.show({ runTime: 0.4 }));
   });
 
   const SLIDE_OPTS = [{ id: 'solid', text: 'A solid like the column' }, { id: 'walls', text: 'Only the walls around it' }, { id: 'copy', text: 'Just a copy of R on top' }];
@@ -230,7 +255,7 @@
     S.lift = 0;
     S.q = sp.label([-1, 0, 2.6], '?', { color: K.muted, size: 30, gap: 0 });
     const w = (S.opts = options(ctx, SLIDE_OPTS));
-    await ctx.play(cam(ctx, recipeBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(cam(ctx, recipeBox(ctx, sp), { bottom: w.inset().bottom }, 0.6));
     S.copy.place();
     const rise = new E.Anim({ runTime: 1 }, { update: (t) => { S.lift = 1 * t; ctx.scene.requestRender(); }, finish: () => { S.lift = 1; ctx.scene.requestRender(); } });
     rise.scene = ctx.scene;
@@ -239,17 +264,17 @@
     const g = await ctx.ask(w, { default: 'solid' });
     ctx.say(SLIDE_SAY[g] || SLIDE_SAY.solid, 'The sliding region sweeps out a solid.');
     await ctx.play(w.reveal('solid'));
-    await ctx.play(AnimGroup([S.copy.hide({ runTime: 0.3 }), S.q.hide({ runTime: 0.3 })]));
+    await ctx.play(AnimGroup([S.copy.hide({ runTime: 0.3 }), S.q.hide({ runTime: 0.3 }), S.Rname.hide({ runTime: 0.3 })]));
     S.pr = makePrism(sp);
     S.traces = traceSegs(sp);
     await ctx.play(AnimGroup([now(() => S.traces.forEach((t) => t.place())), S.pr.sweep({ runTime: 1.8 })]));
   });
 
   beat('line-l', {
-    learn: 'We needn’t slide straight up. Draw a line $\\ell$ that crosses both planes but misses $R$. It gives the direction of the slide.',
-    teach: 'A line ℓ: crosses both planes, misses R.',
+    learn: 'We don’t have to slide straight up. Draw a line $\\ell$ that crosses both planes but doesn’t touch $R$; it only sets the slide’s direction.',
+    teach: 'A line ℓ crossing both planes, not R.',
     ask: 'What line do we slide R along?',
-    answer: 'Any line ℓ that crosses both planes but misses R (it does not go through the region). It gives the direction of the slide.',
+    answer: 'Any line ℓ that crosses both planes but doesn’t touch R (it does not go through the region). It only sets the direction of the slide.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -260,7 +285,7 @@
     S.ellName = sp.label(() => v3.lerp(L0, at3(S.ab), 1.22), '\\ell', { size: 22, dir: 0, gap: 10 });
     S.dotA = sp.point(L0, { size: 4 });
     S.dotB = sp.point(() => at3(S.ab), { size: 4 });
-    await ctx.play(cam(ctx, recipeBox(sp), null, 0.6));
+    await ctx.play(cam(ctx, recipeBox(ctx, sp), null, 0.6));
     await ctx.play(S.ell.show({ runTime: 1 }));
     await ctx.play(AnimGroup([S.ellName.show({ runTime: 0.5 }), S.dotA.show({ runTime: 0.4 }), S.dotB.show({ runTime: 0.4 })]));
   });
@@ -275,12 +300,12 @@
     await ctx.play(AnimGroup([now(() => S.traces.forEach((t) => t.place())), S.pr.sweep({ runTime: 2 })]));
   });
 
-  const PRISM_TEXT = 'Take two parallel planes, a polygonal region $R$ in one of them, and a line $\\ell$ that crosses both planes but misses $R$. All the segments parallel to $\\ell$ from a point of $R$ to the other plane make up a prism.';
+  const PRISM_TEXT = 'Take two parallel planes, a polygonal region $R$ in one of them, and a line $\\ell$ that crosses both planes but doesn’t touch $R$. All the segments parallel to $\\ell$ from a point of $R$ to the other plane make up a prism.';
   beat('prism-def', {
     learn: 'All those segments together make up a prism. The rock column is one, slid straight up; this leaning solid is one too.',
     teach: 'Prism: R slid along ℓ.',
     ask: 'What is a prism?',
-    answer: 'Take two parallel planes, a polygonal region R in one, and a line ℓ crossing both planes but missing R. All the segments parallel to ℓ from a point of R to the other plane make up a prism. The column and the leaning solid are both prisms.',
+    answer: 'Take two parallel planes, a polygonal region R in one, and a line ℓ crossing both planes but not touching R. All the segments parallel to ℓ from a point of R to the other plane make up a prism. The column and the leaning solid are both prisms.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -288,7 +313,7 @@
     S.traces.forEach((t) => t.destroy());
     S.traces = [];
     const c = (S.card = cardOf(ctx, 'Prism (definition)', PRISM_TEXT));
-    await ctx.play(cam(ctx, recipeBox(sp), c.inset(), 0.8));
+    await ctx.play(cam(ctx, recipeBox(ctx, sp), c.inset(), 0.8));
     await ctx.play(c.show());
   });
 
@@ -309,7 +334,7 @@
     ], { place: 'top', size: n ? 15 : 18 });
     const st = { up: !!ctx.store.up, lean: !!ctx.store.lean };
     S.counter = T(tiltText(st), counterAt(ctx), { size: n ? 13 : 15, color: K.muted });
-    await ctx.play(AnimGroup([cam(ctx, recipeBox(sp), ins(S.ro.inset(), counterIns(ctx)), 0.8), S.ro.show(), FadeIn(S.counter, { runTime: 0.4 }), S.dotB.hide({ runTime: 0.3 })]));
+    await ctx.play(AnimGroup([cam(ctx, recipeBox(ctx, sp, [...LEANS, ...DISK]), ins(S.ro.inset(), counterIns(ctx)), 0.8), S.ro.show(), FadeIn(S.counter, { runTime: 0.4 }), S.dotB.hide({ runTime: 0.3 })]));
     const proj = sp.onPlane(top3, [1, 0, 0], [0, 1, 0], { disk: RC.disk, snaps: [[0, 0]] });
     sp.spot('upright', at3(RC.spots.upright));
     sp.spot('lean', at3(RC.spots.lean));
@@ -341,7 +366,7 @@
   });
 
   beat('bases', {
-    learn: 'The two faces in the parallel planes are the prism’s bases. A slide keeps every distance, so the bases are congruent.',
+    learn: 'The two faces in the parallel planes are the prism’s bases. A slide (a translation) keeps every distance, so the bases are congruent.',
     teach: 'Bases: congruent, in parallel planes.',
     ask: 'What are the bases of a prism, and why are they congruent?',
     answer: 'The two faces in the parallel planes. The top one is R slid along ℓ, and a slide (a translation) keeps every distance, so the two bases are congruent.',
@@ -349,7 +374,7 @@
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([S.ro.hide(), S.handle.hide(), fadeOf(S.counter, 0.4)]));
-    await ctx.play(AnimGroup([abTo(ctx, RC.lean, 0.9), cam(ctx, recipeBox(sp), null, 0.8)]));
+    await ctx.play(AnimGroup([abTo(ctx, RC.lean, 0.9), cam(ctx, recipeBox(ctx, sp), null, 0.8)]));
     // on a phone the plane names sit left of the prism, so the words go below the bottom base and above the top one
     const lowHigh = (k, sign) => () => {
       const P = S.pr.V3().slice(k, k + 5), v = sp.view();
@@ -381,7 +406,7 @@
     await ctx.play(AnimGroup(S.baseWords.map((l) => l.hide({ runTime: 0.4 }))));
     await ctx.play(S.pr.fillFace('lat2', K.light, { opacity: 0.35 }));
     const w = (S.opts = options(ctx, LAT_OPTS));
-    await ctx.play(cam(ctx, recipeBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(cam(ctx, recipeBox(ctx, sp), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'para' });
     ctx.say(LAT_SAY[g] || LAT_SAY.para, 'Each side face is a parallelogram.');
@@ -391,19 +416,21 @@
   });
 
   beat('lateral-faces', {
-    learn: 'These faces are the lateral faces: lateral means at the side. Each one joins a side of one base to the matching side of the other.',
-    teach: 'Lateral faces: parallelograms.',
+    learn: 'These are the lateral faces (lateral means at the side), joining the two bases. However $\\ell$ leans, each stays a parallelogram.',
+    teach: 'Lateral faces: always parallelograms.',
     ask: 'What are the lateral faces of a prism?',
-    answer: 'The faces other than the two bases (lateral means at the side). Each joins a side of one base to the matching side of the other, and each is a parallelogram.',
+    answer: 'The faces other than the two bases (lateral means at the side). Each joins a side of one base to the matching side of the other, and each is a parallelogram, however ℓ leans.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), S.pr.fillFace('lat2', null, { runTime: 0.4 })]));
     S.opts = null;
     await ctx.play(LaggedStart([0, 1, 2, 3, 4].map((i) => S.pr.fillFace('lat' + i, K.peri, { opacity: 0.22, runTime: 0.5 })), { lagRatio: 0.35 }));
+    // ℓ leans another way and back: the violet faces stay parallelograms all the way
+    await ctx.play(E.Succession([abTo(ctx, RC.sway, 1.6), E.Wait(0.3), abTo(ctx, RC.lean, 1.6)]));
   });
 
   beat('lateral-edges', {
-    learn: 'Where two lateral faces meet is a lateral edge. Each one is the trace of a corner of $R$, so the lateral edges are all parallel to $\\ell$.',
+    learn: 'Where two lateral faces meet is a lateral edge. Each is the path a corner of $R$ traced, so all lateral edges are parallel to $\\ell$.',
     teach: 'Lateral edges: all parallel to ℓ.',
     ask: 'What are the lateral edges of a prism, and how do they sit?',
     answer: 'The edges where two lateral faces meet. Each is the segment a corner of R traced as it slid, so all of them are parallel to ℓ (and to one another).',
@@ -468,8 +495,10 @@
     // the base's five sides count 1 to 5, then a lateral edge flashes, leaning
     const B = CH15.ngon(5, RO.r, 90, RO.oblique.c), cc = RO.oblique.c;
     S.sideNums = B.map((p, i) => {
-      const m = v3.mid(p, B[(i + 1) % 5]), out = v3.add(m, v3.scale(v3.norm(v3.sub(m, cc)), 0.45));
-      return sp.label(out, String(i + 1), { color: K.muted, size: 15, gap: 0 });
+      const m = v3.mid(p, B[(i + 1) % 5]), out = v3.add(m, v3.scale(v3.norm(v3.sub(m, cc)), 0.75));
+      const lab = sp.label(out, String(i + 1), { color: K.muted, size: 17, gap: 0 });
+      backed(lab.label);
+      return lab;
     });
     await ctx.play(LaggedStart(S.sideNums.map((l) => l.show({ runTime: 0.3 })), { lagRatio: 0.6 }));
     await ctx.play(S.ob5.flashEdge(2, 7));
@@ -516,20 +545,21 @@
   // ================================================================== the match box and its label
   const BX = FIG.BOX;
   const LR = BX.r * 1.02;
-  const boxBase = CH15.ngon(6, BX.r, 90), labBase = CH15.ngon(6, LR, 90, [0, 0, BX.label[0]]);
+  const LH = BX.label[1] - BX.label[0];
+  const boxBase = CH15.ngon(6, BX.r, BX.rot), labBase = CH15.ngon(6, LR, BX.rot, [0, 0, BX.label[0]]);
   const LAB_HINGES = { lat4: ['lat3', 4, 10], lat5: ['lat4', 5, 11], lat0: ['lat5', 0, 6], lat1: ['lat0', 1, 7], lat2: ['lat1', 2, 8] };
   // the label slides off the box before it unwraps: to the right on a wide stage, below on a narrow one
   const labShift = (ctx) => {
     const u = v3.norm(v3.sub(labBase[4], labBase[3]));
-    return ctx.narrow ? v3.add(v3.scale(u, -3), [0, 0, -5.6]) : v3.scale(u, 2.8);
+    return ctx.narrow ? v3.add(v3.scale(u, -3), [0, 0, -(BX.label[1] + 1)]) : v3.scale(u, 2.8);
   };
   const matchesBox = (ctx, sp, opened) => {
     const pts = [...boxBase, ...boxBase.map((p) => [p[0], p[1], BX.h])];
     if (opened) {
       const sh = labShift(ctx), u = v3.norm(v3.sub(labBase[4], labBase[3]));
-      const lo = labBase.map((p) => v3.add(p, sh)), hi = lo.map((p) => v3.add(p, [0, 0, BX.label[1] - BX.label[0]]));
+      const lo = labBase.map((p) => v3.add(p, sh)), hi = lo.map((p) => v3.add(p, [0, 0, LH]));
       const s0 = v3.add(labBase[3], sh), s1 = v3.add(s0, v3.scale(u, 6 * LR));
-      pts.push(...lo, ...hi, s0, s1, v3.add(s0, [0, 0, 3]), v3.add(s1, [0, 0, 3]));
+      pts.push(...lo, ...hi, s0, s1, v3.add(s0, [0, 0, LH]), v3.add(s1, [0, 0, LH]));
     }
     return boxOf(sp, pts, 0.7);
   };
@@ -543,10 +573,11 @@
     ctx.say();
     const sp = newSpace(ctx);
     S.mbox = sp.prism(boxBase, [0, 0, BX.h], { hidden: 'dash' });
-    S.lab = sp.prism(labBase, [0, 0, BX.label[1] - BX.label[0]], { color: K.peri, hidden: 'hide', faceFill: fillsOf(false, true, 6, 0, 0.35) });
+    S.lab = sp.prism(labBase, [0, 0, LH], { color: K.peri, hidden: 'hide', faceFill: fillsOf(false, true, 6, 0, 0.35) });
     camNow(ctx, matchesBox(ctx, sp, false));
     await ctx.play(S.mbox.show({ runTime: 1.1 }));
-    await ctx.play(S.lab.show({ runTime: 0.9 }));
+    // the label wraps the lateral faces; the two hexagons it leaves bare are the bases
+    await ctx.play(AnimGroup([S.lab.show({ runTime: 0.9 }), S.mbox.fillFace('base', K.teal, { opacity: 0.25 }), S.mbox.fillFace('top', K.teal, { opacity: 0.25 })]));
   });
 
   const LABEL_OPTS = [{ id: 'rect', text: 'One long rectangle' }, { id: 'hex', text: 'A hexagon' }, { id: 'six', text: 'Six separate pieces' }];
@@ -589,17 +620,19 @@
     const c = (S.card = cardOf(ctx, 'Lateral area, total area (definitions)', LATDEF_TEXT));
     await ctx.play(cam(ctx, matchesBox(ctx, sp, true), c.inset(), 0.8));
     await ctx.play(c.show());
-    await ctx.play(AnimGroup([S.mbox.fillFace('base', K.teal, { opacity: 0.3 }), S.mbox.fillFace('top', K.teal, { opacity: 0.3 })]));
+    await ctx.play(AnimGroup([S.mbox.flashFace('base'), S.mbox.flashFace('top')]));
   });
 
   // ================================================================== the pattern of six squares and two regular hexagons
   const PAT = FIG.PAT;
+  // the folded prism is seen across its axis (the axis runs along y, away from the viewer at yaw 0)
+  const FOLD_VIEW = { yaw: -60, pitch: 25 };
   const eqsOf = (ctx) => CH10.eqs(ctx.scene, { size: ctx.narrow ? 18 : 23, gap: ctx.narrow ? 6 : 10, width: 330, maxNarrow: 4 });
   // the flat pattern seen from above and the folded solid seen from the side, in one frame
   const patternBox = (sp) => {
     // the flat pattern's box, taken once while it lies flat (later beats frame it while it is folded)
     const flat = S.flatBox || (S.flatBox = boxOf(sp, S.patNet.pts3(), 0.5, viewAs(sp, { yaw: 0, pitch: 90 })));
-    const folded = boxOf(sp, S.patPrism.V3(), 0.8, viewAs(sp, { yaw: -30, pitch: 20 }));
+    const folded = boxOf(sp, S.patPrism.V3(), 0.8, viewAs(sp, FOLD_VIEW));
     return union(flat, folded);
   };
   const squareSide = (k, i) => () => { const P = S.patNet.pts3s(k); return P[i]; };
@@ -631,7 +664,7 @@
   };
   beat('fold-q', {
     learn: 'What polyhedron does the pattern fold into? Tap one of the three boxes below.',
-    teach: 'Tap one of the three solid boxes below.',
+    teach: 'Tap one of the three boxes naming a solid.',
     ask: 'What polyhedron does the pattern fold into?',
     answer: 'A right hexagonal prism: the hexagons become its bases and the six squares its lateral faces; square corners make the lateral edges perpendicular to the bases.',
   }, async (ctx) => {
@@ -645,8 +678,11 @@
     const g = await ctx.ask(w, { default: 'rhex' });
     ctx.say(FOLD_SAY[g] || FOLD_SAY.rhex, 'A right hexagonal prism.');
     await ctx.play(w.reveal('rhex'));
-    await ctx.play(AnimGroup(S.dimS.map((d) => d.hide({ runTime: 0.3 }))));
-    await ctx.play(S.patNet.fold({ runTime: 2.4 }));
+    // the hexagons turn teal (they become the bases) and the squares violet (the lateral faces), then it folds up
+    await ctx.play(AnimGroup([...S.dimS.map((d) => d.hide({ runTime: 0.3 })), paint(S.patNet.face('base'), K.teal, 0.3, 0.5), paint(S.patNet.face('top'), K.teal, 0.3, 0.5),
+      ...PAT.squares.map((k) => paint(S.patNet.face(k), K.peri, 0.25, 0.5))]));
+    const folded = boxOf(sp, S.patPrism.V3(), 0.8, viewAs(sp, FOLD_VIEW));
+    await ctx.play(AnimGroup([S.patNet.fold({ runTime: 2.4, view: FOLD_VIEW }), cam(ctx, folded, { bottom: w.inset().bottom }, 2.4)]));
   });
 
   const LAT_TEX = `\\text{lateral area} = ${col(K.peri, '6s^2')}`;
@@ -668,17 +704,30 @@
     await ctx.play(q.add(LAT_TEX, { id: 'lat-line' }).anim);
   });
 
-  beat('hex-split', {
-    learn: 'Now a base. Lines through its center split a regular hexagon into six equilateral triangles, each with side $s$.',
-    teach: 'A hexagon: six equilateral triangles.',
-    ask: 'How can the area of a regular hexagon be found?',
-    answer: 'Lines through its center split it into six equilateral triangles, each with side s; add up their areas.',
+  const hexP = (i) => () => S.patNet.pts3s('base')[i];
+  const hexC = () => { const Q = S.patNet.pts3s('base'); return [0, 1, 2].map((j) => Q.reduce((s, p) => s + p[j], 0) / Q.length); };
+  beat('hex-how', {
+    learn: 'Now one base. We know how to find a triangle’s area, but not a hexagon’s. How could we cut this hexagon into triangles?',
+    teach: 'Ask: how to cut it into triangles?',
+    ask: 'We can find the area of a triangle. How could a regular hexagon be cut into triangles?',
+    answer: 'With lines through its center, joining opposite corners: they cut it into six triangles, one under each side.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    const P = (i) => () => S.patNet.pts3s('base')[i];
-    const C = () => { const Q = S.patNet.pts3s('base'); return [0, 1, 2].map((j) => Q.reduce((s, p) => s + p[j], 0) / Q.length); };
     await ctx.play(paint(S.patNet.face('base'), K.teal, 0.3));
+    S.hexC = sp.point(hexC, { size: 4 });
+    await ctx.play(S.hexC.show({ runTime: 0.4 }));
+  });
+
+  beat('hex-split', {
+    learn: 'Lines through the center cut it into six equilateral triangles, as in the lesson on regular polygons. Their sides match the squares’: $s$.',
+    teach: 'Six equilateral triangles, side s.',
+    ask: 'What do lines through its center cut a regular hexagon into?',
+    answer: 'Six equilateral triangles: as the lesson on regular polygons showed, each has a 60° angle between two equal radii, so it is equilateral. Its outer side is a side of the hexagon, which matches the squares’ side s.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const P = hexP, C = hexC;
     S.hexLines = [0, 1, 2].map((i) => sp.seg(P(i), P(i + 3), { color: K.muted, width: 1.5 }));
     await ctx.play(LaggedStart(S.hexLines.map((l) => l.show({ runTime: 0.5 })), { lagRatio: 0.5 }));
     const tris = [0, 1, 2, 3, 4, 5].map((i) => sp.poly([C, P(i), P((i + 1) % 6)], { color: K.muted, width: 1, fill: K.light, fillOpacity: 0.4 }));
@@ -739,11 +788,13 @@
   // ================================================================== your turn: the fewest faces
   const YT = FIG.YT;
   const ytPts = () => [...YT.prism.base, ...YT.prism.base.map((p) => v3.add(p, YT.prism.vec)), ...YT.pyramid.base, YT.pyramid.apex,
-    [YT.prism.base[0][0], -YT.r, -1.2], [YT.pyramid.apex[0], -YT.r, -1.2]];
+    [-YT.gap / 2, -YT.r, -1.2], [YT.pyramid.apex[0], -YT.r, -1.2]];
   const TAGS = {
     wide: ['Ollie: a polygon has at least 3 sides, so a prism has at least 4 faces.', 'Alice: four walls don’t make a prism.'],
-    narrow: ['Ollie: at least 3 sides, so at least 4 faces.', 'Alice: four walls don’t make a prism.'],
+    narrow: ['Ollie: a polygon has at least 3 sides,', 'so a prism has at least 4 faces.', 'Alice: four walls don’t make a prism.'],
   };
+  const TRI_FILL = fillsOf(true, true, 3);
+  const PYR_FILL = { base: { color: K.light, opacity: 0.12 }, lat0: { color: K.light, opacity: 0.12 }, lat1: { color: K.light, opacity: 0.12 }, lat2: { color: K.light, opacity: 0.12 } };
   const YT_OPTS = [{ id: 'f5', text: '5' }, { id: 'f4', text: '4' }, { id: 'f6', text: '6' }];
   const YT_SAY = {
     f5: 'Yes, 5. The fewest sides a base can have is 3, so there are 3 lateral faces, plus the 2 bases: 5. Alice is right.',
@@ -758,13 +809,13 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const sp = newSpace(ctx);
+    const sp = newSpace(ctx, { pitch: YT.pitch });
     const tags = ctx.narrow ? TAGS.narrow : TAGS.wide;
-    S.tags = tags.map((s, i) => T(s, topAt(ctx, i), { size: ctx.narrow ? 13 : 15, color: K.muted }));
-    S.tri = sp.prism(YT.prism.base, YT.prism.vec, { faceFill: fillsOf(true, true, 3) });
-    S.triCount = tally(sp, [YT.prism.base[0][0], -YT.r, -0.3]);
+    S.tags = tags.map((s, i) => T(s, topAt(ctx, i), { size: ctx.narrow ? 16 : 17, color: K.text }));
+    S.tri = sp.prism(YT.prism.base, YT.prism.vec, { faceFill: TRI_FILL });
+    S.triCount = tally(sp, [-YT.gap / 2, -YT.r, -0.3]);
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
-    camNow(ctx, boxOf(sp, ytPts(), 0.6), ins(topIns(ctx, 2), { bottom: w.inset().bottom }));
+    camNow(ctx, boxOf(sp, ytPts(), 0.6), ins(topIns(ctx, tags.length), { bottom: w.inset().bottom }));
     await ctx.play(LaggedStart(S.tags.map((t) => FadeIn(t, { runTime: 0.5 })), { lagRatio: 0.6 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'f5' });
@@ -772,24 +823,26 @@
     await ctx.play(w.reveal('f5'));
     await ctx.play(S.tri.show({ runTime: 1 }));
     S.triCount.place();
-    await ctx.play(countFaces(S.tri, ['base', 'top', 'lat0', 'lat1', 'lat2'], S.triCount, 'face'));
+    await ctx.play(countFaces(S.tri, ['base', 'top', 'lat0', 'lat1', 'lat2'], S.triCount, 'face', TRI_FILL));
   });
 
   beat('your-turn-why', {
-    learn: 'Ollie’s 4 counts only one base. Four triangles can close a solid, but its edges meet at a point: it has no second base, so it is no prism.',
+    learn: 'Ollie’s 4 counts only one base. Four triangles can close a solid, but its edges meet at a point: it has no second base, so it isn’t a prism.',
     teach: 'Four faces can close a solid, not a prism.',
     ask: 'Why is Ollie’s 4 wrong, even though four triangles can close up a solid?',
     answer: 'A prism has two bases plus at least 3 lateral faces. A solid of four triangles has its slanted edges meeting at one point, not running parallel to a second base, so it is not a prism.',
   }, async (ctx) => {
+    // the solid of four triangles has no teal base, so "base" is not tinted here (the column's bases bring it back)
+    ctx.tint([['base', null]]);
     ctx.say();
     const sp = S.sp;
     await ctx.play(S.opts.hide());
     S.opts = null;
-    S.pyr = sp.pyramid(YT.pyramid.base, YT.pyramid.apex, { faceFill: { base: { color: K.light, opacity: 0.12 }, lat0: { color: K.light, opacity: 0.12 }, lat1: { color: K.light, opacity: 0.12 }, lat2: { color: K.light, opacity: 0.12 } } });
+    S.pyr = sp.pyramid(YT.pyramid.base, YT.pyramid.apex, { faceFill: PYR_FILL });
     S.pyrCount = tally(sp, [YT.pyramid.apex[0], -YT.r, -0.3]);
     await ctx.play(S.pyr.show({ runTime: 1 }));
     S.pyrCount.place();
-    await ctx.play(countFaces(S.pyr, ['base', 'lat0', 'lat1', 'lat2'], S.pyrCount, 'face'));
+    await ctx.play(countFaces(S.pyr, ['base', 'lat0', 'lat1', 'lat2'], S.pyrCount, 'face', PYR_FILL));
     await ctx.play(AnimGroup([0, 1, 2].map((i) => S.pyr.flashEdge(i, 3))));
   });
 
@@ -805,6 +858,7 @@
     answer: '18: it is a right hexagonal prism, with 6 edges around each base and 6 lateral edges joining them.',
   }, async (ctx) => {
     await wipe(ctx);
+    ctx.tint([['base', K.teal, 'text']]);
     const g = S.edgesGuess;
     ctx.say(g === 'e18' ? RESOLVE_SAY.e18 : RESOLVE_SAY.other, '6 + 6 + 6 = 18 edges.');
     const sp = newSpace(ctx);
@@ -829,7 +883,8 @@
     ];
     S.counted = [];
     for (const gr of groups) {
-      const lit = gr.edges.map(([i, j]) => sp.seg(V(i), V(j), { color: K.text, width: 3.5 }));
+      // a hidden edge lights in the hidden style, gray and dashed, so all 18 can be read
+      const lit = gr.edges.map(([i, j]) => sp.seg(V(i), V(j), S.col.isHiddenEdge(i, j) ? { color: K.muted, width: 2, behind: true } : { color: K.text, width: 3.5 }));
       const lab = sp.label(gr.at, `\\text{${gr.word}}`, { color: K.muted, size: 20, dir: gr.dir, gap: 12 });
       S.counted.push(...lit, lab);
       await ctx.play(LaggedStart(lit.map((l) => l.show({ runTime: 0.35 })), { lagRatio: 0.6 }));
@@ -870,7 +925,9 @@
     // beside the booth's right-most edge, as the view draws it
     const right = S.booth.V3().slice(0, 4).reduce((a, q) => (sp.view().project(q)[0] > sp.view().project(a)[0] ? q : a));
     const side = [right[0], right[1], BO.dims[2] * 0.6];
-    S.ppl = word(sp, side, '22 people?', { size: 16, dx: ctx.narrow ? 46 : 58 });
+    // the words' left end sits 10 px right of the edge, whatever the camera's scale
+    const u = ctx.uiScale;
+    S.ppl = word(sp, side, '22 people?', { size: 16, dx: W.measure('22 people?', { size: 16 * u }).w / 2 + 10 * u });
     camNow(ctx, boxOf(sp, [...S.booth.V3(), v3.add(side, [ctx.narrow ? 2.4 : 2.8, 0, 0])], 0.8), topIns(ctx));
     S.note = T(noteText(ctx, BOOTH_NOTE), topAt(ctx), { size: ctx.narrow ? 12 : 14, color: K.muted });
     await ctx.play(S.booth.show({ runTime: 1.2 }));

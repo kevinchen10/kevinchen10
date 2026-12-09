@@ -50,7 +50,21 @@ test('your turn: a triangular prism and a solid of four triangles, 5 apart; the 
   assert.equal(FIG.YT.prism.base.length, 3);
   const [p, q] = FIG.YT.prism.base;
   assert.ok(near(Math.hypot(p[0] - q[0], p[1] - q[1]), FIG.YT.side));
-  assert.ok(near(FIG.YT.pyramid.apex[0] - FIG.YT.prism.base[0][0], FIG.YT.gap));
+  const cx = FIG.YT.prism.base.reduce((t, b) => t + b[0], 0) / 3;
+  assert.ok(near(FIG.YT.pyramid.apex[0] - cx, FIG.YT.gap), 'the four triangles stand 5 to the right of the prism');
   assert.deepEqual(FIG.BOOTH.dims, [3, 3, 7]);
   assert.equal(FIG.BOOTH.people, 22);
+});
+
+test('the match box label covers the six lateral faces from bottom to top', () => {
+  assert.deepEqual(FIG.BOX.label, [0, FIG.BOX.h]);
+  assert.equal(FIG.labelStrip.h, FIG.BOX.h);
+});
+
+test('every hexagon and the your-turn triangles are turned off the view\'s 30° grid, so no hidden lateral edge hides behind a front one', () => {
+  const v = CH15.view({ yaw: -30, pitch: 20 });
+  const apart = (P) => { const xs = P.map((p) => v.project(p)[0]).sort((a, b) => a - b); return xs.every((x, i) => i === 0 || x - xs[i - 1] > 0.1); };
+  for (const c of FIG.COLUMNS) assert.ok(apart(FIG.ngon(6, c.r, c.rot, c.c)), `a column turned ${c.rot}`);
+  assert.ok(apart(FIG.ngon(6, FIG.BOX.r, FIG.BOX.rot)), 'the match box');
+  assert.ok(apart(FIG.YT.prism.base), 'the triangular prism');
 });

@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -221,7 +221,7 @@ test('first-timer order, the cards with their names, no confession, US spelling'
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['postpile', 'edges-q', 'column', 'par-edges', 'need', 'setup', 'slide-q', 'line-l', 'recipe', 'prism-def', 'tilt', 'bases', 'lateral-q',
     'lateral-faces', 'lateral-edges', 'right-oblique', 'name-q', 'column-name', 'cube-prism', 'matches', 'label-q', 'lateral-def', 'pattern', 'fold-q',
-    'lat-area', 'hex-split', 'hex-area', 'hex-simplify', 'total', 'total-sum', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'lat-area', 'hex-how', 'hex-split', 'hex-area', 'hex-simplify', 'total', 'total-sum', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   for (let i = 1; i < order.length; i++) before(order[i - 1], order[i]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);

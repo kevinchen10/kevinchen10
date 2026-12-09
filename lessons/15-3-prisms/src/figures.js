@@ -18,12 +18,13 @@
   const ngonArea = (n, r) => (n / 2) * r * r * Math.sin(2 * Math.PI / n);
 
   // ---------------------------------------------------------------- the rock columns (hook) and the one column we study
-  // right hexagonal prisms; the middle one is the tallest (it stands for some 60 feet) and stays as the column
-  const COL = { r: 1.2, h: 6, c: [0, 0.6, 0], rot: 90 };
+  // right hexagonal prisms; the middle one is the tallest (it stands for some 60 feet) and stays as the column. The hexagons
+  // are turned off the view's 30° grid (rot 75, 105), so no hidden lateral edge lines up behind a front one.
+  const COL = { r: 1.2, h: 6, c: [0, 0.6, 0], rot: 75 };
   const COLUMNS = [
-    { c: [-2.8, 0, 0], r: 1.2, h: 5.2, rot: 120 },
+    { c: [-2.8, 0, 0], r: 1.2, h: 5.2, rot: 105 },
     { c: COL.c, r: COL.r, h: COL.h, rot: COL.rot },
-    { c: [2.8, -0.2, 0], r: 1.2, h: 4.5, rot: 90 },
+    { c: [2.8, -0.2, 0], r: 1.2, h: 4.5, rot: 75 },
   ];
   // a prism whose bases have n sides: n lateral faces, n + 2 faces, 3n edges, 2n vertices
   const count = (n) => ({ faces: n + 2, edges: 3 * n, vertices: 2 * n, lateral: n });
@@ -43,6 +44,9 @@
     disk: 2,                                // the drag keeps the offset within 2 of straight up
     spots: { upright: [0, 0], lean: [1.5, 0.5] },
     patch: { a: [-4.5, 5], b: [-3.8, 3.8] },
+    // on a narrow stage the plane patches are smaller, so the prism and ℓ fill more of the picture
+    patchNarrow: { a: [-3.6, 4.8], b: [-2.6, 2.6] },
+    sway: [-1, 1],                          // the other lean the lateral faces pass through (a parallelogram at every lean)
   };
   const areaR = ngonArea(5, 1.6);
   // ℓ's direction for an offset (a, b): from L0 to its crossing with plane B
@@ -68,7 +72,8 @@
   const CUBE = { corner: [-1.5, -1.5, 0], e: 3 };
 
   // ---------------------------------------------------------------- the match box and its label
-  const BOX = { r: 1.2, h: 7, label: [2, 5] };
+  // the label covers the six lateral faces from bottom to top (it is wrapped just outside them); the hexagons turn at 75°
+  const BOX = { r: 1.2, h: 7, label: [0, 7], rot: 75 };
   // the label's panels are as wide as a side of the hexagon (a regular hexagon's side equals its radius)
   const labelStrip = { panels: 6, w: BOX.r, h: BOX.label[1] - BOX.label[0] };
 
@@ -90,8 +95,10 @@
   // ---------------------------------------------------------------- your turn: the triangular prism and the four triangles
   const YT = { side: 2.5, h: 3, gap: 5 };
   YT.r = YT.side / Math.sqrt(3);
-  YT.prism = { base: ngon(3, YT.r, 90, [-YT.gap / 2, 0, 0]), vec: [0, 0, YT.h] };
-  YT.pyramid = { base: ngon(3, YT.r, 90, [YT.gap / 2, 0, 0]), apex: [YT.gap / 2, 0, YT.h] };
+  // the triangles turn at 75° and the view looks down from pitch 32, so all three lateral edges and both triangles show
+  YT.rot = 75; YT.pitch = 32;
+  YT.prism = { base: ngon(3, YT.r, YT.rot, [-YT.gap / 2, 0, 0]), vec: [0, 0, YT.h] };
+  YT.pyramid = { base: ngon(3, YT.r, YT.rot, [YT.gap / 2, 0, 0]), apex: [YT.gap / 2, 0, YT.h] };
 
   // ---------------------------------------------------------------- the teaser: the telephone booth, 3 by 3 by 7 feet
   const BOOTH = { corner: [-1.5, -1.5, 0], dims: [3, 3, 7], people: 22 };
