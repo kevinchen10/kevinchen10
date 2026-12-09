@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -176,7 +176,7 @@ test('two points: one line; a wrong pick of two is told three points fix just on
   await ctx.close();
 });
 
-test('polar points: the count stays 1 until B is straight across from A, then it is endless and Continue opens', async () => {
+test('polar points: the count stays 1 until B is straight across from A, then it is endlessly many and Continue opens', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'polar-drag')); await settle(page);
   assert.match(await readout(page), /linesthroughAandB=1/);
@@ -185,7 +185,7 @@ test('polar points: the count stays 1 until B is straight across from A, then it
   assert.match(await readout(page), /linesthroughAandB=1/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="B"]', '[data-spot="far"]');
-  assert.match(await readout(page), /linesthroughAandB=endless/);
+  assert.match(await readout(page), /linesthroughAandB=endlesslymany/);
   assert.equal(await nextLocked(page), false);
   assert.match(await captionOf(page), /^Straight across from A, every great circle through A passes through B as well/);
   assert.match(await bodyText(page), /B is straight across from A/);
@@ -199,10 +199,10 @@ test('turning m about P: it always crosses ℓ at one polar pair; Continue opens
   assert.match(await readout(page), /1polarpair/);
   await dragSel(page, '[data-handle="turn"]', '[data-spot="left"]');
   assert.match(await readout(page), /1polarpair/);
-  assert.match(await bodyText(page), /sides tried: 1 of 2/);
+  assert.match(await bodyText(page), /turned each way: 1 of 2/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="turn"]', '[data-spot="right"]');
-  assert.match(await bodyText(page), /sides tried: 2 of 2/);
+  assert.match(await bodyText(page), /turned each way: 2 of 2/);
   assert.equal(await nextLocked(page), false);
   assert.match(await captionOf(page), /^However you turn it, .* crosses .*\. Every aim gives a crossing\.$/);
   assert.deepEqual(errors, []);
@@ -217,6 +217,15 @@ test('the planes of ℓ and m both contain O; picking P gets its own reason', as
   assert.match(await captionOf(b.page), /^B looks between, but go from A to C the other way around/);
   assert.deepEqual(b.errors, []);
   await b.ctx.close();
+});
+
+test('the line swung around the pole meets ℓ at 90° wherever it lands', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'pole-lines')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await readout(page), /90°/);
+  assert.match(await captionOf(page), /Every line through the pole meets .* at a right angle\.$/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('triangle ABP: 90°, 90° and 60°; the exterior angle equals ∠A; the sum is 240°, not 180°', async () => {
@@ -275,7 +284,7 @@ test('first-timer order, US spelling, and the cards with their names', async () 
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('straight-path', 'hook-q'); before('flat-recall', 'hook-q'); before('cut', 'great-def'); before('great-def', 'dictionary');
   before('confess', 'polar-drag'); before('polar-drag', 'polar-def'); before('polar-def', 'agree'); before('spin', 'meet-idea');
-  before('meet-why', 'no-parallel'); before('no-parallel', 'non-euclid'); before('pole', 'tri'); before('tri', 'ext-q');
+  before('meet-why', 'no-parallel'); before('no-parallel', 'non-euclid'); before('pole', 'pole-lines'); before('pole-lines', 'tri'); before('tri', 'ext-q');
   before('sum-drag', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);

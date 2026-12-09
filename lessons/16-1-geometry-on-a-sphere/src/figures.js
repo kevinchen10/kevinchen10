@@ -1,6 +1,6 @@
 // Line art and world constants for "Geometry on a Sphere" (window.FIG): the sphere's points by latitude and longitude, a small
-// flat sketch of a line with one parallel through a point, an arc of a small circle drawn as a live polyline, a gray loop that
-// groups two points, a strike line across words of a card, and the teaser's closed book. All drawings are new: white strokes for
+// flat sketch of a line with one parallel through a point, an arc of a small circle drawn as a live polyline, a gray bracket that
+// joins two points, a strike line across words of a card, and the teaser's closed book. All drawings are new: white strokes for
 // what the geometry uses, gray for helpers; the quantity colors are passed in by the lesson.
 (function (root) {
   const { Line, Poly, Dot, Label, Create, Write, FadeIn, AnimGroup, LaggedStart } = E;
@@ -20,7 +20,7 @@
   F.BOX = [-3.4, -3.4, 3.4, 3.4];          // the sphere and a little room
   F.BOX_PLANE = [-3.9, -3.5, 3.9, 3.5];    // with a plane through it (the plane's far corners may run past the edge)
   F.NORTH = [0, 0, 1];                     // the pole of ℓ, the equator
-  F.P = ll(40, 20);                        // the point off ℓ
+  F.P = ll(52, 20);                        // the point off ℓ, clear above ℓ's back half in the view
   F.WALK0 = ll(0, 0);                      // where the walker starts
   F.ROUTE = { A: ll(40, -60), B: ll(40, 60), lat: 40, lon: [-60, 60] };
   F.TWO = { A: ll(10, -50), B: ll(30, 40) };
@@ -28,13 +28,14 @@
   F.POLAR_N = [0, 0.5, Math.sqrt(3) / 2];
   F.POLAR = { A: ll(0, -90), A2: ll(0, 90), start: 50, mid: 100, end: 180, from: 20 };
   F.FAN = [0, 60, 90, 120, 150].map((t) => [0, Math.sin(t * RAD), Math.cos(t * RAD)]); // with POLAR_N (30°): six lines
-  F.SPIN = { rad: 50, start: 30, from: -90, to: 90, left: -60, right: 60, need: 20 };
-  F.K_LAT = 40;                            // the small circle k through P
+  F.SPIN = { rad: 45, start: 50, from: -90, to: 90, left: -60, right: 60, need: 20 };
+  F.K_LAT = 52;                            // the small circle k through P (P's latitude)
   F.BETWEEN = { A: ll(0, -50), B: ll(0, 0), C: ll(0, 50) };
-  F.ANGLE_POLE = [1, 0, 0];                // m along longitude 0
+  F.ANGLE_AT = ll(0, 35);                  // where m crosses ℓ in `angle`: off the line of sight, so m shows as a curve
+F.ANGLE_POLE = CH16.pole(F.ANGLE_AT, [0, 0, 1]); // m: the line through that point and the top
   F.TOP = [0, 0, 1];
   F.TRI = { A: -30, B: 30, X: 60, bFrom: -20, bTo: 50, near: 0, far: 45, wide: 45 };
-  F.FEET = [-60, 0, 60];                   // where the three lines through the pole meet ℓ
+  F.SWING = { from: -55, to: 75, end: 40 }; // the longitudes where the swung line through the pole meets ℓ (never edge-on at the end)
   F.RESOLVE = { through: [ll(40, 20), ll(0, -50)], cross: ll(0, -50) };
 
   // the route along latitude 40 from A to B, and the great circle's route (world units, radius 3)
@@ -46,6 +47,7 @@
   const halo = (lab) => {
     const orig = lab.createEl.bind(lab);
     lab.createEl = () => { const el = orig(); el.style.textShadow = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000'; return el; };
+    if (lab.el) lab.el.style.textShadow = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000';
     return lab;
   };
   F.halo = halo;
@@ -99,16 +101,21 @@
     m.addUpdater(() => { m.pts = pts(); });
     return m;
   };
-  // a gray loop around two world points (or functions): a capsule pad world units round the segment between them
-  F.capsule = (a, b, pad = 0.38) => {
+  // a gray bracket that joins two points on the sphere's rim (world points or functions) around the outside of the sphere,
+  // under it, so it never crosses the center: short hooks at each point and an arc `gap` world units outside the rim
+  F.cradle = (o, a, b, gap = 0.3) => {
     const pts = () => {
-      const p = pt(a), q = pt(b), d = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(d[0], d[1]) || 1, ux = d[0] / L, uy = d[1] / L;
-      const ang = Math.atan2(uy, ux), out = [];
-      for (let i = 0; i <= 24; i++) { const t = ang + Math.PI / 2 + Math.PI * i / 24; out.push([p[0] + pad * Math.cos(t), p[1] + pad * Math.sin(t)]); }
-      for (let i = 0; i <= 24; i++) { const t = ang - Math.PI / 2 + Math.PI * i / 24; out.push([q[0] + pad * Math.cos(t), q[1] + pad * Math.sin(t)]); }
+      const c = pt(o), p = pt(a), q = pt(b), R = Math.hypot(p[0] - c[0], p[1] - c[1]);
+      const ta = Math.atan2(p[1] - c[1], p[0] - c[0]);
+      let tb = Math.atan2(q[1] - c[1], q[0] - c[0]);
+      while (tb <= ta) tb += 2 * Math.PI;
+      const at = (r, t) => [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)];
+      const out = [at(R + 0.1, ta + 0.04)], t0 = ta + 0.14, t1 = tb - 0.14;
+      for (let i = 0; i <= 48; i++) out.push(at(R + gap, t0 + (t1 - t0) * i / 48));
+      out.push(at(R + 0.1, tb - 0.04));
       return out;
     };
-    const m = Poly(pts(), { closed: true, stroke: K.muted, width: 1.5, z: 7 });
+    const m = Poly(pts(), { stroke: K.muted, width: 1.5, z: 7 });
     m.addUpdater(() => { m.pts = pts(); });
     return m;
   };

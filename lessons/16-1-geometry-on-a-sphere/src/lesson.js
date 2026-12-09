@@ -196,7 +196,7 @@
   });
 
   beat('small', {
-    learn: 'Slide the plane off O and it cuts a smaller circle, a *small circle*. Only planes through the center cut great circles.',
+    learn: 'Slide the plane off O and it cuts a smaller circle, a *small circle*: radius 2.4, not 3. Great circles are the largest.',
     teach: 'Off-center planes cut smaller circles.',
     ask: 'What happens to the circle a plane cuts from the sphere as the plane moves away from the center?',
     answer: 'It shrinks: 0.6 of the radius from O, the cut circle’s radius is 2.4 instead of 3. Only planes through O cut great circles.',
@@ -211,7 +211,7 @@
   });
 
   beat('straightest', {
-    learn: 'Measure two routes from A to B: along a small circle, and along the great circle through A and B. The great circle’s route is shorter.',
+    learn: 'Two routes from A to B: along a small circle, and along the great circle. The great circle’s is shorter, as a straight path is on flat ground.',
     teach: 'Compare the two routes from A to B.',
     ask: 'Which route from A to B is shorter: along the small circle or along the great circle?',
     answer: 'The great circle’s: 4.35 against 4.81. Shortest routes on a sphere run along great circles, as straight paths do on a flat plane.',
@@ -300,7 +300,7 @@
   // ================================================================== the case left out: polar points
   const PO = FIG.POLAR;
   beat('confess', {
-    learn: 'I have to confess: that reason skipped a case. Three points fix one plane only if they are not on one line. What if A, B and O are?',
+    learn: 'I have to confess: that reason skipped a case. Three points fix one plane only if they are not on one line. What if A, B and O lie on one line?',
     teach: 'Confession: a case was left out.',
     ask: 'When do three points fail to fix just one plane, and can A, B and O do that?',
     answer: 'When the three points lie on one line, endless planes contain them. A, B and O can lie on one line: when B is straight across the sphere from A.',
@@ -315,7 +315,7 @@
     await ctx.play(S.polarLine.sweep({ runTime: 1.2 }));
     await ctx.play(AnimGroup([S.pA.show(), S.bPt.show({ runTime: 0.4 })]));
     S.axisSeg = sp.seg3(uid('axis'), PO.A, PO.A2, { color: K.muted, dash: true });
-    S.qMark = new Label('?', { at: sp.at(PO.A2), dx: -8 * ctx.uiScale, dy: -30 * ctx.uiScale, size: 26, color: K.muted, z: 12 });
+    S.qMark = new Label('?', { at: sp.at(PO.A2), dx: 18 * ctx.uiScale, dy: -20 * ctx.uiScale, size: 26, color: K.muted, z: 12 });
     await ctx.play(S.axisSeg.show({ runTime: 1 }));
     await ctx.play(Write(S.qMark, { runTime: 0.5 }));
   });
@@ -340,7 +340,7 @@
     learn: 'Drag B along the gold line, all the way to the point straight across the sphere from A. Watch how many lines pass through both.',
     teach: 'Drag the white dot B to the right edge.',
     ask: 'As B moves to the point straight across the sphere from A, how many lines pass through A and B?',
-    answer: 'One, until B is straight across from A. There every plane through the line A, O, B cuts a great circle through both: endless lines.',
+    answer: 'One, until B is straight across from A. There every plane through the line A, O, B cuts a great circle through both: endlessly many lines.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
@@ -348,7 +348,7 @@
     sp.spot('mid', tr.p3(PO.mid));
     sp.spot('far', tr.p3(PO.end));
     const far = () => S.hB && S.hB.value() >= PO.end - 1e-9;
-    const ro = (S.roP = readout(ctx, [{ id: 'n', tex: '\\text{lines through A and B}', value: () => (far() ? '\\text{endless}' : '1') }]));
+    const ro = (S.roP = readout(ctx, [{ id: 'n', tex: '\\text{lines through A and B}', value: () => (far() ? '\\text{endlessly many}' : '1') }]));
     S.counter = T(POLAR_TODO(false), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
     await ctx.play(AnimGroup([fadeOf([S.bPt.mobs, S.qMark], 0.3), cam(ctx, FIG.BOX, ins(ro.inset(), counterIns(ctx), tableIns(ctx)), 0.6), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
     const h = (S.hB = CH10.handle(ctx.scene, tr.at(PO.start), { id: 'B', label: 'B', labelDir: 90, project: tr, value: (p) => tr.param(p), valueText: (p) => (tr.param(p) >= PO.end ? 'straight across from A' : `${Math.round(tr.param(p))} degrees from A`) }));
@@ -364,7 +364,7 @@
       ctx.store.param = h.value();
       if (atFar(h)) {
         arrive(true);
-        sayNow(ctx, 'Straight across from A, every great circle through A passes through B as well: there are endless lines through A and B.', 'Endless lines through A and B.');
+        sayNow(ctx, 'Straight across from A, every great circle through A passes through B as well: endlessly many lines pass through A and B.', 'Endlessly many lines through A and B.');
       }
       ctx.poke();
     });
@@ -396,7 +396,7 @@
   });
 
   beat('agree', {
-    learn: 'The repair: count a pair of polar points as just one point. Then two points again determine exactly one line, as in a plane.',
+    learn: 'The repair: count a pair of polar points as one point. Then A and B are not two points but one, and any two points lie on exactly one line.',
     teach: 'A polar pair counts as one point.',
     ask: 'How does sphere geometry rescue “two points determine a line”?',
     answer: 'It agrees to count a pair of polar points as a single point. Then any two points lie on exactly one line.',
@@ -404,7 +404,7 @@
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([S.polarCard.hide(), hideAll(S.fan || [])]));
-    S.loop = FIG.capsule(sp.at(PO.A), sp.at(PO.A2), 0.42);
+    S.loop = FIG.cradle(sp.at([0, 0, 0]), sp.at(PO.A), sp.at(PO.A2), 0.32);
     await ctx.play(cam(ctx, FIG.BOX, tableIns(ctx), 0.4));
     await ctx.play(Create(S.loop, { runTime: 1 }));
     if (ctx.narrow) await ctx.play(sphereAway([S.polarLine, S.axisSeg, S.pA, S.O, { hide: () => fadeOf([S.loop, ...S.hB.mobs], 0.5) }]));
@@ -433,15 +433,15 @@
     await ctx.play(FadeIn(S.note, { runTime: 0.6 }));
   });
 
-  // m: the great circle through P and the handle, which rides the small circle 50° about P
+  // m: the great circle through P and the handle, which rides the small circle 45° about P
   const SP_ = FIG.SPIN;
   const spinTrack = () => S.sp.onSmall(FIG.P, SP_.rad, { from: SP_.from, to: SP_.to });
   const mPole = () => CH16.pole(FIG.P, CH16.smallPt(FIG.P, SP_.rad, S.theta));
   const crossing = (i) => () => CH16.meet(mPole(), FIG.NORTH)[i];
-  const SIDES = (k) => `sides tried: ${Math.min(k, 2)} of 2`;
+  const SIDES = (k) => `turned each way: ${Math.min(k, 2)} of 2`;
   beat('spin', {
-    learn: 'Here is a line $m$ through P. Drag the white dot to turn $m$ about P, and try to aim it so that it misses $\\ell$.',
-    teach: 'Drag the white dot on $m$ to turn it.',
+    learn: 'Here is a line $m$ through P. Drag the big white dot to turn $m$ one way, then the other. Can you aim it to miss $\\ell$?',
+    teach: 'Drag the big white dot on $m$ both ways.',
     ask: 'Can a line m through P be turned so that it never crosses ℓ?',
     answer: 'No. Whichever way m points, it crosses ℓ at a polar pair, which counts as one point of sphere geometry.',
   }, async (ctx) => {
@@ -513,7 +513,7 @@
 
   const IPP = { name: 'Intersecting Planes Postulate', text: 'If two planes meet, the points they share make up a line.' };
   beat('meet-why', {
-    learn: 'Two planes that meet share a line (Intersecting Planes Postulate). It runs through O to a polar pair on both $\\ell$ and $m$.',
+    learn: 'Planes that meet share a line (Intersecting Planes Postulate). It lies in both, so where it pierces the sphere it is on both $\\ell$ and $m$.',
     teach: 'The planes share a line through O.',
     ask: 'Why must ℓ and m cross?',
     answer: 'Their planes both contain O, so they meet. Two planes that meet share a line; it runs through O and pierces the sphere at a polar pair that lies on both ℓ and m.',
@@ -550,7 +550,7 @@
     // the table comes back (now with the polar pair as a point) just above the boxes, in the figure's place
     S.table.destroy();
     const rows = DICT_ROWS.map((r) => (r.id === 'point' ? Object.assign({}, r, { cells: [r.cells[0], '\\text{a pair of polar points}'] }) : r));
-    S.table = makeTable(ctx, { rows, offset: { bottom: () => w.inset().bottom || 0 } });
+    S.table = makeTable(ctx, { rows, offset: { bottom: () => (w.inset().bottom || 0) + 16 * ctx.uiScale } });
     S.table.addRow(PAR_ROW).finish();
     // the table and the boxes fill the stage, so the sphere steps aside until the next beat
     await ctx.play(sphereAway([S.l, S.lName, S.P, S.m, ...S.cross, S.O]));
@@ -575,7 +575,7 @@
     await ctx.play(cam(ctx, FIG.BOX_PLANE, ctx.narrow ? S.table.inset() : null, 0.6));
     const d = Math.sin(FIG.K_LAT * RAD);
     S.k = sp.small(uid('k'), FIG.NORTH, 90 - FIG.K_LAT, { color: K.peri, width: 2.5 });
-    S.kName = sp.label(uid('kname'), ll(FIG.K_LAT, -62), 'k', { color: K.peri, size: 22 });
+    S.kName = sp.label(uid('kname'), ll(FIG.K_LAT, -90), 'k', { color: K.peri, size: 22, dir: 180 });
     S.kPlane = sp.plane(uid('kp'), FIG.NORTH, d + 0.25, { size: 3.4, cut: false });
     S.gap = sp.seg3(uid('gap'), [0, 0, 0], [0, 0, d], { color: K.muted, dash: '3 4' });
     await ctx.play(AnimGroup([S.k.show({ runTime: 1.2 }), S.kName.show({ runTime: 0.8 })]));
@@ -586,7 +586,7 @@
   });
 
   beat('non-euclid', {
-    learn: 'So the Parallel Postulate fails in sphere geometry: it is *non-Euclidean*. Its theorems will clash with ours, yet agree with each other.',
+    learn: 'So the Parallel Postulate fails, which makes sphere geometry *non-Euclidean*. Its theorems will clash with ours, yet agree with each other.',
     teach: 'Sphere geometry is non-Euclidean.',
     ask: 'What kind of geometry is sphere geometry, and why?',
     answer: 'Non-Euclidean: the Parallel Postulate fails in it, since through a point off a line there is no parallel at all.',
@@ -603,7 +603,7 @@
 
   // ================================================================== more of sphere geometry: length, betweenness, angles
   beat('finite', {
-    learn: 'Like a straight line, $\\ell$ has no endpoints and splits its surface in two. Unlike one, it has a finite length: $2\\pi r$, once around.',
+    learn: 'Like a straight line, $\\ell$ has no endpoints and splits the sphere’s surface in two. Unlike one, it has a finite length: $2\\pi r$, once around.',
     teach: 'No endpoints, yet a length of $2\\pi r$.',
     ask: 'How is ℓ like a straight line, and how is it different?',
     answer: 'Like one, it has no endpoints and divides its “plane” into two regions. Unlike one, it has a finite length: its circumference, 2πr.',
@@ -632,7 +632,7 @@
     yes: 'B looks between, but go from A to C the other way around $\\ell$ and you never pass B. Each point is between the others along some arc.',
   };
   beat('between-q', {
-    learn: 'On a straight line, one of three points is between the other two. On $\\ell$, is exactly one of A, B and C between the others?',
+    learn: 'On a straight line, exactly one of three points is between the other two. On $\\ell$, is exactly one of A, B and C between the others?',
     teach: 'Tap Yes, exactly one or No below.',
     ask: 'A, B and C lie on ℓ. Is exactly one of them between the other two?',
     answer: 'No. Going from A to C one way passes B, the other way does not; each of the three is between the others along some arc.',
@@ -663,11 +663,12 @@
     answer: 'Between the directions of the two lines where they cross. Here m (along a line through the top) crosses ℓ at four right angles.',
   }, async (ctx) => {
     ctx.say();
-    const sp = S.sp, X = FIG.WALK0;
+    const sp = S.sp, X = FIG.ANGLE_AT, lon = 35;
     await ctx.play(AnimGroup([S.opts.hide(), S.tripper.hide({ runTime: 0.3 }), ...S.abc.map((p) => p.hide()), cam(ctx, FIG.BOX, null, 0.6)]));
+    // m runs through the top and crosses ℓ at longitude 35, off the line of sight, so it shows as a curve on the surface
     S.m2 = sp.great(uid('m2'), FIG.ANGLE_POLE, { color: K.teal, width: 2.5, zero: [0, 0, 1], from: 0, to: 360 });
-    S.m2Name = sp.label(uid('m2n'), ll(55, 0), 'm', { color: K.teal, size: 22, dir: 0 });
-    const dirs = [ll(0, 20), ll(20, 0), ll(0, -20), ll(-20, 0)];
+    S.m2Name = sp.label(uid('m2n'), ll(55, lon), 'm', { color: K.teal, size: 22, dir: 0 });
+    const dirs = [ll(0, lon + 20), ll(20, lon), ll(0, lon - 20), ll(-20, lon)];
     S.rights = dirs.map((d, i) => sp.angle(uid('rt'), X, d, dirs[(i + 1) % 4], { color: K.text, radius: 0.32 }));
     await ctx.play(AnimGroup([S.m2.sweep({ runTime: 1.4 }), S.m2Name.show({ runTime: 0.8 })]));
     await ctx.play(LaggedStart(S.rights.map((r) => r.show({ runTime: 0.4 })), { lagRatio: 0.4 }));
@@ -675,10 +676,10 @@
 
   // ================================================================== the pole and a triangle on the sphere
   beat('pole', {
-    learn: 'P moves to the *pole* of $\\ell$: an end of the axis through O perpendicular to the plane of $\\ell$. Lines through it meet $\\ell$ at right angles.',
-    teach: 'P is the pole of $\\ell$.',
-    ask: 'What is the pole of ℓ, and how do lines through it meet ℓ?',
-    answer: 'The end of the axis through O perpendicular to the plane of ℓ: here the top of the sphere. Every line through it meets ℓ at right angles.',
+    learn: 'To build a triangle, slide P to the *pole* of $\\ell$: the top of the axis through O perpendicular to the plane of $\\ell$.',
+    teach: 'P slides to the pole of $\\ell$.',
+    ask: 'What is the pole of ℓ?',
+    answer: 'The end of the axis through O perpendicular to the plane of ℓ: here the top of the sphere. P moves there to be a corner of a triangle.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -688,21 +689,41 @@
     await ctx.play(AnimGroup([S.P.moveTo(FIG.TOP, { runTime: 1.2 }), sp.turnTo(FIG.VIEW_TRI, { runTime: 1.2 })]));
     S.axis = sp.axis(uid('ax'), FIG.NORTH, { extend: 1 });
     await ctx.play(S.axis.show({ runTime: 0.8 }));
-    S.spokes = FIG.FEET.map((lon) => sp.arc(uid('sp'), FIG.TOP, ll(0, lon), { color: K.teal, width: 2.5 }));
-    S.feet = FIG.FEET.map((lon) => sp.angle(uid('ft'), ll(0, lon), FIG.TOP, ll(0, lon + 30), { color: K.text, radius: 0.3 }));
-    await ctx.play(LaggedStart(S.spokes.map((a) => a.show({ runTime: 0.8 })), { lagRatio: 0.3 }));
-    await ctx.play(LaggedStart(S.feet.map((a) => a.show({ runTime: 0.4 })), { lagRatio: 0.3 }));
   });
 
   // the triangle ABP: A and B ride ℓ (their longitudes live in S.tri), P is the pole
   const triPts = () => [() => ll(0, S.tri.a), () => ll(0, S.tri.b), FIG.TOP];
   const deg = (v) => `${Math.round(v)}^{\\circ}`;
+  // one line through the pole swings around it; its right-angle mark rides along where it meets ℓ, measuring as it goes
+  const SW = FIG.SWING;
+  beat('pole-lines', {
+    learn: 'Swing a line through the pole around it: wherever it meets $\\ell$, the mark reads 90°. Every line through the pole meets $\\ell$ at a right angle.',
+    teach: 'A line through the pole meets $\\ell$ at 90°.',
+    ask: 'A line through the pole swings around it. What angle does it make with ℓ where they meet?',
+    answer: 'A right angle, wherever it meets ℓ: every line through the pole meets ℓ at a right angle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.swing = { lon: SW.from };
+    const foot = () => ll(0, S.swing.lon);
+    S.spokes = [sp.arc(uid('sp'), FIG.TOP, foot, { color: K.teal, width: 2.5 })];
+    const mk = sp.angle(uid('ft'), foot, FIG.TOP, () => ll(0, S.swing.lon + 30), { color: K.text, radius: 0.3, label: deg });
+    if (mk.label) { mk.label.size = ctx.narrow ? 15 : 17; FIG.halo(mk.label); }
+    S.feet = [mk];
+    await ctx.play(S.spokes[0].show({ runTime: 0.8 }));
+    await ctx.play(mk.show({ runTime: 0.4 }));
+    await ctx.play(E.tween(S.swing, { lon: SW.to }, { runTime: 3 }));
+    await ctx.play(E.tween(S.swing, { lon: SW.end }, { runTime: 1.2 }));
+    await ctx.play(mk.flash());
+  });
+
   beat('tri', {
-    learn: 'Join P to two points A and B of $\\ell$ by lines: a *triangle on a sphere*. Measure its angles: right angles at A and B, and 60° at P.',
+    learn: 'Join P to two points A and B of $\\ell$ along lines: a *triangle on a sphere*. Measure its angles: right angles at A and B, and 60° at P.',
     teach: 'Triangle ABP: 90°, 90° and 60°.',
     ask: 'What are the angles of the triangle ABP?',
     answer: 'Right angles at A and at B (lines through the pole meet ℓ at right angles), and 60° at P.',
   }, async (ctx) => {
+    ctx.tint([['60°', K.lav, 'text']]); // ∡P's measure, lavender like its mark (also in sum-q's feedback)
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([...S.spokes.map((a) => a.hide()), ...S.feet.map((a) => a.hide()), S.axis.hide(), S.O.hide()]));
@@ -715,7 +736,8 @@
       S.poly.mark(1, { color: K.text, label: deg, radius: 0.3 }),
       S.poly.mark(2, { color: K.lav, label: deg, radius: 0.55 }),
     ];
-    for (const m of S.mk) m.label.size = sz;
+    // a black halo keeps each measure readable where ℓ's back curve runs behind it
+    for (const m of S.mk) { m.label.size = sz; FIG.halo(m.label); }
     await ctx.play(LaggedStart(S.mk.map((m) => m.show({ runTime: 0.6 })), { lagRatio: 0.5 }));
   });
 
@@ -852,10 +874,10 @@
   });
 
   beat('your-turn-why', {
-    learn: '“Two” is tempting: it is all we have seen. Slide A and B apart until $\\angle P$ is right too: three right angles, an eighth of the sphere.',
+    learn: '“Two” is tempting: it is all we have seen. Slide A and B apart until $\\angle P$ is right too: three right angles, 270° in all.',
     teach: 'Three right angles: 270°.',
     ask: 'Why is “two” tempting, and how can a triangle on a sphere have three right angles?',
-    answer: 'Every triangle so far had two. With A and B a quarter of the way around ℓ apart, ∠P is 90° too: three right angles, 270° in all, and the triangle covers an eighth of the sphere.',
+    answer: 'Every triangle so far had two. With A and B a quarter of the way around ℓ apart, ∠P is 90° too: three right angles, 270° in all.',
   }, async (ctx) => {
     ctx.say();
     const w = S.opts;
