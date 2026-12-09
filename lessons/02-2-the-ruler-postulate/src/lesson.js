@@ -48,6 +48,7 @@
     mantis: [['MA', K.dist, 'tex'], ['AT', K.dist, 'tex']],
     MA: [['MA', K.dist, 'tex']],
     sums: [['13', K.dist], ['14', K.dist]],
+    absv: [['-5', K.coord, 'tex'], ['5', K.dist, 'tex']],
     dec: [['0.7', K.coord], ['0.07', K.coord]],
     gap: [['0.63', K.dist]],
     thirty: [['30', K.dist]],
@@ -94,10 +95,13 @@
     return [o.x0, -((o.bot || 0) + bp / s), o.x1, (o.top || 0) + tp / s];
   }
   const HOOK = { x0: -0.9, x1: 12.9, top: 5.6, bot: 0.9, topPx: 0, botPx: 100 };
-  // the hook scene is cropped a little on a phone so the dog is as large as it can be; once the ruler slides (`slid`), a phone
-  // frames room on the right for it (it slides at most 3 inches there), so its 12 and its end stay inside the nav arrows
+  // the hook scene is cropped a little on a phone so the dog is as large as it can be. Once the ruler slides (`slid`), a phone
+  // frames only the dog and the ruler (the girl drops out on the left; the ruler's 0, always off that frame, is hidden), with
+  // room on the right for the ruler to slide (at most 3 inches there), so the points, their numbers and the band to drag are
+  // larger and the 12 stays inside the nav arrows. `girl` keeps her in the slid frame (the closing beat, where she writes).
   const SLIDE_MAX_NARROW = 3;
-  const hookSpec = (ctx, ins, slid) => Object.assign({}, HOOK, ctx.narrow ? { x0: -0.3, x1: slid ? 12.5 + SLIDE_MAX_NARROW : 12.5, bot: hookBand(ctx) } : {}, { ins });
+  const hookSpec = (ctx, ins, slid, girl) => Object.assign({}, HOOK,
+    ctx.narrow ? { x0: slid && !girl ? 2.6 : -0.3, x1: slid ? (girl ? 14.5 : 12.5 + SLIDE_MAX_NARROW) : 12.5, bot: hookBand(ctx) } : {}, { ins });
   // set or animate the camera for a spec (the spec's own extra insets go to the camera too, so the picture centers in the free part)
   const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: o.pad ?? (ctx.narrow ? 12 : 24) }, extra);
   const camNow = (ctx, o) => ctx.frameNow(fit(ctx, o), camOpts(ctx, o));
@@ -107,7 +111,7 @@
   const rowX = (ctx) => ctx.insets.left + 8;
 
   // a phone shows the hook ruler small, so its band is drawn thicker (a finger can grab it) and it labels every third inch
-  const hookBand = (ctx) => (ctx.narrow ? 1.4 : 0.9);
+  const hookBand = (ctx) => (ctx.narrow ? 1.8 : 0.9);
   const ruler12 = (ctx, id = 'ruler') => NL.line(ctx.scene, { look: 'ruler', at: 0, unit: 1, span: [0, 12], ticks: ctx.narrow ? { every: 1, label: 3, minor: 0 } : { every: 1, label: 1, minor: 0.5 }, band: hookBand(ctx), id });
   const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ markWrong: true, size: ctx.narrow ? 15 : 17 }, o));
 
@@ -193,7 +197,7 @@
     const g = await ctx.ask(w, { default: 'three' });
     tints(ctx, TT.lips, TT.three); // only now, so the question never hints at the answer
     ctx.say(g === 'three'
-      ? 'Yes, 3 inches. From 6 to 9 there are three one-inch gaps, the spaces between marks. The 9 only says where one lip is.'
+      ? 'Yes, 3 inches. From 6 to 9 there are three one-inch gaps, the spaces between long marks. The 9 only says where one lip is.'
       : 'Not quite: 3 inches, the three one-inch gaps from 6 to 9. The 9 only says where one lip sits; 15 comes from adding 6 and 9.', 'From 6 to 9.');
     await ctx.play(w.reveal('three'));
     S.brace = S.nl.brace(S.A, S.B, { side: 'below', label: (a, b) => `${co(fmt(b))}-${co(fmt(a))}=${di(fmt(b - a))}` });
@@ -211,10 +215,13 @@
     const st = ctx.store;
     st.places = st.places || [];
     tints(ctx);
-    ctx.say();
+    // a phone lets the ruler slide right only (its frame has room on that side), so it is told which way to drag
+    if (ctx.narrow) ctx.say('The ruler could sit anywhere. Drag the outlined ruler strip to the right and watch the teal numbers over $A$ and $B$. Try three places.', 'Drag the outlined ruler right, 3 times.');
+    else ctx.say();
     const gone = S.opts ? S.opts.hide() : null;
     S.opts = null;
-    await ctx.play(AnimGroup([gone, cam(ctx, hookSpec(ctx, undefined, true), { runTime: 1 })].filter(Boolean)));
+    const zero = ctx.narrow ? Transform(numLabels(S.nl, [0]), { opacity: 0 }, { runTime: 0.6 }) : null; // off a phone's slid frame
+    await ctx.play(AnimGroup([gone, zero, cam(ctx, hookSpec(ctx, undefined, true), { runTime: 1 })].filter(Boolean)));
     if (st.at !== undefined) S.nl.set({ at: st.at });
     const count = dyn(T(`${st.places.length} of 3 places tried`, [rowX(ctx), rowY(ctx, 0)], { align: 'left' }));
     const [x0, x1] = [-0.3, 12.3];
@@ -264,7 +271,12 @@
     tints(ctx, TT.word, TT.now);
     ctx.say();
     await clearDyn(ctx, 0.5);
-    await ctx.play(S.nl.slide(2 - S.nl.state().at, { runTime: 1.4 }));
+    // the ruler always visibly slides: if the last drag already left A at 4, it steps one inch away and back
+    const at = S.nl.state().at;
+    if (Math.abs(at - 2) < 1e-6) {
+      await ctx.play(S.nl.slide(-1, { runTime: 0.8 }));
+      await ctx.play(S.nl.slide(1, { runTime: 0.8 }));
+    } else await ctx.play(S.nl.slide(2 - at, { runTime: 1.4 }));
     const fs = ctx.narrow ? 14 : 15, dy = -66 * ctx.uiScale;
     const words = ctx.narrow
       ? [Text('coordinates', { at: [7.5, 0], dy, size: fs, color: K.coord, z: 30 })]
@@ -275,7 +287,7 @@
   });
 
   beat('difference', {
-    learn: 'The width stayed 3. Width and distance mean the same thing: the distance is the larger coordinate minus the smaller.',
+    learn: 'The width stayed 3. A width is a distance, like the paths the spotter and surfer added up; here it is the larger coordinate minus the smaller.',
     teach: 'Distance: larger minus smaller.',
     ask: 'A and B have coordinates 4 and 7. What is the distance between them?',
     answer: '7 − 4 = 3: the smaller coordinate subtracted from the larger.',
@@ -345,7 +357,7 @@
   });
 
   beat('negative', {
-    learn: '$S$ sits at 13 and $B$ at 8. Reading from $S$ to $B$, you might take 8 − 13 = −5. A number below zero is *negative*.',
+    learn: '$S$ sits at 13 and $B$ at 8. Going from $S$ to $B$, end minus start gives 8 − 13 = −5. A number below zero is *negative*.',
     teach: 'S is at 13, B at 8: ${8 - 13}$ is negative.',
     ask: 'What is 8 − 13?',
     answer: '−5, five below zero: a negative number.',
@@ -409,7 +421,7 @@
     answer: 'Both are 5: 5 and −5 are each 5 gaps from 0. An absolute value is never negative, because it is a distance.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx);
+    tints(ctx, TT.absv); // −5 teal like the point's number, 5 gold like the brace's distance
     ctx.say();
     // on a phone the two brace labels would sit side by side and read as one expression, so the 0 to 5 brace hangs below the line
     camNow(ctx, { x0: -7.4, x1: 7.4, topPx: 130, botPx: ctx.narrow ? 120 : 60 });
@@ -456,7 +468,7 @@
 
   // ---------------------------------------------------------------- the names AB, a and b, and the rule
   beat('names', {
-    learn: 'Two capital letters, like $AB$, mean the distance from point $A$ to point $B$. Small $a$ and $b$ are their coordinates: numbers this time, not lines.',
+    learn: 'Written alone, $AB$ means the distance from $A$ to $B$; segment $\\textcolor{#ffffff}{AB}$ was the piece of line. Small $a$ and $b$ are their coordinates.',
     teach: 'AB is a distance; a and b are coordinates.',
     ask: 'What does AB stand for, and what do a and b stand for?',
     answer: 'AB is the distance from point A to point B. The small letters a and b are their coordinates, whatever numbers they are; here they are not names of lines.',
@@ -585,7 +597,7 @@
   });
 
   beat('mantis-sums', {
-    learn: 'The rule agrees. In arithmetic, subtracting a negative adds: ${-7 - (-20) = -7 + 20 = 13}$, and ${7 - (-7) = 7 + 7 = 14}$.',
+    learn: 'The distance rule agrees: subtracting a negative adds, so ${-7 - (-20) = -7 + 20 = 13}$, and ${7 - (-7) = 7 + 7 = 14}$.',
     teach: 'MA and AT by the rule.',
     ask: 'Why is −7 − (−20) equal to 13?',
     answer: 'Subtracting a negative number adds it: −7 − (−20) = −7 + 20 = 13. Counting the steps from −20 to −7 gives 13 too.',
@@ -604,6 +616,7 @@
     const e1b = dyn(rowL(`${di('MA')}=\\left|${co(-7)}+${co(20)}\\right|=${di(13)}`, x0, 66 * ui, sz));
     await ctx.play(TransformMatchingTex(e1, e1b, { runTime: 1.3 }));
     await ctx.play(Indicate(e1b, { scale: 1.1, runTime: 0.8 }));
+    S.ma = { row: e1b, x0, sz };
   });
 
   beat('mantis-why', {
@@ -614,7 +627,22 @@
   }, async (ctx) => {
     tints(ctx, TT.MA, TT.sums);
     ctx.say();
+    // the camera makes room under the lined-up copies for two braces: −20 to 0, then −7 to 0
+    const n = ctx.narrow;
+    await ctx.play(cam(ctx, MT(ctx, { topPx: 100, botPx: n ? 258 : 226 }), { runTime: 0.8 }));
     await ctx.play(Indicate(mantisNums([-20, -7, 0]), { scale: 1.6, runTime: 1.2 }));
+    const b20 = dyn(S.nl.brace(-20, 0, { side: 'below', gap: 160, label: di(20) }));
+    await ctx.play(b20.show());
+    // just under the 20-brace; on a laptop it shares the depth of the 20 label, far to its left at −10 (a phone, short of
+    // width but not of height, hangs it below that label, so the 20 never reads as part of it)
+    const b7 = dyn(S.nl.brace(-7, 0, { side: 'below', gap: n ? 214 : 184, label: di(7) }));
+    await ctx.play(b7.show());
+    await ctx.wait(0.3);
+    // MA's row is rewritten in place, from the left edge it already has: |−7 + 20| becomes 20 − 7
+    const { row, x0, sz } = S.ma, ui = ctx.uiScale;
+    const row2 = dyn(rowL(`${di('MA')}=${di(20)}-${di(7)}=${di(13)}`, x0, 66 * ui, sz));
+    await ctx.play(TransformMatchingTex(row, row2, { runTime: 1.2 }));
+    await ctx.play(Indicate(row2, { scale: 1.1, runTime: 0.8 }));
   });
 
   // ================================================================ a point for every number
@@ -688,8 +716,10 @@
     tints(ctx);
     ctx.say();
     const { band, ye } = S.cf;
-    // the endless ruler keeps a mark at every unit but labels fewer of them, so its numbers never run together
-    const ticks = { every: 1, label: ctx.narrow ? 5 : 2, minor: ctx.narrow ? 0 : 0.5 };
+    // the endless ruler keeps a mark at every unit but labels fewer of them, so its numbers never run together; its band and
+    // marks run off both edges, but only numbers clear of the Back and Continue arrows are printed
+    const label = ctx.narrow ? [-5, 0, 5, 10, 15] : Array.from({ length: 15 }, (_, k) => -8 + 2 * k);
+    const ticks = { every: 1, label, minor: ctx.narrow ? 0 : 0.5 };
     const r1 = ctx.narrow ? { x0: -6, x1: 18, top: 0.4, bot: 2 * band + 1.0, topPx: 30, botPx: 60 } : { x0: -8, x1: 20, top: 0.4, bot: 2 * band + 1.0, topPx: 30, botPx: 50 };
     // the real ruler stays (dimmed, ends and all) while an endless one grows under it
     S.nl = NL.line(ctx.scene, { look: 'ruler', y: ye, at: 0, unit: 1, span: [0, 12], ticks, band, id: 'endless-ruler' });
@@ -703,7 +733,7 @@
 
   const POST = [
     'Once the ruler is placed, every point on the line has exactly one number, its coordinate.',
-    'Every number belongs to exactly one point.',
+    'Every real number belongs to exactly one point.',
     'Any two points are exactly one distance apart.',
     'That distance is the absolute value of the difference of their coordinates.',
   ];
@@ -757,12 +787,12 @@
   });
 
   beat('part2', {
-    learn: 'Part 2: every number belongs to exactly one point, none skipped (we saw 0.7 and 0.07). Here 7 belongs to $B$.',
+    learn: 'Part 2: every number, decimals too (any *real number*), belongs to exactly one point, like 0.7 and 0.07. Here $7$ belongs to $B$.',
     teach: 'Part 2: one point for each number.',
     ask: 'Is there a point with coordinate 0.07?',
-    answer: 'Yes, exactly one: we saw it when we zoomed in. Every number belongs to exactly one point.',
+    answer: 'Yes, exactly one: we saw it when we zoomed in. Every real number, decimals too, belongs to exactly one point.',
   }, async (ctx) => {
-    tints(ctx, [['7', K.coord]], TT.dec);
+    tints(ctx, [['7', K.coord, 'tex']]); // only B's 7 is on this figure (in TeX, so the 7 of 0.7 stays white)
     ctx.say();
     await ctx.play(Write(S.lines[1], { runTime: 1.2 }));
     S.q = S.nl.point('q', { c: 7 }, { name: 'B' });
@@ -771,7 +801,7 @@
   });
 
   beat('part3', {
-    learn: 'Part 3: any two points are exactly one distance apart. We saw it when we slid the ruler, and the postulate promises it always works.',
+    learn: 'Part 3: any two points are exactly one distance apart. Sliding the ruler never changed the 3; this part promises one distance for every pair.',
     teach: 'Part 3: one distance for two points.',
     ask: 'Can A and B be two different distances apart?',
     answer: 'No: any two points have exactly one distance between them, wherever the ruler sits.',
@@ -828,13 +858,23 @@
         ? `Not quite. 0 comes from 15 − 15, dropping the minus on −15. But one point is at −15: ${up}, ${more}: 30.`
         : `Not quite. 15 only gets you from −15 to 0. Add ${rest} from 0 to 15: ${sum} = 30.`, 'From −15 to 15.');
     await ctx.play(w.reveal('n30'));
-    const big = dyn(S.nl.brace(S.pb, S.pa, { side: 'above', gap: 58, label: `\\left|${co(15)}-(${co(-15)})\\right|=${di(30)}` }));
+    const ui = ctx.uiScale, sz = ctx.narrow ? 18 : 22, dy = -140 * ui;
+    const big = dyn(S.nl.brace(S.pb, S.pa, { side: 'above', gap: 58, label: di(30) }));
     await ctx.play(big.show());
-    await ctx.wait(0.6);
-    const halves = [[-15, 0], [0, 15]].map(([a, b]) => dyn(S.nl.brace(a, b, { side: 'above', gap: 58, label: di(15) })));
-    await ctx.play(AnimGroup([FadeOut(big, { runTime: 0.6 }), LaggedStart(halves.map((h) => h.show()), { lagRatio: 0.3 })], { lagRatio: 0 }));
-    const tot = dyn(under(`\\left|${co(15)}-(${co(-15)})\\right|=${di(15)}+${di(15)}=${di(30)}`, 0, -140 * ctx.uiScale, { size: ctx.narrow ? 18 : 22 }));
-    await ctx.play(Write(tot, { runTime: 1.2 }));
+    // the sum is written above, and later rewritten from the same left edge, so its first part stays still
+    const lhs = `\\left|${co(15)}-(${co(-15)})\\right|`, wide = `${lhs}=${di(15)}+${di(15)}=${di(30)}`;
+    const x0 = leftOf(ctx, wide, 0, sz);
+    const row = dyn(rowL(`${lhs}=${di(30)}`, x0, dy, sz));
+    await ctx.play(Write(row, { runTime: 1.1 }));
+    await ctx.wait(0.5);
+    // the brace splits at 0 into two braces of 15; their labels are drawn here, where a brace above the line puts its label
+    const halves = [[-15, 0], [0, 15]].map(([a, b]) => dyn(S.nl.brace(a, b, { side: 'above', gap: 58 })));
+    const hl = [-7.5, 7.5].map((x) => dyn(new Label(di(15), { at: [x, 0], dy: -(58 + 30) * ui, size: 18, z: 30 })));
+    await ctx.play(AnimGroup([FadeOut(big, { runTime: 0.6 }), LaggedStart(halves.map((h) => h.show()), { lagRatio: 0.3 }), LaggedStart(hl.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.3 })], { lagRatio: 0 }));
+    await ctx.wait(0.3);
+    // = 30 slides right, and the two gold 15s fly up from the braces into 15 + 15
+    const row2 = dyn(rowL(wide, x0, dy, sz));
+    await ctx.play(TransformMatchingTex(row, row2, { extra: hl, runTime: 1.3 }));
   });
 
   // ================================================================ back to the dog, what to keep, and next
@@ -847,7 +887,7 @@
     await wipe(ctx);
     tints(ctx, TT.now, TT.three);
     ctx.say();
-    camNow(ctx, hookSpec(ctx, undefined, true));
+    camNow(ctx, hookSpec(ctx, undefined, true, true)); // she writes the answer, so a phone keeps the girl in the frame
     S.nl = ruler12(ctx);
     S.girl = R.girl(); S.dog = R.dog();
     S.art = [...S.girl, ...S.dog];
@@ -924,9 +964,9 @@
     await wipe(ctx);
     tints(ctx);
     ctx.say();
-    ctx.frameNow([-0.5, -0.3, 12.5, 7.4], { pad: 14 });
+    ctx.frameNow([-0.5, 0.6, 12.5, 7.4], { pad: 14 });
     const sc = ctx.scene.cam.s, ui = ctx.uiScale, fs = ctx.narrow ? 15 : 19;
-    const folks = [...R.desk(0.8, 8.2), ...R.student(2.8, { hair: 'long' }), ...R.student(6.0, { speaks: true })];
+    const folks = [...R.student(2.8, { hair: 'long' }), ...R.student(6.0, { speaks: true })];
     await ctx.play(LaggedStart(folks.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.05 }));
     const say = 'I like answers that are opinions.';
     const bw = Math.min(8.4 * sc, ctx.size.w - 2 * ctx.insets.left - 20), tm = W.measure(say, { size: fs * ui, width: bw - 26 * ui });

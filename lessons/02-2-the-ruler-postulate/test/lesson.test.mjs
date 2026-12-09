@@ -212,7 +212,7 @@ test('absolute value is defined (|−5| = 5) before it is used; both orders give
   await goTo(page, await idx(page, 'names'));
   await settle(page);
   await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /distance from point/);
+  assert.match(await text(page, '#caption'), /means the distance from/);
   await goTo(page, await idx(page, 'formula'));
   await settle(page);
   await page.waitForTimeout(300);
@@ -428,11 +428,12 @@ test('first-timer wording: the hook ruler, the doubled numbers, the new B, small
   assert.match(g.mouth.learn, /long marks are 1 inch apart/);
   assert.match(g['point-numbers'].learn, /^The 6 and the 9 now show twice/);
   assert.doesNotMatch(g['point-numbers'].learn, /own number/);
-  assert.match(g.names.learn, /numbers this time, not lines/);
+  assert.match(g.names.learn, /^Written alone, \$AB\$ means the distance/);
+  assert.match(g.names.learn, /segment .*AB.* was the piece of line/);
   assert.match(g.coordinate.learn, /started at 6 and 9/);
   assert.match(g.stinkbug.learn, /Eight new points spell STINKBUG; this \$B\$ is not the dog’s lip/);
   assert.match(g['stinkbug-numbers'].learn, /points’ coordinates/);
-  assert.match(g.negative.learn, /Reading from \$S\$ to \$B\$/);
+  assert.match(g.negative.learn, /Going from \$S\$ to \$B\$, end minus start gives 8 − 13 = −5/);
   assert.match(g['abs-value'].learn, /^A line through 0: numbers left of 0 are negative/);
   assert.match(g.absolute.learn, /no need to pick the bigger number/i);
   assert.match(g['postulate-def'].learn, /^Like the rules last lesson/);
@@ -476,7 +477,7 @@ test('on a phone the slid hook ruler keeps its 12 inside the nav arrows (coordin
   }
   await goTo(page, await idx(page, 'slide'));
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
-  await dragRuler(page, [3, -0.6], [9, -0.6]); // as far right as a phone lets it go
+  await dragRuler(page, [5, -0.6], [11, -0.6]); // as far right as a phone lets it go (the phone frame starts at x = 2.6)
   await page.waitForTimeout(300);
   const { t, ins } = await twelve();
   assert.ok(t.length === 1 && t[0].r <= 360 - ins.right, `after a long drag the 12 at ${JSON.stringify(t)}`);
@@ -567,5 +568,61 @@ test('captions are color-linked: coordinates teal and distances gold, at most th
     const names = new Set((await tinted()).map(([s]) => s));
     assert.ok(names.size <= 3, `beat ${i}: ${[...names]}`);
   }
+  await ctx.close();
+});
+
+// ---- second review: the fixes a first-time reader asked for
+
+const goldish = 'rgb(240, 172, 95)';
+test('mantis-why: braces of 20 and 7 sit under the copies, and MA’s row turns into MA = 20 − 7 = 13', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'mantis-why')); await settle(page);
+    await page.waitForFunction(() => /MA=20[−-]7=13/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 60000 });
+    await page.waitForTimeout(300);
+    const b = await boxes(page);
+    assert.ok(!b.some((x) => /\+20/.test(x.s.replace(/\s+/g, ''))), `the |−7 + 20| row is gone at ${vp.width}`);
+    const l20 = b.find((x) => x.s === '20' && x.c === goldish), l7 = b.find((x) => x.s === '7' && x.c === goldish);
+    const c13 = b.filter((x) => x.s === '13' && x.c === goldish), c14 = b.filter((x) => x.s === '14' && x.c === goldish);
+    assert.ok(l20 && l7, `gold 20 and 7 brace labels at ${vp.width}: ${JSON.stringify(b.map((x) => x.s))}`);
+    for (const c of [...c13, ...c14]) for (const l of [l20, l7]) assert.ok(apart(c, l), `${l.s} overlaps ${c.s} at ${vp.width}`);
+    for (const x of b) assert.ok(x.b <= vp.height && x.t >= 0, `${x.s} is on screen at ${vp.width}`);
+    await ctx.close();
+  }
+});
+
+test('your turn: |15 − (−15)| = 30 is written first, then rewritten in place as 15 + 15 = 30', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'your-turn', 'right', 300);
+  await page.waitForFunction(() => /=15\+15=30/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 60000 });
+  await page.waitForTimeout(300);
+  const rows = (await boxes(page)).filter((x) => /15.*\(.*15\)/.test(x.s));
+  assert.equal(rows.length, 1, `one row with |15 − (−15)|: ${JSON.stringify(rows.map((r) => r.s))}`);
+  await ctx.close();
+});
+
+test('phones: the slide direction says to drag right; the endless ruler prints no number under the arrows', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    if (vp === PHONE) {
+      await goTo(page, await idx(page, 'slide'));
+      await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+      assert.match(await text(page, '#caption'), /Drag the outlined ruler strip to the right/);
+    }
+    await goTo(page, await idx(page, 'postulate-def')); await settle(page); await page.waitForTimeout(400);
+    const ins = await page.evaluate(() => window.scene.baseInsets);
+    for (const x of (await boxes(page)).filter((x) => /^[−-]?\d+$/.test(x.s))) assert.ok(x.l >= ins.left && x.r <= vp.width - ins.right, `${x.s} at ${Math.round(x.l)}–${Math.round(x.r)} sits under an arrow at ${vp.width}`);
+    await ctx.close();
+  }
+});
+
+test('abs-value: the caption’s −5 is teal like the point’s number and its 5 gold like the brace', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'abs-value')); await settle(page);
+  const cols = await page.evaluate(() => [...document.querySelectorAll('#caption .katex [style*="color"]')].filter((e) => !e.parentElement.closest('[style*="color"]')).map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  // KaTeX draws −5 as two teal glyphs, − and 5; the 5 after the equals sign is gold
+  const i = cols.findIndex(([s, c]) => /^[−-]$/.test(s) && c === tealish);
+  assert.ok(i >= 0 && cols[i + 1][0] === '5' && cols[i + 1][1] === tealish, JSON.stringify(cols));
+  assert.ok(cols.some(([s, c], k) => k !== i + 1 && s === '5' && c === goldish), JSON.stringify(cols));
   await ctx.close();
 });

@@ -1,4 +1,4 @@
-// Line art for "The Ruler Postulate": a girl with a ruler, a scruffy mutt with its mouth open, two students at a desk.
+// Line art for "The Ruler Postulate": a girl with a ruler, a scruffy mutt with its mouth open, two students.
 // Every picture is drawn as strokes in world coordinates (inches on the lesson's ruler), so it zooms with the camera.
 (function (root) {
   const { Poly, Dot } = E;
@@ -61,7 +61,7 @@
     ];
   }
 
-  // a student at a desk: head, shoulders, one arm; `speaks` draws an open mouth
+  // a student, head and shoulders; `speaks` draws an open mouth
   function student(cx, o = {}) {
     const hy = 3.1, out = [
       ink(circle([cx, hy], 0.62, 32), { closed: true }),
@@ -74,10 +74,5 @@
       : curve([[cx - 0.6, hy + 0.2], [cx - 0.3, hy + 0.65], [cx + 0.3, hy + 0.65], [cx + 0.6, hy + 0.2]]));
     return out;
   }
-  // the desk the two students share
-  function desk(x0, x1) {
-    return [ink([[x0, 1.0], [x1, 1.0]], { width: 3 }), ink([[x0, 0.85], [x1, 0.85]], { width: 1.6 }), ink([[x0 + 0.4, 0.85], [x0 + 0.4, 0]]), ink([[x1 - 0.4, 0.85], [x1 - 0.4, 0]])];
-  }
-
-  root.RUL = { smooth, circle, ink, girl, dog, student, desk };
+  root.RUL = { smooth, circle, ink, girl, dog, student };
 })(window);
