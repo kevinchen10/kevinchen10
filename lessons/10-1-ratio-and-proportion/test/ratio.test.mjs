@@ -21,8 +21,8 @@ test('means and extremes: 7/11 = 21/33 has equal products 231', () => {
   const [a, b, c, d] = R.EXAMPLE;
   assert.deepEqual(R.products(a, b, c, d), { extremes: 231, means: 231 });
   assert.ok(R.isProportion(a, b, c, d));
-  // the live proportion a/4 = c/6 with c = 1.5 a: a · 6 = 4 · c at every step of the drag
-  for (let k = 0; k <= 14; k++) { const x = 1 + 0.5 * k; near(x * 6, 4 * R.cOf(x)); }
+  // the car's proportion 200/10 = 560/28: both products are 5,600
+  assert.deepEqual(R.products(200, 10, 560, 28), { extremes: 5600, means: 5600 });
 });
 
 test('the geometric mean of 4 and 25 is 10, not the everyday average 14.5', () => {
@@ -58,8 +58,10 @@ test('the top view: the model is the car scaled by 1/20 about its center; at k =
   assert.deepEqual(R.homo([5.6, 2], 1), [5.6, 2]);
 });
 
-test('the rolling circle: one turn of a circle 1 across rolls out pi', () => {
-  const r = R.roll(Math.PI);
-  near(r.contact[0] - R.PI_ROLL.c0[0], Math.PI);
-  near(r.mark[0], r.contact[0]); near(r.mark[1], 0);  // the marked point is back at the bottom
+test('the arm spans: 6 ft = 72 in and 48 in = 4 ft give the same ratio 1.5', () => {
+  const { albert, alabaster } = R.ARMS;
+  assert.equal(albert.h * R.IN_PER_FT, 72);
+  assert.equal(48 / R.IN_PER_FT, alabaster.h);
+  assert.equal(72 / 48, 1.5);
+  assert.equal(albert.h / alabaster.h, 1.5);
 });

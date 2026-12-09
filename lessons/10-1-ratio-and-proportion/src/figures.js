@@ -1,7 +1,8 @@
 // Line art for "Ratio and Proportion" (window.FIG): the street photo with its band and two cars, a car seen from the side
 // that can slide and change size, the car and its model seen from above (the model is the same drawing scaled about the
 // car's center, by a scale read every frame), dimension lines whose offsets are in screen pixels (so they read the same at
-// every zoom), the rolling circle and the dam. All new drawings: white and gray strokes, the lesson's colors passed in.
+// every zoom), two people with their arms stretched out, and the dam.
+// All new drawings: white and gray strokes, the lesson's colors passed in.
 (function (root) {
   const { Line, Poly, Arc, Label, Text, Create, Write, FadeIn, AnimGroup, LaggedStart, Anim } = E;
   const R = root.RATIO;
@@ -225,24 +226,18 @@
     return { m, st, fly };
   };
 
-  // ---------------------------------------------------------------- the rolling circle
-  F.circle = (ctx) => {
-    const st = { d: 0 }, r = R.PI_ROLL.r;
-    const at = () => R.roll(st.d);
-    const ring = new Arc(R.PI_ROLL.c0, r, 0, 360, { stroke: K.text, width: 2.5, z: 10 });
-    ring.addUpdater(() => { ring.c = at().c; });
-    const spoke = Line(R.PI_ROLL.c0, R.roll(0).mark, { stroke: K.text, width: 1.5, z: 11 });
-    spoke.addUpdater(() => { const q = at(); spoke.pts = [q.c, q.mark]; });
-    const mark = new E.Dot(R.roll(0).mark, { r: 4, z: 12 });
-    mark.addUpdater(() => { mark.p = at().mark; });
-    const track = Line([R.PI_ROLL.c0[0], 0], [R.PI_ROLL.c0[0], 0], { stroke: K.muted, width: 5, z: 6 });
-    track.addUpdater(() => { track.pts = [[R.PI_ROLL.c0[0], 0], [R.PI_ROLL.c0[0] + st.d, 0]]; });
-    const roll = (d, runTime = 3) => new Anim({ runTime, rateFunc: E.rate.smooth }, {
-      begin: (sc) => { if (!track.scene) sc.add(track); },
-      update: (a) => { st.d = d * a; },
-      finish: () => { st.d = d; },
-    });
-    return { st, ring, spoke, mark, track, mobs: [track, ring, spoke, mark], roll };
+  // ---------------------------------------------------------------- a person with arms stretched out wide
+  // Standing on y = 0 at x, h tall; the arms reach h from fingertip to fingertip (an arm span is about one's height).
+  F.spanner = (ctx, x, h, o = {}) => {
+    const stroke = o.stroke || K.text, width = o.width || 2.5, z = o.z || 10, y = 0.78 * h;
+    const head = new Arc([x, 0.9 * h], 0.09 * h, 0, 360, { stroke, width, z });
+    const body = Line([x, 0.81 * h], [x, 0.45 * h], { stroke, width, z });
+    const legs = [-1, 1].map((sg) => Line([x, 0.45 * h], [x + sg * 0.13 * h, 0], { stroke, width, z }));
+    const arms = Line([x - h / 2, y], [x + h / 2, y], { stroke, width, z });
+    const mobs = [head, body, ...legs, arms];
+    return { mobs, arms, tips: [[x - h / 2, y], [x + h / 2, y]],
+      draw: (runTime = 0.9) => LaggedStart([Create(head, { runTime: runTime * 0.5 }), Create(body, { runTime: runTime * 0.5 }),
+        AnimGroup(legs.map((m) => Create(m, { runTime: runTime * 0.5 }))), Create(arms, { runTime: runTime * 0.6 })], { lagRatio: 0.4 }) };
   };
 
   root.FIG = F;

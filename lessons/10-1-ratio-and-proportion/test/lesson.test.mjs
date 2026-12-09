@@ -185,23 +185,30 @@ test('the proof: a/b = c/d becomes a/b · b d = c/d · b d, then a d = b c', asy
   await ctx.close();
 });
 
-test('the try-more explore: Continue opens after 3 different values of a, and a · 6 always equals 4 · c', async () => {
+test('try-more checks the car\'s proportion: 200 · 28 and 10 · 560 both write 5,600, with no drag', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'try-more')); await settle(page);
-  assert.equal(await nextLocked(page), true);
-  const steps = [[[2, 2], [4, 2], 4], [[4, 2], [5.5, 2], 5.5], [[5.5, 2], [1, 2], 1]];
-  for (let k = 0; k < steps.length; k++) {
-    const [a, b, v] = steps[k];
-    await dragWorld(page, a, b);
-    assert.match(await page.evaluate(() => document.body.innerText), new RegExp(`tries: ${k + 1} of 3`));
-    const t = await labels(page);
-    const p = String(Math.round(v * 6 * 100) / 100);
-    assert.ok(t.filter((s) => s.endsWith('=' + p)).length >= 2, `a · 6 = 4 · c = ${p}: ${t.join('|')}`);
-    assert.equal(await nextLocked(page), k < 2);
-  }
-  assert.match(await text(page, '#caption'), /Every time/);
+  await goTo(page, await idx(page, 'try-more')); await settle(page); await page.waitForTimeout(300);
+  assert.equal(await nextLocked(page), false);
+  const t = (await labels(page)).map((s) => s.replace(/​/g, ''));
+  assert.ok(t.includes('200⋅28=5,600') && t.includes('10⋅560=5,600'), t.join('|'));
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('units: the arm spans give 72/48 = 1.5 in inches and 6/4 = 1.5 in feet (laptop and phone)', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'units')); await settle(page); await page.waitForTimeout(300);
+    let t = (await labels(page)).map((s) => s.replace(/​/g, ''));
+    assert.ok(t.includes('72in') && t.includes('48in'), t.join('|'));
+    assert.ok(t.some((s) => s.endsWith('=1.5')), t.join('|'));
+    await goTo(page, await idx(page, 'units-feet')); await settle(page); await page.waitForTimeout(300);
+    t = (await labels(page)).map((s) => s.replace(/​/g, ''));
+    assert.ok(t.includes('6ft') && t.includes('4ft'), t.join('|'));
+    assert.ok(t.some((s) => s.endsWith('=1.5')), t.join('|'));
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
 
 test('the scale-up explore: Continue opens once the model reaches k = 20 and fills the car (laptop and phone)', async () => {
@@ -262,7 +269,8 @@ test('first-timer order: shown before asked, named after the picture, no confess
   before('ratio', 'ratio-def'); before('same-ratio', 'proportion'); before('proportional', 'similar-word'); before('terms', 'means');
   before('means', 'which-means'); before('products-guess', 'need-fractions'); before('need-fractions', 'clear-idea'); before('clear-idea', 'multiply');
   before('cancel', 'me-property'); before('same-means', 'geo-def'); before('pi', 'your-turn'); before('your-turn', 'your-turn-why');
-  before('your-turn-why', 'resolve'); before('solve-car', 'solve-me'); before('solve-me', 'solve-divide'); before('diameter', 'pi');
+  before('your-turn-why', 'resolve'); before('solve-car', 'solve-me'); before('solve-me', 'solve-divide'); before('ratio-def', 'units');
+  before('units', 'units-feet'); before('units-feet', 'same-ratio');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

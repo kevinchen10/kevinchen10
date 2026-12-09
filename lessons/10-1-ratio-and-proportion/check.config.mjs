@@ -1,5 +1,5 @@
-// What a learner does in "Ratio and Proportion", for lessons/shared/check.mjs: the taps on each guess beat and the drags
-// on the two explore beats (world points; on a phone the top view of the car stands upright, so x and y swap).
+// What a learner does in "Ratio and Proportion", for lessons/shared/check.mjs: the taps on each guess beat and the drag
+// on the explore beat (world points; on a phone the top view of the car stands upright, so x and y swap).
 const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
 const narrow = (h) => h.page.evaluate(() => window.scene.size.w < 700);
 const swap = (n, p) => (n ? [p[1], p[0]] : p);
@@ -12,14 +12,13 @@ const swap = (n, p) => (n ? [p[1], p[0]] : p);
 const PHOTO = [[-6, -4.7], [6, 4.1]];
 const TRUE = [[-0.5, -0.6], [7, 2.2]];
 const PLAN = [[0, 0], [2, 2]];
-const BARS = [[-0.6, -2], [10, 3.9]];
-const ROLL = [[-4, -0.9], [1.2, 1.6]];
+const ARMS = [[-6.8, -0.2], [4.8, 7.4]];
 const DAM = [[-12.5, -1], [7.5, 11.5]];
 const WORLD = {
   photo: PHOTO, band: PHOTO, puzzle: PHOTO, 'true-size': TRUE,
-  measures: PLAN, ratio: PLAN, 'ratio-def': PLAN, units: PLAN, 'same-ratio': PLAN, proportion: PLAN, proportional: PLAN,
-  'similar-word': PLAN, 'try-more': BARS, 'solve-car': PLAN, 'solve-me': PLAN, 'solve-divide': PLAN,
-  diameter: ROLL, pi: ROLL, 'scale-up': PLAN, resolve: PHOTO, teaser: DAM,
+  measures: PLAN, ratio: PLAN, 'ratio-def': PLAN, units: ARMS, 'units-feet': ARMS, 'same-ratio': PLAN, proportion: PLAN, proportional: PLAN,
+  'similar-word': PLAN, 'solve-car': PLAN, 'solve-me': PLAN, 'solve-divide': PLAN,
+  'scale-up': PLAN, resolve: PHOTO, teaser: DAM,
 };
 
 export default {
@@ -29,19 +28,6 @@ export default {
     'model-guess': pick('l28', 'l370'),
     'which-means': pick('m1121', 'm733'),
     'products-guess': pick('eq', 'mb'),
-    // a = 2 -> 4 -> 5.5 -> 1: three different values open Continue, and not before
-    'try-more': {
-      right: async (h) => {
-        const steps = [[[2, 2], [4, 2]], [[4, 2], [5.5, 2]], [[5.5, 2], [1, 2]]];
-        for (let k = 0; k < steps.length; k++) {
-          await h.drag(...steps[k]);
-          await h.page.waitForTimeout(400);
-          const t = await h.screenText();
-          if (!t.includes(`tries: ${k + 1} of 3`)) h.problem(`try-more: the counter should read ${k + 1} of 3`);
-          if (k < 2 && !(await h.locked())) h.problem('try-more: Continue opened before three values');
-        }
-      },
-    },
     'clear-idea': pick('bd', 'b'),
     'same-means': pick('g10', 'g145'),
     'your-turn': pick('no', 'yes'),

@@ -2,8 +2,8 @@
 // first time: every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (photo) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors, one per quantity: gold the real car's lengths (200, 560, 2 m, 340, 160, 120), pink the model's (10, 28, x, 0.1 m), teal the
-// ratio 20 and the scale k, lavender the geometric mean b and its value 10 (only where the model is gone); white letters
+// Colors, one per quantity: gold the real car's lengths (200, 560, 340, 160, 120) and Uncle Albert's arm span (6 ft, 72 in), pink
+// the model's (10, 28, x) and Alabaster's arm span (48 in, 4 ft), teal the ratios 20 and 1.5 and the scale k, lavender the geometric mean b and its value 10 (only where the model is gone); white letters
 // and numbers, gray labels for the terms, means and extremes. The learner's guess yellow, the truth blue; green and red
 // only mean right and wrong.
 (function (root) {
@@ -33,7 +33,7 @@
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s), lav = (s) => col(K.lav, s), gray = (s) => col(K.muted, s);
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
-  const PATTERNS = ['200', '560', '10', '28', '20', 'x', 'k', 'b', '2 m', '0.1 m', '2', '0.1'];
+  const PATTERNS = ['200', '560', '10', '28', '20', 'x', 'k', 'b', '72', '48', '6', '4', '1.5'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TT = (p) => [p, K.teal], TL = (p) => [p, K.lav];
   // the explore counter, just above the caption band
@@ -267,39 +267,73 @@
     await ctx.play(c.show());
   });
 
+  // two arm spans: one unit for both lengths, and the ratio is the same in inches or in feet
+  const AR = R.ARMS;
   beat('units', {
-    learn: 'In meters the widths are 2 m and 0.1 m, and $\\tfrac{2}{0.1}$ is still 20. Both are in one unit, so the units cancel: any unit gives the same ratio.',
-    teach: 'Watch the ratio stay 20 in meters.',
-    ask: 'Does the ratio of the widths change if we measure in meters?',
-    answer: 'No: 2 m / 0.1 m = 20 too. Both lengths are in the same unit, so the units cancel and the ratio is the same.',
+    learn: 'Uncle Albert\'s arm span, fingertip to fingertip, is 6 feet; Alabaster\'s is 48 inches. Put both in inches: 6 feet is 72 inches, and $\\tfrac{72}{48} = 1.5$.',
+    teach: 'Watch 6 feet become 72 inches.',
+    ask: 'Uncle Albert spans 6 feet and Alabaster 48 inches. What is the ratio of their arm spans, in inches?',
+    answer: '6 feet = 72 inches, so the ratio is 72/48 = 1.5.',
   }, async (ctx) => {
-    paint(ctx, [TG('2 m'), TP('0.1 m'), TT('20'), ['2', K.gold, 'tex'], ['0.1', K.pink, 'tex']]);
+    paint(ctx, [TG('72'), TP('48'), TT('1.5')]);
+    await wipe(ctx);
     ctx.say();
-    const P = S.P, eq = S.eqs;
-    await ctx.play(AnimGroup([S.card.hide(), camPlan(ctx, eq.inset(), 0.8)]));
-    const wl = P.dims.width.label, ml = P.dims.mwidth.label;
-    await ctx.play(AnimGroup([FadeOut([wl, ml], { runTime: 0.4 })]));
-    wl.setContent('2\\text{ m}'); ml.setContent('0.1\\text{ m}');
-    await ctx.play(AnimGroup([FadeIn([wl, ml], { runTime: 0.5 })]));
-    await ctx.play(eq.add(`\\dfrac{${gold('2\\text{ m}')}}{${pink('0.1\\text{ m}')}} = ${teal('20')}`, { id: 'u1' }).anim);
-    await ctx.wait(0.4);
-    await ctx.play(eq.replace('u1', `\\dfrac{${gold('2')}}{${pink('0.1')}} = ${teal('20')}`, { runTime: 1.2 }));
+    const u = ctx.uiScale, sz = ctx.narrow ? 15 : 17;
+    const al = FIG.spanner(ctx, AR.albert.x, AR.albert.h, { stroke: K.gold });
+    const ab = FIG.spanner(ctx, AR.alabaster.x, AR.alabaster.h, { stroke: K.pink });
+    const dimOf = (p, color, tex) => FIG.dim(ctx, () => [p.x - p.h / 2, p.h], () => [p.x + p.h / 2, p.h], [0, 1], { color, tex, off: 10 });
+    const dA = dimOf(AR.albert, K.gold, '6\\text{ ft}'), dB = dimOf(AR.alabaster, K.pink, '48\\text{ in}');
+    const name = (p, t) => new Label(`\\text{${t}}`, { at: [p.x, 0], valign: 'top', dy: 8 * u, size: sz, color: K.muted, z: 20 });
+    const ground = Line([AR.box[0], 0], [AR.box[2], 0], { stroke: K.muted, width: 1.5, z: 4 });
+    const names = [name(AR.albert, 'Uncle Albert'), name(AR.alabaster, 'Alabaster')];
+    const eq = (S.eqs = eqsOf(ctx));
+    S.arms = { al, ab, dA, dB };
+    camNow(ctx, AR.box, eq.inset());
+    await ctx.play(AnimGroup([Create(ground, { runTime: 0.6 }), al.draw(1), ab.draw(1), ...names.map((m) => Write(m, { runTime: 0.6 }))]));
+    await ctx.play(AnimGroup([dA.show(0.7), dB.show(0.7)]));
+    await ctx.play(eq.add(`${gold('6\\text{ ft}')} = ${gold('72\\text{ in}')}`, { id: 'a1' }).anim);
+    await ctx.play(FadeOut(dA.label, { runTime: 0.3 }));
+    dA.label.setContent('72\\text{ in}');
+    await ctx.play(Write(dA.label, { runTime: 0.5 }));
+    await ctx.play(eq.add(`\\dfrac{${gold('72')}}{${pink('48')}} = ${teal('1.5')}`, { id: 'a2' }).anim);
+  });
+
+  beat('units-feet', {
+    learn: 'Now put both in feet: 48 inches is 4 feet, and $\\tfrac{6}{4} = 1.5$ again. With both lengths in one unit, the unit we pick doesn\'t change the ratio.',
+    teach: 'Watch 48 inches become 4 feet.',
+    ask: 'What is the ratio of the arm spans in feet, and does the unit change it?',
+    answer: '48 inches = 4 feet, so 6/4 = 1.5 again. With both lengths in the same unit, the ratio does not depend on the unit.',
+  }, async (ctx) => {
+    paint(ctx, [TG('6'), TP('4'), TT('1.5')]);
+    ctx.say();
+    const eq = S.eqs, { dA, dB } = S.arms;
+    await ctx.play(AnimGroup([FadeOut([dA.label, dB.label], { runTime: 0.3 }), eq.clear()]));
+    dA.label.setContent('6\\text{ ft}'); dB.label.setContent('4\\text{ ft}');
+    await ctx.play(AnimGroup([Write(dA.label, { runTime: 0.5 }), Write(dB.label, { runTime: 0.5 })]));
+    await ctx.play(eq.add(`${pink('48\\text{ in}')} = ${pink('4\\text{ ft}')}`, { id: 'b1' }).anim);
+    await ctx.play(eq.add(`\\dfrac{${gold('6')}}{${pink('4')}} = ${teal('1.5')}`, { id: 'b2' }).anim);
+    await ctx.play(AnimGroup([Indicate(dA.label, { scale: 1.2, runTime: 0.8 }), Indicate(dB.label, { scale: 1.2, runTime: 0.8 })]));
   });
 
   beat('same-ratio', {
-    learn: 'Back in centimeters, compare the lengths the same way: $\\tfrac{560}{28} = 20$. The lengths have the same ratio as the widths.',
+    learn: 'Back to the car, in centimeters. Compare its length with the model\'s the same way: $\\tfrac{560}{28} = 20$. The lengths have the same ratio as the widths.',
     teach: 'Watch the lengths\' ratio appear.',
     ask: 'What is the ratio of the car\'s length to the model\'s?',
     answer: '560/28 = 20, the same as the ratio of the widths.',
   }, async (ctx) => {
     paint(ctx, [TG('560'), TP('28'), TT('20')]);
+    await wipe(ctx);
     ctx.say();
-    const P = S.P, eq = S.eqs;
-    const wl = P.dims.width.label, ml = P.dims.mwidth.label;
-    await ctx.play(AnimGroup([eq.remove('u1'), FadeOut([wl, ml], { runTime: 0.4 })]));
-    wl.setContent('200\\text{ cm}'); ml.setContent('10\\text{ cm}');
-    await ctx.play(FadeIn([wl, ml], { runTime: 0.4 }));
-    await ctx.play(AnimGroup([Indicate(P.dims.length.label, { scale: 1.25, runTime: 0.9 }), Indicate(P.dims.mlength.label, { scale: 1.35, runTime: 0.9 })]));
+    const P = (S.P = FIG.plan(ctx));
+    P.tuck(true);
+    const d = P.dims.mlength;
+    d.label.setContent('28\\text{ cm}'); d.label.color = K.pink;
+    const eq = (S.eqs = eqsOf(ctx));
+    camPlanNow(ctx, eq.inset());
+    await ctx.play(AnimGroup([P.draw(0.8), P.drawModel(0.8)]));
+    await ctx.play(AnimGroup([P.dims.length.show(0.5), P.dims.width.show(0.5), P.dims.mwidth.show(0.5), d.show(0.5)]));
+    await ctx.play(eq.add(`\\dfrac{${gold('200')}}{${pink('10')}} = ${teal('20')}`, { id: 'r1' }).anim);
+    await ctx.play(AnimGroup([Indicate(P.dims.length.label, { scale: 1.25, runTime: 0.9 }), Indicate(d.label, { scale: 1.35, runTime: 0.9 })]));
     await ctx.play(eq.add(`\\dfrac{${gold('560')}}{${pink('28')}} = ${teal('20')}`, { id: 'r2' }).anim);
   });
 
@@ -443,68 +477,24 @@
     await ctx.play(eq.add('7 \\cdot 33 = 231', { id: 'pe' }).anim);
   });
 
-  // ================================================================== try more: a live proportion a/4 = c/6
-  const BR = R.BARS;
-  const TRIES = 3;
+  // ================================================================== try more: the car's proportion
   beat('try-more', {
-    learn: 'Was that luck? Here c is always 1.5 times a, just as 6 is 1.5 times 4, so $\\tfrac{a}{4} = \\tfrac{c}{6}$. Drag the white dot to change a, and watch both products.',
-    teach: 'Drag the white dot to 3 different values of a.',
-    ask: 'In a/4 = c/6, how do a · 6 and 4 · c compare as a changes?',
-    answer: 'They stay equal for every a: the extremes\' product always equals the means\' product.',
+    learn: 'Was that luck? Try the car\'s proportion, $\\tfrac{200}{10} = \\tfrac{560}{28}$. The extremes give $200 \\cdot 28 = 5{,}600$; the means give $10 \\cdot 560 = 5{,}600$. Equal again.',
+    teach: 'Compare the two products.',
+    ask: 'In 200/10 = 560/28, compare the product of the extremes with the product of the means.',
+    answer: 'They are equal again: 200 · 28 = 5,600 and 10 · 560 = 5,600.',
   }, async (ctx) => {
     paint(ctx);
-    await wipe(ctx);
     ctx.say();
-    const u = ctx.uiScale, sz = ctx.narrow ? 16 : 19;
-    const st = (S.tm = { a: 2 });
-    const bar = (y, len, color, w = 7) => { const m = Line([0, y], [len(), y], { stroke: color, width: w, z: 10, cap: 'butt' }); m.addUpdater(() => { m.pts = [[0, y], [len(), y]]; }); return m; };
-    const aBar = bar(BR.ya, () => st.a, K.text), cBar = bar(BR.yc, () => R.cOf(st.a), K.text);
-    const bBar = bar(BR.yb, () => BR.b, K.muted), dBar = bar(BR.yd, () => BR.d, K.muted);
-    const endLab = (tex, at, color) => new Label(tex, { at, align: 'left', dx: 10 * u, size: sz, color, z: 20 });
-    const l4 = endLab('4', [BR.b, BR.yb], K.muted), l6 = endLab('6', [BR.d, BR.yd], K.muted);
-    const lc = new Label('c', { at: () => [R.cOf(st.a), BR.yc], valign: 'bottom', dy: -8 * u, size: sz, color: K.text, z: 20 });
-    const top = new Label('\\dfrac{a}{4} = \\dfrac{c}{6}', { at: [(BR.box[0] + BR.box[2]) / 2, 3.1], valign: 'bottom', size: ctx.narrow ? 22 : 28, color: K.text, z: 20 });
-    // each product names its pair in gray; on a phone the two products share one row, the first
-    const n2 = (v) => CH10.num(v, { dp: 2, tex: true });
-    const rows = [
-      { id: 'a', tex: 'a', value: () => st.a, dp: 1 },
-      { id: 'c', tex: 'c', value: () => R.cOf(st.a), dp: 2 },
-      { id: 'e', tex: `${gray('\\text{extremes: }')} a \\cdot 6`, value: () => st.a * 6, dp: 2 },
-      { id: 'm', tex: `${gray('\\text{means: }')} 4 \\cdot c`, value: () => 4 * R.cOf(st.a), dp: 2 },
-    ];
-    const both = { id: 'em', tex: '', value: () => `${gray('\\text{extremes }')} a \\cdot 6 = ${n2(st.a * 6)} \\qquad ${gray('\\text{means }')} 4 \\cdot c = ${n2(4 * R.cOf(st.a))}` };
-    const ro = (S.ro = CH10.readout(ctx.scene, ctx.narrow ? [both, rows[0], rows[1]] : rows, { size: ctx.narrow ? 16 : 20 }));
-    S.counter = T(`tries: 0 of ${TRIES}`, counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
-    const box = [BR.box[0], BR.box[1], BR.box[2], 3.9];
-    camNow(ctx, box, ins(ro.inset(), counterIns(ctx)));
-    S.bars = [aBar, cBar, bBar, dBar, l4, l6, lc, top];
-    await ctx.play(Write(top, { runTime: 0.6 }));
-    await ctx.play(LaggedStart([Create(bBar, { runTime: 0.6 }), Create(aBar, { runTime: 0.6 }), Create(dBar, { runTime: 0.6 }), Create(cBar, { runTime: 0.6 })], { lagRatio: 0.3 }));
-    await ctx.play(AnimGroup([Write(l4, { runTime: 0.4 }), Write(l6, { runTime: 0.4 }), Write(lc, { runTime: 0.4 }), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
-    const proj = CH10.onSegment(BR.track[0], BR.track[1], { snapT: BR.snapT });
-    const seen = new Set();
-    const h = (S.handle = CH10.handle(ctx.scene, BR.start, {
-      id: 'a', label: 'a', project: proj, valueText: (p) => `a = ${CH10.num(R.aOf(p))}`,
-      onRelease: (v) => {
-        const a = R.aOf(v.p);
-        if (h.releases.length && h.releases[h.releases.length - 1].moved !== false) seen.add(a);
-        ctx.store.p = v.p.slice(); ctx.store.n = seen.size;
-        S.counter.setContent(`tries: ${Math.min(seen.size, TRIES)} of ${TRIES}`);
-        if (seen.size === TRIES) { try { ctx.say('Every time, $a \\cdot 6 = 4 \\cdot c$: in this proportion the extremes\' product always equals the means\' product.', 'a · 6 = 4 · c every time.'); } catch (e) { /* the beat has moved on */ } }
-        ctx.poke();
-      },
-    }));
-    h.on('change', (v) => { st.a = R.aOf(v.p); ctx.scene.requestRender(); });
-    if (ctx.rebuilding) {
-      if (ctx.store.p) h.setDraft(ctx.store.p);
-      S.counter.setContent(`tries: ${Math.min(ctx.store.n || 0, TRIES)} of ${TRIES}`);
-      h.lock();
-      return;
-    }
-    await ctx.play(h.show());
-    await ctx.explore({ done: () => seen.size >= TRIES, progress: () => seen.size });
-    h.lock();
-    await moveOn(ctx);
+    const eq = S.alg;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.words, 0.4), eq.clear()]));
+    await ctx.play(eq.add(`\\dfrac{200}{10} ${eqSign(ctx)} \\dfrac{560}{28}`, { id: 'c' }).anim);
+    const word = (frag, wd, side) => tag(ctx, eq.glyph('c', frag), wd, side, { size: 18 });
+    S.words = [word('200', 'extreme', 'up'), word('28', 'extreme', 'down'), word('10', 'mean', 'down'), word('560', 'mean', 'up')];
+    await ctx.play(AnimGroup(S.words.slice(0, 2).map((m) => Write(m, { runTime: 0.6 }))));
+    await ctx.play(eq.add('200 \\cdot 28 = 5{,}600', { id: 'ce' }).anim);
+    await ctx.play(AnimGroup(S.words.slice(2).map((m) => Write(m, { runTime: 0.6 }))));
+    await ctx.play(eq.add('10 \\cdot 560 = 5{,}600', { id: 'cm' }).anim);
   });
 
   // ================================================================== the proof: need, idea, do
@@ -719,48 +709,16 @@
   });
 
   // ================================================================== π, and the your-turn
-  beat('diameter', {
-    learn: 'A circle\'s *diameter* is the segment across it through its center; this one is 1. Roll the circle one turn: its track is a bit over 3 diameters.',
-    teach: 'Watch the circle unroll along the line.',
-    ask: 'What is a diameter, and how many diameters long is the track of one turn?',
-    answer: 'A diameter is a segment across the circle through its center; one turn rolls out a bit over 3 diameters.',
+  beat('pi', {
+    learn: 'The number π (say “pie”) comes from circles and is about 3.14159. Through history, two fractions have stood in for it: $\\tfrac{22}{7}$ and $\\tfrac{355}{113}$.',
+    teach: 'Read π and the two fractions.',
+    ask: 'Which two fractions have stood in for π?',
+    answer: '22/7 and 355/113; π itself is about 3.14159.',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx);
     ctx.say();
-    const u = ctx.uiScale, sz = ctx.narrow ? 15 : 17;
-    const eq = (S.alg = algOf(ctx, { size: ctx.narrow ? 24 : 28, maxNarrow: 2, offset: { top: 0 } }));
-    const c = (S.circ = FIG.circle(ctx));
-    const PR = R.PI_ROLL;
-    camNow(ctx, PR.box, { top: eq.inset().top });
-    const ground = Line([PR.box[0], 0], [PR.box[2], 0], { stroke: K.muted, width: 1, z: 4 });
-    const diam = Line([PR.c0[0], 0], [PR.c0[0], 1], { stroke: K.text, width: 2, z: 13 });
-    const d1 = new Label('1', { at: [PR.c0[0], 0.5], align: 'left', dx: 6 * u, size: sz, color: K.text, z: 20 });
-    const dw = new Label('\\text{diameter}', { at: [PR.c0[0] - PR.r, 0.5], align: 'right', dx: -8 * u, size: sz - 2, color: K.muted, z: 20 });
-    const lead = Line([PR.c0[0] - PR.r - 0.06, 0.5], [PR.c0[0] - 0.04, 0.5], { stroke: K.muted, width: 1, z: 12 });
-    await ctx.play(AnimGroup([Create(ground, { runTime: 0.6 }), Create(c.ring, { runTime: 0.8 })]));
-    await ctx.play(AnimGroup([Create(diam, { runTime: 0.5 }), Write(d1, { runTime: 0.5 }), Write(dw, { runTime: 0.5 }), Create(lead, { runTime: 0.5 })]));
-    await ctx.wait(0.6);
-    await ctx.play(AnimGroup([FadeOut([diam, d1, dw, lead], { runTime: 0.4 }), FadeIn([c.spoke, c.mark], { runTime: 0.4 })]));
-    await ctx.play(c.roll(Math.PI, 3));
-    // three diameters fit, and a bit more
-    const ticks = [0, 1, 2, 3].map((k) => Line([PR.c0[0] + k, -0.12], [PR.c0[0] + k, 0.12], { stroke: K.text, width: 1.5, z: 8 }));
-    const ones = [0, 1, 2].map((k) => new Label('1', { at: [PR.c0[0] + k + 0.5, 0], valign: 'top', dy: 8 * u, size: sz, color: K.text, z: 20 }));
-    const bit = new Label('\\text{a bit}', { at: [PR.c0[0] + 3 + 0.07, 0], valign: 'top', align: 'left', dy: 8 * u, dx: 2 * u, size: sz - 2, color: K.muted, z: 20 });
-    S.piMobs = [ground, ...ticks, ...ones, bit];
-    await ctx.play(LaggedStart(ticks.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.5 }));
-    await ctx.play(LaggedStart([...ones, bit].map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.5 }));
-  });
-
-  beat('pi', {
-    learn: 'That number of diameters is called *π*: about 3.14159. Two old stand-ins for it are the fractions $\\tfrac{22}{7}$ and $\\tfrac{355}{113}$.',
-    teach: 'Read π and its two stand-in fractions.',
-    ask: 'What is π, and which two fractions are used for it?',
-    answer: 'π is the number of diameters around a circle, about 3.14159; 22/7 and 355/113 are used for it.',
-  }, async (ctx) => {
-    paint(ctx);
-    ctx.say();
-    const eq = S.alg;
+    const eq = (S.alg = algOf(ctx));
     await ctx.play(eq.add('\\pi \\approx 3.14159\\ldots', { id: 'pi' }).anim);
     await ctx.play(eq.add('\\dfrac{22}{7} \\qquad \\dfrac{355}{113}', { id: 'fr' }).anim);
   });

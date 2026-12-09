@@ -1,5 +1,5 @@
 // The numbers and shapes of "Ratio and Proportion": the street photo, the real car and its model (side and top views),
-// the bars of the live proportion, the rolling circle, and the lesson's arithmetic. Pure maths; it loads in Node
+// two arm spans, and the lesson's arithmetic. Pure maths; it loads in Node
 // (module.exports) for the tests and in the lesson page (window.RATIO). World units, y up.
 (function (root) {
   const clean = (v) => Math.round(v * 1e9) / 1e9;
@@ -109,18 +109,10 @@
   R.DIAG = [R.CENTER, [5.6, 2]];
   R.kOf = (t) => Math.round(20 * t);
 
-  // ---------------------------------------------------------------- the live proportion a/4 = c/6
-  R.BARS = { track: [[1, 2], [6, 2]], snapT: 1 / 10, start: [2, 2], b: 4, d: 6, ya: 2, yb: 1.4, yc: -0.6, yd: -1.2, box: [-0.6, -2, 10, 3] };
-  R.aOf = (p) => clean(p[0]);
-  R.cOf = (a) => clean(1.5 * a);
-
-  // ---------------------------------------------------------------- the rolling circle
-  R.PI_ROLL = { c0: [-3, 0.5], r: 0.5, box: [-4, -0.9, 1.2, 1.6] };
-  // after rolling a distance d to the right: the center, and the rim point that started at the bottom
-  R.roll = (d) => {
-    const { c0, r } = R.PI_ROLL, th = d / r, c = [c0[0] + d, c0[1]];
-    return { c, mark: [clean(c[0] - r * Math.sin(th)), clean(c[1] - r * Math.cos(th))], contact: [c[0], 0] };
-  };
+  // ---------------------------------------------------------------- two arm spans, in feet (1 unit = 1 foot)
+  // Uncle Albert spans 6 ft = 72 in, Alabaster 48 in = 4 ft: the ratio is 1.5 in either unit.
+  R.ARMS = { albert: { x: -3.6, h: 6 }, alabaster: { x: 2.6, h: 4 }, box: [-6.8, -1.3, 4.8, 7.4] };
+  R.IN_PER_FT = 12;
 
   // ---------------------------------------------------------------- the dam of the teaser (1 unit = 20 m)
   R.DAM = { D: [0, 10.5], A: [5.809, 0], M: [-10.712, 0], water: 7, box: [-12.5, -1, 7.5, 11.5] };
