@@ -92,16 +92,13 @@
     const body2 = new PathMob([[bx + 1.0, 4.2], [bx + 0.95, 5.0], [bx + 0.6, 5.32], [bx + 0.17, 5.4], [bx + 0.17, 5.56]], { stroke: K.text, width: w, z: 5 });
     const tie = new PathMob([[bx, 5.18], [bx - 0.34, 5.36], [bx - 0.34, 5.0], [bx, 5.18], [bx + 0.34, 5.36], [bx + 0.34, 5.0]], { closed: true, stroke: K.text, width: w * 0.8, z: 5, join: 'miter' });
     const hair = new PathMob([[bx - 0.42, 6.42], [bx - 0.12, 6.52], [bx + 0.1, 6.48], [bx + 0.44, 6.38]], { stroke: K.text, width: w * 0.8, z: 5 });
-    // a glass at the far end of the counter
-    const gx = c1 - 0.55;
-    const glass = new PathMob([[gx - 0.22, 4.22], [gx - 0.3, 4.95], [gx + 0.3, 4.95], [gx + 0.22, 4.22]], { stroke: K.text, width: w * 0.8, z: 3 });
     const bartender = [head, hair, body, body2, tie];
     void ui;
-    return { floor, counter: [top, panel, rail], bartender, glass, mobs: [floor, top, panel, rail, ...bartender, glass] };
+    return { floor, counter: [top, panel, rail], bartender, mobs: [floor, top, panel, rail, ...bartender] };
   };
   F.drawBar = (scene) => LaggedStart([
     AnimGroup([Create(scene.floor, { runTime: 1 }), LaggedStart(scene.counter.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.2 })]),
-    LaggedStart([...scene.bartender, scene.glass].map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.2 }),
+    LaggedStart(scene.bartender.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.2 }),
   ], { lagRatio: 0.5 });
 
   // the five customers; slot i stands at xs[i]

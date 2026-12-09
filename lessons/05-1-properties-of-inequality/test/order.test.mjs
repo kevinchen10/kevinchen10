@@ -14,6 +14,16 @@ test('the bar: the fourth customer, the little man, stands just left of a taller
   assert.ok(a > b && b < c);
 });
 
+test('on a phone the row and the bar squeeze together: men never overlap, and the counter and bartender stay in the box', () => {
+  for (const narrow of [false, true]) {
+    const xs = ORD.xs(narrow), [x0, , x1] = ORD.box(narrow), [c0, c1] = ORD.counter(narrow), bx = ORD.bartender(narrow);
+    for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] > 1.6, 'men are about 1.44 wide');
+    assert.ok(x0 < c0 - 0.3 && c1 + 0.3 < x1, 'the counter top fits the box');
+    assert.ok(bx - 1.0 > c0 && bx + 1.0 < xs[0] - 0.72, 'the bartender stands behind the counter, left of the first man');
+    assert.ok(xs[4] + 0.72 < c1, 'the last man stands in front of the counter');
+  }
+});
+
 test('the bar after the fix: the little man and c trade places, so c > b reads left to right and the row is in order', () => {
   assert.deepEqual(ORD.fixedSlots(ORD.HEIGHTS), [0, 1, 2, 4, 3]);
   assert.deepEqual(ORD.fixed(ORD.HEIGHTS), [6.6, 6.0, 5.4, 4.8, 3.9]);

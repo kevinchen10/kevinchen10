@@ -145,13 +145,13 @@ test('the hook: the little man is right; his taller neighbor c gets its own expl
   await o.ctx.close();
   o = await guessOn(LAPTOP, 'out-of-place', (p) => p.locator('[data-cust="k5"]').click());
   const t = await capS(o.page);
-  assert.match(t, /^Close:therowgoesupbetweenhimandthelittleman/); assert.match(t, /blamesthelittlefellow/);
+  assert.match(t, /^Close:theorderbreaksbetweenhimandthelittleman/); assert.match(t, /heistheonewhobelongsattherightend/);
   await o.ctx.close();
 });
 
-test('a > b and c > b: "a > c" is explained by the second picture; both truths are drawn', async () => {
+test('a > b and c > b: "a > c" is explained by the other picture, named by its blue label, not by left or right; both truths are drawn', async () => {
   const o = await guessOn(LAPTOP, 'two-taller', (p) => p.locator('[data-opt="gt"]').click());
-  assert.match(await capS(o.page), /rightpicturefitsthefactstoo,andtherecistaller/);
+  assert.match(await capS(o.page), /asinthepicturemarkeda>c\.Buttheotherpicturefitsthefactstoo,andtherecistaller/);
   const blue = await o.page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).color === 'rgb(88, 196, 221)').map((e) => e.textContent.replace(/\s/g, '')));
   assert.ok(blue.includes('a>c') && blue.includes('a<c'), `blue truths: ${blue}`);
   await o.ctx.close();
@@ -243,7 +243,7 @@ test('first-timer order: each thing is shown before it is asked about, and each 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('bar', 'out-of-place'); before('heights', 'greater'); before('greater', 'less'); before('less', 'both-ways'); before('both-ways', 'inequality');
-  before('chain', 'transitive'); before('transitive', 'confess'); before('bars', 'three'); before('multiply', 'times-two'); before('times-two', 'multiply-rule');
+  before('chain', 'transitive'); before('transitive', 'confess'); before('bars', 'three'); before('subtract', 'times-two'); before('times-two', 'multiply'); before('multiply', 'multiply-rule');
   before('angles', 'need'); before('need', 'split'); before('split', 'which-part'); before('which-part', 'sweep'); before('sweep', 'whole-part');
   before('example', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
@@ -259,6 +259,46 @@ test('first-timer order: each thing is shown before it is asked about, and each 
   await ctx.close();
 });
 
+test('x > 4 comes before the letters: two bars x and 4, and nothing about doubling is said before the guess', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const k = ids.indexOf('times-two');
+  assert.equal(ids[k - 1], 'subtract');
+  const early = await page.evaluate((i) => JSON.stringify(window.LESSON.beats.slice(0, i).map((b) => b.guide)), k);
+  assert.doesNotMatch(early, /2a|2\{a\}|doubl/i, 'no doubling before the guess');
+  await goTo(page, k); await settle(page);
+  const ls = await labels(page);
+  assert.ok(ls.includes('x') && ls.includes('4') && ls.includes('x>4'), ls.join(' '));
+  assert.ok(!ls.includes('a') && !ls.includes('b'), 'the a and b bars are gone: ' + ls.join(' '));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('multiply: c runs to 3, then 0.5, and ends at 1.5 (never 0); the bars, readout and ac > bc follow', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'multiply')); await settle(page);
+  await page.waitForTimeout(200);
+  const ls = await labels(page);
+  for (const s of ['c=1.5', 'ac', 'bc', 'ac>bc']) assert.ok(ls.includes(s), `shows ${s}: ${ls.join(' ')}`);
+  const g = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'multiply-rule').guide.learn);
+  assert.match(plain(g), /stated only for a positive c/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('no props the scene lacks: no glass at the bar, no stars over the watchers', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)) + JSON.stringify(window.GUIDE_SUMMARY || {}));
+  assert.doesNotMatch(all, /glass|stars/i);
+  const bar = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'bar').guide.learn);
+  assert.match(bar, /^In a New Yorker cartoon, a bartender/);
+  await goTo(page, await idx(page, 'teaser')); await settle(page);
+  // the teaser draws the ground, its hatching, two watchers, the saucer and two lines of sight, and no dots
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#world circle').length), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a takeaway beat states the properties on screen, between the resolve and the teaser', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
@@ -270,11 +310,11 @@ test('a takeaway beat states the properties on screen, between the resolve and t
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['Three possibilities', 'Transitive: if a > b and b > c, then a > c.', 'Substitution', 'keeps the order', 'adding the bigger number to the bigger side', 'by a positive number keeps the order', 'Whole greater than its part', 'Transitive, addition and subtraction work with < too']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  for (const s of ['Three possibilities', 'Transitive: if a > b and b > c, then a > c.', 'Substitution', 'keeps the order', 'adding the bigger number to the bigger side', 'by a positive number keeps the order', 'Whole greater than its part', 'Transitive, addition and subtraction work with < too: read each < from the right.']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
   assert.ok(!t.includes('negative'), 'no negative multiplier');
   // the narration names both conditions
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'takeaway').guide.learn);
-  assert.match(learn, /positive multiplier/); assert.match(learn, /other part above 0/);
+  assert.match(learn, /positive multiplier/); assert.match(learn, /other part above 0/); assert.match(learn, /turns a true inequality into another true one/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -286,7 +326,8 @@ test('the rules with <: all four pairs, both addition properties included, are o
     const t = await page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => e.textContent.replace(/\s/g, '')).join('|'));
     for (const s of ['a+c>b+d', 'a+c<b+d', 'a+c>b+c', 'a+c<b+c', 'a−c>b−c', 'a−c<b−c', 'a>c.', 'a<c.']) assert.ok(t.includes(s), `${vp.width}: shows ${s}`);
     const g = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'less-too').guide.learn);
-    assert.match(g, /both addition/);
+    assert.match(plain(g), /The transitive, addition and subtraction properties work with < too: read each < from the right/);
+    assert.ok(t.includes('b>a'), 'a < b turns around into b > a');
     assert.deepEqual(errors, []);
     await ctx.close();
   }

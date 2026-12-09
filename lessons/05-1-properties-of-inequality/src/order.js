@@ -7,11 +7,12 @@
   ORD.HEIGHTS = [6.6, 6.0, 5.4, 3.9, 4.8];
   ORD.IDS = ['k1', 'k2', 'k3', 'k4', 'k5'];
   ORD.LITTLE = 3;
-  // where they stand: a wide stage keeps the bartender's whole bar, a phone squeezes the row together
-  ORD.xs = (narrow) => (narrow ? [-4.8, -2.4, 0, 2.4, 4.8] : [-8, -4.5, -1, 2.5, 6]);
-  ORD.bartender = (narrow) => (narrow ? -7.4 : -11.4);
-  ORD.counter = (narrow) => (narrow ? [-8.8, 6.6] : [-13, 10]);
-  ORD.box = (narrow) => (narrow ? [-8.6, 0, 6.5, 7.4] : [-13.4, 0, 10.4, 7.4]);
+  // where they stand: a wide stage keeps the bartender's whole bar, a phone squeezes the row and the bar together so the
+  // narrow stage can draw them larger
+  ORD.xs = (narrow) => (narrow ? [-4, -2, 0, 2, 4] : [-8, -4.5, -1, 2.5, 6]);
+  ORD.bartender = (narrow) => (narrow ? -6.1 : -11.4);
+  ORD.counter = (narrow) => (narrow ? [-7.3, 5.1] : [-13, 10]);
+  ORD.box = (narrow) => (narrow ? [-7.7, 0, 5.6, 7.4] : [-13.4, 0, 10.4, 7.4]);
 
   // strictly decreasing, left to right: the order the bartender wants
   ORD.descending = (hs) => hs.every((h, i) => i === 0 || hs[i - 1] > h);
