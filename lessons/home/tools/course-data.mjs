@@ -18,6 +18,7 @@ const CH = [
   { n: 5, title: 'Inequalities' },
   { n: 6, title: 'Parallel Lines' },
   { n: 7, title: 'Quadrilaterals' },
+  { n: 8, title: 'Transformations' },
 ];
 const dirs = fs.readdirSync(L).filter(d => /^\d\d-\d+-|^00-intro$/.test(d)).sort();
 const browser = await chromium.launch(); const page = await browser.newPage();

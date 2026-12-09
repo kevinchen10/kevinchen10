@@ -658,6 +658,90 @@ window.COURSE = {
      }
     }
    ]
+  },
+  {
+   "n": 8,
+   "title": "Transformations",
+   "lessons": [
+    {
+     "dir": "08-1-reflections",
+     "n": 1,
+     "title": "Reflections",
+     "beats": 36,
+     "status": "ready",
+     "hook": "woodcut",
+     "guide": true,
+     "quote": {
+      "text": "Perhaps Looking-glass milk isn’t good to drink—",
+      "who": "Lewis Carroll (Charles L. Dodgson, 1832–1898)"
+     }
+    },
+    {
+     "dir": "08-2-properties-of-isometries",
+     "n": 2,
+     "title": "Properties of Isometries",
+     "beats": 35,
+     "status": "ready",
+     "hook": "lettering",
+     "guide": true,
+     "quote": {
+      "text": "If a curved surface is developed upon any other surface whatever, the measure of curvature in each point remains unchanged.",
+      "who": "Carl Friedrich Gauss (1777–1855)"
+     }
+    },
+    {
+     "dir": "08-3-translations",
+     "n": 3,
+     "title": "Translations",
+     "beats": 32,
+     "status": "ready",
+     "hook": "barber",
+     "guide": true,
+     "quote": {
+      "text": "The motions of bodies included in a given space are the same among themselves, whether that space is at rest, or moves uniformly forwards in a right line without any circular motion.",
+      "who": "Isaac Newton (1643–1727)"
+     }
+    },
+    {
+     "dir": "08-4-rotations",
+     "n": 4,
+     "title": "Rotations",
+     "beats": 32,
+     "status": "ready",
+     "hook": "tortoises",
+     "guide": true,
+     "quote": {
+      "text": "In whatever way a sphere is turned about its center, it is always possible to assign a diameter whose direction agrees with that of the initial state.",
+      "who": "Leonhard Euler (1707–1783)"
+     }
+    },
+    {
+     "dir": "08-5-congruence-and-isometries",
+     "n": 5,
+     "title": "Congruence and Isometries",
+     "beats": 33,
+     "status": "ready",
+     "hook": "horses",
+     "guide": true,
+     "quote": {
+      "text": "Things which coincide with one another are equal to one another.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "08-6-symmetry",
+     "n": 6,
+     "title": "Symmetry",
+     "beats": 31,
+     "status": "ready",
+     "hook": "face",
+     "guide": true,
+     "quote": {
+      "text": "Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?",
+      "who": "William Blake (1757–1827)"
+     }
+    }
+   ]
   }
  ]
 };
