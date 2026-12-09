@@ -6,9 +6,9 @@ const COAST = [[-2.5, -1.2], [4.2, 4.0]], SHORE = [[-2.4, -0.4], [4.2, 3.9]], TR
 const COR = [[-0.5, -0.5], [4.5, 3.4]], PAR = [[-3.2, -0.4], [3.2, 2.9]], MN = [[-3.2, -3.3], [3.2, 2.4]], MARK = [[-2, -0.2], [2, 1.8]];
 const FIGURE = {
   ship: COAST, 'ship-s': COAST, 'how-far': COAST, 'shortest-idea': COAST, 'shortest-shore': COAST, 'straight-shore': SHORE, 'shortest-guess': SHORE, 'slide-explore': SHORE,
-  'name-perp': SHORE, 'triangle-sab': SHORE, 'exterior-name': SHORE, 'remote-b': SHORE, 'exterior-b': SHORE, 'longer-side': SHORE,
-  shortest: SHORE, 'shortest-thm': SHORE, 'proof-table': TRI, 'definition-point': SHORE, confess: ISLAND, 'cor-figure': COR, 'which-segment': COR, 'cor-others': COR,
-  'two-lines': PAR, 'slide-gap': PAR, 'why-gap': PAR, 'ab-cd-parallel': PAR, 'alt-pairs': PAR, 'alt-lines': PAR, asa: PAR, 'equal-sides': PAR, 'equal-perps': PAR, 'definition-lines': PAR,
+  'name-perp': SHORE, 'triangle-sab': SHORE, across: SHORE, 'need-angles': SHORE, 'angle-idea': SHORE, 'exterior-name': SHORE, 'remote-b': SHORE, 'exterior-b': SHORE, 'longer-side': SHORE,
+  shortest: SHORE, 'shortest-thm': SHORE, 'proof-table': TRI, 'definition-point': SHORE, confess: ISLAND, 'cor-figure': COR, 'cor-on': COR, 'cor-others': COR,
+  'two-lines': PAR, 'slide-gap': PAR, 'why-gap': PAR, 'gap-idea': PAR, diagonal: PAR, 'ab-cd-parallel': PAR, 'alt-pairs': PAR, 'alt-lines': PAR, asa: PAR, 'equal-sides': PAR, 'equal-perps': PAR, 'definition-lines': PAR,
   'mn-setup': MN, 'mn-relation': MN, 'your-turn': MN, resolve: COAST, 'limit-line': COAST, teaser: MARK,
 };
 
@@ -32,8 +32,6 @@ export default {
     },
     'exterior-b': pick('gt', 'eq'),
     'longer-side': pick('sb', 'sa'),
-    // tap the middle of ON, or a point of OR
-    'which-segment': { right: (h) => h.tapWorld([0.72, 0.96]), wrong: (h) => h.tapWorld([2.6, 0]) },
     // slide the gold segment 4.2 units along ℓ₁
     'slide-gap': {
       right: async (h) => {
