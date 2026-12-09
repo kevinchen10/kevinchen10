@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 41;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -53,12 +53,19 @@ async function finishGuess(page) {
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.waitForTimeout(200);
 }
+// the TeX of every KaTeX label on the stage (in the page)
+const labelTex = () => window.scene.mobs.filter((m) => m instanceof window.E.Label && !m.isText && m.scene).map((m) => String(m.content).replace(/\s+/g, ' ').trim());
 async function keys(page, sel, key, n) {
   await page.locator(sel).first().focus();
   for (let i = 0; i < n; i++) await page.keyboard.press(key);
   await page.waitForTimeout(150);
 }
-async function explore(page, id) { throw new Error(`no explore for ${id}`); }
+// the explore: the white dot where m crosses a steps left with the arrow key (0.1 a press), from x = 0.746 to x = −0.746, where
+// m stands upright (15 presses on either stage)
+async function explore(page, id) {
+  if (id !== 'turn-m') throw new Error(`no explore for ${id}`);
+  await keys(page, '[data-slider="m"]', 'ArrowLeft', 15);
+}
 const OPT = { 'center-guess': ['d7', 'd172'], 'converse-trap': ['false', 'true'], 'which-rule': ['pp', 'prot'], 'alt-guess': ['vert', 'lp'], 'same-side-guess': ['supp', 'eq'], 'your-turn': ['x12', 'x23'], 'chin-parallel': ['no', 'yes'], fraction: ['f48', 'f36'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
@@ -227,6 +234,10 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   before('noon-alex', 'center-guess'); before('transversal-t', 'center-guess'); before('center-guess', 'confess'); before('converse', 'converse-trap');
   before('vertical', 'converse-trap'); before('setup-proof', 'which-rule'); before('draw-l3', 'which-rule'); before('which-rule', 'property');
   before('cor-setup', 'alt-guess'); before('alt-guess', 'alt-name'); before('same-side-guess', 'same-side-name'); before('perp-turn', 'perp-property');
+  // the angle at the center is wanted before line t is drawn to reach it; the idea comes before ℓ₃ is drawn; the live figure
+  // comes after both corollaries, before the perpendicular case is reasoned out
+  before('parallel-rays', 'center-need'); before('center-need', 'transversal-t'); before('suppose', 'l3-idea'); before('l3-idea', 'draw-l3');
+  before('same-side-name', 'turn-m'); before('turn-m', 'perp-turn'); before('turn-m', 'tests-vs-properties');
   before('chin-setup', 'chin-x'); before('chin-x', 'your-turn'); before('your-turn', 'chin-angles'); before('to-scale', 'fraction'); before('fraction', 'resolve');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -270,6 +281,100 @@ test('the proof\'s line ℓ₃ carries a gray note that it is only supposed, unt
     await goTo(page, await idx(page, 'conclude')); await settle(page); await page.waitForTimeout(300);
     t = await screen(page);
     assert.doesNotMatch(t, /drawn exactly/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('color-linked captions: at most three tinted quantities in a caption, never green or red, and the tints match the arcs', async () => {
+  // a tinted quantity: a colored word or a colored piece of a formula; ∠1 and ∡1 count as one quantity
+  const tinted = (page) => page.evaluate(() => {
+    const c = document.getElementById('caption'), q = new Set(), colors = new Set();
+    const add = (e) => { const k = e.textContent.replace(/[∠∡\s]/g, ''); if (k) q.add(k); colors.add(getComputedStyle(e).color); };
+    // a tinted phrase is split into one span per word: words in a row with one color make one quantity ("500 miles")
+    let run = null, prevW = null;
+    const flush = () => { if (run) { const k = run.t.replace(/\s/g, ''); if (k) q.add(k.replace(/[∠∡]/g, '')); colors.add(run.c); } run = null; };
+    c.querySelectorAll('span.tint').forEach((e) => {
+      const w = e.closest('.w') || e, col = getComputedStyle(e).color;
+      if (run && prevW && w.previousElementSibling === prevW && run.c === col) run.t += ' ' + e.textContent;
+      else { flush(); run = { t: e.textContent, c: col }; }
+      prevW = w;
+    });
+    flush();
+    c.querySelectorAll('.katex-html [style*="color"]').forEach((e) => { if (!e.parentElement.closest('.katex-html [style*="color"]')) add(e); });
+    return { q: [...q], colors: [...colors] };
+  });
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  const seen = {};
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    const m = await settle(page);
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    const check = async (when) => {
+      const t = await tinted(page);
+      seen[`${id} ${when}`] = t;
+      assert.ok(t.q.length <= 3, `${id} ${when}: ${t.q.length} tinted quantities (${t.q.join(', ')})`);
+      for (const c of t.colors) assert.ok(!['rgb(131, 193, 103)', 'rgb(252, 98, 85)'].includes(c), `${id} ${when}: tinted ${c}`);
+    };
+    await check('before');
+    if (m === 'asking') { await answer(page, id, false); await finishGuess(page); await check('after'); }
+    else if (m === 'exploring') { await explore(page, id); await page.waitForTimeout(300); await check('after'); }
+  }
+  // spot checks: gold ∠1 at Alexandria; the teal 500 miles; pink ∠2 and ∠3 in the alternate-interior guess; periwinkle ∠C, ∠H
+  assert.ok(seen['noon-alex before'].q.includes('1'));
+  assert.ok(seen['two-cities before'].q.includes('500miles'));
+  assert.deepEqual(seen['alt-guess before'].q.sort(), ['2', '3', 'm']);
+  assert.ok(seen['your-turn after'].q.includes('C') && seen['your-turn after'].q.includes('H'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('moving equations: each rewritten row ends as the new equation (substitutions in the corollaries and the your-turn)', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const hudTex = (page) => page.evaluate(labelTex);
+  const after = async (id) => {
+    await goTo(page, await idx(page, id));
+    const m = await settle(page);
+    if (m === 'asking') { await answer(page, id, false); await finishGuess(page); }
+    await page.waitForTimeout(300);
+    return hudTex(page);
+  };
+  let t = await after('alt-guess');
+  assert.ok(t.includes('\\measuredangle 3 = \\measuredangle 2'), t.join(' | '));
+  assert.ok(!t.includes('\\measuredangle 3 = \\measuredangle 1'), 'the vertical-angle row was rewritten');
+  t = await after('same-side-guess');
+  assert.ok(t.includes('\\measuredangle 3 + \\measuredangle 4 = 180^{\\circ}'), t.join(' | '));
+  assert.ok(!t.includes('\\measuredangle 2 + \\measuredangle 4 = 180^{\\circ}'), 'the linear-pair row was rewritten');
+  t = await after('perp-turn');
+  assert.ok(t.includes('\\measuredangle 2 = 90^{\\circ}') && t.includes('\\measuredangle 1 = 90^{\\circ}'), t.join(' | '));
+  t = await after('your-turn');
+  assert.ok(t.includes('(6x + 1) + (9x - 1) = 180'), t.join(' | '));
+  assert.ok(!t.some((s) => s.includes('\\measuredangle C + \\measuredangle H')), 'the angle sum was rewritten into the expressions');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the live figure: as m tilts, ∡1 = ∡2 = ∡3 and ∡3 + ∡4 = 180° at every stop; upright, all four are 90°', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'turn-m')); assert.equal(await settle(page), 'exploring');
+    assert.equal(await nextLocked(page), true, 'Continue waits for the drag');
+    const read = async () => (await page.evaluate(labelTex)).join(' ').match(/measuredangle \d = [\d.]+/g)
+      .map((x) => x.split(' = ')).reduce((o, [k, v]) => Object.assign(o, { [k.slice(-1)]: +v }), {});
+    const seen = new Set();
+    for (let k = 0; k < 15; k++) {
+      const a = await read();
+      seen.add(a[1]);
+      assert.equal(a[1], a[2]); assert.equal(a[2], a[3]);
+      assert.ok(Math.abs(a[3] + a[4] - 180) < 0.11, `∡3 + ∡4 = ${a[3] + a[4]}`);
+      await keys(page, '[data-slider="m"]', 'ArrowLeft', 1);
+    }
+    assert.ok(seen.size >= 10, 'the measures change as m tilts');
+    const a = await read();
+    assert.deepEqual([a[1], a[2], a[3], a[4]], [90, 90, 90, 90]);
+    assert.equal(await nextLocked(page), false, 'Continue unlocks with m upright');
+    assert.match(await text(page, '#caption'), /At every tilt/);
     assert.deepEqual(errors, []);
     await ctx.close();
   }
