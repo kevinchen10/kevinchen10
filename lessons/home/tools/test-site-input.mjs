@@ -158,7 +158,7 @@ try {
     ['#/learn/geometry/NaN', { view: 'course' }], ['#/learn/geometry/Infinity', { view: 'course' }], ['#/learn/geometry/-1', { view: 'course' }],
     ['#/learn/geometry/-0', { view: 'course' }], ['#/learn/geometry/0x1', { view: 'course' }], ['#/learn/geometry/1e0', { view: 'course' }],
     ['#/learn/geometry/1.5', { view: 'course' }], ['#/learn/geometry/%201', { view: 'course' }], ['#/learn/geometry/99999999999999999999', { view: 'course' }],
-    ['#/learn/geometry/4', { view: 'course' }], ['#/learn/geometry/001', { view: 'chapter', chapter: 1 }],
+    ['#/learn/geometry/4', { view: 'chapter', chapter: 4 }], ['#/learn/geometry/999', { view: 'course' }], ['#/learn/geometry/001', { view: 'chapter', chapter: 1 }],
     ['#/learn/geometry/' + '9'.repeat(5000), { view: 'course' }], ['#/' + 'learn/'.repeat(20000), { view: 'learn' }], ['#' + 'x'.repeat(200000), { view: 'home' }],
     ['#/learn/geometry/%', { view: 'course' }], ['#/learn/geometry/%E0%A4%A', { view: 'course' }], ['#/learn/%F0%9F%98%80/1', { view: 'learn' }],
     ['#/learn/g%C3%A9om%C3%A9trie', { view: 'learn' }], ['#/LEARN/GEOMETRY/1', { view: 'home' }], ['#/learn//geometry///1', { view: 'chapter', chapter: 1 }],

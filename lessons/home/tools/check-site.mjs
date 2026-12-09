@@ -111,7 +111,7 @@ try {
     ok(await hash() === '#/learn/geometry/1' && await view() === 'chapter', `double forward ends on chapter 1: ${await hash()} ${await view()}`);
 
     // 2b. deep links
-    for (const [h, v] of [['#/learn/geometry/1', 'chapter'], ['#/learn/geometry', 'course'], ['#/learn', 'learn'], ['#/learn/geometry/3', 'chapter'], ['#/learn/nowhere', 'learn'], ['#/learn/geometry/9', 'course']]) {
+    for (const [h, v] of [['#/learn/geometry/1', 'chapter'], ['#/learn/geometry', 'course'], ['#/learn', 'learn'], ['#/learn/geometry/3', 'chapter'], ['#/learn/nowhere', 'learn'], ['#/learn/geometry/9', 'chapter'], ['#/learn/geometry/99', 'course']]) {
       await page.goto('about:blank'); await page.goto(BASE + h); await settle(2600);
       ok(await view() === v, `deep link ${h} opens ${v} (got ${await view()}, now ${await hash()})`);
     }
