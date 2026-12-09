@@ -1,0 +1,2 @@
+{ "title": "Central Angles and Arcs", "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
