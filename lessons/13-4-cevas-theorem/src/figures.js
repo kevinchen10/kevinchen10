@@ -64,8 +64,8 @@
       R: 1.25, NOTES: ['circumcircle', 'cyclic quadrilateral', 'incircle'],
     },
     MAIN,
-    // △NWR: NY an altitude, WK a bisector of ∠W, OE the perpendicular bisector of NR (O on WR, not a corner)
-    NWR: { N: [-0.5, 3], W: [-3.5, -2], R: [3.5, -2], Y: [-0.5, -2], E: [1.5, 0.5], O: [-1.625, -2], BOX: [-4.4, -2.8, 4.4, 3.6] },
+    // △NWR: NY an altitude, WK a bisector of ∠W, OE the perpendicular bisector of WN (E its midpoint, O on WR, not a corner)
+    NWR: { N: [-0.5, 3], W: [-3.5, -2], R: [3.5, -2], Y: [-0.5, -2], E: [-2, 0.5], O: [13 / 6, -2], BOX: [-4.4, -2.8, 4.4, 3.6] },
     // the your turn: PE = 2, EO = 4 (EO = 2·PE); OR : RI = 1 : 3; then IA = 6·AP
     YT: { P: [-3, -2], O: [3, -2], I: [0.5, 3], BOX: [-4.0, -2.8, 4.0, 3.6] },
     // the teaser: a stick resting on a support at its midpoint, and a triangle cut from a board

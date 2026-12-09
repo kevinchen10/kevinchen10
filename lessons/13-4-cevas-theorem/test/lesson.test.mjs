@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -162,7 +162,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['which-cevian', 'all', /^A cevian must start at a corner\. NY and WK do; OE starts at O/], ['which-cevian', 'oe', /^A cevian must start at a corner/],
-    ['proof-idea', 'cong', /^That gives equal lengths or squares of lengths, not ratios/], ['proof-idea', 'pyth', /^That gives equal lengths or squares/],
+    ['proof-idea', 'cong', /^Congruent triangles give equal lengths, not ratios/], ['proof-idea', 'pyth', /^The Pythagorean Theorem gives squares of lengths, not ratios/],
     ['your-turn', 'n5', /^5 comes from adding 2 and 3\. But Ceva’s Theorem multiplies the ratios/], ['your-turn', 'n16', /^That’s IA\s*AP\s*, upside down/],
     ['your-turn', 'n15', /^That divides 3 by 2\. Ceva’s Theorem multiplies/]];
   for (const vp of [LAPTOP, PHONE]) {
@@ -269,6 +269,8 @@ test('the lesson’s numbers on screen: ratios 2, 1, 0.75 and product 1.50; meet
   assert.ok((await labelTexts(page)).some((s) => /^XB\s*AX\s*⋅\s*YC\s*BY\s*⋅\s*ZA\s*CZ\s*=\s*1$/.test(s)), 'the product is 1');
   await at('divide');
   assert.ok((await labelTexts(page)).some((s) => /^Y′C\s*BY′\s*=\s*YC\s*BY$/.test(s)), 'BY′/Y′C = BY/YC');
+  await at('means-extremes');
+  assert.ok((await labelTexts(page)).some((s) => /^BC\s*⋅\s*YC\s*=\s*BC\s*⋅\s*Y′C$/.test(s)), 'BC · YC = BC · Y′C');
   await at('same-length');
   assert.ok((await labelTexts(page)).some((s) => /^Y′C\s*=\s*YC$/.test(s)), 'Y′C = YC');
   assert.deepEqual(errors, []);
@@ -280,7 +282,7 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['euclid-known', 'ceva-new', 'cevian-word', 'which-cevian', 'six-pieces', 'meet-or-miss', 'hook-q', 'three-ratios', 'ratio-explore', 'ceva-card', 'two-ways',
     'proof-need', 'proof-idea', 'parallels', 'd-and-e', 'sim-1', 'sim-2', 'sim-3', 'sim-4', 'multiply', 'cancel-left', 'cancel-right',
-    'converse-need', 'converse-idea', 'two-products', 'divide', 'add-one', 'bc', 'same-length', 'same-point', 'hook-resolved', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
+    'converse-need', 'converse-idea', 'two-products', 'divide', 'add-one', 'bc', 'means-extremes', 'same-length', 'same-point', 'hook-resolved', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -290,9 +292,10 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   assert.match(g['cevian-word'].learn, /\*cevian\*/);
   assert.match(g['proof-need'].learn, /share no lengths/, 'the need is stated before the trick');
   assert.match(g['proof-idea'].learn, /\?$/, 'the idea is posed as a question');
-  assert.match(g['converse-need'].learn, /Must AY pass through P\?$/);
-  assert.match(g['converse-idea'].learn, /Is Y′ the same point as Y\?$/);
-  for (const [id, name] of [['sim-1', 'A.A. Similarity Theorem'], ['ceva-card', 'Ceva’s Theorem'], ['same-length', 'Means-Extremes Property'], ['same-point', 'Ruler Postulate'], ['euclid-known', 'Euclid'], ['ceva-new', 'Giovanni Ceva']]) assert.ok(g[id].learn.includes(name), `${id} names ${name}`);
+  assert.match(g['converse-need'].learn, /Must AY pass through P too\?/);
+  assert.match(g['converse-idea'].learn, /^Which cevian from A surely passes through P\?.*Is Y′ the point Y\?$/);
+  assert.match(g['add-one'].learn, /^Each top lacks its bottom piece to make all of BC/, 'the purpose comes before the trick');
+  for (const [id, name] of [['sim-1', 'A.A. Similarity Theorem'], ['ceva-card', 'Ceva’s Theorem'], ['means-extremes', 'Means-Extremes Property'], ['same-point', 'Ruler Postulate'], ['euclid-known', 'Euclid'], ['ceva-new', 'Giovanni Ceva']]) assert.ok(g[id].learn.includes(name), `${id} names ${name}`);
   // nothing before a guess gives its answer away
   for (const [id, re] of [['which-cevian', /NY and WK|OE is not/i], ['hook-q', /product|they meet/i], ['proof-idea', /similar/i], ['your-turn', /\b6\b|six times/i]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);

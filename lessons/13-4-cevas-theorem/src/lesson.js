@@ -18,7 +18,10 @@
   // Every beat lasts at least MIN_BEAT seconds of animation time: on a phone, a tap on Continue that comes too soon
   // after the one that started the beat reads as a double tap and is ignored.
   const MIN_BEAT = 1.5;
-  const beat = (id, guide, run) => beats.push({ id, guide, run: async (ctx) => {
+  // letter fractions in captions are set upright, like the point names and the equation lines: \tfrac{AX}{XB} becomes
+  // \tfrac{\mathrm{AX}}{\mathrm{XB}} (number fractions such as \tfrac42 are left alone)
+  const up = (s) => (typeof s === 'string' ? s.replace(/\\tfrac\{([A-Za-z']+)\}\{([A-Za-z']+)\}/g, (_, a, b) => `\\tfrac{\\mathrm{${a}}}{\\mathrm{${b}}}`) : s);
+  const beat = (id, guide, run) => beats.push({ id, guide: Object.assign({}, guide, { learn: up(guide.learn) }), run: async (ctx) => {
     const t0 = performance.now();
     await run(ctx);
     if (ctx.rebuilding) return;
@@ -34,7 +37,7 @@
   const at0 = (p) => (typeof p === 'function' ? p() : p);
   const fn = (p) => (typeof p === 'function' ? p : () => p);
   const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
-  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const say = (ctx, learn, teach) => { try { ctx.say(up(learn), teach); } catch (e) { /* the beat changed */ } };
   const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
@@ -70,7 +73,7 @@
     dot.addUpdater((m) => { m.p = P(); });
     let lab = null;
     if (name) {
-      lab = new Label(/^[A-Za-z]+$/.test(name) ? rm(name) : name, { at: P, size, color: o.nameColor || K.white, z: 17 });
+      lab = new Label(name.replace(/^([A-Za-z]+)('*)$/, (_, a, p) => `\\mathrm{${a}}${p}`), { at: P, size, color: o.nameColor || K.white, z: 17 });
       lab.addUpdater(() => {
         const d = at0(o.dir ?? 90) * RAD, off = (11 + 0.42 * size + (o.off || 0)) * ui;
         lab.dx = Math.cos(d) * off; lab.dy = -Math.sin(d) * off;
@@ -94,8 +97,14 @@
     return m;
   }
   const rightMark = (ctx, v, p, q, color = K.white) => AN.arc(ctx.scene, v, p, q, { right: true, rpx: ctx.narrow ? 10 : 12, color, width: 1.8, label: '', z: 13 });
-  // an angle mark of n nested arcs at v between the directions to p and q
-  const amark = (ctx, v, p, q, n = 1, rpx) => Array.from({ length: n }, (_, i) => AN.arc(ctx.scene, v, p, q, { rpx: (rpx || (ctx.narrow ? 18 : 22)) + 5 * i, color: K.white, width: 1.8, label: '', z: 13, right: false }));
+  // an angle mark of n nested arcs at v between the directions to p and q; a thin angle (under THIN degrees) gets bigger
+  // arcs, or its nested arcs would read as a tiny "="
+  const THIN = 27;
+  const angleAt = (v, p, q) => { const d = Math.abs(heading(at0(v), at0(p)) - heading(at0(v), at0(q))) % 360; return d > 180 ? 360 - d : d; };
+  const amark = (ctx, v, p, q, n = 1, rpx) => {
+    const r0 = rpx || (angleAt(v, p, q) < THIN ? (ctx.narrow ? 36 : 44) : (ctx.narrow ? 18 : 22));
+    return Array.from({ length: n }, (_, i) => AN.arc(ctx.scene, v, p, q, { rpx: r0 + 5 * i, color: K.white, width: 1.8, label: '', z: 13, right: false }));
+  };
   const ticks = (ctx, p, q, n = 1, at = 0.5) => CH5.ticks(ctx.scene, p, q, n, { color: K.white, len: 10, at, z: 14 });
   const glabel = (ctx, tex, at, o = {}) => new Label(tex, Object.assign({ at, size: ctx.narrow ? 16 : 19, color: K.white, z: 18 }, o));
   const words = (ctx, s, at, color = K.muted, o = {}) => E.Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color, z: 18 }, o));
@@ -124,7 +133,7 @@
   const hideCard = () => { const c = S.card; S.card = null; return c ? c.hide() : null; };
 
   // ---- tints: each side's ratio in its side's color
-  const TINT = [['\\tfrac{AX}{XB}', K.gold, 'tex'], ['\\tfrac{BY}{YC}', K.pink, 'tex'], ['\\tfrac{CZ}{ZA}', K.lav, 'tex']];
+  const TINT = [[up('\\tfrac{AX}{XB}'), K.gold, 'tex'], [up('\\tfrac{BY}{YC}'), K.pink, 'tex'], [up('\\tfrac{CZ}{ZA}'), K.lav, 'tex']];
 
   // ================================================================== the hook: what Euclid knew, and what came later
   const EU = WD.EUCLID;
@@ -151,10 +160,10 @@
     return st;
   }
   beat('euclid-known', {
-    learn: 'Euclid collected nearly every theorem so far, these three too, in his *Elements*. Greek geometry grew from 600 to 200 B.C.',
+    learn: 'Euclid knew most theorems so far, these three too, and wrote them in his *Elements*. Greek geometry grew from 600 to 200 B.C.',
     teach: 'Look at the three earlier figures.',
     ask: 'Who knew the theorems behind these three figures, and when did Greek geometry grow?',
-    answer: 'Euclid knew them (the circle through a triangle’s corners, the cyclic quadrilateral, the circle inside a triangle) and collected them in his Elements; Greek geometry grew between about 600 and 200 B.C.',
+    answer: 'Euclid knew most of the theorems proved so far, these three among them (the circle through a triangle’s corners, the cyclic quadrilateral, the circle inside a triangle), and gathered them in his Elements; Greek geometry grew between about 600 and 200 B.C.',
   }, async (ctx) => {
     reset();
     await wipe(ctx, 0.3);
@@ -176,6 +185,11 @@
   const setFeet = (r) => { const f = FIG.feet(M, r); S.pX = f.X; S.pY = f.Y; S.pZ = f.Z; };
   const feetTween = (r, runTime = 1) => { const f = FIG.feet(M, r); return AnimGroup([tweenS('pX', f.X, runTime), tweenS('pY', f.Y, runTime), tweenS('pZ', f.Z, runTime)]); };
   const SIDE_OUT = { X: 225, Y: -90, Z: -20 }; // outward from sides AB, BC, CA, turned off the dashed extensions past X and Z
+  // while the parallels and D, E are drawn (d-and-e to cancel-right) the names X and Z move into the free wedges at X
+  // (between XA and XD) and at Z (between ZA and ZE), clear of the four similar triangles' angle marks
+  const WEDGE = { X: 120, Z: 75 };
+  const footDir = (k) => () => S['dir' + k] ?? SIDE_OUT[k];
+  const tweenN = (key, from, to, runTime = 0.8) => new Anim({ runTime }, { update: (a) => { S[key] = from + (to - from) * a; }, finish: () => { S[key] = to; } });
   // the triangle, its six colored pieces, the feet X, Y, Z, the three cevians, the gray gap and the meeting dot; nothing is shown yet
   function mainFig(ctx) {
     S.cor = { A: ptMob(ctx, M.A, 'A', { dir: away(M.A) }), B: ptMob(ctx, M.B, 'B', { dir: away(M.B) }), C: ptMob(ctx, M.C, 'C', { dir: away(M.C) }) };
@@ -186,7 +200,7 @@
       BY: segMob(fB, fY, K.pink, pw, 10), YC: segMob(fY, fC, K.pink, pw, 10),
       CZ: segMob(fC, fZ, K.lav, pw, 10), ZA: segMob(fZ, fA, K.lav, pw, 10),
     };
-    S.feet = { X: ptMob(ctx, fX, 'X', { dir: SIDE_OUT.X }), Y: ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y }), Z: ptMob(ctx, fZ, 'Z', { dir: SIDE_OUT.Z }) };
+    S.feet = { X: ptMob(ctx, fX, 'X', { dir: footDir('X') }), Y: ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y }), Z: ptMob(ctx, fZ, 'Z', { dir: footDir('Z') }) };
     S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
     const gap = () => FIG.gapOf(M, S.pX, S.pY, S.pZ);
     S.gap = new PathMob([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: 'none', width: 0, z: 6, style: { fill: K.muted, fillOpacity: 0.55 } });
@@ -199,10 +213,10 @@
   const PIECES = ['AX', 'XB', 'BY', 'YC', 'CZ', 'ZA'];
 
   beat('ceva-new', {
-    learn: 'For about 2,000 years, few new theorems came. Then, in the 1600s, the Italian mathematician and engineer Giovanni Ceva found a new one.',
+    learn: 'New theorems were rare until the 1600s, when Italian mathematician and engineer Giovanni Ceva found one about lines like these.',
     teach: 'Watch the three lines from the corners.',
     ask: 'What happened after Greek geometry, and who found a new theorem in the 1600s?',
-    answer: 'Very few important new theorems appeared for nearly 2,000 years. In the 1600s the Italian mathematician and engineer Giovanni Ceva found one about three lines drawn from the corners of a triangle.',
+    answer: 'Very few important new theorems appeared for many centuries. In the 1600s the Italian mathematician and engineer Giovanni Ceva found one about three lines drawn from the corners of a triangle to the sides across, like the three on screen.',
   }, async (ctx) => {
     ctx.say();
     setFeet(M.MEET2);
@@ -238,13 +252,13 @@
   const N = WD.NWR;
   const WHICH_ITEMS = [{ id: 'nywk', text: 'NY and WK' }, { id: 'all', text: 'All three' }, { id: 'oe', text: 'Only OE' }];
   const WHICH_SAY = {
-    nywk: 'Right. NY and WK each run from a corner to the opposite side. OE starts at O, which is not a corner.',
+    nywk: 'Right. NY and WK each run from a corner to the side across from it. OE starts at O, which is not a corner.',
     other: 'A cevian must start at a corner. NY and WK do; OE starts at O on side WR, which is not a corner, so it isn’t one.',
   };
   beat('which-cevian', {
-    learn: 'In △NWR, NY looks like an altitude, WK bisects $\\angle W$, and OE is the perpendicular bisector of NR. Which of them are cevians?',
+    learn: 'In △NWR, NY looks like an altitude, WK bisects $\\angle W$, and OE is the perpendicular bisector of WN. Which of them are cevians?',
     teach: 'Tap one of the three answer boxes below.',
-    ask: 'In △NWR, NY looks like an altitude, WK bisects ∠W and OE is the perpendicular bisector of NR. Which of them are cevians?',
+    ask: 'In △NWR, NY looks like an altitude, WK bisects ∠W and OE is the perpendicular bisector of WN. Which of them are cevians?',
     answer: 'NY and WK: each runs from a corner to a point on the side across from it. OE is not a cevian, because it starts at O on side WR, not at a corner.',
   }, async (ctx) => {
     ctx.say();
@@ -257,10 +271,10 @@
     const small = { r: 3.5, size: ctx.narrow ? 15 : 17 };
     const segs = { NY: segMob(N.N, N.Y), WK: segMob(N.W, N.K), OE: segMob(N.O, N.E) };
     const pts = { Y: ptMob(ctx, N.Y, 'Y', Object.assign({ dir: -90 }, small)), K: ptMob(ctx, N.K, 'K', Object.assign({ dir: 90 }, small)),
-      O: ptMob(ctx, N.O, 'O', Object.assign({ dir: -90 }, small)), E: ptMob(ctx, N.E, 'E', Object.assign({ dir: 0 }, small)) };
+      O: ptMob(ctx, N.O, 'O', Object.assign({ dir: -90 }, small)), E: ptMob(ctx, N.E, 'E', Object.assign({ dir: 150 }, small)) };
     await ctx.play(AnimGroup([Create(segs.NY, { runTime: 0.6 }), pts.Y.show(), rightMark(ctx, N.Y, N.N, N.R).show()]));
     await ctx.play(AnimGroup([Create(segs.WK, { runTime: 0.6 }), pts.K.show(), ...amark(ctx, N.W, N.R, N.K).map((m) => m.show()), ...amark(ctx, N.W, N.K, N.N).map((m) => m.show())]));
-    await ctx.play(AnimGroup([Create(segs.OE, { runTime: 0.6 }), pts.O.show(), pts.E.show(), rightMark(ctx, N.E, N.O, N.R).show(), ticks(ctx, N.N, N.E).show(), ticks(ctx, N.E, N.R).show()]));
+    await ctx.play(AnimGroup([Create(segs.OE, { runTime: 0.6 }), pts.O.show(), pts.E.show(), rightMark(ctx, N.E, N.O, N.N).show(), ticks(ctx, N.W, N.E).show(), ticks(ctx, N.E, N.N).show()]));
     const w = (S.whichW = options(ctx, WHICH_ITEMS));
     await ctx.play(group([cam(ctx, N.BOX, w.inset(), 0.7), w.show()]));
     const g = await ctx.ask(w, { default: 'nywk' });
@@ -334,10 +348,12 @@
   });
 
   // ================================================================== the three ratios, then the live figure
+  // a zero-width strut keeps the stacked fractions of the readout from touching
+  const STRUT = '\\rule[-0.9em]{0pt}{2.45em}';
   const ratioRows = () => [
-    { id: 'r1', label: '\\tfrac{AX}{XB}', value: () => FIG.ratioOf(M.A, M.B, S.pX), dp: 2, color: K.gold },
-    { id: 'r2', label: '\\tfrac{BY}{YC}', value: () => FIG.ratioOf(M.B, M.C, S.pY), dp: 2, color: K.pink },
-    { id: 'r3', label: '\\tfrac{CZ}{ZA}', value: () => FIG.ratioOf(M.C, M.A, S.pZ), dp: 2, color: K.lav },
+    { id: 'r1', label: fr('AX', 'XB') + STRUT, value: () => FIG.ratioOf(M.A, M.B, S.pX), dp: 2, color: K.gold },
+    { id: 'r2', label: fr('BY', 'YC') + STRUT, value: () => FIG.ratioOf(M.B, M.C, S.pY), dp: 2, color: K.pink },
+    { id: 'r3', label: fr('CZ', 'ZA') + STRUT, value: () => FIG.ratioOf(M.C, M.A, S.pZ), dp: 2, color: K.lav },
   ];
   beat('three-ratios', {
     learn: 'On each side, divide the first piece by the second, going around: $\\tfrac{AX}{XB}$, $\\tfrac{BY}{YC}$ and $\\tfrac{CZ}{ZA}$. Each ratio tells how a cevian splits its side.',
@@ -377,8 +393,8 @@
     done: 'Each time they met, the product of the ratios was exactly 1. When they missed, it wasn’t.',
   };
   beat('ratio-explore', {
-    learn: 'Drag X, Y and Z until the cevians meet, and watch the product of the three ratios. Do it twice, in two different ways.',
-    teach: 'Drag X, Y and Z until all three meet.',
+    learn: 'Drag the white dots X, Y and Z along the sides until the three cevians meet, and watch the product. Do it twice, in two different ways.',
+    teach: 'Drag the white dots so cevians meet.',
     ask: 'What is the product of the three ratios whenever the three cevians meet?',
     answer: 'Exactly 1, every time they meet, wherever the meeting point is; whenever they miss, the product is not 1.',
   }, async (ctx) => {
@@ -440,7 +456,7 @@
   });
   // the white feet X, Y, Z where they are now
   function mainFeet(ctx) {
-    S.feet = { X: ptMob(ctx, fX, 'X', { dir: SIDE_OUT.X }), Y: ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y }), Z: ptMob(ctx, fZ, 'Z', { dir: SIDE_OUT.Z }) };
+    S.feet = { X: ptMob(ctx, fX, 'X', { dir: footDir('X') }), Y: ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y }), Z: ptMob(ctx, fZ, 'Z', { dir: footDir('Z') }) };
     for (const f of Object.values(S.feet)) ctx.scene.add(...f.mobs);
   }
 
@@ -481,7 +497,8 @@
   const IDEA_ITEMS = [{ id: 'sim', text: 'Similar triangles' }, { id: 'cong', text: 'Congruent triangles' }, { id: 'pyth', text: 'The Pythagorean Theorem' }];
   const IDEA_SAY = {
     sim: 'Right. Similar triangles have proportional sides, so they turn one ratio of lengths into another.',
-    other: 'That gives equal lengths or squares of lengths, not ratios. Similar triangles have proportional sides, which is what we need.',
+    cong: 'Congruent triangles give equal lengths, not ratios. Similar triangles have proportional sides, which is what we need.',
+    pyth: 'The Pythagorean Theorem gives squares of lengths, not ratios. Similar triangles have proportional sides.',
   };
   beat('proof-idea', {
     learn: 'We need a tool that ties lengths on different lines together through equal ratios. Which tool does that?',
@@ -493,7 +510,7 @@
     const w = (S.ideaW = options(ctx, IDEA_ITEMS));
     await ctx.play(group([cam(ctx, mBox(ctx), w.inset(), 0.7), w.show()]));
     const g = await ctx.ask(w, { default: 'sim' });
-    say(ctx, g === 'sim' ? IDEA_SAY.sim : IDEA_SAY.other, 'Read the idea in the caption.');
+    say(ctx, IDEA_SAY[g] || IDEA_SAY.cong, 'Read the idea in the caption.');
     await ctx.play(w.reveal('sim'));
     await ctx.wait(1.2); // a moment with the answer before Continue
   });
@@ -502,10 +519,10 @@
   const UA = (() => { const d = [M.Y[0] - M.A[0], M.Y[1] - M.A[1]], L = Math.hypot(d[0], d[1]); return [d[0] / L, d[1] / L]; })();
   const along = (p, s) => [p[0] + UA[0] * s, p[1] + UA[1] * s];
   beat('parallels', {
-    learn: 'Similar triangles need equal angles, and parallel lines make equal angles. So draw lines through B and C parallel to the cevian AY.',
+    learn: 'Parallel lines make equal angles. A line through B parallel to AY copies △AXP’s angles at X; one through C does the same at Z.',
     teach: 'Watch the two parallel lines draw.',
     ask: 'Why draw lines through B and C parallel to AY?',
-    answer: 'To get similar triangles we need equal angles, and parallel lines give them: alternate interior angles and corresponding angles are equal. The lines through B and C parallel to AY create those angles.',
+    answer: 'Similar triangles need equal angles, and parallel lines give them (alternate interior and corresponding angles). A line through B parallel to AY makes a triangle at X with the same angles as △AXP; a line through C does the same with △AZP at Z.',
   }, async (ctx) => {
     ctx.say();
     const w = S.ideaW; S.ideaW = null;
@@ -516,8 +533,8 @@
     S.parC = segMob(along(M.C, 0.35), along(M.C, -(sC + 0.6)), K.muted, lw(ctx), 5, '7 6');
     await ctx.play(LaggedStart([Create(S.parB, { runTime: 0.9 }), Create(S.parC, { runTime: 0.9 })], { lagRatio: 0.5 }));
     S.arrows = [CH7.par(ctx.scene, M.A, M.Y, 1, { at: 0.3, color: K.white, len: 9 }),
-      CH7.par(ctx.scene, M.B, along(M.B, -sB), 1, { at: 0.12, color: K.white, len: 9 }),
-      CH7.par(ctx.scene, M.C, along(M.C, -sC), 1, { at: 0.15, color: K.white, len: 9 })];
+      CH7.par(ctx.scene, along(M.B, -sB), M.B, 1, { at: 0.5, color: K.white, len: 9 }),
+      CH7.par(ctx.scene, along(M.C, -sC), M.C, 1, { at: 0.5, color: K.white, len: 9 })];
     await ctx.play(AnimGroup(S.arrows.map((a) => a.show())));
   });
 
@@ -533,8 +550,8 @@
     S.extE = segMob(fZ, () => M.E, K.white, 1.6, 7, '5 5');
     S.D = ptMob(ctx, M.D, 'D', Object.assign({ dir: 150 }, small));
     S.E = ptMob(ctx, M.E, 'E', Object.assign({ dir: 20 }, small));
-    await ctx.play(AnimGroup([Create(S.extD, { runTime: 0.8 }), S.D.show(0.8)]));
-    await ctx.play(AnimGroup([Create(S.extE, { runTime: 0.8 }), S.E.show(0.8)]));
+    await ctx.play(AnimGroup([Create(S.extD, { runTime: 0.8 }), S.D.show(0.8), tweenN('dirX', SIDE_OUT.X, WEDGE.X)]));
+    await ctx.play(AnimGroup([Create(S.extE, { runTime: 0.8 }), S.E.show(0.8), tweenN('dirZ', SIDE_OUT.Z, WEDGE.Z)]));
   });
 
   // the four proportions, each from a pair of similar triangles
@@ -638,16 +655,16 @@
   // ================================================================== the second promise: the extra cevian AY′
   const fYp = () => M.Y; // Y′, where AP meets BC
   beat('converse-need', {
-    learn: 'Second promise: say the product is 1. CX and BZ cross at some point P. We don’t know yet where Y is (gray). Must AY pass through P?',
+    learn: 'Second promise: say the product is 1. CX and BZ cross at P. Must AY pass through P too? Y is gray: we can’t trust its spot yet.',
     teach: 'Watch two cevians cross at P.',
     ask: 'In the second promise, what do we know and what must we show?',
-    answer: 'We know the product AX/XB · BY/YC · CZ/ZA is 1. Two of the cevians, CX and BZ, cross at some point P; we must show that the third, AY, passes through P too. Y is drawn gray because we cannot yet trust where it sits.',
+    answer: 'We know the product AX/XB · BY/YC · CZ/ZA is 1 (Y is a given point). Two of the cevians, CX and BZ, cross at a point P; we must show that the third, AY, passes through P too. Y is drawn gray only because the drawing cannot yet show where Y must sit.',
   }, async (ctx) => {
     ctx.say();
     const Q = S.eqs; S.eqs = null;
     const gone = [Q && Q.mobs, S.parB, S.parC, S.arrows && S.arrows.map((a) => a.mobs), S.extD, S.extE, S.D && S.D.mobs, S.E && S.E.mobs,
       Object.values(S.cev), S.P && S.P.mobs, S.feet.Y.mobs];
-    await ctx.play(group([fadeAnim(gone, 0.6), cam(ctx, mBox(ctx), {}, 0.7)]));
+    await ctx.play(group([fadeAnim(gone, 0.6), cam(ctx, mBox(ctx), {}, 0.7), tweenN('dirX', WEDGE.X, SIDE_OUT.X, 0.6), tweenN('dirZ', WEDGE.Z, SIDE_OUT.Z, 0.6)]));
     kill(gone);
     for (const k of ['parB', 'parC', 'arrows', 'extD', 'extE', 'D', 'E', 'P']) S[k] = null;
     // the given Y stands in gray away from where AP will land
@@ -662,7 +679,7 @@
   });
 
   beat('converse-idea', {
-    learn: 'Here’s the idea. One cevian from A surely passes through P: draw AP on to side BC, and call its end Y′. Is Y′ the same point as Y?',
+    learn: 'Which cevian from A surely passes through P? The one we draw through it: extend AP to BC, call that point Y′. Is Y′ the point Y?',
     teach: 'Watch AP reach side BC at Y′.',
     ask: 'Which cevian from A surely passes through P, and what must we then show?',
     answer: 'The one drawn from A through P to side BC; its end is called Y′. Then AY′, BZ and CX meet at P, and it remains to show that Y′ is the same point as Y.',
@@ -703,10 +720,10 @@
   });
 
   beat('add-one', {
-    learn: 'Add 1 to each side, writing 1 as $\\tfrac{Y\'C}{Y\'C}$ on the left and as $\\tfrac{YC}{YC}$ on the right, then add the fractions.',
+    learn: 'Each top lacks its bottom piece to make all of BC. So add 1 to each side: $\\tfrac{Y\'C}{Y\'C}$ on the left, $\\tfrac{YC}{YC}$ on the right.',
     teach: 'Watch each 1 join its fraction.',
-    ask: 'What happens when 1 is added to each side?',
-    answer: 'BY′/Y′C + Y′C/Y′C = (BY′ + Y′C)/Y′C on the left and BY/YC + YC/YC = (BY + YC)/YC on the right, and the two sides stay equal.',
+    ask: 'Why add 1 to each side, and what does it give?',
+    answer: 'Each numerator is missing its denominator piece to make the whole side BC, and adding 1 supplies it: BY′/Y′C + Y′C/Y′C = (BY′ + Y′C)/Y′C on the left and BY/YC + YC/YC = (BY + YC)/YC on the right, and the two sides stay equal.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.eqs.morph('a', `\\dfrac{${rm("BY' + Y'C")}}{${rm("Y'C")}} = ${pink(`\\dfrac{${rm('BY + YC')}}{${rm('YC')}}`)}`, { runTime: 1.2 }));
@@ -725,11 +742,21 @@
     await ctx.play(S.eqs.morph('a', `\\dfrac{${rm('BC')}}{${rm("Y'C")}} = \\dfrac{${rm('BC')}}{${rm('YC')}}`, { extra: [S.bcLab], runTime: 1.3 }));
   });
 
+  beat('means-extremes', {
+    learn: 'By the Means-Extremes Property, the product of the extremes equals the product of the means: BC · YC = BC · Y′C.',
+    teach: 'Watch YC and Y′C cross over.',
+    ask: 'What does the Means-Extremes Property turn BC/Y′C = BC/YC into?',
+    answer: 'In a proportion the product of the extremes equals the product of the means, so BC/Y′C = BC/YC gives BC · YC = BC · Y′C: each bottom crosses over to multiply the other side’s top.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.morph('a', `${rm('BC')}\\cdot${rm('YC')} = ${rm('BC')}\\cdot${rm("Y'C")}`, { runTime: 1.3 }));
+  });
+
   beat('same-length', {
-    learn: 'By the Means-Extremes Property, BC · YC = BC · Y′C. Dividing both sides by BC leaves Y′C = YC.',
+    learn: 'BC is a length, so it isn’t 0, and we may divide both sides by it. That leaves Y′C = YC.',
     teach: 'Watch the two BC drop out.',
-    ask: 'How does BC/Y′C = BC/YC give Y′C = YC?',
-    answer: 'By the Means-Extremes Property the product of the means equals the product of the extremes: BC · YC = BC · Y′C. Dividing both sides by BC gives YC = Y′C.',
+    ask: 'How does BC · YC = BC · Y′C give Y′C = YC?',
+    answer: 'BC is a length, so it is not 0, and both sides can be divided by it: BC · YC = BC · Y′C becomes YC = Y′C.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.eqs.morph('a', `${rm("Y'C")} = ${rm('YC')}`, { runTime: 1.2 }));
@@ -761,6 +788,7 @@
     ask: 'Do the cevians with AX = 4, XB = 2, BY = 2, YC = 3, CZ = 3, ZA = 4 meet? (The guess from the start is judged here.)',
     answer: 'Yes. AX/XB · BY/YC · CZ/ZA = 4/2 · 2/3 · 3/4 = 1, so by Ceva’s Theorem the cevians meet; the drawing then confirms it.',
   }, async (ctx) => {
+    ctx.tint([['\\tfrac42', K.gold], ['\\tfrac23', K.pink], ['\\tfrac34', K.lav]]);
     ctx.say();
     const Q = S.eqs; S.eqs = null;
     const gone = [Q && Q.mobs, S.bcLab, Object.values(S.cev), S.P && S.P.mobs];
@@ -770,12 +798,12 @@
     const w = (S.hookW = hookOptions(ctx));
     w.setDraft(S.hookPick || 'yes');
     w.lock();
-    const E2 = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 260, size: 20, narrowSize: 16, place: 'top' }));
+    const E2 = (S.eqs = FIG.eqs(ctx, { slots: 1, width: 300, size: 20, narrowSize: 16, place: 'top' }));
     await ctx.play(group([cam(ctx, mBox(ctx), merge(w.inset(), E2.inset()), 0.7), w.show(), LaggedStart(Object.values(S.lens).map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 })]));
     await ctx.play(E2.write('h', PRODUCT, 0));
     const L = S.lens;
-    await ctx.play(E2.morph('h', `${gold('\\dfrac{4}{2}')}\\cdot${pink('\\dfrac{2}{3}')}\\cdot${lav('\\dfrac{3}{4}')}`, { extra: [L.AX, L.XB, L.BY, L.YC, L.CZ, L.ZA], runTime: 1.4 }));
-    await ctx.play(E2.write('one', '= 1', 1));
+    // the numbers fly in from their labels, and "= 1" writes on the same row
+    await ctx.play(E2.morph('h', `${gold('\\dfrac{4}{2}')}\\cdot${pink('\\dfrac{2}{3}')}\\cdot${lav('\\dfrac{3}{4}')} = 1`, { extra: [L.AX, L.XB, L.BY, L.YC, L.CZ, L.ZA], runTime: 1.4 }));
     S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
     await ctx.play(LaggedStart(['A', 'B', 'C'].map((k) => Create(S.cev[k], { runTime: 0.6 })), { lagRatio: 0.5 }));
     S.P = ptMob(ctx, fP, 'P', { dir: P_DIR, z: 19 });
@@ -801,7 +829,7 @@
     ask: 'Cevians PR, OA and IE of △POI meet at one point; EO = 2 · PE and RI = 3 · OR. IA is how many times AP?',
     answer: '6. Going around, PE/EO = 1/2 and OR/RI = 1/3; by Ceva’s Theorem 1/2 · 1/3 · IA/AP = 1, so IA/AP = 6. The tempting 5 adds 2 and 3, but the ratios multiply.',
   }, async (ctx) => {
-    ctx.tint([['\\tfrac{PE}{EO}', K.gold], ['\\tfrac{OR}{RI}', K.pink], ['\\tfrac{IA}{AP}', K.lav]]);
+    ctx.tint([[up('\\tfrac{PE}{EO}'), K.gold], [up('\\tfrac{OR}{RI}'), K.pink], [up('\\tfrac{IA}{AP}'), K.lav]]);
     ctx.say();
     await wipe(ctx, 0.6);
     for (const k of ['cor', 'sides', 'pieces', 'feet', 'cev', 'gap', 'meet', 'P', 'eqs', 'lens', 'hookW']) S[k] = null;
@@ -809,7 +837,7 @@
     const away2 = (p) => heading(YG, p);
     S.yP = { P: ptMob(ctx, YT.P, 'P', { dir: away2(YT.P) }), O: ptMob(ctx, YT.O, 'O', { dir: away2(YT.O) }), I: ptMob(ctx, YT.I, 'I', { dir: 90 }) };
     const small = { r: 4, size: ctx.narrow ? 16 : 18 };
-    S.yF = { E: ptMob(ctx, YT.E, 'E', Object.assign({ dir: -90 }, small)), R: ptMob(ctx, YT.R, 'R', Object.assign({ dir: 25 }, small)), A: ptMob(ctx, YT.A, 'A', Object.assign({ dir: 160 }, small)) };
+    S.yF = { E: ptMob(ctx, YT.E, 'E', Object.assign({ dir: -90 }, small)), R: ptMob(ctx, YT.R, 'R', Object.assign({ dir: 60 }, small)), A: ptMob(ctx, YT.A, 'A', Object.assign({ dir: 160 }, small)) };
     const pw = ctx.narrow ? 3.5 : 4.5;
     S.yPieces = [segMob(YT.P, YT.E, K.gold, pw, 10), segMob(YT.E, YT.O, K.gold, pw, 10), segMob(YT.O, YT.R, K.pink, pw, 10),
       segMob(YT.R, YT.I, K.pink, pw, 10), segMob(YT.I, YT.A, K.lav, pw, 10), segMob(YT.A, YT.P, K.lav, pw, 10)];
@@ -821,7 +849,7 @@
     const off = ctx.narrow ? 0.5 : 0.42;
     S.yL = {
       PE: glabel(ctx, rm('PE'), besideAt(YT.P, YT.E, YG, off)), EO: glabel(ctx, `2\\cdot${rm('PE')}`, besideAt(YT.E, YT.O, YG, off)),
-      OR: glabel(ctx, rm('OR'), besideAt(YT.O, YT.R, YG, off)), RI: glabel(ctx, `3\\cdot${rm('OR')}`, besideAt(YT.R, YT.I, YG, off + 0.15)),
+      OR: glabel(ctx, rm('OR'), (([x, y]) => [x + 0.08, y - 0.12])(besideAt(YT.O, YT.R, YG, off))), RI: glabel(ctx, `3\\cdot${rm('OR')}`, besideAt(YT.R, YT.I, YG, off + 0.3)),
       IA: glabel(ctx, '?', besideAt(YT.I, YT.A, YG, off)),
     };
     await ctx.play(LaggedStart(Object.values(S.yL).map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
@@ -835,7 +863,7 @@
 
   const fry = (a, b) => `\\dfrac{${rm(a)}}{${rm(b)}}`;
   beat('your-turn-why', {
-    learn: 'Going around: ${\\tfrac{PE}{EO} = \\tfrac12}$ and ${\\tfrac{OR}{RI} = \\tfrac13}$. Times $\\tfrac{IA}{AP}$ that’s 1, so ${\\tfrac{IA}{AP} = 2 \\cdot 3 = 6}$. Ratios multiply; they don’t add.',
+    learn: 'Going around: ${\\tfrac{PE}{EO} = \\tfrac12}$ and ${\\tfrac{OR}{RI} = \\tfrac13}$. Their product with $\\tfrac{IA}{AP}$ is 1, so ${\\tfrac{IA}{AP} = 2 \\cdot 3 = 6}$. Ratios multiply; they don’t add.',
     teach: 'Watch 1/2 and 1/3 fly into the product.',
     ask: 'How does Ceva’s Theorem give IA = 6 · AP?',
     answer: 'Read the ratios going around △POI: PE/EO = 1/2 (since EO = 2 · PE) and OR/RI = 1/3 (since RI = 3 · OR). The cevians meet, so 1/2 · 1/3 · IA/AP = 1, and IA/AP = 6. Adding 2 and 3 to get 5 treats the ratios as if they added; they multiply.',
