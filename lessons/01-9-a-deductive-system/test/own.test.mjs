@@ -189,12 +189,42 @@ test('your turn: “We can’t tell” is told the facts do decide it', async ()
   await ctx.close();
 });
 
+test('the hint before the your-turn underlines nothing, so it cannot give the culprit away', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'boddy-hint'));
+  await settle(page);
+  await page.waitForTimeout(300);
+  const periwinkle = await page.evaluate(() => /#8c93f5|rgb\(140, 147, 245\)/i.test(document.getElementById('labels').innerHTML + document.getElementById('hud').innerHTML));
+  assert.equal(periwinkle, false, 'no supposition color on screen before the guess');
+  await ctx.close();
+});
+
+test('on a phone the pick (yellow) and the answer (blue) stay under the proof', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  await guessAndReveal(page, 'your-turn', 'wrong', 800);
+  await settle(page);
+  const t = await stageText(page);
+  assert.match(t, /So Colonel Mustard did it\./);
+  assert.match(t, /Miss Scarlet\./);
+  assert.match(t, /Colonel Mustard\./);
+  // strokes that are really visible (every ancestor up to the stage at full opacity)
+  const shown = (rgb) => page.evaluate((c) => {
+    const hud = document.getElementById('hud');
+    const seen = (e) => { for (let x = e; x && x !== hud.parentElement; x = x.parentElement) { const cs = getComputedStyle(x); if (+cs.opacity < 0.5 || cs.display === 'none' || cs.visibility === 'hidden') return false; } return true; };
+    return [...hud.querySelectorAll('*')].some((e) => getComputedStyle(e).stroke === c && seen(e));
+  }, rgb);
+  assert.equal(await shown('rgb(255, 255, 0)'), true, 'the yellow pick stays');
+  assert.equal(await shown('rgb(88, 196, 221)'), true, 'the blue answer stays');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('the four facts and the chain use the same story on a phone', async () => {
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   await goTo(page, await idx(page, 'your-turn'));
   await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
   const t = await stageText(page);
-  for (const f of ['No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'Using a revolver means a bullet was fired.']) assert.ok(t.includes(f), f);
+  for (const f of ['No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'If the killer used a revolver, a bullet was fired.']) assert.ok(t.includes(f), f);
   assert.match(t, /Someone has killed Mr\. Boddy\./);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -225,9 +255,9 @@ test('a takeaway step, just before the teaser, states on screen what to keep', a
   await ctx.close();
 });
 
-test('the grid step explains one square before the learner taps', async () => {
+test('the grid steps explain one square before the learner taps', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'grid'));
+  await goTo(page, await idx(page, 'grid-example'));
   await settle(page);
   await page.waitForTimeout(300);
   const t = await stageText(page);
@@ -272,6 +302,10 @@ test('the Boddy puzzle gets a hint before it asks, and its marks are explained a
   assert.match(beats[at('boddy-hint')].learn, /indirect proof/);
   assert.match(beats[at('boddy-hint')].learn, /\?$/);
   for (const id of ['boddy-stall', 'boddy-hint']) assert.doesNotMatch(beats[at(id)].learn, /Mustard/);
+  // the stall is honest: a direct chain exists, but only with every if-then flipped; the hint follows last lesson's wording
+  assert.match(beats[at('boddy-stall')].learn, /flipping to contrapositives/);
+  assert.doesNotMatch(beats[at('boddy-stall')].learn, /no chain can start|plain fact/);
+  assert.match(beats[at('boddy-hint')].learn, /supposes? the opposite of what you want to prove/);
   assert.match(beats[at('boddy-marks')].learn, /periwinkle/);
   assert.match(beats[at('boddy-marks')].learn, /zigzag/);
   await ctx.close();

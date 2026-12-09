@@ -9,7 +9,7 @@ const BOOK = /jacobs|harold|exercise \d/i;
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 43, 'the quote and 42 designed beats');
+  assert.equal(beats.length, 44, 'the quote and 43 designed beats');
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
@@ -30,9 +30,9 @@ test('the beats come in the designed order', async () => {
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   assert.deepEqual(ids, ['quote', 'dictionary', 'loop', 'circular', 'italian-dict', 'italian', 'card', 'words-tree', 'supercheck', 'undefined', 'proofs', 'postulates',
     'base', 'build', 'theorems', 'system', 'card-kinds', 'card-link', 'card-theorem', 'game', 'game-map', 'dice', 'sufficient', 'sufficient-name',
-    'rules2', 'grid', 'grid-cover', 'consistent', 'consistent-name', 'confess', 'swap-game', 'swap', 'boddy', 'boddy-stall', 'boddy-hint', 'your-turn', 'boddy-marks',
+    'rules2', 'grid', 'grid-example', 'grid-cover', 'consistent', 'consistent-name', 'confess', 'swap-game', 'swap', 'boddy', 'boddy-stall', 'boddy-hint', 'your-turn', 'boddy-marks',
     'boddy-system', 'resolve', 'quote-again', 'takeaway', 'teaser', 'teaser-words']);
-  assert.equal(ids.length, 43, 'quote + 42 designed beats');
+  assert.equal(ids.length, 44, 'quote + 43 designed beats');
   await ctx.close();
 });
 

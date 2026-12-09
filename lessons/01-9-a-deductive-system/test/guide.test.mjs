@@ -36,7 +36,7 @@ test('guide: the six section headings appear in order, with no page errors', asy
 test('guide: every beat of the lesson appears once in the script table, in order, with its direction and narration', async () => {
   const { ctx, page } = await open();
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })));
-  assert.equal(beats.length, 43);
+  assert.equal(beats.length, 44);
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, say: e.children[3].textContent.replace(/\s+/g, ' ').trim(), dir: e.children[2].textContent.replace(/\s+/g, ' ').trim(), screen: e.children[1].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats.map((b) => b.id));
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);

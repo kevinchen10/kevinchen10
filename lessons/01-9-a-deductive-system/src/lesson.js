@@ -1,4 +1,4 @@
-// "A Deductive System": the opening quote, then 42 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "A Deductive System": the opening quote, then 43 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them.
 // Written for a first-time reader: every picture is on screen before it is named or asked about, each name gets its own
 // beat after the picture, and each guess is set up by a beat that shows what the guess is about.
@@ -8,7 +8,8 @@
 // that color in the words while its picture is up, never more than three tinted names in one caption.
 // The credit-card examples are the agreement's own five statements: two definitions (the words tree), a definition beside a
 // postulate, and two postulates chained into a theorem whose words fly in from them (TransformMatchingTex).
-// Before the Mr. Boddy proof, one beat shows why a direct chain cannot start and one asks what to suppose.
+// Before the Mr. Boddy proof, one beat shows why a direct chain from fact 2 is a long road (every if-then would need flipping)
+// and one asks what to suppose; the your-turn then decides the culprit.
 // The claim that the second dice rules answer every roll is shown with a ring that visits all 36 rolls.
 // Dice rules and outcomes are plain white words. A beat that changes the whole picture wipes the stage itself, and the
 // beats in between only add to what the beat before left (kept in S), so replaying the beats up to any step always rebuilds
@@ -59,7 +60,7 @@
   // so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
   const TT = {
     und: [['undefined terms', K.lav, 'text']],
-    post: [['postulates', K.a, 'text'], ['postulate', K.a, 'text']],
+    post: [['postulates', K.a, 'text'], ['Postulates', K.a, 'text'], ['postulate', K.a, 'text']],
     thm: [['theorems', K.b, 'text'], ['theorem', K.b, 'text']],
     sup: [['supposition', K.suppose, 'text']],
     words: [['point', K.lav, 'text'], ['line', K.lav, 'text'], ['plane', K.lav, 'text']],
@@ -128,7 +129,7 @@
   // 2 ---------------------------------------------------------------
   const S = {};
   beat('dictionary', {
-    learn: 'Someone wants to know what “ecology” means. Its dictionary entry (shortened here) uses the word “cycle”, so they look up “cycle”.',
+    learn: 'After the comic strip B.C.: someone wants to know what “ecology” means. Its entry (shortened) uses “cycle”, so they look that up.',
     teach: 'Looking up “ecology” in a dictionary.',
     ask: 'Why does the reader look up “cycle” next?',
     answer: 'The definition of “ecology” uses the word “cycle”, and the reader doesn’t know what “cycle” means.',
@@ -275,7 +276,7 @@
     return [...hart(ART.card, { at: [left + 0.65 * h, A.cy], h: h * 0.8, w: h * 1.3 }), ...hart(ART.agreement, { at: [left + 1.9 * h, A.cy], h, w: h * 0.8 })];
   }
   beat('card', {
-    learn: 'Real life has this trouble too. A credit card comes with an agreement: sentences that say what its words mean, and rules you accept.',
+    learn: 'A credit card comes with an agreement: some sentences say what its words mean, others are rules you accept.',
     teach: 'A credit card and its agreement.',
     ask: 'What kinds of statements would you expect in a credit-card agreement?',
     answer: 'Definitions of its words (what a transaction finance charge or a supercheck is) and rules the customer agrees to.',
@@ -407,7 +408,7 @@
 
   // 8 ---------------------------------------------------------------
   beat('undefined', {
-    learn: 'Neither sentence says what the bottom words mean. Every word needs others, so it must stop somewhere: these are *undefined terms*.',
+    learn: 'Neither sentence says what the bottom words mean. Defining has to stop somewhere; the words it stops at are *undefined terms*.',
     teach: 'The bottom words: undefined terms.',
     ask: 'Why leave some words undefined?',
     answer: 'Otherwise the chain of definitions never ends, or goes around in circles. Every other word can be defined from the undefined ones and from words defined earlier.',
@@ -534,7 +535,7 @@
 
   // 12b -------------------------------------------------------------
   beat('theorems', {
-    learn: 'On top go *theorems*: statements proved from postulates, definitions or earlier theorems. Gold, because white means definitions.',
+    learn: 'On top go *theorems* (gold): statements proved from postulates, definitions or earlier theorems.',
     teach: 'Watch the gold theorem blocks rise.',
     ask: 'What are theorems proved from?',
     answer: 'From postulates, definitions and theorems that were proved earlier.',
@@ -548,7 +549,7 @@
 
   // 13 --------------------------------------------------------------
   beat('system', {
-    learn: 'The whole structure is a *deductive system*. “Deductive” means each piece must be true if the pieces under it are, by logic.',
+    learn: 'The whole structure is a *deductive system*: each theorem follows from the blocks under it by logic, as in a deduction.',
     teach: 'A deductive system.',
     ask: 'What are the four kinds of pieces in a deductive system?',
     answer: 'Undefined terms, definitions, postulates and theorems.',
@@ -629,7 +630,7 @@
     return out;
   }
   beat('card-link', {
-    learn: 'Two more sentences, both postulates. Neither one says what going past your limit does to your balance. Could the two be chained?',
+    learn: 'Two more postulates (your balance is what you owe; your credit limit, the most you may owe). Could the two be chained?',
     teach: 'Where does one end and the next begin?',
     ask: 'Why can these two sentences be chained?',
     answer: 'The first ends with being charged a fee, and the second starts with it: the then-part of one is the if-part of the other, as in a syllogism.',
@@ -784,7 +785,7 @@
 
   // 19 --------------------------------------------------------------
   beat('dice', {
-    learn: 'A dice game: roll two dice (one is a die) and add their dots. Two rules decide what happens on a roll. Here 5 + 6 = 11, so by rule 1 you win.',
+    learn: 'A dice game: roll two dice (one alone is called a die) and add their dots. Two rules decide each roll. Here 5 + 6 = 11, so by rule 1 you win.',
     teach: 'Two dice and two rules.',
     ask: 'The dice show 5 and 6. What happens?',
     answer: 'The sum is 11, so by rule 1 the player who rolled them wins.',
@@ -892,10 +893,10 @@
 
   // 23 --------------------------------------------------------------
   beat('grid', {
-    learn: 'Each square is one roll: its row is the first die, its column the second. This one is a 2 and a 5: 2 + 5 = 7, an odd sum, so roll again.',
+    learn: 'Each square is one roll: its row is the first die, its column the second. Each square shows that roll’s sum, small and gray.',
     teach: 'Each square of the grid is one roll.',
     ask: 'Which square is a first die of 4 and a second die of 1?',
-    answer: 'The square in row 4, column 1. Its sum, 5, is odd, so the player rolls again.',
+    answer: 'The square in row 4, column 1. Its sum is 5.',
   }, async (ctx) => {
     ctx.say();
     const G = S.grid, n = G.n, ui = G.ui;
@@ -905,19 +906,34 @@
       hdrs.push(T(String(k), [G.gx + (k - 1) * (G.cell + G.gap) + G.cell / 2, G.gy - G.head / 2 - 2 * ui], { size: n ? 13 : 15, color: K.muted }));
       hdrs.push(T(String(k), [G.gx - G.head / 2 - 2 * ui, G.gy + (k - 1) * (G.cell + G.gap) + G.cell / 2], { size: n ? 13 : 15, color: K.muted }));
     }
-    // each square shows its sum, small and gray (the example square makes room for the word under it)
-    S.sums = G.items.map((it) => { const [r, c] = it.id.split('-').map(Number); return T(String(r + c), [it.x + it.w / 2, it.y + it.h / 2 - (it.id === '2-5' ? 8 * ui : 0)], { size: n ? 11 : 14, color: K.muted, z: 40 }); });
+    // each square shows its sum, small and gray
+    S.sums = G.items.map((it) => { const [r, c] = it.id.split('-').map(Number); return T(String(r + c), [it.x + it.w / 2, it.y + it.h / 2], { size: n ? 11 : 14, color: K.muted, z: 40 }); });
     const axis = [T('down: first die · across: second die', [G.gx + G.gw6 / 2, G.gy - G.head - 12 * ui], { size: n ? 12 : 14, color: K.muted })];
     await ctx.play(FadeOut(S.pair, { runTime: 0.5 }));
     await ctx.play(LaggedStart(plain.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.03 }));
     await ctx.play(AnimGroup([FadeIn(hdrs, { runTime: 0.6 }), FadeIn(axis, { runTime: 0.6 }), FadeIn(S.sums, { runTime: 0.6 })]));
-    // one roll as an example: first die 2, second die 5
+  });
+
+  // 23a -------------------------------------------------------------
+  // one roll as an example, checked against all three rules: first die 2, second die 5
+  beat('grid-example', {
+    learn: 'Take the square for a 2 and a 5. It isn’t a double, and 2 + 5 = 7 is odd, so rule 3 says roll again.',
+    teach: 'Check all three rules on one square.',
+    ask: 'Which rule decides a roll of 2 and 5, and why not the other two?',
+    answer: 'Rule 3: the sum, 7, is odd. Rule 1 needs a double, and rule 2 needs an even sum.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const G = S.grid, n = G.n, ui = G.ui;
     const it = G.pos['2-5'], p = 3 * ui;
     const ring = hpath(rectPts(it.x - p, it.y - p, it.x + it.w + p, it.y + it.h + p), { closed: true, stroke: K.text, width: 2.5, z: 19 });
     const word = T('again', [it.x + it.w / 2, it.y + it.h / 2 + 8 * ui], { size: n ? 10.5 : 13 });
     S.example = [ring, word];
-    await ctx.play(Create(ring, { runTime: 0.7 }));
+    // the square's sum moves up to make room for the word under it
+    const sum = S.sums[G.items.indexOf(it)];
+    await ctx.play(AnimGroup([Create(ring, { runTime: 0.7 }), Shift(sum, [0, -8 * ui], { runTime: 0.5 })]));
     await ctx.play(Write(word, { runTime: 0.6 }));
+    await ctx.play(Indicate(S.rules2[2], { scale: 1.1, runTime: 0.8 }));
   });
 
   // 23b -------------------------------------------------------------
@@ -952,8 +968,8 @@
 
   // 24 --------------------------------------------------------------
   beat('consistent', {
-    learn: 'Do these rules ever disagree? Pick a square in the grid where two rules give different answers. Work out the sum first: is it even or odd?',
-    teach: 'Pick a square where rules disagree.',
+    learn: 'Do these rules ever disagree? Pick a square in the grid where two rules give different answers. Check all three rules for it.',
+    teach: 'Tap a grid square where rules disagree.',
     ask: 'Which rolls get two different answers from the rules?',
     answer: 'The doubles: each has an even sum (a number plus itself), so Rule 1 says it wins and Rule 2 says it loses.',
   }, async (ctx) => {
@@ -1003,7 +1019,7 @@
 
   // 26 --------------------------------------------------------------
   beat('confess', {
-    learn: 'Back to the blocks. Postulates are agreed on, not proved: the way players agree on a game’s rules before they play.',
+    learn: 'Back to the blocks. The postulates are agreed on, not proved: the way players agree on a game’s rules before they play.',
     teach: 'Postulates are agreed on, not proved.',
     ask: 'Can a postulate be proved?',
     answer: 'No: it is accepted without proof, the way players agree to a game’s rules.',
@@ -1072,7 +1088,7 @@
   });
 
   // 28 --------------------------------------------------------------
-  const FACTS = ['If Miss Scarlet was the killer, a revolver was used.', 'No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'Using a revolver means a bullet was fired.'];
+  const FACTS = ['If Miss Scarlet was the killer, a revolver was used.', 'No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'If the killer used a revolver, a bullet was fired.'];
   const YT_OPTS = [{ id: 'scarlet', text: 'Miss Scarlet.' }, { id: 'mustard', text: 'Colonel Mustard.' }, { id: 'unknown', text: 'We can’t tell.' }];
   beat('boddy', {
     learn: 'Your turn: a murder mystery. Someone has killed Mr. Boddy, and four facts are known for sure. Read each one.',
@@ -1115,13 +1131,13 @@
   });
 
   // 28a -------------------------------------------------------------
-  // why a direct proof gets nowhere: its first step needs a plain fact that some if-part starts with
-  const IF_PARTS = [[0, 'If Miss Scarlet was the killer'], [2, 'If it wasn’t Colonel Mustard'], [3, 'Using a revolver']];
+  // why a direct proof is a long road here: the one fact that isn't an if-then matches no if-part as the facts stand
+  const IF_PARTS = [[0, 'If Miss Scarlet was the killer'], [2, 'If it wasn’t Colonel Mustard'], [3, 'If the killer used a revolver']];
   beat('boddy-stall', {
-    learn: 'A direct proof would start from a plain fact. Fact 2 is the only one, and no fact’s if-part says it, so no chain can start from it.',
+    learn: 'Fact 2 isn’t an if-then, so a direct proof starts there. But no if-part says it: facts 1, 3 and 4 would all need flipping to contrapositives.',
     teach: 'Compare fact 2 with each fact’s if-part.',
-    ask: 'Why can’t a direct proof start from fact 2?',
-    answer: 'A chain needs an if-then whose if-part is fact 2, “no bullet was fired”, and none of facts 1, 3 and 4 starts that way.',
+    ask: 'Why is a direct proof from fact 2 a long road?',
+    answer: 'No if-part says “no bullet was fired”, so as written nothing hooks onto fact 2. A direct chain needs facts 4, 1 and 3 all flipped into their contrapositives first. The indirect proof uses the facts as written.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
@@ -1133,22 +1149,40 @@
   });
 
   // 28b -------------------------------------------------------------
+  // the idea, posed as a question: the underlines go and the facts wait during a pause (the your-turn reveal draws the supposition)
   beat('boddy-hint', {
-    learn: 'So try last lesson’s indirect proof: suppose something, chain the facts, and look for a clash. What could you suppose that starts a chain?',
-    teach: 'What supposition would start a chain?',
-    ask: 'What could you suppose that starts a chain of facts?',
-    answer: 'Something an if-part says: “it wasn’t Colonel Mustard” is fact 3’s if-part, so supposing it lets facts 3, 1 and 4 follow one after another.',
+    learn: 'Last lesson’s indirect proof needs no flips: it supposes the opposite of what you want to prove. What could you suppose?',
+    teach: 'What could you suppose here?',
+    ask: 'What could you suppose to start an indirect proof here?',
+    answer: 'The opposite of what you want to prove: pick a suspect and suppose they didn’t do it, then follow the facts as written and see whether they clash with another fact.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
-    // the gray underlines of the last step go; after a pause, fact 3's if-part is underlined in the supposition's color
     for (const f of S.facts) LG.highlight.clear(f);
-    await ctx.wait(1.6);
-    await ctx.play(LG.highlight(S.facts[2], 'If it wasn’t Colonel Mustard', { color: K.suppose, runTime: 0.8 }));
-    await ctx.play(Indicate(S.facts[2], { scale: 1.08, runTime: 0.9 }));
+    await ctx.wait(2.2);
   });
 
   // 29 --------------------------------------------------------------
+  // on a narrow stage: the learner's pick (yellow frame) and the answer (blue frame) as two small boxes at the bottom of the
+  // free area, one box when the pick is the answer; h is the band they take, for the chain's bottom inset
+  function pickStrip(ctx, pick) {
+    const ui = ctx.uiScale, A = area(ctx), fs = 13.5, padX = 10 * ui, padY = 6 * ui, gap = 16 * ui, o = 4 * ui;
+    const ids = pick === 'mustard' ? ['mustard'] : [pick, 'mustard'];
+    const say = (id) => YT_OPTS.find((x) => x.id === id).text;
+    const ws = ids.map((id) => measure(ctx, say(id), fs).w + 2 * padX);
+    const h = measure(ctx, say('mustard'), fs).h + 2 * padY;
+    const total = ws.reduce((a, b) => a + b, 0) + gap * (ids.length - 1);
+    const y1 = A.y1 - o - 2 * ui, y0 = y1 - h;
+    let x = A.cx - total / 2;
+    const mobs = [];
+    ids.forEach((id, k) => {
+      mobs.push(hbox(x, y0, x + ws[k], y1, { stroke: id === pick ? K.guess : K.muted, width: id === pick ? 2.5 : 1.5, z: 50 }));
+      mobs.push(T(say(id), [x + ws[k] / 2, (y0 + y1) / 2], { size: fs, z: 51 }));
+      if (id === 'mustard') mobs.push(hbox(x - o, y0 - o, x + ws[k] + o, y1 + o, { stroke: K.truth, width: 2.5, z: 49 }));
+      x += ws[k] + gap;
+    });
+    return { mobs, h: Math.ceil(h + 2 * o + 14 * ui) };
+  }
   beat('your-turn', {
     learn: 'Who killed Mr. Boddy? Use the four facts. Pick Miss Scarlet, Colonel Mustard or “We can’t tell” below.',
     teach: 'Pick a suspect, or “We can’t tell”.',
@@ -1168,15 +1202,17 @@
     ctx.say(say[pick], 'Suppose not Mustard: a contradiction.');
     await ctx.play(w.reveal('mustard'));
     await ctx.wait(1.6);
-    // on a wide stage the answer boxes (the pick, the cross, the blue answer) stay below the proof; on a narrow one they leave
+    // on a wide stage the answer boxes (the pick, the cross, the blue answer) stay below the proof; on a narrow one they make
+    // room for it, and a small copy of the pick (yellow frame) and the answer (blue frame) stays under the chain
     const rest = n ? ctx.scene.mobs.slice() : ctx.scene.mobs.filter((m) => before.has(m));
-    if (rest.length) await ctx.play(FadeOut(rest, { runTime: 0.7 }));
+    const strip = n ? pickStrip(ctx, pick) : { mobs: [], h: 0 };
+    if (rest.length || strip.mobs.length) await ctx.play(AnimGroup(live([rest.length && FadeOut(rest, { runTime: 0.7 }), strip.mobs.length && FadeIn(strip.mobs, { runTime: 0.7 })])));
     const ch = (S.chain = LG.chain(ctx.scene, [
       { id: 'sup', text: n ? 'Suppose Mustard didn’t do it.' : 'Suppose Colonel Mustard didn’t do it.', color: K.suppose },
       { id: 's2', text: 'Then Miss Scarlet did it (fact 3).' },
       { id: 's3', text: 'So a revolver was used (fact 1).' },
       { id: 's4', text: 'So a bullet was fired (fact 4).' },
-    ], { layout: n ? 'column' : undefined, place: n ? 'center' : 'top', size: n ? 15 : 17 }));
+    ], { layout: n ? 'column' : undefined, place: n ? 'center' : 'top', size: n ? 15 : 17, insets: n ? { bottom: strip.h } : undefined }));
     await ctx.play(ch.show());
     await ctx.wait(0.3);
     await ctx.play(ch.contradiction('s4', 'This contradicts fact 2: no bullet was fired.'));
