@@ -6,7 +6,7 @@
 // idle positions gray, the linear pair at D (angles ADP and ADQ) pink, right-angle squares and tick marks white; the learner's
 // guess yellow, the truth blue; green and red only mean right and wrong.
 // Colors in the words (LESSON.tint): angle PAB and its copy CAB gold, angles ADP and ADQ pink, and in why-one the protractor's
-// 90 teal, as on screen. Points, lines and the white marks stay white in the words too.
+// 90 teal (and in the protractor beat its 0), as on screen. Points, lines and the white marks stay white in the words too.
 (function (root) {
   const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, TransformMatchingTex } = E;
   const FIG = root.FIG, K = FIG.K, CH6 = root.CH6;
@@ -276,12 +276,12 @@
   });
 
   // ================================================================== turn-tower: the explore
-  const TURN_DONE = 'Only at 90° does the tower stand square to the ground. Then the angle on its other side is 90° too: 90 + 90 = 180.';
+  const TURN_DONE = 'Only at 90° is the tower perpendicular to ℓ. The angle on its other side is 90° too, as the two add to 180°.';
   beat('turn-tower', {
     learn: 'Drag the white handle at the top of the tower to turn it around P. The gold number is its angle with the ground. Make it read 90°.',
     teach: 'Drag the white handle to turn the tower.',
     ask: 'Turn the tower around P. At which angle with the ground does it stand perpendicular to ℓ, and how many such positions are there?',
-    answer: 'Only at 90°, and only one position: then the angle on the other side is 90° as well.',
+    answer: 'Only at 90°, and only one position: then the angle on the other side is 90° as well, since the two angles of a linear pair add to 180°.',
   }, async (ctx) => {
     ctx.say();
     const st = ctx.store, fan = S.fan;
@@ -334,6 +334,7 @@
     ask: 'With a protractor centered on P and its 0 along ℓ, what number does each ray from P above ℓ get?',
     answer: 'Exactly one number from 0 to 180: its coordinate on the protractor.',
   }, async (ctx) => {
+    ctx.tint([['0', K.teal, 'text']]); // the protractor's teal 0, in the words too
     ctx.say();
     const fan = S.fan;
     if (S.drag) S.drag.lock();
@@ -361,16 +362,16 @@
 
   // ================================================================== theorem-on: the first theorem
   const THM = {
-    on: { name: 'Perpendicular Through a Point on a Line', text: 'In a plane, through a point on a line there is exactly one line perpendicular to the line.' },
-    off: { name: 'Perpendicular Through a Point off a Line', text: 'Through a point not on a line, there is exactly one line perpendicular to the line.' },
+    on: { name: 'Perpendicular Through a Point on a Line', text: 'In a plane, a line has exactly one perpendicular through each of its points.' },
+    off: { name: 'Perpendicular Through a Point off a Line', text: 'A line has exactly one perpendicular through each point that is not on it.' },
   };
   beat('theorem-on', {
     learn: 'That ray and the opposite ray below P make one line. So we have a theorem, Perpendicular Through a Point on a Line, stated on the card.',
     teach: 'One perpendicular through P on ℓ.',
     ask: 'State the theorem about perpendiculars through a point on a line.',
-    answer: 'In a plane, through a point on a line there is exactly one line perpendicular to the line.',
+    answer: 'Perpendicular Through a Point on a Line: in a plane, a line has exactly one perpendicular through each of its points.',
   }, async (ctx) => {
-    ctx.tint([['90', null]]); // the protractor goes, and so does its teal
+    ctx.tint([['0', null], ['90', null]]); // the protractor goes, and so does its teal
     ctx.say();
     const fb = FIG.fanBox(ctx.narrow), tb = [fb[0], -2.2, fb[2], fb[3]];
     const card = (S.card = CH6.card(ctx, THM.on));
@@ -546,10 +547,10 @@
     S.dQ = AN.arc(ctx.scene, PR.D, () => polar(PR.D, 1, 180 + gD.g), PR.Q, { dir: 'ccw', right: false, color: K.pink, rpx: r, z: 12 });
   }
   beat('aim', {
-    learn: 'First, at least one: build a line through P that meets ℓ at 90°. A protractor can’t: its center would have to sit at the very spot we seek.',
+    learn: 'At least one: we must build it, not find it by eye as F did. A protractor can’t: its center would have to sit at the spot we seek.',
     teach: 'Goal: a line through P at 90° to ℓ.',
     ask: 'Why can’t a protractor alone give us a line through P perpendicular to ℓ?',
-    answer: 'A protractor measures angles at its center, a point on ℓ. To draw 90° through P it would have to sit at the foot of that line, the very point we are trying to find.',
+    answer: 'Sliding F only found the spot by eye; a proof has to build the line. A protractor measures angles at its center, a point on ℓ: to draw 90° through P it would have to sit at the foot of that line, the very point we are trying to find.',
   }, async (ctx) => {
     ctx.say();
     const box = proofBox(ctx), ui = ctx.uiScale;
@@ -584,7 +585,7 @@
 
   // ================================================================== mirror: equal angles from congruent triangles
   beat('mirror', {
-    learn: 'When they’re equal: the Equal Pair Theorem. Equal angles come from congruent triangles, so build a triangle above ℓ and a copy below.',
+    learn: 'When they’re equal (Equal Pair Theorem). Congruent triangles can make them equal: one cornered at the crossing, and its copy below ℓ.',
     teach: 'Equal angles at the foot: copy a triangle.',
     ask: 'How could we make the two angles where the line crosses ℓ equal?',
     answer: 'With congruent triangles: a triangle above ℓ with a corner there, and an exact copy of it below ℓ. Their matching angles there are equal, so by the Equal Pair Theorem each is 90°.',
@@ -608,10 +609,10 @@
 
   // ================================================================== line-ap: start the construction
   beat('line-ap', {
-    learn: 'Build it. Pick points A and B on ℓ, and draw line AP. Its angle with ℓ at A, ∠PAB in gold, is the first part to copy below ℓ.',
+    learn: 'The crossing is unknown, so start at a point A we pick on ℓ, with B beside it. Draw line AP; ∠PAB, in gold, is the first part to copy below ℓ.',
     teach: 'Points A, B on ℓ; draw line AP.',
-    ask: 'Which angle does line AP make with ℓ at A, and why do we need it?',
-    answer: '∠PAB, between ray AP and ray AB. It is the angle we will copy below ℓ to build the matching triangle.',
+    ask: 'Why does the triangle start at A, and which angle does line AP make with ℓ there?',
+    answer: 'The crossing is not known yet, so the triangle starts at a point A we can pick on ℓ. The angle is ∠PAB, between ray AP and ray AB; we will copy it below ℓ to build the matching triangle.',
   }, async (ctx) => {
     ctx.say();
     const box = proofBox(ctx);
@@ -726,7 +727,7 @@
   const mADP = FIG.tc(K.pink, '\\measuredangle ADP'), mADQ = FIG.tc(K.pink, '\\measuredangle ADQ');
   const EQ_D = `${mADP} = ${mADQ}`, EQ_D90 = `${mADP} = ${mADQ} = 90^{\\circ}`;
   beat('equal-at-d', {
-    learn: 'Congruent triangles have all their matching parts equal. Their pink angles at D match up, so ∡ADP = ∡ADQ.',
+    learn: 'Matching parts of congruent triangles are equal, so the pink angles at D match: ∡ADP = ∡ADQ.',
     teach: 'Matching parts: ∡ADP = ∡ADQ.',
     ask: 'Since △APD ≅ △AQD, which angles at D are equal?',
     answer: '∠ADP and ∠ADQ: matching parts of congruent triangles.',
@@ -756,7 +757,8 @@
     await ctx.play(TransformMatchingTex(S.eq, to, { runTime: 1.2 }));
     S.eq = to;
     S.dGap.g = 0;
-    S.dP.set({ right: true }); S.dQ.set({ right: true });
+    // right-angle squares are always white
+    S.dP.set({ right: true, color: K.white }); S.dQ.set({ right: true, color: K.white });
     await ctx.play(AnimGroup([Indicate(S.eq, { scale: 1.1, runTime: 0.6 }), S.dP.flash(), S.dQ.flash()]));
   });
 
@@ -783,7 +785,8 @@
     // both lines run on past P, so its name moves beside it
     const oldP = S.Plab;
     S.Plab = name(ctx, 'P', PR.P, 17, 0);
-    S.sup = Text('(supposed)', { at: [ctx.narrow ? -2.4 : -3.2, 1.6], size: ctx.narrow ? 14 : 16, color: K.muted, z: 14 });
+    // between the two dashed lines below ℓ, so it names both
+    S.sup = Text('(supposed)', { at: [PR.D[0], -1.7], size: ctx.narrow ? 14 : 16, color: K.muted, z: 14 });
     await ctx.play(AnimGroup([Create(S.m1, { runTime: 0.5 }), Create(S.m2, { runTime: 0.5 }), Write(S.d1, { runTime: 0.5 }), Write(S.d2, { runTime: 0.5 }), Write(S.sup, { runTime: 0.6 }), FadeOut(oldP, { runTime: 0.3 }), Write(S.Plab, { runTime: 0.5 })]));
     ctx.scene.remove(oldP);
   });
@@ -845,10 +848,10 @@
 
   // ================================================================== theorem-off: the second theorem
   beat('theorem-off', {
-    learn: 'Both parts are proved. Through a point not on a line, there is exactly one line perpendicular to the line: the theorem on the card.',
+    learn: 'Both parts are proved: a line has exactly one perpendicular through each point off it, as the card says.',
     teach: 'One perpendicular through P off ℓ.',
     ask: 'State the theorem about perpendiculars through a point not on a line.',
-    answer: 'Through a point not on a line, there is exactly one line perpendicular to the line.',
+    answer: 'Perpendicular Through a Point off a Line: a line has exactly one perpendicular through each point that is not on it.',
   }, async (ctx) => {
     ctx.say();
     const H = S.halves;
@@ -881,8 +884,9 @@
     S.comp = CH6.compass(ctx.scene);
     const n = ctx.narrow;
     // the compass stands with its legs about 60 degrees apart, so it reads as a compass at both sizes; on a phone it stands
-    // higher, so its name stays clear of the name of line ℓ
-    const gAt = n ? [1.2, 1.75] : [2.4, 1.2], gR = n ? 1.2 : 0.8, r0 = n ? [-3, 2.9] : [-4.2, 2.4], r1 = n ? [-0.6, 2.9] : [-1.4, 2.4];
+    // higher and farther right, and the straightedge farther left, so the compass's name stays clear of the name of line ℓ and
+    // con-idea's dashed line and question mark have room between the two tools
+    const gAt = n ? [1.5, 2.2] : [2.4, 1.2], gR = n ? 1.0 : 0.8, r0 = n ? [-3.1, 2.9] : [-4.2, 2.4], r1 = n ? [-0.95, 2.9] : [-1.4, 2.4];
     S.glyph = S.comp.glyph(gAt, gR, 0);
     S.ruler = S.comp.ruler(r0, r1);
     // small gray names under the two drawings
@@ -896,7 +900,7 @@
 
   // ================================================================== con-idea: no tool measures an angle
   beat('con-idea', {
-    learn: 'Neither tool measures angles; a compass just copies lengths. So which earlier idea turns equal lengths into a perpendicular?',
+    learn: 'Neither tool measures angles, but a compass makes equal lengths. Which earlier idea turns equal lengths into a perpendicular?',
     teach: 'How can equal lengths give 90°?',
     ask: 'Neither tool measures angles. Which earlier idea could turn equal lengths into a line perpendicular to ℓ?',
     answer: 'The perpendicular bisector: two points, each as far from one end of a segment as from the other, fix its perpendicular bisector (Equidistant Points Theorem). The steps below make those equal lengths.',
@@ -931,10 +935,10 @@
 
   // ================================================================== on-arc2: equal arcs from A and B
   beat('on-arc2', {
-    learn: 'Now a second point as far from A as from B. Open the compass wider than PA and swing equal arcs from A and B; they cross at C.',
+    learn: 'P is as far from A as from B. Find a second such point: equal arcs from A and B, wider than PA (at PA they’d just touch at P), cross at C.',
     teach: 'Equal arcs from A and B cross at C.',
-    ask: 'Why is C as far from A as from B?',
-    answer: 'The two arcs, from A and from B, have the same radius, and C lies on both.',
+    ask: 'Why is C as far from A as from B, and why are the arcs wider than PA?',
+    answer: 'The two arcs, from A and from B, have the same radius, and C lies on both. At radius PA they would only touch at P, so a wider opening is needed for a second point.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.comp.measure(ON.A, [ON.A[0] + ON.r2 * 0.6, ON.A[1] + ON.r2 * 0.8], { runTime: 0.8 }));
@@ -946,7 +950,7 @@
   // ================================================================== on-why: why CP is perpendicular
   const ONWHY_SAY = {
     eq: 'The Equidistant Points Theorem: two points each as far from A as from B fix AB’s perpendicular bisector. AB is on ℓ, so CP ⊥ ℓ.',
-    look: 'Looks can’t prove a right angle. P and C are each as far from A as B, so CP is AB’s perpendicular bisector. AB is on ℓ, so CP ⊥ ℓ.',
+    look: 'Looks can’t prove a right angle. P and C are each as far from A as from B, so CP is AB’s perpendicular bisector: CP ⊥ ℓ.',
   };
   beat('on-why', {
     learn: 'Use the straightedge to draw line CP. Why must line CP be perpendicular to ℓ? Tap one of the two reasons below.',
@@ -959,7 +963,7 @@
     const se = S.comp.straightedge(ON.P, ON.C, { box: [box[0], box[1] + 0.1, box[2], box[3] - 0.1] });
     S.cp = se.line;
     await ctx.play(se.anim);
-    const w = (S.opts = options(ctx, [{ id: 'eq', text: 'P and C are each as far from A as B' }, { id: 'look', text: 'Line CP looks straight up' }]));
+    const w = (S.opts = options(ctx, [{ id: 'eq', text: 'P, C each as far from A as from B' }, { id: 'look', text: 'Line CP looks straight up' }]));
     await ctx.play(frame(ctx, box, { bottom: w.inset().bottom }, 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'eq' });
@@ -1066,7 +1070,7 @@
     learn: 'Back to Pisa. Through the tower’s foot there is exactly one upright line, and the tower isn’t on it. For centuries it tipped farther from it.',
     teach: 'Exactly one upright line through P.',
     ask: 'What does this lesson say about the tower and the ground?',
-    answer: 'Through the tower’s foot P there is exactly one line perpendicular to the ground; the leaning tower is not on it.',
+    answer: 'Exactly one line through the tower’s foot P is perpendicular to the ground, and the leaning tower is not on it.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();

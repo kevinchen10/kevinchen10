@@ -240,6 +240,11 @@ test('colors in the words: the gold angle at A and its copy, the pink angles at 
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     const tints = async () => page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => ({ t: e.textContent, c: e.style.color })));
+    // the protractor's teal 0 is teal in the words; the teal goes with the protractor
+    await goTo(page, await idx(page, 'protractor')); await settle(page);
+    assert.deepEqual(await tints(), [{ t: '0', c: 'rgb(92, 208, 179)' }]);
+    await goTo(page, await idx(page, 'theorem-on')); await settle(page);
+    assert.deepEqual(await tints(), []);
     await goTo(page, await idx(page, 'copy-angle')); await settle(page);
     const gold = await tints();
     assert.deepEqual(gold.map((x) => x.t), ['∡CAB', '∡PAB']);
@@ -304,6 +309,10 @@ test('first-timer order: things are shown before they are named or asked about; 
   assert.match(g['slide-foot'].learn, /white dot F along ℓ/); assert.match(g['slide-foot'].teach, /white dot F along line ℓ/);
   // the theorem names, as in the chapter plan, and the earlier ideas they lean on
   for (const s of ['Perpendicular Through a Point on a Line', 'Two Perpendiculars Test', 'Protractor Postulate', 'Ruler Postulate']) assert.ok(all.includes(s), `names ${s}`);
+  // the theorem cards are in the lesson's own words
+  assert.match(g['theorem-on'].answer, /a line has exactly one perpendicular through each of its points/);
+  assert.match(g['theorem-off'].answer, /a line has exactly one perpendicular through each point that is not on it/);
+  assert.doesNotMatch(all, /there is exactly one line perpendicular to the line/);
   // ∡ is explained where it first appears
   const first = ids.find((id) => g[id] && g[id].learn && g[id].learn.includes('∡'));
   assert.match(g[first].learn, /∡ means “the measure of”/);
