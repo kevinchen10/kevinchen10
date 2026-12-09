@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -243,8 +243,8 @@ test('first-timer order: shown before asked, named after the picture, no confess
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('johnstown', 'safe'); before('section', 'level'); before('numbers', 'ym-guess'); before('simplest', 'midpoints'); before('midpoints', 'midsegment');
-  before('pieces', 'midsegment-ratio'); before('general', 'other-cuts'); before('other-cuts', 'theorem'); before('need', 'areas-might'); before('areas-might', 'shared-altitude');
-  before('shared-altitude', 'idea-guess'); before('idea-guess', 'draw-be'); before('draw-be', 'ratio-1'); before('ratio-2', 'bridge-need'); before('bridge-need', 'bridge-guess');
+  before('pieces', 'midsegment-ratio'); before('general', 'other-cuts'); before('other-cuts', 'theorem'); before('need', 'draw-be'); before('draw-be', 'shared-altitude');
+  before('shared-altitude', 'idea-guess'); before('idea-guess', 'ratio-1'); before('ratio-2', 'bridge-need'); before('bridge-need', 'bridge-guess');
   before('bridge-guess', 'substitute'); before('substitute', 'chain'); before('corollary-guess', 'corollary'); before('wne', 'your-turn');
   before('your-turn', 'your-turn-why'); before('resolve', 'resolve-solve'); before('resolve-solve', 'guess-back');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

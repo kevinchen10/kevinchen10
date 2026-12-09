@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 38;
+const BEATS = 37;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -48,7 +48,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['80', '160', '100', '200', '128', '180', 'Side-Splitter Theorem', 'Side-Splitter Corollary', 'Equal Perpendiculars Theorem', '2/3', '3.6', 'WI = 12', 'WD = 18', 'DE = 24', 'IN = 16', '12/IN = 24/18', 'GE = 9', 'Johnstown', '2,300']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['80', '160', '100', '200', '128', '180', 'Side-Splitter Theorem', 'Side-Splitter Corollary', 'Equal Perpendiculars Theorem', 'AD/DB', '3.6', 'WI = 12', 'WD = 18', 'DE = 24', 'IN = 16', '12/IN = 24/18', 'GE = 9', 'Johnstown', '2,300']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();

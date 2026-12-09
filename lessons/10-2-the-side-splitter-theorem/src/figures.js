@@ -1,7 +1,7 @@
 // Line art for "The Side-Splitter Theorem" (window.FIG): the valley with its dam and town, the dam seen whole with the water
 // pressing on it, a triangle cut by a line parallel to its base (every figure of the lesson: the dam's cross section, the
 // midsegment triangle, the general triangle of the proof, the your-turn triangle), parallel chevrons, arrows, right-angle
-// squares, the two triangles of the area idea, and the photo that grows into a poster. All new drawings: white strokes,
+// squares, and the photo that grows into a poster. All new drawings: white strokes,
 // gray for the scenery and the water (never blue); the quantity colors are passed in by the lesson.
 (function (root) {
   const { Line, Poly, Arc, Dot, Label, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
@@ -234,27 +234,6 @@
       return F.arrow(ctx, [p[0] - into[0] * (L + 0.15), p[1] - into[1] * (L + 0.15)], [p[0] - into[0] * 0.15, p[1] - into[1] * 0.15], { color: K.text, width: 2 });
     });
     return { arrows, mobs: arrows.flatMap((a) => a.mobs), show: () => LaggedStart(arrows.slice().reverse().map((a) => a.show(0.5)), { lagRatio: 0.25 }) };
-  };
-
-  // ---------------------------------------------------------------- the two triangles of the area idea
-  F.idea = (ctx) => {
-    const I = SP.IDEA, n = ctx.narrow, sz = n ? 17 : 19;
-    const left = Poly([I.b0, I.b1, I.apex], { closed: true, stroke: K.text, width: 2, fill: K.text, fillOpacity: 0.12, z: 6 });
-    const right = Poly([I.b1, I.b2, I.apex], { closed: true, stroke: K.text, width: 2, fill: K.text, fillOpacity: 0.06, z: 6 });
-    const base2 = Line(I.b0, I.b1, { stroke: K.gold, width: 4, z: 8 }), base3 = Line(I.b1, I.b2, { stroke: K.pink, width: 4, z: 8 });
-    const l2 = new Label('2', { at: lerp(I.b0, I.b1, 0.5), valign: 'top', dy: 8 * ui(ctx), size: sz, color: K.gold, z: 20 });
-    const l3 = new Label('3', { at: lerp(I.b1, I.b2, 0.5), valign: 'top', dy: 8 * ui(ctx), size: sz, color: K.pink, z: 20 });
-    const alt = Line(I.apex, I.foot, { stroke: K.text, width: 1.6, dash: '6 5', z: 9 });
-    const h = halo(new Label('h', { at: lerp(I.apex, I.foot, 0.45), align: 'left', dx: 7 * ui(ctx), size: sz, color: K.text, z: 20 }));
-    const sq = F.square(ctx, I.foot, I.b2, I.apex);
-    const T = { left, right, base2, base3, alt, mobs: [left, right, base2, base3, l2, l3, alt, h, ...sq.mobs] };
-    // the two triangles and their bases, then the shared altitude
-    T.showBases = () => Succession([
-      AnimGroup([Create(left, { runTime: 0.9 }), Create(right, { runTime: 0.9 })]),
-      AnimGroup([Create(base2, { runTime: 0.5 }), Create(base3, { runTime: 0.5 }), Write(l2, { runTime: 0.5 }), Write(l3, { runTime: 0.5 })]),
-    ]);
-    T.showAlt = () => AnimGroup([Create(alt, { runTime: 0.7 }), sq.show(), Write(h, { runTime: 0.5 })]);
-    return T;
   };
 
   // ---------------------------------------------------------------- the teaser: a photo that grows into a poster

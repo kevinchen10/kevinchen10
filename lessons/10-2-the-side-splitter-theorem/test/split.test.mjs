@@ -1,4 +1,4 @@
-// The lesson's own numbers: the dam, the general triangle of the proof, the two triangles of the area idea and △WNE.
+// The lesson's own numbers: the dam, the general triangle of the proof and △WNE.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -37,11 +37,6 @@ test('the general triangle: D and E at t = 0.4, the altitudes, BH = CI = 3.6, eq
     const p = SP.parts(A, t);
     near(p.AD / p.DB, p.AE / p.EC, 1e-9); near(p.AD / p.AB, p.AE / p.AC, 1e-9); near(p.DEB, p.DEC, 1e-9);
   }
-});
-
-test('the area idea: bases 2 and 3 under one apex give areas in the ratio 2/3', () => {
-  const I = SP.IDEA;
-  near(SP.area(I.b0, I.b1, I.apex) / SP.area(I.b1, I.b2, I.apex), 2 / 3, 1e-9);
 });
 
 test('△WNE: WN 28, WE 42, WI 12, IN 16, WD 18, DE 24; IN = 16, and the wrong answers 9 and 18', () => {

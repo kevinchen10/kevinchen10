@@ -6,7 +6,6 @@
 //   the midsegment triangle SWF: F top, S and W the base; T and I the midpoints of FS and FW
 //   the general triangle ABC with D on AB and E on AC at t = 0.4; F and G the feet of the altitudes from E and D; H and I
 //     the feet of the perpendiculars from B and C to line DE
-//   the two triangles of the area idea: one apex, bases 2 and 3 on one line
 //   the your-turn triangle WNE (1 unit = 4): I on WN and D on WE with ID parallel to NE; WI 12, IN 16, WD 18, DE 24
 (function (root) {
   const S = {};
@@ -71,8 +70,6 @@
   };
   Object.assign(ABC, S.parts(ABC.A, ABC.t));
 
-  // ---------------------------------------------------------------- the two triangles of the area idea
-  S.IDEA = { apex: [0.5, 3], b0: [-2, 0], b1: [0, 0], b2: [3, 0], foot: [0.5, 0], bases: [2, 3], box: [-2.6, -0.7, 3.6, 3.5] };
 
   // ---------------------------------------------------------------- the your-turn triangle
   const WNE = (S.WNE = { N: [0, 0], E: [5.25, 0], W: [-3.208, 6.222], unit: 4, box: [-3.8, -0.6, 5.8, 6.8] });

@@ -383,80 +383,59 @@
     await ctx.play(AnimGroup([ShowPassingFlash(Line(AB.A, AB.B), { color: K.text, strokeWidth: 6, runTime: 1 }), ShowPassingFlash(Line(AB.A, AB.C), { color: K.text, strokeWidth: 6, runTime: 1 })]));
   });
 
-  const ID = SP.IDEA;
-  beat('areas-might', {
-    learn: 'Areas might: a piece of a side can be a triangle\'s base. Look at two triangles with bases 2 and 3 on one line.',
-    teach: 'Watch two triangles with bases 2 and 3.',
-    ask: 'How could areas help to compare pieces of sides?',
-    answer: 'A piece of a side can be the base of a triangle, and a triangle\'s area depends on its base.',
-  }, async (ctx) => {
-    paint(ctx);
-    ctx.say();
-    S.abcOn = [...S.abc.mobs(), ...S.par.flatMap((c) => c.mobs)].filter(hasKid);
-    await ctx.play(fadeOf(S.abcOn, 0.6));
-    S.idea = FIG.idea(ctx);
-    camNow(ctx, ID.box, S.eqs.inset());
-    await ctx.play(S.idea.showBases());
-  });
-
-  beat('shared-altitude', {
-    learn: 'They share a top corner, and their bases lie on one line. So one perpendicular serves both: they share the altitude $h$.',
-    teach: 'Watch the shared altitude h drop.',
-    ask: 'Why do the two triangles have the same altitude?',
-    answer: 'Their bases lie on one line and they share the top corner, so the perpendicular h from that corner to the line serves both.',
-  }, async (ctx) => {
-    paint(ctx);
-    ctx.say();
-    await ctx.play(S.idea.showAlt());
-  });
-
-  const IDEA_OPTS = [{ id: 'ratio', text: 'Their ratio is 2/3' }, { id: 'same', text: 'They\'re equal' }, { id: 'cant', text: 'We can\'t tell without h' }];
-  const IDEA_SAY = {
-    ratio: 'Right: each area is ½ · base · altitude. Both share the ½ and h, so only the bases differ: the ratio is $\\tfrac{2}{3}$.',
-    same: 'Sharing the altitude doesn\'t make the areas equal: ½ · 2 · h and ½ · 3 · h differ. Their ratio is $\\tfrac{2}{3}$.',
-    cant: 'We can tell: ½ · 2 · h over ½ · 3 · h is $\\tfrac{2}{3}$, whatever h is. The ½ and the h cancel.',
-  };
-  beat('idea-guess', {
-    learn: 'How do the areas of these two triangles compare?',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'Two triangles share an altitude h; their bases are 2 and 3. How do their areas compare?',
-    answer: 'Their ratio is 2/3, the ratio of the bases: (½ · 2 · h)/(½ · 3 · h), and the ½ and h cancel.',
-  }, async (ctx) => {
-    paint(ctx);
-    ctx.say();
-    const w = (S.opts = options(ctx, IDEA_OPTS));
-    await ctx.play(cam(ctx, ID.box, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'ratio' });
-    ctx.say(IDEA_SAY[g] || IDEA_SAY.ratio, 'The areas are in the ratio 2/3.');
-    await ctx.play(w.reveal('ratio'));
-    await ctx.play(S.eqs.add(`\\dfrac{\\frac12\\cdot ${gold('2')}\\cdot h}{\\frac12\\cdot ${pink('3')}\\cdot h}`, { id: 'id' }).anim);
-    await ctx.wait(0.3);
-    await ctx.play(S.eqs.replace('id', `\\dfrac{${gold('2')}}{${pink('3')}}`, { runTime: 1.2 }));
-  });
-
   // the proof figure's extra lines, made once the triangle is back at t = 0.4 (they are fixed)
   const ap = (k) => AB[k];
   beat('draw-be', {
-    learn: 'Back to △ABC. Draw $\\overline{BE}$. △ADE and △DEB have bases $AD$ and $DB$ on one line, and share one altitude, $\\overline{EF}$, from E.',
-    teach: 'Watch BE and the altitude EF draw on.',
-    ask: 'Which altitude do △ADE and △DEB share, and why?',
-    answer: 'EF, the perpendicular from E to line AB: both triangles have their bases, AD and DB, on that line and their top corner at E.',
+    learn: 'Areas can link them, because a piece of a side can be a triangle\'s base. Draw $\\overline{BE}$: △ADE stands on the piece $AD$, and △DEB on $DB$.',
+    teach: 'Watch BE draw on.',
+    ask: 'How can areas help to compare pieces of sides?',
+    answer: 'A piece of a side can be the base of a triangle: draw BE, and △ADE stands on AD while △DEB stands on DB.',
   }, async (ctx) => {
     paint(ctx, [TG('AD'), TP('DB')]);
     ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.remove('id'), fadeOf(S.idea.mobs, 0.5)]));
-    await ctx.play(cam(ctx, AB.box, S.eqs.inset(), 0.6));
-    await ctx.play(FadeIn(S.abcOn, { runTime: 0.6 }));
     S.be = Line(ap('B'), ap('E'), { stroke: K.text, width: 2, z: 8 });
     S.fADE = FIG.region([ap('A'), ap('D'), ap('E')], K.muted, 0.48);
     S.fDEB = FIG.region([ap('D'), ap('E'), ap('B')], K.text, 0.12);
+    await ctx.play(Create(S.be, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([FadeIn(S.fADE, { runTime: 0.6 }), FadeIn(S.fDEB, { runTime: 0.6 })]));
+  });
+
+  beat('shared-altitude', {
+    learn: 'Their bases lie on one line, and both have their top corner at E. So one perpendicular from E serves both: they share the altitude $\\overline{EF}$.',
+    teach: 'Watch the altitude EF drop from E.',
+    ask: 'Which altitude do △ADE and △DEB share, and why?',
+    answer: 'EF, the perpendicular from E to line AB: both triangles have their bases, AD and DB, on that line and their top corner at E.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
     S.ef = FIG.dashed(ap('E'), ap('F'));
     S.sqF = FIG.square(ctx, ap('F'), ap('A'), ap('E'));
     S.nF = FIG.name(ctx, ap('F'), 'F', () => Math.atan2(AB.F[1] - AB.E[1], AB.F[0] - AB.E[0]) + 0.35);
-    await ctx.play(Create(S.be, { runTime: 0.8 }));
-    await ctx.play(AnimGroup([FadeIn(S.fADE, { runTime: 0.6 }), FadeIn(S.fDEB, { runTime: 0.6 })]));
     await ctx.play(AnimGroup([Create(S.ef, { runTime: 0.8 }), S.sqF.show(), Write(S.nF, { runTime: 0.5 })]));
+  });
+
+  const IDEA_OPTS = [{ id: 'ratio', text: 'Their ratio is AD/DB' }, { id: 'same', text: 'They\'re equal' }, { id: 'cant', text: 'We can\'t tell without EF' }];
+  const IDEA_SAY = {
+    ratio: 'Right: each area is ½ · base · $EF$, and only the bases differ, so the areas are in the ratio $\\tfrac{AD}{DB}$.',
+    same: 'Sharing the altitude doesn\'t make the areas equal: ½ · $AD$ · $EF$ and ½ · $DB$ · $EF$ differ. Their ratio is $\\tfrac{AD}{DB}$.',
+    cant: 'We can tell: ½ · $AD$ · $EF$ over ½ · $DB$ · $EF$ is $\\tfrac{AD}{DB}$, whatever $EF$ is. The ½ and the $EF$ cancel.',
+  };
+  beat('idea-guess', {
+    learn: 'How do the areas of △ADE and △DEB compare?',
+    teach: 'Tap one of the three boxes below.',
+    ask: '△ADE and △DEB share the altitude EF; their bases are AD and DB. How do their areas compare?',
+    answer: 'Their ratio is AD/DB, the ratio of the bases: (½ · AD · EF)/(½ · DB · EF), and the ½ and EF cancel.',
+  }, async (ctx) => {
+    paint(ctx, [TG('AD'), TP('DB')]);
+    ctx.say();
+    const w = (S.opts = options(ctx, IDEA_OPTS));
+    await ctx.play(cam(ctx, AB.box, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'ratio' });
+    ctx.say(IDEA_SAY[g] || IDEA_SAY.ratio, 'The areas are in the ratio AD/DB.');
+    await ctx.play(w.reveal('ratio'));
+    // a pause, so a quick second tap on Continue does not read as a double-click
+    await ctx.wait(1.2);
   });
 
   // the area lines of the proof, colored like the figure (areas white; pieces in their colors)
@@ -472,6 +451,7 @@
     paint(ctx, [TG('AD'), TP('DB')]);
     ctx.say();
     const eq = S.eqs;
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, AB.box, eq.inset(), 0.6)]));
     await ctx.play(eq.add(big('ADE', 'DEB', gold('AD'), pink('DB'), 'EF'), { id: 'r1' }).anim);
     await ctx.wait(0.4);
     await ctx.play(eq.replace('r1', small('ADE', 'DEB', gold('AD'), pink('DB')), { runTime: 1.3 }));
