@@ -1069,6 +1069,9 @@ each one that touches one nearer O), so a small plane on a phone thins its numbe
 - `swingY({ runTime 1.4 })` (17.1): the y-axis, with its arrows, ticks and numbers, appears on the x-axis and turns 90° counterclockwise about
   O; the numbers stay upright and swing round from below the axis to its left. It ends exactly on what `show({ parts: ['y', 'ticks',
   'numbers'] })` draws. Typical: `show({ parts: ['x', 'ticks', 'numbers'] })`, then `swingY()`, then `show({ parts: ['names', 'origin'] })`.
+- `part(name)` → the mobs of one part: `'grid'`, `'x'`, `'y'` (each half-axis with its arrowheads), `'ticks'`, `'numbers'`, `'names'`,
+  `'origin'`, `'quadrants'`, or `'arrows'` (the four arrowheads alone, e.g. to flash them; `'arrows'` is not a `show`/`hide` part). Use it
+  instead of picking mobs out of `plane.mobs`.
 - `box(pad = 0)` → the axes' span; `region(pad = 0.6)` → the span plus every number and name: frame with `ctx.frame(plane.region())`.
 - `point(id, c, { name = id, nameDeg 'auto', dot true, r 5, color white, coords false, xColor, yColor, dp 2, size 19, z 10 })` → `pt`. The
   name is KaTeX (letters upright, `'P₁'` → `\\mathrm{P}_{1}`, anything with `\\`, `_` or `^` passes through; `''` for none); `'auto'` puts the
@@ -1076,12 +1079,14 @@ each one that touches one nearer O), so a small plane on a phone thins its numbe
   when given); a KaTeX string replaces the pair (`coords: '(x_1,\\ y_1)'` → `P₁(x₁, y₁)`); a function `(p) => KaTeX` is called every frame.
   `pt`: `c()`, `show({ runTime 0.5 })` (the dot pops, then the label writes), `hide()`, `moveTo(c, { runTime 1 })` (a function target is
   followed afterwards), `set(c)` (instant), `setLabel(tex | true | false)` (instant: the `coords` option), `label` (the `E.Label`, or `null`
-  with no text), `region(pad = 0.3)`, `mobs`. Build it on a handle (`plane.point('P', h.p, { coords: true })`) for a live readout.
+  with no text), `region(pad = 0.3)` (the dot and its label, measured before `show()` too, so you can frame first), `mobs`. Build it on a handle (`plane.point('P', h.p, { coords: true })`) for a live readout.
 - `drops(pt | c, { to 'both' | 'x' | 'y', colorX gray, colorY gray, dash [6, 5], width 1.5, feet true, footNames { x, y }, mark true,
   values false })`: dashed perpendiculars from the point to the axes, with a dot (r 3.5) at each foot and right-angle marks, in each drop's
   color. `values: true` writes the foot's coordinate in that color on a black chip right over the gray axis number; `footNames` are written
-  on the side of the axis away from the point (beyond the chip when it is on that side). `show({ runTime 0.8, lag 0.2 })` grows each line
-  from the point to its axis, then the feet, marks and words; `hide()`, `feet()` → `{ x: [px, 0], y: [0, py] }`, `region()`, `mobs`.
+  on the side of the axis away from the point (beyond the chip, or beyond the gray number when there is no chip). `show({ runTime 0.8,
+  lag 0.2 })` grows each line from the point to its axis, then the feet, marks and words; `hide()`, `feet()` → `{ x: [px, 0], y: [0, py] }`,
+  `values` → `{ x, y }` (the value-chip labels, or `null`) and `names` → `{ x, y }` (the foot-name labels, or `null`), e.g. as `extra`
+  sources for `CH10.eqs`; `region()`, `mobs`.
   Live; a drop of length 0 hides its line, foot dot and mark.
 - `line(p, q, { color white, width 2, dash, name '', nameColor, arrows true, z 4 })` → the `CH8.mirror` object for the line through p and q
   (function points allowed), clipped to `box(0.3)`. While p and q coincide (two handles dragged together) it keeps the last line.
@@ -1093,7 +1098,7 @@ unless `labelColor` is given, and sits outside the right triangle p, corner, q. 
 its direction of travel (a negative rise points down). → `{ run, rise` (the `CH5.seg` objects), `corner()`, `values()` → `{ run, rise }`,
 `show({ runTime 0.9, lag 0.3 })` (the leg leaving p draws, then the other, then the corner mark and the labels), `hide()`,
 `set({ colorRun, colorRise, labels })` (instant), `flash('both' | 'run' | 'rise')`, `region(pad = 0.5)`, `mobs }`. Live: a leg of length 0
-hides with its label and arrow, and the corner mark hides with it. A slope readout: `CH10.readout(scene, [{ id: 'm', tex: 'm', value: () =>
+hides with its label and arrow, and the corner mark hides with it; a leg that starts at length 0 gets its label once a drag makes it nonzero. A slope readout: `CH10.readout(scene, [{ id: 'm', tex: 'm', value: () =>
 CH17.slope(h1.p(), h2.p()).tex }])` (catch the throw when the two handles can meet).
 
 Rebuilds: restore an explored state with `handle.setDraft(saved)` and then `lock()`; plane points, drops and legs built on `handle.p`

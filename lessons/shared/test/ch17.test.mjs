@@ -163,6 +163,14 @@ for (const vp of VPS) {
     closePt(dotC, await h.toScreen([3, 4]), 1, 'A\'s dot');
     const preg = await worldBoxOnScreen(h, await h.ev(() => __t.A.region()));
     assert.ok(within(await rectOf(h, '__t.A.label'), preg, 1.5), 'the point region holds its label');
+    // region() takes in the label before show(), so a lesson can frame first
+    const [r0, r1] = await h.ev(async () => {
+      const Q = __t.pl.point('Q', [3, 4], { coords: true }), before = Q.region();
+      scene.instant = true; try { await scene.play(Q.show()); } finally { scene.instant = false; }
+      const after = Q.region(); scene.remove(...Q.mobs); return [before, after];
+    });
+    for (let i = 0; i < 4; i++) close(r0[i], r1[i], 1e-6, `region()[${i}] before and after show()`);
+    assert.ok(r0[2] > 3.3 + 0.5, 'the label is in the region before show()');
     assert.equal(await h.ev(() => [...__t.pl.mobs, ...__t.A.mobs].filter((m) => m.el && m.el.getAttribute && m.el.getAttribute('pointer-events') !== null && m.el.getAttribute('pointer-events') !== 'none').length), 0, 'no pointer events');
     // labels away from the origin: A up-right, B up-left, P1 down-left
     const la = await rectOf(h, '__t.A.label'), lb = await rectOf(h, '__t.B.label'), lc = await rectOf(h, '__t.C.label');
@@ -249,6 +257,9 @@ for (const vp of VPS) {
     assert.equal(await h.locked(), false, 'the explore is done');
     // the drop lines run from P to each axis, dashed, in their colors
     assert.equal(await h.ev(() => __t.dr.mobs.length), 10, 'x: line, foot, mark, value, name; then the same for y');
+    assert.ok(await h.ev(() => __t.dr.values.x === __t.dr.mobs[3] && __t.dr.values.y === __t.dr.mobs[8]), 'drops.values: the value chips');
+    assert.ok(await h.ev(() => __t.dr.names.x === __t.dr.mobs[4] && __t.dr.names.y === __t.dr.mobs[9]), 'drops.names: the foot names');
+    assert.ok(await h.ev(() => { const a = __t.pl.part('arrows'); return a.length === 4 && a.every((m) => m.pts.length === 3 && __t.pl.part(m.pts[1][1] === 0 ? 'x' : 'y').includes(m)); }), 'plane.part: the four arrowheads, each in its axis part');
     const lines = await h.ev(() => [__t.dr.mobs[0], __t.dr.mobs[5]].map((m) => ({ pts: m.pts, dash: m.el.getAttribute('stroke-dasharray'), stroke: m.style.stroke, so: m.style.strokeOpacity })));
     assert.deepEqual(lines[0], { pts: [[4, -2], [4, 0]], dash: '6 5', stroke: GOLD, so: 1 });
     assert.deepEqual(lines[1], { pts: [[4, -2], [0, -2]], dash: '6 5', stroke: PINK, so: 1 });
@@ -274,6 +285,17 @@ for (const vp of VPS) {
     assert.deepEqual(await h.ev(() => [__t.dr.mobs[5].style.strokeOpacity, __t.dr.mobs[6].style.fillOpacity, __t.dr.mobs[7].style.strokeOpacity]), [0, 0, 0], 'the y drop hides');
     assert.deepEqual(await h.ev(() => [__t.dr.mobs[0].style.strokeOpacity, __t.dr.mobs[2].style.strokeOpacity]), [1, 0], 'the x drop shows, its mark does not');
     assert.ok((await texts(h)).includes('P(0,3)'));
+    // a foot name with no value chip goes past the gray axis number at its foot
+    await play(h, "(window.__d2 = __t.pl.drops([2, 3], { to: 'x', footNames: { x: 'E' } })).show()");
+    await frames(h);
+    assert.ok(await h.ev(() => __d2.values.x === null && __d2.names.x !== null));
+    const two = (await numbers(h)).find((n) => n.text === '2' && n.at[1] === 0 && n.vis > 0.5);
+    if (two) {
+      const e2 = await rectOf(h, '__d2.names.x');
+      assert.ok(!overlap(ink(e2), ink(two.rect)), 'the foot name clears the gray 2');
+      assert.ok(e2.y > two.rect.y + two.rect.h - 4, 'the foot name sits below the gray 2');
+    }
+    await play(h, '__d2.hide()');
     // a resize rebuilds the beat; the lesson restores P from ctx.store and locks it
     await h.ev(() => { player.state.drops.saved = [-3, 2]; });
     const size = h.page.viewportSize();
@@ -325,6 +347,9 @@ for (const vp of VPS) {
     assert.equal(await h.ev(() => __t.lg.rise.label.content), '');
     assert.deepEqual(await h.ev(() => __t.lg.mobs.filter((m) => m.pts && m.pts.length === 3).map((m) => [m.style.stroke, m.style.strokeOpacity]).sort()), [['#FFFFFF', 0], ['#ee8fc6', 0], ['#f0ac5f', 1]]);
     assert.equal(await h.ev(() => __t.rd.value('m')), '0');
+    // legs built and shown while the rise is 0: the rise's label is on stage, empty, and fills in once a drag makes the rise nonzero
+    await play(h, "(window.__l2 = CH17.legs(scene, __t.hp.p, __t.hq.p, { labels: { run: 'value', rise: 'value' } })).show()");
+    assert.deepEqual(await h.ev(() => [__l2.rise.label.scene === scene, __l2.rise.label.content]), [true, '']);
     // set, flash, region
     await h.ev(() => __t.lg.set({ colorRun: '#5cd0b3', labels: { run: 'abs', rise: (v) => `\\Delta y = ${v.rise}` } }));
     await frames(h);
@@ -334,6 +359,9 @@ for (const vp of VPS) {
     await frames(h);
     assert.deepEqual(await h.ev(() => [__t.lg.run.label.content, __t.lg.rise.label.content]), ['6', '\\Delta y = -3']);
     assert.equal(await h.ev(() => __t.lg.rise.label.scene === scene), true, 'a label that appears later is on stage');
+    assert.deepEqual(await h.ev(() => [__l2.rise.line.style.strokeOpacity, __l2.rise.label.scene === scene, __l2.rise.label.content, +__l2.rise.label.el.style.opacity]), [1, true, '−3', 1], 'the rise label of legs shown at rise 0');
+    assert.ok((await texts(h)).includes('−3'));
+    await play(h, '__l2.hide()');
     const n0 = await h.ev(() => scene.mobs.length);
     await play(h, "__t.lg.flash('rise')", false);
     assert.equal(await h.ev(() => scene.mobs.length), n0, 'flash leaves nothing behind');

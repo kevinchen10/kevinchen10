@@ -39,6 +39,8 @@
 //          swingY({ runTime 1.4 }) Anim: the y-axis with its arrows, ticks and numbers appears on the x-axis and turns 90°
 //              counterclockwise about O; numbers stay upright and swing from below the axis to its left; finish() leaves exactly the
 //              y-axis that show({ parts: ['y', 'ticks', 'numbers'] }) draws.
+//          part(name) -> the mobs of one part: 'grid', 'x', 'y' (each half-axis with its arrowheads), 'ticks', 'numbers', 'names',
+//              'origin', 'quadrants', or 'arrows' (the arrowheads alone; a name for part() only, not for show/hide)
 //          box(pad = 0) -> the axes' span; region(pad = 0.6) -> the span plus every name and number (estimated at the scale that
 //              fits the span to the stage)
 //          point(id, c, { name = id (KaTeX; capitals upright, P₁ -> P_{1}; '' for none), nameDeg 'auto' (the quadrant's diagonal away
@@ -47,14 +49,17 @@
 //              followed by what it returns), xColor, yColor (with coords: true, the two numbers in these colors), dp 2, size 19, z 10 })
 //            -> pt { id, c(), moveTo(c, { runTime 1 }) Anim (a function target is followed afterwards), set(c) (instant),
 //                    show({ runTime 0.5 }) Anim (the dot pops, then the label writes), hide() Anim, setLabel(tex | true | false)
-//                    (instant; the coords option), label (the E.Label, or null when it has no text), mobs, region(pad = 0.3) }
+//                    (instant; the coords option), label (the E.Label, or null when it has no text), mobs, region(pad = 0.3)
+//                    (with the label, measured before show() too, so ctx.frame(region) can come first) }
 //          drops(pt | c, { to 'both' | 'x' | 'y', colorX '#888888', colorY '#888888', dash [6, 5], width 1.5, feet true (dots r 3.5),
 //                footNames {} ({ x: KaTeX, y: KaTeX }), mark true (right-angle marks at the feet, in the drop's color),
 //                values false (true: the foot's coordinate in the drop's color, on a black chip right over the axis number) })
 //            -> { show({ runTime 0.8, lag 0.2 }) Anim (each dashed line grows from the point to its axis, then the feet, marks and
-//                 words), hide() Anim, feet() -> { x: [px, 0], y: [0, py] }, mobs, region(pad = 0.3) }
+//                 words), hide() Anim, feet() -> { x: [px, 0], y: [0, py] }, values { x, y } (the value-chip labels or null),
+//                 names { x, y } (the foot-name labels or null), mobs, region(pad = 0.3) }
 //               Live: follows a moving point; a drop of length 0 hides its line, foot dot and mark (its words stay).
-//               Foot names sit on the side of the axis away from the point (beyond the value chip when that side has one).
+//               Foot names sit on the side of the axis away from the point, beyond the value chip, or beyond the gray axis number
+//               at the foot when there is no chip and that number shows.
 //          line(p, q, { color '#FFFFFF', width 2, dash, name '', nameColor, arrows true, z 4 }) -> the CH8.mirror object for the line
 //               through p and q (points or function points), clipped to box(0.3). While p and q coincide it keeps the last line.
 //          mobs }
@@ -68,7 +73,8 @@
 //          show({ runTime 0.9, lag 0.3 }) Anim (the leg leaving p draws, then the other (lag = lagRatio), then the mark and labels),
 //          hide() Anim, set({ colorRun, colorRise, labels }) (instant), flash(which 'both' | 'run' | 'rise') Anim, mobs,
 //          region(pad = 0.5) }
-//     Live: p and q may be function points; a leg of length 0, with its label, arrow and the corner mark, is hidden for that frame.
+//     Live: p and q may be function points; a leg of length 0, with its label, arrow and the corner mark, is hidden for that frame
+//     (show() puts every leg's label on stage that has a label option, so a label empty at first appears once its leg is nonzero).
 (function (root) {
   const CH17 = {};
   const C10 = root.CH10 || (typeof require !== 'undefined' ? require('./ch10.js') : null);
@@ -303,7 +309,8 @@
     const rectAt = (anchor, dx, dy, m, u) => { const q = scene.cam.toScreen(anchor), px = 0, py = -4 * u; return { x: q[0] + dx - m.w / 2 - px, y: q[1] + dy - m.h / 2 - py, w: m.w + 2 * px, h: m.h + 2 * py }; };
     const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const thin = () => {
-      const c = scene.cam, u = ui(scene), key = [c.cx, c.cy, c.s, c.ox, c.oy, u, numSize(), state.theta, scene.size.w].join('|');
+      // the font status is in the key: widths measured with the fallback font are redone once the web fonts load
+      const c = scene.cam, u = ui(scene), key = [c.cx, c.cy, c.s, c.ox, c.oy, u, numSize(), state.theta, scene.size.w, document.fonts ? document.fonts.status : ''].join('|');
       if (key === thinKey) return thinned;
       thinKey = key; thinned = new Set();
       const kept = { x: [], y: [] }, shared = [];
@@ -384,6 +391,12 @@
     };
     const defaultParts = () => [...(grid ? ['grid'] : []), 'x', 'y', 'ticks', 'numbers', 'names', 'origin', ...(st.quadrants ? ['quadrants'] : [])];
     Object.defineProperty(T, 'mobs', { get: () => Object.values(PARTS).flatMap((f) => f()) });
+    // the mobs of one part, by name; 'arrows' (the arrowheads, also in 'x' and 'y') is a name here only, not a show/hide part
+    T.part = (name) => {
+      if (name === 'arrows') return [...xArrows, ...yArrows];
+      if (!PARTS[name]) throw new Error(`CH17.plane.part: no part "${name}"`);
+      return PARTS[name]();
+    };
 
     T.show = (so = {}) => {
       const parts = partsOf(so.parts || defaultParts()), rt = so.runTime ?? 1.2, lag = so.lag ?? 0.15;
@@ -496,7 +509,7 @@
       pt.region = (pad = 0.3) => {
         const q = cur();
         let r = [q[0] - pad, q[1] - pad, q[0] + pad, q[1] + pad];
-        if (text() && lab.el && scene.cam.s > 0) {
+        if (text() && scene.cam.s > 0) {   // no element needed: the updater and measureTex work without one
           for (const f of lab.updaters) f(lab, scene);
           const m = measureTex(lab.content, lab.size * ui(scene)), s = scene.cam.s, cx = q[0] + lab.dx / s, cy = q[1] - lab.dy / s;
           r = union(r, [cx - m.w / 2 / s, cy - m.h / 2 / s, cx + m.w / 2 / s, cy + m.h / 2 / s]);
@@ -543,6 +556,12 @@
           });
           words.push(valueLab);
         }
+        // the gray axis number at the foot, while it is on stage and not thinned (a foot name on that side goes past it)
+        const axisNum = () => {
+          const p = at(), v = which === 'x' ? p[0] : p[1];
+          return (which === 'x' ? xNums : yNums).find((l) => Math.abs(l.v - v) < 1e-9 && l.scene && l.vis > 0 && !thin().has(l)) || null;
+        };
+        let nameLab = null;
         const nm = ds.footNames && ds.footNames[which];
         if (nm) {
           const lab = new (cls().VLabel)(nameTex(nm), { at: foot, size: numSize() + 4, color, z: st.z + 8, chip: true });
@@ -551,16 +570,20 @@
             const side = away(), h = side * RAD, ux = Math.cos(h), uy = Math.sin(h), u = ui(scene);
             const m = measureTex(lab.content, lab.size * u);
             let off = 6 * u + half(m, ux, uy);
-            if (valueLab && side === numSide) { const mv = measureTex(valueLab.content, valueLab.size * u); off += 2 * half(mv, ux, uy) + 6 * u; }
+            const under = side === numSide ? valueLab || axisNum() : null;
+            if (under) { const mv = measureTex(under.content, under.size * u); off += 2 * half(mv, ux, uy) + 6 * u; }
             lab.dx = ux * off; lab.dy = -uy * off;
           });
           words.push(lab);
+          nameLab = lab;
         }
-        parts[which] = { line, dot, mark, words };
+        parts[which] = { line, dot, mark, words, value: valueLab, name: nameLab };
       };
       if (ds.to !== 'y') make('x');
       if (ds.to !== 'x') make('y');
       const list = [parts.x, parts.y].filter(Boolean);
+      D.values = { x: parts.x ? parts.x.value : null, y: parts.y ? parts.y.value : null };
+      D.names = { x: parts.x ? parts.x.name : null, y: parts.y ? parts.y.name : null };
       Object.defineProperty(D, 'mobs', { get: () => list.flatMap((q) => [q.line, q.dot, q.mark, ...q.words].filter(Boolean)) });
       D.show = (so = {}) => {
         const rt = so.runTime ?? 0.8;
@@ -630,7 +653,8 @@
       const rt = so.runTime ?? 0.9;
       const order = st.corner === 'h' ? ['run', 'rise'] : ['rise', 'run'];
       const draw = (w) => E.Succession([E.Create(segs[w].line, { runTime: rt }), ...(arrows[w] ? [E.FadeIn(arrows[w], { runTime: 0.2 })] : [])]);
-      const words = ['run', 'rise'].filter((w) => textOf(w)).map((w) => E.Write(segs[w].label, { runTime: 0.6 }));
+      // every leg with a label option: a label empty now (a leg of length 0) fills in once its leg is nonzero
+      const words = ['run', 'rise'].filter((w) => labels[w]).map((w) => E.Write(segs[w].label, { runTime: 0.6 }));
       const last = [...(mark ? [E.Create(mark, { runTime: 0.4 })] : []), ...words];
       return own(scene, E.Succession([E.LaggedStart(order.map(draw), { lagRatio: so.lag ?? 0.3 }), ...(last.length ? [E.AnimGroup(last)] : [])]));
     };
@@ -643,7 +667,7 @@
         const S = segs[w];
         S.set({ color: colorOf(w), labelColor: st.labelColor || colorOf(w) });
         if (arrows[w]) arrows[w].style.stroke = colorOf(w);
-        if (textOf(w) && !S.label.scene && S.line.scene && S.line.partial[1] >= 1) { S.label.reveal = 1; scene.add(S.label); }
+        if (labels[w] && !S.label.scene && S.line.scene && S.line.partial[1] >= 1) { S.label.reveal = 1; scene.add(S.label); }
       }
       scene.requestRender();
       return L;
