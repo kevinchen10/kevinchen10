@@ -23,7 +23,7 @@ const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 const IDS = ['quote', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'need', 'idea', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'reductio',
   'doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b', 'confess', 'tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop',
   'game', 'scoring', 'your-turn', 'suppose-18', 'need-11', 'eleven', 'packers', 'check-scores', 'resolve', 'resolve-guess', 'takeaway', 'teaser', 'teaser-ask'];
-const RIGHT = { 'door-guess': 'B', assume: 'not-pants', 'your-turn': 'packers' };
+const RIGHT = { 'door-guess': 'B', 'your-turn': 'packers' };
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -163,7 +163,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-reveal caption fits for each wrong answer', async () => {
-  const cases = [['assume', 'not-want'], ['your-turn', 'bears']];
+  const cases = [['door-guess', 'A'], ['your-turn', 'bears']];
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     for (const [id, d] of cases) {
       const { ctx, page } = await open(vp, '?mode=learn');
@@ -253,13 +253,18 @@ test('the proof chain: suppose is periwinkle and struck out, the contradiction i
   await ctx.close();
 });
 
-test('tailor: the wrong pick keeps the hypothesis and gets its own explanation; the supposition is periwinkle', async () => {
+test('tailor: a worked step with no tap; the then-part turns into the periwinkle supposition and the hypothesis stays', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guess(page, 'assume', 'not-want');
-  assert.match(await text(page, '#caption'), /Not quite\. That changes the if-part/);
-  await page.waitForTimeout(4500);
+  await goTo(page, await idx(page, 'assume'));
+  await settle(page);
+  assert.equal(await page.evaluate(() => document.body.dataset.mode), 'done', 'no question to answer');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-opt]').length), 0, 'no answer boxes');
+  assert.match(await text(page, '#caption'), /flips the then-part/);
+  await page.waitForTimeout(500);
   const t = squash(await page.evaluate(() => document.body.innerText));
   assert.ok(t.includes(squash('Suppose the tailor does not sew the pants first.')) && t.includes(squash('The tailor still wants to make the coat last.')));
+  const s = await strokes(page);
+  assert.equal(s.filter((c) => /fc6255|83c167/i.test(c)).length, 0, 'no red cross or green check: nothing is judged');
   await ctx.close();
 });
 
@@ -302,7 +307,11 @@ test('the football proof: 7 + ? = 18 becomes ? = 18 − 7 = 11, the hops skip 11
     assert.equal(dots.filter((d) => /#ffffff|rgb\(255, 255, 255\)/.test(d.fill)).length, 6, 'six totals reached');
     assert.equal(dots.filter((d) => /8c93f5|140, 147, 245/.test(d.stroke) && d.dash).length, 1, 'one dashed ring at 11');
     t = await at('packers');
-    assert.ok(t.includes(squash('But 6s and 7s can’t make 11.')) && t.includes(squash('So the Packers scored 18.')));
+    const all = squash((await hudText(page)).join(''));
+    assert.ok(all.includes(squash('But 6s and 7s can’t make 11.')) && t.includes(squash('So the Packers scored 18.')));
+    // the 11 of the contradiction line is periwinkle, as in the equation and on the strip
+    const eleven = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() === '11').map((l) => getComputedStyle(l).color));
+    assert.ok(eleven.length >= 2 && eleven.every((c) => /140, 147, 245/.test(c)), `every 11 is periwinkle: ${eleven}`);
     const h = await hudText(page);
     assert.ok(h.includes('13') && h.includes('18'), 'the scoreboard is filled in');
     assert.deepEqual(errors, []);
@@ -340,7 +349,7 @@ test('the takeaway states the three steps on screen, just before the teaser', as
   await ctx.close();
 });
 
-test('the teaser names the next lesson in teaching mode only', async () => {
+test('the teaser names the next lesson in teaching mode only, and teases its opening without answering it', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=teach');
   await goTo(page, await idx(page, 'teaser'));
   await settle(page);
@@ -348,7 +357,14 @@ test('the teaser names the next lesson in teaching mode only', async () => {
   const learn = await open(LAPTOP, '?mode=learn');
   await goTo(learn.page, await idx(learn.page, 'teaser'));
   await settle(learn.page);
-  assert.doesNotMatch(await learn.page.evaluate(() => document.body.innerText), /A Deductive System/);
+  const body = await learn.page.evaluate(() => document.body.innerText);
+  assert.doesNotMatch(body, /A Deductive System/);
+  assert.doesNotMatch(body, /sorprendere|meravigliare/, 'the next lesson’s own guess (the Italian dictionary) is not shown');
+  const h = await hudText(learn.page);
+  for (const w of ['ecology', 'cycle', 'circle', '?']) assert.ok(h.includes(w), `the trail shows ${w}`);
+  assert.match(await text(learn.page, '#caption'), /Where does the trail of definitions end\?/);
+  const g = await learn.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  for (const id of ['teaser', 'teaser-ask']) assert.doesNotMatch(Object.values(g[id]).join(' '), /in circles|waits on the other/, `${id} leaves the question open`);
   await learn.ctx.close();
   await ctx.close();
 });
@@ -371,9 +387,13 @@ test('a resize keeps the picture (replay is exact)', async () => {
 test('every question beat says to press the arrow after tapping, and the blue frame is explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
-  for (const id of ['door-guess', 'assume', 'your-turn']) assert.match(g[id].learn, /arrow/, `${id} mentions the arrow`);
-  for (const id of ['door-guess', 'assume', 'your-turn']) assert.match(g[id].teach, /arrow/, `${id} direction mentions the arrow`);
+  for (const id of ['door-guess', 'your-turn']) assert.match(g[id].learn, /arrow/, `${id} mentions the arrow`);
+  for (const id of ['door-guess', 'your-turn']) assert.match(g[id].teach, /arrow/, `${id} direction mentions the arrow`);
   assert.match(g['resolve-guess'].learn, /blue frame/);
+  assert.match(g['resolve-guess'].learn, /without opening a door/);
+  // the learn line is what a right pick shows on screen
+  await goTo(page, await idx(page, 'resolve-guess')); await settle(page);
+  assert.equal(await text(page, '#caption'), g['resolve-guess'].learn.replace(/\*/g, ''));
   await ctx.close();
 });
 
@@ -401,11 +421,14 @@ test('the doors result is written as an if-then sentence before a and b appear',
   await ctx.close();
 });
 
-test('before the doors proof supposes anything, the lesson shows why a direct chain can’t start and asks how door A was ruled out', async () => {
+test('before the doors proof supposes anything, the lesson says a proof can only reason and asks how door A was ruled out', async () => {
   assert.ok(IDS.indexOf('need') < IDS.indexOf('idea') && IDS.indexOf('idea') === IDS.indexOf('suppose') - 1 && IDS.indexOf('sign-a') === IDS.indexOf('need') - 1);
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
-  assert.match(g.need.learn, /never says which sign is false/);
+  assert.match(g.need.learn, /can’t peek/);
+  assert.match(g.need.learn, /only reason from the two signs and the king’s rule/);
+  assert.doesNotMatch(g.need.learn + g.need.ask + g.need.answer, /direct proof|which sign is false|nothing to start/);
+  assert.match(g.suppose.learn, /the opposite/);
   assert.match(g.idea.learn, /How did we do that\?/);
   await goTo(page, await idx(page, 'idea')); await settle(page); await page.waitForTimeout(300);
   const t = squash(await page.evaluate(() => document.body.innerText));
