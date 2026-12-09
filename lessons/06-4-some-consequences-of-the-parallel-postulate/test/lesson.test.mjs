@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 41;
+const BEATS = 42;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -66,7 +66,7 @@ async function explore(page, id) {
   if (id !== 'turn-m') throw new Error(`no explore for ${id}`);
   await keys(page, '[data-slider="m"]', 'ArrowLeft', 15);
 }
-const OPT = { 'center-guess': ['d7', 'd172'], 'converse-trap': ['false', 'true'], 'which-rule': ['pp', 'prot'], 'alt-guess': ['vert', 'lp'], 'same-side-guess': ['supp', 'eq'], 'your-turn': ['x12', 'x23'], 'chin-parallel': ['no', 'yes'], fraction: ['f48', 'f36'] };
+const OPT = { 'center-guess': ['d7', 'd172'], 'converse-trap': ['false', 'true'], 'which-rule': ['pp', 'prot'], 'alt-guess': ['vert', 'lp'], 'same-side-guess': ['supp', 'eq'], 'your-turn': ['x12', 'x23'], fraction: ['f48', 'f36'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
   await page.locator(`[data-opt="${OPT[id][wrong ? 1 : 0]}"]`).click();
@@ -193,7 +193,7 @@ test('your turn: the tempting x = 2/3 gets its own explanation and a cross; x = 
   assert.match(t, /\(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)\s*=\s*180, 15x\s*=\s*180, x\s*=\s*12/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   await ctx.close();
-  for (const [opt, re] of [['x6', /^That makes them add to 90°.*\(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)/], ['x18', /^With x\s*=\s*18, \(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)\s*=\s*15\s*×\s*18\s*=\s*270\s*[°∘]/], ['x12', /^x\s*=\s*12\. ∠C and ∠H are same-side interior angles, so \(6x/]]) {
+  for (const [opt, re] of [['x6', /^That makes them add to 90°.*\(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)/], ['x18', /^With x\s*=\s*18, \(6x\s*\+\s*1\)\s*\+\s*\(9x\s*−\s*1\)\s*=\s*15\s*×\s*18\s*=\s*270\s*[°∘]/], ['x12', /^x\s*=\s*12\. Side CH cuts the parallel sides CN and HI, so ∠C and ∠H are same-side interior: \(6x/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -216,7 +216,7 @@ test('each wrong pick of the other guesses gets its own reason', async () => {
   const cases = [['center-guess', 'd82', /nothing here is a right angle/], ['center-guess', 'd172', /linear-pair partner/], ['converse-trap', 'true', /don’t even touch/],
     ['which-rule', 'prot', /is what let us draw ℓ₃/], ['which-rule', 'ext', /no triangle here/], ['alt-guess', 'lp', /A linear pair shares a vertex/],
     ['alt-guess', 'look', /Looks can’t prove it/], ['same-side-guess', 'eq', /Only if both were 90°/], ['same-side-guess', 'comp', /not 90°/],
-    ['chin-parallel', 'yes', /They’re close, but no/], ['fraction', 'f36', /1\/36 of 360° is 10°/], ['fraction', 'f24', /1\/24 of 360° is 15°/], ['fraction', 'f75', /562\.5°/]];
+    ['fraction', 'f36', /1\/36 of 360° is 10°/], ['fraction', 'f24', /1\/24 of 360° is 15°/], ['fraction', 'f75', /562\.5°/]];
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [id, opt, re] of cases) {
     await goTo(page, await idx(page, id)); await settle(page);
@@ -236,7 +236,7 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   before('cor-setup', 'alt-guess'); before('alt-guess', 'alt-name'); before('same-side-guess', 'same-side-name'); before('perp-turn', 'perp-property');
   // the angle at the center is wanted before line t is drawn to reach it; the idea comes before ℓ₃ is drawn; the live figure
   // comes after both corollaries, before the perpendicular case is reasoned out
-  before('parallel-rays', 'center-need'); before('center-need', 'transversal-t'); before('suppose', 'l3-idea'); before('l3-idea', 'draw-l3');
+  before('parallel-rays', 'center-need'); before('center-need', 'center-idea'); before('center-idea', 'transversal-t'); before('suppose', 'l3-idea'); before('l3-idea', 'draw-l3');
   before('same-side-name', 'turn-m'); before('turn-m', 'perp-turn'); before('turn-m', 'tests-vs-properties');
   before('chin-setup', 'chin-x'); before('chin-x', 'your-turn'); before('your-turn', 'chin-angles'); before('to-scale', 'fraction'); before('fraction', 'resolve');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
@@ -301,7 +301,23 @@ test('color-linked captions: at most three tinted quantities in a caption, never
       prevW = w;
     });
     flush();
-    c.querySelectorAll('.katex-html [style*="color"]').forEach((e) => { if (!e.parentElement.closest('.katex-html [style*="color"]')) add(e); });
+    // KaTeX colors each glyph of a tinted formula on its own: colored glyphs of one formula with nothing between them make one
+    // quantity
+    let kRun = null, kPrev = null;
+    const kFlush = () => { if (kRun) { const k = kRun.t.replace(/[∠∡\s]/g, ''); if (k) q.add(k); colors.add(kRun.c); } kRun = null; };
+    c.querySelectorAll('.katex-html [style*="color"]').forEach((e) => {
+      if (e.parentElement.closest('.katex-html [style*="color"]')) return;
+      const col = getComputedStyle(e).color;
+      let joined = false;
+      if (kRun && kPrev && kRun.c === col && kPrev.closest('.katex') === e.closest('.katex')) {
+        const r = document.createRange(); r.setStartAfter(kPrev); r.setEndBefore(e);
+        joined = !r.toString().replace(/[\s\u200b]/g, '');
+      }
+      if (joined) kRun.t += e.textContent;
+      else { kFlush(); kRun = { t: e.textContent, c: col }; }
+      kPrev = e;
+    });
+    kFlush();
     return { q: [...q], colors: [...colors] };
   });
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
@@ -332,7 +348,9 @@ test('color-linked captions: at most three tinted quantities in a caption, never
 
 test('moving equations: each rewritten row ends as the new equation (substitutions in the corollaries and the your-turn)', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  const hudTex = (page) => page.evaluate(labelTex);
+  // the TeX with its \\textcolor{..}{..} wrappers taken off (the rows color each angle as its arc), and the colors seen
+  const uncolor = (x) => x.replace(/\\textcolor\{[^}]*\}\{([^{}]*)\}/g, '$1');
+  const hudTex = async (page) => (await page.evaluate(labelTex)).map(uncolor);
   const after = async (id) => {
     await goTo(page, await idx(page, id));
     const m = await settle(page);
@@ -348,9 +366,16 @@ test('moving equations: each rewritten row ends as the new equation (substitutio
   assert.ok(!t.includes('\\measuredangle 2 + \\measuredangle 4 = 180^{\\circ}'), 'the linear-pair row was rewritten');
   t = await after('perp-turn');
   assert.ok(t.includes('\\measuredangle 2 = 90^{\\circ}') && t.includes('\\measuredangle 1 = 90^{\\circ}'), t.join(' | '));
+  // the rows color each angle as its arc: here ∠1 and ∠2 are gold
+  const raw = await page.evaluate(labelTex);
+  assert.ok(raw.some((x) => /^\\textcolor\{#[0-9a-fA-F]{6}\}\{\\measuredangle 2\} = 90\^\{\\circ\}$/.test(x)), raw.join(' | '));
   t = await after('your-turn');
   assert.ok(t.includes('(6x + 1) + (9x - 1) = 180'), t.join(' | '));
   assert.ok(!t.some((s) => s.includes('\\measuredangle C + \\measuredangle H')), 'the angle sum was rewritten into the expressions');
+  // chin-angles: 12 goes into ∠C's expression, which ends as 73°; nothing of the substitution is left on screen
+  t = await after('chin-angles');
+  assert.ok(t.includes('73^{\\circ}') && t.includes('107^{\\circ}') && t.includes('75^{\\circ}'), t.join(' | '));
+  assert.ok(!t.some((s) => s.includes('\\times 12') || s === 'x = 12'), t.join(' | '));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
