@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -196,7 +196,7 @@ test('the held tap: saved on the board, judged at the centroid (0.333, −0.533)
   await goTo(page, await idx(page, 'board-resolved'));
   assert.equal(await settle(page), 'done');
   await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^The board balances at the blue dot, the centroid: Archimedes, the ancient Greek scientist/);
+  assert.match(await text(page, '#caption'), /^Your yellow dot is off\. The board rests level on a support at the blue dot, the centroid\.$/);
   assert.ok(await page.evaluate(() => /#58c4dd|rgb\(88, 196, 221\)/i.test(document.body.innerHTML)), 'the truth draws blue');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -206,8 +206,23 @@ test('the held tap: saved on the board, judged at the centroid (0.333, −0.533)
   await finishGuess(b.page);
   await goTo(b.page, await idx(b.page, 'board-resolved')); await settle(b.page);
   await b.page.waitForTimeout(300);
-  assert.match(await text(b.page, '#caption'), /^Right on it\. Archimedes, the ancient Greek scientist, showed the board balances at the centroid/);
+  assert.match(await text(b.page, '#caption'), /^Right on it: your yellow dot is on the centroid, where the board rests level on its support\.$/);
   await b.ctx.close();
+});
+
+test('a tap off the board moves onto the board', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'board-guess')); assert.equal(await settle(page), 'asking');
+  await tapWorld(page, [2.9, 2.2]); // right of BC, off the board
+  const at = await page.evaluate(() => document.querySelector('[data-track="board"]').getAttribute('aria-label'));
+  const m = at.match(/\((-?[\d.]+), (-?[\d.]+)\)$/);
+  assert.ok(m, at);
+  const p = [Number(m[1]), Number(m[2])], A = [-4, -2], B = [3, -2], C = [2, 2.4];
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  assert.ok([cr(A, B, p), cr(B, C, p), cr(C, A, p)].every((x) => x > 0), `the guess (${p}) is on the board`);
+  assert.ok(Math.hypot(p[0] - 2.9, p[1] - 2.2) < 1.2, `the guess (${p}) stays near the tap`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('your turn: the tempting midpoint of PR gets its own explanation and a red cross; Q gets a check; the trap is shown as the circumcenter', async () => {
@@ -277,7 +292,7 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['stick', 'segment-cg', 'board', 'board-guess', 'not-circum', 'not-in', 'median-word', 'three-medians', 'concurrent-guess', 'ceva-idea', 'ceva-do',
-    'centroid-word', 'medians-card', 'board-resolved', 'drag-centroid', 'alt-recall', 'alt-guess', 'alt-need', 'alt-idea', 'big-triangle', 'parallelograms', 'midpoint-b',
+    'centroid-word', 'medians-card', 'board-resolved', 'drag-centroid', 'alt-recall', 'alt-guess', 'alt-need', 'alt-idea', 'alt-misses', 'big-triangle', 'parallelograms', 'midpoint-b',
     'perp', 'all-three', 'orthocenter', 'alt-card', 'your-turn', 'your-turn-why', 'your-turn-trap', 'drag-ortho', 'equilateral', 'equilateral-why', 'equilateral-roles', 'equilateral-angle',
     'four-centers', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
@@ -290,9 +305,10 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   for (const [id, w] of [['segment-cg', 'center of gravity'], ['median-word', 'median'], ['centroid-word', 'centroid'], ['alt-recall', 'altitude'], ['orthocenter', 'orthocenter']]) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
   assert.match(g['three-medians'].learn, /three medians/);
   assert.match(g['ceva-idea'].learn, /\?$/, 'the idea is posed as a question');
-  assert.match(g['alt-need'].learn, /different way in\.$/, 'the need is stated before the trick');
+  assert.match(g['alt-need'].learn, /Nothing tells us those\.$/, 'the need is stated before the trick');
   assert.match(g['alt-idea'].learn, /\?$/, 'the idea is posed as a question');
-  assert.match(g['big-triangle'].learn, /^Its sides must be perpendicular to the altitudes/, 'the reason comes before the construction');
+  assert.match(g['alt-misses'].learn, /misses its midpoint\. We need a new triangle\.$/, 'why △ABC’s own perpendicular bisectors will not do, before the construction');
+  assert.match(g['big-triangle'].learn, /^Each altitude passes through its corner, so make each corner the middle of a new side/, 'the reason comes before the construction');
   for (const [id, name] of [['ceva-idea', 'Ceva’s Theorem'], ['board-resolved', 'Archimedes'], ['medians-card', 'Medians Theorem'], ['midpoint-b', 'Parallelogram Sides Property'],
     ['perp', 'Perpendicular to Parallels Property'], ['all-three', 'Perpendicular Bisectors Corollary'], ['alt-card', 'Altitudes Theorem'],
     ['equilateral-why', 'Equidistant Points Theorem'], ['equilateral-angle', 'S.S.S.']]) assert.ok(g[id].learn.includes(name), `${id} names ${name}`);

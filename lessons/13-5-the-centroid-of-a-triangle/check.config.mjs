@@ -11,7 +11,7 @@ const FIGURE = {
   'drag-centroid': DRAG, 'drag-ortho': ODRAG,
   'big-triangle': BIG, parallelograms: BIG, 'midpoint-b': BIG, perp: BIG, 'all-three': BIG,
   'your-turn': YT, 'your-turn-why': YT, 'your-turn-trap': YT,
-  equilateral: EQ, 'equilateral-why': EQ, 'equilateral-angle': EQ,
+  equilateral: EQ, 'equilateral-why': EQ, 'equilateral-roles': EQ, 'equilateral-angle': EQ,
   'four-centers': GRID, teaser: TEASE,
 };
 // the readout rows, as text shown ({ kind: 'right', B: '90°', shapes: 'shapes2of3', ... })

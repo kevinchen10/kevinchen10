@@ -141,7 +141,7 @@
   });
 
   beat('segment-cg', {
-    learn: 'That balance point is the stick’s *center of gravity*. So a segment’s center of gravity is its midpoint, though a segment weighs nothing.',
+    learn: 'That balance point is the stick’s *center of gravity*. A segment weighs nothing, but we call its midpoint its center of gravity too.',
     teach: 'Read the label at M.',
     ask: 'What is a center of gravity, and where is a segment’s?',
     answer: 'The point where an object can be held up and balance. A stick of even thickness balances at its midpoint, so we say a segment’s center of gravity is its midpoint, though a segment has no weight.',
@@ -171,6 +171,19 @@
     S.fill && FadeIn(S.fill, { runTime: 0.6 }),
   ].filter(Boolean));
   const boardMobs = () => [S.fill, S.sides, S.cor && Object.values(S.cor).map((c) => c.mobs)];
+  // is p on the board △ABC (edges included)? and the nearest point a little inside it
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const onBoard = (p) => { const s = [cross(BD.A, BD.B, p), cross(BD.B, BD.C, p), cross(BD.C, BD.A, p)]; return s.every((x) => x >= -1e-9) || s.every((x) => x <= 1e-9); };
+  function intoBoard(p) {
+    let best = null, bd = Infinity;
+    for (const [a, b] of [[BD.A, BD.B], [BD.B, BD.C], [BD.C, BD.A]]) {
+      const d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1])));
+      const q = [a[0] + t * d[0], a[1] + t * d[1]], e = dist(p, q);
+      if (e < bd) { bd = e; best = q; }
+    }
+    const q = lerp(best, BD.CEN, 0.12 / Math.max(0.12, dist(best, BD.CEN)));
+    return [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000];
+  }
 
   beat('board', {
     learn: 'Now cut a board of even thickness into a triangle whose three sides are all different. Where would it balance on a single point?',
@@ -195,6 +208,13 @@
   }, async (ctx) => {
     ctx.say();
     const g = (S.pg = CH8.pointGuess(ctx.scene, { id: 'board', bounds: [BD.A[0], BD.A[1], BD.B[0], BD.C[1]], label: 'Tap the board where you think it balances' }));
+    // the guess must sit on the board: a tap outside △ABC moves to the nearest point just inside it
+    let fixing = false;
+    g.onDraft((p) => {
+      if (fixing || onBoard(p)) return;
+      fixing = true;
+      try { g.setDraft(intoBoard(p)); } finally { fixing = false; }
+    });
     S.boardPick = await ctx.ask(g, { default: BD.CEN });
     g.lock();
     say(ctx, 'Saved. Your yellow dot stays on the board. First, let’s test the two centers we already know.', 'Your guess is saved for later.');
@@ -203,13 +223,17 @@
 
   // ================================================================== not the circumcenter, not the incenter
   // a center found earlier: its family drawn thin, its dot, its name and the gray words "not here"
-  async function notHere(ctx, kind, color, at, name, deg) {
+  // On a phone the board is small, so the two words keep their learning-mode size in teaching mode too (12 px, `gap` px out),
+  // and `nudge` px slides them sideways.
+  async function notHere(ctx, kind, color, at, name, deg, gap, nudge = 0) {
     const fam = CH13.family(ctx.scene, PTS, kind, { color, width: 1.6, marks: false, box: bBox(ctx), meet: { color, r: 6 } });
     await ctx.play(fam.show({ lag: 0.3, runTime: 0.7 }));
     await ctx.play(fam.showMeet());
-    const nm = tag(ctx, name, at, deg, color, { gap: 10 });
-    const no = tag(ctx, 'not here', at, deg, K.muted, { gap: 10, dy: 0 });
-    no.addUpdater(() => { no.dy += (ctx.narrow ? 16 : 19) * ctx.uiScale; });
+    const ui = ctx.uiScale, so = ctx.narrow ? { size: 12 / ui, gap: gap / ui } : { gap };
+    const nm = tag(ctx, name, at, deg, color, so);
+    const no = tag(ctx, 'not here', at, deg, K.muted, Object.assign({ dy: 0 }, so));
+    nm.addUpdater(() => { nm.dx += nudge; });
+    no.addUpdater(() => { no.dx += nudge; no.dy += ctx.narrow ? 13 : 19 * ctx.uiScale; });
     await ctx.play(Write(nm, { runTime: 0.6 }));
     await ctx.play(Write(no, { runTime: 0.5 }));
     await ctx.play(AnimGroup(['A', 'B', 'C'].map((k) => fam.line(k).hide())));
@@ -223,17 +247,18 @@
   }, async (ctx) => {
     ctx.tint(CENTER_TINT);
     ctx.say();
-    S.circ = await notHere(ctx, 'perpBisector', K.lav, BD.CIRC, 'circumcenter', 270);
+    // on a phone, smaller and just below, a little left: clear of the sides and of a guess's crosshair at the centroid
+    S.circ = await notHere(ctx, 'perpBisector', K.lav, BD.CIRC, 'circumcenter', ctx.narrow ? 252 : 270, ctx.narrow ? 18 : 10, ctx.narrow ? -7 : 0);
   });
 
   beat('not-in', {
-    learn: 'Is it the incenter? Tried with a real board, no again. A third set of lines decides where a triangle balances.',
+    learn: 'Is it the incenter? A real board won’t balance there either. A third set of lines decides where it balances.',
     teach: 'Look at the incenter.',
     ask: 'Does a triangular board balance at its incenter?',
     answer: 'No. Tried with a real board, it does not balance at the incenter either; a third set of lines decides the balance point.',
   }, async (ctx) => {
     ctx.say();
-    S.inc = await notHere(ctx, 'angleBisector', K.gold, BD.INC, 'incenter', 40);
+    S.inc = await notHere(ctx, 'angleBisector', K.gold, BD.INC, 'incenter', ctx.narrow ? -58 : 40, ctx.narrow ? 14 : 10, ctx.narrow ? -5 : 0); // on a phone, below and right, inside BC
   });
 
   // ================================================================== the medians
@@ -305,7 +330,7 @@
   });
 
   beat('ceva-do', {
-    learn: 'X, Y and Z are midpoints, so AX = XB, BY = YC and CZ = ZA: each ratio is 1. The product is 1 · 1 · 1 = 1, so the medians meet.',
+    learn: 'X, Y and Z are midpoints, so AX = XB, BY = YC and CZ = ZA: each ratio is 1. The product is ${1\\cdot 1\\cdot 1 = 1}$, so the medians meet.',
     teach: 'Watch each ratio become 1.',
     ask: 'Why is the product of the three ratios 1 for the medians?',
     answer: 'X, Y and Z are midpoints, so each side is cut into two equal pieces and each ratio is 1; the product is 1 · 1 · 1 = 1, so by Ceva’s Theorem the three medians meet.',
@@ -329,7 +354,8 @@
     await ctx.play(group([Q && fadeAnim(Q.mobs, 0.5), cam(ctx, bBox(ctx), {}, 0.7)]));
     if (Q) kill(Q.mobs);
     await ctx.play(S.med.showMeet());
-    S.cenLab = tag(ctx, 'centroid', BD.CEN, 172, K.pink, { gap: 24 });
+    // on a phone, under the median from A, at its learning-mode size in teaching mode too (the board is small)
+    S.cenLab = tag(ctx, 'centroid', BD.CEN, ctx.narrow ? 218 : 172, K.pink, ctx.narrow ? { gap: 24 / ctx.uiScale, size: 13 / ctx.uiScale } : { gap: 24 });
     await ctx.play(Write(S.cenLab, { runTime: 0.7 }));
     await ctx.play(Indicate(S.med.mobs.filter((m) => m instanceof Dot), { scale: 1.8, runTime: 0.8 }));
   });
@@ -346,8 +372,8 @@
   });
 
   const BOARD_SAY = {
-    right: 'Right on it. Archimedes, the ancient Greek scientist, showed the board balances at the centroid: its center of gravity.',
-    wrong: 'The board balances at the blue dot, the centroid: Archimedes, the ancient Greek scientist, showed it’s the center of gravity.',
+    right: 'Right on it: your yellow dot is on the centroid, where the board rests level on its support.',
+    wrong: 'Your yellow dot is off. The board rests level on a support at the blue dot, the centroid.',
   };
   beat('board-resolved', {
     learn: 'Archimedes, the ancient Greek scientist, showed that the centroid is the board’s center of gravity. It balances right there.',
@@ -357,8 +383,8 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideCard(), cam(ctx, bBox(ctx), {}, 0.7)]));
-    // the support: a gray ring under the board at the centroid
-    S.support = new Dot(BD.CEN, { r: ctx.narrow ? 11 : 13, style: { fill: K.muted, fillOpacity: 0.5, stroke: K.muted, width: 1.5 }, z: 1 });
+    // the support: a gray disc under the board at the centroid, wider than the guess's dot so its rim shows
+    S.support = new Dot(BD.CEN, { r: ctx.narrow ? 17 : 20, style: { fill: K.muted, fillOpacity: 0.45, stroke: K.muted, width: 2 }, z: 1 });
     await ctx.play(AnimGroup([Indicate(S.fill, { scale: 1.02, runTime: 0.7 }), FadeIn(S.support, { runTime: 0.7 })]));
     const g = S.pg;
     if (g) {
@@ -382,8 +408,30 @@
       valid: altitude ? (m) => inBox(FIG.orthocenter(m.A, m.B, m.C), DR.OBOX, 0.3) : undefined,
     }));
     const color = altitude ? K.violet : K.pink;
-    S.dfam = CH13.family(ctx.scene, T, kind, { color, width: lw(ctx) + 0.4, marks: true, box: DR.OBOX, meet: { name: altitude ? 'O' : '', color, r: 6, nameDir: altitude ? 30 : 45 } });
+    S.dfam = CH13.family(ctx.scene, T, kind, { color, width: lw(ctx) + 0.4, marks: true, box: DR.OBOX, meet: { name: altitude ? 'O' : '', color, r: 6, nameDir: altitude ? oNameDir(ctx, T) : 45 } });
     return T;
+  }
+  // where O's name goes as the triangle changes: the heading at O farthest from every altitude line through it, keeping a
+  // wider berth from a right-angle square at a foot close by and from a corner's name when O sits at that corner
+  function oNameDir(ctx, T) {
+    let last = 105;
+    const ang = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return Math.min(d, 360 - d); };
+    return () => {
+      const A = T.pt('A'), B = T.pt('B'), C = T.pt('C'), O = FIG.orthocenter(A, B, C);
+      if (!O) return last;
+      const px = ctx.scene.cam.s / ctx.uiScale, obs = [], g = FIG.centroid(A, B, C);
+      for (const [v, p, q] of [[A, B, C], [B, C, A], [C, A, B]]) {
+        const f = FIG.foot(v, p, q);
+        if (dist(O, v) * px > 2) obs.push([heading(O, v), 0]);
+        if (dist(O, f) * px > 2) obs.push([heading(O, f), dist(O, f) * px < 40 ? 30 : 0]);
+        if (dist(O, v) * px < 40) obs.push([heading(g, v), 40]);
+      }
+      const score = (t) => Math.min(...obs.map(([h, m]) => ang(t, h) - m));
+      let best = last, bs = -Infinity;
+      for (let t = 0; t < 360; t += 5) { const sc = score(t); if (sc > bs) { bs = sc; best = t; } }
+      if (bs > score(last) + 8) last = best; // a small gain is not worth a jump
+      return last;
+    };
   }
   const dBox = (ctx, kind) => (kind === 'altitude' ? DR.OBOX : DR.BOX);
   function readRows(ctx, T, st) {
@@ -428,8 +476,8 @@
     await leave(ctx);
   }
   beat('drag-centroid', {
-    learn: 'It’s acute now. Drag C to make the triangle right, then obtuse, and watch where the centroid goes.',
-    teach: 'Drag the white dot C into all three shapes.',
+    learn: 'It’s acute now. Drag the white dot C to make the triangle right, then obtuse, and watch where the centroid goes.',
+    teach: 'Drag the white dot C: right, then obtuse.',
     ask: 'As the triangle changes from acute to right to obtuse, where does the centroid go?',
     answer: 'It stays inside the triangle every time: each median runs from a corner into the triangle, to a point of the opposite side, so where they meet is inside.',
   }, async (ctx) => {
@@ -438,12 +486,13 @@
   });
 
   // ================================================================== the altitudes
-  const FEET = { D: [BD.D, -15], E: [BD.E, 100], F: [BD.F, -90] };
+  // E's name inside △ABC (off the big triangle's line IH), F's down-left (clear of the extended line CF)
+  const FEET = { D: [BD.D, -15], E: [BD.E, -20], F: [BD.F, -125] };
   beat('alt-recall', {
-    learn: 'An *altitude* runs from a corner, perpendicular to the line of the side across. Every triangle has three, one per corner.',
+    learn: 'An *altitude* runs from a corner to the line of the side across, meeting it at a right angle. Every triangle has three.',
     teach: 'Watch the three altitudes draw.',
     ask: 'What is an altitude of a triangle, and how many does a triangle have?',
-    answer: 'A segment from a corner (vertex) perpendicular to the line through the opposite side. There are three: here AD, BE and CF.',
+    answer: 'A segment from a corner (vertex) to the line through the opposite side, meeting it at a right angle. There are three: here AD, BE and CF, landing at D, E and F.',
   }, async (ctx) => {
     ctx.say();
     const R = S.read; S.read = null;
@@ -482,10 +531,10 @@
   });
 
   beat('alt-need', {
-    learn: 'Ceva’s Theorem needs the six pieces’ ratios, and the feet D, E and F land at awkward spots. We need a different way in.',
-    teach: 'Look at where the feet land.',
+    learn: 'Ceva’s Theorem needs the ratios of the six pieces that D, E and F, where the altitudes land, cut from the sides. Nothing tells us those.',
+    teach: 'Look at where D, E and F land.',
     ask: 'Why is Ceva’s Theorem not handy for the altitudes?',
-    answer: 'It needs the ratios of the six pieces the feet cut from the sides, and the feet of the altitudes fall at awkward spots, not at places whose ratios we know.',
+    answer: 'It needs the ratios of the six pieces that D, E and F (where the altitudes land) cut from the sides, and nothing we know tells us those ratios. We need a different way in.',
   }, async (ctx) => {
     ctx.say();
     const w = S.altW; S.altW = null;
@@ -502,8 +551,8 @@
 
   const IDEA_ITEMS = [{ id: 'pb', text: 'Perpendicular bisectors of sides' }, { id: 'ab', text: 'Angle bisectors' }, { id: 'md', text: 'Medians' }];
   const IDEA_SAY = {
-    pb: 'Right. So we look for a bigger triangle whose sides’ perpendicular bisectors are exactly our three altitudes.',
-    other: 'Those aren’t perpendicular to the sides. Perpendicular bisectors are, so we look for a triangle whose sides’ bisectors are our altitudes.',
+    pb: 'Right: they’re perpendicular to the sides and always meet. Could the altitudes be some triangle’s perpendicular bisectors?',
+    other: 'Those aren’t perpendicular to the sides. Perpendicular bisectors are. Could the altitudes be some triangle’s perpendicular bisectors?',
   };
   beat('alt-idea', {
     learn: 'Each altitude is perpendicular to a side. Which lines that we know always meet are also perpendicular to sides?',
@@ -518,24 +567,56 @@
     const w = (S.ideaW = options(ctx, IDEA_ITEMS));
     await ctx.play(group([cam(ctx, bBox(ctx), w.inset(), 0.7), w.show()]));
     const g = await ctx.ask(w, { default: 'pb' });
-    say(ctx, g === 'pb' ? IDEA_SAY.pb : IDEA_SAY.other, 'Go on to the bigger triangle.');
+    say(ctx, g === 'pb' ? IDEA_SAY.pb : IDEA_SAY.other, 'Continue to test that idea.');
     await ctx.play(w.reveal('pb'));
     await ctx.wait(1.2);
   });
 
+  // ---- △ABC's own perpendicular bisectors won't do: AC's misses B
+  beat('alt-misses', {
+    learn: 'But they aren’t △ABC’s own perpendicular bisectors: BE is perpendicular to AC but misses its midpoint. We need a new triangle.',
+    teach: 'Look at the lavender line beside BE.',
+    ask: 'Why aren’t the altitudes simply △ABC’s own perpendicular bisectors?',
+    answer: 'AC’s perpendicular bisector (lavender) and the altitude BE are both perpendicular to AC, so they are parallel, but BE runs through B and meets AC at E, not at the midpoint of AC. So we need a new triangle whose sides have their midpoints at A, B and C.',
+  }, async (ctx) => {
+    ctx.tint([['AD', K.violet, 'text'], ['BE', K.violet, 'text'], ['CF', K.violet, 'text']]);
+    ctx.say();
+    const w = S.ideaW; S.ideaW = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, bBox(ctx), {}, 0.7)]));
+    const Mac = BD.Z, d = [BD.C[0] - BD.A[0], BD.C[1] - BD.A[1]];
+    const [s0, s1] = clipped(Mac, [Mac[0] - d[1], Mac[1] + d[0]], ctx.narrow ? [-4.6, -2.5, 3.6, 3] : [-4.8, -2.6, 3.8, 3.2]);
+    S.pbAC = {
+      line: segMob(s0, s1, K.lav, 1.6, 7),
+      mid: new Dot(Mac, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 16 }),
+      tk: [ticks(ctx, BD.A, Mac, 1, 0.75), ticks(ctx, Mac, BD.C, 1, 0.25)], // near the midpoint, clear of E
+      sq: rightMark(ctx, Mac, BD.C, s1, K.lav),
+    };
+    await ctx.play(AnimGroup([FadeIn(S.pbAC.mid, { runTime: 0.5 }), ...S.pbAC.tk.map((t) => t.show())]));
+    await ctx.play(AnimGroup([Create(S.pbAC.line, { runTime: 0.9 }), S.pbAC.sq.show()]));
+    await ctx.play(S.alt.flash(['B']));
+    await ctx.play(AnimGroup([S.feet.E.flash(), Indicate(S.pbAC.mid, { scale: 1.8, runTime: 0.8 })]));
+  });
+  const pbACMobs = () => S.pbAC && [S.pbAC.line, S.pbAC.mid, S.pbAC.tk.map((t) => t.mobs), S.pbAC.sq];
+
   // ---- the bigger triangle GHI
   const BG = WD.BIG;
+  // on a phone the big figure is small: the feet D and F (names and right-angle squares) step aside until all-three
+  const footSquare = (f) => S.alt.mobs.filter((m) => m instanceof PathMob && m.pts && m.pts.length === 3 && /^#fff(fff)?$/i.test(String(m.style.stroke || ''))
+    && dist(m.pts[0], f) < 0.8).sort((a, b) => dist(a.pts[0], f) - dist(b.pts[0], f))[0];
+  const asideDF = () => ['D', 'F'].flatMap((n) => [S.feet[n].lab, footSquare(FEET[n][0])]).filter(Boolean);
   const xt = (p, q, s = 0.8) => { const d = dist(p, q), u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; return [[p[0] - u[0] * s, p[1] - u[1] * s], [q[0] + u[0] * s, q[1] + u[1] * s]]; };
   const bigBox = (ctx) => (ctx.narrow ? [-5.8, -7, 9.8, 3] : BG.BOX);
   beat('big-triangle', {
-    learn: 'Its sides must be perpendicular to the altitudes, so parallel to ours: through each corner, a parallel to the side across.',
+    learn: 'Each altitude passes through its corner, so make each corner the middle of a new side: through it, a parallel to the side across.',
     teach: 'Watch the three parallel lines draw.',
     ask: 'How is the bigger triangle GHI made, and why that way?',
-    answer: 'Through each corner of △ABC draw the line parallel to the opposite side (through A parallel to BC, through B parallel to CA, through C parallel to AB). Each altitude is perpendicular to a side, so it is perpendicular to the parallel line too, which is what a perpendicular bisector needs.',
+    answer: 'Through each corner of △ABC draw the line parallel to the opposite side (through A parallel to BC, through B parallel to CA, through C parallel to AB). Each altitude already passes through its corner, which is to become the midpoint of a new side; and each altitude is perpendicular to a side, so it is perpendicular to the parallel line too, which is what a perpendicular bisector needs.',
   }, async (ctx) => {
     ctx.say();
-    const w = S.ideaW; S.ideaW = null;
-    await ctx.play(group([w && w.hide(), cam(ctx, bigBox(ctx), {}, 1)]));
+    const pb = pbACMobs(); S.pbAC = null;
+    S.aside = ctx.narrow ? asideDF() : [];
+    await ctx.play(group([fadeAnim(pb, 0.5), fadeAnim(S.aside, 0.5), cam(ctx, bigBox(ctx), {}, 1)]));
+    kill(pb);
     const lines = [[BG.G, BG.I, BD.B, BD.C, 1], [BG.H, BG.G, BD.C, BD.A, 2], [BG.I, BG.H, BD.A, BD.B, 3]];
     S.big = { lines: [], par: [] };
     for (const [p, q, a, b, n] of lines) {
@@ -564,6 +645,8 @@
     S.sh2 = shade([BD.B, BG.H, BD.C, BD.A], 0.12);
     await ctx.play(FadeIn(S.sh2, { runTime: 0.6 }));
     await ctx.play(LaggedStart([segFlash(BD.B, BG.H), segFlash(BD.C, BD.A), segFlash(BG.H, BD.C), segFlash(BD.A, BD.B)], { lagRatio: 0.5 }));
+    // on a phone the arrow marks crowd the small △ABC: they did their job, so they go
+    if (ctx.narrow) { await ctx.play(AnimGroup(S.big.par.map((p) => p.hide()))); S.big.parGone = true; }
   });
 
   beat('midpoint-b', {
@@ -587,7 +670,7 @@
   // the line of an altitude, drawn through the big triangle
   const altLine = (ctx, p, q) => { const [s, e] = clipped(p, q, BG.BOX); return segMob(s, e, K.violet, ctx.narrow ? 1.6 : 1.8, 4); };
   beat('perp', {
-    learn: 'BE ⊥ AC and GH ∥ AC, so BE ⊥ GH (Perpendicular to Parallels Property). So line BE is the perpendicular bisector of GH.',
+    learn: 'BE ⊥ AC and GH ∥ AC, so BE ⊥ GH (Perpendicular to Parallels Property). B is GH’s midpoint, so BE is GH’s perpendicular bisector.',
     teach: 'Watch the right angle copy to GH.',
     ask: 'Why is line BE the perpendicular bisector of GH?',
     answer: 'BE ⊥ AC (it is an altitude) and GH ∥ AC, so by the Perpendicular to Parallels Property BE ⊥ GH. It passes through B, the midpoint of GH, so it is GH’s perpendicular bisector.',
@@ -612,7 +695,7 @@
   }, async (ctx) => {
     ctx.say();
     // the arrows on the big lines sit where the new ticks go; they did their job
-    const bigPar = S.big.par.filter((_, i) => i % 2 === 1);
+    const bigPar = S.big.parGone ? [] : S.big.par.filter((_, i) => i % 2 === 1);
     if (bigPar.length) await ctx.play(AnimGroup(bigPar.map((p) => p.hide())));
     S.tk.push(ticks(ctx, BG.H, BD.C, 2), ticks(ctx, BD.C, BG.I, 2), ticks(ctx, BG.I, BD.A, 3), ticks(ctx, BD.A, BG.G, 3));
     S.altLines.C = altLine(ctx, BD.C, BD.F);
@@ -621,7 +704,9 @@
     S.rA = rightMark(ctx, BD.A, BG.I, BD.D);
     await ctx.play(AnimGroup([Create(S.altLines.C, { runTime: 0.8 }), S.tk[2].show(), S.tk[3].show(), S.rC.show()]));
     await ctx.play(AnimGroup([Create(S.altLines.A, { runTime: 0.8 }), S.tk[4].show(), S.tk[5].show(), S.rA.show()]));
-    await ctx.play(S.alt.showMeet());
+    // the feet D and F come back now that CF and AD are named
+    const back = S.aside || []; S.aside = null;
+    await ctx.play(group([back.length && FadeIn(back, { runTime: 0.5 }), S.alt.showMeet()]));
     await ctx.play(Indicate(S.alt.mobs.filter((m) => m instanceof Dot), { scale: 2, runTime: 0.8 }));
   });
 
@@ -637,7 +722,7 @@
     await ctx.play(group([fadeAnim(gone, 0.6), cam(ctx, bBox(ctx), {}, 1)]));
     kill(gone);
     for (const k of ['big', 'tk', 'altLines', 'rA', 'rB', 'rC']) S[k] = null;
-    S.Ocor = ptMob(ctx, BD.O, 'O', { dir: 40, r: 0, size: ctx.narrow ? 16 : 18 });
+    S.Ocor = ptMob(ctx, BD.O, 'O', { dir: 108, off: 8, r: 0, size: ctx.narrow ? 16 : 18 }); // straight up, between CF and BE, clear of D's square
     S.Olab = tag(ctx, 'orthocenter', BD.O, 160, K.violet, { gap: 16 });
     await ctx.play(Write(S.Ocor.lab, { runTime: 0.5 }));
     await ctx.play(Write(S.Olab, { runTime: 0.7 }));
@@ -719,17 +804,20 @@
   }, async (ctx) => {
     ctx.say();
     const dash = `${6 * ctx.uiScale} ${5 * ctx.uiScale}`;
-    S.yt.radii = [YT.P, YT.Q, YT.R].map((p) => segMob(YT.M, p, K.teal, 1.8, 8, dash));
+    // the three distances, teal dashes drawn over the sides (MP and MR lie on PR), each with one equal-length tick
+    S.yt.radii = [YT.P, YT.Q, YT.R].map((p) => segMob(YT.M, p, K.teal, 2, 12, dash));
     S.yt.M = new Dot(YT.M, { r: 6, style: { fill: K.lav, stroke: 'none' }, z: 18 });
     S.yt.Mlab = tag(ctx, 'circumcenter', YT.M, 60, K.lav, { gap: 12 });
     await ctx.play(AnimGroup([FadeIn(S.yt.M, { runTime: 0.5 }), Write(S.yt.Mlab, { runTime: 0.6 })]));
     await ctx.play(LaggedStart(S.yt.radii.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    S.yt.tk = [YT.P, YT.Q, YT.R].map((p) => ticks(ctx, YT.M, p, 1));
+    await ctx.play(AnimGroup(S.yt.tk.map((t) => t.show())));
     await ctx.play(Indicate(S.yt.O, { scale: 1.6, runTime: 0.8 }));
   });
 
   beat('drag-ortho', {
-    learn: 'Now drag C into the other two shapes, right and then obtuse, and watch the orthocenter O.',
-    teach: 'Drag the white dot C into all three shapes.',
+    learn: 'It’s acute now. Drag the white dot C to make it right, then obtuse, and watch the orthocenter O.',
+    teach: 'Drag the white dot C: right, then obtuse.',
     ask: 'As the triangle changes from acute to right to obtuse, where does the orthocenter go?',
     answer: 'Acute: O is inside. Right: O is at the right-angle corner. Obtuse: O is outside, and the altitudes and a side must be extended to find it.',
   }, async (ctx) => {
@@ -744,7 +832,7 @@
   const FOUR = [['perpBisector', K.lav, 10, 'circumcenter'], ['angleBisector', K.gold, 7.5, 'incenter'], ['median', K.pink, 5, 'centroid'], ['altitude', K.violet, 3, 'orthocenter']];
   const eqDone = (T) => dist(T.pt('C'), EQ.APEX) < 1e-6;
   beat('equilateral', {
-    learn: 'Now watch all four centers at once. Drag C until the triangle is equilateral, with all three sides equal.',
+    learn: 'Now watch all four centers at once. Drag the white dot C until the triangle is equilateral, with all three sides equal.',
     teach: 'Drag the white dot C to the top.',
     ask: 'What happens to the four centers when the triangle becomes equilateral?',
     answer: 'They slide together and land on one single point: in an equilateral triangle the circumcenter, incenter, centroid and orthocenter are the same point.',
@@ -789,7 +877,7 @@
 
   const EX = mid(BD.A, BD.B); // X, the midpoint of AB
   beat('equilateral-why', {
-    learn: 'C and X are each equally far from A and B, so CX is the perpendicular bisector of AB (Equidistant Points Theorem).',
+    learn: 'X is AB’s midpoint. C and X are each equally far from A and B, so CX is AB’s perpendicular bisector (Equidistant Points Theorem).',
     teach: 'Watch CX meet AB at a right angle.',
     ask: 'In equilateral △ABC with X the midpoint of AB, why is CX a perpendicular bisector, an altitude and a median?',
     answer: 'CA = CB and XA = XB, so C and X are both equidistant from A and B; by the Equidistant Points Theorem line CX is the perpendicular bisector of AB. So CX is perpendicular to AB through C (an altitude) and goes to the midpoint of AB (a median).',
@@ -822,7 +910,7 @@
   });
 
   beat('equilateral-angle', {
-    learn: 'And △ACX ≅ △BCX by S.S.S., so CX bisects $\\angle C$ too. Each line like CX plays all four roles: the four centers are one.',
+    learn: 'And △ACX ≅ △BCX by S.S.S., so CX bisects $\\angle C$ too. The same holds from A and from B, so the four centers are one point.',
     teach: 'Watch the two halves of angle C.',
     ask: 'Why does CX bisect ∠C, and why does that make the four centers one point?',
     answer: '△ACX ≅ △BCX by S.S.S. (CA = CB, XA = XB, CX shared), so ∠ACX = ∠BCX. The same holds from every corner, so each perpendicular bisector is also an angle bisector, a median and an altitude: the four sets of lines are the same three lines, and they meet at one point.',
@@ -836,11 +924,11 @@
     await ctx.play(LaggedStart(S.four.map((f) => f.showMeet()), { lagRatio: 0.3 }));
   });
 
-  // ================================================================== four families, four centers
+  // ================================================================== four kinds of lines, four centers
   const GR = WD.GRID;
   const NOTES = { perpBisector: 'equally far from the corners', angleBisector: 'equally far from the sides', median: 'the balance point', altitude: 'where the altitudes meet' };
   beat('four-centers', {
-    learn: 'Four families of lines, four centers. Each answers its own question; the gray notes say which.',
+    learn: 'Four kinds of lines, four centers. The gray note under each says what makes that center special.',
     teach: 'Read the four small triangles.',
     ask: 'Which four centers of a triangle has this chapter met, and what is each one?',
     answer: 'The circumcenter (perpendicular bisectors; equally far from the corners), the incenter (angle bisectors; equally far from the sides), the centroid (medians; the balance point) and the orthocenter (where the lines of the altitudes meet).',
@@ -875,7 +963,7 @@
     'In an equilateral triangle all four centers are one point.',
   ];
   beat('takeaway', {
-    learn: 'Keep these four. Each center answers its own question; only in an equilateral triangle do all four agree.',
+    learn: 'Keep these four. Each center answers its own question; in an equilateral triangle all four agree.',
     teach: 'Read the four points to keep.',
     ask: 'What are the four things to keep from this lesson?',
     answer: 'A median joins a corner to the midpoint of the side across from it; the medians always meet at the centroid, the balance point, which is always inside; the lines of the altitudes always meet at the orthocenter, which can be inside, at a corner or outside; in an equilateral triangle all four centers are one point.',
