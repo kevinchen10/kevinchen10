@@ -1,0 +1,2 @@
+{ "title": "The Circumference and Area of a Circle", "scripts": ["src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] } }
