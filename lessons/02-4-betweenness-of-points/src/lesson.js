@@ -2,7 +2,8 @@
 // the teacher's guide is built from them. S holds what later beats reuse; the first real beat (upside-down) resets it, so
 // replaying the beats up to any step always rebuilds the same picture.
 // Written for a first-time reader: each object is on screen before a caption names it or asks about it, each caption carries
-// one idea, every new word or sign (collinear, <, >, the small letters, A-B-C, theorem) is defined where it first appears,
+// one idea, every new word or sign (<, >, the small letters, A-B-C) is defined where it first appears (collinear and theorem
+// are recalled from earlier lessons, not defined again),
 // the proof is walked one step per beat, and a takeaway beat lists what to keep before the teaser.
 // Colors: coordinates teal, the path by way of the middle point (and the parts AB, BC) gold, the direct distance (the whole AC)
 // pink, the points and cities white; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
@@ -10,8 +11,8 @@
 // its picture is up, never more than three tinted names in one caption.
 // Before the proof, the learner drags B between A and C and watches AB + BC stay equal to AC; then the lesson asks why trying
 // places is not enough and how a distance could be written with letters, so each step of the proof has a reason already held.
-// Each rewritten equation moves its symbols (TransformMatchingTex): the numbers fly down from the bars into the sum, the gold
-// parts fly from the figure into step 3, the b's cancel in place, and AC flies up from step 4 to replace c - a.
+// Each rewritten equation moves its symbols (TransformMatchingTex): the numbers fly down from the bars into the sum, |a - b|
+// drops its bars to become b - a, the gold parts fly from the figure into step 3, the b's cancel in place, and AC flies up from step 4 to replace c - a.
 (function (root) {
   const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, Anim, TransformMatchingTex } = E;
   const MP = root.MAP;
@@ -124,6 +125,10 @@
   const LAB = { sf: [0, -24], lv: [0, -24], sfe: [0, -24], stl: [0, -24], min: [0, 28], den: [0, 28] }; // label offsets in px (y down)
   const FIRST = ['sf', 'lv', 'sfe'], SECOND = ['stl', 'min', 'den'];
   const NORTH = [-13.3, 6.8], NORTH_TIP = [-13.3, 4.5];
+  // Las Vegas's name on the whole map (px): a laptop puts it a little lower and left, under the gray dot and clear of the
+  // coast; a phone, where the map is small, puts it higher and right, above the coast
+  const lvWide = (ctx) => (ctx.narrow ? [18, -30] : [-12, -18]);
+  const lvClose = (ctx, runTime = 0.8) => Transform(S.city.lv.lab, { dx: (ctx.narrow ? 8 : LAB.lv[0]) * ctx.uiScale, dy: LAB.lv[1] * ctx.uiScale }, { runTime });
 
   function buildMap(ctx) {
     const ui = ctx.uiScale, fs = ctx.narrow ? 13 : 15;
@@ -135,11 +140,15 @@
       S.city[id] = {
         p: c.p,
         dot: new Dot(c.p, { r: 5.5, style: { fill: K.text, stroke: 'none' }, z: 12 }),
-        // on a phone San Francisco's name goes under its dot, clear of the leg lengths drawn above the gold path,
-        // and the names of Santa Fe and Las Vegas move a little apart
-        lab: Text(c.name, { at: c.p, dx: (ctx.narrow && id === 'sfe' ? -22 : ctx.narrow && id === 'lv' ? 8 : LAB[id][0]) * ui, dy: (ctx.narrow && id === 'sf' ? 24 : LAB[id][1]) * ui, size: fs, z: 13 }),
+        // on a phone San Francisco's name goes under its dot and a little left (clear of the leg lengths drawn above the
+        // gold path and of the Continue key), and Santa Fe's name moves a little left (away from Las Vegas's, clear of Back)
+        lab: Text(c.name, { at: c.p, dx: (ctx.narrow && id === 'sfe' ? -12 : ctx.narrow && id === 'lv' ? 8 : ctx.narrow && id === 'sf' ? -14 : LAB[id][0]) * ui, dy: (ctx.narrow && id === 'sf' ? 24 : LAB[id][1]) * ui, size: fs, z: 13 }),
       };
     }
+    // on the whole map Las Vegas's name sits between the gray dot of Phoenix and the coast: it gets its own place there,
+    // and goes back above its dot when the camera moves in (lvClose)
+    const [wx, wy] = lvWide(ctx);
+    S.city.lv.lab.set({ dx: wx * ui, dy: wy * ui });
     S.compass = [
       Line(NORTH, NORTH_TIP, { stroke: K.muted, width: 2, z: 5 }),
       W.chevron(NORTH_TIP, [0, -1], { stroke: K.muted, width: 2, z: 5 }),
@@ -230,7 +239,7 @@
     ctx.say();
     const w = pickable(ctx.scene, FIRST);
     dyn(w.mobs);
-    await ctx.play(AnimGroup([focus(FIRST), cam(ctx, Object.assign({}, CORR, { topPx: 60, botPx: 60 }), { runTime: 1.4 })]));
+    await ctx.play(AnimGroup([focus(FIRST), lvClose(ctx), cam(ctx, Object.assign({}, CORR, { topPx: 60, botPx: 60 }), { runTime: 1.4 })]));
     await ctx.play(LaggedStart(w.rings.map((r) => FadeIn(r, { runTime: 0.5 })), { lagRatio: 0.2 }));
     const g = await ctx.ask(w, { default: 'lv' });
     ctx.say(g === 'lv'
@@ -289,7 +298,7 @@
 
   // ---------------------------------------------------------------- 5 collinear
   beat('collinear', {
-    learn: 'Points on one line are *collinear* (“co-” means together). The first three nearly are; “between” needs collinear points.',
+    learn: 'Recall: points on one line are *collinear*. “Between” needs collinear points, and the first three only nearly are. Keep that in mind.',
     teach: '“Between”: only for collinear points.',
     ask: 'Why are San Francisco, Las Vegas and Santa Fe only nearly collinear, and the other three noncollinear?',
     answer: 'The line from San Francisco to Santa Fe passes just below Las Vegas, so no line holds all three exactly. St. Louis, Minneapolis and Denver form a triangle, far from any one line.',
@@ -322,7 +331,7 @@
   const tripSpec = (ctx, box, more) => Object.assign({}, box, { topPx: 52, botPx: 62, ins: merge(more, { top: TOPROWS(ctx) }) });
   beat('two-trips', {
     learn: 'Two paths on the map from San Francisco to Santa Fe. Pink: straight there, 923 miles. Gold: bent, by way of Las Vegas.',
-    teach: 'Pink: straight. Gold: via Las Vegas.',
+    teach: 'Pink: straight. Gold: by way of Las Vegas.',
     ask: 'Which path is longer, the pink one or the gold one?',
     answer: 'The gold one: going by way of Las Vegas bends the path, and the straight path is the shortest.',
   }, async (ctx) => {
@@ -367,7 +376,7 @@
   });
 
   beat('detour-far', {
-    learn: 'Now St. Louis to Denver: 795 miles straight. Via Minneapolis, far off that path: ${466 + 698 = 1{,}164}$, or 369 more.',
+    learn: 'Now St. Louis to Denver: 795 miles straight. By way of Minneapolis, far off that path: ${466 + 698 = 1{,}164}$, or 369 more.',
     teach: 'St. Louis to Denver, via Minneapolis.',
     ask: 'Why does the bend at Minneapolis add so much more than the bend at Las Vegas?',
     answer: 'Minneapolis is far off the line from St. Louis to Denver, so the two legs add up to much more than the direct distance.',
@@ -430,7 +439,7 @@
   });
 
   beat('ruler-abc', {
-    learn: 'Lay a ruler along the line. Each point gets a number, its *coordinate*, as in the Ruler Postulate: $A$ is at 4, $B$ at 5, $C$ at 7.',
+    learn: 'A ruler lies along the line. Each point gets a number, its *coordinate*, as in the Ruler Postulate: $A$ is at 4, $B$ at 5, $C$ at 7.',
     teach: 'A ruler under the points: 4, 5 and 7.',
     ask: 'What are the coordinates of A, B and C?',
     answer: '4, 5 and 7.',
@@ -458,7 +467,7 @@
   });
 
   beat('other-way', {
-    learn: 'Turn the ruler around. Now $A$ is at 7, $B$ at 6 and $C$ at 4. Is $B$ still between $A$ and $C$? Tap Yes or No below.',
+    learn: 'The ruler turns around. Now $A$ is at 7, $B$ at 6 and $C$ at 4. Is $B$ still between $A$ and $C$? Tap Yes or No below.',
     teach: 'Tap Yes or No: is $B$ still between?',
     ask: 'With the ruler turned around, why is B still between A and C?',
     answer: 'Its coordinate is still between the other two: 7 > 6 > 4.',
@@ -466,7 +475,8 @@
     tints(ctx, TT.c764);
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes.' }, { id: 'no', text: 'No.' }]));
-    await ctx.play(AnimGroup([S.nl.flip(5.5, { runTime: 2 }), tintNums(S.nl, [7, 6, 4], 1.2)]));
+    // the row 4 < 5 < 7 dims while the ruler reads 7, 6, 4, so it can't be read as the new numbers
+    await ctx.play(AnimGroup([S.nl.flip(5.5, { runTime: 2 }), tintNums(S.nl, [7, 6, 4], 1.2), Transform(S.ineq, { opacity: 0.35 }, { runTime: 1.2 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
     ctx.say(g === 'yes'
@@ -522,7 +532,8 @@
     S.dyn = S.dyn.filter((m) => m !== S.abc);
     await ctx.play(AnimGroup([FadeOut(S.abc, { runTime: 0.4 }), Write(S.def, { runTime: 1.8 })]));
     await ctx.play(Write(S.defWhen, { runTime: 0.9 }));
-    await ctx.play(Indicate(S.ineq, { scale: 1.1, runTime: 0.8 }));
+    // both orders count, so the first row comes back to full strength as it pulses
+    await ctx.play(AnimGroup([Transform(S.ineq, { opacity: 1 }, { runTime: 0.5 }), Indicate(S.ineq, { scale: 1.1, runTime: 0.8 })]));
     await ctx.play(Indicate(S.ineq2, { scale: 1.1, runTime: 0.8 }));
   });
 
@@ -543,7 +554,7 @@
     return { bars, tags };
   }
   beat('parts', {
-    learn: 'Turn the ruler back. Two capital letters, like $AB$, mean a distance: ${AB = 5 - 4 = 1}$ and ${BC = 7 - 5 = 2}$. Gold bars show them.',
+    learn: 'The ruler turns back to 4, 5, 7. Two capital letters, like $AB$, mean a distance: ${AB = 5 - 4 = 1}$ and ${BC = 7 - 5 = 2}$.',
     teach: 'Gold bars: ${AB = 1}$ and ${BC = 2}$.',
     ask: 'Use the coordinates to find AB and BC.',
     answer: 'AB = 5 − 4 = 1 and BC = 7 − 5 = 2.',
@@ -638,8 +649,9 @@
     const w = (S.drag = W.dragPoint(ctx.scene, [S.nl.x(st.b)[0], 0], { bounds: [Math.min(...xs), 0, Math.max(...xs), 0], label: 'The white dot at B: drag it along the line between A and C',
       onRelease: () => place() }));
     dyn(w.mobs);
-    if (!ctx.rebuilding) await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
-    else ctx.scene.add(S.counter);
+    // B is about to leave 5, so the ruler's own 5 stops glowing; only A's 4 and C's 7 stay teal
+    if (!ctx.rebuilding) await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }), tintNums(S.nl, [4, 7])]));
+    else { ctx.scene.add(S.counter); await ctx.play(tintNums(S.nl, [4, 7])); }
     let told = false;
     const place = () => {
       if (st.b === LIVE.start || st.places.includes(st.b)) return;
@@ -670,7 +682,7 @@
   });
 
   beat('theorem', {
-    learn: 'If $B$ is between $A$ and $C$, then ${AB + BC = AC}$: the *Betweenness of Points Theorem*. A *theorem* is a statement we prove.',
+    learn: 'If $B$ is between $A$ and $C$, then ${AB + BC = AC}$: the *Betweenness of Points Theorem*. Like any theorem, it must be proved.',
     teach: 'The Betweenness of Points Theorem.',
     ask: 'State the Betweenness of Points Theorem.',
     answer: 'If A-B-C, then AB + BC = AC.',
@@ -716,7 +728,7 @@
   };
   const PROOF = (flip) => {
     const v = (s) => co(s);
-    const both = `${v('a')}<${v('b')}<${v('c')}\\text{ or }${v('a')}>${v('b')}>${v('c')}`;
+    const both = `\\text{If }${DASH}\\text{: }${v('a')}<${v('b')}<${v('c')}\\text{ or }${v('a')}>${v('b')}>${v('c')}`;
     const [ab, bc, ac] = flip ? ['a-b', 'b-c', 'a-c'] : ['b-a', 'c-b', 'c-a'];
     const two = (x, y) => `\\lvert ${v(x)}-${v(y)}\\rvert`;
     // the b that is added and the b that is subtracted, struck through
@@ -730,7 +742,7 @@
     ];
   };
   // the figure beside the proof: A, B, C on a line, their coordinates as letters, the two parts end to end over the whole
-  const plift = (ctx) => (ctx.narrow ? { part: 32, whole: 62 } : LIFT); // lower bars on a phone: the table and the key buttons leave little height
+  const plift = (ctx) => (ctx.narrow ? { part: 44, whole: 74 } : LIFT); // a little lower on a phone, still clear of the point names
   function proofFigure(ctx, flip) {
     const PL = plift(ctx);
     const nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [3.8, 7.2], ticks: { every: 100, label: 0 }, id: flip ? 'pf2' : 'pf1' });
@@ -770,7 +782,7 @@
 
   // ---------------------------------------------------------------- idea: write a distance with letters
   beat('idea', {
-    learn: 'In a proof the coordinates are letters, $a$, $b$ and $c$: any numbers at all. How could we write the distance $AB$ using $a$ and $b$?',
+    learn: 'In a proof the coordinates are letters that stand for any numbers. How could we write the distance $AB$ using $a$ and $b$?',
     teach: 'Ask: how can $AB$ be written with $a$ and $b$?',
     ask: 'Which earlier rule turns the distance AB into the coordinates a and b?',
     answer: 'The Ruler Postulate: the distance between two points is the absolute value of the difference of their coordinates, AB = |a − b|.',
@@ -778,7 +790,8 @@
     await wipe(ctx);
     tints(ctx, TT.AB, TT.ab);
     ctx.say();
-    await proofStart(ctx, false, !ctx.narrow);
+    // no arrow yet: which way the numbers grow is chosen only in step 2
+    await proofStart(ctx, false, false);
     const f = S.fig;
     await ctx.play(LaggedStart([Create(f.bars.a, { runTime: 0.7 }), Write(f.ask, { runTime: 0.6 })], { lagRatio: 0.5 }));
     await ctx.wait(0.6);
@@ -786,7 +799,7 @@
   });
 
   beat('proof-plan', {
-    learn: 'The Ruler Postulate gives ${AB = |a - b|}$. Which is bigger, $a$ or $b$? The definition says: step 1, ${a < b < c}$ or ${a > b > c}$.',
+    learn: 'Ruler Postulate: ${AB = |a - b|}$. To remove the absolute value, we need the bigger of $a$ and $b$. Step 1, the definition: ${a < b < c}$ or ${a > b > c}$.',
     teach: 'Step 1: ${a < b < c}$ or ${a > b > c}$.',
     ask: 'Where does step 1 come from, and why do we need it?',
     answer: 'From the definition of betweenness: if A-B-C, then a < b < c or a > b > c. It tells us which coordinate is bigger, so the absolute values can be written without bars.',
@@ -799,21 +812,25 @@
   });
 
   beat('proof-step2', {
-    learn: 'Say ${a < b < c}$. Step 2, Ruler Postulate: ${AB = |a - b| = b - a}$, as $b$ is bigger; likewise ${BC = c - b}$.',
+    learn: 'Take the case ${a < b < c}$. Step 2, Ruler Postulate: ${AB = |a - b| = b - a}$, since $b$ is bigger; likewise ${BC = c - b}$.',
     teach: 'Step 2: ${AB = b - a}$ and ${BC = c - b}$.',
     ask: 'Why is |a − b| equal to b − a here?',
     answer: 'Because b is bigger than a, so b − a is the difference that isn’t negative.',
   }, async (ctx) => {
-    tints(ctx, TT.parts);
+    tints(ctx, TT.parts, TT.b);
     ctx.say();
     const f = S.fig;
+    // the case is chosen: an arrow shows the numbers growing to the right, from a toward c
+    await ctx.play(AnimGroup([Create(f.ar, { runTime: 0.7 }), FadeIn(f.head, { runTime: 0.4 }), Write(f.word, { runTime: 0.6 })]));
     await ctx.play(S.proof.show({ from: 's2', upTo: 's2' }));
-    await ctx.play(AnimGroup([FadeOut(f.abs, { runTime: 0.5 }), LaggedStart([Write(f.tags[0], { runTime: 0.6 }), Create(f.bars.b, { runTime: 0.7 }), Write(f.tags[1], { runTime: 0.6 })], { lagRatio: 0.4 })]));
+    // |a - b| loses its bars and a and b trade places: b - a; then the second gold bar and its length c - b
+    await ctx.play(TransformMatchingTex(f.abs, f.tags[0], { runTime: 1.2 }));
+    await ctx.play(LaggedStart([Create(f.bars.b, { runTime: 0.7 }), Write(f.tags[1], { runTime: 0.6 })], { lagRatio: 0.4 }));
   });
 
   beat('proof-step3', {
-    learn: 'Step 3 adds the two, by the addition property of equality: the gold lengths ${b - a}$ and ${c - b}$ go into the sum ${AB + BC}$.',
-    teach: 'Step 3: add the two distances.',
+    learn: 'Step 3 adds the two equations of step 2 (addition property of equality): ${AB + BC = (b - a) + (c - b)}$.',
+    teach: 'Step 3: add the two equations of step 2.',
     ask: 'Why may we add the two equations of step 2?',
     answer: 'By the addition property of equality: adding equal amounts to equal amounts gives equal sums, so AB + BC = (b − a) + (c − b).',
   }, async (ctx) => {
@@ -864,17 +881,20 @@
     ask: 'Which property justifies the last step, and from which steps?',
     answer: 'Substitution, from steps 3 and 4: AC = c − a, so AC may replace c − a.',
   }, async (ctx) => {
-    tints(ctx, TT.whole);
+    tints(ctx, TT.parts, TT.whole);
     ctx.say();
     const p = S.proof;
     const w = (S.opts = options(ctx, [{ id: 'subst', text: 'Substitution' }, { id: 'refl', text: 'Reflexive' }, { id: 'mult', text: 'Multiplication' }]));
-    // on a phone the figure may come 8 px closer to the keys than their usual margin (its own padding still clears them)
-    const kb = w.inset();
-    if (ctx.narrow) kb.bottom -= Math.round(8 * ctx.uiScale);
+    // on a phone the figure may come 8 px closer to the keys and 10 px closer to the table than their usual margins (its
+    // own padding still clears both), so A to C keeps its width under the raised bars
+    const kb = w.inset(), tb = p.inset();
+    if (ctx.narrow) { kb.bottom -= Math.round(8 * ctx.uiScale); tb.top -= Math.round(10 * ctx.uiScale); }
     const num = cellOf(p, 's5', 'n'), st = cellOf(p, 's5', 's');
     // step 5 starts as the end of step 3, AB + BC = c - a; then c - a fades and AC flies down from step 4 into its place
     const from = new Label(`${go('AB+BC')}=${co('c')}-${co('a')}`, { space: 'hud', at: st.at, align: st.align, valign: st.valign, size: st.size, z: st.z });
-    await ctx.play(AnimGroup([cam(ctx, figSpec(ctx, merge(p.inset(), kb)), { runTime: 0.8 }), Write(num, { runTime: 0.4 }), Write(from, { runTime: 0.8 })]));
+    // on a phone the answer boxes take the room under the line, so the arrow of step 2 gives way to them
+    const f = S.fig, arrow = ctx.narrow ? [f.ar, f.head, f.word].filter(hasKid) : [];
+    await ctx.play(AnimGroup([cam(ctx, figSpec(ctx, merge(tb, kb)), { runTime: 0.8 }), Write(num, { runTime: 0.4 }), Write(from, { runTime: 0.8 }), arrow.length ? FadeOut(arrow, { runTime: 0.5 }) : null].filter(Boolean)));
     await ctx.play(TransformMatchingTex(from, st, { extra: [cellOf(p, 's4', 's')], key: [['c-a', null]], runTime: 1.3 }));
     p.blank('s5', 'r');
     await ctx.play(w.show());
@@ -1001,7 +1021,8 @@
     const direct = dyn(trip([sf, sfe], K.direct, { width: 3 }));
     const via = dyn(trip([sf, lv, sfe], K.path, { width: 3, z: 9 }));
     await ctx.play(LaggedStart([Create(direct, { runTime: 1.2 }), Create(via, { runTime: 1.4 })], { lagRatio: 0.4 }));
-    const row = dyn(line(ctx, `${go('417+516=933')}\\;\\ne\\;${pk('923')}`, topRowY(ctx, 0), 24));
+    // the same "vs" as the rows of the two paths earlier, so no new sign is needed
+    const row = dyn(line(ctx, `${go('417+516=933')}\\;\\;\\text{vs}\\;\\;${pk('923')}`, topRowY(ctx, 0), 24));
     await ctx.play(Write(row, { runTime: 1.2 }));
     // zoom toward Las Vegas: the gold path bends just above the straight pink one
     const zoom = Object.assign(ctx.narrow ? { x0: 8.6, x1: 12.4, y0: 1.2, y1: 2.3 } : { x0: 7.4, x1: 15.0, y0: 0.8, y1: 2.45 }, { topPx: 80, botPx: 60, ins: { top: TOPROWS(ctx) - 20 * ctx.uiScale } });

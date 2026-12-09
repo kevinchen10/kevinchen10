@@ -28,7 +28,7 @@ test('collinear: the line from San Francisco to Santa Fe is labeled nearly colli
   await settle(page);
   await page.waitForFunction(() => /noncollinear/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   assert.match(await stageText(page), /nearly collinear/);
-  assert.match(await capText(page), /^Points on one line are collinear \(“co-” means together\)\. The first three nearly are/);
+  assert.match(await capText(page), /^Recall: points on one line are collinear\. “Between” needs collinear points, and the first three only nearly are\./);
   await ctx.close();
   // the teaching direction after the first guess names the line that is drawn
   const t = await open(LAPTOP, '?mode=teach');
@@ -82,7 +82,7 @@ test('detour: 923 direct, 417 and 516 by way of Las Vegas, 933 against 923; then
   assert.ok(t.includes('466+698=1,164'), 'the second trip sum');
   assert.ok(t.includes('795'), 'the direct distance of the second trip');
   assert.ok(t.includes('(+369)'), 'the extra of the second trip');
-  assert.match(await capText(b.page), /Via Minneapolis, far off that path: 466\+698=1,164, or 369 more/);
+  assert.match(await capText(b.page), /By way of Minneapolis, far off that path: 466\+698=1,164, or 369 more/);
   assert.equal(await b.page.evaluate(() => document.querySelectorAll('[data-opt]').length), 0, 'the answer boxes are gone');
   await b.ctx.close();
   const a = await open(LAPTOP, '?mode=learn');
@@ -165,7 +165,7 @@ test('sum: AB = 1, BC = 2, AC = 3 and AB + BC = AC, then the theorem named in it
   await settle(page);
   await page.waitForFunction(() => /Betweenness of Points Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   assert.match(norm(await stageText(page)), /IfA-B-C,thenAB\+BC=AC/);
-  assert.match(await text(page, '#caption'), /A theorem is a statement we prove/);
+  assert.match(await text(page, '#caption'), /Like any theorem, it must be proved\./);
   await ctx.close();
 });
 
@@ -245,6 +245,10 @@ test('proof: five rows, the last reason blank until the guess, then filled with 
   assert.match(t, /AB\+BC=\(b−a\)\+\(c−b\)=c−a/);
   assert.match(t, /AB=\|a−b\|=b−aBC=\|b−c\|=c−b/);
   assert.match(t, /AC=\|a−c\|=c−a/);
+  // step 1 states the given A-B-C that the definition needs
+  assert.match(t, /IfA-B-C:a<b<cora>b>c/);
+  // the caption tints AB + BC gold and AC pink, as in the table
+  assert.match(await capText(b.page), /AB\+BC/);
   await b.ctx.close();
 });
 
@@ -258,8 +262,14 @@ test('the proof is written one step per screen before the guess', async () => {
   };
   assert.deepEqual(await rowsAt('idea'), [], 'the question comes before any row');
   assert.match(norm(await stageText(page)), /\?/, 'a question mark over the gold bar');
+  assert.doesNotMatch(norm(await stageText(page)), /numbersgrow/, 'no direction is chosen before step 2');
+  assert.match(await capText(page), /^In a proof the coordinates are letters that stand for any numbers\./);
   assert.deepEqual(await rowsAt('proof-plan'), ['s1']);
+  assert.match(await capText(page), /To remove the absolute value, we need the bigger of a and b\. Step 1, the definition/);
+  assert.doesNotMatch(norm(await stageText(page)), /numbersgrow/, 'the case is chosen only in step 2');
   assert.deepEqual(await rowsAt('proof-step2'), ['s1', 's2']);
+  assert.match(await capText(page), /^Take the case a<b<c\. Step 2/);
+  assert.match(norm(await stageText(page)), /numbersgrow/, 'the arrow comes with the case a < b < c');
   assert.deepEqual(await rowsAt('proof-step3'), ['s1', 's2', 's3']);
   const s3 = () => page.evaluate(() => document.querySelector('[data-row="s3"][data-cell="s"]').textContent.replace(/[\s\u200b]+/g, ''));
   assert.doesNotMatch(await s3(), /\)=c/, 'step 3 first shows only the sum of the two parts');
@@ -328,13 +338,13 @@ test('no red cross on any guess beat but the last: a wrong pick elsewhere is onl
   await ctx.close();
 });
 
-test('resolve: back to the map, 417 + 516 ≠ 923, and the zoom shows Las Vegas just off the line', async () => {
+test('resolve: back to the map, 417 + 516 = 933 vs 923, and the zoom shows Las Vegas just off the line', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'resolve'));
   await settle(page);
   await page.waitForFunction(() => /just off the line/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   const t = norm(await stageText(page));
-  assert.match(t, /417\+516=933.{1,2}923/);
+  assert.match(t, /417\+516=933vs923/);
   assert.match(t, /LasVegas/);
   assert.match(await capText(page), /^Back to the map\. If Las Vegas were exactly between, the theorem says 417\+516 would be 923\. It’s 933: Las Vegas is only nearly between\./);
   await ctx.close();

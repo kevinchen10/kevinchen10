@@ -108,7 +108,7 @@
     "who": "Archimedes (c. 287–212 BC)",
     "source": "On the Sphere and Cylinder, Book I, first assumption (trans. T. L. Heath, 1897)",
     "attributed": false,
-    "ask": "San Francisco, Las Vegas and Santa Fe sit nearly on one line. Why does a stop in Las Vegas add almost nothing to the trip, while a stop far off the line adds a lot?",
+    "ask": "San Francisco, Las Vegas and Santa Fe sit nearly on one line. Why does bending the path through Las Vegas add almost nothing, while a bend far off the line adds a lot?",
     "answer": "If B is between A and C, then AB + BC = AC. A point off the line makes a bent path, and the straight path is the shortest, so AB + BC is more than AC."
   },
   "02-5-line-segments": {
