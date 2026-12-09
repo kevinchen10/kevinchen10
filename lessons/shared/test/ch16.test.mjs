@@ -299,6 +299,64 @@ for (const vp of VPS) {
     close(Math.hypot(r.bTip[0] + 3, r.bTip[1]), 0.4, 2e-3, 'tip 0.4 along'); close(r.bBow, -0.06, 1e-12);
     closeV(r.mf.D, [-1.75, 0.5]); closeV(r.mf.E, [1.4, 0.5]); closeV(r.mf.G, [0, 0.5]); closeV(r.mf.F, [-3.5, 0.5]); closeV(r.mf.H, [2.8, 0.5]);
     close(r.mfBow, 0.06, 1e-12, 'BC bends toward A');
+    // sp.cap: the visible parts of the halves above and below the equator at pitch 20, then from straight above
+    const cap = await h.ev(() => {
+      const { ll } = CH16, sp = CH16.sphere(scene, { R: 3, pitch: 20 });
+      const nC = sp.cap('n', [0, 0, 1], { color: '#5cd0b3' }), sC = sp.cap('s', [0, 0, -1], { color: '#f0ac5f' });
+      sp.show().finish(); scene.render();
+      const areaOf = (P) => Math.abs(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+      const inside = (P, w) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > w[1]) !== (b[1] > w[1]) && w[0] < (b[0] - a[0]) * (w[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+      const V = sp.view(), up = V.project(ll(45, 0)), down = V.project(ll(-45, 0));
+      const out = { n: areaOf(nC.fillMob.pts), s: areaOf(sC.fillMob.pts), nIn: [inside(nC.fillMob.pts, up), inside(nC.fillMob.pts, down)], sIn: [inside(sC.fillMob.pts, up), inside(sC.fillMob.pts, down)],
+        pole: sC.pole(), z: nC.fillMob.z, fill: [nC.fillMob.style.fill, nC.fillMob.style.fillOpacity] };
+      sp.setView({ pitch: 90 }); scene.render();
+      out.top = [areaOf(nC.fillMob.pts), nC.fillMob.vis, sC.fillMob.vis];
+      sp.destroy();
+      return out;
+    });
+    const sin20 = Math.sin(20 * Math.PI / 180);
+    close(cap.n, 9 * Math.PI * (1 + sin20) / 2, 0.02, 'the north half: half the disk and half the equator ellipse');
+    close(cap.s, 9 * Math.PI * (1 - sin20) / 2, 0.02, 'the south half');
+    assert.deepEqual(cap.nIn, [true, false]); assert.deepEqual(cap.sIn, [false, true]);
+    closeV(cap.pole, [0, 0, -1]); assert.equal(cap.z, 4); assert.deepEqual(cap.fill, ['#5cd0b3', 0.15]);
+    close(cap.top[0], 9 * Math.PI, 0.02, 'from above, the north half is the whole disk'); assert.deepEqual(cap.top.slice(1), [1, 0]);
+    // quad: the built-in right-angle marks and leg ticks are reachable; a shade waits until it plays
+    const qd = await h.ev(() => {
+      scene.clear();
+      const Q = CH16.quad(scene, { A: [-3, -1.5], B: [3, -1.5], bow: 0.08 });
+      const n0 = Q.mobs.length, mA = Q.mark('A', { color: '#ee8fc6' }), mA2 = Q.mark('A'), mB = Q.mark('B');
+      const out = { same: mA === mA2, differ: mA !== mB, n: Q.mobs.length - n0, stroke: mA.style.stroke, ticks: Q.legTicks.mob === Q.legTicks.mobs[0] && Q.mobs.includes(Q.legTicks.mob) };
+      Q.show().finish();
+      const f = Q.legTicks.flash(); out.flash = typeof f.finish === 'function'; f.begin(scene); f.update(0.5); out.wide = Q.legTicks.mob.style.width > 2; f.finish(); out.back = Q.legTicks.mob.style.width;
+      const fills = () => scene.mobs.filter((m) => m.style && m.style.fill === '#5cd0b3');
+      const a = E.Succession([Q.hide(), Q.show(), Q.shade('#5cd0b3')]);
+      out.before = fills().length; a.begin(scene); a.update(0.3); out.early = fills().length; a.finish(); out.after = fills().map((m) => [m.style.opacity, m.style.fillOpacity]);
+      const b = Q.shade('#5cd0b3', { half: 'left' }); out.kept = fills().length; b.finish(); out.swapped = fills().length;
+      Q.shade(null); out.cleared = fills().length;
+      Q.destroy();
+      return out;
+    });
+    assert.deepEqual(qd, { same: true, differ: true, n: 0, stroke: '#ee8fc6', ticks: true, flash: true, wide: true, back: 2, before: 0, early: 0, after: [[1, 0.15]], kept: 1, swapped: 1, cleared: 0 });
+    // midfig: pieces of drawn segments flash too, in the stroke of the segment they lie on; FH as its three parts
+    const fl = await h.ev(() => {
+      scene.clear();
+      const M = CH16.midfig(scene, { A: [0, 3], B: [-3.5, -2], C: [2.8, -2], bow: 0.06, colors: { de: '#f0ac5f', fh: '#5cd0b3' } });
+      M.setStage('legs');
+      const a = M.flash(['DG', 'GE', 'AD', 'FH']), before = new Set(scene.mobs);
+      const out = { n: a.anims.length };
+      a.begin(scene); a.update(0.5);
+      out.copies = scene.mobs.filter((m) => !before.has(m) && m.pts && m.partial[1] > m.partial[0]).map((m) => [m.style.stroke, Math.hypot(m.pts[1][0] - m.pts[0][0], m.pts[1][1] - m.pts[0][1]) > 0.1]);
+      a.finish(); out.left = scene.mobs.filter((m) => !before.has(m)).length;
+      out.thrown = [];
+      for (const ids of [['DZ'], ['Q'], ['ABC']]) { try { M.flash(ids); out.thrown.push(null); } catch (e) { out.thrown.push(/CH16.midfig/.test(e.message)); } }
+      M.destroy();
+      return out;
+    });
+    assert.equal(fl.n, 4);
+    assert.deepEqual(fl.copies.slice(0, 3), [['#f0ac5f', true], ['#f0ac5f', true], ['#FFFFFF', true]], 'DG, GE on DE; AD on AB');
+    assert.ok(fl.copies.length >= 4 && fl.copies.slice(3).every(([c]) => c === '#5cd0b3'), `FH in colors.fh ${JSON.stringify(fl.copies)}`);
+    assert.equal(fl.left, 0, 'the flashes leave nothing behind');
+    assert.deepEqual(fl.thrown, [true, true, true]);
     // midfig: setStage('quad') gives the picture of the stages finished in order
     const stages = await h.ev(() => {
       const make = () => CH16.midfig(scene, { A: [0, 3], B: [-3.5, -2], C: [2.8, -2], bow: 0.06, colors: { de: '#f0ac5f', bc: '#ee8fc6', fh: '#f0ac5f', ag: '#5cd0b3', legs: '#c7b8f5' } });
@@ -339,6 +397,9 @@ for (const vp of VPS) {
       const labels = [...document.querySelectorAll('#labels .lbl')].filter((l) => +(l.style.opacity || 1) > 0.5).map((l) => { const r = l.getBoundingClientRect(); return { x: r.x - svg.x, y: r.y - svg.y, w: r.width, h: r.height }; });
       return { S, t, opts, ro, labels, scroll: document.documentElement.scrollWidth <= window.innerWidth, place: __t.tb.inset() };
     });
+    // the text size on screen: at least 14 px on a 360 px phone (the stacked layout pads cells 4 px a side)
+    const px = await h.ev(() => __t.tb.mobs.filter((m) => m.el && m.content !== undefined).map((m) => parseFloat(m.el.style.fontSize) * m.scale));
+    if (vp === 'phone360') assert.ok(Math.min(...px) >= 14, `table text ${Math.min(...px).toFixed(2)} px`);
     const inStage = (r) => r.x >= -1 && r.y >= -1 && r.x + r.w <= g.S.w + 1 && r.y + r.h <= g.S.h + 1;
     const apart = (a, b) => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
     assert.ok(inStage(g.t), `the table is on stage ${JSON.stringify(g.t)}`);
@@ -359,6 +420,18 @@ for (const vp of VPS) {
     assert.equal(await h.ev(() => scene.mobs.filter((m) => m.style && m.style.stroke === '#58C4DD').length), 1, 'a truth-blue frame');
     await h.ev(() => __t.tb.unmark('sum', 1));
     assert.equal(await h.ev(() => scene.mobs.filter((m) => m.style && m.style.stroke === '#58C4DD').length), 0);
+    // a mark and a strike come back with the table after a hide; marking again adds nothing
+    const blues = () => h.ev(() => scene.mobs.filter((m) => m.style && m.style.stroke === '#58C4DD').length);
+    await h.ev(() => { __t.tb.mark('sum', 1); __t.tb.hide().finish(); });
+    assert.equal(await blues(), 0, 'hidden with the table');
+    await h.ev(() => __t.tb.show().finish());
+    assert.equal(await blues(), 1, 'back with show()');
+    assert.equal(await h.ev(() => scene.mobs.filter((m) => m.style && m.style.stroke === '#888888' && m.style.width === 2.5).length), 1, 'the strike is back');
+    await h.ev(() => { __t.tb.mark('sum', 1); __t.tb.hide().finish(); __t.tb.mark('sum', 1); });
+    assert.equal(await blues(), 1, 'mark() after a hide puts the frame back');
+    await h.ev(() => { __t.tb.show().finish(); __t.tb.mark('sum', 1); });
+    assert.equal(await blues(), 1, 'one frame');
+    await h.ev(() => __t.tb.unmark('sum', 1));
     const full = await h.ev(() => __t.tb.rect());
     await h.ev(() => __t.tb.shrink().finish());
     const small = await h.ev(() => __t.tb.rect());

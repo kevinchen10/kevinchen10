@@ -49,6 +49,9 @@
 //     sp.angle(id, v, a, b, { color, label ('' | KaTeX | 'measure' | (deg) => KaTeX), right 'auto', radius 0.35 (world units) })
 //       -> + value(), set(v, a, b) | set(style): drawn in the tangent plane at v; a square when |value − 90| < 0.5; label on the
 //       bisector; hidden while v is on the far half
+//     sp.cap(id, n, { color '#888888', opacity 0.15 }) -> + pole(), set(n | style): a fill (no stroke) of the visible part of the
+//       hemisphere p·n >= 0: the near run of the great circle with pole n, closed by the rim arc on n's side (the whole disk when
+//       n points straight at the viewer, nothing when straight away); flash() raises its opacity there and back
 //     sp.plane(id, n, d, { color '#888888', opacity 0.1, size 4.2, cut true, cutColor }) -> + d(), set(d), to(d, { runTime 1 }),
 //       cutRadius() (R·√(1 − d²), 0 when |d| ≥ 1): the plane ⊥ n at d·n, a square of half-size `size`, with its cut circle
 //     sp.axis(id, n, { color '#888888', dash true, extend 1.15 }): the diameter through ±n (the inside half behind O dashed)
@@ -72,11 +75,13 @@
 //     -> { mobs, p(id) -> fn point ('A' … 'D'), angle(id) (interior, degrees; 90 at A and B), baseLen(), legLen(id), summitLen(),
 //          set({ hA, hB, bow }) (instant), to({ hA, hB, bow }, { runTime 1.2 }) -> Anim, mid() -> { M, N } (fn points),
 //          midline({ color, rights true }) -> { seg (CH5.seg), line, marks, mobs, show, hide, flash, set, len, region },
-//          mark(id, { color, label, right 'auto', radius 34 (px) }) -> AN.arc (made once; later calls restyle it),
+//          mark(id, { color, label, right 'auto', radius 34 (px) }) -> AN.arc (made once; later calls restyle it; with rights on,
+//            'A' and 'B' return the built-in right-angle marks, restyled), legTicks -> { mob, mobs, show, flash } (the leg ticks),
 //          point(id, p, { name, labelDir 'auto' | deg, color }) -> { p(), mobs, show, hide, flash },
 //          seg(id, p, q, { color, dash, ticks, label }) -> CH5.seg (p, q: points, functions, roles or point ids),
 //          ticks(sideId, n) ('AB', 'BC', 'CD', 'DA', either order; instant, with show() -> Anim), shade(color | null,
-//          { opacity 0.15, half null | 'left' (the A side of MN) | 'right' }) -> Anim (applied at once; the Anim fades it in),
+//          { opacity 0.15, half null | 'left' (the A side of MN) | 'right' }) -> Anim (nothing changes until it plays: then any
+//            earlier shade goes and this one fades in; shade(null) clears at once),
 //          side(id) -> mob, show({ runTime 1, lag 0.15 }), hide, flash, region(pad = 0.6), destroy }
 //
 //   CH16.midfig(scene, { A, B, C, bow 0, names true, colors { de, bc, fh, ag, legs }, ticks { AD 1, AE 2, DF 3, EH 4 }, z 5 })
@@ -85,17 +90,22 @@
 //     -> { mobs, p(id) -> fn point, stage(name, { runTime 0.8 }) -> Anim, setStage(name) (instant: every stage up to it),
 //          stages() -> names on stage, angle(n, { color, label (n), right 'auto', radius 34 }) -> AN.arc (1 ∠FBD, 2 ∠ABC, 3 ∠ACB,
 //          4 ∠ECH, 5 ∠GAD, 6 ∠GAE), summitAngle('B' | 'C', o) -> AN.arc (∠FBC, ∠HCB), tri(ids, { fill, opacity 0.15 }) -> { mobs,
-//          show, hide, flash, destroy }, seg(id) -> mob ('FH' a VGroup), ticks(id, n) (instant, with show()), flash(ids) -> Anim,
+//          show, hide, flash, destroy }, seg(id) -> mob ('FH' a VGroup), ticks(id, n) (instant, with show()), flash(ids) -> Anim
+//          (ids: points 'A' … 'H' and pairs of them; a drawn segment flashes in its stroke, 'FH' as its parts DF, DE, EH in
+//          colors.fh, any other pair as a straight flash in the stroke of the drawn segment it lies on, e.g. DE for DG, AB for
+//          AD; an unknown letter throws),
 //          show({ upTo 'tri' }) -> Anim (the stages not yet on stage, through upTo), hide, region(pad = 0.6), destroy }
 //
 //   CH16.table(scene, { cols [2 or 3 strings], rows [{ id, label, cells: [tex | null] }], place 'auto' | 'bottom' | 'top' | 'full',
 //              size 18, width null (px), offset { top, bottom, x } (stage px, numbers or functions) })
 //     'auto': under the figure (bottom, above the caption) on stages >= 700 px wide, 'full' (centered in the free area, in place of
-//     the figure) on narrower ones; under 500 px each row's label sits on its own line above its cells. A null cell is a gray "?".
+//     the figure) on narrower ones; under 500 px each row's label sits on its own line above its cells
+//     (cells padded 4 px a side, not 10; 4 px clear of the free area's sides, not 8). A null cell is a gray "?".
 //     Cells <= 24 characters, row labels <= 44 (as shown). Gray frame and column rules, white headers and cells, gray row labels.
 //     -> { show({ runTime 0.8, lag 0.1 }) -> Anim, hide(), addRow(row, { after, runTime 0.6 }) -> Anim, fill(rowId, col, tex,
 //          { color, runTime 0.6 }) -> Anim, setCell(rowId, col, tex, { color }) (instant), cell(rowId, col) -> { tex, color, x, y,
-//          w, h }, mark(rowId, col) / unmark(rowId, col) (truth-blue frame, instant), strike(rowId, col, { runTime 0.6 }) -> Anim,
+//          w, h }, mark(rowId, col) / unmark(rowId, col) (truth-blue frame, instant; kept through hide() and back with show()),
+//          strike(rowId, col, { runTime 0.6 }) -> Anim,
 //          flash(rowId) -> Anim, shrink() / grow() -> Anim (small and gray in the top-left corner, and back), rows(), inset(),
 //          rect(), region(pad), mobs, destroy() }      col is a column index (0-based) or a column's header text.
 (function (root) {
@@ -792,6 +802,46 @@
       return reg(id, O);
     };
 
+    // ---------------------------------------------------------- hemispheres
+    // The visible part of the hemisphere p·n >= 0: the near run of the great circle with pole n (from e to -e through its
+    // front-most point f), closed by the rim arc on n's side (from -e to e through s, the rim point along n's on-screen
+    // direction). With n straight at the viewer it is the whole disk; straight away from the viewer, nothing.
+    const capPts = (n) => {
+      const Vw = view(), d = [Vw.depth([1, 0, 0]), Vw.depth([0, 1, 0]), Vw.depth([0, 0, 1])]; // into the screen
+      const e0 = cross(n, d);
+      if (len(e0) < 1e-9) return dot(n, d) < 0 ? ring.slice(0, -1) : [];
+      const e = norm(e0), f = norm(lin(d, -1, n, dot(d, n))), s = norm(lin(n, 1, d, -dot(n, d)));
+      const out = [];
+      for (let i = 0; i <= 90; i++) { const a = (90 - 2 * i) * RAD; out.push(proj(lin(f, Math.cos(a), e, Math.sin(a)))); }
+      for (let i = 1; i < 90; i++) { const a = (-90 + 2 * i) * RAD; out.push(proj(lin(s, Math.cos(a), e, Math.sin(a)))); }
+      return out;
+    };
+    SP.cap = (id, n, so = {}) => {
+      const s = Object.assign({ color: GRAY, opacity: 0.15 }, so);
+      let Ns = n;
+      const N = () => norm(pt(Ns));
+      const fill = new VPath([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: 'none', width: 0, z: 4, style: { fill: s.color, fillOpacity: s.opacity } });
+      fill.addUpdater(() => { const P = capPts(N()); fill.pts = P.length ? P : [C0, C0, C0]; fill.vis = P.length ? 1 : 0; });
+      const O = piece(scene, { strokes: [], fills: [fill], dots: [], words: [] }, () => capPts(N()));
+      O.fillMob = fill;
+      O.pole = () => cleanV(N());
+      O.set = (x) => {
+        if (isStyle(x)) { if (x.color !== undefined) fill.style.fill = x.color; if (x.opacity !== undefined) fill.style.fillOpacity = x.opacity; }
+        else Ns = x;
+        scene.requestRender();
+        return O;
+      };
+      O.flash = () => {
+        let fo = 0;
+        return own(scene, new E.Anim({ runTime: 0.9, rateFunc: E.rate.thereAndBack }, {
+          begin: () => { fo = fill.style.fillOpacity; },
+          update: (a) => { fill.style.fillOpacity = Math.min(1, fo * (1 + 1.5 * a)); },
+          finish: () => { fill.style.fillOpacity = fo; scene.requestRender(); },
+        }));
+      };
+      return reg(id, O);
+    };
+
     // ---------------------------------------------------------- planes, axes, straight segments, labels
     SP.plane = (id, n, d, so = {}) => {
       const s = Object.assign({ color: GRAY, opacity: 0.1, size: 4.2, cut: true, cutColor: null }, so);
@@ -1085,6 +1135,7 @@
       const n = st.legTicks === 'auto' ? (Math.abs(num('hA') - num('hB')) < 1e-9 ? 1 : 0) : (+st.legTicks || 0);
       legTicks.lines = n ? [...tickLines(scene, mid2(pA(), pD()), unit2(sub2(pD(), pA())), n), ...tickLines(scene, mid2(pB(), pC()), unit2(sub2(pC(), pB())), n)] : [];
     });
+    Q.legTicks = { mob: legTicks, mobs: [legTicks], show: () => own(scene, E.Create(legTicks, { runTime: 0.4 })), flash: () => pulse(scene, [legTicks]) };
     const centroid = () => { const v = [pA(), pB(), pC(), pD()]; return [v.reduce((t, p) => t + p[0], 0) / 4, v.reduce((t, p) => t + p[1], 0) / 4]; };
     const away = (f) => () => { const d = sub2(f(), centroid()); return Math.atan2(d[1], d[0]) / RAD; };
     const nameMobs = ['A', 'B', 'C', 'D'].filter((r) => names[r]).map((r) => besideUpdater(scene, new E.Label(tintTex(nameTex(String(names[r]))), { at: P[r], size: 19, color: WHITE, z: st.z + 4 }), away(P[r]), 14));
@@ -1092,6 +1143,8 @@
     let shadeMob = null;
     Q.mark = (id, mo = {}) => {
       role(id);
+      // with rights on, A and B already have their right-angle marks: those are restyled, not drawn again
+      if (rights.length && (id === 'A' || id === 'B')) return restyleArc(rights[id === 'A' ? 0 : 1], mo);
       if (marks.has(id)) return restyleArc(marks.get(id), mo);
       const geo = { A: [pA, pB, pD], B: [pB, pA, pC], C: [pC, pB, tipOf('C')], D: [pD, pA, tipOf('D')] }[id];
       const m = ownedArc(scene, ...geo, arcOpts(mo, { color: WHITE, right: 'auto', z: st.z + 2 }));
@@ -1162,17 +1215,20 @@
     };
     Q.shade = (color, so = {}) => {
       if (!color) { if (shadeMob && shadeMob.scene) scene.remove(shadeMob); shadeMob = null; return own(scene, E.Wait(0)); }
-      const halfSide = so.half || null;
-      if (shadeMob && shadeMob.scene) scene.remove(shadeMob);
-      shadeMob = new E.PathMob([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: 'none', width: 0, z: st.z - 1, style: { fill: color, fillOpacity: so.opacity ?? 0.15 } });
-      shadeMob.addUpdater(() => {
+      const halfSide = so.half || null, rt = so.runTime ?? 0.6;
+      const m = new E.PathMob([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: 'none', width: 0, z: st.z - 1, style: { fill: color, fillOpacity: so.opacity ?? 0.15 } });
+      m.addUpdater(() => {
         const arcPts = CH16.bowPts(pD(), pC(), sb());
-        if (halfSide === 'left') shadeMob.pts = [pA(), pM(), ...arcPts.slice(0, 25).reverse()];
-        else if (halfSide === 'right') shadeMob.pts = [pM(), pB(), ...arcPts.slice(24).reverse()];
-        else shadeMob.pts = [pA(), pB(), ...arcPts.slice().reverse()];
+        if (halfSide === 'left') m.pts = [pA(), pM(), ...arcPts.slice(0, 25).reverse()];
+        else if (halfSide === 'right') m.pts = [pM(), pB(), ...arcPts.slice(24).reverse()];
+        else m.pts = [pA(), pB(), ...arcPts.slice().reverse()];
       });
-      scene.add(shadeMob);
-      return own(scene, E.FadeIn(shadeMob, { runTime: so.runTime ?? 0.6 }));
+      // nothing changes on stage until the Anim begins: then the earlier shade goes and this one fades in
+      return lazy(scene, rt, () => {
+        if (shadeMob && shadeMob !== m && shadeMob.scene) scene.remove(shadeMob);
+        shadeMob = m;
+        return E.FadeIn(m, { runTime: rt });
+      });
     };
     Object.defineProperty(Q, 'mobs', {
       get: () => [...new Set([base, legA, legB, ...summit.mobs, ...rights, legTicks, ...nameMobs, ...marks.values(), ...[...points.values()].flatMap((x) => x.mobs),
@@ -1332,12 +1388,41 @@
       if (L.AB.scene && L.AB.partial[1] >= 1) scene.add(m);
       return { mob: m, mobs: [m], show: () => own(scene, E.Create(m, { runTime: 0.4 })), hide: () => fadeOnStage(scene, () => [m], 0.4) };
     };
+    // the straight drawn segments (BC only while it is straight), in the order a piece of one is matched to its color
+    const ENDS = { DE: [pD, pE], AB: [pA, pB], AC: [pA, pC], DF: [pF, pD], EH: [pE, pH], AG: [pA, pG], BF: [pB, pF], CH: [pC, pH], BC: [pB, pC] };
+    const straight = (k) => k !== 'BC' || Math.abs(pt(st.bow)) < 1e-9;
+    // where p sits on the line a->b: t (0 at a, 1 at b) and its distance off the line, as a fraction of |ab|
+    const along = (p, a, b) => { const d = sub2(b, a), L2 = d[0] * d[0] + d[1] * d[1]; if (L2 < 1e-18) return null; const w = sub2(p, a); return { t: (w[0] * d[0] + w[1] * d[1]) / L2, off: Math.abs(d[0] * w[1] - d[1] * w[0]) / L2 }; };
+    // the color of a two-letter piece: the stroke of the drawn segment it lies on (FH in colors.fh), else of the drawn line it
+    // lies on, else white
+    const pieceColor = (a, b) => {
+      const lines = [...Object.keys(ENDS).filter(straight).map((k) => [ENDS[k], () => L[k].style.stroke]), [[pF, pH], () => col.fh]];
+      for (const within of [true, false]) {
+        for (const [[e0, e1], color] of lines) {
+          const s = [a(), b()].map((p) => along(p, e0(), e1()));
+          if (s.every((x) => x && x.off < 1e-6 && (!within || (x.t > -1e-6 && x.t < 1 + 1e-6)))) return color();
+        }
+      }
+      return WHITE;
+    };
+    const passing = (path, color, runTime = 1) => E.ShowPassingFlash(path, { color, runTime });
     M.flash = (ids) => {
       const anims = [].concat(ids).map((id) => {
+        if (typeof id !== 'string' || id.length < 1 || id.length > 2) throw new Error(`CH16.midfig: flash takes a point (A … H) or two of them, not ${JSON.stringify(id)}`);
         if (id.length === 1) { get(id); return E.Indicate([dots[id], names[id]].filter((m) => m && m.scene), { scale: 1.4, runTime: 0.8 }); }
+        const a = get(id[0]), b = get(id[1]);
+        if (id === 'FH' || id === 'HF') {
+          // its three drawn parts, one after another from F to H, in colors.fh
+          const parts = [[L.DF, pF, pD], [L.DE, pD, pE], [L.EH, pE, pH]], lens = parts.map(([, p, q]) => dist2(p(), q())), tot = lens.reduce((t, x) => t + x, 0) || 1;
+          const seq = parts.map(([m], i) => passing(m, col.fh, Math.max(0.05, lens[i] / tot)));
+          return E.Succession(seq);
+        }
         const k = segKey(id);
-        return k ? E.ShowPassingFlash(L[k], { color: L[k].style.stroke, runTime: 1 }) : null;
-      }).filter(Boolean);
+        if (k) return passing(L[k], L[k].style.stroke);
+        // a piece of a drawn segment (DG, AD, ...) or an undrawn pair: a straight path from the first point to the second,
+        // made when the flash begins
+        return lazy(scene, 1, () => passing(new E.PathMob([a(), b()], { stroke: WHITE, width: 2, z: st.z, cap: 'round' }), pieceColor(a, b)));
+      });
       return own(scene, E.AnimGroup(anims));
     };
     M.show = (so = {}) => {
@@ -1401,7 +1486,8 @@
     const rules = new Segs({ space: 'hud', stroke: GRAY, width: 1, z: 45, cap: 'butt' });
 
     const layout = () => {
-      const u = ui(scene), A = area(scene), fs = st.size * u, padX = 10 * u, padY = 6 * u;
+      // stacked (narrow stages): the cells are centered and parted by rules, so little side padding is needed
+      const u = ui(scene), A = area(scene), fs = st.size * u, padX = (stacked() ? 4 : 10) * u, padY = 6 * u;
       const tm = (c) => measureTex(c, fs), rm = (c) => measureRich(c, fs);
       const hm = st.cols.map((c) => rm(String(c)));
       const lm = recs.map((r) => (r.label ? rm(r.label) : { w: 0, h: 0 }));
@@ -1450,14 +1536,14 @@
         });
         Ht = y;
       }
-      const avail = Math.max(60, Math.min(st.width ? st.width * u : Infinity, A.w - 16 * u));
+      const avail = Math.max(60, Math.min(st.width ? st.width * u : Infinity, A.w - (stk ? 8 : 16) * u));
       const f = Math.min(1, avail / Wd);
       const w = Wd * f, h = Ht * f, pl = where();
       const home = { x: A.left + (A.w - w) / 2 + off('x'), y: 0 };
       if (pl === 'bottom') home.y = A.bottom - 8 * u - h - off('bottom');
       else if (pl === 'top') home.y = A.top + 8 * u + off('top');
       else { const t0 = A.top + off('top'), b0 = A.bottom - off('bottom'); home.y = t0 + Math.max(8 * u, (b0 - t0 - h) / 2); }
-      const corner = { x: A.left + 8 * u, y: A.top + 8 * u }, c = state.corner, k = lerp(1, SMALL, c);
+      const corner = { x: A.left + (stk ? 4 : 8) * u, y: A.top + 8 * u }, c = state.corner, k = lerp(1, SMALL, c);
       return { x: lerp(home.x, corner.x, c), y: lerp(home.y, corner.y, c), s: f * k, w: w * k, h: h * k, Wd, Ht, boxes, lines, pl };
     };
     const toStage = (g, b) => ({ x: g.x + b.x * g.s, y: g.y + b.y * g.s, w: b.w * g.s, h: b.h * g.s });
@@ -1479,6 +1565,8 @@
         E.Create(frame, { runTime: rt }),
         E.AnimGroup([E.Create(rules, { runTime: 0.5 }), ...headers.map((h) => E.Write(h, { runTime: 0.5 }))]),
         ...(recs.length ? [E.LaggedStart(recs.map((r) => rowShow(r, lag)), { lagRatio: 0.6 })] : []),
+        // marks and strikes made earlier (kept through a hide) come back with the table
+        ...(marks.size || strikes.size ? [E.AnimGroup([...marks.values(), ...strikes.values()].map((m) => E.Create(m, { runTime: 0.4 })))] : []),
       ]));
     };
     T.hide = (ho = {}) => fadeOnStage(scene, () => T.mobs, ho.runTime ?? 0.5);
@@ -1528,7 +1616,7 @@
     T.cell = (rid, col) => { const r = getRow(rid), j = colIndex(col), c = r.cells[j]; return Object.assign({ tex: c.tex, color: c.color }, cellRect(r.id, j)); };
     T.mark = (rid, col) => {
       const r = getRow(rid), j = colIndex(col), key = `${r.id}|${j}`;
-      if (marks.has(key)) return T;
+      if (marks.has(key)) { const m0 = marks.get(key); if (!m0.scene) scene.add(m0); return T; }
       const m = new E.PathMob([[0, 0], [1, 0], [1, 1], [0, 1]], { space: 'hud', closed: true, stroke: TRUTH, width: 2.5, z: 47, join: 'miter', cap: 'butt' });
       m.addUpdater(() => { const b = cellRect(r.id, j), p = 2 * ui(scene); m.pts = [[b.x + p, b.y + p], [b.x + b.w - p, b.y + p], [b.x + b.w - p, b.y + b.h - p], [b.x + p, b.y + b.h - p]]; });
       marks.set(key, m);
