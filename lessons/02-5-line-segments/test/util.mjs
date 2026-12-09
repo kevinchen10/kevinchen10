@@ -72,6 +72,7 @@ export const ACT = {
   bisectors: { right: clickSel('[data-opt="many"]'), wrong: clickSel('[data-opt="one"]') },
   midpoints: { right: clickSel('[data-opt="one"]'), wrong: clickSel('[data-opt="many"]'), other: clickSel('[data-opt="two"]') },
   ina: { right: clickSel('[data-opt="no"]'), wrong: clickSel('[data-opt="yes"]') },
+  'proof-idea': { right: clickSel('[data-opt="btw"]'), wrong: clickSel('[data-opt="post"]'), other: clickSel('[data-opt="refl"]') },
   'your-turn': { right: (page) => tapWorld(page, [8, 0]), wrong: (page) => tapWorld(page, [22, 0]), other: (page) => tapWorld(page, [12, 0]) },
 };
 // go to a guess beat, make the guess, press Continue and wait for the reveal to finish

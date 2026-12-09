@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'notation', 'length', 'symbols', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-3', 'proof-4', 'proof-5', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'notation', 'length', 'symbols', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'stretch', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-idea', 'proof-3', 'proof-4', 'proof-double', 'proof-5', 'proof-6', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
