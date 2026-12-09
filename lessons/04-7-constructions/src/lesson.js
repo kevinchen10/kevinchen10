@@ -1,4 +1,4 @@
-// "Constructions": the opening quote, then 40 beats, written for someone meeting the topic for the first time: every tool
+// "Constructions": the opening quote, then 41 beats, written for someone meeting the topic for the first time: every tool
 // and figure is on screen before it is named or asked about, one idea per beat, a reason after each step.
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (tools) resets it, so replaying the beats up to any step always rebuilds the same picture.
@@ -362,7 +362,7 @@
     ask: 'By eye, where on ℓ should D go so that CD = AB?',
     answer: 'To the right of C, exactly as far from C as B is from A. An eye estimate can be close, but only the compass will put D exactly.',
   }, async (ctx) => {
-    tints(ctx, segs(['AB', 'CD'], K.gold));
+    tints(ctx, segs(['AB'], K.gold)); // CD turns gold only once the gold CD is drawn (seg-copy)
     ctx.say();
     const m = (S.mark = W.pathMarker(ctx.scene, SG.track, { start: FIG.SEG_START, step: 0.1, bigStep: 1, label: 'Point D: drag the gray dot along line ℓ' }));
     const s = (S.segGuess = await ctx.ask(m, { default: SG.len }));
@@ -372,7 +372,7 @@
   });
 
   beat('seg-idea', {
-    learn: 'A compass can\'t measure a length either, but it keeps its opening when you lift it. Could that carry AB over to ℓ?',
+    learn: 'Like the straightedge, a compass has no marks, but it keeps its opening when you lift it. Could that carry AB over to ℓ?',
     teach: 'Think: how to carry AB over?',
     ask: 'A compass keeps its opening when it is lifted. How could that help copy AB onto ℓ?',
     answer: 'Open the compass to fit AB exactly, then carry it to C without changing the opening.',
@@ -406,12 +406,12 @@
   });
 
   beat('seg-copy', {
-    learn: 'Keep that opening, put the metal point on C, and swing an arc across ℓ. It crosses ℓ at D, and CD = AB.',
+    learn: 'Keep that opening, put the metal point on C, and swing an arc across ℓ. It crosses ℓ at $D$, and CD = AB.',
     teach: 'Watch the arc cross ℓ at D',
     ask: 'Where does the arc cross ℓ, and what do we know about CD?',
     answer: 'At D; CD = AB, because the compass kept the opening AB.',
   }, async (ctx) => {
-    tints(ctx, segs(['AB', 'CD'], K.gold));
+    tints(ctx, [...segs(['AB', 'CD'], K.gold), ['D', K.truth, 'tex']]);
     ctx.say();
     await ctx.play(S.cp.moveTo(SG.C, { runTime: 1 }));
     const k = S.cp.arc(FIG.SEG_ARC[0], FIG.SEG_ARC[1], { runTime: 1 });
@@ -425,12 +425,12 @@
   });
 
   beat('seg-why', {
-    learn: 'Why exactly AB? Every point on that arc is AB away from C, because that\'s what a circle is. D is on the arc and on ℓ.',
+    learn: 'Why exactly AB? Every point on that arc is AB away from C, because that\'s what a circle is. $D$ is on the arc and on ℓ.',
     teach: 'Watch the radius sweep the arc',
     ask: 'Why is CD exactly equal to AB?',
     answer: 'The arc is part of a circle with center C and radius AB, so every point on it, D included, is AB away from C.',
   }, async (ctx) => {
-    tints(ctx, segs(['AB'], K.gold));
+    tints(ctx, [...segs(['AB'], K.gold), ['D', K.truth, 'tex']]);
     ctx.say();
     await ctx.play(S.cp.hide());
     const st = (S.sweep = { h: FIG.SEG_ARC[1] });
@@ -521,10 +521,10 @@
   });
 
   beat('ang-arc1', {
-    learn: 'Yes: three sides fix a triangle, angles and all. So make one at A: an arc centered on A crosses the sides at D and E, the corners of △ADE.',
+    learn: 'Yes: three sides fix a triangle. So make one at A: with any opening, an arc centered on A crosses the sides at D and E.',
     teach: 'Watch the arc cross both sides of ∠A',
     ask: 'Where is the arc centered, and where does it cross the sides?',
-    answer: 'At A; it crosses the sides at D and E, so AD = AE (both are radii of that arc). With DE, they make a triangle inside ∠A.',
+    answer: 'At A, with any opening; it crosses the sides at D and E, so AD = AE (each is the arc\'s radius). With DE, they make a triangle inside ∠A.',
   }, async (ctx) => {
     tints(ctx, angs(['A'], K.teal));
     ctx.say();
@@ -546,7 +546,7 @@
   });
 
   beat('ang-arc2', {
-    learn: 'Keep the same opening, so the copy\'s sides from B match AD and AE. With B as center, draw a long arc crossing $\\overrightarrow{BC}$ at F.',
+    learn: 'Same opening at B, so the copy\'s sides match AD and AE. Swing a long arc about B: it crosses $\\overrightarrow{BC}$ at F, and the new side will cross it too.',
     teach: 'Watch the arc from B cross the ray at F',
     ask: 'Why keep the same compass opening for the arc about B?',
     answer: 'So that BF (and later BG) equal AD and AE: the sides of the copy\'s triangle match those of the triangle inside ∠A.',
@@ -602,8 +602,10 @@
     S.opts = null;
     await ctx.play(cam(ctx, ANG_SPEC(), { runTime: 0.6 }));
     const a = ang();
-    S.cp.setState({ at: a.D, r: a.chord, heading: FIG.heading(a.D, a.E) });
+    // the compass comes back at D still closed a little, and is seen opening to E (the step the caption names)
+    S.cp.setState({ at: a.D, r: 0.6 * a.chord, heading: FIG.heading(a.D, a.E) });
     await ctx.play(S.cp.show());
+    await ctx.play(S.cp.setTo(a.D, a.E, { runTime: 0.8 }));
     await ctx.play(S.cp.glow(K.pink));
     await ctx.play(S.cp.moveTo(a.F, { runTime: 1 }));
     const k = S.cp.arc(a.arcF[0], a.arcF[1], { runTime: 1 });
@@ -623,7 +625,7 @@
   });
 
   const SAY_WHY = {
-    sss: 'Yes: the four gold radii all come from one compass opening, and FG = DE. Three pairs of equal sides: S.S.S.',
+    sss: 'Yes: the four gold sides all come from one compass opening, and FG = DE. Three pairs of equal sides: S.S.S.',
     sas: 'S.A.S. needs ∡B = ∡A already, and that\'s what we want. We copied only lengths, three pairs of sides: S.S.S.',
     asa: 'We copied no angles at all, only lengths with the compass. Three pairs of equal sides give S.S.S.',
   };
@@ -744,7 +746,7 @@
   }
   const TRI_SPEC = (ins) => spec(TBOX, ins, { bp: 30 });
   beat('tri-given', {
-    learn: 'Now all of △ABC. Three sides fix a triangle, so copy its sides. First $\\overline{AB}$, onto a line ℓ as $\\overline{DE}$, as with a segment.',
+    learn: 'Now the whole △ABC. Three sides fix a triangle, so copy its sides: first $\\overline{AB}$ onto line ℓ as $\\overline{DE}$, the way we copied a segment.',
     teach: 'Watch AB copied onto ℓ as DE',
     ask: 'What is the first step in copying △ABC?',
     answer: 'Copy one side, AB, onto a line ℓ as DE: compass from A to B, then an arc from D across ℓ.',
@@ -834,10 +836,10 @@
   });
 
   beat('tri-f', {
-    learn: 'The arcs cross at F. Draw $\\overline{DF}$ and $\\overline{EF}$ to close it. All three pairs of sides match, so by S.S.S., △DEF ≅ △ABC.',
-    teach: 'Watch the copy close up',
-    ask: 'Why is △DEF ≅ △ABC?',
-    answer: 'DE = AB, DF = AC and EF = BC, each copied with the compass; three pairs of equal sides, so S.S.S.',
+    learn: 'The arcs cross at F, just as two circles found the third corner of Euclid\'s equilateral triangle. Draw $\\overline{DF}$ and $\\overline{EF}$ to close it.',
+    teach: 'Watch the two arcs find F',
+    ask: 'How is F found?',
+    answer: 'Where the arc of radius AC about D crosses the arc of radius BC about E: two arcs pin down the third corner, as two circles did for Euclid\'s equilateral triangle.',
   }, async (ctx) => {
     tints(ctx, [...segs(['DF'], K.pink), ...segs(['EF'], K.violet)]);
     ctx.say();
@@ -859,9 +861,23 @@
     await ctx.play(l2.anim);
     drop([l1.mob, l2.mob, S.deLine]);
     S.deLine = null;
-    // the copy as a figure of its own, its sides colored like the sides they copy, with matching ticks on both triangles
+    // the copy as a figure of its own (the same picture), its sides colored like the sides they copy
     const def = (S.def = tri(ctx, { D: DF.D, E: DF.E, F: TF }, { labels: false }));
     await ctx.play(def.show({ runTime: 0.01, labels: false }));
+    // each side of the copy takes the color of the length it copies, as the caption does
+    await ctx.play(AnimGroup([def.color('DE', K.gold), def.color('FD', K.pink), def.color('EF', K.violet)]));
+  });
+
+  beat('tri-sss', {
+    learn: 'Each side of the copy matches the side it was copied from, as the matching ticks show. Three pairs of equal sides: by S.S.S., △DEF ≅ △ABC.',
+    teach: 'Watch the matching ticks on both triangles',
+    ask: 'Why is △DEF ≅ △ABC?',
+    answer: 'DE = AB, DF = AC and EF = BC, each copied with the compass; three pairs of equal sides, so S.S.S.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const def = S.def;
+    // matching ticks on both triangles, pair by pair
     await ctx.play(LaggedStart([
       AnimGroup([S.abc.mark('AB', { n: 1, color: K.gold }), def.mark('DE', { n: 1, color: K.gold })]),
       AnimGroup([S.abc.mark('CA', { n: 2, color: K.pink }), def.mark('FD', { n: 2, color: K.pink })]),
@@ -872,12 +888,12 @@
   // the copy for any △ABC: C is dragged inside FIG.TRI_C_BOX; the two arcs (radii AC about D and BC about E), F, the copy
   // and the two angle readings at the top follow
   const TRI_SPAN = 1.5; // how far (world units, across plus up and down) C must have been dragged before Continue opens
-  const TRI_DONE = 'Any shape: the arcs keep radii AC and BC, so they meet where △DEF ≅ △ABC by S.S.S. ∡F matches ∡C every time.';
+  const TRI_DONE = 'Any shape: the arcs always take the new AC and BC, so △DEF ≅ △ABC by S.S.S., and ∡F matches ∡C every time.';
   beat('tri-any', {
     learn: 'Does this work for every triangle? Drag the white dot at C to reshape △ABC, and watch ∡C and ∡F at the top.',
     teach: 'Drag the white dot at C to reshape △ABC',
     ask: 'As C moves, the arcs about D and E and the copy follow. Does the copy still match △ABC?',
-    answer: 'Yes: the arcs always have radii AC and BC, so they meet at an F with DF = AC and EF = BC. With DE = AB, S.S.S. makes △DEF ≅ △ABC for every shape, so ∡F always equals ∡C.',
+    answer: 'Yes: the arcs always take the new AC and BC as their radius, so they meet at an F with DF = AC and EF = BC. With DE = AB, S.S.S. makes △DEF ≅ △ABC for every shape, so ∡F always equals ∡C.',
   }, async (ctx) => {
     tints(ctx, [...segs(['AC'], K.pink), ...segs(['BC'], K.violet)]);
     ctx.say();
@@ -1027,8 +1043,8 @@
   const PUMA_SPEC = (ctx, ins) => spec(ctx.narrow ? [-3.2, -2.1, 3.2, 6.8] : [-4.1, -2.1, 4.9, 4.5], ins, { bp: 30 });
   // the four given segments only: the build gets a beat of its own, with each step named in the caption
   beat('puma-given', {
-    learn: 'Your turn. These four segments, one in each color, will be the sides of a *quadrilateral* (a four-sided figure) named PUMA.',
-    teach: 'Your turn: look at the four segments',
+    learn: 'One last figure. These four segments, one in each color, will be the sides of a *quadrilateral* (a four-sided figure) named PUMA.',
+    teach: 'Look at the four segments',
     ask: 'What is given, and what will be built from it?',
     answer: 'Four segments, PU, UM, MA and AP; they will be the sides of a quadrilateral named PUMA.',
   }, async (ctx) => {
@@ -1044,10 +1060,10 @@
   });
 
   beat('puma-build', {
-    learn: 'First $\\overline{PU}$ is copied, as before. Then the compass takes UM and swings an arc centered on U, and M is put on that arc.',
+    learn: 'First $\\overline{PU}$ is copied, as before. M must be UM from U, so the compass takes UM, swings an arc centered on U, and M is put on that arc.',
     teach: 'Watch PU copied and M put on an arc',
     ask: 'How are P, U and M placed?',
-    answer: 'PU is copied first; then M is put on the arc of radius UM centered on U.',
+    answer: 'PU is copied first; then, since M must be UM from U, M is put on the arc of radius UM centered on U.',
   }, async (ctx) => {
     tints(ctx, [...segs(['PU'], PCOL.PU), ...segs(['UM'], PCOL.UM)]);
     ctx.say();
@@ -1074,7 +1090,7 @@
   });
 
   beat('puma-a', {
-    learn: 'Last, A: it must be AP from P and MA from M. So arcs of those two radii, centered on P and on M, cross at A.',
+    learn: 'Last, A: it must be AP from P and MA from M. An arc of radius AP about P and one of radius MA about M cross at A.',
     teach: 'Watch the two arcs find A',
     ask: 'How is A found?',
     answer: 'A is where the arc of radius AP centered on P crosses the arc of radius MA centered on M; then the straightedge draws the last three sides.',
@@ -1107,8 +1123,8 @@
     yes: 'Tempting, since three sides fix a triangle. But M could have gone anywhere on its arc. The next step shows what that allows.',
   };
   beat('your-turn', {
-    learn: 'If someone else builds a PUMA from the same four segments, must theirs be congruent to this one? Tap a box below, then ›.',
-    teach: 'Tap one of the two boxes, then ›',
+    learn: 'Your turn: if someone else builds a PUMA from the same four segments, must theirs be congruent to this one? Tap a box below, then ›.',
+    teach: 'Your turn: tap one of the two boxes, then ›',
     ask: 'Must every PUMA built from these four segments be congruent to this one?',
     answer: 'No, not necessarily: four sides don\'t fix a quadrilateral. The point M can sit anywhere on its arc, so the figure can lean into other shapes with the same four sides.',
   }, async (ctx) => {

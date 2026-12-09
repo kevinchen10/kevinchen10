@@ -16,7 +16,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 41;
+const BEATS = 42;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -248,7 +248,7 @@ test('any triangle: Continue stays locked until C is dragged; ∡F always reads 
     t = await flat(page);
     const c = t.match(/∡C=(\d+)°/), f = t.match(/∡F=(\d+)°/);
     assert.ok(c && f && c[1] === f[1] && c[1] !== '70', `the readings moved together (${t.slice(0, 80)})`);
-    assert.match(await text(page, '#caption'), /^Any shape: the arcs keep radii AC and BC/);
+    assert.match(await text(page, '#caption'), /^Any shape: the arcs always take the new AC and BC/);
     assert.deepEqual(errors, []);
     await ctx.close();
   }
@@ -321,7 +321,7 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['tools', 'straightedge', 'compass', 'circle-def', 'arc', 'construction-def', 'hook-q', 'seg-given', 'seg-guess', 'seg-idea', 'seg-set', 'seg-copy', 'seg-why',
-    'ang-given', 'ang-need', 'ang-idea', 'ang-arc1', 'ang-arc2', 'ang-step3', 'ang-g', 'ang-why-guess', 'ang-cpct', 'ang-any', 'tri-given', 'tri-idea', 'tri-arc1', 'tri-guess', 'tri-f', 'tri-any',
+    'ang-given', 'ang-need', 'ang-idea', 'ang-arc1', 'ang-arc2', 'ang-step3', 'ang-g', 'ang-why-guess', 'ang-cpct', 'ang-any', 'tri-given', 'tri-idea', 'tri-arc1', 'tri-guess', 'tri-f', 'tri-sss', 'tri-any',
     'diff-q', 'diff-guess', 'diff-show', 'puma-given', 'puma-build', 'puma-a', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
