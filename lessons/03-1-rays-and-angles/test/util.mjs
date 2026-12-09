@@ -62,7 +62,6 @@ export const ACT = {
   miss: { right: clickSel('[data-opt="never"]'), wrong: clickSel('[data-opt="moon"]'), other: clickSel('[data-opt="far"]') },
   'off-ray': { right: (page) => tapWorld(page, [-7, 0]), wrong: (page) => tapWorld(page, [5, 0]), other: (page) => tapWorld(page, [-1, 0]) },
   ba: { right: clickSel('[data-opt="different"]'), wrong: clickSel('[data-opt="same"]') },
-  tub: { right: clickSel('[data-opt="U"]'), wrong: clickSel('[data-opt="T"]'), other: clickSel('[data-opt="B"]') },
   urn: { right: clickSel('[data-opt="yes"]'), wrong: clickSel('[data-opt="no"]') },
   cat: { right: (page) => tapWorld(page, [1.351, 1.475]), second: (page) => tapWorld(page, [-1.351, -1.475]), wrong: (page) => tapWorld(page, [1.475, -1.351]) },
   'your-turn': { right: clickSel('[data-opt="n6"]'), wrong: clickSel('[data-opt="n4"]'), other: clickSel('[data-opt="n8"]') },

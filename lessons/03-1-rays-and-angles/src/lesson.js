@@ -1,18 +1,49 @@
-// "Rays and Angles": the opening quote, then 32 beats, written for someone meeting rays and angles for the first time:
+// "Rays and Angles": the opening quote, then 34 beats, written for someone meeting rays and angles for the first time:
 // every object is drawn before it is named or asked about, each new word gets its own beat after the picture, and a
 // takeaway lists what to keep. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built
 // from them. S holds what later beats reuse; the first real beat (earth-moon) resets it, so replaying the beats up to any
 // step always rebuilds the same picture.
 // Colors: ray AB gold, ray BA pink, angle CAT and its vertical partner EAR teal, angle TAE and RAC periwinkle,
 // the new words lavender; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// The captions use the same colors (tints(), called by every beat): a name is tinted only while its figure is drawn in
+// that color, and never more than three tinted words in one caption.
+// Before a figure gets an extra piece, a beat poses the need as a question: which points belong to a ray (then the test
+// points P, Q, R), and how the white beam could become a ray too (then it runs on past C). The learner drags a point X
+// along line AB and watches which betweenness holds and whether X is on the ray, before the definition is stated.
+// Names that are rewritten move their letters (TransformMatchingTex): BAC becomes CAB with the vertex still in the middle,
+// CAB shrinks to A, and the question mark over "=" gives way to "≠" between rays AB and BA.
 (function (root) {
-  const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, MoveAlong, ShowPassingFlash, tween } = E;
+  const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, MoveAlong, ShowPassingFlash, TransformMatchingTex, tween } = E;
   const { K } = FIG;
   const { A, C, TAN } = RAYS;
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
   beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a quantity the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the rest
+  // off, so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
+  const TT = {
+    B: [['B', K.ab, 'text']],
+    ab: [['AB', K.ab]],
+    ba: [['BA', K.ba]],
+    ray: [['ray', K.word, 'text']],
+    angle: [['angle', K.word, 'text']],
+    parts: [['sides', K.word, 'text'], ['vertex', K.word, 'text']],
+    straight: [['straight angle', K.word, 'text']],
+    opp: [['opposite rays', K.word, 'text']],
+    cat: [['CAT', K.cat]],
+    ear: [['EAR', K.cat]],
+    tae: [['TAE', K.tae], ['RAC', K.tae]],
+    lin: [['linear pair', K.word, 'text']],
+    vert: [['vertical angles', K.word, 'text']],
+  };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([q]) => q));
+    ctx.tint([...ALLT.filter(([q]) => !keep.has(q)).map(([q]) => [q, null]), ...on]);
+  }
 
   // ---------------------------------------------------------------- helpers
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; S.dyn = []; S.off = { v: 0 }; };
@@ -105,6 +136,7 @@
     answer: 'It bounces off the mirror the astronauts left on the Moon. Timing the trip there and back gives the distance.',
   }, async (ctx) => {
     reset();
+    tints(ctx);
     await wipe(ctx);
     ctx.say();
     await moonScene(ctx, { names: false, words: true });
@@ -123,6 +155,7 @@
     ask: 'The beam runs from the laser to the mirror. What figure from the last chapter is it?',
     answer: 'A line segment, segment AC, with its endpoints at the laser A and the mirror C.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await ctx.play(AnimGroup([Write(S.nA, { runTime: 0.6 }), Indicate(S.dA, { scale: 1.8, runTime: 0.8 })]));
     await ctx.play(AnimGroup([Write(S.nC, { runTime: 0.6 }), Indicate(S.dC, { scale: 1.8, runTime: 0.8 })]));
@@ -136,6 +169,7 @@
     ask: 'Where does the turned beam touch the Moon?',
     answer: 'Only at B, on the Moon’s top edge. A little more turn and it would miss the Moon altogether.',
   }, async (ctx) => {
+    tints(ctx, TT.B);
     ctx.say();
     // A and C have named the laser and the mirror since the segment step; the gold beam would cut through "mirror"
     await ctx.play(FadeOut([S.wLaser, S.wMirror].filter(hasKid), { runTime: 0.5 }));
@@ -157,6 +191,7 @@
     ask: 'How is the beam that misses different from the beam that hits the mirror?',
     answer: 'The beam to the mirror is a segment, with two endpoints. The beam that misses has one endpoint and goes on forever in one direction: a ray.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, MISS.map((m) => Object.assign({}, m)), { markWrong: true }));
     const ins = w.inset();
@@ -183,6 +218,7 @@
     ask: 'How many endpoints does a segment have? A ray? A line?',
     answer: 'A segment has two, a ray one, a line none. The arrowhead on a ray marks the end that goes on forever.',
   }, async (ctx) => {
+    tints(ctx, TT.ray);
     ctx.say();
     S.word = Text('ray', { at: () => { const t = S.ab.tip(); return [A[0] + (t[0] - A[0]) * 0.55, A[1] + (t[1] - A[1]) * 0.55]; }, dy: -28 * ctx.uiScale, size: ctx.narrow ? 20 : 24, color: K.word, z: 25 });
     // the letter A faded with the zoom; the caption names it, so it comes back above the tiny Earth
@@ -197,11 +233,12 @@
   const lineBox = (ctx) => (ctx.narrow ? [-9.9, -1.6, 7.4, 1.6] : LINEBOX);
   const PTS = { P: [-7, 0], A: [-4, 0], Q: [-1, 0], B: [2, 0], R: [5, 0] };
   beat('flat', {
-    learn: 'Now lay the beam flat: the whole line through A and B. A line has no endpoint, so it has arrows at both ends. P, Q, R are more points.',
-    teach: 'The whole line through A and B.',
-    ask: 'Where do P, Q and R sit compared with A and B?',
-    answer: 'P is on the far side of A, away from B. Q is between A and B. R is beyond B.',
+    learn: 'Which points are on the ray from A through B? No picture can show them all. Draw its whole line: where else can a point of it sit?',
+    teach: 'Where else can a point of line AB sit?',
+    ask: 'Compared with A and B, where can another point of line AB sit?',
+    answer: 'In one of three places: on the far side of A, between A and B, or beyond B. (A line has no endpoint, so it has arrows at both ends.)',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx);
     ctx.say();
     view(ctx, lineBox(ctx), null, true);
@@ -215,7 +252,23 @@
     }
     await ctx.play(Create(S.ln.line, { runTime: 1 }));
     await ctx.play(AnimGroup([FadeIn(S.ln.heads, { runTime: 0.6 }), LaggedStart(['A', 'B'].map((id) => AnimGroup([FadeIn(S.D[id], { runTime: 0.4 }), Write(S.N[id], { runTime: 0.4 })])), { lagRatio: 0.4 })]));
-    await ctx.play(LaggedStart(['P', 'Q', 'R'].map((id) => AnimGroup([FadeIn(S.D[id], { runTime: 0.4 }), Write(S.N[id], { runTime: 0.4 })])), { lagRatio: 0.4 }));
+    // the pause: the line runs off both ways, past A and past B, with room for points everywhere
+    await ctx.play(AnimGroup(S.ln.heads.map((h) => Indicate(h, { scale: 1.6, runTime: 0.9 }))));
+  });
+
+  // ================================================================== test-points: one point in each of the three places
+  beat('test-points', {
+    learn: 'Three places: on the far side of A, between A and B, or beyond B. Put one test point in each: P, Q and R.',
+    teach: 'Test points P, Q and R: one in each place.',
+    ask: 'Where do P, Q and R sit compared with A and B?',
+    answer: 'P is on the far side of A, away from B. Q is between A and B. R is beyond B.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    for (const id of ['P', 'Q', 'R']) {
+      await ctx.play(AnimGroup([FadeIn(S.D[id], { runTime: 0.4 }), Write(S.N[id], { runTime: 0.4 })]));
+      await ctx.play(Indicate(S.D[id], { scale: 1.8, runTime: 0.6 }));
+    }
   });
 
   // ================================================================== off-ray
@@ -225,6 +278,7 @@
     ask: 'Which of P, Q and R lie on ray AB?',
     answer: 'Q (between A and B) and R (beyond B). P is on line AB but on the far side of A, so it is not on the ray.',
   }, async (ctx) => {
+    tints(ctx, TT.ab);
     ctx.say();
     const ui = ctx.uiScale;
     // the ray AB of this picture starts at its point A, (-4, 0)
@@ -253,10 +307,11 @@
     ask: 'What does A‑B‑R mean?',
     answer: 'The three points lie on one line and B is between A and R: R is past B, on the far side of B from A.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const ui = ctx.uiScale;
     const under = (id, txt, color) => Text(txt, { at: PTS[id], dy: 36 * ui, size: ctx.narrow ? 13 : 15, color, z: 25 });
-    const u = [under('Q', 'A‑Q‑B', K.text), under('R', 'A‑B‑R', K.text), under('P', 'P‑A‑B', K.muted)];
+    const u = (S.under = [under('Q', 'A‑Q‑B', K.text), under('R', 'A‑B‑R', K.text), under('P', 'P‑A‑B', K.muted)]);
     dyn(u);
     // the rings the learner tapped have done their job: no wrong pick stays highlighted
     if (S.rings && S.rings.length) { await ctx.play(FadeOut(S.rings, { runTime: 0.4 })); S.rings = []; }
@@ -264,14 +319,84 @@
     for (const m of u) await ctx.play(Write(m, { runTime: 0.8 }));
   });
 
+  // ================================================================== any-x: a point X that can be anywhere on the line
+  // X starts between A and B; the readout and the handle's color follow it every frame. Continue opens once X has been
+  // let go in all three places: the far side of A, between A and B, and beyond B.
+  const XRANGE = (ctx) => (ctx.narrow ? [-8.6, 6.4] : [-8.2, 8.2]);
+  const XSTART = -2.5;
+  const XSAYS = {
+    before: 'X‑A‑B: X is not on ray AB', A: 'X is at A, the endpoint: on ray AB', between: 'A‑X‑B: X is on ray AB',
+    B: 'X is at B: on ray AB', beyond: 'A‑B‑X: X is on ray AB',
+  };
+  beat('any-x', {
+    learn: 'Now a point X that can be anywhere on the line. Drag the dot X to the far side of A, between A and B, and beyond B.',
+    teach: 'Drag the dot X to three places.',
+    ask: 'Where on the line can X be and still be on ray AB?',
+    answer: 'At A, at B, between A and B (A‑X‑B) or beyond B (A‑B‑X). On the far side of A (X‑A‑B) it is not on the ray.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    const ui = ctx.uiScale, [lo, hi] = XRANGE(ctx);
+    const st = (S.x = { x: XSTART, seen: new Set() });
+    const where = () => RAYS.place(st.x, PTS.A[0], PTS.B[0], 0.12);
+    // the betweenness notes under the points give way to X's name, which rides under the line; the tapped point's ring and
+    // mark have done their job, so they go too
+    const old = [...(S.under || []), S.frame, S.check].filter(hasKid);
+    S.dyn = S.dyn.filter((m) => !old.includes(m)); S.under = null;
+    if (old.length) await ctx.play(FadeOut(old, { runTime: 0.4 }));
+    const name = FIG.tag(ctx, () => [st.x, 0], 'X', { dy: 28 });
+    const read = T(XSAYS[where()], [centerX(ctx), topY(ctx, 4)], { size: ctx.narrow ? 16 : 20, color: K.ab });
+    const count = () => `places tried: ${st.seen.size} of 3`;
+    const counter = T(count(), [centerX(ctx), topY(ctx, 4) + (ctx.narrow ? 28 : 32) * ui], { size: ctx.narrow ? 14 : 16, color: K.muted });
+    // a place counts where the learner lets go of X (a drag from between A and B to beyond B counts only beyond B)
+    let told = false;
+    const place = () => {
+      const k = where();
+      if (k === 'before' || k === 'between' || k === 'beyond') st.seen.add(k);
+      counter.setContent(count());
+      if (!told && st.seen.size >= 3) {
+        told = true;
+        try { ctx.say('Between A and B, or beyond B, X is on the ray. On the far side of A it is not: there A is between X and B.', 'On the ray: A‑X‑B or A‑B‑X. Off it: X‑A‑B.'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.poke();
+    };
+    const w = (S.drag = W.dragPoint(ctx.scene, [st.x, 0], { bounds: [lo, 0, hi, 0], label: 'The dot X: drag it along the line', onRelease: () => place() }));
+    S.xMobs = [name, read, counter, ...w.mobs];
+    dyn(S.xMobs);
+    const paint = () => {
+      const k = where(), on = RAYS.onRay(k);
+      read.setContent(XSAYS[k]);
+      read.color = on ? K.ab : K.muted;
+      w.mobs[1].style.fill = on ? K.ab : K.text;
+    };
+    paint();
+    await ctx.play(AnimGroup([Write(name, { runTime: 0.5 }), Write(read, { runTime: 0.8 }), FadeIn(counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    w.on((v) => {
+      st.x = v[0];
+      paint();
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => st.seen.size >= 3, progress: () => st.seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
   // ================================================================== definition
   beat('definition', {
-    learn: 'The definition of a ray: ray AB is A, B, and every point X with A‑X‑B or A‑B‑X. X is a stand-in for any point. P fits neither.',
+    learn: 'The definition of a ray: ray AB is A, B, and every point X with A‑X‑B or A‑B‑X, just as you saw. P fits neither.',
     teach: 'The definition of a ray.',
     ask: 'Which points make up ray AB?',
     answer: 'A, B, every point X with A‑X‑B (between A and B) and every point X with A‑B‑X (beyond B).',
   }, async (ctx) => {
+    tints(ctx, TT.ab);
     ctx.say();
+    // the drag is over: X, its readout and the handle give way to the definition
+    if (S.drag) S.drag.lock();
+    if (S.xMobs) { const gone = S.xMobs.filter(hasKid); S.dyn = S.dyn.filter((m) => !S.xMobs.includes(m)); S.xMobs = null; S.drag = null; if (gone.length) await ctx.play(FadeOut(gone, { runTime: 0.5 })); }
     const ui = ctx.uiScale;
     const base = ctx.size.h - ctx.insets.bottom - defH(ctx);
     const def = T('ray AB: A, B, and every point X with A‑X‑B or A‑B‑X', [centerX(ctx), base + 6 * ui], { valign: 'top', width: stageW(ctx), size: ctx.narrow ? 16 : 18 });
@@ -287,6 +412,7 @@
     ask: 'Why does the endpoint come first in the name of a ray?',
     answer: 'The name has to say where the ray starts. The second letter is any other point on it, which shows the direction. The arrow over the letters only says “ray” and always points right.',
   }, async (ctx) => {
+    tints(ctx, TT.ab);
     ctx.say();
     const ui = ctx.uiScale;
     const base = ctx.size.h - ctx.insets.bottom - defH(ctx);
@@ -304,6 +430,8 @@
     ask: 'Are ray AB and ray BA the same? Name a point on one but not the other.',
     answer: 'No. P is on ray BA but not ray AB; R is on ray AB but not ray BA.',
   }, async (ctx) => {
+    // BA is white until its pink ray is drawn, so only AB is tinted in the question
+    tints(ctx, TT.ab);
     ctx.say();
     const ui = ctx.uiScale;
     const w = (S.opts = options(ctx, SAME.map((m) => Object.assign({}, m)), { markWrong: true }));
@@ -312,23 +440,28 @@
     await ctx.play(AnimGroup([FadeOut([...S.dyn.splice(0).filter(hasKid), S.rings].flat().filter(hasKid), { runTime: 0.6 }), view(ctx, lineBox(ctx), ins, false, { runTime: 1 })]));
     await ctx.play(AnimGroup([Write(S.eq, { runTime: 1.2 }), w.show()]));
     const g = await ctx.ask(w, { default: 'different' });
+    ctx.tint(TT.ba);
     ctx.say(g === 'different' ? 'Different, so we write ≠ (“is not the same as”). Ray BA starts at B and runs left, through A and P. P is on it; R isn’t.'
       : 'Not the same, so ≠. They share the piece from A to B, but ray BA starts at B and runs left forever, through P.', 'Ray AB and ray BA.');
     await ctx.play(w.reveal('different'));
     S.rayBA = FIG.ray(ctx.scene, PTS.B, 180, { color: K.ba, width: 3.5, z: 9, off: () => S.off.v });
     await ctx.play(AnimGroup([Create(S.rayBA.line, { runTime: 1.4 }), tween(S.off, { v: 2.6 }, { runTime: 1.2 })]));
-    S.eq.setContent(ABBA(true).replace('=', '\\ne'));
-    await ctx.play(AnimGroup([FadeIn(S.rayBA.head, { runTime: 0.5 }), Transform(S.D.P, { fill: K.ba }, { runTime: 0.8 })]));
+    // the question mark lifts off and the equals sign is struck through; BA takes the pink of its ray
+    const ne = M(ABBA(true).replace('=', '\\ne'), [centerX(ctx), topY(ctx, 12)], { size: ctx.narrow ? 24 : 28 });
+    await ctx.play(AnimGroup([FadeIn(S.rayBA.head, { runTime: 0.5 }), Transform(S.D.P, { fill: K.ba }, { runTime: 0.8 }), TransformMatchingTex(S.eq, ne, { runTime: 1.2 })]));
+    S.eq = ne;
+    await ctx.play(Indicate(ne, { scale: 1.15, runTime: 0.8 }));
   });
 
   // ================================================================== two-beams
   const NEARA = (ctx) => (ctx.narrow ? [-6.2, -1.6, 4.6, 2.8] : [-6.4, -2, 1.6, 2.9]);
   beat('two-beams', {
-    learn: 'Back to the laser. Imagine the beam to the mirror did not stop at C but kept going past C, dashed, through the Moon and on: ray AC.',
-    teach: 'Two beams from one laser: rays AB and AC.',
-    ask: 'Name the two rays that start at the laser.',
-    answer: 'Ray AB, the beam that misses the Moon, and ray AC, the beam to the mirror imagined as going on past C.',
+    learn: 'Back to the laser: two beams leave A. The gold one is ray AB, but the white one stops at the mirror C. How could it be a ray too?',
+    teach: 'Could the white beam be a ray too?',
+    ask: 'Two beams leave the laser. Which is a ray, and which is not? What would make the other one a ray?',
+    answer: 'The gold beam is ray AB. The white beam stops at the mirror, so it is segment AC. If it went on past C forever, it would be a ray too.',
   }, async (ctx) => {
+    tints(ctx, TT.ab);
     await wipe(ctx);
     ctx.say();
     await moonScene(ctx);
@@ -340,17 +473,32 @@
     S.nB = FIG.tag(ctx, TAN.point, 'B', { dy: -22, dx: -8, color: K.ab });
     await ctx.play(AnimGroup([Create(S.seg, { runTime: 0.8 }), Create(S.ab.line, { runTime: 1.2 })]));
     await ctx.play(AnimGroup([FadeIn(S.ab.head, { runTime: 0.4 }), FadeIn(S.dB, { runTime: 0.4 }), Write(S.nB, { runTime: 0.4 })]));
-    await ctx.play(Create(S.acFar.line, { runTime: 1.2 }));
+    // the pause: the white beam ends at the mirror
+    await ctx.play(AnimGroup([Indicate(S.dC, { scale: 2, runTime: 0.9 }), ShowPassingFlash(S.seg, { color: K.text, runTime: 1 })]));
+  });
+
+  // ================================================================== extend: the white beam goes on past C
+  beat('extend', {
+    learn: 'Let it go on: imagine the beam passing the mirror and running past C forever, dashed behind the Moon. Now it is ray AC.',
+    teach: 'Run the white beam on past C: ray AC.',
+    ask: 'Name the two rays that start at the laser.',
+    answer: 'Ray AB, the beam that misses the Moon, and ray AC, the beam to the mirror imagined as going on past C.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    await ctx.play(Create(S.acFar.line, { runTime: 1.4 }));
     await ctx.play(FadeIn(S.acFar.head, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([ShowPassingFlash(S.ab.line, { color: K.ab, runTime: 1.1 }), ShowPassingFlash(S.acFar.line, { color: K.text, runTime: 1.1 }), Indicate(S.dA, { scale: 1.8, runTime: 0.9 })]));
   });
 
   // ================================================================== angle
   beat('angle', {
-    learn: 'An *angle* is a pair of rays with the same endpoint. Rays AB and AC both start at A. The small arc marks their angle.',
+    learn: 'An *angle* is two rays that share an endpoint. Rays AB and AC both start at A. The small arc marks their angle.',
     teach: 'Two rays, one endpoint: an angle.',
     ask: 'Why do the two beams form an angle?',
     answer: 'They are two rays with the same endpoint, A, and that is what an angle is.',
   }, async (ctx) => {
+    tints(ctx, TT.ab, TT.angle);
     ctx.say();
     const ui = ctx.uiScale;
     // ease in on the laser; the Earth, Moon and note words fade (the last step redraws them)
@@ -363,11 +511,12 @@
 
   // ================================================================== parts
   beat('parts', {
-    learn: 'The two rays are the angle’s *sides*. The endpoint they share, A, is its *vertex*: the point where the sides meet.',
+    learn: 'The two rays are the angle’s *sides*. The endpoint they share, A, is its *vertex*, a word you met with the corners of a polygon.',
     teach: 'The sides and the vertex.',
     ask: 'What are the sides of the angle at the laser? What is its vertex?',
     answer: 'The sides are rays AB and AC; the vertex is A, the laser.',
   }, async (ctx) => {
+    tints(ctx, TT.parts);
     ctx.say();
     const ui = ctx.uiScale;
     const word = (txt, p, o = {}) => Text(txt, Object.assign({ at: p, size: ctx.narrow ? 18 : 22, color: K.word, z: 28 }, o));
@@ -384,14 +533,19 @@
   beat('names', {
     learn: 'The sign ∠ means “angle”. Name it ∠BAC or ∠CAB: a point on each side, vertex in the middle. ∠ABC would put the vertex at B.',
     teach: 'Naming an angle: the vertex in the middle.',
-    ask: 'Name the angle between the two beams with three letters, in two ways.',
-    answer: '∠BAC and ∠CAB. The vertex, A, is always the middle letter.',
+    ask: 'Name the angle between the two beams with three letters, in two ways. With no figure at all: what is the vertex of ∠TUB, and what are its sides?',
+    answer: '∠BAC and ∠CAB: the vertex, A, is always the middle letter. ∠TUB has its vertex at U, the middle letter, and its sides are rays UT and UB.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     S.names = row(ctx, ['\\angle BAC', '\\angle CAB', '\\angle A', '\\angle 1'], topY(ctx, 10));
     dyn(S.names.labels);
-    for (let i = 0; i < 2; i++) await ctx.play(Write(S.names.labels[i], { runTime: 0.8 }));
-    await ctx.play(Indicate(S.dA, { scale: 1.8, runTime: 0.8 }));
+    await ctx.play(Write(S.names.labels[0], { runTime: 0.8 }));
+    // the other way round: B and C swap ends, and A stays in the middle (the letters fly from the first name). Extra labels
+    // donate glyphs in order, one pass each, so the first name is offered three times: B and C cross, out of order
+    const n0 = S.names.labels[0];
+    await ctx.play(TransformMatchingTex(M('\\angle CAB', [0, 0]), S.names.labels[1], { extra: [n0, n0, n0], runTime: 1.3 }));
+    await ctx.play(AnimGroup([Indicate(S.dA, { scale: 1.8, runTime: 0.8 }), ...S.names.labels.slice(0, 2).map((m) => Indicate(m, { scale: 1.12, runTime: 0.8 }))]));
   });
 
   // ================================================================== short-names
@@ -401,46 +555,16 @@
     ask: 'Name the angle between the two beams in four ways.',
     answer: '∠BAC, ∠CAB, ∠A, ∠1.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
-    await ctx.play(Write(S.names.labels[2], { runTime: 0.8 }));
+    // the short name keeps only the vertex: the angle sign and A fly down from the name before it
+    await ctx.play(TransformMatchingTex(M('\\angle A', [0, 0]), S.names.labels[2], { extra: [S.names.labels[1]], runTime: 1.2 }));
     // on a phone the wedge is too thin for a number near the vertex: the word "angle" has done its job, so it gives way
     // and the 1 sits further out, where the wedge is tall enough to hold it
     if (ctx.narrow) await ctx.play(FadeOut(S.wA, { runTime: 0.4 }));
     S.arc1.set(ctx.narrow ? { label: '1', labelGap: 36 } : { label: '1' });
     await ctx.play(Write(S.arc1.parts.label, { runTime: 0.5 }));
     await ctx.play(Write(S.names.labels[3], { runTime: 0.8 }));
-  });
-
-  // ================================================================== tub
-  const VERT = [{ id: 'T', text: 'T' }, { id: 'U', text: 'U' }, { id: 'B', text: 'B' }];
-  const TUBBOX = [-4, -1.2, 4.5, 3.4];
-  beat('tub', {
-    learn: 'New letters, no picture: only a name, ∠TUB. Which point is its vertex? Tap T, U or B below, then the arrow.',
-    teach: 'Tap the vertex: T, U or B below.',
-    ask: 'What point is the vertex of ∠TUB? What rays are its sides?',
-    answer: 'U; rays UT and UB.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const ui = ctx.uiScale;
-    const w = (S.opts = options(ctx, VERT.map((m) => Object.assign({}, m)), { markWrong: true }));
-    const free = (ctx.size.h - ctx.insets.bottom - w.inset().bottom + ctx.insets.top) / 2;
-    S.big = M('\\angle TUB', [centerX(ctx), free], { size: ctx.narrow ? 48 : 60 });
-    await ctx.play(AnimGroup([Write(S.big, { runTime: 1.4 }), w.show()]));
-    const g = await ctx.ask(w, { default: 'U' });
-    ctx.say(g === 'U' ? 'U: the vertex is always the middle letter. The sides are ray UT and ray UB.'
-      : 'The vertex is the middle letter, U, whichever letter comes first. Its sides are ray UT and ray UB.', 'Angle TUB, drawn from its name.');
-    await ctx.play(w.reveal('U'));
-    S.big.setContent(`\\angle T${tc(K.truth, 'U')}B`);
-    await ctx.play(Indicate(S.big, { scale: 1.15, runTime: 0.9 }));
-    const small = ctx.narrow ? 24 : 28;
-    await ctx.play(Transform(S.big, { at: [centerX(ctx), topY(ctx, 12)], size: small }, { runTime: 1 }));
-    S.fan = AN.fan(ctx.scene, { at: [0, 0], name: 'U', nameDeg: 270, len: 4.2, rays: [{ id: 't', deg: 140, name: 'T', at: 3.5 }, { id: 'b', deg: 20, name: 'B', at: 3.5 }] });
-    S.dU = FIG.dot([0, 0]);
-    await ctx.play(view(ctx, TUBBOX, { bottom: w.inset().bottom, top: 82 * ui }, false, { runTime: 0.8 }));
-    await ctx.play(AnimGroup([FadeIn(S.dU, { runTime: 0.4 }), S.fan.show()]));
-    S.sides = M('\\text{sides: }\\overrightarrow{UT},\\ \\overrightarrow{UB}', [centerX(ctx), topY(ctx, 12) + 40 * ui], { size: ctx.narrow ? 18 : 20, color: K.text });
-    await ctx.play(Write(S.sides, { runTime: 1.2 }));
   });
 
   // ================================================================== urn-line
@@ -452,6 +576,7 @@
     ask: 'Where do rays RU and RN start, and which way does each run?',
     answer: 'Both start at R. Ray RU runs through U, to the left; ray RN runs through N, to the right.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx);
     ctx.say();
     view(ctx, URNBOX, { top: 40 * ctx.uiScale }, true);
@@ -470,8 +595,9 @@
     learn: 'Do rays RU and RN form an angle? Think of the definition, then tap Yes or No below, then the arrow.',
     teach: 'Tap Yes or No: is this an angle?',
     ask: 'Do rays RU and RN form an angle? Use the definition.',
-    answer: 'Yes. An angle is a pair of rays with the same endpoint, and RU and RN both start at R. Their angle is a straight angle, measured in the next lesson.',
+    answer: 'Yes. An angle is any two rays that share an endpoint, and RU and RN both start at R. Their angle is a straight angle, measured in the next lesson.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const ui = ctx.uiScale;
     const w = (S.opts = options(ctx, YESNO.map((m) => Object.assign({}, m)), { markWrong: true }));
@@ -492,6 +618,7 @@
     ask: 'What is this flat angle called, and does it fit the definition?',
     answer: 'A straight angle. It fits: two rays with the same endpoint, R. (Euclid’s wording, two lines not in a straight line, would leave it out.)',
   }, async (ctx) => {
+    tints(ctx, TT.straight);
     ctx.say();
     S.arc = AN.arc(ctx.scene, [0, 0], [1, 0], [-1, 0], { dir: 'ccw', rpx: ctx.narrow ? 28 : 46, color: K.text, label: '' });
     S.sword = Text('straight angle', { at: [0, 0], dy: -((ctx.narrow ? 28 : 46) + 24) * ctx.uiScale, size: ctx.narrow ? 16 : 20, color: K.word, z: 28 });
@@ -505,8 +632,9 @@
     learn: 'Rays RU and RN are *opposite rays*: same endpoint R, opposite directions, because R is between U and N.',
     teach: 'Opposite rays.',
     ask: 'When are rays RU and RN opposite rays?',
-    answer: 'When U‑R‑N: R is between U and N. In general, rays AB and AC are opposite rays when B‑A‑C.',
+    answer: 'When U‑R‑N: R is between U and N. In general, two rays AB and AC are opposite exactly when B‑A‑C.',
   }, async (ctx) => {
+    tints(ctx, TT.opp);
     ctx.say();
     const ui = ctx.uiScale;
     S.opp = Text('opposite rays', { at: [0, 0], dy: 56 * ui, size: ctx.narrow ? 18 : 22, color: K.word, z: 28 });
@@ -524,6 +652,7 @@
     ask: 'Where do the two lines cross, and what are they called?',
     answer: 'They cross at A. One is line CE, the other line RT: each is named by two of its points.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx);
     ctx.say();
     view(ctx, CROSSBOX, null, true);
@@ -543,6 +672,7 @@
     ask: 'Name the two pairs of opposite rays at A.',
     answer: 'AC and AE (C‑A‑E), and AT and AR (T‑A‑R).',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     await ctx.play(flashRays(['c', 'e'], K.text));
     await ctx.play(flashRays(['t', 'r'], K.text));
@@ -550,11 +680,12 @@
 
   // ================================================================== cat
   beat('cat', {
-    learn: 'Tap a gray angle that sits next to ∠CAT (the colored arc) so that the two make a straight line, then the arrow.',
+    learn: 'Tap a gray angle that sits next to ∠CAT (the teal arc) so that the two make a straight line, then the arrow.',
     teach: 'Tap a gray angle by CAT, then the arrow.',
     ask: 'Which angles sit next to ∠CAT so that their outer sides make one straight line? Name one.',
     answer: '∠TAE (common side AT; AC and AE are opposite rays) or ∠RAC (common side AC; AT and AR are opposite rays).',
   }, async (ctx) => {
+    tints(ctx, TT.cat);
     ctx.say();
     const fan = S.fan;
     const arcR = ctx.narrow ? 38 : 46;
@@ -589,6 +720,7 @@
     ask: 'Name both angles that form a linear pair with ∠CAT.',
     answer: '∠TAE and ∠RAC: each shares a side with ∠CAT, and their other sides are opposite rays.',
   }, async (ctx) => {
+    tints(ctx, TT.cat, TT.tae, TT.lin);
     ctx.say();
     S.words = Text('linear pair', { space: 'hud', at: [centerX(ctx), topY(ctx, 6)], size: ctx.narrow ? 20 : 24, color: K.word, z: 30 });
     await ctx.play(Write(S.words, { runTime: 0.8 }));
@@ -603,6 +735,7 @@
     ask: 'Which side of ∠CAT is each side of ∠EAR opposite to?',
     answer: 'AE is opposite AC, and AR is opposite AT.',
   }, async (ctx) => {
+    tints(ctx, TT.cat, TT.ear);
     ctx.say();
     await ctx.play(AnimGroup([FadeOut([S.words, S.check, ...S.frames].filter(hasKid), { runTime: 0.5 }), Transform(S.arcs.EAR, { stroke: K.cat, width: 2.5 }, { runTime: 0.8 })]));
     await ctx.play(flashRays(['c', 'e'], K.cat));
@@ -614,8 +747,9 @@
     learn: 'Such angles are *vertical angles* (from vertex, not up and down): the sides of one are opposite rays to the sides of the other.',
     teach: 'Vertical angles.',
     ask: 'Are ∠CAT and ∠EAR vertical angles? Use the definition.',
-    answer: 'Yes: AC and AE are opposite rays, and AT and AR are opposite rays, so the sides of ∠CAT are opposite rays to the sides of ∠EAR.',
+    answer: 'Yes: AC is opposite AE, and AT is opposite AR. So each side of ∠CAT has its opposite ray among the sides of ∠EAR.',
   }, async (ctx) => {
+    tints(ctx, TT.cat, TT.ear, TT.vert);
     ctx.say();
     S.vert = Text('vertical angles', { space: 'hud', at: [centerX(ctx), topY(ctx, 6)], size: ctx.narrow ? 20 : 24, color: K.word, z: 30 });
     await ctx.play(Write(S.vert, { runTime: 0.9 }));
@@ -629,6 +763,7 @@
     ask: 'Why are ∠TAE and ∠RAC vertical angles?',
     answer: 'AT and AR are opposite rays, and AE and AC are opposite rays, so the sides of one are opposite rays to the sides of the other.',
   }, async (ctx) => {
+    tints(ctx, TT.tae);
     ctx.say();
     await ctx.play(AnimGroup([S.arcs.TAE.flash(), S.arcs.RAC.flash()]));
     await ctx.play(flashRays(['t', 'r'], K.tae));
@@ -643,6 +778,7 @@
     ask: 'How many angles do the four rays at A determine? Name them.',
     answer: 'Six: ∠CAT, ∠TAE, ∠EAR, ∠RAC, and the straight angles ∠CAE and ∠TAR. Each pair of the 4 rays makes one angle: 4 × 3 ÷ 2 = 6.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const ui = ctx.uiScale;
     const w = (S.opts = options(ctx, COUNT.map((m) => Object.assign({}, m)), { markWrong: true }));
@@ -677,6 +813,7 @@
     ask: 'Which figures from this lesson does the laser scene show?',
     answer: 'Ray AB (the beam that misses), ray AC (the beam to the mirror, imagined going on), and ∠BAC between them, with its vertex at the laser. Segment AC is the part of ray AC from A to the mirror.',
   }, async (ctx) => {
+    tints(ctx, TT.ab);
     await wipe(ctx);
     ctx.say();
     const ui = ctx.uiScale;
@@ -708,8 +845,9 @@
     learn: 'Five things to keep: what a ray is, what an angle is and how to name it, opposite rays, linear pairs and vertical angles.',
     teach: 'What to keep from this lesson.',
     ask: 'What is a ray, and what is an angle?',
-    answer: 'A ray AB is A, B and every point X with A‑X‑B or A‑B‑X: one endpoint, A, and no end. An angle is a pair of rays with the same endpoint.',
+    answer: 'A ray AB is A, B and every point X with A‑X‑B or A‑B‑X: one endpoint, A, and no end. An angle is two rays that share an endpoint.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.8);
     ctx.say();
     const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
@@ -751,6 +889,7 @@
     ask: 'Why might a full turn have been split into 360 parts?',
     answer: 'Open for discussion (360 divides evenly by many numbers, and it is close to the number of days in a year). The next lesson measures angles in these degrees.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx);
     ctx.say();
     const ui = ctx.uiScale;
@@ -761,5 +900,5 @@
     await ctx.play(Write(n360, { runTime: 1 }));
   });
 
-  root.LESSON = { title: 'Rays and Angles', beats };
+  root.LESSON = { title: 'Rays and Angles', beats, tint: [] };
 })(window);

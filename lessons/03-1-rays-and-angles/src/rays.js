@@ -42,7 +42,17 @@
     return (opposite(CROSS[p], CROSS[a2[0]]) && opposite(CROSS[q], CROSS[a2[1]])) || (opposite(CROSS[p], CROSS[a2[1]]) && opposite(CROSS[q], CROSS[a2[0]]));
   };
 
-  const RAYS = { EARTH, MOON, A, C, tangent, TAN, CROSS, crossPoint, opposite, pairs, countAngles, sidesOf, linearPair, vertical, gap, norm, r3 };
+  // Where a point at x sits on line AB (A at a, B at b, read along the line): at A or at B (within tol), between them,
+  // beyond B (A-B-X), or on the far side of A (X-A-B). Only the last is off ray AB.
+  const place = (x, a, b, tol = 0) => {
+    if (Math.abs(x - a) <= tol) return 'A';
+    if (Math.abs(x - b) <= tol) return 'B';
+    const t = (x - a) / (b - a);
+    return t < 0 ? 'before' : t < 1 ? 'between' : 'beyond';
+  };
+  const onRay = (where) => where !== 'before';
+
+  const RAYS = { EARTH, MOON, A, C, tangent, TAN, CROSS, crossPoint, opposite, pairs, countAngles, sidesOf, linearPair, vertical, place, onRay, gap, norm, r3 };
   if (typeof module !== 'undefined' && module.exports) module.exports = RAYS;
   else root.RAYS = RAYS;
 })(typeof window !== 'undefined' ? window : globalThis);
