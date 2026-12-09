@@ -215,12 +215,32 @@ test('your turn: six angles, the four corners and the two straight ones; the tem
   await ctx.close();
 });
 
+test('your turn: each name in the answer list carries the number of its arc', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'your-turn', 'right', 4000);
+  const seen = norm(await stageText(page));
+  for (const [k, s] of [[1, 'CAT'], [2, 'TAE'], [3, 'EAR'], [4, 'RAC'], [5, 'CAE'], [6, 'TAR']]) assert.ok(seen.includes(norm(`${k}:∠${s}`)), `lacks ${k}: ∠${s} in ${seen}`);
+  await ctx.close();
+});
+
+test('the vertical-angles wording is our own, the moon scene has no backdrop, and the ba feedback explains ≠ on both branches', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => window.LESSON.beats.map((b) => JSON.stringify(b.guide)).join(' '));
+  assert.doesNotMatch(g, /sides of one (angle )?are opposite rays to the sides of the other/);
+  assert.equal(await page.evaluate(() => 'stars' in window.FIG.moonArt()), false, 'no star backdrop');
+  await asked(page, 'ba');
+  await ACT.ba.wrong(page);
+  await reveal(page);
+  assert.match(await text(page, '#caption'), /we write ≠ \(“is not the same as”\)/);
+  await ctx.close();
+});
+
 test('directions name the control on every guess step', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate((ids) => window.LESSON.beats.filter((b) => ids.includes(b.id)).map((b) => ({ id: b.id, learn: b.guide.learn, teach: b.guide.teach })), GUESS);
   for (const b of g) {
     assert.doesNotMatch(b.learn, /Tap your answer|Tap it\./, `${b.id} learn says only "tap your answer"`);
-    assert.match(b.learn, /[Tt]ap (one of|a gray angle|P, Q or R|Yes or No|2, 4, 6 or 8)/, `${b.id} learn names what to tap`);
+    assert.match(b.learn, /[Tt]ap (one of|its gray arc|P, Q or R|Yes or No|2, 4, 6 or 8)/, `${b.id} learn names what to tap`);
     assert.match(b.teach, /^Tap /, `${b.id} teach starts with the action`);
   }
   await ctx.close();

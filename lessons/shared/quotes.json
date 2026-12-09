@@ -132,8 +132,8 @@
     "who": "Euclid (fl. 300 BC)",
     "source": "Elements, Book I, Definition 8 (trans. T. L. Heath, 1908)",
     "attributed": false,
-    "ask": "Euclid’s angle needs two lines that “do not lie in a straight line”. Do opposite rays RU and RN form an angle for Euclid? For us?",
-    "answer": "Not for Euclid: they lie in one straight line. For us, yes: an angle is any pair of rays with the same endpoint, so opposite rays form one."
+    "ask": "Euclid’s angle needs two lines that do not lie in a straight line. Could two rays pointing opposite ways form an angle for him?",
+    "answer": "Not for Euclid: together they lie in one straight line. This lesson will answer differently: two rays with the same endpoint always form an angle, even when they point opposite ways."
   },
   "03-2-the-protractor-postulate": {
     "text": "All half-lines having the same end-point can be numbered so that number differences measure angles.",

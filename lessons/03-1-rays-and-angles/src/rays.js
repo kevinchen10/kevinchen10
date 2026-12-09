@@ -35,7 +35,7 @@
     const o1 = a1.find((x) => x !== common[0]), o2 = a2.find((x) => x !== common[0]);
     return opposite(CROSS[o1], CROSS[o2]);
   };
-  // vertical angles: the sides of one are opposite rays to the sides of the other
+  // vertical angles: each side of one is the opposite ray of a side of the other
   const vertical = (a1, a2) => {
     if (a1.some((x) => a2.includes(x))) return false;
     const [p, q] = a1;
