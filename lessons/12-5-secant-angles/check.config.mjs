@@ -17,7 +17,7 @@ async function walk(h, id, spots, want) {
 const HOOK = [[-4.4, -4.2], [4.4, 4.2]], IN = [[-4.2, -3.8], [4.2, 3.8]], OUT = [[-4.2, -5.0], [4.2, 3.6]], TEASE = [[-7.6, -3.6], [5, 3.6]];
 const FIGURE = {
   escher: HOOK, 'six-triangles': HOOK, 'center-60': HOOK, 'behind-60': HOOK, 'on-circle': HOOK, 'sum-guess': HOOK, 'escher-back': HOOK,
-  'outside-fig': OUT, 'outside-guess': OUT, 'outside-idea': OUT, 'outside-chord': OUT, 'outside-do': OUT, 'outside-sub': OUT,
+  'outside-fig': OUT, 'outside-guess': OUT, 'outside-idea': OUT, 'outside-chord': OUT, 'outside-at-d': OUT, 'outside-do': OUT, 'outside-sub': OUT,
   'outside-tmt': OUT, 'outside-card': OUT, 'outside-drag': OUT, teaser: TEASE,
 };
 

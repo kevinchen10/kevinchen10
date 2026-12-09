@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 32;
+const BEATS = 34;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -157,7 +157,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['ext-guess', 'diff', /^Not a difference/], ['ext-guess', 'half', /^Not a half/],
+  const cases = [['ext-guess', 'diff', /^Not a difference/], ['ext-guess', 'inner', /^Not ∡BPD, the triangle’s own angle at P/],
     ['outside-guess', 'sum', /^Not this time: the near arc takes away/], ['outside-guess', 'far', /^Close, but the near arc takes some away/],
     ['your-turn', 'r180', /^180° is the sum of the arcs\./], ['your-turn', 'r45', /^45° is a quarter of the arcs’ sum\./],
     ['sum-guess', 'more', /^The front arc does grow, but the back arc shrinks just as much/, 'escher-back'],
@@ -202,7 +202,7 @@ test('your turn: the tempting 180° gets its own explanation and a red cross; 90
   assert.equal(await text(page, '#caption'), '180° is the sum of the arcs. The angle at X is half of that sum. Here’s the step.');
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /X is inside the circle, so ∡FXL is half the sum of arc FL and arc SA.*half of 180° is 90°/);
+  assert.match(await text(page, '#caption'), /X is inside the circle, so ∡FXL is half the sum of arc FL and arc SA.*½ · 180° = 90°\. So LS ⊥ FA\./);
   assert.match(await screen(page), /FXL\s*=\s*(1\s*2|2\s*1)\W*⋅\s*180\s*[°∘]\s*=\s*90\s*[°∘]/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
@@ -265,8 +265,8 @@ test('first-timer order: shown before asked, need before idea before chord, no c
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['escher', 'six-triangles', 'center-60', 'behind-60', 'on-circle', 'sum-guess', 'secant-def', 'secant-angle', 'inside-fig',
-    'inside-need', 'inside-idea', 'inside-chord', 'ext-guess', 'inside-sum', 'inside-tmt', 'inside-card', 'inside-drag', 'outside-fig',
-    'outside-guess', 'outside-idea', 'outside-chord', 'outside-do', 'outside-sub', 'outside-tmt', 'outside-card', 'outside-drag',
+    'inside-need', 'inside-idea', 'inside-chord', 'inside-at-b', 'ext-guess', 'inside-sum', 'inside-tmt', 'inside-card', 'inside-drag', 'outside-fig',
+    'outside-guess', 'outside-idea', 'outside-chord', 'outside-at-d', 'outside-do', 'outside-sub', 'outside-tmt', 'outside-card', 'outside-drag',
     'your-turn', 'your-turn-why', 'escher-back', 'takeaway', 'teaser'];
   for (let k = 1; k < order.length; k++) before(order[k - 1], order[k]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));

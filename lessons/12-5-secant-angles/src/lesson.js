@@ -86,7 +86,8 @@
     const Q = S.eqs, qi = Q ? Q.inset() : {};
     // a card is centered on the whole stage: beside a column of equations on the right it would run under them, so it goes to the bottom
     const C = CH6.card(ctx, spec, { place: qi.right ? 'bottom' : 'top', insets: qi });
-    await ctx.play(cam(ctx, box, merge(C.inset(), qi, extra), 0.7));
+    // the card's own inset already counts the equations' top inset: only a right-hand column is added again
+    await ctx.play(cam(ctx, box, merge(C.inset(), qi.right ? { right: qi.right } : {}, extra), 0.7));
     await ctx.play(C.show());
     return C;
   }
@@ -187,7 +188,7 @@
   });
 
   beat('six-triangles', {
-    learn: 'Join the wing tips of the six big figures that meet in the middle, and you get six equilateral triangles. Each of their angles is 60°.',
+    learn: 'In the woodcut, lines joining the wing tips of the six big figures in the middle make these six equilateral triangles, so every angle is 60°.',
     teach: 'Look at one center angle.',
     ask: 'Why is each angle of the six triangles 60°?',
     answer: 'The triangles are equilateral, and every angle of an equilateral triangle measures 60° (the Equilateral Triangle Corollary).',
@@ -201,7 +202,7 @@
   });
 
   beat('center-60', {
-    learn: 'Extend that angle’s sides out to the circle. Its vertex is the center, so it’s a central angle, and its front arc measures 60° too.',
+    learn: 'Extend that angle’s sides to the circle. It’s a central angle, so the arc between its sides, its front arc, measures 60° too.',
     teach: 'Look at the teal front arc.',
     ask: 'Why does the front arc of the 60° angle at the center measure 60°?',
     answer: 'The angle is a central angle, and a minor arc measures the same as its central angle.',
@@ -235,7 +236,7 @@
   });
 
   beat('on-circle', {
-    learn: 'Now slide the vertex down to the circle. It becomes an inscribed angle, so its front arc is twice 60°, or 120°. No back arc is left.',
+    learn: 'Now the vertex slides down to the circle, still 60°. It’s inscribed, so the front arc is 120°, and no back arc is left: still 120° in all.',
     teach: 'Watch the vertex slide down.',
     ask: 'With the vertex on the circle, what are the front and back arcs, and why?',
     answer: 'It is an inscribed angle, which measures half its arc, so the front arc is 120°; the sides meet the circle only at the vertex behind it, so the back arc is 0°. Still 120° in all.',
@@ -257,6 +258,8 @@
     ctx.say();
     await ctx.play(group([hideEqs()]));
     S.front.set({ label: '?' }); S.back.set({ label: '?' });
+    // dimmer than in the opening: the vertex slides up into the triangles, and its 60° must read over them
+    await ctx.play(dimStandIn(0.15, 0.2));
     await ctx.play(tweenS('t', HK.HALF, 1.4));
     const w = (S.opts = sumOptions(ctx));
     await ctx.play(cam(ctx, HK.BOX, w.inset(), 0.7));
@@ -321,7 +324,7 @@
   const cP = (id) => S.circ.pt(id);
 
   beat('inside-fig', {
-    learn: 'Name the points: $\\angle APB$ cuts off arc AB. Its vertical angle, ∠CPD, cuts off arc CD on the far side of the circle.',
+    learn: 'With the points named, $\\angle APB$ cuts off arc AB, and its vertical angle ∠CPD cuts off arc CD on the other side of P.',
     teach: 'Compare arc AB and arc CD.',
     ask: 'Which arcs belong to ∠APB, with its vertex P inside the circle?',
     answer: 'Arc AB, the arc inside ∠APB, and arc CD, the arc inside its vertical angle ∠CPD, on the other side of P.',
@@ -345,7 +348,7 @@
 
   beat('inside-need', {
     learn: 'We can measure an inscribed angle by its arc: it’s half. But $\\angle APB$ isn’t inscribed, because its vertex P isn’t on the circle.',
-    teach: 'Compare the gray angle to ∠APB.',
+    teach: 'Compare the gray angle to $\\angle APB$.',
     ask: 'Why can’t we use the Inscribed Angle Theorem on ∠APB directly?',
     answer: 'Its vertex P is inside the circle, not on it, so ∠APB is not an inscribed angle.',
   }, async (ctx) => {
@@ -364,21 +367,23 @@
   });
 
   beat('inside-idea', {
-    learn: 'We need inscribed angles tied to $\\angle APB$. Which chord, joining two of A, B, C and D, would make some? Think first.',
+    learn: 'Idea: make $\\angle APB$ an exterior angle of a triangle with its other two corners on the circle. Which chord, joining two points, does it?',
     teach: 'Ask: which chord would help?',
-    ask: 'Which chord, joining two of A, B, C and D, makes inscribed angles that are tied to ∠APB?',
-    answer: 'Chord BD (or AC). It makes △BPD, whose angles at D and B are inscribed angles on arcs AB and CD, with ∠APB just outside the triangle at P.',
+    ask: 'Which chord, joining two of A, B, C and D, makes ∠APB an exterior angle of a triangle whose other two corners lie on the circle?',
+    answer: 'Chord BD (or AC). It makes △BPD, whose corners B and D lie on the circle, so its angles there are inscribed angles. A, P and D lie on one line, so ∠APB sits just outside the triangle at P: an exterior angle.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(LaggedStart(['A', 'B', 'C', 'D'].map((n) => Indicate(S.circ._entry(n).label, { scale: 1.3, runTime: 0.7 })), { lagRatio: 0.3 }));
     await ctx.play(S.mark.flash());
   });
 
+  // a white flash running along the line from p to q: a triangle's side running on through a point
+  const runOn = (p, q) => ShowPassingFlash(new PathMob([at0(p), at0(q)], { stroke: K.text, width: 3 }), { color: K.text, strokeWidth: 6, runTime: 0.9, width: 0.4 });
   beat('inside-chord', {
-    learn: 'Draw chord BD to make △BPD. Its angle at D is ∠ADB, inscribed on arc AB; its angle at B is ∠CBD, inscribed on arc CD.',
-    teach: 'Watch chord BD draw on.',
-    ask: 'What does chord BD give us?',
-    answer: 'Triangle BPD. Its angle at D, ∠ADB, is an inscribed angle on arc AB; its angle at B, ∠CBD, is an inscribed angle on arc CD.',
+    learn: 'Draw chord BD to make △BPD. Its angle at D has sides DP and DB, and DP runs on to A, so it is ∠ADB, which intercepts arc AB.',
+    teach: 'Watch chord BD, then the angle at D.',
+    ask: 'Chord BD makes △BPD. Which inscribed angle is the triangle’s angle at D, and which arc does it intercept?',
+    answer: 'Its sides are DP and DB, and DP runs on through P to A, so the angle at D is ∠ADB, an inscribed angle that intercepts arc AB.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(fadeAnim([S.vMark], 0.4));
@@ -387,8 +392,19 @@
     await ctx.play(Create(S.chord, { runTime: 0.8 }));
     S.tri = fillMob(() => [cP('B')(), Pf(), cP('D')()], K.text, 0.1);
     await ctx.play(FadeIn(S.tri, { runTime: 0.5 }));
+    await ctx.play(runOn(cP('D'), cP('A')));
     S.angD = angMark(ctx, cP('D'), cP('A'), cP('B'), { color: K.text, width: 2, rpx: ctx.narrow ? 22 : 28 });
     await ctx.play(AnimGroup([S.angD.show(), S.arcAB.flash()]));
+  });
+
+  beat('inside-at-b', {
+    learn: 'Its angle at B has sides BP and BD, and BP runs on to C, so it is ∠CBD, which intercepts arc CD.',
+    teach: 'Look at the angle at B.',
+    ask: 'Which inscribed angle is the angle of △BPD at B, and which arc does it intercept?',
+    answer: 'Its sides are BP and BD, and BP runs on through P to C, so the angle at B is ∠CBD, an inscribed angle that intercepts arc CD.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(runOn(cP('B'), cP('C')));
     S.angB = [angMark(ctx, cP('B'), cP('C'), cP('D'), { color: K.text, width: 2, rpx: ctx.narrow ? 20 : 24 }), angMark(ctx, cP('B'), cP('C'), cP('D'), { color: K.text, width: 2, rpx: ctx.narrow ? 25 : 30 })];
     await ctx.play(AnimGroup([...S.angB.map((m) => m.show()), S.arcCD.flash()]));
   });
@@ -396,17 +412,17 @@
   const EXT_SAY = {
     sum: 'The sum: by the Exterior Angle Sum Theorem, an exterior angle equals the two angles of the triangle away from it.',
     diff: 'Not a difference: by the Exterior Angle Sum Theorem, an exterior angle is the sum of the triangle’s two far angles.',
-    half: 'Not a half: by the Exterior Angle Sum Theorem, an exterior angle is the sum of the triangle’s two far angles.',
+    inner: 'Not ∡BPD, the triangle’s own angle at P. An exterior angle is the sum of the two far angles (Exterior Angle Sum Theorem).',
   };
   beat('ext-guess', {
     learn: 'A, P and D lie on one line, so $\\angle APB$ is an exterior angle of △BPD, at P. What does $\\measuredangle APB$ equal?',
     teach: 'Tap one of the three boxes below.',
-    ask: 'A, P and D lie on one line, so ∠APB is an exterior angle of △BPD. What does ∡APB equal: ∡ADB + ∡CBD, ∡ADB − ∡CBD, or half of ∡BPD?',
+    ask: 'A, P and D lie on one line, so ∠APB is an exterior angle of △BPD. What does ∡APB equal: ∡ADB + ∡CBD, ∡ADB − ∡CBD, or ∡BPD?',
     answer: '∡ADB + ∡CBD: by the Exterior Angle Sum Theorem an exterior angle of a triangle equals the sum of the two remote interior angles.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([ShowPassingFlash(new PathMob([cP('A')(), cP('D')()], { stroke: K.text, width: 3 }), { color: K.text, strokeWidth: 6, runTime: 0.9, width: 0.4 }), S.mark.flash()]));
-    const items = [{ id: 'sum', text: `${ma('ADB')} + ${ma('CBD')}`, tex: true }, { id: 'diff', text: `${ma('ADB')} - ${ma('CBD')}`, tex: true }, { id: 'half', text: `${half}\\,${ma('BPD')}`, tex: true }];
+    await ctx.play(AnimGroup([runOn(cP('A'), cP('D')), S.mark.flash()]));
+    const items = [{ id: 'sum', text: `${ma('ADB')} + ${ma('CBD')}`, tex: true }, { id: 'diff', text: `${ma('ADB')} - ${ma('CBD')}`, tex: true }, { id: 'inner', text: ma('BPD'), tex: true }];
     const w = (S.opts = options(ctx, items, { layout: ctx.narrow ? 'column' : 'row' }));
     await ctx.play(cam(ctx, inBox, w.inset(), 0.7));
     await ctx.play(w.show());
@@ -418,10 +434,10 @@
   });
 
   beat('inside-sum', {
-    learn: 'So $\\measuredangle APB = \\measuredangle ADB + \\measuredangle CBD$: the angle at P is the sum of two inscribed angles, one on each arc.',
+    learn: 'So $\\measuredangle APB = \\measuredangle ADB + \\measuredangle CBD$: the angle at P is the sum of two inscribed angles, each intercepting one of the arcs.',
     teach: 'Read the equation.',
     ask: 'What equation does the Exterior Angle Sum Theorem give for ∡APB?',
-    answer: '∡APB = ∡ADB + ∡CBD, where ∠ADB is inscribed on arc AB and ∠CBD on arc CD.',
+    answer: '∡APB = ∡ADB + ∡CBD, where ∠ADB intercepts arc AB and ∠CBD intercepts arc CD.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideOpts()]));
@@ -463,13 +479,15 @@
   // ---- the drags: P is a handle; the readout shows the two arcs and what the theorem makes of them
   const arcs = () => FIG.arcs(O, IN.R, Pf(), IN.H1, IN.H2);
   beat('inside-drag', {
-    learn: 'Drag P around inside the circle. The angle stays 60°. Watch arc AB, arc CD and half their sum in the readout.',
+    learn: 'Drag the white dot P to three spots inside the circle. The angle stays 60°. Watch arc AB, arc CD and half their sum.',
     teach: 'Drag the white dot P to 3 spots.',
     ask: 'As P moves around inside the circle with the angle kept at 60°, what happens to the two arcs and to half their sum?',
     answer: 'The arcs change, one growing as the other shrinks, but their sum stays 120° and half of it stays 60°, the angle.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(group([hideCard(), hideEqs(), fadeAnim([S.chord, S.tri, S.angD, ...S.angB], 0.5)]));
+    // the center's dot and name fade too: with P just below O, the 60° above P would sit on them
+    const center = S.circ.mobs.filter((m) => (m instanceof Dot && FIG.dist(m.p, O) < 1e-6) || (m instanceof Label && m.content === '\\mathrm{O}'));
+    await ctx.play(group([hideCard(), hideEqs(), fadeAnim([S.chord, S.tri, S.angD, ...S.angB, ...center], 0.5)]));
     S.chord = S.tri = S.angD = S.angB = null;
     const proj = CH12.inDisk(O, IN.R, { margin: IN.MARGIN, snap: IN.SNAP });
     const h = (S.hP = CH12.handle(ctx.scene, IN.P, { id: 'P', label: '', project: proj }));
@@ -521,7 +539,7 @@
   });
 
   const OUT_SAY = {
-    diff: 'Half the difference: half of the far arc minus the near arc. Here’s why.',
+    diff: 'Half the difference of the arcs, the far arc minus the near arc. Here’s why.',
     sum: 'Not this time: the near arc takes away from the far one. It’s half the difference. Here’s why.',
     far: 'Close, but the near arc takes some away. It’s half the difference of the arcs. Here’s why.',
   };
@@ -545,10 +563,10 @@
   });
 
   beat('outside-idea', {
-    learn: 'To see why, we want inscribed angles tied to $\\angle APB$ again. Which chord would make them this time? Think for a moment.',
+    learn: 'Now find a triangle with $\\angle APB$ inside it and an inscribed angle as its exterior angle. Which chord, joining two points, makes it?',
     teach: 'Ask: which chord helps now?',
-    ask: 'With P outside the circle, which chord makes inscribed angles tied to ∠APB?',
-    answer: 'Chord AD (or BC). It makes △PAD, whose angle at A is inscribed on the near arc, and an angle ∠ADB at D inscribed on the far arc.',
+    ask: 'With P outside the circle, which chord makes a triangle with ∠APB as one of its own angles and an inscribed angle as an exterior angle?',
+    answer: 'Chord AD (or BC). It makes △PAD, with ∠APB as its angle at P. P, D and B lie on one line, so the inscribed angle ∠ADB is an exterior angle of △PAD at D.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideOpts(), cam(ctx, outBox, {}, 0.7)]));
@@ -557,30 +575,40 @@
   });
 
   beat('outside-chord', {
-    learn: 'Draw chord AD to make △PAD. Then ∠ADB is inscribed on the far arc AB, and the triangle’s angle at A, ∠CAD, on the near arc CD.',
-    teach: 'Watch chord AD draw on.',
-    ask: 'Which inscribed angles does chord AD make, and on which arcs?',
-    answer: '∠ADB, with its vertex D, is inscribed on the far arc AB; ∠CAD, the angle of △PAD at A, is inscribed on the near arc CD.',
+    learn: 'Draw chord AD: △PAD. Its angle at A has sides AP and AD, and AP passes through C, so it is ∠CAD, which intercepts the near arc CD.',
+    teach: 'Watch chord AD, then the angle at A.',
+    ask: 'Chord AD makes △PAD. Which inscribed angle is the triangle’s angle at A, and which arc does it intercept?',
+    answer: 'Its sides are AP and AD, and AP passes through C, so the angle at A is ∠CAD, an inscribed angle that intercepts the near arc CD.',
   }, async (ctx) => {
     ctx.say();
     S.chord = segMob(cP('A'), cP('D'), K.text, 2, 9);
     await ctx.play(Create(S.chord, { runTime: 0.8 }));
     S.tri = fillMob(() => [Pf(), cP('A')(), cP('D')()], K.text, 0.1);
     await ctx.play(FadeIn(S.tri, { runTime: 0.5 }));
-    S.angD = angMark(ctx, cP('D'), cP('A'), cP('B'), { color: K.text, width: 2, rpx: ctx.narrow ? 18 : 22 });
-    await ctx.play(AnimGroup([S.angD.show(), S.arcAB.flash()]));
+    await ctx.play(runOn(cP('A'), Pf));
     S.angB = [angMark(ctx, cP('A'), cP('C'), cP('D'), { color: K.text, width: 2, rpx: ctx.narrow ? 30 : 38 }), angMark(ctx, cP('A'), cP('C'), cP('D'), { color: K.text, width: 2, rpx: ctx.narrow ? 35 : 44 })];
     await ctx.play(AnimGroup([...S.angB.map((m) => m.show()), S.arcCD.flash()]));
   });
 
+  beat('outside-at-d', {
+    learn: 'One more inscribed angle: ∠ADB, with its vertex D on the circle and its sides running to A and B. It intercepts the far arc AB.',
+    teach: 'Look at the angle at D.',
+    ask: 'Which arc does ∠ADB, with its vertex D on the circle, intercept?',
+    answer: 'The far arc AB: its vertex D is on the circle and its sides run to A and B.',
+  }, async (ctx) => {
+    ctx.say();
+    S.angD = angMark(ctx, cP('D'), cP('A'), cP('B'), { color: K.text, width: 2, rpx: ctx.narrow ? 18 : 22 });
+    await ctx.play(AnimGroup([S.angD.show(), S.arcAB.flash()]));
+  });
+
   beat('outside-do', {
-    learn: 'P, D and B lie on one line, so ∠ADB is an exterior angle of △PAD: it equals ∠APB + ∠CAD (Exterior Angle Sum Theorem).',
+    learn: 'P, D and B lie on one line, so ∠ADB is an exterior angle of △PAD: it equals $\\angle APB$ + ∠CAD (Exterior Angle Sum Theorem).',
     teach: 'Read the equation.',
     ask: 'Why is ∡ADB = ∡APB + ∡CAD?',
     answer: 'P, D and B are on one line, so ∠ADB is an exterior angle of △PAD; by the Exterior Angle Sum Theorem it equals the sum of the two remote interior angles, ∠APB and ∠CAD.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([ShowPassingFlash(new PathMob([Pf(), cP('B')()], { stroke: K.text, width: 3 }), { color: K.text, strokeWidth: 6, runTime: 0.9, width: 0.4 }), S.angD.flash()]));
+    await ctx.play(AnimGroup([runOn(Pf, cP('B')), S.angD.flash()]));
     const Q = (S.eqs = CH12.eqs(ctx.scene));
     await ctx.play(cam(ctx, outBox, Q.inset(), 0.7));
     await ctx.play(Q.add(`${ma('ADB')} = ${ma('APB')} + ${ma('CAD')}`, { id: 'o' }).anim);
@@ -614,7 +642,7 @@
   });
 
   beat('outside-card', {
-    learn: 'Take the half out: $\\measuredangle APB$ is half of the far arc minus the near arc. That’s the Outside Secant Angle Theorem.',
+    learn: 'Take the half out: $\\measuredangle APB$ is half the difference of the arcs, the far arc minus the near one: the Outside Secant Angle Theorem.',
     teach: 'Read the Outside Secant card.',
     ask: 'What does the Outside Secant Angle Theorem say?',
     answer: 'A secant angle with its vertex outside the circle measures half the difference of its arcs, the far arc minus the near arc: ∡APB = ½(mAB − mCD).',
@@ -623,13 +651,11 @@
     const Q = S.eqs;
     await ctx.play(Q.remove('why'));
     await ctx.play(Q.replace('o', `${ma('APB')} = ${half}(${mA('AB')} - ${mA('CD')})`, { runTime: 1.3 }));
-    // a phone shrinks the figure under the card, so C's name would sit on P's: turn C and D's names up and out
-    if (ctx.narrow) { S.circ._entry('C').nameDir = 160; S.circ._entry('D').nameDir = 20; }
     S.card = await showCard(ctx, CARDS.outside, outBox);
   });
 
   beat('outside-drag', {
-    learn: 'Drag P around outside the circle. The angle stays 60°. Watch the far arc, the near arc and half their difference.',
+    learn: 'Drag the white dot P to three spots outside the circle. The angle stays 60°. Watch the two arcs and half their difference.',
     teach: 'Drag the white dot P to 3 spots.',
     ask: 'As P moves outside the circle with the angle kept at 60°, what happens to the arcs and to half their difference?',
     answer: 'Both arcs change, but the far arc stays 120° more than the near arc, so half their difference stays 60°, the angle.',
@@ -637,7 +663,6 @@
     ctx.say();
     await ctx.play(group([hideCard(), hideEqs(), fadeAnim([S.chord, S.tri, S.angD, ...S.angB], 0.5)]));
     S.chord = S.tri = S.angD = S.angB = null;
-    S.circ._entry('C').nameDir = 210; S.circ._entry('D').nameDir = 330;
     const proj = CH12.outDisk(O, IN.R, { margin: OUT.MARGIN, box: OUT.DRAG, snap: OUT.SNAP });
     const h = (S.hP = CH12.handle(ctx.scene, OUT.P, { id: 'P', label: '', project: proj }));
     S.sec.setP(h.p);
@@ -699,7 +724,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'X is inside the circle, so $\\measuredangle FXL$ is half the sum of arc FL and arc SA, the arc of its vertical angle: half of 180° is 90°.',
+    learn: 'X is inside the circle, so $\\measuredangle FXL$ is half the sum of arc FL and arc SA (its vertical angle’s arc): ½ · 180° = 90°. So LS ⊥ FA.',
     teach: 'Watch 180° fly in.',
     ask: 'Why is ∡FXL = 90°?',
     answer: 'By the Inside Secant Angle Theorem, ∡FXL = ½(mFL + mSA), and the given says the arcs add to 180°, so ∡FXL = ½ · 180° = 90°: LS ⊥ FA.',
@@ -724,7 +749,7 @@
     less: 'The back arc does shrink, but the front arc grows just as much. Still exactly 120°: twice the 60° angle.',
   };
   beat('escher-back', {
-    learn: 'Back to the stand-in. Halfway down, the front arc is 89° and the back arc 31°: still 120°. That’s the Inside Secant Angle Theorem at work.',
+    learn: 'Back to the stand-in. Halfway down, the front arc is 89° and the back arc 31°: 120°, twice 60°, by the Inside Secant Angle Theorem.',
     teach: 'Compare your guess with the arcs.',
     ask: 'With the 60° angle’s vertex halfway down, what do the front and back arcs add up to? (The guess from the start is judged here.)',
     answer: 'Exactly 120° (89° + 31°): by the Inside Secant Angle Theorem the angle is half the sum of its two arcs, so the arcs always add up to twice 60°.',
@@ -760,7 +785,7 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    { row: 'Vertex at the center: the angle measures its arc.', icon: (b) => FIG.icon(b, 'center') },
+    { row: 'Vertex at the center: the angle equals its arc.', icon: (b) => FIG.icon(b, 'center') },
     { row: 'Vertex on the circle: half of its arc.', icon: (b) => FIG.icon(b, 'on') },
     { row: 'Vertex inside: half the sum of its arc and its vertical angle’s arc.', icon: (b) => FIG.icon(b, 'inside') },
     { row: 'Vertex outside: half the difference, far arc minus near arc.', icon: (b) => FIG.icon(b, 'outside') },
@@ -780,7 +805,7 @@
 
   const TZ = WD.TEASE;
   beat('teaser', {
-    learn: 'Next: in an eclipse, the moon’s shadow is edged by lines that touch both the sun and the moon. From E, two tangents reach the moon. Equal?',
+    learn: 'Next: in an eclipse, lines touching both the sun and the moon edge the moon’s shadow. Are the two pieces from E to the moon equal?',
     teach: 'Next: Tangent Segments',
     ask: 'From the point E where the shadow’s edges meet, two tangent lines reach the moon’s circle. Are the two pieces from E to the circle equal?',
     answer: 'The next lesson shows they are: the two tangent segments from a point outside a circle always have equal lengths.',
@@ -790,7 +815,8 @@
     camNow(ctx, TZ.BOX);
     const T = FIG.teaser(ctx);
     const sz = ctx.narrow ? 12 : 14;
-    const words = [gnote(ctx, 'sun', [TZ.SUN[0], TZ.SUN[1] - TZ.SR - 0.45], { size: sz }), gnote(ctx, 'moon', [TZ.MOON[0], TZ.MOON[1] - TZ.MR - 0.45], { size: sz }),
+    // "moon" sits below the lower shadow line, which passes just under the moon
+    const words = [gnote(ctx, 'sun', [TZ.SUN[0], TZ.SUN[1] - TZ.SR - 0.45], { size: sz }), gnote(ctx, 'moon', [TZ.MOON[0], TZ.MOON[1] - TZ.MR - (ctx.narrow ? 0.95 : 0.7)], { size: sz }),
       gnote(ctx, 'earth', [T.E[0] + 0.8, -2.6], { size: sz, align: 'left' }), gnote(ctx, 'not to scale', [TZ.BOX[0] + 0.2, TZ.BOX[1] + 0.3], { size: ctx.narrow ? 11 : 13, align: 'left' })];
     await ctx.play(AnimGroup([Create(T.sun, { runTime: 0.8 }), Create(T.moon, { runTime: 0.6 }), Create(T.earth, { runTime: 0.8 })]));
     await ctx.play(AnimGroup(words.map((m) => FadeIn(m, { runTime: 0.5 }))));
@@ -799,7 +825,7 @@
     await ctx.play(AnimGroup(e.map((m) => FadeIn(m, { runTime: 0.4 }))));
     const qs = T.moonPts.map((p) => {
       const m = [(p[0] + T.E[0]) / 2, (p[1] + T.E[1]) / 2], s = Math.sign(p[1]);
-      return gnote(ctx, '?', [m[0], m[1] + s * 0.4], { size: ctx.narrow ? 16 : 20 });
+      return gnote(ctx, '?', [m[0], m[1] + s * (ctx.narrow ? 0.8 : 0.5)], { size: ctx.narrow ? 18 : 22 });
     });
     await ctx.play(AnimGroup(qs.map((m) => Write(m, { runTime: 0.5 }))));
   });
