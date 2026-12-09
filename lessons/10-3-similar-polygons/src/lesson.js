@@ -2,8 +2,8 @@
 // object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its
 // own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
 // beat (cartoon) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors by quantity: pink the photo's lengths (3, 4; the framed photo's 36, 28), gold the poster's (27, 36) and the frame's
-// outside (48, 40), teal the scale factor (the ×9 tag on the growing poster and in the resolve); in △ABC ∼ △EFD gold ∡A and ∡E, pink ∡B and ∡F, violet ∡C and ∡D; gold ∡P and pink ∡F in
+// Colors by quantity: pink the photo's lengths (3, 4), gold the poster's (27, 36), gold ∡R and ∡B and violet ∡A and ∡O in the
+// parallelograms RATH and BONE, teal the scale factor (the ×9 tag on the growing poster and in the resolve); in △ABC ∼ △EFD gold ∡A and ∡E, pink ∡B and ∡F, violet ∡C and ∡D; gold ∡P and pink ∡F in
 // the rhombuses; gold the pentagons' sharpest corners A and H, violet ∡C and ∡J. White letters and sides, a gray sketch in the
 // photo. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -37,7 +37,7 @@
   const mA = (v) => `\\measuredangle ${v}`;
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
   // (at most three tinted symbols in any caption)
-  const PATTERNS = ['27', '36', '3', '4', '9', '48', '40', '28', ...['A', 'B', 'C', 'D', 'E', 'F', 'H', 'J', 'P'].map(mA)];
+  const PATTERNS = ['27', '36', '3', '4', '9', ...['A', 'B', 'C', 'D', 'E', 'F', 'H', 'J', 'P'].map(mA)];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TV = (p) => [p, K.vio], TT = (p) => [p, K.teal];
   const TGa = (v) => [mA(v), K.gold, 'tex'], TPa = (v) => [mA(v), K.pink, 'tex'], TVa = (v) => [mA(v), K.vio, 'tex'];
@@ -777,96 +777,78 @@
     await ctx.play(E.tween(S.sq, { s: Q.big.s }, { runTime: 1.6 }));
   });
 
-  // ================================================================== your turn: the framed photo
-  beat('frame', {
-    learn: 'A photo 36 by 28 millimeters sits in a frame that is 6 millimeters wide all the way around.',
-    teach: 'Read the photo\'s size and the frame\'s width.',
-    ask: 'How big is the photo, and how wide is the frame?',
-    answer: 'The photo is 36 mm by 28 mm; the frame is 6 mm wide on every side.',
+  // ================================================================== your turn: the parallelograms RATH and BONE
+  const parOf = (ctx, pts, ids, sides) => CH10.poly(ctx.scene, ids.map((id, i) => ({ id, p: pts[i] })),
+    { nameSize: ctx.narrow ? 17 : 20, sides });
+  beat('rath', {
+    learn: 'RATH and BONE are parallelograms with angles of 65° and 115°. RATH\'s sides are 6 and 3; BONE\'s are 3 and 2.',
+    teach: 'Read the two parallelograms.',
+    ask: 'What are the sides and the angles of the parallelograms RATH and BONE?',
+    answer: 'RATH has sides RA = 6 and AT = 3; BONE has BO = 3 and ON = 2. ∡R = ∡B = 65° and ∡A = ∡O = 115°.',
   }, async (ctx) => {
-    paint(ctx, [TP('36'), TP('28')]);
+    paint(ctx);
     await wipe(ctx);
     ctx.say();
-    camNow(ctx, frBox(ctx), frIns(ctx));
-    S.fr = FIG.frame(ctx, SM);
-    await ctx.play(S.fr.showPhoto());
-    await ctx.play(S.fr.showFrame());
+    const P = (S.pars = SM.pars(ctx.narrow));
+    camNow(ctx, P.box);
+    S.rath = parOf(ctx, P.rath, ['R', 'A', 'T', 'H'], { RA: { label: '6' }, AT: { label: '3' } });
+    S.bone = parOf(ctx, P.bone, ['B', 'O', 'N', 'E'], { BO: { label: '3' }, ON: { label: '2' } });
+    await ctx.play(AnimGroup([S.rath.show(), S.bone.show()]));
+    // BONE is small on a phone: its arcs are tighter, and its 115° arc goes unlabeled (violet, like RATH's) so the two labels
+    // don't run into each other
+    const rad = ctx.narrow ? 22 : 28, radB = ctx.narrow ? 16 : 28;
+    S.parMarks = [
+      S.rath.mark('R', { color: K.gold, label: '65^\\circ', radius: rad }), S.bone.mark('B', { color: K.gold, label: '65^\\circ', radius: radB }),
+      S.rath.mark('A', { color: K.vio, label: '115^\\circ', radius: rad }), S.bone.mark('O', { color: K.vio, label: ctx.narrow ? '' : '115^\\circ', radius: radB }),
+    ];
+    await ctx.play(AnimGroup(S.parMarks.slice(0, 2).map((m) => m.show())));
+    await ctx.play(AnimGroup(S.parMarks.slice(2).map((m) => m.show())));
   });
 
-  beat('frame-outside', {
-    learn: 'The frame adds 6 millimeters on both ends: 36 + 6 + 6 = 48 wide and 28 + 6 + 6 = 40 tall.',
-    teach: 'Watch the frame\'s outside light up.',
-    ask: 'How big is the frame\'s outside?',
-    answer: '36 + 6 + 6 = 48 mm wide and 28 + 6 + 6 = 40 mm tall.',
-  }, async (ctx) => {
-    paint(ctx, [TG('48'), TG('40')]);
-    ctx.say();
-    await ctx.play(S.fr.showOutside());
-  });
-
-  // on a phone the labels beside the frame (6 mm on the left; 40 mm, then ≈37.3 mm, on the right) need room inside the side zones
-  const frIns = (ctx, more = 0) => (ctx.narrow ? { left: 14 * ctx.uiScale, right: (18 + more) * ctx.uiScale } : {});
-  const frBox = (ctx) => (ctx.narrow ? SM.FRAME_BOX_NARROW : SM.FRAME_BOX);
-  const YT_OPTS = [{ id: 'yesangles', text: 'Yes: all the angles are right' }, { id: 'yeseven', text: 'Yes: the border is equal all around' }, { id: 'no', text: 'No' }];
+  const YT_OPTS = [{ id: 'yes', text: 'Yes: the matching angles are equal' }, { id: 'no', text: 'No: the matching sides aren\'t proportional' }, { id: 'size', text: 'No: BONE is smaller' }];
   const YT_SAY = {
-    no: ['Right, no. The widths give $\\tfrac{48}{36} = \\tfrac{4}{3}$, but the heights give $\\tfrac{40}{28} = \\tfrac{10}{7}$. The angles match; the sides aren\'t proportional.', [TG('48'), TG('40')]],
-    yeseven: ['An even border adds the same 12 millimeters to the width and the height. Adding doesn\'t keep a ratio; multiplying does.', []],
-    yesangles: ['Equal angles are only half of the definition. The sides must be proportional too: $\\tfrac{48}{36} = \\tfrac{4}{3}$ but $\\tfrac{40}{28} = \\tfrac{10}{7}$.', [TG('48'), TG('40')]],
+    no: 'Right, no. The angles match, but $\\tfrac{RA}{BO} = 2$ while $\\tfrac{AT}{ON} = 1.5$: the sides aren\'t proportional.',
+    yes: 'Equal angles are only half of the definition. The sides must be proportional too: $\\tfrac{6}{3} = 2$ but $\\tfrac{3}{2} = 1.5$.',
+    size: 'Size alone doesn\'t decide it: similar figures can differ in size. The sides do: $\\tfrac{6}{3} = 2$ but $\\tfrac{3}{2} = 1.5$.',
   };
   beat('your-turn', {
-    learn: 'Your turn: is the frame\'s outside rectangle similar to the photo?',
+    learn: 'Your turn: with R, A, T, H matching B, O, N, E, is RATH ∼ BONE? Use the definition of similar polygons.',
     teach: 'Tap one of the three answers below.',
-    ask: 'A 36-by-28 mm photo sits in a frame 6 mm wide, so the outside is 48 by 40 mm. Is the outside similar to the photo?',
-    answer: 'No: the angles are all right angles, but 48/36 = 4/3 while 40/28 = 10/7, so the sides are not proportional.',
+    ask: 'RATH and BONE are parallelograms with ∡R = ∡B = 65°, RA = 6, AT = 3, BO = 3 and ON = 2. Is RATH ∼ BONE?',
+    answer: 'No: the matching angles are equal, but RA/BO = 6/3 = 2 while AT/ON = 3/2 = 1.5, so the sides are not proportional.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
-    await ctx.play(cam(ctx, frBox(ctx), ins(frIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(cam(ctx, S.pars.box, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
-    const a = YT_SAY[g] || YT_SAY.no;
-    paint(ctx, a[1]);
-    ctx.say(a[0], 'No: the sides aren\'t proportional.');
+    ctx.say(YT_SAY[g] || YT_SAY.no, 'No: the sides aren\'t proportional.');
     await ctx.play(w.reveal('no'));
-    // the widths pulse together, then the heights: the two ratios the answer compares
-    const L = S.fr.labels;
-    await ctx.play(Succession([Indicate([L.ow, L.pw], { scale: 1.3, runTime: 0.9 }), Indicate([L.oh, L.ph], { scale: 1.3, runTime: 0.9 })]));
+    // the long sides flash together, then the short ones: the two ratios the answer compares
+    await ctx.play(Succession([AnimGroup([S.rath.side('RA').flash(), S.bone.side('BO').flash()]), AnimGroup([S.rath.side('AT').flash(), S.bone.side('ON').flash()])]));
   });
 
   beat('your-turn-why', {
-    learn: 'Grow the photo evenly to 48 wide, that is $\\tfrac{4}{3}$ as wide: its height becomes $\\tfrac{4}{3}$ of 28, about 37.3, not 40.',
-    teach: 'Watch the photo grow to the frame\'s width.',
-    ask: 'Why doesn\'t an even border keep the photo\'s shape?',
-    answer: 'Grown evenly to 48 mm wide, the photo is only about 37.3 mm tall; the border adds the same 12 mm to both sides instead of multiplying them, so 48/36 ≠ 40/28.',
+    learn: 'Why does yes tempt? Equal angles feel like the same shape. But grow BONE until $BO$ is 6: its side $ON$ becomes 4, not 3.',
+    teach: 'Watch BONE grow onto RATH.',
+    ask: 'Why are equal angles not enough to make RATH similar to BONE?',
+    answer: 'Grown to the size where BO matches RA (6), BONE\'s side ON is 4, longer than AT (3): its shape is not RATH\'s. The sides must be proportional too.',
   }, async (ctx) => {
-    paint(ctx, [TG('48'), TP('28'), TG('40')]);
+    paint(ctx);
     ctx.say();
     await ctx.play(S.opts.hide());
     const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 2 }));
-    await ctx.play(cam(ctx, frBox(ctx), ins(frIns(ctx, 18), eq.inset()), 0.6));
-    // a blue copy of the photo slides to the outside's corner and grows evenly until it is as wide as the outside
-    const Fr = SM.FRAME, [ox0, oy0] = Fr.outside, g = { t: 0, k: 1 };
-    const rect = () => {
-      const x0 = g.t * ox0, y0 = g.t * oy0;
-      return [x0, y0, x0 + 9 * g.k, y0 + 7 * g.k];
-    };
-    S.grown = FIG.rect(rect, { stroke: K.truth, width: 2.5, z: 10 });
-    const u = ctx.uiScale;
-    S.grownLab = wlab(FIG.side('\\approx 37.3', ctx.narrow), [Fr.outside[0] + 12, Fr.outside[1] + 7 * SM.GROWN.k / 2 + 0.2], { align: 'left', dx: (ctx.narrow ? 5 : 8) * u, color: K.truth, size: ctx.narrow ? 13 : 16 });
-    await ctx.play(Create(S.grown, { runTime: 0.6 }));
-    await ctx.play(E.tween(g, { t: 1 }, { runTime: 0.9 }));
-    await ctx.play(E.tween(g, { k: SM.GROWN.k }, { runTime: 1.6 }));
-    // the gold 40 mm moves up beside the outside's top corner, making room for the blue ≈37.3 at the grown photo's mid-height
-    const oh = S.fr.labels.oh, mv = { t: 0 }, [, , ox1, oy1] = Fr.outside, midY = (oy0 + oy1) / 2, topY = oy1 - (ctx.narrow ? 1.3 : 0.6);
-    oh.at = () => [ox1, midY + (topY - midY) * mv.t];
-    await ctx.play(E.tween(mv, { t: 1 }, { runTime: 0.6 }));
+    await ctx.play(cam(ctx, S.pars.box, eq.inset(), 0.6));
+    // a blue copy of BONE flies onto RATH's corner R and grows to twice its size
+    const c = (S.grown = S.bone.copy({ color: K.truth }));
+    await ctx.play(c.show({ runTime: 0.5 }));
+    await ctx.play(c.moveTo(S.pars.grown, { runTime: 1.8 }));
+    const G = S.pars.grown, u = ctx.uiScale;
+    S.grownLab = wlab('4', [(G[1][0] + G[2][0]) / 2, (G[1][1] + G[2][1]) / 2], { align: 'left', dx: (ctx.narrow ? 8 : 12) * u, color: K.truth, size: ctx.narrow ? 15 : 17 });
     await ctx.play(Write(S.grownLab, { runTime: 0.5 }));
-    const w = `\\dfrac{${gold('48')}}{${pink('36')}}`, h = `\\dfrac{${gold('40')}}{${pink('28')}}`;
-    await ctx.play(eq.add(`${w} \\ne ${h}`, { id: 'y' }).anim);
-    await ctx.wait(0.3);
-    // the line stays; each side's value slides in beside it
-    await ctx.play(eq.replace('y', `${w} = \\dfrac{4}{3} \\ne \\dfrac{10}{7} = ${h}`, { runTime: 1.3 }));
+    await ctx.play(eq.add('\\dfrac{RA}{BO} = \\dfrac{6}{3} = 2', { id: 'y1' }).anim);
+    await ctx.play(eq.add('\\dfrac{AT}{ON} = \\dfrac{3}{2} = 1.5', { id: 'y2' }).anim);
   });
 
   // ================================================================== back to the poster (hook resolved)

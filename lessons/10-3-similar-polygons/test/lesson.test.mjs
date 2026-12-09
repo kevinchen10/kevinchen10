@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -226,26 +226,26 @@ test('the equilateral triangles: two sizes open Continue, and the three ratios s
   await ctx.close();
 });
 
-test('your turn: the even border gets its own explanation and a red cross; 48/36 ≠ 40/28 becomes 4/3 ≠ 10/7', async () => {
-  const a = await guessWith(LAPTOP, 'your-turn', 'yeseven');
-  const c = await text(a.page, '#caption');
-  assert.match(c, /adds the same 12 millimeters/); assert.match(c, /Adding doesn't keep a ratio; multiplying does/);
+test('your turn: the tempting yes gets its own explanation and a red cross; 6/3 = 2 against 3/2 = 1.5', async () => {
+  const a = await guessWith(LAPTOP, 'your-turn', 'yes');
+  assert.match(await text(a.page, '#caption'), /only half of the definition/);
   assert.ok(await a.page.evaluate(() => document.getElementById('hud').innerHTML.toLowerCase().includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
   await a.ctx.close();
-  const b = await guessWith(LAPTOP, 'your-turn', 'yesangles');
-  assert.match(await text(b.page, '#caption'), /only half of the definition/);
+  const b = await guessWith(LAPTOP, 'your-turn', 'size');
+  assert.match(await text(b.page, '#caption'), /Size alone doesn.t decide it/);
   await b.ctx.close();
-  const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'no');
-  assert.match(await text(page, '#caption'), /Right, no/);
-  await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
-  const t = (await labels(page)).map(plain);
-  // 48/36 = 4/3 ≠ 10/7 = 40/28: the line stays and the two reduced values slide in
-  assert.ok(t.some((s) => s.includes('34≠710')), t.join('|'));
-  assert.ok(t.includes('≈37.3mm'), t.join('|'));
-  assert.ok(t.includes('40mm'), 'the gold 40 mm stays on screen');
-  assert.match(await text(page, '#caption'), /about 37\.3, not 40/);
-  assert.deepEqual(errors, []);
-  await ctx.close();
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await guessWith(vp, 'your-turn', 'no');
+    assert.match(await text(page, '#caption'), /Right, no/);
+    await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
+    const t = (await labels(page)).map(plain);
+    assert.ok(t.some((s) => s.endsWith('=2') && s.includes('RA')), t.join('|'));
+    assert.ok(t.some((s) => s.endsWith('=1.5') && s.includes('AT')), t.join('|'));
+    assert.ok(t.includes('4'), 'the grown copy\'s side ON reads 4');
+    assert.match(await text(page, '#caption'), /becomes 4, not 3/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
 
 test('first-timer order: shown before asked, named after the picture, one confession, US spelling', async () => {
@@ -255,7 +255,7 @@ test('first-timer order: shown before asked, named after the picture, one confes
   before('cartoon', 'photo'); before('photo', 'nine-times'); before('nine-times', 'same-shape'); before('ratios', 'other-way');
   before('confess', 'rhombuses'); before('rhombuses', 'rhombus-drag'); before('rhombus-drag', 'definition'); before('definition', 'symbol');
   before('symbol', 'order'); before('order', 'side-guess'); before('side-guess', 'side-eqs'); before('pentagons', 'fall-on'); before('fall-on', 'correspondence');
-  before('correspondence', 'pentagon-guess'); before('equilateral', 'equi-drag'); before('frame', 'frame-outside'); before('frame-outside', 'your-turn');
+  before('correspondence', 'pentagon-guess'); before('equilateral', 'equi-drag'); before('squares', 'rath'); before('rath', 'your-turn');
   before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);

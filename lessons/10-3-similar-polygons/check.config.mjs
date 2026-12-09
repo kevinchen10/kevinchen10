@@ -15,7 +15,8 @@ const TRI = [[-0.5, -2.8], [4.8, 2.3]];
 const PENT = [[3.7, -0.8], [10.2, 3.9]];
 const EQUI = [[-0.6, -1.6], [5.5, 3.6]];
 const SQ = [[-0.6, -6.2], [5.5, 3.6]];
-const FRAME = [[-2.2, -2.2], [11.2, 9.2]];
+// the parallelograms: the part both layouts share, RATH (BONE stands right of it on a laptop, below it on a phone)
+const PARS = [[-0.8, -0.2], [7.8, 4.4]];
 const RESOLVE = [[-28, -3], [33, 67]];
 const TREE = [[-9, -0.8], [8, 16.6]];
 const WORLD = {
@@ -24,7 +25,7 @@ const WORLD = {
   order: TRI, pairs: TRI, 'angle-eqs': TRI, 'side-guess': TRI, 'side-eqs': TRI, 'why-letters': TRI, shrink: TRI, 'ratio-one': TRI,
   pentagons: PENT, 'fall-on': PENT, correspondence: PENT, 'pentagon-guess': PENT,
   equilateral: EQUI, 'equi-drag': EQUI, squares: SQ,
-  frame: FRAME, 'frame-outside': FRAME, 'your-turn': FRAME, 'your-turn-why': FRAME,
+  rath: PARS, 'your-turn': PARS, 'your-turn-why': PARS,
   resolve: RESOLVE, teaser: TREE,
 };
 
@@ -53,6 +54,6 @@ export default {
     'equi-drag': {
       right: drags('equi-drag', [[[3, -1], [4.5, -1]], [[4.5, -1], [1.5, -1]]], ['sizes tried: 1 of 2', 'sizes tried: 2 of 2']),
     },
-    'your-turn': pick('no', 'yeseven'),
+    'your-turn': pick('no', 'yes'),
   },
 };

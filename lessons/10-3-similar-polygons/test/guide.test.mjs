@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 37;
+const BEATS = 36;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -49,7 +49,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['3-by-4', '27 by 36', '12 by 13', '27 by 4', '3/27 = 4/36', '3/4 = 27/36', '108', 'PICK', 'FORD', '60°', '2/3', '△ABC ∼ △EFD', 'AB/EF = BC/FD = AC/ED', '0.67', '0.61',
-    'ABCDE ∼ HIJFG', '60.5°', '∡J', 'Equilateral Triangle Corollary', '48 by 40', '4/3', '10/7', '37.3', 'Similar polygons']) assert.ok(text.includes(s), `names ${s}`);
+    'ABCDE ∼ HIJFG', '60.5°', '∡J', 'Equilateral Triangle Corollary', 'RATH', 'BONE', '65°', 'AT/ON = 3/2 = 1.5', 'Similar polygons']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();

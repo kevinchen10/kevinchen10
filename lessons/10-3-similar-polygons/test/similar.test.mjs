@@ -1,5 +1,5 @@
 // The lesson's own numbers: the photo and the poster, the rhombuses, △ABC ∼ △EFD, the pentagons, the equilateral triangles and
-// the framed photo.
+// RATH and BONE.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -64,12 +64,15 @@ test('equilateral △NEY keeps 60° angles, and CA/NE = AG/EY = GC/YN at every s
   }
 });
 
-test('the framed photo: 36 by 28 mm, border 6 mm, outside 48 by 40; 48/36 = 4/3 but 40/28 = 10/7; grown to 48 wide it is 37.3 tall', () => {
-  const F = SM.FRAME, mm = SM.MM;
-  assert.equal((F.photo[2] - F.photo[0]) * mm, 36); assert.equal((F.photo[3] - F.photo[1]) * mm, 28);
-  assert.equal((F.outside[2] - F.outside[0]) * mm, 48); assert.equal((F.outside[3] - F.outside[1]) * mm, 40);
-  assert.equal((F.photo[0] - F.outside[0]) * mm, 6);
-  near(48 / 36, 4 / 3, 1e-12); near(40 / 28, 10 / 7, 1e-12); assert.notEqual(48 / 36, 40 / 28);
-  assert.equal(SM.GROWN.h.toFixed(1), '37.3');
-  assert.ok(SM.hatch(F.outside, F.photo, 0.6).every(([p, q]) => [p, q].every(([x, y]) => x >= -1.5 - 1e-9 && x <= 10.5 + 1e-9 && y >= -1.5 - 1e-9 && y <= 8.5 + 1e-9)));
+test('RATH and BONE: equal angles 65° and 115°, but RA/BO = 2 and AT/ON = 1.5; BONE grown twice has ON = 4', () => {
+  for (const narrow of [false, true]) {
+    const P = SM.pars(narrow), [R, A, T, H] = P.rath, [B, O, N, E] = P.bone;
+    near(SM.dist(R, A), 6); near(SM.dist(A, T), 3); near(SM.dist(B, O), 3); near(SM.dist(O, N), 2);
+    near(SM.angleAt(R, H, A), 65); near(SM.angleAt(B, E, O), 65); near(SM.angleAt(A, R, T), 115); near(SM.angleAt(O, B, N), 115);
+    near(SM.dist(T, H), 6); near(SM.dist(N, E), 3);
+    assert.notEqual(SM.dist(R, A) / SM.dist(B, O), SM.dist(A, T) / SM.dist(O, N));
+    const G = P.grown;
+    near(SM.dist(G[0], G[1]), 6); near(SM.dist(G[1], G[2]), 4); near(SM.angleAt(G[0], G[3], G[1]), 65);
+    for (const p of [...P.rath, ...P.bone, ...G]) assert.ok(p[0] >= P.box[0] && p[0] <= P.box[2] && p[1] >= P.box[1] && p[1] <= P.box[3]);
+  }
 });

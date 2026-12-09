@@ -1,6 +1,6 @@
 // The numbers and shapes of "Similar Polygons" (window.SIM; also require('./similar.js') in Node): the photo and its poster,
 // the two rhombuses PICK and FORD, the similar triangles ABC and EFD, the two pentagons, the two equilateral triangles and two
-// squares, and the framed photo. World units, y up. Pure functions only; the drawings live in figures.js.
+// squares, and the parallelograms RATH and BONE. World units, y up. Pure functions only; the drawings live in figures.js.
 (function (root) {
   const R = {};
   const RAD = Math.PI / 180;
@@ -103,30 +103,19 @@
   R.SQ_BOX_NARROW = [-0.6, -6.2, 5.6, 6.3];
   R.square = (sq) => { const [x, y] = sq.at, s = sq.s; return [[x, y], [x + s, y], [x + s, y + s], [x, y + s]]; };
 
-  // ---------------------------------------------------------------- the framed photo (1 unit = 4 mm)
-  R.MM = 4;
-  R.FRAME = { photo: [0, 0, 9, 7], outside: [-1.5, -1.5, 10.5, 8.5], border: 6 };
-  R.FRAME_MM = { pw: 36, ph: 28, ow: 48, oh: 40 };
-  // the photo grown evenly from the outside's corner until it is as wide as the outside
-  R.GROWN = { k: 48 / 36, w: 48, h: 28 * 48 / 36 };
-  R.FRAME_BOX = [-2.2, -2.2, 11.2, 9.2];
-  // on a phone the box hugs the frame sideways (the side labels sit in the camera's side insets), so the figure is larger
-  R.FRAME_BOX_NARROW = [-1.6, -2.2, 10.6, 9.0];
-  // the diagonal hatching of the border: lines x − y = c clipped to the ring between the two rectangles
-  R.hatch = (outer, inner, step = 0.75) => {
-    const segs = [];
-    const span = (box, c) => { // x range of y = x − c inside box
-      const lo = Math.max(box[0], box[1] + c), hi = Math.min(box[2], box[3] + c);
-      return lo < hi ? [lo, hi] : null;
-    };
-    for (let c = outer[0] - outer[3] + step / 2; c < outer[2] - outer[1]; c += step) {
-      const o = span(outer, c);
-      if (!o) continue;
-      const i = span(inner, c);
-      const parts = !i ? [o] : [[o[0], i[0]], [i[1], o[1]]].filter(([a, b]) => b - a > 1e-6);
-      for (const [a, b] of parts) segs.push([cp([a, a - c]), cp([b, b - c])]);
-    }
-    return segs;
+  // ---------------------------------------------------------------- the your-turn parallelograms RATH and BONE
+  // RA = 6, AT = 3 and BO = 3, ON = 2, with ∡R = ∡B = 65° (so ∡A = ∡O = 115°): the angles match, the sides don't
+  // (RA/BO = 2 but AT/ON = 1.5). On a laptop BONE stands to the right of RATH, on a phone below it.
+  R.PAR = { deg: 65, rath: { RA: 6, AT: 3 }, bone: { BO: 3, ON: 2 } };
+  const par = (o, a, b, deg) => { const t = deg * Math.PI / 180, d = [clean(b * Math.cos(t)), clean(b * Math.sin(t))]; return [o, [o[0] + a, o[1]], [o[0] + a + d[0], o[1] + d[1]], [o[0] + d[0], o[1] + d[1]]].map(cp); };
+  R.pars = (narrow) => {
+    const B0 = narrow ? [2.4, -4.8] : [8.6, 0]; // on a phone BONE sits under RATH, clear of RATH's bottom labels
+    const rath = par([0, 0], R.PAR.rath.RA, R.PAR.rath.AT, R.PAR.deg);
+    const bone = par(B0, R.PAR.bone.BO, R.PAR.bone.ON, R.PAR.deg);
+    // BONE grown twice as large from R, so its BO is as long as RA: its ON becomes 4, longer than AT
+    const grown = par([0, 0], 2 * R.PAR.bone.BO, 2 * R.PAR.bone.ON, R.PAR.deg);
+    const box = narrow ? [-0.8, -5.7, 7.8, 4.4] : [-0.8, -1, 13.4, 4.4];
+    return { rath, bone, grown, box };
   };
 
   root.SIM = R;

@@ -1,6 +1,6 @@
 // Line art for "Similar Polygons" (window.FIG): the cartoon man at the photo shop, the photo with its gray sketch of a house
 // and a tree (it can grow, and stretch for a wrong guess), right-angle squares, the gray reminder of the car and its model,
-// white bars that point at the letters of a similarity on the HUD, the hatched frame around a photo, and the teaser's redwood with a
+// white bars that point at the letters of a similarity on the HUD, and the teaser's redwood with a
 // mirror on the ground. All new drawings: white strokes, gray scenery; the quantity colors are passed in by the lesson.
 (function (root) {
   const { Line, Poly, Arc, Dot, Label, Text, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
@@ -114,36 +114,6 @@
     const m = Poly(at(), { space: 'hud', stroke: o.color || K.text, width: 2.5, z: 32 });
     m.addUpdater(() => { m.pts = at(); });
     return m;
-  };
-
-  // ---------------------------------------------------------------- the framed photo
-  // a length beside the frame; on a phone, where width is short, the unit goes under the number
-  F.side = (num, narrow) => (narrow ? `\\begin{matrix}${num}\\\\ \\text{mm}\\end{matrix}` : `${num}\\text{ mm}`);
-  F.frame = (ctx, SIM) => {
-    const Fr = SIM.FRAME, [px0, py0, px1, py1] = Fr.photo, [ox0, oy0, ox1, oy1] = Fr.outside;
-    const n = ctx.narrow, u = ui(ctx), sz = n ? 15 : 17;
-    const outside = Poly([[ox0, oy0], [ox1, oy0], [ox1, oy1], [ox0, oy1]], { closed: true, stroke: K.gold, width: 2.5, z: 8 });
-    const photo = Poly([[px0, py0], [px1, py0], [px1, py1], [px0, py1]], { closed: true, stroke: K.pink, width: 2.5, z: 8 });
-    const hatch = SIM.hatch(Fr.outside, Fr.photo, 0.6).map(([a, b]) => Line(a, b, { stroke: K.muted, width: 1, z: 4 }));
-    const sk = F.sketch(() => Fr.photo, { width: 1.5, tree: false });
-    const L = (tex, at, o) => halo(new Label(tex, Object.assign({ at, size: sz, z: 22 }, o)));
-    const labels = {
-      // the photo's own labels sit inside it: its width along the top, in the sky above the house; its height beside its right
-      // side at mid-height, where the tree is left out (on a phone the unit goes under the number)
-      pw: L('36\\text{ mm}', [(px0 + px1) / 2, py1], { valign: 'top', dy: 6 * u, color: K.pink }),
-      ph: L(F.side('28', n), [px1, (py0 + py1) / 2], { align: 'right', dx: -6 * u, color: K.pink, size: n ? 13 : sz }),
-      ow: L('48\\text{ mm}', [(ox0 + ox1) / 2, oy0], { valign: 'top', dy: 6 * u, color: K.gold }),
-      oh: L(F.side('40', n), [ox1, (oy0 + oy1) / 2], { align: 'left', dx: (n ? 5 : 7) * u, color: K.gold, size: n ? 13 : sz }),
-      bw: L(F.side('6', n), [ox0, (oy0 + oy1) / 2], { align: 'right', dx: -(n ? 5 : 7) * u, color: K.text, size: n ? 13 : 15 }),
-    };
-    // the border's width: a short white bar across the left border, with ticks
-    const bar = Poly([[ox0, (oy0 + oy1) / 2], [px0, (oy0 + oy1) / 2]], { stroke: K.text, width: 2, z: 9 });
-    const T = { outside, photo, hatch, sketch: sk, labels, bar };
-    T.mobs = [outside, photo, ...hatch, ...sk.mobs, ...Object.values(labels), bar];
-    T.showPhoto = () => Succession([Create(photo, { runTime: 0.8 }), sk.show(0.5), AnimGroup([Write(labels.pw, { runTime: 0.5 }), Write(labels.ph, { runTime: 0.5 })])]);
-    T.showFrame = () => Succession([LaggedStart(hatch.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.03 }), AnimGroup([Create(bar, { runTime: 0.4 }), Write(labels.bw, { runTime: 0.5 })])]);
-    T.showOutside = () => Succession([Create(outside, { runTime: 0.9 }), AnimGroup([Write(labels.ow, { runTime: 0.5 }), Write(labels.oh, { runTime: 0.5 })])]);
-    return T;
   };
 
   // ---------------------------------------------------------------- the teaser: a redwood, and far from it a mirror on the ground
