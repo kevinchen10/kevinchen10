@@ -6,7 +6,7 @@ const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
 const STICK = box([-4.2, -3.9, 4.2, 4.5]), MAIN = box([-3.6, -3.4, 3.6, 3.6]), MARS = box([-3.6, -2.0, 3.6, 2.4]), ECHO = box([-3.9, -1.8, 1.4, 2.2]), TEASE = box([-3.2, -2.0, 3.2, 2.8]);
 const FIGURE = {
   vitruvian: STICK, pose: STICK, 'hook-q': STICK, 'pose-resolved': STICK,
-  mars: MARS, 'mars-base': MARS, 'mars-swap': MARS, 'your-turn': ECHO, 'your-turn-why': ECHO, teaser: TEASE,
+  'mars-need': MARS, mars: MARS, 'mars-base': MARS, 'mars-swap': MARS, 'your-turn': ECHO, 'your-turn-why': ECHO, teaser: TEASE,
 };
 // the readout rows, as text shown ({ A: '95°', place: 'D is: outside', ... })
 const rows = (h) => h.page.evaluate(() => Object.fromEntries([...document.querySelectorAll('tr[data-row]')].map((r) => { const c = r.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return [r.dataset.row, c.textContent.replace(/\s/g, '').replace(/∘/g, '°').split(/[=:]/).pop()]; })));

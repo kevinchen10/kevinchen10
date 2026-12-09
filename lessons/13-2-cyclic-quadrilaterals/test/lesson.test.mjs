@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 38;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -204,13 +204,13 @@ test('your turn: the tempting “∡E + ∡C = 180°” gets its own explanation
   assert.match(await text(page, '#caption'), /share the side EC, so they aren’t opposite\. The opposite angles are ∠E and ∠H, and they add to 224°/);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   await goTo(page, i + 1); await settle(page);
-  assert.match(await text(page, '#caption'), /The test needs opposite angles/);
+  assert.match(await text(page, '#caption'), /so that says nothing\. The test needs ∠E and ∠H\./);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
   await b.page.locator('[data-opt="no"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^Right\. A rhombus’s opposite angles are equal, so ∡H\s*=\s*112∘ too, and 112° \+ 112° = 224°/);
+  assert.match(await text(b.page, '#caption'), /^Right\. A rhombus is a parallelogram, so its opposite angles are equal: ∡H\s*=\s*112∘ too, and 112° \+ 112° = 224°/);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   await b.ctx.close();
 });
@@ -263,14 +263,15 @@ test('first-timer order: shown before asked, need and idea before each proof, wo
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['vitruvian', 'pose', 'hook-q', 'four-guess', 'drag-d', 'cyclic-quad', 'opposite', 'sum-guess', 'slide-d', 'both-pairs', 'proof-need', 'proof-idea',
     'arc-a', 'arc-c', 'add', 'factor', 'whole', 'zeus', 'zeus-u', 'converse-q', 'free-d', 'indirect-need', 'indirect-idea', 'indirect-e', 'indirect-eq', 'contradiction', 'confess',
-    'card', 'mars', 'mars-base', 'mars-swap', 'pose-resolved', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
+    'card', 'mars-need', 'mars', 'mars-base', 'mars-swap', 'pose-resolved', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
   assert.doesNotMatch(all, /\bcolour|\bgrey|centre|metre|labelled/i);
   assert.equal((all.match(/I have to confess/g) || []).length, 1, 'one confession, where the skipped case is taken up');
-  for (const [id, re] of [['cyclic-quad', /\*cyclic quadrilateral\*/], ['opposite', /\*opposite angles\*/]]) assert.match(g[id].learn, re, id);
+  for (const [id, re] of [['cyclic-quad', /\*cyclic quadrilateral\*/], ['opposite', /As in any quadrilateral, .* opposite angles/]]) assert.match(g[id].learn, re, id);
+  assert.match(g['mars-need'].learn, /^Is every isosceles trapezoid cyclic\?/, 'the MARS proof opens with what it needs');
   assert.match(g['proof-need'].learn, /\?/, 'the need is posed before the proof');
   assert.match(g['proof-idea'].learn, /\?$/, 'the idea is posed as a question');
   assert.match(g['indirect-idea'].learn, /\?$/, 'the stand-in point is posed as a question before E is drawn');
@@ -296,7 +297,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   assert.match(t, /Every triangle is cyclic, but a quadrilateral may not be/);
   assert.match(t, /cyclic exactly when a pair of its opposite angles add to 180°/);
   assert.match(t, /each opposite angle is half of its arc, and the two arcs make the whole 360° circle/);
-  assert.match(t, /Every isosceles trapezoid is cyclic; a rhombus that isn’t a square is not/);
+  assert.match(t, /Every isosceles trapezoid is cyclic; rhombus ECHO, with opposite angles of 112°, is not/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

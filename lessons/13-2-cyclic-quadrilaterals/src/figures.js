@@ -63,8 +63,8 @@
     ZEUS: { deg: { Z: 200, E: 280, U: 340, S: 110 }, BOX: [-4.4, -4.0, 4.4, 4.4] },
     // MARS: an isosceles trapezoid with bases MA and SR, on the circle centered (0, −0.86)
     MARS: { M: [-3, -1.4], A: [3, -1.4], R: [1.8, 1.6], S: [-1.8, 1.6], BOX: [-4.4, -4.2, 4.4, 2.6] },
-    // the your turn: rhombus ECHO with sides 3 and ∡E = 112°
-    ECHO: { E: [-2.2, -1.2], C: [0.8, -1.2], H: [-0.324, 1.582], O: [-3.324, 1.582], BOX: [-4.4, -2.4, 2.0, 2.6] },
+    // the your turn: rhombus ECHO with sides 3 and ∡E = 112°; on a phone a tighter frame (the circle through E, C, H reaches y −2.0)
+    ECHO: { E: [-2.2, -1.2], C: [0.8, -1.2], H: [-0.324, 1.582], O: [-3.324, 1.582], BOX: [-4.4, -2.4, 2.0, 2.6], PHONE_BOX: [-3.9, -2.15, 1.35, 2.2] },
     // the teaser: a triangle and the circle inside it
     TEASE: { A: [-3, -1.8], B: [3, -1.8], C: [0.6, 2.6], BOX: [-3.8, -2.6, 3.8, 3.2] },
   };

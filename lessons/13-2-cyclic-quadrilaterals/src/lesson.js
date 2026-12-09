@@ -1,6 +1,6 @@
 // "Cyclic Quadrilaterals": the opening quote, then the beats, written for someone meeting the topic for the first time:
 // every figure and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal,
-// and before each proof (the inscribed-angle proof, the indirect proof with E) a beat on what we need and a question on
+// and before each proof (the inscribed-angle proof, the indirect proof with E, the MARS proof) a beat on what we need and a question on
 // how to get it. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // S holds what later beats reuse; the first real beat (vitruvian) resets it, so replaying the beats up to any step
 // always rebuilds the same picture.
@@ -241,7 +241,7 @@
   // drag D outside, onto and inside the circle
   const DRAG_DONE = 'Only when D sits exactly on the circle do all four corners share one circle. Anywhere else, the circle misses D.';
   beat('drag-d', {
-    learn: 'The circle through A, B and C is fixed. Drag D outside it, onto it and inside it, and watch where the corner lands.',
+    learn: 'The circle through A, B and C is fixed. Drag D outside it, onto it and inside it. When do all four corners share that circle?',
     teach: 'Drag the white dot D to all three places.',
     ask: 'Where can the fourth corner D be, compared with the circle through A, B and C?',
     answer: 'Outside it, on it or inside it. Only when D is exactly on the circle do all four corners lie on one circle.',
@@ -291,12 +291,13 @@
     await ctx.play(tween('D', M.D, 1.2));
     for (const m of S.sides) m.style.width = lw(ctx) + 1.5;
     await ctx.play(AnimGroup([S.circ.flash(), Indicate(S.sides, { scale: 1.02, runTime: 0.8 })]));
-    S.cWord = words(ctx, 'cyclic quadrilateral', [0.1, -0.1], K.white, { size: ctx.narrow ? 14 : 19 });
+    // on a phone the label sets on two lines, so it stays clear of sides AD and BC
+    S.cWord = words(ctx, 'cyclic quadrilateral', [0.1, -0.1], K.white, ctx.narrow ? { size: 14, width: 100 } : { size: 19 });
     await ctx.play(Write(S.cWord, { runTime: 0.8 }));
   });
 
   beat('opposite', {
-    learn: 'Corners A and C aren’t joined by a side, so $\\angle A$ and $\\angle C$ are *opposite angles*. $\\angle B$ and $\\angle D$ are the other opposite pair.',
+    learn: 'As in any quadrilateral, A and C aren’t joined by a side, so $\\angle A$ and $\\angle C$ are opposite angles. $\\angle B$ and $\\angle D$ are the other opposite pair.',
     teach: 'Look at the gold and pink angle marks.',
     ask: 'Which angles of quadrilateral ABCD are opposite angles?',
     answer: '∠A and ∠C (their corners are not joined by a side), and ∠B and ∠D.',
@@ -312,10 +313,10 @@
   });
 
   // ================================================================== the sum of opposite angles: slide D
-  const SUM_ITEMS = [{ id: 'grows', text: 'It grows as D moves up' }, { id: 'wobbles', text: 'It changes, up and down' }, { id: 'same', text: 'It stays the same' }];
+  const SUM_ITEMS = [{ id: 'grows', text: 'It keeps growing' }, { id: 'wobbles', text: 'It changes, up and down' }, { id: 'same', text: 'It stays the same' }];
   const sumOptions = (ctx) => options(ctx, SUM_ITEMS);
   beat('sum-guess', {
-    learn: 'If D slides along the circle, $\\angle A$ and $\\angle C$ both change. What happens to their sum, $\\measuredangle A + \\measuredangle C$?',
+    learn: 'If D slides along the circle, $\\angle A$ and $\\angle C$ both change. What happens to their sum, ${\\measuredangle A + \\measuredangle C}\\text{?}$',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'As D slides along the circle, what happens to the sum of the opposite angles, ∡A + ∡C?',
     answer: 'Held for one step: it stays the same, 180° (judged after the slide).',
@@ -376,7 +377,7 @@
   });
 
   beat('both-pairs', {
-    learn: 'The other pair does the same: $\\measuredangle B + \\measuredangle D = 180^\\circ$. The four angles add to 360°, so the second pair gets the 180° left over.',
+    learn: 'The other pair does the same: ${\\measuredangle B + \\measuredangle D = 180^\\circ}$. The four angles add to 360°, so the second pair gets the 180° left over.',
     teach: 'Watch the readout for the other pair.',
     ask: 'In a cyclic quadrilateral, what do ∠B and ∠D add to, and why?',
     answer: '180° too. A quadrilateral’s four angles add to 360° (Quadrilateral Angle Sum Theorem), so once ∡A + ∡C = 180°, the other pair has the remaining 180°.',
@@ -400,7 +401,7 @@
   // ================================================================== why: inscribed angles
   beat('proof-need', {
     learn: 'Why is it always 180°? We need to tie $\\angle A$ and $\\angle C$ to something that stays put while D moves. The circle is the place to look.',
-    teach: 'Look at the circle and its center O.',
+    teach: 'Look at the circle the four corners sit on.',
     ask: 'To explain why ∡A + ∡C is always 180°, what do we need?',
     answer: 'Something fixed that both angles depend on. The angles’ corners sit on the circle, so the circle itself (its arcs) is the natural candidate.',
   }, async (ctx) => {
@@ -411,9 +412,7 @@
     S.mk.B.set({ color: K.muted, width: 1.8 }); S.mk.D.set({ color: K.muted, width: 1.8 });
     S.mk.A.set({ color: K.gold, width: 2.5 }); S.mk.C.set({ color: K.pink, width: 2.5 });
     await ctx.play(tweenOnCircle('D', M.deg.D, 1));
-    S.O = ptMob(ctx, M.O, 'O', { dir: 250, r: 3.5, size: ctx.narrow ? 15 : 17 });
-    await ctx.play(S.O.show());
-    await ctx.play(AnimGroup([S.circ.flash(), S.O.flash()]));
+    await ctx.play(S.circ.flash());
   });
 
   const IDEA_ITEMS = [{ id: 'insc', text: 'An inscribed angle is half its arc' }, { id: 'radii', text: 'All radii are equal' }, { id: 'tan', text: 'A tangent is ⊥ to the radius' }];
@@ -422,7 +421,7 @@
     other: 'That doesn’t give the size of an angle on the circle. $\\angle A$ is an inscribed angle, so it is half of its arc (Inscribed Angle Theorem).',
   };
   beat('proof-idea', {
-    learn: 'Which fact about circles gives the size of an angle like $\\angle A$, whose corner sits on the circle and whose sides cut across it?',
+    learn: 'Which fact about circles gives the size of an angle like $\\angle A$, whose corner sits on the circle and whose sides are chords?',
     teach: 'Tap one of the three fact boxes below.',
     ask: 'Which fact about circles gives the size of an angle whose vertex is on the circle?',
     answer: 'The Inscribed Angle Theorem: an inscribed angle is half of the arc it intercepts. ∠A and ∠C are both inscribed angles. Equal radii and the tangent fact say nothing about such an angle’s size.',
@@ -529,7 +528,7 @@
     ctx.tint(ZEUS_TINT);
     ctx.say();
     await wipe(ctx, 0.6);
-    S.mk = null; S.eqs = null; S.P = null; S.O = null;
+    S.mk = null; S.eqs = null; S.P = null;
     camNow(ctx, WD.ZEUS.BOX);
     S.circ = CH13.circle(ctx.scene, { c: M.O, r: M.R, color: K.white, width: lw(ctx), z: 4 });
     const order = ['Z', 'E', 'U', 'S'];
@@ -578,7 +577,7 @@
   // ================================================================== the converse
   const CONV_TINT = [['\\angle B', K.gold, 'tex'], ['\\measuredangle B', K.gold, 'tex'], ['\\angle D', K.pink, 'tex'], ['\\measuredangle D', K.pink, 'tex']];
   beat('converse-q', {
-    learn: 'Now turn it around. If $\\measuredangle B + \\measuredangle D = 180^\\circ$, must all four corners lie on one circle? First, watch the sum as D moves off.',
+    learn: 'Now turn it around. If ${\\measuredangle B + \\measuredangle D = 180^\\circ}$, must all four corners lie on one circle? First, let’s move D off the circle.',
     teach: 'Watch D lift off the circle.',
     ask: 'What is the converse of “in a cyclic quadrilateral, opposite angles are supplementary”?',
     answer: 'If one pair of opposite angles adds to 180°, then the four corners lie on one circle. Whether that is true is checked next.',
@@ -667,7 +666,7 @@
   });
 
   beat('indirect-e', {
-    learn: 'Side AD crosses the circle at a point, E. Now A, B, C and E lie on the circle, so ABCE is cyclic: $\\angle B$ and $\\angle AEC$ are supplementary.',
+    learn: 'Side AD crosses the circle at E. A, B, C and E lie on the circle, so $\\angle B$ and $\\angle AEC$, opposite angles of ABCE, are supplementary.',
     teach: 'Watch E and the segment EC appear.',
     ask: 'Why are ∠B and ∠AEC supplementary?',
     answer: 'E is where AD crosses the circle, so ABCE is a cyclic quadrilateral, and ∠B and ∠AEC are its opposite angles: they are supplementary (the first half of the theorem).',
@@ -706,12 +705,13 @@
   });
 
   beat('contradiction', {
-    learn: 'But $\\angle AEC$ is an exterior angle of △ECD, so it is larger than $\\angle D$ (Exterior Angle Theorem). It can’t also equal it.',
+    learn: 'A, E and D lie on one line, so $\\angle AEC$ is an exterior angle of △ECD: larger than $\\angle D$ (Exterior Angle Theorem). It can’t equal it.',
     teach: 'Find the exterior angle at E.',
     ask: 'Why can’t ∡AEC equal ∡D?',
     answer: 'A, E and D lie on one line with E between A and D, so ∠AEC is an exterior angle of △ECD and ∠D is one of its remote interior angles. An exterior angle is larger than either remote interior angle (Exterior Angle Theorem): ∡AEC > ∡D. That contradicts ∡AEC = ∡D, so D cannot be outside.',
   }, async (ctx) => {
     ctx.say();
+    await ctx.play(segFlash(fA, fD, K.white, 0.9)); // A, E and D on one line: AE extends side DE
     S.triECD = shade([fE, fC, fD], 0.16);
     await ctx.play(FadeIn(S.triECD, { runTime: 0.6 }));
     await ctx.play(S.mk.E.flash());
@@ -721,7 +721,7 @@
   });
 
   beat('confess', {
-    learn: 'I have to confess: I skipped a case. If D is inside, $\\angle D$ is an exterior angle of △ECD, so it’s bigger than $\\angle AEC$. Contradiction.',
+    learn: 'I have to confess: I skipped a case. If D is inside, E lies past D on line AD, so $\\angle D$ is the exterior angle of △ECD: ${\\measuredangle D > \\measuredangle AEC}$.',
     teach: 'Watch D move inside the circle.',
     ask: 'What case did the proof skip, and how is it handled?',
     answer: 'D inside the circle. Then E lies beyond D on ray AD, ∠D (that is, ∠ADC) is an exterior angle of △ECD and ∠AEC a remote interior angle, so ∡D > ∡AEC. With ∡AEC = ∡D that is again a contradiction.',
@@ -755,11 +755,11 @@
   const MS = WD.MARS;
   const fm = (k) => () => MS[k];
   const MARS_TINT = [['\\angle M', K.gold, 'tex'], ['\\measuredangle M', K.gold, 'tex'], ['\\angle R', K.pink, 'tex'], ['\\measuredangle R', K.pink, 'tex']];
-  beat('mars', {
-    learn: 'MARS is an isosceles trapezoid: its bases MA and SR are parallel. So $\\angle M$ and ∠S add to 180° (Same-Side Interior Angles Property).',
-    teach: 'Look at the marks at M and S.',
-    ask: 'In isosceles trapezoid MARS with bases MA and SR, why do ∠M and ∠S add to 180°?',
-    answer: 'MA ∥ SR, and ∠M and ∠S are interior angles on the same side of the transversal MS, so they are supplementary (Same-Side Interior Angles Property).',
+  beat('mars-need', {
+    learn: 'Is every isosceles trapezoid cyclic? Take MARS, with parallel bases MA and SR. It is cyclic if opposite angles, like $\\angle M$ and $\\angle R$, add to 180°.',
+    teach: 'Look at the marks at M and R.',
+    ask: 'To show that isosceles trapezoid MARS is cyclic, what do we need?',
+    answer: 'By the Cyclic Quadrilateral Theorem, one pair of opposite angles that add to 180°, for example ∡M + ∡R = 180°. Nothing yet says they do: that is what the next steps find.',
   }, async (ctx) => {
     ctx.tint([...CONV_TINT.map(([p]) => [p, null]), ...MARS_TINT]);
     ctx.say();
@@ -772,36 +772,50 @@
     await ctx.play(AnimGroup([...S.mP.map((p) => p.show()), LaggedStart(S.mSides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 })]));
     S.mMarks = [ticks(ctx, MS.M, MS.S, 1), ticks(ctx, MS.A, MS.R, 1), CH7.par(ctx.scene, MS.M, MS.A, 1, { color: K.white }), CH7.par(ctx.scene, MS.S, MS.R, 1, { color: K.white })];
     await ctx.play(AnimGroup(S.mMarks.map((m) => m.show())));
-    S.mMk = { M: mark(ctx, fm('M'), fm('A'), fm('S'), K.gold), S: mark(ctx, fm('S'), fm('M'), fm('R'), K.white, { width: 2 }) };
-    await ctx.play(AnimGroup([S.mMk.M.show(), S.mMk.S.show()]));
-    const Q = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 230 }));
+    S.mMk = { M: mark(ctx, fm('M'), fm('A'), fm('S'), K.gold), R: mark(ctx, fm('R'), fm('S'), fm('A'), K.pink) };
+    await ctx.play(S.mMk.M.show());
+    await ctx.play(S.mMk.R.show());
+    // the goal, gray with a question mark over its equals sign until the steps reach it
+    const Q = (S.eqs = FIG.eqs(ctx, { slots: 3, width: 230 }));
     await ctx.play(cam(ctx, MS.BOX, Q.inset(), 0.7));
-    await ctx.play(Q.write('l1', `${gold(ang('M'))} + ${ang('S')} = 180^\\circ`, 0));
+    await ctx.play(Q.write('goal', `${gold(ang('M'))} + ${pink(ang('R'))} \\overset{?}{=} 180^\\circ`, 0, K.muted));
+  });
+
+  beat('mars', {
+    learn: 'Start with the parallel bases. $\\angle M$ and ∠S are on the same side of leg MS, so they add to 180° (Same-Side Interior Angles Property).',
+    teach: 'Look at the marks at M and S.',
+    ask: 'In isosceles trapezoid MARS with bases MA and SR, why do ∠M and ∠S add to 180°?',
+    answer: 'MA ∥ SR, and ∠M and ∠S are interior angles on the same side of the transversal MS, so they are supplementary (Same-Side Interior Angles Property).',
+  }, async (ctx) => {
+    ctx.say();
+    S.mMk.S = mark(ctx, fm('S'), fm('M'), fm('R'), K.white, { width: 2 });
+    await ctx.play(AnimGroup([S.mMk.S.show(), segFlash(fm('M'), fm('S'), K.white, 0.9)]));
+    await ctx.play(AnimGroup([S.mMk.M.flash(), S.mMk.S.flash()]));
+    await ctx.play(S.eqs.write('l1', `${gold(ang('M'))} + ${ang('S')} = 180^\\circ`, 1));
   });
 
   beat('mars-base', {
     learn: '∠S and $\\angle R$ are the base angles at base SR. In an isosceles trapezoid they’re equal (Isosceles Trapezoid Angles Theorem).',
-    teach: 'Look at the equal marks at S and R.',
+    teach: 'Look at the marks at S and R.',
     ask: 'Why is ∡S = ∡R in MARS?',
     answer: 'They are the two base angles at base SR, and the base angles of an isosceles trapezoid are equal (Isosceles Trapezoid Angles Theorem).',
   }, async (ctx) => {
     ctx.say();
-    S.mMk.R = mark(ctx, fm('R'), fm('S'), fm('A'), K.white, { width: 2 });
-    await ctx.play(S.mMk.R.show());
     await ctx.play(AnimGroup([S.mMk.S.flash(), S.mMk.R.flash()]));
-    await ctx.play(S.eqs.write('l2', `${ang('S')} = ${pink(ang('R'))}`, 1));
+    await ctx.play(S.eqs.write('l2', `${ang('S')} = ${pink(ang('R'))}`, 2));
   });
 
   beat('mars-swap', {
-    learn: 'Swap ∠S for its equal $\\angle R$: $\\measuredangle M + \\measuredangle R = 180^\\circ$. Opposite angles are supplementary, so MARS is cyclic, and so is every isosceles trapezoid.',
+    learn: 'Swap ∠S for its equal $\\angle R$: ${\\measuredangle M + \\measuredangle R = 180^\\circ}$, so MARS is cyclic. No step used its sizes, so every isosceles trapezoid is cyclic.',
     teach: 'Watch ∠R replace ∠S.',
     ask: 'Why is MARS cyclic, and why is every isosceles trapezoid?',
-    answer: 'Substituting ∡R for ∡S gives ∡M + ∡R = 180°: a pair of opposite angles is supplementary, so MARS is cyclic (Cyclic Quadrilateral Theorem). Nothing in the steps depended on this particular trapezoid, so every isosceles trapezoid is cyclic.',
+    answer: 'Substituting ∡R for ∡S gives ∡M + ∡R = 180°: a pair of opposite angles is supplementary, so MARS is cyclic (Cyclic Quadrilateral Theorem). No step used the trapezoid’s particular sizes, only its parallel bases and equal legs, so every isosceles trapezoid is cyclic.',
   }, async (ctx) => {
     ctx.say();
-    const Q = S.eqs;
-    S.mMk.R.set({ color: K.pink, width: 2.5 });
+    const Q = S.eqs, goal = Q.drop('goal');
     await ctx.play(Q.morph('l1', `${gold(ang('M'))} + ${pink(ang('R'))} = 180^\\circ`, { extra: [Q.line('l2')], key: [[ang('S'), null]], runTime: 1.2 }));
+    await ctx.play(FadeOut(goal, { runTime: 0.5 })); // the goal is reached
+    kill(goal);
     S.mCirc = CH13.circle(ctx.scene, { through: [MS.M, MS.A, MS.R], color: K.white, width: lw(ctx), z: 4 });
     await ctx.play(S.mCirc.show({ runTime: 1.3 }));
   });
@@ -834,7 +848,7 @@
     await ctx.play(S.stanceCirc.show({ runTime: 1.2 }));
     await ctx.play(w.show());
     await ctx.play(w.reveal('yes'));
-    say(ctx, S.hookPick === 'yes' ? HOOK_SAY.yes : HOOK_SAY.other, 'Yes: every even stance is cyclic.');
+    say(ctx, S.hookPick === 'yes' ? HOOK_SAY.yes : HOOK_SAY.other, 'Yes: hands and feet share one circle.');
     await ctx.play(S.fig.to(ST.THREE, 1.8));
     await ctx.play(S.fig.to(ST.TWO, 1.4));
   });
@@ -842,16 +856,19 @@
   // ================================================================== your turn: rhombus ECHO
   const EC = WD.ECHO;
   const fe = (k) => () => EC[k];
+  // on a phone, a tighter frame so the rhombus fills the width and the 112° labels at E and H stay apart
+  const ecBox = (ctx) => (ctx.narrow ? EC.PHONE_BOX : EC.BOX);
+  const ecGap = (ctx) => (ctx.narrow ? 3 : 14); // on a phone the 112° labels hug their arcs, far apart on diagonal EH
   const YT_ITEMS = [{ id: 'no', text: 'No: ∡E + ∡H = 224°' }, { id: 'yesc', text: 'Yes: ∡E + ∡C = 180°' }, { id: 'yess', text: 'Yes: all four sides are equal' }];
   const YT_SAY = {
-    no: 'Right. A rhombus’s opposite angles are equal, so $\\measuredangle H = 112^\\circ$ too, and 112° + 112° = 224°, not 180°.',
+    no: 'Right. A rhombus is a parallelogram, so its opposite angles are equal: ${\\measuredangle H = 112^\\circ}$ too, and 112° + 112° = 224°, not 180°.',
     yesc: '$\\angle E$ and ∠C share the side EC, so they aren’t opposite. The opposite angles are $\\angle E$ and $\\angle H$, and they add to 224°.',
     yess: 'Equal sides aren’t the test. The opposite angles $\\angle E$ and $\\angle H$ are both 112°, adding to 224°, so ECHO is not cyclic.',
   };
   const YT_TINT = [['\\angle E', K.gold, 'tex'], ['\\measuredangle E', K.gold, 'tex'], ['\\angle H', K.pink, 'tex'], ['\\measuredangle H', K.pink, 'tex'],
     ['\\angle C', null], ['\\measuredangle C', null], ['\\angle A', null], ['\\measuredangle A', null]];
   beat('your-turn', {
-    learn: 'Your turn. ECHO is a rhombus, and $\\measuredangle E = 112^\\circ$. Is ECHO cyclic?',
+    learn: 'Your turn. ECHO is a rhombus, and ${\\measuredangle E = 112^\\circ}$. Is ECHO cyclic?',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'ECHO is a rhombus with ∡E = 112°. Is it cyclic?',
     answer: 'No. A rhombus is a parallelogram, so its opposite angles are equal: ∡H = 112°, and ∡E + ∡H = 224°, not 180°. The tempting “∡E + ∡C = 180°” pairs two angles that share a side, not opposite angles.',
@@ -860,17 +877,17 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.fig = null; S.note = null; S.hookW = null;
-    camNow(ctx, EC.BOX);
+    camNow(ctx, ecBox(ctx));
     const order = ['E', 'C', 'H', 'O'], dirs = { E: 230, C: -50, H: 50, O: 130 };
     S.yP = order.map((k) => ptMob(ctx, fe(k), k, { dir: dirs[k] }));
     S.ySides = order.map((k, i) => segMob(fe(k), fe(order[(i + 1) % 4]), K.white, lw(ctx)));
     await ctx.play(AnimGroup([...S.yP.map((p) => p.show()), LaggedStart(S.ySides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 })]));
     S.yTicks = order.map((k, i) => ticks(ctx, EC[k], EC[order[(i + 1) % 4]], 1));
     await ctx.play(AnimGroup(S.yTicks.map((t) => t.show())));
-    S.yMk = { E: mark(ctx, fe('E'), fe('C'), fe('O'), K.gold, { label: '112^\\circ', labelColor: K.gold }) };
+    S.yMk = { E: mark(ctx, fe('E'), fe('C'), fe('O'), K.gold, { label: '112^\\circ', labelColor: K.gold, labelGap: ecGap(ctx) }) };
     await ctx.play(S.yMk.E.show());
     const w = (S.ytW = options(ctx, YT_ITEMS, { markWrong: true }));
-    await ctx.play(group([cam(ctx, EC.BOX, w.inset(), 0.7), w.show()]));
+    await ctx.play(group([cam(ctx, ecBox(ctx), w.inset(), 0.7), w.show()]));
     const g = await ctx.ask(w, { default: 'no' });
     say(ctx, YT_SAY[g] || YT_SAY.no, 'Compare your pick with the blue answer.');
     await ctx.play(w.reveal('no'));
@@ -878,19 +895,19 @@
   });
 
   beat('your-turn-why', {
-    learn: '$\\angle E$ and ∠C share side EC, and in a parallelogram such angles always add to 180°. The test needs opposite angles: $\\angle E$ and $\\angle H$.',
+    learn: '$\\angle E$ and ∠C share side EC. In any parallelogram such angles add to 180°, so that says nothing. The test needs $\\angle E$ and $\\angle H$.',
     teach: 'Watch the circle miss O.',
     ask: 'Why is “∡E + ∡C = 180°” not a reason for ECHO to be cyclic?',
     answer: '∠E and ∠C share the side EC; in every parallelogram such consecutive angles add to 180°, so it tells nothing. The test needs opposite angles, ∠E and ∠H, which add to 224°. The circle through E, C and H misses O.',
   }, async (ctx) => {
     ctx.say();
     const w = S.ytW; S.ytW = null;
-    await ctx.play(group([w && w.hide(), cam(ctx, EC.BOX, {}, 0.7)]));
+    await ctx.play(group([w && w.hide(), cam(ctx, ecBox(ctx), {}, 0.7)]));
     S.yMk.C = mark(ctx, fe('C'), fe('H'), fe('E'), K.white, { width: 2 });
     await ctx.play(S.yMk.C.show());
     await ctx.play(AnimGroup([segFlash(fe('E'), fe('C'), K.white, 0.9), S.yMk.E.flash(), S.yMk.C.flash()]));
     await ctx.play(FadeOut(S.yMk.C, { runTime: 0.5 }));
-    S.yMk.H = mark(ctx, fe('H'), fe('O'), fe('C'), K.pink, { label: '112^\\circ', labelColor: K.pink });
+    S.yMk.H = mark(ctx, fe('H'), fe('O'), fe('C'), K.pink, { label: '112^\\circ', labelColor: K.pink, labelGap: ecGap(ctx) });
     await ctx.play(S.yMk.H.show());
     S.yCirc = CH13.circle(ctx.scene, { through: [EC.E, EC.C, EC.H], color: K.white, width: lw(ctx), dash: [7, 6], z: 4 });
     await ctx.play(S.yCirc.show({ runTime: 1.3 }));
@@ -902,13 +919,13 @@
     'Every triangle is cyclic, but a quadrilateral may not be.',
     'A quadrilateral is cyclic exactly when a pair of its opposite angles add to 180°.',
     'Why: each opposite angle is half of its arc, and the two arcs make the whole 360° circle.',
-    'Every isosceles trapezoid is cyclic; a rhombus that isn’t a square is not.',
+    'Every isosceles trapezoid is cyclic; rhombus ECHO, with opposite angles of 112°, is not.',
   ];
   beat('takeaway', {
     learn: 'Keep these four. To test four points for one circle, add a pair of opposite angles, never two angles that share a side.',
     teach: 'Read the four points to keep.',
     ask: 'What are the four things to keep from this lesson?',
-    answer: 'Every triangle is cyclic but a quadrilateral may not be; a quadrilateral is cyclic exactly when a pair of opposite angles add to 180°; the reason is that each is half of its arc and the two arcs make 360°; every isosceles trapezoid is cyclic, and a rhombus that is not a square is not.',
+    answer: 'Every triangle is cyclic but a quadrilateral may not be; a quadrilateral is cyclic exactly when a pair of opposite angles add to 180°; the reason is that each is half of its arc and the two arcs make 360°; every isosceles trapezoid is cyclic, and rhombus ECHO, whose opposite angles are both 112°, is not.',
   }, async (ctx) => {
     ctx.tint(YT_TINT.slice(0, 4).map(([p]) => [p, null]));
     ctx.say();
