@@ -47,7 +47,7 @@
     // seat A to the left, closer to the screen; the front seat F. The hidden circle through L, H and P has center (0, 0)
     // and radius 3.6, so arc LH (the top arc) is 80° and every seat on the rest of it sees the screen at 40°.
     TH: { BOX: [-4.8, -4.9, 4.8, 4.4], ROOM: [-4.2, -4.3, 4.2, 3.0], BOOTH: [-0.5, -4.6, 0.5, -4.3], R: 3.6, L: 130, H: 50,
-      P: 270, A: 215, F: [0, 1.0], ROWS: [1.0, -0.533, -2.065, -3.6], SEAT_DX: 0.59, SEAT_N: 6, FROM: 165, TO: 375, S: 300, SNAP: 5 },
+      P: 270, A: 215, F: [0, 1.0], ROWS: [1.0, -0.533, -2.065, -3.6], SEAT_DX: 0.59, SEAT_N: 6, FROM: 165, TO: 375, S: 320, SNAP: 5 },
     // circle O: B at 320°, C at 60°, so arc BC (through 0°) is 100° and ∡BOC = 100°; A rides the big arc from 70° to 310°
     CIRC: { BOX: [-4.2, -3.8, 4.2, 3.8], A: 190, B: 320, C: 60, FROM: 70, TO: 310, SNAP: 5, SAME: [130, 190, 250] },
     // the first case: the center on side AC (a diameter); arc BC is 80°, so ∡A = 40°. In confess A slides to IN (the center
@@ -103,7 +103,8 @@
     const size = ctx.narrow ? 17 : 19;
     st.nameL = new Label('\\mathrm{L}', { at: [L[0] - 0.4, L[1]], size, color: K.text, z: 18 });
     st.nameH = new Label('\\mathrm{H}', { at: [H[0] + 0.4, H[1]], size, color: K.text, z: 18 });
-    st.screenLab = E_.Text('screen', { at: [0, L[1] - 0.42], size: ctx.narrow ? 12 : 14, color: K.muted, z: 18 });
+    // on a phone it sits a little right of center, clear of a seat's angle number when the seat nears L
+    st.screenLab = E_.Text('screen', { at: [ctx.narrow ? 0.4 : 0, L[1] - 0.42], size: ctx.narrow ? 12 : 14, color: K.muted, z: 18 });
     st.note = E_.Text('not to scale', { at: [x0, y0 - 0.35], align: 'left', size: ctx.narrow ? 11 : 13, color: K.muted, z: 18 });
     st.base = [st.room, st.booth, st.boothLab, ...st.seats, st.screen, st.nameL, st.nameH, st.screenLab, st.note];
     return st;

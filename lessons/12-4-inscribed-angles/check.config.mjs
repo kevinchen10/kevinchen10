@@ -19,7 +19,7 @@ async function walk(h, id, spots, want) {
 }
 const CIRC = [[-4.2, -3.8], [4.2, 3.8]], TH = [[-4.8, -4.9], [4.8, 4.4]];
 const FIGURE = {
-  theater: TH, 'back-row': TH, farther: TH, 'seat-a': TH, 'seat-guess': TH, 'theater-back': TH, 'theater-drag': TH,
+  theater: TH, 'back-row': TH, farther: TH, 'seat-a': TH, 'seat-guess': TH, 'theater-back': TH, 'theater-drag': TH, 'theater-again': TH,
 };
 
 export default {
@@ -40,8 +40,8 @@ export default {
     },
     'your-turn': opt('d70', 'd140'),
     'theater-drag': {
-      // the seat S starts at 300° on the circle of radius 3.6: 200°, 330°, then 170°; the screen angle stays 40°
-      right: (h) => walk(h, 'theater-drag', [P36(300), P36(200), P36(330), P36(170)], { s: '40°', lh: '80°' }),
+      // the seat S starts at 320° on the circle of radius 3.6: 200°, 330°, then 170°; the screen angle stays 40°
+      right: (h) => walk(h, 'theater-drag', [P36(320), P36(200), P36(330), P36(170)], { s: '40°', lh: '80°' }),
     },
   },
 };

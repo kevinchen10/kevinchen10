@@ -66,6 +66,9 @@
   const gnote = (ctx, s, at, o = {}) => Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color: K.muted, z: 18 }, o));
   // an angle mark at v from the direction of p to that of q (the short way)
   const angMark = (ctx, v, p, q, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ dir: 'short', color: K.lav, rpx: ctx.narrow ? 26 : 32, width: 2.5, label: '', labelColor: o.color || K.lav, size: ctx.narrow ? 15 : 17, right: false, z: 13 }, o));
+  // the center's name keeps off this mark's number (the way it keeps off a handle's name): with A opposite arc BC, the
+  // number sits on the line from A to O
+  const keepOff = (mark) => { mark.parts.label.ch12HandleLabel = true; return mark; };
   // a live fill of the polygon through the (function) points
   function fillMob(pts, color, opacity = 0.16) {
     const m = new PathMob(pts().map(at0), { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: color, fillOpacity: opacity } });
@@ -251,7 +254,7 @@
     await ctx.play(circ.show({ runTime: 1 }));
     S.sideB = segMob(circ.pt('A'), circ.pt('B'), K.lav, 2.5, 9);
     S.sideC = segMob(circ.pt('A'), circ.pt('C'), K.lav, 2.5, 9);
-    S.angA = angMark(ctx, circ.pt('A'), circ.pt('B'), circ.pt('C'), { rpx: ctx.narrow ? 28 : 36 });
+    S.angA = keepOff(angMark(ctx, circ.pt('A'), circ.pt('B'), circ.pt('C'), { rpx: ctx.narrow ? 28 : 36 }));
     await ctx.play(LaggedStart([Create(S.sideB, { runTime: 0.6 }), Create(S.sideC, { runTime: 0.6 }), S.angA.show()], { lagRatio: 0.5 }));
     S.card = await showCard(ctx, CARDS.inscribed, ciBox);
   });
@@ -284,7 +287,7 @@
   });
 
   const HALF_SAY = {
-    a50: '50°: half of the arc. Next, move A around the circle and test it.',
+    a50: '50°: half of the arc. Next, move A along the big arc and test it.',
     a100: '$\\angle A$ is narrower than the central angle $\\angle BOC$: it’s 50°, half of the arc. Next, move A and test it.',
     a200: '200° is more than a straight angle, and $\\angle A$ is narrow. It’s 50°, half of the arc. Next, move A and test it.',
   };
@@ -345,10 +348,10 @@
   // ================================================================== the proof, first case: the center on a side
   const CS = WD.CASES;
   beat('cases', {
-    learn: 'To prove it, look at where the center can sit: on a side of the angle, inside the angle, or outside it. We start with the simplest.',
+    learn: 'Arcs are measured by central angles, so the proof will use the center O. O can sit on a side of $\\angle A$, inside it, or outside it.',
     teach: 'Look at the three small pictures.',
     ask: 'Where can the center of the circle sit, compared with an inscribed angle?',
-    answer: 'On a side of the angle, inside the angle, or outside it. The proof starts with the simplest: the center on a side.',
+    answer: 'On a side of the angle, inside the angle, or outside it. The proof needs O because arcs are measured by central angles, with their vertex at O.',
   }, async (ctx) => {
     ctx.tint(off(T_BC));
     ctx.say();
@@ -366,10 +369,10 @@
 
   const SD = WD.SIDE;
   beat('case-side', {
-    learn: 'Here the center O lies on side AC, so AC is a diameter, drawn violet. $\\angle A$ still intercepts arc BC.',
+    learn: 'Simplest first: O lies on side AC, so that side is already a diameter, drawn violet. $\\angle A$ still intercepts arc BC.',
     teach: 'Look at the violet diameter AC.',
     ask: 'In the first case, where is the center, and what is side AC?',
-    answer: 'The center O lies on side AC, so AC is a diameter. ∠A still intercepts arc BC.',
+    answer: 'The center O lies on side AC, so AC is a diameter. It is the simplest case because one side already passes through the center. ∠A still intercepts arc BC.',
   }, async (ctx) => {
     ctx.tint([['AC', K.violet, 'text'], ...T_BC]);
     ctx.say();
@@ -389,21 +392,30 @@
   }, async (ctx) => {
     ctx.tint([['AC', null], ['central angle', K.pink, 'text']]);
     ctx.say();
-    S.q = gnote(ctx, '?', [0.35, 0.45], { size: ctx.narrow ? 18 : 22 });
+    // below and right of O, where a central angle on arc BC would open, clear of O's name
+    S.q = gnote(ctx, '?', [0.75, -0.6], { size: ctx.narrow ? 18 : 22 });
     await ctx.play(AnimGroup([S.arcBC.flash(), Write(S.q, { runTime: 0.6 })]));
     await ctx.play(Indicate(S.q, { runTime: 0.8 }));
   });
 
   beat('side-idea', {
-    learn: 'Which segment from the center O would give us that central angle? Think for a moment before the next step.',
-    teach: 'Ask: which segment from O makes a central angle?',
+    learn: 'Which segment from the center O would give us that central angle? Think for a moment.',
+    teach: 'Ask: which segment from O would help?',
     ask: 'Which segment from the center makes a central angle on arc BC?',
     answer: 'Radius OB. It makes the central angle ∠BOC on arc BC, and a triangle AOB whose sides OA and OB are both radii.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.wait(2.2);
+    await ctx.play(Indicate(S.q, { runTime: 0.8 }));
+  });
+
+  beat('side-do', {
+    learn: 'Draw radius OB. It makes the central angle $\\angle BOC$, and a triangle AOB whose sides OA and OB are both radii.',
+    teach: 'Watch radius OB draw on.',
+    ask: 'What does radius OB give us?',
+    answer: 'The central angle ∠BOC on arc BC, and a triangle AOB whose sides OA and OB are both radii of the circle.',
+  }, async (ctx) => {
     ctx.tint([['central angle', null], ['arc BC', null], ['OB', K.gold, 'text'], ['OA', K.gold, 'text'], ...T_BOC]);
-    say(ctx, 'Draw radius OB. It makes the central angle $\\angle BOC$, and a triangle AOB whose sides OA and OB are both radii.', 'Watch radius OB draw on.');
+    ctx.say();
     await ctx.play(fadeAnim([S.q], 0.4));
     S.q = null;
     const circ = S.circ;
@@ -441,44 +453,73 @@
     await ctx.play(cam(ctx, ciBox, w.inset(), 0.7));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'abo' });
-    say(ctx, ISO_SAY[g] || ISO_SAY.abo, 'Watch ∠ABO turn lavender.');
+    say(ctx, ISO_SAY[g] || ISO_SAY.abo, 'Watch ∠ABO and ∠A flash together.');
     await ctx.play(w.reveal('abo'));
     await ctx.play(AnimGroup([S.angABO.flash(), S.angA.flash()]));
-    S.angABO.set({ color: K.lav });
+    await ctx.play(AnimGroup([S.angABO.flash(), S.angA.flash()]));
     await ctx.play(fadeAnim([S.angAOB], 0.5));
     S.angAOB = null;
     await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
   });
 
   beat('exterior', {
-    learn: '$\\angle BOC$ sits outside △AOB, beside its angle at O. By the Exterior Angle Sum Theorem, it equals the two remote interior angles added.',
+    learn: 'AC is straight, so $\\angle BOC$ makes a linear pair with △AOB’s angle at O. That makes $\\angle BOC$ an exterior angle of △AOB.',
+    teach: 'Look at ∠BOC beside △AOB’s angle at O.',
+    ask: 'Why is ∠BOC an exterior angle of △AOB?',
+    answer: 'A, O and C lie on one line (the diameter AC), so ∠BOC and ∠AOB form a linear pair: ∠BOC is an exterior angle of △AOB at O.',
+  }, async (ctx) => {
+    ctx.tint([['\\angle A', null], ['OA', null], ['OB', null], ['AC', K.violet, 'text'], ...T_BOC]);
+    ctx.say();
+    await ctx.play(group([hideOpts(), cam(ctx, ciBox, {}, 0.7)]));
+    const circ = S.circ;
+    // △AOB's own angle at O comes back, white, beside the pink ∠BOC
+    S.angAOB = angMark(ctx, O, circ.pt('A'), circ.pt('B'), { color: K.text, rpx: ctx.narrow ? 16 : 20 });
+    await ctx.play(S.angAOB.show());
+    await ctx.play(segFlash(pA, pC, K.violet, 1));
+    await ctx.play(AnimGroup([S.angBOC.flash(), S.angAOB.flash()]));
+  });
+
+  beat('exterior-sum', {
+    learn: 'By the Exterior Angle Sum Theorem, $\\angle BOC$ equals the sum of the two remote interior angles of △AOB: $\\angle A$ and $\\angle ABO$.',
     teach: 'Read the two equations.',
     ask: 'How is ∡BOC related to the angles of △AOB?',
     answer: '∠BOC is an exterior angle of △AOB, so by the Exterior Angle Sum Theorem ∡BOC = ∡A + ∡ABO, the two remote interior angles.',
   }, async (ctx) => {
-    ctx.tint([['\\angle A', null], ['OA', null], ['OB', null], ...T_BOC, ...T_A]);
+    ctx.tint([['AC', null], ...T_A]);
     ctx.say();
     const Q = (S.eqs = CH12.eqs(ctx.scene));
-    await ctx.play(group([hideOpts(), cam(ctx, ciBox, Q.inset(), 0.7)]));
+    await ctx.play(group([fadeAnim([S.angAOB], 0.5), cam(ctx, ciBox, Q.inset(), 0.7)]));
+    S.angAOB = null;
     await ctx.play(Q.add(`${ma('ABO')} = ${ma('A')}`, { id: 'iso' }).anim);
-    await ctx.play(AnimGroup([S.angBOC.flash(), segFlash(pA, pC, K.violet, 1)]));
+    await ctx.play(S.angBOC.flash());
     await ctx.play(Q.add(`${ma('BOC')} = ${ma('A')} + ${ma('ABO')}`, { id: 'ext' }).anim);
     await ctx.play(Q.note('\\text{exterior angle}', { id: 'extWhy', near: 'ext' }).anim);
     await ctx.play(AnimGroup([S.angA.flash(), S.angABO.flash()]));
   });
 
+  beat('substitute', {
+    learn: 'The line above says $\\measuredangle ABO = \\measuredangle A$. Swap it in: the sum becomes $\\measuredangle A$ twice.',
+    teach: 'Watch ∡A fly in for ∡ABO.',
+    ask: 'What does ∡BOC = ∡A + ∡ABO become when ∡ABO is replaced by ∡A?',
+    answer: '∡BOC = ∡A + ∡A, since ∡ABO = ∡A (substitution).',
+  }, async (ctx) => {
+    ctx.say(); // the tints stay: the new line keeps ∡BOC pink and ∡A lavender
+    const Q = S.eqs;
+    await ctx.play(AnimGroup([S.angABO.flash(), S.angA.flash()]));
+    await ctx.play(Q.replace('ext', `${ma('BOC')} = ${ma('A')} + ${ma('A')}`, { extra: ['iso'], key: [[ma('ABO'), null]], runTime: 1.3 }));
+  });
+
   beat('double', {
-    learn: 'And $\\measuredangle ABO = \\measuredangle A$, so the sum is $\\measuredangle A$ twice. The central angle is double the inscribed angle.',
-    teach: 'Watch the two angles fold into 2∡A.',
+    learn: '$\\measuredangle A + \\measuredangle A$ is $2\\measuredangle A$. So the central angle is double the inscribed angle.',
+    teach: 'Watch ∡A + ∡A fold into 2∡A.',
     ask: 'Why is ∡BOC = 2∡A?',
     answer: 'Because ∡ABO = ∡A, the sum ∡A + ∡ABO is ∡A twice: the central angle is double the inscribed angle.',
   }, async (ctx) => {
     ctx.tint([['central angle', K.pink, 'text'], ['inscribed angle', K.lav, 'text']]);
     ctx.say();
     const Q = S.eqs;
-    await ctx.play(AnimGroup([S.angABO.flash(), S.angA.flash()]));
-    await ctx.play(Q.replace('ext', `${ma('BOC')} = 2${ma('A')}`, { key: [[ma('ABO'), '2']], runTime: 1.3 }));
-    await ctx.play(S.angBOC.flash());
+    await ctx.play(Q.replace('ext', `${ma('BOC')} = 2${ma('A')}`, { runTime: 1.3 }));
+    await ctx.play(AnimGroup([S.angBOC.flash(), S.angA.flash()]));
   });
 
   beat('half', {
@@ -574,7 +615,7 @@
       circ.add(id, d, { name: false });
       const v = circ.pt(id);
       const sides = [segMob(v, circ.pt('B'), K.lav, 2, 8), segMob(v, circ.pt('C'), K.lav, 2, 8)];
-      const mark = angMark(ctx, v, circ.pt('B'), circ.pt('C'), { label: 'measure', rpx: ctx.narrow ? 24 : 30 });
+      const mark = keepOff(angMark(ctx, v, circ.pt('B'), circ.pt('C'), { label: 'measure', rpx: ctx.narrow ? 24 : 30 }));
       S.more.push({ id, sides, mark });
     }
     await ctx.play(LaggedStart(S.more.map((m) => AnimGroup([...circ._entry(m.id).mobs().map((x) => FadeIn(x, { runTime: 0.4 })), ...m.sides.map((x) => Create(x, { runTime: 0.6 })), m.mark.show()])), { lagRatio: 0.6 }));
@@ -599,12 +640,12 @@
     r45: '45° would be a quarter of the arc. The inscribed angle is half of it: 90°, a right angle.',
   };
   beat('semicircle-guess', {
-    learn: 'Now B slides to the far end of a diameter through C. Arc BC becomes a semicircle, 180°. What does $\\angle A$ measure now?',
+    learn: 'Now B slides to the far end of a diameter through C, so the teal arc is a semicircle, 180°. What does $\\angle A$ measure now?',
     teach: 'Tap 90°, 180° or 45° below.',
-    ask: 'When BC is a diameter, arc BC is a 180° semicircle. What does the inscribed angle ∠A measure?',
+    ask: 'When B and C are the ends of a diameter, the arc ∠A intercepts is a 180° semicircle. What does the inscribed angle ∠A measure?',
     answer: '90°: half of 180°. An inscribed angle that intercepts a semicircle is a right angle.',
   }, async (ctx) => {
-    ctx.tint([...T_A, ...T_BC, ['diameter', K.violet, 'text']]);
+    ctx.tint([...T_A, ...off(T_BC), ['diameter', K.violet, 'text'], ['semicircle', K.teal, 'text']]);
     ctx.say();
     const circ = S.circ;
     await ctx.play(group([hideCard(), cam(ctx, ciBox, {}, 0.7), fadeAnim(S.more.flatMap((m) => [...m.sides, m.mark, ...circ._entry(m.id).mobs()]), 0.5)]));
@@ -634,7 +675,7 @@
     ask: 'As A moves along the semicircle, what happens to ∡A?',
     answer: 'It stays 90°: every such angle intercepts the 180° semicircle, and half of 180° is 90°.',
   }, async (ctx) => {
-    ctx.tint([['diameter', null], ...off(T_BC)]);
+    ctx.tint([['diameter', null], ['semicircle', null]]);
     ctx.say();
     const circ = S.circ;
     await ctx.play(group([hideOpts()]));
@@ -643,7 +684,8 @@
     circ.add('A', h.p, { name: false });
     const R = (S.read = CH7.readout(ctx.scene, [
       { id: 'a', label: ma('A'), value: angA, unit: '°', color: K.lav },
-      { id: 'bc', label: mA('BC'), value: () => S.arcBC.measure(), unit: '°', color: K.teal },
+      // a semicircle's name needs a third point (two letters cannot tell the two halves apart), so the row says what it is
+      { id: 'bc', label: '\\text{semicircle}', value: () => S.arcBC.measure(), unit: '°', color: K.teal },
       counter(ctx),
     ]));
     await ctx.play(AnimGroup([R.show(), cam(ctx, ciBox, R.inset(), 0.7)]));
@@ -734,14 +776,14 @@
     larger: 'Closer seemed bigger, but A is on the circle with P. Same arc, so by the Same Arc Corollary the angles are equal: 40°.',
     smaller: 'A is on the circle with P, so its angle intercepts the same arc LH. By the Same Arc Corollary the angles are equal: 40°.',
   };
-  beat('theater-back', {
-    learn: 'Back to the theater. Here is the circle through L, H and P, and seat A lies on it too. So both screen angles are inscribed angles on arc LH.',
-    teach: 'Compare your guess with the two angles.',
-    ask: 'Seats A and P lie on one circle through the screen’s ends L and H. How do their screen angles compare? (The guess from the start is judged here.)',
-    answer: 'They are equal, 40° each: both are inscribed angles that intercept arc LH (80°), so by the Same Arc Corollary they are equal, though A is closer.',
+  beat('theater-again', {
+    learn: 'Back to the theater. P’s screen angle has its sides through the screen’s ends, L and H. What would make it an inscribed angle?',
+    teach: 'Ask: what makes P’s angle inscribed?',
+    ask: 'P’s screen angle has its sides through the screen’s ends, L and H. What would make it an inscribed angle?',
+    answer: 'A circle through P, L and H: then P’s vertex is on that circle and each side crosses it again, at L and at H.',
   }, async (ctx) => {
     ctx.tint([['\\angle R', null], ['\\measuredangle R', null], ['\\angle D', null], ['\\measuredangle D', null], [og('IT'), null],
-      ['screen angle', K.lav, 'text'], ['screen angles', K.lav, 'text'], ['inscribed angles', K.lav, 'text'], ['arc LH', K.teal, 'text']]);
+      ['screen angle', K.lav, 'text'], ['inscribed angle', K.lav, 'text']]);
     ctx.say();
     await ctx.play(group([hideEqs()]));
     await wipe(ctx);
@@ -754,6 +796,21 @@
     await ctx.play(w.show());
     S.seatP = await lightSeat(ctx, thP(TH.P), 'P', DIR.P, { rpx: ctx.narrow ? 30 : 38 });
     S.seatA = await lightSeat(ctx, thP(TH.A), 'A', DIR.A, { rpx: ctx.narrow ? 30 : 38 });
+    // P's two sides, out to the screen's ends
+    const pP = thP(TH.P);
+    await ctx.play(AnimGroup([segFlash(pP, tL, K.lav, 0.9), segFlash(pP, tH, K.lav, 0.9), Indicate(S.th.nameL, { runTime: 0.9 }), Indicate(S.th.nameH, { runTime: 0.9 })]));
+    await ctx.play(S.seatP.mark.flash());
+  });
+
+  beat('theater-back', {
+    learn: 'Here’s the circle through P, L and H. Seat A lies on it too, so both screen angles are inscribed angles that intercept arc LH.',
+    teach: 'Compare your guess with the two angles.',
+    ask: 'Seats A and P lie on one circle through the screen’s ends L and H. How do their screen angles compare? (The guess from the start is judged here.)',
+    answer: 'They are equal, 40° each: both are inscribed angles that intercept arc LH (80°), so by the Same Arc Corollary they are equal, though A is closer.',
+  }, async (ctx) => {
+    ctx.tint([['inscribed angle', null], ['screen angles', K.lav, 'text'], ['inscribed angles', K.lav, 'text'], ['arc LH', K.teal, 'text']]);
+    ctx.say();
+    const w = S.opts;
     const circ = (S.circ = CH12.circle(ctx.scene, { r: TH.R, center: false, width: lw(ctx), points: {
       L: { deg: TH.L, name: false, dot: false }, H: { deg: TH.H, name: false, dot: false } } }));
     await ctx.play(circ.show({ runTime: 1.4 }));
@@ -772,14 +829,15 @@
     ask: 'As a seat moves around the circle through L, H and P, what happens to its screen angle?',
     answer: 'It stays 40°, half of arc LH: every seat on that circle sees the screen at the same angle.',
   }, async (ctx) => {
-    ctx.tint([['inscribed angles', null], ['arc LH', K.teal, 'text']]);
+    ctx.tint([['inscribed angles', null], ['screen angles', null], ['arc LH', K.teal, 'text']]);
     ctx.say();
     await ctx.play(group([hideOpts(), ...[S.seatP, S.seatA].flatMap((s) => [...s.lines, s.mark]).map((m) => Transform(m, { opacity: 0.25 }, { runTime: 0.5 }))]));
     S.seatP.mark.set({ label: '' }); S.seatA.mark.set({ label: '' });
     const proj = CH12.onCircle(O, TH.R, { from: TH.FROM, to: TH.TO, snapDeg: TH.SNAP });
     const h = (S.hS = CH12.handle(ctx.scene, thP(TH.S), { id: 'S', label: 'S', project: proj, valueText: (p) => `${Math.round(degOf(p))} degrees` }));
     S.sLines = sight(h.p);
-    S.sMark = screenAngle(ctx, h.p, { label: 'measure', rpx: ctx.narrow ? 30 : 38 });
+    // on a phone a smaller mark keeps its number clear of the gray word "screen" when S nears L
+    S.sMark = screenAngle(ctx, h.p, { label: 'measure', rpx: ctx.narrow ? 22 : 38 });
     await ctx.play(AnimGroup([...S.sLines.map((m) => Create(m, { runTime: 0.6 })), S.sMark.show()]));
     const R = (S.read = CH7.readout(ctx.scene, [
       { id: 's', label: '\\text{screen angle}', value: () => FIG.angleAt(h.p(), tL, tH), unit: '°', color: K.lav },
@@ -795,14 +853,14 @@
   // ================================================================== takeaway and teaser
   const KEEP = [
     'An inscribed angle measures half of the arc it intercepts; a central angle measures all of it.',
-    'Same Arc Corollary: inscribed angles on one arc, or on equal arcs, are equal.',
+    'Same Arc Corollary: inscribed angles that intercept one arc, or equal arcs, are equal.',
     'Semicircle Corollary: an inscribed angle whose sides pass through a diameter’s ends is 90°.',
   ];
   beat('takeaway', {
-    learn: 'What to keep: a central angle measures the same as its arc, an inscribed angle half of it, and so a diameter gives a right angle.',
+    learn: 'What to keep: a central angle measures its whole arc, an inscribed angle half of it, so one that intercepts a semicircle is 90°.',
     teach: 'Read the three rows.',
     ask: 'What are the three things to keep from this lesson?',
-    answer: 'An inscribed angle measures half of its intercepted arc (a central angle all of it); inscribed angles on one arc or on equal arcs are equal (Same Arc Corollary); an inscribed angle whose sides pass through the ends of a diameter is 90° (Semicircle Corollary).',
+    answer: 'An inscribed angle measures half of its intercepted arc (a central angle all of it); inscribed angles that intercept one arc or equal arcs are equal (Same Arc Corollary); an inscribed angle whose sides pass through the ends of a diameter is 90° (Semicircle Corollary).',
   }, async (ctx) => {
     ctx.tint([['screen angle', null], ['arc LH', null]]);
     ctx.say();

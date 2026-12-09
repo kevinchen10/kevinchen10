@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -71,7 +71,7 @@ async function walk(page, from, degs, r = 3) { let d = from; for (const t of deg
 async function explore(page, id) {
   if (id === 'drag-a') return walk(page, 190, [120, 250, 150]);
   if (id === 'semicircle-drag') return walk(page, 190, [100, 200, 170]);
-  if (id === 'theater-drag') return walk(page, 300, [200, 330, 170], 3.6);
+  if (id === 'theater-drag') return walk(page, 320, [200, 330, 170], 3.6);
   throw new Error(`no explore for ${id}`);
 }
 const OPT = { 'seat-guess': ['same', 'larger'], 'half-guess': ['a50', 'a100'], 'iso-guess': ['abo', 'boc'], 'semicircle-guess': ['r90', 'r180'], 'your-turn': ['d70', 'd140'] };
@@ -219,7 +219,9 @@ test('the lesson\'s numbers: arc LH 80° and 40° at P and A (106° at F), arc B
   assert.equal(F.sideBC, 80); assert.equal(r(F.sideA), 40); assert.equal(r(F.inA), 40); assert.equal(r(F.outA), 40);
   assert.equal(F.inside, true); assert.equal(F.outside, false);
   assert.equal(r(F.semi), 90); assert.equal(F.it, 140); assert.equal(r(F.d), 70);
-  // on screen: the proof's rewrites
+  // on screen: the proof's rewrites (the substitution first: ∡A flies in for ∡ABO)
+  await goTo(page, await idx(page, 'substitute')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await screen(page), /BOC\s*=\s*∡\s*A\s*\+\s*∡\s*A/);
   await goTo(page, await idx(page, 'double')); await settle(page); await page.waitForTimeout(300);
   assert.match(await screen(page), /BOC\s*=\s*2\s*∡\s*A/);
   await goTo(page, await idx(page, 'half-arc')); await settle(page); await page.waitForTimeout(300);
@@ -253,7 +255,7 @@ test('the drags: ∡A stays 50°, then 90°, the screen angle stays 40°, and Co
   v = await vals();
   assert.equal(v.a, '90°'); assert.equal(v.bc, '180°');
   await goTo(page, await idx(page, 'theater-drag')); assert.equal(await settle(page), 'exploring');
-  await walk(page, 300, [200, 330], 3.6);
+  await walk(page, 320, [200, 330], 3.6);
   await page.waitForTimeout(300);
   v = await vals();
   assert.equal(v.s, '40°'); assert.equal(v.lh, '80°');
@@ -267,8 +269,9 @@ test('first-timer order: shown before asked, the need before the idea before the
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['theater', 'back-row', 'farther', 'seat-a', 'seat-guess', 'inscribed-def', 'intercept', 'inscribed-in', 'half-guess', 'drag-a', 'cases', 'case-side',
-    'side-need', 'side-idea', 'iso-guess', 'exterior', 'double', 'half', 'half-arc', 'iat-card', 'confess', 'same-arc', 'same-arc-card',
-    'semicircle-guess', 'semicircle-drag', 'semicircle-card', 'your-turn', 'your-turn-why', 'theater-back', 'theater-drag', 'takeaway', 'teaser'];
+    'side-need', 'side-idea', 'side-do', 'iso-guess', 'exterior', 'exterior-sum', 'substitute', 'double', 'half', 'half-arc', 'iat-card', 'confess',
+    'same-arc', 'same-arc-card', 'semicircle-guess', 'semicircle-drag', 'semicircle-card', 'your-turn', 'your-turn-why', 'theater-again', 'theater-back',
+    'theater-drag', 'takeaway', 'teaser'];
   for (let k = 1; k < order.length; k++) before(order[k - 1], order[k]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
