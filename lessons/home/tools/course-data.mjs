@@ -21,6 +21,7 @@ const CH = [
   { n: 8, title: 'Transformations' },
   { n: 9, title: 'Area' },
   { n: 10, title: 'Similarity' },
+  { n: 11, title: 'The Right Triangle' },
 ];
 const dirs = fs.readdirSync(L).filter(d => /^\d\d-\d+-|^00-intro$/.test(d)).sort();
 const browser = await chromium.launch(); const page = await browser.newPage();

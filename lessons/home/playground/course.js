@@ -923,6 +923,77 @@ window.COURSE = {
      }
     }
    ]
+  },
+  {
+   "n": 11,
+   "title": "The Right Triangle",
+   "lessons": [
+    {
+     "dir": "11-1-proportions-in-a-right-triangle",
+     "n": 1,
+     "title": "Proportions in a Right Triangle",
+     "beats": 39,
+     "status": "ready",
+     "hook": "square-tool",
+     "guide": true,
+     "quote": {
+      "text": "If in a right-angled triangle a perpendicular be drawn from the right angle to the base, the straight line so drawn is a mean proportional between the segments of the base.",
+      "who": "Euclid (c. 300 BC)"
+     }
+    },
+    {
+     "dir": "11-2-the-pythagorean-theorem-revisited",
+     "n": 2,
+     "title": "The Pythagorean Theorem Revisited",
+     "beats": 34,
+     "status": "ready",
+     "hook": "oldest-book",
+     "guide": true,
+     "quote": {
+      "text": "In right-angled triangles the square on the side subtending the right angle is equal to the squares on the sides containing the right angle.",
+      "who": "Euclid (c. 300 BC)"
+     }
+    },
+    {
+     "dir": "11-3-isosceles-and-30-60-right-triangles",
+     "n": 3,
+     "title": "Isosceles and 30-60 Right Triangles",
+     "beats": 37,
+     "status": "ready",
+     "hook": "clay",
+     "guide": true,
+     "quote": {
+      "text": "The diagonal of the square is incommensurate with the side, because odd numbers are equal to evens if it is supposed to be commensurate.",
+      "who": "Aristotle (384–322 BC)"
+     }
+    },
+    {
+     "dir": "11-4-the-tangent-ratio",
+     "n": 4,
+     "title": "The Tangent Ratio",
+     "beats": 34,
+     "status": "ready",
+     "hook": "train-collision",
+     "guide": true,
+     "quote": {
+      "text": "[Thales] measured the pyramids by the shadow they cast, observing at the hour when our own shadow is equal to our height.",
+      "who": "Thales of Miletus (c. 624–c. 546 BC), as reported by Hieronymus of Rhodes"
+     }
+    },
+    {
+     "dir": "11-5-the-sine-and-cosine-ratios",
+     "n": 5,
+     "title": "The Sine and Cosine Ratios",
+     "beats": 33,
+     "status": "ready",
+     "hook": "kite",
+     "guide": true,
+     "quote": {
+      "text": "You, who wish to study great and wonderful things, who wonder about the movement of the stars, must read these theorems about triangles.",
+      "who": "Regiomontanus (1436–1476)"
+     }
+    }
+   ]
   }
  ]
 };
