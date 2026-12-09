@@ -826,6 +826,103 @@ window.COURSE = {
      }
     }
    ]
+  },
+  {
+   "n": 10,
+   "title": "Similarity",
+   "lessons": [
+    {
+     "dir": "10-1-ratio-and-proportion",
+     "n": 1,
+     "title": "Ratio and Proportion",
+     "beats": 40,
+     "status": "ready",
+     "hook": "photo",
+     "guide": true,
+     "quote": {
+      "text": "A ratio is a sort of relation in respect of size between two magnitudes of the same kind.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "10-2-the-side-splitter-theorem",
+     "n": 2,
+     "title": "The Side-Splitter Theorem",
+     "beats": 37,
+     "status": "ready",
+     "hook": "johnstown",
+     "guide": true,
+     "quote": {
+      "text": "I have only to join the points A and C, and draw DE parallel to CA; then BE is the product of BD and BC.",
+      "who": "René Descartes (1596–1650)"
+     }
+    },
+    {
+     "dir": "10-3-similar-polygons",
+     "n": 3,
+     "title": "Similar Polygons",
+     "beats": 36,
+     "status": "ready",
+     "hook": "cartoon",
+     "guide": true,
+     "quote": {
+      "text": "Similar rectilineal figures are such as have their angles severally equal and the sides about the equal angles proportional.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "10-4-the-aa-similarity-theorem",
+     "n": 4,
+     "title": "The A.A. Similarity Theorem",
+     "beats": 36,
+     "status": "ready",
+     "hook": "redwoods",
+     "guide": true,
+     "quote": {
+      "text": "In equiangular triangles the sides about the equal angles are proportional, and those are corresponding sides which subtend the equal angles.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "10-5-the-sas-similarity-theorem",
+     "n": 5,
+     "title": "The S.A.S. Similarity Theorem",
+     "beats": 40,
+     "status": "ready",
+     "hook": "pinhole-box",
+     "guide": true,
+     "quote": {
+      "text": "If two triangles have one angle equal to one angle and the sides about the equal angles proportional, the triangles will be equiangular.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "10-6-the-angle-bisector-theorem",
+     "n": 6,
+     "title": "The Angle Bisector Theorem",
+     "beats": 32,
+     "status": "ready",
+     "hook": "contest",
+     "guide": true,
+     "quote": {
+      "text": "If an angle of a triangle be bisected and the straight line cutting the angle cut the base also, the segments of the base will have the same ratio as the remaining sides of the triangle.",
+      "who": "Euclid (fl. 300 BC)"
+     }
+    },
+    {
+     "dir": "10-7-perimeters-and-areas-of-similar-polygons",
+     "n": 7,
+     "title": "Perimeters and Areas of Similar Polygons",
+     "beats": 35,
+     "status": "ready",
+     "hook": "diamonds",
+     "guide": true,
+     "quote": {
+      "text": "And is not that four times four? … And four times is not double? — No, indeed. — But how much? — Four times as much.",
+      "who": "Plato (c. 428–348 BC)"
+     }
+    }
+   ]
   }
  ]
 };

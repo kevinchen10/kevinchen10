@@ -20,6 +20,7 @@ const CH = [
   { n: 7, title: 'Quadrilaterals' },
   { n: 8, title: 'Transformations' },
   { n: 9, title: 'Area' },
+  { n: 10, title: 'Similarity' },
 ];
 const dirs = fs.readdirSync(L).filter(d => /^\d\d-\d+-|^00-intro$/.test(d)).sort();
 const browser = await chromium.launch(); const page = await browser.newPage();
