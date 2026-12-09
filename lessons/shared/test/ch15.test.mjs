@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, symlinkSync, copyFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -134,14 +134,20 @@ test('CH15.diag, vol, area', () => {
 // ---------------------------------------------------------------- browser
 const BEAT = { solids: 0, turn: 1, handles: 2, slicer: 3, machines: 4, stepper: 5, scratch: 6 };
 const VPS = ['laptop125', 'phone360'];
-let browser, dir;
+// The fixture lists "../shared/src/ch15.js" in its scripts, as a Chapter 15 lesson does, so it is built in a temporary folder
+// next to a "shared" link to this folder.
+let browser, base, dir;
 before(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'ch15-fixture-'));
-  cpSync(join(root, 'test/fixture-ch15'), dir, { recursive: true });
+  base = mkdtempSync(join(tmpdir(), 'ch15-'));
+  dir = join(base, 'fixture-ch15');
+  symlinkSync(root, join(base, 'shared'));
+  mkdirSync(dir);
+  copyFileSync(join(root, 'test/fixture-ch15/lesson.config.json'), join(dir, 'lesson.config.json'));
+  symlinkSync(join(root, 'test/fixture-ch15/lesson.js'), join(dir, 'lesson.js'));
   execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
   browser = await chromium.launch();
 });
-after(async () => { if (browser) await browser.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
+after(async () => { if (browser) await browser.close(); if (base) rmSync(base, { recursive: true, force: true }); });
 
 async function open(vpName, { mode = 'learn', beat = 0, state = 'done' } = {}) {
   const vp = VIEWPORTS[vpName];
@@ -496,6 +502,36 @@ test('CH15 every beat of the fixture renders in teaching mode without errors (ph
   const h = await open('phone360', { mode: 'teach', beat: BEAT.solids });
   for (const b of [BEAT.slicer, BEAT.machines]) await h.goto(b, 'done');
   assert.equal(await h.ev(() => scene.uiScale), 1.25);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('CH15 destroy: sp.destroy() removes its orbits; a stepper removes its window listeners (laptop125)', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const out = await h.ev(() => {
+    const live = new Map();
+    const add = window.addEventListener, rem = window.removeEventListener;
+    window.addEventListener = function (t, f, o) { if (!live.has(t)) live.set(t, new Set()); live.get(t).add(f); return add.call(this, t, f, o); };
+    window.removeEventListener = function (t, f, o) { if (live.has(t)) live.get(t).delete(f); return rem.call(this, t, f, o); };
+    try {
+      const sp = CH15.space(scene, { scale: 1 });
+      sp.box([-1, -1, -1], [2, 2, 2]).place();
+      sp.orbit({ id: 'gone' });
+      const orbitsBefore = document.querySelectorAll('[data-orbit="gone"]').length;
+      sp.destroy();
+      const orbitsAfter = document.querySelectorAll('[data-orbit="gone"]').length;
+      const S = CH15.stepper(scene, { id: 'gone', values: [1, 2, 3], start: 1 }).place();
+      const wired = ['pointerup', 'pointercancel', 'blur'].map((t) => (live.get(t) || new Set()).size);
+      S.destroy();
+      const left = ['pointerup', 'pointercancel', 'blur'].map((t) => (live.get(t) || new Set()).size);
+      return { orbitsBefore, orbitsAfter, wired, left, steppers: document.querySelectorAll('[data-stepper="gone"]').length };
+    } finally { window.addEventListener = add; window.removeEventListener = rem; }
+  });
+  assert.equal(out.orbitsBefore, 1);
+  assert.equal(out.orbitsAfter, 0, 'the orbit hit rectangle goes with its space');
+  assert.deepEqual(out.wired, [1, 1, 1], 'a placed stepper listens on the window');
+  assert.deepEqual(out.left, [0, 0, 0], 'destroy removes those listeners');
+  assert.equal(out.steppers, 0);
   assert.deepEqual(h.errors, []);
   await h.ctx.close();
 });

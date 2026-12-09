@@ -1,5 +1,6 @@
-// Chapter 15 figures: window.CH15, a 3D drawing space in a parallel (orthographic) view. Loaded after ch10.js by the shared
-// build; it uses E, W, G and KEY (and reads nothing else at load). The pure helpers also load in Node (module.exports).
+// Chapter 15 figures: window.CH15, a 3D drawing space in a parallel (orthographic) view. Loaded per lesson: a Chapter 15
+// lesson lists "../shared/src/ch15.js" first in scripts and guide.scripts. It uses E, W, G and KEY (and reads nothing else
+// at load). The pure helpers also load in Node (module.exports).
 //
 // FINAL API
 //   A 3D point is [x, y, z], z up; at yaw 0, x points right and y away from the viewer. A world point is [x, y], y up.
@@ -61,7 +62,8 @@
 //                     (coneFill null leaves the cones empty: they are painted in the black of the stage)
 //                 net(ph, { faces 'all' | [k | name], root, hinges { face: [parentFace, i, j] } (default: a spanning tree from root),
 //                     view { yaw: 0, pitch: 90 }, at null }) -> nt: setT(t), t(), unfold({ runTime 2.4, turnView true }),
-//                     fold({ runTime 2.4, turnView true, view }), face(k) (fill mob), outline(k), rule(k, nu, nv) -> Anim, pts3(k)
+//                     fold({ runTime 2.4, turnView true, view }), face(k) (fill mob), outline(k), rule(k, nu, nv) -> Anim,
+//                     pts3() (every face's points), pts3k(k), pts3s(name) (one face's points)
 //                     The net draws its own faces: setT / unfold / fold take ph's mobs off the stage and put the net's on.
 //     interaction (projections for CH10.handle):
 //                 track.segment(a3, b3, { t0 0, t1 1, snaps [], snapTol 0.03 }), track.arc(c3, u3, v3, r, { from 0, to 360, snaps [],
@@ -1608,6 +1610,7 @@
     };
     sp.spots = () => [...spotMobs.keys()].filter((id) => spotMobs.get(id).scene);
 
+    const orbits = [];   // orbits are not in objs; sp.destroy() removes them too
     sp.orbit = (o = {}) => {
       const st = Object.assign({ id: 'orbit', yaw: [-180, 180], pitch: [5, 60], degPerUnit: 15, region: null }, o);
       const reg = st.region || sp.region(0.4, { anyView: true });
@@ -1662,11 +1665,14 @@
       ob.unlock = () => { ob.locked = false; m.set({ hit: 'all' }); m.el.setAttribute('tabindex', 0); m.el.style.cursor = 'grab'; return ob; };
       ob.region = () => reg.slice();
       ob.destroy = () => { if (m.scene) scene.remove(m); };
+      orbits.push(ob);
       return ob;
     };
 
     sp.destroy = () => {
       for (const x of objs) if (!x.dead) x.destroy();
+      for (const ob of orbits) ob.destroy();
+      orbits.length = 0;
       for (const m of spotMobs.values()) if (m.scene) scene.remove(m);
       spotMobs.clear();
       if (driver.scene) scene.remove(driver);
@@ -1774,7 +1780,7 @@
       },
       inset: () => (st.place === 'top' ? { top: Math.ceil(bh + d + 16 * u) } : { bottom: Math.ceil(bh + d + 16 * u) }),
       rect: () => ({ x: x0, y, w: rowW, h: bh + d }),
-      destroy: () => { release(); scene.remove(...mobs.filter((m) => m.scene)); },
+      destroy: () => { release(); if (wired) for (const t of ['pointerup', 'pointercancel', 'blur']) root.removeEventListener(t, release); scene.remove(...mobs.filter((m) => m.scene)); },
     };
     return SP;
   }

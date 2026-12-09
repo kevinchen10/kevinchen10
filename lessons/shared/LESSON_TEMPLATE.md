@@ -1036,7 +1036,9 @@ When a beat uses two HUD objects on the same side (an `eqs` column and a `readou
 
 ## 18. Widget APIs added for Chapter 15
 
-### CH15 (src/ch15.js, `window.CH15`, loaded after CH10)
+### CH15 (src/ch15.js, `window.CH15`, loaded per lesson)
+
+Not in the shared build: a Chapter 15 lesson lists `"../shared/src/ch15.js"` first in `scripts` and in `guide.scripts`.
 
 Solids drawn in a parallel (orthographic) view. A 3D point is `[x, y, z]`, z up; at yaw 0, x points right and y away from the viewer.
 Angles are degrees. A 3D point argument may be an array or a function returning one (re-read every frame). Every method that animates
@@ -1062,8 +1064,8 @@ turns (orbit, `turnTo`, a net's `unfold`) frames once with `ctx.frameNow(sp.regi
 point at every yaw and pitch, so the camera never has to move.
 
 - Primitives: `point(p3, { name, color, dir, size 5 })`, `seg(a3, b3, { color, width 2, dash, behind, label, labelSide })` (`behind: true` draws
-  it gray and dashed, for a segment inside a solid), `line(a3, b3, { from, to })`, `plane({ origin, u, v, a, b }, { name })` (+ `setPatch`,
-  `toPatch`), `poly(pts3, opts)`, `right(vertex3, dir1, dir2)`, `arc(vertex3, dir1, dir2, { r, label })`, `label(p3, tex)`,
+  it dashed in its own color, for a segment on a back face or a line below a plane; pass `color: '#888888'` for a gray one),
+  `line(a3, b3, { from, to })`, `plane({ origin, u, v, a, b }, { name })` (+ `setPatch`, `toPatch`), `poly(pts3, opts)`, `right(vertex3, dir1, dir2)`, `arc(vertex3, dir1, dir2, { r, label })`, `label(p3, tex)`,
   `dim(a3, b3, tex, { side })`, `circle3(c3, normal3, r, { back 'dash' | 'hide', sphere })`.
 - Solids: `polyhedron({ V, F, names, faceNames, fill, faceFill, hidden 'dash' | 'hide' | 'show', nameDir })` → `ph` with `vertex(i | name)`
   (function point), `vertex3`, `dot`, `edge(i, j)` or `edge('AB')`, `face(k | name)`, `setV`, `moveBy(v3)` / `placeBy(v3)`,
