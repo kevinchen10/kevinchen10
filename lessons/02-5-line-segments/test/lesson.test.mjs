@@ -7,7 +7,7 @@ const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 // the caption as a reader sees it: KaTeX's hidden MathML copy left out, all spaces removed
 const capText = async (page) => norm(await page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent; }));
-const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'notation', 'length', 'symbols', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'stretch', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-idea', 'proof-3', 'proof-4', 'proof-double', 'proof-5', 'proof-6', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'symbols', 'notation', 'length', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'stretch', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-idea', 'proof-3', 'proof-4', 'proof-double', 'proof-5', 'proof-6', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -61,7 +61,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after the 
       const id = await page.evaluate(() => document.body.dataset.beatId);
       assert.ok((await captionLines(page)) <= limit, `${id} at ${vp.width}: ${await captionLines(page)} lines before: ${await text(page, '#caption')}`);
       if (m !== 'asking') continue;
-      for (const kind of ['right', 'wrong', 'other']) {
+      for (const kind of ['right', 'wrong', 'other', 'third']) {
         if (!ACT[id][kind]) continue;
         if (kind !== 'right') { await goTo(page, i); await settle(page); }
         await ACT[id][kind](page);
@@ -134,7 +134,7 @@ test('amy: M is at 11, AY = 8 and AM = MY = 4; a tap on 4 gets its own explanati
   await ctx.close();
 });
 
-test('your turn: I is at 22, S at 14, LA = 24; the tempting 8 is explained', async () => {
+test('your turn: I is at 22, S at 14, LA = 24; the tempting 8 and 14 are explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'right');
   const seen = norm(await stageText(page));
@@ -146,6 +146,13 @@ test('your turn: I is at 22, S at 14, LA = 24; the tempting 8 is explained', asy
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
   assert.match(await capText(page), /8ishowlongeachthirdis,notwhereIsits/);
+  // 14 is S, reached by counting 8 from A: it gets its own explanation
+  await goTo(page, await idx(page, 'your-turn'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+  await ACT['your-turn'].third(page);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
+  assert.match(await capText(page), /^14isS,thepointnexttoA/);
   await ctx.close();
 });
 
@@ -159,10 +166,13 @@ test('resolve: the net writes its own count of segments and midpoints', async ()
   await ctx.close();
 });
 
-test('show before ask: the bar, the arrows and the plain length are each on screen before the cards are sorted', async () => {
+test('ask before tell: the line with arrowheads is drawn before the cards are sorted, and the symbols are explained only after', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  for (const id of ['stroke', 'endpoints', 'seg-line', 'notation', 'length']) assert.ok(ids.indexOf(id) < ids.indexOf('symbols'), `${id} comes before symbols`);
+  for (const id of ['stroke', 'endpoints', 'seg-line']) assert.ok(ids.indexOf(id) < ids.indexOf('symbols'), `${id} comes before symbols`);
+  for (const id of ['notation', 'length']) assert.ok(ids.indexOf(id) > ids.indexOf('symbols'), `${id} comes after symbols`);
+  const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'seg-line').guide.learn);
+  assert.doesNotMatch(learn, /overline|no mark|bar/, 'the beat before the sort gives no symbol away');
   for (const id of ['equal', 'midpoint', 'amy-line']) assert.ok(ids.indexOf(id) < ids.indexOf('amy'), `${id} comes before amy`);
   assert.ok(ids.indexOf('bisect') < ids.indexOf('bisectors') && ids.indexOf('trisect') < ids.indexOf('your-turn'));
   assert.ok(ids.indexOf('midpoint-def') < ids.indexOf('proof-2'), 'the full definition of midpoint comes before the proof uses it');
@@ -194,7 +204,7 @@ test('a takeaway step lists the definitions, the postulate and the theorem on sc
   await page.waitForFunction(() => /Midpoint Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   await page.waitForTimeout(1500);
   const t = await stageText(page);
-  for (const s of ['line segment', 'Definition of midpoint', 'Midpoint Postulate', 'exactly one midpoint', 'Midpoint Theorem']) assert.ok(t.includes(s), `lacks ${s}`);
+  for (const s of ['line segment', 'Definition of midpoint', 'Midpoint Postulate', 'one midpoint, and only one', 'Midpoint Theorem']) assert.ok(t.includes(s), `lacks ${s}`);
   assert.match(norm(t), /betweenAandB,andAM=MB/);
   assert.match(await text(page, '#caption'), /^Four things to keep/);
   await ctx.close();

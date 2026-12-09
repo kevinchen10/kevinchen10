@@ -3,7 +3,8 @@
 // replaying the beats up to any step always rebuilds the same picture.
 // Written for a first-time learner: every object is drawn before it is named or asked about, each name (endpoint,
 // segment, length, equal segments, midpoint, bisect, trisect) gets its own beat, the proof is walked one step per beat,
-// and a takeaway beat lists what to keep before the teaser.
+// and a takeaway beat lists what to keep before the teaser. The three symbols are guessed (the JO cards) right after the
+// line with arrowheads is drawn and before any is explained; notation and length then confirm them on A and B.
 // The net of the hook is our own bird; the caption names the famous computer net of Marilyn Monroe it stands in for.
 // Colors: coordinates teal, the parts (halves, thirds) gold, the whole segment's length pink, bisectors periwinkle,
 // the net white; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
@@ -141,31 +142,35 @@
   const NETBOX = [-0.8, -0.3, 11, 9.8];
   const NETROWS = () => (S.netRows = S.netRows || NET.rows({ tooth: 0.3 }));
   const CREDIT = 'Our bird stands in for a famous net portrait of Marilyn Monroe by the Computer Technique Group of Japan.';
+  const creditSize = (ctx) => (ctx.narrow ? 12 : 13);
+  const creditH = (ctx) => W.measure(CREDIT, { size: creditSize(ctx) * ctx.uiScale, width: stageW(ctx) }).h;
+  // the camera of the hook: the net, with room under it for the gray credit
+  const netCam = (ctx) => ctx.frameNow(NETBOX, { insets: { bottom: Math.ceil(creditH(ctx) + 10 * ctx.uiScale) }, pad: ctx.narrow ? 10 : 16 });
   const netStrokes = (ctx, bent = true) => NETROWS().map((pts) => Poly(bent ? pts : [pts[0], pts[pts.length - 1]], { stroke: K.text, width: ctx.narrow ? 1 : 1.2, z: 3, join: 'miter', cap: 'butt' }));
 
   // ---------------------------------------------------------------- the number lines
   const AMY = { A: 7, Y: 15, M: 11 };
   const amyLine = (ctx, id) => NL.line(ctx.scene, { at: 0, unit: 1, span: [0, 20], ticks: { every: 1, label: [0, 5, 10, 20] }, id });
   const amySpec = (o = {}) => Object.assign({ x0: -1, x1: 21, y0: 0, y1: 0, topPx: 70, botPx: 74 }, o);
-  const amyZoom = (o = {}) => Object.assign({ x0: 5.4, x1: 16.6, y0: 0, y1: 0, topPx: 118, botPx: 118 }, o);
+  const amyZoom = (o = {}) => Object.assign({ x0: 4.6, x1: 17.4, y0: 0, y1: 0, topPx: 118, botPx: 118 }, o);
   const tag = (ctx, at, tex, color, dy, o = {}) => new Label(tex, Object.assign({ at, dy: dy * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 25 }, o));
   const bigName = (ctx, at, n, dy = -22) => tag(ctx, at, `\\mathit{${n}}`, K.text, dy, { size: ctx.narrow ? 20 : 24 });
 
   // ================================================================== net
   beat('net', {
-    learn: 'In the 1960s, the Computer Technique Group of Japan had a computer draw Marilyn Monroe as a net of lines. Ours shows a bird.',
-    teach: 'Our bird, after a Marilyn Monroe net.',
+    learn: 'A 1960s computer drew a famous portrait, named below, as a net of straight strokes. Ours is a bird. What is one stroke, exactly?',
+    teach: 'Our bird stands in for a famous net.',
     ask: 'What is the whole picture made of?',
     answer: 'Only straight strokes, each with two ends: line segments, as this lesson will call them.',
   }, async (ctx) => {
     reset();
     tints(ctx);
     ctx.say();
-    // a gray credit under the picture names the original it stands in for (teaching mode shows no subtitle)
-    const ui = ctx.uiScale, cw = stageW(ctx), cs = ctx.narrow ? 12 : 13;
-    const ch = W.measure(CREDIT, { size: cs * ui, width: cw }).h;
-    ctx.frameNow(NETBOX, { insets: { bottom: Math.ceil(ch + 10 * ui) }, pad: ctx.narrow ? 10 : 16 });
-    S.credit = dyn(Text(CREDIT, { space: 'hud', at: [centerX(ctx), ctx.size.h - ctx.insets.bottom - 6 * ui - ch / 2], size: cs, width: cw, color: K.muted, z: 30 }));
+    // a gray credit under the picture names the original it stands in for (teaching mode shows no subtitle); the caption
+    // points to it and asks the hook's question instead of repeating it
+    const ui = ctx.uiScale, ch = creditH(ctx);
+    netCam(ctx);
+    S.credit = dyn(Text(CREDIT, { space: 'hud', at: [centerX(ctx), ctx.size.h - ctx.insets.bottom - 6 * ui - ch / 2], size: creditSize(ctx), width: stageW(ctx), color: K.muted, z: 30 }));
     const flat = netStrokes(ctx, false);
     // rows of plain strokes first, then each row bends where the picture is dark
     flat.forEach((m, k) => { m.pts = NETROWS()[k].map((p) => [p[0], NETROWS()[k][0][1]]); });
@@ -178,7 +183,7 @@
 
   // ================================================================== stroke
   beat('stroke', {
-    learn: 'Lift out one stroke and enlarge it. It is straight, and it stops at two ends. Mark them as points $A$ and $B$: its *endpoints*.',
+    learn: 'One stroke lifts out and grows. It is straight and stops at two ends, points $A$ and $B$: its *endpoints*.',
     teach: 'One stroke, enlarged: endpoints $A$ and $B$.',
     ask: 'What are the endpoints of the stroke?',
     answer: 'The two points where it stops, here A and B.',
@@ -242,41 +247,6 @@
     await ctx.play(Indicate(S.heads, { scale: 1.5, runTime: 0.8 }));
   });
 
-  // ================================================================== notation: a bar for the segment, arrows for the line
-  beat('notation', {
-    learn: 'A bar over the letters, $\\overline{AB}$, names the segment: it stops at both ends. Arrows, $\\overleftrightarrow{AB}$, name the line: it runs on.',
-    teach: 'Bar: the segment. Arrows: the line.',
-    ask: 'Why a bar for the segment and arrows for the line?',
-    answer: 'The bar stops at both ends, like the segment; the arrows keep going, like the line.',
-  }, async (ctx) => {
-    tints(ctx);
-    ctx.say();
-    const ui = ctx.uiScale, A = S.pA, B = S.pB, [p, q] = S.lnEnds;
-    S.lnLab = dyn(new Label('\\overleftrightarrow{AB}', { at: ctx.narrow ? [p[0] + 0.9, A[1]] : [q[0] - 1.2, A[1]], dy: (ctx.narrow ? 34 : -40) * ui, size: ctx.narrow ? 20 : 24, color: K.muted, z: 30 }));
-    S.segLab = dyn(new Label('\\overline{AB}', { at: [(A[0] + B[0]) / 2, A[1]], dy: 34 * ui, size: ctx.narrow ? 20 : 24, color: K.text, z: 30 }));
-    S.dyn = S.dyn.filter((m) => m !== S.segWord);
-    await ctx.play(AnimGroup([FadeOut(live(S.segWord), { runTime: 0.5 }), Write(S.segLab, { runTime: 0.8 })]));
-    await ctx.play(Write(S.lnLab, { runTime: 0.8 }));
-  });
-
-  // ================================================================== length: a number, written with no mark
-  beat('length', {
-    learn: 'The segment is the points themselves. Its *length* is one number, the distance from $A$ to $B$, written $AB$ with no mark.',
-    teach: 'Length $AB$: a number, no mark.',
-    ask: 'What is the difference between segment AB and AB with no mark?',
-    answer: 'The segment (with a bar) is a set of points; AB with no mark is its length, a number: the distance between the endpoints.',
-  }, async (ctx) => {
-    tints(ctx, TT.len);
-    ctx.say();
-    const ui = ctx.uiScale, c = ctx.scene.cam;
-    const a = c.toScreen(S.pA), b = c.toScreen(S.pB);
-    const y = a[1] + 58 * ui;
-    S.lenBrace = dyn(braceHud((a[0] + b[0]) / 2, y, b[0] - a[0], K.whole, 0, true));
-    S.lenLab = dyn(M('\\text{length }AB', [(a[0] + b[0]) / 2, y + 34 * ui], { size: ctx.narrow ? 18 : 22, color: K.whole }));
-    await ctx.play(Create(S.lenBrace, { runTime: 0.9 }));
-    await ctx.play(Write(S.lenLab, { runTime: 0.8 }));
-  });
-
   // ================================================================== symbols (guess)
   const SYM = [
     { id: 's1', text: '\\overleftrightarrow{JO}', tex: true },
@@ -285,11 +255,13 @@
   ];
   const SYM_KEY = { s1: 'line', s2: 'seg', s3: 'num' };
   beat('symbols', {
-    learn: 'New points, $J$ and $O$, written three ways on the cards below. Drag each card onto the box it names: a line, a segment or a number.',
-    teach: 'Drag each $JO$ card onto its box below.',
+    learn: 'Two new points, $J$ and $O$. Each card names something made from them. Guess: drag each card onto a line, a segment or a number.',
+    teach: 'Guess: drag each $JO$ card onto a box.',
     ask: 'What does JO, with no mark over it, stand for?',
-    answer: 'The length of segment JO: a number, the distance from J to O.',
+    answer: 'A number: the distance from J to O, which the next steps call the length of segment JO.',
   }, async (ctx) => {
+    // line and segment AB step aside for the two new points; notation brings them back
+    S.ab = ctx.scene.mobs.filter((m) => m !== S.segWord);
     await wipe(ctx);
     tints(ctx);
     ctx.say();
@@ -303,7 +275,7 @@
     await ctx.play(LaggedStart([FadeIn(S.J, { runTime: 0.5 }), Write(S.JL, { runTime: 0.6 }), FadeIn(S.O, { runTime: 0.5 }), Write(S.OL, { runTime: 0.6 })], { lagRatio: 0.25 }));
     await ctx.play(w.show());
     await ctx.ask(w, { default: Object.assign({}, SYM_KEY) });
-    ctx.say('Arrows both ways: the line, endless. A bar: the segment, a set of points. No mark at all: $JO$, its length, a number.', 'Each card in its box.');
+    ctx.say('Arrowheads, like the line we drew: a line. A bar that stops: a segment. No mark: the distance from $J$ to $O$, a number.', 'Each card in its box.');
     await ctx.play(w.reveal(SYM_KEY));
     // a tiny picture above each bin
     const svg = ctx.scene.svg.getBoundingClientRect();
@@ -323,17 +295,57 @@
         ? [Line([c('num') - hw, y], [c('num') + hw, y], { space: 'hud', stroke: K.whole, width: 2, z: 30 }),
           ...[-1, 1].map((d) => Line([c('num') + d * hw, y - 6 * ui], [c('num') + d * hw, y + 6 * ui], { space: 'hud', stroke: K.whole, width: 2, z: 30 }))]
         : [braceHud(c('num'), y + 6 * ui, 2 * hw, K.whole)]),
-      T('length', [c('num'), y - 22 * ui], { size: ctx.narrow ? 14 : 16, color: K.whole }),
+      T('distance', [c('num'), y - 22 * ui], { size: ctx.narrow ? 14 : 16, color: K.whole }),
     ];
     dyn(pics);
     await ctx.play(AnimGroup([FadeOut(live(S.J, S.O, S.JL, S.OL), { runTime: 0.6 }), LaggedStart(pics.map((m) => (m instanceof Label ? Write(m, { runTime: 0.6 }) : Create(m, { runTime: 0.7 }))), { lagRatio: 0.12 })]));
+  });
+
+  // ================================================================== notation: a bar for the segment, arrows for the line
+  beat('notation', {
+    learn: 'Back to $A$ and $B$. As the cards showed, a bar, $\\overline{AB}$, names the segment: it stops. Arrows, $\\overleftrightarrow{AB}$, name the line: it runs on.',
+    teach: 'Bar: the segment. Arrows: the line.',
+    ask: 'Why a bar for the segment and arrows for the line?',
+    answer: 'The bar stops at both ends, like the segment; the arrows keep going, like the line.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    // the figure of A and B comes back as it was, in the hook's camera
+    netCam(ctx);
+    dyn(S.ab);
+    await ctx.play(FadeIn(S.ab, { runTime: 0.8 }));
+    const ui = ctx.uiScale, A = S.pA, B = S.pB, [p, q] = S.lnEnds;
+    S.lnLab = dyn(new Label('\\overleftrightarrow{AB}', { at: ctx.narrow ? [p[0] + 0.9, A[1]] : [q[0] - 1.2, A[1]], dy: (ctx.narrow ? 34 : -40) * ui, size: ctx.narrow ? 20 : 24, color: K.muted, z: 30 }));
+    S.segLab = dyn(new Label('\\overline{AB}', { at: [(A[0] + B[0]) / 2, A[1]], dy: 34 * ui, size: ctx.narrow ? 20 : 24, color: K.text, z: 30 }));
+    S.dyn = S.dyn.filter((m) => m !== S.segWord);
+    await ctx.play(AnimGroup([FadeOut(live(S.segWord), { runTime: 0.5 }), Write(S.segLab, { runTime: 0.8 })]));
+    await ctx.play(Write(S.lnLab, { runTime: 0.8 }));
+  });
+
+  // ================================================================== length: a number, written with no mark
+  beat('length', {
+    learn: 'The segment is the points themselves. Its *length* is one number, the distance from $A$ to $B$: $AB$ with no mark, like the third card.',
+    teach: 'Length $AB$: a number, no mark.',
+    ask: 'What is the difference between segment AB and AB with no mark?',
+    answer: 'The segment (with a bar) is a set of points; AB with no mark is its length, a number: the distance between the endpoints.',
+  }, async (ctx) => {
+    tints(ctx, TT.len);
+    ctx.say();
+    const ui = ctx.uiScale, c = ctx.scene.cam;
+    const a = c.toScreen(S.pA), b = c.toScreen(S.pB);
+    const y = a[1] + 58 * ui;
+    S.lenBrace = dyn(braceHud((a[0] + b[0]) / 2, y, b[0] - a[0], K.whole, 0, true));
+    S.lenLab = dyn(M('\\text{length }AB', [(a[0] + b[0]) / 2, y + 34 * ui], { size: ctx.narrow ? 18 : 22, color: K.whole }));
+    await ctx.play(Create(S.lenBrace, { runTime: 0.9 }));
+    await ctx.play(Write(S.lenLab, { runTime: 0.8 }));
   });
 
   // ================================================================== equal segments and tick marks
   // JO level and OY slanted, sharing the point O: the same length, pointing different ways
   const EQ = { J: [-3.6, -0.8], O: [0, -0.8], Y: [3.6 * Math.cos(0.7), -0.8 + 3.6 * Math.sin(0.7)] };
   beat('equal', {
-    learn: '$JO$ and $OY$ point different ways but are the same length: *equal segments*. Matching tick marks, the small dashes across them, show it.',
+    learn: '$\\overline{JO}$ and $\\overline{OY}$ point different ways, but $JO = OY$: *equal segments*. Matching tick marks, small dashes across them, show it.',
     teach: 'Equal segments: matching tick marks.',
     ask: 'What do matching tick marks on two segments tell you?',
     answer: 'That the two segments have the same length: they are equal segments, whichever way they point, like JO and OY.',
@@ -395,6 +407,8 @@
     S.A = S.nl.point('A', { c: AMY.A }, { coord: true });
     S.Y = S.nl.point('Y', { c: AMY.Y }, { coord: true });
     S.whole = S.nl.bar(AMY.A, AMY.Y, { color: K.whole, width: 6 });
+    // the numbers 0 and 20 at the ends: they leave when the camera zooms in, where they would sit under the edge buttons
+    S.endNums = S.nl.mobs.filter((m) => m instanceof Label && (m.content === '0' || m.content === '20'));
     await ctx.play(S.nl.show());
     await ctx.play(LaggedStart([S.A.show(), S.Y.show()], { lagRatio: 0.3 }));
     await ctx.play(S.whole.grow());
@@ -418,11 +432,12 @@
     await ctx.play(w.reveal(11, { label: '\\mathit{M}=11' }));
     S.truth = S.nl.mobs.filter((m) => !before.has(m)).slice(0, 2);
     S.guessMobs = w.mobs.concat(S.nl.mobs.filter((m) => !before.has(m)).slice(2));
-    S.halves = [S.nl.bar(AMY.A, AMY.M, { color: K.part, width: 6, lift: 62, label: '\\mathit{AM}=4' }), S.nl.bar(AMY.M, AMY.Y, { color: K.part, width: 6, lift: 62, label: '\\mathit{MY}=4' })];
+    // on a phone the halves are short, so they read just 4 and 4 (the names would run into each other)
+    S.halves = [S.nl.bar(AMY.A, AMY.M, { color: K.part, width: 6, lift: 62, label: ctx.narrow ? '4' : '\\mathit{AM}=4' }), S.nl.bar(AMY.M, AMY.Y, { color: K.part, width: 6, lift: 62, label: ctx.narrow ? '4' : '\\mathit{MY}=4' })];
     S.brace = S.nl.brace(AMY.A, AMY.Y, { side: 'below', color: K.whole, gap: 66, label: '\\mathit{AY}=8' });
     // frame the zoom so the learner's yellow guess stays on screen next to the truth
-    const zx0 = Math.min(5.4, g - 1.2), zx1 = Math.max(16.6, g + 1.2);
-    await ctx.play(cam(ctx, amyZoom({ x0: zx0, x1: zx1 }), { runTime: 1.4 }));
+    const zx0 = Math.min(4.6, g - 1.2), zx1 = Math.max(17.4, g + 1.2);
+    await ctx.play(AnimGroup([cam(ctx, amyZoom({ x0: zx0, x1: zx1 }), { runTime: 1.4 }), FadeOut(live(S.endNums), { runTime: 0.6 })]));
     await ctx.play(LaggedStart([S.halves[0].grow(), S.halves[1].grow()], { lagRatio: 0.4 }));
     await ctx.play(S.brace.show());
   });
@@ -431,7 +446,7 @@
   const FAN = [68, 80, 92, 104, 116, 128, 140, 152, 56, 44, 32, 20];
   const bisAt = (ctx) => (ctx.narrow ? [centerX(ctx), ctx.insets.top + 14 * ctx.uiScale] : [ctx.insets.left + 90 * ctx.uiScale, ctx.insets.top + 120 * ctx.uiScale]);
   beat('bisect', {
-    learn: 'This line crosses $\\overline{AY}$ at $M$, so it cuts it into two equal parts. To *bisect* means just that; the line is a *bisector*.',
+    learn: 'This line crosses $\\overline{AY}$ at its midpoint $M$, cutting it into two equal parts. To *bisect* means just that; the line is a *bisector*.',
     teach: 'A line through $M$ bisects $\\overline{AY}$.',
     ask: 'Why does this line bisect AY?',
     answer: 'It crosses AY at its midpoint M, so the two parts, AM and MY, are equal.',
@@ -462,8 +477,8 @@
     const box = visible(ctx, 8, ctx.narrow ? merge(w.inset(), { top: 30 * ctx.uiScale }) : w.inset());
     await ctx.play(AnimGroup([Transform(S.fan0, { pts: viaPts(M0, FAN[0], box) }, { runTime: 0.5 }), w.show()]));
     const g = await ctx.ask(w, { default: 'many' });
-    ctx.say(g === 'many' ? 'Infinitely many: any line through $M$ cuts $\\overline{AY}$ at $M$, into two equal parts. Watch one turn around $M$. Every position works.'
-      : 'Infinitely many. Watch one line turn around $M$. In every position it still cuts $\\overline{AY}$ at $M$, into two equal parts.', 'One line turns around $M$.');
+    ctx.say(g === 'many' ? 'Infinitely many: any line through $M$ cuts $\\overline{AY}$ at $M$, into two equal parts. Watch one turn around ${M.}$ Every position works.'
+      : 'Infinitely many. Watch one line turn around ${M.}$ In every position it still cuts $\\overline{AY}$ at $M$, into two equal parts.', 'One line turns around $M$.');
     await ctx.play(w.reveal('many'));
     // a brighter line turns half a turn about M, back onto itself, so it passes through every line through M; a faint
     // copy stays wherever it passes one of the fan's angles
@@ -481,7 +496,8 @@
       },
       finish: () => { if (turn.scene) turn.scene.remove(turn); },
     }));
-    await ctx.play(Indicate(S.mName, { scale: 1.5, runTime: 0.7 }));
+    // the fan dims so the blue M and the coordinates read clearly through it
+    await ctx.play(AnimGroup([Transform(S.fan, { opacity: 0.45 }, { runTime: 0.6 }), Indicate(S.mName, { scale: 1.5, runTime: 0.7 })]));
   });
 
   // ================================================================== midpoints (guess)
@@ -513,10 +529,10 @@
   const HALVES = [9, 8, 7.5, 7.25, 7.125];
   const halfSpec = (hi) => { const L = hi - AMY.A; return amyZoom({ x0: AMY.A - 0.35 * L, x1: hi + 0.35 * L, topPx: 96, botPx: 60 }); };
   beat('one-midpoint', {
-    learn: 'The sliding makes it believable, but we don’t prove it: we take it as a *postulate*, a starting rule: the *Midpoint Postulate*.',
+    learn: 'The sliding makes it believable, but we don’t prove it. We accept it as a *postulate*, a starting rule: the *Midpoint Postulate*.',
     teach: 'Midpoint Postulate: one midpoint.',
     ask: 'How many midpoints does a segment have, and why do we not prove it?',
-    answer: 'Exactly one. We accept it as a postulate, a starting rule, because it is so plain; the Midpoint Postulate.',
+    answer: 'One, and only one. We accept it as a postulate, a starting rule, because it is so plain: the Midpoint Postulate.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
@@ -526,7 +542,7 @@
     const ui = ctx.uiScale;
     S.post = [
       T('Midpoint Postulate', [centerX(ctx), ctx.insets.top + 16 * ui], { size: ctx.narrow ? 17 : 20 }),
-      T('A line segment has exactly one midpoint.', [centerX(ctx), ctx.insets.top + 42 * ui], { size: ctx.narrow ? 15 : 18, color: K.text, width: stageW(ctx) }),
+      T('Every segment has one midpoint, and only one.', [centerX(ctx), ctx.insets.top + 42 * ui], { size: ctx.narrow ? 15 : 18, color: K.text, width: stageW(ctx) }),
     ];
     await ctx.play(Indicate(S.truth[0], { scale: 1.8, runTime: 0.8 }));
     await ctx.play(LaggedStart(S.post.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.5 }));
@@ -537,7 +553,7 @@
     learn: '$\\overline{AM}$ is a segment too, so it has its own midpoint, at 9. Its left half, 7 to 9, has one at 8; then 7.5, and so on, never stopping.',
     teach: 'Halving, again and again.',
     ask: 'Can you keep halving a segment forever?',
-    answer: 'Yes: every half is a segment again, and every segment has exactly one midpoint.',
+    answer: 'Yes: every half is a segment again, and every segment has one midpoint, and only one.',
   }, async (ctx) => {
     tints(ctx, TT.halv);
     ctx.say();
@@ -601,9 +617,9 @@
   const defWidth = (ctx) => Math.min(stageW(ctx), 640 * ctx.uiScale);
   const defH = (ctx) => W.measure(DEFN, { size: defSize(ctx) * ctx.uiScale, width: defWidth(ctx) }).h;
   beat('confess', {
-    learn: 'I have to confess: when I said what a midpoint is, I left out a word. Every midpoint I drew sat on its segment, so it never mattered.',
-    teach: 'Every midpoint so far was on a line.',
-    ask: 'Why did the missing word never matter in the earlier pictures?',
+    learn: 'I have to confess: I never said a midpoint must lie on its segment. Every one I drew did, so it never mattered until $N$.',
+    teach: 'Every midpoint so far was on its segment.',
+    ask: 'Why did it never matter, before N, that a midpoint must lie on its segment?',
     answer: 'Every midpoint we drew already lay on its segment, between the endpoints, so nothing went wrong until N.',
   }, async (ctx) => {
     await wipe(ctx);
@@ -667,9 +683,32 @@
   ];
   // step 4 before the two AB's are added up
   const S4A = `${gd('AB')}+${gd('AB')}=${pk('AC')}`;
-  const THM = [`\\text{If }B\\text{ is the midpoint of }${pk('\\overline{AC}')}\\text{, then}`, `${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}\\text{ and }${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`];
-  // the same theorem split into where the proof starts and where it must arrive
-  const GP = [`\\text{Given: }B\\text{ is the midpoint of }${pk('\\overline{AC}')}`, `\\text{Prove: }${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}\\text{ and }${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`];
+  // the theorem's two rows (if-part, then-part), and the same rows as where the proof starts and where it must arrive: only
+  // the words around each row's core change
+  const CORE = [`B\\text{ is the midpoint of }${pk('\\overline{AC}')}`, `${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}\\text{ and }${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`];
+  const THM_AROUND = [['\\text{If }', '\\text{, then}'], ['', '']];
+  const GP_AROUND = [['\\text{Given: }', ''], ['\\text{Prove: }', '']];
+  const THM = CORE.map((c, k) => THM_AROUND[k][0] + c + THM_AROUND[k][1]);
+  const GP = CORE.map((c, k) => GP_AROUND[k][0] + c + GP_AROUND[k][1]);
+  // Where each row of the theorem and of given-prove starts (left-aligned HUD x), so that a row's core sits at the same place
+  // in both: the morph then moves only the words around it. The two versions of a row share the room of the wider of them,
+  // centered on the box. Returns { fs, thm: [x0, x1], gp: [x0, x1] }.
+  function thmLayout(ctx, box) {
+    const unions = CORE.map((c, k) => [THM_AROUND[k][0], GP_AROUND[k][0]].sort((a, b) => b.length - a.length)[0] + c + [THM_AROUND[k][1], GP_AROUND[k][1]].sort((a, b) => b.length - a.length)[0]);
+    const fs = Math.min(...unions.map((t) => fitTex(t, ctx, ctx.narrow ? 17 : 20, box.w)));
+    const wd = (t) => (t ? W.measure(t, { tex: true, size: fs * ctx.uiScale }).w : 0);
+    const out = { fs, thm: [], gp: [] };
+    CORE.forEach((c, k) => {
+      const core = wd(c);
+      const preT = wd(THM[k]) - wd(c + THM_AROUND[k][1]), preG = wd(GP[k]) - wd(c + GP_AROUND[k][1]);
+      const post = Math.max(wd(c + THM_AROUND[k][1]), wd(c + GP_AROUND[k][1])) - core;
+      const pre = Math.max(preT, preG);
+      const x = box.cx - (pre + core + post) / 2 + pre; // where the core starts
+      out.thm.push(x - preT);
+      out.gp.push(x - preG);
+    });
+    return out;
+  }
   // tight: only the room the bars, their labels and the point names need (a phone with answer boxes under the figure)
   const thmSpec = (ctx, ins, tight = false) => ({ x0: -0.5, x1: 8.5, y0: 0, y1: 0, topPx: tight ? LIFT.whole + 46 : LIFT.whole + 90, botPx: tight ? 48 : 52, ins });
 
@@ -685,7 +724,9 @@
     // the table is made now (and written step by step later) so the camera keeps its room from the start
     const p = (S.proof = W.proof(ctx.scene, PROOF(), { size: ctx.narrow ? 14 : 16 }));
     const ins = p.inset();
-    camNow(ctx, thmSpec(ctx, ins));
+    // on a wide stage the table will sit at the left: until the theorem is stated, the figure has the whole stage
+    S.wideThm = !!ins.left;
+    camNow(ctx, thmSpec(ctx, S.wideThm ? {} : ins));
     const nl = (S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [0, 8], arrows: false, color: '#000000', ticks: { every: 100, label: 0 }, id: 'thm' }));
     const pts = (S.pts = [['A', 0], ['B', 4], ['C', 8]].map(([n, x]) => nl.point(n, { x }, { name: n, nameSide: 'below' })));
     S.acSeg = dyn(Line([0, 0], [8, 0], { stroke: K.text, width: 2, z: 11 }));
@@ -699,7 +740,7 @@
     S.box = Object.assign(box, { cx: box.x + box.w / 2 });
   }
   beat('stretch', {
-    learn: '$B$ is the midpoint of $\\overline{AC}$: $AB = BC$. Drag the white dot at $C$ to three new lengths. How does each gold part compare with the pink whole?',
+    learn: 'Now $B$ is the midpoint of $\\overline{AC}$. Drag the white dot at $C$ to make $AC$ three new lengths. Compare each gold part with the pink whole.',
     teach: 'Drag the white dot at $C$ to new lengths.',
     ask: 'As C moves and B stays the midpoint, how does each gold part compare with the pink whole?',
     answer: 'Each gold part is always half of the pink whole: AC = 6 gives parts of 3, AC = 5 gives parts of 2.5.',
@@ -714,7 +755,7 @@
     await ctx.play(LaggedStart([S.halfA.grow(), S.halfB.grow()], { lagRatio: 0.4 }));
     const st = (S.live = { c: LIVE.start, tried: [] });
     const count = () => `${Math.min(st.tried.length, 3)} of 3 lengths tried`;
-    S.counter = dyn(T(count(), [S.box.cx, S.box.y], { size: ctx.narrow ? 15 : 17, color: K.muted }));
+    S.counter = dyn(T(count(), [S.wideThm ? centerX(ctx) : S.box.cx, S.box.y], { size: ctx.narrow ? 15 : 17, color: K.muted }));
     const w = (S.drag = W.dragPoint(ctx.scene, [LIVE.start, 0], { bounds: [LIVE.lo, 0, LIVE.hi, 0], label: 'The white dot at C: drag it along the line to make AC longer or shorter',
       onRelease: () => place() }));
     dyn(w.mobs);
@@ -766,37 +807,38 @@
     let f = LIVE.start;
     const glide = new Anim({ runTime: 1 }, { begin: () => { f = S.live ? S.live.c : LIVE.start; }, update: (k) => { const c = f + (LIVE.start - f) * k; setX(S.pts[2], c); setX(S.pts[1], c / 2); } });
     const labs = [S.whole, S.halfA, S.halfB].map((b) => barLab(S.nl, b));
-    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.5 }), glide, Transform(labs, { opacity: 0 }, { runTime: 0.5 })]));
+    // on a wide stage the figure slides right, out of the way of the words that come at the left
+    const slide = S.wideThm ? cam(ctx, thmSpec(ctx, S.proof.inset()), { runTime: 1 }) : null;
+    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.5 }), glide, Transform(labs, { opacity: 0 }, { runTime: 0.5 }), slide].filter(Boolean)));
     S.names = true;
     if (S.live) S.live.c = LIVE.start;
     await ctx.play(Transform(labs, { opacity: 1 }, { runTime: 0.5 }));
-    const fs = Math.min(...THM.concat(GP).map((t) => fitTex(t, ctx, ctx.narrow ? 17 : 20, box.w)));
-    S.thmRows = [[box.cx, box.y + 36 * ui], [box.cx, box.y + (36 + fs * 1.7) * ui]];
-    S.thmFs = fs;
+    const lay = (S.thmLay = thmLayout(ctx, box)), fs = lay.fs;
+    S.thmY = [box.y + 36 * ui, box.y + (36 + fs * 1.7) * ui];
     S.thm = dyn([
       T('Midpoint Theorem', [box.cx, box.y], { size: ctx.narrow ? 18 : 22 }),
-      M(THM[0], S.thmRows[0], { size: fs }),
-      M(THM[1], S.thmRows[1], { size: fs }),
+      ...THM.map((t, k) => M(t, [lay.thm[k], S.thmY[k]], { size: fs, align: 'left' })),
     ]);
     await ctx.play(LaggedStart(S.thm.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
   });
 
   beat('given-prove', {
-    learn: 'Here the midpoint is $B$, of $\\overline{AC}$. That is the *given*, where we start. What we must reach, $AB = BC = \\tfrac12 AC$, is what we *prove*.',
+    learn: 'The if-part, $B$ is the midpoint of $\\overline{AC}$, is the *given*: where we start. The then-part is what we must *prove*.',
     teach: 'What is given, and what we must prove.',
     ask: 'In the Midpoint Theorem, what is given and what must be proved?',
-    answer: 'Given: B is the midpoint of AC. Prove: AB = ½ AC and BC = ½ AC.',
+    answer: 'Given: B is the midpoint of AC (the hypothesis, the if-part). Prove: AB = ½ AC and BC = ½ AC (the conclusion, the then-part).',
   }, async (ctx) => {
-    tints(ctx, TT.parts, TT.whole);
+    tints(ctx, TT.whole);
     ctx.say();
-    const old = S.thm.slice(1);
-    const rows = GP.map((t, k) => M(t, S.thmRows[k], { size: S.thmFs }));
+    const old = S.thm.slice(1), lay = S.thmLay;
+    const rows = GP.map((t, k) => M(t, [lay.gp[k], S.thmY[k]], { size: lay.fs, align: 'left' }));
     S.dyn = S.dyn.filter((m) => !old.includes(m));
     dyn(rows);
     S.thm = [S.thm[0], ...rows];
-    await ctx.play(FadeOut(live(old), { runTime: 0.6 }));
-    await ctx.play(AnimGroup([Write(rows[0], { runTime: 0.9 }), Indicate(S.pts[1].mobs, { scale: 1.5, runTime: 0.8 })]));
-    await ctx.play(AnimGroup([Write(rows[1], { runTime: 1 }), Indicate([S.halfA, S.halfB], { scale: 1.1, runTime: 0.8 })]));
+    // each row keeps its middle still: "If" and ", then" fade, "Given:" and "Prove:" fade in
+    await ctx.play(AnimGroup(old.map((m, k) => TransformMatchingTex(m, rows[k], { runTime: 1.3 }))));
+    await ctx.play(Indicate(S.pts[1].mobs, { scale: 1.5, runTime: 0.8 }));
+    await ctx.play(Indicate([S.halfA, S.halfB], { scale: 1.1, runTime: 0.8 }));
   });
 
   beat('proof-1', {
@@ -814,7 +856,7 @@
   });
 
   beat('proof-2', {
-    learn: 'Step 2, by the definition of midpoint: $B$ is between $A$ and $C$, written $A\\text{-}B\\text{-}C$, and $AB = BC$.',
+    learn: 'Step 2, by the definition of midpoint: $B$ is between $A$ and $C$, written $A\\text{-}B\\text{-}C$, and ${AB = BC}$.',
     teach: 'Step 2: $A\\text{-}B\\text{-}C$ and $AB = BC$.',
     ask: 'What two facts does the definition of midpoint give in step 2?',
     answer: 'B is between A and C (A-B-C), and AB = BC.',
@@ -828,8 +870,8 @@
   // ---------------------------------------------------------------- proof-idea: what ties the parts to the whole?
   const IDEA = [{ id: 'btw', text: 'Betweenness of Points Theorem' }, { id: 'post', text: 'Midpoint Postulate' }, { id: 'refl', text: 'Reflexive property' }];
   beat('proof-idea', {
-    learn: 'Step 2 makes the gold parts equal, but says nothing of the pink whole $AC$. Which earlier result ties parts to a whole? Tap one below.',
-    teach: 'Tap the name that links parts and whole.',
+    learn: 'Step 2 says nothing of the pink whole $AC$. Which earlier result ties the gold parts to a whole? Tap one of the three names below.',
+    teach: 'Tap one of the three names below.',
     ask: 'Step 2 gives AB = BC. Which earlier result connects AB and BC to AC?',
     answer: 'The Betweenness of Points Theorem: since B is between A and C (step 2), AB + BC = AC.',
   }, async (ctx) => {
@@ -851,8 +893,8 @@
   });
 
   beat('proof-3', {
-    learn: 'Step 3: since $B$ is between $A$ and $C$, the Betweenness of Points Theorem gives $AB + BC = AC$. The two halves cover the whole.',
-    teach: 'Step 3: $AB + BC = AC$.',
+    learn: 'Step 3: $A\\text{-}B\\text{-}C$, so the Betweenness of Points Theorem gives ${AB + BC = AC}$. The gold parts cover the pink whole.',
+    teach: 'Step 3: ${AB + BC = AC}$.',
     ask: 'Which earlier theorem does step 3 use?',
     answer: 'The Betweenness of Points Theorem: A-B-C gives AB + BC = AC.',
   }, async (ctx) => {
@@ -867,7 +909,7 @@
   });
 
   beat('proof-4', {
-    learn: 'Step 4: step 2 says $BC$ equals $AB$, so $AB$ may take the place of $BC$ (the substitution property): ${AB + AB = AC}$.',
+    learn: 'Step 4: to keep only $AB$ and $AC$, swap $BC$ for $AB$. Step 2 says they are equal (substitution): ${AB + AB = AC}$.',
     teach: 'Step 4: $AB$ takes the place of $BC$.',
     ask: 'Why may AB replace BC in step 4?',
     answer: 'Step 2 says AB = BC, and the substitution property lets equal numbers take each other’s place.',
@@ -887,8 +929,8 @@
   });
 
   beat('proof-double', {
-    learn: '$AB$ added to itself is twice $AB$, so step 4 goes on: $2\\,AB = AC$. The pink whole is two gold parts.',
-    teach: 'Step 4, so $2\\,AB = AC$.',
+    learn: '$AB$ plus $AB$ is twice $AB$, so step 4 ends: ${2\\,AB = AC}$. The pink whole is two gold parts.',
+    teach: 'Step 4 ends: ${2\\,AB = AC}$.',
     ask: 'Why is AB + AB the same as 2 AB?',
     answer: 'Adding a number to itself doubles it: AB + AB = 2 AB. So 2 AB = AC: the whole is two of the equal parts.',
   }, async (ctx) => {
@@ -922,7 +964,7 @@
   });
 
   beat('proof-6', {
-    learn: 'Step 6: $BC = AB$, so $BC$ may take the place of $AB$ (substitution): $BC = \\tfrac12 AC$. The theorem is proved.',
+    learn: 'Step 6: step 2 says $AB = BC$, so $BC$ may take $AB$’s place in step 5 (substitution): ${BC = \\tfrac12 AC}$. Proved.',
     teach: 'Step 6: $BC = \\tfrac12 AC$. Proved.',
     ask: 'Why is BC = ½ AC in step 6?',
     answer: 'BC = AB (step 2) and AB = ½ AC (step 5), so substitution gives BC = ½ AC.',
@@ -988,6 +1030,7 @@
     const g = await ctx.ask(w, { default: 22 });
     ctx.say(g === 22 ? '$I$ is at 22. $LA = 30 - 6 = 24$, so each third is 8: from 30 count down 8 to 22, then 8 more to $S$ at 14.'
       : g === 8 ? '8 is how long each third is, not where $I$ sits. From $L$ at 30, count down 8: $I$ is at 22, and $S$ at 14.'
+        : g === 14 ? '14 is $S$, the point next to $A$: 8 up from 6. $I$ is next to $L$: from 30 count down 8, to 22.'
         : '$I$ is at 22. $LA = 24$, so each third is 8: count down from 30 to 22, then on to 14 for $S$.', '$L$, $I$, $S$ and $A$.');
     const seen = new Set(S.nl.mobs);
     const rv = w.reveal(22, { markWrong: true, label: '22' });
@@ -1010,10 +1053,10 @@
 
   // ================================================================== resolve
   beat('resolve', {
-    learn: 'Back to our bird, after the Marilyn Monroe net. By the Midpoint Postulate, each stroke has exactly one midpoint. Here they all are.',
-    teach: 'The net’s midpoints.',
-    ask: 'How many midpoints does the whole net have?',
-    answer: 'One for each segment in it, no more.',
+    learn: 'Back to our bird. Each straight stroke is a line segment, so by the Midpoint Postulate it has one midpoint. Here they all are.',
+    teach: 'The bird’s segments and their midpoints.',
+    ask: 'What is one stroke of the net, and how many midpoints does the whole net have?',
+    answer: 'Each straight stroke is a line segment: two endpoints and the points between. There is one midpoint for each segment, no more.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx);
@@ -1037,14 +1080,14 @@
   const KEEP = [
     ['A line segment is two endpoints and all the points between them.', `\\overline{AB}\\text{: the segment; }AB\\text{: its length}`],
     ['Definition of midpoint', `M\\text{ is between }A\\text{ and }B\\text{, and }${gd('AM')}=${gd('MB')}`],
-    ['Midpoint Postulate: a line segment has exactly one midpoint.', null],
+    ['Midpoint Postulate: every segment has one midpoint, and only one.', null],
     ['Midpoint Theorem: if B is the midpoint of segment AC, it cuts AC into halves.', `${gd('AB')}=${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`],
   ];
   beat('takeaway', {
     learn: 'Four things to keep: what a segment is, the definition of midpoint, the Midpoint Postulate and the Midpoint Theorem.',
     teach: 'What to keep from this lesson.',
     ask: 'State the definition of midpoint, the Midpoint Postulate and the Midpoint Theorem.',
-    answer: 'M is the midpoint of AB when M is between A and B and AM = MB. A segment has exactly one midpoint. If B is the midpoint of AC, then AB = BC = ½ AC.',
+    answer: 'M is the midpoint of AB when M is between A and B and AM = MB. Every segment has one midpoint, and only one. If B is the midpoint of AC, then AB = BC = ½ AC.',
   }, async (ctx) => {
     await wipe(ctx, 0.8);
     tints(ctx);
@@ -1080,11 +1123,15 @@
   });
 
   // ================================================================== teaser
-  const LOOP = Array.from({ length: 33 }, (_, k) => {
-    const t = -2 * Math.PI * k / 33 + Math.PI / 2;
-    const r = 3.1 + 0.8 * Math.sin(3 * t + 0.6) + 0.45 * Math.cos(5 * t + 1.1) + 0.25 * Math.sin(8 * t);
-    return [Math.round(r * Math.cos(t) * 1000) / 1000, Math.round(r * Math.sin(t) * 1000) / 1000];
-  });
+  // the next lesson's 33 points, which some see as a rabbit and some as a duck (the same points as its own figure; each
+  // lesson is its own page, so they are copied here)
+  const RABBIT_DUCK = [
+    [1.4, -5.0], [3.8, -5.0], [3.9, -3.8], [5.5, -3.3], [6.9, -2.4], [7.8, -1.1], [6.9, 0.0], [8.2, 0.9],
+    [8.1, 2.5], [7.2, 3.9], [5.6, 4.9], [3.6, 5.3], [1.4, 5.0], [-1.0, 4.5], [-3.6, 4.2], [-6.2, 3.8],
+    [-8.3, 3.1], [-9.0, 2.3], [-8.4, 1.6], [-6.0, 1.9], [-3.6, 1.8], [-1.2, 1.3], [-3.6, 0.9], [-6.0, 0.8],
+    [-8.3, 0.4], [-9.0, -0.4], [-8.4, -1.2], [-6.0, -1.2], [-3.6, -1.7], [-1.6, -2.4], [-0.2, -3.2], [1.0, -3.7],
+    [1.3, -4.4],
+  ];
   beat('teaser', {
     learn: 'Next: 33 points joined in order by segments, the last back to the first. The shape they make looks like two different animals.',
     teach: 'Next: Polygons.',
@@ -1094,14 +1141,17 @@
     await wipe(ctx);
     tints(ctx);
     ctx.say();
-    ctx.frameNow([-4.6, -4.6, 4.6, 4.6], { pad: ctx.narrow ? 10 : 16 });
-    const dots = LOOP.map((p) => dot(p, 4));
-    const nOff = [[-14, 22], [16, 24], [0, -22]];
-    const names = [0, 1, 2].map((k) => tag(ctx, LOOP[k], `P_{${k + 1}}`, K.muted, nOff[k][1], { size: ctx.narrow ? 14 : 16, dx: nOff[k][0] * ctx.uiScale }));
+    camNow(ctx, { x0: -9.5, x1: 8.6, y0: -5.2, y1: 5.6, topPx: 10, botPx: 30 });
+    const P = RABBIT_DUCK;
+    const dots = P.map((p) => dot(p, ctx.narrow ? 3 : 4));
+    // the first three names: two under the bottom edge, the third just inside, up and to the left, clear of the other points
+    const nOff = [[-10, 22], [6, 22], [-12, -14]];
+    const names = [0, 1, 2].map((k) => tag(ctx, P[k], `P_{${k + 1}}`, K.muted, nOff[k][1], { size: ctx.narrow ? 14 : 16, dx: nOff[k][0] * ctx.uiScale }));
     await ctx.play(LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.05 }));
     await ctx.play(LaggedStart(names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    // the drawing stops about halfway: the next lesson finishes it
     const sides = [];
-    for (let k = 0; k < 16; k++) sides.push(Line(LOOP[k], LOOP[k + 1], { stroke: K.text, width: 2, z: 8 }));
+    for (let k = 0; k < 16; k++) sides.push(Line(P[k], P[k + 1], { stroke: K.text, width: 2, z: 8 }));
     await ctx.play(LaggedStart(sides.map((s, k) => Create(s, { runTime: Math.max(0.25, 0.7 - 0.03 * k) })), { lagRatio: 0.5 }));
   });
 
