@@ -62,7 +62,9 @@
   const ticks = (ctx, p, q, n = 1, o = {}) => CH5.ticks(ctx.scene, p, q, n, Object.assign({ len: ctx.narrow ? 9 : 11, z: 14 }, o));
   const tc = (color, tex) => `\\textcolor{${color}}{${tex}}`;
   const rm = (s) => `\\mathrm{${s}}`;
-  const HALF = '\\tfrac{180^\\circ}{n}';
+  const HALF = '\\tfrac{180^\\circ}{n}'; // in captions
+  const HALF_EQ = '\\dfrac{180^\\circ}{n}'; // in the equation stack, where a text-size fraction is too small to read
+  const S2 = '\\dfrac{s}{2}';
 
   // ---------------------------------------------------------------- caption colors (on top of LESSON.tint)
   let TINTED = new Set();
@@ -109,7 +111,7 @@
   });
   const RUN = ['move 10 cm', 'turn right 72°', 'repeat until home'];
   beat('turtle', {
-    learn: 'General Turtle made a small robot turtle to help children learn math. A computer tells it to move or turn, and its pen draws its path.',
+    learn: 'A company called General Turtle made a robot turtle to help children learn math. A computer tells it to move or turn; its pen draws its path.',
     teach: 'A robot turtle that draws as it walks.',
     ask: 'What can the robot turtle do?',
     answer: 'On orders from a computer it moves forward, turns by any angle it is given, and its pen draws the route it takes.',
@@ -161,8 +163,8 @@
   });
 
   const DQ_SAY = {
-    d50: '50 cm. It walked five sides of 10 cm each: 5 · 10 = 50.',
-    d10: '10 cm is one side. The turtle walked five sides of 10 cm: 5 · 10 = 50 cm.',
+    d50: '50 cm. It walked five sides of 10 cm each: $5 \\cdot 10 = 50$.',
+    d10: '10 cm is one side. The turtle walked five sides of 10 cm: $5 \\cdot 10 = 50$ cm.',
     d72: '72 is the turn in degrees, not a distance. The walk is five sides of 10 cm: 50 cm.',
   };
   // the label of side i (from corner i to corner i + 1), outside the pentagon
@@ -233,6 +235,7 @@
     ask: 'What is different about the turtle’s new orders?',
     answer: 'The pentagon is given by its radius, 10 cm from the center to each corner, not by its sides.',
   }, async (ctx) => {
+    tints(ctx, [['10 cm', K.gold, 'text']]);
     ctx.say();
     const old = [...S.tu.mobs, ...S.sideLabs, S.sum, ...S.card.mobs];
     await ctx.play(fadeAll(old, 0.6));
@@ -307,7 +310,7 @@
   };
   beat('idea', {
     learn: 'Look at △AOB, made by two radii and the side AB. Which segment would help us find s from r? Tap a box below.',
-    teach: 'Tap the most helpful segment.',
+    teach: 'Tap the box naming the best segment.',
     ask: 'In △AOB, made by two radii and one side, which segment would help us find s from r?',
     answer: 'The apothem from O to AB: it cuts △AOB into two right triangles, and in a right triangle the sine links an angle with two sides.',
   }, async (ctx) => {
@@ -334,7 +337,7 @@
   });
 
   beat('apothem-cut', {
-    learn: 'OG is perpendicular to the chord AB, so it cuts AB in half: the Perpendicular Chord Theorem. So AG is half a side, $\\mathrm{AG} = \\tfrac{s}{2}$.',
+    learn: 'OG runs from the center perpendicular to the chord AB, so it cuts AB in half: the Perpendicular Chord Theorem. So $\\mathrm{AG} = \\tfrac{s}{2}$.',
     teach: 'OG bisects AB: $\\mathrm{AG} = \\tfrac{s}{2}$.',
     ask: 'Why is AG half of the side AB?',
     answer: 'AB is a chord of the circle and OG is perpendicular to it from the center, so OG bisects it (Perpendicular Chord Theorem): AG = s/2.',
@@ -345,7 +348,7 @@
     S.opts = null;
     S.tAG = ticks(ctx, P.A, P.G, 1);
     S.tGB = ticks(ctx, P.G, P.B, 1);
-    S.eq.add('ag', `${rm('AG')} = \\tfrac{s}{2}`);
+    S.eq.add('ag', `${rm('AG')} = ${S2}`);
     await ctx.play(AnimGroup([S.tAG.show(), S.tGB.show()]));
     await ctx.play(S.eq.show(['ag']));
   });
@@ -369,7 +372,7 @@
   });
 
   beat('half-angle', {
-    learn: 'So OG cuts the central angle ∠AOB in half. It measures $\\tfrac{360^\\circ}{n}$ (we keep n, not 5, so this fits every polygon); half is $\\tfrac{180^\\circ}{n}$.',
+    learn: 'So ∠AOG = ∠BOG, and OG cuts the central angle ∠AOB in half. It measures $\\tfrac{360^\\circ}{n}$ (n, not 5: this fits every polygon); half is $\\tfrac{180^\\circ}{n}$.',
     teach: '$\\measuredangle \\mathrm{AOG} = \\tfrac{180^\\circ}{n}$.',
     ask: 'Why is ∡AOG = 180°/n?',
     answer: 'The congruent triangles make ∠AOG = ∠BOG, so OG bisects the central angle ∠AOB. A central angle of a regular polygon with n sides measures 360°/n, and half of that is 180°/n.',
@@ -380,12 +383,12 @@
     S.fL = S.fR = null;
     S.cAOB = mark(ctx, P.O, P.A, P.B, { color: K.lav, width: 2.5, rpx: ctx.narrow ? 30 : 38 });
     await ctx.play(S.cAOB.show({ runTime: 0.6 }));
-    S.eq.add('half', `\\measuredangle ${rm('AOG')} = \\tfrac12 \\cdot \\tfrac{360^\\circ}{n}`);
+    S.eq.add('half', `\\measuredangle ${rm('AOG')} = \\dfrac12 \\cdot \\dfrac{360^\\circ}{n}`);
     await ctx.play(S.eq.show(['half']));
     S.cAOG = mark(ctx, P.O, P.A, P.G, { color: K.lav, width: 2.5, rpx: ctx.narrow ? 22 : 28, fill: 0.25 });
     await ctx.play(AnimGroup([fadeAll(arcMobs(S.cAOB), 0.5), S.cAOG.show({ runTime: 0.6 })]));
     S.cAOB = null;
-    await ctx.play(S.eq.morph('half', `\\measuredangle ${rm('AOG')} = ${HALF}`, { runTime: 1.2 }));
+    await ctx.play(S.eq.morph('half', `\\measuredangle ${rm('AOG')} = ${HALF_EQ}`, { runTime: 1.2 }));
   });
 
   const SQ_SAY = {
@@ -398,7 +401,7 @@
     ask: 'In right △AOG, which ratio of ∠AOG is AG over OA?',
     answer: 'Its sine: AG is the leg opposite ∠AOG and OA the hypotenuse, so sin ∡AOG = AG/OA.',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, [['∠AOG', K.lav, 'text'], [`\\measuredangle ${rm('AOG')}`, K.lav]]);
     ctx.say();
     await restack(ctx, [{ id: 'ag' }, { id: 'half' }]);
     await ctx.play(frame(ctx, PENT.zoom, S.eq.inset(), 0.8));
@@ -407,7 +410,8 @@
     await ctx.play(Indicate(S.agSeg, { scale: 1.08, runTime: 0.7 }));
     await ctx.play(Indicate(S.oa, { scale: 1.06, runTime: 0.7 }));
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'sin', text: 'The sine of ∠AOG' }, { id: 'cos', text: 'The cosine of ∠AOG' }], { layout: ctx.narrow ? 'column' : 'row' });
+    const w = options(ctx, [{ id: 'sin', text: `\\text{The sine of } ${tc(K.lav, `\\angle ${rm('AOG')}`)}`, tex: true },
+      { id: 'cos', text: `\\text{The cosine of } ${tc(K.lav, `\\angle ${rm('AOG')}`)}`, tex: true }], { layout: ctx.narrow ? 'column' : 'row' });
     await ctx.play(frame(ctx, PENT.zoom, merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sin' });
@@ -427,7 +431,7 @@
     ctx.say();
     await ctx.play(AnimGroup([fadeAll([...S.opts, S.agSeg], 0.4), frame(ctx, PENT.zoom, S.eq.inset(), 0.5)]));
     S.opts = S.agSeg = null;
-    await ctx.play(morphX(S.eq, 'sin', `\\sin ${HALF} = \\dfrac{\\tfrac{s}{2}}{r}`, {
+    await ctx.play(morphX(S.eq, 'sin', `\\sin ${HALF_EQ} = \\dfrac{${S2}}{r}`, {
       ids: ['half', 'ag'], labels: [S.rLab],
       key: [[`\\measuredangle ${rm('AOG')}`, null], [rm('AG'), null], [rm('OA'), null]], runTime: 1.4,
     }));
@@ -440,7 +444,7 @@
     answer: 'r sin(180°/n) = s/2: on the right the r cancels, on the left it multiplies the sine.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(morphX(S.eq, 'sin', `r \\sin ${HALF} = \\tfrac{s}{2}`, { runTime: 1.2 }));
+    await ctx.play(morphX(S.eq, 'sin', `r \\sin ${HALF_EQ} = ${S2}`, { runTime: 1.2 }));
   });
 
   beat('times-2', {
@@ -450,7 +454,7 @@
     answer: 'Multiply both sides by 2 and swap them: s = 2r sin(180°/n).',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(morphX(S.eq, 'sin', `s = 2 r \\sin ${HALF}`, { runTime: 1.2 }));
+    await ctx.play(morphX(S.eq, 'sin', `s = 2 r \\sin ${HALF_EQ}`, { runTime: 1.2 }));
     await ctx.play(Indicate(S.eq.line('sin'), { scale: 1.06, runTime: 0.7 }));
   });
 
@@ -464,17 +468,17 @@
     await ctx.play(frame(ctx, PENT.box, S.eq.inset(), 0.7));
     await restack(ctx, [{ id: 'rho', tex: '\\rho = n s' }, { id: 'sin' }]);
     await ctx.play(frame(ctx, PENT.box, S.eq.inset(), 0.4));
-    await ctx.play(morphX(S.eq, 'rho', `\\rho = n \\cdot 2 r \\sin ${HALF}`, { ids: ['sin'], key: [['s', null]], runTime: 1.4 }));
+    await ctx.play(morphX(S.eq, 'rho', `\\rho = n \\cdot 2 r \\sin ${HALF_EQ}`, { ids: ['sin'], key: [['s', null]], runTime: 1.4 }));
   });
 
   beat('regroup', {
-    learn: 'Regroup the factors: the 2 and the r move out. What stays in the brackets, $n \\sin\\tfrac{180^\\circ}{n}$, changes only with the number of sides n.',
-    teach: 'Regroup: the bracket depends only on n.',
+    learn: 'Regroup the factors: the 2 and the r move out. What stays in the parentheses, $n \\sin\\tfrac{180^\\circ}{n}$, changes only with the number of sides n.',
+    teach: 'Regroup: parentheses depend only on n.',
     ask: 'Why regroup the factors as 2(n sin(180°/n))r?',
-    answer: 'So that the part that depends only on the number of sides, n sin(180°/n), stands together in the brackets, apart from the radius r.',
+    answer: 'So that the part that depends only on the number of sides, n sin(180°/n), stands together in the parentheses, apart from the radius r.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(morphX(S.eq, 'rho', `\\rho = 2 \\left( n \\sin ${HALF} \\right) r`, { runTime: 1.3 }));
+    await ctx.play(morphX(S.eq, 'rho', `\\rho = 2 \\left( n \\sin ${HALF_EQ} \\right) r`, { runTime: 1.3 }));
   });
 
   beat('name-N', {
@@ -485,18 +489,26 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(morphX(S.eq, 'rho', '\\rho = 2 N r', { key: [['n', 'N']], runTime: 1.3 }));
-    S.eq.add('N', `N = n \\sin ${HALF}`);
+    S.eq.add('N', `N = n \\sin ${HALF_EQ}`);
     await ctx.play(S.eq.show(['N']));
   });
 
   // ================================================================== the theorem, for every regular polygon
+  // the bottom edge of a card in px (its HTML is measured in the label layer, as CH8 does, when it is not on the stage yet)
+  const cardBottom = (ctx, card) => {
+    const el = card.el, out = !el.isConnected, keep = el.style.visibility;
+    if (out) { el.style.visibility = 'hidden'; (ctx.scene.labels || document.body).appendChild(el); }
+    const h = el.getBoundingClientRect().height;
+    if (out) { el.remove(); el.style.visibility = keep; }
+    return card.mob.y + h;
+  };
   beat('theorem', {
-    learn: 'No step used the number five, so this works for every regular polygon: the *Regular Polygon Perimeter Theorem*. Watch it hold as n changes.',
+    learn: 'No step used five, so this holds for every regular polygon: the *Regular Polygon Perimeter Theorem*. Watch it at radius 10.',
     teach: 'The Regular Polygon Perimeter Theorem.',
     ask: 'Why does the work on the pentagon prove the formula for every regular polygon?',
-    answer: 'No step depended on the number of sides: the apothem, the half central angle 180°/n and the sine work the same way for any n. So every regular polygon with n sides and radius r has perimeter ρ = 2Nr.',
+    answer: 'No step depended on the number of sides: the apothem, the half central angle 180°/n and the sine work the same way for any n. So every regular polygon with n sides and radius r has perimeter ρ = 2Nr. On screen, at radius 10, n times the side measured on the drawing always equals 2Nr.',
   }, async (ctx) => {
-    tints(ctx, []);
+    tints(ctx, [['radius 10', K.gold, 'text']]);
     ctx.say();
     const parts = [...S.eq.mobs, S.ab, S.sLab, S.oa, S.rLab, S.ob, S.og, ...arcMobs(S.ogMark), ...S.G.mobs, ...S.tAG.mobs, ...S.tGB.mobs, ...arcMobs(S.cAOG)];
     await ctx.play(fadeAll(parts, 0.5));
@@ -506,18 +518,28 @@
       text: 'A regular polygon with n sides and radius r has perimeter $\\rho = 2 N r$, where $N = n \\sin\\tfrac{180^\\circ}{n}$.',
       place: ctx.narrow ? 'bottom' : 'right', width: ctx.narrow ? undefined : 300,
     }));
-    // a polygon of radius 10 cm takes the pentagon's place and changes its number of sides; the side is measured from the drawing
-    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: PENT.r, n: 5, width: lw(ctx), circle: { color: K.muted }, z: 4 }));
+    // a polygon of radius 10 cm, with its gold radius, takes the pentagon's place and changes its number of sides; the side is
+    // measured from the drawing
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: PENT.r, n: 5, width: lw(ctx), circle: { color: K.muted }, radii: [0], z: 4 }));
+    S.rTen = label(ctx, tc(K.gold, '10'), [ctx.narrow ? 0.75 : 0.65, 1.7], K.gold, { size: ctx.narrow ? 14 : 17 });
     const k = PENT.cm / PENT.r;
-    S.read = CH7.readout(ctx.scene, [
+    const rows = [
       { id: 'n', label: '\\text{sides } n', value: () => ng.n(), dp: 0 },
       { id: 'ns', label: 'n s \\text{ (measured)}', value: () => ng.n() * ng.s() * k, dp: 2, color: K.pink },
       { id: 'f', label: '2 N r', value: () => 2 * CH14.N(ng.n()) * PENT.cm, dp: 2, color: K.pink },
-    ], { place: 'top' });
-    await ctx.play(frame(ctx, PENT.box, merge(card.inset(), S.read.inset()), 0.8));
+    ];
+    // on a wide stage the card sits at the right, so the readout goes under it there, in the same column
+    if (ctx.narrow) {
+      S.read = CH7.readout(ctx.scene, rows, { place: 'top' });
+      await ctx.play(frame(ctx, PENT.box, merge(card.inset(), S.read.inset()), 0.8));
+    } else {
+      S.read = CH7.readout(ctx.scene, rows, { place: 'top-right', offset: cardBottom(ctx, card) - ctx.scene.baseInsets.top });
+      await ctx.play(frame(ctx, PENT.box, { right: Math.max(card.inset().right, S.read.inset().right) }, 0.8));
+    }
     await ctx.play(card.show());
     await ctx.play(ng.show({ runTime: 0 }));
     ctx.scene.remove(...S.pent.mobs().filter(live));
+    await ctx.play(Write(S.rTen, { runTime: 0.4 }));
     await ctx.play(S.read.show());
     for (const n of [6, 8, 3, 10, 5]) {
       await ctx.play(ng.toN(n, { runTime: 0.8 }));
@@ -534,7 +556,7 @@
     answer: '42. A regular hexagon’s side equals its radius (its six central triangles are equilateral), so LB = 7 and ρ = 6 · 7 = 42.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, [['OL', K.gold]]);
+    tints(ctx, [['OL', K.gold], ['radius 7', K.gold, 'text']]);
     ctx.say();
     const q = (S.eq = eqsAt(ctx));
     q.add('h1', '\\rho = n s = 6 \\cdot 7 = 42');
@@ -556,7 +578,7 @@
   });
 
   beat('hexagon-check', {
-    learn: 'Now by the theorem. $N = 6 \\sin 30^\\circ = 6 \\cdot \\tfrac12 = 3$, since sin 30° = ½. So $\\rho = 2 N r = 2 \\cdot 3 \\cdot 7 = 42$. Both ways give 42.',
+    learn: 'By the theorem: $\\tfrac{180^\\circ}{6} = 30^\\circ$, so $N = 6 \\sin 30^\\circ = 6 \\cdot \\tfrac12 = 3$, and $\\rho = 2 N r = 2 \\cdot 3 \\cdot 7 = 42$. Both ways give 42.',
     teach: 'The theorem also gives 42.',
     ask: 'Does ρ = 2Nr give the same perimeter for the hexagon with radius 7?',
     answer: 'Yes. For n = 6, 180°/n = 30° and N = 6 sin 30° = 3, so ρ = 2 · 3 · 7 = 42, as before.',
@@ -576,13 +598,13 @@
 
   // ================================================================== the turtle's walk, answered
   beat('turtle-plug', {
-    learn: 'Now the turtle’s pentagon. It has n = 5, so $\\tfrac{180^\\circ}{n} = 36^\\circ$ and N = 5 sin 36°. Its radius r is 10 cm.',
+    learn: 'Now the turtle’s pentagon. It has $n = 5$, so $\\tfrac{180^\\circ}{n} = 36^\\circ$ and $N = 5 \\sin 36^\\circ$. Its radius r is 10 cm.',
     teach: 'n = 5, r = 10: $\\rho = 2(5 \\sin 36^\\circ)(10)$.',
     ask: 'What are n, 180°/n, N and r for the turtle’s pentagon?',
     answer: 'n = 5, so 180°/n = 36° and N = 5 sin 36°; r = 10 cm. So ρ = 2(5 sin 36°)(10).',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['10 cm', K.gold, 'text']]);
     ctx.say();
     const q = (S.eq = eqsAt(ctx));
     q.add('p', '\\rho = 2 N r');
@@ -601,8 +623,8 @@
     await ctx.play(morphX(q, 'p', '\\rho = 2 (5 \\sin 36^\\circ)(10)', { labels: [S.rad.lab], key: [['N', null], ['r', null]], runTime: 1.3 }));
   });
 
-  const RES_CLOSE = 'Your guess was close: the turtle walks 100 sin 36° ≈ 58.78 cm. The value sin 36° ≈ 0.5878 comes from a calculator or a table.';
-  const RES_FAR = 'The turtle walks 100 sin 36° ≈ 58.78 cm, with sin 36° ≈ 0.5878 from a calculator or a table. The blue dot shows it beside your guess.';
+  const RES_CLOSE = 'Close! $2 \\cdot 5 \\cdot 10 = 100$, so the turtle walks $100 \\sin 36^\\circ \\approx 100(0.5878) = 58.78$ cm; $\\sin 36^\\circ$ is from a calculator.';
+  const RES_FAR = '$2 \\cdot 5 \\cdot 10 = 100$, so the walk is $100 \\sin 36^\\circ \\approx 100(0.5878) = 58.78$ cm, with $\\sin 36^\\circ$ from a calculator: each side is about 11.76 cm, not 10.';
   beat('resolve', {
     learn: RES_FAR,
     teach: 'The turtle walks about 58.78 cm.',
@@ -610,12 +632,16 @@
     answer: 'ρ = 2(5 sin 36°)(10) = 100 sin 36° ≈ 100(0.5878) = 58.78 cm. Each side is about 11.76 cm, longer than the 10 cm of the first pentagon, so the walk is longer than 50 cm.',
   }, async (ctx) => {
     const g = S.walk === undefined ? 60 : S.walk;
+    tints(ctx, []);
     say(ctx, Math.abs(g - LINE.truth) <= LINE.tol ? RES_CLOSE : RES_FAR, 'The turtle walks about 58.78 cm.');
     const q = S.eq;
-    await ctx.play(morphX(q, 'p', '\\rho = 100 \\sin 36^\\circ \\approx 58.78', { runTime: 1.3 }));
+    // 2, 5 and 10 merge into 100; then the value of sin 36° and the product
+    await ctx.play(morphX(q, 'p', '\\rho = 100 \\sin 36^\\circ', { key: [['2', '1'], ['5', '0'], ['10', '0']], runTime: 1.3 }));
     q.add('sv', '\\sin 36^\\circ \\approx 0.5878', { color: K.muted });
+    q.add('pv', '\\rho \\approx 100(0.5878) = 58.78');
     await ctx.play(frame(ctx, PENT.boxLine, q.inset(), 0.4));
     await ctx.play(q.show(['sv']));
+    await ctx.play(q.show(['pv']));
     // the turtle walks the pentagon from D, clockwise
     const tu = (S.tu = CH14.turtle(ctx.scene, { at: P.D, heading: -36, unit: PENT.r / PENT.cm, size: 0.75, turnArcs: false, z: 10 }));
     await ctx.play(tu.show({ runTime: 0.6 }));
@@ -633,13 +659,13 @@
   ];
   const D_DONE = 'All four rows are in. Compare the perimeters in the pink column from one row to the next.';
   beat('doubling', {
-    learn: 'Now double the number of sides again and again, in the same circle of radius 10. Slide the white dot to 10, 20 and 40 and watch ρ.',
+    learn: 'Now double the number of sides again and again, in the same circle with radius 10. Slide the white dot to 10, 20 and 40 and watch ρ.',
     teach: 'Slide the white dot to 10, 20 and 40 sides.',
     ask: 'What happens to N and to the perimeter as the number of sides doubles from 5 to 10, 20 and 40, with the radius kept at 10?',
     answer: 'Both grow: N goes 2.9389, 3.0902, 3.1287, 3.1384 and ρ goes 58.78, 61.80, 62.57, 62.77.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['radius 10', K.gold, 'text']]);
     ctx.say();
     const st = ctx.store;
     st.seen = st.seen || [5];
@@ -688,7 +714,7 @@
   };
   beat('doubling-q', {
     learn: 'As the number of sides is doubled again and again, what does the perimeter do? Tap a box below.',
-    teach: 'Tap what ρ does as n doubles.',
+    teach: 'Tap the box for what ρ does as n doubles.',
     ask: 'When a regular polygon in a fixed circle gets twice as many sides, again and again, what happens to its perimeter?',
     answer: 'It grows by smaller and smaller amounts: 3.02, then 0.77, then 0.20. The polygon is already close to its circle, so there is little room left to grow.',
   }, async (ctx) => {
@@ -746,7 +772,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Past 50 sides, N hardly changes: 3.1395 against 3.1415. But in $\\rho = 2 N r$ the radius is a plain factor: triple the radius, triple the perimeter.',
+    learn: 'Past 50 sides, N hardly changes: 3.1395 at 50, 3.1415 at 200. But $\\rho = 2 N r$ grows in step with r: triple the radius, triple the perimeter.',
     teach: 'N barely moves; triple the radius, triple ρ.',
     ask: 'Why does the radius matter so much more than the number of sides here?',
     answer: 'N = n sin(180°/n) is already about 3.14 at 50 sides (3.1395) and barely more at 200 (3.1415). In ρ = 2Nr the perimeter is proportional to r, so tripling the radius from 4 to 12 triples it.',
@@ -803,6 +829,6 @@
   root.LESSON = {
     title: 'The Perimeter of a Regular Polygon', beats,
     tint: [['\\rho', K.pink], ['ρ', K.pink, 'text'], ['r', K.gold], ['OA', K.gold], ['OG', K.teal], ['apothem', K.teal, 'text'],
-      [HALF, K.lav], ['180°/n', K.lav, 'text']],
+      [HALF, K.lav], [HALF_EQ, K.lav], ['180°/n', K.lav, 'text']],
   };
 })(window);

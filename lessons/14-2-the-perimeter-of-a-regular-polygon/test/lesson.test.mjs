@@ -188,14 +188,14 @@ test('your turn: “200 sides, radius 4” gets its own explanation and a red cr
   assert.match(await text(b.page, '#caption'), /^Yes: 50 sides and radius 12 gives about 75\.35, three times the others/);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   await goTo(b.page, i + 1); await settle(b.page);
-  assert.match(await text(b.page, '#caption'), /^Past 50 sides, N hardly changes: 3\.1395 against 3\.1415/);
+  assert.match(await text(b.page, '#caption'), /^Past 50 sides, N hardly changes: 3\.1395 at 50, 3\.1415 at 200/);
   const l2 = (await text(b.page, '#labels')).replace(/\s+/g, '');
   assert.ok(l2.includes('3.1395') && l2.includes('3.1415'), 'N for 50 and 200 sides on screen');
   await b.ctx.close();
 });
 
 test('the held walk guess is saved, then judged in resolve: 60 is close, 50 is not', async () => {
-  for (const [c, re] of [[60, /^Your guess was close: the turtle walks 100 sin 36° ≈ 58\.78 cm/], [50, /^The turtle walks 100 sin 36° ≈ 58\.78 cm/]]) {
+  for (const [c, re] of [[60, /^Close! .*100.*58\.78 cm/], [50, /^[^C].*100.*58\.78 cm.*each side is about 11\.76 cm, not 10/]]) {
     const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
     await goTo(page, await idx(page, 'radius-q'));
     assert.equal(await settle(page), 'asking');
@@ -243,7 +243,8 @@ test('the lesson’s numbers on screen: 50 cm, ρ = ns, the derivation, 42 twice
   await at('turtle-plug');
   assert.match(await labels(), /ρ=2\(5sin36∘\)\(10\)/);
   await at('resolve');
-  assert.match(await labels(), /ρ=100sin36∘≈58\.78/);
+  assert.match(await labels(), /ρ=100sin36∘/);
+  assert.match(await labels(), /ρ≈100\(0\.5878\)=58\.78/);
   assert.match(await labels(), /sin36∘≈0\.5878/);
   // the doubling table fills row by row, with a counter
   assert.equal(await at('doubling'), 'exploring');
@@ -322,4 +323,26 @@ test('after the explore, the teaching direction still fits two lines on a 360 px
   }
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test('theorem: the readout stays clear of the theorem card in teaching mode on a laptop, and the radius 10 is labeled', async () => {
+  for (const vp of [LAPTOP, { width: 1280, height: 630 }]) {
+    const { ctx, page, errors } = await open(vp, '?mode=teach');
+    await goTo(page, await idx(page, 'theorem')); await settle(page);
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const card = document.querySelector('.ch8-card');
+      const read = [...document.querySelectorAll('#labels *')].find((e) => e.children.length && e.querySelector('table') && /measured/.test(e.textContent));
+      const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+      return { card: card && box(card), read: read && box(read) };
+    });
+    assert.ok(r.card && r.read, 'the card and the readout are on screen');
+    const [a, b] = [r.card, r.read];
+    const overlap = a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    assert.equal(overlap, false, `${vp.width}: the readout ${JSON.stringify(b)} overlaps the card ${JSON.stringify(a)}`);
+    assert.ok(b[3] <= vp.height, `${vp.width}: the readout runs off the bottom`);
+    assert.match((await text(page, '#labels')).replace(/\s+/g, ''), /10/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
