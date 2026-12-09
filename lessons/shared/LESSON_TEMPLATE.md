@@ -1033,3 +1033,89 @@ When a beat uses two HUD objects on the same side (an `eqs` column and a `readou
 - Two cards at once (a new statement beside an earlier one): on a laptop give both a `width` under half the stage (e.g. 400) and
   `offset: { x: -210 }` / `{ x: 210 }`; on a phone (too narrow for two) put one `'top'` and one `'bottom'`, or stack the second under the first
   with `place: 'top', offset: { top: () => first.inset().top }`.
+
+## 18. Widget APIs added for Chapter 11 (src/ch11.js, `window.CH11`)
+
+**Loading.** `ch11.js` is not one of the shared scripts every lesson gets: a Chapter 11 lesson lists `"../shared/src/ch6.js", "../shared/src/ch11.js"`
+as the first two entries of both `scripts` and `guide.scripts` in its `lesson.config.json` (CH11 reuses `CH6.foot`; statement cards and
+takeaways stay `CH6.card` and `CH6.keep`). It runs after the shared engine and uses `E`, `W`, `AN`, `CH5`, `G` and `KEY`. A test that builds in a
+temp folder keeps the `../shared` path working with a link named `shared` beside the fixture, as `shared/test/ch11.test.mjs` does. The pure helpers
+load in Node: `require('../../shared/src/ch11.js')` (it requires `ch6.js` itself).
+
+World units, y up; angles in degrees counterclockwise from +x; sizes in CSS px × `scene.uiScale`. A point argument is `[x, y]` or a function returning
+one; mobs built from function points re-read them every frame. Every Anim's `finish()` lands on the exact final state, even on an Anim never
+played, so instant replay and rebuilds give the played picture; a `hide()` made before its mobs are on stage still removes them. Colors default to
+white `#FFFFFF` and gray `#888888`; the lesson passes every quantity color. CH11 never picks yellow, blue, green or red, except the truth-blue
+`#58C4DD` frames of `readout.mark(id)` and `table.highlight(deg)`. Every object has `mobs` and `region(pad)`; the HUD objects (`readout`, `eqs`,
+`table`) also have `inset()` → `{ right }`, `{ top }` or `{ bottom }` px for `ctx.frame(region, { insets })` (merge several with `E.mergeInsets`).
+Two HUD widgets on one stage: give one of them `place: 'bottom'` (e.g. `eqs`) and frame with `E.mergeInsets(a.inset(), b.inset())`.
+Only `CH11.handle` takes pointer events and emits events.
+
+**Pure helpers (Node and browser)**
+- `CH11.num(v, { dp = 2, fixed = false, tex = false, approx = false })` → `'0.268'`, `'0.700'` (fixed), `'52'` (dp 0), `'8{,}100'` (tex), `'−1.5'`,
+  `'≈ 287'` (approx; `'\\approx 287'` with tex). Always a leading zero; trailing zeros dropped unless `fixed`.
+- `CH11.surd(coef, radicand, { den = 1 })` → KaTeX in simplest radical form: `surd(1, 48)` → `'4\\sqrt{3}'`, `surd(2, 4)` → `'4'`,
+  `surd(1, 3, { den: 2 })` → `'\\tfrac{\\sqrt{3}}{2}'`, `surd(3, 1, { den: 6 })` → `'\\tfrac{1}{2}'`. Throws on a negative radicand, a non-integer, or den 0.
+- `CH11.trig(kind, deg)` (`'sin' | 'cos' | 'tan'`, 0 < deg < 90, else throws), `CH11.ratio(kind, deg, dp = 3)` → the table's rounded value
+  (`ratio('tan', 35)` → 0.7), `CH11.angleFor(kind, value)` → the whole degree 1..89 with the nearest `ratio` (ties: the smaller), e.g. `angleFor('sin', 0.755)` → 49.
+- `CH11.cut(A, B, C)` (right angle at C) → `{ D, x, y, h, a, b, c }`: D the foot from C on AB, x = BD, y = DA, h = CD, a = BC, b = AC, c = AB.
+- `CH11.onSegment(a, b, { t0 = 0, t1 = 1, snapT })` → `proj(p)`, `proj.t(p)`; `CH11.onCircle(c, r, { from = -180, to = 180, snapDeg })` → `proj(p)`,
+  `proj.deg(p)` (outside the arc: the nearer end). Both also have `param(p)`, `at(param)`, `tangent(p)`, `away(p)` and `snapWorld()`.
+
+**Figures**
+- `CH11.handle(scene, p0, { id, label, labelDir ('auto' | deg | fn), project, bounds [x0, y0, x1, y1], snap, keyStep, value (p) => p, valueText,
+  onChange, onRelease, z (20) })`: a white dot with a dark ring, a 22 px hit area (`[data-handle="<id>"]`, role slider, aria-label "Drag <label>",
+  aria-valuetext); grab and release spring like a key (80 ms). On stage as soon as it is made (`show()` draws it in). Arrow keys step `keyStep`
+  along the projection (Shift ×5); letting go of a key is a release. → `p()` (also a function point), `value()`, `draft()` → `{ p, value }`,
+  `setDraft(p)` (instant; one 'change', never 'release'), `on('change' | 'release', fn)` (fn gets `{ p, value }`), `releases` (`[{ p, value, moved }]`;
+  a tap is a release with `moved: false`), `lock()`, `unlock()`, `locked`, `show()`, `hide()`, `flash()`, `region(pad)`, `destroy()`, `mobs`.
+- `CH11.right(scene, { A, B, C }, { names ({ A, B, C } | false), sides ({ BC | CA | AB: { color, label, labelSide (1 | -1), ticks, dash } }), color,
+  width (2), size (20, the names; side labels 0.85 ×), square (true), z (5) })`: a right triangle with its right angle at C (a square mark, `AN.arc`
+  `right: 'auto'`), names outside, side labels outside beside the midpoints. → `pts()`, `pt(id)` (function point), `angle(id)`, `side(id)` → `CH5.seg`
+  (either letter order), `setSide(id, { color, label, ticks, dash })` (instant), `show({ runTime 1, lag 0.15 })`, `hide()`, `flash()`,
+  `fill(color | null, { opacity 0.2, runTime 0.6 })`, `morphTo({ A, B, C }, { runTime 1.2 })` (vertices fixed there afterwards),
+  `region(pad = 0.6, { insets, labels = true })`: the corners plus pad and the box of every label the figure shows or will show (names, side
+  labels, and the labels and role words, in both layouts, of each `altitude` and `roles` made and not hidden since), sized for the scale
+  `ctx.frame(region, { insets })` gives. Make the altitude and role words first, then frame with `T.region(pad, { insets })` (the same insets
+  as the frame), so no word ends up in the player's side zones; `labels: false` gives the corners only.
+  - `mark('A' | 'B', { color, arcs (1 | 2), label, radius (30) })` → `{ arcs, show(), hide(), flash(), deg(), mobs }` (made once; later calls restyle it).
+  - `altitude({ name 'D', h {}, x {}, y {}, mark true, markTo 'A' | 'B' })` → `{ D, info(), show({ runTime 0.8 }), hide(), h, x, y, mark, name, mobs }`:
+    `h`, `x`, `y` are the `CH5.seg`s CD, BD, DA (`{ color, label, labelSide }`); `show` drops CD from C, then colors BD and DA over AB.
+    CD's label sits on the side of the longer piece; the labels of BD and DA slide toward B and A until they clear D's name; while the
+    altitude is on stage AB's label (side c) drops to a second row under them, and `hide()` brings it back.
+  - `roles('A' | 'B', { size 16 })` → `{ show(), hide(), set(other) Anim, id(), words, mobs }`: white "opposite", "adjacent", "hypotenuse" outside the
+    sides, beyond their labels; `set` slides the two leg words to their new sides ("hypotenuse" stays).
+- `CH11.readout(scene, [{ id, tex, value, color, dp (2), fixed, unit ('°' | ' ft' | '') }], { place ('auto' | 'right' | 'top' | 'bottom'), size (20), title })`:
+  rows `tex = value` on the HUD, value re-read every frame (numbers through `CH11.num`, strings as KaTeX); 'auto' is right on stages ≥ 700 px, top
+  otherwise. → `show()`, `hide()`, `flash(id)`, `mark(id)` / `unmark(id)` (truth-blue frame, instant), `set(id, { tex, color, value, dp, fixed, unit })`,
+  `value(id)` (the KaTeX shown), `rect(id)`, `rows()`, `inset()`, `region(pad)`, `destroy()`, `mobs`.
+- `CH11.eqs(scene, { place ('auto'), size (26), gap (10), maxNarrow (4), align ('left'), width (300) })`: a HUD column of equation lines beside the
+  figure (above it on a phone, where only the last `maxNarrow` stay). → `add(tex, { id, color, runTime })` → `{ label, anim }`,
+  `note(tex, { id, near })` → `{ label, anim }` (gray, 0.7 × size, under line `near`: a reason or a source), `line(id)`,
+  `replace(id, tex, { extra [labels | ids], key, runTime 1.2 })` (a TransformMatchingTex; the pieces of `extra` fly in, the extras stay),
+  `merge(ids, tex, { id, runTime })`, `remove(id)`, `clear()`, `rows()`, `rect(id)`, `inset()`, `region(pad)`, `mobs`.
+- `CH11.table(scene, { kinds (['tan']), from (1), to (89), dp (3), place ('auto'), size (18), rowsShown (9; 5 at the top or bottom) })`: a gray-framed
+  table of ratios with a header ("angle", sin, cos, tan) over a window of rows, a display only. → `show()`, `hide()`, `scrollTo(deg, { runTime 0.8 })`
+  (deg's row to the middle), `highlight(deg, { kind })` Anim (truth-blue frame around the row or one cell), `unhighlight()`, `value(kind, deg)`,
+  `cell(kind, deg)` → `E.Label` (an `extra` for `eqs.replace`), `rowRect(deg)`, `top()`, `inset()`, `region(pad)`, `destroy()`, `mobs`.
+
+**Rebuilds.** Keep what an explore needs in `ctx.store` (for example `h.on('release', (e) => { ctx.store.saved = e.p; })`); on a rebuild call
+`h.setDraft(ctx.store.saved)` and then `h.lock()`. The triangle, its altitude, the role words and the readout follow through function points
+(`CH11.right(scene, { A, B, C: () => h.p() })`), so the replayed picture and numbers are the explored ones. `releases` is not restored.
+
+```js
+const track = CH11.onCircle([0, -1.5], 4, { from: 30, to: 150, snapDeg: 2 });
+let C = () => track.at(70);
+const T = CH11.right(ctx.scene, { A: [-4, -1.5], B: [4, -1.5], C: () => C() }, { sides: { BC: { color: K.gold, label: 'a' }, CA: { color: K.pink, label: 'b' } } });
+const alt = T.altitude({ h: { color: K.teal, label: 'h' }, x: { color: K.violet, label: 'x' }, y: { color: K.lav, label: 'y' } });
+const rd = CH11.readout(ctx.scene, [{ id: 'h2', tex: 'h^2', value: () => alt.info().h ** 2, color: K.teal },
+  { id: 'xy', tex: 'x \\cdot y', value: () => alt.info().x * alt.info().y, color: K.violet }]);
+ctx.frameNow([-4.8, -2.6, 4.8, 2.9], { insets: rd.inset() });
+await ctx.play(T.show(), rd.show());
+await ctx.play(alt.show());
+const h = CH11.handle(ctx.scene, C(), { id: 'C', project: track, value: (p) => track.deg(p), valueText: (p) => `${CH11.num(track.deg(p))} degrees` });
+C = () => h.p();
+h.on('release', (e) => { ctx.store.saved = e.p; ctx.poke(); });
+if (ctx.store.saved) h.setDraft(ctx.store.saved);
+if (ctx.rebuilding) h.lock(); else await ctx.explore({ done: () => h.releases.length >= 1 });
+```

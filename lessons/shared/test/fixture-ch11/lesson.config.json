@@ -1,0 +1,1 @@
+{"title": "Chapter 11 Fixture", "scripts": ["../shared/src/ch6.js", "../shared/src/ch11.js", "lesson.js"], "guide": null, "quote": {"text": "Fixture quote text for the build tests.", "who": "Nobody (1 BC - 2 AD)", "source": "Fixture, 1999", "attributed": false}}
