@@ -78,7 +78,6 @@ export const ACT = {
   posts: { right: clickSel('[data-opt="two"]'), wrong: clickSel('[data-opt="one"]'), three: clickSel('[data-opt="three"]') },
   'any-two': { right: dragB },
   abc: { right: clickSel('[data-opt="no"]'), wrong: clickSel('[data-opt="yes"]') },
-  tripod: { right: clickSel('[data-opt="wobble"]'), wrong: clickSel('[data-opt="steady"]') },
   'five-lines': { right: (page) => joinPairs(page, PAIRS) },
   six: { right: tapWorld([0, -6.6]), wrong: tapWorld([-1.5, -6.6]) },
   'your-turn': { right: clickSel('[data-opt="n45"]'), wrong: clickSel('[data-opt="n90"]'), other: clickSel('[data-opt="n50"]') },

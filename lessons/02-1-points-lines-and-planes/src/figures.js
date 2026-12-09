@@ -1,4 +1,4 @@
-// Line art for "Points, Lines, and Planes": a desert from above, posts and strings, a camera on its stand,
+// Line art for "Points, Lines, and Planes": a desert from above, posts and strings,
 // boards, a dog and a girl with a ruler. Everything is new, stroke-only, and drawn in world units (y up).
 // Colors: lavender is the words "point", "line", "plane" and the plane's surface; periwinkle is the lines the learner draws and their count;
 // the learner's guess is yellow and the truth blue; green and red only mean right and wrong; teal is the ruler's two numbers.
@@ -45,7 +45,7 @@
   const closedPath = (pts, o = {}) => Poly(pts, Object.assign({ stroke: K.text, width: 2, closed: true }, o));
 
   // ---------------------------------------------------------------- the desert from above
-  // faint dune contours (grey), the same every time
+  // faint dune contours (gray), the same every time
   function dunes() {
     const out = [];
     for (let k = 0; k < 7; k++) {
@@ -93,37 +93,10 @@
     return out;
   }
   const straightPts = (a, b, n = 30) => [...Array(n)].map((_, i) => [a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)]);
-  // a dashed grey mark for the gap between a line and a point it misses
+  // a dashed gray mark for the gap between a line and a point it misses
   const gapMark = (a, b) => line(a, b, { stroke: K.muted, width: 2, style: { dash: '4 4' }, z: 11 });
 
-  // ---------------------------------------------------------------- a camera on a stand (three or four legs), oblique view
-  // returns { rock: mobs that move when the stand rocks, ground: the marks on the floor, feet: [point], tip }
-  function stand(c, legs, o = {}) {
-    const gy = c[1], rx = 1.55, ry = 0.55, top = gy + 2.05;
-    const angles = legs === 3 ? [270, 30, 150] : [315, 45, 135, 225];
-    const shortIdx = legs === 4 ? 3 : -1, lift = 0.32;
-    const feet = angles.map((a, i) => {
-      const p = [c[0] + rx * Math.cos(a * Math.PI / 180), gy + ry * Math.sin(a * Math.PI / 180)];
-      return i === shortIdx ? [p[0], p[1] + lift] : p;
-    });
-    const ground = angles.map((a) => { const p = [c[0] + rx * Math.cos(a * Math.PI / 180), gy + ry * Math.sin(a * Math.PI / 180)]; return closedPath(ellipse(p, 0.26, 0.09, 16), { stroke: K.dune, width: 1.4, z: 2 }); });
-    const rock = [];
-    const mount = [c[0], top];
-    for (const f of feet) rock.push(line(mount, f, { width: 2.2, z: 8 }));
-    for (const f of feet) rock.push(new Dot(f, { r: 4.5, style: { fill: K.text, stroke: 'none' }, z: 9 }));
-    const bx = c[0], by = top;
-    // the camera: a box with a lens on its front
-    rock.push(closedPath([[bx - 0.7, by], [bx + 0.7, by], [bx + 0.7, by + 0.8], [bx - 0.7, by + 0.8]], { width: 2, z: 8 }));
-    rock.push(closedPath([[bx - 0.7, by + 0.8], [bx + 0.7, by + 0.8], [bx + 0.95, by + 1.0], [bx - 0.45, by + 1.0]], { width: 2, z: 8 }));
-    rock.push(path([[bx + 0.7, by], [bx + 0.95, by + 0.2], [bx + 0.95, by + 1.0]], { width: 2, z: 8 }));
-    rock.push(closedPath(circle([bx, by + 0.4], 0.24, 22), { width: 2, z: 8 }));
-    const pivot = [c[0], gy];
-    return { rock, ground, feet, pivot, mount, top };
-  }
-  // a flat board in oblique view: centre c, half-width a along x, half-depth b along the slanted direction
-  function boardPts(c, a = 2.1, b = 0.9, shear = [0.8, 0.78]) {
-    return [[-a, -b], [a, -b], [a, b], [-a, b]].map(([s, t]) => [c[0] + s + shear[0] * t, c[1] + shear[1] * t]);
-  }
+  // a flat board in oblique view (lavender, faintly filled)
   const board = (pts, o = {}) => closedPath(pts, Object.assign({ stroke: K.lav, width: 2, fill: K.lav, fillOpacity: 0.16, z: 4 }, o));
   // ---------------------------------------------------------------- the dog and the girl (the ruler is a shared widget)
   // The dog faces us with its mouth open; the corners of its mouth are at x0 and x1, on the line y = yLip.
@@ -155,7 +128,7 @@
   }
   // The girl stands at the left and holds the ruler's end at `hand`.
   function girl(hand) {
-    const hx = hand[0] - 1.35, hy = hand[1] + 1.6;           // centre of her head
+    const hx = hand[0] - 1.35, hy = hand[1] + 1.6;           // center of her head
     const out = [];
     out.push(closedPath(circle([hx, hy], 0.62, 30), { width: 2, z: 6 }));
     // hair: a cap over the top and two pigtails
@@ -179,6 +152,6 @@
   const ring = (p, r, color = K.text, width = 1.6) => new Dot(p, { r, style: { fill: 'none', stroke: color, width }, z: 20 });
 
   const FIG = { K, spline, soften, circle, ellipse, path, closedPath, line, dunes, bird, smallPost, post, footOf, POST_H, slackPts, resample, straightPts, gapMark,
-    stand, boardPts, board, dog, girl, tex, word, ring, ap };
+    board, dog, girl, tex, word, ring, ap };
   root.FIG = FIG;
 })(window);

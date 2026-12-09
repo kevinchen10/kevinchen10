@@ -24,7 +24,6 @@ export default {
     // a drop near the last place does not count (the second step), three places apart open Continue
     'any-two': { right: anyTwo },
     abc: pick('no', 'yes'),
-    tripod: pick('wobble', 'steady'),
     'five-lines': {
       right: async (h) => {
         if (!/lines 0/.test(await h.screenText())) h.problem('"lines 0" not on screen');

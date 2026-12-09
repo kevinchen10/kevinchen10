@@ -83,12 +83,15 @@ test('posts: each answer to “how many posts” gets its own caption', async ()
   await ctx.close();
 });
 
-test('the camera stand: three legs rest flat, and a wrong answer still ends on “rocks”', async () => {
+test('the plane settles onto the same A, B and C, and is named M', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'tripod', 'wrong', 800);
-  assert.match(await caption(page), /It can rock/);
-  assert.match(await stageText(page), /3 legs/);
-  assert.match(await stageText(page), /4 legs/);
+  await goTo(page, await idx(page, 'plane'));
+  await settle(page);
+  assert.match(await caption(page), /we name this one/);
+  const st = await stageText(page);
+  for (const id of ['A', 'B', 'C']) assert.match(st, new RegExp(`\\b${id}\\b`), `${id} is still on screen`);
+  assert.match(st, /plane\s*M/);
+  assert.doesNotMatch(st, /legs/);
   await ctx.close();
 });
 
@@ -99,8 +102,12 @@ test('the confession asks which rule two straight lines through A and B would br
   assert.match(learn, /two straight lines both passed through \$A\$ and \$B\$\. Which rule would that break\?/);
   await goTo(page, await idx(page, 'bent'));
   await settle(page);
-  assert.match(await caption(page), /two points determine exactly one line/);
-  assert.match(await caption(page), /cross at most once/, 'the second caption is on screen once the lines straighten');
+  assert.match(await caption(page), /Which rule would that break\?/, 'the question stays up: no answer on the same step');
+  await goTo(page, await idx(page, 'one-line'));
+  await settle(page);
+  assert.match(await caption(page), /That breaks rule one/);
+  assert.match(await caption(page), /indirect proof/);
+  assert.match(await caption(page), /cross at most once/);
   await ctx.close();
 });
 
