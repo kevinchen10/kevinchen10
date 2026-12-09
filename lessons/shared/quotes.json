@@ -408,12 +408,12 @@
     "answer": "The pin P. A turn about a center leaves its center fixed, and Euler says that for a sphere turned about its center there is always a whole line of fixed points, the axis."
   },
   "08-5-congruence-and-isometries": {
-    "text": "Things which coincide with one another are equal to one another.",
-    "who": "Euclid (fl. 300 BC)",
-    "source": "Elements, Book I, Common Notion 4 (trans. T. L. Heath, 1908)",
+    "text": "Mathematics is the art of giving the same name to different things.",
+    "who": "Henri Poincaré (1854–1912)",
+    "source": "“The Future of Mathematics”, 1908; in Science and Method (trans. Francis Maitland, 1914)",
     "attributed": false,
-    "ask": "The puzzle asks you to lay one horse drawing on the other. If a rotation can make them coincide, what does Euclid say about them?",
-    "answer": "They are equal, which we call congruent. An isometry that carries one figure exactly onto the other shows the figures are congruent, even when they are not polygons."
+    "ask": "Drawing A shows two horses, one upside down. What single name can we give them, and why does a half-turn earn them that name?",
+    "answer": "Congruent. A half-turn carries one horse exactly onto the other, and a rotation changes no length or angle. Any isometry that carries one figure onto another shows the two are congruent, even when they are not polygons."
   },
   "08-6-symmetry": {
     "text": "Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?",

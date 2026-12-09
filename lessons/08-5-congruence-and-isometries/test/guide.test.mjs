@@ -50,8 +50,8 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   for (const s of ['congruent', 'isometry', 'composite', 'perpendicular bisector', 'Isometry Triangle Theorem', 'Equidistant Points Theorem', 'S.S.S.',
     'half-turn', 'O (0, 0)', 'A (−5.6, 1.8)', 'D (1.885, −3.598)', 'B′ (−0.516, −0.181)', 'C″ (4.689, −4.384)', 'O (−1, 6.2)', 'E (3.6, 1.6)', 'B′ (0.6, 2.2)', '50°', '3.4', 'horse', 'pentagon']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
-  // the quote's source names a part of Euclid's Elements ("Book I"), which is not the course's text
-  assert.doesNotMatch(text.replace(/Elements, Book I\b/g, ''), /\bbook\b/i, 'the guide never mentions the book');
+  assert.doesNotMatch(text, /\bbook\b/i, 'the guide never mentions the book');
+  assert.ok(text.includes('the same name to different things') && text.includes('Poincaré'), 'the opening quote and its author');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();
 });
