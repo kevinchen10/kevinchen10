@@ -2,16 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, textC, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, drag } from './util.mjs';
 
-const GUESS = ['hard', 'inside', 'proof', 'jade', 'bisect', 'your-turn'];
+const GUESS = ['hard', 'inside', 'proof', 'bisect', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/−/g, '-');
-const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'proof-subst', 'confess', 'jade-rays', 'jade-labels', 'jade-eq', 'jade-add', 'jade-solve', 'jade', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
+const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-add', 'proof-end', 'proof-subst', 'confess', 'bisect', 'bisects', 'halves', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
 const waitMode = (page, m) => page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 60000 });
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 38 designed beats, in order');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 34 designed beats, in order');
   for (const b of beats) {
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
@@ -205,21 +205,6 @@ test('proof: the blank fills in blue with the Protractor Postulate; the ruler pi
   await ctx.close();
 });
 
-test('jade: x = 6 gives 29, 57 and 86 degrees; picking 6 gets its own explanation', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'jade', 'right', 3500);
-  const seen = norm(await stageText(page));
-  for (const s of ['x=6', '29+57=86', '14x+2=15x-4']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.ok((await textC(page, '#caption')).includes('=86.Checkwiththeparts:29+57=86'));
-  await goTo(page, await idx(page, 'jade'));
-  await waitMode(page, 'asking');
-  await ACT.jade.wrong(page);
-  await page.evaluate(() => document.getElementById('next').click());
-  await waitMode(page, 'done');
-  assert.match(await text(page, '#caption'), /6 is x, not the angle/);
-  await ctx.close();
-});
-
 test('bisect: 55 gives 35 and 35, then the word and the theorem; 45 is explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'bisect', 'right', 3500);
@@ -242,7 +227,7 @@ test('your turn: EX at 160 makes 70 on each side of ED; the tempting 55 is expla
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'right', 3000);
   const seen = norm(await stageText(page));
-  for (const s of ['90-20=70', '160-90=70']) assert.ok(seen.includes(s), `lacks ${s}`);
+  for (const s of ['90-20=70', 'x=70+90', 'x=160']) assert.ok(seen.includes(s), `lacks ${s}`);
   assert.ok((await textC(page, '#caption')).includes('160.ED,at90,isinthemiddle:90-20=70'));
   await goTo(page, await idx(page, 'your-turn'));
   await waitMode(page, 'asking');
@@ -274,6 +259,41 @@ test('resolve: the learner’s held answer returns; the date line at 6 p.m. has 
   const seen = await stageText(page);
   for (const s of ['0', '45', '105']) assert.ok(seen.split(/\s+/).includes(s), `lacks coordinate ${s}`);
   assert.match(await text(page, '#caption'), /15° an hour/);
+  await ctx.close();
+});
+
+test('proof steps: step 3 appears only after the guess; step 4 adds, then b and −b drop out; step 5 substitutes ∡AOC', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'proof'));
+  await waitMode(page, 'asking');
+  assert.ok(!norm(await stageText(page)).includes('=b-a'), 'step 3 waits for the guess');
+  await goTo(page, await idx(page, 'proof-add'));
+  await waitMode(page, 'done');
+  await page.waitForTimeout(800);
+  assert.ok(norm(await stageText(page)).includes('∡AOB+∡BOC=(b-a)+(c-b)'), 'step 4 adds the two lines');
+  await goTo(page, await idx(page, 'proof-end'));
+  await waitMode(page, 'done');
+  await page.waitForTimeout(800);
+  let seen = norm(await stageText(page));
+  assert.ok(seen.includes('∡AOB+∡BOC=c-a') && !seen.includes('(c-b)'), 'step 4 rewritten to c − a');
+  await goTo(page, await idx(page, 'proof-subst'));
+  await waitMode(page, 'done');
+  await page.waitForTimeout(800);
+  seen = norm(await stageText(page));
+  assert.ok(seen.includes('∡AOB+∡BOC=∡AOC'), 'step 5 reads the theorem');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('[data-row="s4"][data-cell="r"]')].some((e) => /Substitution/.test(e.textContent))), 'step 5 has its reason');
+  await ctx.close();
+});
+
+test('halves: as ED turns and comes back, EX stays halfway and the rows end at 35 = ½ · 70', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'halves'));
+  await waitMode(page, 'done');
+  await page.waitForTimeout(800);
+  const seen = norm(await stageText(page));
+  for (const s of ['55-20=35=90-55', '35=35']) assert.ok(seen.includes(s), `lacks ${s}`);
+  assert.match(seen, /35=\S{0,3}(12|21)\S{0,3}70/, 'the half against the whole: 35 = ½ · 70 (KaTeX puts the 2 of ½ first in the page text)');
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 

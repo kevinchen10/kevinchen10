@@ -22,7 +22,6 @@ export default {
       },
     },
     proof: pick('prot', 'ruler'),
-    jade: pick('d86', 'd6'),
     bisect: { right: (h) => h.tapWorld([1.835, 2.621]), wrong: (h) => h.tapWorld([2.263, 2.263]) },
     'your-turn': { right: (h) => h.tapWorld([-3.007, 1.094]), wrong: (h) => h.tapWorld([1.835, 2.621]) },
   },
