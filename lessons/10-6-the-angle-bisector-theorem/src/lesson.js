@@ -584,15 +584,9 @@
     await ctx.play(LaggedStart(['ON', 'OR', 'RA', 'NA'].map((k) => Write(a.l[k], { runTime: 0.5 })), { lagRatio: 0.3 }));
   });
 
-  const AON_OPTS = [{ id: 'a40', text: '40' }, { id: 'a225', text: '22.5' }, { id: 'a35', text: '35' }];
-  const AON_SAY = {
-    a40: ['40. The theorem gives $\\tfrac{15}{20} = \\tfrac{30}{NA}$, and the Means-Extremes Property turns that into 15 · NA = 600, so NA = 40.', [TP('NA')]],
-    a225: ['22.5 pairs $OR$ with NA, the side it doesn\'t touch. Each piece goes with the side it touches: $OR$ with $ON$, so NA = 40.', [TV('OR'), TG('ON')]],
-    a35: ['35 adds 5, as $RA$ adds 5 to $OR$. But a proportion multiplies, it doesn\'t add: $\\tfrac{15}{20} = \\tfrac{30}{NA}$ gives NA = 40.', [TT('RA'), TV('OR')]],
-  };
-  beat('aon-guess', {
-    learn: 'How long is $NA$?',
-    teach: 'Tap 40, 22.5 or 35 below.',
+  beat('aon-solve', {
+    learn: 'Each piece goes with the side it touches, so $\\tfrac{15}{20} = \\tfrac{30}{NA}$. The Means-Extremes Property gives 15 · $NA$ = 600, so $NA$ = 40 millimeters.',
+    teach: 'Watch the proportion solve.',
     ask: 'In △AON, NR bisects ∠ONA, OR = 15, RA = 20 and ON = 30. How long is NA?',
     answer: '40 mm. The Angle Bisector Theorem gives OR/RA = ON/NA, so 15/20 = 30/NA; the Means-Extremes Property gives 15 · NA = 20 · 30 = 600, so NA = 40.',
   }, async (ctx) => {
@@ -600,23 +594,14 @@
     paint(ctx, [TP('NA')]);
     ctx.say();
     const eq = S.eqs, a = S.aon;
-    const w = (S.opts = options(ctx, AON_OPTS));
-    await ctx.play(cam(ctx, BIS.AON_BOX, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'a40' });
-    const s = AON_SAY[g] || AON_SAY.a40;
-    paint(ctx, s[1]);
-    ctx.say(s[0], 'NA = 40 mm.');
-    await ctx.play(w.reveal('a40'));
     await ctx.play(eq.add(`\\dfrac{${vio('OR')}}{${teal('RA')}} = \\dfrac{${gold('ON')}}{${pink('NA')}}`, { id: 'q' }).anim);
-    await ctx.play(cam(ctx, BIS.AON_BOX, ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
+    await ctx.play(cam(ctx, BIS.AON_BOX, eq.inset(), 0.4));
     await ctx.play(eq.replace('q', `\\dfrac{${vio('15')}}{${teal('20')}} = \\dfrac{${gold('30')}}{${pink('NA')}}`,
       { extra: [a.l.OR, a.l.RA, a.l.ON], key: [['OR', null], ['RA', null], ['ON', null], [null, '15'], [null, '20'], [null, '30']], runTime: 1.4 }));
     await ctx.play(eq.add(`15 \\cdot ${pink('NA')} = 600`, { id: 'q2' }).anim);
     await ctx.play(eq.add(`${pink('NA')} = ${pink('40')}`, { id: 'q3' }).anim);
     a.l.NA.setContent('40');
     await ctx.play(Indicate(a.l.NA, { scale: 1.4, runTime: 0.8 }));
-    await ctx.wait(1);
   });
 
   beat('aon-second', {
@@ -629,7 +614,7 @@
     paint(ctx, [TV('OU'), TT('UN')]);
     ctx.say();
     const eq = S.eqs, a = S.aon, sc = ctx.scene, r = arcR(ctx);
-    await ctx.play(AnimGroup([S.opts.hide(), eq.clear(), fadeOf([a.NR.mobs, a.dR, a.names.R, a.arcs], 0.5)]));
+    await ctx.play(AnimGroup([eq.clear(), fadeOf([a.NR.mobs, a.dR, a.names.R, a.arcs], 0.5)]));
     await ctx.play(cam(ctx, BIS.AON_BOX, eq.inset(), 0.5));
     // AO is one side now: gold, 35
     const seg = (p, q, c, o = {}) => CH5.seg(sc, p, q, Object.assign({ color: c, width: 2.5, z: 9 }, o));

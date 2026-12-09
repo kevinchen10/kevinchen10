@@ -202,15 +202,10 @@ test('the proof: not necessarily similar (A.A. and S.A.S. get their own reasons)
   await ctx.close();
 });
 
-test('△AON: NA = 40 (22.5 and 35 get their own reasons), then OU = 14 and UN = 16', async () => {
-  const a = await guessWith(LAPTOP, 'aon-guess', 'a225');
-  assert.match(await captionOf(a.page), /^22\.5 pairs .*OR.* with NA, the side it doesn't touch/);
-  await a.ctx.close();
-  const b = await guessWith(LAPTOP, 'aon-guess', 'a35');
-  assert.match(await captionOf(b.page), /^35 adds 5/);
-  await b.ctx.close();
-  const { ctx, page, errors } = await guessWith(LAPTOP, 'aon-guess', 'a40');
-  assert.match(await captionOf(page), /^40\. The theorem gives/);
+test('△AON: NA = 40, solved on screen with no boxes, then OU = 14 and UN = 16', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'aon-solve')); await settle(page); await page.waitForTimeout(300);
+  assert.equal(await page.locator('[data-opt]').count(), 0);
   await has(page, '2015=NA30'); await has(page, '15⋅NA=600'); await has(page, 'NA=40'); await has(page, '40');
   await goTo(page, await idx(page, 'aon-second')); await settle(page); await page.waitForTimeout(300);
   await has(page, 'AO=15+20=35'); await has(page, '35'); await has(page, 'UNOU=ANAO=87');
@@ -259,7 +254,7 @@ test('first-timer order: shown before asked, named after the picture, no confess
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['contest', 'symmetric', 'lopsided', 'flat', 'edges-guess', 'bisects', 'drag-apex', 'theorem', 'name', 'similar-try', 'need-parallel', 'idea',
-    'extend', 'split', 'isosceles-guess', 'corr', 'alt', 'angles-chain', 'iso-sides', 'substitute', 'aon', 'aon-guess', 'aon-second', 'aon-parts', 'your-turn',
+    'extend', 'split', 'isosceles-guess', 'corr', 'alt', 'angles-chain', 'iso-sides', 'substitute', 'aon', 'aon-solve', 'aon-second', 'aon-parts', 'your-turn',
     'your-turn-why', 'oer-kind', 'resolve', 'midpoint', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

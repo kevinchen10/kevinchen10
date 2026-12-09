@@ -15,7 +15,7 @@ const WORLD = {
   contest: CONTEST, symmetric: SYM, lopsided: PLANE, flat: PLANE, 'edges-guess': PLANE, bisects: PLANE, 'drag-apex': PLANE, theorem: PLANE, name: PLANE,
   'similar-try': PLANE, 'need-parallel': PLANE, idea: PLANE, extend: PLANE, split: PLANE, 'isosceles-guess': PLANE, corr: PLANE, alt: PLANE,
   'angles-chain': PLANE, 'iso-sides': PLANE, substitute: PLANE,
-  aon: AON, 'aon-guess': AON, 'aon-second': AON, 'aon-parts': AON,
+  aon: AON, 'aon-solve': AON, 'aon-second': AON, 'aon-parts': AON,
   'your-turn': OER, 'your-turn-why': OER, 'oer-kind': OER,
   resolve: PLANE, midpoint: SYM, takeaway: null, teaser: TEASER,
 };
@@ -41,7 +41,6 @@ export default {
     },
     'similar-try': pick('no', 'aa'),
     'isosceles-guess': pick('iso', 'equi'),
-    'aon-guess': pick('a40', 'a225'),
     'your-turn': pick('r30', 'r45'),
   },
 };

@@ -4,7 +4,7 @@
   const summary = {
     overview: {
       bigIdea: 'The bisector of a triangle\'s angle cuts the opposite side into two pieces in the same ratio as the two sides beside that angle, each piece going with the side it touches. A lopsided paper airplane shows it: its center line still halves the nose angle, so its back edge is cut 7 to 8, like its 7-inch and 8-inch front edges.',
-      time: 'About 14 minutes in teaching mode, with a minute for each of the five predictions and two for the drag. Learning mode runs a little longer because the student reads the narration.',
+      time: 'About 14 minutes in teaching mode, with a minute for each of the four predictions and two for the drag. Learning mode runs a little longer because the student reads the narration.',
     },
     concepts: [
       { name: 'Symmetric and lopsided planes; the center line bisects the nose angle', beats: ['contest', 'symmetric', 'lopsided', 'flat', 'edges-guess', 'bisects'],
@@ -15,7 +15,7 @@
         how: 'Similar triangles would give proportional sides, but △ABD and △DBC share only ∡1 = ∡2 (their other angles are 73° and 82° against 57° and 98°), so they need not be similar; S.A.S. Similarity would need the sides around ∡1 and ∡2 in proportion (BA/BD = BD/BC), which nothing gives, and the angles at A and C differ (73° and 57°). The Side-Splitter Theorem gives ratios like AD/DC, but only with a line parallel to a side of a triangle, and none is.' },
       { name: 'The proof: a parallel through C, the Side-Splitter Theorem, an isosceles triangle', beats: ['idea', 'extend', 'split', 'isosceles-guess', 'corr', 'alt', 'angles-chain', 'iso-sides', 'substitute'],
         how: 'BD already cuts AC into AD and DC; the Side-Splitter Theorem would apply if BD were parallel to a side of some triangle. Gray parallels to BD sweep across and stop at C: a new triangle with a corner at C has side AC, which BD cuts into exactly AD and DC. BD also passes through B, so AB is extended past B to meet that line at E. In △AEC, BD ∥ EC, so the Side-Splitter Theorem gives AD/DC = AB/BE. The class names the kind of △BCE (isosceles). ∡3 = ∡1 (Corresponding Angles Property, transversal AE) and ∡4 = ∡2 (Alternate Interior Angles Property, transversal BC); since ∡1 = ∡2, substitution gives ∡3 = ∡4, so BE = BC (Isosceles Triangle Converse). Substituting BC for BE: AD/DC = AB/BC.' },
-      { name: 'Using the theorem: each piece goes with the side it touches', beats: ['aon', 'aon-guess', 'aon-second', 'aon-parts', 'your-turn', 'your-turn-why', 'oer-kind'],
+      { name: 'Using the theorem: each piece goes with the side it touches', beats: ['aon', 'aon-solve', 'aon-second', 'aon-parts', 'your-turn', 'your-turn-why', 'oer-kind'],
         how: 'In △AON, NR bisects ∠ONA with OR = 15, RA = 20, ON = 30: OR/RA = ON/NA gives 15 · NA = 600, NA = 40. Then AU bisects ∠OAN: OU/UN = AO/AN = 35/40 = 7/8, so OU is 7 parts and UN 8 parts of one size; gray ticks cut ON = 30 into 7 + 8 = 15 parts of 2 mm, so OU = 7 · 2 = 14 and UN = 8 · 2 = 16. Your turn: △OER, perimeter 120 mm, RV bisects ∠ORE, OV = 18, VE = 27: RO/RE = 2/3, and RO + RE + 45 = 120 becomes RO + RE = 75 = 5 parts of 15, so RO = 30 and RE = 45. Swapping them pairs each side with the far piece; RO and OV meet at O. Finally OE = 45 = RE, so △OER is isosceles.' },
       { name: 'Back to the plane', beats: ['resolve', 'midpoint'],
         how: 'The center line bisects the nose angle, so AD/DC = AB/BC = 7/8 (the 7 and the 8 drop in from the edge labels); the saved guess is judged. The plane morphs back to symmetric with both ratios live: they reach 1 together, and D becomes the midpoint of the back edge.' },
@@ -33,9 +33,9 @@
         onScreen: '△ABC with the bisector BD; E on line AB extended past B with CE ∥ BD; △BCE with angles 25°, 25° and 130° in this figure.',
         predict: 'Are △ABD and △DBC similar (not necessarily); what kind of triangle is △BCE (isosceles).',
         reveal: 'BE = BC = 8, so AD/DC = AB/BE becomes AD/DC = AB/BC.' },
-      { name: '△AON', beats: ['aon', 'aon-guess', 'aon-second', 'aon-parts'],
+      { name: '△AON', beats: ['aon', 'aon-solve', 'aon-second', 'aon-parts'],
         onScreen: 'NR bisects ∠ONA; OR = 15 mm, RA = 20 mm, ON = 30 mm. Then AU bisects ∠OAN.',
-        predict: 'How long is NA: 40, 22.5 or 35.',
+        predict: 'No prediction; the proportion is solved on screen.',
         reveal: 'NA = 40 (15/20 = 30/NA). Then OU/UN = 35/40 = 7/8; ON = 30 is 15 parts of 2 mm, so OU = 14 and UN = 16.' },
       { name: '△OER (your turn)', beats: ['your-turn', 'your-turn-why', 'oer-kind'],
         onScreen: 'RV bisects ∠ORE; OV = 18 mm, VE = 27 mm; the perimeter is 120 mm.',
@@ -76,7 +76,7 @@
       'iso-sides': 'The notes go; BC and BE flash with the arcs facing them; BE turns solid pink; one pink tick on BE and on BC; BE = BC writes.',
       'substitute': 'BE fades from the proportion and BC flies in from the line BE = BC: AD/DC = AB/BC; E, CE and the proof marks fade; the four colored sides flash.',
       'aon': 'The screen clears; △AON draws on with ON gold, OR violet, RA teal, NA pink; NR white with two lavender arcs at N, one tick across each; labels 30, 15, 20 and "?".',
-      'aon-guess': 'Three boxes: 40, 22.5, 35. After the tap OR/RA = ON/NA writes, the 15, 20 and 30 fly in from the figure, then 15 · NA = 600 and NA = 40; the "?" becomes 40.',
+      'aon-solve': 'OR/RA = ON/NA writes, the 15, 20 and 30 fly in from the figure, then 15 · NA = 600 and NA = 40; the "?" becomes 40.',
       'aon-second': 'NR and its arcs fade; OA becomes one gold side, labeled 35 (AO = 15 + 20 = 35 writes); AU draws with ticked lavender arcs at A; ON splits at U into violet OU and teal UN, the 30 still showing; OU/UN = AO/AN = 7/8 writes.',
       'aon-parts': 'AO = 35 goes; 14 gray ticks cut ON into 15 equal parts, the 7th at U; ON and its 30 flash; 30 ÷ 15 = 2, OU = 7 · 2 = 14 and UN = 8 · 2 = 16 write; the 30 gives way to 14 (violet) and 16 (teal).',
       'your-turn': 'The screen clears; △OER with RO gold "?", RE pink "?", OV violet 18, VE teal 27, RV white with ticked lavender arcs at R; a gray line ρ△OER = 120. Three boxes (a red cross marks a wrong pick); after the tap RO/RE = 18/27 = 2/3 and RO + RE + 45 = 120 write, the 45 and 120 fade as 75 arrives (RO + RE = 75), and the "?"s become 30 and 45.',
