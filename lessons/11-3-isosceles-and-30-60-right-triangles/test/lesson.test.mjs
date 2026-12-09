@@ -75,7 +75,7 @@ async function explore(page, id) {
   if (!DRAGS[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of DRAGS[id]) await dragWorld(page, a, b);
 }
-const OPT = { 'diagonal-guess': ['d42', 'd60'], simplest: ['r2', 'two'], 'idea-3060': ['eq', 'sq'], 'your-turn': ['r3', 'eight'] };
+const OPT = { 'diagonal-guess': ['d42', 'd60'], 'idea-3060': ['eq', 'sq'], 'your-turn': ['r3', 'eight'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
   await page.locator(`[data-opt="${OPT[id][wrong ? 1 : 0]}"]`).click();
@@ -157,9 +157,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['simplest', 'two', /^2 adds the legs, but the Pythagorean Theorem adds their squares/],
-    ['simplest', 'onehalf', /^Close, but 1\.5\s*2\s*=\s*2\.25\s*, a bit too big\./],
-    ['idea-3060', 'sq', /^A square has four sides\. The two copies make a triangle with 60° at every corner: equilateral\. Its equal sides would tie c to a\./],
+  const cases = [['idea-3060', 'sq', /^A square has four sides\. The two copies make a triangle with 60° at every corner: equilateral\. Its equal sides would tie c to a\./],
     ['idea-3060', 'eq', /^Equilateral: .*Its equal sides would tie c to a\./],
     ['idea-3060', 'iso', /^The top angle becomes 30\s*∘\s*\+\s*30\s*∘\s*, which is 60°, not 90°\..*Its equal sides would tie c to a\./],
     ['your-turn', 'r2', /multiplier for the isosceles right triangle\. With 30\s*∘ and 60\s*∘ the multiplier is/]];
@@ -228,11 +226,11 @@ test('the held guess: the tablet pick waits, until the resolve judges it with th
   await ctx.close();
 });
 
-test('the lesson’s numbers and moving equations: √2 from legs 1, c = a√2, c = 2a, b² = 3a², b = a√3', async () => {
+test('the lesson’s numbers and moving equations: c² = 1,800 from the tablet’s legs 30, c = a√2, c = 2a, b² = 3a², b = a√3', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return (await labelsText(page)).join(' | '); };
   let t = await at('simplest-root');
-  assert.match(t, /(^| )2\s*=\s*c\s*2/); assert.match(t, /≈\s*1\.414/);
+  assert.match(t, /1,800\s*=\s*c\s*2/); assert.match(t, /c\s*=\s*√?\s*1,800/); assert.match(t, /(^| )30( \||$)/);
   t = await at('confess');
   assert.match(t, /c\s*÷\s*a\s*=\s*1\.41421356/);
   t = await at('proof-sum');
@@ -293,7 +291,7 @@ test('explores: Continue stays locked until three new sizes (isosceles) and two 
   await ctx.close();
 });
 
-test('first-timer order: shown before asked, simplest case first, measuring then a confession then the proof', async () => {
+test('first-timer order: shown before asked, the tablet’s case first, measuring then a confession then the proof', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
@@ -315,7 +313,7 @@ test('first-timer order: shown before asked, simplest case first, measuring then
   assert.ok(g['two-triangles'].learn.includes('*isosceles right triangle*'));
   assert.ok(g['thirty-sixty'].learn.includes('*30°-60° right triangle*'));
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['diagonal-guess', /42|sqrt\{2\}|√2/], ['simplest', /sqrt\{2\}|√2|1\.414/], ['idea-3060', /equilateral/i], ['your-turn', /4\s*\\sqrt|6\.9/]]) {
+  for (const [id, re] of [['diagonal-guess', /42|sqrt\{2\}|√2/], ['idea-3060', /equilateral/i], ['your-turn', /4\s*\\sqrt|6\.9/]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();

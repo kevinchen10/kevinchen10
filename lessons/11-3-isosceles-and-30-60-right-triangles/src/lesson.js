@@ -213,47 +213,32 @@
     await ctx.play(frame(ctx, isoRegion(ctx), {}, 0.6));
   });
 
-  const ONE_OPTS = [{ id: 'two', text: '2' }, { id: 'r2', text: '\\sqrt{2}', tex: true }, { id: 'onehalf', text: '1.5' }];
-  const ONE_SAY = {
-    r2: 'It’s $\\sqrt{2}$. The Pythagorean Theorem gives ${1^2 + 1^2 = 2 = c^2}\\text{,}$ so ${c = \\sqrt{2}}\\text{,}$ about 1.414.',
-    two: '2 adds the legs, but the Pythagorean Theorem adds their squares: ${1^2 + 1^2 = 2 = c^2}\\text{,}$ so ${c = \\sqrt{2}}\\text{.}$',
-    onehalf: 'Close, but ${1.5^2 = 2.25}\\text{,}$ a bit too big. ${c^2 = 2}\\text{,}$ so ${c = \\sqrt{2}}\\text{,}$ about 1.414.',
-  };
   beat('simplest', {
-    learn: 'Start with the simplest one: both legs 1. How long is the hypotenuse?',
-    teach: 'Tap 2, √2 or 1.5 below.',
-    ask: 'An isosceles right triangle has legs 1. How long is its hypotenuse?',
-    answer: '√2: by the Pythagorean Theorem 1² + 1² = 2 = c², so c = √2, about 1.414.',
+    learn: 'Back to the tablet: each leg of this triangle is 30. By the Pythagorean Theorem, ${30^2 + 30^2 = c^2}\\text{,}$ so ${c^2 = 1{,}800}\\text{.}$',
+    teach: 'Watch 30 go into the theorem.',
+    ask: 'The tablet’s triangle has legs 30 and 30. What does the Pythagorean Theorem give for c²?',
+    answer: '30² + 30² = 900 + 900 = 1,800 = c².',
   }, async (ctx) => {
     ctx.say();
-    const T = S.T;
-    const w = (S.opts = options(ctx, ONE_OPTS, { layout: 'row' }));
-    const i = { bottom: w.inset().bottom };
-    await ctx.play(AnimGroup([E.tween(S, { a: 1 }, { runTime: 1.2 }), frame(ctx, isoRegion(ctx, i, { a: 1 }), i, 1.2)]));
-    await ctx.play(LaggedStart([relabel(T.side('BC'), '1', K.gold), relabel(T.side('CA'), '1', K.gold), relabel(T.side('AB'), '?', K.peri)], { lagRatio: 0.3 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'r2' });
-    ctx.say(ONE_SAY[g] || ONE_SAY.r2, 'The hypotenuse is √2.');
-    await ctx.play(w.reveal('r2'));
-    // the side the answer is about; the pause also keeps a quick second tap on Continue from reading as a double-click
-    await ctx.play(AnimGroup([flashSeg(iA, iB, K.peri), Indicate(T.side('AB').label, { scale: 1.5, runTime: 1.2 })]));
+    const T = S.T, q = (S.eq = eqsOf(ctx));
+    await ctx.play(frame(ctx, isoRegion(ctx, q.inset()), q.inset(), 0.8));
+    await ctx.play(LaggedStart([relabel(T.side('BC'), '30', K.gold), relabel(T.side('CA'), '30', K.gold), relabel(T.side('AB'), '?', K.peri)], { lagRatio: 0.3 }));
+    await ctx.play(q.add(`${La}^2 + ${La}^2 = ${Lc}^2`, { id: 's1' }).anim);
+    await ctx.play(q.replace('s1', `${G30}^2 + ${G30}^2 = ${Lc}^2`, { extra: [T.side('BC').label, T.side('CA').label], key: [['a', null], ['a', null]], runTime: 1.4 }));
+    await ctx.play(q.replace('s1', `900 + 900 = ${Lc}^2`, { runTime: 1.2 }));
+    await ctx.play(q.replace('s1', `1{,}800 = ${Lc}^2`, { runTime: 1.2 }));
   });
 
   beat('simplest-root', {
-    learn: 'So ${c^2 = 2}\\text{,}$ and $c$ is ${\\sqrt{2}}\\text{,}$ the positive number whose square is 2: about 1.414.',
-    teach: 'Watch the two 1² become 2.',
-    ask: 'Why is the hypotenuse √2?',
-    answer: '1² + 1² = 2 = c², and c is a length, so c is the square root of 2 that isn’t negative: √2, about 1.414.',
+    learn: 'So ${c = \\sqrt{1{,}800}}\\text{:}$ exact, but hard to picture. How does the hypotenuse compare with the leg?',
+    teach: 'Watch the root cover 1,800.',
+    ask: 'How do we get c from c² = 1,800, and what question does that leave?',
+    answer: 'c is a length, so it is the square root of 1,800 that isn’t negative: c = √1800. That is exact but hides the pattern, so we ask how the hypotenuse compares with the leg.',
   }, async (ctx) => {
     ctx.say();
-    const q = (S.eq = eqsOf(ctx));
-    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, isoRegion(ctx, q.inset(), { a: 1 }), q.inset(), 0.6)]));
-    S.opts = null;
-    const one = col(K.gold, '1');
-    await ctx.play(q.add(`${one}^2 + ${one}^2 = ${Lc}^2`, { id: 's1' }).anim);
-    await ctx.play(q.replace('s1', `2 = ${Lc}^2`, { runTime: 1.2 }));
-    await ctx.play(q.add(`${Lc} = \\sqrt{2} \\approx 1.414`, { id: 's2' }).anim);
-    await ctx.play(relabel(S.T.side('AB'), '\\sqrt{2}', K.peri));
+    const q = S.eq;
+    await ctx.play(q.add(`${Lc} = \\sqrt{1{,}800}`, { id: 's2' }).anim);
+    await ctx.play(AnimGroup([flashSeg(iA, iB, K.peri), flashSeg(iC, iB, K.gold)]));
   });
 
   // ---------------------------------------------------------------- drag B: the same factor at every size

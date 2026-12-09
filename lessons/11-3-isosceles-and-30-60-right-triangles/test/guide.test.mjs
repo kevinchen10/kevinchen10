@@ -49,7 +49,7 @@ test('guide: names the lesson\'s own numbers and names, and never the source', a
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['Tigris', 'Euphrates', '1700 B.C.', '30√2', '1.41421', '42.4263', '1.41421356', 'Isosceles Right Triangle Theorem', 'Square Diagonal Corollary',
     '30°-60° Right Triangle Theorem', 'Equilateral Altitude Corollary', 'Isosceles Triangle Theorem', 'S.A.S.', 'c = 2a', 'b² = 3a²', 'b = a√3', 'c = a√2',
-    '4√3', '12 + 4√3', '18.9', '√3/2']) assert.ok(text.includes(s), `names ${s}`);
+    '4√3', '12 + 4√3', '18.9', '√3/2', '30² + 30² = 900 + 900 = 1,800', '30√3']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();
