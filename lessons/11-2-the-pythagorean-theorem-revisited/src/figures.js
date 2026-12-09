@@ -95,8 +95,12 @@
   // the hook's triangle: on the page (g = 0) growing to full size (g = 1)
   F.grow = (g) => ({ A: lerpP(F.pageMap(T.A), T.A, g), B: lerpP(F.pageMap(T.B), T.B, g), C: lerpP(F.pageMap(T.C), T.C, g) });
 
-  // ---------------------------------------------------------------- your turn: legs 6 and 8 (1 unit = 2), the same points as the 3-4-5 triangle
+  // ---------------------------------------------------------------- your turn: a rectangle 8 by 6 and its diagonal AB (1 unit = 2)
+  // the same points as the 3-4-5 triangle: the rectangle is A, C, B and its fourth corner R = A + B − C, so its sides are
+  // CB = 6 and CA = 8 and its diagonal is the hypotenuse AB
   const YT = { A: T.A, B: T.B, C: T.C, unit: 2, box: [-3.2, -1.5, 3.2, 3.1], legsBox: [-3.2, -2.4, 4.9, 3.1] };
+  YT.R = sub(add(T.A, T.B), T.C);
+  YT.rectBox = [-3.2, -3.0, 3.2, 3.1];
   // the two legs laid end to end under AB, from A: 6 (gold) then 8 (lavender), 14 in all
   YT.legY = -1.75;
   YT.legs = { a: [[-2.5, YT.legY], [0.5, YT.legY]], b: [[0.5, YT.legY], [4.5, YT.legY]] };

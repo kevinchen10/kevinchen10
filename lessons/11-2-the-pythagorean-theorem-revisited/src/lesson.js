@@ -597,14 +597,14 @@
   const YT_OPTS = [{ id: 'c10', text: '10' }, { id: 'c14', text: '14' }, { id: 'c100', text: '100' }];
   const YT_SAY = {
     c10: 'It’s 10: ${6^2 + 8^2 = 36 + 64 = 100 = c^2}\\text{,}$ so ${c = \\sqrt{100} = 10}\\text{.}$',
-    c14: '14 adds the legs, but the theorem adds their squares: ${6^2 + 8^2 = 100}\\text{,}$ so the hypotenuse is 10.',
+    c14: '14 adds the sides, but the theorem adds their squares: ${6^2 + 8^2 = 100}\\text{,}$ so the diagonal is 10.',
     c100: '100 is $c^2$, not $c$. Take the root that isn’t negative: ${c = \\sqrt{100} = 10}\\text{.}$',
   };
   beat('your-turn', {
-    learn: 'Your turn. A right triangle’s legs are 6 and 8. How long is its hypotenuse?',
+    learn: 'Your turn. A rectangle is 8 long and 6 wide. How long is its diagonal?',
     teach: 'Tap 10, 14 or 100 below.',
-    ask: 'A right triangle has legs 6 and 8. How long is its hypotenuse?',
-    answer: '10: 6² + 8² = 36 + 64 = 100 = c², so c = √100 = 10.',
+    ask: 'A rectangle is 8 long and 6 wide. How long is its diagonal?',
+    answer: '10: the diagonal cuts the rectangle into two right triangles with legs 6 and 8, so 6² + 8² = 36 + 64 = 100 = c² and c = √100 = 10.',
   }, async (ctx) => {
     ctx.say();
     const T = S.t3;
@@ -613,7 +613,10 @@
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true, layout: 'row' }));
     T.setSide('BC', { label: '' }); T.setSide('CA', { label: '' }); T.setSide('AB', { label: '' });
     const i = { bottom: w.inset().bottom };
-    await ctx.play(frame(ctx, fixedRegion(ctx, i), i, 0.6));
+    await ctx.play(frame(ctx, fixedRegion(ctx, i, YT.rectBox), i, 0.6));
+    // the rectangle's other two sides, gray: the triangle is half of it and AB its diagonal
+    S.rect = new PathMob([YT.B, YT.R, YT.A], { stroke: K.muted, width: 2.5, z: 4 });
+    await ctx.play(Create(S.rect, { runTime: 0.8 }));
     await ctx.play(LaggedStart([relabel(T.side('BC'), '6', K.gold), relabel(T.side('CA'), '8', K.lav), relabel(T.side('AB'), '?', K.peri)], { lagRatio: 0.4 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'c10' });
@@ -625,17 +628,17 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Why not 14? The theorem adds the squares of the legs, not the legs: ${6^2 + 8^2 = 36 + 64 = 100 = c^2}\\text{,}$ so ${c = 10}\\text{.}$',
+    learn: 'Why not 14? The diagonal is a hypotenuse, and the theorem adds the legs’ squares: ${6^2 + 8^2 = 100 = c^2}\\text{,}$ so ${c = 10}\\text{.}$',
     teach: 'Watch 6 and 8 fly into the theorem.',
-    ask: 'Why is the hypotenuse 10 and not 6 + 8 = 14?',
-    answer: 'The theorem adds the legs’ squares: 6² + 8² = 36 + 64 = 100 = c², so c = √100 = 10 (the root that isn’t negative).',
+    ask: 'Why is the diagonal 10 and not 6 + 8 = 14?',
+    answer: 'The diagonal is the hypotenuse of a right triangle with legs 6 and 8, and the theorem adds the legs’ squares: 6² + 8² = 36 + 64 = 100 = c², so c = √100 = 10 (the root that isn’t negative).',
   }, async (ctx) => {
     ctx.say();
     const T = S.t3;
     await ctx.play(S.opts.hide());
     S.opts = null;
     const q = (S.eq = eqsOf(ctx));
-    await ctx.play(frame(ctx, fixedRegion(ctx, q.inset()), q.inset(), 0.8));
+    await ctx.play(frame(ctx, fixedRegion(ctx, q.inset(), YT.rectBox), q.inset(), 0.8));
     await ctx.play(q.add(`${La}^2 + ${Lb}^2 = ${Lc}^2`, { id: 'y1' }).anim);
     await ctx.play(q.replace('y1', `${col(K.gold, '6')}^2 + ${col(K.lav, '8')}^2 = ${Lc}^2`, { extra: [T.side('BC').label, T.side('CA').label], runTime: 1.4 }));
     await ctx.play(q.add(`36 + 64 = 100 = ${Lc}^2`, { id: 'y2' }).anim);
@@ -652,7 +655,8 @@
   }, async (ctx) => {
     ctx.say();
     const q = S.eq, ui = ctx.uiScale;
-    await ctx.play(frame(ctx, fixedRegion(ctx, q.inset(), YT.legsBox), q.inset(), 0.8));
+    await ctx.play(AnimGroup([fadeAll([S.rect], 0.5), frame(ctx, fixedRegion(ctx, q.inset(), YT.legsBox), q.inset(), 0.8)]));
+    S.rect = null;
     S.legs = [new PathMob(YT.legs.a, { stroke: K.gold, width: 4, z: 8, cap: 'butt' }), new PathMob(YT.legs.b, { stroke: K.lav, width: 4, z: 8, cap: 'butt' })];
     S.legLab = tex('6 + 8 = 14', FIG.mid(YT.legs.a[0], YT.legs.b[1]), { dy: 18 * ui, size: ctx.narrow ? 15 : 17, color: K.muted });
     // the end of the hypotenuse, a gray tick under B: the legs run past it

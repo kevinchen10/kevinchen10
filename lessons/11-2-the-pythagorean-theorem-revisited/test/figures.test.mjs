@@ -62,9 +62,13 @@ test('the general triangle: C on the half circle over AB, so every shape has its
   assert.deepEqual(m0.C.map((v) => r(v)), F.T345.C);
 });
 
-test('your turn and the multiples: legs 6 and 8 give 10 (not 14); the small triangle is the big one halved', () => {
+test('your turn and the multiples: the rectangle 8 by 6 has diagonal 10 (not 14); the small triangle is the big one halved', () => {
   const Y = F.YT, u = Y.unit;
   assert.deepEqual([r(len(Y.B, Y.C) * u), r(len(Y.A, Y.C) * u), r(len(Y.A, Y.B) * u)], [6, 8, 10]);
+  // A, C, B, R is a rectangle: opposite sides equal, a right angle at every corner, AB its diagonal
+  assert.equal(r(len(Y.A, Y.R)), r(len(Y.C, Y.B))); assert.equal(r(len(Y.B, Y.R)), r(len(Y.C, Y.A)));
+  for (const [v, p, q] of [[Y.C, Y.A, Y.B], [Y.R, Y.A, Y.B], [Y.A, Y.C, Y.R], [Y.B, Y.C, Y.R]]) assert.ok(rightAt(v, p, q));
+  for (const p of [Y.R, Y.C]) assert.ok(p[0] >= Y.rectBox[0] && p[0] <= Y.rectBox[2] && p[1] >= Y.rectBox[1] && p[1] <= Y.rectBox[3]);
   assert.equal(6 ** 2 + 8 ** 2, 100); assert.equal(Math.sqrt(100), 10);
   // the legs laid end to end are 14, longer than the hypotenuse
   assert.equal(r((len(...Y.legs.a) + len(...Y.legs.b)) * u), 14);

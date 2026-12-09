@@ -182,11 +182,11 @@ test('your turn: the tempting 14 gets its own explanation and a red cross; 10 ge
   await goTo(page, i); await settle(page);
   await page.locator('[data-opt="c14"]').click();
   await finishGuess(page);
-  assert.match(await text(page, '#caption'), /^14 adds the legs, but the theorem adds their squares: 6\s*2\s*\+\s*8\s*2\s*=\s*100\s*,\s*so the hypotenuse is 10\./);
+  assert.match(await text(page, '#caption'), /^14 adds the sides, but the theorem adds their squares: 6\s*2\s*\+\s*8\s*2\s*=\s*100\s*,\s*so the diagonal is 10\./);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   // the next two beats say why: squares add, not the legs; and 14 breaks the Triangle Inequality Theorem
   await goTo(page, i + 1); await settle(page); await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^Why not 14\? The theorem adds the squares of the legs, not the legs/);
+  assert.match(await text(page, '#caption'), /^Why not 14\? The diagonal is a hypotenuse, and the theorem adds the legs’ squares/);
   let t = await screen(page);
   assert.match(t, /36\s*\+\s*64\s*=\s*100/); assert.match(t, /100[\s​]*=\s*10/);
   await goTo(page, i + 2); await settle(page); await page.waitForTimeout(300);
