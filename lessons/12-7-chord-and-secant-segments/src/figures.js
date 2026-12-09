@@ -62,8 +62,9 @@
       INSET: { C: [5.3, 3.5], CN: [0, 5.75], K: 4, HALF: 0.3, MID: 3.868, W: 3.2, H: 1.6 } },
     // the crossing tunnels on the earth are the crossing figure scaled by K (radius 3 becomes 3.962)
     K: k,
-    // two chords crossing at P inside circle O (radius 3); P is dragged within MARGIN of the edge
-    CROSS: { BOX: [-4.2, -3.8, 4.2, 3.8], R: 3, P: [0.4, 0.3], H1: 15, H2: 115, MARGIN: 0.5, GAP: 0.8 },
+    // two chords crossing at P inside circle O (radius 3); P starts off center, where the sums of the pieces clearly differ
+    // (6.00 and 5.16), and is dragged within MARGIN of the edge
+    CROSS: { BOX: [-4.2, -3.8, 4.2, 3.8], R: 3, P: [1.5, 0.4], H1: 15, H2: 115, MARGIN: 0.5, GAP: 0.8 },
     // two secant segments from P outside the same circle; P is dragged within DRAG, where both lines cross the circle twice
     OUT: { BOX: [-3.6, -3.8, 5.8, 3.8], R: 3, P: [4.6, 0.2], H1: 160, H2: 200, MARGIN: 0.3, DRAG: [3.4, -0.8, 5.2, 0.8], GAP: 0.6 },
     // the worked example, 1 unit = 0.4 world units: PB = 3, BA = x (13), PD = 4, DC = 8

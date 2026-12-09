@@ -60,7 +60,7 @@
   const camNow = (ctx, box, ins) => ctx.frameNow(box, camOpts(ctx, ins));
 
   // a named point: a white dot and its name, pushed `dir` (a heading, or a function returning one) away from the point
-  // by 12 px plus half the name's size; with no dir the name sits outward from `from` (default O)
+  // by 12 px plus half the name's size (or by `gap` px times the ui scale; a function `gap` gives screen px itself); with no dir the name sits outward from `from` (default O)
   function ptMob(ctx, p, name, o = {}) {
     const P = fn(p), ui = ctx.uiScale, size = o.size || (ctx.narrow ? 16 : 18), st = { dir: o.dir };
     const dot = new Dot(P(), { r: o.r ?? 4.5, style: { fill: o.color || K.text, stroke: 'none' }, z: o.z ?? 16 });
@@ -71,7 +71,7 @@
       lab.addUpdater(() => {
         const q = P(), c = at0(o.from || O);
         const d = st.dir != null ? at0(st.dir) : (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1e-6 ? -135 : Math.atan2(q[1] - c[1], q[0] - c[0]) / RAD);
-        const ux = Math.cos(d * RAD), uy = Math.sin(d * RAD), off = (o.gap ?? 10 + 0.42 * size) * ui;
+        const ux = Math.cos(d * RAD), uy = Math.sin(d * RAD), off = typeof o.gap === 'function' ? o.gap() : (o.gap ?? 10 + 0.42 * size) * ui;
         lab.dx = ux * off; lab.dy = -uy * off;
       });
     }
@@ -272,7 +272,7 @@
   });
 
   beat('la-ny', {
-    learn: 'From Los Angeles to New York, a straight tunnel would run 2,412 miles. At its middle it would dip 188 miles below the surface.',
+    learn: 'Los Angeles to New York: a straight tunnel 2,412 miles long. At its middle (the gray ring) it dips 188 miles deep; the box zooms in 4 times.',
     teach: 'Read the two numbers.',
     ask: 'How long would a straight tunnel between Los Angeles and New York be, and how deep would it go?',
     answer: '2,412 miles long, and 188 miles below the surface at its middle.',
@@ -286,7 +286,7 @@
   });
 
   beat('ride', {
-    learn: 'A train would speed up falling to the middle, then coast up to the far end. The whole trip would take 42.2 minutes.',
+    learn: 'A train would speed up falling to the middle, then coast up to the far end, arriving 42.2 minutes after it left.',
     teach: 'Watch the train ride through.',
     ask: 'How does a gravity train move through the tunnel, and how long does the trip take?',
     answer: 'It speeds up as it falls toward the middle and slows as it coasts up the far half, arriving after 42.2 minutes.',
@@ -300,7 +300,7 @@
   });
 
   beat('london', {
-    learn: 'Strangely, every straight tunnel takes 42.2 minutes. Trains leaving Los Angeles together for New York and London arrive together.',
+    learn: 'Strangely, every straight tunnel takes 42.2 minutes. Send one train to New York and one to London at once: they arrive together.',
     teach: 'Watch both trains arrive.',
     ask: 'Two trains leave Los Angeles at the same moment, one for New York and one for London. Which arrives first?',
     answer: 'Neither: every straight gravity tunnel takes the same 42.2 minutes, so they arrive together.',
@@ -312,7 +312,7 @@
     S.tt = 0;
     S.lon = cityMobs(ctx, ['LON']);
     S.t2 = new PathMob([EA.LA, LON], { stroke: K.muted, width: 2.5, z: 8 });
-    S.slice = gnote(ctx, 'tunnels drawn in one slice', [0, -4.25], { size: ctx.narrow ? 11 : 13 });
+    S.slice = gnote(ctx, 'London moved into this slice of the earth for the picture', [0, -4.25], { size: ctx.narrow ? 11 : 13 });
     await ctx.play(AnimGroup([...S.lon.map((m) => FadeIn(m, { runTime: 0.5 })), Create(S.t2, { runTime: 1 }), FadeIn(S.slice, { runTime: 0.5 })]));
     S.train2 = trainMob(EA.LA, LON);
     await ctx.play(FadeIn(S.train2, { runTime: 0.4 }));
@@ -349,9 +349,13 @@
     { id: 'sum', text: 'PA + PB = PC + PD', tex: true },
     { id: 'same', text: 'PA = PC \\text{ and } PB = PD', tex: true },
   ];
-  // on a phone the third rule would wrap at an equals sign; two set lines read better
-  const SAME_NARROW = { id: 'same', text: '\\begin{gathered}PA = PC\\\\ \\text{and } PB = PD\\end{gathered}', tex: true };
-  const hookOptions = (ctx) => options(ctx, ctx.narrow ? [HOOK_ITEMS[0], HOOK_ITEMS[1], SAME_NARROW] : HOOK_ITEMS, { layout: ctx.narrow ? 'column' : 'auto' });
+  // on a phone a rule would wrap at an equals sign; each is set as two lines instead
+  const HOOK_NARROW = [
+    { id: 'prod', text: '\\begin{gathered}PA \\cdot PB\\\\ = PC \\cdot PD\\end{gathered}', tex: true },
+    { id: 'sum', text: '\\begin{gathered}PA + PB\\\\ = PC + PD\\end{gathered}', tex: true },
+    { id: 'same', text: '\\begin{gathered}PA = PC\\\\ \\text{and } PB = PD\\end{gathered}', tex: true },
+  ];
+  const hookOptions = (ctx) => options(ctx, ctx.narrow ? HOOK_NARROW : HOOK_ITEMS, { layout: ctx.narrow ? 'column' : 'auto' });
   beat('tunnel-guess', {
     learn: 'Guess now: which rule holds wherever two straight tunnels cross? We’ll check at the end.',
     teach: 'Tap one of the three rules below.',
@@ -369,7 +373,7 @@
 
   // ================================================================== crossing chords
   beat('drag-cross', {
-    learn: 'The tunnels are chords of a circle. Drag the white dot P to three spots inside the circle, and watch the sums and the products.',
+    learn: 'The tunnels are chords of a circle. Drag the white dot P to three spots inside it, one near the edge. Watch the sums and the products.',
     teach: 'Drag the white dot P to 3 spots.',
     ask: 'As the crossing point P moves, which stay equal: the sums PA + PB and PC + PD, or the products PA · PB and PC · PD?',
     answer: 'The products. The sums drift apart, but PA · PB and PC · PD match at every spot, even as they change.',
@@ -395,7 +399,7 @@
   });
 
   beat('need', {
-    learn: 'Why would products match? A proportion gives equal products, and similar triangles give proportions.',
+    learn: 'Why equal products? By the Means-Extremes Property, a proportion gives them, and similar triangles give proportions.',
     teach: 'Look at the four pieces.',
     ask: 'Where could equal products come from?',
     answer: 'From a proportion: by the Means-Extremes Property its means multiplied equal its extremes multiplied. And proportions come from the matching sides of similar triangles, so we look for similar triangles with these pieces as sides.',
@@ -410,7 +414,7 @@
     learn: 'So we want two triangles, each with two of our pieces as sides. Which two segments, joining A, B, C and D, would close them?',
     teach: 'Which segments close two triangles?',
     ask: 'Which two segments, each joining two of A, B, C and D, would make two triangles with the pieces from P as sides?',
-    answer: 'CB and AD. They make △PCB (sides PC and PB) and △PAD (sides PA and PD).',
+    answer: 'CB and AD. They make △PCB (sides PC and PB) and △PAD (sides PA and PD). (AC and BD work too: they make △PAC and △PDB, which give the same rule.)',
   }, async (ctx) => {
     ctx.say();
     S.q = gnote(ctx, '?', [-1.4, 1.6], { size: ctx.narrow ? 22 : 26 });
@@ -420,7 +424,7 @@
   });
 
   beat('chords', {
-    learn: 'Join C to B and A to D. That makes two triangles, △PAD and △PCB, and each has two of our colored pieces as sides.',
+    learn: 'Join C to B and A to D (A to C with B to D works too). That makes △PAD and △PCB, each with two of our pieces as sides.',
     teach: 'Watch chords CB and AD draw on.',
     ask: 'Which triangles do chords CB and AD make, and which pieces are their sides?',
     answer: '△PAD, with sides PA and PD, and △PCB, with sides PC and PB.',
@@ -477,7 +481,8 @@
     S.mB = [angMark(ctx, IN.B, IN.A, IN.C, { rpx: r }), angMark(ctx, IN.B, IN.A, IN.C, { rpx: r + 5 })];
     await ctx.play(AnimGroup([...S.mD, ...S.mB].map((m) => m.show())));
     await ctx.play(S.arcAC.flash());
-    const Q = (S.eqs = CH12.eqs(ctx.scene, { maxNarrow: 3 }));
+    // four rows by the end (the similarity, A.A., the products, Means-Extremes): on a phone all four fit above the figure
+    const Q = (S.eqs = CH12.eqs(ctx.scene, { maxNarrow: 4 }));
     await ctx.play(cam(ctx, CR.BOX, Q.inset(), 0.7));
     await ctx.play(Q.add('\\triangle PAD \\sim \\triangle PCB', { id: 'sim' }).anim);
     await ctx.play(Q.note('\\text{A.A.}', { id: 'aa', near: 'sim' }).anim);
@@ -486,7 +491,7 @@
   const PROP = '\\dfrac{PA}{PC} = \\dfrac{PD}{PB}', PROD = 'PA \\cdot PB = PC \\cdot PD';
   const PROD_KEY = [['PA', 'PA'], ['PB', 'PB'], ['PC', 'PC'], ['PD', 'PD']];
   beat('proportion', {
-    learn: 'Matching sides of similar triangles are proportional. The letter order says which sides match, and the ratios pair up like this.',
+    learn: 'Matching sides of similar triangles are proportional. In △PAD ∼ △PCB, P matches P, A matches C and D matches B.',
     teach: 'Watch the matching sides pulse.',
     ask: 'Since △PAD ∼ △PCB, which sides are proportional?',
     answer: 'Matching sides, in the letter order: PA matches PC, and PD matches PB (and AD matches CB). So PA/PC = PD/PB.',
@@ -535,7 +540,10 @@
     camNow(ctx, OU.BOX);
     S.circ = circleFor(ctx, OU.R, OUT);
     await ctx.play(S.circ.show({ runTime: 0.8 }));
-    S.pts = pointsFor(ctx, OUT, 0, { B: { dir: 100, gap: 30 }, D: { dir: 265, gap: 30 } });
+    // B's and D's names sit out past the brackets (0.3 world units from their lines) and off the circle: the gap is the
+    // bracket's offset in px, a little more for the slant, plus half a name
+    const past = () => 0.3 * ctx.scene.cam.s * 1.1 + (12 + 0.42 * (ctx.narrow ? 16 : 18)) * ctx.uiScale;
+    S.pts = pointsFor(ctx, OUT, 0, { B: { dir: 55, gap: past }, D: { dir: 305, gap: past } });
     S.chords = [segMob(OUT.A, OUT.B, K.text, 2, 8), segMob(OUT.C, OUT.D, K.text, 2, 8)];
     await ctx.play(LaggedStart(S.chords.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.4 }));
     await ctx.play(showPts(S.pts, ['A', 'B', 'C', 'D'], 0.2));
@@ -548,7 +556,7 @@
   });
 
   beat('secant-seg', {
-    learn: '$PA$ and $PC$ each meet the circle twice and end at the far crossing. They’re *secant segments*.',
+    learn: '$PA$ and $PC$, marked by the brackets, each meet the circle twice and end at the far crossing. They’re *secant segments*.',
     teach: 'Read the card: Secant segment.',
     ask: 'What is a secant segment? Name the two here.',
     answer: 'A segment that meets the circle at two points, only one of which is its endpoint. PA and PC are secant segments from P.',
@@ -572,7 +580,7 @@
     const up = ctx.narrow ? 1.15 : 0.85, along = ctx.narrow ? 0.1 : 0.15; // a phone's text is larger next to the figure
     const overP = () => { const p = OUT.P(), b = OUT.B(), n = normal(p, b, side), d = dist(p, b) || 1;
       return [p[0] + n[0] * up + (p[0] - b[0]) / d * along, p[1] + n[1] * up + (p[1] - b[1]) / d * along]; };
-    S.partLabs = [gnote(ctx, 'outside part', overP), gnote(ctx, 'inside part', sideAt(OUT.B, OUT.A, -side, ctx.narrow ? 0.62 : 0.4))];
+    S.partLabs = [gnote(ctx, 'outside part', overP), gnote(ctx, 'inside part', sideAt(OUT.B, OUT.A, -side, ctx.narrow ? 0.9 : 0.4))];
     await ctx.play(AnimGroup([FadeIn(S.partLabs[0], { runTime: 0.5 }), segFlash(OUT.P, OUT.B, K.pink)]));
     await ctx.play(AnimGroup([FadeIn(S.partLabs[1], { runTime: 0.5 }), segFlash(OUT.B, OUT.A, K.text)]));
   });
@@ -583,7 +591,7 @@
     none: 'There is one: each whole segment times its outside part. Drag P and see it hold.',
   };
   beat('outside-guess', {
-    learn: 'Is there a product rule out here too? For both secant segments, which product do you think comes out the same?',
+    learn: 'Is there a product rule out here too? Which product do you think is the same for both secant segments?',
     teach: 'Tap one of the three boxes below.',
     ask: 'For two secant segments from P, which product is the same for both: whole segment × outside part, inside part × outside part, or neither?',
     answer: 'Whole segment × outside part: PA · PB = PC · PD.',
@@ -623,11 +631,15 @@
     await runExplore(ctx, h, done);
   });
 
+  // a faint triangle fill glows brighter for a moment, as its triangle is named
+  const fillPulse = (m, to = 0.38, runTime = 0.9) => new Anim({ runTime, rateFunc: E.rate.thereAndBack }, {
+    update: (a) => { m.style.fillOpacity = 0.1 + (to - 0.1) * a; }, finish: () => { m.style.fillOpacity = 0.1; },
+  });
   beat('out-idea', {
-    learn: 'Same idea: join C to B and A to D. The angles at A and C both intercept arc BD, so they’re equal, and both triangles share the angle at P.',
+    learn: 'Same idea: join C to B and A to D. That makes △PAD and △PCB, which share the angle at P.',
     teach: 'Look at the two triangles.',
-    ask: 'With chords CB and AD drawn, why are △PAD and △PCB similar?',
-    answer: 'The angles at A and C are inscribed angles that intercept arc BD, so they are equal (Same Arc Corollary), and the two triangles share the angle at P. Two pairs of equal angles: A.A.',
+    ask: 'With chords CB and AD drawn, which two triangles do we get, and what angle do they share?',
+    answer: '△PAD and △PCB. Both have their vertex at P between the two secant segments, so they share the angle at P.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideRead(), S.hQ.moveTo(OU.P, { runTime: 0.8 })]));
@@ -636,11 +648,9 @@
     await ctx.play(LaggedStart([Create(S.CB, { runTime: 0.8 }), Create(S.AD, { runTime: 0.8 })], { lagRatio: 0.5 }));
     S.fills = [fillMob([OUT.P, OUT.A, OUT.D]), fillMob([OUT.P, OUT.C, OUT.B])];
     await ctx.play(AnimGroup(S.fills.map((m) => FadeIn(m, { runTime: 0.6 }))));
-    S.arcBD = S.circ.arc('D', 'B', { color: K.muted, width: 5 });
-    const thin = { rpx: ctx.narrow ? 46 : 62 }; // the angles at A and C are narrow: a wider arc shows them
-    S.mA = angMark(ctx, OUT.A, OUT.B, OUT.D, thin);
-    S.mC = angMark(ctx, OUT.C, OUT.D, OUT.B, thin);
-    await ctx.play(AnimGroup([S.arcBD.show({ runTime: 0.8 }), S.mA.show(), S.mC.show()]));
+    // the two shaded triangles overlap: each glows in turn as the caption names it (△PAD, then △PCB)
+    await ctx.play(fillPulse(S.fills[0]));
+    await ctx.play(fillPulse(S.fills[1]));
     const r = ctx.narrow ? 30 : 38;
     S.mP = [angMark(ctx, OUT.P, OUT.A, OUT.C, { rpx: r }), angMark(ctx, OUT.P, OUT.A, OUT.C, { rpx: r + 5 })];
     await ctx.play(AnimGroup(S.mP.map((m) => m.show())));
@@ -648,16 +658,32 @@
   });
 
   beat('out-do', {
-    learn: 'By A.A., △PAD ∼ △PCB. Matching sides give a proportion, and the Means-Extremes Property turns it into the same product rule.',
-    teach: 'Watch the fractions become products.',
-    ask: 'How does the similarity give PA · PB = PC · PD outside the circle?',
-    answer: '△PAD ∼ △PCB gives PA/PC = PD/PB (matching sides), and multiplying means and extremes gives PA · PB = PC · PD.',
+    learn: 'The angles at A and C both intercept arc BD, so they’re equal. With the shared angle at P, △PAD ∼ △PCB by A.A.',
+    teach: 'Look at the equal angles at A and C.',
+    ask: 'Why are △PAD and △PCB similar?',
+    answer: 'The angles at A and C are inscribed angles that intercept arc BD, so they are equal (Same Arc Corollary), and the two triangles share the angle at P. Two pairs of equal angles: A.A.',
   }, async (ctx) => {
     ctx.say();
+    S.arcBD = S.circ.arc('D', 'B', { color: K.muted, width: 5 });
+    const thin = { rpx: ctx.narrow ? 46 : 62 }; // the angles at A and C are narrow: a wider arc shows them
+    S.mA = angMark(ctx, OUT.A, OUT.B, OUT.D, thin);
+    S.mC = angMark(ctx, OUT.C, OUT.D, OUT.B, thin);
+    await ctx.play(AnimGroup([S.arcBD.show({ runTime: 0.8 }), S.mA.show(), S.mC.show()]));
+    await ctx.play(AnimGroup([S.mA.flash(), S.mC.flash(), S.arcBD.flash()]));
     const Q = (S.eqs = CH12.eqs(ctx.scene, { maxNarrow: 3 }));
     await ctx.play(cam(ctx, OU.BOX, Q.inset(), 0.7));
     await ctx.play(Q.add('\\triangle PAD \\sim \\triangle PCB', { id: 'sim' }).anim);
     await ctx.play(Q.note('\\text{A.A.}', { id: 'aa', near: 'sim' }).anim);
+  });
+
+  beat('out-prod', {
+    learn: 'Matching sides give the same proportion as before, and the Means-Extremes Property turns it into the same product rule.',
+    teach: 'Watch the fractions become products.',
+    ask: 'How does △PAD ∼ △PCB give PA · PB = PC · PD outside the circle?',
+    answer: 'Matching sides give PA/PC = PD/PB, and multiplying means and extremes (the Means-Extremes Property) gives PA · PB = PC · PD.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs;
     await ctx.play(Q.add(PROP, { id: 'pr' }).anim);
     await ctx.wait(0.4);
     await ctx.play(Q.replace('pr', PROD, { key: PROD_KEY, runTime: 1.4 }));
@@ -728,7 +754,7 @@
   }, async (ctx) => {
     ctx.say();
     const Q = S.eqs;
-    await ctx.play(Q.replace('e', '9 + 3x = 48', { runTime: 1.3 }));
+    await ctx.play(Q.replace('e', '9 + 3x = 48', { key: [['(4 + 8) \\cdot 4', null]], runTime: 1.3 })); // 48 fades in: its digits are not the 4 and 8 of (4 + 8)
     await ctx.play(Q.add('3x = 39', { id: 'e2' }).anim);
     await ctx.play(Q.add('x = 13', { id: 'e3', color: K.truth }).anim);
     const lx = S.lab.x, x13 = glabel(ctx, '13', lx.at, { color: K.truth });
@@ -744,7 +770,7 @@
     n27: '27 is the whole segment $OA$, not NA. Take away the outside part 11. Here’s how.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Two secant segments start at O. The labels give $OC = 9$, CL = 24 and $ON = 11$. How long is NA?',
+    learn: 'Your turn. Two secant segments start at O. The labels give $OC = 9$, $CL = 24$ and $ON = 11$. How long is NA?',
     teach: 'Tap 16, about 19.6, or 27 below.',
     ask: 'Two secant segments from O: OC = 9 and CL = 24 on one, ON = 11 on the other. How long is NA?',
     answer: '16. OL = 9 + 24 = 33 and OA = 11 + NA, so 33 · 9 = (11 + NA) · 11: 297 = 121 + 11 · NA, 11 · NA = 176, NA = 16.',
@@ -797,7 +823,7 @@
   });
 
   beat('your-turn-solve', {
-    learn: 'So 297 = 121 + 11 · NA. Take 121 from both sides: 11 · NA = 176. Divide by 11, and NA = 16.',
+    learn: 'Multiply out: 297 = 121 + 11 · NA. Take 121 from both sides: 11 · NA = 176. Divide by 11: $NA = 16$.',
     teach: 'Watch NA come out to 16.',
     ask: 'Solve 33 · 9 = (11 + NA) · 11 for NA.',
     answer: '297 = 121 + 11 · NA, so 11 · NA = 176 and NA = 16.',
@@ -805,8 +831,8 @@
     ctx.say();
     const Q = S.eqs;
     await ctx.play(Q.remove('ol'));
-    await ctx.play(Q.replace('y', '297 = 121 + 11\\,NA', { runTime: 1.3 }));
-    await ctx.play(Q.add('11\\,NA = 176', { id: 'y2' }).anim);
+    await ctx.play(Q.replace('y', '297 = 121 + 11 \\cdot NA', { key: [['33 \\cdot 9', null]], runTime: 1.3 })); // 297 fades in, not built from 33's and 9's digits
+    await ctx.play(Q.add('11 \\cdot NA = 176', { id: 'y2' }).anim);
     await ctx.play(Q.add('NA = 16', { id: 'y3', color: K.truth }).anim);
     const q = S.lab.q, n16 = glabel(ctx, '16', q.at, { color: K.truth });
     await ctx.play(AnimGroup([FadeOut(q, { runTime: 0.5 }), Write(n16, { runTime: 0.6 })]));
@@ -836,8 +862,8 @@
     w.lock();
     // on the earth 1 unit is 1,000 miles, so a product of two lengths is in millions of square miles
     const R = (S.read = CH7.readout(ctx.scene, [
-      { id: 'p1', label: `${tl('PA')} \\cdot ${pk('PB')}`, value: () => gIn().p1, dp: 2, unit: 'million sq mi' },
-      { id: 'p2', label: `${lv('PC')} \\cdot ${vi('PD')}`, value: () => gIn().p2, dp: 2, unit: 'million sq mi' },
+      { id: 'p1', label: `${tl('PA')} \\cdot ${pk('PB')}`, value: () => gIn().p1, dp: 2, unit: 'million square miles' },
+      { id: 'p2', label: `${lv('PC')} \\cdot ${vi('PD')}`, value: () => gIn().p2, dp: 2, unit: 'million square miles' },
     ]));
     camNow(ctx, EA.FIG, merge(w.inset(), R.inset()));
     S.circ = circleFor(ctx, Rin, IN);

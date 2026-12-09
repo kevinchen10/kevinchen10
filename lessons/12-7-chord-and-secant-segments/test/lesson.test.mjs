@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 34;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -67,7 +67,7 @@ async function dragWorld(page, a, b) {
 // the handle P walks through spots (world coordinates), starting where it sits
 async function walk(page, spots) { for (let i = 1; i < spots.length; i++) await dragWorld(page, spots[i - 1], spots[i]); }
 const SPOTS = {
-  'drag-cross': [[0.4, 0.3], [-1, 1], [1.2, -0.8], [-0.6, -1.4]],
+  'drag-cross': [[1.5, 0.4], [-1, 1], [0, -1.8], [-1.6, -0.6]],
   'drag-out': [[4.6, 0.2], [3.6, -0.5], [5.1, 0.7], [4, 0.7]],
 };
 async function explore(page, id) {
@@ -195,7 +195,7 @@ test('the held guess: tunnel-guess says it is saved and reveals nothing; tunnel-
   assert.ok(await page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   const v = await vals(page);
   assert.equal(v.p1, v.p2);
-  assert.match(v.p1, /^15\.26/);
+  assert.match(v.p1, /^11\.49/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -211,8 +211,8 @@ test('your turn: the tempting “about 19.6” gets its own explanation and a re
   const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return screen(page); };
   assert.match(await at('your-turn-why'), /33\s*⋅\s*9\s*=\s*\(11\s*\+\s*NA\)\s*⋅\s*11/);
   const t = await at('your-turn-solve');
-  assert.match(t, /297\s*=\s*121\s*\+\s*11\s*NA/);
-  assert.match(t, /11\s*NA\s*=\s*176/);
+  assert.match(t, /297\s*=\s*121\s*\+\s*11\s*⋅\s*NA/);
+  assert.match(t, /11\s*⋅\s*NA\s*=\s*176/);
   assert.match(t, /NA\s*=\s*16/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
@@ -241,11 +241,11 @@ test('the drags: the products match wherever P goes, inside and outside; the sum
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'drag-cross')); assert.equal(await settle(page), 'exploring');
   let v = await vals(page);
-  assert.deepEqual([v.s1, v.s2, v.p1, v.p2], ['5.99', '5.92', '8.75', '8.75']);
+  assert.deepEqual([v.s1, v.s2, v.p1, v.p2], ['6.00', '5.16', '6.59', '6.59']);
   await walk(page, SPOTS['drag-cross'].slice(0, 3));
   await page.waitForTimeout(300);
   v = await vals(page);
-  assert.equal(v.p1, v.p2); assert.notEqual(v.p1, '8.75'); assert.notEqual(v.s1, v.s2);
+  assert.equal(v.p1, v.p2); assert.notEqual(v.p1, '6.59'); assert.notEqual(v.s1, v.s2);
   assert.equal(await nextLocked(page), true, 'two spots keep Continue locked');
   await walk(page, SPOTS['drag-cross'].slice(2));
   await page.waitForTimeout(400);
@@ -267,7 +267,7 @@ test('first-timer order: shown before asked, need before idea before the step, n
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['quote', 'tunnels', 'la-ny', 'ride', 'london', 'crossing', 'tunnel-guess', 'drag-cross', 'need', 'idea', 'chords', 'angle-guess', 'similar',
-    'proportion', 'products', 'ic-card', 'outside-q', 'secant-seg', 'parts', 'outside-guess', 'drag-out', 'out-idea', 'out-do', 'ss-card', 'example',
+    'proportion', 'products', 'ic-card', 'outside-q', 'secant-seg', 'parts', 'outside-guess', 'drag-out', 'out-idea', 'out-do', 'out-prod', 'ss-card', 'example',
     'example-tmt', 'example-solve', 'your-turn', 'your-turn-why', 'your-turn-solve', 'tunnel-back', 'takeaway', 'teaser'];
   assert.deepEqual(ids, order);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
