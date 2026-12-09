@@ -51,7 +51,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   for (const s of ['90 ft', '60 ft', '360', '240', '8,100', '3,600', '2.25', 'Perimeter Ratio Theorem', 'Area Ratio Theorem', 'Corresponding Altitudes Theorem',
     'r = 1.6', '46', '108', '115', '675', '270', '√2', '9 + 16 = 25', '4.24', '9.2', '4.32']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
 });
 

@@ -1,8 +1,8 @@
 // The numbers and shapes of "Perimeters and Areas of Similar Polygons" (window.PA; also require()-able in Node for the tests).
 // World units, y up. Every coordinate the lesson draws lives here, with the small geometry it needs: polygon areas and
 // perimeters, the ball diamonds (1 unit = 15 ft), the tiling of a triangle grown k times by k² copies, the proof triangles and
-// their altitudes, the trapezoids (perimeter 46, area 108, then 2.5 times as long), the rectangles HURD and LING, and the shapes
-// on the sides of the 3-4-5 right triangle (equilateral triangle, square, regular pentagon, morphing into one another).
+// their altitudes, the trapezoids (perimeter 46, area 108, then 2.5 times as long), and the shapes on the sides of the 3-4-5
+// right triangle (square, equilateral triangle, a bearded head in profile, morphing into one another).
 (function (root) {
   const PA = {};
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -52,14 +52,6 @@
   PA.DIAMONDS = {
     wide: { ball: [-4.5, 0], soft: [4.5, 0], box: [-9.3, -4.8, 7.9, 4.8] },
     narrow: { ball: [0, 3.2], soft: [0, -5.0], box: [-4.8, -8.2, 4.8, 7.8] },
-  };
-
-  // ---------------------------------------------------------------- the simplest case: a square and one with sides twice as long
-  PA.SQ = {
-    small: [[0, 0], [1.5, 0], [1.5, 1.5], [0, 1.5]],
-    big: [[3, 0], [6, 0], [6, 3], [3, 3]],
-    slots: [[3, 0], [4.5, 0], [3, 1.5], [4.5, 1.5]],          // where the four copies' lower-left corners land
-    box: [-0.5, -0.5, 6.5, 3.5],
   };
 
   // ---------------------------------------------------------------- the explore: △DEF grown k times from D into △ABC (A = D)
@@ -115,16 +107,6 @@
     PA.TRAP.across = (pts, s) => pts.map((p) => [PA.TRAP.big[0][0] + (p[0] - pts[0][0]) * s, PA.TRAP.big[0][1] + (p[1] - pts[0][1])]);
   }
 
-  // ---------------------------------------------------------------- the rectangles: LING 2 by 1, HURD √2 by √2/2 (half LING's area)
-  {
-    const w = Math.SQRT2, h = Math.SQRT2 / 2;
-    PA.HURD = { H: [-4, -1 + h], U: [-4 + w, -1 + h], R: [-4 + w, -1], D: [-4, -1] };
-    PA.LING = { L: [0, 0], I: [2, 0], N: [2, -1], G: [0, -1] };
-    PA.RECT_BOX = [-4.5, -1.5, 2.5, 0.5];
-    // on a phone the two stack: HURD moves up and to the right, above LING's left half
-    PA.RECT_NARROW = { HURD: Object.fromEntries(Object.entries(PA.HURD).map(([k, p]) => [k, add(p, [2.3, 1.6])])), box: [-2, -1.6, 2.6, 1.4] };
-  }
-
   // ---------------------------------------------------------------- the 3-4-5 right triangle and the similar shapes on its sides
   PA.TRI = { P: [0, 0], Q: [4, 0], R: [0, 3] };
   PA.SIDES = [['P', 'Q', 4], ['R', 'P', 3], ['Q', 'R', 5]];          // each directed so its shape lies on its right, outside
@@ -152,10 +134,16 @@
     }
     return out;
   };
-  PA.TEMPLATES = { tri: PA.resample(PA.ngon(3)), sq: PA.resample(PA.ngon(4)), pent: PA.resample(PA.ngon(5)) };
-  // the template at stage s: 0 triangle, 1 square, 2 pentagon, in between a blend; a closed outline starting at (0, 0)
+  // a bearded head in profile standing on the unit base (the cut of its neck), facing toward (0, 0): our own stand-in for the
+  // famous pictures of Pythagoras's head; from (1, 0) up the curls at the back of the head, over the top, down the forehead,
+  // nose, lips and pointed beard to (0, 0)
+  PA.HEAD = [[1, 0], [0.95, -0.25], [1.1, -0.42], [1.2, -0.52], [1.14, -0.62], [1.22, -0.74], [1.15, -0.86], [1.18, -0.98],
+    [1.06, -1.08], [1, -1.22], [0.84, -1.3], [0.55, -1.4], [0.25, -1.36], [0.02, -1.2], [-0.07, -1.02], [-0.09, -0.9], [0, -0.84],
+    [-0.3, -0.66], [-0.05, -0.6], [-0.1, -0.54], [-0.04, -0.5], [-0.13, -0.45], [-0.22, -0.32], [-0.28, -0.16], [-0.05, -0.1], [0, 0]];
+  PA.TEMPLATES = { sq: PA.resample(PA.ngon(4)), tri: PA.resample(PA.ngon(3)), head: PA.resample(PA.HEAD) };
+  // the template at stage s: 0 square, 1 equilateral triangle, 2 head, in between a blend; a closed outline starting at (0, 0)
   PA.template = (s) => {
-    const T = PA.TEMPLATES, a = s <= 1 ? T.tri : T.sq, b = s <= 1 ? T.sq : T.pent, t = s <= 1 ? s : s - 1;
+    const T = PA.TEMPLATES, a = s <= 1 ? T.sq : T.tri, b = s <= 1 ? T.tri : T.head, t = s <= 1 ? s : s - 1;
     return [[0, 0], ...a.map((p, i) => lerp(p, b[i], Math.max(0, Math.min(1, t))))];
   };
   // a template laid on the side from p to q (a similarity: scale |pq|, turned to pq), below the base = right of p→q

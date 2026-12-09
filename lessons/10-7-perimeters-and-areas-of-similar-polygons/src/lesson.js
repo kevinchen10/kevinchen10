@@ -2,8 +2,8 @@
 // time: every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat
 // carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the
 // first real beat (diamonds) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors by quantity, for the whole lesson: gold the larger figure's sides (the 90-foot diamond, △ABC, the big trapezoid, LING),
-// pink the smaller figure's (the 60-foot diamond, △DEF, the small trapezoid, HURD), violet the perimeter ρ and its values (360,
+// Colors by quantity, for the whole lesson: gold the larger figure's sides (the 90-foot diamond, △ABC, the big trapezoid),
+// pink the smaller figure's (the 60-foot diamond, △DEF, the small trapezoid), violet the perimeter ρ and its values (360,
 // 240, 46, 115), teal the area α, its values (8,100, 3,600, 108, 270, 675) and the area fills, lavender the ratio of the sides
 // (r, k, 2.5). White letters, the altitudes (dashed) and the 3-4-5 triangle; gray the bases, the tiling copies and the notes.
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong. On a stage narrower than 700 px two
@@ -37,7 +37,7 @@
   const RHO = vio('\\rho'), ALPHA = teal('\\alpha');
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
   // (at most three tinted symbols in any caption)
-  const PATTERNS = ['90', '60', '360', '240', '8,100', '3,600', '\\rho', '\\alpha', 'r', 'k', '46', '115', '108', '270', '675', '2.5', '1.5', '√2', 'LING', 'HURD'];
+  const PATTERNS = ['90', '60', '360', '240', '8,100', '3,600', '\\rho', '\\alpha', 'r', 'k', '46', '115', '108', '270', '675', '2.5', '1.5'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TV = (p) => [p, K.vio], TT = (p) => [p, K.teal], TL = (p) => [p, K.lav, 'tex'];
   // the side ratios written as numbers (2.5, 1.5, √2) are lavender in words and formulas alike, as on screen
@@ -182,37 +182,25 @@
     await ctx.wait(1);
   });
 
-  // ================================================================== the simplest case: doubled sides
+  // ================================================================== the simplest case: the diamonds' own areas
   beat('simplest', {
-    learn: 'Simplest case first: double a square\'s sides. The big square holds two rows of two small ones, so doubled sides give 4 times the area.',
-    teach: 'Watch four copies fill the big square.',
-    ask: 'When a square\'s sides are doubled, what happens to its area?',
-    answer: 'It is multiplied by 4: the big square holds two rows of two copies of the small one, 2 · 2 = 4.',
+    learn: 'Start with the diamonds. A square\'s area is side times side: 90 · 90 = 8,100 and 60 · 60 = 3,600 square feet.',
+    teach: 'Read the two diamonds\' areas.',
+    ask: 'What are the areas of the baseball and softball diamonds?',
+    answer: 'A square\'s area is its side times itself: 90 · 90 = 8,100 square feet for baseball and 60 · 60 = 3,600 square feet for softball.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx);
-    await wipe(ctx);
+    paint(ctx, [TT('8,100'), TT('3,600')]);
     ctx.say();
-    camNow(ctx, PA.SQ.box);
-    const sq = (pts, color) => E.Poly(pts, { closed: true, stroke: color, width: 2.5, z: 8 });
-    S.sqSmall = sq(PA.SQ.small, K.pink);
-    S.sqBig = sq(PA.SQ.big, K.gold);
-    await ctx.play(LaggedStart([Create(S.sqSmall, { runTime: 0.7 }), Create(S.sqBig, { runTime: 1 })], { lagRatio: 0.5 }));
-    // a gray tick at the middle of each of the big square's bottom and left sides: each is two small sides
-    const tick = (p, q) => FIG.live([p, q], { stroke: K.muted, width: 2, z: 9 });
-    S.sqTicks = [tick([4.5, -0.15], [4.5, 0.15]), tick([2.85, 1.5], [3.15, 1.5])];
-    await ctx.play(AnimGroup(S.sqTicks.map((m) => Create(m, { runTime: 0.4 }))));
-    S.copies = PA.SQ.slots.map(() => {
-      const st = { x: 0, y: 0 };
-      const m = FIG.live(() => PA.SQ.small.map((p) => [p[0] + st.x, p[1] + st.y]), { closed: true, stroke: K.muted, width: 1.6, fill: K.teal, fillOpacity: 0.18, z: 6 });
-      return { st, m };
-    });
-    await ctx.play(AnimGroup(S.copies.map((c) => FadeIn(c.m, { runTime: 0.3 }))));
-    await ctx.play(LaggedStart(S.copies.map((c, i) => E.tween(c.st, { x: PA.SQ.slots[i][0], y: PA.SQ.slots[i][1] }, { runTime: 0.9 })), { lagRatio: 0.45 }));
-    // count the copies in reading order: 1 and 2 on the top row, 3 and 4 below
-    const centers = [[3.75, 2.25], [5.25, 2.25], [3.75, 0.75], [5.25, 0.75]];
-    S.sqCount = centers.map((c, i) => FIG.wlab(String(i + 1), c, { size: ctx.narrow ? 20 : 26, color: K.text }));
-    await ctx.play(LaggedStart(S.sqCount.map((m) => Write(m, { runTime: 0.35 })), { lagRatio: 0.6 }));
+    const d = S.dia, eq = S.eqs;
+    await ctx.play(AnimGroup([S.opts.hide(), eq.clear()]));
+    await ctx.play(cam(ctx, d.box, eq.inset(), 0.6));
+    S.lArea = [inside(ctx, d.ball, `${teal('8{,}100')}\\text{ sq ft}`, K.text), inside(ctx, d.soft, `${teal('3{,}600')}\\text{ sq ft}`, K.text)];
+    await ctx.play(eq.add(`${gold('90')} \\cdot ${gold('90')} = ${teal('8{,}100')}`, { id: 'b2' }).anim);
+    await ctx.play(Write(S.lArea[0], { runTime: 0.5 }));
+    await ctx.play(eq.add(`${pink('60')} \\cdot ${pink('60')} = ${teal('3{,}600')}`, { id: 's2' }).anim);
+    await ctx.play(Write(S.lArea[1], { runTime: 0.5 }));
+    await ctx.play(cam(ctx, d.box, eq.inset(), 0.4));
   });
 
   // ================================================================== the triangle grown k times: live
@@ -800,47 +788,6 @@
     await ctx.play(AnimGroup([t.big.flash(), Indicate(S.copyLab, { scale: 1.3, runTime: 0.8 })]));
   });
 
-  // ================================================================== going back: from areas to sides
-  const RECT_OPTS = [{ id: 's2', text: '2 times' }, { id: 'sr2', text: '√2 times' }, { id: 's4', text: '4 times' }];
-  const RECT_SAY = {
-    sr2: '√2 times, about 1.41. The areas\' ratio is the sides\' ratio squared, and (√2)² = 2.',
-    s2: 'Doubling the sides would make the area 2² = 4 times as big. We need a ratio whose square is 2: that\'s √2, about 1.41.',
-    s4: 'Sides 4 times as long would give 4² = 16 times the area. We need a ratio whose square is 2: √2, about 1.41.',
-  };
-  beat('double-area', {
-    learn: 'LING and HURD are similar rectangles; LING\'s area is twice HURD\'s. LING\'s sides are how many times as long as HURD\'s? Tap a box.',
-    teach: 'Tap 2, √2 or 4 times below.',
-    ask: 'Similar rectangles LING and HURD: LING\'s area is twice HURD\'s. How many times as long are LING\'s sides?',
-    answer: '√2 times, about 1.41: the areas\' ratio, 2, is the square of the sides\' ratio, and the positive number whose square is 2 is √2.',
-  }, async (ctx) => {
-    begin(ctx);
-    paint(ctx, [TG('LING'), TP('HURD')]);
-    await wipe(ctx);
-    ctx.say();
-    const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 3 })), sc = ctx.scene;
-    // side by side on a laptop; on a phone HURD stacks above LING
-    const hurd = ctx.narrow ? PA.RECT_NARROW.HURD : PA.HURD, box = ctx.narrow ? PA.RECT_NARROW.box : PA.RECT_BOX;
-    camNow(ctx, box, eq.inset());
-    const rect = (o, color) => CH10.poly(sc, Object.keys(o).map((id) => ({ id, p: o[id] })), { color, width: 2.5, names: false, fill: K.teal, fillOpacity: 0.2, z: 7 });
-    S.hurd = rect(hurd, K.pink); S.ling = rect(PA.LING, K.gold);
-    const c = (o) => PA.centroid(Object.values(o));
-    const names = (o) => Object.keys(o).map((id) => { const p = o[id], m = c(o); return FIG.name(ctx, p, id, Math.atan2(p[1] - m[1], p[0] - m[0]) * 180 / Math.PI); });
-    S.rectNames = [...names(hurd), ...names(PA.LING)];
-    await ctx.play(LaggedStart([S.hurd.show({ runTime: 0.8 }), S.ling.show({ runTime: 0.8 })], { lagRatio: 0.5 }));
-    await ctx.play(AnimGroup(S.rectNames.map((m) => Write(m, { runTime: 0.4 }))));
-    await ctx.play(eq.add(`${ALPHA}\\,${gold('\\mathrm{LING}')} = 2 \\cdot ${ALPHA}\\,${pink('\\mathrm{HURD}')}`, { id: 'two' }).anim);
-    const w = (S.opts = options(ctx, RECT_OPTS));
-    await ctx.play(cam(ctx, box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'sr2' });
-    paint(ctx, [TG('LING'), TP('HURD'), TN('√2')]);
-    ctx.say(RECT_SAY[g] || RECT_SAY.sr2, 'LING\'s sides are √2 times as long.');
-    await ctx.play(w.reveal('sr2'));
-    await ctx.play(eq.add(`(${lav('\\sqrt{2}')})^2 = 2`, { id: 'sq2' }).anim);
-    await ctx.play(cam(ctx, box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
-    await ctx.wait(1);
-  });
-
   // ================================================================== similar shapes on the sides of a right triangle
   const TRI = PA.TRI;
   const shapeArea = (i) => PA.area(PA.shapes(S.shape.s)[i]);
@@ -864,17 +811,11 @@
     return r;
   };
 
-  const PY_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'sq', text: 'Only squares do that' }];
-  const PY_SAY = {
-    yes: 'Yes. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 (Area Ratio Theorem), and 9 + 16 = 25.',
-    no: 'They do. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 (Area Ratio Theorem), and 9 + 16 = 25.',
-    sq: 'Not only squares. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 (Area Ratio Theorem), and 9 + 16 = 25.',
-  };
-  beat('pythagoras-guess', {
-    learn: 'Equilateral triangles stand on the sides 3, 4 and 5 of a right triangle. Do the two smaller areas add up to the biggest? Tap a box below.',
-    teach: 'Tap Yes, No or Only squares below.',
-    ask: 'Equilateral triangles stand on the three sides of a 3-4-5 right triangle. Do the two smaller ones\' areas add up to the biggest one\'s?',
-    answer: 'Yes. All equilateral triangles are similar: compared with the one on a side of 1, by the Area Ratio Theorem the three are 3², 4² and 5² times its area (about 3.9, 6.9 and 10.8), and 9 + 16 = 25.',
+  beat('pythagoras-squares', {
+    learn: 'Squares on a right triangle\'s sides 3, 4 and 5 have areas 9, 16 and 25: 9 + 16 = 25, the Pythagorean Theorem.',
+    teach: 'Watch the three squares draw on.',
+    ask: 'Squares stand on the sides of a 3-4-5 right triangle. How do their areas compare?',
+    answer: 'The areas are 9, 16 and 25, and 9 + 16 = 25: the squares on the legs add up to the square on the hypotenuse (the Pythagorean Theorem).',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -882,10 +823,31 @@
     ctx.say();
     S.shape = { s: 0 };
     const r = (S.right = makeRight(ctx));
-    camNow(ctx, PA.TRI_BOX);
+    camNow(ctx, PA.triBox(0));
     await ctx.play(Create(r.tri, { runTime: 0.9 }));
     await ctx.play(AnimGroup([r.right.show(), ...r.side.map((m) => Write(m, { runTime: 0.4 }))]));
     await ctx.play(LaggedStart(r.shapes.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(r.areas.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+  });
+
+  const PY_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'sq', text: 'Only squares do that' }];
+  const PY_SAY = {
+    yes: 'Yes. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1, and 9 + 16 = 25.',
+    no: 'They do. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1, and 9 + 16 = 25.',
+    sq: 'Not only squares. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1, and 9 + 16 = 25.',
+  };
+  beat('pythagoras-guess', {
+    learn: 'Now put equilateral triangles on the sides. Do the two smaller areas still add up to the biggest? Tap a box below.',
+    teach: 'Tap Yes, No or Only squares below.',
+    ask: 'Equilateral triangles stand on the three sides of a 3-4-5 right triangle. Do the two smaller ones\' areas add up to the biggest one\'s?',
+    answer: 'Yes. All equilateral triangles are similar: compared with the one on a side of 1, by the Area Ratio Theorem the three are 3², 4² and 5² times its area (about 3.9, 6.9 and 10.8), and 9 + 16 = 25.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const r = S.right;
+    await ctx.play(fadeOf(r.areas, 0.4));
+    await ctx.play(AnimGroup([E.tween(S.shape, { s: 1 }, { runTime: 1.6 }), cam(ctx, PA.TRI_BOX, {}, 1.6)]));
     const w = (S.opts = options(ctx, PY_OPTS));
     await ctx.play(cam(ctx, PA.TRI_BOX, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
@@ -897,8 +859,8 @@
   });
 
   beat('pythagoras-why', {
-    learn: 'Any similar shapes work: each has 9, 16 or 25 times the area of the same shape on a side of 1. And 9 + 16 = 25 is the Pythagorean Theorem.',
-    teach: 'Watch the shapes on the sides change.',
+    learn: 'Any similar shapes work, even heads like the famous pictures of Pythagoras\'s head: 9, 16 and 25 times one on a side of 1.',
+    teach: 'Watch the triangles become heads.',
     ask: 'Why do the two smaller areas keep adding up to the biggest as the shapes change?',
     answer: 'At every moment the three shapes are similar, so by the Area Ratio Theorem each is its side squared (9, 16 and 25) times the same shape on a side of 1, and 9 + 16 = 25 by the Pythagorean Theorem. Squares are just the case where the shape on a side of 1 has area 1.',
   }, async (ctx) => {
@@ -910,11 +872,9 @@
       { id: 'sum', tex: `${ALPHA}\\text{ on 3} + ${ALPHA}\\text{ on 4}`, value: () => shapeArea(0) + shapeArea(1), dp: 1 },
       { id: 'big', tex: `${ALPHA}\\text{ on 5}`, value: () => shapeArea(2), dp: 1 },
     ], { size: n ? 16 : 19, place: n ? 'top' : 'right' }));
-    const all = PA.union(PA.triBox(0), PA.triBox(1), PA.triBox(2));
+    const all = PA.union(PA.triBox(1), PA.triBox(2));
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, all, ro.inset(), 0.8), ro.show()]));
-    await ctx.play(E.tween(S.shape, { s: 1 }, { runTime: 2 }));
-    await ctx.play(AnimGroup([ro.flash('sum'), ro.flash('big')]));
-    await ctx.play(E.tween(S.shape, { s: 2 }, { runTime: 2 }));
+    await ctx.play(E.tween(S.shape, { s: 2 }, { runTime: 2.4 }));
     await ctx.play(AnimGroup([ro.flash('sum'), ro.flash('big')]));
   });
 
@@ -925,7 +885,7 @@
     a3: ['3 is 1.5 + 1.5. Areas multiply the ratio by itself instead: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
   };
   beat('resolve', {
-    learn: 'Back to the diamonds. Their areas are 90² = 8,100 and 60² = 3,600 square feet, so the ratio of the areas is $\\tfrac{90^2}{60^2}$.',
+    learn: 'Back to the diamonds: 8,100 = 90² and 3,600 = 60² square feet, so their ratio is $\\tfrac{90^2}{60^2}$.',
     teach: 'Watch the areas become squares.',
     ask: 'What are the diamonds\' areas, and their ratio?',
     answer: 'A square\'s area is its side squared: 90² = 8,100 and 60² = 3,600 square feet. Their ratio 8,100/3,600 can be written 90²/60².',
@@ -986,7 +946,7 @@
     learn: 'Keep this: when similar polygons have sides in ratio $r$, their perimeters are in ratio $r$ and their areas in ratio $r^2$.',
     teach: 'Read the two lines on screen.',
     ask: 'What is the one thing to keep from this lesson?',
-    answer: 'For similar polygons with sides in ratio r, the perimeters are in ratio r (the Perimeter Ratio Theorem) and the areas in ratio r² (the Area Ratio Theorem). Going back, an area ratio of 2 means sides in ratio √2.',
+    answer: 'For similar polygons with sides in ratio r, the perimeters are in ratio r (the Perimeter Ratio Theorem) and the areas in ratio r² (the Area Ratio Theorem).',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TL('r')]);

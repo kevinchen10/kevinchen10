@@ -42,19 +42,17 @@ test('the trapezoid: perimeter 46 and area 108; 2.5 times as long gives 115 and 
   near(PA.TRAP.dims.short, 5.6754, 1e-4); near(PA.TRAP.dims.long, 18.3246, 1e-4);
 });
 
-test('HURD and LING: LING has twice the area, sides √2 times as long', () => {
-  const h = Object.values(PA.HURD), l = Object.values(PA.LING);
-  near(PA.area(l) / PA.area(h), 2);
-  near(PA.dist(PA.LING.L, PA.LING.I) / PA.dist(PA.HURD.H, PA.HURD.U), Math.SQRT2);
-});
-
 test('shapes on the sides of the 3-4-5 triangle: small + small = big at every stage of the morph', () => {
   for (const s of [0, 0.3, 1, 1.6, 2]) {
     const a = PA.shapes(s).map(PA.area);
     near(a[0] + a[1], a[2], 1e-9);
     near(a[1] / a[2], 9 / 25, 1e-9); near(a[0] / a[2], 16 / 25, 1e-9);
   }
-  const eq = PA.shapes(0).map(PA.area), sq = PA.shapes(1).map(PA.area);
-  near(eq[1], 9 * Math.sqrt(3) / 4); near(sq[2], 25);
-  near(PA.shapes(2).map(PA.area)[2], 43.012, 1e-3);
+  const sq = PA.shapes(0).map(PA.area), eq = PA.shapes(1).map(PA.area);
+  near(sq[0], 16); near(sq[1], 9); near(sq[2], 25); near(eq[1], 9 * Math.sqrt(3) / 4);
+  near(PA.shapes(2).map(PA.area)[2], 39.400, 1e-3);
+  // the head outline is one simple loop: no two of its edges cross
+  const H = PA.HEAD, cross = (p, q, r, s2) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return d(p, q, r) * d(p, q, s2) < 0 && d(r, s2, p) * d(r, s2, q) < 0; };
+  const E = H.map((p, i) => [p, H[(i + 1) % H.length]]);
+  for (let i = 0; i < E.length; i++) for (let j = i + 2; j < E.length; j++) if (!(i === 0 && j === E.length - 1)) assert.ok(!cross(...E[i], ...E[j]), `edges ${i} and ${j} cross`);
 });

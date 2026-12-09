@@ -224,19 +224,28 @@ test('the trapezoid: perimeter 115; your turn 675, and 270 (the area scaled like
   await ctx.close();
 });
 
-test('going back from areas: LING\'s sides are √2 times HURD\'s; shapes on a 3-4-5 triangle add up', async () => {
-  const a = await guessWith(LAPTOP, 'double-area', 's2');
-  assert.match(await captionOf(a.page), /^Doubling the sides would make the area 2² = 4 times as big/);
-  await a.ctx.close();
-  const b = await guessWith(LAPTOP, 'double-area', 'sr2');
-  assert.match(await captionOf(b.page), /^√2 times, about 1\.41/);
-  await b.ctx.close();
+test('the diamonds\' own areas come first: 90 · 90 = 8,100 and 60 · 60 = 3,600 square feet', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'simplest');
+  await hasL(page, '90⋅90=8,100'); await hasL(page, '60⋅60=3,600'); await hasL(page, '8,100sqft'); await hasL(page, '3,600sqft');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('shapes on a 3-4-5 triangle add up: squares 9 + 16 = 25, then equilateral triangles, then heads', async () => {
+  const o = await open(LAPTOP, '?mode=learn');
+  await at(o.page, 'pythagoras-squares');
+  for (const s of ['9', '16', '25']) await hasL(o.page, s);
+  assert.match(await captionOf(o.page), /Pythagorean Theorem/);
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'pythagoras-guess', 'sq');
-  assert.match(await captionOf(page), /^Not only squares\. Each has 3², 4² or 5² times the area of the equilateral triangle on a side of 1 \(Area Ratio Theorem\)/);
+  assert.match(await captionOf(page), /^Not only squares\. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1/);
   for (const s of ['3.9', '6.9', '10.8']) await hasL(page, s);
   await at(page, 'pythagoras-why');
   const t = (await lbl(page)).join('|');
-  for (const s of ['15.5', '27.5', '43']) assert.ok(t.includes(s), `${s} in ${t}`);
+  for (const s of ['14.2', '25.2', '39.4']) assert.ok(t.includes(s), `${s} in ${t}`);
+  assert.match(await captionOf(page), /famous pictures of Pythagoras's head/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -246,7 +255,7 @@ test('first-timer order: one confession, the theorem names, US spelling', async 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   assert.deepEqual(ids, ['quote', 'diamonds', 'run', 'ratio-sides', 'squares-similar', 'area-guess', 'simplest', 'scale-setup', 'scale-explore',
     'perimeter-theorem', 'perim-setup', 'perim-times', 'perim-add', 'perim-factor', 'perim-sub', 'area-theorem', 'area-need', 'area-idea', 'area-divide',
-    'area-cancel', 'area-swap', 'area-sq', 'confess', 'trap', 'trap-perim', 'your-turn', 'your-turn-why', 'your-turn-up', 'double-area', 'pythagoras-guess',
+    'area-cancel', 'area-swap', 'area-sq', 'confess', 'trap', 'trap-perim', 'your-turn', 'your-turn-why', 'your-turn-up', 'pythagoras-squares', 'pythagoras-guess',
     'pythagoras-why', 'resolve', 'resolve-square', 'takeaway', 'teaser']);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
