@@ -315,3 +315,16 @@ test('half: ray OA swings on around and comes back; the measure is back to 110°
   assert.ok(norm(await stageText(page)).includes('110°'), 'back to 110°');
   await ctx.close();
 });
+
+test('other-end reads the angle against the 180 end; the guess beats name the › arrow, and the practice beat says it is your turn', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'other-end'));
+  await settle(page);
+  await page.waitForTimeout(800);
+  const t = norm(await stageText(page));
+  assert.ok(t.includes('180-70=110°'), `other-end: ${t}`);
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide.learn || ''])));
+  for (const id of GUESS) assert.match(g[id], /then tap the › arrow\.$/, `${id} names the › arrow`);
+  assert.match(g['your-turn'], /^Your turn:/);
+  await ctx.close();
+});
