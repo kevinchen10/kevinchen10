@@ -303,10 +303,11 @@ test('first-timer order, the one confession, the takeaway and the teaser', async
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);
   const t = (await shown(page)).replace(/\s+/g, ' ');
   assert.match(t, /Points equidistant from the endpoints of a segment lie on its perpendicular bisector/);
-  assert.match(t, /Equidistant Points Theorem: two such points determine the perpendicular bisector/);
+  assert.match(t, /Equidistant Points Theorem: the line through two such points is the perpendicular bisector/);
   assert.match(t, /To bisect a segment/);
   assert.match(t, /To bisect an angle/);
   assert.equal(g.teaser.teach, 'Next chapter: Inequalities');
-  assert.match(g.teaser.learn, /bartender/);
+  assert.match(g.teaser.learn, /^In a New Yorker cartoon, a bartender/); // the cartoon is redrawn only as a stand-in, so the caption names it
+  assert.match(g.rusty.learn, /^Ollie's compass sat out in a rainstorm/);
   await ctx.close();
 });

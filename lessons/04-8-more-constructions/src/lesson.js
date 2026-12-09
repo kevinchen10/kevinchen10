@@ -201,10 +201,10 @@
   // AB with its end points
   const hookAB = (ctx) => [seg(ctx, HK.A, HK.B), ...named(ctx, HK.A, 'A', 200), ...named(ctx, HK.B, 'B', -20)];
   beat('rusty', {
-    learn: 'A friend left a compass out in the rain. It rusted stuck at one opening, and now the friend needs the exact midpoint of $\\overline{AB}$.',
+    learn: 'Ollie\'s compass sat out in a rainstorm and rusted stuck at one opening. Now he needs the exact midpoint of $\\overline{AB}$.',
     teach: 'Look at the rusted compass and AB',
-    ask: 'What is wrong with the friend\'s compass, and what does the friend need?',
-    answer: 'It rusted stuck at one opening, so it can no longer open wider or close. The friend needs the exact midpoint of segment AB.',
+    ask: 'What is wrong with Ollie\'s compass, and what does Ollie need?',
+    answer: 'It rusted stuck at one opening, so it can no longer open wider or close. Ollie needs the exact midpoint of segment AB.',
   }, async (ctx) => {
     reset();
     tints(ctx, []);
@@ -221,9 +221,9 @@
   });
 
   beat('fail', {
-    learn: 'The friend\'s idea: swing an arc from A and one from B, and use where they cross. But the stuck opening is too small: the arcs never meet.',
+    learn: 'Ollie\'s idea: swing an arc from A and one from B, and use where they cross. But the stuck opening is too small: the arcs never meet.',
     teach: 'Watch the two arcs miss each other',
-    ask: 'Why do the friend\'s two arcs not cross?',
+    ask: 'Why do Ollie\'s two arcs not cross?',
     answer: 'Each arc reaches only one stuck opening from its center, and two openings together are shorter than AB, so a gap is left between them.',
   }, async (ctx) => {
     tints(ctx, []);
@@ -244,9 +244,9 @@
   });
 
   beat('hook-q', {
-    learn: 'Can the friend still find the exact midpoint of $\\overline{AB}$ with this stuck compass and a straightedge? Tap Yes or No below, then ›.',
+    learn: 'Can Ollie still find the exact midpoint of $\\overline{AB}$ with this stuck compass and a straightedge? Tap Yes or No below, then ›.',
     teach: 'Tap Yes or No below, then ›',
-    ask: 'Can the friend still find the exact midpoint of AB with only the stuck compass and a straightedge?',
+    ask: 'Can Ollie still find the exact midpoint of AB with only the stuck compass and a straightedge?',
     answer: 'Hold the answer until the end of the lesson. (Yes: step in from both ends by the stuck opening, then bisect the shorter segment, which has the same midpoint.)',
   }, async (ctx) => {
     tints(ctx, []);
@@ -430,7 +430,7 @@
     await ctx.play(Write(S.bisName, { runTime: 0.8 }));
   });
 
-  const THEOREM = 'Equidistant Points Theorem: In a plane, two points each equidistant from the endpoints of a segment determine the perpendicular bisector of the segment.';
+  const THEOREM = 'Equidistant Points Theorem: In a plane, if two points are each equidistant from the two ends of a segment, the line through them is its perpendicular bisector.';
   beat('theorem', {
     learn: 'Two points fix one line, so two points each equidistant from A and B fix the perpendicular bisector: the Equidistant Points Theorem.',
     teach: 'Read the Equidistant Points Theorem',
@@ -467,13 +467,13 @@
     return topBlock(ctx, [{ tex: GIVEN, size }, ...(ctx.narrow ? PROVE_NARROW : [PROVE_WIDE]).map((tex) => ({ tex, size, gap: 2 }))]);
   };
   beat('given', {
-    learn: 'Let\'s prove it. Given: CA = CB and DA = DB. Prove: line CD is the perpendicular bisector of $\\overline{AB}$.',
+    learn: 'Let\'s prove it. Given: C and D are each equidistant from A and B. Prove: line CD is the perpendicular bisector of $\\overline{AB}$.',
     teach: 'Read the given and the prove',
     ask: 'What are we given, and what must we prove?',
     answer: 'Given: CA = CB and DA = DB (C and D are each equidistant from A and B). Prove: line CD is the perpendicular bisector of AB.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, [...segs(['CA', 'CB'], K.gold), ...segs(['DA', 'DB'], K.pink)]);
+    tints(ctx, []);
     ctx.say();
     S.dY = PFG.D[1];
     const b = givenBlock(ctx);
@@ -685,7 +685,7 @@
   const ROWS1 = [
     { id: 'r1', s: `${tc(K.gold, 'CA = CB')}\\text{ and }${tc(K.pink, 'DA = DB')}`, r: 'Given' },
     { id: 'r2', s: tc(K.violet, 'CD = CD'), r: 'Reflexive property' },
-    { id: 'r3', s: '\\triangle ACD \\cong \\triangle BCD', r: 'S.S.S. Theorem' },
+    { id: 'r3', s: '\\triangle ACD \\cong \\triangle BCD', r: 'S.S.S. Congruence Theorem' },
     { id: 'r4', s: tc(K.teal, '\\measuredangle 1 = \\measuredangle 2'), r: CP },
     { id: 'r5', s: tc(K.violet, 'CE = CE'), r: 'Reflexive property' },
     { id: 'r6', s: '\\triangle ACE \\cong \\triangle BCE', r: 'S.A.S. Postulate' },
@@ -704,7 +704,7 @@
     learn: 'Here\'s the proof written out. Page one: first △ACD ≅ △BCD by S.S.S., then △ACE ≅ △BCE by S.A.S.',
     teach: 'Read rows 1 to 6',
     ask: 'Give the reason for each of rows 1 to 6.',
-    answer: '1 Given; 2 Reflexive property; 3 S.S.S. Theorem; 4 Corresponding parts of congruent triangles are equal; 5 Reflexive property; 6 S.A.S. Postulate.',
+    answer: '1 Given; 2 Reflexive property; 3 S.S.S. Congruence Theorem; 4 Corresponding parts of congruent triangles are equal; 5 Reflexive property; 6 S.A.S. Postulate.',
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
@@ -717,7 +717,7 @@
   });
 
   beat('proof-p2', {
-    learn: 'Page two: equal angles in a linear pair are right angles, so CD ⊥ AB; and AE = BE, so CD bisects $\\overline{AB}$.',
+    learn: 'Page two: equal angles in a linear pair are right angles, so CD ⊥ AB; and AE = BE, so it bisects $\\overline{AB}$ too.',
     teach: 'Read rows 7 to 11',
     ask: 'Give the reason for each of rows 7 to 11.',
     answer: '7 Corresponding parts of congruent triangles are equal; 8 Equal Pair Theorem; 9 Definition of perpendicular; 10 Corresponding parts of congruent triangles are equal; 11 Definition of bisect.',
@@ -1109,7 +1109,8 @@
     tints(ctx, []);
     ctx.say(SAY_YT[g], 'Not always');
     await ctx.play(w.reveal('notalways'));
-    await ctx.wait(1);
+    await ctx.play(AnimGroup([Indicate(S.gArc.mobs, { scale: 1.3 }), S.tug.glow('TU')])); // back to the angle and the side the question is about
+    await ctx.wait(1); // a moment to read the note (it also keeps a quick double tap on › from skipping ahead)
   });
 
   const WHY_ALWAYS = 'Halving the angle doesn\'t halve the opposite side. GT is much shorter than GU, so the bisector lands closer to T.';
@@ -1273,7 +1274,7 @@
   beat('resolve', {
     learn: 'So yes: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
     teach: 'Compare your guess with the answer',
-    ask: 'Can the friend find the exact midpoint of AB with the stuck compass? How?',
+    ask: 'Can Ollie find the exact midpoint of AB with the stuck compass? How?',
     answer: 'Yes: mark A′ and B′ one stuck opening in from A and B; arcs from A′ and B′ cross, and the line through the crossings bisects A′B′ at M; AM = BM, so M is the midpoint of AB.',
   }, async (ctx) => {
     tints(ctx, [['M', K.truth, 'tex']]);
@@ -1290,7 +1291,7 @@
 
   const KEEP = [
     'Points equidistant from the endpoints of a segment lie on its perpendicular bisector.',
-    'Equidistant Points Theorem: two such points determine the perpendicular bisector.',
+    'Equidistant Points Theorem: the line through two such points is the perpendicular bisector.',
     'To bisect a segment: arcs with one opening, more than half the segment, from both ends; join the two crossings.',
     'To bisect an angle: an arc from the vertex, then equal arcs from where it crosses the sides; draw the ray to where they meet. S.S.S. says why.',
   ];
@@ -1310,7 +1311,7 @@
 
   // ================================================================== teaser: the next chapter
   beat('teaser', {
-    learn: 'Next chapter: a bartender likes his customers lined up tallest to shortest, and one is out of place. How do we write "taller than"?',
+    learn: 'In a New Yorker cartoon, a bartender wants his customers tallest first, but one is out of place. How do we write "taller than"?',
     teach: 'Next chapter: Inequalities',
     ask: 'How could we write, with symbols, that one person is taller than another?',
     answer: 'The next chapter answers it with inequalities: symbols such as > and <, and their properties.',

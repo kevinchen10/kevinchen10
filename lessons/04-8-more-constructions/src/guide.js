@@ -3,7 +3,7 @@
 (function () {
   const summary = {
     overview: {
-      bigIdea: 'A point is equidistant from A and B when it is the same distance from both. Hunting for such points shows they line up on one line, the perpendicular bisector of AB, and the Equidistant Points Theorem says why two of them are enough: in a plane, two points each equidistant from the endpoints of a segment determine its perpendicular bisector. The lesson proves it (by S.S.S., then S.A.S., then the Equal Pair Theorem), checks the case where the two points sit on the same side of the segment, and turns it into two constructions: bisecting a segment with equal arcs from both ends, and bisecting an angle, which works by S.S.S. The hook, held to the end, is a compass rusted stuck at one opening too small to bisect AB directly.',
+      bigIdea: 'A point is equidistant from A and B when it is the same distance from both. Hunting for such points shows they line up on one line, the perpendicular bisector of AB, and the Equidistant Points Theorem says why two of them are enough: in a plane, the line through two points that are each equidistant from the two ends of a segment is its perpendicular bisector. The lesson proves it (by S.S.S., then S.A.S., then the Equal Pair Theorem), checks the case where the two points sit on the same side of the segment, and turns it into two constructions: bisecting a segment with equal arcs from both ends, and bisecting an angle, which works by S.S.S. The hook, held to the end, is Ollie\'s compass, rusted stuck at one opening too small to bisect AB directly.',
       time: 'About 30 minutes in teaching mode, with a minute or two for each prediction and for the hunt for equidistant points. Learning mode runs a little longer because the student reads the narration.',
     },
     concepts: [
@@ -22,7 +22,7 @@
       { name: 'An angle bisector need not bisect the opposite side (your turn)', beats: ['tug-fig', 'your-turn', 'your-turn-why'],
         how: 'In △TUG, does the bisector of ∠G also bisect TU? The tempting "Yes, always" gets its own explanation. The bisection is constructed on ∠G and run down to TU: its foot (teal) lands about 1.29 units left of the midpoint (white), because GT is much shorter than GU.' },
       { name: 'The hook resolved, and what to keep', beats: ['rusty', 'fail', 'hook-q', 'resolve-idea', 'resolve-step', 'resolve-arcs', 'resolve-same', 'resolve', 'takeaway', 'teaser'],
-        how: 'The rusted compass (stuck at 2.5 on a segment 8 long) cannot bisect AB directly: its arcs leave a gap of 3. The class decides whether it can still find the midpoint (held). At the end the question is posed again as an idea: could a shorter segment share AB\'s midpoint? Stepping in by the stuck opening from both ends gives A′ and B′ (AA′ = BB′, gold); arcs from A′ and B′ cross, and their line bisects A′B′ at M (A′M = B′M, pink). AM = AA′ + A′M becomes AM = BB′ + B′M, which is BM, so M is the midpoint of AB. Four lines to keep, then the next chapter\'s line of customers.' },
+        how: 'Ollie\'s rusted compass (stuck at 2.5 on a segment 8 long) cannot bisect AB directly: its arcs leave a gap of 3. The class decides whether it can still find the midpoint (held). At the end the question is posed again as an idea: could a shorter segment share AB\'s midpoint? Stepping in by the stuck opening from both ends gives A′ and B′ (AA′ = BB′, gold); arcs from A′ and B′ cross, and their line bisects A′B′ at M (A′M = B′M, pink). AM = AA′ + A′M becomes AM = BB′ + B′M, which is BM, so M is the midpoint of AB. Four lines to keep, then the next chapter\'s line of customers.' },
     ],
     examples: [
       { name: 'The rusted compass and AB', beats: ['rusty', 'fail', 'hook-q', 'resolve-idea', 'resolve-step', 'resolve-arcs', 'resolve-same', 'resolve'],
@@ -71,7 +71,7 @@
       'equi-explore': 'At the top, the learner\'s guess in yellow and a gray counter "Marks: 0 of 3". A white dot P joined to A and B, with their lengths beside the segments; both turn gold while equal. Letting go there snaps P onto the middle line and leaves a blue mark. After three marks a dashed blue line draws through them (and a check beside the guess if it said "a line").',
       'perp-bis': 'P and its readings fade; the marks stay; a solid blue line with arrowheads draws through the middle of AB, with a white right-angle square and blue ticks on the two halves; "perpendicular bisector" in blue beside its top (right of it; left of it on a phone).',
       'theorem': 'The statement of the Equidistant Points Theorem writes at the top; two of the blue marks pulse, then the line.',
-      'given': 'The stage clears; AB, C above and D below; CA and CB gold with one tick, DA and DB pink with two; the line through C and D draws; "Given: CA = CB, DA = DB" and "Prove: line CD is the perpendicular bisector of AB" at the top.',
+      'given': 'The stage clears; AB, C above and D below (the caption says only that each is equidistant from A and B); CA and CB gold with one tick, DA and DB pink with two; the line through C and D draws; "Given: CA = CB, DA = DB" and "Prove: line CD is the perpendicular bisector of AB" at the top.',
       'proof-need': 'E appears where line CD crosses AB; the numbers 3 and 4 mark the angles at E above AB; △ACE and △BCE shade.',
       'proof-stuck': 'CE thickens and pulses with CA and CB; the numbers 1 and 2 mark the angles at C, and a gray "∡1 = ∡2 ?" appears just right of C, above CB.',
       'proof-idea': 'The small triangles\' shading and the gray "∡1 = ∡2 ?" fade; 1 and 2 pulse; after a pause the bigger triangles △ACD and △BCD shade.',
@@ -96,7 +96,7 @@
       'ang-why-guess': 'BD and CD draw dashed pink, AD violet; △ABD and △ACD shade. Three boxes: S.A.S., A.S.A., S.S.S. After the tap a blue frame marks S.S.S.; the gold, pink and violet pairs pulse in turn; teal arcs mark the two halves at A.',
       'ang-any': 'At the top "∡BAD = 25°  ∡CAD = 25°" in teal; ∠A opens to 120° (60° and 60°) and closes back to 50°, the arcs, D, the ray and both readings following.',
       'tug-fig': 'The stage clears; △TUG draws with its names; a teal arc marks ∠G.',
-      'your-turn': 'Three boxes: Yes, always; Not always; Never. After the tap a check or a cross beside the pick and a blue frame on "Not always".',
+      'your-turn': 'Three boxes: Yes, always; Not always; Never. After the tap a check or a cross beside the pick and a blue frame on "Not always"; then the arc at ∠G and the side TU pulse.',
       'your-turn-why': 'A compass bisects ∠G (an arc about G, two arcs from its crossings); the straightedge draws the bisector in teal down to TU; a teal dot marks its foot, a white dot the midpoint of TU with a tick on each half; both pulse.',
       'resolve-idea': 'The stage clears; AB from −4 to 4, the two gray arcs with their gap, the rusted compass, and a gray "?".',
       'resolve-step': 'The compass, still stuck, swings a short arc from A that marks A′ on AB, then from B that marks B′ (on a phone their names sit straight below them); AA′ and BB′ draw gold with one tick each.',
@@ -104,7 +104,7 @@
       'resolve-same': 'At the top "AA′ = BB′" (gold) and "A′M = B′M" (pink), then "AM = AA′ + A′M"; AA′ and A′M give way to BB′ and B′M flying down from the lines above; "so AM = BM" in blue, and at the same time AM and BM draw as two blue measure lines under the figure, from A to M and from M to B, each with one tick; M pulses.',
       'resolve': 'The equations fade; the boxes Yes and No return with the learner\'s answer in yellow and a blue frame on Yes; M pulses.',
       'takeaway': 'Four numbered lines write on: equidistant points lie on the perpendicular bisector; the theorem; how to bisect a segment; how to bisect an angle, and that S.S.S. says why.',
-      'teaser': '"Next chapter: Inequalities" at the top in learning mode; five standing figures along a floor line, tallest at the left, except the third, which is short and blinks.',
+      'teaser': '"Next chapter: Inequalities" at the top in learning mode; five standing figures along a floor line (our own stand-in for the New Yorker cartoon the caption names), tallest at the left, except the third, which is short and blinks.',
     },
     background: [
       'The theorem has a converse: every point on the perpendicular bisector of a segment is equidistant from its endpoints. It is also true and comes later; the hunt for equidistant points only suggests it, and the lesson does not prove it. Together the two say that the perpendicular bisector is exactly the set of points equidistant from the endpoints.',
