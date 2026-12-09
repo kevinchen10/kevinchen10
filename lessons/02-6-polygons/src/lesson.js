@@ -10,9 +10,10 @@
 // Before the side lines are drawn, one line along one side of the hexagon poses the question they answer. Two figures
 // move: the learner drags K in and out of the dent and watches the side lines and the name, and slides n to see
 // n - 3 diagonals and n - 2 triangles for any n. Rewritten lines move their symbols (TransformMatchingTex): n becomes 33
-// in the n-gon cell, (n - 3) + 1 becomes n - 2, the four a's fly from the square's sides and then become 4a.
+// in the n-gon cell, (n - 1) - 2 becomes n - 3, (n - 3) + 1 becomes n - 2, the four a's fly from the square's sides and
+// then become 4a; a line that gets shorter slides back to the center afterward.
 (function (root) {
-  const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, MoveAlong, ShowPassingFlash, TransformMatchingTex } = E;
+  const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, MoveAlong, ShowPassingFlash, TransformMatchingTex, Shift } = E;
   const K = { text: '#ffffff', muted: '#888888', diag: '#5cd0b3', tri: '#a29bfe', perim: '#f0ac5f', guess: '#ffff00', truth: '#58c4dd', faint: '#555555' };
   const RD = POLY.RABBIT_DUCK;
   const HEXV = Object.values(POLY.HEX);
@@ -31,7 +32,7 @@
   // off, so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
   const TT = {
     diag: [['diagonal', K.diag, 'text'], ['diagonals', K.diag, 'text'], ['Diagonals', K.diag, 'text']],
-    tri: [['triangles', K.tri, 'text']],
+    tri: [['triangles', K.tri, 'text'], ['triangle', K.tri, 'text']],
     per: [['perimeter', K.perim, 'text'], ['\\rho', K.perim, 'tex'], ['ρ', K.perim, 'text']],
   };
   const ALLT = Object.values(TT).flat();
@@ -164,7 +165,7 @@
 
   // ================================================================== 5 sides
   beat('sides', {
-    learn: 'How many sides? Hint: each side starts at a point. Slide the gray marker along the scale below, then tap › to check.',
+    learn: 'Without counting them one by one, how many sides does it have? Slide the gray marker along the scale below, then tap › to check.',
     teach: 'Slide the gray marker, then tap ›.',
     ask: 'How many sides? How can you know without counting them?',
     answer: '33, one for each point: each point begins one side, and the last closes back to point 1.',
@@ -227,7 +228,7 @@
   }
 
   beat('triangle', {
-    learn: 'Fewest points: 3 (two make only a segment). Call them $P_1$, $P_2$, $P_3$: the small number counts them. Join in order: a *triangle*.',
+    learn: 'The fewest points that can do this: 3 (two make only a segment). Labels $P_1$, $P_2$, $P_3$ number them. Joined in order: a *triangle*.',
     teach: 'Three points make a triangle.',
     ask: 'How many sides does a triangle have, and why?',
     answer: 'Three: one from each point to the next, and the last one back to the first.',
@@ -506,7 +507,7 @@
     return { ui, narrow, cw, r, fs, cell, wr };
   }
   beat('names', {
-    learn: 'Polygons are named by their number of sides, in Greek: “penta-” five, “hexa-” six, “octa-” eight, “deca-” ten, “dodeca-” twelve.',
+    learn: 'Polygons are named by their number of sides, from five on in Greek: “penta-” 5, “hexa-” 6, “octa-” 8, “deca-” 10, “dodeca-” 12.',
     teach: 'Names by number of sides.',
     ask: 'What is a polygon with 8 sides called?',
     answer: 'An octagon.',
@@ -525,10 +526,10 @@
   const RD_HALF = Math.max(...RD.map((p) => Math.abs(p[0] - RD_MID[0])));
   const rdCell = (r) => RD.map((p) => [(p[0] - RD_MID[0]) * r / RD_HALF, (p[1] - RD_MID[1]) * r / RD_HALF]);
   beat('ngon', {
-    learn: 'The table skips 7, 9, 11 and more, so any count gets a short name: $n$ sides make an *n-gon*. Our rabbit-duck has 33 sides: a 33‑gon.',
+    learn: 'For counts the table skips (7, 9, 11, …) there is one short name: $n$ sides make an *n-gon*. Our rabbit-duck is a 33‑gon.',
     teach: 'n sides: an n-gon. The rabbit-duck: a 33-gon.',
-    ask: 'What is a polygon with 33 sides called? And one with 7 sides?',
-    answer: 'A 33-gon, like the rabbit-duck. A 7-gon (it also has a Greek name, heptagon).',
+    ask: 'What is a polygon with 33 sides called?',
+    answer: 'A 33-gon, like the rabbit-duck.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
@@ -615,6 +616,8 @@
     const hexP = HEXV.map((p) => (nar ? [p[0], p[1] + 6.8] : [p[0] - 6, p[1]])), monkP = POLY.quad('MONK').map((p) => (nar ? [p[0], p[1] - 6.2] : [p[0] + 6, p[1]]));
     return { spec, hexP, monkP };
   }
+  // label directions that point into the gaps between the sides and their stretched lines
+  const cvDir = { M: [0.2, -1], O: [0.7, 0.7], N: [1, 0.15], K: [-0.87, 0.5] }, cvPx = { M: 18, O: 18, N: 18, K: 26 };
   beat('convex', {
     learn: 'Look at these two polygons. One is caved in, with a dent; the other has none. Tap the caved‑in one, then tap › to check.',
     teach: 'Tap the caved-in polygon, then tap ›.',
@@ -631,8 +634,6 @@
     S.hexP = hexP; S.monkP = monkP;
     const hexM = (S.hexM = closed(hexP, { width: 2.5 })), monkM = (S.monkM = closed(monkP, { width: 2.5 }));
     const hd = hexP.map((p) => dot(p, 4)), md = monkP.map((p) => dot(p, 4));
-    // label directions that point into the gaps between the sides and their stretched lines
-    const cvDir = { M: [0.2, -1], O: [0.7, 0.7], N: [1, 0.15], K: [-0.87, 0.5] }, cvPx = { M: 18, O: 18, N: 18, K: 26 };
     const ml_ = [...'MONK'].map((ch, k) => new Label(`\\mathit{${ch}}`, { at: monkP[k], dx: cvDir[ch][0] * cvPx[ch] * ctx.uiScale, dy: -cvDir[ch][1] * cvPx[ch] * ctx.uiScale, size: nar ? 16 : 18, color: K.text, z: 25 }));
     S.cdots = [...hd, ...md, ...ml_];
     await ctx.play(LaggedStart([AnimGroup([Create(hexM, { runTime: 1.2 }), FadeIn(hd, { runTime: 1 })]), AnimGroup([Create(monkM, { runTime: 1.2 }), FadeIn(md, { runTime: 1 }), Write(ml_, { runTime: 0.8 })])], { lagRatio: 0.4 }));
@@ -659,7 +660,7 @@
     ctx.say();
     const nar = ctx.narrow;
     const wv = nar ? word(ctx, 'convex', [-6.0, 11.4], { align: 'left', size: 19 }) : word(ctx, 'convex', [-6, -3.4], { dy: 30 * ctx.uiScale });
-    const wc = nar ? word(ctx, 'concave', [-6.0, 0.8], { align: 'left', size: 19 }) : word(ctx, 'concave', [6, -3.4], { dy: 30 * ctx.uiScale });
+    const wc = nar ? word(ctx, 'concave', [-6.0, -1.0], { align: 'left', size: 19 }) : word(ctx, 'concave', [6, -3.4], { dy: 30 * ctx.uiScale });
     S.cwords = [wv, wc];
     // the guess is answered: both outlines go back to plain white sides
     await ctx.play(AnimGroup([...[S.hexM, S.monkM].map((m) => Transform(m, { stroke: K.text, width: 2.5 }, { runTime: 0.6 })), ...(S.cvMark ? [FadeOut(S.cvMark, { runTime: 0.6 })] : [])]));
@@ -679,9 +680,9 @@
 
   // the question before the test: one line, along one side of the hexagon, and the whole hexagon on one side of it
   beat('one-line', {
-    learn: 'A shallow dent is easy to miss by eye. Lay a line along one side of the hexagon: all of it stays on one side. What would a dent do?',
-    teach: 'A line along one side of the hexagon.',
-    ask: 'What happens to a line laid along a side next to a dent?',
+    learn: 'A shallow dent is easy to miss. Stretch the hexagon’s bottom side into a line: the whole hexagon lies above it. What would a dent do?',
+    teach: 'Stretch the hexagon’s bottom side.',
+    ask: 'What happens when a side next to a dent is stretched into a line?',
     answer: 'It cuts through the polygon: some of the polygon lies on each side of the line.',
   }, async (ctx) => {
     tints(ctx);
@@ -699,7 +700,7 @@
   });
 
   beat('side-lines', {
-    learn: 'So let’s test every side: stretch each one into a long straight line that runs on both ways. Here are those lines, dashed.',
+    learn: 'So let’s test every side: stretch each one into a line that goes on both ways. We call these the *side lines* (dashed).',
     teach: 'Stretch each side into a dashed line.',
     ask: 'What do we do to each side to test a polygon?',
     answer: 'Stretch it into a line that goes on in both directions (only part of each line is drawn).',
@@ -733,6 +734,34 @@
     const cuts = POLY.sidesOf(pts).filter(([p, q]) => POLY.lineCuts(pts, p, q)).length;
     return { convex: cuts === 0 && POLY.isConvex(pts), cuts };
   };
+  // where vertex i's label goes once K moves: its usual place if no side line through the vertex comes near it, otherwise the
+  // middle of the widest gap between those lines that lies outside the quadrilateral
+  const insideQ = (pts, p) => {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const TAU = 2 * Math.PI, angGap = (a, b) => { const d = Math.abs(a - b) % TAU; return Math.min(d, TAU - d); };
+  function dkLabelSpot(pts, i, def, defPx) {
+    const p = pts[i], dirs = [];
+    for (const q of [pts[(i + 3) % 4], pts[(i + 1) % 4]]) { const a = Math.atan2(q[1] - p[1], q[0] - p[0]); dirs.push((a + TAU) % TAU, (a + Math.PI + TAU) % TAU); }
+    dirs.sort((a, b) => a - b);
+    const out = (a) => !insideQ(pts, [p[0] + 0.3 * Math.cos(a), p[1] + 0.3 * Math.sin(a)]);
+    const da = (Math.atan2(def[1], def[0]) + TAU) % TAU;
+    if (out(da) && Math.min(...dirs.map((d) => angGap(da, d))) >= 35 * Math.PI / 180) return { dir: def, px: defPx };
+    let best = null;
+    for (let k = 0; k < 4; k++) {
+      const a0 = dirs[k], a1 = k === 3 ? dirs[0] + TAU : dirs[k + 1], size = a1 - a0, m = (a0 + size / 2) % TAU;
+      if (size < 1e-6 || !out(m)) continue;
+      const score = size - 0.01 * angGap(m, da);
+      if (!best || score > best.score) best = { score, size, m };
+    }
+    if (!best) return { dir: def, px: defPx };
+    return { dir: [Math.cos(best.m), Math.sin(best.m)], px: Math.min(34, Math.max(22, 14 / Math.sin(best.size / 2))) };
+  }
   const dkWords = (st) => (st.convex ? 'convex: no side line cuts through' : `concave: ${st.cuts} side line${st.cuts === 1 ? '' : 's'} cut${st.cuts === 1 ? 's' : ''} through`);
   beat('drag-k', {
     learn: 'Now drag the white dot at $K$: pull it out of the dent, then push it back in. Watch the dashed lines and the name at the top.',
@@ -757,6 +786,11 @@
       S.monkM.set({ pts: w });
       quadDots[3].set({ p: w[3] });
       quadLabs[3].at = w[3];
+      // the labels step out of the way of the side lines through their vertex
+      [...'MONK'].forEach((ch, k) => {
+        const sp = dkLabelSpot(pts, k, cvDir[ch], cvPx[ch]);
+        quadLabs[k].dx = sp.dir[0] * sp.px * ctx.uiScale; quadLabs[k].dy = -sp.dir[1] * sp.px * ctx.uiScale;
+      });
       POLY.sidesOf(pts).forEach(([p, q], k) => {
         const cuts = POLY.lineCuts(pts, p, q);
         quadStubs[k].mob.set({ pts: stubPts(at(p), at(q), ext), stroke: cuts ? K.text : K.muted, width: cuts ? 2.2 : 1.4 });
@@ -884,8 +918,8 @@
 
   // ================================================================== 25 the pattern so far
   beat('pattern', {
-    learn: 'All from one vertex. Compare each row’s diagonals with its sides: 5 and 2, 6 and 3, 8 and 5. Is the gap the same every time?',
-    teach: 'Compare diagonals with sides.',
+    learn: 'All from one vertex. Look down each column. What do you notice?',
+    teach: 'Look down each column of the table.',
     ask: 'How does the number of diagonals from one vertex compare with the number of sides?',
     answer: 'It is always 3 fewer: 5 − 3 = 2, 6 − 3 = 3, 8 − 3 = 5. The triangles are always 2 fewer than the sides.',
   }, async (ctx) => {
@@ -946,29 +980,34 @@
     const w = (S.opts = options(ctx, [{ id: 'n1', text: 'n-1', tex: true }, { id: 'n2', text: 'n-2', tex: true }, { id: 'n3', text: 'n-3', tex: true }], { markWrong: true, layout: 'row' }));
     await ctx.play(AnimGroup([cam(ctx, { x0: -4.6, x1: 4.9, y0: -3.8, y1: 3.8, topPx: 30, botPx: 8, ins: w.inset() }, { runTime: 0.7 }), w.show()]));
     const g = await ctx.ask(w, { default: 'n3' });
-    ctx.say(g === 'n3' ? 'n − 3. Of the n vertices, one is V itself and two are its neighbors, joined to V by sides.'
-      : g === 'n1' ? 'There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3.'
-        : 'n − 2 is the number of triangles (2 fewer than the sides). Diagonals skip V and its two neighbors: n − 3.', 'Diagonals from one vertex.');
+    ctx.say(g === 'n3' ? 'n − 3: V itself and its two neighbors (joined to V by sides) get no diagonal. That is the gap in the table: always 3 fewer.'
+      : g === 'n1' ? 'There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3, the gap in the table.'
+        : 'n − 2 is the number of triangles (2 fewer than the sides). Diagonals skip V and its two neighbors: n − 3, the gap in the table.', 'Diagonals from one vertex.');
     await ctx.play(w.reveal('n3'));
     // a line from V to every other vertex: neighbors turn white (sides), the rest teal
     const others = ytPts.map((p, k) => ({ p, k })).filter((o) => o.k !== 4);
+    // n - 1 lines, one to each other vertex, and the count they give before the neighbors are taken out
     const lines = others.map((o) => Line(V, o.p, { stroke: K.muted, width: 2, z: 7 }));
+    const topAt = [centerX(ctx), ctx.insets.top + 14 * ui], topSize = narrow ? 20 : 24;
+    const all = new Label(tc(K.diag, '(n-1)-2\\text{ diagonals}'), { space: 'hud', at: topAt, size: topSize, color: K.text, z: 30 });
     await ctx.play(LaggedStart(lines.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 }));
+    await ctx.play(Write(all, { runTime: 0.9 }));
+    await ctx.wait(0.4);
+    // the two neighbor lines turn white (they are sides) as (n - 1) - 2 becomes n - 3
+    const cnt = (S.ytCount = new Label(tc(K.diag, 'n-3\\text{ diagonals}'), { space: 'hud', at: topAt, size: topSize, color: K.text, z: 30 }));
     const turn = others.map((o, i) => (o.k === 3 || o.k === 5 ? Transform(lines[i], { stroke: K.text, width: 3 }, { runTime: 0.7 }) : Transform(lines[i], { stroke: K.diag, width: 2.8 }, { runTime: 0.7 })));
     turn.push(Transform(vdot, { stroke: K.muted }, { runTime: 0.7 }));
-    await ctx.play(AnimGroup(turn));
-    const cnt = (S.ytCount = new Label(tc(K.diag, 'n-3\\text{ diagonals}'), { space: 'hud', at: [centerX(ctx), ctx.insets.top + 14 * ui], size: narrow ? 20 : 24, color: K.text, z: 30 }));
+    await ctx.play(AnimGroup([...turn, TransformMatchingTex(all, cnt, { runTime: 1.2 })]));
     S.ytLines = [...lines, cnt];
-    await ctx.play(Write(cnt, { runTime: 0.9 }));
     // a real tail after the reveal: the teal diagonals flash
     await ctx.play(AnimGroup(others.filter((o) => o.k !== 3 && o.k !== 5).map((o) => ShowPassingFlash(Line(V, o.p), { runTime: 0.8, width: 0.5, color: K.diag, strokeWidth: 5 }))));
   });
 
   beat('n-triangles', {
-    learn: 'Each diagonal splits one piece in two, so there is one more triangle than diagonals: $(n-3)+1$ triangles, which is $n-2$.',
+    learn: 'No diagonals: 1 piece. Each diagonal splits a piece in two, adding one: ${(n-3)+1}$ triangles, which is $n-2$.',
     teach: 'One more triangle than diagonals: n − 2.',
     ask: 'How many triangles do the diagonals from one vertex of a convex n-gon form, and why?',
-    answer: 'n − 2: each diagonal splits one piece in two, so there is one more triangle than the n − 3 diagonals, and (n − 3) + 1 = n − 2.',
+    answer: 'n − 2: with no diagonals there is 1 piece, and each of the n − 3 diagonals splits a piece in two, adding one: (n − 3) + 1 = n − 2.',
   }, async (ctx) => {
     tints(ctx, TT.diag, TT.tri);
     ctx.say();
@@ -981,15 +1020,18 @@
     await ctx.play(AnimGroup([...(S.opts ? [S.opts.hide()] : []), cam(ctx, { x0: -4.6, x1: 4.9, y0: -3.8, y1: 3.8, topPx: 30, botPx: 8, ins: room }, { runTime: 0.7 })]));
     S.opts = null;
     await ctx.play(LaggedStart(tri.map((t) => FadeIn(t, { runTime: 0.45 })), { lagRatio: 0.5 }));
-    // one more triangle than diagonals: (n - 3) + 1, which becomes n - 2; the row keeps its left edge as it shortens
+    // one more triangle than diagonals: (n - 3) + 1, which becomes n - 2; the row keeps its left edge as it shortens,
+    // then slides back to the center under the line above
     const size = narrow ? 20 : 24, y = ctx.insets.top + 14 * ui + (narrow ? 32 : 38) * ui;
     const t0 = tc(K.tri, '(n-3)+1\\text{ triangles}'), t1 = tc(K.tri, 'n-2\\text{ triangles}');
-    const x = centerX(ctx) - W.measure(t0, { tex: true, size: size * ui }).w / 2;
+    const w0 = W.measure(t0, { tex: true, size: size * ui }).w, w1 = W.measure(t1, { tex: true, size: size * ui }).w;
+    const x = centerX(ctx) - w0 / 2;
     const row = new Label(t0, { space: 'hud', at: [x, y], align: 'left', size, color: K.text, z: 30 });
     const done = new Label(t1, { space: 'hud', at: [x, y], align: 'left', size, color: K.text, z: 30 });
     await ctx.play(Write(row, { runTime: 0.9 }));
     await ctx.wait(0.5);
     await ctx.play(TransformMatchingTex(row, done, { runTime: 1.2 }));
+    await ctx.play(Shift(done, [(w0 - w1) / 2, 0], { runTime: 0.4 }));
     S.ytRow = done;
     await ctx.play(Indicate(done, { scale: 1.15, runTime: 0.8 }));
   });
@@ -1002,7 +1044,7 @@
   const anTex = (n) => `n = ${n}:\\ ${fanLabel(n - 3, n - 2)}`;
   beat('any-n', {
     learn: 'Try other polygons: slide the white dot along the scale below to change $n$, the number of sides. Count the diagonals and triangles.',
-    teach: 'Slide the white dot to three new n.',
+    teach: 'Slide the white dot to 3 new values of n.',
     ask: 'For any n, how many diagonals come from one vertex, and how many triangles do they make?',
     answer: 'Always n − 3 diagonals and n − 2 triangles: for n = 10, 7 diagonals and 8 triangles.',
   }, async (ctx) => {
@@ -1019,7 +1061,7 @@
     const vmark = new Dot(POLY.regular(AN.start, AN.r, AN.c, 180)[0], { r: 11, style: { fill: 'none', stroke: K.text, width: 2 }, z: 20 });
     const vlab = tag(ctx, vmark.p, '\\mathit{V}', AN.c, 24);
     const read = new Label(anTex(AN.start), { space: 'hud', at: [centerX(ctx), ctx.insets.top + 14 * ui], size: narrow ? 17 : 22, color: K.text, z: 30 });
-    const counter = T(`0 of 3 new n tried`, [centerX(ctx), ctx.insets.top + 14 * ui + (narrow ? 28 : 32) * ui], { size: narrow ? 14 : 16, color: K.muted });
+    const counter = T('values of n tried: 0 of 3', [centerX(ctx), ctx.insets.top + 14 * ui + (narrow ? 28 : 32) * ui], { size: narrow ? 14 : 16, color: K.muted });
     const draw = () => {
       const n = st.n, pts = POLY.regular(n, AN.r, AN.c, 180), V = pts[0];
       poly.set({ pts });
@@ -1046,7 +1088,7 @@
     const place = () => {
       if (st.n === AN.start || st.tried.includes(st.n)) return;
       st.tried.push(st.n);
-      counter.setContent(`${Math.min(st.tried.length, 3)} of 3 new n tried`);
+      counter.setContent(`values of n tried: ${Math.min(st.tried.length, 3)} of 3`);
       try {
         if (st.tried.length >= 3 && !told) {
           told = true;
@@ -1173,6 +1215,9 @@
     const to = new Label(`${tc(K.perim, '\\rho')}=4a`, { at: f.at, align: 'left', size: f.size, color: K.text, z: 25 });
     await ctx.wait(0.3);
     await ctx.play(TransformMatchingTex(f, to, { runTime: 1.3 }));
+    // the shorter line slides back to the center, under the square and its bar
+    const wOf = (t) => W.measure(t, { tex: true, size: f.size * ctx.uiScale }).w;
+    await ctx.play(Shift(to, [(wOf(f.content) - wOf(to.content)) / 2 / ctx.scene.cam.s, 0], { runTime: 0.4 }));
     S.sqF = to;
     S.sq.push(to);
     await ctx.play(Indicate(to, { scale: 1.2, runTime: 0.9 }));
@@ -1231,7 +1276,7 @@
   const KEEP = [
     'A polygon: points joined in order, the last back to the first, its sides meeting only at their endpoints.',
     'It is named by its number of sides: with n sides, an n-gon.',
-    'A diagonal joins two vertices that are not neighbors. From one vertex of a convex polygon there are n − 3, cutting n − 2 triangles.',
+    'A diagonal joins two vertices that are not neighbors. From one vertex of a convex polygon there are n\u00a0−\u00a03, cutting n\u00a0−\u00a02 triangles.',
     'Convex: no dent. Concave: caved in.',
     'Perimeter ρ: the side lengths added up.',
   ];

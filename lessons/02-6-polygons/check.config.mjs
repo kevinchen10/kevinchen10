@@ -18,13 +18,13 @@ const dragK = {
 const anyN = {
   right: async (h) => {
     const y = (await isNarrow(h)) ? -5.7 : -5;
-    if (!/0 of 3 new n tried/.test(await h.screenText())) h.problem('"0 of 3 new n tried" is not on screen');
+    if (!/values of n tried: 0 of 3/.test(await h.screenText())) h.problem('"values of n tried: 0 of 3" is not on screen');
     const MOVES = [[6, 8], [8, 10], [10, 4]];
     for (let k = 0; k < MOVES.length; k++) {
       await h.drag([MOVES[k][0] - 7.5, y], [MOVES[k][1] - 7.5, y]);
       await h.page.waitForTimeout(250);
       const t = (await h.screenText()).replace(/\s+/g, '');
-      if (!t.includes(`${k + 1}of3newntried`)) h.problem(`after drag ${k + 1} the counter does not read ${k + 1} of 3`);
+      if (!t.includes(`valuesofntried:${k + 1}of3`)) h.problem(`after drag ${k + 1} the counter does not read ${k + 1} of 3`);
       if (k < 2 && (await h.locked()) !== true) h.problem(`Continue opened after only ${k + 1} values of n`);
     }
     const t = (await h.screenText()).replace(/\s+/g, '');

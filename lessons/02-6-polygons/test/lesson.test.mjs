@@ -200,7 +200,7 @@ test('names: every name from the table, then n-gon in the next step, shown on th
   for (const s of ['3 · triangle', '12 · dodecagon', '33 sides: 33-gon']) assert.ok(seen.includes(s), `lacks ${s}`);
   assert.ok(!seen.includes('n sides: n-gon'), 'the n-gon label has turned into the 33-gon');
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'ngon').guide.learn);
-  assert.match(learn, /\$n\$ sides make an \*n-gon\*\. Our rabbit-duck has 33 sides/);
+  assert.match(learn, /\$n\$ sides make an \*n-gon\*\. Our rabbit-duck is a 33.gon/);
   const names = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'names').guide.learn);
   assert.doesNotMatch(names, /octopus/);
   await ctx.close();
@@ -365,7 +365,7 @@ test('any n: sliding the white dot changes n; the count reads n − 3 diagonals 
     await page.waitForTimeout(250);
     assert.ok(norm(await stageText(page)).includes(want), `${want} in ${norm(await stageText(page))}`);
   }
-  assert.ok(norm(await stageText(page)).includes('3of3newntried'));
+  assert.ok(norm(await stageText(page)).includes('valuesofntried:3of3'));
   assert.equal(await nextLocked(page), false);
   assert.match(await text(page, '#caption'), /^Every time/);
   assert.deepEqual(errors, []);
@@ -376,8 +376,9 @@ test('your turn: n − 3; the tempting n − 1 and the n − 2 each get their ow
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'right');
   assert.ok(norm(await stageText(page)).includes('n−3diagonals'));
-  assert.match(await text(page, '#caption'), /n − 3\. Of the n vertices, one is V itself and two are its neighbors/);
-  for (const [kind, re] of [['wrong', /There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3/], ['other', /n − 2 is the number of triangles \(2 fewer than the sides\)\. Diagonals skip V and its two neighbors: n − 3/]]) {
+  assert.ok(!norm(await stageText(page)).includes('(n−1)−2'), '(n − 1) − 2 has become n − 3');
+  assert.match(await text(page, '#caption'), /n − 3: V itself and its two neighbors \(joined to V by sides\) get no diagonal\. That is the gap in the table: always 3 fewer/);
+  for (const [kind, re] of [['wrong', /There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3, the gap in the table/], ['other', /n − 2 is the number of triangles \(2 fewer than the sides\)\. Diagonals skip V and its two neighbors: n − 3, the gap in the table/]]) {
     await goTo(page, await idx(page, 'your-turn'));
     await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
     await ACT['your-turn'][kind](page);
@@ -446,7 +447,7 @@ test('takeaway: before the teaser, one step lists what to keep on screen', async
   await settle(page);
   await page.waitForTimeout(800);
   const seen = await stageText(page);
-  for (const s of ['polygon', 'endpoints', 'n-gon', 'diagonal', 'n − 3', 'Convex', 'Concave', 'Perimeter', 'ρ']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
+  for (const s of ['polygon', 'endpoints', 'n-gon', 'diagonal', 'n\u00a0−\u00a03', 'n\u00a0−\u00a02', 'Convex', 'Concave', 'Perimeter', 'ρ']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
   for (const k of ['1', '2', '3', '4', '5']) assert.ok(seen.includes(k), `the takeaway lacks row ${k}`);
   await ctx.close();
 });
