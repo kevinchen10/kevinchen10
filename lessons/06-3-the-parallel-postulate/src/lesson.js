@@ -200,10 +200,10 @@
     learn: 'Recall: lines in one plane that never meet are *parallel*, written ∥. So the question is: how many lines through P are parallel to ℓ?',
     teach: 'Parallel: lines in a plane that never meet.',
     ask: 'What does it mean for two lines to be parallel?',
-    answer: 'They lie in one plane and never meet. We write ℓ ∥ m.',
+    answer: 'They lie in one plane and never meet. We write the sign ∥ between the two lines’ names.',
   }, async (ctx) => {
     ctx.say();
-    const card = (S.card = CH6.card(ctx, { name: 'Parallel lines', text: 'Two lines are parallel if they lie in one plane and never meet. We write $\\ell \\parallel m$.' }));
+    const card = (S.card = CH6.card(ctx, { name: 'Parallel lines', text: 'Two lines are parallel if they lie in one plane and never meet. We write the sign $\\parallel$ between their names.' }));
     await ctx.play(AnimGroup([frame(ctx, pzBox(ctx), { top: card.inset().top }, 0.8), card.show()]));
   });
 
@@ -309,7 +309,7 @@
 
   // ================================================================== step-perp: the perpendicular PD
   beat('step-perp', {
-    learn: 'So we want one line that ℓ and our new line are both ⊥ to. Take PD, the perpendicular from P (Perpendicular Through a Point off a Line).',
+    learn: 'We want a line that both ℓ and our new line are ⊥ to. Use PD, the perpendicular from P to ℓ; it meets ℓ at D.',
     teach: 'Step 1: the perpendicular PD.',
     ask: 'Why does the construction start with the perpendicular from P to ℓ?',
     answer: 'ℓ and the new line must both be perpendicular to one line, and the new line passes through P: the perpendicular from P to ℓ (Perpendicular Through a Point off a Line). It meets ℓ at D.',
@@ -408,7 +408,11 @@
       return;
     }
     await ctx.play(FadeIn(turn.mobs.filter((m) => m.style.opacity !== 0 && !(m.attrs && m.attrs['data-turn'])), { runTime: 0.5 }));
+    // n never rests at 0°: there it would lie on m itself, and the readout's "never meet" could pass for a second parallel
+    let side = 1;
     turn.on((p) => {
+      if (p.h === 0) { turn.setDraft(side); return; }
+      side = Math.sign(p.h);
       if (Math.abs(p.h) === 1 && !st.hit) { st.hit = true; st.h = p.h; try { doneSay(); } catch (e) { /* the beat changed */ } }
       ctx.poke();
     });
@@ -426,7 +430,7 @@
     answer: 'A line tipped a tiny angle meets ℓ extremely far away (0.1°: 1,145.9 units; 0.001°: 114,591.6 units), far beyond any drawing.',
   }, async (ctx) => {
     // "1°" would also catch the end of "0.001°": it goes, and the tip and distance of this beat come in
-    ctx.tint([['1°', null], ['0.1°', K.pink, 'text'], ['1,146 units', K.teal, 'text']]);
+    ctx.tint([['1°', null], ['0.1°', K.pink, 'text'], ['1,146 units', K.teal, 'text'], ['100,000', K.teal, 'text']]);
     ctx.say();
     const X = S.X, sg = X.state().h1 < 0 ? -1 : 1, far = FIG.FAR;
     if (S.turn) S.turn.lock();
@@ -453,13 +457,22 @@
     S.farLab = farRows.map((t, i) => Text(t, { at: C, dy: -24 * ui - (farRows.length - 1 - i) * rowH, size: fs, color: K.teal, z: 16, align: sg > 0 ? 'left' : 'right', dx: -sg * 6 * ui }));
     S.speckLab = gray(ctx, 'our drawing', [0, box[1]], { dy: 18 * ui });
     await ctx.play(LaggedStart([FadeIn(S.farDot, { runTime: 0.4 }), new AnimGroup(S.farLab.map((m) => Write(m, { runTime: 0.7 }))), Write(S.speckLab, { runTime: 0.5 })], { lagRatio: 0.6 }));
-    // the tiniest tip, in words, at the bottom: one row when it fits between the side insets, else two
+    // the tiniest tip, in words, at the bottom: the tip in pink, the distance in teal; one row when it fits between the side
+    // insets, else two
     const left = ctx.insets.left + 6 * ui, right = ctx.size.w - ctx.insets.right - 6 * ui, y = ctx.size.h - ctx.insets.bottom - 18 * ui, cx = (left + right) / 2;
     const a = 'tipped 0.001°:', b = `they meet ${FIG.units(FIG.reach(0.001))} units from D`;
-    let tsz = fs, rows = [`${a} ${b}`];
-    if (W.measure(rows[0], { size: tsz * ui }).w > right - left) rows = [a, b];
-    while (tsz > 12 && Math.max(...rows.map((r) => W.measure(r, { size: tsz * ui }).w)) > right - left) tsz--;
-    S.tiny = rows.map((t, i) => Text(t, { space: 'hud', at: [cx, y - (rows.length - 1 - i) * Math.ceil(tsz * ui * 1.3)], size: tsz, color: K.teal, z: 31 }));
+    const wOf = (t, sz) => W.measure(t, { size: sz * ui }).w, gapOf = (sz) => wOf('a a', sz) - wOf('aa', sz);
+    const oneW = (sz) => wOf(a, sz) + gapOf(sz) + wOf(b, sz);
+    let tsz = fs, one = oneW(tsz) <= right - left;
+    while (tsz > 12 && (one ? oneW(tsz) : Math.max(wOf(a, tsz), wOf(b, tsz))) > right - left) tsz--;
+    if (one) {
+      const x0 = cx - oneW(tsz) / 2;
+      S.tiny = [Text(a, { space: 'hud', at: [x0, y], align: 'left', size: tsz, color: K.pink, z: 31 }),
+        Text(b, { space: 'hud', at: [x0 + wOf(a, tsz) + gapOf(tsz), y], align: 'left', size: tsz, color: K.teal, z: 31 })];
+    } else {
+      const rowH = Math.ceil(tsz * ui * 1.3);
+      S.tiny = [Text(a, { space: 'hud', at: [cx, y - rowH], size: tsz, color: K.pink, z: 31 }), Text(b, { space: 'hud', at: [cx, y], size: tsz, color: K.teal, z: 31 })];
+    }
     await ctx.play(new LaggedStart(S.tiny.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.4 }));
   });
 
@@ -479,10 +492,12 @@
     S.n.dash([7, 5]);
     await ctx.play(FadeIn(S.base, { runTime: 0.6 }));
     const box = pzBox(ctx);
-    // on a narrow stage it starts at the left edge, so it ends well left of PD's arrowhead and the name P
-    S.sup = new Label('\\text{suppose: } n \\parallel \\ell', ctx.narrow ? { at: [box[0] + 0.2, 3.1], align: 'left', size: 13, color: K.muted, z: 14 }
-      : { at: [3.6, 3.05], size: 16, color: K.muted, z: 14 });
-    await ctx.play(Write(S.sup, { runTime: 0.8 }));
+    // on a narrow stage in two rows at the left edge, so it ends well left of PD's arrowhead and the name P
+    S.sup = ctx.narrow
+      ? [new Label('\\text{suppose:}', { at: [box[0] + 0.15, 3.15], align: 'left', size: 13, color: K.muted, z: 14 }),
+        new Label('n \\parallel \\ell', { at: [box[0] + 0.15, 3.15], dy: 18 * ctx.uiScale, align: 'left', size: 13, color: K.muted, z: 14 })]
+      : [new Label('\\text{suppose: } n \\parallel \\ell', { at: [3.6, 3.05], size: 16, color: K.muted, z: 14 })];
+    await ctx.play(LaggedStart(S.sup.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.5 }));
     await ctx.play(Indicate(S.halves.labels.most, { scale: 1.1, runTime: 0.6 }));
   });
 
@@ -568,7 +583,7 @@
     none: 'This is the Parallel Postulate: exactly one. There’s never none: we built one from two perpendiculars.',
   };
   beat('postulate', {
-    learn: 'This is the Parallel Postulate: exactly one. Check the guess you made at the start: it’s an agreement, not a proof.',
+    learn: 'This is the Parallel Postulate: exactly one, agreed to, not proved. Compare it with your guess from the start.',
     teach: 'The Parallel Postulate.',
     ask: 'State the Parallel Postulate. Was your first guess right?',
     answer: 'Through a point not on a line, there is exactly one line parallel to the line. The right guess was “Exactly one”.',
@@ -595,10 +610,10 @@
   const conA = () => (S.slA ? S.slA.point() : CON.A);
   const angA = () => { const A = conA(); return Math.atan2(CON.P[1] - A[1], CON.P[0] - A[0]) / FIG.RAD; };
   beat('construct-need', {
-    learn: 'The postulate says one parallel passes through P, but not where. Drawn by eye, a line could be off by 0.001°. We need a construction.',
-    teach: 'Goal: draw the parallel through P.',
-    ask: 'Why isn’t the Parallel Postulate enough to draw the parallel through P?',
-    answer: 'It says there is exactly one parallel, not where it is. A line drawn by eye could be off by a tiny angle; a construction must be sure to give it.',
+    learn: 'We already drew the parallel with two perpendiculars. There’s a second way to draw it, with one copied angle at P.',
+    teach: 'Another way to draw the parallel through P.',
+    ask: 'What other way is there to draw the parallel through P?',
+    answer: 'Copy one angle at P instead of drawing two perpendiculars.',
   }, async (ctx) => {
     await wipe(ctx);
     S.card = null; S.opts = null; S.slA = null;
@@ -609,9 +624,13 @@
     S.Pdot = dot(CON.P);
     S.Plab = name(ctx, 'P', CON.P, -16, -12);
     await ctx.play(AnimGroup([S.ell.show({ runTime: 0.8 }), FadeIn(S.Pdot, { runTime: 0.4 }), Write(S.Plab, { runTime: 0.5 })]));
-    S.eye = byEye(ctx, CON.P, 2, ctx.narrow ? 2.3 : 4.6);
-    await ctx.play(S.eye.show());
-    await ctx.play(Indicate(S.eye.q, { scale: 1.4, runTime: 0.7 }));
+    // the first way, faint: the perpendicular from P to ℓ and line m perpendicular to it at P, each with its square
+    const F = [CON.P[0], 0];
+    S.oldPD = CH6.line(ctx.scene, CON.P, F, { span: [0, CON.P[1]], color: K.peri, arrows: false, z: 4 });
+    S.oldM = CH6.line(ctx.scene, CON.P, [1, CON.P[1]], { box: inner(box), name: 'm', nameSide: 1, z: 4 });   // its name above it, clear of ℓ's
+    S.oldSq = [liveSquare(ctx, F, 0, 90), liveSquare(ctx, CON.P, 270, 0)];
+    S.old = [...S.oldPD.mobs, ...S.oldM.mobs, ...S.oldSq];
+    await ctx.play(new LaggedStart([FadeIn(S.oldPD.mobs, { runTime: 0.6, to: 0.45 }), FadeIn(S.oldM.mobs, { runTime: 0.6, to: 0.45 }), FadeIn(S.oldSq, { runTime: 0.5, to: 0.45 })], { lagRatio: 0.6 }));
   });
 
   // ================================================================== construct-idea: what the tests need first
@@ -622,7 +641,7 @@
     answer: 'A line crossing both ℓ and the new line: a transversal. The new line passes through P, so the transversal goes through P and crosses ℓ somewhere.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(LaggedStart([flashLine(S.ell), Indicate(S.Pdot, { scale: 2, runTime: 0.6 }), Indicate(S.eye.q, { scale: 1.4, runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(LaggedStart([flashLine(S.ell), Indicate(S.Pdot, { scale: 2, runTime: 0.6 })], { lagRatio: 0.5 }));
     await ctx.play(Wait(0.8));
   });
 
@@ -635,9 +654,9 @@
   }, async (ctx) => {
     ctx.say();
     const box = conBox(ctx);
-    // the line drawn by eye goes: the construction starts
-    await ctx.play(fadeAll(S.eye ? S.eye.mobs : [], 0.5));
-    S.eye = null;
+    // the faint first way goes: the second construction starts
+    await ctx.play(fadeAll(S.old || [], 0.5));
+    S.old = null;
     S.Adot = dot(CON.A);
     S.Alab = name(ctx, 'A', CON.A, 14, 16);
     await ctx.play(AnimGroup([FadeIn(S.Adot, { runTime: 0.4 }), Write(S.Alab, { runTime: 0.5 })]));
@@ -692,7 +711,7 @@
 
   // ================================================================== copy-m: line m and ∠2
   beat('copy-m', {
-    learn: 'Draw line m from P through that point. Its angle ∠2 is a copy of ∠1, so they’re equal, in the same spot: above m, right of PA.',
+    learn: 'Draw line m from P through the new point. The angle at P above m and right of PA is ∠2: a copy of ∠1, so they’re equal.',
     teach: 'Line m through P: ∠2 = ∠1.',
     ask: 'Where is ∠2, and how does it compare with ∠1?',
     answer: 'At P, above m and to the right of line PA: the same spot as ∠1 at A. It has the same measure as ∠1.',
@@ -740,7 +759,7 @@
   const A_DONE = 1.8, A_AT = 2;   // done once A is a unit right of the spot under P; a replay puts it at x = 2
   const ANY_DONE = 'Wherever A sits, ∠2 still equals ∠1, and the copy lands on the same line m: the one parallel through P.';
   beat('any-A', {
-    learn: 'Any A works. Slide the white dot A along ℓ, past the spot under P. Watch line PA, ∠1 and its copy ∠2, and line m.',
+    learn: 'Does it matter where A is? Slide the white dot A along ℓ, past the spot under P, and watch ∠1, its copy ∠2, and line m.',
     teach: 'Drag the white dot A along line ℓ.',
     ask: 'Does the construction depend on where A is chosen on ℓ?',
     answer: 'No. Wherever A is, ∠2 is a copy of ∠1 (47.7° at the start, 118.6° with A at x = 2), and the line through P is always the same line m.',
@@ -757,10 +776,13 @@
     await ctx.play(AnimGroup([S.opts.hide(), fadeAll([S.Adot, S.Alab], 0.4), frame(ctx, box, { top: Math.ceil(10 * ui + h) }, 0.8)]));
     S.opts = null; S.Adot = null; S.Alab = null;
     S.slA = sl;   // from here on A, line PA and both angles follow the handle
-    // P's name moves below m once line PA leans the other way (it would sit on the line and on ∠2)
+    // P's name sits halfway between m's left half and line PA: above m while PA leans right, below m once it leans the other
+    // way (it would sit on the line and on ∠2)
     ctx.scene.remove(...flat([S.Plab]));
-    S.Plab = new Label('P', { at: () => polar(CON.P, ctx.narrow ? 0.5 : 0.42, angA() > 80 ? 212 : 142), size: ctx.narrow ? 17 : 18, color: K.white, z: 14 });
+    S.Plab = new Label('P', { at: () => { const g = angA(); return polar(CON.P, ctx.narrow ? 0.62 : 0.5, g > 80 ? 180 + g / 2 : (180 + g) / 2); }, size: ctx.narrow ? 17 : 18, color: K.white, z: 14 });
     ctx.scene.add(S.Plab);
+    // on a narrow stage m's name goes above m, so ∠1's label, between the lines once A is right of P, never reads as "1 m"
+    if (ctx.narrow && S.mLab) S.mLab.dy = -14 * ui;
     const doneSay = () => ctx.say(ANY_DONE, 'Any A: the same line m.');
     if (ctx.rebuilding) {
       ctx.scene.add(...sl.mobs);
@@ -795,11 +817,14 @@
     // c follows st.yc, so third-anywhere can slide it above, between and below a and b
     S.la = mk(TH.a, 'a', 'ha'); S.lb = mk(TH.b, 'b', 'hb'); S.lc = CH6.line(ctx.scene, () => [0, st.yc], () => [1, st.yc], { box: inner(box), name: 'c', nameSide: 1, z: 6 });
     // arrow marks: one on a and c (near the left), two on b and c (near the right); they ride the lines when a and b tip
-    const at = (L, f) => () => { const e = L.ends(), l = e[0][0] <= e[1][0] ? e : [e[1], e[0]]; return [l[0][0] + (l[1][0] - l[0][0]) * f, l[0][1] + (l[1][1] - l[0][1]) * f]; };
-    const pm = (L, f, k) => CH6.parallelMarks(ctx.scene, at(L, f - 0.02), at(L, f + 0.02), k, { at: 0.5 });
+    // f, the place along the line (0 left end, 1 right end), may be a function
+    const at = (L, f, d) => () => { const ff = (typeof f === 'function' ? f() : f) + d, e = L.ends(), l = e[0][0] <= e[1][0] ? e : [e[1], e[0]]; return [l[0][0] + (l[1][0] - l[0][0]) * ff, l[0][1] + (l[1][1] - l[0][1]) * ff]; };
+    const pm = (L, f, k) => CH6.parallelMarks(ctx.scene, at(L, f, -0.02), at(L, f, 0.02), k, { at: 0.5 });
     S.thMark = pm;
     S.mAC = [pm(S.la, 0.22, 1), pm(S.lc, 0.22, 1)];
-    S.mBC = [pm(S.lb, 0.7, 2), pm(S.lc, 0.7, 2)];
+    // on a narrow stage b's double marks ride out to 0.85 of the line while b tips, clear of the supposed point X
+    const hbMax = FIG.tipTo(TH.b, n);
+    S.mBC = [pm(S.lb, n ? () => 0.7 + 0.15 * Math.min(1, Math.abs(st.hb / hbMax)) : 0.7, 2), pm(S.lc, 0.7, 2)];
   }
   // the two givens at the top, "a ∥ c" and "b ∥ c", side by side; a second row is kept free for what follows from them
   function givens(ctx) {
@@ -897,10 +922,10 @@
 
   // ================================================================== third-contra: the postulate rules it out
   beat('third-contra', {
-    learn: 'But the Parallel Postulate allows only one line through X parallel to c. So a and b can’t meet: a ∥ b, and all three get the same marks.',
+    learn: 'X isn’t on c (a never meets c), and the Parallel Postulate allows only one line through X parallel to c. So a and b can’t meet: a ∥ b.',
     teach: 'Two parallels through X: impossible.',
     ask: 'Why can’t a and b meet?',
-    answer: 'Then two lines through X would be parallel to c, but the Parallel Postulate allows only one. So a and b never meet: a ∥ b.',
+    answer: 'Then two lines through X would be parallel to c. X is not on c (a never meets c), and the Parallel Postulate allows only one parallel to c through X. So a and b never meet: a ∥ b.',
   }, async (ctx) => {
     ctx.say();
     const n = ctx.narrow, X = TH.X(n), ui = ctx.uiScale;
@@ -958,7 +983,7 @@
   // ================================================================== third-theorem
   const THIRD_THM = { name: 'Parallel to a Third Line Theorem', text: 'In a plane, two lines parallel to a third line are parallel to each other.' };
   beat('third-theorem', {
-    learn: 'That’s a theorem: in a plane, two lines parallel to a third line are parallel to each other. Its proof needed the Parallel Postulate.',
+    learn: 'That’s the Parallel to a Third Line Theorem: in a plane, two lines parallel to a third line are parallel to each other.',
     teach: 'The Parallel to a Third Line Theorem.',
     ask: 'State the Parallel to a Third Line Theorem. What did its proof rely on?',
     answer: 'In a plane, two lines parallel to a third line are parallel to each other. The indirect proof relies on the Parallel Postulate.',
@@ -1045,27 +1070,32 @@
 
   // ================================================================== other-geometries
   beat('other-geometries', {
-    learn: 'Assume more than one parallel instead, and you get a *non-Euclidean* geometry, not Euclid’s: different, but just as free of contradictions.',
+    learn: 'Assume more than one parallel: that’s a *non-Euclidean* geometry, not Euclid’s, free of contradictions. A flat page can’t draw it truly.',
     teach: 'Other choices, other geometries.',
     ask: 'What happens if we assume more than one parallel through P?',
-    answer: 'We get a non-Euclidean geometry: different from Euclid’s, but just as free of contradictions. A later chapter explores one.',
+    answer: 'We get a non-Euclidean geometry: different from Euclid’s, but just as free of contradictions. A flat page can’t draw it truly; a later chapter explores one.',
   }, async (ctx) => {
     ctx.say();
     const box = pzBox(ctx), st = { k: 0 };
-    // four gray dashed lines through P that never meet ℓ in that geometry; they stop short of the names m and ℓ at the right
-    const hs = ctx.narrow ? [-16, -8, 8, 16] : [-8, -4, 4, 8], r = ctx.narrow ? 2.2 : 4.8;
+    // four gray dashed lines through P that never meet ℓ in that geometry, tipped only a little (a flat page can't draw it
+    // truly: tipped lines here do meet ℓ, far off); they stop short of the names m and ℓ at the right
+    const hs = [-3, -1.5, 1.5, 3], r = ctx.narrow ? 2.2 : 4.8;
     S.fan = hs.map((h) => CH6.line(ctx.scene, FIG.P, () => polar(FIG.P, 1, h * st.k), { span: [-r, r], color: K.muted, dash: [6, 5], arrows: false, z: 4 }));
     for (const L of S.fan) ctx.scene.add(L.path);
-    S.fanLab = gray(ctx, 'a different geometry', [box[0] + 0.3, 3.15], { align: 'left' });
-    await ctx.play(AnimGroup([new Anim({ runTime: 1.4 }, { update: (a) => { st.k = a; }, finish: () => { st.k = 1; } }), Write(S.fanLab, { runTime: 0.8 })]));
+    // in two rows on a narrow stage (one row would run into P's name), the second on the first one's old line
+    const rowPx = Math.ceil((ctx.narrow ? 14 : 16) * ctx.uiScale * 1.3);
+    S.fanLab = (ctx.narrow ? ['a different geometry', '(not drawn to scale)'] : ['a different geometry (not drawn to scale)'])
+      .map((t, i) => gray(ctx, t, [box[0] + 0.3, 3.15], { align: 'left', dy: (i - (ctx.narrow ? 1 : 0)) * rowPx }));
+    await ctx.play(AnimGroup([new Anim({ runTime: 1.4 }, { update: (a) => { st.k = a; }, finish: () => { st.k = 1; } }), ...S.fanLab.map((m) => Write(m, { runTime: 0.8 }))]));
     // the fan stays on screen: the other geometry's many parallels, beside Euclid's one
     await ctx.play(Wait(0.6));
   });
 
   // ================================================================== takeaway
-  const KEEP = [
-    { row: 'Through a point off a line, at least one parallel can be proved to exist: two perpendiculars give it.', icon: (b) => FIG.icon(b, 'perp') },
-    { row: 'That there is exactly one is assumed: the Parallel Postulate.', icon: (b) => FIG.icon(b, 'one') },
+  // the rows; on a narrow stage the text column is narrow, so the first two rows say the same in fewer words
+  const KEEP = (narrow) => [
+    { row: narrow ? 'At least one parallel can be proved: two perpendiculars give it.' : 'Through a point off a line, at least one parallel can be proved to exist: two perpendiculars give it.', icon: (b) => FIG.icon(b, 'perp') },
+    { row: narrow ? 'Exactly one is assumed: the Parallel Postulate.' : 'That there is exactly one is assumed: the Parallel Postulate.', icon: (b) => FIG.icon(b, 'one') },
     { row: 'To draw it, copy a corresponding angle at P.', icon: (b) => FIG.icon(b, 'copy') },
     { row: 'In a plane, two lines parallel to a third line are parallel to each other.', icon: (b) => FIG.icon(b, 'three') },
   ];
@@ -1078,7 +1108,7 @@
     await wipe(ctx, 0.8);
     S.opts = null;
     ctx.say();
-    S.keep = CH6.keep(ctx, KEEP);
+    S.keep = CH6.keep(ctx, KEEP(ctx.narrow));
     await ctx.play(S.keep.show({ lag: 0.6 }));
   });
 
