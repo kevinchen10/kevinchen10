@@ -46,7 +46,9 @@
   // ---------------------------------------------------------------- the box ABCDEFGH
   // A is the corner; B = A + l x, D = A + w y, E = A + h z. Centered near the origin, so a turning view keeps it in frame.
   const BOX = { corner: [-2, -1.5, -1], dims: [4, 3, 2] };
-  const STRETCH = { l: [3, 7], h: [1, 5], w: 3, spots: { l6: 6, h4: 4 } };
+  // the drag: length 3 to 7, height 2.5 to 5 (the box first grows from height 2 to 2.5), width 3. With the height never below
+  // 2.5, no reachable box has the closet's sizes 6, 3 and 2.
+  const STRETCH = { l: [3, 7], h: [2.5, 5], h0: 2.5, w: 3, spots: { l6: 6, h4: 4 } };
   const CUBE = 3;
   // the four diagonals' end vertices
   const DIAGS = [['A', 'G'], ['B', 'H'], ['C', 'E'], ['D', 'F']];

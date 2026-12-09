@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 35;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -174,12 +174,12 @@ test('counting: 12 edges (24 counts each edge twice), the vertex opposite A is G
   await ctx.close();
 });
 
-test('stretch: the four diagonals read 5.39 at first and 7.81 at length 6 and height 4; Continue opens after both drags', async () => {
+test('stretch: the box grows to height 2.5 (diagonals 5.59), reads 7.81 at length 6 and height 4; Continue opens after both drags', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'stretch')); await settle(page); await page.waitForTimeout(300);
   const r0 = await readout(page);
-  for (const d of ['AG', 'BH', 'CE', 'DF']) assert.match(r0, new RegExp(`${d}=5\\.39`));
-  assert.match(r0, /l2\+w2\+h2=5\.39/);
+  for (const d of ['AG', 'BH', 'CE', 'DF']) assert.match(r0, new RegExp(`${d}=5\\.59`));
+  assert.match(r0, /l2\+w2\+h2=5\.59/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="l"]', '[data-spot="l6"]');
   assert.equal(await nextLocked(page), true);
@@ -188,22 +188,23 @@ test('stretch: the four diagonals read 5.39 at first and 7.81 at length 6 and he
   for (const d of ['AG', 'BH', 'CE', 'DF']) assert.match(r1, new RegExp(`${d}=7\\.81`));
   assert.match(r1, /l2\+w2\+h2=7\.81/);
   assert.equal(await nextLocked(page), false);
-  assert.match(await captionOf(page), /^However the box is stretched, its four diagonals stay equal/);
+  assert.match(await captionOf(page), /^However the box is stretched, the four diagonals stay equal: each joins opposite corners, so the theorem gives each/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test('your turn: 5√2 gets its own explanation and a red cross; 5√3 is right; the face-diagonal reason follows', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'r2');
-  assert.match(await captionOf(a.page), /^5√2 is the diagonal of one face, like CH\. BH cuts through the inside of the cube, so it is longer: 5√3, about 8\.66/);
+  assert.match(await captionOf(a.page), /^5√2 is the diagonal of one face, like C to H across the back\. BH cuts through the inside, so it is longer: 5√3, about 8\.66/);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   await a.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'r3');
   assert.match(await captionOf(page), /^Yes\. By the Cube Diagonal Corollary, BH = e√3 = 5√3, about 8\.66/);
   assert.ok(!(await red(page)), 'no red on a right pick');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await captionOf(page), /^5√2 tempts because it is CH, across one face\. BH is the hypotenuse of right △BCH/);
-  assert.match(await captionOf(page), /25 \+ 50 = 75/);
+  assert.match(await captionOf(page), /^CH crosses the back face, a square with side 5: CH = 5√2 \(Square Diagonal Corollary\)\. BC ⊥ that face, so △BCH is right at C/);
+  await goTo(page, await idx(page, 'your-turn-root')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await captionOf(page), /^BH is a length, so .*5√2 was only a face’s diagonal/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -216,7 +217,7 @@ test('first-timer order, the cards with their names, no confession, US spelling'
   before('edges-q', 'vertices'); before('vertices', 'opposite-q'); before('opposite-q', 'diagonal'); before('diagonal', 'four-q'); before('dims', 'need');
   before('need', 'idea'); before('idea', 'floor-diag'); before('floor-diag', 'up'); before('up', 'substitute'); before('substitute', 'root');
   before('root', 'theorem'); before('theorem', 'stretch'); before('stretch', 'cube'); before('cube-cor', 'your-turn'); before('your-turn', 'your-turn-why');
-  before('your-turn-why', 'resolve'); before('resolve', 'resolve-fit');
+  before('your-turn-why', 'your-turn-root'); before('your-turn-root', 'resolve'); before('resolve', 'resolve-fit');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);

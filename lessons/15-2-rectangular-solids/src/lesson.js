@@ -66,6 +66,13 @@
     const labs = ob.labels.splice(0);
     return () => { ob.labels.push(...labs); return AnimGroup(labs.map((l) => Write(l, { runTime: 0.5 }))); };
   };
+  // a label drawn on a small black patch (it hides the lines it sits on)
+  const backed = (lab) => {
+    const mk = lab.createEl;
+    lab.backed = true;
+    lab.createEl = function () { const el = mk.call(this); el.style.background = '#000'; el.style.padding = '0 3px'; el.style.borderRadius = '3px'; return el; };
+    return lab;
+  };
   // a gray word at a 3D point (plain text, never tinted)
   const word = (sp, p3, s, o = {}) => Text(s, { at: () => sp.view().project(P3(p3)), size: o.size || 15, color: o.color || K.muted, z: 9, dx: o.dx || 0, dy: o.dy || 0 });
 
@@ -133,7 +140,7 @@
     await ctx.play(skiTo(ctx, 'wall', 1.6));
     await ctx.play(S.closet.fillFace('left', K.muted, { opacity: 0.18, runTime: 0.6 }));
     const w = (S.opts = options(ctx, WALL_OPTS));
-    await ctx.play(cam(ctx, closetBox(sp), { bottom: w.inset().bottom, left: ctx.narrow ? 36 : 0 }, 0.6));
+    await ctx.play(cam(ctx, closetBox(sp), { bottom: w.inset().bottom, left: ctx.narrow ? 76 : 0 }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r45' });
     ctx.say(WALL_SAY[g] || WALL_SAY.r45, '√45 ≈ 6.71 ft: the skis are too long.');
@@ -141,7 +148,7 @@
     // the wall's right triangle: legs 3 (along the floor) and 6 (up the back corner)
     S.wallRight = sp.right([0, 3, 0], [0, -1, 0], [0, 0, 1], { size: 0.45 });
     S.wallLegs = [sp.seg([0, 0, 0], [0, 3, 0], { color: K.text, width: 2.5 }), sp.seg([0, 3, 0], [0, 3, 6], { color: K.text, width: 2.5 })];
-    S.wallHyp = word(sp, [0.1, 1.5, 3], '√45 ≈ 6.71 ft', { color: K.text, size: 15, dx: -62, dy: 4 });
+    S.wallHyp = word(sp, [0.1, 1.5, 3], '√45 ≈ 6.71 ft', { color: K.text, size: 15, dx: ctx.narrow ? -86 : -82, dy: 4 });
     S.over = word(sp, FIG.WALL_TOP, '1½ in too long', { size: 14, dy: -16 });
     await ctx.play(LaggedStart([...S.wallLegs.map((m) => m.show({ runTime: 0.5 })), S.wallRight.show({ runTime: 0.4 })], { lagRatio: 0.5 }));
     await ctx.play(FadeIn(S.wallHyp, { runTime: 0.5 }));
@@ -173,10 +180,10 @@
   });
 
   beat('informal', {
-    learn: 'From here on our reasons are informal: we take what some words mean for granted and make results believable instead of proving them.',
+    learn: 'To cover more of solids, we now reason informally: we take what some words mean for granted and make results believable.',
     teach: 'From here on: informal reasons.',
     ask: 'How will the reasoning in this chapter differ from earlier chapters?',
-    answer: 'It is informal: the meanings of some words are taken for granted, and results are made believable by reasons rather than proved step by step.',
+    answer: 'It is informal, so that we can see more of solids: the meanings of some words are taken for granted, and results are made believable by reasons rather than proved step by step.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -184,7 +191,8 @@
     S.closet.set({ color: K.muted });
     S.skiSeg.set({ color: K.muted });
     const b = closetBox(sp, [FIG.SKI_AT.stand[1]]), wd = b[2] - b[0], ht = b[3] - b[1];
-    await ctx.play(cam(ctx, [b[0] - 0.2 * wd, b[1] - 0.2 * ht, b[2] + 2.2 * wd, b[3] + 1.2 * ht], null, 1.4));
+    // the closet's sizes go with it: the picture stays only as a reminder
+    await ctx.play(AnimGroup([fadeOf([S.dimW.mobs, S.dimL.mobs, S.dimH.mobs], 0.6), cam(ctx, [b[0] - 0.2 * wd, b[1] - 0.2 * ht, b[2] + 2.2 * wd, b[3] + 1.2 * ht], null, 1.4)]));
   });
 
   // ================================================================== a brick, a polyhedron
@@ -210,7 +218,7 @@
   });
 
   beat('polyhedron', {
-    learn: 'A solid whose surface is made of flat polygon pieces of planes is called a polyhedron. A brick is one.',
+    learn: 'A solid whose whole surface is made of flat polygons is called a polyhedron. A brick is one.',
     teach: 'Polyhedron: a solid with flat faces.',
     ask: 'What is a polyhedron?',
     answer: 'A solid whose whole surface is made of flat polygons, pieces of planes that meet. A brick is one.',
@@ -223,7 +231,7 @@
   });
 
   beat('parts', {
-    learn: 'Its flat pieces are its faces. Two faces meet along an edge, and edges meet at a corner, a vertex. More than one vertex are vertices.',
+    learn: 'Its flat pieces are its faces. Two faces meet along an edge, and edges meet at a corner, a vertex (plural: vertices).',
     teach: 'Faces, edges, vertices.',
     ask: 'What are the faces, edges and vertices of a polyhedron?',
     answer: 'The faces are its flat polygon pieces; an edge is where two faces meet; a vertex is a corner, where edges meet.',
@@ -232,12 +240,12 @@
     const sp = S.sp, c0 = BR.corner, [l, w, h] = BR.dims;
     await ctx.play(S.card.hide());
     await ctx.play(cam(ctx, brickBox(sp), null, 0.6));
-    const fc = [c0[0] + l * 0.35, c0[1], c0[2] + h / 2];
+    const fc = [c0[0] + l * 0.35, c0[1], c0[2] + h * 0.3];
     const e0 = [c0[0] + l, c0[1], c0[2]], e1 = [c0[0] + l, c0[1], c0[2] + h];
     const v = [c0[0], c0[1], c0[2] + h];
     S.partEdge = sp.seg(e0, e1, { color: K.text, width: 5 });
     S.partDot = sp.point(v, { size: 6 });
-    S.partWords = [word(sp, fc, 'face', { color: K.text, size: 17 }), word(sp, [e0[0], e0[1], c0[2] + h / 2], 'edge', { color: K.text, size: 17, dx: 30 }),
+    S.partWords = [word(sp, fc, 'face', { color: K.text, size: 17 }), word(sp, [e0[0], e0[1], c0[2] + h * 0.72], 'edge', { color: K.text, size: 17, dx: -30 }),
       word(sp, v, 'vertex', { color: K.text, size: 17, dx: ctx.narrow ? 0 : -28, dy: ctx.narrow ? -20 : -16 })];
     await ctx.play(AnimGroup([S.box.fillFace('front', K.muted, { opacity: 0.3, runTime: 0.6 }), FadeIn(S.partWords[0], { runTime: 0.6 })]));
     await ctx.play(AnimGroup([S.partEdge.show({ runTime: 0.6 }), FadeIn(S.partWords[1], { runTime: 0.6 })]));
@@ -257,6 +265,8 @@
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([fadeOf([S.partWords, S.partEdge.mobs, S.partDot.mobs], 0.5), S.box.fillFace('front', null, { runTime: 0.5 })]));
+    // the marks leave the space for good: the turning view later frames the box alone
+    S.partEdge.destroy(); S.partDot.destroy();
     // the brick shrinks into the box: its corner and its dimensions move together
     const end = FIG.boxVerts(BX.corner, BX.dims);
     const c0 = S.boxC.slice(), d0 = S.box.dims();
@@ -277,7 +287,7 @@
     learn: 'Drag across the picture to turn the box. Edges hidden behind it are drawn gray and dashed. Watch them change as it turns.',
     teach: 'Drag the picture to turn the box.',
     ask: 'As the box turns, what happens to its hidden edges?',
-    answer: 'They change: which edges hide depends on where you stand. From any one viewpoint a box hides three of its faces.',
+    answer: 'They change: which edges hide depends on where you stand. From most spots you see three faces, and the other three hide behind.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
@@ -288,7 +298,7 @@
     ob.on('change', () => S.counter.setContent(turnText(ob.turned())));
     ob.on('release', () => {
       ctx.store.view = ob.draft(); ctx.store.turned = ob.turned();
-      if (Math.round(ob.turned()) >= TURN_NEED) sayNow(ctx, 'Which edges hide depends on where you stand. A solid box hides three of its faces from any one viewpoint.', 'Hidden edges depend on the view.');
+      if (Math.round(ob.turned()) >= TURN_NEED) sayNow(ctx, 'Which edges hide depends on where you stand. From most spots you see three faces; the other three hide behind.', 'Hidden edges depend on the view.');
       ctx.poke();
     });
     if (ctx.rebuilding) {
@@ -304,7 +314,7 @@
 
   beat('faces-planes', {
     learn: 'Opposite faces, like front and back, lie in parallel planes. Faces that meet, like front and side, lie in perpendicular planes.',
-    teach: 'Facing faces ∥; touching faces ⊥.',
+    teach: 'Opposite faces ∥; faces that meet ⊥.',
     ask: 'How do the planes of two faces of a rectangular solid sit?',
     answer: 'Opposite faces (front and back) lie in parallel planes, which never meet; faces that meet (front and right side) lie in perpendicular planes.',
   }, async (ctx) => {
@@ -319,7 +329,7 @@
     await ctx.wait(0.8);
     await ctx.play(off('front', 'back'));
     const [x0, y0, z0] = BX.corner, [l, , h] = BX.dims;
-    S.facesRight = sp.right([x0 + l, y0, z0 + h / 2], [-1, 0, 0], [0, 1, 0], { size: 0.45 });
+    S.facesRight = sp.right([x0 + l, y0, z0 + h / 2], [-1, 0, 0], [0, 1, 0], { size: 0.9 });
     await ctx.play(pair('front', 'right'));
     await ctx.play(S.facesRight.show({ runTime: 0.4 }));
   });
@@ -348,11 +358,14 @@
     const g = await ctx.ask(w, { default: 'e12' });
     ctx.say(EDGES_SAY[g] || EDGES_SAY.e12, '12 edges, 8 vertices, 6 faces.');
     await ctx.play(w.reveal('e12'));
-    await ctx.play(S.box.countEdges(FIG.EDGE_ORDER, { runTime: 4 }));
+    const counting = S.box.countEdges(FIG.EDGE_ORDER, { runTime: 4 });
+    // where edges cross in the drawing, each number sits on a small black patch so it stays readable
+    for (const m of S.box.extra) if (m instanceof E.Label && !m.backed) backed(m);
+    await ctx.play(counting);
   });
 
   beat('vertices', {
-    learn: 'Name the 8 vertices: A, B, C and D around the bottom, and E, F, G and H right above them. D hides at the back, so it is gray.',
+    learn: 'We name the 8 vertices: A, B, C and D around the bottom, and E, F, G and H right above them. D hides, so it is gray.',
     teach: 'Vertices A to H.',
     ask: 'How are the vertices of the rectangular solid named?',
     answer: 'A, B, C and D around the bottom; E, F, G and H right above them (E over A, F over B, and so on). D is hidden at the back.',
@@ -377,9 +390,9 @@
     H: 'A and H both lie on the left face, ADHE. The vertex that shares no face with A is G.',
   };
   beat('opposite-q', {
-    learn: 'Two vertices that are not on the same face are called opposite. Tap the vertex opposite A in the picture.',
+    learn: 'Two vertices that share no face are called opposite vertices. Tap the vertex opposite A in the picture.',
     teach: 'Tap the vertex opposite A.',
-    ask: 'Two vertices that are not on the same face are opposite. Which vertex is opposite A?',
+    ask: 'Two vertices that share no face are called opposite vertices. Which vertex is opposite A?',
     answer: 'G: each of the three faces through A (bottom, front, left) misses G, so A and G share no face.',
   }, async (ctx) => {
     ctx.say();
@@ -430,15 +443,17 @@
     await ctx.play(w.reveal('d4'));
     S.others = FIG.DIAGS.slice(1).map(([a, b]) => sp.seg(V(a), V(b), { color: K.peri, width: 2.5 }));
     await ctx.play(LaggedStart(S.others.map((s) => s.show({ runTime: 0.7 })), { lagRatio: 0.7 }));
-    S.center = sp.point(() => CH15.v3.mid(S.box.vertex3('A'), S.box.vertex3('G')), { size: 4.5 });
-    await ctx.play(S.center.show({ runTime: 0.4 }));
   });
 
   // the three edges at B, in their colors
   const makeDims = (sp) => {
     S.eL = sp.seg(V('B'), V('A'), { color: K.lav, width: 3.5, label: 'l' });
     S.eW = sp.seg(V('B'), V('C'), { color: K.pink, width: 3.5, label: 'w' });
-    S.eH = sp.seg(V('B'), V('F'), { color: K.gold, width: 3.5, label: 'h' });
+    S.eH = sp.seg(V('B'), V('F'), { color: K.gold, width: 3.5 });
+    // BF's h sits high on the edge, clear of the point where AC (drawn later) crosses BF in the picture
+    const hLab = sp.label(() => CH15.v3.lerp(S.box.vertex3('B'), S.box.vertex3('F'), 0.82), 'h', { color: K.gold, size: 20, dir: 0, gap: 8 });
+    S.eH.labels.push(hLab.label);
+    S.eH.label = hLab.label;
   };
   beat('dims', {
     learn: 'The three edges at one vertex give the solid’s dimensions: its length $l$, width $w$ and height $h$.',
@@ -446,9 +461,10 @@
     ask: 'What are the dimensions of a rectangular solid?',
     answer: 'The lengths of the three edges that meet at one vertex: its length l, width w and height h (here BA, BC and BF).',
   }, async (ctx) => {
+    ctx.tint([['AG', K.peri], ['BH', K.peri]]); // four-q left them white; from here on they match the drawing again
     ctx.say();
     const sp = S.sp;
-    await ctx.play(AnimGroup([S.opts.hide(), ...S.others.map((s) => s.hide()), S.center.hide()]));
+    await ctx.play(AnimGroup([S.opts.hide(), ...S.others.map((s) => s.hide())]));
     makeDims(sp);
     await ctx.play(LaggedStart([S.eL, S.eW, S.eH].map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.6 }));
   });
@@ -463,20 +479,19 @@
     ctx.say();
     await ctx.play(S.AG.flash());
     await ctx.play(E.Succession(['front', 'right', 'top'].map((k) => blink(S.box, k, 0.25))));
-    S.xName = later(S.AG);
   });
 
   const IDEA_OPTS = [{ id: 'yes', text: 'Yes: CG ⊥ the bottom’s plane' }, { id: 'no', text: 'No, it only looks like one' }, { id: 'cant', text: 'Can’t tell: AC is not an edge' }];
   const IDEA_SAY = {
-    yes: 'Yes. CG is perpendicular to the bottom’s plane, so it is perpendicular to every line in that plane through C, AC too.',
-    no: 'It is one; drawings distort angles. CG is perpendicular to the bottom’s plane, so to every line in it through C.',
-    cant: 'AC needn’t be an edge: CG is perpendicular to the bottom’s plane, so to every line in it through C, AC too.',
+    yes: 'Yes. CG stands straight up from the bottom, like every upright edge, so it is ⊥ the bottom and every line in it through C.',
+    no: 'It is one; drawings distort angles. CG stands straight up from the bottom, so it is ⊥ the bottom and every line in it through C.',
+    cant: 'AC needn’t be an edge. CG stands straight up from the bottom, so it is ⊥ the bottom and every line in it through C, AC too.',
   };
   beat('idea', {
     learn: 'Try C, the corner right under G. Draw AC across the bottom. Is ∠ACG a right angle? Tap one of the three boxes below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'With AC drawn across the bottom face, is ∠ACG a right angle?',
-    answer: 'Yes. CG is perpendicular to the bottom face’s plane, so it makes a right angle with every line of that plane through C, including AC.',
+    answer: 'Yes. CG is an upright edge, standing straight up from the bottom face, so it is perpendicular to that face’s plane and makes a right angle with every line of the plane through C, including AC.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -491,6 +506,7 @@
     await ctx.play(cam(ctx, boxFrame(sp), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
+    ctx.tint([['CG', K.gold]]); // CG turns gold with its h as the answer is revealed
     ctx.say(IDEA_SAY[g] || IDEA_SAY.yes, '∠ACG is a right angle.');
     await ctx.play(w.reveal('yes'));
     S.eCG = sp.seg(V('C'), V('G'), { color: K.gold, width: 3.5, label: 'h' });
@@ -501,10 +517,10 @@
 
   const eqsOf = (ctx) => CH10.eqs(ctx.scene, { size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 2 });
   beat('floor-diag', {
-    learn: 'Call the bottom’s diagonal $y$. △ABC has a right angle at B, so by the Pythagorean Theorem $y^2 = l^2 + w^2$.',
+    learn: 'Call the bottom’s diagonal $y$. The bottom is a rectangle, so △ABC is right at B. By the Pythagorean Theorem, $y^2 = l^2 + w^2$.',
     teach: 'On the bottom face: $y^2 = l^2 + w^2$.',
     ask: 'How long is y, the diagonal AC of the bottom face?',
-    answer: '△ABC has a right angle at B, with legs l and w, so by the Pythagorean Theorem y² = l² + w².',
+    answer: 'The bottom face is a rectangle, so △ABC has a right angle at B, with legs l and w. By the Pythagorean Theorem y² = l² + w².',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -519,17 +535,19 @@
   });
 
   beat('up', {
-    learn: 'Now △ACG, standing inside the box with its right angle at C. Its legs are $y$ and $h$, so $x^2 = y^2 + h^2$.',
+    learn: 'Like every upright edge, the one at C is $h$ long. △ACG stands inside, right at C, with legs $y$ and $h$: $x^2 = y^2 + h^2$.',
     teach: 'Standing inside: $x^2 = y^2 + h^2$.',
     ask: 'What does the Pythagorean Theorem say in △ACG?',
-    answer: '△ACG has its right angle at C and legs y (AC) and h (CG), so x² = y² + h², where x is AG.',
+    answer: 'CG is an upright edge, as long as BF, so it is h long. △ACG has its right angle at C and legs y (AC) and h (CG), so x² = y² + h², where x is AG.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, q = S.eq;
     await ctx.play(AnimGroup([S.triABC.hide({ runTime: 0.5 }), S.rB.hide({ runTime: 0.5 })]));
     S.triACGf = sp.poly([V('A'), V('C'), V('G')], { color: K.text, width: 1, fill: K.muted, fillOpacity: 0.3 });
     await ctx.play(AnimGroup([S.triACG.hide({ runTime: 0.4 }), S.triACGf.show({ runTime: 0.7 })]));
-    await ctx.play(S.xName());
+    // AG gets the name x that the goal gave it; it sits just below AG, clear of the edges that cross AG in the picture
+    S.xLab = sp.label(() => CH15.v3.lerp(S.box.vertex3('A'), S.box.vertex3('G'), 0.42), 'x', { color: K.peri, size: 20, dir: -70, gap: 6 });
+    await ctx.play(S.xLab.show({ runTime: 0.5 }));
     await ctx.play(q.add(`${Lx}^2 = ${Ly}^2 + ${Lh}^2`, { id: 'x-line' }).anim);
   });
 
@@ -583,14 +601,16 @@
     ctx.say();
     const sp = S.sp, n = ctx.narrow, q = S.eq;
     const gone = [S.AC, S.triACGf, S.eCG, S.rC].map((o) => o.hide({ runTime: 0.5 }));
-    await ctx.play(AnimGroup([S.card.hide(), ...gone, n ? fadeOf(q.mobs, 0.4) : E.Wait(0.01)]));
+    // the equations rest while the live lengths fill the top of the stage (the formula comes back in the next beat)
+    await ctx.play(AnimGroup([S.card.hide(), ...gone, fadeOf(q.mobs, 0.4)]));
     S.others = FIG.DIAGS.slice(1).map(([a, b]) => sp.seg(V(a), V(b), { color: K.peri, width: 2.5 }));
     const row = (a, b) => ({ id: a + b, tex: col(K.peri, `${a}${b}`), value: () => dist(a, b), dp: 2 });
     S.ro = CH10.readout(ctx.scene, [row('A', 'G'), row('B', 'H'), row('C', 'E'), row('D', 'F'),
-      { id: 'f', tex: `\\sqrt{${Ll}^2 + ${Lw}^2 + ${Lh}^2}`, value: formula, dp: 2 }], { place: 'top', size: n ? 15 : 18, offset: { x: n ? 0 : -190 } }); // on a laptop, left of the equations at the top right
-    const extra = ins(S.ro.inset(), n ? {} : q.inset());
-    await ctx.play(AnimGroup([cam(ctx, stretchFrame(sp), extra, 0.8), S.ro.show(), LaggedStart(S.others.map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.4 })]));
-    // B rides the x-axis (l from 3 to 7), E rides the z-axis (h from 1 to 5); w stays 3
+      { id: 'f', tex: `\\sqrt{${Ll}^2 + ${Lw}^2 + ${Lh}^2}`, value: formula, dp: 2 }], { place: 'top', size: n ? 15 : 18 });
+    // the box first grows to height 2.5, the drag's lowest: no box it can reach has the closet's sizes 6, 3 and 2
+    const grow = S.box.toDims([BX.dims[0], ST.w, ST.h0], { runTime: 0.8 });
+    await ctx.play(AnimGroup([cam(ctx, stretchFrame(sp), S.ro.inset(), 0.8), grow, S.ro.show(), LaggedStart(S.others.map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.4 })]));
+    // B rides the x-axis (l from 3 to 7), E rides the z-axis (h from 2.5 to 5); w stays 3
     const tl = sp.track.segment([C0[0] + ST.l[0], C0[1], C0[2]], [C0[0] + ST.l[1], C0[1], C0[2]]);
     const th = sp.track.segment([C0[0], C0[1], C0[2] + ST.h[0]], [C0[0], C0[1], C0[2] + ST.h[1]]);
     const lOf = (t) => ST.l[0] + (ST.l[1] - ST.l[0]) * t, hOf = (t) => ST.h[0] + (ST.h[1] - ST.h[0]) * t;
@@ -608,9 +628,9 @@
     const done = () => !!(ctx.store.movedL && ctx.store.movedH);
     const rel = () => {
       if (Math.abs(S.dl - BX.dims[0]) >= 1 - 1e-6) ctx.store.movedL = true;
-      if (Math.abs(S.dh - BX.dims[2]) >= 1 - 1e-6) ctx.store.movedH = true;
+      if (Math.abs(S.dh - ST.h0) >= 1 - 1e-6) ctx.store.movedH = true;
       ctx.store.dl = S.dl; ctx.store.dh = S.dh;
-      if (done()) sayNow(ctx, 'However the box is stretched, its four diagonals stay equal, and each one equals $\\sqrt{l^2 + w^2 + h^2}$.', 'All four diagonals are equal.');
+      if (done()) sayNow(ctx, 'However the box is stretched, the four diagonals stay equal: each joins opposite corners, so the theorem gives each $\\sqrt{l^2 + w^2 + h^2}$.', 'All four diagonals are equal.');
       ctx.poke();
     };
     hL.on('release', rel); hH.on('release', rel);
@@ -637,11 +657,11 @@
     answer: 'A rectangular solid whose three dimensions are equal. With l = w = h = e, x = √(l² + w² + h²) becomes x = √(e² + e² + e²).',
   }, async (ctx) => {
     ctx.say();
-    const sp = S.sp, n = ctx.narrow, q = S.eq;
+    const sp = S.sp, q = S.eq;
     await ctx.play(AnimGroup([S.ro.hide(), S.hL.hide(), S.hH.hide(), ...S.others.map((s) => s.hide({ runTime: 0.5 }))]));
     // the line y² = l² + w² is done with; only the formula stays
     await ctx.play(q.remove('y-line'));
-    if (n) await ctx.play(FadeIn(q.line('x-line'), { runTime: 0.4 }));
+    await ctx.play(FadeIn(q.line('x-line'), { runTime: 0.4 }));
     await ctx.play(AnimGroup([S.box.toDims([CU, CU, CU], { runTime: 1.2 }), cam(ctx, cubeFrame(sp), q.inset(), 1.2)]));
     await ctx.play(AnimGroup([S.eL.hide({ runTime: 0.4 }), S.eW.hide({ runTime: 0.4 }), S.eH.hide({ runTime: 0.4 })]));
     S.eDims = [['B', 'A'], ['B', 'C'], ['B', 'F']].map(([a, b]) => sp.seg(V(a), V(b), { color: K.text, width: 3, label: 'e' }));
@@ -678,7 +698,7 @@
   const YT_OPTS = [{ id: 'r3', text: '5√3, about 8.66' }, { id: 'r2', text: '5√2, about 7.07' }, { id: 'f15', text: '15' }];
   const YT_SAY = {
     r3: 'Yes. By the Cube Diagonal Corollary, BH = e√3 = 5√3, about 8.66.',
-    r2: '5√2 is the diagonal of one face, like CH. BH cuts through the inside of the cube, so it is longer: 5√3, about 8.66.',
+    r2: '5√2 is the diagonal of one face, like C to H across the back. BH cuts through the inside, so it is longer: 5√3, about 8.66.',
     f15: '15 walks along three edges, from B to C to D to H, say. The diagonal is a shortcut: 5√3, about 8.66.',
   };
   const ytFrame = (sp) => boxOf(sp, FIG.boxVerts(YT.corner, [YT.e, YT.e, YT.e]), 1);
@@ -706,15 +726,16 @@
     await ctx.play(Indicate(S.BH.mob, { runTime: 1.8 }));
   });
 
+  const BHt = col(K.peri, '\\mathrm{BH}'), CHt = col(K.teal, '5\\sqrt{2}');
   beat('your-turn-why', {
-    learn: '5√2 tempts because it is CH, across one face. BH is the hypotenuse of right △BCH: $BH^2 = 25 + 50 = 75$, so $BH = 5\\sqrt3$.',
-    teach: 'Face diagonal < solid diagonal.',
-    ask: 'Why is 5√2 tempting, and why is it wrong?',
-    answer: '5√2 is CH, the diagonal of the back face (Square Diagonal Corollary). BH is the hypotenuse of right △BCH, with legs BC = 5 and CH = 5√2: BH² = 25 + 50 = 75, so BH = √75 = 5√3.',
+    learn: 'CH crosses the back face, a square with side 5: CH = 5√2 (Square Diagonal Corollary). BC ⊥ that face, so △BCH is right at C.',
+    teach: 'CH = 5√2, and △BCH is right at C.',
+    ask: 'Why is CH = 5√2, and why does △BCH have a right angle at C?',
+    answer: 'CH is the diagonal of the back face, a square with side 5, so CH = 5√2 (Square Diagonal Corollary). BC is perpendicular to the back face, so △BCH is right at C, and BH² = 5² + (5√2)² = 25 + 50 = 75.',
   }, async (ctx) => {
-    ctx.tint([['CH', K.teal]]);
+    ctx.tint([['CH', K.teal], ['5√2', K.teal]]);
     ctx.say();
-    const sp = S.sp, n = ctx.narrow;
+    const sp = S.sp;
     await ctx.play(S.opts.hide());
     const P = (nm) => () => S.yc.vertex3(nm);
     S.CH = sp.seg(P('C'), P('H'), { color: K.teal, width: 2.5, behind: true });
@@ -727,22 +748,33 @@
     await ctx.play(S.CH.show({ runTime: 0.8 }));
     await ctx.play(S.CHlen.show({ runTime: 0.4 }));
     await ctx.play(AnimGroup([S.triBCH.show({ runTime: 0.6 }), S.rC2.show({ runTime: 0.4 })]));
-    const BHt = col(K.peri, 'BH'), CHt = col(K.teal, '5\\sqrt{2}');
     await ctx.play(q.add(`${BHt}^2 = 5^2 + (${CHt})^2`, { id: 'bh' }).anim);
-    await ctx.play(q.replace('bh', `${BHt} = \\sqrt{75} = 5\\sqrt{3}`, { runTime: 1.4 }));
-    if (n) await ctx.wait(0.01);
+    await ctx.play(q.replace('bh', `${BHt}^2 = 25 + 50 = 75`, { runTime: 1.3 }));
+  });
+
+  beat('your-turn-root', {
+    learn: 'BH is a length, so $\\mathrm{BH} = \\sqrt{75} = \\sqrt{25}\\cdot\\sqrt{3} = 5\\sqrt{3}$, about 8.66. 5√2 was only a face’s diagonal, shorter.',
+    teach: 'BH = √75 = 5√3, longer than CH.',
+    ask: 'How long is BH, and why is the tempting 5√2 wrong?',
+    answer: 'BH = √75 = √25 · √3 = 5√3, about 8.66. 5√2 is only CH, a diagonal of one face; BH is the hypotenuse of right △BCH, which has CH as a leg, so BH is longer.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eq.replace('bh', `${BHt} = \\sqrt{75} = 5\\sqrt{3}`, { runTime: 1.3 }));
+    await ctx.play(Indicate(S.BH.mob, { runTime: 1.2 }));
   });
 
   // ================================================================== the closet again (hook resolved)
+  // the 2, 3 and 6 in the colors of the closet's edges, as in the line on screen (the exponents stay white)
+  const CLOSET_ROOT = `\\sqrt{${col(K.pink, '2')}^2 + ${col(K.lav, '3')}^2 + ${col(K.gold, '6')}^2}`;
   const RESOLVE_SAY = {
-    yes: 'You said yes. Try the closet’s own diagonal, from a bottom front corner to the opposite top back corner. Its length is $\\sqrt{2^2 + 3^2 + 6^2}$ feet.',
-    no: 'Try the closet’s own diagonal, from a bottom front corner to the opposite top back corner. Its length is $\\sqrt{2^2 + 3^2 + 6^2}$ feet.',
+    yes: `You said yes. Try the closet’s own diagonal, corner to opposite corner. The Box Diagonal Theorem gives $${CLOSET_ROOT}$ feet.`,
+    no: `Try the closet’s own diagonal, from a bottom corner to the opposite top corner. The Box Diagonal Theorem gives $${CLOSET_ROOT}$ feet.`,
   };
   beat('resolve', {
     learn: RESOLVE_SAY.no,
     teach: 'Try the closet’s own diagonal.',
     ask: 'Back to the skis: which line through the closet is the longest, and how long is it?',
-    answer: 'The closet’s own diagonal, from a bottom front corner to the opposite top back corner: √(2² + 3² + 6²) feet, by the Box Diagonal Theorem.',
+    answer: 'The closet’s own diagonal, from a bottom front corner to the opposite top back corner: by the Box Diagonal Theorem it is √(2² + 3² + 6²) feet.',
   }, async (ctx) => {
     await wipe(ctx);
     const g = S.skisGuess;

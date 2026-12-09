@@ -35,13 +35,15 @@ test('the box: diagonals √29 ≈ 5.39 at l, w, h = 4, 3, 2 and √61 ≈ 7.81 
   assert.equal(FIG.diag(...dims).toFixed(2), '5.39');
   const d2 = [FIG.STRETCH.spots.l6, FIG.STRETCH.w, FIG.STRETCH.spots.h4];
   assert.equal(FIG.diag(...d2).toFixed(2), '7.81');
-  for (const d of [dims, d2, [3, 3, 3], [7, 3, 1]]) {
+  for (const d of [dims, d2, [3, 3, 3], [7, 3, 2.5]]) {
     const L = FIG.DIAGS.map(([p, q]) => dist(FIG.vert(corner, d, p), FIG.vert(corner, d, q)));
     for (const x of L) assert.ok(near(x, FIG.diag(...d)));
   }
-  // the drag's bounds keep the closet's own sizes (2, 3, 6) and its diagonal 7 out of reach
-  const { l, h, w } = FIG.STRETCH;
-  assert.ok(l[0] === 3 && l[1] === 7 && h[0] === 1 && h[1] === 5 && w === 3);
+  // the drag's bounds keep the closet's own sizes (2, 3, 6) out of reach: with w = 3, l and h would have to be 6 and 2
+  const { l, h, h0, w } = FIG.STRETCH;
+  assert.ok(l[0] === 3 && l[1] === 7 && h[0] === 2.5 && h[1] === 5 && h0 === 2.5 && w === 3);
+  assert.ok(h[0] > 2 && l[0] > 2, 'no side of 2 can be reached');
+  assert.equal(FIG.diag(FIG.BOX.dims[0], w, h0).toFixed(2), '5.59');
   assert.ok(near(FIG.diag(3, 3, 3), 3 * Math.sqrt(3)));
 });
 
