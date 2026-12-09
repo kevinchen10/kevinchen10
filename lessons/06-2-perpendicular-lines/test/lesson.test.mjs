@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 43;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -236,6 +236,39 @@ test('the proof: ASA and SSS are each explained, and the right angles at D come 
   await ctx.close();
 });
 
+test('colors in the words: the gold angle at A and its copy, the pink angles at D; the row at D grows in place', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const tints = async () => page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => ({ t: e.textContent, c: e.style.color })));
+    await goTo(page, await idx(page, 'copy-angle')); await settle(page);
+    const gold = await tints();
+    assert.deepEqual(gold.map((x) => x.t), ['∡CAB', '∡PAB']);
+    assert.ok(gold.every((x) => x.c === 'rgb(240, 172, 95)'), JSON.stringify(gold));
+    // (right-at-d first, so the math font is loaded before the row is laid out)
+    await goTo(page, await idx(page, 'right-at-d')); await settle(page);
+    await goTo(page, await idx(page, 'equal-at-d')); await settle(page);
+    await page.waitForTimeout(300);
+    const pink = await tints();
+    assert.deepEqual(pink.map((x) => x.t), ['∡ADP', '∡ADQ']);
+    assert.ok(pink.every((x) => x.c === 'rgb(238, 143, 198)'), JSON.stringify(pink));
+    // the ∡ of ∡ADP keeps its place when "= 90°" is added
+    const left = () => page.evaluate(() => {
+      const rows = [...document.querySelectorAll('#hud .katex, #labels .katex')].filter((e) => /ADP/.test(e.textContent) && e.getBoundingClientRect().width > 0);
+      return rows.length ? rows[rows.length - 1].getBoundingClientRect().left : null;
+    });
+    const a = await left();
+    // on to right-at-d in the same playthrough (Continue), so the row really is rewritten in place
+    await page.evaluate(() => document.getElementById('next').click());
+    await page.waitForFunction(() => document.body.dataset.beatId === 'right-at-d' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
+    await page.waitForTimeout(300);
+    const b = await left();
+    assert.ok(a != null && b != null && Math.abs(a - b) < 1.5, `the row's left edge moved from ${a} to ${b} at ${vp.width}`);
+    assert.match(await screen(page), /∡\s*ADP\s*=\s*∡\s*ADQ\s*=\s*90\s*[°∘]/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 test('your turn: the tempting "perpendicular" gets its own explanation and a cross; "parallel" gets a check', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const i = await idx(page, 'your-turn');
@@ -261,8 +294,8 @@ test('first-timer order: things are shown before they are named or asked about; 
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('ground-line', 'positions'); before('perp-word', 'how-many'); before('how-many', 'turn-tower'); before('protractor', 'why-one');
   before('why-one', 'theorem-on'); before('wheel', 'spokes'); before('off-line', 'off-guess'); before('off-guess', 'slide-foot');
-  before('two-halves', 'line-ap'); before('draw-pq', 'two-triangles'); before('two-triangles', 'sas'); before('suppose-two', 'no-more');
-  before('tools', 'on-arc1'); before('on-arc2', 'on-why'); before('off-arc2', 'your-turn');
+  before('two-halves', 'aim'); before('aim', 'idea'); before('idea', 'mirror'); before('mirror', 'line-ap'); before('draw-pq', 'two-triangles'); before('two-triangles', 'sas'); before('suppose-two', 'no-more');
+  before('tools', 'con-idea'); before('con-idea', 'on-arc1'); before('on-arc2', 'on-why'); before('off-arc2', 'your-turn');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
   assert.doesNotMatch(all, /I have to confess/);

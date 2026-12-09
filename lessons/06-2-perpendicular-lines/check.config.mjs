@@ -10,9 +10,9 @@ const YT = [[-4, -1.6], [4.2, 2.6]];
 const FIGURE = {
   tower: TOWER, rope: TOWER, 'ground-line': FAN, positions: FAN, 'perp-word': FAN, 'how-many': FAN, 'turn-tower': FAN, protractor: FAN, 'why-one': FAN, 'theorem-on': FAN,
   wheel: WHEEL, spokes: WHEEL, 'off-line': OFF, 'off-guess': OFF, 'slide-foot': OFF, 'two-halves': OFF,
-  'line-ap': PROOF, 'copy-angle': PROOF, 'copy-length': PROOF, 'draw-pq': PROOF, 'two-triangles': PROOF, sas: PROOF, 'equal-at-d': PROOF, 'right-at-d': PROOF,
+  aim: PROOF, idea: PROOF, mirror: PROOF, 'line-ap': PROOF, 'copy-angle': PROOF, 'copy-length': PROOF, 'draw-pq': PROOF, 'two-triangles': PROOF, sas: PROOF, 'equal-at-d': PROOF, 'right-at-d': PROOF,
   'suppose-two': PROOF, 'no-more': PROOF, 'contradiction-p': PROOF, 'theorem-off': PROOF,
-  tools: ON, 'on-arc1': ON, 'on-arc2': ON, 'on-why': ON, 'off-arc1': OFFC, 'off-arc2': OFFC, 'your-turn': YT, resolve: FAN, teaser: OFF,
+  tools: ON, 'con-idea': ON, 'on-arc1': ON, 'on-arc2': ON, 'on-why': ON, 'off-arc1': OFFC, 'off-arc2': OFFC, 'your-turn': YT, resolve: FAN, teaser: OFF,
 };
 
 export default {
