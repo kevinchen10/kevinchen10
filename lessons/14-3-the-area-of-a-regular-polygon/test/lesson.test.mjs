@@ -21,7 +21,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 37;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -219,7 +219,7 @@ test('your turn: “½ as much” gets its own explanation and a red cross; “�
   assert.match((await text(b.page, '#labels')).replace(/[\s​]+/g, ''), /h=rcos30∘/);
   assert.match((await text(b.page, '#labels')).replace(/[\s​]+/g, ''), /30∘/);
   await goTo(b.page, i + 2); await settle(b.page); await b.page.waitForTimeout(300);
-  assert.match(await text(b.page, '#caption'), /^Both hexagons have six sides, so the same M/);
+  assert.match(await text(b.page, '#caption'), /^Both have six sides, so the same M/);
   assert.match((await text(b.page, '#labels')).replace(/[\s​]+/g, ''), /\(cos30∘\)2/);
   await b.ctx.close();
 });
@@ -249,7 +249,7 @@ test('the lesson’s numbers on screen: 866, the derivation, α = Mr², 238, 36,
   assert.equal(await at('map-q'), 'asking');
   await tapLine(page, 'MLINE', 870);
   await finishGuess(page);
-  assert.match(await text(page, '#caption'), /^Close\. Each triangle is equilateral, so the Equilateral Triangle Area Corollary/);
+  assert.match(await text(page, '#caption'), /^Close\. By the Equilateral Triangle Area Corollary, each triangle has/);
   assert.match(await labels(), /866/);
   assert.match(await labels(), /43\.3/);
   await at('map-a');
@@ -295,8 +295,8 @@ test('first-timer order: shown before asked, words defined where they first appe
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['map', 'icosahedron', 'map-q', 'map-a', 'known', 'pent-q', 'need', 'idea', 'slices', 'one-slice', 'n-slices', 'rho-h',
-    'need-r', 'right-tri', 'h-q', 'h-r', 'substitute', 'simplify', 'name-M', 'theorem', 'pent-plug', 'pent-a', 'square', 'square-check',
-    'doubling-q', 'window', 'window-how', 'your-turn', 'your-turn-why', 'your-turn-ratio', 'resolve', 'resolve-a', 'takeaway', 'teaser'];
+    'need-r', 'right-tri', 'h-q', 'h-r', 'substitute', 'simplify', 'name-M', 'theorem', 'pent-plug', 'pent-a', 'square', 'square-r', 'square-check',
+    'doubling-q', 'window', 'window-how', 'window-half', 'your-turn', 'your-turn-why', 'your-turn-ratio', 'resolve', 'resolve-a', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -309,6 +309,10 @@ test('first-timer order: shown before asked, words defined where they first appe
   assert.match(g.theorem.learn, /Regular Polygon Area Theorem/);
   assert.match(g['name-M'].learn, /Call it M/);
   assert.match(g.need.learn, /Triangle Area Theorem/);
+  assert.match(g['square-r'].learn, /Square Diagonal Corollary/, 'the square’s radius comes with its reason');
+  assert.match(g['need-r'].learn, /N = n/, 'N is recalled where ρ = 2Nr is used');
+  assert.match(g['your-turn'].teach, /small hexagon’s share/, 'the direction does not point at the smallest share');
+  assert.match(g.window.learn, /How\?$/, 'the window puzzle is asked before it is answered');
   assert.match(await page.evaluate(() => window.FIG.MAP.note), /Buckminster Fuller/);
   // nothing before a guess gives its answer away
   for (const [id, re] of [['map-q', /866/], ['pent-q', /238/], ['idea', /radii from the center/i], ['h-q', /cosine/i], ['doubling-q', /smaller/i], ['your-turn', /¾|three quarters/i]]) {

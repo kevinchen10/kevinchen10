@@ -13,7 +13,7 @@ const ZOOM = [[-2.4, -3.4], [2.4, 0.4]], SQUARE = [[-2.6, -2.6], [2.6, 2.6]], NG
 const shrink = (r, d) => [[r[0] + d, r[1] + d], [r[2] - d, r[3] - d]];
 const win = (id) => {
   const L = FIG.WIN[narrow ? 'narrow' : 'wide'];
-  if (id === 'window' || id === 'window-how') return shrink(L.sqBox, 0.7);
+  if (id === 'window' || id === 'window-how' || id === 'window-half') return shrink(L.sqBox, 0.7);
   const hx = L.hex.c;
   if (id === 'your-turn') return shrink(L.box, 0.7);
   return [[hx[0] - 2.6, hx[1] - 2.6], [hx[0] + 2.6, hx[1] + 2.6]];
@@ -21,14 +21,14 @@ const win = (id) => {
 const FIGURE = {
   map: NET, icosahedron: NET, 'map-q': NETQ, 'map-a': NETQ, known: null, 'pent-q': PLINE, need: PENT, idea: PENT, slices: PENT,
   'one-slice': PENT, 'n-slices': PENT, 'rho-h': PENT, 'need-r': PENT, 'right-tri': PENT, 'h-q': ZOOM, 'h-r': ZOOM, substitute: PENT,
-  simplify: PENT, 'name-M': PENT, theorem: NGON, 'pent-plug': PLINE, 'pent-a': PLINE, square: SQUARE, 'square-check': SQUARE,
+  simplify: PENT, 'name-M': PENT, theorem: NGON, 'pent-plug': PLINE, 'pent-a': PLINE, square: SQUARE, 'square-r': SQUARE, 'square-check': SQUARE,
   'doubling-q': NGON, resolve: (() => { const t = FIG.MAP.tris[FIG.MAP.face]; return [[t[0][0], t[0][1] - 0.3], [t[1][0], t[2][1]]]; })(), 'resolve-a': NETQ,
   takeaway: null, teaser: [[-3.5, -2.3], [3.5, 2.3]],
 };
 const line = (L) => (v) => (h) => h.tapWorld(L.x(v));
 
 export default {
-  figure: (id) => (['window', 'window-how', 'your-turn', 'your-turn-why', 'your-turn-ratio'].includes(id) ? win(id) : id in FIGURE ? FIGURE[id] : null),
+  figure: (id) => (['window', 'window-how', 'window-half', 'your-turn', 'your-turn-why', 'your-turn-ratio'].includes(id) ? win(id) : id in FIGURE ? FIGURE[id] : null),
   act: {
     'map-q': { right: noteWidth(line(FIG.MLINE)(870)), wrong: noteWidth(line(FIG.MLINE)(200)) },
     'pent-q': { right: line(FIG.PLINE)(240), wrong: line(FIG.PLINE)(100) },

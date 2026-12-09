@@ -105,7 +105,7 @@
   const ML = (ctx) => (ctx.narrow ? MAP.narrow : MAP.wide);
   const netMobs = (ctx) => MAP.tris.map((t) => poly(t, { width: lw(ctx), join: 'round', z: 6 }));
   beat('map', {
-    learn: 'Buckminster Fuller, who built domes out of triangles, drew the earth on twenty equilateral triangles, each holding an equal share.',
+    learn: 'Buckminster Fuller, builder of triangle domes, drew the earth on twenty equilateral triangles, each an equal share of its surface.',
     teach: 'A world map on twenty triangles.',
     ask: 'What is special about Buckminster Fuller’s map of the earth?',
     answer: 'It is drawn on twenty equilateral triangles, and each triangle holds an equal share of the earth’s surface.',
@@ -143,8 +143,8 @@
   // the edge that carries the "10 cm" label: the right side of the strip's last triangle
   const EDGE = (() => { const t = MAP.tris[14]; return [t[1], t[2]]; })();
   const MQ_SAY = {
-    close: 'Close. Each triangle is equilateral, so the Equilateral Triangle Area Corollary gives $\\tfrac{s^2}{4}\\sqrt3 = 25\\sqrt3 \\approx 43.3$ cm² apiece.',
-    far: 'Each triangle is equilateral: the Equilateral Triangle Area Corollary gives $\\tfrac{s^2}{4}\\sqrt3 = 25\\sqrt3 \\approx 43.3$ cm². Twenty make about 866.',
+    close: 'Close. By the Equilateral Triangle Area Corollary, each triangle has ${(s^2/4)\\sqrt3 = 25\\sqrt3 \\approx 43.3}$ cm².',
+    far: 'By the Equilateral Triangle Area Corollary, each triangle has ${(s^2/4)\\sqrt3 = 25\\sqrt3 \\approx 43.3}$ cm². Twenty make about 866.',
   };
   beat('map-q', {
     learn: 'Make the map with every edge 10 cm long. How much paper does it cover? Slide the gray dot along the number line to your guess.',
@@ -198,7 +198,7 @@
 
   // ================================================================== the formulas we have
   const KL = (ctx) => (ctx.narrow ? KNOWN.narrow : KNOWN.wide);
-  const KNOWN_TEX = [`\\alpha = \\tfrac{s^2}{4}\\sqrt3`, `\\alpha = s^2`, `\\alpha = \\;?`];
+  const KNOWN_TEX = [`${tc(K.peri, '\\alpha')} = \\dfrac{s^2}{4}\\sqrt3`, `${tc(K.peri, '\\alpha')} = s^2`, `${tc(K.peri, '\\alpha')} = \\;?`];
   beat('known', {
     learn: 'So far only two regular polygons have area formulas: the equilateral triangle and the square. A regular pentagon has none yet.',
     teach: 'Known: triangle and square areas.',
@@ -266,7 +266,7 @@
     S.rad = radius10(ctx);
     await ctx.play(AnimGroup([Create(S.rad.r, { runTime: 0.5 }), Write(S.rad.lab, { runTime: 0.5 })]));
     // the turtle that walked it, in gray, resting inside corner C and facing along CB
-    S.tu = CH14.turtle(ctx.scene, { at: [2.45, 0.62], heading: -108, size: 0.6, gray: true, z: 10 });
+    S.tu = CH14.turtle(ctx.scene, { at: [2.2, 0.45], heading: -108, size: 0.95, gray: true, z: 10 });
     await ctx.play(S.tu.show({ runTime: 0.8 }));
     const before = new Set(ctx.scene.mobs);
     S.line = areaLine(ctx);
@@ -336,7 +336,7 @@
   // the five slices, from side DC clockwise: slice i is O, RING[i], RING[i + 1]
   const sliceOf = (i) => [P.O, P[RING[i]], P[RING[(i + 1) % 5]]];
   beat('slices', {
-    learn: 'Call these triangles *slices*. Each has two radii and one side, lengths that match from slice to slice: congruent by S.S.S.',
+    learn: 'Call them *slices*. All radii are equal and all sides are equal, so the five slices are congruent by S.S.S.',
     teach: 'Five congruent slices (S.S.S.).',
     ask: 'Why are the five slices congruent?',
     answer: 'Each slice is made of two radii and one side of the pentagon. All radii are equal and all sides of a regular polygon are equal, so any two slices have three pairs of equal sides: congruent by the S.S.S. Congruence Theorem.',
@@ -382,7 +382,7 @@
   });
 
   beat('n-slices', {
-    learn: 'There are n congruent slices, so the whole area is n times one slice. Written with the n in front: $\\alpha = \\tfrac12 n s h$.',
+    learn: 'This pentagon has 5 slices; a regular polygon with n sides has n. So its area is n times one slice: ${\\alpha = \\tfrac12 n s h}$.',
     teach: 'n slices: $\\alpha = \\tfrac12 n s h$.',
     ask: 'What is the area of the whole regular polygon with n sides?',
     answer: 'n times the area of one slice: α = n · ½sh, which is written α = ½nsh.',
@@ -413,11 +413,12 @@
 
   // ================================================================== the apothem from the radius
   beat('need-r', {
-    learn: 'The Regular Polygon Perimeter Theorem gives $\\rho = 2 N r$ from the radius. To use only the radius, we still need the apothem $h$ from it.',
+    learn: 'The Regular Polygon Perimeter Theorem gives ${\\rho = 2 N r}$, with ${N = n \\sin\\tfrac{180^\\circ}{n}}$. From the radius we still need the apothem $h$.',
     teach: 'Goal: the apothem from the radius.',
     ask: 'Why is α = ½ρh not yet a formula in terms of the radius?',
-    answer: 'ρ comes from the radius by the Regular Polygon Perimeter Theorem (ρ = 2Nr), but the apothem h is still unknown in terms of r.',
+    answer: 'ρ comes from the radius by the Regular Polygon Perimeter Theorem (ρ = 2Nr, with N = n sin(180°/n)), but the apothem h is still unknown in terms of r.',
   }, async (ctx) => {
+    ctx.tint([[HALF, null]]); // the half central angle is not drawn until the next beat: three tinted quantities at most
     ctx.say();
     await ctx.play(fadeAll([S.pinkRim], 0.5));
     S.pinkRim = null;
@@ -435,6 +436,7 @@
     ask: 'What do we know about △AOG?',
     answer: 'It is a right triangle (OG ⊥ AB), congruent to △BOG by HL, so OG bisects the central angle 360°/n and ∡AOG = 180°/n.',
   }, async (ctx) => {
+    ctx.tint([[HALF, K.lav]]);
     ctx.say();
     await ctx.play(AnimGroup(S.slices.map((f) => Transform(f, { fillOpacity: 0.07 }, { runTime: 0.5 }))));
     S.fAOG = fill([P.O, P.A, P.G], K.white, 0.18, 2);
@@ -511,7 +513,7 @@
   });
 
   beat('name-M', {
-    learn: 'The part in parentheses depends only on n, the number of sides. Call it M. Then the area is simply $\\alpha = M r^2$.',
+    learn: 'The part in parentheses depends only on n, the number of sides. Call it M. Then the area is simply ${\\alpha = M r^2}$.',
     teach: 'Call it M: $\\alpha = M r^2$.',
     ask: 'What is M?',
     answer: 'M = n sin(180°/n) cos(180°/n), a number that depends only on how many sides the polygon has. With it, the area is α = Mr².',
@@ -533,12 +535,12 @@
     return card.mob.y + h;
   };
   beat('theorem', {
-    learn: 'No step used five, so this holds for every regular polygon: the *Regular Polygon Area Theorem*. Watch it at radius 10.',
+    learn: 'No step used five, so this holds for every regular polygon: the *Regular Polygon Area Theorem*. At radius 10, ${\\tfrac12 \\rho h}$ always equals ${M r^2}$.',
     teach: 'The Regular Polygon Area Theorem.',
     ask: 'Why does the work on the pentagon prove the formula for every regular polygon?',
     answer: 'No step depended on the number of sides: the slices, the apothem as their altitude, the half central angle 180°/n and the cosine work the same way for any n. So every regular polygon with n sides and radius r has area α = Mr². On screen, at radius 10, ½ρh measured on the drawing always equals Mr².',
   }, async (ctx) => {
-    tints(ctx, [['radius 10', K.gold, 'text']]);
+    tints(ctx, []); // ρ, h and r carry the colors of the readout below: three tinted symbols
     ctx.say();
     const parts = [...S.eq.mobs, ...S.slices, S.ab, S.sLab, S.og, S.hLab, ...arcMobs(S.ogMark), ...S.G.mobs, S.fAOG, ...arcMobs(S.cAOG), S.rLab, ...S.radii];
     await ctx.play(fadeAll(parts, 0.5));
@@ -555,8 +557,8 @@
     const k = PENT.cm / PENT.r;
     const rows = [
       { id: 'n', label: '\\text{sides } n', value: () => ng.n(), dp: 0 },
-      { id: 'half', label: `${HALF12} \\rho h \\text{ (measured)}`, value: () => 0.5 * ng.n() * ng.s() * ng.h() * k * k, dp: 2, color: K.peri },
-      { id: 'f', label: 'M r^2', value: () => CH14.M(ng.n()) * PENT.cm * PENT.cm, dp: 2, color: K.peri },
+      { id: 'half', label: tc(K.white, `${HALF12} ${tc(K.pink, '\\rho')} ${tc(K.teal, 'h')} \\text{ (measured)}`), value: () => 0.5 * ng.n() * ng.s() * ng.h() * k * k, dp: 2, color: K.peri },
+      { id: 'f', label: tc(K.white, `M ${tc(K.gold, 'r')}^2`), value: () => CH14.M(ng.n()) * PENT.cm * PENT.cm, dp: 2, color: K.peri },
     ];
     if (ctx.narrow) {
       S.read = CH7.readout(ctx.scene, rows, { place: 'top' });
@@ -603,8 +605,8 @@
     await ctx.play(morphX(q, 'p', '\\alpha = (5 \\sin 36^\\circ \\cos 36^\\circ)(10)^2', { labels: [S.rad.lab], key: [['M', null], ['r', null]], runTime: 1.3 }));
   });
 
-  const PA_CLOSE = 'Close! $5 \\cdot 10^2 = 500$, so $\\alpha = 500 \\sin 36^\\circ \\cos 36^\\circ \\approx 500(0.588)(0.809) \\approx 238$ cm², with the values from a calculator.';
-  const PA_FAR = '$5 \\cdot 10^2 = 500$, so $\\alpha = 500 \\sin 36^\\circ \\cos 36^\\circ \\approx 500(0.588)(0.809) \\approx 238$ cm², with the values from a calculator. Compare your guess.';
+  const PA_CLOSE = 'Close! ${5 \\cdot 10^2 = 500}$. A calculator gives ${\\sin 36^\\circ \\approx 0.588}$, ${\\cos 36^\\circ \\approx 0.809}$, so ${\\alpha \\approx 500(0.588)(0.809) \\approx 238}$ cm².';
+  const PA_FAR = '${5 \\cdot 10^2 = 500}$. A calculator gives ${\\sin 36^\\circ \\approx 0.588}$, ${\\cos 36^\\circ \\approx 0.809}$, so ${\\alpha \\approx 238}$ cm². Compare your guess.';
   beat('pent-a', {
     learn: PA_FAR,
     teach: 'The pentagon: about 238 cm².',
@@ -627,13 +629,13 @@
   // ================================================================== a check: the square WRAT with side 6
   const SP = SQ.P;
   beat('square', {
-    learn: 'A check: square WRAT with side 6 and center H. The Square Corollary gives its area, $6^2 = 36$. Its radius HT is half the diagonal $6\\sqrt2$: $3\\sqrt2$.',
-    teach: 'Square WRAT, side 6: area 36, radius $3\\sqrt2$.',
-    ask: 'What are the area and the radius of the square WRAT with side 6?',
-    answer: 'Area 6² = 36 (Square Corollary). Its diagonal is 6√2 (Square Diagonal Corollary) and the center H is its midpoint, so the radius HT is 3√2.',
+    learn: 'A check: square WRAT with side 6 and center H. The Square Corollary gives its area: ${6^2 = 36}$.',
+    teach: 'Square WRAT, side 6: area 36.',
+    ask: 'What is the area of the square WRAT with side 6?',
+    answer: '6² = 36, by the Square Corollary.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, [['HT', K.gold, 'text']]);
+    tints(ctx, []);
     ctx.say();
     const q = (S.eq = eqsAt(ctx));
     q.add('sq', '\\alpha = 6^2 = 36');
@@ -645,6 +647,16 @@
     await ctx.play(Create(S.sq, { runTime: 0.9 }));
     await ctx.play(AnimGroup([...S.sqPts.map((p) => p.show(0.4)), S.H.show(0.4), Write(S.six, { runTime: 0.4 })]));
     await ctx.play(q.show(['sq']));
+  });
+
+  beat('square-r', {
+    learn: 'Its diagonal is ${6\\sqrt2}$ (Square Diagonal Corollary), and the center H is its midpoint, so the radius HT is ${3\\sqrt2}$.',
+    teach: 'Radius HT: half the diagonal, $3\\sqrt2$.',
+    ask: 'What is the radius HT of the square WRAT with side 6?',
+    answer: 'Its diagonal is 6√2 (Square Diagonal Corollary) and the center H is its midpoint, so the radius HT is half of it: 3√2.',
+  }, async (ctx) => {
+    tints(ctx, [['HT', K.gold, 'text'], ['3\\sqrt2', K.gold]]);
+    ctx.say();
     S.diag = seg(SP.T, SP.R, { stroke: K.muted, width: 1.5, dash: [6, 5], z: 5 });
     await ctx.play(Create(S.diag, { runTime: 0.7 }));
     S.ht = seg(SP.H, SP.T, { stroke: K.gold, width: 2.5, z: 8 });
@@ -653,10 +665,10 @@
   });
 
   beat('square-check', {
-    learn: 'By the theorem: $\\tfrac{180^\\circ}{4} = 45^\\circ$, and $\\sin 45^\\circ = \\cos 45^\\circ = \\tfrac{\\sqrt2}{2}$, so $M = 4 \\cdot \\tfrac12 = 2$ and $\\alpha = 2(3\\sqrt2)^2 = 36$. Same area.',
+    learn: 'For n = 4, ${\\tfrac{180^\\circ}{4} = 45^\\circ}$: ${M = 4 \\sin 45^\\circ \\cos 45^\\circ = 4(\\tfrac{\\sqrt2}{2})^2 = 2}$, so ${\\alpha = 2(3\\sqrt2)^2 = 2 \\cdot 18 = 36}$. Same area.',
     teach: 'The theorem gives 36 too.',
     ask: 'Does α = Mr² give the same area for the square?',
-    answer: 'Yes. For n = 4, 180°/n = 45° and sin 45° = cos 45° = √2/2, so M = 4 · ½ = 2; with r = 3√2, Mr² = 2 · 18 = 36.',
+    answer: 'Yes. For n = 4, 180°/n = 45° and sin 45° = cos 45° = √2/2, so M = 4(√2/2)² = 4 · ½ = 2; with r = 3√2, Mr² = 2(3√2)² = 2 · 18 = 36.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -665,7 +677,7 @@
     await ctx.play(frame(ctx, SQ.box, q.inset(), 0.5));
     await ctx.play(q.show(['m', 'th']));
     await ctx.wait(0.3);
-    await ctx.play(morphX(q, 'th', '\\alpha = 2(3\\sqrt2)^2 = 36', { ids: ['m'], labels: [S.htLab], key: [['M', null], ['r', null]], runTime: 1.4 }));
+    await ctx.play(morphX(q, 'th', '\\alpha = 2(3\\sqrt2)^2 = 2 \\cdot 18 = 36', { ids: ['m'], labels: [S.htLab], key: [['M', null], ['r', null]], runTime: 1.4 }));
     await ctx.play(Indicate([q.line('sq'), q.line('th')], { scale: 1.08, runTime: 0.9 }));
   });
 
@@ -681,7 +693,7 @@
     equal: 'The gains are 56.13, then 15.13, then 3.85, each about a quarter of the one before: far from equal.',
   };
   beat('doubling-q', {
-    learn: 'Double the sides again and again in the same circle of radius 10. What does the area do? Think of the perimeter. Tap a box.',
+    learn: 'Keep this circle of radius 10 and double the sides again and again. What does the area do? Think of the perimeter. Tap a box below.',
     teach: 'Tap the box for the area as n doubles.',
     ask: 'When a regular polygon in a circle of radius 10 gets twice as many sides, again and again, what happens to its area?',
     answer: 'It grows by smaller and smaller amounts: 237.76, 293.89, 309.02, 312.87, gains of 56.13, 15.13 and 3.85. The polygon already fills most of its circle.',
@@ -723,8 +735,8 @@
     return [f, ...seams];
   }
   beat('window', {
-    learn: 'A puzzle: half of a square window, a yard on a side, was boarded up. What was left was still a square, a yard tall and a yard across.',
-    teach: 'A square window, half boarded, still a square.',
+    learn: 'A puzzle: half of a square window, a yard on a side, was boarded up, yet it was still a square a yard tall and across. How?',
+    teach: 'Half boarded, yet still a square: how?',
     ask: 'How can a square window one yard on a side be half boarded and still be a square one yard high and one yard wide?',
     answer: 'Join the midpoints of its sides: the inner square stands on a corner, one yard high and one yard wide, and the four corner triangles boarded up are half the window.',
   }, async (ctx) => {
@@ -743,10 +755,10 @@
   });
 
   beat('window-how', {
-    learn: 'Join the side midpoints: the glass left is a square standing on a corner, a yard tall and across. Boards fill half of each quarter.',
-    teach: 'Join the midpoints: half the light.',
-    ask: 'Why do the boards cover exactly half of the square window?',
-    answer: 'The two lines through the midpoints cut the window into four small squares, and each side of the inner square is a diagonal of one of them, which cuts it in half. So the boards cover half of each quarter, half in all.',
+    learn: 'Join the side midpoints: they make a square standing on its corner, a yard tall and a yard across.',
+    teach: 'Join the midpoints: a square on its corner.',
+    ask: 'What shape do the midpoints of the window’s sides make, and how big is it?',
+    answer: 'A square standing on its corner. From the top midpoint to the bottom one is a yard, and from the left midpoint to the right one is a yard, so it is a yard tall and a yard across.',
   }, async (ctx) => {
     ctx.say();
     const sq = WL(ctx).sq;
@@ -755,10 +767,20 @@
     await ctx.play(Indicate(S.sqMids, { scale: 1.8, runTime: 0.7 }));
     S.diamond = poly(sq.mids, { width: 2.5, z: 7 });
     await ctx.play(Create(S.diamond, { runTime: 0.9 }));
-    S.sqBoards = sq.corners.map((c, i) => board(ctx, c, sq.mids[i], sq.mids[(i + 3) % 4]));
-    await ctx.play(LaggedStart(S.sqBoards.map((b) => FadeIn(b, { runTime: 0.5 })), { lagRatio: 0.3 }));
+  });
+
+  beat('window-half', {
+    learn: 'The dashed lines cut the window into quarters. Board up the corners outside the tilted square: each board fills half of a quarter.',
+    teach: 'Board the corners: half of each quarter.',
+    ask: 'Why do the boards cover exactly half of the square window?',
+    answer: 'The two lines through the midpoints cut the window into four small squares, and each side of the inner square is a diagonal of one of them, which cuts it in half. So the boards cover half of each quarter, half in all.',
+  }, async (ctx) => {
+    ctx.say();
+    const sq = WL(ctx).sq;
     S.midlines = [seg(sq.mids[0], sq.mids[2], { stroke: K.muted, width: 1.5, dash: [6, 5], z: 5 }), seg(sq.mids[1], sq.mids[3], { stroke: K.muted, width: 1.5, dash: [6, 5], z: 5 })];
     await ctx.play(AnimGroup(S.midlines.map((m) => Create(m, { runTime: 0.7 }))));
+    S.sqBoards = sq.corners.map((c, i) => board(ctx, c, sq.mids[i], sq.mids[(i + 3) % 4]));
+    await ctx.play(LaggedStart(S.sqBoards.map((b) => FadeIn(b, { runTime: 0.5 })), { lagRatio: 0.3 }));
   });
 
   // ================================================================== your turn: the hexagonal window
@@ -769,7 +791,7 @@
   };
   beat('your-turn', {
     learn: 'Your turn: a regular hexagonal window is boarded the same way. What share of the big window’s light does the small hexagon let in?',
-    teach: 'Your turn: tap the small share.',
+    teach: 'Your turn: tap the small hexagon’s share.',
     ask: 'A regular hexagonal window is boarded by joining the midpoints of its sides. What share of the light does the small hexagon let in?',
     answer: '¾. The small hexagon’s radius is the big one’s apothem, r cos 30°, and both have the same M, so the areas compare as (cos 30°)² = ¾.',
   }, async (ctx) => {
@@ -800,7 +822,7 @@
   // the hexagon alone, with room for the equations
   const hexBox = (ctx) => { const hx = WL(ctx).hex; return [hx.c[0] - 3.4, hx.c[1] - 3.3, hx.c[0] + 3.4, hx.c[1] + 3.3]; };
   beat('your-turn-why', {
-    learn: 'The small hexagon’s corners are the big one’s side midpoints, so its radius is the big one’s apothem: $h = r\\cos 30^\\circ$, since $\\tfrac{180^\\circ}{6} = 30^\\circ$.',
+    learn: 'The small hexagon’s corners are the big one’s side midpoints, so its radius is the big one’s apothem: ${h = r\\cos 30^\\circ}$, since ${\\tfrac{180^\\circ}{6} = 30^\\circ}$.',
     teach: 'Small radius $= r\\cos 30^\\circ$.',
     ask: 'How is the small hexagon’s radius related to the big one?',
     answer: 'Its corners are the midpoints of the big hexagon’s sides, so its radius OG is the big one’s apothem. In right △AOG, ∡AOG = 180°/6 = 30°, so OG = r cos 30°.',
@@ -828,7 +850,7 @@
   });
 
   beat('your-turn-ratio', {
-    learn: 'Both hexagons have six sides, so the same M. In $\\alpha = M r^2$, M cancels, and so does $r^2$: the ratio is $(\\cos 30^\\circ)^2 = (\\tfrac{\\sqrt3}{2})^2 = \\tfrac34$.',
+    learn: 'Both have six sides, so the same M. Small area ÷ big area: M and $r^2$ cancel, leaving ${(\\cos 30^\\circ)^2 = (\\tfrac{\\sqrt3}{2})^2 = \\tfrac34}$.',
     teach: 'Same M: the ratio is $(\\cos 30^\\circ)^2 = \\tfrac34$.',
     ask: 'Why does the small hexagon let in exactly ¾ of the light?',
     answer: 'Both have the same M (six sides each). Small area ÷ big area = M(r cos 30°)² ÷ Mr² = (cos 30°)² = (√3/2)² = ¾.',
@@ -849,7 +871,7 @@
 
   // ================================================================== the map once more (hook resolved)
   beat('resolve', {
-    learn: 'Back to the map, with the new theorem. First a face’s radius: by the perimeter lesson, $10 = 2r\\sin 60^\\circ = r\\sqrt3$, so the radius is $\\tfrac{10}{\\sqrt3} \\approx 5.77$.',
+    learn: 'Back to the map. The side formula ${s = 2r\\sin\\tfrac{180^\\circ}{n}}$ with n = 3 gives ${10 = r\\sqrt3}$, so a face’s radius is ${\\tfrac{10}{\\sqrt3} \\approx 5.77}.$',
     teach: 'One face: radius $\\tfrac{10}{\\sqrt3} \\approx 5.77$.',
     ask: 'What is the radius of one face of the map, an equilateral triangle with side 10 cm?',
     answer: 'By s = 2r sin(180°/n) with n = 3: 10 = 2r sin 60° = r√3, so r = 10/√3 ≈ 5.77 cm.',
@@ -879,20 +901,24 @@
   });
 
   beat('resolve-a', {
-    learn: 'So $M = 3\\sin 60^\\circ\\cos 60^\\circ \\approx 1.299$, and one face has $\\alpha = M r^2 \\approx 43.3$ cm², as before. Twenty faces: 866 cm² again.',
+    learn: 'So ${M = 3\\sin 60^\\circ\\cos 60^\\circ \\approx 1.299}$ and ${r^2 = \\tfrac{100}{3} \\approx 33.3}$: one face has ${\\alpha = M r^2 \\approx 43.3}$ cm². Twenty: 866 cm² again.',
     teach: 'The theorem gives 866 cm² too.',
     ask: 'Does the Regular Polygon Area Theorem give the same area for the map?',
     answer: 'Yes. M = 3 sin 60° cos 60° = 3√3/4 ≈ 1.299 and r² = 100/3 ≈ 33.3, so one face has Mr² = 25√3 ≈ 43.3 cm², and twenty faces make 500√3 ≈ 866 cm².',
   }, async (ctx) => {
     ctx.say();
-    await restack(ctx, [{ id: 'r' }, { id: 'M3', tex: 'M = 3 \\sin 60^\\circ \\cos 60^\\circ \\approx 1.299', color: K.muted }, { id: 'a3', tex: '\\alpha = M r^2' }], { region: MAP.faceBox });
+    await restack(ctx, [{ id: 'r' }, { id: 'r2', tex: 'r^2 = \\dfrac{100}{3} \\approx 33.3', color: K.muted },
+      { id: 'M3', tex: 'M = 3 \\sin 60^\\circ \\cos 60^\\circ \\approx 1.299', color: K.muted }, { id: 'a3', tex: '\\alpha = M r^2' }], { region: MAP.faceBox });
     await ctx.wait(0.3);
-    await ctx.play(morphX(S.eq, 'a3', '\\alpha \\approx 1.299 \\cdot 33.3 \\approx 43.3', { key: [['M', null], ['r', null]], runTime: 1.3 }));
-    S.eq.add('all', `20 \\cdot 43.3 \\approx 866${CM2}`);
+    await ctx.play(morphX(S.eq, 'a3', '\\alpha \\approx 1.299 \\cdot 33.3 \\approx 43.3', { ids: ['r2', 'M3'], key: [['M', null], ['r', null]], runTime: 1.3 }));
+    // back to the whole net: the face's working fades (at most four lines on a phone), the twenty faces add up
     const lit = S.net.map((m) => Transform(m, { strokeOpacity: 1 }, { runTime: 1 }));
-    await ctx.play(AnimGroup([frame(ctx, MAP.qbox, S.eq.inset(), 1), fadeAll([S.fs, S.frLab].filter(Boolean), 0.5), ...lit]));
+    await ctx.play(AnimGroup([fadeAll([S.fs, S.frLab].filter(Boolean), 0.5), ...lit]));
+    await restack(ctx, [{ id: 'a3' }], { region: MAP.qbox });
     S.fills = MAP.tris.map((t) => fill(t, K.peri, 0.35, 3));
     await ctx.play(LaggedStart(S.fills.map((f) => FadeIn(f, { runTime: 0.3 })), { lagRatio: 0.12 }));
+    S.eq.add('all', `20 \\cdot 43.3 \\approx 866${CM2}`);
+    await ctx.play(frame(ctx, MAP.qbox, S.eq.inset(), 0.4));
     await ctx.play(S.eq.show(['all']));
     await ctx.play(Indicate(S.eq.line('all'), { scale: 1.1, runTime: 0.8 }));
   });
