@@ -9,7 +9,7 @@ const LAND = [[-4.4, -3.6], [4.4, 3.6]], CROSS = [[-3.6, -4.2], [3.6, 3.4]], PRO
 const FOUR = [[-4.4, -3.2], [4.4, 3.6]], TOWER = [[-4, -0.6], [4, 7.2]];
 const FIGURE = {
   horizon: LAND, behind: LAND,
-  'must-meet': PROOF, 'meet-at-c': PROOF, triangle: PROOF, exterior: PROOF, remote: PROOF, bigger: PROOF, contradiction: PROOF, theorem: PROOF,
+  'must-meet': PROOF, 'meet-at-c': PROOF, triangle: PROOF, exterior: PROOF, remote: PROOF, bigger: PROOF, 'any-tilt': PROOF, contradiction: PROOF, theorem: PROOF,
   'alt-test': PROOF, 'alt-name': PROOF, 'same-side-test': PROOF, 'same-side-name': PROOF, 'two-perp': PROOF, 'two-perp-name': PROOF,
   'four-lines': FOUR, 'three-lines': FOUR, 'four-lines-answer': FOUR, 'your-turn': FOUR, resolve: LAND, teaser: TOWER,
 };

@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 45;
+const BEATS = 46;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -187,13 +187,13 @@ test('turning l2: a learner who predicted "Nowhere" is told the guess was right'
   await ctx.close();
 });
 
-test('the indirect proof: the Exterior Angle Theorem gives ∡2 > ∡6, and "equal" is explained as only what we supposed', async () => {
+test('the indirect proof: the Exterior Angle Theorem gives ∡2 > ∡6, and "equal" is explained as the given, which the triangle contradicts', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'bigger')); await settle(page);
   await page.locator('[data-opt="same"]').click();
   await finishGuess(page);
   const t = await text(page, '#caption');
-  assert.match(t, /Equal is only what we supposed/); assert.match(t, /Exterior Angle Theorem/); assert.match(t, /∡2 > ∡6/);
+  assert.match(t, /Equal is what we were given/); assert.doesNotMatch(t, /what we supposed/); assert.match(t, /Exterior Angle Theorem/); assert.match(t, /∡2 > ∡6/);
   await ctx.close();
 });
 
@@ -204,7 +204,7 @@ test('your turn: the tempting y ∥ a gets its own explanation and a cross; c �
   await page.locator('[data-opt="ya"]').click();
   await finishGuess(page);
   const t = await text(page, '#caption');
-  assert.match(t, /y ∥ a was last time’s answer/);
+  assert.match(t, /y ∥ a was the answer for ∡1 = ∡2/);
   assert.match(t, /a is the transversal/);
   assert.match(t, /c ∥ k/);
   assert.ok(await page.evaluate(() => document.getElementById('hud').innerHTML.includes('#fc6255') || document.getElementById('hud').innerHTML.includes('rgb(252, 98, 85)')), 'a red cross marks the wrong pick');
@@ -213,7 +213,7 @@ test('your turn: the tempting y ∥ a gets its own explanation and a cross; c �
   await goTo(b.page, i); await settle(b.page);
   await b.page.locator('[data-opt="ck"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^c ∥ k\. Both angles have a side on line a/);
+  assert.match(await text(b.page, '#caption'), /^c ∥ k \(double marks: a second parallel pair\)\. Both angles have a side on line a/);
   await b.ctx.close();
 });
 
@@ -275,7 +275,7 @@ test('a wrong angle pick stays yellow beside the blue truth, after the pairs fla
   }
 });
 
-test('moving equations: each corollary rewrites its line in place, ending at ∡2 = ∡6', async () => {
+test('moving equations: each corollary rewrites its line in place and reaches ∡2 = ∡6', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const rows = () => page.evaluate(() => [...document.querySelectorAll('#hud .lbl, .lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => (e.querySelector('.katex-html') || e).textContent.replace(/\s+/g, '')));
   for (const [id, right] of [['alt-test', 2], ['same-side-test', 'supp']]) {
@@ -284,7 +284,10 @@ test('moving equations: each corollary rewrites its line in place, ending at ∡
     else await page.locator(`[data-opt="${right}"]`).click();
     await finishGuess(page);
     const r = await rows();
-    assert.ok(r.includes('∡2=∡6'), `${id}: the rewritten row reads ∡2 = ∡6 (rows: ${r.join(' | ')})`);
+    if (id === 'same-side-test') {
+      assert.ok(r.includes('∡2+∡4=∡4+∡6'), `${id}: 180° is replaced by ∡4 + ∡6 from the given (rows: ${r.join(' | ')})`);
+      assert.ok(r.some((x) => /^∡2=∡6\(take∡4frombothsides\)$/.test(x)), `${id}: then ∡2 = ∡6, taking ∡4 from both sides (rows: ${r.join(' | ')})`);
+    } else assert.ok(r.includes('∡2=∡6'), `${id}: the rewritten row reads ∡2 = ∡6 (rows: ${r.join(' | ')})`);
   }
   await goTo(page, await idx(page, 'two-perp')); await settle(page);
   await page.waitForTimeout(300);
@@ -305,6 +308,19 @@ test('color-linked captions: t is lavender, the gold pair is gold, no caption ha
     await goTo(page, i); await settle(page);
     const k = new Set((await tinted()).map((x) => x.t.replace(/[∠∡]/, '∠'))).size;
     assert.ok(k <= 3, `beat ${i}: ${k} tinted symbols`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('"ℓ₁ ∥ ℓ₂" is on screen only while it is claimed or proved, never beside lines that meet or a test still being argued', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const labelShown = () => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && e.style.opacity !== '0')
+    .some((e) => (e.querySelector('.katex-html') || e).textContent.replace(/[\s\u200b]+/g, '') === 'ℓ1∥ℓ2'));
+  for (const [id, shown] of [['claim', true], ['predict', false], ['any-tilt', false], ['theorem', true], ['alt-test', false], ['alt-name', true], ['same-side-test', false], ['two-perp', false], ['two-perp-name', true]]) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    await page.waitForTimeout(200);
+    assert.equal(await labelShown(), shown, `${id}: the label is ${shown ? 'missing' : 'still on screen'}`);
   }
   assert.deepEqual(errors, []);
   await ctx.close();
