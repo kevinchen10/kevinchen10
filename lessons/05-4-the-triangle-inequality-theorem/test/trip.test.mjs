@@ -6,7 +6,7 @@ const TR = require('../src/trip.js');
 const CH5 = require('../../shared/src/ch5.js');
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} ≈ ${b}`);
 
-test('the frog: 4 ft then 6 ft; 9.4 ft at 40°, 8 ft at about 76°, 10 ft straight on, 2 ft straight back', () => {
+test('the frog: 4 ft then 6 ft; 9.4 ft at 40°, 8 ft at about 76°, 10 ft straight on, and less than 10 ft for every turn', () => {
   near(TR.dist(TR.S, TR.J), 4);
   near(TR.dist(TR.J, TR.F(40)), 6);
   near(TR.d(TR.FIRST), 9.42);
@@ -15,10 +15,15 @@ test('the frog: 4 ft then 6 ft; 9.4 ft at 40°, 8 ft at about 76°, 10 ft straig
   near(TR.d(TR.EIGHT), 8, 1e-9);
   assert.equal(TR.fmt(TR.d(TR.EIGHT)), '8');
   near(TR.F(TR.EIGHT)[0], 5.5); near(TR.F(TR.EIGHT)[1], 5.81);
-  near(TR.d(0), 10, 1e-9); near(TR.d(180), 2, 1e-9);
-  assert.equal(TR.MAX, 10); assert.equal(TR.MIN, 2);
-  // every direction lands strictly between 2 and 10, and 12 is never reached
-  for (let deg = 1; deg < 180; deg++) { const d = TR.d(deg); assert.ok(d > 2 && d < 10, `${deg}: ${d}`); }
+  near(TR.d(0), 10, 1e-9);
+  assert.equal(TR.MAX, 10);
+  // every turn the explore allows lands strictly closer than 10 ft (so 12 is never reached), and the widest stays above 3 ft
+  for (let deg = 1; deg <= TR.TURN_MAX; deg++) { const d = TR.d(deg); assert.ok(d < 10, `${deg}: ${d}`); }
+  assert.equal(TR.fmt(TR.d(TR.TURN_MAX)), '3.2');
+  // the readout shows 10 only straight on: a small turn reads 9.99, a wider one a single decimal
+  assert.equal(TR.fmtD(0), '10');
+  for (let deg = 1; deg <= TR.TURN_MAX; deg++) assert.notEqual(TR.fmtD(deg), '10', `${deg}°`);
+  assert.equal(TR.fmtD(1), '9.99'); assert.equal(TR.fmtD(10), '9.96'); assert.equal(TR.fmtD(TR.FIRST), '9.4'); assert.equal(TR.fmtD(TR.EIGHT), '8');
 });
 
 test('the proof figure: BD = BC, D on ray AB beyond B, ∡1 = ∡2, ∡ACD = ∡3 + ∡1, AD = AB + BC > AC', () => {
@@ -37,19 +42,15 @@ test('the other two corners: the laid-off points land on the right rays at the r
   near(TR.dist(P.A, C.A.D), 8, 1e-9); near(TR.dist(P.B, C.A.D), TR.dist(P.B, P.A) + 8, 1e-9);
 });
 
-test('three lengths: TED builds, ROY lies flat, KEN fails by a 1 cm gap; the quick test agrees', () => {
-  for (const [k, kind] of [['TED', 'triangle'], ['ROY', 'flat'], ['KEN', 'none']]) {
-    const d = TR[k];
-    near(TR.dist(d.P, d.Q), d.base, 1e-9);
-    assert.equal(CH5.kind(d.base, d.rP, d.rQ), kind, k);
-  }
-  const a = CH5.apex(TR.TED.P, TR.TED.Q, 4, 4);
-  near(a.p[0], 0); near(a.p[1], 1.94);
-  near(CH5.apex(TR.ROY.P, TR.ROY.Q, 3, 4).p[0], -0.5);
+test('three lengths: KEN fails by a 1 cm gap; the quick test agrees, and the frog going straight on is the flat case', () => {
+  const d = TR.KEN;
+  near(TR.dist(d.P, d.Q), d.base, 1e-9);
+  assert.equal(CH5.kind(d.base, d.rP, d.rQ), 'none');
   near(CH5.gap(TR.KEN.P, TR.KEN.Q, 2, 5), 1, 1e-9);
-  assert.deepEqual(TR.test(7, 4, 4), { short: 8, long: 7, ok: true });
-  assert.deepEqual(TR.test(3, 4, 7), { short: 7, long: 7, ok: false });
   assert.deepEqual(TR.test(8, 2, 5), { short: 7, long: 8, ok: false });
+  assert.deepEqual(TR.test(4, 6, 10), { short: 10, long: 10, ok: false });
+  assert.equal(CH5.kind(10, 4, 6), 'flat');
+  assert.deepEqual(TR.test(4, 6, 8), { short: 10, long: 8, ok: true });
 });
 
 test('triangle RUM: 50°, 30°, 100°, and 50° + 30° < 100°', () => {

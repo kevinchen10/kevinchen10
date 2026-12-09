@@ -25,10 +25,17 @@
   TR.d = (deg) => TR.dist(TR.S, TR.F(deg));
   // the heading that lands the frog exactly `d` ft from the start (law of cosines: d² = 4² + 6² + 2·4·6·cos θ)
   TR.headingFor = (d) => Math.acos((d * d - TR.JUMP1 ** 2 - TR.JUMP2 ** 2) / (2 * TR.JUMP1 * TR.JUMP2)) / RAD;
+  // d as the readouts show it, for a second jump turned `deg` from straight on: one decimal, except that a small turn,
+  // which lands within 0.05 ft of 10, shows two decimals truncated (9.99), so only straight on ever reads 10
+  TR.fmtD = (deg) => {
+    const d = TR.d(deg), s = TR.fmt(d);
+    return Math.abs(deg) > 0.5 && s === '10' ? (Math.floor(d * 100) / 100).toFixed(2) : s;
+  };
+  TR.straightOn = (deg) => Math.abs(deg) <= 0.5;
   TR.FIRST = 40;                    // the first picture of the second jump
   TR.EIGHT = TR.headingFor(8);      // 75.52°: lands 8 ft away
   TR.MAX = TR.JUMP1 + TR.JUMP2;     // straight on: 10 ft
-  TR.MIN = TR.JUMP2 - TR.JUMP1;     // straight back: 2 ft
+  TR.TURN_MAX = 150;                // the explore turns the second jump at most this far
   TR.TOP = [-3, -0.4, 12.8, 6.3];   // the world box of the top view (labels get screen room of their own)
 
   // ---------------------------------------------------------------- the proof figure: △ABC, D on ray AB beyond B with BD = BC
@@ -46,9 +53,7 @@
     A: { at: 'A', from: 'B', other: 'C', D: TR.beyond(P.B, P.A, TR.dist(P.A, P.C)) },
   };
 
-  // ---------------------------------------------------------------- three lengths, three tries (1 unit = 1 cm)
-  TR.TED = { P: [-3.5, 0], Q: [3.5, 0], base: 7, rP: 4, rQ: 4, names: { P: 'T', Q: 'E', X: 'D' } };
-  TR.ROY = { P: [-3.5, 0], Q: [3.5, 0], base: 7, rP: 3, rQ: 4, names: { P: 'R', Q: 'Y', X: 'O' } };
+  // ---------------------------------------------------------------- three lengths that make no triangle (1 unit = 1 cm)
   TR.KEN = { P: [-4, 0], Q: [4, 0], base: 8, rP: 2, rQ: 5, names: { P: 'K', Q: 'E', X: 'N' } };
   // the quick test: add the two shortest and compare with the longest
   TR.test = (a, b, c) => { const s = [a, b, c].sort((x, y) => x - y); return { short: s[0] + s[1], long: s[2], ok: s[0] + s[1] > s[2] }; };
