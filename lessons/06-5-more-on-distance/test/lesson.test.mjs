@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 45;
+const BEATS = 44;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -73,7 +73,7 @@ async function explore(page, id) {
   if (id === 'slide-gap') { await dragWorld(page, [-2, 2.5], [2.2, 2.5]); return; }
   throw new Error(`no explore for ${id}`);
 }
-const OPT = { 'exterior-b': ['gt', 'eq'], 'longer-side': ['sb', 'sa'], asa: ['asa', 'sas'], 'mn-relation': ['par', 'meet'], 'your-turn': ['c5', 'c1'] };
+const OPT = { 'exterior-b': ['gt', 'eq'], asa: ['asa', 'sas'], 'your-turn': ['c5', 'c1'] };
 const TAP = { 'shortest-guess': [[0.8, 0], [-2, 0]] };
 async function answer(page, id, wrong) {
   if (TAP[id]) return tapWorld(page, TAP[id][wrong ? 1 : 0]);
@@ -90,7 +90,9 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
     assert.ok(!ids.has(b.id), `${b.id} twice`); ids.add(b.id);
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
-    if (b.id !== 'quote') assert.ok(b.g.teach.length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
+    // the length as read: a $formula$ counts its symbols, not its TeX source
+    const shown = (t) => t.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\[a-zA-Z]+ ?/g, '∡').replace(/[${}]/g, '');
+    if (b.id !== 'quote') assert.ok(shown(b.g.teach).length <= 55, `${b.id} teach is ${shown(b.g.teach).length} characters`);
   }
   assert.equal(beats[0].id, 'quote');
   assert.equal(beats[1].id, 'ship');
@@ -180,7 +182,7 @@ test('the lesson\'s numbers: SA = 3, SB ≈ 4.39, ∡B ≈ 43.2°; ON = 2.4; the
   await goTo(page, await idx(page, 'mn-setup')); await settle(page); await page.waitForTimeout(300);
   t = await screen(page);
   assert.match(t, /2\s*cm/); assert.match(t, /3\s*cm/);
-  await goTo(page, await idx(page, 'limit-line')); await settle(page); await page.waitForTimeout(300);
+  await goTo(page, await idx(page, 'ship')); await settle(page); await page.waitForTimeout(300);
   assert.match(await screen(page), /200 miles/);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -199,7 +201,7 @@ test('your turn: the tempting 1 cm (3 − 2) gets its own explanation and a cros
   await page.waitForTimeout(2500);
   assert.match(await screen(page), /2\s*\+\s*3\s*=\s*5\s*cm/);
   await ctx.close();
-  for (const [opt, re] of [['c6', /^Distances along one segment add; they don’t multiply/], ['c25', /^2\.5 is halfway between 2 and 3/], ['c5', /^5 cm\. A perpendicular from m to n crosses ℓ/]]) {
+  for (const [opt, re] of [['c6', /^Distances along one segment add; they don’t multiply/], ['c25', /^2\.5 is halfway between 2 and 3/], ['c5', /^5 cm\. A perpendicular from m to n crosses ℓ\. By the Equal Perpendiculars Theorem/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -219,9 +221,7 @@ test('your turn: the tempting 1 cm (3 − 2) gets its own explanation and a cros
 
 test('each wrong pick of the other guesses gets its own reason', async () => {
   const cases = [['exterior-b', 'eq', /^The Exterior Angle Theorem says the exterior angle ∠1 is larger/], ['exterior-b', 'lt', /^It’s the other way/],
-    ['longer-side', 'sa', /^The longer side of a triangle lies across from the larger angle/], ['asa', 'sas', /^SAS needs two pairs of equal sides/],
-    ['asa', 'sss', /^SSS needs three pairs of equal sides/], ['mn-relation', 'meet', /they’re parallel to each other, so they never meet/],
-    ['mn-relation', 'perp', /^Perpendicular lines cross at right angles/]];
+    ['asa', 'sas', /^SAS needs two pairs of equal sides/], ['asa', 'sss', /^SSS needs three pairs of equal sides/]];
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [id, opt, re] of cases) {
     await goTo(page, await idx(page, id)); await settle(page);
@@ -274,6 +274,7 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   before('triangle-sab', 'across'); before('across', 'need-angles'); before('need-angles', 'angle-idea'); before('angle-idea', 'exterior-name');
   before('why-gap', 'gap-idea'); before('gap-idea', 'diagonal'); before('diagonal', 'ab-cd-parallel');
   assert.equal(ids.filter((id) => id === 'which-segment').length, 0, 'one your-turn practice only: the COR question is gone');
+  assert.equal(ids.filter((id) => id === 'limit-line').length, 0, 'the hook ends at resolve: the 200-mile line waits for the owner');
   before('ab-cd-parallel', 'alt-pairs'); before('alt-pairs', 'alt-lines'); before('alt-lines', 'asa');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -286,13 +287,15 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   // the Equal Perpendiculars Theorem has one wording: the caption and the takeaway say what its card says
   const EQ = 'if two lines are parallel, every perpendicular segment joining one line to the other has the same length';
   assert.ok(g['equal-perps'].learn.includes(EQ), 'equal-perps states the theorem as its card does');
-  assert.ok(g['limit-line'].learn.includes('Equal Perpendiculars Theorem'));
+  // the proof names its theorems as the course taught them
+  assert.match(g['longer-side'].learn, /Unequal Angles Theorem/);
+  assert.match(g['mn-relation'].learn, /Parallel to a Third Line Theorem/);
   // "square" is never used to mean "at a right angle"
   assert.doesNotMatch(all, /\bsquare (to|at)\b|meets? (ℓ |their lines )?square\b/);
   // ∡ is not used in a caption before it is defined
-  const first = ids.findIndex((id) => g[id].learn && g[id].learn.includes('∡'));
+  const first = ids.findIndex((id) => g[id].learn && /∡|\\measuredangle/.test(g[id].learn));
   assert.equal(ids[first], 'need-angles');
-  assert.match(g['need-angles'].learn, /∡2 means the measure of ∠2/);
+  assert.match(g['need-angles'].learn, /\\measuredangle 2\}\$ means the measure of ∠2/);
   assert.ok(g.diagonal.learn.includes('*diagonal*'), 'diagonal defines diagonal');
   await ctx.close();
 });
@@ -301,7 +304,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const i = ids.indexOf('takeaway');
-  assert.ok(i > ids.indexOf('limit-line') && ids.indexOf('limit-line') > ids.indexOf('resolve'), 'the takeaway comes after the hook is resolved');
+  assert.ok(i > ids.indexOf('resolve') && ids.indexOf('resolve') > ids.indexOf('your-turn'), 'the takeaway comes after the hook is resolved');
   assert.equal(ids[i + 1], 'teaser');
   assert.equal(i + 2, ids.length);
   await goTo(page, i); await settle(page);
@@ -369,7 +372,8 @@ test('color-linked captions: at most three tinted quantities in a caption, never
   assert.deepEqual(seen['need-angles before'].q.sort(), ['B', 'SA']);
   assert.deepEqual(seen['need-angles before'].colors.sort(), ['rgb(140, 147, 245)', 'rgb(240, 172, 95)']);
   assert.deepEqual(seen['alt-pairs before'].q.sort(), ['AB', 'AD', 'CD']);
-  assert.ok(seen['limit-line before'].q.includes('200miles'));
+  assert.deepEqual(seen['cor-others before'].q.sort(), ['CO', 'RO']);
+  assert.deepEqual(seen['two-lines before'].q, [], 'CO and RO lose their colors once triangle COR is gone');
   assert.deepEqual(seen['confess before'].q, [], 'SA and ∠B lose their colors once their figure is gone');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -390,7 +394,7 @@ test('moving equations: the goal rows lose their question marks once proved; ∡
   assert.ok(t.includes('SB > SA\\,?') && t.includes('\\measuredangle 2 > \\measuredangle B\\,?'), t.join(' | '));
   t = await at('exterior-b', true);
   assert.ok(t.includes('\\measuredangle 2 > \\measuredangle B'), t.join(' | '));
-  assert.ok(t.includes('\\measuredangle 2 = \\measuredangle 1'), 'the equal right angles stay under A');
+  assert.ok(!t.includes('\\measuredangle 2 = \\measuredangle 1'), 'the label under A goes once ∡2 has flown into the row');
   assert.ok(!t.includes('\\measuredangle 1 > \\measuredangle B') && !t.includes('\\measuredangle 2 > \\measuredangle B\\,?'), t.join(' | '));
   t = await at('longer-side', true);
   assert.ok(t.includes('SB > SA') && !t.includes('SB > SA\\,?'), t.join(' | '));

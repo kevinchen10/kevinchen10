@@ -9,7 +9,7 @@ const FIGURE = {
   'name-perp': SHORE, 'triangle-sab': SHORE, across: SHORE, 'need-angles': SHORE, 'angle-idea': SHORE, 'exterior-name': SHORE, 'remote-b': SHORE, 'exterior-b': SHORE, 'longer-side': SHORE,
   shortest: SHORE, 'shortest-thm': SHORE, 'proof-table': TRI, 'definition-point': SHORE, confess: ISLAND, 'cor-figure': COR, 'cor-on': COR, 'cor-others': COR,
   'two-lines': PAR, 'slide-gap': PAR, 'why-gap': PAR, 'gap-idea': PAR, diagonal: PAR, 'ab-cd-parallel': PAR, 'alt-pairs': PAR, 'alt-lines': PAR, asa: PAR, 'equal-sides': PAR, 'equal-perps': PAR, 'definition-lines': PAR,
-  'mn-setup': MN, 'mn-relation': MN, 'your-turn': MN, resolve: COAST, 'limit-line': COAST, teaser: MARK,
+  'mn-setup': MN, 'mn-relation': MN, 'your-turn': MN, resolve: COAST, teaser: MARK,
 };
 
 export default {
@@ -31,7 +31,6 @@ export default {
       },
     },
     'exterior-b': pick('gt', 'eq'),
-    'longer-side': pick('sb', 'sa'),
     // slide the gold segment 4.2 units along ℓ₁
     'slide-gap': {
       right: async (h) => {
@@ -42,7 +41,6 @@ export default {
       },
     },
     asa: pick('asa', 'sas'),
-    'mn-relation': pick('par', 'meet'),
     'your-turn': pick('c5', 'c1'),
   },
 };

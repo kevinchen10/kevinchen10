@@ -28,8 +28,6 @@
   // the three sample points of the shore reached from S (how-far): lengths 6.19, 4.57, 5.69
   F.SAMPLES = [F.COAST[3], F.COAST[6], F.COAST[9]];
   F.coastBox = (narrow) => (narrow ? [-2.9, -2.2, 4.5, 4.3] : [-7, -2.2, 7, 4.3]);
-  // the 200-mile line: parallel to the straight stretch, LIMIT units out (between the shore and S, which is 3.70 out)
-  F.LIMIT = 2;
   // the hull of a small ship whose keel sits at `at`, s world units per unit
   F.ship = (at, s = 1) => {
     const [x, y] = at;
