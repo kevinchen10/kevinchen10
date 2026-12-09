@@ -20,14 +20,14 @@ async function walk(h, id, spots, same) {
 const ECL = [[-7.6, -3.6], [5, 3.6]], ONE = [[-2.8, -3.4], [5.4, 3.4]], C9 = [[-2.8, -3], [4.2, 3.4]], TWO = [[-3, -3], [3.8, 3.2]], YT = [[-3.6, -2.2], [2.4, 2.2]];
 const FIGURE = {
   eclipse: ECL, shadow: ECL, partial: ECL, 'tangent-segs': ECL, 'eclipse-guess': ECL, 'eclipse-back': ECL,
-  'c9-need': C9, 'c9-idea': C9, 'c9-do': C9,
+  'c9-need': C9, 'c9-idea': C9, 'c9-why': C9, 'c9-do': C9,
   'two-meanings': TWO, 'en-tangent': TWO, 'tan-guess': TWO, 'tan-tmt': TWO, 'tan-drag': TWO,
   'your-turn': YT, 'your-turn-why': YT, 'your-turn-sum': YT, 'your-turn-16': YT,
-  teaser: [[-4.2, -4.2], [4.2, 4.6]],
+  teaser: [[-5, -4.2], [5, 4.6]],
 };
 export const SPOTS = {
   'drag-p': [[4.4, 0], [3.2, 2.4], [-1.8, 2.6], [2.8, -2.6]],
-  'c10-drag': [[4.4, 0], [3.6, 2.2], [-2.4, 1.6], [1, -2.9]],
+  'c10-drag': [[4.4, 0], [3.6, 2.2], [-2, 1.8], [1.2, -2.4]],
   'tan-drag': [[2.4, 1.68], [2.4, 0.6], [2.4, 2.4], [2.4, 1.2]],
 };
 

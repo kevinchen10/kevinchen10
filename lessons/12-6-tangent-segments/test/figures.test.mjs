@@ -73,3 +73,32 @@ test('your turn: AD = AE = 8, BF = BD, CF = CE, and the perimeter of △ABC is 1
   for (const d of [130, 150, 180, 200, 230]) { W.YT.FDEG = d; assert.equal(r(per(F.yt())), 16, `F at ${d}°`); }
   W.YT.FDEG = keep;
 });
+
+test('the c10 drag: P stays 2.6 to 4.4 from O inside the drag box, so the helper circle on OP stays within the figure', () => {
+  const W10 = W.C10, [x0, y0, x1, y1] = W10.BOX;
+  for (let x = -6; x <= 7; x += 0.25) {
+    for (let y = -5; y <= 5; y += 0.25) {
+      const P = F.c10Clamp([x, y]), d = Math.hypot(P[0], P[1]), g = F.c10(P);
+      assert.ok(d >= W10.MIN - 1e-9 && d <= W10.MAX + 1e-9, `|OP| = ${d} for ${[x, y]}`);
+      assert.ok(P[0] >= W10.DRAG[0] - 1e-9 && P[0] <= W10.DRAG[2] + 1e-9 && Math.abs(P[1]) <= W10.DRAG[3] + 1e-9, `P = ${P}`);
+      assert.ok(g.M[0] - g.r >= x0 && g.M[0] + g.r <= x1 && g.M[1] - g.r >= y0 - 1e-9 && g.M[1] + g.r <= y1 + 1e-9, `helper circle for P = ${P}`);
+      assert.ok(g.A && g.B, 'two points of contact');
+    }
+  }
+  for (const P of [[4.4, 0], [3.6, 2.2], [-2, 1.8], [1.2, -2.4]]) assert.deepEqual(F.c10Clamp(P), P, `spot ${P} is reachable as is`);
+});
+
+test('the teaser: the two tunnels cross inside the earth, and the pieces have equal products', () => {
+  const T = W.TEASE, p = (d) => F.polar([0, 0], T.R, d);
+  const la = p(T.LA), ny = p(T.NY), x1 = p(T.X1), x2 = p(T.X2), X = F.meet(la, ny, x1, x2);
+  assert.ok(Math.hypot(X[0], X[1]) < T.R - 0.5, `the crossing ${X} lies well inside the earth`);
+  // X lies between the ends of both tunnels
+  assert.equal(r(F.dist(la, X) + F.dist(X, ny)), r(F.dist(la, ny)));
+  assert.equal(r(F.dist(x1, X) + F.dist(X, x2)), r(F.dist(x1, x2)));
+  assert.equal(r(F.dist(la, X) * F.dist(X, ny), 4), r(F.dist(x1, X) * F.dist(X, x2), 4));
+});
+
+test('your turn moved: the perimeter stays 16 as F runs along the near arc from 130° to 230°', () => {
+  for (let d = 130; d <= 230; d += 5) assert.equal(r(F.yt(d).per), 16, `F at ${d}°`);
+  assert.equal(r(F.yt().per), 16);
+});

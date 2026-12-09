@@ -169,11 +169,7 @@
   const ECG = FIG.eclipse();
   // the moon's center: S.mt runs from 0 (above, out of line) to 1 (in line between the sun and the earth)
   const moonC = () => { const t = S.mt ?? 1; return [EC.MOON0[0] + (EC.MOON[0] - EC.MOON0[0]) * t, EC.MOON0[1] + (EC.MOON[1] - EC.MOON0[1]) * t]; };
-  function sunMobs() {
-    const ring = ringMob(EC.SUN, EC.SR, K.muted, 1.5, 5);
-    const rays = Array.from({ length: 16 }, (_, i) => { const d = i * 22.5 + 11.25; return new PathMob([polar(EC.SUN, EC.SR + 0.25, d), polar(EC.SUN, EC.SR + 0.6, d)], { stroke: K.muted, width: 1.4, z: 5 }); });
-    return { ring, rays };
-  }
+  const sunMob = () => ringMob(EC.SUN, EC.SR, K.muted, 1.5, 5);
   function moonMob() {
     const m = ringMob(moonC(), EC.MR, K.muted, 1.5, 6);
     m.addUpdater(() => { m.pts = FIG.arcPts(moonC(), EC.MR, 0, 360, 6); });
@@ -183,7 +179,7 @@
   const eclWords = (ctx) => {
     const sz = ctx.narrow ? 12 : 14;
     return [gnote(ctx, 'sun', ctx.narrow ? [EC.SUN[0] - 1.4, EC.SUN[1] - EC.SR - 0.8] : [EC.SUN[0], EC.SUN[1] - EC.SR - 0.95], { size: sz }),
-      gnote(ctx, 'moon', ctx.narrow ? [EC.MOON[0] - 1.3, -1.5] : [EC.MOON[0] - 0.2, EC.MOON[1] - EC.MR - 1.0], { size: sz }),
+      gnote(ctx, 'moon', ctx.narrow ? [EC.MOON[0] - 1.7, -1.8] : [EC.MOON[0] - 0.2, EC.MOON[1] - EC.MR - 1.0], { size: sz }),
       gnote(ctx, 'earth', [ECG.E[0] + 1.0, -2.7], { size: sz, align: 'left' }),
       gnote(ctx, 'not to scale', [EC.BOX[0] + 0.2, ctx.narrow ? EC.BOX[3] + 0.5 : EC.BOX[3] - 0.3], { size: ctx.narrow ? 11 : 13, align: 'left' })];
   };
@@ -204,9 +200,9 @@
   // the whole eclipse at once (for the end of the lesson)
   function eclipseNow(ctx) {
     S.mt = 1;
-    const sun = sunMobs(), moon = moonMob(), earth = new PathMob(FIG.arcPts(EC.EARTH, EC.ER, EC.ARC[0], EC.ARC[1], 2), { stroke: K.muted, width: 1.5, z: 5 });
+    const sun = sunMob(), moon = moonMob(), earth = new PathMob(FIG.arcPts(EC.EARTH, EC.ER, EC.ARC[0], EC.ARC[1], 2), { stroke: K.muted, width: 1.5, z: 5 });
     const sh = shadowMobs(), pa = partialMobs(), words = eclWords(ctx);
-    return [sun.ring, ...sun.rays, moon, earth, ...sh.lines, sh.cone, ...pa.inner, pa.band, ...words];
+    return [sun, moon, earth, ...sh.lines, sh.cone, ...pa.inner, pa.band, ...words];
   }
   const eclPoints = (ctx) => {
     const small = ctx.narrow ? 14 : 16;
@@ -230,10 +226,9 @@
     ctx.say();
     camNow(ctx, EC.BOX);
     S.mt = 0;
-    const sun = sunMobs();
+    const sun = sunMob();
     S.earth = new PathMob(FIG.arcPts(EC.EARTH, EC.ER, EC.ARC[0], EC.ARC[1], 2), { stroke: K.muted, width: 1.5, z: 5 });
-    await ctx.play(AnimGroup([Create(sun.ring, { runTime: 0.9 }), Create(S.earth, { runTime: 0.9 })]));
-    await ctx.play(LaggedStart(sun.rays.map((m) => FadeIn(m, { runTime: 0.3 })), { lagRatio: 0.15 }));
+    await ctx.play(AnimGroup([Create(sun, { runTime: 0.9 }), Create(S.earth, { runTime: 0.9 })]));
     S.moon = moonMob();
     await ctx.play(Create(S.moon, { runTime: 0.6 }));
     S.words = eclWords(ctx);
@@ -244,10 +239,10 @@
   });
 
   beat('shadow', {
-    learn: 'The moon’s shadow is a cone. Its edges touch both the sun and the moon. Where its tip meets the earth, at E, the eclipse is total.',
+    learn: 'The moon’s shadow is a cone whose edges are tangent to both circles. Where its tip meets the earth, at E, the eclipse is total.',
     teach: 'Follow the two shadow lines to E.',
     ask: 'What shape is the moon’s shadow, and where is the eclipse total?',
-    answer: 'A cone whose edges are lines touching both the sun’s and the moon’s circles. The eclipse is total where the tip of the cone touches the earth, at E.',
+    answer: 'A cone whose edges are lines tangent to both the sun’s and the moon’s circles. The eclipse is total where the tip of the cone touches the earth, at E.',
   }, async (ctx) => {
     ctx.say();
     const sh = (S.shadow = shadowMobs());
@@ -272,7 +267,7 @@
   });
 
   beat('tangent-segs', {
-    learn: '$EA$ and $EC$ are pieces of tangents that end at the points of contact: *tangent segments* from E to the sun’s circle. E has two to the moon’s too.',
+    learn: '$EA$ and $EC$ are pieces of tangents that end at the points of contact: *tangent segments* from E to the sun’s circle. EB and ED go to the moon’s.',
     teach: 'Read the card: Tangent segment.',
     ask: 'What is a tangent segment? Name the tangent segments from E.',
     answer: 'A piece of a tangent line with the point of contact as one end. EA and EC are tangent segments from E to the sun’s circle; EB and ED play the same part for the moon’s circle.',
@@ -351,8 +346,8 @@
   });
 
   beat('tseg-idea', {
-    learn: 'Idea: which segment do we know something about at a point of contact? Think of a line from the center O to A.',
-    teach: 'Think: what meets a tangent at A?',
+    learn: 'Idea: what do we already know about a tangent where it touches the circle? Think back to the lesson on tangents.',
+    teach: 'Think: what is true at a point of contact?',
     ask: 'What do we know about a tangent at its point of contact that could give us triangles?',
     answer: 'A radius to a point of contact meets the tangent there at a right angle (the Tangent Radius Theorem). Radii OA and OB, with PO, make two right triangles.',
   }, async (ctx) => {
@@ -495,15 +490,26 @@
     await ctx.play(S.ghost.show());
   });
 
-  beat('c9-do', {
-    learn: 'The Converse of the Tangent Radius Theorem says the perpendicular to $OP$ at P is the tangent. The compass builds it as before.',
-    teach: 'Watch the compass build the tangent.',
-    ask: 'Why is the line perpendicular to OP at P a tangent, and how do we construct it?',
-    answer: 'A line at right angles to a radius, through the radius’s end on the circle, meets the circle only there (the Converse of the Tangent Radius Theorem). Construct it as any perpendicular at a point of a line: mark two points of line OP equally far from P, swing equal arcs from them, and join P to where the arcs cross.',
+  beat('c9-why', {
+    learn: 'By the Converse of the Tangent Radius Theorem, a line that meets radius $OP$ at 90° at its outer end P is the tangent.',
+    teach: 'Look at the right angle at P.',
+    ask: 'Why is the line perpendicular to OP at P a tangent?',
+    answer: 'A line at right angles to a radius, through the radius’s end on the circle, meets the circle only there (the Converse of the Tangent Radius Theorem).',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(fadeAnim([S.trial, S.trialQ, S.ghost], 0.4));
+    await ctx.play(fadeAnim([S.trial, S.trialQ], 0.4));
     kill(S.trial, S.trialQ); S.trial = S.trialQ = null;
+    await ctx.play(S.ghost.flash());
+  });
+
+  beat('c9-do', {
+    learn: 'The compass builds that perpendicular the way we built perpendiculars in the constructions lessons.',
+    teach: 'Watch the compass build the tangent.',
+    ask: 'How do we construct the perpendicular to OP at P?',
+    answer: 'As any perpendicular at a point of a line: mark two points of line OP equally far from P, swing equal arcs from them, and join P to where the arcs cross.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim([S.ghost], 0.4));
     const cp = (S.comp = CH6.compass(ctx.scene, { color: K.muted }));
     // two points on line OP, equally far from P
     await ctx.play(cp.arc(C9G.P, C9.MARK, C9.DEG - 14, C9.DEG + 14, { runTime: 0.8 }));
@@ -527,10 +533,10 @@
   const g10 = () => FIG.c10(P10());
   const A10 = () => g10().A, B10 = () => g10().B, M10 = () => g10().M;
   beat('c10-need', {
-    learn: 'Harder: tangents from a point P outside. Each touches the circle at a point A where ∠OAP is a right angle. Where are such points?',
+    learn: 'Harder: tangents from P outside. Where one touches, at A, the Tangent Radius Theorem makes ∠OAP right. Where are such points?',
     teach: 'Look at P and the circle.',
     ask: 'What must be true at a point A where a tangent from P touches circle O?',
-    answer: 'The radius OA is perpendicular to the tangent there, so ∠OAP = 90°. We must find the points of the circle where that happens.',
+    answer: 'By the Tangent Radius Theorem the radius OA is perpendicular to the tangent there, so ∠OAP = 90°. We must find the points of the circle where that happens.',
   }, async (ctx) => {
     ctx.tint([['OP', null]]);
     ctx.say();
@@ -541,10 +547,12 @@
     await ctx.play(S.circ.show({ runTime: 0.8 }));
     S.pP = ptMob(ctx, P10, 'P');
     await ctx.play(S.pP.show());
-    // a gray trial point on the circle, with its angle OAP: not right yet
+    // a gray trial point A on the circle, with its angle OAP: not right yet
     S.tr = polar(O, C10.R, 80);
-    S.trial = [segMob(O, S.tr, K.muted, 1.5, 7), segMob(S.tr, P10, K.muted, 1.5, 7), new Dot(S.tr, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 12 })];
-    await ctx.play(AnimGroup(S.trial.map((m) => (m instanceof Dot ? FadeIn(m, { runTime: 0.4 }) : Create(m, { runTime: 0.7 })))));
+    const tA = ptMob(ctx, S.tr, 'A', { color: K.muted, r: 4, z: 12 });
+    const legs = [segMob(O, S.tr, K.muted, 1.5, 7), segMob(S.tr, P10, K.muted, 1.5, 7)];
+    S.trial = [...legs, ...tA.mobs];
+    await ctx.play(AnimGroup([...legs.map((m) => Create(m, { runTime: 0.7 })), tA.show(0.5)]));
     S.trialA = angMark(ctx, S.tr, O, P10, { color: K.muted, width: 2, label: '?', rpx: ctx.narrow ? 22 : 26, labelColor: K.muted });
     await ctx.play(S.trialA.show());
   });
@@ -555,9 +563,9 @@
     line: 'On line OP the angle is flat or zero, never right. The Semicircle Corollary says: the circle with diameter OP.',
   };
   beat('c10-guess', {
-    learn: 'Here is segment OP. Which curve holds every point A where ∠OAP = 90°? Think of the angles that the earlier lessons proved are right.',
+    learn: 'Here is segment OP. Which curve passes through every point A where ∠OAP = 90°? Think back to inscribed angles.',
     teach: 'Tap one of the three boxes below.',
-    ask: 'With O and P fixed, which curve holds every point A where ∠OAP = 90°: the circle with diameter OP, OP’s perpendicular bisector, or the line OP?',
+    ask: 'With O and P fixed, which curve passes through every point A where ∠OAP = 90°: the circle with diameter OP, OP’s perpendicular bisector, or the line OP?',
     answer: 'The circle with diameter OP: by the Semicircle Corollary, an inscribed angle whose sides pass through a diameter’s ends is 90°, so every point of that circle (except O and P) makes ∠OAP = 90°.',
   }, async (ctx) => {
     ctx.say();
@@ -574,11 +582,11 @@
     await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
   });
 
-  beat('c10-do', {
-    learn: 'So bisect OP with the compass to find its midpoint M, and draw the circle centered at M through O and P. It crosses circle O at A and B.',
-    teach: 'Watch the helper circle find A and B.',
-    ask: 'How do we construct the points where the tangents from P touch circle O?',
-    answer: 'Bisect OP to find its midpoint M; draw the circle with center M through O and P (its diameter is OP); the two points where it crosses circle O are the points of contact A and B.',
+  beat('c10-mid', {
+    learn: 'That circle’s center is the midpoint of its diameter OP. So bisect OP with the compass to find the midpoint, M.',
+    teach: 'Watch the compass bisect OP.',
+    ask: 'Where is the center of the circle with diameter OP, and how do we find it?',
+    answer: 'At the midpoint M of OP, since the center of a circle is the midpoint of every diameter. Bisect OP with the compass: equal arcs from O and from P cross above and below OP, and the line through the crossings cuts OP at M.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideOpts(), cam(ctx, C10.BOX, {}, 0.7)]));
@@ -590,8 +598,20 @@
     }
     const se = cp.straightedge(G0.X1, G0.X2, { span: [-0.4, 0.4 + dist(G0.X1, G0.X2)], color: K.muted, arrows: false });
     await ctx.play(se.anim);
-    S.pM = ptMob(ctx, M10, 'M', { dir: () => degOf(M10(), O) - 60, r: 4 });
+    // M's name sits below OP, clear of OP and of the gray bisector: on P's side on wide screens; on phones, where PB runs
+    // close under M, just inside circle O
+    const mTurn = ctx.narrow ? -150 : -35;
+    S.pM = ptMob(ctx, M10, 'M', { dir: () => degOf(M10(), O) + mTurn, r: 4, gap: ctx.narrow ? 22 : 28 });
     await ctx.play(S.pM.show());
+  });
+
+  beat('c10-do', {
+    learn: 'Now draw a *helper circle* centered at M through O and P. It crosses circle O at two points, A and B.',
+    teach: 'Watch the helper circle find A and B.',
+    ask: 'How do we construct the points where the tangents from P touch circle O?',
+    answer: 'Draw the helper circle with center M through O and P (its diameter is OP); the two points where it crosses circle O are the points of contact A and B.',
+  }, async (ctx) => {
+    ctx.say();
     S.helper = CH12.circle(ctx.scene, { c: M10, r: () => g10().r, color: K.muted, width: 1.5, center: false });
     await ctx.play(S.helper.show({ runTime: 1.2 }));
     S.pA = ptMob(ctx, A10, 'A'); S.pB = ptMob(ctx, B10, 'B');
@@ -628,7 +648,7 @@
   });
 
   beat('c10-tangent', {
-    learn: 'Each of PA and PB meets a radius at a right angle, at its outer end. So by the Converse, $PA$ and $PB$ are the tangents.',
+    learn: '$PA$ and $PB$ each meet a radius at a right angle at its outer end, so by the Converse of the Tangent Radius Theorem they’re tangents.',
     teach: 'Look at the finished tangents from P.',
     ask: 'Which theorem makes PA and PB tangents once the angles at A and B are right?',
     answer: 'The Converse of the Tangent Radius Theorem: a line at right angles to a radius, through the radius’s end on the circle, is a tangent.',
@@ -642,16 +662,18 @@
     learn: 'Drag the white dot P to three spots. M and the helper circle follow, and it always crosses circle O right where the tangents touch.',
     teach: 'Drag the white dot P to 3 spots.',
     ask: 'Does the construction work wherever P is outside the circle?',
-    answer: 'Yes: the circle on diameter OP always crosses circle O at the two points of contact, and the angles there stay right.',
+    answer: 'Yes: the circle with diameter OP always crosses circle O at the two points of contact, and the angles there stay right.',
   }, async (ctx) => {
     ctx.say();
-    const proj = CH12.outDisk(O, C10.R, { margin: ONE.MARGIN, box: ONE.DRAG, snap: 0.05 });
+    // P stays 2.6 to 4.4 from O with |y| <= 2.4, so the helper circle stays on screen
+    const snap = (v) => Math.round(v / 0.05) * 0.05;
+    const proj = Object.assign((p) => FIG.c10Clamp([snap(p[0]), snap(p[1])]), { kind: 'outdisk', away: (p) => degOf(p, O), snapWorld: () => 0.05 });
     kill(S.pP.dot);
     const h = (S.hP = CH12.handle(ctx.scene, C10.P, { id: 'P', label: '', project: proj }));
     const R = (S.read = CH7.readout(ctx.scene, [counter(ctx)]));
     await ctx.play(AnimGroup([R.show(), cam(ctx, C10.BOX, R.inset(), 0.7)]));
     const done = spotCounter(ctx, h, C10.P, ONE.GAP,
-      () => say(ctx, 'Wherever P is, the circle on OP finds both points of contact, and the construction gives both tangents.', 'It works wherever P is.'));
+      () => say(ctx, 'Wherever P is, the circle with diameter OP finds both points of contact, and the construction gives both tangents.', 'It works wherever P is.'));
     await runExplore(ctx, h, done);
   });
 
@@ -665,11 +687,11 @@
     ask: 'What two things does the word tangent name?',
     answer: 'A line in a circle’s plane that touches the circle at exactly one point, and, in a right triangle, the ratio of the leg opposite an acute angle to the leg beside it.',
   }, async (ctx) => {
+    ctx.tint([['EN', K.teal, 'tex'], ['YE', K.gold, 'tex'], ['\\tan Y', K.lav, 'tex'], ['\\angle Y', K.lav, 'tex'], ['\\measuredangle Y', K.lav, 'tex']]);
     ctx.say();
     await ctx.play(group([hideRead()]));
     await wipe(ctx, 0.6);
     keepPick();
-    ctx.tint([['EN', K.teal, 'tex'], ['YE', K.gold, 'tex'], ['\\tan Y', K.lav, 'tex'], ['\\angle Y', K.lav, 'tex'], ['\\measuredangle Y', K.lav, 'tex']]);
     camNow(ctx, TW.BOX);
     S.circ = CH12.circle(ctx.scene, { r: TW.U, width: lw(ctx), center: 'Y', centerDir: 200 });
     await ctx.play(S.circ.show({ runTime: 0.9 }));
@@ -686,7 +708,7 @@
   });
 
   beat('en-tangent', {
-    learn: 'Circle Y has radius $YE = 1$. △YEN is right-angled at E, so EN is perpendicular to the radius at its outer end: it lies on a tangent.',
+    learn: '$EN$ meets the radius $YE = 1$ at 90° at E, on the circle. By the Converse of the Tangent Radius Theorem, it lies on a tangent.',
     teach: 'Watch the tangent at E draw on.',
     ask: 'Why does EN lie on a tangent to circle Y?',
     answer: 'EN is perpendicular to the radius YE at E, the radius’s outer end, so by the Converse of the Tangent Radius Theorem the line EN is tangent to circle Y.',
@@ -700,9 +722,9 @@
   });
 
   const TAN_SAY = {
-    en: 'Yes, EN: the leg opposite ∠Y is EN and the leg beside it is $YE = 1$, so $\\tan Y$ = EN ÷ 1.',
+    en: 'Yes: the leg opposite $\\angle Y$ is EN and the leg beside it is $YE = 1$, so $\\tan Y$ = EN ÷ 1 = EN.',
     yn: 'YN is the hypotenuse; the tangent ratio uses the two legs. Opposite over adjacent is EN ÷ 1, which is just EN.',
-    one: 'Only $YE$ is 1, and it’s the leg beside ∠Y. Opposite over adjacent is EN ÷ 1, which is just EN.',
+    one: 'Only $YE$ is 1, and it’s the leg beside $\\angle Y$. Opposite over adjacent is EN ÷ 1, which is just EN.',
   };
   beat('tan-guess', {
     learn: 'The tangent ratio of $\\angle Y$ is the leg opposite it over the leg beside it. With $YE = 1$, which length equals $\\tan Y$?',
@@ -764,45 +786,50 @@
 
   // ================================================================== your turn: a third tangent cuts off △ABC
   const YT = WD.YT, YTP = FIG.yt();
+  // F (and with it B, C and the third tangent) can slide along the near arc: S.fdeg, FDEG when unset
+  const ytG = () => FIG.yt(S.fdeg ?? YT.FDEG);
+  const Bq = () => ytG().B, Cq = () => ytG().C, Fq = () => ytG().F;
   const ytLabel = (ctx, s, p, q, side) => {
     const m = FIG.mid(p, q), d = dist(p, q), n = [-(q[1] - p[1]) / d * side, (q[0] - p[0]) / d * side];
     return glabel(ctx, tl(s), [m[0] + n[0] * 0.38, m[1] + n[1] * 0.38], { color: K.teal, size: ctx.narrow ? 16 : 18 });
   };
   const YT_SAY = {
     p16: 'Yes, 16, wherever BC touches. Tangent segments let the sides trade lengths. Here’s how.',
-    pcant: 'It seems we need B and C, but we don’t: tangent segments trade lengths, and the perimeter comes out the same. Here’s how.',
+    pcant: 'It seems we need to know where B and C are, but we don’t: equal tangent segments let the sides trade lengths. Here’s how.',
     p24: '24 counts an 8 three times, as if BC were 8 too. Tangent segments trade lengths so the 8s are used just twice. Here’s how.',
   };
   beat('your-turn', {
     learn: 'Your turn. $AD$ and $AE$ are tangent segments, each 8 long. BC touches the circle at F. What is the perimeter of △ABC?',
     teach: 'Tap 16, 24 or “It can’t be found” below.',
     ask: 'AD and AE are tangent segments of length 8; BC touches the circle at F, with B on AD and C on AE. What is the perimeter of △ABC?',
-    answer: '16. BF = BD and CF = CE (tangent segments from B and from C), so AB + BC + CA = AB + BD + CE + CA = AD + AE = 8 + 8 = 16, wherever F is.',
+    answer: '16. BF = BD and FC = CE (tangent segments from B and from C), so AB + BC + CA = AB + BD + CE + CA = AD + AE = 8 + 8 = 16, wherever F is.',
   }, async (ctx) => {
+    ctx.tint([['EN', null], ['YE', null], ['\\tan Y', null], ['\\angle Y', null], ['\\measuredangle Y', null],
+      ['AD', K.teal, 'tex'], ['AE', K.teal, 'tex'], ['perimeter', K.lav, 'text'], ['p', K.lav, 'tex']]);
     ctx.say();
     await ctx.play(group([hideRead()]));
     await wipe(ctx, 0.6);
     keepPick();
-    ctx.tint([['EN', null], ['YE', null], ['\\tan Y', null], ['\\angle Y', null], ['\\measuredangle Y', null],
-      ['AD', K.teal, 'tex'], ['AE', K.teal, 'tex'], ['perimeter', K.lav, 'text'], ['p', K.lav, 'tex']]);
     const w = (S.opts = options(ctx, [{ id: 'p16', text: '16' }, { id: 'p24', text: '24' }, { id: 'pcant', text: 'It can’t be found' }], { layout: 'row', markWrong: true }));
     camNow(ctx, YT.BOX, w.inset());
     S.circ = CH12.circle(ctx.scene, { c: YT.C, r: YT.R, width: lw(ctx), center: false });
     await ctx.play(S.circ.show({ runTime: 0.8 }));
     const P = YTP;
-    S.tri = fillMob([P.A, P.B, P.C], K.lav, 0.22, 3);
+    S.tri = fillMob([P.A, Bq, Cq], K.lav, 0.22, 3);
     S.yAD = segMob(P.A, P.D, K.teal, 2.5, 9); S.yAE = segMob(P.A, P.E, K.teal, 2.5, 9);
     await ctx.play(AnimGroup([Create(S.yAD, { runTime: 0.8 }), Create(S.yAE, { runTime: 0.8 })]));
     S.ytPts = {
       A: ptMob(ctx, P.A, 'A', { dir: 180 }), D: ptMob(ctx, P.D, 'D', { dir: 80 }), E: ptMob(ctx, P.E, 'E', { dir: -80 }),
-      B: ptMob(ctx, P.B, 'B', { dir: 110 }), C: ptMob(ctx, P.C, 'C', { dir: -65 }), F: ptMob(ctx, P.F, 'F', { dir: -5, gap: 13 }),
+      B: ptMob(ctx, Bq, 'B', { dir: 110 }), C: ptMob(ctx, Cq, 'C', { dir: -65 }), F: ptMob(ctx, Fq, 'F', { dir: -5, gap: 13 }),
     };
     await ctx.play(LaggedStart(['A', 'D', 'E'].map((n) => S.ytPts[n].show(0.4)), { lagRatio: 0.3 }));
     S.eight = [ytLabel(ctx, '8', P.A, P.D, 1), ytLabel(ctx, '8', P.A, P.E, -1)];
     await ctx.play(AnimGroup(S.eight.map((m) => Write(m, { runTime: 0.5 }))));
-    // the third tangent, run a little past B and C
+    // the third tangent, run a little past B and C (it follows F when F slides)
     const ext = (p, q, k) => [p[0] + (p[0] - q[0]) * k, p[1] + (p[1] - q[1]) * k];
-    S.yBC = new PathMob([ext(P.B, P.C, 0.25), ext(P.C, P.B, 0.25)], { stroke: K.teal, width: 2.5, z: 9 });
+    const bcEnds = () => { const b = Bq(), c = Cq(); return [ext(b, c, 0.25), ext(c, b, 0.25)]; };
+    S.yBC = new PathMob(bcEnds(), { stroke: K.teal, width: 2.5, z: 9 });
+    S.yBC.addUpdater((m) => { m.pts = bcEnds(); });
     await ctx.play(Create(S.yBC, { runTime: 0.8 }));
     await ctx.play(LaggedStart(['B', 'C', 'F'].map((n) => S.ytPts[n].show(0.4)), { lagRatio: 0.3 }));
     await ctx.play(FadeIn(S.tri, { runTime: 0.6 }));
@@ -814,22 +841,22 @@
   });
 
   beat('your-turn-why', {
-    learn: 'Call the perimeter $p$. Tangent segments BF and BD from B are equal, and so are CF and CE from C. So side BC can become BD + CE.',
+    learn: 'Call the perimeter $p$. Side BC is BF + FC. By the Tangent Segments Theorem BF = BD and FC = CE, so BC becomes BD + CE.',
     teach: 'Watch BC split into BD and CE.',
     ask: 'Why can side BC of the perimeter be replaced by BD + CE?',
-    answer: 'BC = BF + FC. BF and BD are tangent segments from B, so BF = BD; CF and CE are tangent segments from C, so CF = CE (Tangent Segments Theorem). So BC = BD + CE.',
+    answer: 'BC = BF + FC. BF and BD are tangent segments from B, so BF = BD; FC and CE are tangent segments from C, so FC = CE (Tangent Segments Theorem). So BC = BD + CE.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideOpts()]));
     const P = YTP;
-    S.tkB = [ticks(ctx, P.B, P.F, 1), ticks(ctx, P.B, P.D, 1)];
-    S.tkC = [ticks(ctx, P.C, P.F, 2), ticks(ctx, P.C, P.E, 2)];
+    S.tkB = [ticks(ctx, Bq, Fq, 1), ticks(ctx, Bq, P.D, 1)];
+    S.tkC = [ticks(ctx, Cq, Fq, 2), ticks(ctx, Cq, P.E, 2)];
     await ctx.play(AnimGroup([...S.tkB.map((t) => t.show()), segFlash(P.B, P.F, K.text, 0.8), segFlash(P.B, P.D, K.text, 0.8)]));
     await ctx.play(AnimGroup([...S.tkC.map((t) => t.show()), segFlash(P.C, P.F, K.text, 0.8), segFlash(P.C, P.E, K.text, 0.8)]));
     const Q = (S.eqs = CH12.eqs(ctx.scene, { maxNarrow: 3 }));
     await ctx.play(cam(ctx, YT.BOX, Q.inset(), 0.7));
     await ctx.play(Q.add('p = AB + BC + CA', { id: 'p' }).anim);
-    await ctx.play(Q.note('BF = BD,\\ \\ CF = CE', { id: 'why', near: 'p' }).anim);
+    await ctx.play(Q.note('BF = BD,\\ \\ FC = CE', { id: 'why', near: 'p' }).anim);
     await ctx.play(Q.replace('p', 'p = AB + BD + CE + CA', { extra: ['why'], key: [['BC', null]], runTime: 1.4 }));
   });
 
@@ -849,14 +876,23 @@
 
   beat('your-turn-16', {
     learn: '$AD$ and $AE$ are each 8, so the perimeter is 8 + 8 = 16. We never needed to know where B and C are: it’s 16 wherever BC touches.',
-    teach: 'Watch the 8s fly in.',
+    teach: 'Watch the 8s fly in, then F slide.',
     ask: 'What is the perimeter of △ABC, and why doesn’t it depend on where BC touches the circle?',
-    answer: '8 + 8 = 16. The perimeter always equals AD + AE, whatever the position of F, so B and C never need to be found.',
+    answer: '8 + 8 = 16. The perimeter always equals AD + AE, whatever the position of F, so B and C never need to be found. As F slides along the near arc, the live perimeter stays 16.00.',
   }, async (ctx) => {
     ctx.say();
     const Q = S.eqs;
     await ctx.play(Q.replace('p', `p = ${tl('8')} + ${tl('8')}`, { extra: S.eight, key: [['AD', null], ['AE', null]], runTime: 1.3 }));
     await ctx.play(Q.append('p', '= 16', { runTime: 0.8 }));
+    // move it and watch: F slides along the near arc, B, C and the triangle follow, and the live perimeter stays 16
+    const perTex = () => `\\text{perimeter} = ${ytG().per.toFixed(2)}`;
+    S.perLab = glabel(ctx, perTex(), [-2.2, -1.85], { color: K.lav, size: ctx.narrow ? 15 : 17 });
+    S.perLab.addUpdater((m) => m.setContent(perTex()));
+    await ctx.play(FadeIn(S.perLab, { runTime: 0.5 }));
+    S.fdeg = YT.FDEG;
+    await ctx.play(tweenS('fdeg', 130, 1.0));
+    await ctx.play(tweenS('fdeg', 230, 2.2));
+    await ctx.play(tweenS('fdeg', YT.FDEG, 1.0));
     await ctx.play(Indicate(S.tri, { scale: 1.05, runTime: 0.8 }));
   });
 
@@ -872,11 +908,11 @@
     ask: 'From E, how do the tangent segments to the sun’s circle compare, and those to the moon’s? (The guess from the start is judged here.)',
     answer: 'EA = EC and EB = ED. By the Tangent Segments Theorem the two tangent segments from any point outside a circle are equal, wherever the point is.',
   }, async (ctx) => {
+    ctx.tint([['AD', null], ['AE', null], ['perimeter', null], ['p', null]]);
     ctx.say();
     await ctx.play(group([hideEqs()]));
     await wipe(ctx);
     keepPick();
-    ctx.tint([['AD', null], ['AE', null], ['perimeter', null], ['p', null]]);
     const w = (S.opts = hookOptions(ctx));
     w.setDraft(S.pick || 'always');
     w.lock();
@@ -894,7 +930,8 @@
     await ctx.play(AnimGroup([...['E', 'A', 'C', 'B', 'D'].map((n) => S.pts[n].show(0.4)), Create(S.segEA, { runTime: 0.7 }), Create(S.segEC, { runTime: 0.7 })]));
     await ctx.play(w.show());
     await ctx.play(R.show());
-    S.tk = [ticks(ctx, ECG.A, ECG.B, 1), ticks(ctx, ECG.C, ECG.D, 1), ticks(ctx, ECG.B, ECG.E, 2), ticks(ctx, ECG.D, ECG.E, 2)];
+    // on phones the cone's tip is too small for ticks on EB and ED: the readout shows EB = ED
+    S.tk = [ticks(ctx, ECG.A, ECG.B, 1), ticks(ctx, ECG.C, ECG.D, 1), ...(ctx.narrow ? [] : [ticks(ctx, ECG.B, ECG.E, 2), ticks(ctx, ECG.D, ECG.E, 2)])];
     await ctx.play(AnimGroup(S.tk.map((t) => t.show())));
     say(ctx, BACK_SAY[S.pick] || BACK_SAY.always, 'Always equal: EA = EC and EB = ED.');
     await ctx.play(w.reveal('always'));
@@ -905,13 +942,13 @@
   const KEEP = [
     'From a point outside a circle, the two tangent segments are equal.',
     'The tangent at a point P of the circle is the perpendicular to radius OP at P.',
-    'From an outside point P, the circle on diameter OP meets the circle at the points of contact.',
+    'From an outside point P, the circle with diameter OP crosses circle O at the points of contact.',
   ];
   beat('takeaway', {
     learn: 'What to keep: two tangent segments from one point are equal, and the right angle at each point of contact is how we construct tangents.',
     teach: 'Read the three rows.',
     ask: 'What are the three things to keep from this lesson?',
-    answer: 'The two tangent segments from an outside point are equal (Tangent Segments Theorem); the tangent at P is the perpendicular to radius OP at P; the tangents from an outside point P touch where the circle on diameter OP crosses the circle.',
+    answer: 'The two tangent segments from an outside point are equal (Tangent Segments Theorem); the tangent at P is the perpendicular to radius OP at P; the tangents from an outside point P touch where the circle with diameter OP crosses circle O.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(group([hideOpts(), hideRead()]));
@@ -935,14 +972,14 @@
     const la = polar(O, TZ.R, TZ.LA), ny = polar(O, TZ.R, TZ.NY), x1 = polar(O, TZ.R, TZ.X1), x2 = polar(O, TZ.R, TZ.X2);
     const sz = ctx.narrow ? 12 : 14;
     const cities = [new Dot(la, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 8 }), new Dot(ny, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 8 }),
-      gnote(ctx, 'Los Angeles', [la[0] - 0.3, la[1] + 0.45], { size: sz }), gnote(ctx, 'New York', [ny[0] + 0.3, ny[1] + 0.45], { size: sz })];
+      gnote(ctx, 'Los Angeles', [la[0] - 0.15, la[1] + 0.4], { size: sz, align: 'right' }), gnote(ctx, 'New York', [ny[0] + 0.15, ny[1] + 0.4], { size: sz, align: 'left' })];
     await ctx.play(AnimGroup(cities.map((m) => FadeIn(m, { runTime: 0.5 }))));
     const t1 = new PathMob([la, ny], { stroke: K.muted, width: 2, z: 6 });
     await ctx.play(Create(t1, { runTime: 0.9 }));
     const t2 = new PathMob([x1, x2], { stroke: K.muted, width: 2, z: 6 });
     await ctx.play(Create(t2, { runTime: 0.9 }));
     const X = FIG.meet(la, ny, x1, x2);
-    const xd = [new Dot(X, { r: 4.5, style: { fill: K.muted, stroke: 'none' }, z: 9 }), new Label(rm('P'), { at: [X[0] + 0.15, X[1] - 0.45], size: ctx.narrow ? 16 : 18, color: K.muted, z: 9 })];
+    const xd = [new Dot(X, { r: 4.5, style: { fill: K.muted, stroke: 'none' }, z: 9 }), new Label(rm('P'), { at: [X[0] + 0.4, X[1] + 0.38], size: ctx.narrow ? 16 : 18, color: K.muted, z: 9 })];
     await ctx.play(AnimGroup(xd.map((m) => FadeIn(m, { runTime: 0.5 }))));
   });
 

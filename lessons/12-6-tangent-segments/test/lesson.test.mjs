@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 38;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -68,7 +68,7 @@ async function dragWorld(page, a, b) {
 async function walk(page, spots) { for (let i = 1; i < spots.length; i++) await dragWorld(page, spots[i - 1], spots[i]); }
 const SPOTS = {
   'drag-p': [[4.4, 0], [3.2, 2.4], [-1.8, 2.6], [2.8, -2.6]],
-  'c10-drag': [[4.4, 0], [3.6, 2.2], [-2.4, 1.6], [1, -2.9]],
+  'c10-drag': [[4.4, 0], [3.6, 2.2], [-2, 1.8], [1.2, -2.4]],
   'tan-drag': [[2.4, 1.68], [2.4, 0.6], [2.4, 2.4], [2.4, 1.2]],
 };
 async function explore(page, id) {
@@ -162,7 +162,7 @@ test('every wrong pick of every guess has its own reason, and each fits three li
   const cases = [['hl-guess', 'sas', /^S\.A\.S\. needs the angle between the two sides/], ['hl-guess', 'aa', /^A\.A\. gives the same shape, not the same size/],
     ['c10-guess', 'perp', /^On the bisector the angle changes/], ['c10-guess', 'line', /^On line OP the angle is flat or zero/],
     ['tan-guess', 'yn', /^YN is the hypotenuse/], ['tan-guess', 'one', /^Only YE is 1/],
-    ['your-turn', 'pcant', /^It seems we need B and C, but we don’t/], ['your-turn', 'p24', /^24 counts an 8 three times/],
+    ['your-turn', 'pcant', /^It seems we need to know where B and C are, but we don’t/], ['your-turn', 'p24', /^24 counts an 8 three times/],
     ['eclipse-guess', 'sym', /^Lining up doesn’t matter/, 'eclipse-back'],
     ['eclipse-guess', 'never', /^They’re always equal/, 'eclipse-back']];
   for (const vp of [LAPTOP, PHONE]) {
@@ -201,13 +201,14 @@ test('your turn: the tempting “can’t be found” gets its own explanation an
   await goTo(page, i); await settle(page);
   await page.locator('[data-opt="pcant"]').click();
   await finishGuess(page);
-  assert.equal(await text(page, '#caption'), 'It seems we need B and C, but we don’t: tangent segments trade lengths, and the perimeter comes out the same. Here’s how.');
+  assert.equal(await text(page, '#caption'), 'It seems we need to know where B and C are, but we don’t: equal tangent segments let the sides trade lengths. Here’s how.');
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return screen(page); };
   assert.match(await at('your-turn-why'), /p\s*=\s*AB\s*\+\s*BD\s*\+\s*CE\s*\+\s*CA/);
   assert.match(await at('your-turn-sum'), /p\s*=\s*AD\s*\+\s*AE/);
   const t = await at('your-turn-16');
   assert.match(t, /p\s*=\s*8\s*\+\s*8\s*=\s*16/);
+  assert.match(t, /perimeter\s*=\s*16\.00/, 'the live perimeter reads 16.00 after F slides');
   assert.match(await text(page, '#caption'), /We never needed to know where B and C are/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
@@ -266,7 +267,7 @@ test('first-timer order: shown before asked, need before idea before the step, n
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['quote', 'eclipse', 'shadow', 'partial', 'tangent-segs', 'eclipse-guess', 'simplest', 'tseg-need', 'tseg-idea', 'tseg-radii', 'hl-guess', 'tseg-do',
-    'tseg-card', 'drag-p', 'c9-need', 'c9-idea', 'c9-do', 'c10-need', 'c10-guess', 'c10-do', 'c10-join', 'c10-why', 'c10-tangent', 'c10-drag',
+    'tseg-card', 'drag-p', 'c9-need', 'c9-idea', 'c9-why', 'c9-do', 'c10-need', 'c10-guess', 'c10-mid', 'c10-do', 'c10-join', 'c10-why', 'c10-tangent', 'c10-drag',
     'two-meanings', 'en-tangent', 'tan-guess', 'tan-tmt', 'tan-drag', 'your-turn', 'your-turn-why', 'your-turn-sum', 'your-turn-16', 'eclipse-back', 'takeaway', 'teaser'];
   assert.deepEqual(ids, order);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
@@ -279,6 +280,7 @@ test('first-timer order: shown before asked, need before idea before the step, n
   // the proof's idea is a question before the radii are drawn
   assert.match(g['tseg-idea'].learn, /\?/);
   assert.doesNotMatch(g['tseg-idea'].learn, /Tangent Radius Theorem/);
+  assert.doesNotMatch(g['tseg-idea'].learn, /radius|radii|line from the center/, 'the idea beat does not name its answer');
   // exactly one your-turn beat; this lesson takes nothing back, so no confession
   assert.equal(ids.filter((id) => id === 'your-turn').length, 1);
   assert.doesNotMatch(all, /I have to confess/);
@@ -297,7 +299,7 @@ test('a takeaway beat states what to keep, just before the teaser', async () => 
   const t = await screen(page);
   assert.match(t, /From a point outside a circle, the two tangent segments are equal/);
   assert.match(t, /perpendicular to radius OP at P/);
-  assert.match(t, /circle on diameter OP meets the circle at the points of contact/);
+  assert.match(t, /circle with diameter OP crosses circle O at the points of contact/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
