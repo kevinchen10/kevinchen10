@@ -138,8 +138,8 @@
       const l = lessonOf(dir);
       if (!l || l.status !== 'ready') return;
       if (l.guide === false) { toast(`“${l.title}” has no teacher’s guide yet`); return; }
-      // a new tab with no window.opener and no Referer: the guide can't reach or redirect this page
-      window.open(`learn/${encodeURIComponent(dir)}/guide.html`, '_blank', 'noopener,noreferrer');
+      // in this same page, like a lesson: a viewer that hosts the site in a sandboxed frame blocks new tabs
+      return leaveFor(`learn/${encodeURIComponent(dir)}/guide.html`);
     },
     playGame(which) {
       return leaveFor(which === 'teasers' ? 'play/?teasers' : which === 'more' ? 'play/?more' : 'play/');

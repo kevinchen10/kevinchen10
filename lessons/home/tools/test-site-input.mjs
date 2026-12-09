@@ -7,7 +7,7 @@
 //   - the home still renders (one view, the doors or a line), no overlay left blocking clicks,
 //     and a canonical URL for whatever hash was asked for.
 // Suites: crafted hashes (on load and live), corrupted localStorage, poisoned course data and
-// thumbnails, navigation (where links go, the guide's opener), the zero-matrix overlay.
+// thumbnails, navigation (where links go, the guide opening in place), the zero-matrix overlay.
 //   node lessons/home/tools/test-site-input.mjs [section numbers, e.g. 3 4]   (all by default; rebuild first if dist is stale:
 //   node lessons/home/tools/build-site.mjs --no-lessons)
 // Exit code 1 on any failure. One browser at a time; generous timeouts.
@@ -386,7 +386,7 @@ try {
     await o.ctx.close();
   }
 
-  /* ================= 5. navigation: lesson links, the guide tab ================= */
+  /* ================= 5. navigation: lesson links, the guide ================= */
   if (run(5) || run(6)) {
     console.log('\n== 5. navigation (full motion)');
     const routes = async ctx => {
@@ -410,18 +410,20 @@ try {
     await baseline(o);
     await check(o, 'motion: back from a lesson (bfcache or reload)', { expect: { view: 'chapter', chapter: 1 } });
 
-    // the guide opens in a new tab with no opener and no referrer
+    // the guide opens in this same page, like a lesson (a viewer that frames the site blocks new tabs), and back returns
     await o.page.evaluate(() => localStorage.setItem('lesson-mode', 'teach'));
     await load(o, `${BASE}#/learn/geometry/1`);
     await settle(o, 3000);
-    const [popup] = await Promise.all([o.ctx.waitForEvent('page'), o.page.locator('.zm-panel .zm-guide').first().click()]);
-    await popup.waitForLoadState('load');
-    const pi = await popup.evaluate(() => ({ opener: window.opener, ref: document.referrer, url: location.href }));
-    ok(pi.opener === null, 'guide tab has no window.opener');
-    ok(pi.ref === '', `guide tab gets no referrer (${pi.ref})`);
-    ok(/\/learn\/[a-z0-9-]+\/guide\.html$/.test(pi.url) && pi.url.startsWith(BASE), `guide tab is the lesson's own guide (${pi.url})`);
-    await popup.close();
-    await settle(o, 500);
+    await o.page.locator('.zm-panel .zm-guide').first().click();
+    await o.page.waitForURL(/\/learn\/[a-z0-9-]+\/guide\.html$/, { timeout: TIMEOUT }).catch(() => {});
+    await o.page.waitForLoadState('load');
+    const gu = o.page.url();
+    ok(/\/learn\/[a-z0-9-]+\/guide\.html$/.test(gu) && gu.startsWith(BASE), `guide opens in the same page, the lesson's own guide (${gu})`);
+    ok(o.ctx.pages().length === 1, `no new tab for the guide (${o.ctx.pages().length} pages)`);
+    ok(o.navs.every(u => u.startsWith(BASE)), 'every navigation is same-origin');
+    await o.page.goBack({ waitUntil: 'load' });
+    await settle(o, 4500);
+    await baseline(o);
     await check(o, 'motion: after opening the guide');
 
     /* ================= 6. the zero-matrix overlay never stays ================= */

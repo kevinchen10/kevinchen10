@@ -5,6 +5,9 @@ body { margin: 0; background: #fff; color: #000; font-family: "Newsreader", Geor
 main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
 h1 { font-size: 34px; font-weight: 500; margin: 0 0 4px; line-height: 1.15; }
 h2 { font-size: 24px; font-weight: 500; margin: 36px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #000; }
+.guide-back { display: flex; gap: 20px; margin: 0 0 18px; font-size: 16px; }
+.guide-back a { color: #444; text-underline-offset: 3px; padding: 8px 0; }
+.guide-back a:hover { color: #000; }
 .kicker { margin: 0; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
 .note { margin: 0 0 10px; font-style: italic; }
 .beyond { display: inline-block; margin: 0 0 8px; padding: 1px 8px; border: 1px solid #000; font-style: italic; }
@@ -45,6 +48,7 @@ tr { break-inside: avoid; }
 }
 @page { size: Letter; margin: 0.5in; }
 @media print {
+  .guide-back { display: none; }
   html, body { background: #fff !important; color: #000 !important; }
   body { font-size: 9.5pt; line-height: 1.3; }
   main { max-width: none; padding: 0; }
