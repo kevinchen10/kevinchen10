@@ -64,6 +64,21 @@
   F.TRI_F = circleX(F.DEF.D, F.AC_LEN, F.DEF.E, F.BC_LEN)[0];
   F.TRI_ARC_D = [40, 85];     // the arc about D (headings); F is at about 61.8°
   F.TRI_ARC_E = [108, 155];   // the arc about E; F is at about 131.8°
+  // a narrow (phone) screen puts △ABC above line ℓ: △ABC moves by `abc`, D, E, F and ℓ by `def`
+  F.TRI_SHIFT = { wide: { abc: [0, 0], def: [0, 0] }, narrow: { abc: [5, 4.2], def: [-2.5, 0] } };
+  const mv = (p, d) => [clean(p[0] + d[0]), clean(p[1] + d[1])];
+  // the whole triangle copy, laid out for the screen, with C at `c` (default: where it is drawn): D and E stay put and F is
+  // where the arc about D (radius AC) meets the arc about E (radius BC), above ℓ
+  F.triAt = (narrow, c) => {
+    const s = F.TRI_SHIFT[narrow ? 'narrow' : 'wide'];
+    const A = mv(F.ABC.A, s.abc), B = mv(F.ABC.B, s.abc), C = c ? c.slice() : mv(F.ABC.C, s.abc);
+    const D = mv(F.DEF.D, s.def), E = mv(F.DEF.E, s.def);
+    const Fp = circleX(D, dist(A, C), E, dist(B, C))[0];
+    return { A, B, C, D, E, F: Fp };
+  };
+  // where the white dot at C may be dragged: from above A to near B, never closer than 1.2 to AB, so △ABC stays a real
+  // triangle and F stays between ℓ and △ABC
+  F.TRI_C_BOX = (narrow) => { const c = F.triAt(narrow).C; return [clean(c[0] - 1.5), clean(c[1] - 1.6), clean(c[0] + 2.2), c[1]]; };
 
   // ---------------------------------------------------------------- copying a segment: AB onto ℓ, from C
   F.SEG = { A: [-6, 2], B: [-2, 3], C: [-4, -2], line: [[-7, -2], [7, -2]], track: [[-4, -2], [7, -2]] };

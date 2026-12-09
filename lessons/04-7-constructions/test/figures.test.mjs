@@ -56,3 +56,21 @@ test('PUMA keeps its four sides 4, 3, 3.5, 2.5 at 100°, 110° and 70°, in thre
   assert.equal(F.PUMA.bends[F.PUMA.bends.length - 1], 70);
   assert.ok(F.dist(shapes[0].A, shapes[2].A) > 1.5);
 });
+
+test('the live triangle copy: wherever C goes in its box, DF = AC, EF = BC, ∡F = ∡C, and F stays above ℓ', () => {
+  // the layout the lesson used before triAt: wide as drawn; narrow with △ABC moved by (5, 4.2) and the copy by (−2.5, 0)
+  const w = F.triAt(false), n = F.triAt(true);
+  assert.deepEqual([w.A, w.B, w.C, w.D, w.E, w.F], [F.ABC.A, F.ABC.B, F.ABC.C, F.DEF.D, F.DEF.E, F.TRI_F]);
+  assert.deepEqual([n.A, n.B, n.C, n.D, n.E, n.F], [[-2, 4.7], [2, 4.7], [-0.5, 7.5], [-2, -1.5], [2, -1.5], [-0.5, 1.3]]);
+  near(F.angleAt(w.C, w.A, w.B), 69.9, 0.1);
+  for (const narrow of [false, true]) {
+    const b = F.TRI_C_BOX(narrow), base = F.triAt(narrow);
+    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
+      const q = F.triAt(narrow, [b[0] + (b[2] - b[0]) * i / 4, b[1] + (b[3] - b[1]) * j / 4]);
+      assert.deepEqual([q.D, q.E], [base.D, base.E]);
+      near(F.dist(q.D, q.F), F.dist(q.A, q.C), 1e-8); near(F.dist(q.E, q.F), F.dist(q.B, q.C), 1e-8);
+      near(F.angleAt(q.F, q.D, q.E), F.angleAt(q.C, q.A, q.B), 1e-6);
+      assert.ok(q.C[1] - q.A[1] >= 1.2 - 1e-9 && q.F[1] > q.D[1] + 1.1, 'a real triangle, and F clear of ℓ');
+    }
+  }
+});
