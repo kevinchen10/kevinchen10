@@ -191,7 +191,7 @@ test('every wrong pick of every guess has its own reason, and each fits three li
     ['grow', 'l3', /^3 is the first term, and the others move away from it/], ['grow', 'l30', /^30 is just where the line ends/],
     ['threes', 'l0333', /^0\.333 is only the third term; the next, 0\.3333, passes it/], ['threes', 'none', /^The terms settle down: each step cuts the gap/],
     ['your-turn', 'none', /^They do keep decreasing, but that alone does not rule out a limit/], ['your-turn', 'zero', /^0 is the fifth term/],
-    ['n-guess', 'p315', /^N stays below 3\.1416 even at 540 sides/], ['n-guess', 'p313', /^3\.13 fits only the 20-sided polygon/],
+    ['n-guess', 'p315', /^Even at 540 sides N is only 3\.1416/], ['n-guess', 'p313', /^3\.13 fits only the 20-sided polygon/],
     ['pi-q', 'rho', /^ρ is our letter for perimeter/], ['pi-q', 'alpha', /^α is our letter for area/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -227,14 +227,14 @@ test('your turn: “No limit: the terms keep decreasing” gets its own explanat
   assert.match(await text(b.page, '#caption'), /^Yes, −0\.2\. The terms keep going down, but by less and less/);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   await goTo(b.page, i + 1); await settle(b.page); await b.page.waitForTimeout(300);
-  assert.match(await text(b.page, '#caption'), /^The terms: 0\.8, 0 at the 5th, −0\.1, −0\.19 at the 100th, −0\.199999 at the millionth/);
+  assert.match(await text(b.page, '#caption'), /^0\.8, then 0 \(5th\), −0\.1 \(10th\), −0\.199999 \(millionth\): always decreasing, yet closing in on −0\.2\. Decreasing does not mean no limit\./);
   const labs = (await text(b.page, '#labels')).replace(/[\s​]+/g, '');
   for (const s of ['a10=−0.1', 'a100=−0.19', '=−0.199999', '0.000001', '0.01']) assert.ok(labs.includes(s), `your-turn-why shows ${s}`);
   await b.ctx.close();
 });
 
 test('the held hook guess is saved, nothing is revealed, then it is judged in resolve', async () => {
-  for (const [opt, re] of [['approach', /^You said it: the heights never reach 0/], ['zero', /^Each height is half of a positive number, so none is 0/]]) {
+  for (const [opt, re] of [['approach', /^You said it: the heights never reach 0/], ['zero', /^Each height after the first is half of a positive number, so none is 0/]]) {
     const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
     await goTo(page, await idx(page, 'hook-q'));
     assert.equal(await settle(page), 'asking');

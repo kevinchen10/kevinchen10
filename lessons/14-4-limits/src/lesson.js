@@ -92,13 +92,26 @@
   // ---------------------------------------------------------------- the row of rectangles
   const RL = (ctx) => (ctx.narrow ? ROW.narrow : ROW.wide);
   const rowMobs = (ctx) => RL(ctx).rects.map((r) => poly(r.pts, { width: r.k <= 5 ? lw(ctx) : 1.4, z: 6 - Math.min(5, r.k) / 10 }));
-  const HEIGHT_TEX = ['1', '\\tfrac12', '\\tfrac14', '\\tfrac18', '\\tfrac1{16}'];
+  const HEIGHT_TEX = ['1', '\\dfrac12', '\\dfrac14', '\\dfrac18', '\\dfrac1{16}'];
+  const TERM_TEX = ['1', '\\tfrac12', '\\tfrac14', '\\tfrac18', '\\tfrac1{16}'];
+  // each label hangs a fixed number of px under the base (row 0) or lower (row 1), so it never touches its rectangle
+  const LAB_DROP = (ctx, row) => ((ctx.narrow ? 21 : 25) + row * (ctx.narrow ? 36 : 42)) * ctx.uiScale;
+  const LAB_HALF = (ctx) => (ctx.narrow ? 16 : 19) * ctx.uiScale;
   function heightLabels(ctx) {
     const L = RL(ctx);
     const out = { labs: [], leaders: [] };
     L.labels.forEach((l, i) => {
-      out.labs.push(label(ctx, HEIGHT_TEX[i], l.at, K.white, { size: ctx.narrow ? 14 : 17 }));
-      if (l.leader) out.leaders.push(seg(l.leader[0], l.leader[1], { stroke: K.muted, width: 1.2, z: 5 }));
+      const dy = LAB_DROP(ctx, l.row);
+      out.labs.push(label(ctx, HEIGHT_TEX[i], [l.x, L.base], K.white, { size: ctx.narrow ? 14 : 17, dy }));
+      if (Math.abs(l.x - l.cx) > 1e-6) {
+        // a gray leader from the foot of the rectangle to the top of its moved label
+        const m = new PathMob([[0, 0], [0, 0]], { space: 'hud', stroke: K.muted, width: 1.2, z: 5 });
+        m.addUpdater(() => {
+          const a = ctx.scene.cam.toScreen([l.cx, L.base]), b = ctx.scene.cam.toScreen([l.x, L.base]);
+          m.pts = [[a[0], a[1] + 4 * ctx.uiScale], [b[0], b[1] + dy - LAB_HALF(ctx)]];
+        });
+        out.leaders.push(m);
+      }
     });
     out.mobs = [...out.labs, ...out.leaders];
     out.show = () => AnimGroup([LaggedStart(out.labs.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }), ...out.leaders.map((m) => Create(m, { runTime: 0.6 }))]);
@@ -293,7 +306,8 @@
     { id: 'approach', text: 'Get ever closer to 0, never reaching it' },
     { id: 'stop', text: 'Stop shrinking at some small height' },
   ];
-  const hookOptions = (ctx) => options(ctx, HOOK_OPTS, { layout: 'column' });
+  // in a row on a wide stage, so the row of rectangles keeps its room
+  const hookOptions = (ctx) => options(ctx, HOOK_OPTS, { layout: ctx.narrow ? 'column' : 'row' });
   beat('hook-q', {
     learn: 'Suppose the images went on forever. What would their heights do? Tap a box below. We come back to your answer at the end.',
     teach: 'Tap a box for what the heights do.',
@@ -313,14 +327,15 @@
   });
 
   beat('hard-to-draw', {
-    learn: 'Soon they are too small to draw. Zoom in on the end of the row: still more, each half as tall as the one before.',
+    learn: 'Soon they are too small to draw. Zooming in on the end of the row shows still more, each half as tall as the one before.',
     teach: 'Too small to draw, but always more.',
     ask: 'What happens far down the row?',
     answer: 'The rectangles become too small to draw or see, yet there are always more, each half as tall as the one before.',
   }, async (ctx) => {
     ctx.say();
     const L = RL(ctx);
-    await ctx.play(fadeAll([...S.opts, ...S.arrows.flatMap((a) => a.mobs)], 0.5));
+    // the height labels step aside while the view zooms in (they would sit under the wrong rectangles there)
+    await ctx.play(fadeAll([...S.opts, ...S.arrows.flatMap((a) => a.mobs), ...S.hl.mobs], 0.5));
     S.opts = S.arrows = null;
     S.dots = label(ctx, '\\cdots', L.end, K.muted, { size: ctx.narrow ? 16 : 20, dx: 20 * ctx.uiScale, dy: -6 * ctx.uiScale });
     await ctx.play(zoomAbout(ctx, FIG.zoomBox(L, 6), L.end, {}, 1.8));
@@ -344,15 +359,15 @@
   }, async (ctx) => {
     ctx.say();
     const L = RL(ctx);
-    await ctx.play(AnimGroup([fadeAll([S.dots], 0.4), zoomAbout(ctx, L.box, L.end, {}, 1.4)]));
+    await ctx.play(AnimGroup([fadeAll([S.dots], 0.4), zoomAbout(ctx, L.box, L.end, {}, 1.4), FadeIn(S.hl.mobs, { runTime: 0.6 })]));
     S.dots = null;
     const r10 = L.rects[9], top = L.base + 0.62 * L.rects[0].h;
     S.tenth = [seg([r10.cx, L.base + 0.08 * L.s], [r10.cx, top - 0.25 * L.s], { stroke: K.muted, width: 1.2, z: 5 }),
       words(ctx, '10th: ?', [r10.cx, top], K.muted, { size: ctx.narrow ? 13 : 15 })];
     await ctx.play(AnimGroup([Create(S.tenth[0], { runTime: 0.5 }), Write(S.tenth[1], { runTime: 0.5 })]));
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 't512', text: '\\tfrac{1}{512}', tex: true }, { id: 't1024', text: '\\tfrac{1}{1024}', tex: true },
-      { id: 't20', text: '\\tfrac{1}{20}', tex: true }], { layout: 'row' });
+    const w = options(ctx, [{ id: 't1024', text: '\\dfrac{1}{1024}', tex: true }, { id: 't512', text: '\\dfrac{1}{512}', tex: true },
+      { id: 't20', text: '\\dfrac{1}{20}', tex: true }], { layout: 'row' });
     await ctx.play(frame(ctx, L.box, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 't512' });
@@ -395,11 +410,15 @@
     S.eq = S.tenth = null;
     const T = RL(ctx).terms, hb = T.box / 2;
     // copies of the height labels lift off into a row of boxes
-    S.terms = HEIGHT_TEX.map((tex, i) => label(ctx, tex, S.hl.labs[i].at.slice(), K.white, { size: ctx.narrow ? 15 : 18 }));
+    // (in the small boxes the fractions are set compactly; each copy fades in as it lifts off its label)
+    S.terms = TERM_TEX.map((tex, i) => label(ctx, tex, S.hl.labs[i].at.slice(), K.white, { size: ctx.narrow ? 15 : 18, dy: S.hl.labs[i].dy }));
+    S.terms.forEach((m) => { m.style.opacity = 0; });
     ctx.scene.add(...S.terms);
     await ctx.play(LaggedStart(S.terms.map((m, i) => {
-      const a = m.at.slice(), b = termAt(ctx, i);
-      return new E.Anim({ runTime: 0.8 }, { update: (t) => { m.at = [E.lerp(a[0], b[0], t), E.lerp(a[1], b[1], t)]; }, finish: () => { m.at = b; } });
+      const a = m.at.slice(), b = termAt(ctx, i), d = m.dy;
+      return new E.Anim({ runTime: 0.8 }, {
+        update: (t) => { m.at = [E.lerp(a[0], b[0], t), E.lerp(a[1], b[1], t)]; m.dy = E.lerp(d, 0, t); m.style.opacity = Math.min(1, 3 * t); },
+        finish: () => { m.at = b; m.dy = 0; m.style.opacity = 1; } });
     }), { lagRatio: 0.2 }));
     S.boxes = S.terms.map((m, i) => { const [x, y] = termAt(ctx, i); return poly([[x - hb, y - hb], [x + hb, y - hb], [x + hb, y + hb], [x - hb, y + hb]], { stroke: K.muted, width: 1.3, z: 5 }); });
     S.more = label(ctx, '\\cdots', termAt(ctx, 5), K.white, { size: ctx.narrow ? 15 : 18 });
@@ -420,17 +439,24 @@
   });
 
   beat('powers', {
-    learn: 'Write the terms with powers of 2: $a_2 = \\tfrac{1}{2^1}$, $a_3 = \\tfrac{1}{2^2}$, $a_4 = \\tfrac{1}{2^3}$. The power counts the halvings: one less than the place.',
+    learn: 'With powers of 2: $a_1 = 1$ is halved 0 times, $a_2 = \\tfrac{1}{2^1}$ once, $a_3 = \\tfrac{1}{2^2}$ twice. The power counts the halvings: one less than the place.',
     teach: 'The power is one less than the place.',
     ask: 'How can each term be written with a power of 2?',
-    answer: 'a₂ = 1/2¹, a₃ = 1/2², a₄ = 1/2³, a₅ = 1/2⁴: the power counts the halvings, which is one less than the term’s place in line.',
+    answer: 'a₁ = 1 is halved 0 times (1/2⁰, since 2⁰ = 1), a₂ = 1/2¹, a₃ = 1/2², a₄ = 1/2³, a₅ = 1/2⁴: the power counts the halvings, which is one less than the term’s place in line.',
   }, async (ctx) => {
     ctx.say();
     const q = (S.eq = eqsAt(ctx));
-    q.add('pw', 'a_2 = \\dfrac{1}{2^1},\\quad a_3 = \\dfrac{1}{2^2},\\quad a_4 = \\dfrac{1}{2^3}');
+    // the first four terms fly up from their boxes, then each fraction is rewritten with a power of 2
+    q.add('pw', 'a_1 = 1,\\quad a_2 = \\dfrac12,\\quad a_3 = \\dfrac14,\\quad a_4 = \\dfrac18');
     await ctx.play(frame(ctx, termsBox(ctx), q.inset(), 0.6));
-    await ctx.play(q.show(['pw']));
+    await ctx.play(E.TransformMatchingTex(new Label('', {}), q.line('pw'), { extra: S.terms.slice(0, 4), runTime: 1.3 }));
+    await ctx.wait(0.4);
+    await ctx.play(q.morph('pw', 'a_1 = 1,\\quad a_2 = \\dfrac{1}{2^1},\\quad a_3 = \\dfrac{1}{2^2},\\quad a_4 = \\dfrac{1}{2^3}', { key: [['4', '2^2'], ['8', '2^3']], runTime: 1.2 }));
     await ctx.play(Indicate([S.subs[1], S.subs[2], S.subs[3]], { scale: 1.2, runTime: 0.9 }));
+    // the first term fits too: 0 halvings
+    q.add('zero', 'a_1 = \\dfrac{1}{2^0},\\ \\text{since } 2^0 = 1 \\text{ (no halvings)}', { color: K.muted });
+    await ctx.play(frame(ctx, termsBox(ctx), q.inset(), 0.4));
+    await ctx.play(q.show(['zero']));
   });
 
   beat('nth', {
@@ -467,8 +493,8 @@
   }
   const APPROACH_DONE = 'The gap closes fast: the 20th term is about 0.0000019. The terms come closer and closer to 0.';
   beat('approach', {
-    learn: 'Here is the sequence on a number line. Slide the white dot to move along it; the term’s distance from 0 is its gap.',
-    teach: 'Slide the white dot along the line.',
+    learn: 'Here is the sequence on a number line. Slide the white dot on the n scale below; a term’s distance from 0 is its gap.',
+    teach: 'Slide the white dot on the n scale below.',
     ask: 'What happens to the terms 1/2ⁿ⁻¹ as n grows?',
     answer: 'They come closer and closer to 0, and fast: the 20th term is about 0.0000019. The gap between a term and 0 shrinks toward nothing.',
   }, async (ctx) => {
@@ -531,7 +557,7 @@
     : ticks([0, 0.0000005, 0.000001, 0.0000015, 0.000002], (v) => ([0, 0.000001, 0.000002].includes(v) ? FIG.dec(v, 7) : null)));
   const AS_DONE = 'Whatever target you name, a term far enough along beats it, and so do all the terms after it.';
   beat('as-small', {
-    learn: 'Can the gap be made as small as we like? Find a term whose gap is less than 0.001, the gray band. Then a smaller target appears.',
+    learn: 'Can the gap get as small as we like? Step n with the arrow buttons until a term’s gap is under 0.001, the gray band.',
     teach: 'Tap the arrows to beat each gray target.',
     ask: 'Can the gap between a term and 0 be made smaller than 0.001? Smaller than 0.000001?',
     answer: 'Yes: from the 11th term on, the gap is under 0.001 (a₁₁ ≈ 0.00098), and from the 21st on it is under 0.000001 (a₂₁ ≈ 0.00000095). Any target can be beaten by going far enough along.',
@@ -590,7 +616,7 @@
 
   // ================================================================== the meaning of “limit”
   beat('limit-def', {
-    learn: 'That is a *limit*: going far enough along makes the gap between the terms and L as small as we wish. Here L is 0.',
+    learn: 'So 0 is the *limit* of the heights. A number L is the limit when going far enough along makes the gap from L as small as we wish.',
     teach: 'Limit: the gap beats any target.',
     ask: 'What does it mean for L to be the limit of a sequence?',
     answer: 'By going far enough along the sequence, the gap between L and the terms becomes smaller than any target we name. The heights 1, ½, ¼, … have limit 0.',
@@ -646,7 +672,7 @@
     const names = ctx.narrow ? [1, 2, 3] : [1, 2, 3, 4, 5];
     S.pts = await showDots(ctx, nl, [1, 2, 3, 4, 5].map((n) => [1 / n, names.includes(n) ? `a_{${n}}` : null, n === 4 ? 1 : 0]));
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'l0', text: '0' }, { id: 'l1', text: '1' }, { id: 'none', text: 'It has no limit' }], { layout: ctx.narrow ? 'column' : 'row' });
+    const w = options(ctx, [{ id: 'l1', text: '1' }, { id: 'none', text: 'It has no limit' }, { id: 'l0', text: '0' }], { layout: ctx.narrow ? 'column' : 'row' });
     await ctx.play(frame(ctx, LINE.box, merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'l0' });
@@ -721,7 +747,7 @@
     none: 'The terms settle down: each step cuts the gap from ⅓ to a tenth of what it was. The limit is ⅓.',
   };
   beat('threes', {
-    learn: 'One more: 0.3, 0.33, 0.333, …, each term with one more 3. What is its limit? Tap a box below.',
+    learn: 'Not every limit is 0. Take 0.3, 0.33, 0.333, …, each term with one more 3. What is its limit? Tap a box below.',
     teach: 'Tap the limit of 0.3, 0.33, …',
     ask: 'What is the limit of the sequence 0.3, 0.33, 0.333, …?',
     answer: '⅓. The gaps from ⅓ are about 0.033, 0.0033, 0.00033, …: each is a tenth of the one before, so they become as small as we wish.',
@@ -732,7 +758,7 @@
     const { nl } = await seqLine(ctx, 0, 1, tenths(ctx), [['seq', '0.3,\\ 0.33,\\ 0.333,\\ \\ldots']]);
     S.pts = await showDots(ctx, nl, [[0.3, 'a_1'], [0.33], [0.333]]);
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'third', text: '\\tfrac13', tex: true }, { id: 'l0333', text: '0.333' }, { id: 'none', text: 'It has no limit' }],
+    const w = options(ctx, [{ id: 'l0333', text: '0.333' }, { id: 'third', text: '\\dfrac13', tex: true }, { id: 'none', text: 'It has no limit' }],
       { layout: ctx.narrow ? 'column' : 'row' });
     await ctx.play(frame(ctx, LINE.box, merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
@@ -769,11 +795,15 @@
     ctx.say();
     const q = (S.eq = eqsAt(ctx));
     q.add('nth', 'a_n = \\dfrac{5 - n}{5n}');
-    q.add('a1', 'a_1 = \\dfrac{5 - 1}{5 \\cdot 1} = \\dfrac45 = 0.8', { color: K.muted });
+    q.add('a1', 'a_1 = \\dfrac{5 - 1}{5 \\cdot 1}', { color: K.muted });
     frameNow(ctx, LINE.box, q.inset());
-    await ctx.play(q.show(['nth', 'a1']));
+    await ctx.play(q.show(['nth']));
+    // put 1 in for n: the rest of the formula flies down from the line above, then the arithmetic is appended
+    await ctx.play(E.TransformMatchingTex(new Label('', {}), q.line('a1'), { extra: [q.line('nth')], runTime: 1.2 }));
+    await ctx.wait(0.2);
+    await ctx.play(q.morph('a1', 'a_1 = \\dfrac{5 - 1}{5 \\cdot 1} = \\dfrac45 = 0.8', { runTime: 1 }));
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'm02', text: '−0.2' }, { id: 'zero', text: '0' }, { id: 'none', text: 'No limit: the terms keep decreasing' }],
+    const w = options(ctx, [{ id: 'zero', text: '0' }, { id: 'none', text: 'No limit: the terms keep decreasing' }, { id: 'm02', text: '−0.2' }],
       { layout: 'column', markWrong: true });
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'm02' });
@@ -785,7 +815,7 @@
 
   const BIG = 'a_{1{,}000{,}000}';
   beat('your-turn-why', {
-    learn: 'The terms: 0.8, 0 at the 5th, −0.1, −0.19 at the 100th, −0.199999 at the millionth. They fall ever more slowly toward −0.2.',
+    learn: '0.8, then 0 (5th), −0.1 (10th), −0.199999 (millionth): always decreasing, yet closing in on −0.2. Decreasing does not mean no limit.',
     teach: 'The gaps from −0.2 shrink toward 0.',
     ask: 'Why is −0.2 the limit, even though the terms keep decreasing?',
     answer: 'The terms fall by less and less: a₁₀ = −0.1, a₁₀₀ = −0.19, a₁₀₀₀₀₀₀ = −0.199999. Their gaps from −0.2 are 0.1, 0.01 and 0.000001, smaller than any target far enough along, and no term passes −0.2. (In fact (5 − n)/(5n) = 1/n − 1/5.)',
@@ -817,10 +847,10 @@
 
   // ================================================================== N = n sin(180°/n) as a sequence
   beat('back-to-n', {
-    learn: 'Back to polygons. A regular polygon with n sides and radius r has perimeter $\\rho = 2Nr$, where $N = n\\sin\\tfrac{180^\\circ}{n}$.',
+    learn: 'Back to polygons. The Regular Polygon Perimeter Theorem: $\\rho = 2Nr$, with $N = n\\sin\\tfrac{180^\\circ}{n}$. What does N do as n grows?',
     teach: 'Recall: $\\rho = 2Nr$, $N = n\\sin\\tfrac{180^\\circ}{n}$.',
     ask: 'What is the perimeter of a regular polygon with n sides and radius r?',
-    answer: 'ρ = 2Nr, where N = n sin(180°/n): the Regular Polygon Perimeter Theorem.',
+    answer: 'ρ = 2Nr, where N = n sin(180°/n): the Regular Polygon Perimeter Theorem. With more and more sides, N gives a sequence of its own.',
   }, async (ctx) => {
     await wipe(ctx);
     tints(ctx, []);
@@ -841,8 +871,8 @@
   ];
   const N_DONE = 'All four rows are in. As n grows, the values of N change less and less.';
   beat('n-seq', {
-    learn: 'As n grows, the numbers N form a sequence. Slide the white dot to 60, 180 and 540 sides to fill the table.',
-    teach: 'Slide the dot: 60, 180, 540 sides.',
+    learn: 'Each polygon has its own N: a sequence. Slide the white dot to 60, 180 and 540 sides; a calculator gives each N.',
+    teach: 'Slide the white dot: 60, 180, 540 sides.',
     ask: 'What are the values of N = n sin(180°/n) for 20, 60, 180 and 540 sides?',
     answer: 'N ≈ 3.1287 for 20 sides, 3.1402 for 60, 3.1414 for 180 and 3.1416 for 540 (from a calculator or a table of sines).',
   }, async (ctx) => {
@@ -888,7 +918,7 @@
 
   const NG_SAY = {
     p314: 'Yes, 3.14. From 60 sides on, N rounds to 3.14, and it keeps creeping up by smaller and smaller amounts.',
-    p315: 'N stays below 3.1416 even at 540 sides, and it creeps up ever more slowly. To the nearest hundredth that is 3.14.',
+    p315: 'Even at 540 sides N is only 3.1416, and it creeps up ever more slowly. To the nearest hundredth that is 3.14.',
     p313: '3.13 fits only the 20-sided polygon. From 60 sides on, N rounds to 3.14.',
   };
   beat('n-guess', {
@@ -901,7 +931,7 @@
     await ctx.play(AnimGroup([fadeAll([...S.slider.mobs, S.count], 0.5), S.ng.toN(540, { runTime: 0.6 })]));
     S.slider = S.count = null;
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'p314', text: '3.14' }, { id: 'p315', text: '3.15' }, { id: 'p313', text: '3.13' }], { layout: 'row' });
+    const w = options(ctx, [{ id: 'p313', text: '3.13' }, { id: 'p314', text: '3.14' }, { id: 'p315', text: '3.15' }], { layout: 'row' });
     await ctx.play(frame(ctx, CIRCLE.box, merge(S.table.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'p314' });
@@ -948,9 +978,10 @@
     ask: 'The limit of n sin(180°/n) has a name that is also a letter of the Greek alphabet. Which?',
     answer: 'π (pi): lim (n→∞) n sin(180°/n) = π ≈ 3.14159, the number that 22/7 approximates.',
   }, async (ctx) => {
+    tints(ctx, [['ρ', null]]); // no perimeter is on screen here
     ctx.say();
     const before = new Set(ctx.scene.mobs);
-    const w = options(ctx, [{ id: 'pi', text: 'π (pi)' }, { id: 'rho', text: 'ρ (rho)' }, { id: 'alpha', text: 'α (alpha)' }], { layout: 'row' });
+    const w = options(ctx, [{ id: 'rho', text: 'ρ (rho)' }, { id: 'alpha', text: 'α (alpha)' }, { id: 'pi', text: 'π (pi)' }], { layout: 'row' });
     await ctx.play(frame(ctx, CIRCLE.box, merge(S.table.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'pi' });
@@ -965,7 +996,7 @@
   // ================================================================== the mirrors again (hook resolved)
   const RESOLVE = {
     right: 'You said it: the heights never reach 0, but they get as close to 0 as we wish. Their limit is 0.',
-    other: 'Each height is half of a positive number, so none is 0, yet they keep shrinking, as close to 0 as we wish: their limit is 0.',
+    other: 'Each height after the first is half of a positive number, so none is 0; yet they shrink as close to 0 as we wish: their limit is 0.',
   };
   beat('resolve', {
     learn: RESOLVE.other,
@@ -985,7 +1016,8 @@
     frameNow(ctx, L.box, merge(q.inset(), { bottom: w.inset().bottom }));
     S.rects = rowMobs(ctx);
     await ctx.play(LaggedStart(S.rects.map((m, i) => Create(m, { runTime: i < 6 ? 0.5 : 0.2 })), { lagRatio: 0.25 }));
-    await ctx.play(w.show());
+    S.hl = heightLabels(ctx);
+    await ctx.play(AnimGroup([S.hl.show(), w.show()]));
     w.setDraft(g);
     w.lock();
     await ctx.play(q.show(['nth', 'lim']));
@@ -1020,7 +1052,7 @@
     answer: 'The distance around the circle, its circumference, which the next lesson finds with the limit of N.',
   }, async (ctx) => {
     await wipe(ctx);
-    tints(ctx, []);
+    tints(ctx, [['perimeters', K.pink, 'text']]);
     ctx.say();
     frameNow(ctx, CIRCLE.box);
     const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: CIRCLE.r, n: 3, width: lw(ctx), color: K.pink, circle: { color: K.muted }, z: 4 }));

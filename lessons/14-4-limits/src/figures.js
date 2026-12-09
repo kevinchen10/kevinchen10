@@ -52,15 +52,16 @@
   };
   F.ROW = { n: ROW_N, wide: rowAt(1), narrow: rowAt(0.56) };
   // the frame of the whole row, and the two zooms into its end (rectangles 6 to 12, then 9 to 16)
-  F.ROW.wide.box = [-6.4, -4.25, 6.4, 3.3];
+  F.ROW.wide.box = [-6.4, -4.6, 6.4, 3.3];
   F.ROW.narrow.box = [-3.6, -2.75, 3.6, 2.1];
-  // where the height labels sit (under the first five) and the gray note that names the photograph
-  F.ROW.wide.labels = F.ROW.wide.rects.slice(0, 5).map((r) => ({ at: [r.cx, -3.42], leader: null }));
+  // where the height labels sit: under the first five rectangles, in row 0 just under the base or row 1 lower down (the
+  // drop from the base is in screen px, so the fractions never touch the rectangles at any zoom). A label moved sideways
+  // to make room is joined to its rectangle by a gray leader line.
+  F.ROW.wide.labels = F.ROW.wide.rects.slice(0, 5).map((r, i) => ({ x: i === 4 ? 5.95 : r.cx, cx: r.cx, row: 0 }));
   F.ROW.narrow.labels = F.ROW.narrow.rects.slice(0, 5).map((r, i) => {
-    if (i < 3) return { at: [r.cx, -1.95], leader: null };
-    // the fourth and fifth are too close together on a phone: they sit lower, spread apart, joined to their rectangles
-    const at = i === 3 ? [2.2, -2.35] : [3.2, -2.35];
-    return { at, leader: [[r.cx, -1.72], [at[0], at[1] + 0.18]] };
+    if (i < 3) return { x: r.cx, cx: r.cx, row: 0 };
+    // the fourth and fifth are too close together on a phone: they sit lower, spread apart
+    return { x: i === 3 ? 2.2 : 3.2, cx: r.cx, row: 1 };
   });
   F.ROW.wide.noteAt = [0, -4.0];
   F.ROW.narrow.noteAt = [0, -2.7];
