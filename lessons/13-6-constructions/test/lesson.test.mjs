@@ -63,7 +63,7 @@ async function dragWorld(page, a, b) {
   await page.waitForTimeout(250);
 }
 const EXPLORE = {
-  'napoleon-drag': [[[0.4, 2.0], [-0.8, 2.2]], [[-0.8, 2.2], [1.4, 0.6]], [[1.4, 0.6], [-1.6, 1.0]]],
+  'napoleon-drag': [[[1.2, 1.2], [-0.8, 2.2]], [[-0.8, 2.2], [0.4, 2.0]], [[0.4, 2.0], [-1.6, 1.0]]],
 };
 async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
@@ -161,7 +161,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['where-a', 'fromc', /^CA is the other leg, not the hypotenuse\./], ['where-a', 'perp', /^A is on the base line ℓ, not on the perpendicular\./],
+  const cases = [['where-a', 'fromc', /^CA is the other leg, not the hypotenuse\./], ['where-a', 'froma', /^That would make CA = a, another leg\./],
     ['count-guess', 'four', /^There are four ways to pick, but they come in mirror pairs/], ['count-guess', 'one', /^There’s a real choice/],
     ['your-turn', 'perp', /^That was the first method\. This one never drew a perpendicular at C/], ['your-turn', 'iso', /^△BMC is isosceles \(MB = MC\), but that alone/],
     ['center-idea', 'cen', /^In an equilateral triangle the four centers are one point, so any of them works/], ['center-idea', 'circ', /^In an equilateral triangle the four centers are one point, so any of them works/]];
@@ -193,7 +193,7 @@ test('your turn: “we drew a perpendicular” gets its own explanation and a re
   await goTo(page, i + 1); await settle(page);
   assert.match(await text(page, '#caption'), /it’s a diameter.*Semicircle Corollary, it’s 90°\.$/);
   await goTo(page, i + 2); await settle(page);
-  assert.match(await text(page, '#caption'), /^That answer fits the first method\. Here nothing was built at C/);
+  assert.match(await text(page, '#caption'), /^“We drew a perpendicular at C” fits the first method\. Here C is just where the arc of radius a met the circle/);
   await ctx.close();
   const b = await open(LAPTOP, '?mode=learn');
   await goTo(b.page, i); await settle(b.page);
@@ -204,7 +204,7 @@ test('your turn: “we drew a perpendicular” gets its own explanation and a re
   await b.ctx.close();
 });
 
-test('the lesson’s numbers on screen: ∡C = 90°, BC = 3.00, BA = 5.00; Napoleon’s triangle 4.47, then 4.61, 3.73, 4.01', async () => {
+test('the lesson’s numbers on screen: ∡C = 90°, BC = 3.00, BA = 5.00; Napoleon’s triangle 4.05, then 4.61, 4.47, 4.01', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const at = async (id) => { await goTo(page, await idx(page, id)); const m = await settle(page); await page.waitForTimeout(300); return m; };
   await at('check');
@@ -217,9 +217,9 @@ test('the lesson’s numbers on screen: ∡C = 90°, BC = 3.00, BA = 5.00; Napol
   assert.match(await text(page, '#caption'), /^Saved\./);
   assert.equal(await at('napoleon-drag'), 'exploring');
   r = await rows(page);
-  assert.deepEqual([r.s1, r.s2, r.s3, r.spots], ['4.47', '4.47', '4.47', '0of3']);
+  assert.deepEqual([r.s1, r.s2, r.s3, r.spots], ['4.05', '4.05', '4.05', '0of3']);
   assert.equal(await nextLocked(page), true);
-  const path = [[0.4, 2.0], [-0.8, 2.2], [1.4, 0.6], [-1.6, 1.0]], want = ['4.61', '3.73', '4.01'];
+  const path = [[1.2, 1.2], [-0.8, 2.2], [0.4, 2.0], [-1.6, 1.0]], want = ['4.61', '4.47', '4.01'];
   for (let k = 0; k < 3; k++) {
     await dragWorld(page, path[k], path[k + 1]);
     r = await rows(page);
@@ -227,7 +227,7 @@ test('the lesson’s numbers on screen: ∡C = 90°, BC = 3.00, BA = 5.00; Napol
     assert.equal(await nextLocked(page), k < 2);
   }
   await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /^Its sides always match: Napoleon’s triangle is equilateral for every triangle\./);
+  assert.match(await text(page, '#caption'), /^Its sides stay equal as △ABC changes, so it’s equilateral, not right-angled or similar to △ABC\./);
   assert.ok(await page.evaluate(() => /#58c4dd|rgb\(88, 196, 221\)/i.test(document.body.innerHTML)), 'the truth frames blue');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -239,9 +239,9 @@ test('a drag that lands near the start or an earlier spot does not count', async
   await page.locator('[data-opt="equi"]').click();
   await finishGuess(page);
   await goTo(page, await idx(page, 'napoleon-drag')); assert.equal(await settle(page), 'exploring');
-  await dragWorld(page, [0.4, 2.0], [0.9, 2.3]);
+  await dragWorld(page, [1.2, 1.2], [1.6, 1.5]);
   assert.equal((await rows(page)).spots, '0of3', 'half a unit from the start is not a new spot');
-  await dragWorld(page, [0.9, 2.3], [-0.8, 2.2]);
+  await dragWorld(page, [1.6, 1.5], [-0.8, 2.2]);
   await dragWorld(page, [-0.8, 2.2], [-0.3, 2.6]);
   assert.equal((await rows(page)).spots, '1of3', 'close to the first spot is not a new spot');
   await ctx.close();
@@ -261,8 +261,8 @@ test('first-timer order: shown before asked, need and idea before each construct
   assert.doesNotMatch(all, /I have to confess/, 'nothing is taken back, so no confession');
   assert.doesNotMatch(all, /The plan:/);
   assert.ok(g['napoleon-drag'].learn.includes('*Napoleon’s triangle*'), 'Napoleon’s triangle is defined where it appears');
-  assert.match(g['start-need'].learn, /We need a plan before we touch the tools\.$/, 'the need comes before the sketch');
-  assert.match(g.sketch.learn, /^What would show us where to start\?/, 'the idea is posed as a question');
+  assert.match(g['start-need'].learn, /What could show us where to start\?$/, 'the need ends on the idea, posed as a question, before the sketch');
+  assert.match(g.sketch.learn, /^A quick sketch of the finished figure/, 'the sketch answers it on the next beat');
   assert.match(g['center-need'].learn, /\?$/, 'the need for a center is posed as a question');
   for (const [id, name] of [['euclid', 'Euclid'], ['your-turn-why', 'Semicircle Corollary'], ['napoleon', 'Napoleon']]) assert.ok(g[id].learn.includes(name), `${id} names ${name}`);
   // nothing before a guess gives its answer away

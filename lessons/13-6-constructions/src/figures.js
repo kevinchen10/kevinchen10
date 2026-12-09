@@ -71,8 +71,8 @@
   TWO.SK_BIG = { at: [0, -1.4], s: 0.8 };                // where the foot goes, and the scale
   TWO.SK_SMALL = { at: [2.7, 0.45], s: 0.36 };
   // the two shapes side by side (stacked on a phone): offsets of the two panels
-  TWO.PANELS = { wide: [[-3.6, 0], [3.6, 0]], narrow: [[0, 1.5], [0, -2.6]] };
-  TWO.PBOX = { wide: [-6.8, -2.7, 6.8, 0.9], narrow: [-3.3, -5.2, 3.3, 2.4] };
+  TWO.PANELS = { wide: [[-3.6, 0], [3.6, 0]], narrow: [[0, 1.9], [0, -3.0]] };
+  TWO.PBOX = { wide: [-6.8, -3.1, 6.8, 1.1], narrow: [-3.3, -6.3, 3.3, 3.0] };
 
   // the second method (the your turn): BA = c, its midpoint M, the circle on BA, C at distance a from B
   const YT = { a: 3, c: 5, B: [-2.5, -1], A: [2.5, -1], BOX: [-4.2, -3.8, 4.2, 3.3] };
@@ -83,10 +83,11 @@
   YT.C = [-0.7, 1.4];                                    // on the circle, 3 from B, 4 from A
 
   // Napoleon's figure
-  const NAP = { A: [-2.4, -1.4], B: [2.6, -1.4], C: [0.4, 2.0], BOX: [-5.2, -6.4, 5.6, 3.8] };
-  Object.assign(NAP, F.napoleon(NAP.A, NAP.B, NAP.C));   // apexes (0.1, −5.73), (4.444, 2.205), (−3.944, 2.725); sides 4.466
+  // a clearly scalene start (angles about 36°, 62°, 82°), so a triangle similar to it can't pass for equilateral
+  const NAP = { A: [-2.4, -1.4], B: [2.6, -1.4], C: [1.2, 1.2], BOX: [-5.2, -6.4, 5.6, 3.8] };
+  Object.assign(NAP, F.napoleon(NAP.A, NAP.B, NAP.C));   // apexes (0.1, −5.73), (4.152, 1.112), (−2.852, 3.018); sides 4.051
   NAP.C_BOX = [-3.2, -0.4, 3.6, 3.2];                    // where the dragged corner C may go
-  NAP.SPOTS = [[-0.8, 2.2], [1.4, 0.6], [-1.6, 1.0]];    // the walkthrough's three spots
+  NAP.SPOTS = [[-0.8, 2.2], [0.4, 2.0], [-1.6, 1.0]];    // the walkthrough's three spots: sides 4.61, 4.47, 4.01
   NAP.GAP = 1.0;                                         // a new spot is at least this far from the start and the others
 
   // the figures gathered around Euclid's at the end: centers of the small copies and their scale

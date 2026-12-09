@@ -48,7 +48,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['Euclid', 'Napoleon', 'Semicircle Corollary', 'rough sketch', 'B (−2, 0.5)', 'A (2, −2.5) and A′ (−6, −2.5)', '(±1.8, −2)', '(±2.683, −2)',
-    'C (−0.7, 1.4)', '4.47', 'C (−0.8, 2.2) gives 4.61', 'C (1.4, 0.6) gives 3.73', 'C (−1.6, 1.0) gives 4.01', 'squaring a circle']) assert.ok(text.includes(s), `names ${s}`);
+    'C (−0.7, 1.4)', '4.05', 'C (−0.8, 2.2) gives 4.61', 'C (0.4, 2.0) gives 4.47', 'C (−1.6, 1.0) gives 4.01', 'squaring a circle']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.doesNotMatch(text.replace(/Elements, Book I\b/g, ''), /\bbook\b/i, 'the guide never mentions the book'); // the quote's source names Euclid's own Book I
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);

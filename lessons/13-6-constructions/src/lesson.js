@@ -298,10 +298,10 @@
   });
 
   beat('start-need', {
-    learn: 'But the segments don’t say what to draw first, or where the right angle sits. We need a plan before we touch the tools.',
+    learn: 'But the segments don’t say what to draw first, or where the right angle sits. What could show us where to start?',
     teach: 'Look at the empty space.',
     ask: 'Why can’t we start drawing at once?',
-    answer: 'The given segments only fix lengths: they say nothing about where the triangle sits, which part to draw first, or where the right angle goes. A plan comes first.',
+    answer: 'The given segments only fix lengths: they say nothing about where the triangle sits, which part to draw first, or where the right angle goes. Something has to show us where to start.',
   }, async (ctx) => {
     ctx.say();
     S.q1 = qmark(ctx, [-1.2, -1.0]);
@@ -310,13 +310,13 @@
   });
 
   beat('sketch', {
-    learn: 'What would show us where to start? A quick sketch of the finished figure: right angle at C, leg $a$ up to B, and hypotenuse $c$ from B to A.',
+    learn: 'A quick sketch of the finished figure: right angle at C, leg $a$ up to B, and hypotenuse $c$ from B to A.',
     teach: 'Look at the rough sketch.',
     ask: 'What is the first thing to do before an original construction?',
     answer: 'Sketch roughly how the finished figure will look: here a right triangle with the right angle at C on a base line, leg a going up from C to B, and hypotenuse c from B down to A on the base. Its parts show what to draw first.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.wait(1.0); // a moment with the question before the sketch answers it
+    await ctx.wait(0.4); // a breath after the question of the beat before
     await ctx.play(fadeAnim([S.q1], 0.4));
     kill(S.q1); S.q1 = null;
     S.sk1st = { at: ctx.narrow ? [-1.4, -2.3] : RT.SK_BIG.at.slice(), s: RT.SK_BIG.s };
@@ -326,7 +326,7 @@
 
   beat('step-1', {
     learn: 'The sketch puts the right angle on the base. Step 1: draw a line for the base, call it $\\ell$, and mark a point C on it for the right angle.',
-    teach: 'Watch ℓ and C appear.',
+    teach: 'Watch $\\ell$ and C appear.',
     ask: 'What is step 1, and why?',
     answer: 'Draw a base line ℓ and put a point C on it: the sketch shows the right angle sits at C, on the base.',
   }, async (ctx) => {
@@ -359,7 +359,7 @@
 
   beat('step-3', {
     learn: 'Step 3: open the compass to length $a$, set its point on C and mark B on the perpendicular. Now leg BC is exactly $a$ long.',
-    teach: 'Watch the compass copy length a.',
+    teach: 'Watch the compass copy length $a$.',
     ask: 'What is step 3?',
     answer: 'Open the compass to the given length a, put its point on C and mark B where the arc crosses the perpendicular: BC = a.',
   }, async (ctx) => {
@@ -371,11 +371,11 @@
     await ctx.play(AnimGroup([S.B.show(0.5), Create(S.BC, { runTime: 0.7 })]));
   });
 
-  const WHERE_ITEMS = [{ id: 'fromb', text: 'On ℓ, at distance c from B' }, { id: 'fromc', text: 'On ℓ, at distance c from C' }, { id: 'perp', text: 'On the perpendicular, c above C' }];
+  const WHERE_ITEMS = [{ id: 'fromb', text: 'On ℓ, at distance c from B' }, { id: 'fromc', text: 'On ℓ, at distance c from C' }, { id: 'froma', text: 'On ℓ, at distance a from C' }];
   const WHERE_SAY = {
     fromb: 'Right. The hypotenuse runs from B to A, so A is the point of $\\ell$ at distance $c$ from B.',
     fromc: 'CA is the other leg, not the hypotenuse. The hypotenuse $c$ joins B to A, so measure $c$ from B.',
-    perp: 'A is on the base line $\\ell$, not on the perpendicular. The hypotenuse $c$ joins B to A, so swing $c$ from B down to $\\ell$.',
+    froma: 'That would make CA = $a$, another leg. The hypotenuse $c$ joins B to A, so swing $c$ from B.',
   };
   beat('where-a', {
     learn: 'The last corner, A, lies somewhere on $\\ell$. How can the compass find exactly where?',
@@ -396,7 +396,7 @@
 
   beat('step-4', {
     learn: 'Step 4: with center B and radius $c$, swing an arc to $\\ell$. It crosses at A, so draw BA. The other crossing, A′, gives a mirror copy.',
-    teach: 'Watch the arc of radius c cross ℓ.',
+    teach: 'Watch the arc of radius $c$ cross $\\ell$.',
     ask: 'What is step 4, and what is the second crossing A′?',
     answer: 'Open the compass to c, put its point on B and swing an arc to ℓ: it crosses at A (and draw BA). It also crosses at A′ on the other side of C; triangle A′BC is the mirror image of ABC across the perpendicular, the same triangle flipped.',
   }, async (ctx) => {
@@ -475,8 +475,8 @@
   });
 
   beat('two-steps', {
-    learn: 'So draw a line $\\ell$ and mark F on it. Construct the perpendicular at F, and copy $z$ up it to V. Now V sits exactly $z$ above $\\ell$.',
-    teach: 'Watch V land z above ℓ.',
+    learn: 'Draw a line $\\ell$ for the third side and mark F, where the altitude will land. Construct the perpendicular at F and copy $z$ up it to V.',
+    teach: 'Watch V land $z$ above $\\ell$.',
     ask: 'How is the top corner V placed?',
     answer: 'Draw a line ℓ for the third side, mark F on it, construct the perpendicular to ℓ at F, and copy z from F up the perpendicular: that point is V, at distance z from ℓ, so the altitude from V is z.',
   }, async (ctx) => {
@@ -501,7 +501,7 @@
 
   beat('two-arcs', {
     learn: 'From V, swing an arc of radius $x$ and one of radius $y$ down to $\\ell$. Each arc crosses $\\ell$ twice, once on each side of F.',
-    teach: 'Watch the arcs of x and y cross ℓ.',
+    teach: 'Watch the arcs of $x$ and $y$ cross $\\ell$.',
     ask: 'Where can the other two corners go?',
     answer: 'On ℓ, at distance x or y from V: the arc of radius x about V crosses ℓ at two points (gold), the arc of radius y at two more (pink), one on each side of F.',
   }, async (ctx) => {
@@ -540,17 +540,19 @@
       ell: segMob(sh([-2.95, TW.ELL]), sh([2.95, TW.ELL]), K.white, 1.6, 6),
       x: segMob(V, X, K.gold, lw(ctx) + 0.6, 10), y: segMob(V, Y, K.pink, lw(ctx) + 0.6, 10), base: segMob(X, Y, K.white, lw(ctx) + 0.4, 10),
       z: segMob(V, Fp, K.violet, 2, 9, '6 5'),
-      name: words(ctx, name, sh([0, TW.ELL - 0.5]), K.muted, { size: ctx.narrow ? 13 : 15 }),
+      name: words(ctx, name, sh([0, TW.ELL - (ctx.narrow ? 1.0 : 0.85)]), K.muted, { size: ctx.narrow ? 13 : 15 }),
     };
+    // F (where the altitude lands) and V (the top corner), named as in the construction
+    const pF = ptMob(ctx, Fp, 'F', { dir: -90, r: 2.5 }), pV = ptMob(ctx, V, 'V', { dir: 90, r: 2.5 });
     const mir = flipper([V, sh([-pts[1][0], TW.ELL]), sh([-pts[2][0], TW.ELL])], o[0]);
     const sq = rightMark(ctx, Fp, sh([1, TW.ELL]), V);
-    return { mobs, mir, sq };
+    return { mobs, mir, sq, pF, pV };
   }
   beat('two-shapes', {
-    learn: 'Crossings on opposite sides of F give an acute triangle; on the same side, an obtuse one. Both have sides $x$ and $y$ and altitude $z$.',
+    learn: 'Crossings on opposite sides of F give one shape (acute here); on the same side, an obtuse one. Both have sides $x$ and $y$ and altitude $z$.',
     teach: 'Compare the two triangles.',
     ask: 'What are the two different triangles?',
-    answer: 'With the x and y crossings on opposite sides of F the triangle is acute (F lies on its base); with both on one side it is obtuse (F lies outside the base). Each has sides x and y and altitude z; the other two choices are their mirror images.',
+    answer: 'With the x and y crossings on opposite sides of F the triangle is acute here (F lies on its base); with both on one side it is always obtuse (F lies outside the base). Each has sides x and y and altitude z; the other two choices are their mirror images.',
   }, async (ctx) => {
     ctx.say();
     const w = S.countW; S.countW = null;
@@ -562,7 +564,7 @@
     S.panels = [shapePanel(ctx, TW.PANELS[lay][0], TW.ACUTE, 'acute'), shapePanel(ctx, TW.PANELS[lay][1], TW.OBTUSE, 'obtuse')];
     for (const P of S.panels) {
       const m = P.mobs;
-      await ctx.play(AnimGroup([Create(m.ell, { runTime: 0.5 }), Create(m.z, { runTime: 0.5 }), P.sq.show()]));
+      await ctx.play(AnimGroup([Create(m.ell, { runTime: 0.5 }), Create(m.z, { runTime: 0.5 }), P.sq.show(), P.pF.show(0.5), P.pV.show(0.5)]));
       await ctx.play(LaggedStart([Create(m.x, { runTime: 0.5 }), Create(m.y, { runTime: 0.5 }), Create(m.base, { runTime: 0.5 })], { lagRatio: 0.4 }));
       await ctx.play(Write(m.name, { runTime: 0.5 }));
     }
@@ -615,7 +617,7 @@
 
   beat('another-c', {
     learn: 'Then open the compass to $a$ and swing an arc from B. It meets the circle at C. Draw BC and CA, and the triangle is done.',
-    teach: 'Watch the arc of radius a find C.',
+    teach: 'Watch the arc of radius $a$ find C.',
     ask: 'How does the second method finish?',
     answer: 'Step 4: an arc of radius a about B meets the circle at C. Step 5: draw BC and CA. BC = a and BA = c; CA comes out 4.',
   }, async (ctx) => {
@@ -645,8 +647,10 @@
     answer: 'It is inscribed in a semicircle: BA passes through the center M, so it is a diameter, and an angle inscribed in a semicircle is a right angle (Semicircle Corollary). Tempting but wrong: “we drew a perpendicular at C”, which was the first method.',
   }, async (ctx) => {
     ctx.say();
-    S.yq = qmark(ctx, [YT.C[0] + 0.05, YT.C[1] - 0.75]);
-    await ctx.play(FadeIn(S.yq, { runTime: 0.4 }));
+    // the ? inside ∠C, between CB and the dashed MC that the third box is about
+    S.yq = qmark(ctx, [YT.C[0] - 0.18, YT.C[1] - 0.8]);
+    S.yMC = segMob(YT.M, YT.C, K.muted, 1.4, 8, '5 5');
+    await ctx.play(AnimGroup([FadeIn(S.yq, { runTime: 0.4 }), Create(S.yMC, { runTime: 0.6 })]));
     const w = (S.ytW = options(ctx, YT_ITEMS, { markWrong: true }));
     await ctx.play(group([cam(ctx, ytBox(ctx), w.inset(), 0.7), w.show()]));
     const g = await ctx.ask(w, { default: 'semi' });
@@ -665,8 +669,8 @@
   }, async (ctx) => {
     ctx.say();
     const w = S.ytW; S.ytW = null;
-    await ctx.play(group([w && w.hide(), fadeAnim([S.yq], 0.4), cam(ctx, ytBox(ctx), {}, 0.7)]));
-    kill(S.yq); S.yq = null;
+    await ctx.play(group([w && w.hide(), fadeAnim([S.yq, S.yMC], 0.4), cam(ctx, ytBox(ctx), {}, 0.7)]));
+    kill(S.yq, S.yMC); S.yq = null; S.yMC = null;
     await ctx.play(AnimGroup([segFlash(YT.B, YT.A, K.white, 0.9), S.yM.flash()]));
     S.half = new PathMob(halfPts(), { stroke: K.truth, width: 4, z: 5, cap: 'round' });
     await ctx.play(Create(S.half, { runTime: 0.9 }));
@@ -676,7 +680,7 @@
   });
 
   beat('your-turn-trap', {
-    learn: 'That answer fits the first method. Here nothing was built at C: C is where an arc met the circle, and the circle made the angle right.',
+    learn: '“We drew a perpendicular at C” fits the first method. Here C is just where the arc of radius $a$ met the circle: the circle made $\\angle C$ right.',
     teach: 'Look where the arc meets the circle.',
     ask: 'Why is “we drew a perpendicular at C” the wrong reason here?',
     answer: 'That was the first method, where step 2 constructed the perpendicular on purpose. In this method no line at C was constructed: C is only where the arc of radius a about B crosses the circle, and the right angle comes from the semicircle.',
@@ -695,14 +699,14 @@
   const inside = (p) => heading(p, FIG.centroid(NP.A, NP.B, NP.C));
   const SIDES = [['AB', 'A', 'B'], ['BC', 'B', 'C'], ['CA', 'C', 'A']];
   beat('napoleon', {
-    learn: 'Napoleon, the French general and emperor, loved geometry. He may be the first to notice what comes next. Start with a scalene triangle.',
+    learn: 'Napoleon, emperor of France and an amateur mathematician, may have been first to notice what comes next. Start with a scalene triangle.',
     teach: 'Look at the new triangle.',
     ask: 'Who may have first noticed the construction that comes next, and what does it start from?',
-    answer: 'Napoleon, the French general and emperor, an amateur mathematician especially fond of geometry. It starts from a triangle whose three sides are all different (scalene).',
+    answer: 'Napoleon, emperor of France and an amateur mathematician especially fond of geometry. It starts from a triangle whose three sides are all different (scalene).',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.6);
-    for (const k of ['ya', 'yc', 'yt', 'note', 'yB', 'yA', 'yBA', 'yM', 'yCirc', 'yC', 'yBC', 'yCA', 'half', 'ySq', 'yArc']) S[k] = null;
+    for (const k of ['ya', 'yc', 'yt', 'note', 'yB', 'yA', 'yBA', 'yM', 'yCirc', 'yC', 'yBC', 'yCA', 'half', 'ySq', 'yArc', 'yq', 'yMC']) S[k] = null;
     camNow(ctx, napBox(ctx));
     const P = { A: NP.A, B: NP.B, C: NP.C };
     S.nSides = SIDES.map(([, p, q]) => segMob(P[p], P[q], K.white, lw(ctx) + 0.2, 10));
@@ -756,10 +760,10 @@
   });
 
   beat('center-do', {
-    learn: 'In each one, construct the perpendicular bisectors of two sides. With all sides alike they’re medians too, so they cross at its center.',
+    learn: 'In each, construct the perpendicular bisectors of two sides. They meet at its circumcenter, which here is also its centroid: the center.',
     teach: 'Watch the three centers appear.',
     ask: 'How is the center of each equilateral triangle found?',
-    answer: 'Construct the perpendicular bisectors of two of its sides. In an equilateral triangle each one passes through the opposite corner, so it is also a median; the two cross at the center, which is also the centroid.',
+    answer: 'Construct the perpendicular bisectors of two of its sides: they meet at its circumcenter (Circumcircle Theorem). In an equilateral triangle each one passes through the opposite corner, which is equally far from that side’s ends (Equidistant Points Theorem), so it is also a median, and the circumcenter is also the centroid: the center.',
   }, async (ctx) => {
     ctx.say();
     const w = S.cenW; S.cenW = null;
@@ -790,7 +794,7 @@
     learn: 'Now join the three pink centers. What do you notice about this new triangle?',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'Joining the three centers makes a new triangle. What do you notice about it?',
-    answer: 'It is equilateral: its three sides are equal (here all 4.47). The pick is judged after the drag on the next step, which shows it for every shape of △ABC.',
+    answer: 'It is equilateral: its three sides are equal (here all 4.05). The pick is judged after the drag on the next step, which shows it for every shape of △ABC.',
   }, async (ctx) => {
     ctx.say();
     const c = NP.cen;
@@ -805,15 +809,15 @@
 
   const NAP_SAY = {
     equi: 'Right. Napoleon’s triangle stays equilateral. Dragging isn’t proving, and we won’t prove it here, but it holds for every triangle.',
-    other: 'Its sides always match: Napoleon’s triangle is equilateral for every triangle. Dragging isn’t proving, and we won’t prove it here.',
+    other: 'Its sides stay equal as △ABC changes, so it’s equilateral, not right-angled or similar to △ABC. Dragging isn’t proving; no proof here.',
   };
-  const NAP_START = 'Drag the white dot C to reshape △ABC, and watch the three sides of the teal triangle. It’s called *Napoleon’s triangle*.';
+  const NAP_START = 'Drag the white dot C to three different spots, and watch the sides of the teal triangle. It’s called *Napoleon’s triangle*.';
   const inBox = (p, b, pad = 0) => p && p[0] >= b[0] + pad && p[0] <= b[2] - pad && p[1] >= b[1] + pad && p[1] <= b[3] - pad;
   beat('napoleon-drag', {
     learn: NAP_START,
     teach: 'Drag the white dot C to three spots.',
     ask: 'What happens to the triangle joining the three centers as △ABC changes shape?',
-    answer: 'Its three sides stay equal to each other: Napoleon’s triangle is always equilateral (4.47 at the start; 4.61, 3.73 and 4.01 at the walkthrough’s three spots). Dragging is not a proof, and the proof is not given here, but the result holds for every triangle.',
+    answer: 'Its three sides stay equal to each other: Napoleon’s triangle is always equilateral (4.05 at the start; 4.61, 4.47 and 4.01 at the walkthrough’s three spots). Dragging is not a proof, and the proof is not given here, but the result holds for every triangle.',
   }, async (ctx) => {
     ctx.tint(NAP_TINT);
     ctx.say();
@@ -904,10 +908,10 @@
     nap: napSpec(),
   };
   beat('hook-resolved', {
-    learn: 'So what can two simple tools draw? A lot. Each of these began as a rough sketch and a plan made of moves we already knew.',
+    learn: 'So what can two simple tools draw? All of these, and far more. Each puzzle was planned from a sketch, as a chain of known moves.',
     teach: 'Look at the figures around Euclid’s.',
     ask: 'What can a straightedge and compass draw, and how did each figure in this lesson get planned?',
-    answer: 'A great deal: Euclid’s equilateral triangle, the right triangle from a leg and its hypotenuse (two ways), the triangles from two sides and an altitude, Napoleon’s figure. Each began as a quick sketch of the result and a plan made of known moves.',
+    answer: 'A great deal: Euclid’s equilateral triangle, the right triangle from a leg and its hypotenuse (two ways), the triangles from two sides and an altitude, Napoleon’s figure, and far more. Each puzzle was planned from a quick sketch of the result, as a chain of moves already known.',
   }, async (ctx) => {
     ctx.say();
     const R = S.read; S.read = null;

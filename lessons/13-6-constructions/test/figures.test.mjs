@@ -37,9 +37,11 @@ test('the second method: C is on the circle on BA, 3 from B and 4 from A, and âˆ
 
 test('Napoleon: the apexes, the centers, and an equilateral triangle at every spot', () => {
   const N = F.W.NAP;
-  near(N.apex.AB, [0.1, -5.730], 'apex on AB'); near(N.apex.BC, [4.444, 2.205], 'apex on BC'); near(N.apex.CA, [-3.944, 2.725], 'apex on CA');
-  near(N.cen.AB, [0.1, -2.843], 'center on AB'); near(N.cen.BC, [2.481, 0.935], 'center on BC'); near(N.cen.CA, [-1.981, 1.108], 'center on CA');
-  for (const s of N.sides) close(s, 4.466, 'side at the start');
-  const want = [4.608, 3.731, 4.008];
+  near(N.apex.AB, [0.1, -5.730], 'apex on AB'); near(N.apex.BC, [4.152, 1.112], 'apex on BC'); near(N.apex.CA, [-2.852, 3.018], 'apex on CA');
+  near(N.cen.AB, [0.1, -2.843], 'center on AB'); near(N.cen.BC, [2.651, 0.304], 'center on BC'); near(N.cen.CA, [-1.351, 0.939], 'center on CA');
+  for (const s of N.sides) close(s, 4.051, 'side at the start');
+  const angles = [F.angle(N.A, N.B, N.C), F.angle(N.B, N.C, N.A), F.angle(N.C, N.A, N.B)];
+  assert.ok(Math.max(...angles) - Math.min(...angles) > 40, `the start is clearly scalene: ${angles}`);
+  const want = [4.608, 4.466, 4.008];
   N.SPOTS.forEach((C, i) => { for (const s of F.napoleon(N.A, N.B, C).sides) close(s, want[i], `side at spot ${i + 1}`); });
 });
