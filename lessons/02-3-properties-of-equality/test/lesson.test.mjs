@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
-const GUESS = ['bars', 'which-property', 'soda', 'squares', 'your-turn'];
+const GUESS = ['bars', 'which-property', 'squares', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 // the caption without KaTeX's hidden MathML copy, spaces removed
 const capN = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ''); });
-const IDS = ['quote', 'opinion', 'rules', 'equation', 'two-bars', 'bars', 'same-number', 'reflexive', 'symmetric', 'transitive', 'solve', 'table', 'chain', 'subtract', 'which-property', 'divide', 'solution', 'substitution', 'soda-points', 'soda-facts', 'soda-double', 'soda', 'square', 'root-rule', 'squares', 'root-sign', 'confess', 'mtal-points', 'mtal', 'snails', 'snail-laws', 'equivalence', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'opinion', 'rules', 'equation', 'two-bars', 'bars', 'same-number', 'reflexive', 'symmetric', 'transitive', 'solve', 'table', 'chain', 'gather', 'subtract', 'which-property', 'divide', 'solution', 'any-number', 'multiply', 'substitution', 'substitute', 'square', 'root-rule', 'squares', 'root-sign', 'confess', 'mtal-points', 'mtal', 'snails', 'snail-laws', 'equivalence', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the quote comes first, then the designed beats in order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -194,20 +194,6 @@ test('solution: the finished table reads 5 = x by division and x = 5 by the symm
   await ctx.close();
 });
 
-test('S, O, D, A: three reasons to pick from; substitution rewrites Fact 2 with SO; a wrong pick is told it is substitution', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'soda'));
-  await settle(page);
-  await page.waitForTimeout(1500);
-  const t0 = norm(await stageText(page));
-  for (const s of ['Fact1:SO=OD', 'Fact2:OD+DA=OA', 'Claim:SO+DA=OA']) assert.ok(t0.includes(s), `${s} is on screen: ${t0}`);
-  assert.deepEqual(await page.$$eval('[data-opt]', (e) => e.map((x) => x.getAttribute('data-opt'))), ['subst', 'sym', 'add']);
-  await guessAndReveal(page, 'soda', 'wrong', 3000);
-  assert.ok((await capN(page)).includes(norm('It’s substitution: SO equals OD, so SO can take OD’s place in Fact 2')));
-  assert.ok(norm(await stageText(page)).includes('Fact2:SO+DA=OA'), 'Fact 2 now has SO in place of OD');
-  await ctx.close();
-});
-
 test('squares: x² = 9; a learner who says "yes" is told (−3) × (−3) = 9 too; the number line shows 3 and −3', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'squares', 'wrong', 2500);
@@ -258,7 +244,7 @@ test('your turn: all three right gets the green summary; no red cross anywhere e
   for (const s of ['matches itself', 'matching goes both ways', 'a match of a match matches', 'not transitive', 'not reflexive']) assert.ok((await stageText(page)).replace(/\s+/g, ' ').includes(s), `lacks ${s}`);
   assert.equal(await page.$$eval('[stroke="#fc6255"]', (e) => e.length), 0, 'nothing is wrong');
   await ctx.close();
-  for (const id of ['which-property', 'soda', 'squares']) {
+  for (const id of ['which-property', 'squares']) {
     const o = await open(LAPTOP, '?mode=learn');
     await guessAndReveal(o.page, id, 'wrong', 2500);
     assert.equal(await o.page.$$eval('[stroke="#fc6255"], [fill="#fc6255"]', (e) => e.length), 0, `${id}: a wrong pick gets no red cross (only the your-turn beat marks wrong)`);
@@ -331,15 +317,15 @@ test('first-timer order: every object is shown before it is asked about, and dir
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
   const at = (id) => beats.findIndex((b) => b.id === id);
   // the equation and its bars before the drag; the three laws and the subtraction step before the "which property" guess;
-  // substitution, the points and the facts before the S, O, D, A guess; squares before x² = 9; relations before the sort
+  // the question before each construction step (what to take from both sides; what the equation becomes); squares before x² = 9;
+  // relations before the sort
   for (const [before, guess] of [['equation', 'bars'], ['two-bars', 'bars'], ['symmetric', 'which-property'], ['subtract', 'which-property'],
-    ['substitution', 'soda'], ['soda-points', 'soda'], ['soda-facts', 'soda'], ['solve', 'table'], ['mtal-points', 'mtal'], ['square', 'squares'], ['root-rule', 'squares'], ['root-sign', 'confess'], ['equivalence', 'your-turn']]) {
+    ['gather', 'subtract'], ['substitution', 'substitute'], ['solve', 'table'], ['mtal-points', 'mtal'], ['square', 'squares'], ['root-rule', 'squares'], ['root-sign', 'confess'], ['equivalence', 'your-turn']]) {
     assert.ok(at(before) >= 0 && at(before) < at(guess), `${before} comes before ${guess}`);
   }
   const teach = Object.fromEntries(beats.map((b) => [b.id, b.g.teach]));
   assert.match(teach.bars, /gray dot/);
   assert.match(teach['which-property'], /Tap the reason/);
-  assert.match(teach.soda, /Tap the reason/);
   assert.match(teach.squares, /Yes or No/);
   assert.match(teach['your-turn'], /Drag each card into one of the two boxes/);
   // the learning-mode captions name each control in full
@@ -348,5 +334,122 @@ test('first-timer order: every object is shown before it is asked about, and dir
   for (const b of beats) assert.doesNotMatch(b.g.teach + ' ' + (b.g.learn || ''), /tap your answer|sort each card/i, `${b.id} has a vague direction`);
   // "I have to confess" only where the lesson takes back the loose square-root rule
   assert.deepEqual(beats.filter((b) => /I have to confess/.test(b.g.learn || '')).map((b) => b.id), ['confess']);
+  await ctx.close();
+});
+
+// ---- the 3Blue1Brown pass: questions before steps, moving equations, live bars, color-linked captions
+
+test('the solution: each line is built from the one above, and the finished table reads every line in order', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'any-number'));
+  await settle(page);
+  const rows = await page.$$eval('[data-cell="s"]', (e) => e.map((x) => x.textContent.replace(/\s+/g, '')));
+  assert.deepEqual(rows.map((r) => r.replace(/−/g, '-')), ['4(x-2)=4x-8', '7+x=4x-8', '7=3x-8', '15=3x', '5=x', 'x=5']);
+  await ctx.close();
+});
+
+test('gather: before line 3 the learner is asked what to take from both sides, and no property is named yet', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'gather'));
+  await settle(page);
+  const cap = await text(page, '#caption');
+  assert.match(cap, /What could we take away from both sides\?/);
+  assert.doesNotMatch(cap, /subtract/i);
+  assert.equal(await page.$$eval('[data-row="sub"][data-cell="s"]', (e) => e.length), 0, 'line 3 is not written yet');
+  await ctx.close();
+});
+
+test('any number: a piece c glides on both bars and their lengths stay equal; then a + c = b + c, and ac = bc after stretching', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const ends = () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  await goTo(page, await idx(page, 'any-number'));
+  await settle(page);
+  // mid-glide both readouts agree
+  for (let k = 0; k < 4; k++) {
+    await page.waitForTimeout(700);
+    const v = await ends();
+    const teal = v.filter(([t, c]) => c === 'rgb(92, 208, 179)' && /^[\d.]+$/.test(t)).map(([t]) => t), gold = v.filter(([t, c]) => c === 'rgb(240, 172, 95)' && /^[\d.]+$/.test(t)).map(([t]) => t);
+    if (teal.length && gold.length) assert.deepEqual(teal, gold, 'both bars read the same length');
+  }
+  await page.waitForFunction(() => /then/.test(document.getElementById('labels').innerText), null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  let t = norm(await stageText(page));
+  assert.ok(t.includes('ifa=b,thena+c=b+c'), t);
+  const v1 = (await ends()).map(([s]) => s);
+  assert.equal(v1.filter((s) => s === '7.5').length, 2, `both bars end at 7.5: ${v1}`);
+  await goTo(page, await idx(page, 'multiply'));
+  await settle(page);
+  await page.waitForFunction(() => /ac/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  t = norm(await stageText(page));
+  assert.ok(t.includes('ifa=b,thenac=bc') && !t.includes('+c'), t);
+  const v2 = (await ends()).map(([s]) => s);
+  assert.equal(v2.filter((s) => s === '10').length, 2, `both bars end at 10: ${v2}`);
+  assert.match(await text(page, '#caption'), /multiplication property/);
+  await ctx.close();
+});
+
+test('substitution: the learner is asked first, then 3 takes y’s place and x − y = 10 becomes x − 3 = 10', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'substitution'));
+  await settle(page);
+  await page.waitForFunction(() => /if/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  let t = norm(await stageText(page));
+  assert.ok(t.includes('x−y=10') && t.includes('ify=3'), t);
+  assert.ok(!t.includes('x−3=10'), 'the answer waits for the next step');
+  assert.match(await text(page, '#caption'), /what does the equation become\?/);
+  await goTo(page, await idx(page, 'substitute'));
+  await settle(page);
+  await page.waitForFunction(() => /then/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  t = norm(await stageText(page));
+  assert.ok(t.includes('thenx−3=10') && t.includes('x−y=10') && t.includes('ify=3'), t);
+  assert.match(await text(page, '#caption'), /substitution property/);
+  await ctx.close();
+});
+
+test('captions are color-linked: sides teal and gold, c pink in the transitive law, at most three tinted names, never before a guess', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const teal = 'rgb(92, 208, 179)', gold = 'rgb(240, 172, 95)', pink = 'rgb(238, 143, 198)';
+  // tinted names in the caption: runs of visible text of one tint color (KaTeX colors each glyph of a tinted name on its own,
+  // so a run continues until uncolored ink or another color breaks it)
+  const tinted = () => page.evaluate(() => {
+    const cap = document.getElementById('caption'), out = [];
+    let cur = null;
+    const walk = document.createTreeWalker(cap, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement.closest('.katex-mathml')) continue;
+      const t = n.textContent.replace(/\s+/g, '');
+      if (!t) continue;
+      const host = n.parentElement.closest('.tint, [style*="color"]');
+      const col = host && cap.contains(host) ? getComputedStyle(host).color : null;
+      if (!col) { cur = null; continue; }
+      if (cur && cur[1] === col) cur[0] += t;
+      else { cur = [t, col]; out.push(cur); }
+    }
+    return out;
+  });
+  await goTo(page, await idx(page, 'equation')); await settle(page);
+  let c = await tinted();
+  assert.ok(c.some(([s, col]) => s === '7+x' && col === teal), `7 + x is teal: ${JSON.stringify(c)}`);
+  assert.ok(c.some(([s, col]) => s === '4(x−2)' && col === gold), `4(x − 2) is gold: ${JSON.stringify(c)}`);
+  await goTo(page, await idx(page, 'transitive')); await settle(page);
+  c = await tinted();
+  for (const [w, col] of [['a', teal], ['b', gold], ['c', pink]]) assert.ok(c.some(([s, k]) => s === w && k === col), `${w}: ${JSON.stringify(c)}`);
+  await goTo(page, await idx(page, 'substitute')); await settle(page);
+  c = await tinted();
+  assert.ok(c.some(([s, col]) => s === 'y' && col === teal) && c.some(([s, col]) => s === '3' && col === gold), JSON.stringify(c));
+  for (const id of ['bars', 'which-property', 'squares', 'your-turn']) {
+    await goTo(page, await idx(page, id));
+    await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+    assert.deepEqual(await tinted(), [], `${id}: nothing is tinted before the guess`);
+  }
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const names = new Set((await tinted()).map(([s]) => s));
+    assert.ok(names.size <= 3, `beat ${i}: ${[...names]}`);
+  }
   await ctx.close();
 });

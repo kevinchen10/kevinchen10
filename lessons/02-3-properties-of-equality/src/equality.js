@@ -1,6 +1,6 @@
 // The numbers of "Properties of Equality", as pure functions (they also load in Node for the tests).
 // The equation 7 + x = 4(x - 2): its two sides as lengths, the six solved lines with their reasons, the four
-// points S, O, D, A, the four points M, T, A, L, and the three relations the learner sorts.
+// points M, T, A, L, and the three relations the learner sorts.
 (function (root) {
   const EQ = {};
 
@@ -26,15 +26,6 @@
   EQ.sides = (id, x) => { const s = EQ.STEPS.find((t) => t.id === id); return [s.lf(x), s.rf(x)]; };
   // does the line hold at this x?
   EQ.holds = (id, x) => { const [a, b] = EQ.sides(id, x); return a === b; };
-
-  // ---- S, O, D, A on a line (world x of each point); the facts and the conclusion
-  EQ.SODA = { S: 0, O: 3, D: 6, A: 10 };
-  EQ.dist = (pts, a, b) => Math.abs(pts[b] - pts[a]);
-  EQ.sodaFacts = (p = EQ.SODA) => ({
-    fact1: EQ.dist(p, 'S', 'O') === EQ.dist(p, 'O', 'D'),
-    fact2: EQ.dist(p, 'O', 'D') + EQ.dist(p, 'D', 'A') === EQ.dist(p, 'O', 'A'),
-    conclusion: EQ.dist(p, 'S', 'O') + EQ.dist(p, 'D', 'A') === EQ.dist(p, 'O', 'A'),
-  });
 
   // ---- M, T, A, L on a line: T is halfway from M to A, and AL = MT (so MA = 2 MT and MA = TL)
   EQ.MTAL = { M: 0, T: 2, A: 4, L: 6 };

@@ -20,14 +20,13 @@ const sort = (bins) => async (h) => {
 export default {
   // the beats' pictures: the world box the captions must not cover (null while the stage holds only text or widgets)
   figure: (id) => {
-    const BARS = [[-1, -3.6], [25, 2.4]], SODA = [[-1, -1.5], [11, 1.5]], ROOTS = [[-4.5, -0.3], [4.5, 3.9]];
-    return ({ 'two-bars': BARS, bars: BARS, 'same-number': [[-1, -0.5], [25, 1]], 'soda-points': SODA, 'soda-facts': SODA, 'soda-double': SODA, soda: SODA,
+    const BARS = [[-1, -3.6], [25, 2.4]], ROOTS = [[-4.5, -0.3], [4.5, 3.9]];
+    return ({ 'two-bars': BARS, bars: BARS, 'same-number': [[-1, -0.5], [25, 1]],
       square: [[-0.6, -0.4], [3.2, 3.2]], squares: ROOTS, 'root-sign': ROOTS, 'mtal-points': [[-1, -0.6], [7, 0.6]], mtal: [[-1, -0.6], [7, 0.6]] }[id] || null);
   },
   act: {
     bars,
     'which-property': pick('add', 'sub'),
-    soda: pick('subst', 'add'),
     squares: pick('no', 'yes'),
     'your-turn': { right: sort(['like', 'not', 'not']), wrong: sort(['like', 'not', 'like']) },
   },

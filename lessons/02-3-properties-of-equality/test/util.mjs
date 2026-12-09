@@ -79,7 +79,6 @@ const sort = (bins) => async (page) => {
 export const ACT = {
   bars: { right: tapX(5), wrong: tapX(4), other: tapX(3.5) },
   'which-property': { right: clickSel('[data-opt="add"]'), wrong: clickSel('[data-opt="sub"]'), other: clickSel('[data-opt="sym"]') },
-  soda: { right: clickSel('[data-opt="subst"]'), wrong: clickSel('[data-opt="add"]'), other: clickSel('[data-opt="sym"]') },
   squares: { right: clickSel('[data-opt="no"]'), wrong: clickSel('[data-opt="yes"]') },
   // right: only "same color" acts like equals; wrong (tempting): "friend of" too; other: "older than" too
   'your-turn': { right: sort(['like', 'not', 'not']), wrong: sort(['like', 'not', 'like']), other: sort(['like', 'like', 'not']) },

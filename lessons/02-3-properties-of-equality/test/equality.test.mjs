@@ -51,16 +51,6 @@ test('each reason is a name the learner can tap, with the reason of the fourth l
   for (const s of EQ.STEPS) assert.ok(s.why.length <= 60, `${s.id}: reasons fit the table (60 characters)`);
 });
 
-test('S, O, D, A: SO = OD, OD + DA = OA, and so SO + DA = OA', () => {
-  const p = EQ.SODA;
-  assert.equal(EQ.dist(p, 'S', 'O'), 3);
-  assert.equal(EQ.dist(p, 'O', 'D'), 3);
-  assert.equal(EQ.dist(p, 'D', 'A'), 4);
-  assert.equal(EQ.dist(p, 'O', 'A'), 7);
-  assert.deepEqual(EQ.sodaFacts(), { fact1: true, fact2: true, conclusion: true });
-  assert.ok(p.S < p.O && p.O < p.D && p.D < p.A, 'the points come in the order S, O, D, A');
-});
-
 test('M, T, A, L: MA = 2 MT, MA = TL, AL = MT, and MT squared equals AL squared', () => {
   const p = EQ.MTAL, d = (a, b) => Math.abs(p[b] - p[a]);
   assert.equal(d('M', 'A'), 2 * d('M', 'T'));
