@@ -29,8 +29,9 @@
     TRI: { A: [-2.4, -1.0], B: [2.0, 0.2], C: [0.6, 3.0], P: [-0.5, 0.7], BOX: [-4.4, -2.6, 3.4, 4.0], P0: [-1.6, 1.0] },
     // the circumcircle's every-triangle morph (acute shapes only) and the confession's obtuse shape
     MORPH: [[-1.6, 3.2], [0.0, 3.4]], OBTUSE: [-4.0, 1.2], CONFESS_BOX: [-4.6, -2.6, 3.4, 4.0],
-    // the eyeballed circle: through A and C, half a unit short of B
-    EYE: { c: [-0.9, 1.0], r: 2.5 },
+    // the eyeballed circle: through A and C, its center off side CA on CA's perpendicular bisector (away from B),
+    // missing B by about 0.85
+    EYE: { c: [-1.22, 1.24], r: 2.53 },
     // the drag figure: A and B fixed, C dragged; acute at the start
     DRAG: { A: [-2.5, -1.5], B: [2.5, -1.5], C: [0.8, 2.0], BOX: [-4.8, -4.8, 4.8, 4.6], RIGHT: [1.2, 0.69], OBT: [-3.4, 1.2] },
     // the right triangle doubled into a rectangle: the right angle at B, M the midpoint of AC

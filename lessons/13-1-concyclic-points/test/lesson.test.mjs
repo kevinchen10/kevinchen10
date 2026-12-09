@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 41;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -63,14 +63,14 @@ async function dragWorld(page, a, b) {
   await page.waitForTimeout(250);
 }
 const EXPLORE = {
-  'two-stones': [[[-1.6, 1.0], [-0.5, 0.7]], [[-0.5, 0.7], [-0.92, 2.24]]],
+  'two-stones': [[[-1.6, 1.0], [-0.5, 0.7]], [[-0.5, 0.7], [-0.1, -0.75]]],
   'drag-shape': [[[0.8, 2.0], [1.2, 0.69]], [[1.2, 0.69], [-3.4, 1.2]]],
 };
 async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
 }
-const OPT = { 'how-many': ['three', 'two'], 'prove-idea': ['sas', 'radii'], 'third-guess': ['through', 'near'], 'right-guess': ['mid', 'inside'], 'build-idea': ['pb', 'ab'], 'your-turn': ['five', 'rt73'] };
+const OPT = { 'how-many': ['three', 'two'], 'prove-idea': ['sas', 'radii'], 'third-guess': ['through', 'near'], 'right-guess': ['mid', 'inside'], 'right-need': ['rect', 'rhombus'], 'build-idea': ['pb', 'ab'], 'your-turn': ['five', 'rt73'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
   await page.locator(`[data-opt="${OPT[id][wrong ? 1 : 0]}"]`).click();
@@ -154,7 +154,8 @@ test('every wrong pick of every guess has its own reason, and each fits three li
     ['third-guess', 'near', /^It always passes through P exactly/], ['third-guess', 'depends', /^It always passes through P exactly/],
     ['build-idea', 'ab', /^Those lines don’t keep equal distances from the corners/], ['build-idea', 'perp', /^Those lines don’t keep equal distances/],
     ['your-turn', 'rt73', /^That used all of KR = 8 as a leg/], ['your-turn', 'three', /^OK is the longest side of a right triangle whose legs are 3 and 4/],
-    ['your-turn', 'four', /^OK is the longest side of a right triangle/]];
+    ['your-turn', 'four', /^OK is the longest side of a right triangle/],
+    ['right-need', 'rhombus', /^A rhombus’s diagonals cut each other in half, but they needn’t be equal/], ['right-need', 'trap', /^A trapezoid’s diagonals don’t cut each other in half/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     for (const [id, opt, re] of cases) {
@@ -224,7 +225,8 @@ test('the lesson’s numbers on screen: PA = PB on l1, the 90° snap, KR = 8 and
   assert.equal(await nextLocked(page), true);
   await dragWorld(page, [-0.5, 0.7], [-0.5, 1.2]);
   assert.match(await screen(page), /spots: 1 of 2/, 'a spot too close to the first does not count');
-  await dragWorld(page, [-0.5, 1.2], [-0.92, 2.24]);
+  assert.match(await text(page, '#caption'), /^That’s the same spot as before\. Try one farther along/, 'a spot too close to the first is called the same spot');
+  await dragWorld(page, [-0.5, 1.2], [-0.1, -0.75]);
   r = await rows(page);
   assert.equal(r.PA, r.PB);
   assert.match(await screen(page), /spots: 2 of 2/);
@@ -257,7 +259,7 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['stonehenge', 'concyclic', 'how-many', 'one-stone', 'two-stones', 'two-line', 'chord-centers', 'third-stone', 'three-stones', 'prove-need', 'prove-idea',
-    'sas-ab', 'sas-bc', 'chain', 'cyclic', 'words', 'theorem', 'third-guess', 'third-why', 'concurrent', 'right-guess', 'drag-shape', 'right-why', 'right-rect', 'right-equal',
+    'sas-ab', 'sas-bc', 'chain', 'cyclic', 'words', 'theorem', 'third-guess', 'third-why', 'concurrent', 'right-guess', 'drag-shape', 'right-need', 'right-why', 'right-rect', 'right-angles', 'right-equal', 'right-circle',
     'confess', 'build-need', 'build-idea', 'build-1', 'build-2', 'build-3', 'stonehenge-back', 'your-turn', 'your-turn-why', 'your-turn-done', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
@@ -267,10 +269,12 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   assert.equal((all.match(/I have to confess/g) || []).length, 1, 'one confession, where the drawing is taken back');
   for (const [id, re] of [['concyclic', /\*concyclic\*/], ['cyclic', /\*cyclic\*/], ['words', /\*inscribed\*.*\*circumscribed\*.*\*circumcircle\*.*\*circumcenter\*/], ['concurrent', /\*concurrent\*/]]) assert.match(g[id].learn, re, id);
   assert.match(g['prove-need'].learn, /\?/, 'the need is posed before the proof');
+  assert.match(g['right-need'].learn, /\?$/, 'the need is posed before D is built');
+  assert.match(g['right-why'].learn, /^Make one: extend BM/);
   assert.match(g['build-idea'].learn, /^What should we construct first/, 'the idea is posed as a question');
   // nothing before a guess gives its answer away
   for (const [id, re] of [['how-many', /three stones|3 stones/i], ['prove-idea', /S\.A\.S/], ['third-guess', /through P too|passes through P/i], ['right-guess', /longest side/i],
-    ['build-idea', /perpendicular bisectors of two/i], ['your-turn', /OK = 5|is 5/]]) {
+    ['build-idea', /perpendicular bisectors of two/i], ['your-turn', /OK = 5|is 5/], ['right-need', /rectangle/i]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();
@@ -289,7 +293,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   assert.match(t, /Every triangle is cyclic/);
   assert.match(t, /circumcenter, is where the perpendicular bisectors of the sides meet/);
   assert.match(t, /Acute: inside\. Right: the midpoint of the longest side\. Obtuse: outside/);
-  assert.match(t, /bisect two sides, then open the compass to a corner/);
+  assert.match(t, /construct two perpendicular bisectors, then open the compass from their crossing to a corner/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

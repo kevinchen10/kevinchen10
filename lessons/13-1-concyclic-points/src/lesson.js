@@ -149,7 +149,7 @@
   // ---- tints: the circumcenter and the bisectors lavender, the equal distances teal
   const TINT = [['perpendicular bisector', K.lav, 'text'], ['perpendicular bisectors', K.lav, 'text'], ['circumcenter', K.lav, 'text'],
     ['ℓ₁', K.lav, 'text'], ['ℓ₂', K.lav, 'text'], ['ℓ₃', K.lav, 'text'],
-    ['PA', K.teal, 'text'], ['PB', K.teal, 'text'], ['PC', K.teal, 'text']];
+    ['PA', K.teal], ['PB', K.teal], ['PC', K.teal], ['PL', K.lav, 'text']]; // PA, PB, PC in words and in $...$
 
   // ================================================================== Stonehenge: the hook
   const PLAN = WD.PLAN;
@@ -185,7 +185,7 @@
   const HOW_ITEMS = [{ id: 'two', text: '2' }, { id: 'three', text: '3' }, { id: 'four', text: '4' }, { id: 'all', text: 'Every stone' }];
   const howOptions = (ctx) => options(ctx, HOW_ITEMS, { layout: 'row' });
   beat('how-many', {
-    learn: 'Hide the circle. To find the ring’s center using only where the stones stand, how many stones would you need? Guess now; we’ll check later.',
+    learn: 'Now the circle is gone. Using only where the stones stand, how many would you need to find the ring’s center? Guess now; we’ll check later.',
     teach: 'Tap 2, 3, 4 or Every stone below.',
     ask: 'Using only where the stones stand, how many stones would you need to find the center of the ring?',
     answer: 'Held for a few steps: three stones are enough (checked after the third stone is placed).',
@@ -217,7 +217,7 @@
     await wipe(ctx, 0.1);
     initTri();
     camNow(ctx, ONE.BOX);
-    S.A = corner(ctx, 'A');
+    S.A = ptMob(ctx, () => S.T.A, 'A', { dir: 180, off: 8 }); // left of A, in the gap between the circles (and clear of the triangle later)
     await ctx.play(S.A.show());
     S.trial = [];
     for (const c of ONE.CENTERS) {
@@ -230,9 +230,13 @@
 
   // two stones: drag a trial center P until its circle through A also passes through B
   const l1Foot = (p) => CH13.foot(p, mid(TRI.A, TRI.B), [mid(TRI.A, TRI.B)[0] - (TRI.B[1] - TRI.A[1]), mid(TRI.A, TRI.B)[1] + (TRI.B[0] - TRI.A[0])]);
-  const SPOT_GAP = 1.5, SPOT_TOL = 0.03;
+  // P stays between y = −1 and 1.4, so every circle with its center on l1 fits the taller frame (CHORD_BOX); within that
+  // stretch of l1 two spots 1 unit apart can always be found
+  const SPOT_GAP = 1.0, SPOT_TOL = 0.03, TWO_BOUNDS = [-4.4, -1.0, 3.4, 1.4];
+  const ON_L1 = [-0.6, 0.8, 1.9], CHORD_BOX = [-5.0, -3.5, 4.0, 4.5]; // a taller frame, so every circle stays whole
   const TWO_SAY = {
-    one: 'That’s one spot. Now find another one, a little way along, where PA = PB too.',
+    one: 'That’s one spot. Now find another, farther along, where PA = PB too.',
+    same: 'That’s the same spot as before. Try one farther along.',
     done: 'Both spots work, and so do many more. A circle through A and B can have many centers, but not just anywhere.',
   };
   beat('two-stones', {
@@ -247,7 +251,7 @@
     const st = ctx.store;
     if (!st.spots) st.spots = [];
     S.B = corner(ctx, 'B');
-    const h = (S.hP = CH13.handle(ctx.scene, TRI.P0, { id: 'P', label: 'P', labelDir: -45, bounds: TRI.BOX, magnet: [{ onto: l1Foot, within: 0.3 }] }));
+    const h = (S.hP = CH13.handle(ctx.scene, TRI.P0, { id: 'P', label: 'P', labelDir: -45, bounds: TWO_BOUNDS, magnet: [{ onto: l1Foot, within: 0.3 }] }));
     S.trialCirc = CH13.circle(ctx.scene, { c: h.p, r: () => dist(h.p(), TRI.A), color: K.muted, width: 1.6, z: 3 });
     S.pa = segMob(h.p, TRI.A, K.teal, 2.5, 8); S.pb = segMob(h.p, TRI.B, K.teal, 2.5, 8);
     const R = (S.read = CH7.readout(ctx.scene, [
@@ -257,7 +261,7 @@
     ]));
     S.spotDots = [];
     const addSpot = (p) => { const d = new Dot(p, { r: 5, style: { fill: K.lav, stroke: 'none' }, z: 12 }); ctx.scene.add(d); S.spotDots.push(d); };
-    await ctx.play(AnimGroup([S.B.show(), cam(ctx, TRI.BOX, R.inset(), 0.7)]));
+    await ctx.play(AnimGroup([S.B.show(), cam(ctx, CHORD_BOX, R.inset(), 0.7)]));
     await ctx.play(AnimGroup([h.show(), S.trialCirc.show({ runTime: 0.8 }), Create(S.pa, { runTime: 0.6 }), Create(S.pb, { runTime: 0.6 }), R.show()]));
     for (const p of st.spots) addSpot(p);
     if (st.p) h.setDraft(st.p);
@@ -268,10 +272,12 @@
       st.p = e.p;
       if (e.released && st.spots.length < 2) {
         const p = h.pt();
-        if (Math.abs(dist(p, TRI.A) - dist(p, TRI.B)) < SPOT_TOL && st.spots.every((s) => dist(s, p) >= SPOT_GAP)) {
-          st.spots.push(p.slice()); addSpot(p);
-          if (st.spots.length === 1) say(ctx, TWO_SAY.one, 'Drag the white dot P until PA = PB, again.');
-          else say(ctx, TWO_SAY.done, 'Two spots found.');
+        if (Math.abs(dist(p, TRI.A) - dist(p, TRI.B)) < SPOT_TOL) {
+          if (st.spots.every((s) => dist(s, p) >= SPOT_GAP)) {
+            st.spots.push(p.slice()); addSpot(p);
+            if (st.spots.length === 1) say(ctx, TWO_SAY.one, 'Drag the white dot P until PA = PB, again.');
+            else say(ctx, TWO_SAY.done, 'Two spots found.');
+          } else say(ctx, TWO_SAY.same, 'Drag the white dot P farther along.');
         }
       }
       ctx.poke(); ctx.scene.requestRender();
@@ -289,7 +295,7 @@
   }, async (ctx) => {
     ctx.say();
     const R = S.read; S.read = null;
-    await ctx.play(group([R && R.hide(), fadeAnim([S.hP.mobs, S.trialCirc.mob, S.pa, S.pb], 0.6), cam(ctx, TRI.BOX, {}, 0.7)]));
+    await ctx.play(group([R && R.hide(), fadeAnim([S.hP.mobs, S.trialCirc.mob, S.pa, S.pb], 0.6), cam(ctx, CHORD_BOX, {}, 0.7)]));
     S.hP = null; S.trialCirc = null; S.pa = null; S.pb = null;
     S.sAB = segMob(fA, fB, K.white, lw(ctx), 9);
     await ctx.play(Create(S.sAB, { runTime: 0.7 }));
@@ -301,9 +307,8 @@
   });
 
   // every circle through A and B has its center on l1
-  const ON_L1 = [-0.6, 0.8, 1.9], CHORD_BOX = [-5.0, -3.5, 4.0, 4.5]; // a taller frame, so every circle stays whole
   beat('chord-centers', {
-    learn: 'AB is a chord of every circle through A and B, and a chord’s perpendicular bisector passes through the center (Chord Bisector Theorem).',
+    learn: 'AB is a chord of each circle, and a chord’s perpendicular bisector holds the center (Chord Bisector Theorem): all on ℓ₁.',
     teach: 'Watch each circle’s center land on ℓ₁.',
     ask: 'Why must the center of any circle through A and B lie on ℓ₁?',
     answer: 'AB is a chord of every such circle, and the perpendicular bisector of a chord passes through the circle’s center (Chord Bisector Theorem). So every center is on ℓ₁.',
@@ -322,7 +327,7 @@
   });
 
   beat('third-stone', {
-    learn: 'Add a third stone, C. Side BC is a chord too, so the center is also on its perpendicular bisector, ℓ₂. The two lines cross once.',
+    learn: 'Add a third stone, C. BC is a chord too, so the center is also on its perpendicular bisector, ℓ₂. The lines cross at one point, P.',
     teach: 'Watch the second line cross the first.',
     ask: 'What does a third stone C add, and where must the center be?',
     answer: 'A second chord, BC, whose perpendicular bisector ℓ₂ must also hold the center. Two lines cross at only one point, P, so that is the center.',
@@ -367,7 +372,7 @@
 
   // ================================================================== why the circle hits all three: S.A.S. twice
   beat('prove-need', {
-    learn: 'But why must the circle hit all three? We only know P is on both lines. We need P equally far from A, B and C: PA = PB = PC.',
+    learn: 'That used a ring we knew was there. For any three points, is the crossing P equally far from all three? We need PA = PB = PC.',
     teach: 'Look at the three teal segments.',
     ask: 'What has to be shown to be sure the circle passes through A, B and C?',
     answer: 'That P is equally far from all three corners: PA = PB = PC. Then one circle centered at P reaches all of them.',
@@ -384,12 +389,13 @@
 
   const SAS_ITEMS = [{ id: 'sas', text: '△PAM ≅ △PBM by S.A.S.' }, { id: 'sss', text: '△PAM ≅ △PBM by S.S.S.' }, { id: 'radii', text: 'PA and PB are radii of the circle' }];
   const SAS_SAY = {
-    sas: 'Right. AM = MB, the right angles at M are equal, and PM is shared. So the triangles are congruent, and PA = PB.',
+    // an equation in braces inside $...$ is one unit, so the line never breaks inside it
+    sas: 'Right. AM = MB, the right angles at M are equal, and PM is shared. So the triangles are congruent, and ${\\mathrm{PA} = \\mathrm{PB}}$.',
     sss: 'S.S.S. needs PA = PB already, and that is what we want to show. Use AM = MB, the right angles and the shared side PM: S.A.S.',
     radii: 'That assumes the very circle we are trying to prove exists. Use AM = MB, the right angles and the shared PM: S.A.S.',
   };
   beat('prove-idea', {
-    learn: 'Look at the two shaded triangles, one on each side of ℓ₁. Which reason shows that PA = PB?',
+    learn: 'M is the midpoint of AB. Look at the two shaded triangles beside ℓ₁. Which reason shows that PA = PB?',
     teach: 'Tap one of the three reason boxes below.',
     ask: 'Which reason shows that PA = PB?',
     answer: '△PAM ≅ △PBM by S.A.S.: AM = MB, the right angles at M are equal, and PM is a shared side. S.S.S. would need PA = PB already, and calling them radii assumes the circle exists.',
@@ -423,7 +429,7 @@
   });
 
   beat('sas-bc', {
-    learn: 'The same reason works at ℓ₂: BN = NC, right angles at N, and the shared side PN. So △PBN ≅ △PCN, and PB = PC.',
+    learn: 'Same at ℓ₂, with N the midpoint of BC: BN = NC, right angles at N, and the shared side PN. So ${\\triangle \\mathrm{PBN} \\cong \\triangle \\mathrm{PCN}}$, and PB = PC.',
     teach: 'Watch the second pair of triangles.',
     ask: 'How does the same reason give PB = PC?',
     answer: 'At ℓ₂: BN = NC, the right angles at N are equal and PN is shared, so △PBN ≅ △PCN by S.A.S., and PB = PC.',
@@ -503,6 +509,7 @@
   });
 
   // ================================================================== the third bisector
+  const L_NAME_DIR = 190;
   const THIRD_ITEMS = [{ id: 'through', text: 'Through P too' }, { id: 'near', text: 'Close to P, but missing it' }, { id: 'depends', text: 'It depends on the triangle' }];
   const THIRD_SAY = {
     through: 'Right. It passes through P, for every triangle. Next: why.',
@@ -518,7 +525,7 @@
     ctx.say();
     await ctx.play(group([hideCard(), fadeAnim([S.teal, S.circ.mob], 0.5)]));
     S.teal = null;
-    S.Ln = ptMob(ctx, fL, 'L', { r: 3.5, size: ctx.narrow ? 15 : 17, dir: away(fL) });
+    S.Ln = ptMob(ctx, fL, 'L', { r: 3.5, size: ctx.narrow ? 15 : 17, dir: L_NAME_DIR }); // left of L: away from P and from line PL
     S.tCL = ticks(ctx, fC, fL, 3); S.tLA = ticks(ctx, fL, fA, 3);
     S.q3 = qmark(ctx, () => { const L = fL(), g = centroid(), d = [L[0] - g[0], L[1] - g[1]], n = Math.hypot(d[0], d[1]); return [L[0] + d[0] / n * 1.1 - 0.3, L[1] + d[1] / n * 1.1 + 0.4]; });
     await ctx.play(S.fam.show({ ids: ['C', 'A'], runTime: 0.8 }));
@@ -532,20 +539,30 @@
     await ctx.wait(1.2); // a moment with the answer before Continue
   });
 
+  // a closer frame around C, A and P, so the short segment PL is big enough to see; the lines' clip box follows it
+  // (a phone's frame is width-bound: there it reaches right to B, so B is never cut in half by the edge)
+  const THIRD_BOX = [-3.0, -1.4, 1.2, 3.4], THIRD_BOX_NARROW = [-2.9, -1.4, 2.5, 3.4];
+  const thirdBox = (ctx) => (ctx.narrow ? THIRD_BOX_NARROW : THIRD_BOX);
+  const boxTo = (to, runTime = 0.7) => {
+    let from = null;
+    return new Anim({ runTime }, { begin: () => { from = S.lbox.slice(); }, update: (a) => { S.lbox = from.map((v, i) => v + (to[i] - v) * a); }, finish: () => { S.lbox = to.slice(); } });
+  };
+  // the ray from P through L, on 1 unit past L
+  const rayEnd = () => { const P = fP(), L = fL(), d = [L[0] - P[0], L[1] - P[1]], n = Math.hypot(d[0], d[1]) || 1; return [L[0] + d[0] / n, L[1] + d[1] / n]; };
   beat('third-why', {
-    learn: 'CA is a chord of the circle, and P its center. A line through the center and a chord’s midpoint is ⊥ to it (Chord Midpoint Theorem).',
-    teach: 'Watch segment PL draw from the center.',
+    learn: 'CA is a chord of the circle, not a diameter, and L is its midpoint. So line PL ⊥ CA (Chord Midpoint Theorem): PL is ℓ₃.',
+    teach: 'Watch the line from P through L.',
     ask: 'Why does the perpendicular bisector of CA pass through P?',
-    answer: 'CA is a chord of the circumcircle, centered at P, and L is its midpoint. A line through the center and the midpoint of a chord is perpendicular to it (Chord Midpoint Theorem), so line PL is the perpendicular bisector of CA.',
+    answer: 'CA is a chord of the circumcircle, centered at P; it is not a diameter, and L is its midpoint. A line through the center and the midpoint of a chord that isn’t a diameter is perpendicular to it (Chord Midpoint Theorem), so line PL is the perpendicular bisector of CA: it is ℓ₃.',
   }, async (ctx) => {
     ctx.say();
     const w = S.thirdW; S.thirdW = null;
-    await ctx.play(group([w && w.hide(), fadeAnim(S.q3, 0.4), cam(ctx, TRI.BOX, {}, 0.7)]));
+    await ctx.play(group([w && w.hide(), fadeAnim(S.q3, 0.4), cam(ctx, thirdBox(ctx), {}, 0.8), boxTo(thirdBox(ctx), 0.8)]));
     S.q3 = null;
     S.circ = CH13.circle(ctx.scene, { through: [fA, fB, fC], color: K.white, width: lw(ctx), z: 4 });
     await ctx.play(S.circ.show({ runTime: 1 }));
-    S.PL = segMob(fP, fL, K.lav, lw(ctx) + 1, 7);
-    await ctx.play(Create(S.PL, { runTime: 0.8 }));
+    S.PL = segMob(fP, rayEnd, K.lav, lw(ctx) + 2, 7);
+    await ctx.play(Create(S.PL, { runTime: 0.9 }));
     S.rL = rightMark(ctx, fL, fC, fP);
     await ctx.play(S.rL.show());
     S.l3 = ellName(ctx, 'B', '\\ell_3');
@@ -554,14 +571,15 @@
   });
 
   beat('concurrent', {
-    learn: 'Lines through one common point are *concurrent*. A triangle’s three perpendicular bisectors are concurrent, at its circumcenter.',
-    teach: 'Read the corollary card.',
+    learn: 'Lines through one point are *concurrent*. Perpendicular Bisectors Corollary: a triangle’s three are concurrent, at its circumcenter.',
+    teach: 'Watch the three lines follow C.',
     ask: 'What does “concurrent” mean, and what does the corollary say?',
-    answer: 'Lines are concurrent when they all pass through one point. The perpendicular bisectors of a triangle’s three sides are concurrent, at its circumcenter.',
+    answer: 'Lines are concurrent when they all pass through one point. Perpendicular Bisectors Corollary: the perpendicular bisectors of a triangle’s three sides are concurrent, at its circumcenter. As C slides, the three lines keep meeting at P.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(fadeAnim([S.PL], 0.4));
+    await ctx.play(group([fadeAnim([S.PL], 0.4), cam(ctx, TRI.BOX, {}, 0.8), boxTo(TRI.BOX, 0.8)]));
     S.PL = null;
+    for (const C of [...WD.MORPH, TRI.C]) await ctx.play(tween(S.T, 'C', C, 1.2));
     await ctx.play(AnimGroup([S.fam.flash(), S.P.flash()]));
     const C = showCard(ctx, CARDS.corollary);
     await ctx.play(group([cam(ctx, TRI.BOX, C.inset(), 0.7), C.show()]));
@@ -605,7 +623,7 @@
     const w = (S.rightW = rightOptions(ctx));
     await ctx.play(group([cam(ctx, DRAG.BOX, w.inset(), 0.7), w.show()]));
     S.rightPick = await ctx.ask(w, { default: 'mid' });
-    say(ctx, 'Saved. Now test it: drag the triangle into every shape.', 'Your guess is saved for the next step.');
+    say(ctx, 'Saved. Now test it: drag C to make every kind of triangle.', 'Your guess is saved for the next step.');
     await ctx.wait(1.2);
   });
 
@@ -661,11 +679,17 @@
 
   // ================================================================== why the midpoint: the rectangle
   const RECT = WD.RECT;
-  beat('right-why', {
-    learn: 'Why the midpoint? Here the right angle is at B, and M is the midpoint of the longest side, AC. Extend BM past M to D, with MD = BM.',
-    teach: 'Watch BM extend to D.',
-    ask: 'How is the point D made from the right triangle ABC?',
-    answer: 'M is the midpoint of the hypotenuse AC. Segment BM is extended past M to D so that MD = BM.',
+  const SHAPE_ITEMS = [{ id: 'rect', text: 'Rectangle' }, { id: 'rhombus', text: 'Rhombus' }, { id: 'trap', text: 'Trapezoid' }];
+  const SHAPE_PICK_SAY = {
+    rect: 'Right: a rectangle’s diagonals are equal and cut each other in half. So let’s build one with AC as a diagonal.',
+    rhombus: 'A rhombus’s diagonals cut each other in half, but they needn’t be equal. A rectangle’s are equal and cut each other in half.',
+    trap: 'A trapezoid’s diagonals don’t cut each other in half. A rectangle’s are equal and cut each other in half.',
+  };
+  beat('right-need', {
+    learn: 'Why the midpoint? M is AC’s midpoint, so MA = MC. But is MB the same? What shape has equal diagonals that cut each other in half?',
+    teach: 'Tap one of the three shape boxes below.',
+    ask: 'In right △ABC, M is the midpoint of AC, so MA = MC. Which shape has equal diagonals that bisect each other, and could show MB is equal too?',
+    answer: 'A rectangle: its diagonals are equal (Rectangle Diagonals Theorem) and, as in every parallelogram, bisect each other. A rhombus’s diagonals bisect each other but need not be equal; a trapezoid’s don’t bisect each other.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx, 0.6);
@@ -680,19 +704,38 @@
     S.rTicks = [ticks(ctx, RECT.A, RECT.M, 1), ticks(ctx, RECT.M, RECT.C, 1)];
     await ctx.play(AnimGroup([S.rM.show(), ...S.rTicks.map((t) => t.show())]));
     S.rBM = segMob(RECT.B, RECT.M, K.white, lw(ctx), 9);
-    await ctx.play(Create(S.rBM, { runTime: 0.6 }));
+    S.rQ = qmark(ctx, [-0.6, -1.1]); // beside BM, below it
+    await ctx.play(AnimGroup([Create(S.rBM, { runTime: 0.6 }), FadeIn(S.rQ, { runTime: 0.5 })]));
+    const w = (S.shapeW = options(ctx, SHAPE_ITEMS, { layout: 'row' }));
+    await ctx.play(group([cam(ctx, RECT.BOX, w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'rect' });
+    say(ctx, SHAPE_PICK_SAY[g] || SHAPE_PICK_SAY.rect, 'The answer: a rectangle.');
+    await ctx.play(w.reveal('rect'));
+    await ctx.wait(1.2); // a moment with the answer before Continue
+  });
+
+  beat('right-why', {
+    learn: 'Make one: extend BM past M to D, with MD = BM. Now AC and BD cut each other in half at M.',
+    teach: 'Watch BM extend to D.',
+    ask: 'How is the point D made from the right triangle ABC?',
+    answer: 'Segment BM is extended past M to D so that MD = BM. Then M is the midpoint of both AC and BD.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.shapeW; S.shapeW = null;
+    await ctx.play(group([w && w.hide(), fadeAnim([S.rQ], 0.4), cam(ctx, RECT.BOX, {}, 0.7)]));
+    S.rQ = null;
     S.rMD = segMob(RECT.M, RECT.D, K.white, lw(ctx), 9, '6 5');
-    S.rD = nm(RECT.D, 'D', 45);
+    S.rD = ptMob(ctx, RECT.D, 'D', { dir: 45 });
     S.rTicks.push(ticks(ctx, RECT.B, RECT.M, 2), ticks(ctx, RECT.M, RECT.D, 2));
-    await ctx.play(Create(S.rMD, { runTime: 0.7 }));
+    await ctx.play(Create(S.rMD, { runTime: 0.8 }));
     await ctx.play(AnimGroup([S.rD.show(), S.rTicks[2].show(), S.rTicks[3].show()]));
   });
 
   beat('right-rect', {
-    learn: 'Draw DA and DC. Its diagonals bisect each other, so ABCD is a parallelogram (Diagonals Test). A right angle makes it a rectangle.',
-    teach: 'Watch the triangle become a rectangle.',
+    learn: 'Draw DA and DC. ABCD’s diagonals bisect each other at M, so it’s a parallelogram (Diagonals Test).',
+    teach: 'Watch DA and DC close the shape.',
     ask: 'What kind of figure is ABCD, and why?',
-    answer: 'Its diagonals AC and BD bisect each other at M, so it is a parallelogram (Diagonals Test). A parallelogram with a right angle has four right angles, so ABCD is a rectangle.',
+    answer: 'A parallelogram: its diagonals AC and BD bisect each other at M (Diagonals Test).',
   }, async (ctx) => {
     ctx.say();
     S.rMD.style.dash = null;
@@ -700,22 +743,52 @@
     await ctx.play(LaggedStart(S.rMore.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
     S.rFill = shade([RECT.A, RECT.B, RECT.C, RECT.D], 0.1);
     await ctx.play(FadeIn(S.rFill, { runTime: 0.6 }));
-    S.rSq2 = [rightMark(ctx, RECT.A, RECT.B, RECT.D), rightMark(ctx, RECT.D, RECT.A, RECT.C), rightMark(ctx, RECT.C, RECT.D, RECT.B)];
-    await ctx.play(LaggedStart(S.rSq2.map((m) => m.show()), { lagRatio: 0.3 }));
+    await ctx.play(S.rM.flash());
   });
 
-  beat('right-equal', {
-    learn: 'Rectangle diagonals are equal (Rectangle Diagonals Theorem), and so are their halves: MA = MB = MC. So M’s circle hits A, B and C.',
-    teach: 'Watch the three equal halves turn teal.',
-    ask: 'Why is M equally far from A, B and C?',
-    answer: 'The diagonals of a rectangle are equal and they bisect each other, so the four halves are equal: MA = MB = MC (= MD). So M is the circumcenter of the right triangle ABC.',
+  beat('right-angles', {
+    learn: 'Parallelogram Angles Property: consecutive angles add to 180°, opposite ones are equal. So ∡B = 90° makes all four 90°: a rectangle.',
+    teach: 'Watch the other three right angles appear.',
+    ask: 'Why is the parallelogram ABCD a rectangle?',
+    answer: 'In a parallelogram consecutive angles add to 180° and opposite angles are equal (Parallelogram Angles Property). ∡B = 90°, so ∡A = ∡C = 180° − 90° = 90° and ∡D = ∡B = 90°: all four are right angles, so ABCD is a rectangle.',
   }, async (ctx) => {
-    ctx.tint([['MA', K.teal, 'text'], ['MB', K.teal, 'text'], ['MC', K.teal, 'text']]);
     ctx.say();
+    await ctx.play(S.rSq.flash());
+    S.rSq2 = [rightMark(ctx, RECT.A, RECT.B, RECT.D), rightMark(ctx, RECT.C, RECT.D, RECT.B), rightMark(ctx, RECT.D, RECT.A, RECT.C)];
+    await ctx.play(LaggedStart(S.rSq2.map((m) => m.show()), { lagRatio: 0.4 }));
+  });
+
+  const half = (s) => `\\tfrac{1}{2}${rm(s)}`;
+  beat('right-equal', {
+    learn: 'Rectangle diagonals are equal (Rectangle Diagonals Theorem). M halves both: ${\\mathrm{MA} = \\mathrm{MB}}$. M halves AC, so MA = MC too.',
+    teach: 'Watch the equal halves turn teal.',
+    ask: 'Why is M equally far from A, B and C?',
+    answer: 'The diagonals of a rectangle are equal: AC = BD (Rectangle Diagonals Theorem). M is the midpoint of both, so MA = ½AC = ½BD = MB. And MA = MC because M is the midpoint of AC.',
+  }, async (ctx) => {
+    ctx.tint([['MA', K.teal], ['MB', K.teal], ['MC', K.teal]]); // in words and in $...$
+    ctx.say();
+    const Q = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 250 }));
+    await ctx.play(cam(ctx, RECT.BOX, Q.inset(), 0.7));
     await ctx.play(AnimGroup([Indicate(S.rSides[2], { scale: 1.03, runTime: 0.7 }), Indicate([S.rBM, S.rMD], { scale: 1.03, runTime: 0.7 })]));
+    await ctx.play(Q.write('d', `${rm('AC')} = ${rm('BD')}`, 0));
+    await ctx.wait(0.3);
+    await ctx.play(Q.morph('d', `${te('MA')} = ${half('AC')} = ${half('BD')} = ${te('MB')}`, { runTime: 1.3 }));
+    await ctx.play(Q.write('mc', `${te('MA')} = ${te('MC')}`, 1));
     S.rTeal = [segMob(RECT.M, RECT.A, K.teal, 3, 10), segMob(RECT.M, RECT.B, K.teal, 3, 10), segMob(RECT.M, RECT.C, K.teal, 3, 10)];
     await ctx.play(LaggedStart(S.rTeal.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+  });
+
+  beat('right-circle', {
+    learn: 'So MA = MB = MC, and the circle centered at M through A passes through B and C too: M is the circumcenter.',
+    teach: 'Watch the circle around M.',
+    ask: 'Why can a circle centered at M pass through A, B and C?',
+    answer: 'MA = MB = MC, so the circle with center M and radius MA reaches B and C as well. M, the midpoint of the longest side, is the circumcenter of the right triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs;
+    await ctx.play(Q.morph('mc', `${te('MA')} = ${te('MB')} = ${te('MC')}`, { extra: [Q.line('d')], runTime: 1.2 }));
     S.rM.dot.style.fill = K.lav;
+    await ctx.play(S.rM.flash());
     const circ = (S.rCirc = CH13.circle(ctx.scene, { c: RECT.M, r: dist(RECT.M, RECT.A), color: K.white, width: lw(ctx), dash: [7, 6], z: 4 }));
     await ctx.play(circ.show({ runTime: 1.2 }));
   });
@@ -822,13 +895,15 @@
 
   beat('build-3', {
     learn: 'Step 3: put the compass point on P, open it to A, and draw. The circle passes through B and C too, because PA = PB = PC.',
-    teach: 'Watch the compass draw the circumcircle.',
+    teach: 'Watch the circle, then PA, PB and PC.',
     ask: 'How is the circle finished, and why does it pass through B and C?',
     answer: 'With the compass point on P and the pencil on A, draw the circle; it passes through B and C because PA = PB = PC.',
   }, async (ctx) => {
     ctx.say();
     const c = S.K.circle(TRI.P, TRI.A);
     await ctx.play(c.anim);
+    S.teal = tealSegs(ctx); // the three equal distances the caption names
+    await ctx.play(LaggedStart(S.teal.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
     await ctx.play(AnimGroup([S.B.flash(), S.C.flash()]));
   });
 
@@ -870,7 +945,7 @@
     rt73: 'That used all of KR = 8 as a leg. The right triangle with OK as its longest side has KE as a leg, which is only half of KR.',
     short: 'OK is the longest side of a right triangle whose legs are 3 and 4, so it must be longer than both. See the next step.',
   };
-  const YT_TINT = [['OK', K.teal, 'text'], ['OE', K.lav, 'text']];
+  const YT_TINT = [['OK', K.teal, 'text'], ['OE', K.lav]]; // OE in words and in $...$
   beat('your-turn', {
     learn: 'Your turn. O is the circumcenter of △PKR, and E is the midpoint of KR. KR = 8 and OE = 3. How long is OK?',
     teach: 'Tap one of the four length boxes below.',
@@ -909,10 +984,10 @@
   });
 
   beat('your-turn-why', {
-    learn: 'OE goes through the center and the midpoint of chord KR, so OE ⊥ KR. Right △OKE has legs KE = 4, half of 8, and OE = 3.',
+    learn: 'OE joins O to chord KR’s midpoint, so ${\\mathrm{OE} \\perp \\mathrm{KR}}$ (Chord Midpoint Theorem). Right △OKE has legs KE = 4 (half of 8) and OE = 3.',
     teach: 'Watch 4 and 3 fly into the equation.',
     ask: 'Why is △OKE a right triangle, and what are its legs?',
-    answer: 'OE passes through the center O and the midpoint E of chord KR, so OE ⊥ KR (Chord Midpoint Theorem). The legs are KE = 4 (half of KR = 8) and OE = 3, so OK² = 4² + 3².',
+    answer: 'OE passes through the center O and the midpoint E of chord KR, which is not a diameter (O is 3 away from it), so OE ⊥ KR (Chord Midpoint Theorem). The legs are KE = 4 (half of KR = 8) and OE = 3, so OK² = 4² + 3².',
   }, async (ctx) => {
     ctx.say();
     const w = S.ytW; S.ytW = null;
@@ -930,10 +1005,10 @@
   });
 
   beat('your-turn-done', {
-    learn: 'So OK² = 16 + 9 = 25, and OK = 5. Every radius of the circle is 5, so the other two radii, OR and OP, are 5 as well.',
+    learn: 'So OK² = 25, and OK = 5. Every radius of the circle is 5, so the other two radii, OR and OP, are 5 as well.',
     teach: 'Watch the three radii appear.',
     ask: 'How long is OK, and what else does that tell us?',
-    answer: 'OK² = 16 + 9 = 25, so OK = 5. OK is a radius of the circumcircle, so the other radii OR and OP are 5 as well.',
+    answer: 'OK² = 4² + 3² = 16 + 9 = 25, so OK = 5. OK is a radius of the circumcircle, so the other radii OR and OP are 5 as well.',
   }, async (ctx) => {
     ctx.tint([['OR', K.teal, 'text'], ['OP', K.teal, 'text']]);
     ctx.say();
@@ -951,7 +1026,7 @@
     'Every triangle is cyclic: one circle passes through its three corners.',
     'Its center, the circumcenter, is where the perpendicular bisectors of the sides meet.',
     'Acute: inside. Right: the midpoint of the longest side. Obtuse: outside.',
-    'To draw the circle: bisect two sides, then open the compass to a corner.',
+    'To draw the circle: construct two perpendicular bisectors, then open the compass from their crossing to a corner.',
   ];
   beat('takeaway', {
     learn: 'Keep these four. Any three points not on one line share exactly one circle, and its center is where the perpendicular bisectors cross.',
