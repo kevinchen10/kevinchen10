@@ -21,13 +21,17 @@ test('the climb: 12 up for 15 across, slope 12/15 = 4/5 = 0.8', () => {
 });
 
 test('the track of the two dots lies on the path and moves 1.25 across and 1 up per step', () => {
-  for (let k = 0; k <= 14; k++) {
+  for (let k = 0; k <= 13; k++) {
     const p = FIG.track(k);
     assert.ok(Math.abs(p[1] - 0.8 * p[0]) < 1e-12, `step ${k} is on y = 0.8x`);
   }
-  assert.deepEqual(FIG.track(1), [0, 0]);
-  assert.deepEqual(FIG.track(5), W.U0);
-  assert.deepEqual(FIG.track(13), W.V0);
+  // it starts at O, so no dot can sit below the ground or off the drawn path
+  assert.deepEqual(FIG.track(0), [0, 0]);
+  assert.deepEqual(W.segA, W.O);
+  assert.deepEqual(FIG.track(13), W.segB);
+  assert.ok(Math.abs(W.snapT * 13 - 1) < 1e-12);
+  assert.deepEqual(FIG.track(4), W.U0);
+  assert.deepEqual(FIG.track(12), W.V0);
   // the walkthrough's three drags give three different runs, each with ratio 0.8
   for (const [p, q] of [[[10, 8], [15, 12]], [[10, 8], [12.5, 10]], [[0, 0], [12.5, 10]]]) assert.ok(Math.abs(CH17.slope(p, q).m - 0.8) < 1e-12);
 });

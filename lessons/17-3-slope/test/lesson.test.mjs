@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 29;
+const BEATS = 30;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -145,7 +145,7 @@ const red = (page) => page.evaluate(() => { const h = document.getElementById('h
 const lbl = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\s​]/g, ''); }));
 const hasL = async (page, s) => { const t = await lbl(page); assert.ok(t.some((x) => x.includes(s)), `${s} not in ${t.join('|')}`); };
 const at = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); };
-const ORDER = ['quote', 'plane', 'vstol', 'steep-guess', 'path', 'run-rise', 'left-right', 'slope-def', 'two-points', 'same-angles', 'why-same',
+const ORDER = ['quote', 'plane', 'vstol', 'steep-guess', 'path', 'run-rise', 'left-right', 'slope-def', 'two-points', 'similar-idea', 'same-angles', 'why-same',
   'ab-guess', 'cd-guess', 'sign', 'p-names', 'formula', 'm-name', 'formula-ab', 'formula-ab-run', 'order', 'flat', 'steeper', 'vertical-guess',
   'confess', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
 
@@ -222,11 +222,12 @@ test('the formula: the labels fly in, step by step, to m = 3/4; swapping C and D
   await hasL(page, 'm=43');
   assert.deepEqual(errors, []);
   await ctx.close();
-  for (const [opt, re] of [['same', /^Right: from D to C/], ['flip', /^Both differences change sign, so the signs cancel/]]) {
+  for (const [opt, re] of [['same', /^Right: in the new line/], ['flip', /^No change: in the new line/]]) {
     const o = await guessWith(LAPTOP, 'order', opt);
     assert.match(await captionOf(o.page), re);
     await hasL(o.page, 'm=−1−(−6)2−4');
     await hasL(o.page, 'm=−6−(−1)4−2');
+    assert.match(await captionOf(o.page), /either point can be P/);
     await o.ctx.close();
   }
 });
@@ -246,7 +247,8 @@ test('flat, steep and vertical: 0, the turned line, undefined; the card is taken
   await dragWorld(s.page, [0.61, -3.447], [3.5, 0]);
   assert.equal(await nextLocked(s.page), false);
   assert.match(await bodyText(s.page), /● steep uphill\s+● steep downhill\s+● nearly flat/);
-  assert.match(await captionOf(s.page), /^The steeper the line, the farther m/);
+  // (the caption's text holds each $m$ three times: KaTeX's MathML, its TeX source and its HTML)
+  assert.match(await captionOf(s.page), /^Uphill, m.*is positive; downhill, negative\. The steeper the line, the farther m/);
   assert.deepEqual(s.errors, []);
   await s.ctx.close();
   for (const [opt, re] of [['zero', /^0 is a flat line's slope/], ['big', /^Nearly vertical lines have huge slopes/], ['undef', /^Right: the rise is 6 but the run is 0/]]) {
@@ -257,7 +259,7 @@ test('flat, steep and vertical: 0, the turned line, undefined; the card is taken
   }
   const c = await open(LAPTOP, '?mode=learn');
   await at(c.page, 'confess');
-  assert.match(await captionOf(c.page), /^I have to confess: the card said every line's direction gets a number/);
+  assert.match(await captionOf(c.page), /^I have to confess: the card said every line gets a number, but a vertical line doesn't/);
   assert.match(await bodyText(c.page), /every nonvertical line's direction gets a number/);
   await c.ctx.close();
 });
@@ -268,7 +270,9 @@ test('your turn: ST has slope −2; the tempting 2 gets a red cross and its own 
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   for (const s of ['S(−6,2)', 'T(−4,−2)']) await hasL(a.page, s);
   await at(a.page, 'your-turn-why');
-  assert.match(await captionOf(a.page), /^2 is tempting: the sizes 4 and 2 are right\. But ST goes downhill from left to right, so its rise is −4/);
+  assert.match(await captionOf(a.page), /^2 is tempting: 2 across and 4 down are right\. But ST goes downhill, so its rise is −4/);
+  // the formula's line, worked out: (−2 − 2)/(−4 − (−6)) became −4/2 = −2
+  await hasL(a.page, 'm=2−4=−2');
   const t = await lbl(a.page);
   assert.ok(t.includes('2') && t.includes('−4') && t.includes('−2'), `the legs 2 and −4 and the slope −2: ${t.join('|')}`);
   await a.ctx.close();
@@ -277,6 +281,8 @@ test('your turn: ST has slope −2; the tempting 2 gets a red cross and its own 
   await b.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'm2');
   assert.match(await captionOf(page), /^Right: from S to T the run is/);
+  // S's and T's coordinates flew into the formula
+  await hasL(page, 'm=−4−(−6)−2−2');
   assert.equal(await red(page), false);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -305,6 +311,27 @@ test('a takeaway beat states what to keep on screen, just before the teaser', as
   for (const s of ['the same for any two points', 'Uphill lines have positive slopes', 'A vertical line has no slope']) assert.ok(t.includes(s), `${s} in ${t}`);
   await at(page, 'teaser');
   for (const s of ['R(8,4)', 'S(−6,2)', 'T(−4,−2)']) await hasL(page, s);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('phones frame only what each beat uses, so the grid squares stay large enough to count', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  // (the Back and Continue zones at the sides leave about 230 px of width for the figure; the whole plane drew about 14 px a unit)
+  for (const [id, min] of [['ab-guess', 29], ['cd-guess', 27], ['sign', 20], ['formula-ab-run', 24], ['order', 24]]) {
+    await at(page, id);
+    const s = await page.evaluate(() => window.scene.cam.s);
+    assert.ok(s >= min, `${id}: ${s.toFixed(1)} px to a unit on a phone`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('resolve: the ÷ 3 note goes once 12/15 has become 4/5', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'resolve');
+  await hasL(page, 'm=54=0.8');
+  assert.ok(!(await lbl(page)).some((x) => x.includes('÷')), 'the ÷ 3 note is gone');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -19,6 +19,12 @@
   const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
   const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
   const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  // the short option sets sit in one row on a phone too, so the figure gets the height
+  const rowOptions = (ctx, items, o = {}) => options(ctx, items, Object.assign({ layout: 'row' }, o));
+  // on a phone each beat frames only what it uses (the whole plane would draw about 14 px to a unit)
+  const hookBox = (ctx) => (ctx.narrow ? WD.hookBoxN : WD.hookBox);
+  const abBox = (ctx) => (ctx.narrow ? WD.abBoxN : WD.abBox);
+  const cdBox = (ctx) => (ctx.narrow ? WD.cdBoxN : WD.abBox);
   const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no name or number sits under an arrow
@@ -38,7 +44,8 @@
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors (at most
   // three tinted quantities in any caption)
   const PATTERNS = ['run', 'rise', '15', '12', '0.8', 'm', 'x_2 - x_1', 'y_2 - y_1', '\\tfrac{12}{15}', '\\tfrac{3}{4}', '-\\tfrac{2}{5}',
-    '2 - (-1)', '1 - (-3)', '\\tfrac{4}{5} = \\tfrac{8}{10}'];
+    '2 - (-1)', '1 - (-3)', '\\tfrac{4}{5} = \\tfrac{8}{10}', '\\tfrac{4}{5}', '\\tfrac{1}{2}', '-2', '−2', '−4',
+    '-4 - (-6)', '-2 - 2'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p, sc) => [p, K.gold, sc], TP = (p, sc) => [p, K.pink, sc], TT = (p, sc) => [p, K.teal, sc];
   const RR = () => [TG('run', 'text'), TP('rise', 'text')];
@@ -56,7 +63,7 @@
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
 
   // ---------------------------------------------------------------- the slope card (rewritten in confess)
-  const CARD_TEXT = (which) => `Pick two points on a line. Going from the left one to the right one, the run is the distance across and the rise the distance up (negative if the line goes down). The slope is $\\frac{\\text{rise}}{\\text{run}}$, and every ${which}line's direction gets a number.`;
+  const CARD_TEXT = (which) => `Pick two points on a line. Going from the left one to the right one, the run is the distance across and the rise the distance up or down (negative going down). The slope is $\\dfrac{\\text{rise}}{\\text{run}}$, and every ${which}line's direction gets a number.`;
   const CARD = { name: 'Slope', text: CARD_TEXT('') };
   const CARD2 = { name: 'Slope', text: CARD_TEXT('nonvertical ') };
   const cardOf = (ctx, c) => CH10.card(ctx.scene, c, { place: ctx.narrow ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
@@ -74,7 +81,12 @@
   const climbTop = (ctx) => S.cl.point('top', WD.top, { name: '', coords: true, nameDeg: 165, size: sizeOf(ctx, 18, 14) });
 
   // ---------------------------------------------------------------- segments AB and CD (built in ab-guess, again in order)
-  const abPlane = (ctx) => CH17.plane(ctx.scene, { x: WD.abPlane.x, y: WD.abPlane.y, ticks: { every: 1, label: 4 }, grid: { every: 1, opacity: 0.2 } });
+  // (cut: on a phone the plane for AB, CD and the flat line ends just right of B, so its x-axis's arrow stays on screen, and it
+  // has no axis names: the x sat under the Continue zone or on B's rise label)
+  const abPlane = (ctx, cut) => {
+    const cutN = cut && ctx.narrow, P = cutN ? WD.abPlaneN : WD.abPlane;
+    return CH17.plane(ctx.scene, { x: P.x, y: P.y, ticks: { every: 1, label: 4 }, grid: { every: 1, opacity: 0.2 }, axisNames: !cutN });
+  };
   const ptSize = (ctx) => sizeOf(ctx, 19, 15);
   const legLab = (ctx) => sizeOf(ctx, 19, 15);
   const segOf = (p, q, o = {}) => Line(p, q, Object.assign({ stroke: K.text, width: 2.5, z: 7 }, o));
@@ -88,26 +100,26 @@
 
   // ================================================================== the hook: a plane that climbs steeply
   beat('plane', {
-    learn: 'This airplane needs only a very short runway to take off, because it climbs at an unusually steep angle.',
+    learn: 'This airplane can leave the ground after a very short roll, because it climbs far more steeply than most planes.',
     teach: 'Watch the airplane take off and climb.',
     ask: 'What is unusual about this airplane?',
-    answer: 'It needs only a very short runway to take off, because it climbs at an unusually steep angle.',
+    answer: 'It leaves the ground after a very short roll, because it climbs far more steeply than most planes.',
   }, async (ctx) => {
     reset();
     begin(ctx);
     paint(ctx);
     ctx.say();
     S.vs = FIG.vstol(ctx);
-    camNow(ctx, WD.hookBox, S.vs.inset());
+    camNow(ctx, hookBox(ctx), S.vs.inset());
     S.air = FIG.airplane(ctx);
     await ctx.play(S.air.show());
   });
 
   beat('vstol', {
-    learn: 'It\'s called a VSTOL plane: Vertical Short Take Off and Landing. It climbs 12 meters for every 15 meters it moves forward.',
+    learn: 'It\'s called a VSTOL plane: Vertical Short Take Off and Landing. For every 15 meters it travels forward, it gains 12 meters of height.',
     teach: 'Read what the letters VSTOL stand for.',
     ask: 'What does VSTOL stand for, and how steeply does the plane climb?',
-    answer: 'Vertical Short Take Off and Landing. It climbs 12 meters for every 15 meters it moves forward.',
+    answer: 'Vertical Short Take Off and Landing. For every 15 meters it travels forward, it gains 12 meters of height.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -119,14 +131,14 @@
   beat('steep-guess', {
     learn: 'How steep is that? For each 1 meter the plane moves forward, about how many meters does it climb?',
     teach: 'Tap one of the three boxes below.',
-    ask: 'The plane climbs 12 meters for every 15 meters forward. About how many meters does it climb for each 1 meter forward?',
+    ask: 'The plane gains 12 meters of height for every 15 meters forward. About how many meters does it climb for each 1 meter forward?',
     answer: 'Held until the end of the lesson: 0.8 meter. The slope of the path is 12/15 = 4/5 = 0.8.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
-    const w = (S.steepW = options(ctx, STEEP));
-    await ctx.play(cam(ctx, WD.hookBox, ins(S.vs.inset(), { bottom: w.inset().bottom }), 0.6));
+    const w = (S.steepW = rowOptions(ctx, STEEP));
+    await ctx.play(cam(ctx, hookBox(ctx), ins(S.vs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     S.steep = await ctx.ask(w, { default: 'p08' });
     ctx.say('Saved. We\'ll find one number for steepness and check your guess at the end.', 'Guess saved for the end.');
@@ -156,10 +168,10 @@
   });
 
   beat('run-rise', {
-    learn: 'Going from one point of a line to another, the distance across is called the run, and the distance up is called the rise.',
+    learn: 'Going from one point of a line to another, the distance across is called the run, and the distance up (or down) is called the rise.',
     teach: 'Find the words run and rise on the legs.',
     ask: 'What are the run and the rise?',
-    answer: 'Going from one point of a line to another, the run is the distance across and the rise is the distance up. Here the run is 15 and the rise 12.',
+    answer: 'Going from one point of a line to another, the run is the distance across and the rise is the distance up (or down). Here the run is 15 and the rise 12.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, RR());
@@ -173,10 +185,10 @@
   });
 
   beat('left-right', {
-    learn: 'We always move from the left point toward the right one, so the run is never negative. The rise is positive going up, negative going down.',
+    learn: 'We always go left to right, so the run counts steps to the right. The rise counts steps up as positive, steps down as negative.',
     teach: 'Follow the gray arrow from left to right.',
     ask: 'In which direction do we go from one point to the other, and what does that mean for the signs of the run and the rise?',
-    answer: 'Always from the left point toward the right one, so the run is never negative. The rise is positive when the line goes up and negative when it goes down.',
+    answer: 'Always left to right, so the run counts steps to the right. The rise counts steps up as positive and steps down as negative.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, RR());
@@ -200,7 +212,7 @@
     const c = (S.card = cardOf(ctx, CARD));
     await ctx.play(cam(ctx, WD.climbBox, c.inset(), 0.6));
     await ctx.play(c.show());
-    S.slope12 = new Label(`${teal('\\text{slope} = \\tfrac{12}{15}')}`, { at: [4.2, 8.2], size: sizeOf(ctx, 24, 18), color: K.teal, z: 22 });
+    S.slope12 = new Label(`${teal('\\text{slope} = \\tfrac{12}{15}')}`, { at: [5.8, 9], size: sizeOf(ctx, 24, 18), color: K.teal, z: 22 });
     await ctx.play(Write(S.slope12, { runTime: 0.8 }));
   });
 
@@ -269,15 +281,16 @@
     await moveOn(ctx);
   });
 
-  // the two slope triangles: (0, 0) to (5, 4), and (5, 4) to (15, 12)
-  beat('same-angles', {
-    learn: 'Why? Each triangle has a right angle, and the path crosses their parallel bottoms at equal angles: the Corresponding Angles Property.',
-    teach: 'Find the violet and the right angles.',
-    ask: 'Why do two slope triangles on the same line have equal angles?',
-    answer: 'Each has a right angle where its legs meet. Their bottom legs are both horizontal, so they are parallel, and the line crosses them at equal angles (the Corresponding Angles Property).',
+  // the two slope triangles: (0, 0) to (5, 4), and (5, 4) to (15, 12). First the goal (similar triangles keep one ratio),
+  // then the equal angles that make them similar.
+  beat('similar-idea', {
+    learn: 'Why? Similar triangles keep one ratio of sides. If these two triangles are similar, their rise over run must match. Are they?',
+    teach: 'Look at the two triangles.',
+    ask: 'Why would it help to know that two triangles under the same line are similar?',
+    answer: 'Similar triangles keep one ratio of corresponding sides. If the two triangles are similar, rise over run is the same for both, so the slope cannot depend on the two points.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx);
+    paint(ctx, RR());
     ctx.say();
     await ctx.play(AnimGroup([S.ro.hide(), fadeOf([S.counter, S.tLegs.mobs, S.hu.mobs, S.hv.mobs], 0.5)]));
     await ctx.play(cam(ctx, WD.climbBox, {}, 0.6));
@@ -286,6 +299,17 @@
     S.l2 = CH17.legs(ctx.scene, WD.U0, WD.top, { corner: 'h', colorRun: K.gold, colorRise: K.pink, labels: { run: 'value', rise: 'value' }, size: ls });
     S.l2.rise.set({ away: [40, 8] });
     await ctx.play(LaggedStart([S.l1.show({ runTime: 0.6 }), S.l2.show({ runTime: 0.6 })], { lagRatio: 0.5 }));
+  });
+
+  beat('same-angles', {
+    learn: 'Both have a right angle. Their bottoms are horizontal, so parallel: the path meets them at equal angles (Corresponding Angles Property).',
+    teach: 'Find the violet and the right angles.',
+    ask: 'Why do the two triangles under the same line have equal angles?',
+    answer: 'Each has a right angle where its legs meet. Their bottom legs are both horizontal, so they are parallel, and the line crosses them at equal angles (the Corresponding Angles Property).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
     S.a1 = AN.arc(ctx.scene, WD.O, WD.c1, WD.U0, { rpx: sizeOf(ctx, 34, 24), color: K.violet, fill: 0.25, label: '', z: 9 });
     S.a2 = AN.arc(ctx.scene, WD.U0, WD.c2, WD.top, { rpx: sizeOf(ctx, 34, 24), color: K.violet, fill: 0.25, label: '', z: 9 });
     await ctx.play(LaggedStart([S.a1.show(), S.a2.show()], { lagRatio: 0.5 }));
@@ -321,12 +345,14 @@
   // CD's rise label goes inside its triangle, clear of D's name and the y-axis
   const cdLegs = (ctx) => {
     const L = CH17.legs(ctx.scene, WD.C, WD.D, { corner: 'h', colorRun: K.gold, colorRise: K.pink, labels: { run: 'value', rise: 'value' }, arrows: true, size: legLab(ctx) });
-    L.rise.set({ away: [6, 3] });
+    L.rise.set({ away: [6, 3], labelAt: 0.35 });
     return L;
   };
-  // the slopes beside AB (above it, left of the y-axis) and CD (inside its triangle; below CD on a phone, where it is thin)
-  const abSlope = (ctx) => slopeLab(ctx, WD.A, WD.B, '\\tfrac{3}{4}', 0.75, 0.35);
-  const cdSlope = (ctx) => (ctx.narrow ? slopeLab(ctx, WD.C, WD.D, '-\\tfrac{2}{5}', -1, 0.25) : slopeLab(ctx, WD.C, WD.D, '-\\tfrac{2}{5}', 0.85));
+  // the slopes beside AB (above it, left of the y-axis and clear of the x-axis) and CD (below it, near C: its triangle is
+  // too thin to hold the fraction without crossing the gold run)
+  // (on a phone a little further left, clear of D's name and the arrow beside CD in sign)
+  const abSlope = (ctx) => (ctx.narrow ? new Label(teal('\\tfrac{3}{4}'), { at: [-2.9, 1.05], size: 18, color: K.teal, z: 22 }) : slopeLab(ctx, WD.A, WD.B, '\\tfrac{3}{4}', 1.1, 0.35));
+  const cdSlope = (ctx) => slopeLab(ctx, WD.C, WD.D, '-\\tfrac{2}{5}', -1, 0.25);
   beat('ab-guess', {
     learn: 'Here is segment AB on a grid. Count from A to B: across, then up. What is the slope of AB?',
     teach: 'Tap one of the four boxes below.',
@@ -337,9 +363,9 @@
     paint(ctx);
     await wipe(ctx);
     ctx.say();
-    S.gp = abPlane(ctx);
-    const w = (S.abW = options(ctx, AB));
-    camNow(ctx, WD.abBox, { bottom: w.inset().bottom });
+    S.gp = abPlane(ctx, true);
+    const w = (S.abW = rowOptions(ctx, AB));
+    camNow(ctx, ctx.narrow ? WD.abBoxG : WD.abBox, { bottom: w.inset().bottom });
     await ctx.play(S.gp.show({ runTime: 1 }));
     S.A = S.gp.point('A', WD.A, { nameDeg: 225, size: ptSize(ctx) });
     S.B = S.gp.point('B', WD.B, { nameDeg: 0, size: ptSize(ctx) });
@@ -365,7 +391,7 @@
     m52: 'That\'s run over rise. Rise over run is −2 over 5: $-\\tfrac{2}{5}$.',
   };
   beat('cd-guess', {
-    learn: 'Now segment CD. Going from left to right, it runs downhill. What is the slope of CD?',
+    learn: 'Now segment CD. Count from C to D: across, then up or down. What is the slope of CD?',
     teach: 'Tap one of the three boxes below.',
     ask: 'Going from C to D, the segment goes 5 squares across and 2 squares down. What is its slope?',
     answer: '−2/5: the run is 5 and, because the segment goes down, the rise is −2. 2/5 drops the sign; −5/2 is run over rise.',
@@ -373,16 +399,19 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.abW.hide(), ...[S.ab, S.abM, ...S.abL.mobs, ...S.A.mobs, ...S.B.mobs].filter((m) => m && m.scene).map((m) => E.Transform(m, { opacity: 0.3 }, { runTime: 0.5 }))]));
-    const w = (S.cdW = options(ctx, CD));
-    await ctx.play(cam(ctx, WD.abBox, { bottom: w.inset().bottom }, 0.4));
+    // AB dims (on a phone, where the view closes in on CD, it goes: dimmed, it sat under the Continue zone)
+    const abAll = [S.ab, S.abM, ...S.abL.mobs, ...S.A.mobs, ...S.B.mobs];
+    await ctx.play(AnimGroup([S.abW.hide(), ...(ctx.narrow ? [fadeOf(abAll, 0.5)]
+      : abAll.filter((m) => m && m.scene).map((m) => E.Transform(m, { opacity: 0.3 }, { runTime: 0.5 })))]));
+    const w = (S.cdW = rowOptions(ctx, CD));
+    await ctx.play(cam(ctx, ctx.narrow ? WD.cdBoxG : WD.abBox, { bottom: w.inset().bottom }, 0.4));
     S.C = S.gp.point('C', WD.C, { nameDeg: 135, size: ptSize(ctx) });
     S.D = S.gp.point('D', WD.D, { nameDeg: 270, size: ptSize(ctx) });
     S.cd = segOf(WD.C, WD.D);
     await ctx.play(Succession([AnimGroup([S.C.show(), S.D.show()]), Create(S.cd, { runTime: 0.7 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'm25' });
-    paint(ctx, [TT('-\\tfrac{2}{5}')]);
+    paint(ctx, [...RR(), TT('-\\tfrac{2}{5}')]);
     ctx.say(CD_SAY[g] || CD_SAY.m25, 'The slope of CD is −2/5.');
     await ctx.play(w.reveal('m25'));
     S.cdL = cdLegs(ctx);
@@ -401,12 +430,15 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.cdW.hide(), ...[S.ab, S.abM, ...S.abL.mobs, ...S.A.mobs, ...S.B.mobs].filter((m) => m && m.scene).map((m) => E.Transform(m, { opacity: 1 }, { runTime: 0.5 }))]));
-    await ctx.play(cam(ctx, WD.abBox, {}, 0.5));
-    // on a phone the figure is too small for the words: the arrows alone show the tilt
+    // on a phone only the segments, the two arrows and the two slopes stay: the legs and their numbers go
     const n = ctx.narrow;
-    S.up = FIG.arrow(ctx, [-2.4, -0.55], [0.4, 1.55], n ? { off: -9 } : { off: -16, word: 'uphill', wordAt: 'head', wordDx: 14, wordDy: 8 });
-    S.down = n ? FIG.arrow(ctx, [-3.75, 3.1], [-1.5, 2.2], { off: -9 }) : FIG.arrow(ctx, [-5.2, 3.68], [-1.8, 2.32], { off: -16, word: 'downhill', wordDy: 16, wordDx: -8 });
+    const ab = [S.ab, S.abM, ...S.A.mobs, ...S.B.mobs].filter(Boolean);
+    await ctx.play(AnimGroup([S.cdW.hide(), ...(n ? [...ab.map((m) => FadeIn(m, { to: 1, runTime: 0.5 })), fadeOf(S.cdL.mobs, 0.5)]
+      : [...ab, ...S.abL.mobs].filter((m) => m.scene).map((m) => E.Transform(m, { opacity: 1 }, { runTime: 0.5 })))]));
+    await ctx.play(cam(ctx, n ? WD.signBoxN : WD.abBox, {}, 0.5));
+    // the arrows alone show the tilt (a word beside them landed on a leg); CD's runs between its slope and D
+    S.up = FIG.arrow(ctx, [-2.4, -0.55], [0.4, 1.55], { off: n ? -9 : -16 });
+    S.down = FIG.arrow(ctx, [-3.9, 3.16], [-1.6, 2.24], { off: n ? -9 : -16 });
     await ctx.play(LaggedStart([S.up.show(), S.down.show()], { lagRatio: 0.5 }));
     await ctx.play(AnimGroup([Indicate(S.abM, { scale: 1.3, runTime: 0.8 }), Indicate(S.cdM, { scale: 1.3, runTime: 0.8 })]));
   });
@@ -421,21 +453,22 @@
   const L_BOTH = `${teal('m')} = \\dfrac{${pink('2 - (-1)')}}{${gold('1 - (-3)')}}`;
   const L_34 = `${teal('m')} = ${teal('\\dfrac{3}{4}')}`;
   beat('p-names', {
-    learn: 'Name the points as in the Distance Formula: the left one $P_1(x_1, y_1)$ and the right one $P_2(x_2, y_2)$.',
+    learn: 'To skip counting squares and use coordinates alone, name the points as in the Distance Formula: left $P_1(x_1, y_1)$, right $P_2(x_2, y_2)$.',
     teach: 'Find the new names P₁ and P₂.',
-    ask: 'How do we name the two points to work with their coordinates?',
-    answer: 'As in the Distance Formula: the left point is P₁(x₁, y₁) and the right one P₂(x₂, y₂), read "P one", "x one" and so on.',
+    ask: 'Why do we give the two points new names, and what are they?',
+    answer: 'To find the run and the rise from coordinates alone, without counting squares on a grid. As in the Distance Formula: the left point is P₁(x₁, y₁) and the right one P₂(x₂, y₂), read "P one", "x one" and so on.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(fadeOf([S.cd, S.cdM, S.cdL.mobs, S.C.mobs, S.D.mobs, S.up.mobs, S.down.mobs], 0.5));
+    await ctx.play(AnimGroup([fadeOf([S.cd, S.cdM, S.cdL.mobs, S.C.mobs, S.D.mobs, S.up.mobs, S.down.mobs], 0.5),
+      ...(ctx.narrow ? S.abL.mobs.map((m) => FadeIn(m, { to: 1, runTime: 0.5 })) : [])]));
     const u = ctx.uiScale, sz = sizeOf(ctx, 18, 14);
     // the tags take the places of the names A and B, which fade (formula-ab brings them back with coordinates)
     S.tag1 = new Label(TAG1, { at: WD.A, size: sz, color: K.text, align: 'right', dx: -12 * u, dy: 10 * u, z: 22 });
     S.tag2 = new Label(TAG2, { at: WD.B, size: sz, color: K.text, align: 'left', dx: 12 * u, dy: -8 * u, z: 22 });
     S.eqs = eqsOf(ctx);
-    await ctx.play(cam(ctx, WD.abBox, S.eqs.inset(), 0.6));
+    await ctx.play(cam(ctx, abBox(ctx), S.eqs.inset(), 0.6));
     await ctx.play(AnimGroup([fadeOf([S.A.label, S.B.label], 0.4),
       LaggedStart([Write(S.tag1, { runTime: 0.6 }), Write(S.tag2, { runTime: 0.6 })], { lagRatio: 0.5 })]));
   });
@@ -461,7 +494,7 @@
   });
 
   beat('m-name', {
-    learn: 'Slope gets its own letter, $m$. So $m = \\frac{y_2 - y_1}{x_2 - x_1}$: the y\'s on top, the x\'s below, each in the same order.',
+    learn: 'Slope gets its own letter, $m$: $m = (y_2 - y_1)/(x_2 - x_1)$. The y\'s on top, the x\'s below, $P_2$\'s coordinate first in both.',
     teach: 'Watch the word slope become m.',
     ask: 'What letter stands for slope, and how is the formula written with it?',
     answer: 'm. For a line through P₁(x₁, y₁) and P₂(x₂, y₂), m = (y₂ − y₁)/(x₂ − x₁): the y\'s on top, the x\'s below, with P₂\'s coordinate first in both.',
@@ -489,13 +522,13 @@
   });
 
   beat('formula-ab-run', {
-    learn: 'Below goes B\'s x-coordinate minus A\'s: $1 - (-3)$. So $m = \\tfrac{3}{4}$, the same slope we counted on the grid.',
+    learn: 'Below goes B\'s x-coordinate minus A\'s: $1 - (-3) = 4$. On top, $2 - (-1) = 3$. So $m = \\tfrac{3}{4}$, the slope we counted.',
     teach: 'Watch 1 and −3 fly into the bottom.',
     ask: 'What goes below, and what is the slope of AB?',
     answer: 'B\'s x-coordinate minus A\'s: 1 − (−3) = 4. With 2 − (−1) = 3 on top, m = 3/4, the slope counted on the grid.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('1 - (-3)'), TT('m', 'tex'), TT('\\tfrac{3}{4}')]);
+    paint(ctx, [TG('1 - (-3)'), TP('2 - (-1)'), TT('\\tfrac{3}{4}')]);
     ctx.say();
     await ctx.play(S.eqs.replace('f', L_BOTH, { extra: [S.B.label, S.A.label], key: [['x_2', null], ['x_1', null], [null, '1'], [null, '-3']], runTime: 1.2 }));
     await ctx.play(S.eqs.add(L_34, { id: 'v', runTime: 0.6 }).anim);
@@ -504,16 +537,16 @@
 
   const ORDER = [{ id: 'same', text: 'No, m stays the same' }, { id: 'flip', text: 'Yes, m changes sign' }];
   const ORDER_SAY = {
-    same: 'Right: from D to C, $m = \\frac{4 - 2}{-6 - (-1)} = \\frac{2}{-5}$, again $-\\tfrac{2}{5}$. Both differences change sign, and the signs cancel.',
-    flip: 'Both differences change sign, so the signs cancel: $\\frac{4 - 2}{-6 - (-1)} = \\frac{2}{-5}$, the same $-\\tfrac{2}{5}$.',
+    same: 'Right: in the new line, $m$ is $-\\tfrac{2}{5}$ again. Both differences change sign, and the signs cancel, so in the formula either point can be $P_1$.',
+    flip: 'No change: in the new line, $m$ is $-\\tfrac{2}{5}$ again. Both differences change sign, and the signs cancel, so in the formula either point can be $P_1$.',
   };
   const L_CD = `${teal('m')} = \\dfrac{${pink('2 - 4')}}{${gold('-1 - (-6)')}} = ${teal('-\\dfrac{2}{5}')}`;
   const L_DC = `${teal('m')} = \\dfrac{${pink('4 - 2')}}{${gold('-6 - (-1)')}} = \\dfrac{${pink('2')}}{${gold('-5')}} = ${teal('-\\dfrac{2}{5}')}`;
   beat('order', {
-    learn: 'Here C is $P_1$ and D is $P_2$: $m = -\\tfrac{2}{5}$. If we swap them, with D as $P_1$ and C as $P_2$, does $m$ change?',
+    learn: 'With C as $P_1$, $m = -\\tfrac{2}{5}$. But we named the left point $P_1$. What if we break that rule, with D as $P_1$ and C as $P_2$? Does $m$ change?',
     teach: 'Tap one of the two boxes below.',
-    ask: 'With C(−6, 4) as P₁ and D(−1, 2) as P₂, m = −2/5. If D is P₁ and C is P₂ instead, does m change?',
-    answer: 'No. m = (4 − 2)/(−6 − (−1)) = 2/(−5) = −2/5 again: both differences change sign, and a negative over a negative gives back the same fraction.',
+    ask: 'With C(−6, 4) as P₁ and D(−1, 2) as P₂, m = −2/5. If we break the left-first rule, with D as P₁ and C as P₂, does m change?',
+    answer: 'No. m = (4 − 2)/(−6 − (−1)) = 2/(−5) = −2/5 again: both differences change sign, and the signs cancel. So in the formula either point can be P₁; only counting squares needs the left-to-right rule.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TT('m', 'tex'), TT('-\\tfrac{2}{5}')]);
@@ -524,12 +557,12 @@
     S.cd = segOf(WD.C, WD.D);
     S.cdL = cdLegs(ctx);
     const w = (S.orderW = options(ctx, ORDER));
-    await ctx.play(cam(ctx, WD.abBox, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.5));
+    await ctx.play(cam(ctx, cdBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.5));
     await ctx.play(AnimGroup([S.C.show(), S.D.show(), Create(S.cd, { runTime: 0.6 }), S.cdL.show({ runTime: 0.6 })]));
     await ctx.play(S.eqs.add(L_CD, { id: 'cd' }).anim);
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'same' });
-    paint(ctx, [TT('-\\tfrac{2}{5}')]);
+    paint(ctx, [TT('m', 'tex'), TT('-\\tfrac{2}{5}')]);
     ctx.say(ORDER_SAY[g] || ORDER_SAY.same, 'Swapping the points leaves m the same.');
     await ctx.play(w.reveal('same'));
     await ctx.play(S.eqs.add(L_DC, { id: 'dc' }).anim);
@@ -553,8 +586,8 @@
     paint(ctx);
     ctx.say();
     await ctx.play(AnimGroup([S.orderW.hide(), S.eqs.clear(), fadeOf([S.cd, S.cdL.mobs, S.C.mobs, S.D.mobs], 0.5)]));
-    const w = (S.flatW = options(ctx, FLAT));
-    await ctx.play(cam(ctx, WD.abBox, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.5));
+    const w = (S.flatW = rowOptions(ctx, FLAT));
+    await ctx.play(cam(ctx, ctx.narrow ? WD.flatBoxN : WD.abBox, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.5));
     S.hl = S.gp.line(WD.H1, WD.H2, { color: K.text, width: 2.5 });
     S.h1 = S.gp.point('h1', WD.H1, { name: '', coords: true, nameDeg: 90, size: ptSize(ctx) });
     S.h2 = S.gp.point('h2', WD.H2, { name: '', coords: true, nameDeg: ctx.narrow ? 270 : 300, size: ptSize(ctx) });
@@ -575,7 +608,7 @@
   const ST_KEYS = ['up', 'down', 'flat'];
   const stDone = () => ST_KEYS.every((k) => S.stSeen && S.stSeen[k]);
   const stText = () => `${dotMark(S.stSeen.up)} steep uphill     ${dotMark(S.stSeen.down)} steep downhill     ${dotMark(S.stSeen.flat)} nearly flat`;
-  const ST_DONE = 'The steeper the line, the farther $m$ is from 0. Near straight up, $m$ runs into the dozens.';
+  const ST_DONE = 'Uphill, $m$ is positive; downhill, negative. The steeper the line, the farther $m$ is from 0; near straight up, it runs into the dozens.';
   beat('steeper', {
     learn: 'Drag the white dot to turn the line about O. Make it steep uphill, steep downhill and nearly flat, and watch $m$.',
     teach: 'Drag the dot to turn the line.',
@@ -638,7 +671,7 @@
 
   const VERT = [{ id: 'undef', text: 'It doesn\'t have one' }, { id: 'zero', text: '0' }, { id: 'big', text: 'A huge number, like 1000' }];
   const VERT_SAY = {
-    undef: 'Right: the rise is 6 but the run is 0, and 6 divided by 0 has no answer. A vertical line\'s slope is undefined.',
+    undef: 'Right: the rise is 6 but the run is 0. No number times 0 makes 6, so 6 ÷ 0 has no answer: we say the slope is undefined.',
     zero: '0 is a flat line\'s slope. Here the run is 0, not the rise, and $\\tfrac{6}{0}$ has no value: the slope is undefined.',
     big: 'Nearly vertical lines have huge slopes, but no number fits vertical itself: $\\tfrac{6}{0}$ has no value. It\'s undefined.',
   };
@@ -697,7 +730,7 @@
     return m;
   }
   beat('confess', {
-    learn: 'I have to confess: the card said every line\'s direction gets a number, but a vertical line\'s doesn\'t. Slope is only for nonvertical lines.',
+    learn: 'I have to confess: the card said every line gets a number, but a vertical line doesn\'t. Slope is only for nonvertical (not vertical) lines.',
     teach: 'Read the corrected card.',
     ask: 'What did the slope card get wrong, and how is it corrected?',
     answer: 'It said every line\'s direction gets a number, but a vertical line has no slope. Slope is defined only for nonvertical lines (lines that aren\'t vertical), and the card now says so.',
@@ -732,18 +765,21 @@
     S.pT = S.yp.point('T', WD.T, { coords: true, nameDeg: 200, size: sz });
   };
   // ST's slope inside its triangle, near the top where it is widest (outside, it sat on the axis number −6)
-  // (on a phone's cut-down plane, where the triangle is too thin for it, outside on the left, where no number is written)
-  const ytSlope = (ctx, out) => (out ? slopeLab(ctx, WD.S, WD.T, '-2', -0.9, 0.6) : slopeLab(ctx, WD.S, WD.T, '-2', 0.6, 0.3));
+  // (on a phone's cut-down plane, where the triangle is too thin for it, right of T, well below the x-axis's numbers)
+  const ytSlope = (ctx, out) => (out ? new Label(teal('-2'), { at: [-3.1, -2.2], size: sizeOf(ctx, 22, 18), color: K.teal, z: 22 }) : slopeLab(ctx, WD.S, WD.T, '-2', 0.6, 0.3));
+  // the formula with S as P₁ and T as P₂: the coordinates fly in (your-turn), then the two differences are worked out (your-turn-why)
+  const L_ST1 = `${teal('m')} = \\dfrac{${pink('-2 - 2')}}{${gold('-4 - (-6)')}}`;
+  const L_ST2 = `${teal('m')} = \\dfrac{${pink('-4')}}{${gold('2')}} = ${teal('-2')}`;
   const YT = [{ id: 'm2', text: '-2', tex: true }, { id: 'p2', text: '2', tex: true }, { id: 'mhalf', text: '-\\dfrac{1}{2}', tex: true }];
   const YT_SAY = {
-    m2: 'Right: from S to T the run is $-4 - (-6) = 2$ and the rise is $-2 - 2 = -4$. The slope is $\\tfrac{-4}{2} = -2$.',
+    m2: 'Right: from S to T the run is $-4 - (-6) = 2$ and the rise is $-2 - 2 = -4$. The slope is −4/2 = −2.',
     p2: 'Tempting, but no. The next step shows why.',
-    mhalf: 'That\'s run over rise, $\\tfrac{2}{-4}$. Slope is rise over run: $\\tfrac{-4}{2} = -2$.',
+    mhalf: 'That\'s run over rise, 2/(−4). Slope is rise over run: −4/2 = −2.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Side ST of a triangle runs from $S(-6, 2)$ to $T(-4, -2)$. What is the slope of ST?',
+    learn: 'Your turn. Segment ST runs from $S(-6, 2)$ to $T(-4, -2)$. What is its slope?',
     teach: 'Tap one of the three boxes below.',
-    ask: 'Side ST of a triangle runs from S(−6, 2) to T(−4, −2). What is its slope?',
+    ask: 'Segment ST runs from S(−6, 2) to T(−4, −2). What is its slope?',
     answer: '−2: the run is −4 − (−6) = 2 and the rise is −2 − 2 = −4, so the slope is −4/2 = −2. The tempting answer is 2, which drops the sign of the downhill rise.',
   }, async (ctx) => {
     begin(ctx);
@@ -751,31 +787,36 @@
     await wipe(ctx, 0.5);
     ctx.say();
     S.yp = ytPlane(ctx);
-    const w = (S.ytW = options(ctx, YT, { markWrong: true }));
-    camNow(ctx, ytBox(ctx), { bottom: w.inset().bottom });
+    S.eqs = eqsOf(ctx, { maxNarrow: 2 });
+    const w = (S.ytW = rowOptions(ctx, YT, { markWrong: true }));
+    camNow(ctx, ytBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }));
     await ctx.play(S.yp.show({ runTime: 0.9 }));
     ytPoints(ctx);
     S.st = segOf(WD.S, WD.T);
     await ctx.play(Succession([AnimGroup([S.pS.show(), S.pT.show()]), Create(S.st, { runTime: 0.6 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'm2' });
-    paint(ctx);
+    paint(ctx, [TG('-4 - (-6)'), TP('-2 - 2')]);
     ctx.say(YT_SAY[g] || YT_SAY.m2, 'The slope of ST is −2.');
     await ctx.play(w.reveal('m2'));
+    // the formula, then S's and T's coordinates fly into it (S is P₁, T is P₂)
+    await ctx.play(S.eqs.add(L_M, { id: 'st', runTime: 0.6 }).anim);
+    await ctx.play(S.eqs.replace('st', L_ST1, { extra: [S.pT.label, S.pS.label],
+      key: [['y_2', null], ['y_1', null], ['x_2', null], ['x_1', null], [null, '-2'], [null, '2'], [null, '-4'], [null, '-6']], runTime: 1.2 }));
     await ctx.wait(1);
   });
 
   beat('your-turn-why', {
-    learn: '2 is tempting: the sizes 4 and 2 are right. But ST goes downhill from left to right, so its rise is −4 and its slope must be negative: −2.',
+    learn: '2 is tempting: 2 across and 4 down are right. But ST goes downhill, so its rise is −4 and its slope is −4/2 = −2.',
     teach: 'Follow the dot from S to T.',
     ask: 'Why is the slope of ST −2 and not 2?',
     answer: 'Going from S (the left point) to T, the segment moves 2 across and 4 down. A rise that goes down is negative, −4, so the slope is −4/2 = −2. A downhill segment always has a negative slope.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, RR());
+    paint(ctx, [TP('rise', 'text'), TP('−4', 'text'), TT('−2', 'text')]);
     ctx.say();
     await ctx.play(S.ytW.hide());
-    await ctx.play(cam(ctx, ytBox(ctx), {}, 0.5));
+    await ctx.play(cam(ctx, ytBox(ctx), S.eqs.inset(), 0.5));
     S.ytL = CH17.legs(ctx.scene, WD.S, WD.T, { corner: 'h', colorRun: K.gold, colorRise: K.pink, labels: { run: 'value', rise: 'value' }, arrows: true, size: legLab(ctx) });
     S.ytL.rise.set({ away: [-10, 0], labelAt: 0.3 });
     const dot = (S.walker = new E.Dot(WD.S, { r: 6, style: { fill: K.text, stroke: 'none', width: 0 }, z: 12 }));
@@ -784,6 +825,8 @@
     // the legs draw one after the other (each with its arrowhead) while the dot walks them: 2 across, then 4 down
     await ctx.play(AnimGroup([S.ytL.show({ runTime: 1, lag: 1 }),
       Succession([E.MoveAlong(dot, [WD.S, corner], { runTime: 1 }), E.Wait(0.2), E.MoveAlong(dot, [corner, WD.T], { runTime: 1 })])]));
+    // the two differences worked out: −2 − 2 is the rise −4, −4 − (−6) the run 2
+    await ctx.play(S.eqs.replace('st', L_ST2, { key: [['-2 - 2', null], ['-4 - (-6)', null]], runTime: 1.2 }));
     S.ytM = ytSlope(ctx, ctx.narrow);
     await ctx.play(Write(S.ytM, { runTime: 0.5 }));
   });
@@ -801,7 +844,7 @@
     answer: 'The slope of its path is 12/15 = 4/5 = 0.8, so it climbs 0.8 meter for every meter forward. 1.25 = 15/12 is run over rise; 3 = 15 − 12 subtracts instead of dividing.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TT('0.8')]);
+    paint(ctx, [TT('\\tfrac{12}{15}'), TT('\\tfrac{4}{5}'), TT('0.8')]);
     await wipe(ctx, 0.5);
     ctx.say();
     S.eqs = eqsOf(ctx);
@@ -815,12 +858,14 @@
     await ctx.play(S.eqs.add(`${teal('m')} = ${teal('\\dfrac{12}{15}')}`, { id: 'r' }).anim);
     await ctx.play(S.eqs.note('\\div 3', { id: 'n3', near: 'r' }).anim);
     await ctx.play(S.eqs.replace('r', `${teal('m')} = ${teal('\\dfrac{4}{5}')} = ${teal('0.8')}`, { key: [['12', '4'], ['15', '5']], runTime: 1.2 }));
-    const w = (S.steepW = options(ctx, STEEP));
+    // the "÷ 3" note has done its work
+    await ctx.play(S.eqs.remove('n3'));
+    const w = (S.steepW = rowOptions(ctx, STEEP));
     w.setDraft(S.steep); w.lock();
     await ctx.play(cam(ctx, WD.climbBox, ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 1.2);
-    paint(ctx, [TT('0.8'), TT('\\tfrac{12}{15}')]);
+    paint(ctx, [TT('0.8'), TT('\\tfrac{12}{15}'), TT('\\tfrac{4}{5}')]);
     ctx.say(RESOLVE_SAY[S.steep] || RESOLVE_SAY.p08, 'It climbs 0.8 meter per meter.');
     await ctx.play(w.reveal('p08'));
     await ctx.play(S.legs.flash('both'));
@@ -828,7 +873,7 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    'Slope $m = \\frac{\\text{rise}}{\\text{run}} = \\frac{y_2 - y_1}{x_2 - x_1}$, the same for any two points of the line.',
+    'Slope $m = \\dfrac{\\text{rise}}{\\text{run}} = \\dfrac{y_2 - y_1}{x_2 - x_1}$, the same for any two points of the line.',
     'Uphill lines have positive slopes, downhill lines negative ones, horizontal lines 0.',
     'A vertical line has no slope: its slope is undefined.',
   ];
@@ -853,7 +898,7 @@
     answer: 'The next lesson shows that two lines that aren\'t vertical are perpendicular exactly when their slopes multiply to −1: (1/2)(−2) = −1. Parallel lines have equal slopes.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx);
+    paint(ctx, [TT('\\tfrac{1}{2}'), TT('-2', 'tex')]);
     await wipe(ctx);
     ctx.say();
     S.yp = ytPlane(ctx, true);

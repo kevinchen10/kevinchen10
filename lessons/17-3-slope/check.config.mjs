@@ -2,18 +2,25 @@
 // at the end) and the drags of the two explores (world points are plane coordinates, the same on every stage).
 const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
 
-// The world box of the picture on stage in each beat (null where the stage holds only text).
-const HOOK = [[-8.8, -2.4], [17.6, 13.2]];
+// The world box of the picture on stage in each beat (null where the stage holds only text). Where a phone frames less than a
+// laptop (the hook, AB, CD, the two slopes), the box is the part both show.
+const HOOK = [[-4.5, -2.4], [16.5, 13.2]];
 const CLIMB = [[-2.6, -2], [17.6, 14.6]];
 const AB = [[-7.6, -3.6], [6.6, 5.6]];
+const ABN = [[-5.2, -2.4], [3, 3.4]];
+const CDN = [[-7.6, 0.6], [0.8, 5.2]];
+const ABG = [[-4.4, -2.2], [2.4, 3.2]];
+const CDG = [[-7, 0.8], [0.4, 4.8]];
+const SIGN = [[-7, -2.2], [2.4, 5]];
 const ST = [[-5.6, -4.6], [5.6, 5.1]];
 const YT = [[-7.6, -3.6], [9.6, 5.6]];
+const STN = [[-7.6, -3.2], [1.2, 3.6]];
 const BOXES = {
   plane: HOOK, vstol: HOOK, 'steep-guess': HOOK,
-  path: CLIMB, 'run-rise': CLIMB, 'left-right': CLIMB, 'slope-def': CLIMB, 'two-points': CLIMB, 'same-angles': CLIMB, 'why-same': CLIMB,
-  'ab-guess': AB, 'cd-guess': AB, sign: AB, 'p-names': AB, formula: AB, 'm-name': AB, 'formula-ab': AB, 'formula-ab-run': AB, order: AB,
-  flat: AB, steeper: ST, 'vertical-guess': AB, confess: AB,
-  'your-turn': YT, 'your-turn-why': YT, resolve: CLIMB, teaser: YT,
+  path: CLIMB, 'run-rise': CLIMB, 'left-right': CLIMB, 'slope-def': CLIMB, 'two-points': CLIMB, 'similar-idea': CLIMB, 'same-angles': CLIMB, 'why-same': CLIMB,
+  'ab-guess': ABG, 'cd-guess': CDG, sign: SIGN, 'p-names': ABN, formula: ABN, 'm-name': ABN, 'formula-ab': ABN, 'formula-ab-run': ABN, order: CDN,
+  flat: [[-6.2, -0.8], [2.9, 4.4]], steeper: ST, 'vertical-guess': AB, confess: AB,
+  'your-turn': STN, 'your-turn-why': STN, resolve: CLIMB, teaser: YT,
 };
 
 async function drags(h, steps, label, after) {

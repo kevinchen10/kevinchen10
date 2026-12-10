@@ -16,26 +16,30 @@
   // ---------------------------------------------------------------- the world: every coordinate the lesson uses
   F.W = {
     // the hook, in meters: the runway, the climb along y = 0.8x, the 15 m across and 12 m up
-    hookBox: [-8.8, -2.4, 17.6, 13.2],
+    hookBox: [-8.8, -2.4, 17.6, 13.2], hookBoxN: [-4.5, -2.4, 16.5, 13.2],
     top: [15, 12], climbEnd: [11, 8.8],
     // the climb on a grid: the path is the ray from O through (15, 12)
     climbBox: [-2.6, -2, 17.6, 14.6], pathEnd: [16.5, 13.2],
-    // the track the two dots ride on: x moves in steps of 1.25, y in steps of 1
-    segA: [-1.25, -1], segB: [16.25, 13], snapT: 1 / 14,
+    // the track the two dots ride on, from O along the path: x moves in steps of 1.25, y in steps of 1
+    segA: [0, 0], segB: [16.25, 13], snapT: 1 / 13,
     U0: [5, 4], V0: [15, 12],
     // the two slope triangles: (0, 0) to (5, 4), and (5, 4) to (15, 12)
     O: [0, 0], c1: [5, 0], c2: [15, 4],
     // segments AB (uphill) and CD (downhill), side by side on one plane
     A: [-3, -1], B: [1, 2], C: [-6, 4], D: [-1, 2],
     abPlane: { x: [-7, 6], y: [-3, 5] }, abBox: [-7.6, -3.6, 6.6, 5.6],
+    // on a phone each beat frames only what it uses: AB alone (closer in the guesses, before the wider tags and coordinates
+    // arrive), CD alone, or both (sign)
+    abBoxG: [-4.4, -2.2, 2.4, 3.2], cdBoxG: [-7, 0.8, 0.4, 4.8], abPlaneN: { x: [-7, 2.6], y: [-2.5, 5] }, flatBoxN: [-6.2, -0.8, 2.9, 4.4],
+    abBoxN: [-5.2, -2.4, 3, 3.4], cdBoxN: [-7.6, 0.6, 0.8, 5.2], signBoxN: [-7, -2.2, 2.4, 5],
     // a horizontal line and a vertical line on the same plane
     H1: [-5, 3], H2: [2, 3], V1: [3, -2], V2: [3, 4],
     // the line turned about O: its dot rides a circle of radius 3.5
     stPlane: { x: [-5, 5], y: [-4, 4.5] }, stBox: [-5.6, -4.6, 5.6, 5.1], stR: 3.5, stFrom: -88, stTo: 88, st0: 30,
     // your turn: side ST of triangle RST; R joins in the teaser
-    R: [8, 4], S: [-6, 2], T: [-4, -2], ytPlane: { x: [-7, 9], y: [-3, 5] }, ytBox: [-7.6, -3.6, 9.6, 5.6], ytBoxN: [-8.8, -3.6, 9.6, 5.6], ytPlaneS: { x: [-9, 2], y: [-3, 4] }, ytBoxS: [-9.6, -3.6, 2.6, 4.6],
+    R: [8, 4], S: [-6, 2], T: [-4, -2], ytPlane: { x: [-7, 9], y: [-3, 5] }, ytBox: [-7.6, -3.6, 9.6, 5.6], ytBoxN: [-8.8, -3.6, 9.6, 5.6], ytPlaneS: { x: [-9, 2], y: [-3, 4] }, ytBoxS: [-8.8, -3.2, 1.2, 3.6],
   };
-  // the point of the track at parameter k (k = 0 … 14): x = −1.25 + 1.25k, y = −1 + k
+  // the point of the track at parameter k (k = 0 … 13): x = 1.25k, y = k
   F.track = (k) => [F.W.segA[0] + 1.25 * k, F.W.segA[1] + k];
 
   // ---------------------------------------------------------------- the hook: a gray runway, our white outline of an
@@ -69,7 +73,7 @@
     const path = Line([0, 0.35], [11, 9.15], { stroke: K.text, width: 1.5, dash: '6 6', z: 5 });
     const plane = [mk(body), mk(wing)];
     // on a phone the note wraps onto two lines, clear of the Continue zone
-    const note = E.Text('our sketch; the original is a photograph of a VSTOL plane', Object.assign({ at: [-8, -0.35], align: 'left', size: sz, color: K.muted, dy: 22 * u, z: 22 }, ctx.narrow ? { width: 190, valign: 'top', dy: 10 * u } : {}));
+    const note = E.Text('our sketch; the original is a photograph of a VSTOL plane', Object.assign({ at: [ctx.narrow ? -4.3 : -8, -0.35], align: 'left', size: sz, color: K.muted, dy: 22 * u, z: 22 }, ctx.narrow ? { width: 190, valign: 'top', dy: 10 * u } : {}));
     // the rest of the path, and the 15 m and 12 m it covers
     const more = Line([11, 9.15], [15, 12.35], { stroke: K.text, width: 1.5, dash: '6 6', z: 5 });
     const across = Line([0, 0], [15, 0], { stroke: K.muted, width: 1.2, dash: '4 4', z: 5 });
@@ -103,9 +107,9 @@
       const y = y0 + i * step;
       const w = root.W.measure(`\\mathbf{${c}}`, { tex: true, size: big * u }).w;
       const rw = root.W.measure(rest, { size: small * u }).w;
-      widest = Math.max(widest, w + 2 * u + rw);
+      widest = Math.max(widest, w + rw);
       letters.push(new E.Label(`\\mathbf{${c}}`, { space: 'hud', at: [x0, y], align: 'left', valign: 'top', size: big, color: K.text, z: 30 }));
-      rests.push(E.Text(rest, { space: 'hud', at: [x0 + w + 2 * u, y + (big - small) * 0.55 * u], align: 'left', valign: 'top', size: small, color: K.text, z: 30 }));
+      rests.push(E.Text(rest, { space: 'hud', at: [x0 + w, y + (big - small) * 0.55 * u], align: 'left', valign: 'top', size: small, color: K.text, z: 30 }));
     });
     const V = { letters, rests, mobs: [...letters, ...rests] };
     V.show = () => Succession([LaggedStart(letters.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.4 }),
