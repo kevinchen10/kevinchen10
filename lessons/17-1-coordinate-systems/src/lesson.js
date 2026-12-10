@@ -53,16 +53,28 @@
   // the column beside the figure (right on a laptop, above it on a phone)
   const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 20 : 24, gap: ctx.narrow ? 6 : 10, width: 240 }, o));
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 17 : 20, place: ctx.narrow ? 'top' : 'right' });
-  const MAP = WD.mapBox, PLANE = WD.planeBox;
+  const MAP = WD.mapBox, PLANE = WD.planeBox, LINE = WD.lineBox, LINE_DIM = WD.lineDimBox;
   // the plane: both axes from −6 to 6, numbered every 1, a faint grid, the quadrant numerals (each part is shown when its beat comes)
   const makePlane = (ctx) => CH17.plane(ctx.scene, { x: WD.span, y: WD.span, grid: { every: 1 }, quadrants: true });
   // the 0 under the crossing (the plane never writes 0; on the one numbered line it is needed, until O takes its place)
+  // (shift 0: centered under the crossing; shift 1: below-left of it, where O will sit, so the upright y-axis does not cross it)
   const zeroLabel = (ctx) => {
     const lab = new Label('0', { at: [0, 0], size: ctx.narrow ? 13 : 15, color: K.muted, z: 3 });
-    lab.addUpdater(() => { const u = ctx.uiScale, m = W.measure('0', { tex: true, size: lab.size * u }); lab.dy = 6 * u + m.h / 2; });
+    lab.shift = 0;
+    lab.addUpdater(() => {
+      const u = ctx.uiScale, m = W.measure('0', { tex: true, size: lab.size * u });
+      lab.dy = (6 - lab.shift) * u + m.h / 2; lab.dx = -lab.shift * (5 * u + m.w / 2);
+    });
     return lab;
   };
   const spotAt = () => [3, S.sy];
+  // a gray number under the x-axis in the plane's own style: on a phone the plane shows only every other number, so the point
+  // at 3 of the distance question gets its number this way while the learner counts the steps
+  const tickLabel = (ctx, v) => {
+    const tex = num(v, 0), lab = new Label(tex, { at: [v, 0], size: ctx.narrow ? 13 : 15, color: K.muted, z: 3 });
+    lab.addUpdater(() => { const u = ctx.uiScale, m = W.measure(tex, { tex: true, size: lab.size * u }); lab.dy = 6 * u + m.h / 2; });
+    return lab;
+  };
 
   // ================================================================== the hook: a map with one spot
   beat('map', {
@@ -82,7 +94,7 @@
 
   const HOW = [{ id: 'n1', text: 'One number' }, { id: 'n2', text: 'Two numbers' }, { id: 'n3', text: 'Three numbers' }];
   beat('how-many', {
-    learn: 'Suppose you had to tell a friend exactly where the spot is, using only numbers. How many numbers would it take on a flat sheet?',
+    learn: 'Suppose you had to say exactly where the spot is, using only numbers. How many numbers would it take on a flat sheet?',
     teach: 'Tap One, Two or Three numbers below.',
     ask: 'To tell someone exactly where a spot on a flat map is, using only numbers, how many numbers do you need?',
     answer: 'Held until the lesson finds out: two. One number fixes only where a spot is from left to right; a second one is needed for its height.',
@@ -101,7 +113,7 @@
 
   // ================================================================== one numbered line
   beat('ruler', {
-    learn: 'Start with one line. The Ruler Postulate pairs its points with numbers, one to one. A point\'s number is its coordinate.',
+    learn: 'Start with one line. The Ruler Postulate gives each point one number, its coordinate, and each number one point.',
     teach: 'Watch the numbered line draw on.',
     ask: 'What does the Ruler Postulate say about the points of a line?',
     answer: 'They can be numbered so that every point gets exactly one number, its coordinate, and every number belongs to exactly one point.',
@@ -130,16 +142,18 @@
     answer: '5: two steps from −2 to 0, then three more to 3. Taking 3 − 2 = 1 forgets that −2 is on the other side of 0, and a distance is never negative.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TT('5')]);
+    paint(ctx);
     ctx.say();
     S.lineDots = WD.line.map((v) => new Dot([v, 0], { r: 6, style: { fill: K.text, stroke: K.black, width: 2 }, z: 12 }));
     S.ask5 = new Label('?', { at: [0.5, 0.5], size: ctx.narrow ? 20 : 24, color: K.muted, z: 22 });
-    await ctx.play(LaggedStart(S.lineDots.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.5 }));
+    S.three = ctx.narrow ? tickLabel(ctx, WD.line[1]) : null;
+    await ctx.play(LaggedStart([...S.lineDots, ...(S.three ? [S.three] : [])].map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.5 }));
     await ctx.play(Write(S.ask5, { runTime: 0.4 }));
     const w = (S.distW = options(ctx, DIST));
-    await ctx.play(cam(ctx, MAP, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(cam(ctx, LINE, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'd5' });
+    paint(ctx, [TT('5')]); // teal starts with the reveal, never in the question
     ctx.say(DIST_SAY[g] || DIST_SAY.d5, 'The two points are 5 apart.');
     await ctx.play(w.reveal('d5'));
     S.br = FIG.bracket(ctx, WD.line[0], WD.line[1], teal('5'), K.teal);
@@ -148,41 +162,51 @@
   });
 
   beat('abs', {
-    learn: 'The Ruler Postulate says it in one rule: a distance is the absolute value of the coordinates\' difference. Here ${\\lvert 3 - (-2) \\rvert = 5}$.',
-    teach: 'Watch the difference turn into 5.',
+    learn: 'The Ruler Postulate gives a rule for this: a distance is the absolute value of the coordinates\' difference. Here that is ${\\lvert 3 - (-2) \\rvert}$.',
+    teach: 'Watch the difference appear.',
     ask: 'How does the Ruler Postulate give the distance between the points at −2 and 3?',
-    answer: 'Subtract one coordinate from the other and take the absolute value: |3 − (−2)| = |3 + 2| = 5. The absolute value keeps a distance from being negative, whichever point comes first.',
-  }, async (ctx) => {
-    begin(ctx);
-    paint(ctx, [TT('5'), ['5', K.teal, 'tex']]);
-    ctx.say();
-    const eq = (S.eqs = eqsOf(ctx));
-    await ctx.play(S.distW.hide());
-    await ctx.play(cam(ctx, MAP, eq.inset(), 0.6));
-    await ctx.play(eq.add('\\lvert 3 - (-2) \\rvert', { id: 'd' }).anim);
-    await ctx.wait(0.4);
-    await ctx.play(eq.replace('d', `\\lvert 3 + 2 \\rvert = ${teal('5')}`, { runTime: 1.2 }));
-    await ctx.play(Indicate(S.br.label, { scale: 1.4, runTime: 0.8 }));
-  });
-
-  beat('one-dim', {
-    learn: 'A line numbered this way is a one-dimensional coordinate system: it runs in one direction, so one number names each of its points.',
-    teach: 'Read the gray words under the line.',
-    ask: 'What is a one-dimensional coordinate system?',
-    answer: 'A line numbered by the Ruler Postulate. It runs in one direction only, so a single number, the coordinate, names each of its points.',
+    answer: 'Subtract one coordinate from the other and take the absolute value: |3 − (−2)|. The absolute value keeps a distance from being negative, whichever point comes first.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([fadeOf([S.lineDots, S.br.mobs], 0.5), S.eqs.clear()]));
-    await ctx.play(cam(ctx, MAP, {}, 0.5));
-    S.way = FIG.oneWay(ctx, 'one direction: one number per point');
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(S.distW.hide());
+    await ctx.play(cam(ctx, LINE, eq.inset(), 0.6));
+    await ctx.play(eq.add('\\lvert 3 - (-2) \\rvert', { id: 'd' }).anim);
+  });
+
+  beat('abs-step', {
+    learn: 'Subtracting −2 is the same as adding 2, so ${\\lvert 3 - (-2) \\rvert = \\lvert 3 + 2 \\rvert = 5}$, the 5 steps we counted.',
+    teach: 'Watch the difference turn into 5.',
+    ask: 'Why does |3 − (−2)| equal |3 + 2|, and what is it?',
+    answer: 'Subtracting −2 is the same as adding 2, so |3 − (−2)| = |3 + 2| = 5, the 5 steps counted from −2 to 3.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('5'), ['5', K.teal, 'tex']]);
+    ctx.say();
+    await ctx.play(S.eqs.replace('d', `\\lvert 3 + 2 \\rvert = ${teal('5')}`, { runTime: 1.2 }));
+    await ctx.play(Indicate(S.br.label, { scale: 1.4, runTime: 0.8 }));
+  });
+
+  beat('one-dim', {
+    learn: 'A line numbered this way is a one-dimensional coordinate system: you can only move along it, so one number names each point.',
+    teach: 'Read the gray words under the line.',
+    ask: 'What is a one-dimensional coordinate system?',
+    answer: 'A line numbered by the Ruler Postulate. You can only move along it, so a single number, the coordinate, names each of its points.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.lineDots, S.br.mobs, S.three], 0.5), S.eqs.clear()]));
+    await ctx.play(cam(ctx, LINE_DIM, {}, 0.5));
+    S.way = FIG.oneWay(ctx, 'along the line only: one number per point');
     await ctx.play(S.way.show());
   });
 
   // ================================================================== a spot off the line
   beat('spot-above', {
-    learn: 'Now a spot off the line, like our map spot. Drop a perpendicular from it to the line; where it lands, its *foot*, is at 3.',
+    learn: 'Our map spot sits off the line, so it has no number yet. Drop a perpendicular to the line: where it lands, its *foot*, is at 3.',
     teach: 'Watch the dashed line drop down.',
     ask: 'A spot sits off the numbered line. How can it be given a number from the line?',
     answer: 'Drop a perpendicular from the spot to the line. The point where it meets the line is its foot; for our spot the foot is at 3.',
@@ -197,7 +221,7 @@
     await ctx.play(S.dx.show({ runTime: 1 }));
   });
 
-  const ENOUGH = [{ id: 'yes', text: 'Yes, 3 pins it down' }, { id: 'no', text: 'No, other spots give 3 too' }];
+  const ENOUGH = [{ id: 'yes', text: 'Yes, 3 is enough' }, { id: 'no', text: 'No, 3 is not enough' }];
   const ENOUGH_SAY = {
     no: 'Right: every spot straight above or below that foot drops to 3 as well. One number can\'t tell them apart.',
     yes: 'Not quite: every spot straight above or below the foot also drops to 3. Try it in the next step.',
@@ -312,16 +336,16 @@
     ctx.say();
     await ctx.play(S.needW.hide());
     await ctx.play(cam(ctx, PLANE, {}, 0.8));
-    await ctx.play(S.pl.swingY({ runTime: 1.6 }));
+    await ctx.play(AnimGroup([S.pl.swingY({ runTime: 1.6 }), E.tween(S.zero, { shift: 1 }, { runTime: 0.6 })]));
     S.right = AN.arc(ctx.scene, [0, 0], [1, 0], [0, 1], { color: K.text, rpx: ctx.narrow ? 11 : 14, width: 1.6, label: '', right: true, z: 9 });
     await ctx.play(S.right.show());
   });
 
   beat('axes', {
-    learn: 'These two lines are the axes: the flat one is the x-axis, the upright one the y-axis. Together they make a two-dimensional coordinate system.',
+    learn: 'These are the axes, the flat x-axis and the upright y-axis: two directions, so a two-dimensional coordinate system.',
     teach: 'Find x and y at the axes\' ends.',
     ask: 'What are the two numbered lines called, and what do they make together?',
-    answer: 'The axes: the horizontal one is the x-axis and the vertical one the y-axis. Together they form a two-dimensional coordinate system.',
+    answer: 'The axes: the horizontal one is the x-axis and the vertical one the y-axis. Together they form a two-dimensional coordinate system: two directions, so two numbers for each point.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -350,7 +374,7 @@
   // ================================================================== two numbers for the spot
   beat('drop-x', {
     learn: 'Faint grid lines now help us read the numbers. Back to the spot: its perpendicular to the x-axis is the one from before, foot at 3.',
-    teach: 'Watch the gold line drop to 3.',
+    teach: 'Find the gold 3 under the dashed line.',
     ask: 'Where does the perpendicular from the spot to the x-axis land?',
     answer: 'At 3, the same foot as on the single numbered line, since the x-axis is that line.',
   }, async (ctx) => {
@@ -459,14 +483,14 @@
 
   const ORDER = [{ id: 'diff', text: 'No, a different point' }, { id: 'same', text: 'Yes, same two numbers' }];
   const ORDER_SAY = {
-    diff: 'Right: (4, 3) is 4 across and 3 up, a different spot. That\'s why the x-coordinate always comes first.',
+    diff: 'Right: (4, 3) is 4 across and 3 up, a different spot. Order matters, so we agree: the x-coordinate comes first.',
     same: 'Same numbers, different order, different place: (4, 3) is 4 across and 3 up. The order carries meaning.',
   };
   beat('order', {
     learn: 'Swap the two numbers. Is the point (4, 3) the same point as (3, 4)?',
     teach: 'Tap Yes or No below.',
     ask: 'Is the point (4, 3) the same as the point (3, 4)?',
-    answer: 'No: (4, 3) is 4 across and 3 up, a different spot from A(3, 4). The order carries meaning, which is why the x-coordinate always comes first.',
+    answer: 'No: (4, 3) is 4 across and 3 up, a different spot from A(3, 4). Order matters, so we agree that the x-coordinate comes first.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -483,8 +507,10 @@
     paint(ctx, [...XC]);
     ctx.say(ORDER_SAY[g] || ORDER_SAY.diff, '(4, 3) is a different point.');
     await ctx.play(w.reveal('diff'));
-    S.swap = S.pl.point('sw', WD.swapped, { name: '', color: K.truth, coords: true, nameDeg: -40, size: ctx.narrow ? 16 : 18 });
-    await ctx.play(S.swap.show());
+    // on a phone the label goes to the right of the dot, clear of the letter x at the axis end
+    S.swap = S.pl.point('sw', WD.swapped, { name: '', color: K.truth, coords: true, nameDeg: ctx.narrow ? 0 : -40, size: ctx.narrow ? 16 : 18 });
+    // the question is answered: the gray ? goes
+    await ctx.play(AnimGroup([S.swap.show(), S.eqs.replace('o', '(4,\\ 3)', { runTime: 0.8 })]));
     await ctx.wait(1);
   });
 
@@ -498,7 +524,7 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.orderW.hide(), S.eqs.clear(), S.swap.hide(), S.dx.hide(), S.dy.hide()]));
+    await ctx.play(AnimGroup([S.orderW.hide(), S.eqs.clear(), S.swap.hide(), S.dx.hide(), S.dy.hide(), S.spot.hide(), fadeOf(S.aLab, 0.5)]));
     await ctx.play(cam(ctx, PLANE, {}, 0.6));
     const neg = S.pl.part('numbers').filter((l) => l.v < 0);
     const onX = neg.filter((l) => Array.isArray(l.at)); // x numbers sit at fixed points; y numbers follow the turning axis
@@ -538,7 +564,7 @@
   });
 
   beat('quadrants', {
-    learn: 'The axes cut the plane into four quadrants, numbered I, II, III, IV counterclockwise from the upper right.',
+    learn: 'The axes cut the plane into four quadrants, numbered with the Roman numerals I to IV, counterclockwise from the upper right.',
     teach: 'Watch the quadrants light up.',
     ask: 'What are the quadrants, and how are they numbered?',
     answer: 'The four regions the axes cut the plane into. They are numbered I, II, III, IV (Roman numerals for 1 to 4), counterclockwise, starting from the upper right.',
@@ -546,7 +572,9 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(S.eqs.clear());
+    // the tap marker and its mark or miss line go; B, its blue dot and its perpendiculars stay
+    const gb = S.bGuess, keep = (gb.revealMobs || []).slice(0, 2);
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf([gb.mobs.filter((m) => !keep.includes(m))], 0.4)]));
     await ctx.play(cam(ctx, PLANE, {}, 0.5));
     const R = [[0, 0, 6, 6], [-6, 0, 0, 6], [-6, -6, 0, 0], [0, -6, 6, 0]];
     const regs = R.map(([a, b, c, d]) => Poly([[a, b], [c, b], [c, d], [a, d]], { closed: true, stroke: 'none', width: 0, fill: K.text, fillOpacity: 0.12, z: 1 }));
@@ -557,7 +585,7 @@
   const QUAD = [{ id: 'q1', text: 'I' }, { id: 'q2', text: 'II' }, { id: 'q3', text: 'III' }, { id: 'q4', text: 'IV' }];
   const QUAD_SAY = {
     q2: 'Right: B is left of the y-axis and above the x-axis: the upper left, quadrant II.',
-    q1: 'I is the upper right, where both numbers are positive. B\'s x-coordinate is negative, so it\'s in II.',
+    q1: 'I is the upper right. B\'s x-coordinate is negative (left) and its y-coordinate positive (up): quadrant II.',
     q3: 'III is the lower left. B is above the x-axis, since its y-coordinate is 2: quadrant II.',
     q4: 'IV is the lower right. B is left and up: quadrant II.',
   };
@@ -574,7 +602,7 @@
     await ctx.play(cam(ctx, PLANE, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'q2' });
-    paint(ctx, g === 'q3' ? [...YC, TP('2')] : [...XC]);
+    paint(ctx, g === 'q3' ? [...YC, TP('2')] : g === 'q1' ? [...XC, ...YC] : [...XC]);
     ctx.say(QUAD_SAY[g] || QUAD_SAY.q2, 'B is in quadrant II.');
     await ctx.play(w.reveal('q2'));
     await ctx.wait(1);
@@ -598,8 +626,7 @@
     const n = ctx.narrow;
     S.quads = [];
     S.P = WD.signP.slice();
-    await ctx.play(AnimGroup([S.quadW.hide(), fadeOf([S.bGuess.mobs, S.bGuess.revealMobs || []], 0.5), S.bDrops.hide(),
-      S.spot.hide(), fadeOf(S.aLab, 0.5)]));
+    await ctx.play(AnimGroup([S.quadW.hide(), fadeOf([S.bGuess.mobs, S.bGuess.revealMobs || []], 0.5), S.bDrops.hide()]));
     const ro = (S.ro = readoutOf(ctx, [
       { id: 'x', tex: gold('x'), value: () => S.P[0], color: K.gold, dp: 0 },
       { id: 'y', tex: pink('y'), value: () => S.P[1], color: K.pink, dp: 0 },
@@ -681,7 +708,7 @@
   // ================================================================== your turn
   const YT = [{ id: 'xaxis', text: 'On the x-axis' }, { id: 'yaxis', text: 'On the y-axis' }, { id: 'origin', text: 'At the origin O' }, { id: 'q1', text: 'In quadrant I' }];
   const YT_SAY = {
-    xaxis: ['Right: a y-coordinate of 0 means no height at all, so the point sits on the x-axis, like (2, 0) or (−4, 0).', [...YC]],
+    xaxis: ['Right: a y-coordinate of 0 means no height at all, so the point sits on the x-axis, like (3, 0) or (−2, 0).', [...YC]],
     yaxis: ['Tempting, since the letters match, but no. The next step shows why.', []],
     origin: ['Only (0, 0) is at the origin; that needs both coordinates 0. With just $y = 0$, the point is on the x-axis.', [...XY]],
     q1: ['Points in quadrant I have both coordinates positive. A y-coordinate of 0 isn\'t positive: the point is on the x-axis.', [...YC]],
@@ -690,7 +717,7 @@
     learn: 'Your turn. Where is a point whose y-coordinate is 0?',
     teach: 'Tap one of the four places below.',
     ask: 'Where is a point whose y-coordinate is 0?',
-    answer: 'On the x-axis, like (2, 0) or (−4, 0): a y-coordinate of 0 means no height above or below the x-axis. The tempting answer is the y-axis, because the letters match.',
+    answer: 'On the x-axis, like (3, 0) or (−2, 0): a y-coordinate of 0 means no height above or below the x-axis. The tempting answer is the y-axis, because the letters match.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [...YC]);
@@ -713,16 +740,15 @@
     learn: 'The y-axis is tempting because the letters match. But the y-coordinate is a height, and height 0 is the x-axis itself.',
     teach: 'Watch each point drop to height 0.',
     ask: 'Why is a point with y-coordinate 0 on the x-axis and not on the y-axis?',
-    answer: 'The y-coordinate measures height above or below the x-axis. Points such as (−4, 3), (2, −1) and (5, 2) dropped to height 0 all land on the x-axis: (−4, 0), (2, 0), (5, 0).',
+    answer: 'The y-coordinate measures height above or below the x-axis. Points such as (−5, 3), (−2, −2) and (3, 2) dropped to height 0 all land on the x-axis: (−5, 0), (−2, 0), (3, 0).',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [...YC]);
     ctx.say();
     await ctx.play(S.ytW.hide());
-    // the x-axis name would sit on the (5, 0) label; it returns at 'resolve'
-    await ctx.play(AnimGroup([cam(ctx, PLANE, S.eqs.inset(), 0.5), fadeOf([S.pl.part('names')[0]], 0.4)]));
+    await ctx.play(cam(ctx, PLANE, S.eqs.inset(), 0.5));
     S.fall = { t: 0 };
-    S.fallPts = WD.drop.map((q, i) => S.pl.point(`f${i}`, () => [q[0], q[1] * (1 - S.fall.t)], { name: '', nameDeg: 90, size: ctx.narrow ? 16 : 18, coords: (p) => pairC(p) }));
+    S.fallPts = WD.drop.map((q, i) => S.pl.point(`f${i}`, () => [q[0], q[1] * (1 - S.fall.t)], { name: '', nameDeg: 90, size: ctx.narrow ? 11 : 18, coords: (p) => pairC(p) })); // small on a phone, where (−5, 0) and (−2, 0) sit 3 apart
     await ctx.play(LaggedStart(S.fallPts.map((p) => p.show()), { lagRatio: 0.3 }));
     await ctx.wait(0.4);
     await ctx.play(E.tween(S.fall, { t: 1 }, { runTime: 1.8 }));
@@ -731,15 +757,15 @@
 
   // ================================================================== back to the map
   beat('resolve', {
-    learn: 'Back to the map: lay a pair of axes on it and the spot gets two numbers, (3, 4). That\'s what map coordinates do.',
-    teach: 'Watch the axes settle onto the map.',
+    learn: 'Back to the map: lay axes on it and the spot gets two numbers, (3, 4). Two numbers say exactly where it is.',
+    teach: 'Watch the map fade in under the axes.',
     ask: 'How do the axes answer the map question from the start?',
     answer: 'Laid on the map with O as the starting point, the axes give the spot two numbers, its coordinates (3, 4): 3 across and 4 up. Two numbers say exactly where it is.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TG('3'), TP('4')]);
     ctx.say();
-    await ctx.play(AnimGroup([fadeOf(S.fallPts.map((p) => p.mobs), 0.5), S.eqs.clear(), S.pl.hide({ parts: ['grid'] }), FadeIn(S.pl.part('names')[0], { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([fadeOf(S.fallPts.map((p) => p.mobs), 0.5), S.eqs.clear(), S.pl.hide({ parts: ['grid'] })]));
     await ctx.play(cam(ctx, PLANE, {}, 0.6));
     S.map = FIG.map(ctx);
     S.mapA = S.pl.point('A', WD.spot, { name: '' });
@@ -748,7 +774,10 @@
     await ctx.play(AnimGroup([S.mapA.show(), Create(S.map.ring, { runTime: 0.6 })]));
     await ctx.play(S.aDrops.show({ runTime: 0.9 }));
     const u = ctx.uiScale;
-    S.aLab = new Label(`\\mathrm{A}${pairC(WD.spot, 0)}`, { at: WD.spot, align: 'left', size: ctx.narrow ? 17 : 20, color: K.text, dx: 17 * u, dy: 24 * u, z: 22 });
+    // on a phone the plane is small: the label is the pair alone, as the caption says it, a little smaller and close to the spot,
+    // so it ends inside the sheet, clear of the right chevron (to the left it would run into the y-axis)
+    const n = ctx.narrow;
+    S.aLab = new Label(n ? pairC(WD.spot, 0) : `\\mathrm{A}${pairC(WD.spot, 0)}`, { at: WD.spot, align: 'left', size: n ? 14 : 20, color: K.text, dx: (n ? 6 : 17) * u, dy: 24 * u, z: 22 });
     await ctx.play(Write(S.aLab, { runTime: 0.6 }));
   });
 

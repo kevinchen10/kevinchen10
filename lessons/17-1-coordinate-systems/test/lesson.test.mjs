@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 32;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -144,7 +144,7 @@ const red = (page) => page.evaluate(() => { const h = document.getElementById('h
 const lbl = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\s​]/g, ''); }));
 const hasL = async (page, s) => { const t = await lbl(page); assert.ok(t.some((x) => x.includes(s)), `${s} not in ${t.join('|')}`); };
 const at = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); };
-const ORDER = ['quote', 'map', 'how-many', 'ruler', 'line-dist', 'abs', 'one-dim', 'spot-above', 'enough', 'slide-spot', 'need-second', 'y-axis', 'axes',
+const ORDER = ['quote', 'map', 'how-many', 'ruler', 'line-dist', 'abs', 'abs-step', 'one-dim', 'spot-above', 'enough', 'slide-spot', 'need-second', 'y-axis', 'axes',
   'origin', 'drop-x', 'drop-y', 'two-numbers', 'coords-def', 'write', 'order', 'negatives', 'plot-b', 'quadrants', 'which-quadrant', 'signs', 'sign-chart',
   'on-axis', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
 
@@ -158,7 +158,26 @@ test('the number line: the points at −2 and 3 are 5 apart, |3 − (−2)| beco
   }
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await at(page, 'abs');
+  await hasL(page, '∣3−(−2)∣');
+  await at(page, 'abs-step');
   await hasL(page, '∣3+2∣=5');
+  assert.match(await captionOf(page), /^Subtracting −2 is the same as adding 2/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('no hint before a guess: line-dist shows no teal until the reveal; the order question loses its ? once answered', async () => {
+  const teal = (page) => page.evaluate(() => { const h = (document.getElementById('direction').innerHTML + document.getElementById('caption').innerHTML).toLowerCase(); return h.includes('#5cd0b3') || h.includes('rgb(92, 208, 179)'); });
+  const t = await open(LAPTOP, '?mode=teach');
+  await at(t.page, 'line-dist');
+  assert.equal(await teal(t.page), false, 'the direction "Tap 5, 1 or −5 below." carries no teal before the guess');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
+  const { ctx, page, errors } = await guessWith(LAPTOP, 'order', 'diff');
+  assert.match(await captionOf(page), /^Right: \(4, 3\) is 4 across and 3 up, a different spot\. Order matters, so we agree/);
+  const l = await lbl(page);
+  assert.ok(l.some((x) => x === '(4,3)'), `(4,3) without ? in ${l.join('|')}`);
+  assert.ok(!l.some((x) => x.includes('?')), `no ? left in ${l.join('|')}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -254,7 +273,7 @@ test('your turn: y-coordinate 0 is the x-axis; the tempting y-axis gets a red cr
   await at(a.page, 'your-turn-why');
   assert.match(await captionOf(a.page), /^The y-axis is tempting because the letters match\. But the y-coordinate is a height, and height 0 is the x-axis itself\./);
   const t = (await lbl(a.page)).join('|');
-  for (const s of ['(−4,0)', '(2,0)', '(5,0)']) assert.ok(t.includes(s), `${s} in ${t}`);
+  for (const s of ['(−5,0)', '(−2,0)', '(3,0)']) assert.ok(t.includes(s), `${s} in ${t}`);
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'origin');
   assert.match(await captionOf(b.page), /^Only \(0, 0\) is at the origin/);
@@ -269,10 +288,10 @@ test('your turn: y-coordinate 0 is the x-axis; the tempting y-axis gets a red cr
   await ctx.close();
 });
 
-test('the hook is resolved on the map: A(3, 4)', async () => {
+test('the hook is resolved on the map: (3, 4) (A(3, 4) on a laptop)', async () => {
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   await at(page, 'resolve');
-  await hasL(page, 'A(3,4)');
+  await hasL(page, '(3,4)');
   assert.match(await captionOf(page), /^Back to the map/);
   assert.deepEqual(errors, []);
   await ctx.close();

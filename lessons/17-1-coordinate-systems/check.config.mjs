@@ -6,7 +6,11 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 const MAP = [[-6, -5], [6, 5]];
 const PLANE = [[-6, -6], [6, 6]];
 const TEASE = [[-3, 0], [18.6, 12.6]];
-const MAP_BEATS = ['map', 'how-many', 'ruler', 'line-dist', 'abs', 'one-dim', 'spot-above', 'enough', 'slide-spot', 'need-second'];
+const LINE = [[-6, -0.8], [6, 4.4]]; // the number line with the faint spot (the view closes in on it)
+const LINE_DIM = [[-6, -1.8], [6, 4.4]]; // the same, with the gray words under the line
+// spot-above: the map fades away, leaving the line and the spot above it
+const LINE_BEATS = { 'line-dist': LINE, abs: LINE, 'abs-step': LINE, 'one-dim': LINE_DIM, 'spot-above': LINE };
+const MAP_BEATS = ['map', 'how-many', 'ruler', 'enough', 'slide-spot', 'need-second'];
 
 async function drags(h, steps, label) {
   for (let k = 0; k < steps.length; k++) {
@@ -18,7 +22,7 @@ async function drags(h, steps, label) {
 }
 
 export default {
-  figure: (id) => (id === 'takeaway' || id === 'quote' ? null : id === 'teaser' ? TEASE : MAP_BEATS.includes(id) ? MAP : PLANE),
+  figure: (id) => (id === 'takeaway' || id === 'quote' ? null : id === 'teaser' ? TEASE : LINE_BEATS[id] || (MAP_BEATS.includes(id) ? MAP : PLANE)),
   act: {
     'how-many': pick('n2', 'n1'),
     'line-dist': pick('d5', 'd1'),

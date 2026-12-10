@@ -23,13 +23,15 @@
     sheet: [-6, -5, 6, 5],          // the map sheet
     span: [-6, 6],                  // both axes
     mapBox: [-6.6, -5.6, 6.6, 5.6], // the map, the number line and the sliding spot
+    lineBox: [-6.4, -1.8, 6.4, 4.8],  // the number line alone (with the faint spot): wide enough to number every step
+    lineDimBox: [-6.4, -2.4, 6.4, 4.8], // the same, with the gray words under the line
     planeBox: [-6.8, -6.6, 6.8, 6.6],
     signP: [2, 3],                  // where the drag point P starts
     signBounds: [-5.5, -5.5, 5.5, 5.5],
     onAxis: [3, -2],                // slides to (0, −2)
-    drop: [[-4, 3], [2, -1], [5, 2]], // drop to height 0
+    drop: [[-5, 3], [-2, -2], [3, 2]], // drop to height 0: their labels clear the y-axis, the letter x and each other on a phone
     // the free throw, in feet: the ball leaves the hands 7 ft up; the basket is 10 ft up and 15 ft ahead
-    ball: [0, 7], hoop: [15, 10], teaseBox: [-5.4, -2.2, 21.2, 13.2], teaseBoxNarrow: [-7, -2.2, 23.4, 13.2],
+    ball: [0, 7], hoop: [15, 10], teaseBox: [-5.4, -3, 21.2, 13.2], teaseBoxNarrow: [-7, -5.2, 23.4, 13.2],
   };
 
   // ---------------------------------------------------------------- the map sheet: a gray rectangle with one fold line across
@@ -75,16 +77,17 @@
   };
 
   // ---------------------------------------------------------------- the free throw (the next lesson's scene), in feet: the floor,
-  // a stick-figure player with the ball over the head, a pole holding the backboard and the rim, gray dimension marks for 7, 10
-  // and 15 ft, and a gray dashed line from the ball to the basket with a question mark
+  // a stick-figure player with the ball over the head (the arms bend out around the head, which stays clear of the ball), a
+  // pole holding the backboard and the rim, gray dimension marks for 7, 10 and 15 ft, a gray dashed line from the ball to the
+  // basket with a question mark, and a small gray note at the bottom left naming the sketch as a stand-in
   F.freeThrow = (ctx) => {
     const u = ctx.uiScale, sz = ctx.narrow ? 13 : 15, b = F.W.ball, h = F.W.hoop;
     const st = (o = {}) => Object.assign({ stroke: K.text, width: 2, z: 6 }, o);
     const floor = Line([-3, 0], [18.6, 0], st({ stroke: K.muted }));
     const legs = Poly([[-0.9, 0], [-0.25, 3], [0.35, 0]], st());
-    const body = Line([-0.25, 3], [-0.25, 5.1], st());
-    const head = new E.Arc([-0.25, 5.75], 0.55, 0, 360, st());
-    const arms = Poly([[-0.55, 6.6], [-0.25, 5.1], [0.35, 6.6]], st());
+    const body = Line([-0.25, 3], [-0.25, 5], st());
+    const head = new E.Arc([-0.25, 5.45], 0.45, 0, 360, st());
+    const arms = Poly([[-0.55, 6.6], [-0.95, 5.3], [-0.25, 4.75], [0.45, 5.3], [0.35, 6.6]], st());
     const ball = new E.Arc(b, 0.45, 0, 360, st({ stroke: K.text }));
     const pole = Poly([[17.4, 0], [17.4, 11.2], [16.3, 11.2]], st({ stroke: K.muted }));
     const board = Line([16.3, 9.4], [16.3, 12.6], st({ width: 3 }));
@@ -99,6 +102,8 @@
     const dims = [...dim([-2.2, 0], [-2.2, 7], '7 ft', -24, 0), ...dim([18.4, 0], [18.4, 10], '10 ft', 26, 0), ...dim([0, -1.1], [15, -1.1], '15 ft', 0, 15)];
     const gap = Line(b, h, { stroke: K.muted, width: 2, dash: '7 6', z: 7 });
     const ask = new Label('?', { at: [(b[0] + h[0]) / 2, (b[1] + h[1]) / 2], size: ctx.narrow ? 22 : 26, color: K.text, dy: -20 * u, z: 22 });
+    const note = E.Text('a stand-in sketch of a free throw', { at: [-3, -1.1], align: 'left', size: ctx.narrow ? 12 : 14, color: K.muted, dy: 38 * u, z: 22 });
+    dims.push(note);
     return {
       mobs: [...art, ...dims, gap, ask],
       show: () => Succession([LaggedStart(art.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.25 }),
