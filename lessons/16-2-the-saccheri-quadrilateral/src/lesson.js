@@ -130,7 +130,7 @@
 
   // ================================================================== the quadrilateral and its parts
   beat('biperp', {
-    learn: 'Here is his special quadrilateral. Start with a segment AB. At A and at B, raise segments AD and BC perpendicular to AB. Then join D to C.',
+    learn: 'He started from this kind of quadrilateral. Draw AB, raise AD and BC perpendicular to it at A and B, then join D to C.',
     teach: 'Raise AD and BC ⊥ AB, then join DC.',
     ask: 'How is Saccheri’s quadrilateral drawn?',
     answer: 'Draw a segment AB, raise segments AD and BC perpendicular to it at A and at B, and join D to C.',
@@ -245,7 +245,7 @@
     learn: 'So, without the Parallel Postulate, what can be proved about $\\angle C$ and $\\angle D$? Tap a box below. We will come back to it.',
     teach: 'Tap one of the three boxes below.',
     ask: 'Without the Parallel Postulate, what can be proved about the summit angles ∠C and ∠D?',
-    answer: 'Held until the end: that they are equal, and no more. Proving them right angles needs the Parallel Postulate.',
+    answer: 'Held until the end: that they are equal, but not that they are right angles. Proving them right angles needs the Parallel Postulate.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, HOOK_OPTS));
@@ -254,7 +254,7 @@
     await ctx.play(AnimGroup(S.qm.map((m) => Write(m, { runTime: 0.4 }))));
     await ctx.play(w.show());
     S.hookGuess = await ctx.ask(w, { default: 'equal' });
-    ctx.say('Your guess is saved. Let’s see what can be proved with only the postulates that come before the Parallel Postulate.', 'Guess saved; we return to it at the end.');
+    ctx.say('Your guess is saved. Let’s see what can be proved using every postulate except the Parallel Postulate.', 'Guess saved; we return to it at the end.');
     await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
   });
 
@@ -279,7 +279,7 @@
     mid: 'That segment helps later, but nothing yet says it is perpendicular to anything. The diagonals AC and BD give triangles now.',
   };
   beat('idea99', {
-    learn: 'Congruent triangles never needed parallels. Which segments could we draw to get triangles to compare? Tap one of the boxes below.',
+    learn: 'S.A.S., A.S.A. and S.S.S. never needed parallels. Which segments could we draw to get triangles to compare? Tap a box below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'Which segments could we draw to get triangles that can be proved congruent?',
     answer: 'The diagonals AC and BD: each cuts the quadrilateral into two triangles, and the equal legs and right angles make pairs of them congruent.',
@@ -302,6 +302,9 @@
     m.addUpdater(() => { m.pts = ps.map((p) => p()); });
     return m;
   };
+  // a shaded triangle fades in while a white flash runs once around its three sides, so two overlapping triangles read apart
+  const shadeIn = (m, ps) => AnimGroup([FadeIn(m, { runTime: 0.5 }),
+    E.ShowPassingFlash({ pts: [...ps.map((p) => p()), ps[0]()], style: { width: 1.5 }, z: 8 }, { color: K.text, runTime: 1.1, width: 0.35 })]);
   beat('sas', {
     learn: 'Take △DAB and △CBA. AD = BC, the right angles at A and B are equal, and they share AB. So they are congruent by S.A.S.',
     teach: '△DAB ≅ △CBA by S.A.S.',
@@ -312,10 +315,11 @@
     await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.note, 0.4)]));
     await ctx.play(cam(ctx, box(), null, 0.6));
     const q = S.q;
-    S.t1 = triShade([q.p('D'), q.p('A'), q.p('B')]);
-    S.t2 = triShade([q.p('C'), q.p('B'), q.p('A')]);
-    await ctx.play(FadeIn(S.t1, { runTime: 0.5 }));
-    await ctx.play(FadeIn(S.t2, { runTime: 0.5 }));
+    const P1 = [q.p('D'), q.p('A'), q.p('B')], P2 = [q.p('C'), q.p('B'), q.p('A')];
+    S.t1 = triShade(P1);
+    S.t2 = triShade(P2);
+    await ctx.play(shadeIn(S.t1, P1));
+    await ctx.play(shadeIn(S.t2, P2));
     await ctx.play(q.legTicks.flash());
     await ctx.play(AnimGroup([q.mark('A').flash(), q.mark('B').flash()]));
     await ctx.play(E.ShowPassingFlash(q.side('AB'), { color: K.text, runTime: 0.9 }));
@@ -350,11 +354,12 @@
   }, async (ctx) => {
     ctx.say();
     const q = S.q, w = (S.opts = options(ctx, SSS_OPTS));
-    S.t3 = triShade([q.p('A'), q.p('D'), q.p('C')]);
-    S.t4 = triShade([q.p('B'), q.p('C'), q.p('D')]);
+    const P3 = [q.p('A'), q.p('D'), q.p('C')], P4 = [q.p('B'), q.p('C'), q.p('D')];
+    S.t3 = triShade(P3);
+    S.t4 = triShade(P4);
     await ctx.play(cam(ctx, box(), { bottom: w.inset().bottom }, 0.6));
-    await ctx.play(FadeIn(S.t3, { runTime: 0.5 }));
-    await ctx.play(FadeIn(S.t4, { runTime: 0.5 }));
+    await ctx.play(shadeIn(S.t3, P3));
+    await ctx.play(shadeIn(S.t4, P4));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sss' });
     ctx.say(SSS_SAY[g] || SSS_SAY.sss, '△ADC ≅ △BCD by S.S.S.');
@@ -368,10 +373,10 @@
 
   const THM99 = { name: 'Saccheri Summit Angles Theorem', text: 'In a Saccheri quadrilateral, the two summit angles are equal.' };
   beat('thm99', {
-    learn: 'This is the *Saccheri Summit Angles Theorem*. We proved it with congruent triangles alone, so it holds without the Parallel Postulate.',
+    learn: 'This is the *Saccheri Summit Angles Theorem*. We used only S.A.S. and S.S.S., so it holds without the Parallel Postulate.',
     teach: 'The Saccheri Summit Angles Theorem.',
     ask: 'What does the Saccheri Summit Angles Theorem say, and why does it hold without the Parallel Postulate?',
-    answer: 'In every Saccheri quadrilateral the two summit angles match. Its proof used only congruent triangles, never parallel lines.',
+    answer: 'In every Saccheri quadrilateral the two summit angles match. Its proof used only S.A.S. and S.S.S., never parallel lines.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.t3, S.t4], 0.4), S.ac.hide(), S.bd.hide(), fadeOf([S.acT.mobs, S.bdT.mobs], 0.4)]));
@@ -405,9 +410,9 @@
     await ctx.play(S.mn.show({ runTime: 0.8 }));
   });
 
-  const EQUI = { name: 'Equidistant Points Theorem', text: 'Two points, each the same distance from both ends of a segment, fix its perpendicular bisector.' };
+  const EQUI = { name: 'Equidistant Points Theorem', text: 'In a plane, two points each equidistant from the endpoints of a segment determine the perpendicular bisector of the segment.' };
   beat('mid-idea', {
-    learn: 'Recall the Equidistant Points Theorem. For MN to be DC’s perpendicular bisector, which points must each be as far from D as from C?',
+    learn: 'N is DC’s midpoint; we want MN to be its perpendicular bisector. Which two points does the Equidistant Points Theorem need?',
     teach: 'Which points are as far from D as from C?',
     ask: 'Which two points must each be the same distance from D and from C, so that MN is the perpendicular bisector of DC?',
     answer: 'M and N themselves. N is the midpoint of DC; the next step shows MD = MC.',
@@ -455,25 +460,53 @@
     await ctx.play(S.rN.show({ runTime: 0.5 }));
   });
 
-  const THM100 = { name: 'Saccheri Midline Theorem', text: 'In a Saccheri quadrilateral, the segment from the midpoint of the base to the midpoint of the summit is perpendicular to the base and to the summit.' };
-  beat('thm100', {
-    learn: 'For AB, draw NA and NB: △DNA ≅ △CNB by S.A.S., using $\\measuredangle D = \\measuredangle C$. So NA = NB, and MN ⊥ AB too: the *Saccheri Midline Theorem*.',
-    teach: 'The Saccheri Midline Theorem.',
-    ask: 'Why is MN perpendicular to AB as well, and what is the theorem called?',
-    answer: '△DNA ≅ △CNB by S.A.S. (DN = CN, ∡D = ∡C by the Saccheri Summit Angles Theorem, AD = BC), so NA = NB; with MA = MB, the Equidistant Points Theorem makes MN ⊥ AB. This is the Saccheri Midline Theorem.',
+  beat('mid-ab', {
+    learn: 'For AB, M is already its midpoint; we need N as far from A as from B. Draw NA and NB: △DNA ≅ △CNB by S.A.S.',
+    teach: '△DNA ≅ △CNB, so NA = NB.',
+    ask: 'Why are NA and NB drawn, and why is △DNA ≅ △CNB?',
+    answer: 'To use the Equidistant Points Theorem on AB we need a second point, besides its midpoint M, as far from A as from B. △DNA ≅ △CNB by S.A.S.: DN = CN, ∡D = ∡C (Saccheri Summit Angles Theorem), AD = BC.',
   }, async (ctx) => {
     ctx.say();
-    const q = S.q, { M, N } = q.mid();
+    const q = S.q, { N } = q.mid();
     await ctx.play(AnimGroup([S.md.hide(), S.mc.hide()]));
+    await ctx.play(AnimGroup([S.M.flash(), ...S.hAB.map((t) => E.Indicate(t.mobs, { scale: 1.3, runTime: 0.8 }))]));
     S.na = q.seg('NA', N, 'A', { color: K.muted });
     S.nb = q.seg('NB', N, 'B', { color: K.muted });
     await ctx.play(LaggedStart([S.na.show({ runTime: 0.6 }), S.nb.show({ runTime: 0.6 })], { lagRatio: 0.5 }));
-    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+    const P1 = [q.p('D'), N, pA], P2 = [q.p('C'), N, pB];
+    S.t8 = triShade(P1); S.t9 = triShade(P2);
+    await ctx.play(shadeIn(S.t8, P1));
+    await ctx.play(shadeIn(S.t9, P2));
+    // the three pairs, in S.A.S. order: DN = CN, ∡D = ∡C, AD = BC
+    await ctx.play(AnimGroup(S.hDC.map((t) => E.Indicate(t.mobs, { scale: 1.3, runTime: 0.8 }))));
+    S.tD = FIG.arcTick(S.mD); S.tC = FIG.arcTick(S.mC);
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash(), Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
+    await ctx.play(S.q.legTicks.flash());
+  });
+
+  const THM100 = { name: 'Saccheri Midline Theorem', text: 'In a Saccheri quadrilateral, the segment from the midpoint of the base to the midpoint of the summit is perpendicular to the base and to the summit.' };
+  beat('thm100', {
+    learn: 'So NA = NB, and M and N are each as far from A as from B: MN ⊥ AB too. This is the *Saccheri Midline Theorem*.',
+    teach: 'The Saccheri Midline Theorem.',
+    ask: 'Why is MN perpendicular to AB as well, and what is the theorem called?',
+    answer: 'NA = NB (from △DNA ≅ △CNB) and MA = MB, so M and N are each equidistant from A and B; by the Equidistant Points Theorem MN is the perpendicular bisector of AB. This is the Saccheri Midline Theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M, N } = q.mid();
+    await ctx.play(fadeOf([S.t8, S.t9], 0.4));
+    await ctx.play(AnimGroup([S.na.flash(), S.nb.flash()]));
+    await ctx.play(AnimGroup([S.M.flash(), S.N.flash()]));
+    await ctx.play(AnimGroup([S.na.hide(), S.nb.hide()]));
     S.rM = AN.arc(ctx.scene, M, pB, N, { right: true, rpx: 20, color: K.text, width: 2, z: 8 });
+    await ctx.play(S.mn.flash());
     await ctx.play(S.rM.show({ runTime: 0.5 }));
     const { card } = newCard(ctx, THM100);
     await ctx.play(cam(ctx, box(), card.inset(), 0.6));
     await ctx.play(card.show());
+    // any legs, as long as they are equal: M, N, MN and both right angles ride along
+    await ctx.play(S.q.to({ hA: 2, hB: 2 }, { runTime: 1 }));
+    await ctx.play(S.q.to({ hA: 3.6, hB: 3.6 }, { runTime: 1.2 }));
+    await ctx.play(S.q.to({ hA: FIG.LEG, hB: FIG.LEG }, { runTime: 0.8 }));
   });
 
   // ================================================================== unequal legs
@@ -484,8 +517,8 @@
     answer: 'The quadrilateral is still biperpendicular (both legs perpendicular to AB) but its legs are unequal, so it is not a Saccheri quadrilateral.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([cardAway(), S.na.hide(), S.nb.hide(), S.rM.hide(), S.rN.hide(), S.mn.hide(), S.M.hide(), S.N.hide(),
-      fadeOf([...S.hAB, ...S.hDC].map((t) => t.mobs), 0.4)]));
+    await ctx.play(AnimGroup([cardAway(), S.rM.hide(), S.rN.hide(), S.mn.hide(), S.M.hide(), S.N.hide(),
+      fadeOf([...[...S.hAB, ...S.hDC].map((t) => t.mobs), S.tD, S.tC], 0.4)]));
     S.tall = true;
     await ctx.play(cam(ctx, box(), null, 0.8));
     S.c = FIG.LONG;
@@ -517,7 +550,8 @@
     markD({ label: deg, size: ctx.narrow ? 15 : 17 }); markC({ label: deg, size: ctx.narrow ? 15 : 17 });
     FIG.halo(S.mD.parts.label); FIG.halo(S.mC.parts.label);
     await ctx.play(AnimGroup([Write(S.mD.parts.label, { runTime: 0.5 }), Write(S.mC.parts.label, { runTime: 0.5 })]));
-    S.linkD = FIG.link(ctx.scene, inside('D', 0.55, -0.55), FIG.mid(pB, S.q.p('C')), { bow: -0.12 });
+    // it starts below the 104° label (further in on a phone, where the label covers more of the figure)
+    S.linkD = FIG.link(ctx.scene, ctx.narrow ? inside('D', 1.2, -1.8) : inside('D', 1.0, -0.95), FIG.mid(pB, S.q.p('C')), { bow: -0.12 });
     await ctx.play(S.linkD.show());
     await ctx.play(w.reveal('d'));
   });
@@ -525,7 +559,7 @@
   const TRIES = (k) => `BC longer than AD, then shorter: ${Math.min(k, 2)} of 2`;
   const BC = () => S.c;
   beat('explore101', {
-    learn: 'Drag C up and down. Make BC longer than AD, then shorter. Each time, watch which summit angle is the larger one.',
+    learn: 'Drag the white dot at C up and down. Make BC longer than AD, then shorter, and watch which summit angle is larger.',
     teach: 'Drag the white dot C up and down.',
     ask: 'As C moves, which summit angle is larger?',
     answer: 'Whichever leg is longer, the larger summit angle is opposite it: ∠D when BC is longer, ∠C when AD is longer.',
@@ -593,7 +627,7 @@
 
   // ================================================================== why the Unequal Legs Theorem holds
   beat('why101-need', {
-    learn: 'Why? We want $\\measuredangle ADC > \\measuredangle C$. But these angles sit at opposite ends of the summit, and no theorem we know compares them.',
+    learn: 'Why? We want $\\measuredangle ADC$, the whole angle at D, $> \\measuredangle C$. They sit at opposite ends of the summit; no theorem we know compares them.',
     teach: 'Goal: $\\measuredangle ADC > \\measuredangle C$.',
     ask: 'Why is it hard to compare ∠ADC and ∠C directly?',
     answer: 'They sit at opposite ends of the summit, in no triangle together, so no theorem we have compares them.',
@@ -700,42 +734,57 @@
   });
 
   const C3 = {
-    lt: `${col(K.gold, 'BC')} < ${col(K.teal, 'AD')} \\;\\Rightarrow\\; ${col(K.lav, mA('D'))} < ${col(K.peri, mA('C'))}`,
-    eq: `${col(K.gold, 'BC')} = ${col(K.teal, 'AD')} \\;\\Rightarrow\\; ${col(K.lav, mA('D'))} = ${col(K.peri, mA('C'))}`,
+    given: `\\text{given: } ${col(K.lav, mA('D'))} > ${col(K.peri, mA('C'))}`,
+    eq: `${col(K.gold, 'BC')} = ${col(K.teal, 'AD')} \\;\\to\\; ${col(K.lav, mA('D'))} = ${col(K.peri, mA('C'))}`,
+    lt: `${col(K.gold, 'BC')} < ${col(K.teal, 'AD')} \\;\\to\\; ${col(K.lav, mA('D'))} < ${col(K.peri, mA('C'))}`,
     gt: `${col(K.gold, 'BC')} > ${col(K.teal, 'AD')}`,
   };
+  // a gray stroke across one part of a line of the equations (the case on the left of the arrow), from lower left to upper right
+  const strikePart = (ctx, rectFn) => {
+    const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: K.muted, width: 2.5, z: 41 });
+    m.addUpdater(() => { const r = rectFn(), p = 4 * ctx.uiScale; m.pts = [[r.x - p, r.y + r.h * 0.72], [r.x + r.w + p, r.y + r.h * 0.28]]; });
+    return m;
+  };
   beat('why102', {
-    learn: 'By Indirect Proof: if $\\measuredangle D > \\measuredangle C$, equal legs would force equal angles, and a shorter BC a larger $\\angle C$. Both clash, so BC is longer.',
-    teach: 'Two cases clash; BC must be longer.',
+    learn: 'BC is shorter than, equal to or longer than AD. Equal gives $\\measuredangle D = \\measuredangle C$; shorter gives $\\measuredangle D < \\measuredangle C$. Both contradict $\\measuredangle D > \\measuredangle C$.',
+    teach: 'Equal or shorter contradict; so BC is longer.',
     ask: 'How does Indirect Proof show the Unequal Summit Angles Theorem?',
-    answer: 'Suppose ∡D > ∡C. If BC = AD, the summit angles would be equal (Saccheri Summit Angles Theorem); if BC < AD, ∠C would be larger (Unequal Legs Theorem). Both contradict ∡D > ∡C, so BC > AD.',
+    answer: 'Suppose ∡D > ∡C. BC is shorter than, equal to or longer than AD. If BC = AD, the summit angles would be equal (Saccheri Summit Angles Theorem); if BC < AD, ∡D < ∡C (Unequal Legs Theorem). Both contradict ∡D > ∡C, so BC > AD.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(cardAway());
-    const eq = (S.eqs = eqsOf(ctx, { width: 340 }));
+    const eq = (S.eqs = eqsOf(ctx, { width: 340, maxNarrow: 6 }));
     await ctx.play(cam(ctx, box(), eq.inset(), 0.6));
-    await ctx.play(eq.add(C3.eq, { id: 'c1' }).anim);
-    await ctx.play(eq.strike('c1'));
-    await ctx.play(eq.add(C3.lt, { id: 'c2' }).anim);
-    await ctx.play(eq.strike('c2'));
+    await ctx.play(eq.add(C3.given, { id: 'g', color: K.muted }).anim);
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+    S.strikes = [];
+    for (const [id, tex, left, why] of [['c1', C3.eq, 'BC=AD', 'Saccheri Summit Angles Theorem'], ['c2', C3.lt, 'BC<AD', 'Unequal Legs Theorem']]) {
+      await ctx.play(eq.add(tex, { id }).anim);
+      await ctx.play(eq.note(`\\text{${why}}`, { near: id }).anim);
+      await ctx.play(E.Indicate(eq.line('g'), { scale: 1.1, runTime: 0.8 }));
+      const k = strikePart(ctx, eq.glyph(id, left));
+      S.strikes.push(k);
+      await ctx.play(Create(k, { runTime: 0.5 }));
+    }
     await ctx.play(eq.add(C3.gt, { id: 'c3' }).anim);
+    ctx.say('So BC is longer than AD: by Indirect Proof, since the other two cases led to contradictions.', 'So BC is longer than AD.');
   });
 
   // ================================================================== in Euclidean geometry
   const PERP = { name: 'Two Perpendiculars Test', text: 'In a plane, two lines perpendicular to a third line are parallel to each other.' };
   const PEQ = { name: 'Parallel-and-Equal Test', text: 'A quadrilateral is a parallelogram if two opposite sides are both parallel and equal.' };
   beat('euclid', {
-    learn: 'Now bring the Parallel Postulate back. With equal legs, AD and BC are both ⊥ AB, so they are parallel (Two Perpendiculars Test).',
-    teach: 'With parallels: AD ∥ BC.',
-    ask: 'In Euclidean geometry, why are the legs of a Saccheri quadrilateral parallel?',
-    answer: 'Both legs are perpendicular to the base, and two lines perpendicular to a third line are parallel (Two Perpendiculars Test).',
+    learn: 'Now let the Parallel Postulate back in. First, AD and BC are both ⊥ AB, so AD ∥ BC (Two Perpendiculars Test; that needs no parallels).',
+    teach: 'AD ∥ BC: Two Perpendiculars Test.',
+    ask: 'Why are the legs of a Saccheri quadrilateral parallel, and does that step need the Parallel Postulate?',
+    answer: 'Both legs are perpendicular to the base, and two lines perpendicular to a third line are parallel (Two Perpendiculars Test). That test was proved without the Parallel Postulate.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.eqs.clear());
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf(S.strikes, 0.5)]));
     S.c = FIG.LEG;
     await ctx.play(S.q.to({ hB: FIG.LEG }, { runTime: 1 }));
     S.tall = false;
-    await ctx.play(S.q.legTicks.flash());
+    await ctx.play(AnimGroup([S.q.mark('A').flash(), S.q.mark('B').flash()]));
     const { card } = newCard(ctx, PERP);
     await ctx.play(cam(ctx, box(), card.inset(), 0.6));
     await ctx.play(card.show());
@@ -776,10 +825,10 @@
   });
 
   beat('euclid-90', {
-    learn: 'Take 90° from both sides: $\\measuredangle D = 90^\\circ$, and $\\angle C$ too. Opposite sides are equal, so the summit equals the base. Both steps used parallels.',
+    learn: 'Subtract 90°: $\\measuredangle D = 90^\\circ$, and $\\angle C$ too. Opposite sides are equal, so the summit equals the base. Both facts need the Parallel Postulate.',
     teach: '$\\measuredangle D = 90^\\circ$: thanks to parallels.',
     ask: 'What are the summit angles, and how long is the summit, in Euclidean geometry?',
-    answer: 'Right angles: ∡D = 180° − 90° = 90°, and ∡C = ∡D. Opposite sides of a parallelogram are equal, so the summit equals the base. Every step leaned on the Parallel Postulate.',
+    answer: 'Right angles: ∡D = 180° − 90° = 90°, and ∡C = ∡D. Opposite sides of a parallelogram are equal, so the summit equals the base. Both parallelogram facts rest on the Parallel Postulate.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs;
@@ -796,7 +845,7 @@
   const TINT_OFF = TINT_MAIN.map(([p]) => [p, null]);
   const TINT_YT = [['AB', K.gold], ['CD', K.teal], ['\\angle 4', K.lav], ['\\angle 1', K.peri]];
   beat('nasir', {
-    learn: 'Saccheri wasn’t the first. In the 1200s Nasir Eddin, Persian court astronomer to a grandson of Genghis Khan, tried the same proof.',
+    learn: 'Saccheri wasn’t the first. In the 1200s Nasir Eddin, Persian court astronomer to a grandson of Genghis Khan, tried to prove it too.',
     teach: 'Nasir Eddin’s attempt, in the 1200s.',
     ask: 'Who else tried to prove the Parallel Postulate, and when?',
     answer: 'Nasir Eddin, a Persian mathematician and court astronomer to a grandson of Genghis Khan, in the thirteenth century.',
@@ -858,7 +907,8 @@
     ctx.say();
     const N = FIG.NE, ne = S.ne, sc = ctx.scene;
     await ctx.play(S.opts.hide());
-    S.ytLink = FIG.link(sc, () => [N.C[0] - 0.9, N.C[1] - 0.95], () => [N.A[0] + 0.12, (N.A[1] + N.B[1]) / 2], { bow: 0.15 });
+    const off = ctx.narrow ? [-1.3, -1.5] : [-0.9, -0.95];
+    S.ytLink = FIG.link(sc, () => [N.C[0] + off[0], N.C[1] + off[1]], () => [N.A[0] + 0.12, (N.A[1] + N.B[1]) / 2], { bow: 0.15 });
     await ctx.play(ne.ang[4].flash());
     await ctx.play(S.ytLink.show());
     const ro = (S.roY = readout(ctx, [
@@ -872,19 +922,19 @@
 
   // ================================================================== back to Saccheri (hook resolved)
   const RES_SAY = {
-    equal: 'Right. Without the Parallel Postulate we proved that $\\angle C$ and $\\angle D$ are equal, and no more. Right angles took parallels.',
-    right: 'Not without help: proving them right angles took the parallelogram, so parallels. Without the Parallel Postulate, they are only equal.',
+    equal: 'Yes. Without the Parallel Postulate we proved that $\\angle C$ and $\\angle D$ are equal, but not that they are right angles.',
+    right: 'Not without help: proving them right angles took the parallelogram, so parallels. Without the Parallel Postulate, we proved them equal.',
     nothing: 'Something can be proved with no parallels at all: $\\angle C$ and $\\angle D$ are equal. That they are right angles took parallels.',
   };
   beat('resolve', {
     learn: RES_SAY.equal,
-    teach: 'Without parallels: only $\\measuredangle C = \\measuredangle D$.',
+    teach: 'Without parallels: $\\measuredangle C = \\measuredangle D$, not right.',
     ask: 'Back to the opening question: without the Parallel Postulate, what can be proved about ∠C and ∠D?',
     answer: 'That they are equal (the Saccheri Summit Angles Theorem). That they are right angles needs the Parallel Postulate.',
   }, async (ctx) => {
     ctx.tint([...TINT_YT.map(([p]) => [p, null]), ...TINT_MAIN]);
     const g = S.hookGuess;
-    ctx.say(RES_SAY[g] || RES_SAY.equal, 'Without parallels: only $\\measuredangle C = \\measuredangle D$.');
+    ctx.say(RES_SAY[g] || RES_SAY.equal, 'Without parallels: $\\measuredangle C = \\measuredangle D$, not right.');
     await wipe(ctx);
     S.tall = false;
     S.q = makeQuad(ctx, FIG.LEG, FIG.LEG);
@@ -908,18 +958,20 @@
     ctx.say();
     const q = S.q, n = ctx.narrow;
     await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.tD, S.tC], 0.3)]));
-    await ctx.play(cam(ctx, box(), null, 0.6));
+    // the summit is still a segment: the bend only pictures the angles, and a gray note at the top says so
+    S.bent = note(ctx, 'the summit is bent only to picture the angles');
+    await ctx.play(cam(ctx, box(), topIns(ctx), 0.6));
     const word = (s) => FIG.word(ctx, () => q.summit.at(0.5)(), s, 90, { gap: 12, size: n ? 15 : 17 });
     S.wA = word('acute?');
     await ctx.play(q.to({ bow: 0.08 }, { runTime: 1.2 }));
-    await ctx.play(Write(S.wA, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([Write(S.wA, { runTime: 0.4 }), FadeIn(S.bent, { runTime: 0.5 })]));
     await ctx.wait(0.5);
     await ctx.play(fadeOf(S.wA, 0.3));
     S.wO = word('obtuse?');
     await ctx.play(q.to({ bow: -0.08 }, { runTime: 1.6 }));
     await ctx.play(Write(S.wO, { runTime: 0.4 }));
     await ctx.wait(0.5);
-    await ctx.play(AnimGroup([fadeOf(S.wO, 0.3), q.to({ bow: 0 }, { runTime: 1 })]));
+    await ctx.play(AnimGroup([fadeOf([S.wO, S.bent], 0.3), q.to({ bow: 0 }, { runTime: 1 })]));
     await ctx.play(q.hide());
     S.cases = FIG.cases(ctx);
     await ctx.play(cam(ctx, FIG.casesBox(ctx), null, 0.6));
@@ -929,7 +981,7 @@
   // ================================================================== takeaway and teaser
   const KEEP = [
     'A Saccheri quadrilateral has a base AB and equal legs AD and BC, both perpendicular to it.',
-    'Without the Parallel Postulate: its summit angles are equal, and MN is perpendicular to the base and the summit.',
+    'Without the Parallel Postulate: its summit angles are equal, and the segment joining the midpoints of base and summit is perpendicular to both.',
     'Unequal legs go with unequal summit angles, and back: the larger summit angle sits opposite the longer leg.',
     'Only the Parallel Postulate makes the summit angles right angles.',
   ];
@@ -946,7 +998,7 @@
   });
 
   beat('teaser', {
-    learn: 'Next: Saccheri broke the obtuse case, not the acute one. His book was forgotten until 1889, and others found the new geometry.',
+    learn: 'Next: Saccheri ruled out the obtuse case, but not the acute one. His book lay forgotten until 1889; that case grew into a new geometry.',
     teach: 'Next: Lobachevsky and Riemann.',
     ask: 'What happened to Saccheri’s three cases, and to his book?',
     answer: 'He reached a contradiction from the obtuse case, but not from the acute one. His book was forgotten until 1889; by then Lobachevsky and Riemann had found non-Euclidean geometries on their own.',

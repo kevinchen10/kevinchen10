@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 46;
+const BEATS = 47;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -141,7 +141,7 @@ test('the held guess: saved at hook-q, judged at resolve; each pick gets its own
   for (const [opt, re] of [
     ['right', /^Not without help: proving them right angles took the parallelogram, so parallels\./],
     ['nothing', /^Something can be proved with no parallels at all/],
-    ['equal', /^Right\. Without the Parallel Postulate we proved that .* are equal, and no more\./],
+    ['equal', /^Yes\. Without the Parallel Postulate we proved that .* are equal, but not that they are right angles\./],
   ]) {
     const { ctx, page, errors } = await guessWith(LAPTOP, 'hook-q', opt);
     assert.match(await captionOf(page), /^Your guess is saved/);
@@ -204,6 +204,19 @@ test('the point E and the chain of inequalities end at ∡ADC > ∡C', async () 
   await ctx.close();
 });
 
+test('the converse by Indirect Proof: the given line first, the cases with arrows and theorem names, then BC > AD', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'why102')); await settle(page); await page.waitForTimeout(3000);
+  const r = await readout(page);
+  assert.match(r, /given:∡D>∡C/);
+  assert.match(r, /BC=AD→∡D=∡C/); assert.match(r, /BC<AD→∡D<∡C/); assert.match(r, /BC>AD/);
+  assert.match(r, /SaccheriSummitAnglesTheorem/); assert.match(r, /UnequalLegsTheorem/);
+  assert.doesNotMatch(r, /⇒/);
+  assert.match(await captionOf(page), /^So BC is longer than AD/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('the Euclidean case: ∡D + 90° = 180° becomes ∡D = 90°', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'euclid-right')); await settle(page); await page.waitForTimeout(2500);
@@ -235,7 +248,7 @@ test('first-timer order, US spelling, no confession, and the cards with their na
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('biperp', 'biperp-def'); before('parts', 'angles'); before('angles', 'opposite'); before('saccheri-def', 'hook-q'); before('circular', 'hook-q');
-  before('need99', 'idea99'); before('idea99', 'sas'); before('sss-q', 'thm99'); before('mid-need', 'mid-idea'); before('mid-idea', 'mid-md');
+  before('need99', 'idea99'); before('idea99', 'sas'); before('sss-q', 'thm99'); before('mid-need', 'mid-idea'); before('mid-idea', 'mid-md'); before('mid-dc', 'mid-ab'); before('mid-ab', 'thm100');
   before('unequal-q', 'explore101'); before('explore101', 'thm101'); before('why101-need', 'why101-idea'); before('why101-idea', 'why101-step1');
   before('thm102', 'why102'); before('euclid', 'euclid-90'); before('nasir-fig', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
@@ -265,7 +278,7 @@ test('a takeaway beat states what to keep on screen, just before the teaser; the
   assert.equal(ids[i - 1], 'three');
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);
   const t = await bodyText(page);
-  for (const s of ['equal legs', 'summit angles are equal', 'MN is perpendicular', 'opposite the longer leg', 'Only the Parallel Postulate']) assert.ok(t.includes(s), s);
+  for (const s of ['equal legs', 'summit angles are equal', 'perpendicular to both', 'opposite the longer leg', 'Only the Parallel Postulate']) assert.ok(t.includes(s), s);
   await goTo(page, i + 1); await settle(page);
   assert.match(await captionOf(page), /forgotten until 1889/);
   for (const s of ['right', 'acute', 'obtuse']) assert.ok((await bodyText(page)).includes(s), s);
