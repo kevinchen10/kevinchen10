@@ -40,6 +40,10 @@
   const merge = (...xs) => Object.assign({}, ...xs);
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const M = (s) => `\\measuredangle ${s}`;
+  // An expression in a caption stays on one line: it is typeset as one KaTeX group, which never breaks.
+  // (A no-break space would not do: the player's caption splits words at every \s, U+00A0 included.)
+  const TEXOF = [['∡', '\\measuredangle '], ['∠', '\\angle '], ['△', '\\triangle '], ['≅', '\\cong '], ['−', '-'], ['°', '^{\\circ}']];
+  const nb = (t) => `\${${TEXOF.reduce((x, [u, v]) => x.split(u).join(v), t)}}\$`;
   const AG = (s) => `\\angle ${s}`;
   const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
   const seg = (p, q, o = {}) => {
@@ -369,12 +373,12 @@
   });
 
   // ================================================================== aas-name: the theorem, for any shape
-  const AAS_THM = { name: 'AAS Congruence Theorem', text: 'If two angles and the side opposite one of them in one triangle are equal to the corresponding parts of another triangle, then the triangles are congruent.' };
+  const AAS_THM = { name: 'AAS Congruence Theorem', text: 'If two angles of one triangle and the side opposite one of them equal the matching parts of another triangle, the triangles are congruent.' };
   beat('aas-name', {
     learn: 'This is the AAS (angle, angle, side) Congruence Theorem. Like SAS, ASA and SSS, it works for any triangles. Watch.',
     teach: 'The AAS Congruence Theorem.',
     ask: 'State the AAS Congruence Theorem. Which triangles does it apply to?',
-    answer: 'If two angles and the side opposite one of them in one triangle are equal to the corresponding parts of another triangle, then the triangles are congruent. It applies to all triangles, like SAS, ASA and SSS.',
+    answer: 'If two angles of one triangle and the side opposite one of them equal the matching parts of another triangle, the triangles are congruent. It applies to all triangles, like SAS, ASA and SSS.',
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
@@ -544,7 +548,8 @@
     const fill = poly([SA.A, SA.B, C], { stroke: 'none', width: 0, z: 3, style: { fill: K.white, fillOpacity: 0.1 } });
     const ac = seg(SA.A, C, { width: 3, z: 6 });
     const dot = new E.Dot(C, { r: 5, z: 13, style: { fill: K.truth, stroke: 'none', width: 0 } });
-    const nm = tex(`C_${i + 1}`, C, i === 0 ? { dx: -17 * ctx.uiScale, dy: -27 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.truth } : { dx: -10 * ctx.uiScale, dy: 28 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.truth });
+    // the low landing (C₂) is named above-left of its dot, the high one (C₁) below-left
+    const nm = tex(`C_${i + 1}`, C, i === 1 ? { dx: -17 * ctx.uiScale, dy: -27 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.truth } : { dx: -10 * ctx.uiScale, dy: 28 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.truth });
     return { fill, ac, dot, nm, all: [fill, ac, dot, nm] };
   }
   beat('ssa-explore', {
@@ -563,7 +568,7 @@
       return AnimGroup([FadeIn(l.fill, { runTime: 0.4 }), Create(l.ac, { runTime: 0.4 }), FadeIn(l.dot, { runTime: 0.3 }), Write(l.nm, { runTime: 0.4 })]);
     };
     if (ctx.rebuilding) {
-      S.fan.set('bc', SA.land[0]);
+      S.fan.set('bc', SA.land[1]);
       show(0, true); show(1, true);
       if (live(S.nC)) ctx.scene.remove(S.nC);
       say(ctx, SSA_SAY.done, 'Two spots: two triangles.');
@@ -691,7 +696,7 @@
   // ================================================================== right-case: the swing with a right angle
   const RC = FIG.RC;
   beat('right-case', {
-    learn: 'The same swing with a right angle at A: hypotenuse BC lands on the ray only once. Its other crossing is below A, off the angle.',
+    learn: 'With a right angle at A, hypotenuse BC lands on the ray once, however long it is. Its other crossing is below A, off the angle.',
     teach: 'A right angle leaves one spot.',
     ask: 'With a right angle at A, AB = 5 and BC = 5.8, how many triangles can BC close?',
     answer: 'One: BC is now the hypotenuse, and its swing around B meets the ray up from A only once; its other crossing is on the opposite ray below A, which is not part of the angle.',
@@ -733,6 +738,8 @@
     m.low = new E.Dot(hit(-1), { r: 5, z: 13, style: { fill: 'none', stroke: K.muted, width: 1.5 } });
     m.low.addUpdater((mm) => { mm.p = hit(-1); });
     m.fill = poly([RC.A, RC.B, () => hit(1)], { stroke: 'none', width: 0, z: 3, style: { fill: K.white, fillOpacity: 0.1 } });
+    // the landing is BC's end C, named in blue at its dot
+    m.nC = tex('C', () => hit(1), { dx: -14 * ui, dy: -4 * ui, size: sz, color: K.truth });
     S.rcm = m;
     await ctx.play(AnimGroup([FadeIn(m.dots, { runTime: 0.3 }), Write(m.nA, { runTime: 0.4 }), Write(m.nB, { runTime: 0.4 }), Create(m.ab, { runTime: 0.6 }), Write(m.five, { runTime: 0.5 })]));
     await ctx.play(AnimGroup([Create(m.up, { runTime: 0.7 }), FadeIn(m.head, { runTime: 0.4 }), Create(m.sq, { runTime: 0.4 })]));
@@ -740,7 +747,7 @@
     // the swing: BC sweeps down from 118° and lands on the ray once
     const land = topDeg();
     await ctx.play(AnimGroup([Write(m.bcW, { runTime: 0.4 }), E.tween(o, { deg: land }, { runTime: 1.4 }), E.tween(hs, { to: land }, { runTime: 1.4 })]));
-    await ctx.play(AnimGroup([FadeIn(m.top, { runTime: 0.3 }), FadeIn(m.fill, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([FadeIn(m.top, { runTime: 0.3 }), Write(m.nC, { runTime: 0.4 }), FadeIn(m.fill, { runTime: 0.4 })]));
     // on past A: the other crossing is on the dashed ray below A
     const far = lowDeg() + past;
     await ctx.play(AnimGroup([Create(m.down, { runTime: 0.6 }), E.tween(o, { deg: far }, { runTime: 1.2 }), E.tween(hs, { to: far }, { runTime: 1.2 })]));
@@ -768,7 +775,7 @@
     return f;
   }
   beat('hl-need', {
-    learn: 'To prove it, use a rule we know. This looks like SSA, which fails. SAS would need AC\u00a0=\u00a0DF, and we don’t know that.',
+    learn: `To prove it, use a rule we know. This looks like SSA, which fails. SAS would need ${nb('AC = DF')}, and we don’t know that.`,
     teach: 'SAS would need AC = DF: unknown.',
     ask: 'Why can’t we prove the right triangles congruent with SAS, ASA or SSS right away?',
     answer: 'We know a hypotenuse, a leg and a right angle that is not between them, the shape of SSA. SAS would need the other legs AC and DF equal, and we don’t know that.',
@@ -783,8 +790,8 @@
 
   // ================================================================== hl-goal: AAS needs one more pair of angles
   beat('hl-goal', {
-    learn: 'AAS needs less: we have the right angles and the hypotenuses across from them. One more pair, ∠A\u00a0=\u00a0∠D, would finish it.',
-    teach: 'AAS needs one more pair: ∠A = ∠D.',
+    learn: `AAS is closer: the right angles and the hypotenuses across from them already match. One more pair, ${nb('∠A = ∠D')}, would finish it.`,
+    teach: 'AAS is one pair short: ∠A = ∠D.',
     ask: 'Which rule could finish the proof with just one more fact, and what fact?',
     answer: 'AAS: the right angles ∠C = ∠F and the hypotenuses AB = DE across from them are already known; one more pair of equal angles, such as ∠A = ∠D, would complete it.',
   }, async (ctx) => {
@@ -805,7 +812,7 @@
 
   // ================================================================== hl-idea
   beat('hl-idea', {
-    learn: 'How can equal sides give equal angles? AB = DE, but they sit in separate triangles. What if they were sides of one triangle?',
+    learn: `How can equal sides give equal angles? ${nb('AB = DE')}, but they sit in separate triangles. What if they were sides of one triangle?`,
     teach: 'What if AB and DE were in one triangle?',
     ask: 'If the two equal hypotenuses were two sides of one triangle, what would we know about that triangle?',
     answer: 'It would be isosceles, so the angles opposite the equal sides would be equal (the Isosceles Triangle Theorem).',
@@ -820,12 +827,12 @@
 
   // ================================================================== hl-copy: a copy of △ABC flips over against EF
   beat('hl-copy', {
-    learn: 'Equal sides face equal angles (Isosceles Triangle Theorem). Since BC\u00a0=\u00a0EF, flip a copy of △ABC so its leg BC lies on EF.',
-    teach: 'Flip a copy of △ABC so BC lies on EF.',
+    learn: 'Equal sides face equal angles (Isosceles Triangle Theorem). So picture a copy of △ABC flipped so BC lies on EF: its hypotenuse meets DE at E.',
+    teach: 'Flip a copy of △ABC: BC on EF.',
     ask: 'How can we bring the two equal hypotenuses into one triangle?',
-    answer: 'Since BC = EF, a copy of △ABC, flipped over, fits against △DEF with its leg BC on the equal leg EF. Its hypotenuse and DE then share the point E.',
+    answer: 'Picture a copy of △ABC flipped over so its leg BC lies on the equal leg EF. The copy’s hypotenuse and DE would then meet at E, two equal sides of one triangle, where the Isosceles Triangle Theorem gives equal angles. This is only a picture so far: the proof still has to build it.',
   }, async (ctx) => {
-    tints(ctx, segs(['BC', 'EF'], K.teal));
+    tints(ctx, [...segs(['BC', 'EF'], K.teal), ['DE', K.lav]]);
     ctx.say();
     await ctx.play(AnimGroup([S.qA.hide(), S.qD.hide()]));
     S.qA = null; S.qD = null;
@@ -835,55 +842,86 @@
     S.ghost = poly([V('A', 'G'), V('B', 'E'), V('C', 'F')], { stroke: K.muted, width: 2, z: 8, style: { dash: '7 5' } });
     await ctx.play(Create(S.ghost, { runTime: 0.6 }));
     await ctx.play(E.tween(t, { s: 1 }, { runTime: 1.8 }));
-    await ctx.play(Indicate(S.ghost, { scale: 1, runTime: 0.6 }));
+    // the copy's hypotenuse and DE meet at E
+    await ctx.play(AnimGroup([flashSeg(P.G, P.E), flashSeg(P.D, P.E, K.lav)]));
   });
 
   // ================================================================== hl-proof-1: the construction
   beat('hl-proof-1', {
-    learn: 'The right angles at F add to 180°, so the copy’s corner A lands on line DF. Call it G: FG\u00a0=\u00a0AC. Draw GE.',
-    teach: 'Name the copy’s corner G; draw GE.',
-    ask: 'Where does the copy’s corner A land, and why on line DF?',
-    answer: 'On line DF, past F: the copy’s right angle and ∠DFE together make 180°, a straight angle, so the copy’s leg lies along DF. Its corner is G, with FG = AC (the Ruler Postulate gives exactly one such point on the ray).',
+    learn: `A proof can’t just move a triangle, so build the spot: extend DF past F to G with ${nb('FG = AC')} (Ruler Postulate). Draw GE.`,
+    teach: 'Extend DF to G: FG = AC. Draw GE.',
+    ask: 'How is point G chosen, and why may we choose it?',
+    answer: 'Mark G on DF extended past F, at distance AC from F: the Ruler Postulate gives exactly one such point. Then draw GE. A proof can’t simply move a triangle, so it builds the spot where the flipped copy’s corner would be.',
   }, async (ctx) => {
     tints(ctx, segs(['FG', 'AC'], K.teal));
     ctx.say();
     const P = S.hl.P, ui = ctx.uiScale;
-    // the copy stays until its corner A is named G
+    // the real segment FG draws as the pictured copy fades
     S.fg = seg(P.F, P.G, { z: 6 });
     S.gDot = new E.Dot(P.G, { r: 4, z: 13 });
     S.nG = tex('G', P.G, { dy: 18 * ui, size: ctx.narrow ? 16 : 18 });
-    await ctx.play(AnimGroup([Create(S.fg, { runTime: 0.8 }), ...S.hl.sq.slice(1).map((m) => Indicate(m, { scale: 1.6, runTime: 0.8 }))]));
-    await ctx.play(AnimGroup([FadeIn(S.gDot, { runTime: 0.3 }), Write(S.nG, { runTime: 0.4 })]));
-    await ctx.play(fadeAll([S.ghost], 0.5));
+    await ctx.play(AnimGroup([Create(S.fg, { runTime: 0.9 }), fadeAll([S.ghost], 0.9)]));
     S.ghost = null;
+    await ctx.play(AnimGroup([FadeIn(S.gDot, { runTime: 0.3 }), Write(S.nG, { runTime: 0.4 })]));
     S.tk3 = [ticks(ctx, P.C, P.A, 3), ticks(ctx, P.F, P.G, 3)];
     await ctx.play(AnimGroup([E.Transform([S.hl.sides.CA, S.fg], { stroke: K.teal }, { runTime: 0.5 }), showAll(S.tk3)]));
     S.ge = seg(P.G, P.E, { stroke: K.muted, z: 6 });
     await ctx.play(Create(S.ge, { runTime: 0.8 }));
   });
 
-  // ================================================================== hl-proof-2: △ABC ≅ △GEF by SAS
-  const HL2_SAY = {
-    sas: 'SAS: two legs and the right angle between them. So △ABC ≅ △GEF, and their hypotenuses match too: GE = AB.',
-    asa: 'ASA needs two pairs of angles; we know only the right angles, between two pairs of legs. That’s SAS, so GE = AB.',
-    sss: 'SSS needs GE = AB, which we don’t know yet. Two legs and the right angle between them: SAS, so GE = AB.',
-  };
-  beat('hl-proof-2', {
-    learn: 'In △ABC and △GEF, two pairs of legs are equal, with right angles between. Why are they congruent? Tap SAS, ASA or SSS.',
-    teach: 'Tap SAS, ASA or SSS below.',
-    ask: 'In △ABC and △GEF, AC = GF, BC = EF, and ∠C and ∠EFG are right angles. Why are the triangles congruent?',
-    answer: 'SAS: the two legs and the right angle between them. So △ABC ≅ △GEF, and the hypotenuses correspond: GE = AB.',
+  // ================================================================== hl-right-g: ∠GFE is a right angle too (linear pair)
+  const GFE0 = `${M('GFE')} + ${M('DFE')} = 180^{\\circ}`;
+  beat('hl-right-g', {
+    learn: `∠GFE and ∠DFE form a linear pair, so they add to 180°: ${nb('∡GFE = 180° − 90° = 90°')}, a right angle too.`,
+    teach: 'Linear pair: ∡GFE = 180° − 90° = 90°.',
+    ask: 'Why is ∠GFE a right angle?',
+    answer: '∠GFE and ∠DFE form a linear pair, so they are supplementary (Linear Pair Theorem): ∡GFE + ∡DFE = 180°. ∠DFE is a right angle, so ∡GFE = 180° − 90° = 90°.',
   }, async (ctx) => {
-    tints(ctx, segs(['GE', 'AB'], K.lav));
+    tints(ctx, []);
     ctx.say();
     const P = S.hl.P;
-    S.gef = poly([P.G, P.E, P.F], { stroke: K.white, width: 3.5, z: 4, style: { strokeOpacity: 0.35 } });
+    await ctx.play(frame(ctx, hlBox(ctx), wordsIns(ctx, 1), 0.6));
+    // the line through D, F and G, and the right angle already at F
+    await ctx.play(AnimGroup([flashSeg(P.D, P.G), Indicate(S.hl.sq[1], { scale: 1.6, runTime: 0.8 })]));
+    S.rg = topWords(ctx, GFE0, { row: 0 });
+    await ctx.play(Write(S.rg, { runTime: 0.7 }));
+    // ∡DFE is 90°: it gives way to 90°
+    const to = sameLeft(ctx, S.rg, `${M('GFE')} + 90^{\\circ} = 180^{\\circ}`, 0);
+    await ctx.play(TransformMatchingTex(S.rg, to, { key: [['\\measuredangle DFE', null], [null, '90^{\\circ}']], runTime: 1.2 }));
+    S.rg = to;
+    await ctx.wait(0.3);
+    const done = topWords(ctx, `${M('GFE')} = 90^{\\circ}`, { row: 0 });
+    await ctx.play(AnimGroup([FadeOut(S.rg, { runTime: 0.4 }), Write(done, { runTime: 0.6 })]));
+    S.rg = done;
     S.sqG = square(ctx, P.F, P.G, P.E);
-    await ctx.play(AnimGroup([Create(S.gef, { runTime: 0.8 }), Create(S.sqG, { runTime: 0.4 })]));
+    await ctx.play(Create(S.sqG, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.sqG, { scale: 1.6, runTime: 0.6 }));
+  });
+
+  // ================================================================== hl-proof-2: △ABC ≅ △GEF by SAS
+  const HL2_SAY = {
+    sas: `SAS: two legs and the right angle between them. So △ABC ≅ △GEF, and their hypotenuses match too: ${nb('GE = AB')}.`,
+    asa: `ASA needs two pairs of angles; we know only the right angles, between two pairs of legs. That’s SAS, so ${nb('GE = AB')}.`,
+    sss: `SSS needs ${nb('GE = AB')}, which we don’t know yet. Two legs and the right angle between them: SAS, so ${nb('GE = AB')}.`,
+  };
+  beat('hl-proof-2', {
+    learn: 'Is △GEF really a copy of △ABC? Two pairs of legs match, with right angles between. Tap SAS, ASA or SSS.',
+    teach: 'Tap SAS, ASA or SSS below.',
+    ask: 'In △ABC and △GEF, AC = GF, BC = EF, and ∠C and ∠EFG are right angles. Is △GEF really a copy of △ABC, and by which postulate?',
+    answer: 'Yes, by SAS: the two legs and the right angle between them. So △ABC ≅ △GEF, and the hypotenuses correspond: GE = AB.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(fadeAll([S.rg], 0.3));
+    S.rg = null;
+    S.gef = poly([P.G, P.E, P.F], { stroke: K.white, width: 3.5, z: 4, style: { strokeOpacity: 0.35 } });
+    await ctx.play(Create(S.gef, { runTime: 0.8 }));
     const w = (S.opts = options(ctx, [{ id: 'sas', text: 'SAS' }, { id: 'asa', text: 'ASA' }, { id: 'sss', text: 'SSS' }]));
     await ctx.play(frame(ctx, hlBox(ctx), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sas' });
+    tints(ctx, segs(['GE', 'AB'], K.lav));
     ctx.say(HL2_SAY[g] || HL2_SAY.sas, 'SAS: so GE = AB.');
     await ctx.play(w.reveal('sas'));
     S.tkGE = ticks(ctx, P.G, P.E, 1);
@@ -943,12 +981,12 @@
 
   // ================================================================== hl-proof-4: ∡A = ∡G, so ∡A = ∡D
   beat('hl-proof-4', {
-    learn: 'And △ABC ≅ △GEF, so ∡A = ∡G: the copy carried ∠A to G. With ∡G = ∡D, put ∡A in place of ∡G: ∡A = ∡D.',
+    learn: `And △ABC ≅ △GEF, so ${nb('∡A = ∡G')}: they are corresponding angles. With ${nb('∡G = ∡D')}, put ∡A in place of ∡G: ${nb('∡A = ∡D')}.`,
     teach: '∡A = ∡G and ∡G = ∡D, so ∡A = ∡D.',
     ask: 'Why is ∡A = ∡D?',
     answer: '∡A = ∡G, because they are corresponding angles of △ABC ≅ △GEF. And ∡G = ∡D (isosceles △DEG). Putting ∡A in place of ∡G gives ∡A = ∡D.',
   }, async (ctx) => {
-    tints(ctx, ang(['A', 'G', 'D'], K.gold));
+    tints(ctx, [...angT('A', K.gold), ...angT('G', K.gold), ...angT('D', K.gold)]);
     ctx.say();
     const P = S.hl.P, o = { rpx: ctx.narrow ? 24 : 30, fill: 0.2 };
     S.aA = arc(ctx, P.A, P.B, P.C, K.gold, o);
@@ -972,7 +1010,7 @@
 
   // ================================================================== hl-aas: AAS finishes it
   beat('hl-aas', {
-    learn: 'Now AAS: ∠A = ∠D, the right angles at C and F, and AB = DE across from the right angles. So △ABC ≅ △DEF.',
+    learn: `Now AAS: ∠A = ∠D, the right angles at C and F, and AB = DE across from the right angles. So ${nb('△ABC ≅ △DEF')}.`,
     teach: 'AAS: △ABC ≅ △DEF.',
     ask: 'Which three pairs of parts give AAS here?',
     answer: 'The angles ∠A = ∠D, the right angles ∠C = ∠F, and the hypotenuses AB = DE, which lie across from the right angles. AAS proves △ABC ≅ △DEF.',
@@ -991,12 +1029,12 @@
   });
 
   // ================================================================== hl-name
-  const HL_THM = { name: 'HL Congruence Theorem', text: 'If the hypotenuse and a leg of one right triangle are equal to the corresponding parts of another right triangle, then the triangles are congruent.' };
+  const HL_THM = { name: 'HL Congruence Theorem', text: 'If two right triangles have equal hypotenuses and one pair of equal legs, the triangles are congruent.' };
   beat('hl-name', {
     learn: 'So a hypotenuse and a leg are enough, but only in right triangles. This is the HL Congruence Theorem: H for hypotenuse, L for leg.',
     teach: 'The HL Congruence Theorem.',
     ask: 'State the HL Congruence Theorem. Which triangles does it apply to?',
-    answer: 'If the hypotenuse and a leg of one right triangle are equal to the corresponding parts of another right triangle, then the triangles are congruent. It applies only to right triangles.',
+    answer: 'If two right triangles have equal hypotenuses and one pair of equal legs, the triangles are congruent. It applies only to right triangles.',
   }, async (ctx) => {
     tints(ctx, []);
     ctx.say();
@@ -1134,10 +1172,10 @@
 
   // ================================================================== imt-x: x = 4
   beat('imt-x', {
-    learn: 'Take 50 from both sides: ${10x = 40}$. So ${x = 4}$.',
-    teach: 'Take 50 from both sides: x = 4.',
+    learn: 'Take 50 from both sides: ${10x = 40}$. Divide both sides by 10: ${x = 4}$.',
+    teach: '10x = 40, then x = 4.',
     ask: 'Solve 10x + 50 = 90.',
-    answer: 'Subtract 50 from both sides: 10x = 40, so x = 4.',
+    answer: 'Subtract 50 from both sides: 10x = 40. Divide both sides by 10: x = 4.',
   }, async (ctx) => {
     tints(ctx, [['10x', K.gold]]);
     ctx.say();
@@ -1146,7 +1184,8 @@
     await ctx.play(TransformMatchingTex(S.eq, to, { key: [['+', null], [col(K.pink, '50'), null]], runTime: 1.2 }));
     S.eq = to;
     await ctx.wait(0.3);
-    const x4 = sameLeft(ctx, S.eq, 'x = 4', row);
+    // the answer fades in centered: nothing moves between it and the line it replaces
+    const x4 = topWords(ctx, 'x = 4', { row });
     await ctx.play(AnimGroup([FadeOut(S.eq, { runTime: 0.4 }), Write(x4, { runTime: 0.6 })]));
     S.eq = x4;
   });
@@ -1167,7 +1206,8 @@
     const fours = (m) => Array(String(m.content).replace(/\\textcolor\{[^}]*\}/g, '').split('4').length - 1).fill(S.eq);
     await ctx.play(AnimGroup(old.map((m, i) => TransformMatchingTex(m, sub[i], { extra: fours(sub[i]), runTime: 1.3 }))));
     await ctx.wait(0.4);
-    S.defs = imtRows(ctx, `${M('NIT')} = 56^{\\circ}`, `${M('ITN')} = 34^{\\circ}`, old);
+    // the short final rows are centered: nothing moves between them and the rows they replace
+    S.defs = imtRows(ctx, `${M('NIT')} = 56^{\\circ}`, `${M('ITN')} = 34^{\\circ}`);
     await ctx.play(AnimGroup([fadeAll(sub, 0.4), ...S.defs.map((m) => Write(m, { runTime: 0.7 }))]));
     S.imt.nit.set({ label: '56^{\\circ}', labelColor: K.gold, size: ctx.narrow ? 14 : 16, labelGap: 8 });
     S.imt.itn.set({ label: '34^{\\circ}', labelColor: K.pink, size: ctx.narrow ? 14 : 16, labelGap: 8 });

@@ -89,7 +89,7 @@
   // ---------------------------------------------------------------- SSA: ∡A = 35°, AB = 5, BC = 3.4
   // side BC starts at 70°, below the ray (C ≈ (6.16, 3.19); the ray is at y ≈ 4.31 there), so it closes nothing yet
   F.SSA = { A: [0, 0], B: [5, 0], rayDeg: 35, rayLen: 7, bc: 3.4, start: 70, range: [60, 175], snap: 0.5,
-    C1: [1.859, 1.302], C2: [4.851, 3.397], land: [157.5, 92.5] };
+    C1: [4.851, 3.397], C2: [1.859, 1.302], land: [92.5, 157.5] };   // C₁ is the landing the swing from 70° reaches first
   F.ssaBox = [-1, -1, 6.5, 4.4];
 
   // ---------------------------------------------------------------- the right case: ∡A = 90°, AB = 5, BC = 5.8
