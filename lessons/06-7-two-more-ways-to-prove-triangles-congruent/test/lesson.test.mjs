@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 43;
+const BEATS = 42;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -72,7 +72,7 @@ async function explore(page, id) {
   if (id === 'ssa-explore') { await dragWorld(page, polar([5, 0], 3.4, 70), polar([5, 0], 3.4, 92.5)); await dragWorld(page, polar([5, 0], 3.4, 92.5), polar([5, 0], 3.4, 157.5)); return; }
   throw new Error(`no explore for ${id}`);
 }
-const OPT = { 'aas-guess': ['yes', 'no'], 'aaa-guess': ['no', 'yes'], 'hl-guess': ['yes', 'no'], 'hl-proof-2': ['sas', 'asa'], 'sav-guess': ['hyp', 'leg'], 'five-guess': ['no', 'yes'], 'your-turn': ['d112', 'd56'] };
+const OPT = { 'aas-guess': ['yes', 'no'], 'aaa-guess': ['no', 'yes'], 'hl-guess': ['yes', 'no'], 'hl-proof-2': ['sas', 'asa'], 'five-guess': ['no', 'yes'], 'your-turn': ['d112', 'd56'] };
 const TAP = {};
 async function answer(page, id, wrong) {
   if (TAP[id]) return tapWorld(page, TAP[id][wrong ? 1 : 0]);
@@ -156,7 +156,6 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['aas-guess', 'no', /^They must be congruent/], ['aaa-guess', 'yes', /^Not so: here △DEF has the same three angles but is 1\.5 times as big/],
     ['hl-guess', 'no', /^They must be congruent\. It looks like SSA/], ['hl-proof-2', 'asa', /^ASA needs two pairs of angles/], ['hl-proof-2', 'sss', /^SSS needs GE\s=\sAB, which we don’t know yet/],
-    ['sav-guess', 'leg', /^SA = OR is a second pair of legs/], ['sav-guess', 'vy', /^∠V = ∠Y gives ASA/], ['sav-guess', 'so', /^∠S = ∠O gives AAS/],
     ['five-guess', 'yes', /^No: △DEF is 1\.5 times as big\. AB = DF, yet AB is across from ∠C/], ['your-turn', 'd68', /^68° doubles ∡ITN/], ['your-turn', 'd124', /^124° is 180 − 56, but ∠MIN isn’t a supplement of ∠NIT/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -280,7 +279,7 @@ test('first-timer order: shown before asked, the proof ideas before the construc
   before('two-halves', 'sas-recall'); before('aas-setup', 'aas-guess'); before('aas-guess', 'aas-idea'); before('aas-idea', 'aas-why'); before('aas-why', 'aas-name');
   before('aaa-setup', 'aaa-guess'); before('ssa-setup', 'ssa-explore'); before('ssa-explore', 'ssa-not'); before('legs-hyp', 'hl-guess');
   before('hl-guess', 'right-case'); before('hl-need', 'hl-goal'); before('hl-goal', 'hl-idea'); before('hl-idea', 'hl-copy'); before('hl-copy', 'hl-proof-1'); before('hl-proof-1', 'hl-proof-2');
-  before('hl-proof-4', 'hl-name'); before('imt-x', 'imt-sub'); before('imt-sub', 'your-turn'); before('your-turn', 'resolve');
+  before('hl-proof-4', 'hl-aas'); before('hl-aas', 'hl-name'); before('imt-x', 'imt-sub'); before('imt-sub', 'your-turn'); before('your-turn', 'resolve');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
@@ -299,6 +298,25 @@ test('first-timer order: shown before asked, the proof ideas before the construc
   // the card wording is the takeaway's
   assert.match(g['aas-name'].learn, /AAS \(angle, angle, side\) Congruence Theorem/);
   assert.match(g['hl-name'].learn, /HL Congruence Theorem: H for hypotenuse, L for leg/);
+  await ctx.close();
+});
+
+test('book examples: the glider resolves with its own three sets of parts, and there is exactly one your-turn beat', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  const ids = Object.keys(g);
+  // the resolve uses the sail's own conditions (SAS, ASA, SSS) and answers the opening question with AAS and HL
+  assert.match(g.resolve.learn, /SAS, ASA or SSS/);
+  assert.match(g.resolve.learn, /AAS for any triangles, HL for right ones/);
+  assert.match(g.resolve.answer, /AB = AD, ∠1 = ∠2/); assert.match(g.resolve.answer, /∠3 = ∠4/); assert.match(g.resolve.answer, /BC = DC/);
+  assert.doesNotMatch(JSON.stringify(g.resolve), /∠B = ∠D|∡B = ∡D/, 'no made-up glider condition');
+  // one practice beat only: the second practice set (△SAV and △ORY) is gone
+  assert.deepEqual(ids.filter((id) => /^Your turn/.test(g[id].learn || '')), ['your-turn']);
+  assert.ok(!ids.some((id) => id.startsWith('sav')));
+  await goTo(page, ids.indexOf('resolve')); await settle(page); await page.waitForTimeout(300);
+  const t = await screen(page);
+  for (const r of ['SAS', 'ASA', 'SSS', 'AAS', 'HL']) assert.ok(t.includes(r), `the resolve shows ${r}`);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 

@@ -95,9 +95,15 @@
   const showAll = (xs) => AnimGroup(xs.map((x) => x.show()));
   // a row of words over the figure (hud), centered, under the top inset
   function topWords(ctx, s, o = {}) {
-    const ui = ctx.uiScale, y = ctx.insets.top + (o.row || 0) * 30 * ui + 18 * ui;
-    return new Label(s, { space: 'hud', at: [midX(ctx), y], size: o.size || (ctx.narrow ? 16 : 19), color: o.color || K.white, z: 30 });
+    const ui = ctx.uiScale, y = ctx.insets.top + (o.row || 0) * 30 * ui + 18 * ui, size = o.size || (ctx.narrow ? 16 : 19);
+    // a row given its left edge (o.left, HUD px) stays there; else it is centered and remembers where its left edge is
+    const left = o.left != null ? o.left : midX(ctx) - W.measure(s, { tex: true, size: size * ui }).w / 2;
+    const m = new Label(s, { space: 'hud', at: [left, y], align: 'left', size, color: o.color || K.white, z: 30 });
+    m.left = left;
+    return m;
   }
+  // a row rewritten in place: it keeps the left edge of the row it replaces, so the symbols both share stay put
+  const sameLeft = (ctx, from, s, row) => topWords(ctx, s, { row, left: from.left });
   const wordsIns = (ctx, rows = 1) => ({ top: Math.ceil(rows * 30 * ctx.uiScale + 10 * ctx.uiScale) });
   // a word label beside the middle of segment pq, px screen pixels to its left (side 1) or right (side -1)
   function sideWord(ctx, s, p, q, o = {}) {
@@ -279,7 +285,7 @@
   }
   const aasBox = (ctx) => FIG.aasLayout(ctx.narrow).box;
   beat('aas-setup', {
-    learn: 'In △ABC and △DEF, ∠A = ∠D, ∠B = ∠E and BC = EF. This time the side isn’t between the two angles: BC is across from ∠A.',
+    learn: 'In △ABC and △DEF, ∠A = ∠D, ∠B = ∠E and BC = EF. This time the side isn’t between the two angles: BC lies across from the angle at A.',
     teach: 'Two angles and a side not between them.',
     ask: 'Which parts of △ABC and △DEF are given equal, and where is the side?',
     answer: '∠A = ∠D, ∠B = ∠E and BC = EF. Side BC is not between ∠A and ∠B: it is opposite ∠A.',
@@ -344,12 +350,13 @@
 
   // ================================================================== aas-why
   beat('aas-why', {
-    learn: 'Since ∠A = ∠D and ∠B = ∠E, the Third Angles Corollary gives ∠C = ∠F. Now BC = EF lies between two pairs of equal angles: ASA.',
+    learn: 'Two pairs of angles match, so the Third Angles Corollary gives ∠C = ∠F. Now BC = EF has equal angles at both its ends: ASA.',
     teach: 'Third angles, then ASA.',
     ask: 'Why are △ABC and △DEF congruent?',
     answer: '∠A = ∠D and ∠B = ∠E, so ∠C = ∠F (Third Angles Corollary). Then BC = EF is between two pairs of equal angles, ∠B = ∠E and ∠C = ∠F: ASA.',
   }, async (ctx) => {
-    tints(ctx, [...ang(['A', 'D'], K.gold), ...ang(['B', 'E'], K.pink), ...ang(['C', 'F'], K.peri)]);
+    // the two given pairs keep their gold and pink on screen; the words name only the new pair, in periwinkle
+    tints(ctx, ang(['C', 'F'], K.peri));
     ctx.say();
     const f = S.af;
     await ctx.play(AnimGroup([f.arcs.A.flash(), f.arcs.D.flash(), f.arcs.B.flash(), f.arcs.E.flash()]));
@@ -899,7 +906,7 @@
     S.r1 = topWords(ctx, `${lavT('GE')} = ${lavT('AB')}`, { row: 0 });
     S.r2 = topWords(ctx, `${lavT('AB')} = ${lavT('DE')}`, { row: 1 });
     await ctx.play(LaggedStart([Write(S.r1, { runTime: 0.5 }), Write(S.r2, { runTime: 0.5 })], { lagRatio: 0.6 }));
-    const to = topWords(ctx, `${lavT('GE')} = ${lavT('DE')}`, { row: 1 });
+    const to = sameLeft(ctx, S.r2, `${lavT('GE')} = ${lavT('DE')}`, 1);
     await ctx.play(TransformMatchingTex(S.r2, to, { extra: [S.r1], key: [['AB', null], [null, 'GE']], runTime: 1.3 }));
     S.r2 = to;
     const P = S.hl.P;
@@ -925,26 +932,23 @@
     S.aG = arc(ctx, P.G, P.D, P.E, K.gold, o);
     S.aD = arc(ctx, P.D, P.E, P.G, K.gold, o);
     await ctx.play(AnimGroup([S.aG.show(), S.aD.show()]));
-    const old = S.r1;
-    S.r1 = S.r2;
-    S.r1n = topWords(ctx, `${lavT('GE')} = ${lavT('DE')}`, { row: 0 });
+    // "GE = DE" moves up into the first row; the second row takes the new fact
+    const old = S.r1, up = topWords(ctx, `${lavT('GE')} = ${lavT('DE')}`, { row: 0 });
+    await ctx.play(AnimGroup([fadeAll([old], 0.3), TransformMatchingTex(S.r2, up, { runTime: 0.8 })]));
+    S.r1 = up;
     S.r2 = topWords(ctx, col(K.gold, `${M('G')} = ${M('D')}`), { row: 1 });
-    await ctx.play(AnimGroup([fadeAll([old], 0.3), E.Transform(S.r1, { opacity: 0 }, { runTime: 0.3 })]));
-    ctx.scene.remove(S.r1);
-    S.r1 = S.r1n; S.r1n = null;
-    ctx.scene.add(S.r1);
     await ctx.play(Write(S.r2, { runTime: 0.6 }));
     await ctx.play(AnimGroup([S.aG.flash(), S.aD.flash()]));
   });
 
-  // ================================================================== hl-proof-4: ∡A = ∡D, then AAS
+  // ================================================================== hl-proof-4: ∡A = ∡G, so ∡A = ∡D
   beat('hl-proof-4', {
-    learn: 'And △ABC ≅ △GEF gives ∡A = ∡G, so ∡A = ∡D. With the right angles, and AB = DE across from them: AAS proves △ABC ≅ △DEF.',
-    teach: '∡A = ∡D, then AAS.',
-    ask: 'How does the proof finish?',
-    answer: '∡A = ∡G (corresponding angles of △ABC ≅ △GEF) and ∡G = ∡D, so ∡A = ∡D. Then ∠A = ∠D, the right angles ∠C = ∠F, and AB = DE (opposite the right angles) give △ABC ≅ △DEF by AAS.',
+    learn: 'And △ABC ≅ △GEF, so ∡A = ∡G: the copy carried ∠A to G. With ∡G = ∡D, put ∡A in place of ∡G: ∡A = ∡D.',
+    teach: '∡A = ∡G and ∡G = ∡D, so ∡A = ∡D.',
+    ask: 'Why is ∡A = ∡D?',
+    answer: '∡A = ∡G, because they are corresponding angles of △ABC ≅ △GEF. And ∡G = ∡D (isosceles △DEG). Putting ∡A in place of ∡G gives ∡A = ∡D.',
   }, async (ctx) => {
-    tints(ctx, [...ang(['A', 'G', 'D'], K.gold), ...segs(['AB', 'DE'], K.lav)]);
+    tints(ctx, ang(['A', 'G', 'D'], K.gold));
     ctx.say();
     const P = S.hl.P, o = { rpx: ctx.narrow ? 24 : 30, fill: 0.2 };
     S.aA = arc(ctx, P.A, P.B, P.C, K.gold, o);
@@ -959,13 +963,31 @@
     const old = S.r1;
     S.r1 = topWords(ctx, col(K.gold, `${M('A')} = ${M('G')}`), { row: 0 });
     await ctx.play(AnimGroup([fadeAll([old], 0.3), Write(S.r1, { runTime: 0.5 })]));
-    const to = topWords(ctx, col(K.gold, `${M('A')} = ${M('D')}`), { row: 1 });
+    // ∡G in the second row gives way to ∡A, flying down from the first
+    const to = sameLeft(ctx, S.r2, col(K.gold, `${M('A')} = ${M('D')}`), 1);
     await ctx.play(TransformMatchingTex(S.r2, to, { extra: [S.r1], key: [['\\measuredangle G', null], [null, '\\measuredangle A']], runTime: 1.3 }));
     S.r2 = to;
-    // AAS: ∠A = ∠D, the right angles, and the hypotenuses across from them
+    await ctx.play(AnimGroup([S.aA.flash(), S.aD.flash()]));
+  });
+
+  // ================================================================== hl-aas: AAS finishes it
+  beat('hl-aas', {
+    learn: 'Now AAS: ∠A = ∠D, the right angles at C and F, and AB = DE across from the right angles. So △ABC ≅ △DEF.',
+    teach: 'AAS: △ABC ≅ △DEF.',
+    ask: 'Which three pairs of parts give AAS here?',
+    answer: 'The angles ∠A = ∠D, the right angles ∠C = ∠F, and the hypotenuses AB = DE, which lie across from the right angles. AAS proves △ABC ≅ △DEF.',
+  }, async (ctx) => {
+    tints(ctx, [...ang(['A', 'D'], K.gold), ...segs(['AB', 'DE'], K.lav)]);
+    ctx.say();
+    const P = S.hl.P;
+    // the three pairs, one after another: the gold angles, the right angles, the hypotenuses across from them
     await ctx.play(AnimGroup([S.aA.flash(), S.aD.flash()]));
     await ctx.play(AnimGroup(S.hl.sq.map((m) => Indicate(m, { scale: 1.6, runTime: 0.6 }))));
     await ctx.play(AnimGroup([flashSeg(P.A, P.B, K.lav), flashSeg(P.D, P.E, K.lav)]));
+    const old = S.r1;
+    S.r1 = topWords(ctx, '\\triangle ABC \\cong \\triangle DEF', { row: 0 });
+    await ctx.play(AnimGroup([fadeAll([old], 0.3), Write(S.r1, { runTime: 0.6 })]));
+    await ctx.play(Indicate(S.r1, { scale: 1.1, runTime: 0.6 }));
   });
 
   // ================================================================== hl-name
@@ -987,76 +1009,6 @@
     await ctx.play(AnimGroup([card.flash(), flashSeg(P.A, P.B, K.lav), flashSeg(P.D, P.E, K.lav), flashSeg(P.B, P.C, K.teal), flashSeg(P.E, P.F, K.teal)]));
   });
 
-  // ================================================================== SAV and ORY
-  const savP = (ctx) => FIG.sav(ctx.narrow);
-  const savBox = (ctx) => FIG.savBox(ctx.narrow);
-  function savFigure(ctx) {
-    const P = savP(ctx), f = { P };
-    f.sides = { SA: seg(P.S, P.A), AV: seg(P.A, P.V, { stroke: K.teal }), VS: seg(P.V, P.S), OR: seg(P.O, P.R), RY: seg(P.R, P.Y, { stroke: K.teal }), YO: seg(P.Y, P.O) };
-    f.names = Object.values(names3(ctx, { S: P.S, A: P.A, V: P.V })).concat(Object.values(names3(ctx, { O: P.O, R: P.R, Y: P.Y })));
-    f.sq = [square(ctx, P.A, P.V, P.S), square(ctx, P.R, P.Y, P.O)];
-    f.tk = [ticks(ctx, P.A, P.V, 1), ticks(ctx, P.R, P.Y, 1)];
-    return f;
-  }
-  const SAV_SAY = {
-    hyp: 'SV = OY: the hypotenuses, across from the right angles. With the legs AV = RY, that’s HL.',
-    leg: 'SA = OR is a second pair of legs: with the right angles between them, that’s SAS. HL needs the hypotenuses, SV = OY.',
-    vy: '∠V = ∠Y gives ASA, with AV = RY between the angles. HL needs the hypotenuses: SV = OY.',
-    so: '∠S = ∠O gives AAS: AV = RY is across from them. HL needs the hypotenuses: SV = OY.',
-  };
-  beat('sav-guess', {
-    learn: '△SAV and △ORY have right angles at A and R, and AV = RY. Which third pair proves them congruent by HL? Tap one of the four boxes.',
-    teach: 'Tap the box with the pair that gives HL.',
-    ask: 'In △SAV and △ORY, ∠A and ∠R are right angles and AV = RY. Which third pair proves them congruent by HL?',
-    answer: 'SV = OY, the hypotenuses (opposite the right angles). With legs AV = RY it is HL.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    S.card = null; S.hl = null; S.tag = null;
-    tints(ctx, segs(['AV', 'RY'], K.teal));
-    ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'hyp', text: 'SV = OY' }, { id: 'leg', text: 'SA = OR' }, { id: 'vy', text: '∠V = ∠Y' }, { id: 'so', text: '∠S = ∠O' }]));
-    frameNow(ctx, savBox(ctx), { bottom: w.inset().bottom });
-    const f = (S.sav = savFigure(ctx));
-    await ctx.play(drawSides(Object.values(f.sides)));
-    await ctx.play(AnimGroup([writeAll(f.names), ...f.sq.map((m) => Create(m, { runTime: 0.4 })), showAll(f.tk)]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'hyp' });
-    // the hypotenuses turn lavender with the answer, in the figure and in the words
-    tints(ctx, [...segs(['AV', 'RY'], K.teal), ...segs(['SV', 'OY'], K.lav)]);
-    ctx.say(SAV_SAY[g] || SAV_SAY.hyp, 'HL: SV = OY.');
-    await ctx.play(w.reveal('hyp'));
-    await ctx.play(E.Transform([f.sides.VS, f.sides.YO], { stroke: K.lav }, { runTime: 0.6 }));
-  });
-
-  // ================================================================== sav-table: each pair, its own rule
-  const SAV_ROWS = [
-    { id: 'hyp', s: `${col(K.lav, 'SV = OY')}`, r: 'HL' },
-    { id: 'leg', s: 'SA = OR', r: 'SAS' },
-    { id: 'vy', s: `${AG('V')} = ${AG('Y')}`, r: 'ASA' },
-    { id: 'so', s: `${AG('S')} = ${AG('O')}`, r: 'AAS' },
-  ];
-  beat('sav-table', {
-    learn: 'In fact each of the four pairs proves the triangles congruent, each by a different rule. Only the hypotenuses make it HL.',
-    teach: 'Four pairs, four rules.',
-    ask: 'Which rule does each of the four third pairs give?',
-    answer: 'SV = OY gives HL; SA = OR gives SAS; ∠V = ∠Y gives ASA; ∠S = ∠O gives AAS.',
-  }, async (ctx) => {
-    tints(ctx, []);
-    ctx.say();
-    const p = (S.proof = W.proof(ctx.scene, SAV_ROWS, ctx.narrow ? { place: 'top', size: 14, numbered: false, header: false } : { place: 'left', size: 17, numbered: false, header: false, width: Math.min(300 * ctx.uiScale, ctx.size.w * 0.3) }));
-    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, savBox(ctx), p.inset(), 0.8)]));
-    S.opts = null;
-    const f = S.sav, P = f.P, o = { rpx: ctx.narrow ? 22 : 28, fill: 0.3 };
-    await ctx.play(p.show({ from: 'hyp', upTo: 'so' }));
-    const lights = {
-      hyp: () => AnimGroup([flashSeg(P.V, P.S, K.lav), flashSeg(P.Y, P.O, K.lav)]),
-      leg: () => AnimGroup([flashSeg(P.S, P.A), flashSeg(P.O, P.R)]),
-      vy: () => { const a = arc(ctx, P.V, P.S, P.A, K.white, o), b = arc(ctx, P.Y, P.R, P.O, K.white, o); return new Succession([AnimGroup([a.show(), b.show()]), Wait(0.3), AnimGroup([a.hide(), b.hide()])]); },
-      so: () => { const a = arc(ctx, P.S, P.A, P.V, K.white, o), b = arc(ctx, P.O, P.Y, P.R, K.white, o); return new Succession([AnimGroup([a.show(), b.show()]), Wait(0.3), AnimGroup([a.hide(), b.hide()])]); },
-    };
-    for (const r of SAV_ROWS) await ctx.play(AnimGroup([p.flash(r.id), lights[r.id]()]));
-  });
-
   // ================================================================== five-setup: five equal parts
   const fiveL = (ctx) => FIG.fiveLayout(ctx.narrow);
   const fiveIns = (ctx) => (ctx.narrow ? wordsIns(ctx, 1) : {});
@@ -1067,7 +1019,7 @@
     answer: 'All three pairs of angles (about 21°, 32° and 127°) and two pairs of sides: AB = DF = 5.4 cm and AC = EF = 3.6 cm.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.proof = null; S.sav = null;
+    S.card = null; S.hl = null; S.r1 = null; S.r2 = null; S.aA = null; S.aD = null; S.aG = null;
     tints(ctx, [['21°', K.gold], ['32°', K.pink], ['127°', K.peri]]);
     ctx.say();
     const L = fiveL(ctx), A = L.P1, D = L.P2;
@@ -1128,12 +1080,14 @@
   const IM = FIG.IMT;
   const imtTop = (ctx) => (ctx.narrow ? 2 : 1);
   const NIT0 = `${M('NIT')} = (x^2 + 10x)^{\\circ}`, ITN0 = `${M('ITN')} = (50 - x^2)^{\\circ}`;
-  function imtRows(ctx, a, b) {
-    if (ctx.narrow) return [topWords(ctx, col(K.gold, a), { row: 0 }), topWords(ctx, col(K.pink, b), { row: 1 })];
-    return [topWords(ctx, `${col(K.gold, a)}, \\quad ${col(K.pink, b)}`, { row: 0 })];
+  // the angles' rows: centered, or at the left edges of the rows they rewrite (`like`)
+  function imtRows(ctx, a, b, like) {
+    const at = (i) => (like ? { left: like[i].left } : {});
+    if (ctx.narrow) return [topWords(ctx, col(K.gold, a), merge({ row: 0 }, at(0))), topWords(ctx, col(K.pink, b), merge({ row: 1 }, at(1)))];
+    return [topWords(ctx, `${col(K.gold, a)}, \\quad ${col(K.pink, b)}`, merge({ row: 0 }, at(0)))];
   }
   beat('imt-setup', {
-    learn: 'Here IM ⊥ MT, IN ⊥ NT and IM = IN. In right △INT, ${\\measuredangle NIT = (x^2 + 10x)^{\\circ}}$ and ${\\measuredangle ITN = (50 - x^2)^{\\circ}}$.',
+    learn: 'Here ∡M = ∡N = 90° and IM = IN. In right △INT, ${\\measuredangle NIT = (x^2 + 10x)^{\\circ}}$ and ${\\measuredangle ITN = (50 - x^2)^{\\circ}}$.',
     teach: 'Right triangles IMT and INT.',
     ask: 'What is given in the figure IMTN?',
     answer: 'IM ⊥ MT and IN ⊥ NT (right angles at M and N), IM = IN, ∡NIT = (x² + 10x)° and ∡ITN = (50 − x²)°.',
@@ -1165,13 +1119,15 @@
     ask: 'Which equation do the two acute angles of △INT give, and what does it simplify to?',
     answer: '(x² + 10x) + (50 − x²) = 90, by the Right Triangle Corollary. The x² terms cancel: 10x + 50 = 90.',
   }, async (ctx) => {
-    tints(ctx, []);
+    // the two expressions keep their angles' colors in the words, as in the row
+    tints(ctx, [['x^2 + 10x', K.gold, 'tex'], ['50 - x^2', K.pink, 'tex']]);
     ctx.say();
     const row = imtTop(ctx);
     S.eq = topWords(ctx, `(${col(K.gold, 'x^2 + 10x')}) + (${col(K.pink, '50 - x^2')}) = 90`, { row });
     await ctx.play(AnimGroup([S.imt.nit.flash(), S.imt.itn.flash(), Write(S.eq, { runTime: 0.9 })]));
     await ctx.wait(0.4);
-    const to = topWords(ctx, `${col(K.gold, '10x')} + ${col(K.pink, '50')} = 90`, { row });
+    // the x² terms cancel; what stays keeps its place from the left edge of the line
+    const to = sameLeft(ctx, S.eq, `${col(K.gold, '10x')} + ${col(K.pink, '50')} = 90`, row);
     await ctx.play(TransformMatchingTex(S.eq, to, { runTime: 1.4 }));
     S.eq = to;
   });
@@ -1186,11 +1142,11 @@
     tints(ctx, [['10x', K.gold]]);
     ctx.say();
     const row = imtTop(ctx);
-    const to = topWords(ctx, `${col(K.gold, '10x')} = 40`, { row });
+    const to = sameLeft(ctx, S.eq, `${col(K.gold, '10x')} = 40`, row);
     await ctx.play(TransformMatchingTex(S.eq, to, { key: [['+', null], [col(K.pink, '50'), null]], runTime: 1.2 }));
     S.eq = to;
     await ctx.wait(0.3);
-    const x4 = topWords(ctx, 'x = 4', { row });
+    const x4 = sameLeft(ctx, S.eq, 'x = 4', row);
     await ctx.play(AnimGroup([FadeOut(S.eq, { runTime: 0.4 }), Write(x4, { runTime: 0.6 })]));
     S.eq = x4;
   });
@@ -1206,10 +1162,12 @@
     tints(ctx, [...angT('NIT', K.gold), ...angT('ITN', K.pink)]);
     ctx.say();
     // each x becomes a 4 that flies up from "x = 4"
-    const old = S.defs, sub = imtRows(ctx, NIT4, ITN4);
-    await ctx.play(AnimGroup(old.map((m, i) => TransformMatchingTex(m, sub[i], { extra: [S.eq], runTime: 1.3 }))));
+    const old = S.defs, sub = imtRows(ctx, NIT4, ITN4, old);
+    // one "x = 4" per 4 in the row: each 4 flies from it, in reading order
+    const fours = (m) => Array(String(m.content).replace(/\\textcolor\{[^}]*\}/g, '').split('4').length - 1).fill(S.eq);
+    await ctx.play(AnimGroup(old.map((m, i) => TransformMatchingTex(m, sub[i], { extra: fours(sub[i]), runTime: 1.3 }))));
     await ctx.wait(0.4);
-    S.defs = imtRows(ctx, `${M('NIT')} = 56^{\\circ}`, `${M('ITN')} = 34^{\\circ}`);
+    S.defs = imtRows(ctx, `${M('NIT')} = 56^{\\circ}`, `${M('ITN')} = 34^{\\circ}`, old);
     await ctx.play(AnimGroup([fadeAll(sub, 0.4), ...S.defs.map((m) => Write(m, { runTime: 0.7 }))]));
     S.imt.nit.set({ label: '56^{\\circ}', labelColor: K.gold, size: ctx.narrow ? 14 : 16, labelGap: 8 });
     S.imt.itn.set({ label: '34^{\\circ}', labelColor: K.pink, size: ctx.narrow ? 14 : 16, labelGap: 8 });
@@ -1250,32 +1208,42 @@
     await ctx.play(AnimGroup([Create(t1, { runTime: 0.6 }), Create(t2, { runTime: 0.6 }), flashSeg(IM.I, IM.T, K.lav)]));
     f.mit = arc(ctx, IM.I, IM.M, IM.T, K.gold, { rpx: ctx.narrow ? 26 : 32, fill: 0.2, label: '56^{\\circ}', labelColor: K.gold, size: ctx.narrow ? 14 : 16, labelGap: 8 });
     await ctx.play(AnimGroup([f.mit.show(), fadeAll([t1, t2], 0.6)]));
-    const to = topWords(ctx, `\\measuredangle MIN = ${col(K.truth, '112^{\\circ}')}`, { row: imtTop(ctx) });
+    const to = sameLeft(ctx, f.minRow, `\\measuredangle MIN = ${col(K.truth, '112^{\\circ}')}`, imtTop(ctx));
     await ctx.play(AnimGroup([TransformMatchingTex(f.minRow, to, { runTime: 1 }), f.min.flash()]));
     f.minRow = to;
   });
 
   // ================================================================== resolve: back to the glider
+  // the three sets of parts from the start, then the two new ones (blue: the answer to the opening question)
+  const RULES = [['SAS', K.white], ['ASA', K.white], ['SSS', K.white], ['AAS', K.truth], ['HL', K.truth]];
   beat('resolve', {
-    learn: 'Back to the glider: if ∠1 = ∠2 and ∠B = ∠D, the shared side AC is across from ∠B and ∠D. That’s AAS: the halves are congruent.',
-    teach: 'AAS proves the halves congruent.',
-    ask: 'How could AAS prove the two halves of the sail congruent?',
-    answer: 'If ∠1 = ∠2 and ∠B = ∠D, then the shared side AC is opposite ∠B in △ABC and opposite ∠D in △ADC: two angles and the side opposite one of them, so AAS.',
+    learn: 'Back to the glider: SAS, ASA or SSS proves its halves congruent. And other sets do work: AAS for any triangles, HL for right ones.',
+    teach: 'SAS, ASA, SSS; and now AAS and HL too.',
+    ask: 'Which sets of parts prove the two halves of the sail congruent? Are there other sets that prove triangles congruent?',
+    answer: 'SAS (AB = AD, ∠1 = ∠2), ASA (∠1 = ∠2, ∠3 = ∠4) or SSS (AB = AD, BC = DC), each with the shared side AC. And yes, there are others: AAS for any triangles, and HL for right triangles.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.imt = null; S.defs = null; S.opts = null;
-    tints(ctx, [...ang(['1', '2'], K.gold), ...ang(['B', 'D'], K.pink)]);
+    S.imt = null; S.defs = null; S.opts = null; S.eq = null;
+    tints(ctx, []);
     ctx.say();
-    frameNow(ctx, gliderBox(ctx), tagIns(ctx));
+    frameNow(ctx, gliderBox(ctx), wordsIns(ctx, 1));
     const g = (S.gl = FIG.glider([0, 0]));
     await ctx.play(LaggedStart(g.all.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.12 }));
     S.glNames = gliderNames(ctx);
     await ctx.play(writeAll(Object.values(S.glNames)));
-    S.ga = { 1: glArc(ctx, 1), 2: glArc(ctx, 2), B: glArc(ctx, 'B'), D: glArc(ctx, 'D') };
-    await ctx.play(AnimGroup([S.ga[1].show(), S.ga[2].show()]));
-    await ctx.play(AnimGroup([S.ga.B.show(), S.ga.D.show()]));
-    await ctx.play(AnimGroup([flashSeg(GL.A, GL.C), S.ga.B.flash(), S.ga.D.flash()]));
-    await ctx.play(setTag(ctx, 'AAS', K.white));
+    // every part the three sets use: AB = AD and BC = DC (ticks), ∠1 = ∠2 (gold) and ∠3 = ∠4 (pink)
+    S.tk = [ticks(ctx, GL.A, GL.B, 1), ticks(ctx, GL.A, GL.D, 1), ticks(ctx, GL.B, GL.C, 2), ticks(ctx, GL.D, GL.C, 2)];
+    S.ga = { 1: glArc(ctx, 1), 2: glArc(ctx, 2), 3: glArc(ctx, 3), 4: glArc(ctx, 4) };
+    await ctx.play(LaggedStart([showAll(S.tk), AnimGroup([S.ga[1].show(), S.ga[2].show()]), AnimGroup([S.ga[3].show(), S.ga[4].show()])], { lagRatio: 0.5 }));
+    // the rule names in a row on top; each of the first three lights the parts it uses
+    const ui = ctx.uiScale, step = (ctx.narrow ? 58 : 92) * ui, y = ctx.insets.top + 18 * ui;
+    S.rules = RULES.map(([t, c], i) => Text(t, { space: 'hud', at: [midX(ctx) + (i - 2) * step, y], size: ctx.narrow ? 16 : 19, color: c, z: 30 }));
+    const tk = (a, b) => AnimGroup(S.tk.slice(a, b).map((t) => Indicate(t.mobs, { scale: 1.6, runTime: 0.7 })));
+    const arcs = (...ks) => AnimGroup(ks.map((k) => S.ga[k].flash()));
+    const lights = [AnimGroup([tk(0, 2), arcs(1, 2)]), arcs(1, 2, 3, 4), tk(0, 4)];
+    for (let i = 0; i < 3; i++) await ctx.play(AnimGroup([Write(S.rules[i], { runTime: 0.5 }), lights[i], flashSeg(GL.A, GL.C)]));
+    await ctx.play(LaggedStart(S.rules.slice(3).map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup(S.rules.slice(3).map((m) => Indicate(m, { scale: 1.2, runTime: 0.8 }))));
   });
 
   // ================================================================== takeaway
@@ -1296,11 +1264,11 @@
     ctx.say();
     // the marks go, and the glider flies off
     if (S.gl && !ctx.rebuilding) {
-      await ctx.play(fadeAll([Object.values(S.ga || {}).flatMap((a) => [a, a.parts && a.parts.wedge, a.parts && a.parts.label]), Object.values(S.glNames || {}), S.tag], 0.4));
+      await ctx.play(fadeAll([Object.values(S.ga || {}).flatMap((a) => [a, a.parts && a.parts.wedge, a.parts && a.parts.label]), Object.values(S.glNames || {}), (S.tk || []).map((t) => t.mobs), S.rules, S.tag], 0.4));
       await ctx.play(E.Shift(S.gl.all, [ctx.narrow ? 6 : 10, 1.2], { runTime: 1.6 }));
     }
     await wipe(ctx, 0.4);
-    S.gl = null; S.tag = null; S.ga = {}; S.glNames = null;
+    S.gl = null; S.tag = null; S.ga = {}; S.glNames = null; S.tk = null; S.rules = null;
     S.keep = CH6.keep(ctx, KEEP);
     await ctx.play(S.keep.show({ lag: 0.6 }));
   });
