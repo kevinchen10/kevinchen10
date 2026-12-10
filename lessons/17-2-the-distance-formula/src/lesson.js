@@ -38,7 +38,7 @@
   const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s), gray = (s) => col(K.muted, s);
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors (at most
   // three tinted symbols in any caption)
-  const PATTERNS = ['AB', '15', '3', '15.3', '\\sqrt{234}', 'EF', 'GH', 'QP_2', 'P_1Q', 'P_1P_2', 'x_2 - x_1', 'y_2 - y_1'];
+  const PATTERNS = ['AB', '15', '3', '0', '15.3', '\\sqrt{234}', 'EF', 'GH', 'QP_2', 'P_1Q', 'P_1P_2', 'x_2 - x_1', 'y_2 - y_1', '15 - 0 = 15', '10 - 7 = 3'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TT = (p) => [p, K.teal];
   // the explore counter, just above the caption band
@@ -141,10 +141,10 @@
   });
 
   beat('need', {
-    learn: 'The distance we want is AB. It\'s slanted, so the Ruler Postulate can\'t measure it: that measures only along one numbered line.',
+    learn: 'The distance we want is AB. It\'s slanted, so it lies along neither axis, and our only numbered lines are the axes: we can\'t read it off.',
     teach: 'Look at the slanted teal segment AB.',
-    ask: 'Why can\'t the Ruler Postulate measure AB directly?',
-    answer: 'AB is slanted. The Ruler Postulate measures distances only along one numbered line, and AB lies along neither axis.',
+    ask: 'Why can\'t we read the length of AB off the axes?',
+    answer: 'AB is slanted, so it lies along neither axis, and the axes are our only numbered lines. The Ruler Postulate reads a distance off a numbered line, so there is nothing to read AB from.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TT('AB')]);
@@ -160,10 +160,10 @@
   }
 
   beat('legs-court', {
-    learn: 'Go around instead: straight across from the ball to (15, 7), then straight up to the basket. Flat meets upright: a right angle.',
-    teach: 'Watch the two legs draw from A to B.',
+    learn: 'Paths straight across and straight up we can read off the axes. So go around: across to (15, 7), then up. They meet at a right angle.',
+    teach: 'Watch the two paths draw from A to B.',
     ask: 'How can we get from the ball to the basket along the axes\' directions?',
-    answer: 'Straight across from A(0, 7) to (15, 7), then straight up to B(15, 10). A flat path meets an upright one at a right angle, so the two paths and AB make a right triangle.',
+    answer: 'Straight across from A(0, 7) to (15, 7), then straight up to B(15, 10). Those two paths run along the axes\' directions, so their lengths can be read off the axes, and they meet at a right angle.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -181,13 +181,13 @@
     l15_17: ['17 is 7 + 10. The pink leg goes from height 7 up to height 10: 10 − 7 = 3 feet.', [TP('3')]],
   };
   beat('leg-lengths', {
-    learn: 'How long are the two legs, the gold one across and the pink one up?',
+    learn: 'With AB they make a right triangle. How long are its legs, the gold one across and the pink one up?',
     teach: 'Tap one of the three boxes below.',
     ask: 'The legs go across from A(0, 7) to (15, 7) and up from (15, 7) to B(15, 10). How long is each?',
     answer: '15 feet across (from x = 0 to x = 15) and 3 feet up (from height 7 to height 10). 10 is the basket\'s height above the floor, not above the ball.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx);
+    paint(ctx, [TT('AB')]);
     ctx.say();
     const w = (S.legW = options(ctx, LEGS));
     await ctx.play(cam(ctx, WD.planeCourtBox, { bottom: w.inset().bottom }, 0.6));
@@ -205,7 +205,7 @@
 
   const IDEA = [{ id: 'pyth', text: 'The Pythagorean Theorem' }, { id: 'mid', text: 'The Midsegment Theorem' }, { id: 'ineq', text: 'The Triangle Inequality Theorem' }];
   const IDEA_SAY = {
-    pyth: 'Right: in a right triangle, $c^2 = a^2 + b^2$. Before computing, let\'s make the method work for any two points at once.',
+    pyth: 'Right: $c^2 = a^2 + b^2$. We could compute now, but first let\'s find a rule that works straight from any two points\' coordinates.',
     ineq: 'That one only says AB is less than 15 + 3. For the exact length: the Pythagorean Theorem, $c^2 = a^2 + b^2$.',
     mid: 'There\'s no midpoint here. A right triangle with known legs calls for the Pythagorean Theorem: $c^2 = a^2 + b^2$.',
   };
@@ -265,18 +265,19 @@
     await ctx.play(AnimGroup([Write(S.p1.label, { runTime: 0.7 }), Write(S.p2.label, { runTime: 0.7 })]));
   });
 
+  // the two paths to Q, dashed gray like the lines to the axes that why-equal draws over them later
+  const toQ = (p) => Line(p, WD.Q, { stroke: K.muted, width: 1.5, dash: '6 5', z: 7 });
   beat('perps', {
-    learn: 'Do what we did on the court: draw lines through $P_1$ and $P_2$ perpendicular to the axes. Two of them meet at Q, a right angle.',
-    teach: 'Watch the dashed lines grow to the axes.',
+    learn: 'As on the court, go straight down from $P_1$ and straight across from $P_2$, each perpendicular to an axis. They meet at Q at a right angle.',
+    teach: 'Watch the two dashed paths meet at Q.',
     ask: 'How do we build a right triangle with P₁P₂ as its hypotenuse?',
-    answer: 'Draw lines through P₁ and P₂ perpendicular to both axes. The line down from P₁ and the line across from P₂ meet at Q at a right angle, so P₁QP₂ is a right triangle with hypotenuse P₁P₂.',
+    answer: 'As on the court: go straight down from P₁ and straight across from P₂, each path perpendicular to an axis. They meet at Q at a right angle, so P₁QP₂ is a right triangle with hypotenuse P₁P₂.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
-    S.d1 = S.gp.drops(WD.P1, { footNames: { x: 'E', y: 'G' }, mark: false });
-    S.d2 = S.gp.drops(WD.P2, { footNames: { x: 'F', y: 'H' }, mark: false });
-    await ctx.play(LaggedStart([S.d1.show({ runTime: 0.9 }), S.d2.show({ runTime: 0.9 })], { lagRatio: 0.4 }));
+    S.q1 = toQ(WD.P1); S.q2 = toQ(WD.P2);
+    await ctx.play(LaggedStart([Create(S.q1, { runTime: 0.8 }), Create(S.q2, { runTime: 0.8 })], { lagRatio: 0.4 }));
     S.q = S.gp.point('Q', WD.Q, { nameDeg: -135, r: 4, size: sizeOf(ctx, 20, 16) });
     S.qMark = AN.arc(ctx.scene, WD.Q, WD.P1, WD.P2, { right: true, rpx: sizeOf(ctx, 14, 11), color: K.text, width: 1.6, label: '', z: 9 });
     S.hyp = CH5.seg(ctx.scene, WD.P1, WD.P2, { color: K.teal, width: 3, z: 8 });
@@ -305,14 +306,18 @@
     mid: 'No point here halves anything. QP₂FE and P₁QHG are parallelograms, and their opposite sides are equal.',
   };
   beat('why-equal', {
-    learn: 'The legs aren\'t on the axes, so we can\'t measure them yet. But each has a copy on an axis: EF and GH. Why is each copy as long as its leg?',
+    learn: 'We read the court\'s legs off the axes because each leg has a copy on an axis, here EF and GH. Why is each copy as long as its leg?',
     teach: 'Tap one of the three boxes below.',
     ask: 'Why is QP₂ = EF and P₁Q = GH?',
-    answer: 'QP₂FE and P₁QHG have both pairs of opposite sides parallel, so they are parallelograms, and opposite sides of a parallelogram are equal (the Parallelogram Sides Property).',
+    answer: 'Lines through P₁ and P₂ perpendicular to the axes end at E, F, G and H. QP₂FE and P₁QHG have both pairs of opposite sides parallel, so they are parallelograms, and opposite sides of a parallelogram are equal (the Parallelogram Sides Property).',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TG('EF'), TP('GH')]);
     ctx.say();
+    // the copies: the lines through P₁ and P₂ perpendicular to the axes run on to the axes, ending at E, F, G and H
+    S.d1 = S.gp.drops(WD.P1, { footNames: { x: 'E', y: 'G' }, mark: false });
+    S.d2 = S.gp.drops(WD.P2, { footNames: { x: 'F', y: 'H' }, mark: false });
+    await ctx.play(LaggedStart([S.d1.show({ runTime: 0.8 }), S.d2.show({ runTime: 0.8 })], { lagRatio: 0.4 }));
     S.fillX = Poly([WD.Q, WD.P2, WD.F, WD.E], { closed: true, stroke: 'none', width: 0, fill: K.gold, fillOpacity: 0.15, z: 1 });
     S.fillY = Poly([WD.P1, WD.Q, WD.H, WD.G], { closed: true, stroke: 'none', width: 0, fill: K.pink, fillOpacity: 0.15, z: 1 });
     S.ef = Line(WD.E, WD.F, { stroke: K.gold, width: 4, z: 7 });
@@ -354,10 +359,10 @@
     return [below(WD.E, 'x_1'), below(WD.F, 'x_2'), left(WD.G, 'y_1'), left(WD.H, 'y_2')];
   };
   beat('feet-coords', {
-    learn: 'Each foot sits at its point\'s coordinate, which is what a coordinate is: E at $x_1$ and F at $x_2$, G at $y_1$ and H at $y_2$.',
+    learn: 'A coordinate is the number at a point\'s foot. So E is at $x_1$ and F at $x_2$ on the x-axis; G is at $y_1$ and H at $y_2$.',
     teach: 'Read the coordinates at the four feet.',
     ask: 'Where on the axes do the feet E, F, G and H sit?',
-    answer: 'At the points\' coordinates, by their meaning: E at x₁ and F at x₂ on the x-axis, G at y₁ and H at y₂ on the y-axis.',
+    answer: 'A coordinate is the number at a point\'s foot on an axis, so E is at x₁ and F at x₂ on the x-axis, G at y₁ and H at y₂ on the y-axis.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -367,7 +372,7 @@
   });
 
   beat('ruler-legs', {
-    learn: 'Along an axis, the Ruler Postulate says a distance is the absolute value of the difference. So EF = $\\lvert x_2 - x_1 \\rvert$ and GH = $\\lvert y_2 - y_1 \\rvert$.',
+    learn: 'On an axis, the Ruler Postulate gives a distance as the absolute value of the coordinates\' difference: EF = $\\lvert x_2 - x_1 \\rvert$, GH = $\\lvert y_2 - y_1 \\rvert$.',
     teach: 'Watch both distances fly in.',
     ask: 'How long are EF and GH, by the Ruler Postulate?',
     answer: 'A distance on a numbered line is the absolute value of the difference of the coordinates: EF = |x₂ − x₁| and GH = |y₂ − y₁|. Substituting gives P₁P₂² = |x₂ − x₁|² + |y₂ − y₁|².',
@@ -384,14 +389,14 @@
 
   const BARS = [{ id: 'same', text: 'Yes, both are 9' }, { id: 'diff', text: 'No, one of them is −9' }];
   const BARS_SAY = {
-    same: 'Right: $\\lvert -3 \\rvert^2 = 3^2 = 9$ and $(-3)^2 = (-3)(-3) = 9$. Squaring makes every number positive, so the bars change nothing.',
+    same: 'Right: $\\lvert -3 \\rvert^2 = 3^2 = 9$ and $(-3)^2 = (-3)(-3) = 9$. Squaring never gives a negative number, so the bars change nothing.',
     diff: '$(-3)^2 = (-3)(-3) = 9$: a negative times a negative is positive. Both are 9, so the bars change nothing.',
   };
   beat('bars', {
     learn: 'Once squared, do the absolute value bars still matter? Test a negative number: is $\\lvert -3 \\rvert^2$ the same as $(-3)^2$?',
     teach: 'Tap Yes or No below.',
     ask: 'Is |−3|² the same as (−3)²?',
-    answer: 'Yes, both are 9: |−3|² = 3² = 9 and (−3)² = (−3)(−3) = 9. Squaring makes every number positive (or 0), so the bars change nothing once a difference is squared.',
+    answer: 'Yes, both are 9: |−3|² = 3² = 9 and (−3)² = (−3)(−3) = 9. Squaring never gives a negative number, so the bars change nothing once a difference is squared.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -446,7 +451,7 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    const c = (S.card = CH10.card(ctx.scene, CARD, { place: ctx.narrow ? 'bottom' : 'bottom', width: 560 }));
+    const c = (S.card = CH10.card(ctx.scene, CARD, { place: 'bottom', width: ctx.narrow ? 560 : 640 }));
     await ctx.play(cam(ctx, WD.genBox, ins(S.eqs.inset(), c.inset()), 0.6));
     await ctx.play(c.show());
   });
@@ -455,12 +460,12 @@
   const moveState = () => ({ n: S.moves || 0, out: !!S.out });
   const movesDone = () => { const s = moveState(); return s.n >= 3 && s.out; };
   const movesText = () => { const s = moveState(); return `moves: ${Math.min(s.n, 3)} of 3     ${dotMark(s.out)} a point outside quadrant I`; };
-  const ANY_DONE = 'Negative differences don\'t matter: squaring makes them positive. The formula works for any two points, named in either order.';
+  const ANY_DONE = 'Negative differences don\'t matter: their squares are never negative. The formula works for any two points, named in either order.';
   beat('any-pair', {
     learn: 'Drag $P_1$ and $P_2$ anywhere, even into other quadrants. The differences can turn negative; watch what happens to $P_1P_2$.',
     teach: 'Drag the two white dots to new places.',
     ask: 'When P₁ and P₂ move into other quadrants, or swap places, does the formula still give the distance?',
-    answer: 'Yes. The differences x₂ − x₁ and y₂ − y₁ can be negative, but squaring makes them positive, so the formula gives the distance for any two points, named in either order.',
+    answer: 'Yes. The differences x₂ − x₁ and y₂ − y₁ can be negative, but their squares are never negative, so the formula gives the distance for any two points, named in either order.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TT('P_1P_2')]);
@@ -482,7 +487,14 @@
     await ctx.play(S.ap.show({ runTime: 1 }));
     await ctx.play(AnimGroup([ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
     const p1 = () => S.a1, p2 = () => S.a2;
-    S.aLegs = CH17.legs(ctx.scene, p1, p2, { corner: 'v', colorRun: K.gold, colorRise: K.pink, labels: { run: 'value', rise: 'value' }, size: sizeOf(ctx, 18, 15) });
+    // the legs carry their lengths (never negative); the signed differences are in the readout
+    S.aLegs = CH17.legs(ctx.scene, p1, p2, { corner: 'v', colorRun: K.gold, colorRise: K.pink, labels: { run: 'abs', rise: 'abs' }, size: sizeOf(ctx, 18, 13) });
+    // on a phone the plane is small and its numbers sit close to the legs, so each length goes inside the triangle: the side
+    // toward the far vertex (the point "away" from is that vertex mirrored across the leg)
+    if (n) {
+      S.aLegs.run.set({ away: () => [S.a1[0], 2 * S.a2[1] - S.a1[1]] });
+      S.aLegs.rise.set({ away: () => [2 * S.a1[0] - S.a2[0], S.a2[1]] });
+    }
     S.aHyp = CH5.seg(ctx.scene, p1, p2, { color: K.teal, width: 3, z: 8 });
     const sz = sizeOf(ctx, 19, 16);
     S.aP1 = S.ap.point('P1', p1, { name: 'P₁', dot: false, size: sz });
@@ -530,30 +542,36 @@
   const YT = [{ id: 'no', text: 'No, they lie on one line' }, { id: 'yes', text: 'Yes, three points make a triangle' }, { id: 'right', text: 'Yes, a right triangle' }];
   const YT_SAY = {
     no: 'Right: JK + KL = $\\sqrt{13} + 2\\sqrt{13} = 3\\sqrt{13}$ = JL. The path through K is no longer than the direct one, so K lies on JL.',
-    yes: 'Tempting, but no. The next step shows why.',
+    yes: 'Tempting: three points usually do make a triangle. Add JK + KL and compare it with JL; the next step does it.',
     right: 'Test it: JK² + KL² = 13 + 52 = 65, not JL² = 117. And JK + KL = $3\\sqrt{13}$ = JL: the points lie on one line.',
   };
   beat('your-turn', {
-    learn: 'Your turn. The Distance Formula gives these three lengths for J(−2, 5), K(1, 3) and L(7, −1). Do the three points make a triangle?',
+    learn: 'Your turn. Subtract, square, add, take the root: these are the lengths for J(−2, 5), K(1, 3) and L(7, −1). Do they make a triangle?',
     teach: 'Tap one of the three boxes below.',
-    ask: 'J(−2, 5), K(1, 3) and L(7, −1) are JK = √13, KL = 2√13 and JL = 3√13 apart. Do they make a triangle?',
-    answer: 'No: JK + KL = √13 + 2√13 = 3√13 = JL, so the path through K is no longer than the direct one and K lies on JL. The tempting answer is "yes, three points always make a triangle".',
+    ask: 'By the Distance Formula, J(−2, 5), K(1, 3) and L(7, −1) are JK = √13, KL = 2√13 and JL = 3√13 apart. Do they make a triangle?',
+    answer: 'No: JK = √(3² + (−2)²) = √13, KL = √(6² + (−4)²) = √52 = √4 · √13 = 2√13 and JL = √(9² + (−6)²) = √117 = 3√13. JK + KL = √13 + 2√13 = 3√13 = JL, so K lies on JL. The tempting answer is "yes, three points always make a triangle".',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     await wipe(ctx, 0.5);
     ctx.say();
-    const eq = (S.eqs = eqsOf(ctx, { size: ctx.narrow ? 17 : 21 }));
+    // a wider column on a laptop, so JK + KL = JL (your-turn-why) keeps the size of the lines above it
+    const eq = (S.eqs = eqsOf(ctx, { size: ctx.narrow ? 16 : 21, width: 340 }));
     const w = (S.ytW = options(ctx, YT, { markWrong: true }));
-    S.yp = CH17.plane(ctx.scene, { x: [-4, 9], y: [-3, 7], ticks: { every: 1, label: 1 } });
+    // on a phone every third number, so −2 and the origin's O don't run together
+    S.yp = CH17.plane(ctx.scene, { x: [-4, 9], y: [-3, 7], ticks: { every: 1, label: ctx.narrow ? 3 : 1 } });
     camNow(ctx, WD.ytBox, ins(eq.inset(), { bottom: w.inset().bottom }));
     await ctx.play(S.yp.show({ runTime: 0.9 }));
     const pr = (p) => CH17.pairTex(p);
     await ctx.play(eq.add(`\\mathrm{J}${pr(WD.J)},\\ \\mathrm{K}${pr(WD.Kp)},\\ \\mathrm{L}${pr(WD.L)}`, { id: 'pts' }).anim);
+    // each length as the formula finds it: the difference of the x's (gold) and of the y's (pink), squared, added, rooted
+    // (each colored base in braces, so KaTeX keeps the spacing around +); on a phone the √52 and √117 steps are left out,
+    // so every line fits the column at one size (the guide gives them)
+    const len = (name, dx, dy, mid, end) => `\\mathrm{${name}} = \\sqrt{{${gold(dx)}}^2 + {${pink(dy)}}^2}${mid && !ctx.narrow ? ` = \\sqrt{${mid}}` : ''} = ${teal(end)}`;
     await ctx.play(Succession([
-      eq.add(`\\mathrm{JK} = ${teal('\\sqrt{13}')}`, { id: 'jk', runTime: 0.5 }).anim,
-      eq.add(`\\mathrm{KL} = \\sqrt{52} = ${teal('2\\sqrt{13}')}`, { id: 'kl', runTime: 0.5 }).anim,
-      eq.add(`\\mathrm{JL} = \\sqrt{117} = ${teal('3\\sqrt{13}')}`, { id: 'jl', runTime: 0.5 }).anim,
+      eq.add(len('JK', '3', '(-2)', '', '\\sqrt{13}'), { id: 'jk', runTime: 0.6 }).anim,
+      eq.add(len('KL', '6', '(-4)', '52', '2\\sqrt{13}'), { id: 'kl', runTime: 0.6 }).anim,
+      eq.add(len('JL', '9', '(-6)', '117', '3\\sqrt{13}'), { id: 'jl', runTime: 0.6 }).anim,
     ]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
@@ -563,19 +581,24 @@
   });
 
   beat('your-turn-why', {
-    learn: 'In a triangle, two sides add to more than the third (Triangle Inequality Theorem). Here they tie: one line.',
-    teach: 'Watch the points land on one line.',
+    learn: 'Three points usually make a triangle, but here JK + KL = JL exactly. In a triangle two sides add to more (Triangle Inequality Theorem).',
+    teach: 'Watch JK + KL add up to JL.',
     ask: 'Why don\'t J, K and L make a triangle?',
-    answer: 'By the Triangle Inequality Theorem, in a triangle any two sides add to more than the third. Here JK + KL equals JL exactly, so K lies on segment JL: the three points are on one line.',
+    answer: 'JK + KL = √13 + 2√13 = 3√13 = JL. By the Triangle Inequality Theorem, in a triangle any two sides add to more than the third, so there is no triangle: K lies on segment JL, and the three points are on one line.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
     await ctx.play(S.ytW.hide());
     await ctx.play(cam(ctx, WD.ytBox, S.eqs.inset(), 0.5));
+    // JK + KL, then the two lengths fly in from their lines and add up to JL's
+    await ctx.play(S.eqs.add('\\mathrm{JK} + \\mathrm{KL}', { id: 'sum', runTime: 0.5 }).anim);
+    await ctx.play(cam(ctx, WD.ytBox, S.eqs.inset(), 0.3));
+    await ctx.play(S.eqs.replace('sum', `\\mathrm{JK} + \\mathrm{KL} = ${teal('\\sqrt{13}')} + ${teal('2\\sqrt{13}')} = ${teal('3\\sqrt{13}')} = \\mathrm{JL}`,
+      { extra: ['jk', 'kl', 'jl'], key: [[null, '\\sqrt{13}'], [null, '2\\sqrt{13}'], [null, '3\\sqrt{13}']], runTime: 1.4 }));
     const sz = sizeOf(ctx, 18, 14);
-    S.ptJ = S.yp.point('J', WD.J, { coords: true, nameDeg: 236, size: sz });
-    S.ptK = S.yp.point('K', WD.Kp, { coords: true, nameDeg: 60, size: sz });
+    S.ptJ = S.yp.point('J', WD.J, { coords: true, nameDeg: ctx.narrow ? 236 : 205, size: sz });
+    S.ptK = S.yp.point('K', WD.Kp, { coords: true, nameDeg: 20, size: sz });
     S.ptL = S.yp.point('L', WD.L, { coords: true, nameDeg: 236, size: sz });
     await ctx.play(LaggedStart([S.ptJ.show(), S.ptK.show(), S.ptL.show()], { lagRatio: 0.6 }));
     S.ytLine = S.yp.line(WD.J, WD.L, { color: K.teal, width: 2.5, arrows: false });
@@ -590,13 +613,14 @@
 
   // ================================================================== back to the free throw
   beat('back-court-x', {
-    learn: 'Back to the free throw: the ball A(0, 7) is $P_1$ and the basket B(15, 10) is $P_2$. Their x-coordinates, 15 and 0, go in first.',
+    learn: 'Back to the free throw: the ball A(0, 7) is $P_1$ and the basket B(15, 10) is $P_2$. Their x-coordinates, $15$ and $0$, go in first.',
     teach: 'Watch 15 and 0 fly into the formula.',
     ask: 'With A(0, 7) as P₁ and B(15, 10) as P₂, what goes into the first parentheses of the formula?',
     answer: 'The x-coordinates, B\'s first: (15 − 0)². The formula becomes AB = √((15 − 0)² + (y₂ − y₁)²).',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('15')]);
+    // only the two numbers in the formula are gold: B's label, and its 15, stay white
+    paint(ctx, [['15', K.gold, 'tex'], ['0', K.gold, 'tex']]);
     await wipe(ctx, 0.5);
     ctx.say();
     S.eqs = eqsOf(ctx);
@@ -628,20 +652,20 @@
   });
 
   beat('subtract', {
-    learn: '15 − 0 = 15 and 10 − 7 = 3: the very legs we found on the court.',
+    learn: '$15 - 0 = 15$ and $10 - 7 = 3$: the very legs we found on the court.',
     teach: 'Watch the differences turn into 15 and 3.',
     ask: 'What are 15 − 0 and 10 − 7, and where have we seen them?',
     answer: '15 and 3: the lengths of the two legs on the court, across and up.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('15'), TP('3')]);
+    paint(ctx, [TG('15 - 0 = 15'), TP('10 - 7 = 3')]);
     ctx.say();
     await ctx.play(S.eqs.replace('f', L_SUB, { extra: [S.legs.rise.label], key: [['- 0', null], ['10 - 7', null], [null, '3']], runTime: 1.1 }));
     await ctx.play(S.legs.flash('both'));
   });
 
   beat('square-add', {
-    learn: '15² = 225 and 3² = 9, which add to 234. So AB = $\\sqrt{234}$ feet.',
+    learn: '$15^2 = 225$ and $3^2 = 9$, which add to 234. So $AB = \\sqrt{234}$ feet.',
     teach: 'Watch the squares add up to 234.',
     ask: 'What is √(15² + 3²)?',
     answer: '15² = 225 and 3² = 9; 225 + 9 = 234, so AB = √234 feet.',
@@ -656,6 +680,7 @@
 
   const RESOLVE_SAY = (g) => {
     if (Math.abs(g - 15.3) <= 1) return 'Your guess was within a foot: well judged. The slanted path is only a little longer than the 15 feet across.';
+    if (g > 18.5) return 'Your guess was more than 18 feet, the two legs walked one after the other. The straight path is shorter: about 15.3 feet.';
     if (g >= 17.5) return 'Your guess was near 18, which is 15 + 3: walking the two legs. The straight path is shorter, about 15.3 feet.';
     if (g < 15) return 'Your guess was less than the 15 feet across the floor, but the slanted path is longer than that: about 15.3 feet.';
     return 'Your guess was a little long. The 3-foot rise adds only 0.3 foot to the 15 feet across: about 15.3 feet.';
@@ -667,7 +692,8 @@
     answer: 'AB = √234, about 15.3 feet: only 0.3 foot more than the 15 feet across, because the 3-foot rise is small. Adding the legs (18 feet) walks around the triangle instead of across it.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TT('15.3'), TG('15'), TP('3')]);
+    // no pink 3 here: it would also catch the 3 of "0.3"
+    paint(ctx, [TT('15.3'), TG('15')]);
     ctx.say();
     await ctx.play(S.eqs.remove('n234'));
     await ctx.play(S.eqs.replace('f', L_END, { key: [['\\sqrt{234}', '15.3']], runTime: 1.1 }));
@@ -688,13 +714,13 @@
   const KEEP = [
     'The distance between $P_1(x_1, y_1)$ and $P_2(x_2, y_2)$ is $\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$.',
     'It\'s the Pythagorean Theorem: the legs are the difference of the x\'s and the difference of the y\'s.',
-    'Signs and order don\'t matter: squaring makes every difference positive.',
+    'Signs and order don\'t matter: a squared difference is never negative.',
   ];
   beat('takeaway', {
     learn: 'Three things to keep: the formula, where it comes from, and why signs and order don\'t matter.',
     teach: 'Read the three points to keep.',
     ask: 'What are the three things to keep from this lesson?',
-    answer: 'The distance between P₁(x₁, y₁) and P₂(x₂, y₂) is √((x₂ − x₁)² + (y₂ − y₁)²). It is the Pythagorean Theorem, with the differences of the x\'s and of the y\'s as the legs. Signs and order don\'t matter, because squaring makes every difference positive.',
+    answer: 'The distance between P₁(x₁, y₁) and P₂(x₂, y₂) is √((x₂ − x₁)² + (y₂ − y₁)²). It is the Pythagorean Theorem, with the differences of the x\'s and of the y\'s as the legs. Signs and order don\'t matter, because a squared difference is never negative.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);

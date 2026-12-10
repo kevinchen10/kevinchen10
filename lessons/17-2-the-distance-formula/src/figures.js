@@ -104,11 +104,11 @@
     for (let f = Math.floor(Math.sqrt(n)); f >= 2; f--) if (n % (f * f) === 0) { k = f; m = n / (f * f); break; }
     return { k, m, tex: m === 1 ? String(k) : k === 1 ? `\\sqrt{${m}}` : `${k}\\sqrt{${m}}` };
   };
-  // a distance from its square: the exact value, and "≈ decimal" when it is not a whole number
+  // a distance from its square: the exact value, and "≈ decimal" (always two places) when it is not a whole number
   F.distTex = (n) => {
     const s = F.surd(n);
     if (s.m === 1) return s.tex;
-    return `${s.tex} \\approx ${root.CH10.num(Math.round(Math.sqrt(n) * 100) / 100, { dp: 2, tex: true })}`;
+    return `${s.tex} \\approx ${(Math.round(Math.sqrt(n) * 100) / 100).toFixed(2)}`;
   };
 
   root.FIG = F;

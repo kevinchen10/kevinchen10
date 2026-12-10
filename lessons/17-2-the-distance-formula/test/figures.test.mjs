@@ -13,7 +13,7 @@ test('simple radical form', () => {
   assert.equal(FIG.surd(117).tex, '3\\sqrt{13}');
   assert.equal(FIG.surd(234).tex, '3\\sqrt{26}');
   assert.equal(FIG.surd(25).tex, '5');
-  assert.equal(FIG.distTex(41), '\\sqrt{41} \\approx 6.4');
+  assert.equal(FIG.distTex(41), '\\sqrt{41} \\approx 6.40');
   assert.equal(FIG.distTex(32), '4\\sqrt{2} \\approx 5.66');
   assert.equal(FIG.distTex(100), '10');
 });

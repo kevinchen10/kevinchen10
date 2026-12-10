@@ -151,7 +151,8 @@ const tapGuess = async (page, feet) => { await tapWorld(page, [-12 + 1.2 * feet,
 
 test('the held guess: a tap on the number line is saved, and the end judges it against 15.3 feet with its own words', async () => {
   for (const [feet, re] of [[15.5, /^Your guess was within a foot: well judged/], [18, /^Your guess was near 18, which is 15 \+ 3/],
-    [12, /^Your guess was less than the 15 feet across the floor/], [17, /^Your guess was a little long/]]) {
+    [12, /^Your guess was less than the 15 feet across the floor/], [17, /^Your guess was a little long/],
+    [22, /^Your guess was more than 18 feet, the two legs walked one after the other/]]) {
     const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
     await at(page, 'throw-guess');
     await tapGuess(page, feet);
@@ -208,7 +209,7 @@ test('any two points: Continue opens after three moves with a point outside quad
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await at(page, 'any-pair');
   assert.equal(await nextLocked(page), true);
-  await hasL(page, '41≈6.4');
+  await hasL(page, '41≈6.40');
   await dragWorld(page, [2, 6], [3, 5]);
   await dragWorld(page, [7, 2], [6, 1]);
   await dragWorld(page, [3, 5], [4, 6]);
@@ -218,19 +219,21 @@ test('any two points: Continue opens after three moves with a point outside quad
   assert.equal(await nextLocked(page), false);
   // P₁(1, −3), P₂(6, 1): the differences 5 and 4, the distance √41
   await hasL(page, 'P1=(1,−3)');
-  await hasL(page, '41≈6.4');
-  assert.match(await captionOf(page), /^Negative differences don't matter/);
+  await hasL(page, '41≈6.40');
+  assert.match(await captionOf(page), /^Negative differences don't matter: their squares are never negative/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test('your turn: J, K, L lie on one line; the tempting "yes" gets a red cross and its own explanation beat', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'yes');
-  assert.match(await captionOf(a.page), /^Tempting, but no\. The next step shows why\./);
+  assert.match(await captionOf(a.page), /^Tempting: three points usually do make a triangle\. Add JK \+ KL and compare it with JL/);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
-  for (const s of ['JK=13', 'KL=52=213', 'JL=117=313']) await hasL(a.page, s);
+  // the formula at work: the differences, squared and added, then the root in simple radical form
+  for (const s of ['JK=32+(−2)2=13', 'KL=62+(−4)2=52=213', 'JL=92+(−6)2=117=313']) await hasL(a.page, s);
   await at(a.page, 'your-turn-why');
-  assert.match(await captionOf(a.page), /^In a triangle, two sides add to more than the third \(Triangle Inequality Theorem\)\. Here they tie: one line\./);
+  assert.match(await captionOf(a.page), /^Three points usually make a triangle, but here JK \+ KL = JL exactly\. In a triangle two sides add to more \(Triangle Inequality Theorem\)\./);
+  await hasL(a.page, 'JK+KL=13+213=313=JL');
   for (const s of ['J(−2,5)', 'K(1,3)', 'L(7,−1)']) await hasL(a.page, s);
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'your-turn', 'right');
