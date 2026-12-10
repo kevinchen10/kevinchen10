@@ -1,6 +1,7 @@
 // World constants and small drawings for "The Angles of a Triangle": the survey mark in a pasture, the map of Kansas
 // with its net of triangles, the triangle the learner reshapes, the proof figure with the parallel line DE, the triangles
-// of the examples (OAR, TAC and KLE, JIB, RUN, BOW, RIG), the exterior-angle figure and the teaser's hang glider.
+// of the examples (TAC and KLE, JIB, RUN, BOW), the exterior-angle figure, the your-turn figure SAIL and the teaser's
+// hang glider.
 // Everything is stroke-only and new: white 2 px line art, muted gray for idle marks and notes.
 // Colors: in each triangle the angles in the order named are gold, pink, periwinkle (∡A, ∡B, ∡C in △ABC); exterior
 // angles lavender; right-angle squares and equal-side ticks white.
@@ -87,12 +88,7 @@
   F.E = [5.5, 2.2];
   // the drawn stretch of line DE: shorter on a phone, so the figure can be larger (D and E stay on the same line)
   F.DE = (narrow) => (narrow ? [[-3.3, 2.2], [4.3, 2.2]] : [F.D, F.E]);
-  F.proofBox = (narrow) => (narrow ? [-3.5, -2.0, 4.5, 2.8] : [-5, -2.2, 6, 2.9]);
-
-  // ---------------------------------------------------------------- triangle OAR
-  // ∡O = 5°, ∡A = 25°, ∡R = 150°; AR extended past R to X; the exterior angle ∠ORX = 30°
-  F.OAR = { O: [-4.5, 0], A: [4.5, 0], R: [3.078, 0.663], X: [1.719, 1.297] };
-  F.oarBox = [-5.5, -1.2, 6.5, 2.2];
+  F.proofBox = (narrow) => (narrow ? [-3.9, -2.0, 4.5, 2.8] : [-5, -2.2, 6, 2.9]);
 
   // ---------------------------------------------------------------- triangles TAC and KLE: 55°, 70°, 55°
   // TAC has TA = 4 along the ground; KLE is the same shape turned 20°. Side by side on a laptop, KLE under TAC on a phone.
@@ -108,10 +104,18 @@
   F.JIB = { J: [0, 0], I: [0, 3], B: [4, 0] };                 // the right angle at J
   F.RUN = { N: [0, 0], U: [0, 3.2], R: [3.314, 0] };           // the right angle at N: ∡R = 44°, ∡U = 46°
   F.BOW = { B: [0, 0], O: [2, 3.464], W: [4, 0] };              // equilateral, 4 on a side
-  F.RIG = { R: [-3.5, 0], I: [2.5, 0], G: [1.696, 3] };        // ∡R = 30°, ∡I = ∡G = 75°, RI = RG = 6
   // the exterior angle: side AC extended past C to D; ∠1 = ∠ACB, ∠2 = ∠BCD
   F.EXT = { A: [-3, 0], B: [0.5, 3], C: [2.5, 0], D: [5.5, 0] };
   F.extBox = [-3.8, -1, 6.2, 3.6];
+
+  // ---------------------------------------------------------------- the your-turn figure: S-A-I on one line, L above
+  // ∡SAL = (−25x)°, ∡ALI = (35 − x)°, ∡I = (x + 65)°; at x = −4 they are 100°, 39° and 61°, so ∡LAI = 80°
+  F.SAIL = (() => {
+    const A = [0, 0], I = [3.6, 0];
+    const AL = 3.6 * Math.sin(61 * RAD) / Math.sin(39 * RAD);
+    return { S: [-3, 0], A, I, L: polar(A, AL, 80) };
+  })();
+  F.sailBox = [-3.7, -1.5, 4.7, 5.4];
 
   // ---------------------------------------------------------------- the teaser: a hang glider
   // the sail is two triangles sharing the keel AC; a small control bar hangs under C
