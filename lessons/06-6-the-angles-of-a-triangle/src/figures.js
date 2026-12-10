@@ -1,6 +1,6 @@
 // World constants and small drawings for "The Angles of a Triangle": the survey mark in a pasture, the map of Kansas
 // with its net of triangles, the triangle the learner reshapes, the proof figure with the parallel line DE, the triangles
-// of the examples (TAC and KLE, JIB, RUN, BOW), the exterior-angle figure, the your-turn figure SAIL and the teaser's
+// of the examples (TAC and KLE, JIB, BOW), the exterior-angle figure, the your-turn figure SAIL and the teaser's
 // hang glider.
 // Everything is stroke-only and new: white 2 px line art, muted gray for idle marks and notes.
 // Colors: in each triangle the angles in the order named are gold, pink, periwinkle (∡A, ∡B, ∡C in △ABC); exterior
@@ -25,30 +25,20 @@
   const st = (o = {}) => Object.assign({ stroke: K.white, width: 2, z: 6, join: 'round', cap: 'round' }, o);
 
   // ---------------------------------------------------------------- the survey mark in a pasture (side view)
-  // a concrete block seen a little from above, a round disk on its top with a small cross, a fence behind, grass tufts
+  // the ground with grass tufts, a concrete block seen a little from above, and a round disk on its top with a small cross
   F.ranchBox = (narrow) => (narrow ? [-2.7, -1.2, 2.7, 3.0] : [-6, -1.4, 6, 3.4]);
   F.ranch = (narrow) => {
     const s = narrow ? 1 : 1.15, x = 0, y = 0;
     const ground = new PathMob([[-7, 0], [7, 0]], st({ stroke: K.muted, width: 1.5, z: 4 }));
-    const posts = (narrow ? [-3.2, -1.6, 1.6, 3.2] : [-5.4, -3.6, -1.8, 1.8, 3.6, 5.4]).map((px) => new PathMob([[px, 0], [px, 1.9]], st({ stroke: K.muted, width: 1.5, z: 3 })));
-    const fx = narrow ? 3.5 : 5.8;
-    const wires = [1.1, 1.7].map((h) => new PathMob([[-fx, h], [fx, h]], st({ stroke: K.muted, width: 1.2, z: 3 })));
     const block = new PathMob([[x - 1.2 * s, y], [x + 1.2 * s, y], [x + 1.2 * s, y + 1.1 * s], [x - 1.2 * s, y + 1.1 * s]], st({ closed: true, z: 6 }));
     const top = new PathMob([[x - 1.2 * s, y + 1.1 * s], [x - 0.8 * s, y + 1.6 * s], [x + 1.6 * s, y + 1.6 * s], [x + 1.2 * s, y + 1.1 * s]], st());
     const side = new PathMob([[x + 1.2 * s, y], [x + 1.6 * s, y + 0.5 * s], [x + 1.6 * s, y + 1.6 * s]], st());
-    // the block hides the fence behind it: a black face
-    const face = new PathMob([[x - 1.2 * s, y], [x + 1.2 * s, y], [x + 1.6 * s, y + 0.5 * s], [x + 1.6 * s, y + 1.6 * s], [x - 0.8 * s, y + 1.6 * s], [x - 1.2 * s, y + 1.1 * s]],
-      { stroke: 'none', width: 0, closed: true, z: 5, style: { fill: '#000000', fillOpacity: 1 } });
     const c = [x + 0.2 * s, y + 1.35 * s];
     const disk = new PathMob(Array.from({ length: 41 }, (_, i) => [c[0] + 0.42 * s * Math.cos(i / 40 * 2 * Math.PI), c[1] + 0.15 * s * Math.sin(i / 40 * 2 * Math.PI)]), st({ closed: true, z: 7 }));
     const cross = [new PathMob([[c[0] - 0.14 * s, c[1]], [c[0] + 0.14 * s, c[1]]], st({ width: 1.5, z: 7 })),
       new PathMob([[c[0], c[1] - 0.06 * s], [c[0], c[1] + 0.06 * s]], st({ width: 1.5, z: 7 }))];
-    // a four-point glint just above the disk
-    const g = [c[0] + 0.55 * s, c[1] + 0.45 * s], a = 0.28 * s, b = 0.07 * s;
-    const glint = new PathMob([[g[0], g[1] + a], [g[0] + b, g[1] + b], [g[0] + a, g[1]], [g[0] + b, g[1] - b], [g[0], g[1] - a], [g[0] - b, g[1] - b], [g[0] - a, g[1]], [g[0] - b, g[1] + b]],
-      st({ closed: true, width: 1.5, z: 8 }));
     const tufts = (narrow ? [-2.6, -1.9, 2.5, 3.1] : [-4.6, -2.6, -1.9, 2.5, 3.1, 4.7]).map((gx) => new PathMob([[gx - 0.22, 0.3], [gx - 0.17, 0.14], [gx - 0.08, 0], [gx - 0.07, 0.25], [gx - 0.1, 0.5], [gx - 0.02, 0.26], [gx, 0], [gx + 0.05, 0.3], [gx + 0.12, 0.42], [gx + 0.09, 0.2], [gx + 0.07, 0], [gx + 0.17, 0.12], [gx + 0.27, 0.24]], st({ stroke: K.muted, width: 1.2, z: 4 })));
-    return { ground, posts, wires, face, block: [block, top, side], disk: [disk, ...cross], glint, tufts, diskAt: c };
+    return { ground, block: [block, top, side], disk: [disk, ...cross], tufts, diskAt: c };
   };
 
   // ---------------------------------------------------------------- Kansas and its net of triangles
@@ -102,7 +92,7 @@
 
   // ---------------------------------------------------------------- the other triangles
   F.JIB = { J: [0, 0], I: [0, 3], B: [4, 0] };                 // the right angle at J
-  F.RUN = { N: [0, 0], U: [0, 3.2], R: [3.314, 0] };           // the right angle at N: ∡R = 44°, ∡U = 46°
+  F.JIB_PATH = [[0, 3], [0, 1.4], [0, 3.3], [0, 3]];            // where corner I glides along line JI (right-any), and home
   F.BOW = { B: [0, 0], O: [2, 3.464], W: [4, 0] };              // equilateral, 4 on a side
   // the exterior angle: side AC extended past C to D; ∠1 = ∠ACB, ∠2 = ∠BCD
   F.EXT = { A: [-3, 0], B: [0.5, 3], C: [2.5, 0], D: [5.5, 0] };

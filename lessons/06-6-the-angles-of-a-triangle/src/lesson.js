@@ -152,12 +152,10 @@
     frameNow(ctx, ranchBox(ctx));
     const r = FIG.ranch(ctx.narrow);
     await ctx.play(AnimGroup([Create(r.ground, { runTime: 0.8 }), LaggedStart(r.tufts.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
-    await ctx.play(LaggedStart([...r.posts, ...r.wires].map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.15 }));
-    ctx.scene.add(r.face);
     await ctx.play(LaggedStart(r.block.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }));
     await ctx.play(LaggedStart(r.disk.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
     S.place = gray(ctx, 'Meades Ranch, Kansas', [0, 0], { dy: 22 * ctx.uiScale });
-    await ctx.play(AnimGroup([Write(S.place, { runTime: 0.7 }), new Succession([FadeIn(r.glint, { runTime: 0.3 }), Indicate(r.glint, { scale: 1.6, runTime: 0.6 }), FadeOut(r.glint, { runTime: 0.4 })])]));
+    await ctx.play(AnimGroup([Write(S.place, { runTime: 0.7 }), Indicate(r.disk, { scale: 1.4, runTime: 0.9 })]));
   });
 
   // ================================================================== triangulation: the net over Kansas
@@ -198,7 +196,11 @@
     return tri;
   }
   const liftTo = (ids, to, k) => { const q = FIG.lift(ids, to, k); return { X: q[0], Y: q[1], Z: q[2] }; };
-  const qmarks = (ctx, tri, label = '?') => ['X', 'Y', 'Z'].map((k) => tri.angle(k, { color: K.muted, label, rpx: ctx.narrow ? 22 : 28, size: ctx.narrow ? 15 : 17, fill: 0 }));
+  const qmarks = (ctx, tri, label = '?', rpx, size) => ['X', 'Y', 'Z'].map((k) => tri.angle(k, { color: K.muted, label, rpx: rpx || (ctx.narrow ? 22 : 28), size: size || (ctx.narrow ? 15 : 17), fill: 0 }));
+  // where the triangle of check-idea lifts to; on a phone it is larger and the camera closes in on it, so its "?" marks
+  // stand clear of the dimmed net
+  const liftAt = (ctx) => liftTo(FIG.LIFT, [0.4, 0.3], ctx.narrow ? 3 : 2.2);
+  const liftBox = (ctx) => (ctx.narrow ? FIG.box(Object.values(liftAt(ctx)), 0.6) : FIG.kansasBox);
   beat('check-idea', {
     learn: 'To check their work, surveyors add up each triangle’s three angles and see whether the sum comes out right.',
     teach: 'They check each triangle’s angle sum.',
@@ -208,9 +210,9 @@
     ctx.say();
     const tri = (S.lift = liftTri(ctx, FIG.LIFT));
     ctx.scene.add(...tri.mobs);
-    await ctx.play(AnimGroup(flat(S.ks.all).map((m) => E.Transform(m, { opacity: 0.22 }, { runTime: 0.8 }))));
-    await ctx.play(tri.morphTo(liftTo(FIG.LIFT, [0.4, 0.3], ctx.narrow ? 2.6 : 2.2), { runTime: 1.2 }));
-    S.q = qmarks(ctx, tri);
+    await ctx.play(AnimGroup(flat(S.ks.all).map((m) => E.Transform(m, { opacity: ctx.narrow ? 0.12 : 0.22 }, { runTime: 0.8 }))));
+    await ctx.play(AnimGroup([tri.morphTo(liftAt(ctx), { runTime: 1.2 }), ...(ctx.narrow ? [frame(ctx, liftBox(ctx), {}, 1.2)] : [])]));
+    S.q = qmarks(ctx, tri, '?', 28, 17); // on a phone too: larger marks than the resolve's
     await ctx.play(LaggedStart(S.q.map((a) => a.show()), { lagRatio: 0.3 }));
   });
 
@@ -229,7 +231,7 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'd90', text: '90°' }, { id: 'd180', text: '180°' }, { id: 'd360', text: '360°' }, { id: 'dep', text: 'It depends on the triangle' }]));
-    await ctx.play(frame(ctx, FIG.kansasBox, { bottom: w.inset().bottom }, 0.8));
+    await ctx.play(frame(ctx, liftBox(ctx), { bottom: w.inset().bottom }, 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'd180' });
     ctx.say(SUM_SAY[g] || SUM_SAY.d180, 'Next: try your own triangles.');
@@ -385,7 +387,7 @@
 
   // ================================================================== gather: what the proof needs
   beat('gather', {
-    learn: 'The three angles sit at three different corners, so we can’t see their sum. Copies of ∠A and ∠B placed at C, beside ∠C, would help.',
+    learn: 'At three corners, the angles hide their sum. Copies of ∠A and ∠B beside ∠C would bring all three to one point, where it shows.',
     teach: 'Wanted: copies of ∠A and ∠B at C.',
     ask: 'Why would copies of ∠A and ∠B at corner C help?',
     answer: 'Side by side with ∠C at one point, the three angles could be compared with a straight angle, which measures 180°.',
@@ -399,10 +401,10 @@
   const TOOL_SAY = {
     par: 'Yes. When a transversal cuts two parallel lines, the alternate interior angles are equal, and they sit at two different points.',
     vert: 'Vertical angles are equal, but they share one corner, so they can’t carry ∠A from A to C. A transversal of two parallel lines can.',
-    pair: 'A linear pair shares one corner, and its angles add to 180° instead of matching. A transversal of two parallel lines makes equal angles apart.',
+    pair: 'A linear pair shares one corner, and its angles add to 180°. A transversal of two parallel lines makes equal angles at two points.',
   };
   beat('which-tool', {
-    learn: 'What do you already know that makes two equal angles at two different points? Tap vertical angles, a linear pair, or parallel lines.',
+    learn: 'Which fact you know makes equal angles at two different points? Tap vertical angles, a linear pair, or parallel lines and a transversal.',
     teach: 'Tap one of the three facts below.',
     ask: 'Which known fact makes two equal angles at two different points: vertical angles, a linear pair, or parallel lines cut by a transversal?',
     answer: 'Parallel lines and a transversal: a transversal of two parallel lines makes equal alternate interior angles (Alternate Interior Angles Property), one at each line. Vertical angles and a linear pair share one corner.',
@@ -421,7 +423,7 @@
 
   // ================================================================== draw-de: the parallel through C
   beat('draw-de', {
-    learn: 'AC runs from line AB up to C. Through C, draw the one line parallel to AB that the Parallel Postulate allows: line DE.',
+    learn: 'A line through C parallel to AB would make AC a transversal. The Parallel Postulate says there is exactly one: line DE.',
     teach: 'Through C: the one line DE ∥ AB.',
     ask: 'Why draw a line through C parallel to AB, and why is there exactly one?',
     answer: 'With it, sides AC and BC become transversals of two parallel lines, which copy angles from A and B to C. The Parallel Postulate: through a point not on a line, there is exactly one line parallel to the line.',
@@ -458,7 +460,7 @@
 
   // ================================================================== ac-transversal
   beat('ac-transversal', {
-    learn: 'Side AC runs from line AB up to line DE, crossing both parallel lines. So AC is a transversal of the parallel lines DE and AB.',
+    learn: 'Now side AC runs from line AB up to line DE, crossing both parallel lines: AC is a transversal of the parallel lines DE and AB.',
     teach: 'Side AC: a transversal of DE ∥ AB.',
     ask: 'Why is side AC a transversal of DE and AB?',
     answer: 'It is a line that crosses both of the parallel lines, at A and at C.',
@@ -657,21 +659,24 @@
   // ================================================================== third-sums: each third angle is 180° minus the other two
   const thirdRow = (third, a, b) => `${col(K.muted, M(third))} = 180^{\\circ} - (${col(K.gold, M(a))} + ${col(K.pink, M(b))})`;
   beat('third-sums', {
-    learn: 'A triangle’s angles add to 180°, so each third angle is 180° minus the other two. The two rows at the top say this for each triangle.',
+    learn: `In △TAC the angles add to 180°. Take ${nb('∡T + ∡A')} from both sides: ∡C is 180° minus the other two. So is ∡E in △KLE.`,
     teach: 'Third angle: 180° minus the other two.',
     ask: 'How can you write ∡C and ∡E using the other angles of their triangles?',
     answer: '∡C = 180° − (∡T + ∡A) and ∡E = 180° − (∡K + ∡L), by the Triangle Angle Sum Theorem.',
   }, async (ctx) => {
     ctx.say();
-    const top0 = S.card.inset().top;
-    S.th = [row(ctx, thirdRow('C', 'T', 'A'), 0, { top0 }), row(ctx, thirdRow('E', 'K', 'L'), 1, { top0 })];
-    await ctx.play(AnimGroup([Write(S.th[0], { runTime: 0.8 }), S.tArc.C.flash(), S.tArc.T.flash(), S.tArc.A.flash()]));
+    const top0 = S.card.inset().top, left = midX(ctx) - texW(ctx, thirdRow('C', 'T', 'A'), rowSize(ctx)) / 2;
+    // the angle sum of △TAC, then ∡T + ∡A move across to the other side
+    const sum = row(ctx, `${col(K.gold, M('T'))} + ${col(K.pink, M('A'))} + ${col(K.muted, M('C'))} = 180^{\\circ}`, 0, { top0, left });
+    await ctx.play(AnimGroup([Write(sum, { runTime: 0.8 }), S.tArc.C.flash(), S.tArc.T.flash(), S.tArc.A.flash()]));
+    S.th = [await rewrite(ctx, sum, thirdRow('C', 'T', 'A'), { runTime: 1.2 })];
+    S.th[1] = row(ctx, thirdRow('E', 'K', 'L'), 1, { top0, left });
     await ctx.play(AnimGroup([Write(S.th[1], { runTime: 0.8 }), S.tArc.E.flash(), S.tArc.K.flash(), S.tArc.L.flash()]));
   });
 
   // ================================================================== third-angles: substitute, and the third angles match
   beat('third-angles', {
-    learn: 'But the gold angles are equal, and so are the pink ones. So the second row subtracts the very same sum: the third angles are equal, ∡C = ∡E.',
+    learn: 'The gold angles are equal, and so are the pink ones, so both rows take the same sum from 180°: ∡C = ∡E.',
     teach: '∡C = ∡E.',
     ask: 'Why is ∡C = ∡E?',
     answer: '∡C = 180° − (∡T + ∡A) and ∡E = 180° − (∡K + ∡L); since ∡K = ∡T and ∡L = ∡A, the two sums are equal, so ∡C = ∡E.',
@@ -684,7 +689,8 @@
     S.tArc.C.set({ label: '', color: K.peri }); S.tArc.E.set({ label: '', color: K.peri });
     S.th[0].setContent(thirdRow('C', 'T', 'A').replace(K.muted, K.peri));
     S.th[1].setContent(`${col(K.peri, M('E'))} = 180^{\\circ} - (${col(K.gold, M('T'))} + ${col(K.pink, M('A'))})`);
-    S.ce = tex(`${col(K.peri, M('C'))} = ${col(K.peri, M('E'))}`, ctx.narrow ? [0.3, 2.95] : [-0.6, 3.9], { size: ctx.narrow ? 17 : 19 });
+    // on a phone, in the gap between the stacked triangles, right of E's name and under A's
+    S.ce = tex(`${col(K.peri, M('C'))} = ${col(K.peri, M('E'))}`, ctx.narrow ? [1.1, 2.6] : [-0.6, 3.9], { size: ctx.narrow ? 17 : 19 });
     await ctx.play(AnimGroup([S.tArc.C.flash(), S.tArc.E.flash(), Write(S.ce, { runTime: 0.7 })]));
   });
 
@@ -704,95 +710,79 @@
     await ctx.play(card.flash());
   });
 
-  // ================================================================== right-tri: JIB
+  // ================================================================== right-tri: JIB, and what its acute angles add to
   const RIGHT = { name: 'Right Triangle Corollary', text: 'The acute angles of a right triangle are complementary.' };
   const JB = FIG.JIB;
   const jibBox = [-1, -0.8, 5.4, 3.7];
+  // corner I can glide along line JI (right-any); everything drawn from it follows
+  const jI = () => S.jI || JB.I;
+  const RT_SAY = {
+    d90: '90°. All three angles add to 180°, as the row at the top says, and the right angle already takes 90° of it.',
+    d45: `45° is half the right angle. But all three angles add to 180°, and the right angle takes only 90°, so ${nb('∡I + ∡B')} is 90°.`,
+    d180: `180° is all three angles together. The right angle already takes 90° of it, leaving 90° for ${nb('∡I + ∡B')}, as the row shows.`,
+  };
   beat('right-tri', {
-    learn: 'In right △JIB, the right angle at J measures 90°, and the three angles add to 180°, as the row at the top says.',
-    teach: 'Right △JIB: 90° and two acute angles.',
-    ask: 'In right triangle JIB with the right angle at J, what do the three angles add to?',
-    answer: '180°, like every triangle: 90° + ∡I + ∡B = 180°.',
+    learn: `In right △JIB, the right angle at J measures 90°. What must the other two angles add up to? Tap 45°, 90° or 180° for ${nb('∡I + ∡B')} below.`,
+    teach: 'Tap 45°, 90° or 180° for ∡I + ∡B.',
+    ask: 'In right triangle JIB with the right angle at J, what relation do ∠I and ∠B have: what must ∡I + ∡B be?',
+    answer: '90°: the three angles add to 180°, and the right angle takes 90° of it, so ∡I + ∡B = 90°. ∠I and ∠B are complementary.',
   }, async (ctx) => {
     tintAngles(ctx, { I: K.gold, B: K.pink });
     ctx.say();
     await ctx.play(AnimGroup([S.card.hide(), fadeAll([S.tSides, S.tNames, S.ce], 0.5), ...Object.values(S.tArc).map((a) => a.hide())]));
     S.tSides = null; S.tNames = null; S.ce = null; S.tArc = null;
-    // the corollary's card shows in the next beat; the figure leaves room for it and for one row under it
+    S.jI = JB.I.slice();
+    // the corollary's card shows two beats on; the figure leaves room for it and for one row under it
     const card = (S.card = CH6.card(ctx, RIGHT));
-    frameNow(ctx, jibBox, rowsIns(ctx, 1, card.inset().top));
-    const P = { J: JB.J, I: JB.I, B: JB.B };
+    const w = (S.opts = options(ctx, [{ id: 'd45', text: '45°' }, { id: 'd90', text: '90°' }, { id: 'd180', text: '180°' }]));
+    frameNow(ctx, jibBox, merge(rowsIns(ctx, 1, card.inset().top), { bottom: w.inset().bottom }));
+    const P = { J: JB.J, I: jI, B: JB.B };
     S.jSides = sides3(P);
     S.jNames = Object.values(names3(ctx, P));
     S.jSq = square(ctx, JB.J, 0, 90);
-    const o = { rpx: ctx.narrow ? 26 : 32 };
-    S.jArc = [arc(ctx, JB.I, JB.J, JB.B, K.gold, o), arc(ctx, JB.B, JB.I, JB.J, K.pink, o)];
+    const o = { rpx: ctx.narrow ? 26 : 32, size: ctx.narrow ? 15 : 17, labelGap: ctx.narrow ? 8 : 10 };
+    S.jArc = [arc(ctx, jI, JB.J, JB.B, K.gold, o), arc(ctx, JB.B, jI, JB.J, K.pink, o)];
     await ctx.play(drawSides(S.jSides));
     await ctx.play(AnimGroup([writeAll(S.jNames), Create(S.jSq, { runTime: 0.4 })]));
     await ctx.play(LaggedStart(S.jArc.map((a) => a.show()), { lagRatio: 0.4 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'd90' });
+    ctx.say(RT_SAY[g] || RT_SAY.d90, '∡I + ∡B = 90°.');
+    await ctx.play(w.reveal('d90'));
     S.jSum = row(ctx, `90^{\\circ} + ${col(K.gold, M('I'))} + ${col(K.pink, M('B'))} = 180^{\\circ}`, 0, { top0: card.inset().top });
     await ctx.play(AnimGroup([Write(S.jSum, { runTime: 0.8 }), Indicate(S.jSq, { scale: 1.6, runTime: 0.6 })]));
   });
 
   // ================================================================== right-cor: take 90° from both sides
   beat('right-cor', {
-    learn: `Take 90° from both sides: ${nb('∡I + ∡B = 90°')}. The two acute angles are complementary. This is the Right Triangle Corollary.`,
-    teach: 'The Right Triangle Corollary.',
+    learn: `Take 90° from both sides: ${nb('∡I + ∡B = 90°')}. The two acute angles add to 90°, so they are complementary.`,
+    teach: 'Take 90° from both sides: ∡I + ∡B = 90°.',
     ask: 'Why are the acute angles of a right triangle complementary?',
-    answer: 'The three angles add to 180° and the right angle takes 90°, so the other two add to 90°: they are complementary (the Right Triangle Corollary).',
+    answer: 'The three angles add to 180° and the right angle takes 90°, so the other two add to 90°: they are complementary.',
   }, async (ctx) => {
     ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, jibBox, rowsIns(ctx, 1, S.card.inset().top), 0.6)]));
+    S.opts = null;
     // "90° +" leaves the left side, and 180° on the right drops to 90°
     S.jSum = await rewrite(ctx, S.jSum, `${col(K.gold, M('I'))} + ${col(K.pink, M('B'))} = 90^{\\circ}`, { key: [['90^{\\circ} +', null]] });
-    await ctx.play(AnimGroup([S.card.show(), ...S.jArc.map((a) => a.flash())]));
-    await ctx.play(S.card.flash());
+    await ctx.play(AnimGroup(S.jArc.map((a) => a.flash())));
   });
 
-  // ================================================================== run-guess: RUN
-  const RN = FIG.RUN;
-  const runBox = (ctx) => (ctx.narrow ? [-4.2, -1.1, 4.2, 3.8] : [-4.6, -1.1, 5.2, 3.8]);
-  const RUN_SAY = {
-    x13: `x = 13. The acute angles add to 90°: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x − 1 = 90')} and x = 13. Then ∡R = 44° and ∡U = 46°.`,
-    x11: `That makes ∡R = ∡U, but nothing says they’re equal. They’re complementary: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x = 91')}, x = 13.`,
-    x26: `That makes them add to 180°, but the right angle already takes 90°: ${nb('(3x + 5) + (4x − 6) = 90')}, so ${nb('7x = 91')}, x = 13.`,
-  };
-  const RUN_EQ = `(${col(K.gold, '3x + 5')}) + (${col(K.pink, '4x - 6')}) = 90`;
-  beat('run-guess', {
-    learn: `The right angle of △RUN is at N. ${nb('∡R = (3x + 5)°')}, ${nb('∡U = (4x − 6)°')}. Tap ${nb('x = 13')}, ${nb('x = 11')} or ${nb('x ≈ 25.9')}.`,
-    teach: 'Tap x = 13, x = 11 or x ≈ 25.9 below.',
-    ask: 'In triangle RUN, UN ⊥ RN, ∡R = (3x + 5)° and ∡U = (4x − 6)°. Find x.',
-    answer: 'x = 13: the acute angles are complementary, so (3x + 5) + (4x − 6) = 90, 7x − 1 = 90, x = 13. Then ∡R = 44° and ∡U = 46°, so the triangle is not isosceles.',
+  // ================================================================== right-any: I glides along JI, the sum stays 90°
+  beat('right-any', {
+    learn: 'Watch corner I slide along line JI: ∡I and ∡B change, but they always add to 90°. This is the Right Triangle Corollary.',
+    teach: 'Any right triangle: ∡I + ∡B = 90°.',
+    ask: 'Do the acute angles add to 90° only in this right triangle?',
+    answer: 'No: in every right triangle the right angle takes 90° of the 180°, so the acute angles are complementary (the Right Triangle Corollary). As I slides, ∡I and ∡B change while their sum stays 90°.',
   }, async (ctx) => {
-    tintAngles(ctx, { I: null, B: null, R: K.gold, U: K.pink });
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([S.jSides, S.jNames, S.jSq, S.jSum], 0.5), ...S.jArc.map((a) => a.hide())]));
-    S.jSides = null; S.jNames = null; S.jSq = null; S.jSum = null; S.jArc = null;
-    const w = (S.opts = options(ctx, [{ id: 'x13', text: 'x = 13' }, { id: 'x11', text: 'x = 11' }, { id: 'x26', text: 'x ≈ 25.9' }]));
-    const top0 = S.card.inset().top;
-    await ctx.play(frame(ctx, runBox(ctx), merge(rowsIns(ctx, 1, top0), { bottom: w.inset().bottom }), 0.6));
-    const P = { R: RN.R, U: RN.U, N: RN.N };
-    S.rSides = sides3(P);
-    S.rNames = Object.values(names3(ctx, P));
-    S.rSq = square(ctx, RN.N, 0, 90);
-    const o = { rpx: ctx.narrow ? 26 : 32 };
-    S.rArc = [arc(ctx, RN.R, RN.U, RN.N, K.gold, o), arc(ctx, RN.U, RN.N, RN.R, K.pink, o)];
-    const ui = ctx.uiScale, sz = ctx.narrow ? 15 : 17;
-    S.rTxt = [tex(`${M('R')} = (3x + 5)^{\\circ}`, RN.R, { dx: 14 * ui, dy: 26 * ui, size: sz, color: K.gold, align: 'right' }),
-      tex(`${M('U')} = (4x - 6)^{\\circ}`, RN.U, { dx: -20 * ui, dy: 12 * ui, size: sz, color: K.pink, align: 'right' })];
-    await ctx.play(drawSides(S.rSides));
-    await ctx.play(AnimGroup([writeAll(S.rNames), Create(S.rSq, { runTime: 0.4 })]));
-    await ctx.play(LaggedStart(S.rArc.map((a, i) => AnimGroup([a.show(), Write(S.rTxt[i], { runTime: 0.6 })])), { lagRatio: 0.5 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'x13' });
-    ctx.say(RUN_SAY[g] || RUN_SAY.x13, 'x = 13: ∡R = 44°, ∡U = 46°.');
-    await ctx.play(w.reveal('x13'));
-    // the two acute angles add to 90°; like terms combine: 3x and 4x make 7x, +5 and −6 make −1
-    S.rEq = row(ctx, RUN_EQ, 0, { top0, left: midX(ctx) - texW(ctx, RUN_EQ, rowSize(ctx)) / 2 });
-    await ctx.play(Write(S.rEq, { runTime: 0.7 }));
-    S.rEq = await rewrite(ctx, S.rEq, '7x - 1 = 90', { key: [['3x', '7x'], ['- 6', '- 1']] });
-    S.rVal = [tex(col(K.truth, '= 44^{\\circ}'), RN.R, { dx: 14 * ui, dy: 50 * ui, size: sz, align: 'right' }),
-      tex(col(K.truth, '= 46^{\\circ}'), RN.U, { dx: -20 * ui, dy: 36 * ui, size: sz, align: 'right' })];
-    await ctx.play(LaggedStart(S.rVal.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    // the two marks show their measures to the whole degree, live; two complementary angles round to a sum of 90
+    for (const a of S.jArc) a.set({ label: (m) => `${Math.round(m)}^{\\circ}` });
+    await ctx.play(LaggedStart(S.jArc.map((a) => a.flash()), { lagRatio: 0.4 }));
+    const path = FIG.JIB_PATH;
+    await ctx.play(new Anim({ runTime: 4.5 }, { update: (a) => { S.jI = along(path, a); }, finish: () => { S.jI = JB.I.slice(); } }));
+    await ctx.play(AnimGroup([S.card.show(), Indicate(S.jSum, { scale: 1.15, runTime: 0.6 })]));
+    await ctx.play(S.card.flash());
   });
 
   // ================================================================== equilateral: BOW
@@ -805,10 +795,10 @@
     ask: 'Why are the three angles of an equilateral triangle equal?',
     answer: 'Equal sides face equal angles (the Isosceles Triangle Theorem), so a triangle with three equal sides is equiangular: its three angles are equal.',
   }, async (ctx) => {
-    tintAngles(ctx, { R: null, U: null, B: null }); // △BOW's arcs are white, so ∠B in the words is white too
+    tintAngles(ctx, { I: null, B: null }); // △BOW's arcs are white, so ∠B in the words is white too
     ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), S.card.hide(), fadeAll([S.rSides, S.rNames, S.rSq, S.rTxt, S.rVal, S.rEq], 0.5), ...S.rArc.map((a) => a.hide())]));
-    S.opts = null; S.rSides = null; S.rNames = null; S.rSq = null; S.rTxt = null; S.rVal = null; S.rArc = null; S.rEq = null;
+    await ctx.play(AnimGroup([S.card.hide(), fadeAll([S.jSides, S.jNames, S.jSq, S.jSum], 0.5), ...S.jArc.map((a) => a.hide())]));
+    S.jSides = null; S.jNames = null; S.jSq = null; S.jSum = null; S.jArc = null; S.jI = null;
     // the corollary's card and one row under it come in the next beat; the figure leaves room for them
     const card = (S.card = CH6.card(ctx, EQUI));
     frameNow(ctx, bowBox, rowsIns(ctx, 1, card.inset().top));
@@ -826,7 +816,7 @@
 
   // ================================================================== sixty: three equal angles share 180°
   beat('sixty', {
-    learn: 'Each angle has the size of ∠B, so the sum is three equal parts of 180°: 60° each. This is the Equilateral Triangle Corollary.',
+    learn: 'All three angles equal ∡B, so 180° splits into three equal parts: 60° each. This is the Equilateral Triangle Corollary.',
     teach: 'Equilateral: 60° each.',
     ask: 'Why does each angle of an equilateral triangle measure 60°?',
     answer: 'Its three angles are equal and add to 180°, so ∡B + ∡B + ∡B = 180° and ∡B = 180° ÷ 3 = 60° (the Equilateral Triangle Corollary).',
@@ -896,8 +886,8 @@
     `${col(K.gold, M('A'))} + ${col(K.pink, M('B'))} + ${col(K.peri, M(1))} = 180^{\\circ}\\ \\ ${col(K.muted, '\\text{(angle sum)}')}`,
   ];
   beat('two-sums', {
-    learn: 'Two facts, written at the top: ∠1 and ∠2 form a linear pair, so they add to 180°. And the triangle’s three angles add to 180° too.',
-    teach: 'Two sums, each 180°.',
+    learn: '∠1 links ∠2 to the triangle: they form a linear pair, and ∠1 is one of the triangle’s angles. So two sums of 180° hold, written at the top.',
+    teach: 'Two sums of 180°, both with ∡1.',
     ask: 'What two sums of 180° do you know in this figure?',
     answer: '∡1 + ∡2 = 180° (a linear pair) and ∡A + ∡B + ∡1 = 180° (the Triangle Angle Sum Theorem).',
   }, async (ctx) => {
@@ -999,13 +989,15 @@
   // ================================================================== your-turn: S-A-I, the exterior angle SAL of △ALI
   const SL = FIG.SAIL;
   const SAL_AT = [-1.75, 0]; // ∡SAL's label, under SA and clear of A's name
-  // where the labels of ∡SAL and ∡I and their values go (screen px from the anchor). On a phone the two labels are wider
-  // than SI, so ∡SAL's starts under S and ∡I's drops one row, beside the value of ∡SAL.
+  // where the labels of ∡SAL, ∡ALI and ∡I and their values go (screen px from the anchor). On a laptop ∡I's label starts
+  // under I and runs right, clear of ∡SAL's. On a phone the labels are wider than SI, so ∡SAL's starts under S and ∡I's
+  // drops one row, beside the value of ∡SAL. ∡ALI's sits right of L, beside its gold mark, a little smaller on a phone.
   const sailAt = (ctx) => {
-    const ui = ctx.uiScale;
-    if (!ctx.narrow) return { sal: [SAL_AT, { dy: 24 * ui }], salV: [SAL_AT, { dy: 48 * ui }], i: [SL.I, { dx: 10 * ui, dy: 24 * ui, align: 'right' }], iV: [SL.I, { dx: 10 * ui, dy: 48 * ui, align: 'right' }] };
+    const ui = ctx.uiScale, ali = { dx: (ctx.narrow ? 20 : 26) * ui, align: 'left' };
+    const a = { ali: [SL.L, merge(ali, { dy: 2 * ui })], aliV: [SL.L, merge(ali, { dy: 26 * ui })] };
+    if (!ctx.narrow) return merge(a, { sal: [SAL_AT, { dy: 24 * ui }], salV: [SAL_AT, { dy: 48 * ui }], i: [SL.I, { dx: -4 * ui, dy: 24 * ui, align: 'left' }], iV: [SL.I, { dx: -4 * ui, dy: 48 * ui, align: 'left' }] });
     const l = { dx: -26 * ui, align: 'left' }, r = { dx: 26 * ui, align: 'right' };
-    return { sal: [SL.S, merge(l, { dy: 24 * ui })], salV: [SL.S, merge(l, { dy: 48 * ui })], i: [SL.I, merge(r, { dy: 48 * ui })], iV: [SL.I, merge(r, { dy: 72 * ui })] };
+    return merge(a, { sal: [SL.S, merge(l, { dy: 24 * ui })], salV: [SL.S, merge(l, { dy: 48 * ui })], i: [SL.I, merge(r, { dy: 48 * ui })], iV: [SL.I, merge(r, { dy: 72 * ui })] });
   };
   const sailBox = (ctx) => (ctx.narrow ? [FIG.sailBox[0], FIG.sailBox[1] - 1.1, FIG.sailBox[2], FIG.sailBox[3]] : FIG.sailBox);
   const YT_SAY = {
@@ -1026,7 +1018,7 @@
     const ts = ctx.narrow ? 15 : 17, at = sailAt(ctx);
     S.sTxt = {
       SAL: tex(`${M('SAL')} = (-25x)^{\\circ}`, at.sal[0], merge(at.sal[1], { size: ts, color: K.lav })),
-      ALI: tex(`${M('ALI')} = (35 - x)^{\\circ}`, SL.L, ctx.narrow ? { dx: -24 * ui, dy: 2 * ui, size: ts, color: K.gold, align: 'right' } : { dx: 26 * ui, dy: 2 * ui, size: ts, color: K.gold, align: 'left' }),
+      ALI: tex(`${M('ALI')} = (35 - x)^{\\circ}`, at.ali[0], merge(at.ali[1], { size: ctx.narrow ? 14 : ts, color: K.gold })),
       I: tex(`${M('I')} = (x + 65)^{\\circ}`, at.i[0], merge(at.i[1], { size: ts, color: K.pink })),
     };
   }
@@ -1058,7 +1050,7 @@
 
   // ================================================================== your-turn-why: the x's cancel on the right only
   beat('your-turn-why', {
-    learn: 'On the right the x’s cancel, leaving 100, but the left side still has x. So x = −4, and ∡I = 61°. Is △SIL equilateral? No: then ∡I would be 60°.',
+    learn: 'The x’s cancel on the right, but the left side still has x: x = −4. Is △SIL equilateral? No: its angles would all be 60°, but ∡I = 61°.',
     teach: 'x = −4; △SIL is not equilateral.',
     ask: 'Find ∡SAL, ∡ALI and ∡I. Is triangle SIL equilateral?',
     answer: '−25x = 100, so x = −4: ∡SAL = 100°, ∡ALI = 39°, ∡I = 61°. △SIL is not equilateral: each angle of an equilateral triangle is 60° (Equilateral Triangle Corollary), and ∡I = 61°.',
@@ -1070,10 +1062,9 @@
     S.yEq = await rewrite(ctx, S.yEq, `${col(K.lav, '-25x')} = 100`, { key: [['- x', null], ['x +', null]] });
     S.yX = row(ctx, 'x = -4', 1, { left: S.yEq.left });
     await ctx.play(Write(S.yX, { runTime: 0.6 }));
-    const ui = ctx.uiScale, ts = ctx.narrow ? 15 : 17;
-    const at = sailAt(ctx);
+    const ts = ctx.narrow ? 15 : 17, at = sailAt(ctx);
     S.sVal = [tex(col(K.truth, '= 100^{\\circ}'), at.salV[0], merge(at.salV[1], { size: ts })),
-      tex(col(K.truth, '= 39^{\\circ}'), SL.L, ctx.narrow ? { dx: -44 * ui, dy: 26 * ui, size: ts, align: 'right' } : { dx: 26 * ui, dy: 26 * ui, size: ts, align: 'left' }),
+      tex(col(K.truth, '= 39^{\\circ}'), at.aliV[0], merge(at.aliV[1], { size: ctx.narrow ? 14 : ts })),
       tex(col(K.truth, '= 61^{\\circ}'), at.iV[0], merge(at.iV[1], { size: ts }))];
     await ctx.play(LaggedStart(S.sVal.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
     // the big triangle SIL: its angle at I is 61°, not 60°
@@ -1107,12 +1098,17 @@
     const qa = qmarks(ctx, a, ''), qb = qmarks(ctx, b, '');
     await ctx.play(LaggedStart(qa.map((m) => m.show()), { lagRatio: 0.3 }));
     const cen = (P) => { const v = Object.values(P); return [(v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][1] + v[1][1] + v[2][1]) / 3]; };
+    // each number is the sum of a triangle's measured angles, said in gray just above the triangle's top corner
+    const apex = (P) => Object.values(P).reduce((p, q) => (q[1] > p[1] ? q : p));
+    const note = (P) => gray(ctx, 'measured sum', apex(P), { dy: -18 * ctx.uiScale, size: ctx.narrow ? 13 : 14 });
     S.ok = tex('180^{\\circ}', cen(t.a), { size: ctx.narrow ? 17 : 20 });
-    await ctx.play(Write(S.ok, { runTime: 0.6 }));
+    S.okNote = note(t.a);
+    await ctx.play(AnimGroup([Write(S.okNote, { runTime: 0.5 }), Write(S.ok, { runTime: 0.6 })]));
     await ctx.play(LaggedStart(qb.map((m) => m.show()), { lagRatio: 0.3 }));
     S.bad = tex('\\neq 180^{\\circ}', cen(t.b), { size: ctx.narrow ? 17 : 20 });
     S.redo = gray(ctx, 'measure again', cen(t.b), { dy: (ctx.narrow ? 62 : 72) * ctx.uiScale });
-    await ctx.play(Write(S.bad, { runTime: 0.6 }));
+    S.badNote = note(t.b);
+    await ctx.play(AnimGroup([Write(S.badNote, { runTime: 0.5 }), Write(S.bad, { runTime: 0.6 })]));
     await ctx.play(AnimGroup([LaggedStart(qb.map((m) => m.flash()), { lagRatio: 0.2 }), Write(S.redo, { runTime: 0.6 })]));
   });
 
