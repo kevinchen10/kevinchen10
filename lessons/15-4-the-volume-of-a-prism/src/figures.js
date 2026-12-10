@@ -23,6 +23,9 @@
   const PART = { dims: [2.5, 2, 1.5] };
   PART.whole = Math.floor(PART.dims[0]) * Math.floor(PART.dims[1]) * Math.floor(PART.dims[2]);   // 4 whole cubes
   PART.V = PART.dims[0] * PART.dims[1] * PART.dims[2];                                            // 7.5
+  PART.wholeN = PART.dims.map((x) => Math.floor(x));                                              // the block of whole cubes, 2 by 2 by 1
+  // the parts of cubes: the slab beyond the whole cubes along x, and the slab above them ([corner, dims] each)
+  PART.rest = [[[2, 0, 0], [0.5, 2, 1.5]], [[0, 0, 1], [2, 2, 0.5]]];
 
   // ---------------------------------------------------------------- the leaning prism: base 4 by 3, top slid by (2.5, 0, 5)
   // three segments run down the front face from its top left corner T: the lateral edge to (0, 0, 0), the altitude straight
@@ -55,7 +58,7 @@
     h: 5,
     square: [[0, 0, 0], [3, 0, 0], [3, 3, 0], [0, 3, 0]], squareVec: [0, 0, 5],
     tri: [[5.5, 0, 0], [8.5, 0, 0], [5.5, 6, 0]], triVec: [1.5, 0.5, 5],
-    patch: { x: [-1, 11], y: [-1, 7] },
+    patch: { x: [-0.5, 10.5], y: [-0.5, 6.5] },
     cut: { min: 0.2, max: 4.8, start: 2.5, low: 0.8, high: 4.2, lowAt: 1.2, highAt: 3.8 },
   };
   TWO.area = 9;
@@ -63,6 +66,8 @@
   const triArea = (P) => Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1])) / 2;
   // the centers of the two cross sections at height z (where their area labels sit)
   TWO.sqCenter = (z) => [1.5, 1.5, z];
+  // the far corner of the triangular prism's top face, its highest point in the view (its volume's label sits above it)
+  TWO.triTop = [5.5 + TWO.triVec[0], 6 + TWO.triVec[1], TWO.h];
   TWO.triCenter = (z) => [(5.5 + 8.5 + 5.5) / 3 + TWO.triVec[0] * z / TWO.h, 2 + TWO.triVec[1] * z / TWO.h, z];
 
   // ---------------------------------------------------------------- the cube

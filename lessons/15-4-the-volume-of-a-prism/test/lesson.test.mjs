@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 30;
+const BEATS = 32;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -151,7 +151,7 @@ test('the booth: the held guess is saved, the booth fills with 63 cubes, and the
     await ctx.close();
   }
   const { ctx, page, errors } = await guessWith(LAPTOP, 'fill-q', 'c21');
-  assert.match(await captionOf(page), /^3 · 7 = 21 is only one slice/);
+  assert.match(await captionOf(page), /^3 · 7 = 21 fills only one slice, a wall 3 cubes wide and 7 high/);
   assert.match(await readout(page), /63cubes/);
   await goTo(page, await idx(page, 'layers')); await settle(page); await page.waitForTimeout(300);
   assert.match(await readout(page), /V=3⋅3⋅7=63/);
@@ -192,6 +192,7 @@ test('the altitude: the leaning lateral edge gets its own reason with 5.59; the 
 test('the deck: B = 12, h = 5, V = 60 stay put; Continue opens only after leaning and straightening', async () => {
   const a = await guessWith(LAPTOP, 'push-q', 'less');
   assert.match(await captionOf(a.page), /^It may look smaller, but no card shrinks/);
+  assert.match(await readout(a.page), /V=12⋅5=60/);
   await a.ctx.close();
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'push')); await settle(page); await page.waitForTimeout(300);
@@ -229,6 +230,15 @@ test('the cutting plane: both cross sections read 9 at every height; Continue op
   const b = await guessWith(LAPTOP, 'cav-q', 'cant');
   assert.match(await captionOf(b.page), /^We can, with the deck’s idea/);
   await b.ctx.close();
+  // the box beside the leaning prism: V = Bh becomes V = 9 · 5 = 45, and the leaning one holds 45 too
+  const c = await open(LAPTOP, '?mode=learn');
+  await goTo(c.page, await idx(c.page, 'box-match')); await settle(c.page); await c.page.waitForTimeout(300);
+  const t = await readout(c.page);
+  assert.match(t, /V=9⋅5=45/);
+  assert.match(t, /V=45/);
+  assert.match(await captionOf(c.page), /Cavalieri’s Principle the leaning one holds 45 too/);
+  assert.deepEqual(c.errors, []);
+  await c.ctx.close();
 });
 
 test('your turn: 144 gets its own explanation and a red cross; 1,728 is right; the layers make 144 · 12 = 1,728', async () => {
@@ -252,7 +262,7 @@ test('first-timer order, the cards with their names, no confession, US spelling'
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['booth', 'unit-cube', 'volume', 'share-q', 'fill-q', 'layers', 'not-whole', 'box-post', 'box-calc', 'bh', 'oblique-need', 'alt-q', 'alt-def',
-    'deck', 'push-q', 'push', 'cav-need', 'cross-section', 'slide-plane', 'cav-q', 'cav-card', 'every-prism', 'prism-card', 'cube-vol', 'your-turn',
+    'alt-out', 'deck', 'push-q', 'push', 'cav-need', 'cross-section', 'slide-plane', 'cav-q', 'cav-card', 'every-prism', 'box-match', 'prism-card', 'cube-vol', 'your-turn',
     'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

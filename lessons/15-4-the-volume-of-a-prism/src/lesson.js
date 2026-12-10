@@ -39,6 +39,8 @@
   };
   const boxPts = (c, d) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [c[0] + i * d[0], c[1] + j * d[1], c[2] + k * d[2]])));
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  // V = Bh in the lesson's colors: V pink, B teal, h gold
+  const VBH = `${col(K.pink, 'V')} = ${col(K.teal, 'B')} ${col(K.gold, 'h')}`;
   // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
   const cardOf = (ctx, name, text, o = {}) => {
     const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
@@ -82,6 +84,14 @@
     return T(s, topAt(ctx), { size, color: K.muted });
   };
   const num = (v) => CH10.num(v, { dp: 2 });
+  // a dark halo around a label's text, so an edge or a fill behind it does not cross it
+  const halo = (lab) => {
+    const L = lab.label, set = (el) => { el.style.textShadow = '0 0 5px #000, 0 0 3px #000, 0 0 1px #000'; return el; };
+    if (L.el) set(L.el);
+    const make = L.createEl.bind(L);
+    L.createEl = () => set(make());
+    return lab;
+  };
   // a pick item for CH7.pick from a CH15 segment: the segment's mob, a transparent hit band along it, a mark beside its
   // lower end
   const segItem = (ctx, sp, id, seg, label, side) => {
@@ -125,10 +135,10 @@
   };
 
   beat('booth', {
-    learn: 'In the late 1950s, cramming was a fad: 22 college students once squeezed into a telephone booth 3 feet square and 7 feet high.',
+    learn: 'Cramming was a late-1950s fad: 22 students squeezed into a telephone booth with a square floor 3 feet on a side, 7 feet high.',
     teach: '22 students in one telephone booth.',
-    ask: 'What did the college students of the late 1950s cram into a telephone booth?',
-    answer: 'Themselves: 22 of them squeezed into one booth with a floor 3 feet square and a height of 7 feet.',
+    ask: 'What did students of the late 1950s cram into a telephone booth?',
+    answer: 'Themselves: 22 of them squeezed into one booth with a square floor 3 feet on a side and a height of 7 feet.',
   }, async (ctx) => {
     reset();
     ctx.say();
@@ -141,10 +151,10 @@
   });
 
   beat('unit-cube', {
-    learn: 'We measured area by counting unit squares. To measure space, we count cubes: this one is 1 foot on every edge, a cubic foot (ft³).',
+    learn: 'We measured area by counting unit squares. To measure space, we count unit cubes: this one is 1 foot on every edge, a cubic foot (ft³).',
     teach: 'A cubic foot: 1 foot on each edge.',
     ask: 'What unit do we use to measure the space inside the booth?',
-    answer: 'A cube 1 foot on every edge, called a cubic foot and written ft³, just as area was measured in unit squares.',
+    answer: 'A unit cube 1 foot on every edge, called a cubic foot and written ft³, just as area was measured in unit squares.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -152,7 +162,7 @@
     const u = BO.unit;
     S.unitDims = [
       sp.dim(u, [u[0] + 1, u[1], u[2]], '1\\text{ ft}', { gap: 8, side: -1 }),
-      sp.dim([u[0] + 1, u[1], u[2]], [u[0] + 1, u[1], u[2] + 1], '1\\text{ ft}', { gap: 8, side: -1 }),
+      sp.dim([u[0] + 1, u[1], u[2]], [u[0] + 1, u[1], u[2] + 1], '1\\text{ ft}', { gap: 14, side: -1 }),
     ];
     S.unitName = sp.label([u[0] + 0.5, u[1] + 0.5, u[2] + 1], '1\\text{ ft}^3', { color: K.pink, size: 18, dir: 90, gap: 12 });
     await ctx.play(S.unit.show({ runTime: 0.9 }));
@@ -167,7 +177,8 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    S.q = sp.label([1.5, 1.5, 3.5], '?\\text{ ft}^3', { color: K.muted, size: 28, gap: 0 });
+    // the dashed back edge runs behind it: a dark halo keeps it readable
+    S.q = halo(sp.label([1.5, 0.6, 3.5], '?\\text{ ft}^3', { color: K.muted, size: 28, gap: 0 }));
     // the unit first, then the thing it measures
     await ctx.play(S.unit.flash());
     await ctx.play(AnimGroup([S.booth.flash(), S.q.show({ runTime: 1 })]));
@@ -194,15 +205,15 @@
 
   const FILL_OPTS = [{ id: 'c63', text: '63' }, { id: 'c21', text: '21' }, { id: 'c13', text: '13' }];
   const FILL_SAY = {
-    c63: 'Yes. The floor takes 3 · 3 = 9 cubes, and 7 such layers reach the ceiling: 63 cubes.',
-    c21: '3 · 7 = 21 is only one slice, a row of cubes up the wall. The floor takes 3 · 3 = 9 cubes, and 7 layers of 9 make 63.',
+    c63: 'Yes. The floor takes 3 · 3 = 9 cubes, and it takes 7 layers of 9 to reach the top: 63 cubes.',
+    c21: '3 · 7 = 21 fills only one slice, a wall 3 cubes wide and 7 high. The floor takes 3 · 3 = 9 cubes, and 7 layers of 9 make 63.',
     c13: '3 + 3 + 7 adds up the edges. The floor takes 3 · 3 = 9 cubes, and 7 layers of 9 make 63.',
   };
   beat('fill-q', {
     learn: 'How many of these 1-foot cubes would it take to fill the booth? Tap one of the three number boxes below.',
     teach: 'Tap one of the three number boxes below.',
     ask: 'How many cubes 1 foot on each edge would it take to fill the booth, 3 by 3 feet and 7 feet high?',
-    answer: '63: the floor takes 3 · 3 = 9 cubes, and 7 such layers reach the ceiling.',
+    answer: '63: the floor takes 3 · 3 = 9 cubes, and it takes 7 layers of 9 to reach the top.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -233,9 +244,9 @@
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
     const q = (S.eq = eqsOf(ctx));
     await ctx.play(cam(ctx, boothBox(sp, false), q.inset(), 0.6));
-    await ctx.play(q.add('V = \\phantom{0}', { id: 'v', runTime: 0.4 }).anim);
+    await ctx.play(q.add(`${col(K.pink, 'V')} = \\phantom{0}`, { id: 'v', runTime: 0.4 }).anim);
     // the 3, the 3 and the 7 fly in from the booth's labels
-    await ctx.play(q.replace('v', 'V = 3 \\cdot 3 \\cdot 7 = 63', { extra: S.boothDims.map((d) => d.label), runTime: 1.4 }));
+    await ctx.play(q.replace('v', `${col(K.pink, 'V')} = 3 \\cdot 3 \\cdot 7 = 63`, { extra: S.boothDims.map((d) => d.label), runTime: 1.4 }));
   });
 
   // ================================================================== a box that does not split into whole cubes
@@ -251,21 +262,29 @@
     await wipe(ctx);
     ctx.say();
     const sp = newSpace(ctx);
-    S.part = sp.cubes({ origin: [0, 0, 0], n: PA.dims, partial: true, gridOpacity: 0.35 });
+    // the box, ruled into feet in gray and never filled itself; the whole cubes are a block of their own, filled bright
+    // pink, and the parts of cubes are two slabs filled very faintly, so the 4 whole cubes can be counted
+    S.part = sp.cubes({ origin: [0, 0, 0], n: PA.dims, grid: K.muted, gridOpacity: 0.6 });
+    S.whole = sp.cubes({ origin: [0, 0, 0], n: PA.wholeN, gridOpacity: 0.5 });
+    S.rest = PA.rest.map(([c, d]) => sp.box(c, d, { names: false, color: K.muted, width: 1, fill: K.pink, fillOpacity: 0.08, hidden: 'hide' }));
+    S.wholeLab = T(`${PA.whole} whole cubes`, topAt(ctx), { size: ctx.narrow ? 14 : 16, color: K.muted });
     S.partDims = [
       sp.dim([0, 0, 0], [PA.dims[0], 0, 0], '2.5\\text{ ft}'),
       sp.dim([PA.dims[0], 0, 0], [PA.dims[0], PA.dims[1], 0], '2\\text{ ft}'),
       sp.dim([0, 0, 0], [0, 0, PA.dims[2]], '1.5\\text{ ft}'),
     ];
-    camNow(ctx, partBox(sp));
+    camNow(ctx, partBox(sp), topIns(ctx));
     await ctx.play(S.part.show({ runTime: 1 }));
     await ctx.play(LaggedStart(S.partDims.map((d) => d.show({ runTime: 0.4 })), { lagRatio: 0.4 }));
-    await ctx.play(S.part.fill({ by: 'cell', runTime: 1.6 }));
+    // the whole cubes first, counted one at a time and flashed with their count; then the parts, faint
+    await ctx.play(S.whole.fill({ by: 'cell', runTime: 1.4 }));
+    await ctx.play(AnimGroup([S.whole.box().flash(), FadeIn(S.wholeLab, { runTime: 0.5 })]));
+    await ctx.play(LaggedStart(S.rest.map((b) => b.show({ runTime: 0.6 })), { lagRatio: 0.4 }));
   });
 
-  const BOXPOST_TEXT = 'We assume: a rectangular solid with dimensions $l$, $w$ and $h$ has volume $V = l w h$.';
+  const BOXPOST_TEXT = `We assume: a rectangular solid with dimensions $l$, $w$ and $${col(K.gold, 'h')}$ has volume $${col(K.pink, 'V')} = l w ${col(K.gold, 'h')}$.`;
   beat('box-post', {
-    learn: 'For whole cubes, multiplying the edges counted them. So we assume it works for every rectangular solid: the Box Volume Postulate.',
+    learn: 'When whole cubes fit, multiplying the edges counted the cubes. We assume it for every rectangular solid: the Box Volume Postulate.',
     teach: 'Assume: $V = l w h$.',
     ask: 'What do we assume about the volume of every rectangular solid?',
     answer: 'The Box Volume Postulate: a rectangular solid with dimensions l, w and h has volume V = lwh, even when it does not split into whole cubes.',
@@ -274,9 +293,10 @@
     const sp = S.sp;
     // the height is the gold quantity from here on
     S.partDims[2].set({ color: K.gold });
+    await ctx.play(fadeOf(S.wholeLab, 0.4));
     const c = (S.card = cardOf(ctx, 'Box Volume Postulate', BOXPOST_TEXT));
     const q = (S.eq = eqsOf(ctx));
-    const line = q.add('V = l w h', { id: 'post' });
+    const line = q.add(`${col(K.pink, 'V')} = l w ${col(K.gold, 'h')}`, { id: 'post' });
     await ctx.play(cam(ctx, partBox(sp), ins(c.inset(), q.inset()), 0.8));
     await ctx.play(c.show());
     await ctx.play(line.anim);
@@ -294,7 +314,7 @@
     await ctx.play(cam(ctx, partBox(sp), q.inset(), 0.6));
     await ctx.play(q.add('\\phantom{V}', { id: 'calc', runTime: 0.2 }).anim);
     // V and = come down from the line above; 2.5, 2 and 1.5 fly in from the box's labels
-    await ctx.play(q.replace('calc', 'V = 2.5 \\cdot 2 \\cdot 1.5 = 7.5', { extra: ['post', ...S.partDims.map((d) => d.label)], runTime: 1.4 }));
+    await ctx.play(q.replace('calc', `${col(K.pink, 'V')} = 2.5 \\cdot 2 \\cdot 1.5 = 7.5`, { extra: ['post', ...S.partDims.map((d) => d.label)], runTime: 1.4 }));
   });
 
   beat('bh', {
@@ -309,17 +329,19 @@
     S.pbox = sp.box([0, 0, 0], PA.dims, { names: false });
     S.pbox.place();
     S.Blab = sp.label([PA.dims[0] / 2, PA.dims[1] / 2, 0], 'B', { color: K.teal, size: 22, gap: 0 });
-    await ctx.play(AnimGroup([S.part.hide({ runTime: 0.6 }), q.remove('calc')]));
+    await ctx.play(AnimGroup([S.part.hide({ runTime: 0.6 }), S.whole.hide({ runTime: 0.6 }), ...S.rest.map((b) => b.hide({ runTime: 0.6 })), q.remove('calc')]));
     await ctx.play(AnimGroup([S.pbox.fillFace('bottom', K.teal, { opacity: 0.35 }), S.Blab.show({ runTime: 0.5 })]));
-    await ctx.play(q.add('B = l w', { id: 'b' }).anim);
-    // lw gives way to B, which flies down from the line above
-    await ctx.play(q.replace('post', 'V = B h', { extra: ['b'], runTime: 1.2 }));
+    await ctx.play(q.add(`${col(K.teal, 'B')} = l w`, { id: 'b' }).anim);
+    // lw gives way to B, which flies up from the line below
+    await ctx.play(q.replace('post', `${col(K.pink, 'V')} = ${col(K.teal, 'B')} ${col(K.gold, 'h')}`, { extra: ['b'], runTime: 1.2 }));
   });
 
   // ================================================================== a prism that leans; its altitude
   const OB = FIG.OBL;
   const oblPts = (lean = true) => [...OB.base, ...OB.base.map((p) => v3.add(p, lean ? OB.vec : [0, 0, OB.h])), ...(lean ? OB.base.map((p) => v3.add(p, [0, 0, OB.h])) : [])];
   const oblBox = (sp, extra = []) => boxOf(sp, [...oblPts(), ...extra], 0.7);
+  // the corners of the two bases' planes, as drawn
+  const planeCorners = () => [0, OB.h].flatMap((z) => OB.patch.a.flatMap((a) => OB.patch.b.map((b) => [a, b, z])));
   const oblWorld = (ctx) => {
     const sp = newSpace(ctx);
     S.vec = [0, 0, OB.h];
@@ -365,10 +387,15 @@
     await ctx.play(w.reveal('alt'));
     const [top, foot] = OB.items.alt;
     S.altMarks = [sp.right(foot, [0, 0, 1], [1, 0, 0], { size: 0.4, color: K.gold }), sp.right(top, [0, 0, -1], [1, 0, 0], { size: 0.4, color: K.gold })];
+    // on a phone the figure is small: the 5 goes left of the altitude and low, the diagonal's length low on the diagonal,
+    // so no edge crosses either
+    const n = ctx.narrow;
     S.lens = [
-      sp.label(v3.lerp(top, foot, 0.5), '5', { color: K.gold, size: 19, dir: 0, gap: 10 }),
+      n ? halo(sp.label(v3.lerp(top, foot, 0.7), '5', { color: K.gold, size: 19, dir: 180, gap: 8 }))
+        : sp.label(v3.lerp(top, foot, 0.5), '5', { color: K.gold, size: 19, dir: 0, gap: 10 }),
       sp.label(v3.mid(...OB.items.edge), `\\approx ${num(OB.lengths.edge)}`, { color: K.muted, size: 17, dir: 180, gap: 14 }),
-      sp.label(v3.mid(...OB.items.diag), `\\approx ${num(OB.lengths.diag)}`, { color: K.muted, size: 17, dir: 0, gap: 14 }),
+      n ? sp.label(OB.items.diag[1], `\\approx ${num(OB.lengths.diag)}`, { color: K.muted, size: 17, dir: -45, gap: 8 })
+        : sp.label(v3.mid(...OB.items.diag), `\\approx ${num(OB.lengths.diag)}`, { color: K.muted, size: 17, dir: 0, gap: 14 }),
     ];
     // the altitude's right angles and length first, then the two longer, leaning segments
     await ctx.play(AnimGroup([...S.altMarks.map((m) => m.show({ runTime: 0.5 })), S.lens[0].show({ runTime: 0.6 })]));
@@ -377,10 +404,10 @@
 
   const ALT_TEXT = 'A segment from the plane of one base of a prism to the plane of the other, perpendicular to both planes, is an altitude of the prism.';
   beat('alt-def', {
-    learn: 'A segment from one base’s plane to the other’s, perpendicular to both, is an altitude of the prism. Every altitude has the same length, $h$.',
-    teach: 'Every altitude has length $h$.',
+    learn: 'A segment from one base’s plane to the other’s, perpendicular to both, is an altitude of the prism. Its length is the prism’s height, $h$.',
+    teach: 'Define: altitude of a prism.',
     ask: 'What is an altitude of a prism, and what is its length called?',
-    answer: 'A segment from the plane of one base to the plane of the other, perpendicular to both. All of a prism’s altitudes have the same length, the height h (here 5). It may lie outside the prism.',
+    answer: 'A segment from the plane of one base to the plane of the other, perpendicular to both. Its length is the prism’s height h, here 5.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -388,17 +415,33 @@
     // the altitude takes its own color now that the pick is put away
     S.items.alt.set({ color: K.gold });
     await ctx.play(AnimGroup([S.items.edge.hide({ runTime: 0.4 }), S.items.diag.hide({ runTime: 0.4 }), S.lens[1].hide({ runTime: 0.4 }), S.lens[2].hide({ runTime: 0.4 })]));
+    // the two bases' planes, which the definition names
     const pl = (z) => sp.plane({ origin: [0, 0, z], u: [1, 0, 0], v: [0, 1, 0], a: OB.patch.a, b: OB.patch.b });
     S.oPlanes = [pl(0), pl(OB.h)];
+    const c = (S.card = cardOf(ctx, 'Altitude of a prism (definition)', ALT_TEXT));
+    await ctx.play(cam(ctx, oblBox(sp, planeCorners()), c.inset(), 0.8));
+    await ctx.play(LaggedStart(S.oPlanes.map((p) => p.show({ runTime: 0.6 })), { lagRatio: 0.5 }));
+    await ctx.play(c.show());
+  });
+
+  beat('alt-out', {
+    learn: 'An altitude can even stand outside the prism, like this one. The bases’ planes are parallel, so every altitude has the same length, $h = 5$.',
+    teach: 'Every altitude has length $h$.',
+    ask: 'Can an altitude lie outside the prism, and why do all of a prism’s altitudes have the same length?',
+    answer: 'Yes: it only has to join the two bases’ planes, perpendicular to both. The planes are parallel, so every altitude between them has the same length, the height h = 5.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.card.hide());
     S.alt2 = sp.seg(OB.alt2[0], OB.alt2[1], { color: K.gold, width: 2.5 });
     S.alt2Mark = sp.right(OB.alt2[1], [0, 0, 1], [1, 0, 0], { size: 0.4, color: K.gold });
     S.alt2Dots = OB.alt2.map((p) => sp.point(p, { size: 3.5, color: K.gold }));
-    const c = (S.card = cardOf(ctx, 'Altitude of a prism (definition)', ALT_TEXT));
-    const planeCorners = [0, OB.h].flatMap((z) => OB.patch.a.flatMap((a) => OB.patch.b.map((b) => [a, b, z])));
-    await ctx.play(cam(ctx, oblBox(sp, planeCorners), c.inset(), 0.8));
-    await ctx.play(LaggedStart(S.oPlanes.map((p) => p.show({ runTime: 0.6 })), { lagRatio: 0.5 }));
+    S.alt2Lab = sp.label(v3.lerp(...OB.alt2, 0.5), '5', { color: K.gold, size: 19, dir: 0, gap: 10 });
+    await ctx.play(cam(ctx, oblBox(sp, planeCorners()), null, 0.8));
     await ctx.play(AnimGroup([S.alt2.show({ runTime: 0.8 }), ...S.alt2Dots.map((d) => d.show({ runTime: 0.4 })), S.alt2Mark.show({ runTime: 0.4 })]));
-    await ctx.play(c.show());
+    await ctx.play(S.alt2Lab.show({ runTime: 0.5 }));
+    // the two 5s, side by side: the same length
+    await ctx.play(AnimGroup([S.lens[0].flash(), S.alt2Lab.flash()]));
   });
 
   // ================================================================== the deck of cards
@@ -413,8 +456,7 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    await ctx.play(S.card.hide());
-    await ctx.play(AnimGroup([fadeOf([S.cornerDot.mobs, S.items.alt.mobs, S.lens[0].mobs, ...S.altMarks.map((m) => m.mobs), S.alt2.mobs, S.alt2Mark.mobs, ...S.alt2Dots.map((d) => d.mobs), ...S.oPlanes.map((p) => p.mobs)], 0.5), cam(ctx, deckBox(sp), null, 0.8)]));
+    await ctx.play(AnimGroup([fadeOf([S.cornerDot.mobs, S.items.alt.mobs, S.lens[0].mobs, ...S.altMarks.map((m) => m.mobs), S.alt2.mobs, S.alt2Mark.mobs, ...S.alt2Dots.map((d) => d.mobs), S.alt2Lab.mobs, ...S.oPlanes.map((p) => p.mobs)], 0.5), cam(ctx, deckBox(sp), null, 0.8)]));
     S.deck = sp.stack({ base: OB.base, h: DK.h, count: DK.n, shear: [DK.lean, 0, 0] });
     await ctx.play(S.ob.hide({ runTime: 0.6 }));
     await ctx.play(S.deck.show({ runTime: 1.6, lag: 0.04 }));
@@ -435,9 +477,11 @@
     ctx.say();
     const sp = S.sp;
     const w = (S.opts = options(ctx, PUSH_OPTS));
-    S.arrow = sp.seg([DK.lean + 4.4, 0, DK.h + 0.35], [4.6, 0, DK.h + 0.35], { color: K.muted, width: 2 });
-    S.arrowHead = sp.poly([[4.6, 0, DK.h + 0.35], [4.95, 0, DK.h + 0.55], [4.95, 0, DK.h + 0.15]], { color: K.muted, width: 2, fill: K.muted, fillOpacity: 1 });
-    await ctx.play(cam(ctx, boxOf(sp, [...deckPts(), [DK.lean + 4.5, 0, DK.h + 0.8]], 0.7), { bottom: w.inset().bottom }, 0.6));
+    // a light arrow above the top card (high enough to clear the top face as the view sees it), pointing back over the base
+    const az = DK.h + 1.6, a0 = DK.lean + 4.6, a1 = DK.lean + 0.4;
+    S.arrow = sp.seg([a0, 0, az], [a1 + 0.3, 0, az], { color: K.light, width: 3 });
+    S.arrowHead = sp.poly([[a1, 0, az], [a1 + 0.5, 0, az + 0.3], [a1 + 0.5, 0, az - 0.3]], { color: K.light, width: 2, fill: K.light, fillOpacity: 1 });
+    await ctx.play(cam(ctx, boxOf(sp, [...deckPts(), [a0 + 0.2, 0, az + 0.4], [a1, 0, az + 0.4]], 0.7), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(AnimGroup([S.arrow.show({ runTime: 0.5 }), S.arrowHead.show({ runTime: 0.5 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'same' });
@@ -451,6 +495,12 @@
     S.dh = sp.seg([-0.8, 0, 0], [-0.8, 0, DK.h], { color: K.gold, width: 2.5 });
     S.dhlab = sp.label([-0.8, 0, DK.h / 2], 'h = 5', { color: K.gold, size: 18, dir: 180, gap: 10 });
     await ctx.play(AnimGroup([S.dB.show({ runTime: 0.6 }), S.dBlab.show({ runTime: 0.5 }), S.dh.show({ runTime: 0.6 }), S.dhlab.show({ runTime: 0.5 })]));
+    // V = Bh with the deck's numbers: 12 flies in from the base's label, 5 from the height's
+    const q = (S.eq = eqsOf(ctx));
+    const line = q.add(VBH, { id: 'deck' });
+    await ctx.play(cam(ctx, deckBox(sp), ins(q.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(line.anim);
+    await ctx.play(q.replace('deck', `${col(K.pink, 'V')} = 12 \\cdot 5 = 60`, { extra: [S.dBlab.label, S.dhlab.label], runTime: 1.2 }));
   });
 
   const pushText = (st) => `lean: ${st.lean ? 'done' : 'not yet'} · straight: ${st.back ? 'done' : 'not yet'}`;
@@ -462,12 +512,14 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
-    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    // the boxes and the line V = 12 · 5 = 60 leave before the live readout takes the top
+    await ctx.play(AnimGroup([S.opts ? S.opts.hide() : E.Wait(0.01), S.eq ? S.eq.clear() : E.Wait(0.01)]));
+    S.opts = null; S.eq = null;
     const slid = () => S.deck.shear()[0];
     S.ro = CH10.readout(ctx.scene, [
-      { id: 'B', tex: 'B', value: 12, dp: 0 },
-      { id: 'h', tex: 'h', value: 5, dp: 0 },
-      { id: 'V', tex: 'V', value: 60, dp: 0 },
+      { id: 'B', tex: col(K.teal, 'B'), value: 12, dp: 0 },
+      { id: 'h', tex: col(K.gold, 'h'), value: 5, dp: 0 },
+      { id: 'V', tex: col(K.pink, 'V'), value: 60, dp: 0 },
       { id: 's', tex: '\\text{top card slid}', value: slid, dp: 2 },
     ], { place: 'top', size: n ? 15 : 18 });
     const st = { lean: !!ctx.store.lean, back: !!ctx.store.back };
@@ -508,7 +560,9 @@
   const TW = FIG.TWO;
   const twoPts = () => [...TW.square, ...TW.square.map((p) => v3.add(p, TW.squareVec)), ...TW.tri, ...TW.tri.map((p) => v3.add(p, TW.triVec))];
   const patchPts = () => [0, TW.h].flatMap((z) => TW.patch.x.flatMap((x) => TW.patch.y.map((y) => [x, y, z])));
-  const twoBox = (sp, withPlane = false) => boxOf(sp, [...twoPts(), ...(withPlane ? patchPts() : [])], 0.5);
+  const twoBox = (sp, withPlane = false, extra = []) => boxOf(sp, [...twoPts(), ...(withPlane ? patchPts() : []), ...extra], 0.5);
+  // room above the leaning prism for its volume's label
+  const triVRoom = () => [v3.add(TW.triTop, [0, 0, 1.2])];
   const twoWorld = (ctx) => {
     const sp = newSpace(ctx);
     const fill = { base: { color: K.teal, opacity: 0.3 } };
@@ -517,12 +571,14 @@
     return sp;
   };
   beat('cav-need', {
-    learn: 'Pushing works for a deck. These two prisms have bases of different shapes, so no push turns one into the other. How can we compare them?',
-    teach: 'Goal: compare two different solids.',
-    ask: 'Why can’t we compare the two prisms the way we compared the deck with a straight stack?',
-    answer: 'Their bases have different shapes (a square and a right triangle), so no pushing turns one into the other. We need the deck’s idea in a form that works for any two solids.',
+    learn: 'The left prism is a box: $V = B h$ gives its volume. The right one leans on a triangle, and no push makes it a box. Can we compare them?',
+    teach: 'Goal: the leaning prism’s volume.',
+    ask: 'Which of the two prisms’ volumes do we know, and why can’t we push one into the other as we did with the deck?',
+    answer: 'The left one is a box, so V = Bh gives its volume. The right one leans on a triangular base, so no push turns it into the box. We need the deck’s idea in a form that works for any two solids.',
   }, async (ctx) => {
     await wipe(ctx);
+    // from here on nothing pink is drawn: the word volume goes back to white
+    ctx.tint([['volume', null], ['volumes', null]]);
     ctx.say();
     const sp = twoWorld(ctx);
     camNow(ctx, twoBox(sp, true));
@@ -546,8 +602,8 @@
     await ctx.play(AnimGroup(S.baseLabs.map((l) => l.hide({ runTime: 0.4 }))));
     S.sl = sp.slicer({ solids: [S.sq, S.tri], z: TW.cut.min, patch: TW.patch });
     S.secLabs = [
-      sp.label(() => TW.sqCenter(S.sl.z()), '9', { color: K.teal, size: 19, gap: 0 }),
-      sp.label(() => TW.triCenter(S.sl.z()), '9', { color: K.teal, size: 19, gap: 0 }),
+      halo(sp.label(() => TW.sqCenter(S.sl.z()), '9', { color: K.teal, size: 19, gap: 0 })),
+      halo(sp.label(() => TW.triCenter(S.sl.z()), '9', { color: K.teal, size: 19, gap: 0 })),
     ];
     await ctx.play(S.sl.show({ runTime: 0.8 }));
     await ctx.play(S.sl.toZ(TW.cut.start, { runTime: 1.4 }));
@@ -556,7 +612,7 @@
 
   const cutText = (st) => `low: ${st.low ? 'done' : 'not yet'} · high: ${st.high ? 'done' : 'not yet'}`;
   beat('slide-plane', {
-    learn: 'Drag the white dot on the gray plane’s corner up and down. Compare the two cross sections’ areas at every height, above.',
+    learn: 'Drag the white dot at the gray plane’s corner up and down. Compare the two areas shown at the top.',
     teach: 'Drag the white dot on the gray plane.',
     ask: 'As the cutting plane moves up and down, how do the areas of the two cross sections compare?',
     answer: 'They stay equal, 9 and 9, at every height, though one is a square and the other a triangle.',
@@ -663,24 +719,47 @@
     await ctx.play(S.sl.toZ(TW.cut.start, { runTime: 1.2 }));
   });
 
-  const PRISM_TEXT = 'We assume: every prism has volume $V = B h$, the area $B$ of a base times the length $h$ of an altitude.';
-  beat('prism-card', {
-    learn: 'So any prism holds as much as a box with the same $B$ and $h$. We take this as the Prism Volume Postulate: every prism has $V = B h$.',
-    teach: '$V = B h$ for every prism.',
-    ask: 'What is the volume of any prism, and why?',
-    answer: 'V = Bh. Its cross sections all have the base’s area B, so by Cavalieri’s Principle it holds as much as a box with the same B and h. We take V = Bh for every prism as the Prism Volume Postulate.',
+  beat('box-match', {
+    learn: 'The box holds $V = 9 \\cdot 5 = 45$. Both prisms’ cross sections have area 9, so by Cavalieri’s Principle the leaning one holds 45 too.',
+    teach: 'Box: $V = 9 \\cdot 5 = 45$; the leaning one too.',
+    ask: 'What is the volume of the leaning triangular prism, and why?',
+    answer: '45. The box beside it holds V = 9 · 5 = 45 (base area 9, height 5), and the two prisms have cross sections of equal area, 9, at every height, so by Cavalieri’s Principle their volumes are equal.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup(S.ghosts.map((g) => g.hide({ runTime: 0.4 }))));
+    // the box's base area, under its front edge, and its height along its front left edge (an altitude, since it stands upright)
+    S.bmB = sp.label([1.5, 0, 0], '9', { color: K.teal, size: 19, dir: -90, gap: 10 });
+    S.bmH = sp.seg([0, 0, 0], [0, 0, TW.h], { color: K.gold, width: 3 });
+    S.bmHlab = halo(sp.label([0, 0, TW.h * 0.3], '5', { color: K.gold, size: 19, dir: 180, gap: 10 }));
+    S.triV = halo(sp.label(TW.triTop, 'V = 45', { color: K.pink, size: 19, dir: 90, gap: 10 }));
+    const q = (S.eq = eqsOf(ctx));
+    const line = q.add(VBH, { id: 'box' });
+    await ctx.play(cam(ctx, twoBox(sp, true, triVRoom()), q.inset(), 0.8));
+    await ctx.play(AnimGroup([S.bmB.show({ runTime: 0.5 }), S.bmH.show({ runTime: 0.6 }), S.bmHlab.show({ runTime: 0.5 }), ...S.secLabs.map((l) => l.show({ runTime: 0.5 }))]));
+    await ctx.play(line.anim);
+    // 9 flies in from the base's label, 5 from the height's
+    await ctx.play(q.replace('box', `${col(K.pink, 'V')} = 9 \\cdot 5 = 45`, { extra: [S.bmB.label, S.bmHlab.label], runTime: 1.2 }));
+    await ctx.play(S.triV.show({ runTime: 0.6 }));
+  });
+
+  const PRISM_TEXT = `We assume: every prism has volume $${VBH}$, the area $${col(K.teal, 'B')}$ of a base times the length $${col(K.gold, 'h')}$ of an altitude.`;
+  beat('prism-card', {
+    learn: 'Any prism matches a box with the same $B$ and $h$ this way. So we take it as the Prism Volume Postulate: every prism has $V = B h$.',
+    teach: '$V = B h$ for every prism.',
+    ask: 'What is the volume of any prism, and why?',
+    answer: 'V = Bh. Its cross sections all have the base’s area B, and so do a box’s with the same B and h, so by Cavalieri’s Principle the two hold the same. We take V = Bh for every prism as the Prism Volume Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
     const c = (S.card = cardOf(ctx, 'Prism Volume Postulate', PRISM_TEXT));
-    await ctx.play(cam(ctx, twoBox(sp, true), c.inset(), 0.8));
+    await ctx.play(cam(ctx, twoBox(sp, true, triVRoom()), ins(c.inset(), S.eq.inset()), 0.8));
     await ctx.play(c.show());
   });
 
   // ================================================================== the cube
   const CU = FIG.CUBE;
-  const CUBE_TEXT = 'A cube with edges of length $e$ has volume $V = e^3$.';
+  const CUBE_TEXT = `A cube with edges of length $e$ has volume $${col(K.pink, 'V')} = e^3$.`;
   beat('cube-vol', {
     learn: 'A cube is a rectangular solid whose three dimensions are all $e$. So $V = l w h$ becomes $e \\cdot e \\cdot e = e^3$: the Cube Volume Corollary.',
     teach: 'A cube: $V = e^3$.',
@@ -697,9 +776,9 @@
     camNow(ctx, boxOf(sp, [...boxPts(CU.corner, [CU.e, CU.e, CU.e]), [-0.6, 0, 0]], 0.7), ins(q.inset(), c.inset()));
     await ctx.play(S.cube.show({ runTime: 1 }));
     await ctx.play(LaggedStart(S.cubeDims.map((d) => d.show({ runTime: 0.4 })), { lagRatio: 0.4 }));
-    await ctx.play(q.add('V = l w h', { id: 'c' }).anim);
+    await ctx.play(q.add(`${col(K.pink, 'V')} = l w ${col(K.gold, 'h')}`, { id: 'c' }).anim);
     // l, w and h each turn into e
-    await ctx.play(q.replace('c', 'V = e \\cdot e \\cdot e = e^3', { key: [['l', 'e'], ['w', 'e'], ['h', 'e']], runTime: 1.4 }));
+    await ctx.play(q.replace('c', `${col(K.pink, 'V')} = e \\cdot e \\cdot e = e^3`, { key: [['l', 'e'], ['w', 'e'], ['h', 'e']], runTime: 1.4 }));
     await ctx.play(c.show());
   });
 
@@ -759,7 +838,7 @@
     await ctx.play(AnimGroup([S.layerLab.hide({ runTime: 0.4 }), S.ft.fill({ by: 'layer', runTime: 2.4 })]));
     await ctx.play(q.add('\\phantom{V}', { id: 'l2', runTime: 0.2 }).anim);
     // the 144 flies down from the line above
-    await ctx.play(q.replace('l2', 'V = 144 \\cdot 12 = 1{,}728', { extra: ['l1'], runTime: 1.4 }));
+    await ctx.play(q.replace('l2', `${col(K.pink, 'V')} = 144 \\cdot 12 = 1{,}728`, { extra: ['l1'], runTime: 1.4 }));
   });
 
   // ================================================================== back to the booth (hook resolved)
