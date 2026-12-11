@@ -1,0 +1,2 @@
+{ "title": "The Triangle Angle Sum Theorem Revisited", "scripts": ["../shared/src/ch16.js", "src/figures.js", "src/lesson.js"],
+  "guide": { "scripts": ["../shared/src/ch16.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
