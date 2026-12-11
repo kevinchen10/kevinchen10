@@ -60,7 +60,7 @@ test('guide: the summary names the construction, both puzzles and the background
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
   for (const s of ['Elements I.1', 'The spotter', 'The surfer', 'The worst places', 'Viviani', 'Fermat', 'beyond the lesson']) assert.ok(text.includes(s), `names ${s}`);
   for (const s of ['equilateral', 'perpendicular', 'conjecture', 'not proving']) assert.ok(text.includes(s), `names concept ${s}`);
-  assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise/i, 'never names the book or its exercises');
+  assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise/i, 'never names the book or its exercises');
   const concepts = await page.$$eval('#concepts li', (e) => e.length);
   assert.equal(concepts, 4);
   const examples = await page.$$eval('#examples li', (e) => e.length);

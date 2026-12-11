@@ -57,7 +57,7 @@ test('guide: the summary names the concepts and examples of this lesson, and nev
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['Reflexive, symmetric, transitive', 'Substitution', 'equivalence relation', 'S, O, D, A', 'MT² = AL²', '7 + x = 4(x − 2)', 'Recorde', 'Whetstone']) assert.ok(text.includes(s), `lacks ${s}`);
-  assert.doesNotMatch(text, /jacobs|harold|exercise \d/i, 'never names the book or its exercises');
+  assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 4);
   await ctx.close();

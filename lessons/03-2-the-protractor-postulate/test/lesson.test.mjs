@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
 const GUESS = ['how-high', 'aob', 'longer', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/[\s\u200b]+/g, '').replace(/∣/g, '|').replace(/∘/g, '°').replace(/−/g, '-').replace(/'/g, '′');
 const IDS = ['quote', 'landing', 'three-degrees', 'note', 'how-high', 'full-turn', 'degree', 'ten', 'one-degree', 'ring', 'protractor', 'rays-ab', 'angle', 'aob', 'coordinates', 'measure', 'symbol', 'half', 'center', 'turn', 'zero-side', 'other-end', 'cod', 'cod-bars', 'postulate', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again', 'xy', 'longer', 'stretch', 'kinds', 'right-angle', 'obtuse', 'straight-angle', 'minutes', 'seconds', 'decimal', 'convert', 'your-turn', 'confess', 'scale', 'ruler', 'draw3', 'four-inches', 'height', 'resolve', 'takeaway', 'teaser'];
 const afterReveal = async (page, id, kind) => {

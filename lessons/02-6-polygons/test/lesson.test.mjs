@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
 const GUESS = ['rabbit-or-duck', 'sides', 'four-points', 'convex', 'one-vertex', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 const IDS = ['quote', 'dots', 'rabbit-or-duck', 'side', 'sides', 'triangle', 'quad', 'polygon', 'vertices', 'four-letters', 'monk', 'same-loop', 'four-points', 'ring', 'confess', 'endpoints', 'not-polygon', 'names', 'ngon', 'diagonal', 'diagonals', 'convex', 'concave', 'side-lines', 'side-lines-cut', 'fan5', 'fan6', 'one-vertex', 'pattern', 'n-sides', 'your-turn', 'n-triangles', 'perimeter', 'rho', 'square', 'resolve', 'caved', 'takeaway', 'teaser'];
 

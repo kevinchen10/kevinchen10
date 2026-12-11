@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, dragRuler, guessAndReveal } from './util.mjs';
 
 const GUESS = ['how-wide', 'backwards', 'mantis', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 const IDS = ['quote', 'mouth', 'lips', 'point-numbers', 'how-wide', 'slide', 'coordinate', 'difference', 'why-subtract', 'stinkbug', 'stinkbug-numbers', 'negative', 'backwards', 'abs-value', 'absolute', 'names', 'formula', 'mantis-line', 'mantis', 'mantis-sums', 'mantis-why', 'every-number', 'decimals', 'confess', 'perfect', 'postulate-def', 'postulate', 'part1', 'part2', 'part3', 'part4', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 

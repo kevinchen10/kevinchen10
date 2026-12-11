@@ -4,7 +4,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 
 const GUESS = ['italian', 'card-terms', 'sufficient', 'consistent', 'your-turn'];
 const VAGUE = /tap your answer|tap\.$|drag the card\b|sort them\.$/i;
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');

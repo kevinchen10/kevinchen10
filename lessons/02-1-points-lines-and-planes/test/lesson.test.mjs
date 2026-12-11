@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, PAIRS, joinPairs, guessAndReveal } from './util.mjs';
 
 const GUESS = ['posts', 'odd-post', 'tripod', 'true-false', 'six', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const ORDER = ['quote', 'nazca', 'how', 'post', 'swing', 'posts', 'point', 'endless', 'many', 'rule1', 'odd-post', 'collinear', 'tripod', 'plane', 'rule2', 'flat', 'true-false', 'hinge', 'cross', 'bent', 'count', 'five-lines', 'six', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer', async () => {

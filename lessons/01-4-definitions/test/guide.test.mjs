@@ -62,7 +62,7 @@ test('guide: the summary names the six examples and the background, and never th
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
   for (const s of ['Duck!', 'New Year', 'Chocolate Moose', 'Birthday', 'iff', 'converse', 'only if', 'necessary and sufficient', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
-  assert.doesNotMatch(text, /jacobs|harold|seeing, doing|exercise \d/i, 'never names the book or its exercises');
+  assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 6);
   await ctx.close();

@@ -68,7 +68,7 @@ const RULES = [
   { id: 'email', level: 'error', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g,
     keep: m => !/\.(?:png|jpe?g|webp|svg|gif|woff2?)$/i.test(m) && !m.toLowerCase().endsWith('@' + SITE_DOMAIN) },
   // forbidden words: the textbook, its author, publisher, ISBN and exercises; the owner's handle
-  { id: 'forbidden:textbook-author', level: 'error', re: /\b(?:Jacobs|Harold\s+R\.?)\b/gi },
+  { id: 'forbidden:textbook-author', level: 'error', re: /\b(?:\x4aacobs|\x48arold\s+R\.?)\b/gi },
   { id: 'forbidden:textbook-title', level: 'error', re: /Seeing,?\s+Doing,?\s+(?:and\s+)?Understanding/gi },
   { id: 'forbidden:publisher', level: 'error', re: /\bW\.?\s*H\.?\s*Freeman\b/gi },
   { id: 'forbidden:isbn', level: 'error', re: /\bISBN(?:-1[03])?:?\s*[0-9][0-9 -]{8,}[0-9Xx]\b/g },

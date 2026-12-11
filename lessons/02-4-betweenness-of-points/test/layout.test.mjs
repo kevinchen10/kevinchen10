@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
 const GUESS = ['between-guess', 'no-between', 'detour', 'other-way', 'proof', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'theorem', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
 

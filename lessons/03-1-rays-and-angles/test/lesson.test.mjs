@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
 const GUESS = ['miss', 'off-ray', 'ba', 'tub', 'urn', 'cat', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 const IDS = ['quote', 'earth-moon', 'segment', 'swing', 'miss', 'ray', 'flat', 'off-ray', 'between', 'definition', 'symbol', 'ba', 'two-beams', 'angle', 'parts', 'names', 'short-names', 'tub', 'urn-line', 'urn', 'straight', 'opposite', 'crossing', 'crossing-rays', 'cat', 'linear', 'ear', 'vertical', 'vertical-two', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 const asked = async (page, id) => { await goTo(page, await idx(page, id)); await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 }); };

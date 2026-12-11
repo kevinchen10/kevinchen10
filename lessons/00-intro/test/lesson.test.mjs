@@ -75,7 +75,7 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
-    for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k], /jacobs|harold|exercise/i, `${b.id} guide.${k} names the book`);
+    for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k], /\x6aacobs|\x68arold|exercise/i, `${b.id} guide.${k} names the book`);
   }
   assert.equal(beats[0].id, 'quote', 'the quote is the first beat');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Euclid, the Surfer, and the Spotter');

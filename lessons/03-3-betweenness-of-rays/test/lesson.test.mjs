@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, textC, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, drag } from './util.mjs';
 
 const GUESS = ['hard', 'inside', 'proof', 'jade', 'bisect', 'your-turn'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/−/g, '-');
 const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'proof-subst', 'confess', 'jade-rays', 'jade-labels', 'jade-eq', 'jade-add', 'jade-solve', 'jade', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
 const waitMode = (page, m) => page.waitForFunction((x) => document.body.dataset.mode === x, m, { timeout: 60000 });

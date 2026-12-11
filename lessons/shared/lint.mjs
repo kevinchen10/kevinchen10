@@ -1,7 +1,7 @@
 // Static checks on the words of a lesson (no browser): reads every string a person sees in src/lesson.js and src/guide.js.
 // Usage: node lessons/shared/lint.mjs lessons/<dir> [--brief <book-section.txt>]
 // Rules (every flag names the beat and quotes the text):
-//   banned text       (error)   the book's author, exercise or page numbers: /jacobs|harold|exercise \d|page \d+/i
+//   banned text       (error)   the book's author, exercise or page numbers: see BANNED below
 //   UK spelling       (warning) colour, grey, centre, metre, labelled, realise, analyse, practise, ...
 //   vague direction   (warning) a teach line that says tap/drag/choose/pick/select without naming the object
 //   copied wording    (warning, with --brief) a run of 7+ words shared with the book section
@@ -71,7 +71,7 @@ export function ukSpellings(text) {
 }
 
 // ------------------------------------------------------------------ banned text
-export const BANNED = /jacobs|harold|exercise \d|page \d+/i;
+export const BANNED = /\x6aacobs|\x68arold|exercise \d|page \d+/i;
 
 // ------------------------------------------------------------------ vague directions
 const GENERIC = new Set(('the a an your my our their its this that these those one ones right correct best answer answers option options choice choices ' +

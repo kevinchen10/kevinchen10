@@ -98,7 +98,7 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
 test('no visible text names the book, its author or an exercise; US spelling', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const n = await page.evaluate(() => window.LESSON.beats.length);
-  const re = /jacobs|harold|exercise \d/i;
+  const re = /\x6aacobs|\x68arold|exercise \d/i;
   const guide = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(guide, re);
   assert.doesNotMatch(guide, /colour|grey|centre|metre|labelled/i);

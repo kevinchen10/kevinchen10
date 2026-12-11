@@ -4,7 +4,7 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, textC, nextLocked, captio
 
 const GUESS = ['claim', 'equal-pair', 'why', 'converse', 'algebra', 'your-turn', 'two-r'];
 const EXPLORE = ['pair-sum', 'cross'];
-const BOOK = /jacobs|harold|exercise \d/i;
+const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∘/g, '°').replace(/⋅/g, '·'); // KaTeX writes the degree sign as a ring
 const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-measures', 'pair-theorem',
   'equal-pair', 'equal-why', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
