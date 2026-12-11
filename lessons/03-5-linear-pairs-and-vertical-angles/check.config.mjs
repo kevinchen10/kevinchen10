@@ -25,6 +25,6 @@ export default {
     why: pick('supp', 'comp'),
     converse: pick('false', 'true'),
     'your-turn': pick('d45', 'd90'),
-    'two-r': pick('right2', 'atR'),
+    'two-r': pick('right2', 'straight2'),
   },
 };

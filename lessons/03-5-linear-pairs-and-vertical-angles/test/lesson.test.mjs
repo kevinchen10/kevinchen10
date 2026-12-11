@@ -7,7 +7,7 @@ const EXPLORE = ['pair-sum', 'cross'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∘/g, '°').replace(/⋅/g, '·'); // KaTeX writes the degree sign as a ring
 const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-measures', 'pair-theorem',
-  'equal-pair', 'equal-why', 'equal-solve', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-idea', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
+  'equal-pair', 'equal-why', 'equal-solve', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-idea', 'why-link', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
   'converse', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
 const waitDone = (page) => page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 90000 });
 const press = (page) => page.evaluate(() => document.getElementById('next').click());
@@ -177,7 +177,7 @@ test('pair-sum: three drags give 135 + 45, 80 + 100 and 30 + 150, each adding to
   await page.waitForTimeout(800);
   assert.ok(await page.evaluate(() => !!document.querySelector('[data-prot], .lbl')), 'a protractor');
   assert.equal(await page.evaluate(() => document.querySelectorAll('[data-ray]').length), 0, 'the locked gray ring on OB is gone');
-  assert.match(await text(page, '#caption'), /Ray OC reads 0, ray OA reads 180, and ray OB reads some number; call it b/);
+  assert.match(await text(page, '#caption'), /^Why 180\? We need numbers to add\. Center a protractor on O: OC reads 0, OA reads 180, and OB reads some number b/);
   await goTo(page, await idx(page, 'pair-measures'));
   await settle(page);
   await page.waitForTimeout(800);
@@ -227,7 +227,7 @@ test('cross: three drags show 140 and 40, 80 and 100, 40 and 140; the confession
     await dragWorld(page, CROSS_DRAGS[k][0], CROSS_DRAGS[k][1]);
     const seen = norm(await stageText(page));
     assert.ok(seen.includes(`${want[k][0]}°`) && seen.includes(`${want[k][1]}°`), `the four angles after place ${k + 1}`);
-    if (k < 2) assert.match(await text(page, '#caption'), new RegExp(`Across from each other: ${want[k][0]} and ${want[k][0]}, ${want[k][1]} and ${want[k][1]}`));
+    if (k < 2) assert.match(await text(page, '#caption'), new RegExp(`The angles across from each other match: ${want[k][0]} twice, ${want[k][1]} twice`));
   }
   assert.match(await text(page, '#caption'), /Every time/);
   await goTo(page, await idx(page, 'cross-pairs'));
@@ -255,7 +255,7 @@ test('why: steps 1 to 3 come first, the right reason fills the blank as the Supp
   await page.waitForTimeout(800);
   const steps = await stageText(page);
   assert.ok(steps.includes('Two lines cross at O') && steps.includes('Definition of linear pair'), 'rows 1 and 2 with their reasons');
-  assert.match(await text(page, '#caption'), /^Step 1: two crossing lines make two pairs of opposite rays/);
+  assert.match(await text(page, '#caption'), /^Step 1: lines AB and CD give opposite rays OA, OB and OC, OD\. Step 2: so ∠1 and ∠3 each form a linear pair with ∠2\./);
   await goTo(page, await idx(page, 'why-step3'));
   await settle(page);
   await page.waitForTimeout(800);
@@ -310,7 +310,7 @@ test('resolve: the page is decoded line by line, with all seven glosses on a lap
   await settle(page);
   await page.waitForTimeout(1500);
   const seen = await stageText(page);
-  for (const s of ['Theorem: vertical angles are equal.', 'Given: lines AB and CD meet at O.', 'Prove: ∡AOD = ∡BOC, ∡AOC = ∡BOD.', '∠AOD and ∠AOC: a linear pair, 180°.', 'So ∡AOD = ∡BOC: take ∡AOC from both.', 'Likewise ∡AOC = ∡BOD.']) assert.ok(seen.includes(s), `lacks ${s}`);
+  for (const s of ['Theorem: vertical angles are equal.', 'Given: lines AB and CD meet at O.', 'Prove: ∡AOD = ∡BOC, ∡AOC = ∡BOD.', '∠AOD and ∠AOC: a linear pair, 180°.', '∴ means so: ∡AOD = ∡BOC, taking ∡AOC from both.', 'Likewise ∡AOC = ∡BOD.']) assert.ok(seen.includes(s), `lacks ${s}`);
   await ctx.close();
 });
 
@@ -332,14 +332,14 @@ test('the page is read before the question: the figure, an angle name, opposite 
   before('figure', 'claim'); before('angle-name', 'claim'); before('claim', 'opposite-rays'); before('opposite-rays', 'vertical');
   before('pair-line', 'pair-sum'); before('linear', 'pair-sum'); before('pair-sum', 'pair-why'); before('pair-why', 'pair-measures'); before('pair-measures', 'pair-theorem');
   before('lines', 'cross'); before('why-setup', 'why'); before('why-steps', 'why-step3'); before('why-step3', 'why'); before('confess', 'any-size'); before('any-size', 'vertical-theorem');
-  before('equal-why', 'equal-solve'); before('why-setup', 'why-idea'); before('why-idea', 'why-steps');
+  before('equal-why', 'equal-solve'); before('why-setup', 'why-idea'); before('why-idea', 'why-link'); before('why-link', 'why-steps');
   // directions name the control: no bare "tap your answer" or "tap it"
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   assert.match(g['pair-sum'].learn, /gray ring at the tip of ray OB/); assert.match(g['pair-sum'].teach, /gray ring on OB/);
-  assert.match(g.cross.learn, /gray ring at T/); assert.match(g['equal-pair'].learn, /gray dot/); assert.match(g['equal-pair'].learn, /ray OB, the gray ray/);
-  assert.match(g['pair-line'].learn, /new letters/); assert.match(g['pair-measures'].learn, /Protractor Postulate/);
+  assert.match(g.cross.learn, /gray ring at T/); assert.match(g['equal-pair'].learn, /gray dot/); assert.match(g['equal-pair'].learn, /the gray ray OB point so ∠AOB and ∠BOC are equal/);
+  assert.match(g['pair-line'].learn, /the same letters now name new points/); assert.match(g['pair-measures'].learn, /Protractor Postulate/);
   // a line of the page's text is named by its look, never by a number that clashes with line AB or line CD
   assert.doesNotMatch(all, /Line [0-9]/);
   assert.match(g.vertical.learn, /\*vertical angles\*/); assert.match(g.linear.learn, /\*linear pair\*/); assert.match(g['opposite-rays'].learn, /\*opposite rays\*/);
@@ -377,7 +377,10 @@ test('captions are color-linked, never a rainbow: at most three tinted words, in
   }
   const GOLD = 'rgb(240, 172, 95)', PINK = 'rgb(238, 143, 198)';
   // ∠1 and ∠3 gold and ∠2 pink, in the words as in the figure; the vertical pair on the page gold
-  assert.deepEqual(seen['why-idea'].map((x) => [x.text, x.color]), [['∠2', PINK], ['∠1', GOLD], ['∠3', GOLD]]);
+  assert.deepEqual(seen['why-idea'].map((x) => [x.text, x.color]), [['∠1', GOLD], ['∠3', GOLD]]);
+  assert.deepEqual(seen['why-link'].map((x) => [x.text, x.color]), [['∠2', PINK], ['∠1', GOLD], ['∠3', GOLD]]);
+  // tinted only once drawn: on the page only ∠AOD has an arc when the claim is asked; the 2∠R page has none
+  assert.deepEqual(seen.claim.map((x) => x.text), ['∠AOD']);
   assert.deepEqual(seen.vertical.map((x) => x.color), [GOLD, GOLD]);
   assert.deepEqual(seen.linear.map((x) => [x.text, x.color]), [['∠AOB', PINK], ['∠BOC', GOLD]]);
   // the opening page is not colored before it shows a colored angle
@@ -386,19 +389,19 @@ test('captions are color-linked, never a rainbow: at most three tinted words, in
   await ctx.close();
 });
 
-test('why-idea asks for the linking angle before drawing it: ∠2 appears only after a pause', async () => {
+test('why-idea ends on its question: ∠2 is neither drawn nor named until why-link', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'why-setup')); await settle(page);
   // the beat before the question never names the answer
   assert.doesNotMatch(await text(page, '#caption'), /∠2/);
-  // played as a learner sees it (animated), so the pause is real
+  // played as a learner sees it (animated), to its end: the question is still the caption, and no ∠2 is on the stage
   const k = await idx(page, 'why-idea');
   await page.evaluate((i) => { window.player.goTo(i); }, k);
   await page.waitForFunction(() => document.body.dataset.mode === 'running', null, { timeout: 40000 });
-  await page.waitForTimeout(400);
-  assert.doesNotMatch(await text(page, '#caption'), /^∠2:/, 'the question comes first');
-  assert.match(await text(page, '#caption'), /Is there an angle that shares a side with each\?/);
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 40000 });
+  await page.waitForTimeout(300);
+  assert.match(await text(page, '#caption'), /^∠1 and ∠3 share no side, so the Linear Pair Theorem can’t join them\. Is there an angle that shares a side with each\?$/);
+  await goTo(page, k + 1); await settle(page);
   await page.waitForTimeout(300);
   assert.match(await text(page, '#caption'), /^∠2: it shares side OD with ∠1 and side OB with ∠3/);
   assert.deepEqual(errors, []);

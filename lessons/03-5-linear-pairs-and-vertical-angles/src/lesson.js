@@ -1,4 +1,4 @@
-// "Linear Pairs and Vertical Angles": the opening quote, then 34 beats, written for someone meeting the topic for the first time:
+// "Linear Pairs and Vertical Angles": the opening quote, then 35 beats, written for someone meeting the topic for the first time:
 // every ray and angle is shown before it is named or asked about, one idea per beat, a reason after each reveal, and each theorem
 // named where it appears. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // S holds what later beats reuse; the first real beat (page) resets it, so replaying the beats up to any step always rebuilds
@@ -10,7 +10,8 @@
 // Rewritten lines move their symbols (TransformMatchingTex): (180 - b) + b collapses to 180, ∡AOB takes the place of ∡BOC
 // and the two ∡AOB combine, and in the last problem ∡1 takes the place of ∡2. Two live figures back the "always" claims:
 // ray OB dragged around a linear pair, and line RT turned across line SY. Before the vertical-angle argument, a beat asks
-// which angle links ∠1 and ∠3, so the steps through ∠2 have a reason the learner already holds.
+// which angle links ∠1 and ∠3 and ends on that question; the next beat draws ∠2, so the steps through it have a reason
+// the learner already holds.
 (function (root) {
   const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, TransformMatchingTex } = E;
   const P = PAIRS, PG = P.PAGE;
@@ -33,9 +34,17 @@
     d23: deg_(23, K.gold), d157: deg_(157, K.pink), d45: deg_(45, K.gold), d135: deg_(135, K.pink),
   };
   const ALLT = Object.values(TT).flat();
+  // numbers a live figure draws in color, tinted while the learner drags (tintNow); the next tints() call clears them
+  const DYN = new Set();
   function tints(ctx, ...lists) {
     const on = lists.flat(), keep = new Set(on.map(([p]) => p));
-    ctx.tint([...[...new Set(ALLT.map(([p]) => p))].filter((p) => !keep.has(p)).map((p) => [p, null]), ...on]);
+    const all = new Set([...ALLT.map(([p]) => p), ...DYN]);
+    DYN.clear();
+    ctx.tint([...[...all].filter((p) => !keep.has(p)).map((p) => [p, null]), ...on]);
+  }
+  function tintNow(ctx, list) {
+    for (const [p] of list) DYN.add(p);
+    ctx.tint(list);
   }
 
   // ---------------------------------------------------------------- helpers
@@ -125,7 +134,8 @@
     const names = ['A', 'B', 'C', 'D'].map((k) => { const [dx, dy] = away(ctx, PG.O, PG[k], 16); return tag(PG[k], `\\mathit{${k}}`, dx, dy, K.text, 18); });
     names.push(tag(PG.O, '\\mathit{O}', 0, 18 * ui, K.text, 18));
     const x0 = -(hw - 0.55);
-    const measureAt = (pc, size) => W.measure(pc.tex !== undefined ? pc.tex : pc.zh, { tex: pc.tex !== undefined, size: size * ui }).w;
+    // a math piece is followed by a small gap, so the full-width punctuation after it starts clear of its last letter
+    const measureAt = (pc, size) => W.measure(pc.tex !== undefined ? pc.tex : pc.zh, { tex: pc.tex !== undefined, size: size * ui }).w + (pc.tex !== undefined ? 0.12 * size * ui : 0);
     const rows = PG.rows(narrow, upTo);
     const indentOf = (r, size) => (r.indent ? 3 * size * ui : 0);
     const widths = rows.map((r) => indentOf(r, 16) + r.pieces.reduce((a, pc) => a + measureAt(pc, 16), 0));
@@ -139,7 +149,7 @@
       if (span[r.k].y0 === null) span[r.k].y0 = y;
       span[r.k].y1 = y;
       for (const pc of r.pieces) {
-        const w = measureAt(pc, size);
+        const w = measureAt(pc, size); // the gap after a math piece included
         const m = pc.tex !== undefined
           ? new Label(pc.tex, { at: [x0, y], dx: cum, align: 'left', size, color: K.text, z: 20 })
           : Text(pc.zh, { at: [x0, y], dx: cum, align: 'left', size, color: K.muted, z: 20 });
@@ -181,6 +191,11 @@
     await wipe(ctx);
     ctx.say();
     ctx.frameNow(pageBox(ctx, pageBottom(ctx) - 0.1, PG.top + 0.1), { pad: ctx.narrow ? 10 : 14 });
+    // the page's lines are laid out by measuring their math, so the math fonts must be in before the first page is built
+    // (measured in a fallback font, the math comes out narrower than drawn and runs into the punctuation after it)
+    if (document.fonts && document.fonts.load) {
+      try { await Promise.all(['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_AMS'].map((f) => document.fonts.load(f, '∠AOD=∴+2R'))); } catch (e) { /* measure anyway */ }
+    }
     const pg = (S.page = buildPage(ctx));
     await ctx.play(Create(pg.frame, { runTime: 1.2 }));
     await ctx.play(LaggedStart(pg.halves.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.3 }));
@@ -242,7 +257,7 @@
     ask: 'Which angles does the page claim are equal?',
     answer: '∠AOD = ∠BOC and ∠AOC = ∠BOD: in each pair the two angles sit across O from each other.',
   }, async (ctx) => {
-    tints(ctx, TT.AOD, TT.BOC);
+    tints(ctx, TT.AOD); // only ∠AOD has its arc yet; ∠BOC is tinted once its arc comes with the answer
     ctx.say();
     const pg = S.page, w = S.opts;
     await ctx.play(AnimGroup([w.show(), Indicate(pg.lines[2], { scale: 1.06, runTime: 1.2 })]));
@@ -252,6 +267,7 @@
       perp: 'No right angles here. The glowing text pairs angles across O, ∠AOD with ∠BOC, and writes ∠ where we write ∡: their measures are equal.',
       pair: 'Not side by side: the glowing text pairs angles across O, ∠AOD with ∠BOC, and writes ∠ where we write ∡: their measures are equal.',
     };
+    tints(ctx, TT.AOD, TT.BOC);
     ctx.say(said[g], 'Angles across O are equal.');
     await ctx.play(w.reveal('vertical'));
     const more = [arcOf(PG.O, PG.B, PG.C, K.gold), arcOf(PG.O, PG.A, PG.C, K.pink), arcOf(PG.O, PG.B, PG.D, K.pink)];
@@ -261,7 +277,7 @@
 
   // ================================================================== opposite-rays
   beat('opposite-rays', {
-    learn: 'Rays OA and OB start at O and point opposite ways along one line: they are *opposite rays*. OC and OD are opposite rays too.',
+    learn: 'OA and OB start at O and point opposite ways on one line: *opposite rays*, as we saw with rays and angles. So are OC and OD.',
     teach: 'Opposite rays: OA and OB, OC and OD.',
     ask: 'What makes two rays opposite rays?',
     answer: 'They share their endpoint and point in opposite directions, so together they make a straight line.',
@@ -277,7 +293,7 @@
 
   // ================================================================== vertical
   beat('vertical', {
-    learn: '∠AOD and ∠BOC are *vertical angles* (from “vertex”, not “upright”): their sides are opposite rays, OA and OB, OD and OC.',
+    learn: 'Remember: ∠AOD and ∠BOC are *vertical angles* (from “vertex”, not “upright”): their sides are opposite rays, OA and OB, OD and OC.',
     teach: 'Vertical angles: ∠AOD and ∠BOC.',
     ask: 'Why are ∠AOD and ∠BOC vertical angles? Name another pair.',
     answer: 'Side OA is opposite OB, and side OD is opposite OC. ∠AOC and ∠BOD are vertical angles too.',
@@ -296,7 +312,7 @@
   const PS = { start: 60, range: [5, 175], need: 3 };
   const LP = { at: [0, 0], box: [-5, -1, 5, 4.7], boxN: [-3.6, -0.9, 3.6, 3.7] };
   beat('pair-line', {
-    learn: 'A new, simpler picture, with new letters. One straight line through O makes opposite rays OA and OC. A third ray, OB, also starts at O.',
+    learn: 'A simpler picture: the same letters now name new points. Line AC makes opposite rays OA and OC; ray OB starts at O too.',
     teach: 'One line, and a third ray OB.',
     ask: 'Which two rays here are opposite rays?',
     answer: 'OA and OC: they start at O and point opposite ways along one line.',
@@ -352,7 +368,10 @@
       const n = places.length, p = Math.round(fan.angle('A', 'B')), q = Math.round(fan.angle('B', 'C'));
       counter.setContent(`places ${n} of ${PS.need}`);
       if (n >= PS.need) ctx.say('Always 180, wherever ray OB points. Tap the › arrow to see why.', 'Three places. Continue.');
-      else if (n > 0) ctx.say(`${p} + ${q} = 180. Try another place.`, `Drag ${PS.need - n} more times.`);
+      else if (n > 0) {
+        tintNow(ctx, p === q ? [] : [[`${p}`, K.pink], [`${q}`, K.gold]]); // the numbers in the colors of their arcs
+        ctx.say(`${p} + ${q} = 180. Try another place.`, `Drag ${PS.need - n} more times.`);
+      }
     };
     const w = (S.dragW = fan.drag('B', { range: PS.range, snap: 5, label: 'Ray OB: drag to turn it',
       onRelease: ({ deg: d }) => {
@@ -376,7 +395,7 @@
 
   // ================================================================== pair-why: the protractor readings
   beat('pair-why', {
-    learn: 'Why 180? Lay a protractor with its center on O. Ray OC reads 0, ray OA reads 180, and ray OB reads some number; call it b.',
+    learn: 'Why 180? We need numbers to add. Center a protractor on O: OC reads 0, OA reads 180, and OB reads some number b.',
     teach: 'Why: a protractor on O, with OB at b.',
     ask: 'What does each ray read on a protractor centered on O?',
     answer: 'OC reads 0 and OA reads 180, because they are opposite rays; OB reads some number b between them.',
@@ -443,12 +462,12 @@
     r2: `${pk(MA('AOB'))}=${gd(MA('BOC'))}=90^\\circ`,
   };
   beat('equal-pair', {
-    learn: 'Where must ray OB, the gray ray, point so the two angles are equal? Drag its gray dot or tap a spot, then tap the › arrow.',
+    learn: 'Where must the gray ray OB point so ∠AOB and ∠BOC are equal? Drag its gray dot or tap a spot, then tap the › arrow.',
     teach: 'Drag the gray dot so the angles match.',
     ask: 'If the two angles of a linear pair are equal, what are they?',
     answer: 'Right angles: each is 90°.',
   }, async (ctx) => {
-    tints(ctx);
+    tints(ctx, TT.AOB, TT.BOC);
     await wipe(ctx);
     ctx.say();
     const sc = ctx.scene, ui = ctx.uiScale;
@@ -462,11 +481,18 @@
     await ctx.play(fan.show());
     const w = (S.guessW = AN.rayGuess(sc, { at: [0, 0], base: 0, dir: 1, range: [5, 175], snap: 1, start: 40, r: rg, id: 'eq', label: 'Your guess for ray OB: drag to set it' }));
     S.rg = rg;
+    // thin pink and gold arcs follow the guess ray, so “∠AOB” and “∠BOC” in the words point at something drawn
+    const dirG = () => AN.polar([0, 0], 1, w.draft === undefined ? 40 : w.draft);
+    const follow = (S.eqFollow = [
+      AN.arc(sc, [0, 0], [-1, 0], dirG, { dir: 'cw', color: K.pink, width: 1.5, rpx: 30, label: '' }),
+      AN.arc(sc, [0, 0], dirG, [1, 0], { dir: 'cw', color: K.gold, width: 1.5, rpx: 30, label: '' }),
+    ]);
+    await ctx.play(LaggedStart(follow.map((a) => a.show()), { lagRatio: 0.4 }));
     const g = await ctx.ask(w, { default: 90 });
     const near = Math.abs(g - 90) <= 2;
     ctx.say(near ? 'Straight up, at 90°: the two angles are equal, and each one is a right angle, like the corner of a page.'
       : `At ${g}° the angles are ${g}° and ${180 - g}°, not equal. They are equal only straight up, at 90°: two right angles.`, 'An equal linear pair.');
-    await ctx.play(w.reveal(90, { tol: 2, label: near ? '' : undefined }));
+    await ctx.play(AnimGroup([w.reveal(90, { tol: 2, label: near ? '' : undefined }), ...follow.map((a) => a.hide())]));
     // ∠AOB pink and ∠BOC gold, as in the linear pair before
     const sq = [AN.arc(sc, [0, 0], [-1, 0], [0, 1], { right: true, color: K.pink, rpx: 34 }), AN.arc(sc, [0, 0], [0, 1], [1, 0], { right: true, color: K.gold, rpx: 34 })];
     S.sq = sq;
@@ -576,7 +602,11 @@
       const n = places.length, p = Math.round(fan.angle('S', 'T')), q = Math.round(fan.angle('T', 'Y'));
       counter.setContent(`places ${n} of ${CR.need}`);
       if (n >= CR.need) ctx.say('Every time: angles across from each other match, and neighbors add to 180. Tap the › arrow to continue.', 'Three places. Continue.');
-      else if (n > 0) ctx.say(`Across from each other: ${p} and ${p}, ${q} and ${q}. Try another place.`, `Drag ${CR.need - n} more times.`);
+      else if (n > 0) {
+        tintNow(ctx, p === q ? [] : [[`${p}`, K.gold], [`${q}`, K.pink]]); // ∠SOT gold, ∠TOY pink, as their arcs
+        // each number once, so the caption holds at most two tinted numbers
+        ctx.say(`The angles across from each other match: ${p} twice, ${q} twice. Try another place.`, `Drag ${CR.need - n} more times.`);
+      }
     };
     const w = (S.dragW = fan.drag('T', { range: CR.range, snap: 5, label: 'Point T: drag to turn line RT',
       onRelease: ({ deg: d }) => {
@@ -658,27 +688,37 @@
   });
 
   // ================================================================== why-idea: the angle that links them
+  // The beat ends on the question: the answer, ∠2, waits for the next step, so the learner has all the time they need.
   beat('why-idea', {
-    learn: '∠1 and ∠3 share no side, so no rule we have speaks of both at once. Is there an angle that shares a side with each?',
-    teach: 'Which angle shares a side with ∠1 and with ∠3?',
+    learn: '∠1 and ∠3 share no side, so the Linear Pair Theorem can’t join them. Is there an angle that shares a side with each?',
+    teach: 'Which angle borders both ∠1 and ∠3?',
     ask: 'Which angle shares a side with ∠1 and also a side with ∠3? Why does that help?',
     answer: '∠2: it shares side OD with ∠1 and side OB with ∠3. So it makes a linear pair with each, and linear pairs have a theorem.',
+  }, async (ctx) => {
+    tints(ctx, TT.p1, TT.p3);
+    ctx.say();
+    const { arcs } = S.pfig;
+    await ctx.play(AnimGroup([arcs[0].flash(), arcs[2].flash()]));
+  });
+
+  // ================================================================== why-link: the answer, ∠2
+  beat('why-link', {
+    learn: '∠2: it shares side OD with ∠1 and side OB with ∠3, so it makes a linear pair with each. And linear pairs have a theorem.',
+    teach: 'The angle between them: ∠2.',
+    ask: 'Which sides does ∠2 share with ∠1 and with ∠3?',
+    answer: 'Side OD with ∠1 and side OB with ∠3.',
   }, async (ctx) => {
     tints(ctx, TT.p1, TT.p2, TT.p3);
     ctx.say();
     const { fan, arcs } = S.pfig;
-    await ctx.play(AnimGroup([arcs[0].flash(), arcs[2].flash()]));
-    // a real pause for the question before the answer draws on
-    await ctx.wait(1.6);
     await ctx.play(arcs[1].show());
-    try { ctx.say('∠2: it shares side OD with ∠1 and side OB with ∠3, so it makes a linear pair with each.', 'The angle between them: ∠2.'); } catch (e) { /* the beat changed */ }
-    await ctx.play(Indicate([...fan.ray('D').mobs], { scale: 1.1, runTime: 0.8 }));
-    await ctx.play(Indicate([...fan.ray('B').mobs], { scale: 1.1, runTime: 0.8 }));
+    await ctx.play(AnimGroup([arcs[0].flash(), Indicate([...fan.ray('D').mobs], { scale: 1.1, runTime: 0.8 })]));
+    await ctx.play(AnimGroup([arcs[2].flash(), Indicate([...fan.ray('B').mobs], { scale: 1.1, runTime: 0.8 })]));
   });
 
   // ================================================================== why-steps: steps 1 and 2
   beat('why-steps', {
-    learn: 'Step 1: two crossing lines make two pairs of opposite rays, OA and OB, OC and OD. So ∠1 and ∠3 each form a linear pair with ∠2: step 2.',
+    learn: 'Step 1: lines AB and CD give opposite rays OA, OB and OC, OD. Step 2: so ∠1 and ∠3 each form a linear pair with ∠2.',
     teach: 'Steps 1 and 2 of the argument.',
     ask: 'Why are ∠1 and ∠2 a linear pair?',
     answer: 'They share side OD, and their other sides, OA and OB, are opposite rays because AB is one line through O.',
@@ -720,7 +760,7 @@
     const g = await ctx.ask(w, { default: 'supp' });
     ctx.say(g === 'supp' ? `Yes: the Supplement Theorem from last lesson. ∠1 and ∠3 are supplements of the same angle, ∠2, so ${nb('∡1 = ∡3')}.`
       : g === 'comp' ? `Close, but these pairs add to 180°, not 90°: supplements. The Supplement Theorem says they’re equal, so ${nb('∡1 = ∡3')}.`
-        : `Last lesson’s Supplement Theorem does it: ∠1 and ∠3 are supplements of the same angle, ∠2, so ${nb('∡1 = ∡3')}.`, 'Supplements of ∠2: equal.');
+        : `Substitution only gets ${nb('∡1 + ∡2 = ∡3 + ∡2')}. The Supplement Theorem finishes it: supplements of ∠2 are equal.`, 'Supplements of ∠2: equal.');
     await ctx.play(w.reveal('supp'));
     await ctx.play(AnimGroup([p.fill('r4', 'r', 'Supplement Theorem'), arcs[1].flash()]));
   });
@@ -884,8 +924,10 @@
       { id: 'q1', deg: 70 }, { id: 'q2', deg: 250, opposite: 'q1' }] }));
     const a1 = fan.arc('p1', 'q1', { color: K.gold, labelColor: K.gold, rpx: 40, label: '\\angle1=\\,?' });
     const a2 = fan.arc('p2', 'q2', { color: K.gold, labelColor: K.gold, rpx: 40, label: '\\angle2=\\,?' });
+    // the lines are drawn at 70°, so the picture must not pass for a measurement of the answer
+    const note = (S.ytNote = Text('not to scale', { at: [3.2, -3.7], size: ctx.narrow ? 14 : 16, color: K.muted, z: 25 }));
     await ctx.play(fan.show());
-    await ctx.play(LaggedStart([a1.show(), a2.show(), w.show()], { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart([a1.show(), a2.show(), FadeIn(note, { runTime: 0.5 }), w.show()], { lagRatio: 0.4 }));
     const g = await ctx.ask(w, { default: 'd45' });
     ctx.say(g === 'd45' ? `45°: vertical angles are equal, so ∡1 may take the place of ∡2. Then ${nb('∡1 + ∡1 = 90')}, and half of 90 is 45.`
       : g === 'd90' ? '“Vertical” here doesn’t mean upright: it means across from each other. They’re equal and add to 90°: 45° each.'
@@ -901,7 +943,8 @@
       key: [[MA(1), MA(1)], [MA(2), null], [null, MA(1)]],
       runTime: 1.3,
     }));
-    await ctx.play(AnimGroup([fan.turn('q1', 45, { runTime: 1.4 }), Write(eq.labs[3], { runTime: 1.1 })]));
+    // now drawn to scale: the note goes as the line turns to 45°
+    await ctx.play(AnimGroup([fan.turn('q1', 45, { runTime: 1.4 }), Write(eq.labs[3], { runTime: 1.1 }), FadeOut(note, { runTime: 0.6 })]));
     a1.set({ label: '45^{\\circ}' }); a2.set({ label: '45^{\\circ}' });
     await ctx.play(AnimGroup([a1.flash(), a2.flash()]));
   });
@@ -923,20 +966,20 @@
 
   // ================================================================== two-r
   beat('two-r', {
-    learn: 'Back to the page. The glowing text says ∠AOD + ∠AOC = 2∠R, but there is no point R. What could 2∠R mean? Tap one of the boxes below.',
+    learn: 'On the page, ${\\angle AOD+\\angle AOC=2\\angle R}$ glows, but no point is named R. What could 2∠R mean? Tap a box below.',
     teach: 'Tap the box that says what 2∠R means.',
     ask: 'What does 2∠R mean on the page? Why does ∠AOD + ∠AOC equal it?',
     answer: 'Two right angles, 180°. ∠AOD and ∠AOC are a linear pair, so they are supplementary.',
   }, async (ctx) => {
-    tints(ctx, TT.AOD, TT.AOC);
+    tints(ctx); // the page has no arcs yet; ∠AOD and ∠AOC are tinted when theirs come with the answer
     await wipe(ctx);
     ctx.say();
     const sc = ctx.scene;
     S.sc = sc;
     const w = (S.opts = options(ctx, [
       { id: 'right2', text: 'Two right angles: 180°' },
-      { id: 'atR', text: 'Twice an angle at a point R' },
-      { id: 'ray', text: 'An angle on a ray named R' },
+      { id: 'straight2', text: 'Two straight angles: 360°' },
+      { id: 'twiceAOD', text: 'Twice ∠AOD' },
     ]));
     // on a phone the formula sits above the page frame, so the camera keeps a band for it there
     ctx.frameNow(pageBox(ctx, crop(ctx, 'two'), PG.top + (ctx.narrow ? 1.0 : 0.15)), { insets: w.inset(), pad: ctx.narrow ? 8 : 14 });
@@ -944,8 +987,9 @@
     await ctx.play(drawPage(pg, 0.9));
     await ctx.play(AnimGroup([w.show(), Indicate(pg.lines[3], { scale: 1.06, runTime: 1.2 })]));
     const g = await ctx.ask(w, { default: 'right2' });
+    tints(ctx, TT.AOD, TT.AOC);
     ctx.say(g === 'right2' ? 'Yes: R stands for a right angle, so 2∠R is two right angles, 180°. ∠AOD and ∠AOC are a linear pair.'
-      : 'There’s no point R. R stands for a right angle: 2∠R is two right angles, 180°, what a linear pair adds to.', '2∠R: two right angles.');
+      : 'R stands for a right angle: 2∠R is two right angles, 180°, what a linear pair adds to.', '2∠R: two right angles.');
     await ctx.play(w.reveal('right2'));
     // the linear pair AOD + AOC lights up; two right angles fill the same straight angle
     const rr = ctx.narrow ? 40 : 50;
@@ -967,7 +1011,7 @@
 
   // ================================================================== resolve
   beat('resolve', {
-    learn: 'Back to the page. Now you can read it: ∠AOD and ∠BOC are equal because both are supplements of the same angle, ∠AOC.',
+    learn: 'Now you can read the whole page: ∠AOD and ∠BOC are equal because both are supplements of the same angle, ∠AOC.',
     teach: 'The page, decoded.',
     ask: 'Retell the page’s proof in English.',
     answer: 'AB and CD meet at O. ∠AOD + ∠AOC = 180° and ∠BOC + ∠AOC = 180° (linear pairs), so ∠AOD = ∠BOC; in the same way ∠AOC = ∠BOD. Vertical angles are equal.',
@@ -1043,7 +1087,7 @@
 
   // ================================================================== teaser
   beat('teaser', {
-    learn: 'Next: a cube that can’t exist. At its two crossings the edges disagree about which square is in front.',
+    learn: 'Next: a cube that can’t exist, like the one in Escher’s 1958 print Belvedere. Its two crossings disagree on which square is in front.',
     teach: 'Next: Parallel and Perpendicular Lines.',
     ask: 'What looks wrong with this cube?',
     answer: 'At the two crossings, the edges pass in front of each other in a way no real cube allows. The next lesson starts there.',

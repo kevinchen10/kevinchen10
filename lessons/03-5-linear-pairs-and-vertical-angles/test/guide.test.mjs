@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
 const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-measures', 'pair-theorem',
-  'equal-pair', 'equal-why', 'equal-solve', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-idea', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
+  'equal-pair', 'equal-why', 'equal-solve', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-idea', 'why-link', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
   'converse', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {

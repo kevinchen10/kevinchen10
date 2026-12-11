@@ -21,7 +21,7 @@
     { pieces: [{ zh: '求证：' }, { tex: '\\angle AOD=\\angle BOC' }, { zh: '，' }, { tex: '\\angle AOC=\\angle BOD', br: true }, { zh: '。' }], gloss: 'Prove: ∡AOD = ∡BOC, ∡AOC = ∡BOD.' },
     { pieces: [{ zh: '证明：' }, { tex: '\\angle AOD+\\angle AOC=2\\angle R' }, { zh: '，' }], gloss: '∠AOD and ∠AOC: a linear pair, 180°.' },
     { pieces: [{ zh: '　　　' }, { tex: '\\angle BOC+\\angle AOC=2\\angle R' }, { zh: '，' }], gloss: '∠BOC and ∠AOC: a linear pair, 180°.' },
-    { pieces: [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }], gloss: 'So ∡AOD = ∡BOC: take ∡AOC from both.' },
+    { pieces: [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }], gloss: '∴ means so: ∡AOD = ∡BOC, taking ∡AOC from both.' },
     { pieces: [{ zh: '同理' }, { tex: '\\angle AOC=\\angle BOD' }, { zh: '。' }], gloss: 'Likewise ∡AOC = ∡BOD.' },
   ];
 
