@@ -27,7 +27,7 @@ export default {
     if (FIGS[id]) return FIGS[id];
     if (['cross-lines', 'four-why', 'four-linear', 'four-solve', 'four-vertical', 'four-turn', 'four-theorem', 'equal-right'].includes(id)) return FIGS['four-right'];
     if (['edges', 'gaps', 'crate', 'real', 'letters', 'slant', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol', 'meet', 'perpendicular',
-      'parallel-count', 'perp-edges', 'sorted', 'your-turn', 'no-plane', 'resolve'].includes(id)) return CUBE_BOX;
+      'parallel-count', 'perp-edges', 'sorted', 'your-turn', 'which-plane', 'no-plane', 'one-plank', 'resolve'].includes(id)) return CUBE_BOX;
     return null;
   },
   act: {
