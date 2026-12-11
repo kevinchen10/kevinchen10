@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 36;
+const BEATS = 41;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });

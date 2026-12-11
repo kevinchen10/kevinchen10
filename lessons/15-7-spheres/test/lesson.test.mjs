@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 41;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -145,13 +145,15 @@ test('the ball of string: the held guess is saved, and the end weighs the ball a
     const { ctx, page, errors } = await guessWith(LAPTOP, 'weight-q', opt);
     assert.match(await captionOf(page), /^Your guess is saved/);
     await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
-    assert.match(await readout(page), /V=4\.5π≈14\.1/);
+    assert.match(await readout(page), /V=34π⋅3\.375ft3/);
+    await goTo(page, await idx(page, 'resolve-vol')); await settle(page); await page.waitForTimeout(300);
+    assert.match(await readout(page), /V=4\.5π≈14\.1ft3/);
     assert.equal(await page.evaluate((o) => document.querySelector(`[data-opt="${o}"]`).getAttribute('aria-pressed'), opt), 'true');
     await goTo(page, await idx(page, 'resolve-inches')); await settle(page); await page.waitForTimeout(300);
-    assert.match(await readout(page), /4\.5π⋅1,728≈24,429/);
+    assert.match(await readout(page), /4\.5π⋅1,728≈24,429in3/);
     await goTo(page, await idx(page, 'resolve-weight')); await settle(page); await page.waitForTimeout(300);
     assert.match(await captionOf(page), re);
-    assert.match(await readout(page), /24,429⋅0\.03≈733/);
+    assert.match(await readout(page), /24,429⋅0\.03≈733lb/);
     assert.equal(await page.evaluate((o) => document.querySelector(`[data-opt="${o}"]`).getAttribute('aria-pressed'), opt), 'true');
     assert.deepEqual(errors, []);
     await ctx.close();
@@ -186,7 +188,7 @@ test('the twin: both slices read 9.42 at the start; Continue opens only after a 
   assert.equal(vals.length, 2, t1);
   assert.equal(vals[0], vals[1], `equal slices at the low cut: ${t1}`);
   assert.equal(await nextLocked(page), true);
-  assert.match(await bodyText(page), /low cut: seen,\s+high cut: not yet/);
+  assert.match(await bodyText(page), /near the bottom: seen\s+·\s+near the top: not yet/);
   await dragSel(page, '[data-handle="cut"]', '[data-spot="mid"]');
   assert.match(await readout(page), /sphere’sslice=12\.57/);
   assert.equal(await nextLocked(page), true);
@@ -197,12 +199,12 @@ test('the twin: both slices read 9.42 at the start; Continue opens only after a 
   await ctx.close();
 });
 
-test('the volume: V = πr² · 2r − 2 · ⅓πr² · r becomes 2πr³ − ⅔πr³ and ⁴⁄₃πr³; the cards name the theorems', async () => {
+test('the volume: V = πr² · 2r − 2 · ⅓πr² · r becomes 2πr³ − ⅔πr³, ⁶⁄₃πr³ − ⅔πr³ and ⁴⁄₃πr³, a step a beat; the cards name the theorems', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'carved-vol')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await readout(page), /V=2πr3−32πr3/);
-  await goTo(page, await idx(page, 'four-thirds')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await readout(page), /V=34πr3/);
+  for (const [id, re] of [['carved-vol', /V=2πr3−2⋅31πr2⋅r/], ['carved-cones', /V=2πr3−32πr3/], ['six-thirds', /V=36πr3−32πr3/], ['four-thirds', /V=34πr3/]]) {
+    await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300);
+    assert.match(await readout(page), re, id);
+  }
   for (const [id, name] of [['sphere-def', 'Sphere (definition)'], ['vol-thm', 'Sphere Volume Theorem'], ['area-thm', 'Sphere Area Theorem']]) {
     await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(200);
     assert.ok((await bodyText(page)).includes(name), `${id} shows the card ${name}`);
@@ -214,10 +216,14 @@ test('the volume: V = πr² · 2r − 2 · ⅓πr² · r becomes 2πr³ − ⅔�
 test('the tiny pyramids: ⅓B₁r; their sum ⅓αr = ⁴⁄₃πr³ gives α = 4πr²; one confession', async () => {
   const a = await guessWith(LAPTOP, 'tiny-q', 'whole');
   assert.match(await captionOf(a.page), /^B1r is the prism with that base and height\. A pyramid holds a third of it/);
+  await goTo(a.page, await idx(a.page, 'sum-factor')); await settle(a.page); await a.page.waitForTimeout(300);
+  assert.match(await readout(a.page), /31\(B1\+B2\+B3\+⋯\)r/);
   await goTo(a.page, await idx(a.page, 'sum-alpha')); await settle(a.page); await a.page.waitForTimeout(300);
   assert.match(await readout(a.page), /31αr/);
   await goTo(a.page, await idx(a.page, 'solve')); await settle(a.page); await a.page.waitForTimeout(300);
   assert.match(await readout(a.page), /31αr=34πr3/);
+  await goTo(a.page, await idx(a.page, 'solve-times3')); await settle(a.page); await a.page.waitForTimeout(300);
+  assert.match(await readout(a.page), /αr=4πr3/);
   await goTo(a.page, await idx(a.page, 'solve-alpha')); await settle(a.page); await a.page.waitForTimeout(300);
   assert.match(await readout(a.page), /α=4πr2/);
   const g = await a.page.evaluate(() => window.LESSON.beats.map((b) => [b.id, b.guide.learn || '']));
@@ -243,7 +249,7 @@ test('your turn: “a third” gets its own explanation and a red cross; half is
   const t = await readout(page);
   assert.match(t, /cone:32πr3/);
   assert.match(t, /cylinder:πr2⋅2r=2πr3/);
-  assert.match(t, /3:2:1/);
+  assert.match(t, /cylinder:sphere:cone=3:2:1/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -252,8 +258,8 @@ test('first-timer order, US spelling, and a takeaway just before the Gulliver te
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['ball', 'weight-q', 'sphere-pts', 'sphere-def', 'vol-need', 'cav-idea', 'slice', 'x-q', 'slice-area', 'ring', 'twin-q', 'twin', 'hole-d', 'cav-apply',
-    'carved-vol', 'four-thirds', 'vol-thm', 'surface-need', 'surface-idea', 'tiny', 'tiny-q', 'sum', 'sum-alpha', 'solve', 'solve-alpha', 'confess', 'area-thm', 'r5-q',
-    'your-turn', 'your-turn-why', 'resolve', 'resolve-inches', 'resolve-weight', 'takeaway', 'teaser'];
+    'carved-vol', 'carved-cones', 'six-thirds', 'four-thirds', 'vol-thm', 'surface-need', 'surface-idea', 'tiny', 'tiny-q', 'sum', 'sum-factor', 'sum-alpha', 'solve',
+    'solve-times3', 'solve-alpha', 'confess', 'area-thm', 'r5-q', 'your-turn', 'your-turn-why', 'resolve', 'resolve-vol', 'resolve-inches', 'resolve-weight', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const all = JSON.stringify(await page.evaluate(() => window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
@@ -263,7 +269,7 @@ test('first-timer order, US spelling, and a takeaway just before the Gulliver te
   const t = await bodyText(page);
   for (const s of ['A sphere is every point in space at one distance', 'Sphere Volume Theorem', 'Sphere Area Theorem', 'not a proof']) assert.ok(t.includes(s), s);
   await goTo(page, i + 1); await settle(page);
-  assert.match(await captionOf(page), /Gulliver was 12 times as tall/);
+  assert.match(await captionOf(page), /Gulliver is 12 times as tall/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

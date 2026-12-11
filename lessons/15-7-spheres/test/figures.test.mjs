@@ -34,8 +34,12 @@ test('the twin: at every height the sphere\'s slice and the carved cylinder\'s r
   close(FIG.TWIN.carved, 4 / 3, 1e-12);
 });
 
-test('the tiny cells: each cell\'s corners lie in one plane; 48 cells between latitudes −60 and 60', () => {
-  assert.equal(FIG.TINY.all.length, 48);
+test('the tiny cells: each cell\'s corners lie in one plane; 72 cells cover the whole surface, polar caps included', () => {
+  assert.equal(FIG.TINY.all.length, 72);
+  // the cells' true areas on the sphere add up to the whole surface, 4πr²
+  const RAD = Math.PI / 180, r = FIG.TINY.r;
+  const total = FIG.TINY.all.reduce((t, c) => t + r * r * (c[1] - c[0]) * RAD * (Math.sin(c[3] * RAD) - Math.sin(c[2] * RAD)), 0);
+  close(total, 4 * Math.PI * r * r, 1e-9);
   for (const c of [FIG.TINY.main, ...FIG.TINY.more]) assert.ok(FIG.TINY.flat(c) < 1e-9, `cell ${c} is flat`);
   assert.ok(FIG.TINY.sagitta(30) > 0.05, 'a 30° arc bulges past its chord');
 });

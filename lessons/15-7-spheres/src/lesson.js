@@ -157,10 +157,17 @@
 
   // ================================================================== the sphere: every point one distance from O
   const SP = FIG.SPH;
-  const sphPts = () => [...ballPts([0, 0, 0], SP.r), ...[SP.patch.x[0], SP.patch.x[1]].flatMap((a) => [SP.patch.y[0], SP.patch.y[1]].map((b) => [a, b, SP.d]))];
-  const sphBox = (sp, withPlane = false) => boxOf(sp, withPlane ? sphPts() : ballPts([0, 0, 0], SP.r), 0.6);
+  // the cutting plane's patch: a smaller one on a phone, so the sphere it cuts can fill the narrow stage's width
+  const PATCH_N = { x: [-2, 2], y: [-2, 2] };
+  const patchOf = (ctx) => (ctx.narrow ? PATCH_N : SP.patch);
+  const sphBox = (sp) => boxOf(sp, ballPts([0, 0, 0], SP.r), 0.6);
+  // the sphere and its cutting plane (the patch's corners at the slice's height)
+  const sliceBox = (ctx, sp) => {
+    const P = patchOf(ctx);
+    return boxOf(sp, [...ballPts([0, 0, 0], SP.r), ...P.x.flatMap((a) => P.y.map((b) => [a, b, SP.d]))], ctx.narrow ? 0.2 : 0.6);
+  };
   beat('sphere-pts', {
-    learn: 'Hold one length fixed and mark every point in space that far from a point O. Together the points make a round surface.',
+    learn: 'Pick a point O and one length. Mark every point in space that far from O: together they make a round surface.',
     teach: 'Every point one fixed distance from O.',
     ask: 'What shape do all the points in space at one fixed distance from a point O make?',
     answer: 'A round surface around O, like the skin of a ball: a sphere. (In a plane the same rule gives a circle.)',
@@ -195,7 +202,7 @@
   const SPHERE_TEXT = `A sphere is the set of every point in space whose distance from one point, its center, is one fixed length, its radius $${cR}$.`;
   beat('sphere-def', {
     learn: 'That surface is a sphere: O is its center and the fixed length is its radius $r$. Its volume is the space inside it.',
-    teach: 'Sphere: center O, radius r.',
+    teach: 'Sphere: center O, radius $r$.',
     ask: 'What is a sphere, and what are its center and radius?',
     answer: 'All the points in space at one fixed distance from one point. That point is the center, the distance is the radius r. The volume of a sphere means the space inside it.',
   }, async (ctx) => {
@@ -233,8 +240,8 @@
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([S.vq.hide({ runTime: 0.4 }), S.rad.hide({ runTime: 0.4 }), S.radLab.hide({ runTime: 0.4 }), E.Transform(S.sph.fills[0], { fillOpacity: 0 }, { runTime: 0.4 })]));
-    S.sl = sp.slicer({ solids: [S.sph], z: 1.6, patch: SP.patch });
-    await ctx.play(cam(ctx, sphBox(sp, true), null, 0.8));
+    S.sl = sp.slicer({ solids: [S.sph], z: 1.6, patch: patchOf(ctx) });
+    await ctx.play(cam(ctx, sliceBox(ctx, sp), null, 0.8));
     await ctx.play(S.sl.show({ runTime: 0.8 }));
     await ctx.play(S.sl.toZ(-1.4, { runTime: 1.6 }));
     await ctx.play(S.sl.toZ(SP.d, { runTime: 1.2 }));
@@ -244,7 +251,7 @@
   const M3 = [0, 0, SP.d];
   beat('slice', {
     learn: 'So first look at one slice. A plane a distance $d$ above O cuts the sphere in a circle. Call that circle’s radius $x$.',
-    teach: 'A slice d above O: a circle of radius x.',
+    teach: 'A slice $d$ above O: a circle of radius $x$.',
     ask: 'A plane a distance d above the center O cuts the sphere. What is the cross section, and what do we call its radius?',
     answer: 'A circle, whose center lies straight above O; its radius is called x. Together with d and the radius r it makes a right triangle.',
   }, async (ctx) => {
@@ -253,9 +260,10 @@
     S.dSeg = sp.seg([0, 0, 0], M3, { color: K.gold, width: 3 });
     S.xSeg = sp.seg(M3, SP.rim, { color: K.teal, width: 3 });
     S.rSeg = sp.seg(SP.rim, [0, 0, 0], { color: K.lav, width: 3 });
-    S.mark = sp.right(M3, [0, 0, -1], SP.u, { size: 0.22, color: K.text });
+    S.mark = sp.right(M3, [0, 0, -1], SP.u, { size: 0.26, color: K.text });
     S.dLab = halo(sp.label([0, 0, SP.d / 2], 'd', { color: K.gold, size: 20, dir: 180, gap: 8 }));
-    S.xLab = halo(sp.label(v3.lerp(M3, SP.rim, 0.5), 'x', { color: K.teal, size: 20, dir: 90, gap: 8 }));
+    // x sits just above the slice, clear of its teal fill: lifted over the circle's far edge
+    S.xLab = halo(sp.label(v3.add(v3.lerp(M3, SP.rim, 0.55), [0, 0, 0.5]), 'x', { color: K.teal, size: 20, dir: 90, gap: 4 }));
     S.rLab = halo(sp.label(v3.lerp(SP.rim, [0, 0, 0], 0.5), 'r', { color: K.lav, size: 20, dir: -40, gap: 8 }));
     S.Mdot = sp.point(M3, { size: 3.5 });
     await ctx.play(AnimGroup([S.dSeg.show({ runTime: 0.7 }), S.dLab.show({ runTime: 0.5 }), S.Mdot.show({ runTime: 0.3 })]));
@@ -265,13 +273,13 @@
 
   const X_OPTS = [{ id: 'root', text: '\\sqrt{r^2 - d^2}', tex: true }, { id: 'diff', text: 'r - d', tex: true }, { id: 'sum', text: '\\sqrt{r^2 + d^2}', tex: true }];
   const X_SAY = {
-    root: 'Yes. The triangle has a right angle and hypotenuse $r$, so ${x^2 + d^2 = r^2}$ and ${x^2 = r^2 - d^2}$.',
+    root: 'Yes. $d$, $x$ and $r$ make a right triangle with hypotenuse $r$, so ${x^2 + d^2 = r^2}$ and ${x^2 = r^2 - d^2}$.',
     diff: 'Sides of a right triangle don’t subtract like that. The Pythagorean Theorem gives ${x^2 + d^2 = r^2}$, so ${x = \\sqrt{r^2 - d^2}}$.',
     sum: '$r$ is the hypotenuse, the longest side, so $x$ is shorter than $r$. ${x^2 + d^2 = r^2}$, so ${x = \\sqrt{r^2 - d^2}}$.',
   };
   const eqsHere = (ctx, o = {}) => eqsOf(ctx, Object.assign({}, o));
   beat('x-q', {
-    learn: 'The triangle has a right angle at the slice’s center. How long is $x$, in terms of $r$ and $d$? Tap one of the three boxes below.',
+    learn: '$d$ runs straight up and $x$ lies flat in the slice, so they meet at a right angle. How long is $x$? Tap one of the three boxes below.',
     teach: 'Tap one of the three length boxes below.',
     ask: 'In the right triangle with legs d and x and hypotenuse r, how long is x?',
     answer: 'x = √(r² − d²): by the Pythagorean Theorem x² + d² = r², so x² = r² − d². (r − d is a common slip: sides of a right triangle do not subtract.)',
@@ -279,13 +287,13 @@
     ctx.say();
     const sp = S.sp;
     const w = (S.opts = options(ctx, X_OPTS));
-    await ctx.play(cam(ctx, sphBox(sp, true), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(cam(ctx, sliceBox(ctx, sp), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'root' });
     ctx.say(X_SAY[g] || X_SAY.root, '${x^2 = r^2 - d^2}$.');
     await ctx.play(w.reveal('root'));
     const q = (S.eq = eqsHere(ctx));
-    await ctx.play(cam(ctx, sphBox(sp, true), ins(q.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(cam(ctx, sliceBox(ctx, sp), ins(q.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(q.add(`${cX}^2 + ${cD}^2 = ${cR}^2`, { id: 'x' }).anim);
     // d squared crosses the equals sign
     await ctx.play(q.replace('x', `${cX}^2 = ${cR}^2 - ${cD}^2`, { runTime: 1.2 }));
@@ -301,7 +309,7 @@
     ctx.say();
     const sp = S.sp, q = S.eq;
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
-    await ctx.play(cam(ctx, sphBox(sp, true), q.inset(), 0.6));
+    await ctx.play(cam(ctx, sliceBox(ctx, sp), q.inset(), 0.6));
     await ctx.play(AnimGroup([E.Indicate(S.sl.section(0), { scale: 1.06, runTime: 0.8 }), q.add(`${XSEC} = \\pi ${cX}^2`, { id: 'a' }).anim]));
     // r^2 - d^2 flies down from the line above into the place of x^2
     await ctx.play(q.replace('a', `${XSEC} = \\pi (${cR}^2 - ${cD}^2)`, { extra: [q.line('x')], key: [[`${cX}^2`, null]], runTime: 1.3 }));
@@ -335,7 +343,7 @@
     ctx.say();
     const sp = S.sp, q = S.eq;
     const g = (S.ringG = ringOf(ctx));
-    const box = joinBox(sphBox(sp, true), g.box);
+    const box = joinBox(sliceBox(ctx, sp), g.box);
     await ctx.play(AnimGroup([q.replace('a', `${XSEC} = \\pi ${cR}^2 - \\pi ${cD}^2`, { runTime: 1.2 }), cam(ctx, box, q.inset(), 1)]));
     await ctx.play(AnimGroup([E.Create(g.outer, { runTime: 0.7 }), E.Create(g.r, { runTime: 0.6 }), FadeIn(g.c, { runTime: 0.3 }), E.Write(g.rLab, { runTime: 0.4 })]));
     await ctx.play(AnimGroup([E.Create(g.inner, { runTime: 0.6 }), E.Create(g.d, { runTime: 0.5 }), E.Write(g.dLab, { runTime: 0.4 })]));
@@ -349,7 +357,7 @@
   const twinBox = (sp) => boxOf(sp, twinPts(), 0.3);
   const TWIN_OPTS = [{ id: 'carved', text: 'A cylinder with two cones carved out' }, { id: 'cone', text: 'A single cone' }, { id: 'cyl', text: 'A plain cylinder' }];
   const TWIN_SAY = {
-    carved: 'Yes, like the hourglass: a cylinder of radius $r$ and height $2r$, two cones carved out of it meeting at its center. Its slices are rings.',
+    carved: 'Yes, as in the hourglass. The cylinder has the sphere’s radius $r$ and its height $2r$, so one plane cuts both at one level.',
     cone: 'A cone’s slices are whole circles, with no hole. Carve two cones out of a cylinder of radius $r$ and height $2r$: its slices are rings.',
     cyl: 'A plain cylinder’s slices are whole circles of radius $r$. Carve two cones out of it, meeting at its center, and its slices become rings.',
   };
@@ -361,19 +369,21 @@
     S.tsph = sp.sphere({ c: TW.sc, r: TW.r, fill: K.pink, fillOpacity: 0 });
     S.cv = sp.carve({ c: TW.cc, r: TW.r, h: TW.h, solidOpacity: 0.12 });
     S.tsl = sp.slicer({ solids: [S.tsph, S.cv], z: S.c, patch: TW.patch });
-    // the sizes: each solid's radius r (lavender) on top, and the cylinder's height 2r beside it
+    // the sizes: each solid's radius r (lavender), a gray dashed line level with both tops, and the shared height 2r beside the cylinder
     const top = (c) => [c[0], c[1], TW.h];
-    S.tR1 = sp.seg(top(TW.sc), v3.add(top(TW.sc), v3.scale(SP.u, TW.r)), { color: K.lav, width: 2.5 });
+    S.tR1 = sp.seg(TW.sc, v3.add(TW.sc, v3.scale(SP.u, TW.r)), { color: K.lav, width: 2.5 });
+    S.tR1Lab = halo(sp.label(v3.add(TW.sc, v3.scale(SP.u, TW.r * 0.5)), 'r', { color: K.lav, size: 19, dir: 90, gap: 6 }));
     S.tR2 = sp.seg(top(TW.cc), v3.add(top(TW.cc), v3.scale(SP.u, TW.r)), { color: K.lav, width: 2.5 });
-    S.tR1.mob.set({ strokeOpacity: 0 });
-    S.tR2Lab = halo(sp.label(v3.add(top(TW.cc), v3.scale(SP.u, TW.r * 0.5)), 'r', { color: K.lav, size: 19, dir: 90, gap: 8 }));
+    // its label lifted over the top's far rim, so the rim does not cross it
+    S.tR2Lab = halo(sp.label(v3.add(top(TW.cc), v3.add(v3.scale(SP.u, TW.r * 0.5), [0, 0, 0.6])), 'r', { color: K.lav, size: 19, dir: 90, gap: 2 }));
+    S.tTop = sp.seg(top(TW.sc), v3.add(top(TW.cc), v3.scale(SP.u, -TW.r)), { color: K.muted, width: 1.5, dash: '6 5' });
     const hx = v3.add(TW.cc, v3.scale(SP.u, TW.r + 0.5));
     S.tH = sp.seg(hx, v3.add(hx, [0, 0, TW.h]), { color: K.muted, width: 1.5 });
     S.tHLab = halo(sp.label(v3.add(hx, [0, 0, TW.h / 2]), `2${cR}`, { color: K.text, size: 19, dir: 0, gap: 8 }));
     return sp;
   }
   beat('twin-q', {
-    learn: 'Which solid, cut $d$ from its middle, has a slice shaped like this ring, between radii $r$ and $d$? Tap one of the three boxes below.',
+    learn: 'Which solid, cut at a distance $d$ from its middle, has a slice like this ring, between radii $r$ and $d$? Tap one of the three boxes below.',
     teach: 'Tap one of the three solid boxes below.',
     ask: 'Which solid, cut at a distance d from its middle, has a cross section shaped like a ring between radii r and d?',
     answer: 'A cylinder of radius r and height 2r with two cones carved out, each with one of its bases for a base and both vertices at its center. (A plain cylinder or a cone has whole circles for slices.)',
@@ -383,7 +393,7 @@
     const w = (S.opts = options(ctx, TWIN_OPTS));
     S.ringQ = lab2('?', [g.box[2] + 0.3, g.box[3] - 0.3], K.muted, 26);
     await ctx.play(AnimGroup([q.clear(), fadeOf([S.dSeg.mobs, S.xSeg.mobs, S.rSeg.mobs, S.mark.mobs, S.dLab.mobs, S.xLab.mobs, S.rLab.mobs, S.Mdot.mobs], 0.5),
-      cam(ctx, joinBox(sphBox(sp, true), g.box), { bottom: w.inset().bottom }, 0.6)]));
+      cam(ctx, joinBox(sliceBox(ctx, sp), g.box), { bottom: w.inset().bottom }, 0.6)]));
     S.eq = null;
     const old = ctx.scene.mobs.slice();
     await ctx.play(AnimGroup([w.show(), E.Write(S.ringQ, { runTime: 0.5 })]));
@@ -396,12 +406,13 @@
     await ctx.play(cam(ctx, twinBox(tw), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(S.floor.show({ runTime: 0.5 }));
     await ctx.play(AnimGroup([S.tsph.show({ runTime: 1 }), S.cv.show({ runTime: 1.2 })]));
-    await ctx.play(AnimGroup([S.tR2.show({ runTime: 0.5 }), S.tR2Lab.show({ runTime: 0.5 }), S.tH.show({ runTime: 0.6 }), S.tHLab.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.tR1.show({ runTime: 0.5 }), S.tR1Lab.show({ runTime: 0.5 }), S.tR2.show({ runTime: 0.5 }), S.tR2Lab.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.tTop.show({ runTime: 0.7 }), S.tH.show({ runTime: 0.6 }), S.tHLab.show({ runTime: 0.5 })]));
   });
 
   // ================================================================== one plane through both: drag it
   const LOW = 1, HIGH = 3;
-  const cutText = (s) => `low cut: ${s.lo ? 'seen' : 'not yet'},  high cut: ${s.hi ? 'seen' : 'not yet'}`;
+  const cutText = (s) => `near the bottom: ${s.lo ? 'seen' : 'not yet'}  ·  near the top: ${s.hi ? 'seen' : 'not yet'}`;
   const twinRows = () => [
     { id: 's', tex: col(K.teal, '\\text{sphere’s slice}'), value: () => TW.sphereArea(S.c), dp: 2 },
     { id: 'c', tex: col(K.teal, '\\text{ring}'), value: () => TW.carvedArea(S.c), dp: 2 },
@@ -409,10 +420,10 @@
   ];
   const X1 = TW.patch.x[1];
   beat('twin', {
-    learn: 'Drag the white dot on the plane’s right edge to move the cutting plane up and down. Compare the two slices at every height.',
+    learn: 'Drag the white dot on the plane’s right edge to move the plane near the bottom, then near the top. Compare the two slices.',
     teach: 'Drag the white dot on the plane’s edge.',
     ask: 'One plane cuts the sphere and the carved cylinder at the same height. How do the areas of the two cross sections compare as the plane moves?',
-    answer: 'They are always equal: both are π(r² − d²), where d is the plane’s distance from the middle (9.42 at d = 1, 12.57 in the middle, 3.71 at d = 1.6).',
+    answer: 'They are always equal: both are π(r² − d²), where d is the plane’s distance from the middle (9.42 at d = 1, 12.57 in the middle, 6.41 at d = 1.4).',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
@@ -457,25 +468,34 @@
 
   // ================================================================== why the hole's radius is d; Cavalieri's Principle
   const MID = [TW.cc[0], 0, TW.h / 2];
+  // the carved cylinder alone (its 8 extreme points, with room for its height mark on the right and the cone's r on the left)
+  const cylBox = (sp) => boxOf(sp, [...[0, TW.h].flatMap((z) => ballPts([TW.cc[0], 0, z], TW.r).filter((p) => p[2] === z)),
+    v3.add(TW.cc, v3.scale(SP.u, TW.r + 1.3)), v3.add(TW.cc, v3.scale(SP.u, -(TW.r + 1.3)))], 0.4);
   beat('hole-d', {
-    learn: 'Why is the hole’s radius $d$? Each carved cone’s height equals its base’s radius, $r$. So $d$ from the center, its radius is $d$.',
-    teach: 'Each cone: height r, radius r.',
+    learn: 'Why is the hole’s radius $d$? Each carved cone is as tall as its radius: $r$ and $r$. So a level $d$ from its vertex, its radius is $d$.',
+    teach: 'Each cone: height $r$, radius $r$.',
     ask: 'Why does the ring in the carved cylinder have inner radius d, at a distance d from the center?',
     answer: 'Each carved cone has radius r and height r (half of 2r), so its side climbs at 45°: at a distance d from the center, its radius is d.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
     if (S.handle) { await ctx.play(AnimGroup([S.handle.hide(), fadeOf(S.counter, 0.4)])); }
-    await ctx.play(cam(ctx, twinBox(sp), S.ro ? S.ro.inset() : null, 0.5));
+    // the sphere and its slice step back while the camera closes in on the carved cylinder
+    await ctx.play(AnimGroup([S.tsph.hide({ runTime: 0.5 }), fadeOf([S.tsl.section(0), S.tR1.mobs, S.tR1Lab.mobs, S.tTop.mobs], 0.5),
+      cam(ctx, cylBox(sp), S.ro ? S.ro.inset() : null, 0.8)]));
     await ctx.play(AnimGroup([ease(ctx, 'c', TW.cHole, 0.8), S.tsl.toZ(TW.cHole, { runTime: 0.8 })]));
     const d = TW.cHole - TW.h / 2, lvl = v3.add(MID, [0, 0, d]);
-    S.slant = sp.seg(MID, v3.add([TW.cc[0], 0, TW.h], v3.scale(SP.u, TW.r)), { color: K.muted, width: 1.5, dash: '6 5' });
-    S.coneH = sp.seg(MID, [TW.cc[0], 0, TW.h], { color: K.lav, width: 2.5 });
-    S.coneHLab = halo(sp.label([TW.cc[0], 0, TW.h - 0.35], 'r', { color: K.lav, size: 19, dir: 180, gap: 8 }));
+    // the cone's side, thick white dashes over its edge: it climbs one across for one up
+    S.slant = sp.seg(MID, v3.add([TW.cc[0], 0, TW.h], v3.scale(SP.u, TW.r)), { color: K.text, width: 3.5, dash: '9 6' });
+    // the top cone's height r, marked up the cylinder's left wall (from the middle to the top) so the axis is free for d
+    const wall = v3.add(TW.cc, v3.scale(SP.u, -TW.r));
+    S.coneH = sp.seg(v3.add(wall, [0, 0, TW.h / 2]), v3.add(wall, [0, 0, TW.h]), { color: K.lav, width: 3 });
+    S.coneHLab = halo(sp.label(v3.add(wall, [0, 0, TW.h * 0.75]), 'r', { color: K.lav, size: 19, dir: 180, gap: 10 }));
     S.hUp = sp.seg(MID, lvl, { color: K.gold, width: 3 });
     S.hAcross = sp.seg(lvl, v3.add(lvl, v3.scale(SP.u, d)), { color: K.gold, width: 3 });
-    S.hUpLab = halo(sp.label(v3.add(MID, [0, 0, d / 2]), 'd', { color: K.gold, size: 19, dir: 180, gap: 8 }));
-    S.hAcLab = halo(sp.label(v3.add(lvl, v3.scale(SP.u, d / 2)), 'd', { color: K.gold, size: 19, dir: -90, gap: 10 }));
+    // the up d left of the axis, below the ring; the across d just under its segment, in the hole: both off the teal ring
+    S.hUpLab = halo(sp.label(v3.add(MID, [0, 0, 0.25]), 'd', { color: K.gold, size: 19, dir: 180, gap: 10 }));
+    S.hAcLab = halo(sp.label(v3.add(lvl, v3.scale(SP.u, d / 2)), 'd', { color: K.gold, size: 19, dir: -90, gap: 3 }));
     await ctx.play(AnimGroup([S.coneH.show({ runTime: 0.6 }), S.coneHLab.show({ runTime: 0.5 }), E.Indicate(S.tR2Lab.label, { scale: 1.3, runTime: 0.8 })]));
     await ctx.play(S.slant.show({ runTime: 0.8 }));
     await ctx.play(AnimGroup([S.hUp.show({ runTime: 0.5 }), S.hUpLab.show({ runTime: 0.4 })]));
@@ -491,7 +511,10 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    await ctx.play(fadeOf([S.slant.mobs, S.coneH.mobs, S.coneHLab.mobs, S.hUp.mobs, S.hAcross.mobs, S.hUpLab.mobs, S.hAcLab.mobs], 0.4));
+    // the marks leave; the camera steps back to both solids, and the sphere and its slice return
+    await ctx.play(AnimGroup([fadeOf([S.slant.mobs, S.coneH.mobs, S.coneHLab.mobs, S.hUp.mobs, S.hAcross.mobs, S.hUpLab.mobs, S.hAcLab.mobs], 0.4),
+      cam(ctx, twinBox(sp), S.ro ? S.ro.inset() : null, 0.8)]));
+    await ctx.play(AnimGroup([S.tsph.show({ runTime: 0.7 }), FadeIn(S.tsl.section(0), { runTime: 0.5 }), S.tR1.show({ runTime: 0.5 }), S.tR1Lab.show({ runTime: 0.5 }), S.tTop.show({ runTime: 0.5 })]));
     for (const z of [0.7, 3.4]) await ctx.play(AnimGroup([ease(ctx, 'c', z, 0.8), S.tsl.toZ(z, { runTime: 0.8 })]));
     await ctx.play(AnimGroup([S.tsph.flash(), S.cv.flash()]));
     if (S.ro) { await ctx.play(S.ro.hide()); S.ro = null; }
@@ -501,7 +524,7 @@
   // ================================================================== the carved solid's volume, so the sphere's
   const CARVED_V = `${cV} = \\pi ${cR}^2 \\cdot 2${cR} - 2 \\cdot \\tfrac13 \\pi ${cR}^2 \\cdot ${cR}`;
   beat('carved-vol', {
-    learn: 'By the Cylinder and Cone Volume Theorems, the carved solid holds the cylinder, ${\\pi r^2 \\cdot 2r}$, minus two cones, each ${\\tfrac13 \\pi r^2 \\cdot r}$.',
+    learn: 'By the Cylinder and Cone Volume Theorems, the carved solid holds a cylinder, ${\\pi r^2 \\cdot 2r = 2\\pi r^3}$, minus two cones.',
     teach: 'Cylinder minus two cones.',
     ask: 'What is the volume of the cylinder of radius r and height 2r with two cones carved out, each of radius r and height r?',
     answer: 'The cylinder holds πr² · 2r = 2πr³ (V = πr²h); each cone holds ⅓πr² · r = ⅓πr³ (V = ⅓πr²h). So V = 2πr³ − ⅔πr³ = ⁴⁄₃πr³.',
@@ -514,14 +537,38 @@
     await ctx.play(AnimGroup([E.Indicate(S.cv.cylinder().lateral(), { scale: 1.04, runTime: 0.8 }), E.Indicate(S.tHLab.label, { scale: 1.3, runTime: 0.8 })]));
     await ctx.play(AnimGroup(S.cv.cones().map((c) => E.Transform(c.lateral(), { fill: K.muted, fillOpacity: 0.35 }, { runTime: 0.8 }))));
     await ctx.play(q.add(CARVED_V, { id: 'v' }).anim);
-    await ctx.play(q.replace('v', `${cV} = 2\\pi ${cR}^3 - \\tfrac23 \\pi ${cR}^3`, { runTime: 1.4 }));
+    // the cylinder's part: r squared times r is r cubed, and its 2 moves to the front
+    await ctx.play(q.replace('v', `${cV} = 2\\pi ${cR}^3 - 2 \\cdot \\tfrac13 \\pi ${cR}^2 \\cdot ${cR}`, { runTime: 1.2 }));
+  });
+
+  beat('carved-cones', {
+    learn: 'Each cone holds ${\\tfrac13 \\pi r^2 \\cdot r = \\tfrac13 \\pi r^3}$, so the two together hold ${\\tfrac23 \\pi r^3}$.',
+    teach: 'The two cones: ${\\tfrac23 \\pi r^3}$.',
+    ask: 'How much do the two carved cones hold together?',
+    answer: 'Each has radius r and height r, so it holds ⅓πr² · r = ⅓πr³ (V = ⅓πr²h); the two hold ⅔πr³. So V = 2πr³ − ⅔πr³.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(AnimGroup(S.cv.cones().map((c) => E.Indicate(c.lateral(), { scale: 1.05, runTime: 0.8 }))));
+    await ctx.play(q.replace('v', `${cV} = 2\\pi ${cR}^3 - \\tfrac23 \\pi ${cR}^3`, { runTime: 1.3 }));
+  });
+
+  beat('six-thirds', {
+    learn: 'To take thirds away from ${2\\pi r^3}$, write it in thirds too: 2 is ${\\tfrac63}$, so ${2\\pi r^3 = \\tfrac63 \\pi r^3}$.',
+    teach: 'In thirds: ${2\\pi r^3 = \\tfrac63 \\pi r^3}$.',
+    ask: 'How can 2πr³ − ⅔πr³ be worked out?',
+    answer: 'Write 2πr³ in thirds: 2 = ⁶⁄₃, so 2πr³ = ⁶⁄₃πr³, and the line reads V = ⁶⁄₃πr³ − ⅔πr³.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.replace('v', `${cV} = \\tfrac63 \\pi ${cR}^3 - \\tfrac23 \\pi ${cR}^3`, { runTime: 1.2 }));
   });
 
   beat('four-thirds', {
-    learn: '${2\\pi r^3}$ is ${\\tfrac63 \\pi r^3}$; take away ${\\tfrac23 \\pi r^3}$ and ${\\tfrac43 \\pi r^3}$ is left. The sphere holds the same: ${\\tfrac43 \\pi r^3}$.',
+    learn: '${\\tfrac63 - \\tfrac23 = \\tfrac43}$, so the carved solid holds ${\\tfrac43 \\pi r^3}$. By Cavalieri’s Principle, the sphere holds the same.',
     teach: 'So the sphere holds ${\\tfrac43 \\pi r^3}$.',
-    ask: 'What is 2πr³ − ⅔πr³, and why is it the sphere’s volume?',
-    answer: '2πr³ = ⁶⁄₃πr³, and ⁶⁄₃πr³ − ⅔πr³ = ⁴⁄₃πr³. By Cavalieri’s Principle the sphere has the carved solid’s volume, so it holds ⁴⁄₃πr³.',
+    ask: 'What is ⁶⁄₃πr³ − ⅔πr³, and why is it the sphere’s volume?',
+    answer: '⁶⁄₃πr³ − ⅔πr³ = ⁴⁄₃πr³. By Cavalieri’s Principle the sphere has the carved solid’s volume, so it holds ⁴⁄₃πr³.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -548,7 +595,7 @@
   const tinyBox = (sp) => boxOf(sp, ballPts([0, 0, 0], TN.r), 0.6);
   beat('surface-need', {
     learn: 'Now the sphere’s surface area, $\\alpha$: how much material covers it. A curved surface has no flat pieces to measure and add up.',
-    teach: 'Goal: the sphere’s surface area α.',
+    teach: 'Goal: the sphere’s surface area $\\alpha$.',
     ask: 'Why is the surface area of a sphere hard to find directly?',
     answer: 'Our area formulas are for flat pieces (polygons, circles). A sphere’s surface is curved everywhere and cannot be cut into flat pieces or flattened without stretching.',
   }, async (ctx) => {
@@ -564,7 +611,7 @@
   });
 
   beat('surface-idea', {
-    learn: 'But we know the volume now. A regular polygon’s area came from triangles meeting at its center. What pieces could meet at O?',
+    learn: 'A regular polygon’s area came from triangles meeting at its center. What solids could meet at O, so their volumes use pieces of the surface?',
     teach: 'Idea: pieces that meet at the center O.',
     ask: 'The area of a regular polygon came from triangles that meet at its center. What could play their part for a sphere?',
     answer: 'Solids that meet at the center O: pyramids, each with its vertex at O and its base on the surface. Their volumes would link the volume we know to the area we want.',
@@ -588,7 +635,7 @@
   const cellOf = (sp, cell, o = {}) => sp.poly(TN.border(cell), Object.assign({ color: K.peri, width: 1.5, fill: K.peri, fillOpacity: 0.55 }, o));
   const pyrOf = (sp, cell, o = {}) => sp.pyramid(TN.corners(cell), [0, 0, 0], Object.assign({ fill: K.pink, fillOpacity: 0.25, width: 1.5 }, o));
   beat('tiny', {
-    learn: 'Split the surface into tiny ‘polygons’ and join each one’s corners to O. Each makes a ‘pyramid’: its vertex O, its altitude the radius $r$.',
+    learn: 'Split the surface into tiny, nearly flat ‘polygons’; join each one’s corners to O. Each makes a ‘pyramid’ with altitude $r$.',
     teach: 'Tiny ‘pyramids’ with their vertex at O.',
     ask: 'How is the sphere cut into tiny “pyramids”?',
     answer: 'The surface is split into tiny pieces that are nearly polygons; joining the corners of each to the center O makes a “pyramid” with vertex O, whose altitude is (very nearly) the radius r.',
@@ -602,7 +649,8 @@
     S.pyr = pyrOf(sp, TN.main);
     await ctx.play(S.pyr.show({ runTime: 0.9 }));
     S.tr = sp.seg([0, 0, 0], TN.center(TN.main), { color: K.lav, width: 2.5 });
-    S.trLab = halo(sp.label(v3.scale(TN.center(TN.main), 0.55), 'r', { color: K.lav, size: 20, dir: 100, gap: 8 }));
+    // r at the radius's outer end, just past the cell, where no edge or fill crosses it
+    S.trLab = halo(sp.label(TN.center(TN.main), 'r', { color: K.lav, size: 20, dir: 25, gap: 22 }));
     await ctx.play(AnimGroup([S.tr.show({ runTime: 0.6 }), S.trLab.show({ runTime: 0.5 })]));
     S.more = TN.more.map((c) => ({ cell: cellOf(sp, c, { fillOpacity: 0.4, width: 1 }), pyr: pyrOf(sp, c, { hidden: 'hide', fillOpacity: 0.15, width: 1 }) }));
     await ctx.play(LaggedStart(S.more.map((m) => AnimGroup([m.cell.show({ runTime: 0.4 }), m.pyr.show({ runTime: 0.5 })])), { lagRatio: 0.45 }));
@@ -627,7 +675,7 @@
     const sp = S.sp;
     const w = (S.opts = options(ctx, TINY_OPTS));
     await ctx.play(fadeOf(S.more.map((m) => [m.cell.mobs, m.pyr.mobs]), 0.5));
-    S.bLab = halo(sp.label(TN.center(TN.main), 'B_1', { color: K.peri, size: 20, dir: -20, gap: 14 }));
+    S.bLab = halo(sp.label(TN.center(TN.main), 'B_1', { color: K.peri, size: 20, dir: -30, gap: 22 }));
     await ctx.play(cam(ctx, mainBox(sp, 0.9), { bottom: w.inset().bottom }, 1));
     await ctx.play(AnimGroup([S.bLab.show({ runTime: 0.5 }), S.cell.flash()]));
     await ctx.play(w.show());
@@ -659,17 +707,29 @@
     await ctx.play(q.add(SUM, { id: 's' }).anim);
   });
 
+  const SUM_F = `\\tfrac13 (${cB(1)} + ${cB(2)} + ${cB(3)} + \\cdots) ${cR}`;
+  beat('sum-factor', {
+    learn: 'Every term has ⅓ and $r$ in it, so take them out once and add up the bases: ${\\tfrac13 (B_1 + B_2 + B_3 + \\cdots) r}$.',
+    teach: 'Take ⅓ and $r$ out once.',
+    ask: 'Every term of the sum has ⅓ and r. How can the sum be written more simply?',
+    answer: 'Take the common ⅓ and r out once (the distributive property): ⅓B₁r + ⅓B₂r + ⅓B₃r + ⋯ = ⅓(B₁ + B₂ + B₃ + ⋯)r.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.replace('s', SUM_F, { runTime: 1.4 }));
+  });
+
   beat('sum-alpha', {
-    learn: 'Each term has ⅓ and $r$, and the bases cover the whole surface: ${B_1 + B_2 + B_3 + \\cdots = \\alpha}$. The sum is ${\\tfrac13 \\alpha r}$.',
-    teach: 'The bases make up α: the sum is ${\\tfrac13 \\alpha r}$.',
+    learn: 'The bases cover the whole surface, so they add up to its area: ${B_1 + B_2 + B_3 + \\cdots = \\alpha}$. The sum is ${\\tfrac13 \\alpha r}$.',
+    teach: 'The bases make up $\\alpha$: the sum is ${\\tfrac13 \\alpha r}$.',
     ask: 'Why do the pyramids’ volumes add up to ⅓αr?',
-    answer: 'Every term is ⅓ · (a base) · r, and the bases B₁, B₂, B₃, … together cover the sphere’s surface, whose area is α. So the sum is ⅓(B₁ + B₂ + B₃ + ⋯)r = ⅓αr.',
+    answer: 'The sum is ⅓(B₁ + B₂ + B₃ + ⋯)r, and the bases B₁, B₂, B₃, … together cover the sphere’s surface, whose area is α. So the sum is ⅓αr.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
     await ctx.play(AnimGroup([S.ts.flash(), ...S.cells.slice(0, 6).map((c) => c.flash())]));
     await ctx.play(q.note(`${cB(1)} + ${cB(2)} + ${cB(3)} + \\cdots = ${cA}`, { id: 'n', near: 's' }).anim);
-    // the B's fade; alpha flies up from the note
+    // the bases in their brackets fade; alpha flies up from the note
     await ctx.play(q.replace('s', `\\tfrac13 ${cA} ${cR}`, { extra: [q.line('n')], runTime: 1.4 }));
   });
 
@@ -687,15 +747,26 @@
     await ctx.play(S.vfill.flash());
   });
 
-  beat('solve-alpha', {
-    learn: 'Multiply both sides by 3 and divide both by $r$; both sides stay equal. That leaves ${\\alpha = 4\\pi r^2}$.',
-    teach: 'So ${\\alpha = 4\\pi r^2}$.',
-    ask: 'How do we get α by itself from ⅓αr = ⁴⁄₃πr³?',
-    answer: 'Multiply both sides by 3 (αr = 4πr³) and divide both by r: α = 4πr².',
+  beat('solve-times3', {
+    learn: 'Multiply both sides by 3; equal things times 3 stay equal. The thirds are gone: ${\\alpha r = 4\\pi r^3}$.',
+    teach: 'Times 3: ${\\alpha r = 4\\pi r^3}$.',
+    ask: 'How do we get rid of the thirds in ⅓αr = ⁴⁄₃πr³?',
+    answer: 'Multiply both sides by 3 (the multiplication property of equality): αr = 4πr³.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
-    await ctx.play(q.replace('s', `${cA} = 4\\pi ${cR}^2`, { runTime: 1.3 }));
+    await ctx.play(q.replace('s', `${cA} ${cR} = 4\\pi ${cR}^3`, { runTime: 1.2 }));
+  });
+
+  beat('solve-alpha', {
+    learn: 'Divide both sides by $r$; they stay equal. One $r$ leaves each side: ${\\alpha = 4\\pi r^2}$.',
+    teach: 'Divide by $r$: ${\\alpha = 4\\pi r^2}$.',
+    ask: 'How do we get α by itself from αr = 4πr³?',
+    answer: 'Divide both sides by r (the division property of equality): α = 4πr².',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.replace('s', `${cA} = 4\\pi ${cR}^2`, { runTime: 1.2 }));
     await ctx.play(S.ts.flash());
   });
 
@@ -741,13 +812,14 @@
   };
   const R5_U = [Math.cos(35 * FIG.RAD) * SP.u[0], Math.cos(35 * FIG.RAD) * SP.u[1], Math.sin(35 * FIG.RAD)];
   beat('r5-q', {
-    learn: 'An example: a sphere with radius 5. What is its surface area? Tap one of the three boxes below.',
+    learn: 'An example: a sphere with radius $5$. What is its surface area? Tap one of the three boxes below.',
     teach: 'Tap one of the three area boxes below.',
     ask: 'A sphere has radius 5. What is its surface area?',
     answer: '100π: α = 4π · 5² = 4π · 25 = 100π (about 314). Its volume is ⁴⁄₃π · 5³ = ⁵⁰⁰⁄₃π.',
   }, async (ctx) => {
     if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
     await wipe(ctx);
+    ctx.tint([['5', K.lav, 'tex']]); // the radius 5 is lavender, like its segment
     ctx.say();
     const sp = newSpace(ctx);
     S.s5 = sp.sphere({ c: [0, 0, 0], r: R5.r });
@@ -781,13 +853,14 @@
     same: 'The cone holds ${\\tfrac13 \\pi r^2 \\cdot 2r = \\tfrac23 \\pi r^3}$, the sphere ${\\tfrac43 \\pi r^3}$: twice as much. The cone holds half.',
   };
   beat('your-turn', {
-    learn: 'Your turn. The cone’s base has the sphere’s radius $r$, and it is as tall as the sphere, $2r$. How do their volumes compare? Tap a box below.',
-    teach: 'Tap one of the three boxes below.',
+    learn: 'Your turn. This cone has the sphere’s radius $r$ and its height $2r$. How do their volumes compare? Tap one of the three boxes below.',
+    teach: 'Tap one of the three comparison boxes.',
     ask: 'A right cone has the same base radius r as a sphere and the same height, 2r. How does the cone’s volume compare with the sphere’s?',
     answer: 'The cone holds half as much: ⅓πr² · 2r = ⅔πr³, and the sphere holds ⁴⁄₃πr³. (“A third” is the cone’s share of the cylinder around it.)',
   }, async (ctx) => {
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
     await wipe(ctx);
+    ctx.tint([['5', null]]);
     ctx.say();
     const sp = newSpace(ctx);
     S.yFloor = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: YT.patch.x, b: YT.patch.y }, { fillOpacity: 0.05 });
@@ -834,19 +907,21 @@
     await ctx.play(q.replace('c', `\\text{cone: } \\tfrac23 \\pi ${cR}^3`, { runTime: 1.2 }));
     await ctx.play(q.add(`\\text{sphere: } ${V43}`, { id: 's' }).anim);
     await ctx.play(q.add(`\\text{cylinder: } \\pi ${cR}^2 \\cdot 2${cR} = 2\\pi ${cR}^3`, { id: 'y' }).anim);
-    await ctx.play(q.note('3 : 2 : 1', { id: 'n', near: 'y' }).anim);
+    await ctx.play(q.note('\\text{cylinder : sphere : cone} = 3 : 2 : 1', { id: 'n', near: 'y' }).anim);
   });
 
   // ================================================================== back to the ball (hook resolved)
   const BALL_R = [BL.r * Math.cos(35 * FIG.RAD) * SP.u[0], BL.r * Math.cos(35 * FIG.RAD) * SP.u[1], BL.r * Math.sin(35 * FIG.RAD)];
+  const FT3 = '\\text{ ft}^3';
   beat('resolve', {
-    learn: 'Back to the ball of string. Its radius is 1.5 feet, so ${V = \\tfrac43 \\pi (1.5)^3 = 4.5\\pi}$, about 14.1 cubic feet.',
-    teach: '${V = 4.5\\pi \\approx 14.1}$ cubic feet.',
-    ask: 'The ball of string is 3 feet across. What is its volume?',
-    answer: 'Its radius is 1.5 feet, so V = ⁴⁄₃π(1.5)³ = ⁴⁄₃π · 3.375 = 4.5π, about 14.1 cubic feet.',
+    learn: 'Back to the ball of string. Its radius is $1.5$ feet, so ${V = \\tfrac43 \\pi (1.5)^3}$. First, ${(1.5)^3 = 1.5 \\cdot 1.5 \\cdot 1.5 = 3.375}$.',
+    teach: '${(1.5)^3 = 3.375}$.',
+    ask: 'The ball of string is 3 feet across. What is its radius, and what is the radius cubed?',
+    answer: 'Its radius is half of 3 feet, 1.5 feet, so V = ⁴⁄₃π(1.5)³, and (1.5)³ = 1.5 · 1.5 · 1.5 = 3.375.',
   }, async (ctx) => {
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
     await wipe(ctx);
+    ctx.tint([['1.5', K.lav, 'tex']]); // the radius 1.5 is lavender, like its segment
     ctx.say();
     const sp = ballOf(ctx);
     const w = (S.opts = options(ctx, WEIGHT_OPTS));
@@ -857,8 +932,20 @@
     camNow(ctx, ballBox(sp), ins(q.inset(), { bottom: w.inset().bottom }));
     await ctx.play(AnimGroup([S.ball.show({ runTime: 1 }), S.diam.show({ runTime: 0.6 }), S.diamLab.show({ runTime: 0.5 }), w.show()]));
     await ctx.play(AnimGroup([S.bR.show({ runTime: 0.6 }), S.bRLab.show({ runTime: 0.5 })]));
-    await ctx.play(q.add(`${cV} = \\tfrac43 \\pi (${col(K.lav, '1.5')})^3`, { id: 'v' }).anim);
-    await ctx.play(q.replace('v', `${cV} = 4.5\\pi \\approx 14.1`, { runTime: 1.3 }));
+    await ctx.play(q.add(`${cV} = \\tfrac43 \\pi (${col(K.lav, '1.5')})^3 ${FT3}`, { id: 'v' }).anim);
+    await ctx.play(q.replace('v', `${cV} = \\tfrac43 \\pi \\cdot 3.375 ${FT3}`, { runTime: 1.2 }));
+  });
+
+  beat('resolve-vol', {
+    learn: '${\\tfrac43 \\cdot 3.375 = 4.5}$, so the ball holds ${4.5\\pi}$ cubic feet, about 14.1 cubic feet of string.',
+    teach: '${V = 4.5\\pi \\approx 14.1}$ cubic feet.',
+    ask: 'The ball of string is 3 feet across. What is its volume?',
+    answer: 'Its radius is 1.5 feet, so V = ⁴⁄₃π(1.5)³ = ⁴⁄₃π · 3.375 = 4.5π, about 14.1 cubic feet.',
+  }, async (ctx) => {
+    ctx.tint([['1.5', null]]);
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.replace('v', `${cV} = 4.5\\pi \\approx 14.1 ${FT3}`, { runTime: 1.3 }));
   });
 
   beat('resolve-inches', {
@@ -870,7 +957,7 @@
     ctx.say();
     const q = S.eq;
     await ctx.play(q.add('4.5\\pi \\cdot 1{,}728', { id: 'i' }).anim);
-    await ctx.play(q.replace('i', '4.5\\pi \\cdot 1{,}728 \\approx 24{,}429', { runTime: 1.2 }));
+    await ctx.play(q.replace('i', '4.5\\pi \\cdot 1{,}728 \\approx 24{,}429 \\text{ in}^3', { runTime: 1.2 }));
   });
 
   const WEIGHT_SAY = {
@@ -888,7 +975,7 @@
     const q = S.eq;
     // 24,429 comes down from the line above
     await ctx.play(q.add('\\phantom{0}', { id: 'w', runTime: 0.2 }).anim);
-    await ctx.play(q.replace('w', '24{,}429 \\cdot 0.03 \\approx 733', { extra: [q.line('i')], runTime: 1.3 }));
+    await ctx.play(q.replace('w', '24{,}429 \\cdot 0.03 \\approx 733 \\text{ lb}', { extra: [q.line('i')], runTime: 1.3 }));
     await ctx.play(S.opts.reveal('l730'));
   });
 
@@ -913,9 +1000,9 @@
 
   const GL = FIG.GUL;
   beat('teaser', {
-    learn: 'Next: Gulliver was 12 times as tall as the people of Lilliput. How much more food did their emperor decide he needed?',
+    learn: 'Next: in a famous story, Gulliver is 12 times as tall as the people of Lilliput. How much food did their emperor give him?',
     teach: 'Next: similar solids.',
-    ask: 'Gulliver was 12 times as tall as a Lilliputian. How many Lilliputians’ worth of food might he need?',
+    ask: 'In a famous story, Gulliver is 12 times as tall as a Lilliputian. How many Lilliputians’ worth of food did their emperor give him?',
     answer: 'The next lesson answers it: for solids of the same shape, volumes grow with the cube of the ratio of their sizes (12³ = 1,728).',
   }, async (ctx) => {
     await wipe(ctx);

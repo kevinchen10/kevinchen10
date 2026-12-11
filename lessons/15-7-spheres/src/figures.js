@@ -74,9 +74,10 @@
   TINY.center = (cell, r = TINY.r) => onSphere((cell[0] + cell[1]) / 2, (cell[2] + cell[3]) / 2, r);
   TINY.main = [0, 30, 0, 30];
   TINY.more = [[-30, 0, 0, 30], [0, 30, 30, 60], [-30, 0, 30, 60], [0, 30, -30, 0], [-30, 0, -30, 0], [-60, -30, 0, 30], [-60, -30, 30, 60], [-60, -30, -30, 0]];
-  // every cell of the mesh between latitudes -60 and 60 (12 x 4)
+  // every cell of the mesh (12 x 6): the bands between the parallels, and the polar caps' cells, triangles meeting at a pole
+  TINY.bands = [-90, ...TINY.lats, 90];
   TINY.all = [];
-  for (const a of TINY.lons) for (let j = 0; j + 1 < TINY.lats.length; j++) TINY.all.push([a, a + 30, TINY.lats[j], TINY.lats[j + 1]]);
+  for (const a of TINY.lons) for (let j = 0; j + 1 < TINY.bands.length; j++) TINY.all.push([a, a + 30, TINY.bands[j], TINY.bands[j + 1]]);
   // the four corners of a cell lie in one plane (the cell is symmetric about its middle meridian, its top and bottom chords are parallel)
   TINY.flat = (cell) => {
     const P = TINY.corners(cell), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
