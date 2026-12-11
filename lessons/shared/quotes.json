@@ -782,5 +782,37 @@
     "attributed": false,
     "ask": "Why can't a person scaled up ten times in every direction just walk around as before?",
     "answer": "Weight grows with volume (ten cubed) but bone strength with cross-section area (ten squared), so the scaled-up bones carry far more load per area."
+  },
+  "16-1-geometry-on-a-sphere": {
+    "text": "In the extension of space-construction to the infinitely great, we must distinguish between unboundedness and infinite extent.",
+    "who": "Bernhard Riemann (1826–1866)",
+    "source": "On the Hypotheses which lie at the Bases of Geometry, 1854 (W. K. Clifford's translation, 1873)",
+    "attributed": false,
+    "ask": "You can walk on a sphere forever without reaching an edge. Is its surface unbounded, infinite, or both?",
+    "answer": "Unbounded but not infinite: there is no edge, yet the total area is finite. Riemann saw that these are two different properties of a space."
+  },
+  "16-2-the-saccheri-quadrilateral": {
+    "text": "I should almost conclude that the third hypothesis occurs on some imaginary sphere.",
+    "who": "Johann Heinrich Lambert (1728–1777)",
+    "source": "Theorie der Parallellinien, 1766 (English renderings vary; Lambert studied the same three hypotheses as Saccheri)",
+    "attributed": true,
+    "ask": "Saccheri hoped two of the three angle hypotheses would collapse. Why might Lambert compare the acute one to a sphere?",
+    "answer": "Because it behaved like a sphere with the usual curvature turned around: it did not collapse into a contradiction but described a consistent surface-like geometry."
+  },
+  "16-3-the-geometries-of-lobachevsky-and-riemann": {
+    "text": "One geometry cannot be more true than another; it can only be more convenient.",
+    "who": "Henri Poincaré (1854–1912)",
+    "source": "Science and Hypothesis, 1902",
+    "attributed": false,
+    "ask": "If Euclid, Lobachevsky and Riemann all give consistent geometries, how would you choose which to use?",
+    "answer": "By what fits the job: Euclid for a flat tabletop, spherical geometry for a globe. None is the only true one; each is a good model for some setting."
+  },
+  "16-4-the-triangle-angle-sum-theorem-revisited": {
+    "text": "I am becoming more and more convinced that the necessity of our geometry cannot be proved, at least not by human reason nor for human reason.",
+    "who": "Carl Friedrich Gauss (1777–1855)",
+    "source": "Letter to Heinrich Olbers, 28 April 1817",
+    "attributed": false,
+    "ask": "What did Gauss doubt could ever be proved about “our geometry”, the Euclidean one?",
+    "answer": "That it must be the true geometry of space. Logic alone cannot rule out the other geometries, so the question has to be settled by measuring, which is what he tried to do."
   }
 }

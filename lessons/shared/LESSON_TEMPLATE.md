@@ -1487,3 +1487,128 @@ for tests (`data-spot`). `sp.orbit({ id, yaw: [min, max], pitch: [min, max], deg
 per step), `visited()` (a Set), `setDraft(v)` (silent), `lock()`, `unlock()`, `show()`, `place()`, `hide()`, `inset()`, `rect()`, `destroy()`.
 Two key-style buttons (`data-step="-1"` / `"1"`, Fewer / More) around `n = value`; the end buttons dim. Typical use: `S.on((e) =>
 { cyl.placeSides(e.value); ctx.poke(); })` and `ctx.explore({ done: () => S.visited().size >= 3 })`.
+
+## 23. Widget APIs added for Chapter 16
+
+### CH16 (src/ch16.js, `window.CH16`, loaded per lesson)
+
+The build does not load it: each Chapter 16 lesson lists `"../shared/src/ch16.js"` first in `scripts` (and in `guide.scripts` when it has a
+guide) in its lesson.config.json, as with ch6.js. It uses E, W and KEY and reads AN, CH5 and CH10 only when a figure is made. The pure helpers
+also load in Node (`require('../shared/src/ch16.js')`) for unit tests. Tests: test/ch16.test.mjs on test/fixture-ch16.
+
+```
+  A 3D point is [x, y, z] on or about the unit sphere: z up; at yaw 0, x to the right and y away from the viewer. A world point
+  is [x, y], y up. Angles are degrees. A point argument may be an array or a function returning one; mobs built from function
+  points re-read them every frame. Every method that animates returns an engine Anim whose finish() sets the exact final
+  state, even on an Anim that was never played (instant replay, rebuilds); a hide() looks at the stage when it begins.
+  Colors: strokes and points default to white #FFFFFF; planes, axes and far runs to gray #888888. The lesson passes every
+  quantity color. Nothing here picks yellow, blue, green or red, except table.mark (the truth-blue #58C4DD frame).
+  Point names are white (gray on the far half). Labels and HUD text take $KaTeX$ and go through the lesson's tint list.
+  Drawing order (z): planes 1; far runs 2; the sphere's outline 3; fills 4; near runs and flat strokes 6 (quad and midfig
+  sides 5); angle marks 7; points 8; names and labels 9. Sizes in px are CSS px x scene.uiScale.
+  Every object has mobs, show({ runTime 1, lag 0.08 }) -> Anim (strokes drawn on, fills faded in after them, then dots and
+  words, staggered), hide({ runTime 0.5 }) -> Anim, set(style) (instant), flash() -> Anim, region(pad) -> [x0, y0, x1, y1]
+  (world units) and destroy(). The table, a HUD object, has inset() -> { top | bottom } px instead of a region.
+
+  Pure helpers (plain arrays in and out; results on the sphere are unit length)
+  CH16.v3.{add, sub, scale, dot, cross, len, norm}
+  CH16.ll(lat, lon) = [cos lat sin lon, −cos lat cos lon, sin lat]   CH16.toLL(p) -> [lat, lon] (lon 0 at the poles)
+  CH16.arc(a, b) -> radians between a and b      CH16.slerp(a, b, t) (throws for polar points)
+  CH16.mid(a, b) = norm(a + b) (throws for polar points)      CH16.pole(a, b) = norm(a × b) (throws when equal or polar)
+  CH16.meet(n1, n2) -> [p, −p], where the great circles with poles n1, n2 cross (throws for one circle)
+  CH16.turn(p, axis, deg) (right-hand rule)       CH16.circleBasis(n) -> { u, w }, u = norm(n × z) (or x when n ∥ z), w = n × u
+  CH16.greatPt(n, deg, zero) = cos deg · zero + sin deg · (n × zero); zero defaults to [0, −1, 0] projected into the circle
+  CH16.smallPt(c, rad, deg, zero) -> the point rad degrees from c in direction deg (0 toward zero, default the top [0, 0, 1];
+                                   90 to its right as seen from outside)
+  CH16.angle(v, a, b) -> degrees between the arcs v->a and v->b    CH16.sum(pts), CH16.excess(pts) = sum − 180(n − 2)
+  CH16.view({ yaw 0, pitch 20, R 3, at [0, 0] }) -> { project(p3) -> [x, y], depth(p3), front(p3), unproject([x, y]) -> p3 | null }
+                                   yaw is the longitude facing the viewer; a positive pitch looks from above
+  CH16.bowPts(p, q, b, n = 48), bowAt(p, q, b, t), bowTangent(p, q, b, 'p' | 'q') (unit, into the arc), bowTurn(b) = 2 atan(2b)
+                                   in degrees, bowLen(p, q, b): the circular arc from p to q whose middle sits b·|pq| left of p->q
+
+  CH16.sphere(scene, { at [0, 0], R 3, yaw 0, pitch 20, outline true, color '#FFFFFF' }) -> sp
+    sp.view(), sp.at(p3) -> function point (world), sp.front(p3), sp.setView({ yaw, pitch }) (instant),
+    sp.turnTo({ yaw, pitch }, { runTime 1.2 }) -> Anim, sp.region(pad = 0.4) (the same in every view), sp.outline, sp.get(id)
+    Curves are sampled every 2° (16 samples at least); near runs in their color, far runs gray, 1.5 wide, dashed '6 5'.
+    sp.point(id, p3, { name, color, labelDir 'auto' | deg, dot true }) -> + p3(), set(p3 | style), moveTo(p3, { runTime 1 }) -> Anim
+      (along the great-circle arc). On the far half the point is a gray ring and its name is gray.
+    sp.great(id, n | [a, b], { color, width 2, zero, from −180, to 180 }) -> + pole(), setPole(n), setRange(from, to), p3(deg),
+      sweep({ runTime 1, from }) -> Anim (drawn on in the order of its parameter, outward from `from`)
+    sp.small(id, c, rad, { color, width 2 }) -> + set(c, rad), to(rad, { runTime 1 }) -> Anim
+    sp.arc(id, a, b, { color, width 2, long false }) -> + set(a, b), len() (world units: R · arc)
+    sp.poly(id, pts, { color, fill null, fillOpacity 0.15, names null }) -> + set(pts), angle(i), sum(),
+      mark(i, { color, label, right 'auto', radius 0.35 }) -> sp.angle mark at vertex i (made once; later calls restyle it)
+    sp.angle(id, v, a, b, { color, label ('' | KaTeX | 'measure' | (deg) => KaTeX), right 'auto', radius 0.35 (world units) })
+      -> + value(), set(v, a, b) | set(style): drawn in the tangent plane at v; a square when |value − 90| < 0.5; label on the
+      bisector; hidden while v is on the far half
+    sp.cap(id, n, { color '#888888', opacity 0.15 }) -> + pole(), set(n | style): a fill (no stroke) of the visible part of the
+      hemisphere p·n >= 0: the near run of the great circle with pole n, closed by the rim arc on n's side (the whole disk when
+      n points straight at the viewer, nothing when straight away); flash() raises its opacity there and back
+    sp.plane(id, n, d, { color '#888888', opacity 0.1, size 4.2, cut true, cutColor }) -> + d(), set(d), to(d, { runTime 1 }),
+      cutRadius() (R·√(1 − d²), 0 when |d| ≥ 1): the plane ⊥ n at d·n, a square of half-size `size`, with its cut circle
+    sp.axis(id, n, { color '#888888', dash true, extend 1.15 }): the diameter through ±n (the inside half behind O dashed)
+    sp.seg3(id, a, b, { color, dash }): a straight 3D segment      sp.label(id, p3, tex, { dir 'auto' | deg, size 20, color })
+    sp.onGreat(n, { zero, from −180, to 180, snapDeg }), sp.onSmall(c, rad, { zero, from −180, to 180, snapDeg }) -> proj
+      for CH10.handle (the CH10 projection contract): proj(p) -> the nearest point of the track on screen (near half first);
+      param(p) (degrees, as greatPt / smallPt), at(param), tangent(p), away(p), snapWorld(), p3(param). A handle keeps its
+      param through turnTo.
+    sp.spot(id, p3): an invisible 8 px marker, data-spot="<id>", aria-hidden, kept at the projected point (for h.dragSel).
+    sp.show(), sp.hide(), sp.destroy() act on everything the sphere made.
+
+  CH16.bow(scene, p, q, { bow 0, color, width 2, dash, label '', ticks 0, z 6, side 'auto' (away from the bulge) | 1 | −1,
+             size 17 }) -> { line, label, mobs, pts(), len(), at(t) -> fn point, mid() -> fn point, tangent(end), tip(end,
+             d = 0.4) -> fn point d world units along the arc from that end, turn(), setBow(b), toBow(b, { runTime 1.2 }) -> Anim,
+             show, hide, flash, set({ color, width, dash, label, ticks, size }), region(pad = 0.3), destroy }
+
+  CH16.quad(scene, { A, B, hA 3, hB 3, bow 0, names { A, B, C, D }, colors { base, summit, legA, legB, angleD, angleC },
+             rights true, legTicks 'auto' | n | 0, measures null | 'measure' | 'kind', z 5 })
+    The base runs from role A to role B; the legs AD and BC rise on its left; the summit DC is a CH16.bow, a positive bow bending
+    toward the base. A, B may be points or functions; hA, hB, bow numbers or functions. Names take KaTeX ('' hides one).
+    -> { mobs, p(id) -> fn point ('A' … 'D'), angle(id) (interior, degrees; 90 at A and B), baseLen(), legLen(id), summitLen(),
+         set({ hA, hB, bow }) (instant), to({ hA, hB, bow }, { runTime 1.2 }) -> Anim, mid() -> { M, N } (fn points),
+         midline({ color, rights true }) -> { seg (CH5.seg), line, marks, mobs, show, hide, flash, set, len, region },
+         mark(id, { color, label, right 'auto', radius 34 (px) }) -> AN.arc (made once; later calls restyle it; with rights on,
+           'A' and 'B' return the built-in right-angle marks, restyled), legTicks -> { mob, mobs, show, flash } (the leg ticks),
+         point(id, p, { name, labelDir 'auto' | deg, color }) -> { p(), mobs, show, hide, flash },
+         seg(id, p, q, { color, dash, ticks, label }) -> CH5.seg (p, q: points, functions, roles or point ids),
+         ticks(sideId, n) ('AB', 'BC', 'CD', 'DA', either order; instant, with show() -> Anim), shade(color | null,
+         { opacity 0.15, half null | 'left' (the A side of MN) | 'right' }) -> Anim (nothing changes until it plays: then any
+           earlier shade goes and this one fades in; shade(null) clears at once),
+         side(id) -> mob, show({ runTime 1, lag 0.15 }), hide, flash, region(pad = 0.6), destroy }
+
+  CH16.midfig(scene, { A, B, C, bow 0, names true, colors { de, bc, fh, ag, legs }, ticks { AD 1, AE 2, DF 3, EH 4 }, z 5 })
+    D, E the midpoints of AB, AC; G the foot of the perpendicular from A to line DE; F = 2D − G; H = 2E − G. BC is a CH16.bow
+    bent toward A by `bow`. Stages: 'tri', 'mid', 'foot', 'ends', 'legs', 'quad'.
+    -> { mobs, p(id) -> fn point, stage(name, { runTime 0.8 }) -> Anim, setStage(name) (instant: every stage up to it),
+         stages() -> names on stage, angle(n, { color, label (n), right 'auto', radius 34 }) -> AN.arc (1 ∠FBD, 2 ∠ABC, 3 ∠ACB,
+         4 ∠ECH, 5 ∠GAD, 6 ∠GAE), summitAngle('B' | 'C', o) -> AN.arc (∠FBC, ∠HCB), tri(ids, { fill, opacity 0.15 }) -> { mobs,
+         show, hide, flash, destroy }, seg(id) -> mob ('FH' a VGroup), ticks(id, n) (instant, with show()), flash(ids) -> Anim
+         (ids: points 'A' … 'H' and pairs of them; a drawn segment flashes in its stroke, 'FH' as its parts DF, DE, EH in
+         colors.fh, any other pair as a straight flash in the stroke of the drawn segment it lies on, e.g. DE for DG, AB for
+         AD; an unknown letter throws),
+         show({ upTo 'tri' }) -> Anim (the stages not yet on stage, through upTo), hide, region(pad = 0.6), destroy }
+
+  CH16.table(scene, { cols [2 or 3 strings], rows [{ id, label, cells: [tex | null] }], place 'auto' | 'bottom' | 'top' | 'full',
+             size 18, width null (px), offset { top, bottom, x } (stage px, numbers or functions) })
+    'auto': under the figure (bottom, above the caption) on stages >= 700 px wide, 'full' (centered in the free area, in place of
+    the figure) on narrower ones; under 500 px each row's label sits on its own line above its cells
+    (cells padded 4 px a side, not 10; 4 px clear of the free area's sides, not 8). A null cell is a gray "?".
+    Cells <= 24 characters, row labels <= 44 (as shown). Gray frame and column rules, white headers and cells, gray row labels.
+    -> { show({ runTime 0.8, lag 0.1 }) -> Anim, hide(), addRow(row, { after, runTime 0.6 }) -> Anim, fill(rowId, col, tex,
+         { color, runTime 0.6 }) -> Anim, setCell(rowId, col, tex, { color }) (instant), cell(rowId, col) -> { tex, color, x, y,
+         w, h }, mark(rowId, col) / unmark(rowId, col) (truth-blue frame, instant; kept through hide() and back with show()),
+         strike(rowId, col, { runTime 0.6 }) -> Anim,
+         flash(rowId) -> Anim, shrink() / grow() -> Anim (small and gray in the top-left corner, and back), rows(), inset(),
+         rect(), region(pad), mobs, destroy() }      col is a column index (0-based) or a column's header text.
+```
+
+Usage notes
+- Sphere handles: `const tr = sp.onGreat(n, { from, to }); CH10.handle(scene, sp.at(p3)(), { project: tr, value: (p) => tr.param(p) })`;
+  store `h.p()` in `ctx.store` and restore with `h.setDraft(saved)` (a screen point of the view the beat starts in). `sp.spot(id, p3)` gives
+  a test a target for `h.dragSel`.
+- The two halves of the sphere either side of a great circle with pole n: `sp.cap('up', n)` and `sp.cap('down', CH16.v3.scale(n, -1))`;
+  each fills its visible part in every view (a `sp.poly` fill pushes far points out to the rim, so it cannot draw both).
+- Frame a sphere with `ctx.frameNow(sp.region(0.5), { insets })`: the region is the same in every view, so `turnTo` never reframes.
+- Quad and midfig angles are AN.arcs measured with the bowed summit's tangent; `measures: 'measure'` labels them in whole degrees,
+  `'kind'` with acute / right / obtuse.
+- A table with a readout and W.options on the same stage: `offset: { top: () => rd.inset().top || 0, bottom: () => opts.inset().bottom || 0 }`.
