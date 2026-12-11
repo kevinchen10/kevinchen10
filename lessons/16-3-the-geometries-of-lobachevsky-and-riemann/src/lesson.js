@@ -65,15 +65,16 @@
 
   // ---------------------------------------------------------------- tints: each set colors the symbols of one figure
   const TQ = [['AB', K.gold], ['DC', K.pink]];                       // the Saccheri quadrilateral ABCD (and the posts at the end)
-  const TMID = [['DE', K.gold], ['FH', K.gold], ['BC', K.pink]];     // the midsegment figure
+  const TMID = [['DE', K.gold], ['BC', K.pink]];                     // the midsegment figure (FH joins in th2-sacch, once it is gold)
+  const TFH = [['FH', K.gold]];
   const TLEG = [['AG', TEAL], ['BF', TEAL], ['CH', TEAL]];            // its equal segments, from th2-cong on
   const TYT = [['LN', K.gold], ['NE', K.gold], ['EL', K.gold]];      // the midsegments of △BRI
   const off = (set) => set.map(([p]) => [p, null]);
-  const tintOnly = (ctx, ...sets) => { ctx.tint([...off([...TQ, ...TMID, ...TLEG, ...TYT]), ...sets.flat()]); };
+  const tintOnly = (ctx, ...sets) => { ctx.tint([...off([...TQ, ...TMID, ...TFH, ...TLEG, ...TYT]), ...sets.flat()]); };
 
   // ---------------------------------------------------------------- the Saccheri quadrilateral ABCD
   const QCOL = { base: K.gold, summit: K.pink, angleD: K.lav, angleC: K.lav };
-  const makeQuad = (ctx, bow = 0) => CH16.quad(ctx.scene, { A: FIG.A, B: FIG.B, hA: FIG.LEG, hB: FIG.LEG, bow, colors: QCOL, legTicks: 'auto' });
+  const makeQuad = (ctx, bow = 0) => { const at = FIG.quadAt(ctx); return CH16.quad(ctx.scene, { A: at.A, B: at.B, hA: FIG.LEG, hB: FIG.LEG, bow, colors: QCOL, legTicks: 'auto' }); };
   // the summit angles as lavender arcs, never as squares, each with one equal-tick
   const markSummit = () => {
     S.mD = S.q.mark('D', { color: K.lav, radius: 34, right: false });
@@ -104,9 +105,9 @@
 
   const POST_OPTS = [{ id: 'never', text: 'No, never' }, { id: 'always', text: 'Yes, always' }, { id: 'depends', text: 'It depends on the geometry' }];
   beat('posts-q', {
-    learn: 'Here $AD = BC$ and $AB < DC$. Could the posts stand perpendicular to the floor AB? Tap a box below; we will come back to it.',
+    learn: 'Keep $AD = BC$ and $AB < DC$. Could the posts still stand perpendicular to the floor AB? Tap a box below; we’ll return to it.',
     teach: 'Tap one of the three boxes below.',
-    ask: 'With AD = BC and AB < DC, could the posts stand perpendicular to the floor AB?',
+    ask: 'Keeping AD = BC and AB < DC, could the posts still stand perpendicular to the floor AB?',
     answer: 'Held until the end: it depends on the geometry. Upright posts would make ABCD a Saccheri quadrilateral with base AB, and its summit DC is longer than AB only in Lobachevskian geometry.',
   }, async (ctx) => {
     ctx.say();
@@ -143,7 +144,7 @@
     S.q = makeQuad(ctx, 0);
     markSummit();
     const { card } = newCard(ctx, THM_SA);
-    camNow(ctx, FIG.BOX, card.inset());
+    camNow(ctx, FIG.box(ctx), card.inset());
     await ctx.play(S.q.show({ runTime: 1, lag: 0.3 }));
     await ctx.play(AnimGroup([Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
     await ctx.play(card.show());
@@ -158,7 +159,7 @@
     ctx.say();
     const q = S.q, n = ctx.narrow;
     await ctx.play(cardAway());
-    await ctx.play(cam(ctx, FIG.BOX, null, 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), null, 0.6));
     const word = (s) => FIG.word(ctx, () => q.summit.at(0.5)(), s, 90, { gap: 12, size: n ? 15 : 17 });
     S.wA = word('acute?');
     await ctx.play(q.to({ bow: FIG.BOW }, { runTime: 1.2 }));
@@ -218,7 +219,7 @@
   });
 
   beat('acute-ok', {
-    learn: 'Later, Gauss, Bolyai and Lobachevsky each saw why: the acute case gives a consistent geometry, *Lobachevskian geometry*.',
+    learn: 'Much later, Gauss, Bolyai and Lobachevsky each saw that the acute case never breaks: it starts *Lobachevskian geometry*.',
     teach: 'Acute never broke down.',
     ask: 'What became of the acute case?',
     answer: 'It never led to a contradiction. Gauss, Bolyai and Lobachevsky each saw, independently, that it begins a consistent non-Euclidean geometry, called Lobachevskian geometry.',
@@ -228,8 +229,8 @@
     ctx.scene.remove(...ctx.scene.mobs.slice());
     S.q = makeQuad(ctx, FIG.BOW);
     markSummit();
-    S.who = FIG.word(ctx, [0, FIG.A[1]], 'Gauss, Bolyai, Lobachevsky', 270, { gap: 16, size: ctx.narrow ? 14 : 16 });
-    camNow(ctx, FIG.BOX);
+    S.who = FIG.word(ctx, [0, FIG.quadAt(ctx).A[1]], 'Gauss, Bolyai, Lobachevsky', 270, { gap: 16, size: ctx.narrow ? 14 : 16 });
+    camNow(ctx, FIG.box(ctx));
     await ctx.play(S.q.show({ runTime: 1, lag: 0.3 }));
     await ctx.play(AnimGroup([Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
     await ctx.play(Write(S.who, { runTime: 0.8 }));
@@ -247,7 +248,7 @@
     S.acute = [angleWord(ctx, S.mD, 'acute'), angleWord(ctx, S.mC, 'acute')];
     await ctx.play(AnimGroup(S.acute.map((m) => Write(m, { runTime: 0.5 }))));
     const { card } = newCard(ctx, LOB_POST);
-    await ctx.play(cam(ctx, FIG.BOX, card.inset(), 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), card.inset(), 0.6));
     await ctx.play(card.show());
   });
 
@@ -259,7 +260,7 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(cardAway());
-    await ctx.play(cam(ctx, FIG.BOX, null, 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), null, 0.6));
     await ctx.play(S.q.summit.flash());
     S.chord = FIG.seg(S.q.p('D'), S.q.p('C'), { color: K.muted, width: 1.5, dash: '6 5', z: 4 });
     await ctx.play(Create(S.chord, { runTime: 0.8 }));
@@ -281,7 +282,7 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, TH1_OPTS));
-    await ctx.play(AnimGroup([fadeOf([S.chord, S.acute], 0.4), cam(ctx, FIG.BOX, { bottom: w.inset().bottom }, 0.6)]));
+    await ctx.play(AnimGroup([fadeOf([S.chord, S.acute], 0.4), cam(ctx, FIG.box(ctx), { bottom: w.inset().bottom }, 0.6)]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'longer' });
     ctx.say(TH1_SAY[g] || TH1_SAY.longer, 'Claim: the summit is longer.');
@@ -291,44 +292,57 @@
 
   const THM_USA = { name: 'Unequal Summit Angles Theorem', text: 'If a biperpendicular quadrilateral has unequal summit angles, its legs are unequal too, with the longer leg opposite the larger angle.' };
   beat('th1-need', {
-    learn: 'The Unequal Summit Angles Theorem turns angles into lengths, but it needs unequal angles. Ours are equal. How to get some?',
-    teach: 'We need unequal summit angles.',
+    learn: 'The Unequal Summit Angles Theorem compares legs when summit angles differ. DC and AB aren’t legs, and our angles are equal.',
+    teach: 'It compares legs; needs unequal angles.',
     ask: 'Why can’t the Unequal Summit Angles Theorem be used on ABCD itself?',
-    answer: 'It needs a biperpendicular quadrilateral whose summit angles are unequal, and the summit angles of ABCD are equal.',
+    answer: 'It compares the legs of a biperpendicular quadrilateral whose summit angles are unequal. But DC and AB are not legs of ABCD (they are its summit and base), and ABCD’s summit angles are equal. We need a quadrilateral whose legs are tied to DC and AB, with unequal summit angles.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
     const { card } = newCard(ctx, THM_USA);
-    await ctx.play(cam(ctx, FIG.BOX, card.inset(), 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), card.inset(), 0.6));
     await ctx.play(card.show());
     await ctx.wait(0.4);
     await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
   });
 
   beat('th1-idea', {
-    learn: 'Cut along MN, which is perpendicular to base and summit (Saccheri Midline Theorem). The half CNMB is biperpendicular on MN.',
-    teach: 'Cut along MN; keep CNMB.',
-    ask: 'How does cutting along MN give a biperpendicular quadrilateral with unequal summit angles?',
-    answer: 'M and N are the midpoints of AB and DC; by the Saccheri Midline Theorem MN is perpendicular to both. So in the right half CNMB, NC and MB are both perpendicular to MN: it is biperpendicular on MN, with summit angles ∠C (acute) and ∠B (right).',
+    learn: 'Mark the midpoints M of AB and N of DC. MN ⊥ both (Saccheri Midline Theorem), so CNMB is biperpendicular, base MN.',
+    teach: 'Midpoints M and N; cut along MN.',
+    ask: 'Why is the right half CNMB a biperpendicular quadrilateral?',
+    answer: 'M and N are the midpoints of AB and DC; by the Saccheri Midline Theorem MN is perpendicular to both. So NC and MB are both perpendicular to MN: CNMB is biperpendicular, with base MN.',
   }, async (ctx) => {
     ctx.say();
     const q = S.q, { M, N } = q.mid();
     await ctx.play(cardAway());
-    await ctx.play(cam(ctx, FIG.BOX, null, 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), null, 0.6));
     S.M = q.point('M', M, { name: 'M', labelDir: 270 });
     S.N = q.point('N', N, { name: 'N', labelDir: 90 });
     await ctx.play(AnimGroup([S.M.show(), S.N.show()]));
     S.mn = q.midline({ color: K.text });
     await ctx.play(S.mn.show({ runTime: 0.8 }));
     await ctx.play(q.shade(K.text, { half: 'right', opacity: 0.12 }));
+  });
+
+  beat('th1-why', {
+    learn: 'Why this half? Its legs NC and MB are halves of DC and AB, and its summit angles $\\angle C$ and $\\angle B$ are unequal.',
+    teach: 'Half legs, unequal angles.',
+    ask: 'Why does the half CNMB fix both problems?',
+    answer: 'Its legs NC and MB are halves of DC and AB, so comparing them compares DC and AB. And its summit angles are unequal: ∠C is acute (a summit angle of ABCD), ∠B is right (a base angle of ABCD).',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M, N } = q.mid();
+    const legs = [FIG.seg(N, q.p('C'), { color: K.text, width: 3, z: 7 }), FIG.seg(M, q.p('B'), { color: K.text, width: 3, z: 7 })];
+    await ctx.play(AnimGroup(legs.map((l) => E.ShowPassingFlash(l, { color: K.text, runTime: 0.9 }))));
+    await ctx.play(AnimGroup([q.summit.flash(), E.ShowPassingFlash(q.side('AB'), { color: K.gold, runTime: 0.9 })]));
     await ctx.play(AnimGroup([q.mark('B').flash(), S.mC.flash()]));
   });
 
   // a point a little inside the angle at a corner of the quadrilateral (the start of a gray link to the opposite leg)
   const inside = (v, dx, dy) => () => { const p = S.q.p(v)(); return [p[0] + dx, p[1] + dy]; };
   beat('th1-angles', {
-    learn: 'In CNMB, $\\angle C$ is acute and $\\angle B$ is right: $\\measuredangle B > \\measuredangle C$. So $NC > MB$, by the Unequal Summit Angles Theorem.',
-    teach: '$\\measuredangle B > \\measuredangle C$, so $NC > MB$.',
+    learn: 'In CNMB, $\\angle C$ is acute and $\\angle B$ is right: ${\\measuredangle B > \\measuredangle C}$. So $NC > MB$, by the Unequal Summit Angles Theorem.',
+    teach: '${\\measuredangle B > \\measuredangle C}$, so $NC > MB$.',
     ask: 'In CNMB, which leg is longer, and why?',
     answer: 'NC. Its summit angle at B is right and at C acute, so ∡B > ∡C, and by the Unequal Summit Angles Theorem the leg opposite the larger angle ∠B, which is NC, is longer: NC > MB.',
   }, async (ctx) => {
@@ -340,7 +354,7 @@
     S.nc = FIG.seg(N, q.p('C'), { color: K.text, width: 3, z: 7 });
     await ctx.play(E.ShowPassingFlash(S.nc, { color: K.text, runTime: 0.9 }));
     const eq = (S.eqs = eqsOf(ctx));
-    await ctx.play(cam(ctx, FIG.BOX, eq.inset(), 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), eq.inset(), 0.6));
     await ctx.play(eq.add('NC > MB', { id: 'l' }).anim);
   });
 
@@ -376,13 +390,28 @@
     await ctx.play(AnimGroup([q.shade(null), fadeOf(S.halves.map((t) => t.mobs), 0.4), S.mn.hide(), S.M.hide(), S.N.hide()]));
     await ctx.play(AnimGroup([q.summit.flash(), E.ShowPassingFlash(q.side('AB'), { color: K.gold, runTime: 0.9 })]));
     const { card } = newCard(ctx, THM_L1);
-    await ctx.play(cam(ctx, FIG.BOX, ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(cam(ctx, FIG.box(ctx), ins(eq.inset(), card.inset()), 0.6));
     await ctx.play(card.show());
   });
 
   // ================================================================== the Lobachevskian Midsegment Theorem
-  const MF = FIG.MID;
-  const makeMid = (ctx) => CH16.midfig(ctx.scene, { A: MF.A, B: MF.B, C: MF.C, bow: MF.bow, colors: { de: K.gold, bc: K.pink, fh: K.gold } });
+  // the figure draws no names and no ticks of its own: the lesson places them, so D and E sit above line FH, clear of the slanted
+  // sides, and the midpoint ticks of AB and AC can leave before the ticks of DF = DG and EH = EG arrive
+  const MID_HEAD = { A: 90, B: 225, C: 315, D: 118, E: 62, G: 270, F: 135, H: 45 };
+  const makeMid = (ctx) => {
+    const MF = FIG.midAt(ctx);
+    const m = CH16.midfig(ctx.scene, { A: MF.A, B: MF.B, C: MF.C, bow: MF.bow, names: false, ticks: { AD: 0, AE: 0, DF: 0, EH: 0 }, colors: { de: K.gold, bc: K.pink, fh: K.gold } });
+    const P = (id) => m.p(id), sc = ctx.scene;
+    S.mNames = {};
+    for (const id of Object.keys(MID_HEAD)) S.mNames[id] = FIG.name(ctx, P(id), id, MID_HEAD[id], { gap: 8 });
+    // a point t of the way from p to q: the ticks on DF and EH sit a little nearer D and E, clear of the right angles at F and H
+    const at = (p, q, t) => () => { const a = p(), b = q(); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    S.tMid = [[P('A'), P('D'), 1], [P('D'), P('B'), 1], [P('A'), P('E'), 2], [P('E'), P('C'), 2]].map(([p, q, k]) => CH5.ticks(sc, p, q, k, { color: K.text }));
+    S.tEnds = [[P('D'), at(P('D'), P('F'), 0.84), 1], [P('D'), P('G'), 1], [P('G'), P('E'), 2], [P('E'), at(P('E'), P('H'), 0.84), 2]].map(([p, q, k]) => CH5.ticks(sc, p, q, k, { color: K.text }));
+    return m;
+  };
+  // a stage of the figure, then the names it brings
+  const stageOf = (m, name, ids, runTime = 0.8) => Succession([m.stage(name, { runTime }), AnimGroup(ids.map((i) => Write(S.mNames[i], { runTime: 0.4 })))]);
   const TH2_OPTS = [{ id: 'less', text: '\\text{Less than } \\tfrac12 BC', tex: true }, { id: 'half', text: '\\text{Exactly } \\tfrac12 BC', tex: true }, { id: 'more', text: '\\text{More than } \\tfrac12 BC', tex: true }];
   const TH2_SAY = {
     less: 'Yes. The Midsegment Theorem was proved with a parallelogram, so with parallels. Here DE comes out shorter. Let’s see why.',
@@ -390,7 +419,7 @@
     more: 'It goes the other way: DE comes out shorter than half of BC. Let’s see why.',
   };
   beat('th2-q', {
-    learn: 'Midpoints D and E of AB and AC make DE a midsegment of △ABC. In Euclidean geometry, DE is half of BC. Here? Tap a box below.',
+    learn: 'D, E are the midpoints of AB, AC. In Euclidean geometry, the midsegment DE is half of BC. In Lobachevskian geometry? Tap a box below.',
     teach: 'Tap less, exactly or more.',
     ask: 'In Lobachevskian geometry, how does the midsegment DE of △ABC compare with half of BC?',
     answer: 'DE is less than ½BC. The Midsegment Theorem (DE = ½BC) was proved with a parallelogram, which needs the Parallel Postulate.',
@@ -400,9 +429,10 @@
     ctx.say();
     const m = (S.mf = makeMid(ctx));
     const w = (S.opts = options(ctx, TH2_OPTS));
-    camNow(ctx, FIG.MID_BOX, { bottom: w.inset().bottom });
-    await ctx.play(m.stage('tri', { runTime: 0.9 }));
-    await ctx.play(m.stage('mid', { runTime: 0.8 }));
+    camNow(ctx, FIG.midBox(ctx), { bottom: w.inset().bottom });
+    await ctx.play(stageOf(m, 'tri', ['A', 'B', 'C'], 0.9));
+    await ctx.play(stageOf(m, 'mid', ['D', 'E']));
+    await ctx.play(AnimGroup(S.tMid.map((t) => t.show())));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'less' });
     ctx.say(TH2_SAY[g] || TH2_SAY.less, 'Claim: $DE < \\tfrac12 BC$.');
@@ -418,8 +448,8 @@
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
-    await ctx.play(cam(ctx, FIG.MID_BOX, null, 0.6));
-    const B = MF.B, C = MF.C, y = 0.5;
+    await ctx.play(cam(ctx, FIG.midBox(ctx), null, 0.6));
+    const m = S.mf, B = m.p('B')(), C = m.p('C')(), y = m.p('D')()[1];
     S.ghost = E.Poly([B, [B[0], y], [C[0], y], C], { closed: false, stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
     await ctx.play(Create(S.ghost, { runTime: 1.2 }));
     await ctx.wait(0.6);
@@ -427,15 +457,29 @@
   });
 
   beat('th2-build', {
-    learn: 'Drop AG perpendicular to line DE. Mark F and H on it with DF = DG and EH = EG, so FH is twice DE. Then draw BF and CH.',
-    teach: 'Build G, F, H; draw BF, CH.',
-    ask: 'How are G, F and H chosen, and why?',
-    answer: 'G is the foot of the perpendicular from A to line DE. F and H lie on that line with DF = DG and EH = EG, so that FH = 2DE. BF and CH then close a quadrilateral on the summit BC.',
+    learn: 'Drop AG ⊥ line DE, meeting it at G. We’ll copy this right angle to two new points on the line, F and H.',
+    teach: 'Drop AG ⊥ line DE.',
+    ask: 'Why drop a perpendicular from A to line DE?',
+    answer: 'G is the foot of the perpendicular from A to line DE. Its right angle is what congruent triangles will copy to F and H, so that BF and CH stand perpendicular to line DE.',
   }, async (ctx) => {
     ctx.say();
     const m = S.mf;
-    await ctx.play(m.stage('foot', { runTime: 0.8 }));
-    await ctx.play(m.stage('ends', { runTime: 0.8 }));
+    // the midpoints have done their work: their ticks leave, so only the ticks of the next step remain
+    await ctx.play(AnimGroup(S.tMid.map((t) => t.hide())));
+    await ctx.play(stageOf(m, 'foot', ['G']));
+    await ctx.play(AnimGroup([m.flash(['G']), Indicate(S.mNames.G, { scale: 1.3, runTime: 0.8 })]));
+  });
+
+  beat('th2-ends', {
+    learn: 'Mark F and H on line DE with DF = DG and EH = EG, so FH will be twice DE. Then draw BF and CH.',
+    teach: 'Mark F and H; draw BF and CH.',
+    ask: 'How are F and H chosen, and why?',
+    answer: 'F and H lie on line DE with DF = DG and EH = EG, so that FH = 2DE. BF and CH then close a quadrilateral on the summit BC.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf;
+    await ctx.play(stageOf(m, 'ends', ['F', 'H']));
+    await ctx.play(AnimGroup(S.tEnds.map((t) => t.show())));
     await ctx.play(m.stage('legs', { runTime: 0.8 }));
   });
 
@@ -469,11 +513,12 @@
   });
 
   beat('th2-sacch', {
-    learn: '$\\angle F$ and $\\angle H$ match the right angle at G, so they are right too. So BFHC is a Saccheri quadrilateral with base FH and summit BC.',
+    learn: '$\\angle F$ and $\\angle H$ copy the right angle at G. So BFHC is a Saccheri quadrilateral: base FH, summit BC (bent only to picture acute angles).',
     teach: 'BFHC is a Saccheri quadrilateral.',
     ask: 'Why is BFHC a Saccheri quadrilateral, and which sides are its base and summit?',
-    answer: '∠F matches ∠G in △BDF ≅ △ADG and ∠H matches ∠G in △CEH ≅ △AEG, so both are right angles: BF and CH are perpendicular to FH, and BF = CH. Its base is FH and its summit BC.',
+    answer: '∠F matches ∠G in △BDF ≅ △ADG and ∠H matches ∠G in △CEH ≅ △AEG, so both are right angles: BF and CH are perpendicular to FH, and BF = CH. Its base is FH and its summit BC. Like DC before, BC is drawn bent only to picture acute summit angles on flat paper.',
   }, async (ctx) => {
+    ctx.tint(TFH);
     ctx.say();
     const m = S.mf;
     await ctx.play(m.stage('quad', { runTime: 0.8 }));
@@ -493,22 +538,22 @@
     const m = S.mf;
     const { card } = newCard(ctx, THM_L1);
     const eq = (S.eqs = eqsOf(ctx));
-    await ctx.play(cam(ctx, FIG.MID_BOX, ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(cam(ctx, FIG.midBox(ctx), ins(eq.inset(), card.inset()), 0.6));
     await ctx.play(card.show());
     await ctx.play(AnimGroup([S.sB.flash(), S.sC.flash()]));
     await ctx.play(eq.add(`${pk('BC')} > ${gd('FH')}`, { id: 'bc' }).anim);
   });
 
   beat('th2-fh', {
-    learn: 'Measure FH in pieces: $FD + DG + GE + EH$. Since FD = DG and EH = GE, that is $DG + DG + GE + GE$.',
-    teach: '$FH = DG + DG + GE + GE$.',
+    learn: 'Measure FH in pieces: ${FD + DG + GE + EH}$. Since FD = DG and EH = GE, that is ${DG + DG + GE + GE}$.',
+    teach: 'FH in pieces: two DG’s, two GE’s.',
     ask: 'Why is FH = DG + DG + GE + GE?',
     answer: 'F, D, G, E and H lie in that order on one line, so FH = FD + DG + GE + EH; and F and H were placed so that FD = DG and EH = GE.',
   }, async (ctx) => {
     ctx.say();
     const m = S.mf, eq = S.eqs;
     await ctx.play(cardAway());
-    await ctx.play(cam(ctx, FIG.MID_BOX, eq.inset(), 0.6));
+    await ctx.play(cam(ctx, FIG.midBox(ctx), eq.inset(), 0.6));
     await ctx.play(eq.add(`${gd('FH')} = FD + DG + GE + EH`, { id: 'fh' }).anim);
     for (const s of ['FD', 'DG', 'GE', 'EH']) await ctx.play(m.flash([s]));
     const nt = eq.note('FD = DG, \\;\\; EH = GE', { id: 'n2', near: 'fh' });
@@ -530,8 +575,8 @@
 
   const THM_L2 = { name: 'Lobachevskian Midsegment Theorem', text: 'In Lobachevskian geometry, every midsegment of a triangle is shorter than half of the third side.' };
   beat('th2-de', {
-    learn: 'G lies between D and E, so $DG + GE = DE$. Two DG’s and two GE’s make two DE’s: $FH = 2DE$.',
-    teach: '$FH = 2DE$.',
+    learn: 'G lies between D and E, so ${DG + GE = DE}$. Two DG’s and two GE’s make two DE’s: ${FH = 2\\,DE}$.',
+    teach: '${FH = 2\\,DE}$.',
     ask: 'Why is FH = 2DE?',
     answer: 'FH = 2DG + 2GE = 2(DG + GE), and since G is between D and E, DG + GE = DE. So FH = 2DE.',
   }, async (ctx) => {
@@ -543,20 +588,29 @@
     await ctx.play(eq.replace('fh', `${gd('FH')} = 2${gd('DE')}`, { extra: [nt.label], key: [[null, 'DE']], runTime: 1.2 }));
   });
 
-  beat('th2-done', {
-    learn: 'So $BC > FH = 2DE$. Halve both sides: $DE < \\tfrac12 BC$. This is the *Lobachevskian Midsegment Theorem*.',
-    teach: '$DE < \\tfrac12 BC$, in this geometry.',
-    ask: 'What does the Lobachevskian Midsegment Theorem say, and how does it follow?',
-    answer: 'BC > FH and FH = 2DE, so BC > 2DE; halving, DE < ½BC. In Lobachevskian geometry every midsegment of a triangle is shorter than half of the third side.',
+  beat('th2-chain', {
+    learn: 'Chain the two lines: ${BC > FH}$ and ${FH = 2\\,DE}$, so ${BC > 2\\,DE}$.',
+    teach: '${BC > 2\\,DE}$.',
+    ask: 'How do BC > FH and FH = 2DE combine?',
+    answer: 'FH and 2DE are the same length, so 2DE can take the place of FH: BC > 2DE.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs;
     await ctx.play(eq.remove('n3'));
     await ctx.play(eq.merge(['bc', 'fh'], `${pk('BC')} > 2${gd('DE')}`, { runTime: 1.2 }));
-    await ctx.wait(0.3);
-    await ctx.play(eq.replace('bc', `${gd('DE')} < \\tfrac12 ${pk('BC')}`, { runTime: 1.2 }));
+  });
+
+  beat('th2-done', {
+    learn: 'Halve both sides: ${\\tfrac12 BC > DE}$, that is, ${DE < \\tfrac12 BC}$. This is the *Lobachevskian Midsegment Theorem*.',
+    teach: '${DE < \\tfrac12 BC}$, in this geometry.',
+    ask: 'What does the Lobachevskian Midsegment Theorem say, and how does it follow?',
+    answer: 'Halving both sides of BC > 2DE gives ½BC > DE, that is, DE < ½BC. In Lobachevskian geometry every midsegment of a triangle is shorter than half of the third side.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.replace('bc', `\\tfrac12 ${pk('BC')} > ${gd('DE')}`, { runTime: 1.2 }));
     const { card } = newCard(ctx, THM_L2);
-    await ctx.play(cam(ctx, FIG.MID_BOX, ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(cam(ctx, FIG.midBox(ctx), ins(eq.inset(), card.inset()), 0.6));
     await ctx.play(card.show());
   });
 
@@ -564,10 +618,10 @@
   const MID_THM = { name: 'The Midsegment Theorem', text: 'A midsegment of a triangle is parallel to the third side and half as long.' };
   const PP = { name: 'Parallel Postulate', text: 'Through a point not on a line, there is exactly one line parallel to the line.' };
   beat('contradict', {
-    learn: 'The new theorems clash only with results that rest on the Parallel Postulate. Here, through a point off a line, there is more than one parallel.',
-    teach: 'Lobachevskian: more than one parallel.',
+    learn: 'The new theorems clash only with results built on the Parallel Postulate, like the Midsegment Theorem. So here that postulate fails.',
+    teach: 'They clash only with the Parallel Postulate.',
     ask: 'Do the Lobachevskian theorems contradict Euclidean geometry?',
-    answer: 'Only the Euclidean theorems that rest on the Parallel Postulate, such as the Midsegment Theorem. They fit a geometry in which a point off a line has more than one parallel, as Lobachevskian geometry does.',
+    answer: 'Only the Euclidean theorems that rest on the Parallel Postulate, such as the Midsegment Theorem. So in Lobachevskian geometry the Parallel Postulate, “exactly one parallel”, cannot hold.',
   }, async (ctx) => {
     tintOnly(ctx);
     ctx.say();
@@ -582,6 +636,17 @@
     S.st1 = FIG.strikeWords(ctx, c1, 'half', 'long');
     S.st2 = FIG.strikeWords(ctx, c2, 'exactly', 'one');
     await ctx.play(AnimGroup(S.st1.map((m) => Create(m, { runTime: 0.6 }))));
+    await ctx.wait(0.3);
+    await ctx.play(c2.flash());
+  });
+
+  beat('contradict-more', {
+    learn: 'Yet one parallel through a point off a line can be proved without that postulate. So here there is more than one.',
+    teach: 'One parallel exists, so more than one.',
+    ask: 'Why does Lobachevskian geometry have more than one parallel, rather than none?',
+    answer: 'One parallel through a point off a line can be proved to exist without the Parallel Postulate, so it exists here too. The postulate’s “exactly one” fails, so there is more than one.',
+  }, async (ctx) => {
+    ctx.say();
     await ctx.play(AnimGroup(S.st2.map((m) => Create(m, { runTime: 0.6 }))));
   });
 
@@ -644,10 +709,10 @@
   });
 
   beat('riemann2', {
-    learn: 'No parallels amounts to obtuse summit angles. With the earlier theorems kept, that can’t happen: so Saccheri ruled it out.',
+    learn: 'No parallels goes with obtuse summit angles. But one parallel can be proved without the Parallel Postulate, so Saccheri ruled it out.',
     teach: 'No parallels: obtuse angles.',
     ask: 'Why could Saccheri rule out the obtuse case?',
-    answer: 'Obtuse summit angles amount to having no parallels, and that contradicts theorems proved before the Parallel Postulate, such as the Exterior Angle Theorem. Keeping those theorems, the obtuse case breaks down.',
+    answer: 'Obtuse summit angles go with having no parallels. But one parallel through a point off a line can be proved without the Parallel Postulate, from theorems such as the Exterior Angle Theorem. Keeping those theorems, the obtuse case breaks down.',
   }, async (ctx) => {
     ctx.say();
     await wipe(ctx);
@@ -712,10 +777,10 @@
     await ctx.play(LaggedStart(parts.map((o) => o.show({ runTime: 0.6 })), { lagRatio: 0.15 }));
   });
 
-  const HEIGHTS = (k) => `heights tried: ${Math.min(k, 2)} of 2`;
+  const HEIGHTS = (k) => `a low C and a high C: ${Math.min(k, 2)} of 2`;
   beat('sphere-sacch', {
-    learn: 'Drag the white dot at C up and down its line; D follows. Compare the summit DC with the base AB, and watch the summit angles.',
-    teach: 'Drag the white dot C up and down its line.',
+    learn: 'Drag the white dot at C low, then high; D follows. Compare the summit DC with the base AB, and watch the summit angles.',
+    teach: 'Drag the white dot C low, then high.',
     ask: 'As C moves, how do the summit angles and the summit compare with the right angle and the base?',
     answer: 'The summit angles are always obtuse (about 106° at latitude 30°, about 117° at 60°), and the summit is always shorter than the base (about 2.69 and 1.52 against 3.14).',
   }, async (ctx) => {
@@ -766,7 +831,7 @@
     { id: 'sum', label: 'summit angles of a Saccheri quadrilateral', cells: ['\\text{right}', '\\text{acute}', '\\text{obtuse}'] },
   ];
   beat('table', {
-    learn: 'The three geometries side by side. In each column, each statement proves the other: change one, and you change geometry.',
+    learn: 'Three geometries side by side. In each column, either fact can be proved from the other.',
     teach: 'The three geometries side by side.',
     ask: 'How do the three geometries differ?',
     answer: 'Parallels through a point off a line: exactly one (Euclidean), more than one (Lobachevskian), none (Riemannian). Summit angles of a Saccheri quadrilateral: right, acute, obtuse. In each geometry either statement can be proved from the other.',
@@ -789,9 +854,9 @@
   const YT = FIG.BRI;
   const YT_OPTS = [{ id: 'less', text: 'Less than 15' }, { id: 'eq', text: 'Exactly 15' }, { id: 'more', text: 'More than 15' }];
   const YT_SAY = {
-    less: 'Yes. Each side of △LNE is a midsegment, shorter than half the side it doesn’t touch: in all, less than 6 + 4 + 5 = 15.',
-    eq: 'Exactly 15 is the Euclidean answer, half of 30. Here each midsegment is less than half its third side, so the total is under 15.',
-    more: 'Each midsegment is shorter than half the side it doesn’t touch, so the perimeter is less than 6 + 4 + 5 = 15.',
+    less: 'Yes. Each side of △LNE is a midsegment, shorter than half the side it doesn’t touch: in all, less than ${6 + 4 + 5 = 15}$.',
+    eq: 'Exactly 15 is the Euclidean answer, half of 30. Here each midsegment is less than half the side it doesn’t touch, so the total is under 15.',
+    more: 'Each midsegment is shorter than half the side it doesn’t touch, so the perimeter is less than ${6 + 4 + 5 = 15}$.',
   };
   beat('your-turn', {
     learn: 'Your turn. A Lobachevskian triangle has sides 8, 10 and 12, and midpoints L, N, E. Perimeter of △LNE? Tap a box below.',
@@ -834,7 +899,7 @@
 
   beat('your-turn-why', {
     learn: '“Exactly 15” uses the Midsegment Theorem, a Euclidean result. Here $LN < 6$, $NE < 4$ and $EL < 5$, so the sum is under 15.',
-    teach: '$LN + NE + EL < 15$.',
+    teach: '${LN + NE + EL < 15}$.',
     ask: 'Why is “exactly 15” a tempting wrong answer, and what is right?',
     answer: '15 is half of 8 + 10 + 12 = 30, as the Midsegment Theorem would give; but that theorem rests on the Parallel Postulate. In Lobachevskian geometry each midsegment is less than half the side it does not touch: LN < 6 (half of BI), NE < 4 (half of BR), EL < 5 (half of RI). So LN + NE + EL < 15.',
   }, async (ctx) => {

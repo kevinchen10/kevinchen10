@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 43;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -167,7 +167,7 @@ test('Saccheri\'s cases: acute is told it never broke down; the summit claim and
   await c.ctx.close();
 });
 
-test('the summit proof ends at DC > AB; the midsegment proof runs FH = 2DE to DE < ½BC', async () => {
+test('the summit proof ends at DC > AB; the midsegment proof runs FH = 2DE to ½BC > DE', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'th1-angles')); await settle(page); await page.waitForTimeout(2500);
   assert.match(await readout(page), /NC>MB/);
@@ -182,9 +182,11 @@ test('the summit proof ends at DC > AB; the midsegment proof runs FH = 2DE to DE
   assert.match(await readout(page), /FH=2DG\+2GE/);
   await goTo(page, await idx(page, 'th2-de')); await settle(page); await page.waitForTimeout(2500);
   assert.match(await readout(page), /FH=2DE/);
+  await goTo(page, await idx(page, 'th2-chain')); await settle(page); await page.waitForTimeout(3000);
+  assert.match(await readout(page), /BC>2DE/);
   await goTo(page, await idx(page, 'th2-done')); await settle(page); await page.waitForTimeout(3000);
   r = await readout(page);
-  assert.match(r, /DE<(12|21)BC/); assert.match(r, /LobachevskianMidsegmentTheorem/);
+  assert.match(r, /(12|21)BC>DE/); assert.match(r, /LobachevskianMidsegmentTheorem/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -196,12 +198,12 @@ test('the sphere: at latitude 30 the summit angles are 106.1°, base 3.14, summi
   assert.match(r, /∡D=∡C=106\.1°/); assert.match(r, /baseAB=3\.14/); assert.match(r, /summitDC=2\.69/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="C"]', '[data-spot="low"]');
-  assert.match(await bodyText(page), /heights tried: 1 of 2/);
+  assert.match(await bodyText(page), /a low C and a high C: 1 of 2/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="C"]', '[data-spot="high"]');
   r = await readout(page);
   assert.match(r, /∡D=∡C=11[67]\.\d°/); assert.match(r, /summitDC=1\.[45]\d/);
-  assert.match(await bodyText(page), /heights tried: 2 of 2/);
+  assert.match(await bodyText(page), /a low C and a high C: 2 of 2/);
   assert.equal(await nextLocked(page), false);
   assert.match(await captionOf(page), /^Its summit angles are always obtuse, and its summit is always shorter than its base\.$/);
   assert.deepEqual(errors, []);
@@ -210,7 +212,7 @@ test('the sphere: at latitude 30 the summit angles are 106.1°, base 3.14, summi
 
 test('your turn: "Exactly 15" gets its own explanation and a red cross; "Less than 15" is right; then the sum under 15', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'eq');
-  assert.match(await captionOf(a.page), /^Exactly 15 is the Euclidean answer, half of 30\. Here each midsegment is less than half its third side, so the total is under 15\./);
+  assert.match(await captionOf(a.page), /^Exactly 15 is the Euclidean answer, half of 30\. Here each midsegment is less than half the side it doesn’t touch, so the total is under 15\./);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   await a.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'less');
@@ -230,7 +232,7 @@ test('first-timer order, US spelling, one confession, and the cards with their n
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('posts', 'posts-q'); before('recall', 'three-cases'); before('plan', 'which-q'); before('acute-ok', 'postulate'); before('postulate', 'confess');
-  before('th1-q', 'th1-need'); before('th1-need', 'th1-idea'); before('th1-idea', 'th1-angles'); before('th1-done', 'th2-q'); before('th2-q', 'th2-idea'); before('th2-idea', 'th2-build');
+  before('th1-q', 'th1-need'); before('th1-need', 'th1-idea'); before('th1-idea', 'th1-why'); before('th1-why', 'th1-angles'); before('th1-done', 'th2-q'); before('th2-q', 'th2-idea'); before('th2-idea', 'th2-build'); before('th2-build', 'th2-ends'); before('th2-ends', 'th2-cong'); before('th2-chain', 'th2-done'); before('contradict', 'contradict-more');
   before('th2-done', 'contradict'); before('riemann', 'riemann3'); before('sphere-model', 'sphere-sacch'); before('table', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'posts-resolve');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);

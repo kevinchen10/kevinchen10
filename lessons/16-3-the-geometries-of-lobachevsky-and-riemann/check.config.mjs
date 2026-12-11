@@ -21,9 +21,9 @@ const MID = [[-4.2, -2.5], [3.6, 3.4]];
 const SPHERE = [[-3.4, -3.4], [3.4, 3.4]];
 const BRI = [[-3.8, -2.7], [3.8, 2.0]];
 const PEAKS = [[-4.8, -2.4], [4.8, 2.6]];
-const BY = { quote: null, contradict: null, takeaway: null, teaser: PEAKS, posts: POSTS, 'posts-q': POSTS, 'posts-resolve': POSTS,
+const BY = { quote: null, contradict: null, 'contradict-more': null, takeaway: null, teaser: PEAKS, posts: POSTS, 'posts-q': POSTS, 'posts-resolve': POSTS,
   'three-cases': CASES, plan: CASES, 'which-q': CASES, riemann2: CASES, riemann3: CASES, 'your-turn': BRI, 'your-turn-why': BRI };
-for (const id of ['th2-q', 'th2-idea', 'th2-build', 'th2-cong', 'th2-sacch', 'th2-bc', 'th2-fh', 'th2-sum', 'th2-de', 'th2-done']) BY[id] = MID;
+for (const id of ['th2-q', 'th2-idea', 'th2-build', 'th2-ends', 'th2-cong', 'th2-sacch', 'th2-bc', 'th2-fh', 'th2-sum', 'th2-de', 'th2-chain', 'th2-done']) BY[id] = MID;
 for (const id of ['riemann', 'riemann-ext', 'sphere-model', 'sphere-sacch', 'table']) BY[id] = SPHERE;
 
 export default {

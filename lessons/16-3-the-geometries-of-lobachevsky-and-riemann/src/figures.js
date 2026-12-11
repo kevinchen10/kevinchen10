@@ -1,6 +1,6 @@
 // Line art and world constants for "The Geometries of Lobachevsky and Riemann" (window.FIG): the stand-in house on four slanted
 // posts (the hook), the Saccheri quadrilateral's world numbers, the three small cases (right, acute, obtuse), the midsegment
-// figure's numbers, the triangle BRI with sides 8, 10 and 12 (the your-turn), the sphere's Saccheri quadrilateral, and the three
+// figure's numbers (narrower on a phone), the triangle BRI with sides 8, 10 and 12 (the your-turn), the sphere's Saccheri quadrilateral, and the three
 // mountain tops of the teaser. All drawings are new: white strokes for what the geometry uses, gray for helpers; the quantity
 // colors are passed in by the lesson.
 (function (root) {
@@ -154,6 +154,9 @@
   F.LEG = 3;
   F.BOW = 0.08;                              // the summit's middle 0.48 nearer the base; summit angles ≈ 71.8°
   F.BOX = [-4, -2.3, 4, 2.6];
+  // on a narrow stage the base is 4.4 instead of 6, so the quadrilateral fills more of a phone's width
+  F.quadAt = (ctx) => (ctx.narrow ? { A: [-2.2, -1.5], B: [2.2, -1.5] } : { A: F.A, B: F.B });
+  F.box = (ctx) => (ctx.narrow ? [-2.9, -2.3, 2.9, 2.6] : F.BOX);
 
   // ---------------------------------------------------------------- the three cases: right, acute, obtuse
   F.CASES = { xs: [-3.2, 0, 3.2], y: -0.6, base: 2.4, leg: 1.6, bows: [0, 0.08, -0.08], words: ['right', 'acute', 'obtuse'] };
@@ -196,6 +199,10 @@
   // ---------------------------------------------------------------- the midsegment figure
   F.MID = { A: [0, 3], B: [-3.5, -2], C: [2.8, -2], bow: 0.06 };
   F.MID_BOX = [-4.2, -2.5, 3.6, 3.4];
+  // on a narrow stage the triangle is narrower and taller, and its box hugs it, so it fills more of a phone's screen
+  F.MID_NARROW = { A: [0, 3.3], B: [-2.9, -2.1], C: [2.3, -2.1], bow: 0.06 };
+  F.midAt = (ctx) => (ctx.narrow ? F.MID_NARROW : F.MID);
+  F.midBox = (ctx) => (ctx.narrow ? [-3.55, -2.5, 2.95, 3.75] : F.MID_BOX);
 
   // ---------------------------------------------------------------- the sphere
   F.R = 3;
