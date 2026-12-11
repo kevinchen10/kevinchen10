@@ -670,5 +670,53 @@
     "attributed": false,
     "ask": "With only a straightedge and a compass, which two moves does every construction use?",
     "answer": "Drawing a straight line through two points and drawing a circle around a point; every construction is a chain of these."
+  },
+  "14-1-regular-polygons": {
+    "text": "In a given circle to inscribe an equilateral and equiangular hexagon.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book IV, Proposition 15 (Heath translation)",
+    "attributed": false,
+    "ask": "What two properties must the hexagon have to count as regular, and why does Euclid name both?",
+    "answer": "All sides equal and all angles equal. Equal sides alone allow a squashed rhombus-like shape; equal angles alone allow a rectangle, so a regular polygon needs both."
+  },
+  "14-2-the-perimeter-of-a-regular-polygon": {
+    "text": "The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.",
+    "who": "Archimedes (c. 287–212 BCE)",
+    "source": "Measurement of a Circle, Proposition 3 (Heath translation, 1897)",
+    "attributed": false,
+    "ask": "Archimedes trapped this ratio using polygons with 96 sides. Why is a perimeter the natural thing to compute for a polygon?",
+    "answer": "A regular polygon has equal sides, so its perimeter is just the number of sides times one side length. Polygons inside and outside the circle give lower and upper bounds."
+  },
+  "14-3-the-area-of-a-regular-polygon": {
+    "text": "The area of any circle is equal to a right-angled triangle in which one of the sides about the right angle is equal to the radius, and the other to the circumference.",
+    "who": "Archimedes (c. 287–212 BCE)",
+    "source": "Measurement of a Circle, Proposition 1 (Heath translation, 1897)",
+    "attributed": false,
+    "ask": "Cut a regular polygon into triangles from its center. What do the triangle heights and the bases add up to?",
+    "answer": "The heights are all the apothem and the bases add up to the perimeter, so the area is half the apothem times the perimeter, the same shape of result Archimedes found for the circle."
+  },
+  "14-4-limits": {
+    "text": "Quantities, and the ratios of quantities, which in any finite time converge continually to equality, … become ultimately equal.",
+    "who": "Isaac Newton (1643–1727)",
+    "source": "Principia, Book I, Lemma I (Motte translation, 1729)",
+    "attributed": false,
+    "ask": "As a regular polygon gains sides, its perimeter keeps growing. In what sense does it still approach something?",
+    "answer": "It gets closer to a fixed value, the circle’s circumference, closer than any gap you name. That fixed value is the limit, even though the perimeter never needs to reach it."
+  },
+  "14-5-the-circumference-and-area-of-a-circle": {
+    "text": "Circles are to one another as the squares on the diameters.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book XII, Proposition 2 (Heath translation)",
+    "attributed": false,
+    "ask": "If you double a circle’s diameter, what happens to its area, and what does that say about the formula πr²?",
+    "answer": "The area becomes four times as large, because it depends on the square of the diameter. That matches πr², where r is squared."
+  },
+  "14-6-sectors-and-arcs": {
+    "text": "In equal circles angles have the same ratio as the circumferences on which they stand, whether they stand at the centres or at the circumferences.",
+    "who": "Euclid (fl. c. 300 BCE)",
+    "source": "Elements, Book VI, Proposition 33 (Heath translation)",
+    "attributed": false,
+    "ask": "If a central angle is 90°, what fraction of the circle’s circumference is its arc, and of its area is its sector?",
+    "answer": "One quarter of each, because 90° is 90/360 of the full turn. The arc and the sector both scale with the angle."
   }
 }
