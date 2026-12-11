@@ -16,7 +16,7 @@ const BOXES = {
   direction: PAR, 'par-explore': PAR,
   'need-par': PROOF, 'idea-par': PROOF, triangles: PROOF, corr: PROOF, 'asa-guess': PROOF, divide: PROOF, 'm-equal': PROOF, 'card-par': PROOF,
   'perp-explore': PERP, 'product-guess': PERP,
-  'need-perp': PP, 'idea-perp': PP, cut: PP, altitude: PP, 'which-result': PP, 'mean-eq': PP, 'read-m1': PP, 'read-m2': PP, m1: PP, 'm2-flip': PP, product: PP, 'card-perp': PP,
+  'need-perp': PP, 'idea-perp': PP, cut: PP, altitude: PP, 'which-result': PP, 'mean-eq': PP, 'read-m1': PP, 'read-m2': PP, m1: PP, 'm2-solve': PP, 'm2-flip': PP, 'sub-m2': PP, product: PP, 'card-perp': PP,
   nonvertical: [[-5, -3.5], [5, 3.5]],
   'your-turn': YS, 'your-turn-why': YT,
   teaser: [[-4, -4], [58, 49]],

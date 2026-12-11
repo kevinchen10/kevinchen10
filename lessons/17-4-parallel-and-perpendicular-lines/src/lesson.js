@@ -42,7 +42,7 @@
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors (at most
   // three tinted quantities in any caption)
   const PATTERNS = ['m_1', 'm_2', '\\tfrac{4}{5}', '-\\tfrac{5}{4}', 'QR', 'TU', 'PR', 'SU', '\\angle 1', '\\angle 2', 'GK', 'FK', 'KH',
-    '\\tfrac{3}{5}', '-\\tfrac{5}{3}', '\\tfrac{5}{3}', 'run', 'runs', 'rise', 'rises'];
+    '\\tfrac{3}{5}', '-\\tfrac{5}{3}', '\\tfrac{5}{3}', 'run', 'runs', 'rise', 'rises', 'y + 2', 'y = 23'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p, sc) => [p, K.gold, sc], TP = (p, sc) => [p, K.pink, sc], TT = (p, sc) => [p, K.teal, sc], TL = (p, sc) => [p, K.lav, sc], TV = (p, sc) => [p, K.violet, sc];
   // the explore counter, just above the caption band
@@ -61,8 +61,9 @@
   const slopeTag = (ctx, tex, at, color) => new Label(col(color, tex), { at, size: sizeOf(ctx, 22, 17), color, z: 22 });
 
   // ---------------------------------------------------------------- the two theorems
-  const CARD_PAR = { name: 'Parallel Slopes Theorem', text: 'Two lines that aren\'t vertical are parallel iff they have the same slope: ${m_1 = m_2}$.' };
-  const CARD_PERP = { name: 'Perpendicular Slopes Theorem', text: 'Two lines that aren\'t vertical are perpendicular iff their slopes multiply to −1: ${m_1\\,m_2 = -1}$.' };
+  // m₁ and m₂ in their colors on the cards too, as in the equation column beside them (braced, so the equation never breaks)
+  const CARD_PAR = { name: 'Parallel Slopes Theorem', text: `Two lines that aren't vertical are parallel iff they have the same slope: \${${teal('m_1')} = ${lav('m_2')}}$.` };
+  const CARD_PERP = { name: 'Perpendicular Slopes Theorem', text: `Two lines that aren't vertical are perpendicular iff their slopes multiply to −1: \${${teal('m_1')}\\,${lav('m_2')} = -1}$.` };
   const cardOf = (ctx, c, o = {}) => CH10.card(ctx.scene, c, Object.assign({ place: ctx.narrow ? 'bottom' : 'bottom', width: ctx.narrow ? 560 : 600 }, o));
 
   // ---------------------------------------------------------------- the runner on its grid (built in runner, again in resolve)
@@ -73,7 +74,7 @@
   };
   const runnerPoints = (ctx) => {
     const o = (deg) => ({ nameDeg: deg, r: 4, size: ptSize(ctx), z: 12 });
-    S.pA = S.rp.point('A', WD.A, o(160));
+    S.pA = S.rp.point('A', WD.A, o(75));
     S.pB = S.rp.point('B', WD.B, o(180));
     S.pC = S.rp.point('C', WD.C, o(15));
     S.pD = S.rp.point('D', WD.D, o(-90));
@@ -87,11 +88,12 @@
   const deLegs = (ctx) => CH17.legs(ctx.scene, WD.E, WD.D, Object.assign({ corner: 'h' }, LEG(ctx)));
   const abTag = (ctx) => slopeTag(ctx, '\\tfrac{4}{5}', [4.5, 10.7], K.teal);
   const cdTag = (ctx) => slopeTag(ctx, '\\tfrac{4}{5}', [3.5, 1.3], K.teal);
-  const deTag = (ctx) => slopeTag(ctx, '-\\tfrac{5}{4}', [-1.2, 3.5], K.lav);
+  // DE's slope sits below-left of the shin, outside its triangle, clear of the right-angle mark and of the line
+  const deTag = (ctx) => slopeTag(ctx, '-\\tfrac{5}{4}', [-3.3, 1.6], K.lav);
 
   // ================================================================== the hook: a runner turned into a stick figure
   beat('runner', {
-    learn: 'To choose a surface for a new indoor track, a computer turned fast photos of runners on soft and hard ground into stick figures.',
+    learn: 'To choose a surface for a new indoor track, a computer turned high-speed photos of runners on soft and hard ground into stick figures.',
     teach: 'Watch the stick runner draw on.',
     ask: 'How were the runners\' movements studied when a new indoor track was being designed?',
     answer: 'High-speed photos of runners on a very soft and a very hard surface were turned by a computer into stick figures, so their movements could be compared.',
@@ -218,7 +220,7 @@
     await wipe(ctx);
     ctx.say();
     S.hp = FIG.onPar(WD.par0);
-    S.pp = CH17.plane(ctx.scene, { x: WD.parPlane.x, y: WD.parPlane.y, numbers: false, axisNames: false, grid: { every: 1, opacity: 0.2 } });
+    S.pp = CH17.plane(ctx.scene, { x: WD.parPlane.x, y: WD.parPlane.y, numbers: false, axisNames: false, color: K.muted, width: 1.5, grid: { every: 1, opacity: 0.2 } });
     camNow(ctx, WD.parBox);
     await ctx.play(S.pp.show({ runTime: 0.9 }));
     S.l1 = S.pp.line(WD.c1, () => S.hp, { name: 'ℓ₁', width: 2.5 });
@@ -318,22 +320,21 @@
     answer: 'Give both lines the same run, then show their rises are equal too: then rise over run is the same. (Parallel lines never meet, and lines have no length.)',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('run', 'text'), TP('rise', 'text')]);
+    paint(ctx);
     ctx.say();
     await ctx.play(fadeOf([S.anyNote], 0.4));
     const w = (S.ideaW = options(ctx, IDEA));
     await ctx.play(cam(ctx, proofBox(ctx), { bottom: w.inset().bottom }, 0.5));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'tri' });
-    paint(ctx, [TG('run', 'text'), TG('runs', 'text'), TP('rises', 'text')]);
     ctx.say(IDEA_SAY[g] || IDEA_SAY.tri, 'Equal runs; then compare the rises.');
     await ctx.play(w.reveal('tri'));
     await ctx.wait(1);
   });
 
   beat('triangles', {
-    learn: 'On the x-axis, take equal runs QR and TU. Go straight up to the lines: that makes △PQR and △STU, with right angles at R and U.',
-    teach: 'Watch the two right triangles draw on.',
+    learn: 'From where the lines cross the x-axis, Q and T, take equal runs QR and TU, then go straight up to the lines: △PQR and △STU.',
+    teach: 'Find the right angles at R and U.',
     ask: 'How are the two right triangles built?',
     answer: 'Take equal runs QR = TU on the x-axis, from where the lines cross it, then go straight up to the lines at P and S. The triangles PQR and STU have right angles at R and U.',
   }, async (ctx) => {
@@ -379,7 +380,7 @@
     none: 'We have equal angles at Q and T, equal runs, and right angles at R and U: A.S.A. So the triangles are congruent, and PR = SU.',
   };
   beat('asa-guess', {
-    learn: 'Now look at what the two triangles share: an angle at Q and T, the runs, and an angle at R and U. What do we know about them?',
+    learn: 'The triangles have equal angles at Q and T, equal runs, and right angles at R and U. What does that tell us?',
     teach: 'Tap one of the three boxes below.',
     ask: 'In △PQR and △STU, ∠1 = ∠2, QR = TU and the angles at R and U are right angles. What do we know about the two triangles?',
     answer: 'They are congruent by A.S.A.: two angles and the side between them match (∠1 = ∠2, QR = TU, right angles at R and U). So their rises PR and SU are equal.',
@@ -446,7 +447,8 @@
   // ================================================================== perpendicular lines
   // ℓ₁ through O and the white dot H; ℓ₂ through O and H turned a quarter turn (−rise, run)
   const qOf = () => [-S.hq[1], S.hq[0]];
-  const fracOr = (n, d, none) => (d === 0 ? none : CH10.frac(n, d).tex);
+  // full-size fractions: these are the numbers the learner reads to answer the next question
+  const fracOr = (n, d, none) => (d === 0 ? none : CH10.frac(n, d).tex.replace('\\tfrac', '\\dfrac'));
   const perpDone = () => (S.perpSeen ? S.perpSeen.length : 0) >= 3;
   const perpText = () => `different slopes tried: ${Math.min(S.perpSeen ? S.perpSeen.length : 0, 3)} of 3`;
   const PERP_DONE = 'Look at your pairs of slopes: each one is the other flipped over, with its sign changed.';
@@ -466,7 +468,7 @@
     await wipe(ctx, 0.6);
     ctx.say();
     S.hq = WD.H0.slice(); S.perpSeen = [];
-    S.qp = CH17.plane(ctx.scene, { x: WD.perpPlane.x, y: WD.perpPlane.y, numbers: false, axisNames: false, grid: { every: 1, opacity: 0.2 } });
+    S.qp = CH17.plane(ctx.scene, { x: WD.perpPlane.x, y: WD.perpPlane.y, numbers: false, axisNames: false, color: K.muted, width: 1.5, grid: { every: 1, opacity: 0.2 } });
     const ro = (S.perpRo = readoutOf(ctx, perpRows()));
     S.counter = T(perpText(), counterAt(ctx), { size: ctx.narrow ? 13 : 16, color: K.muted });
     camNow(ctx, WD.perpBox, ins(ro.inset(), counterIns(ctx)));
@@ -518,15 +520,15 @@
   };
   const PROD_SAY = {
     m1: (t) => `Right: ${t} is −1, and so is every pair you made. The new row of the readout shows it.`,
-    p1: (t) => `A fraction times its flip is 1, but one slope is negative: ${t} is −1. The new row shows it.`,
+    p1: (t) => `A number times its flip is 1, but one slope is negative: ${t} is −1. The new row shows it.`,
     zero: (t) => `Neither slope is 0, so their product isn't either: ${t} is −1. The new row shows it.`,
     dep: (t) => `Try any of your pairs: ${t} is −1, and so is every other one. The new row shows it.`,
   };
   beat('product-guess', {
-    learn: 'Multiply the two slopes: $m_1$ times $m_2$. What do you get, whatever the angle of the lines?',
+    learn: 'Multiply the two slopes: $m_1$ times $m_2$. What do you get, however the lines are turned?',
     teach: 'Tap one of the four boxes below.',
-    ask: 'For two perpendicular lines, what is m₁ times m₂, whatever their angle?',
-    answer: '−1, for every pair: 4/5 × (−5/4) = −1, 1/2 × (−2) = −1, 3 × (−1/3) = −1. A fraction times its flip is 1, and the sign change makes it −1.',
+    ask: 'For two perpendicular lines, what is m₁ times m₂, however the lines are turned?',
+    answer: '−1, for every pair: 4/5 × (−5/4) = −1, 1/2 × (−2) = −1, 3 × (−1/3) = −1. A number times its flip is 1, and the sign change makes it −1.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TT('m_1', 'tex'), TL('m_2', 'tex')]);
@@ -571,13 +573,13 @@
   });
 
   beat('idea-perp', {
-    learn: 'The lines meet at a right angle at G. Slopes need runs and rises. Where could one more side go to show them?',
-    teach: 'Think: where could a third side go?',
+    learn: 'The lines meet at a right angle at G. Slopes need runs and rises: where could a third side go to make a right triangle?',
+    teach: 'Ask where a third side of a triangle could go.',
     ask: 'The two lines meet at a right angle at G. What third side would make a right triangle whose sides show runs and rises?',
     answer: 'A vertical segment across both lines: its pieces are rises, and the altitude from G to it is horizontal, a run both lines share (next steps).',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('run', 'text'), TP('rise', 'text')]);
+    paint(ctx);
     ctx.say();
     await ctx.play(S.gMark.flash());
     await ctx.wait(ctx.rebuilding ? 0 : 2.5);
@@ -647,7 +649,7 @@
 
   const MEAN = `\\dfrac{${pink('FK')}}{${gold('GK')}} = \\dfrac{${gold('GK')}}{${vio('KH')}}`;
   beat('mean-eq', {
-    learn: 'So GK is the geometric mean of FK and KH: $\\tfrac{FK}{GK} = \\tfrac{GK}{KH}$.',
+    learn: 'So GK is the geometric mean of FK and KH: $FK/GK = GK/KH$.',
     teach: 'Read the new equation.',
     ask: 'What equation does the Altitude Mean Corollary give here?',
     answer: 'FK/GK = GK/KH: the altitude GK is the geometric mean of the two pieces FK and KH.',
@@ -661,7 +663,7 @@
   });
 
   beat('read-m1', {
-    learn: 'Now read the slopes from G. Going right, $\\ell_1$ rises FK over the run GK. So $m_1 = \\tfrac{FK}{GK}$.',
+    learn: 'Now read the slopes from G. Going right, $\\ell_1$ rises FK over the run GK. So $m_1 = FK/GK$.',
     teach: 'Follow ℓ₁ from G up to F.',
     ask: 'What is ℓ₁\'s slope, read from G?',
     answer: 'From G to F the run is GK and the rise is FK, so m₁ = FK/GK.',
@@ -674,7 +676,7 @@
   });
 
   beat('read-m2', {
-    learn: 'Going right from G, $\\ell_2$ goes down: over the same run GK it drops KH. A drop is a negative rise, so ${m_2 = -\\tfrac{KH}{GK}}$.',
+    learn: 'Going right from G, $\\ell_2$ goes down: over the same run GK it drops KH. A drop is a negative rise, so $m_2 = -KH/GK$.',
     teach: 'Follow ℓ₂ from G down to H.',
     ask: 'What is ℓ₂\'s slope, read from G, and why is it negative?',
     answer: 'From G to H the run is GK and the line drops KH, so its rise is −KH and m₂ = −KH/GK.',
@@ -688,7 +690,7 @@
   });
 
   beat('m1', {
-    learn: 'The left side of the mean equation, $\\tfrac{FK}{GK}$, is $m_1$ itself. So $m_1 = \\tfrac{GK}{KH}$.',
+    learn: 'The left side of the mean equation, $FK/GK$, is $m_1$ itself. So $m_1 = GK/KH$.',
     teach: 'Watch m₁ fly into the equation.',
     ask: 'How does m₁ enter the equation FK/GK = GK/KH?',
     answer: 'FK/GK is m₁, so substituting gives m₁ = GK/KH.',
@@ -699,16 +701,43 @@
     await ctx.play(S.eqs.replace('mean', `${teal('m_1')} = \\dfrac{${gold('GK')}}{${vio('KH')}}`, { extra: ['n1'], key: [['\\dfrac{FK}{GK}', null], [null, 'm_1']], runTime: 1.3 }));
   });
 
-  beat('m2-flip', {
-    learn: 'From the last line, $\\tfrac{KH}{GK} = -m_2$. Turn both sides upside down: $\\tfrac{GK}{KH} = -\\tfrac{1}{m_2}$. So $m_1 = -\\tfrac{1}{m_2}$.',
-    teach: 'Watch m₂ fly into the equation.',
-    ask: 'How can GK/KH be written with m₂?',
-    answer: 'From m₂ = −KH/GK, KH/GK = −m₂, and GK/KH is its flip: 1/(−m₂) = −1/m₂. So m₁ = −1/m₂.',
+  // m₂'s line, rewritten one step at a time until it says what GK/KH is; then that flies into the top line
+  const N2_SOLVED = `\\dfrac{${vio('KH')}}{${gold('GK')}} = -${lav('m_2')}`;
+  const N2_FLIPPED = `\\dfrac{${gold('GK')}}{${vio('KH')}} = -\\dfrac{1}{${lav('m_2')}}`;
+  beat('m2-solve', {
+    learn: 'The top line needs $GK/KH$ written with $m_2$. Start from $m_2$\'s line and multiply both sides by −1: $KH/GK = -m_2$.',
+    teach: 'Watch the minus sign and m₂ trade sides.',
+    ask: 'What do we get when we multiply both sides of m₂ = −KH/GK by −1?',
+    answer: 'KH/GK = −m₂: the minus sign moves from the fraction to m₂.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TL('m_2', 'tex'), TT('m_1', 'tex')]);
+    paint(ctx, [TL('m_2', 'tex'), TG('GK', 'tex'), TV('KH', 'tex')]);
     ctx.say();
-    await ctx.play(S.eqs.replace('mean', `${teal('m_1')} = -\\dfrac{1}{${lav('m_2')}}`, { extra: ['n2'], key: [['\\dfrac{GK}{KH}', null], [null, 'm_2']], runTime: 1.3 }));
+    await ctx.play(S.eqs.replace('n2', N2_SOLVED, { key: [['m_2', 'm_2'], ['-', '-'], ['=', '=']], runTime: 1.2 }));
+  });
+
+  beat('m2-flip', {
+    learn: 'Equal numbers have equal flips, so turn both sides upside down. 1 over $-m_2$ is $-1/m_2$, so $GK/KH = -1/m_2$.',
+    teach: 'Watch both sides turn upside down.',
+    ask: 'Turning both sides of KH/GK = −m₂ upside down, what do we get?',
+    answer: 'GK/KH = −1/m₂: the flip of KH/GK is GK/KH, and the flip of −m₂ is 1/(−m₂), which is −1/m₂.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('m_2', 'tex'), TG('GK', 'tex'), TV('KH', 'tex')]);
+    ctx.say();
+    await ctx.play(S.eqs.replace('n2', N2_FLIPPED, { key: [['KH', 'KH'], ['GK', 'GK'], ['m_2', 'm_2']], runTime: 1.3 }));
+  });
+
+  beat('sub-m2', {
+    learn: 'Now put $-1/m_2$ in place of $GK/KH$ in the top line: $m_1 = -1/m_2$.',
+    teach: 'Watch −1/m₂ fly into the top line.',
+    ask: 'Substituting GK/KH = −1/m₂ into m₁ = GK/KH, what do we get?',
+    answer: 'm₁ = −1/m₂.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('m_1', 'tex'), TL('m_2', 'tex')]);
+    ctx.say();
+    await ctx.play(S.eqs.replace('mean', `${teal('m_1')} = -\\dfrac{1}{${lav('m_2')}}`, { extra: ['n2'], key: [['\\dfrac{GK}{KH}', null], [null, '-\\dfrac{1}{m_2}']], runTime: 1.3 }));
   });
 
   beat('product', {
@@ -802,17 +831,18 @@
   const ytPts = (ctx, P) => {
     const sz = ptSize(ctx), c = !ctx.narrow;
     S.pJ = P.point('J', WD.J, { coords: c, nameDeg: 150, r: 4, size: sz, z: 12 });
-    S.pK = P.point('K', WD.Kj, { coords: c, nameDeg: 60, r: 4, size: sz, z: 12 });
+    S.pK = P.point('K', WD.Kj, { coords: c, nameDeg: 120, r: 4, size: sz, z: 12 });
     S.pL = P.point('L', WD.L, { coords: c, nameDeg: -90, r: 4, size: sz, z: 12 });
   };
   const YT = [{ id: 'm27', text: 'y = -27', tex: true }, { id: 'p23', text: 'y = 23', tex: true }, { id: 'm11', text: 'y = -11', tex: true }, { id: 'p7', text: 'y = 7', tex: true }];
   const YT_SAY = {
-    m27: 'Right: LN needs slope $-\\tfrac{5}{3}$. Its run is 18 − 3 = 15, so its rise must be −25, and y = −2 − 25 = −27.',
+    m27: 'Right: LN needs slope $-\\tfrac{5}{3}$. Its run is 18 − 3 = 15 and its rise is y − (−2) = y + 2, so y + 2 = −25 and y = −27.',
     p23: 'Tempting, but no. The next step shows why.',
     m11: 'That gives LN the slope −9/15 = −3/5: the sign changed, but not flipped over. It needs $-\\tfrac{5}{3}$, so y = −27.',
     p7: 'That gives LN the slope 9/15 = 3/5, equal to JK\'s: parallel, not perpendicular. It needs $-\\tfrac{5}{3}$, so y = −27.',
   };
-  const YT1 = `\\dfrac{y + 2}{${gold('15')}} = ${lav('-\\dfrac{5}{3}')}`;
+  // LN's rise y − (−2) = y + 2 pink and its run 15 gold, like every rise and run in the lesson
+  const YT1 = `\\dfrac{${pink('y + 2')}}{${gold('15')}} = ${lav('-\\dfrac{5}{3}')}`;
   beat('your-turn', {
     learn: 'Your turn. JK has slope $\\tfrac{3}{5}$. For which y does the point N(18, y) make LN perpendicular to JK?',
     teach: 'Tap one of the four boxes below.',
@@ -839,11 +869,11 @@
     await ctx.play(AnimGroup([Write(S.jkTag, { runTime: 0.5 }), Create(S.guide, { runTime: 0.8 }), FadeIn(S.nTag, { runTime: 0.6 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'm27' });
-    paint(ctx, [TL('-\\tfrac{5}{3}')]);
+    paint(ctx, [TL('-\\tfrac{5}{3}'), TP('y + 2', 'text')]);
     ctx.say(YT_SAY[g] || YT_SAY.m27, 'y = −27.');
     await ctx.play(w.reveal('m27'));
     await ctx.play(S.eqs.add(YT1, { id: 'yt' }).anim);
-    await ctx.play(S.eqs.replace('yt', `y + 2 = ${lav('-25')}`, { key: [[`\\dfrac{y + 2}{15}`, 'y + 2']], runTime: 1.2 }));
+    await ctx.play(S.eqs.replace('yt', `${pink('y + 2')} = ${pink('-25')}`, { key: [[`\\dfrac{y + 2}{15}`, 'y + 2']], runTime: 1.2 }));
     await ctx.play(S.eqs.add('y = -27', { id: 'y' }).anim);
     await ctx.wait(1);
   });
@@ -852,6 +882,17 @@
   const stretchGuide = (m) => { m.pts = [[WD.Nx, WD.ytPlane.y[0]], [WD.Nx, WD.ytPlane.y[1]]]; return E.Wait(0.01); };
   // the yellow line through L with slope 5/3 (the tempting answer) and the blue line LN that turns from it to slope −5/3
   const deg53 = Math.atan(5 / 3) * 180 / Math.PI;
+  // both are segments that end inside the tall plane, clear of the axes' arrowheads: from `back` units behind L to where the
+  // direction leaves the plane, or to N once the line points at it
+  const LN = Math.hypot(WD.N[0] - WD.L[0], WD.N[1] - WD.L[1]);
+  const span = (deg, back) => {
+    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), [x0, x1] = WD.ytPlane.x, [y0, y1] = WD.ytPlane.y;
+    const out = [LN];
+    if (c > 1e-9) out.push((x1 - WD.L[0]) / c); else if (c < -1e-9) out.push((x0 - WD.L[0]) / c);
+    if (s > 1e-9) out.push((y1 - WD.L[1]) / s); else if (s < -1e-9) out.push((y0 - WD.L[1]) / s);
+    const b = Math.min(...out);
+    return [[WD.L[0] - back * c, WD.L[1] - back * s], [WD.L[0] + b * c, WD.L[1] + b * s]];
+  };
   beat('your-turn-why', {
     learn: 'y = 23 gives LN the slope $\\tfrac{5}{3}$: flipped, but its sign wasn\'t changed. $\\tfrac{3}{5}$ times $\\tfrac{5}{3}$ is +1, not −1, so the lines aren\'t perpendicular.',
     teach: 'Watch the line turn about L.',
@@ -859,25 +900,28 @@
     answer: 'It gives LN slope 25/15 = 5/3: 3/5 flipped but with its sign unchanged. 3/5 × 5/3 = +1, not −1, so LN is not perpendicular to JK; it needs −5/3, which gives y = −27.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TT('\\tfrac{3}{5}')]);
+    paint(ctx, [TT('\\tfrac{3}{5}'), ['\\tfrac{5}{3}', K.guess], ['y = 23', K.guess, 'text']]);
     ctx.say();
     await ctx.play(S.ytW.hide());
     // the plane grows downward to reach N(18, −27): the tall plane fades in as the view widens
-    S.yt = CH17.plane(ctx.scene, { x: WD.ytPlane.x, y: WD.ytPlane.y, ticks: { every: 1, label: 5 }, grid: { every: 5, opacity: 0.2 } });
+    // (no axis names and a tick every 5: on a laptop this plane is narrow, and a tick for every unit would be a dense ladder)
+    S.yt = CH17.plane(ctx.scene, { x: WD.ytPlane.x, y: WD.ytPlane.y, axisNames: false, ticks: { every: 5, label: 5 }, grid: { every: 5, opacity: 0.2 } });
     await ctx.play(AnimGroup([S.ys.hide(), fadeOf([S.nTag, S.jkTag], 0.4), S.yt.show({ runTime: 0.8 }), cam(ctx, WD.ytBox, S.eqs.inset(), 1)]));
     // JK now runs across the tall plane; on the smaller scale J, K and L keep only their names
     for (const p of [S.pJ, S.pK, S.pL]) p.setLabel(false);
     S.jk2 = S.yt.line(WD.J, WD.Kj, { width: 2.5 });
     await ctx.play(AnimGroup([fadeOf(S.jk.mobs, 0.3), S.jk2.show({ runTime: 0.3 }), stretchGuide(S.guide)]));
-    S.yel = S.yt.line(WD.L, WD.N23, { color: K.guess, width: 2.5, dash: '8 6' });
+    // the yellow line stops where it crosses JK (not at a right angle), short of JK's arrowhead at the top edge
+    S.yel = Line(span(deg53, 7)[0], FIG.meetJK(5 / 3), { stroke: K.guess, width: 2.5, dash: '8 6', z: 6 });
     S.y23 = new Label('y = 23', { at: [1, -8], align: 'left', dx: 0, size: sizeOf(ctx, 18, 14), color: K.guess, z: 22 });
-    await ctx.play(AnimGroup([S.yel.show({ runTime: 0.8 }), FadeIn(S.y23, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(S.yel, { runTime: 0.8 }), FadeIn(S.y23, { runTime: 0.5 })]));
     // the product check: flipped without the sign change multiplies to +1
-    await ctx.play(S.eqs.add(`${teal('\\tfrac{3}{5}')} \\cdot \\tfrac{5}{3} = +1`, { id: 'chk' }).anim);
+    await ctx.play(S.eqs.add(`${teal('\\tfrac{3}{5}')} \\cdot ${col(K.guess, '\\tfrac{5}{3}')} = +1`, { id: 'chk' }).anim);
     S.turn = { deg: deg53 };
-    const tip = () => [WD.L[0] + 10 * Math.cos(S.turn.deg * Math.PI / 180), WD.L[1] + 10 * Math.sin(S.turn.deg * Math.PI / 180)];
-    S.blue = S.yt.line(WD.L, tip, { color: K.truth, width: 2.5 });
-    await ctx.play(S.blue.show({ runTime: 0.4 }));
+    // LN reaches just past where it will cross JK (4.1 units up-left of L), so its end stays clear of the y-axis and of J
+    S.blue = Line(...span(deg53, 4.7), { stroke: K.truth, width: 2.5, z: 7 });
+    S.blue.addUpdater(() => { S.blue.pts = span(S.turn.deg, 4.7); });
+    await ctx.play(Create(S.blue, { runTime: 0.4 }));
     await ctx.play(E.tween(S.turn, { deg: -deg53 }, { runTime: 1.6 }));
     S.pN = S.yt.point('N', WD.N, { coords: true, nameDeg: 180, r: 4, size: ptSize(ctx), color: K.truth, z: 12 });
     const meet = FIG.meetJK(-5 / 3);

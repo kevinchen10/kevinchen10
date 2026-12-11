@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -147,7 +147,7 @@ const hasL = async (page, s) => { const t = await lbl(page); assert.ok(t.some((x
 const at = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); };
 const ORDER = ['quote', 'runner', 'grid', 'ab-cd', 'cd-de', 'puzzle', 'direction', 'par-explore', 'need-par', 'idea-par', 'triangles', 'corr',
   'asa-guess', 'divide', 'm-equal', 'card-par', 'perp-explore', 'product-guess', 'need-perp', 'idea-perp', 'cut', 'altitude', 'which-result',
-  'mean-eq', 'read-m1', 'read-m2', 'm1', 'm2-flip', 'product', 'card-perp', 'nonvertical', 'confess', 'your-turn', 'your-turn-why', 'resolve',
+  'mean-eq', 'read-m1', 'read-m2', 'm1', 'm2-solve', 'm2-flip', 'sub-m2', 'product', 'card-perp', 'nonvertical', 'confess', 'your-turn', 'your-turn-why', 'resolve',
   'takeaway', 'teaser'];
 
 test('the runner: AB and CD both have slope 4/5, DE −5/4; each wrong pick gets its own reason', async () => {
@@ -242,7 +242,7 @@ test('perpendicular lines: three slopes unlock; the product row opens after the 
   assert.match(await captionOf(page), /^Look at your pairs of slopes/);
   assert.deepEqual(errors, []);
   await ctx.close();
-  for (const [opt, re] of [['p1', /^A fraction times its flip is 1, but one slope is negative/], ['zero', /^Neither slope is 0/], ['dep', /^Try any of your pairs/], ['m1', /^Right: /]]) {
+  for (const [opt, re] of [['p1', /^A number times its flip is 1, but one slope is negative/], ['zero', /^Neither slope is 0/], ['dep', /^Try any of your pairs/], ['m1', /^Right: /]]) {
     const o = await guessWith(LAPTOP, 'product-guess', opt);
     assert.match(await captionOf(o.page), re);
     await hasL(o.page, 'm1m2=−1');
@@ -250,14 +250,14 @@ test('perpendicular lines: three slopes unlock; the product row opens after the 
   }
 });
 
-test('the perpendicular proof: the mean equation becomes m₁ = GK/KH, then −1/m₂, then m₁m₂ = −1', async () => {
+test('the perpendicular proof: the mean equation becomes m₁ = GK/KH; m₂\'s line is solved and flipped, one step a beat; then m₁ = −1/m₂ and m₁m₂ = −1', async () => {
   for (const [opt, re] of [['pyth', /^That would bring in squares of slanted sides/], ['mid', /^There are no midpoints here/], ['alt', /^Right: in a right triangle, the altitude to the hypotenuse/]]) {
     const o = await guessWith(LAPTOP, 'which-result', opt);
     assert.match(await captionOf(o.page), re);
     await o.ctx.close();
   }
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
-  const steps = [['mean-eq', 'GKFK=KHGK'], ['read-m1', 'm1=GKFK'], ['read-m2', 'm2=−GKKH'], ['m1', 'm1=KHGK'], ['m2-flip', 'm1=−m21'], ['product', 'm1m2=−1']];
+  const steps = [['mean-eq', 'GKFK=KHGK'], ['read-m1', 'm1=GKFK'], ['read-m2', 'm2=−GKKH'], ['m1', 'm1=KHGK'], ['m2-solve', 'GKKH=−m2'], ['m2-flip', 'KHGK=−m21'], ['sub-m2', 'm1=−m21'], ['product', 'm1m2=−1']];
   for (const [id, s] of steps) { await at(page, id); await hasL(page, s); }
   await at(page, 'card-perp');
   assert.match(await bodyText(page), /Perpendicular Slopes Theorem/);
