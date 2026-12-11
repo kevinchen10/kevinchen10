@@ -23,12 +23,12 @@ export default {
     'oblique-q': pick('v63', 'cant'),
     'double-q': pick('x4', 'x2'),
     double: {
-      // doubling the radius alone (one case) keeps Continue locked; doubling the height too (both) opens it
+      // doubling the height alone (x2) keeps Continue locked; doubling the radius too (both, x8) opens it
       right: async (h) => {
-        await h.dragSel('[data-handle="r"]', '[data-spot="r3"]');
+        await h.dragSel('[data-handle="h"]', '[data-spot="h6"]');
         await h.page.waitForTimeout(400);
         if (!(await h.locked())) h.problem('double: Continue opened after one doubling');
-        await h.dragSel('[data-handle="h"]', '[data-spot="h6"]');
+        await h.dragSel('[data-handle="r"]', '[data-spot="r3"]');
         await h.page.waitForTimeout(500);
         if (await h.locked()) h.problem('double: Continue still locked after doubling both');
       },

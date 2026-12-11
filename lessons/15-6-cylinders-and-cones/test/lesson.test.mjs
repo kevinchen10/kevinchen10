@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 31;
+const BEATS = 33;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -155,7 +155,7 @@ test('the street: the held guess is saved, and the end judges it and shows a str
 
 test('the cone: in a right cone the axis is the altitude; a wrong pick gets its own reason', async () => {
   const a = await guessWith(LAPTOP, 'right-q', 'longer');
-  assert.match(await captionOf(a.page), /^Only when the cone leans\. A right cone’s axis is perpendicular to the base, so it is the altitude itself/);
+  assert.match(await captionOf(a.page), /^That was the leaning cone\. Standing up, the axis is perpendicular to the base, so it is the altitude itself/);
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'sides-q', 'over');
   assert.match(await captionOf(b.page), /^Its corners stay on the cylinder’s round edges, so it stays inside/);
@@ -188,28 +188,35 @@ test('many sides: B climbs to 12.53 and Bh to 62.65 at 48 sides; Continue opens 
 
 test('the leaning cylinder holds 63π; 21π gets its own reason', async () => {
   const { ctx, page, errors } = await guessWith(LAPTOP, 'oblique-q', 'v21');
-  assert.match(await captionOf(page), /^21π is a cone’s third\. These cross sections match a cylinder’s at every height/);
+  assert.match(await captionOf(page), /^21π is a third of the cylinder’s 63π\. The cross sections match at every height, so by Cavalieri’s Principle both hold 63π/);
   assert.match(await readout(page), /V=63π/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('doubling a cone: the radius ×4 from 2.25π to 9π; the height ×2 and both ×8 open Continue', async () => {
+test('doubling a cone: the radius ×4 from 2.25π to 9π; Continue opens only once the height alone (×2) and both (×8) are found', async () => {
   const a = await guessWith(LAPTOP, 'double-q', 'x2');
-  assert.match(await captionOf(a.page), /^Doubling the height would do that\. The radius is squared/);
+  assert.match(await captionOf(a.page), /^If the radius appeared once, yes\. But r is squared/);
   const t = await readout(a.page);
   assert.ok(t.includes('9π') && t.includes('4'), t);
+  assert.match(t, /V=4⋅31πr2h/);
   await a.ctx.close();
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'double')); await settle(page); await page.waitForTimeout(300);
   assert.ok((await readout(page)).includes('2.25π'));
   assert.equal(await nextLocked(page), true);
+  // the radius alone (×4) was the question before: it does not count
   await dragSel(page, '[data-handle="r"]', '[data-spot="r3"]');
   assert.equal(await nextLocked(page), true);
-  assert.match(await bodyText(page), /found 1 of 2: ×4/);
+  assert.match(await bodyText(page), /height alone: \?,\s+both: \?/);
+  // both doubled (×8): still locked, the height alone is missing
   await dragSel(page, '[data-handle="h"]', '[data-spot="h6"]');
-  assert.match(await bodyText(page), /found 2 of 2: ×4, ×8/);
+  assert.match(await bodyText(page), /height alone: \?,\s+both: ×8/);
   assert.ok((await readout(page)).includes('18π'));
+  assert.equal(await nextLocked(page), true);
+  // the radius back to 1.5 with the height doubled: ×2 opens Continue
+  await dragSel(page, '[data-handle="r"]', '[data-spot="r15"]');
+  assert.match(await bodyText(page), /height alone: ×2,\s+both: ×8/);
   assert.equal(await nextLocked(page), false);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -247,8 +254,8 @@ test('your turn: 8π gets its own explanation and a red cross; 16π is right; ea
 test('first-timer order, the definition cards, no confession, US spelling', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const order = ['magritte', 'street-q', 'circle-region', 'cone-recipe', 'cone-def', 'cone-parts', 'cone-axis', 'right-q', 'oblique-cone', 'cyl-recipe',
-    'cyl-def', 'cyl-parts', 'vol-need', 'sides-q', 'many-sides', 'cyl-thm', 'oblique-q', 'cone-sides', 'cone-thm', 'double-q', 'double', 'unroll-q',
+  const order = ['magritte', 'street-q', 'circle-region', 'cone-recipe', 'cone-def', 'cone-parts', 'cone-axis', 'oblique-cone', 'cone-alt', 'right-q', 'cyl-recipe',
+    'cyl-def', 'cyl-parts', 'vol-need', 'sides-q', 'many-sides', 'cyl-thm', 'oblique-q', 'cone-sides', 'cone-thm', 'double-q', 'double', 'wrap-need', 'unroll-q',
     'lat-area', 'total-area', 'your-turn', 'your-turn-why', 'resolve', 'resolve-roof', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
@@ -272,7 +279,7 @@ test('a takeaway beat states what to keep on screen, just before the teaser; the
   assert.equal(ids[i - 1], 'resolve-roof');
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);
   const t = await bodyText(page);
-  for (const s of ['A cone is a pyramid with a circular base', 'Cylinder Volume Theorem', 'Cone Volume Theorem', 'lateral area']) assert.ok(t.includes(s), s);
+  for (const s of ['A cone is built like a pyramid, and a cylinder like a prism, on circular regions', 'Cylinder Volume Theorem', 'Cone Volume Theorem', 'lateral area']) assert.ok(t.includes(s), s);
   await goTo(page, i + 1); await settle(page);
   assert.match(await captionOf(page), /Luke Roberts/);
   assert.deepEqual(errors, []);

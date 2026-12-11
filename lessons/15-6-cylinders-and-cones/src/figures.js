@@ -51,7 +51,8 @@
   PAINT.sameShape = Math.abs(height(PAINT.wide.street) / base(PAINT.wide.street) - height(PAINT.wide.roof) / base(PAINT.wide.roof)) < 1e-9;
 
   // ---------------------------------------------------------------- the cone: plane A, the circular region R about O, the point P
-  const CONE = { r: 2, P: [0, 0, 4], Pob: [2.2, 0, 4], O: [0, 0, 0], patch: { a: [-3.5, 3.5], b: [-3, 3] } };
+  // Pob: the leaning vertex, far enough past the rim (1.4) that its drop to the plane stands apart from the cone's outline, still over the patch
+  const CONE = { r: 2, P: [0, 0, 4], Pob: [3.4, 0, 4], O: [0, 0, 0], patch: { a: [-3.5, 3.5], b: [-3, 3] } };
   CONE.h = CONE.P[2];
 
   // ---------------------------------------------------------------- the cylinder: R slid along a line l up to plane B

@@ -180,7 +180,7 @@
 
   // ================================================================== the cone: plane A, a circular region R, a point P
   const CN = FIG.CONE;
-  const coneBox = (sp) => boxOf(sp, [...[CN.patch.a[0], CN.patch.a[1]].flatMap((a) => [CN.patch.b[0], CN.patch.b[1]].map((b) => [a, b, 0])), [0, 0, CN.h + 0.7]], 0.3);
+  const coneBox = (sp) => boxOf(sp, [...[CN.patch.a[0], CN.patch.a[1]].flatMap((a) => [CN.patch.b[0], CN.patch.b[1]].map((b) => [a, b, 0])), [0, 0, CN.h + 0.7], [CN.Pob[0], CN.Pob[1], CN.h + 0.7]], 0.3);
   beat('circle-region', {
     learn: 'In plane A, draw a circle with center O. The circle together with its inside is a circular region: call it $R$.',
     teach: 'A circular region R: a circle and its inside.',
@@ -202,7 +202,7 @@
   });
 
   beat('cone-recipe', {
-    learn: 'Now make a pyramid, but on $R$ in place of a polygon: take a point P off the plane and join it to every point of $R$.',
+    learn: 'Now use the pyramid recipe with $R$ in place of a polygon: take a point P off the plane and join it to every point of $R$.',
     teach: 'Join P to every point of R.',
     ask: 'How is a cone made from a circular region R and a point P?',
     answer: 'Take a point P that is not in the plane of R and join it with a segment to every point of R, exactly as a pyramid joins its vertex to every point of a polygonal region.',
@@ -221,8 +221,8 @@
   const cRt = col(K.teal, 'R');
   const CONE_TEXT = `Take a plane, a circular region $${cRt}$ in it, and a point $P$ not in that plane. All the segments joining $P$ to a point of $${cRt}$ make up a cone.`;
   beat('cone-def', {
-    learn: 'All those segments together make up a cone. A cone is a pyramid whose base is round instead of a polygon.',
-    teach: 'Cone: a pyramid with a circular base.',
+    learn: 'All those segments together make up a cone: built like a pyramid, but on a round base instead of a polygon.',
+    teach: 'Cone: like a pyramid, on a round base.',
     ask: 'What is a cone?',
     answer: 'All the segments joining a point P to the points of a circular region R in a plane that does not contain P: the recipe of a pyramid with a circular region in place of the polygonal one.',
   }, async (ctx) => {
@@ -245,17 +245,18 @@
     await ctx.play(cam(ctx, coneBox(sp), null, 0.8));
     S.baseWord = halo(sp.label([0.4, -CN.r, 0], '\\text{base}', { color: K.teal, size: 18, dir: -80, gap: 12 }));
     S.vWord = sp.label(CN.P, '\\text{vertex}', { color: K.muted, size: 16, dir: 180, gap: 14 });
-    S.latWord = halo(ctx.narrow ? sp.label([0, CN.patch.b[0], 0], '\\text{lateral surface}', { color: K.peri, size: 16, dir: -90, gap: 30 }) : sp.label([1.3, -0.5, 1.6], '\\text{lateral surface}', { color: K.peri, size: 17, dir: 0, gap: 30 }));
+    // on a phone the word sits beside the curved side's left slant, in the empty space above the plane, away from Back and Continue
+    S.latWord = halo(ctx.narrow ? sp.label([-1, 0, 2], '\\text{lateral surface}', { color: K.peri, size: 16, dir: 160, gap: 12 }) : sp.label([1.3, -0.5, 1.6], '\\text{lateral surface}', { color: K.peri, size: 17, dir: 0, gap: 30 }));
     await ctx.play(AnimGroup([S.baseWord.show({ runTime: 0.5 }), E.Indicate(S.cone.base(), { scale: 1.06, runTime: 0.8 })]));
     await ctx.play(AnimGroup([S.vWord.show({ runTime: 0.5 }), S.P.flash()]));
     await ctx.play(AnimGroup([E.Transform(S.cone.lateral(), { fill: K.peri, fillOpacity: 0.3 }, { runTime: 0.8 }), S.latWord.show({ runTime: 0.6 })]));
   });
 
   beat('cone-axis', {
-    learn: 'PO, from the vertex to the base’s center O, is the cone’s axis. Its altitude, as for a pyramid, is perpendicular to the base’s plane.',
+    learn: 'The segment PO, from the vertex to the base’s center O, is the cone’s axis.',
     teach: 'The axis PO, to the center of the base.',
-    ask: 'What is the axis of a cone, and what is its altitude?',
-    answer: 'The axis is the segment PO from the vertex to the center O of the base. The altitude, as for a pyramid, is the segment from P perpendicular to the plane of the base; its length is the height h.',
+    ask: 'What is the axis of a cone?',
+    answer: 'The segment PO from the vertex P to the center O of the base.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -267,48 +268,58 @@
     await ctx.play(S.axWord.show({ runTime: 0.4 }));
   });
 
-  const RIGHT_OPTS = [{ id: 'same', text: 'They are the same segment' }, { id: 'longer', text: 'The axis is longer' }, { id: 'radius', text: 'The axis equals the radius' }];
-  const RIGHT_SAY = {
-    same: 'Yes. The axis runs from P to O perpendicular to the base, which is just what the altitude does: they are one segment.',
-    longer: 'Only when the cone leans. A right cone’s axis is perpendicular to the base, so it is the altitude itself.',
-    radius: 'The axis is as long as the cone is tall, which needn’t match the radius. In a right cone the axis is the altitude.',
-  };
-  beat('right-q', {
-    learn: 'A cone is right when its axis is perpendicular to its base. In a right cone, how do the axis and the altitude compare? Tap a box below.',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'A cone is right when its axis is perpendicular to its base. In a right cone, how do the axis and the altitude compare?',
-    answer: 'They are the same segment: the axis PO is perpendicular to the base, which is exactly what the altitude is. (In a leaning cone the axis is longer than the altitude.)',
+  beat('oblique-cone', {
+    learn: 'Lean P to one side and the axis leans with it. A cone whose axis is not perpendicular to its base is oblique.',
+    teach: 'Oblique cone: the axis leans.',
+    ask: 'What is an oblique cone?',
+    answer: 'A cone whose axis is not perpendicular to its base: P is off to one side, and the axis PO leans.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    S.qmark = halo(sp.label([0.2, 0, 2], '?', { color: K.muted, size: 30, dir: 0, gap: 22 }));
+    await ctx.play(cam(ctx, coneBox(sp), null, 0.6));
+    await ctx.play(leanTo(ctx, CN.Pob, 1.6));
+    await ctx.play(S.axis.flash());
+  });
+
+  beat('cone-alt', {
+    learn: 'As for a pyramid, the altitude drops from P straight down to the base’s plane: the shortest way down, so shorter than the axis.',
+    teach: 'The altitude: straight down from P.',
+    ask: 'What is the altitude of a cone, and how does it compare with the axis of an oblique cone?',
+    answer: 'As for a pyramid, the segment from P perpendicular to the plane of the base; its length is the cone’s height h. In an oblique cone it and the axis PO are different segments, and the altitude is the shorter, since straight down is the shortest way to the plane.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.alt = sp.seg(() => S.apex, () => [S.apex[0], S.apex[1], 0], { color: K.gold, width: 3 });
+    S.altMark = sp.right(() => [S.apex[0], S.apex[1], 0], [0, 0, 1], [-1, 0, 0], { size: 0.32, color: K.gold });
+    S.foot = sp.point(() => [S.apex[0], S.apex[1], 0], { size: 3.5, color: K.gold });
+    await ctx.play(S.alt.show({ runTime: 0.9 }));
+    await ctx.play(AnimGroup([S.foot.show({ runTime: 0.3 }), S.altMark.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.axis.flash(), S.alt.flash()]));
+  });
+
+  const RIGHT_OPTS = [{ id: 'same', text: 'They are the same segment' }, { id: 'longer', text: 'The axis is longer' }, { id: 'radius', text: 'The axis equals the radius' }];
+  const RIGHT_SAY = {
+    same: 'Yes. Standing up, the axis runs from P to O perpendicular to the base, just as the altitude does: they are one segment.',
+    longer: 'That was the leaning cone. Standing up, the axis is perpendicular to the base, so it is the altitude itself.',
+    radius: 'The axis is as long as the cone is tall, which needn’t match the radius. Standing up, the axis is the altitude itself.',
+  };
+  beat('right-q', {
+    learn: 'Stand the cone back up, its axis perpendicular to the base: a right cone. How will the axis and the altitude compare? Tap a box below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'A cone is right when its axis is perpendicular to its base. If this leaning cone stands back up into a right cone, how will its axis and altitude compare?',
+    answer: 'They become the same segment: the axis PO is then perpendicular to the base, which is exactly what the altitude is. (In the leaning cone the axis was longer.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
     const w = (S.opts = options(ctx, RIGHT_OPTS));
     await ctx.play(cam(ctx, coneBox(sp), { bottom: w.inset().bottom }, 0.6));
-    await ctx.play(S.qmark.show({ runTime: 0.4 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'same' });
     ctx.say(RIGHT_SAY[g] || RIGHT_SAY.same, 'Right cone: the axis is the altitude.');
     await ctx.play(w.reveal('same'));
-    S.alt = sp.seg(() => S.apex, () => [S.apex[0], S.apex[1], 0], { color: K.gold, width: 3 });
-    S.altMark = sp.right(() => [S.apex[0], S.apex[1], 0], [0, 0, 1], [1, 0, 0], { size: 0.32, color: K.gold });
-    await ctx.play(S.qmark.hide({ runTime: 0.3 }));
-    await ctx.play(AnimGroup([S.alt.show({ runTime: 0.9 }), S.altMark.show({ runTime: 0.5 })]));
-    await ctx.play(AnimGroup([S.axis.flash(), S.alt.flash()]));
-  });
-
-  beat('oblique-cone', {
-    learn: 'When the axis leans, the cone is oblique. Then its axis and its altitude are different segments, and the altitude is the shorter one.',
-    teach: 'Oblique cone: the axis leans.',
-    ask: 'What is an oblique cone, and how do its axis and altitude compare?',
-    answer: 'A cone whose axis is not perpendicular to its base. Its axis PO leans, while the altitude still drops straight down from P to the base’s plane, so they are different segments.',
-  }, async (ctx) => {
-    ctx.say();
-    const sp = S.sp;
-    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
-    await ctx.play(cam(ctx, coneBox(sp), null, 0.6));
-    S.foot = sp.point(() => [S.apex[0], S.apex[1], 0], { size: 3.5, color: K.gold });
-    await ctx.play(leanTo(ctx, CN.Pob, 1.6));
-    await ctx.play(S.foot.show({ runTime: 0.3 }));
+    // P eases back over O: the gold altitude slides onto the axis and merges with it
+    await ctx.play(leanTo(ctx, CN.P, 1.8));
+    await ctx.play(S.foot.hide({ runTime: 0.3 }));
     await ctx.play(AnimGroup([S.axis.flash(), S.alt.flash()]));
   });
   // the vertex slides to `to`, the cone, its axis and its altitude following
@@ -335,9 +346,11 @@
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    await ctx.play(AnimGroup([S.cone.hide(), S.P.hide(), S.axis.hide(), S.axWord.hide(), S.alt.hide(), S.altMark.hide(), S.foot.hide(), S.O.hide()]));
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await ctx.play(AnimGroup([S.cone.hide(), S.P.hide(), S.axis.hide(), S.axWord.hide(), S.alt.hide(), S.altMark.hide(), S.O.hide()]));
     S.R2 = sp.circle3([0, 0, 0], [0, 0, 1], CY.r, { color: K.text, fill: K.teal, fillOpacity: 0.3 });
-    S.pB = sp.plane({ origin: [0, 0, CY.h], u: [1, 0, 0], v: [0, 1, 0], a: CN.patch.a, b: CN.patch.b }, { name: 'B' });
+    // the plane's name stays white: in this lesson a teal B is a base's area (the author's own color keeps the tint off)
+    S.pB = sp.plane({ origin: [0, 0, CY.h], u: [1, 0, 0], v: [0, 1, 0], a: CN.patch.a, b: CN.patch.b }, { name: '\\textcolor{#FFFFFF}{\\mathrm{B}}' });
     S.ell = sp.line(CY.ellA, CY.ellB, { from: -0.2, to: 1.25 });
     S.ellName = halo(sp.label(v3.lerp(CY.ellA, CY.ellB, 1.18), '\\ell', { color: K.text, size: 20, dir: 0, gap: 10 }));
     await ctx.play(cam(ctx, cylBox(sp), null, 0.8));
@@ -352,10 +365,10 @@
 
   const CYL_TEXT = `Take two parallel planes, a circular region $${cRt}$ in one of them, and a line $\\ell$ that crosses both planes but misses $${cRt}$. All the segments parallel to $\\ell$ from a point of $${cRt}$ to the other plane make up a cylinder.`;
   beat('cyl-def', {
-    learn: 'All the segments it sweeps out make up a cylinder. Cylinders are to prisms what cones are to pyramids: the same recipe, on a circle.',
-    teach: 'Cylinder: a prism with circular bases.',
+    learn: 'The segments it sweeps out make up a cylinder: to prisms what cones are to pyramids, the same recipe on a circular region.',
+    teach: 'Cylinder: like a prism, round bases.',
     ask: 'What is a cylinder, and how is it related to a prism?',
-    answer: 'All the segments parallel to ℓ from the points of a circular region R to the other plane: the recipe of a prism with a circular region in place of the polygonal one, just as a cone is a pyramid’s recipe on a circle.',
+    answer: 'All the segments parallel to ℓ from the points of a circular region R to the other plane: the recipe of a prism with a circular region in place of the polygonal one, just as a cone is a pyramid’s recipe on a circular region.',
   }, async (ctx) => {
     ctx.say();
     const c = (S.card = cardOf(ctx, 'Cylinder (definition)', CYL_TEXT));
@@ -394,7 +407,19 @@
 
   // ================================================================== the volume: prisms and pyramids with more and more sides
   const SD = FIG.SIDES;
-  const sidesPts = (h = SD.h) => [...ring([0, 0, 0], SD.r), ...ring([0, 0, h], SD.r), [0, 0, h + 0.4]];
+  // the rim points that carry the radius: back right on the cylinder's top (its label above the rim), front right on the cone's base (below it)
+  const RIM_TOP = [SD.r * Math.cos(60 * FIG.RAD), SD.r * Math.sin(60 * FIG.RAD), SD.h], RIM_BASE = [SD.r * Math.cos(-30 * FIG.RAD), SD.r * Math.sin(-30 * FIG.RAD), 0];
+  const sidesPts = (h = SD.h) => [...ring([0, 0, 0], SD.r), ...ring([0, 0, h], SD.r), [0, 0, h + 0.4], v3.scale(RIM_TOP, 1.35), [RIM_BASE[0] * 1.3, RIM_BASE[1] * 1.3, -0.5]];
+  // a lavender radius labeled 2 and a gold height labeled 5 up the axis, so the readout's πr² and πr²h can be checked on the picture
+  function dimsOf(sp, c, rim, labDir) {
+    const d = {};
+    d.rad = sp.seg(c, rim, { color: K.lav, width: 2.5 });
+    d.radLab = halo(sp.label(rim, String(SD.r), { color: K.lav, size: 19, dir: labDir, gap: 10 }));
+    d.alt = sp.seg([0, 0, 0], [0, 0, SD.h], { color: K.gold, width: 2.5 });
+    d.altLab = halo(sp.label([0, 0, SD.h * 0.3], String(SD.h), { color: K.gold, size: 19, dir: 180, gap: 8 }));
+    d.show = () => [AnimGroup([d.rad.show({ runTime: 0.5 }), d.radLab.show({ runTime: 0.5 })]), AnimGroup([d.alt.show({ runTime: 0.6 }), d.altLab.show({ runTime: 0.5 })])];
+    return d;
+  }
   const sidesBox = (sp) => boxOf(sp, sidesPts(), 0.5);
   const polyN = (n) => CH15.ngon(n, SD.r, 90, [0, 0, 0]);
   beat('vol-need', {
@@ -407,9 +432,11 @@
     ctx.say();
     const sp = newSpace(ctx);
     S.cyl = sp.cylinder({ c: [0, 0, 0], r: SD.r, h: SD.h });
+    S.dims = dimsOf(sp, [0, 0, SD.h], RIM_TOP, 30);
     S.vq = halo(sp.label([SD.r, 0, SD.h * 0.55], `${cV} = \\,?`, { color: K.muted, size: 22, dir: 0, gap: 24 }));
     camNow(ctx, boxOf(sp, [...sidesPts(), [SD.r + 2.2, 0, SD.h * 0.55]], 0.5));
     await ctx.play(S.cyl.show({ runTime: 1 }));
+    for (const a of S.dims.show()) await ctx.play(a);
     await ctx.play(S.vq.show({ runTime: 0.5 }));
   });
 
@@ -426,7 +453,7 @@
     return m;
   });
   beat('sides-q', {
-    learn: 'Fit a prism in the cylinder on a regular polygon, corners on the circle. With more sides, what happens? Tap a box below.',
+    learn: 'Fit a prism inside: its base a regular polygon, every corner on the circle. Give it more sides. What happens? Tap a box below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'A prism whose base is a regular polygon fits inside the cylinder, its corners on the round edges. As the polygon gets more and more sides, what happens to the prism?',
     answer: 'It fills the cylinder more and more: more sides leave smaller gaps, so the prism closes in on the cylinder, just as regular polygons close in on a circle.',
@@ -488,7 +515,7 @@
     await moveOn(ctx);
   });
 
-  const CYL_THM = `A cylinder has volume $${CYL_V}$, where $${cR}$ is the radius of each base and $${cH}$ is the cylinder’s height.`;
+  const CYL_THM = `A cylinder has volume \${${CYL_V}\\text{,}}$ where $${cR}$ is the radius of each base and $${cH}$ is the cylinder’s height.`;
   beat('cyl-thm', {
     learn: 'So a cylinder’s volume is the circle’s area times the height: $V = \\pi r^2 h$. We state it without proof as the Cylinder Volume Theorem.',
     teach: 'Cylinder Volume Theorem: ${V = \\pi r^2 h}$.',
@@ -519,7 +546,7 @@
   const OBL_OPTS = [{ id: 'v63', text: '63π' }, { id: 'v21', text: '21π' }, { id: 'cant', text: 'Can’t tell: it leans' }];
   const OBL_SAY = {
     v63: 'Yes. By Cavalieri’s Principle the two have equal volumes, and the upright one holds $\\pi \\cdot 3^2 \\cdot 7 = 63\\pi$.',
-    v21: '21π is a cone’s third. These cross sections match a cylinder’s at every height, so by Cavalieri’s Principle the volume is 63π.',
+    v21: '21π is a third of the cylinder’s 63π. The cross sections match at every height, so by Cavalieri’s Principle both hold 63π.',
     cant: 'Leaning doesn’t matter: equal cross sections at every height mean equal volumes, by Cavalieri’s Principle. So 63π.',
   };
   beat('oblique-q', {
@@ -538,8 +565,10 @@
     S.stack = sp.stack({ base: { circle: PR.r, c: PR.lean }, h: PR.h, count: PR.disks, shear: PR.shear, fillOpacity: 0.12 });
     S.rad = sp.seg([PR.upright[0], 0, PR.h], [PR.upright[0] + PR.r, 0, PR.h], { color: K.lav, width: 2.5 });
     S.radLab = halo(sp.label([PR.upright[0] + PR.r / 2, 0, PR.h], '3', { color: K.lav, size: 19, dir: 90, gap: 8 }));
-    S.upAlt = sp.seg([PR.upright[0], 0, 0], [PR.upright[0], 0, PR.h], { color: K.gold, width: 2.5 });
-    S.upAltLab = halo(sp.label([PR.upright[0], 0, PR.h * 0.22], '7', { color: K.gold, size: 19, dir: 180, gap: 8 }));
+    // on a phone the pair is small: the altitude stands just outside the cylinder's left side, its 7 to the left of it, clear of the teal sections
+    const ax = ctx.narrow ? [PR.upright[0] + (PR.r + 0.7) * Math.cos(210 * FIG.RAD), (PR.r + 0.7) * Math.sin(210 * FIG.RAD)] : [PR.upright[0], 0];
+    S.upAlt = sp.seg([ax[0], ax[1], 0], [ax[0], ax[1], PR.h], { color: K.gold, width: 2.5 });
+    S.upAltLab = halo(sp.label([ax[0], ax[1], ctx.narrow ? PR.h / 2 : PR.h * 0.22], '7', { color: K.gold, size: 19, dir: 180, gap: 8 }));
     S.cut = sp.plane({ origin: () => [0, 0, S.cz], u: [1, 0, 0], v: [0, 1, 0], a: PR.patch.x, b: PR.patch.y }, { fillOpacity: 0.08 });
     S.secs = [() => [PR.upright[0], 0, S.cz], () => [PR.lean[0] + PR.shear[0] * S.cz / PR.h, 0, S.cz]].map((c) => sp.circle3(c, [0, 0, 1], PR.r, { color: K.teal, width: 2.5, fill: K.teal, fillOpacity: 0.45 }));
     const w = (S.opts = options(ctx, OBL_OPTS));
@@ -575,6 +604,7 @@
     S.n = SD.auto[0];
     S.cone = sp.cone({ c: [0, 0, 0], r: SD.r, apex: [0, 0, SD.h], sides: S.n });
     S.base = sp.poly(polyN(S.n), { color: K.teal, width: 0, fill: K.teal, fillOpacity: 0.35 });
+    S.dims = dimsOf(sp, [0, 0, 0], RIM_BASE, -60);
     S.ro = CH10.readout(ctx.scene, [
       { id: 'pyr', tex: `\\tfrac13 ${cB} ${cH}`, value: () => SD.pyr(S.n), dp: 2 },
       { id: 'cone', tex: `\\tfrac13 \\pi ${cR}^2 ${cH}`, value: SD.cone, dp: 2 },
@@ -583,6 +613,7 @@
     st.lock();
     camNow(ctx, sidesBox(sp), ins(S.ro.inset(), st.inset()));
     await ctx.play(AnimGroup([S.cone.show({ runTime: 1.1 }), S.base.show({ runTime: 0.8 })]));
+    for (const a of S.dims.show()) await ctx.play(a);
     await ctx.play(AnimGroup([S.ro.show(), st.show()]));
     for (const n of SD.auto.slice(1)) {
       await ctx.wait(0.4);
@@ -592,7 +623,7 @@
     }
   });
 
-  const CONE_THM = `A cone has volume $${CONE_V}$, where $${cR}$ is its base’s radius and $${cH}$ is the cone’s height.`;
+  const CONE_THM = `A cone has volume \${${CONE_V}\\text{,}}$ where $${cR}$ is its base’s radius and $${cH}$ is the cone’s height.`;
   beat('cone-thm', {
     learn: 'So a cone holds ${V = \\tfrac13 \\pi r^2 h}$, a third of the cylinder with its radius and height. We state it without proof: the Cone Volume Theorem.',
     teach: 'Cone volume: ${V = \\tfrac13 \\pi r^2 h}$.',
@@ -617,20 +648,21 @@
 
   // ================================================================== doubling a cone's radius, its height, or both
   const DB = FIG.DBL;
-  const dblPts = () => [...ring([0, 0, 0], DB.r[1]), [0, 0, DB.h[1] + 0.4], [DB.r[1] + 0.6, 0, 0]];
+  // the last point leaves room for the radius label below the rim's right end
+  const dblPts = () => [...ring([0, 0, 0], DB.r[1]), [0, 0, DB.h[1] + 0.4], [DB.r[1] + 0.6, 0, 0], [DB.r[1] + 0.6, 0, -0.9]];
   const dblBox = (sp) => boxOf(sp, dblPts(), 0.4);
   const timesNow = () => DB.times(S.r, S.h);
   const dblRows = () => [
     { id: 'r', tex: cR, value: () => S.r, dp: 2 },
     { id: 'h', tex: cH, value: () => S.h, dp: 2 },
     { id: 'V', tex: CONE_V, value: () => `${num(DB.V(S.r, S.h))}\\pi` },
-    { id: 'x', tex: '\\text{times the start}', value: () => timesNow(), dp: 2 },
+    { id: 'x', tex: `${cV} \\div \\text{starting } ${cV}`, value: () => timesNow(), dp: 2 },
   ];
   const DBL_OPTS = [{ id: 'x4', text: 'It becomes 4 times as big' }, { id: 'x2', text: 'It doubles' }, { id: 'x8', text: 'It becomes 8 times as big' }];
   const DBL_SAY = {
     x4: 'Yes. The radius is squared in ${\\tfrac13 \\pi r^2 h}$, so twice the radius gives $2^2 = 4$ times the volume.',
-    x2: 'Doubling the height would do that. The radius is squared in ${\\tfrac13 \\pi r^2 h}$, so twice the radius gives $2^2 = 4$ times.',
-    x8: 'That needs the height doubled too. Here only $r$ doubles, and it is squared: $2^2 = 4$ times the volume.',
+    x2: 'If the radius appeared once, yes. But $r$ is squared in ${\\tfrac13 \\pi r^2 h}$, so twice the radius gives $2^2 = 4$ times the volume.',
+    x8: 'Only the radius doubles here, and $r$ is squared in ${\\tfrac13 \\pi r^2 h}$: $2^2 = 4$ times the volume, not 8.',
   };
   beat('double-q', {
     learn: 'This cone has radius $r$ and height $h$. Double its radius and keep its height. What happens to its volume? Tap one of the three boxes below.',
@@ -646,7 +678,8 @@
     S.dcone = sp.cone({ c: [0, 0, 0], r: () => S.r, apex: () => [0, 0, S.h], baseFill: K.teal, fillOpacity: 0.25 });
     S.dO = sp.point([0, 0, 0], { size: 3.5 });
     S.dRad = sp.seg([0, 0, 0], () => [S.r, 0, 0], { color: K.lav, width: 2.5 });
-    S.dRadLab = halo(sp.label(() => [S.r / 2, 0, 0], 'r', { color: K.lav, size: 20, dir: -90, gap: 10 }));
+    // the label sits just outside the rim at the radius's end, along the rim's outward normal there, so no edge crosses it at any width
+    S.dRadLab = halo(sp.label(() => [S.r, 0, 0], 'r', { color: K.lav, size: 20, dir: -55, gap: 14 }));
     S.dAlt = sp.seg(() => [0, 0, S.h], [0, 0, 0], { color: K.gold, width: 2.5 });
     S.dAltLab = halo(sp.label(() => [0, 0, S.h * 0.55], 'h', { color: K.gold, size: 20, dir: 180, gap: 10 }));
     const w = (S.opts = options(ctx, DBL_OPTS));
@@ -661,10 +694,19 @@
     S.ro = CH10.readout(ctx.scene, dblRows(), { place: 'top', size: ctx.narrow ? 15 : 18 });
     await ctx.play(AnimGroup([S.ro.show(), cam(ctx, dblBox(sp), ins(S.ro.inset(), { bottom: w.inset().bottom }), 0.6)]));
     await ctx.play(ease(ctx, 'r', 2 * DB.r0, 1.4));
-    await ctx.play(S.ro.flash('x'));
+    S.dRadLab.setTex('2r');
+    await ctx.play(AnimGroup([S.ro.flash('x'), S.dRadLab.flash()]));
+    // the new radius 2r goes into the formula; squaring it, its 2 comes out in front as 2² = 4
+    const n = ctx.narrow;
+    // stacked under the readout at the top (a column on the right on a laptop, a line on a phone)
+    const q = (S.eq = eqsOf(ctx, Object.assign({ offset: { top: () => (S.ro ? S.ro.inset().top : 0) } }, n ? { place: 'top', maxNarrow: 1 } : { place: 'right' })));
+    await ctx.play(cam(ctx, dblBox(sp), n ? ins(q.inset(), { bottom: w.inset().bottom }) : ins(S.ro.inset(), q.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(q.add(`${cV} = \\tfrac13 \\pi (2 ${cR})^2 ${cH}`, { id: 'd' }).anim);
+    await ctx.play(q.replace('d', `${cV} = 4 \\cdot \\tfrac13 \\pi ${cR}^2 ${cH}`, { key: [['2', '4']], runTime: 1.3 }));
   });
 
-  const foundText = (f) => (f.length ? `found ${Math.min(f.length, 2)} of 2: ${f.map((k) => '×' + k).join(', ')}` : 'found 0 of 2');
+  // the two cases the caption asks for: the height alone (×2) and both (×8); the radius alone (×4) was the question before
+  const foundText = (f) => `height alone: ${f.includes(2) ? '×2' : '?'},  both: ${f.includes(8) ? '×8' : '?'}`;
   beat('double', {
     learn: 'Drag the white dot on the rim to change $r$ and the one at the top to change $h$. Find what doubling the height does, and doubling both.',
     teach: 'Drag the white dots at the rim and at the top.',
@@ -674,11 +716,13 @@
     ctx.say();
     const sp = S.sp;
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
     const n = ctx.narrow;
     if (!S.ro) S.ro = CH10.readout(ctx.scene, dblRows(), { place: 'top', size: n ? 15 : 18 });
     const found = (ctx.store.found || []).slice();
     S.counter = T(foundText(found), counterAt(ctx), { size: n ? 13 : 15, color: K.muted });
     camNow(ctx, dblBox(sp), ins(S.ro.inset(), counterIns(ctx)));
+    S.dRadLab.setTex('r');
     if (!ctx.rebuilding) await ctx.play(ease(ctx, 'r', DB.r0, 0.9));
     const trR = sp.track.segment([DB.r[0], 0, 0], [DB.r[1], 0, 0], { snaps: DB.snapR.map(DB.tR), snapTol: DB.tol / (DB.r[1] - DB.r[0]) });
     const trH = sp.track.segment([0, 0, DB.h[0]], [0, 0, DB.h[1]], { snaps: DB.snapH.map(DB.tH), snapTol: DB.tol / (DB.h[1] - DB.h[0]) });
@@ -688,10 +732,10 @@
     hr.on('change', (v) => { S.r = DB.r[0] + (DB.r[1] - DB.r[0]) * trR.param(v.p); ctx.scene.requestRender(); });
     hh.on('change', (v) => { S.h = DB.h[0] + (DB.h[1] - DB.h[0]) * trH.param(v.p); ctx.scene.requestRender(); });
     const DONE_SAY = ['Twice the height: 2 times the volume. Twice the radius: 4 times. Both: $2 \\cdot 4 = 8$ times, since $r$ is squared and $h$ is not.', 'Height: ×2; radius: ×4; both: ×8.'];
-    const done = () => (ctx.store.found || []).length >= 2;
+    const done = () => { const f = ctx.store.found || []; return f.includes(2) && f.includes(8); };
     const release = () => {
       const x = timesNow(), f = ctx.store.found || [];
-      for (const k of [2, 4, 8]) if (Math.abs(x - k) < 1e-6 && !f.includes(k)) f.push(k);
+      for (const k of [2, 8]) if (Math.abs(x - k) < 1e-6 && !f.includes(k)) f.push(k);
       ctx.store.found = f;
       ctx.store.rh = [S.r, S.h];
       S.counter.setContent(foundText(f));
@@ -704,7 +748,7 @@
       S.r = rh[0]; S.h = rh[1];
       hr.setDraft(sp.view().project([S.r, 0, 0])); hh.setDraft(sp.view().project([0, 0, S.h]));
       S.r = rh[0]; S.h = rh[1];
-      S.counter.setContent(foundText(ctx.store.found && ctx.store.found.length ? ctx.store.found : [4, 8]));
+      S.counter.setContent(foundText(ctx.store.found && ctx.store.found.length ? ctx.store.found : [2, 8]));
       if (!S.ro.mobs[0].scene) S.ro.show().finish();
       hr.lock(); hh.lock();
       ctx.say(...DONE_SAY);
@@ -761,11 +805,11 @@
     circle: 'The circles are the bases. The curved surface opens into a rectangle: $h$ tall, and as long as the circumference $2\\pi r$.',
     para: 'A right cylinder’s cut runs straight up, perpendicular to the bases, so the corners are right angles: a rectangle.',
   };
-  beat('unroll-q', {
-    learn: 'Cut this right cylinder’s lateral surface along the gray line and flatten it out. What shape do you get? Tap one of the three boxes below.',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'Cut the lateral surface of a right cylinder straight down and flatten it out. What shape is it?',
-    answer: 'A rectangle: h tall all the way across, and as long as the way around the base, the circumference 2πr.',
+  beat('wrap-need', {
+    learn: 'How much material wraps a cylinder’s lateral surface? Our area formulas are for flat shapes, and this surface is curved.',
+    teach: 'Goal: the area of the curved side.',
+    ask: 'Why can’t our area formulas measure a cylinder’s lateral surface directly?',
+    answer: 'They are for flat shapes such as rectangles, triangles and circles, and the lateral surface of a cylinder is curved.',
   }, async (ctx) => {
     if (S.ro) { await ctx.play(S.ro.hide()); S.ro = null; }
     await wipe(ctx);
@@ -773,10 +817,22 @@
     const sp = newSpace(ctx);
     S.ut = 0; S.lid = 0;
     S.ucyl = sp.cylinder({ c: [0, 0, 0], r: UN.r, h: UN.h, lateralFill: K.peri, fillOpacity: 0.25 });
+    camNow(ctx, boxOf(sp, unPts(), 0.6));
+    await ctx.play(S.ucyl.show({ runTime: 1 }));
+    await ctx.play(E.Indicate(S.ucyl.lateral(), { scale: 1.04, runTime: 0.9 }));
+  });
+
+  beat('unroll-q', {
+    learn: 'Cut this right cylinder’s lateral surface along the gray line and flatten it out. What shape do you get? Tap one of the three boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Cut the lateral surface of a right cylinder straight down and flatten it out. What shape is it?',
+    answer: 'A rectangle: h tall all the way across, and as long as the way around the base, the circumference 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
     S.cutLine = sp.seg([0, -UN.r, 0], [0, -UN.r, UN.h], { color: K.muted, width: 2.5 });
     const w = (S.opts = options(ctx, UNROLL_OPTS));
-    camNow(ctx, boxOf(sp, unPts(), 0.6), { bottom: w.inset().bottom });
-    await ctx.play(S.ucyl.show({ runTime: 1 }));
+    await ctx.play(cam(ctx, boxOf(sp, unPts(), 0.6), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(S.cutLine.show({ runTime: 0.6 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'rect' });
@@ -833,7 +889,9 @@
 
   // ================================================================== your turn: the hourglass
   const YT = FIG.YT;
-  const ytPts = () => [...ring([0, 0, 0], YT.r), ...ring([0, 0, YT.h], YT.r), [YT.r + 1.4, 0, YT.h / 2], [0, 0, YT.h + 0.5]];
+  // the radius runs to the back right of the top rim, so its label sits outside the rim, above the picture, where no edge crosses it
+  const YT_RIM = [YT.r * Math.cos(60 * FIG.RAD), YT.r * Math.sin(60 * FIG.RAD), YT.h];
+  const ytPts = () => [...ring([0, 0, 0], YT.r), ...ring([0, 0, YT.h], YT.r), [YT.r + 1.4, 0, YT.h / 2], [0, 0, YT.h + 0.5], [YT_RIM[0] * 1.6, YT_RIM[1] * 1.6, YT.h + 0.3]];
   const YT_OPTS = [{ id: 'v16', text: '16π cubic inches' }, { id: 'v8', text: '8π cubic inches' }, { id: 'v20', text: '20π cubic inches' }];
   const YT_SAY = {
     v16: 'Yes. The cylinder holds ${\\pi \\cdot 2^2 \\cdot 6 = 24\\pi}$. Each cone is 3 tall: ${\\tfrac13 \\pi \\cdot 2^2 \\cdot 3 = 4\\pi}$. So ${24\\pi - 8\\pi = 16\\pi}$.',
@@ -841,7 +899,7 @@
     v20: 'That takes away just one cone. There are two, each $4\\pi$: ${24\\pi - 8\\pi = 16\\pi}$.',
   };
   beat('your-turn', {
-    learn: 'Your turn. An hourglass: two identical cones in a right cylinder 6 in tall, radius 2 in. How much does the space around them hold?',
+    learn: 'Your turn. An hourglass: two identical cones in a right cylinder 6 inches tall, radius 2 inches. How much space is around the cones?',
     teach: 'Tap one of the three volume boxes below.',
     ask: 'An hourglass is two identical cones inside a right cylinder 6 inches tall with base radius 2 inches; the cones’ vertices meet at the center. How much space is left in the cylinder around the cones?',
     answer: '16π cubic inches: the cylinder holds π · 2² · 6 = 24π; each cone is 3 inches tall and holds ⅓π · 2² · 3 = 4π; 24π − 2 · 4π = 16π. (8π comes from making each cone 6 tall.)',
@@ -851,8 +909,8 @@
     ctx.say();
     const sp = newSpace(ctx);
     S.hg = sp.carve({ c: [0, 0, 0], r: YT.r, h: YT.h, solidOpacity: 0.12, coneFill: K.pink, coneOpacity: 0.4 });
-    S.yRad = sp.seg([0, 0, YT.h], [YT.r, 0, YT.h], { color: K.lav, width: 2.5 });
-    S.yRadLab = halo(sp.label([YT.r * 0.55, 0, YT.h], '2\\text{ in}', { color: K.lav, size: 18, dir: 90, gap: 14 }));
+    S.yRad = sp.seg([0, 0, YT.h], YT_RIM, { color: K.lav, width: 2.5 });
+    S.yRadLab = halo(sp.label(YT_RIM, '2\\text{ in}', { color: K.lav, size: 18, dir: 40, gap: 14 }));
     const hx = YT.r + 0.7;
     S.yH = sp.seg([hx, 0, 0], [hx, 0, YT.h], { color: K.gold, width: 2.5 });
     S.yHLab = halo(sp.label([hx, 0, YT.h / 2], '6\\text{ in}', { color: K.gold, size: 18, dir: 0, gap: 10 }));
@@ -884,8 +942,8 @@
     S.cAltLab = halo(sp.label([0, 0, YT.h / 4], '3', { color: K.gold, size: 19, dir: 180, gap: 10 }));
     await ctx.play(AnimGroup([S.cAlt.show({ runTime: 0.8 }), S.cAltMark.show({ runTime: 0.5 })]));
     await ctx.play(AnimGroup([S.cAltLab.show({ runTime: 0.4 }), S.yH.flash(), E.Indicate(S.yHLab.label, { scale: 1.3, runTime: 0.8 })]));
-    await ctx.play(q.add(`\\text{cylinder: } \\pi \\cdot 2^2 \\cdot 6 = 24\\pi`, { id: 'cy' }).anim);
-    await ctx.play(q.add(`\\text{each cone: } \\tfrac13 \\pi \\cdot 2^2 \\cdot ${col(K.gold, '3')} = 4\\pi`, { id: 'co' }).anim);
+    await ctx.play(q.add(`\\text{cylinder: } \\pi \\cdot ${col(K.lav, '2')}^2 \\cdot ${col(K.gold, '6')} = 24\\pi`, { id: 'cy' }).anim);
+    await ctx.play(q.add(`\\text{each cone: } \\tfrac13 \\pi \\cdot ${col(K.lav, '2')}^2 \\cdot ${col(K.gold, '3')} = 4\\pi`, { id: 'co' }).anim);
     await ctx.play(q.add(`\\text{space} = 24\\pi - 2 \\cdot 4\\pi`, { id: 'sp' }).anim);
     await ctx.play(q.replace('sp', `\\text{space} = 16\\pi`, { runTime: 1.2 }));
   });
@@ -952,7 +1010,7 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    'A cone is a pyramid with a circular base; a cylinder is a prism with circular bases. Each is right when its axis is perpendicular to its base.',
+    'A cone is built like a pyramid, and a cylinder like a prism, on circular regions. Each is right when its axis is perpendicular to its base.',
     `Cylinder Volume Theorem: \${${CYL_V}}$. Cone Volume Theorem: \${${CONE_V}}$, one third of the cylinder.`,
     `A right cylinder’s lateral surface flattens into a rectangle: lateral area $2\\pi ${cR} ${cH}$, total area \${2\\pi ${cR} ${cH} + 2\\pi ${cR}^2}$.`,
   ];
@@ -960,7 +1018,7 @@
     learn: 'Keep these: cones and cylinders as round pyramids and prisms, their volumes, and a cylinder’s lateral and total areas.',
     teach: 'Takeaway: ${V = \\pi r^2 h}$ and ${V = \\tfrac13 \\pi r^2 h}$.',
     ask: 'What are the things to keep from this lesson?',
-    answer: 'A cone is a pyramid with a circular base and a cylinder a prism with circular bases; each is right when its axis is perpendicular to its base. A cylinder holds V = πr²h and a cone V = ⅓πr²h, one third of the cylinder. A right cylinder’s lateral area is 2πrh and its total area 2πrh + 2πr².',
+    answer: 'A cone is built like a pyramid, and a cylinder like a prism, on circular regions; each is right when its axis is perpendicular to its base. A cylinder holds V = πr²h and a cone V = ⅓πr²h, one third of the cylinder. A right cylinder’s lateral area is 2πrh and its total area 2πrh + 2πr².',
   }, async (ctx) => {
     await wipe(ctx, 0.8);
     ctx.say();
@@ -990,7 +1048,7 @@
   root.LESSON = {
     title: 'Cylinders and Cones', beats,
     tint: [['V', K.pink, 'tex'], ['B', K.teal, 'tex'], ['h', K.gold, 'tex'], ['r', K.lav, 'tex'], ['R', K.teal, 'tex'],
-      ['base', K.teal, 'text'], ['altitude', K.gold, 'text'], ['lateral surface', K.peri, 'text'], ['lateral area', K.peri, 'text'],
+      ['base', K.teal, 'text'], ['bases', K.teal, 'text'], ['altitude', K.gold, 'text'], ['lateral surface', K.peri, 'text'], ['lateral area', K.peri, 'text'],
       ['cross section', K.teal, 'text'], ['cross sections', K.teal, 'text']],
   };
 })(window);
