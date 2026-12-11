@@ -1119,3 +1119,137 @@ h.on('release', (e) => { ctx.store.saved = e.p; ctx.poke(); });
 if (ctx.store.saved) h.setDraft(ctx.store.saved);
 if (ctx.rebuilding) h.lock(); else await ctx.explore({ done: () => h.releases.length >= 1 });
 ```
+
+## 19. Widget APIs added for Chapter 12 (src/ch12.js, `window.CH12`)
+
+**Loading.** `ch12.js` is one of the shared scripts (after `ch7.js` in `build.mjs`), so every page has `CH12`. A Chapter 12 lesson
+still lists `"../shared/src/ch6.js"` first in both `scripts` and `guide.scripts` (it reuses `CH6.card`, `CH6.keep`, `CH6.compass`,
+`CH6.foot`); it does not list `ch12.js` again. The pure helpers load in Node: `require('../../shared/src/ch12.js')`.
+
+**Reuse, don't rebuild.** Statement cards `CH6.card`, takeaways `CH6.keep`, constructions `CH6.compass`, live numbers `CH7.readout`,
+segments and ticks `CH5.seg` / `CH5.ticks`, angle marks `AN.arc`, guesses `W.options`, rewrites through `CH12.eqs` (which wraps
+`E.TransformMatchingTex`).
+
+```
+  World units, y up; angles in degrees, counterclockwise from +x. A point argument is [x, y] or a function returning one; mobs
+  built from function points re-read them every frame. Every method that animates returns an engine Anim whose finish() sets the
+  exact final state, even on an Anim that was never played (instant replay, rebuilds, Back). A hide() made before its mobs are
+  on stage still removes them when it runs (it looks at the stage when it begins).
+  Default colors are white #FFFFFF and gray #888888; the lesson passes every quantity color. CH12 never picks yellow #FFFF00,
+  blue #58C4DD, green #83C167 or red #FC6255 itself. Sizes in px are CSS px x scene.uiScale. Every object has mobs (an array),
+  region(pad = 0.5) -> [x0, y0, x1, y1] in world units, and destroy(). Only CH12.handle takes pointer events and emits events.
+
+  Pure helpers (Node and browser)
+  CH12.norm(deg) -> the same direction in [0, 360)
+  CH12.arcDeg(c, p, q) -> degrees swept counterclockwise about c from the direction of p to that of q, in [0, 360); equal -> 0
+  CH12.minorArc(c, p, q) -> min(arcDeg(c, p, q), arcDeg(c, q, p)), in [0, 180]
+  CH12.hits(c, r, P, heading, { eps = 1e-9 }) -> [{ p: [x, y], t }] sorted by t (signed distance from P along the heading):
+    [] when the line misses, one entry when it touches (discriminant <= eps r^2), else two. P on the circle gives t = 0 exactly.
+  Projections for CH12.handle: each returns proj(p) -> point; c, a, b (and r) may be function points, re-read on every call.
+    Each also has param(p), at(param), tangent(p), away(p) (a heading for a label) and snapWorld() (its step in world units).
+  CH12.onCircle(c, r, { from = 0, to = 360 (up to from + 360), snapDeg }) -> proj; proj.deg(p) -> the angle, in [from, to]
+    (outside the range: the nearer end, measured around the circle; snapped to a multiple of snapDeg inside the range)
+  CH12.onSegment(a, b, { t0 = 0, t1 = 1, snapT }) -> proj; proj.t(p) -> t (clamped, then snapped to a multiple of snapT)
+  CH12.inDisk(c, r, { margin = 0, snap }) -> proj: p itself within r - margin of c, else the point at that distance toward p
+  CH12.outDisk(c, r, { margin = 0, box, snap }) -> proj: p clamped to box, pushed out to r + margin along its direction from c
+    (p at c goes straight down), clamped to box again. `snap` (world units) rounds x and y first, in both disk projections.
+
+  CH12.handle(scene, p0, { id = 'h', label = '' (KaTeX), labelDir = 'auto' | heading | () => heading, project = null,
+              bounds = null [x0, y0, x1, y1] (applied before project), snap = null (world units, with no projection),
+              keyStep = null (in the projection's own units: degrees along a circle, t along a segment, else world units;
+              default the projection's snap, snapDeg or snapT, else 1 degree or 0.1 units),
+              value = (p) => p, valueText = null (default: "x.xx, y.yy"), onChange, onRelease, z = 20 })
+    A white dot with a dark ring, a 22 px hit area; grab and release in the shared key style (KEY.down / KEY.up, 80 ms spring).
+    It is on stage as soon as it is made (like W.dragPoint); show() pops it in. 'auto' puts the label away from the figure's
+    center (outward on a circle or disk, the upward normal of a segment). DOM: the hit circle has data-handle="<id>",
+    role="slider", tabindex 0, aria-label (the label as plain text, or the id) and aria-valuetext (valueText(p)).
+    Arrow keys move it keyStep (Shift x5) along the projection (left/down back, right/up forward), else in x and y; letting go
+    of the key is a release. With onCircle / onSegment the handle keeps its angle or t, so it rides a circle that moves.
+    Its label counts as a point name: arc labels and a circle's center name keep off it, so the handle can carry a name.
+    -> { p() (also a function point), value() -> opts.value(p()), draft() -> { p, value }, setDraft(p) (instant, bounded,
+         projected and snapped; one 'change', never 'release'), on('change' | 'release', fn) (fn({ p, value })),
+         on(fn) = on('change', fn), releases [{ p, value }], lock(), unlock(), locked, show() Anim, hide() Anim, flash() Anim,
+         moveTo(p, { runTime = 0.8, dir = 'short' | 'ccw' | 'cw' }) Anim (scripted and projected: along the circle or segment;
+         on a full circle the short way round unless dir says; 'change' each frame, never 'release'), region(pad = 0.5),
+         destroy(), mobs }
+
+  CH12.circle(scene, { c = [0, 0], r = 3 (number or function), color = '#FFFFFF', width = 2, center = 'O' (KaTeX name; false
+              hides the center dot and name), centerDir = 'auto' | heading, points = {}, nameSize = 18, z = 5 })
+    points: { id: deg | function point | { deg | at, name = id (KaTeX, or false), nameDir = 'out' | heading, dot = true } }.
+    A degree puts the point on the circle; a function point is used as given (not pushed onto the circle). Names sit outside,
+    0.35 units beyond the point, away from the center ('out'); the center's name sits in the widest gap between its points
+    and the lines that pass near it (or at centerDir). A secant crossing's name turns off its own line (up to 60 degrees).
+    -> { c(), r(), pt(id) -> function point (the center's name, and 'O' unless center is false, give the center; with
+         center: false, 'O' gives the center until a point takes that id; it looks the id up on every call, so it follows a
+         rename), deg(id) -> direction from the center now, in [0, 360), has(id), visible(id),
+         add(id, degOrFn, { name, nameDir, dot }) (instant: shown at the next show(), or at once when the circle is shown),
+         remove(id), setDeg(id, deg) (instant), moveTo(id, deg, { runTime = 1, dir = 'short' | 'ccw' | 'cw' }) Anim (the point
+         travels along the circle), follow(id, fn) (follow a function point, e.g. a handle's p; null freezes it where it is),
+         to({ c, r }, { runTime = 1.2 }) Anim (center slides and radius changes together; degree points keep their degrees),
+         show({ runTime = 1, lag = 0.1 }) Anim (the circle draws on from its rightmost point counterclockwise, then the center
+         and the points stagger in), hide() Anim, flash() Anim,
+         seg(a, b, opts) -> a live CH5.seg from pt(a) to pt(b) (opts: color, width, label, labelSide (CH5's side; default 'auto',
+         away from the center), ticks, dash, ...); hidden with the circle,
+         arc(a, b, { dir = 'ccw' | 'cw', via = null (a point id: the arc through it), color = '#FFFFFF', width = 5,
+             label = '' | 'measure' | KaTeX | (m) => KaTeX, labelColor = color, labelGap = 0.45, size = 18, z = 6 })
+           -> { measure() (degrees now, unrounded), mid() (world point at the middle of the arc), show({ runTime = 0.8 }) Anim
+                (draws on from a to b, then the label), hide() Anim, recolor(color) Anim, flash() Anim,
+                set({ color, label, width, labelColor }) (instant), mobs }
+           'measure' is the degrees rounded to a whole number with a degree sign. The stroke lies over the circle and follows both
+           ends every frame. Its label sits labelGap units outside the circle at the arc's middle and slides along the circle
+           off any point name (a handle's label too) and off the labels of arcs made before it.
+         region(pad = 0.5) (circle, names and arc labels), destroy(), mobs }
+    A point a CH12.secants line no longer meets is hidden, and so are the segs and arcs that use it.
+
+  CH12.secants(scene, circle, { P (point or function point), pName = 'P' (KaTeX or false), lines = [], box = null,
+               colors = {}, width = 2, z = 7 })
+    lines: [{ h (heading, or a function returning one), names: [ahead, other], color = '#FFFFFF', dash = null }]. Each line runs
+    through P; `ahead` names its crossing with the larger t (farther along the heading), `other` the remaining one. Both are
+    added to the circle (circle.arc / circle.seg use them live). A line that misses hides both; one that touches shows only
+    `ahead`. box clips each full line; without it a line runs 1 unit past P and past its farther crossing at both ends.
+    -> { pt(name) (pName or a crossing), len(name) (P to that crossing now; NaN when hidden), count(i) (0, 1 or 2), inside(),
+         angle() (at P, between the rays to line 0's and line 1's ahead points, in [0, 180]; NaN when one is hidden),
+         piece(name) -> a live CH5.seg from P to that crossing in colors[name], over the white line (made on first call),
+         setP(p) (instant; a function point is followed), moveTo(p, { runTime = 1.2 }) Anim (straight), setHeading(i, h),
+         turnTo(i, h, { runTime = 1 }) Anim, rename(i, [ahead, other]) (instant: line i's crossings take the names; a name
+         another of these lines holds moves over, and that crossing takes the name line i gives up, so inside [A, D] and
+         [B, C] become [A, C] and [B, D] with rename(0, ['A', 'C']); every name is checked before anything changes),
+         show({ lag = 0.2 }) Anim (lines draw on from P outward, then P, then the crossings, then any pieces), hide() Anim,
+         region(pad = 0.5), destroy(), mobs }
+
+  CH12.eqs(scene, { place = 'auto' | 'right' | 'top', size = 26, gap = 10, maxNarrow = 4, align = 'left', width = 300 })
+    A HUD column: beside the figure (right) on stages >= 700 px wide, above it (top) otherwise; on 'top' only the last maxNarrow
+    lines stay (older ones fade and collapse; rows() still lists them). A line wider than the column shrinks. The lesson's tint
+    (ctx.tint) colors every line and note when it is made, so a colored symbol keeps its color as it flies.
+    -> { add(tex, { id, color = '#FFFFFF', runTime = 0.8 }) -> { label, anim } (Write at the bottom),
+         note(tex, { id, near }) -> { label, anim } (gray, size x 0.7, on its own row under line `near`),
+         line(id) -> the current E.Label of a line or note,
+         replace(id, tex, { extra = [labels | ids], key = [], runTime = 1.2 }) -> TransformMatchingTex Anim (extras untouched),
+         append(id, tex, { runTime = 0.8 }) -> Anim (Write of tex at the end of the line; then line(id) is the whole line),
+         merge(ids, tex, { id = ids[0], runTime = 1.2 }) -> Anim (TMT from the first line, the others fly in; they are removed),
+         remove(id) Anim, clear() Anim, rows() -> ids, inset() -> { right } | { top } px, region() -> null (it lives on the
+         HUD), destroy(), mobs }
+```
+
+**Explores and rebuilds.** Only `CH12.handle` emits events. Save what the explore needs on release (`h.on('release', (ev) => {
+ctx.store.p = ev.p; ctx.poke(); })`) and finish with `ctx.explore({ done: () => !!ctx.store.p })`. On a rebuild (resize, Back) the
+beat runs again instantly: restore with `if (ctx.store.p) h.setDraft(ctx.store.p)` (then `h.lock()` once the explore is over).
+Circles, arcs, segs, secants and `CH7.readout` rows read the handle through function points (`circ.add('A', h.p)`,
+`CH12.secants(scene, circ, { P: h.p, ... })`), so the same picture and numbers come back. `releases` is not restored.
+
+```js
+const circ = CH12.circle(ctx.scene, { r: 3, points: { B: 200 } });
+const h = CH12.handle(ctx.scene, [3, 0], { id: 'A', label: 'A', project: CH12.onCircle(circ.c, circ.r, { snapDeg: 5 }) });
+circ.add('A', h.p, { name: false });               // the handle carries the name
+const arc = circ.arc('A', 'B', { color: GOLD, label: 'measure' });
+await ctx.play(circ.show()); await ctx.play(arc.show());
+```
+
+**A point named O.** With `center: false` the id `'O'` is free: `circ.add('O', [-4.219, 0])` names an outside point O, and
+`circ.pt('O')` and `circ.seg('O', 'A')` use it (add it before you ask for `circ.pt('O')`). While the center is marked, `'O'` stays
+the center's: give such a point another id and a display name, `circ.add('Q', [-4.219, 0], { name: 'O' })`, or make it the
+secants' P (`pName: 'O'`, with `sec.piece(name)` for the segments from it).
+
+**Narrow stages.** `CH12.eqs` sits above the figure on stages under 700 px: frame with `ctx.frame(circ.region(), { insets: Q.inset() })`
+and keep `maxNarrow` (4) lines in mind; older lines fade off the top. Arc labels slide along the circle off point names; on a
+small circle give the arc a smaller `size` or `labelGap` rather than moving the names.
