@@ -74,7 +74,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 
 
 
-const N = 33;
+const N = 31;
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
@@ -150,7 +150,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone', async () => {
-  const PICKS = { eight: ['yes', 'no'], twelve: ['yes', 'no'], 'which-side': ['ad', 'ac', 'cant'], roy: ['yes', 'no'], 'your-turn': ['yes', 'no'], angles: ['yes', 'no'] };
+  const PICKS = { eight: ['yes', 'no'], twelve: ['yes', 'no'], 'which-side': ['ad', 'ac', 'cant'], 'your-turn': ['yes', 'no'], angles: ['yes', 'no'] };
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
     for (const [id, ids] of Object.entries(PICKS)) {
@@ -178,26 +178,111 @@ test('the frog: d = 9.4 ft after the two jumps, 8 ft after the eight guess, 10 f
   o = await guessOn(LAPTOP, 'twelve', (p) => p.locator('[data-opt="yes"]').click());
   t = (await labelsText(o.page)).join('|');
   assert.ok(t.includes('d=10ft'), t);
-  for (const s of ['|2|', '|8|', '|10|', '|12|']) assert.ok(`|${t}|`.includes(s), `${s} on the tape in ${t}`);
-  assert.match(await capS(o.page), /straightonisthefarthest.*4\+6=10ft/);
+  for (const s of ['|8|', '|10|', '|12|']) assert.ok(`|${t}|`.includes(s), `${s} on the tape in ${t}`);
+  assert.ok(!`|${t}|`.includes('|2|'), `the tape marks no 2 ft: ${t}`);
+  assert.match(await capS(o.page), /^No:12ftistoofar\.Evenjumpingstraighton,itgetsonly4\+6=10ftaway\.$/);
   assert.deepEqual(errors, []);
   await o.ctx.close();
 });
 
-test('swinging the jump: Continue stays locked until it has pointed straight on and straight back; d runs 10 to 2', async () => {
+test('straight on: the jumps lie on one line and d = 4 + 6 becomes d = 10', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'no-turn')); await settle(page);
+  await page.waitForTimeout(300);
+  const t = await labelsText(page);
+  assert.ok(t.includes('d=10') && t.includes('d=10ft'), t.join('|'));
+  assert.ok(!t.includes('d=4+6'), 'the sum has turned into 10');
+  assert.match(await capS(page), /notriangle\.$/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('turning the jump: Continue stays locked until it has gone straight on and turned wide; d never passes 10 and the comparison follows', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'swing-jump'));
   assert.equal(await settle(page), 'exploring');
   assert.equal(await nextLocked(page), true);
+  assert.ok((await labelsText(page)).includes('8<4+6'), 'the live comparison starts at 8 ft');
   await dragWorld(page, [5.5, 5.809], [10.5, 0]);
   assert.match(await page.evaluate(() => document.body.innerText), /directions tried: 1 of 2/);
   assert.equal(await nextLocked(page), true);
-  assert.ok((await labelsText(page)).includes('d=10ft'));
-  await dragWorld(page, [10, 0], [-2.5, 0.05]);
+  let t = await labelsText(page);
+  assert.ok(t.includes('d=10ft') && t.includes('10=4+6'), t.join('|'));
+  await dragWorld(page, [10, 0], [-0.6, 3.86]);
   assert.match(await page.evaluate(() => document.body.innerText), /directions tried: 2 of 2/);
-  assert.ok((await labelsText(page)).includes('d=2ft'));
+  t = await labelsText(page);
+  const d = Number(t.find((x) => /^d=[\d.]+ft$/.test(x)).slice(2, -2));
+  assert.ok(d < 6 && t.includes(`${d}<4+6`), t.join('|'));
   assert.equal(await nextLocked(page), false);
-  assert.match(await capS(page), /Straighton,d=10ft;straightback,d=2ft/);
+  assert.match(await capS(page), /Straighton,d=4\+6=10ftexactly\.Everyturn,smallorwide,landsthefrogcloserthan10ft/);
+  // the jump turns at most 150°: dragging straight back stops short, so d never shows 2 ft
+  await dragWorld(page, [-0.6, 3.86], [-2.5, 0.05]);
+  t = await labelsText(page);
+  assert.ok(!t.includes('d=2ft') && t.includes('d=3.2ft'), t.join('|'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('moving equations: each rewritten line ends as the step it states', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(200); return labelsText(page); };
+  let t = await at('turned');
+  assert.ok(t.includes('d<4+6') && !t.some((x) => /^8<4\+6$/.test(x)), t.join('|'));
+  t = await at('straight-path');
+  assert.ok(t.includes('AD=AB+BC') && !t.includes('AD=AB+BD') && t.includes('BD=BC'), t.join('|'));
+  t = await at('part');
+  assert.ok(t.includes('∡ACD>∡1') && !t.includes('∡ACD=∡3+∡1'), t.join('|'));
+  t = await at('swap');
+  assert.ok(t.includes('∡ACD>∡2') && !t.includes('∡ACD>∡1') && t.includes('∡1=∡2'), t.join('|'));
+  await ctx.close();
+  const o = await guessOn(LAPTOP, 'which-side', (p) => p.locator('[data-opt="ad"]').click());
+  await goTo(o.page, await idx(o.page, 'done')); await settle(o.page); await o.page.waitForTimeout(200);
+  t = await labelsText(o.page);
+  assert.ok(t.includes('AB+BC>AC') && t.includes('Prove:AB+BC>AC') && !t.includes('AD>AC'), t.join('|'));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+test('captions take the colors of what they name: the jumps, d, the sides and the angles; never more than three', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  // the tinted symbols of the caption, in order: the player wraps each word in a span, and KaTeX colors glyphs one by one,
+  // so a run of colored pieces of one color in neighboring words or neighboring glyphs is one symbol
+  const PIECES = () => {
+    const sel = '.tint, .katex-html [style*="color"]';
+    const out = [];
+    let last = null;
+    for (const w of document.querySelectorAll('#caption .w')) {
+      const parts = [...w.querySelectorAll(sel)].filter((e) => !e.parentElement.closest(sel));
+      if (!parts.length) { last = null; continue; }
+      for (const e of parts) {
+        const c = getComputedStyle(e).color, t = e.textContent.replace(/\s+/g, ' ').trim();
+        if (last && last.c === c && (last.w !== w || last.e.nextElementSibling === e)) { last.t += ' ' + t; last.w = w; last.e = e; continue; }
+        last = { c, t, w, e };
+        out.push(last);
+      }
+    }
+    return out.map((p) => [p.t, p.c]);
+  };
+  const tints = async (id) => { await goTo(page, await idx(page, id)); await settle(page); return page.evaluate(PIECES); };
+  const has = (list, word, rgb) => list.some(([w, c]) => w.includes(word) && c === rgb);
+  let l = await tints('two-jumps');
+  assert.ok(has(l, '4 ft', 'rgb(240, 172, 95)') && has(l, '6 ft', 'rgb(238, 143, 198)') && has(l, 'd', 'rgb(92, 208, 179)'), JSON.stringify(l));
+  l = await tints('proof-figure');
+  assert.ok(has(l, 'AB', 'rgb(240, 172, 95)') && has(l, 'BC', 'rgb(238, 143, 198)') && has(l, 'AC', 'rgb(92, 208, 179)'), JSON.stringify(l));
+  // the 4 and the 6 of a sum take their jumps' colors, beside d
+  for (const id of ['no-turn', 'turned', 'resolve']) {
+    l = await tints(id);
+    assert.ok(has(l, '4', 'rgb(240, 172, 95)') && has(l, '6', 'rgb(238, 143, 198)') && has(l, 'd', 'rgb(92, 208, 179)'), `${id}: ${JSON.stringify(l)}`);
+  }
+  // a rainbow is a defect: no caption tints more than three symbols (a symbol named twice, like d in words and in d < 4 + 6, is one)
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const k = new Set((await page.evaluate(PIECES)).map(([w, c]) => `${w}|${c}`)).size;
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    assert.ok(k <= 3, `${id} tints ${k} symbols`);
+  }
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -214,23 +299,6 @@ test('the proof: AD faces the larger angle; picking AC gets its own explanation;
   const t = await o.page.evaluate(() => document.body.innerText);
   for (const s of ['Ruler Postulate', 'Isosceles Triangle Theorem', 'whole greater than its part', 'Substitution (steps 2 and 3)', 'Unequal Angles Theorem', 'Betweenness of Points Theorem', 'Substitution (steps 1, 5 and 6)']) assert.ok(t.includes(s), s);
   assert.deepEqual(o.errors, []);
-  await o.ctx.close();
-});
-
-test('three lengths: TED 7, 4, 4 builds; ROY 3, 4, 7 lies flat; the numbers show', async () => {
-  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'ted-build')); await settle(page);
-  await page.waitForTimeout(300);
-  let t = (await labelsText(page)).join('|');
-  for (const s of ['TE=7cm', 'TD=4cm', 'ED=4cm', '4+4>7']) assert.ok(t.includes(s), `${s} in ${t}`);
-  await ctx.close();
-  const o = await guessOn(LAPTOP, 'roy', (p) => p.locator('[data-opt="yes"]').click());
-  assert.match(await capS(o.page), /^Watchthearcs:theymeetonlyonRYitself\.3\+4=7exactly/);
-  t = (await labelsText(o.page)).join('|');
-  for (const s of ['RO=3cm', 'OY=4cm', 'RY=7cm', '3cm', '4cm']) assert.ok(t.includes(s), `${s} in ${t}`);
-  await goTo(o.page, await idx(o.page, 'roy-why')); await settle(o.page);
-  assert.ok((await labelsText(o.page)).includes('3+4=7'));
-  assert.deepEqual(errors, []);
   await o.ctx.close();
 });
 
@@ -262,9 +330,9 @@ test('angles: triangle RUM shows 50° + 30° = 80° < 100°', async () => {
 test('first-timer order, the confession, and no answer given before it is asked', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const chain = ['quote', 'frogs', 'two-jumps', 'eight', 'twelve', 'swing-jump', 'range', 'turned', 'detour', 'theorem', 'proof-figure', 'swing', 'straight-path',
-    'isosceles', 'part', 'swap', 'which-side', 'done', 'proof-table', 'confess', 'other-two', 'ted', 'ted-build', 'roy', 'roy-why', 'your-turn', 'your-turn-why',
-    'quick-test', 'angles', 'resolve', 'resolve-low', 'takeaway', 'teaser'];
+  const chain = ['quote', 'frogs', 'two-jumps', 'eight', 'twelve', 'no-turn', 'swing-jump', 'turned', 'detour', 'theorem', 'proof-figure', 'bent', 'straighten',
+    'swing', 'straight-path', 'join', 'isosceles', 'part', 'swap', 'which-side', 'done', 'proof-table', 'confess', 'other-two', 'your-turn', 'your-turn-why',
+    'quick-test', 'angles', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, chain);
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);
@@ -275,15 +343,27 @@ test('first-timer order, the confession, and no answer given before it is asked'
   assert.match(g.theorem.learn, /\*Triangle Inequality Theorem\*/);
   // the turn is free in the guesses; the explore asks for what it reveals; the bound holds only with a triangle
   assert.match(g.eight.learn, /may turn any amount/);
-  assert.match(g['swing-jump'].learn, /When is d smallest\?$/);
-  assert.match(g['resolve-low'].learn, /with no triangle/);
-  assert.match(g.detour.learn, /donkey/);
+  assert.match(g['swing-jump'].learn, /past straight up\. Can d go past 10 ft\?$/);
+  assert.match(g['no-turn'].learn, /no triangle\.$/);
+  // the construction is discovered, not announced: why the obvious route fails, the idea as a question, then the steps
+  assert.match(g.bent.learn, /Unequal Angles Theorem.*not one side/);
+  assert.match(g.straighten.learn, /\?$/);
+  assert.match(g.join.learn, /AD faces the angle at C and AC faces the angle at D: we must compare those two angles/);
+  // the lesson stays with the opening question: no smallest distance, no 2-to-10 band
+  assert.doesNotMatch(JSON.stringify(ids.map((x) => g[x].learn)), /\b2 ft|d > 2|straight back/);
+  assert.match(g.detour.learn, /opening quote calls this obvious even to an ass, a donkey\.$/);
+  assert.doesNotMatch(g.detour.learn, /food/);
+  // a postulate or theorem is named where it is used
+  assert.match(g.swing.learn, /BD = BC \(Ruler Postulate\)/);
+  assert.match(g.part.learn, /Betweenness of Rays Theorem/);
+  // no answer before the live figure: the twelve feedback stops at straight on
+  assert.doesNotMatch(JSON.stringify(g.twelve), /closer/);
   assert.doesNotMatch(g.isosceles.learn, /base angles/);
   assert.doesNotMatch(g.teaser.learn, /wherever/);
   const upTo = (id) => JSON.stringify(ids.slice(0, ids.indexOf(id) + 1).map((x) => g[x].learn));
   assert.doesNotMatch(upTo('eight'), /8 ft away|exactly 8 ft from the start\b(?!.*\?)/);
   assert.doesNotMatch(upTo('twelve'), /10 ft|4 \+ 6/);
-  assert.doesNotMatch(upTo('roy'), /flat|3 \+ 4/);
+  assert.doesNotMatch(upTo('which-side'), /AD > AC|AD is longer/);
   assert.doesNotMatch(upTo('your-turn'), /2 \+ 5|1 cm/);
   assert.doesNotMatch(upTo('angles'), /80°|100°/);
   await ctx.close();
@@ -295,7 +375,7 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   const i = ids.indexOf('takeaway');
   assert.ok(i > 0);
   assert.equal(ids[i + 1], 'teaser');
-  assert.equal(ids[i - 1], 'resolve-low');
+  assert.equal(ids[i - 1], 'resolve');
   assert.equal(i + 2, ids.length);
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
@@ -305,14 +385,32 @@ test('a takeaway beat states what to keep on screen, between the resolve and the
   await ctx.close();
 });
 
-test('the hook is resolved: d < 4 + 6 = 10, then 4 + d > 6, so d > 2', async () => {
+test('the hook is resolved: d < 4 + 6 becomes d < 10, with the jump at 8 ft and 12 on the tape', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'resolve')); await settle(page);
-  let t = (await labelsText(page)).join('|');
-  assert.ok(t.includes('d<4+6=10') && t.includes('d=8ft'), t);
-  await goTo(page, await idx(page, 'resolve-low')); await settle(page);
-  t = (await labelsText(page)).join('|');
-  assert.ok(t.includes('4+d>6,sod>2'), t);
+  const t = await labelsText(page);
+  assert.ok(t.includes('d<10') && t.includes('d=8ft') && t.includes('12') && !t.includes('d<4+6'), t.join('|'));
+  assert.match(await capS(page), /8ftfits,12ftnever,and10ftonlystraighton\.$/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('straight on, d drops below the tape with its name centered under it; the laptop frames the jumps in the middle', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const where = () => page.evaluate(() => {
+    const r = window.scene.svg.getBoundingClientRect(), s = (w) => window.scene.cam.toScreen(w);
+    const d = [...document.querySelectorAll('.lbl')].find((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '') === 'd'; });
+    const b = d.getBoundingClientRect();
+    return { dx: b.left + b.width / 2 - r.left, dy: b.top + b.height / 2 - r.top, x5: s([5, 0])[0], y0: s([0, 0])[1], xS: s([0, 0])[0], xF: s([8.6, 3.86])[0], w: r.width };
+  });
+  await goTo(page, await idx(page, 'two-jumps')); await settle(page);
+  let p = await where();
+  const mid = (p.xS + p.xF) / 2;
+  assert.ok(Math.abs(mid - p.w / 2) < 0.08 * p.w, `the jumps sit near the middle (${mid} of ${p.w})`);
+  await goTo(page, await idx(page, 'no-turn')); await settle(page);
+  p = await where();
+  assert.ok(p.dy > p.y0 + 40, `d's name sits under the tape's numbers (${p.dy} vs the tape at ${p.y0})`);
+  assert.ok(Math.abs(p.dx - p.x5) < 6, `d's name is centered under S to F (${p.dx} vs ${p.x5})`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -322,7 +420,7 @@ test('on a phone the top view frames the jumps alone until the tape comes in, th
   const span = () => page.evaluate(() => { const c = window.scene.cam, r = window.scene.svg.getBoundingClientRect(); return [c.toScreen([0, 0])[0], c.toScreen([12, 0])[0], r.width, c.s]; });
   await goTo(page, await idx(page, 'two-jumps')); await settle(page);
   const s1 = (await span())[3];
-  await goTo(page, await idx(page, 'range')); await settle(page);
+  await goTo(page, await idx(page, 'no-turn')); await settle(page);
   const [x0, x12b, w2, s2] = await span();
   assert.ok(x0 > 0 && x12b < w2, `the tape from 0 to 12 is on screen (${x0}, ${x12b} of ${w2})`);
   assert.ok(s1 > 1.2 * s2, `the jumps alone are framed larger (${s1} vs ${s2})`);

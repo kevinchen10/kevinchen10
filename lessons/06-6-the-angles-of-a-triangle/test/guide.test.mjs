@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 39);
+  assert.equal(rows.length, 43);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,7 +47,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['Meades Ranch', '41 + 61 + 79 = 181', '40.6°, 60.6° and 78.8°', '5°, 25°, 150°', 'x = 13', '44°', '46°', 'RI = RG = 6', '△SIL', '720°', 'Triangle Angle Sum Theorem', 'Third Angles Corollary', 'Right Triangle Corollary', 'Equilateral Triangle Corollary', 'Exterior Angle Sum Theorem', 'Parallel Postulate', 'Alternate Interior Angles Property']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['Meades Ranch', '41 + 61 + 79 = 181', '40.6°, 60.6° and 78.8°', '−25x', 'x = −4', '61°', 'x = 13', '44°', '46°', '△SIL', '720°', 'Triangle Angle Sum Theorem', 'Third Angles Corollary', 'Right Triangle Corollary', 'Equilateral Triangle Corollary', 'Exterior Angle Sum Theorem', 'Parallel Postulate', 'Alternate Interior Angles Property']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.doesNotMatch(text, /\bbook\b/i, 'the guide never mentions the book');
   assert.match(text, /∠DCB and ∠3 form a linear pair, with ∡DCB = ∡1 \+ ∡2/);

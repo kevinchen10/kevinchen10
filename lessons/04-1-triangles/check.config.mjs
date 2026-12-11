@@ -7,8 +7,6 @@ export default {
   figure: null, // the camera insets keep every figure clear of the captions; the screenshots are checked by eye
   act: {
     'opp-guess': pick(['BC'], ['AB']),
-    feb: pick(['FE', 'FB'], ['FE', 'EB']),
-    'feb-opp': pick(['B'], ['E']),
     'iso-guess': opt('yes', 'no'),
     'rev-guess': opt('no', 'yes'),
     // drag C past A (an obtuse angle), then straight above A (a right angle)
@@ -31,8 +29,6 @@ export default {
       },
     },
     'kind-guess': opt('obtuse', 'acute'),
-    jan: pick(['JA', 'JN'], ['JA', 'AN']),
-    may: pick(['MA'], ['MY']),
     'your-turn': opt('oct-dec', 'oct-nov'),
   },
 };

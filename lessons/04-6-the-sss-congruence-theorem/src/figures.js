@@ -1,6 +1,6 @@
 // The numbers of "The S.S.S. Congruence Theorem": the kite of triangle cells, the straw triangle and square, the three
 // loose straws, the proof figure (△ABC, the built point P and △DEF), △LEG and △ION with equal angles, the three ways to
-// prove triangles congruent, △PAK and △CKA sharing AK, and the four-sided figure HODR of the "your turn".
+// prove triangles congruent, and the four-sided figure HORD of the "your turn".
 // Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.FIG).
 (function (root) {
   const RAD = Math.PI / 180;
@@ -100,8 +100,19 @@
   const name = (o) => ({ D: o.A, E: o.B, F: o.C });
   F.DEF_WIDE = name(F.shift(turned, [8, 0]));
   F.DEF_NARROW = name(F.shift(turned, [-1.5, -9]));
+  // where the faint copy of △DEF drifts while the class thinks (a shift of △DEF): on a phone up into the empty band between
+  // △ABC and △DEF; on a wider stage down and left, under the gap between them, clear of △DEF, C and D
+  F.THIRD_DRIFT = { narrow: [1.8, 4.6], wide: [-4.5, -4.1] };
   // the ray from A below AC at the angle of ∠D, drawn a little past P
   F.RAY_END = lerp(F.ABC.A, F.P, 1.2);
+  // the live proof figure: B dragged within B_RANGE (x0, y0, x1, y1), which keeps B above AC and its foot strictly between
+  // A and C, so BP always crosses AC between A and C and the proof's two isosceles triangles stay as drawn; P is B
+  // reflected in AC (the x-axis), where the copy of △DEF built on AC puts it
+  F.B_RANGE = [-2.2, 1.6, 1.2, 3.8];
+  F.proofAt = (b) => {
+    const r = F.B_RANGE, B = [Math.max(r[0], Math.min(r[2], b[0])), Math.max(r[1], Math.min(r[3], b[1]))];
+    return { A: F.ABC.A, B, C: F.ABC.C, P: [B[0], clean(-B[1])] };
+  };
 
   // ---------------------------------------------------------------- three equal angles: △LEG (40°, 60°, 80°, longest side LE = 3)
   // and △ION, the same angles, 1.6 times as large
@@ -136,13 +147,9 @@
     return [a, b];
   };
 
-  // ---------------------------------------------------------------- △PAK and △CKA, sharing AK (AP = KC, PK = CA)
-  F.PAK = { P: [-3.5, 1.2], A: [-2, -1.5], K: [2, 1.5] };
-  F.CKA = { C: [3.5, -1.2], K: [2, 1.5], A: [-2, -1.5] };
-
   // ---------------------------------------------------------------- your turn: HO = HD, OR = DR; E where HR crosses OD
-  F.HODR = { H: [0, 3], O: [-2.5, 0.5], D: [2.5, 0.5], R: [0, -2.5] };
-  F.E = F.cross(F.HODR.H, F.HODR.R, F.HODR.O, F.HODR.D);
+  F.HORD = { H: [0, 3], O: [-2.5, 0.5], D: [2.5, 0.5], R: [0, -2.5] };
+  F.E = F.cross(F.HORD.H, F.HORD.R, F.HORD.O, F.HORD.D);
 
   if (typeof module !== 'undefined' && module.exports) module.exports = F;
   else root.FIG = F;

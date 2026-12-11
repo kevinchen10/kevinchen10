@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 41;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -60,6 +60,7 @@ async function keys(page, sel, key, n) {
 // finish the explore on the current beat with the keyboard
 async function explore(page, id) {
   if (id === 'tip-n') await keys(page, '[data-turn="l1"]', 'ArrowLeft', 11);   // 12 -> 1 degree
+  else if (id === 'any-A') await keys(page, '[data-slider="A"]', 'Shift+ArrowRight', 4);   // x = -1.2 -> 2.8
   else throw new Error(`no explore for ${id}`);
 }
 const OPT = { 'guess-count': ['one', 'many'], 'why-parallel': ['two', 'look'], 'copy-why': ['corr', 'post'], 'third-guess': ['yes', 'between'], 'your-turn': ['yes', 'no'] };
@@ -238,9 +239,9 @@ test('first-timer order: shown before named or asked; one confession; directions
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  before('puzzle', 'parallel-word'); before('parallel-word', 'guess-count'); before('recall-perp', 'plan'); before('step-perp2', 'why-parallel');
+  before('puzzle', 'parallel-word'); before('parallel-word', 'guess-count'); before('recall-perp', 'plan'); before('plan', 'need-parallel'); before('need-parallel', 'why-parallel'); before('why-parallel', 'step-perp'); before('step-perp2', 'at-least');
   before('second-line', 'tip-n'); before('try-prove', 'confess'); before('postulate-word', 'postulate'); before('guess-count', 'postulate');
-  before('construct-intro', 'angle-1'); before('copy-m', 'copy-why'); before('third-line', 'third-guess'); before('third-guess', 'third-suppose');
+  before('construct-need', 'construct-idea'); before('construct-idea', 'construct-intro'); before('construct-intro', 'angle-1'); before('copy-m', 'copy-why'); before('copy-why', 'any-A'); before('third-line', 'third-guess'); before('third-guess', 'third-suppose'); before('third-suppose', 'third-two'); before('third-two', 'third-contra'); before('third-contra', 'third-anywhere'); before('third-anywhere', 'third-theorem');
   before('third-theorem', 'your-turn'); before('euclid', 'other-geometries');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -270,6 +271,66 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   assert.match(t, /exactly one is assumed: the Parallel Postulate/);
   assert.match(t, /copy a corresponding angle at P/);
   assert.match(t, /two lines parallel to a third line are parallel to each other/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('any A: sliding A keeps ∠2 equal to ∠1 and m in place; Continue unlocks a unit past the spot under P', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'any-A'));
+  assert.equal(await settle(page), 'exploring');
+  assert.match(await screen(page), /47\.7\s*[°∘].*47\.7\s*[°∘]/);
+  assert.equal(await nextLocked(page), true);
+  await keys(page, '[data-slider="A"]', 'Shift+ArrowRight', 2);   // x = 0.8: right under P, still locked
+  assert.equal(await nextLocked(page), true, 'still locked right under P');
+  assert.match(await screen(page), /90\s*[°∘].*90\s*[°∘]/);
+  await keys(page, '[data-slider="A"]', 'ArrowRight', 12);        // x = 2
+  assert.equal(await nextLocked(page), false, 'unlocked at x = 2');
+  assert.match(await screen(page), /118\.6\s*[°∘].*118\.6\s*[°∘]/);
+  assert.match(await text(page, '#caption'), /^Wherever A sits, ∠2 still equals ∠1/);
+  // m is still the level line through P: its two ends are at P's height
+  const ends = await page.evaluate(() => window.scene.mobs.filter((m) => m.pts && m.pts.length === 2 && Math.abs(m.pts[0][1] - 2.2) < 1e-6 && Math.abs(m.pts[1][1] - 2.2) < 1e-6).length);
+  assert.ok(ends >= 1, 'line m stays level through P');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the two givens chain into a ∥ b, and c slides to every place before the theorem is stated', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  await goTo(page, await idx(page, 'third-line')); await settle(page);
+  await page.waitForTimeout(300);
+  let t = await screen(page);
+  assert.match(t, /a\s*∥\s*c/); assert.match(t, /b\s*∥\s*c/);
+  await goTo(page, await idx(page, 'third-contra')); await settle(page);
+  await page.waitForTimeout(300);
+  t = await screen(page);
+  assert.match(t, /a\s*∥\s*b/, 'the result row is on screen');
+  assert.match(t, /a\s*∥\s*c/, 'the first given stays');
+  await goTo(page, await idx(page, 'third-anywhere')); await settle(page);
+  assert.equal(await page.evaluate(() => window.LESSON.beats.findIndex((b) => b.id === 'third-anywhere') < window.LESSON.beats.findIndex((b) => b.id === 'third-theorem')), true);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('colored names in the words: n pink, PD periwinkle, PA lavender, ∠1 and ∠2 gold; never more than three tinted symbols', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const want = { n: '#ee8fc6', PD: '#8c93f5', PA: '#c08ce8', '∠1': '#f0ac5f', '∠2': '#f0ac5f' };
+  const seen = {};
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    // one tinted symbol may be several spans: "2 units" comes as "2" and "units", so a number and its unit count as one
+    const raw = await page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => ({ t: e.textContent, c: e.getAttribute('style') })));
+    const spans = [];
+    for (const x of raw) {
+      const last = spans[spans.length - 1];
+      if (last && /^(units|miles)$/.test(x.t) && /^[\d.,]+$/.test(last.t)) last.t += ` ${x.t}`; else spans.push({ ...x });
+    }
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    assert.ok(new Set(spans.map((x) => x.t)).size <= 3, `${id}: ${spans.map((x) => x.t).join(', ')}`);
+    for (const x of spans) if (want[x.t]) { assert.ok(x.c.includes(want[x.t]), `${id}: ${x.t} is ${x.c}`); seen[x.t] = true; }
+  }
+  assert.deepEqual(Object.keys(seen).sort(), Object.keys(want).sort());
   assert.deepEqual(errors, []);
   await ctx.close();
 });

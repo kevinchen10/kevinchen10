@@ -1,5 +1,5 @@
-// Line art for "The Triangle Inequality Theorem": the frog contest seen from the side (a wooden stage, a start mark, a tape
-// measure, a frog that crouches and leaps), the frog seen from above, and the teaser's railway. Everything is stroke-only and
+// Line art for "The Triangle Inequality Theorem": the frog contest seen from the side (plain ground, a start mark, a tape
+// measure, a frog that crouches and leaps), the frog seen from above, and the teaser's two lines. Everything is stroke-only and
 // new; shapes that move read their position from a small state object every frame, so a beat can move them with a plain Anim.
 // Colors, one per quantity for the whole lesson: gold the first jump (4 ft) and side AB; pink the second jump (6 ft), side BC
 // and BD = BC; periwinkle ∡ACD; teal the distance d and side AC; lavender ∡1 = ∡2. Line art white, construction gray.
@@ -16,21 +16,13 @@
   const oval = (cx, cy, rx, ry, n = 36) => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * 2 * i / n; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
   const RAD = Math.PI / 180;
 
-  // ---------------------------------------------------------------- the contest from the side (1 unit = 1 ft, the stage top at y = 0)
+  // ---------------------------------------------------------------- the contest from the side (1 unit = 1 ft, the ground at y = 0)
   // a phone frames only the first 6 ft (the leap goes 0 to 4), so the frog and the numbers are big enough to read
-  F.SIDE = { box: [-1.8, -1.5, 11.6, 3.4], tape: [0, 10], stage: [-1.6, 11.4], narrow: { box: [-1.4, -1.5, 6.6, 3.4], tape: [0, 6], stage: [-1.3, 6.5] } };
+  F.SIDE = { box: [-1.8, -1.5, 11.6, 3.4], tape: [0, 10], ground: [-1.6, 11.4], narrow: { box: [-1.4, -1.5, 6.6, 3.4], tape: [0, 6], ground: [-1.3, 6.5] } };
   F.side = (ctx) => (ctx.narrow ? Object.assign({}, F.SIDE, F.SIDE.narrow) : F.SIDE);
-  // the stage: its top edge, its front face and the boards of the face
-  F.stage = (ctx) => {
-    const [x0, x1] = F.side(ctx).stage;
-    const top = Line([x0, 0], [x1, 0], { stroke: K.text, width: 2, z: 6 });
-    const face = Line([x0, -1.2], [x1, -1.2], { stroke: K.muted, width: 1.5, z: 4 });
-    const boards = [];
-    for (let x = x0; x <= x1 + 0.01; x += 1.3) boards.push(Line([x, -0.02], [x, -1.2], { stroke: K.muted, width: 1.2, z: 4 }));
-    return { top, face, boards, mobs: [top, face, ...boards] };
-  };
-  F.drawStage = (s) => AnimGroup([Create(s.top, { runTime: 0.9 }), Create(s.face, { runTime: 0.9 }), LaggedStart(s.boards.map((b) => Create(b, { runTime: 0.3 })), { lagRatio: 0.08 })]);
-  // a tape measure on the stage, seen edge-on: a thin band with a tick every foot and a number every two
+  // the ground: one plain line
+  F.ground = (ctx) => { const [x0, x1] = F.side(ctx).ground; return Line([x0, 0], [x1, 0], { stroke: K.text, width: 2, z: 6 }); };
+  // a tape measure laid on the ground, seen edge-on: a thin band with a tick every foot and a number every two
   F.tape = (ctx) => {
     const [x0, x1] = F.side(ctx).tape, y0 = -0.5, y1 = -0.12;
     const band = new PathMob([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.muted, width: 1.3, z: 5 });
@@ -78,21 +70,15 @@
     return m;
   });
 
-  // ---------------------------------------------------------------- the teaser: two rails running to the horizon
+  // ---------------------------------------------------------------- the teaser: two straight lines across flat land, seen from between them
   F.TEASER = { box: [-5, -0.4, 5, 5.2], vp: [0, 4.4] };
-  F.rails = (ctx) => {
-    const vp = F.TEASER.vp, n = ctx.narrow;
-    // each rail from the bottom of the picture toward the vanishing point, stopping a little short of it
-    const rail = (x) => Line([x, 0], [lerp(x, vp[0], 0.94), lerp(0, vp[1], 0.94)], { stroke: K.text, width: 2, z: 8 });
-    const rails = [rail(-3.2), rail(3.2)];
-    // ties: closer together as they recede
-    const ties = [];
-    for (let k = 0; k < 12; k++) {
-      const t = 1 - Math.pow(0.8, k + 0.4), y = vp[1] * t, half = 3.2 * (1 - t) + 0.7 * (1 - t);
-      ties.push(Line([-half, y], [half, y], { stroke: K.muted, width: n ? 1.2 : 1.5, z: 6 }));
-    }
+  F.farLines = () => {
+    const vp = F.TEASER.vp;
+    // each line from the bottom of the picture toward the point where they seem to meet, stopping a little short of it
+    const line = (x) => Line([x, 0], [lerp(x, vp[0], 0.94), lerp(0, vp[1], 0.94)], { stroke: K.text, width: 2, z: 8 });
+    const lines = [line(-3.2), line(3.2)];
     const horizon = Line([-5, vp[1]], [5, vp[1]], { stroke: K.muted, width: 1.2, z: 4 });
-    return { rails, ties, horizon, mobs: [horizon, ...ties, ...rails] };
+    return { lines, horizon, mobs: [horizon, ...lines] };
   };
 
   root.FIG = F;

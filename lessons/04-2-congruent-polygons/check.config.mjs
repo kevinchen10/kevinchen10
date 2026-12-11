@@ -34,7 +34,6 @@ export default {
     'sas-guess': opt('one', 'many'),
     'asa-explore': { right: threeDrags(ASA), wrong: smallFirst([[0.5, 1.964], [0.62, 2.0]], ASA) },
     'asa-guess': opt('one', 'two'),
-    'name-guess': opt('asa', 'sas'),
     'your-turn': opt('sas', 'cant'),
   },
 };

@@ -1,6 +1,6 @@
 // The numbers of "Congruent Polygons": the 50-vertex tile and its tiling, the seven tiles of the hook (one a mirror
-// image), △ABC and △FED, the hinge and the two-rays figures, △CAS and △HEW, and the kite of "your turn".
-// Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.TILE).
+// image), △ABC and △FED, the hinge and the two-rays figures, and the kite of "your turn".
+// Pure math; it loads in Node (module.exports) for the tests and in the lesson page (window.TILE).
 (function (root) {
   const RAD = Math.PI / 180;
   const T = {};
@@ -153,11 +153,6 @@
     const t = cross(sub(q, p), v) / den;
     return cp(add(p, [u[0] * t, u[1] * t]));
   };
-
-  // ---------------------------------------------------------------- △CAS and △HEW (its half-turn about (0, 0.2))
-  T.CAS = { C: [-5, 1.8], A: [-2.5, -1.5], S: [-6.5, -1.5] };
-  const half = (p) => cp([-p[0], 0.4 - p[1]]);
-  T.HEW = { H: half(T.CAS.C), E: half(T.CAS.A), W: half(T.CAS.S) };
 
   // ---------------------------------------------------------------- your turn: the kite PIEN, PN shared
   T.KITE = { P: [0, 2.5], I: [-2.5, 0], E: [2.5, 0], N: [0, -2] };

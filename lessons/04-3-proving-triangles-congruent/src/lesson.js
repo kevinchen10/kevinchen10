@@ -3,16 +3,23 @@
 // Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
 // beats reuse; the first real beat (names) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors (one per quantity): the words and letters for "side" gold and for "angle" teal; equal pairs of sides gold, pink
-// (1, 2 ticks); equal pairs of angles teal, lavender (1, 2 arcs); right angles white squares; the learner's guess yellow, the
-// truth blue; green and red only mean right and wrong.
+// (1, 2 ticks); equal pairs of angles teal, lavender (1, 2 arcs); the learner's guess yellow, the truth blue; green and red
+// only mean right and wrong.
+// A caption names a part in its on-screen color only while the figure shows it in that color (ctx.tint, beat by beat, at most
+// three tinted symbols in a caption): Winkel and côté like their words, AC and AD gold, ∠CAB and ∠DAB teal, the shared AB pink;
+// GH and GF gold, ∠H and ∠F teal, ∠1 and ∠2 lavender; CI and MS gold, ∠H and ∠E teal. White points and labels stay white in the words.
 (function (root) {
-  const { Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const { Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, TransformMatchingTex } = E;
   const FIG = root.FIG;
   const K = {
     text: '#ffffff', muted: '#888888', teal: '#5cd0b3', pink: '#ee8fc6', gold: '#f0ac5f', lav: '#c08ce8',
     guess: '#ffff00', truth: '#58c4dd',
   };
   const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  // caption colors (ctx.tint): a side's name in words and in TeX alike; an angle as ∠X / ∡X in words and \angle X / \measuredangle X
+  // in TeX; color null takes the color off again
+  const sideT = (k, c) => [k, c];
+  const angT = (v, c) => [[`∠${v}`, c, 'text'], [`∡${v}`, c, 'text'], [`\\angle ${v}`, c, 'tex'], [`\\measuredangle ${v}`, c, 'tex']];
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -194,6 +201,7 @@
     ask: 'In German, Winkel means angle. Is S.W.S. the German S.A.S. or the German A.S.A.?',
     answer: 'S.A.S.: Seite-Winkel-Seite is side-angle-side; the W, the angle, sits between the two S\'s.',
   }, async (ctx) => {
+    ctx.tint([['Winkel', K.teal, 'text']]); // like the clue under S.W.S.
     ctx.say();
     const L = S.hook, c = L.cells[0];
     const others = S.abbrs.slice(1).flatMap((a) => a.mobs);
@@ -206,6 +214,7 @@
     const g = await ctx.ask(w, { default: 'sas' });
     ctx.say(SAY_NAME[g], 'S.W.S. is side-angle-side: S.A.S.');
     await ctx.play(w.reveal('sas'));
+    await ctx.play(Indicate(S.abbrs[0].mobs, { scale: 1.2 })); // a tail after the reveal: S.W.S. once more
   });
 
   beat('meanings', {
@@ -214,6 +223,7 @@
     ask: 'What do the letters of each name stand for?',
     answer: 'Side, angle, side in four languages: Seite-Winkel-Seite, lato-angolo-lato, kenar-açı-kenar, πλευρά-γωνία-πλευρά. All four are the S.A.S. Postulate.',
   }, async (ctx) => {
+    ctx.tint([['Winkel', null], ['side', K.gold, 'text'], ['angle', K.teal, 'text']]); // like the words under the letters
     ctx.say();
     const L = S.hook;
     await ctx.play(AnimGroup([S.opts.hide(), FadeOut(S.clue, { runTime: 0.5 })]));
@@ -240,6 +250,7 @@
   }, async (ctx) => {
     await wipe(ctx);
     S.hook = S.abbrs = S.words = S.sum = S.clue = null;
+    ctx.tint([['side', null], ['angle', null]]); // the words are off the stage: "side" and "angle" are plain words again
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, i = ctx.insets;
     const width = Math.min(stageW(ctx), 640 * ui), hs = n ? 17 : 20, ts = n ? 15 : 18;
@@ -307,7 +318,7 @@
   ];
   const sameSet = (g, ids) => Array.isArray(g) && g.length === ids.length && ids.every((x) => g.includes(x));
   beat('mark-sides', {
-    learn: 'First, mark the given on the figure. It says AC = AD: tap the two sides it says are equal, then the › arrow.',
+    learn: 'First, mark the given on the figure. It says ${AC = AD}$: tap the two sides it says are equal, then the › arrow.',
     teach: 'Tap two of the five sides, then the › arrow',
     ask: 'Which two sides does AC = AD say are equal?',
     answer: '$\\overline{AC}$ and $\\overline{AD}$: the side from A to C and the side from A to D. They get matching marks.',
@@ -316,9 +327,10 @@
     const w = (S.pick = makePick(ctx, SIDE_ITEMS(), { need: 2 }));
     const g = await ctx.ask(w, { default: ['AC', 'AD'] });
     ctx.say(sameSet(g, ['AC', 'AD'])
-      ? 'Yes: AC = AD, so $\\overline{AC}$ and $\\overline{AD}$ get matching marks, gold with one tick each.'
-      : 'AC = AD names the side from A to C and the side from A to D. Those two get the matching marks.', 'AC and AD are equal');
+      ? 'Yes: ${AC = AD}$, so $\\overline{AC}$ and $\\overline{AD}$ will get matching marks.'
+      : '${AC = AD}$ names the side from A to C and the side from A to D. Those two get the matching marks.', 'AC and AD are equal');
     await ctx.play(w.reveal(['AC', 'AD']));
+    await ctx.play(AnimGroup([S.abc.glow('CA'), S.abd.glow('DA')])); // a tail after the reveal
   });
 
   beat('bisect-meaning', {
@@ -327,6 +339,7 @@
     ask: 'Which angle is ∠CAD, and what does it mean to bisect it?',
     answer: 'The whole angle at A between AC and AD. To bisect it is to cut it into two equal angles.',
   }, async (ctx) => {
+    ctx.tint([sideT('AC', K.gold), sideT('AD', K.gold)]); // their ticks turn gold here
     ctx.say();
     S.pick.clear(); S.pick = null;
     await ctx.play(AnimGroup([S.abc.mark('CA', { n: 1, color: K.gold }), S.abd.mark('DA', { n: 1, color: K.gold })]));
@@ -336,7 +349,8 @@
   });
 
   // the two halves of ∠CAD, each trimmed 9° on the AB side so they show as two separate equal arcs, not one
-  const halfArcs = (ctx) => [arcMark(ctx, () => X1.A, () => X1.C, turnedFrom(X1.A, X1.B, -9), 1, K.teal), arcMark(ctx, () => X1.A, turnedFrom(X1.A, X1.B, 9), () => X1.D, 1, K.teal)];
+  // (they read C and D from the figures, so they follow when C is dragged)
+  const halfArcs = (ctx) => [arcMark(ctx, () => X1.A, () => S.abc.p('C'), turnedFrom(X1.A, X1.B, -9), 1, K.teal), arcMark(ctx, () => X1.A, turnedFrom(X1.A, X1.B, 9), () => S.abd.p('D'), 1, K.teal)];
 
   const ANGLE_ITEMS = () => [
     { id: 'CAB', fig: S.abc, part: 'A' }, { id: 'DAB', fig: S.abd, part: 'A' }, { id: 'C', fig: S.abc, part: 'C' },
@@ -353,6 +367,7 @@
     S.cad = null;
     const w = (S.pick = makePick(ctx, ANGLE_ITEMS(), { need: 2 }));
     const g = await ctx.ask(w, { default: ['CAB', 'DAB'] });
+    ctx.tint([...angT('CAB', K.teal), ...angT('DAB', K.teal)]); // their teal arcs draw with this reveal
     ctx.say(sameSet(g, ['CAB', 'DAB'])
       ? 'Yes: a bisector cuts ∠CAD into two equal halves, ∠CAB and ∠DAB. They get matching teal arcs.'
       : 'A bisector cuts the angle it bisects, ∠CAD at A, into two equal halves. Those halves, ∠CAB and ∠DAB, are the equal ones.', '∠CAB and ∠DAB are equal');
@@ -377,16 +392,16 @@
   });
 
   const SAY_THIRD = {
-    AB: 'Yes: $\\overline{AB}$ is a side of both triangles, and AB = AB. A shared side always gives a free pair.',
-    BC: 'BC and BD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
-    C: '∠C and ∠D look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
-    ABC: '∠ABC and ∠ABD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and AB = AB.',
+    AB: 'Yes: $\\overline{AB}$ is a side of both triangles, and ${AB = AB}$. No given is needed for that.',
+    BC: 'BC and BD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and ${AB = AB}$.',
+    C: '∠C and ∠D look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and ${AB = AB}$.',
+    ABC: '∠ABC and ∠ABD look equal, but nothing given says so. $\\overline{AB}$ is safe: it\'s in both triangles, and ${AB = AB}$.',
   };
   beat('third-guess', {
-    learn: 'Which other part of △ABC must equal a part of △ABD, with nothing measured? Tap one unmarked side or angle of △ABC, then ›.',
+    learn: 'Which unmarked part of △ABC do we already know equals a part of △ABD? Tap one side or angle of △ABC, then ›.',
     teach: 'Tap an unmarked part of △ABC, then ›',
-    ask: 'Which part of △ABC must equal a part of △ABD, though nothing about it is given?',
-    answer: 'Side AB: it belongs to both triangles, so AB = AB. A shared side is a free pair.',
+    ask: 'Which unmarked part of △ABC do we already know equals a part of △ABD, with no given about it?',
+    answer: 'Side AB: it belongs to both triangles, so AB = AB, with no given needed.',
   }, async (ctx) => {
     ctx.say();
     const items = [{ id: 'AB', fig: S.abc, part: 'AB' }, { id: 'BC', fig: S.abc, part: 'BC' }, { id: 'C', fig: S.abc, part: 'C' }, { id: 'ABC', fig: S.abc, part: 'B' }];
@@ -394,6 +409,7 @@
     const g = await ctx.ask(w, { default: 'AB' });
     ctx.say(SAY_THIRD[g], 'The shared side: AB = AB');
     await ctx.play(w.reveal('AB'));
+    await ctx.play(S.abc.glow('AB')); // a tail after the reveal
   });
 
   beat('reflexive', {
@@ -402,6 +418,7 @@
     ask: 'Why is AB = AB, and why write it down?',
     answer: 'By the reflexive property, anything equals itself. A shared side is a free pair: equal with no given needed. A proof may use only what it states, so even this must be written.',
   }, async (ctx) => {
+    ctx.tint(sideT('AB', K.pink)); // AB turns pink in this beat
     ctx.say();
     S.pick.clear(); S.pick = null;
     await ctx.play(S.abc.glow('AB'));
@@ -412,9 +429,9 @@
   });
 
   const SAY_POST1 = {
-    sas: 'Yes: ∠CAB lies between AC and AB, and ∠DAB between AD and AB. Two sides and the included angle.',
-    asa: 'A.S.A. needs two pairs of angles. We have one pair, between two pairs of sides: that\'s S.A.S.',
-    neither: 'Check where the angle sits: ∠CAB is between AC and AB, ∠DAB between AD and AB. Included, so S.A.S.',
+    sas: 'Yes: ∠CAB lies between AC and AB, the two marked sides of △ABC. Two sides and the included angle: S.A.S.',
+    asa: 'A.S.A. needs two pairs of angles; only one pair is marked. And ∠CAB lies between AC and AB: that\'s S.A.S.',
+    neither: 'Check where the angle sits: ∠CAB is between AC and AB, the marked sides. It\'s included, so S.A.S. fits.',
   };
   const THREE_OPTS = [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'neither', text: 'Neither' }];
   beat('post-guess', {
@@ -430,6 +447,7 @@
     const g = await ctx.ask(w, { default: 'sas' });
     ctx.say(SAY_POST1[g], 'S.A.S.: the angles are included');
     await ctx.play(w.reveal('sas'));
+    await ctx.play(AnimGroup(S.halves.map((a) => Indicate(a.mobs, { scale: 1.25 })))); // a tail: the included angles
   });
 
   // ---- the proof tables: right of the figure on a wide stage, on top of a narrow one
@@ -509,6 +527,59 @@
     await ctx.play(p.flash('r5'));
   });
 
+  // ================================================================== the proof covers every figure: drag C
+  // C moves inside a box left of AB; D is always C's mirror image across line AB, so AC = AD and ray AB still bisects ∠CAD
+  const DRAG_BOX = [-3.4, -2.1, -0.9, 2.3];
+  const DRAG_SPEC = (ins) => ({ x0: -3.4, x1: 3.4, y0: -2.5, y1: 3, lp: 30, rp: 30, tp: 30, bp: 30, ins });
+  const mirrorC = (c) => [-c[0], c[1]];
+  // the parts the proof never mentioned, read live: each with its partner in △ABD
+  const readings = (c) => {
+    const A = X1.A, B = X1.B, D = mirrorC(c), f1 = (v) => v.toFixed(1), f0 = (v) => Math.round(v);
+    return [
+      `BC = ${f1(FIG.dist(B, c))},\\ \\ BD = ${f1(FIG.dist(B, D))}`,
+      `\\measuredangle C = ${f0(FIG.angleAt(c, A, B))}^{\\circ},\\ \\ \\measuredangle D = ${f0(FIG.angleAt(D, A, B))}^{\\circ}`,
+      `\\measuredangle ABC = ${f0(FIG.angleAt(B, A, c))}^{\\circ},\\ \\ \\measuredangle ABD = ${f0(FIG.angleAt(B, A, D))}^{\\circ}`,
+    ];
+  };
+  beat('proof1-drag', {
+    learn: 'The proof measured nothing, so it covers every figure with this given. Drag the white dot at C: D moves to keep the given true.',
+    teach: 'Drag the white dot at C around',
+    ask: 'Does the proof still hold when C moves? What do the readings show?',
+    answer: 'Yes: D moves so that AC = AD and AB still bisects ∠CAD, and every time BC = BD, ∡C = ∡D and ∡ABC = ∡ABD. The proof covers every figure that fits the given, not only the one drawn.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.t1.p.hide(), FadeOut(live(S.arrows), { runTime: 0.5 })]));
+    S.t1.p.destroy();
+    for (const m of live(S.arrows)) m.scene.remove(m);
+    S.t1 = S.arrows = null;
+    const start = X1.C.slice();
+    const pr = (S.read = panel(ctx, readings(start).map((tex) => ({ tex }))));
+    await ctx.play(cam(ctx, DRAG_SPEC(pr.ins), { runTime: 0.8 }));
+    await ctx.play(LaggedStart(pr.mobs.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    let far = 0, told = false;
+    const w = (S.drag = W.dragPoint(ctx.scene, start, { bounds: DRAG_BOX, label: 'The white dot at C: drag it to reshape the triangles' }));
+    w.on((v) => {
+      if (!v) return;
+      S.abc.setVerts({ C: v.slice() });
+      S.abd.setVerts({ D: mirrorC(v) });
+      readings(v).forEach((tex, k) => pr.mobs[k].setContent(tex));
+      far = Math.max(far, FIG.dist(v, start));
+      if (!told && far >= 1.5) {
+        told = true;
+        try { ctx.say('Wherever C goes, BC = BD, ∡C = ∡D and ∡ABC = ∡ABD: the triangles stay congruent, just as the proof promised.', 'They stay congruent. Continue.'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.play(Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
+    await ctx.explore({ done: () => far >= 1.5, progress: () => Math.min(1, far / 1.5) });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
   // ================================================================== the second proof: △GHI and △GFE meet at G
   const X2 = FIG.EX2;
   const EX2_SPEC = (ins) => ({ x0: -4, x1: 4, y0: -3, y1: 3, lp: 30, rp: 30, tp: 30, bp: 30, ins });
@@ -525,7 +596,8 @@
     answer: '△GHI (on the left) and △GFE (on the right); they share only the point G.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.abc = S.abd = S.p1 = S.t1 = S.halves = S.arrows = null;
+    S.abc = S.abd = S.p1 = S.t1 = S.halves = S.arrows = S.read = S.drag = null;
+    ctx.tint([sideT('AC', null), sideT('AD', null), sideT('AB', null), ...angT('CAB', null), ...angT('DAB', null)]); // a new figure: its own colors
     ctx.say();
     S.p2 = panel(ctx, ex2Lines());
     camNow(ctx, EX2_SPEC(S.p2.ins));
@@ -564,26 +636,40 @@
   });
 
   beat('marks2', {
-    learn: 'Here are the marks. The midpoint cuts $\\overline{HF}$ in half, so $GH = GF$, and $\\measuredangle H = \\measuredangle F$ is given.',
-    teach: 'Watch GH = GF and ∠H = ∠F get marked',
-    ask: 'Which pairs of equal parts do the midpoint and the third fact give?',
-    answer: 'The midpoint cuts HF into two equal halves, so GH = GF; ∡H = ∡F is given as it is.',
+    learn: 'Start with the middle fact: G is the midpoint of $\\overline{HF}$. A midpoint cuts a segment in half, so ${GH = GF}$.',
+    teach: 'Watch GH and GF get matching marks',
+    ask: 'Which pair of equal sides does the midpoint give?',
+    answer: 'GH = GF: the midpoint G cuts HF into two equal halves.',
   }, async (ctx) => {
+    ctx.tint([sideT('GH', K.gold), sideT('GF', K.gold)]); // their ticks turn gold here
     ctx.say();
     const m = S.p2.mobs;
     await ctx.play(Indicate(m[1], { scale: 1.08 }));
     await ctx.play(AnimGroup([S.ghi.mark('GH', { n: 1, color: K.gold }), S.gfe.mark('GF', { n: 1, color: K.gold })]));
+  });
+
+  beat('mark-hf', {
+    learn: 'The third fact needs no work: $\\measuredangle H = \\measuredangle F$ is given as it is, so the angles at H and F get matching arcs.',
+    teach: 'Watch ∠H and ∠F get matching arcs',
+    ask: 'Which pair of equal parts does the third fact give?',
+    answer: '∡H = ∡F, just as it is given; the angles at H and at F get matching arcs.',
+  }, async (ctx) => {
+    ctx.tint([...angT('H', K.teal), ...angT('F', K.teal)]); // their arcs draw teal here
+    ctx.say();
+    const m = S.p2.mobs;
     await ctx.play(Indicate(m[2], { scale: 1.08 }));
     S.hf = [arcMark(ctx, () => X2.H, () => X2.G, () => X2.I, 1, K.teal), arcMark(ctx, () => X2.F, () => X2.G, () => X2.E, 1, K.teal)];
     await ctx.play(AnimGroup(S.hf.map((a) => a.show())));
+    await ctx.play(AnimGroup(S.hf.map((a) => Indicate(a.mobs, { scale: 1.2 }))));
   });
 
   beat('vertical', {
-    learn: '∠1 and ∠2 face each other where the segments cross: vertical angles. They\'re always equal (the Vertical Angle Theorem): a free pair.',
+    learn: 'Last, the first fact: vertical angles ∠1 and ∠2 are equal (Vertical Angle Theorem). Crossing segments always give this pair free.',
     teach: 'Watch ∠1 and ∠2 get matching marks',
     ask: 'Why is ∡1 = ∡2?',
     answer: '∠1 and ∠2 sit across from each other where HF and IE cross, so they are vertical angles, and the Vertical Angle Theorem says vertical angles are equal. Crossing segments always give this free pair.',
   }, async (ctx) => {
+    ctx.tint([...angT('1', K.lav), ...angT('2', K.lav)]); // their arcs draw lavender here
     ctx.say();
     const m = S.p2.mobs;
     await ctx.play(Indicate(m[0], { scale: 1.08 }));
@@ -593,9 +679,9 @@
   });
 
   const SAY_POST2 = {
-    asa: 'Yes: GH lies between ∠H and ∠1, and GF between ∠F and ∠2. Two angles and the included side.',
+    asa: 'Yes: in △GHI the marked side GH lies between the two marked angles, ∠H and ∠1. Two angles and the included side.',
     sas: 'Only one pair of sides is marked, GH = GF, and it lies between two pairs of equal angles: A.S.A.',
-    neither: 'GH lies between ∠H and ∠1, and GF between ∠F and ∠2: the side is included, so A.S.A. works.',
+    neither: 'Look where GH sits: between ∠H and ∠1, both marked. The side is included, so A.S.A. works.',
   };
   beat('post-guess2', {
     learn: 'Three pairs are marked. Which postulate fits now? Tap S.A.S., A.S.A. or Neither below, then the › arrow.',
@@ -610,6 +696,7 @@
     const g = await ctx.ask(w, { default: 'asa' });
     ctx.say(SAY_POST2[g], 'A.S.A.: the side is included');
     await ctx.play(w.reveal('asa'));
+    await ctx.play(AnimGroup([S.ghi.glow('GH'), S.gfe.glow('GF')])); // a tail: the included side
   });
 
   const ROW6 = (k) => {
@@ -660,86 +747,12 @@
     p.set('r6', 's', ROW6(-1), { color: K.text });
   });
 
-  // ================================================================== △HON and △RNO share ON
-  const X3 = FIG.HON;
-  const HON_SPEC = (ins) => ({ x0: -2, x1: 2, y0: -5, y1: 2, lp: 30, rp: 30, tp: 30, bp: 44, ins });
-  const honLines = () => [
-    { tex: GIVEN('\\overline{HN}\\perp\\overline{ON},\\ \\overline{ON}\\perp\\overline{OR};') },
-    { tex: AND('HN = OR.') },
-    { tex: PROVE('\\triangle HON \\cong \\triangle RNO.') },
-    { gap: 10 },
-    { tex: tc(K.pink, 'ON = NO') },
-  ];
-  beat('hon-fig', {
-    learn: 'A third figure: △HON above and △RNO below. They share the side $\\overline{ON}$, drawn once across the middle.',
-    teach: 'Look at the two triangles sharing ON',
-    ask: 'Which side do the two triangles share?',
-    answer: '$\\overline{ON}$: it is a side of △HON and of △RNO.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    S.ghi = S.gfe = S.gLab = S.n1 = S.n2 = S.p2 = S.t2 = S.hf = S.v12 = null;
-    ctx.say();
-    S.p3 = panel(ctx, honLines());
-    camNow(ctx, HON_SPEC(S.p3.ins));
-    S.hon = tri(ctx, { H: X3.H, O: X3.O, N: X3.N });
-    S.rno = tri(ctx, { R: X3.R, N: X3.N, O: X3.O }, { omit: ['NO'], labels: { N: '', O: '' } });
-    await ctx.play(S.hon.show({ runTime: 1.2 }));
-    await ctx.play(S.rno.show({ runTime: 1 }));
-    await ctx.play(S.hon.glow('ON'));
-  });
-
-  beat('hon-given', {
-    learn: 'Given: $\\overline{HN}$ ⊥ $\\overline{ON}$ and $\\overline{ON}$ ⊥ $\\overline{OR}$, and HN = OR. ⊥ means perpendicular: the sides meet at right angles.',
-    teach: 'Read the given; ⊥ means perpendicular',
-    ask: 'What does ⊥ mean, and how is it marked on the figure?',
-    answer: 'Perpendicular: the two segments meet at a right angle, marked with a small square.',
-  }, async (ctx) => {
-    ctx.say();
-    const m = S.p3.mobs;
-    await ctx.play(LaggedStart(m.slice(0, 3).map((x) => Write(x, { runTime: 0.9 })), { lagRatio: 0.7 }));
-    S.squares = [arcMark(ctx, () => X3.N, () => X3.O, () => X3.H, 1, K.text, { right: true, rpx: ctx.narrow ? 14 : 16 }), arcMark(ctx, () => X3.O, () => X3.R, () => X3.N, 1, K.text, { right: true, rpx: ctx.narrow ? 14 : 16 })];
-    await ctx.play(AnimGroup([Indicate(m[0], { scale: 1.08 }), ...S.squares.map((a) => a.show())]));
-    await ctx.play(AnimGroup([Indicate(m[1], { scale: 1.08 }), S.hon.mark('NH', { n: 1, color: K.gold }), S.rno.mark('OR', { n: 1, color: K.gold })]));
-  });
-
-  const SAY_HON = {
-    sas: 'Yes: HN = OR, the right angles at N and O are equal, and ON is shared. The angles lie between those sides.',
-    asa: 'Only one pair of angles is known equal, the right angles. The sides around them, HN = OR and NO = ON, make it S.A.S.',
-    neither: 'Look for a shared side: NO = ON. With HN = OR and the right angles between them, S.A.S. works.',
-  };
-  beat('hon-guess', {
-    learn: 'Which postulate proves △HON ≅ △RNO? Tap S.A.S., A.S.A. or Neither below, then the › arrow.',
-    teach: 'Tap S.A.S., A.S.A. or Neither, then ›',
-    ask: 'Given HN ⊥ ON, ON ⊥ OR and HN = OR, which postulate shows △HON ≅ △RNO?',
-    answer: 'S.A.S.: HN = OR, the right angles at N and O are equal, and the shared side gives ON = NO; each right angle lies between its triangle\'s two sides.',
-  }, async (ctx) => {
-    ctx.say();
-    const w = (S.opts = options(ctx, THREE_OPTS));
-    await ctx.play(cam(ctx, HON_SPEC(merge(S.p3.ins, { bottom: w.inset().bottom })), { runTime: 0.8 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'sas' });
-    ctx.say(SAY_HON[g], 'S.A.S., with the shared side ON');
-    await ctx.play(w.reveal('sas'));
-  });
-
-  beat('hon-why', {
-    learn: 'Perpendicular segments meet at right angles, equal by the Equal Right Angles Theorem. With shared ON, that\'s S.A.S.',
-    teach: 'Watch the marks on both triangles',
-    ask: 'Why are the angles at N and O equal?',
-    answer: 'Both are right angles (the segments are perpendicular), and right angles are equal by the Equal Right Angles Theorem (all are 90°).',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, HON_SPEC(S.p3.ins), { runTime: 0.8 })]));
-    S.opts = null;
-    await ctx.play(AnimGroup(S.squares.map((a) => Indicate(a.mobs, { scale: 1.3 }))));
-    await ctx.play(S.hon.mark('ON', { n: 2, color: K.pink }));
-    await ctx.play(Write(S.p3.mobs[4], { runTime: 0.8 }));
-  });
-
   // ================================================================== your turn: △CHI ≅ △MES with algebra
   const YT_SPEC = (ctx, ins) => (ctx.narrow
-    ? { x0: -3.15, x1: 3.15, y0: -3.83, y1: 3.83, lp: 20, rp: 20, tp: 34, bp: 34, ins }
+    ? { x0: -3.15, x1: 3.15, y0: -4.6, y1: 4.6, lp: 44, rp: 44, tp: 34, bp: 34, ins } // room for C and M clear of the Back and Continue zones
     : { x0: -7, x1: 7, y0: -1.14, y1: 1.14, lp: 20, rp: 20, tp: 40, bp: 40, ins });
+  // a working line rewritten in place of another: the new line takes row k's place
+  const rowLike = (ctx, row, tex, color) => new Label(tex, { space: 'hud', at: row.at.slice(), size: row.size, color: color || K.text, z: 30 });
   // the congruence on the first line at the top, then three lines of working under it
   const ytTop = (ctx) => lineH(ctx) * 4;
   const working = (ctx, texs, colors = []) => {
@@ -753,7 +766,9 @@
     answer: 'They are congruent, with C ↔ M, H ↔ E, I ↔ S; CI = 2x + 3 and MS = 30 − x.',
   }, async (ctx) => {
     await wipe(ctx);
-    S.hon = S.rno = S.p3 = S.squares = null;
+    S.ghi = S.gfe = S.gLab = S.n1 = S.n2 = S.p2 = S.t2 = S.hf = S.v12 = null;
+    // a new figure: the second figure's colors come off; CI and MS are gold like their sides
+    ctx.tint([sideT('GH', null), sideT('GF', null), ...angT('H', null), ...angT('F', null), ...angT('1', null), ...angT('2', null), sideT('CI', K.gold), sideT('MS', K.gold)]);
     ctx.say();
     const Y = FIG.YT(ctx.narrow);
     S.top = rowsMake(ctx, rowsPlan(ctx, [{ tex: '\\triangle CHI \\cong \\triangle MES' }], { size: ctx.narrow ? 18 : 22 }), topY(ctx));
@@ -769,25 +784,47 @@
   });
 
   const SAY_YT = {
-    n21: 'Yes: C ↔ M and I ↔ S, so CI = MS. Then 2x + 3 = 30 − x gives x = 9, and CI = 2·9 + 3 = 21.',
-    n9: 'Close: 2x + 3 = 30 − x does give x = 9. But 9 is x, not the length of $\\overline{CI}$; the next step puts it back.',
-    n30: '30 appears in 30 − x, but x isn\'t 0. C ↔ M and I ↔ S, so CI = MS: 2x + 3 = 30 − x, so x = 9 and CI = 21.',
+    n21: 'Yes: C ↔ M and I ↔ S, so MS = CI. Then 30 − x = 2x + 3 gives x = 9, and CI = 2·9 + 3 = 21.',
+    n9: 'Close: 30 − x = 2x + 3 does give x = 9. But 9 is x, not the length of $\\overline{CI}$; the next steps put it back.',
+    n30: '30 appears in 30 − x, but x isn\'t 0. C ↔ M and I ↔ S, so MS = CI: 30 − x = 2x + 3, so x = 9 and CI = 21.',
   };
   beat('your-turn', {
     learn: 'Your turn: how long is $\\overline{CI}$? Tap 9, 21 or 30 below, then the › arrow.',
     teach: 'Tap 9, 21 or 30 below, then the › arrow',
     ask: '△CHI ≅ △MES, CI = 2x + 3 and MS = 30 − x. How long is CI?',
-    answer: '21: C ↔ M and I ↔ S, so CI = MS; 2x + 3 = 30 − x gives x = 9, and CI = 2·9 + 3 = 21. (9 is x, not the length.)',
+    answer: '21: C ↔ M and I ↔ S, so MS = CI; 30 − x = 2x + 3 gives x = 9, and CI = 2·9 + 3 = 21. (9 is x, not the length.)',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'n9', text: '9' }, { id: 'n21', text: '21' }, { id: 'n30', text: '30' }], { markWrong: true }));
     await ctx.play(cam(ctx, YT_SPEC(ctx, merge(topIns(ctx, ytTop(ctx)), { bottom: w.inset().bottom })), { runTime: 0.8 }));
     await ctx.play(w.show());
     const g = (S.ytPick = await ctx.ask(w, { default: 'n21' }));
-    ctx.say(SAY_YT[g], 'CI = MS, so x = 9 and CI = 21');
+    ctx.say(SAY_YT[g], 'MS = CI, so x = 9 and CI = 21');
     await ctx.play(w.reveal('n21'));
-    S.work = working(ctx, ['2x + 3 = 30 - x', '3x = 27,\\ x = 9', tc(K.gold, 'CI = 2 \\cdot 9 + 3 = 21')]);
-    await ctx.play(LaggedStart(S.work.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.8 }));
+    // MS = CI (they correspond); then each length flies up from its side into its place. Written this way round, each
+    // expression has just one place it can land: in 2x + 3 = 30 − x the 3 of 2x + 3 could as well take the 3 of 30.
+    // The rows under it (27 = 3x, x = 9) are written by the next beat, which solves the equation.
+    S.work = working(ctx, [`${tc(K.gold, '30 - x')} = ${tc(K.gold, '2x + 3')}`, '27 = 3x', 'x = 9']);
+    const pair = new Label(tc(K.gold, 'MS = CI'), { space: 'hud', at: S.work[0].at.slice(), size: S.work[0].size, z: 30 });
+    await ctx.play(Write(pair, { runTime: 0.6 }));
+    await ctx.play(TransformMatchingTex(pair, S.work[0], { runTime: 1.3, extra: [S.ciLab, S.msLab], key: [['MS', null], ['CI', null]] }));
+  });
+
+  beat('your-turn-solve', {
+    learn: 'Solve it: add x to both sides and subtract 3 from both. Then ${27 = 3x}$, so ${x = 9}$.',
+    teach: 'Move the x\'s to one side and solve for x',
+    ask: 'Solve 30 − x = 2x + 3.',
+    answer: 'Add x and subtract 3 on both sides: 30 − 3 = 2x + x, so 27 = 3x and x = 9.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, YT_SPEC(ctx, topIns(ctx, ytTop(ctx))), { runTime: 0.8 })]));
+    S.opts = null;
+    const [r0, r1, r2] = S.work;
+    // x and 3 trade sides in place: the −x on the left becomes +x on the right, the +3 on the right becomes −3 on the left
+    const moved = rowLike(ctx, r0, '30 - 3 = 2x + x');
+    await ctx.play(TransformMatchingTex(r0, moved, { runTime: 1.3, key: [['x', 'x'], ['3', '3']] }));
+    S.work = [moved, r1, r2];
+    await ctx.play(LaggedStart([r1, r2].map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.8 }));
   });
 
   // a blue line just outside a side, to show the side's length is now known
@@ -798,19 +835,21 @@
     return m;
   };
   beat('your-turn-why', {
-    learn: 'Check it: CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. Corresponding sides agree, as they must.',
+    learn: 'Check it: CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. Corresponding sides agree, as they must.',
     teach: 'Substitute x = 9 into both lengths',
     ask: 'Put x = 9 back into both lengths. What do you get, and why must they agree?',
     answer: 'CI = 2·9 + 3 = 21 and MS = 30 − 9 = 21. CI and MS are corresponding sides of congruent triangles, so they must be equal.',
   }, async (ctx) => {
-    if (S.ytPick === 'n9') ctx.say('Put x = 9 back: CI = 2·9 + 3 = 21, and MS = 30 − 9 = 21. They agree, as they must.', 'Substitute x = 9 into both lengths');
+    if (S.ytPick === 'n9') ctx.say('Put x = 9 back: CI = 2·9 + 3 = 21, and MS = 30 − 9 = 21. They agree, as they must.', 'Substitute x = 9 into both lengths');
     else ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, YT_SPEC(ctx, topIns(ctx, ytTop(ctx))), { runTime: 0.8 })]));
-    S.opts = null;
-    S.ciLab.setContent('2 \\cdot 9 + 3 = 21');
-    await ctx.play(Indicate(S.ciLab, { scale: 1.3 }));
+    // on side CI, x gives way and the 9 comes down from the working line that found it (x = 9); then both lengths are worked
+    // out (the "= 21" is not in the working line, so it is added after the morph, not flown in)
+    const ci = besideSide(ctx, S.chi, 'IC', '2 \\cdot 9 + 3', { color: K.gold });
+    await ctx.play(TransformMatchingTex(S.ciLab, ci, { runTime: 1.3, extra: [S.work[2]] }));
+    S.ciLab = ci;
+    ci.setContent('2 \\cdot 9 + 3 = 21');
     S.msLab.setContent('30 - 9 = 21');
-    await ctx.play(Indicate(S.msLab, { scale: 1.3 }));
+    await ctx.play(AnimGroup([Indicate(ci, { scale: 1.3 }), Indicate(S.msLab, { scale: 1.3 })]));
     S.glows = [sideGlow(ctx, S.chi, 'IC'), sideGlow(ctx, S.mes, 'MS')];
     await ctx.play(LaggedStart(S.glows.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.4 }));
   });
@@ -821,6 +860,7 @@
     ask: 'Why may we write 36 − 5y = 3y + 148?',
     answer: 'H ↔ E in △CHI ≅ △MES (both second letters), so ∡H = ∡E: corresponding angles of congruent triangles are equal.',
   }, async (ctx) => {
+    ctx.tint([...angT('H', K.teal), ...angT('E', K.teal)]); // the angles' arcs draw teal here
     ctx.say();
     await fadeAway(ctx, [S.work, S.glows], 0.5);
     S.work = S.glows = null;
@@ -830,19 +870,48 @@
     S.work = working(ctx, [tc(K.teal, '\\measuredangle H = (36 - 5y)^{\\circ}'), tc(K.teal, '\\measuredangle E = (3y + 148)^{\\circ}'), '36 - 5y = 3y + 148']);
     await ctx.play(Write(S.work[0], { runTime: 0.7 }));
     await ctx.play(Write(S.work[1], { runTime: 0.7 }));
-    await ctx.play(AnimGroup([Indicate(S.top[0], { scale: 1.1 }), Write(S.work[2], { runTime: 0.9 })]));
+    // H ↔ E gives ∡H = ∡E; then each measure flies down from its line into its place
+    const pair = new Label(tc(K.teal, '\\measuredangle H = \\measuredangle E'), { space: 'hud', at: S.work[2].at.slice(), size: S.work[2].size, z: 30 });
+    await ctx.play(AnimGroup([Indicate(S.top[0], { scale: 1.1 }), Write(pair, { runTime: 0.7 })]));
+    // ∡E's line goes first: its 3y + 148 has only one place to land (3y right of the equals sign), so ∡H's 36 − 5y then fills
+    // the left side, its y included (listed the other way round, that y would take the nearer y of 3y)
+    await ctx.play(TransformMatchingTex(pair, S.work[2], { runTime: 1.4, extra: [S.work[1], S.work[0]], key: [['\\measuredangle H', null], ['\\measuredangle E', null]] }));
+  });
+
+  beat('angles-solve', {
+    learn: 'Solve it: add 5y to both sides and subtract 148 from both. The y\'s gather on one side: ${-112 = 8y}$, so ${y = -14}$.',
+    teach: 'Move the y\'s to one side and solve for y',
+    ask: 'Solve 36 − 5y = 3y + 148.',
+    answer: 'Add 5y and subtract 148 on both sides: 36 − 148 = 3y + 5y, so −112 = 8y and y = −14.',
+  }, async (ctx) => {
+    ctx.say();
+    const [r0, r1, r2] = S.work;
+    await fadeAway(ctx, [r0, r1], 0.5);
+    // the line moves up to the first row while 5y and 148 trade sides
+    const moved = rowLike(ctx, r0, '36 - 148 = 3y + 5y');
+    await ctx.play(TransformMatchingTex(r2, moved, { runTime: 1.4, key: [['5y', '5y']] }));
+    const next = [rowLike(ctx, r1, '-112 = 8y'), rowLike(ctx, r2, 'y = -14')];
+    S.work = [moved, ...next];
+    await ctx.play(LaggedStart(next.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.8 }));
   });
 
   beat('angles-check', {
-    learn: 'Collect the y\'s: −112 = 8y, so y = −14. A negative y is fine: y is not an angle. Both angles come out 106°, as they must.',
-    teach: 'Solve for y, then check both angles',
-    ask: 'Solve 36 − 5y = 3y + 148. Is a negative answer a problem?',
-    answer: '36 − 148 = 3y + 5y, so −112 = 8y and y = −14. No: y is only a number in the expressions; the angles themselves are ∡H = 36 + 70 = 106° and ∡E = −42 + 148 = 106°.',
+    learn: 'A negative y is fine: y is not an angle. Put ${y = -14}$ back, and both angles come out 106°, as they must.',
+    teach: 'Put y = −14 back into both angles',
+    ask: 'Is a negative answer a problem? What are ∡H and ∡E?',
+    answer: 'No: y is only a number in the expressions; the angles themselves are ∡H = 36 − 5(−14) = 36 + 70 = 106° and ∡E = 3(−14) + 148 = −42 + 148 = 106°.',
   }, async (ctx) => {
     ctx.say();
-    await fadeAway(ctx, S.work, 0.5);
-    S.work = working(ctx, ['-112 = 8y,\\ y = -14', tc(K.teal, '\\measuredangle H = 36 + 70 = 106^{\\circ}'), tc(K.teal, '\\measuredangle E = -42 + 148 = 106^{\\circ}')]);
-    for (const m of S.work) await ctx.play(Write(m, { runTime: 0.7 }));
+    const [r0, r1, r2] = S.work;
+    // y = −14 moves up to the first row; ∡H's measure takes the row under it, and −14 flies down into the place of its y
+    const hBefore = rowLike(ctx, r1, tc(K.teal, '\\measuredangle H = 36 - 5y'));
+    const checks = [rowLike(ctx, r1, tc(K.teal, '\\measuredangle H = 36 - 5(-14) = 106^{\\circ}')), rowLike(ctx, r2, tc(K.teal, '\\measuredangle E = 3(-14) + 148 = 106^{\\circ}'))];
+    await fadeAway(ctx, [r0, r1], 0.5);
+    await ctx.play(E.Transform(r2, { at: r0.at.slice() }, { runTime: 0.6 }));
+    S.work = [r2, ...checks];
+    await ctx.play(Write(hBefore, { runTime: 0.6 }));
+    await ctx.play(TransformMatchingTex(hBefore, checks[0], { runTime: 1.3, extra: [r2], key: [['y', null]] }));
+    await ctx.play(Write(checks[1], { runTime: 0.8 }));
     await ctx.play(AnimGroup(S.hE.map((a) => Indicate(a.mobs, { scale: 1.3 }))));
   });
 
@@ -868,6 +937,7 @@
   }, async (ctx) => {
     await wipe(ctx);
     S.chi = S.mes = S.top = S.ciLab = S.msLab = S.work = S.hE = null;
+    ctx.tint([sideT('CI', null), sideT('MS', null), ...angT('H', null), ...angT('E', null), ['côté', K.gold, 'text']]); // côté is gold like its clue
     ctx.say();
     const L = (S.fr = frenchLayout(ctx));
     S.abbrs = FIG.NAMES.map((nm, k) => abbr(ctx, nm.letters, L.row[k], L.size, SAS_COLORS));
@@ -892,7 +962,7 @@
 
   const SIX = () => [{ letters: ['S', 'A', 'S'], lang: 'English' }, ...FIG.NAMES.map((nm) => ({ letters: nm.letters, lang: nm.lang })), { letters: FIG.FRENCH.right, lang: 'French' }];
   beat('resolve', {
-    learn: 'Every language spells it differently, yet every proof uses the same idea: two sides and the angle between them.',
+    learn: 'Six spellings, one postulate: every one of these names means two sides and the angle between them.',
     teach: 'Read the row of names',
     ask: 'What do all six names have in common?',
     answer: 'Each is side-angle-side: two sides and the included angle, the S.A.S. Postulate, in six languages.',

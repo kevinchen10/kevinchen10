@@ -1,5 +1,5 @@
 // Line art and world constants for "Proving Lines Parallel": the two lines across flat land (with a person between them),
-// the crossing of two lines by a transversal, the transversal quiz, the four lines y, a, c, k, the takeaway icons and the
+// the crossing of two lines by a transversal, the four lines y, a, c, k, the takeaway icons and the
 // leaning bell tower of the teaser. Everything is stroke-only and new: white 2 px line art, muted gray for idle marks.
 // Colors: the transversal lavender, corresponding pairs gold, alternate interior pairs pink, same-side interior pairs periwinkle.
 (function (root) {
@@ -27,7 +27,7 @@
   // how far from B the two lines meet when l2 heads h degrees (l1 is level): the drawing's "C: n units from B"
   F.meetUnits = (h) => 3.2 / Math.sin(Math.abs(h) * RAD);
 
-  // ---------------------------------------------------------------- the transversal quiz: lines m and n, candidates a, b, c
+  // ---------------------------------------------------------------- where two lines meet (point, heading) and (point, heading)
   const meet = (p, hp, q, hq) => {
     const u = [Math.cos(hp * RAD), Math.sin(hp * RAD)], v = [Math.cos(hq * RAD), Math.sin(hq * RAD)];
     const c = u[0] * v[1] - u[1] * v[0];
@@ -36,29 +36,6 @@
     return [p[0] + t * u[0], p[1] + t * u[1]];
   };
   F.meet = meet;
-  // A phone gets the same picture stretched: x by 0.55 and y by 1.5. Stretching keeps which lines cross and which never meet,
-  // and turns the wide, flat quiz into a tall one that fills a phone's stage.
-  F.quiz = (narrow) => {
-    const sx = narrow ? 0.55 : 1, sy = narrow ? 1.5 : 1;
-    const P = (p) => [p[0] * sx, p[1] * sy];
-    const H = (h) => Math.atan2(sy * Math.sin(h * RAD), sx * Math.cos(h * RAD)) / RAD;
-    const ln = (p, h) => ({ p: P(p), h: H(h) });
-    const m = { p: [-5, -1.2], h: 14 }, n = { p: [-5, 1.8], h: -10 };
-    const X = meet(m.p, m.h, n.p, n.h);
-    // c has n's heading, so it never meets n; it crosses m at x = -4.5, well inside the picture
-    const cAt = [-4.5, -1.2 + Math.tan(14 * RAD) * 0.5];
-    return {
-      m: ln(m.p, m.h), n: ln(n.p, n.h), X: P(X),
-      a: ln([-2.6, 0], 80),
-      b: ln(X, 100),
-      c: ln(cAt, -10),
-      box: narrow ? [-6.5 * sx, -3 * sy, 6.5 * sx, 3 * sy] : [-6.5, -3, 6.5, 3],
-      // tap points for the walkthrough: on a, away from the others; on b, near its top end
-      tapA: P([-2.6, 0]),
-      tapB: P([X[0] + (2.3 - X[1]) / Math.tan(100 * RAD), 2.3]),
-    };
-  };
-  F.QUIZ = F.quiz(false);
 
   // ---------------------------------------------------------------- the four lines y, a, c, k
   F.FOUR = (() => {

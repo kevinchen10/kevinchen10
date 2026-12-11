@@ -1,7 +1,4 @@
 // What a learner does in "Proving Lines Parallel", for lessons/shared/check.mjs: the taps and drags on each guess and explore beat.
-// the transversal quiz: the page's own FIG.quiz gives the tap points for this stage (a phone gets a stretched copy). The walkthrough
-// taps line a away from the other lines, and line b near its top end.
-const tapQuiz = (key) => async (h) => h.tapWorld(await h.page.evaluate((k) => window.FIG.quiz(window.scene.size.w < 700)[k], key));
 const B = [-0.746, -1.6];
 
 const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
@@ -9,11 +6,11 @@ const angle = (right, wrong) => ({ right: (h) => h.clickSel(`[data-angle="${righ
 
 // the boxes (world units) the captions must not cover: the smaller (phone) box of each figure, which a laptop frames too
 const LAND = [[-4.4, -3.6], [4.4, 3.6]], CROSS = [[-3.6, -4.2], [3.6, 3.4]], PROOF = [[-2.4, -4.2], [5.6, 3.4]];
-const QUIZ = [[-3.5, -3], [3.5, 3]], FOUR = [[-4.4, -3.2], [4.4, 3.6]], TOWER = [[-4, -0.6], [4, 7.2]];
+const FOUR = [[-4.4, -3.2], [4.4, 3.6]], TOWER = [[-4, -0.6], [4, 7.2]];
 const FIGURE = {
-  horizon: LAND, behind: LAND, 'which-transversal': QUIZ,
-  'must-meet': PROOF, 'meet-at-c': PROOF, triangle: PROOF, exterior: PROOF, remote: PROOF, bigger: PROOF, contradiction: PROOF, theorem: PROOF,
-  'alt-test': PROOF, 'alt-name': PROOF, 'same-side-test': PROOF, 'same-side-name': PROOF, 'two-perp': PROOF,
+  horizon: LAND, behind: LAND,
+  'must-meet': PROOF, 'meet-at-c': PROOF, triangle: PROOF, exterior: PROOF, remote: PROOF, bigger: PROOF, 'any-tilt': PROOF, contradiction: PROOF, theorem: PROOF,
+  'alt-test': PROOF, 'alt-name': PROOF, 'same-side-test': PROOF, 'same-side-name': PROOF, 'two-perp': PROOF, 'two-perp-name': PROOF,
   'four-lines': FOUR, 'three-lines': FOUR, 'four-lines-answer': FOUR, 'your-turn': FOUR, resolve: LAND, teaser: TOWER,
 };
 const NONE = new Set(['quote', 'takeaway']);
@@ -22,7 +19,6 @@ export default {
   figure: (id) => (NONE.has(id) ? null : FIGURE[id] || CROSS),
   act: {
     walk: pick('no', 'yes'),
-    'which-transversal': { right: tapQuiz('tapA'), wrong: tapQuiz('tapB') },
     'find-corresponding': angle(7, 6),
     'alternate-pair': angle(5, 6),
     predict: pick('never', 'near'),

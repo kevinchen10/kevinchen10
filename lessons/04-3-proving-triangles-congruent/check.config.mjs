@@ -1,4 +1,4 @@
-// What a learner does in "Proving Triangles Congruent", for lessons/shared/check.mjs: the taps on each guess beat.
+// What a learner does in "Proving Triangles Congruent", for lessons/shared/check.mjs: the taps on each guess beat and the drag on the explore beat.
 import { tapPart } from './test/tap.mjs';
 const opt = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
 // tap parts of the figures, then make sure exactly those parts are picked
@@ -17,8 +17,19 @@ export default {
     'mark-angles': pick(['CAB', 'DAB'], ['C', 'D']),
     'third-guess': pick(['AB'], ['BC']),
     'post-guess': opt('sas', 'asa'),
+    // drag C up and in: D follows as its mirror image, and Continue opens once C has moved far enough
+    'proof1-drag': {
+      right: async (h) => {
+        if (!(await h.locked())) h.problem('Continue was open before any drag');
+        await h.drag([-3, -0.5], [-1.4, 1.6]);
+        await h.page.waitForTimeout(300);
+        const t = (await h.screenText()).replace(/\s+/g, '');
+        const bc = t.match(/BC=([\d.]+),BD=([\d.]+)/);
+        if (!bc || bc[1] !== bc[2]) h.problem(`BC and BD do not match: ${bc && bc[0]}`);
+        if (await h.locked()) h.problem('Continue stayed locked after the drag');
+      },
+    },
     'post-guess2': opt('asa', 'sas'),
-    'hon-guess': opt('sas', 'asa'),
     'your-turn': opt('n21', 'n9'),
     'french': opt('cac', 'aca'),
   },

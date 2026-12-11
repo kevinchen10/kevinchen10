@@ -41,7 +41,7 @@ const nextLocked = (page) => page.evaluate(() => document.getElementById('next')
 // the caption without KaTeX's hidden MathML copy, all white space removed (KaTeX spaces relations with margins, not spaces)
 const capS = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, '').replace(/∘/g, '°'); }); // KaTeX draws ^\circ as ∘
 // guide text without its $ signs and TeX commands, as a reader sees it
-const plain = (s) => s.replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-z]+ ?/g, '').replace(/[{}]/g, '');
+const plain = (s) => s.replace(/\u00a0/g, ' ').replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-z]+ ?/g, '').replace(/[{}]/g, '');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
 async function finishGuess(page) {
   await page.evaluate(() => document.getElementById('next').click());
@@ -49,9 +49,8 @@ async function finishGuess(page) {
   await page.waitForTimeout(200);
 }
 // make any guess at all on the current beat
-async function anyGuess(page, id) {
-  if (id === 'ale-largest') await page.locator('[data-angle="A"]').first().click({ force: true });
-  else await page.locator('[data-opt]').first().click();
+async function anyGuess(page) {
+  await page.locator('[data-opt]').first().click();
 }
 async function guessOn(vp, id, act, o) {
   o = o || await open(vp, '?mode=learn');
@@ -76,7 +75,7 @@ async function dragWorld(page, from, to) {
 const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, '').replace(/∘/g, '°'); }));
 
 
-const N = 40;
+const N = 38;
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
@@ -141,7 +140,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
       const id = await page.evaluate(() => document.body.dataset.beatId);
       assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} before: ${await text(page, '#caption')}`);
       if (m === 'asking') {
-        await anyGuess(page, id);
+        await anyGuess(page);
         await finishGuess(page);
         assert.ok((await lines(page, '#caption')) <= limit, `${id} at ${vp.width} after: ${await text(page, '#caption')}`);
       }
@@ -160,10 +159,6 @@ test('every after-guess caption fits, one pick at a time, on a laptop and a phon
         await guessOn(vp, id, (p) => p.locator(`[data-opt="${pk}"]`).click(), o);
         assert.ok((await lines(o.page, '#caption')) <= limit, `${id}/${pk} at ${vp.width}: ${await text(o.page, '#caption')}`);
       }
-    }
-    for (const v of ['A', 'L', 'E']) {
-      await guessOn(vp, 'ale-largest', (p) => p.locator(`[data-angle="${v}"]`).first().click({ force: true }), o);
-      assert.ok((await lines(o.page, '#caption')) <= limit, `ale-largest/${v} at ${vp.width}: ${await text(o.page, '#caption')}`);
     }
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
@@ -225,20 +220,6 @@ test('the converse: BC < AC would give ∡CAB < ∡B; picking the given gets its
   await o.ctx.close();
 });
 
-test('triangle ALE: the largest angle is ∠L, opposite AE = 5 cm; tapping ∠A gets its own explanation', async () => {
-  let o = await guessOn(LAPTOP, 'ale-largest', (p) => p.locator('[data-angle="L"]').first().click({ force: true }));
-  assert.match(await capS(o.page), /Yes,∠L\.AE=5cmislongerthanALandthanLE/);
-  const t = (await labelsText(o.page)).join('|');
-  for (const s of ['5cm', '4cm', '3cm']) assert.ok(t.includes(s), `${s} in ${t}`);
-  await o.ctx.close();
-  o = await guessOn(LAPTOP, 'ale-largest', (p) => p.locator('[data-angle="A"]').first().click({ force: true }));
-  assert.match(await capS(o.page), /∠AtouchesthelongestsideAE|∠Atouchesthelongestside,AE/);
-  assert.match(await capS(o.page), /Thelargestis∠L,theangleoppositeAE/);
-  await goTo(o.page, await idx(o.page, 'ale-right')); await settle(o.page);
-  assert.ok((await labelsText(o.page)).some((s) => s === '90°'));
-  await o.ctx.close();
-});
-
 test('your turn: the tempting RM gets its own explanation and a cross; RU a check', async () => {
   let o = await guessOn(LAPTOP, 'your-turn', (p) => p.locator('[data-opt="rm"]').click());
   const t = await capS(o.page);
@@ -260,9 +241,9 @@ test('first-timer order: each thing is shown before it is named or asked about',
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  const chain = ['portrait', 'edge', 'overhead', 'opposite', 'centered', 'centered-angles', 'near-edge', 'near-angles', 'drag-eye', 'pattern', 'theorem',
-    'proof-figure', 'goal', 'swing', 'isosceles', 'part', 'swap', 'exterior-guess', 'chain', 'proof-table', 'converse', 'confess', 'three-cases',
-    'suppose', 'equal-case', 'less-case', 'only-one', 'ale', 'ale-build', 'ale-largest', 'ale-smallest', 'ale-names', 'ale-right', 'your-turn', 'your-turn-why',
+  const chain = ['portrait', 'edge', 'overhead', 'sight-lines', 'opposite', 'centered', 'centered-angles', 'near-edge', 'near-angles', 'drag-eye', 'pattern', 'theorem',
+    'proof-figure', 'goal', 'need', 'idea', 'swing', 'isosceles', 'part', 'swap', 'exterior-guess', 'chain', 'proof-table', 'converse', 'confess', 'converse-idea', 'three-cases',
+    'suppose', 'equal-case', 'less-case', 'only-one', 'your-turn', 'your-turn-why',
     'resolve', 'resolve-view', 'takeaway', 'teaser'];
   for (let i = 1; i < chain.length; i++) before(chain[i - 1], chain[i]);
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
@@ -270,7 +251,7 @@ test('first-timer order: each thing is shown before it is named or asked about',
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   assert.match(plain(g.confess.learn), /^I have to confess: I called the converse true without proving it/);
   // new words are defined where they first appear
-  assert.match(g.opposite.learn, /\*opposite\* side: the side that doesn’t touch its corner/);
+  assert.match(g.opposite.learn, /The side \*opposite\* an angle doesn’t touch its corner; its name is the other two letters/);
   assert.match(g.centered.learn, /two equal sides is called \*isosceles\*/);
   assert.match(g.converse.learn, /Swap the if and then parts to get its \*converse\*/);
   // the answers are not given before they are asked
@@ -298,14 +279,16 @@ test('a takeaway beat states the theorems on screen, between the resolve and the
   await ctx.close();
 });
 
-test('the indirect proof states its goal and its assumption; the letter rule comes before the your-turn; RUM is obtuse', async () => {
+test('the indirect proof states its goal and its assumption; the letter rule comes with the first opposite sides; RUM is obtuse', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
-  assert.match(plain(g['three-cases'].learn), /we want to prove BC > AC/);
-  assert.match(g.suppose.learn, /^Suppose BC > AC is false\. Then BC = AC or BC < AC/);
+  assert.match(plain(g['three-cases'].learn), /Prove BC > AC\. By the three possibilities property, exactly one of these is true/);
+  assert.match(g['converse-idea'].learn, /only goes from sides to angles/);
+  assert.match(g.portrait.learn, /^A stand-in for a famous portrait/);
+  assert.match(plain(g.suppose.learn), /^Suppose BC > AC is false\. Then BC = AC or BC < AC/);
   assert.match(g.suppose.ask, /assumption/);
   assert.match(g['only-one'].learn, /Suppose the opposite, reach a contradiction: an \*indirect proof\*/);
-  assert.match(g['ale-names'].learn, /the two letters that aren’t L/);
+  assert.match(g.opposite.teach, /EB: no A in its name/);
   assert.match(g['your-turn-why'].learn, /RUM is an obtuse triangle/);
   await goTo(page, await idx(page, 'three-cases')); await settle(page);
   await page.waitForTimeout(300);
@@ -333,6 +316,47 @@ test('on a phone the three case notes do not overlap, and the RUM angles are a r
     return e ? parseFloat(getComputedStyle(e).fontSize) : 0;
   });
   assert.ok(h >= 15.5, `the RUM angles are ${h} px on a phone`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the proof line is rewritten in place (∡CAB > ∡1, > ∡2, > ∡B), and the captions carry the figure colors', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const at = async (id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); return (await labelsText(page)).join('|'); };
+  let t = await at('part');
+  assert.ok(t.includes('∡CAB>∡1') && !t.includes('∡CAB=∡1+∡3'), t);
+  t = await at('swap');
+  assert.ok(t.includes('∡CAB>∡2') && !t.includes('∡CAB>∡1'), t);
+  t = await at('chain');
+  assert.ok(t.includes('Prove:∡CAB>∡B') && t.split('|').includes('∡CAB>∡B') && !t.split('|').includes('∡CAB>∡2'), t);
+  const cap = () => page.evaluate(() => document.querySelector('#caption').innerHTML.toLowerCase());
+  const has = (h, hex, rgb) => h.includes(hex) || h.includes(rgb);
+  await at('proof-figure');
+  let h = await cap();
+  assert.ok(has(h, '#f0ac5f', 'rgb(240, 172, 95)') && has(h, '#8c93f5', 'rgb(140, 147, 245)'), 'BC gold and AC periwinkle in the words');
+  await at('goal');
+  h = await cap();
+  assert.ok(has(h, '#5cd0b3', 'rgb(92, 208, 179)') && has(h, '#ee8fc6', 'rgb(238, 143, 198)'), '∠CAB teal and ∠B pink in the words');
+  // near edge B the arcs are gray until the guess, so the question names the angles in white
+  await goTo(page, await idx(page, 'near-angles')); await settle(page);
+  h = await cap();
+  assert.ok(!has(h, '#ee8fc6', 'rgb(238, 143, 198)') && !has(h, '#5cd0b3', 'rgb(92, 208, 179)'), 'the gray angles are not colored before the guess');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the construction is motivated before it is built, and the teaser asks the next lesson’s own question', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g.need.learn, /the Isosceles Triangle Theorem, works only with two equal sides/);
+  assert.match(g.idea.learn, /\?/);
+  assert.doesNotMatch(g.idea.learn + g.need.learn, /compass|\bD\b/);
+  assert.match(g.swing.learn, /^Copy CA onto the longer side/);
+  await goTo(page, await idx(page, 'need')); await settle(page);
+  assert.match(await page.evaluate(() => document.body.innerText), /Isosceles Triangle Theorem: equal sides face equal angles/);
+  assert.match(plain(g.teaser.learn), /8 feet from where it started\? 12 feet\?/);
+  assert.doesNotMatch(g.teaser.learn, /10 feet/);
+  assert.doesNotMatch(g.teaser.answer, /\b2 feet/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

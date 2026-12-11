@@ -47,6 +47,8 @@
 
   // ---------------------------------------------------------------- equidistant points
   F.EQ = { A: [-3, 0], B: [3, 0], C: [0, 2.6], P0: [2.5, 2.5], bounds: [-5, -4, 5, 4.2] };
+  // where P may be dragged: lower than the figure's top, so no mark sits on the arrowhead of the line drawn to y = 4.1
+  F.EQ.drag = [-5, -4, 5, 3.4];
   F.EQ_TOL = 0.12;     // PA and PB within this count as equal: P then snaps onto the perpendicular bisector
   F.EQ_GAP = 0.6;      // marks at least this far apart
   F.EQ_NEED = 3;

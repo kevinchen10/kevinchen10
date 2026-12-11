@@ -8,11 +8,11 @@ const B = [5, 0];
 // the boxes (world units) the captions must not cover: the core of each figure. Figures whose two triangles stack on a
 // phone (AAS, AAA, the HL proof, the five-part triangles) are only checked through the camera (null).
 const GLIDER = [[-3.8, -2.4], [3.8, 2.8]], SSA = [[0, 0], [5, 3.4]], RC = [[0, 0], [5, 2.94]], LH = [[-2.5, -1.2], [2.5, 2]];
-const SAV = [[-3.6, -1], [3.6, 2.2]], IMT = [[-3, -2.78], [3, 2.78]];
+const IMT = [[-3, -2.78], [3, 2.78]];
 const FIGURE = {
   glider: GLIDER, 'two-halves': GLIDER, 'sas-recall': GLIDER, 'asa-recall': GLIDER, 'sss-recall': GLIDER, resolve: GLIDER,
   'ssa-setup': SSA, 'ssa-explore': SSA, 'ssa-not': SSA, 'right-case': RC, 'legs-hyp': LH,
-  'sav-guess': SAV, 'sav-table': null, 'imt-setup': IMT, 'imt-sum': IMT, 'imt-x': IMT, 'imt-sub': IMT, 'your-turn': IMT,
+  'imt-setup': IMT, 'imt-sum': IMT, 'imt-x': IMT, 'imt-sub': IMT, 'your-turn': IMT,
 };
 
 export default {
@@ -32,7 +32,6 @@ export default {
     },
     'hl-guess': pick('yes', 'no'),
     'hl-proof-2': pick('sas', 'asa'),
-    'sav-guess': pick('hyp', 'leg'),
     'five-guess': pick('no', 'yes'),
     'your-turn': pick('d112', 'd56'),
   },

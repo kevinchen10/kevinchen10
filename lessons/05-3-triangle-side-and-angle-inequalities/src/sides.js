@@ -42,32 +42,6 @@
   SD.CASES = { gt: -2, eq: 0.25, lt: 2.5, y: 3.4 };
   SD.caseC = (x) => [x, SD.CASES.y];
 
-  // ---------------------------------------------------------------- triangle ALE (4 cm, 5 cm, 3 cm)
-  SD.ALE = { A: [-2.5, 0], E: [2.5, 0], AL: 4, LE: 3, AE: 5 };
-  // L: 4 from A and 3 from E, above AE
-  SD.aleL = () => {
-    const { A, E, AL, LE } = SD.ALE, d = SD.dist(A, E);
-    const x = (AL * AL - LE * LE + d * d) / (2 * d), y = Math.sqrt(AL * AL - x * x);
-    return [A[0] + x, A[1] + y];
-  };
-  SD.ALE.L = SD.aleL();
-  // a point on the bisector of the angle at v, k times the shorter of its two sides from v: where a learner taps that angle
-  SD.tapPoint = (v, a, b, k = 0.3) => {
-    const ua = SD.along(v, a, 1), ub = SD.along(v, b, 1), m = [ua[0] + ub[0] - 2 * v[0], ua[1] + ub[1] - 2 * v[1]];
-    const r = k * Math.min(SD.dist(v, a), SD.dist(v, b)), n = Math.hypot(m[0], m[1]);
-    return [v[0] + m[0] / n * r, v[1] + m[1] / n * r];
-  };
-  // the tap wedge at v: a sector from ray va to ray vb, k times the shorter side long (k < 0.5 keeps the three apart)
-  SD.wedge = (v, a, b, k = 0.46, n = 16) => {
-    const r = k * Math.min(SD.dist(v, a), SD.dist(v, b));
-    const h0 = heading(v, a);
-    let d = heading(v, b) - h0;
-    while (d > 180) d -= 360;
-    while (d < -180) d += 360;
-    return [v.slice(), ...Array.from({ length: n + 1 }, (_, i) => { const h = (h0 + d * i / n) * RAD; return [v[0] + r * Math.cos(h), v[1] + r * Math.sin(h)]; })];
-  };
-  SD.aleAngles = () => { const { A, E, L } = SD.ALE; return { A: SD.angleAt(A, L, E), L: SD.angleAt(L, A, E), E: SD.angleAt(E, A, L) }; };
-
   // ---------------------------------------------------------------- triangle RUM (50°, 30°, 100°)
   SD.RUM = { R: [-3, 0], U: [3, 0], angles: { R: 50, U: 30, M: 100 } };
   // M: where the 50° ray from R meets the 30° ray from U

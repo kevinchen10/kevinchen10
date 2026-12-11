@@ -5,8 +5,13 @@
 // Colors: perpendicular segments gold; ∠B of triangle SAB periwinkle; alternate interior pairs pink; the diagonal AD (a
 // transversal) lavender; lengths and distances teal; the coast, lines, right-angle squares and other line art white; idle
 // marks and notes gray. The learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// Colors in the words (ctx.tint): SA gold and ∠B periwinkle through the first proof; ON, CO and RO gold in triangle COR;
+// AB and CD gold, AD lavender through the second proof; the teal readings (2.4, 2.5, 2 cm, 3 cm) where the caption
+// names them. At most three tinted symbols in a caption; white points and lines stay white.
+// Each proof shows what it needs before its trick: the goal waits at the top with a question mark (SB > SA?, AB = CD?)
+// until it is proved, and a question beat (across, angle-idea, gap-idea) comes before the angle or segment that answers it.
 (function (root) {
-  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait } = E;
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, TransformMatchingTex } = E;
   const FIG = root.FIG, K = FIG.K, CH6 = root.CH6;
   const { polar } = FIG;
   const S = {};
@@ -73,12 +78,27 @@
     });
     return lab;
   }
-  // a row of words over the figure (hud), centered, under the top inset
-  function topWords(ctx, s, o = {}) {
-    const ui = ctx.uiScale, y = ctx.insets.top + (o.row || 0) * 34 * ui + 20 * ui;
-    return new Label(s, { space: 'hud', at: [midX(ctx), y], size: ctx.narrow ? 18 : 20, color: o.color || K.white, z: 30 });
+  // rows of words over the figure (hud), under the top inset. A row rewritten in place (TransformMatchingTex) keeps its old
+  // left edge, so the symbols that stay do not slide when the row's width changes (on a phone too)
+  const ROW = 34;
+  const rowY = (ctx, row) => ctx.insets.top + row * ROW * ctx.uiScale + 20 * ctx.uiScale;
+  function topRow(ctx, s, row = 0, left = null) {
+    const ui = ctx.uiScale, size = ctx.narrow ? 18 : 20;
+    const x0 = left != null ? left : midX(ctx) - W.measure(s, { tex: true, size: size * ui }).w / 2;
+    const m = new Label(s, { space: 'hud', at: [x0, rowY(ctx, row)], align: 'left', size, color: K.white, z: 30 });
+    m.left = x0;
+    return m;
   }
-  const wordsIns = (ctx, rows = 1) => ({ top: Math.ceil(rows * 34 * ctx.uiScale + 12 * ctx.uiScale) });
+  const wordsIns = (ctx, rows = 1) => ({ top: Math.ceil(rows * ROW * ctx.uiScale + 12 * ctx.uiScale) });
+  // rewrite a row in place: the symbols that stay keep their places, the rest fade out or fly in from the `extra` labels
+  async function rewriteRow(ctx, from, s, row, o = {}) {
+    const to = topRow(ctx, s, row, from.left);
+    await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.2, extra: o.extra, key: o.key }));
+    return to;
+  }
+  // colored TeX for the rows: SA gold (a perpendicular segment), ∡B periwinkle (its arc), AB and CD gold
+  const tc = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const mA = (n, c) => (c ? tc(c, `\\measuredangle ${n}`) : `\\measuredangle ${n}`);
   const merge = (...xs) => Object.assign({}, ...xs);
   // leave an explore: once Continue resolves it, move straight on to the next beat
   async function leave(ctx) {
@@ -104,9 +124,9 @@
 
   // ================================================================== ship: the hook
   beat('ship', {
-    learn: 'Like most countries, the United States bans foreign ships from fishing within 200 miles of its shores.',
+    learn: 'Like most countries, the United States bans ships from other countries from fishing within 200 miles of its coast.',
     teach: 'No foreign fishing within 200 miles.',
-    ask: 'Within how many miles of its shores does the United States ban foreign ships from fishing?',
+    ask: 'Within how many miles of its coast does the United States ban ships from other countries from fishing?',
     answer: '200 miles, like most countries.',
   }, async (ctx) => {
     reset();
@@ -155,7 +175,7 @@
     learn: 'Of all paths between two points, the straight segment is the shortest. Its length is the distance between the points.',
     teach: 'Distance: the shortest path.',
     ask: 'What is the distance between two points?',
-    answer: 'The length of the shortest path between them: the segment joining them.',
+    answer: 'The length of the straight segment joining them: no other path between them is shorter.',
   }, async (ctx) => {
     ctx.say();
     // a winding path to the same point of the shore as the middle segment: longer than the straight one
@@ -274,6 +294,7 @@
     ask: 'Slide B along ℓ. When is SB shortest?',
     answer: 'When B is at A: then SB is SA, 3 long. On either side of A, SB is longer (4.39 with B at (4, 0)).',
   }, async (ctx) => {
+    ctx.tint([['SA', K.gold]]); // SA is gold from here on, in the figure and in the words
     ctx.say();
     const st = ctx.store, tr = FIG.track(ctx.narrow);
     // the guess goes; SA turns gold, the color of a perpendicular segment, and A white
@@ -336,30 +357,84 @@
     await ctx.play(Indicate(S.sqA, { scale: 1.6, runTime: 0.6 }));
   });
 
-  // ================================================================== triangle-sab
+  // ================================================================== triangle-sab: what a proof needs
+  const fillSAB = () => {
+    const m = new PathMob([FIG.S, FIG.A, FIG.B0], { stroke: 'none', width: 0, fill: K.white, fillOpacity: 0.08, z: 3, closed: true });
+    m.addUpdater((mm) => { mm.pts = [FIG.S, FIG.A, Bnow()]; });
+    return m;
+  };
   beat('triangle-sab', {
-    learn: `S, A and B make triangle SAB, or △SAB. Since ${nb('SA ⊥ ℓ')}, the angles at A beside SA are right angles: ∠2 inside the triangle, ∠1 outside.`,
-    teach: 'Triangle SAB; right angles ∠1 and ∠2.',
-    ask: 'Which two right angles are at A?',
-    answer: '∠2, between SA and AB inside triangle SAB, and ∠1, between SA and ℓ on the other side of A, just outside the triangle.',
+    learn: 'Sliding tries only some spots, but a reason must cover every B. Look: SA and SB are two sides of one triangle, △SAB.',
+    teach: '△SAB: SA and SB are two of its sides.',
+    ask: 'Why can’t sliding B prove that SB is always longer than SA? Which triangle has SA and SB as sides?',
+    answer: 'Sliding tries only some spots of ℓ; a proof must cover every B. SA and SB are two sides of triangle SAB.',
   }, async (ctx) => {
     ctx.say();
-    S.fill = new PathMob([FIG.S, FIG.A, FIG.B0], { stroke: 'none', width: 0, fill: K.white, fillOpacity: 0.08, z: 3, closed: true });
-    S.fill.addUpdater((m) => { m.pts = [FIG.S, FIG.A, Bnow()]; });
-    await ctx.play(AnimGroup([fadeAll(S.perpWords, 0.4), FadeIn(S.fill, { runTime: 0.8 })]));
+    S.fill = fillSAB();
+    // room at the top for two rows of words: the goal, and the angles it comes down to
+    await ctx.play(AnimGroup([fadeAll(S.perpWords, 0.4), FadeIn(S.fill, { runTime: 0.8 }), frame(ctx, shoreBox(ctx), wordsIns(ctx, 2), 0.8)]));
     S.perpWords = null;
-    // ∠2 inside (right of SA, the square already there); ∠1 outside (left of SA)
-    S.sq1 = square(ctx, FIG.A, 180, 90);
-    const ui = ctx.uiScale, sz = ctx.narrow ? 15 : 16;
-    S.n2 = tex('2', FIG.A, { dx: 24 * ui, dy: -24 * ui, size: sz });
-    S.n1 = tex('1', FIG.A, { dx: -24 * ui, dy: -24 * ui, size: sz });
-    await ctx.play(AnimGroup([Indicate(S.sqA, { scale: 1.6, runTime: 0.6 }), Write(S.n2, { runTime: 0.4 })]));
-    await ctx.play(AnimGroup([Create(S.sq1, { runTime: 0.5 }), Write(S.n1, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([flashSeg(FIG.S, FIG.A, K.gold), flashSeg(FIG.S, FIG.B0)]));
+    // the goal, at the top until it is proved
+    S.row0 = topRow(ctx, `SB > ${tc(K.gold, 'SA')}\\,?`, 0);
+    await ctx.play(Write(S.row0, { runTime: 0.7 }));
   });
 
-  // ================================================================== exterior-name
+  // ================================================================== across: the rule that compares two sides
+  beat('across', {
+    learn: 'Recall the Unequal Angles Theorem: the longer side of a triangle lies across from the larger angle. Which angles lie across from SB and SA?',
+    teach: 'Angles across from SB and SA?',
+    ask: 'Which rule compares two sides of a triangle, and what does it ask us to compare instead?',
+    answer: 'The Unequal Angles Theorem: the longer side lies across from the larger angle. So compare the angles across from SB and SA.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(flashSeg(FIG.S, FIG.B0));
+    await ctx.play(flashSeg(FIG.S, FIG.A, K.gold));
+    // a pause to think: which corner faces each side?
+    await ctx.play(LaggedStart([S.Sdot, S.Adot, S.Bdot].map((m) => Indicate(m, { scale: 1.8, runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(Wait(1));
+  });
+
+  // ================================================================== need-angles: the angles it comes down to
+  const arcB = (ctx) => AN.arc(ctx.scene, Bnow, FIG.A, FIG.S, { dir: 'short', color: K.peri, rpx: ctx.narrow ? 30 : 36, fill: 0.15, label: '', width: 2.5, z: 12, right: false });
+  const tintB = (ctx) => ctx.tint([['∠B', K.peri, 'text'], ['∡B', K.peri, 'text'], ['\\angle B', K.peri, 'tex'], ['\\measuredangle B', K.peri, 'tex']]);
+  beat('need-angles', {
+    learn: `Across from SB is ∠2, the right angle at A; across from SA is ∠B. So we need ${nb('∡2 > ∡B')} (${nb('∡2')} means the measure of ∠2).`,
+    teach: 'We need ∡2 > ∡B.',
+    ask: 'Which angle of triangle SAB lies across from SB, and which across from SA? What must we show?',
+    answer: '∠2, the right angle at A, is across from SB; ∠B is across from SA. So we must show ∡2 > ∡B.',
+  }, async (ctx) => {
+    tintB(ctx); // ∠B is periwinkle from here on, like its arc
+    ctx.say();
+    // ∠2: the square at A, inside the triangle, across from SB
+    const ui = ctx.uiScale, sz = ctx.narrow ? 15 : 16;
+    S.n2 = tex('2', FIG.A, { dx: 24 * ui, dy: -24 * ui, size: sz });
+    await ctx.play(AnimGroup([flashSeg(FIG.S, FIG.B0), Indicate(S.sqA, { scale: 1.6, runTime: 0.7 }), Write(S.n2, { runTime: 0.4 })]));
+    // ∠B, across from SA
+    S.aB = arcB(ctx);
+    await ctx.play(AnimGroup([flashSeg(FIG.S, FIG.A, K.gold), S.aB.show()]));
+    S.row1 = topRow(ctx, `${mA(2)} > ${mA('B', K.peri)}\\,?`, 1);
+    await ctx.play(Write(S.row1, { runTime: 0.7 }));
+  });
+
+  // ================================================================== angle-idea: which rule could do it?
+  beat('angle-idea', {
+    learn: '∡B changes as B moves, and no rule we know compares two inside angles. Which one compares an *outside* angle with those inside?',
+    teach: 'A rule for an angle outside?',
+    ask: '∡B changes as B moves, and no rule we know compares two angles inside a triangle. Which rule compares an angle outside a triangle with the angles inside it?',
+    answer: 'The Exterior Angle Theorem: a triangle’s exterior angle is larger than either remote interior angle.',
+  }, async (ctx) => {
+    ctx.say();
+    // B wanders along ℓ and back: ∠B opens and closes, while ∠2 stays a right angle
+    const xs = ctx.narrow ? [2.4, 4.7, FIG.B0[0]] : [2.4, 5.8, FIG.B0[0]];
+    for (const x of xs) await ctx.play(E.tween(S.Bp, { 0: x }, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.aB.flash(), Indicate(S.sqA, { scale: 1.5, runTime: 0.6 })]));
+    await ctx.play(Wait(1));
+  });
+
+  // ================================================================== exterior-name: ∠1, outside the triangle at A
   beat('exterior-name', {
-    learn: 'Recall: ∠1 and ∠2 form a linear pair, side by side on a straight line. That makes ∠1 an *exterior angle* of △SAB, at corner A.',
+    learn: 'The Exterior Angle Theorem. Side BA, extended past A along ℓ, makes ∠1 beside ∠2: a linear pair. So ∠1 is an *exterior angle*.',
     teach: '∠1: an exterior angle of △SAB.',
     ask: 'Why is ∠1 an exterior angle of triangle SAB?',
     answer: 'It forms a linear pair with ∠2, an angle of the triangle: it lies outside the triangle, between side SA and side BA extended past A.',
@@ -368,11 +443,14 @@
     // side BA, extended past A along ℓ
     const ext = [FIG.A[0] - (ctx.narrow ? 2.4 : 3), 0];
     await ctx.play(flashSeg(FIG.B0, ext));
-    await ctx.play(AnimGroup([Indicate([S.sq1, S.n1], { scale: 1.6, runTime: 0.7 })]));
+    S.sq1 = square(ctx, FIG.A, 180, 90);
+    const ui = ctx.uiScale, sz = ctx.narrow ? 15 : 16;
+    S.n1 = tex('1', FIG.A, { dx: -24 * ui, dy: -24 * ui, size: sz });
+    await ctx.play(AnimGroup([Create(S.sq1, { runTime: 0.5 }), Write(S.n1, { runTime: 0.4 })]));
+    await ctx.play(Indicate([S.sq1, S.n1], { scale: 1.6, runTime: 0.7 }));
   });
 
   // ================================================================== remote-b
-  const arcB = (ctx) => AN.arc(ctx.scene, Bnow, FIG.A, FIG.S, { dir: 'short', color: K.peri, rpx: ctx.narrow ? 30 : 36, fill: 0.15, label: '', width: 2.5, z: 12, right: false });
   beat('remote-b', {
     learn: 'The triangle’s angles at B and at S are not next to ∠1: they are its *remote interior angles*. ∠B, at corner B, is one of them.',
     teach: '∠B: a remote interior angle.',
@@ -380,80 +458,75 @@
     answer: 'The two angles of triangle SAB not next to ∠1: ∠B and ∠S.',
   }, async (ctx) => {
     ctx.say();
-    S.aB = arcB(ctx);
-    await ctx.play(S.aB.show());
-    await ctx.play(S.aB.flash());
+    await ctx.play(AnimGroup([Indicate([S.sq1, S.n1], { scale: 1.4, runTime: 0.6 }), S.aB.flash()]));
+    await ctx.play(Indicate(S.Sdot, { scale: 1.8, runTime: 0.6 }));
   });
 
   // ================================================================== exterior-b
   const EXT_SAY = {
-    gt: `${nb('∡1 > ∡B')}, by the Exterior Angle Theorem. And ${nb('∡2 = ∡1')}, since any two right angles are equal. So ${nb('∡2 > ∡B')} too.`,
+    gt: `${nb('∡1 > ∡B')}, by the Exterior Angle Theorem. And ${nb('∡2 = ∡1')} by the Equal Right Angles Theorem. So ${nb('∡2 > ∡B')} too.`,
     eq: `The Exterior Angle Theorem says the exterior angle ∠1 is larger than the remote interior angle ∠B. And ${nb('∡2 = ∡1')}, so ${nb('∡2 > ∡B')}.`,
     lt: `It’s the other way: by the Exterior Angle Theorem, ${nb('∡1 > ∡B')}. Right angles are all equal, so ${nb('∡2 = ∡1 > ∡B')} too.`,
   };
   beat('exterior-b', {
-    learn: 'How does ∡1 compare with ∡B? (∡1 means the measure of ∠1.) Tap ∡1 is larger, Equal or ∡B is larger below.',
+    learn: '∠1 and ∠2 are both right angles. How does ∡1 compare with ∡B? Tap ∡1 is larger, Equal or ∡B is larger below.',
     teach: 'Tap ∡1 is larger, Equal or ∡B is larger.',
     ask: 'How does ∡1, the exterior angle at A, compare with ∡B?',
-    answer: '∡1 > ∡B by the Exterior Angle Theorem (an exterior angle is larger than either remote interior angle). Since ∡2 = ∡1 (right angles are equal), ∡2 > ∡B.',
+    answer: '∡1 > ∡B by the Exterior Angle Theorem (an exterior angle is larger than either remote interior angle). Since ∡2 = ∡1 (the Equal Right Angles Theorem), ∡2 > ∡B.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'gt', text: '∡1 is larger' }, { id: 'eq', text: 'Equal' }, { id: 'lt', text: '∡B is larger' }]));
-    await ctx.play(frame(ctx, shoreBox(ctx), merge(wordsIns(ctx), { bottom: w.inset().bottom }), 0.8));
+    await ctx.play(frame(ctx, shoreBox(ctx), merge(wordsIns(ctx, 2), { bottom: w.inset().bottom }), 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'gt' });
-    ctx.say(EXT_SAY[g] || EXT_SAY.gt, '∡2 = ∡1 > ∡B.');
+    ctx.say(EXT_SAY[g] || EXT_SAY.gt, `${nb('∡1 > ∡B')}, and ${nb('∡2 = ∡1')}.`);
     await ctx.play(w.reveal('gt'));
     await ctx.play(AnimGroup([Indicate([S.sq1, S.n1], { scale: 1.6, runTime: 0.7 }), S.aB.flash()]));
-    S.eq = topWords(ctx, '\\measuredangle 2 = \\measuredangle 1 > \\measuredangle B');
-    await ctx.play(Write(S.eq, { runTime: 0.8 }));
-    await ctx.play(Indicate([S.sqA, S.n2], { scale: 1.6, runTime: 0.6 }));
+    // what the theorem gives, in the second row's place: ∡1 > ∡B
+    const old = S.row1;
+    S.row1 = topRow(ctx, `${mA(1)} > ${mA('B', K.peri)}`, 1, old.left);
+    await ctx.play(AnimGroup([fadeAll([old], 0.4), Write(S.row1, { runTime: 0.6 })]));
+    // the two right angles are equal, written under A; then ∡2 takes ∡1's place
+    S.eqA = tex(`${mA(2)} = ${mA(1)}`, FIG.A, { dy: 52 * ctx.uiScale, size: ctx.narrow ? 16 : 17 });
+    await ctx.play(AnimGroup([Indicate([S.sq1, S.n1, S.sqA, S.n2], { scale: 1.5, runTime: 0.6 }), Write(S.eqA, { runTime: 0.6 })]));
+    S.row1 = await rewriteRow(ctx, S.row1, `${mA(2)} > ${mA('B', K.peri)}`, 1, { extra: [S.eqA], key: [['\\measuredangle 1', null]] });
+    // ∡2 has done its job under A: the label goes, and the row keeps the result
+    await ctx.play(AnimGroup([Indicate(S.row1, { scale: 1.15, runTime: 0.6 }), fadeAll([S.eqA], 0.5)]));
+    S.eqA = null;
   });
 
   // ================================================================== longer-side
-  const LONG_SAY = {
-    sb: 'SB. In a triangle, the longer side lies across from the larger angle. ∠2 is the larger angle, so SB > SA.',
-    sa: 'The longer side of a triangle lies across from the larger angle. ∠2 is larger than ∠B, so SB, across from ∠2, is longer: SB > SA.',
-  };
   beat('longer-side', {
-    learn: `In △SAB, ${nb('∡2 > ∡B')}. Side SB lies across from ∠2, and side SA across from ∠B. Which side is longer? Tap SB or SA below.`,
-    teach: 'Tap side SB or side SA below.',
-    ask: 'In triangle SAB, ∡2 > ∡B. Which side is longer, SB (across from ∠2) or SA (across from ∠B)?',
-    answer: 'SB: in a triangle the longer side lies across from the larger angle, so SB > SA.',
+    learn: `Now ${nb('∡2 > ∡B')}, and SB lies across from ∠2. By the Unequal Angles Theorem, ${nb('SB > SA')}: the goal is proved.`,
+    teach: 'Unequal Angles Theorem: SB > SA.',
+    ask: 'In triangle SAB, ∡2 > ∡B. Why does that make SB longer than SA?',
+    answer: 'SB lies across from ∠2 and SA across from ∠B. By the Unequal Angles Theorem the longer side lies across from the larger angle, so SB > SA.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.opts.hide());
-    const w = (S.opts = options(ctx, [{ id: 'sb', text: 'Side SB' }, { id: 'sa', text: 'Side SA' }]));
-    await ctx.play(frame(ctx, shoreBox(ctx), merge(wordsIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, shoreBox(ctx), wordsIns(ctx, 2), 0.6)]));
+    S.opts = null;
     // each side with the angle across from it
     await ctx.play(AnimGroup([flashSeg(FIG.S, FIG.B0), Indicate([S.sqA, S.n2], { scale: 1.6, runTime: 0.8 })]));
     await ctx.play(AnimGroup([flashSeg(FIG.S, FIG.A, K.gold), S.aB.flash()]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'sb' });
-    ctx.say(LONG_SAY[g] || LONG_SAY.sb, 'SB > SA.');
-    await ctx.play(w.reveal('sb'));
-    const old = S.eq;
-    S.eq = topWords(ctx, 'SB > SA');
-    await ctx.play(AnimGroup([fadeAll([old], 0.4), Write(S.eq, { runTime: 0.6 })]));
+    // the goal is reached: its question mark goes
+    S.row0 = await rewriteRow(ctx, S.row0, `SB > ${tc(K.gold, 'SA')}`, 0);
     await ctx.play(AnimGroup([flashSeg(FIG.S, FIG.B0), Indicate(S.SBlen, { scale: 1.4, runTime: 0.6 }), Indicate(S.SAlen, { scale: 1.4, runTime: 0.6 })]));
   });
 
   // ================================================================== shortest: the theorem
   const SHORT_THM = { name: 'Shortest Segment Theorem', text: 'The perpendicular segment from a point to a line is the shortest segment joining them.' };
   beat('shortest', {
-    learn: 'B could be any point of ℓ but A; on A’s left the picture just flips. The same steps give SB > SA every time.',
+    learn: `B could be any point of ℓ except A (on A’s left the picture just flips). The same steps give ${nb('SB > SA')}.`,
     teach: 'Any B: SB > SA.',
     ask: 'Why is every slanted segment from S to ℓ longer than SA?',
     answer: 'B could be any point of ℓ other than A, and the same argument gives SB > SA each time.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, shoreBox(ctx), wordsIns(ctx), 0.6)]));
-    S.opts = null;
     // B slides to other spots of ℓ; the triangle and SB's reading follow, and "SB > SA" holds each time
     const spots = ctx.narrow ? [2.4, 4.2, 1.9, FIG.B0[0]] : [6, 2.2, 5.2, FIG.B0[0]];
     for (const x of spots) {
       await ctx.play(E.tween(S.Bp, { 0: x }, { runTime: 0.8 }));
-      await ctx.play(Indicate(S.eq, { scale: 1.2, runTime: 0.4 }));
+      await ctx.play(Indicate(S.row0, { scale: 1.2, runTime: 0.4 }));
     }
   });
 
@@ -465,8 +538,8 @@
     answer: 'The perpendicular segment from a point to a line is the shortest segment joining them.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(fadeAll([S.eq], 0.4));
-    S.eq = null;
+    await ctx.play(fadeAll([S.row0, S.row1, S.eqA], 0.4));
+    S.row0 = null; S.row1 = null; S.eqA = null;
     const card = (S.card = CH6.card(ctx, SHORT_THM));
     await ctx.play(AnimGroup([frame(ctx, shoreBox(ctx), { top: card.inset().top }, 0.8), card.show()]));
     await ctx.play(AnimGroup([card.flash(), flashSeg(FIG.S, FIG.A, K.gold)]));
@@ -474,18 +547,18 @@
 
   // ================================================================== proof-table
   const PROOF = [
-    { id: 'g', s: 'SA \\perp \\ell', r: 'Given' },
+    { id: 'g', s: `${tc(K.gold, 'SA')} \\perp \\ell`, r: 'Given' },
     { id: 'r', s: '\\angle 1 \\text{ and } \\angle 2 \\text{ are right angles}', r: 'Perpendicular lines form right angles' },
-    { id: 'e', s: '\\measuredangle 1 = \\measuredangle 2', r: 'Any two right angles are equal' },
-    { id: 'x', s: '\\measuredangle 1 > \\measuredangle B', r: 'The Exterior Angle Theorem' },
-    { id: 's', s: '\\measuredangle 2 > \\measuredangle B', r: 'Substitution' },
-    { id: 'l', s: 'SB > SA', r: 'The longer side is across from the larger angle' },
+    { id: 'e', s: '\\measuredangle 1 = \\measuredangle 2', r: 'Equal Right Angles Theorem' },
+    { id: 'x', s: `${mA(1)} > ${mA('B', K.peri)}`, r: 'The Exterior Angle Theorem' },
+    { id: 's', s: `${mA(2)} > ${mA('B', K.peri)}`, r: 'Substitution' },
+    { id: 'l', s: `SB > ${tc(K.gold, 'SA')}`, r: 'Unequal Angles Theorem' },
   ];
   beat('proof-table', {
     learn: 'Here is the same argument as a two-column proof: each statement, with the reason it is true beside it.',
     teach: 'The proof in two columns.',
     ask: 'What are the steps of the proof that SB > SA, and the reason for each?',
-    answer: 'SA ⊥ ℓ (given); ∠1 and ∠2 are right angles (perpendicular lines form right angles); ∡1 = ∡2 (right angles are equal); ∡1 > ∡B (Exterior Angle Theorem); ∡2 > ∡B (substitution); SB > SA (the longer side is across from the larger angle).',
+    answer: 'SA ⊥ ℓ (given); ∠1 and ∠2 are right angles (perpendicular lines form right angles); ∡1 = ∡2 (Equal Right Angles Theorem); ∡1 > ∡B (Exterior Angle Theorem); ∡2 > ∡B (substitution); SB > SA (Unequal Angles Theorem: the longer side is across from the larger angle).',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.card.hide());
@@ -520,13 +593,15 @@
   // ================================================================== confess: the surfer's island
   const IS = FIG.ISLAND;
   beat('confess', {
-    learn: 'I have to confess: in our first lesson I never proved that a path straight across to a beach is shortest. The Shortest Segment Theorem does.',
+    learn: 'I have to confess: in our first lesson I never proved the surfer’s straight paths to the beaches are shortest. Now we can.',
     teach: 'The surfer’s paths, finally proved.',
     ask: 'What did the opening lesson claim about the surfer’s paths, and what proves it now?',
     answer: 'That a path straight across to a beach (meeting it at a right angle) is the shortest. It was never proved there; the Shortest Segment Theorem proves it.',
   }, async (ctx) => {
     await wipe(ctx);
     S.card = null;
+    // SA and ∠B are gone: their colors leave the words too
+    ctx.tint([['SA', null], ['∠B', null], ['∡B', null], ['\\angle B', null], ['\\measuredangle B', null]]);
     ctx.say();
     frameNow(ctx, IS.box);
     S.island = new PathMob([IS.A, IS.B, IS.C], { stroke: K.white, width: 2, z: 6, closed: true, join: 'round' });
@@ -584,49 +659,32 @@
     await ctx.play(AnimGroup([Create(S.sqN, { runTime: 0.4 }), FadeIn(S.Ndot, { runTime: 0.3 }), Write(S.cn.N, { runTime: 0.4 })]));
   });
 
-  // ================================================================== which-segment
-  const WS_SAY = {
-    ON: 'ON: it’s the perpendicular segment from O to line CR, meeting it at a right angle at N. Its length, 2.4, is the distance from O to CR.',
-    OR: 'OR runs from O to line CR, but it slants: it isn’t perpendicular to CR. The distance runs along ON, at a right angle to CR.',
-    OC: 'OC reaches line CR at C, but slants, so it’s longer than the distance. Only ON meets CR at a right angle.',
-  };
-  beat('which-segment', {
-    learn: 'Which segment measures the distance from O to line CR? Tap segment OC, ON or OR in the picture.',
-    teach: 'Tap segment OC, ON or OR.',
-    ask: 'Which segment measures the distance from O to line CR: OC, ON or OR?',
-    answer: 'ON, the perpendicular segment from O to CR. Its length here is 2.4.',
+  // ================================================================== cor-on: the distance from O to CR
+  beat('cor-on', {
+    learn: 'So the distance from O to line CR is ON, 2.4: it meets CR at a right angle. OC and OR reach CR too, but they slant, so they’re longer.',
+    teach: 'From O to line CR: ON.',
+    ask: 'Which segment measures the distance from O to line CR, and why not OC or OR?',
+    answer: 'ON, the perpendicular segment from O to CR (2.4 long here). OC and OR slant to CR, so by the Shortest Segment Theorem they are longer.',
   }, async (ctx) => {
+    ctx.tint([['ON', K.gold], ['2.4', K.teal, 'text']]); // the perpendicular segments are gold here too, their lengths teal
     ctx.say();
-    // an invisible 30 px band along each segment is what a tap hits
-    const items = [['OC', S.sCO], ['ON', S.sON], ['OR', S.sOR]].map(([id, mob]) => {
-      const hit = new PathMob(mob.pts, { stroke: '#000000', strokeOpacity: 0, width: 30, z: 20 });
-      return { id, mob, hit, label: `segment ${id}` };
-    });
-    const w = W.choice(ctx.scene, items, { pickWidth: 3 });
-    const g = await ctx.ask(w, { default: 'ON' });
-    ctx.say(WS_SAY[g] || WS_SAY.ON, 'The distance from O to CR: ON.');
-    // the truth: ON turns blue with its length; the pick stays yellow; after a right pick a check beside ON, on the side
-    // away from its 2.4: at the center of the empty triangle OCN, clear of CO, ON and CN
-    const anims = [];
-    if (g !== 'ON') anims.push(recolor(S.sON, K.truth, 0.6));
+    await ctx.play(AnimGroup([recolor(S.sON, K.gold, 0.6), flashSeg(CO.O, CO.N, K.gold)]));
+    S.sON.set({ width: 2.5 });
     S.ONlen = reading(ctx, FIG.num(CO.ON, 1), CO.O, CO.N, -1, { t: 0.5 });
-    anims.push(Write(S.ONlen, { runTime: 0.5 }));
-    if (g === 'ON') { S.wsMark = W.mark([CO.N[0] / 3, (CO.C[1] + CO.N[1]) / 3], true); anims.push(FadeIn(S.wsMark, { runTime: 0.5 })); }
-    await ctx.play(AnimGroup(anims));
-    await ctx.play(Indicate(S.sqN, { scale: 1.6, runTime: 0.6 }));
+    await ctx.play(AnimGroup([Write(S.ONlen, { runTime: 0.5 }), Indicate(S.sqN, { scale: 1.6, runTime: 0.6 })]));
+    // the two slanted segments from O to line CR
+    await ctx.play(LaggedStart([flashSeg(CO.O, CO.C), flashSeg(CO.O, CO.R)], { lagRatio: 0.5 }));
   });
 
   // ================================================================== cor-others
   beat('cor-others', {
-    learn: 'The same rule works at C and R: the distance from C to line OR is CO, and from R to line CO is RO. Both meet their lines at right angles.',
+    learn: 'The same rule works at C and R: from C, the distance to the base is CO; from R, the distance to the upright side is RO.',
     teach: 'From C: CO. From R: RO.',
-    ask: 'Which segment gives the distance from C to line OR, and from R to line CO?',
+    ask: 'Which segment gives the distance from C to line OR, and from R to line OC?',
     answer: 'CO and RO: each is perpendicular to the other line, at O.',
   }, async (ctx) => {
+    ctx.tint([['ON', null], ['2.4', null], ['CO', K.gold], ['RO', K.gold]]);
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([S.wsMark], 0.3), recolor(S.sON, K.gold, 0.5), recolor(S.sCO, K.white, 0.3), recolor(S.sOR, K.white, 0.3)]));
-    S.sON.set({ width: 2.5 }); S.sCO.set({ width: 2 }); S.sOR.set({ width: 2 });
-    S.wsMark = null;
     await ctx.play(AnimGroup([recolor(S.sCO, K.gold, 0.6), flashSeg(CO.C, CO.O, K.gold)]));
     await ctx.play(AnimGroup([recolor(S.sOR, K.gold, 0.6), flashSeg(CO.R, CO.O, K.gold)]));
     S.sCO.set({ width: 2.5 }); S.sOR.set({ width: 2.5 });
@@ -659,6 +717,7 @@
     answer: 'Yes, as the next steps show: the Equal Perpendiculars Theorem.',
   }, async (ctx) => {
     await wipe(ctx);
+    ctx.tint([['CO', null], ['RO', null]]);
     ctx.say();
     frameNow(ctx, parBox(ctx));
     parLines(ctx);
@@ -687,6 +746,7 @@
     ctx.scene.add(...S.gap.mobs);
     S.gapLen = reading(ctx, '', S.gap.top, S.gap.bot, 1, { t: 0.5, px: 18 });
     S.gapLen.addUpdater((m) => m.setContent(FIG.num(FIG.len(S.gap.top(), S.gap.bot()), 2)));
+    ctx.tint([['2.5', K.teal, 'text']]); // the teal length, in the words too
     const doneSay = () => ctx.say(GAP_DONE, 'Always 2.5.');
     if (ctx.rebuilding) {
       ctx.scene.add(...sl.mobs, S.gapLen);
@@ -708,26 +768,57 @@
     await leave(ctx);
   });
 
-  // ================================================================== why-gap
+  // ================================================================== why-gap: what a proof needs
   const PA = FIG.PAR;
   const parNames = (ctx) => ({ A: name(ctx, 'A', PA.A, -14, -14), B: name(ctx, 'B', PA.B, -14, 16), C: name(ctx, 'C', PA.C, 14, -14), D: name(ctx, 'D', PA.D, 14, 16) });
   beat('why-gap', {
-    learn: 'Why? Take two such segments, AB and CD, and draw the diagonal AD. It splits the shape ABDC into two triangles, △ABD and △DCA.',
-    teach: 'Diagonal AD: two triangles.',
-    ask: 'How does the diagonal AD split the shape ABDC?',
-    answer: 'Into two triangles, △ABD and △DCA, which share the side AD.',
+    learn: 'Why always 2.5? Take two of these segments, AB and CD. Sliding checks only some places; a reason must show AB = CD wherever they are.',
+    teach: 'Two of them: AB and CD.',
+    ask: 'Why doesn’t sliding the segment prove that every perpendicular segment has the same length?',
+    answer: 'Sliding checks only some places. A proof must show that any two of them, AB and CD, are equal.',
   }, async (ctx) => {
+    ctx.tint([['2.5', null], ['AB', K.gold], ['CD', K.gold], ['DC', K.gold]]); // the two gold segments, in the words too
     ctx.say();
     if (S.slider) { S.slider.lock(); }
-    await ctx.play(fadeAll([S.slider && S.slider.mobs, S.gap.mobs, S.gapLen], 0.5));
+    await ctx.play(AnimGroup([fadeAll([S.slider && S.slider.mobs, S.gap.mobs, S.gapLen], 0.5), frame(ctx, parBox(ctx), wordsIns(ctx, 2), 0.6)]));
     S.slider = null; S.gapLen = null;
     S.AB = perpAt(ctx, PA.A[0]); S.CD = perpAt(ctx, PA.C[0]);
     S.pdots = [PA.A, PA.B, PA.C, PA.D].map((p) => dot(p, { r: 4 }));
     S.pn = parNames(ctx);
     await ctx.play(LaggedStart([S.AB, S.CD].map((P) => AnimGroup([Create(P.seg, { runTime: 0.6 }), ...P.sq.map((m) => Create(m, { runTime: 0.4 }))])), { lagRatio: 0.5 }));
     await ctx.play(AnimGroup([FadeIn(S.pdots, { runTime: 0.4 }), LaggedStart(['A', 'B', 'C', 'D'].map((k) => Write(S.pn[k], { runTime: 0.4 })), { lagRatio: 0.3 })]));
+    // the goal, at the top until it is proved
+    S.row0 = topRow(ctx, `${tc(K.gold, 'AB')} = ${tc(K.gold, 'CD')}\\,?`, 0);
+    await ctx.play(Write(S.row0, { runTime: 0.7 }));
+  });
+
+  // ================================================================== gap-idea: how to get triangles
+  beat('gap-idea', {
+    learn: 'To prove AB = CD, make them corresponding sides of congruent triangles. What one segment cuts ABDC into two triangles?',
+    teach: 'One segment for two triangles?',
+    ask: 'Which one segment would split the four-sided shape ABDC into two triangles, one with side AB and the other with side CD?',
+    answer: 'A diagonal, such as AD: it splits ABDC into triangles ABD and DCA.',
+  }, async (ctx) => {
+    ctx.say();
+    // the four-sided shape ABDC, shaded faintly; its corners pulse; then a pause to think
+    S.quad = new PathMob([PA.A, PA.B, PA.D, PA.C], { stroke: 'none', width: 0, fill: K.white, fillOpacity: 0.1, z: 3, closed: true });
+    await ctx.play(FadeIn(S.quad, { runTime: 0.7 }));
+    await ctx.play(LaggedStart(S.pdots.map((m) => Indicate(m, { scale: 1.8, runTime: 0.5 })), { lagRatio: 0.3 }));
+    await ctx.play(Wait(1));
+  });
+
+  // ================================================================== diagonal: AD makes the two triangles
+  beat('diagonal', {
+    learn: 'A *diagonal*, a segment joining two corners not next to each other: AD. It splits ABDC into △ABD and △DCA, which share side AD.',
+    teach: 'Diagonal AD: two triangles.',
+    ask: 'How does the diagonal AD split the shape ABDC?',
+    answer: 'Into two triangles, △ABD and △DCA, which share the side AD.',
+  }, async (ctx) => {
+    ctx.tint([['AD', K.lav]]); // the diagonal is lavender, in the words too
+    ctx.say();
     S.AD = seg(PA.A, PA.D, { stroke: K.lav, width: 2.5, z: 9 });
-    await ctx.play(Create(S.AD, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([Create(S.AD, { runTime: 0.8 }), fadeAll([S.quad], 0.6)]));
+    S.quad = null;
     S.t1 = new PathMob([PA.A, PA.B, PA.D], { stroke: 'none', width: 0, fill: K.white, fillOpacity: 0.14, z: 3, closed: true });
     S.t2 = new PathMob([PA.D, PA.C, PA.A], { stroke: 'none', width: 0, fill: K.white, fillOpacity: 0.14, z: 3, closed: true });
     await ctx.play(FadeIn(S.t1, { runTime: 0.6 }));
@@ -737,9 +828,9 @@
 
   // ================================================================== ab-cd-parallel
   beat('ab-cd-parallel', {
-    learn: `AB and CD are both perpendicular to ℓ₂. By the Two Perpendiculars Test, that makes them parallel: ${nb('AB ∥ CD')}.`,
-    teach: 'Two Perpendiculars Test: AB ∥ CD.',
-    ask: 'Why is AB parallel to CD?',
+    learn: `To prove the triangles congruent we need equal angles, and parallels give them. ${nb('AB, CD ⊥ ℓ₂')}, so ${nb('AB ∥ CD')} (Two Perpendiculars Test).`,
+    teach: 'Parallels give equal angles: AB ∥ CD.',
+    ask: 'The triangles need equal angles, and parallels give them. Why is AB parallel to CD?',
     answer: 'Both are perpendicular to ℓ₂, and in a plane two lines perpendicular to a third line are parallel (the Two Perpendiculars Test).',
   }, async (ctx) => {
     ctx.say();
@@ -803,7 +894,7 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'sas', text: 'SAS (side, angle, side)' }, { id: 'asa', text: 'ASA (angle, side, angle)' }, { id: 'sss', text: 'SSS (three sides)' }]));
-    await ctx.play(frame(ctx, parBox(ctx), merge(wordsIns(ctx), { bottom: w.inset().bottom }), 0.8));
+    await ctx.play(frame(ctx, parBox(ctx), merge(wordsIns(ctx, 2), { bottom: w.inset().bottom }), 0.8));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'asa' });
     ctx.say(ASA_SAY[g] || ASA_SAY.asa, 'ASA: △ABD ≅ △DCA.');
@@ -811,24 +902,25 @@
     await ctx.play(AnimGroup([S.alt.one[0].flash(), ...S.alt.two.slice(0, 2).map((a) => a.flash())]));
     await ctx.play(flashSeg(PA.A, PA.D, K.lav));
     await ctx.play(AnimGroup([S.alt.one[1].flash(), ...S.alt.two.slice(2).map((a) => a.flash())]));
-    S.eq = topWords(ctx, '\\triangle ABD \\cong \\triangle DCA');
-    await ctx.play(Write(S.eq, { runTime: 0.8 }));
+    S.row1 = topRow(ctx, '\\triangle ABD \\cong \\triangle DCA', 1);
+    await ctx.play(Write(S.row1, { runTime: 0.8 }));
   });
 
   // ================================================================== equal-perps
   const EQ_THM = { name: 'Equal Perpendiculars Theorem', text: 'If two lines are parallel, every perpendicular segment joining one line to the other has the same length.' };
   beat('equal-sides', {
-    learn: `${nb('△ABD ≅ △DCA')} pairs A with D and B with C, so side AB matches side DC. Matching sides are equal: AB = CD.`,
-    teach: 'Matching sides: AB = CD.',
+    learn: `${nb('△ABD ≅ △DCA')} pairs A with D and B with C, so side AB matches side DC. Corresponding sides are equal: ${nb('AB = CD')}.`,
+    teach: 'Corresponding sides: AB = CD.',
     ask: 'Why is AB = CD?',
-    answer: 'The congruence △ABD ≅ △DCA pairs A with D and B with C, so AB and DC are matching sides, and matching sides of congruent triangles are equal.',
+    answer: 'The congruence △ABD ≅ △DCA pairs A with D and B with C, so AB and DC are corresponding sides, and corresponding sides of congruent triangles are equal.',
   }, async (ctx) => {
     ctx.say();
-    const old = S.eq;
-    S.eq = topWords(ctx, 'AB = CD');
-    await ctx.play(AnimGroup([S.opts.hide(), fadeAll([old], 0.4), Write(S.eq, { runTime: 0.6 }), frame(ctx, parBox(ctx), wordsIns(ctx), 0.6)]));
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, parBox(ctx), wordsIns(ctx, 2), 0.6)]));
     S.opts = null;
     await ctx.play(AnimGroup([flashSeg(PA.A, PA.B, K.gold), flashSeg(PA.C, PA.D, K.gold)]));
+    // the goal is reached: its question mark goes
+    S.row0 = await rewriteRow(ctx, S.row0, `${tc(K.gold, 'AB')} = ${tc(K.gold, 'CD')}`, 0);
+    await ctx.play(Indicate(S.row0, { scale: 1.15, runTime: 0.6 }));
   });
 
   // ================================================================== equal-perps
@@ -839,8 +931,8 @@
     answer: 'If two lines are parallel, every perpendicular segment joining one line to the other has the same length.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([S.eq, S.t1, S.t2], 0.5), ...[...S.alt.one, ...S.alt.two].map((a) => a.hide())]));
-    S.eq = null;
+    await ctx.play(AnimGroup([fadeAll([S.row0, S.row1, S.t1, S.t2], 0.5), ...[...S.alt.one, ...S.alt.two].map((a) => a.hide())]));
+    S.row0 = null; S.row1 = null;
     const card = (S.card = CH6.card(ctx, EQ_THM));
     await ctx.play(AnimGroup([frame(ctx, parBox(ctx), { top: card.inset().top }, 0.8), card.show()]));
     await ctx.play(card.flash());
@@ -858,8 +950,8 @@
     await ctx.play(S.card.hide());
     const card = (S.card = CH6.card(ctx, DEF_LINES));
     await ctx.play(AnimGroup([frame(ctx, parBox(ctx), { top: card.inset().top }, 0.6), card.show()]));
-    S.ABlen = reading(ctx, '2.5', PA.A, PA.B, 1, { px: 18 });
-    S.CDlen = reading(ctx, '2.5', PA.C, PA.D, -1, { px: 18 });
+    S.ABlen = reading(ctx, '2.5', PA.A, PA.B, -1, { px: 18 });
+    S.CDlen = reading(ctx, '2.5', PA.C, PA.D, 1, { px: 18 });
     await ctx.play(AnimGroup([Write(S.ABlen, { runTime: 0.5 }), Write(S.CDlen, { runTime: 0.5 })]));
   });
 
@@ -883,12 +975,13 @@
   }
   beat('mn-setup', {
     learn: 'Here is line ℓ, with line m parallel to it 2 cm above, and line n parallel to it 3 cm below. The gray scale is in centimeters.',
-    teach: 'm: 2 cm above ℓ. n: 3 cm below ℓ.',
+    teach: `m: ${nb('2\\text{ cm}')} above ℓ. n: ${nb('3\\text{ cm}')} below ℓ.`,
     ask: 'Where are lines m and n?',
     answer: 'Both are parallel to ℓ: m 2 cm above it and n 3 cm below it.',
   }, async (ctx) => {
     await wipe(ctx);
     S.card = null;
+    ctx.tint([['AB', null], ['CD', null], ['DC', null], ['AD', null], ['2 cm', K.teal, 'text'], ['3 cm', K.teal, 'text'], ['2\\text{ cm}', K.teal, 'tex'], ['3\\text{ cm}', K.teal, 'tex']]);
     ctx.say();
     const box = mnBox(ctx), X = FIG.mnX(ctx.narrow), ib = inner(box, 0.1);
     frameNow(ctx, box);
@@ -914,33 +1007,23 @@
   });
 
   // ================================================================== mn-relation
-  const MN_SAY = {
-    par: 'Parallel: m and n are each parallel to ℓ, and by the Parallel to a Third Line Theorem, two lines parallel to a third are parallel.',
-    meet: 'm and n are each parallel to ℓ. By the Parallel to a Third Line Theorem, they’re parallel to each other, so they never meet.',
-    perp: 'Perpendicular lines cross at right angles, but m and n are both parallel to ℓ, so they’re parallel to each other.',
-  };
   beat('mn-relation', {
-    learn: 'How are lines m and n related to each other? Tap Perpendicular, Parallel or They meet below.',
-    teach: 'Tap Perpendicular, Parallel or They meet.',
-    ask: 'Lines m and n are each parallel to ℓ. How are m and n related?',
+    learn: `m and n are each parallel to ℓ, so by the Parallel to a Third Line Theorem they are parallel to each other: ${nb('m ∥ n')}.`,
+    teach: 'Third Line Theorem: m ∥ n.',
+    ask: 'Lines m and n are each parallel to ℓ. How are m and n related, and why?',
     answer: 'm ∥ n: in a plane, two lines parallel to a third line are parallel to each other (the Parallel to a Third Line Theorem).',
   }, async (ctx) => {
     ctx.say();
-    const w = (S.opts = options(ctx, [{ id: 'perp', text: 'Perpendicular' }, { id: 'par', text: 'Parallel' }, { id: 'meet', text: 'They meet' }]));
-    await ctx.play(frame(ctx, mnBox(ctx), { bottom: w.inset().bottom }, 0.8));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'par' });
-    ctx.say(MN_SAY[g] || MN_SAY.par, 'm ∥ n.');
-    await ctx.play(w.reveal('par'));
-    // matching arrow marks on all three lines, now that m ∥ n is known
+    // matching arrow marks on all three lines: m ∥ ℓ, n ∥ ℓ, so m ∥ n
     const x = inner(mnBox(ctx), 0.1)[0] + (ctx.narrow ? 1.2 : 1.8);
     S.mnMarks = [FIG.MN.m, 0, FIG.MN.n].map((y) => CH6.parallelMarks(ctx.scene, [x - 0.1, y], [x + 0.1, y], 1));
     await ctx.play(LaggedStart(S.mnMarks.map((m) => m.show()), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([S.mnMarks[0].mobs, S.mnMarks[2].mobs].map((ms) => Indicate(ms, { scale: 1.6, runTime: 0.7 }))));
   });
 
   // ================================================================== your-turn
   const YT_SAY = {
-    c5: '5 cm. A perpendicular from m to n crosses ℓ on the way: 2 cm down to ℓ, then 3 cm more to n. 2 + 3 = 5.',
+    c5: '5 cm. A perpendicular from m to n crosses ℓ. By the Equal Perpendiculars Theorem it’s 2 cm to ℓ, then 3 cm more: 2 + 3 = 5.',
     c1: `${nb('3 − 2')} would fit if both lines were on the same side of ℓ. But m is above and n below, so the perpendicular crosses ℓ: 2 + 3 = 5 cm.`,
     c6: 'Distances along one segment add; they don’t multiply. 2 cm down to ℓ, then 3 cm more to n: 2 + 3 = 5 cm.',
     c25: '2.5 is halfway between 2 and 3. But the perpendicular from m to n crosses ℓ: 2 cm, then 3 cm more, 5 cm in all.',
@@ -952,7 +1035,6 @@
     answer: '5 cm: a perpendicular from m to n crosses ℓ, 2 cm then 3 cm. The tempting 1 cm (3 − 2) would fit only if both lines were on the same side of ℓ.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(S.opts.hide());
     const w = (S.opts = options(ctx, [{ id: 'c1', text: '1 cm' }, { id: 'c5', text: '5 cm' }, { id: 'c6', text: '6 cm' }, { id: 'c25', text: '2.5 cm' }], { markWrong: true }));
     await ctx.play(frame(ctx, mnBox(ctx), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
@@ -967,9 +1049,13 @@
     S.p2 = reading(ctx, '2', [X, FIG.MN.m], [X, 0], 1);
     S.p3 = reading(ctx, '3', [X, 0], [X, FIG.MN.n], 1);
     await ctx.play(LaggedStart([Write(S.p2, { runTime: 0.4 }), Write(S.p3, { runTime: 0.4 })], { lagRatio: 0.6 }));
-    // the whole length, just under the segment's foot on n, clear of the other readings
+    // the whole length, just under the segment's foot on n, clear of the other readings: the 2 and the 3 fly down from
+    // their readings (a copy of the 2 moves; the readings stay), and "+", "= 5 cm" fade in
     S.sum = tex('2 + 3 = 5\\text{ cm}', [X, FIG.MN.n], { dy: 22 * ctx.uiScale, size: ctx.narrow ? 15 : 16, color: K.teal });
-    await ctx.play(Write(S.sum, { runTime: 0.7 }));
+    const two = reading(ctx, '2', [X, FIG.MN.m], [X, 0], 1);
+    ctx.scene.add(two);
+    await ctx.play(TransformMatchingTex(two, S.sum, { extra: [S.p3], runTime: 1.3 }));
+    await ctx.play(AnimGroup([flashSeg([X, FIG.MN.m], [X, FIG.MN.n], K.gold), Indicate(S.sum, { scale: 1.2, runTime: 0.7 })]));
   });
 
   // ================================================================== resolve: back to the ship
@@ -998,34 +1084,6 @@
     await ctx.play(Create(S.shipPerp, { runTime: 0.8 }));
     await ctx.play(Create(S.shipSq, { runTime: 0.4 }));
     await ctx.play(Indicate(S.shipSq, { scale: 1.6, runTime: 0.6 }));
-  });
-
-  // ================================================================== limit-line
-  beat('limit-line', {
-    learn: 'A line parallel to this stretch, 200 miles out, stays 200 miles out all along (Equal Perpendiculars Theorem): that’s the limit.',
-    teach: 'The limit: a parallel line, 200 miles out.',
-    ask: 'Why is a line parallel to a straight shore the same distance out all along it?',
-    answer: 'If two lines are parallel, every perpendicular segment joining one line to the other has the same length (the Equal Perpendiculars Theorem).',
-  }, async (ctx) => {
-    ctx.say();
-    const u = [Math.cos(hST * FIG.RAD), Math.sin(hST * FIG.RAD)], n = [-u[1], u[0]], d = FIG.LIMIT;
-    const off = (p) => [p[0] + n[0] * d, p[1] + n[1] * d];
-    const p0 = off(polar(ST[0], -0.6, hST)), p1 = off(polar(ST[1], 0.6, hST));
-    // the waves and "sea" step aside, so the limit line and its readings stand clear
-    await ctx.play(fadeAll([S.waves, S.sea], 0.5));
-    S.waves = null; S.sea = null;
-    S.limit = new PathMob([p0, p1], { stroke: K.white, width: 2, z: 6, cap: 'round' });
-    S.limit.addUpdater((m, sc) => { m.style.dash = `${7 * sc.uiScale} ${5 * sc.uiScale}`; });
-    await ctx.play(Create(S.limit, { runTime: 1 }));
-    // two gold perpendiculars from the limit line down to the shore, each 200 miles
-    const at = (t) => [ST[0][0] + (ST[1][0] - ST[0][0]) * t, ST[0][1] + (ST[1][1] - ST[0][1]) * t];
-    S.lim = [0.1, 0.9].map((t) => { const f = at(t); return { s: seg(off(f), f, { stroke: K.gold, width: 2.5, z: 8 }), q: square(ctx, f, hST, hST + 90), f }; });
-    await ctx.play(LaggedStart(S.lim.map((L) => AnimGroup([Create(L.s, { runTime: 0.6 }), Create(L.q, { runTime: 0.4 })])), { lagRatio: 0.4 }));
-    const sz = ctx.narrow ? 14 : 15;
-    // each reading sits centered just above the top of its own perpendicular, clear of the gently rising dashed line
-    const ui = ctx.uiScale;
-    S.limLab = S.lim.map((L) => Text('200 miles', { at: off(L.f), dy: -20 * ui, align: 'center', size: sz, color: K.teal, z: 14 }));
-    await ctx.play(LaggedStart(S.limLab.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
   });
 
   // ================================================================== takeaway

@@ -48,17 +48,11 @@ async function finishGuess(page) {
   await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.waitForTimeout(200);
 }
-const SORTS = {
-  'sort-1': [['c1', 'trans'], ['c2', 'add'], ['c3', 'whole']],
-  'sort-2': [['c1', 'subst'], ['c2', 'three'], ['c3', 'mult']],
-};
-async function sortCards(page, pairs) {
-  for (const [c, b] of pairs) { await page.locator(`[data-card="${c}"]`).first().dragTo(page.locator(`[data-bin="${b}"]`).first()); await page.waitForTimeout(500); }
-}
+// every label on the stage as plain text, KaTeX's hidden MathML copy removed
+const labels = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\s/g, ''); }));
 // make any guess at all on the current beat
 async function anyGuess(page, id) {
-  if (SORTS[id]) await sortCards(page, SORTS[id]);
-  else if (id === 'out-of-place') await page.locator('[data-cust="k4"]').click();
+  if (id === 'out-of-place') await page.locator('[data-cust="k5"]').click();
   else await page.locator('[data-opt]').first().click();
 }
 async function guessOn(vp, id, act) {
@@ -74,7 +68,7 @@ async function guessOn(vp, id, act) {
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 37);
+  assert.equal(beats.length, 35);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -145,19 +139,19 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
   }
 });
 
-test('the hook: the little man is right; his taller neighbor gets its own explanation', async () => {
-  let o = await guessOn(LAPTOP, 'out-of-place', (p) => p.locator('[data-cust="k3"]').click());
+test('the hook: the little man is right; his taller neighbor c gets its own explanation', async () => {
+  let o = await guessOn(LAPTOP, 'out-of-place', (p) => p.locator('[data-cust="k4"]').click());
   assert.match(await capS(o.page), /Yes,thelittleman\.Heisshorterthanthemanonhisright/);
   await o.ctx.close();
-  o = await guessOn(LAPTOP, 'out-of-place', (p) => p.locator('[data-cust="k4"]').click());
+  o = await guessOn(LAPTOP, 'out-of-place', (p) => p.locator('[data-cust="k5"]').click());
   const t = await capS(o.page);
-  assert.match(t, /tallerthanthelittlemanbesidehim/); assert.match(t, /belongsatthefarright/);
+  assert.match(t, /^Close:theorderbreaksbetweenhimandthelittleman/); assert.match(t, /heistheonewhobelongsattherightend/);
   await o.ctx.close();
 });
 
-test('a > b and c > b: "a > c" is explained by the second picture; both truths are drawn', async () => {
+test('a > b and c > b: "a > c" is explained by the other picture, named by its blue label, not by left or right; both truths are drawn', async () => {
   const o = await guessOn(LAPTOP, 'two-taller', (p) => p.locator('[data-opt="gt"]').click());
-  assert.match(await capS(o.page), /rightpicturefitsthefactstoo,andtherecistaller/);
+  assert.match(await capS(o.page), /asinthepicturemarkeda>c\.Buttheotherpicturefitsthefactstoo,andtherecistaller/);
   const blue = await o.page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).color === 'rgb(88, 196, 221)').map((e) => e.textContent.replace(/\s/g, '')));
   assert.ok(blue.includes('a>c') && blue.includes('a<c'), `blue truths: ${blue}`);
   await o.ctx.close();
@@ -171,34 +165,46 @@ test('a > b and b > c: "Can\'t tell" gets its own explanation; the rule is named
   await o.ctx.close();
 });
 
-test('times −1: the wrong pick is told that −5 lies left of −4; the points end at −5 and −4', async () => {
-  const o = await guessOn(LAPTOP, 'why-positive', (p) => p.locator('[data-opt="gt"]').click());
-  assert.match(await capS(o.page), /−5liesleftof−4,andleftmeanssmaller:−5<−4/);
-  const labels = await o.page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => e.textContent.replace(/\s/g, '')));
-  assert.ok(labels.includes('−5') && labels.includes('−4'), labels.join(' '));
+test('x > 4: "2x < 8" gets its own explanation; the line turns into 2x > 8', async () => {
+  const o = await guessOn(LAPTOP, 'times-two', (p) => p.locator('[data-opt="lt"]').click());
+  assert.match(await capS(o.page), /Doublingcan’tturntheorderaround/);
+  assert.match(await capS(o.page), /2x>8/);
+  assert.ok((await labels(o.page)).includes('2x>8'), (await labels(o.page)).join(' '));
   await o.ctx.close();
 });
 
-test('the facts about T, R, A, C, K: substitution gets its own explanation; facts 2 and 3 are right', async () => {
-  let o = await guessOn(LAPTOP, 'facts', (p) => p.locator('[data-opt="s14"]').click());
-  assert.match(await capS(o.page), /Facts1and4giveTK>RA\+AK,adifferentclaim/);
-  assert.match(await capS(o.page), /RA<CKandCK<TR:transitive/);
-  await o.ctx.close();
-  o = await guessOn(LAPTOP, 'facts', (p) => p.locator('[data-opt="t23"]').click());
-  assert.match(await capS(o.page), /RA<CKandCK<TR:CKlinksthem/);
-  // the blue line on screen spells the chain out instead of writing RA < CK < TR
-  const blue = await o.page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => e.textContent.replace(/\s/g, '')));
-  assert.ok(blue.some((t) => t.includes('RA<CKandCK<TR,soRA<TR')), blue.join(' | '));
-  assert.ok(!blue.some((t) => t.includes('RA<CK<TR')));
-  await o.ctx.close();
-});
-
-test('the sorts: all cards in the right bins say 3 of 3 right', async () => {
-  for (const id of ['sort-1', 'sort-2']) {
-    const o = await guessOn(LAPTOP, id, (p) => sortCards(p, SORTS[id]));
-    assert.match(await o.page.evaluate(() => document.body.innerText), /3 of 3 right/);
-    await o.ctx.close();
+test('the moving equations land: a > c after substitution, a + c > b + c after the blocks, ∡APC > ∡APB after which-part', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  for (const [id, want] of [['substitution', 'a>c'], ['add-two', 'c>d'], ['sweep', '∡APC>∡APB']]) {
+    await goTo(page, await idx(page, id)); await settle(page);
+    await page.waitForTimeout(200);
+    assert.ok((await labels(page)).includes(want), `${id}: ${(await labels(page)).join(' ')}`);
   }
+  // the substitution row and the sum row are each on the stage once: the copies that moved are gone
+  await goTo(page, await idx(page, 'add')); await settle(page);
+  await page.locator('[data-opt="ac"]').click(); await finishGuess(page);
+  const ls = await labels(page);
+  assert.equal(ls.filter((t) => t === 'a+c>b+c').length, 1, ls.join(' '));
+  assert.equal(ls.filter((t) => t === 'a>b').length, 1, ls.join(' '));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions take the colors of the figure: a is gold, ∡APC periwinkle; never more than three tinted symbols', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'greater')); await settle(page);
+  const colors = await page.evaluate(() => [...document.querySelectorAll('#caption [style*="color"]')].map((e) => getComputedStyle(e).color));
+  assert.ok(colors.includes('rgb(240, 172, 95)') && colors.includes('rgb(238, 143, 198)'), colors.join(' '));
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    // one color per quantity, so the number of colors is the number of tinted symbols
+    const k = await page.evaluate(() => new Set([...document.querySelectorAll('#caption [style*="color"]')].map((e) => getComputedStyle(e).color).filter((c) => c !== 'rgb(255, 255, 255)')).size);
+    assert.ok(k <= 3, `${id}: ${k} tinted colors`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('your turn, 7 = −4 + 11: the tempting "Both" gets its own explanation and a cross; "7 > −4 only" a check', async () => {
@@ -217,15 +223,16 @@ test('your turn, 7 = −4 + 11: the tempting "Both" gets its own explanation and
   await o.ctx.close();
 });
 
-test('the lesson\'s own numbers: 12 = 3 + 9 gives two inequalities, the hook resolves to a chain of >', async () => {
+test('the lesson\'s own numbers: 12 = 3 + 9 gives two inequalities, x > 4 gives 2x > 8, the hook resolves with c > b', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   assert.match(plain(g.example.learn), /12 = 3 \+ 9/); assert.match(plain(g.example.learn), /12 > 3 because 9 > 0, and 12 > 9 because 3 > 0/);
   assert.match(plain(g['your-turn'].learn), /7 = -4 \+ 11/);
-  assert.match(plain(g['why-positive'].learn), /5 > 4 by -1/);
-  assert.match(g.facts.answer, /Facts 2 and 3, transitive/);
+  assert.match(plain(g['times-two'].learn), /x > 4/);
+  assert.ok(!g['why-positive'] && !g['sort-1'] && !g.facts, 'the negative multiplier, the sorts and the facts are gone');
   await goTo(page, await idx(page, 'resolve')); await settle(page);
-  // after the walk the five customers stand tallest to shortest: 6.6, 6.0, 5.4, 4.8, 3.9
+  assert.ok((await labels(page)).includes('c>b'), 'c > b is written over the pair');
+  // after the swap the five customers stand tallest to shortest: 6.6, 6.0, 5.4, 4.8, 3.9
   const order = await page.evaluate(() => [...document.querySelectorAll('[data-cust]')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, h: r.height }; }).sort((a, b) => a.x - b.x).map((o) => o.h));
   for (let i = 1; i < order.length; i++) assert.ok(order[i] < order[i - 1], `slot ${i + 1} is shorter than slot ${i}`);
   await ctx.close();
@@ -236,17 +243,59 @@ test('first-timer order: each thing is shown before it is asked about, and each 
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('bar', 'out-of-place'); before('heights', 'greater'); before('greater', 'less'); before('less', 'both-ways'); before('both-ways', 'inequality');
-  before('chain', 'transitive'); before('transitive', 'confess'); before('bars', 'three'); before('multiply', 'multiply-rule'); before('multiply-rule', 'why-positive');
-  before('angles', 'split'); before('split', 'which-part'); before('which-part', 'whole-part'); before('whole-part', 'sort-1'); before('facts-intro', 'facts');
+  before('chain', 'transitive'); before('transitive', 'confess'); before('bars', 'three'); before('subtract', 'times-two'); before('times-two', 'multiply'); before('multiply', 'multiply-rule');
+  before('angles', 'need'); before('need', 'split'); before('split', 'which-part'); before('which-part', 'sweep'); before('sweep', 'whole-part');
   before('example', 'your-turn'); before('your-turn', 'your-turn-why');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap it\.|drag the marker\b/i);
   // the confession takes back what the pictures seemed to show
   const conf = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'confess').guide.learn);
   assert.match(plain(conf), /^I have to confess: these pictures only suggest a > c/);
-  // the multiplication example used later in a sort is never shown before it
-  const early = await page.evaluate(() => { const bs = window.LESSON.beats; const k = bs.findIndex((b) => b.id === 'sort-2'); return JSON.stringify(bs.slice(0, k).map((b) => b.guide.learn)); });
+  // the answer of the multiplication guess is never shown before it
+  const early = await page.evaluate(() => { const bs = window.LESSON.beats; const k = bs.findIndex((b) => b.id === 'times-two'); return JSON.stringify(bs.slice(0, k).map((b) => b.guide.learn)); });
   assert.doesNotMatch(early, /2x > 8/);
+  // exactly one your-turn beat
+  assert.equal(ids.filter((x) => /your-turn$/.test(x)).length, 1);
+  await ctx.close();
+});
+
+test('x > 4 comes before the letters: two bars x and 4, and nothing about doubling is said before the guess', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  const k = ids.indexOf('times-two');
+  assert.equal(ids[k - 1], 'subtract');
+  const early = await page.evaluate((i) => JSON.stringify(window.LESSON.beats.slice(0, i).map((b) => b.guide)), k);
+  assert.doesNotMatch(early, /2a|2\{a\}|doubl/i, 'no doubling before the guess');
+  await goTo(page, k); await settle(page);
+  const ls = await labels(page);
+  assert.ok(ls.includes('x') && ls.includes('4') && ls.includes('x>4'), ls.join(' '));
+  assert.ok(!ls.includes('a') && !ls.includes('b'), 'the a and b bars are gone: ' + ls.join(' '));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('multiply: c runs to 3, then 0.5, and ends at 1.5 (never 0); the bars, readout and ac > bc follow', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'multiply')); await settle(page);
+  await page.waitForTimeout(200);
+  const ls = await labels(page);
+  for (const s of ['c=1.5', 'ac', 'bc', 'ac>bc']) assert.ok(ls.includes(s), `shows ${s}: ${ls.join(' ')}`);
+  const g = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'multiply-rule').guide.learn);
+  assert.match(plain(g), /stated only for a positive c/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('no props the scene lacks: no glass at the bar, no stars over the watchers', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)) + JSON.stringify(window.GUIDE_SUMMARY || {}));
+  assert.doesNotMatch(all, /glass|stars/i);
+  const bar = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'bar').guide.learn);
+  assert.match(bar, /^In a New Yorker cartoon, a bartender/);
+  await goTo(page, await idx(page, 'teaser')); await settle(page);
+  // the teaser draws the ground, its hatching, two watchers, the saucer and two lines of sight, and no dots
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#world circle').length), 0);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
@@ -261,10 +310,11 @@ test('a takeaway beat states the properties on screen, between the resolve and t
   await goTo(page, i); await settle(page);
   await page.waitForTimeout(300);
   const t = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ''));
-  for (const s of ['Three possibilities', 'Transitive: if a > b and b > c, then a > c.', 'Substitution', 'keeps the order', 'adding the bigger number to the bigger side', 'a negative one flips it', 'Whole greater than its part', 'Transitive, addition and subtraction work with < too']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
-  // the narration names both traps
+  for (const s of ['Three possibilities', 'Transitive: if a > b and b > c, then a > c.', 'Substitution', 'keeps the order', 'adding the bigger number to the bigger side', 'by a positive number keeps the order', 'Whole greater than its part', 'Transitive, addition and subtraction work with < too: read each < from the right.']) assert.ok(t.includes(s.replace(/\s+/g, '')), `takeaway says ${s}`);
+  assert.ok(!t.includes('negative'), 'no negative multiplier');
+  // the narration names both conditions
   const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'takeaway').guide.learn);
-  assert.match(learn, /negative multiplier/); assert.match(learn, /part below 0/);
+  assert.match(learn, /positive multiplier/); assert.match(learn, /other part above 0/); assert.match(learn, /turns a true inequality into another true one/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -276,25 +326,8 @@ test('the rules with <: all four pairs, both addition properties included, are o
     const t = await page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => e.textContent.replace(/\s/g, '')).join('|'));
     for (const s of ['a+c>b+d', 'a+c<b+d', 'a+c>b+c', 'a+c<b+c', 'a−c>b−c', 'a−c<b−c', 'a>c.', 'a<c.']) assert.ok(t.includes(s), `${vp.width}: shows ${s}`);
     const g = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'less-too').guide.learn);
-    assert.match(g, /both addition/);
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  }
-});
-
-test('on a phone the sort bins keep their titles at 12 px or more, and their whole names for a screen reader', async () => {
-  for (const id of ['sort-1', 'sort-2']) {
-    const { ctx, page, errors } = await open(PHONE, '?mode=learn');
-    await goTo(page, await idx(page, id)); await settle(page);
-    const px = await page.evaluate(() => [...document.querySelectorAll('[data-bin]')].map((b) => {
-      const r = b.getBoundingClientRect();
-      const hd = [...document.querySelectorAll('.lbl.text')].filter((e) => { const q = e.getBoundingClientRect(); return q.top >= r.top - 1 && q.top <= r.top + r.height / 2 && q.left >= r.left - 1 && q.right <= r.right + 1; });
-      return { name: b.getAttribute('aria-label'), px: hd.length ? parseFloat(getComputedStyle(hd[0]).fontSize) : 0 };
-    }));
-    for (const b of px) {
-      assert.ok(b.px >= 12, `${id}: ${b.name} title is ${b.px} px`);
-      assert.doesNotMatch(b.name, /- /, `${id}: ${b.name}`);
-    }
+    assert.match(plain(g), /The transitive, addition and subtraction properties work with < too: read each < from the right/);
+    assert.ok(t.includes('b>a'), 'a < b turns around into b > a');
     assert.deepEqual(errors, []);
     await ctx.close();
   }

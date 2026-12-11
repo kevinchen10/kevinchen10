@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 39);
+  assert.equal(rows.length, 38);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,9 +47,9 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['△DEF ≅ △FED', 'ED = EF', 'S.A.S.', 'A.S.A.', 'Isosceles Triangle Theorem', 'Isosceles Triangle Converse', 'corollary', 'equiangular', '△LAH', 'LH = LA', '△PLM', '△PEA', '96.5°', '83.5°', '∡PER = ∡AER', 'Pappus']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['△DEF ≅ △FED', 'ED = EF', 'S.A.S.', 'A.S.A.', 'Isosceles Triangle Theorem', 'Isosceles Triangle Converse', 'corollary', 'equiangular', '△DEF ≅ △?', 'mirror line', '△PEA', '96.5°', '83.5°', '∡PER = ∡AER', 'Pappus']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
 });
 

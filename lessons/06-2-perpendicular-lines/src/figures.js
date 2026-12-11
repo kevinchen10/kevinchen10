@@ -1,11 +1,12 @@
 // Line art and world constants for "Perpendicular Lines": the leaning bell tower on its sandy ground, the car with its rope and
 // bumper, the wheel on its axle (drawn at a slant), the proof and construction points, and the takeaway icons.
 // Everything is stroke-only and new: white 2 px line art, muted gray for idle marks, sand and compass marks.
-// Colors: the tower's angle with the ground gold (and the copied angle PAB), protractor numbers teal, right-angle squares white.
+// Colors: the tower's angle with the ground gold (and the copied angle PAB), protractor numbers teal, the linear pair at D
+// (angles ADP and ADQ) pink, right-angle squares white.
 (function (root) {
   const { PathMob, Dot } = E;
   const RAD = Math.PI / 180;
-  const K = { white: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd', gold: '#f0ac5f', teal: '#5cd0b3' };
+  const K = { white: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd', gold: '#f0ac5f', teal: '#5cd0b3', pink: '#ee8fc6' };
   const F = { K, RAD };
   const polar = (at, r, deg) => [at[0] + r * Math.cos(deg * RAD), at[1] + r * Math.sin(deg * RAD)];
   F.polar = polar;

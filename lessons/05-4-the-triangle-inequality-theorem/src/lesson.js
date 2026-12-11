@@ -4,11 +4,19 @@
 // beats reuse; the first real beat (frogs) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors, one per quantity: gold the first jump (4 ft) and side AB; pink the second jump (6 ft), side BC and BD = BC;
 // periwinkle ∡ACD; teal the distance d and side AC; lavender ∡1 = ∡2. The learner's guess yellow, the truth blue;
-// green and red only mean right and wrong.
+// green and red only mean right and wrong. The captions use the same colors (LESSON.tint).
 (function (root) {
-  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim } = E;
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim, TransformMatchingTex } = E;
   const FIG = root.FIG, K = FIG.K, TR = root.TRIP, PF = TR.PROOF;
   const { tc, lerp } = FIG;
+  // Colors in the words: each jump, side and angle a caption names takes the color it has on screen (matched as whole tokens).
+  // Points (S, J, F, A, B, C, D), the segment AD (gold and pink end to end) and the white sides of triangle KEN stay white.
+  const both = (name, color) => [[`\\angle ${name}`, color], [`\\measuredangle ${name}`, color]];
+  const TINT = [
+    ['4 ft', K.gold, 'text'], ['6 ft', K.pink, 'text'], ['d', K.teal],
+    ['AB', K.gold], ['BA', K.gold], ['BC', K.pink], ['CB', K.pink], ['BD', K.pink], ['AC', K.teal], ['CA', K.teal],
+    ...both('ACD', K.peri), ...both('1', K.lav), ...both('2', K.lav),
+  ];
   const S = {};
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -58,7 +66,19 @@
     let s = o.size || (ctx.narrow ? 17 : 21);
     const wd = W.measure(tex, { tex: true, size: s * ui }).w, max = o.width || stageW(ctx);
     if (wd > max) s = s * max / wd;
-    return new Label(tex, { space: 'hud', at: o.at || [centerX(ctx), ctx.insets.top + 6 + (k + 0.5) * lineH(ctx)], size: s, color: o.color || K.text, z: 30 });
+    const m = new Label(tex, { space: 'hud', at: o.at || [centerX(ctx), ctx.insets.top + 6 + (k + 0.5) * lineH(ctx)], size: s, color: o.color || K.text, z: 30 });
+    m.rowW = Math.min(wd, max);
+    return m;
+  }
+  // a line's left edge in px (a centered line, or one placed by its left edge)
+  const leftOf = (ctx, m) => (m.align === 'left' ? m.at[0] : m.at[0] - (m.rowW ?? W.measure(m.content, { tex: true, size: m.size * ctx.uiScale }).w) / 2);
+  // rewrite a line in place with a moving equation: the new line starts at the old one's left edge, in the old one's size, so
+  // the symbols both share stay put and only the ones that change move (fade out, fade in, or fly in from an `extra` line)
+  async function morph(ctx, from, tex, o = {}) {
+    const to = new Label(tex, { space: 'hud', at: [leftOf(ctx, from), from.at[1]], align: 'left', size: from.size, color: o.color || K.text, z: 30 });
+    to.rowW = W.measure(tex, { tex: true, size: from.size * ctx.uiScale }).w;
+    await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
+    return to;
   }
   const topIns = (ctx, rows) => ({ top: rows * lineH(ctx) + 10 });
 
@@ -71,6 +91,8 @@
   // ---- flashes
   const pathFlash = (pts, color = K.text, closed = false) => ShowPassingFlash(new PathMob(closed ? [...pts, pts[0]] : pts, { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime: 1.1, width: 0.4 });
   const triFlash = (pts, color = K.text) => pathFlash(pts, color, true);
+  // a corner: a flash along a short stretch of each of its two sides, through the corner
+  const cornerFlash = (V, P, Q, color = K.text, len = 1.6) => pathFlash([TR.along(V, P, len), V, TR.along(V, Q, len)], color);
 
   // ---- a statement in a gray frame, centered at st.cy (hud px)
   function stmtBox(ctx, text, cy, o = {}) {
@@ -106,9 +128,9 @@
   // ================================================================== the contest, from the side
   const sideSpec = (ctx) => { const b = FIG.side(ctx).box; return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 8, botPx: 8, maxS: 80 }; };
 
-  // ================================================================== 2. frogs: the hook
+  // ================================================================== frogs: the hook
   beat('frogs', {
-    learn: 'In Angels Camp, California, a frog-jumping contest is held every spring. Hundreds of frogs enter, and the longest jump wins.',
+    learn: 'Every spring, Angels Camp, California, holds the Calaveras frog jump. Hundreds of frogs enter, and the longest jump wins.',
     teach: 'A frog-jumping contest.',
     ask: 'What is the contest about?',
     answer: 'Which frog jumps the farthest from the start mark.',
@@ -116,10 +138,10 @@
     reset();
     ctx.say();
     camNow(ctx, sideSpec(ctx));
-    const stage = FIG.stage(ctx), tape = FIG.tape(ctx);
-    await ctx.play(FIG.drawStage(stage));
+    const ground = FIG.ground(ctx), tape = FIG.tape(ctx);
+    await ctx.play(Create(ground, { runTime: 0.9 }));
     await ctx.play(FIG.drawTape(tape));
-    const st = { x: 0, y: 0, rot: 0, pose: 0, k: ctx.narrow ? 1.3 : 1 }; // a bigger frog on a phone
+    const st = { x: 0, y: 0, rot: 0, pose: 0, k: ctx.narrow ? 1.75 : 1 }; // a bigger frog on a phone
     const frog = FIG.sideFrog(ctx, st);
     await ctx.play(LaggedStart(frog.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.15 }));
     const from = [0, 0], to = [4, 0], h = 2.2;
@@ -142,25 +164,41 @@
     const y = ctx.insets.top + 6 + ((ctx.narrow ? k : 0) + 0.5) * lineH(ctx);
     return ctx.narrow ? [centerX(ctx), y] : [centerX(ctx) + (k ? 120 : -150) * ctx.uiScale, y];
   };
-  // a phone frames the jumps alone (x up to 10) until the tape comes in, so the triangle and the frog fill the width
+  // the jumps alone (x up to 10) are framed until the tape comes in, so the triangle sits in the middle (and fills a phone's
+  // width); while a phone turns the jump by hand, the view leaves out the ring at 12 so the figure and its handle are bigger
   const TOP_NARROW = [-1.2, TR.TOP[1], 10.2, TR.TOP[3]];
+  const TOP_TURN = [-2.2, TR.TOP[1], 10.8, TR.TOP[3]];
   const topSpec = (ctx, ins) => {
-    const b = ctx.narrow && !(S.top && S.top.wide) ? TOP_NARROW : TR.TOP;
-    return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 22, botPx: 30, ins: merge(topIns(ctx, topRows(ctx)), ins), maxS: 80 };
+    const tp = S.top, wide = !!(tp && tp.wide);
+    const b = !wide ? TOP_NARROW : ctx.narrow && tp.turning ? TOP_TURN : TR.TOP;
+    // with the tape in, the room below holds d's dashed line and its name when the jump goes straight on
+    return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 22, botPx: wide ? 52 : 30, ins: merge(topIns(ctx, topRows(ctx)), ins), maxS: 80 };
   };
   function buildTop(ctx, deg) {
     const n = ctx.narrow, ui = ctx.uiScale;
     const fan = AN.fan(ctx.scene, { at: TR.J, rays: [{ id: 'j2', deg, len: TR.JUMP2, arrow: false }] });
     const Ff = () => fan.ray('j2').tip();
     const dNow = () => TR.dist(TR.S, Ff());
+    const degNow = () => fan.ray('j2').deg();
     // wide: the camera takes in the tape; onF: 1 while the frog sits on F (F's name then moves out to its side, clear of it)
-    const tp = { fan, Ff, dNow, read: 'live', wide: false, onF: 0 };
+    const tp = { fan, Ff, dNow, degNow, read: 'live', wide: false, onF: 0 };
     tp.frogSt = { p: TR.S.slice(), deg: 0, k: n ? 1 : 0.75 };
     const lz = n ? 15 : 17;
-    // 4 ft sits under SJ, clear of the dashed d, until the tape's numbers take that space (see showTape)
+    // 4 ft sits under SJ, clear of the dashed d and of the second jump however it turns (the tape's numbers start at 8)
     tp.SJ = CH5.seg(ctx.scene, TR.S, TR.J, { color: K.gold, width: 3, label: ft(4), labelColor: K.gold, side: -1, labelAt: 0.5, size: lz, z: 11 });
     tp.JF = CH5.seg(ctx.scene, TR.J, Ff, { color: K.pink, width: 3, label: ft(6), labelColor: K.pink, side: 'auto', away: () => TR.S, size: lz, z: 11 });
-    tp.SF = CH5.seg(ctx.scene, TR.S, Ff, { color: K.teal, width: 2.5, dash: '8 6', label: 'd', labelColor: K.teal, side: 1, size: lz + 1, z: 9 });
+    // d's dashed line: straight on it would lie under both jumps, so within about 1° of straight on it drops below the tape's
+    // numbers (smoothly, from 2°) and its name goes under it, centered: d then visibly runs from S to F under both jumps
+    tp.drop = () => Math.min(1, Math.max(0, 2 - Math.abs(degNow())));
+    const below = () => tp.drop() * 36 * ui / ctx.scene.cam.s;
+    const dS = () => [TR.S[0], TR.S[1] - below()], dF = () => { const f = Ff(); return [f[0], f[1] - below()]; };
+    tp.SF = CH5.seg(ctx.scene, dS, dF, { color: K.teal, width: 2.5, dash: '8 6', label: 'd', labelColor: K.teal, side: 'auto', away: () => (tp.drop() > 0.5 ? [Ff()[0] / 2, 100] : TR.J), size: lz + 1, z: 9 });
+    // short teal end bars mark where the dropped line starts and stops, under S and under F
+    tp.ends = [dS, dF].map((P) => {
+      const m = new PathMob([P(), P()], { stroke: K.teal, width: 2, z: 9, cap: 'butt' });
+      m.addUpdater((mm, sc) => { const q = P(), k = 6 * ui / sc.cam.s; mm.pts = [[q[0], q[1] - k], [q[0], q[1] + k]]; mm.style.strokeOpacity = tp.drop(); });
+      return m;
+    });
     const dot = (P) => { const m = new Dot(typeof P === 'function' ? P() : P, { r: 4.5, style: { fill: K.text, stroke: 'none' }, z: 14 }); if (typeof P === 'function') m.addUpdater(() => { m.p = P(); }); return m; };
     tp.dots = { S: dot(TR.S), J: dot(TR.J), F: dot(Ff) };
     tp.names = {
@@ -172,27 +210,27 @@
     tp.readout = topLine(ctx, 0, 'd = 88.8\\text{ ft}', { color: K.teal, at: topAt(ctx, 0) });
     tp.readout.addUpdater(() => {
       if (tp.read === 'ask') { tp.readout.setContent('d = \\text{?}'); tp.readout.color = K.muted; }
-      else { tp.readout.setContent(`d = ${ft(TR.fmt(dNow()))}`); tp.readout.color = K.teal; }
+      else { tp.readout.setContent(`d = ${ft(TR.fmtD(degNow()))}`); tp.readout.color = K.teal; }
     });
     // the frog itself, seen from above (its state comes first: F's name reads its size)
     tp.frog = FIG.topFrog(ctx, tp.frogSt);
-    // the tape along the line of the first jump: ticks every foot, numbers at the distances the lesson talks about
-    tp.tape = Line([-2.6, 0], [12.6, 0], { stroke: K.text, width: 1.5, z: 7 });
+    // the tape along the line of the first jump, from the start S: ticks every foot
+    tp.tape = Line([-0.6, 0], [12.6, 0], { stroke: K.text, width: 1.5, z: 7 });
     tp.ticks = [];
-    for (let x = -2; x <= 12; x += 1) {
+    for (let x = 0; x <= 12; x += 1) {
       const t = new PathMob([[x, 0], [x, 0]], { stroke: K.muted, width: 1.2, z: 7, cap: 'butt' });
       t.addUpdater((m, sc) => { const k = (x % 2 === 0 ? 8 : 5) * ui / sc.cam.s; m.pts = [[x, 0], [x, -k]]; });
       tp.ticks.push(t);
     }
-    tp.nums = [2, 8, 10, 12].map((x) => new Label(`${x}`, { at: [x, 0], dy: 20 * ui, size: n ? 12 : 14, color: K.muted, z: 8 }));
+    // numbers at the distances the lesson asks about: 8, 10 (straight on) and 12
+    tp.num = {};
+    tp.nums = [8, 10, 12].map((x) => (tp.num[x] = new Label(`${x}`, { at: [x, 0], dy: 20 * ui, size: n ? 12 : 14, color: K.muted, z: 8 })));
     tp.twelve = new Dot([12, 0], { r: 9, style: { fill: 'none', stroke: K.muted, width: 1.5, dash: '3 3' }, z: 8 });
-    // the possible distances, 2 ft to 10 ft, as a teal band on the tape
-    tp.band = new PathMob([[TR.MIN, 0], [TR.MAX, 0]], { stroke: K.teal, width: 12, z: 6, cap: 'butt', style: { opacity: 0.35 } });
     tp.stmt = null;
     return tp;
   }
   const tapeMobs = (tp) => [tp.tape, ...tp.ticks];
-  const showTape = (tp) => AnimGroup([new Anim({ runTime: 0.01 }, { begin: () => tp.SJ.set({ side: 1, labelAt: 0.82 }) }), Create(tp.tape, { runTime: 0.9 }), LaggedStart(tp.ticks.map((m) => Create(m, { runTime: 0.2 })), { lagRatio: 0.12 }), LaggedStart(tp.nums.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 }), FadeIn(tp.twelve, { runTime: 0.6 })]);
+  const showTape = (tp) => AnimGroup([Create(tp.tape, { runTime: 0.9 }), LaggedStart(tp.ticks.map((m) => Create(m, { runTime: 0.2 })), { lagRatio: 0.12 }), LaggedStart(tp.nums.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 }), FadeIn(tp.twelve, { runTime: 0.6 })]);
   const turnTo = (deg, runTime = 1.8) => S.top.fan.turn('j2', deg, { runTime });
   // the whole top view at once, for the beats that come back to it
   async function topAgain(ctx, deg) {
@@ -200,7 +238,7 @@
     tp.wide = true; tp.onF = 1;
     camNow(ctx, topSpec(ctx));
     Object.assign(tp.frogSt, { p: TR.F(deg), deg });
-    await ctx.play(AnimGroup([showTape(tp), tp.SJ.show(), tp.JF.show(), tp.SF.show(), ...Object.values(tp.dots).map((m) => FadeIn(m, { runTime: 0.5 })), ...Object.values(tp.names).map((m) => Write(m, { runTime: 0.6 })), Write(tp.readout, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([showTape(tp), tp.SJ.show(), tp.JF.show(), tp.SF.show(), ...tp.ends.map((m) => FadeIn(m, { runTime: 0.3 })), ...Object.values(tp.dots).map((m) => FadeIn(m, { runTime: 0.5 })), ...Object.values(tp.names).map((m) => Write(m, { runTime: 0.6 })), Write(tp.readout, { runTime: 0.6 })]));
     await ctx.play(LaggedStart(tp.frog.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.1 }));
     return tp;
   }
@@ -222,9 +260,9 @@
     });
   }
 
-  // ================================================================== 3. two-jumps
+  // ================================================================== two-jumps
   beat('two-jumps', {
-    learn: 'Now from above: the frog starts at S, jumps 4 ft to J, turns, then jumps 6 ft to F. Its distance from S is called d: here, 9.4 ft.',
+    learn: 'Now from above: the frog starts at S, jumps 4 ft to J, turns, then jumps 6 ft to F. Its distance from S is called d: here, $9.4$ ft.',
     teach: 'Jumps of 4 ft and 6 ft; d is the distance SF.',
     ask: 'What is d?',
     answer: 'The straight-line distance from the start S to where the frog lands, F: 9.4 ft here.',
@@ -240,10 +278,10 @@
     await ctx.play(AnimGroup([hop(tp.frogSt, TR.F(TR.FIRST), 1.3), tp.JF.show({ runTime: 1.3 })]));
     tp.onF = 1;
     await ctx.play(AnimGroup([FadeIn(tp.dots.F, { runTime: 0.4 }), Write(tp.names.F, { runTime: 0.5 })]));
-    await ctx.play(AnimGroup([tp.SF.show({ runTime: 1 }), Write(tp.readout, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([tp.SF.show({ runTime: 1 }), ...tp.ends.map((m) => FadeIn(m, { runTime: 0.3 })), Write(tp.readout, { runTime: 0.8 })]));
   });
 
-  // ================================================================== 4. eight
+  // ================================================================== eight
   const YES_NO = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }];
   beat('eight', {
     learn: 'Same lengths, 4 ft then 6 ft, but the frog may turn any amount. Could it land exactly 8 ft from S? Tap Yes or No below.',
@@ -271,13 +309,15 @@
     await ctx.play(AnimGroup([tp.SF.flash(), Indicate(tp.readout, { scale: 1.2 })]));
   });
 
-  // ================================================================== 5. twelve
+  // ================================================================== twelve
   beat('twelve', {
     learn: 'Could it land 12 ft from S, with jumps of 4 ft and 6 ft, turning any way? Tap Yes or No below.',
     teach: 'Tap Yes or No below.',
     ask: 'Can the frog land 12 ft away?',
-    answer: 'No; at most 10 ft, by jumping straight on. Any turn lands it closer.',
+    answer: 'No: even jumping straight on, the frog gets only 4 + 6 = 10 ft away.',
   }, async (ctx) => {
+    // from here on the 4 and the 6 of a sum take their jumps' colors (going to a beat replays the ones before, so this follows)
+    ctx.tint([['4', K.gold, 'tex'], ['6', K.pink, 'tex']]);
     ctx.say();
     const tp = S.top;
     await ctx.play(S.opts.hide());
@@ -285,8 +325,8 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'no' });
     const SAY = {
-      no: 'No. Even jumping straight on, it gets only 4 + 6 = 10 ft away. Any turn lands it closer than that.',
-      yes: 'No: straight on is the farthest it can go, and that’s 4 + 6 = 10 ft. Any turn lands it closer than 10 ft.',
+      no: 'No. Even jumping straight on, it gets only $4 + 6 = 10$ ft away.',
+      yes: 'No: 12 ft is too far. Even jumping straight on, it gets only $4 + 6 = 10$ ft away.',
     };
     ctx.say(SAY[g], 'No: 10 ft at most.');
     await ctx.play(w.reveal('no'));
@@ -294,48 +334,77 @@
     tp.wide = true;
     await ctx.play(AnimGroup([turnTo(0, 1.8), cam(ctx, topSpec(ctx, { bottom: w.inset().bottom }), { runTime: 1.8 })]));
     await ctx.play(showTape(tp));
-    await ctx.play(AnimGroup([Indicate(tp.readout, { scale: 1.2 }), Indicate(tp.nums[2], { scale: 1.6 })]));
-    await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.nums[3], { scale: 1.6 })]));
+    await ctx.play(AnimGroup([Indicate(tp.readout, { scale: 1.2 }), Indicate(tp.num[10], { scale: 1.6 })]));
+    await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.num[12], { scale: 1.6 })]));
   });
 
-  // ================================================================== 6. swing-jump: explore
-  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
-  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
-  beat('swing-jump', {
-    learn: 'Drag the white dot at the end of the 6 ft jump to swing it around. Try straight on, then straight back toward S. When is d smallest?',
-    teach: 'Drag the white dot on the 6 ft jump.',
-    ask: 'What are the largest and smallest values of d?',
-    answer: '10 ft, jumping straight on, and 2 ft, jumping straight back toward S.',
+  // ================================================================== no-turn: straight on, the jumps lie on one line
+  beat('no-turn', {
+    learn: 'Look at the straight-on jump: the two jumps lie end to end on one line, so $d = 4 + 6 = 10$ ft. S, J and F make no triangle.',
+    teach: 'Straight on: $d = 4 + 6 = 10$ ft, no triangle.',
+    ask: 'Where does the frog land if it does not change direction, and why?',
+    answer: '10 ft from S: the two jumps lie end to end on one line, so d = 4 + 6. S, J and F are on one line, so they make no triangle.',
   }, async (ctx) => {
     ctx.say();
     const tp = S.top;
-    await ctx.play(S.opts.hide());
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, topSpec(ctx), { runTime: 0.8 })]));
     S.opts = null;
+    await ctx.play(pathFlash([TR.S, TR.J, tp.Ff()]));
+    await ctx.play(LaggedStart(['S', 'J', 'F'].map((k) => pulse(tp.dots[k])), { lagRatio: 0.3 }));
+    // d, dropped under the tape, runs from S to F: under both jumps at once
+    await ctx.play(AnimGroup([tp.SF.flash(), tp.SJ.flash(), tp.JF.flash()]));
+    await topStmt(ctx, `${tl('d')} = ${gd('4')} + ${pk('6')}`);
+    // the two lengths add up: 4 + 6 becomes 10, while "d =" stays put
+    tp.stmt = await morph(ctx, tp.stmt, `${tl('d')} = 10`, { runTime: 1.2 });
+    await ctx.play(AnimGroup([Indicate(tp.stmt, { scale: 1.2 }), Indicate(tp.num[10], { scale: 1.6 })]));
+  });
+
+  // ================================================================== swing-jump: explore every turn
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
+  // the comparison under the readout, live: "9.4 < 4 + 6", or "10 = 4 + 6" straight on
+  const cmpTex = (deg) => `${tl(TR.fmtD(deg))} ${TR.straightOn(deg) ? '=' : '<'} ${gd('4')} + ${pk('6')}`;
+  const WIDE = 95; // a turn of at least this many degrees counts as far back, past straight up (90°)
+  beat('swing-jump', {
+    learn: 'Drag the white dot at the end of the 6 ft jump. Try straight on, then swing it far back, past straight up. Can d go past 10 ft?',
+    teach: 'Drag the white dot on the 6 ft jump.',
+    ask: 'Can any turn of the second jump land the frog more than 10 ft from S?',
+    answer: 'No. Straight on gives exactly 10 ft, and every turn, small or wide, lands the frog closer than 10 ft.',
+  }, async (ctx) => {
+    ctx.say();
+    const tp = S.top;
     await ctx.play(turnTo(TR.EIGHT, 1.2));
+    // the line under the readout follows the jump: its value of d against 4 + 6
+    await fadeAway(ctx, [tp.stmt], 0.4);
+    tp.stmt = topLine(ctx, 1, cmpTex(tp.degNow()), { at: topAt(ctx, 1), width: ctx.narrow ? stageW(ctx) : 300 * ctx.uiScale });
+    tp.cmpLive = true;
+    tp.stmt.addUpdater((m) => { if (tp.cmpLive) m.setContent(cmpTex(tp.degNow())); });
     const count = (k) => `directions tried: ${k} of 2`;
     S.counter = T(count(0), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
-    await ctx.play(AnimGroup([cam(ctx, topSpec(ctx, counterIns(ctx)), { runTime: 0.6 }), FadeIn(S.counter, { runTime: 0.6 })]));
+    tp.turning = true;
+    // a phone's closer view leaves the ring and the number at 12 at the stage's edge: they step aside while the jump turns
+    const off12 = ctx.narrow ? [FadeOut([tp.twelve, tp.num[12]], { runTime: 0.4 })] : [];
+    await ctx.play(AnimGroup([cam(ctx, topSpec(ctx, counterIns(ctx)), { runTime: 0.6 }), ...off12, FadeIn(S.counter, { runTime: 0.6 }), Write(tp.stmt, { runTime: 0.7 })]));
     // the handle: a white dot on the tip of the second jump
     S.tip = new Dot(tp.Ff(), { r: 7, style: { fill: K.text, stroke: 'none' }, z: 15 });
     S.tip.addUpdater((m) => { m.p = tp.Ff(); });
     await ctx.play(FadeIn(S.tip, { runTime: 0.4 }));
-    const w = (S.drag = tp.fan.drag('j2', { range: [0, 180], snap: 1, label: 'The end of the 6 foot jump: drag it to swing the jump around J' }));
+    // the jump turns at most 150°, so the frog, F's name and the readouts stay on the stage
+    const w = (S.drag = tp.fan.drag('j2', { range: [0, TR.TURN_MAX], snap: 1, label: 'The end of the 6 foot jump: drag it to turn the jump around J' }));
     const seen = new Set();
     let told = false;
     w.on((v) => {
-      // pointing straight back, the 6 ft jump lies on top of the 4 ft one: its label goes above, clear of d and the tape's numbers
-      tp.JF.set({ side: v.deg > 170 ? -1 : 'auto' });
-      if (Math.abs(v.deg) <= 1) seen.add('on');
-      if (Math.abs(v.deg - 180) <= 1) seen.add('back');
+      if (TR.straightOn(v.deg)) seen.add('on'); // the same test as the live line's "10 = 4 + 6"
+      if (v.deg >= WIDE) seen.add('wide');
       S.counter.setContent(count(seen.size));
       if (!told && seen.size >= 2) {
         told = true;
-        say(ctx, 'Straight on, d = 10 ft; straight back, d = 2 ft. Every other direction lands the frog somewhere in between.', 'd goes from 2 ft to 10 ft.');
+        say(ctx, 'Straight on, $d = 4 + 6 = 10$ ft exactly. Every turn, small or wide, lands the frog closer than 10 ft.', 'Any turn: d < 10 ft.');
       }
       ctx.scene.requestRender();
       ctx.poke();
     });
-    if (ctx.rebuilding) { tp.fan.set('j2', 180); tp.JF.set({ side: -1 }); w.lock(); return; }
+    if (ctx.rebuilding) { tp.fan.set('j2', 120); w.lock(); return; }
     await ctx.explore({ done: () => seen.size >= 2, progress: () => seen.size });
     w.lock();
     // one press does it all: leaving the explore moves straight on to the next beat
@@ -343,41 +412,32 @@
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   });
 
-  // ================================================================== 7. range
-  beat('range', {
-    learn: 'So d is never more than 10 ft or less than 2 ft: the teal band marks those distances. Only straight on or straight back reaches an end.',
-    teach: 'd is between 2 ft and 10 ft.',
-    ask: 'Between which values does d lie?',
-    answer: 'Between 2 ft and 10 ft; it reaches 10 only straight on and 2 only straight back.',
+  // ================================================================== turned
+  beat('turned', {
+    learn: 'Whenever the frog turns, S, J and F make a triangle, and its side d is shorter than the other two together: $d < 4 + 6$.',
+    teach: 'A turn makes a triangle: $d < 4 + 6$.',
+    ask: 'Why is d < 10 whenever the frog turns?',
+    answer: 'S, J and F make a triangle, and its side d (from S to F) is shorter than the other two sides together, 4 ft and 6 ft.',
   }, async (ctx) => {
     ctx.say();
     const tp = S.top;
     await fadeAway(ctx, [S.drag && S.drag.mobs, S.tip, S.counter], 0.5);
     S.drag = S.tip = S.counter = null;
-    tp.JF.set({ side: 'auto' });
-    await ctx.play(AnimGroup([cam(ctx, topSpec(ctx), { runTime: 0.6 })]));
-    await ctx.play(Create(tp.band, { runTime: 1.2 }));
-    await ctx.play(AnimGroup([Indicate(tp.nums[0], { scale: 1.6 }), Indicate(tp.nums[2], { scale: 1.6 })]));
-    await ctx.play(turnTo(TR.EIGHT, 1.8));
-  });
-
-  // ================================================================== 8. turned
-  beat('turned', {
-    learn: 'When the frog turns, S, J and F are the corners of a triangle. Its side SF is shorter than the other two sides together: d < 4 + 6.',
-    teach: 'A turn makes a triangle: d < 4 + 6.',
-    ask: 'Why is d < 10 whenever the frog turns?',
-    answer: 'S, J and F make a triangle, and its side SF is shorter than the other two sides together.',
-  }, async (ctx) => {
-    ctx.say();
-    const tp = S.top;
+    tp.turning = false;
+    const on12 = ctx.narrow ? [FadeIn(tp.twelve, { runTime: 0.5 }), FadeIn(tp.num[12], { runTime: 0.5 })] : [];
+    await ctx.play(AnimGroup([cam(ctx, topSpec(ctx), { runTime: 0.6 }), turnTo(TR.EIGHT, 1.4), ...on12]));
     await ctx.play(LaggedStart(['S', 'J', 'F'].map((k) => pulse(tp.dots[k])), { lagRatio: 0.4 }));
     await ctx.play(triFlash([TR.S, TR.J, tp.Ff()]));
-    await topStmt(ctx, `${tl('d')} < ${gd('4')} + ${pk('6')}`);
+    // the 8 was one turn among many: it becomes d, for every turn
+    tp.cmpLive = false;
+    tp.stmt.setContent(cmpTex(tp.degNow()));
+    tp.stmt = await morph(ctx, tp.stmt, `${tl('d')} < ${gd('4')} + ${pk('6')}`, { key: [['8', 'd']], runTime: 1.2 });
+    await ctx.play(AnimGroup([Indicate(tp.stmt, { scale: 1.15 }), tp.SF.flash()]));
   });
 
-  // ================================================================== 9. detour
+  // ================================================================== detour
   beat('detour', {
-    learn: 'Going by J is a detour: a straight path between two points is shorter than any path that bends. Even a donkey walks straight to its food.',
+    learn: 'Going by J is a detour: a straight path is shorter than any bent one. The opening quote calls this obvious even to an ass, a donkey.',
     teach: 'The straight path is shorter.',
     ask: 'Why is SF shorter than SJ + JF?',
     answer: 'SF is the straight path from S to F; going through J bends the path, which makes it longer.',
@@ -399,7 +459,7 @@
     S.racers = null;
   });
 
-  // ================================================================== 10. theorem
+  // ================================================================== theorem
   const THM = 'Triangle Inequality Theorem: in any triangle, the lengths of any two sides add up to more than the length of the third side.';
   beat('theorem', {
     learn: 'This is the *Triangle Inequality Theorem*: in every triangle, any two sides together are longer than the third side.',
@@ -422,7 +482,7 @@
       const lh = Math.round(28 * ui), top = ctx.insets.top + 4, colW = stageW(ctx) / 2, x0 = centerX(ctx) - stageW(ctx) / 2;
       // the goal spans the stage in the first row; the steps fill two columns under it
       const at = (k) => (k === 0 ? [centerX(ctx), top + 0.5 * lh] : [x0 + (((k - 1) % 2) + 0.5) * colW, top + (1 + Math.floor((k - 1) / 2) + 0.5) * lh]);
-      return { ins: { top: 5 * lh + 8 }, at, width0: stageW(ctx) - 8, align: 'center', width: colW - 8, size: 15, lh, x0, colW, top };
+      return { ins: { top: 4 * lh + 8 }, at, width0: stageW(ctx) - 8, align: 'center', width: colW - 8, size: 15, lh, x0, colW, top };
     }
     const lh = Math.round(34 * ui);
     const colW = Math.round(Math.min(330 * ui, 0.36 * stageW(ctx)));
@@ -437,6 +497,13 @@
     if (w > maxW) size = size * maxW / w;
     const at = o.at || f.at(k);
     const m = new Label(tex, { space: 'hud', at, align: o.align || f.align, size, color: o.color || K.text, z: 30 });
+    m.rowW = Math.min(w, maxW);
+    S.notes[k] = m;
+    return m;
+  }
+  // rewrite note row k in place with a moving equation (a phone's centered row keeps its old left edge, so it does not slide)
+  async function rewrite(ctx, k, tex, o = {}) {
+    const m = await morph(ctx, S.notes[k], tex, o);
     S.notes[k] = m;
     return m;
   }
@@ -446,39 +513,85 @@
   const arcR = (ctx, k) => (ctx.narrow ? [22, 46] : [28, 60])[k];
   const lsz = (ctx) => (ctx.narrow ? 14 : 17);
   const SUM = `${gd(nm('AB'))} + ${pk(nm('BC'))} > ${tl(nm('AC'))}`;
-  function proofTri(ctx) {
+  // B may be a function (the proof figure changes shape before the proof starts); everything after reads it at PF.B
+  function proofTri(ctx, B = PF.B) {
     const n = ctx.narrow;
-    return CH5.tri(ctx.scene, [{ id: 'A', p: PF.A }, { id: 'B', p: PF.B }, { id: 'C', p: PF.C }], {
+    return CH5.tri(ctx.scene, [{ id: 'A', p: PF.A }, { id: 'B', p: B }, { id: 'C', p: PF.C }], {
       size: n ? 16 : 19, nameGap: 12, sides: { AB: { color: K.gold }, BC: { color: K.pink }, CA: { color: K.teal } },
     });
   }
+  // the shapes the triangle passes through: nearly flat on AC, then leaning the other way, then back (all inside LOW)
+  const SHAPES = [[2.7, 0.55], [-3.1, 1.5], PF.B];
 
-  // ================================================================== 11. proof-figure
+  // ================================================================== proof-figure: any triangle, changing shape
   beat('proof-figure', {
-    learn: 'One frog’s triangle can’t speak for every triangle, so here is a proof. In triangle ABC, we start with one pair of sides: AB + BC > AC.',
-    teach: 'Prove AB + BC > AC.',
-    ask: 'What do we prove first, and why prove it at all?',
-    answer: 'AB + BC > AC in any triangle ABC. One example, like the frog’s, shows a pattern; only a proof shows it for every triangle.',
+    learn: 'Here is a triangle ABC. However it changes shape, AB + BC stays above AC. To be sure for every triangle, we prove it.',
+    teach: 'Prove: AB + BC > AC.',
+    ask: 'What do we prove, and why prove it when every shape we try works?',
+    answer: 'AB + BC > AC in any triangle ABC. Shapes we try, like the frog’s, only show a pattern; a proof shows it for every triangle.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     S.nf = notesFrame(ctx);
     S.notes = [];
     camNow(ctx, proofSpec(ctx, LOW));
-    const t = (S.tri = proofTri(ctx));
+    const st = { p: PF.B.slice() };
+    const t = (S.tri = proofTri(ctx, () => st.p));
     S.pf = {};
     await ctx.play(t.show());
+    // the two sums, live, while B moves
+    const len = (P, Q) => TR.fmt(TR.dist(P, Q));
+    const sumTex = () => `${gd(nm('AB'))} + ${pk(nm('BC'))} = ${TR.fmt(TR.dist(PF.A, st.p) + TR.dist(st.p, PF.C))}`;
+    const acTex = () => `${tl(nm('AC'))} = ${len(PF.A, PF.C)}`;
+    const reads = [note(ctx, 1, sumTex()), note(ctx, 2, acTex())];
+    reads[0].addUpdater((m) => m.setContent(sumTex()));
+    S.notes = [];
+    await ctx.play(LaggedStart(reads.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    for (const q of SHAPES) {
+      let from = st.p.slice();
+      await ctx.play(new Anim({ runTime: 1.5 }, { begin: () => { from = st.p.slice(); }, update: (a) => { st.p = [lerp(from[0], q[0], a), lerp(from[1], q[1], a)]; }, finish: () => { st.p = q.slice(); } }));
+    }
+    await fadeAway(ctx, reads, 0.4);
     await ctx.play(AnimGroup([t.seg('A', 'B').flash(), t.seg('B', 'C').flash()]));
     await ctx.play(t.seg('C', 'A').flash());
     await ctx.play(Write(note(ctx, 0, `\\text{Prove: }${SUM}`), { runTime: 1 }));
   });
 
-  // ================================================================== 12. swing
+  // ================================================================== bent: what we need, and why last lesson's theorem falls short
+  beat('bent', {
+    learn: 'Last lesson’s Unequal Angles Theorem compares two sides of one triangle. But AB + BC is not one side: its path bends at B.',
+    teach: 'AB + BC is not one side: it bends at B.',
+    ask: 'Why can’t the Unequal Angles Theorem compare AB + BC with AC straight away?',
+    answer: 'It compares two sides of one triangle by the angles they face. AB + BC is two sides joined at B, a bent path, not one side.',
+  }, async (ctx) => {
+    ctx.say();
+    // the bent path from A by way of B to C, then the straight side AC
+    await ctx.play(pathFlash([PF.A, PF.B, PF.C]));
+    await ctx.play(Indicate(S.notes[0], { scale: 1.08 }));
+    await ctx.play(S.tri.seg('C', 'A').flash());
+  });
+
+  // ================================================================== straighten: the idea, as a question
+  beat('straighten', {
+    learn: 'When the frog went straight on, its two jumps lay end to end and d was exactly 4 + 6. Could AB and BC lie end to end too?',
+    teach: 'Can AB and BC lie in line?',
+    ask: 'How could the two sides AB and BC be laid end to end on one straight line?',
+    answer: 'Keep line AB going past B and lay a length BC along it: the frog’s straight-on jump, in the triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    await ctx.play(t.seg('A', 'B').flash());
+    await ctx.play(t.seg('B', 'C').flash());
+    // a pause to think
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== swing
   beat('swing', {
-    learn: 'The idea: lay BC along AB. Keep line AB going past B, then swing BC around B onto it, like a compass. It lands at D, so BD = BC.',
-    teach: 'Swing BC onto AB extended: BD = BC.',
-    ask: 'How is D chosen?',
-    answer: 'On ray AB beyond B, with BD = BC (the Ruler Postulate places it).',
+    learn: 'Extend line AB past B. Swing BC around B onto it, like a compass: it lands at D, with BD = BC (Ruler Postulate).',
+    teach: 'Swing BC onto line AB.',
+    ask: 'How is D chosen, and why there?',
+    answer: 'On ray AB beyond B, with BD = BC (the Ruler Postulate places it), so that AB and a copy of BC lie end to end on one line.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri, len = ctx.narrow ? 10 : 12;
@@ -496,38 +609,54 @@
     await ctx.play(Write(note(ctx, 1, `${pk(nm('BD'))} = ${pk(nm('BC'))}`), { runTime: 0.8 }));
   });
 
-  // ================================================================== 13. straight-path
+  // ================================================================== straight-path
   beat('straight-path', {
-    learn: 'B lies between A and D, so AD = AB + BD (Betweenness of Points Theorem). BD = BC, so AD = AB + BC. Now compare AD with AC.',
-    teach: 'AD = AB + BC: compare AD with AC.',
+    learn: 'B is between A and D, so the two pieces add up to AD (Betweenness of Points Theorem). Then BD may be replaced by its equal, BC.',
+    teach: 'Substitution: $\\mathrm{AD} = \\mathrm{AB} + \\mathrm{BC}$.',
     ask: 'Why does AD = AB + BC?',
-    answer: 'B is between A and D, so AD = AB + BD (Betweenness of Points Theorem), and BD = BC.',
+    answer: 'B is between A and D, so AD = AB + BD (Betweenness of Points Theorem), and BD = BC, so BC can take BD’s place (substitution).',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
     await ctx.play(AnimGroup([t.seg('A', 'B').flash(), S.pf.BD.flash()]));
-    const m = note(ctx, 2, `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BD'))}`);
-    await ctx.play(Write(m, { runTime: 0.8 }));
-    await ctx.play(AnimGroup([Indicate(S.notes[1], { scale: 1.12 }), Indicate(m, { scale: 1.12 })]));
-    await ctx.play(FadeOut(m, { runTime: 0.4 }));
-    await ctx.play(Write(note(ctx, 2, `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BC'))}`), { runTime: 0.8 }));
+    await ctx.play(Write(note(ctx, 2, `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BD'))}`), { runTime: 0.8 }));
+    await ctx.play(Indicate(S.notes[1], { scale: 1.12 }));
+    // substitution: BD fades out of the sum and BC flies down from "BD = BC"
+    await rewrite(ctx, 2, `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BC'))}`, { extra: [S.notes[1]], key: [[nm('BD'), null], [null, nm('BC')]] });
     await ctx.play(pathFlash([PF.A, PF.D]));
     await ctx.play(t.seg('C', 'A').flash());
   });
 
-  // ================================================================== 14. isosceles
-  beat('isosceles', {
-    learn: 'Join C to D. BD = BC, so triangle BCD is isosceles: angles opposite equal sides are equal, $\\measuredangle 1 = \\measuredangle 2$ (Isosceles Triangle Theorem).',
-    teach: '$\\measuredangle 1 = \\measuredangle 2$: Isosceles Triangle Theorem.',
-    ask: 'Why is ∡1 = ∡2?',
-    answer: '△BCD is isosceles (BD = BC), so the angles opposite its equal sides are equal (Isosceles Triangle Theorem).',
+  // ================================================================== join: why draw CD
+  beat('join', {
+    learn: 'Now join C to D. In triangle ACD, AD faces the angle at C and AC faces the angle at D: we must compare those two angles.',
+    teach: 'Join CD: compare the angles at C and at D.',
+    ask: 'Why join C to D, and which two angles must we then compare?',
+    answer: 'To make triangle ACD, with AD and AC two of its sides. The Unequal Angles Theorem compares them by the angles they face: the angle at C (facing AD) and the angle at D (facing AC).',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
     await ctx.play(S.pf.comp.hide());
     S.pf.CD = t.seg('C', 'D', { color: K.text, width: 2 });
     await ctx.play(S.pf.CD.show({ runTime: 0.9 }));
+    await ctx.play(triFlash([PF.A, PF.C, PF.D]));
+    // each side and the corner it faces: AD and the corner at C, then AC and the corner at D (the two angles to compare)
+    // (the corners flash in the colors their angles take later: periwinkle ∠ACD, lavender ∠2 at D)
+    await ctx.play(AnimGroup([pathFlash([PF.A, PF.D]), cornerFlash(PF.C, PF.A, PF.D, K.peri), Indicate(t._vertex('C').nameMob, { scale: 1.5 })]));
+    await ctx.play(AnimGroup([t.seg('C', 'A').flash(), cornerFlash(PF.D, PF.A, PF.C, K.lav), Indicate(t._vertex('D').nameMob, { scale: 1.5 })]));
+  });
+
+  // ================================================================== isosceles
+  beat('isosceles', {
+    learn: 'Triangle BCD has two equal sides, so it is isosceles: the angles facing them are equal, $\\measuredangle 1 = \\measuredangle 2$ (Isosceles Triangle Theorem).',
+    teach: '$\\measuredangle 1 = \\measuredangle 2$: Isosceles Triangle Theorem.',
+    ask: 'Why is ∡1 = ∡2?',
+    answer: '△BCD is isosceles (BD = BC), so the angles opposite its equal sides are equal (Isosceles Triangle Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
     await ctx.play(triFlash([PF.B, PF.C, PF.D]));
+    await ctx.play(AnimGroup(S.pf.tk.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 }))));
     S.pf.a1 = t.markAt('C', 'B', 'D', { color: K.lav, rpx: arcR(ctx, 0), fill: 0.16, width: 2.5, label: '1', size: lsz(ctx), labelGap: 6, right: false });
     S.pf.a2 = t.markAt('D', 'B', 'C', { color: K.lav, rpx: arcR(ctx, 0), fill: 0.16, width: 2.5, label: '2', size: lsz(ctx), labelGap: 6, right: false });
     await ctx.play(LaggedStart([S.pf.a1.show(), S.pf.a2.show()], { lagRatio: 0.5 }));
@@ -535,12 +664,12 @@
     await ctx.play(Write(note(ctx, 3, `${lv(mA('1'))} = ${lv(mA('2'))}`), { runTime: 0.8 }));
   });
 
-  // ================================================================== 15. part
+  // ================================================================== part
   beat('part', {
-    learn: 'At C, ray CB splits $\\angle ACD$ into $\\angle 3$ and $\\angle 1$. $\\measuredangle 3 > 0$, so the whole is greater than its part: $\\measuredangle ACD > \\measuredangle 1$.',
+    learn: 'The ray from C through B cuts the wide angle at C into $\\angle 3$ and $\\angle 1$ (Betweenness of Rays Theorem). Whole beats part: $\\measuredangle ACD > \\measuredangle 1$.',
     teach: '$\\measuredangle ACD > \\measuredangle 1$: whole greater than its part.',
     ask: 'Why is ∡ACD > ∡1?',
-    answer: '∡ACD = ∡3 + ∡1 (Betweenness of Rays Theorem) and ∡3 > 0, so the whole is greater than its part.',
+    answer: '∡ACD = ∡3 + ∡1 (Betweenness of Rays Theorem) and ∡3 > 0, so the whole is greater than its part: ∡ACD > ∡1.',
   }, async (ctx) => {
     ctx.say();
     const t = S.tri;
@@ -549,26 +678,28 @@
     await ctx.play(S.pf.a3.show());
     await ctx.play(S.pf.acd.show());
     await ctx.play(AnimGroup([S.pf.acd.flash(), S.pf.a1.flash(), S.pf.a3.flash()]));
-    const rows = [note(ctx, 4, `${pr(mA('ACD'))} = ${mA('3')} + ${lv(mA('1'))}`), note(ctx, 5, `${pr(mA('ACD'))} > ${lv(mA('1'))}`)];
-    await ctx.play(LaggedStart(rows.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.7 }));
+    await ctx.play(Write(note(ctx, 4, `${pr(mA('ACD'))} = ${mA('3')} + ${lv(mA('1'))}`), { runTime: 0.9 }));
+    await ctx.play(S.pf.a3.flash());
+    // the whole beats its part: "= ∡3 +" drops out and the = becomes >, while ∡ACD and ∡1 stay put
+    await rewrite(ctx, 4, `${pr(mA('ACD'))} > ${lv(mA('1'))}`, { key: [[mA('3'), null]] });
   });
 
-  // ================================================================== 16. swap
+  // ================================================================== swap
   beat('swap', {
-    learn: 'And $\\measuredangle 1 = \\measuredangle 2$, so by substitution $\\measuredangle ACD > \\measuredangle 2$. Look at the big triangle ACD: $\\angle 2$ is its angle at D.',
+    learn: 'By substitution, $\\measuredangle 2$ takes the place of its equal, $\\measuredangle 1$. So in triangle ACD, the angle at C beats the angle at D.',
     teach: 'Substitution: $\\measuredangle ACD > \\measuredangle 2$.',
     ask: 'Which two angles of △ACD do we now compare?',
     answer: '∡ACD > ∡2: its angle at C is larger than its angle at D (∠2 = ∠ADC).',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([Indicate(S.notes[3], { scale: 1.1 }), Indicate(S.notes[5], { scale: 1.1 })]));
-    await ctx.play(FadeOut(S.notes[5], { runTime: 0.4 }));
-    await ctx.play(Write(note(ctx, 5, `${pr(mA('ACD'))} > ${lv(mA('2'))}`), { runTime: 0.8 }));
+    await ctx.play(AnimGroup([Indicate(S.notes[3], { scale: 1.1 }), Indicate(S.notes[4], { scale: 1.1 })]));
+    // ∡1 fades out of "∡ACD > ∡1" and the 2 of "∡1 = ∡2" flies down into its place
+    await rewrite(ctx, 4, `${pr(mA('ACD'))} > ${lv(mA('2'))}`, { extra: [S.notes[3]], key: [['1', null], [null, '2']] });
     await ctx.play(triFlash([PF.A, PF.C, PF.D]));
     await ctx.play(AnimGroup([S.pf.acd.flash(), S.pf.a2.flash()]));
   });
 
-  // ================================================================== 17. which-side
+  // ================================================================== which-side
   const SIDE_ITEMS = [
     { id: 'ad', text: 'AD' },
     { id: 'ac', text: 'AC' },
@@ -594,30 +725,34 @@
     await ctx.play(w.reveal('ad'));
     await ctx.play(AnimGroup([pathFlash([PF.A, PF.D]), S.pf.acd.flash()]));
     await ctx.play(AnimGroup([S.tri.seg('C', 'A').flash(), S.pf.a2.flash()]));
-    await ctx.play(Write(note(ctx, 6, bl(`\\mathrm{AD} > \\mathrm{AC}`)), { runTime: 0.8 }));
+    await ctx.play(Write(note(ctx, 5, bl(`\\mathrm{AD} > \\mathrm{AC}`)), { runTime: 0.8 }));
+    await ctx.play(Indicate(S.notes[5], { scale: 1.15 }));
   });
 
-  // ================================================================== 18. done
+  // ================================================================== done
   beat('done', {
-    learn: 'AD > AC, and AD = AB + BC. Put AB + BC in place of AD: AB + BC > AC. The two sides together beat the third.',
-    teach: 'Substitution: AB + BC > AC.',
+    learn: 'Substitution: AD is the same length as the two sides together, so they may take its place. AB + BC > AC: two sides beat the third.',
+    teach: 'Substitution: $\\mathrm{AB} + \\mathrm{BC} > \\mathrm{AC}$.',
     ask: 'How does the proof end?',
     answer: 'AD > AC and AD = AB + BC, so AB + BC > AC (substitution).',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, FULL), { runTime: 0.8 })]));
     S.opts = null;
-    await ctx.play(AnimGroup([Indicate(S.notes[2], { scale: 1.1 }), Indicate(S.notes[6], { scale: 1.1 })]));
-    await ctx.play(Write(note(ctx, 7, bl(`\\mathrm{AB} + \\mathrm{BC} > \\mathrm{AC}`), { size: S.nf.size + 2 }), { runTime: 1 }));
+    await ctx.play(AnimGroup([Indicate(S.notes[2], { scale: 1.1 }), Indicate(S.notes[5], { scale: 1.1 })]));
+    // the D of "AD > AC" fades out, the A stays, and "B + BC" flies down from "AD = AB + BC" to finish AB + BC
+    await rewrite(ctx, 5, SUM, { extra: [S.notes[2]], key: [['D', null]] });
+    // the last line reads exactly as the goal at the top
+    await ctx.play(AnimGroup([Indicate(S.notes[0], { scale: 1.06 }), Indicate(S.notes[5], { scale: 1.12 })]));
     await ctx.play(AnimGroup([S.tri.seg('A', 'B').flash(), S.pf.BD.flash()]));
     await ctx.play(S.tri.seg('C', 'A').flash());
   });
 
-  // ================================================================== 19. proof-table
+  // ================================================================== proof-table
   const PROOF_ROWS = () => [
     { id: 's1', s: `${pk(nm('BD'))} = ${pk(nm('BC'))}`, r: 'D placed on ray AB by the Ruler Postulate' },
     { id: 's2', s: `${lv(mA('1'))} = ${lv(mA('2'))}`, r: 'Isosceles Triangle Theorem (BD = BC)' },
-    { id: 's3', s: `${pr(mA('ACD'))} > ${lv(mA('1'))}`, r: 'Betweenness of Rays; whole greater than its part' },
+    { id: 's3', s: `${pr(mA('ACD'))} > ${lv(mA('1'))}`, r: 'Betweenness of Rays Theorem; whole greater than its part' },
     { id: 's4', s: `${pr(mA('ACD'))} > ${lv(mA('2'))}`, r: 'Substitution (steps 2 and 3)' },
     { id: 's5', s: `\\mathrm{AD} > ${tl(nm('AC'))}`, r: 'Unequal Angles Theorem, in △ACD' },
     { id: 's6', s: `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BD'))}`, r: 'Betweenness of Points Theorem' },
@@ -625,10 +760,10 @@
   ];
   const GIVEN = 'Given: △ABC. Prove: AB + BC > AC.';
   beat('proof-table', {
-    learn: 'The whole proof: lay BC along AB, use the isosceles triangle that makes, compare its angles, then turn back to the sides.',
+    learn: 'The whole proof: lay BC along AB, use the isosceles triangle BCD, compare two angles of ACD, then turn back to the sides.',
     teach: 'The proof, step by step.',
     ask: 'Give the steps of the proof and a reason for each.',
-    answer: '1 BD = BC (Ruler Postulate). 2 ∡1 = ∡2 (Isosceles Triangle Theorem). 3 ∡ACD > ∡1 (Betweenness of Rays; whole greater than its part). 4 ∡ACD > ∡2 (substitution). 5 AD > AC (Unequal Angles Theorem). 6 AD = AB + BD (Betweenness of Points Theorem). 7 AB + BC > AC (substitution).',
+    answer: '1 BD = BC (Ruler Postulate). 2 ∡1 = ∡2 (Isosceles Triangle Theorem). 3 ∡ACD > ∡1 (Betweenness of Rays Theorem; whole greater than its part). 4 ∡ACD > ∡2 (substitution). 5 AD > AC (Unequal Angles Theorem). 6 AD = AB + BD (Betweenness of Points Theorem). 7 AB + BC > AC (substitution).',
   }, async (ctx) => {
     ctx.say();
     const ui = ctx.uiScale, n = ctx.narrow;
@@ -668,7 +803,7 @@
   const pairSpec = (ctx, box, ins) => Object.assign({}, box, { topPx: 26, botPx: 28, ins: merge(S.pairs.f.ins, ins), maxS: 80 });
   const CORNER_BOX = { C: { x0: -4.7, x1: 10.7, y0: -0.4, y1: 3.2 }, A: { x0: -10.5, x1: 4.7, y0: -6.7, y1: 3.2 } };
 
-  // ================================================================== 20. confess
+  // ================================================================== confess
   beat('confess', {
     learn: 'I have to confess: the theorem says any two sides, but we proved it for only one pair. Two more inequalities are still waiting.',
     teach: 'Two more pairs to go.',
@@ -707,9 +842,9 @@
     await fadeAway(ctx, [ext.mobs, comp.mobs, dot, lay.mobs, join.mobs], 0.5);
   }
 
-  // ================================================================== 21. other-two
+  // ================================================================== other-two
   beat('other-two', {
-    learn: 'But the proof never used which corner was which. Run the same steps at corner C, then at corner A: they prove the other two.',
+    learn: 'We laid BC along AB at corner B, but nothing needed B. The same steps at corner C, then at corner A, prove the other two.',
     teach: 'The same steps at C, then at A.',
     ask: 'How are the other two inequalities proved?',
     answer: 'The same way, with the corners renamed: lay CB along AC beyond C for AC + CB > AB, and AC along BA beyond A for BA + AC > BC.',
@@ -723,10 +858,9 @@
   // ================================================================== three lengths
   const BUILD_LINES = (ctx) => (ctx.narrow ? 3 : 2);
   const buildSpec = (ctx, B, rows, ins) => { const r = B.region(0.2), hw = ctx.narrow ? 5.6 : 4.8; return { x0: Math.min(r[0], -hw), x1: Math.max(r[2], hw), y0: Math.min(r[1], -0.4), y1: r[3], topPx: 10, botPx: 34, ins: merge(topIns(ctx, rows), ins), maxS: 70 }; };
-  // ROY's base label moves right, clear of the meeting point's name
-  const mkBuild = (ctx, d) => CH5.build(ctx.scene, d.P, d.Q, d.rP, d.rQ, Object.assign({ names: d.names, unit: 'cm', size: ctx.narrow ? 16 : 19 }, d === TR.ROY ? { baseAt: 0.8 } : {}));
+  const mkBuild = (ctx, d) => CH5.build(ctx.scene, d.P, d.Q, d.rP, d.rQ, { names: d.names, unit: 'cm', size: ctx.narrow ? 16 : 19 });
   const cm = (v) => `${v}\\text{ cm}`;
-  // the problem line: "△TED: TE = 7 cm, TD = 4 cm, ED = 4 cm", two rows on a phone (the name above the lengths)
+  // the problem line: "△KEN: KE = 8 cm, KN = 2 cm, EN = 5 cm", two rows on a phone (the name above the lengths)
   function problem(ctx, name, parts) {
     const lens = parts.map(([s, v]) => `${nm(s)} = ${cm(v)}`).join(',\\ ');
     const texs = ctx.narrow ? [`\\triangle ${nm(name)}`, lens] : [`\\triangle ${nm(name)}:\\ ${lens}`];
@@ -742,94 +876,11 @@
     }
   }
 
-  // ================================================================== 22. ted
-  beat('ted', {
-    learn: 'Now build triangles from three lengths, as with triangle ALE last lesson. TED has TE = 7 cm, TD = 4 cm and ED = 4 cm. First, the base TE.',
-    teach: 'Triangle TED: 7 cm, 4 cm, 4 cm. First TE.',
-    ask: 'How long are the sides of triangle TED?',
-    answer: 'TE = 7 cm, TD = 4 cm, ED = 4 cm.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const B = (S.ted = mkBuild(ctx, TR.TED));
-    B.names = TR.TED.names;
-    S.lines = problem(ctx, 'TED', [['TE', 7], ['TD', 4], ['ED', 4]]);
-    camNow(ctx, buildSpec(ctx, B, BUILD_LINES(ctx)));
-    await ctx.play(LaggedStart(S.lines.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
-    await showBase(ctx, B);
-  });
-
-  // ================================================================== 23. ted-build
-  beat('ted-build', {
-    learn: 'Every point of a 4 cm arc around T is 4 cm from T. The arcs around T and E cross, so D exists. And 4 + 4 = 8, more than 7.',
-    teach: 'The arcs cross: 4 + 4 > 7.',
-    ask: 'Can △TED be built, and how does the theorem agree?',
-    answer: 'Yes; the two 4 cm arcs cross at D, and 4 + 4 = 8 > 7.',
-  }, async (ctx) => {
-    ctx.say();
-    const B = S.ted, [a1, a2] = B.arcs();
-    await ctx.play(Create(a1, { runTime: 1 }));
-    await ctx.play(Create(a2, { runTime: 1 }));
-    await ctx.play(B.finish());
-    S.res = topLine(ctx, BUILD_LINES(ctx) - 1, '4 + 4 > 7', { color: K.truth });
-    await ctx.play(Write(S.res, { runTime: 0.8 }));
-  });
-
-  // ================================================================== 24. roy
-  beat('roy', {
-    learn: 'ROY has RO = 3 cm, OY = 4 cm and RY = 7 cm. Here is its base RY. Can this triangle be built? Tap Yes or No below.',
-    teach: 'Tap Yes or No below.',
-    ask: 'Can △ROY be built?',
-    answer: 'No; the arcs meet only on RY, so O lies on the base, since 3 + 4 = 7.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const B = (S.roy = mkBuild(ctx, TR.ROY));
-    B.names = TR.ROY.names;
-    S.lines = problem(ctx, 'ROY', [['RO', 3], ['OY', 4], ['RY', 7]]);
-    const w = (S.opts = options(ctx, YES_NO));
-    camNow(ctx, buildSpec(ctx, B, BUILD_LINES(ctx), { bottom: w.inset().bottom }));
-    await ctx.play(LaggedStart(S.lines.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
-    await showBase(ctx, B);
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'no' });
-    const SAY = {
-      no: 'Right. The arcs meet only on RY itself: 3 + 4 = 7 exactly, so O lies flat on the base. There’s no triangle.',
-      yes: 'Watch the arcs: they meet only on RY itself. 3 + 4 = 7 exactly, so O lies flat on the base: no triangle.',
-    };
-    ctx.say(SAY[g], 'No: 3 + 4 is only equal to 7.');
-    await ctx.play(w.reveal('no'));
-    const [a1, a2] = B.arcs();
-    await ctx.play(Create(a1, { runTime: 0.9 }));
-    await ctx.play(Create(a2, { runTime: 0.9 }));
-    await ctx.play(B.finish());
-  });
-
-  // ================================================================== 25. roy-why
-  beat('roy-why', {
-    learn: 'The theorem needs the two sides to be greater than the third. Equal isn’t enough: then the two short sides just lie flat along the long one.',
-    teach: 'Equal is not greater: no triangle.',
-    ask: 'Why does 3 + 4 = 7 fail the theorem?',
-    answer: 'The sum must be greater than the third side; when it is equal, the three points lie on one line.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, buildSpec(ctx, S.roy, BUILD_LINES(ctx)), { runTime: 0.8 })]));
-    S.opts = null;
-    const row = BUILD_LINES(ctx) - 1;
-    S.res = topLine(ctx, row, '3 + 4 > 7\\ ?', { color: K.muted });
-    await ctx.play(Write(S.res, { runTime: 0.8 }));
-    await ctx.wait(0.4);
-    await ctx.play(FadeOut(S.res, { runTime: 0.4 }));
-    S.res = topLine(ctx, row, `3 + 4 ${bl('=')} 7`);
-    await ctx.play(Write(S.res, { runTime: 0.8 }));
-    await ctx.play(AnimGroup([Indicate(S.res, { scale: 1.2 }), ...S.roy.bars.map((b) => b.flash())]));
-  });
-
-  // ================================================================== 26. your-turn
+  // ================================================================== your-turn
   const KEN_ITEMS = [{ id: 'yes', text: 'Yes: 8 + 2 > 5' }, { id: 'no', text: 'No triangle' }];
   beat('your-turn', {
-    learn: 'Your turn: KEN has KE = 8 cm, KN = 2 cm and EN = 5 cm. Can this triangle be built? Tap one of the two boxes below.',
-    teach: 'Tap a box below: can KEN be built?',
+    learn: 'Your turn: triangle KEN would have KE = 8 cm, KN = 2 cm and EN = 5 cm. Can it be built? Tap one of the two boxes below.',
+    teach: 'Tap “Yes” or “No triangle” below.',
     ask: 'Can △KEN be built? Why or why not?',
     answer: 'No: KN + EN = 2 + 5 = 7 < 8 = KE, so the two short sides cannot reach across the long one.',
   }, async (ctx) => {
@@ -850,11 +901,13 @@
     };
     ctx.say(SAY[g], 'No: 2 + 5 < 8.');
     await ctx.play(w.reveal('no'));
+    // a tail after the reveal: the problem line pulses once more
+    await ctx.play(Indicate(S.lines[S.lines.length - 1], { scale: 1.1, runTime: 0.9 }));
   });
 
-  // ================================================================== 27. your-turn-why
+  // ================================================================== your-turn-why
   beat('your-turn-why', {
-    learn: 'Here are the arcs: 2 cm around K and 5 cm around E. They never meet; they miss each other by 1 cm. N has nowhere to go.',
+    learn: 'N must be 2 cm from K and 5 cm from E, so it lies on a 2 cm arc around K and a 5 cm arc around E. Those arcs miss by 1 cm.',
     teach: 'The arcs miss by 1 cm.',
     ask: 'What do the arcs show for △KEN?',
     answer: 'The 2 cm arc around K and the 5 cm arc around E never meet: there is a 1 cm gap, so N cannot be placed.',
@@ -871,13 +924,13 @@
     await ctx.play(Write(S.res, { runTime: 0.8 }));
   });
 
-  // ================================================================== 28. quick-test
+  // ================================================================== quick-test
   const PAIR_CHECKS = [['8 + 2 > 5', false], ['8 + 5 > 2', false], ['2 + 5 < 8', true]];
   beat('quick-test', {
-    learn: 'A quick test: add the two shortest. A pair with the longest side always wins, since the longest alone is at least the third.',
+    learn: 'Quick test: do the two shortest beat the longest? Pairs with the longest always win: it alone is at least as long as the third.',
     teach: 'Test: the two shortest against the longest.',
     ask: 'What is a quick test for three lengths, and why does it work?',
-    answer: 'Add the two shortest; the sum must be greater than the longest. Any pair with the longest side wins anyway, since the longest alone is at least as long as the third.',
+    answer: 'Add the two shortest; the sum must be greater than the longest. Any pair holding the longest side wins anyway: the longest alone is at least as long as the third.',
   }, async (ctx) => {
     ctx.say();
     const row = BUILD_LINES(ctx) - 1, ui = ctx.uiScale;
@@ -896,7 +949,7 @@
     await ctx.play(AnimGroup([Indicate(S.checks[2], { scale: 1.25 }), Indicate(S.ken.gapLabel, { scale: 1.3 })]));
   });
 
-  // ================================================================== 29. angles
+  // ================================================================== angles
   const RUM = TR.RUM;
   // a phone frames the triangle wider, so the names R and U clear the arrows at the sides of the stage
   const rumSpec = (ctx, ins) => { const hw = ctx.narrow ? 3.9 : 3.5; return { x0: -hw, x1: hw, y0: -0.1, y1: 2.45, topPx: 30, botPx: 30, ins: merge(topIns(ctx, 2), ins), maxS: 90 }; };
@@ -935,44 +988,31 @@
     await ctx.play(Write(S.res, { runTime: 0.9 }));
   });
 
-  // ================================================================== 30. resolve
+  // ================================================================== resolve
   beat('resolve', {
-    learn: 'Back to the frog: S, J and F make a triangle, so d < 4 + 6 = 10. Landing 12 ft away is impossible, while 8 ft fits easily.',
+    learn: 'Back to the frog: when it turns, S, J and F make a triangle, so $d < 4 + 6$: 8 ft fits, 12 ft never, and 10 ft only straight on.',
     teach: 'Back to the frog: 8 ft yes, 12 ft never.',
-    ask: 'Why can’t the frog land 12 ft away?',
-    answer: 'By the theorem, d < 4 + 6 = 10 whenever it turns (and d = 10 if it doesn’t), so 12 ft is out of reach; 8 ft is inside the range.',
+    ask: 'Why can’t the frog land 12 ft away, while 8 ft is possible?',
+    answer: 'By the theorem, d < 4 + 6 = 10 whenever it turns, and d = 10 if it doesn’t, so 12 ft is out of reach; 8 ft is less than 10, and one turn gives it.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const tp = await topAgain(ctx, TR.EIGHT);
     await ctx.play(triFlash([TR.S, TR.J, tp.Ff()]));
-    await topStmt(ctx, `${tl('d')} < ${gd('4')} + ${pk('6')} = 10`);
-    await ctx.play(Create(tp.band, { runTime: 1 }));
-    await ctx.play(AnimGroup([Indicate(tp.nums[1], { scale: 1.6 }), Indicate(tp.readout, { scale: 1.15 })]));
-    await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.nums[3], { scale: 1.6 })]));
+    await topStmt(ctx, `${tl('d')} < ${gd('4')} + ${pk('6')}`);
+    // the two jumps add up: 4 + 6 becomes 10, while "d <" stays put
+    tp.stmt = await morph(ctx, tp.stmt, `${tl('d')} < 10`, { runTime: 1.2 });
+    await ctx.play(AnimGroup([Indicate(tp.num[8], { scale: 1.6 }), Indicate(tp.readout, { scale: 1.15 })]));
+    await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.num[12], { scale: 1.6 })]));
+    await ctx.play(Indicate(tp.num[10], { scale: 1.6 }));
   });
 
-  // ================================================================== 31. resolve-low
-  beat('resolve-low', {
-    learn: 'With a triangle, every pair works, so 4 + d > 6 and d > 2. Only a jump straight back, with no triangle, lands exactly 2 ft away.',
-    teach: '4 + d > 6, so d > 2.',
-    ask: 'How close to the start can the frog land?',
-    answer: 'SJ + SF > JF gives 4 + d > 6, so d > 2 whenever it turns; d = 2 exactly only if it jumps straight back.',
-  }, async (ctx) => {
-    ctx.say();
-    const tp = S.top;
-    await ctx.play(AnimGroup([tp.SJ.flash(), tp.SF.flash()]));
-    await ctx.play(tp.JF.flash());
-    await topStmt(ctx, `${gd('4')} + ${tl('d')} > ${pk('6')},\\ \\text{so}\\ ${tl('d')} > 2`);
-    await ctx.play(Indicate(tp.nums[0], { scale: 1.8 }));
-  });
-
-  // ================================================================== 32. takeaway
+  // ================================================================== takeaway
   const KEEP = [
     'Triangle Inequality Theorem: in any triangle, any two sides together are longer than the third side.',
     'A straight path between two points is shorter than any path that bends on the way.',
     'Three lengths make a triangle only if the two shortest add up to more than the longest.',
-    'If the two shortest add up to exactly the longest, the three points lie flat on one line.',
+    'If two add up to exactly the third, as when the frog jumps straight on, the points lie flat on one line.',
     'The rule is about sides; it fails for angles.',
   ];
   beat('takeaway', {
@@ -1009,9 +1049,9 @@
     await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.4 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.55 }));
   });
 
-  // ================================================================== 33. teaser
+  // ================================================================== teaser
   beat('teaser', {
-    learn: 'Next: railroad rails never meet, yet far down the track they look as if they touch. How could anyone prove two lines never meet?',
+    learn: 'Next: two straight lines that never meet can still look, far ahead, as if they touch. How could anyone prove two lines never meet?',
     teach: 'Next: Proving Lines Parallel.',
     ask: 'Why is it hard to prove that two lines never meet?',
     answer: 'Open; lines go on forever, so no one can check every point. The next lesson looks at the angles a third line makes with them instead.',
@@ -1020,12 +1060,12 @@
     ctx.say();
     const b = FIG.TEASER.box;
     camNow(ctx, { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 10, botPx: 10, maxS: 70 });
-    const r = FIG.rails(ctx);
+    const r = FIG.farLines();
     await ctx.play(Create(r.horizon, { runTime: 0.8 }));
-    await ctx.play(AnimGroup([...r.rails.map((m) => Create(m, { runTime: 1.6 })), LaggedStart(r.ties.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.3 })]));
+    await ctx.play(AnimGroup(r.lines.map((m) => Create(m, { runTime: 1.6 }))));
     const q = new Label('?', { at: FIG.TEASER.vp, dy: -26 * ctx.uiScale, size: ctx.narrow ? 22 : 26, color: K.muted, z: 20 });
     await ctx.play(Write(q, { runTime: 0.6 }));
   });
 
-  root.LESSON = { title: 'The Triangle Inequality Theorem', beats };
+  root.LESSON = { title: 'The Triangle Inequality Theorem', beats, tint: TINT };
 })(window);

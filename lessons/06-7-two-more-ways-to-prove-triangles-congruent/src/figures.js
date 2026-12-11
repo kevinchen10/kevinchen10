@@ -1,6 +1,6 @@
 // World constants and small drawings for "Two More Ways to Prove Triangles Congruent": the hang glider whose sail is two
 // triangles, the triangle pairs of each test (AAS, AAA, SSA and the right-angle swing), the HL proof figure with its point G,
-// the right triangles SAV and ORY, the five-part triangles, the kite IMTN and the teaser's window.
+// the five-part triangles, the kite IMTN and the teaser's window.
 // Everything is stroke-only and new: white 2 px line art, muted gray for idle marks and notes.
 // Colors: in each figure the matching pairs of angles, in the order the caption names them, are gold, pink, periwinkle;
 // hypotenuses lavender and legs teal; right-angle squares and equal-side ticks white.
@@ -89,7 +89,7 @@
   // ---------------------------------------------------------------- SSA: ∡A = 35°, AB = 5, BC = 3.4
   // side BC starts at 70°, below the ray (C ≈ (6.16, 3.19); the ray is at y ≈ 4.31 there), so it closes nothing yet
   F.SSA = { A: [0, 0], B: [5, 0], rayDeg: 35, rayLen: 7, bc: 3.4, start: 70, range: [60, 175], snap: 0.5,
-    C1: [1.859, 1.302], C2: [4.851, 3.397], land: [157.5, 92.5] };
+    C1: [4.851, 3.397], C2: [1.859, 1.302], land: [92.5, 157.5] };   // C₁ is the landing the swing from 70° reaches first
   F.ssaBox = [-1, -1, 6.5, 4.4];
 
   // ---------------------------------------------------------------- the right case: ∡A = 90°, AB = 5, BC = 5.8
@@ -108,13 +108,6 @@
   F.HL_NARROW = { A: [1.5, 3.6], B: [-1.5, 7.6], C: [-1.5, 3.6], D: [3, -2.4], E: [0, 1.6], F: [0, -2.4], G: [-3, -2.4] };
   F.hl = (narrow) => (narrow ? F.HL_NARROW : F.HL_WIDE);
   F.hlBox = (narrow) => (narrow ? [-3.7, -3.3, 3.7, 8.2] : [-6.5, -2, 6.5, 4]);
-
-  // ---------------------------------------------------------------- △SAV and △ORY: right angles at A and R, AV = RY
-  F.SAV_WIDE = { S: [-4.5, 2.2], A: [-4.5, -1], V: [-1.5, -1], O: [4.5, 2.2], R: [4.5, -1], Y: [1.5, -1] };
-  // on a phone the legs AV and RY are 2.6 long, so V and Y stay well apart
-  F.SAV_NARROW = { S: [-3.9, 2.2], A: [-3.9, -1], V: [-1.3, -1], O: [3.9, 2.2], R: [3.9, -1], Y: [1.3, -1] };
-  F.sav = (narrow) => (narrow ? F.SAV_NARROW : F.SAV_WIDE);
-  F.savBox = (narrow) => (narrow ? [-4.7, -1.9, 4.7, 3] : [-5.5, -2, 5.5, 3]);
 
   // ---------------------------------------------------------------- five equal parts (0.75 world units per cm)
   // △ABC: AB = 5.4, AC = 3.6, BC = 2.4 cm; △DEF: DE = 8.1, DF = 5.4, EF = 3.6 cm. ∡A = ∡D ≈ 20.7°, ∡B = ∡E ≈ 32.1°, ∡C = ∡F ≈ 127.2°

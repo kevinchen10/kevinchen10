@@ -29,28 +29,35 @@ test('the proof figure: ED = EF, and △FED is △DEF\'s mirror image seven unit
   near(F.angleAt(D, E, Fv), F.angleAt(Fv, E, D));
 });
 
-test('△GHI is equilateral and equiangular; △LAH has ∡A = ∡H and LH = LA', () => {
+test('△GHI is equilateral and equiangular', () => {
   const { G, H, I } = F.GHI;
   near(F.dist(G, H), 4); near(F.dist(H, I), 4); near(F.dist(I, G), 4);
   for (const [v, p, q] of [[G, H, I], [H, I, G], [I, G, H]]) near(F.angleAt(v, p, q), 60);
-  const { L, A, H: Hh } = F.LAH;
-  near(F.angleAt(A, L, Hh), F.angleAt(Hh, L, A));
-  near(F.dist(L, Hh), F.dist(L, A));
 });
 
-test('the scalene triangle: sides 3.5, 4.2 and 3.2; angles 79°, 47° and 54°', () => {
-  const { A, B, C } = F.SCAL2;
-  assert.deepEqual([F.dist(A, B), F.dist(B, C), F.dist(C, A)].map((v) => v.toFixed(1)), ['3.5', '4.2', '3.2']);
-  assert.deepEqual([F.angleAt(A, B, C), F.angleAt(B, A, C), F.angleAt(C, A, B)].map((v) => Math.round(v)), [79, 47, 54]);
-});
-
-test('△PLM: the facts about the triangle hold wherever U is; the facts about U only at the middle', () => {
-  for (const ux of [F.U_RANGE[0], -0.5, 0, 0.7, F.U_RANGE[1]]) {
-    const f = F.plmFacts(ux);
-    near(f.LM, f.PM, 1e-6); near(f.PL, f.LM, 1e-6); near(f.LPM, f.M, 1e-6);
-    near(f.LU + f.UM, 3);
-    if (ux === 0) { near(f.LU, f.UM); near(f.PUL, f.PUM); } else { assert.ok(Math.abs(f.LU - f.UM) > 0.5); assert.ok(Math.abs(f.PUL - f.PUM) > 10); }
+test('every isosceles △DEF: wherever E is, ED = EF and ∡D = ∡F (4.5 and 63° at the start, 2.8 and 45° with E at 0.5)', () => {
+  const [lo, hi] = F.E_RANGE;
+  for (const ey of [lo, 0.5, 1.3, F.PROOF.E[1], 3.6, hi]) {
+    const m = F.isoMeasures(ey);
+    near(m.ED, m.EF); near(m.D, m.F);
   }
+  const a = F.isoMeasures(F.PROOF.E[1]);
+  assert.equal(a.ED.toFixed(1), '4.5'); assert.equal(Math.round(a.D), 63);
+  const b = F.isoMeasures(0.5);
+  assert.equal(b.ED.toFixed(1), '2.8'); assert.equal(Math.round(b.D), 45);
+  // the drag keeps the triangle a real one, from about 41° to about 71° at the base
+  assert.ok(F.isoMeasures(lo).D > 40 && F.isoMeasures(hi).D < 72);
+});
+
+test('the converse: base angles turned together to any size meet at a point E with ED = EF', () => {
+  for (const deg of [F.CONV_SWEEP[0], 50, 63, F.CONV_SWEEP[1]]) {
+    const E = F.convE(deg), { D, F: Fv } = F.PROOF;
+    near(F.angleAt(D, E, Fv), deg); near(F.angleAt(Fv, D, E), deg);
+    near(F.dist(E, D), F.dist(E, Fv));
+  }
+  // turned back to where they started, E is back on the proof figure's corner
+  const E0 = F.convE(F.angleAt(F.PROOF.D, F.PROOF.E, F.PROOF.F));
+  near(E0[0], F.PROOF.E[0]); near(E0[1], F.PROOF.E[1]);
 });
 
 test('△PEA: PE = EA, ∡P = ∡A, ∡1 ≈ 96.5° and ∡2 ≈ 83.5°; equal only when R is at the middle', () => {

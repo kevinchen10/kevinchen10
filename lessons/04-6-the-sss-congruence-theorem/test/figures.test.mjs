@@ -64,15 +64,26 @@ test('△LEG and △ION: angles 40°, 60° and 80°, longest side 3, and △ION 
   assert.equal(F.aaaAt(false).ION, F.ION);
 });
 
-test('△PAK and △CKA: AP = KC, PK = CA, sharing AK; HODR: HO = HD, OR = DR, and E is the midpoint of OD', () => {
-  const { P, A, K } = F.PAK, C = F.CKA.C;
-  near(F.dist(A, P), F.dist(K, C)); near(F.dist(P, K), F.dist(C, A));
-  assert.deepEqual(F.CKA.K, K); assert.deepEqual(F.CKA.A, A);
-  const { H, O, D, R } = F.HODR;
+test('HORD: HO = HD, OR = DR, and E is the midpoint of OD', () => {
+  const { H, O, D, R } = F.HORD;
   near(F.dist(H, O), F.dist(H, D)); near(F.dist(O, R), F.dist(D, R));
   assert.deepEqual(F.E, [0, 0.5]);
   near(F.dist(O, F.E), F.dist(F.E, D));
   near(F.dist(O, F.E), 2.5);
+});
+
+test('the live proof figure: B stays in its range, P is B reflected in AC, BP crosses AC between A and C, ∡ABC = ∡APC', () => {
+  const [x0, y0, x1, y1] = F.B_RANGE;
+  assert.deepEqual(F.proofAt(F.ABC.B).P, F.P);
+  assert.deepEqual(F.proofAt([9, -9]).B, [x1, y0]);
+  assert.deepEqual(F.proofAt([-9, 9]).B, [x0, y1]);
+  for (const b of [[x0, y0], [x0, y1], [x1, y0], [x1, y1], [0.6, 2], F.ABC.B]) {
+    const { A, B, C, P } = F.proofAt(b);
+    const X = F.cross(B, P, A, C);
+    assert.ok(X && X[0] > A[0] + 0.5 && X[0] < C[0] - 0.5, `BP crosses AC inside it for B = ${b}`);
+    near(F.dist(A, B), F.dist(A, P)); near(F.dist(C, B), F.dist(C, P));
+    near(F.angleAt(B, A, C), F.angleAt(P, A, C));
+  }
 });
 
 test('the kite: fifteen cells, and the three ways laid out in one row or one column', () => {
@@ -82,4 +93,24 @@ test('the kite: fifteen cells, and the three ways laid out in one row or one col
   assert.deepEqual(F.waysAt(true).map((p) => p[0]), [0, 0, 0, 0]);
   const [a, b] = F.wayPair('aaa', [0, 0]);
   near(F.dist(b.X, b.Y), 1.5 * F.dist(a.X, a.Y));
+});
+
+test('the faint copy of △DEF drifts into empty space: its corners lie outside △DEF and △ABC, and the two never overlap', () => {
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const inside = (p, [a, b, c]) => { const d = [cross(a, b, p), cross(b, c, p), cross(c, a, p)]; return d.every((x) => x >= 0) || d.every((x) => x <= 0); };
+  const corners = (o) => Object.values(o);
+  const ys = (o) => corners(o).map((p) => p[1]);
+  for (const [k, def] of [['narrow', F.DEF_NARROW], ['wide', F.DEF_WIDE]]) {
+    const copy = F.shift(def, F.THIRD_DRIFT[k]);
+    for (const p of corners(copy)) {
+      assert.ok(!inside(p, corners(def)), `${k}: a corner of the copy lies inside △DEF`);
+      assert.ok(!inside(p, corners(F.ABC)), `${k}: a corner of the copy lies inside △ABC`);
+    }
+    for (const p of corners(def)) assert.ok(!inside(p, corners(copy)), `${k}: a corner of △DEF lies inside the copy`);
+    // a clear band between them (room for D's and E's labels)
+    const gap = k === 'narrow' ? Math.min(...ys(copy)) - Math.max(...ys(def)) : Math.min(...ys(def)) - Math.max(...ys(copy));
+    assert.ok(gap > 0.6, `${k}: the copy keeps clear of △DEF (gap ${gap})`);
+    // below AC, clear of C and of the labels on AC
+    assert.ok(Math.max(...ys(copy)) < -1, `${k}: the copy stays below AC`);
+  }
 });

@@ -196,8 +196,8 @@
     "who": "David Hilbert (1862–1943)",
     "source": "Foundations of Geometry (Grundlagen der Geometrie), 1899, congruence axiom III.5 (trans. Townsend, 1902)",
     "attributed": false,
-    "ask": "This is the S.A.S. rule in symbols. Which two sides and which angle are used, and where must the angle sit?",
-    "answer": "Two sides and the angle between them (the angle at A, formed by AB and AC). Then the triangles are congruent, so the other angles match too."
+    "ask": "This is the S.A.S. rule in symbols. (The sign ≡ is an older way to write ≅, “is congruent to”; A′ is read “A prime”.) Which two sides and which angle are used, and where must the angle sit?",
+    "answer": "Two sides and the angle between them (the angle at A, formed by AB and AC). Then the triangles are congruent, so the other angles match too. Tell the class that ≡ here means what we write as ≅, “is congruent to”: AB ≡ A′B′ says the two sides have equal length."
   },
   "04-4-proving-corresponding-parts-equal": {
     "text": "…in determining the distance of ships at sea he must have used it.",
@@ -237,7 +237,7 @@
     "source": "La Géométrie, 1637 (trans. Smith and Latham; other translations differ slightly)",
     "attributed": false,
     "ask": "To bisect a segment or an angle you only need some equal lengths. Which equal lengths do the arcs of the compass give you?",
-    "answer": "Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the bisector or perpendicular."
+    "answer": "Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the segment's perpendicular bisector."
   },
   "06-1-proving-lines-parallel": {
     "text": "In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.",

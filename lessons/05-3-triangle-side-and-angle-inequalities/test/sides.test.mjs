@@ -48,22 +48,12 @@ test('the converse cases: C at x = 0.25 makes BC = AC; at x = 2.5, BC < AC and �
   assert.ok(SD.angleAt(A, lt, B) < SD.angleAt(B, A, lt));
 });
 
-test('triangle ALE: 4, 5 and 3 cm; ∠L = 90° is the largest, ∠A the smallest; the tap points', () => {
-  const { A, E, L } = SD.ALE;
-  near(L[0], 0.7, 1e-9); near(L[1], 2.4, 1e-9);
-  near(SD.dist(A, L), 4, 1e-9); near(SD.dist(A, E), 5, 1e-9); near(SD.dist(L, E), 3, 1e-9);
-  const g = SD.aleAngles();
-  near(g.L, 90, 1e-9); near(g.A, 36.87); near(g.E, 53.13);
-  assert.ok(g.L > g.E && g.E > g.A);
-  const tl = SD.tapPoint(L, A, E), ta = SD.tapPoint(A, L, E);
-  near(tl[0], 0.573, 1e-3); near(tl[1], 1.509, 1e-3); near(ta[0], -1.362, 1e-3); near(ta[1], 0.379, 1e-3);
-});
-
 test('triangle RUM: 50°, 30°, 100°; RU is the longest side and RM the shortest', () => {
   const { R, U, M } = SD.RUM;
   near(SD.angleAt(R, U, M), 50, 1e-9); near(SD.angleAt(U, R, M), 30, 1e-9); near(SD.angleAt(M, R, U), 100, 1e-9);
   assert.equal(SD.longest('RUM', SD.RUM.angles), 'RU');
   assert.equal(SD.shortest('RUM', SD.RUM.angles), 'RM');
   assert.ok(SD.dist(R, U) > SD.dist(U, M) && SD.dist(U, M) > SD.dist(R, M));
-  assert.equal(SD.opposite('ALE', 'L'), 'AE');
+  assert.equal(SD.opposite('EAB', 'A'), 'EB'); // the side opposite a corner: the two other letters
+  assert.equal(SD.opposite('RUM', 'M'), 'RU');
 });

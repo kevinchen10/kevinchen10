@@ -16,7 +16,7 @@ writeFileSync(join(tmp, 'lesson.config.json'), JSON.stringify({ ...cfg, guide: n
 execFileSync('node', [join(here, '..', 'shared', 'build.mjs'), tmp], { stdio: 'pipe' });
 const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
-const BEATS = 39;
+const BEATS = 42;
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 let browser;
@@ -59,6 +59,11 @@ async function drag(page, from, to) {
 // a point on ∠A's upper side (A at (−6, −1), side 4) at heading d
 const up = (d) => [-6 + 4 * Math.cos(d * Math.PI / 180), -1 + 4 * Math.sin(d * Math.PI / 180)];
 const turnBoth = async (page) => { await drag(page, up(50), up(25)); await page.waitForTimeout(400); await drag(page, up(25), up(105)); await page.waitForTimeout(400); };
+// the white dot at C of the live triangle copy (on a phone △ABC sits higher): drag it down and to the right
+const dragC = async (page) => {
+  const [c, to] = await page.evaluate(() => { const n = window.scene.size.w < 700, c = window.FIG.triAt(n).C; return [c, [c[0] + 1.5, c[1] - 1]]; });
+  await drag(page, c, to); await page.waitForTimeout(400);
+};
 const tapWorld = async (page, p) => { const s = await page.evaluate((q) => window.scene.cam.toScreen(q), p); await page.mouse.click(s[0], s[1]); };
 
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
@@ -119,8 +124,8 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
       const id = await page.evaluate(() => document.body.dataset.beatId);
       await fits(`${id} before`);
       if (m === 'exploring') {
-        await turnBoth(page);
-        assert.equal(await nextLocked(page), false, `${id}: narrow and wide tried`);
+        if (id === 'tri-any') await dragC(page); else await turnBoth(page);
+        assert.equal(await nextLocked(page), false, `${id}: explored`);
         await fits(`${id} after the drags`);
         continue;
       }
@@ -229,6 +234,26 @@ test('any angle: Continue stays locked until ∠A is made narrow and wide; ∡B 
   await ctx.close();
 });
 
+test('any triangle: Continue stays locked until C is dragged; ∡F always reads the same as ∡C', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'tri-any'));
+    assert.equal(await settle(page), 'exploring');
+    await page.waitForTimeout(300);
+    assert.equal(await nextLocked(page), true);
+    let t = await flat(page);
+    assert.ok(t.includes('∡C=70°') && t.includes('∡F=70°'), `both read 70° at first (${t.slice(0, 80)})`);
+    await dragC(page);
+    assert.equal(await nextLocked(page), false);
+    t = await flat(page);
+    const c = t.match(/∡C=(\d+)°/), f = t.match(/∡F=(\d+)°/);
+    assert.ok(c && f && c[1] === f[1] && c[1] !== '70', `the readings moved together (${t.slice(0, 80)})`);
+    assert.match(await text(page, '#caption'), /^Any shape: the arcs always take the new AC and BC/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 test('the lesson\'s own numbers: AR − CO on screen, and PUMA\'s four sides at every bend', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'diff-show')); await settle(page); await page.waitForTimeout(300);
@@ -296,8 +321,8 @@ test('first-timer order, no confession, the takeaway and the teaser', async () =
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['tools', 'straightedge', 'compass', 'circle-def', 'arc', 'construction-def', 'hook-q', 'seg-given', 'seg-guess', 'seg-idea', 'seg-set', 'seg-copy', 'seg-why',
-    'ang-given', 'ang-need', 'ang-idea', 'ang-arc1', 'ang-arc2', 'ang-step3', 'ang-g', 'ang-why-guess', 'ang-cpct', 'ang-any', 'tri-given', 'tri-idea', 'tri-arc1', 'tri-guess', 'tri-f',
-    'diff-q', 'diff-guess', 'diff-show', 'puma-given', 'puma-build', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'ang-given', 'ang-need', 'ang-idea', 'ang-arc1', 'ang-arc2', 'ang-step3', 'ang-g', 'ang-why-guess', 'ang-cpct', 'ang-any', 'tri-given', 'tri-idea', 'tri-arc1', 'tri-guess', 'tri-f', 'tri-sss', 'tri-any',
+    'diff-q', 'diff-guess', 'diff-show', 'puma-given', 'puma-build', 'puma-a', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));

@@ -47,10 +47,10 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['Rogallo', 'AAS Congruence Theorem', 'HL Congruence Theorem', 'Third Angles Corollary', 'Isosceles Triangle Theorem', '1.5 times as big', '5.4, 3.6, 2.4 cm', '8.1, 5.4, 3.6 cm', 'x = 4', '56°', '34°', '112°', 'C₁ (1.859, 1.302)', 'C₂ (4.851, 3.397)', '△CPK', 'golden ratio']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['Rogallo', 'AAS Congruence Theorem', 'HL Congruence Theorem', 'Third Angles Corollary', 'Isosceles Triangle Theorem', '1.5 times as big', '5.4, 3.6, 2.4 cm', '8.1, 5.4, 3.6 cm', 'x = 4', '56°', '34°', '112°', 'C₁ (4.851, 3.397)', 'C₂ (1.859, 1.302)', '△CPK', 'golden ratio']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.doesNotMatch(text.replace('Elements, Book I,', ''), /\bbook\b/i, 'the guide never mentions the book (the quote\'s source, Euclid\'s Elements, Book I, aside)');
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 10);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);
   await ctx.close();
 });
 

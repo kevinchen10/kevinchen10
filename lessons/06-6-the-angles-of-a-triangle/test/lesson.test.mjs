@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 43;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -70,7 +70,7 @@ async function explore(page, id) {
   if (id === 'drag-explore') { await dragWorld(page, [0.6, 2.2], [-1.5, 2.6]); await dragWorld(page, [3, -1.5], [3.3, -0.5]); await dragWorld(page, [-3, -1.5], [-3.3, -2.5]); return; }
   throw new Error(`no explore for ${id}`);
 }
-const OPT = { 'sum-guess': ['d180', 'dep'], oar: ['d150', 'd30'], 'run-guess': ['x13', 'x11'], rig: ['d75', 'd105'], 'exterior-guess': ['sum', 'one'], 'your-turn': ['e30', 'e150'] };
+const OPT = { 'sum-guess': ['d180', 'dep'], 'which-tool': ['par', 'vert'], 'right-tri': ['d90', 'd180'], 'exterior-guess': ['sum', 'one'], 'your-turn': ['xm4', 'none'] };
 const TAP = { 'match-a': [[-0.05, 1.93], [1.22, 1.87]] };
 async function answer(page, id, wrong) {
   if (TAP[id]) return tapWorld(page, TAP[id][wrong ? 1 : 0]);
@@ -152,9 +152,9 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 
 
 
-test('the lesson\'s numbers: 46 + 57 + 77; the confession 40.6, 60.6, 78.8 read 41 + 61 + 79 = 181; OAR 5, 25, 150 and 30; RUN 44 and 46; RIG 75 and RI = RG', async () => {
+test('the lesson\'s numbers: 46 + 57 + 77; the confession 40.6, 60.6, 78.8 read 41 + 61 + 79 = 181; JIB\'s acute angles add to 90 wherever I glides; the your-turn 100, 39, 61 at x = −4', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  const F = await page.evaluate(() => ({ abc: window.FIG.ABC, conf: window.FIG.CONFESS, oar: window.FIG.OAR, run: window.FIG.RUN, rig: window.FIG.RIG, bow: window.FIG.BOW, D: window.FIG.D, E: window.FIG.E, tris: window.FIG.TRIS.length }));
+  const F = await page.evaluate(() => ({ abc: window.FIG.ABC, conf: window.FIG.CONFESS, jib: window.FIG.JIB, jibPath: window.FIG.JIB_PATH, bow: window.FIG.BOW, sail: window.FIG.SAIL, D: window.FIG.D, E: window.FIG.E, tris: window.FIG.TRIS.length }));
   const r = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
   const a3 = (P, a, b, c) => CH6.angles3(P[a], P[b], P[c]);
   let m = a3(F.abc, 'A', 'B', 'C');
@@ -162,20 +162,22 @@ test('the lesson\'s numbers: 46 + 57 + 77; the confession 40.6, 60.6, 78.8 read 
   m = a3(F.conf, 'A', 'B', 'C');
   assert.deepEqual([m.A, m.B, m.C].map((v) => r(v)), [40.6, 60.6, 78.8]);
   assert.equal([m.A, m.B, m.C].map((v) => Math.round(v)).reduce((s, v) => s + v, 0), 181);
-  m = a3(F.oar, 'O', 'A', 'R');
-  assert.deepEqual([m.A, m.B, m.C].map((v) => r(v)), [5, 25, 150]);
-  const ext = CH6.angles3(F.oar.R, F.oar.X, F.oar.O).A;
-  assert.equal(r(ext), 30);
-  assert.ok(Math.abs(CH6.dist(F.oar.X, F.oar.A, F.oar.R)) < 0.005, 'X lies on line AR');
-  m = a3(F.run, 'R', 'U', 'N');
-  assert.deepEqual([m.A, m.B, m.C].map((v) => r(v)), [44, 46, 90]);
-  assert.equal(3 * 13 + 5, 44); assert.equal(4 * 13 - 6, 46);
-  m = a3(F.rig, 'R', 'I', 'G');
-  assert.deepEqual([m.A, m.B, m.C].map((v) => r(v)), [30, 75, 75]);
-  const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
-  assert.equal(r(len(F.rig.R, F.rig.I), 2), 6); assert.equal(r(len(F.rig.R, F.rig.G), 2), 6);
+  // corner I of △JIB stays on line JI, so the angle at J stays right and the acute angles add to 90 (also rounded)
+  for (const I of F.jibPath) {
+    assert.equal(I[0], F.jib.J[0]);
+    m = a3({ J: F.jib.J, I, B: F.jib.B }, 'J', 'I', 'B');
+    assert.equal(r(m.A), 90); assert.equal(Math.round(m.B) + Math.round(m.C), 90);
+  }
   m = a3(F.bow, 'B', 'O', 'W');
   assert.deepEqual([m.A, m.B, m.C].map((v) => r(v)), [60, 60, 60]);
+  // the your-turn: S-A-I on one line; at x = −4, ∡SAL = −25x = 100, ∡ALI = 35 − x = 39, ∡I = x + 65 = 61
+  const x = -4;
+  assert.equal(-25 * x, (35 - x) + (x + 65));
+  assert.equal(F.sail.S[1], 0); assert.equal(F.sail.A[1], 0); assert.equal(F.sail.I[1], 0);
+  assert.ok(F.sail.S[0] < F.sail.A[0] && F.sail.A[0] < F.sail.I[0], 'A lies between S and I');
+  m = a3(F.sail, 'A', 'L', 'I');
+  assert.deepEqual([m.A, m.B, m.C].map((v) => r(v)), [80, 39, 61]);
+  assert.equal(r(CH6.angles3(F.sail.A, F.sail.S, F.sail.L).A), 100);
   assert.equal(F.D[1], F.abc.C[1]); assert.equal(F.E[1], F.abc.C[1]); assert.equal(F.abc.A[1], F.abc.B[1]);
   assert.equal(F.tris, 16);
   // on screen
@@ -185,25 +187,25 @@ test('the lesson\'s numbers: 46 + 57 + 77; the confession 40.6, 60.6, 78.8 read 
   assert.match(await screen(page), /41\s*\+\s*61\s*\+\s*79\s*=\s*181/);
   await goTo(page, await idx(page, 'decimals')); await settle(page); await page.waitForTimeout(300);
   assert.match(await screen(page), /40\.6\s*\+\s*60\.6\s*\+\s*78\.8\s*=\s*180\.0/);
-  await goTo(page, await idx(page, 'oar')); await settle(page); await page.waitForTimeout(300);
-  let t = await screen(page);
-  assert.match(t, /5\s*∘|5°/); assert.match(t, /25/);
+  await goTo(page, await idx(page, 'your-turn')); await settle(page); await page.waitForTimeout(300);
+  const t = await screen(page);
+  assert.match(t, /−25x/); assert.match(t, /35\s*−\s*x/); assert.match(t, /x\s*\+\s*65/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('your turn: the tempting 150° gets its own explanation and a cross; 30° gets a check and a blue 30°', async () => {
+test('your turn: the tempting “x can’t be found” and x = 4 get their own explanations and a cross; x = −4 gets the equation', async () => {
   const i = await (async () => { const { ctx, page } = await open(LAPTOP, '?mode=learn'); const k = await idx(page, 'your-turn'); await ctx.close(); return k; })();
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, i); await settle(page);
-  await page.locator('[data-opt="e150"]').click();
+  await page.locator('[data-opt="none"]').click();
   await finishGuess(page);
   const t = await text(page, '#caption');
-  assert.match(t, /^150° is the triangle’s own angle at R/);
-  assert.match(t, /linear-pair partner/); assert.match(t, /180\s*−\s*150\s*=\s*30(°|∘)/); assert.match(t, /5\s*\+\s*25/);
+  assert.match(t, /^The x’s cancel on the right/);
+  assert.match(t, /still has x/); assert.match(t, /−25x\s*=\s*100/); assert.match(t, /x = −4/);
   assert.ok(await page.evaluate(() => /#fc6255|rgb\(252, 98, 85\)/i.test(document.body.innerHTML)), 'a red cross marks the wrong pick');
   await ctx.close();
-  for (const [opt, re] of [['e30', /^30°: the sum of the remote interior angles, 5\s*\+\s*25/], ['e180', /^180° is the whole straight angle at R/]]) {
+  for (const [opt, re] of [['xm4', /^x = −4\. ∠SAL is an exterior angle of △ALI/], ['x4', /^Check the sign: with x = 4, ∡SAL would be −100°/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -211,7 +213,7 @@ test('your turn: the tempting 150° gets its own explanation and a cross; 30° g
     assert.match(await text(b.page, '#caption'), re);
     await b.ctx.close();
   }
-  for (const opt of ['e30', 'e150', 'e180']) {
+  for (const opt of ['xm4', 'x4', 'none']) {
     const b = await open(PHONE, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -221,10 +223,60 @@ test('your turn: the tempting 150° gets its own explanation and a cross; 30° g
   }
 });
 
+test('moving equations: each rewritten row lands as the new equation, and the old one is gone', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const rows = () => page.evaluate(() => [...document.querySelectorAll('.katex-html')].map((e) => e.textContent.replace(/\s+/g, '')));
+  for (const [id, now, gone] of [
+    ['substitute', '∡A+∡C+∡B=180∘', '∡1+∡2+∡3=180∘'],
+    ['third-angles', '∡E=180∘−(∡T+∡A)', '∡E=180∘−(∡K+∡L)'],
+    ['right-cor', '∡I+∡B=90∘', '90∘+∡I+∡B=180∘'],
+    ['sixty', '∡B=180∘÷3=60∘', '∡B+∡B+∡B=180∘'],
+    ['exterior-cancel', '∡2=∡A+∡B', '∡1+∡2=∡A+∡B+∡1'],
+    ['your-turn-why', '−25x=100', '−25x=(35−x)+(x+65)'],
+  ]) {
+    await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300);
+    const r = await rows();
+    assert.ok(r.includes(now), `${id} shows ${now}: ${r.join(' | ')}`);
+    assert.ok(!r.includes(gone), `${id} no longer shows ${gone}`);
+  }
+  // third-sums moves ∡T + ∡A across: the angle sum is gone, the third angle stands alone
+  await goTo(page, await idx(page, 'third-sums')); await settle(page); await page.waitForTimeout(300);
+  let r = await rows();
+  assert.ok(r.includes('∡C=180∘−(∡T+∡A)') && r.includes('∡E=180∘−(∡K+∡L)'), `third-sums: ${r.join(' | ')}`);
+  assert.ok(!r.includes('∡T+∡A+∡C=180∘'), 'third-sums no longer shows the angle sum');
+  // after the guesses, the rows they write or rewrite
+  await goTo(page, await idx(page, 'right-tri')); await settle(page);
+  await page.locator('[data-opt="d90"]').click(); await finishGuess(page);
+  r = await rows();
+  assert.ok(r.includes('90∘+∡I+∡B=180∘'), 'right-tri writes the angle sum only after the guess');
+  await goTo(page, await idx(page, 'exterior-guess')); await settle(page);
+  await page.locator('[data-opt="sum"]').click(); await finishGuess(page);
+  assert.ok((await rows()).includes('∡1+∡2=∡A+∡B+∡1'), 'exterior-guess sets the two sums equal');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions name at most three tinted angles, and B comes home after the live figure', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    // tinted words are spans; tinted TeX is a \textcolor in the formula's source (kept in KaTeX's annotation)
+    const k = await page.evaluate(() => document.querySelectorAll('#caption .tint').length
+      + [...document.querySelectorAll('#caption annotation')].reduce((s, e) => s + (e.textContent.match(/\\textcolor/g) || []).length, 0));
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    assert.ok(k <= 3, `${id}: ${k} tinted symbols in the caption`);
+  }
+  await goTo(page, await idx(page, 'exterior-any')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await screen(page), /∡2\s*=\s*124\s*∘?.*∡A\s*\+\s*∡B\s*=\s*124/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('each wrong pick of the other guesses gets its own reason', async () => {
   const cases = [['sum-guess', 'dep', /^It doesn’t depend/], ['sum-guess', 'd360', /^360° is a full turn/], ['sum-guess', 'd90', /^90° is a right angle/],
-    ['oar', 'd30', /^30° is ∡O\s\+\s∡A/], ['oar', 'd60', /^60° is a third of 180°/], ['run-guess', 'x11', /^That makes ∡R\s=\s∡U, but nothing says they’re equal\. They’re complementary: \(3x\s*\+\s*5\)\s*\+\s*\(4x\s*−\s*6\)\s*=\s*90/], ['run-guess', 'x26', /^That makes them add to 180°, but the right angle already takes 90°/],
-    ['rig', 'd105', /^105° is 30\s\+\s75/], ['rig', 'd45', /^45° would make the sum 150°/], ['exterior-guess', 'one', /^180(°|∘)\s*−\s*∡A\s*−\s*∡B is ∡1/], ['exterior-guess', 'a', /^∡2 is larger than ∡A alone/]];
+    ['which-tool', 'vert', /^Vertical angles are equal, but they share one corner/], ['which-tool', 'pair', /^A linear pair shares one corner/], ['right-tri', 'd45', /^45° is half the right angle\. But all three angles add to 180°/], ['right-tri', 'd180', /^180° is all three angles together\. The right angle already takes 90° of it/], ['right-tri', 'd90', /^90°\. All three angles add to 180°/],
+    ['exterior-guess', 'one', /^180(°|∘)\s*−\s*∡A\s*−\s*∡B is ∡1/], ['exterior-guess', 'a', /^∡2 is larger than ∡A alone/]];
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [id, opt, re] of cases) {
     await goTo(page, await idx(page, id)); await settle(page);
@@ -243,7 +295,7 @@ test('each wrong pick of the other guesses gets its own reason', async () => {
 
 test('every pick of the equation guesses fits three lines on a phone', async () => {
   const { ctx, page } = await open(PHONE, '?mode=learn');
-  for (const [id, opts] of [['run-guess', ['x13', 'x11', 'x26']], ['exterior-guess', ['sum', 'one', 'a']], ['sum-guess', ['d90', 'd360', 'dep']]]) {
+  for (const [id, opts] of [['right-tri', ['d45', 'd90', 'd180']], ['exterior-guess', ['sum', 'one', 'a']], ['sum-guess', ['d90', 'd360', 'dep']], ['which-tool', ['par', 'vert', 'pair']]]) {
     for (const opt of opts) {
       await goTo(page, await idx(page, id)); await settle(page);
       await page.locator(`[data-opt="${opt}"]`).click();
@@ -281,10 +333,14 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('meades', 'triangulation'); before('check-idea', 'sum-guess'); before('meet-abc', 'drag-explore'); before('drag-explore', 'confess');
-  before('confess', 'decimals'); before('draw-de', 'three-at-c'); before('three-at-c', 'ac-transversal'); before('ac-transversal', 'match-a');
-  before('match-a', 'match-b'); before('substitute', 'sum-theorem'); before('sum-theorem', 'oar'); before('corollary-word', 'third-cor');
-  before('two-triangles', 'third-angles'); before('right-tri', 'run-guess'); before('exterior-recall', 'remote'); before('two-sums', 'exterior-guess');
-  before('exterior-guess', 'exterior-theorem'); before('exterior-theorem', 'your-turn'); before('your-turn', 'resolve');
+  before('confess', 'decimals'); before('need-proof', 'gather'); before('gather', 'which-tool'); before('which-tool', 'draw-de'); before('draw-de', 'three-at-c'); before('three-at-c', 'ac-transversal'); before('ac-transversal', 'match-a');
+  before('match-a', 'match-b'); before('substitute', 'sum-theorem'); before('sum-theorem', 'corollary-word'); before('corollary-word', 'third-cor');
+  before('two-triangles', 'third-sums'); before('third-sums', 'third-angles'); before('right-tri', 'right-cor'); before('right-cor', 'right-any'); before('equilateral', 'sixty'); before('exterior-recall', 'remote'); before('two-sums', 'exterior-guess');
+  before('exterior-guess', 'exterior-cancel'); before('exterior-cancel', 'exterior-any'); before('exterior-any', 'exterior-theorem');
+  before('exterior-theorem', 'your-turn'); before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve');
+  // one your-turn beat, and none of the cut practice beats
+  assert.deepEqual(ids.filter((id) => /your-turn$/.test(id)), ['your-turn']);
+  for (const id of ['oar', 'oar-kind', 'rig', 'rig-sides', 'run-guess']) assert.ok(!ids.includes(id), `${id} is gone`);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
   assert.doesNotMatch(all, /tap your answer|drag the marker\b/i);
@@ -292,7 +348,7 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   const conf = ids.filter((id) => g[id].learn && g[id].learn.includes('I have to confess'));
   assert.deepEqual(conf, ['confess']);
   for (const s of ['Triangle Angle Sum Theorem', 'Third Angles Corollary', 'Right Triangle Corollary', 'Equilateral Triangle Corollary', 'Exterior Angle Sum Theorem', 'Exterior Angle Theorem', 'Parallel Postulate', 'Alternate Interior Angles Property']) assert.ok(all.includes(s), `names ${s}`);
-  for (const [id, w] of [['triangulation', 'triangulation'], ['oar-kind', 'obtuse triangle'], ['corollary-word', 'corollary'], ['equilateral', 'equilateral'], ['exterior-recall', 'exterior angle'], ['remote', 'remote interior angles']]) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
+  for (const [id, w] of [['triangulation', 'triangulation'], ['corollary-word', 'corollary'], ['equilateral', 'equilateral'], ['exterior-recall', 'exterior angle'], ['remote', 'remote interior angles']]) assert.ok(g[id].learn.includes(`*${w}*`), `${id} defines ${w}`);
   // ∡ is not used in a caption before it is defined
   const first = ids.findIndex((id) => g[id].learn && g[id].learn.includes('∡'));
   assert.equal(ids[first], 'meet-abc');
@@ -303,11 +359,14 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   const quote = JSON.parse(readFileSync(join(sharedDir, 'quotes.json'), 'utf8'))['06-6-the-angles-of-a-triangle'];
   for (const s of [quote.text, quote.ask, quote.answer]) assert.doesNotMatch(s, /180|same (exact )?number|every triangle/i, `the quote gives the sum away: ${s}`);
   for (const id of ids.slice(0, ids.indexOf('sum-guess'))) assert.doesNotMatch(g[id].learn + g[id].teach, /180|same (exact )?number/, `${id} gives the sum away`);
-  // earlier theorems are named where they are used
-  assert.match(g['rig-sides'].learn, /converse of the Isosceles Triangle Theorem/);
+  // the idea of the proof is asked for before the construction: nothing before which-tool names parallel lines
+  for (const id of ids.slice(ids.indexOf('need-proof'), ids.indexOf('which-tool'))) assert.doesNotMatch(g[id].learn, /parallel/i, `${id} gives the idea away`);
   assert.match(g.equilateral.learn, /so it is equiangular too: its three angles are equal/);
-  // run-guess states both angles and names the three boxes (its equations are KaTeX groups in the source)
-  assert.match(g['run-guess'].learn, /\(3x \+ 5\).*\(4x - 6\).*Tap .*x = 13.*x = 11.*x \\approx\s+25\.9/);
+  // the Right Triangle Corollary is asked before it is told: right-tri asks for ∡I + ∡B and names the three boxes,
+  // and nothing before right-cor states the 90°
+  assert.match(g['right-tri'].learn, /What must the other two angles add up to\? Tap 45°, 90° or 180° for \$\{\\measuredangle I \+ \\measuredangle B\}\$ below\.$/);
+  assert.doesNotMatch(g['right-tri'].learn + g['right-tri'].teach, /= 90|complementary/);
+  assert.match(g['right-any'].learn, /This is the Right Triangle Corollary\.$/);
   assert.match(g.takeaway.learn, /Exterior Angle Sum Theorem/);
   await ctx.close();
 });

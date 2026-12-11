@@ -6,11 +6,12 @@ const P = [0, 2];
 const PZ = [[-3.4, -0.3], [3.4, 3.3]], TL = [[-3, -0.5], [3, 1.4]], CON = [[-2.6, -0.3], [3.4, 3.4]];
 const TH = [[-3.4, -1.6], [3.4, 2]], YT = [[-3.4, -1.6], [3.4, 2.3]], EARTH = [[-2.2, -2.9], [2.2, 2]];
 const FIGURE = {
-  puzzle: PZ, 'parallel-word': PZ, 'guess-count': PZ, 'recall-perp': PZ, plan: PZ, 'step-perp': PZ, 'step-perp2': PZ, 'why-parallel': PZ,
+  puzzle: PZ, 'parallel-word': PZ, 'guess-count': PZ, 'recall-perp': PZ, plan: PZ, 'need-parallel': PZ, 'why-parallel': PZ, 'step-perp': PZ, 'step-perp2': PZ,
   'at-least': PZ, 'second-line': PZ, 'tip-n': PZ, 'try-prove': PZ, confess: PZ,
   euclid: TL, history: TL, 'postulate-word': TL, postulate: PZ,
-  'construct-intro': CON, 'angle-1': CON, 'copy-arcs': CON, 'copy-gap': CON, 'copy-m': CON, 'copy-why': CON,
-  'third-line': TH, 'third-guess': TH, 'third-suppose': TH, 'third-contra': TH, 'third-theorem': TH,
+  'construct-need': CON, 'construct-idea': CON, 'construct-intro': CON, 'angle-1': CON, 'copy-arcs': CON, 'copy-gap': CON, 'copy-m': CON, 'copy-why': CON,
+  'any-A': CON,
+  'third-line': TH, 'third-guess': TH, 'third-suppose': TH, 'third-two': TH, 'third-contra': TH, 'third-anywhere': TH, 'third-theorem': TH,
   'your-turn': YT, resolve: PZ, 'other-geometries': PZ, teaser: EARTH,
 };
 
@@ -40,6 +41,15 @@ export default {
       },
     },
     'copy-why': pick('corr', 'post'),
+    // slide A from its start (x = -1.2) to x = 2, a unit and more right of the spot under P
+    'any-A': {
+      right: async (h) => {
+        await h.drag([-1.2, 0], [2, 0]);
+        const now = await h.page.locator('[data-slider="A"]').first().getAttribute('aria-valuenow');
+        if (now !== '2') h.problem(`A is at x = ${now} after the drag, not 2`);
+        if (!/118\.6\s*[°∘]/.test(await h.screenText())) h.problem('"118.6°" is not on screen with A at x = 2');
+      },
+    },
     'third-guess': pick('yes', 'between'),
     'your-turn': pick('yes', 'no'),
   },

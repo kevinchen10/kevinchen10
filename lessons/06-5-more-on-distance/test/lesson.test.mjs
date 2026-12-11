@@ -24,7 +24,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 40;
+const BEATS = 44;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -58,6 +58,8 @@ async function keys(page, sel, key, n) {
   for (let i = 0; i < n; i++) await page.keyboard.press(key);
   await page.waitForTimeout(150);
 }
+// the KaTeX source of every formula label on the stage
+const labelTex = () => window.scene.mobs.filter((m) => m instanceof window.E.Label && !m.isText && m.scene).map((m) => String(m.content).replace(/\s+/g, ' ').trim());
 const toScreen = (page, p) => page.evaluate((q) => window.scene.cam.toScreen(q), p);
 async function tapWorld(page, p) { const [x, y] = await toScreen(page, p); await page.mouse.click(x, y); }
 async function dragWorld(page, a, b) {
@@ -71,8 +73,8 @@ async function explore(page, id) {
   if (id === 'slide-gap') { await dragWorld(page, [-2, 2.5], [2.2, 2.5]); return; }
   throw new Error(`no explore for ${id}`);
 }
-const OPT = { 'exterior-b': ['gt', 'eq'], 'longer-side': ['sb', 'sa'], asa: ['asa', 'sas'], 'mn-relation': ['par', 'meet'], 'your-turn': ['c5', 'c1'] };
-const TAP = { 'shortest-guess': [[0.8, 0], [-2, 0]], 'which-segment': [[0.72, 0.96], [2.6, 0]] };
+const OPT = { 'exterior-b': ['gt', 'eq'], asa: ['asa', 'sas'], 'your-turn': ['c5', 'c1'] };
+const TAP = { 'shortest-guess': [[0.8, 0], [-2, 0]] };
 async function answer(page, id, wrong) {
   if (TAP[id]) return tapWorld(page, TAP[id][wrong ? 1 : 0]);
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
@@ -88,7 +90,9 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
     assert.ok(!ids.has(b.id), `${b.id} twice`); ids.add(b.id);
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
-    if (b.id !== 'quote') assert.ok(b.g.teach.length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
+    // the length as read: a $formula$ counts its symbols, not its TeX source
+    const shown = (t) => t.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\[a-zA-Z]+ ?/g, '∡').replace(/[${}]/g, '');
+    if (b.id !== 'quote') assert.ok(shown(b.g.teach).length <= 55, `${b.id} teach is ${shown(b.g.teach).length} characters`);
   }
   assert.equal(beats[0].id, 'quote');
   assert.equal(beats[1].id, 'ship');
@@ -173,12 +177,12 @@ test('the lesson\'s numbers: SA = 3, SB ≈ 4.39, ∡B ≈ 43.2°; ON = 2.4; the
   await goTo(page, await idx(page, 'confess')); await settle(page); await page.waitForTimeout(300);
   t = await screen(page);
   for (const s of [/1\.5\s*km/, /2\.8\s*km/, /6\.1\s*km/]) assert.match(t, s);
-  await goTo(page, await idx(page, 'which-segment') + 1); await settle(page); await page.waitForTimeout(300);
+  await goTo(page, await idx(page, 'cor-on') + 1); await settle(page); await page.waitForTimeout(300);
   assert.match(await screen(page), /2\.4/);
   await goTo(page, await idx(page, 'mn-setup')); await settle(page); await page.waitForTimeout(300);
   t = await screen(page);
   assert.match(t, /2\s*cm/); assert.match(t, /3\s*cm/);
-  await goTo(page, await idx(page, 'limit-line')); await settle(page); await page.waitForTimeout(300);
+  await goTo(page, await idx(page, 'ship')); await settle(page); await page.waitForTimeout(300);
   assert.match(await screen(page), /200 miles/);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -197,7 +201,7 @@ test('your turn: the tempting 1 cm (3 − 2) gets its own explanation and a cros
   await page.waitForTimeout(2500);
   assert.match(await screen(page), /2\s*\+\s*3\s*=\s*5\s*cm/);
   await ctx.close();
-  for (const [opt, re] of [['c6', /^Distances along one segment add; they don’t multiply/], ['c25', /^2\.5 is halfway between 2 and 3/], ['c5', /^5 cm\. A perpendicular from m to n crosses ℓ/]]) {
+  for (const [opt, re] of [['c6', /^Distances along one segment add; they don’t multiply/], ['c25', /^2\.5 is halfway between 2 and 3/], ['c5', /^5 cm\. A perpendicular from m to n crosses ℓ\. By the Equal Perpendiculars Theorem/]]) {
     const b = await open(LAPTOP, '?mode=learn');
     await goTo(b.page, i); await settle(b.page);
     await b.page.locator(`[data-opt="${opt}"]`).click();
@@ -217,9 +221,7 @@ test('your turn: the tempting 1 cm (3 − 2) gets its own explanation and a cros
 
 test('each wrong pick of the other guesses gets its own reason', async () => {
   const cases = [['exterior-b', 'eq', /^The Exterior Angle Theorem says the exterior angle ∠1 is larger/], ['exterior-b', 'lt', /^It’s the other way/],
-    ['longer-side', 'sa', /^The longer side of a triangle lies across from the larger angle/], ['asa', 'sas', /^SAS needs two pairs of equal sides/],
-    ['asa', 'sss', /^SSS needs three pairs of equal sides/], ['mn-relation', 'meet', /they’re parallel to each other, so they never meet/],
-    ['mn-relation', 'perp', /^Perpendicular lines cross at right angles/]];
+    ['asa', 'sas', /^SAS needs two pairs of equal sides/], ['asa', 'sss', /^SSS needs three pairs of equal sides/]];
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   for (const [id, opt, re] of cases) {
     await goTo(page, await idx(page, id)); await settle(page);
@@ -227,8 +229,7 @@ test('each wrong pick of the other guesses gets its own reason', async () => {
     await finishGuess(page);
     assert.match(await text(page, '#caption'), re, `${id} ${opt}`);
   }
-  for (const [id, p, re] of [['shortest-guess', [-2, 0], /^The shortest lands at A/], ['shortest-guess', [0.8, 0], /^Right there, at A/],
-    ['which-segment', [2.6, 0], /^OR runs from O to line CR/], ['which-segment', [0, 1.5], /^OC reaches line CR at C/], ['which-segment', [0.72, 0.96], /^ON: it’s the perpendicular segment/]]) {
+  for (const [id, p, re] of [['shortest-guess', [-2, 0], /^The shortest lands at A/], ['shortest-guess', [0.8, 0], /^Right there, at A/]]) {
     await goTo(page, await idx(page, id)); await settle(page);
     await tapWorld(page, p);
     await finishGuess(page);
@@ -266,9 +267,14 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   before('ship', 'how-far'); before('straight-shore', 'shortest-guess'); before('shortest-guess', 'name-perp'); before('triangle-sab', 'exterior-name');
   before('exterior-name', 'exterior-b'); before('remote-b', 'exterior-b'); before('exterior-b', 'longer-side'); before('longer-side', 'shortest');
-  before('shortest', 'definition-point'); before('definition-point', 'confess'); before('cor-figure', 'which-segment'); before('two-lines', 'slide-gap');
+  before('shortest', 'definition-point'); before('definition-point', 'confess'); before('cor-figure', 'cor-on'); before('two-lines', 'slide-gap');
   before('why-gap', 'asa'); before('alt-pairs', 'asa'); before('asa', 'equal-perps'); before('mn-setup', 'mn-relation'); before('mn-relation', 'your-turn');
   before('your-turn', 'resolve');
+  // each proof poses what it needs, and asks for the idea, before the angle or segment that answers it
+  before('triangle-sab', 'across'); before('across', 'need-angles'); before('need-angles', 'angle-idea'); before('angle-idea', 'exterior-name');
+  before('why-gap', 'gap-idea'); before('gap-idea', 'diagonal'); before('diagonal', 'ab-cd-parallel');
+  assert.equal(ids.filter((id) => id === 'which-segment').length, 0, 'one your-turn practice only: the COR question is gone');
+  assert.equal(ids.filter((id) => id === 'limit-line').length, 0, 'the hook ends at resolve: the 200-mile line waits for the owner');
   before('ab-cd-parallel', 'alt-pairs'); before('alt-pairs', 'alt-lines'); before('alt-lines', 'asa');
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   const all = JSON.stringify(Object.values(g));
@@ -281,13 +287,16 @@ test('first-timer order: shown before named or asked; one confession; theorem na
   // the Equal Perpendiculars Theorem has one wording: the caption and the takeaway say what its card says
   const EQ = 'if two lines are parallel, every perpendicular segment joining one line to the other has the same length';
   assert.ok(g['equal-perps'].learn.includes(EQ), 'equal-perps states the theorem as its card does');
-  assert.ok(g['limit-line'].learn.includes('Equal Perpendiculars Theorem'));
+  // the proof names its theorems as the course taught them
+  assert.match(g['longer-side'].learn, /Unequal Angles Theorem/);
+  assert.match(g['mn-relation'].learn, /Parallel to a Third Line Theorem/);
   // "square" is never used to mean "at a right angle"
   assert.doesNotMatch(all, /\bsquare (to|at)\b|meets? (ℓ |their lines )?square\b/);
   // ∡ is not used in a caption before it is defined
-  const first = ids.findIndex((id) => g[id].learn && g[id].learn.includes('∡'));
-  assert.equal(ids[first], 'exterior-b');
-  assert.match(g['exterior-b'].learn, /∡1 means the measure of ∠1/);
+  const first = ids.findIndex((id) => g[id].learn && /∡|\\measuredangle/.test(g[id].learn));
+  assert.equal(ids[first], 'need-angles');
+  assert.match(g['need-angles'].learn, /\\measuredangle 2\}\$ means the measure of ∠2/);
+  assert.ok(g.diagonal.learn.includes('*diagonal*'), 'diagonal defines diagonal');
   await ctx.close();
 });
 
@@ -295,7 +304,7 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const i = ids.indexOf('takeaway');
-  assert.ok(i > ids.indexOf('limit-line') && ids.indexOf('limit-line') > ids.indexOf('resolve'), 'the takeaway comes after the hook is resolved');
+  assert.ok(i > ids.indexOf('resolve') && ids.indexOf('resolve') > ids.indexOf('your-turn'), 'the takeaway comes after the hook is resolved');
   assert.equal(ids[i + 1], 'teaser');
   assert.equal(i + 2, ids.length);
   await goTo(page, i); await settle(page);
@@ -305,6 +314,101 @@ test('a takeaway beat states what to keep, after the hook is resolved and just b
   assert.match(t, /Distance from a point to a line/);
   assert.match(t, /Equal Perpendiculars Theorem: if two lines are parallel, every perpendicular segment joining one line to the other has the same length/);
   assert.match(t, /Distance between two parallel lines/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('color-linked captions: at most three tinted quantities in a caption, never green or red; SA gold, ∠B periwinkle, AD lavender', async () => {
+  // a tinted quantity: a colored word or a colored piece of a formula; ∠B and ∡B count as one quantity
+  const tinted = (page) => page.evaluate(() => {
+    const c = document.getElementById('caption'), q = new Set(), colors = new Set();
+    // a tinted phrase is split into one span per word: words in a row with one color make one quantity ("200 miles")
+    let run = null, prevW = null;
+    const flush = () => { if (run) { const k = run.t.replace(/\s/g, ''); if (k) q.add(k.replace(/[∠∡]/g, '')); colors.add(run.c); } run = null; };
+    c.querySelectorAll('span.tint').forEach((e) => {
+      const w = e.closest('.w') || e, col = getComputedStyle(e).color;
+      if (run && prevW && w.previousElementSibling === prevW && run.c === col) run.t += ' ' + e.textContent;
+      else { flush(); run = { t: e.textContent, c: col }; }
+      prevW = w;
+    });
+    flush();
+    // KaTeX colors each glyph of a tinted formula on its own: colored glyphs of one formula with nothing between them make one quantity
+    let kRun = null, kPrev = null;
+    const kFlush = () => { if (kRun) { const k = kRun.t.replace(/[∠∡\s]/g, ''); if (k) q.add(k); colors.add(kRun.c); } kRun = null; };
+    c.querySelectorAll('.katex-html [style*="color"]').forEach((e) => {
+      if (e.parentElement.closest('.katex-html [style*="color"]')) return;
+      const col = getComputedStyle(e).color;
+      let joined = false;
+      if (kRun && kPrev && kRun.c === col && kPrev.closest('.katex') === e.closest('.katex')) {
+        const r = document.createRange(); r.setStartAfter(kPrev); r.setEndBefore(e);
+        joined = !r.toString().replace(/[\s​]/g, '');
+      }
+      if (joined) kRun.t += e.textContent;
+      else { kFlush(); kRun = { t: e.textContent, c: col }; }
+      kPrev = e;
+    });
+    kFlush();
+    return { q: [...q], colors: [...colors] };
+  });
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  const seen = {};
+  for (let i = 0; i < n; i++) {
+    await goTo(page, i);
+    const m = await settle(page);
+    const id = await page.evaluate(() => document.body.dataset.beatId);
+    const check = async (when) => {
+      const t = await tinted(page);
+      seen[`${id} ${when}`] = t;
+      assert.ok(t.q.length <= 3, `${id} ${when}: ${t.q.length} tinted quantities (${t.q.join(', ')})`);
+      for (const c of t.colors) assert.ok(!['rgb(131, 193, 103)', 'rgb(252, 98, 85)'].includes(c), `${id} ${when}: tinted ${c}`);
+    };
+    await check('before');
+    if (m === 'asking') { await answer(page, id, false); await finishGuess(page); await check('after'); }
+    else if (m === 'exploring') { await explore(page, id); await page.waitForTimeout(300); await check('after'); }
+  }
+  // spot checks: before SA turns gold it is plain; then SA gold and ∠B periwinkle; AB, CD gold and AD lavender; the teal 200 miles
+  assert.deepEqual(seen['shortest-guess after'].q, []);
+  assert.deepEqual(seen['need-angles before'].q.sort(), ['B', 'SA']);
+  assert.deepEqual(seen['need-angles before'].colors.sort(), ['rgb(140, 147, 245)', 'rgb(240, 172, 95)']);
+  assert.deepEqual(seen['alt-pairs before'].q.sort(), ['AB', 'AD', 'CD']);
+  assert.deepEqual(seen['cor-others before'].q.sort(), ['CO', 'RO']);
+  assert.deepEqual(seen['two-lines before'].q, [], 'CO and RO lose their colors once triangle COR is gone');
+  assert.deepEqual(seen['confess before'].q, [], 'SA and ∠B lose their colors once their figure is gone');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('moving equations: the goal rows lose their question marks once proved; ∡2 takes ∡1’s place; the 2 and the 3 make 2 + 3 = 5 cm', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const uncolor = (x) => x.replace(/\\textcolor\{[^}]*\}\{([^{}]*)\}/g, '$1');
+  const hudTex = async () => (await page.evaluate(labelTex)).map(uncolor);
+  const at = async (id, answerIt) => {
+    await goTo(page, await idx(page, id));
+    const m = await settle(page);
+    if (answerIt && m === 'asking') { await answer(page, id, false); await finishGuess(page); }
+    await page.waitForTimeout(300);
+    return hudTex();
+  };
+  let t = await at('need-angles');
+  assert.ok(t.includes('SB > SA\\,?') && t.includes('\\measuredangle 2 > \\measuredangle B\\,?'), t.join(' | '));
+  t = await at('exterior-b', true);
+  assert.ok(t.includes('\\measuredangle 2 > \\measuredangle B'), t.join(' | '));
+  assert.ok(!t.includes('\\measuredangle 2 = \\measuredangle 1'), 'the label under A goes once ∡2 has flown into the row');
+  assert.ok(!t.includes('\\measuredangle 1 > \\measuredangle B') && !t.includes('\\measuredangle 2 > \\measuredangle B\\,?'), t.join(' | '));
+  t = await at('longer-side', true);
+  assert.ok(t.includes('SB > SA') && !t.includes('SB > SA\\,?'), t.join(' | '));
+  t = await at('why-gap');
+  assert.ok(t.includes('AB = CD\\,?'), t.join(' | '));
+  t = await at('equal-sides');
+  assert.ok(t.includes('AB = CD') && !t.includes('AB = CD\\,?') && t.includes('\\triangle ABD \\cong \\triangle DCA'), t.join(' | '));
+  t = await at('your-turn', true);
+  assert.ok(t.includes('2 + 3 = 5\\text{ cm}') && t.includes('2') && t.includes('3'), t.join(' | '));
+  // the rows color SA gold and ∡B periwinkle, as in the figure
+  await at('need-angles');
+  const raw = await page.evaluate(labelTex);
+  assert.ok(raw.includes('SB > \\textcolor{#f0ac5f}{SA}\\,?'), raw.join(' | '));
+  assert.ok(raw.includes('\\measuredangle 2 > \\textcolor{#8c93f5}{\\measuredangle B}\\,?'), raw.join(' | '));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
