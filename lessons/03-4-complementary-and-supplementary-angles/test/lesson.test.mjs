@@ -52,13 +52,15 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
   assert.equal(beats.length, 39);
+  // the words a person reads: a formula set in KaTeX ($...$) counts its symbols, not its TeX
+  const plain = (t) => t.replace(/\*/g, '').replace(/\$\{?([^$]*?)\}?\$/g, (m, x) => x.replace(/\\textcolor\{[^}]*\}/g, '').replace(/\\[a-z]+ ?/g, '#').replace(/[{}^]/g, ''));
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
     for (const k of need) assert.ok(b.g && typeof b.g[k] === 'string' && b.g[k].trim().length > 3, `${b.id} lacks guide.${k}`);
     if (b.id !== 'quote') {
-      assert.ok(b.g.learn.length <= 135, `${b.id} learn is ${b.g.learn.length} characters`);
+      assert.ok(plain(b.g.learn).length <= 135, `${b.id} learn is ${plain(b.g.learn).length} characters`);
       assert.ok(b.g.teach.length <= 55, `${b.id} teach is ${b.g.teach.length} characters`);
     }
   }
@@ -152,7 +154,7 @@ test('the supplement guess: 67 gets its own explanation; 157 is right', async ()
   await finishGuess(page);
   const t = await text(page, '#caption');
   assert.match(t, /67 would make 90 with 23/);
-  assert.match(t, /157°/);
+  assert.match(t, /157(°|∘)/);
   await ctx.close();
 });
 
@@ -163,7 +165,7 @@ test('the supplement guess: 180 and 23 each get a reason why they are wrong', as
     await page.locator(`[data-opt="${opt}"]`).click();
     await finishGuess(page);
     const t = await text(page, '#caption');
-    assert.match(t, re); assert.match(t, /157°/);
+    assert.match(t, re); assert.match(t, /157(°|∘)/);
     await ctx.close();
   }
 });
@@ -260,9 +262,12 @@ test('first-timer order: each angle is shown before it is asked about, and each 
   // directions name the control: no bare "tap your answer"
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
-  // the wall direction names the dot by where it is: on the ray from C, not at C
+  // the wall direction names the dot and what it does: it swings the ray from C
   const wall = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'wall').guide);
-  assert.match(wall.learn, /gray dot on the ray from C/); assert.match(wall.teach, /gray dot on the ray from C/);
+  assert.match(wall.learn, /gray dot to swing the gray ray from C/); assert.match(wall.teach, /gray dot to swing the ray from C/);
+  // the guess about ∠A and ∠C poses the question; it names no property that hints at the answer
+  const chain = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'chain').guide);
+  assert.doesNotMatch(chain.learn, /transitive/); assert.match(chain.learn, /Complementary, Equal or Supplementary/);
   await ctx.close();
 });
 
@@ -278,8 +283,8 @@ test('a takeaway beat states the two definitions and the two theorems on screen,
   const t = await page.evaluate(() => document.body.innerText);
   assert.match(t, /complementary if and only if their measures add up to 90°/);
   assert.match(t, /supplementary if and only if their measures add up to 180°/);
-  assert.match(t, /Complement Theorem/);
-  assert.match(t, /Supplement Theorem/);
+  assert.match(t, /Complement Theorem: if two angles are complements of one angle, or of two equal angles, then they are equal/);
+  assert.match(t, /Supplement Theorem: if two angles are supplements of one angle, or of two equal angles, then they are equal/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -310,6 +315,10 @@ test('moving equations: the complement and supplement rules end as 67 = 90 − 2
   assert.doesNotMatch(await flat(), /23\+67=90/);
   await goTo(page, await idx(page, 'supplement-rule')); await settle(page); await page.waitForTimeout(300);
   assert.match(await flat(), /157=180−23/);
+  // x < 90° turns into 180° − x > 90°, and 90° − x < 90° follows
+  await goTo(page, await idx(page, 'kinds-why')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await flat(), /180[∘°]−x>90[∘°]/);
+  assert.match(await flat(), /90[∘°]−x<90[∘°]/);
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
   assert.match(await flat(), /3x=180/);
   assert.match(await flat(), /x=60/);

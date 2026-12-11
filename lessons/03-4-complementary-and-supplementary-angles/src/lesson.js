@@ -8,9 +8,9 @@
 // The captions use the same colors (tints(), called by every beat): an angle or number drawn in color is that color in
 // the words while its picture is up, never more than three tinted symbols in one caption.
 // Rewritten lines move their symbols (TransformMatchingTex): 23 crosses the equals sign to give a complement or a
-// supplement, 48 passes along the chain, ∡B crosses in step 3, step 3 collapses into step 4, ∡D flies in from the given,
+// supplement, x < 90° turns into 180° − x > 90°, 48 passes along the chain, ∡B crosses in step 3, step 3 collapses into step 4, ∡D flies in from the given,
 // and x + 2x combine. Two live figures back the "every angle" claims: an acute angle with its complement and supplement,
-// and the chain of complements.
+// and the chain of complements; the Supplement Theorem's picture turns once through other sizes.
 (function (root) {
   const { Dot, Label, Text, Poly, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim, TransformMatchingTex } = E;
   const R = root.RAMP, FIG = root.FIG, K = FIG.K;
@@ -39,6 +39,7 @@
     sA: ang('A', K.supp), sC: ang('C', K.supp), gB: ang('B', K.given), gD: ang('D', K.given),
     yt: [['60°', K.given, 'text'], ['120°', K.supp, 'text']],
     x: [['x', K.given, 'text'], ['2x', K.supp, 'text']],
+    xOnly: [['x', K.given, 'text']],
   };
   const ALLT = Object.values(TT).flat();
   function tints(ctx, ...lists) {
@@ -46,6 +47,11 @@
     ctx.tint([...[...new Set(ALLT.map(([p]) => p))].filter((p) => !keep.has(p)).map((p) => [p, null]), ...on]);
   }
   const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  // a formula in a caption, set as one KaTeX group so the line never breaks inside it (the braces keep KaTeX from
+  // breaking after a relation); fx takes TeX (with its own colors), nb plain text
+  const fx = (tex) => `\${${tex}}$`;
+  const nb = (t) => fx(t.replace(/ /g, '').replace(/−/g, '-').replace(/°/g, '^\\circ ').replace(/∡/g, '\\measuredangle '));
+  const MA = (c) => `\\measuredangle ${c}`;
 
   // ---------------------------------------------------------------- helpers
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
@@ -125,6 +131,10 @@
   // on a phone the top of the ramp is zoomed in so the guess ray is long enough to drag
   const wallSpec = (ctx, ins) => (ctx.narrow
     ? { x0: -6.4, x1: 1.8, y0: 0.9, y1: RAMP_Y1, topPx: 8, botPx: 10, ins: merge({ top: rampTop(ctx) }, ins) }
+    : rampSpec(ctx, ins));
+  // on a phone the copies at D need the ground from A to the wall only (the house is cut off past its wall)
+  const compSpec = (ctx, ins) => (ctx.narrow
+    ? { x0: -12.6, x1: 1.4, y0: 0, y1: RAMP_Y1, topPx: 8, botPx: 38, ins: merge({ top: rampTop(ctx) }, ins) }
     : rampSpec(ctx, ins));
   // on a phone the foot of the ramp is zoomed in, so the protractor is big enough to read
   const footSpec = (ctx, ins) => (ctx.narrow
@@ -230,8 +240,8 @@
   // ================================================================== wall: the guess at the top
   const NEAR = (g) => R.wallClose(g);
   beat('wall', {
-    learn: 'How big is ∠BCD? Drag the gray dot on the ray from C toward the ramp, or tap a spot, then the › arrow.',
-    teach: 'Drag the gray dot on the ray from C.',
+    learn: 'How big is ∠BCD? Drag the gray dot to swing the gray ray from C (or tap where it should point), then tap ›.',
+    teach: 'Drag the gray dot to swing the ray from C.',
     ask: 'What angle does the ramp make with the wall?',
     answer: '67°.',
   }, async (ctx) => {
@@ -296,37 +306,43 @@
 
   // ================================================================== complement: the wedge fills the right angle
   beat('complement', {
-    learn: 'A copy of the 23° angle slides up under a level dashed line: with 67° it fills a right angle. Each is the *complement* of the other.',
+    learn: 'Copies of the 23° and 67° angles, side by side, fill the square corner at D: 90°. Each is the *complement* of the other.',
     teach: 'They are complements.',
     ask: 'What is the complement of 23°? Of 67°?',
     answer: '67° and 23°: each completes the other to a right angle.',
   }, async (ctx) => {
     tints(ctx, TT.d23, TT.d67);
     ctx.say();
-    const a = cam(ctx, rampSpec(ctx), { runTime: 1.2 });
+    // A to D: on a phone the frame stops just past the wall, so the copies at D are big enough to read
+    const a = cam(ctx, compSpec(ctx), { runTime: 1.2 });
     await ctx.play(AnimGroup([a, S.prot.hide(), FadeOut([S.teal67, S.teal0, ...S.rows, ...S.guess.mobs].filter(hasKid), { runTime: 0.7 })]));
-    const sc = scaleOf(a), r = ARC_PX(ctx) * ctx.uiScale / sc;
-    // on a phone the whole ramp is small: the arc at B shrinks so its 23° stays at B, clear of the 67° wedge at C
+    const ui = ctx.uiScale, sc = scaleOf(a), rpx = ctx.narrow ? 34 : 44, r = rpx * ui / sc;
+    // on a phone the arc at B shrinks, so its 23° stays near B, apart from the copy's 23° at D
     if (ctx.narrow) S.arcB.set({ rpx: ARC_B_SMALL });
-    // the gold 23° wedge lifts off at B and slides up to C, beside the periwinkle wedge
-    const wedge = new PathMob(wedgeLocal(r, 23), { closed: true, stroke: K.given, width: 2, z: 11, style: { fill: K.given, fillOpacity: 0.3 } });
-    const place = (t) => { const V = [lerp(R.B[0], R.C[0], t), lerp(R.B[1], R.C[1], t)]; wedge.pts = wedgeLocal(r, 23).map((p) => { const q = rot(p, 180 * t); return [V[0] + q[0], V[1] + q[1]]; }); };
-    place(0);
-    S.wedge = wedge;
-    const dash = Line(R.C, [R.C[0] - 3.4, R.C[1]], { stroke: K.muted, width: 1.4, dash: '6 5', z: 5 });
-    const sq = arcAt(ctx, R.C, R.D, [R.C[0] - 1, R.C[1]], { color: K.text, rpx: ctx.narrow ? 18 : 22, right: true, fill: 0, label: '' });
-    S.sqC = sq; S.dash = dash;
-    const lab = new Label('23^{\\circ}', { at: AN.polar(R.C, r, 191.5), dx: Math.cos(191.5 * RAD) * 26 * ctx.uiScale, dy: -Math.sin(191.5 * RAD) * 26 * ctx.uiScale, size: ctx.narrow ? 16 : 18, color: K.given, z: 28 });
-    S.wedgeLab = lab;
-    ctx.scene.add(wedge);
-    await ctx.play(Create(dash, { runTime: 0.8 }));
-    await ctx.play(new Anim({ runTime: 1.8 }, { update: place, finish: () => place(1) }));
-    await ctx.play(AnimGroup([sq.show(), Write(lab, { runTime: 0.6 })]));
+    // a copy of a wedge: from vertex V0 and first side h0 to vertex V1 and first side h1, sliding and turning as it goes
+    const copyOf = (deg, color, V0, h0, V1, h1) => {
+      const m = new PathMob(wedgeLocal(r, deg), { closed: true, stroke: color, width: 2, z: 11, style: { fill: color, fillOpacity: 0.3 } });
+      const place = (t) => { const V = [lerp(V0[0], V1[0], t), lerp(V0[1], V1[1], t)]; m.pts = wedgeLocal(r, deg).map((p) => { const q = rot(p, lerp(h0, h1, t)); return [V[0] + q[0], V[1] + q[1]]; }); };
+      place(0);
+      ctx.scene.add(m);
+      return { m, move: () => new Anim({ runTime: 1.6 }, { update: place, finish: () => place(1) }) };
+    };
+    // the gold 23° leaves B along the ground and lies on the ground at D (157° to 180°); the periwinkle 67° comes down
+    // the wall from C and lies on top of it, up to the wall (90° to 157°)
+    const gold = copyOf(23, K.given, R.B, 0, R.D, 157);
+    await ctx.play(gold.move());
+    const peri = copyOf(67, K.comp, R.C, 203, R.D, 90);
+    await ctx.play(peri.move());
+    const labAt = (txt, color, h) => new Label(txt, { at: R.D, dx: Math.cos(h * RAD) * (rpx + 24) * ui, dy: -Math.sin(h * RAD) * (rpx + 24) * ui, size: ctx.narrow ? 16 : 18, color, z: 28 });
+    // on a phone the corner under the ramp is too low for the 67° label (it would sit on the ramp): only 23° is written
+    const labs = [labAt('23^{\\circ}', K.given, 168.5), ...(ctx.narrow ? [] : [labAt('67^{\\circ}', K.comp, 123.5)])];
+    S.wedges = [gold.m, peri.m, ...labs];
+    await ctx.play(AnimGroup([S.sqD.flash(), ...labs.map((l) => Write(l, { runTime: 0.6 }))]));
   });
 
   // ================================================================== complement-rule: subtract from 90
   beat('complement-rule', {
-    learn: 'They add up to 90°, so take 23 from both sides: 67 = 90 − 23. To find a complement, subtract from 90°.',
+    learn: `They add up to 90°, so take 23 from both sides: ${fx(`${cp('67')}=90-${gd('23')}`)}. To find a complement, subtract from 90°.`,
     teach: 'A complement: subtract from 90°.',
     ask: 'Find the complement of 23° and the complement of 67°.',
     answer: '90 − 23 = 67°; 90 − 67 = 23°.',
@@ -357,7 +373,7 @@
     S.qArc = arcAt(ctx, R.B, R.C, R.A, { color: K.muted, label: '?', labelColor: K.muted, fill: 0, rpx: ARC_B(ctx) });
     await ctx.play(AnimGroup([
       a,
-      FadeOut([S.wedge, S.wedgeLab, S.dash, S.sqC, S.wallArc, S.sqD, ...S.rows].filter(hasKid), { runTime: 0.7 }),
+      FadeOut([...(S.wedges || []), S.wallArc, S.sqD, ...S.rows].filter(hasKid), { runTime: 0.7 }),
     ]));
     await ctx.play(S.qArc.show());
   });
@@ -378,17 +394,18 @@
     const g = await ctx.ask(w, { default: 'd157' });
     tints(ctx, TT.abc);
     const how = 'A protractor at B reads 180 along BA and 23 on the ramp';
-    if (g === 'd157') ctx.say(`157°. ${how}, so ∡ABC = 180 − 23 = 157°.`, 'Both angles at the foot.');
-    else if (g === 'd67') ctx.say(`67 would make 90 with 23. But ${how.charAt(0).toLowerCase() + how.slice(1)}: ∡ABC = 180 − 23 = 157°.`, 'Both angles at the foot.');
-    else if (g === 'd180') ctx.say('180° is the whole straight ground; the ramp takes 23° of it, so ∡ABC = 180 − 23 = 157°.', 'Both angles at the foot.');
-    else ctx.say('23° is the angle on the house side; ∠ABC opens the other way: 180 − 23 = 157°.', 'Both angles at the foot.');
+    const res = fx(`${sp(MA('ABC'))}=180-23=${sp('157^{\\circ}')}`);
+    if (g === 'd157') ctx.say(`157°. ${how}, so ${res}.`, 'Both angles at the foot.');
+    else if (g === 'd67') ctx.say(`67 would make 90 with 23. But ${how.charAt(0).toLowerCase() + how.slice(1)}: ${res}.`, 'Both angles at the foot.');
+    else if (g === 'd180') ctx.say(`180° is the whole straight ground; the ramp takes 23° of it, so ${res}.`, 'Both angles at the foot.');
+    else ctx.say(`23° is the angle on the house side; ∠ABC opens the other way: ${fx(`180-23=${sp('157^{\\circ}')}`)}.`, 'Both angles at the foot.');
     await ctx.play(w.reveal('d157'));
     const pr = 2.4;
     S.prot = AN.protractor(ctx.scene, { at: R.B, r: pr, kind: 'half', base: 0, dir: 1, id: 'foot-prot', ticks: { label: 0 } });
     await ctx.play(S.prot.show({ runTime: 1 }));
     const ui = ctx.uiScale;
     const tl = (c, txt, dx, dy) => new Label(txt, { at: AN.polar(R.B, pr, c), dx: dx * ui, dy: dy * ui, size: ctx.narrow ? 16 : 19, color: K.coord, z: 28 });
-    S.teal = [tl(0, '0', 12, 16), tl(23, '23', ctx.narrow ? 14 : 18, ctx.narrow ? -18 : -8), ctx.narrow ? tl(180, '180', -20, -14) : tl(180, '180', -16, 16)];
+    S.teal = [tl(0, '0', 12, 16), tl(23, '23', ctx.narrow ? 4 : 2, -24), ctx.narrow ? tl(180, '180', -20, -14) : tl(180, '180', -16, 16)];
     S.arcB.set({ label: '' });
     await ctx.play(LaggedStart(S.teal.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.3 }));
     S.pinkArc = arcAt(ctx, R.B, R.C, R.A, { color: K.supp, label: 'measure', rpx: ARC_B(ctx) - 4, labelGap: ctx.narrow ? 36 : 14 });
@@ -397,7 +414,7 @@
 
   // ================================================================== supplementary: the name
   beat('supplementary', {
-    learn: 'The two angles at B fill the straight ground: 23 + 157 = 180. Two angles whose measures add up to 180° are called *supplementary*.',
+    learn: `The two angles at B fill the straight ground: ${fx(`${gd('23')}+${sp('157')}=180`)}. Two angles whose measures add up to 180° are called *supplementary*.`,
     teach: 'Supplementary: they add up to 180°.',
     ask: 'What are ∠ABC and ∠CBD called, and why?',
     answer: 'Supplementary: their measures add up to 180° (23 + 157 = 180), a straight angle.',
@@ -415,7 +432,7 @@
 
   // ================================================================== supplement-rule: subtract from 180
   beat('supplement-rule', {
-    learn: 'Take 23 from both sides again: 157 = 180 − 23. Each is the *supplement* of the other. Tip: c before s, as 90 before 180.',
+    learn: `Take 23 from both sides again: ${fx(`${sp('157')}=180-${gd('23')}`)}. Each is the *supplement* of the other. Tip: c before s, as 90 before 180.`,
     teach: 'A supplement: subtract from 180°.',
     ask: 'Find the supplement of 23° and the supplement of 157°. Which adds to 90°, complementary or supplementary?',
     answer: '180 − 23 = 157°; 180 − 157 = 23°. Complementary angles add to 90°, supplementary angles to 180°.',
@@ -439,7 +456,7 @@
   const KIND_CARDS = [
     { id: 'c1', text: 'the supplement of an acute angle', tag: '180° − acute' },
     { id: 'c2', text: 'the complement of an acute angle', tag: '90° − acute' },
-    { id: 'c3', text: 'an angle equal to its own supplement', tag: 'equals its supplement' },
+    { id: 'c3', text: 'an angle equal to its own supplement', tag: '180° − itself' },
   ];
   const KIND_BINS = [{ id: 'acute', text: 'acute' }, { id: 'right', text: 'right' }, { id: 'obtuse', text: 'obtuse' }];
   const KIND_KEY = { c1: 'obtuse', c2: 'acute', c3: 'right' };
@@ -489,7 +506,7 @@
     return `${cp(`${p.comp}^{\\circ}`)}\\ \\text{${p.compKind}}\\qquad ${sp(`${p.supp}^{\\circ}`)}\\ \\text{${p.suppKind}}`;
   };
   beat('kinds-live', {
-    learn: 'Is that so for every acute angle, not only 23°? Drag the gray ring on the gold ray to three new places. Watch the two partners.',
+    learn: 'Is it so for every acute angle? Drag the gray ring on the gold ray to three new places. Watch its complement and its supplement change.',
     teach: 'Drag the gray ring on the gold ray: 3 places.',
     ask: 'Try several acute angles. What kind is the complement each time? The supplement?',
     answer: 'The complement is always acute and the supplement always obtuse, whatever acute angle you start from.',
@@ -553,16 +570,26 @@
 
   // ================================================================== kinds-why: the reason for every acute angle
   beat('kinds-why', {
-    learn: 'Why every time? An acute angle is under 90°, so 180° minus it is over 90°: obtuse. And 90° minus it stays under 90°: acute.',
+    learn: `Why always? Call the acute angle x: it is under 90°. So ${fx(`180^{\\circ}-${gd('x')}`)} is over 90° (and under 180°): obtuse; ${fx(`90^{\\circ}-${gd('x')}`)} stays under 90°: acute.`,
     teach: 'Why it holds for every acute angle.',
     ask: 'Why is the supplement of an acute angle always obtuse?',
     answer: 'An acute angle is under 90°, so 180° minus it is more than 90° (and less than 180°): obtuse.',
   }, async (ctx) => {
-    tints(ctx);
+    tints(ctx, TT.xOnly);
     ctx.say();
-    const [, comp, supp] = S.kind.arcs;
+    const [gold, comp, supp] = S.kind.arcs, ui = ctx.uiScale;
+    // the gold angle is called x; the counter gives its row to the inequality x < 90°, which turns into 180° − x > 90°
+    const rowH = Math.round((ctx.narrow ? 30 : 34) * ui), yTop = ctx.insets.top + 6 * ui + rowH;
+    const plan = rowsPlan(ctx, [{ tex: `180^{\\circ}-${gd('x')}>90^{\\circ}` }, { tex: `90^{\\circ}-${gd('x')}<90^{\\circ}` }]);
+    const rows = rowsMake(ctx, plan, yTop);
+    const from = new Label(`${gd('x')}<90^{\\circ}`, { space: 'hud', at: rows[0].at.slice(), size: plan.size, color: K.text, z: 30 });
+    gold.set({ label: 'x' });
+    await ctx.play(AnimGroup([FadeOut([S.kind.count].filter(hasKid), { runTime: 0.5 }), Write(from, { runTime: 0.8 }), gold.flash()]));
+    await ctx.wait(0.3);
+    await ctx.play(TransformMatchingTex(from, rows[0], { runTime: 1.2 }));
     await ctx.play(supp.flash());
-    await ctx.play(comp.flash());
+    await ctx.play(AnimGroup([Write(rows[1], { runTime: 0.9 }), comp.flash()]));
+    S.kind.mobs.push(...rows);
   });
 
   // ================================================================== chain-setup, chain, chain-why
@@ -597,8 +624,8 @@
   });
 
   beat('chain', {
-    learn: 'By the transitive property, a = b and b = c give a = c. What is true of ∠A and ∠C? Tap Complementary, Equal or Supplementary.',
-    teach: 'Tap what is true of ∠A and ∠C.',
+    learn: `Equals pass along: ${nb('a = b')}, ${nb('b = c')} give ${nb('a = c')}. Does complementary? Tap what ∠A and ∠C are: Complementary, Equal or Supplementary.`,
+    teach: 'Tap one of the three boxes below.',
     ask: '∠A and ∠B are complementary, ∠B and ∠C are complementary, ∡A = 42°. Find ∡B and ∡C. Are ∠A and ∠C complementary?',
     answer: '∡B = 48°, ∡C = 42°. No (42 + 42 = 84); they are equal.',
   }, async (ctx) => {
@@ -641,7 +668,8 @@
   });
 
   // ================================================================== chain-drag: was 42 special?
-  const chainRow = (a) => `${mA(cp('A'))}=${cp(`${a}^{\\circ}`)}\\qquad ${mA(gd('B'))}=${gd(`${R.complement(a)}^{\\circ}`)}\\qquad ${mA(cp('C'))}=${cp(`${a}^{\\circ}`)}`;
+  // the three measures in one row; on a phone the gaps are narrower (sep), and the size shrinks until it keeps 16 px from each edge
+  const chainRow = (a, sep = '\\qquad ') => `${mA(cp('A'))}=${cp(`${a}^{\\circ}`)}${sep}${mA(gd('B'))}=${gd(`${R.complement(a)}^{\\circ}`)}${sep}${mA(cp('C'))}=${cp(`${a}^{\\circ}`)}`;
   beat('chain-drag', {
     learn: 'Was 42° special? Drag the gray ring at the tip of ∠A to three new sizes. Its partners follow; watch the measures at the top.',
     teach: 'Drag the gray ring on ∠A: 3 sizes.',
@@ -656,11 +684,14 @@
     await ctx.play(AnimGroup([S.opts ? S.opts.hide() : null, gone.length ? FadeOut(gone, { runTime: 0.6 }) : null].filter(Boolean)));
     S.opts = null; S.rows = null;
     const y = rowsAbove(ctx, S.chainPlan, S.chainSpec) + lineH(ctx) / 2;
-    const row = new Label(chainRow(CHAIN.a), { space: 'hud', at: [centerX(ctx), y], size: ctx.narrow ? 17 : 21, z: 30 });
+    const sep = ctx.narrow ? '\\quad ' : '\\qquad ', cx = centerX(ctx), room = 2 * Math.min(cx, ctx.size.w - cx) - 32;
+    let rsize = ctx.narrow ? 17 : 21;
+    while (rsize > 12 && W.measure(chainRow(80, sep), { tex: true, size: rsize * ui }).w > room) rsize -= 1;
+    const row = new Label(chainRow(CHAIN.a, sep), { space: 'hud', at: [cx, y], size: rsize, z: 30 });
     const count = T(`sizes tried: ${Math.min(st.places.length, 3)} of 3`, [centerX(ctx), ctx.size.h - ctx.insets.bottom - S.chainSpec.ins.bottom / 2], { size: ctx.narrow ? 14 : 16, color: K.muted });
     S.chainLive = { row, count };
     await ctx.play(LaggedStart([Write(row, { runTime: 0.9 }), FadeIn(count, { runTime: 0.5 })], { lagRatio: 0.5 }));
-    const setA = (a) => { ang[0].fan.set('b', a); ang[1].fan.set('b', R.complement(a)); ang[2].fan.set('b', a); row.setContent(chainRow(a)); };
+    const setA = (a) => { ang[0].fan.set('b', a); ang[1].fan.set('b', R.complement(a)); ang[2].fan.set('b', a); row.setContent(chainRow(a, sep)); };
     const tell = (a) => {
       const n = st.places.length;
       count.setContent(`sizes tried: ${Math.min(n, 3)} of 3`);
@@ -692,8 +723,9 @@
   });
 
   // ================================================================== equal-complements: the theorem, stated
-  const THEOREM_C = 'Complements of the same angle (or of equal angles) are equal.';
-  const THEOREM_S = 'Supplements of the same angle (or of equal angles) are equal.';
+  const THEOREM_C = 'If two angles are complements of one angle, or of two equal angles, then they are equal.';
+  const THEOREM_S = 'If two angles are supplements of one angle, or of two equal angles, then they are equal.';
+  const SKIPPED = 'or of two equal angles';
   const NAMED_C = `Complement Theorem: ${THEOREM_C.charAt(0).toLowerCase() + THEOREM_C.slice(1)}`;
   const NAMED_S = `Supplement Theorem: ${THEOREM_S.charAt(0).toLowerCase() + THEOREM_S.slice(1)}`;
   const textH = (ctx, s, size, width) => W.measure(s, { size: size * ctx.uiScale, width }).h;
@@ -761,12 +793,13 @@
 
   // ================================================================== proof-goal: what we need, and the idea, before any step
   beat('proof-goal', {
-    learn: 'A proof must cover every angle. We want ∡A = ∡C, knowing only two sums of 90°. What if each were written using ∡B?',
+    learn: `We can’t try every size, so we reason: ${fx(`${MA('A')}+${gd(MA('B'))}=90^{\\circ}`)} and ${fx(`${MA('C')}+${gd(MA('B'))}=90^{\\circ}`)}. Can we write ∡A and ∡C using ∡B?`,
     teach: 'The goal: ∡A = ∡C. Ask how to get there.',
     ask: 'We know ∡A + ∡B = 90° and ∡C + ∡B = 90°. How could you show ∡A = ∡C?',
     answer: 'Write each one using ∡B: both come out as 90° − ∡B, so they must be equal.',
   }, async (ctx) => {
-    tints(ctx, TT.cA, TT.cB, TT.cC);
+    // ∡B is the idea: three tints at most, so only it is colored in the words
+    tints(ctx, TT.cB);
     ctx.say();
     const F = S.fig5Arcs;
     S.goal = new Label(`${mA(cp('A'))}=${mA(cp('C'))}\\ ?`, { at: [1.0, -1.2], dy: 26 * ctx.uiScale, size: ctx.narrow ? 18 : 21, z: 30 });
@@ -789,7 +822,7 @@
   });
 
   beat('theorem5', {
-    learn: 'Watch step 2 become step 3: ∡B moves to the other side, leaving ∡A and ∡C alone. What allows that? Tap a reason below.',
+    learn: 'Watch step 2 become step 3: ∡B moves across, leaving ∡A and ∡C alone. What allows that? Tap Subtraction, Substitution or Division.',
     teach: 'Tap the reason for step 3 below.',
     ask: 'Which property gives step 3?',
     answer: 'Subtraction: ∡B is subtracted from both sides of each equation in step 2.',
@@ -804,7 +837,7 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'sub' });
     tints(ctx, TT.cB);
-    if (g === 'sub') ctx.say('Yes: subtract ∡B from both sides of each equation in step 2, as when solving an equation. Both become 90° − ∡B.', 'Step 3: subtraction.');
+    if (g === 'sub') ctx.say(`Yes: subtract ∡B from both sides of each equation in step 2, as when solving an equation. Both become ${fx(`90^{\\circ}-${gd(MA('B'))}`)}.`, 'Step 3: subtraction.');
     else if (g === 'subst') ctx.say('Nothing is swapped in yet; that’s step 4. Step 3 subtracts ∡B from both sides of each equation in step 2.', 'Step 3: subtraction.');
     else ctx.say('Nothing is divided. Step 3 subtracts ∡B from both sides of each equation in step 2, so each side loses the same amount.', 'Step 3: subtraction.');
     await ctx.play(w.reveal('sub'));
@@ -814,12 +847,12 @@
   });
 
   beat('proof-end', {
-    learn: 'Both lines of step 3 end in 90° − ∡B, so one can take the other’s place, a *substitution*. Step 4: ∡A = ∡C. Proved.',
+    learn: `Both lines of step 3 end in ${nb('90° − ∡B')}, so ∡C can replace ${nb('90° − ∡B')} in the first line: a *substitution*. Step 4: ${fx(`${cp(MA('A'))}=${cp(MA('C'))}`)}. Proved.`,
     teach: 'Step 4: substitution. Proved.',
     ask: 'Why does step 4 follow from step 3?',
     answer: 'Both measures equal the same number, 90° − ∡B, so either can be put in place of the other: ∡A = ∡C.',
   }, async (ctx) => {
-    tints(ctx, TT.cA, TT.cB, TT.cC);
+    tints(ctx, TT.cA, TT.cC);
     ctx.say();
     const p = S.proof, { tsize, tw, th } = S.thmFit;
     await ctx.play(S.opts.hide());
@@ -830,12 +863,14 @@
     await ctx.play(p.flash('s4'));
     const b = p.rowBox('s4');
     S.thm = T(THEOREM_C, [ctx.narrow ? centerX(ctx) : b.x + b.w / 2, b.y + b.h + 14 * ctx.uiScale + th / 2], { size: tsize, width: tw, z: 30 });
-    await ctx.play(Write(S.thm, { runTime: 1.8 }));
+    // on a phone the theorem comes down onto the figure, which step 4 no longer needs: the figure fades as it writes
+    const off = ctx.narrow ? S.fig5.filter(hasKid) : [];
+    await ctx.play(AnimGroup([Write(S.thm, { runTime: 1.8 }), off.length ? FadeOut(off, { runTime: 0.8 }) : null].filter(Boolean)));
   });
 
   // ================================================================== confess: the skipped case
   beat('confess', {
-    learn: 'I have to confess: the theorem also says “or of equal angles”, and that proof skipped it. It used one ∠B, not two equal angles.',
+    learn: 'I have to confess: the theorem also says “or of two equal angles”, and that proof skipped it. It used one ∠B, not two equal angles.',
     teach: 'The skipped case: equal angles.',
     ask: 'Which case of the theorem did the proof leave out?',
     answer: 'Two angles that are complements of two different angles which are equal to each other.',
@@ -846,7 +881,7 @@
     const t = theoremTop(ctx, NAMED_C);
     S.thm = t.mob; S.thmH = t.h;
     await ctx.play(Write(S.thm, { runTime: 1.6 }));
-    await ctx.play(LG.highlight(S.thm, '(or of equal angles)', { color: K.text, runTime: 0.9 }));
+    await ctx.play(LG.highlight(S.thm, SKIPPED, { color: K.text, runTime: 0.9 }));
     await ctx.play(Indicate(S.thm, { scale: 1.04, runTime: 0.7 }));
   });
 
@@ -855,18 +890,18 @@
   const SUPP_V = [[0, 2.6], [0, 0]];
   const suppSpec = (ins) => ({ x0: -2.5, x1: 2.5, y0: -0.2, y1: 4.5, topPx: 10, botPx: 10, ins });
   beat('supp-theorem', {
-    learn: 'The same is true for 180°: the Supplement Theorem. Below, the gold angles B and D are equal; the pink A and C are their supplements.',
+    learn: 'Supplements work alike: the Supplement Theorem. The gold ∠B and ∠D are equal; the pink A and C are their supplements.',
     teach: 'The Supplement Theorem.',
     ask: 'State the Supplement Theorem. In the picture, which angles are given equal?',
-    answer: 'Supplements of the same angle (or of equal angles) are equal. ∠B and ∠D are given equal; ∠A and ∠C are their supplements.',
+    answer: 'If two angles are supplements of one angle, or of two equal angles, then they are equal. ∠B and ∠D are given equal; ∠A and ∠C are their supplements.',
   }, async (ctx) => {
-    tints(ctx);
+    tints(ctx, TT.gB, TT.gD);
     ctx.say();
     const t = theoremTop(ctx, NAMED_S);
     await ctx.play(FadeOut(S.thm, { runTime: 0.5 }));
     S.thm = t.mob; S.thmH = t.h;
     await ctx.play(Write(S.thm, { runTime: 1.6 }));
-    await ctx.play(LG.highlight(S.thm, '(or of equal angles)', { color: K.text, runTime: 0.7 }));
+    await ctx.play(LG.highlight(S.thm, SKIPPED, { color: K.text, runTime: 0.7 }));
     camNow(ctx, suppSpec({ top: Math.ceil(t.h + 16 * ctx.uiScale) }));
     // two straight lines: on each, a gold angle (B, then D, both 50°) and its pink supplement (A, then C)
     const size = ctx.narrow ? 16 : 18;
@@ -877,6 +912,24 @@
       return { fan, arcs: [g, s], mobs: [...fan.mobs, g, s] };
     });
     await ctx.play(LaggedStart(S.suppFig.map((f) => AnimGroup([f.fan.show({ lag: 0.15 }), ...f.arcs.map((a) => a.show())])), { lagRatio: 0.5 }));
+    // not only for 50°: the letters give way to measures, the two gold angles turn together (50° → 30° → 130° → 50°)
+    // and the pink supplements follow, equal at every moment; then the letters come back for the proof
+    const arcs = S.suppFig.flatMap((f) => f.arcs), names = ['B', 'A', 'D', 'C'];
+    const setGold = (d) => S.suppFig.forEach((f) => f.fan.set('r1', d));
+    const STOPS = [SUPP_DEG, 30, 130, SUPP_DEG];
+    const legs = STOPS.slice(1).map((d, i) => Math.abs(d - STOPS[i])), total = legs.reduce((a, b) => a + b, 0);
+    // each leg eases in and out (quintic), so the turn pauses a moment at 30° and at 130°
+    const ease = (u) => u * u * u * (u * (6 * u - 15) + 10);
+    const along = (t) => {
+      let s = t * total;
+      for (let i = 0; i < legs.length; i++) { if (s <= legs[i]) return STOPS[i] + (STOPS[i + 1] - STOPS[i]) * ease(s / legs[i]); s -= legs[i]; }
+      return STOPS[STOPS.length - 1];
+    };
+    arcs.forEach((a) => a.set({ label: (m) => `${Math.round(m)}^{\\circ}` }));
+    await ctx.wait(0.5);
+    await ctx.play(new Anim({ runTime: 3.2, rateFunc: (t) => t }, { update: (t) => setGold(along(t)), finish: () => setGold(SUPP_DEG) }));
+    await ctx.wait(0.3);
+    arcs.forEach((a, i) => a.set({ label: `\\mathit{${names[i]}}` }));
   });
 
   // ================================================================== supp-proof, supp-gap, supp-proof-end
@@ -893,7 +946,7 @@
     ];
   };
   beat('supp-proof', {
-    learn: 'Here is the skipped case, for supplements; the same steps with 90° prove it for complements. Steps 1 to 3 go as before, with 180°.',
+    learn: 'Now the skipped case, equal angles, for supplements (put 90° for 180° and it covers complements). Steps 1 to 3 go as before.',
     teach: 'Supplements of equal angles: steps 1 to 3.',
     ask: 'How do steps 1 to 3 compare with the first proof?',
     answer: 'They are the same steps with 180° in place of 90°: given, the definition of supplementary, subtraction.',
@@ -1011,7 +1064,7 @@
 
   // ================================================================== your-turn, your-turn-why
   beat('your-turn', {
-    learn: 'Your turn. An angle and its supplement, twice as big, fill the line at O. How big is the angle? Tap 45°, 60°, 90° or 120°, then ›.',
+    learn: 'Your turn. An angle’s supplement is twice as big as the angle. How big is the angle? Tap 45°, 60°, 90° or 120°, then ›.',
     teach: 'Tap 45°, 60°, 90° or 120° below.',
     ask: 'Find the angle whose supplement is twice the angle. Why doesn’t 90° work?',
     answer: '60°: its supplement 120° is twice 60°. 90° and its supplement are equal, not one twice the other.',
@@ -1020,7 +1073,7 @@
     await wipe(ctx);
     ctx.say();
     const w = (S.opts = options(ctx, [{ id: 'd45', text: '45°' }, { id: 'd60', text: '60°' }, { id: 'd90', text: '90°' }, { id: 'd120', text: '120°' }], { markWrong: true }));
-    const plan = (S.ytPlan = rowsPlan(ctx, [{ tex: `${gd('x')}+${sp('2x')}=180` }, { tex: 'x=60' }]));
+    const plan = (S.ytPlan = rowsPlan(ctx, [{ tex: `${gd('x')}+${sp('2x')}=180` }, { tex: `${gd('x')}=${gd('60')}` }]));
     const spec = { x0: -5, x1: 5, y0: 0, y1: 3.6, topPx: 18, botPx: 40, ins: { bottom: w.inset().bottom, top: plan.height + 8 } };
     camNow(ctx, spec);
     const O = [0, 0];
@@ -1119,7 +1172,7 @@
     learn: 'Four things to keep. Both words describe a pair of angles, never one or three: complementary, 90° in all; supplementary, 180°.',
     teach: 'What to keep from this lesson.',
     ask: 'State the two definitions and the two theorems of this lesson.',
-    answer: 'Complementary: two angles whose measures add up to 90°; supplementary: 180°. Complements (and supplements) of the same angle, or of equal angles, are equal.',
+    answer: 'Complementary: two angles whose measures add up to 90°; supplementary: 180°. Two angles that are complements (or supplements) of one angle, or of two equal angles, are equal.',
   }, async (ctx) => {
     tints(ctx);
     await wipe(ctx, 0.8);
