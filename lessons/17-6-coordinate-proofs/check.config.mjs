@@ -7,12 +7,13 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 const PAGE = [[-4, -5.4], [4, 5]];
 const RECT = [[-1.6, -1.6], [8.4, 5.6]];
 const TRI = [[-1.6, -1.6], [7.8, 5.6]];
-const PG = [[-1.6, -1.6], [9.4, 5]];
+const PG = [[-1.6, -1.6], [10, 5]];
 const BOXES = {
   descartes: PAGE, idea: PAGE, 'proof-guess': PAGE, resolve: PAGE,
   'rect-given': RECT, 'place-guess': RECT, letters: RECT, 'c-guess': RECT, 'any-rect': RECT, 'ac-x': RECT, 'ac-y': RECT, 'ac-simplify': RECT,
   'db-x': RECT, 'db-y': RECT, 'db-simplify': RECT, equal: RECT,
-  'mid-given': TRI, place2: TRI, 'm-guess': TRI, 'n-mid': TRI, 'slopes-idea': TRI, 'slope-mn': TRI, 'slope-run': TRI, 'slope-zero': TRI, parallel: TRI, 'drag-c': TRI,
+  'mid-given': TRI, place2: TRI, 'm-guess': TRI, 'n-mid': TRI, 'n-same': TRI, 'slopes-idea': TRI, 'slopes-tool': TRI, 'slope-mn': TRI, 'slope-run': TRI,
+  'slope-top': TRI, 'slope-bottom': TRI, parallel: TRI, 'drag-c': TRI,
   pgram: PG, 'your-turn': PG, 'your-turn-why': PG,
   teaser: [[-5, -4.6], [5, 4.8]],
 };

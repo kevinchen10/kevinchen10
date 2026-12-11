@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -146,8 +146,8 @@ const lbl = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')]
 const hasL = async (page, s) => { const t = await lbl(page); assert.ok(t.some((x) => x.includes(s)), `${s} not in ${t.join('|')}`); };
 const at = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); };
 const ORDER = ['quote', 'descartes', 'idea', 'proof-guess', 'procedure', 'rect-given', 'place-guess', 'letters', 'c-guess', 'any-rect',
-  'ac-x', 'ac-y', 'ac-simplify', 'db-x', 'db-y', 'db-simplify', 'equal', 'mid-given', 'place2', 'm-guess', 'n-mid', 'slopes-idea',
-  'slope-mn', 'slope-run', 'slope-zero', 'parallel', 'drag-c', 'pgram', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+  'ac-x', 'ac-y', 'ac-simplify', 'db-x', 'db-y', 'db-simplify', 'equal', 'mid-given', 'place2', 'm-guess', 'n-mid', 'n-same', 'slopes-idea',
+  'slopes-tool', 'slope-mn', 'slope-run', 'slope-top', 'slope-bottom', 'parallel', 'drag-c', 'pgram', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
 
 test('the hook: the stand-in page names its original; the held guess is saved without a reveal', async () => {
   const { ctx, page, errors } = await guessWith(LAPTOP, 'proof-guess', 'one');
@@ -160,7 +160,7 @@ test('the hook: the stand-in page names its original; the held guess is saved wi
 });
 
 test('the rectangle: placement and C guesses explain each wrong pick; corners A(0, 0), B(a, 0), C(a, b), D(0, b)', async () => {
-  for (const [opt, re] of [['center', /^Centered axes keep every corner off both axes/], ['off', /^Then no corner touches an axis/], ['corner', /^Right: with O at A and the x-axis along AB/]]) {
+  for (const [opt, re] of [['center', /^Centered axes keep every corner off both axes/], ['off', /^Then at most one side can lie on an axis/], ['corner', /^Right: with O at A and the x-axis along AB/]]) {
     const o = await guessWith(LAPTOP, 'place-guess', opt);
     assert.match(await captionOf(o.page), re);
     await o.ctx.close();
@@ -213,7 +213,7 @@ test('the computation: each step moves the symbols, from the Distance Formula to
 });
 
 test('the triangle: M(b/2, c/2), N((a + b)/2, c/2), slope of MN 0; dragging C keeps it 0', async () => {
-  for (const [opt, re] of [['bc', /^Both coordinates are averaged, not only y/], ['ac', /^M is on AC, not on AB/], ['half', /^Right: the Midpoint Formula averages A\(0, 0\) and C\(b, c\)/]]) {
+  for (const [opt, re] of [['bc', /^Both coordinates are averaged, not only y/], ['ac', /^M is on AC, not on AB/], ['half', /^Right: the Midpoint Formula averages/]]) {
     const o = await guessWith(LAPTOP, 'm-guess', opt);
     assert.match(await captionOf(o.page), re);
     await o.ctx.close();
@@ -221,12 +221,22 @@ test('the triangle: M(b/2, c/2), N((a + b)/2, c/2), slope of MN 0; dragging C ke
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await at(page, 'n-mid');
   await hasL(page, 'C(b,c)');
+  // the Midpoint Formula with B's and C's coordinates in it (a fraction reads bottom first)
+  await hasL(page, 'N=(2a+b,20+c)');
+  await at(page, 'n-same');
+  await hasL(page, 'N=(2a+b,2c)');
+  // the question waits alone; the next beat names the tool
   await at(page, 'slopes-idea');
-  assert.match(await captionOf(page), /parallel exactly when their slopes are equal/);
-  await at(page, 'slope-zero');
+  assert.doesNotMatch(await captionOf(page), /slopes are equal/);
+  assert.equal(await page.evaluate(() => document.body.dataset.mode), 'done');
+  await at(page, 'slopes-tool');
+  assert.match(await captionOf(page), /^Slopes do it\. By the Parallel Slopes Theorem, lines that aren't vertical are parallel exactly when their slopes are equal/);
+  await at(page, 'slope-top');
+  assert.ok((await lbl(page)).some((x) => x === 'mMN=2a+b−2b0'), (await lbl(page)).join('|'));
+  await at(page, 'slope-bottom');
   assert.ok((await lbl(page)).some((x) => x === 'mMN=2a0=0'), (await lbl(page)).join('|'));
   await at(page, 'parallel');
-  await hasL(page, 'mAB=');
+  await hasL(page, 'mAB=a−00−0=0');
   await at(page, 'drag-c');
   assert.equal(await nextLocked(page), true);
   const slope = async () => (await lbl(page)).find((x) => /^mMN=/.test(x));
@@ -242,13 +252,26 @@ test('the triangle: M(b/2, c/2), N((a + b)/2, c/2), slope of MN 0; dragging C ke
   await ctx.close();
 });
 
+test('on a phone M and N keep only their names on the figure; their coordinates are lines in the column', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  await at(page, 'm-guess');
+  await page.locator('[data-opt="half"]').first().click(); await finishGuess(page);
+  await hasL(page, 'M=(2b,2c)');
+  await at(page, 'slope-mn');
+  await hasL(page, 'M=(2b,2c)'); await hasL(page, 'N=(2a+b,2c)');
+  const t = await lbl(page);
+  assert.ok(!t.some((x) => /^M\(/.test(x) || /^N\(/.test(x)), t.join('|'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('your turn: the diagonals bisect each other; "equal" gets a red cross and its own explanation beat', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'equal');
   assert.match(await captionOf(a.page), /^Tempting, but no\. The next step shows why\./);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   for (const s of ['D(b,c)', 'C(a+b,c)', 'B(a,0)']) await hasL(a.page, s);
   await at(a.page, 'your-turn-why');
-  assert.match(await captionOf(a.page), /^A shared midpoint isn't the same as equal lengths/);
+  assert.match(await captionOf(a.page), /^A shared midpoint isn't equal lengths\. Only with D straight above A, a rectangle, are AC and DB equal/);
   const t = await lbl(a.page);
   // D ends at (3.5, 3): AC from (0, 0) to (8.5, 3) and DB from (3.5, 3) to (5, 0) differ; the midpoint stays (4.25, 1.5)
   assert.equal(t.find((x) => /^AC=/.test(x)), 'AC=9.01');

@@ -84,8 +84,13 @@
   const MNT = teal('m_{MN}');
   const SL1 = `${MNT} = \\dfrac{${half(pink('c'))} - ${half(pink('c'))}}{x_2 - x_1}`;
   const SL2 = `${MNT} = \\dfrac{${half(pink('c'))} - ${half(pink('c'))}}{${half(`${gold('a')} + ${lav('b')}`)} - ${half(lav('b'))}}`;
+  const SLT = `${MNT} = \\dfrac{0}{${half(`${gold('a')} + ${lav('b')}`)} - ${half(lav('b'))}}`;
   const SL3 = `${MNT} = \\dfrac{0}{${half(gold('a'))}} = ${teal('0')}`;
   const SLAB = `${teal('m_{AB}')} = \\dfrac{0 - 0}{${gold('a')} - 0} = ${teal('0')}`;
+  // the Midpoint Formula (17.5's form), then N found from it
+  const MFN = '\\text{midpoint: } \\left(\\tfrac{x_1 + x_2}{2},\\ \\tfrac{y_1 + y_2}{2}\\right)';
+  const NF0 = '\\mathrm{N} = \\left(\\tfrac{x_1 + x_2}{2},\\ \\tfrac{y_1 + y_2}{2}\\right)';
+  const NF1 = `\\mathrm{N} = \\left(${half(`${gold('a')} + ${lav('b')}`)},\\ ${half(`0 + ${pink('c')}`)}\\right)`;
   const MIDP = teal(`\\left(\\tfrac{a + b}{2},\\ \\tfrac{c}{2}\\right)`);
 
   // the points' coordinates in letters
@@ -96,6 +101,7 @@
     Dbc: `(${lav('b')},\\ ${pink('c')})`, Cabc: `(${gold('a')} + ${lav('b')},\\ ${pink('c')})`,
     q: gray('(?,\\ ?)'),
   };
+  const MLINE = `\\mathrm{M} = ${LAB.M}`, NLINE = `\\mathrm{N} = ${LAB.N}`;
 
   // ================================================================== the hook: Descartes's page
   beat('descartes', {
@@ -113,7 +119,7 @@
   });
 
   beat('idea', {
-    learn: 'His idea: let coordinates and algebra find facts that used to take cleverness, like spotting the right pair of congruent triangles.',
+    learn: 'His idea: let algebra find facts that took cleverness, like the congruent triangles we used to prove a rectangle\'s diagonals equal.',
     teach: 'Find the two gray triangles.',
     ask: 'What cleverness did our earlier proof that a rectangle\'s diagonals are equal need?',
     answer: 'It had to spot the overlapping triangles DAB and CBA, which contain the two diagonals, and prove them congruent by S.A.S. Descartes\'s idea was to let coordinates and algebra find such facts instead.',
@@ -127,9 +133,9 @@
 
   const PROOF = [{ id: 'all', text: 'Yes, for every rectangle at once' }, { id: 'one', text: 'No, it checks one rectangle' }, { id: 'grid', text: 'Only whole-number rectangles' }];
   beat('proof-guess', {
-    learn: 'A *coordinate proof* names points with letters, like (a, b), and computes. Can one computation prove a fact for every rectangle?',
+    learn: 'A *coordinate proof* writes each corner\'s coordinates in letters, like (a, b), then computes. Can that cover every rectangle?',
     teach: 'Tap one of the three boxes below.',
-    ask: 'A coordinate proof names points with letters and computes. Can one computation prove a fact about every rectangle?',
+    ask: 'A coordinate proof writes each corner\'s coordinates in letters, then computes. Can one computation cover every rectangle?',
     answer: 'Held until the end of the lesson: yes. Letters such as a and b stand for any lengths, so one computation with them covers every rectangle at once.',
   }, async (ctx) => {
     paint(ctx);
@@ -198,7 +204,7 @@
   const PLACE_SAY = {
     corner: 'Right: with O at A and the x-axis along AB, three corners touch an axis, and four of their coordinates are 0.',
     center: 'Centered axes keep every corner off both axes, so no coordinate is 0. With O at A and the x-axis along AB, four are 0.',
-    off: 'Then no corner touches an axis, so no coordinate is 0. With O at A and the x-axis along AB, four of them are.',
+    off: 'Then at most one side can lie on an axis, so few coordinates are 0. With O at A and the x-axis along AB, four of them are.',
   };
   beat('place-guess', {
     learn: 'Step 1: where should the axes go? Zeros make algebra short, so we want as many coordinates as possible to be 0. Tap a box below.',
@@ -219,7 +225,7 @@
   });
 
   beat('letters', {
-    learn: 'Let the rectangle be $a$ wide and $b$ tall, where $a$ and $b$ stand for any positive numbers. Then A is (0, 0), B is $(a,\\ 0)$ and D is $(0,\\ b)$.',
+    learn: 'Step 2: name the corners. Let the rectangle be $a$ wide and $b$ tall (any positive numbers): A is (0, 0), B is $(a,\\ 0)$, D is $(0,\\ b)$.',
     teach: 'Read the labels at A, B and D.',
     ask: 'With the origin at A and the x-axis along AB, what are the coordinates of A, B and D?',
     answer: 'If the rectangle is a wide and b tall (any positive numbers), A is (0, 0), B is (a, 0), a along the x-axis, and D is (0, b), b up the y-axis.',
@@ -265,12 +271,12 @@
   const shapesDone = () => (S.moves || 0) >= 3 && S.wide && S.tall;
   const RECT_DONE = 'One picture with letters stands for every one of these rectangles. Now let algebra measure the diagonals.';
   beat('any-rect', {
-    learn: 'C is now a white dot you can drag. Make the rectangle wide, tall or square: its corners are still $A(0,\\ 0)$, $B(a,\\ 0)$, $C(a,\\ b)$, $D(0,\\ b)$.',
+    learn: 'C is now a white dot you can drag. Make the rectangle wider than tall, then taller than wide: its corners keep the same letters.',
     teach: 'Drag the white dot at C.',
     ask: 'When the rectangle changes shape, do the letter coordinates A(0, 0), B(a, 0), C(a, b), D(0, b) still describe it?',
     answer: 'Yes: a and b just take new values (the readout shows them), so one picture with letters stands for every rectangle. AC and DB stay equal in every shape.',
   }, async (ctx) => {
-    paint(ctx);
+    paint(ctx, [TA, TBr]);
     ctx.say();
     S.moves = 0; S.wide = false; S.tall = false;
     await ctx.play(AnimGroup([S.cW.hide(), S.eqs.clear()]));
@@ -322,12 +328,12 @@
 
   // ---------------------------------------------------------------- the computation
   beat('ac-x', {
-    learn: 'Step 3: compute. Put A(0, 0) and C(a, b) into the Distance Formula, A as P₁ and C as P₂. Across, $x_2 - x_1$ is $a - 0$.',
+    learn: 'Step 3: compute. Put $\\mathrm{A}(0,\\ 0)$ as P₁ and $\\mathrm{C}(a,\\ b)$ as P₂ in the Distance Formula. The x part, $x_2 - x_1$, is C\'s minus A\'s: $a - 0$.',
     teach: 'Watch a and 0 fly into the formula.',
     ask: 'In the Distance Formula for AC, with A(0, 0) as P₁ and C(a, b) as P₂, what is x₂ − x₁?',
     answer: 'a − 0: C\'s x-coordinate minus A\'s.',
   }, async (ctx) => {
-    paint(ctx, [TA, ['x_2', K.gold, 'tex'], ['x_1', K.gold, 'tex']]);
+    paint(ctx, [TA, TBr]);
     ctx.say();
     await ctx.play(AnimGroup([S.ro.hide(), fadeOf([S.counter, ...S.hc.mobs], 0.4), E.tween(S.rc, { x: WD.C[0], y: WD.C[1] }, { runTime: 0.8 })]));
     S.eqs = eqsOf(ctx);
@@ -340,7 +346,7 @@
   });
 
   beat('ac-y', {
-    learn: 'Up, $y_2 - y_1$ is $b - 0$: C\'s y-coordinate minus A\'s.',
+    learn: 'The y part, $y_2 - y_1$, is C\'s minus A\'s: $b - 0$.',
     teach: 'Watch b and 0 fly into the formula.',
     ask: 'In the Distance Formula for AC, what is y₂ − y₁?',
     answer: 'b − 0: C\'s y-coordinate minus A\'s.',
@@ -363,19 +369,19 @@
   });
 
   beat('db-x', {
-    learn: 'Now DB, with D(0, b) as P₁ and B(a, 0) as P₂. Across, B\'s x-coordinate minus D\'s is $a - 0$ again.',
+    learn: 'Now DB, with $\\mathrm{D}(0,\\ b)$ as P₁ and $\\mathrm{B}(a,\\ 0)$ as P₂. The x part is B\'s minus D\'s: $a - 0$ again.',
     teach: 'Watch a and 0 fly into the formula.',
     ask: 'In the Distance Formula for DB, with D(0, b) as P₁ and B(a, 0) as P₂, what is x₂ − x₁?',
     answer: 'a − 0: B\'s x-coordinate minus D\'s.',
   }, async (ctx) => {
-    paint(ctx, [TDB, TA]);
+    paint(ctx, [TDB, TA, TBr]);
     ctx.say();
     await ctx.play(S.eqs.add(DF, { id: 'db', runTime: 0.6 }).anim);
     await ctx.play(S.eqs.replace('db', DBX, { extra: [S.pt.D.label, S.pt.B.label], key: [['P_1P_2', null], [null, 'DB'], ['x_2', null], ['x_1', null], [null, 'a'], [null, '0']], runTime: 1.3 }));
   });
 
   beat('db-y', {
-    learn: 'Up, B\'s y-coordinate minus D\'s is $0 - b$. It comes out negative, because B is lower than D.',
+    learn: 'For y, B\'s y-coordinate minus D\'s is $0 - b$. It\'s negative, because B is lower than D.',
     teach: 'Watch 0 and b fly into the formula.',
     ask: 'In the Distance Formula for DB, what is y₂ − y₁, and why is it negative?',
     answer: '0 − b, B\'s y-coordinate minus D\'s. It is negative because B is lower than D.',
@@ -436,15 +442,15 @@
       if (!(ctx.narrow && S.mIn)) { m.align = 'center'; return; }
       m.align = 'left'; m.dx = 6 * ctx.uiScale; m.dy = (tM()[1] / 2) * sc.cam.s;
     });
-    S.parQ = new Label(gray('\\parallel ?'), { at: () => FIG.lerp(FIG.mid(tM(), tN()), FIG.mid(tA(), tB()), 0.75), size: sizeOf(ctx, 20, 16), color: K.muted, z: 9 });
+    S.parQ = new Label(gray('\\parallel ?'), { at: () => FIG.lerp(FIG.mid(tM(), tN()), FIG.mid(tA(), tB()), 0.55), size: sizeOf(ctx, 20, 16), color: K.muted, z: 9 });
   };
   const triBox = () => WD.triBox;
 
   beat('mid-given', {
-    learn: 'Now a triangle. M and N are the midpoints of AC and BC. Prove that MN ∥ AB: the first half of the Midsegment Theorem.',
+    learn: 'Now a triangle. M and N are the midpoints of AC and BC. Prove that MN ∥ AB: the first part of the Midsegment Theorem.',
     teach: 'Read what is given and what to prove.',
     ask: 'In △ABC, M and N are the midpoints of AC and BC. What are we going to prove?',
-    answer: 'That the midsegment MN is parallel to the third side AB, the first half of the Midsegment Theorem.',
+    answer: 'That the midsegment MN is parallel to the third side AB, the first part of the Midsegment Theorem.',
   }, async (ctx) => {
     paint(ctx);
     await wipe(ctx);
@@ -461,10 +467,10 @@
   });
 
   beat('place2', {
-    learn: 'Same placement: O at A, x-axis along AB, so A is (0, 0) and B is $(a,\\ 0)$. C can be anywhere above, so it gets new letters: $(b,\\ c)$.',
+    learn: 'Same placement: A is (0, 0), B is $(a,\\ 0)$. C can be anywhere above: call it $(b,\\ c)$, new letters, $b$ across and $c$ up.',
     teach: 'Read the labels at A, B and C.',
     ask: 'With the origin at A and the x-axis along AB, what coordinates do A, B and C get?',
-    answer: 'A(0, 0) and B(a, 0) as before. C can be anywhere above the x-axis, so it needs two new letters: C(b, c).',
+    answer: 'A(0, 0) and B(a, 0) as before. C can be anywhere above the x-axis, so it needs two new letters: C(b, c), b across and c up. (This b is a new letter, not the rectangle\'s height.)',
   }, async (ctx) => {
     paint(ctx, [TA, TBt, TC]);
     ctx.say();
@@ -475,9 +481,9 @@
 
   const MQ = [{ id: 'half', text: '\\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)', tex: true }, { id: 'bc', text: '\\left(b,\\ \\tfrac{c}{2}\\right)', tex: true }, { id: 'ac', text: '\\left(\\tfrac{a}{2},\\ \\tfrac{c}{2}\\right)', tex: true }];
   const MQ_SAY = {
-    half: 'Right: the Midpoint Formula averages A(0, 0) and C(b, c). That gives $\\left(\\tfrac{0 + b}{2},\\ \\tfrac{0 + c}{2}\\right) = \\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)$.',
-    bc: 'Both coordinates are averaged, not only y. Averaging A(0, 0) and C(b, c) gives $\\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)$.',
-    ac: 'M is on AC, not on AB. Averaging A(0, 0) and C(b, c) gives $\\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)$.',
+    half: 'Right: the Midpoint Formula averages $\\mathrm{A}(0,\\ 0)$ and $\\mathrm{C}(b,\\ c)$. That gives $\\left(\\tfrac{0 + b}{2},\\ \\tfrac{0 + c}{2}\\right) = \\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)$.',
+    bc: 'Both coordinates are averaged, not only y. Averaging $\\mathrm{A}(0,\\ 0)$ and $\\mathrm{C}(b,\\ c)$ gives $\\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)$.',
+    ac: 'M is on AC, not on AB. Averaging $\\mathrm{A}(0,\\ 0)$ and $\\mathrm{C}(b,\\ c)$ gives $\\left(\\tfrac{b}{2},\\ \\tfrac{c}{2}\\right)$.',
   };
   beat('m-guess', {
     learn: 'Where is M, the midpoint of AC? Tap one of the three boxes below.',
@@ -498,42 +504,76 @@
     paint(ctx, [TBt, TC]);
     ctx.say(MQ_SAY[g] || MQ_SAY.half, 'M is (b/2, c/2).');
     await ctx.play(w.reveal('half'));
-    S.tpt.M.setLabel(LAB.M);
-    await ctx.play(Indicate(S.tpt.M.label, { scale: 1.2, runTime: 0.6 }));
+    if (ctx.narrow) {
+      // on a phone the figure keeps only the name; the coordinates go in the column, at its full size
+      S.mIn = false; S.tpt.M.setLabel(false);
+      await ctx.play(S.eqs.add(MLINE, { id: 'mc', runTime: 0.6 }).anim);
+    } else {
+      S.tpt.M.setLabel(LAB.M);
+      await ctx.play(Indicate(S.tpt.M.label, { scale: 1.2, runTime: 0.6 }));
+    }
     await ctx.wait(1);
   });
 
   beat('n-mid', {
-    learn: 'N averages B(a, 0) and C(b, c), so N is $\\left(\\tfrac{a + b}{2},\\ \\tfrac{c}{2}\\right)$. M and N have the same y-coordinate, $\\tfrac{c}{2}$.',
-    teach: 'Read the coordinates of N.',
-    ask: 'What are the coordinates of N, the midpoint of BC, and what do M and N have in common?',
-    answer: 'N = ((a + b)/2, c/2), the averages of B(a, 0) and C(b, c). M and N have the same y-coordinate, c/2.',
+    learn: 'N is the midpoint of BC, so the Midpoint Formula averages $\\mathrm{B}(a,\\ 0)$ and $\\mathrm{C}(b,\\ c)$: x with x, y with y.',
+    teach: 'Watch B\'s and C\'s coordinates fly in.',
+    ask: 'What does the Midpoint Formula give for N, the midpoint of BC, with B(a, 0) and C(b, c)?',
+    answer: '((a + b)/2, (0 + c)/2): B\'s and C\'s x-coordinates added and halved, and their y-coordinates added and halved.',
   }, async (ctx) => {
     paint(ctx, [TA, TBt, TC]);
     ctx.say();
     await ctx.play(S.mW.hide());
+    const a1 = S.eqs.note(MFN, { id: 'mf', runTime: 0.5 }).anim;
     await ctx.play(cam(ctx, triBox(), S.eqs.inset(), 0.5));
-    S.tpt.N.setLabel(LAB.N);
-    await ctx.play(Indicate(S.tpt.N.label, { scale: 1.2, runTime: 0.6 }));
-    await ctx.play(AnimGroup([Indicate(S.tpt.M.label, { scale: 1.15, runTime: 0.7 }), Indicate(S.tpt.N.label, { scale: 1.15, runTime: 0.7 })]));
+    await ctx.play(a1);
+    await ctx.play(S.eqs.add(NF0, { id: 'nc', runTime: 0.6 }).anim);
+    await ctx.play(S.eqs.replace('nc', NF1, { extra: [S.tpt.B.label, S.tpt.C.label], key: [['x_1', null], ['x_2', null], ['y_1', null], ['y_2', null], [null, 'a'], [null, 'b'], [null, '0'], [null, 'c']], runTime: 1.4 }));
   });
 
-  // the idea before the computation: what shows "parallel" in algebra? The question first, a pause, then the tool
-  const TOOL_SAY = 'Slopes do it: two lines that aren\'t vertical are parallel exactly when their slopes are equal. So compare the slopes of MN and AB.';
+  beat('n-same', {
+    learn: 'Adding 0 changes nothing, so N is $\\left(\\tfrac{a + b}{2},\\ \\tfrac{c}{2}\\right)$. M and N have the same y-coordinate, $\\tfrac{c}{2}$.',
+    teach: 'Watch 0 + c become just c.',
+    ask: 'What are the coordinates of N, and what do M and N have in common?',
+    answer: 'N = ((a + b)/2, c/2). M = (b/2, c/2), so M and N have the same y-coordinate, c/2.',
+  }, async (ctx) => {
+    paint(ctx, [TA, TBt, TC]);
+    ctx.say();
+    await ctx.play(S.eqs.replace('nc', NLINE, { key: [['0 +', null]], runTime: 1.1 }));
+    const mLab = ctx.narrow ? S.eqs.line('mc') : S.tpt.M.label;
+    if (!ctx.narrow) { S.tpt.N.setLabel(LAB.N); await ctx.play(Indicate(S.tpt.N.label, { scale: 1.2, runTime: 0.6 })); }
+    const nLab = ctx.narrow ? S.eqs.line('nc') : S.tpt.N.label;
+    await ctx.play(AnimGroup([Indicate(mLab, { scale: 1.15, runTime: 0.7 }), Indicate(nLab, { scale: 1.15, runTime: 0.7 })]));
+  });
+
+  // the idea before the computation: what shows "parallel" in algebra? The question alone first (it waits for Continue), then
+  // the tool, named
   beat('slopes-idea', {
     learn: 'How can algebra show that MN ∥ AB? Think of the number, from earlier in this chapter, that measures a line\'s direction.',
-    teach: 'Think: which number measures a line\'s direction?',
-    ask: 'Which tool from coordinate geometry shows that two lines are parallel?',
-    answer: 'Slope. By the Parallel Slopes Theorem, two lines that aren\'t vertical are parallel exactly when their slopes are equal, so we compare the slopes of MN and AB.',
+    teach: 'Think: what gives a line\'s direction?',
+    ask: 'Which number from coordinate geometry measures a line\'s direction, and could show that MN ∥ AB?',
+    answer: 'Slope. The next step names the theorem that links equal slopes to parallel lines.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
     await ctx.play(AnimGroup([flash(S.mn.line), flash(S.ts[0].line)]));
-    await ctx.wait(ctx.rebuilding ? 0 : 1.6);
-    ctx.say(TOOL_SAY, 'Equal slopes mean parallel lines.');
+  });
+
+  beat('slopes-tool', {
+    learn: 'Slopes do it. By the Parallel Slopes Theorem, lines that aren\'t vertical are parallel exactly when their slopes are equal.',
+    teach: 'Read the slope formula in gray.',
+    ask: 'Which tool shows that two lines are parallel, and why does it work?',
+    answer: 'Slope. By the Parallel Slopes Theorem, two lines that aren\'t vertical are parallel exactly when their slopes are equal, so we compare the slopes of MN and AB.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    // the Midpoint Formula has done its work; on a laptop N's coordinates now sit on the figure, so its line goes too
+    await ctx.play(AnimGroup([S.eqs.remove('mf'), ...(ctx.narrow ? [] : [S.eqs.remove('nc')])]));
     await ctx.play(S.eqs.note(SLN, { id: 'sl' }).anim);
   });
 
+  // where M's and N's coordinates are written: on the figure on a laptop, in the column on a phone
+  const mnSources = (ctx) => (ctx.narrow ? ['nc', 'mc'] : [S.tpt.N.label, S.tpt.M.label]);
   beat('slope-mn', {
     learn: 'Write MN\'s slope as $m_{MN}$. Its rise is N\'s y-coordinate minus M\'s: $\\tfrac{c}{2} - \\tfrac{c}{2}$.',
     teach: 'Watch the two y-coordinates fly in.',
@@ -543,7 +583,7 @@
     paint(ctx, [TMN, TC]);
     ctx.say();
     await ctx.play(S.eqs.add(SL, { id: 'mn', runTime: 0.6 }).anim);
-    await ctx.play(S.eqs.replace('mn', SL1, { extra: [S.tpt.N.label, S.tpt.M.label], key: [['m', 'm'], [null, 'MN'], ['y_2 - y_1', null], [null, '\\tfrac{c}{2} - \\tfrac{c}{2}']], runTime: 1.3 }));
+    await ctx.play(S.eqs.replace('mn', SL1, { extra: mnSources(ctx), key: [['m', 'm'], [null, 'MN'], ['y_2 - y_1', null], [null, '\\tfrac{c}{2} - \\tfrac{c}{2}']], runTime: 1.3 }));
   });
 
   beat('slope-run', {
@@ -554,16 +594,27 @@
   }, async (ctx) => {
     paint(ctx, [TA, TBt]);
     ctx.say();
-    await ctx.play(S.eqs.replace('mn', SL2, { extra: [S.tpt.N.label, S.tpt.M.label], key: [['x_2 - x_1', null], [null, '\\tfrac{a + b}{2} - \\tfrac{b}{2}']], runTime: 1.3 }));
+    await ctx.play(S.eqs.replace('mn', SL2, { extra: mnSources(ctx), key: [['x_2 - x_1', null], [null, '\\tfrac{a + b}{2} - \\tfrac{b}{2}']], runTime: 1.3 }));
   });
 
-  beat('slope-zero', {
-    learn: 'The top is 0. The bottom is $\\tfrac{a}{2}$, which isn\'t 0, because B isn\'t at A. So $m_{MN} = 0$.',
-    teach: 'Watch the slope come out to 0.',
-    ask: 'Why is the slope of MN equal to 0?',
-    answer: 'The rise c/2 − c/2 is 0 and the run (a + b)/2 − b/2 is a/2, which is not 0 because B is not at A. 0 divided by a nonzero number is 0.',
+  beat('slope-top', {
+    learn: 'The rise is 0: M and N are at the same height, so $\\tfrac{c}{2} - \\tfrac{c}{2} = 0$.',
+    teach: 'Watch the top of the fraction become 0.',
+    ask: 'Why is the rise from M to N equal to 0?',
+    answer: 'M and N have the same y-coordinate, c/2, so c/2 − c/2 = 0.',
   }, async (ctx) => {
-    paint(ctx, [TA, TMN]);
+    paint(ctx, [TC]);
+    ctx.say();
+    await ctx.play(S.eqs.replace('mn', SLT, { key: [['\\tfrac{c}{2} - \\tfrac{c}{2}', null]], runTime: 1.2 }));
+  });
+
+  beat('slope-bottom', {
+    learn: 'On the bottom, $\\tfrac{a + b}{2} = \\tfrac{a}{2} + \\tfrac{b}{2}$, so taking away $\\tfrac{b}{2}$ leaves $\\tfrac{a}{2}$: not 0, as B isn\'t at A. So $m_{MN} = 0$.',
+    teach: 'Watch the bottom become a/2.',
+    ask: 'What is the run from M to N, and why is the slope of MN equal to 0?',
+    answer: 'The run (a + b)/2 − b/2 is a/2, since (a + b)/2 = a/2 + b/2. It is not 0, because B is not at A, and 0 divided by a nonzero number is 0.',
+  }, async (ctx) => {
+    paint(ctx, [TA, TBt, TMN]);
     ctx.say();
     await ctx.play(S.eqs.replace('mn', SL3, { runTime: 1.3 }));
   });
@@ -576,8 +627,8 @@
   }, async (ctx) => {
     paint(ctx, [TAB]);
     ctx.say();
-    await ctx.play(flash(S.ts[0].line));
-    await ctx.play(S.eqs.add(SLAB, { id: 'ab' }).anim);
+    await ctx.play(AnimGroup([flash(S.ts[0].line), S.eqs.add(SL, { id: 'ab', runTime: 0.6 }).anim]));
+    await ctx.play(S.eqs.replace('ab', SLAB, { extra: [S.tpt.B.label, S.tpt.A.label], key: [['m', 'm'], ['y_2', null], ['y_1', null], ['x_2', null], ['x_1', null]], runTime: 1.3 }));
     S.par = [CH7.par(ctx.scene, tM, tN, 1, { color: K.text, len: 11, z: 14 }), CH7.par(ctx.scene, tA, tB, 1, { color: K.text, len: 11, z: 14 })];
     await ctx.play(AnimGroup([fadeOf([S.parQ], 0.4), ...S.par.map((p) => p.show())]));
   });
@@ -662,7 +713,7 @@
   const pgBox = () => WD.pgBox;
 
   beat('pgram', {
-    learn: 'Now parallelogram ABCD with A(0, 0), B(a, 0) and D(b, c). Opposite sides are equal and parallel, so C is $a$ to the right of D: $(a + b,\\ c)$.',
+    learn: 'Parallelogram ABCD has $\\mathrm{A}(0,\\ 0)$, $\\mathrm{B}(a,\\ 0)$, $\\mathrm{D}(b,\\ c)$. Opposite sides are equal and parallel, so C is $a$ right of D: $(a + b,\\ c)$.',
     teach: 'Read the labels at the four corners.',
     ask: 'Parallelogram ABCD has A(0, 0), B(a, 0) and D(b, c). Why is C at (a + b, c)?',
     answer: 'Opposite sides of a parallelogram are parallel and equal, so DC is level, like AB, and a long: C is a to the right of D, at (a + b, c).',
@@ -696,9 +747,9 @@
     ctx.say();
     S.eqs = eqsOf(ctx);
     const ea = [
-      S.eqs.add(`\\text{mid of } \\mathrm{AC} = ${MIDP}`, { id: 'mac', runTime: 0.5 }).anim,
+      S.eqs.add(`\\text{midpoint of } \\mathrm{AC} = ${MIDP}`, { id: 'mac', runTime: 0.5 }).anim,
       S.eqs.note(`\\text{average } (0,\\ 0) \\text{ and } (a + b,\\ c)`, { id: 'nac', near: 'mac', runTime: 0.5 }).anim,
-      S.eqs.add(`\\text{mid of } \\mathrm{DB} = ${MIDP}`, { id: 'mdb', runTime: 0.5 }).anim,
+      S.eqs.add(`\\text{midpoint of } \\mathrm{DB} = ${MIDP}`, { id: 'mdb', runTime: 0.5 }).anim,
       S.eqs.note(`\\text{average } (b,\\ c) \\text{ and } (a,\\ 0)`, { id: 'ndb', near: 'mdb', runTime: 0.5 }).anim,
     ];
     const w = (S.ytW = options(ctx, YT, { markWrong: true }));
@@ -714,10 +765,10 @@
   });
 
   beat('your-turn-why', {
-    learn: 'A shared midpoint isn\'t the same as equal lengths. As D slides, the diagonals grow unequal, yet they still share a midpoint.',
+    learn: 'A shared midpoint isn\'t equal lengths. Only with D straight above A, a rectangle, are AC and DB equal; slide on and they differ.',
     teach: 'Watch the diagonals\' lengths as D slides.',
     ask: 'Why doesn\'t a shared midpoint prove that the diagonals are equal?',
-    answer: 'A shared midpoint says each diagonal is cut into two equal halves; it says nothing about one diagonal compared with the other. As D slides, AC and DB grow unequal, yet the midpoint stays shared. Equal diagonals hold only for a rectangle.',
+    answer: 'A shared midpoint says each diagonal is cut into two equal halves; it says nothing about one diagonal compared with the other. With D straight above A the figure is a rectangle and AC = DB; as D slides on, AC and DB differ, yet the midpoint stays shared.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -799,7 +850,7 @@
   });
 
   beat('teaser', {
-    learn: 'Coordinates reach circles too. Put O at a circle\'s center and B(a, b) on it, and slopes alone show that an angle in a semicircle is right.',
+    learn: 'Coordinates reach circles too. Put O at a circle\'s center and B(a, b) on it: slopes and the Distance Formula show an angle in a semicircle is right.',
     teach: 'The end of the chapter.',
     ask: 'How could coordinates show that the angle at B, which stands on a diameter, is right?',
     answer: 'Put the origin at the center of a circle of radius r: A(−r, 0), C(r, 0) and B(a, b) with a² + b² = r². The slopes of BA and BC multiply to b²/(a² − r²) = −1, so BA ⊥ BC (the Perpendicular Slopes Theorem).',

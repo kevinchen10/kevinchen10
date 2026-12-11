@@ -27,8 +27,9 @@
     rectPlane: { x: [-1, 7], y: [-1, 5] }, rectBox: [-1.6, -1.6, 8.4, 5.6], rectBounds: [1, 1, 6.5, 4.5],
     // the triangle of the second proof: a = 6, b = 2, c = 4; M and N the midpoints of AC and BC
     tA: [0, 0], tB: [6, 0], tC: [2, 4], triPlane: { x: [-1, 7], y: [-1, 5] }, triBox: [-1.6, -1.6, 7.8, 5.6], triBounds: [-1, 1, 7, 4.8],
-    // the parallelogram of the your turn: a = 5, b = 2, c = 3 (D slides from (0, 3) to (3.5, 3) in your-turn-why)
-    pA: [0, 0], pB: [5, 0], pD: [2, 3], pC: [7, 3], pgPlane: { x: [-1, 8], y: [-1, 4.5] }, pgBox: [-1.6, -1.6, 9.4, 5],
+    // the parallelogram of the your turn: a = 5, b = 2, c = 3 (D slides from (0, 3) to (3.5, 3) in your-turn-why, so C reaches
+    // (8.5, 3): the x-axis runs to 9)
+    pA: [0, 0], pB: [5, 0], pD: [2, 3], pC: [7, 3], pgPlane: { x: [-1, 9], y: [-1, 4.5] }, pgBox: [-1.6, -1.6, 10, 5],
     pgSlide: [0, 2, 3.5],
     // the closing circle: radius 4 about O; A and C the ends of a diameter, B(a, b) on the circle
     R: 4, cA: [-4, 0], cC: [4, 0], cB: [2.4, 3.2], circleBox: [-5, -4.6, 5, 4.8],
@@ -79,11 +80,18 @@
     const off = { A: [-1, -1], B: [1, -1], C: [1, 1], D: [-1, 1] };
     const names = 'ABCD'.split('').map((k) => new E.Label(`\\mathrm{${k}}`, { at: P[k], dx: off[k][0] * 14 * u, dy: -off[k][1] * 14 * u, size: n ? 15 : 18, color: K.text, z: 8 }));
     const tag = new E.Label('\\triangle \\mathrm{DAB} \\cong \\triangle \\mathrm{CBA}', { at: F.add([0, -1.5], shift), dy: 34 * u, size: n ? 14 : 17, color: K.muted, z: 8 });
+    // the outline of each triangle, traced once by a passing white flash as its fill appears (never on stage itself), so the two
+    // overlapping triangles read one at a time
+    const edge = (a, b, c) => E.Poly([a, b, c, a], { closed: false, stroke: K.text, width: 2, z: 7 });
+    const o1 = edge(P.D, P.A, P.B), o2 = edge(P.C, P.B, P.A);
+    const one = (t, o) => E.AnimGroup([E.FadeIn(t, { runTime: 0.6 }), E.ShowPassingFlash(o, { color: '#ffffff', strokeWidth: 4, runTime: 0.9 })]);
     const R = { P, sides, diags, t1, t2, names, tag, mobs: [...sides, ...diags, t1, t2, ...names, tag] };
     R.show = () => E.Succession([
       E.LaggedStart(sides.map((m) => E.Create(m, { runTime: 0.4 })), { lagRatio: 0.3 }),
       E.AnimGroup([...diags.map((m) => E.Create(m, { runTime: 0.6 })), ...names.map((m) => E.FadeIn(m, { runTime: 0.4 }))]),
-      E.AnimGroup([E.FadeIn(t1, { runTime: 0.6 }), E.FadeIn(t2, { runTime: 0.6 }), E.FadeIn(tag, { runTime: 0.6 })]),
+      one(t1, o1),
+      one(t2, o2),
+      E.FadeIn(tag, { runTime: 0.6 }),
     ]);
     R.hide = (runTime = 0.5) => F.fade(R.mobs, runTime);
     return R;
