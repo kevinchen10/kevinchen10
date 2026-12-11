@@ -40,7 +40,7 @@
 
   // ---------------------------------------------------------------- two spheres; a thin and a wide cylinder
   const SPH = { r1: 1, r2: 2, c1: [0, 0, 0], c2: [4, 0, 0] };
-  const CYL = { thin: { c: [0, 0, 0], r: 0.8, h: 4 }, wide: { c: [5, 0, 0], r: 2, h: 1.5 }, to: [2.4, 0, 0] };
+  const CYL = { thin: { c: [0, 0, 0], r: 0.8, h: 4 }, wide: { c: [5, 0, 0], r: 2, h: 1.5 }, to: [2.0, 0, 0] };
   CYL.k = CYL.thin.r / CYL.wide.r;                      // 0.4: shrink the wide one to the thin one's radius
   CYL.shrunkH = CYL.wide.h * CYL.k;                      // 0.6, far shorter than 4
 
@@ -66,8 +66,8 @@
 
   // ---------------------------------------------------------------- the bones: the second 3 times as long; strength 9, weight 27
   const BONE = { k: 3, L: 1, a: 0.2, R: 0.32, d: 0.22, small: [0, 2.7], big: [0, 0] };
-  BONE.strength = BONE.k ** 2;                            // 9: strength goes with the cross section's area
-  BONE.weight = BONE.k ** 3;                              // 27: weight goes with volume
+  BONE.strength = BONE.k ** 2;                            // 9: strength is proportional to the cross section's area
+  BONE.weight = BONE.k ** 3;                              // 27: weight is proportional to volume
   BONE.perPound = BONE.strength / BONE.weight;            // 1/3
   // a bone's outline, lying along x, centered at c, scaled by s: a shaft of half-width a with two round knobs (radius R,
   // centers L along and d to each side) at each end; counterclockwise, starting at the left end of the lower shaft edge

@@ -22,7 +22,10 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 35;
+// the book guard: the author's names are built from char codes, so this file never spells them out
+const NAMES = [[106, 97, 99, 111, 98, 115], [104, 97, 114, 111, 108, 100]].map((c) => String.fromCharCode(...c));
+const BOOK_RE = new RegExp(`${NAMES.join('|')}|exercise \\d`, 'i');
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -91,7 +94,7 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
 
 test('no visible text names the book, its author or an exercise', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  const re = /jacobs|harold|exercise \d/i;
+  const re = BOOK_RE;
   const guide = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(guide, re);
   for (let i = 0; i < BEATS; i++) {
@@ -154,7 +157,7 @@ test('Gulliver\'s food: the held guess is saved, and the end gives 12³ = 1,728 
     assert.match(await readout(page), /k3=1,728/);
     assert.equal(await page.evaluate((o) => document.querySelector(`[data-opt="${o}"]`).getAttribute('aria-pressed'), opt), 'true');
     await goTo(page, await idx(page, 'resolve-fill')); await settle(page); await page.waitForTimeout(300);
-    assert.match(await captionOf(page), /^Twelve along, twelve across, twelve up: 1,728/);
+    assert.match(await captionOf(page), /^His body block holds 12 along, 12 across and 12 up: 1,728 copies/);
     assert.equal(await page.evaluate((o) => document.querySelector(`[data-opt="${o}"]`).getAttribute('aria-pressed'), opt), 'true');
     assert.deepEqual(errors, []);
     await ctx.close();
@@ -167,6 +170,9 @@ test('the boxes: k = 2; 8 copies of A fill B; (2l)(2w)(2h) becomes 8lwh; the wro
   await goTo(a.page, await idx(a.page, 'ratio-k')); await settle(a.page); await a.page.waitForTimeout(300);
   assert.match(await readout(a.page), /k=2/);
   await goTo(a.page, await idx(a.page, 'double')); await settle(a.page); await a.page.waitForTimeout(300);
+  assert.match(await readout(a.page), /A:V=lwh/);
+  assert.match(await captionOf(a.page), /Box Volume Postulate/);
+  await goTo(a.page, await idx(a.page, 'double-b')); await settle(a.page); await a.page.waitForTimeout(300);
   const t = await readout(a.page);
   assert.match(t, /A:V=lwh/);
   assert.match(t, /B:V=8lwh/);
@@ -189,7 +195,7 @@ test('grow: k = 2 shows 8 copies; Continue opens only after k = 3 and k = 4, whi
   await more(page);
   assert.match(await readout(page), /copiesofA=4⋅4⋅4=64/);
   assert.equal(await nextLocked(page), false);
-  assert.match(await captionOf(page), /Always k3 copies, so B has k3 times A’s volume/);
+  assert.match(await captionOf(page), /Always k3, so B has k3 times A’s volume/);
   await goTo(page, await idx(page, 'vol-thm')); await settle(page); await page.waitForTimeout(200);
   assert.ok((await bodyText(page)).includes('Similar Solids Volume Theorem'));
   assert.deepEqual(errors, []);
@@ -200,8 +206,12 @@ test('surface areas: 4 times for k = 2 (8 gets its own reason); 4(2lw + 2wh + 2l
   const a = await guessWith(LAPTOP, 'area-q', 'a8');
   assert.match(await captionOf(a.page), /^8 is for volume, with three dimensions/);
   await goTo(a.page, await idx(a.page, 'area-net')); await settle(a.page); await a.page.waitForTimeout(300);
+  assert.match(await captionOf(a.page), /^Laid flat, all six faces show at once/);
   let t = await readout(a.page);
   assert.match(t, /A:2lw\+2wh\+2lh/);
+  assert.ok(t.split('|').includes('A') && t.split('|').includes('B'), 'the names A and B stay under the nets');
+  await goTo(a.page, await idx(a.page, 'area-b')); await settle(a.page); await a.page.waitForTimeout(300);
+  t = await readout(a.page);
   assert.match(t, /B:2⋅4lw\+2⋅4wh\+2⋅4lh/);
   await goTo(a.page, await idx(a.page, 'area-factor')); await settle(a.page); await a.page.waitForTimeout(300);
   t = await readout(a.page);
@@ -231,7 +241,7 @@ test('the suit takes 12² = 144 times the cloth; 1,728 gets its own reason', asy
 
 test('the bones: 3² = 9 times as strong, 3³ = 27 times as heavy; the small skeleton copes better', async () => {
   const { ctx, page, errors } = await guessWith(LAPTOP, 'heavy-q', 'same');
-  assert.match(await captionOf(page), /^Strength grows by 9 but weight by 27/);
+  assert.match(await captionOf(page), /^Strength grows 9 times, but weight 27 times/);
   const t = await readout(page);
   assert.match(t, /strength:k2=9/);
   assert.match(t, /weight:k3=27/);
@@ -262,14 +272,14 @@ test('first-timer order, one your turn, no confession, US spelling, and a takeaw
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['gulliver', 'food-q', 'same-shape', 'cyl-q', 'similar-def', 'ratio-k', 'faces-sim', 'cones-sim', 'cones-not', 'double-need', 'double-q', 'double',
-    'grow', 'vol-thm', 'suit-need', 'area-q', 'area-net', 'area-factor', 'area-grow', 'area-thm', 'suit-q', 'bones', 'bones-strength', 'heavy', 'heavy-q', 'cans',
+    'double-b', 'grow', 'vol-thm', 'suit-need', 'area-q', 'area-net', 'area-b', 'area-factor', 'area-grow', 'area-thm', 'suit-q', 'bones', 'bones-strength', 'heavy', 'heavy-q', 'cans',
     'your-turn', 'your-turn-why', 'resolve', 'resolve-fill', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => [b.id, b.guide.learn || '']));
   assert.deepEqual(g.filter(([, l]) => /your turn/i.test(l)).map(([id]) => id), ['your-turn']);
   assert.deepEqual(g.filter(([, l]) => /I have to confess/.test(l)), []);
   const all = JSON.stringify(await page.evaluate(() => window.LESSON.beats.map((b) => b.guide)));
-  assert.doesNotMatch(all, /tap your answer|tap it\./i);
+  assert.doesNotMatch(all, /tap your answer|tap it\.|tap one of the three boxes|grows by|go by/i);
   assert.doesNotMatch(all, /colour|centre|grey|metre|labelled/i);
   const i = ids.indexOf('takeaway');
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);

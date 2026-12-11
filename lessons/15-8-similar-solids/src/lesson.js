@@ -138,8 +138,8 @@
 
   const FOOD_OPTS = [{ id: 'f12', text: '12 Lilliputians' }, { id: 'f144', text: '144 Lilliputians' }, { id: 'f1728', text: '1,728 Lilliputians' }];
   beat('food-q', {
-    learn: 'Lilliput’s emperor ordered food for Gulliver. Enough to feed how many Lilliputians? Tap one of the three boxes below.',
-    teach: 'Tap one of the three food boxes below.',
+    learn: 'Lilliput’s emperor ordered food for Gulliver. Enough to feed how many Lilliputians? Tap 12, 144 or 1,728 below.',
+    teach: 'Tap 12, 144 or 1,728 Lilliputians below.',
     ask: 'Gulliver is 12 times as tall as a Lilliputian. The emperor gave him enough food for how many Lilliputians: 12, 144 or 1,728?',
     answer: 'Held until the end: 1,728 = 12³. His mathematicians reasoned that a body of the same shape, 12 times as tall, holds 12³ = 1,728 times as much.',
   }, async (ctx) => {
@@ -159,7 +159,7 @@
   const SP2 = FIG.SPH;
   const sphPts = () => [SP2.c1, SP2.c2].flatMap((c, i) => { const r = i ? SP2.r2 : SP2.r1; return [[c[0] - r, c[1], c[2]], [c[0] + r, c[1], c[2]], [c[0], c[1], c[2] - r], [c[0], c[1], c[2] + r]]; });
   beat('same-shape', {
-    learn: 'Enlarge the small sphere and it fits the big one exactly. Solids with the same shape, whatever their size, are similar, as polygons were.',
+    learn: 'Grown, the small sphere fits the big one exactly. Solids of the same shape, of any size, are called similar, like similar polygons.',
     teach: 'Same shape, any size: similar solids.',
     ask: 'When are two solids similar? Why are two spheres similar?',
     answer: 'Solids are similar when they have the same shape, whatever their sizes, as similar polygons do. Any sphere enlarged or shrunk fits any other sphere exactly, so all spheres are similar.',
@@ -193,9 +193,9 @@
     yes: 'Shrink the wide one to the thin one’s radius and it is far too short. These two don’t have the same shape, so not all are similar.',
   };
   beat('cyl-q', {
-    learn: 'Any two spheres are similar. Are any two cylinders similar too, like this thin one and this wide one? Tap one of the two boxes below.',
-    teach: 'Tap one of the two answer boxes below.',
-    ask: 'Any two spheres are similar. Are any two cylinders similar?',
+    learn: 'A sphere has only its radius to set, so any two are similar. Are any two cylinders similar, like these two? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'A sphere has only its radius to set, so any two spheres are similar. Are any two cylinders similar?',
     answer: 'No. Shrink the wide cylinder (radius 2, height 1.5) to the thin one’s radius 0.8 and its height becomes 0.6, far shorter than the thin one’s 4: different shapes.',
   }, async (ctx) => {
     await wipe(ctx, 0.5);
@@ -210,7 +210,7 @@
     const g = await ctx.ask(w, { default: 'no' });
     ctx.say(CYL_SAY[g] || CYL_SAY.no, 'Not all cylinders are similar.');
     await ctx.play(w.reveal('no'));
-    // a light copy of the wide cylinder shrinks by one ratio until its radius is the thin one's, beside it
+    // a light copy of the wide cylinder shrinks by one ratio until its radius is the thin one's, between the two
     S.cg = { c: CY.wide.c.slice(), k: 1 };
     const copy = (S.cCopy = sp.cylinder({ c: () => S.cg.c, r: () => CY.wide.r * S.cg.k, h: () => CY.wide.h * S.cg.k, color: K.light }));
     copy.place();
@@ -254,7 +254,7 @@
   const dimsTo = (list, texs) => list.forEach((d, i) => d.setTex(texs[i]));
 
   beat('similar-def', {
-    learn: 'Box A is 2 by 1 by 1.5; box B is 4 by 2 by 3. For boxes, the same shape means every dimension is multiplied by one number.',
+    learn: 'Box A is 2 by 1 by 1.5; box B is 4 by 2 by 3. For boxes, the same shape means B’s dimensions are A’s, each times the same number.',
     teach: 'Box A: 2 by 1 by 1.5. Box B: 4 by 2 by 3.',
     ask: 'What does “the same shape” mean for two boxes?',
     answer: 'Every dimension of one is the matching dimension of the other times one and the same number. Box A is 2 by 1 by 1.5 and box B is 4 by 2 by 3.',
@@ -306,14 +306,15 @@
     const g = {};
     g.cone = sp.cone({ c: base, r: c.r, apex: [c.x, 0, c.h], color });
     g.r = sp.seg(base, v3.add(base, v3.scale(coneU, c.r)), { color: o.color || K.lav, width: 2.5 });
-    g.rLab = halo(sp.label(v3.add(base, v3.scale(coneU, c.r / 2)), fmt(c.r), { color: o.color || K.lav, size: 18, dir: -90, gap: 8 }));
+    // the radius label below the front of the base, the height label left of the cone's outline, so neither crosses an edge
+    g.rLab = halo(sp.label(v3.add(base, v3.scale(coneU, c.r / 2)), fmt(c.r), { color: o.color || K.lav, size: 18, dir: -90, gap: 14 }));
     g.h = sp.seg(base, [c.x, 0, c.h], { color: o.color || K.gold, width: 2.5 });
-    g.hLab = halo(sp.label([c.x, 0, c.h * 0.45], fmt(c.h), { color: o.color || K.gold, size: 18, dir: 180, gap: 8 }));
+    g.hLab = halo(sp.label(v3.add([c.x, 0, c.h * 0.45], v3.scale(coneU, -c.r * 0.6)), fmt(c.h), { color: o.color || K.gold, size: 18, dir: 180, gap: 8 }));
     g.show = () => E.Succession([g.cone.show({ runTime: 0.8 }), AnimGroup([g.r.show({ runTime: 0.5 }), g.rLab.show({ runTime: 0.4 }), g.h.show({ runTime: 0.5 }), g.hLab.show({ runTime: 0.4 })])]);
     return g;
   }
   beat('cones-sim', {
-    learn: 'Right cones, like right cylinders, are similar when height and radius share one ratio: ${3 \\div 2 = 1.5 \\div 1}$. So here ${k = 1.5}$.',
+    learn: 'Right cones, like right cylinders, are similar when height and radius share one ratio: ${' + col(K.gold, '3 \\div 2') + ' = ' + col(K.lav, '1.5 \\div 1') + '}$. So here ${k = 1.5}$.',
     teach: 'Similar cones: $h$ and $r$ share one ratio $k$.',
     ask: 'When are two right cones (or two right cylinders) similar?',
     answer: 'When their heights have the same ratio as their radii. Cones with (r, h) = (1, 2) and (1.5, 3): 3 ÷ 2 = 1.5 ÷ 1 = 1.5, so they are similar with k = 1.5.',
@@ -340,7 +341,7 @@
     ctx.say();
     const g = (S.cone3 = coneOf(S.sp, 2, { color: K.muted }));
     await ctx.play(g.show());
-    await ctx.play(S.eq.note(`\\tfrac{2}{2} = 1 \\ne \\tfrac{1.5}{1}`, { id: 'n', near: 'c' }).anim);
+    await ctx.play(S.eq.add(`${col(K.gold, '\\tfrac{2}{2} = 1')} \\ne ${col(K.lav, '\\tfrac{1.5}{1}')}`, { id: 'n' }).anim);
   });
 
   // ================================================================== volumes: copies of A inside B
@@ -370,8 +371,8 @@
     c4: '4 copies cover B’s floor, two by two, but B is twice as tall too: two layers of 4 make 8.',
   };
   beat('double-q', {
-    learn: 'A pink copy of box A slides into B’s corner. How many copies of A fill box B exactly? Tap one of the three boxes below.',
-    teach: 'Tap one of the three count boxes below.',
+    learn: 'A pink copy of box A slides into B’s corner. How many copies of A fill box B exactly? Tap 2, 4 or 8 copies below.',
+    teach: 'Tap 2, 4 or 8 copies below.',
     ask: 'How many copies of box A fit exactly inside box B, whose dimensions are twice A’s?',
     answer: '8: two along the length, two across the width, two layers up, 2 · 2 · 2 = 8. (2 counts only the length; 4 only the floor.)',
   }, async (ctx) => {
@@ -393,10 +394,10 @@
 
   const L3 = ['l', 'w', 'h'], L3B = ['2l', '2w', '2h'];
   beat('double', {
-    learn: 'In letters: A holds ${V = lwh}$, and B holds ${(2l)(2w)(2h) = 8lwh}$, 8 times as much. And 8 is ${2^3}$.',
-    teach: '${2^3 = 8}$ times the volume.',
-    ask: 'Box A is l by w by h and box B is 2l by 2w by 2h. How do their volumes compare?',
-    answer: 'A holds lwh and B holds (2l)(2w)(2h) = 8lwh, 8 = 2³ times as much.',
+    learn: 'Name A’s dimensions $l$, $w$, $h$; then B’s are $2l$, $2w$, $2h$. By the Box Volume Postulate, A’s volume is ${V = lwh}$.',
+    teach: 'Box Volume Postulate: ${V = lwh}$.',
+    ask: 'Box A is l by w by h. What are box B’s dimensions, and what is A’s volume?',
+    answer: 'B is 2l by 2w by 2h. By the Box Volume Postulate, A’s volume is V = lwh.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -406,6 +407,16 @@
     await ctx.play(AnimGroup([fadeOf(S.kLab, 0.3), cam(ctx, boxesBox(sp), navIns(ctx, q.inset()), 0.7)]));
     await ctx.play(LaggedStart([...S.aDims, ...S.bDims].map((d) => E.Indicate(d.label, { scale: 1.25, runTime: 0.6 })), { lagRatio: 0.2 }));
     await ctx.play(q.add(`\\text{A: } ${cV} = lwh`, { id: 'a' }).anim);
+  });
+
+  beat('double-b', {
+    learn: 'B’s volume is ${(2l)(2w)(2h)}$. The three 2’s multiply to 8 in front: ${8lwh}$, 8 times A’s volume, and 8 is ${2^3}$.',
+    teach: '${2^3 = 8}$ times the volume.',
+    ask: 'Box B is 2l by 2w by 2h. How does its volume compare with A’s, lwh?',
+    answer: 'B’s volume is (2l)(2w)(2h) = 8lwh, 8 = 2³ times A’s.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
     await ctx.play(q.add(`\\text{B: } ${cV} = (2l)(2w)(2h)`, { id: 'b' }).anim);
     // the three 2's gather into one 8 in front
     await ctx.play(q.replace('b', `\\text{B: } ${cV} = 8lwh`, { runTime: 1.3 }));
@@ -424,6 +435,7 @@
     ask: 'Box B is box A with every dimension multiplied by k. How many copies of A fill it for k = 1, 2, 3 and 4?',
     answer: '1, 8, 27 and 64: k layers, each k rows of k copies, so k · k · k = k³ copies, and k³ times A’s volume.',
   }, async (ctx) => {
+    ctx.tint([['copies of A', K.pink, 'text']]);
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
@@ -440,7 +452,7 @@
     await ctx.play(cam(ctx, growBox(sp), ins(S.ro.inset(), { bottom: st.inset().bottom + Math.round(22 * ctx.uiScale) }), 0.8));
     const apply = (k) => { S.k = k; S.cubes.setN([k, k, k]); S.cubes.setFilled(GW.copies(k)); ctx.scene.requestRender(); };
     const done = () => !!(ctx.store.k3 && ctx.store.k4);
-    const DONE_SAY = ['With 3, B holds 27 copies of A; with 4, it holds 64. Always ${k^3}$ copies, so B has ${k^3}$ times A’s volume.', '${k^3}$ copies of A.'];
+    const DONE_SAY = ['With ${k = 3}$, B holds 27 copies of A; with ${k = 4}$, 64. Always ${k^3}$, so B has ${k^3}$ times A’s volume.', '${k^3}$ copies of A.'];
     if (ctx.rebuilding) {
       st.place(); st.setDraft(4); st.lock();
       apply(4);
@@ -465,11 +477,12 @@
 
   const VOL_TEXT = `If $${cK}$ is the ratio of two corresponding dimensions of two similar solids, then their volumes are in the ratio $${cK}^3$.`;
   beat('vol-thm', {
-    learn: 'This holds for all similar solids, round ones too: their volumes are in the ratio ${k^3}$. It is the Similar Solids Volume Theorem.',
+    learn: 'The same holds for all similar solids: their volumes are in the ratio ${k^3}$. This is the Similar Solids Volume Theorem.',
     teach: 'Similar Solids Volume Theorem: ratio ${k^3}$.',
     ask: 'What does the Similar Solids Volume Theorem say?',
     answer: 'If k is the ratio of two corresponding dimensions of two similar solids, their volumes are in the ratio k³, the cube of k.',
   }, async (ctx) => {
+    ctx.tint([['copies of A', null]]);
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([S.step.hide(), fadeOf(S.counter, 0.4), S.ro.hide()]));
@@ -493,6 +506,7 @@
     ctx.say();
     const sp = newSpace(ctx);
     boxesOf(sp);
+    dimsTo(S.aDims, L3); dimsTo(S.bDims, L3B);
     S.kLab = noteAt(ctx, 'k = 2', 0, K.teal);
     camNow(ctx, boxesBox(sp), navIns(ctx, topIns(ctx, 1)));
     await ctx.play(AnimGroup([boxesShow(), FadeIn(S.kLab, { runTime: 0.5 })]));
@@ -503,8 +517,10 @@
   const NET_VIEW = { yaw: 0, pitch: 90 };
   const netPts = () => {
     const [l, w, h] = BX.A, [L, Wd, H] = BX.B, bx = BX.b[0] + BX.netShift;
-    return [[-h, -(h + w), 0], [l + h, w + h, 0], [bx - H, -(H + Wd), 0], [bx + L + H, Wd + H, 0]];
+    return [[-h, -(h + w), 0], [l + h, w + h, 0], [bx - H, -(H + Wd), 0], [bx + L + H, Wd + H, 0], [bx + L / 2, -(H + Wd) - 0.9, 0]];
   };
+  // where the names A and B go once the boxes lie flat: under each net
+  const netNameAt = () => { const [l, w, h] = BX.A, [L, Wd, H] = BX.B, bx = BX.b[0] + BX.netShift; return [[l / 2, -(h + w), 0], [bx + L / 2, -(H + Wd), 0]]; };
   const netsBox = (sp) => boxOf(sp, netPts(), 0.5, viewAs(sp, NET_VIEW));
   const AREA_OPTS = [{ id: 'a2', text: '2 times' }, { id: 'a4', text: '4 times' }, { id: 'a8', text: '8 times' }];
   const AREA_SAY = {
@@ -513,8 +529,8 @@
     a2: 'Each face is twice as long and also twice as wide, so it covers ${2 \\cdot 2 = 4}$ of A’s matching faces.',
   };
   beat('area-q', {
-    learn: 'B’s dimensions are twice A’s. How many times A’s surface area is B’s surface area? Tap one of the three boxes below.',
-    teach: 'Tap one of the three area boxes below.',
+    learn: 'B’s dimensions are twice A’s. How many times A’s surface area is B’s surface area? Tap 2, 4 or 8 times below.',
+    teach: 'Tap 2, 4 or 8 times below.',
     ask: 'Box B’s dimensions are twice box A’s. How many times A’s surface area is B’s?',
     answer: '4 times: each face of B is twice as long and twice as wide as A’s matching face, so it covers 2 · 2 = 4 of them. (8 is the volume ratio.)',
   }, async (ctx) => {
@@ -533,15 +549,19 @@
     S.netB = sp.net(S.bBox, { root: 'bottom', view: NET_VIEW });
     await ctx.play(AnimGroup([S.netA.unfold({ runTime: 2.4 }), S.netB.unfold({ runTime: 2.4, turnView: false }),
       cam(ctx, netsBox(sp), ins(topIns(ctx, 1), { bottom: w.inset().bottom }), 2.4)]));
+    // the names come back, under the nets
+    const [pa, pb] = netNameAt();
+    S.netNames = [pa, pb].map((p, i) => halo(sp.label(p, i ? 'B' : 'A', { color: K.text, size: 20, dir: -90, gap: 12 })));
+    await ctx.play(AnimGroup(S.netNames.map((x) => x.show({ runTime: 0.4 }))));
     await ctx.play(AnimGroup(FACES.map((f) => S.netB.rule(f, 2, 2, { runTime: 0.8 }))));
   });
 
   const AREA_A = '2lw + 2wh + 2lh';
   beat('area-net', {
-    learn: 'A’s surface area is ${2lw + 2wh + 2lh}$: two faces of each size. Each of B’s faces has both sides doubled, so each has 4 times the area.',
-    teach: 'Each face of B: 4 times the area.',
-    ask: 'What are the surface areas of A (l by w by h) and of B (2l by 2w by 2h)?',
-    answer: 'A: 2lw + 2wh + 2lh, two faces of each size. B: 2(2l)(2w) + 2(2w)(2h) + 2(2l)(2h) = 2 · 4lw + 2 · 4wh + 2 · 4lh, each face 4 times as big.',
+    learn: 'Laid flat, all six faces show at once. A’s surface area is ${2lw + 2wh + 2lh}$: two faces of each size.',
+    teach: 'A’s surface area: ${2lw + 2wh + 2lh}$.',
+    ask: 'Why lay the boxes flat? What is the surface area of A, which is l by w by h?',
+    answer: 'Laid flat, every face shows at once. A: 2lw + 2wh + 2lh, two faces of each size.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -549,13 +569,23 @@
     const q = (S.eq = eqsOf(ctx));
     await ctx.play(AnimGroup([fadeOf(S.kLab, 0.3), cam(ctx, netsBox(sp), q.inset(), 0.7)]));
     await ctx.play(q.add(`\\text{A: } ${AREA_A}`, { id: 'a' }).anim);
+  });
+
+  beat('area-b', {
+    learn: 'Each of B’s faces has both sides doubled, so it has 4 times the area of its match in A: ${(2l)(2w) = 4lw}$, and so on.',
+    teach: 'Each face of B: 4 times the area.',
+    ask: 'What is the surface area of B, which is 2l by 2w by 2h?',
+    answer: 'B: 2(2l)(2w) + 2(2w)(2h) + 2(2l)(2h) = 2 · 4lw + 2 · 4wh + 2 · 4lh, each face 4 times as big as its match in A.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
     await ctx.play(q.add('\\text{B: } 2(2l)(2w) + 2(2w)(2h) + 2(2l)(2h)', { id: 'b' }).anim);
     // each (2l)(2w) gathers into 4lw
     await ctx.play(q.replace('b', '\\text{B: } 2 \\cdot 4lw + 2 \\cdot 4wh + 2 \\cdot 4lh', { runTime: 1.4 }));
   });
 
   beat('area-factor', {
-    learn: 'Take the 4 out in front: B’s surface area is ${4(2lw + 2wh + 2lh)}$, 4 times A’s. And 4 is ${2^2}$.',
+    learn: 'By the distributive property, read backward, the 4 comes out: B’s surface area is ${4(2lw + 2wh + 2lh)}$, 4 times A’s, and 4 is ${2^2}$.',
     teach: '${2^2 = 4}$ times the surface area.',
     ask: 'How many times A’s surface area is B’s?',
     answer: '2 · 4lw + 2 · 4wh + 2 · 4lh = 4(2lw + 2wh + 2lh), 4 = 2² times A’s surface area.',
@@ -569,14 +599,16 @@
   // ================================================================== grow again: every face of B ruled into copies of A's face
   const faceText = (s) => `k = 3: ${s.f3 ? 'seen' : 'not yet'}  ·  k = 4: ${s.f4 ? 'seen' : 'not yet'}`;
   beat('area-grow', {
-    learn: 'Fold the boxes back up. Tap the right arrow below the picture to grow B again, and count the copies of A’s face on each face of B.',
+    learn: 'The nets fold back into boxes. Tap the right arrow below the picture to grow B, and count A’s faces on each face of B.',
     teach: 'Tap the right arrow below the picture.',
     ask: 'Box B is box A with every dimension multiplied by k. How many copies of A’s matching face cover each face of B?',
     answer: 'k · k = k²: 4, 9 and 16 for k = 2, 3 and 4. So B’s surface area is k² times A’s.',
   }, async (ctx) => {
+    ctx.tint([['A’s faces', K.peri, 'text']]);
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    if (S.netNames) { await ctx.play(fadeOf(S.netNames.map((x) => x.mobs), 0.3)); S.netNames = null; }
     // the nets fold back into boxes and B returns to its place
     const back = { yaw: -30, pitch: 20 };
     await ctx.play(AnimGroup([S.netA.fold({ runTime: 2, view: back }), S.netB.fold({ runTime: 2, turnView: false }), cam(ctx, boxesBox(sp, BX.netShift), topIns(ctx, 1), 2)]));
@@ -599,7 +631,7 @@
     await ctx.play(AnimGroup([fadeOf(S.kLab, 0.3), cam(ctx, growBox(sp), ins(S.ro.inset(), { bottom: st.inset().bottom + Math.round(22 * ctx.uiScale) }), 0.8)]));
     const apply = (k) => { S.k = k; S.fcells.setN([k, k, k]); S.fbox.setDims(GW.dims(k)); ctx.scene.requestRender(); };
     const done = () => !!(ctx.store.f3 && ctx.store.f4);
-    const DONE_SAY = ['With 3, each face of B holds 9 of A’s faces; with 4, it holds 16. Always ${k^2}$, so B has ${k^2}$ times A’s surface area.', '${k^2}$ times the surface area.'];
+    const DONE_SAY = ['With ${k = 3}$, each face of B holds 9 of A’s faces; with ${k = 4}$, 16. Always ${k^2}$, so B has ${k^2}$ times A’s surface area.', '${k^2}$ times the surface area.'];
     if (ctx.rebuilding) {
       st.place(); st.setDraft(4); st.lock();
       apply(4);
@@ -629,6 +661,7 @@
     ask: 'What does the Similar Solids Area Theorem say, and what earlier result does it echo?',
     answer: 'If k is the ratio of two corresponding dimensions of two similar solids, their surface areas are in the ratio k², just as the Area Ratio Theorem says for the areas of similar polygons.',
   }, async (ctx) => {
+    ctx.tint([['A’s faces', null]]);
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup([S.step.hide(), fadeOf(S.counter, 0.4), S.ro.hide()]));
@@ -641,15 +674,15 @@
   // ================================================================== the suit
   const CLOTH_OPTS = [{ id: 'c12', text: '12 times' }, { id: 'c144', text: '144 times' }, { id: 'c1728', text: '1,728 times' }];
   const CLOTH_SAY = {
-    c144: 'Yes. Cloth covers surface area, which grows by ${k^2 = 12^2 = 144}$.',
-    c12: '12 compares heights. Cloth covers surface area, which grows by the square: ${k^2 = 12^2 = 144}$.',
-    c1728: '1,728 is ${12^3}$, for volume. Cloth covers surface area, which grows by ${k^2 = 12^2 = 144}$.',
+    c144: 'Yes. Cloth covers surface area, which is multiplied by ${k^2 = 12^2 = 144}$.',
+    c12: '12 compares heights. Cloth covers surface area, which is multiplied by the square: ${k^2 = 12^2 = 144}$.',
+    c1728: '1,728 is ${12^3}$, for volume. Cloth covers surface area, which is multiplied by ${k^2 = 12^2 = 144}$.',
   };
   beat('suit-q', {
-    learn: 'Back to the tailors. Gulliver is 12 times as tall, so ${k = 12}$. How many times a Lilliputian’s cloth does his suit take? Tap a box below.',
-    teach: 'Tap one of the three cloth boxes below.',
+    learn: 'Back to the tailors, with ${k = 12}$. How many times a Lilliputian’s cloth does Gulliver’s suit take? Tap 12, 144 or 1,728 below.',
+    teach: 'Tap 12, 144 or 1,728 times below.',
     ask: 'Gulliver is 12 times as tall as a Lilliputian and the same shape. How many times as much cloth does his suit take?',
-    answer: '144 times: cloth covers surface area, which grows by k² = 12² = 144. (12 compares heights; 1,728 = 12³ is for volume.)',
+    answer: '144 times: cloth covers surface area, which is multiplied by k² = 12² = 144. (12 compares heights; 1,728 = 12³ is for volume.)',
   }, async (ctx) => {
     if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
     await wipe(ctx);
@@ -666,7 +699,8 @@
     await ctx.play(w.reveal('c144'));
     const q = (S.eq = eqsOf(ctx));
     await ctx.play(cam(ctx, gulBox(sp), ins(topIns(ctx, 1), q.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(AnimGroup([q.add(`${cK}^2 = 12^2`, { id: 'c' }).anim, ...S.gul.map((b) => paintBox(b, K.peri, 0.25, 0.8))]));
+    // on a phone the equation takes the top row: the k = 12 note above it leaves
+    await ctx.play(AnimGroup([q.add(`${cK}^2 = 12^2`, { id: 'c' }).anim, ...S.gul.map((b) => paintBox(b, K.peri, 0.25, 0.8)), ctx.narrow ? fadeOf(S.kLab, 0.3) : E.Wait(0.01)]));
     await ctx.play(q.replace('c', `${cK}^2 = 144`, { runTime: 1.2 }));
   });
 
@@ -686,10 +720,10 @@
     return g;
   }
   beat('bones', {
-    learn: 'These two bones are similar; the second is 3 times as long. A bone’s strength depends on the area of its cross section, the teal slice.',
+    learn: 'Two similar bones, the second 3 times as long. A bone’s strength is proportional to the area of its cross section, the teal slice.',
     teach: 'Two similar bones, ${k = 3}$.',
-    ask: 'Two similar bones, the second 3 times as long. What does a bone’s strength depend on?',
-    answer: 'On the area of its cross section, the slice straight across the bone.',
+    ask: 'Two similar bones, the second 3 times as long. What is a bone’s strength proportional to?',
+    answer: 'To the area of its cross section, the slice straight across the bone.',
   }, async (ctx) => {
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
     await wipe(ctx);
@@ -703,10 +737,10 @@
   });
 
   beat('bones-strength', {
-    learn: 'A cross section is an area, so the big bone’s is ${k^2 = 3^2 = 9}$ times the small one’s: the big bone is 9 times as strong.',
+    learn: 'The slices are similar shapes, every length 3 times as long, so the big one has ${k^2 = 3^2 = 9}$ times the area: 9 times the strength.',
     teach: 'Strength: ${3^2 = 9}$ times.',
     ask: 'How many times as strong as the small bone is the big one?',
-    answer: '9 times: strength goes with the cross section’s area, and areas of similar solids grow by k² = 3² = 9.',
+    answer: '9 times: the two cross sections are similar shapes with every length 3 times as long, so, as for similar polygons, the big one’s area is k² = 3² = 9 times the small one’s, and strength is proportional to that area.',
   }, async (ctx) => {
     ctx.say();
     const q = (S.eq = eqsOf(ctx, { maxNarrow: 2 }));
@@ -717,10 +751,10 @@
   });
 
   beat('heavy', {
-    learn: 'The bones come from animals of the same shape, and weight goes with volume: the big animal is ${k^3 = 3^3 = 27}$ times as heavy.',
+    learn: 'The bones’ two animals have the same shape, and weight is proportional to volume: the big one is ${k^3 = 3^3 = 27}$ times as heavy.',
     teach: 'Weight: ${3^3 = 27}$ times.',
-    ask: 'The animals are similar too, and weight goes with volume. How many times as heavy is the big animal?',
-    answer: '27 times: volumes of similar solids grow by k³ = 3³ = 27.',
+    ask: 'The animals are similar too, and weight is proportional to volume. How many times as heavy is the big animal?',
+    answer: '27 times: the volumes of similar solids are in the ratio k³ = 3³ = 27.',
   }, async (ctx) => {
     ctx.say();
     const q = S.eq;
@@ -732,11 +766,11 @@
   const HEAVY_SAY = {
     small: 'Yes. The big bones are 9 times as strong but carry 27 times the weight: only a third as much strength for each pound.',
     big: 'Its bones are stronger, 9 times, but they carry 27 times the weight. For each pound, the small one’s are 3 times as strong.',
-    same: 'Strength grows by 9 but weight by 27. The bigger skeleton has only a third as much strength for each pound.',
+    same: 'Strength grows 9 times, but weight 27 times. The bigger skeleton has only a third as much strength for each pound.',
   };
   beat('heavy-q', {
-    learn: '9 times the strength, 27 times the weight. Which skeleton better supports its animal’s weight? Tap one of the boxes below.',
-    teach: 'Tap one of the three skeleton boxes below.',
+    learn: '9 times the strength, 27 times the weight. Which skeleton better supports its animal’s weight? Tap the small, the big or both below.',
+    teach: 'Tap the small, the big or both below.',
     ask: 'The big bone is 9 times as strong, but its animal is 27 times as heavy. Which skeleton better supports its own weight?',
     answer: 'The small animal’s: the big bones carry 27 times the weight with 9 times the strength, a third as much strength per pound. That is why big animals need much thicker bones.',
   }, async (ctx) => {
@@ -799,8 +833,8 @@
     same: 'The price grows 3 times, but the food ${1.5^3 = 3.375}$ times: the colossal can gives more food for each cent.',
   };
   beat('your-turn', {
-    learn: 'Your turn: which can is the better buy, giving more food for each cent? Tap one of the three boxes below.',
-    teach: 'Tap one of the three can boxes below.',
+    learn: 'Your turn: which can is the better buy, giving more food for each cent? Tap one of the three can answers below.',
+    teach: 'Tap one of the three can answers below.',
     ask: 'Two similar cans of dog food are 8 and 12 inches tall and sell for 24¢ and 72¢. Which is the better buy?',
     answer: 'The colossal can: k = 12 ÷ 8 = 1.5, so it holds 1.5³ = 3.375 times the food for 3 times the price. (Comparing heights, 1.5, makes the large can look better.)',
   }, async (ctx) => {
@@ -817,11 +851,12 @@
   });
 
   beat('your-turn-why', {
-    learn: 'The trap: the height grows only 1.5 times, so 72¢ looks steep. But food fills a volume, which grows by ${k^3}$: 3.375 times.',
-    teach: 'Volume grows by ${k^3}$, not by $k$.',
+    learn: 'The trap: the height grows only 1.5 times, so 72¢ looks steep. But food fills a volume, which is multiplied by ${k^3}$: 3.375 times.',
+    teach: 'Volume: times ${k^3}$, not times $k$.',
     ask: 'Why is “the large can” a tempting answer, and why is it wrong?',
-    answer: 'The height grows only 1.5 times while the price triples, so the colossal can looks overpriced. But the food fills a volume, which grows by k³ = 1.5³ = 3.375: more than 3 large cans’ worth for the price of 3 (about 21.3¢ per large can’s worth instead of 24¢).',
+    answer: 'The height grows only 1.5 times while the price triples, so the colossal can looks overpriced. But the food fills a volume, which is multiplied by k³ = 1.5³ = 3.375: more than 3 large cans’ worth for the price of 3 (about 21.3¢ per large can’s worth instead of 24¢).',
   }, async (ctx) => {
+    ctx.tint([['volume', K.pink, 'text']]);
     ctx.say();
     const sp = S.sp, g = S.cans;
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
@@ -836,8 +871,8 @@
 
   // ================================================================== back to Gulliver's food (hook resolved)
   const RESOLVE_SAY = {
-    f1728: 'You picked 1,728, the emperor’s number. Food fills a body’s volume, and volumes grow by ${k^3 = 12^3 = 1{,}728}$.',
-    other: 'The emperor ordered food for 1,728. Food fills a body’s volume, and volumes grow by ${k^3 = 12^3 = 1{,}728}$.',
+    f1728: 'You picked 1,728, the emperor’s number. Food fills a body’s volume, and volumes are multiplied by ${k^3 = 12^3 = 1{,}728}$.',
+    other: 'The emperor ordered food for 1,728. Food fills a body’s volume, and volumes are multiplied by ${k^3 = 12^3 = 1{,}728}$.',
   };
   beat('resolve', {
     learn: RESOLVE_SAY.other,
@@ -847,6 +882,7 @@
   }, async (ctx) => {
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
     await wipe(ctx);
+    ctx.tint([['volume', null]]);
     ctx.say(S.foodGuess === 'f1728' ? RESOLVE_SAY.f1728 : RESOLVE_SAY.other, '${12^3 = 1{,}728}$ Lilliputians’ food.');
     const sp = gulWorld(ctx);
     S.kLab = noteAt(ctx, 'k = 12', 0, K.teal);
@@ -855,27 +891,29 @@
     const q = (S.eq = eqsOf(ctx));
     camNow(ctx, gulBox(sp), ins(topIns(ctx, 1), q.inset(), { bottom: w.inset().bottom }));
     await ctx.play(AnimGroup([gulShow(0.6), FadeIn(S.kLab, { runTime: 0.5 }), w.show()]));
-    await ctx.play(q.add(`${cK}^3 = 12^3`, { id: 'v' }).anim);
+    // on a phone the equation takes the top row: the k = 12 note above it leaves
+    await ctx.play(AnimGroup([q.add(`${cK}^3 = 12^3`, { id: 'v' }).anim, ctx.narrow ? fadeOf(S.kLab, 0.3) : E.Wait(0.01)]));
     await ctx.play(q.replace('v', `${cK}^3 = 1{,}728`, { runTime: 1.2 }));
   });
 
-  // Gulliver's body box, filled with 12 by 12 by 12 copies of the Lilliputian's
+  // Gulliver's body block, filled with 12 by 12 by 12 copies of the Lilliputian's
   const BODY = GL.blocks(GL.x, GL.H)[GL.BODY];
   const bodyView = { yaw: -28, pitch: 18 };
   const bodyBox = (sp, low = 0.6) => boxOf(sp, [...corners(BODY[0], BODY[1]), [GL.x, 0, GL.H], [GL.x, 0, low]], 0.4, viewAs(sp, bodyView));
   beat('resolve-fill', {
-    learn: 'Twelve along, twelve across, twelve up: 1,728 Lilliputian-sized body boxes fill Gulliver’s, as the emperor’s mathematicians reasoned.',
-    teach: '${12 \\cdot 12 \\cdot 12 = 1{,}728}$ pieces.',
-    ask: 'How many copies of a Lilliputian’s body box fit in Gulliver’s?',
-    answer: '12 along, 12 across and 12 up: 12 · 12 · 12 = 1,728, each a copy of the Lilliputian’s body box, which is Gulliver’s shrunk 12 times.',
+    learn: 'His body block holds 12 along, 12 across and 12 up: 1,728 copies of the Lilliputian’s, as the emperor’s mathematicians reasoned.',
+    teach: '${12 \\cdot 12 \\cdot 12 = 1{,}728}$ body blocks.',
+    ask: 'How many copies of a Lilliputian’s body block fit in Gulliver’s?',
+    answer: '12 along, 12 across and 12 up: 12 · 12 · 12 = 1,728, each a copy of the Lilliputian’s body block, which is Gulliver’s shrunk 12 times.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, w = S.opts, q = S.eq;
     if (q) { await ctx.play(q.clear()); S.eq = null; }
     // the camera turns and closes in on Gulliver's body; his other blocks turn gray
     for (const b of S.gul) if (b !== S.gul[GL.BODY]) b.set({ color: K.muted });
-    // the ground leaves (on a phone it would run under the answer boxes, and the Lilliputian off the edge); a phone keeps his feet in view
-    await ctx.play(AnimGroup([sp.turnTo(bodyView, { runTime: 1.4 }), fadeOf([S.ground.mobs, ctx.narrow ? S.lil.map((x) => x.mobs) : []], 0.6), cam(ctx, bodyBox(sp, ctx.narrow ? 0 : 0.6), ins(topIns(ctx, 1), { bottom: w.inset().bottom }), 1.4)]));
+    // the ground and the Lilliputian leave (they would run into the answer boxes); the frame keeps his feet in view, clear of the boxes
+    await ctx.play(AnimGroup([sp.turnTo(bodyView, { runTime: 1.4 }), fadeOf([S.ground.mobs, S.lil.map((x) => x.mobs)], 0.6),
+      cam(ctx, bodyBox(sp, 0), ins(topIns(ctx, 1), { bottom: w.inset().bottom + Math.round(16 * ctx.uiScale) }), 1.4)]));
     const [c, d] = BODY;
     S.fill = sp.cubes({ origin: c, cell: d.map((x) => x / GL.k), n: [GL.k, GL.k, GL.k], gridOpacity: 0.35 });
     await ctx.play(S.fill.fill({ by: 'layer', runTime: 3 }));
@@ -889,7 +927,7 @@
     `Similar Solids Volume Theorem: their volumes are in the ratio $${cK}^3$.`,
   ];
   beat('takeaway', {
-    learn: 'Keep these: similar solids have one ratio $k$ for all corresponding dimensions; their surface areas go by ${k^2}$ and their volumes by ${k^3}$.',
+    learn: 'Keep these: similar solids share one ratio $k$ for all corresponding dimensions; surface areas are in the ratio ${k^2}$, volumes ${k^3}$.',
     teach: 'Takeaway: lengths $k$, areas ${k^2}$, volumes ${k^3}$.',
     ask: 'What are the things to keep from this lesson?',
     answer: 'Similar solids have the same shape: all corresponding dimensions in one ratio k. Their surface areas are in the ratio k² (Similar Solids Area Theorem) and their volumes in the ratio k³ (Similar Solids Volume Theorem).',
@@ -902,7 +940,7 @@
 
   const TZ = FIG.TEASE;
   beat('teaser', {
-    learn: 'Next: on a sphere the straightest paths run along great circles, around its middle, and any two meet. What becomes of parallels?',
+    learn: 'Next: a sphere’s straightest paths are great circles, its biggest circles, and any two of them meet. What becomes of parallel lines?',
     teach: 'Next: geometry on a sphere.',
     ask: 'On a sphere, the straightest paths run along great circles, and any two great circles meet. What could parallel lines be there?',
     answer: 'The next lesson takes this up: if great circles play the part of lines, no two “lines” on a sphere are parallel.',
