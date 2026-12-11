@@ -23,12 +23,12 @@ Out of scope: code; commits other than this plan; the quotes (`lessons/shared/qu
 
 ### 2.1 Structure
 
-- **Beat 1 is `root.Q.beat()`**, the shared opening quote; it is not designed here. Beat numbers below start at 2 and are the step numbers the teacher's guide prints. The first designed beat resets the lesson's state object `S` and starts on a black stage.
+- **Beat 1 is `root.Q.beat`**, the shared opening quote; it is not designed here. Beat numbers below start at 2 and are the step numbers the teacher's guide prints. The first designed beat resets the lesson's state object `S` and starts on a black stage.
 - Order of the story: the source's own **HOOK**; a guess before every reveal (the learner's yellow pick stays on screen beside the blue truth); the picture first, the name after; one idea per caption; a reason after every rule or reveal; a **CONFESSION** ("I have to confess") only where the lesson takes back something it showed, said or skipped (13.1 and 13.2 only, D27); exactly one **YOUR TURN**, built from one of the source's problems for that section, whose tempting wrong answer gets its own explanation beat; **HOOK RESOLVED**; a **TAKEAWAY** beat (second to last) that states on screen what to keep; the **TEASER** (13.6's points to the next chapter). No title cards or section headings inside a lesson; the page title is the lesson's name only.
 - Every beat carries `guide { learn, teach, ask, answer }` and a `screens` line in the guide. This plan gives *Screen*, *Learn* and *Teach* for every beat; the builder writes *Ask*/*Answer* from them, as Chapters 4–12 do (Ask = the beat's question, or for narration the question its caption answers; Answer = what the beat shows, with its reason; for guesses, the right choice and the reason from *After*).
 - Guess beats set their after-reveal caption with `ctx.say(learn, teach)`; *After* gives one caption per choice whose reason differs, the right one first, then *Teach after*.
-- **Held guesses** (answered early, revealed later; the Chapter 3 pattern: the pick lives in `ctx.store`, `ctx.ask` returns it on a rebuild, the reveal beat rebuilds the widget, calls `setDraft(saved)`, `lock()`, then `reveal()`): 13.1 `how-many` (revealed in `three-stones`), 13.2 `hook-q` (in `pose-resolved`), 13.3 `hook-q` (in `rhombus`), 13.4 `hook-q` (in `hook-resolved`), 13.5 `board-guess` (in `board-resolved`). At the held beat the yellow pick stays in its box and nothing is revealed; its after-caption says the guess is saved. 13.6 has none (D28).
-- Explore beats lock Continue until their *Done* rule holds (`ctx.explore({ done })`), show what is left in a gray counter ("spots: 1 of 2"), and on a rebuild restore the explored state from `ctx.store` (`setDraft(saved)`, then `lock()`).
+- **Held guesses** (answered early, revealed later; the Chapter 3 pattern: the pick lives in `ctx.store`, `ctx.ask` returns it on a rebuild, the reveal beat rebuilds the widget, calls `setDraft(saved)`, `lock`, then `reveal`): 13.1 `how-many` (revealed in `three-stones`), 13.2 `hook-q` (in `pose-resolved`), 13.3 `hook-q` (in `rhombus`), 13.4 `hook-q` (in `hook-resolved`), 13.5 `board-guess` (in `board-resolved`). At the held beat the yellow pick stays in its box and nothing is revealed; its after-caption says the guess is saved. 13.6 has none (D28).
+- Explore beats lock Continue until their *Done* rule holds (`ctx.explore({ done })`), show what is left in a gray counter ("spots: 1 of 2"), and on a rebuild restore the explored state from `ctx.store` (`setDraft(saved)`, then `lock`).
 - Files per lesson, as in Chapters 5–12: `lesson.config.json`, `src/figures.js` (line art and World constants), `src/lesson.js`, `src/guide.js`, `check.config.mjs`, `test/lesson.test.mjs`, `test/guide.test.mjs`, `.gitignore`. Each `lesson.config.json` lists `"../shared/src/ch6.js", "../shared/src/ch13.js"` as the first two entries of both `scripts` and `guide.scripts` (D4); `build.mjs` is not touched. Lesson tests keep the `shared` link next to their temp folder, as `shared/test/ch6.test.mjs` does.
 
 ### 2.2 Notation and names
@@ -113,7 +113,7 @@ Dots of centers are colored, their names stay white. Each lesson declares `root.
 
 ### 2.9 How each lesson below is written
 
-- **From the source**: what the lesson borrows, in our words, each item with the brief line(s) it comes from (`L12` = line 12 of the lesson's brief file in `tools/briefs/`), and what it leaves out.
+- **From the source**: what the lesson borrows, in our words, each item with the part of the lesson's brief it comes from, and what it leaves out.
 - **Arc**: hook and where it is resolved; confession (or none); your turn and its tempting wrong answer; takeaway; teaser.
 - **Colors and tint**, **World** (coordinates the builder cannot derive; world units, y up; angles in degrees counterclockwise from +x).
 - **Habits**: (a) need → idea → do beats per trick; (b) the tint list; (c) every equation rewrite shown with `TransformMatchingTex` (TMT), what moves and where symbols fly from; (d) every live figure, what the learner moves and which measures update.
@@ -128,15 +128,15 @@ Dots of centers are colored, their names stay white. Each lesson declares `root.
 ### 3.1 `13-1-concyclic-points`: Concyclic Points
 
 **From the source.**
-- Hook: Stonehenge, a ring of great stones on the Salisbury Plain in England, thought to have been built between 2000 and 1500 B.C.; the stones' positions seem to have marked the start of the seasons and eclipses of the sun and moon (L5–9). The source shows a plan of the stones still standing in the main ring (L10–11); we rebuild that plan from the text as our own top view.
-- The definition of concyclic points (L13–14); the center of the ring can be found from any three stones (L16–17).
-- The method: join three stones into a triangle, treat its sides as chords, and use the fact that the perpendicular bisectors of chords pass through the center (L21–25). Call the bisectors of AB and BC ℓ₁ and ℓ₂, meeting at P; then △PAM ≅ △PBM and △PBN ≅ △PCN by S.A.S., so PA = PB = PC (L26–31). The proof works for every triangle (L34–35).
-- Definitions: cyclic polygon (L37–38); inscribed, circumscribed, circumcircle, circumcenter (L44–47). The theorem that every triangle is cyclic (L41–42).
-- The third bisector passes through the same point, by the theorem on a line through the center and a chord's midpoint (L48–51, L60–71); the definition of concurrent (L52–55); the corollary that the perpendicular bisectors are concurrent (L57–58).
-- The construction of a circumscribed circle in three steps (L72–79).
-- Where the circumcenter sits: inside an acute triangle, at the midpoint of a right triangle's hypotenuse, outside an obtuse one (L101–116). The guided proof that the hypotenuse's midpoint is the circumcenter (L134–159: double the median to D, ABCD is a parallelogram, then a rectangle, its diagonals are equal).
-- Your turn: problems 26–27 (L163–173): O is the circumcenter of △PKR, OE bisects KR, KR = 8, OE = 3; find OK.
-- Left out: the problems on the equilateral construction, the 30°-60° and isosceles right triangles, the trigonometry problems, the proofs of problems 32–35 and the ladder story of the last set (guide only, D9).
+- Hook: Stonehenge, a ring of great stones on the Salisbury Plain in England, thought to have been built between 2000 and 1500 B.C.; the stones' positions seem to have marked the start of the seasons and eclipses of the sun and moon. The source shows a plan of the stones still standing in the main ring; we rebuild that plan from the text as our own top view.
+- The definition of concyclic points; the center of the ring can be found from any three stones.
+- The method: join three stones into a triangle, treat its sides as chords, and use the fact that the perpendicular bisectors of chords pass through the center. Call the bisectors of AB and BC ℓ₁ and ℓ₂, meeting at P; then △PAM ≅ △PBM and △PBN ≅ △PCN by S.A.S., so PA = PB = PC. The proof works for every triangle.
+- Definitions: cyclic polygon; inscribed, circumscribed, circumcircle, circumcenter. The theorem that every triangle is cyclic.
+- The third bisector passes through the same point, by the theorem on a line through the center and a chord's midpoint; the definition of concurrent; the corollary that the perpendicular bisectors are concurrent.
+- The construction of a circumscribed circle in three steps.
+- Where the circumcenter sits: inside an acute triangle, at the midpoint of a right triangle's hypotenuse, outside an obtuse one. The guided proof that the hypotenuse's midpoint is the circumcenter (double the median to D, ABCD is a parallelogram, then a rectangle, its diagonals are equal).
+- Your turn (from the book exercises): O is the circumcenter of △PKR, OE bisects KR, KR = 8, OE = 3; find OK.
+- Left out: the problems on the equilateral construction, the 30°-60° and isosceles right triangles, the trigonometry problems, the proofs of book exercises and the ladder story of the last set (guide only, D9).
 
 **Arc.**
 - Hook: Stonehenge's plan (beats 2–4), and a held guess: how many stones are needed to find the center (`how-many`, 4). Resolved in `three-stones` (9, the guess is judged: three) and fully in `stonehenge-back` (29, the center is found on the plan).
@@ -422,14 +422,14 @@ Dots of centers are colored, their names stay white. Each lesson declares `root.
 ### 3.2 `13-2-cyclic-quadrilaterals`: Cyclic Quadrilaterals
 
 **From the source.**
-- Hook: Leonardo da Vinci studied the human figure with geometry; the source's illustration is based on a famous notebook drawing of a man in two positions, one matching a square and one a circle; would your own hands and feet touch a circle if you stood in the second position? (L19–23). The answer depends on whether the quadrilateral of hands and feet is cyclic; unlike triangles, not every quadrilateral is (L24–28). The drawing is never redrawn: our own stick figure stands in, and the caption names the original (D6).
-- The theorem: a quadrilateral is cyclic if and only if a pair of opposite angles are supplementary (L30–32).
-- Forward proof with circle O: ∡A = ½ m arc DCB and ∡C = ½ m arc BAD (inscribed angles), so ∡A + ∡C = ½(m arc DCB + m arc BAD) = ½(360°) = 180° (L34–58).
-- Converse, indirectly: draw the circle through A, B, C; suppose D is outside; AD meets the circle again at E; draw EC; ∠B and ∠AEC are supplementary, and so are ∠B and ∠D, so ∡AEC = ∡D; but ∠AEC is an exterior angle of △ECD, so it is larger than ∠D; the inside case goes the same way (L60–88).
-- Worked example ZEUS on a circle with m arc EU = 60° and m arc US = 130°; find ∡Z and ∡U (L94–99).
-- Problem 20: the guided proof that every isosceles trapezoid MARS (bases MA and SR) is cyclic (L125–159).
-- Your turn: problems 10–12 (L121–133): ECHO is a rhombus with ∡E = 112°; is it cyclic?
-- Left out: the tangent quadrilateral JOVE (problems 5–9), the VLCN figure (13–19), the tracing problems and algebra of Set II, Brahmagupta's theorem of Set III (guide only, D9).
+- Hook: Leonardo da Vinci studied the human figure with geometry; the source's illustration is based on a famous notebook drawing of a man in two positions, one matching a square and one a circle; would your own hands and feet touch a circle if you stood in the second position?. The answer depends on whether the quadrilateral of hands and feet is cyclic; unlike triangles, not every quadrilateral is. The drawing is never redrawn: our own stick figure stands in, and the caption names the original (D6).
+- The theorem: a quadrilateral is cyclic if and only if a pair of opposite angles are supplementary.
+- Forward proof with circle O: ∡A = ½ m arc DCB and ∡C = ½ m arc BAD (inscribed angles), so ∡A + ∡C = ½(m arc DCB + m arc BAD) = ½(360°) = 180°.
+- Converse, indirectly: draw the circle through A, B, C; suppose D is outside; AD meets the circle again at E; draw EC; ∠B and ∠AEC are supplementary, and so are ∠B and ∠D, so ∡AEC = ∡D; but ∠AEC is an exterior angle of △ECD, so it is larger than ∠D; the inside case goes the same way.
+- Worked example ZEUS on a circle with m arc EU = 60° and m arc US = 130°; find ∡Z and ∡U.
+- From the book exercises: the guided proof that every isosceles trapezoid MARS (bases MA and SR) is cyclic.
+- Your turn (from the book exercises): ECHO is a rhombus with ∡E = 112°; is it cyclic?
+- Left out: the tangent quadrilateral JOVE, the VLCN figure (13–19), the tracing problems and algebra of the exercises, Brahmagupta's theorem of the exercises (guide only, D9).
 
 **Arc.**
 - Hook: our stick figure in the two positions (beats 2–3) and a held guess: would your hands and feet touch one circle (`hook-q`, 4). Resolved in `pose-resolved` (30): a symmetric stance makes an isosceles trapezoid, and every isosceles trapezoid is cyclic.
@@ -718,14 +718,14 @@ Gold and pink are reused for ∠B and ∠D only in the converse scenes, where �
 ### 3.3 `13-3-incircles`: Incircles
 
 **From the source.**
-- Hook: atoms are tiny (a gold atom's radius is about one hundred-millionth of a centimeter); in 1979 Hatsujiro Hashimoto and his team at Osaka University in Japan photographed a gold film through an electron microscope, the atoms showing as white dots (L5–14). A diagram of the pattern draws each atom as a circle inscribed in a rhombus, its incircle (L15–18). The photograph is never redrawn: our own field of soft dots stands in, and the caption names it (D6).
-- Definitions: a circle inscribed in a polygon (each side tangent to it), incircle, incenter (L20–25). Every triangle is cyclic; now every triangle also has an incircle (L26–33).
-- The theorem that the angle bisectors of a triangle are concurrent: bisectors of ∠A and ∠B meet at P; perpendiculars PD ⊥ AC, PE ⊥ AB, PF ⊥ BC; △PAD ≅ △PAE and △PBE ≅ △PBF (AAS), so PD = PE = PF; then △PCD ≅ △PCF (HL), so CP bisects ∠C (L36–51).
-- The corollary that every triangle has an incircle, by the converse of the Tangent Radius Theorem (L53–61).
-- The construction of an inscribed circle: bisect two angles, drop a perpendicular from their meeting point to a side (L62–70).
-- Problems: tangent segments from each corner are equal (problem 7, L97–103); can the incenter be outside, or on a side (problems 13–14, L82–86)? Which quadrilaterals have incircles; must their angle bisectors meet; do all parallelograms have incircles (problems 15–20, L88–127)?
-- Your turn: problems 21–22 (L131–139): the sides of △AIO are tangent to a circle; AR = 3, IZ = 2, NO = 5; find the perimeter.
-- Left out: the area problem 23, the squares problems 24–25, the proof problems, the right-triangle formula from a Hebrew geometry book in Set III, the cartoon (guide only, D9).
+- Hook: atoms are tiny (a gold atom's radius is about one hundred-millionth of a centimeter); in 1979 Hatsujiro Hashimoto and his team at Osaka University in Japan photographed a gold film through an electron microscope, the atoms showing as white dots. A diagram of the pattern draws each atom as a circle inscribed in a rhombus, its incircle. The photograph is never redrawn: our own field of soft dots stands in, and the caption names it (D6).
+- Definitions: a circle inscribed in a polygon (each side tangent to it), incircle, incenter. Every triangle is cyclic; now every triangle also has an incircle.
+- The theorem that the angle bisectors of a triangle are concurrent: bisectors of ∠A and ∠B meet at P; perpendiculars PD ⊥ AC, PE ⊥ AB, PF ⊥ BC; △PAD ≅ △PAE and △PBE ≅ △PBF (AAS), so PD = PE = PF; then △PCD ≅ △PCF (HL), so CP bisects ∠C.
+- The corollary that every triangle has an incircle, by the converse of the Tangent Radius Theorem.
+- The construction of an inscribed circle: bisect two angles, drop a perpendicular from their meeting point to a side.
+- Problems: tangent segments from each corner are equal; can the incenter be outside, or on a side? Which quadrilaterals have incircles; must their angle bisectors meet; do all parallelograms have incircles?
+- Your turn (from the book exercises): the sides of △AIO are tangent to a circle; AR = 3, IZ = 2, NO = 5; find the perimeter.
+- Left out: the area exercise, the squares exercises, the proof problems, the right-triangle formula from a Hebrew geometry book in the exercises, the cartoon (guide only, D9).
 
 **Arc.**
 - Hook: the gold-atom stand-in and the diagram of circles in rhombuses (beats 2–4), and a held guess: can every four-sided shape hold a circle touching all four sides (`hook-q`, 5)? Resolved in `rhombus` (31) and `rhombus-why` (32): among parallelograms, only rhombuses do; a quadrilateral needs its four angle bisectors to meet at one point.
@@ -1012,14 +1012,14 @@ Gold and pink are reused for ∠B and ∠D only in the converse scenes, where �
 ### 3.4 `13-4-cevas-theorem`: Ceva's Theorem
 
 **From the source.**
-- Hook: most theorems so far were known to Euclid, who put them in his Elements; after Greek geometry grew between 600 and 200 B.C., very few major additions came until the 1600s; one new theorem then was found by Giovanni Ceva, an Italian mathematician and engineer (L5–11). These sentences are told over three figures from earlier in the chapter, all theorems Euclid knew; no timeline is drawn (D17).
-- The definition of a cevian (L12–17). In the source's two figures, cevians AY, BZ and CX cut the sides into six pieces AX, XB, BY, YC, CZ, ZA; in the second figure they are concurrent at P (L19–24).
-- Ceva's Theorem: the cevians are concurrent if and only if (AX/XB)(BY/YC)(CZ/ZA) = 1 (L26–41).
-- Forward proof: lines through B and C parallel to AY meet CX at D and BZ at E; △AXP ∼ △BXD and △CZE ∼ △AZP (vertical and alternate interior angles); △BYP ∼ △BCE and △BCD ∼ △YCP (common angle, corresponding angles); multiply the four proportions and cancel (L43–100).
-- Converse: CX and BZ meet at P; AP meets BC at Y′; the first part and the hypothesis give BY′/Y′C = BY/YC; add 1; BC/Y′C = BC/YC; YC = Y′C; by the Ruler Postulate Y′ = Y (L104–167).
-- Problems 1–5 (L173–190): in △NWR, which of NY, OE, KW is an altitude, part of an angle bisector, a perpendicular bisector; which are cevians.
-- Your turn: problem 33 (L212–215): PR, OA and IE are concurrent in △POI, EO = 2PE and RI = 3OR; IA is how many times AP?
-- Left out: problems 6–31 and the other proofs; Gergonne's theorem in Set III; the cartoon (guide only, D9).
+- Hook: most theorems so far were known to Euclid, who put them in his Elements; after Greek geometry grew between 600 and 200 B.C., very few major additions came until the 1600s; one new theorem then was found by Giovanni Ceva, an Italian mathematician and engineer. These sentences are told over three figures from earlier in the chapter, all theorems Euclid knew; no timeline is drawn (D17).
+- The definition of a cevian. In the source's two figures, cevians AY, BZ and CX cut the sides into six pieces AX, XB, BY, YC, CZ, ZA; in the second figure they are concurrent at P.
+- Ceva's Theorem: the cevians are concurrent if and only if (AX/XB)(BY/YC)(CZ/ZA) = 1.
+- Forward proof: lines through B and C parallel to AY meet CX at D and BZ at E; △AXP ∼ △BXD and △CZE ∼ △AZP (vertical and alternate interior angles); △BYP ∼ △BCE and △BCD ∼ △YCP (common angle, corresponding angles); multiply the four proportions and cancel.
+- Converse: CX and BZ meet at P; AP meets BC at Y′; the first part and the hypothesis give BY′/Y′C = BY/YC; add 1; BC/Y′C = BC/YC; YC = Y′C; by the Ruler Postulate Y′ = Y.
+- From the book exercises: in △NWR, which of NY, OE, KW is an altitude, part of an angle bisector, a perpendicular bisector; which are cevians.
+- Your turn: a book exercise: PR, OA and IE are concurrent in △POI, EO = 2PE and RI = 3OR; IA is how many times AP?
+- Left out: book exercises and the other proofs; Gergonne's theorem in the exercises; the cartoon (guide only, D9).
 
 **Arc.**
 - Hook: the history over earlier figures (beats 2–3), then, once cevians are defined and seen to meet or miss, a held guess on one triangle with six given lengths: do its cevians meet (`hook-q`, 8)? Resolved in `hook-resolved` (26) by Ceva's Theorem: the product is 1, so they meet.
@@ -1269,13 +1269,13 @@ Gold, pink and lavender here mean the three sides' ratios; no angle bisector, me
 ### 3.5 `13-5-the-centroid-of-a-triangle`: The Centroid of a Triangle
 
 **From the source.**
-- Hook: where should a wooden stick of even thickness be supported to balance? At its midpoint, its center of gravity; so we say a segment's center of gravity is its midpoint, though a segment has no mass (L5–11). Where is the center of gravity of a triangular board of even thickness? Trial and error with a large scalene board shows it is neither the circumcenter nor the incenter; it is fixed by the medians (L12–20).
-- The definition of a median, a cevian to the midpoint of the opposite side (L22–24). The medians are concurrent, by Ceva's Theorem with 1 · 1 · 1 = 1 (L26–53).
-- Archimedes showed that the point where the medians meet is the board's center of gravity; it is called the centroid (L55–61).
-- The lines containing the altitudes are concurrent too; their meeting point is the orthocenter, named O in the source's figure (L63–76). Its proof is problem 24 (L139–195): through each corner draw a line parallel to the opposite side, making △GHI; GBCA and BHCA are parallelograms, so GB = AC = BH; BE ⊥ GH; so the altitudes are the perpendicular bisectors of △GHI's sides.
-- Problems: four families of concurrent lines and their points matched to their names (problems 1–11, L85–105); where is the orthocenter of a right triangle, of an obtuse triangle, and where is the centroid (problems 16–18, L119–126); in an equilateral triangle a median is also a perpendicular bisector, an altitude and an angle bisector, so the four centers coincide (problems 19–23, L136–157).
-- Your turn: problem 16 (L119–120): where is the orthocenter of a right triangle?
-- Left out: the tracing problems 12–15; the midpoints proof of problems 25–34 (the 2 : 1 split of the medians); the balancing point of a quadrilateral in Set III; the Escher drawing (guide only, D9 and D10).
+- Hook: where should a wooden stick of even thickness be supported to balance? At its midpoint, its center of gravity; so we say a segment's center of gravity is its midpoint, though a segment has no mass. Where is the center of gravity of a triangular board of even thickness? Trial and error with a large scalene board shows it is neither the circumcenter nor the incenter; it is fixed by the medians.
+- The definition of a median, a cevian to the midpoint of the opposite side. The medians are concurrent, by Ceva's Theorem with 1 · 1 · 1 = 1.
+- Archimedes showed that the point where the medians meet is the board's center of gravity; it is called the centroid.
+- The lines containing the altitudes are concurrent too; their meeting point is the orthocenter, named O in the source's figure. Its proof is a book exercise: through each corner draw a line parallel to the opposite side, making △GHI; GBCA and BHCA are parallelograms, so GB = AC = BH; BE ⊥ GH; so the altitudes are the perpendicular bisectors of △GHI's sides.
+- Problems: four families of concurrent lines and their points matched to their names; where is the orthocenter of a right triangle, of an obtuse triangle, and where is the centroid; in an equilateral triangle a median is also a perpendicular bisector, an altitude and an angle bisector, so the four centers coincide.
+- Your turn: a book exercise: where is the orthocenter of a right triangle?
+- Left out: the tracing book exercises; the midpoints proof of book exercises (the 2 : 1 split of the medians); the balancing point of a quadrilateral in the exercises; the Escher drawing (guide only, D9 and D10).
 
 **Arc.**
 - Hook: the balanced stick and the triangular board (beats 2–4), and a held tap: where would the board balance (`board-guess`, 5)? Resolved in `board-resolved` (13): at the centroid, where the medians meet.
@@ -1540,14 +1540,14 @@ Gold, pink and lavender here mean the three sides' ratios; no angle bisector, me
 ### 3.6 `13-6-constructions`: Constructions
 
 **From the source.**
-- Hook: the very first problem Euclid presents in the Elements is how to construct an equilateral triangle with straightedge and compass; ever since, mathematicians have asked exactly what drawings these two tools alone can make; such problems are puzzles, and fun (L4–11).
-- The worked example: a right triangle with hypotenuse c and leg a. First a rough sketch of the finished figure (L12–19); then the plan: draw a line ℓ, mark C on it, construct the perpendicular at C, mark B at distance a, swing an arc of radius c from B to meet ℓ at A, draw BA (L22–29).
-- The advice: before each construction, sketch the completed figure and plan from the relations among its parts (L46–51).
-- Problem 7 (L67–84): the same right triangle another way, in five steps: draw BA = c, bisect it, draw the circle on BA as diameter, swing an arc of radius a from B to C, draw BC and CA; why is ∠C right?
-- The second example (L111–135): a triangle with sides x and y and the altitude z to the third side; at the end there is a choice, giving two shapes (steps 5a and 5b).
-- Set III (L160–171): Napoleon, French general and emperor and an amateur mathematician, may have been first to notice: on each side of a scalene triangle build an equilateral triangle facing outward, find their centers, and join them; what do you notice?
-- Your turn: problem 7c (L72–75): when BC and CA are drawn, how do we know ∠C is a right angle?
-- Left out: the other construction problems 1–6 and 8–24 (they are practice the lesson does not set; guide only, D9).
+- Hook: the very first problem Euclid presents in the Elements is how to construct an equilateral triangle with straightedge and compass; ever since, mathematicians have asked exactly what drawings these two tools alone can make; such problems are puzzles, and fun.
+- The worked example: a right triangle with hypotenuse c and leg a. First a rough sketch of the finished figure; then the plan: draw a line ℓ, mark C on it, construct the perpendicular at C, mark B at distance a, swing an arc of radius c from B to meet ℓ at A, draw BA.
+- The advice: before each construction, sketch the completed figure and plan from the relations among its parts.
+- From the book exercises: the same right triangle another way, in five steps: draw BA = c, bisect it, draw the circle on BA as diameter, swing an arc of radius a from B to C, draw BC and CA; why is ∠C right?
+- The second example: a triangle with sides x and y and the altitude z to the third side; at the end there is a choice, giving two shapes (steps 5a and 5b).
+- the exercises: Napoleon, French general and emperor and an amateur mathematician, may have been first to notice: on each side of a scalene triangle build an equilateral triangle facing outward, find their centers, and join them; what do you notice?
+- Your turn: a book exercise: when BC and CA are drawn, how do we know ∠C is a right angle?
+- Left out: the other construction book exercises (they are practice the lesson does not set; guide only, D9).
 
 **Arc.**
 - Hook: Euclid's first construction replayed, and the question it raised: what can straightedge and compass alone draw, and how do you plan a drawing of your own (beats 2–3)? Resolved in `hook-resolved` (29): with a sketch and a plan made of known moves, the two tools draw every figure in this lesson, even Napoleon's.
@@ -1811,8 +1811,8 @@ Five widgets and a set of pure helpers that two or more Chapter 13 lessons use a
 - File `lessons/shared/src/ch13.js`, an IIFE like `ch6.js`: it sets `root.CH13`; the pure helpers (4.2) are defined first and, under Node, exported with `module.exports = CH13` before any browser code runs.
 - Loading: every Chapter 13 lesson lists `"../shared/src/ch6.js", "../shared/src/ch13.js"` as the first two entries of both `scripts` and `guide.scripts` in its `lesson.config.json`. `build.mjs` is not changed. The file may use `G`, `E`, `W`, `AN`, `CH5`, `CH6`, `CH7`, `CH8` (all loaded before it) and nothing from Chapters 9–12.
 - Conventions (as `CH6`): world units, y up; headings in degrees counterclockwise from +x; sizes in CSS px × `scene.uiScale`. Wherever a point is taken it may be `[x, y]` or a function returning one, followed live through mob updaters. Colors: `CH13.COLORS = CH6.COLORS` (`LAVENDER #c08ce8`, `GOLD #f0ac5f`, `PINK #ee8fc6`, `PERIWINKLE #8c93f5`, `TEAL #5cd0b3`, `WHITE`, `MUTED #888888`, `GUESS`, `TRUTH`). Green and red are never used by CH13.
-- Every figure object has `mobs`, `show(opts) → Anim`, `hide() → Anim`, `region(pad = 0.5) → [x0, y0, x1, y1]`, `destroy()`. Every explore widget follows the `W.base()` contract: `draft`, `setDraft(v)`, `on(fn)`, `onChange`, `lock()`, `destroy()`, `mobs`.
-- Instant mode: when `scene.instant` is set, every Anim returned by CH13 ends in its final state at once, and `finish()` on any CH13 Anim lands its final state (a rebuild that jumps to a later beat shows the finished figure).
+- Every figure object has `mobs`, `show(opts) → Anim`, `hide → Anim`, `region(pad = 0.5) → [x0, y0, x1, y1]`, `destroy`. Every explore widget follows the `W.base` contract: `draft`, `setDraft(v)`, `on(fn)`, `onChange`, `lock`, `destroy`, `mobs`.
+- Instant mode: when `scene.instant` is set, every Anim returned by CH13 ends in its final state at once, and `finish` on any CH13 Anim lands its final state (a rebuild that jumps to a later beat shows the finished figure).
 
 ### 4.2 Pure helpers (Node and browser)
 
@@ -1855,31 +1855,31 @@ Test values (Node, `lessons/shared/test/ch13.test.mjs`, to 3 decimals):
 
 - Options: `id` (required; the DOM gets `data-handle="<id>"`), `project` (function `p → [x, y]`; default `CH13.inBox(bounds)`), `bounds` (box; default the scene's world box), `magnet` (array of `{ onto: [x, y] | (p) → [x, y], within }`: on release, and while dragging within `within` units, the point lands on the nearest magnet target), `label` (KaTeX name drawn beside the dot, white), `labelDir` (heading in degrees, default 45), `aria` (spoken name, default "Drag point <id>"), `onMove(p)`, `onRelease(p)`.
 - Look and input: exactly `W.dragPoint`'s (white 8 px dot, 14 px ring on focus, 26 px hit area); pointer drags go through `project` then `magnet`; arrow keys move 0.1 units (Shift 0.5), then project, then count as a release. `role="slider"`, `aria-valuetext` "x, y" to 0.1.
-- Returns an explore widget: `draft` (the point), `p()` (a live function point for other mobs), `pt()` (a copy), `set(p)` (moves without events), `setDraft(p)` (moves and fires `on` with `restored: true`), `on(fn)` (fires `{ p, released }` on every move and on each release), `releases()` (count), `lock()` (drawn muted, no input, `aria-disabled`), `unlock()`, `show()`, `hide()`, `region(pad)`, `mobs`, `destroy()`.
+- Returns an explore widget: `draft` (the point), `p` (a live function point for other mobs), `pt` (a copy), `set(p)` (moves without events), `setDraft(p)` (moves and fires `on` with `restored: true`), `on(fn)` (fires `{ p, released }` on every move and on each release), `releases` (count), `lock` (drawn muted, no input, `aria-disabled`), `unlock`, `show`, `hide`, `region(pad)`, `mobs`, `destroy`.
 
 ### 4.4 `CH13.tri(scene, pts, opts)`: a triangle that keeps its shape legal while a corner is dragged
 
 - `pts`: `{ A: [x, y], B: [x, y], C: [x, y] }`; the key order names the corners.
 - Options: `handles` (corner ids that drag; default all three; `[]` for a fixed figure that can still `morphTo`), `bounds` (box every handle stays in), `minAngle` (15), `maxAngle` (165), `minSide` (0.8), `valid(map) → boolean` (an extra rule, e.g. "the circumcircle stays inside the box"), `snap` (`{ right: degrees, equilateral: units }`, both off by default), `names` (true: white names outside each corner), `poly` (options passed to `CH7.poly`: color, width, fill).
 - Moves: a drag to a place that breaks a rule goes as far along the drag as allowed (bisection between the last good place and the target, as `CH7.shape` does). Snaps act on release: `right` — when an angle is within that many degrees of 90°, the dragged corner moves to the exact place (for the corner's own angle, onto the circle on the opposite side as diameter; for another corner's angle, onto the line through that corner perpendicular to the side between them); `equilateral` — within that distance of the apex of the equilateral triangle on the other two corners (same side), the corner lands on it.
-- Returns: `poly` (a `CH7.poly` with function points), `p(id)` (live function point), `pt(id)`, `pts()` (map of copies), `angles()` (`{ A, B, C }` degrees), `kind(tol)`, `kinds()` (the set of kinds seen at releases, after snapping), `releases()`, `moved()` (how many corners moved), `on(fn)` (fires `{ id, pts, released }`), `draft` (the map), `setDraft(map)`, `lock()`, `show({ lag })` (outline draws on, then names, then handles), `hide()`, `morphTo(map, { runTime = 2 })` → Anim (every live dependent follows each frame), `region(pad)`, `mobs`, `destroy()`. Handles are `CH13.handle`s with ids equal to the corner ids.
+- Returns: `poly` (a `CH7.poly` with function points), `p(id)` (live function point), `pt(id)`, `pts` (map of copies), `angles` (`{ A, B, C }` degrees), `kind(tol)`, `kinds` (the set of kinds seen at releases, after snapping), `releases`, `moved` (how many corners moved), `on(fn)` (fires `{ id, pts, released }`), `draft` (the map), `setDraft(map)`, `lock`, `show({ lag })` (outline draws on, then names, then handles), `hide`, `morphTo(map, { runTime = 2 })` → Anim (every live dependent follows each frame), `region(pad)`, `mobs`, `destroy`. Handles are `CH13.handle`s with ids equal to the corner ids.
 
 ### 4.5 `CH13.circle(scene, opts)`: a live circle
 
 - Options, one of: `{ c, r }` (center point and radius number or function), `through: [A, B, C]` (the circumcircle, live), `inscribed: [A, B, C]` (the incircle, live). Also `color` (white), `width` (2), `dash`, `z` (4), `startDeg` (where the draw-on begins, 90), `fill` (none).
 - When the center can't be found (collinear points), the circle fades to opacity 0 and returns when it can.
-- Returns: `show({ runTime = 1 })` (draw-on from `startDeg`, counterclockwise), `hide()`, `flash()`, `set({ c, r })`, `center()`, `radius()`, `region(pad)`, `mobs`, `destroy()`.
+- Returns: `show({ runTime = 1 })` (draw-on from `startDeg`, counterclockwise), `hide`, `flash`, `set({ c, r })`, `center`, `radius`, `region(pad)`, `mobs`, `destroy`.
 
 ### 4.6 `CH13.family(scene, tri, kind, opts)`: three special lines of a triangle, their marks and their meeting point
 
 - `tri`: a `CH13.tri` or a map `{ A, B, C }` of points (functions followed live). `kind`: `'perpBisector'`, `'angleBisector'`, `'median'`, `'altitude'` or `'cevian'`.
 - The three members are keyed by corner: the member "A" is the perpendicular bisector of the side opposite A (BC), the bisector of ∠A, the median from A, the altitude from A, or the cevian from A.
-- Options: `color` (by kind: lavender, gold, pink, periwinkle; white for cevians), `width` (2), `box` (clip box for lines), `reach` (`'line'` for perpendicular bisectors by default, clipped to `box`; `'segment'` from the midpoint to the meeting point; for angle bisectors `'segment'` to the opposite side by default or `'ray'` to the box), `feet` (cevians only, required: `{ A: point on BC, B: point on CA, C: point on AB }`, usually `CH13.handle` function points), `marks` (true: ticks on the halves for medians and perpendicular bisectors, right-angle squares for perpendicular bisectors and altitudes, equal-angle arcs for angle bisectors; all white), `extend` (altitudes only, default `'auto'`: a dashed extension of the altitude toward the meeting point and a dashed extension of the opposite side when the foot falls outside it), `meet` (`{ name, color, r: 6, tol: 0.02 }`: a dot at the meeting point, shown only while `spread()` is below `tol`), `gap` (cevians: a gray filled triangle between the three lines while they miss).
-- Returns: `line(id)` (a `CH6.line`-like object: `show`, `hide`, `ends()`, `recolor(c)`), `foot(id)`, `mid(id)` (perpendicular bisectors and medians), `meet()` (crossing of members A and B, or `null`), `spread()`, `show({ ids = ['A', 'B', 'C'], lag = 0.4, marks = true })` → Anim, `hide(ids)` → Anim, `showMeet()`, `hideMeet()`, `flash(ids)`, `recolor(c)`, `region(pad)`, `mobs`, `destroy()`.
+- Options: `color` (by kind: lavender, gold, pink, periwinkle; white for cevians), `width` (2), `box` (clip box for lines), `reach` (`'line'` for perpendicular bisectors by default, clipped to `box`; `'segment'` from the midpoint to the meeting point; for angle bisectors `'segment'` to the opposite side by default or `'ray'` to the box), `feet` (cevians only, required: `{ A: point on BC, B: point on CA, C: point on AB }`, usually `CH13.handle` function points), `marks` (true: ticks on the halves for medians and perpendicular bisectors, right-angle squares for perpendicular bisectors and altitudes, equal-angle arcs for angle bisectors; all white), `extend` (altitudes only, default `'auto'`: a dashed extension of the altitude toward the meeting point and a dashed extension of the opposite side when the foot falls outside it), `meet` (`{ name, color, r: 6, tol: 0.02 }`: a dot at the meeting point, shown only while `spread` is below `tol`), `gap` (cevians: a gray filled triangle between the three lines while they miss).
+- Returns: `line(id)` (a `CH6.line`-like object: `show`, `hide`, `ends`, `recolor(c)`), `foot(id)`, `mid(id)` (perpendicular bisectors and medians), `meet` (crossing of members A and B, or `null`), `spread`, `show({ ids = ['A', 'B', 'C'], lag = 0.4, marks = true })` → Anim, `hide(ids)` → Anim, `showMeet`, `hideMeet`, `flash(ids)`, `recolor(c)`, `region(pad)`, `mobs`, `destroy`.
 
 ### 4.7 `CH13.construct(scene, opts)`: straightedge-and-compass recipes on `CH6.compass`
 
-- Options: `color` (white, for lines and points made), `arcColor` (muted, 1.5 px), `z` (6). Each recipe returns `{ anim, ... }`; its Anim moves the `CH6.compass` glyph and straightedge as `CH6.compass` does (arc 0.6 s, straightedge 0.5 s, each compass move 0.3 s, quintic) and draws every arc as a gray stroke that stays until `clear()`.
+- Options: `color` (white, for lines and points made), `arcColor` (muted, 1.5 px), `z` (6). Each recipe returns `{ anim, ... }`; its Anim moves the `CH6.compass` glyph and straightedge as `CH6.compass` does (arc 0.6 s, straightedge 0.5 s, each compass move 0.3 s, quintic) and draws every arc as a gray stroke that stays until `clear`.
 
 | Recipe | What it draws | Returns |
 | --- | --- | --- |
@@ -1899,9 +1899,9 @@ Also `mobs` and `region(pad)`. Lines returned are `CH6.line` objects, so lessons
 ### 4.8 Events and instant replay
 
 - `on` listeners fire synchronously after each state change, then the widget calls `onChange` so the player can unlock Continue when a lesson's `done` rule holds.
-- `setDraft(saved)` restores state without animation and fires one `on` call with `restored: true`, so readouts and counters refresh; `lock()` after it shows the explored state frozen. Saved drafts are plain JSON: a handle saves `[x, y]`; a `CH13.tri` saves `{ A, B, C, kinds: [...] }`, and its `setDraft` restores the kinds seen.
+- `setDraft(saved)` restores state without animation and fires one `on` call with `restored: true`, so readouts and counters refresh; `lock` after it shows the explored state frozen. Saved drafts are plain JSON: a handle saves `[x, y]`; a `CH13.tri` saves `{ A, B, C, kinds: [...] }`, and its `setDraft` restores the kinds seen.
 - Live dependents (circles, families, readouts fed by function points) update in mob updaters during drags and morphs; under `scene.instant` they are placed once, in their final positions.
-- `destroy()` removes a widget's mobs and its updaters.
+- `destroy` removes a widget's mobs and its updaters.
 
 ### 4.9 Who uses what
 
@@ -1931,7 +1931,7 @@ Every open question, decided with the most faithful default.
 - **D7 · Indirect proofs show no measurements.** In 13.2's "suppose D is outside" figures, no angle readout appears: the supposed figure cannot exist, and real measurements would contradict the supposition on screen.
 - **D8 · Coordinates.** All coordinates and the lengths the source leaves as letters (13.6's a = 3, c = 5; x = 3, y = 3.6, z = 2.4; 13.4's 4, 2, 2, 3, 3, 4) are ours; the source's own numbers are kept wherever it gives them (Stonehenge's dates, ZEUS's 60° and 130°, ECHO's 112°, △PKR's 8 and 3, △AIO's 3, 2, 5, △POI's 2 and 3).
 - **D9 · Problems not used.** Problems not chosen as examples or the your turn go to the teacher's guide only (13.1's 30°-60° and isosceles right triangles, trigonometry and ladder story; 13.2's tangent quadrilateral, VLCN and Brahmagupta; 13.3's areas, squares and the right-triangle formula from a Hebrew geometry book; 13.4's numeric problems, proofs and Gergonne; 13.5's tracings, midpoint proof and quadrilateral balance point; 13.6's 22 other constructions). The lessons set no practice besides the one your turn.
-- **D10 · The 2 : 1 split of the medians** (the source's problems 25–34 in 13.5) is guide background only; the lesson's takeaway does not mention it.
+- **D10 · The 2 : 1 split of the medians** (the book exercises in 13.5) is guide background only; the lesson's takeaway does not mention it.
 - **D11 · Stonehenge's plan** is rebuilt from the text as our own top view: 17 stones on 30 evenly spaced slots. Its exact stones are ours; the caption calls it "a plan of the stones still standing", as the source's figure is.
 - **D12 · No "Angle Bisector Theorem".** That name already belongs to two earlier results; 13.3's results are the Incenter Theorem and the Incircle Corollary.
 - **D13 · Bisector proofs use AAS and HL**, spelled as the congruence chapter spells them, and S.A.S. and S.S.S. as earlier chapters do.

@@ -125,7 +125,7 @@ Equal angles that are not the angle in focus are marked the classic way, with wh
 
 ### 2.9 How each lesson below is written
 
-- **From the source**: what the lesson borrows, in our words, each with the line of the lesson's brief it comes from (`brief:N` is a line of `scratchpad/tools/briefs/<folder>.txt`), and what it leaves out.
+- **From the source**: what the lesson borrows, in our words, each with the line of the lesson's brief it comes from (`brief:N` is line N of the lesson's brief), and what it leaves out.
 - **Arc**: hook and where it is resolved; confession (none); your turn and its tempting wrong answer; takeaway; teaser.
 - **Colors and tint**, **World** (coordinates the builder cannot derive; world units, y up; angles in degrees counterclockwise from +x).
 - **Habits**: (a) need → idea → do; (b) the tint list; (c) every equation rewrite shown with `TransformMatchingTex` (TMT), what moves and where symbols fly from (`extra`); (d) every live or morphing figure, what the learner moves and which measures update.

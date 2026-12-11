@@ -24,7 +24,7 @@ Every scene, example and number comes from the source lesson's opening scene, it
 - 11.5: the opening page (its scene and the sine's definition) is lost; the surviving text starts with sin A = BC/AB and sin B = AC/AB, then the kite (500 ft of string at 35°: 287 ft). The kite becomes the hook (D24). The cosine's definition and the rest survive.
 No lesson needs a generic placeholder.
 
-Out of scope: code, commits other than this plan, the quotes (already in `lessons/shared/quotes.json` under the five folder names), the chapter review as a lesson, the golden rectangle problems (Set III of 11.1), the anteater and the cartoon (11.2), and the palm tree's time of day (11.4; it goes to the guide).
+Out of scope: code, commits other than this plan, the quotes (already in `lessons/shared/quotes.json` under the five folder names), the chapter review as a lesson, the golden rectangle problems (in the exercises of 11.1), the anteater and the cartoon (11.2), and the palm tree's time of day (11.4; it goes to the guide).
 
 ## 2. Rules every Chapter 11 lesson shares
 
