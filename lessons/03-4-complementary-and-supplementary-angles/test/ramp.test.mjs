@@ -46,3 +46,22 @@ test('your turn: the supplement is twice the angle gives 60, not 90', () => {
 test('the sorting cards: obtuse, acute, right', () => {
   assert.deepEqual(R.cards().map((c) => c.kind), ['obtuse', 'acute', 'right']);
 });
+
+test('the live angles: every acute angle in range has an acute complement and an obtuse supplement', () => {
+  for (let x = R.KIND_RANGE[0]; x <= R.KIND_RANGE[1]; x++) {
+    const p = R.acuteParts(x);
+    assert.equal(p.comp + x, 90); assert.equal(p.supp + x, 180);
+    assert.equal(p.compKind, 'acute'); assert.equal(p.suppKind, 'obtuse');
+  }
+  for (let a = R.CHAIN_RANGE[0]; a <= R.CHAIN_RANGE[1]; a++) assert.equal(R.complement(R.complement(a)), a);
+});
+
+test('the next lesson\'s page: lines AB and CD cross at O, and the proof uses 2∠R', () => {
+  const P = R.PAGE;
+  assert.equal(Math.round(Math.abs(P.h.A - P.h.B)), 180);
+  assert.equal(Math.round(Math.abs(P.h.D - P.h.C)), 180);
+  assert.equal(P.lines.length, 7);
+  assert.ok(P.lines[3].some((pc) => pc.tex === '\\angle AOD+\\angle AOC=2\\angle R'));
+  assert.equal(P.rows(false).length, 7);
+  assert.equal(P.rows(true).length, 9);
+});
