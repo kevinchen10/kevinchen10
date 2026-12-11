@@ -171,25 +171,8 @@
   const valueHTML = (s) => (NUMLIKE.test(String(s)) ? texHTML(numTex(s)) : hudHTML(s));
   const defaultFmt = (v) => (typeof v === 'number' ? String(v).replace('-', '−') : String(v ?? ''));
 
-  // page style for the HUD parts (one style element, added once)
-  function addStyle() {
-    if (document.getElementById('ch14-style')) return;
-    const s = document.createElement('style');
-    s.id = 'ch14-style';
-    s.textContent = [
-      '#labels .ch14-hud { position: absolute; left: 0; top: 0; box-sizing: border-box; color: #fff; font-family: var(--text-serif);',
-      '  white-space: nowrap; will-change: transform, opacity; transform-origin: 50% 50%; pointer-events: none; }',
-      '#labels .ch14-table table { border-collapse: collapse; }',
-      '#labels .ch14-table th { font-weight: normal; padding: 0 .45em .2em; border-bottom: 1px solid #888888; }',
-      '#labels .ch14-table td { padding: .12em .45em 0; }',
-      '#labels .ch14-table .ch14-title { color: #888888; text-align: center; margin-bottom: .25em; }',
-      '#labels .ch14-table .ch14-note, #labels .ch14-table .ch14-hl { position: absolute; }',
-      '#labels .ch14-table .ch14-hl { box-sizing: border-box; border: 2px solid; }',
-      '#labels .ch14-table tfoot td.ch14-rule { border-top: 1.5px dashed #FFFFFF; }',
-      '#labels .ch14-table tfoot td.ch14-limit { text-align: right; padding-top: .15em; }',
-    ].join('\n');
-    document.head.appendChild(s);
-  }
+  // The HUD parts' page style (#labels .ch14-*) is in style.css: a <style> element added at run time is blocked by
+  // the site's Content Security Policy, which allows only the inline styles hashed at build time.
 
   // the free stage (the chrome's edge zones and bands, plus `extra` px), in px
   const area = (scene, extra) => {
@@ -734,7 +717,6 @@
     const maxRows = o.maxRows ?? 8;
     const reserve = Math.min(maxRows, o.reserve ?? maxRows);
     const A = area(scene, o.insets), m = 12 * k;
-    addStyle();
 
     const el = document.createElement('div');
     el.className = 'ch14-hud ch14-table';

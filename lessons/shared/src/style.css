@@ -154,3 +154,29 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible { outline: 2px s
   #caption { font-size: 20px; bottom: 10px; }
   #direction { font-size: 25px; top: 12px; }
 }
+
+/* Chapter 8 HUD parts (CH8 cards and takeaway items in src/ch8.js, used by Chapters 8, 13 and 14). They live here, not in
+   a <style> element added at run time, because the site's Content Security Policy allows only the inline styles it hashed
+   at build time. */
+#labels .ch8-hud { position: absolute; left: 0; top: 0; box-sizing: border-box; color: #fff; font-family: var(--text-serif); white-space: normal;
+  overflow-wrap: break-word; will-change: transform, opacity; transform-origin: 50% 50%; pointer-events: none; }
+#labels .ch8-hud .katex { font-size: 1.08em; }
+#labels .ch8-card { background: #000; line-height: 1.35; }
+#labels .ch8-card .ch8-title { font-size: 0.82em; letter-spacing: 0.04em; margin-bottom: 0.3em; }
+#labels .ch8-item { display: flex; align-items: baseline; line-height: 1.3; }
+#labels .ch8-item .ch8-bullet { flex: 0 0 auto; color: #fff; }
+#labels .ch8-item .ch8-text { flex: 1 1 auto; min-width: 0; }
+#labels .ch8-hud .ch8-pulse { display: inline-block; }
+
+/* Chapter 14 HUD parts (CH14.table in src/ch14.js). They live here, not in a <style> element added at run time,
+   because the site's Content Security Policy allows only the inline styles it hashed at build time. */
+#labels .ch14-hud { position: absolute; left: 0; top: 0; box-sizing: border-box; color: #fff; font-family: var(--text-serif);
+  white-space: nowrap; will-change: transform, opacity; transform-origin: 50% 50%; pointer-events: none; }
+#labels .ch14-table table { border-collapse: collapse; }
+#labels .ch14-table th { font-weight: normal; padding: 0 .45em .2em; border-bottom: 1px solid #888888; }
+#labels .ch14-table td { padding: .12em .45em 0; }
+#labels .ch14-table .ch14-title { color: #888888; text-align: center; margin-bottom: .25em; }
+#labels .ch14-table .ch14-note, #labels .ch14-table .ch14-hl { position: absolute; }
+#labels .ch14-table .ch14-hl { box-sizing: border-box; border: 2px solid; }
+#labels .ch14-table tfoot td.ch14-rule { border-top: 1.5px dashed #FFFFFF; }
+#labels .ch14-table tfoot td.ch14-limit { text-align: right; padding-top: .15em; }

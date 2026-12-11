@@ -201,24 +201,8 @@
   }
   CH8.html = richHTML;
 
-  // the page style of the HUD parts (one style element, added once)
-  function addStyle() {
-    if (document.getElementById('ch8-style')) return;
-    const s = document.createElement('style');
-    s.id = 'ch8-style';
-    s.textContent = [
-      '#labels .ch8-hud { position: absolute; left: 0; top: 0; box-sizing: border-box; color: #fff; font-family: var(--text-serif); white-space: normal;',
-      '  overflow-wrap: break-word; will-change: transform, opacity; transform-origin: 50% 50%; pointer-events: none; }',
-      '#labels .ch8-hud .katex { font-size: 1.08em; }',
-      '#labels .ch8-card { background: #000; line-height: 1.35; }',
-      '#labels .ch8-card .ch8-title { font-size: 0.82em; letter-spacing: 0.04em; margin-bottom: 0.3em; }',
-      '#labels .ch8-item { display: flex; align-items: baseline; line-height: 1.3; }',
-      '#labels .ch8-item .ch8-bullet { flex: 0 0 auto; color: #fff; }',
-      '#labels .ch8-item .ch8-text { flex: 1 1 auto; min-width: 0; }',
-      '#labels .ch8-hud .ch8-pulse { display: inline-block; }',
-    ].join('\n');
-    document.head.appendChild(s);
-  }
+  // The HUD parts' page style (#labels .ch8-*) is in style.css: a <style> element added at run time is blocked by
+  // the site's Content Security Policy, which allows only the inline styles hashed at build time.
 
   // the free stage (minus the chrome's edge zones and bands), in px
   const area = (scene) => {
@@ -265,7 +249,7 @@
       }
     },
   });
-  const hudDiv = (className, css, html) => { addStyle(); const d = document.createElement('div'); d.className = 'ch8-hud ' + className; d.style.cssText = css; d.innerHTML = html; return d; };
+  const hudDiv = (className, css, html) => { const d = document.createElement('div'); d.className = 'ch8-hud ' + className; d.style.cssText = css; d.innerHTML = html; return d; };
   // the size of an HTML block as the label layer lays it out
   const measureEl = (scene, el) => {
     const keep = el.style.visibility;
