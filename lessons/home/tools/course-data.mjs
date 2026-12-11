@@ -25,6 +25,9 @@ const CH = [
   { n: 12, title: 'The Circle' },
   { n: 13, title: 'The Concurrence Theorems' },
   { n: 14, title: 'Regular Polygons and the Circle' },
+  { n: 15, title: 'Geometric Solids' },
+  { n: 16, title: 'Non-Euclidean Geometries' },
+  { n: 17, title: 'Coordinate Geometry' },
 ];
 const dirs = fs.readdirSync(L).filter(d => /^\d\d-\d+-|^00-intro$/.test(d)).sort();
 const browser = await chromium.launch(); const page = await browser.newPage();

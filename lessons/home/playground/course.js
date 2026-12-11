@@ -27,7 +27,7 @@ window.COURSE = {
      "dir": "01-1-drawing-conclusions",
      "n": 1,
      "title": "Drawing Conclusions",
-     "beats": 29,
+     "beats": 32,
      "status": "ready",
      "hook": "dinner",
      "guide": true,
@@ -40,9 +40,9 @@ window.COURSE = {
      "dir": "01-2-conditional-statements",
      "n": 2,
      "title": "Conditional Statements",
-     "beats": 36,
+     "beats": 35,
      "status": "ready",
-     "hook": "promise",
+     "hook": "ad",
      "guide": true,
      "quote": {
       "text": "Pure mathematics consists entirely of assertions to the effect that, if such and such a proposition is true of anything, then such and such another proposition is true of that thing.",
@@ -53,7 +53,7 @@ window.COURSE = {
      "dir": "01-3-equivalent-statements",
      "n": 3,
      "title": "Equivalent Statements",
-     "beats": 38,
+     "beats": 39,
      "status": "ready",
      "hook": "tea-party",
      "guide": true,
@@ -66,7 +66,7 @@ window.COURSE = {
      "dir": "01-4-definitions",
      "n": 4,
      "title": "Definitions",
-     "beats": 35,
+     "beats": 39,
      "status": "ready",
      "hook": "duck",
      "guide": true,
@@ -92,7 +92,7 @@ window.COURSE = {
      "dir": "01-6-arguments-with-two-premises",
      "n": 6,
      "title": "Arguments with Two Premises",
-     "beats": 37,
+     "beats": 38,
      "status": "ready",
      "hook": "garden",
      "guide": true,
@@ -105,9 +105,9 @@ window.COURSE = {
      "dir": "01-7-direct-proof",
      "n": 7,
      "title": "Direct Proof: Arguments with Several Premises",
-     "beats": 38,
+     "beats": 41,
      "status": "ready",
-     "hook": "machine",
+     "hook": "puzzle",
      "guide": true,
      "quote": {
       "text": "Babies are illogical; Nobody is despised who can manage a crocodile; Illogical persons are despised.",
@@ -118,7 +118,7 @@ window.COURSE = {
      "dir": "01-8-indirect-proof",
      "n": 8,
      "title": "Indirect Proof",
-     "beats": 41,
+     "beats": 42,
      "status": "ready",
      "hook": "doors",
      "guide": true,
@@ -131,7 +131,7 @@ window.COURSE = {
      "dir": "01-9-a-deductive-system",
      "n": 9,
      "title": "A Deductive System",
-     "beats": 42,
+     "beats": 44,
      "status": "ready",
      "hook": "dictionary",
      "guide": true,
@@ -150,7 +150,7 @@ window.COURSE = {
      "dir": "02-1-points-lines-and-planes",
      "n": 1,
      "title": "Points, Lines, and Planes",
-     "beats": 27,
+     "beats": 29,
      "status": "ready",
      "hook": "nazca",
      "guide": true,
@@ -163,7 +163,7 @@ window.COURSE = {
      "dir": "02-2-the-ruler-postulate",
      "n": 2,
      "title": "The Ruler Postulate",
-     "beats": 35,
+     "beats": 37,
      "status": "ready",
      "hook": "mouth",
      "guide": true,
@@ -176,7 +176,7 @@ window.COURSE = {
      "dir": "02-3-properties-of-equality",
      "n": 3,
      "title": "Properties of Equality",
-     "beats": 36,
+     "beats": 37,
      "status": "ready",
      "hook": "opinion",
      "guide": true,
@@ -189,7 +189,7 @@ window.COURSE = {
      "dir": "02-4-betweenness-of-points",
      "n": 4,
      "title": "Betweenness of Points",
-     "beats": 31,
+     "beats": 35,
      "status": "ready",
      "hook": "upside-down",
      "guide": true,
@@ -202,7 +202,7 @@ window.COURSE = {
      "dir": "02-5-line-segments",
      "n": 5,
      "title": "Line Segments",
-     "beats": 33,
+     "beats": 37,
      "status": "ready",
      "hook": "net",
      "guide": true,
@@ -215,7 +215,7 @@ window.COURSE = {
      "dir": "02-6-polygons",
      "n": 6,
      "title": "Polygons",
-     "beats": 39,
+     "beats": 43,
      "status": "ready",
      "hook": "dots",
      "guide": true,
@@ -234,7 +234,7 @@ window.COURSE = {
      "dir": "03-1-rays-and-angles",
      "n": 1,
      "title": "Rays and Angles",
-     "beats": 33,
+     "beats": 35,
      "status": "ready",
      "hook": "earth-moon",
      "guide": true,
@@ -247,7 +247,7 @@ window.COURSE = {
      "dir": "03-2-the-protractor-postulate",
      "n": 2,
      "title": "The Protractor Postulate",
-     "beats": 51,
+     "beats": 47,
      "status": "ready",
      "hook": "landing",
      "guide": true,
@@ -260,7 +260,7 @@ window.COURSE = {
      "dir": "03-3-betweenness-of-rays",
      "n": 3,
      "title": "Betweenness of Rays",
-     "beats": 39,
+     "beats": 35,
      "status": "ready",
      "hook": "zones",
      "guide": true,
@@ -273,7 +273,7 @@ window.COURSE = {
      "dir": "03-4-complementary-and-supplementary-angles",
      "n": 4,
      "title": "Complementary and Supplementary Angles",
-     "beats": 35,
+     "beats": 39,
      "status": "ready",
      "hook": "ramp",
      "guide": true,
@@ -286,7 +286,7 @@ window.COURSE = {
      "dir": "03-5-linear-pairs-and-vertical-angles",
      "n": 5,
      "title": "Linear Pairs and Vertical Angles",
-     "beats": 37,
+     "beats": 36,
      "status": "ready",
      "hook": "page",
      "guide": true,
@@ -299,7 +299,7 @@ window.COURSE = {
      "dir": "03-6-parallel-and-perpendicular-lines",
      "n": 6,
      "title": "Parallel and Perpendicular Lines",
-     "beats": 34,
+     "beats": 36,
      "status": "ready",
      "hook": "cube",
      "guide": true,
@@ -318,7 +318,7 @@ window.COURSE = {
      "dir": "04-1-triangles",
      "n": 1,
      "title": "Triangles",
-     "beats": 40,
+     "beats": 39,
      "status": "ready",
      "hook": "solid",
      "guide": true,
@@ -331,7 +331,7 @@ window.COURSE = {
      "dir": "04-2-congruent-polygons",
      "n": 2,
      "title": "Congruent Polygons",
-     "beats": 37,
+     "beats": 36,
      "status": "ready",
      "hook": "tiling",
      "guide": true,
@@ -370,7 +370,7 @@ window.COURSE = {
      "dir": "04-5-the-isosceles-triangle-theorem",
      "n": 5,
      "title": "The Isosceles Triangle Theorem",
-     "beats": 39,
+     "beats": 38,
      "status": "ready",
      "hook": "glass",
      "guide": true,
@@ -383,7 +383,7 @@ window.COURSE = {
      "dir": "04-6-the-sss-congruence-theorem",
      "n": 6,
      "title": "The S.S.S. Congruence Theorem",
-     "beats": 40,
+     "beats": 45,
      "status": "ready",
      "hook": "kite",
      "guide": true,
@@ -396,7 +396,7 @@ window.COURSE = {
      "dir": "04-7-constructions",
      "n": 7,
      "title": "Constructions",
-     "beats": 39,
+     "beats": 42,
      "status": "ready",
      "hook": "tools",
      "guide": true,
@@ -428,7 +428,7 @@ window.COURSE = {
      "dir": "05-1-properties-of-inequality",
      "n": 1,
      "title": "Properties of Inequality",
-     "beats": 37,
+     "beats": 35,
      "status": "ready",
      "hook": "bar",
      "guide": true,
@@ -454,7 +454,7 @@ window.COURSE = {
      "dir": "05-3-triangle-side-and-angle-inequalities",
      "n": 3,
      "title": "Triangle Side and Angle Inequalities",
-     "beats": 40,
+     "beats": 38,
      "status": "ready",
      "hook": "portrait",
      "guide": true,
@@ -467,7 +467,7 @@ window.COURSE = {
      "dir": "05-4-the-triangle-inequality-theorem",
      "n": 4,
      "title": "The Triangle Inequality Theorem",
-     "beats": 33,
+     "beats": 31,
      "status": "ready",
      "hook": "frogs",
      "guide": true,
@@ -486,7 +486,7 @@ window.COURSE = {
      "dir": "06-1-proving-lines-parallel",
      "n": 1,
      "title": "Proving Lines Parallel",
-     "beats": 43,
+     "beats": 46,
      "status": "ready",
      "hook": "horizon",
      "guide": true,
@@ -499,7 +499,7 @@ window.COURSE = {
      "dir": "06-2-perpendicular-lines",
      "n": 2,
      "title": "Perpendicular Lines",
-     "beats": 39,
+     "beats": 43,
      "status": "ready",
      "hook": "tower",
      "guide": true,
@@ -512,7 +512,7 @@ window.COURSE = {
      "dir": "06-3-the-parallel-postulate",
      "n": 3,
      "title": "The Parallel Postulate",
-     "beats": 35,
+     "beats": 41,
      "status": "ready",
      "hook": "puzzle",
      "guide": true,
@@ -525,7 +525,7 @@ window.COURSE = {
      "dir": "06-4-some-consequences-of-the-parallel-postulate",
      "n": 4,
      "title": "Some Consequences of the Parallel Postulate",
-     "beats": 38,
+     "beats": 42,
      "status": "ready",
      "hook": "eratosthenes",
      "guide": true,
@@ -538,7 +538,7 @@ window.COURSE = {
      "dir": "06-5-more-on-distance",
      "n": 5,
      "title": "More on Distance",
-     "beats": 40,
+     "beats": 44,
      "status": "ready",
      "hook": "ship",
      "guide": true,
@@ -551,7 +551,7 @@ window.COURSE = {
      "dir": "06-6-the-angles-of-a-triangle",
      "n": 6,
      "title": "The Angles of a Triangle",
-     "beats": 39,
+     "beats": 43,
      "status": "ready",
      "hook": "meades",
      "guide": true,
@@ -1256,6 +1256,258 @@ window.COURSE = {
      "quote": {
       "text": "In equal circles angles have the same ratio as the circumferences on which they stand, whether they stand at the centres or at the circumferences.",
       "who": "Euclid (fl. c. 300 BCE)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "title": "Geometric Solids",
+   "lessons": [
+    {
+     "dir": "15-1-lines-and-planes-in-space",
+     "n": 1,
+     "title": "Lines and Planes in Space",
+     "beats": 33,
+     "status": "ready",
+     "hook": "stairs",
+     "guide": true,
+     "quote": {
+      "text": "A straight line is at right angles to a plane when it makes right angles with all the straight lines which meet it and are in the plane.",
+      "who": "Euclid (fl. c. 300 BC)"
+     }
+    },
+    {
+     "dir": "15-2-rectangular-solids",
+     "n": 2,
+     "title": "Rectangular Solids",
+     "beats": 35,
+     "status": "ready",
+     "hook": "skis",
+     "guide": true,
+     "quote": {
+      "text": "To earth, then, let us assign the cubical form; for earth is the most immoveable of the four.",
+      "who": "Plato (c. 428–348 BC)"
+     }
+    },
+    {
+     "dir": "15-3-prisms",
+     "n": 3,
+     "title": "Prisms",
+     "beats": 37,
+     "status": "ready",
+     "hook": "postpile",
+     "guide": true,
+     "quote": {
+      "text": "A prism is a solid figure contained by planes, two of which, namely those which are opposite, are equal, similar and parallel, while the rest are parallelograms.",
+      "who": "Euclid (fl. c. 300 BC)"
+     }
+    },
+    {
+     "dir": "15-4-the-volume-of-a-prism",
+     "n": 4,
+     "title": "The Volume of a Prism",
+     "beats": 32,
+     "status": "ready",
+     "hook": "booth",
+     "guide": true,
+     "quote": {
+      "text": "Parallelepipedal solids which are on equal bases and of the same height are equal to one another.",
+      "who": "Euclid (fl. c. 300 BC)"
+     }
+    },
+    {
+     "dir": "15-5-pyramids",
+     "n": 5,
+     "title": "Pyramids",
+     "beats": 35,
+     "status": "ready",
+     "hook": "pyramid",
+     "guide": true,
+     "quote": {
+      "text": "We must give no small share of the credit to Democritus, who was the first to make the assertion with regard to the said figure, though without proof.",
+      "who": "Archimedes (c. 287–212 BC)"
+     }
+    },
+    {
+     "dir": "15-6-cylinders-and-cones",
+     "n": 6,
+     "title": "Cylinders and Cones",
+     "beats": 33,
+     "status": "ready",
+     "hook": "magritte",
+     "guide": true,
+     "quote": {
+      "text": "Any cone is a third part of the cylinder which has the same base with it and equal height.",
+      "who": "Euclid (fl. c. 300 BC)"
+     }
+    },
+    {
+     "dir": "15-7-spheres",
+     "n": 7,
+     "title": "Spheres",
+     "beats": 41,
+     "status": "ready",
+     "hook": "ball",
+     "guide": true,
+     "quote": {
+      "text": "The surface of any sphere is equal to four times the greatest circle in it.",
+      "who": "Archimedes (c. 287–212 BC)"
+     }
+    },
+    {
+     "dir": "15-8-similar-solids",
+     "n": 8,
+     "title": "Similar Solids",
+     "beats": 35,
+     "status": "ready",
+     "hook": "gulliver",
+     "guide": true,
+     "quote": {
+      "text": "If one wishes to maintain in a great giant the same proportion of limb as in an ordinary man, he must find a harder and stronger material for the bones.",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "title": "Non-Euclidean Geometries",
+   "lessons": [
+    {
+     "dir": "16-1-geometry-on-a-sphere",
+     "n": 1,
+     "title": "Geometry on a Sphere",
+     "beats": 36,
+     "status": "ready",
+     "hook": "globe",
+     "guide": true,
+     "quote": {
+      "text": "In the extension of space-construction to the infinitely great, we must distinguish between unboundedness and infinite extent.",
+      "who": "Bernhard Riemann (1826–1866)"
+     }
+    },
+    {
+     "dir": "16-2-the-saccheri-quadrilateral",
+     "n": 2,
+     "title": "The Saccheri Quadrilateral",
+     "beats": 47,
+     "status": "ready",
+     "hook": "book",
+     "guide": true,
+     "quote": {
+      "text": "I should almost conclude that the third hypothesis occurs on some imaginary sphere.",
+      "who": "Johann Heinrich Lambert (1728–1777)"
+     }
+    },
+    {
+     "dir": "16-3-the-geometries-of-lobachevsky-and-riemann",
+     "n": 3,
+     "title": "The Geometries of Lobachevsky and Riemann",
+     "beats": 43,
+     "status": "ready",
+     "hook": "posts",
+     "guide": true,
+     "quote": {
+      "text": "One geometry cannot be more true than another; it can only be more convenient.",
+      "who": "Henri Poincaré (1854–1912)"
+     }
+    },
+    {
+     "dir": "16-4-the-triangle-angle-sum-theorem-revisited",
+     "n": 4,
+     "title": "The Triangle Angle Sum Theorem Revisited",
+     "beats": 39,
+     "status": "ready",
+     "hook": "mountains",
+     "guide": true,
+     "quote": {
+      "text": "I am becoming more and more convinced that the necessity of our geometry cannot be proved, at least not by human reason nor for human reason.",
+      "who": "Carl Friedrich Gauss (1777–1855)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "title": "Coordinate Geometry",
+   "lessons": [
+    {
+     "dir": "17-1-coordinate-systems",
+     "n": 1,
+     "title": "Coordinate Systems",
+     "beats": 33,
+     "status": "ready",
+     "hook": "map",
+     "guide": true,
+     "quote": {
+      "text": "Whenever two unknown magnitudes appear in a final equation, we have a locus, the extremity of one of the unknown magnitudes describing a straight line or a curve.",
+      "who": "Pierre de Fermat (1601–1665)"
+     }
+    },
+    {
+     "dir": "17-2-the-distance-formula",
+     "n": 2,
+     "title": "The Distance Formula",
+     "beats": 30,
+     "status": "ready",
+     "hook": "throw",
+     "guide": true,
+     "quote": {
+      "text": "[It] turns to account the ingenious thought of tracing back all relations concerning bodies and their relative positions to the very simple concept “distance.”",
+      "who": "Albert Einstein (1879–1955)"
+     }
+    },
+    {
+     "dir": "17-3-slope",
+     "n": 3,
+     "title": "Slope",
+     "beats": 30,
+     "status": "ready",
+     "hook": "plane",
+     "guide": true,
+     "quote": {
+      "text": "By steady or uniform motion, I mean one in which the distances traversed by the moving particle during any equal intervals of time, are themselves equal.",
+      "who": "Galileo Galilei (1564–1642)"
+     }
+    },
+    {
+     "dir": "17-4-parallel-and-perpendicular-lines",
+     "n": 4,
+     "title": "Parallel and Perpendicular Lines",
+     "beats": 39,
+     "status": "ready",
+     "hook": "runner",
+     "guide": true,
+     "quote": {
+      "text": "Two straight lines which intersect one another cannot be both parallel to the same straight line.",
+      "who": "John Playfair (1748–1819)"
+     }
+    },
+    {
+     "dir": "17-5-the-midpoint-formula",
+     "n": 5,
+     "title": "The Midpoint Formula",
+     "beats": 35,
+     "status": "ready",
+     "hook": "wire",
+     "guide": true,
+     "quote": {
+      "text": "Equal weights at equal distances are in equilibrium.",
+      "who": "Archimedes (c. 287–c. 212 BC)"
+     }
+    },
+    {
+     "dir": "17-6-coordinate-proofs",
+     "n": 6,
+     "title": "Coordinate Proofs",
+     "beats": 36,
+     "status": "ready",
+     "hook": "descartes",
+     "guide": true,
+     "quote": {
+      "text": "But when these sciences joined company, they drew from each other fresh vitality and thenceforward marched on at a rapid pace toward perfection.",
+      "who": "Joseph-Louis Lagrange (1736–1813)"
      }
     }
    ]
