@@ -23,26 +23,24 @@ Every scene, example and number comes from the source lesson: its opening scene,
 
 Numbers we chose are listed with each lesson's *World* and in the Decisions. These include coordinates, view angles, and the shapes of figures whose drawings are lost.
 
-Brief lines are cited as `brief:N`: line N of `scratchpad/tools/briefs/<folder>.txt`.
-
 **Gaps in the source copy, and what we did (details in section 5).**
 - **16.1**
-  - The first page of the lesson's text is lost. The copy starts in the middle of the sentence that calls great circles "lines" (brief:52).
+  - The first page of the lesson's text is lost. The copy starts in the middle of the sentence that calls great circles "lines".
   - We rebuild the opening only from what survives:
-    - the cartoon of the explorer (brief:45–49);
-    - "we might consider them 'lines'" (brief:52);
+    - the cartoon of the explorer;
+    - "we might consider them 'lines'";
     - the course glossary's definition of a great circle (D5).
   - The figures for the exercise sets are lost. Each is rebuilt only from what its exercise states (D8).
 - **16.2**
-  - The figures for the questions about which quadrilaterals are Saccheri quadrilaterals (brief:115–139) are lost, and those questions are not used.
+  - The figures for the questions about which quadrilaterals are Saccheri quadrilaterals are lost, and those questions are not used.
   - The DEIG and LAOU figures survive only as their letters. DEIG becomes a guide follow-up; LAOU is not used.
   - The Nasir Eddin figure is lost. We rebuild it only from its text (D14).
 - **16.3**
-  - The table of the three geometries is lost: only its first word, "Statement", survives (brief:103).
-  - We rebuild it only from the statements the text makes (brief:54–98), together with the next lesson's angle sums (D20).
+  - The table of the three geometries is lost: only its first word, "Statement", survives.
+  - We rebuild it only from the statements the text makes, together with the next lesson's angle sums (D20).
   - The FRIL, DAWC and sphere figures survive only as their letters and their questions. They are used only where the question is complete.
 - **16.4**
-  - The figure for Lobachevskian Theorem 4 is lost. We rebuild it from the proof's steps (brief:129–149) (D27).
+  - The figure for Lobachevskian Theorem 4 is lost. We rebuild it from the proof's steps (D27).
   - The DOGA and GUA questions lost their figure and are not used.
 
 No lesson needs a generic placeholder.
@@ -303,7 +301,7 @@ Chapter convention: one color per quantity. Each lesson's table lists every use,
 
 ### 2.9 How each lesson below is written
 
-- **From the source**: what the lesson borrows, in our words, each part with the brief line it comes from (`brief:N`), and what it leaves out.
+- **From the source**: what the lesson borrows, in our words, and what it leaves out.
 - **Arc**:
   - the hook and where it is resolved;
   - the confession, or none;
@@ -340,33 +338,33 @@ Chapter convention: one color per quantity. Each lesson's table lists every use,
 ### 3.1 `16-1-geometry-on-a-sphere` — "Geometry on a Sphere"
 
 **From the source (our words).**
-- **Opening scene** (brief:45–49): a cartoon. A man tells a "rather dense individual" that he is about to set out on an expedition around the globe, to prove that parallel lines never meet.
-- **Great circles as lines** (brief:52–53). The page before is lost. The surviving text says we might treat great circles as the "lines" of geometry on a sphere.
+- **Opening scene**: a cartoon. A man tells a "rather dense individual" that he is about to set out on an expedition around the globe, to prove that parallel lines never meet.
+- **Great circles as lines**. The page before is lost. The surviving text says we might treat great circles as the "lines" of geometry on a sphere.
   - The course glossary defines a great circle as the circle where a sphere meets a plane through its center (D5).
-- **Two points and a line** (brief:54–64).
+- **Two points and a line**.
   - Through two points of a sphere there is exactly one such line, unless the points are polar. Then there is more than one.
-  - Polar points (definition, brief:66–69): the points where a line through the center meets the sphere.
-- **The agreement** (brief:71–78): a pair of polar points counts as just one point. That rescues "two points determine a line".
-- **Parallels** (brief:79–94).
+  - Polar points (definition): the points where a line through the center meets the sphere.
+- **The agreement**: a pair of polar points counts as just one point. That rescues "two points determine a line".
+- **Parallels**.
   - Parallel lines lie in one plane and do not meet, so the sphere itself must be the "plane".
   - Through P, no line misses ℓ: every two great circles meet.
   - So the Parallel Postulate no longer holds; through a point off a line there are no parallels.
-- **The new geometry** (brief:95–106).
+- **The new geometry**.
   - With changes to distance and betweenness as well, a new geometry with surprising theorems can be built. Its theorems contradict Euclidean ones but agree with each other.
   - It is non-Euclidean, and the chapter meets the two main ones.
 - **Exercises used:**
-  - the dictionary of point, line and plane (brief:124–159);
-  - endpoints, finite length, and dividing the plane (brief:125–143);
-  - collinear points and betweenness (brief:145–167, our `between-q`);
-  - two lines meeting at right angles (brief:195–196, our `angle`);
-  - the pole P of ℓ, the triangle ABP and its exterior angle ∠PBX (brief:199–201, 210–217, our `pole`, `tri`, `ext-q`);
-  - the angle sum (brief:218–227, our `sum-q`);
-  - how many right angles a triangle can have (brief:200–204), the your turn.
+  - the dictionary of point, line and plane;
+  - endpoints, finite length, and dividing the plane;
+  - collinear points and betweenness (our `between-q`);
+  - two lines meeting at right angles (our `angle`);
+  - the pole P of ℓ, the triangle ABP and its exterior angle ∠PBX (our `pole`, `tri`, `ext-q`);
+  - the angle sum (our `sum-q`);
+  - how many right angles a triangle can have, the your turn.
 - **Not used** (all become guide follow-ups with answers):
-  - the drawing of two points and a line (brief:182–184);
-  - "do two lines meet in no more than one point" (brief:177–178);
-  - the rectangle on a sphere (brief:206–228);
-  - Einstein's spherical universe and the astronaut (brief:232–245).
+  - the drawing of two points and a line;
+  - "do two lines meet in no more than one point";
+  - the rectangle on a sphere;
+  - Einstein's spherical universe and the astronaut.
 
 **Arc.**
 - **Hook:** `globe`, the explorer's trip around the globe, then the held guess `hook-q` (how many straight paths through P never cross ℓ?).
@@ -736,30 +734,30 @@ Chapter convention: one color per quantity. Each lesson's table lists every use,
 ### 3.2 `16-2-the-saccheri-quadrilateral` — "The Saccheri Quadrilateral"
 
 **From the source (our words).**
-- **Opening scene** (brief:5–25).
+- **Opening scene**.
   - In 1733, roughly two millennia after Euclid's Elements, the Italian priest Girolamo Saccheri published the first book with some non-Euclidean geometry in it. He meant it to prove that Euclid's geometry is the only consistent one, and called it *Euclid Freed of Every Flaw*.
   - His plan was to make false assumptions about a special quadrilateral and reason indirectly until contradictions proved the Parallel Postulate. Instead, he began a new geometry without knowing it.
   - Saccheri's book was forgotten until 1889. By then others had rebuilt his results, especially Lobachevsky (a Russian) and Riemann (a German).
-- **Definitions** (brief:26–59):
+- **Definitions**:
   - biperpendicular quadrilateral;
   - legs, base, summit, base angles and summit angles;
   - "the summit angle opposite a leg";
   - Saccheri quadrilateral (equal legs).
-- **The rectangle question** (brief:65–87).
+- **The rectangle question**.
   - It looks like a rectangle, and in Euclidean geometry it is easily proved to be one.
   - With a different parallel postulate, its summit angles are not right.
-  - Four theorems hold in both geometries, proved without the Parallel Postulate (brief:89–109).
+  - Four theorems hold in both geometries, proved without the Parallel Postulate.
 - **Proof outlines from the exercises:**
-  - summit angles equal, by the diagonals and two pairs of congruent triangles (brief:118–140);
-  - unequal legs → unequal summit angles, by E on BC with BE = AD, then whole-and-part and the exterior angle (brief:143–177);
-  - the converse, indirectly, through its three cases (brief:178–196, with the cases at brief:146–161);
-  - the midline, by DM = CM, the midpoint N, then NA = NB (brief:162–207).
-- **Euclidean case** (brief:242–244, 214–223): a Saccheri quadrilateral is a parallelogram, so its summit equals its base and its summit angles are right.
-- **Your turn** (brief:250–265): Nasir Eddin's figure, ℓ and m with perpendiculars making unequal angles; which segment is longer, AB or CD?
+  - summit angles equal, by the diagonals and two pairs of congruent triangles;
+  - unequal legs → unequal summit angles, by E on BC with BE = AD, then whole-and-part and the exterior angle;
+  - the converse, indirectly, through its three cases;
+  - the midline, by DM = CM, the midpoint N, then NA = NB.
+- **Euclidean case**: a Saccheri quadrilateral is a parallelogram, so its summit equals its base and its summit angles are right.
+- **Your turn**: Nasir Eddin's figure, ℓ and m with perpendiculars making unequal angles; which segment is longer, AB or CD?
 - **Not used:**
-  - the lost figures for "which are Saccheri quadrilaterals" (brief:115–139);
-  - the DEIG questions (brief:215–231), which become a guide follow-up with answers;
-  - the LAOU figure and its MD/ET questions (brief:231–241), whose figures are lost.
+  - the lost figures for "which are Saccheri quadrilaterals";
+  - the DEIG questions, which become a guide follow-up with answers;
+  - the LAOU figure and its MD/ET questions, whose figures are lost.
 
 **Arc.**
 - **Hook:** `book`, Saccheri's book of 1733 and his plan. The held guess `hook-q` asks what can be proved about the summit angles without the Parallel Postulate; it is judged in `resolve`.
@@ -1106,25 +1104,25 @@ Chapter convention: one color per quantity. Each lesson's table lists every use,
 ### 3.3 `16-3-the-geometries-of-lobachevsky-and-riemann` — "The Geometries of Lobachevsky and Riemann"
 
 **From the source (our words).**
-- **Saccheri's plan** (brief:31–38): with the summit angles proved equal, he meant to show that "acute" and "obtuse" each lead to a contradiction. "Right" would then give the Parallel Postulate.
-- **What happened** (brief:39–51).
+- **Saccheri's plan**: with the summit angles proved equal, he meant to show that "acute" and "obtuse" each lead to a contradiction. "Right" would then give the Parallel Postulate.
+- **What happened**.
   - The obtuse hypothesis did give a contradiction. The acute one never did, and it became the start of a non-Euclidean geometry.
   - Its sense was seen much later by three people independently: Gauss (German), Bolyai (Hungarian) and Lobachevsky. The geometry is called Lobachevskian.
-- **The Lobachevskian Postulate** (brief:54–55) and its first two theorems (brief:59–66).
-- **Consistency** (brief:68–77): these theorems contradict only Euclidean theorems that rest on the Parallel Postulate. They fit the idea that a point off a line does not have exactly one parallel through it.
-- **The sphere and Riemann** (brief:78–98).
+- **The Lobachevskian Postulate** and its first two theorems.
+- **Consistency**: these theorems contradict only Euclidean theorems that rest on the Parallel Postulate. They fit the idea that a point off a line does not have exactly one parallel through it.
+- **The sphere and Riemann**.
   - On a sphere there are no parallels. But that contradicts Euclidean theorems proved before the Parallel Postulate; it amounts to obtuse summit angles, which is why Saccheri could eliminate that case.
   - If distance and betweenness change too, a consistent geometry with no parallels exists: Riemann's.
-- **The summary table** (brief:99–103, lost; D20).
+- **The summary table** (lost; D20).
 - **Proof outlines from the exercises:**
-  - **Theorem 1** (brief:115–162): ∠C acute and ∠B right; the midpoints M and N; MN ⊥ AB and DC; CNMB biperpendicular; NC > MB; halves; DC > AB.
-  - **Theorem 2** (brief:112–157): AG ⊥ DE; F and H with DF = DG and EH = EG; △ADG ≅ △BDF and △AEG ≅ △CEH; BF = CH; BFHC is a Saccheri quadrilateral; BC > FH; FH = 2DE.
-  - The exercises say proofs may use any idea from before the Parallel Postulate (brief:106–108).
+  - **Theorem 1**: ∠C acute and ∠B right; the midpoints M and N; MN ⊥ AB and DC; CNMB biperpendicular; NC > MB; halves; DC > AB.
+  - **Theorem 2**: AG ⊥ DE; F and H with DF = DG and EH = EG; △ADG ≅ △BDF and △AEG ≅ △CEH; BF = CH; BFHC is a Saccheri quadrilateral; BC > FH; FH = 2DE.
+  - The exercises say proofs may use any idea from before the Parallel Postulate.
 - **Exercises used:**
-  - the triangle BRI with BR = 8, RI = 10 and BI = 12 and its midpoints L, N, E (brief:166–185), the your turn;
-  - the Saccheri quadrilateral on a sphere: its summit angles, and its summit against its base (brief:188–213), our `sphere-sacch`;
-  - the posts (brief:245–256), the hook.
-- **Not used** (all become guide follow-ups with answers): FRIL (brief:187–213, its figure lost; only the statements that need no figure); DAWC (brief:215–231); the sphere's midsegment (brief:233–241).
+  - the triangle BRI with BR = 8, RI = 10 and BI = 12 and its midpoints L, N, E, the your turn;
+  - the Saccheri quadrilateral on a sphere: its summit angles, and its summit against its base, our `sphere-sacch`;
+  - the posts, the hook.
+- **Not used** (all become guide follow-ups with answers): FRIL (its figure lost; only the statements that need no figure); DAWC; the sphere's midsegment.
 
 **Arc.**
 - **Hook:** `posts`, the cartoon houses on slanted posts. The held guess `posts-q` asks whether the posts could be perpendicular to the floor; it is judged in `posts-resolve`.
@@ -1476,32 +1474,32 @@ Chapter convention: one color per quantity. Each lesson's table lists every use,
 ### 3.4 `16-4-the-triangle-angle-sum-theorem-revisited` — "The Triangle Angle Sum Theorem Revisited"
 
 **From the source (our words).**
-- **Opening** (brief:5–17).
+- **Opening**.
   - The universe is a mysterious place. Before Einstein's relativity, space was assumed to be Euclidean, and even after mathematicians accepted other geometries, it was hard to believe one could describe the universe better. Relativity suggests one might.
   - The angle sum of a triangle is 180° in Euclidean geometry, less in Lobachevskian geometry and more in Riemannian geometry.
-- **Gauss's experiment** (brief:12–14, 25–40).
+- **Gauss's experiment**.
   - Around the time of Lobachevsky and Bolyai, Gauss measured a huge triangle's angles; its sides were beams of light between three German mountain tops.
   - The sum came within a few seconds of 180°, slightly more, which could have been experimental error.
   - The triangle, with sides from 60 to 110 kilometers, was far too small to decide. In both non-Euclidean geometries, a triangle's sum nears 180° as the triangle shrinks.
   - Deciding would take a triangle of three stars.
-- **No scale models** (brief:41–44): in the non-Euclidean geometries, similar figures must also be congruent.
-- **Theorems** (brief:51–62): Lobachevskian Theorem 3 (angle sum less than 180°), its corollary (quadrilateral sum less than 360°) and Lobachevskian Theorem 4 (similar triangles are congruent).
-- **The game** (brief:64–72): at the start of the course, geometry was compared to a game whose nature depends on its rules. Many other geometries have been invented since.
+- **No scale models**: in the non-Euclidean geometries, similar figures must also be congruent.
+- **Theorems**: Lobachevskian Theorem 3 (angle sum less than 180°), its corollary (quadrilateral sum less than 360°) and Lobachevskian Theorem 4 (similar triangles are congruent).
+- **The game**: at the start of the course, geometry was compared to a game whose nature depends on its rules. Many other geometries have been invented since.
 - **Proof outlines from the exercises:**
-  - **Theorem 3** (brief:84–126): the midsegment figure again, BFHC a Saccheri quadrilateral, ∠FBC and ∠HCB acute; ∠FBC = ∠1 + ∠2 and ∠HCB = ∠3 + ∠4; ∠1 and ∠4 equal ∠5 and ∠6 at A.
-  - **The corollary** (brief:91–110): the diagonal AC.
-  - **Theorem 4** (brief:112–149): suppose not congruent, so BA ≠ ED and BC ≠ EF (else A.S.A.); G on ED with EG = BA and H on EF with EH = BC; △GEH ≅ △ABC; ∠D = ∠1 and ∠F = ∠2; linear pairs give ∠D + ∠F + ∠3 + ∠4 = 360°, impossible for quadrilateral DGHF.
+  - **Theorem 3**: the midsegment figure again, BFHC a Saccheri quadrilateral, ∠FBC and ∠HCB acute; ∠FBC = ∠1 + ∠2 and ∠HCB = ∠3 + ∠4; ∠1 and ∠4 equal ∠5 and ∠6 at A.
+  - **The corollary**: the diagonal AC.
+  - **Theorem 4**: suppose not congruent, so BA ≠ ED and BC ≠ EF (else A.S.A.); G on ED with EG = BA and H on EF with EH = BC; △GEH ≅ △ABC; ∠D = ∠1 and ∠F = ∠2; linear pairs give ∠D + ∠F + ∠3 + ∠4 = 360°, impossible for quadrilateral DGHF.
 - **Exercises used:**
-  - the third angles, complementary acute angles, and the equilateral triangle (brief:161–173, our `equi-q` and `broken`);
-  - the exterior angle of △EDA (brief:154–179, our `exterior`);
-  - the true–false questions on similar and congruent triangles (brief:182–198, in `sim-q`);
-  - a large triangle on a sphere (brief:183–194, our `size`);
-  - Obtuse Ollie and the angle inscribed in a semicircle (brief:217–225), the your turn.
+  - the third angles, complementary acute angles, and the equilateral triangle (our `equi-q` and `broken`);
+  - the exterior angle of △EDA (our `exterior`);
+  - the true–false questions on similar and congruent triangles (in `sim-q`);
+  - a large triangle on a sphere (our `size`);
+  - Obtuse Ollie and the angle inscribed in a semicircle, the your turn.
 - **Not used:**
   - the photograph of Einstein (D2);
-  - the quoted twentieth-century mathematician (brief:71–72);
-  - BRIE (brief:196–213), which becomes a guide follow-up with answers;
-  - GUA and DOGA (brief:200–213, figure lost).
+  - the quoted twentieth-century mathematician;
+  - BRIE, which becomes a guide follow-up with answers;
+  - GUA and DOGA (figure lost).
 
 **Arc.**
 - **Hook:** `mountains`, Gauss's triangle of mountain tops.
@@ -1860,7 +1858,7 @@ Chapter convention: one color per quantity. Each lesson's table lists every use,
   - In Lobachevskian geometry, the amount by which a triangle's angle sum falls short of 180° is proportional to its area. On a sphere, the amount by which it exceeds 180° is proportional to its area. This is why small triangles come so close to 180°.
   - Einstein's general relativity (1915) describes gravity as the curving of space-time.
 - **Follow-ups with answers:**
-  - **Set II facts.** In Lobachevskian geometry:
+  - **More Lobachevskian facts.** In Lobachevskian geometry:
     - two triangles with two pairs of equal angles need not have equal third angles;
     - a right triangle's acute angles are not complementary;
     - each angle of an equilateral triangle is less than 60°;
@@ -2214,9 +2212,9 @@ Each open question, decided with the most faithful default.
   - The page that defines great circles is lost. We define a great circle as the course glossary does: the circle where the sphere meets a plane through its center.
   - We show it as the path of a walk straight ahead, which is the expedition of the cartoon.
 - **D6 Polar points count as one point.**
-  - This follows the source's agreement (brief:71–78) and its dictionary, where a point of sphere geometry is "a pair of polar points" (brief:152).
+  - This follows the source's agreement and its dictionary, where a point of sphere geometry is "a pair of polar points".
   - With it, two points determine one line, and two lines meet in one point (a polar pair). The `spin` readout says "1 polar pair".
-- **D7 Sphere geometry is two-dimensional.** All points and lines lie in one "plane", the sphere's surface, as the exercises assume (brief:116–120). No line leaves the surface.
+- **D7 Sphere geometry is two-dimensional.** All points and lines lie in one "plane", the sphere's surface, as the exercises assume. No line leaves the surface.
 - **D8 Lost figures in 16.1.** They are rebuilt only from what their exercises state:
   - two lines crossing at right angles (m along longitude 0);
   - the pole P of ℓ with A and B on ℓ and X beyond B (A at longitude −30, B at 30, X at 60, so ∠P = 60°);

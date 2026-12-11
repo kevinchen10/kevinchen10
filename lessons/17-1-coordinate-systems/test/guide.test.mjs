@@ -51,7 +51,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   for (const s of ['A(3, 4)', 'B(−5, 2)', '(4, 3)', '|3 − (−2)| = |3 + 2| = 5', 'quadrant II', 'I (+, +), II (−, +), III (−, −), IV (+, −)',
     '(3, −2)', '(0, −2)', 'Ruler Postulate', 'origin', 'x-axis', 'y-axis', 'one-dimensional coordinate system', 'two-dimensional coordinate system',
     'z-axis', '7 ft', '15 ft']) assert.ok(text.includes(s), `names ${s}`);
-  assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
+  assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
 });

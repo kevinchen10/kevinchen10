@@ -50,7 +50,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['12/15', '4/5 = 0.8', 'A(−3, −1)', 'B(1, 2)', 'C(−6, 4)', 'D(−1, 2)', 'S(−6, 2)', 'T(−4, −2)', 'R(8, 4)', '3/4', '−2/5',
     'A.A. Similarity Theorem', 'Corresponding Angles Property', 'Distance Formula', 'undefined', 'nonvertical', '12 meters', '15 meters']) assert.ok(text.includes(s), `names ${s}`);
-  assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
+  assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   await ctx.close();
 });

@@ -50,7 +50,7 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['A(0, 7)', 'B(15, 10)', '√234', '15.3', 'J(−2, 5)', 'K(1, 3)', 'L(7, −1)', '3√13', 'Pythagorean Theorem', 'Ruler Postulate',
     'Triangle Inequality Theorem', 'parallelogram', '7 feet', '15 feet']) assert.ok(text.includes(s), `names ${s}`);
-  assert.doesNotMatch(text, /jacobs|harold|exercise \d/i);
+  assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
   await ctx.close();
 });

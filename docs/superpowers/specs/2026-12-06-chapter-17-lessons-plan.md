@@ -15,14 +15,14 @@ One lesson per lesson of the source's Chapter 17, in its order. The chapter puts
 | `17-5-the-midpoint-formula` | The Midpoint Formula | 1 + 31 |
 | `17-6-coordinate-proofs` | Coordinate Proofs | 1 + 30 |
 
-Every scene, example and number comes from the source lesson's opening scene, its text or its problems, described here in our own words; every sentence and drawing is new. Numbers we chose (coordinates of figures whose numbers are lost, the shapes of stand-ins) are listed with each lesson's *World* and in the Decisions. Each lesson's *From the source* names the line of its brief each borrowed item comes from (`l.N`; for 17.6, whose text sits at the end of the 17.5 brief, `l5.N` and `l6.N`).
+Every scene, example and number comes from the source lesson's opening scene, its text or its problems, described here in our own words; every sentence and drawing is new. Numbers we chose (coordinates of figures whose numbers are lost, the shapes of stand-ins) are listed with each lesson's *World* and in the Decisions. Each lesson's *From the source* lists what it borrows and what it leaves out.
 
 **Gaps in the source copy, and what we did (details in section 5).**
-- 17.1: the map has no figure (the text only mentions maps), so the hook uses a plain map sheet with one spot (D5). The figure of book exercises is lost; those problems are not used.
-- 17.2: the free-throw figure's labels (7 ft, 10 ft, 15 ft) survive at the end of the 17.1 brief and are used.
-- 17.3: the photograph of the plane is replaced by our stand-in (D12). The numerators of the two example slopes are lost; we chose 3/4 and −2/5 to fit the surviving denominators and signs (D13). the exercises and the the exercises figure are lost and not used.
-- 17.4: the runner drawings are replaced by our stick figure, built to have the stated slopes 4/5, 4/5 and −5/4, which we read from the damaged text (D17). the exercises is lost and not used.
-- 17.5: the photograph of the walker is replaced by our stand-in (D21). The figure of book exercises is lost; those problems are not used.
+- 17.1: the map has no figure (the text only mentions maps), so the hook uses a plain map sheet with one spot (D5). The figure of some of its exercises is lost; those problems are not used.
+- 17.2: the free-throw figure's labels (7 ft, 10 ft, 15 ft) survive in the 17.1 source material and are used.
+- 17.3: the photograph of the plane is replaced by our stand-in (D12). The numerators of the two example slopes are lost; we chose 3/4 and −2/5 to fit the surviving denominators and signs (D13). Some exercises and one exercise figure are lost and not used.
+- 17.4: the runner drawings are replaced by our stick figure, built to have the stated slopes 4/5, 4/5 and −5/4, which we read from the damaged text (D17). The first group of exercises is lost and not used.
+- 17.5: the photograph of the walker is replaced by our stand-in (D21). The figure of some of its exercises is lost; those problems are not used.
 - 17.6: the portrait is not drawn; the first page of the 1637 work is replaced by our stand-in page (D26).
 No lesson needs a generic placeholder.
 
@@ -114,7 +114,7 @@ Two measures shown equal share a color (QR = TU both gold; PR = SU both pink). F
 
 ### 2.8 How each lesson below is written
 
-- **From the source**: what the lesson borrows, in our words, with the brief line each comes from, and what it leaves out.
+- **From the source**: what the lesson borrows, in our words, and what it leaves out.
 - **Arc**: hook and where it is resolved; confession (or none); your turn and its tempting wrong answer; takeaway; teaser.
 - **Colors** and **World** (coordinates the builder cannot derive; world units = plane units, y up).
 - **Habits**: (a) every construction or proof trick as need → idea → do beats; (b) the tint list; (c) every equation rewrite shown with `TransformMatchingTex` (TMT), what moves and where substituted symbols fly from (`extra`); (d) every live or morphing figure, what the learner moves and which measures update.
@@ -129,14 +129,14 @@ Two measures shown equal share a color (QR = TU both gold; PR = SU both pink). F
 
 ### 3.1 `17-1-coordinate-systems`: Coordinate Systems
 
-**From the source** (each line of the brief named as `l.N`).
+**From the source.**
 - The opening: one way to say where a place is on a map is with coordinates; books on reading and making maps start with coordinate systems; coordinates are the base of a branch of mathematics called coordinate, or analytic, geometry. Used as the HOOK: a plain map sheet with one marked spot (D5).
 - The Ruler Postulate recalled: a line's points numbered so every point has one coordinate and every number one point, and the distance between two points is the absolute value of the difference of their coordinates; such a line is a one-dimensional coordinate system; the figure numbers a line from −5 to 5. Used in `ruler`, `line-dist`, `abs`, `one-dim`; the points −2 and 3 are ours (a measurement on the source's own line).
 - Two perpendicular numbered lines become the axes of a two-dimensional coordinate system, labeled x and y; they cross at 0 on each, the origin, labeled O; they split the plane into four quadrants numbered with Roman numerals. Used in `y-axis`, `axes`, `origin`, `quadrants`.
 - Two numbers are needed; they are found by drawing perpendiculars from the point to the axes; the figures show A(3, 4) and B(−5, 2). Used in `drop-x`, `drop-y`, `two-numbers`, `plot-b`, `which-quadrant`; the map's spot is A.
 - The definitions of x-coordinate and y-coordinate (the coordinate of the foot of the perpendicular to that axis) and the way coordinates are written, (x, y), x first. Used in `coords-def`, `write`, `order`.
-- Book exercises and their worked example: a point whose x-coordinate is 0 lies on the y-axis. The worked example is `on-axis`; a book exercise (a point whose y-coordinate is 0) is the YOUR TURN.
-- Left out: book exercises (their figure is lost), the three-dimensional solid of book exercises (to the guide), the connect-the-dots picture of the exercises (to the guide, D6).
+- Some exercises and their worked example: a point whose x-coordinate is 0 lies on the y-axis. The worked example is `on-axis`; one of the exercises (a point whose y-coordinate is 0) is the YOUR TURN.
+- Left out: the exercises whose figure is lost, the three-dimensional solid of the exercises (to the guide), the connect-the-dots picture of the exercises (to the guide, D6).
 
 **Arc.**
 - Hook: how do you say exactly where a spot on a map is (beats 2–3; the guess "how many numbers?" is held). The held guess is judged in `two-numbers` (17), as soon as the lesson has found the answer; the hook is resolved in `resolve` (28): lay axes on the map and the spot is (3, 4).
@@ -415,13 +415,13 @@ The two perpendiculars from a point are drawn dashed in the color of the coordin
 ### 3.2 `17-2-the-distance-formula`: The Distance Formula
 
 **From the source.**
-- The opening: when a basketball player takes a free throw, how far is the ball from the basket at the moment it is released? It depends on the player's height; in the figure the ball leaves the hands 7 feet up; the figure, whose labels survive at the end of the 17.1 brief (17.1 ), gives the basket 10 feet up and 15 feet ahead. Used as the HOOK with our own stand-in sketch (D8).
+- The opening: when a basketball player takes a free throw, how far is the ball from the basket at the moment it is released? It depends on the player's height; in the figure the ball leaves the hands 7 feet up; the figure, whose labels survive at the end of the 17.1 source material, gives the basket 10 feet up and 15 feet ahead. Used as the HOOK with our own stand-in sketch (D8).
 - The method: a coordinate system, with the distance computed from the coordinates by the Pythagorean Theorem.
 - The proof: points P₁(x₁, y₁) and P₂(x₂, y₂); lines through them perpendicular to the axes make a right triangle P₁QP₂ and two parallelograms; P₁P₂² = QP₂² + P₁Q² (1); the legs equal their copies on the axes as opposite sides of parallelograms, giving (2); the Ruler Postulate turns the copies into |x₂ − x₁| and |y₂ − y₁|; squaring drops the bars; substitute; take square roots. Used in `general`…`root`, with our letters for the feet (D9).
 - The statement, named the Distance Formula. Used in `card`.
 - The free throw finished: the origin at the free-throw line, the ball A(0, 7), the basket B(15, 10); AB = √(15² + 3²) = √234, about 15.3 feet. Used in `plane-on`, `legs-court`, `back-court-x`…`resolve`.
-- Book exercises: A(−2, 5), B(1, 3), C(7, −1); find AB, BC, AC; do they determine a triangle; explain; plot. The YOUR TURN (points renamed J, K, L, D11).
-- Left out (to the guide): book exercises (pairs of points, the triangle with C(0, 6), the circle through B(6, 5), the rectangle and the rhombus), the expressions of 29–32, the 1892 problem of the exercises.
+- From the exercises: A(−2, 5), B(1, 3), C(7, −1); find AB, BC, AC; do they determine a triangle; explain; plot. The YOUR TURN (points renamed J, K, L, D11).
+- Left out (to the guide): the other exercises (pairs of points, the triangle with C(0, 6), the circle through B(6, 5), the rectangle and the rhombus), the algebraic expressions, the 1892 problem of the exercises.
 
 **Arc.**
 - Hook: how far is the ball from the basket when released (beats 2–3; held). Resolved in `resolve` (27): √234 ≈ 15.3 feet, judged against the held guess.
@@ -681,8 +681,8 @@ The two perpendiculars from a point are drawn dashed in the color of the coordin
 - Two figures: the slope of AB has denominator 4 and the slope of CD is negative with denominator 5; the numerators are lost. Rebuilt with our numerators: AB = 3/4, CD = −2/5 (D13). Used in `ab-guess`, `cd-guess`, `sign`, `formula-ab`, `formula-ab-run`, `order`.
 - The slope of every vertical line is undefined. Used in `vertical-guess`, `confess`.
 - The subscript formula m = (y₂ − y₁)/(x₂ − x₁) for a nonvertical line through P₁ and P₂ (the source's glossary entry for this lesson). Used in `formula`, `m-name`.
-- Book exercises: triangle with A(8, 4), B(−6, 2), C(−4, −2): side lengths, right triangle, which sides are perpendicular, slopes of the sides, how the perpendicular sides' slopes are related. A book exercise (slope of BC) is the YOUR TURN; a book exercise is the teaser (vertices renamed R, S, T, D16).
-- Left out (to the guide): the exercises (its figure and questions are lost), the rhombus of book exercises, the expressions of 32–35, the tall triangle of the exercises (its figure is lost).
+- From the exercises: triangle with A(8, 4), B(−6, 2), C(−4, −2): side lengths, right triangle, which sides are perpendicular, slopes of the sides, how the perpendicular sides' slopes are related. One of these questions (slope of BC) is the YOUR TURN; another is the teaser (vertices renamed R, S, T, D16).
+- Left out (to the guide): the first group of exercises (their figure and questions are lost), the rhombus of the exercises, the algebraic expressions, the tall triangle of the exercises (its figure is lost).
 
 **Arc.**
 - Hook: how steep is the plane's climb (beats 2–4; held). Resolved in `resolve` (25): slope 12/15 = 4/5 = 0.8, 0.8 meter up for every meter forward.
@@ -940,8 +940,8 @@ The two perpendiculars from a point are drawn dashed in the color of the coordin
 - The segments of the drawings have many slopes, but parallel and perpendicular ones are related simply: in the runner's last position, AB and CD look parallel and both have slope 4/5; CD and DE look perpendicular, with slopes 4/5 and −5/4 (the fractions read from the damaged text, D17). Used in `grid`…`puzzle`, `resolve`.
 - Parallel lines: a line's direction is given by its slope, so parallel lines (not vertical) should have equal slopes; ℓ₁ ∥ ℓ₂ gives equal corresponding angles with a transversal; two right triangles with equal runs and right angles are congruent by A.S.A.; so the rises are equal; dividing by the equal runs gives m₁ = m₂; the reverse "can also be shown"; the theorem: two nonvertical lines are parallel iff their slopes are equal. Used in `direction`…`card-par`, with our letters (D18).
 - Perpendicular lines: ℓ₁ ⊥ ℓ₂; a right triangle with one side parallel to the y-axis and its altitude to that side parallel to the x-axis; the altitude to the hypotenuse is the geometric mean of the hypotenuse's pieces; the two ratios are m₁ and −m₂ turned over, so m₁ = −1/m₂ and m₁m₂ = −1; the converse "can be shown"; the theorem: two nonvertical lines are perpendicular iff the product of their slopes is −1; a reminder that a vertical line's slope is undefined. Used in `perp-explore`…`nonvertical`.
-- Book exercises: A(0, 1), B(5, 4), C(3, −2), D(18, y); find y for AB ∥ CD and for AB ⊥ CD. A book exercise is the YOUR TURN, with the points renamed J, K, L, N (D20); a book exercise's answer is the option "y = 7".
-- Left out (to the guide): the exercises (lost), book exercises (the four points and the triangle A(0, 0), B(5, 2), C(7, −3)), the calculus problem of the exercises.
+- From the exercises: A(0, 1), B(5, 4), C(3, −2), D(18, y); find y for AB ∥ CD and for AB ⊥ CD. The perpendicular case is the YOUR TURN, with the points renamed J, K, L, N (D20); the parallel case's answer is the option "y = 7".
+- Left out (to the guide): the first group of exercises (lost), the other exercises (the four points and the triangle A(0, 0), B(5, 2), C(7, −3)), the calculus problem of the exercises.
 
 **Arc.**
 - Hook: the runner's segments have slopes related in simple ways: what are the rules? (beats 2–6). Resolved in `resolve` (32): the two theorems explain both pairs.
@@ -1240,9 +1240,9 @@ The two perpendiculars from a point are drawn dashed in the color of the coordin
 - One dimension first: P₁P₂ on the x-axis with midpoint M, coordinates x₁, x, x₂ with x₁ < x < x₂; P₁M = MP₂; the Ruler Postulate gives x − x₁ = x₂ − x; so 2x = x₁ + x₂ and x = (x₁ + x₂)/2; the same holds if x₂ < x < x₁; the midpoint's coordinate is the average of the ends'. Used in `one-d`…`either-way`.
 - Two dimensions: lines through P₁, M and P₂ perpendicular to both axes make two right triangles (congruent by A.A.S.) and two parallelograms; the triangles give equal runs, the parallelograms copy them onto the x-axis, so the foot of M is the midpoint of the feet of P₁ and P₂, and x = (x₁ + x₂)/2; the same reasoning gives y. Used in `plane-need`…`same-y`, with our letters (D22).
 - The statement, named the Midpoint Formula. Used in `card`.
-- A book exercise: the midpoint of (3, −6) and (4, −7); used only as the one-line counterexample in `half-rule` (D25).
-- Book exercises: the circle with diameter endpoints (3, 2) and (−1, −6) has center C(1, −2); one end of diameter EF is E(5, −4); find F. A book exercise is the YOUR TURN (D24).
-- Left out (to the guide): book exercises (expressions), 4–7 (their figure is lost), 8, 9, 11, the quadrilateral of 12–17, the triangle of 18–23, 25–26 and 28, the triangle of 29–34, and the centroid problem of the exercises.
+- From the exercises: the midpoint of (3, −6) and (4, −7); used only as the one-line counterexample in `half-rule` (D25).
+- From the exercises: the circle with diameter endpoints (3, 2) and (−1, −6) has center C(1, −2); one end of diameter EF is E(5, −4); find F. The second of these is the YOUR TURN (D24).
+- Left out (to the guide): the algebraic expressions, the exercises whose figure is lost, several single exercises, a quadrilateral, two triangles, and the centroid problem of the exercises.
 
 **Arc.**
 - Hook: where was the walker halfway up the wire (beats 2–4; held). Resolved in `resolve` (30): ((0 + 54)/2, (0 + 45)/2) = (27, 22.5).
@@ -1516,15 +1516,15 @@ The two perpendiculars from a point are drawn dashed in the color of the coordin
 
 ### 3.6 `17-6-coordinate-proofs`: Coordinate Proofs
 
-**From the source** (this lesson's text sits at the end of the 17.5 brief, `l5.N`; its exercises in the 17.6 brief, `l6.N`).
-- The opening: coordinate (analytic) geometry was created in the seventeenth century by René Descartes, who believed mathematics was a uniquely powerful tool and applied deductive reasoning to other fields; his creation joined geometry and algebra into one subject; his idea was to use coordinates and algebra to find facts that only ingenuity could find with earlier methods; a portrait (from a painting by Frans Hals in the Louvre) and the first page of his 1637 work are shown (l5.271–289, the page itself l5.235–268). Used as the HOOK with our own stand-in page (D26); his words are not quoted.
-- The method: place a coordinate system on the figure, then use algebra to show the relation (l5.290–293). Used in `procedure`.
-- Example 1: the diagonals of a rectangle are equal; A(0, 0), B(a, 0), C(a, b), D(0, b); by the Distance Formula AC = √(a² + b²) = DB (l5.294–315). Used in `rect-given`…`equal`.
-- The advice: the proof is simple because of where the axes were placed; put the origin at a vertex and the x-axis along a side (l5.317–320). Used in `place-guess`, `letters`.
-- Example 2: a midsegment of a triangle is parallel to the third side; A(0, 0), B(a, 0), C(b, c); M(b/2, c/2), N((a + b)/2, c/2) by the Midpoint Formula; the slope of MN is 0, like AB's (l5.321–341). Used in `mid-given`…`drag-c`.
-- Book exercises: the parallelogram A(0, 0), B(a, 0), D(b, c), C(a + b, c); write the midpoints of the diagonals AC and DB; which theorem about a parallelogram's diagonals does their equality prove? (l6.30–37). The YOUR TURN (D28).
-- the exercises: a circle with the origin at its center; find A and C from B's coordinates and prove that an angle inscribed in a semicircle is right (l6.118–133). Named in the closing teaser only, not worked (D29).
-- Left out (to the guide): the trapezoid of 1–5, the isosceles right triangle of 6–8, the parallelogram test of 9–13 (l6.5–43), and the exercises's median to the hypotenuse, rectangle test, midpoint quadrilateral and rhombus (l6.48–116).
+**From the source.**
+- The opening: coordinate (analytic) geometry was created in the seventeenth century by René Descartes, who believed mathematics was a uniquely powerful tool and applied deductive reasoning to other fields; his creation joined geometry and algebra into one subject; his idea was to use coordinates and algebra to find facts that only ingenuity could find with earlier methods; a portrait (from a painting by Frans Hals in the Louvre) and the first page of his 1637 work are shown. Used as the HOOK with our own stand-in page (D26); his words are not quoted.
+- The method: place a coordinate system on the figure, then use algebra to show the relation. Used in `procedure`.
+- Example 1: the diagonals of a rectangle are equal; A(0, 0), B(a, 0), C(a, b), D(0, b); by the Distance Formula AC = √(a² + b²) = DB. Used in `rect-given`…`equal`.
+- The advice: the proof is simple because of where the axes were placed; put the origin at a vertex and the x-axis along a side. Used in `place-guess`, `letters`.
+- Example 2: a midsegment of a triangle is parallel to the third side; A(0, 0), B(a, 0), C(b, c); M(b/2, c/2), N((a + b)/2, c/2) by the Midpoint Formula; the slope of MN is 0, like AB's. Used in `mid-given`…`drag-c`.
+- From the exercises: the parallelogram A(0, 0), B(a, 0), D(b, c), C(a + b, c); write the midpoints of the diagonals AC and DB; which theorem about a parallelogram's diagonals does their equality prove? The YOUR TURN (D28).
+- From the exercises: a circle with the origin at its center; find A and C from B's coordinates and prove that an angle inscribed in a semicircle is right. Named in the closing teaser only, not worked (D29).
+- Left out (to the guide): the trapezoid, the isosceles right triangle and the parallelogram test of the first exercises, and the later exercises' median to the hypotenuse, rectangle test, midpoint quadrilateral and rhombus.
 
 **Arc.**
 - Hook: Descartes's claim that coordinates and algebra can do what took ingenuity (beats 2–4; the guess "does a proof with letters cover every rectangle?" is held). Resolved in `resolve` (29): one computation with a and b proved the Rectangle Diagonals Theorem for every rectangle, with no clever triangles.
@@ -1896,30 +1896,30 @@ Every open question, decided with the most faithful default.
 - **D3 · Notation.** Coordinates `(x, y)` with true minus signs; subscripts read "x one" (introduced in 17.2 `subscripts`); slope as a word until 17.3 `m-name`, then m, m₁, m₂, m_MN; Roman numerals for quadrants, explained where they appear; "iff" on cards, as the course has used it since its definitions lesson. "Nonvertical" is introduced in 17.3 `confess` and spelled "not vertical" or "that aren't vertical" in captions.
 - **D4 · Names.** One name per statement (table in 2.2). The source names the Distance Formula and the Midpoint Formula. Its two slope theorems have only numbers; we call them the Parallel Slopes Theorem and the Perpendicular Slopes Theorem, built from what each says. Earlier results keep the course's names (2.2), including the Triangle Inequality Theorem and the AAS Congruence Theorem.
 - **D5 · 17.1's map.** The source only mentions maps; there is no map figure. The hook shows a plain gray map sheet with one marked spot and a fold line: no streets, places or grid letters (those would be new scenery). The spot becomes A(3, 4), the source's own first point.
-- **D6 · 17.1's left-out problems.** The figure of book exercises is lost. The three-dimensional box of book exercises and the connect-the-dots picture of the exercises go to the guide's background; neither is a lesson beat.
+- **D6 · 17.1's left-out problems.** The figure of some exercises is lost. The three-dimensional box of the exercises and the connect-the-dots picture of the exercises go to the guide's background; neither is a lesson beat.
 - **D7 · 17.1's held guess.** "How many numbers?" is judged in `two-numbers`, as soon as the lesson has found the answer, not at the end; the hook itself is resolved at the end by laying axes on the map.
 - **D8 · 17.2's free throw.** Our stand-in sketch (player, ball, hoop, pole; gray note "a stand-in sketch of a free throw") carries the source's numbers: release 7 ft up, basket 10 ft up and 15 ft ahead. The origin is on the floor at the free-throw line, under the ball, as the source places it, so A(0, 7) and B(15, 10).
 - **D9 · 17.2's letters.** The source names the feet on the axes A, B, C, D, the same letters as the ball and basket. Because the court returns at the end, the feet here are E, F (on the x-axis) and G, H (on the y-axis); the parallelograms are QP₂FE and P₁QHG. The your-turn points A, B, C become J, K, L for the same reason.
 - **D10 · 17.2's order.** The court's two legs (15 and 3) are found before the general proof, as the simplest case and the reason to want a formula; the hook's number is computed only after the formula is proved, as the source does.
-- **D11 · 17.2's your turn.** Book exercises as one question: the three lengths are given (in simple radical form), and the learner decides whether the points make a triangle. The plot (a book exercise) is the explanation beat.
+- **D11 · 17.2's your turn.** The exercise's questions as one: the three lengths are given (in simple radical form), and the learner decides whether the points make a triangle. The plot (another part of the exercise) is the explanation beat.
 - **D12 · 17.3's airplane.** Our outline stand-in with the gray note naming the photograph. The held guess asks for the climb per meter forward (0.8), the source's 12/15 in another form.
 - **D13 · 17.3's lost numerators.** The source's AB has a slope with denominator 4 and CD a negative slope with denominator 5; the numerators are lost. We chose AB from (−3, −1) to (1, 2), slope 3/4, and CD from (−2, 3) to (3, 1), slope −2/5.
 - **D14 · 17.3's reason.** The source states that a line's slope is one number without saying why any two points give the same value. The lesson gives the reason in one caption beat (`why-same`): two slope triangles on one line are similar by the A.A. Similarity Theorem. This is a reason from an earlier chapter, shown on the lesson's own figure, not a new scene.
 - **D15 · 17.3's confession.** `slope-def` says every line's direction gets a number; vertical lines (the source's "undefined" sentence) get none. The lesson takes it back in `confess` and rewrites the card.
-- **D16 · 17.3's your turn and teaser.** A book exercise's side BC (slope −2) is the your turn; a book exercise (the perpendicular sides' slopes, 1/2 and −2) is the teaser. The vertices A, B, C are renamed R, S, T because A, B, C already name the slope examples.
+- **D16 · 17.3's your turn and teaser.** The exercise's side BC (slope −2) is the your turn; its question on the perpendicular sides' slopes (1/2 and −2) is the teaser. The vertices A, B, C are renamed R, S, T because A, B, C already name the slope examples.
 - **D17 · 17.4's runner.** The computer drawings are replaced by our stick figure on a grid, built so that AB and CD have slope 4/5 and DE slope −5/4, the values read from the damaged text ("4/5" for both parallel limbs, "4/5 and −5/4" for the perpendicular pair). The university (Harvard) and the track's story are in the guide; the caption says "a university".
 - **D18 · 17.4's proof letters.** The source reuses A–F in its proofs; the runner already uses A–E. The parallel proof uses △PQR and △STU with the x-axis as the transversal; the perpendicular proof uses △FGH with the right angle at G and the altitude GK.
 - **D19 · 17.4's confession.** The source proves one direction of each theorem and says the other "can be shown". The cards state both directions ("iff"); `confess` says only one was proved and that the reverse is used without proof (in `resolve`, the your turn's parallel option, and 17.6 `parallel`). The guide sketches the converses.
-- **D20 · 17.4's your turn.** A book exercise (y = −27), with the points renamed J(0, 1), K(5, 4), L(3, −2), N(18, y). The options include a book exercise's parallel answer (7) as a plain wrong choice.
+- **D20 · 17.4's your turn.** The perpendicular case of the exercise (y = −27), with the points renamed J(0, 1), K(5, 4), L(3, −2), N(18, y). The options include the parallel case's answer (7) as a plain wrong choice.
 - **D21 · 17.5's walker.** Our stand-in (a white dot with a balance pole) with the gray note naming the photograph of Steve McPeak; the 40°, 45 feet and 71 seconds are stated as facts. The photographer's name is in the guide only.
 - **D22 · 17.5's letters.** The source's feet A, B, C and corners D, F would clash with the wire's A and B; the lesson uses feet R, S, T and corners U, V.
 - **D23 · Confessions.** Only 17.3 (vertical lines), 17.4 (converses) and 17.5 (P₂ assumed on the right) take something back. 17.1, 17.2 and 17.6 draw, say and assume nothing they later retract.
-- **D24 · 17.5's your turn.** A book exercise with the center from a book exercise given: C(1, −2), E(5, −4), so F(−3, 0). The source's diameter ends A and B are not shown (A, B name the wire's ends).
-- **D25 · 17.5's half rule.** The source's own guess (halve the top's coordinates) is tested with a book exercise's points as a one-line counterexample in `half-rule`; it is not a practice problem, and its answer is given in the after-caption.
+- **D24 · 17.5's your turn.** The exercise on diameter EF, with the center found in an earlier exercise given: C(1, −2), E(5, −4), so F(−3, 0). The source's diameter ends A and B are not shown (A, B name the wire's ends).
+- **D25 · 17.5's half rule.** The source's own guess (halve the top's coordinates) is tested with an exercise's points as a one-line counterexample in `half-rule`; it is not a practice problem, and its answer is given in the after-caption.
 - **D26 · 17.6's page.** No portrait is drawn (it is a person's likeness). The first page of the 1637 work is replaced by our stand-in: a frame, the title "La Géométrie" in our type, "1637", and gray lines; the gray note names the original. Descartes's words are not quoted. The Frans Hals portrait is named in the guide only.
 - **D27 · 17.6's held guess.** "Can one computation with letters prove a fact for every rectangle?" is the hook's question, answered by `any-rect` and the proof, and judged in `resolve`.
-- **D28 · 17.6's your turn.** Book exercises as one question: the two midpoints are shown equal, and the learner names the theorem it proves. The tempting "equal diagonals" is answered by sliding D (`your-turn-why`).
-- **D29 · The closing teaser.** There is no next chapter. 17.6's teaser points to where the same tools go next, using the source's the exercises idea (with the center at O and B(a, b) on the circle, slopes show that an angle in a semicircle is right). It is a closing picture, not a practice task; the guide gives the computation. Its teach line reads "The end of the chapter".
+- **D28 · 17.6's your turn.** The exercise's questions as one: the two midpoints are shown equal, and the learner names the theorem it proves. The tempting "equal diagonals" is answered by sliding D (`your-turn-why`).
+- **D29 · The closing teaser.** There is no next chapter. 17.6's teaser points to where the same tools go next, using an idea from the source's exercises (with the center at O and B(a, b) on the circle, slopes show that an angle in a semicircle is right). It is a closing picture, not a practice task; the guide gives the computation. Its teach line reads "The end of the chapter".
 - **D30 · Held guesses.** 17.1 `how-many` (judged in `two-numbers`), 17.2 `throw-guess`, 17.3 `steep-guess`, 17.5 `halfway-guess` and 17.6 `proof-guess` (judged in `resolve`). 17.4 answers its hook's two questions at once (`ab-cd`, `cd-de`), because the lesson is built on the patterns they show, and explains them in `resolve`.
 - **D31 · Letters in 17.6.** The source reuses a, b, c and A, B, C, D across its three figures. 17.6 keeps them, because each figure is alone on stage and each `*-given` beat says "new letters"; colors follow the role (a gold, the height pink, the top vertex's offset lavender).
 - **D32 · Shared code.** `CH17` stands alone in this checkout and uses only files present here (CH5, CH8, CH10 and the core). It doesn't call other lanes' files (CH11–CH16), even where a similar helper exists (`CH11.surd`); 17.2 keeps its own simple-radical helper in `src/figures.js` because no other Chapter 17 lesson needs one.
