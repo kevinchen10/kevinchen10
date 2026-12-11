@@ -9,11 +9,11 @@ const ONE = [[-6.6, -1.8], [8.6, 1.4]];
 const TWO = [[-1.6, -2.6], [12.6, 8.8]];
 const ANY = [[-6.6, -5.6], [9.6, 7.6]];
 const HALF = [[-1.6, -8.6], [6.6, 1.6]];
-const YT = [[-5.6, -7.6], [7.6, 3.6]];
+const YT = [[-5.4, -7.1], [7.4, 3.2]];
 const BOXES = {
   wire: WIRE, coords: WIRE, 'halfway-guess': WIRE, need: WIRE, 'back-wire': WIRE, resolve: WIRE,
   'one-d': ONE, equal: ONE, ruler: ONE, substitute: ONE, 'add-x': ONE, 'add-x1': ONE, divide: ONE, average: ONE, confess: ONE, 'either-way': ONE,
-  'plane-need': TWO, feet: TWO, idea: TWO, drops: TWO, corr: TWO, 'aas-guess': TWO, 'um-vp': TWO, 'copy-down': TWO, 's-mid': TWO, 'same-y': TWO, card: TWO,
+  'plane-need': TWO, feet: TWO, idea: TWO, around: TWO, drops: TWO, corr: TWO, 'aas-guess': TWO, 'um-vp': TWO, 'copy-down': TWO, 's-mid': TWO, 'same-y': TWO, card: TWO,
   'any-seg': ANY, 'half-rule': HALF, 'your-turn': YT, 'your-turn-why': YT,
   teaser: [[-6, -8], [6, 8]],
 };

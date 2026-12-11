@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 35;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -146,7 +146,7 @@ const lbl = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')]
 const hasL = async (page, s) => { const t = await lbl(page); assert.ok(t.some((x) => x.includes(s)), `${s} not in ${t.join('|')}`); };
 const at = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); };
 const ORDER = ['quote', 'wire', 'coords', 'halfway-guess', 'need', 'one-d', 'equal', 'ruler', 'substitute', 'add-x', 'add-x1', 'divide', 'average',
-  'confess', 'either-way', 'plane-need', 'feet', 'idea', 'drops', 'corr', 'aas-guess', 'um-vp', 'copy-down', 's-mid', 'same-y', 'card',
+  'confess', 'either-way', 'plane-need', 'feet', 'idea', 'around', 'drops', 'corr', 'aas-guess', 'um-vp', 'copy-down', 's-mid', 'same-y', 'card',
   'any-seg', 'half-rule', 'your-turn', 'your-turn-why', 'back-wire', 'resolve', 'takeaway', 'teaser'];
 
 test('the wire: A(0, 0) and B(54, 45); the held guess is saved without a reveal', async () => {
@@ -161,7 +161,7 @@ test('the wire: A(0, 0) and B(54, 45); the held guess is saved without a reveal'
 
 test('one dimension: each step of the solving moves the symbols, from P₁M = MP₂ to x = (x₁ + x₂)/2, and 0 and 54 average 27', async () => {
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
-  const steps = [['equal', 'P1M=MP2'], ['ruler', 'P1M=x−x1'], ['substitute', 'x−x1=x2−x'], ['add-x', '2x−x1=x2'], ['add-x1', '2x=x1+x2'],
+  const steps = [['equal', 'P1M=MP2'], ['ruler', '=x−x1'], ['substitute', 'x−x1=x2−x'], ['add-x', '2x−x1=x2'], ['add-x1', '2x=x1+x2'],
     ['divide', 'x=2x1+x2'], ['average', '20+54=27']];
   for (const [id, s] of steps) { await at(page, id); await hasL(page, s); }
   assert.deepEqual(errors, []);
@@ -197,7 +197,7 @@ test('the plane: S is halfway; AAS; RS = ST; the one-line result gives x; y the 
     assert.match(await captionOf(o.page), re);
     await o.ctx.close();
   }
-  for (const [opt, re] of [['asa', /^The equal halves aren't between the two angles/], ['sss', /^We know only one pair of sides/], ['aas', /^Right: two angles and a side/]]) {
+  for (const [opt, re] of [['asa', /^ASA needs the side between the two angles/], ['sss', /^We know only one pair of sides/], ['aas', /^Right: two angles and a side/]]) {
     const o = await guessWith(LAPTOP, 'aas-guess', opt);
     assert.match(await captionOf(o.page), re);
     await o.ctx.close();
@@ -246,7 +246,7 @@ test('your turn: F(−3, 0); the tempting (3, −3) gets a red cross and its own
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   for (const s of ['C(1,−2)', 'E(5,−4)']) await hasL(a.page, s);
   await at(a.page, 'your-turn-why');
-  assert.match(await captionOf(a.page), /^\(3, −3\) is the midpoint of EC/);
+  assert.match(await captionOf(a.page), /\(3,\s*−3\)\s*is the midpoint of EC/);
   assert.match(await captionOf(a.page), /take the step from E to C twice/);
   await hasL(a.page, 'F(−3,0)');
   await hasL(a.page, '−4');
@@ -257,7 +257,7 @@ test('your turn: F(−3, 0); the tempting (3, −3) gets a red cross and its own
     await o.ctx.close();
   }
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'f');
-  assert.match(await captionOf(page), /^Right: C is the midpoint of the diameter EF/);
+  assert.match(await captionOf(page), /^Right: both halves of a diameter are radii, so C is EF's midpoint/);
   assert.equal(await red(page), false);
   assert.deepEqual(errors, []);
   await ctx.close();

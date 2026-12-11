@@ -44,7 +44,7 @@
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors (at most
   // three tinted quantities in any caption)
   const PATTERNS = ['x_1', 'x_2', 'x', 'y_1', 'y_2', 'y', '54', '45', '27', 'P_1M', 'MP_2', 'UM', 'VP_2', 'RS', 'ST',
-    '(27,\\ 22.5)', '(3.5,\\ -6.5)', '(-3,\\ 0)', '(3,\\ -3)'];
+    '(27,\\ 22.5)', '(3.5,\\ -6.5)', '(-3,\\ 0)', '(3,\\ -3)', '0'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p, sc) => [p, K.gold, sc], TP = (p, sc) => [p, K.pink, sc], TT = (p, sc) => [p, K.teal, sc], TV = (p, sc) => [p, K.violet, sc];
   const XS = [TG('x_1'), TG('x', 'tex'), TG('x_2')];
@@ -67,7 +67,7 @@
   // ---------------------------------------------------------------- formulas (KaTeX), colored like the figure
   const vx = gold('x'), vx1 = gold('x_1'), vx2 = gold('x_2'), vy = pink('y'), vy1 = pink('y_1'), vy2 = pink('y_2');
   const EQ0 = `${vio('P_1M')} = ${vio('MP_2')}`;
-  const N1 = `${vio('P_1M')} = ${vx} - ${vx1}`, N2 = `${vio('MP_2')} = ${vx2} - ${vx}`;
+  const N1 = `${vio('P_1M')} = \\lvert ${vx} - ${vx1} \\rvert = ${vx} - ${vx1}`, N2 = `${vio('MP_2')} = \\lvert ${vx2} - ${vx} \\rvert = ${vx2} - ${vx}`;
   const EQ1 = `${vx} - ${vx1} = ${vx2} - ${vx}`;
   const EQ2 = `2${vx} - ${vx1} = ${vx2}`;
   const EQ3 = `2${vx} = ${vx1} + ${vx2}`;
@@ -89,8 +89,12 @@
   const wirePlane = (ctx) => CH17.plane(ctx.scene, { x: WD.wirePlane.x, y: WD.wirePlane.y, ticks: { every: 9, label: 18 }, origin: false, z: 3 });
   const wirePoints = (ctx) => {
     const o = { coords: true, xColor: K.gold, yColor: K.pink, r: 4, size: ptSize(ctx), z: 14 };
-    S.pA = S.wp.point('A', WD.A, Object.assign({ nameDeg: ctx.narrow ? -38 : 150 }, o));
+    // on a phone A's name goes straight below the origin, clear of the x-axis number 18
+    S.pA = S.wp.point('A', WD.A, Object.assign({ nameDeg: ctx.narrow ? -90 : 150 }, o));
     S.pB = S.wp.point('B', WD.B, Object.assign({ nameDeg: 152 }, o));
+    // B's name a little higher and further left, so the walker's balance pole (at the top end) stays clear of it
+    const u = ctx.uiScale;
+    S.pB.label.addUpdater((m) => { m.dx -= 8 * u; m.dy -= 9 * u; });
   };
   // the note sits under the axis numbers once the plane is on
   // right-aligned under the right end of the x-axis, a fixed number of px below it (under the axis numbers and A's name) at any zoom
@@ -130,7 +134,7 @@
 
   const HALF = [{ id: 'half', text: '(27,\\ 22.5)', tex: true }, { id: 'x', text: '(27,\\ 45)', tex: true }, { id: 'y', text: '(54,\\ 22.5)', tex: true }];
   beat('halfway-guess', {
-    learn: 'Where was he when he was halfway up the wire? Pick the coordinates of the wire\'s midpoint.',
+    learn: 'Where was he when he was halfway up the wire? Pick the coordinates of the wire\'s midpoint: tap one of the three boxes below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'The wire runs from A(0, 0) to B(54, 45). What are the coordinates of its midpoint, where the walker was halfway up?',
     answer: 'Held until the end of the lesson: (27, 22.5). The Midpoint Formula averages the ends\' coordinates: (0 + 54)/2 = 27 and (0 + 45)/2 = 22.5.',
@@ -150,10 +154,10 @@
   });
 
   beat('need', {
-    learn: 'To check it, we need a way to find the midpoint of any segment, even one with neither end at the origin. As usual, start simple.',
+    learn: 'Whatever you picked, why would it be right? Let\'s find the midpoint of any segment, even one with no end at the origin. Start simple.',
     teach: 'Look at the new segment.',
-    ask: 'Why isn\'t this one wire enough to find a rule for midpoints?',
-    answer: 'A rule must work for any segment, including one with neither end at the origin, like the gray one. So we look for one, starting with the simplest case.',
+    ask: 'Why isn\'t a guess on this one wire enough?',
+    answer: 'A guess gives no reason why it is right. A rule with a reason must work for any segment, including one with no end at the origin, like the new white one. So we look for one, starting with the simplest case.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -184,10 +188,18 @@
     // the gold coordinates under the points: they move down a row when the line's numbers come in
     const co = (tex, at) => { const l = new Label(gold(tex), { at, dy: 26 * u, size: sizeOf(ctx, 20, 17), color: K.gold, z: 14 }); l.addUpdater((m) => { m.dy = (26 + 22 * S.lift.k) * u; }); return l; };
     S.c1 = co('x_1', p1At); S.cm = co('x', mAt); S.c2 = co('x_2', p2At);
-    S.h1 = CH5.seg(ctx.scene, p1At, mAt, { color: K.violet, width: 4, ticks: 1, z: 8 });
-    S.h2 = CH5.seg(ctx.scene, mAt, p2At, { color: K.violet, width: 4, ticks: 1, z: 8 });
+    // the halves: thick violet strokes over the white line, each with one tall violet tick, so they read apart from the line's
+    // own short white unit ticks
+    const half = (p, q) => {
+      const h = CH5.seg(ctx.scene, p, q, { color: K.violet, width: 6, z: 11 });
+      h.tick = CH5.ticks(ctx.scene, p, q, 1, { len: 22, width: 3, color: K.violet, z: 13 });
+      h.draw = (o) => AnimGroup([h.show(o), h.tick.show()]);
+      return h;
+    };
+    S.h1 = half(p1At, mAt); S.h2 = half(mAt, p2At);
+    // the numbers: every 1 on a laptop; every 2 on a phone, where every 1 would run together
     S.nums = [];
-    for (let c = -6; c <= 8; c++) S.nums.push(new Label(num(c), { at: [c, 0], dy: 20 * u, size: n ? 12 : 14, color: K.muted, z: 12 }));
+    for (let c = -6; c <= 8; c++) if (!n || c % 2 === 0) S.nums.push(new Label(num(c), { at: [c, 0], dy: 20 * u, size: n ? 12 : 14, color: K.muted, z: 12 }));
   };
   const oneBox = (ctx) => (ctx.narrow ? [-6.6, -2.4, 8.6, 1.6] : WD.oneBox);
 
@@ -211,7 +223,7 @@
   });
 
   beat('equal', {
-    learn: 'A midpoint splits its segment into two equal halves, so $P_1M = MP_2$. The two halves are drawn violet, with one tick each.',
+    learn: 'A midpoint splits its segment into two equal halves, so ${P_1M = MP_2}$. The two halves are drawn violet, with one violet tick each.',
     teach: 'Find the two violet halves.',
     ask: 'Why is P₁M = MP₂?',
     answer: 'M is the midpoint of P₁P₂, and a midpoint divides its segment into two equal halves.',
@@ -219,13 +231,13 @@
     begin(ctx);
     paint(ctx, [TV('P_1M'), TV('MP_2')]);
     ctx.say();
-    await ctx.play(LaggedStart([S.h1.show({ runTime: 0.6 }), S.h2.show({ runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(LaggedStart([S.h1.draw({ runTime: 0.6 }), S.h2.draw({ runTime: 0.6 })], { lagRatio: 0.5 }));
     await ctx.play(S.eqs.add(EQ0, { id: 'eq' }).anim);
   });
 
   beat('ruler', {
-    learn: 'The Ruler Postulate measures each half: $P_1M = x - x_1$ and $MP_2 = x_2 - x$. Both are positive here, so no bars are needed.',
-    teach: 'Read the two gray notes.',
+    learn: 'By the Ruler Postulate, each half is the absolute value of a difference. M is right of P₁, and P₂ right of M, so both are positive: drop the bars.',
+    teach: 'Read the two notes under the equation.',
     ask: 'How long are P₁M and MP₂, in terms of the coordinates?',
     answer: 'By the Ruler Postulate a distance is the absolute value of the difference of the coordinates: P₁M = |x − x₁| = x − x₁ and MP₂ = |x₂ − x| = x₂ − x. Here P₂ is right of M and M right of P₁, so both differences are positive.',
   }, async (ctx) => {
@@ -237,7 +249,7 @@
   });
 
   beat('substitute', {
-    learn: 'Put the differences in place of the halves: $x - x_1 = x_2 - x$.',
+    learn: 'Put the differences in place of the halves: ${x - x_1 = x_2 - x}$.',
     teach: 'Watch the two differences fly in.',
     ask: 'Substituting the two differences into P₁M = MP₂, what equation do we get?',
     answer: 'x − x₁ = x₂ − x.',
@@ -249,7 +261,7 @@
   });
 
   beat('add-x', {
-    learn: 'Add $x$ to both sides. On the left, $x$ and $x$ make $2x$: $2x - x_1 = x_2$.',
+    learn: 'Add $x$ to both sides. On the left, $x$ and $x$ make $2{x}$: ${2{x} - x_1 = x_2}$.',
     teach: 'Watch the x leave the right side.',
     ask: 'What does adding x to both sides of x − x₁ = x₂ − x give?',
     answer: '2x − x₁ = x₂: on the right −x + x is 0; on the left x + x is 2x.',
@@ -264,7 +276,7 @@
   });
 
   beat('add-x1', {
-    learn: 'Add $x_1$ to both sides, so $2x$ stands alone: $2x = x_1 + x_2$.',
+    learn: 'Add $x_1$ to both sides, so $2{x}$ stands alone: ${2{x} = x_1 + x_2}$.',
     teach: 'Watch x₁ cross over.',
     ask: 'What does adding x₁ to both sides of 2x − x₁ = x₂ give?',
     answer: '2x = x₁ + x₂.',
@@ -278,7 +290,7 @@
   });
 
   beat('divide', {
-    learn: 'Divide both sides by 2: $x = \\frac{x_1 + x_2}{2}$. M\'s coordinate is the ends\' coordinates added, then halved.',
+    learn: 'Divide both sides by 2: ${x = \\frac{x_1 + x_2}{2}}$. M\'s coordinate is the ends\' coordinates added, then halved.',
     teach: 'Watch the 2 drop below.',
     ask: 'What does dividing both sides of 2x = x₁ + x₂ by 2 give, and what does it say in words?',
     answer: 'x = (x₁ + x₂)/2: the midpoint\'s coordinate is the sum of the ends\' coordinates, halved.',
@@ -293,13 +305,13 @@
   });
 
   beat('average', {
-    learn: 'Add two numbers and halve the sum: that\'s their *average*, the number halfway between. Across, the wire\'s ends 0 and 54 average 27.',
+    learn: 'Adding two numbers and halving gives their *average*, the number halfway between. The wire\'s x-coordinates, $0$ and $54$, average $27$.',
     teach: 'Watch 0 and 54 fly into the average.',
     ask: 'What is the average of two numbers, and what is the average of the wire\'s x-coordinates 0 and 54?',
     answer: 'Their sum divided by 2, the number halfway between them. (0 + 54)/2 = 27.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('54'), TT('27')]);
+    paint(ctx, [TG('0', 'tex'), TG('54'), TT('27')]);
     ctx.say();
     await ctx.play(S.eqs.note(`\\text{the wire: } ${gold('0')} \\text{ and } ${gold('54')}`, { id: 'wn' }).anim);
     await ctx.play(S.eqs.add(AVG0, { id: 'avg', runTime: 0.6 }).anim);
@@ -324,8 +336,10 @@
     S.ghostArrow = Line([S.x2 - 0.4, 1.1], [WD.ghost + 0.4, 1.1], { stroke: K.muted, width: 1.5, dash: '5 5', z: 7 });
     // held a fixed number of px above the line, over the point names (which sit 24 px up), at any zoom
     S.ghostArrow.addUpdater((m, sc) => { const k = (46 * u) / sc.cam.s; m.pts = [[S.x2 - 0.4, k], [WD.ghost + 0.4, k]]; });
+    // its head points at the ghost: P₂ moves over there
+    S.ghostHead = W.chevron(() => [WD.ghost + 0.4, (46 * u) / ctx.scene.cam.s], [-1, 0], { stroke: K.muted, width: 1.5, len: 9, z: 7 });
     await ctx.play(Create(S.ghostArrow, { runTime: 0.8 }));
-    await ctx.play(AnimGroup([FadeIn(S.ghost, { runTime: 0.4 }), FadeIn(S.ghostName, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([FadeIn(S.ghostHead, { runTime: 0.3 }), FadeIn(S.ghost, { runTime: 0.4 }), FadeIn(S.ghostName, { runTime: 0.4 })]));
   });
 
   const sideState = () => ({ l: !!S.leftSeen, r: !!S.rightSeen });
@@ -333,7 +347,7 @@
   const sidesText = () => { const s = sideState(); return `${dotMark(s.l)} P₂ left of P₁     ${dotMark(s.r)} P₂ right of P₁`; };
   const SIDES_DONE = 'On the left, $x_1 - x = x - x_2$: the same equation with both sides times −1. So it gives the same $x$, and the halves stay equal.';
   beat('either-way', {
-    learn: 'Drag P₂ to the left of P₁, then back to the right. M always sits at the average of the ends. Watch the two halves.',
+    learn: 'P₂ is now a white dot you can drag; M stays at the average of the ends. Drag P₂ left of P₁, then back to the right. Watch the two halves.',
     teach: 'Drag the white dot P₂ past P₁, then back.',
     ask: 'With P₂ on either side of P₁, is the point at (x₁ + x₂)/2 still the midpoint?',
     answer: 'Yes. With P₂ on the left the halves are x₁ − x and x − x₂, and x₁ − x = x − x₂ is the first equation times −1, so it gives the same x = (x₁ + x₂)/2. The readout shows P₁M = MP₂ at every position.',
@@ -351,7 +365,7 @@
       { id: 'h2', tex: vio('MP_2'), value: () => Math.abs(S.x2 - xM()), color: K.violet },
     ]));
     S.counter = T(sidesText(), counterAt(ctx), { size: ctx.narrow ? 13 : 16, color: K.muted });
-    await ctx.play(AnimGroup([fadeOf([S.ghost, S.ghostName, S.ghostArrow], 0.4), cam(ctx, oneBox(ctx), ins(ro.inset(), counterIns(ctx)), 0.6)]));
+    await ctx.play(AnimGroup([fadeOf([S.ghost, S.ghostName, S.ghostArrow, S.ghostHead], 0.4), cam(ctx, oneBox(ctx), ins(ro.inset(), counterIns(ctx)), 0.6)]));
     await ctx.play(AnimGroup([E.tween(S.lift, { k: 1 }, { runTime: 0.5 }), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
     await ctx.play(LaggedStart(S.nums.map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.08 }));
     S.hp2 = CH10.handle(ctx.scene, p2At(), { id: 'p2', bounds: [-6, 0, 8, 0], snap: 0.5, valueText: (p) => `at ${CH10.num(p[0])}` });
@@ -398,13 +412,15 @@
   };
 
   beat('plane-need', {
-    learn: 'Now a slanted segment, with midpoint $M(x, y)$. No numbered line runs along it, so the Ruler Postulate can\'t measure its halves.',
+    learn: 'Now ${P_1(x_1,\\ y_1)}$ to ${P_2(x_2,\\ y_2)}$ is slanted, midpoint ${M(x,\\ y)}$. No numbered line runs along it for the Ruler Postulate.',
     teach: 'Find M on the slanted segment.',
     ask: 'Why can\'t we reuse the one-line proof directly for a slanted segment?',
     answer: 'The Ruler Postulate measures along a numbered line, and no numbered line runs along a slanted segment.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('x', 'tex'), TP('y', 'tex')]);
+    // only M's x and y are tinted; the ends' coordinates are not on screen yet, so they stay white (as TeX tokens of their own,
+    // or the x and y inside them would be caught by the M tints)
+    paint(ctx, [TG('x', 'tex'), TP('y', 'tex'), ...['x_1', 'y_1', 'x_2', 'y_2'].map((p) => [p, K.text, 'tex'])]);
     await wipe(ctx);
     ctx.say();
     twoPlane(ctx);
@@ -442,7 +458,7 @@
     dep: 'S is halfway for every slant. Let\'s prove it: then the one-line result gives $x$ at once.',
   };
   beat('idea', {
-    learn: 'If S is the midpoint of RT, the one-line result (gray, at the side) gives $x$ at once. So: is S the midpoint of RT?',
+    learn: 'If S is the midpoint of RT, the gray one-line result gives $x$ at once. So: is S the midpoint of RT? Tap one of the three boxes below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'The feet R, S and T of P₁, M and P₂ lie on the x-axis. Is S the midpoint of RT?',
     answer: 'Yes, for every slant (the next steps prove it). Then the one-line result applied to R, S and T gives x = (x₁ + x₂)/2.',
@@ -460,18 +476,32 @@
     await ctx.wait(1);
   });
 
-  beat('drops', {
-    learn: 'What we know is slanted: $P_1M = MP_2$. To bring it down, make right triangles: up from P₁ to U, across to M; up from M to V, across to P₂.',
-    teach: 'Watch the two right triangles draw on.',
-    ask: 'How do we connect the equal slanted halves to lengths across?',
-    answer: 'Make each half the long side of a right triangle: from P₁ go straight up to U and across to M; from M go up to V and across to P₂. The pieces across, UM and VP₂, are lengths in the x direction.',
+  // the idea before the construction: what we know is slanted; the Distance Formula's trick (go around: up, then across) turns
+  // each half into pieces along the axes' directions. The question is posed here, with the halves flashing; nothing is drawn yet
+  beat('around', {
+    learn: 'Only the slanted halves are known equal. As in the Distance Formula, go around each: up, then across. Are the pieces across equal too?',
+    teach: 'Watch the two halves flash.',
+    ask: 'We know only that the slanted halves are equal. How can we get lengths across, which the x-axis can measure?',
+    answer: 'As in the Distance Formula, go around each half: straight up, then straight across. If the pieces across turn out equal (the next steps show they do), they can be copied down onto the x-axis.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TV('P_1M'), TV('MP_2')]);
+    paint(ctx);
     ctx.say();
     await ctx.play(S.ideaW.hide());
     await ctx.play(cam(ctx, twoBox(ctx), S.eqs.inset(), 0.5));
     await ctx.play(AnimGroup([flash(S.k1.line), flash(S.k2.line)]));
+    await ctx.wait(ctx.rebuilding ? 0 : 1.2);
+  });
+
+  beat('drops', {
+    learn: 'From P₁ go straight up to U, level with M, then across to M. From M go up to V, level with P₂, then across to P₂. Two right triangles.',
+    teach: 'Watch the two right triangles draw on.',
+    ask: 'Which right triangles do we draw on the two halves, and where are U and V?',
+    answer: 'From P₁ straight up to U, level with M, then across to M; from M straight up to V, level with P₂, then across to P₂. Each half is the long side of a right triangle, and the pieces across, UM and VP₂, run in the x direction.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
     const lo = { corner: 'v', width: 2.5, size: sizeOf(ctx, 18, 14), z: 7 };
     S.t1 = CH17.legs(ctx.scene, WD.P1, WD.M, lo);
     S.t2 = CH17.legs(ctx.scene, WD.M, WD.P2, lo);
@@ -482,7 +512,7 @@
   });
 
   beat('corr', {
-    learn: 'P₁U and MV are both vertical, so parallel, and the segment crosses both: the gray angles at P₁ and M are corresponding angles, so equal.',
+    learn: 'P₁U ∥ MV, both vertical, and the segment crosses both. So the gray angles at P₁ and M are equal: the Corresponding Angles Property.',
     teach: 'Find the two gray angles at P₁ and M.',
     ask: 'Why are the angles at P₁ and M (between the vertical sides and the segment) equal?',
     answer: 'P₁U and MV are both vertical, so they are parallel, and the segment P₁P₂ is a transversal. The two angles are corresponding angles, so they are equal (the Corresponding Angles Property).',
@@ -497,17 +527,17 @@
     await ctx.play(LaggedStart([S.a1.show(), S.a2.show()], { lagRatio: 0.5 }));
   });
 
-  const AAS = [{ id: 'aas', text: 'Two angles and a side: AAS' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'All three sides: SSS' }];
+  const AAS = [{ id: 'aas', text: 'Two angles and a side: AAS' }, { id: 'asa', text: 'Two angles, side between: ASA' }, { id: 'sss', text: 'All three sides: SSS' }];
   const AAS_SAY = {
     aas: 'Right: two angles and a side that isn\'t between them (each half faces a right angle). The AAS Congruence Theorem.',
-    asa: 'The equal halves aren\'t between the two angles; each faces a right angle. Two angles and a side not between them: AAS.',
+    asa: 'ASA needs the side between the two angles. The equal halves aren\'t between them; each faces a right angle. So it\'s AAS.',
     sss: 'We know only one pair of sides so far, the halves. With the two pairs of equal angles, that\'s AAS.',
   };
   beat('aas-guess', {
-    learn: '△P₁UM and △MVP₂ have equal right angles, equal gray angles, and equal halves $P_1M = MP_2$. Which test makes them congruent?',
+    learn: '△P₁UM and △MVP₂: equal right angles, equal gray angles, equal halves ${P_1M = MP_2}$. Which test makes them congruent? Tap a box below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'Triangles P₁UM and MVP₂ have right angles at U and V, equal angles at P₁ and M, and P₁M = MP₂. Which congruence test applies?',
-    answer: 'AAS: two angles and a side not between them (each half is opposite a right angle). A.S.A. needs the side between the angles; SSS needs all three sides.',
+    answer: 'AAS: two angles and a side not between them (each half is opposite a right angle). ASA needs the side between the angles; SSS needs all three sides.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TV('P_1M'), TV('MP_2')]);
@@ -539,10 +569,10 @@
   });
 
   beat('copy-down', {
-    learn: 'UMSR and VP₂TS are rectangles, so, as in every parallelogram, their opposite sides match: RS = UM and ST = VP₂. So $RS = ST$.',
+    learn: 'Only level and upright sides: UMSR and VP₂TS are rectangles. Their opposite sides are equal, so each run has a copy below: ${RS = ST}$.',
     teach: 'Watch RS and ST fly into the equation.',
     ask: 'Why is RS = UM and ST = VP₂, and what follows?',
-    answer: 'UMSR and VP₂TS are rectangles, which are parallelograms, and a parallelogram\'s opposite sides match (the Parallelogram Sides Property). So RS = UM = VP₂ = ST: RS = ST.',
+    answer: 'Every side of UMSR and VP₂TS is level or upright, so they are rectangles, which are parallelograms, and a parallelogram\'s opposite sides match (the Parallelogram Sides Property). So RS = UM = VP₂ = ST: RS = ST.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [TG('RS'), TG('ST')]);
@@ -559,7 +589,7 @@
   });
 
   beat('s-mid', {
-    learn: 'RS = ST, so S is the midpoint of RT. On the x-axis the one-line result now applies: $x = \\frac{x_1 + x_2}{2}$.',
+    learn: 'RS = ST, so S is the midpoint of RT. On the x-axis the one-line result now applies: ${x = \\frac{x_1 + x_2}{2}}$.',
     teach: 'Watch the one-line result turn white.',
     ask: 'Why does RS = ST give M\'s x-coordinate?',
     answer: 'RS = ST makes S the midpoint of RT. R, S and T lie on the x-axis at x₁, x and x₂, so the one-line result gives x = (x₁ + x₂)/2, and x is M\'s x-coordinate.',
@@ -573,7 +603,7 @@
   });
 
   beat('same-y', {
-    learn: 'The same steps, with lines across to the y-axis, give $y = \\frac{y_1 + y_2}{2}$.',
+    learn: 'The same steps, with lines across to the y-axis, give ${y = \\frac{y_1 + y_2}{2}}$.',
     teach: 'Watch the x\'s turn into y\'s.',
     ask: 'How do we find M\'s y-coordinate?',
     answer: 'The same way, with the feet on the y-axis at y₁, y and y₂: y = (y₁ + y₂)/2.',
@@ -612,7 +642,7 @@
   const movesText = () => { const s = moveState(); return `moves: ${Math.min(s.n, 3)} of 3     ${dotMark(s.out)} a point outside quadrant I`; };
   const ANY_DONE = 'Wherever the ends go, averaging their coordinates lands exactly halfway: the two halves always match.';
   beat('any-seg', {
-    learn: 'Drag $P_1$ and $P_2$ anywhere, into any quadrant. M is put at the averages of their coordinates. Watch its two halves.',
+    learn: 'Drag the white dots $P_1$ and $P_2$ into any quadrant. M sits at the averages of their coordinates. Watch its two halves.',
     teach: 'Drag the two white dots to new places.',
     ask: 'When P₁ and P₂ move anywhere, does the point at the averages of their coordinates stay the midpoint?',
     answer: 'Yes: in every position, in every quadrant, P₁M = MP₂, so averaging the coordinates always lands halfway.',
@@ -693,7 +723,7 @@
     never: 'It works when the other end is (0, 0): $\\frac{0 + 54}{2}$ is half of 54. Here halving gives (2, −3.5); the midpoint is $(3.5,\\ -6.5)$.',
   };
   beat('half-rule', {
-    learn: 'On the wire, the average 27 was just half of 54. Does halving one end\'s coordinates always give the midpoint? Try (3, −6) to (4, −7).',
+    learn: 'On the wire, the average 27 was half of 54. Does halving one end\'s coordinates always give the midpoint? Try (3, −6) to (4, −7): tap a box.',
     teach: 'Tap one of the three boxes below.',
     ask: 'Does halving the coordinates of one end of a segment always give its midpoint? Test it on the segment from (3, −6) to (4, −7).',
     answer: 'Only when the other end is the origin, where (0 + x₂)/2 is half of x₂. Halving (4, −7) gives (2, −3.5), far from the segment; the midpoint is the average, (3.5, −6.5).',
@@ -727,18 +757,19 @@
 
   // ================================================================== your turn
   // on a phone the axis numbers would sit under C's name and the step labels; the points carry their coordinates
-  // on a phone the box reaches a little further right, so E's name stays clear of the Continue zone
-  const ytBox = (ctx) => (ctx.narrow ? [WD.ytBox[0], WD.ytBox[1], WD.ytBox[2] + 1.4, WD.ytBox[3]] : WD.ytBox);
-  const ytPlane = (ctx) => CH17.plane(ctx.scene, { x: WD.ytPlane.x, y: WD.ytPlane.y, ticks: { every: 1, label: 1 }, numbers: !ctx.narrow, grid: { every: 1, opacity: 0.2 } });
+  // on a phone the box hugs the circle (the four boxes stand in a column below it), so the figure grows and the names clear its
+  // stroke; it reaches a little right of the circle, so E's name stays clear of the Continue zone
+  const ytBox = (ctx) => (ctx.narrow ? WD.ytBoxNarrow : WD.ytBox);
+  const ytPlane = (ctx) => { const sp = ctx.narrow ? WD.ytPlaneNarrow : WD.ytPlane; return CH17.plane(ctx.scene, { x: sp.x, y: sp.y, ticks: { every: 1, label: 1 }, numbers: !ctx.narrow, grid: { every: 1, opacity: 0.2 } }); };
   const YT = [{ id: 'f', text: '(-3,\\ 0)', tex: true }, { id: 'mid', text: '(3,\\ -3)', tex: true }, { id: 'neg', text: '(-5,\\ 4)', tex: true }, { id: 'sum', text: '(6,\\ -6)', tex: true }];
   const YT_SAY = {
-    f: 'Right: C is the midpoint of the diameter EF. E to C is 4 left and 2 up; the same step again from C lands on $(-3,\\ 0)$.',
+    f: 'Right: both halves of a diameter are radii, so C is EF\'s midpoint. E to C is 4 left, 2 up; again from C: ${(-3,\\ 0).}$',
     mid: 'Tempting, but no. The next step shows why.',
     neg: '(−5, 4) is E with its signs changed: opposite E across O, not across C. Step from E to C, then the same again: $(-3,\\ 0)$.',
     sum: '(6, −6) adds E\'s and C\'s coordinates. But C is halfway: step from E to C, 4 left and 2 up, then again, to $(-3,\\ 0)$.',
   };
   beat('your-turn', {
-    learn: 'Your turn. A circle has center C(1, −2). One end of its diameter EF is E(5, −4). Where is the other end, F?',
+    learn: 'Your turn. A circle has center C(1, −2). One end of its diameter EF is E(5, −4). Where is the other end, F? Tap one of the four boxes below.',
     teach: 'Tap one of the four boxes below.',
     ask: 'A circle has center C(1, −2), and E(5, −4) is one end of its diameter EF. What are the coordinates of F?',
     answer: 'F(−3, 0). A diameter is two radii, so the center C is the midpoint of EF: from E to C is 4 left and 2 up, and the same step again from C gives (−3, 0). Check: ((5 − 3)/2, (−4 + 0)/2) = (1, −2).',
@@ -765,8 +796,9 @@
     await ctx.wait(1);
   });
 
+  const CHECK = `\\text{check: } \\left(\\tfrac{5 + (-3)}{2},\\ \\tfrac{-4 + 0}{2}\\right) = (1,\\ -2)`;
   beat('your-turn-why', {
-    learn: '(3, −3) is the midpoint of EC, halfway to the center. But here C is the midpoint, and F is the far end: take the step from E to C twice.',
+    learn: '$(3,\\ -3)$ is the midpoint of EC, halfway to the center. But here C is the midpoint, and F is the far end: take the step from E to C twice.',
     teach: 'Follow the two equal steps from E to F.',
     ask: 'Why is (3, −3) wrong?',
     answer: '(3, −3) is the midpoint of E and C, which the formula gives when E and C are the ends. Here C is the midpoint and F is the unknown end: the step from E to C (4 left, 2 up), taken again from C, reaches F(−3, 0).',
@@ -774,8 +806,10 @@
     begin(ctx);
     paint(ctx, [['(3,\\ -3)', K.guess]]);
     ctx.say();
+    // a gray check line beside the figure (above it on a phone): the Midpoint Formula on E and F gives back C
+    S.eqs = eqsOf(ctx, { maxNarrow: 1 });
     await ctx.play(S.ytW.hide());
-    await ctx.play(cam(ctx, ytBox(ctx), {}, 0.6));
+    await ctx.play(cam(ctx, ytBox(ctx), S.eqs.inset(), 0.6));
     const u = ctx.uiScale;
     S.yY = hollow(WD.Y, K.guess);
     S.yYL = new Label('(3,\\ -3)', { at: WD.Y, align: 'left', dx: 12 * u, dy: -14 * u, size: sizeOf(ctx, 17, 14), color: K.guess, z: 22 });
@@ -796,17 +830,18 @@
     S.pF = S.yp.point('F', WD.F, { coords: true, nameDeg: 150, r: 5, size: ptSize(ctx), color: K.truth });
     S.diam = Line(WD.E, WD.F, { stroke: K.truth, width: 2.5, z: 5 });
     await ctx.play(AnimGroup([S.pF.show(), Create(S.diam, { runTime: 0.8 })]));
+    await ctx.play(S.eqs.add(CHECK, { id: 'chk', color: K.muted }).anim);
   });
 
   // ================================================================== back to the wire
   beat('back-wire', {
-    learn: 'Back to the wire, from A(0, 0) to B(54, 45). Put its x-coordinates, 0 and 54, into the Midpoint Formula.',
+    learn: 'Back to the wire, from A(0, 0) to B(54, 45). Put its x-coordinates, $0$ and $54$, into the Midpoint Formula.',
     teach: 'Watch 0 and 54 fly into the formula.',
     ask: 'What do we substitute into the Midpoint Formula for the wire\'s x-coordinates?',
     answer: 'x₁ = 0 (A) and x₂ = 54 (B): the x-coordinate of the midpoint is (0 + 54)/2.',
   }, async (ctx) => {
     begin(ctx);
-    paint(ctx, [TG('54')]);
+    paint(ctx, [TG('0', 'tex'), TG('54')]);
     await wipe(ctx, 0.6);
     ctx.say();
     S.wire = FIG.wire(ctx, { t: 1 });
@@ -838,7 +873,10 @@
     await ctx.play(S.eqs.replace('mf', MF(FX54, FY45), { extra: [S.pA.label, S.pB.label], key: [['y_1', null], ['y_2', null]], runTime: 1.3 }));
     await ctx.play(S.eqs.add(`= ${teal('(27,\\ 22.5)')}`, { id: 'ans' }).anim);
     S.mid = solid(WD.half, K.teal, { r: 5, z: 11 });
+    // the answer takes the place of the gray (?, ?) tag of the guess beat
+    S.ansTag = new Label(teal('(27,\\ 22.5)'), { at: WD.half, align: 'left', dx: 22 * ctx.uiScale, dy: 14 * ctx.uiScale, size: ptSize(ctx), color: K.teal, z: 22 });
     await ctx.play(AnimGroup([S.wire.walkTo(0.5, 1.4), FadeIn(S.mid, { runTime: 0.6 })]));
+    await ctx.play(Write(S.ansTag, { runTime: 0.6 }));
     const w = (S.halfW = options(ctx, HALF));
     w.setDraft(S.halfG); w.lock();
     await ctx.play(cam(ctx, wireBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));

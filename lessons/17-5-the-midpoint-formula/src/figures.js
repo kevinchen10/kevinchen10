@@ -33,6 +33,9 @@
     H1: [3, -6], H2: [4, -7], Hhalf: [2, -3.5], Hmid: [3.5, -6.5], halfPlane: { x: [-1, 6], y: [-8, 1] }, halfBox: [-1.6, -8.6, 6.6, 1.6],
     // your turn: the circle with center C(1, −2) through E(5, −4); F the other end of the diameter; (3, −3) the tempting answer
     C: [1, -2], E: [5, -4], F: [-3, 0], Y: [3, -3], R2: 20, ytPlane: { x: [-5, 7], y: [-7, 3] }, ytBox: [-5.6, -7.6, 7.6, 3.6],
+    // on a phone the plane and its box hug the circle (x from −3.5 to 5.5, y from −6.5 to 2.5), with room on the left for F's name
+    // and on the right for E's
+    ytPlaneNarrow: { x: [-5, 7], y: [-6.8, 2.9] }, ytBoxNarrow: [-5.4, -7.1, 7.4, 3.2],
     // the teaser page
     pageBox: [-6, -8, 6, 8],
   };
