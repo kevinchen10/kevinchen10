@@ -59,15 +59,6 @@ export async function tapWorld(page, p) { const [x, y] = await toScreen(page, p)
 // what a learner does on each guess beat: real clicks, taps and drags
 const narrow = (page) => page.viewportSize().width < 700;
 const clickSel = (sel) => (page) => page.click(sel);
-const dealCards = (bins) => async (page) => {
-  const cards = ['c1', 'c2', 'c3', 'c4'];
-  for (let i = 0; i < cards.length; i++) {
-    const a = await page.locator(`[data-card="${cards[i]}"]`).first().boundingBox(), t = await page.locator(`[data-bin="${bins[i]}"]`).first().boundingBox();
-    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
-    await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 8 }); await page.mouse.up();
-    await page.waitForTimeout(600);
-  }
-};
 // the three cubes: in a row on a laptop, stacked on a phone (first on top)
 const cubeAt = (i) => (page) => tapWorld(page, narrow(page) ? [0, 6.6 - 6.6 * i] : [-7 + 7 * i, 0]);
 export const ACT = {
@@ -75,9 +66,16 @@ export const ACT = {
   build: { right: clickSel('[data-opt="yes"]'), wrong: clickSel('[data-opt="no"]') },
   'four-right': { right: clickSel('[data-opt="n4"]'), wrong: clickSel('[data-opt="n1"]'), other: clickSel('[data-opt="n2"]') },
   'parallel-count': { right: clickSel('[data-opt="n3"]'), wrong: clickSel('[data-opt="n1"]'), other: clickSel('[data-opt="n2"]') },
-  'plane-cards': { right: dealCards(['true', 'false', 'true', 'false']), wrong: dealCards(['true', 'true', 'true', 'true']) },
   'your-turn': { right: clickSel('[data-opt="n4"]'), wrong: clickSel('[data-opt="n0"]'), other: clickSel('[data-opt="n2"]') },
 };
+// four-turn: drag line CD (C's tip, 4.4 from O) from heading `from` to heading `to`, as a real mouse drag
+export async function turnCD(page, from, to) {
+  const at = (d, r) => [r * Math.cos(d * Math.PI / 180), r * Math.sin(d * Math.PI / 180)];
+  const [x0, y0] = await toScreen(page, at(from, 4.4)), [x1, y1] = await toScreen(page, at(to, 3.6));
+  await page.mouse.move(x0, y0); await page.mouse.down();
+  await page.mouse.move(x1, y1, { steps: 10 }); await page.mouse.up();
+  await page.waitForTimeout(300);
+}
 // go to a guess beat, make the guess, press Continue and wait for the reveal to finish
 export async function guessAndReveal(page, id, kind = 'right', extra = 1500) {
   await goTo(page, await idx(page, id));
@@ -114,5 +112,5 @@ export async function revealWithCaptions(page, id, kind = 'right', extra = 800) 
   return seen;
 }
 // stage objects by style, read from the scene
-const COL = { PERI: '#8c93f5', GOLD: '#f0ac5f', PINK: '#ee8fc6', BLUE: '#58c4dd', YELLOW: '#ffff00', GREEN: '#83c167', RED: '#fc6255' };
+const COL = { PERI: '#8c93f5', GOLD: '#f0ac5f', PINK: '#ee8fc6', LAV: '#c08ce8', BLUE: '#58c4dd', YELLOW: '#ffff00', GREEN: '#83c167', RED: '#fc6255' };
 export const mobsWhere = (page, fn) => page.evaluate(([src, c]) => window.scene.mobs.filter((m) => new Function('m', 'c', `return (${src})(m, c)`)(m, c)).length, [fn.toString(), COL]);

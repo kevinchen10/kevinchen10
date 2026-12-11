@@ -1,14 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, revealWithCaptions, mobsWhere } from './util.mjs';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, revealWithCaptions, mobsWhere, turnCD } from './util.mjs';
 
-const GUESS = ['which', 'build', 'four-right', 'parallel-count', 'plane-cards', 'your-turn'];
+const GUESS = ['which', 'build', 'four-right', 'parallel-count', 'your-turn'];
 const BOOK = /jacobs|harold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 const IDS = ['quote', 'cube', 'edges', 'gaps', 'which', 'mixed', 'crate', 'build', 'real', 'letters', 'slant', 'never-meet', 'one-plane', 'parallel', 'parallel-symbol',
-  'meet', 'perpendicular', 'cross-lines', 'four-right', 'four-theorem', 'equal-right', 'parallel-count', 'sheet', 'plane-cards', 'card-two', 'card-four',
-  'confess', 'space', 'sorted', 'your-turn', 'no-plane', 'resolve', 'takeaway', 'teaser'];
-const PERI = '#8c93f5', GOLD = '#f0ac5f', PINK = '#ee8fc6', BLUE = '#58c4dd', YELLOW = '#ffff00', GREEN = '#83c167', RED = '#fc6255';
+  'meet', 'perpendicular', 'cross-lines', 'four-right', 'four-why', 'four-linear', 'four-solve', 'four-vertical', 'four-turn', 'four-theorem', 'equal-right',
+  'parallel-count', 'perp-edges', 'sorted', 'your-turn', 'no-plane', 'resolve', 'takeaway', 'teaser'];
+const PERI = '#8c93f5', GOLD = '#f0ac5f', PINK = '#ee8fc6', LAV = '#c08ce8', BLUE = '#58c4dd', YELLOW = '#ffff00', GREEN = '#83c167', RED = '#fc6255';
+// the tinted words of the caption on screen, with their colors
+const tinted = (page) => page.evaluate(() => [...document.querySelectorAll('#caption .tint')].map((e) => [e.textContent, getComputedStyle(e).color]));
+const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -101,7 +104,7 @@ test('every guess beat keeps Continue locked until the learner acts', async () =
 test('learn captions stay within 135 characters and teach directions within 55', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, learn: b.guide.learn || '', teach: b.guide.teach })));
-  const plain = (t) => t.replace(/\*/g, '').replace(/\$/g, '').replace(/\\angle /g, '∠').replace(/\\overline\{(\w+)\}/g, '$1').replace(/\\perp ?/g, '⊥').replace(/\\parallel ?/g, '∥');
+  const plain = (t) => t.replace(/\*/g, '').replace(/\$/g, '').replace(/\\angle /g, '∠').replace(/\\measuredangle /g, '∡').replace(/\\overline\{(\w+)\}/g, '$1').replace(/\\perp ?/g, '⊥').replace(/\\parallel ?/g, '∥');
   for (const b of g) {
     assert.ok(plain(b.learn).length <= 135, `${b.id} learn is ${plain(b.learn).length} characters`);
     assert.ok(b.teach.length <= 55, `${b.id} teach is ${b.teach.length} characters`);
@@ -166,11 +169,11 @@ test('slant: the left face is shaded and its corner D carries a right-angle mark
   await settle(page);
   await page.waitForTimeout(500);
   assert.equal(await mobsWhere(page, (m, c) => m.style.fill === '#ffffff' && m.style.fillOpacity > 0.01), 0, 'the left face lets go');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3), 0, 'the mark has left');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3 && m.z === 12), 0, 'the mark has left (the white arrowheads of line DL are not marks)');
   await ctx.close();
 });
 
-test('parallel: DL and KT become whole lines, and the front face is the plane; the word comes before the sign', async () => {
+test('parallel: DL (white) and KT (violet) become whole lines, and the front face is the plane; the word comes before the sign', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'parallel'));
   await settle(page);
@@ -181,34 +184,98 @@ test('parallel: DL and KT become whole lines, and the front face is the plane; t
   await page.waitForTimeout(500);
   const seen = norm(await stageText(page));
   assert.ok(seen.includes('parallel') && seen.includes('DL') && seen.includes('KT'));
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI && m.pts && m.pts.length === 2 && m.style.width === 3), 2, 'DL and KT in periwinkle');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI && m.pts && m.pts.length === 2 && m.style.width === 2.5), 2, 'two whole lines');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI && m.pts && m.pts.length === 2 && m.style.width === 3), 1, 'KT in periwinkle');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 2 && m.style.width === 3), 1, 'DL white and thick: the edge everything is compared with');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI && m.pts && m.pts.length === 2 && m.style.width === 2.5), 1, 'the whole line through KT');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 2 && m.style.width === 2.5), 1, 'the whole line through DL');
+  assert.deepEqual(await tinted(page), [['KT', rgb(PERI)]], 'KT is violet in the words, as on the cube; DL stays white');
   assert.equal(await mobsWhere(page, (m, c) => m.style.fill === c.PERI && m.style.fillOpacity > 0.1), 1, 'the shared plane is shaded');
   await ctx.close();
 });
 
-test('perpendicular: DL and DK turn gold and a right-angle mark sits at D', async () => {
+test('perpendicular: DK turns gold beside the white DL, and a right-angle mark sits at D', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'perpendicular'));
   await settle(page);
   await page.waitForTimeout(500);
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 2);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 1, 'DK');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 2 && m.style.width === 3), 1, 'DL stays white');
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI), 0, 'nothing is left in the parallel color');
   assert.ok(norm(await stageText(page)).includes('perpendicular'));
   await ctx.close();
 });
 
-test('four-right: four right angles, each with its reason; a tap on 1 is explained', async () => {
+test('four-right: the guess is revealed, and the why is held for the next steps; a tap on 1 is explained', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const caps = await revealWithCaptions(page, 'four-right', 'right');
-  assert.match(caps[0].text, /^Four\. .*each form a linear pair with.*are vertical angles: equal/);
-  const seen = await stageText(page);
-  assert.equal((seen.match(/linear pair/g) || []).length, 2);
-  assert.equal((seen.match(/vertical angles/g) || []).length, 1, 'the note names vertical angles, not “vertical”');
-  assert.ok(seen.includes('four right angles'));
-  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /^90/.test(l.textContent.trim())).length), 4, 'all four angles read 90°');
+  assert.match(caps[0].text, /^Four\. But we were told only that ∠AOC is 90°\. Why must the other three be right angles too\?/);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => l.textContent.trim() === '?').length), 3, 'the three other angles are still “?”');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.BLUE), 1, 'the truth frame on 4');
   const other = await revealWithCaptions(page, 'four-right', 'wrong');
-  assert.match(norm(other[0].text), /Allfour\.Alinearpairaddsto180°/);
+  assert.match(other[0].text, /^All four, though we were told only that ∠AOC is 90°/);
+  await ctx.close();
+});
+
+test('four-why asks before it tells: the linear pair is not named until four-linear', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'four-why'));
+  await settle(page);
+  const cap = await text(page, '#caption');
+  assert.match(cap, /What ties ∠AOD to ∠AOC in every drawing\?/);
+  assert.doesNotMatch(cap, /linear pair/);
+  assert.deepEqual(await tinted(page), [['∠AOD', rgb(LAV)], ['∠AOC', rgb(GOLD)]]);
+  await goTo(page, await idx(page, 'four-linear'));
+  await settle(page);
+  assert.match(await text(page, '#caption'), /form a linear pair/);
+  await ctx.close();
+});
+
+test('four-linear, four-solve and four-vertical rewrite their rows by moving symbols, and end on four right angles', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const row = () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.replace(/\s+/g, '')).filter((t) => /^∡/.test(t)));
+    await goTo(page, await idx(page, 'four-linear'));
+    await settle(page); await page.waitForTimeout(400);
+    assert.deepEqual(await row(), ['∡AOC=90', '∡AOD+90=180'], `${vp.width}: 90 has taken the place of ∡AOC`);
+    await goTo(page, await idx(page, 'four-solve'));
+    await settle(page); await page.waitForTimeout(400);
+    const solved = await row();
+    assert.ok(solved.includes('∡AOD=180−90') && solved.includes('∡BOC=90'), `${vp.width}: ${solved}`);
+    assert.ok((await stageText(page)).includes('linear pair'));
+    await goTo(page, await idx(page, 'four-vertical'));
+    await settle(page); await page.waitForTimeout(400);
+    assert.ok((await row()).includes('∡DOB=90'), `${vp.width}: the vertical row ends at 90`);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /^90/.test(l.textContent.trim())).length), 4, 'all four angles read 90°');
+    assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 2, '∠AOC and ∠DOB: gold squares');
+    assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.LAV && m.pts && m.pts.length === 3), 2, '∠AOD and ∠BOC: lavender squares');
+    // every row starts at one left edge, so a rewritten row never slides
+    const lefts = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((l) => /^∡/.test(l.textContent.trim())).map((l) => Math.round(l.getBoundingClientRect().left)));
+    assert.ok(Math.max(...lefts) - Math.min(...lefts) <= 2, `${vp.width}: rows start at ${lefts}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('four-turn: line CD turns under the finger, the measures follow, and Continue opens after three places with one square', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'four-turn'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  const labels = () => page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.trim().replace(/∘/g, '°')).filter((t) => /^\d+°$/.test(t)).sort());
+  assert.deepEqual(await labels(), ['110°', '110°', '70°', '70°'], 'line CD starts turned: two pairs of equal angles');
+  assert.equal(await nextLocked(page), true);
+  await turnCD(page, 70, 115);
+  assert.deepEqual(await labels(), ['115°', '115°', '65°', '65°']);
+  assert.match(await text(page, '#caption'), /∠AOC is 65° and ∠AOD is 115°: neighbors add to 180/);
+  assert.deepEqual(await tinted(page), [['∠AOC', rgb(GOLD)], ['∠AOD', rgb(LAV)]]);
+  await turnCD(page, 115, 60);
+  assert.ok((await stageText(page)).includes('places 2 of 3'));
+  assert.equal(await nextLocked(page), true, 'still locked after two places');
+  await turnCD(page, 60, 90);
+  assert.deepEqual(await labels(), ['90°', '90°', '90°', '90°'], 'square: all four read 90°');
+  assert.equal(await mobsWhere(page, (m, c) => (m.style.stroke === c.GOLD || m.style.stroke === c.LAV) && m.pts && m.pts.length === 3), 4, 'four right-angle squares');
+  assert.equal(await nextLocked(page), false);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
@@ -237,66 +304,16 @@ test('parallel-count: three edges, KT, EB and RS, with their planes', async () =
   await ctx.close();
 });
 
-test('plane-cards: cards 1 and 3 are true, 2 and 4 false; every wrong sort shows the score', async () => {
+test('perp-edges and sorted: the perpendicular edges meet DL in right angles, two at D and two at L', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await guessAndReveal(page, 'plane-cards', 'right', 4000);
-  const seen = await stageText(page);
-  assert.ok(seen.includes('4 of 4 right'));
-  assert.match(await text(page, '#caption'), /two lines perpendicular to a third come out parallel, not perpendicular/);
-  await guessAndReveal(page, 'plane-cards', 'wrong', 1500);
-  assert.ok((await stageText(page)).includes('2 of 4 right'));
-  await ctx.close();
-});
-
-test('sheet: two lines named a and b are drawn on the sheet before the cards, and the cards are numbered', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'sheet'));
-  await settle(page);
-  await page.waitForTimeout(600);
-  assert.match(await text(page, '#caption'), /small letter, like a/);
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 2 && m.style.width === 2.5), 2, 'lines a and b');
-  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].map((l) => l.textContent.trim()).filter((t) => t === 'a' || t === 'b').sort()), ['a', 'b']);
-  await goTo(page, await idx(page, 'plane-cards'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
-  await page.waitForTimeout(600);
-  assert.match(await page.evaluate(() => document.body.innerText), /1\. Two lines parallel to a third line/, 'the first card dealt carries its number');
-  await ctx.close();
-});
-
-test('card-two and card-four: the two false cards are drawn on the sheet, one per beat, each caption restating the card’s claim', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'card-two'));
-  await settle(page);
-  await page.waitForTimeout(600);
-  let seen = norm(await stageText(page));
-  assert.ok(seen.includes('a∥b') && !seen.includes('r⊥q'), 'card 2 alone');
-  assert.equal(await page.locator('[data-card], [data-bin]').count(), 0, 'the cards and bins have left');
-  assert.match(await text(page, '#caption'), /^Card 2 claimed: if a and b are both ⊥ c, then a ⊥ b/);
-  await goTo(page, await idx(page, 'card-four'));
-  await settle(page);
-  await page.waitForTimeout(600);
-  seen = norm(await stageText(page));
-  assert.ok(seen.includes('a∥b') && seen.includes('r⊥q'), 'both drawings on the sheet');
-  assert.match(await text(page, '#caption'), /^Card 4 claimed: if r ∥ p and q ⊥ p, then r ∥ q/);
-  await ctx.close();
-});
-
-test('confess and space: DK and DB are both perpendicular to DL; the card’s word "parallel" is struck out', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'confess'));
+  await goTo(page, await idx(page, 'perp-edges'));
   await settle(page);
   await page.waitForTimeout(500);
-  assert.match(await text(page, '#caption'), /^I have to confess: “they point the same way” only works on one flat sheet/);
+  assert.match(await text(page, '#caption'), /^Which edges are perpendicular to DL\? They must meet it in a right angle\. At corner D, DK and DB do/);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 2, 'two gold marks at D');
-  await goTo(page, await idx(page, 'space'));
-  await settle(page);
-  await page.waitForTimeout(800);
-  assert.ok((await stageText(page)).includes('Two lines perpendicular to a third line are parallel to each other.'));
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 2, 'DK and DB');
-  assert.equal(await mobsWhere(page, (m, c) => m.space === 'hud' && m.style.stroke === '#888888' && m.style.width === 2.5 && m.pts && m.pts.length === 2), 1, 'one grey strike');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3 && m.style.width === 2), 1, 'one large right-angle mark left, between DK and DB');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 0, 'the gold marks have stepped aside, so the white one reads alone');
-  assert.match(await text(page, '#caption'), /So in space, among solid things off the sheet, two lines ⊥ a third needn’t be parallel/);
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 2 && m.style.width === 3), 2, 'DK and DB');
+  assert.deepEqual((await tinted(page)).map((x) => x[0]), ['DK', 'DB']);
+  assert.equal(await page.locator('[data-opt]').count(), 0, 'the boxes have left');
   await ctx.close();
 });
 
@@ -306,12 +323,13 @@ test('your turn: four edges are neither; the tempting 0 is explained', async () 
   await settle(page);
   await page.waitForTimeout(500);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#888888' && m.pts && m.pts.length === 2 && m.style.width === 2), 4, 'four gray edges are left before the question');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === '#ffffff' && m.pts && m.pts.length === 3), 4, 'a right-angle mark for each of the four gold edges');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.pts.length === 3), 4, 'a gold right-angle mark for each of the four gold edges');
+  assert.doesNotMatch(await text(page, '#caption'), /\b4\b|four gray/, 'the count of gray edges is left for the question');
   const caps = await revealWithCaptions(page, 'your-turn', 'right', 1500);
   assert.match(caps[0].text, /Four: BR, SE, KR and TS\. They never meet DL/);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PINK && m.pts && m.style.width === 3.5), 4, 'four pink edges');
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GOLD && m.pts && m.style.width === 3), 4, 'four gold edges');
-  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI && m.pts && m.style.width === 3), 3, 'three periwinkle edges');
+  assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PERI && m.pts && m.style.width === 3.5), 3, 'three periwinkle edges');
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.GREEN), 1);
   const wrong = await revealWithCaptions(page, 'your-turn', 'wrong', 1500);
   assert.match(wrong[0].text, /They look square to DL, but they never meet it, so they make no right angle with it\. Nor do they share a plane: four\./);
@@ -327,6 +345,7 @@ test('no-plane: lines DL and KR pass each other, the front face is shaded, and t
   await settle(page);
   await page.waitForTimeout(600);
   assert.ok((await stageText(page)).includes('no plane holds both'));
+  assert.deepEqual(await tinted(page), [['KR', rgb(PINK)]]);
   assert.equal(await mobsWhere(page, (m, c) => m.style.stroke === c.PINK && m.pts && m.pts.length === 2 && m.style.width === 2.5), 1, 'the whole line through KR');
   assert.equal(await mobsWhere(page, (m, c) => m.style.fill === '#ffffff' && m.style.fillOpacity > 0.1), 1, 'the front face is shaded');
   assert.equal(await page.locator('[data-opt]').count(), 0);
@@ -344,6 +363,22 @@ test('no-plane: lines DL and KR pass each other, the front face is shaded, and t
     }, ['#ffffff', PINK]);
     assert.equal(crossed, false, `at ${vp.width} px the KR line must stay clear of the DL line`);
     await o.ctx.close();
+  }
+});
+
+test('captions are color-linked, never a rainbow: at most three tinted words, never green or red', async () => {
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page, errors } = await open(LAPTOP, `?mode=${mode}`);
+    const n = await page.evaluate(() => window.LESSON.beats.length);
+    const sel = mode === 'learn' ? '#caption .tint' : '#direction .tint';
+    for (let i = 1; i < n; i++) {
+      await goTo(page, i); await settle(page);
+      const t = await page.evaluate((q) => ({ id: document.body.dataset.beatId, tints: [...document.querySelectorAll(q)].map((e) => ({ text: e.textContent, color: getComputedStyle(e).color })) }), sel);
+      assert.ok(t.tints.length <= 3, `${t.id} (${mode}) has ${t.tints.length} tinted words: ${t.tints.map((x) => x.text).join(', ')}`);
+      for (const x of t.tints) assert.ok(![rgb(GREEN), rgb(RED)].includes(x.color), `${t.id}: ${x.text} is tinted green or red`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
   }
 });
 
