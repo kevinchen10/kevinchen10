@@ -110,7 +110,8 @@
   const BO = FIG.BOOTH;
   const boothPts = () => boxPts(BO.corner, BO.dims);
   const ABOVE = [1.5, 1.5, 7.8]; // above the top face's far corner, for labels over the booth
-  const unitPts = () => boxPts(BO.unit, [1, 1, 1]);
+  // the cube's corners, and room right of it for its edge label
+  const unitPts = () => [...boxPts(BO.unit, [1, 1, 1]), [BO.unit[0] + 2.4, BO.unit[1] + 1, BO.unit[2] + 0.5]];
   const boothBox = (sp, withUnit = true) => boxOf(sp, [...boothPts(), ...(withUnit ? unitPts() : []), [-1, 0, 0], [3.6, 0, 0], [1.5, 1.5, 9]], 0.6);
   const boothWorld = (ctx) => {
     const sp = newSpace(ctx);
@@ -160,9 +161,11 @@
     const sp = S.sp;
     S.unit = sp.box(BO.unit, [1, 1, 1], { names: false, color: K.pink, fill: K.pink, fillOpacity: 0.3 });
     const u = BO.unit;
+    // the two labels go on the cube's outer right edges (the bottom edge running back and the vertical edge furthest right),
+    // so neither sits against another edge of the cube or between the cube and the booth
     S.unitDims = [
-      sp.dim(u, [u[0] + 1, u[1], u[2]], '1\\text{ ft}', { gap: 8, side: -1 }),
-      sp.dim([u[0] + 1, u[1], u[2]], [u[0] + 1, u[1], u[2] + 1], '1\\text{ ft}', { gap: 14, side: -1 }),
+      sp.dim([u[0] + 1, u[1], u[2]], [u[0] + 1, u[1] + 1, u[2]], '1\\text{ ft}', { gap: 10 }),
+      sp.dim([u[0] + 1, u[1] + 1, u[2]], [u[0] + 1, u[1] + 1, u[2] + 1], '1\\text{ ft}', { gap: 6 }),
     ];
     S.unitName = sp.label([u[0] + 0.5, u[1] + 0.5, u[2] + 1], '1\\text{ ft}^3', { color: K.pink, size: 18, dir: 90, gap: 12 });
     await ctx.play(S.unit.show({ runTime: 0.9 }));

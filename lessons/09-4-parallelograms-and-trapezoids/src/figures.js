@@ -1,6 +1,14 @@
 // "Parallelograms and Trapezoids": the world coordinates of every figure (world units, y up) and the small sums the lesson shows.
 // Also loads in Node (module.exports) for test/figures.test.mjs.
 (function (root) {
+  // KaTeX has no font metrics for the parallelogram sign ▱, so every formula with \text{▱} logs two console warnings. The
+  // browser draws the sign from a system font (Segoe UI Symbol on Windows, the system symbol fonts on phones), which is
+  // what we want, so those two warnings, and only those, are dropped.
+  if (typeof window !== 'undefined' && window.console && !console.__pgQuiet) {
+    const warn = console.warn.bind(console);
+    console.warn = (...a) => { const m = String(a[0]); if (m.includes('▱') && /No character metrics|Unrecognized Unicode character/.test(m)) return; warn(...a); };
+    console.__pgQuiet = true;
+  }
   const F = {};
   const hyp = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
   const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; } return Math.abs(s) / 2; };
