@@ -565,7 +565,7 @@
     "source": "The Method (letter to Eratosthenes), c. 250 BC (trans. T. L. Heath, 1912)",
     "attributed": false,
     "ask": "The claim was that a pyramid is one third of the prism with the same base and height. Why is a third surprising?",
-    "answer": "Many expect half, since the pyramid tapers to a point. Three pyramids of equal base and height exactly fill the prism."
+    "answer": "Many expect half, since the pyramid tapers to a point. Three pyramids of equal volume, one with the prism’s base and height, exactly fill it."
   },
   "15-6-cylinders-and-cones": {
     "text": "Any cone is a third part of the cylinder which has the same base with it and equal height.",

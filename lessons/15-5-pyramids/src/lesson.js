@@ -41,7 +41,7 @@
   const boxPts = (c, d) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [c[0] + i * d[0], c[1] + j * d[1], c[2] + k * d[2]])));
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const cV = col(K.pink, 'V'), cB = col(K.teal, 'B'), cH = col(K.gold, 'h');
-  const THIRD = `${cV} = \\tfrac13 ${cB}${cH}`;
+  const THIRD = `${cV} = \\tfrac13 ${cB} ${cH}`;
   // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
   const cardOf = (ctx, name, text, o = {}) => {
     const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
@@ -100,6 +100,46 @@
     return sp.seg(v3.sub(m, c), v3.add(m, c), { color: o.color || K.text, width: 2 });
   };
 
+  // the edges lit one by one, each numbered in gray with a dark halo. Each number takes the spot, along its edge and on either
+  // side of it, that stays farthest from every edge on screen, from the corners and the name P beside the last point, and from
+  // the numbers already placed; a spot over the base (where its back edges show through) counts as more crowded.
+  // `off` is how far (in world units) a number's middle sits from its edge: its gap and half its size, from the camera's scale
+  const countEdges = (sp, pts, order, runTime = 3, off = 0.3) => {
+    const each = runTime / order.length, v = sp.view(), q = pts.map((p) => v.project(p));
+    const base = q.slice(0, -1), top = q[q.length - 1];
+    const inBase = (c) => {
+      let inside = false;
+      for (let i = 0, j = base.length - 1; i < base.length; j = i++) {
+        const a = base[i], b = base[j];
+        if ((a[1] > c[1]) !== (b[1] > c[1]) && c[0] < ((b[0] - a[0]) * (c[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+      }
+      return inside;
+    };
+    const marks = [...q, [top[0] + 0.35, top[1]]];
+    const segDist = (c, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+      const t = L < 1e-12 ? 0 : Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / L));
+      return Math.hypot(c[0] - a[0] - t * dx, c[1] - a[1] - t * dy);
+    };
+    const placed = [];
+    const items = order.map(([i, j], n) => {
+      const a = q[i], b = q[j], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nrm = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+      let best = null;
+      // a lateral edge's number stays off the crowded end at P
+      for (const t of (j === pts.length - 1 ? [0.45, 0.3, 0.6, 0.2] : [0.5, 0.35, 0.65, 0.22, 0.78])) for (const sg of [1, -1]) {
+        const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], c = [m[0] + sg * nrm[0] * off, m[1] + sg * nrm[1] * off];
+        const score = Math.min(...order.map(([x, y]) => segDist(c, q[x], q[y])), ...marks.map((pp) => Math.hypot(c[0] - pp[0], c[1] - pp[1]) * 0.7),
+          ...placed.map((pp) => Math.hypot(c[0] - pp[0], c[1] - pp[1]) * 0.6)) * (inBase(c) ? 0.6 : 1);
+        if (!best || score > best.score + 1e-9) best = { score, t, c, dir: Math.atan2(sg * nrm[1], sg * nrm[0]) / FIG.RAD };
+      }
+      placed.push(best.c);
+      const at = v3.lerp(pts[i], pts[j], best.t);
+      return { lit: sp.seg(pts[i], pts[j], { color: K.text, width: 3.5 }), lab: halo(sp.label(at, String(n + 1), { color: K.light, size: 15, dir: best.dir, gap: 7 })) };
+    });
+    return { mobs: items, show: () => E.Succession(items.map((it) => AnimGroup([it.lit.show({ runTime: each }), it.lab.show({ runTime: each })]))),
+      hide: () => AnimGroup(items.flatMap((it) => [it.lit.hide({ runTime: 0.4 }), it.lab.hide({ runTime: 0.4 })])) };
+  };
+
   // ================================================================== the Great Pyramid (hook)
   const GP = FIG.GREAT;
   const greatWorld = (ctx) => {
@@ -120,7 +160,7 @@
   };
 
   beat('pyramid', {
-    learn: 'The Great Pyramid in Egypt, built over 4,000 years ago, is the largest geometric solid people have ever made: over 2 million stone blocks.',
+    learn: 'The Great Pyramid in Egypt, over 4,000 years old and built of over 2 million stone blocks, is the largest geometric solid people have made.',
     teach: 'The Great Pyramid in Egypt.',
     ask: 'What is the Great Pyramid, and how big is it?',
     answer: 'The largest geometric solid people have ever built, in Egypt, over 4,000 years old: as tall as a 40-story building, covering over 13 acres, made of over 2 million stone blocks of 2 to 150 tons each.',
@@ -179,8 +219,10 @@
 
   // ================================================================== the recipe: plane A, R, P
   const RC = FIG.REC;
-  const recPts = () => [...[RC.patch.a[0], RC.patch.a[1]].flatMap((a) => [RC.patch.b[0], RC.patch.b[1]].map((b) => [a, b, 0])), RC.P, v3.add(RC.P, [0, 0, 0.5])];
-  const recBox = (sp) => boxOf(sp, recPts(), 0.3);
+  // a phone frames a smaller patch of plane A, so the pyramid itself fills the stage's width
+  const recPatch = () => S.recPatch || RC.patch;
+  const recPts = () => { const pa = recPatch(); return [...pa.a.flatMap((a) => pa.b.map((b) => [a, b, 0])), RC.P, v3.add(RC.P, [0, 0, 0.5])]; };
+  const recBox = (sp) => boxOf(sp, recPts(), S.recPatch === RC.patchN ? 0.1 : 0.3);
   const R_MID = [0, 0, 0];
   beat('setup', {
     learn: 'Here is how a pyramid is made. Start with plane A, a polygonal region R in it (a pentagon with its inside), and a point P not in plane A.',
@@ -190,8 +232,9 @@
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const sp = newSpace(ctx, { pitch: 24 });
-    S.pA = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: RC.patch.a, b: RC.patch.b }, { name: 'A' });
+    const sp = newSpace(ctx, RC.view);
+    S.recPatch = ctx.narrow ? RC.patchN : RC.patch;
+    S.pA = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: S.recPatch.a, b: S.recPatch.b }, { name: 'A' });
     S.R = sp.poly(RC.R, { color: K.teal, width: 2.5, fill: K.teal, fillOpacity: 0.3 });
     S.Rname = sp.label(R_MID, 'R', { color: K.teal, size: 20, gap: 0 });
     S.P = sp.point(RC.P, { name: 'P', dir: 0 });
@@ -216,7 +259,8 @@
     await ctx.play(AnimGroup([S.R.hide({ runTime: 0.5 }), S.pyr.fillFace('base', K.teal, { opacity: 0.3 })]));
   });
 
-  const PYR_TEXT = 'Take a plane, a polygonal region $R$ in it, and a point $P$ not in that plane. All the segments joining $P$ to a point of $R$ make up a pyramid.';
+  const cR = col(K.teal, 'R');
+  const PYR_TEXT = `Take a plane, a polygonal region $${cR}$ in it, and a point $P$ not in that plane. All the segments joining $P$ to a point of $${cR}$ make up a pyramid.`;
   beat('pyr-def', {
     learn: 'All those segments together make up a pyramid. A prism slides R to another plane; a pyramid gathers R to a single point.',
     teach: 'Pyramid: every point of R joined to P.',
@@ -291,7 +335,7 @@
   const EDGE_SAY = {
     e10: 'Yes. 5 edges around the base and 5 lateral edges up to P: 10.',
     e15: '15 belongs to a pentagonal prism, which has a top base too. This pyramid has 5 around its base and 5 up to P: 10.',
-    e6: '6 is the number of vertices: 5 on the base and P. The edges: 5 around the base and 5 up to P, 10 in all.',
+    e6: '6 counts the corners: 5 on the base and P. The edges: 5 around the base and 5 up to P, 10 in all.',
   };
   beat('edges-q', {
     learn: 'This pyramid stands on a pentagon. How many edges does it have, hidden ones included? Tap one of the three boxes below.',
@@ -310,7 +354,8 @@
     const g = await ctx.ask(w, { default: 'e10' });
     ctx.say(EDGE_SAY[g] || EDGE_SAY.e10, '5 around the base + 5 up to P = 10 edges.');
     await ctx.play(w.reveal('e10'));
-    await ctx.play(S.pyr.countEdges(FIG.EDGES5, { runTime: 3 }));
+    S.count = countEdges(sp, [...RC.R, RC.P], FIG.EDGES5, 3, 14 * ctx.uiScale / ctx.scene.cam.s);
+    await ctx.play(S.count.show());
   });
 
   // ================================================================== the altitude
@@ -324,7 +369,7 @@
     ctx.say();
     const sp = S.sp;
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
-    await ctx.play(S.pyr.uncount());
+    if (S.count) { await ctx.play(S.count.hide()); S.count = null; }
     S.pyr.set({ color: K.text });
     S.alt = sp.seg(RC.P, RC.foot, { color: K.gold, width: 2.5 });
     S.altMark = sp.right(RC.foot, [0, 0, 1], [1, 0, 0], { size: 0.3, color: K.gold });
@@ -388,7 +433,7 @@
 
   const CENTER_OPTS = [{ id: 'center', text: 'At the center of the base' }, { id: 'corner', text: 'At a corner of the base' }, { id: 'side', text: 'At the middle of one side' }];
   const CENTER_SAY = {
-    center: 'Yes, at its center O. It can be proved: P is equally far from every corner, and so is the point straight below it.',
+    center: 'Yes, at its center O. That follows from the equal lateral edges, but we won’t prove it here.',
     corner: 'Then one lateral edge would stand straight up, shorter than the others. With all of them equal, it lands at the center O.',
     side: 'Then the lateral edges near that side would be shorter than the rest. With all of them equal, it lands at the center O.',
   };
@@ -396,7 +441,7 @@
     learn: 'Where does the altitude of a regular pyramid meet its base? Tap one of the three boxes below.',
     teach: 'Tap one of the three boxes below.',
     ask: 'Where does the altitude of a regular pyramid meet its base?',
-    answer: 'At the center O of the base. It can be proved: the lateral edges are equal, so P is equally far from every corner, and so is the point straight below it, the center.',
+    answer: 'At the center O of the base. That follows from the equal lateral edges, but the lesson does not prove it.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -409,7 +454,7 @@
     ctx.say(CENTER_SAY[g] || CENTER_SAY.center, 'It meets the base at its center O.');
     await ctx.play(w.reveal('center'));
     S.rAlt = sp.seg(RG.P, RG.O, { color: K.gold, width: 2.5 });
-    S.rO = sp.point(RG.O, { name: 'O', dir: -30, size: 4 });
+    S.rO = sp.point(RG.O, { name: 'O', dir: -40, size: 4 });
     S.radii = RG.R.map((p) => sp.seg(RG.O, p, { color: K.muted, width: 1.5 }));
     await ctx.play(S.rAlt.show({ runTime: 0.9 }));
     await ctx.play(S.rO.show({ runTime: 0.4 }));
@@ -439,8 +484,8 @@
   const disPts = (extra = []) => [DS.J, DS.K, DS.L, DS.P, DS.M, DS.N, ...extra];
   const disBox = (sp) => boxOf(sp, [...disPts(), ...DS.pieces.flatMap((pc) => [...pc.base, pc.apex].map((k) => v3.add(DS[k], pc.off))), [-1, 0, 3.6], [4, 0, 3.6]], 0.6);
   beat('pjkl', {
-    learn: 'Take this pyramid, named P-JKL: its vertex P first, then its base JKL. P stands straight above J, so JP is its altitude.',
-    teach: 'Pyramid P-JKL: vertex P, base JKL.',
+    learn: 'Take this pyramid, named P‑JKL: its vertex P first, then its base JKL. P stands straight above J, so JP is its altitude.',
+    teach: 'Pyramid P‑JKL: vertex P, base JKL.',
     ask: 'How is pyramid P-JKL named, and what is its altitude?',
     answer: 'By its vertex first, then its base: vertex P, base the triangle JKL. P stands straight above J, so JP is perpendicular to the base’s plane: JP is the altitude.',
   }, async (ctx) => {
@@ -460,7 +505,7 @@
   });
 
   beat('idea', {
-    learn: 'We already know every prism’s volume: $V = Bh$. Could a prism that matches P-JKL in $B$ and $h$ tell us its volume?',
+    learn: 'We already know every prism’s volume: ${V = B h}$. Could a prism with P‑JKL’s base area $B$ and height $h$ tell us its volume?',
     teach: 'Idea: compare it with a prism.',
     ask: 'Which solid’s volume do we already know, and how might it help with the pyramid?',
     answer: 'A prism’s: V = Bh. A prism with the same base and the same height as the pyramid might hold a simple multiple of the pyramid’s volume.',
@@ -470,14 +515,14 @@
     const q = (S.eq = eqsOf(ctx));
     S.q = halo(sp.label([4.4, 1.2, 1.5], '?', { color: K.muted, size: 34, gap: 0 }));
     await ctx.play(cam(ctx, disBox(sp), q.inset(), 0.8));
-    await ctx.play(q.add(`\\text{prism: } ${cV} = ${cB}${cH}`, { id: 'prism' }).anim);
+    await ctx.play(q.add(`\\text{prism: } ${cV} = ${cB} ${cH}`, { id: 'prism' }).anim);
     await ctx.play(S.q.show({ runTime: 0.5 }));
     await ctx.wait(1.2);
   });
 
   beat('prism-idea', {
-    learn: 'Slide the base JKL straight up along JP: K lands on M and L on N. That makes a prism with the pyramid’s base and its height.',
-    teach: 'Slide JKL up along JP: a prism.',
+    learn: 'Watch the base JKL slide straight up along JP: K lands on M and L on N. That makes a prism with the pyramid’s base and height.',
+    teach: 'JKL slides up along JP: a prism.',
     ask: 'How do we build a prism with the same base and height as pyramid P-JKL?',
     answer: 'Slide the base JKL up along JP until J reaches P: K lands on M and L on N, so KM and LN are parallel to JP and just as long. The prism JKL-PMN has the pyramid’s base and height.',
   }, async (ctx) => {
@@ -502,20 +547,23 @@
 
   const CUT_OPTS = [{ id: 'p3', text: '3' }, { id: 'p2', text: '2' }, { id: 'p4', text: '4' }];
   const CUT_SAY = {
-    p3: 'Yes, three: the original P-JKL, then P-KLM, then L-PMN, whose base is the prism’s top.',
-    p2: 'Cut off P-JKL and what’s left is not a pyramid: it has two four-sided faces. It splits again, into P-KLM and L-PMN: three in all.',
-    p4: 'Three are enough: P-JKL, P-KLM and L-PMN fill the prism exactly, with nothing left over.',
+    p3: 'Yes, three: the original P‑JKL, then P‑KLM, then L‑PMN, whose base is the prism’s top.',
+    p2: 'Cut off P‑JKL and the rest is a pyramid on the four-sided face KLNM. The plane through P, L and M splits it into P‑KLM and L‑PMN: three.',
+    p4: 'Three are enough: P‑JKL, P‑KLM and L‑PMN fill the prism exactly, with nothing left over.',
   };
   // the three pieces, each a pyramid of its own (P-JKL is the one already drawn)
   const makePieces = (sp) => {
     S.pieces = [S.p1, ...DS.pieces.slice(1).map((pc) => sp.pyramid(pc.base.map((k) => DS[k]), DS[pc.apex], { hidden: 'dash', fill: K.pink, fillOpacity: pc.opacity }))];
-    S.pieceLabs = S.pieces.map((ph, i) => halo(sp.label(() => ph.center3(), DS.pieces[i].tex, { color: K.text, size: 17, gap: 0 })));
+    // P-JKL carries its corner letters, so its name sits below its edge JK; the other two names sit in their middles
+    S.pieceLabs = S.pieces.map((ph, i) => halo(i === 0
+      ? sp.label(() => v3.mid(ph.vertex3(0), ph.vertex3(1)), DS.pieces[i].tex, { color: K.text, size: 17, dir: -90, gap: 14 })
+      : sp.label(() => ph.center3(), DS.pieces[i].tex, { color: K.text, size: 17, gap: 0 })));
   };
   beat('cut-q', {
-    learn: 'The prism can be cut into pyramids like P-JKL. How many make up the whole prism? Tap one of the three boxes below.',
+    learn: 'The prism can be cut into pyramids on triangles, like P‑JKL. How many does it take? Tap one of the three boxes below.',
     teach: 'Tap one of the three number boxes below.',
-    ask: 'The prism JKL-PMN can be cut into pyramids, one of them the original P-JKL. How many pyramids make up the whole prism?',
-    answer: 'Three: P-JKL, P-KLM and L-PMN (named vertex first). Cutting off P-JKL leaves a solid with two four-sided faces, which splits into the other two.',
+    ask: 'The prism JKL-PMN can be cut into pyramids on triangular bases, one of them the original P-JKL. How many does it take?',
+    answer: 'Three: P-JKL, P-KLM and L-PMN (named vertex first). Cutting off P-JKL leaves a pyramid on the four-sided face KLNM, which the plane through P, L and M splits into the other two.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -531,8 +579,11 @@
     ctx.say(CUT_SAY[g] || CUT_SAY.p3, 'Three pyramids fill the prism.');
     await ctx.play(w.reveal('p3'));
     makePieces(sp);
+    // P-JKL carries its own letters J, K, L and P as it moves away; the prism's letters leave
+    const dirs = { J: 180, K: -30, L: 60, P: 135 };
+    S.p1Pts = ['J', 'K', 'L', 'P'].map((k, i) => sp.point(() => S.p1.vertex3(i), { name: k, dir: dirs[k], size: 4 }));
     await ctx.play(AnimGroup([S.prism.hide({ runTime: 0.5 }), ...Object.values(S.pts).map((p) => p.hide({ runTime: 0.5 })), ...S.pieces.slice(1).map((ph) => ph.show({ runTime: 0.6 }))]));
-    await ctx.play(AnimGroup(S.pieces.map((ph, i) => ph.moveBy(DS.pieces[i].off, { runTime: 1.4 }))));
+    await ctx.play(AnimGroup([...S.pieces.map((ph, i) => ph.moveBy(DS.pieces[i].off, { runTime: 1.4 })), ...S.p1Pts.map((p) => p.show({ runTime: 1 }))]));
     await ctx.play(LaggedStart(S.pieceLabs.map((l) => l.show({ runTime: 0.4 })), { lagRatio: 0.5 }));
   });
 
@@ -553,8 +604,8 @@
   });
 
   beat('third', {
-    learn: 'The prism holds $V = Bh$. The pyramid P-JKL is one of its three equal parts, so it holds $V = \\tfrac13 Bh$.',
-    teach: 'Pyramid: $V = \\tfrac13 Bh$.',
+    learn: 'The prism holds ${V = B h}$. The pyramid P‑JKL is one of its three equal parts, so it holds ${V = \\tfrac13 B h}$.',
+    teach: 'Pyramid: ${V = \\tfrac13 B h}$.',
     ask: 'What is the volume of the pyramid P-JKL, in terms of B and h?',
     answer: 'V = ⅓Bh: the prism with the same base and height holds Bh, and P-JKL is one of its three equal parts.',
   }, async (ctx) => {
@@ -562,17 +613,19 @@
     const q = S.eq;
     await ctx.play(AnimGroup(S.pieceLabs.map((l) => l.hide({ runTime: 0.3 }))));
     await ctx.play(AnimGroup(S.pieces.map((ph, i) => ph.moveBy(v3.scale(DS.pieces[i].off, -1), { runTime: 1.2 }))));
-    await ctx.play(q.add(`${cV} = ${cB}${cH}`, { id: 'v' }).anim);
-    // the 3 of "3 equal pyramids" flies down into the third
-    await ctx.play(q.replace('v', THIRD, { extra: ['three'], runTime: 1.3 }));
+    await ctx.play(q.add(`${cV} = ${cB} ${cH}`, { id: 'v' }).anim);
+    // the other two pieces leave, so P-JKL stands alone with its letters
     await ctx.play(AnimGroup(S.pieces.slice(1).map((ph) => ph.hide({ runTime: 0.6 }))));
+    // the 3 of "3 equal pyramids" flies down into the third, as the base B turns teal again and the altitude JP gold
+    await ctx.play(AnimGroup([q.replace('v', THIRD, { extra: ['three'], runTime: 1.3 }), S.p1.fillFace('base', K.teal, { opacity: 0.45 }),
+      S.jp.show({ runTime: 0.8 }), S.jpMark.show({ runTime: 0.5 })]));
     await ctx.play(S.p1.flash());
   });
 
-  const THM_TEXT = `Every pyramid has volume $${THIRD}$, with $${cB}$ the area of the base and $${cH}$ the length of the altitude.`;
+  const THM_TEXT = `Every pyramid has volume \${${THIRD}}$, with $${cB}$ the area of the base and $${cH}$ the length of the altitude.`;
   beat('thm', {
     learn: 'This holds for every pyramid, whatever its base. We call it the Pyramid Volume Theorem, though we haven’t proved it.',
-    teach: 'Pyramid Volume Theorem: $V = \\tfrac13 Bh$.',
+    teach: 'Pyramid Volume Theorem: ${V = \\tfrac13 B h}$.',
     ask: 'What does the Pyramid Volume Theorem say?',
     answer: 'Every pyramid has volume V = ⅓Bh, with B the area of the base and h the length of the altitude. It is stated here without a full proof.',
   }, async (ctx) => {
@@ -590,7 +643,7 @@
   const leanBox = (sp) => boxOf(sp, [...LN.base, ...ring(), [0, 0, LN.h + 0.6], ...[LN.patch.x[0], LN.patch.x[1]].flatMap((x) => [LN.patch.y[0], LN.patch.y[1]].map((y) => [x, y, LN.cut]))], 0.4);
   const leanText = (st) => `lean it far: ${st.far ? 'done' : 'not yet'}`;
   beat('lean', {
-    learn: 'A gray plane cuts this pyramid at half its height. Drag the white dot at P sideways and watch the cross section and $V$ at the top.',
+    learn: 'A gray plane cuts this pyramid at half its height. Drag the white dot at P sideways and watch the cross section’s area at the top.',
     teach: 'Drag the white dot at the vertex P.',
     ask: 'Slide the vertex of a pyramid sideways, keeping its height. What happens to its cross sections and its volume?',
     answer: 'Each cross section slides sideways but keeps its area (here 2.25 at half height), so by Cavalieri’s Principle the volume stays ⅓Bh = ⅓ · 9 · 4 = 12.',
@@ -601,25 +654,25 @@
     const sp = newSpace(ctx, { pitch: 24 });
     const n = ctx.narrow;
     S.ab = [0, 0];
+    S.lBase = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: LN.patch.x, b: LN.patch.y }, { fillOpacity: 0.05 });
     S.lp = sp.pyramid(LN.base, apexOf, { hidden: 'dash', faceFill: { base: { color: K.teal, opacity: 0.3 } } });
     S.lAlt = sp.seg(apexOf, () => [S.ab[0], S.ab[1], 0], { color: K.gold, width: 2.5 });
     S.sl = sp.slicer({ solids: [S.lp], z: LN.cut, patch: LN.patch });
     S.ro = CH10.readout(ctx.scene, [
       { id: 'B', tex: cB, value: LN.B, dp: 0 },
       { id: 'h', tex: cH, value: LN.h, dp: 0 },
-      { id: 'x', tex: `\\text{cross section}`, value: () => S.sl.areas()[0], dp: 2 },
-      { id: 'V', tex: `${cV} = \\tfrac13 ${cB}${cH}`, value: LN.V, dp: 0 },
+      { id: 'x', tex: `\\text{cross section's area}`, value: () => S.sl.areas()[0], dp: 2 },
     ], { place: 'top', size: n ? 14 : 18 });
     const st = { far: !!ctx.store.far };
     S.counter = T(leanText(st), counterAt(ctx), { size: n ? 13 : 15, color: K.muted });
     camNow(ctx, leanBox(sp), ins(S.ro.inset(), counterIns(ctx)));
-    await ctx.play(S.lp.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([S.lBase.show({ runTime: 0.6 }), S.lp.show({ runTime: 1 })]));
     await ctx.play(AnimGroup([S.lAlt.show({ runTime: 0.6 }), S.sl.show({ runTime: 0.8 })]));
     await ctx.play(AnimGroup([S.ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
     const proj = sp.onPlane([0, 0, LN.h], [1, 0, 0], [0, 1, 0], { disk: LN.disk, snaps: [[0, 0]] });
     sp.spot('center', [...LN.spots.center, LN.h]);
     sp.spot('far', [...LN.spots.far, LN.h]);
-    const h = (S.handle = CH10.handle(ctx.scene, sp.view().project(apexOf()), { id: 'P', project: proj,
+    const h = (S.handle = CH10.handle(ctx.scene, sp.view().project(apexOf()), { id: 'P', label: 'P', project: proj,
       valueText: () => (Math.hypot(S.ab[0], S.ab[1]) < 1e-6 ? 'P above the center' : `P moved ${num(Math.hypot(S.ab[0], S.ab[1]))}`) }));
     h.on('change', (v) => { S.ab = proj.ab(v.p); ctx.scene.requestRender(); });
     const done = () => !!ctx.store.far;
@@ -627,7 +680,7 @@
       if (Math.hypot(S.ab[0], S.ab[1]) >= LN.need - 1e-6) ctx.store.far = true;
       ctx.store.ab = S.ab.slice();
       S.counter.setContent(leanText(ctx.store));
-      if (done()) sayNow(ctx, 'Leaning slides each cross section sideways but keeps its area. By Cavalieri’s Principle, the volume stays $\\tfrac13 Bh = 12$.', 'Leaning keeps $V = \\tfrac13 Bh$.');
+      if (done()) sayNow(ctx, 'Leaning slides each cross section sideways but keeps its area. By Cavalieri’s Principle, the volume stays ${\\tfrac13 B h = 12}$.', 'Leaning keeps ${V = \\tfrac13 B h}$.');
       ctx.poke();
     });
     if (ctx.rebuilding) {
@@ -650,9 +703,9 @@
   const LATS4 = [0, 1, 2, 3].map((i) => 'lat' + i);
   const EX_OPTS = [{ id: 'v1280', text: '1,280' }, { id: 'v3840', text: '3,840' }, { id: 'v80', text: '80' }];
   const EX_SAY = {
-    v1280: 'Yes. $B = 16^2 = 256$, so $V = \\tfrac13 \\cdot 256 \\cdot 15 = 1{,}280$.',
+    v1280: 'Yes. $B = 16^2 = 256$, so ${V = \\tfrac13 \\cdot 256 \\cdot 15 = 1{,}280}$.',
     v3840: '$256 \\cdot 15 = 3{,}840$ is the box with the same base and height. The pyramid holds a third of it: 1,280.',
-    v80: '$\\tfrac13 \\cdot 16 \\cdot 15$ uses a side, not the base’s area. $B = 16^2 = 256$, so $V = \\tfrac13 \\cdot 256 \\cdot 15 = 1{,}280$.',
+    v80: '$\\tfrac13 \\cdot 16 \\cdot 15$ uses a side, not the base’s area. $B = 16^2 = 256$, so ${V = \\tfrac13 \\cdot 256 \\cdot 15 = 1{,}280}$.',
   };
   beat('example', {
     learn: 'A regular pyramid on a square with sides 16, with altitude $PO = 15$. What is its volume? Tap one of the three boxes below.',
@@ -663,13 +716,14 @@
     await wipe(ctx);
     ctx.say();
     const sp = newSpace(ctx, { pitch: 16 });
+    const turned = () => sp.view().yaw < -45;
     S.ex = sp.pyramid(EX.base, EX.P, { hidden: 'dash' });
     S.exP = sp.point(EX.P, { name: 'P', dir: 90, size: 4 });
     S.exD = sp.point(EX.D, { name: 'D', dir: 200, size: 4 });
     S.exC = sp.point(EX.C, { name: 'C', dir: -60, size: 4 });
-    S.exO = sp.point(EX.O, { name: 'O', dir: 150, size: 3.5, color: K.gold });
+    S.exO = sp.point(EX.O, { name: 'O', dir: () => (turned() ? -30 : 150), size: 3.5, color: K.gold });
     S.po = sp.seg(EX.P, EX.O, { color: K.gold, width: 2.5 });
-    S.poLab = halo(sp.label(v3.lerp(EX.P, EX.O, 0.55), '15', { color: K.gold, size: 19, dir: 180, gap: 8 }));
+    S.poLab = halo(sp.label(v3.lerp(EX.P, EX.O, 0.55), '15', { color: K.gold, size: 19, dir: () => (turned() ? 0 : 180), gap: 8 }));
     S.side = sp.dim(EX.C, EX.base[2], '16', { side: -1 });
     const w = (S.opts = options(ctx, EX_OPTS));
     camNow(ctx, exBox(sp, [], ctx.narrow), { bottom: w.inset().bottom });
@@ -688,14 +742,14 @@
     await ctx.play(cam(ctx, exBox(sp, [], ctx.narrow), ins(q.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(q.add(THIRD, { id: 'v' }).anim);
     // 256 flies in from the base's label, 15 from the altitude's
-    await ctx.play(q.replace('v', `${cV} = \\tfrac13 \\cdot 256 \\cdot 15 = 1{,}280`, { extra: [S.exB.label, S.poLab.label], runTime: 1.3 }));
+    await ctx.play(q.replace('v', `${cV} = \\tfrac13 \\cdot ${col(K.teal, '256')} \\cdot ${col(K.gold, '15')} = 1{,}280`, { extra: [S.exB.label, S.poLab.label], runTime: 1.3 }));
   });
 
   beat('face-height', {
-    learn: 'The lateral area adds up the four faces. Face PDC is symmetric about PE, as PD = PC and E is the midpoint of DC, so PE ⊥ DC.',
+    learn: 'A face’s area needs its height. PD = PC (equal lateral edges), so face PDC’s line of symmetry PE, to the midpoint E of DC, is ⊥ DC.',
     teach: 'PE: the height of face PDC.',
-    ask: 'Why is PE, from P to the midpoint E of DC, the height of the face PDC?',
-    answer: 'The lateral edges PD and PC are equal, so the face PDC is symmetric about the line from P to the midpoint E of DC. So PE ⊥ DC: PE is the height of that triangle.',
+    ask: 'To find the area of the face PDC we need its height. Why is PE, from P to the midpoint E of DC, that height?',
+    answer: 'The lateral edges PD and PC are equal, so the face PDC is symmetric about its line of symmetry PE, from P to the midpoint E of DC. So PE ⊥ DC: PE is the height of that triangle.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
@@ -716,9 +770,9 @@
 
   const SLANT_OPTS = [{ id: 's17', text: '17' }, { id: 's23', text: '23' }, { id: 's15', text: '15' }];
   const SLANT_SAY = {
-    s17: 'Yes. By the Pythagorean Theorem, $PE^2 = 15^2 + 8^2 = 289$, so PE = 17.',
-    s23: '15 + 8 adds the legs. △POE is a right triangle, so $PE^2 = 15^2 + 8^2 = 289$ and PE = 17.',
-    s15: '15 is $PO$, which stands straight up. PE slants, so it is longer: $PE^2 = 15^2 + 8^2 = 289$, so PE = 17.',
+    s17: 'Yes. By the Pythagorean Theorem, ${PE^2 = 15^2 + 8^2 = 289}$, so PE = 17.',
+    s23: '15 + 8 adds the legs. △POE is a right triangle, so ${PE^2 = 15^2 + 8^2 = 289}$ and PE = 17.',
+    s15: '15 is $PO$, which stands straight up. PE slants, so it is longer: ${PE^2 = 15^2 + 8^2 = 289}$, so PE = 17.',
   };
   beat('slant-q', {
     learn: '△POE is right-angled at O, as $PO$ is an altitude; OE is half a side: 8. How long is PE? Tap one of the three boxes below.',
@@ -730,11 +784,17 @@
     const sp = S.sp;
     await ctx.play(AnimGroup(S.faceTicks.map((t) => t.hide({ runTime: 0.3 }))));
     S.oe = sp.seg(EX.O, EX.E, { color: K.text, width: 2.5 });
-    S.oeLab = halo(sp.label(v3.mid(EX.O, EX.E), '8', { color: K.text, size: 19, dir: -10, gap: 8 }));
+    S.oeLab = halo(sp.label(v3.lerp(EX.O, EX.E, 0.62), '8', { color: K.text, size: 19, dir: 80, gap: 7 }));
     S.oMark = sp.right(EX.O, [0, 0, 1], [0, -1, 0], { size: 1.1, color: K.gold });
     const w = (S.opts = options(ctx, SLANT_OPTS));
-    await ctx.play(cam(ctx, exBox(sp, [], ctx.narrow), { bottom: w.inset().bottom }, 0.6));
-    await ctx.play(S.oe.show({ runTime: 0.6 }));
+    // turn the pyramid until the triangle POE, standing in the plane through P, O and E, faces us
+    const v0 = sp.view();
+    sp.setView(EX.viewPOE);
+    const box = exBox(sp, [], ctx.narrow);
+    sp.setView({ yaw: v0.yaw, pitch: v0.pitch });
+    S.poe = sp.poly([EX.P, EX.O, EX.E], { color: K.text, width: 0, fill: K.light, fillOpacity: 0.16 });
+    await ctx.play(AnimGroup([sp.turnTo(EX.viewPOE, { runTime: 1.4 }), cam(ctx, box, { bottom: w.inset().bottom }, 1.4), S.ex.fillFace('lat0', null, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([S.oe.show({ runTime: 0.6 }), S.poe.show({ runTime: 0.6 })]));
     await ctx.play(AnimGroup([S.oeLab.show({ runTime: 0.4 }), S.oMark.show({ runTime: 0.4 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 's17' });
@@ -744,28 +804,41 @@
     await ctx.play(cam(ctx, exBox(sp, [], ctx.narrow), ins(q.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(q.add('\\phantom{P}', { id: 'pe', runTime: 0.2 }).anim);
     // the 15 and the 8 fly in from the figure's labels
-    await ctx.play(q.replace('pe', 'PE^2 = 15^2 + 8^2 = 289', { extra: [S.poLab.label, S.oeLab.label], runTime: 1.3 }));
+    await ctx.play(q.replace('pe', `PE^2 = ${col(K.gold, '15')}^2 + 8^2 = 289`, { extra: [S.poLab.label, S.oeLab.label], runTime: 1.3 }));
     await ctx.play(q.add('PE = 17', { id: 'pe2' }).anim);
-    S.peLab = halo(sp.label(v3.lerp(EX.P, EX.E, 0.7), '17', { color: K.text, size: 19, dir: 200, gap: 8 }));
+    // inside △POE, beside its slanted side PE: on the outer side it would sit between PE and PD and read as PD's length
+    S.peLab = halo(sp.label(v3.lerp(EX.P, EX.E, 0.58), '17', { color: K.text, size: 19, dir: 0, gap: 12 }));
     await ctx.play(S.peLab.show({ runTime: 0.4 }));
   });
 
   beat('lateral-area', {
-    learn: 'Each lateral face is a triangle 16 wide and 17 high, with area ½ · 16 · 17 = 136. All four together: a lateral area of 544.',
-    teach: 'Lateral area: 4 · 136 = 544.',
-    ask: 'What is the lateral area of the regular pyramid?',
-    answer: '544: each of the four lateral faces is a triangle with base 16 and height 17, area ½ · 16 · 17 = 136, and 4 · 136 = 544.',
+    learn: 'The four lateral faces are alike: each is a triangle 16 wide and 17 high, so each has area ½ · 16 · 17.',
+    teach: 'Four faces, each ½ · 16 · 17.',
+    ask: 'What are the base and the height of each lateral face of the regular pyramid?',
+    answer: 'Each lateral face is a triangle with base 16 (a side of the square) and height PE = 17, so its area is ½ · 16 · 17. The four faces are alike.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
-    await ctx.play(AnimGroup([S.eq.clear(), S.ex.fillFace('lat0', null, { runTime: 0.3 })]));
+    await ctx.play(AnimGroup([S.eq.clear(), S.poe.hide({ runTime: 0.3 })]));
     const q = (S.eq = eqsOf(ctx));
     await ctx.play(cam(ctx, exBox(sp, [], ctx.narrow), q.inset(), 0.6));
     await ctx.play(LaggedStart(LATS4.map((f) => S.ex.fillFace(f, K.peri, { opacity: 0.3, runTime: 0.5 })), { lagRatio: 0.6 }));
     await ctx.play(q.add('\\phantom{4}', { id: 'la', runTime: 0.2 }).anim);
     // the 16 and the 17 fly in from the figure's labels
-    await ctx.play(q.replace('la', '4 \\cdot \\tfrac12 \\cdot 16 \\cdot 17 = 544', { extra: [S.side.label, S.peLab.label], runTime: 1.3 }));
+    await ctx.play(q.replace('la', '4 \\cdot \\tfrac12 \\cdot 16 \\cdot 17', { extra: [S.side.label, S.peLab.label], runTime: 1.3 }));
+  });
+
+  beat('lateral-total', {
+    learn: 'One face has area ½ · 16 · 17 = 136, so the four together make 4 · 136 = 544: the lateral area of the pyramid.',
+    teach: 'Lateral area: 4 · 136 = 544.',
+    ask: 'What is the lateral area of the regular pyramid?',
+    answer: '544: each of the four lateral faces has area ½ · 16 · 17 = 136, and 4 · 136 = 544.',
+  }, async (ctx) => {
+    ctx.say();
+    // ½ · 16 · 17 becomes 136; the 4 stays where it is
+    await ctx.play(S.eq.replace('la', '4 \\cdot 136 = 544', { runTime: 1.2 }));
+    await ctx.play(AnimGroup(LATS4.map((f) => S.ex.flashFace(f))));
   });
 
   // ================================================================== your turn: six pyramids in a cube
@@ -773,12 +846,12 @@
   const ytPts = () => [...boxPts([0, 0, 0], [YT.e, YT.e, YT.e]), [YT.e / 2, -1.2, 0]];
   const YT_OPTS = [{ id: 'v36', text: '36' }, { id: 'v72', text: '72' }, { id: 'v216', text: '216' }];
   const YT_SAY = {
-    v36: 'Yes. The cube holds $6^3 = 216$, shared by six pyramids: 36. Or: $B = 36$ and $h = 3$, so $\\tfrac13 \\cdot 36 \\cdot 3 = 36$.',
-    v72: '$\\tfrac13 \\cdot 36 \\cdot 6$ takes the cube’s edge as the height. The vertices meet at the center, only 3 above each base: 36.',
+    v36: 'Yes. The cube holds $6^3 = 216$, shared by six pyramids: 36. Or: $B = 36$ and $h = 3$, so ${\\tfrac13 \\cdot 36 \\cdot 3 = 36}$.',
+    v72: '$\\tfrac13 \\cdot 36 \\cdot 6$ takes the cube’s edge as the height. The pyramids’ vertices meet at the center, only 3 above each base: 36.',
     v216: '216 is the whole cube. Six identical pyramids share it: $216 \\div 6 = 36$.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Six identical pyramids, one per face, fill this cube with edges 6. What is one’s volume? Tap one of the three boxes below.',
+    learn: 'Your turn. Six identical pyramids, one per face, fill this cube of edge 6. What is one pyramid’s volume? Tap one of the three boxes below.',
     teach: 'Tap one of the three number boxes below.',
     ask: 'A cube with edges 6 is made of six identical pyramids, each with a face of the cube as its base. What is the volume of one pyramid?',
     answer: '36. The cube holds 6³ = 216, shared by six: 216 ÷ 6 = 36. Or by the formula: B = 36, and the vertices meet at the center, so h = 3: ⅓ · 36 · 3 = 36. (72 takes the edge 6 as the height.)',
@@ -788,7 +861,7 @@
     const sp = newSpace(ctx);
     S.cube = sp.box([0, 0, 0], [YT.e, YT.e, YT.e], { names: false, hidden: 'dash' });
     S.cDot = sp.point(YT.c, { size: 4 });
-    S.spokes = boxPts([0, 0, YT.e], [YT.e, YT.e, 0]).filter((p) => p[2] === YT.e).map((p) => sp.seg(YT.c, p, { color: K.muted, width: 1.5 }));
+    S.spokes = YT.top.map((p) => sp.seg(YT.c, p, { color: K.muted, width: 1.5 }));
     S.bot = sp.pyramid(YT.bottom, YT.c, { hidden: 'dash', fill: K.pink, fillOpacity: 0.3 });
     S.edge6 = sp.dim([0, 0, 0], [YT.e, 0, 0], '6', { side: -1 });
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
@@ -801,13 +874,14 @@
     const g = await ctx.ask(w, { default: 'v36' });
     ctx.say(YT_SAY[g] || YT_SAY.v36, 'One pyramid: 36.');
     await ctx.play(w.reveal('v36'));
-    // one face of the cube is this pyramid's base, and its vertex is the cube's center
-    await ctx.play(S.bot.flashFace('base'));
+    // one face of the cube is this pyramid's base (teal, as every base), and its vertex is the cube's center
+    S.botRim = sp.poly(YT.bottom, { color: K.teal, width: 3, fill: null });
+    await ctx.play(AnimGroup([S.bot.flashFace('base'), S.bot.fillFace('base', K.teal, { opacity: 0.45 }), S.botRim.show({ runTime: 0.6 })]));
     await ctx.play(E.Indicate(S.cDot.dot));
   });
 
   beat('your-turn-why', {
-    learn: '72 is tempting because the cube is 6 tall. But the six vertices meet at the cube’s center, halfway up, so $h = 3$. Both ways give 36.',
+    learn: '72 is tempting: the cube is 6 tall. But the pyramids’ vertices meet at the cube’s center, halfway up, so $h = 3$. Both ways give 36.',
     teach: 'Height 3, not 6: both ways give 36.',
     ask: 'Why is 72 a tempting answer, and why is it wrong?',
     answer: '72 is ⅓ · 36 · 6, taking the cube’s edge as the height. The vertices of the six pyramids meet at the cube’s center, halfway up, so each height is 3: ⅓ · 36 · 3 = 36, the same as 216 ÷ 6.',
@@ -818,22 +892,22 @@
     const foot = [YT.c[0], YT.c[1], 0];
     S.yAlt = sp.seg(YT.c, foot, { color: K.gold, width: 2.5 });
     S.yMark = sp.right(foot, [0, 0, 1], [1, 0, 0], { size: 0.4, color: K.gold });
-    S.yh = halo(sp.label(v3.lerp(YT.c, foot, 0.5), '3', { color: K.gold, size: 19, dir: 0, gap: 8 }));
+    S.yh = halo(sp.label(v3.lerp(YT.c, foot, 0.5), '3', { color: K.gold, size: 19, dir: 0, gap: 14 }));
     const q = (S.eq = eqsOf(ctx));
     await ctx.play(cam(ctx, boxOf(sp, ytPts(), 0.5), q.inset(), 0.6));
     await ctx.play(S.yAlt.show({ runTime: 0.8 }));
     await ctx.play(AnimGroup([S.yMark.show({ runTime: 0.4 }), S.yh.show({ runTime: 0.4 })]));
-    await ctx.play(q.add(`${cB} = 6^2 = 36`, { id: 'b' }).anim);
+    await ctx.play(AnimGroup([q.add(`${cB} = 6^2 = 36`, { id: 'b' }).anim, S.bot.flashFace('base')]));
     await ctx.play(q.add(THIRD, { id: 'v' }).anim);
     // 36 flies down from the line above, 3 from the altitude's label
-    await ctx.play(q.replace('v', `${cV} = \\tfrac13 \\cdot 36 \\cdot 3 = 36`, { extra: ['b', S.yh.label], runTime: 1.3 }));
+    await ctx.play(q.replace('v', `${cV} = \\tfrac13 \\cdot ${col(K.teal, '36')} \\cdot ${col(K.gold, '3')} = 36`, { extra: ['b', S.yh.label], runTime: 1.3 }));
     await ctx.play(q.add('216 \\div 6 = 36', { id: 'cube', color: K.muted }).anim);
   });
 
   // ================================================================== back to the Great Pyramid (hook resolved)
   const RESOLVE_SAY = {
-    third: 'You said one third, and it is. The box holds $Bh$, and by the Pyramid Volume Theorem the pyramid holds $\\tfrac13 Bh$.',
-    other: 'The pyramid fills one third of the box. The box holds $Bh$, and by the Pyramid Volume Theorem the pyramid holds $\\tfrac13 Bh$.',
+    third: 'You said one third, and it is. The box holds $B h$, and by the Pyramid Volume Theorem the pyramid holds ${\\tfrac13 B h}$.',
+    other: 'The pyramid fills one third of the box. The box holds $B h$, and by the Pyramid Volume Theorem the pyramid holds ${\\tfrac13 B h}$.',
   };
   beat('resolve', {
     learn: RESOLVE_SAY.other,
@@ -857,14 +931,16 @@
     S.bhLab = sp.label([GP.box.corner[0], GP.box.corner[1], GP.h / 2], 'h', { color: K.gold, size: 20, dir: 180, gap: 10 });
     S.bBLab = sp.label([0, -3, 0], 'B', { color: K.teal, size: 20, dir: -90, gap: 10 });
     await ctx.play(AnimGroup([S.box.fillFace('bottom', K.teal, { opacity: 0.3 }), S.bh.show({ runTime: 0.6 }), S.bhLab.show({ runTime: 0.5 }), S.bBLab.show({ runTime: 0.5 })]));
-    await ctx.play(q.add(`\\text{box: } ${cV} = ${cB}${cH}`, { id: 'box' }).anim);
+    await ctx.play(q.add(`\\text{box: } ${cV} = ${cB} ${cH}`, { id: 'box' }).anim);
     S.gp.set({ fill: K.pink, fillOpacity: 0.35 });
-    await ctx.play(AnimGroup([S.gp.flash(), q.add(`\\text{pyramid: } ${THIRD}`, { id: 'pyr' }).anim]));
+    // the pyramid's floor is the box's floor: it stays teal under the pink walls
+    S.floorRim = sp.poly(GP.base, { color: K.teal, width: 3, fill: null });
+    await ctx.play(AnimGroup([S.gp.flash(), S.gp.fillFace('base', K.teal, { opacity: 0.4 }), S.floorRim.show({ runTime: 0.6 }), q.add(`\\text{pyramid: } ${THIRD}`, { id: 'pyr' }).anim]));
     await ctx.play(w.reveal('third'));
   });
 
   beat('resolve-space', {
-    learn: 'So the space between the pyramid’s walls and the box holds $\\tfrac23 Bh$: twice as much as the pyramid itself.',
+    learn: 'So the space between the pyramid’s walls and the box holds ${\\tfrac23 B h}$: twice as much as the pyramid itself.',
     teach: 'The space around it: twice the pyramid.',
     ask: 'How does the space between the pyramid and the box compare with the pyramid?',
     answer: 'The space holds Bh − ⅓Bh = ⅔Bh, twice the pyramid’s ⅓Bh.',
@@ -873,8 +949,8 @@
     const q = S.eq;
     S.box.set({ fill: K.pink, fillOpacity: 0.1 });
     await ctx.play(S.box.flash());
-    await ctx.play(q.add(`\\text{space} = ${cB}${cH} - \\tfrac13 ${cB}${cH}`, { id: 'sp' }).anim);
-    await ctx.play(q.replace('sp', `\\text{space} = \\tfrac23 ${cB}${cH}`, { runTime: 1.3 }));
+    await ctx.play(q.add(`\\text{space} = ${cB} ${cH} - \\tfrac13 ${cB} ${cH}`, { id: 'sp' }).anim);
+    await ctx.play(q.replace('sp', `\\text{space} = \\tfrac23 ${cB} ${cH}`, { runTime: 1.3 }));
     await ctx.play(S.gp.flash());
   });
 
@@ -882,11 +958,11 @@
   const KEEP = [
     'A pyramid: every point of a polygonal region joined to one point off its plane. Its lateral faces are triangles.',
     'A regular pyramid has a regular polygon for its base and equal lateral edges; its altitude meets the base at its center.',
-    `Pyramid Volume Theorem: $${THIRD}$, one third of the prism with the same base and height.`,
+    `Pyramid Volume Theorem: \${${THIRD}}$, one third of the prism with the same base and height.`,
   ];
   beat('takeaway', {
     learn: 'Keep these: what a pyramid is, its parts, regular pyramids, and that a pyramid holds a third of the prism with its base and height.',
-    teach: 'Takeaway: pyramids and $V = \\tfrac13 Bh$.',
+    teach: 'Takeaway: pyramids and ${V = \\tfrac13 B h}$.',
     ask: 'What are the things to keep from this lesson?',
     answer: 'A pyramid joins every point of a polygonal region to one point off its plane, and its lateral faces are triangles. A regular pyramid has a regular base and equal lateral edges, and its altitude meets the base’s center. Every pyramid has V = ⅓Bh, one third of the prism with the same base and height.',
   }, async (ctx) => {

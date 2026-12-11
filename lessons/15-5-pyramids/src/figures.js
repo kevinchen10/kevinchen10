@@ -48,7 +48,11 @@
   };
 
   // ---------------------------------------------------------------- the recipe: plane A, the pentagon R, the point P
-  const REC = { R: ngon(5, 1.8, 90), P: [0.8, 0.4, 3.6], patch: { a: [-3.5, 3.5], b: [-3, 3] } };
+  // seen from yaw -5 and pitch 32, P leaning toward the viewer: the five lateral edges fan out on screen about 18 degrees apart
+  // or more, none lines up with the altitude, and the edge to the back corner is long enough to carry its number; on a phone the
+  // plane's patch hugs R, so the pyramid fills the stage's width
+  const REC = { R: ngon(5, 1.8, 90), P: [0.4, -0.8, 3.2], view: { yaw: -5, pitch: 32 }, patch: { a: [-2.7, 2.7], b: [-2.4, 2.4] },
+    patchN: { a: [-1.9, 1.9], b: [-1.8, 2.05] } };
   REC.foot = [REC.P[0], REC.P[1], 0];
   REC.h = REC.P[2];
   // a pyramid on a pentagon: 5 edges around the base and 5 up to P; 5 + 1 vertices; 5 + 1 faces
@@ -61,7 +65,8 @@
   OBL.foot = [OBL.P[0], OBL.P[1], 0];
 
   // ---------------------------------------------------------------- a regular pentagonal pyramid, its altitude to the center O
-  const REG = { R: ngon(5, 1.8, 90), P: [0, 0, 3.4], O: [0, 0, 0] };
+  // turned so that at yaw -30 no corner, front or back, sits straight below or above O: no lateral edge hides the altitude PO
+  const REG = { R: ngon(5, 1.8, 66), P: [0, 0, 3.4], O: [0, 0, 0] };
   REG.edges = REG.R.map((p) => dist(p, REG.P));                 // all five the same, about 3.85
 
   // ---------------------------------------------------------------- the prism JKL-PMN and its three pyramids
@@ -100,6 +105,7 @@
   EX.PE = Math.hypot(EX.h, EX.OE);                    // 17
   EX.face = EX.side * EX.PE / 2;                      // 136
   EX.lateral = 4 * EX.face;                           // 544
+  EX.viewPOE = { yaw: -70, pitch: 28 };               // opens the right triangle POE (in the plane x = 0); no lateral edge near PO
 
   // ---------------------------------------------------------------- your turn: a cube of edge 6 made of six pyramids
   const YT = { e: 6 };
@@ -111,6 +117,7 @@
   YT.wrong = YT.B * YT.e / 3;                         // 72: the cube's edge taken as the height
   YT.share = YT.cube / 6;                             // 36
   YT.bottom = [[0, 0, 0], [YT.e, 0, 0], [YT.e, YT.e, 0], [0, YT.e, 0]];
+  YT.top = YT.bottom.map((p) => [p[0], p[1], YT.e]);
 
   // ---------------------------------------------------------------- the teaser: more and more sides, then a cone
   const TEASE = { sides: [4, 8, 16, 48], r: 2, h: 2.8 };

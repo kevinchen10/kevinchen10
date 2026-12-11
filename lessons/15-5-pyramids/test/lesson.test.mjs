@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 34;
+const BEATS = 35;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -174,7 +174,7 @@ test('the parts: lateral faces are triangles, and the pentagonal pyramid has 5 +
 
 test('the prism: three pyramids P-JKL, P-KLM and L-PMN; V = Bh becomes V = ⅓Bh', async () => {
   const { ctx, page, errors } = await guessWith(LAPTOP, 'cut-q', 'p2');
-  assert.match(await captionOf(page), /^Cut off P-JKL and what’s left is not a pyramid: it has two four-sided faces/);
+  assert.match(await captionOf(page), /^Cut off P\u2011JKL and the rest is a pyramid on the four-sided face KLNM\. The plane through P, L and M splits it into P\u2011KLM and L\u2011PMN: three/);
   const t = await readout(page);
   for (const s of ['P-JKL', 'P-KLM', 'L-PMN']) assert.ok(t.includes(s), `${s} in ${t}`);
   await goTo(page, await idx(page, 'third')); await settle(page); await page.waitForTimeout(300);
@@ -185,12 +185,13 @@ test('the prism: three pyramids P-JKL, P-KLM and L-PMN; V = Bh becomes V = ⅓Bh
   await ctx.close();
 });
 
-test('the lean: the cross section keeps 2.25 and V stays 12; Continue opens only after P moves far', async () => {
+test('the lean: the cross section keeps its area 2.25 and V stays 12; Continue opens only after P moves far', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'lean')); await settle(page); await page.waitForTimeout(300);
-  const r = async () => { const t = await readout(page); return { t, x: /crosssection=([\d.]+)/.exec(t)?.[1] }; };
+  const r = async () => { const t = await readout(page); return { t, x: /crosssection.sarea=([\d.]+)/.exec(t)?.[1] }; };
   const r0 = await r();
-  for (const s of ['B=9', 'h=4', 'V=31Bh=12']) assert.ok(r0.t.includes(s), `${s} in ${r0.t}`);
+  for (const s of ['B=9', 'h=4']) assert.ok(r0.t.includes(s), `${s} in ${r0.t}`);
+  assert.ok(!/V=/.test(r0.t), `no V row before the drag: ${r0.t}`);
   assert.equal(r0.x, '2.25');
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="P"]', '[data-spot="center"]');
@@ -199,9 +200,8 @@ test('the lean: the cross section keeps 2.25 and V stays 12; Continue opens only
   await dragSel(page, '[data-handle="P"]', '[data-spot="far"]');
   const r1 = await r();
   assert.equal(r1.x, '2.25');
-  assert.ok(r1.t.includes('V=31Bh=12'));
   assert.equal(await nextLocked(page), false);
-  assert.match(await captionOf(page), /^Leaning slides each cross section sideways but keeps its area/);
+  assert.match(await captionOf(page), /^Leaning slides each cross section sideways but keeps its area\. By Cavalieri’s Principle, the volume stays 31Bh=12/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -217,22 +217,25 @@ test('the regular pyramid on 16 by 16: V = 1,280, PE = 17, lateral area 544', as
   assert.match(t, /PE2=152\+82=289/);
   assert.match(t, /PE=17/);
   await goTo(page, await idx(page, 'lateral-area')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await readout(page), /4⋅21⋅16⋅17=544/);
-  assert.match(await captionOf(page), /½ · 16 · 17 = 136\. All four together: a lateral area of 544/);
+  assert.match(await readout(page), /4⋅21⋅16⋅17/);
+  assert.match(await captionOf(page), /each is a triangle 16 wide and 17 high, so each has area ½ · 16 · 17\./);
+  await goTo(page, await idx(page, 'lateral-total')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await readout(page), /4⋅136=544/);
+  assert.match(await captionOf(page), /½ · 16 · 17 = 136, so the four together make 4 · 136 = 544: the lateral area/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test('your turn: 72 gets its own explanation and a red cross; 36 is right; the height is 3, not 6', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'v72');
-  assert.match(await captionOf(a.page), /^31⋅36⋅6 takes the cube’s edge as the height\. The vertices meet at the center, only 3 above each base: 36/);
+  assert.match(await captionOf(a.page), /^31⋅36⋅6 takes the cube’s edge as the height\. The pyramids’ vertices meet at the center, only 3 above each base: 36/);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   await a.ctx.close();
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'v36');
   assert.match(await captionOf(page), /^Yes\. The cube holds 63=216, shared by six pyramids: 36/);
   assert.ok(!(await red(page)), 'no red on a right pick');
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await captionOf(page), /^72 is tempting because the cube is 6 tall\. But the six vertices meet at the cube’s center, halfway up/);
+  assert.match(await captionOf(page), /^72 is tempting: the cube is 6 tall\. But the pyramids’ vertices meet at the cube’s center, halfway up/);
   const t = await readout(page);
   assert.match(t, /V=31⋅36⋅3=36/);
   assert.match(t, /216÷6=36/);
@@ -245,7 +248,7 @@ test('first-timer order, the cards with their names, no confession, US spelling'
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['pyramid', 'box-q', 'shapes', 'setup', 'recipe', 'pyr-def', 'base', 'lat-edges', 'faces-q', 'edges-q', 'alt-def', 'oblique-alt', 'regular',
     'center-q', 'vol-need', 'pjkl', 'idea', 'prism-idea', 'cut-q', 'equal', 'third', 'thm', 'lean', 'example', 'face-height', 'slant-q', 'lateral-area',
-    'your-turn', 'your-turn-why', 'resolve', 'resolve-space', 'takeaway', 'teaser'];
+    'lateral-total', 'your-turn', 'your-turn-why', 'resolve', 'resolve-space', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
