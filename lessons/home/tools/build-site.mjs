@@ -103,7 +103,7 @@ const linkHTML = n => {
   if (!Number.isInteger(n) || n < 0) throw new Error(`course.js: chapter number ${JSON.stringify(n)} is not a whole number`);
   return `<a id="quantl-home" href="../../#/learn/geometry/${n}" aria-label="QuantL: back to the lessons">QuantL</a>`;
 };
-const built = [];
+const built = [], pages = [];
 for (const ch of COURSE.chapters) {
   for (const l of ch.lessons) {
     if (l.status !== 'ready') continue;
@@ -112,11 +112,39 @@ for (const ch of COURSE.chapters) {
     if (!html.includes('<div id="app">') || !html.includes('</head>')) throw new Error(`${l.dir}/index.html: the player's page has changed shape; update the QuantL link in build-site.mjs`);
     html = html.replace('</head>', () => `${LINK_CSS}\n</head>`).replace('<div id="app">', () => `<div id="app">\n  ${linkHTML(ch.n)}`);
     fs.mkdirSync(path.join(OUT, 'learn', l.dir), { recursive: true });
-    fs.writeFileSync(path.join(OUT, 'learn', l.dir, 'index.html'), html);
-    if (fs.existsSync(path.join(src, 'guide.html'))) copy(path.join(src, 'guide.html'), path.join(OUT, 'learn', l.dir, 'guide.html'));
+    pages.push({ file: path.join(OUT, 'learn', l.dir, 'index.html'), html });
+    if (fs.existsSync(path.join(src, 'guide.html'))) pages.push({ file: path.join(OUT, 'learn', l.dir, 'guide.html'), html: fs.readFileSync(path.join(src, 'guide.html'), 'utf8') });
     built.push(l.dir);
   }
 }
+// Every lesson and guide is built as one file that inlines the same shared code (KaTeX, its fonts, the
+// engine, the chapter widgets): about 1.4 MB a page, 300 MB for the course. On the site, each inline
+// <script> or <style> that two or more pages share, and that is big enough to matter, moves to one file
+// in core/shared/ named by its hash, which every page loads in the same place. Scripts with src run in
+// document order like the inline ones they replace, and a stylesheet link blocks rendering like a
+// <style>, so the pages behave as before. What only one page has (its lesson.js) stays inline.
+const SHARED_MIN = 4096;
+const BLOCK = /<(script|style)>([\s\S]*?)<\/\1>/g;
+const count = new Map();
+for (const p of pages) for (const k of new Set([...p.html.matchAll(BLOCK)].filter(m => m[2].length >= SHARED_MIN).map(m => m[1] + '\0' + m[2]))) count.set(k, (count.get(k) || 0) + 1);
+const sharedName = new Map();
+for (const [k, n] of count) {
+  if (n < 3) continue; // a lesson's own scripts are in its two pages (lesson and guide): those stay inline
+  const [tag, body] = k.split('\0');
+  const name = `core/shared/${crypto.createHash('sha256').update(body, 'utf8').digest('hex').slice(0, 16)}.${tag === 'script' ? 'js' : 'css'}`;
+  fs.mkdirSync(path.join(OUT, 'core/shared'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, name), body);
+  sharedName.set(k, name);
+}
+for (const p of pages) {
+  const html = p.html.replace(BLOCK, (all, tag, body) => {
+    const name = sharedName.get(tag + '\0' + body);
+    if (!name) return all;
+    return tag === 'script' ? `<script src="../../${name}"></script>` : `<link rel="stylesheet" href="../../${name}">`;
+  });
+  fs.writeFileSync(p.file, html);
+}
+console.log(`shared code: ${sharedName.size} files in core/shared/`);
 
 /* ---------- 3b. security headers ---------- */
 // A Content-Security-Policy per page type, as tight as each page allows, plus the usual hardening and
@@ -331,10 +359,12 @@ ${['home', 'game', 'legal', 'lesson', 'guide'].map(t => sample(t) && `- **${t}**
 
 Each page's own hashes are in \`_headers\` and in its meta tag. Why each source is there:
 
-- \`script-src\`: the home loads its scripts from files (\`'self'\`); the game, lessons and guides are
-  single files whose inline scripts are allowed by hash. No page needs \`'unsafe-inline'\` or \`'unsafe-eval'\`.
+- \`script-src\`: the home loads its scripts from files (\`'self'\`); lessons and guides load the code they
+  share from \`core/shared/\` (\`'self'\`) and keep their own inline, allowed by hash; the game is a single
+  file whose inline scripts are allowed by hash. No page needs \`'unsafe-inline'\` or \`'unsafe-eval'\`.
 - \`style-src-elem\`: inline \`<style>\` elements by hash, including the one layouts/zoom.js adds at run
-  time; the legal pages' stylesheet file (\`'self'\`).
+  time; the KaTeX stylesheet lessons and guides share (\`core/shared/\`) and the legal pages' stylesheet
+  file (\`'self'\`).
 - \`style-src-attr 'unsafe-inline'\` (home, game, lessons, guides): \`style=""\` attributes in markup.
   katex.renderToString() writes them and its output goes in by innerHTML (lesson captions, the guides'
   math, the game); the home's progress bars are \`<i style="width:..">\`. Hashes can't cover these
