@@ -994,6 +994,271 @@ window.COURSE = {
      }
     }
    ]
+  },
+  {
+   "n": 12,
+   "title": "The Circle",
+   "lessons": [
+    {
+     "dir": "12-1-circles-radii-and-chords",
+     "n": 1,
+     "title": "Circles, Radii, and Chords",
+     "beats": 39,
+     "status": "ready",
+     "hook": "ants",
+     "guide": true,
+     "quote": {
+      "text": "Nature is an infinite sphere of which the center is everywhere and the circumference nowhere.",
+      "who": "Blaise Pascal (1623–1662)"
+     }
+    },
+    {
+     "dir": "12-2-tangents",
+     "n": 2,
+     "title": "Tangents",
+     "beats": 33,
+     "status": "ready",
+     "hook": "whirl",
+     "guide": true,
+     "quote": {
+      "text": "This is not only the most useful and most general problem in geometry that I know, but even that I have ever desired to know.",
+      "who": "René Descartes (1596–1650)"
+     }
+    },
+    {
+     "dir": "12-3-central-angles-and-arcs",
+     "n": 3,
+     "title": "Central Angles and Arcs",
+     "beats": 37,
+     "status": "ready",
+     "hook": "rainbow",
+     "guide": true,
+     "quote": {
+      "text": "The ultimate ratio of the arc, chord, and tangent, any one to any other, is the ratio of equality.",
+      "who": "Isaac Newton (1643–1727)"
+     }
+    },
+    {
+     "dir": "12-4-inscribed-angles",
+     "n": 4,
+     "title": "Inscribed Angles",
+     "beats": 37,
+     "status": "ready",
+     "hook": "theater",
+     "guide": true,
+     "quote": {
+      "text": "In a circle the angle at the centre is double of the angle at the circumference, when the angles have the same circumference as base.",
+      "who": "Euclid (c. 300 BC)"
+     }
+    },
+    {
+     "dir": "12-5-secant-angles",
+     "n": 5,
+     "title": "Secant Angles",
+     "beats": 34,
+     "status": "ready",
+     "hook": "escher",
+     "guide": true,
+     "quote": {
+      "text": "In equal circles equal angles stand on equal circumferences, whether they stand at the centres or at the circumferences.",
+      "who": "Euclid (c. 300 BC)"
+     }
+    },
+    {
+     "dir": "12-6-tangent-segments",
+     "n": 6,
+     "title": "Tangent Segments",
+     "beats": 38,
+     "status": "ready",
+     "hook": "eclipse",
+     "guide": true,
+     "quote": {
+      "text": "From a given point to draw a straight line touching a given circle.",
+      "who": "Euclid (c. 300 BC)"
+     }
+    },
+    {
+     "dir": "12-7-chord-and-secant-segments",
+     "n": 7,
+     "title": "Chord and Secant Segments",
+     "beats": 34,
+     "status": "ready",
+     "hook": "tunnels",
+     "guide": true,
+     "quote": {
+      "text": "If in a circle two straight lines cut one another, the rectangle contained by the segments of the one is equal to the rectangle contained by the segments of the other.",
+      "who": "Euclid (c. 300 BC)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "title": "The Concurrence Theorems",
+   "lessons": [
+    {
+     "dir": "13-1-concyclic-points",
+     "n": 1,
+     "title": "Concyclic Points",
+     "beats": 41,
+     "status": "ready",
+     "hook": "stonehenge",
+     "guide": true,
+     "quote": {
+      "text": "About a given triangle to circumscribe a circle.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    },
+    {
+     "dir": "13-2-cyclic-quadrilaterals",
+     "n": 2,
+     "title": "Cyclic Quadrilaterals",
+     "beats": 38,
+     "status": "ready",
+     "hook": "vitruvian",
+     "guide": true,
+     "quote": {
+      "text": "The opposite angles of quadrilaterals in circles are equal to two right angles.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    },
+    {
+     "dir": "13-3-incircles",
+     "n": 3,
+     "title": "Incircles",
+     "beats": 37,
+     "status": "ready",
+     "hook": "atoms",
+     "guide": true,
+     "quote": {
+      "text": "In a given triangle to inscribe a circle.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    },
+    {
+     "dir": "13-4-cevas-theorem",
+     "n": 4,
+     "title": "Ceva's Theorem",
+     "beats": 37,
+     "status": "ready",
+     "hook": "euclid-known",
+     "guide": true,
+     "quote": {
+      "text": "Magnitudes are in equilibrium at distances reciprocally proportional to their weights.",
+      "who": "Archimedes (c. 287–212 BCE)"
+     }
+    },
+    {
+     "dir": "13-5-the-centroid-of-a-triangle",
+     "n": 5,
+     "title": "The Centroid of a Triangle",
+     "beats": 39,
+     "status": "ready",
+     "hook": "stick",
+     "guide": true,
+     "quote": {
+      "text": "The centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.",
+      "who": "Archimedes (c. 287–212 BCE)"
+     }
+    },
+    {
+     "dir": "13-6-constructions",
+     "n": 6,
+     "title": "Constructions",
+     "beats": 34,
+     "status": "ready",
+     "hook": "euclid",
+     "guide": true,
+     "quote": {
+      "text": "To describe a circle with any centre and distance.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "title": "Regular Polygons and the Circle",
+   "lessons": [
+    {
+     "dir": "14-1-regular-polygons",
+     "n": 1,
+     "title": "Regular Polygons",
+     "beats": 39,
+     "status": "ready",
+     "hook": "flakes",
+     "guide": true,
+     "quote": {
+      "text": "In a given circle to inscribe an equilateral and equiangular hexagon.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    },
+    {
+     "dir": "14-2-the-perimeter-of-a-regular-polygon",
+     "n": 2,
+     "title": "The Perimeter of a Regular Polygon",
+     "beats": 31,
+     "status": "ready",
+     "hook": "turtle",
+     "guide": true,
+     "quote": {
+      "text": "The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.",
+      "who": "Archimedes (c. 287–212 BCE)"
+     }
+    },
+    {
+     "dir": "14-3-the-area-of-a-regular-polygon",
+     "n": 3,
+     "title": "The Area of a Regular Polygon",
+     "beats": 37,
+     "status": "ready",
+     "hook": "map",
+     "guide": true,
+     "quote": {
+      "text": "The area of any circle is equal to a right-angled triangle in which one of the sides about the right angle is equal to the radius, and the other to the circumference.",
+      "who": "Archimedes (c. 287–212 BCE)"
+     }
+    },
+    {
+     "dir": "14-4-limits",
+     "n": 4,
+     "title": "Limits",
+     "beats": 29,
+     "status": "ready",
+     "hook": "mirrors",
+     "guide": true,
+     "quote": {
+      "text": "Quantities, and the ratios of quantities, which in any finite time converge continually to equality, … become ultimately equal.",
+      "who": "Isaac Newton (1643–1727)"
+     }
+    },
+    {
+     "dir": "14-5-the-circumference-and-area-of-a-circle",
+     "n": 5,
+     "title": "The Circumference and Area of a Circle",
+     "beats": 33,
+     "status": "ready",
+     "hook": "orbit",
+     "guide": true,
+     "quote": {
+      "text": "Circles are to one another as the squares on the diameters.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    },
+    {
+     "dir": "14-6-sectors-and-arcs",
+     "n": 6,
+     "title": "Sectors and Arcs",
+     "beats": 28,
+     "status": "ready",
+     "hook": "pizza",
+     "guide": true,
+     "quote": {
+      "text": "In equal circles angles have the same ratio as the circumferences on which they stand, whether they stand at the centres or at the circumferences.",
+      "who": "Euclid (fl. c. 300 BCE)"
+     }
+    }
+   ]
   }
  ]
 };
