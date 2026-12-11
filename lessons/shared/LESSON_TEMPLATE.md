@@ -1427,3 +1427,63 @@ plates, head with antennae, four wheels, the pen at the shell's center), built h
 - `pos()`, `heading()` (not reduced mod 360), `trail()` (mob), `trailPts()`, `spin({ runTime 0.8 })` (one full turn in place),
   `region(pad = 0.6)`, `body`, `mobs`.
 - 14-2: `tu.run([['fd', 10], ['rt', 72]], { repeat: 5 })` walks a regular pentagon of side 4.5 and comes home facing the same way.
+
+## 22. Widget APIs added for Chapter 15
+
+### CH15 (src/ch15.js, `window.CH15`, loaded per lesson)
+
+Not in the shared build: a Chapter 15 lesson lists `"../shared/src/ch15.js"` first in `scripts` and in `guide.scripts`.
+
+Solids drawn in a parallel (orthographic) view. A 3D point is `[x, y, z]`, z up; at yaw 0, x points right and y away from the viewer.
+Angles are degrees. A 3D point argument may be an array or a function returning one (re-read every frame). Every method that animates
+returns an engine Anim whose `finish()` sets the exact final state, even when never played, so instant mode and rebuilds land on the same
+picture. Every object has `mobs`, `show({ runTime 1, lag 0.08 })` (outlines drawn on, staggered; fills fade in after them), `place()`,
+`hide({ runTime 0.5 })`, `set(style)`, `flash()`, `region(pad)` → `[x0, y0, x1, y1]` (world, as projected now) and `destroy()`.
+
+Colors: lines and points white; planes, hidden edges (width 1.5, dash `6 5`) and construction gray `#888888`; slicer sections teal `#5CD0B3`;
+cubes, stack and carve fills pink `#EE8FC6`. CH15 never picks yellow, blue, green or red itself: pass them for guess, truth, right and wrong.
+Labels accept KaTeX and go through the lesson's tint list. Drawing order: plane patches, back fills, hidden edges, front fills, sections, front
+edges, added segments, points, labels; separate solids of one space are re-sorted by the depth of their centroids every frame.
+
+**Pure helpers (Node and browser).** `CH15.v3.{add, sub, scale, dot, cross, len, norm, lerp, mid, dist}`;
+`CH15.view({ yaw -30, pitch 20, scale 1, at [0, 0] })` → `{ project(p3), depth(p3), toViewer(), unproject(xy, origin3, u3, v3) }`
+(unproject throws when the plane is seen edge-on); `faceNormal(pts3)`, `facing(view, pts3)`, `hiddenEdges(V, F, view)`, `edgesOf(F)`;
+`ngon(n, r, rot = 90, c)`, `polyArea(pts3)`, `ngonArea(n, r)`, `cutZ(V, edges, z)` (the section polygon, counterclockwise from above; `[]` when
+the plane misses), `cutArea(V, edges, z)`; `diag(l, w, h)`; `vol.{box, prism, pyramid, cylinder, cone, sphere}`;
+`area.{box, cylinderLateral, cylinderTotal, sphere}`.
+
+**The space.** `const sp = CH15.space(scene, { yaw, pitch, scale, at })`. `sp.view()`, `sp.setView(v)` (instant), `sp.turnTo(v, { runTime 1.2 })`
+→ Anim, `sp.at(p3)` → a function point for engine mobs, `sp.depth(p3)`, `sp.region(pad 0.5, { anyView })`, `sp.destroy()`. A beat whose view
+turns (orbit, `turnTo`, a net's `unfold`) frames once with `ctx.frameNow(sp.region(pad, { anyView: true }))`: that box holds every drawn
+point at every yaw and pitch, so the camera never has to move.
+
+- Primitives: `point(p3, { name, color, dir, size 5 })`, `seg(a3, b3, { color, width 2, dash, behind, label, labelSide })` (`behind: true` draws
+  it dashed in its own color, for a segment on a back face or a line below a plane; pass `color: '#888888'` for a gray one),
+  `line(a3, b3, { from, to })`, `plane({ origin, u, v, a, b }, { name })` (+ `setPatch`, `toPatch`), `poly(pts3, opts)`, `right(vertex3, dir1, dir2)`, `arc(vertex3, dir1, dir2, { r, label })`, `label(p3, tex)`,
+  `dim(a3, b3, tex, { side })`, `circle3(c3, normal3, r, { back 'dash' | 'hide', sphere })`.
+- Solids: `polyhedron({ V, F, names, faceNames, fill, faceFill, hidden 'dash' | 'hide' | 'show', nameDir })` → `ph` with `vertex(i | name)`
+  (function point), `vertex3`, `dot`, `edge(i, j)` or `edge('AB')`, `face(k | name)`, `setV`, `moveBy(v3)` / `placeBy(v3)`,
+  `fillFace(k, color | null, { opacity })`, `flashFace`, `flashEdge`, `countEdges()` / `uncount()`, `items({ vertices, edges })` (for
+  `CH7.pick`), `cut(z)`, `V3()`, `F`, `edges`. `box(corner3, [l, w, h], { names: true })` (vertices A..H, faces bottom, top, front, back, left,
+  right; + `setDims` / `toDims`). `prism(base3, vec3)` (+ `setVec`, `sweep()`). `pyramid(base3, apex3)` (+ `setApex`, `sweep()`).
+  `cylinder({ c, r, h, top, sides, baseFill, lateralFill })` (+ `setSides(n)` → Anim / `placeSides(n)`, `set({ r, h, top, c })`, `sweep()`,
+  `bases()`, `lateral()`, `axis()`, `inner()`, the inscribed prism when `sides` > 0). `cone({ c, r, apex, sides, baseFill })` (+ `setApex`,
+  `set`, `setSides` / `placeSides`, `sweep`, `axis`, `altitude`, `base`, `lateral`, `inner`). `sphere({ c, r, fill, equator })`.
+- Machines: `slicer({ solids, z, patch: { x, y } })` → `setZ`, `toZ(z)`, `z()`, `areas()` (true areas, in solids order), `section(i)`,
+  `slabs(n)` / `unslab()`. `cubes({ origin, cell, n, partial })` → `fill({ by 'layer' | 'row' | 'cell' })`, `count()`, `total()`,
+  `setFilled(k)`, `setN` / `toN`, `box()` (`'cell'` refuses more than 30 cubes). `stack({ base, h, count, shear })` (base: 3D points or
+  `{ circle: r, c }`) → `setShear` / `toShear`, `slab(i)`, `outline(bool)`. `carve({ c, r, h, coneFill })` → `cylinder()`, `cones()`.
+  `net(ph, { root, faces, hinges, view })` → `setT(t)`, `t()`, `unfold({ turnView true })`, `fold()`, `face(k)`, `outline(k)`,
+  `rule(k, nu, nv)`, `pts3s(name)`; the net takes ph's mobs off the stage and draws its own faces, and an open net is paper (both sides drawn).
+
+**Controls.** Projections for `CH10.handle(scene, p, { project })`: `sp.track.segment(a3, b3, { snaps })`, `sp.track.arc(c3, u3, v3, r,
+{ from, to, snaps })`, `sp.track.circle(c3, u3, v3, r, { snaps })` (with `param`, `at`, `point3`, `turned()`), `sp.onPlane(origin3, u3, v3,
+{ disk, rect, snaps })` (with `ab(xy)`, `point3(xy)`). A handle keeps its 3D point when the view turns. `sp.spot(id, p3)` marks a 3D point
+for tests (`data-spot`). `sp.orbit({ id, yaw: [min, max], pitch: [min, max], degPerUnit 15 })` → `draft()`, `setDraft({ yaw, pitch })`,
+`turned()`, `on('change' | 'release', fn)`, `lock()`, `unlock()`: a drag across the picture turns it, arrows 5° (Shift 15°); DOM
+`data-orbit`, role slider. Store `ob.draft()` in `ctx.store` and restore it with `setDraft` + `lock()` on a rebuild, like a handle.
+
+`CH15.stepper(scene, { id, values, start, label 'n', fmt, place 'bottom' | 'top' })` → `value()`, `index()`, `on(fn)` (`{ value, index }`, once
+per step), `visited()` (a Set), `setDraft(v)` (silent), `lock()`, `unlock()`, `show()`, `place()`, `hide()`, `inset()`, `rect()`, `destroy()`.
+Two key-style buttons (`data-step="-1"` / `"1"`, Fewer / More) around `n = value`; the end buttons dim. Typical use: `S.on((e) =>
+{ cyl.placeSides(e.value); ctx.poke(); })` and `ctx.explore({ done: () => S.visited().size >= 3 })`.
