@@ -6,8 +6,8 @@ const tapBin = async (h, id) => {
   const x = b.x + b.width / 2, y = b.y + b.height - 10;
   if (h.touch) await h.page.touchscreen.tap(x, y); else await h.page.mouse.click(x, y);
 };
-const sorterRight = (first, keys) => async (h) => {
-  // the first card is really dragged onto its bin; the rest are tapped in
+// the first card is really dragged onto its bin; the rest are tapped in (Continue stays locked until the last one)
+const sorterRight = (keys) => async (h) => {
   await h.dragSel('[data-card]', `[data-bin="${keys[0]}"]`);
   for (let k = 1; k < keys.length; k++) {
     await h.page.waitForTimeout(450);
@@ -15,7 +15,6 @@ const sorterRight = (first, keys) => async (h) => {
     await tapBin(h, keys[k]);
   }
   await h.page.waitForTimeout(450);
-  void first;
 };
 const sorterTaps = (keys) => async (h) => {
   for (const k of keys) { await tapBin(h, k); await h.page.waitForTimeout(450); }
@@ -23,18 +22,14 @@ const sorterTaps = (keys) => async (h) => {
 
 export default {
   // the drawing's world box that the captions must not cover (null where it depends on the screen)
-  figure: (id) => ({ dinner: [[0.1, 0.9], [13.7, 7.0]], conclusion: [[0.1, 0.9], [13.7, 8.4]], 'guest-thoughts': [[0.1, 0.9], [13.7, 8.4]], literally: [[0.1, 0.9], [13.7, 8.4]], 'three-bins': [[0.1, 0.9], [13.7, 8.4]], 'false-bin': [[0.1, 0.9], [13.7, 8.4]], 'not-certain': [[0.1, 0.9], [13.7, 8.4]], peg: [[0.1, 0.9], [13.7, 7.0]] }[id] || null),
+  figure: (id) => ({ dinner: [[3.3, 0.9], [13.7, 7.0]], conclusion: [[3.3, 0.9], [13.7, 8.4]], surprise: [[3.3, 0.9], [13.7, 8.4]], peg: [[3.3, 0.9], [13.7, 8.4]] }[id] || null),
   act: {
-    'guest-thoughts': {
-      right: (h) => h.clickSel('[data-opt="meatballs"]'),
-      wrong: (h) => h.clickSel('[data-opt="person"]'),
-    },
-    'sort-muggs': {
-      right: sorterRight('c1', ['true', 'true', 'false', 'unsure', 'unsure']),
-      wrong: sorterTaps(['true', 'true', 'true', 'true', 'true']),
+    'which-sure': {
+      right: (h) => h.clickSel('[data-opt="forty"]'),
+      wrong: (h) => h.clickSel('[data-opt="eleven"]'),
     },
     'your-turn': {
-      right: sorterTaps(['true', 'false', 'unsure', 'true']),
+      right: sorterRight(['true', 'false', 'unsure', 'true']),
       wrong: sorterTaps(['true', 'false', 'true', 'true']),
     },
   },

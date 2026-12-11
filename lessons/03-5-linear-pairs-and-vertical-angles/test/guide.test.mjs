@@ -10,8 +10,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
 const IDS = ['quote', 'page', 'figure', 'angle-name', 'claim', 'opposite-rays', 'vertical', 'pair-line', 'linear', 'pair-sum', 'pair-why', 'pair-measures', 'pair-theorem',
-  'equal-pair', 'equal-why', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
-  'converse', 'algebra-setup', 'algebra', 'algebra-check', 'algebra-other', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
+  'equal-pair', 'equal-why', 'equal-solve', 'equal-theorem', 'lines', 'cross', 'cross-pairs', 'why-setup', 'why-idea', 'why-link', 'why-steps', 'why-step3', 'why', 'confess', 'any-size', 'vertical-theorem',
+  'converse', 'your-turn', 'your-turn-why', 'two-r', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -58,10 +58,10 @@ test('guide: every beat with a question carries an answer', async () => {
 test('guide: the summary names the concepts and examples of this lesson, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['linear pair', 'vertical angles', 'supplementary', 'Thales', 'Euclid', '104', '45°', 'x = −16', '157']) assert.ok(text.includes(s), `lacks ${s}`);
+  for (const s of ['linear pair', 'vertical angles', 'supplementary', 'Thales', 'Euclid', '45°', '135°', '157', 'takes the place']) assert.ok(text.includes(s), `lacks ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
-  assert.equal(await page.$$eval('#examples li', (e) => e.length), 7);
+  assert.equal(await page.$$eval('#examples li', (e) => e.length), 6);
   await ctx.close();
 });
 

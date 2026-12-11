@@ -1,14 +1,21 @@
-// "A Deductive System": the opening quote, then 40 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// "A Deductive System": the opening quote, then 43 beats. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them.
 // Written for a first-time reader: every picture is on screen before it is named or asked about, each name gets its own
 // beat after the picture, and each guess is set up by a beat that shows what the guess is about.
 // Colors: undefined terms are lavender, postulates teal, theorems gold, definitions white, the supposition in an indirect proof
 // periwinkle; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// The captions use the same colors (tints(), set by every beat): a name drawn lavender, teal, gold or periwinkle on screen is
+// that color in the words while its picture is up, never more than three tinted names in one caption.
+// The credit-card examples are the agreement's own five statements: two definitions (the words tree), a definition beside a
+// postulate, and two postulates chained into a theorem whose words fly in from them (TransformMatchingTex).
+// Before the Mr. Boddy proof, one beat shows why a direct chain from fact 2 is a long road (every if-then would need flipping)
+// and one asks what to suppose; the your-turn then decides the culprit.
+// The claim that the second dice rules answer every roll is shown with a ring that visits all 36 rolls.
 // Dice rules and outcomes are plain white words. A beat that changes the whole picture wipes the stage itself, and the
 // beats in between only add to what the beat before left (kept in S), so replaying the beats up to any step always rebuilds
 // the same picture. Everything is drawn in screen pixels, placed inside the free area the player leaves.
 (function (root) {
-  const { Text, Dot, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, Shift, MoveAlong, Anim, Track } = E;
+  const { Text, Dot, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Indicate, Shift, MoveAlong, Anim, Track } = E;
   const { K, ART, hart, hline, hpath, hbox, rectPts, arrow, die } = root.FIG;
   const beats = [];
   const beat = (id, guide, run) => beats.push({ id, guide, run });
@@ -47,6 +54,22 @@
     return { frame, word: wd, def: df, mobs: live([frame, wd, df]), cx, cy, w, h };
   }
   const drawCard = (c) => AnimGroup([Create(c.frame, { runTime: 0.8 }), Write(live([c.word, c.def]), { runTime: 0.9 })]);
+
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a name the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the rest off,
+  // so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
+  const TT = {
+    und: [['undefined terms', K.lav, 'text']],
+    post: [['postulates', K.a, 'text'], ['Postulates', K.a, 'text'], ['postulate', K.a, 'text']],
+    thm: [['theorems', K.b, 'text'], ['theorem', K.b, 'text']],
+    sup: [['supposition', K.suppose, 'text']],
+    words: [['point', K.lav, 'text'], ['line', K.lav, 'text'], ['plane', K.lav, 'text']],
+  };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([p]) => p));
+    ctx.tint([...ALLT.filter(([p]) => !keep.has(p)).map(([p]) => [p, null]), ...on]);
+  }
 
   // ---------------------------------------------------------------- the ecology loop (the hook, and the resolve)
   const LOOP = [['ecology', null], ['cycle', 'a circle of repeating events'], ['circle', 'a round cycle']];
@@ -106,11 +129,12 @@
   // 2 ---------------------------------------------------------------
   const S = {};
   beat('dictionary', {
-    learn: 'Someone wants to know what “ecology” means. Its dictionary entry (shortened here) uses the word “cycle”, so they look up “cycle”.',
+    learn: 'After the comic strip B.C.: someone wants to know what “ecology” means. Its entry (shortened) uses “cycle”, so they look that up.',
     teach: 'Looking up “ecology” in a dictionary.',
     ask: 'Why does the reader look up “cycle” next?',
     answer: 'The definition of “ecology” uses the word “cycle”, and the reader doesn’t know what “cycle” means.',
   }, async (ctx) => {
+    tints(ctx);
     for (const k of Object.keys(S)) delete S[k];
     await wipe(ctx, 0.5);
     ctx.say();
@@ -201,6 +225,7 @@
     ask: 'What does each of the two entries say?',
     answer: '“sorprendere” is defined as “meravigliare”, and “meravigliare” as “sorprendere”.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.5);
     ctx.say();
     const n = ctx.narrow;
@@ -234,14 +259,15 @@
   });
 
   // 14 --------------------------------------------------------------
-  const CARDS = [
-    { id: 'c1', tag: 'finance charge', text: 'A “finance charge” is what you pay each time a new advance goes on your account.' },
-    { id: 'c2', tag: 'limit rule', text: 'If your balance goes past your credit limit, you are charged a fee.' },
-    { id: 'c3', tag: 'supercheck', text: 'A “supercheck” is a special check you can write against your credit-card account.' },
-    { id: 'c4', tag: 'fee rule', text: 'If a fee is charged to you, it goes onto your new balance.' },
-  ];
-  const CARD_KEY = { c1: 'def', c2: 'post', c3: 'def', c4: 'post' };
-  const THEOREM = 'If you go over your limit, the fee is added to your new balance.';
+  // the agreement's five statements, in our own words: two definitions (1 and 3) and three rules the customer accepts
+  const ST = {
+    s1: 'A “transaction finance charge” is a charge you pay each time a new advance goes onto your account.',
+    s2: 'If you go past your credit limit, you are charged a fee.',
+    s3: 'A “supercheck” is a special check you can write against your credit-card account.',
+    s4: 'If a fee is charged to you, it is added to your new balance.',
+    s5: 'If your card goes missing or is stolen, you agree to report it right away.',
+  };
+  const THEOREM = 'If you go past your credit limit, the fee is added to your new balance.';
   // a credit card and its agreement, side by side and centered in `A`
   function cardArt(ctx, A, big) {
     const ui = ctx.uiScale;
@@ -250,11 +276,12 @@
     return [...hart(ART.card, { at: [left + 0.65 * h, A.cy], h: h * 0.8, w: h * 1.3 }), ...hart(ART.agreement, { at: [left + 1.9 * h, A.cy], h, w: h * 0.8 })];
   }
   beat('card', {
-    learn: 'Real life has this trouble too. A credit card comes with an agreement that defines its own words, like “finance charge”.',
+    learn: 'A credit card comes with an agreement: some sentences say what its words mean, others are rules you accept.',
     teach: 'A credit card and its agreement.',
     ask: 'What kinds of statements would you expect in a credit-card agreement?',
-    answer: 'Definitions of its words (what a finance charge or a supercheck is) and rules the customer agrees to.',
+    answer: 'Definitions of its words (what a transaction finance charge or a supercheck is) and rules the customer agrees to.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
     const art = (S.cardArt = cardArt(ctx, area(ctx), true));
@@ -262,48 +289,57 @@
   });
 
   // ---------------------------------------------------------------- two small trees: definitions and statements
-  // rows: [[id, ...], ...]; edges: [[from, to], ...]; kind 'words' (text boxes) or 'lines' (a box with two strokes of "text")
+  // rows: [[id, ...], ...]; edges: [[from, to], ...]; kind 'words' (text boxes, a label may wrap) or 'lines' (a box with two
+  // strokes of "text"); maxW: the widest a box may be in each row (px at scale 1)
   function buildTree(ctx, spec) {
     const ui = ctx.uiScale, n = ctx.narrow, { cx, cy, width, kind } = spec;
-    const bh = (n ? 30 : 32) * ui, rowGap = (n ? 38 : 50) * ui, rows = spec.rows;
-    const totalH = rows.length * bh + (rows.length - 1) * rowGap;
-    const maxCols = Math.max(...rows.map((r) => r.length));
-    const gx = (n ? 8 : 14) * ui;
-    const bwMax = (n ? 124 : 130) * ui;
+    const rows = spec.rows, rowGap = (n ? 38 : 50) * ui, gx = (n ? 8 : 14) * ui, fsz = n ? 13.5 : 16, pad = 10 * ui;
+    const maxW = (ri) => ((spec.maxW && spec.maxW[ri]) || (n ? 124 : 130)) * ui;
+    const bws = rows.map((r, ri) => Math.min(maxW(ri), (width - gx * (r.length - 1)) / r.length));
+    const bhs = rows.map((r, ri) => {
+      let h = (n ? 30 : 32) * ui;
+      if (kind === 'words') for (const id of r) h = Math.max(h, measure(ctx, spec.words[id], fsz, bws[ri] - pad).h + pad);
+      return h;
+    });
+    const wide = rows.reduce((a, r, ri) => (r.length > rows[a].length ? ri : a), 0), maxCols = rows[wide].length;
+    const span = Math.min(width, maxCols * bws[wide] + (maxCols - 1) * gx);
+    const totalH = bhs.reduce((a, b) => a + b, 0) + (rows.length - 1) * rowGap;
     const top = cy - totalH / 2;
     const box = {};
+    let ry = top;
     rows.forEach((r, ri) => {
-      const bw = Math.min(bwMax, (width - gx * (r.length - 1)) / r.length);
-      const span = Math.min(width, maxCols * Math.min(bwMax, (width - gx * (maxCols - 1)) / maxCols) + (maxCols - 1) * gx);
+      const bw = bws[ri], bh = bhs[ri], y = ry + bh / 2;
       r.forEach((id, k) => {
         const x = r.length === 1 ? cx : cx - span / 2 + bw / 2 + k * ((span - bw) / (r.length - 1));
-        const y = top + ri * (bh + rowGap) + bh / 2;
         const frame = hbox(x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2, { stroke: K.text, width: 2, z: 6 });
         let label, extra = [];
-        if (kind === 'words') label = T(spec.words[id], [x, y], { size: n ? 13.5 : 16 });
+        if (kind === 'words') label = T(spec.words[id], [x, y], { size: fsz, width: bw - pad });
         else {
           const lw = bw * 0.62, ly = bh * 0.2;
           extra = [hline([x - lw / 2, y - ly], [x + lw / 2, y - ly], { stroke: K.muted, width: 2, z: 7 }), hline([x - lw / 2, y + ly], [x + lw / 4, y + ly], { stroke: K.muted, width: 2, z: 7 })];
         }
         box[id] = { id, x, y, w: bw, h: bh, frame, label, extra, row: ri };
       });
+      ry += bh + rowGap;
     });
     const arrows = spec.edges.map(([a, b]) => {
       const p = box[a], q = box[b];
-      return { from: a, to: b, mob: arrow([[p.x, p.y + bh / 2 + 3], [q.x, q.y - bh / 2 - 5]], { ui, head: 7, stroke: '#aaaaaa', width: 1.6 }) };
+      return { from: a, to: b, mob: arrow([[p.x, p.y + p.h / 2 + 3], [q.x, q.y - q.h / 2 - 5]], { ui, head: 7, stroke: '#aaaaaa', width: 1.6 }) };
     });
-    const T0 = { box, arrows, rows, bh, rowGap, top, bottom: top + totalH };
+    const T0 = { box, arrows, rows, rowGap, top, bottom: top + totalH };
     T0.all = () => live([Object.values(box).map((b) => [b.frame, b.label, b.extra]), arrows.map((a) => a.mob)]);
     T0.rowMobs = (ri) => live(Object.values(box).filter((b) => b.row === ri).map((b) => [b.frame, b.label, b.extra]));
     T0.arrowsInto = (ri) => arrows.filter((a) => box[a.to].row === ri).map((a) => a.mob);
     T0.recolor = (ri, color) => Object.values(box).filter((b) => b.row === ri).flatMap((b) => [to(b.frame, { stroke: color }, 0.8), b.label && to(b.label, { color }, 0.8), ...b.extra.map((e) => to(e, { stroke: color }, 0.8))]).filter(Boolean);
     return T0;
   }
+  // the agreement's two defined words on top, and some of the words their definitions use below
   const WORD_TREE = {
     kind: 'words',
-    rows: [['supercheck', 'charge'], ['check', 'account', 'advance'], ['money', 'pay']],
-    words: { supercheck: 'supercheck', charge: 'finance charge', check: 'check', account: 'account', advance: 'advance', money: 'money', pay: 'pay' },
-    edges: [['supercheck', 'check'], ['supercheck', 'account'], ['charge', 'account'], ['charge', 'advance'], ['check', 'money'], ['account', 'money'], ['account', 'pay'], ['advance', 'pay']],
+    rows: [['charge', 'supercheck'], ['fee', 'advance', 'account', 'check']],
+    maxW: [230, 130],
+    words: { charge: 'transaction finance charge', supercheck: 'supercheck', fee: 'charge', advance: 'advance', account: 'account', check: 'check' },
+    edges: [['charge', 'fee'], ['charge', 'advance'], ['charge', 'account'], ['supercheck', 'account'], ['supercheck', 'check']],
   };
   const STATEMENT_TREE = {
     kind: 'lines',
@@ -315,10 +351,10 @@
     const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
     if (!n) {
       const width = Math.min(A.w / 2 - 28 * ui, 440 * ui);
-      return { width, wordCenter: [A.cx, A.cy - 10 * ui], stmt: [A.x0 + A.w * 3 / 4, A.cy - 10 * ui], shift: [-A.w / 4, 0], A };
+      return { width, wordCenter: [A.cx, A.cy + 14 * ui], stmt: [A.x0 + A.w * 3 / 4, A.cy - 10 * ui], shift: [-A.w / 4, -24 * ui], A };
     }
-    const width = Math.min(A.w, 250 * ui);
-    return { width, wordCenter: [A.cx, A.cy], stmt: [A.cx, A.y0 + A.h * 3 / 4 - 8 * ui], shift: [0, -A.h / 4 - 8 * ui], A };
+    const width = Math.min(A.w, 290 * ui);
+    return { width, wordCenter: [A.cx, A.cy + 30 * ui], stmt: [A.cx, A.y0 + A.h * 3 / 4 - 8 * ui], shift: [0, -A.h / 4 - 38 * ui], A };
   }
   // a tree draws on row by row, top down, each row's arrows first
   async function growRows(ctx, tr) {
@@ -336,42 +372,52 @@
 
   // 7 ---------------------------------------------------------------
   beat('words-tree', {
-    learn: 'Some words, or *terms*, from the agreement. Each arrow points from a word to the simpler words used to define it.',
-    teach: 'Follow each word’s arrows downward.',
-    ask: 'Which words are the bottom words defined with?',
-    answer: 'They aren’t defined here: they are the simplest words, with no arrows leaving them.',
+    learn: 'Two sentences from the agreement. Each is a definition: it says what a new word means, and it has to use other words to say it.',
+    teach: 'Two definitions from the agreement.',
+    ask: 'Which word does each sentence define?',
+    answer: 'The first defines “transaction finance charge”; the second defines “supercheck”.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.5);
     ctx.say();
-    const sp = treeSpots(ctx);
+    const sp = treeSpots(ctx), A = sp.A, n = ctx.narrow, ui = ctx.uiScale;
     const tr = (S.words = buildTree(ctx, Object.assign({ cx: sp.wordCenter[0], cy: sp.wordCenter[1], width: sp.width }, WORD_TREE)));
-    await growRows(ctx, tr);
+    // the two sentences sit above the tree, in the room it leaves at the top
+    const fs = n ? 14 : 17, w = Math.min(A.w, 780 * ui), gap = 8 * ui;
+    const texts = [ST.s1, ST.s3], hs = texts.map((t) => measure(ctx, t, fs, w).h);
+    const room = tr.top - 16 * ui - A.y0, need = hs[0] + gap + hs[1];
+    let y = A.y0 + Math.max(0, (room - need) / 2);
+    S.defs = texts.map((t, k) => { const m = T(t, [A.cx, y + hs[k] / 2], { size: fs, width: w }); y += hs[k] + gap; return m; });
+    await ctx.play(LaggedStart(S.defs.map((m) => Write(m, { runTime: 1.2 })), { lagRatio: 0.55 }));
   });
 
   // 7b -----------------------------------------------------------------
   beat('supercheck', {
-    learn: 'Look at “supercheck”, a special check you write against your card account. Its two arrows point to “check” and “account”.',
-    teach: 'Follow the two arrows from “supercheck”.',
+    learn: 'Now pull out the words. Each arrow points from a defined word to words its definition uses: “supercheck” uses “check” and “account”.',
+    teach: 'Follow each defined word’s arrows down.',
     ask: 'Which words is “supercheck” defined with?',
-    answer: '“check” and “account”: its two arrows point to them.',
+    answer: '“check” and “account” (and “credit card”, left off the picture): its arrows point to the words its definition uses.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const tr = S.words;
-    await ctx.play(Indicate([tr.box.supercheck.frame, tr.box.supercheck.label], { scale: 1.15, runTime: 0.8 }));
+    await growRows(ctx, tr);
+    await ctx.play(Indicate([tr.box.supercheck.frame, tr.box.supercheck.label], { scale: 1.12, runTime: 0.8 }));
     await ctx.play(LaggedStart(tr.arrows.filter((a) => a.from === 'supercheck').map((a) => E.ShowPassingFlash(a.mob, { color: K.text, runTime: 0.9 })), { lagRatio: 0.4 }));
   });
 
   // 8 ---------------------------------------------------------------
   beat('undefined', {
-    learn: 'Each word is defined by simpler ones, and that can’t go on forever. So the bottom words get no definition: *undefined terms*.',
+    learn: 'Neither sentence says what the bottom words mean. Defining has to stop somewhere; the words it stops at are *undefined terms*.',
     teach: 'The bottom words: undefined terms.',
     ask: 'Why leave some words undefined?',
     answer: 'Otherwise the chain of definitions never ends, or goes around in circles. Every other word can be defined from the undefined ones and from words defined earlier.',
   }, async (ctx) => {
+    tints(ctx, TT.und);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, sp = treeSpots(ctx), tr = S.words;
     const lab = (S.wordLab = T('undefined terms', [sp.wordCenter[0], tr.bottom + (n ? 22 : 28) * ui], { size: n ? 15 : 19, color: K.lav }));
-    await nameRow(ctx, tr, 2, K.lav, lab);
+    await nameRow(ctx, tr, 1, K.lav, lab);
   });
 
   // 9 ---------------------------------------------------------------
@@ -381,9 +427,11 @@
     ask: 'What does an arrow from one statement to another mean?',
     answer: 'The first statement is proved from the second one (and from the others its arrows point to).',
   }, async (ctx) => {
+    tints(ctx, TT.und);
     ctx.say();
     const sp = treeSpots(ctx);
-    await ctx.play(Shift([...S.words.all(), S.wordLab], sp.shift, { runTime: 1 }));
+    // the two sentences leave; the word tree moves aside to make room for the statement tree
+    await ctx.play(AnimGroup([FadeOut(S.defs, { runTime: 0.6 }), Shift([...S.words.all(), S.wordLab], sp.shift, { runTime: 1 })]));
     const st = (S.stmt = buildTree(ctx, Object.assign({ cx: sp.stmt[0], cy: sp.stmt[1], width: sp.width }, STATEMENT_TREE)));
     await growRows(ctx, st);
   });
@@ -395,6 +443,7 @@
     ask: 'What is a postulate?',
     answer: 'A statement we accept as true without proving it.',
   }, async (ctx) => {
+    tints(ctx, TT.und, TT.post);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, sp = treeSpots(ctx), st = S.stmt;
     const lab = T('postulates: accepted without proof', [sp.stmt[0], st.bottom + (n ? 24 : 30) * ui], { size: n ? 14 : 18, color: K.a, width: Math.min(sp.width, n ? 240 : 360) });
@@ -453,11 +502,12 @@
 
   // 11 --------------------------------------------------------------
   beat('base', {
-    learn: 'Now picture it all as one building of blocks. Undefined terms (lavender) and postulates (teal) go at the bottom: the rest rests on them.',
+    learn: 'Now picture it all as one building of blocks. The undefined terms and the postulates go at the bottom: the rest rests on them.',
     teach: 'Watch the blocks rise.',
     ask: 'Why do undefined terms and postulates go at the bottom?',
     answer: 'Nothing comes before them: everything else is built on them. They are the base.',
   }, async (ctx) => {
+    tints(ctx, TT.und, TT.post);
     await wipe(ctx, 0.7);
     ctx.say();
     const L = (S.bl = buildingLayout(ctx));
@@ -476,6 +526,7 @@
     ask: 'What is a definition built from?',
     answer: 'From undefined terms and from words that were defined earlier.',
   }, async (ctx) => {
+    tints(ctx, TT.und);
     ctx.say();
     const blocks = S.blocks, legend = S.legend;
     await raiseBlocks(ctx, blocks, [['d1', 'd2']]);
@@ -484,11 +535,12 @@
 
   // 12b -------------------------------------------------------------
   beat('theorems', {
-    learn: 'On top go *theorems* (gold): statements proved from postulates, definitions or earlier theorems. Gold, because white means definitions.',
+    learn: 'On top go *theorems* (gold): statements proved from postulates, definitions or earlier theorems.',
     teach: 'Watch the gold theorem blocks rise.',
     ask: 'What are theorems proved from?',
     answer: 'From postulates, definitions and theorems that were proved earlier.',
   }, async (ctx) => {
+    tints(ctx, TT.post, TT.thm);
     ctx.say();
     const blocks = S.blocks, legend = S.legend;
     await raiseBlocks(ctx, blocks, [['t1'], ['t2']]);
@@ -497,11 +549,12 @@
 
   // 13 --------------------------------------------------------------
   beat('system', {
-    learn: 'The whole structure is a *deductive system*. “Deductive” means each piece must be true if the pieces under it are, by logic.',
+    learn: 'The whole structure is a *deductive system*: each theorem follows from the blocks under it by logic, as in a deduction.',
     teach: 'A deductive system.',
     ask: 'What are the four kinds of pieces in a deductive system?',
     answer: 'Undefined terms, definitions, postulates and theorems.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const L = S.bl;
     const title = T('deductive system', L.titleAt, { size: L.titleSize, align: L.titleAlign });
@@ -512,18 +565,19 @@
   // 15 --------------------------------------------------------------
   // two sentences from an agreement, one of each kind, each in a frame with what it is called
   beat('card-kinds', {
-    learn: 'A sentence that says what a word means is a *definition*. A rule we accept without proof is a postulate.',
-    teach: 'Compare the two example sentences.',
+    learn: 'Back to the agreement. Its first sentence says what a word means: a *definition*. Its last is a rule you accept: a postulate.',
+    teach: 'Compare the two sentences.',
     ask: 'How can you tell a definition from a postulate?',
     answer: 'A definition says what a new word means. A postulate is a rule about what happens, accepted without proof.',
   }, async (ctx) => {
+    tints(ctx, TT.post);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     const width = Math.min(A.w, 640 * ui), fs = n ? 15 : 19, ls = n ? 13.5 : 16;
     const rows = [
-      { color: K.text, said: 'Your “balance” is the total you owe the card company.', label: 'a definition: it says what the word “balance” means' },
-      { color: K.a, said: 'If your card is lost or stolen, you agree to report it right away.', label: 'a postulate: a rule we accept, not a meaning' },
+      { color: K.text, said: ST.s1, label: 'a definition: it says what “transaction finance charge” means' },
+      { color: K.a, said: ST.s5, label: 'a postulate: a rule you accept, not a meaning' },
     ];
     const pad = 12 * ui, lh = 26 * ui;
     const hs = rows.map((r) => measure(ctx, r.said, fs, width - 2 * pad).h + 2 * pad);
@@ -547,61 +601,84 @@
   });
 
   // 16 --------------------------------------------------------------
-  beat('card-terms', {
-    learn: 'Four sentences come one at a time. Drag each card onto “definition” or “postulate”; a placed card shrinks to a tag.',
-    teach: 'Drag to “definition” or “postulate”.',
-    ask: 'Which statements are definitions, and which words do they define?',
-    answer: 'The first and the third: they define “finance charge” and “supercheck”. The other two are rules: postulates.',
+  // two more sentences of the agreement, both postulates, and (next beat) the theorem they prove, one under the other
+  function linkLayout(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const width = Math.min(A.w, 620 * ui), fs = n ? 14.5 : 17, pad = 10 * ui, ts = n ? 13 : 15;
+    const texts = [ST.s2, ST.s4, THEOREM];
+    const hs = texts.map((t) => measure(ctx, t, fs, width - 2 * pad).h + 2 * pad);
+    const tagH = measure(ctx, 'postulates', ts, width).h + 6 * ui, gap = 10 * ui, arrowH = 30 * ui;
+    const total = tagH + hs[0] + gap + hs[1] + arrowH + tagH + hs[2];
+    let y = A.y0 + Math.max(0, (A.h - total) / 2);
+    const x0 = A.cx - width / 2;
+    const out = { width };
+    out.tagP = T('postulates', [A.cx, y + tagH / 2], { size: ts, color: K.a });
+    y += tagH;
+    out.boxes = [0, 1].map((k) => {
+      const frame = hbox(x0, y, x0 + width, y + hs[k], { stroke: K.a, width: 2.2 });
+      const text = T(texts[k], [A.cx, y + hs[k] / 2], { size: fs, width: width - 2 * pad });
+      y += hs[k] + gap;
+      return { frame, text };
+    });
+    y -= gap;
+    out.arrow = arrow([[A.cx, y + 4], [A.cx, y + arrowH - 4]], { ui });
+    y += arrowH;
+    out.tagT = T('theorem', [A.cx, y + tagH / 2], { size: ts, color: K.b });
+    y += tagH;
+    out.thmFrame = hbox(x0, y, x0 + width, y + hs[2], { stroke: K.b, width: 2.2 });
+    out.thm = T(THEOREM, [A.cx, y + hs[2] / 2], { size: fs, width: width - 2 * pad });
+    return out;
+  }
+  beat('card-link', {
+    learn: 'Two more postulates (your balance is what you owe; your credit limit, the most you may owe). Could the two be chained?',
+    teach: 'Where does one end and the next begin?',
+    ask: 'Why can these two sentences be chained?',
+    answer: 'The first ends with being charged a fee, and the second starts with it: the then-part of one is the if-part of the other, as in a syllogism.',
   }, async (ctx) => {
-    await wipe(ctx, 0.6);
-    ctx.say();
-    const n = ctx.narrow;
-    const w = (S.sort = W.sorter(ctx.scene, CARDS, [{ id: 'def', text: 'definition' }, { id: 'post', text: 'postulate' }], { size: n ? 14 : 16 }));
-    // the credit card and its agreement, small, above the bins
-    S.cardArt = cardArt(ctx, area(ctx, w.inset()), false);
-    await ctx.play(drawAll(S.cardArt, 0.6, 0.1));
-    await ctx.play(w.show());
-    await ctx.ask(w, { default: CARD_KEY });
-    const sc = w.score(CARD_KEY);
-    ctx.say(sc.right === 4 ? 'Two definitions name things: a finance charge and a supercheck. Two postulates are rules the customer accepts without proof.'
-      : 'Blue shows the right bins; yellow tags are your picks. Two definitions say what a word means; the two rules are postulates.', 'Two definitions, two postulates.');
-    await ctx.play(w.reveal(CARD_KEY));
-  });
-
-  // 17 --------------------------------------------------------------
-  beat('card-theorem', {
-    learn: 'Link the two postulates: past the limit means a fee, and a fee goes on your balance. Together they prove a theorem.',
-    teach: 'Two postulates prove a theorem.',
-    ask: 'Which two postulates are linked, and what do they prove?',
-    answer: '“Go over the limit, and you are charged a fee” and “a fee goes onto your new balance” prove the theorem: if you go over your credit limit, the fee is added to your new balance.',
-  }, async (ctx) => {
+    tints(ctx, TT.post);
     await wipe(ctx, 0.7);
     ctx.say();
-    const n = ctx.narrow;
-    const ch = LG.chain(ctx.scene, [
-      { id: 'p1', text: 'Postulate: If your balance goes past your credit limit, you are charged a fee.', color: K.a },
-      { id: 'p2', text: 'Postulate: If a fee is charged to you, it goes onto your new balance.', color: K.a },
-      { id: 'thm', text: `Theorem: ${THEOREM}`, color: K.b },
-    ], { layout: n ? 'column' : 'row', place: 'center', size: n ? 14 : 16 });
-    await ctx.play(ch.show({ upTo: 'p2' }));
-    await ctx.wait(0.5);
-    // the two postulates stay and lead to the theorem they prove
-    await ctx.play(ch.show());
+    const lk = (S.link = linkLayout(ctx));
+    await ctx.play(Write(lk.tagP, { runTime: 0.6 }));
+    for (const b of lk.boxes) await ctx.play(AnimGroup([Create(b.frame, { runTime: 0.7 }), Write(b.text, { runTime: 1 })]));
+    await ctx.wait(1.2);
+  });
+
+  // 16b -------------------------------------------------------------
+  beat('card-theorem', {
+    learn: 'They chain, like a syllogism: the first ends with a fee, the second starts with one. So together they prove a theorem.',
+    teach: 'Two postulates prove a theorem.',
+    ask: 'Which two sentences are linked, and what do they prove?',
+    answer: '“Go past your limit, and you are charged a fee” and “a fee charged to you is added to your new balance” prove the theorem: if you go past your credit limit, the fee is added to your new balance.',
+  }, async (ctx) => {
+    tints(ctx, TT.post, TT.thm);
+    ctx.say();
+    const lk = S.link, [b1, b2] = lk.boxes;
+    // the link: where the first ends and the second begins
+    await ctx.play(LG.highlight(b1.text, 'charged a fee.', { runTime: 0.6 }));
+    await ctx.play(LG.highlight(b2.text, 'a fee is charged', { runTime: 0.6 }));
+    await ctx.play(Create(lk.arrow, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Write(lk.tagT, { runTime: 0.6 }), Create(lk.thmFrame, { runTime: 0.8 })]));
+    // the theorem's words fly in from the two postulates: its if-part from the first, its then-part from the second
+    const blank = T('', lk.thm.at.slice(), { size: lk.thm.size, width: lk.thm.width });
+    await ctx.play(TransformMatchingTex(blank, lk.thm, { extra: [b1.text, b2.text], runTime: 1.5 }));
+    await ctx.play(Indicate(lk.thm, { scale: 1.06, runTime: 0.8 }));
   });
 
   // 17 --------------------------------------------------------------
   beat('game', {
-    learn: 'A deductive system is a lot like a game. To play American football you learn its words and rules; one rulebook listed 197 rules.',
-    teach: 'A game has words and rules.',
+    learn: 'A deductive system is a lot like a game. To play American football well you learn many terms and rules; one official guide lists 197 rules.',
+    teach: 'A game has terms and rules.',
     ask: 'What do you have to learn to play a game?',
-    answer: 'What its words mean and what its rules are.',
+    answer: 'What its terms mean and what its rules are.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     const h = Math.min((n ? 96 : 150) * ui, A.h * (n ? 0.26 : 0.55));
     let g1, g2, labAt, labAlign;
-    if (!n) { g1 = [A.x0 + A.w * 0.17, A.cy]; g2 = [A.x0 + A.w * 0.47, A.cy - 14 * ui]; labAt = [A.x0 + A.w * 0.64, A.cy - 20 * ui]; labAlign = 'left'; }
+    if (!n) { g1 = [A.x0 + A.w * 0.12, A.cy]; g2 = [A.x0 + A.w * 0.38, A.cy - 14 * ui]; labAt = [A.x0 + A.w * 0.54, A.cy - 20 * ui]; labAlign = 'left'; }
     else {
       const top = A.cy - (h * 2 + 120 * ui) / 2;
       g1 = [A.cx, top + h / 2]; g2 = [A.cx, top + h + 20 * ui + h / 2]; labAt = [A.cx, top + 2 * h + 20 * ui + 70 * ui]; labAlign = 'center';
@@ -619,16 +696,17 @@
 
   // 18 --------------------------------------------------------------
   beat('game-map', {
-    learn: 'A game’s special words are its *terms*: some defined (“touchdown”), basic ones (“ball”) just known. Its rules are like postulates.',
-    teach: 'Words are terms; rules are postulates.',
+    learn: 'Learning what a game’s terms mean is like learning definitions. Learning its rules is like learning postulates.',
+    teach: 'A game’s rules are like postulates.',
     ask: 'In a deductive system, what plays the part of a game’s rules?',
-    answer: 'The postulates. Its terms are the defined words and the undefined terms.',
+    answer: 'The postulates. What the game’s terms mean plays the part of the definitions.',
   }, async (ctx) => {
+    tints(ctx, TT.post);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, { labAt, labAlign } = S.game;
     const step = (n ? 30 : 36) * ui;
-    const l1 = T('its words: terms, defined or not', labAt, { size: n ? 17 : 21, align: labAlign });
-    const l2 = T('its rules: postulates', [labAt[0], labAt[1] + step], { size: n ? 17 : 21, color: K.a, align: labAlign });
+    const l1 = T('what its terms mean: like definitions', labAt, { size: n ? 17 : 21, align: labAlign });
+    const l2 = T('its rules: like postulates', [labAt[0], labAt[1] + step], { size: n ? 17 : 21, color: K.a, align: labAlign });
     await ctx.play(LaggedStart([Write(l1, { runTime: 0.9 }), Write(l2, { runTime: 0.9 })], { lagRatio: 0.5 }));
   });
 
@@ -707,11 +785,12 @@
 
   // 19 --------------------------------------------------------------
   beat('dice', {
-    learn: 'A dice game: roll two dice (one is a die) and add their dots. Two rules decide what happens on a roll. Here 5 + 6 = 11, so by rule 1 you win.',
+    learn: 'A dice game: roll two dice (one alone is called a die) and add their dots. Two rules decide each roll. Here 5 + 6 = 11, so by rule 1 you win.',
     teach: 'Two dice and two rules.',
     ask: 'The dice show 5 and 6. What happens?',
     answer: 'The sum is 11, so by rule 1 the player who rolled them wins.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
     const D = (S.sum = sumLayout(ctx));
@@ -796,6 +875,7 @@
     ask: 'Is a 4 and a 4 a double? What about a 4 and a 5?',
     answer: 'A 4 and a 4 is a double: both dice match. A 4 and a 5 is not.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
     const G = (S.grid = gridLayout(ctx)), n = G.n, ui = G.ui;
@@ -813,10 +893,10 @@
 
   // 23 --------------------------------------------------------------
   beat('grid', {
-    learn: 'Each square is one roll: its row is the first die, its column the second. This one is a 2 and a 5: 2 + 5 = 7, an odd sum, so roll again.',
+    learn: 'Each square is one roll: its row is the first die, its column the second. Each square shows that roll’s sum, small and gray.',
     teach: 'Each square of the grid is one roll.',
     ask: 'Which square is a first die of 4 and a second die of 1?',
-    answer: 'The square in row 4, column 1. Its sum, 5, is odd, so the player rolls again.',
+    answer: 'The square in row 4, column 1. Its sum is 5.',
   }, async (ctx) => {
     ctx.say();
     const G = S.grid, n = G.n, ui = G.ui;
@@ -826,36 +906,70 @@
       hdrs.push(T(String(k), [G.gx + (k - 1) * (G.cell + G.gap) + G.cell / 2, G.gy - G.head / 2 - 2 * ui], { size: n ? 13 : 15, color: K.muted }));
       hdrs.push(T(String(k), [G.gx - G.head / 2 - 2 * ui, G.gy + (k - 1) * (G.cell + G.gap) + G.cell / 2], { size: n ? 13 : 15, color: K.muted }));
     }
-    // each square shows its sum, small and gray (the example square makes room for the word under it)
-    S.sums = G.items.map((it) => { const [r, c] = it.id.split('-').map(Number); return T(String(r + c), [it.x + it.w / 2, it.y + it.h / 2 - (it.id === '2-5' ? 8 * ui : 0)], { size: n ? 11 : 14, color: K.muted, z: 40 }); });
+    // each square shows its sum, small and gray
+    S.sums = G.items.map((it) => { const [r, c] = it.id.split('-').map(Number); return T(String(r + c), [it.x + it.w / 2, it.y + it.h / 2], { size: n ? 11 : 14, color: K.muted, z: 40 }); });
     const axis = [T('down: first die · across: second die', [G.gx + G.gw6 / 2, G.gy - G.head - 12 * ui], { size: n ? 12 : 14, color: K.muted })];
     await ctx.play(FadeOut(S.pair, { runTime: 0.5 }));
     await ctx.play(LaggedStart(plain.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.03 }));
     await ctx.play(AnimGroup([FadeIn(hdrs, { runTime: 0.6 }), FadeIn(axis, { runTime: 0.6 }), FadeIn(S.sums, { runTime: 0.6 })]));
-    // one roll as an example: first die 2, second die 5
+  });
+
+  // 23a -------------------------------------------------------------
+  // one roll as an example, checked against all three rules: first die 2, second die 5
+  beat('grid-example', {
+    learn: 'Take the square for a 2 and a 5. It isn’t a double, and 2 + 5 = 7 is odd, so rule 3 says roll again.',
+    teach: 'Check all three rules on one square.',
+    ask: 'Which rule decides a roll of 2 and 5, and why not the other two?',
+    answer: 'Rule 3: the sum, 7, is odd. Rule 1 needs a double, and rule 2 needs an even sum.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const G = S.grid, n = G.n, ui = G.ui;
     const it = G.pos['2-5'], p = 3 * ui;
     const ring = hpath(rectPts(it.x - p, it.y - p, it.x + it.w + p, it.y + it.h + p), { closed: true, stroke: K.text, width: 2.5, z: 19 });
     const word = T('again', [it.x + it.w / 2, it.y + it.h / 2 + 8 * ui], { size: n ? 10.5 : 13 });
     S.example = [ring, word];
-    await ctx.play(Create(ring, { runTime: 0.7 }));
+    // the square's sum moves up to make room for the word under it
+    const sum = S.sums[G.items.indexOf(it)];
+    await ctx.play(AnimGroup([Create(ring, { runTime: 0.7 }), Shift(sum, [0, -8 * ui], { runTime: 0.5 })]));
     await ctx.play(Write(word, { runTime: 0.6 }));
+    await ctx.play(Indicate(S.rules2[2], { scale: 1.1, runTime: 0.8 }));
   });
 
   // 23b -------------------------------------------------------------
   beat('grid-cover', {
-    learn: 'Every sum is either even or odd, so every roll gets an answer: these rules are sufficient. But do two rules ever give different answers?',
-    teach: 'Rules 2 and 3 cover every sum.',
+    learn: 'A ring visits all 36 rolls. Each sum is even or odd, so rule 2 or rule 3 answers every one of them: these rules are sufficient.',
+    teach: 'Watch the ring visit all 36 rolls.',
     ask: 'Why do these three rules cover every roll?',
     answer: 'Every sum is even or odd: rule 2 covers the even sums, rule 3 the odd ones. So no roll is left out.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
-    await ctx.play(Indicate([S.rules2[1], S.rules2[2]], { scale: 1.1, runTime: 1.0 }));
+    const G = S.grid, ui = G.ui, p = 3 * ui, [r1, r2, r3] = S.rules2, order = G.items;
+    // a ring that visits every square row by row; while it rests on a roll, the rule that answers it (2 if even, 3 if odd)
+    // is bright and the other dim. Rule 1 stays dim: the claim is that rules 2 and 3 alone leave no roll out.
+    const box = (it) => [it.x - p, it.y - p, it.x + it.w + p, it.y + it.h + p];
+    const ring = hpath(rectPts(...box(order[0])), { closed: true, stroke: K.text, width: 2.5, z: 19 });
+    const DIM = 0.3, home = order[0];
+    await ctx.play(AnimGroup([Create(ring, { runTime: 0.4 }), to(r1, { opacity: DIM }, 0.5)]));
+    const parity = (it) => it.id.split('-').map(Number).reduce((a, b) => a + b) % 2;
+    await ctx.play(Track((a) => {
+      const t = a * (order.length - 1), k = Math.min(order.length - 1, Math.floor(t)), f = t - k;
+      const it = order[k], nx = order[Math.min(order.length - 1, k + 1)];
+      // rest on a square, then glide to the next one along the row (a new row starts with a jump)
+      const g = nx.y === it.y ? E.rate.smooth(Math.max(0, (f - 0.55) / 0.45)) : 0;
+      ring.offset = [it.x + (nx.x - it.x) * g - home.x, it.y - home.y];
+      const at = g > 0.5 ? nx : it, odd = parity(at);
+      r2.set({ opacity: odd ? DIM : 1 }); r3.set({ opacity: odd ? 1 : DIM });
+    }, { runTime: 6.5, rateFunc: E.rate.linear }));
+    await ctx.play(AnimGroup([FadeOut(ring, { runTime: 0.5 }), to(r1, { opacity: 1 }, 0.5), to(r2, { opacity: 1 }, 0.5), to(r3, { opacity: 1 }, 0.5)]));
+    await ctx.play(Indicate([r2, r3], { scale: 1.1, runTime: 0.9 }));
   });
 
   // 24 --------------------------------------------------------------
   beat('consistent', {
-    learn: 'Do these rules ever disagree? Pick a square in the grid where two rules give different answers. Work out the sum first: is it even or odd?',
-    teach: 'Pick a square where rules disagree.',
+    learn: 'Do these rules ever disagree? Pick a square in the grid where two rules give different answers. Check all three rules for it.',
+    teach: 'Tap a grid square where rules disagree.',
     ask: 'Which rolls get two different answers from the rules?',
     answer: 'The doubles: each has an even sum (a number plus itself), so Rule 1 says it wins and Rule 2 says it loses.',
   }, async (ctx) => {
@@ -905,11 +1019,12 @@
 
   // 26 --------------------------------------------------------------
   beat('confess', {
-    learn: 'Back to the blocks. We agree to postulates, like a game’s rules. And like a game’s rules, they can change: football’s have.',
+    learn: 'Back to the blocks. The postulates are agreed on, not proved: the way players agree on a game’s rules before they play.',
     teach: 'Postulates are agreed on, not proved.',
     ask: 'Can a postulate be proved?',
-    answer: 'No: it is accepted without proof, the way players agree to a game’s rules. And, like a game’s rules, it can be changed.',
+    answer: 'No: it is accepted without proof, the way players agree to a game’s rules.',
   }, async (ctx) => {
+    tints(ctx, TT.post);
     await wipe(ctx, 0.7);
     ctx.say();
     const { blocks } = await showBuilding(ctx, 0.7);
@@ -918,23 +1033,31 @@
   });
 
   // 26b -------------------------------------------------------------
-  beat('swap-dice', {
-    learn: 'Change a postulate, and the theorems change. Rule 1 proves that 5 and 6 wins. Change it to “7 or 9”, and 4 and 5 wins instead.',
-    teach: 'Watch rule 1 change, then the result.',
-    ask: 'What happens to the result when rule 1 changes?',
-    answer: 'A different result follows: with “7 or 9” a roll of 5 and 6 no longer wins, and a roll of 4 and 5 does.',
+  // football's rulebook again: one of its rules is changed (dashed), and the game changes with it
+  beat('swap-game', {
+    learn: 'A game’s rules can also be changed. Some of football’s rules have changed since the game began, so it is played differently now.',
+    teach: 'Football’s rules have changed over time.',
+    ask: 'What happens to a game when one of its rules is changed?',
+    answer: 'The game changes: football today is somewhat different from the first games, because some of its rules were changed.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
-    const n = ctx.narrow;
-    const ch = LG.chain(ctx.scene, [
-      { id: 'p', text: 'Rule 1: on a sum of 7 or 11, you win.', color: K.a },
-      { id: 'q', text: 'The roll 5 and 6 has the sum 11.' },
-      { id: 't', text: '[#f0ac5f|So the roll 5 and 6 wins.]' },
-    ], { layout: n ? 'column' : 'row', place: 'center', size: n ? 15 : 17 });
-    await ctx.play(ch.show());
-    await ctx.wait(0.8);
-    await ctx.play(ch.relabel({ p: { text: 'Rule 1: on a sum of 7 or 9, you win.' }, q: { text: 'The roll 4 and 5 has the sum 9.' }, t: { text: '[#f0ac5f|So the roll 4 and 5 wins.]' } }));
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const h = Math.min((n ? 120 : 170) * ui, A.h * (n ? 0.4 : 0.7)), w = h * 1.3;
+    const at = n ? [A.cx, A.y0 + Math.max(0, (A.h - h - 90 * ui) / 2) + h / 2] : [A.cx - 150 * ui, A.cy];
+    const book = hart(ART.rulebook, { at, h, w, stroke: K.a });
+    await ctx.play(drawAll(book, 0.7, 0.08));
+    // stroke 6 is the middle line of the right-hand page; it is replaced by a dashed line: a changed rule
+    const P = (x, y) => [at[0] + (x - 50) * w / 100, at[1] + (y - 50) * h / 100];
+    const changed = hline(P(58, 57), P(84, 52), { stroke: K.a, width: 2.6, dash: '5 4', z: 6 });
+    const labX = n ? A.cx : at[0] + w / 2 + 34 * ui, labAlign = n ? 'center' : 'left', fs = n ? 17 : 21;
+    const y1 = n ? at[1] + h / 2 + 26 * ui : A.cy - 18 * ui, y2 = y1 + (n ? 30 : 36) * ui;
+    const l1 = T('one rule changed', [labX, y1], { size: fs, color: K.a, align: labAlign });
+    const l2 = T('a somewhat different game', [labX, y2], { size: fs, align: labAlign });
+    await ctx.play(Indicate(book[6], { scale: 1.2, runTime: 0.7 }));
+    await ctx.play(AnimGroup([FadeOut(book[6], { runTime: 0.5 }), Create(changed, { runTime: 0.8 }), Write(l1, { runTime: 0.8 })]));
+    await ctx.play(Write(l2, { runTime: 0.9 }));
   });
 
   // 27 --------------------------------------------------------------
@@ -944,6 +1067,7 @@
     ask: 'What happens to the theorems if a postulate changes?',
     answer: 'The theorems that rest on it change too: a different set of postulates builds a different system.',
   }, async (ctx) => {
+    tints(ctx, TT.post, TT.thm);
     await wipe(ctx, 0.6);
     ctx.say();
     const { L, blocks } = await showBuilding(ctx, 0.4), ui = ctx.uiScale;
@@ -964,7 +1088,7 @@
   });
 
   // 28 --------------------------------------------------------------
-  const FACTS = ['If Miss Scarlet was the killer, a revolver was used.', 'No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'Using a revolver means a bullet was fired.'];
+  const FACTS = ['If Miss Scarlet was the killer, a revolver was used.', 'No bullet was fired.', 'If it wasn’t Colonel Mustard, it was Miss Scarlet.', 'If the killer used a revolver, a bullet was fired.'];
   const YT_OPTS = [{ id: 'scarlet', text: 'Miss Scarlet.' }, { id: 'mustard', text: 'Colonel Mustard.' }, { id: 'unknown', text: 'We can’t tell.' }];
   beat('boddy', {
     learn: 'Your turn: a murder mystery. Someone has killed Mr. Boddy, and four facts are known for sure. Read each one.',
@@ -972,21 +1096,23 @@
     ask: 'Which of the four facts are if-then statements?',
     answer: 'Facts 1, 3 and 4. Fact 2 simply says that no bullet was fired.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
     const A = area(ctx, optionsInset(ctx, YT_OPTS, { size: n ? 15 : 17, markWrong: true }));
     const fs = n ? 13.5 : 16.5, hs = n ? 17 : 21;
     const head = 'Someone has killed Mr. Boddy.';
+    // the two things the facts talk about, a revolver and a box of bullets, beside (or above) the facts
     let artAt, factsX, factsW;
     const aw = (n ? 70 : 100) * ui;
     if (!n) {
-      const totalW = 3 * aw + 2 * 12 * ui + 36 * ui + Math.min(A.w - 3 * aw - 72 * ui, 560 * ui);
+      const totalW = 2 * aw + 12 * ui + 36 * ui + Math.min(A.w - 2 * aw - 60 * ui, 600 * ui);
       const left = A.cx - totalW / 2;
-      artAt = [0, 1, 2].map((k) => [left + aw / 2 + k * (aw + 12 * ui), A.cy - 10 * ui]);
-      factsX = left + 3 * aw + 2 * 12 * ui + 36 * ui; factsW = totalW - (factsX - left);
+      artAt = [0, 1].map((k) => [left + aw / 2 + k * (aw + 12 * ui), A.cy - 10 * ui]);
+      factsX = left + 2 * aw + 12 * ui + 36 * ui; factsW = totalW - (factsX - left);
     } else {
-      artAt = [0, 1, 2].map((k) => [A.cx + (k - 1) * (aw + 8 * ui), 0]);
+      artAt = [0, 1].map((k) => [A.cx + (k - 0.5) * (aw + 16 * ui), 0]);
       factsX = A.x0; factsW = A.w;
     }
     const hH = measure(ctx, head, hs, factsW || A.w).h;
@@ -998,30 +1124,72 @@
     const hm = T(head, [n ? A.cx : factsX, y0 + hH / 2], { size: hs, align: n ? 'center' : 'left', width: n ? A.w : factsW });
     let y = y0 + hH + 10 * ui;
     const factMobs = (S.facts = FACTS.map((f, k) => { const m = T(`${k + 1}. ${f}`, [factsX, y + factH[k] / 2], { size: fs, align: 'left', width: factsW }); y += factH[k] + 8 * ui; return m; }));
-    const art = [...hart(ART.room, { at: artAt[0], h: aw * 0.9, w: aw }), ...hart(ART.revolver, { at: artAt[1], h: aw * 0.8, w: aw * 0.9 }), ...hart(ART.bullets, { at: artAt[2], h: aw * 0.8, w: aw * 0.9 })];
+    const art = [...hart(ART.revolver, { at: artAt[0], h: aw * 0.8, w: aw * 0.9 }), ...hart(ART.bullets, { at: artAt[1], h: aw * 0.8, w: aw * 0.9 })];
     await ctx.play(drawAll(art, 0.7, 0.05));
     await ctx.play(Write(hm, { runTime: 1 }));
     await ctx.play(LaggedStart(factMobs.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.45 }));
   });
 
-  // 28b -------------------------------------------------------------
-  beat('boddy-hint', {
-    learn: 'A way in: an indirect proof, as in the last lesson. Suppose the opposite of what you want to show. If the facts then clash, it was wrong.',
-    teach: 'Read fact 3: it is about Colonel Mustard.',
-    ask: 'How could you use fact 3 to start an indirect proof?',
-    answer: 'Suppose Colonel Mustard did not do it. Fact 3 then says Miss Scarlet did.',
+  // 28a -------------------------------------------------------------
+  // why a direct proof is a long road here: the one fact that isn't an if-then matches no if-part as the facts stand
+  const IF_PARTS = [[0, 'If Miss Scarlet was the killer'], [2, 'If it wasn’t Colonel Mustard'], [3, 'If the killer used a revolver']];
+  beat('boddy-stall', {
+    learn: 'Fact 2 isn’t an if-then, so a direct proof starts there. But no if-part says it: facts 1, 3 and 4 would all need flipping to contrapositives.',
+    teach: 'Compare fact 2 with each fact’s if-part.',
+    ask: 'Why is a direct proof from fact 2 a long road?',
+    answer: 'No if-part says “no bullet was fired”, so as written nothing hooks onto fact 2. A direct chain needs facts 4, 1 and 3 all flipped into their contrapositives first. The indirect proof uses the facts as written.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
-    await ctx.play(Indicate(S.facts[2], { scale: 1.08, runTime: 1.2 }));
+    await ctx.play(LG.highlight(S.facts[1], 'No bullet was fired.', { runTime: 0.7 }));
+    await ctx.wait(0.3);
+    for (const [k, part] of IF_PARTS) await ctx.play(LG.highlight(S.facts[k], part, { color: K.muted, runTime: 0.6 }));
+    await ctx.wait(0.4);
+    await ctx.play(Indicate(S.facts[1], { scale: 1.08, runTime: 0.9 }));
+  });
+
+  // 28b -------------------------------------------------------------
+  // the idea, posed as a question: the underlines go and the facts wait during a pause (the your-turn reveal draws the supposition)
+  beat('boddy-hint', {
+    learn: 'Last lesson’s indirect proof needs no flips: it supposes the opposite of what you want to prove. What could you suppose?',
+    teach: 'What could you suppose here?',
+    ask: 'What could you suppose to start an indirect proof here?',
+    answer: 'The opposite of what you want to prove: pick a suspect and suppose they didn’t do it, then follow the facts as written and see whether they clash with another fact.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    for (const f of S.facts) LG.highlight.clear(f);
+    await ctx.wait(2.2);
   });
 
   // 29 --------------------------------------------------------------
+  // on a narrow stage: the learner's pick (yellow frame) and the answer (blue frame) as two small boxes at the bottom of the
+  // free area, one box when the pick is the answer; h is the band they take, for the chain's bottom inset
+  function pickStrip(ctx, pick) {
+    const ui = ctx.uiScale, A = area(ctx), fs = 13.5, padX = 10 * ui, padY = 6 * ui, gap = 16 * ui, o = 4 * ui;
+    const ids = pick === 'mustard' ? ['mustard'] : [pick, 'mustard'];
+    const say = (id) => YT_OPTS.find((x) => x.id === id).text;
+    const ws = ids.map((id) => measure(ctx, say(id), fs).w + 2 * padX);
+    const h = measure(ctx, say('mustard'), fs).h + 2 * padY;
+    const total = ws.reduce((a, b) => a + b, 0) + gap * (ids.length - 1);
+    const y1 = A.y1 - o - 2 * ui, y0 = y1 - h;
+    let x = A.cx - total / 2;
+    const mobs = [];
+    ids.forEach((id, k) => {
+      mobs.push(hbox(x, y0, x + ws[k], y1, { stroke: id === pick ? K.guess : K.muted, width: id === pick ? 2.5 : 1.5, z: 50 }));
+      mobs.push(T(say(id), [x + ws[k] / 2, (y0 + y1) / 2], { size: fs, z: 51 }));
+      if (id === 'mustard') mobs.push(hbox(x - o, y0 - o, x + ws[k] + o, y1 + o, { stroke: K.truth, width: 2.5, z: 49 }));
+      x += ws[k] + gap;
+    });
+    return { mobs, h: Math.ceil(h + 2 * o + 14 * ui) };
+  }
   beat('your-turn', {
     learn: 'Who killed Mr. Boddy? Use the four facts. Pick Miss Scarlet, Colonel Mustard or “We can’t tell” below.',
     teach: 'Pick a suspect, or “We can’t tell”.',
     ask: 'Who did it, and how do the facts show it?',
     answer: 'Colonel Mustard. Suppose he didn’t. Then Miss Scarlet did (fact 3), so a revolver was used (fact 1), so a bullet was fired (fact 4). That contradicts fact 2, so Colonel Mustard did it.',
   }, async (ctx) => {
+    tints(ctx);
     ctx.say();
     const n = ctx.narrow;
     const before = new Set(ctx.scene.mobs);
@@ -1034,15 +1202,17 @@
     ctx.say(say[pick], 'Suppose not Mustard: a contradiction.');
     await ctx.play(w.reveal('mustard'));
     await ctx.wait(1.6);
-    // on a wide stage the answer boxes (the pick, the cross, the blue answer) stay below the proof; on a narrow one they leave
+    // on a wide stage the answer boxes (the pick, the cross, the blue answer) stay below the proof; on a narrow one they make
+    // room for it, and a small copy of the pick (yellow frame) and the answer (blue frame) stays under the chain
     const rest = n ? ctx.scene.mobs.slice() : ctx.scene.mobs.filter((m) => before.has(m));
-    if (rest.length) await ctx.play(FadeOut(rest, { runTime: 0.7 }));
+    const strip = n ? pickStrip(ctx, pick) : { mobs: [], h: 0 };
+    if (rest.length || strip.mobs.length) await ctx.play(AnimGroup(live([rest.length && FadeOut(rest, { runTime: 0.7 }), strip.mobs.length && FadeIn(strip.mobs, { runTime: 0.7 })])));
     const ch = (S.chain = LG.chain(ctx.scene, [
       { id: 'sup', text: n ? 'Suppose Mustard didn’t do it.' : 'Suppose Colonel Mustard didn’t do it.', color: K.suppose },
       { id: 's2', text: 'Then Miss Scarlet did it (fact 3).' },
       { id: 's3', text: 'So a revolver was used (fact 1).' },
       { id: 's4', text: 'So a bullet was fired (fact 4).' },
-    ], { layout: n ? 'column' : undefined, place: n ? 'center' : 'top', size: n ? 15 : 17 }));
+    ], { layout: n ? 'column' : undefined, place: n ? 'center' : 'top', size: n ? 15 : 17, insets: n ? { bottom: strip.h } : undefined }));
     await ctx.play(ch.show());
     await ctx.wait(0.3);
     await ctx.play(ch.contradiction('s4', 'This contradicts fact 2: no bullet was fired.'));
@@ -1058,6 +1228,7 @@
     ask: 'Why is the supposition crossed out?',
     answer: 'It led to a clash with fact 2, so it cannot be true.',
   }, async (ctx) => {
+    tints(ctx, TT.sup);
     ctx.say();
     const p = 5 * ctx.uiScale;
     for (const [id, color] of [['sup', K.suppose], ['_contradiction', K.text], ['sup', K.suppose]]) {
@@ -1076,6 +1247,7 @@
     ask: 'In this puzzle, what plays the part of the postulates, and what is the theorem?',
     answer: 'The four facts are accepted without proof, like postulates; “Colonel Mustard did it” is the theorem, proved indirectly from them.',
   }, async (ctx) => {
+    tints(ctx, TT.post, TT.thm);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
@@ -1113,6 +1285,7 @@
     ask: 'How does geometry avoid circular definitions?',
     answer: 'It leaves a few terms undefined, taken as known, and defines everything else from them.',
   }, async (ctx) => {
+    tints(ctx, TT.und);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
@@ -1137,6 +1310,7 @@
     ask: 'Which part of a deductive system is “we never know what we are talking about”, and which is “nor whether what we are saying is true”?',
     answer: 'The undefined terms are never defined, so we never fully know what we are talking about. The postulates are never proved, so we never know they are true; we only know what follows from them.',
   }, async (ctx) => {
+    tints(ctx, TT.und, TT.post);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
@@ -1176,6 +1350,7 @@
     ask: 'What are the parts of a deductive system, and what should its postulates be?',
     answer: 'Undefined terms and postulates at the base; definitions and theorems built on them by logic. Its postulates should be sufficient and consistent.',
   }, async (ctx) => {
+    tints(ctx, TT.und, TT.post);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
@@ -1201,6 +1376,7 @@
     ask: 'How might people have drawn such long straight lines without machines?',
     answer: 'One likely way: a string pulled tight between posts. The next lesson starts there.',
   }, async (ctx) => {
+    tints(ctx);
     await wipe(ctx, 0.7);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
@@ -1227,6 +1403,7 @@
     ask: 'How few posts does it take to fix the direction of a string?',
     answer: 'Two. The next lesson turns that into geometry’s first postulates.',
   }, async (ctx) => {
+    tints(ctx, TT.words);
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), { fw, fh, cx, cy, mobs } = S.desert;
     await ctx.play(FadeOut(mobs, { runTime: 0.8 }));

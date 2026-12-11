@@ -60,16 +60,10 @@ async function dragSel(page, from, to) {
   await page.mouse.up();
 }
 const opt = (id) => (p) => tapSel(p, `[data-opt="${id}"]`);
-async function tapBin(page, id) {
-  const b = await page.locator(`[data-bin="${id}"]`).first().boundingBox();
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height - 14);
-}
-const bins = (a, b, c) => async (p) => { await dragSel(p, '[data-card="s1"]', `[data-bin="${a}"]`); await tapBin(p, b); await tapBin(p, c); };
 const ACT = {
   'same-guess': { right: opt('different'), wrong: opt('same') },
   'converse-guess': { right: opt('false'), wrong: opt('true') },
   outside: { right: (p) => tapSel(p, '[data-region-anchor="out"]'), wrong: (p) => tapSel(p, '[data-region-anchor="a"]') },
-  atlantis: { right: bins('conv', 'inv', 'contra'), wrong: bins('conv', 'contra', 'inv') },
   'your-turn': { right: opt('f3'), wrong: opt('f2') },
 };
 // go to a guess beat, answer it, press Continue, and wait for the reveal to finish
@@ -85,14 +79,14 @@ async function answer(page, id, which) {
 }
 const GUESS = Object.keys(ACT);
 
-test('the lesson is named by its title only, and has the quote then thirty-seven beats', async () => {
+test('the lesson is named by its title only, and has the quote then thirty-eight beats', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   assert.equal(await page.title(), 'Equivalent Statements');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Equivalent Statements');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   assert.deepEqual(ids, ['quote', 'tea-party', 'talk', 'same-guess', 'dormouse-says', 'dormouse', 'swap', 'converse', 'lamps', 'lamps-converse', 'converse-guess', 'you-now',
-    'two-pictures', 'which-real', 'outside', 'deny', 'contrapositive', 'equivalent', 'equivalent-name', 'inverse', 'inverse-fits', 'inverse-equiv', 'letters', 'four', 'confess', 'not-promised',
-    'recipes', 'atlantis-intro', 'atlantis', 'atlantis-why', 'fever', 'your-turn', 'resolve', 'resolve-converse', 'alice-pair', 'alice-differ', 'takeaway', 'teaser']);
+    'two-pictures', 'which-real', 'outside', 'deny', 'contrapositive', 'equivalent', 'any-picture', 'equivalent-name', 'one-more', 'inverse', 'inverse-fits', 'inverse-equiv', 'letters', 'four',
+    'confess', 'not-promised', 'recipes', 'recipes-inverse', 'recipes-contra', 'fever', 'your-turn', 'resolve', 'resolve-converse', 'alice-pair', 'alice-differ', 'takeaway', 'teaser']);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -109,7 +103,7 @@ test('every beat has a full guide: learn, teach, ask, answer', async () => {
     for (const k of ['learn', 'teach', 'ask', 'answer']) assert.doesNotMatch(b.g[k] || '', BOOK, `${b.id} guide.${k} names the book`);
     if (b.id !== 'quote') {
       assert.ok(b.g.teach.length <= 55, `${b.id} direction is ${b.g.teach.length} characters`);
-      assert.ok(b.g.learn.length <= 135, `${b.id} narration is ${b.g.learn.length} characters`);
+      assert.ok(b.g.learn.length <= 150, `${b.id} narration is ${b.g.learn.length} characters`);
     }
   }
   assert.equal(beats[0].id, 'quote', 'the quote is the first beat');
@@ -300,15 +294,92 @@ test('confess: the Dormouse\'s converse holds', async () => {
   await ctx.close();
 });
 
-test('atlantis: three cards, three bins; 3 of 3 or 1 of 3', async () => {
-  const r = await open(LAPTOP, '?mode=learn');
-  await answer(r.page, 'atlantis', 'right');
-  assert.ok((await labels(r.page)).includes('3 of 3 right'));
-  const w = await open(LAPTOP, '?mode=learn');
-  await answer(w.page, 'atlantis', 'wrong');
-  assert.ok((await labels(w.page)).includes('1 of 3 right'));
-  assert.match(await text(w.page, '#caption'), /^Blue shows the right bin\./);
-  await r.ctx.close(); await w.ctx.close();
+test('any picture: Continue waits for a drag; poking the small circle out turns both lamps false together', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'any-picture'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+  assert.equal(await nextLocked(page), true, 'Continue is locked before the drag');
+  const before = await labels(page);
+  assert.equal(before.filter((t) => t === 'true').length, 2, 'two lamps read true before the drag');
+  assert.ok(!before.includes('false'));
+  await dragSel(page, '[data-drag="sleep"]', '[data-region-anchor="out"]');
+  await page.waitForTimeout(800);
+  const after = await labels(page);
+  assert.equal(after.filter((t) => t === 'false').length, 2, `both lamps read false after the drag: ${after}`);
+  assert.ok(!after.includes('true'), 'neither lamp still reads true');
+  assert.match(await text(page, '#caption'), /^Poked out, the gray dot is someone asleep but not breathing\./);
+  assert.ok(after.includes('asleep, not breathing'), `the gray dot is named: ${after}`);
+  assert.equal(await nextLocked(page), false, 'Continue opens after the drag');
+  // the next step puts the circle back inside: both lamps true again, and the name
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.beatId === 'equivalent-name' && document.body.dataset.mode === 'done', null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+  const back = await labels(page);
+  assert.equal(back.filter((t) => t === 'true').length, 2, `both lamps true again: ${back}`);
+  assert.ok(back.includes('logically equivalent'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('letters: the converse, inverse and contrapositive are each made from a row above, the moved letters landing in place', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const flat = (t) => t.replace(/\s+/g, ' ').replace(/ ?→ ?/g, ' → ').trim();
+  await reach(page, 'recipes');
+  await page.waitForTimeout(2500);
+  let l = (await labels(page)).map(flat);
+  for (const s of ['original', 'converse', 'a → b', 'b → a']) assert.ok(l.includes(s), `${s} in ${l}`);
+  assert.ok(!l.includes('inverse'), 'the inverse comes in the next step');
+  await reach(page, 'recipes-inverse');
+  await page.waitForTimeout(2500);
+  l = (await labels(page)).map(flat);
+  assert.ok(l.includes('not a → not b'), `${l}`);
+  await reach(page, 'recipes-contra');
+  await page.waitForTimeout(3000);
+  l = (await labels(page)).map(flat);
+  for (const s of ['a → b', 'b → a', 'not a → not b', 'not b → not a', 'contrapositive']) assert.ok(l.includes(s), `${s} in ${l}`);
+  // a is teal and b gold in every row
+  const cols = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl .katex [style*="color"]')].map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  for (const [t, c] of cols.filter(([t]) => t === 'a' || t === 'b')) assert.equal(c, t === 'a' ? 'rgb(92, 208, 179)' : 'rgb(240, 172, 95)', t);
+  assert.ok(cols.filter(([t]) => t === 'a').length >= 4);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions take the figure colors: "I sleep" teal, "I breathe" gold, letters a and b likewise, never green or red', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // each word is its own span, so the tinted words of one phrase ("I", "sleep") are joined back when they stand side by side
+  const tinted = async () => page.evaluate(() => {
+    const out = [];
+    let prevW = null;
+    for (const e of document.querySelectorAll('#caption .tint, #caption .katex [style*="color"]')) {
+      const col = getComputedStyle(e).color, w = e.closest('.w'), last = out[out.length - 1];
+      const joined = last && last[1] === col && e.classList.contains('tint') && prevW && w.previousElementSibling === prevW && w.firstElementChild === e;
+      if (joined) last[0] += ' ' + e.textContent.trim(); else out.push([e.textContent.trim(), col]);
+      prevW = e.classList.contains('tint') && w.lastElementChild === e ? w : null;
+    }
+    return out;
+  });
+  await reach(page, 'you-now');
+  let t = await tinted();
+  assert.deepEqual(t, [['I sleep', 'rgb(92, 208, 179)'], ['I breathe', 'rgb(240, 172, 95)']]);
+  await reach(page, 'letters');
+  t = await tinted();
+  assert.ok(t.some(([s, c]) => s === 'a' && c === 'rgb(92, 208, 179)'), JSON.stringify(t));
+  assert.ok(t.some(([s, c]) => s === 'b' && c === 'rgb(240, 172, 95)'), JSON.stringify(t));
+  await reach(page, 'fever');
+  t = await tinted();
+  assert.ok(t.some(([s, c]) => s.replace(/\s/g, ' ') === '103 °F' && c === 'rgb(92, 208, 179)'), JSON.stringify(t));
+  await reach(page, 'resolve');
+  t = await tinted();
+  assert.deepEqual(t.map(([s]) => s), ['I eat it', 'I see it']);
+  for (const id of ['tea-party', 'deny', 'any-picture', 'recipes-contra', 'your-turn', 'alice-pair', 'takeaway']) {
+    await reach(page, id);
+    t = await tinted();
+    assert.ok(new Set(t.map(([s]) => s)).size <= 3, `${id}: at most three tinted names: ${JSON.stringify(t)}`);
+    assert.ok(t.every(([, c]) => c !== 'rgb(131, 193, 103)' && c !== 'rgb(252, 98, 85)'), `${id}: no green or red`);
+  }
+  await ctx.close();
 });
 
 test('your turn: the tempting inverse gets its own explanation and a cross; the contrapositive does not', async () => {

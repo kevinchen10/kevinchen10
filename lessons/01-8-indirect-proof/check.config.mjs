@@ -5,10 +5,9 @@ const door = (id) => (h) => h.clickSel(`[data-door="${id}"]`);
 export default {
   // the drawing's world box that the captions must not cover (null where the picture is made of screen-space parts)
   figure: (id) => {
-    const doors = [[-0.4, -0.35], [12.4, 5.3]], cards = [[-6.2, -3.55], [6.2, 4.05]], tailor = [[-5.6, -0.3], [5.6, 3.5]];
+    const doors = [[-0.4, -0.35], [12.4, 5.3]], tailor = [[-5.6, -0.3], [5.6, 4.2]]; // the union of the wide row and the phone's stacked layout
     return {
-      doors, signs: doors, rule: doors, lamps: doors, 'door-guess': doors, 'try-rooms': doors, 'sign-b': doors, 'sign-a': doors, resolve: doors,
-      hand: cards, 'hand-count': cards, bridge: cards, 'bridge-why': cards,
+      doors, signs: doors, rule: doors, lamps: doors, 'door-guess': doors, 'try-rooms': doors, 'sign-b': doors, 'sign-a': doors, need: doors, idea: doors, resolve: doors,
       tailor, 'tailor-joke': tailor, parts: tailor, assume: tailor, 'tailor-stop': tailor,
       'resolve-guess': doors,
     }[id] || null;
@@ -25,8 +24,6 @@ export default {
         if (await h.locked()) h.problem('Continue should open once both doors are tried');
       },
     },
-    bridge: pick('yes', 'maybe'),
-    assume: pick('not-pants', 'not-want'),
     'your-turn': pick('packers', 'bears'),
   },
 };

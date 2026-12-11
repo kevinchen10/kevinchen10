@@ -4,8 +4,9 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, capText, nextLocked, capt
 
 const GUESS = ['between-guess', 'no-between', 'detour', 'other-way', 'proof', 'your-turn'];
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
-const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'theorem', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
+// KaTeX puts a zero-width space after a struck-through letter; a reader never sees it
+const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|').replace(/\u200b/g, '');
+const IDS = ['quote', 'upside-down', 'cities', 'between-guess', 'no-between', 'collinear', 'two-trips', 'detour', 'detour-far', 'abc-line', 'ruler-abc', 'less-than', 'other-way', 'letters', 'dash', 'definition', 'parts', 'sum', 'slide-b', 'theorem', 'why-prove', 'idea', 'proof-plan', 'proof-step2', 'proof-step3', 'proof-cancel', 'proof-step4', 'proof', 'confess', 'confess-why', 'your-turn', 'your-sum', 'resolve', 'takeaway', 'teaser'];
 
 // ---- the numbers of this lesson
 
@@ -27,7 +28,7 @@ test('collinear: the line from San Francisco to Santa Fe is labeled nearly colli
   await settle(page);
   await page.waitForFunction(() => /noncollinear/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   assert.match(await stageText(page), /nearly collinear/);
-  assert.match(await capText(page), /^Points on one line are collinear \(“co-” means together\)\. The first three nearly are/);
+  assert.match(await capText(page), /^Recall: points on one line are collinear\. “Between” needs collinear points, and the first three only nearly are\./);
   await ctx.close();
   // the teaching direction after the first guess names the line that is drawn
   const t = await open(LAPTOP, '?mode=teach');
@@ -81,7 +82,7 @@ test('detour: 923 direct, 417 and 516 by way of Las Vegas, 933 against 923; then
   assert.ok(t.includes('466+698=1,164'), 'the second trip sum');
   assert.ok(t.includes('795'), 'the direct distance of the second trip');
   assert.ok(t.includes('(+369)'), 'the extra of the second trip');
-  assert.match(await capText(b.page), /Via Minneapolis, far off that path: 466\+698=1,164, or 369 more/);
+  assert.match(await capText(b.page), /By way of Minneapolis, far off that path: 466\+698=1,164, or 369 more/);
   assert.equal(await b.page.evaluate(() => document.querySelectorAll('[data-opt]').length), 0, 'the answer boxes are gone');
   await b.ctx.close();
   const a = await open(LAPTOP, '?mode=learn');
@@ -164,7 +165,65 @@ test('sum: AB = 1, BC = 2, AC = 3 and AB + BC = AC, then the theorem named in it
   await settle(page);
   await page.waitForFunction(() => /Betweenness of Points Theorem/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   assert.match(norm(await stageText(page)), /IfA-B-C,thenAB\+BC=AC/);
-  assert.match(await text(page, '#caption'), /A theorem is a statement we prove/);
+  assert.match(await text(page, '#caption'), /Like any theorem, it must be proved\./);
+  await ctx.close();
+});
+
+test('slide-b: Continue stays locked until B has been dragged to three new places; the parts change, the sum stays 3', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'slide-b'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 40000 });
+  await page.waitForTimeout(600);
+  assert.equal(await nextLocked(page), true, 'locked before any drag');
+  assert.match(await stageText(page), /0 of 3 places tried/);
+  const drag = async (a, b) => {
+    const [fx, fy] = await toScreen(page, [a, 0]), [tx, ty] = await toScreen(page, [b, 0]);
+    await page.mouse.move(fx, fy);
+    await page.mouse.down();
+    await page.mouse.move((fx + tx) / 2, fy, { steps: 4 });
+    await page.mouse.move(tx, ty, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+  };
+  for (const [k, [a, b, sum]] of [[5, 5.6, '1.6+1.4=3'], [5.6, 6.3, '2.3+0.7=3'], [6.3, 4.6, '0.6+2.4=3']].entries()) {
+    await drag(a, b);
+    const t = norm(await stageText(page));
+    assert.ok(t.includes(`AB+BC=AC${sum}`), `after drag ${k + 1}: ${t}`);
+    assert.match(t, new RegExp(`${k + 1}of3placestried`));
+    if (k < 2) assert.equal(await nextLocked(page), true, `still locked after ${k + 1} places`);
+  }
+  assert.equal(await nextLocked(page), false, 'open after three places');
+  assert.match(await capText(page), /^Wherever B sits between them, the gold parts add up to the pink whole: AB\+BC=AC\./);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('captions take the colors of the figure: AB and BC gold, AC pink, never more than three tinted names', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // the caption's tinted pieces (KaTeX colors glyph by glyph), joined per color
+  const tinted = () => page.evaluate(() => {
+    const by = {};
+    for (const e of document.querySelectorAll('#caption .tint, #caption .katex-html [style*="color"]')) {
+      if (e.parentElement.closest('#caption .tint, #caption .katex-html [style*="color"]')) continue;
+      const c = getComputedStyle(e).color;
+      by[c] = (by[c] || '') + e.textContent.replace(/\s+/g, '');
+    }
+    return by;
+  });
+  await goTo(page, await idx(page, 'theorem'));
+  await settle(page);
+  const t = await tinted();
+  assert.equal(t['rgb(240, 172, 95)'], 'ABBC', `AB and BC are gold: ${JSON.stringify(t)}`);
+  assert.equal(t['rgb(238, 143, 198)'], 'AC', `AC is pink: ${JSON.stringify(t)}`);
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i);
+    await settle(page);
+    // each beat turns on only the names its figure draws in color: never more than three
+    const on = await page.evaluate(() => [...window.player.tint.keys()]);
+    assert.ok(on.length <= 3, `beat ${i}: ${on.join(' ')}`);
+    for (const c of Object.keys(await tinted())) assert.ok(!['rgb(131, 193, 103)', 'rgb(252, 98, 85)'].includes(c), `beat ${i} tints with green or red`);
+  }
   await ctx.close();
 });
 
@@ -186,6 +245,10 @@ test('proof: five rows, the last reason blank until the guess, then filled with 
   assert.match(t, /AB\+BC=\(b−a\)\+\(c−b\)=c−a/);
   assert.match(t, /AB=\|a−b\|=b−aBC=\|b−c\|=c−b/);
   assert.match(t, /AC=\|a−c\|=c−a/);
+  // step 1 states the given A-B-C that the definition needs
+  assert.match(t, /IfA-B-C:a<b<cora>b>c/);
+  // the caption tints AB + BC gold and AC pink, as in the table
+  assert.match(await capText(b.page), /AB\+BC/);
   await b.ctx.close();
 });
 
@@ -197,9 +260,21 @@ test('the proof is written one step per screen before the guess', async () => {
     await page.waitForTimeout(1200);
     return page.evaluate(() => [...new Set([...document.querySelectorAll('[data-row]')].filter((e) => e.textContent.trim()).map((e) => e.getAttribute('data-row')))]);
   };
+  assert.deepEqual(await rowsAt('idea'), [], 'the question comes before any row');
+  assert.match(norm(await stageText(page)), /\?/, 'a question mark over the gold bar');
+  assert.doesNotMatch(norm(await stageText(page)), /numbersgrow/, 'no direction is chosen before step 2');
+  assert.match(await capText(page), /^In a proof the coordinates are letters that stand for any numbers\./);
   assert.deepEqual(await rowsAt('proof-plan'), ['s1']);
+  assert.match(await capText(page), /To remove the absolute value, we need the bigger of a and b\. Step 1, the definition/);
+  assert.doesNotMatch(norm(await stageText(page)), /numbersgrow/, 'the case is chosen only in step 2');
   assert.deepEqual(await rowsAt('proof-step2'), ['s1', 's2']);
+  assert.match(await capText(page), /^Take the case a<b<c\. Step 2/);
+  assert.match(norm(await stageText(page)), /numbersgrow/, 'the arrow comes with the case a < b < c');
   assert.deepEqual(await rowsAt('proof-step3'), ['s1', 's2', 's3']);
+  const s3 = () => page.evaluate(() => document.querySelector('[data-row="s3"][data-cell="s"]').textContent.replace(/[\s\u200b]+/g, ''));
+  assert.doesNotMatch(await s3(), /\)=c/, 'step 3 first shows only the sum of the two parts');
+  assert.deepEqual(await rowsAt('proof-cancel'), ['s1', 's2', 's3']);
+  assert.match(await s3(), /\(c−b\)=c−a/, 'then the b’s cancel and c − a is left');
   assert.deepEqual(await rowsAt('proof-step4'), ['s1', 's2', 's3', 's4']);
   assert.match(await text(page, '#caption'), /^Step 4/);
   await ctx.close();
@@ -263,13 +338,13 @@ test('no red cross on any guess beat but the last: a wrong pick elsewhere is onl
   await ctx.close();
 });
 
-test('resolve: back to the map, 417 + 516 ≠ 923, and the zoom shows Las Vegas just off the line', async () => {
+test('resolve: back to the map, 417 + 516 = 933 vs 923, and the zoom shows Las Vegas just off the line', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'resolve'));
   await settle(page);
   await page.waitForFunction(() => /just off the line/.test(document.getElementById('labels').innerText), null, { timeout: 40000 });
   const t = norm(await stageText(page));
-  assert.match(t, /417\+516=933.{1,2}923/);
+  assert.match(t, /417\+516=933vs923/);
   assert.match(t, /LasVegas/);
   assert.match(await capText(page), /^Back to the map\. If Las Vegas were exactly between, the theorem says 417\+516 would be 923\. It’s 933: Las Vegas is only nearly between\./);
   await ctx.close();

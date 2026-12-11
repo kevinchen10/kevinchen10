@@ -77,9 +77,8 @@ export const ACT = {
   cross: { right: dragAll(CROSS_DRAGS) },
   why: { right: clickSel('[data-opt="supp"]'), wrong: clickSel('[data-opt="comp"]'), other: clickSel('[data-opt="subst"]') },
   converse: { right: clickSel('[data-opt="false"]'), wrong: clickSel('[data-opt="true"]') },
-  algebra: { right: clickSel('[data-opt="d104"]'), wrong: clickSel('[data-opt="d136"]'), other: clickSel('[data-opt="d76"]') },
   'your-turn': { right: clickSel('[data-opt="d45"]'), wrong: clickSel('[data-opt="d90"]'), other: clickSel('[data-opt="d135"]') },
-  'two-r': { right: clickSel('[data-opt="right2"]'), wrong: clickSel('[data-opt="atR"]'), other: clickSel('[data-opt="ray"]') },
+  'two-r': { right: clickSel('[data-opt="right2"]'), wrong: clickSel('[data-opt="straight2"]'), other: clickSel('[data-opt="twiceAOD"]') },
 };
 // go to a guess beat, make the guess, press Continue and wait for the reveal to finish
 export async function guessAndReveal(page, id, kind = 'right', extra = 1500) {

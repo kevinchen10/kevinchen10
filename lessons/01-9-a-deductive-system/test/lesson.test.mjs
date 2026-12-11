@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
 
-const GUESS = ['italian', 'card-terms', 'sufficient', 'consistent', 'your-turn'];
+const GUESS = ['italian', 'sufficient', 'consistent', 'your-turn'];
 const VAGUE = /tap your answer|tap\.$|drag the card\b|sort them\.$/i;
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 42, 'the quote and 41 designed beats');
+  assert.equal(beats.length, 44, 'the quote and 43 designed beats');
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id), 'duplicate id ' + b.id); ids.add(b.id);
@@ -29,10 +29,10 @@ test('the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   assert.deepEqual(ids, ['quote', 'dictionary', 'loop', 'circular', 'italian-dict', 'italian', 'card', 'words-tree', 'supercheck', 'undefined', 'proofs', 'postulates',
-    'base', 'build', 'theorems', 'system', 'card-kinds', 'card-terms', 'card-theorem', 'game', 'game-map', 'dice', 'sufficient', 'sufficient-name',
-    'rules2', 'grid', 'grid-cover', 'consistent', 'consistent-name', 'confess', 'swap-dice', 'swap', 'boddy', 'boddy-hint', 'your-turn', 'boddy-marks',
+    'base', 'build', 'theorems', 'system', 'card-kinds', 'card-link', 'card-theorem', 'game', 'game-map', 'dice', 'sufficient', 'sufficient-name',
+    'rules2', 'grid', 'grid-example', 'grid-cover', 'consistent', 'consistent-name', 'confess', 'swap-game', 'swap', 'boddy', 'boddy-stall', 'boddy-hint', 'your-turn', 'boddy-marks',
     'boddy-system', 'resolve', 'quote-again', 'takeaway', 'teaser', 'teaser-words']);
-  assert.equal(ids.length, 42, 'quote + 41 designed beats');
+  assert.equal(ids.length, 44, 'quote + 43 designed beats');
   await ctx.close();
 });
 
@@ -114,29 +114,8 @@ test('every guess beat keeps Continue locked until the learner acts', async () =
     assert.equal(await nextLocked(page), true, `${id} is open before a guess`);
     await page.evaluate(() => document.getElementById('next').click());
     assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking', `${id} moved on without a guess`);
-    if (id !== 'card-terms') {
-      await ACT[id].right(page);
-      assert.equal(await nextLocked(page), false, `${id} is still locked after a guess`);
-    }
-  }
-  await ctx.close();
-});
-
-test('the card sort stays locked until all four cards are placed', async () => {
-  const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'card-terms'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
-  const dragTo = async (card, bin) => {
-    const c = (s) => page.evaluate((q) => { const e = document.querySelector(q); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, s);
-    const a = await c(`[data-card="${card}"]`), t = await c(`[data-bin="${bin}"]`);
-    await page.mouse.move(...a); await page.mouse.down();
-    for (let s = 1; s <= 8; s++) await page.mouse.move(a[0] + (t[0] - a[0]) * s / 8, a[1] + (t[1] - a[1]) * s / 8);
-    await page.mouse.up(); await page.waitForTimeout(450);
-  };
-  const plan = [['c1', 'def'], ['c2', 'post'], ['c3', 'def'], ['c4', 'post']];
-  for (let k = 0; k < 4; k++) {
-    await dragTo(...plan[k]);
-    assert.equal(await nextLocked(page), k < 3, `after ${k + 1} cards Continue should be ${k < 3 ? 'locked' : 'open'}`);
+    await ACT[id].right(page);
+    assert.equal(await nextLocked(page), false, `${id} is still locked after a guess`);
   }
   await ctx.close();
 });

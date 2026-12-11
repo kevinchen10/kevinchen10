@@ -5,12 +5,12 @@ import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines,
 const GUESS = ['how-wide', 'backwards', 'mantis', 'your-turn'];
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'mouth', 'lips', 'point-numbers', 'how-wide', 'slide', 'coordinate', 'difference', 'why-subtract', 'stinkbug', 'stinkbug-numbers', 'negative', 'backwards', 'abs-value', 'absolute', 'names', 'formula', 'mantis-line', 'mantis', 'mantis-sums', 'mantis-why', 'every-number', 'decimals', 'confess', 'perfect', 'postulate-def', 'postulate', 'part1', 'part2', 'part3', 'part4', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'mouth', 'lips', 'point-numbers', 'how-wide', 'slide', 'coordinate', 'difference', 'why-subtract', 'stinkbug', 'stinkbug-numbers', 'negative', 'backwards', 'one-step', 'abs-value', 'absolute', 'names', 'formula', 'any-two', 'mantis-line', 'mantis', 'mantis-sums', 'mantis-why', 'every-number', 'decimals', 'confess', 'perfect', 'postulate-def', 'postulate', 'part1', 'part2', 'part3', 'part4', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 34 designed beats');
+  assert.deepEqual(beats.map((b) => b.id), IDS, 'the quote and 36 designed beats');
   for (const b of beats) {
     // the opening quote has no narration, and its answer is optional
     const need = b.id === 'quote' ? ['teach', 'ask'] : ['learn', 'teach', 'ask', 'answer'];
@@ -189,6 +189,12 @@ test('backwards: S is at 13 and B at 8; the −5 pick is told a distance is neve
 test('absolute value is defined (|−5| = 5) before it is used; both orders give 5; then the general form', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'backwards', 'right', 200);
+  // a pause first: one step that turns −5 into 5? (absolute value is not named yet)
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => document.body.dataset.beatId === 'one-step' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
+  assert.match(await text(page, '#caption'), /one step that turns −5 into 5/);
+  assert.doesNotMatch(await text(page, '#caption'), /absolute/i);
+  await page.waitForTimeout(400);
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForFunction(() => document.body.dataset.beatId === 'abs-value' && document.body.dataset.mode === 'done', null, { timeout: 60000 });
   await page.waitForTimeout(500);
@@ -206,7 +212,7 @@ test('absolute value is defined (|−5| = 5) before it is used; both orders give
   await goTo(page, await idx(page, 'names'));
   await settle(page);
   await page.waitForTimeout(300);
-  assert.match(await text(page, '#caption'), /distance from point/);
+  assert.match(await text(page, '#caption'), /means the distance from/);
   await goTo(page, await idx(page, 'formula'));
   await settle(page);
   await page.waitForTimeout(300);
@@ -231,7 +237,8 @@ test('mantis: MA is 13 and AT is 14, and a learner who says "equal" is told the 
   await page.waitForTimeout(500);
   assert.match(await text(page, '#caption'), /subtracting a negative adds/);
   const t = norm(await stageText(page));
-  assert.match(t, /MA=\|[−-]7[−-]\([−-]20\)\|=13/);
+  // MA's row ends rewritten in place: subtracting −20 became adding 20
+  assert.match(t, /MA=\|[−-]7\+20\|=13/);
   assert.match(t, /AT=\|7[−-]\([−-]7\)\|=14/);
   await ctx.close();
 });
@@ -293,7 +300,7 @@ test('resolve: back to the dog, the ruler has moved, the card says mouth: 3 inch
   const t = await stageText(page);
   assert.match(t, /mouth:/);
   assert.match(t, /3\sinches\s+wide/);
-  assert.match(t, /6\s*[−-]\s*3\s*=\s*3/, 'the brace follows the ruler: 6 − 3 = 3');
+  assert.match(t, /7\s*[−-]\s*4\s*=\s*3/, 'the brace follows the ruler: 7 − 4 = 3');
   await ctx.close();
 });
 
@@ -346,7 +353,7 @@ test('resolve on a phone in teaching mode: her card and the brace label do not o
     await page.waitForFunction(() => /wide/.test(document.getElementById('labels').innerText), null, { timeout: 30000 });
     await page.waitForTimeout(1200);
     const boxes = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => +getComputedStyle(e).opacity > 0.5).map((e) => { const r = e.getBoundingClientRect(); return { s: e.textContent.replace(/\s+/g, ''), l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
-    const brace = boxes.find((b) => /6[−-]3=3/.test(b.s));
+    const brace = boxes.find((b) => /7[−-]4=3/.test(b.s));
     const card = boxes.filter((b) => /mouth:|3inches|wide/.test(b.s));
     assert.ok(brace && card.length, `brace label and card text found at ${vp.width}: ${JSON.stringify(boxes.map((b) => b.s))}`);
     for (const c of card) assert.ok(c.r <= brace.l || c.l >= brace.r || c.b <= brace.t || c.t >= brace.b, `${c.s} overlaps the brace label at ${vp.width}`);
@@ -421,11 +428,12 @@ test('first-timer wording: the hook ruler, the doubled numbers, the new B, small
   assert.match(g.mouth.learn, /long marks are 1 inch apart/);
   assert.match(g['point-numbers'].learn, /^The 6 and the 9 now show twice/);
   assert.doesNotMatch(g['point-numbers'].learn, /own number/);
-  assert.match(g.names.learn, /numbers this time, not lines/);
+  assert.match(g.names.learn, /^Written alone, \$AB\$ means the distance/);
+  assert.match(g.names.learn, /segment .*AB.* was the piece of line/);
   assert.match(g.coordinate.learn, /started at 6 and 9/);
   assert.match(g.stinkbug.learn, /Eight new points spell STINKBUG; this \$B\$ is not the dog’s lip/);
   assert.match(g['stinkbug-numbers'].learn, /points’ coordinates/);
-  assert.match(g.negative.learn, /Reading from \$S\$ to \$B\$/);
+  assert.match(g.negative.learn, /Going from \$S\$ to \$B\$, end minus start gives 8 − 13 = −5/);
   assert.match(g['abs-value'].learn, /^A line through 0: numbers left of 0 are negative/);
   assert.match(g.absolute.learn, /no need to pick the bigger number/i);
   assert.match(g['postulate-def'].learn, /^Like the rules last lesson/);
@@ -469,7 +477,7 @@ test('on a phone the slid hook ruler keeps its 12 inside the nav arrows (coordin
   }
   await goTo(page, await idx(page, 'slide'));
   await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
-  await dragRuler(page, [3, -0.6], [9, -0.6]); // as far right as a phone lets it go
+  await dragRuler(page, [5, -0.6], [11, -0.6]); // as far right as a phone lets it go (the phone frame starts at x = 2.6)
   await page.waitForTimeout(300);
   const { t, ins } = await twelve();
   assert.ok(t.length === 1 && t[0].r <= 360 - ins.right, `after a long drag the 12 at ${JSON.stringify(t)}`);
@@ -520,4 +528,101 @@ test('on a phone the sums 8 − 13 (negative, teaching mode) and |15 − (−15)
   assert.ok(c.length === 1 && c[0] === 1, `caption sums: ${c}`);
   assert.match(await text(l.page, '#caption'), /three steps of 5 up to 0, then three more/);
   await l.ctx.close();
+});
+
+test('any two points: the points glide through the cases and both orders of the rule update live and agree', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'any-two'));
+  await settle(page);
+  await page.waitForFunction(() => /AB=.9.6.=.6.9.=3/.test(document.getElementById('labels').innerText.replace(/\s+/g, '').replace(/∣/g, '|')), null, { timeout: 60000 });
+  const t = norm(await stageText(page));
+  assert.match(t, /AB=\|9[−-]6\|=\|6[−-]9\|=3/, 'A ends at 9 and B at 6');
+  assert.match(t, /AB=\|a[−-]b\|=\|b[−-]a\|/, 'the rule stays on screen');
+  await ctx.close();
+});
+
+test('captions are color-linked: coordinates teal and distances gold, at most three tinted names, never before a guess', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  // tinted names in the caption: plain-text spans, and runs of same-colored sibling glyphs in KaTeX (AB is drawn as two glyphs)
+  const tinted = () => page.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll('#caption .tint, #caption .katex [style*="color"]')) {
+      if (e.parentElement.closest('[style*="color"]')) continue;
+      const prev = e.previousElementSibling, col = getComputedStyle(e).color;
+      if (prev && prev.matches('[style*="color"]') && getComputedStyle(prev).color === col && out.length) out[out.length - 1][0] += e.textContent.trim();
+      else out.push([e.textContent.trim(), col]);
+    }
+    return out;
+  });
+  await goTo(page, await idx(page, 'coordinate')); await settle(page);
+  const c = await tinted();
+  for (const w of ['coordinate', '4', '7']) assert.ok(c.some(([s, col]) => s === w && col === tealish), `${w} is teal in the caption: ${JSON.stringify(c)}`);
+  for (const id of ['how-wide', 'your-turn']) {
+    await goTo(page, await idx(page, id));
+    await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+    assert.deepEqual(await tinted(), [], `${id}: nothing is tinted before the guess`);
+  }
+  const n = await page.evaluate(() => window.LESSON.beats.length);
+  for (let i = 1; i < n; i++) {
+    await goTo(page, i); await settle(page);
+    const names = new Set((await tinted()).map(([s]) => s));
+    assert.ok(names.size <= 3, `beat ${i}: ${[...names]}`);
+  }
+  await ctx.close();
+});
+
+// ---- second review: the fixes a first-time reader asked for
+
+const goldish = 'rgb(240, 172, 95)';
+test('mantis-why: braces of 20 and 7 sit under the copies, and MA’s row turns into MA = 20 − 7 = 13', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'mantis-why')); await settle(page);
+    await page.waitForFunction(() => /MA=20[−-]7=13/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 60000 });
+    await page.waitForTimeout(300);
+    const b = await boxes(page);
+    assert.ok(!b.some((x) => /\+20/.test(x.s.replace(/\s+/g, ''))), `the |−7 + 20| row is gone at ${vp.width}`);
+    const l20 = b.find((x) => x.s === '20' && x.c === goldish), l7 = b.find((x) => x.s === '7' && x.c === goldish);
+    const c13 = b.filter((x) => x.s === '13' && x.c === goldish), c14 = b.filter((x) => x.s === '14' && x.c === goldish);
+    assert.ok(l20 && l7, `gold 20 and 7 brace labels at ${vp.width}: ${JSON.stringify(b.map((x) => x.s))}`);
+    for (const c of [...c13, ...c14]) for (const l of [l20, l7]) assert.ok(apart(c, l), `${l.s} overlaps ${c.s} at ${vp.width}`);
+    for (const x of b) assert.ok(x.b <= vp.height && x.t >= 0, `${x.s} is on screen at ${vp.width}`);
+    await ctx.close();
+  }
+});
+
+test('your turn: |15 − (−15)| = 30 is written first, then rewritten in place as 15 + 15 = 30', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await guessAndReveal(page, 'your-turn', 'right', 300);
+  await page.waitForFunction(() => /=15\+15=30/.test(document.getElementById('labels').innerText.replace(/\s+/g, '')), null, { timeout: 60000 });
+  await page.waitForTimeout(300);
+  const rows = (await boxes(page)).filter((x) => /15.*\(.*15\)/.test(x.s));
+  assert.equal(rows.length, 1, `one row with |15 − (−15)|: ${JSON.stringify(rows.map((r) => r.s))}`);
+  await ctx.close();
+});
+
+test('phones: the slide direction says to drag right; the endless ruler prints no number under the arrows', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    if (vp === PHONE) {
+      await goTo(page, await idx(page, 'slide'));
+      await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+      assert.match(await text(page, '#caption'), /Drag the outlined ruler strip to the right/);
+    }
+    await goTo(page, await idx(page, 'postulate-def')); await settle(page); await page.waitForTimeout(400);
+    const ins = await page.evaluate(() => window.scene.baseInsets);
+    for (const x of (await boxes(page)).filter((x) => /^[−-]?\d+$/.test(x.s))) assert.ok(x.l >= ins.left && x.r <= vp.width - ins.right, `${x.s} at ${Math.round(x.l)}–${Math.round(x.r)} sits under an arrow at ${vp.width}`);
+    await ctx.close();
+  }
+});
+
+test('abs-value: the caption’s −5 is teal like the point’s number and its 5 gold like the brace', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'abs-value')); await settle(page);
+  const cols = await page.evaluate(() => [...document.querySelectorAll('#caption .katex [style*="color"]')].filter((e) => !e.parentElement.closest('[style*="color"]')).map((e) => [e.textContent.trim(), getComputedStyle(e).color]));
+  // KaTeX draws −5 as two teal glyphs, − and 5; the 5 after the equals sign is gold
+  const i = cols.findIndex(([s, c]) => /^[−-]$/.test(s) && c === tealish);
+  assert.ok(i >= 0 && cols[i + 1][0] === '5' && cols[i + 1][1] === tealish, JSON.stringify(cols));
+  assert.ok(cols.some(([s, c], k) => k !== i + 1 && s === '5' && c === goldish), JSON.stringify(cols));
+  await ctx.close();
 });

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, PAIRS, joinPairs, guessAndReveal } from './util.mjs';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, PAIRS, joinPairs, dragWorld, B_PLACES } from './util.mjs';
 
-const GUESS = ['posts', 'odd-post', 'tripod', 'true-false', 'six', 'your-turn'];
+const GUESS = ['posts', 'abc', 'six', 'your-turn'];
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
-const ORDER = ['quote', 'nazca', 'how', 'post', 'swing', 'posts', 'point', 'endless', 'many', 'rule1', 'odd-post', 'collinear', 'tripod', 'plane', 'rule2', 'flat', 'true-false', 'hinge', 'cross', 'bent', 'count', 'five-lines', 'six', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const ORDER = ['quote', 'nazca', 'how', 'post', 'swing', 'posts', 'point', 'endless', 'many', 'undefined', 'rule1', 'any-two', 'abc', 'collinear', 'plane', 'rule2', 'hinge', 'flat', 'cross', 'bent', 'one-line', 'once', 'count', 'five-lines', 'six', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -102,24 +102,40 @@ test('every guess beat keeps Continue locked until the learner acts', async () =
     assert.equal(await nextLocked(page), true, `${id} is open before a guess`);
     await page.evaluate(() => document.getElementById('next').click());
     assert.equal(await page.evaluate(() => document.body.dataset.mode), 'asking', `${id} moved on without a guess`);
-    if (id !== 'true-false') {
-      await ACT[id].right(page);
-      assert.equal(await nextLocked(page), false, `${id} is still locked after a guess`);
-    }
+    await ACT[id].right(page);
+    assert.equal(await nextLocked(page), false, `${id} is still locked after a guess`);
   }
   await ctx.close();
 });
 
-test('the true-or-false sort stays locked until all four cards are placed', async () => {
+test('any two points: the line follows B, and Continue opens only after three places apart', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'true-false'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
-  const { dragCard } = await import('./util.mjs');
-  const plan = [['c1', 'true'], ['c2', 'false'], ['c3', 'true'], ['c4', 'false']];
-  for (let k = 0; k < 4; k++) {
-    await dragCard(page, ...plan[k]);
-    assert.equal(await nextLocked(page), k < 3, `after ${k + 1} cards Continue should be ${k < 3 ? 'locked' : 'open'}`);
-  }
+  await goTo(page, await idx(page, 'any-two'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 60000 });
+  assert.equal(await nextLocked(page), true);
+  assert.match(await stageText(page), /places tried: 0 of 3/);
+  // the line runs through A and the new B after a drag
+  const onLine = () => page.evaluate(() => {
+    const s = window.scene, str = s.mobs.filter((m) => m.constructor.name === 'PathMob' && m.style.stroke === '#ffffff' && m.pts.length === 2 && m.space !== 'hud');
+    return str.map((m) => m.pts);
+  });
+  await dragWorld(page, B_PLACES[0], B_PLACES[1]);
+  const lines = await onLine();
+  const through = (pts, q) => Math.abs((pts[1][0] - pts[0][0]) * (q[1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (q[0] - pts[0][0])) / Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) < 0.05;
+  assert.ok(lines.some((pts) => through(pts, [-1.9, 0.6]) && through(pts, B_PLACES[1])), 'a line passes through A and the dragged B');
+  assert.match(await stageText(page), /places tried: 1 of 3/);
+  await dragWorld(page, B_PLACES[1], [-4.6, 1.9]); // too close to the last place: not counted, and the caption says why
+  assert.match(await stageText(page), /places tried: 1 of 3/);
+  assert.match(await text(page, '#caption'), /close to one you tried/);
+  await dragWorld(page, [-4.6, 1.9], B_PLACES[2]);
+  assert.match(await text(page, '#caption'), /Does rule one hold for any two points/, 'a counted drop brings the direction back');
+  assert.equal(await nextLocked(page), true, 'two places are not enough');
+  await dragWorld(page, B_PLACES[2], B_PLACES[3]);
+  assert.match(await stageText(page), /places tried: 3 of 3/);
+  assert.equal(await nextLocked(page), false, 'three places open Continue');
+  assert.match(await text(page, '#caption'), /never a second one/);
+  await page.evaluate(() => document.getElementById('next').click());
+  await page.waitForFunction(() => window.LESSON.beats[+document.body.dataset.beat].id === 'abc', null, { timeout: 10000 });
   await ctx.close();
 });
 

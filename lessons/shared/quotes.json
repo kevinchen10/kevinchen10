@@ -108,7 +108,7 @@
     "who": "Archimedes (c. 287–212 BC)",
     "source": "On the Sphere and Cylinder, Book I, first assumption (trans. T. L. Heath, 1897)",
     "attributed": false,
-    "ask": "San Francisco, Las Vegas and Santa Fe sit nearly on one line. Why does a stop in Las Vegas add almost nothing to the trip, while a stop far off the line adds a lot?",
+    "ask": "San Francisco, Las Vegas and Santa Fe sit nearly on one line. Why does bending the path through Las Vegas add almost nothing, while a bend far off the line adds a lot?",
     "answer": "If B is between A and C, then AB + BC = AC. A point off the line makes a bent path, and the straight path is the shortest, so AB + BC is more than AC."
   },
   "02-5-line-segments": {
@@ -132,8 +132,8 @@
     "who": "Euclid (fl. 300 BC)",
     "source": "Elements, Book I, Definition 8 (trans. T. L. Heath, 1908)",
     "attributed": false,
-    "ask": "Euclid’s angle needs two lines that “do not lie in a straight line”. Do opposite rays RU and RN form an angle for Euclid? For us?",
-    "answer": "Not for Euclid: they lie in one straight line. For us, yes: an angle is any pair of rays with the same endpoint, so opposite rays form one."
+    "ask": "Euclid’s angle needs two lines that do not lie in a straight line. Could two rays pointing opposite ways form an angle for him?",
+    "answer": "Not for Euclid: together they lie in one straight line. This lesson will answer differently: two rays with the same endpoint always form an angle, even when they point opposite ways."
   },
   "03-2-the-protractor-postulate": {
     "text": "All half-lines having the same end-point can be numbered so that number differences measure angles.",
@@ -164,8 +164,8 @@
     "who": "Proclus (412–485)",
     "source": "Commentary on the First Book of Euclid’s Elements, on Proposition I.15 (trans. Ivor Thomas, Greek Mathematical Works I, 1939)",
     "attributed": false,
-    "ask": "Cross two pencils and slowly turn one. Which of the four angles grow and shrink together, and which trade off?",
-    "answer": "Opposite angles grow and shrink together and stay matched, as Thales saw. Neighbouring angles trade off: one gains what the other loses. The lesson shows why both must happen."
+    "ask": "Picture two straight lines crossing, and slowly turn one. Which of the four angles grow and shrink together, and which trade off?",
+    "answer": "Opposite angles grow and shrink together and stay matched, as Thales saw. Neighboring angles trade off: one gains what the other loses. The lesson shows why both must happen."
   },
   "03-6-parallel-and-perpendicular-lines": {
     "text": "Out of nothing I have created a strange new universe.",

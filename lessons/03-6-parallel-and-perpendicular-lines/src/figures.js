@@ -3,7 +3,7 @@
 (function (root) {
   const { Line, Poly, Label, Anim, AnimGroup, LaggedStart, Create, FadeIn, FadeOut, Transform } = E;
   const C = root.CUBE;
-  const K = { text: '#ffffff', muted: '#888888', par: '#8c93f5', perp: '#f0ac5f', neither: '#ee8fc6', guess: '#ffff00', truth: '#58c4dd' };
+  const K = { text: '#ffffff', muted: '#888888', par: '#8c93f5', perp: '#f0ac5f', neither: '#ee8fc6', lav: '#c08ce8', guess: '#ffff00', truth: '#58c4dd' };
   const HID = '7 6';
 
   // a smooth curve through the points (Catmull-Rom), as a list of points

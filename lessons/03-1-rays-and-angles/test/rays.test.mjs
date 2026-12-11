@@ -54,3 +54,17 @@ test('four rays from a point make six angles: every pair, opposite rays included
   assert.equal(R.countAngles(2), 1);
   assert.equal(R.countAngles(3), 3);
 });
+
+test('place: a point of line AB is at A, at B, between them, beyond B, or on the far side of A; only the last is off ray AB', () => {
+  // A at -4, B at 2, as on the lesson's line
+  assert.equal(R.place(-6, -4, 2), 'before');
+  assert.equal(R.place(-1, -4, 2), 'between');
+  assert.equal(R.place(5, -4, 2), 'beyond');
+  assert.equal(R.place(-3.95, -4, 2, 0.12), 'A');
+  assert.equal(R.place(2.1, -4, 2, 0.12), 'B');
+  // it reads along the line, so it works when B is left of A (ray BA)
+  assert.equal(R.place(-6, 2, -4), 'beyond');
+  assert.equal(R.place(5, 2, -4), 'before');
+  for (const k of ['A', 'B', 'between', 'beyond']) assert.equal(R.onRay(k), true, k);
+  assert.equal(R.onRay('before'), false);
+});

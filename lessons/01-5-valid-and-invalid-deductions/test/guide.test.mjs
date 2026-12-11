@@ -10,8 +10,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
 const IDS = ['quote', 'trial', 'fact', 'black-evidence', 'black-guess', 'as-if-then', 'euler', 'regions', 'place-black', 'black-why', 'white-evidence', 'place-white',
-  'argument', 'deduction', 'valid', 'which-valid', 'fold-black', 'black-converse', 'fold-white', 'two-arguments',
-  'letters', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns', 'confess', 'hidden-if', 'sort-args', 'sort-why',
+  'break-it', 'argument', 'deduction', 'valid', 'which-valid', 'fold-idea', 'fold-black', 'black-converse', 'fold-white', 'two-arguments',
+  'letters', 'letters-fold', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns', 'confess',
   'classroom', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {

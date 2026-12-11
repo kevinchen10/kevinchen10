@@ -59,7 +59,6 @@
   FIG.tag = (ctx, p, tex, o = {}) => new Label(tex, { at: p, dx: (o.dx || 0) * ctx.uiScale, dy: (o.dy ?? -22) * ctx.uiScale, size: o.size ?? (ctx.narrow ? 17 : 19), color: o.color || K.text, z: o.z ?? 25 });
 
   // The Earth, the Moon, the mirror and the laser. Returns the mobs by group; nothing is added to the scene.
-  const STARS = [[-9.1, 3.8], [-6.5, 3.5], [-3.6, 3.9], [-1.2, 2.9], [0.6, 4.1], [4.6, 3.8], [7.0, 4.1], [9.7, 1.5], [8.4, -0.9], [9.9, -2.2], [6.7, -2.5], [1.8, -2.3], [-2.4, -2.6], [-5.1, -2.7], [-8.7, -2.5], [-9.3, 2.5], [4.3, 3.1]];
   const COAST = [
     [[-8.1, 0.9], [-7.7, 1.25], [-7.2, 0.85], [-7.35, 0.3], [-7.9, 0.2]],
     [[-6.5, -0.4], [-6.1, -0.9], [-6.4, -1.4], [-7.0, -1.25], [-7.1, -0.7]],
@@ -81,7 +80,6 @@
   FIG.moonArt = () => {
     const circle = (c, r, o) => new Arc(c, r, 0, 360, Object.assign({ stroke: K.text, width: 2, n: 96, z: 4 }, o));
     return {
-      stars: STARS.map((p) => new Dot(p, { r: 1.8, style: { fill: K.muted, stroke: 'none' }, z: 1 })),
       earth: circle(EARTH.c, EARTH.r),
       coast: COAST.map((pts) => Poly(smooth(pts), { closed: true, stroke: K.muted, width: 1.5, z: 3 })),
       moon: circle(MOON.c, MOON.r),
@@ -90,7 +88,7 @@
       tube: Line([RAYS.A[0] - 0.5, 0], RAYS.A, { stroke: K.text, width: 6, z: 5, cap: 'butt' }),
     };
   };
-  FIG.moonList = (a) => [a.stars, a.earth, a.coast, a.moon, a.craters, a.mirror, a.tube].flat();
+  FIG.moonList = (a) => [a.earth, a.coast, a.moon, a.craters, a.mirror, a.tube].flat();
 
   // Two lines crossing at A: four rays named C, E, T, R. Rays are fan rays (arrowheads, dots, names).
   FIG.crossing = (scene) => AN.fan(scene, {

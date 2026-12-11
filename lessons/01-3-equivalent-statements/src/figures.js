@@ -1,5 +1,5 @@
-// Line art for "Equivalent Statements": busts at the tea table, a teapot and cup, a sleeper, a thermometer's pieces,
-// a snorkel and a crouching friend. All stroke-only drawings in a 100 x 100 box (y down), drawn on with Create.
+// Line art for "Equivalent Statements": busts at the tea table, a teapot and cup, a sleeper, and the three friends
+// and the bird of the closing teaser. All stroke-only drawings in a 100 x 100 box (y down), drawn on with Create.
 (function (root) {
   // the head and shoulders of someone sitting at a table; the shoulders end at y = 92, the tabletop
   const head = (cx = 50, cy = 32, r = 13) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
@@ -14,8 +14,6 @@
     dormouse: 'M14 92 C14 62 86 62 86 92 M20 62 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M22 48 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M34 50 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M24 63 h7 M16 63 L12 66',
     teapot: 'M22 58 C22 40 74 40 74 58 C74 72 66 78 48 78 C30 78 22 72 22 58 Z M74 52 C90 50 92 66 74 66 M22 54 L8 44 M40 40 L56 40 M48 40 L48 33',
     cup: 'M24 40 L72 40 L72 62 C72 80 24 80 24 62 Z M72 47 C90 47 90 66 72 66 M32 86 H64',
-    // a snorkel: a mouthpiece, a long tube and a little valve on top
-    snorkel: 'M14 88 C4 88 4 72 14 72 H30 C38 72 38 88 30 88 H14 Z M38 80 H60 C70 80 74 72 74 60 V16 M66 16 H82 M68 8 H80 L82 16 M66 16 L68 8',
     // a friend crouching with hands over the head
     crouch: 'M50 56 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M44 52 C38 46 46 42 56 44 M40 60 C42 76 46 86 56 88 H72 M66 66 C72 74 74 82 72 88 M36 88 H56',
     // a person with the head tipped back, looking up

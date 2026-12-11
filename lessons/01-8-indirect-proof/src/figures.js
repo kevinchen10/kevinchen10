@@ -1,5 +1,5 @@
-// Line art for "Indirect Proof": a stone wall with two arched doors, a young man, a lady and a tiger, a fan of playing
-// cards with the four suit symbols, a tailor with a coat and a pair of pants, and a few small helpers for zigzags and boxes.
+// Line art for "Indirect Proof": a stone wall with two arched doors, a young man, a lady and a tiger, a tailor with a
+// coat and a pair of pants, and a few small helpers for zigzags and boxes.
 // All drawings are new and stroke-only. Pictures are drawn into boxes of 100 x 100 "art units" (y down) and placed
 // with art(d, { at, h, w }); the doors are built from points so that a door leaf can swing open.
 (function (root) {
@@ -59,13 +59,6 @@
     coat: 'M30 10 L12 24 L16 62 L27 60 L27 94 L73 94 L73 60 L84 62 L88 24 L70 10 L58 16 L50 42 L42 16 Z M50 42 L50 94 O 44 58 1.6 O 44 74 1.6',
     // a pair of pants: waistband, two legs
     pants: 'M26 6 L74 6 L79 96 L56 96 L50 38 L44 96 L21 96 Z M26 14 L74 14',
-    // the four suits
-    heart: 'M50 90 C8 58 10 20 32 20 C42 20 50 28 50 36 C50 28 58 20 68 20 C90 20 92 58 50 90 Z',
-    diamond: 'M50 6 L86 50 L50 94 L14 50 Z',
-    spade: 'M50 6 C90 40 92 62 68 64 C60 65 53 61 50 56 C50 70 54 82 62 92 L38 92 C46 82 50 70 50 56 C47 61 40 65 32 64 C8 62 10 40 50 6 Z',
-    club: 'O 50 28 17 O 29 58 17 O 71 58 17 M50 56 C50 74 47 84 38 94 L62 94 C53 84 50 74 50 56',
-    // a football with laces
-    ball: 'E 50 50 44 26 M50 28 L50 72 M40 38 L60 38 M38 46 L62 46 M38 54 L62 54 M40 62 L60 62',
   };
 
   // ---------------------------------------------------------------- doors
@@ -96,10 +89,6 @@
     return pts;
   }
   const rectPts = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-  // a card standing upright, or turned by ang (radians) about its bottom middle point `at`; w x h world units
-  function cardPts(at, w, h, ang = 0) {
-    return [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => [at[0] + x * Math.cos(ang) - y * Math.sin(ang), at[1] + x * Math.sin(ang) + y * Math.cos(ang)]);
-  }
 
-  root.FIG = { K, ART, art, parse, archPts, leafPts, line, poly, zigPts, rectPts, cardPts };
+  root.FIG = { K, ART, art, parse, archPts, leafPts, line, poly, zigPts, rectPts };
 })(window);

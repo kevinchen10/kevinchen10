@@ -1,12 +1,17 @@
-// "Arguments with Two Premises": the opening quote, then 36 beats, written for someone meeting the topic for the first time:
+// "Arguments with Two Premises": the opening quote, then 37 beats, written for someone meeting the topic for the first time:
 // every sentence, picture and word is on screen before a caption names it or asks about it, and each idea gets its own beat. Every beat carries its own guide {learn, teach, ask, answer};
 // the teacher's guide is built from them.
 // Colors: quantity a (the first term of a chain) is teal, b (the middle term) gold, c (the last term) pink, in every sentence,
 // every circle and every map outline: in the Tiger-Lily's argument a is "the bed is too soft", b "the flowers are asleep",
 // c "they don't talk"; in the map argument a is Whangamata, b Auckland, c New Zealand.
+// The captions use the same colors (LESSON.tint, then ctx.tint as each picture comes and goes): a phrase or letter drawn teal, gold
+// or pink on screen is that color in the words too, never more than three tinted quantities in one caption.
+// A sentence built from others moves their words into place (flyWords: the conclusion takes its words from the premises; the
+// Who's Who premise swaps its halves, then loses its two "not"s), and the conclusion in letters takes a from the first premise
+// and c from the second (TransformMatchingTex).
 // Each beat clears the stage itself (or keeps what it says it keeps), so replaying the beats up to any step rebuilds the same picture.
 (function (root) {
-  const { Text, Dot, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, Shift } = E;
+  const { Text, Label, PathMob, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Indicate, Shift, Track } = E;
   const FG = root.FIG;
   const { K, art } = FG;
   const S = {};
@@ -31,22 +36,6 @@
   const hide = (list) => { for (const m of live(list)) m.style.opacity = 0; };
   // run an animation to its end at once
   function settle(ctx, anim) { anim.begin(ctx.scene); anim.finish(); ctx.scene.render(); }
-  // LG.ifThen forgets the position of a word it drops while that word is still fading out, which crashes the next frame in a live run:
-  // pin the words that are about to go where they stand
-  const pin = (it, words) => { for (const m of it.mobs) if (m.scene && words.includes(String(m.content))) { const p = m.at(); m.at = () => p; } };
-  // a stack of centered text rows. from 'top' starts at y; from 'bottom' ends at y (px). Returns the mobs, the top and bottom edge.
-  function stack(ctx, rows, y, from = 'top', gap = 8) {
-    const ui = ctx.uiScale, A = area(ctx);
-    const hs = rows.map((r) => W.measure(r.s, { size: r.size * ui, width: r.width }).h);
-    const total = hs.reduce((a, b) => a + b, 0) + gap * ui * (rows.length - 1);
-    let t = from === 'top' ? y : y - total;
-    const mobs = rows.map((r, k) => {
-      const m = Text(r.s, { space: 'hud', at: [A.cx, t + hs[k] / 2], size: r.size, width: r.width, color: r.color || K.text, z: 30 });
-      t += hs[k] + gap * ui;
-      return m;
-    });
-    return { mobs, top: from === 'top' ? y : y - total, bottom: from === 'top' ? y + total : y, h: total };
-  }
   const arrow = (from, to, o = {}) => {
     const ang = Math.atan2(to[1] - from[1], to[0] - from[0]), h = (o.head || 8) * (o.ui || 1);
     const w = (o.color || K.text);
@@ -84,7 +73,7 @@
         if (k) x += space;
         for (const t of u) {
           const m = Text(t.text, { space: 'hud', at: [x + t.w / 2, yc], size, color: t.color, z: 30 });
-          mobs.push(m); tokens.push({ mob: m, x: x + t.w / 2, y: yc, color: t.color });
+          mobs.push(m); tokens.push({ mob: m, text: t.text, x: x + t.w / 2, y: yc, color: t.color });
           x += t.w;
         }
       });
@@ -99,9 +88,6 @@
   const ifThen = (a, b, ca, cb) => [['If ', W_], [a, ca], [', then ', W_], [b, cb], ['.', W_]];
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const hgt = (it) => it.h;
-  // LG.ifThen, used only where a sentence rearranges itself (the letters a and b)
-  const sentence = (ctx, spec, at, o = {}) => LG.ifThen(ctx.scene, Object.assign({ form: o.form || 'if-then' }, spec), { at, space: 'hud', size: o.size ?? fs(ctx), width: o.width ?? Math.min(area(ctx).w, 760 * ctx.uiScale), align: o.align });
-  const ihgt = (it) => it.bounds().h;
   // one Euler diagram in the world, its labels at the angles that keep them on the stage
   function euler(ctx, circles, layout, center, R) {
     return LG.euler(ctx.scene, { circles, layout, center, R, labelSize: ctx.narrow ? 14 : 16 });
@@ -118,8 +104,9 @@
   const M1 = ifs('you live in Whangamata', 'you live in Auckland', K.a, K.b);
   const M2 = ifs('you live in Auckland', 'you live in New\u00a0Zealand', K.b, K.c);
   const M3 = [['So: if ', W_], ['you live in Whangamata', K.a], [', ', W_], ['you live in New\u00a0Zealand', K.c], ['.', W_]];
-  // the letters, colored by what they stand for
+  // the letters, colored by what they stand for (as words, and as KaTeX)
   const lt = (x) => [x, { a: K.a, b: K.b, c: K.c }[x]];
+  const TA = `\\textcolor{${K.a}}{a}`, TB = `\\textcolor{${K.b}}{b}`, TC = `\\textcolor{${K.c}}{c}`;
   const ARR = [' → ', W_];
   const chain = (...xs) => xs.flatMap((x, k) => (k ? [ARR, lt(x)] : [lt(x)]));
   const pair = (p, q) => [...chain(...p), [', ', W_], ...chain(...q)];
@@ -143,6 +130,66 @@
   const goldOf = (r) => r.tokens.filter((t) => t.color === K.b).map((t) => t.mob);
   const inked = (...lists) => live(lists);
   const ringAt = (ctx, t, r = 8) => FG.ring([t.x, t.y], r * ctx.uiScale, { space: 'hud', stroke: K.muted, width: 2, z: 32 });
+
+  // ---------------------------------------------------------------- a sentence built by moving words
+  // Pair the words of two sentences (rich() tokens) the way a diff does: the longest run of equal words first (case ignored),
+  // then the next longest among what is left, so a phrase that changes places moves as one piece.
+  function pairWords(A, B) {
+    const eq = (i, j) => A[i].text.toLowerCase() === B[j].text.toLowerCase();
+    const usedA = new Set(), usedB = new Set(), pairs = [];
+    for (;;) {
+      let best = null;
+      for (let i = 0; i < A.length; i++) {
+        for (let j = 0; j < B.length; j++) {
+          let k = 0;
+          while (i + k < A.length && j + k < B.length && !usedA.has(i + k) && !usedB.has(j + k) && eq(i + k, j + k)) k++;
+          if (k && (!best || k > best.k || (k === best.k && Math.abs(i - j) < Math.abs(best.i - best.j)))) best = { i, j, k };
+        }
+      }
+      if (!best) return pairs;
+      for (let m = 0; m < best.k; m++) { pairs.push([best.i + m, best.j + m]); usedA.add(best.i + m); usedB.add(best.j + m); }
+    }
+  }
+  const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  const mix = (c0, c1, a) => { if (c0 === c1) return c1; const p = hex(c0), q = hex(c1); return '#' + p.map((v, k) => Math.round(v + (q[k] - v) * a).toString(16).padStart(2, '0')).join(''); };
+  // The words of `dst` fly in from the matching words of `src` (the tokens of several sentences may be joined); a word of `dst`
+  // with no partner fades in where it stands. Without o.keep the source words hand over to the new ones (a word with no partner
+  // fades out) and leave the stage; with o.keep the sources stay as they are and copies fly from them.
+  function flyWords(scene, srcTokens, dst, o = {}) {
+    const pairs = pairWords(srcTokens, dst.tokens), from = new Map(pairs.map(([i, j]) => [j, i]));
+    const lost = o.keep ? [] : srcTokens.filter((_, i) => !pairs.some((p) => p[0] === i));
+    const ui = scene.uiScale || 1;
+    let ready = false;
+    return Track((a) => {
+      if (!ready) {
+        ready = true;
+        scene.add(...dst.mobs);
+        if (!o.keep) for (const [i] of pairs) srcTokens[i].mob.style.opacity = 0;
+      }
+      dst.tokens.forEach((t, j) => {
+        const i = from.get(j), m = t.mob;
+        if (i === undefined) { m.at = [t.x, t.y]; m.style.opacity = Math.max(0, 2 * a - 1); return; }
+        const s0 = srcTokens[i], dx = t.x - s0.x, lift = Math.min(36, Math.abs(dx) * 0.12) * ui;
+        m.at = [s0.x + dx * a, s0.y + (t.y - s0.y) * a - lift * Math.sin(Math.PI * a)];
+        m.color = mix(s0.color, t.color, a);
+        m.style.opacity = 1;
+      });
+      for (const t of lost) t.mob.style.opacity = 1 - Math.min(1, 2 * a);
+      if (a >= 1 && !o.keep) for (const t of srcTokens) scene.remove(t.mob);
+      scene.requestRender();
+    }, { runTime: o.runTime ?? 1.5 });
+  }
+
+  // ---------------------------------------------------------------- caption tints
+  // added by the beat that first draws the words in color and taken away when their picture goes
+  const TT = {
+    lily: [['soft bed', K.a, 'text'], ['asleep', K.b, 'text'], ['don’t talk', K.c, 'text']],
+    letters: [['a', K.a, 'tex'], ['b', K.b, 'tex'], ['c', K.c, 'tex']],
+    map: [['Whangamata', K.a, 'text'], ['Auckland', K.b, 'text'], ['New Zealand', K.c, 'text']],
+    who: [['Who’s Who', K.a, 'text'], ['know what’s what', K.b, 'text'], ['where’s where', K.c, 'text']],
+    sp: [['jungle', K.a, 'text'], ['cheetahs', K.b, 'text'], ['can’t play cards', K.c, 'text']],
+  };
+  const off = (list) => list.map(([p]) => [p, null]);
 
   // ---------------------------------------------------------------- the garden
   const GARDEN = [-0.3, -0.95, 14.3, 6.8];
@@ -223,11 +270,12 @@
 
   // 4 --------------------------------------------------------------------
   beat('lily-argument', {
-    learn: 'Her reasoning as two if-thens, like those in earlier lessons; the second she leaves unsaid. Each phrase keeps its color.',
+    learn: 'Her reasoning as two if-thens, as in earlier lessons (she leaves the second unsaid). Each phrase gets one color, the same in both.',
     teach: 'The Lily’s reasoning as two if-thens.',
     ask: 'What are the two if-then sentences?',
     answer: 'If the bed is too soft, the flowers are asleep. If the flowers are asleep, they don’t talk.',
   }, async (ctx) => {
+    ctx.tint(TT.lily); // the phrases are drawn in color from here on, so the words name them in color too (color names stay white)
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale;
     const rows = (S.rows = layoutRows(ctx, [{ parts: L1 }, { parts: L2 }], { size: n ? 17 : 22, gap: 14, width: Math.min(area(ctx).w, 760 * ui) }));
@@ -253,7 +301,7 @@
 
   // 6 --------------------------------------------------------------------
   beat('third', {
-    learn: 'Join the start of the first to the end of the second, skipping the gold, and you get a third if-then, written under the line.',
+    learn: 'Take the start of the first and the end of the second, skipping the gold: they slide down into a third if-then, under the line.',
     teach: 'A third if-then: soft bed, no talking.',
     ask: 'What does the third if-then say?',
     answer: 'If the bed is too soft, the flowers don’t talk.',
@@ -265,13 +313,15 @@
     const y = rows.bottom + 12 * ui;
     const rule = hline(ctx, rows.cx - rows.width / 2, rows.cx + rows.width / 2, y, { stroke: K.text, width: 1.6 });
     const third = (S.third = rich(ctx, L3, [rows.cx, y + 12 * ui], { size: n ? 17 : 22, width: rows.width }));
-    await ctx.play(Create(rule, { runTime: 0.5 }), third.show());
+    await ctx.play(Create(rule, { runTime: 0.5 }));
+    // the teal words come down from the first premise and the pink ones from the second; the premises stay
+    await ctx.play(flyWords(ctx.scene, [...rows[0].tokens, ...rows[1].tokens], third, { keep: true, runTime: 1.6 }));
   });
 
   // 7 --------------------------------------------------------------------
   beat('follows-guess', {
     learn: 'Suppose the first two are true. Must the third be true too? Tap one of the two boxes below, then the arrow at right (check).',
-    teach: 'Tap a box below: must the third be true?',
+    teach: 'Tap one of two answers: must it hold?',
     ask: 'If both premises are true, must the conclusion be true?',
     answer: 'Yes.',
   }, async (ctx) => {
@@ -283,6 +333,9 @@
     const ok = pick === 'must';
     ctx.say(ok ? 'It must. Circles will show why.' : 'It feels like a leap, but it’s forced. Circles will show why.', 'It must hold. Now the circles.');
     await ctx.play(w.reveal('must'));
+    // a real tail after the reveal: the sentence in question pulses
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.third.mobs, { scale: 1.08, runTime: 0.9 }));
   });
 
   // 8 --------------------------------------------------------------------
@@ -301,7 +354,7 @@
     await wipe(ctx, 0.7);
     // the two premises small at the top, with room kept for the third under them
     const legend = (S.legend = layoutRows(ctx, [{ parts: L1 }, { parts: L2 }, { parts: L3 }], { size: n ? 14 : 17, gap: 6, width: Math.min(A.w, 760 * ui) }));
-    const top = Math.ceil(legend.bottom - A.y0 + 12 * ui);
+    const top = (S.circTop = Math.ceil(legend.bottom - A.y0 + 12 * ui));
     const R = (S.R = n ? 2.9 : 2.8);
     const circles = [
       { id: 'g', label: 'asleep', color: K.b, angle: 90 },
@@ -328,7 +381,7 @@
     await ctx.play(eu.morph(MERGED), FadeOut(eu.label('h'), { runTime: 0.4 }));
     await ctx.wait(0.3);
     // the teal name moves from under its circle (where it would run into the circle's outline) to the middle of it
-    const R = S.R, soft = Text('soft bed', { at: [R * MERGED.a.c[0], R * MERGED.a.c[1]], size: ctx.narrow ? 11 : 15, color: K.a, z: 30 });
+    const R = S.R, soft = (S.soft = Text('soft bed', { at: [R * MERGED.a.c[0], R * MERGED.a.c[1]], size: ctx.narrow ? 11 : 15, color: K.a, z: 30 }));
     await ctx.play(eu.remove('h'), FadeOut(eu.label('a'), { runTime: 0.4 }), FadeIn(soft, { runTime: 0.6 }));
   });
 
@@ -348,10 +401,80 @@
     await ctx.play(FadeOut(ghost, { runTime: 0.8 }), S.legend[2].show());
   });
 
+  // 10b ------------------------------------------------------------------
+  // move it and watch: the three circles again, live. The white dot is the middle of the teal circle. Teal must stay inside gold
+  // (the first premise) and gold inside pink (the second), so pulling teal against gold's edge pushes gold along, and gold stops
+  // at pink's edge. One line under the picture reads whether teal is inside pink. Continue opens once gold has met pink's edge.
+  beat('try-break', {
+    learn: 'Does that hold however the circles sit? Drag the white dot in teal to pull it out of pink. The premises keep teal in gold, gold in pink.',
+    teach: 'Drag the white dot: can teal escape?',
+    ask: 'Can the teal circle get out of the pink one, if teal must stay inside gold and gold inside pink?',
+    answer: 'No. Pulled hard, teal pushes gold, and gold stops at pink’s edge; teal can’t leave gold, so it never leaves pink.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), R = S.R, eu = S.eu;
+    const rp = R * MERGED.c.r, rg = R * MERGED.g.r, rt = R * MERGED.a.r;
+    const st = (S.live = { g: [R * MERGED.g.c[0], R * MERGED.g.c[1]], t: [R * MERGED.a.c[0], R * MERGED.a.c[1]], wall: false });
+    const ringPts = (c, r) => Array.from({ length: 96 }, (_, k) => { const a = 2 * Math.PI * k / 96; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+    const circle = (c, r, color, z) => { const m = new PathMob(ringPts(c(), r), { closed: true, stroke: color, width: 2.5, z }); m.addUpdater((x) => { x.pts = ringPts(c(), r); }); return m; };
+    const pink = circle(() => [0, 0], rp, K.c, 8), gold = circle(() => st.g, rg, K.b, 10), teal = circle(() => st.t, rt, K.a, 12);
+    const lsz = n ? 13 : 15;
+    // the gold name sits in the widest part of gold's ring, on the side away from teal
+    const goldAt = () => {
+      let ux = st.g[0] - st.t[0], uy = st.g[1] - st.t[1] + 0.05 * R;
+      const d = Math.hypot(st.g[0] - st.t[0], st.g[1] - st.t[1]), u = Math.hypot(ux, uy) || 1;
+      ux /= u; uy /= u;
+      const k = (Math.max(0, rt - d) + rg) / 2;
+      return [st.g[0] + ux * k, st.g[1] + uy * k];
+    };
+    const labs = [
+      Text('don’t talk', { at: [0, rp], valign: 'bottom', dy: -6, size: n ? 14 : 16, color: K.c, z: 30 }),
+      Text('asleep', { at: goldAt, size: lsz, color: K.b, z: 30 }),
+      Text('soft bed', { at: () => [st.t[0], st.t[1] + 0.17 * R], size: n ? 11 : 15, color: K.a, z: 30 }),
+    ];
+    // the teal name shrinks with the picture so it stays inside the teal circle (teaching mode makes text larger, not circles)
+    const perPx = W.measure('soft bed', { size: 20 }).w / 20, chord = 2 * Math.sqrt(rt * rt - (0.2 * R) ** 2);
+    labs[2].addUpdater((m, sc) => { m.size = Math.max(9, Math.min(n ? 11 : 15, (chord * sc.cam.s * 0.8) / (perPx * (sc.uiScale || 1)))); });
+    // the readout under the picture
+    const sz = n ? 15 : 17, lineH = sz * ui * 1.5, bottom = Math.ceil(lineH + 14 * ui);
+    const read = Text('teal inside pink: yes', { space: 'hud', at: [A.cx, A.y1 - bottom / 2], size: sz, color: K.text, z: 30 });
+    // the picture of the last step trades places with the live one (the same circles, so nothing seems to change), then gold comes back
+    ctx.scene.remove(...eu.mobs, S.soft);
+    ctx.scene.add(pink, teal, labs[0], labs[2]);
+    const w = (S.drag = W.dragPoint(ctx.scene, st.t.slice(), { bounds: [-rp, -rp, rp, rp], label: 'The white dot in the teal circle: drag it' }));
+    w.mobs[2].el.setAttribute('data-drag', 'pt');
+    await ctx.play(ctx.frame(eu.region(), { insets: { top: S.circTop, bottom }, pad: 6, runTime: 0.8 }), Create(gold, { runTime: 1 }), Write(labs[1], { runTime: 0.7 }));
+    if (ctx.rebuilding) { ctx.scene.add(read); w.lock(); return; }
+    await ctx.play(FadeIn(read, { runTime: 0.5 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
+    let told = false;
+    w.on((v) => {
+      // teal's middle may be at most rg - rt from gold's; pulled farther, gold follows, but gold's middle stays within rp - rg of pink's
+      const dt = Math.hypot(v[0] - st.g[0], v[1] - st.g[1]);
+      if (dt > rg - rt) { const k = (dt - (rg - rt)) / dt; st.g = [st.g[0] + (v[0] - st.g[0]) * k, st.g[1] + (v[1] - st.g[1]) * k]; }
+      const dg = Math.hypot(st.g[0], st.g[1]);
+      if (dg > rp - rg) { st.g = [st.g[0] * (rp - rg) / dg, st.g[1] * (rp - rg) / dg]; st.wall = true; }
+      const d2 = Math.hypot(v[0] - st.g[0], v[1] - st.g[1]);
+      const q = d2 > rg - rt ? [st.g[0] + (v[0] - st.g[0]) * (rg - rt) / d2, st.g[1] + (v[1] - st.g[1]) * (rg - rt) / d2] : v;
+      st.t = q.slice();
+      if (Math.hypot(q[0] - v[0], q[1] - v[1]) > 1e-6) { w.setDraft(q); return; }
+      if (st.wall && !told) {
+        told = true;
+        try { ctx.say('Gold hits pink’s edge and stops, and teal can’t leave gold. So teal stays in pink, wherever you pull it.', 'Teal never leaves pink.'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => st.wall });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
   // 11 -------------------------------------------------------------------
   // the Lily's three sentences with their names, then the same three in letters
   beat('premises', {
-    learn: 'These form an *argument* (last lesson): it starts from two *premises*; what follows is its *conclusion*, a second use of that word.',
+    learn: 'These form an *argument*: the two it starts from are its *premises*; the one that follows is its *conclusion*, as in the last lesson.',
     teach: 'Two premises and a conclusion.',
     ask: 'What are the premises of the Lily’s argument, and what is its conclusion?',
     answer: 'Premises: if the bed is too soft, the flowers are asleep; if they are asleep, they don’t talk. Conclusion: if the bed is too soft, they don’t talk.',
@@ -366,12 +489,11 @@
     const ry = rows[1].y + rows[1].hh + tagH + 13 * ui;
     const rule = hline(ctx, rows.cx - width / 2, rows.cx + width / 2, ry, { stroke: K.text });
     const big = n ? 24 : 30;
-    const lets = [chain('a', 'b'), chain('b', 'c'), chain('a', 'c')].map((p, k) => {
-      const probe = rich(ctx, p, [rows.cx, 0], { size: big, width });
-      return rich(ctx, p, [rows.cx, rows[k].y + (rows[k].hh - probe.h) / 2], { size: big, width });
-    });
+    // the three lines in letters, each centered on its sentence (KaTeX, so the conclusion can take its letters from the premises)
+    const texs = [`${TA}\\to ${TB}`, `${TB}\\to ${TC}`, `${TA}\\to ${TC}`];
+    const lets = texs.map((t, k) => new Label(t, { space: 'hud', at: [rows.cx, rows[k].y + rows[k].hh / 2], size: big, color: W_, z: 30 }));
     const word = Text('syllogism', { space: 'hud', at: [rows.cx, rows.bottom - (n ? 18 : 22) * ui], size: n ? 28 : 34, color: K.text, z: 30 });
-    S.syl = { rows, tags, rule, lets, word, big };
+    S.syl = { rows, tags, rule, lets, texs, word, big };
     await ctx.play(rows[0].show(), Write(tags[0], { runTime: 0.5 }));
     await ctx.play(rows[1].show(), Write(tags[1], { runTime: 0.5 }));
     await ctx.play(Create(rule, { runTime: 0.4 }), rows[2].show(), Write(tags[2], { runTime: 0.6 }));
@@ -379,24 +501,29 @@
 
   // 12 -------------------------------------------------------------------
   beat('letters', {
-    learn: 'The circles used only how the phrases nest, not their words. So write teal as $a$, gold $b$, pink $c$, and → for “if … then”, as before.',
+    learn: 'The circles never used what the phrases mean. So use letters: teal $a$, gold $b$, pink $c$. The conclusion keeps $a$ and $c$.',
     teach: 'The argument in letters.',
-    ask: 'Why write the argument in letters?',
-    answer: 'The pattern works for any phrases at all: a → b and b → c give a → c, whatever a, b and c say.',
+    ask: 'Why write the argument in letters, and where do the conclusion’s letters come from?',
+    answer: 'The pattern works for any phrases at all: a → b and b → c give a → c. Its a is the first premise’s start, its c the second’s end.',
   }, async (ctx) => {
+    ctx.tint(TT.letters); // the letters are drawn in their colors from here on
     ctx.say();
     const { rows, lets } = S.syl;
     await ctx.wait(0.3);
     await ctx.play(FadeOut(inked(rows.map((r) => r.mobs)), { runTime: 0.5 }));
-    await ctx.play(LaggedStart(lets.map((l) => l.show()), { lagRatio: 0.35 }));
+    await ctx.play(LaggedStart([Write(lets[0], { runTime: 0.7 }), Write(lets[1], { runTime: 0.7 })], { lagRatio: 0.4 }));
+    await ctx.wait(0.3);
+    // the conclusion is built from the premises: a and the arrow leave the first, c the second, and the gold b stays behind
+    const blank = new Label('', { space: 'hud', at: lets[2].at.slice(), size: S.syl.big, color: W_, z: 30 });
+    await ctx.play(TransformMatchingTex(blank, lets[2], { extra: [lets[0], lets[1]], runTime: 1.3 }));
   });
 
   // 13 -------------------------------------------------------------------
   beat('syllogism', {
-    learn: 'An argument of this form is called a *syllogism* (say “SILL-uh-jiz-um”): $a \\to b$ and $b \\to c$, so $a \\to c$.',
+    learn: 'Any argument with this pattern is called a *syllogism* (say “SILL-uh-jiz-um”): $a \\to b$ and $b \\to c$, so $a \\to c$.',
     teach: 'This form is called a syllogism.',
     ask: 'What is a syllogism?',
-    answer: 'An argument of the form a → b, b → c, therefore a → c.',
+    answer: 'Any argument with the pattern a → b, b → c, so a → c.',
   }, async (ctx) => {
     ctx.say();
     await ctx.wait(0.2);
@@ -411,70 +538,13 @@
     answer: 'The conclusion of one must be the hypothesis of the other.',
   }, async (ctx) => {
     ctx.say();
-    const { lets, big } = S.syl;
-    const bs = [lets[0], lets[1]].flatMap((l) => l.tokens.filter((t) => t.mob.content === 'b'));
-    const rings = bs.map((t) => ringAt(ctx, t, big * 0.62));
+    const { lets, texs, big } = S.syl, ui = ctx.uiScale;
+    // where the b sits in each premise: the end of the first line, the start of the second
+    const tw = (t) => W.measure(t, { tex: true, size: big * ui }).w, wb = tw(TB);
+    const bs = [{ x: lets[0].at[0] + tw(texs[0]) / 2 - wb / 2, y: lets[0].at[1] }, { x: lets[1].at[0] - tw(texs[1]) / 2 + wb / 2, y: lets[1].at[1] }];
+    const rings = bs.map((t) => ringAt(ctx, t, big * 0.55));
     await ctx.play(Create(rings, { runTime: 0.7 }));
-    await ctx.play(Indicate(bs.map((t) => t.mob), { runTime: 1 }));
-  });
-
-  // 15 -------------------------------------------------------------------
-  const PAIRS = [
-    { id: 'p1', text: '\\textcolor{#5cd0b3}{a}\\to\\textcolor{#f0ac5f}{b},\\ \\ \\textcolor{#f0ac5f}{b}\\to\\textcolor{#ee8fc6}{c}', tag: 'a→b, b→c' },
-    { id: 'p2', text: '\\textcolor{#5cd0b3}{a}\\to\\textcolor{#f0ac5f}{b},\\ \\ \\textcolor{#5cd0b3}{a}\\to\\textcolor{#ee8fc6}{c}', tag: 'a→b, a→c' },
-    { id: 'p3', text: '\\textcolor{#5cd0b3}{a}\\to\\textcolor{#ee8fc6}{c},\\ \\ \\textcolor{#f0ac5f}{b}\\to\\textcolor{#ee8fc6}{c}', tag: 'a→c, b→c' },
-    { id: 'p4', text: '\\textcolor{#f0ac5f}{b}\\to\\textcolor{#ee8fc6}{c},\\ \\ \\textcolor{#5cd0b3}{a}\\to\\textcolor{#f0ac5f}{b}', tag: 'b→c, a→b' },
-  ].map((c) => Object.assign(c, { tex: true }));
-  const PAIR_BINS = [{ id: 'syl', text: 'chains' }, { id: 'no', text: 'doesn’t chain' }];
-  const PAIR_KEY = { p1: 'syl', p2: 'no', p3: 'no', p4: 'syl' };
-  beat('which-pairs', {
-    learn: 'Four cards, each a pair of premises in letters. Which pairs chain? Drag each card onto a bin below, then the arrow at right (check).',
-    teach: 'Drag each card onto a bin below.',
-    ask: 'Which pairs chain, and why does the last one count?',
-    answer: 'a → b with b → c, and b → c with a → b: the order the two premises are written in does not matter.',
-  }, async (ctx) => {
-    ctx.say();
-    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
-    await wipe(ctx, 0.7);
-    const w = (S.sorter = W.sorter(ctx.scene, PAIRS.map((c) => Object.assign({}, c)), PAIR_BINS, {}));
-    await ctx.play(w.show());
-    await ctx.ask(w, { default: Object.assign({}, PAIR_KEY) });
-    ctx.say('A pair chains only when one’s conclusion is the other’s hypothesis. The last pair does, once you read it in the other order.', 'Pairs that chain.');
-    await ctx.play(w.reveal(PAIR_KEY));
-    // above the sorter: the last pair turned around (here), and the shared letter of each pair that does not chain (next step)
-    const size = n ? 17 : 19, noteSize = n ? 13 : 14, colW = n ? A.w : A.w / 3;
-    const free0 = A.y0 + 6, free1 = A.y1 - w.inset().bottom - 40 * ui, blockH = n ? 3 * 58 * ui : 62 * ui;
-    const yTop = free0 + Math.max(0, (free1 - free0 - blockH) / 2);
-    const place = (k) => (n ? [A.cx, yTop + k * 58 * ui] : [A.x0 + colW * (k + 0.5), yTop]);
-    const mkItem = (k, parts, note) => {
-      const at = place(k);
-      const r = rich(ctx, parts, at, { size, width: colW - 12 });
-      const t = Text(note, { space: 'hud', at: [at[0], at[1] + r.h + 12 * ui], size: noteSize, color: K.muted, z: 30 });
-      return { r, t };
-    };
-    const i1 = mkItem(0, pair(['b', 'c'], ['a', 'b']), 'the last pair, read the other way');
-    const i1b = rich(ctx, pair(['a', 'b'], ['b', 'c']), place(0), { size, width: colW - 12 });
-    const i2 = mkItem(1, pair(['a', 'b'], ['a', 'c']), 'both start at a');
-    const i3 = mkItem(2, pair(['a', 'c'], ['b', 'c']), 'both end at c');
-    // a short gray line under each shared letter (a ring would cover the comma beside it)
-    const under = (t) => hline(ctx, t.x - 7 * ui, t.x + 7 * ui, t.y + 13 * ui, { stroke: K.muted, width: 2 });
-    S.notes = { i2, i3, rings2: i2.r.tokens.filter((t) => t.mob.content === 'a').map(under), rings3: i3.r.tokens.filter((t) => t.mob.content === 'c').map(under) };
-    await ctx.play(i1.r.show(), Write(i1.t, { runTime: 0.8 }));
-    await ctx.wait(0.3);
-    await ctx.play(FadeOut(i1.r.mobs, { runTime: 0.4 }));
-    await ctx.play(i1b.show());
-  });
-
-  // 16 -------------------------------------------------------------------
-  beat('no-link', {
-    learn: 'The other two share a letter at the same end: both start at $a$, or both end at $c$. Neither leads into the other, so nothing follows.',
-    teach: 'Why the other two pairs don’t chain.',
-    ask: 'Why do a → b and a → c not chain?',
-    answer: 'They share a hypothesis, not a link from one conclusion to the next hypothesis; nothing follows about b and c.',
-  }, async (ctx) => {
-    ctx.say();
-    const { i2, i3, rings2, rings3 } = S.notes;
-    await ctx.play(LaggedStart([i2.r.show(), Create(rings2, { runTime: 0.6 }), Write(i2.t, { runTime: 0.6 }), i3.r.show(), Create(rings3, { runTime: 0.6 }), Write(i3.t, { runTime: 0.6 })], { lagRatio: 0.3 }));
+    await ctx.play(Indicate([lets[0], lets[1]], { scale: 1.1, runTime: 1 }));
   });
 
   // 17 -------------------------------------------------------------------
@@ -486,10 +556,11 @@
     const size = n ? 15 : 18, gutter = 30 * ui;
     const colW = n ? A.w : Math.min(A.w * 0.46, 480 * ui);
     const cx = (n ? A.cx : A.x1 - colW / 2) + gutter / 2, width = colW - gutter;
-    const validRoom = (n ? 52 : 60) * ui;
+    const validRoom = (n ? 66 : 76) * ui; // the word valid, then the lamps' key under it
     const rows = layoutRows(ctx, [{ parts: M1 }, { parts: M2 }, { parts: M3 }], { cx, width, size, gaps: [12, 26], extra: validRoom, center: !n });
     const ruleY = rows[1].y + rows[1].hh + 13 * ui;
-    const P = { rows, colW, lampX: cx - width / 2 - 14 * ui, validAt: [cx, rows[2].y + rows[2].hh + validRoom / 2 + 2 * ui] };
+    const r2 = rows[2].y + rows[2].hh;
+    const P = { rows, colW, lampX: cx - width / 2 - 14 * ui, validAt: [cx, r2 + (n ? 20 : 24) * ui], keyAt: [cx, r2 + (n ? 54 : 64) * ui] };
     P.rule = hline(ctx, cx - width / 2, cx + width / 2, ruleY, { stroke: K.text });
     const sh = (key, color) => FG.blob(MAPSHAPES[key][0], MAPSHAPES[key][1], MAPSHAPES[key][2], { phase: MAPSHAPES[key][3], stroke: color, width: 2.5 });
     P.nz = sh('nz', K.c); P.auck = sh('auck', K.b); P.wh = sh('wh', K.a);
@@ -501,11 +572,12 @@
     return P;
   }
   beat('map', {
-    learn: 'A new argument, about places. This is New Zealand, a country in the Pacific. Auckland is a region of it; Whangamata is a small town.',
+    learn: 'A map. This is New Zealand, a country in the Pacific. Auckland is a region of it; Whangamata is a small town.',
     teach: 'A map of three places.',
     ask: 'As drawn, which outline sits inside which?',
     answer: 'Whangamata sits inside Auckland, and Auckland inside New Zealand.',
   }, async (ctx) => {
+    ctx.tint(TT.map); // the three places are drawn in color from here on
     ctx.say();
     await wipe(ctx, 0.7);
     const P = (S.pl = places(ctx));
@@ -540,7 +612,7 @@
     const page = new PathMob([[-4.95, -3.3], [4.95, -3.3], [4.95, 3.5], [4.1, 4.05], [-4.95, 4.05]], { closed: true, stroke: K.muted, width: 1.6, z: 2 });
     const fold = new PathMob([[4.1, 4.05], [4.1, 3.5], [4.95, 3.5]], { stroke: K.muted, width: 1.6, z: 2 });
     // what the lamps mean, under the argument
-    const key = Text('○ false   ● true', { space: 'hud', at: [P.validAt[0], P.validAt[1] + 16 * ui], size: n ? 13 : 15, color: K.muted, z: 30 });
+    const key = Text('○ false   ● true', { space: 'hud', at: P.keyAt, size: n ? 13 : 15, color: K.muted, z: 30 });
     await ctx.play(Create([page, fold], { runTime: 0.9 }), FadeIn(lamps, { runTime: 0.6 }));
     await ctx.wait(0.3);
     const dx = 4.5, dy = 0.3;
@@ -557,7 +629,7 @@
   }, async (ctx) => {
     ctx.say();
     const P = S.pl, ui = ctx.uiScale, n = ctx.narrow;
-    const valid = Text('valid', { space: 'hud', at: [P.validAt[0], P.validAt[1] - 10 * ui], size: n ? 24 : 30, color: K.text, z: 30 });
+    const valid = Text('valid', { space: 'hud', at: P.validAt, size: n ? 24 : 30, color: K.text, z: 30 });
     await ctx.wait(0.2);
     await ctx.play(Write(valid, { runTime: 0.8 }));
   });
@@ -575,28 +647,29 @@
   });
 
   // 22 -------------------------------------------------------------------
-  const WHO = 'your name is in Who’s Who', KNOW = 'you know what’s what', SURE = 'you’re sure of where’s where';
-  const WHO1 = [['If ', W_], [WHO, K.a], [', then ', W_], [KNOW, K.b], ['.', W_]];
+  // only the shared phrase is in color ("know what’s what", "sure of where’s where"); the "you" and "you’re" before it stay white
+  const WHO = 'your name is in Who’s Who';
+  const WHO1 = [['If ', W_], [WHO, K.a], [', then you ', W_], ['know what’s what', K.b], ['.', W_]];
   const WHO2 = [['If you’re ', W_], ['not', W_], [' sure of where’s where', K.c], [', then you ', W_], ['don’t', W_], [' know what’s what', K.b], ['.', W_]];
   // the second premise with its halves swapped (still with its two "not"s), then with both halves denied
   const WHO2S = [['If you ', W_], ['don’t', W_], [' know what’s what', K.b], [', then you’re ', W_], ['not', W_], [' sure of where’s where', K.c], ['.', W_]];
-  const WHO2B = [['If ', W_], [KNOW, K.b], [', then ', W_], [SURE, K.c], ['.', W_]];
-  const WHO3 = [['So: if ', W_], [WHO, K.a], [', ', W_], [SURE, K.c], ['.', W_]];
+  const WHO2B = [['If you ', W_], ['know what’s what', K.b], [', then you’re ', W_], ['sure of where’s where', K.c], ['.', W_]];
+  const WHO3 = [['So: if ', W_], [WHO, K.a], [', you’re ', W_], ['sure of where’s where', K.c], ['.', W_]];
   beat('who', {
     learn: 'Two new premises. *Who’s Who* is a book of famous people. To *know what’s what* is to be well informed; *where’s where*, to know places.',
     teach: 'Two premises about Who’s Who.',
     ask: 'What does each premise say in plain words?',
     answer: 'If you are famous enough for Who’s Who, you are well informed. If you don’t know your way around, you are not well informed.',
   }, async (ctx) => {
+    ctx.tint([...off(TT.map), ...TT.who]); // the places are gone; the new phrases are in color
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     await wipe(ctx, 0.7);
     const size = n ? 16 : 20, width = Math.min(A.w, 780 * ui);
     const rows = layoutRows(ctx, [{ parts: WHO1 }, { parts: WHO2 }], { size, width, gap: 24, top: A.y0 + 14 * ui });
-    // on a phone the rewritten rows are a little narrower, to leave room at their left for the turn arrow
-    const rw = n ? width - 56 * ui : width;
-    const rowS = rich(ctx, WHO2S, [rows.cx, rows[1].y], { size, width: rw });
-    const rowB = rich(ctx, WHO2B, [rows.cx, rows[1].y], { size, width: rw });
+    // the second premise rewritten twice, in its place: halves swapped, then both halves denied
+    const rowS = rich(ctx, WHO2S, [rows.cx, rows[1].y], { size, width });
+    const rowB = rich(ctx, WHO2B, [rows.cx, rows[1].y], { size, width });
     S.who = { rows, rowS, rowB, size, width };
     await ctx.play(rows[0].show());
     await ctx.play(rows[1].show());
@@ -604,8 +677,8 @@
 
   // 23 -------------------------------------------------------------------
   beat('who-guess', {
-    learn: 'Does one premise end where the other begins? Is there any conclusion? Tap a box below, then the arrow at right (check).',
-    teach: 'Tap a box below: is there a conclusion?',
+    learn: 'Can any conclusion be drawn from these two? Tap one of the two boxes below, then the arrow at right (check).',
+    teach: 'Tap yes or no: any conclusion?',
     ask: 'Can the two premises be made to chain?',
     answer: 'Yes, by rewriting the second premise as its contrapositive, which says the same thing.',
   }, async (ctx) => {
@@ -618,45 +691,86 @@
     ctx.say(ok ? 'Yes. As written, the second doesn’t begin where the first ends. Rewrite the second, keeping its meaning, and they chain.'
       : 'There is one. As written, the second doesn’t begin where the first ends. Rewrite the second, keeping its meaning, and they chain.', 'Rewrite the second premise.');
     await ctx.play(w.reveal('flip'));
+    // a real tail after the reveal: the premise to rewrite pulses
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.who.rows[1].mobs, { scale: 1.06, runTime: 0.9 }));
+  });
+
+  // 23b ------------------------------------------------------------------
+  // what the rewrite must do, and why the obvious attempt (swap the halves) falls short
+  beat('who-need', {
+    learn: 'The second ends in “don’t know what’s what”. To chain, it must begin with “know what’s what”. Swapping alone gives the converse.',
+    teach: 'Gold must start the second premise.',
+    ask: 'Why not simply swap the two halves of the second premise?',
+    answer: 'That gives its converse, and a converse can be false while the statement is true, so it would not say the same thing.',
+  }, async (ctx) => {
+    ctx.say();
+    const { rows } = S.who;
+    await ctx.play(S.opts.hide());
+    // the "don’t" before the gold words of the second premise, then the gold words in each
+    await ctx.play(Indicate(rows[1].tokens.filter((t) => t.text === 'don’t').map((t) => t.mob), { scale: 1.2, runTime: 0.9 }));
+    await ctx.play(Indicate(goldOf(rows[0]), { scale: 1.15, runTime: 0.9 }));
+    await ctx.play(Indicate(goldOf(rows[1]), { scale: 1.15, runTime: 0.9 }));
+    await ctx.wait(0.8);
+  });
+
+  // 23c ------------------------------------------------------------------
+  // the idea, posed as a question: which rewrite keeps the meaning?
+  beat('who-idea', {
+    learn: 'Which rewrite of an if-then always means the same as the if-then? Tap one of the three boxes below, then the arrow at right (check).',
+    teach: 'Tap one of the three rewrites below.',
+    ask: 'Which rewrite of an if-then is true exactly when the if-then is?',
+    answer: 'Its contrapositive: swap the halves and deny both. The converse and the inverse can be false while the if-then is true.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow;
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'converse', text: 'Its converse' }, { id: 'inverse', text: 'Its inverse' }, { id: 'contra', text: 'Its contrapositive' }], { size: n ? 15 : 17 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'contra' });
+    ctx.say({
+      contra: 'Yes: the contrapositive. Swap the halves, then deny both. It is true exactly when the if-then is, so it may stand in.',
+      converse: 'The converse only swaps the halves, and it can be false while the if-then is true. The contrapositive always means the same.',
+      inverse: 'The inverse only denies both halves, and it can be false while the if-then is true. The contrapositive always means the same.',
+    }[pick], 'The contrapositive means the same.');
+    await ctx.play(w.reveal('contra'));
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.who.rows[1].mobs, { scale: 1.06, runTime: 0.9 }));
   });
 
   // 24 -------------------------------------------------------------------
   beat('who-swap', {
-    learn: 'Step one: swap the halves of the second premise. What came after “then” now comes after “if”.',
+    learn: 'Step one: swap the halves of the second premise. What came after “then” now comes after “if”. On its own, that is the converse.',
     teach: 'Swap the halves of the second premise.',
     ask: 'What do you get when you swap the two halves of the second premise?',
     answer: 'If you don’t know what’s what, then you’re not sure of where’s where.',
   }, async (ctx) => {
     ctx.say();
-    const { rows, rowS, size } = S.who, A = area(ctx), ui = ctx.uiScale;
-    const t0 = rowS.tokens[0];
-    const swap = (S.who.swap = Text('↺', { space: 'hud', at: [Math.max(A.x0 + 10, t0.x - W.measure('If', { size: size * ui }).w / 2 - 16 * ui), t0.y], size: 24, color: K.text, z: 30 }));
+    const { rows, rowS } = S.who;
     // the answer boxes have done their job; the sentences get the stage
     await ctx.play(S.opts.hide());
-    await ctx.play(FadeOut(rows[1].mobs, { runTime: 0.5 }), FadeIn(swap, { runTime: 0.5 }));
-    await ctx.play(rowS.show());
+    // the two halves trade places, each moving as one piece
+    await ctx.play(flyWords(ctx.scene, rows[1].tokens, rowS, { runTime: 1.6 }));
   });
 
   // 25 -------------------------------------------------------------------
   beat('who-flip', {
-    learn: 'Now deny both halves. Denying a phrase that has “not” takes the “not” away: “don’t know” becomes “know”.',
+    learn: 'Step two: deny both halves. Denying a phrase that has “not” takes the “not” away: “don’t know” becomes “know”.',
     teach: 'Deny both halves: each “not” goes.',
     ask: 'What is “you don’t know what’s what”, denied?',
     answer: '“You know what’s what.” With both halves denied: if you know what’s what, then you’re sure of where’s where.',
   }, async (ctx) => {
     ctx.say();
     const { rowS, rowB } = S.who;
-    const nots = rowS.tokens.filter((t) => ['don’t', 'not'].includes(String(t.mob.content))).map((t) => t.mob);
+    const nots = rowS.tokens.filter((t) => ['don’t', 'not'].includes(t.text)).map((t) => t.mob);
     await ctx.wait(0.3);
     await ctx.play(Indicate(nots, { runTime: 1 }));
-    await ctx.play(FadeOut(nots, { runTime: 0.6 }));
-    // the turn arrow belonged to the swap; it goes with the swapped sentence
-    await ctx.play(FadeOut(inked(rowS.mobs.filter((m) => !nots.includes(m)), S.who.swap), { runTime: 0.4 }), rowB.show());
+    // the two "not"s fade where they stand and the other words close up
+    await ctx.play(flyWords(ctx.scene, rowS.tokens, rowB, { runTime: 1.3 }));
   });
 
   // 26 -------------------------------------------------------------------
   beat('who-contra', {
-    learn: 'Swap the halves, deny both: that makes the *contrapositive*, as in an earlier lesson. It means the same thing, so it may stand in.',
+    learn: 'Swap the halves, deny both: that is the *contrapositive* of the second premise. It means the same thing, so it may stand in.',
     teach: 'The contrapositive: it means the same.',
     ask: 'Why may the contrapositive stand in for the second premise?',
     answer: 'A statement and its contrapositive mean the same thing: one is true exactly when the other is.',
@@ -681,17 +795,18 @@
     const link = arrow([rows.cx, midY - 9 * ui], [rows.cx, midY + 9 * ui], { ui, color: K.text });
     await ctx.play(Create(link, { runTime: 0.7 }));
     await ctx.wait(0.5);
-    // the two premises stay, dimmed, over a rule; the conclusion writes on under it
+    // the two premises stay, dimmed, over a rule; the conclusion takes its teal words from the first and its pink words from the second
     const y = rows[1].y + rowB.h + 12 * ui;
     const rule = hline(ctx, rows.cx - width / 2, rows.cx + width / 2, y, { stroke: K.text, width: 1.6 });
     const rowC = rich(ctx, WHO3, [rows.cx, y + 12 * ui], { size, width });
     await ctx.play(FadeOut(inked(link, tag), { runTime: 0.6 }), Transform(inked(rows[0].mobs, rowB.mobs), { opacity: 0.45 }, { runTime: 0.6 }));
-    await ctx.play(Create(rule, { runTime: 0.5 }), rowC.show());
+    await ctx.play(Create(rule, { runTime: 0.5 }));
+    await ctx.play(flyWords(ctx.scene, [...rows[0].tokens, ...rowB.tokens], rowC, { keep: true, runTime: 1.6 }));
   });
 
   // 28 -------------------------------------------------------------------
   const JUNGLE = [-4.6, -0.3, 4.6, 3.5];
-  const SP1 = [['If ', W_], ['Captain Spaulding is in the jungle', K.a], [', ', W_], ['he can’t play cards', K.c], ['.', W_]];
+  const SP1 = [['If Captain Spaulding is ', W_], ['in the jungle', K.a], [', he ', W_], ['can’t play cards', K.c], ['.', W_]];
   const SP2 = [['Captain Spaulding ', W_], ['can’t play cards', K.c], [' if ', W_], ['there are too many cheetahs', K.b], ['.', W_]];
   const OVERLAP = { c: { c: [0, 0], r: 1 }, a: { c: [-0.2, -0.12], r: 0.36 }, b: { c: [0.2, -0.12], r: 0.36 } };
   function jungle() {
@@ -705,15 +820,16 @@
     return j;
   }
   beat('spaulding', {
-    learn: 'Two premises about Captain Spaulding, an explorer in an old film. In the second, “if” sits mid-sentence but still marks the hypothesis.',
+    learn: 'Two premises about Captain Spaulding, an explorer. In the second, “if” sits mid-sentence but still marks the hypothesis.',
     teach: 'Captain Spaulding’s two premises.',
     ask: 'What is the hypothesis of the second premise?',
     answer: '“There are too many cheetahs.” The word “if” marks it even in the middle of the sentence.',
   }, async (ctx) => {
+    ctx.tint([...off(TT.who), ...TT.sp]); // the captain's three phrases are in color now
     ctx.say();
     const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
     await wipe(ctx, 0.7);
-    const rows = layoutRows(ctx, [{ parts: SP1 }, { parts: SP2 }], { size: n ? 15 : 18, gap: 10, width: Math.min(A.w, 780 * ui), top: A.y0 + 2 });
+    const rows = (S.spRows = layoutRows(ctx, [{ parts: SP1 }, { parts: SP2 }], { size: n ? 15 : 18, gap: 10, width: Math.min(A.w, 780 * ui), top: A.y0 + 2 }));
     const top = (S.spTop = Math.ceil(rows.bottom - A.y0 + 16 * ui));
     const j = (S.jungle = jungle());
     ctx.frameNow(JUNGLE, { insets: { top }, pad: 8 });
@@ -739,11 +855,14 @@
     await ctx.play(ctx.frame(JUNGLE, { insets: Object.assign({ top: S.spTop }, w.inset()), pad: 8, runTime: 0.8 }));
     await ctx.play(w.show());
     const pick = await ctx.ask(w, { default: 'o3' });
-    const say = { o3: 'Right. Both premises end in the same place, “can’t play cards”. Neither leads into the other, so nothing follows.',
-      o1: 'Tempting: they share a phrase. But both premises end there, so neither leads into the other. Nothing follows.',
+    const say = { o3: 'Right. Both end in “can’t play cards”, with no “not” to flip, so no rewrite links them. Nothing follows.',
+      o1: 'Tempting after Who’s Who. But here both end in the very same phrase, with no “not” to remove, so no rewrite makes them chain.',
       o2: 'That reads a link that isn’t there. Both premises end in “can’t play cards”; neither leads into the other. Nothing follows.' }[pick];
     ctx.say(say, 'Both end in the same place.');
     await ctx.play(w.reveal('o3'));
+    // a real tail after the reveal: the phrase both premises end in pulses in each
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.spRows.flatMap((r) => r.tokens.filter((t) => t.color === K.c).map((t) => t.mob)), { scale: 1.12, runTime: 0.9 }));
   });
 
   // 30 -------------------------------------------------------------------
@@ -818,14 +937,17 @@
     ctx.say({
       'two-meanings': 'Yes. In the first premise, “nothing” is an empty plate. In the second, it means “not one food”: no food beats steak.',
       'false-premise': 'Both premises are believable. The trick is “nothing”: an empty plate in one, “not one food” in the other.',
-      'valid-true': 'It isn’t valid: “nothing” is an empty plate in one premise and “not one food” in the other, so nothing links them.',
+      'valid-true': 'It isn’t valid: “nothing” is an empty plate in one premise and “not one food” in the other, so the two premises don’t link.',
     }[pick], 'Two meanings of “nothing”.');
     await ctx.play(w.reveal('two-meanings'));
+    // a real tail after the reveal: the word with two meanings pulses in both premises
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.bread.rows.slice(0, 2).flatMap((r) => r.tokens.filter((t) => /^nothing$/i.test(t.text)).map((t) => t.mob)), { scale: 1.2, runTime: 0.9 }));
   });
 
   // 33 -------------------------------------------------------------------
   beat('bread-ifs', {
-    learn: 'As if-thens. “Nothing is better than steak” means no food beats steak: if a food beat it, that food couldn’t exist.',
+    learn: 'To test the link, write both as if-thens. “Nothing beats steak” means: if a food beats a really good steak, it doesn’t exist.',
     teach: 'The two premises as if-thens.',
     ask: 'How does “Nothing is better than a really good steak” become an if-then?',
     answer: 'It means no food beats the steak. So if a food were better than a really good steak, that food wouldn’t exist.',
@@ -835,7 +957,7 @@
     const B = S.bread;
     // the answer boxes have done their job, so they go with the plates
     await ctx.play(FadeOut(live([B.rows.map((r) => r.mobs), B.plates, B.bread, B.steak, B.names]), { runTime: 0.7 }), S.opts.hide());
-    const rw = (S.rw = layoutRows(ctx, [{ parts: RW1 }, { parts: RW2 }], { size: n ? 15 : 18, gap: 30, width: B.width, top: A.y0 + 6 * ui }));
+    const rw = (S.rw = layoutRows(ctx, [{ parts: RW1 }, { parts: RW2 }], { size: n ? 15 : 18, gap: 64, width: B.width, center: true }));
     await ctx.play(rw[0].show());
     await ctx.play(rw[1].show());
   });
@@ -850,10 +972,11 @@
     ctx.say();
     const ui = ctx.uiScale, rw = S.rw;
     await ctx.wait(0.3);
-    // the link between the two statements snaps: two short gray strokes with a gap
+    // the link between the two statements snaps: two gray strokes, each capped, with a gap between them
     const mid = (rw[0].y + rw[0].hh + rw[1].y) / 2, bx = rw.cx;
-    const pieces = [new PathMob([[bx, mid - 12 * ui], [bx, mid - 3 * ui]], { space: 'hud', stroke: K.muted, width: 2, z: 31 }), new PathMob([[bx, mid + 3 * ui], [bx, mid + 12 * ui]], { space: 'hud', stroke: K.muted, width: 2, z: 31 }),
-      new PathMob([[bx - 6 * ui, mid - 3 * ui], [bx + 6 * ui, mid - 3 * ui]], { space: 'hud', stroke: K.muted, width: 2, z: 31 }), new PathMob([[bx - 6 * ui, mid + 3 * ui], [bx + 6 * ui, mid + 3 * ui]], { space: 'hud', stroke: K.muted, width: 2, z: 31 })];
+    const seg = (pts) => new PathMob(pts, { space: 'hud', stroke: K.muted, width: 2.5, z: 31 });
+    const pieces = [seg([[bx, mid - 24 * ui], [bx, mid - 6 * ui]]), seg([[bx, mid + 6 * ui], [bx, mid + 24 * ui]]),
+      seg([[bx - 12 * ui, mid - 6 * ui], [bx + 12 * ui, mid - 6 * ui]]), seg([[bx - 12 * ui, mid + 6 * ui], [bx + 12 * ui, mid + 6 * ui]])];
     await ctx.play(Create(pieces, { runTime: 0.7 }));
   });
 
@@ -928,7 +1051,7 @@
 
   // 37 -------------------------------------------------------------------
   beat('teaser', {
-    learn: 'Next: not two premises but six, each setting off the next, like the parts of a ridiculous machine.',
+    learn: 'Next: not two premises but six, each setting off the next, like the parts of a machine in a Rube Goldberg cartoon.',
     teach: 'Next: Direct Proof.',
     ask: 'How many links can a chain of if-thens have?',
     answer: 'As many as you like; the next lesson builds a long one.',

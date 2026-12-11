@@ -9,9 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'reductio',
-  'doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b', 'hand', 'hand-count', 'bridge', 'bridge-why', 'confess', 'tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop',
-  'game', 'scoring', 'your-turn', 'eleven', 'check-scores', 'resolve', 'resolve-guess', 'takeaway', 'teaser', 'teaser-ask'];
+const IDS = ['quote', 'doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'need', 'idea', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'reductio',
+  'doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b', 'confess', 'tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop',
+  'game', 'scoring', 'your-turn', 'suppose-18', 'need-11', 'eleven', 'packers', 'check-scores', 'resolve', 'resolve-guess', 'takeaway', 'teaser', 'teaser-ask'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -58,13 +58,14 @@ test('guide: every step carries a question and an answer', async () => {
   await ctx.close();
 });
 
-test('guide: the summary names the four examples and the background, and never the book', async () => {
+test('guide: the summary names the three examples and the background, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
-  for (const s of ['lady', 'bridge', 'tailor', 'Packers', 'contradiction', 'pigeonhole', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
+  for (const s of ['lady', 'tailor', 'Packers', 'contradiction', 'without saying which door', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 5);
-  assert.equal(await page.$$eval('#examples li', (e) => e.length), 4);
+  assert.equal(await page.$$eval('#examples li', (e) => e.length), 3);
+  assert.doesNotMatch(text, /bridge hand|pigeonhole/i, 'the bridge hand practice is gone');
   assert.match(text, /Hardy/);
   await ctx.close();
 });
@@ -76,9 +77,9 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   assert.ok(lists.length >= 7);
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const want = ['game', 'scoring', 'your-turn', 'eleven', 'check-scores'].map((id) => ids.indexOf(id) + 1);
+  const want = ['game', 'scoring', 'your-turn', 'suppose-18', 'need-11', 'eleven', 'packers', 'check-scores'].map((id) => ids.indexOf(id) + 1);
   const fb = await page.$$eval('#examples li', (els) => els.find((e) => e.textContent.includes('Packers')).querySelector('.steps').textContent.replace(/Steps? /, '').split(',').map(Number));
-  assert.deepEqual(fb, want, 'the Bears and Packers example runs from the game to the real-score check, through the your-turn step');
+  assert.deepEqual(fb, want, 'the Bears and Packers example runs from the game to the real-score check, through the your-turn step and its proof');
   await ctx.close();
 });
 

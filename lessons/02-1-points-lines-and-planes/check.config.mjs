@@ -3,11 +3,16 @@ const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"
 const PAIRS = [['q1', 'q2'], ['q1', 'q3'], ['q1', 'q4'], ['q1', 'q5'], ['q2', 'q3'], ['q2', 'q4'], ['q2', 'q5'], ['q3', 'q4'], ['q3', 'q5'], ['q4', 'q5']];
 const pause = (h, ms = 700) => h.page.waitForTimeout(ms);
 const joinCount = async (h) => { const t = await h.screenText(); const m = t.match(/lines (\d+)/); return m ? +m[1] : -1; };
-// the true-or-false sort: drag each dealt card onto its bin, one after another
-const sort = (bins) => async (h) => {
-  for (let k = 0; k < bins.length; k++) {
-    await h.dragSel(`[data-card="c${k + 1}"]`, `[data-bin="${bins[k]}"]`);
-    await h.page.waitForTimeout(450);
+// drag the white dot at B from place to place (world points), checking the counter and the lock after each drop
+const placesRead = async (h) => (await h.screenText()).match(/places tried: (\d) of 3/)?.[1];
+const anyTwo = async (h) => {
+  const steps = [[[1.77, 0.92], [-5, 2.5], '1'], [[-5, 2.5], [-4.6, 1.9], '1'], [[-4.6, 1.9], [5, -3], '2'], [[5, -3], [-4, -3.4], '3']];
+  for (const [from, to, n] of steps) {
+    await h.drag(from, to);
+    await h.page.waitForTimeout(500);
+    if ((await placesRead(h)) !== n) h.problem(`any-two: the counter should read ${n}, it reads ${await placesRead(h)}`);
+    if (n !== '3' && !(await h.locked())) h.problem('any-two: Continue opened before three places');
+    if (n === '3' && (await h.locked())) h.problem('any-two: Continue still locked after three places');
   }
 };
 
@@ -16,9 +21,9 @@ export default {
   figure: null,
   act: {
     posts: pick('two', 'one'),
-    'odd-post': { right: (h) => h.tapWorld([1.5, 0.15]), wrong: (h) => h.tapWorld([6, 2]) },
-    tripod: pick('wobble', 'steady'),
-    'true-false': { right: sort(['true', 'false', 'true', 'false']), wrong: sort(['true', 'true', 'true', 'true']) },
+    // a drop near the last place does not count (the second step), three places apart open Continue
+    'any-two': { right: anyTwo },
+    abc: pick('no', 'yes'),
     'five-lines': {
       right: async (h) => {
         if (!/lines 0/.test(await h.screenText())) h.problem('"lines 0" not on screen');

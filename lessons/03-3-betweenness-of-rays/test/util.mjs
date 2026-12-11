@@ -72,7 +72,6 @@ export const ACT = {
   inside: { right: (p) => tapWorld(p, [2.057, 2.451]), wrong: (p) => tapWorld(p, [-1.6, 2.771]), other: (p) => tapWorld(p, [2.263, 2.263]) },
   sum: { right: async (p) => { await drag(p, [1.928, 2.298], [2.457, 1.721]); await drag(p, [2.457, 1.721], [1.026, 2.819]); await drag(p, [1.026, 2.819], [-1.928, 2.298]); } },
   proof: { right: clickSel('[data-opt="prot"]'), wrong: clickSel('[data-opt="ruler"]'), other: clickSel('[data-opt="subst"]') },
-  jade: { right: clickSel('[data-opt="d86"]'), wrong: clickSel('[data-opt="d6"]'), other: clickSel('[data-opt="d57"]') },
   bisect: { right: (p) => tapWorld(p, [1.835, 2.621]), wrong: (p) => tapWorld(p, [2.263, 2.263]), other: (p) => tapWorld(p, [-1.6, 2.771]) },
   'your-turn': { right: (p) => tapWorld(p, [-3.007, 1.094]), wrong: (p) => tapWorld(p, [1.835, 2.621]), other: (p) => tapWorld(p, [2.263, 2.263]) },
 };

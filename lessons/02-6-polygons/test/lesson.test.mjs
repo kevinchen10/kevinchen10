@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal } from './util.mjs';
+import { LAPTOP, PHONE, open, goTo, settle, idx, text, nextLocked, captionLines, directionLines, stageText, ACT, guessAndReveal, toScreen } from './util.mjs';
 
 const GUESS = ['rabbit-or-duck', 'sides', 'four-points', 'convex', 'one-vertex', 'your-turn'];
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
-const IDS = ['quote', 'dots', 'rabbit-or-duck', 'side', 'sides', 'triangle', 'quad', 'polygon', 'vertices', 'four-letters', 'monk', 'same-loop', 'four-points', 'ring', 'confess', 'endpoints', 'not-polygon', 'names', 'ngon', 'diagonal', 'diagonals', 'convex', 'concave', 'side-lines', 'side-lines-cut', 'fan5', 'fan6', 'one-vertex', 'pattern', 'n-sides', 'your-turn', 'n-triangles', 'perimeter', 'rho', 'square', 'resolve', 'caved', 'takeaway', 'teaser'];
+const IDS = ['quote', 'dots', 'rabbit-or-duck', 'side', 'sides', 'triangle', 'quad', 'polygon', 'vertices', 'four-letters', 'monk', 'same-loop', 'four-points', 'ring', 'confess', 'endpoints', 'not-polygon', 'names', 'ngon', 'diagonal', 'diagonals', 'convex', 'concave', 'one-line', 'side-lines', 'side-lines-cut', 'drag-k', 'fan5', 'fan6', 'one-vertex', 'pattern', 'n-sides', 'your-turn', 'n-triangles', 'any-n', 'perimeter', 'rho', 'square', 'four-a', 'resolve', 'caved', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
@@ -186,7 +186,7 @@ test('confess: the star’s five crossings get a question mark; the next steps g
   await ctx.close();
 });
 
-test('names: every name from the table, then n-gon in the next step; the 33-gon is named only at the end', async () => {
+test('names: every name from the table, then n-gon in the next step, shown on the rabbit-duck: n becomes 33', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'names'));
   await settle(page);
@@ -197,8 +197,12 @@ test('names: every name from the table, then n-gon in the next step; the 33-gon 
   await settle(page);
   await page.waitForTimeout(800);
   seen = await stageText(page);
-  for (const s of ['3 · triangle', '12 · dodecagon', 'n sides: n-gon']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.ok(!seen.includes('33-gon'), 'the 33-gon is named only in the resolve step');
+  for (const s of ['3 · triangle', '12 · dodecagon', '33 sides: 33-gon']) assert.ok(seen.includes(s), `lacks ${s}`);
+  assert.ok(!seen.includes('n sides: n-gon'), 'the n-gon label has turned into the 33-gon');
+  const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'ngon').guide.learn);
+  assert.match(learn, /\$n\$ sides make an \*n-gon\*\. Our rabbit-duck is a 33.gon/);
+  const names = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'names').guide.learn);
+  assert.doesNotMatch(names, /octopus/);
   await ctx.close();
 });
 
@@ -289,12 +293,82 @@ test('one vertex: an octagon makes 6 triangles from 5 diagonals; a guess of 8 is
   await ctx.close();
 });
 
-test('perimeter: the square gets rho = a + a + a + a = 4a', async () => {
+test('perimeter: the distance traveled in drawing it; the square gets rho = a + a + a + a, which becomes 4a', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'perimeter').guide.learn);
+  assert.match(learn, /The distance the pen travels/);
+  assert.doesNotMatch(learn, /fence/);
   await goTo(page, await idx(page, 'square'));
   await settle(page);
   await page.waitForTimeout(500);
-  assert.ok(norm(await stageText(page)).includes('ρ=a+a+a+a=4a'));
+  let seen = norm(await stageText(page));
+  assert.ok(seen.includes('ρ=a+a+a+a'), 'the sum of the four sides');
+  assert.ok(!seen.includes('4a'), '4a waits for the next step');
+  await goTo(page, await idx(page, 'four-a'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  seen = norm(await stageText(page));
+  assert.ok(seen.includes('ρ=4a'), 'the sum has become 4a');
+  assert.ok(!seen.includes('a+a'), 'the long sum is gone');
+  await ctx.close();
+});
+
+test('n triangles: (n − 3) + 1 becomes n − 2 under the teal n − 3 diagonals', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'n-triangles'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const seen = norm(await stageText(page));
+  assert.ok(seen.includes('n−3diagonals') && seen.includes('n−2triangles'), seen);
+  assert.ok(!seen.includes('(n−3)+1'), 'the sum has become n − 2');
+  await ctx.close();
+});
+
+test('drag K: Continue stays locked until K leaves the dent; the top line names convex or concave', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await goTo(page, await idx(page, 'drag-k'));
+    await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+    assert.match(await stageText(page), /concave: 2 side lines cut through/);
+    assert.equal(await nextLocked(page), true);
+    const narrow = await page.evaluate(() => window.scene.size.w < 700);
+    const b = narrow ? [0, -6.2] : [6, 0];
+    const from = await toScreen(page, [0.4 + b[0], -0.3 + b[1]]), to = await toScreen(page, [-3.5 + b[0], 2.5 + b[1]]);
+    await page.mouse.move(from[0], from[1]); await page.mouse.down();
+    await page.mouse.move(to[0], to[1], { steps: 8 }); await page.mouse.up();
+    await page.waitForTimeout(300);
+    assert.match(await stageText(page), /convex: no side line cuts through/);
+    assert.equal(await nextLocked(page), false);
+    assert.match(await text(page, '#caption'), /^No dent now/);
+    // a move that would make two sides cross is refused: K stays where it was
+    const bad = await toScreen(page, [1.2 + b[0], 2.9 + b[1]]);
+    await page.mouse.move(to[0], to[1]); await page.mouse.down();
+    await page.mouse.move(bad[0], bad[1], { steps: 8 }); await page.mouse.up();
+    await page.waitForTimeout(300);
+    const simple = await page.evaluate(() => { const q = window.scene.mobs.find((m) => m.closed && m.pts && m.pts.length === 4); return q ? window.POLY.isSimple(q.pts) : null; });
+    assert.equal(simple, true, 'the quadrilateral never gets crossing sides');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('any n: sliding the white dot changes n; the count reads n − 3 diagonals and n − 2 triangles; three new n open Continue', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'any-n'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  assert.ok(norm(await stageText(page)).includes('n=6:3diagonals,4triangles'));
+  assert.equal(await nextLocked(page), true);
+  for (const [a, b, want] of [[6, 9, 'n=9:6diagonals,7triangles'], [9, 3, 'n=3:0diagonals,1triangle'], [3, 12, 'n=12:9diagonals,10triangles']]) {
+    const p = await toScreen(page, [a - 7.5, -5]), q = await toScreen(page, [b - 7.5, -5]);
+    await page.mouse.move(p[0], p[1]); await page.mouse.down();
+    await page.mouse.move(q[0], q[1], { steps: 8 }); await page.mouse.up();
+    await page.waitForTimeout(250);
+    assert.ok(norm(await stageText(page)).includes(want), `${want} in ${norm(await stageText(page))}`);
+  }
+  assert.ok(norm(await stageText(page)).includes('valuesofntried:3of3'));
+  assert.equal(await nextLocked(page), false);
+  assert.match(await text(page, '#caption'), /^Every time/);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
@@ -302,8 +376,9 @@ test('your turn: n − 3; the tempting n − 1 and the n − 2 each get their ow
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await guessAndReveal(page, 'your-turn', 'right');
   assert.ok(norm(await stageText(page)).includes('n−3diagonals'));
-  assert.match(await text(page, '#caption'), /n − 3\. Of the n vertices, one is V itself and two are its neighbors/);
-  for (const [kind, re] of [['wrong', /There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3/], ['other', /n − 2 is the number of triangles \(2 fewer than the sides\)\. Diagonals skip V and its two neighbors: n − 3/]]) {
+  assert.ok(!norm(await stageText(page)).includes('(n−1)−2'), '(n − 1) − 2 has become n − 3');
+  assert.match(await text(page, '#caption'), /n − 3: V itself and its two neighbors \(joined to V by sides\) get no diagonal\. That is the gap in the table: always 3 fewer/);
+  for (const [kind, re] of [['wrong', /There are n − 1 other vertices, but the two next door are joined by sides, not diagonals: n − 3, the gap in the table/], ['other', /n − 2 is the number of triangles \(2 fewer than the sides\)\. Diagonals skip V and its two neighbors: n − 3, the gap in the table/]]) {
     await goTo(page, await idx(page, 'your-turn'));
     await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
     await ACT['your-turn'][kind](page);
@@ -337,6 +412,7 @@ test('first-timer order: each word is shown on screen before a guess or a step l
   before('triangle', 'polygon'); before('quad', 'polygon'); // the simplest cases before the general name
   before('vertices', 'four-letters'); before('monk', 'four-points'); before('same-loop', 'four-points'); // the name and the same-loop rule come before the question
   before('side-lines', 'side-lines-cut'); before('pattern', 'n-sides'); before('n-sides', 'your-turn');
+  before('one-line', 'side-lines'); before('side-lines-cut', 'drag-k'); before('your-turn', 'any-n'); before('square', 'four-a');
   before('ring', 'confess');
   before('diagonal', 'diagonals'); // one diagonal shown before "draw them all"
   before('fan5', 'one-vertex'); before('fan6', 'one-vertex'); before('pattern', 'your-turn');
@@ -349,6 +425,8 @@ test('first-timer order: each word is shown on screen before a guess or a step l
   assert.match(learn['four-points'], /Tap 1, 2, 3 or 4 below/);
   assert.match(learn['one-vertex'], /Slide the gray marker along the scale/);
   assert.match(learn['your-turn'], /Tap \$n-1\$, \$n-2\$ or \$n-3\$/);
+  assert.match(learn['drag-k'], /drag the white dot at \$K\$/);
+  assert.match(learn['any-n'], /slide the white dot along the scale/);
   assert.match(learn.triangle, /two make only a segment/);
   for (const [id, l] of Object.entries(learn)) assert.doesNotMatch(l, /tap your answer|drag the marker/i, `${id} has a vague direction`);
   // every answer step says to tap › to check
@@ -369,7 +447,7 @@ test('takeaway: before the teaser, one step lists what to keep on screen', async
   await settle(page);
   await page.waitForTimeout(800);
   const seen = await stageText(page);
-  for (const s of ['polygon', 'endpoints', 'n-gon', 'diagonal', 'n − 3', 'Convex', 'Concave', 'Perimeter', 'ρ']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
+  for (const s of ['polygon', 'endpoints', 'n-gon', 'diagonal', 'n\u00a0−\u00a03', 'n\u00a0−\u00a02', 'Convex', 'Concave', 'Perimeter', 'ρ']) assert.ok(seen.includes(s), `the takeaway lacks ${s}`);
   for (const k of ['1', '2', '3', '4', '5']) assert.ok(seen.includes(k), `the takeaway lacks row ${k}`);
   await ctx.close();
 });

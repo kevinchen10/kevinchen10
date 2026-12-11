@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-end', 'proof-subst', 'confess', 'jade-rays', 'jade-labels', 'jade-eq', 'jade-add', 'jade-solve', 'jade', 'bisect', 'bisects', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
+const IDS = ['quote', 'zones', 'time-zones', 'date-line', 'easy', 'hard', 'er-ed', 'ex-ray', 'inside', 'x-coord', 'three-rays', 'abc', 'definition', 'flip', 'angles', 'measures', 'sum', 'theorem', 'proof-intro', 'proof', 'proof-add', 'proof-end', 'proof-subst', 'confess', 'bisect', 'bisects', 'halves', 'bisector-theorem', 'your-turn', 'resolve', 'sweep', 'six-pm', 'six-pm-coords', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -59,7 +59,7 @@ test('guide: the summary names the concepts and examples of this lesson, and nev
   for (const s of ['Betweenness of Rays Theorem', 'Angle Bisector Theorem', 'time zones', 'Wantzel', 'Gauss', '4x + 5', '1884']) assert.ok(text.includes(s), `lacks ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 5);
-  assert.equal(await page.$$eval('#examples li', (e) => e.length), 5);
+  assert.equal(await page.$$eval('#examples li', (e) => e.length), 4);
   await ctx.close();
 });
 
@@ -67,7 +67,7 @@ test('guide: concept and example step numbers point at real steps and ascend', a
   const { ctx, page } = await open();
   const n = await page.evaluate(() => window.LESSON.beats.length);
   const lists = await page.$$eval('.steps', (els) => els.map((e) => e.textContent.replace(/Steps? /, '').split(',').map(Number)));
-  assert.ok(lists.length >= 10);
+  assert.ok(lists.length >= 9); // five concepts and four examples
   for (const l of lists) { assert.ok(l.every((x) => x >= 1 && x <= n), `${l}`); assert.deepEqual(l, [...l].sort((a, b) => a - b)); }
   await ctx.close();
 });

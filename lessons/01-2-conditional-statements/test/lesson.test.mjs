@@ -65,7 +65,6 @@ async function dragSel(page, from, to) {
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
   await page.mouse.up();
 }
-const regions = (a, b, c) => async (p) => { for (const r of [a, b, c]) await tapSel(p, `[data-region-anchor="${r}"]`); };
 // a tap on the lower part of a bin: on a small bin the middle is where the first placed tag sits, and a tap on a tag takes it back
 async function tapBin(page, id) {
   const b = await page.locator(`[data-bin="${id}"]`).first().boundingBox();
@@ -76,9 +75,8 @@ const opt = (id) => (p) => tapSel(p, `[data-opt="${id}"]`);
 const part = (id) => (p) => tapSel(p, `[data-part="${id}"]`);
 // what a learner does on each guess beat: the right answer and a wrong one
 const ACT = {
-  'four-days': { right: opt('d2'), wrong: opt('d4') },
+  when: { right: part('a'), wrong: part('b') },
   mars: { right: part('b'), wrong: part('a') },
-  'place-people': { right: regions('a', 'b', 'out'), wrong: regions('a', 'a', 'out') },
   ghost: { right: opt('g1'), wrong: opt('g2') },
   'your-turn': { right: part('a'), wrong: part('b') },
   texas: { right: bins('not', 'shows', 'shows'), wrong: bins('shows', 'not', 'shows') },
@@ -96,18 +94,18 @@ async function answer(page, id, which) {
 }
 const GUESS = Object.keys(ACT);
 
-const ORDER = ['quote', 'counter', 'promise', 'four-days', 'then', 'parts', 'conditional', 'symbols', 'implies', 'mars',
-  'ozarks', 'euler', 'walk-in', 'euler-name', 'circle-rule', 'circle-why', 'regions', 'place-people',
-  'hidden', 'confess', 'ghost', 'ghost-circles', 'koala', 'if-middle', 'your-turn',
+const ORDER = ['quote', 'ad', 'promise', 'when', 'then', 'parts', 'conditional', 'symbols', 'implies', 'mars',
+  'ozarks', 'draw-it', 'apart', 'where-teal', 'euler', 'walk-in', 'euler-name', 'circle-rule', 'regions',
+  'hidden', 'confess', 'ghost', 'ghost-circles', 'if-middle', 'your-turn',
   'texas-fact', 'texas-diagram', 'texas-shows', 'texas', 'texas-out', 'texas-ring',
-  'resolve', 'days-placed', 'day2', 'takeaway', 'teaser'];
+  'resolve', 'only-teal', 'takeaway', 'teaser'];
 
-test('the lesson is named by its title only, and has the quote then 35 beats in order', async () => {
+test('the lesson is named by its title only, and has the quote then 34 beats in order', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   assert.equal(await page.title(), 'Conditional Statements');
   assert.equal(await page.evaluate(() => window.LESSON.title), 'Conditional Statements');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  assert.equal(ids.length, 36, 'the quote and 35 designed beats');
+  assert.equal(ids.length, 35, 'the quote and 34 designed beats');
   assert.deepEqual(ids, ORDER);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -202,32 +200,28 @@ test('guess beats keep Continue locked until the learner answers', async () => {
 });
 
 // ---- this lesson's own numbers and wording
-test('four days: day 2 is the only broken promise; a right pick gets a check and a blue frame, a wrong pick is told why', async () => {
+test('when: the hook asks which half of the ad says when the promise applies; a right pick is checked, a wrong one told why', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'four-days'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
-  await page.waitForTimeout(2500);
-  const all = (await labels(page)).join(' | ');
-  for (const s of ['Out of cars. You drive off in a rival’s car.', 'Out of cars. You walk home with no car.', 'Cars on the lot. You rent one of theirs.', 'Cars on the lot. They get you a rival’s car anyway.']) assert.ok(all.includes(s), 'card text: ' + s);
-  assert.equal(await page.locator('[data-opt]').count(), 4);
-  await opt('d2')(page);
-  await page.evaluate(() => document.getElementById('next').click());
-  await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 30000 });
-  await page.waitForTimeout(900);
-  assert.match(await text(page, '#caption'), /^Yes, day 2: out of cars and no car found\. Day 1 kept the promise/);
-  const blue = await page.evaluate(() => [...document.querySelectorAll('#hud path')].filter((e) => /#58c4dd|rgb\(88, 196, 221\)/i.test(e.getAttribute('stroke') || '')).length);
-  const green = await page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.equal(blue, 1, 'one blue frame');
+  // the ad is on screen first: its headline, with no "then" yet
+  await goTo(page, await idx(page, 'ad'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  assert.match(await screenText(page), /If we’re out of cars, we’ll get you one from our competition\./);
+  assert.match(await text(page, '#caption'), /^An old magazine ad from Avis, a car-rental company/);
+  await answer(page, 'when', 'right');
+  assert.match(await text(page, '#caption'), /^Yes: only on a day they are out of cars\. The ad’s small print says they own 35,000 cars/);
+  const blue = await page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#58c4dd|rgb\(88, 196, 221\)/i.test(e.getAttribute('stroke') || '')).length);
+  const green = await page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
+  assert.ok(blue >= 1, 'a blue underline');
   assert.ok(green >= 1, 'a green check');
   await ctx.close();
 
   const w = await open(LAPTOP, '?mode=learn');
-  await answer(w.page, 'four-days', 'wrong');
-  const t = await text(w.page, '#caption');
-  assert.match(t, /^Blue marks the answer, day 2: out of cars and no car found\. Day 1 kept the promise/);
-  assert.match(t, /on days 3 and 4 it says nothing/);
+  await answer(w.page, 'when', 'wrong');
+  assert.match(await text(w.page, '#caption'), /^That half is what you get\. Blue marks the half that says when: only on a day they are out of cars\./);
+  // a red cross belongs to the your-turn step only
   const red = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.ok(red >= 1, 'a wrong pick gets a cross');
+  assert.equal(red, 0, 'no cross on a wrong pick here');
   await w.ctx.close();
 });
 
@@ -267,6 +261,10 @@ test('parts: the sentence names its hypothesis and conclusion, then shrinks to a
 
 test('mars: the conclusion is "it will come as news to you"; a wrong tap is corrected, a right tap checked', async () => {
   const r = await open(LAPTOP, '?mode=learn');
+  // the ad is a stand-in page like the first one: no picture, only the headline and gray lines
+  await goTo(r.page, await idx(r.page, 'mars'));
+  await settle(r.page);
+  assert.equal(await r.page.evaluate(() => window.scene.mobs.filter((m) => typeof m.d === 'string' && m.box).length), 0, 'no drawing beside the ad');
   await answer(r.page, 'mars', 'right');
   assert.match(await text(r.page, '#caption'), /^Yes: the conclusion is “it will come as news to you”/);
   const marks = await r.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#83c167|rgb\(131, 193, 103\)/i.test(e.getAttribute('stroke') || '')).length);
@@ -274,56 +272,81 @@ test('mars: the conclusion is "it will come as news to you"; a wrong tap is corr
   await r.ctx.close();
   const w = await open(LAPTOP, '?mode=learn');
   await answer(w.page, 'mars', 'wrong');
-  assert.match(await text(w.page, '#caption'), /^Not quite: blue marks the conclusion/);
-  const marks2 = await w.page.evaluate(() => [...document.querySelectorAll('#stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.ok(marks2 >= 1, 'a cross for a wrong tap');
+  assert.match(await text(w.page, '#caption'), /^Not quite\. Blue marks the conclusion, the part that follows/);
+  const marks2 = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
+  assert.equal(marks2, 0, 'no cross: red crosses belong to the your-turn step only');
   await w.ctx.close();
 });
 
-test('place people: Ozarks inside both circles, Ohio in the ring, Canada outside; regions numbered 1, 2, 3', async () => {
-  const r = await open(LAPTOP, '?mode=learn');
-  await answer(r.page, 'place-people', 'right');
-  assert.match(await text(r.page, '#caption'), /^Ozarks: region 1, inside both circles\. Ohio: region 2, since Ohio is in the United States\. Canada: region 3, outside both\./);
-  for (const s of ['Ozarks resident', 'Ohio resident', 'Canada resident']) assert.ok((await labels(r.page)).includes(s), 'label ' + s);
-  // the regions are numbered in the step before, so the learner can tap them
-  await goTo(r.page, await idx(r.page, 'regions'));
-  await settle(r.page);
-  await r.page.waitForTimeout(500);
-  const l = await labels(r.page);
-  for (const s of ['1', '2', '3']) assert.ok(l.includes(s), 'label ' + s);
-  const w = await open(LAPTOP, '?mode=learn');
-  await answer(w.page, 'place-people', 'wrong');
-  assert.match(await text(w.page, '#caption'), /^Blue shows where each belongs\. Ohio is in the United States but not the Ozarks/);
-  const blue = await w.page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((e) => /rgb\(88, 196, 221\)/.test(getComputedStyle(e).color) && e.textContent.trim() === 'Ohio resident').length);
-  assert.equal(blue, 1, 'the right place for Ohio is written in blue');
-  await r.ctx.close(); await w.ctx.close();
-});
+// the white dot of the walk-in step: world point -> screen point, and a real mouse drag from one to the other
+const toScreen = (page, p) => page.evaluate((q) => window.scene.cam.toScreen(q), p);
+async function dragWorld(page, from, to) {
+  const a = await toScreen(page, from), b = await toScreen(page, to);
+  await page.mouse.move(a[0], a[1]);
+  await page.mouse.down();
+  await page.mouse.move(b[0], b[1], { steps: 10 });
+  await page.mouse.up();
+}
 
-test('place people: a tap anywhere outside the circles (not only the strip next to them) places a person outside both', async () => {
+test('apart, then inside: the two circles start side by side, then the teal one slides into the gold one', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'place-people'));
-  await page.waitForFunction(() => document.body.dataset.mode === 'asking', null, { timeout: 30000 });
+  await goTo(page, await idx(page, 'apart'));
+  await settle(page);
   await page.waitForTimeout(500);
-  await tapSel(page, '[data-region-anchor="a"]');
-  await tapSel(page, '[data-region-anchor="b"]');
-  // far left and a little above the middle of the stage: well outside the circles
-  const hit = await page.evaluate(() => {
-    const c = window.scene.cam, o = c.toScreen([0, 0]), r = c.toScreen([4, 0])[0] - o[0];
-    return [o[0] - 1.6 * r, o[1] + 0.2 * r];
+  const l = (await labels(page)).join(' | ');
+  assert.match(l, /people in the United States/); assert.match(l, /people in the Ozarks/);
+  // the caption names the two circles in their colors (teal Ozarks, gold United States), and nothing else
+  // (a name of two words may be tinted word by word: the words of each color are joined)
+  const tints = await page.evaluate(() => {
+    const by = {};
+    for (const e of document.querySelectorAll('#caption .tint')) { const c = getComputedStyle(e).color; by[c] = ((by[c] || '') + ' ' + e.textContent.trim()).trim(); }
+    return by;
   });
-  await page.mouse.click(hit[0], hit[1]);
-  assert.equal(await nextLocked(page), false, 'a far tap placed the third person');
+  assert.deepEqual(tints, { 'rgb(92, 208, 179)': 'Ozarks', 'rgb(240, 172, 95)': 'United States' });
   await ctx.close();
 });
 
-test('confess: leap years, ghosts and koala bears, and the first becomes an if-then', async () => {
+test('walk-in: the dragged dot reads yes/yes in teal, no/yes in the gold ring, no/no outside; Continue opens after all three', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'walk-in'));
+  await page.waitForFunction(() => document.body.dataset.mode === 'exploring', null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  let l = (await labels(page)).join(' | ');
+  assert.match(l, /lives in the Ozarks: yes/); assert.match(l, /lives in the United States: yes/);
+  assert.equal(await nextLocked(page), true, 'locked before the drag');
+  await dragWorld(page, [-1.12, -0.72], [2.2, 1.4]);
+  await page.waitForTimeout(300);
+  l = (await labels(page)).join(' | ');
+  assert.match(l, /lives in the Ozarks: no/); assert.match(l, /lives in the United States: yes/);
+  assert.equal(await nextLocked(page), true, 'still locked with two parts tried');
+  await dragWorld(page, [2.2, 1.4], [4.7, -3.6]);
+  await page.waitForTimeout(300);
+  l = (await labels(page)).join(' | ');
+  assert.match(l, /lives in the Ozarks: no/); assert.match(l, /lives in the United States: no/);
+  assert.equal(await nextLocked(page), false, 'open after all three parts');
+  assert.match(await text(page, '#caption'), /^Inside teal, both lines always say yes/);
+  // back into teal: both lines say yes again, never "Ozarks: yes" with "United States: no"
+  await dragWorld(page, [4.7, -3.6], [-1.0, -0.6]);
+  await page.waitForTimeout(300);
+  l = (await labels(page)).join(' | ');
+  assert.match(l, /lives in the Ozarks: yes/); assert.match(l, /lives in the United States: yes/);
+  // the regions are numbered two steps later
+  await goTo(page, await idx(page, 'regions'));
+  await settle(page);
+  await page.waitForTimeout(500);
+  const r = await labels(page);
+  for (const s of ['1', '2', '3']) assert.ok(r.includes(s), 'label ' + s);
+  await ctx.close();
+});
+
+test('confess: leap years and ghosts, and the first becomes an if-then', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'confess'));
   await settle(page);
   await page.waitForTimeout(500);
   const l = await screenText(page);
   assert.match(l, /No ghost has a shadow\./);
-  assert.match(l, /Koala bears eat nothing but eucalyptus leaves\./);
+  assert.doesNotMatch(l, /Koala/);
   assert.match(l, /If a year is a leap year, then it has 366 days\./);
   assert.doesNotMatch(l, /All leap years have 366 days\./);
   assert.match(await text(page, '#caption'), /^A leap year has one extra day, February 29\./);
@@ -337,7 +360,7 @@ test('ghost: "If a creature is a ghost, it has no shadow" is right; the converse
   assert.match(t, /^Blue marks the answer\. Yours says every shadowless thing is a ghost/);
   assert.match(t, /a stone in the dark/);
   const cross = await w.page.evaluate(() => [...document.querySelectorAll('#hud path, #stage path')].filter((e) => /#fc6255|rgb\(252, 98, 85\)/i.test(e.getAttribute('stroke') || '')).length);
-  assert.ok(cross >= 1, 'a wrong pick gets a cross');
+  assert.equal(cross, 0, 'no cross: red crosses belong to the your-turn step only');
   // the circles come in the next step
   await goTo(w.page, await idx(w.page, 'ghost-circles'));
   await settle(w.page);
@@ -389,25 +412,15 @@ test('texas: the first statement is not shown, the second and third are; the cou
   await r.ctx.close(); await w.ctx.close();
 });
 
-test('resolve: four days placed; day 2 stops outside the gold circle and breaks the promise', async () => {
+test('resolve: the ad’s headline as circles answers the opening question: the promise applies only inside teal', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'day2'));
+  await goTo(page, await idx(page, 'only-teal'));
   await settle(page);
   await page.waitForTimeout(500);
   const l = await labels(page);
-  for (const d of ['day 1', 'day 2', 'day 3', 'day 4', 'day 2 has no place: it breaks the promise']) assert.ok(l.includes(d), d);
-  // day 2's dot is outside the big circle; days 1 and 4 are inside it; day 1 is inside the small one
-  const geo = await page.evaluate(() => {
-    const cam = window.scene.cam;
-    const o = cam.toScreen([0, 0]), r = (cam.toScreen([4, 0])[0] - o[0]);
-    const at = (name) => { const t = [...document.querySelectorAll('#labels .lbl')].find((e) => e.textContent.trim() === name); const b = t.getBoundingClientRect(); return [b.x - 10, b.y + b.height / 2 + 9]; };
-    const d = (name, c, rr) => Math.hypot(at(name)[0] - (o[0] + c[0] * r / 4), at(name)[1] - (o[1] - c[1] * r / 4)) / (rr * r / 4);
-    return { r, big: ['day 1', 'day 2', 'day 3', 'day 4'].map((n) => d(n, [0, 0], 4)), small: d('day 1', [-1.12, -0.72], 1.92) };
-  });
-  assert.ok(geo.big[0] < 1 && geo.big[3] < 1, `days 1 and 4 are inside the big circle: ${geo.big}`);
-  assert.ok(geo.big[1] > 1, `day 2 is outside the big circle: ${geo.big[1]}`);
-  assert.ok(geo.big[2] > 1, 'day 3 is outside both');
-  assert.ok(geo.small < 1, 'day 1 is inside the small circle');
+  for (const s of ['days out of cars', 'days you get a rival’s car', 'outside teal, the promise says nothing']) assert.ok(l.includes(s), s);
+  assert.match(await screenText(page), /If we’re out of cars, then we’ll get you one from our competition\./);
+  assert.match(await text(page, '#caption'), /^So when does the promise apply\? Only on days out of cars/);
   await ctx.close();
 });
 
@@ -422,7 +435,7 @@ test('takeaway: a closing step before the teaser states on screen what to keep',
   assert.match(l, /conditional statement/);
   assert.match(l, /hypothesis/); assert.match(l, /conclusion/);
   assert.match(l, /“If” marks the hypothesis/);
-  assert.match(l, /broken only when/);
+  assert.match(l, /It promises b only when a is true/);
   assert.match(l, /Euler diagram/);
   assert.match(await text(page, '#caption'), /^What to keep/);
   await ctx.close();

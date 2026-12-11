@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'dinner', 'conclusion', 'guest-thoughts', 'literally', 'three-bins', 'false-bin', 'not-certain', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'miss', 'two-pictures', 'both-fit', 'sort-muggs', 'story-arrow', 'confess', 'candy-fits', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
+const IDS = ['quote', 'dinner', 'conclusion', 'surprise', 'muggs', 'candy', 'poison', 'major', 'muggs-more', 'muggs-all', 'literally', 'which-sure', 'three-bins', 'false-bin', 'missed-open', 'two-ways', 'miss', 'two-pictures', 'both-fit', 'not-certain', 'candy-card', 'story-arrow', 'confess', 'candy-fits', 'wizard', 'daylight', 'daylight-how', 'trolls', 'your-turn', 'peg', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -102,7 +102,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 27 steps in the script table (the first-timer rewrite more than doubled them)
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 32 steps in the script table (the first-timer rewrite more than doubled them)
   await ctx.close();
 });
 

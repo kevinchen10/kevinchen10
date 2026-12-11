@@ -9,8 +9,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'premises', 'letters', 'syllogism', 'chain-rule',
-  'which-pairs', 'no-link', 'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
+const IDS = ['quote', 'garden', 'ground', 'lily-argument', 'link', 'third', 'follows-guess', 'circles', 'combine', 'drop-middle', 'try-break', 'premises', 'letters', 'syllogism', 'chain-rule',
+  'map', 'whangamata', 'confess', 'still-valid', 'true-premises', 'who', 'who-guess', 'who-need', 'who-idea', 'who-swap', 'who-flip', 'who-contra', 'who-chain', 'spaulding', 'your-turn', 'spaulding-circles',
   'bread', 'breadcrumbs', 'bread-ifs', 'bread-rewrite', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
@@ -58,13 +58,13 @@ test('guide: every step carries a question and an answer', async () => {
   await ctx.close();
 });
 
-test('guide: the summary names the six examples and the background, and never the book', async () => {
+test('guide: the summary names the five examples and the background, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
   for (const s of ['Tiger-Lily', 'Whangamata', 'Captain Spaulding', 'Who’s Who', 'breadcrumbs', 'syllogism', 'contrapositive', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
-  assert.equal(await page.$$eval('#examples li', (e) => e.length), 6);
+  assert.equal(await page.$$eval('#examples li', (e) => e.length), 5);
   assert.match(text, /Descartes/);
   await ctx.close();
 });
@@ -105,7 +105,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 37 steps in the script table (the first-timer rewrite more than doubled them)
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 38 steps in the script table (the first-timer rewrite more than doubled them)
   await ctx.close();
 });
 

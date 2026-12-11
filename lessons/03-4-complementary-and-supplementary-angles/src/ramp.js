@@ -1,5 +1,5 @@
-// The numbers of "Complementary and Supplementary Angles": the ramp picture, complements, supplements and the
-// "your turn" equation. Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.RAMP).
+// The numbers of "Complementary and Supplementary Angles": the ramp picture, complements, supplements, the live
+// angles, the "your turn" equation and the next lesson's page. Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.RAMP).
 (function (root) {
   const RAD = Math.PI / 180;
   const clean = (v) => Math.round(v * 1e9) / 1e9;
@@ -52,6 +52,42 @@
     { id: 'c2', says: 'the complement of an acute angle', kind: R.sortKind(R.complement(x)) },
     { id: 'c3', says: 'an angle equal to its own supplement', kind: R.sortKind(R.supplementTimes(1)) },
   ];
+
+  // the live acute angle (kinds-live): its complement and supplement, and their kinds
+  R.KIND_RANGE = [10, 80];
+  R.acuteParts = (x) => ({ x, comp: R.complement(x), supp: R.supplement(x), compKind: R.sortKind(R.complement(x)), suppKind: R.sortKind(R.supplement(x)) });
+  // the live chain (chain-drag): A is dragged, B complements A, C complements B
+  R.CHAIN_RANGE = [10, 80];
+
+  // the next lesson's page in Chinese (as the next lesson shows it): lines AB and CD cross at O
+  const heading = (from, to) => clean(Math.atan2(to[1] - from[1], to[0] - from[0]) / RAD);
+  const PAGE = { O: [0, 2.9], A: [-3.2, 4.1], B: [3.2, 1.7], C: [-2.6, 1.1], D: [2.6, 4.7], top: 6.4, bottom: -6.4, bottomNarrow: -8.1, halfNarrow: 4.8, halfWide: 6 };
+  PAGE.h = { A: heading(PAGE.O, PAGE.A), B: heading(PAGE.O, PAGE.B), C: heading(PAGE.O, PAGE.C), D: heading(PAGE.O, PAGE.D) };
+  PAGE.rowY = (r) => clean(-0.1 - 0.9 * r);
+  // seven lines, top to bottom: zh = Chinese words (gray), tex = math (white); a piece marked br starts a new row when narrow
+  PAGE.lines = [
+    [{ zh: '定理　对顶角相等。' }],
+    [{ zh: '已知：直线' }, { tex: 'AB' }, { zh: '、' }, { tex: 'CD' }, { zh: '相交于点' }, { tex: 'O' }, { zh: '。' }],
+    [{ zh: '求证：' }, { tex: '\\angle AOD=\\angle BOC' }, { zh: '，' }, { tex: '\\angle AOC=\\angle BOD', br: true }, { zh: '。' }],
+    [{ zh: '证明：' }, { tex: '\\angle AOD+\\angle AOC=2\\angle R' }, { zh: '，' }],
+    [{ zh: '　　　' }, { tex: '\\angle BOC+\\angle AOC=2\\angle R' }, { zh: '，' }],
+    [{ tex: '\\therefore\\ \\angle AOD=\\angle BOC' }, { zh: '（等量减等量，差相等）。', br: true }],
+    [{ zh: '同理' }, { tex: '\\angle AOC=\\angle BOD' }, { zh: '。' }],
+  ];
+  // the rows of the page: [{ k (line), pieces, indent }]
+  PAGE.rows = (narrow) => {
+    const rows = [];
+    PAGE.lines.forEach((ln, k) => {
+      let cur = { k, pieces: [], indent: false };
+      rows.push(cur);
+      for (const pc of ln) {
+        if (pc.br && narrow) { cur = { k, pieces: [], indent: true }; rows.push(cur); }
+        cur.pieces.push(pc);
+      }
+    });
+    return rows;
+  };
+  R.PAGE = PAGE;
 
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
   else root.RAMP = R;

@@ -9,9 +9,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const IDS = ['quote', 'duck', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
-  'new-year', 'holiday', 'test-defs', 'counter', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'reword', 'letters', 'a-if-b', 'iff', 'iff-short', 'duck-iff',
-  'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
+const IDS = ['quote', 'duck', 'reactions', 'two-meanings', 'context', 'why-define', 'duck-bird', 'definition', 'same-meaning', 'as-if-then', 'turn-around', 'flip-guess', 'one-circle',
+  'test-idea', 'new-year', 'holiday', 'gift', 'birthday', 'if-picture', 'only-if-picture', 'holiday-gift', 'reword', 'letters', 'point-test', 'only-arrow', 'a-if-b', 'if-arrow',
+  'iff', 'iff-short', 'double-arrow', 'duck-iff', 'goose', 'confess', 'exactly', 'lodge', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -61,7 +61,7 @@ test('guide: every step carries a question and an answer', async () => {
 test('guide: the summary names the six examples and the background, and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' ').replace('Beyond the lesson', 'beyond the lesson'));
-  for (const s of ['Duck!', 'New Year', 'Chocolate Moose', 'Birthday', 'iff', 'converse', 'only if', 'necessary and sufficient', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
+  for (const s of ['Duck!', 'hockey puck', 'Broom-Hilda', 'New Year', 'Chocolate Moose', 'Birthday', 'iff', 'converse', 'only if', 'necessary and sufficient', 'beyond the lesson']) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 6);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 6);
@@ -104,7 +104,7 @@ test('guide prints on light paper', async () => {
   assert.deepEqual(wide, []);
   const pdf = await page.pdf({ format: 'Letter', printBackground: false });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 35 steps in the script table (the first-timer rewrite nearly tripled them)
+  assert.ok(pages >= 1 && pages <= 6, `pages: ${pages}`); // 39 steps in the script table (the first-timer rewrite nearly tripled them)
   await ctx.close();
 });
 
