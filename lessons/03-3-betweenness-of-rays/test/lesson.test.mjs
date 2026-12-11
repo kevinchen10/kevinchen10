@@ -228,7 +228,8 @@ test('your turn: EX at 160 makes 70 on each side of ED; the tempting 55 is expla
   await guessAndReveal(page, 'your-turn', 'right', 3000);
   const seen = norm(await stageText(page));
   for (const s of ['90-20=70', 'x=70+90', 'x=160']) assert.ok(seen.includes(s), `lacks ${s}`);
-  assert.ok((await textC(page, '#caption')).includes('160.ED,at90,isinthemiddle:90-20=70'));
+  assert.match(await text(page, '#caption'), /ED bisects ∠REX, so/);
+  assert.ok((await textC(page, '#caption')).includes('∡RED=90-20=70'));
   await goTo(page, await idx(page, 'your-turn'));
   await waitMode(page, 'asking');
   await ACT['your-turn'].wrong(page);
@@ -271,6 +272,8 @@ test('proof steps: step 3 appears only after the guess; step 4 adds, then b and 
   await waitMode(page, 'done');
   await page.waitForTimeout(800);
   assert.ok(norm(await stageText(page)).includes('∡AOB+∡BOC=(b-a)+(c-b)'), 'step 4 adds the two lines');
+  assert.ok(norm(await stageText(page)).includes('Prove:∡AOB+∡BOC=∡AOC'), 'the goal stays on screen under the table');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[data-opt]').length), 0, 'the answered rule boxes have left');
   await goTo(page, await idx(page, 'proof-end'));
   await waitMode(page, 'done');
   await page.waitForTimeout(800);

@@ -128,7 +128,7 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
   const hh = (h) => ZN.hourHeading(h);
   // where the labels start; the rays stop 0.2 short of it (a phone is narrow, so its zones are a little smaller)
   let RIM = 5.4;
-  const zoneExt = (ctx, o = {}) => { RIM = ctx.narrow ? 4.9 : 5.4; return Object.assign({ x0: -RIM, x1: RIM, y0: -RIM, y1: RIM, l: ctx.narrow ? 46 : 66, r: ctx.narrow ? 46 : 66, t: 30, b: 52 }, o); };
+  const zoneExt = (ctx, o = {}) => { RIM = ctx.narrow ? 4.9 : 5.4; return Object.assign({ x0: -RIM, x1: RIM, y0: -RIM, y1: RIM, l: ctx.narrow ? 46 : 66, r: ctx.narrow ? 46 : 66, t: 30, b: 30 }, o); };
   const zoneCam = (ctx, ins, extra, o) => cam(ctx, Object.assign(zoneExt(ctx, o), { ins }), extra);
   const zoneCamNow = (ctx, ins, o) => camNow(ctx, Object.assign(zoneExt(ctx, o), { ins }));
 
@@ -138,7 +138,7 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     return new Label(tex, { at: pointAt(deg, RIM), dx: c * (m.w / 2 + 5 * ui), dy: -s * (m.h / 2 + 5 * ui), size, color, z: 30 });
   }
 
-  // Earth, 24 fixed rays, hour labels, the sun and the date line's ray (at dlDeg); nothing is in the scene yet
+  // Earth, 24 fixed rays, hour labels and the date line's ray (at dlDeg); nothing is in the scene yet
   function zoneArt(ctx, dlDeg, keys) {
     const ui = ctx.uiScale, size = ctx.narrow ? 13 : 15;
     const z = {};
@@ -171,16 +171,6 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
       dm = W.measure(tex, { tex: true, size: size * ui });
       z.dlLab.setContent(tex);
     };
-    // the sun below the noon ray, drawn in px so it keeps its size at any zoom
-    const sunC = () => { const s = ctx.scene.cam.s; return [0, -RIM - (5 + 19 + 6 + 8) * ui / s]; };
-    const sunDisk = Poly(FIG.circle(PL, 1, 28), { closed: true, stroke: K.text, width: 1.5, z: 5 });
-    sunDisk.addUpdater(() => { const s = ctx.scene.cam.s, c = sunC(); sunDisk.pts = FIG.circle(c, 7 * ui / s, 28); });
-    const sunRays = Array.from({ length: 8 }, (_, i) => {
-      const m = Line(PL, PL, { stroke: K.text, width: 1.5, z: 5 });
-      m.addUpdater(() => { const s = ctx.scene.cam.s, c = sunC(), a = i * Math.PI / 4; m.pts = [[c[0] + 10.5 * ui / s * Math.cos(a), c[1] + 10.5 * ui / s * Math.sin(a)], [c[0] + 14 * ui / s * Math.cos(a), c[1] + 14 * ui / s * Math.sin(a)]]; });
-      return m;
-    });
-    z.sun = [sunDisk, ...sunRays];
     return z;
   }
   // brighten or dim hour rays
@@ -208,17 +198,16 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
 
   // ================================================================== time-zones
   beat('time-zones', {
-    learn: 'A day has 24 hours, so there are 24 *time zones*, one gray ray each. Noon always faces the sun, so the rays never turn.',
+    learn: 'A day has 24 hours, so there are 24 *time zones*, one gray ray each. Each marks an hour; the rays stay put while the land turns.',
     teach: '24 time zones, one gray ray each.',
-    ask: 'Why are there 24 time zones, and why do the gray rays never turn?',
-    answer: 'One for each hour of the day. The noon ray always faces the sun, so the hour rays stay where they are while the land turns under them.',
+    ask: 'Why are there 24 time zones, and what happens to the gray rays as the land turns?',
+    answer: 'One for each hour of the day; each gray ray marks an hour. The rays stay where they are while the land turns under them.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
     const z = S.z;
     await ctx.play(z.rays.show({ lag: 0.06 }));
     await ctx.play(LaggedStart(Object.values(z.labs).map((l) => Write(l, { runTime: 0.7 })), { lagRatio: 0.3 }));
-    await ctx.play(LaggedStart(z.sun.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.08 }));
   });
 
   // ================================================================== date-line
@@ -226,7 +215,7 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     learn: 'The *date line* is where the calendar date jumps by one day. It turns with the land; here it stops at 8 a.m.',
     teach: 'The date line turns with the land.',
     ask: 'Which rays stay fixed, and which ray moves? Where does the date line stop?',
-    answer: 'The 24 time-zone rays stay fixed to the sun; the date line’s ray turns with the land, once a day. Here it stops at 8 a.m.',
+    answer: 'The 24 time-zone rays stay fixed; the date line’s ray turns with the land, once a day. Here it stops at 8 a.m.',
   }, async (ctx) => {
     tints(ctx, TT.date);
     ctx.say();
@@ -290,7 +279,7 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
   });
 
   // ================================================================== the half-protractor scenes
-  const pext = (ctx, o = {}) => Object.assign({ x0: -4.6, x1: 4.6, y0: 0, y1: 4.6, l: ctx.narrow ? 30 : 44, r: ctx.narrow ? 34 : 44, t: ctx.narrow ? 44 : 34, b: 36 }, o);
+  const pext = (ctx, o = {}) => Object.assign({ x0: -4.6, x1: 4.6, y0: 0, y1: 4.6, l: ctx.narrow ? 20 : 44, r: ctx.narrow ? 22 : 44, t: ctx.narrow ? 44 : 34, b: 36 }, o);
   // frame the protractor, now or by animation; S.cs keeps the camera scale it ends at (arc radii are drawn from it)
   function protCam(ctx, ins, extra, o) {
     const region = fitPx(ctx, Object.assign(pext(ctx, o), { ins }));
@@ -308,8 +297,10 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     const rs = ctx.narrow ? rays.map((r) => (r.name ? Object.assign({}, r, { at: 4.9, dot: false }) : r))
       : o.small ? rays.map((r) => (r.name ? Object.assign({}, r, { dot: false }) : r)) : rays;
     S.fan = AN.fan(ctx.scene, { at: PL, name: `\\mathit{${vname}}`, nameDeg: 270, len: 4.6, rays: rs });
-    const step = ctx.narrow ? 30 : 10, avoid = [...rays.map((r) => r.coord), ...(o.avoid || [])];
-    const nums = []; for (let c = 0; c <= 180; c += step) if (!avoid.some((a) => Math.abs(a - c) < 6)) nums.push(c);
+    // a phone's protractor and the small one beside the proof carry no tick numbers: the teal readouts give the
+    // coordinates, and the numbers would crowd the angle marks (on a phone) or be struck through by the ticks (small)
+    const avoid = [...rays.map((r) => r.coord), ...(o.avoid || [])];
+    const nums = []; if (!ctx.narrow && !o.small) for (let c = 0; c <= 180; c += 10) if (!avoid.some((a) => Math.abs(a - c) < 6)) nums.push(c);
     S.prot = AN.protractor(ctx.scene, Object.assign({ fan: S.fan, r: 4, ticks: { label: nums } }, o.prot));
     protCam(ctx, ins, null, o.ext);
     return { fan: S.fan, prot: S.prot };
@@ -320,13 +311,15 @@ const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/·/g, 
     await ctx.play(S.ro.show());
   }
   // angle marks in px radii that follow the size of the protractor: the two smaller angles close to the vertex, the whole outside them
-  // (the pink arc stands past the gold measures and their black boxes, so a small protractor still shows it whole)
+  // (the pink arc stands past the gold measures and their black boxes, so a small protractor still shows it whole;
+  // on a phone it stays inside the protractor's inner arc, clear of the scale)
   const radii = () => {
     const r = 4 * S.cs / S.ctx.uiScale, gold = Math.max(22, Math.round(0.17 * r));
-    return { gold, pink: Math.max(48, Math.round(0.46 * r), gold + 14 + Math.round(aSize() * 1.6) + 8) };
+    const pink = Math.max(48, Math.round(0.46 * r), gold + 14 + Math.round(aSize() * 1.6) + 8);
+    return { gold, pink: S.ctx.narrow ? Math.min(pink, Math.round(0.85 * 0.8 * r)) : pink };
   };
   const boxed = (a) => { a.parts.label.box = true; return a; }; // a black box behind the number hides the ray it sits on
-  const aSize = () => (S.ctx.narrow ? 14 : 18);
+  const aSize = () => (S.ctx.narrow ? 12 : 18);
   const angArc = (a, b, o = {}) => boxed(S.fan.arc(a, b, Object.assign({ label: 'measure', size: aSize() }, o)));
   const goldArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.part, rpx: radii().gold }, o));
   // the whole angle's measure stays off the figure (the middle ray runs through the middle of its arc); the maths rows carry it
@@ -335,10 +328,11 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   const cArc = (c1, c2, o = {}) => boxed(AN.arc(S.ctx.scene, PL, pointAt(S.prot.heading(c1)), pointAt(S.prot.heading(c2)), Object.assign({ label: 'measure', size: aSize() }, o)));
   const goldC = (c1, c2) => cArc(c1, c2, { color: K.part, rpx: radii().gold });
   const pinkC = (c1, c2) => cArc(c1, c2, { color: K.whole, rpx: radii().pink, label: '' });
-  // the guess marker names its ray: the readout reads X and the coordinate, so the ray EX has its letter on screen
-  const MARKER = (label) => ({ range: [0, 180], snap: 5, start: 150, id: 'x', label, fmt: (v) => `\\mathit{X}:\\ ${fmt(v)}` });
+  // the guess marker names its ray: before x is named the readout reads EX and the coordinate; from then on, x = the coordinate
+  const MARKER = (label, named = true) => ({ range: [0, 180], snap: 5, start: 150, id: 'x', label,
+    fmt: named ? (v) => `\\mathit{x}=${fmt(v)}` : (v) => `\\mathit{EX}:\\ ${fmt(v)}` });
   // the letter X at the tip of the gray guess ray, before the learner has moved it
-  // (it goes as soon as the guess is made: from then on the readout names the ray X)
+  // (it goes as soon as the guess is made: from then on the readout beside the tip names the ray)
   function xTag(ctx) {
     const ui = ctx.uiScale, hd = S.prot.heading(150), a = hd * Math.PI / 180, w = S.marker;
     const t = (S.xtag = new Label('\\mathit{X}', { at: pointAt(hd, 4), dx: Math.cos(a) * 16 * ui, dy: -Math.sin(a) * 16 * ui, size: 18, color: K.text, z: 30 }));
@@ -372,7 +366,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
-    S.marker = S.prot.marker(MARKER('Your guess for ray EX: tap or drag on the protractor'));
+    S.marker = S.prot.marker(MARKER('Your guess for ray EX: tap or drag on the protractor', false));
     await ctx.play(Write(xTag(ctx), { runTime: 0.8 }));
     // the gray ray and its letter pulse once, so the learner sees which ray is EX before it is asked about
     await ctx.play(AnimGroup([Indicate(S.marker.mobs.filter(hasKid), { scale: 1.06, runTime: 1 }), Indicate(S.xtag, { scale: 1.3, runTime: 1 })]));
@@ -480,8 +474,8 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
 
   // ================================================================== flip: why "or a > b > c"
   beat('flip', {
-    learn: `Why “or ${nb('a > b > c')}”? Count from the other end: ${nb('a = 180')}, ${nb('b = 135')}, ${nb('c = 75')}. OB stays in the middle, as B did on a flipped ruler.`,
-    teach: 'Count from the other end: 180 > 135 > 75.',
+    learn: `Why “or ${nb('a > b > c')}”? Count the other way: ${nb('a = 180')}, ${nb('b = 135')}, ${nb('c = 75')}. OB stays in the middle, as B did when the ruler turned around.`,
+    teach: 'Count the other way: 180 > 135 > 75.',
     ask: 'Why does the definition allow a > b > c as well as a < b < c?',
     answer: 'The protractor can be numbered either way around; with the numbering reversed, the middle ray still has the middle coordinate, with the inequalities reversed.',
   }, async (ctx) => {
@@ -587,8 +581,9 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
       S.count.setContent(`places ${Math.min(n, 3)} of 3`);
       const out = st.places.some((p) => p < 20 || p > 90);
       try {
-        // the numbers in the words take the colors of the row: the two smaller angles gold, the whole pink
-        if (n < 3) tints(ctx, [[String(sh.p), K.part, 'tex'], [String(sh.q), K.part, 'tex'], [String(sh.r), K.whole, 'tex'], ...ang(`${sh.whole[0]}E${sh.whole[1]}`, K.whole)]);
+        // the numbers in the words take the colors of the row: the two smaller angles gold, the whole pink (the whole
+        // angle's name stays white: three tinted quantities are enough)
+        if (n < 3) tints(ctx, [[String(sh.p), K.part, 'tex'], [String(sh.q), K.part, 'tex'], [String(sh.r), K.whole, 'tex']]);
         else tints(ctx);
         if (n >= 3) ctx.say('Whenever one ray is between, the two smaller angles add up to the whole. Tap the › arrow to continue.', 'Three places. Tap the › arrow.');
         else ctx.say(`${nb(`${sh.p} + ${sh.q} = ${sh.r}`)}.${mid} Keep going${out ? '' : ': try a place outside the angle too'}.`, `Drag ${left} more ${left === 1 ? 'time' : 'times'}.`);
@@ -628,7 +623,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   const AOB = '\\measuredangle AOB', BOC = '\\measuredangle BOC', AOC = '\\measuredangle AOC';
   const THM = `${gd(AOB)}+${gd(BOC)}=${pk(AOC)}`;
   beat('theorem', {
-    learn: 'As with points on a line: if OA‑OB‑OC, the two smaller angles add up to the whole. This is the *Betweenness of Rays Theorem*.',
+    learn: 'Like the Betweenness of Points Theorem: if OA‑OB‑OC, the two smaller angles add up to the whole: the *Betweenness of Rays Theorem*.',
     teach: 'The Betweenness of Rays Theorem.',
     ask: 'State the Betweenness of Rays Theorem.',
     answer: 'If OA-OB-OC, then ∡AOB + ∡BOC = ∡AOC. It is the partner of the Betweenness of Points Theorem (if A-B-C, then AB + BC = AC).',
@@ -668,8 +663,8 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   // a row of the table that does not appear by plain writing: its number and reason write on beside the statement
   const rowExtras = (p, id) => [cellOf(p, id, 'n'), cellOf(p, id, 'r')].filter(Boolean).map((m) => Write(m, { runTime: 0.6 }));
   beat('proof-intro', {
-    learn: `Three tries don’t prove it for every ray; a proof does. Start from the given, OA‑OB‑OC: by the definition, here ${nb('a < b < c')}.`,
-    teach: 'A proof, from the given: here a < b < c.',
+    learn: `Three tries don’t prove it for every ray; a proof does. Given OA‑OB‑OC, with our rays at 0, 45, 105, the definition says ${nb('a < b < c')}.`,
+    teach: 'A proof, from the given: a < b < c.',
     ask: 'Why is trying three places not enough, and what does the definition tell us about a, b and c?',
     answer: 'Three places are three examples; the theorem claims it for every ray between. A proof covers them all at once. From OA-OB-OC, the definition gives a < b < c (or a > b > c).',
   }, async (ctx) => {
@@ -689,6 +684,10 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
       await ctx.play(S.ro.show());
     }
     await ctx.play(p.show({ from: 's0', upTo: 's1' }));
+    // what the proof must reach stays on screen, in gray, just under the place where its last step will stand
+    const last = p.rowBox('s4'), ui = ctx.uiScale;
+    S.goal = new Label(`\\text{Prove: }${AOB}+${BOC}=${AOC}`, { space: 'hud', at: [last.x, last.y + last.h + 14 * ui], align: 'left', valign: 'top', size: ctx.narrow ? 14 : 16, color: K.muted, z: 30 });
+    await ctx.play(Write(S.goal, { runTime: 1 }));
   });
 
   beat('proof', {
@@ -712,7 +711,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   });
 
   beat('proof-add', {
-    learn: `Now add the first two lines of step 3. The two gold angles together are ${nb('(b − a) + (c − b)')}: that is step 4.`,
+    learn: `We want ${nb('∡AOB + ∡BOC')}, so add the first two lines of step 3: ${nb('(b − a) + (c − b)')}. That is step 4.`,
     teach: 'Step 4: add the first two lines of step 3.',
     ask: 'What do the first two lines of step 3 give when you add them?',
     answer: '∡AOB + ∡BOC = (b − a) + (c − b), by adding equal things to equal things (the addition property of equality).',
@@ -720,6 +719,8 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     tints(ctx, TT.abc);
     ctx.say();
     const p = S.proof;
+    // the rule is chosen: its three boxes make room for the growing table
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
     // the two lines of step 3 slide down and join into step 4; the third line (∡AOC) stays where it is
     const s2 = cellOf(p, 's2', 's'), s3 = cellOf(p, 's3', 's');
     await ctx.play(TransformMatchingTex(ghost(s2), s3, { key: [['\\measuredangle AOC', null], ['c-a', null]], runTime: 1.5 }));
@@ -734,7 +735,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   });
 
   beat('proof-end', {
-    learn: `In ${nb('(b − a) + (c − b)')} the ${nb('b')} and the ${nb('−b')} make 0, so what is left is ${nb('c − a')}. Step 4 now reads simply.`,
+    learn: `In ${nb('(b − a) + (c − b)')}, the ${nb('b')} and the ${nb('−b')} make 0, leaving ${nb('c − a')}. Step 4 becomes ${nb('∡AOB + ∡BOC = c − a')}.`,
     teach: 'The b and the −b make 0: c − a is left.',
     ask: 'Why does (b − a) + (c − b) equal c − a?',
     answer: 'The b and the −b make 0: (b − a) + (c − b) = b − a + c − b = c − a.',
@@ -774,7 +775,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   }, async (ctx) => {
     tints(ctx, TT.abc);
     ctx.say();
-    const gone = [S.opts ? S.opts.hide() : null, S.proof.hide()].filter(Boolean);
+    const gone = [S.opts ? S.opts.hide() : null, S.proof.hide(), S.goal && S.goal.scene ? FadeOut(S.goal, { runTime: 0.5 }) : null].filter(Boolean);
     S.opts = null;
     await ctx.play(AnimGroup(gone));
     const p2 = (S.proof2 = W.proof(ctx.scene, proofRows(true, ctx.narrow), proofOpts(ctx)));
@@ -796,7 +797,12 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   // ================================================================== bisect, bisects, halves, bisector-theorem
   // the rows of the bisector: the subtraction, the word, and (from halves on) each half against the whole, for ED at d
   const bisRow0 = (d) => { const m = (20 + d) / 2, h = m - 20; return `${co(fmt(m))}-${co('20')}=${gd(fmt(h))}=${co(fmt(d))}-${co(fmt(m))}`; };
-  const bisRow1 = (d) => { const h = (d - 20) / 2; return `\\mathit{ER}\\text{-}\\mathit{EX}\\text{-}\\mathit{ED}\\text{ and }${gd(fmt(h))}=${gd(fmt(h))}\\text{, so }\\mathit{EX}\\text{ bisects }${pk('\\angle\\mathit{RED}')}`; };
+  // the word's row; on a phone it takes two rows, so it keeps a readable size
+  const bisRow1 = (d, narrow) => {
+    const h = (d - 20) / 2, a = `\\mathit{ER}\\text{-}\\mathit{EX}\\text{-}\\mathit{ED}\\text{ and }${gd(fmt(h))}=${gd(fmt(h))}`, b = `\\mathit{EX}\\text{ bisects }${pk('\\angle\\mathit{RED}')}`;
+    return narrow ? [a, `\\text{so }${b}`] : [`${a}\\text{, so }${b}`];
+  };
+  const bisN = (ctx) => (ctx.narrow ? 2 : 1); // how many rows the word's row takes: the half against the whole comes after them
   const bisRow2 = (d) => `${gd(fmt((d - 20) / 2))}=\\tfrac{1}{2}\\cdot${pk(fmt(d - 20))}`;
   beat('bisect', {
     learn: 'ER at 20, ED at 90 again. Where must EX go to split ∠RED into two equal angles? Drag the gray dot on EX or tap the protractor, then ›.',
@@ -807,7 +813,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     tints(ctx, TT.rd, TT.red);
     await wipe(ctx);
     ctx.say();
-    const box = (S.box = rowsBox(ctx, 3));
+    const box = (S.box = rowsBox(ctx, 2 + bisN(ctx)));
     protScene(ctx, 'E', [named('R', 20, 'R'), named('D', 90, 'D')], null);
     await protShow(ctx, ['R', 'D']);
     const w = (S.marker = S.prot.marker(MARKER('Your guess for ray EX: tap or drag on the protractor')));
@@ -833,9 +839,9 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   }, async (ctx) => {
     tints(ctx, TT.red);
     ctx.say();
-    const r1 = dyn(rowAt(ctx, S.box, bisRow1(90), 1));
-    S.bisRows[1] = r1;
-    await ctx.play(Write(r1, { runTime: 1.2 }));
+    const said = bisRow1(90, ctx.narrow).map((t, k) => dyn(rowAt(ctx, S.box, t, 1 + k)));
+    S.bisRows.push(...said);
+    await ctx.play(LaggedStart(said.map((r) => Write(r, { runTime: 1.2 })), { lagRatio: 0.6 }));
   });
 
   // halves: ED turns, EX stays halfway, and each gold angle stays half of the pink one, whatever the angle
@@ -855,14 +861,15 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     const add = S.fan.add(xr);
     S.arcs = { RX: goldArc('R', 'X'), XD: goldArc('X', 'D'), RD: pinkArc('R', 'D') };
     await ctx.play(AnimGroup([FadeOut(old, { runTime: 0.6 }), add, ...Object.values(S.arcs).map((a) => a.show({ runTime: 0.6 }))]));
-    const r2 = (rows[2] = dyn(rowAt(ctx, box, bisRow2(90), 2)));
+    const last = 1 + bisN(ctx);
+    const r2 = (rows[last] = dyn(rowAt(ctx, box, bisRow2(90), last)));
     await ctx.play(Write(r2, { runTime: 0.9 }));
     // ED at d (an even number, so the halfway ray has a whole-number coordinate); the rows follow
     let shown = 90;
     const setD = (d) => {
       d = Math.round(d / 2) * 2;
       S.fan.set('D', S.prot.heading(d)); S.fan.set('X', S.prot.heading((20 + d) / 2));
-      if (d !== shown) { shown = d; rows[0].setContent(bisRow0(d)); rows[1].setContent(bisRow1(d)); r2.setContent(bisRow2(d)); }
+      if (d !== shown) { shown = d; rows[0].setContent(bisRow0(d)); bisRow1(d, ctx.narrow).forEach((t, k) => rows[1 + k].setContent(t)); r2.setContent(bisRow2(d)); }
       ctx.scene.requestRender();
     };
     const turnD = (to, rt) => { let from = 90; return new Anim({ runTime: rt }, { begin: () => { from = shown; }, update: (a) => setD(from + (to - from) * a) }); };
@@ -883,9 +890,10 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   }, async (ctx) => {
     tints(ctx);
     ctx.say();
-    const named2 = dyn(rowAt(ctx, S.box, `\\text{Angle Bisector Theorem: }${bisRow2(90)}`, 2));
-    await ctx.play(AnimGroup([FadeOut(S.bisRows[2], { runTime: 0.5 }), Write(named2, { runTime: 1.2 })]));
-    S.bisRows[2] = named2;
+    const last = 1 + bisN(ctx);
+    const named2 = dyn(rowAt(ctx, S.box, `\\text{Angle Bisector Theorem: }${bisRow2(90)}`, last));
+    await ctx.play(AnimGroup([FadeOut(S.bisRows[last], { runTime: 0.5 }), Write(named2, { runTime: 1.2 })]));
+    S.bisRows[last] = named2;
     await ctx.play(AnimGroup([S.arcs.RX.flash(), S.arcs.XD.flash()]));
   });
 
@@ -900,20 +908,28 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     await wipe(ctx);
     ctx.say();
     const box = rowsBox(ctx, 3);
-    // a guess at 160 puts its number on the left, and after the reveal its mark further out: on a phone the protractor
-    // keeps room for the number while the learner aims, and makes room for the mark (off the side zone) as the answer comes
-    const wideL = ctx.narrow ? { l: 46 } : undefined, wideDone = ctx.narrow ? { l: 76 } : undefined;
-    // the phone's small protractor drops the tick numbers that the readout 20 and the two 70° marks would sit on
-    protScene(ctx, 'E', [named('R', 20, 'R'), named('D', 90, 'D')], null, { ext: wideL, avoid: ctx.narrow ? [0, 30, 60, 120] : [] });
+    // a guess at 160 puts its number on the left: on a phone the protractor keeps room for it while the learner aims
+    const wideL = ctx.narrow ? { l: 46 } : undefined;
+    protScene(ctx, 'E', [named('R', 20, 'R'), named('D', 90, 'D')], null, { ext: wideL });
     await protShow(ctx, ['R', 'D']);
     const w = (S.marker = S.prot.marker(MARKER('Your guess for ray EX: tap or drag on the protractor')));
+    const read = w.mobs[w.mobs.length - 1]; // the guess's own readout, x = ...
     await ctx.play(Write(xTag(ctx), { runTime: 0.6 }));
     const g = await ctx.ask(w, { default: 160 });
-    tints(ctx, TT.d90, TT.x, TT.dex);
-    ctx.say(g === 160 ? `160. ED, at 90, is in the middle: ${nb('90 − 20 = 70')}. So ${nb('∡DEX = 70')} too: ${nb('x − 90 = 70')}, and ${nb('x = 70 + 90 = 160.')}`
+    tints(ctx, TT.x, TT.dex);
+    ctx.say(g === 160 ? `160. ${nb('∡RED = 90 − 20 = 70')}, and ED bisects ∠REX, so ${nb('∡DEX = 70')} too: ${nb('x − 90 = 70')}, so ${nb('x = 70 + 90 = 160.')}`
       : g === 55 ? `That bisects ∠RED. Here ED must do the bisecting, so ED sits in the middle, 70° on each side: ${nb('x = 90 + 70 = 160')}.`
         : `ED, at 90, must be in the middle with 70° on each side: ${nb('90 − 20 = 70')}, so ${nb('x = 70 + 90 = 160')}.`, 'ED in the middle.');
-    await ctx.play(AnimGroup([protCam(ctx, box.inset, { runTime: 1 }, wideDone), w.reveal(160, Object.assign({ markWrong: true }, g === 160 ? { label: '' } : {})), dropTag()].filter(Boolean)));
+    const shown = w.reveal(160, Object.assign({ markWrong: true }, g === 160 ? { label: '' } : {}));
+    let hideRead = null;
+    if (ctx.narrow) {
+      // on a phone the rows (x = 160) carry the number: the guess's readout goes, and its check or cross moves in to
+      // stand just past the tip, so the protractor keeps the size it had while the learner aimed
+      hideRead = read.scene ? FadeOut(read, { runTime: 0.4 }) : null;
+      const m = w.judge() ? w.mobs[w.mobs.length - 1] : null, ui = ctx.uiScale; // the mark is the last thing the reveal made
+      if (m) m.addUpdater(() => { const a = S.prot.heading(w.draft) * Math.PI / 180; m.dx = Math.cos(a) * 26 * ui; m.dy = -Math.sin(a) * 26 * ui; });
+    }
+    await ctx.play(AnimGroup([protCam(ctx, box.inset, { runTime: 1 }, wideL), shown, dropTag(), hideRead].filter(Boolean)));
     S.arcs = { RD: goldC(20, 90), DX: goldC(90, 160), RX: pinkC(20, 160) };
     await ctx.play(LaggedStart([S.arcs.RD.show({ runTime: 0.8 }), S.arcs.DX.show({ runTime: 0.8 }), S.arcs.RX.show({ runTime: 0.8 })], { lagRatio: 0.35 }));
     const r0 = dyn(rowAt(ctx, box, `${co('90')}-${co('20')}=${gd('70')}`, 0));
@@ -948,7 +964,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
     zoneCamNow(ctx, merge(w.inset(), rb && rb.inset), { r: ctx.narrow ? 74 : 84 });
     z.dl.set('dl', 210);
     await ctx.play(AnimGroup([Create(z.disk, { runTime: 0.8 }), LaggedStart(z.land.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }), FadeIn(z.pole, { runTime: 0.5 }), z.rays.show({ lag: 0.03 })]));
-    await ctx.play(AnimGroup([z.dl.show({ lag: 0 }), Write(z.dlLab, { runTime: 0.6 }), ...Object.values(z.labs).map((l) => Write(l, { runTime: 0.6 })), ...z.sun.map((m) => Create(m, { runTime: 0.5 })), lit(z, ['h15', 'h22'], true), w.show()]));
+    await ctx.play(AnimGroup([z.dl.show({ lag: 0 }), Write(z.dlLab, { runTime: 0.6 }), ...Object.values(z.labs).map((l) => Write(l, { runTime: 0.6 })), lit(z, ['h15', 'h22'], true), w.show()]));
     S.half = { start: 180 };
     const hd = Poly([PL, PL, PL], { closed: true, stroke: K.text, width: 1.5, z: 2, style: { fill: K.text, fillOpacity: 0.1 } });
     hd.addUpdater(() => { hd.pts = [PL, ...arcPts(RIM - 0.3, S.half.start, 180)]; });
@@ -991,7 +1007,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   });
 
   beat('six-pm-coords', {
-    learn: `Call the 3 p.m. ray 0 and count 15° an hour, as ${nb('360 ÷ 24 = 15')}: 6 p.m. is 45, 10 p.m. is 105. ${nb('0 < 45 < 105')}: between.`,
+    learn: `The half-turn starts at the 3 p.m. ray: call it 0 and count 15° an hour (${nb('360 ÷ 24 = 15')}): 6 p.m. is 45, 10 p.m. is 105. ${nb('0 < 45 < 105')}.`,
     teach: 'Count 15° an hour from the 3 p.m. ray.',
     ask: 'Using the 3 p.m. ray as 0, what are the coordinates of the date line and the 10 p.m. ray?',
     answer: 'Each hour is 360 ÷ 24 = 15°. The date line at 6 p.m. is 3 hours on: 45. The 10 p.m. ray is 7 hours on: 105. And 0 < 45 < 105.',
@@ -1059,7 +1075,7 @@ const pinkArc = (a, b, o = {}) => angArc(a, b, Object.assign({ color: K.whole, r
   // ================================================================== teaser
   const RAMP = { foot: [-5.6, 0], run: 8.2, ang: 23 };
   const TEASER = {
-    learn: 'Next: in 1902, a car was driven up a ramp onto a house to show off its power. The ramp met the ground at 23°.',
+    learn: 'Next: a 1902 magazine photo showed a car driven up a ramp onto a house to prove its power. The ramp met the ground at 23°.',
     teach: 'Next: Complementary and Supplementary Angles.',
     ask: 'The ramp makes 23° with the ground. What angle does it make with the ground on its other side?',
     answer: '157°, since the two angles fill a straight line. The next lesson names such pairs.',
