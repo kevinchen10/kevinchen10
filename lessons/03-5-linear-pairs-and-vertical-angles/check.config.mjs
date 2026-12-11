@@ -24,7 +24,6 @@ export default {
     cross: { right: drags(CROSS) },
     why: pick('supp', 'comp'),
     converse: pick('false', 'true'),
-    algebra: pick('d104', 'd136'),
     'your-turn': pick('d45', 'd90'),
     'two-r': pick('right2', 'atR'),
   },

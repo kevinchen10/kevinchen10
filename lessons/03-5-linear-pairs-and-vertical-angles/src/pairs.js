@@ -42,26 +42,21 @@
   const linearPair = (b) => ({ AOB: clean(180 - b), BOC: clean(b) });
   // two crossing lines SY and RT (R opposite T, Y opposite S): the four angles
   const crossing = (s, t) => ({ SOT: gap(s, t), TOY: gap(t, s + 180), YOR: gap(s + 180, t + 180), ROS: gap(t + 180, s) });
-  // a0 + a1 x = b0 + b1 x  ->  x
+  // a0 + a1 x = b0 + b1 x  ->  x (the follow-up problem in the teacher's guide, and the last problem)
   const solve = (a0, a1, b0, b1) => clean((b0 - a0) / (a1 - b1));
-  // lines FB and AL cross at E: F at 20, A at 124, B at 200, L at 304 (the angles are x + 120 and 24 - 5x)
-  const FEBAL = { F: 20, A: 124, B: 200, L: 304 };
-  FEBAL.x = solve(120, 1, 24, -5);
-  FEBAL.fea = clean(FEBAL.x + 120);
-  FEBAL.bel = clean(24 - 5 * FEBAL.x);
-  // the ramp of the previous lesson (23 degrees at its foot) and a gable roof whose ridge angle is 157
+  // the ramp of the previous lesson (23 degrees at its foot, up to the top of the side of the house) and, off to its side,
+  // a lone 157 degree angle: supplementary to the ramp's angle, with no side in common
   const RAMP = (() => {
-    const deg = 23, wall = 2.4, ridgeDeg = 157, half = 1.75;
+    const deg = 23, wall = 2.4, loneDeg = 157, arm = 1.6;
     const wallX = clean(wall / Math.tan(deg * RAD));
-    const rise = clean(half * Math.tan(((180 - ridgeDeg) / 2) * RAD));
-    const eaveL = [wallX, wall], eaveR = [clean(wallX + 2 * half), wall], ridge = [clean(wallX + half), clean(wall + rise)];
-    const ridgeAngle = gap(heading(ridge, eaveL), heading(ridge, eaveR));
-    return { deg, wall, wallX, foot: [0, 0], eaveL, eaveR, ridge, ridgeAngle, foot23: deg };
+    const V = [clean(wallX + 2.85), 0.9];
+    const P = [clean(V[0] + arm), V[1]], Q = [clean(V[0] + arm * Math.cos(loneDeg * RAD)), clean(V[1] + arm * Math.sin(loneDeg * RAD))];
+    return { deg, wall, wallX, foot: [0, 0], top: [wallX, wall], lone: { V, P, Q, deg: gap(heading(V, P), heading(V, Q)) } };
   })();
   // the impossible cube of the teaser: two squares, the back one shifted; the crossings are the two places the squares' edges meet
   const CUBE = { s: 3, off: 1.4, gap: 0.2 };
 
-  const PAIRS = { RAD, heading, gap, PAGE, linearPair, crossing, solve, FEBAL, RAMP, CUBE };
+  const PAIRS = { RAD, heading, gap, PAGE, linearPair, crossing, solve, RAMP, CUBE };
   if (typeof module !== 'undefined' && module.exports) module.exports = PAIRS;
   else root.PAIRS = PAIRS;
 })(typeof window !== 'undefined' ? window : globalThis);

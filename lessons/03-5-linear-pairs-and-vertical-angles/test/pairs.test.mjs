@@ -43,22 +43,18 @@ test('lines SY and RT: across from each other equal, neighbors add to 180 (110/7
   for (const t of [-5, 20, 50, 80, 120, 145]) { const a = P.crossing(160, t); near(a.SOT, a.YOR); near(a.TOY, a.ROS); near(a.SOT + a.TOY, 180); }
 });
 
-test('lines FB and AL: x = -16, both vertical angles 104 degrees and the other two 76', () => {
-  const F = P.FEBAL;
-  assert.equal(F.x, -16); assert.equal(F.fea, 104); assert.equal(F.bel, 104);
-  assert.equal(P.solve(120, 1, 24, -5), -16);
-  assert.equal(P.gap(F.F, F.A), 104); assert.equal(P.gap(F.B, F.L), 104);
-  assert.equal(P.gap(F.A, F.B), 76); assert.equal(P.gap(F.L, F.F + 360), 76);
-  assert.equal(P.gap(F.F, F.B), 180); assert.equal(P.gap(F.A, F.L), 180);
-  // the follow-up in the guide: (6x - 1) + (20x - 1) = 180, so 26x = 182
+test('the follow-up problem in the guide: (6x - 1) + (20x - 1) = 180, so 26x = 182 and x = 7', () => {
   assert.equal(P.solve(0, 26, 182, 0), 7);
+  assert.equal(6 * 7 - 1 + 20 * 7 - 1, 180);
 });
 
-test('the ramp: 23 degrees at its foot and a 157 degree roof ridge add to 180', () => {
+test('the ramp: 23 degrees at its foot, and a lone 157 degree angle off to its side: they add to 180', () => {
   const R = P.RAMP;
-  assert.equal(R.deg, 23); assert.equal(R.ridgeAngle, 157);
-  assert.equal(R.deg + R.ridgeAngle, 180);
-  near(P.gap(P.heading(R.foot, R.eaveL), 0), 23, 1e-6);
+  assert.equal(R.deg, 23); near(R.lone.deg, 157, 1e-6);
+  near(R.deg + R.lone.deg, 180, 1e-6);
+  near(P.gap(P.heading(R.foot, R.top), 0), 23, 1e-6);
+  // no side in common: the lone angle stands clear of the ramp and the side of the house
+  assert.ok(Math.min(R.lone.V[0], R.lone.P[0], R.lone.Q[0]) > R.wallX + 1);
 });
 
 test('your turn: x + x = 90 gives 45, and the other two angles are 135', () => {
