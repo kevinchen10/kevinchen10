@@ -814,5 +814,53 @@
     "attributed": false,
     "ask": "What did Gauss doubt could ever be proved about “our geometry”, the Euclidean one?",
     "answer": "That it must be the true geometry of space. Logic alone cannot rule out the other geometries, so the question has to be settled by measuring, which is what he tried to do."
+  },
+  "17-1-coordinate-systems": {
+    "text": "Whenever two unknown magnitudes appear in a final equation, we have a locus, the extremity of one of the unknown magnitudes describing a straight line or a curve.",
+    "who": "Pierre de Fermat (1601–1665)",
+    "source": "Introduction to Plane and Solid Loci (written c. 1636, published 1679)",
+    "attributed": false,
+    "ask": "How can an equation with two unknowns, x and y, describe a line you can draw?",
+    "answer": "Each pair of numbers (x, y) is a point, so all the pairs that satisfy the equation form a picture: a line or a curve."
+  },
+  "17-2-the-distance-formula": {
+    "text": "[It] turns to account the ingenious thought of tracing back all relations concerning bodies and their relative positions to the very simple concept “distance.”",
+    "who": "Albert Einstein (1879–1955)",
+    "source": "“Space-Time,” Encyclopaedia Britannica, 14th ed. (1929)",
+    "attributed": false,
+    "ask": "If you know only the distance between every pair of points, how much of geometry can you rebuild?",
+    "answer": "Nearly all of it: angles, shapes and sizes come from distances, and the distance formula turns coordinates into those distances."
+  },
+  "17-3-slope": {
+    "text": "By steady or uniform motion, I mean one in which the distances traversed by the moving particle during any equal intervals of time, are themselves equal.",
+    "who": "Galileo Galilei (1564–1642)",
+    "source": "Two New Sciences, Third Day (1638), Crew and de Salvio translation",
+    "attributed": false,
+    "ask": "On a straight line, equal steps across always give equal steps up. How does that connect to slope?",
+    "answer": "Equal intervals giving equal changes means the ratio of rise to run never changes along a line, and that constant ratio is the slope."
+  },
+  "17-4-parallel-and-perpendicular-lines": {
+    "text": "Two straight lines which intersect one another cannot be both parallel to the same straight line.",
+    "who": "John Playfair (1748–1819)",
+    "source": "Elements of Geometry (1795); wording as in later editions",
+    "attributed": false,
+    "ask": "In coordinates, what does it mean for two lines to be parallel to the same line?",
+    "answer": "They have the same slope as that line, so they have the same slope as each other and can never cross."
+  },
+  "17-5-the-midpoint-formula": {
+    "text": "Equal weights at equal distances are in equilibrium.",
+    "who": "Archimedes (c. 287–c. 212 BC)",
+    "source": "On the Equilibrium of Planes, Book I, postulate 1 (Heath translation)",
+    "attributed": false,
+    "ask": "Two equal weights sit at the ends of a bar. Where must you place the support so the bar balances?",
+    "answer": "Exactly halfway between them, at the midpoint, whose coordinates are the averages of the endpoints' coordinates."
+  },
+  "17-6-coordinate-proofs": {
+    "text": "But when these sciences joined company, they drew from each other fresh vitality and thenceforward marched on at a rapid pace toward perfection.",
+    "who": "Joseph-Louis Lagrange (1736–1813)",
+    "source": "Leçons élémentaires sur les mathématiques (1795), as quoted in later translations",
+    "attributed": true,
+    "ask": "Which two sciences joined company in a coordinate proof, and what does each bring?",
+    "answer": "Algebra and geometry: the figure supplies the shape and algebra supplies exact calculation, so a computation can prove a fact about a figure."
   }
 }

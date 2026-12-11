@@ -1612,3 +1612,73 @@ Usage notes
 - Quad and midfig angles are AN.arcs measured with the bowed summit's tangent; `measures: 'measure'` labels them in whole degrees,
   `'kind'` with acute / right / obtuse.
 - A table with a readout and W.options on the same stage: `offset: { top: () => rd.inset().top || 0, bottom: () => opts.inset().bottom || 0 }`.
+
+## 24. Widget APIs added for Chapter 17
+
+### CH17 (src/ch17.js, loaded after CH10)
+
+World units are plane units, y up: the plane's point (x, y) is the world point [x, y], so `CH10.handle`, `CH8.pointGuess` and the checker's
+`h.tapWorld` work in coordinates directly. A point argument is `[x, y]` or a function returning one; mobs built from function points re-read
+them every frame. Every Anim's `finish()` lands on the final state, even unplayed (instant replay, rebuilds); a `hide()` made before its
+mobs are on stage still removes them when it runs. Defaults are white `#FFFFFF` and gray `#888888`: the lesson passes every quantity color
+(CH17 never picks yellow, blue, green or red). Every object has `mobs` and `region(pad)`. Sizes are CSS px × `scene.uiScale`. CH17 takes no
+input and emits no events: input comes from `CH10.handle`, `CH8.pointGuess`, `NL.line(...).marker` and `W.options`.
+
+Pure helpers (Node and browser):
+- `CH17.pairTex(p, { dp 2 })` → `'(3,\\ 4)'`, `'(−5,\\ 2)'`, `'(27,\\ 22.5)'`; numbers through `CH10.num` (true minus, no trailing zeros), strings
+  (KaTeX) as given: `pairTex(['x_1', 'y_1'])` → `'(x_1,\\ y_1)'`.
+- `CH17.dist2(p, q)` (exact for integers: `dist2([0, 7], [15, 10])` = 234), `CH17.dist(p, q)` (its square root).
+- `CH17.slope(p, q, { ltr false })` → `{ rise, run, m, tex, raw }`: `rise = q1 − p1`, `run = q0 − p0` (with `ltr` the points are put left to right
+  first); `m` is `null` when `run` is 0; `tex` is the reduced fraction (`'\\tfrac{3}{4}'`, `'−\\tfrac{2}{5}'`, `'−2'`) for integers, else two
+  decimals (`'0.9'`), or `'\\text{undefined}'`; `raw` is unreduced (`'\\tfrac{−4}{2}'`, `'\\tfrac{12}{15}'`). Throws when p and q coincide.
+- `CH17.mid(p, q)` → the midpoint; `CH17.quadrant(p)` → `1 | 2 | 3 | 4 | 'x-axis' | 'y-axis' | 'origin'` (within 1e-9 of 0 counts as 0).
+
+`CH17.plane(scene, { x: [x0, x1], y: [y0, y1], ticks { every 1, label 1 }, numbers true, numColor gray, size 15 (13 under 700 px),
+grid false | true | { every, color, opacity 0.25, width 1 }, axisNames true, origin 'O' | false, quadrants false, color white, width 2,
+arrows true, z 2 })`: two numbered axes crossing at O with arrowheads at both ends, ticks every `every`, numbers at every `label` step (or
+the values of an array; 0 for none) below the x-axis and left of the y-axis; 0 is never written. Ticks and step numbers stop short of an
+end with an arrowhead; an end at O (a first-quadrant plane such as `x: [0, 16], y: [0, 11]`) has no half-axis and no arrow. `x` is written
+above the right end, `y` beside the top end, O below-left of the crossing; `quadrants: true` writes gray I–IV in the four regions. Numbers
+that would touch each other or the O are thinned for that frame (every k-th step number, the smallest k that fits; with a list of values,
+each one that touches one nearer O), so a small plane on a phone thins its numbers instead of crowding them; pass `ticks: { label: 2 }`
+(or an array) for a sparser set on purpose.
+- `show({ parts, runTime 1.2, lag 0.15 })`: parts default to `['grid', 'x', 'y', 'ticks', 'numbers', 'names', 'origin']` (+ `'quadrants'`);
+  the grid fades in, the x-axis draws from O outward both ways, then the y-axis, then ticks and numbers stagger, then the names. Given
+  `parts`, only those draw; `'ticks'` and `'numbers'` draw for the axes in `parts` or already on stage. `hide({ parts })` (default all).
+- `swingY({ runTime 1.4 })` (17.1): the y-axis, with its arrows, ticks and numbers, appears on the x-axis and turns 90° counterclockwise about
+  O; the numbers stay upright and swing round from below the axis to its left. It ends exactly on what `show({ parts: ['y', 'ticks',
+  'numbers'] })` draws. Typical: `show({ parts: ['x', 'ticks', 'numbers'] })`, then `swingY()`, then `show({ parts: ['names', 'origin'] })`.
+- `part(name)` → the mobs of one part: `'grid'`, `'x'`, `'y'` (each half-axis with its arrowheads), `'ticks'`, `'numbers'`, `'names'`,
+  `'origin'`, `'quadrants'`, or `'arrows'` (the four arrowheads alone, e.g. to flash them; `'arrows'` is not a `show`/`hide` part). Use it
+  instead of picking mobs out of `plane.mobs`.
+- `box(pad = 0)` → the axes' span; `region(pad = 0.6)` → the span plus every number and name: frame with `ctx.frame(plane.region())`.
+- `point(id, c, { name = id, nameDeg 'auto', dot true, r 5, color white, coords false, xColor, yColor, dp 2, size 19, z 10 })` → `pt`. The
+  name is KaTeX (letters upright, `'P₁'` → `\\mathrm{P}_{1}`, anything with `\\`, `_` or `^` passes through; `''` for none); `'auto'` puts the
+  label on the diagonal of the point's quadrant, away from O. `coords: true` writes `A(3,\\ 4)` live (the numbers in `xColor` / `yColor`
+  when given); a KaTeX string replaces the pair (`coords: '(x_1,\\ y_1)'` → `P₁(x₁, y₁)`); a function `(p) => KaTeX` is called every frame.
+  `pt`: `c()`, `show({ runTime 0.5 })` (the dot pops, then the label writes), `hide()`, `moveTo(c, { runTime 1 })` (a function target is
+  followed afterwards), `set(c)` (instant), `setLabel(tex | true | false)` (instant: the `coords` option), `label` (the `E.Label`, or `null`
+  with no text), `region(pad = 0.3)` (the dot and its label, measured before `show()` too, so you can frame first), `mobs`. Build it on a handle (`plane.point('P', h.p, { coords: true })`) for a live readout.
+- `drops(pt | c, { to 'both' | 'x' | 'y', colorX gray, colorY gray, dash [6, 5], width 1.5, feet true, footNames { x, y }, mark true,
+  values false })`: dashed perpendiculars from the point to the axes, with a dot (r 3.5) at each foot and right-angle marks, in each drop's
+  color. `values: true` writes the foot's coordinate in that color on a black chip right over the gray axis number; `footNames` are written
+  on the side of the axis away from the point (beyond the chip, or beyond the gray number when there is no chip). `show({ runTime 0.8,
+  lag 0.2 })` grows each line from the point to its axis, then the feet, marks and words; `hide()`, `feet()` → `{ x: [px, 0], y: [0, py] }`,
+  `values` → `{ x, y }` (the value-chip labels, or `null`) and `names` → `{ x, y }` (the foot-name labels, or `null`), e.g. as `extra`
+  sources for `CH10.eqs`; `region()`, `mobs`.
+  Live; a drop of length 0 hides its line, foot dot and mark.
+- `line(p, q, { color white, width 2, dash, name '', nameColor, arrows true, z 4 })` → the `CH8.mirror` object for the line through p and q
+  (function points allowed), clipped to `box(0.3)`. While p and q coincide (two handles dragged together) it keeps the last line.
+
+`CH17.legs(scene, p, q, { corner 'h' | 'v', colorRun white, colorRise white, width 3, labels { run, rise }, labelColor, size 18, arrows false,
+mark true, z 6 })`: the run and the rise from p to q. `'h'` goes across first (corner `[q0, p1]`), `'v'` up first (corner `[p0, q1]`). Each
+label is `false`, `'value'` (the signed difference: `−2`), `'abs'`, a KaTeX string, or `(values) => KaTeX`; it takes its leg's color
+unless `labelColor` is given, and sits outside the right triangle p, corner, q. `arrows: true` puts an arrowhead at the end of each leg in
+its direction of travel (a negative rise points down). → `{ run, rise` (the `CH5.seg` objects), `corner()`, `values()` → `{ run, rise }`,
+`show({ runTime 0.9, lag 0.3 })` (the leg leaving p draws, then the other, then the corner mark and the labels), `hide()`,
+`set({ colorRun, colorRise, labels })` (instant), `flash('both' | 'run' | 'rise')`, `region(pad = 0.5)`, `mobs }`. Live: a leg of length 0
+hides with its label and arrow, and the corner mark hides with it; a leg that starts at length 0 gets its label once a drag makes it nonzero. A slope readout: `CH10.readout(scene, [{ id: 'm', tex: 'm', value: () =>
+CH17.slope(h1.p(), h2.p()).tex }])` (catch the throw when the two handles can meet).
+
+Rebuilds: restore an explored state with `handle.setDraft(saved)` and then `lock()`; plane points, drops and legs built on `handle.p`
+follow, and readout rows recompute, so an instant rebuild draws the same picture with the same labels and numbers.
