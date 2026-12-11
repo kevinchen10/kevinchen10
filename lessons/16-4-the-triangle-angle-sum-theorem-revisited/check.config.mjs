@@ -30,10 +30,10 @@ const BY = {
   quote: null, 'lob-judge': null, rules: null, takeaway: null, teaser: GRID,
   mountains: PEAKS, predictions: PEAKS, 'lob-q': PEAKS, seconds: PEAKS, 'gauss-q': PEAKS, resolve: PEAKS, stars: STARS,
   'quad-cor': QUAD, 'quad-done': QUAD, 'equi-q': EQUI, broken: BROKEN, 'broken-right': BROKEN, exterior: EXT, size: SPHERE,
-  'your-turn': OLLIE, 'your-turn-why': OLLIE,
+  'your-turn': OLLIE, 'your-turn-sum': OLLIE, 'your-turn-why': OLLIE,
 };
 for (const id of ['th3-need', 'th3-idea', 'th3-build', 'th3-acute', 'th3-pick', 'th3-sub', 'th3-done']) BY[id] = MID;
-for (const id of ['sim-q', 'th4-need', 'th4-idea', 'th4-copy', 'th4-angles', 'th4-similar', 'th4-sum', 'th4-contra']) BY[id] = SIM;
+for (const id of ['sim-q', 'th4-need', 'th4-sides', 'th4-idea', 'th4-copy', 'th4-angles', 'th4-similar', 'th4-sum', 'th4-contra', 'th4-done']) BY[id] = SIM;
 
 export default {
   figure: (id) => (id in BY ? BY[id] : null),

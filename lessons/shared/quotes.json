@@ -552,11 +552,11 @@
     "answer": "By what fits the job: Euclid for a flat tabletop, spherical geometry for a globe. None is the only true one; each is a good model for some setting."
   },
   "16-4-the-triangle-angle-sum-theorem-revisited": {
-    "text": "The assumption that the sum of the three angles is less than 180° leads to a curious geometry, quite different from ours, but thoroughly consistent.",
+    "text": "I am becoming more and more convinced that the necessity of our geometry cannot be proved, at least not by human reason nor for human reason.",
     "who": "Carl Friedrich Gauss (1777–1855)",
-    "source": "Letter to Franz Taurinus, 8 November 1824",
+    "source": "Letter to Heinrich Olbers, 28 April 1817",
     "attributed": false,
-    "ask": "Why did Gauss call a geometry with angle sums under 180 degrees consistent rather than wrong?",
-    "answer": "Because no contradiction ever appeared. The 180 degree sum depends on the Parallel Postulate, so changing that postulate changes the angle sum without breaking logic."
+    "ask": "What did Gauss doubt could ever be proved about “our geometry”, the Euclidean one?",
+    "answer": "That it must be the true geometry of space. Logic alone cannot rule out the other geometries, so the question has to be settled by measuring, which is what he tried to do."
   }
 }

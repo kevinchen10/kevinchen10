@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 39;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -142,7 +142,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 test('the held prediction: saved at lob-q, judged at lob-judge with the table filled; each pick gets its own caption', async () => {
   for (const [opt, re] of [
     ['less', /^Your prediction was right: in Lobachevskian geometry every triangle’s angles add to less than 180°/],
-    ['eq', /^Exactly 180° is the Euclidean answer, and its proof needs the Parallel Postulate/],
+    ['eq', /^Exactly 180° needs the Parallel Postulate\. With the Lobachevskian Postulate in its place/],
     ['more', /^More than 180° is the Riemannian answer, as on a sphere/],
   ]) {
     const { ctx, page, errors } = await guessWith(LAPTOP, 'lob-q', opt);
@@ -158,7 +158,7 @@ test('the held prediction: saved at lob-q, judged at lob-judge with the table fi
 
 test('the held Gauss guess: saved at gauss-q, judged at resolve; each pick gets its own caption', async () => {
   for (const [opt, re] of [
-    ['none', /^Back to Gauss\. A few seconds over 180° could be measuring error/],
+    ['none', /^Back to Gauss\. A few seconds may be measuring error, and his triangle counts as small/],
     ['riem', /^A few seconds over 180° proves nothing: it could be measuring error/],
     ['euc', /^About 180° proves nothing either: in both new geometries a triangle this small/],
   ]) {
@@ -204,11 +204,11 @@ test('the angle-sum proof runs to ∡A + ∡B + ∡C < 180°; the corollary to 3
   await ctx.close();
 });
 
-test('the sphere: at 30° the sum is 202.1° and the side 2.69; small and big triangles open Continue', async () => {
+test('the sphere: at 30° the sum is 202.1°; small and big triangles open Continue', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'size')); await settle(page); await page.waitForTimeout(500);
   let r = await readout(page);
-  assert.match(r, /anglesum=202\.1°/); assert.match(r, /side=2\.69/);
+  assert.match(r, /anglesum=202\.1°/); assert.doesNotMatch(r, /side/);
   assert.equal(await nextLocked(page), true);
   await dragSel(page, '[data-handle="size"]', '[data-spot="small"]');
   r = await readout(page);
@@ -225,14 +225,17 @@ test('the sphere: at 30° the sum is 202.1° and the side 2.69; small and big tr
   await ctx.close();
 });
 
-test('the similarity proof: ∡1 = ∡D and ∡2 = ∡F, the four make 360°, and DGHF ends it', async () => {
+test('the similarity proof: ∡1 = ∡D and ∡2 = ∡F, the four make 360°, DGHF ends it, and the theorem follows', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const at = async (id, ms = 3500) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(ms); return readout(page); };
   assert.match(await at('th4-angles'), /∡1=∡A,∡2=∡C/);
   assert.match(await at('th4-similar'), /∡1=∡D,∡2=∡F/);
   assert.match(await at('th4-sum'), /∡D\+∡F\+∡3\+∡4=360°/);
   const r = await at('th4-contra', 4000);
-  assert.match(r, /∡D\+∡F\+∡3\+∡4<360°/); assert.match(r, /LobachevskianSimilarityTheorem/);
+  assert.match(r, /∡D\+∡F\+∡3\+∡4<360°/); assert.match(r, /LobachevskianQuadrilateralCorollary/);
+  assert.match(await captionOf(page), /by the Lobachevskian Quadrilateral Corollary, under 360°\. Contradiction!$/);
+  assert.match(await at('th4-done'), /LobachevskianSimilarityTheorem/);
+  assert.match(await captionOf(page), /^So the supposition was false/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -245,6 +248,8 @@ test('your turn: "Still exactly 90°" gets its own explanation and a red cross; 
   const { ctx, page, errors } = await guessWith(LAPTOP, 'your-turn', 'lt');
   assert.match(await captionOf(page), /^Yes\. UA = UL = UB, so both small triangles are isosceles/);
   assert.ok(!(await red(page)), 'no red on a right pick');
+  await goTo(page, await idx(page, 'your-turn-sum')); await settle(page); await page.waitForTimeout(3500);
+  assert.match(await readout(page), /∡2\+∡2\+∡3\+∡3<180°/);
   await goTo(page, await idx(page, 'your-turn-why')); await settle(page); await page.waitForTimeout(3500);
   assert.match(await captionOf(page), /^“Still 90°” trusts a corollary proved with a 180° sum\./);
   const r = await readout(page);
@@ -258,15 +263,15 @@ test('first-timer order, US spelling, no confession, one your turn, and the card
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   for (const [a, b] of [['mountains', 'predictions'], ['predictions', 'lob-q'], ['lob-q', 'th3-done'], ['th3-need', 'th3-idea'], ['th3-idea', 'th3-build'],
-    ['th3-done', 'lob-judge'], ['lob-judge', 'quad-cor'], ['sim-q', 'th4-need'], ['th4-need', 'th4-idea'], ['th4-idea', 'th4-copy'], ['th4-contra', 'your-turn'],
-    ['your-turn', 'your-turn-why'], ['your-turn-why', 'resolve'], ['gauss-q', 'resolve'], ['resolve', 'stars']]) before(a, b);
+    ['th3-done', 'lob-judge'], ['lob-judge', 'quad-cor'], ['sim-q', 'th4-need'], ['th4-need', 'th4-sides'], ['th4-sides', 'th4-idea'], ['th4-idea', 'th4-copy'], ['th4-contra', 'th4-done'], ['th4-done', 'your-turn'],
+    ['your-turn', 'your-turn-sum'], ['your-turn-sum', 'your-turn-why'], ['your-turn-why', 'resolve'], ['gauss-q', 'resolve'], ['resolve', 'stars']]) before(a, b);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
   assert.equal(g.filter((x) => /I have to confess/.test(x.learn || '')).length, 0);
   assert.equal(g.filter((x) => /^Your turn/.test(x.learn || '')).length, 1);
   assert.doesNotMatch(all, /colour|centre|grey|metre|labelled|kilometre/i);
-  for (const [id, name] of [['th3-done', 'Lobachevskian Angle Sum Theorem'], ['quad-done', 'Lobachevskian Quadrilateral Corollary'], ['th4-contra', 'Lobachevskian Similarity Theorem']]) {
+  for (const [id, name] of [['th3-done', 'Lobachevskian Angle Sum Theorem'], ['quad-done', 'Lobachevskian Quadrilateral Corollary'], ['th4-done', 'Lobachevskian Similarity Theorem']]) {
     await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300);
     assert.ok((await bodyText(page)).includes(name), `${id} shows the card ${name}`);
   }

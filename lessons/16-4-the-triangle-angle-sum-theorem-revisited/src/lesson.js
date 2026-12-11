@@ -67,8 +67,9 @@
   // ---------------------------------------------------------------- tints: each set colors the symbols of one figure
   const pair = (n, c) => [[`\\angle ${n}`, c], [`\\measuredangle ${n}`, c]];
   const TH3 = [...pair(1, K.teal), ...pair(5, K.teal), ...pair(4, K.gold), ...pair(6, K.gold)];   // the angle-sum proof
-  const TH4 = [...pair(1, K.teal), ...pair(2, K.gold)];                                            // the similarity proof
-  const TYT = [...pair('ALB', K.lav)];                                                              // the semicircle
+  const TH4 = [...pair(1, K.teal), ...pair('A', K.teal), ...pair('D', K.teal), ...pair(2, K.gold), ...pair('C', K.gold), ...pair('F', K.gold),
+    ...pair(3, K.peri), ...pair(4, K.peri)];                                                        // the similarity proof
+  const TYT = [...pair(1, K.teal), ...pair(2, K.teal), ...pair(3, K.gold), ...pair(4, K.gold), ...pair('ALB', K.lav)]; // the semicircle
   const ALL = [...new Set([...TH3, ...TH4, ...TYT].map(([p]) => p))];
   const tintOnly = (ctx, ...sets) => { ctx.tint([...ALL.map((p) => [p, null]), ...sets.flat()]); };
 
@@ -139,9 +140,10 @@
   }, async (ctx) => {
     ctx.say();
     const tb = S.table, n = ctx.narrow;
-    await ctx.play(AnimGroup([S.opts.hide(), E.tween(S.tabOff, { b: 0 }, { runTime: 0.6 })]));
-    await ctx.play(tb.shrink({ runTime: 0.8 }));
-    if (n) { camNow(ctx, FIG.PEAKS_BOX, tb.inset()); await ctx.play(S.pk.quick()); } else await ctx.play(cam(ctx, FIG.PEAKS_BOX, tb.inset(), 0.8));
+    // the table has done its job (the answer boxes carry it from here): it leaves rather than shrink to unreadable print
+    await ctx.play(AnimGroup([S.opts.hide(), tb.hide()]));
+    S.table = null;
+    if (n) { camNow(ctx, FIG.PEAKS_BOX); await ctx.play(S.pk.quick()); } else await ctx.play(cam(ctx, FIG.PEAKS_BOX, null, 0.8));
     await ctx.play(S.pk.showSum());
   });
 
@@ -154,7 +156,7 @@
   }, async (ctx) => {
     ctx.say();
     const w = (S.opts = options(ctx, GAUSS_OPTS));
-    await ctx.play(cam(ctx, FIG.PEAKS_BOX, ins(S.table.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(cam(ctx, FIG.PEAKS_BOX, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     S.gaussGuess = await ctx.ask(w, { default: 'none' });
     ctx.say('Your guess is saved. First, let’s prove what Lobachevskian geometry really says about the angle sum.', 'Guess saved; we return at the end.');
@@ -182,8 +184,8 @@
   const midIns = (ctx, ...more) => ins(S.eqs ? S.eqs.inset() : null, ...more);
 
   beat('th3-need', {
-    learn: 'Now the proof of $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$. The Euclidean proof drew a parallel through A; that needs the Parallel Postulate, gone here.',
-    teach: 'Goal: $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$.',
+    learn: 'Now let’s test it: is $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$? The Euclidean proof drew a parallel through A, which needs the Parallel Postulate.',
+    teach: 'Test: is $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$?',
     ask: 'Why can’t the Euclidean proof of the angle sum be used in Lobachevskian geometry?',
     answer: 'It drew the parallel to BC through A and used the angles that parallel makes; that rests on the Parallel Postulate, which Lobachevskian geometry replaces. We need a proof that uses only what still holds.',
   }, async (ctx) => {
@@ -239,21 +241,23 @@
     await ctx.play(AnimGroup(S.tEnds.map((t) => t.show())));
     await ctx.play(m.stage('legs', { runTime: 0.5 }));
     await ctx.play(m.stage('quad', { runTime: 0.5 }));
-    S.quadFill = m.tri(['B', 'F', 'H', 'C'], { fill: K.text, opacity: 0.1 });
-    await ctx.play(S.quadFill.show());
+    // the shading follows the bent summit BC, not a straight one
+    const P = (id) => m.p(id)(), arc = m.bc.pts().slice(1, -1).reverse();
+    S.quadFill = E.Poly([P('B'), P('F'), P('H'), P('C'), ...arc], { closed: true, stroke: 'none', width: 0, z: 4, style: { fill: K.text, fillOpacity: 0.1 } });
+    await ctx.play(FadeIn(S.quadFill, { runTime: 0.5 }));
   });
 
   // a gray word inside an angle mark
   const angleWord = (ctx, arc, s) => FIG.halo(new Label(`\\text{${s}}`, { at: () => arc.mid(2.4), size: ctx.narrow ? 13 : 15, color: K.muted, z: 22 }));
   beat('th3-acute', {
-    learn: 'Its summit angles ∠FBC and ∠HCB are acute, so together they are less than 180°. Split each in two: $\\measuredangle 1 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 4 < 180°$.',
+    learn: 'By the Lobachevskian Postulate the summit angles are acute, so together under 180°. Split each in two: $\\measuredangle 1 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 4 < 180°$.',
     teach: '$\\measuredangle 1 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 4 < 180°$.',
     ask: 'Why is ∡1 + ∡2 + ∡3 + ∡4 < 180°?',
     answer: 'BFHC is a Saccheri quadrilateral, so by the Lobachevskian Postulate its summit angles ∠FBC and ∠HCB are acute: each is under 90°, so together they are under 180°. ∠FBC splits into ∠1 and ∠2, and ∠HCB into ∠3 and ∠4.',
   }, async (ctx) => {
     ctx.say();
     const m = S.mf, eq = S.eqs;
-    await ctx.play(fadeOf(S.quadFill.mobs, 0.4));
+    await ctx.play(fadeOf(S.quadFill, 0.4));
     S.sB = m.summitAngle('B', { color: K.text, radius: 30, right: false });
     S.sC = m.summitAngle('C', { color: K.text, radius: 30, right: false });
     S.acute = [angleWord(ctx, S.sB, 'acute'), angleWord(ctx, S.sC, 'acute')];
@@ -272,13 +276,13 @@
 
   const PICK_OPTS = [{ id: 'a5', text: '∠5' }, { id: 'a6', text: '∠6' }, { id: 'a2', text: '∠2' }];
   const PICK_SAY = {
-    a5: 'Yes: △ADG ≅ △BDF, as the last lesson proved, so $\\measuredangle 1 = \\measuredangle 5$. In the same way △AEG ≅ △CEH, so the angle at C matches $\\angle 6$.',
-    a6: 'No: $\\angle 6$ lies in △AEG, the partner of △CEH, so it matches the angle at C. The partner of △BDF, where $\\angle 1$ lies, is △ADG, holding $\\angle 5$.',
-    a2: '∠2 is an angle of △ABC itself. $\\angle 1$ lies in △BDF, which is congruent to △ADG, where its partner is $\\angle 5$.',
+    a5: 'Yes: △ADG ≅ △BDF (last lesson), so $\\measuredangle 1 = \\measuredangle 5$. Likewise △AEG ≅ △CEH, so $\\angle 6$ matches the outer angle at C.',
+    a6: 'No: $\\angle 6$ lies in △AEG, the partner of △CEH, and matches the outer angle at C. $\\angle 1$ lies in △BDF, whose partner △ADG holds $\\angle 5$.',
+    a2: '$\\angle 2$ is an angle of △ABC itself. $\\angle 1$ lies in △BDF, which is congruent to △ADG, where its partner is $\\angle 5$.',
   };
   const T56 = [...pair(5, null), ...pair(6, null)];
   beat('th3-pick', {
-    learn: '∠5 and ∠6 are the two parts of ∠A, on either side of AG. Which of them equals $\\angle 1$? Tap one of the three boxes below.',
+    learn: '$\\measuredangle 2$ and $\\measuredangle 3$ are already $\\measuredangle B$ and $\\measuredangle C$; only $\\angle A$ is missing. AG splits it into $\\angle 5$ and $\\angle 6$. Which angle equals $\\angle 1$? Tap a box below.',
     teach: 'Tap ∠5, ∠6 or ∠2 below.',
     ask: 'Which angle equals ∠1?',
     answer: '∠5: △ADG ≅ △BDF (S.A.S., as the previous lesson proved), and ∠1 and ∠5 are matching angles. Likewise △AEG ≅ △CEH, so ∠4 = ∠6.',
@@ -307,7 +311,7 @@
   });
 
   beat('th3-sub', {
-    learn: 'Replace the two outer angles by their equals at A: $\\measuredangle 5 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 6 < 180°$. Equal angles leave the sum unchanged.',
+    learn: 'Replace the two angles outside the triangle by their equals at A: $\\measuredangle 5 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 6 < 180°$. Equal angles leave the sum unchanged.',
     teach: '$\\measuredangle 5 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 6 < 180°$.',
     ask: 'Why is ∡5 + ∡2 + ∡3 + ∡6 < 180°?',
     answer: '∡1 = ∡5 and ∡4 = ∡6, so putting ∡5 and ∡6 in place of ∡1 and ∡4 leaves the sum the same: still under 180°.',
@@ -322,7 +326,7 @@
 
   const THM_L3 = { name: 'Lobachevskian Angle Sum Theorem', text: 'In Lobachevskian geometry, the angles of any triangle add up to less than 180°.' };
   beat('th3-done', {
-    learn: '$\\measuredangle 5 + \\measuredangle 6$ is $\\measuredangle A$, ∡2 is ∡B and ∡3 is ∡C: $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$. This is the *Lobachevskian Angle Sum Theorem*.',
+    learn: '$\\measuredangle 5 + \\measuredangle 6$ is $\\measuredangle A$, $\\measuredangle 2$ is $\\measuredangle B$ and $\\measuredangle 3$ is $\\measuredangle C$: $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$. This is the *Lobachevskian Angle Sum Theorem*.',
     teach: '$\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$.',
     ask: 'What does the Lobachevskian Angle Sum Theorem say, and how does it follow?',
     answer: '∠5 and ∠6 together make ∠A, ∠2 is ∠B and ∠3 is ∠C, so ∡A + ∡B + ∡C < 180°: in Lobachevskian geometry the angles of any triangle add up to less than 180°.',
@@ -339,7 +343,7 @@
   // the held prediction is judged: the table returns with its empty cell, and the saved pick beside the truth
   const LOB_SAY = {
     less: 'Your prediction was right: in Lobachevskian geometry every triangle’s angles add to less than 180°. That fills the empty cell.',
-    eq: 'Exactly 180° is the Euclidean answer, and its proof needs the Parallel Postulate. Without it, the proof gives less than 180°.',
+    eq: 'Exactly 180° needs the Parallel Postulate. With the Lobachevskian Postulate in its place, the sum comes out under 180°.',
     more: 'More than 180° is the Riemannian answer, as on a sphere. In Lobachevskian geometry the proof gives less than 180°.',
   };
   beat('lob-judge', {
@@ -399,7 +403,7 @@
 
   const COR = { name: 'Lobachevskian Quadrilateral Corollary', text: 'In Lobachevskian geometry, the angles of any quadrilateral add up to less than 360°.' };
   beat('quad-done', {
-    learn: '∡1 + ∡3 is ∡A and ∡2 + ∡4 is ∡C, so ${\\measuredangle A + \\measuredangle B + \\measuredangle C + \\measuredangle D < 360°}$. This is the *Lobachevskian Quadrilateral Corollary*.',
+    learn: '$\\measuredangle 1 + \\measuredangle 3$ is $\\measuredangle A$ and $\\measuredangle 2 + \\measuredangle 4$ is $\\measuredangle C$, so ${\\measuredangle A + \\measuredangle B + \\measuredangle C + \\measuredangle D < 360°}$. This is the *Lobachevskian Quadrilateral Corollary*.',
     teach: 'Any quadrilateral: angles under 360°.',
     ask: 'What does the Lobachevskian Quadrilateral Corollary say?',
     answer: 'In Lobachevskian geometry the angles of any quadrilateral add up to less than 360°: ∠1 and ∠3 make ∠A, ∠2 and ∠4 make ∠C, so ∡A + ∡B + ∡C + ∡D < 360°.',
@@ -458,7 +462,7 @@
     return out;
   };
   beat('broken', {
-    learn: 'Two pairs of angles can match while the third angles differ: each triangle falls short of 180° by its own amount.',
+    learn: 'In Euclidean geometry, two equal angle pairs force a third. Here each sum is only known to be under 180°, so third angles may differ.',
     teach: 'Two equal pairs; the third may differ.',
     ask: 'In Lobachevskian geometry, if two angles of one triangle equal two angles of another, must the third angles be equal?',
     answer: 'No. The Third Angles Corollary used sums of exactly 180°. Here each triangle’s sum is under 180° by an amount of its own, so the third angles need not match.',
@@ -485,10 +489,11 @@
     S.rt = CH10.poly(sc, [{ id: 'P', p: P[0] }, { id: 'Q', p: P[1] }, { id: 'R', p: P[2] }], { names: false, z: 5 });
     const sq = CH4.arcs(sc, P[0], P[1], P[2], 1, { color: K.text, right: true, rpx: 18 });
     const a1 = FIG.angle(sc, P[1], P[2], P[0], { rpx: 30 }), a2 = FIG.angle(sc, P[2], P[0], P[1], { rpx: 30 });
-    // beside the long side on a wide stage; under the base on a narrow one, where the right edge is close
+    // on two lines just outside the middle of the long side on a wide stage; under the base on a narrow one, where the right
+    // edge is close
     const note = ctx.narrow
       ? FIG.word(ctx, FIG.mid(P[0], P[1]), 'acute angles: under 90° in all', 270, { gap: 12, size: 13 })
-      : FIG.word(ctx, FIG.mid(P[1], P[2]), 'acute angles: under 90° in all', 42, { gap: 72, size: 15 });
+      : FIG.name(ctx, FIG.mid(P[1], P[2]), '\\begin{array}{l}\\text{acute angles:} \\\\ \\text{under 90° in all}\\end{array}', 42, { gap: 28, size: 15, color: K.muted });
     S.rtParts = [sq, a1, a2, note];
     await ctx.play(cam(ctx, FIG.brokenBox(ctx, true), null, 0.6));
     await ctx.play(S.rt.show({ runTime: 0.8 }));
@@ -498,7 +503,7 @@
   });
 
   beat('exterior', {
-    learn: 'In △EDA, ∡E + ∡D + ∡1 < 180°, while the linear pair gives ∡1 + ∡2 = 180°. So the exterior angle ∡2 beats ∡E + ∡D.',
+    learn: '△EDA’s angles add to under 180°, the linear pair to 180°. So $\\measuredangle E + \\measuredangle D < \\measuredangle 2$, not equal as in Euclidean geometry.',
     teach: '$\\measuredangle E + \\measuredangle D < \\measuredangle 2$.',
     ask: 'How does the exterior angle ∠2 of △EDA compare with ∡E + ∡D in Lobachevskian geometry?',
     answer: 'It is larger. ∡E + ∡D + ∡1 < 180° (Lobachevskian Angle Sum Theorem) and ∡1 + ∡2 = 180° (Linear Pair Theorem), so ∡E + ∡D < ∡2. In Euclidean geometry the two are equal (the Exterior Angle Sum Theorem).',
@@ -527,8 +532,8 @@
   const SZ = FIG.SIZE;
   const SIZES = (k) => `a small triangle and a big one: ${Math.min(k, 2)} of 2`;
   beat('size', {
-    learn: 'Back to the sphere, the model of Riemannian geometry. Drag the white dot to shrink or grow this triangle, and watch its angle sum.',
-    teach: 'Drag the white dot to resize the triangle.',
+    learn: 'Back to the sphere, our Riemannian model. Drag the white dot: make the triangle very small, then very big. Watch its angle sum.',
+    teach: 'Drag the white dot: tiny, then huge.',
     ask: 'On a sphere, how does a triangle’s angle sum change as the triangle shrinks or grows?',
     answer: 'It is always more than 180°, and it comes ever closer to 180° as the triangle shrinks: about 180.2° when its corners are 3° from its center, 202.1° at 30°, 294.6° at 60°.',
   }, async (ctx) => {
@@ -543,10 +548,7 @@
     const radius = () => Math.min(0.35, 0.3 * FIG.R * CH16.arc(pts[0](), pts[1]()));
     S.marks = [0, 1, 2].map((i) => S.tri.mark(i, { color: K.text, radius: radius() }));
     const fit = () => { const r = radius(); for (let i = 0; i < 3; i++) S.tri.mark(i, { radius: r }); };
-    const ro = (S.ro = readout(ctx, [
-      { id: 'sum', tex: '\\text{angle sum}', value: () => S.tri.sum(), unit: '°', dp: 1 },
-      { id: 'side', tex: '\\text{side}', value: () => FIG.R * CH16.arc(pts[0](), pts[1]()), dp: 2 },
-    ]));
+    const ro = (S.ro = readout(ctx, [{ id: 'sum', tex: '\\text{angle sum}', value: () => S.tri.sum(), unit: '°', dp: 1 }]));
     S.counter = T(SIZES(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
     camNow(ctx, FIG.SPHERE_BOX, ins(ro.inset(), counterIns(ctx)));
     const tr = sp.onGreat(CH16.pole(c, ll(90, 0)), { zero: c, from: SZ.from, to: SZ.to });
@@ -605,8 +607,8 @@
     yes: 'Surprisingly, no. In Lobachevskian geometry, similar triangles must be congruent: there are no scale models. Let’s see why.',
   };
   beat('sim-q', {
-    learn: 'A *scale model* has the same shape as the original but a different size. Can two Lobachevskian triangles be similar without being congruent?',
-    teach: 'Tap Yes, at any size or No, never below.',
+    learn: 'A *scale model* has the same shape but another size. Can Lobachevskian triangles be similar but not congruent? Tap a box below.',
+    teach: 'Tap “Yes, at any size” or “No, never” below.',
     ask: 'In Lobachevskian geometry, can two triangles be similar without being congruent?',
     answer: 'No: in Lobachevskian geometry similar triangles are always congruent, so there are no scale models.',
   }, async (ctx) => {
@@ -626,10 +628,10 @@
   });
 
   beat('th4-need', {
-    learn: 'Suppose △ABC ∼ △DEF but they are not congruent. Then BA ≠ ED, or A.S.A. would make them congruent; likewise BC ≠ EF.',
-    teach: 'Suppose similar but not congruent.',
-    ask: 'If △ABC ∼ △DEF but they are not congruent, why must BA ≠ ED and BC ≠ EF?',
-    answer: 'Similar triangles have equal angles. If BA = ED, the side BA and its two angles ∠B and ∠A would match ED with ∠E and ∠D, and A.S.A. would make the triangles congruent. The same goes for BC and EF.',
+    learn: 'An indirect proof: suppose △ABC ∼ △DEF but they are not congruent, and hunt for a contradiction.',
+    teach: 'Suppose similar, not congruent.',
+    ask: 'How can we prove that similar Lobachevskian triangles must be congruent?',
+    answer: 'Indirectly: suppose △ABC ∼ △DEF but not congruent, and look for a contradiction. If one appears, the supposition was false.',
   }, async (ctx) => {
     tintOnly(ctx, TH4);
     ctx.say();
@@ -637,19 +639,30 @@
     S.sup = FIG.halo(T('suppose: △ABC ∼ △DEF, but not ≅', topAt(ctx), { size: ctx.narrow ? 14 : 16, color: K.muted }));
     await ctx.play(cam(ctx, FIG.simBox(ctx), topIns(ctx), 0.6));
     await ctx.play(FadeIn(S.sup, { runTime: 0.5 }));
+  });
+
+  beat('th4-sides', {
+    learn: 'Then BA ≠ ED: else BA and its two angles would match ED and its two, and A.S.A. would apply. Likewise BC ≠ EF.',
+    teach: 'BA ≠ ED and BC ≠ EF, or A.S.A.',
+    ask: 'If △ABC ∼ △DEF but they are not congruent, why must BA ≠ ED and BC ≠ EF?',
+    answer: 'Similar triangles have equal angles. If BA = ED, the side BA and its two angles ∠B and ∠A would match ED with ∠E and ∠D, and A.S.A. would make the triangles congruent. The same goes for BC and EF.',
+  }, async (ctx) => {
+    ctx.say();
     const f = S.sim;
     await ctx.play(AnimGroup([E.ShowPassingFlash(f.abc.side('BA').line, { color: K.text, runTime: 0.9 }), E.ShowPassingFlash(f.def.side('ED').line, { color: K.text, runTime: 0.9 })]));
+    await ctx.play(AnimGroup([f.mk.B.flash(), f.mk.A.flash(), f.mk.E.flash(), f.mk.D.flash()]));
     await ctx.play(AnimGroup([E.ShowPassingFlash(f.abc.side('BC').line, { color: K.text, runTime: 0.9 }), E.ShowPassingFlash(f.def.side('EF').line, { color: K.text, runTime: 0.9 })]));
   });
 
   beat('th4-idea', {
-    learn: 'To compare them, copy the smaller triangle into the corner of the larger one at E. The angles there match: $\\measuredangle B = \\measuredangle E$.',
-    teach: 'Idea: copy △ABC into the corner at E.',
-    ask: 'Where can a copy of △ABC go inside △DEF, and why there?',
-    answer: 'Into the corner at E: ∠B = ∠E because the triangles are similar, so a copy of △ABC with B on E fits along ED and EF.',
+    learn: 'We know a fact about a quadrilateral’s angles. Can we make one here? Copy △ABC into the corner at E, where $\\measuredangle B = \\measuredangle E$.',
+    teach: 'Make a quadrilateral: copy △ABC at E.',
+    ask: 'Which fact we already know could help here, and how can we put it to work?',
+    answer: 'The Lobachevskian Quadrilateral Corollary limits a quadrilateral’s angles, so we want a quadrilateral. A copy of △ABC fits into △DEF’s corner at E, because ∠B = ∠E (the triangles are similar); it cuts a quadrilateral off △DEF.',
   }, async (ctx) => {
     ctx.say();
     const f = S.sim;
+    await ctx.wait(1.2); // a moment to think before the copy moves
     await ctx.play(AnimGroup([f.mk.B.flash(), f.mk.E.flash()]));
     S.ghost = f.abc.copy({ color: K.muted });
     await ctx.play(S.ghost.show({ runTime: 0.4 }));
@@ -659,10 +672,10 @@
   });
 
   beat('th4-copy', {
-    learn: 'Mark G on ED with EG = BA, and H on EF with EH = BC. Then △GEH ≅ △ABC by S.A.S., since the angles at E and B are equal.',
+    learn: 'Mark G on ED with EG = BA, and H on EF with EH = BC: △GEH ≅ △ABC by S.A.S. As BA ≠ ED, G is not D; likewise H is not F.',
     teach: '△GEH ≅ △ABC by S.A.S.',
-    ask: 'Why is △GEH congruent to △ABC?',
-    answer: 'EG = BA and EH = BC by construction, and the included angles ∠E and ∠B are equal because the triangles are similar; so △GEH ≅ △ABC by S.A.S. Since BA ≠ ED and BC ≠ EF, G is not D and H is not F.',
+    ask: 'Why is △GEH congruent to △ABC, and why are G and H not D and F?',
+    answer: 'EG = BA and EH = BC by construction, and the included angles ∠E and ∠B are equal because the triangles are similar; so △GEH ≅ △ABC by S.A.S. Since BA ≠ ED and BC ≠ EF, G is not D and H is not F, so D, G, H and F are the corners of a real quadrilateral.',
   }, async (ctx) => {
     ctx.say();
     const sc = ctx.scene, f = S.sim, nz = sz(ctx);
@@ -681,23 +694,22 @@
     await ctx.play(AnimGroup([FadeIn(S.gehFill, { runTime: 0.6 }), f.abc.fill(K.text, { opacity: 0.15 })]));
   });
 
+  // the angles of △GEH and DGHF: smaller numbers on a narrow stage, so they stay clear of each other and of side DF
+  const simAngle = (ctx, v, p, q, color, label) => FIG.angle(ctx.scene, v, p, q, ctx.narrow ? { color, label, rpx: 16, size: 14, labelGap: 4 } : { color, label, rpx: 26 });
   beat('th4-angles', {
-    learn: '△GEH matches △ABC part for part, so its angle at G equals ∡A and its angle at H equals ∡C: $\\measuredangle 1 = \\measuredangle A$ and $\\measuredangle 2 = \\measuredangle C$.',
-    teach: '$\\measuredangle 1 = \\measuredangle A$ and $\\measuredangle 2 = \\measuredangle C$.',
+    learn: '△GEH matches △ABC part for part, so its angle at G, $\\measuredangle 1$, equals $\\measuredangle A$, and its angle at H, $\\measuredangle 2$, equals the angle at C.',
+    teach: 'Matching parts of △GEH and △ABC.',
     ask: 'Which angles of △ABC do ∠1 and ∠2 equal, and why?',
     answer: '∡1 = ∡A and ∡2 = ∡C: they are corresponding parts of the congruent triangles △GEH and △ABC.',
   }, async (ctx) => {
     ctx.say();
-    const sc = ctx.scene, f = S.sim, r = ctx.narrow ? 20 : 26;
+    const f = S.sim;
     await ctx.play(AnimGroup([FadeOut(S.gehFill, { runTime: 0.4 }), f.abc.fill(null)]));
-    S.b = {
-      1: FIG.angle(sc, SM.G, SM.E, SM.H, { color: K.teal, label: '1', rpx: r }),
-      2: FIG.angle(sc, SM.H, SM.G, SM.E, { color: K.gold, label: '2', rpx: r }),
-    };
+    S.b = { 1: simAngle(ctx, SM.G, SM.E, SM.H, K.teal, '1'), 2: simAngle(ctx, SM.H, SM.G, SM.E, K.gold, '2') };
     const eq = (S.eqs = eqsOf(ctx, { width: 300 }));
-    // on a narrow stage the equations take the top line, where the supposition sat; the subtitles carry it from here
-    if (ctx.narrow && S.sup) { await ctx.play(fadeOf(S.sup, 0.4)); S.sup = null; }
-    await ctx.play(cam(ctx, FIG.simBox(ctx), ins(topIns(ctx), eq.inset()), 0.6));
+    // the equations need the room the supposition note had: the captions and, later, the struck line carry it from here
+    if (S.sup) { await ctx.play(fadeOf(S.sup, 0.4)); S.sup = null; }
+    await ctx.play(cam(ctx, FIG.simBox(ctx), eq.inset(), 0.6));
     await ctx.play(S.b[1].show({ runTime: 0.5 }));
     await ctx.play(AnimGroup([S.b[1].flash(), f.mk.A.flash()]));
     await ctx.play(S.b[2].show({ runTime: 0.5 }));
@@ -706,8 +718,8 @@
   });
 
   beat('th4-similar', {
-    learn: 'Similar triangles have equal angles: $\\measuredangle A = \\measuredangle D$ and $\\measuredangle C = \\measuredangle F$. Put them in: $\\measuredangle 1 = \\measuredangle D$ and $\\measuredangle 2 = \\measuredangle F$.',
-    teach: '$\\measuredangle 1 = \\measuredangle D$ and $\\measuredangle 2 = \\measuredangle F$.',
+    learn: 'Similar triangles have equal angles, so $\\measuredangle A = \\measuredangle D$. Swap it in: $\\measuredangle 1 = \\measuredangle D$. The angles at C and F chain the same way.',
+    teach: 'Swap in the equal angles of △DEF.',
     ask: 'Why is ∡1 = ∡D and ∡2 = ∡F?',
     answer: '△ABC ∼ △DEF, so ∡A = ∡D and ∡C = ∡F. With ∡1 = ∡A and ∡2 = ∡C, each pair of equals chains: ∡1 = ∡D and ∡2 = ∡F.',
   }, async (ctx) => {
@@ -721,16 +733,16 @@
   });
 
   beat('th4-sum', {
-    learn: '$\\angle 1$ and ∠3 form a linear pair, and so do $\\angle 2$ and ∠4: the four add to 360°. Put in ∡D and ∡F: ∡D + ∡F + ∡3 + ∡4 = 360°.',
+    learn: 'The two angles at G make a linear pair, and so do the two at H: all four add to 360°. Swap in their equals $\\measuredangle D$ and $\\measuredangle F$.',
     teach: 'Two linear pairs make 360°.',
     ask: 'Why is ∡D + ∡F + ∡3 + ∡4 = 360°?',
     answer: '∠1 and ∠3 form a linear pair, so ∡1 + ∡3 = 180°; likewise ∡2 + ∡4 = 180° (Linear Pair Theorem). Adding, ∡1 + ∡2 + ∡3 + ∡4 = 360°, and replacing ∡1 by ∡D and ∡2 by ∡F gives ∡D + ∡F + ∡3 + ∡4 = 360°.',
   }, async (ctx) => {
     ctx.say();
-    const sc = ctx.scene, eq = S.eqs, r = ctx.narrow ? 20 : 26;
+    const eq = S.eqs;
     await ctx.play(eq.remove('n1'));
-    S.b[3] = FIG.angle(sc, SM.G, SM.H, SM.D, { color: K.peri, label: '3', rpx: r });
-    S.b[4] = FIG.angle(sc, SM.H, SM.F, SM.G, { color: K.peri, label: '4', rpx: r });
+    S.b[3] = simAngle(ctx, SM.G, SM.H, SM.D, K.peri, '3');
+    S.b[4] = simAngle(ctx, SM.H, SM.F, SM.G, K.peri, '4');
     await ctx.play(AnimGroup([S.b[3].show({ runTime: 0.5 }), S.b[1].flash()]));
     await ctx.play(AnimGroup([S.b[4].show({ runTime: 0.5 }), S.b[2].flash()]));
     await ctx.play(eq.add(`${tl(1)} + ${gd(2)} + ${vi(3)} + ${vi(4)} = 360${DEG}`, { id: 's' }).anim);
@@ -738,29 +750,41 @@
     await ctx.play(eq.replace('s', `${tl('D')} + ${gd('F')} + ${vi(3)} + ${vi(4)} = 360${DEG}`, { extra: [eq.line('r')], runTime: 1.2 }));
   });
 
-  const THM_L4 = { name: 'Lobachevskian Similarity Theorem', text: 'In Lobachevskian geometry, two triangles that are similar are also congruent.' };
   beat('th4-contra', {
-    learn: 'But those are the angles of quadrilateral DGHF, so they add to less than 360°. Contradiction: the triangles are congruent.',
-    teach: 'Contradiction: similar means congruent.',
-    ask: 'Where is the contradiction, and what does it prove?',
-    answer: '∠D, ∠F, ∠3 and ∠4 are the four angles of quadrilateral DGHF, so by the Lobachevskian Quadrilateral Corollary they add to less than 360°, not exactly 360°. The supposition was false: similar triangles in Lobachevskian geometry are congruent.',
+    learn: 'But they are the angles of quadrilateral DGHF: by the Lobachevskian Quadrilateral Corollary, under 360°. Contradiction!',
+    teach: 'DGHF: under 360°. Contradiction!',
+    ask: 'Where is the contradiction?',
+    answer: '∠D, ∠F, ∠3 and ∠4 are the four angles of quadrilateral DGHF, so by the Lobachevskian Quadrilateral Corollary they add to less than 360°, not exactly 360°. One statement cannot be both.',
   }, async (ctx) => {
     ctx.say();
     const eq = S.eqs;
     S.dghf = E.Poly([SM.D, SM.G, SM.H, SM.F], { closed: true, stroke: K.text, width: 2, z: 3, style: { fill: K.text, fillOpacity: 0.15 } });
     await ctx.play(FadeIn(S.dghf, { runTime: 0.6 }));
     await ctx.play(AnimGroup([S.sim.mk.D.flash(), S.sim.mk.F.flash(), S.b[3].flash(), S.b[4].flash()]));
-    // on a narrow stage the cards need the room: △ABC has done its job and leaves, and the camera keeps △DEF
+    // on a narrow stage the card needs the room: △ABC and the first line have done their job and leave, and the camera keeps
+    // △DEF
     const f = S.sim, n = ctx.narrow;
-    if (n) await ctx.play(AnimGroup([f.abc.hide(), f.mk.A.hide(), f.mk.B.hide(), f.mk.C.hide(), S.t1[1].hide(), S.t2[1].hide()]));
+    if (n) await ctx.play(AnimGroup([f.abc.hide(), f.mk.A.hide(), f.mk.B.hide(), f.mk.C.hide(), S.t1[1].hide(), S.t2[1].hide(), eq.remove('r')]));
     const c1 = newCard(ctx, COR, { width: n ? 360 : 440 });
-    await ctx.play(cam(ctx, n ? FIG.DEF_BOX : FIG.simBox(ctx), ins(topIns(ctx), eq.inset(), c1.card.inset()), 0.6));
+    await ctx.play(cam(ctx, n ? FIG.DEF_BOX : FIG.simBox(ctx), ins(eq.inset(), c1.card.inset()), 0.6));
     await ctx.play(c1.card.show());
     await ctx.play(eq.add(`${tl('D')} + ${gd('F')} + ${vi(3)} + ${vi(4)} < 360${DEG}`, { id: 'q' }).anim);
     await ctx.play(eq.strike('s'));
-    const c2 = newCard(ctx, THM_L4, { width: ctx.narrow ? 360 : 440 });
-    await ctx.play(AnimGroup([c2.away, fadeOf(S.sup, 0.4)]));
-    S.sup = null;
+  });
+
+  const THM_L4 = { name: 'Lobachevskian Similarity Theorem', text: 'In Lobachevskian geometry, two triangles that are similar are also congruent.' };
+  beat('th4-done', {
+    learn: 'So the supposition was false: in Lobachevskian geometry, similar triangles are congruent. This is the *Lobachevskian Similarity Theorem*.',
+    teach: 'So similar means congruent.',
+    ask: 'What does the contradiction prove?',
+    answer: 'The supposition, that △ABC ∼ △DEF without being congruent, was false. So in Lobachevskian geometry two similar triangles are always congruent: the Lobachevskian Similarity Theorem. There are no scale models.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, eq = S.eqs;
+    const c2 = newCard(ctx, THM_L4, { width: n ? 360 : 440 });
+    // on a narrow stage the struck line leaves too, so △DEF keeps its size beside the larger card
+    await ctx.play(AnimGroup([c2.away, n ? eq.remove('s') : E.Wait(0.01)]));
+    await ctx.play(cam(ctx, n ? FIG.DEF_BOX : FIG.simBox(ctx), ins(eq.inset(), c2.card.inset()), 0.6));
     await ctx.play(c2.card.show());
   });
 
@@ -773,7 +797,7 @@
     gt: 'It shrinks instead: the angles of △ALB add to twice $\\measuredangle ALB$, and that is under 180°, so it is less than 90°.',
   };
   beat('your-turn', {
-    learn: 'Your turn. Obtuse Ollie loves the Semicircle Corollary: with L on the semicircle, ∠ALB is right. Is it still 90° here?',
+    learn: 'Your turn. Obtuse Ollie loves the Semicircle Corollary: with U the center, ∠ALB is right. In Lobachevskian geometry? Tap a box below.',
     teach: 'Tap one of the three sizes of ∡ALB.',
     ask: 'In Lobachevskian geometry, L is on a semicircle with center U and diameter AB. Is the inscribed angle ∠ALB still 90°?',
     answer: 'No, it is less than 90°. UA = UL = UB, so △AUL and △LUB are isosceles: ∡1 = ∡2 and ∡4 = ∡3. The angles of △ALB add to 2∡2 + 2∡3 = 2∡ALB, which is under 180°.',
@@ -781,18 +805,19 @@
     tintOnly(ctx);
     ctx.say();
     await wipe(ctx);
-    const sc = ctx.scene, nz = sz(ctx);
+    const sc = ctx.scene, nz = sz(ctx), n = ctx.narrow;
     S.arc = FIG.semicircle();
     S.diam = Line(OL.A, OL.B, { stroke: K.text, width: 2, z: 5 });
     S.ol = [Line(OL.A, OL.L, { stroke: K.text, width: 2, z: 5 }), Line(OL.L, OL.B, { stroke: K.text, width: 2, z: 5 }), Line(OL.U, OL.L, { stroke: K.text, width: 2, z: 5 })];
     S.olDots = [OL.A, OL.B, OL.L, OL.U].map((p) => FIG.dot(p));
     S.olNames = [FIG.name(ctx, OL.A, 'A', 200, { size: nz }), FIG.name(ctx, OL.B, 'B', -20, { size: nz }), FIG.name(ctx, OL.L, 'L', 115, { size: nz }), FIG.name(ctx, OL.U, 'U', 270, { size: nz })];
-    const r = ctx.narrow ? 24 : 30;
+    // smaller arcs and numbers on a narrow stage, so 1 and 2 stay apart
+    const r = n ? 18 : 30, lo = n ? { rpx: r, size: 14, labelGap: 4 } : { rpx: r };
     S.o = {
-      1: FIG.angle(sc, OL.A, OL.U, OL.L, { label: '1', rpx: r }), 2: FIG.angle(sc, OL.L, OL.A, OL.U, { label: '2', rpx: r }),
-      3: FIG.angle(sc, OL.L, OL.U, OL.B, { label: '3', rpx: r }), 4: FIG.angle(sc, OL.B, OL.L, OL.U, { label: '4', rpx: r }),
+      1: FIG.angle(sc, OL.A, OL.U, OL.L, Object.assign({ label: '1' }, lo)), 2: FIG.angle(sc, OL.L, OL.A, OL.U, Object.assign({ label: '2' }, lo)),
+      3: FIG.angle(sc, OL.L, OL.U, OL.B, Object.assign({ label: '3' }, lo)), 4: FIG.angle(sc, OL.B, OL.L, OL.U, Object.assign({ label: '4' }, lo)),
     };
-    S.alb = FIG.angle(sc, OL.L, OL.A, OL.B, { rpx: r + (ctx.narrow ? 34 : 42), width: 2 });
+    S.alb = FIG.angle(sc, OL.L, OL.A, OL.B, { rpx: r + (n ? 38 : 42), width: 2 });
     const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
     camNow(ctx, FIG.OLLIE_BOX, { bottom: w.inset().bottom });
     await ctx.play(AnimGroup([Create(S.arc, { runTime: 1 }), Create(S.diam, { runTime: 0.8 })]));
@@ -812,21 +837,31 @@
     await ctx.play(w.reveal('lt'));
   });
 
-  beat('your-turn-why', {
-    learn: '“Still 90°” trusts a corollary proved with a 180° sum. Here ∡1 = ∡2 and ∡4 = ∡3, so 2∡2 + 2∡3 < 180°: $\\measuredangle ALB < 90°$.',
-    teach: '$\\measuredangle ALB = \\measuredangle 2 + \\measuredangle 3 < 90°$.',
-    ask: 'Why is “still exactly 90°” wrong in Lobachevskian geometry?',
-    answer: 'The Semicircle Corollary was proved with angle sums of exactly 180°. Here the angles of △ALB, ∡1 + ∡2 + ∡3 + ∡4, are less than 180°; since ∡1 = ∡2 and ∡4 = ∡3, that is 2∡2 + 2∡3 < 180°, so ∡2 + ∡3 < 90°, and ∡ALB = ∡2 + ∡3.',
+  // the step the answer rests on: the angles of △ALB, with the isosceles pairs swapped in (∠2 and ∠3 fly from their marks)
+  beat('your-turn-sum', {
+    learn: 'The angles of △ALB add to under 180°. △AUL and △LUB are isosceles, so swap the angle at A for $\\measuredangle 2$ and the angle at B for $\\measuredangle 3$.',
+    teach: 'Swap in the isosceles pairs.',
+    ask: 'What do the angles of △ALB add to, written with ∠2 and ∠3 only?',
+    answer: 'The angles of △ALB are ∡1, ∡2 + ∡3 and ∡4, under 180° in all (Lobachevskian Angle Sum Theorem). △AUL and △LUB are isosceles, so ∡1 = ∡2 and ∡4 = ∡3, and the sum becomes ∡2 + ∡2 + ∡3 + ∡3 < 180°: twice ∡2 plus twice ∡3.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(S.opts.hide());
     const eq = (S.eqs = eqsOf(ctx, { width: 300 }));
     await ctx.play(cam(ctx, FIG.OLLIE_BOX, eq.inset(), 0.6));
+    await ctx.play(eq.add(`${tl(1)} + ${tl(2)} + ${gd(3)} + ${gd(4)} < 180${DEG}`, { id: 'y' }).anim);
     await ctx.play(AnimGroup([S.o[1].flash(), S.o[2].flash()]));
     await ctx.play(AnimGroup([S.o[3].flash(), S.o[4].flash()]));
-    const two = `2${tl(2)} + 2${gd(3)} < 180${DEG}`;
-    await ctx.play(eq.add(two, { id: 'y' }).anim);
-    await ctx.wait(0.3);
+    await ctx.play(eq.replace('y', `${tl(2)} + ${tl(2)} + ${gd(3)} + ${gd(3)} < 180${DEG}`, { extra: [S.o[2].parts.label, S.o[3].parts.label], runTime: 1.2 }));
+  });
+
+  beat('your-turn-why', {
+    learn: '“Still 90°” trusts a corollary proved with a 180° sum. Here, halving gives $\\measuredangle 2 + \\measuredangle 3 < 90°$, and that sum is $\\measuredangle ALB$.',
+    teach: '$\\measuredangle ALB = \\measuredangle 2 + \\measuredangle 3 < 90°$.',
+    ask: 'Why is “still exactly 90°” wrong in Lobachevskian geometry?',
+    answer: 'The Semicircle Corollary was proved with angle sums of exactly 180°. Here the angles of △ALB give ∡2 + ∡2 + ∡3 + ∡3 < 180°; halving, ∡2 + ∡3 < 90°, and ∡ALB = ∡2 + ∡3.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
     await ctx.play(eq.replace('y', `${tl(2)} + ${gd(3)} < 90${DEG}`, { runTime: 1.2 }));
     await ctx.play(eq.note(`${col(K.lav, mA('ALB'))} = ${tl(2)} + ${gd(3)}`, { id: 'n', near: 'y' }).anim);
     await ctx.play(S.alb.flash());
@@ -834,7 +869,7 @@
 
   // ================================================================== back to Gauss (hook resolved)
   const RES_SAY = {
-    none: 'Back to Gauss. A few seconds over 180° could be measuring error, and in both new geometries small triangles sit near 180°.',
+    none: 'Back to Gauss. A few seconds may be measuring error, and his triangle counts as small: near 180° in both new geometries.',
     riem: 'A few seconds over 180° proves nothing: it could be measuring error, and small triangles sit near 180° in both new geometries.',
     euc: 'About 180° proves nothing either: in both new geometries a triangle this small sits near 180°, and errors hide the rest.',
   };
@@ -850,12 +885,10 @@
     await wipe(ctx);
     S.mt = { k: 1 };
     S.pk = FIG.peaks(ctx, S.mt);
-    const tb = (S.table = makeTable(ctx, [ROW.sum(LESS)], { place: ctx.narrow ? 'full' : 'bottom' }));
-    tb.shrink({ runTime: 0.01 }).finish();
     const w = (S.opts = options(ctx, GAUSS_OPTS));
     w.setDraft(g); w.lock();
-    camNow(ctx, FIG.PEAKS_BOX, ins(tb.inset(), { bottom: w.inset().bottom }));
-    await ctx.play(AnimGroup([S.pk.quick(), tb.show({ runTime: 0.5 })]));
+    camNow(ctx, FIG.PEAKS_BOX, { bottom: w.inset().bottom });
+    await ctx.play(S.pk.quick());
     await ctx.play(S.pk.showSum());
     await ctx.play(w.show());
     await ctx.play(w.reveal('none'));
@@ -869,7 +902,7 @@
   }, async (ctx) => {
     ctx.say();
     const pk = S.pk;
-    await ctx.play(AnimGroup([S.opts.hide(), S.table.hide(), fadeOf([pk.km, pk.marks, pk.note], 0.5)]));
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([pk.km, pk.marks, pk.note], 0.5)]));
     await ctx.play(cam(ctx, FIG.STARS_BOX, null, 0.6));
     await ctx.play(E.tween(S.mt, { k: 0.15 }, { runTime: 1.4 }));
     const P = FIG.STARS;
