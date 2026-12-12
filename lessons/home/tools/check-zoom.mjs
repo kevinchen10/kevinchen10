@@ -3,7 +3,9 @@ import path from 'node:path';
 import { chromium } from '../../shared/test/helpers.mjs';
 const [,, out = '/tmp/zm', ...only] = process.argv;
 const pg = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../playground/playground.html');
-const frames = only.length ? only : ['laptop', 'winlaptop', 'phone', 'board'];
+const frames = only.length ? only : ['laptop', 'winlaptop', 'phone', 'phoneside', 'phonesidemini', 'board'];
+// short frames (a phone held sideways): the course and chapter views may scroll down, as on an upright phone
+const SHORT = new Set(['phone', 'phoneside', 'phonesidemini']);
 const b = await chromium.launch();
 const errs = [];
 for (const f of frames) {
@@ -17,7 +19,7 @@ for (const f of frames) {
     const s = await dev.evaluate(d => ({ sh: d.scrollHeight, ch: d.clientHeight, sw: d.scrollWidth, cw: d.clientWidth }));
     console.log(`${f} ${tag}: scrollH ${s.sh}/${s.ch} scrollW ${s.sw}/${s.cw}`);
     if (s.sw > s.cw) errs.push(`${f} ${tag}: horizontal scroll`);
-    if ((f !== 'phone' || phoneToo) && s.sh > s.ch) errs.push(`${f} ${tag}: vertical scroll ${s.sh} > ${s.ch}`);
+    if ((!SHORT.has(f) || phoneToo) && s.sh > s.ch) errs.push(`${f} ${tag}: vertical scroll ${s.sh} > ${s.ch}`);
   };
   // click, then grab frames about 0.3, 0.6 and 0.9 s in
   const zoomFrames = async (sel, name, mid = true) => {

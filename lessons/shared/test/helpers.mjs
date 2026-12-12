@@ -10,6 +10,9 @@ export const VIEWPORTS = {
   laptop150: { width: 1280, height: 630, deviceScaleFactor: 1 },
   phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   phone360: { width: 360, height: 740, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  // phones held sideways (the site asks for this on phones whose long side is 700 px or more): a 6.1-inch iPhone, and a mini
+  phoneSide: { width: 844, height: 390, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  phoneSideMini: { width: 812, height: 375, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
 };
 // `file` is relative to the shared folder and may end in a query string, e.g. 'test/fixture/index.html?mode=teach'.
 export const pageUrl = (file) => {

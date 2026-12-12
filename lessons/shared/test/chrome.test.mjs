@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, VIEWPORTS, openPage, buildFixture } from './helpers.mjs';
+import { chromium, VIEWPORTS, openPage, buildFixture, noHScroll } from './helpers.mjs';
 
 let browser;
 before(async () => {
@@ -278,5 +278,22 @@ test('mode label sits in the top-right corner', async () => {
   const b = await page.locator('#mode-label').boundingBox();
   assert.ok(b.y < 60 && b.x + b.width > 1280 - 200, `label at ${b.x},${b.y}`);
   assert.match(await text(page, '#mode-label'), /teach/i);
+  await ctx.close();
+});
+
+test('sideways phone: the stage, zones, caption and mode label clear a 47 px notch on either side', async () => {
+  const { ctx, page, errors } = await openPage(browser, FIX, VIEWPORTS.phoneSide);
+  await waitMode(page, 0, 'done');
+  await page.evaluate(() => { const s = document.documentElement.style; s.setProperty('--sal', '47px'); s.setProperty('--sar', '47px'); });
+  await page.waitForTimeout(400); // the player rebuilds 150 ms after a resize
+  const W = VIEWPORTS.phoneSide.width;
+  const boxes = await page.evaluate(() => ['#stage', '#back', '#next', '#caption', '#mode-label', '#progress'].map((s) => {
+    const e = document.querySelector(s); if (!e) return null;
+    const b = e.getBoundingClientRect(); return b.width && b.height ? { s, l: b.left, r: b.right } : null;
+  }).filter(Boolean));
+  assert.ok(boxes.length >= 4, `found ${boxes.map((b) => b.s)}`);
+  for (const b of boxes) assert.ok(b.l >= 47 - 0.5 && b.r <= W - 47 + 0.5, `${b.s} spans ${b.l}..${b.r}, inside 47..${W - 47}`);
+  assert.ok(await noHScroll(page), 'no sideways scroll');
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

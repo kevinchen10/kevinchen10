@@ -15,12 +15,15 @@
   --serif: "KaTeX_Main", "CMU Serif", "Latin Modern Roman", Georgia, serif;
   --text-serif: "Newsreader", "KaTeX_Main", Georgia, serif;
   --zone: 64px;
+  /* the notch and rounded corners of a phone held sideways (the pages run edge to edge, viewport-fit=cover); 0 elsewhere */
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
 body { font-family: var(--serif); -webkit-font-smoothing: antialiased; overflow: hidden; }
 
-#app { position: fixed; inset: 0; }
+#app { position: fixed; top: 0; bottom: 0; left: var(--sal); right: var(--sar); }
 .stage-wrap { position: absolute; inset: 0; overflow: hidden; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }

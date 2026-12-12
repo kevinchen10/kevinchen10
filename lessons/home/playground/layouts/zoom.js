@@ -171,6 +171,18 @@
   .ly-zoom .zm-pp,.ly-zoom .zm-pa{margin-top:20px}
   .ly-zoom .zm-pp .zm-bar{max-width:300px}
 }
+/* ---------- a short screen (a phone held sideways, 375-460px tall): the header, line and panel close up ---------- */
+@container home (min-width:641px){
+  .ly-zoom .q-view.zm-short{--pt:4px;--pb:10px;--pn:28px;--gly:96px;--pgap:8px}
+  .ly-zoom .zm-short .zm-lv{--liney:88px;--below:64px}
+  .ly-zoom .zm-short .zm-lv .zm-pc{line-height:1.35}
+  /* the course's progress is already under its name on the line */
+  .ly-zoom .zm-short .zm-lv .zm-pp{display:none}
+  .ly-zoom .zm-short .zm-rv{--liney:128px;--above:80px;--below:104px}
+  .ly-zoom .zm-short .zm-panel.th{--thw:min(26%, 210px)}
+  .ly-zoom .zm-short .zm-pc,.ly-zoom .zm-short .zm-q{margin-top:4px}
+  .ly-zoom .zm-short .zm-pp,.ly-zoom .zm-short .zm-pa{margin-top:6px}
+}
 /* ---------- phone: everything in flow, every axis vertical ---------- */
 @container home (max-width:640px){
   .ly-zoom .q-view{--pad:16px;--pt:8px;--pb:20px;--fs:17px;--sb:15px;--cr:16px;--ttl:28px;--pn:26px;--vert:1;--rowh:44px;--tw:44px;--pgap:12px;--wmh:118px;--lt:60px;--gt:21px;--rs:24px;height:auto;min-height:100%}
@@ -512,8 +524,16 @@
   }
 
   /* ---------------- learn: the course line ---------------- */
+  /** Marks a view short (under 460px tall: a phone held sideways) so its CSS closes the levels up; returns a stop function. */
+  function watchShort(el) {
+    const set = () => { const h = el.clientHeight; el.classList.toggle('zm-short', h > 0 && h < 460); };
+    set();
+    const ro = new ResizeObserver(set); ro.observe(el);
+    return () => ro.disconnect();
+  }
   function learn(el, ctx) {
     css();
+    const stopShort = watchShort(el);
     const C = ctx.courses;
     const items = C.map((c, i) => {
       const ready = c.status === 'ready';
@@ -560,7 +580,7 @@
       else if (b.classList.contains('zm-open')) ctx.go({ view: 'course', course: C[lv.shown].id }, lv.pts[lv.shown], { transition: 'zoom-in' });
     });
     el.querySelector('[data-crumb="0"]').addEventListener('click', e => ctx.go({ view: 'home' }, e.currentTarget, { transition: 'through' }));
-    return () => lv.stop();
+    return () => { lv.stop(); stopShort(); };
   }
 
   /* ---------------- Geometry: one ruler for the chapters and their lessons ---------------- */
@@ -665,6 +685,7 @@
 
   function ruler(el, ctx, route) {
     css();
+    const stopShort = watchShort(el);
     const geo = geometry(ctx);
     const chs = geo.chapters;
     const lastN = Math.max(...chs.map(c => n(c.n)));
@@ -1113,7 +1134,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.transition = ''; caret.style.transition = ''; }));
     const ro = new ResizeObserver(() => { if (!moving) layout(); else measure(); });
     ro.observe(ax);
-    return { cleanup: () => { ro.disconnect(); clearTimeout(hoverT); }, move };
+    return { cleanup: () => { ro.disconnect(); stopShort(); clearTimeout(hoverT); }, move };
   }
 
   window.LAYOUTS = window.LAYOUTS || {};

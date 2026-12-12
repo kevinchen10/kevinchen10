@@ -51,7 +51,7 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
   <div class="row">
     <span class="lab">Screen</span>
     <div class="pick" id="frames" role="group" aria-label="Screen size">
-      <button data-f="laptop">Laptop</button><button data-f="winlaptop">Windows laptop at 125%</button><button data-f="phone">Phone</button><button data-f="board">Smart board</button>
+      <button data-f="laptop">Laptop</button><button data-f="winlaptop">Windows laptop at 125%</button><button data-f="phone">Phone</button><button data-f="phoneside">Phone sideways</button><button data-f="phonesidemini">Small phone sideways</button><button data-f="board">Smart board</button>
     </div>
   </div>
   <p class="blurb" id="blurb"></p>
@@ -75,6 +75,8 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
     laptop: { w: 1280, h: 640, label: '1280 × 640: a 1366 × 768 or 1440 × 900 laptop browser window' },
     winlaptop: { w: 1093, h: 530, label: '1093 × 530: a Windows laptop at 125% display scaling' },
     phone: { w: 390, h: 760, label: '390 × 760: a phone browser' },
+    phoneside: { w: 844, h: 390, label: '844 × 390: a phone held sideways' },
+    phonesidemini: { w: 812, h: 375, label: '812 × 375: a small phone held sideways' },
     board: { w: 1600, h: 900, label: '1600 × 900: a classroom smart board' },
   };
   // Sample state so the preview shows a site in use. The real home reads localStorage:

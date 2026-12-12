@@ -29,7 +29,8 @@ const dirArg = argv.find((a) => !a.startsWith('--'));
 if (!dirArg) { console.error('usage: node check.mjs <lessonDir> [--vp=..] [--mode=..] [--no-shots] [--no-keys] [--fast]'); process.exit(2); }
 const root = resolve(dirArg);
 const arg = (k, d) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
-const vps = arg('vp', Object.keys(VIEWPORTS).join(',')).split(',');
+// the four everyday screens by default; the sideways phones (phoneSide, phoneSideMini) on request
+const vps = arg('vp', 'laptop125,laptop150,phone,phone360').split(',');
 const modes = arg('mode', 'learn,teach').split(',');
 const shots = !argv.includes('--no-shots');
 const keysPass = !argv.includes('--no-keys');
