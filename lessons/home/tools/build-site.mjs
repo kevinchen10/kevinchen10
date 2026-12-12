@@ -78,6 +78,8 @@ const page = fs.readFileSync(path.join(HOME, 'site/index.html'), 'utf8')
 if (/<!--/.test(page)) throw new Error('index.html: an HTML comment would ship; drop it or strip it here');
 fs.writeFileSync(path.join(OUT, 'index.html'), page);
 copy(path.join(HOME, 'site/site.js'), path.join(OUT, 'site.js'));
+// the turn card (phones held upright ask to be turned sideways): the home loads it, and every lesson (below)
+for (const f of ['turn.js', 'turn.css']) copy(path.join(HOME, 'site', f), path.join(OUT, f));
 for (const f of ['course.js', 'thumbs.js', 'core/quantl.js', 'core/wordmark-data.js', 'layouts/zoom.js']) copy(path.join(PG, f), path.join(OUT, f));
 for (const f of fs.readdirSync(path.join(PG, 'fonts'))) copy(path.join(PG, 'fonts', f), path.join(OUT, 'fonts', f));
 // every file the page asks for must be there
@@ -146,6 +148,9 @@ const LINK_CSS = `<style id="quantl-home-css">
 #mode-label{right:calc(var(--zone) + 8px + 68px)}
 @media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
 </style>`;
+// the turn card (home/site/turn.js, turn.css): a lesson on an upright phone asks to be turned sideways. Not in the guides.
+const TURN_HEAD = '<link rel="stylesheet" href="../../turn.css">';
+const TURN_BODY = '<script src="../../turn.js" data-turn="lesson" defer></script>';
 const linkHTML = n => {
   if (!Number.isInteger(n) || n < 0) throw new Error(`course.js: chapter number ${JSON.stringify(n)} is not a whole number`);
   return `<a id="quantl-home" href="../../#/learn/geometry/${n}" aria-label="QuantL: back to the lessons">QuantL</a>`;
@@ -157,7 +162,9 @@ for (const ch of COURSE.chapters) {
     const src = path.join(LESSONS, l.dir);
     let html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
     if (!html.includes('<div id="app">') || !html.includes('</head>')) throw new Error(`${l.dir}/index.html: the player's page has changed shape; update the QuantL link in build-site.mjs`);
-    html = html.replace('</head>', () => `${LINK_CSS}\n</head>`).replace('<div id="app">', () => `<div id="app">\n  ${linkHTML(ch.n)}`);
+    if (!html.includes('</body>')) throw new Error(`${l.dir}/index.html: no </body>; update the turn card in build-site.mjs`);
+    html = html.replace('</head>', () => `${LINK_CSS}\n${TURN_HEAD}\n</head>`).replace('<div id="app">', () => `<div id="app">\n  ${linkHTML(ch.n)}`)
+      .replace('</body>', () => `${TURN_BODY}\n</body>`);
     fs.mkdirSync(path.join(OUT, 'learn', l.dir), { recursive: true });
     pages.push({ file: path.join(OUT, 'learn', l.dir, 'index.html'), html });
     if (fs.existsSync(path.join(src, 'guide.html'))) pages.push({ file: path.join(OUT, 'learn', l.dir, 'guide.html'), html: fs.readFileSync(path.join(src, 'guide.html'), 'utf8') });

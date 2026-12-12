@@ -130,6 +130,8 @@ try {
   for (const pass of PASSES) {
     console.log(`\n== pass: ${pass.name}${pass.headers ? ' (header CSP and headers from _headers, by route interception)' : ' (meta CSP only: python sends no headers)'}`);
     const ctx = await browser.newContext({ viewport: { width: pass.vp.width, height: pass.vp.height }, isMobile: !!pass.vp.isMobile, hasTouch: !!pass.vp.hasTouch, deviceScaleFactor: pass.vp.deviceScaleFactor || 1 });
+    // an upright phone that chose "Keep it upright" on the turn card (check-turn.mjs tests the card): these checks are of the upright layouts
+    await ctx.addInitScript(() => { try { localStorage.setItem('quantl-keep-upright', '1'); } catch (e) {} });
     const problems = [];
     let where = '';
     const note = s => problems.push(`[${where}] ${s}`);

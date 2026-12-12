@@ -34,6 +34,8 @@ try {
     const laptop = name !== 'phone';
     console.log(`\n== ${name} ${vp.width}x${vp.height}`);
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, deviceScaleFactor: vp.deviceScaleFactor || 1 });
+    // an upright phone that chose "Keep it upright" on the turn card (check-turn.mjs tests the card): these checks are of the upright layouts
+    await ctx.addInitScript(() => { try { localStorage.setItem('quantl-keep-upright', '1'); } catch (e) {} });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(`pageerror ${page.url()}: ${e.message}`));
