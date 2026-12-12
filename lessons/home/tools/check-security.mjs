@@ -103,6 +103,10 @@ const metaCsp = {};
   ok(/max-age=\d{8,}/.test(g['Strict-Transport-Security']) && g['Cross-Origin-Opener-Policy'] === 'same-origin' && g['Cross-Origin-Resource-Policy'] === 'same-origin'
     && /^(no-referrer|same-origin|strict-origin|strict-origin-when-cross-origin)$/.test(g['Referrer-Policy']) && ['camera', 'microphone', 'geolocation', 'payment', 'usb'].every(f => g['Permissions-Policy'].includes(`${f}=()`)),
     'HSTS, COOP, CORP, Referrer-Policy and Permissions-Policy on every file');
+  // the turn card follows the phone's tilt: the site's own pages may read the motion sensors, nothing else may
+  const pp = (g['Permissions-Policy'] || '').split(/,\s*/);
+  ok(pp.includes('accelerometer=(self)') && pp.includes('gyroscope=(self)') && pp.includes('magnetometer=()') && !pp.some(d => /^(accelerometer|gyroscope)=\*/.test(d)),
+    'motion sensors: own pages only');
 }
 
 /* ---------- the server ---------- */
