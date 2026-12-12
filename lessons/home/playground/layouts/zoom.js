@@ -97,7 +97,13 @@
 
 /* the ruler (Geometry: chapters and lessons on one line) */
 .ly-zoom .zm-rv{--above:98px;--below:118px}
-.ly-zoom .zm-rv .zm-axis{overflow-x:clip;overflow-clip-margin:12px}
+/* the ruler is as long as its labels need: wider than the screen, it scrolls sideways */
+.ly-zoom .zm-rv .zm-axis{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.ly-zoom .zm-rv .zm-axis::-webkit-scrollbar{height:8px}
+.ly-zoom .zm-rv .zm-axis::-webkit-scrollbar-thumb{background:#555;border-radius:4px}
+.ly-zoom .zm-rv .zm-axis::-webkit-scrollbar-track{background:transparent}
+/* the points of other chapters wait, hidden, far along the line: the track clips them, so they make no scroll room */
+.ly-zoom .zm-track{position:relative;overflow:clip}
 .ly-zoom .zm-ticks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .ly-zoom .zm-ticks text{font-family:KaTeX_Main,Georgia,serif}
 .ly-zoom .zm-rv .zm-be{top:calc(var(--ly) + var(--sb) + 24px)}
@@ -141,6 +147,12 @@
 .ly-zoom .zm-guide:hover{color:#fff}
 .ly-zoom .zm-soon{margin:12px 0 0;color:#fff}
 
+/* a long chapter title stays on one line (cut short with an ellipsis; the panel below has it whole), so it never runs into the labels above the ruler */
+@container home (min-width:641px){
+  .ly-zoom .zm-rv .zm-crumbs{flex-wrap:nowrap}
+  .ly-zoom .zm-rv .zm-cr,.ly-zoom .zm-rv .zm-gt-s{flex:none}
+  .ly-zoom .zm-rv .zm-cur{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 /* ---------- Windows laptop at 125% ---------- */
 @container home (max-width:1150px){
   .ly-zoom .q-view{--pad:28px;--pt:8px;--pb:12px;--fs:16px;--cr:16px;--ttl:30px;--pn:32px;--gly:132px;--liney:150px;--pgap:14px;--wmh:186px;--lt:64px;--gt:22px;--rs:28px}
@@ -189,6 +201,7 @@
   .ly-zoom .zm-pp{margin-top:8px}
   .ly-zoom .zm-pa{margin-top:6px;gap:4px 24px}
   .ly-zoom .zm-rv .zm-axis{--alen:500px;--axx:52px;overflow:clip;overflow-clip-margin:6px}
+  .ly-zoom .zm-rv .zm-track{width:100%}
   /* the header keeps one height for every chapter's title, so the axis below it never moves */
   .ly-zoom .zm-rv .zm-hd{position:relative;display:block}
   .ly-zoom .zm-rv .zm-mode{position:absolute;right:0;top:0}
@@ -707,14 +720,14 @@
     const z0 = zOf(lo, hi);
     el.innerHTML = `<div class="zm-level zm-rv">
   ${header(null, null, true, headFor())}
-  <div class="zm-axis">
+  <div class="zm-axis"><div class="zm-track">
     <svg class="zm-shaft" data-in="create" data-dur="1.1" aria-hidden="true"></svg>
     <svg class="zm-ticks" data-in="fade" data-at="0.45" aria-hidden="true"></svg>
     <div class="zm-pts" data-lag="0.15" data-at="0.3" data-run="1.2">
       ${P.map((p, i) => { const v = visOf(p, z0); return `<button class="zm-pt ${p.cls} ${p.kind === 'ch' ? 'chp' : 'lsn'}"${v.dot > 0 ? ' data-in="create"' : ''} data-i="${i}" data-zoom-key="${esc(p.key)}" aria-pressed="false" aria-label="${esc(p.aria)}"><svg class="zm-tg" aria-hidden="true"></svg>${p.text}</button>`; }).join('')}
     </div>
     <span class="zm-ring" aria-hidden="true"></span>
-  </div>
+  </div></div>
   <div class="zm-pw">
     <div class="zm-prule" data-in="rule" data-at="0.5"></div>
     <svg class="zm-caret" viewBox="0 0 20 10" aria-hidden="true"><path d="M1 10L10 1L19 10"/></svg>
@@ -722,6 +735,7 @@
   </div>
 </div>`;
     const ax = el.querySelector('.zm-axis');
+    const track = ax.querySelector('.zm-track');
     const shaft = ax.querySelector('.zm-shaft');
     const tsvg = ax.querySelector('.zm-ticks');
     const ring = ax.querySelector('.zm-ring');
@@ -732,50 +746,117 @@
     pts.forEach(t => { t.tg = t.querySelector('.zm-tg'); t.lab = t.querySelector('.zm-ab,.zm-be'); });
 
     /* ----- geometry of the axis (changes only on resize) ----- */
+    // The ruler is never squeezed below what its labels need: every chapter gets at least the
+    // width (or, on a phone, the height) its name and count line need, and in a chapter every
+    // lesson the room its title needs. When that is more than the screen, the ruler is longer than
+    // the screen and scrolls: sideways on a laptop, with the page on a phone. The spacing stays one
+    // per unit for the whole course (it is a number line), so the widest name sets it.
     let G = null;
+    /** The narrowest width at which `s` wraps (word by word) onto at most `lines` lines. */
+    function wrapW(s, fs, lines) {
+      const words = String(s).split(/\s+/).filter(Boolean);
+      if (!words.length) return 0;
+      const ws = words.map(w => textW(w, fs)), sp = textW(' ', fs);
+      const fits = width => {
+        let k = 1, cur = 0;
+        for (const w of ws) {
+          if (!cur) cur = w;
+          else if (cur + sp + w <= width) cur += sp + w;
+          else { k++; cur = w; }
+        }
+        return k <= lines;
+      };
+      let a = Math.max(...ws), b = textW(words.join(' '), fs);
+      if (fits(a)) return a;
+      for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (fits(m)) b = m; else a = m; }
+      return b;
+    }
+    const fontPx = (sel, d) => { const e = ax.querySelector(sel); const v = e ? parseFloat(getComputedStyle(e).fontSize) : NaN; return Number.isFinite(v) ? v : d; };
+    function needs(vert, fs) {
+      const needL = new Map();
+      let needC = 0;
+      if (vert) {
+        // labels sit in flow beside the axis: their own heights, plus a gap
+        P.forEach((p, i) => {
+          const h = pts[i].lab ? pts[i].lab.offsetHeight : 0;
+          if (p.kind === 'ch') needC = Math.max(needC, h + 14);
+          else needL.set(p.ch.n, Math.max(needL.get(p.ch.n) || 0, h + 10));
+        });
+      } else {
+        // a chapter's name on at most two lines over its count line, in a column one unit wide
+        // (its label is the column less 14px), with a gap; a lesson's title on at most two lines,
+        // in a label two tenths wide (less 14px), the lessons alternating above and below the line
+        const tn = fontPx('.zm-tn', fs + 2), lb = fontPx('.zm-lab', fs);
+        P.forEach((p, i) => {
+          if (p.kind === 'ch') needC = Math.max(needC, Math.max(wrapW(p.ch.title, tn, 2), textW(countLine(p.ch), fs)) + 6 + 14 + 22);
+          else needL.set(p.ch.n, Math.max(needL.get(p.ch.n) || 0, (wrapW(p.l.title, lb, 2) + 6 + 14 + 16) / 2));
+        });
+        needC = Math.min(needC, 320); // a chapter's column is at most 320px wide
+      }
+      return { needC, needL };
+    }
     function measure() {
       const cs = getComputedStyle(ax);
       const num = (k, d) => { const v = parseFloat(cs.getPropertyValue(k)); return Number.isFinite(v) ? v : d; };
       const vert = cs.getPropertyValue('--vert').trim() === '1';
       const fs = num('--sb', 15), dy = num('--doty', 22), tw = num('--tw', 44), lg = num('--lg', 18);
       const W = ax.clientWidth;
-      let H, L, a0, a1, end;
-      if (vert) {
-        const len = num('--alen', 500);
-        L = num('--axx', 56);
-        a0 = 18; a1 = a0 + len; end = a1 + 6;
-        H = a1 + 34;
-      } else {
-        L = num('--above', 98);
-        H = L + num('--below', 116);
-        a0 = 0; a1 = W - 30; end = W - 18;
-      }
-      ax.style.height = `${H}px`;
+      let L, len0;
+      if (vert) { len0 = num('--alen', 500); L = num('--axx', 56); }
+      else { len0 = W - 30; L = num('--above', 98); }
+      const below = vert ? 0 : num('--below', 116);
       ax.style.setProperty('--ly', `${L}px`);
-      const sig = `${vert}|${W}|${H}|${L}`;
-      if (!G || G.sig !== sig) {
-        shaft.setAttribute('viewBox', `0 0 ${W} ${H}`);
-        shaft.innerHTML = vert
-          ? `<path class="sh" d="M${L} 2V${H - 3}M${L - 7} ${H - 13}L${L} ${H - 3}L${L + 7} ${H - 13}"/>`
-          : `<path class="sh" d="M2 ${L}H${W - 3}M${W - 13} ${L - 7}L${W - 3} ${L}L${W - 13} ${L + 7}"/>`;
-        tsvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      }
       const r = dy > 24 ? 8.5 : 7;
-      if (!G || G.sig !== sig || G.r !== r) {
+      if (!G || G.r !== r || G.dy !== dy || G.tw !== tw) {
         pts.forEach((t, i) => {
           const svg = t.tg;
           svg.setAttribute('width', tw); svg.setAttribute('height', 2 * dy); svg.setAttribute('viewBox', `0 0 ${tw} ${2 * dy}`);
           svg.innerHTML = `<circle data-zoom-point cx="${tw / 2}" cy="${dy}" r="${r}" ${DOT[P[i].dot]} stroke-width="1.6"/>`;
         });
       }
-      G = { vert, fs, dy, tw, lg, W, H, L, a0, a1, end, sig, r };
+      G = { vert, fs, dy, tw, lg, W, L, len0, below, r, ...needs(vert, fs), box: '' };
+    }
+    /** The ruler's length along the axis at the range [lo, hi] (the chapters' room eased into the lessons' as it zooms). */
+    function lengthAt(l, h, fN = focusN) {
+      const pc = Math.max(G.len0 / SPAN_C, G.needC), ph = Math.max(G.len0 / SPAN_H, 10 * (G.needL.get(fN) || 0));
+      const z = zOf(l, h);
+      return Math.max(G.len0, (h - l) * Math.exp(Math.log(pc) + (Math.log(ph) - Math.log(pc)) * z));
+    }
+    /** Where the value v sits along the track at the range [l, h]. */
+    const posAt = (v, l, h, fN = focusN) => (G.vert ? 18 : 0) + (v - l) / (h - l) * lengthAt(l, h, fN);
+    /** Size the track, the shaft and the tick layer for a ruler of length len. */
+    function sizeTrack(len) {
+      let W, H, a0, a1, end;
+      const L = G.L;
+      if (G.vert) { W = ax.clientWidth; a0 = 18; a1 = a0 + len; end = a1 + 6; H = a1 + 34; }
+      else { W = Math.ceil(len + 30); H = L + G.below; a0 = 0; a1 = len; end = len + 12; }
+      const box = `${G.vert}|${W}|${H}|${L}`;
+      if (G.box !== box) {
+        G.box = box;
+        if (G.vert) { track.style.width = ''; track.style.height = `${H}px`; ax.style.height = `${H}px`; }
+        else {
+          track.style.width = `${W}px`; track.style.height = `${H}px`;
+          // room for a scrollbar that takes space (Windows), so it doesn't cover the labels
+          ax.style.height = `${H}px`;
+          const bar = W > ax.clientWidth + 0.5 ? ax.offsetHeight - ax.clientHeight : 0;
+          if (bar > 0) ax.style.height = `${H + bar}px`;
+        }
+        shaft.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        shaft.innerHTML = G.vert
+          ? `<path class="sh" d="M${L} 2V${H - 3}M${L - 7} ${H - 13}L${L} ${H - 3}L${L + 7} ${H - 13}"/>`
+          : `<path class="sh" d="M2 ${L}H${W - 3}M${W - 13} ${L - 7}L${W - 3} ${L}L${W - 13} ${L + 7}"/>`;
+        tsvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      }
+      Object.assign(G, { W, H, a0, a1, end });
     }
 
     /* ----- one frame: the ruler and its points at the range [lo, hi] ----- */
     let lastX = [];
     function draw(settle = false) {
       if (!G) return;
-      const span = hi - lo, len = G.a1 - G.a0;
+      const span = hi - lo;
+      sizeTrack(lengthAt(lo, hi));
+      const len = G.a1 - G.a0;
       const pos = v => G.a0 + (v - lo) / span * len;
       const z = zOf(lo, hi);
       const unit = len / span, tenth = unit / 10;
@@ -823,12 +904,38 @@
       if (x == null) return;
       const rr = ring.offsetWidth / 2 || 13;
       if (G.vert) { ring.style.left = `${G.L - rr}px`; ring.style.top = `${x - rr}px`; }
-      else { ring.style.left = `${x - rr}px`; ring.style.top = `${G.L - rr}px`; caret.style.left = `${x - 10}px`; }
+      else { ring.style.left = `${x - rr}px`; ring.style.top = `${G.L - rr}px`; placeCaret(); }
       const v = visOf(P[sel], zOf(lo, hi)).dot;
       ring.style.opacity = moving ? v.toFixed(3) : '';
       ring.classList.toggle('show', v > 0.5);
     }
-    function layout() { measure(); draw(true); }
+    /** The panel's caret points at the selected point where the ruler has scrolled it to; it hides while that point is scrolled out of sight. */
+    function placeCaret() {
+      if (!G || G.vert || sel < 0 || lastX[sel] == null) return;
+      const x = lastX[sel] - ax.scrollLeft;
+      caret.style.left = `${x - 10}px`;
+      caret.style.visibility = x < 4 || x > ax.clientWidth - 4 ? 'hidden' : '';
+    }
+    /** Scroll the ruler so the selected point is in sight: left alone if it already is, else to the start if that shows it, else centred. */
+    function scrollFor(x, now, total = G.W) {
+      const W = ax.clientWidth, max = Math.max(0, total - W), m = 90;
+      if (now != null && x - now >= m && x - now <= W - m) return Math.min(max, now);
+      return x <= W - m ? 0 : Math.max(0, Math.min(max, x - W / 2));
+    }
+    function reveal() {
+      if (!G || G.vert || sel < 0 || lastX[sel] == null) return;
+      ax.scrollLeft = scrollFor(lastX[sel], ax.scrollLeft);
+      placeCaret();
+    }
+    function layout() { measure(); draw(true); reveal(); }
+    ax.addEventListener('scroll', placeCaret, { passive: true });
+    // a mouse wheel (which scrolls up and down) moves a ruler that is wider than the screen sideways
+    ax.addEventListener('wheel', e => {
+      if (!G || G.vert || e.ctrlKey || ax.scrollWidth <= ax.clientWidth + 1) return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      ax.scrollLeft += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * ax.clientWidth : e.deltaY;
+    }, { passive: false });
 
     /* ----- selection and the panel ----- */
     function select(i) {
@@ -898,10 +1005,21 @@
     function zoomTo(l1, h1, dur) {
       const l0 = lo, h0 = hi, s0 = h0 - l0, s1 = h1 - l1;
       const fixed = Math.abs(s1 - s0) > 1e-9 ? (l0 * s1 - l1 * s0) / (s1 - s0) : null;
+      // a ruler longer than the screen also scrolls as it zooms: the zoom's still point glides from
+      // where it is on screen now to where it will be once the ruler is scrolled for the new view
+      const side = G && !G.vert;
+      let f = 0, sx0 = 0, sx1 = 0;
+      if (side) {
+        f = fixed ?? P[sel].v;
+        sx0 = posAt(f, l0, h0) - ax.scrollLeft;
+        const end = scrollFor(posAt(P[sel].v, l1, h1), null, Math.ceil(lengthAt(l1, h1) + 30));
+        sx1 = posAt(f, l1, h1) - end;
+      }
       return QuantL.tween(dur, a => {
         if (fixed == null) { lo = l0 + (l1 - l0) * a; hi = h0 + (h1 - h0) * a; }
         else { const k = Math.pow(s1 / s0, a); lo = fixed - (fixed - l0) * k; hi = fixed + (h0 - fixed) * k; }
         draw(false);
+        if (side) { ax.scrollLeft = posAt(f, lo, hi) - (sx0 + (sx1 - sx0) * a); placeCaret(); }
       });
     }
     async function moveTo(toMode, k) {
@@ -925,6 +1043,7 @@
       } finally {
         moving = false;
         draw(true);
+        reveal();
         requestAnimationFrame(() => { ring.style.transition = ''; caret.style.transition = ''; });
       }
       const a = document.activeElement;
@@ -987,7 +1106,10 @@
     ring.style.transition = 'none'; caret.style.transition = 'none';
     measure();
     select(sel);
+    reveal();
     renderPanel();
+    // the label widths are measured in the course's font: measure again once it has loaded
+    try { document.fonts?.ready.then(() => { if (el.isConnected && !moving) layout(); }); } catch (e) {}
     requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.transition = ''; caret.style.transition = ''; }));
     const ro = new ResizeObserver(() => { if (!moving) layout(); else measure(); });
     ro.observe(ax);
