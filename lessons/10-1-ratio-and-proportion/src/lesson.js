@@ -316,7 +316,7 @@
   });
 
   beat('same-ratio', {
-    learn: 'Back to the car, in centimeters. Compare its length with the model\'s the same way: $\\tfrac{560}{28} = 20$. The lengths have the same ratio as the widths.',
+    learn: 'Back to the car, in centimeters. Its length over the model\'s is $\\tfrac{560}{28} = 20$, the same ratio as the widths.',
     teach: 'Watch the lengths\' ratio appear.',
     ask: 'What is the ratio of the car\'s length to the model\'s?',
     answer: '560/28 = 20, the same as the ratio of the widths.',

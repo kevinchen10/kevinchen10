@@ -56,6 +56,20 @@ const linesOf = (page, sel) => page.evaluate((s) => {
   if (!c) return 0;
   return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
 }, sel);
+// a line of the text that starts with punctuation (". , ; : ! ? )"), cut off from the word or formula before it: a formula is an
+// inline block, so the browser may break a line between it and the period after it. Returns the stranded text, or ''.
+const strandedPunct = (page, sel) => page.evaluate((s) => {
+  const el = document.querySelector(s), c = el && el.querySelector('.cap');
+  if (!c) return '';
+  const ws = [...c.querySelectorAll('.w')].filter((w) => !w.parentElement.closest('.w'));
+  for (let i = 1; i < ws.length; i++) {
+    const t = ws[i].textContent;
+    if (!/^[.,;:!?)\]’”]/.test(t)) continue;
+    const prev = [...ws[i - 1].getClientRects()].pop(), me = ws[i].getClientRects()[0];
+    if (prev && me && me.top >= prev.bottom - 2) return `"${ws[i - 1].textContent.slice(-20)}" | "${t}"`;
+  }
+  return '';
+}, sel);
 // the text box must lie inside the viewport and must not cover the figure box (world units), when there is one
 const misplaced = (page, sel, fig) => page.evaluate(([s, box]) => {
   const el = document.querySelector(s), c = el && el.querySelector('.cap');
@@ -182,7 +196,18 @@ async function walk({ mode, name, keys, wrong }) {
   const shot = (tag) => (taking && shotOn ? page.screenshot({ path: join(dir, `${tag}${wrong ? '-wrong' : ''}.png`) }) : null);
   const n = await page.evaluate(() => window.LESSON.beats.length);
 
-  const click = async (x, y) => { if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
+  // Two clicks (or taps) on one spot inside the browser's double-click time count as a double click, and the player ignores
+  // a double click's second click (event.detail 2). A person reading the lesson never clicks Continue that fast; with --fast
+  // the check could, and its click was dropped. So a click near the last one waits until 600 ms have passed since it.
+  let lastClick = null;
+  const click = async (x, y) => {
+    if (lastClick && Math.hypot(x - lastClick.x, y - lastClick.y) < 30) {
+      const wait = 600 - (Date.now() - lastClick.t);
+      if (wait > 0) await page.waitForTimeout(wait);
+    }
+    if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    lastClick = { x, y, t: Date.now() };
+  };
   const toScreen = (p) => page.evaluate((q) => window.scene.cam.toScreen(q), p);
   const clickNext = async () => { // a real click (or finger tap) in the middle of the Continue zone
     const r = await page.evaluate(() => { const b = document.getElementById('next').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
@@ -202,11 +227,15 @@ async function walk({ mode, name, keys, wrong }) {
       if (dirn) problems.push(`${tag} ${what}: direction line shown in learning mode`);
       const bad = await misplaced(page, '#caption', fig);
       if (bad) problems.push(`${tag} ${what}: subtitle ${bad}`);
+      const lone = await strandedPunct(page, '#caption');
+      if (lone) problems.push(`${tag} ${what}: subtitle line starts with punctuation: ${lone}`);
     } else {
       if (dirn > (phone ? 2 : 1)) problems.push(`${tag} ${what}: direction is ${dirn} lines`);
       if (sub || (await textOf(page, '#caption'))) problems.push(`${tag} ${what}: subtitle shown in teaching mode`);
       const bad = await misplaced(page, '#direction', fig);
       if (bad) problems.push(`${tag} ${what}: direction ${bad}`);
+      const lone = await strandedPunct(page, '#direction');
+      if (lone) problems.push(`${tag} ${what}: direction line starts with punctuation: ${lone}`);
     }
     if (mode === 'learn' && id !== 'quote') {
       try {

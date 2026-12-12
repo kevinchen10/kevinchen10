@@ -23,11 +23,15 @@ const P = sandbox.window.P;
 function referenceCaptionHTML(text) {
   const parts = String(text).split(/(\$[^$]+\$)/);
   let html = '';
-  for (const part of parts) {
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
     if (!part) continue;
     if (part[0] === '$' && part.length > 1 && part[part.length - 1] === '$') {
       let m;
       try { m = katex.renderToString(part.slice(1, -1), { throwOnError: false }); } catch (e) { m = part; }
+      // punctuation right after a formula joins the formula's word behind a word joiner (U+2060)
+      const p = parts[i + 1] && /^[.,;:!?)\]’”]+/.exec(parts[i + 1]);
+      if (p) { m += '\u2060' + p[0]; parts[i + 1] = parts[i + 1].slice(p[0].length); }
       html += `<span class="w">${m}</span>`;
     } else {
       for (const seg of part.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
@@ -77,6 +81,14 @@ test('no tint: every caption of every lesson renders byte for byte as before', (
   // with a tint that matches nothing, a caption without HTML characters keeps exactly the same markup
   const none = P.tint.compile([['QQZZ', '#123456']]);
   for (const s of all.filter((x) => !/[&<>"]/.test(x))) assert.equal(P.tint.captionHTML(s, none), referenceCaptionHTML(s), s);
+});
+
+test('a period or comma right after a formula stays on its line: it joins the formula behind a word joiner', () => {
+  const h = P.captionHTML('so $x = 36$. Then $y$, and $z$ end');
+  assert.ok(h.includes('\u2060.</span>'), h);
+  assert.ok(h.includes('\u2060,</span>'), h);
+  assert.ok(!/<span class="w">[.,]<\/span>/.test(h), 'no word that is only punctuation');
+  assert.ok(!h.includes('\u2060</span>') && h.endsWith('<span class="w">end</span></span>'), h);
 });
 
 test('TeX: whole tokens only, inside \\overline too; commands, \\textcolor bodies and longer names are left alone', () => {

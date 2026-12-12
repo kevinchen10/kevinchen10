@@ -13,15 +13,27 @@
     set(v) { try { root.localStorage.setItem(MODE_KEY, v); } catch (e) { /* storage blocked */ } },
   };
 
+  // A formula is made of inline blocks, so the browser may break the line between it and a period or comma right after
+  // it, leaving the punctuation alone at the start of the next line. Move that punctuation into the formula's word behind
+  // a word joiner (U+2060), which forbids only that one break: a long formula can still wrap inside itself as before.
+  // (Takes the punctuation off the front of parts[i + 1].)
+  function glueAfter(m, parts, i) {
+    const next = parts[i + 1], p = next && /^[.,;:!?)\]’”]+/.exec(next);
+    if (!p) return m;
+    parts[i + 1] = next.slice(p[0].length);
+    return `${m}\u2060${escHTML(p[0])}`;
+  }
+
   function captionHTML(text) {
     const parts = String(text).split(/(\$[^$]+\$)/);
     let html = '';
-    for (const part of parts) {
+    for (let pi = 0; pi < parts.length; pi++) {
+      const part = parts[pi];
       if (!part) continue;
       if (part[0] === '$' && part.length > 1 && part[part.length - 1] === '$') {
         let m;
         try { m = katex.renderToString(part.slice(1, -1), { throwOnError: false }); } catch (e) { m = part; }
-        html += `<span class="w">${m}</span>`;
+        html += `<span class="w">${glueAfter(m, parts, pi)}</span>`;
       } else {
         // **bold** and *italic* runs may span several words
         for (const seg of part.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
@@ -176,7 +188,8 @@
     if (!tints || !tints.length) return captionHTML(text);
     const parts = String(text).split(/(\$[^$]+\$)/);
     let html = '';
-    for (const part of parts) {
+    for (let pi = 0; pi < parts.length; pi++) {
+      const part = parts[pi];
       if (!part) continue;
       if (part[0] === '$' && part.length > 1 && part[part.length - 1] === '$') {
         const src = part.slice(1, -1);
@@ -186,7 +199,7 @@
           try { katex.renderToString(tex, { throwOnError: true }); } catch (e) { tex = src; }
         }
         try { m = katex.renderToString(tex, { throwOnError: false }); } catch (e) { m = escHTML(part); }
-        html += `<span class="w">${m}</span>`;
+        html += `<span class="w">${glueAfter(m, parts, pi)}</span>`;
       } else {
         for (const seg of part.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
           if (!seg) continue;
