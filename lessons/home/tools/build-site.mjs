@@ -87,6 +87,53 @@ for (const m of page.matchAll(/url\(([^):]+)\)/g)) if (!fs.existsSync(path.join(
 // the daily game, exactly as built
 if (!fs.existsSync(path.join(HOME, 'play/index.html'))) throw new Error('lessons/home/play/ has no index.html: copy the built game there');
 copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
+// The game's own "QuantL" button only goes back to the game's start screen, so a player had no way
+// from the game to the lessons. Two ways back to the home's Learn view are added here (the game itself
+// is left exactly as built), one at each screen size:
+//   - wider than 640px: in the top bar, a "Learn" link after "QuantL No. 51", in the type of that
+//     "No. 51", so it is there during a round too;
+//   - 640px and narrower (phones): the bar has no room (the link would push "QuantL" or the timer off
+//     the screen), so the start screen gets a "Learn" button under "Monthly Teasers" and "More", in the
+//     game's own button style (a <button> of its .ghost kind, which navigates when pressed). The game's
+//     "QuantL" button leads back to that start screen from anywhere in the game.
+// The game draws both by script, so a small script adds them once they exist, and again if the game
+// draws them anew.
+{
+  const file = path.join(OUT, 'play/index.html');
+  let html = fs.readFileSync(file, 'utf8');
+  if (!html.includes('</head>') || !html.includes('</body>') || !html.includes('"hud"') || !html.includes('home-row')) throw new Error('play/index.html: the game has changed shape; update the Learn link in build-site.mjs');
+  const css = `<style id="quantl-learn-css">
+#quantl-learn{margin-left:14px;font-size:16px;color:var(--grey);text-decoration:none;transition:color .3s var(--ease);-webkit-tap-highlight-color:transparent}
+#quantl-learn:hover{color:var(--blue)}
+#quantl-learn:focus-visible{outline:1px solid var(--grey);outline-offset:4px}
+@media (max-width:640px){#quantl-learn{display:none}}
+@media (min-width:641px){#quantl-learn-btn{display:none}}
+</style>`;
+  const js = `<script id="quantl-learn-js">(function () {
+  var LEARN = '../#/learn';
+  var add = function () {
+    var b = document.querySelector('header.hud .brand');
+    if (b && !document.getElementById('quantl-learn')) {
+      var a = document.createElement('a');
+      a.id = 'quantl-learn'; a.href = LEARN; a.textContent = 'Learn';
+      a.setAttribute('aria-label', 'Learn: the QuantL lessons');
+      b.appendChild(a);
+    }
+    var row = document.querySelector('.home-block > .home-row');
+    if (row && !document.getElementById('quantl-learn-btn')) {
+      var k = document.createElement('button');
+      k.id = 'quantl-learn-btn'; k.type = 'button'; k.className = 'ghost'; k.textContent = 'Learn';
+      k.setAttribute('aria-label', 'Learn: the QuantL lessons');
+      k.addEventListener('click', function () { location.href = LEARN; });
+      row.parentNode.insertBefore(k, row.nextSibling);
+    }
+  };
+  new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
+  add();
+})();</script>`;
+  html = html.replace('</head>', () => `${css}\n</head>`).replace('</body>', () => `${js}\n</body>`);
+  fs.writeFileSync(file, html);
+}
 
 // the lessons: one folder each, with a link back to the home's view of its chapter. The player has
 // no way home of its own, so the link is added here, beside the mode label in the top-right corner,
