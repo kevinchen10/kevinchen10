@@ -582,7 +582,7 @@
 
   // ================================================================== reveal: the least path
   beat('spotter-reveal', {
-    learn: 'The smallest total we measured, about 20.8 km, is at the center, the spot equally far from all three corners.',
+    learn: 'The smallest measured total, about 20.8 km, is at the center, equally far from all three corners.',
     teach: 'The least path: at the center.',
     ask: 'Where on the island do you think the total is smallest? Where is it largest?',
     answer: 'The smallest total we measured is at the center, about 20.8 km, and grows toward the corners. The learner’s own guess is shown next to the lowest measured spot.',
@@ -593,7 +593,7 @@
     const gap = you - low.v;
     const close = gap < 0.3;
     const verdict = close ? 'very close' : `${fmt1(gap)} km more`;
-    ctx.say(`The smallest total we measured, about ${fmt1(low.v)} km, is at the center, the spot equally far from all three corners. Your guess: ${fmt1(you)} km, ${verdict}.`, 'The least path: at the center.');
+    ctx.say(`The smallest measured total, about ${fmt1(low.v)} km, is at the center, equally far from all three corners. Your guess: ${fmt1(you)} km, ${verdict}.`, 'The least path: at the center.');
     const dots = [
       new Dot(S.spotGuess, { r: 7, style: { fill: K.guess, stroke: '#000000', width: 1 }, z: 50 }),
       new Dot(low.p, { r: 7, style: { fill: K.truth, stroke: '#000000', width: 1 }, z: 51 }),
