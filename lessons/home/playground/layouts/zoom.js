@@ -519,7 +519,22 @@
       requestAnimationFrame(() => requestAnimationFrame(() => { canvas.style.paddingRight = ''; }));
     };
     requestAnimationFrame(settle);
-    el.querySelector('.zm-learn').addEventListener('click', e => ctx.go({ view: 'learn' }, e.currentTarget, { transition: 'through' }));
+    // Learn. On a phone held upright (turn.js, on the site), the turn scene plays first: the phone turns, then Learn
+    // is simply there, sideways, and a protractor at Geometry finishes the reading
+    let turning = false;   // one scene per tap, however many taps land while it plays
+    el.querySelector('.zm-learn').addEventListener('click', e => {
+      const btn = e.currentTarget, T = window.QuantLTurn;
+      if (turning) return;
+      if (T && T.applies() && T.upright()) {
+        turning = true;
+        T.enter().finally(() => { turning = false; }).then(how => {
+          if (how === 'turned') ctx.go({ view: 'learn' }, btn, { transition: 'cut' }).then(() => T.land(document.querySelector('.q-view-learn [data-zoom-key="geometry"] .zm-tg')));
+          else if (how === 'upright') ctx.go({ view: 'learn' }, btn, { transition: 'through' });
+        });
+        return;
+      }
+      ctx.go({ view: 'learn' }, btn, { transition: 'through' });
+    });
     el.querySelector('.zm-game').addEventListener('click', e => ctx.play(undefined, e.currentTarget));
   }
 

@@ -655,7 +655,8 @@
     /**
      * Move to another view. opts.transition: 'travel' (default: the clicked rule travels to the
      * new view's main rule), 'zoom-in', 'zoom-out' (opts.focus: selector of the old view's
-     * place inside the new one) or 'through' (pull back, then zoom in). See zoom().
+     * place inside the new one), 'through' (pull back, then zoom in) or 'cut' (no move: the new view
+     * replaces the old at once, e.g. once a phone has turned its screen). See zoom().
      */
     async function go(route, fromEl, opts = {}) {
       if (busy) return; busy = true;
@@ -683,6 +684,8 @@
         try {
           if (tr === 'travel') {
             await travel(root, fromEl, old.el, () => { dropOld(); root.scrollTop = 0; return make(); });
+          } else if (tr === 'cut') {
+            dropOld(); make();
           } else {
             await zoom(root, old.el, make, { mode: tr.replace('zoom-', ''), from: fromEl, focus: opts.focus });
           }

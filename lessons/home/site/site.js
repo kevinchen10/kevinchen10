@@ -211,6 +211,9 @@
   /* ---------------- mount ---------------- */
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   let shown = routeHere(history.state);
+  // on a phone held upright, Learn and its timeline ask to be turned sideways (turn.js); home never does
+  const turnCard = r => { try { window.QuantLTurn?.setActive(r.view !== 'home'); } catch (e) { console.error(e); } };
+  turnCard(shown);
   try { history.replaceState({ route: shown }, '', urlFor(shown)); } catch (e) {}
   let target = null;   // a route from history (back/forward) still to be shown
   let ours = false;    // the app is moving because we asked it to (not a click in the layout)
@@ -220,6 +223,7 @@
     moves++;
     const r = clean(route);
     shown = r;
+    turnCard(r);
     if (ours) return; // back/forward: the URL is already there
     if (target) return; // a click landed while back/forward waited: history wins, sync() follows
     try { history.pushState({ route: r }, '', urlFor(r)); } catch (e) {}
@@ -248,6 +252,7 @@
   }
   addEventListener('popstate', e => {
     target = routeHere(e.state);
+    turnCard(target); // the card goes (or comes) with the address, before the views finish moving
     // a hand-typed or unknown address: show its nearest view under that view's own URL
     if (urlFor(target) !== location.pathname + location.search + location.hash) {
       try { history.replaceState({ route: target }, '', urlFor(target)); } catch (err) {}
