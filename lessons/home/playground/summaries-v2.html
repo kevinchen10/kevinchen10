@@ -1,0 +1,371 @@
+<meta charset="utf-8">
+<title>Lesson summaries v2</title>
+<meta name="claude:search" content="A playground for the end-of-lesson summary of a geometry lesson on slope, version 2. A Lesson summary button inside the real lesson opens an animated summary: the plane's run and rise draw on, fly into a color-coded slope formula, and the lesson's seven parts land as picture cards on a rising track. Clicking a card zooms back into that part of the lesson.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="quantl-lesson" content="../../17-3-slope/index.html">
+<style>
+/* VOICE everyday: a student at the end of a lesson, deciding what to go back over
+   IDEA the lesson pulls back and its own figure rebuilds itself into the summary: the plane's climb becomes the formula
+   PICTURE the run/rise triangle with the plane riding up it, then the seven parts as real stills from the lesson on a rising track
+   COLOUR QuantL black; the lesson's own codes: run gold #F0AC5F, rise pink #EE8FC6, slope teal #5CD0B3; guesses yellow, truth blue, right/wrong green/red
+   TYPE KaTeX Main, the lessons' own face
+   LAYOUT laptop: formula and points left, the triangle right, cards in one row under a track; phone: stacked, cards two across */
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--muted:#8a8a8a;--faint:#262626;--blue:#58C4DD;--guess:#FFFF00;--right:#83C167;--wrong:#FC6255;--gold:#F0AC5F;--pink:#EE8FC6;--teal:#5CD0B3}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:17px/1.45 KaTeX_Main,Georgia,serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--faint);padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.row+.row{margin-top:8px}
+h1{font-weight:400;font-size:22px;margin:0 8px 0 0}
+.lab{color:var(--muted);font-size:15px;width:4.6em;flex:none}
+.pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pick::-webkit-scrollbar{display:none}
+.pick button,.replay{flex:none;font-size:16px;color:var(--muted);background:none;border:1px solid var(--faint);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+.pick button:hover,.replay:hover{color:var(--ink);border-color:#555}
+.pick button[aria-pressed=true]{color:#000;background:var(--blue);border-color:var(--blue)}
+.replay{margin-left:auto;color:var(--ink);border-color:#555}
+.view{padding:16px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px,env(safe-area-inset-left,0px))}
+.frame{position:relative;margin:0 auto;max-width:1180px;height:min(82svh,780px);min-height:540px;border:1px solid #333;border-radius:8px;overflow:hidden;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;transform-origin:50% 40%}
+.sum{position:absolute;inset:0;overflow-y:auto;background:#000;padding:clamp(18px,3vw,40px);scrollbar-width:thin}
+.fly{position:absolute;inset:0;pointer-events:none;z-index:4}
+.fly span{position:absolute;transform-origin:0 0;white-space:nowrap;opacity:0;line-height:1.15}
+.fly .zoom{position:absolute;background:#000;overflow:hidden;border-radius:8px}
+.fly .zoom img{width:100%;height:100%;object-fit:contain;display:block}
+.note{max-width:1180px;margin:10px auto 0;color:var(--muted);font-size:15px}
+.close{position:absolute;top:12px;right:12px;z-index:3;border:1px solid #555;background:#000;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:38px;font-size:15px;color:#ddd}
+.close:hover{border-color:var(--ink)}
+#close{z-index:5}
+.pk{color:var(--pink)}.gd{color:var(--gold)}.tl{color:var(--teal)}
+i{font-style:italic}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px 36px;align-items:center}
+h2{font-weight:400;font-size:clamp(30px,3.6vw,40px);line-height:1.05;margin:0;padding-right:170px}
+.sub{color:var(--muted);margin:4px 0 14px;font-size:16px}
+.formula{font-size:clamp(24px,3vw,34px);white-space:nowrap;margin:4px 0 18px;line-height:1.2}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .18em}
+.f>span{padding:0 .15em;line-height:1.15}
+.f>span:first-child{border-bottom:1.5px solid var(--ink)}
+.rest{display:inline-block}
+ol.keep{margin:0;padding-left:1.3em;font-size:17px}
+ol.keep li{margin:0 0 9px}
+.fig{position:relative;height:clamp(230px,30vw,310px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:KaTeX_Main,Georgia,serif;font-size:19px}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 26px}
+.kind{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:4px 10px;background:#0a0a0a;border:1px solid var(--faint);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;min-height:44px}
+.kind:hover,.kind:focus-visible{border-color:var(--teal);outline:none}
+.kind svg{width:62px;height:40px;grid-row:span 2}
+.kind b{font-weight:400;font-size:19px;color:var(--teal);line-height:1.1}
+.kind span{font-size:14px;color:#bbb;line-height:1.2}
+h3{font-weight:400;font-size:17px;color:var(--muted);margin:0 0 6px}
+.trackwrap{position:relative;padding-top:52px}
+.trackwrap.wrapped{padding-top:0}
+.track{position:absolute;left:0;top:0;width:100%;height:52px;overflow:visible;pointer-events:none}
+.trackwrap.wrapped .track{display:none}
+.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#0a0a0a;border:1px solid var(--faint);border-radius:8px;padding:6px 6px 9px;cursor:pointer;min-height:44px}
+.card:hover,.card:focus-visible,.card.lit{border-color:var(--blue);outline:none}
+.card img{width:100%;aspect-ratio:480/198;object-fit:cover;border-radius:5px;background:#000;display:block}
+.card b{font-weight:400;font-size:15px;line-height:1.2;padding:0 3px}
+.chips{display:flex;gap:4px;padding:0 3px;min-height:18px}
+.chip{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;color:#000;background:var(--chip,#555)}
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;margin-top:28px}
+.ledger{width:100%;border-collapse:collapse;font-size:16px}
+.ledger td{padding:6px 6px;border-top:1px solid var(--faint);vertical-align:middle}
+.ledger .q{color:#ddd}
+.ledger .g{color:var(--guess);white-space:nowrap}
+.ledger .t{color:var(--blue);white-space:nowrap}
+.ledger .m{width:1.4em;text-align:center}
+.ok{color:var(--right)}.no{color:var(--wrong)}
+.ledger button{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:15px;white-space:nowrap}
+.score{font-size:16px;color:#ddd;margin:0 0 6px}
+.next{display:flex;flex-direction:column;gap:10px;align-items:flex-start;color:var(--muted);font-size:16px}
+.next button{border:1px solid var(--ink);background:none;border-radius:999px;padding:8px 18px;cursor:pointer;min-height:42px;color:var(--ink)}
+@media(max-width:860px){.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:760px){.hero,.lower{grid-template-columns:minmax(0,1fr)}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.frame{height:86svh}.fig{height:220px}}
+</style>
+
+<div class="bar">
+  <div class="row"><h1>Lesson summaries</h1><span style="color:#bbb;font-size:15px">Slope, version 2</span><button class="replay" id="replay" type="button">Replay the intro</button></div>
+  <div class="row"><span class="lab">Answers</span><div class="pick" id="pickA"></div><span class="lab" style="margin-left:8px">Mode</span><div class="pick" id="pickM"></div></div>
+</div>
+<div class="view">
+  <div class="frame" id="frame">
+    <iframe id="lesson" title="Slope lesson"></iframe>
+    <section class="sum" id="sum" aria-label="Lesson summary" hidden></section>
+    <div class="fly" id="fly"></div>
+    <button class="close" id="close" type="button" hidden>Back to the lesson</button>
+  </div>
+  <p class="note">The lesson in the frame is the real one, with a Lesson summary button added at its top left. The summary opens with an intro; tap it to skip. Tap a card to zoom back into that part; play to the end and the summary comes back.</p>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F = (a, b) => `<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const x1 = '<i>x</i><sub>1</sub>', x2 = '<i>x</i><sub>2</sub>', y1 = '<i>y</i><sub>1</sub>', y2 = '<i>y</i><sub>2</sub>';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LAST = 29; // beat indexes in the slope lesson: 0 the opening quote, 1 plane … 28 takeaway, 29 teaser
+
+const PARTS = [
+  { id: 'climb', title: 'How steep is the climb?', at: 1 },
+  { id: 'ratio', title: 'Rise over run', at: 6 },
+  { id: 'same', title: 'Any two points, same slope', at: 8 },
+  { id: 'sign', title: 'Uphill and downhill', at: 12 },
+  { id: 'formula', title: 'The formula', at: 15 },
+  { id: 'flat', title: 'Flat and vertical lines', at: 21 },
+  { id: 'turn', title: 'Your turn', at: 25 },
+];
+const GUESSES = [
+  { beat: 'steep-guess', part: 'climb', see: 27, q: 'The plane’s climb per meter', right: 'p08', opts: { p08: '0.8 m', p125: '1.25 m', p3: '3 m' } },
+  { beat: 'ab-guess', part: 'sign', see: 12, q: 'Slope of AB', right: 's34', opts: { s34: F('3', '4'), s43: F('4', '3'), s3: '3', sm34: '−' + F('3', '4') } },
+  { beat: 'cd-guess', part: 'sign', see: 13, q: 'Slope of CD', right: 'm25', opts: { m25: '−' + F('2', '5'), p25: F('2', '5'), m52: '−' + F('5', '2') } },
+  { beat: 'order', part: 'formula', see: 20, q: 'Swap P₁ and P₂: does m change?', right: 'same', opts: { same: 'No', flip: 'Yes, it flips sign' } },
+  { beat: 'flat', part: 'flat', see: 21, q: 'Slope of a horizontal line', right: 'zero', opts: { zero: '0', one: '1', none: 'None' } },
+  { beat: 'vertical-guess', part: 'flat', see: 24, q: 'Slope of a vertical line', right: 'undef', opts: { undef: 'Undefined', zero: '0', big: 'Huge, like 1000' } },
+  { beat: 'your-turn', part: 'turn', see: 26, q: 'Your turn: slope of ST', right: 'm2', opts: { m2: '−2', p2: '2', mhalf: '−' + F('1', '2') } },
+];
+const SAMPLE = { 'steep-guess': 'p125', 'ab-guess': 's34', 'cd-guess': 'p25', order: 'same', flat: 'zero', 'vertical-guess': 'zero', 'your-turn': 'm2' };
+const KINDS = [
+  { d: 'M6 36 L56 6', v: 'positive', t: 'uphill', part: 'sign' },
+  { d: 'M6 6 L56 36', v: 'negative', t: 'downhill', part: 'sign' },
+  { d: 'M4 21 H58', v: '0', t: 'horizontal', part: 'flat' },
+  { d: 'M31 3 V39', v: 'undefined', t: 'vertical', part: 'flat' },
+];
+const st = { a: 'sample', m: 'learn' };
+const learn = () => st.m === 'learn';
+let pl = null, armed = false, lastI = -1;
+
+function mine() {
+  try { const s = JSON.parse($('#lesson').contentWindow.localStorage.getItem('lesson-v1:slope') || 'null'); return (s && s.guesses) || {}; } catch (e) { return {}; }
+}
+const rows = () => { const a = st.a === 'sample' ? SAMPLE : st.a === 'mine' ? mine() : {}; return GUESSES.map(g => ({ ...g, mine: a[g.beat], ok: a[g.beat] === g.right })); };
+
+// ------------------------------------------------------------------ the summary page
+function heroSVG() {
+  // the plane's climb from the lesson: run 15 across, rise 12 up, 20 px to a meter
+  const O = [60, 268], A = [360, 268], B = [360, 28], grid = [];
+  for (let x = 20; x <= 440; x += 20) grid.push(`M${x} 8 V288`);
+  for (let y = 8; y <= 288; y += 20) grid.push(`M20 ${y} H440`);
+  return `<svg viewBox="0 0 470 300" aria-hidden="true">
+    <path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1"/>
+    <path data-a="run" pathLength="1" d="M${O} L${A}" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path data-a="rise" pathLength="1" d="M${A} L${B}" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path data-a="sq" d="M${A[0] - 14} ${A[1]} V${A[1] - 14} H${A[0]}" stroke="#888" stroke-width="1.5" fill="none"/>
+    <path data-a="hyp" pathLength="1" d="M${O} L${B}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <circle data-a="pts" cx="${O[0]}" cy="${O[1]}" r="5" fill="#fff"/><circle data-a="pts" cx="${B[0]}" cy="${B[1]}" r="5" fill="#fff"/>
+    <text data-a="runL" x="210" y="292" text-anchor="middle" fill="var(--gold)"><tspan id="srcRun">run</tspan> = 15</text>
+    <text data-a="riseL" x="374" y="155" fill="var(--pink)"><tspan id="srcRise">rise</tspan> = 12</text>
+    <text data-a="mL" x="176" y="118" text-anchor="middle" fill="var(--teal)"><tspan font-style="italic">m</tspan> = 12/15 = 0.8</text>
+    <g data-a="plane" style="opacity:0;transform:translate(${B[0]}px,${B[1]}px) rotate(-38.66deg)"><path d="M-22 0 L10 -3 Q20 -3 22 0 Q20 3 10 3 L-22 3 Z M-6 -1 L-14 -14 L-9 -14 L4 -1 Z M-20 0 L-24 -9 L-19 -9 L-14 0 Z" fill="#fff"/></g>
+  </svg>`;
+}
+function chipsFor(part, rs) {
+  if (!learn()) return '';
+  return rs.filter(r => r.part === part && r.mine !== undefined).map(r => `<span class="chip" data-chip="${r.ok ? 'right' : 'wrong'}" style="--chip:var(--${r.ok ? 'right' : 'wrong'})" title="${esc(r.q)}">${r.ok ? '✓' : '✗'}</span>`).join('');
+}
+function ledgerHTML(rs) {
+  if (!learn()) return '';
+  const done = rs.filter(r => r.mine !== undefined);
+  if (!done.length) return `<div data-a="ledger"><h3>Your guesses</h3><p class="sub">No guesses saved yet. They show up here as you answer them in the lesson.</p></div>`;
+  return `<div data-a="ledger"><h3>Your guesses</h3><p class="score">${done.filter(r => r.ok).length} of ${done.length} right the first time</p><table class="ledger"><tbody>${rs.map(r => `<tr>
+    <td class="m">${r.mine === undefined ? '' : r.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'}</td>
+    <td class="q">${esc(r.q)}</td>
+    <td class="g">${r.mine === undefined ? '<span style="color:var(--muted)">skipped</span>' : r.opts[r.mine] || '?'}</td>
+    <td class="t">${r.ok ? '' : r.opts[r.right]}</td>
+    <td><button type="button" data-go="${r.see}">See why</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function render() {
+  const rs = rows();
+  $('#sum').innerHTML = `<div class="hero">
+    <div>
+      <h2 data-a="title">Slope</h2>
+      <p class="sub" data-a="title">${learn() ? 'What you learned' : 'Summary'}</p>
+      <div class="formula"><span data-a="m" class="tl"><i>m</i> =</span>${F('<span class="pk" id="dstRise">rise</span>', '<span class="gd" id="dstRun">run</span>')}<span class="rest" data-a="rest">= ${F(`<span class="pk">${y2} − ${y1}</span>`, `<span class="gd">${x2} − ${x1}</span>`)}</span></div>
+      <ol class="keep">
+        <li data-a="keep">Slope is <span class="pk">rise</span> over <span class="gd">run</span>: how far a line goes up for each 1 it goes across. Any two points of the line give the same slope.</li>
+        <li data-a="keep">Uphill lines have <span class="tl">positive</span> slopes, downhill lines <span class="tl">negative</span> ones, horizontal lines <span class="tl">0</span>.</li>
+        <li data-a="keep">A vertical line has no slope: its <span class="gd">run</span> is 0, and nothing can be divided by 0.</li>
+      </ol>
+    </div>
+    <div class="fig">${heroSVG()}</div>
+  </div>
+  <div class="kinds">${KINDS.map(k => `<button class="kind" type="button" data-a="kind" data-go="${PARTS.find(p => p.id === k.part).at}"><svg viewBox="0 0 62 42" aria-hidden="true"><path data-a="kindline" pathLength="1" d="${k.d}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg><b>${k.v}</b><span>${k.t}</span></button>`).join('')}</div>
+  <h3 data-a="parts">Go back to a part</h3>
+  <div class="trackwrap" id="trackwrap"><svg class="track" id="track"></svg>
+    <div class="cards">${PARTS.map(p => `<button class="card" type="button" data-a="card" data-id="${p.id}" data-go="${p.at}"><img src="summaries-thumbs/${p.id}.jpg" alt="" loading="eager"><b>${esc(p.title)}</b><span class="chips">${chipsFor(p.id, rs)}</span></button>`).join('')}</div>
+  </div>
+  <div class="lower">${ledgerHTML(rs)}<div class="next" data-a="next"><span>Next: Parallel and Perpendicular Lines</span><button type="button" data-next>Next lesson</button></div></div>`;
+  trackKey = ''; layoutTrack();
+}
+let trackKey = '';
+function layoutTrack() {
+  const wrap = $('#trackwrap'); if (!wrap || $('#sum').hidden) return;
+  const cards = [...wrap.querySelectorAll('.card')];
+  const wrapped = cards.length && cards[cards.length - 1].offsetTop > cards[0].offsetTop + 4;
+  wrap.classList.toggle('wrapped', wrapped);
+  if (wrapped) return;
+  const W = wrap.clientWidth, n = cards.length;
+  const pts = cards.map((c, i) => [c.offsetLeft + c.offsetWidth / 2, 42 - i * 32 / (n - 1)]);
+  const key = W + '|' + pts.join(' '); if (key === trackKey) return; trackKey = key; // resizes only; the intro's stops stay put
+  const line = `M${[-6, 46].join(' ')} L${pts.map(p => p.join(' ')).join(' L')} L${W + 6} ${8}`;
+  $('#track').innerHTML = `<path data-a="trackline" pathLength="1" d="${line}" stroke="#444" stroke-width="2" fill="none"/>` +
+    pts.map((p, i) => `<g data-a="stop" data-stop="${PARTS[i].id}"><path d="M${p[0]} ${p[1]} V52" stroke="#333" stroke-width="1"/><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#000" stroke="#fff" stroke-width="2"/></g>`).join('');
+}
+const trackRO = new ResizeObserver(() => layoutTrack());
+trackRO.observe($('#sum'));
+
+// ------------------------------------------------------------------ motion
+let anims = [], intro = false;
+const ease = 'cubic-bezier(.65,0,.35,1)', out = 'cubic-bezier(.2,.8,.2,1)';
+const A = (el, kf, o) => { if (!el) return; const a = el.animate(kf, Object.assign({ fill: 'both', easing: ease }, o)); anims.push(a); return a; };
+const all = s => [...$('#sum').querySelectorAll(s)];
+const draw = (el, delay, duration) => A(el, [{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { delay, duration });
+const fade = (el, delay, duration = 380, dy = 0) => A(el, [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { delay, duration, easing: out });
+function settle() { intro = false; anims.forEach(a => a.cancel()); anims = []; $('#fly').innerHTML = ''; }
+function skip() { if (intro) settle(); }
+
+// a word flies from the figure into the formula (FLIP: drawn at its destination, started from where it was)
+function flyWord(src, dst, delay, duration) {
+  const fr = $('#frame').getBoundingClientRect(), s = src.getBoundingClientRect(), d = dst.getBoundingClientRect();
+  const w = document.createElement('span');
+  w.textContent = dst.textContent; w.className = dst.className;
+  w.style.cssText = `left:${d.left - fr.left}px;top:${d.top - fr.top}px;font-size:${getComputedStyle(dst).fontSize}`;
+  $('#fly').appendChild(w);
+  const k = s.height / d.height, from = `translate(${s.left - d.left}px,${s.top - d.top}px) scale(${k})`;
+  const a = w.animate([{ transform: from, opacity: 1 }, { transform: 'none', opacity: 1 }], { delay, duration, easing: ease, fill: 'none' });
+  anims.push(a);
+  A(dst, [{ opacity: 0 }, { opacity: 0 }], { duration: delay + duration, fill: 'none' });
+}
+
+function playIntro() {
+  settle(); intro = true;
+  const sum = $('#sum'); sum.scrollTop = 0;
+  if (REDUCED) { settle(); return; }
+  const one = s => sum.querySelector(`[data-a="${s}"]`);
+  A(sum, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 120 });
+  fade(one('grid'), 250, 500);
+  draw(one('run'), 420, 520); fade(one('runL'), 820, 300, 6);
+  draw(one('rise'), 900, 460); fade(one('riseL'), 1250, 300, 6);
+  fade(one('sq'), 1300, 200);
+  draw(one('hyp'), 1380, 700); all('[data-a="pts"]').forEach((p, i) => fade(p, 1380 + i * 620, 200));
+  A(one('plane'), [{ transform: 'translate(60px,268px) rotate(-38.66deg)', opacity: 1 }, { transform: 'translate(360px,28px) rotate(-38.66deg)', opacity: 1, offset: .88 }, { transform: 'translate(390px,4px) rotate(-38.66deg)', opacity: 0 }], { delay: 1380, duration: 1050, easing: 'cubic-bezier(.4,0,.6,1)' });
+  fade(one('mL'), 2050, 400, 8);
+  all('[data-a="title"]').forEach(t => fade(t, 600, 500, 10));
+  fade(one('m'), 1900, 400);
+  flyWord($('#srcRise'), $('#dstRise'), 2150, 750);
+  flyWord($('#srcRun'), $('#dstRun'), 2250, 750);
+  all('.formula .f')[0] && A(all('.formula .f')[0].firstElementChild, [{ borderBottomColor: 'transparent' }, { borderBottomColor: '#fff' }], { delay: 2600, duration: 300 });
+  A(one('rest'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { delay: 3000, duration: 650 });
+  all('[data-a="keep"]').forEach((k, i) => fade(k, 3250 + i * 160, 420, 10));
+  all('[data-a="kind"]').forEach((k, i) => fade(k, 3550 + i * 110, 380, 12));
+  all('[data-a="kindline"]').forEach((k, i) => draw(k, 3650 + i * 110, 450));
+  fade(one('parts'), 3800, 300);
+  draw(one('trackline'), 3850, 800);
+  all('[data-a="stop"]').forEach((s, i) => A(s, [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'none' }], { delay: 3950 + i * 95, duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' }));
+  all('[data-a="stop"]').forEach(s => { s.style.transformBox = 'fill-box'; s.style.transformOrigin = '50% 0'; });
+  all('[data-a="card"]').forEach((c, i) => fade(c, 4000 + i * 95, 520, 28));
+  // guess chips land yellow (a guess), then turn to right or wrong, as in the lesson
+  all('.chip').forEach((c, i) => A(c, [{ transform: 'scale(0)', background: '#FFFF00', color: 'transparent' }, { transform: 'scale(1)', background: '#FFFF00', color: 'transparent', offset: .35 }, { transform: 'scale(1)', background: '#FFFF00', color: 'transparent', offset: .7 }, { transform: 'scale(1)', background: c.dataset.chip === 'right' ? '#83C167' : '#FC6255', color: '#000' }], { delay: 4700 + i * 80, duration: 1000, easing: 'linear' }));
+  fade(one('ledger'), 5100, 500, 12); fade(one('next'), 5300, 500, 12);
+  const end = setTimeout(() => { if (intro) settle(); }, 6600);
+  anims.push({ cancel: () => clearTimeout(end) });
+}
+
+// the lesson steps back as the summary comes forward, and the other way round
+function openSummary() {
+  const sum = $('#sum'); sum.hidden = false; $('#close').hidden = false;
+  render();
+  if (!REDUCED) $('#lesson').animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(.9)', filter: 'brightness(.3) blur(3px)' }], { duration: 520, easing: ease });
+  playIntro();
+  armed = false;
+}
+function closeSummary(after) {
+  settle();
+  const sum = $('#sum');
+  $('#close').hidden = true;
+  const done = () => { sum.hidden = true; armed = true; after && after(); };
+  if (REDUCED) return done();
+  $('#lesson').animate([{ transform: 'scale(.9)', filter: 'brightness(.3) blur(3px)' }, { transform: 'none', filter: 'none' }], { duration: 480, easing: ease });
+  sum.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = done;
+}
+// a card grows from its place to fill the frame, and the lesson takes over at that part
+function zoomInto(card, i) {
+  settle();
+  const img = card && card.querySelector('img'); const fr = $('#frame').getBoundingClientRect();
+  $('#close').hidden = true;
+  if (pl) { try { pl.goTo(+i); } catch (e) { console.error(e); } }
+  if (!img || REDUCED) { $('#sum').hidden = true; armed = true; return; }
+  const r = img.getBoundingClientRect();
+  const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = `<img src="${img.getAttribute('src')}" alt="">`;
+  $('#fly').appendChild(z);
+  const box = (x, y, w, h, rad) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: rad + 'px' });
+  const H = fr.width * 418 / 1013; // the stills are the stage without its caption band
+  const grow = z.animate([box(r.left - fr.left, r.top - fr.top, r.width, r.height, 5), box(0, (fr.height - H) * .35, fr.width, H, 0)], { duration: 560, easing: ease, fill: 'forwards' });
+  $('#sum').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
+  grow.onfinish = () => {
+    $('#sum').hidden = true; $('#sum').getAnimations().forEach(a => a.cancel()); armed = true;
+    z.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 250, fill: 'forwards' }).onfinish = () => z.remove();
+  };
+}
+
+$('#sum').addEventListener('click', e => {
+  if (intro) { skip(); if (!e.target.closest('[data-close]')) return; }
+  const b = e.target.closest('[data-go],[data-next],[data-close]'); if (!b) return;
+  if (b.dataset.close !== undefined) return closeSummary();
+  if (b.dataset.next !== undefined) { b.textContent = 'Not in this spike'; return; }
+  zoomInto(b.classList.contains('card') ? b : null, b.dataset.go);
+});
+// a card and its stop on the track light up together
+$('#sum').addEventListener('pointerover', e => {
+  const c = e.target.closest('.card'); all('[data-stop] circle').forEach(x => x.setAttribute('fill', '#000'));
+  if (c) { const s = $('#sum').querySelector(`[data-stop="${c.dataset.id}"] circle`); if (s) s.setAttribute('fill', 'var(--blue)'); }
+});
+$('#replay').addEventListener('click', openSummary);
+$('#close').addEventListener('click', () => closeSummary());
+
+// ------------------------------------------------------------------ the lesson underneath, with its new button
+const frame = $('#lesson');
+function addButton(d) {
+  if (d.getElementById('summary-btn')) return;
+  const css = d.createElement('style');
+  css.textContent = '#summary-btn{position:absolute;top:10px;left:calc(var(--zone,56px) + 8px);z-index:8;min-height:34px;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;background:rgba(0,0,0,.6);border:1px solid #3a3a3a;border-radius:999px;color:#ccc;font:15px KaTeX_Main,Georgia,serif;cursor:pointer}#summary-btn:hover,#summary-btn:focus-visible{color:#fff;border-color:#fff;outline:none}#summary-btn svg{width:22px;height:16px}';
+  d.head.appendChild(css);
+  const b = d.createElement('button'); b.id = 'summary-btn'; b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M2 14 H18" stroke="#F0AC5F" stroke-width="2" stroke-linecap="round"/><path d="M18 14 V3" stroke="#EE8FC6" stroke-width="2" stroke-linecap="round"/><path d="M2 14 L18 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><span>Lesson summary</span>';
+  b.addEventListener('click', () => openSummary());
+  d.body.appendChild(b);
+}
+frame.addEventListener('load', () => {
+  const t0 = performance.now();
+  const wait = setInterval(() => {
+    let w; try { w = frame.contentWindow; } catch (e) { clearInterval(wait); return; }
+    if (w && w.player) {
+      clearInterval(wait); pl = w.player;
+      try { const r = w.document.querySelector('.resume'); if (r) r.remove(); addButton(w.document); pl.goTo(LAST, { animate: false }); } catch (e) { console.error(e); }
+      setTimeout(openSummary, 700);
+    } else if (performance.now() - t0 > 15000) clearInterval(wait);
+  }, 100);
+});
+setInterval(() => {
+  if (!pl) return;
+  if (armed && pl.i === LAST && pl.mode === 'done' && lastI !== LAST) openSummary();
+  lastI = pl.mode === 'done' ? pl.i : -1;
+}, 400);
+function load() { pl = null; $('#sum').hidden = true; $('#close').hidden = true; frame.src = document.querySelector('meta[name=quantl-lesson]').content + '?mode=' + st.m; }
+function picker(el, list, key) {
+  el.innerHTML = list.map(o => `<button type="button" data-k="${o.id}" aria-pressed="${st[key] === o.id}">${esc(o.name)}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.k; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (key === 'm') load(); else if (!$('#sum').hidden) openSummary(); });
+}
+picker($('#pickA'), [{ id: 'sample', name: 'Sample (4 of 7)' }, { id: 'mine', name: 'Mine, as saved' }, { id: 'none', name: 'None yet' }], 'a');
+picker($('#pickM'), [{ id: 'learn', name: 'Learn' }, { id: 'teach', name: 'Teach' }], 'm');
+load();
+}
+</script>

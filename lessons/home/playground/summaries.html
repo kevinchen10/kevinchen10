@@ -117,26 +117,26 @@ const F = (a, b) => `<span class="f"><span>${a}</span><span>${b}</span></span>`;
 const x1 = '<i>x</i><sub>1</sub>', x2 = '<i>x</i><sub>2</sub>', y1 = '<i>y</i><sub>1</sub>', y2 = '<i>y</i><sub>2</sub>';
 const FORMULA = `<i>m</i> = ${F('rise', 'run')} = ${F(`${y2} − ${y1}`, `${x2} − ${x1}`)}`;
 
-// beat indexes in the slope lesson (0 plane … 28 teaser)
-const LAST = 28;
+// beat indexes in the slope lesson (0 the opening quote, 1 plane … 29 teaser)
+const LAST = 29;
 const PARTS = [
-  { id: 'climb', title: 'How steep is the climb?', at: 0, to: 4, g: 'M6 36 L58 8 M6 36 H58 V8', legs: 'A plane climbs 12 m for every 15 m forward' },
-  { id: 'ratio', title: 'Rise over run', at: 5, to: 6, g: 'M8 34 L56 10 M8 34 H56 M56 34 V10', legs: 'Run first, left to right; then rise' },
-  { id: 'same', title: 'Any two points, same slope', at: 7, to: 10, g: 'M4 38 L60 6 M18 30 H32 V22 M32 22 H54 V9', legs: 'Similar triangles make every pair agree' },
-  { id: 'sign', title: 'Uphill and downhill', at: 11, to: 13, g: 'M6 36 L30 8 M34 8 L58 36', legs: 'Segments AB and CD; the sign of the rise' },
-  { id: 'formula', title: 'The formula', at: 14, to: 19, g: 'M6 34 L58 10 M14 30.3 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M50 13.7 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', legs: 'P₁ and P₂, and why the order doesn’t matter' },
-  { id: 'flat', title: 'Flat and vertical lines', at: 20, to: 23, g: 'M4 26 H40 M50 4 V38', legs: 'Slope 0, and a line with no slope at all' },
-  { id: 'turn', title: 'Your turn', at: 24, to: 26, g: 'M10 8 L54 34 M10 8 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M54 34 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', legs: 'Segment ST, then the plane’s answer' },
+  { id: 'climb', title: 'How steep is the climb?', at: 1, to: 5, g: 'M6 36 L58 8 M6 36 H58 V8', legs: 'A plane climbs 12 m for every 15 m forward' },
+  { id: 'ratio', title: 'Rise over run', at: 6, to: 7, g: 'M8 34 L56 10 M8 34 H56 M56 34 V10', legs: 'Run first, left to right; then rise' },
+  { id: 'same', title: 'Any two points, same slope', at: 8, to: 11, g: 'M4 38 L60 6 M18 30 H32 V22 M32 22 H54 V9', legs: 'Similar triangles make every pair agree' },
+  { id: 'sign', title: 'Uphill and downhill', at: 12, to: 14, g: 'M6 36 L30 8 M34 8 L58 36', legs: 'Segments AB and CD; the sign of the rise' },
+  { id: 'formula', title: 'The formula', at: 15, to: 20, g: 'M6 34 L58 10 M14 30.3 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M50 13.7 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', legs: 'P₁ and P₂, and why the order doesn’t matter' },
+  { id: 'flat', title: 'Flat and vertical lines', at: 21, to: 24, g: 'M4 26 H40 M50 4 V38', legs: 'Slope 0, and a line with no slope at all' },
+  { id: 'turn', title: 'Your turn', at: 25, to: 27, g: 'M10 8 L54 34 M10 8 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M54 34 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', legs: 'Segment ST, then the plane’s answer' },
 ];
 // every guess in the lesson: where it was asked, where its answer shows, the right choice
 const GUESSES = [
-  { beat: 'steep-guess', part: 'climb', at: 2, see: 26, q: 'The plane’s climb per meter', right: 'p08', opts: { p08: '0.8 m', p125: '1.25 m', p3: '3 m' } },
-  { beat: 'ab-guess', part: 'sign', at: 11, see: 11, q: 'Slope of AB', right: 's34', opts: { s34: F('3', '4'), s43: F('4', '3'), s3: '3', sm34: '−' + F('3', '4') } },
-  { beat: 'cd-guess', part: 'sign', at: 12, see: 12, q: 'Slope of CD', right: 'm25', opts: { m25: '−' + F('2', '5'), p25: F('2', '5'), m52: '−' + F('5', '2') } },
-  { beat: 'order', part: 'formula', at: 19, see: 19, q: 'Swap P₁ and P₂: does m change?', right: 'same', opts: { same: 'No', flip: 'Yes, it flips sign' } },
-  { beat: 'flat', part: 'flat', at: 20, see: 20, q: 'Slope of a horizontal line', right: 'zero', opts: { zero: '0', one: '1', none: 'None' } },
-  { beat: 'vertical-guess', part: 'flat', at: 22, see: 23, q: 'Slope of a vertical line', right: 'undef', opts: { undef: 'Undefined', zero: '0', big: 'Huge, like 1000' } },
-  { beat: 'your-turn', part: 'turn', at: 24, see: 25, q: 'Your turn: slope of ST', right: 'm2', opts: { m2: '−2', p2: '2', mhalf: '−' + F('1', '2') } },
+  { beat: 'steep-guess', part: 'climb', at: 3, see: 27, q: 'The plane’s climb per meter', right: 'p08', opts: { p08: '0.8 m', p125: '1.25 m', p3: '3 m' } },
+  { beat: 'ab-guess', part: 'sign', at: 12, see: 12, q: 'Slope of AB', right: 's34', opts: { s34: F('3', '4'), s43: F('4', '3'), s3: '3', sm34: '−' + F('3', '4') } },
+  { beat: 'cd-guess', part: 'sign', at: 13, see: 13, q: 'Slope of CD', right: 'm25', opts: { m25: '−' + F('2', '5'), p25: F('2', '5'), m52: '−' + F('5', '2') } },
+  { beat: 'order', part: 'formula', at: 20, see: 20, q: 'Swap P₁ and P₂: does m change?', right: 'same', opts: { same: 'No', flip: 'Yes, it flips sign' } },
+  { beat: 'flat', part: 'flat', at: 21, see: 21, q: 'Slope of a horizontal line', right: 'zero', opts: { zero: '0', one: '1', none: 'None' } },
+  { beat: 'vertical-guess', part: 'flat', at: 23, see: 24, q: 'Slope of a vertical line', right: 'undef', opts: { undef: 'Undefined', zero: '0', big: 'Huge, like 1000' } },
+  { beat: 'your-turn', part: 'turn', at: 25, see: 26, q: 'Your turn: slope of ST', right: 'm2', opts: { m2: '−2', p2: '2', mhalf: '−' + F('1', '2') } },
 ];
 const SAMPLE = { 'steep-guess': 'p125', 'ab-guess': 's34', 'cd-guess': 'p25', order: 'same', flat: 'zero', 'vertical-guess': 'zero', 'your-turn': 'm2' };
 const KEEP = [
