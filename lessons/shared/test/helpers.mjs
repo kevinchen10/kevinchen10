@@ -13,6 +13,9 @@ export const VIEWPORTS = {
   // phones held sideways (the site asks for this on phones whose long side is 700 px or more): a 6.1-inch iPhone, and a mini
   phoneSide: { width: 844, height: 390, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   phoneSideMini: { width: 812, height: 375, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  // the same phones sideways with the browser's bar showing (a lesson can't scroll, so the bar never hides): the usual case
+  phoneSideBar: { width: 844, height: 340, deviceScaleFactor: 1, isMobile: true, hasTouch: true, screen: { width: 390, height: 844 } },
+  phoneSideMiniBar: { width: 812, height: 325, deviceScaleFactor: 1, isMobile: true, hasTouch: true, screen: { width: 375, height: 812 } },
 };
 // `file` is relative to the shared folder and may end in a query string, e.g. 'test/fixture/index.html?mode=teach'.
 export const pageUrl = (file) => {
@@ -22,7 +25,7 @@ export const pageUrl = (file) => {
 export const buildFixture = () => execFileSync('node', [join(root, 'build.mjs'), join(root, 'test/fixture')], { stdio: 'pipe' });
 export const buildWidgets = () => execFileSync('node', [join(root, 'build.mjs'), join(root, 'test/fixture-widgets')], { stdio: 'pipe' });
 export async function openPage(browser, file, vp, init) {
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, ...(vp.screen ? { screen: vp.screen } : {}) });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

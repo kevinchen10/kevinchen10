@@ -81,6 +81,19 @@ if (parts.includes('lesson')) {
     await ctx.close();
   }
   {
+    // a phone lying flat (on a desk, or held over a face in bed) has no turn in the plane of its screen to read: its readings
+    // swing wildly from small tilts, so they are ignored, and the card keeps its swing and never claims rotation lock
+    const { ctx, page } = await open(PHONE, LESSON + '?mode=learn');
+    for (let i = 0; i < 12; i++) {
+      const [beta, gamma] = [[1, 3], [2, -4], [0.5, 0.5], [-3, 6]][i % 4];
+      await page.evaluate(([b, g]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: g })), [beta, gamma]);
+      await page.waitForTimeout(200);
+    }
+    const s = await card(page);
+    ok(s.state === 'swing' && /Turn your phone sideways\./.test(s.cap), `phone lying flat: readings ignored, the card swings (${s.state} "${s.cap}")`);
+    await ctx.close();
+  }
+  {
     const { ctx, page } = await open(PHONE_SIDE, LESSON + '?mode=learn');
     ok(!(await shown(page)), 'lesson sideways phone: no card');
     // the lesson's place survives the card coming and going

@@ -13,7 +13,7 @@
 //   enter()         the Learn tap on home: the scene plays over home until the phone turns. Call it inside the click
 //                   handler (it asks for the motion sensor first, where the browser asks). Resolves 'turned',
 //                   'upright' (keep upright) or 'home' (the card's home link); the card is gone by then.
-//   land(anchor)    after a turn: a quarter protractor at the anchor's centre finishes the reading up to 90°, then goes.
+//   land(anchor)    after a turn: a quarter protractor at the anchor's center finishes the reading up to 90°, then goes.
 // <script src=".../turn.js" data-turn="lesson"> calls setActive(true) at once; data-turn="site" leaves it to site.js.
 (() => {
   'use strict';
@@ -50,6 +50,8 @@
   addEventListener('deviceorientation', e => {
     if (e.beta == null || e.gamma == null) return;
     const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+    // a phone lying flat (screen within 30° of level) has no turn in the plane of its screen: small tilts swing the angle wildly
+    if (Math.hypot(Math.sin(b), Math.cos(b) * Math.sin(g)) < 0.5) return;
     const raw = Math.atan2(-Math.cos(b) * Math.sin(g), Math.sin(b)) * 180 / Math.PI;
     if (!Number.isFinite(raw)) return;
     sensor = { v: Math.min(90, Math.abs(raw)), dir: raw < 0 ? 'cw' : 'ccw' };

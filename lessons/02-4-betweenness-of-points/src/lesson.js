@@ -166,7 +166,9 @@
     }
     list.push(Transform(S.grey, { opacity: all ? 1 : 0.15 }, { runTime }));
     list.push(Transform(S.outline, { opacity: all ? 1 : 0.25 }, { runTime }));
-    list.push(Transform(S.compass, { opacity: all ? 1 : 0.2 }, { runTime }));
+    // the compass arrow dims like the outline; its N, like the dimmed cities' names, goes (on a short screen it sits by Back)
+    list.push(Transform(S.compass.slice(0, 2), { opacity: all ? 1 : 0.2 }, { runTime }));
+    list.push(Transform(S.compass[2], { opacity: all ? 1 : 0 }, { runTime }));
     return AnimGroup(list);
   }
   // a ring around a city: grey while waiting to be tapped, yellow when picked; `hit` is the big invisible target

@@ -29,7 +29,8 @@ const dirArg = argv.find((a) => !a.startsWith('--'));
 if (!dirArg) { console.error('usage: node check.mjs <lessonDir> [--vp=..] [--mode=..] [--no-shots] [--no-keys] [--fast]'); process.exit(2); }
 const root = resolve(dirArg);
 const arg = (k, d) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
-// the four everyday screens by default; the sideways phones (phoneSide, phoneSideMini) on request
+// the four everyday screens by default; the sideways phones (phoneSide, phoneSideMini, and with the browser bar
+// phoneSideBar, phoneSideMiniBar) on request
 const vps = arg('vp', 'laptop125,laptop150,phone,phone360').split(',');
 const modes = arg('mode', 'learn,teach').split(',');
 const shots = !argv.includes('--no-shots');
@@ -169,7 +170,7 @@ const layoutWarnings = new Map(); // "<beat> <viewport>: <what>" -> walk notes
 // One full walk. `keys` drives Continue with Page Down only (and checks it never skips a locked beat).
 async function walk({ mode, name, keys, wrong }) {
   const vp = VIEWPORTS[name], phone = !!vp.isMobile;
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, ...(vp.screen ? { screen: vp.screen } : {}) });
   const page = await ctx.newPage();
   const problems = [], errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

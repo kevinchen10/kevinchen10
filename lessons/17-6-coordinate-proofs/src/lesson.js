@@ -495,8 +495,9 @@
     ctx.say();
     S.mIn = true;
     S.tpt.M.setLabel(LAB.q);
-    // on a phone the gray question mark has no room beside M's coordinates; the Prove line still asks it
-    if (ctx.narrow) await ctx.play(fadeOf([S.parQ], 0.3));
+    // on a phone, or a short screen (a phone held sideways with its browser bar), the gray question mark has no room beside M's
+    // coordinates; the Prove line still asks it
+    if (ctx.narrow || ctx.size.h < 520) await ctx.play(fadeOf([S.parQ], 0.3));
     const w = (S.mW = options(ctx, MQ));
     await ctx.play(cam(ctx, triBox(), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());

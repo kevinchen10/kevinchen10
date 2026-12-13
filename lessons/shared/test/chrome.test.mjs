@@ -320,13 +320,13 @@ test('sideways phone: the lesson lays out 530 px tall and the phone scales it to
   }
 });
 
-test('sideways phone with the browser bar showing: the scale stops at 0.68 so words stay readable', async () => {
+test('sideways phone with the browser bar showing: the scale stops at 0.65 so words stay readable', async () => {
   const { ctx, page } = await openPage(browser, FIX, { ...VIEWPORTS.phoneSideMini, height: 320 });
   await waitMode(page, 0, 'done');
   await settleVp(page);
   const v = await vpOf(page);
-  assert.ok(Math.abs(v.w - 812 / 0.68) <= 3, `layout width ${v.w}`);
-  assert.ok(Math.abs(v.h - 320 / 0.68) <= 3, `layout height ${v.h}`);
+  assert.ok(Math.abs(v.w - 812 / 0.65) <= 3, `layout width ${v.w}`);
+  assert.ok(Math.abs(v.h - 320 / 0.65) <= 3, `layout height ${v.h}`);
   await ctx.close();
 });
 
@@ -357,5 +357,48 @@ test('turning the phone sideways and back re-fits the lesson and keeps the beat'
   assert.equal(v.w, 390, `upright again: layout width ${v.w}`);
   assert.equal((await state(page)).beat, 1);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// On Android a landscape tab can be narrower and shorter than the screen (a bar of navigation buttons down one side, a boxed-out
+// camera cutout). The lesson must fit the window it really has, so Next and the caption's last line stay on screen.
+const visible = (page) => page.evaluate(() => {
+  const vv = window.visualViewport, n = document.getElementById('next').getBoundingClientRect(), c = document.getElementById('caption').getBoundingClientRect();
+  return { vw: vv.width, vh: vv.height, nextR: n.right, capB: c.bottom, h: innerHeight };
+});
+test('sideways phone with a window narrower than its screen: Next and the caption stay on screen', async () => {
+  for (const vp of [{ width: 732, height: 280, screen: { width: 360, height: 780 } }, { width: 867, height: 300, screen: { width: 412, height: 915 } }]) {
+    const { ctx, page, errors } = await openPage(browser, FIX, { ...vp, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    await waitMode(page, 0, 'done');
+    await settleVp(page);
+    const v = await visible(page);
+    assert.ok(v.nextR <= v.vw + 1, `${vp.width}x${vp.height}: Next ends at ${v.nextR}, visible width ${v.vw}`);
+    assert.ok(v.capB <= v.vh + 1, `${vp.width}x${vp.height}: caption ends at ${v.capB}, visible height ${v.vh}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('sideways phone with the browser bar showing: the lesson fits the window it has', async () => {
+  for (const vp of [VIEWPORTS.phoneSideBar, VIEWPORTS.phoneSideMiniBar]) {
+    const { ctx, page, errors } = await openPage(browser, FIX, vp);
+    await waitMode(page, 0, 'done');
+    await settleVp(page);
+    const v = await visible(page);
+    assert.ok(Math.abs(v.h - vp.height / 0.65) <= 3, `${vp.width}x${vp.height}: layout height ${v.h}`);
+    assert.ok(v.nextR <= v.vw + 1 && v.capB <= v.vh + 1, `${vp.width}x${vp.height}: ${JSON.stringify(v)}`);
+    assert.ok(await noHScroll(page), 'no sideways scroll');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('a small phone held sideways keeps the device width (it stays upright-sized, as the site asks of it)', async () => {
+  const vp = { width: 667, height: 375, screen: { width: 375, height: 667 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+  const { ctx, page } = await openPage(browser, FIX, vp);
+  await waitMode(page, 0, 'done');
+  await settleVp(page);
+  const v = await vpOf(page);
+  assert.equal(v.w, 667, `667x375: layout width ${v.w}, meta "${v.meta}"`);
   await ctx.close();
 });

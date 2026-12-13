@@ -691,7 +691,9 @@
       // 3 dot radii wide
       const spots = [];
       if (!inside) {
-        const s_ = ctx.scene.cam.s, handle = 20 / s_ / R; // the handle's ring, in units of R
+        // the handle's ring, in units of R: 20 px, or less on a small picture (a phone held sideways with its browser bar), where
+        // the small circle is too narrow to fit the gray dot between 20 px and its edge; never inside the ring's 14 px
+        const s_ = ctx.scene.cam.s, handle = Math.min(20, 0.4 * SMALL * R * s_) / s_ / R;
         for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
           const p = [u[0] + SMALL * (i / 8 - 1), u[1] + SMALL * (j / 8 - 1)];
           const room = Math.min(Math.hypot(p[0], p[1]) - 1, SMALL - Math.hypot(p[0] - u[0], p[1] - u[1]), Math.hypot(p[0] - u[0], p[1] - u[1]) - handle);

@@ -836,7 +836,8 @@
     await ctx.play(Create(S.lim[0], { runTime: 0.5 }));
     // zoom in near −0.2: the 100th and the millionth terms, and the three gaps
     const near = ticks([-0.2, -0.18, -0.16, -0.14, -0.12, -0.1], (v) => (ctx.narrow && (v === -0.18 || v === -0.14) ? null : FIG.dec(v, 2)));
-    await ctx.play(nl.zoomTo(-0.205, -0.085, near, { anchor: -0.2, runTime: 1.8 }));
+    // a1 (0.8) and a5 (0) fall outside the zoomed range: they fade, so neither lands under the Continue arrow on a wide screen
+    await ctx.play(AnimGroup([nl.zoomTo(-0.205, -0.085, near, { anchor: -0.2, runTime: 1.8 }), FadeOut(S.pts.slice(0, 4), { runTime: 0.5 })]));
     await ctx.play(q.show(['big']));
     S.pts2 = await showDots(ctx, nl, [[-0.19, 'a_{100}'], [-0.199999, BIG, 1]]);
     S.gaps = [[-0.1, '0.1'], [-0.19, '0.01'], [-0.199999, '0.000001']].flatMap(([v, tex], i) => nl.gap(v, -0.2, { row: i + 1, label: tex, side: ctx.narrow ? 'right' : 'left' }));

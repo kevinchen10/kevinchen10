@@ -10,18 +10,25 @@
   // A phone held sideways is only 320-430 px tall, too short for the lessons' layouts. There the page widens its layout
   // viewport so the lesson lays out SIDE_H px tall (the short laptop every lesson is checked at), and the phone scales it to
   // the screen: about 0.7, which a phone held at reading distance makes about as big as a laptop's. The scale never drops
-  // below MIN_SCALE, so with the browser's bar showing the words stay readable and the layout is a little shorter instead.
-  const SIDE_H = 530, MIN_SCALE = 0.68;
+  // below MIN_SCALE, so with the browser's bar showing the words stay readable and the layout is a little shorter instead
+  // (0.65: a mini with its bar, 325 px, lays out 500 tall; at 0.68 its 478 squeezed a dozen lessons' pictures).
+  const SIDE_H = 530, MIN_SCALE = 0.65;
   const meta = document.querySelector('meta[name=viewport]');
   const UPRIGHT = meta ? meta.content : '';
+  // Only on phones (the same test as the turn card: a coarse pointer, a short side of 520 px or less, a long side of 700 or
+  // more), so small phones and tablets keep the device width. The window is measured, not the screen: on Android a sideways tab
+  // can be narrower than the screen (a bar of navigation buttons, a boxed-out camera cutout).
   function fitSideways() {
     if (!meta || !window.matchMedia) return;
-    const land = matchMedia('(orientation: landscape)').matches, coarse = matchMedia('(pointer: coarse)').matches;
-    const sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    const realH = innerHeight * sw / innerWidth; // the visible height in the screen's own px, whatever the layout width now
+    const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+    const phone = matchMedia('(pointer: coarse)').matches && a > 0 && a <= 520 && b >= 700;
+    const land = matchMedia('(orientation: landscape)').matches;
+    const vv = window.visualViewport;
+    // the window in the screen's own px, whatever the layout width and pinch zoom are now
+    const realW = vv ? vv.width * vv.scale : innerWidth, realH = vv ? vv.height * vv.scale : innerHeight;
     let want = UPRIGHT;
-    if (land && coarse && realH < SIDE_H) {
-      const s = Math.max(MIN_SCALE, realH / SIDE_H), w = Math.round(sw / s);
+    if (phone && land && realH < SIDE_H) {
+      const s = Math.max(MIN_SCALE, realH / SIDE_H), w = Math.round(realW / s);
       if (meta.content !== UPRIGHT && Math.abs(innerWidth - w) <= 2) return; // already there (rounding moves it by a pixel)
       want = `width=${w}, initial-scale=${+s.toFixed(4)}, viewport-fit=cover`;
     }

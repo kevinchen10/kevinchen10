@@ -88,7 +88,11 @@
     const i = ctx.insets, ui = ctx.uiScale, pad = o.pad ?? (ctx.narrow ? 12 : 24), ex = o.ins || {};
     const bw = ctx.size.w - i.left - i.right - 2 * pad;
     const bh = ctx.size.h - i.top - i.bottom - (ex.top || 0) - (ex.bottom || 0) - 2 * pad;
-    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui, wh = (o.top || 0) + (o.bot || 0);
+    let tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    const wh = (o.top || 0) + (o.bot || 0);
+    // a short window (a phone held sideways with its browser bar showing) can't spare all the room asked for above and below the
+    // figure: give it at most 60% of the height, shared in the same proportion
+    if (tp + bp > 0.6 * bh) { const k = (0.6 * bh) / (tp + bp); tp *= k; bp *= k; }
     let s = bw / (o.x1 - o.x0);
     if (wh > 0) s = Math.min(s, (bh - tp - bp) / wh);
     else s = Math.min(s, (bh - tp - bp) / 0.01);
