@@ -22,6 +22,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
+import { readAdsConfig, adsTxt, adPolicy, LEARN_HEADER_ADS, isLooser, loaderize } from './ads-build.mjs';
 
 const HOME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const LESSONS = path.resolve(HOME, '..');
@@ -30,6 +31,12 @@ const OUT = path.join(REPO, 'dist/quantl');
 const PG = path.join(HOME, 'playground');
 const SKIP = new Set(['geometric-proof', 'shared', 'home']);
 const args = new Set(process.argv.slice(2));
+// the ads (docs/superpowers/specs/2026-12-13-ads-design.md): off until site/ads.json names a publisher;
+// --ads <file> reads another config (the tests use tools/fixtures/ads-test.json)
+const adsArg = process.argv.indexOf('--ads');
+const ADS_CONFIG = adsArg > 0 ? path.resolve(process.argv[adsArg + 1] || '') : path.join(HOME, 'site/ads.json');
+const ADS = readAdsConfig(fs.readFileSync(ADS_CONFIG, 'utf8'));
+const ADS_HOME = ADS.on && !!(ADS.slots.home || ADS.slots.game), ADS_GUIDE = ADS.on && !!ADS.slots.guide;
 const log = (...a) => console.log(...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -86,6 +93,16 @@ for (const f of fs.readdirSync(path.join(PG, 'fonts'))) copy(path.join(PG, 'font
 for (const m of page.matchAll(/(?:src|href)="([^"#:]+)"/g)) if (!fs.existsSync(path.join(OUT, m[1]))) throw new Error(`index.html needs ${m[1]}, which is missing`);
 for (const m of page.matchAll(/url\(([^):]+)\)/g)) if (!fs.existsSync(path.join(OUT, m[1]))) throw new Error(`index.html needs ${m[1]}, which is missing`);
 
+// the ads, when configured: ads.txt, ads.js (the config, then site/ads.js), and the home's scripts put
+// behind one hashed loader, which the strict ad policy ('strict-dynamic') needs (see ads-build.mjs)
+if (ADS.on) {
+  fs.writeFileSync(path.join(OUT, 'ads.txt'), adsTxt(ADS));
+  const conf = { client: ADS.publisher, slots: ADS.slots, privacyEffective: ADS.privacyEffective };
+  fs.writeFileSync(path.join(OUT, 'ads.js'), `window.QUANTL_ADS = ${JSON.stringify(conf)};\n` + fs.readFileSync(path.join(HOME, 'site/ads.js'), 'utf8'));
+}
+if (ADS_HOME) fs.writeFileSync(path.join(OUT, 'index.html'), loaderize(page, { adsSrc: 'ads.js', adsAttrs: { 'data-page': 'home' }, adsBefore: 'site.js' }).html);
+fs.writeFileSync(path.join(OUT, '..', 'ads-build.json'), JSON.stringify(ADS.on ? { on: true, home: ADS_HOME, guide: ADS_GUIDE } : { on: false }) + '\n');
+
 // the daily game, exactly as built
 if (!fs.existsSync(path.join(HOME, 'play/index.html'))) throw new Error('lessons/home/play/ has no index.html: copy the built game there');
 copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
@@ -134,6 +151,28 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
   add();
 })();</script>`;
   html = html.replace('</head>', () => `${css}\n</head>`).replace('</body>', () => `${js}\n</body>`);
+  fs.writeFileSync(file, html);
+}
+
+// The privacy page (the game's, copied as built) says "no ads". With ads on, its wording is changed here.
+if (ADS.on) {
+  const file = path.join(OUT, 'play/privacy.html');
+  let html = fs.readFileSync(file, 'utf8');
+  const when = new Date(ADS.privacyEffective + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const edits = [
+    [/<p class="updated">Effective [^<]+<\/p>/, `<p class="updated">Effective ${when}</p>`],
+    ['<p><strong>The short version.</strong> QuantL has no accounts, no ads, no tracking cookies and no analytics.</p>',
+      "<p><strong>The short version.</strong> QuantL has no accounts, no tracking cookies of its own and no analytics. The home page and the teacher's guides show ads from Google; the lessons and the game never do.</p>"],
+    ["<h2>4. What we don't do</h2>",
+      "<h2>4. Ads, and what we don't do</h2>\n      <p>The home page and the teacher's guides show ads from Google. The lessons and the game never show ads, and the home page shows none while a device is in Teach mode. Google chooses ads from the content of the page, not from your browsing, with one exception: on a teacher's guide opened in Teach mode, Google may personalize ads, but never for people it knows are under 18. Google may use cookies or similar storage to limit how often an ad repeats, to measure ads and to prevent fraud. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. Learn how Google uses information from sites that use its services at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>, and control personalized ads at <a href=\"https://adssettings.google.com\">adssettings.google.com</a>.</p>"],
+    ["<li>We don't use advertising, tracking cookies, third-party analytics or social-media trackers.</li>",
+      "<li>We don't use tracking cookies of our own, analytics or social-media trackers.</li>"],
+  ];
+  for (const [from, to] of edits) {
+    const n = typeof from === 'string' ? html.split(from).length - 1 : (html.match(new RegExp(from.source, 'g')) || []).length;
+    if (n !== 1) throw new Error(`play/privacy.html has changed shape (${n} matches for ${String(from).slice(0, 60)}): update the ads wording in build-site.mjs`);
+    html = html.replace(from, () => to);
+  }
   fs.writeFileSync(file, html);
 }
 
@@ -199,6 +238,27 @@ for (const p of pages) {
   fs.writeFileSync(p.file, html);
 }
 console.log(`shared code: ${sharedName.size} files in core/shared/`);
+// the guides' ads: a slot after the guide, and every script behind one hashed loader (their own inline
+// scripts become files beside them: g-<hash>.js), as on the home
+if (ADS_GUIDE) {
+  // an inline script every guide has (too small for the shared pass above) goes to core/shared/ once, not into each folder
+  const guides = pages.filter(p => p.file.endsWith('guide.html'));
+  const JS = /<script>([\s\S]*?)<\/script>/g, seenIn = new Map();
+  for (const p of guides) for (const body of new Set([...fs.readFileSync(p.file, 'utf8').matchAll(JS)].map(m => m[1]))) seenIn.set(body, (seenIn.get(body) || 0) + 1);
+  for (const p of guides) {
+    let html = fs.readFileSync(p.file, 'utf8').replace(JS, (all, body) => {
+      if (seenIn.get(body) < 2) return all;
+      const name = `core/shared/${crypto.createHash('sha256').update(body, 'utf8').digest('hex').slice(0, 16)}.js`;
+      if (!fs.existsSync(path.join(OUT, name))) { fs.mkdirSync(path.join(OUT, 'core/shared'), { recursive: true }); fs.writeFileSync(path.join(OUT, name), body); }
+      return `<script src="../../${name}"></script>`;
+    });
+    if (!html.includes('<main id="guide"></main>')) throw new Error(`${p.file}: no <main id="guide"></main> to put the ad slot after`);
+    html = html.replace('<main id="guide"></main>', () => '<main id="guide"></main>\n<div class="qa-slot" data-slot="guide" hidden></div>');
+    const out = loaderize(html, { extractInline: true, ownPrefix: 'g-', adsSrc: '../../ads.js', adsAttrs: { 'data-page': 'guide' } });
+    for (const f of out.files) fs.writeFileSync(path.join(path.dirname(p.file), f.name), f.body);
+    fs.writeFileSync(p.file, out.html);
+  }
+}
 
 /* ---------- 3b. security headers ---------- */
 // A Content-Security-Policy per page type, as tight as each page allows, plus the usual hardening and
@@ -270,8 +330,10 @@ const PAGE_TYPES = {
 const pageType = rel => rel === 'index.html' ? 'home' : rel === 'play/index.html' ? 'game' : rel.startsWith('play/') ? 'legal'
   : /^learn\/[^/]+\/index\.html$/.test(rel) ? 'lesson' : /^learn\/[^/]+\/guide\.html$/.test(rel) ? 'guide' : null;
 // the policy as a list of directives; `header` adds what only a header can carry
+const isAdType = type => (type === 'home' && ADS_HOME) || (type === 'guide' && ADS_GUIDE);
 function policy(type, html) {
   const t = PAGE_TYPES[type], b = inlineBlocks(html);
+  if (isAdType(type)) return adPolicy(uniq(b.scripts.map(sha256)));
   const scripts = [...(b.scriptFiles ? ["'self'"] : []), ...uniq(b.scripts.map(sha256))];
   const styles = [...(b.styleFiles ? ["'self'"] : []), ...uniq([...b.styles, ...(t.extraStyles?.() || [])].map(sha256))];
   const d = [["default-src", "'none'"]];
@@ -335,6 +397,12 @@ for (const file of htmlFiles(OUT).sort()) {
   if (/<(script|style|link)\b/i.test(html.slice(0, html.indexOf(meta)))) throw new Error(`${rel}: something loads before the CSP meta tag`);
   fs.writeFileSync(file, html);
   cspPages.push({ rel, type, csp: p.header });
+  if (SHARED_RULE[type] && ADS_GUIDE) {
+    // with the guides' ads on, lessons and guides differ, so the shared rule is one looser than every page under it
+    if (!isLooser(LEARN_HEADER_ADS, p.meta)) throw new Error(`${rel}: the shared ${SHARED_RULE[type]} header is not looser than its policy`);
+    sharedCsp.set(SHARED_RULE[type], cspText(LEARN_HEADER_ADS));
+    continue;
+  }
   if (SHARED_RULE[type]) {
     // one rule for all of them (below): the same policy with the hashes widened, which must come out the same for every page
     const text = cspText(widen(p.header));
@@ -356,7 +424,7 @@ const cacheRules = [
   ['/play/music/*', 'public, max-age=86400'],
   ['/fonts/*', 'public, max-age=604800'],
   // plain names that change with the pages: always revalidate, so a page never runs older code
-  ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*'].map(p => [p, HTML_CACHE]),
+  ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*', ...(ADS.on ? ['/ads.js', '/ads.txt'] : [])].map(p => [p, HTML_CACHE]),
 ];
 for (const [p, v] of cacheRules) rules.push([p, { 'Cache-Control': v }]);
 // no rule may set a header another matching rule sets (see above)

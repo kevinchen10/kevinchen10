@@ -22,6 +22,9 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
+import crypto from 'node:crypto';
+import { adPolicy, isLooser } from './ads-build.mjs';
+const uniqArr = a => [...new Set(a)];
 
 const args = new Set(process.argv.slice(2));
 const TOOLS = path.dirname(new URL(import.meta.url).pathname);
@@ -71,15 +74,41 @@ const urlsOf = rel => rel.endsWith('index.html') ? ['/' + rel.slice(0, -'index.h
 const metaCsp = {};
 // the pages that share one header rule, /learn/* (build-site.mjs)
 const SHARED_CSP = /^learn\//;
+// the ads (docs/superpowers/specs/2026-12-13-ads-design.md): build-site.mjs says which pages carry them
+const ADS_FILE = path.join(REPO, 'dist/ads-build.json');
+let ADS = { on: false };
+try { ADS = JSON.parse(fs.readFileSync(ADS_FILE, 'utf8')); } catch (e) { ADS = null; }
+ok(ADS !== null && typeof ADS.on === 'boolean', `ads: build summary present (dist/ads-build.json: ${ADS ? JSON.stringify(ADS) : 'missing or unreadable'})`);
+if (!ADS) ADS = { on: false };
+const isAdPage = rel => !!ADS.on && ((ADS.home && rel === 'index.html') || (ADS.guide && /^learn\/[^/]+\/guide\.html$/.test(rel)));
+const ADS_HOST = /^https:\/\/pagead2\.googlesyndication\.com\//;
+const cspText = dirs => dirs.map(d => d.join(' ')).join('; ');
+const sha256 = s => `'sha256-${crypto.createHash('sha256').update(s.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`;
+const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(m => !/\bsrc\s*=/i.test(m[1]) && (() => { const t = (m[1].match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1]; return !t || /^(module|text\/javascript|application\/javascript)$/i.test(t); })())
+  .map(m => m[2]);
 {
-  const bad = [];
+  const bad = [], adBad = [], leak = [];
   for (const rel of PAGES) {
     const html = fs.readFileSync(path.join(DIST, rel), 'utf8');
+    if (!isAdPage(rel) && /adsbygoogle|googlesyndication|\bads\.js\b|QUANTL_ADS/.test(html)) leak.push(rel);
     const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
     if (!m) { bad.push(`${rel}: no meta CSP`); continue; }
     metaCsp[rel] = m[1];
     if (/<(script|style|link)\b/i.test(html.slice(0, m.index))) bad.push(`${rel}: something loads before the meta CSP`);
     const meta = parseCsp(m[1]);
+    if (isAdPage(rel)) {
+      // Google's strict policy, the page's inline-script hashes in place of a nonce; the browser rules below are for the other pages
+      const want = adPolicy(uniqArr(inlineScripts(html).map(sha256)));
+      if (m[1] !== cspText(want.meta)) adBad.push(`${rel}: meta CSP is not the strict ad policy (${m[1].slice(0, 160)}…)`);
+      if (/<script\b[^>]*\bsrc\s*=/i.test(html)) adBad.push(`${rel}: a <script src> that 'strict-dynamic' would block (the loader should insert it)`);
+      for (const u of urlsOf(rel)) {
+        const h = headersFor(u), hv = h['Content-Security-Policy'] || '';
+        if (rel === 'index.html' ? hv !== cspText(want.header) : !isLooser(Object.entries(parseCsp(hv)).map(([k, v]) => [k, ...v]), want.meta)) adBad.push(`_headers: ${u}: header CSP ${rel === 'index.html' ? 'is not the strict ad policy' : 'is not looser than the page\'s'}`);
+        if (JSON.stringify(Object.entries(h).sort()) !== JSON.stringify(Object.entries(vercelHeadersFor(u)).sort())) adBad.push(`vercel.json and _headers differ for ${u}`);
+      }
+      continue;
+    }
     for (const k of ['frame-ancestors', 'report-uri', 'sandbox']) if (meta[k]) bad.push(`${rel}: meta CSP has ${k}, which meta can't carry`);
     for (const k of ['default-src', 'base-uri', 'form-action', 'object-src']) if (meta[k]?.join() !== "'none'") bad.push(`${rel}: ${k} is not 'none'`);
     if (!meta['upgrade-insecure-requests']) bad.push(`${rel}: no upgrade-insecure-requests`);
@@ -92,7 +121,11 @@ const SHARED_CSP = /^learn\//;
     if (inline && (meta['script-src'] || []).filter(s => s.startsWith("'sha256-")).length === 0) bad.push(`${rel}: inline scripts but no hashes`);
     for (const u of urlsOf(rel)) {
       const h = headersFor(u), v = vercelHeadersFor(u);
-      if (SHARED_CSP.test(rel)) {
+      if (SHARED_CSP.test(rel) && ADS.guide) {
+        // with the guides' ads on, /learn/* is looser than every page under it, and each page's own meta decides
+        const hd = h['Content-Security-Policy'] ? parseCsp(h['Content-Security-Policy']) : {};
+        if (!isLooser(Object.entries(hd).map(([k, v]) => [k, ...v]), Object.entries(meta).map(([k, v]) => [k, ...v])) || hd['frame-ancestors']?.join() !== "'none'") bad.push(`_headers: ${u}: header CSP is not looser than the page's own, or lacks frame-ancestors`);
+      } else if (SHARED_CSP.test(rel)) {
         // lessons and guides share one header rule (Cloudflare Pages takes 100 rules): the page's own policy with its
         // script and style-element hashes widened to 'unsafe-inline'. The meta CSP keeps the hashes, and the browser
         // enforces both, so an inline script still runs only if its hash is listed.
@@ -107,7 +140,9 @@ const SHARED_CSP = /^learn\//;
       if (h['X-Frame-Options'] !== 'DENY' || !/max-age=0/.test(h['Cache-Control'] || '')) bad.push(`_headers: ${u} lacks X-Frame-Options or a short Cache-Control`);
     }
   }
-  ok(bad.length === 0, `${PAGES.length} pages: meta CSP first in <head>, strict, and the same as the header CSP in _headers and vercel.json (lessons and guides: widened, see SHARED_CSP)${bad.length ? ':\n        ' + bad.join('\n        ') : ''}`);
+  ok(leak.length === 0, `ads: no ad code on lessons, the game or the legal pages${leak.length ? ': ' + leak.join(', ') : ''}`);
+  if (ADS.on) ok(adBad.length === 0, `ads: the ad pages (${PAGES.filter(isAdPage).length}) have the strict ad policy, no <script src>, and their header${adBad.length ? ':\n        ' + adBad.slice(0, 12).join('\n        ') : ''}`);
+  ok(bad.length === 0, `${PAGES.length - PAGES.filter(isAdPage).length} pages: meta CSP first in <head>, strict, and the same as the header CSP in _headers and vercel.json (lessons and guides: widened, see SHARED_CSP)${bad.length ? ':\n        ' + bad.join('\n        ') : ''}`);
   // Cloudflare Pages reads at most 100 rules from _headers, each line at most 2,000 characters
   const longest = Math.max(...fs.readFileSync(path.join(DIST, '_headers'), 'utf8').split('\n').map(l => l.length));
   ok(RULES.length <= 100 && longest <= 2000, `_headers within Cloudflare Pages' limits: ${RULES.length} rules (at most 100), longest line ${longest} characters (at most 2,000)`);
@@ -170,11 +205,13 @@ try {
         await route.fulfill({ response: res, headers: { ...res.headers(), ...extra } });
       });
     }
+    // Google's ad script (on the ad pages only) is answered by a stand-in that fills nothing: check-ads.mjs tests the slots
+    if (ADS.on) await ctx.route(ADS_HOST, route => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.adsbygoogle = window.adsbygoogle || [];' }));
     const page = await ctx.newPage();
     const watch = p => {
       p.on('pageerror', e => note(`pageerror ${p.url()}: ${e.message}`));
       p.on('console', m => { if (m.type() === 'error' || /Content.Security.Policy|Permissions.Policy|X-Frame-Options/i.test(m.text())) note(`console.${m.type()} ${p.url()}: ${m.text().slice(0, 300)}`); });
-      p.on('request', r => { const u = r.url(); if (!u.startsWith(BASE) && !/^(data|blob|about):/.test(u)) note(`request to another origin: ${u}`); });
+      p.on('request', r => { const u = r.url(); if (ADS_HOST.test(u) && ADS.on && isAdPage(new URL(p.url()).pathname.slice(1).replace(/(^|\/)$/, '$1index.html'))) return; if (!u.startsWith(BASE) && !/^(data|blob|about):/.test(u)) note(`request to another origin: ${u}`); });
       p.on('response', r => { if (r.status() >= 400) note(`HTTP ${r.status()} ${r.url()}`); });
     };
     watch(page);

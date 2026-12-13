@@ -55,8 +55,10 @@
     if (!isObj(saved) || typeof saved.i !== 'number' || !Number.isFinite(saved.i) || !(saved.i > 0)) return null;
     return { i: Math.min(l.beats, Math.floor(saved.i) + 1), beats: l.beats };
   }
+  // the ad slots (ads.js), when the site carries ads; nothing otherwise
+  const ads = f => { try { if (window.QuantLAds) f(window.QuantLAds); } catch (e) { console.error(e); } };
   const mode = () => { const m = store.get('lesson-mode'); return m === 'teach' ? 'teach' : 'learn'; };
-  const setMode = m => { if (m === 'learn' || m === 'teach') store.set('lesson-mode', m); };
+  const setMode = m => { if (m === 'learn' || m === 'teach') { store.set('lesson-mode', m); ads(a => a.mode(m)); } };
 
   /* ---------------- leaving the site ---------------- */
   // The core covers the stage with zeros, then calls api.open / api.playGame and uncovers once
@@ -224,12 +226,14 @@
     const r = clean(route);
     shown = r;
     turnCard(r);
+    ads(a => a.route(r, api.game));
     if (ours) return; // back/forward: the URL is already there
     if (target) return; // a click landed while back/forward waited: history wins, sync() follows
     try { history.pushState({ route: r }, '', urlFor(r)); } catch (e) {}
   }
 
   const app = QuantL.mountApp(stage, { views: LAYOUTS.zoom.views }, api, { initial: shown, onRoute, layoutClass: 'ly-zoom' });
+  ads(a => a.route(shown, api.game));
 
   let syncing = false;
   async function sync() {
