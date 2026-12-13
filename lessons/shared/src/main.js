@@ -7,6 +7,30 @@
       return m === 'teach' || m === 'learn' ? m : null;
     } catch (e) { return null; }
   }
+  // A phone held sideways is only 320-430 px tall, too short for the lessons' layouts. There the page widens its layout
+  // viewport so the lesson lays out SIDE_H px tall (the short laptop every lesson is checked at), and the phone scales it to
+  // the screen: about 0.7, which a phone held at reading distance makes about as big as a laptop's. The scale never drops
+  // below MIN_SCALE, so with the browser's bar showing the words stay readable and the layout is a little shorter instead.
+  const SIDE_H = 530, MIN_SCALE = 0.68;
+  const meta = document.querySelector('meta[name=viewport]');
+  const UPRIGHT = meta ? meta.content : '';
+  function fitSideways() {
+    if (!meta || !window.matchMedia) return;
+    const land = matchMedia('(orientation: landscape)').matches, coarse = matchMedia('(pointer: coarse)').matches;
+    const sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    const realH = innerHeight * sw / innerWidth; // the visible height in the screen's own px, whatever the layout width now
+    let want = UPRIGHT;
+    if (land && coarse && realH < SIDE_H) {
+      const s = Math.max(MIN_SCALE, realH / SIDE_H), w = Math.round(sw / s);
+      if (meta.content !== UPRIGHT && Math.abs(innerWidth - w) <= 2) return; // already there (rounding moves it by a pixel)
+      want = `width=${w}, initial-scale=${+s.toFixed(4)}, viewport-fit=cover`;
+    }
+    if (meta.content !== want) meta.content = want;
+  }
+  fitSideways();
+  window.addEventListener('resize', fitSideways);
+  window.addEventListener('orientationchange', fitSideways);
+
   function boot() {
     const lesson = window.LESSON;
     if (!lesson || !Array.isArray(lesson.beats) || !lesson.beats.length) return; // nothing to play yet

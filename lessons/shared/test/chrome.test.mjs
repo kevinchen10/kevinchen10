@@ -286,7 +286,7 @@ test('sideways phone: the stage, zones, caption and mode label clear a 47 px not
   await waitMode(page, 0, 'done');
   await page.evaluate(() => { const s = document.documentElement.style; s.setProperty('--sal', '47px'); s.setProperty('--sar', '47px'); });
   await page.waitForTimeout(400); // the player rebuilds 150 ms after a resize
-  const W = VIEWPORTS.phoneSide.width;
+  const W = await page.evaluate(() => innerWidth); // the layout width: a sideways phone lays the lesson out wider than its screen
   const boxes = await page.evaluate(() => ['#stage', '#back', '#next', '#caption', '#mode-label', '#progress'].map((s) => {
     const e = document.querySelector(s); if (!e) return null;
     const b = e.getBoundingClientRect(); return b.width && b.height ? { s, l: b.left, r: b.right } : null;
@@ -294,6 +294,68 @@ test('sideways phone: the stage, zones, caption and mode label clear a 47 px not
   assert.ok(boxes.length >= 4, `found ${boxes.map((b) => b.s)}`);
   for (const b of boxes) assert.ok(b.l >= 47 - 0.5 && b.r <= W - 47 + 0.5, `${b.s} spans ${b.l}..${b.r}, inside 47..${W - 47}`);
   assert.ok(await noHScroll(page), 'no sideways scroll');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------- phones held sideways
+// A sideways phone is only 375-390 px tall, too short for the lessons' layouts. The page widens its layout viewport so the
+// lesson lays out 530 px tall (the short laptop every lesson is checked at) and the phone scales it to fit the screen.
+const vpOf = (page) => page.evaluate(() => ({ w: innerWidth, h: innerHeight, meta: document.querySelector('meta[name=viewport]').content }));
+const settleVp = (page) => page.waitForTimeout(500); // a viewport change fires resize; the player rebuilds 150 ms later
+
+test('sideways phone: the lesson lays out 530 px tall and the phone scales it to the screen', async () => {
+  for (const vp of [VIEWPORTS.phoneSide, VIEWPORTS.phoneSideMini]) {
+    const { ctx, page, errors } = await openPage(browser, FIX, vp);
+    await waitMode(page, 0, 'done');
+    await settleVp(page);
+    const v = await vpOf(page);
+    assert.ok(Math.abs(v.h - 530) <= 2, `${vp.width}x${vp.height}: layout height ${v.h}, meta "${v.meta}"`);
+    assert.ok(Math.abs(v.w - vp.width * 530 / vp.height) <= 3, `${vp.width}x${vp.height}: layout width ${v.w}`);
+    assert.ok(await noHScroll(page), 'no sideways scroll');
+    const cap = await page.evaluate(() => { const r = document.getElementById('caption').getBoundingClientRect(); return { b: r.bottom, r: r.right, l: r.left }; });
+    assert.ok(cap.l >= 0 && cap.r <= v.w && cap.b <= v.h, `caption inside the screen: ${JSON.stringify(cap)}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('sideways phone with the browser bar showing: the scale stops at 0.68 so words stay readable', async () => {
+  const { ctx, page } = await openPage(browser, FIX, { ...VIEWPORTS.phoneSideMini, height: 320 });
+  await waitMode(page, 0, 'done');
+  await settleVp(page);
+  const v = await vpOf(page);
+  assert.ok(Math.abs(v.w - 812 / 0.68) <= 3, `layout width ${v.w}`);
+  assert.ok(Math.abs(v.h - 320 / 0.68) <= 3, `layout height ${v.h}`);
+  await ctx.close();
+});
+
+test('an upright phone and a laptop keep the device width', async () => {
+  for (const vp of [VIEWPORTS.phone, VIEWPORTS.laptop125]) {
+    const { ctx, page } = await openPage(browser, FIX, vp);
+    await waitMode(page, 0, 'done');
+    await settleVp(page);
+    const v = await vpOf(page);
+    assert.equal(v.w, vp.width, `${vp.width}x${vp.height}: layout width ${v.w}, meta "${v.meta}"`);
+    await ctx.close();
+  }
+});
+
+test('turning the phone sideways and back re-fits the lesson and keeps the beat', async () => {
+  const { ctx, page, errors } = await openPage(browser, FIX, VIEWPORTS.phone);
+  await waitMode(page, 0, 'done');
+  await clickNext(page);
+  await waitMode(page, 1, 'asking');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await settleVp(page);
+  let v = await vpOf(page);
+  assert.ok(Math.abs(v.h - 530) <= 2, `sideways: layout height ${v.h}`);
+  assert.equal((await state(page)).beat, 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settleVp(page);
+  v = await vpOf(page);
+  assert.equal(v.w, 390, `upright again: layout width ${v.w}`);
+  assert.equal((await state(page)).beat, 1);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
