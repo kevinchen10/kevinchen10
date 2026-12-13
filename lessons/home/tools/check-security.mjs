@@ -4,8 +4,11 @@
 //     --quick     only the first two lessons (the home, the game and the legal pages are always visited)
 //     --no-site   skip check-site.mjs at the end
 // 1. static checks: every page has its meta CSP first in <head>; _headers gives every page's URLs the
-//    same policy plus frame-ancestors; no rule overlaps another on a header; vercel.json says the same as
-//    _headers; no policy names another origin, 'unsafe-eval', or an inline script without a hash.
+//    same policy plus frame-ancestors (lessons and guides: one shared rule, the same policy with its
+//    hashes widened to 'unsafe-inline'); _headers stays within Cloudflare Pages' 100 rules and 2,000
+//    characters a line; no rule overlaps another on a header; vercel.json says the same as _headers;
+//    no meta policy names another origin, 'unsafe-eval', or an inline script without a hash.
+//    In pass "headers" a page gets both, as on a real host, and the meta's hashes still decide.
 // 2. pass "meta": python's server sends no headers, so the meta CSP is what the browser enforces.
 // 3. pass "headers": every same-origin response gets the headers _headers gives its path (Playwright
 //    route interception), so the browser enforces the header CSP, X-Frame-Options, COOP and the rest.
@@ -66,6 +69,8 @@ const htmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e 
 const PAGES = htmlFiles(DIST).map(f => path.relative(DIST, f).split(path.sep).join('/')).sort();
 const urlsOf = rel => rel.endsWith('index.html') ? ['/' + rel.slice(0, -'index.html'.length), '/' + rel] : ['/' + rel, '/' + rel.slice(0, -'.html'.length)];
 const metaCsp = {};
+// the pages that share one header rule, /learn/* (build-site.mjs)
+const SHARED_CSP = /^learn\//;
 {
   const bad = [];
   for (const rel of PAGES) {
@@ -87,12 +92,25 @@ const metaCsp = {};
     if (inline && (meta['script-src'] || []).filter(s => s.startsWith("'sha256-")).length === 0) bad.push(`${rel}: inline scripts but no hashes`);
     for (const u of urlsOf(rel)) {
       const h = headersFor(u), v = vercelHeadersFor(u);
-      if (h['Content-Security-Policy'] !== `${m[1].replace(/; upgrade-insecure-requests$/, '')}; frame-ancestors 'none'; upgrade-insecure-requests`) bad.push(`_headers: ${u} has no CSP, or not the page's own plus frame-ancestors`);
+      if (SHARED_CSP.test(rel)) {
+        // lessons and guides share one header rule (Cloudflare Pages takes 100 rules): the page's own policy with its
+        // script and style-element hashes widened to 'unsafe-inline'. The meta CSP keeps the hashes, and the browser
+        // enforces both, so an inline script still runs only if its hash is listed.
+        const hd = h['Content-Security-Policy'] ? parseCsp(h['Content-Security-Policy']) : {};
+        const widened = k => (hd[k] || []).every(s => s === "'self'" || s === "'unsafe-inline'")
+          && (meta[k] || []).every(s => hd[k]?.includes(s.startsWith("'sha256-") ? "'unsafe-inline'" : s));
+        const same = Object.keys({ ...meta, ...hd }).every(k => k === 'script-src' || k === 'style-src-elem' || k === 'frame-ancestors'
+          || (meta[k] || []).join(' ') === (hd[k] || []).join(' '));
+        if (!same || !widened('script-src') || !widened('style-src-elem') || hd['frame-ancestors']?.join() !== "'none'") bad.push(`_headers: ${u} has no CSP, or not the page's own widened to 'unsafe-inline' plus frame-ancestors`);
+      } else if (h['Content-Security-Policy'] !== `${m[1].replace(/; upgrade-insecure-requests$/, '')}; frame-ancestors 'none'; upgrade-insecure-requests`) bad.push(`_headers: ${u} has no CSP, or not the page's own plus frame-ancestors`);
       if (JSON.stringify(Object.entries(h).sort()) !== JSON.stringify(Object.entries(v).sort())) bad.push(`vercel.json and _headers differ for ${u}`);
       if (h['X-Frame-Options'] !== 'DENY' || !/max-age=0/.test(h['Cache-Control'] || '')) bad.push(`_headers: ${u} lacks X-Frame-Options or a short Cache-Control`);
     }
   }
-  ok(bad.length === 0, `${PAGES.length} pages: meta CSP first in <head>, strict, and the same as the header CSP in _headers and vercel.json${bad.length ? ':\n        ' + bad.join('\n        ') : ''}`);
+  ok(bad.length === 0, `${PAGES.length} pages: meta CSP first in <head>, strict, and the same as the header CSP in _headers and vercel.json (lessons and guides: widened, see SHARED_CSP)${bad.length ? ':\n        ' + bad.join('\n        ') : ''}`);
+  // Cloudflare Pages reads at most 100 rules from _headers, each line at most 2,000 characters
+  const longest = Math.max(...fs.readFileSync(path.join(DIST, '_headers'), 'utf8').split('\n').map(l => l.length));
+  ok(RULES.length <= 100 && longest <= 2000, `_headers within Cloudflare Pages' limits: ${RULES.length} rules (at most 100), longest line ${longest} characters (at most 2,000)`);
   const assets = fs.readdirSync(path.join(DIST, 'play/assets'));
   ok(assets.length > 0 && assets.every(f => /immutable/.test(headersFor('/play/assets/' + f)['Cache-Control'] || '')), `the game's ${assets.length} hashed assets are immutable`);
   for (const f of ['/site.js', '/core/quantl.js', '/layouts/zoom.js', '/fonts/KaTeX_Main-Regular.woff2', '/play/music/smooth-ride/1-glass-garden.mp3']) {

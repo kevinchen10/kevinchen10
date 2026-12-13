@@ -310,6 +310,15 @@ const SECURITY = {
 // separate, exact paths, and only the headers every file shares go on /*.
 const rules = [['/*', SECURITY]];
 const cspPages = [];
+// Cloudflare Pages reads at most 100 rules, and a rule per page would need two for each of the 216 lessons
+// and guides. So those share one rule, /learn/*: each page's own policy with its script and style-element
+// hashes widened to 'unsafe-inline'. The page's meta CSP keeps the hashes, and a browser enforces both
+// policies, so an inline script still runs only if its hash is listed (the build puts the meta tag before
+// anything that loads). The home, the game and the legal pages keep exact rules of their own.
+const SHARED_RULE = { lesson: '/learn/*', guide: '/learn/*' };
+const sharedCsp = new Map();
+const widen = dirs => dirs.map(([k, ...v]) => k === 'script-src' || k === 'style-src-elem'
+  ? [k, ...uniq([...v.filter(s => !s.startsWith("'sha256-")), "'unsafe-inline'"])] : [k, ...v]);
 for (const file of htmlFiles(OUT).sort()) {
   const rel = path.relative(OUT, file).split(path.sep).join('/');
   const type = pageType(rel);
@@ -325,13 +334,22 @@ for (const file of htmlFiles(OUT).sort()) {
   else throw new Error(`${rel} has no <head>`);
   if (/<(script|style|link)\b/i.test(html.slice(0, html.indexOf(meta)))) throw new Error(`${rel}: something loads before the CSP meta tag`);
   fs.writeFileSync(file, html);
+  cspPages.push({ rel, type, csp: p.header });
+  if (SHARED_RULE[type]) {
+    // one rule for all of them (below): the same policy with the hashes widened, which must come out the same for every page
+    const text = cspText(widen(p.header));
+    const prev = sharedCsp.get(SHARED_RULE[type]);
+    if (prev !== undefined && prev !== text) throw new Error(`${rel}: its widened header CSP differs from the other pages under ${SHARED_RULE[type]}:\n  ${text}\n  ${prev}`);
+    sharedCsp.set(SHARED_RULE[type], text);
+    continue;
+  }
   const headers = { 'Content-Security-Policy': cspText(p.header), 'Cache-Control': HTML_CACHE };
   // the URLs the page is served at: hosts differ on index.html and on dropping .html (Cloudflare
   // Pages redirects foo.html to foo and dir/index.html to dir/)
   const urls = rel.endsWith('index.html') ? ['/' + rel.slice(0, -'index.html'.length), '/' + rel] : ['/' + rel, '/' + rel.slice(0, -'.html'.length)];
   for (const u of urls) rules.push([u, headers]);
-  cspPages.push({ rel, type, csp: p.header });
 }
+for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': csp, 'Cache-Control': HTML_CACHE }]);
 // caching: the game's assets carry content hashes; everything else keeps its name across changes
 const cacheRules = [
   ['/play/assets/*', 'public, max-age=31536000, immutable'],
@@ -362,7 +380,8 @@ const vercel = { headers: rules.flatMap(([p, h]) => {
 fs.writeFileSync(path.join(OUT, 'vercel.json'), JSON.stringify(vercel, null, 2) + '\n');
 // Cloudflare Pages takes at most 100 rules and 2,000 characters a line
 const longest = Math.max(...fs.readFileSync(path.join(OUT, '_headers'), 'utf8').split('\n').map(l => l.length));
-if (rules.length > 100 || longest > 2000) console.warn(`_headers: ${rules.length} rules, longest line ${longest} chars: over Cloudflare Pages' limits (100 rules, 2,000 chars)`);
+if (rules.length > 100 || longest > 2000) throw new Error(`_headers: ${rules.length} rules, longest line ${longest} chars: over Cloudflare Pages' limits (100 rules, 2,000 chars)`);
+console.log(`_headers: ${rules.length} rules, longest line ${longest} chars (Cloudflare Pages allows 100 and 2,000)`);
 const sample = type => cspPages.find(p => p.type === type);
 // the notes go beside the publish root, not in it: nothing on the site links to them
 const NOTES = path.join(OUT, '..', 'SECURITY-HEADERS.md');
@@ -440,9 +459,15 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
 - Netlify and Cloudflare join the values of a header set by two matching rules with a comma, which for
   a CSP would enforce both. So each CSP and cache lifetime sits on its own exact path, and the build
   refuses rules that overlap on a header.
-- Each page has two paths in \`_headers\` (\`dir/\` and \`dir/index.html\`; \`page.html\` and \`page\`),
-  because hosts differ on which of them they serve. Cloudflare Pages allows 100 rules: this build uses
-  ${rules.length}. A URL that matches no page rule still gets the \`/*\` headers and the page's meta CSP.
+- The home, the game and the legal pages each have two paths in \`_headers\` (\`dir/\` and \`dir/index.html\`;
+  \`page.html\` and \`page\`), because hosts differ on which of them they serve.
+- Cloudflare Pages reads at most 100 rules (each line at most 2,000 characters): this build uses
+  ${rules.length}, and fails if it goes over. To stay under, the lessons and guides share one rule,
+  \`/learn/*\`: their own policy with the script and style-element hashes widened to \`'unsafe-inline'\`
+  (and frame-ancestors). Each page's meta CSP keeps the hashes, and a browser enforces both policies,
+  so an inline script still runs only if its hash is listed. A scanner that reads only the headers
+  will report \`'unsafe-inline'\` for those pages.
+- A URL that matches no page rule still gets the \`/*\` headers and the page's meta CSP.
 `);
 log(`security: CSP for ${cspPages.length} pages; wrote _headers (${rules.length} rules), vercel.json, ${path.relative(process.cwd(), NOTES)}`);
 
