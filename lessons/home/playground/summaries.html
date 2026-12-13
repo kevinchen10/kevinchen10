@@ -1,0 +1,284 @@
+<meta charset="utf-8">
+<title>Lesson summaries playground</title>
+<meta name="claude:search" content="A playground for the end-of-lesson summary in a geometry lesson on slope. Three layouts for the summary sit over the real lesson: a recap card, a map of the lesson's parts, and a formula sheet. Each shows what you learned, the slope formula, your guesses against the answers, and buttons that jump back into a part of the lesson.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="quantl-lesson" content="../../17-3-slope/index.html">
+<style>
+/* VOICE everyday: a student at the end of a lesson, deciding what to go back over
+   IDEA the lesson's own last screen; the summary sits on the black stage, over the finished lesson
+   PICTURE three layouts: a recap card, the lesson drawn as a line climbing through its parts, a formula sheet with its pieces labeled
+   COLOUR QuantL black, white ink, blue #58C4DD truth, yellow #FFFF00 guesses, green #83C167 and red #FC6255 only for right and wrong
+   TYPE KaTeX Main, the lessons' own face
+   LAYOUT laptop: picker strip, then the lesson frame with the summary on top; phone: same order, summary scrolls inside the frame */
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--muted:#8a8a8a;--faint:#262626;--blue:#58C4DD;--guess:#FFFF00;--right:#83C167;--wrong:#FC6255}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:17px/1.45 KaTeX_Main,Georgia,serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--faint);padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.row+.row{margin-top:8px}
+h1{font-weight:400;font-size:22px;margin:0 8px 0 0}
+.lab{color:var(--muted);font-size:15px;width:4.6em;flex:none}
+.pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 260px}
+.pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;font-size:16px;color:var(--muted);background:none;border:1px solid var(--faint);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+.pick button:hover{color:var(--ink);border-color:#555}
+.pick button[aria-pressed=true]{color:#000;background:var(--blue);border-color:var(--blue)}
+.blurb{margin:8px 0 0;color:#bbb;font-size:15px}
+.view{padding:16px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px,env(safe-area-inset-left,0px))}
+.frame{position:relative;margin:0 auto;max-width:1180px;height:min(80svh,760px);min-height:520px;border:1px solid #333;border-radius:8px;overflow:hidden;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sum{position:absolute;inset:0;overflow-y:auto;background:#000;padding:clamp(18px,3.4vw,44px);transition:opacity .3s}
+.sum[hidden]{display:block!important;opacity:0;pointer-events:none}
+.back{position:absolute;top:12px;right:12px;z-index:3;border:1px solid var(--blue);color:var(--blue);background:#000;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:38px}
+.note{max-width:1180px;margin:10px auto 0;color:var(--muted);font-size:15px}
+h2{font-weight:400;font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px;font-size:16px}
+h3{font-weight:400;font-size:17px;color:var(--muted);margin:0 0 10px}
+ol.keep{margin:0;padding-left:1.4em}
+ol.keep li{margin:0 0 10px}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em}
+.f>span{padding:0 .15em;line-height:1.15}
+.f>span:first-child{border-bottom:1.5px solid currentColor}
+i{font-style:italic}
+.formula{font-size:clamp(22px,3vw,30px);white-space:nowrap;overflow-x:auto;padding:4px 0}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.part{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#0b0b0b;border:1px solid var(--faint);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}
+.part:hover,.part:focus-visible{border-color:var(--blue);outline:none}
+.part svg{width:64px;height:40px}
+.part b{font-weight:400;font-size:16px;line-height:1.2}
+.part small{color:var(--muted);font-size:14px}
+.dots{display:flex;gap:4px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ledger{width:100%;border-collapse:collapse;font-size:16px}
+.ledger td{padding:7px 6px;border-top:1px solid var(--faint);vertical-align:top}
+.ledger .q{color:#ddd}
+.ledger .g{color:var(--guess);white-space:nowrap}
+.ledger .t{color:var(--blue);white-space:nowrap}
+.ledger .m{width:1.4em;text-align:center}
+.ok{color:var(--right)}.no{color:var(--wrong)}
+.ledger button{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:15px;white-space:nowrap}
+.score{font-size:16px;color:#ddd;margin:0 0 6px}
+.next{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;color:var(--muted);font-size:16px}
+.next button{border:1px solid var(--ink);background:none;border-radius:999px;padding:7px 16px;cursor:pointer;min-height:40px}
+/* A: recap card */
+.a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px 40px}
+.a .full{grid-column:1/-1}
+/* B: lesson map */
+.map{position:relative;min-height:330px;margin:6px 0 40px}
+.map svg.track{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.stop{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;width:118px;text-align:center;padding:0}
+.stop .pin{width:18px;height:18px;border-radius:50%;background:#000;border:2px solid var(--ink)}
+.stop:hover .pin,.stop:focus-visible .pin{border-color:var(--blue);background:var(--blue)}
+.stop:focus-visible{outline:none}
+.stop b{font-weight:400;font-size:15px;line-height:1.2}
+.stop .dots{justify-content:center}
+.legs{color:var(--muted);font-size:15px}
+.b2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px}
+/* C: formula sheet */
+.sheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center;margin:8px 0 26px}
+.big{font-size:clamp(30px,5vw,52px);white-space:nowrap}
+.tag{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 8px}
+.tag button,.case button{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.case{border:1px solid var(--faint);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.case svg{width:100%;height:56px}
+.case b{font-weight:400;font-size:20px}
+@media(max-width:760px){.a,.b2{grid-template-columns:minmax(0,1fr)}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{grid-template-columns:minmax(0,1fr)}.frame{height:86svh}.map{min-height:0}}
+@media(prefers-reduced-motion:reduce){.sum{transition:none}}
+</style>
+
+<div class="bar">
+  <div class="row"><h1>Lesson summaries</h1><span class="blurb" style="margin:0">Slope, a spike</span></div>
+  <div class="row"><span class="lab">Layout</span><div class="pick" id="pickV"></div></div>
+  <div class="row"><span class="lab">Answers</span><div class="pick" id="pickA"></div></div>
+  <div class="row"><span class="lab">Mode</span><div class="pick" id="pickM"></div></div>
+  <p class="blurb" id="blurb"></p>
+</div>
+<div class="view">
+  <div class="frame" id="frame">
+    <iframe id="lesson" title="Slope lesson"></iframe>
+    <button class="back" id="back" hidden type="button">Summary</button>
+    <section class="sum" id="sum" aria-label="Lesson summary"></section>
+  </div>
+  <p class="note" id="note">The lesson behind the summary is the real one. Pick a part to jump into it; when you reach the end again, the summary comes back.</p>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F = (a, b) => `<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const x1 = '<i>x</i><sub>1</sub>', x2 = '<i>x</i><sub>2</sub>', y1 = '<i>y</i><sub>1</sub>', y2 = '<i>y</i><sub>2</sub>';
+const FORMULA = `<i>m</i> = ${F('rise', 'run')} = ${F(`${y2} − ${y1}`, `${x2} − ${x1}`)}`;
+
+// beat indexes in the slope lesson (0 plane … 28 teaser)
+const LAST = 28;
+const PARTS = [
+  { id: 'climb', title: 'How steep is the climb?', at: 0, to: 4, g: 'M6 36 L58 8 M6 36 H58 V8', legs: 'A plane climbs 12 m for every 15 m forward' },
+  { id: 'ratio', title: 'Rise over run', at: 5, to: 6, g: 'M8 34 L56 10 M8 34 H56 M56 34 V10', legs: 'Run first, left to right; then rise' },
+  { id: 'same', title: 'Any two points, same slope', at: 7, to: 10, g: 'M4 38 L60 6 M18 30 H32 V22 M32 22 H54 V9', legs: 'Similar triangles make every pair agree' },
+  { id: 'sign', title: 'Uphill and downhill', at: 11, to: 13, g: 'M6 36 L30 8 M34 8 L58 36', legs: 'Segments AB and CD; the sign of the rise' },
+  { id: 'formula', title: 'The formula', at: 14, to: 19, g: 'M6 34 L58 10 M14 30.3 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M50 13.7 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', legs: 'P₁ and P₂, and why the order doesn’t matter' },
+  { id: 'flat', title: 'Flat and vertical lines', at: 20, to: 23, g: 'M4 26 H40 M50 4 V38', legs: 'Slope 0, and a line with no slope at all' },
+  { id: 'turn', title: 'Your turn', at: 24, to: 26, g: 'M10 8 L54 34 M10 8 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M54 34 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', legs: 'Segment ST, then the plane’s answer' },
+];
+// every guess in the lesson: where it was asked, where its answer shows, the right choice
+const GUESSES = [
+  { beat: 'steep-guess', part: 'climb', at: 2, see: 26, q: 'The plane’s climb per meter', right: 'p08', opts: { p08: '0.8 m', p125: '1.25 m', p3: '3 m' } },
+  { beat: 'ab-guess', part: 'sign', at: 11, see: 11, q: 'Slope of AB', right: 's34', opts: { s34: F('3', '4'), s43: F('4', '3'), s3: '3', sm34: '−' + F('3', '4') } },
+  { beat: 'cd-guess', part: 'sign', at: 12, see: 12, q: 'Slope of CD', right: 'm25', opts: { m25: '−' + F('2', '5'), p25: F('2', '5'), m52: '−' + F('5', '2') } },
+  { beat: 'order', part: 'formula', at: 19, see: 19, q: 'Swap P₁ and P₂: does m change?', right: 'same', opts: { same: 'No', flip: 'Yes, it flips sign' } },
+  { beat: 'flat', part: 'flat', at: 20, see: 20, q: 'Slope of a horizontal line', right: 'zero', opts: { zero: '0', one: '1', none: 'None' } },
+  { beat: 'vertical-guess', part: 'flat', at: 22, see: 23, q: 'Slope of a vertical line', right: 'undef', opts: { undef: 'Undefined', zero: '0', big: 'Huge, like 1000' } },
+  { beat: 'your-turn', part: 'turn', at: 24, see: 25, q: 'Your turn: slope of ST', right: 'm2', opts: { m2: '−2', p2: '2', mhalf: '−' + F('1', '2') } },
+];
+const SAMPLE = { 'steep-guess': 'p125', 'ab-guess': 's34', 'cd-guess': 'p25', order: 'same', flat: 'zero', 'vertical-guess': 'zero', 'your-turn': 'm2' };
+const KEEP = [
+  `Slope is rise over run: how far a line goes up for each 1 it goes across. Any two points of the line give the same slope.`,
+  `Uphill lines have <b style="font-weight:400;color:var(--blue)">positive</b> slopes, downhill lines negative ones, and horizontal lines 0.`,
+  `A vertical line has no slope: its run is 0, and nothing can be divided by 0.`,
+];
+const CASES = [
+  { g: 'M8 48 L92 8', v: '+', t: 'Uphill', part: 'sign' },
+  { g: 'M8 8 L92 48', v: '−', t: 'Downhill', part: 'sign' },
+  { g: 'M8 28 H92', v: '0', t: 'Horizontal', part: 'flat' },
+  { g: 'M50 4 V52', v: 'none', t: 'Vertical', part: 'flat' },
+];
+const VARIANTS = [
+  { id: 'recap', name: 'Recap card', blurb: 'One screen: the three things to keep, the formula, your guesses scored, and the parts as buttons. The most compact; reads like the takeaway beat grown up.' },
+  { id: 'map', name: 'Lesson map', blurb: 'The lesson drawn as a line climbing through its seven parts, with a dot for each guess on the stop where you made it. Shows where you slipped at a glance.' },
+  { id: 'sheet', name: 'Formula sheet', blurb: 'Formula first, each piece labeled with the part that taught it, then the four kinds of lines. Built for review the night before a test.' },
+];
+const ANSWERS = [{ id: 'sample', name: 'Sample (4 of 7)' }, { id: 'mine', name: 'Mine, as saved' }, { id: 'none', name: 'None yet' }];
+const MODES = [{ id: 'learn', name: 'Learn' }, { id: 'teach', name: 'Teach' }];
+const st = { v: 'recap', a: 'sample', m: 'learn' };
+let pl = null, jumped = false;
+
+function mine() {
+  try {
+    const w = $('#lesson').contentWindow;
+    const s = JSON.parse(w.localStorage.getItem('lesson-v1:slope') || 'null');
+    return (s && s.guesses) || {};
+  } catch (e) { return {}; }
+}
+const answers = () => st.a === 'sample' ? SAMPLE : st.a === 'mine' ? mine() : {};
+const rows = () => { const a = answers(); return GUESSES.map(g => ({ ...g, mine: a[g.beat], ok: a[g.beat] === g.right })); };
+const dotsFor = (part, rs) => rs.filter(r => r.part === part && r.mine !== undefined).map(r => `<span class="dot" style="background:var(--${r.ok ? 'right' : 'wrong'})" title="${esc(r.q)}"></span>`).join('');
+const glyph = d => `<svg viewBox="0 0 64 40" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const learn = () => st.m === 'learn';
+
+function partsHTML(rs) {
+  return `<div class="parts">${PARTS.map(p => `<button class="part" type="button" data-go="${p.at}">${glyph(p.g)}<b>${esc(p.title)}</b>${learn() ? `<span class="dots">${dotsFor(p.id, rs)}</span>` : ''}</button>`).join('')}</div>`;
+}
+function ledgerHTML(rs) {
+  const done = rs.filter(r => r.mine !== undefined);
+  if (!learn()) return '';
+  if (!done.length) return `<h3>Your guesses</h3><p class="sub">No guesses saved yet. They show up here as you answer them in the lesson.</p>`;
+  const right = done.filter(r => r.ok).length;
+  return `<h3>Your guesses</h3><p class="score">${right} of ${done.length} right the first time</p><table class="ledger"><tbody>${rs.map(r => `<tr>
+    <td class="m">${r.mine === undefined ? '' : r.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'}</td>
+    <td class="q">${esc(r.q)}</td>
+    <td class="g">${r.mine === undefined ? '<span style="color:var(--muted)">skipped</span>' : r.opts[r.mine] || '?'}</td>
+    <td class="t">${r.ok ? '' : r.opts[r.right]}</td>
+    <td><button type="button" data-go="${r.see}">See why</button></td></tr>`).join('')}</tbody></table>`;
+}
+const head = () => learn()
+  ? `<h2>Slope: what you learned</h2><p class="sub">Go back to any part, or keep going.</p>`
+  : `<h2>Slope</h2><p class="sub">Tap a part to go back to it.</p>`;
+const nextHTML = `<div class="next"><span>Next: Parallel and Perpendicular Lines</span><button type="button" data-next>Next lesson</button></div>`;
+
+const VIEWS = {
+  recap(rs) {
+    return `${head()}<div class="a">
+      <div><h3>What you learned</h3><ol class="keep">${KEEP.map(k => `<li>${k}</li>`).join('')}</ol></div>
+      <div><h3>The formula</h3><div class="formula">${FORMULA}</div><p class="sub" style="margin-top:6px">Either point can be <i>P</i><sub>1</sub>; the slope comes out the same.</p>${ledgerHTML(rs)}</div>
+      <div class="full"><h3>Go back to a part</h3>${partsHTML(rs)}</div></div>${nextHTML}`;
+  },
+  map(rs) {
+    return `${head()}<div class="formula" style="margin:0 0 8px">${FORMULA}</div>
+      <div class="map" id="map"><svg class="track" id="track"></svg>${PARTS.map(p => `<button class="stop" type="button" data-go="${p.at}" data-id="${p.id}"><span class="pin"></span><b>${esc(p.title)}</b>${learn() ? `<span class="dots">${dotsFor(p.id, rs)}</span>` : ''}</button>`).join('')}</div>
+      <div class="b2"><div><h3>What you learned</h3><ol class="keep">${KEEP.map(k => `<li>${k}</li>`).join('')}</ol></div><div>${ledgerHTML(rs)}</div></div>${nextHTML}`;
+  },
+  sheet(rs) {
+    const tag = (what, part) => { const p = PARTS.find(q => q.id === part); return `<div class="tag"><span>${what}</span><button type="button" data-go="${p.at}">${esc(p.title)}</button></div>`; };
+    return `${head()}<div class="sheet"><div class="big">${FORMULA}</div><div>
+      ${tag(`${y2} − ${y1} is the rise, ${x2} − ${x1} the run`, 'ratio')}
+      ${tag('Any two points of the line work', 'same')}
+      ${tag(`Either point can be <i>P</i><sub>1</sub>`, 'formula')}
+      ${tag('Run 0 means no slope', 'flat')}</div></div>
+      <h3>Four kinds of lines</h3><div class="cases">${CASES.map(c => { const p = PARTS.find(q => q.id === c.part); return `<div class="case"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true"><path d="${c.g}" stroke="var(--blue)" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg><b>${c.v}</b><span>${c.t}</span><button type="button" data-go="${p.at}">See it</button></div>`; }).join('')}</div>
+      ${ledgerHTML(rs)}${nextHTML}`;
+  },
+};
+
+function layoutMap() {
+  const m = $('#map'); if (!m) return;
+  const W = m.clientWidth, narrow = W < 620, stops = [...m.querySelectorAll('.stop')], n = stops.length;
+  const pts = stops.map((s, i) => narrow
+    ? [70, 30 + i * 86]
+    : [70 + i * (W - 140) / (n - 1), 290 - i * 210 / (n - 1)]);
+  m.style.height = narrow ? (n * 86 + 10) + 'px' : '330px';
+  stops.forEach((s, i) => {
+    s.style.left = pts[i][0] + 'px'; s.style.top = pts[i][1] + 'px';
+    s.style.transform = narrow ? 'translate(-9px,-9px)' : 'translate(-50%,-9px)';
+    s.style.flexDirection = narrow ? 'row' : 'column'; s.style.width = narrow ? (W - 80) + 'px' : '118px'; s.style.textAlign = narrow ? 'left' : 'center';
+  });
+  $('#track').innerHTML = `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#555" stroke-width="2"/>`;
+}
+const mapRO = new ResizeObserver(layoutMap);
+
+function render() {
+  const rs = rows();
+  $('#sum').innerHTML = VIEWS[st.v](rs);
+  $('#blurb').textContent = VARIANTS.find(v => v.id === st.v).blurb;
+  mapRO.disconnect(); if ($('#map')) { mapRO.observe($('#map')); layoutMap(); }
+}
+function picker(el, list, key) {
+  el.innerHTML = list.map(o => `<button type="button" data-k="${o.id}" aria-pressed="${st[key] === o.id}">${esc(o.name)}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.k; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (key === 'm') load(); render(); showSum(); });
+}
+
+function showSum() { $('#sum').hidden = false; $('#back').hidden = true; jumped = false; }
+function go(i) {
+  $('#sum').hidden = true; $('#back').hidden = false;
+  if (pl) { try { pl.goTo(+i); jumped = true; } catch (e) { console.error(e); } }
+}
+$('#sum').addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-next]'); if (!b) return;
+  if (b.dataset.next !== undefined) { b.textContent = 'Not in this spike'; return; }
+  go(b.dataset.go);
+});
+$('#back').addEventListener('click', () => { render(); showSum(); });
+
+// the lesson underneath: wait for its player, park it on the last beat, and bring the summary back when it ends again
+const frame = $('#lesson');
+frame.addEventListener('load', () => {
+  const t0 = performance.now();
+  const wait = setInterval(() => {
+    let w; try { w = frame.contentWindow; } catch (e) { clearInterval(wait); return; }
+    if (w && w.player) {
+      clearInterval(wait); pl = w.player;
+      try { const r = w.document.querySelector('.resume'); if (r) r.remove(); pl.goTo(LAST, { animate: false }); } catch (e) { console.error(e); }
+    } else if (performance.now() - t0 > 15000) clearInterval(wait);
+  }, 100);
+});
+setInterval(() => {
+  if (!pl || !jumped) return;
+  if (pl.i === LAST && pl.mode === 'done') { render(); showSum(); }
+}, 500);
+// the lesson takes its mode from the link, so switching Learn and Teach reloads it
+function load() { pl = null; frame.src = document.querySelector('meta[name=quantl-lesson]').content + '?mode=' + st.m; }
+load();
+
+picker($('#pickV'), VARIANTS, 'v');
+picker($('#pickA'), ANSWERS, 'a');
+picker($('#pickM'), MODES, 'm');
+render();
+}
+</script>
