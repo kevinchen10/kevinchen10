@@ -144,6 +144,8 @@ const KINDS = [
 const st = { a: 'sample', m: 'learn' };
 const learn = () => st.m === 'learn';
 let pl = null, armed = false, lastI = -1;
+// coming back from a part zoomed into from the summary: the summary returns as it was left, with no intro
+let fromZoom = false, keptScroll = 0;
 
 function mine() {
   try { const s = JSON.parse($('#lesson').contentWindow.localStorage.getItem('lesson-v1:slope') || 'null'); return (s && s.guesses) || {}; } catch (e) { return {}; }
@@ -282,9 +284,11 @@ function playIntro() {
 }
 
 // the lesson steps back as the summary comes forward, and the other way round
-function openSummary() {
+function openSummary(o = {}) {
   const sum = $('#sum'); sum.hidden = false; $('#sumhead').hidden = false;
   render();
+  if (fromZoom && !o.intro) { settle(); sum.scrollTop = keptScroll; fromZoom = false; armed = false; return; }
+  fromZoom = false;
   if (!REDUCED) $('#lesson').animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(.9)', filter: 'brightness(.3) blur(3px)' }], { duration: 520, easing: ease });
   playIntro();
   armed = false;
@@ -303,6 +307,7 @@ function zoomInto(card, i) {
   settle();
   const img = card && card.querySelector('img'); const fr = $('#frame').getBoundingClientRect();
   $('#sumhead').hidden = true;
+  fromZoom = true; keptScroll = $('#sum').scrollTop;
   if (pl) { try { pl.goTo(+i); } catch (e) { console.error(e); } }
   if (!img || REDUCED) { $('#sum').hidden = true; armed = true; return; }
   const r = img.getBoundingClientRect();
@@ -330,7 +335,7 @@ $('#sum').addEventListener('pointerover', e => {
   const c = e.target.closest('.card'); all('[data-stop] circle').forEach(x => x.setAttribute('fill', '#000'));
   if (c) { const s = $('#sum').querySelector(`[data-stop="${c.dataset.id}"] circle`); if (s) s.setAttribute('fill', 'var(--blue)'); }
 });
-$('#replay').addEventListener('click', openSummary);
+$('#replay').addEventListener('click', () => openSummary({ intro: true }));
 $('#close').addEventListener('click', () => closeSummary());
 
 // ------------------------------------------------------------------ the lesson underneath, with its new button
@@ -369,7 +374,7 @@ setInterval(() => {
   if (armed && pl.i === LAST && pl.mode === 'done' && lastI !== LAST) openSummary();
   lastI = pl.mode === 'done' ? pl.i : -1;
 }, 400);
-function load() { pl = null; $('#sum').hidden = true; $('#sumhead').hidden = true; frame.src = document.querySelector('meta[name=quantl-lesson]').content + '?mode=' + st.m; }
+function load() { pl = null; fromZoom = false; $('#sum').hidden = true; $('#sumhead').hidden = true; frame.src = document.querySelector('meta[name=quantl-lesson]').content + '?mode=' + st.m; }
 function picker(el, list, key) {
   el.innerHTML = list.map(o => `<button type="button" data-k="${o.id}" aria-pressed="${st[key] === o.id}">${esc(o.name)}</button>`).join('');
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.k; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (key === 'm') load(); else if (!$('#sum').hidden) openSummary(); });
