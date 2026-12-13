@@ -1,0 +1,143 @@
+<meta charset="utf-8">
+<title>Ad placements playground</title>
+<meta name="claude:search" content="A playground showing where ads appear on the QuantL math site, built from real screenshots of the site with ads switched on and a striped stand-in in each ad slot. Pick a place (home page views, teacher's guides, lessons, the daily game, the legal pages) and a laptop or phone, and see the slot outlined with its size, its rules and whether the ads there are generic or personalized.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: the site's owner checking every place an ad can land before launch
+   IDEA a site inspector: the real page, the slot outlined on it, the rules beside it
+   PICTURE the actual screenshot of each place, laptop or phone, with the ad slot boxed and labeled
+   COLOUR QuantL black, white ink, blue #58C4DD for the selected choice and the slot outline; the stand-in ads are pink stripes
+   TYPE KaTeX Main, the site's face
+   LAYOUT laptop: picker strip, then screenshot left and facts right; phone: picker, screenshot, facts */
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"KaTeX_Main";src:url(fonts/KaTeX_Main-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#0e0e0e;--ink:#fff;--muted:#8a8a8a;--faint:#2a2a2a;--blue:#58C4DD;--right:#83C167;--wrong:#FC6255}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:17px/1.45 KaTeX_Main,Georgia,serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--faint);padding:12px max(3vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.row+.row{margin-top:8px}
+h1{font-weight:400;font-size:22px;margin:0 8px 0 0}
+.lab{color:var(--muted);font-size:15px;width:4.2em;flex:none}
+.pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 300px}
+.pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;font-size:15px;color:var(--muted);background:none;border:1px solid var(--faint);border-radius:999px;padding:6px 13px;cursor:pointer;white-space:nowrap;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.pick button:hover{color:var(--ink);border-color:#555}
+.pick button[aria-pressed=true]{color:#000;background:var(--blue);border-color:var(--blue)}
+.pick .d{width:8px;height:8px;border-radius:50%;background:#ff9ee8;flex:none}
+.pick .d.no{background:none;border:1.5px solid #666}
+.pick button[aria-pressed=true] .d.no{border-color:#000}
+.sep{color:#444;flex:none}
+.lede{margin:8px 0 0;color:#bbb;font-size:15px}
+.view{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:22px 32px;padding:18px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px,env(safe-area-inset-left,0px));max-width:1500px;margin:0 auto;align-items:start}
+.shot{position:relative;justify-self:center;width:100%;border:1px solid #333;border-radius:8px;overflow:hidden;background:#000}
+.shot.phone{max-width:360px;border-radius:28px;border-color:#444}
+.shot img{display:block;width:100%;height:auto}
+.box{position:absolute;outline:2px dashed var(--blue);outline-offset:3px;border-radius:2px;pointer-events:none}
+.tag{position:absolute;left:0;bottom:calc(100% + 8px);background:var(--blue);color:#000;font-size:13px;line-height:1;padding:5px 8px;border-radius:4px;white-space:nowrap}
+.facts h2{font-weight:400;font-size:clamp(26px,2.6vw,32px);line-height:1.1;margin:0 0 6px}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-size:16px;margin:0 0 14px}
+.verdict i{width:10px;height:10px;border-radius:50%;background:#ff9ee8}
+.verdict.no i{background:none;border:1.5px solid #888}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;font-size:16px}
+dt{color:var(--muted)}
+dd{margin:0}
+.why{margin:16px 0 0;color:#ddd;font-size:16px}
+.proof{margin:14px 0 0;color:var(--muted);font-size:14px;border-top:1px solid var(--faint);padding-top:10px}
+.map{grid-column:1/-1;margin-top:8px}
+.map h3{font-weight:400;font-size:17px;color:var(--muted);margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cell{background:#141414;border:1px solid var(--faint);border-radius:8px;padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px}
+.cell:hover,.cell[aria-current=true]{border-color:var(--blue)}
+.cell img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:4px;display:block}
+.cell span{font-size:14px;line-height:1.25;display:flex;gap:6px;align-items:baseline}
+@media(max-width:760px){.view{grid-template-columns:minmax(0,1fr)}.bar{position:static}}
+</style>
+
+<div class="bar">
+  <div class="row"><h1>Ad placements</h1><span style="color:#bbb;font-size:15px">the site built with ads on; pink stripes stand in for Google's ads</span></div>
+  <div class="row"><span class="lab">Place</span><div class="pick" id="pickP"></div></div>
+  <div class="row"><span class="lab">Device</span><div class="pick" id="pickD" style="flex:none"></div></div>
+  <p class="lede">Ads show in three places: the home's chapter view, the home after today's game, and every teacher's guide. Never in a lesson, the game or the legal pages, and never on the home in Teach mode.</p>
+</div>
+<div class="view">
+  <div class="shot" id="shot"><img id="img" alt=""></div>
+  <div class="facts" id="facts"></div>
+  <div class="map"><h3>Every place at a glance</h3><div class="grid" id="grid"></div></div>
+</div>
+
+<script>
+{
+const DATA = {"landing-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-done-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "game", "x": 807.2, "y": 628.5, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "chapter-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "chapter", "x": 34, "y": 593.1, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [1], "notice": false, "foreign": 4}, "short-laptop": {"vw": 1280, "vh": 440, "slots": [], "npa": [], "notice": false, "foreign": 0}, "teach-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "notice-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": true, "foreign": 0}, "guide-learn-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "guide", "x": 319, "y": 653.5, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [1], "notice": false, "foreign": 4}, "guide-teach-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "guide", "x": 319, "y": 653.5, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [0], "notice": false, "foreign": 4}, "lesson-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "game-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "privacy-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-done-phone": {"vw": 390, "vh": 844, "slots": [{"name": "game", "x": 16, "y": 636.9, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "chapter-phone": {"vw": 390, "vh": 844, "slots": [{"name": "chapter", "x": 16, "y": 719.8, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "teach-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "notice-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": true, "foreign": 0}, "guide-learn-phone": {"vw": 390, "vh": 844, "slots": [{"name": "guide", "x": 45, "y": 569.9, "w": 300, "h": 274, "adW": 300, "adH": 250}], "npa": [1], "notice": false, "foreign": 4}, "guide-teach-phone": {"vw": 390, "vh": 844, "slots": [{"name": "guide", "x": 45, "y": 569.9, "w": 300, "h": 274, "adW": 300, "adH": 250}], "npa": [0], "notice": false, "foreign": 4}, "lesson-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "game-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "privacy-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLACES = [
+  { id: 'chapter', name: 'Home: chapter view', ad: true,
+    where: 'Under the chapter panel, below “Start lesson”, with 40 px of clear space above its label.',
+    size: s => s ? `${s.adW} × ${s.adH} here (728 × 90 when the panel is at least 800 px wide, else 320 × 100)` : '',
+    kind: 'Generic', when: 'Any chapter, in Learn mode. Filled when the page is idle; going chapter to chapter keeps the same ad (no new request).',
+    hides: 'In Teach mode; when the window is too short (stage under 460 px); while the view is moving.' },
+  { id: 'landing-done', name: 'Home: after today’s game', ad: true,
+    where: 'Under the Daily Math Game panel, once the game is done.',
+    size: s => s ? `${s.adW} × ${s.adH} here (728 × 90 when the panel is at least 800 px wide, else 320 × 100)` : '',
+    kind: 'Generic', when: 'After all of today’s rounds are played. Before that the landing view has no ad, so nothing sits between a student and the game.',
+    hides: 'In Teach mode; on a short window.' },
+  { id: 'guide-learn', name: 'Teacher’s guide (Learn)', ad: true,
+    where: 'At the end of the guide’s text, never between its sections.',
+    size: s => s ? `${s.adW} × ${s.adH} here (728 × 90 when the column is at least 800 px wide, else 300 × 250)` : '',
+    kind: 'Generic', when: 'Every guide, after the page is idle.', hides: 'When printed: a printed guide has no ad.' },
+  { id: 'guide-teach', name: 'Teacher’s guide (Teach)', ad: true,
+    where: 'Same spot as in Learn mode.',
+    size: s => s ? `${s.adW} × ${s.adH} here` : '',
+    kind: 'Personalized: the one place that may be, because a guide opened in Teach mode is read by a teacher.', when: 'Every guide opened while the site is in Teach mode.', hides: 'When printed.' },
+  { id: 'landing', name: 'Home: before the game', ad: false, why: 'The landing view stays clean until today’s game is done.' },
+  { id: 'short', name: 'Home: short window', ad: false, only: 'laptop', why: 'With the stage under 460 px tall, a slot would crowd the lesson list, so it hides. It comes back when the window grows, without asking Google again.' },
+  { id: 'teach', name: 'Home: Teach mode', ad: false, why: 'A projected home page shows no ads and makes no ad request at all.' },
+  { id: 'notice', name: 'First visit notice', ad: false, why: 'Once per privacy-policy date, on the landing view only, a small note says the site now shows ads, with a link to the privacy policy. Clicks pass through it except on its link and Close; it goes away after 12 seconds or on leaving the view.' },
+  { id: 'lesson', name: 'Lesson', ad: false, why: 'Lessons carry no ad code and make no request to any other site.' },
+  { id: 'game', name: 'Daily game', ad: false, why: 'The game page carries no ad code and makes no request to any other site.' },
+  { id: 'privacy', name: 'Privacy and terms', ad: false, why: 'The legal pages carry no ad code. The privacy policy describes the ads and their effective date.' },
+];
+const st = { p: 'chapter', d: 'laptop' };
+const key = (p = st.p, d = st.d) => `${p}-${d}`;
+const has = (p, d) => !!DATA[key(p, d)];
+
+function show() {
+  const P = PLACES.find(x => x.id === st.p);
+  if (!has(st.p, st.d)) st.d = 'laptop';
+  const m = DATA[key()], s = m.slots[0];
+  const shot = $('#shot'); shot.className = 'shot ' + st.d;
+  $('#img').src = `ads-shots/${key()}.jpg`; $('#img').alt = `${P.name} on a ${st.d}`;
+  shot.querySelectorAll('.box').forEach(b => b.remove());
+  for (const x of m.slots) {
+    const b = document.createElement('div'); b.className = 'box';
+    Object.assign(b.style, { left: x.x / m.vw * 100 + '%', top: x.y / m.vh * 100 + '%', width: x.w / m.vw * 100 + '%', height: x.h / m.vh * 100 + '%' });
+    b.innerHTML = `<span class="tag">${esc(x.name)} slot · ${x.adW} × ${x.adH}</span>`;
+    shot.appendChild(b);
+  }
+  const npa = m.npa.length ? (m.npa.every(v => v === 1) ? 'generic (requestNonPersonalizedAds = 1)' : 'personalized allowed (no non-personalized flag)') : '';
+  $('#facts').innerHTML = P.ad
+    ? `<h2>${esc(P.name)}</h2><p class="verdict"><i></i>Ad shown</p><dl>
+        <dt>Where</dt><dd>${esc(P.where)}</dd><dt>Size</dt><dd>${esc(P.size(s))}</dd><dt>Ads</dt><dd>${esc(P.kind)}</dd>
+        <dt>Shows</dt><dd>${esc(P.when)}</dd><dt>Hides</dt><dd>${esc(P.hides)}</dd></dl>
+        <p class="proof">Measured in this screenshot: ${m.slots.length} slot, request sent as ${esc(npa)}.</p>`
+    : `<h2>${esc(P.name)}</h2><p class="verdict no"><i></i>No ad</p><p class="why">${esc(P.why)}</p>
+       <p class="proof">Measured in this screenshot: ${m.slots.length} slots, ${m.npa.length} ad requests, ${m.foreign} requests to other sites${m.notice ? ', notice shown' : ''}.</p>`;
+  document.querySelectorAll('#pickP button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === st.p));
+  document.querySelectorAll('#pickD button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === st.d); b.disabled = !has(st.p, b.dataset.k); b.style.opacity = b.disabled ? .35 : 1; });
+  document.querySelectorAll('.cell').forEach(c => c.setAttribute('aria-current', c.dataset.k === st.p));
+}
+const ads = PLACES.filter(p => p.ad), none = PLACES.filter(p => !p.ad);
+const btn = p => `<button type="button" data-k="${p.id}"><span class="d${p.ad ? '' : ' no'}"></span>${esc(p.name)}</button>`;
+$('#pickP').innerHTML = ads.map(btn).join('') + '<span class="sep">|</span>' + none.map(btn).join('');
+$('#pickD').innerHTML = ['laptop', 'phone'].map(d => `<button type="button" data-k="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('');
+$('#grid').innerHTML = PLACES.map(p => `<button class="cell" type="button" data-k="${p.id}"><img src="ads-shots/${p.id}-laptop.jpg" alt="" loading="lazy"><span><span class="d${p.ad ? '' : ' no'}" style="width:8px;height:8px;border-radius:50%;flex:none;${p.ad ? 'background:#ff9ee8' : 'border:1.5px solid #666'}"></span>${esc(p.name)}</span></button>`).join('');
+$('#pickP').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.p = b.dataset.k; show(); } });
+$('#pickD').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { st.d = b.dataset.k; show(); } });
+$('#grid').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) { st.p = b.dataset.k; show(); scrollTo({ top: 0, behavior: 'smooth' }); } });
+show();
+}
+</script>
