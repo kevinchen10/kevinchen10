@@ -6,10 +6,12 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
+import { adsOn, stubGoogle } from './ads-stub.mjs';
 
 const parts = process.argv.slice(2).length ? process.argv.slice(2) : ['lesson', 'site'];
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
 const DIST = path.join(REPO, 'dist/quantl');
+const ADS_ON = adsOn(DIST);
 const LESSON = 'learn/03-2-the-protractor-postulate/';
 
 const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -28,6 +30,7 @@ const LAPTOP = { viewport: { width: 1280, height: 640 } };
 const SMALL = { viewport: { width: 375, height: 667 }, screen: { width: 375, height: 667 }, isMobile: true, hasTouch: true };
 async function open(opts, url, init) {
   const ctx = await browser.newContext(opts);
+  if (ADS_ON) await stubGoogle(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`${url}: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`${url}: ${m.text()}`); });

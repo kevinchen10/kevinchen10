@@ -16,9 +16,11 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
+import { adsOn, stubGoogle } from './ads-stub.mjs';
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
 const DIST = path.join(REPO, 'dist/quantl');
+const ADS_ON = adsOn(DIST);
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('no dist/quantl: run node lessons/home/tools/build-site.mjs --no-lessons'); process.exit(2); }
 for (const [src, out] of [['lessons/home/site/site.js', 'site.js'], ['lessons/home/playground/core/quantl.js', 'core/quantl.js'], ['lessons/home/playground/layouts/zoom.js', 'layouts/zoom.js']]) {
   if (fs.readFileSync(path.join(REPO, src), 'utf8') !== fs.readFileSync(path.join(DIST, out), 'utf8')) console.warn(`WARNING: dist/quantl/${out} differs from ${src}: dist is stale, rebuild it`);
@@ -62,6 +64,8 @@ async function open({ reduced = true, init = null, routes = null, viewport = { w
   // nothing may ever load from another origin
   const foreign = [];
   await ctx.route(url => !url.href.startsWith(BASE) && !url.href.startsWith('data:'), r => { foreign.push(r.request().url()); return r.abort(); });
+  // with ads on, Google's ad hosts are the one allowed exception, stubbed (ads-stub.mjs)
+  if (ADS_ON) await stubGoogle(ctx);
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();
   const errors = [], consoleErrors = [], navs = [];

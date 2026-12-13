@@ -6,6 +6,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
+import { adsOn, stubGoogle } from './ads-stub.mjs';
 
 const [,, out = '/tmp/site', ...only] = process.argv;
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
@@ -18,6 +19,7 @@ const SCREENS = {
 const screens = only.length ? only : Object.keys(SCREENS);
 // the lessons the Learn panel counts: every ready lesson of the course, as built
 const COURSE = JSON.parse(fs.readFileSync(path.join(DIST, 'course.js'), 'utf8').replace(/^window\.COURSE = /, '').replace(/;\s*$/, ''));
+const ADS_ON = adsOn(DIST);
 const READY = COURSE.chapters.flatMap(c => c.lessons).filter(l => l.status === 'ready').length;
 
 const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -36,6 +38,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, deviceScaleFactor: vp.deviceScaleFactor || 1 });
     // an upright phone that chose "Keep it upright" on the turn card (check-turn.mjs tests the card): these checks are of the upright layouts
     await ctx.addInitScript(() => { try { localStorage.setItem('quantl-keep-upright', '1'); } catch (e) {} });
+    if (ADS_ON) await stubGoogle(ctx);
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(`pageerror ${page.url()}: ${e.message}`));

@@ -1,2 +1,193 @@
-// QuantL's ad slots (docs/superpowers/specs/2026-12-13-ads-design.md). Filled in by the next task.
-window.QuantLAds = { route() {}, mode() {} };
+// QuantL's ad slots (docs/superpowers/specs/2026-12-13-ads-design.md). The build ships this file only when
+// lessons/home/site/ads.json names a publisher, with `window.QUANTL_ADS = {client, slots, privacyEffective}`
+// on its first line, and loads it on the home (data-page="home") and the teacher's guides (data-page="guide").
+//   - home: a slot under the chapter view's lesson card, and one under the Daily Math Game once today's game
+//     is done. They live in their own layer in the stage, outside the views (the home rebuilds its views on
+//     every move, and moving an ad's frame would reload it), shown only where they fit. None in Teach mode.
+//   - guide: one slot after the guide, hidden when printed. Personalized only when the device is in Teach mode.
+// Google's script is requested when the first slot appears; each slot asks for one ad per page load.
+(function () {
+  'use strict';
+  const C = window.QUANTL_ADS;
+  if (!C || !/^ca-pub-\d{16}$/.test(C.client || '')) return;
+  const PAGE = (document.currentScript && document.currentScript.dataset.page) || '';
+  const GOOGLE = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${C.client}`;
+  const LABEL = 18 + 6, GAP = 40, BOTTOM = 8, SHORT = 460;
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); return typeof v === 'string' ? v : null; } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } },
+  };
+  const teach = () => store.get('lesson-mode') === 'teach';
+  let dead = false;      // the ad script failed, or (home) Teach mode removed the slots: nothing more this page load
+  let script = null;     // Google's script, once inserted
+
+  function css(text) { const s = document.createElement('style'); s.textContent = text; document.head.appendChild(s); }
+  function load(personal) {
+    if (script) return;
+    window.adsbygoogle = window.adsbygoogle || [];
+    if (!personal) window.adsbygoogle.requestNonPersonalizedAds = 1;
+    script = document.createElement('script');
+    script.async = true; script.crossOrigin = 'anonymous'; script.src = GOOGLE;
+    script.addEventListener('error', () => { dead = true; for (const s of document.querySelectorAll('.qa-slot')) s.remove(); });
+    document.head.appendChild(script);
+  }
+  // fill a slot element: the label and one <ins>, then ask for its ad
+  function fill(el, slotId, w, h, personal) {
+    el.innerHTML = '';
+    const label = document.createElement('div');
+    label.className = 'qa-label'; label.textContent = 'Advertisement';
+    const ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.style.cssText = `display:inline-block;vertical-align:top;width:${w}px;height:${h}px`;
+    ins.setAttribute('data-ad-client', C.client);
+    ins.setAttribute('data-ad-slot', slotId);
+    el.style.width = w + 'px';
+    el.append(label, ins);
+    load(personal);
+    if (dead) return;
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  }
+
+  /* ---------------- the guides ---------------- */
+  if (PAGE === 'guide') {
+    css(`.qa-slot{margin:48px auto 24px;text-align:left}
+.qa-slot .qa-label{font-size:13px;line-height:18px;letter-spacing:.04em;color:#666;margin-bottom:6px}
+@media print{.qa-slot{display:none!important}}`);
+    const start = () => {
+      const el = document.querySelector('.qa-slot[data-slot="guide"]');
+      if (!el || dead || !C.slots.guide) return;
+      const wide = (el.parentElement || document.body).clientWidth >= 800;
+      el.hidden = false;
+      fill(el, C.slots.guide, wide ? 728 : 300, wide ? 90 : 250, teach());
+    };
+    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
+    if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start));
+    window.QuantLAds = { route() {}, mode() {} };
+    return;
+  }
+  if (PAGE !== 'home') return;
+
+  /* ---------------- the home ---------------- */
+  css(`.qa-layer{position:absolute;left:0;top:0;width:0;height:0;z-index:5}
+.qa-layer .qa-slot{position:absolute;text-align:left}
+.qa-layer .qa-label{font-size:13px;line-height:18px;letter-spacing:.04em;color:#888;margin-bottom:6px}
+.qa-notice{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:101;display:flex;align-items:center;gap:14px;
+  background:#161616;border:1px solid #333;padding:10px 12px 10px 18px;font-size:16px;max-width:calc(100vw - 32px);pointer-events:none}
+.qa-notice a{color:#58C4DD;pointer-events:auto}
+.qa-notice button{pointer-events:auto;font:inherit;color:#888;background:none;border:0;min-height:36px;padding:0 6px;cursor:pointer}
+.qa-notice button:hover{color:#fff}`);
+  const stage = document.getElementById('stage');
+  const SLOTS = { chapter: C.slots.home, game: C.slots.game };
+  let layer = null, route = null, game = null;
+  const made = {};       // name -> slot element, once created
+
+  // The privacy page promises a notice for important changes: once, on the landing view, where nothing sits
+  // under it. Only its link and button take clicks; it goes when closed, followed, left behind (another
+  // view) or after 12 seconds, and doesn't come back.
+  let noticeEl = null, noticeDone = false;
+  function notice() {
+    if (noticeEl || noticeDone || !route || route.view !== 'home' || !C.privacyEffective || store.get('qa-notice') === C.privacyEffective) return;
+    const n = noticeEl = document.createElement('div');
+    n.className = 'qa-notice'; n.setAttribute('role', 'note');
+    const seen = () => { store.set('qa-notice', C.privacyEffective); };
+    const text = document.createElement('span');
+    text.append('QuantL now shows ads on the home page and teacher’s guides. ');
+    const a = document.createElement('a');
+    a.href = 'play/privacy.html'; a.textContent = 'See the privacy policy'; a.addEventListener('click', seen);
+    text.append(a);
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Close'; b.setAttribute('aria-label', 'Close the notice about ads');
+    b.addEventListener('click', () => endNotice());
+    n.append(text, b);
+    document.body.appendChild(n);
+    setTimeout(endNotice, 12000);
+  }
+  function endNotice() {
+    if (!noticeEl) return;
+    store.set('qa-notice', C.privacyEffective);
+    noticeEl.remove(); noticeEl = null; noticeDone = true;
+  }
+
+  // where a slot would go: {top, left, w, h} in the stage's scroll coordinates, or null where it doesn't fit
+  function spot(name) {
+    if (!stage || !route) return null;
+    const views = stage.querySelectorAll(':scope > .q-view');
+    if (views.length !== 1 || stage.querySelector(':scope > svg[data-q-overlay]')) return null; // mid-move
+    if (stage.clientHeight < SHORT) return null; // a phone held sideways
+    const view = views[0];
+    let anchor, bound;
+    if (name === 'chapter') {
+      if (route.view !== 'chapter') return null;
+      const panel = view.querySelector('.zm-panel');
+      if (!panel) return null;
+      anchor = [...panel.children].reduce((b, c) => Math.max(b, c.getBoundingClientRect().bottom), panel.getBoundingClientRect().top);
+      bound = (view.querySelector('.zm-pw') || panel).getBoundingClientRect();
+    } else {
+      if (route.view !== 'home' || !game || game.status !== 'done') return null;
+      const g = view.querySelector('.zm-game');
+      if (!g) return null;
+      anchor = g.getBoundingClientRect().bottom;
+      bound = g.getBoundingClientRect();
+    }
+    const sr = stage.getBoundingClientRect();
+    const phone = stage.clientWidth <= 640; // the layout that scrolls
+    const left = bound.left - sr.left;
+    const room = stage.clientWidth - left - 16;
+    const wide = room >= 800;
+    const w = wide ? 728 : 320, h = wide ? 90 : 100;
+    if (w > room + 16) return null;
+    const top = anchor - sr.top + GAP;
+    if (!phone && top + LABEL + h + BOTTOM > stage.clientHeight) return null; // no room below, and this layout doesn't scroll
+    return { top: top + stage.scrollTop, left, w, h };
+  }
+
+  function place() {
+    if (dead || !layer) return;
+    for (const name of Object.keys(SLOTS)) {
+      if (!SLOTS[name]) continue;
+      const at = spot(name);
+      let el = made[name];
+      if (!at) { if (el) el.style.display = 'none'; continue; }
+      if (!el) {
+        el = made[name] = document.createElement('div');
+        el.className = 'qa-slot'; el.dataset.slot = name;
+        layer.appendChild(el);
+        el.style.top = at.top + 'px'; el.style.left = at.left + 'px';
+        fill(el, SLOTS[name], at.w, at.h, false);
+        if (dead) return;
+      }
+      el.style.display = '';
+      el.style.top = at.top + 'px'; el.style.left = at.left + 'px';
+    }
+  }
+  // again once things settle: the panel's own swap, and the views' entrance animations (which move the
+  // anchors and so decide whether a slot fits)
+  let raf = 0, later = [];
+  function soon() {
+    cancelAnimationFrame(raf); later.forEach(clearTimeout);
+    raf = requestAnimationFrame(place);
+    later = [450, 1200, 2500].map(t => setTimeout(place, t));
+  }
+  function start() {
+    if (layer || dead || !stage || teach()) return;
+    layer = document.createElement('div');
+    layer.className = 'qa-layer'; layer.setAttribute('aria-label', 'Advertisements'); layer.setAttribute('role', 'complementary');
+    stage.appendChild(layer);
+    new MutationObserver(recs => { if (recs.some(r => !layer.contains(r.target))) soon(); }).observe(stage, { childList: true, subtree: true });
+    addEventListener('resize', soon);
+    for (const e of ['transitionend', 'animationend']) stage.addEventListener(e, ev => { if (!layer.contains(ev.target)) soon(); }, true);
+  }
+
+  window.QuantLAds = {
+    route(r, g) {
+      route = r; game = g;
+      if (r.view === 'home') notice(); else endNotice();
+      if (!dead && !teach()) { start(); soon(); }
+    },
+    mode(m) {
+      if (m !== 'teach' || !layer) return;
+      dead = true; // Teach: the slots go, and come back only on the next page load
+      layer.remove();
+    },
+  };
+})();
