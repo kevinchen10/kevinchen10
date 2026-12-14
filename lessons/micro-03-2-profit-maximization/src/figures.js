@@ -19,6 +19,10 @@
   F.TC = [14, 30, 36, 44, 56, 72, 92, 116];
   F.TR = F.Q.map((q) => F.PRICE * q);
   F.PROFIT = F.Q.map((q, i) => F.TR[i] - F.TC[i]);
+  // the per-bushel numbers (the bushel k is the step from k - 1 to k): marginal cost, marginal revenue and the net gain MR - MC
+  F.MC = F.TC.slice(1).map((v, i) => v - F.TC[i]);
+  F.MR = F.MC.map(() => F.PRICE);
+  F.NET = F.MC.map((mc, i) => F.MR[i] - mc);
   // the your turn: a firm that sells every unit for $15
   F.YT = { price: 15, q: [0, 1, 2, 3, 4, 5], tc: [2, 10, 20, 33, 50, 71] };
   F.YT.profit = F.YT.q.map((q, i) => 15 * q - F.YT.tc[i]);
@@ -46,15 +50,16 @@
     const xs = [6.5, 7.9, 9.3];
     const baskets = xs.map(basketAt);
     const tagLine = Line([6.5, 1.7], [6.5, 2.5], { stroke: K.pink, width: 1.5, z: 6 });
-    const tag = new E.Label('\\mathrm{\\$18\\ a\\ bushel}', { at: [6.9, 2.95], size: ctx.narrow ? 10 : sz + 1, color: K.pink, z: 22 });
-    const tagBox = Poly([[5.6, 2.5], [8.2, 2.5], [8.2, 3.4], [5.6, 3.4]], { closed: true, stroke: K.pink, width: 1.8, z: 6 });
-    const small = xs.slice(1).map((x) => new E.Label('\\$18', { at: [x, 2.0], size: ctx.narrow ? 10 : sz, color: K.pink, z: 22 }));
+    const tag = new E.Label('\\mathrm{\\$18\\ a\\ bushel}', { at: [6.9, 2.95], size: ctx.narrow ? 13 : sz + 1, color: K.pink, z: 22 });
+    // on a phone the words are wider than a fixed box would be, so the tag is the words alone above the line
+    const tagBox = ctx.narrow ? null : Poly([[5.6, 2.5], [8.2, 2.5], [8.2, 3.4], [5.6, 3.4]], { closed: true, stroke: K.pink, width: 1.8, z: 6 });
+    const small = xs.slice(1).map((x) => new E.Label('\\$18', { at: [x, 2.0], size: ctx.narrow ? 12 : sz, color: K.pink, z: 22 }));
     const A = { plants, ground, baskets, tag, tagBox, tagLine, small };
-    A.mobs = [...plants, ...ground, ...baskets.flat(), tagLine, tagBox, tag, ...small];
+    A.mobs = [...plants, ...ground, ...baskets.flat(), tagLine, ...(tagBox ? [tagBox] : []), tag, ...small];
     A.show = () => Succession([
       LaggedStart([...ground, ...plants].map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.06, runTime: 2 }),
       AnimGroup(baskets[0].map((m) => Create(m, { runTime: 0.7 }))),
-      AnimGroup([Create(tagLine, { runTime: 0.4 }), Create(tagBox, { runTime: 0.6 }), FadeIn(tag, { runTime: 0.6 })]),
+      AnimGroup([Create(tagLine, { runTime: 0.4 }), ...(tagBox ? [Create(tagBox, { runTime: 0.6 })] : []), FadeIn(tag, { runTime: 0.6 })]),
       LaggedStart(baskets.slice(1).map((b, i) => AnimGroup([...b.map((m) => Create(m, { runTime: 0.6 })), FadeIn(small[i], { runTime: 0.5 })])), { lagRatio: 0.5, runTime: 1.8 }),
     ]);
     return A;

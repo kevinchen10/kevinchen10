@@ -3,7 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const MICRO = createRequire(import.meta.url)('../../shared/src/micro.js');
+const req = createRequire(import.meta.url);
+const MICRO = req('../../shared/src/micro.js');
+const F = req('../src/figures.js'); // the numbers the screen draws
 
 const farm = () => MICRO.costs({ q: [0, 1, 2, 3, 4, 5, 6, 7], tc: [14, 30, 36, 44, 56, 72, 92, 116] });
 const firm = () => MICRO.costs({ q: [0, 1, 2, 3, 4, 5], tc: [2, 10, 20, 33, 50, 71] });
@@ -70,4 +72,24 @@ test('formatting: true minus, dollars, and signed marginal values', () => {
   assert.equal(MICRO.fmt(2, { sign: true }), '+$2');
   assert.equal(MICRO.fmt(-6, { sign: true }), '−$6');
   assert.equal(MICRO.fmt(126), '$126');
+});
+
+test('what the screen shows: the figures.js numbers, and the per-bushel arrays derived from the cost and the price', () => {
+  assert.equal(F.PRICE, 18);
+  assert.deepEqual(F.TC, [14, 30, 36, 44, 56, 72, 92, 116]);
+  assert.deepEqual(F.TR, [0, 18, 36, 54, 72, 90, 108, 126]);
+  assert.deepEqual(F.PROFIT, [-14, -12, 0, 10, 16, 18, 16, 10]);
+  // the per-bushel table (MR, MC, MR - MC) comes from the cost column and the price, never typed in twice
+  assert.deepEqual(F.MC, [16, 6, 8, 12, 16, 20, 24]);
+  assert.deepEqual(F.MR, [18, 18, 18, 18, 18, 18, 18]);
+  assert.deepEqual(F.NET, [2, 12, 10, 6, 2, -2, -6]);
+  assert.deepEqual(F.MC, farm().steps.map((s) => s.mc));
+  // the check-totals beat: the Change column of profit equals each bushel's net gain
+  assert.deepEqual(F.PROFIT.slice(1).map((v, i) => v - F.PROFIT[i]), F.NET);
+  // the mr beat: ($54 - $36) / (3 - 2) = $18 = TR(3) - TR(2) at $18 a bushel
+  assert.equal((F.TR[3] - F.TR[2]) / (F.Q[3] - F.Q[2]), 18);
+  assert.equal(F.TR[3], 54); assert.equal(F.TR[2], 36);
+  // the your turn at $15
+  assert.deepEqual(F.YT.profit, [-2, 5, 10, 12, 10, 4]);
+  assert.deepEqual(F.YT.tc.slice(1).map((v, i) => v - F.YT.tc[i]), [8, 10, 13, 17, 21]);
 });

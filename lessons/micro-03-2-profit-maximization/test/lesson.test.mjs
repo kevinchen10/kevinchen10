@@ -207,6 +207,8 @@ test('marginal: the 3rd bushel adds $18 of revenue and $8 of cost, $10 more than
   await hasL(page, '+$18');
   await hasL(page, 'MR=');
   await hasL(page, '$18');
+  await hasL(page, '$54−$36');
+  await notL(page, '$90−$72');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -239,6 +241,9 @@ test('the 6th bushel lowers profit by $2; net gains +$2 +$12 +$10 +$6 +$2 -$2 -$
   await hasL(page, '−$2');
   await hasL(page, '−$6');
   await hasL(page, '$18');
+  await hasL(page, 'MR−MC');
+  await hasL(page, '+$12');
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.lbl')].some((e) => /Change/.test(e.textContent) && /#888/i.test(e.innerHTML))), false, 'the Change column is white, not gray');
   await at(page, 'no-exact');
   await hasL(page, '$18?');
   assert.deepEqual(errors, []);
@@ -277,7 +282,7 @@ test('E: dragging to 5 bushels is right; 7 and 1 get their own reasons; the trut
     await ctx.close();
   };
   await run(6.25, /^Right: they cross at 5 bushels and \$18\. That point, E, is the farm's best output, the same 5 the table found\./, true);
-  await run(8.75, /^There MC is above \$18: those bushels lose money\./, false);
+  await run(8.75, /^There MC is above \$18: each of those bushels costs more than its \$18, so it lowers profit\./, false);
   await run(1.25, /^There MC is still under \$18, so more bushels add profit\./, false);
 });
 
@@ -301,12 +306,13 @@ test('explore: left of E, at E, right of E; the chip compares MR with MC; Contin
   await ctx.close();
 });
 
-test('the two questions: the card says produce at all only with a normal profit, then where MR = MC', async () => {
+test('the two questions: the card says stay in business in the long run only with a normal profit, then where MR = MC', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await at(page, 'either-or');
   const t = await bodyText(page);
   assert.match(t, /Two questions/);
-  assert.match(t, /Produce at all\? Only if the best output earns at least a normal profit\./);
+  assert.match(t, /Stay in business\? In the long run, only if the best output earns at least a normal profit\./);
+  assert.doesNotMatch(t, /produce at all/i);
   assert.match(t, /How much\? Where MR = MC\./);
   await hasL(page, 'profit$18');
   assert.deepEqual(errors, []);
@@ -315,7 +321,7 @@ test('the two questions: the card says produce at all only with a normal profit,
 
 test('your turn at $15: 3 units is right; 4 gets a red cross and its own explanation beat; the others their reasons', async () => {
   const a = await guessWith(LAPTOP, 'your-turn', 'q4');
-  assert.match(await captionOf(a.page), /^Tempting, but no\. The next step shows why\./);
+  assert.match(await captionOf(a.page), /^Close, but the 4th unit costs \$17 and brings in \$15, so it lowers profit\. Next: why 4 tempts\./);
   assert.ok(await red(a.page), 'a red cross marks the wrong pick');
   await at(a.page, 'your-turn-why');
   assert.match(await captionOf(a.page), /^4 is tempting: it's where MC first passes \$15\. But that unit brings in \$15 and costs \$17, so profit falls from \$12 to \$10\./);
@@ -342,8 +348,8 @@ test('a takeaway beat states the four points on screen, just before the teaser',
   assert.ok(i > 0);
   assert.equal(ids[i + 1], 'teaser');
   await at(page, 'takeaway');
-  const t = await bodyText(page);
-  for (const s of ['Profit = TR − TC', 'total revenue TR = P × Q', 'what one more unit adds', 'Optimal output rule', 'Produce at all only if the best output earns at least a normal profit']) assert.ok(t.includes(s), `${s} in ${t}`);
+  const t = (await bodyText(page)).replace(/\u00a0/g, ' ');
+  for (const s of ['Profit = TR − TC', 'total revenue TR = P × Q', 'what one more unit adds', 'Optimal output rule', 'In the long run, stay in business only if the best output earns at least a normal profit']) assert.ok(t.includes(s), `${s} in ${t}`);
   await at(page, 'teaser');
   for (const s of ['10acres', '+1worker?']) await hasL(page, s);
   assert.deepEqual(errors, []);
@@ -365,5 +371,74 @@ test('on a phone the tables keep to three columns and the graph beats keep the q
     assert.ok(y[0] > 0 && y[1] < y[2], `${id}: the handle is on screen ${y}`);
   }
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('teach directions name the object and the action', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=teach');
+  for (const [id, re] of [['e-guess', /^Drag the yellow line to where MC = MR\.$/], ['mr-mc-explore', /^Drag the white dot along the axis\.$/], ['check-totals', /^Compare Change with each net gain\.$/]]) {
+    await at(page, id);
+    assert.match(await text(page, '#direction'), re, id);
+  }
+  await ctx.close();
+  const p = await open(PHONE, '?mode=teach');
+  for (const id of ['e-guess', 'mr-mc-explore', 'check-totals']) {
+    await at(p.page, id);
+    assert.ok((await lines(p.page, '#direction')) <= 2, `${id} direction wraps to ${await lines(p.page, '#direction')} lines on a phone`);
+  }
+  await p.ctx.close();
+});
+
+test('check-totals: a laptop shows each net gain beside Change; a phone shows the drop from 6 to 7 and says it matches the net gains', async () => {
+  const w = await open(LAPTOP, '?mode=learn');
+  await at(w.page, 'check-totals');
+  assert.match(await captionOf(w.page), /^The totals agree/);
+  await w.ctx.close();
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  await at(page, 'check-totals');
+  await hasL(page, '−$6');
+  await hasL(page, '−$2');
+  assert.match(await captionOf(page), /the same as each bushel's net gain/);
+  await ctx.close();
+});
+
+test('MR = P: the yellow line (laptop, dragged to 7) and the white cursor (phone, at 2) never run through the label', async () => {
+  const labelBox = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('.lbl')].find((x) => /MR/.test(x.textContent) && /P/.test(x.textContent) && x.textContent.length < 40 && !/=\s*MC/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.right]; });
+  const handleX = (page) => page.evaluate(() => { const r = document.querySelector('[data-handle="q"]').getBoundingClientRect(); return (r.left + r.right) / 2; });
+  const a = await open(LAPTOP, '?mode=learn');
+  await at(a.page, 'e-guess');
+  await dragWorld(a.page, [1.25, 0], [8.75, 0]);
+  await finishGuess(a.page);
+  const la = await labelBox(a.page), xa = await handleX(a.page);
+  assert.ok(la, 'the MR = P label is on screen');
+  assert.ok(xa < la[0] - 2 || xa > la[1] + 2, `the line at x ${xa} crosses the label ${la}`);
+  await a.ctx.close();
+  const b = await open(PHONE, '?mode=learn');
+  await at(b.page, 'mr-mc-explore');
+  const lb = await labelBox(b.page), xb = await handleX(b.page);
+  assert.ok(lb, 'the MR = P label is on screen');
+  assert.ok(xb < lb[0] - 2 || xb > lb[1] + 2, `the cursor at x ${xb} crosses the label ${lb}`);
+  await b.ctx.close();
+});
+
+test('resolve: a laptop shows the small graph with E beside the boxes; the phone sketch keeps its price tag inside the screen', async () => {
+  const a = await open(LAPTOP, '?mode=learn');
+  await at(a.page, 'resolve');
+  await hasL(a.page, 'E');
+  await hasL(a.page, 'MR=P');
+  await a.ctx.close();
+  for (const id of ['farm', 'hook-guess', 'resolve']) {
+    const { ctx, page } = await open(PHONE, '?mode=learn');
+    await at(page, id);
+    const ok = await page.evaluate(() => { const t = [...document.querySelectorAll('.lbl')].find((e) => /bushel/.test(e.textContent) && /18/.test(e.textContent) && e.textContent.length < 30); if (!t) return 'no tag'; const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth ? 'ok' : `off screen ${r.left} ${r.right}`; });
+    if (id !== 'resolve') assert.equal(ok, 'ok', id);
+    await ctx.close();
+  }
+});
+
+test('the phone takeaway keeps "P × Q" together', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  await at(page, 'takeaway');
+  assert.ok((await page.evaluate(() => document.body.innerText)).includes('P × Q'));
   await ctx.close();
 });

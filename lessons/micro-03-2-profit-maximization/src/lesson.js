@@ -303,7 +303,7 @@
 
   // ================================================================== marginal revenue
   const L_MR1 = `${pink('\\mathrm{MR}')} = \\dfrac{\\Delta ${pink('\\mathrm{TR}')}}{\\Delta Q}`;
-  const L_MR2 = `${pink('\\mathrm{MR}')} = \\dfrac{${pink('\\$90')} - ${pink('\\$72')}}{5 - 4} = ${pink('\\$18')}`;
+  const L_MR2 = `${pink('\\mathrm{MR}')} = \\dfrac{${pink('\\$54')} - ${pink('\\$36')}}{3 - 2} = ${pink('\\$18')}`;
   beat('mr', {
     learn: 'Marginal revenue, MR, is the extra revenue from one more bushel: MR = ΔTR/ΔQ, where Δ means "change in". Here it\'s always $18.',
     teach: 'Read the marginal revenue arrows.',
@@ -315,7 +315,7 @@
     await wipe(ctx);
     ctx.say();
     S.eqs = eqsOf(ctx);
-    S.mrT = mkTable(ctx, Object.assign({ id: 'mrT', cols: [FARM.q, FARM.tr], marginal: [MR_M(true)], filled: ['tr'], window: fullWin(ctx), start: ctx.narrow ? 3 : 0, pager: ctx.narrow }, topSpot(ctx, { x: 170, top: ctx.narrow ? 84 : 24 })));
+    S.mrT = mkTable(ctx, Object.assign({ id: 'mrT', cols: [FARM.q, FARM.tr], marginal: [MR_M(true)], filled: ['tr'], window: fullWin(ctx), start: ctx.narrow ? 2 : 0, pager: ctx.narrow }, topSpot(ctx, { x: 170, top: ctx.narrow ? 84 : 24 })));
     camNow(ctx, FIG.BOX, {});
     await ctx.play(S.mrT.show());
     await ctx.play(S.mrT.arrows('mr').show({ lag: 0.15 }));
@@ -403,9 +403,9 @@
     await ctx.play(w.reveal('down2'));
   });
 
-  const PER = { n: { id: 'n', head: '\\text{Bushel}', fmt: (v) => `\\text{${ORD[v]}}` }, mr: { id: 'mr', head: hd(K.pink, 'MR'), color: K.pink, values: [18, 18, 18, 18, 18, 18, 18] },
-    mc: { id: 'mc', head: hd(K.gold, 'MC'), color: K.gold, values: [16, 6, 8, 12, 16, 20, 24] },
-    net: { id: 'net', head: '\\mathrm{MR}-\\mathrm{MC}', color: K.text, values: [2, 12, 10, 6, 2, -2, -6], fmt: (v) => M.fmtTex(v, { kind: 'money', sign: true }) } };
+  const PER = { n: { id: 'n', head: '\\text{Bushel}', fmt: (v) => `\\text{${ORD[v]}}` }, mr: { id: 'mr', head: hd(K.pink, 'MR'), color: K.pink, values: FIG.MR },
+    mc: { id: 'mc', head: hd(K.gold, 'MC'), color: K.gold, values: FIG.MC },
+    net: { id: 'net', head: '\\mathrm{MR}-\\mathrm{MC}', color: K.text, values: FIG.NET, fmt: (v) => M.fmtTex(v, { kind: 'money', sign: true }) } };
   const BUSHELS = [1, 2, 3, 4, 5, 6, 7];
   const perTable = (ctx, filled, o = {}) => mkTable(ctx, Object.assign({ id: 'per', prefix: 'b', keys: BUSHELS, cols: [PER.n, PER.mr, PER.mc, PER.net], filled, window: fullWin(ctx), pager: ctx.narrow,
     narrowCols: ['n', 'mc', 'net'], place: 'center' }, o));
@@ -428,21 +428,24 @@
     if (ctx.narrow) await ctx.play(S.per.scrollTo('b7'));
   });
 
-  const DP = { id: 'dp', of: 'profit', head: '\\text{Change}', color: K.muted };
+  // the Change column of profit is white; on a laptop each bushel's own net gain, MR - MC, stands beside it so the two can be compared
+  const DP = { id: 'dp', of: 'profit', head: '\\text{Change}', color: K.text };
+  const DN = { id: 'dn', of: 'profit', head: '\\mathrm{MR}-\\mathrm{MC}', color: K.text, values: FIG.NET };
+  const CHECK_PHONE = 'The totals agree: profit drops $2 from 5 bushels to 6, and $6 more from 6 to 7, the same as each bushel\'s net gain. The best output is 5.';
   beat('check-totals', {
     learn: 'The totals agree: profit drops $2 from 5 bushels to 6, and $6 more from 6 to 7. The best output is 5, as before.',
-    teach: 'Match gains to profit.',
+    teach: 'Compare Change with each net gain.',
     ask: 'Do the net gains agree with the profit column of totals?',
     answer: 'Yes: each change in profit is that bushel\'s net gain. Profit drops $2 from 5 bushels to 6 and $6 more from 6 to 7, so the best output is still 5.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     await wipe(ctx);
-    ctx.say();
-    S.pt = mkTable(ctx, { id: 'pt', cols: [FARM.q, FARM.profit], marginal: [Object.assign({}, DP, { sign: true })], filled: ['profit'], window: fullWin(ctx), start: ctx.narrow ? 4 : 0, pager: ctx.narrow, place: 'center' });
+    if (ctx.narrow) say(ctx, CHECK_PHONE, 'Compare Change with each net gain.'); else ctx.say();
+    S.pt = mkTable(ctx, { id: 'pt', cols: [FARM.q, FARM.profit], marginal: ctx.narrow ? [DP] : [DP, DN], filled: ['profit'], window: fullWin(ctx), start: ctx.narrow ? 5 : 0, pager: ctx.narrow, place: 'center' });
     camNow(ctx, FIG.BOX, {});
     await ctx.play(S.pt.show());
-    await ctx.play(S.pt.arrows('dp').show({ lag: 0.15 }));
+    await ctx.play(AnimGroup([S.pt.arrows('dp').show({ lag: 0.15 }), ...(ctx.narrow ? [] : [S.pt.arrows('dn').show({ lag: 0.15 })])]));
     await ctx.play(AnimGroup([S.pt.arrows('dp').flash(5), S.pt.arrows('dp').flash(6)]));
   });
 
@@ -488,7 +491,7 @@
   });
 
   // ================================================================== the graph
-  const axesOf = (ctx) => M.axes(ctx.scene, { id: 'ax', box: FIG.BOX, q: FIG.AX.q, c: FIG.AX.c, qTicks: FIG.AX.qTicks, cTicks: FIG.AX.cTicks,
+  const axesOf = (ctx, box = FIG.BOX) => M.axes(ctx.scene, { id: 'ax', box, q: FIG.AX.q, c: FIG.AX.c, qTicks: FIG.AX.qTicks, cTicks: FIG.AX.cTicks,
     qTitle: 'Quantity of tomatoes (bushels)', cTitle: 'Price, cost per bushel ($)' });
   const farmSchedule = () => M.costs({ q: FIG.Q, tc: FIG.TC });
   const stepTable = (ctx, start, o = {}) => mkTable(ctx, Object.assign({ id: 'mcS', cols: [FARM.q, FARM.tc], marginal: [MC_M(true)], filled: ['tc'], start, pager: false }, beside(ctx), o));
@@ -563,28 +566,39 @@
     ctx.say();
     await ctx.play(fadeOf(S.mcS.mobs, 0.5));
     await ctx.play(cam(ctx, S.ax.region(0.6), {}, 0.6));
-    // on a phone the kit's label (right end, above the line) meets the MC label, so ours sits above the line's left end
-    S.pl = M.priceLine(S.ax, { p: 18, label: ctx.narrow ? false : '\\mathrm{MR} = \\mathrm{P}' });
-    if (ctx.narrow) S.plLab = new Label('\\mathrm{MR} = \\mathrm{P}', { at: S.ax.w([0.2, 18]), dy: -14 * ctx.uiScale, size: 15, color: K.pink, align: 'left', z: 22 });
-    await ctx.play(AnimGroup([S.pl.show(), ...(S.plLab ? [FadeIn(S.plLab, { runTime: 0.6 })] : [])]));
+    // our own label above the line: at the right end on a laptop and the left end on a phone, and it hops to the other end whenever the
+    // learner's line or cursor comes near it, so nothing ever runs through the words
+    S.pl = M.priceLine(S.ax, { p: 18, label: false });
+    S.live = null;
+    const home = ctx.narrow ? 'left' : 'right', span = ctx.narrow ? 1.6 : 1.0;
+    S.plLab = new Label('\\mathrm{MR} = \\mathrm{P}', { at: S.ax.w([0.2, 18]), dy: -14 * ctx.uiScale, size: ctx.narrow ? 15 : 18, color: K.pink, align: 'left', z: 22 });
+    S.plLab.addUpdater(() => {
+      const q = S.live ? S.live.q() : null, [a, b] = home === 'left' ? [0.1, 0.1 + span] : [7.9 - span, 7.9];
+      const side = q !== null && q >= a - 0.4 && q <= b + 0.4 ? (home === 'left' ? 'right' : 'left') : home;
+      S.plLab.align = side === 'left' ? 'left' : 'right';
+      S.plLab.at = S.ax.w([side === 'left' ? 0.1 : 7.9, 18]);
+    });
+    await ctx.play(AnimGroup([S.pl.show(), FadeIn(S.plLab, { runTime: 0.6 })]));
   });
 
   const E_RIGHT = 'Right: they cross at 5 bushels and $18. That point, E, is the farm\'s best output, the same 5 the table found.';
   beat('e-guess', {
     learn: 'Drag the yellow line to the quantity where the gold MC curve crosses the pink MR line.',
-    teach: 'Drag the line to the cross.',
+    teach: 'Drag the yellow line to where MC = MR.',
     ask: 'Where does the MC curve cross the MR line, and what does that output mean?',
     answer: 'At 5 bushels and $18: point E, the profit-maximizing output.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, 'MC', 'MR');
     ctx.say();
+    S.live = null;
     S.cur = M.cursor(S.ax, { id: 'q', guess: true, q: 1, snap: 0.25, range: [0.5, 7.5], schedule: S.S, marks: ['mc'] });
     await ctx.play(cam(ctx, S.ax.region(0.6), S.cur.inset(), 0.6));
     await ctx.play(S.cur.show());
+    S.live = S.cur;
     const q = await ctx.ask(S.cur, { default: 5 });
     S.eGuess = q;
-    say(ctx, Math.abs(q - 5) <= 0.5 ? E_RIGHT : q > 5 ? 'There MC is above $18: those bushels lose money. MC climbs to meet MR at 5 bushels, point E.' : 'There MC is still under $18, so more bushels add profit. MC meets MR at 5 bushels, point E.',
+    say(ctx, Math.abs(q - 5) <= 0.5 ? E_RIGHT : q > 5 ? 'There MC is above $18: each of those bushels costs more than its $18, so it lowers profit. MC meets MR at 5, point E.' : 'There MC is still under $18, so more bushels add profit. MC meets MR at 5 bushels, point E.',
       'MC meets MR at 5 bushels: point E.');
     await ctx.play(S.cur.reveal(5, ctx.narrow ? { tol: 0.5 } : { tol: 0.5, label: '5' }));
     S.E = S.ax.point('E', [5, 18], { name: 'E', nameDir: 'upleft' });
@@ -595,7 +609,7 @@
   const EX_DONE = 'Left of E, MR > MC: one more bushel adds profit. Right of E, MR < MC: it takes profit away. So profit peaks at E.';
   beat('mr-mc-explore', {
     learn: 'Drag the cursor left of E, onto E, and right of E. Each time, compare what one more bushel brings in with what it costs.',
-    teach: 'Drag the dot along the axis.',
+    teach: 'Drag the white dot along the axis.',
     ask: 'What happens to profit if the farm grows one more bushel left of E, at E, and right of E?',
     answer: 'Left of E, MR > MC, so one more bushel adds profit. At E they are equal. Right of E, MR < MC, so one more bushel takes profit away. Profit peaks at E.',
   }, async (ctx) => {
@@ -611,6 +625,7 @@
     S.counter = T(txt(), counterAt(ctx), { size: ctx.narrow ? 13 : 16, color: K.muted });
     await ctx.play(cam(ctx, S.ax.region(0.6), ins(cur.inset(), counterIns(ctx)), 0.6));
     await ctx.play(AnimGroup([cur.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    S.live = cur;
     const done = () => EX_KEYS.every((k) => S.seen[k]);
     let told = false;
     const update = () => {
@@ -638,16 +653,17 @@
     await moveOn(ctx);
   });
 
-  const TWO = { name: 'Two questions', text: '1. Produce at all? Only if the best output earns at least a normal profit. 2. How much? Where MR = MC.' };
+  const TWO = { name: 'Two questions', text: '1. Stay in business? In the long run, only if the best output earns at least a normal profit. 2. How much? Where MR = MC.' };
   beat('either-or', {
-    learn: 'First the farm asks: grow at all? Only if its best output earns at least a normal profit. At $18 it earns $18, so yes.',
+    learn: 'Stay in business? In the long run, only if the best output earns at least a normal profit. At a price of $18 it earns $18 of economic profit.',
     teach: 'Read the two questions a firm asks.',
     ask: 'Before choosing how much to grow, what must a firm ask?',
-    answer: 'Whether to produce at all: only if its best output earns at least a normal profit. This farm earns $18 at 5 bushels, so yes. Then it asks how much: where MR = MC.',
+    answer: 'Whether to stay in business: in the long run, only if its best output earns at least a normal profit. At a price of $18 this farm earns $18 of economic profit at 5 bushels, so yes. Then it asks how much: where MR = MC.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     ctx.say();
+    S.live = null;
     await ctx.play(AnimGroup([S.cur2.hide(), fadeOf([S.counter], 0.4)]));
     const c = (S.card = cardOf(ctx, TWO));
     await ctx.play(cam(ctx, S.ax.region(0.6), c.inset(), 0.6));
@@ -663,7 +679,7 @@
   const YTQ = [{ id: 'q2', text: '2 units' }, { id: 'q3', text: '3 units' }, { id: 'q4', text: '4 units' }, { id: 'q5', text: '5 units' }];
   const YT_SAY = {
     q3: ['Right: units 1, 2 and 3 cost $8, $10 and $13, all under $15. The 4th costs $17, more than it brings in.', 'Produce 3 units.'],
-    q4: ['Tempting, but no. The next step shows why.', 'The 4th unit loses money.'],
+    q4: ['Close, but the 4th unit costs $17 and brings in $15, so it lowers profit. Next: why 4 tempts.', 'The 4th unit loses money.'],
     q5: ['The 4th and 5th units cost $17 and $21, both over $15. Each one pulls profit down.', 'Units 4 and 5 cost more than $15.'],
     q2: ['The 3rd unit costs $13 and sells for $15, so it adds $2. Stopping at 2 leaves that profit behind.', 'The 3rd unit still adds $2.'],
   };
@@ -742,10 +758,24 @@
     });
     S.outs = outs;
     const topPx = () => { const r = HOOK.map((h) => w.rect(h.id)); return Math.round(Math.max(...r.map((x) => x.y + x.h)) + 34 * ctx.uiScale); };
-    camNow(ctx, FIG.BOX, { top: topPx() });
+    // beside the boxes: on a laptop the small graph with E (the answer's picture), on a phone the farm sketch
+    let pic = null;
+    if (ctx.narrow) {
+      camNow(ctx, FIG.BOX, { top: topPx() });
+      S.farm2 = FIG.farm(ctx);
+      pic = S.farm2.show();
+    } else {
+      S.S = farmSchedule();
+      S.ax = axesOf(ctx, [2.4, 0.4, 7.6, 5.6]);
+      camNow(ctx, S.ax.region(0.6), { top: topPx() });
+      const mcC = S.ax.curve('mc', { schedule: S.S }), pl = M.priceLine(S.ax, { p: 18, label: false });
+      // the label sits above the line's left end, clear of the curve and of E
+      S.plLab = new Label('\\mathrm{MR} = \\mathrm{P}', { at: S.ax.w([0.1, 18]), dy: -14 * ctx.uiScale, size: 15, color: K.pink, align: 'left', z: 22 });
+      S.E = S.ax.point('E', [5, 18], { name: 'E', nameDir: 'upleft' });
+      pic = AnimGroup([S.ax.show({ runTime: 0.8 }), mcC.show({ runTime: 0.8 }), pl.show(), FadeIn(S.plLab, { runTime: 0.6 }), S.E.show()]);
+    }
     await ctx.play(w.show());
-    S.farm2 = FIG.farm(ctx);
-    await ctx.play(AnimGroup([...outs.map((o) => FadeIn(o, { runTime: 0.5 })), S.farm2.show()]));
+    await ctx.play(AnimGroup([...outs.map((o) => FadeIn(o, { runTime: 0.5 })), pic]));
     await ctx.wait(ctx.rebuilding ? 0 : 0.6);
     say(ctx, RESOLVE_SAY[S.hook] || RESOLVE_SAY.margin, 'Stop before a bushel costs over $18.');
     await ctx.play(w.reveal('margin'));
@@ -753,16 +783,16 @@
 
   // ================================================================== takeaway and teaser
   const KEEP = [
-    'Profit = TR − TC, and total revenue TR = P × Q.',
+    'Profit = TR − TC, and total revenue TR = P\u00a0×\u00a0Q.',
     'MR and MC are what one more unit adds to total revenue and to total cost.',
     'Optimal output rule: keep producing while MR > MC; stop where MR = MC, or at the last unit with MR above MC.',
-    'Produce at all only if the best output earns at least a normal profit.',
+    'In the long run, stay in business only if the best output earns at least a normal profit.',
   ];
   beat('takeaway', {
     learn: 'Four things to keep from this lesson.',
     teach: 'Read the four points to keep.',
     ask: 'What are the four things to keep from this lesson?',
-    answer: 'Profit = TR − TC, and TR = P × Q. MR and MC are what one more unit adds to total revenue and to total cost. The optimal output rule: keep producing while MR > MC and stop where MR = MC, or at the last unit with MR above MC. Produce at all only if the best output earns at least a normal profit.',
+    answer: 'Profit = TR − TC, and TR = P × Q. MR and MC are what one more unit adds to total revenue and to total cost. The optimal output rule: keep producing while MR > MC and stop where MR = MC, or at the last unit with MR above MC. In the long run, stay in business only if the best output earns at least a normal profit.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);

@@ -7,7 +7,7 @@
     keep: [
       'Profit = <span class="c-pink">TR</span> − <span class="c-teal">TC</span>, and total revenue is price × quantity.',
       'Make one more unit while its <span class="c-pink">MR</span> is above its <span class="c-gold">MC</span>; stop where <span class="c-pink">MR</span> = <span class="c-gold">MC</span>.',
-      'Produce at all only if the best output earns at least a normal profit.',
+      'In the long run, stay in business only if the best output earns at least a normal profit.',
     ],
     hero: {
       viewBox: '0 0 470 300',
@@ -30,7 +30,7 @@
       { title: 'Marginal cost', beat: 'mc-guess', still: 'mc-arrows' },
       { title: 'The optimal output rule', beat: 'sixth-guess', still: 'no-exact' },
       { title: 'MR = MC on a graph', beat: 'mid-guess', still: 'mr-mc-explore' },
-      { title: 'Produce at all?', beat: 'either-or' },
+      { title: 'Stay in business?', beat: 'either-or' },
       { title: 'Your turn', beat: 'your-turn', still: 'your-turn-why' },
       { title: 'The farm’s rule', beat: 'resolve' },
     ],
