@@ -163,7 +163,7 @@ test('no company, brand or person from the course book appears in any visible te
 });
 
 test('the held guess: the pick is saved at hook-guess and judged in resolve with its own words', async () => {
-  for (const [opt, re] of [['no', /^Back to the farms\. No: among thousands of growers/], ['stop', /pushing a neighbor to grow less/], ['deal', /two farms agreeing to grow less/]]) {
+  for (const [opt, re] of [['no', /^Back to the farms\. No: among thousands of farms/], ['stop', /pushing a neighbor to grow less/], ['deal', /two agreeing to grow less/]]) {
     const { ctx, page, errors } = await guessWith(LAPTOP, 'hook-guess', opt);
     assert.match(await caption(page), /^Saved\. We'll see what kind of market these farms are in/);
     await at(page, 'resolve');
@@ -279,3 +279,155 @@ test('a takeaway beat states what to keep on screen, just before the teaser', as
   await ctx.close();
 });
 
+
+// ---------------------------------------------------------------- fix round: reviewer findings
+const rectsOf = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => {
+  const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+  const r = e.getBoundingClientRect();
+  return { t: c.textContent.replace(/[​⁠]/g, '').trim(), x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+}));
+
+test('M3: the HHI table shows the squared share as 3,600 with no gap after the comma', async () => {
+  const o = await guessWith(LAPTOP, 'hhi-guess', 'h4450');
+  await o.page.waitForTimeout(1500);
+  const cells = await o.page.evaluate(() => [...document.querySelectorAll('.lbl')].map((e) => {
+    const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+    return { t: c.textContent.replace(/[​⁠\s]/g, ''), punct: [...c.querySelectorAll('.mpunct')].some((p) => !p.parentElement.classList.contains('mord')), op: getComputedStyle(e).opacity };
+  }));
+  const hit = cells.filter((c) => c.t === '3,600');
+  assert.ok(hit.length >= 1, `a cell reading 3,600 in ${JSON.stringify(cells.map((c) => c.t))}`);
+  assert.ok(hit.every((c) => !c.punct), 'the comma of 3,600 is not set as spaced punctuation ("3, 600")');
+  assert.ok(!cells.some((c) => /^\d,\d{3}$/.test(c.t) && c.punct), 'no table number has a spaced comma');
+  await o.ctx.close();
+});
+
+test('M2: the grid text fits its column at 360 px in both modes', async () => {
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page } = await open(PHONE, `?mode=${mode}`);
+    for (const id of ['grid', 'pc-cell', 'monopolist', 'na-guess', 'oligopoly-cells', 'mc-name', 'sort-product', 'your-turn-why', 'takeaway']) {
+      await at(page, id);
+      const cols = await page.evaluate(() => { const c = window.FIG.gridCols(true), s = window.scene.cam; return { first: c.first.map((x) => s.toScreen([x, 0])[0]), same: c.same.map((x) => s.toScreen([x, 0])[0]), diff: c.diff.map((x) => s.toScreen([x, 0])[0]), top: s.toScreen([0, 6.3])[1], bottom: s.toScreen([0, 0])[1] }; });
+      const ls = (await rectsOf(page)).filter((l) => (l.y0 + l.y1) / 2 > cols.top && (l.y0 + l.y1) / 2 < cols.bottom);   // the grid's own labels, not an options box below it
+      const WHERE = { 'Products:': ['first'], 'Sellers:': ['first'], 'Products →': ['first'], 'Sellers ↓': ['first'], one: ['first'], afew: ['first'], many: ['first'], identical: ['same'], differentiated: ['diff'], Perfect: ['same'], competition: ['same', 'diff'], Monopolistic: ['diff'],
+        Monopoly: ['same'], Oligopoly: ['same', 'diff'], not: ['diff'], applicable: ['diff'], 'not applicable': ['diff'] };
+      for (const l of ls) {
+        const key = l.t === 'a few' ? 'afew' : l.t;
+        if (!WHERE[key]) continue;
+        const ok = WHERE[key].some((k) => l.x0 >= cols[k][0] + 2 && l.x1 <= cols[k][1] - 2);
+        assert.ok(ok, `${mode} ${id}: "${l.t}" ${Math.round(l.x0)}-${Math.round(l.x1)} outside ${WHERE[key].join('/')} ${WHERE[key].map((k) => cols[k].map(Math.round)).join(' ')}`);
+      }
+    }
+    await ctx.close();
+  }
+});
+
+test('M1: on a phone no two labels of a sketch overlap, and none runs off the screen', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  for (const id of ['many-markets', 'two-questions', 'wheat-cereal-guess', 'barrier', 'few-sellers', 'natural-monopoly', 'legal-barriers', 'food-court']) {
+    await at(page, id);
+    const ls = (await rectsOf(page)).filter((l) => l.t && l.x1 > l.x0);
+    for (const l of ls) assert.ok(l.x0 >= -1 && l.x1 <= 361, `${id}: "${l.t}" off screen ${Math.round(l.x0)}-${Math.round(l.x1)}`);
+    for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
+      const a = ls[i], b = ls[j], ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+      assert.ok(!(ox > 1 && oy > 1), `${id}: "${a.t}" overlaps "${b.t}"`);
+    }
+  }
+  await ctx.close();
+});
+
+test('M1: labels stay clear of the drawings (card sketches, barriers, planes) on a phone', async () => {
+  const { ctx, page } = await open(PHONE, '?mode=learn');
+  for (const id of ['many-markets', 'few-sellers', 'legal-barriers', 'barrier', 'food-court', 'natural-monopoly']) {
+    await at(page, id);
+    const hits = await page.evaluate(() => {
+      const out = [], svg = document.querySelector('#stage svg') || document.querySelector('svg');
+      const labs = [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && e.textContent.trim());
+      const shapes = [...svg.querySelectorAll('path, polyline, polygon, line, circle, ellipse')].filter((e) => { const s = getComputedStyle(e); return s.opacity !== '0' && s.stroke !== 'none' && s.strokeOpacity !== '0' && (parseFloat(s.strokeWidth) || 0) > 0; });
+      for (const l of labs) {
+        const r = l.getBoundingClientRect(); if (r.width < 4) continue;
+        const inner = { l: r.left + 2, r: r.right - 2, t: r.top + 3, b: r.bottom - 3 };
+        for (const s of shapes) {
+          const q = s.getBoundingClientRect(); if (q.width < 1 && q.height < 1) continue;
+          if (!(q.left < inner.r && q.right > inner.l && q.top < inner.b && q.bottom > inner.t)) continue;
+          // sample the shape's geometry against the label box
+          const len = s.getTotalLength ? s.getTotalLength() : 0; let hit = false;
+          for (let k = 0; k <= 60 && len; k++) { const p = s.getPointAtLength(len * k / 60), m = s.getScreenCTM(), x = p.x * m.a + p.y * m.c + m.e, y = p.x * m.b + p.y * m.d + m.f; if (x > inner.l && x < inner.r && y > inner.t && y < inner.b) { hit = true; break; } }
+          if (hit) out.push(l.textContent.trim().slice(0, 24));
+        }
+      }
+      return [...new Set(out)];
+    });
+    assert.deepEqual(hits, [], `${id}: labels sit on drawing strokes`);
+  }
+  await ctx.close();
+});
+
+test('m1, m3, m5: three captions and directions read as the review asks', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g['few-sellers'].learn, /65% of the world's banana exports/);
+  assert.match(g['few-sellers'].answer, /65% of the world's banana exports/);
+  assert.equal(g['count-misleads'].teach, 'Compare the small and big airlines.');
+  assert.equal(g['many-markets'].teach, 'Compare the four markets on the cards.');
+  await ctx.close();
+  const p = await open(PHONE, '?mode=teach');
+  for (const id of ['count-misleads', 'many-markets']) { await at(p.page, id); assert.ok((await lines(p.page, '#direction')) <= 2, `${id} direction is at most 2 lines on a phone`); }
+  await p.ctx.close();
+});
+
+test('m2: the HHI table names the firms upright', async () => {
+  const o = await open(LAPTOP, '?mode=learn');
+  await at(o.page, 'hhi-guess');
+  const it = await o.page.evaluate(() => [...document.querySelectorAll('.lbl .katex-html .mathnormal')].map((e) => e.textContent.trim()).filter((t) => /^[ABC]$/.test(t)));
+  assert.deepEqual(it, [], 'firm names A, B, C are not set in math italics');
+  await o.ctx.close();
+});
+
+test('m4: the planes card has no stray dash and "two or three" clears the second plane', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const o = await open(vp, '?mode=learn');
+    await at(o.page, 'few-sellers');
+    const bad = await o.page.evaluate(() => {
+      const lab = [...document.querySelectorAll('.lbl')].find((e) => /twoorthree/.test(e.textContent.replace(/\s/g, '')));
+      const r = lab.getBoundingClientRect(), out = [];
+      for (const s of document.querySelectorAll('svg path, svg polyline, svg polygon, svg line')) {
+        const st = getComputedStyle(s); if (st.opacity === '0' || st.stroke === 'none') continue;
+        const len = s.getTotalLength ? s.getTotalLength() : 0; const m = s.getScreenCTM();
+        for (let k = 0; k <= 80 && len; k++) { const p = s.getPointAtLength(len * k / 80), x = p.x * m.a + p.y * m.c + m.e, y = p.x * m.b + p.y * m.d + m.f; if (x > r.left && x < r.right && y > r.top && y < r.bottom) { out.push('stroke'); break; } }
+      }
+      return out;
+    });
+    assert.deepEqual(bad, [], 'a stroke crosses "two or three"');
+    const stray = await o.page.evaluate(() => window.FIG.fewSellers.toString().includes('route'));
+    assert.equal(stray, false, 'the route dash is gone');
+    await o.ctx.close();
+  }
+});
+
+test('m6 and N1: the resolve caption and the tint agree; free entry and exit is a feature of perfect competition', async () => {
+  const o = await open(LAPTOP, '?mode=learn');
+  const g = await o.page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
+  assert.match(g.resolve.learn, /market price/, 'the resolve caption says "market price", the phrase that is tinted');
+  assert.doesNotMatch(g['pc-cell'].learn, /usually/i);
+  assert.match(g['pc-cell'].learn, /identical products, and free entry and exit/);
+  assert.doesNotMatch(g['free-entry'].learn + g['free-entry'].answer, /usually/i);
+  assert.match(g['free-entry'].answer, /feature of perfect competition/);
+  const guide = readFileSync(join(here, 'src', 'guide.js'), 'utf8');
+  assert.doesNotMatch(guide, /Free entry and exit usually comes with it/);
+  assert.doesNotMatch(guide, /is required for perfect competition\."'/);
+  assert.match(guide, /AP treats free entry and exit as a feature of perfect competition/);
+  await o.ctx.close();
+});
+
+test('N2: in your-turn-why the monopoly and monopolistic-competition rings are truth blue', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  await o.page.evaluate(() => {
+    window.__rings = [];
+    const orig = window.FIG.typeGrid;
+    window.FIG.typeGrid = (c) => { const g = orig(c), r = g.ring; g.ring = (k, col) => { window.__rings.push([k, String(col).toLowerCase()]); return r(k, col); }; return g; };
+  });
+  await at(o.page, 'your-turn-why');
+  const rings = await o.page.evaluate(() => window.__rings);
+  assert.deepEqual(rings.slice(-2), [['one_same', '#58c4dd'], ['many_diff', '#58c4dd']]);
+  await o.ctx.close();
+});

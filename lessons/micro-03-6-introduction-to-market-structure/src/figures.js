@@ -115,6 +115,7 @@
 
   // ================================================================== four kinds of market, as cards
   F.cards = (ctx) => {
+    if (ctx.narrow) return F.cardsNarrow(ctx);
     const f = fs(ctx, 13, 10.5), y0 = 1.2, y1 = 4.7, xs = [0.1, 2.6, 5.1, 7.6], w = 2.3;
     const frames = xs.map((x) => box(x, y0, x + w, y1, { stroke: K.gray, width: 2 }));
     // 1 the farms, small
@@ -133,8 +134,36 @@
     return R;
   };
 
+  // the same four cards in two rows of two on a phone: each sketch twice as big, its name below the drawing, inside the frame
+  F.cardsNarrow = (ctx) => {
+    const f = 10.5, w = 4.7, h = 3.6, xs = [0.1, 5.2], ys = [4.3, 0.3];
+    const at = (i) => [xs[i % 2], ys[Math.floor(i / 2)]];
+    const frames = [0, 1, 2, 3].map((i) => { const [x, y] = at(i); return box(x, y, x + w, y + h, { stroke: K.gray, width: 2 }); });
+    const [a0, a1] = [at(0), at(1)], [b0, b1] = [at(2), at(3)];
+    const p1 = F.plot(a0[0] + 0.45, a0[1] + 1.7, 1.7, 1.5, { rows: 2, cols: 3 }), p2 = F.plot(a0[0] + 2.55, a0[1] + 1.7, 1.7, 1.5, { rows: 2, cols: 3 });
+    const stalls = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) stalls.push(box(a1[0] + 0.7 + c * 0.85, a1[1] + 1.7 + r * 0.6, a1[0] + 1.2 + c * 0.85, a1[1] + 2.1 + r * 0.6, { stroke: K.text, width: 1.4 }));
+    const s1 = F.store(b0[0] + 0.4, b0[1] + 1.8, 1.0), s2 = F.store(b0[0] + 2.7, b0[1] + 1.8, 1.0);
+    const hand = line([[b0[0] + 2.05, b0[1] + 2.25], [b0[0] + 2.65, b0[1] + 2.25]], { stroke: K.gray, width: 3 });
+    const cx = b1[0] + w / 2;
+    const tower = [line([[cx - 0.3, b1[1] + 1.6], [cx - 0.2, b1[1] + 3.0], [cx + 0.2, b1[1] + 3.0], [cx + 0.3, b1[1] + 1.6], [cx - 0.3, b1[1] + 1.6]], { stroke: K.text }), ring([cx, b1[1] + 3.2], 0.17, { stroke: K.text })];
+    const names = [['tomato', 'growers'], ['fierce', 'rivals'], ['rivals', 'holding back'], ['one', 'seller']];
+    const tags = names.map((n, i) => { const [x, y] = at(i); return multi(n, [x + w / 2, y + 0.75], { size: f }); });
+    const parts = [[...p1.mobs, ...p2.mobs], stalls, [...s1.mobs, ...s2.mobs, hand], tower];
+    const R = { mobs: [...frames, ...parts.flat(), ...tags.flat()], frames, parts, tags, box: [0, 0.1, 10, 8.1] };
+    R.show = () => LaggedStart([0, 1, 2, 3].map((i) => AnimGroup([Create(frames[i], { runTime: 0.7 }), showList(parts[i], 0.6, 0.03), FadeIn(tags[i], { runTime: 0.7 })])), { lagRatio: 0.35 });
+    return R;
+  };
+
   // ================================================================== the two sorting questions
   F.questions = (ctx) => {
+    if (ctx.narrow) {   // one above the other, so each question and its choices have the whole width
+      const fa = box(0.3, 3.4, 9.7, 6.3, { stroke: K.gray, width: 2.5 }), fb = box(0.3, 0.2, 9.7, 3.1, { stroke: K.gray, width: 2.5 });
+      const ta = multi(['How many', 'sellers?'], [5, 5.0], { color: K.text, size: 15 }), tb = multi(['Are the products', 'identical or differentiated?'], [5, 1.8], { color: K.text, size: 15 });
+      const sa = words('one · a few · many', [5, 3.85], { size: 11 }), sb = words('the same · or different', [5, 0.65], { size: 11 });
+      const R = { mobs: [fa, fb, ...ta, ...tb, sa, sb], box: [0, 0.1, 10, 6.4] };
+      R.show = () => LaggedStart([AnimGroup([Create(fa, { runTime: 0.7 }), FadeIn([...ta, sa], { runTime: 0.8 })]), AnimGroup([Create(fb, { runTime: 0.7 }), FadeIn([...tb, sb], { runTime: 0.8 })])], { lagRatio: 0.45 });
+      return R;
+    }
     const f = fs(ctx, 17, 13), s = fs(ctx, 14, 11);
     const fa = box(0.3, 1.5, 4.7, 4.4, { stroke: K.gray, width: 2.5 }), fb = box(5.3, 1.5, 9.7, 4.4, { stroke: K.gray, width: 2.5 });
     const ta = multi(['How many', 'sellers?'], [2.5, 3.45], { color: K.text, size: f }), tb = multi(['Are the products', 'identical or', 'differentiated?'], [7.5, 3.55], { color: K.text, size: f });
@@ -163,18 +192,27 @@
 
   // ================================================================== the grid of market types
   // grid.cell(key) -> { fill(), flash(), mobs, q }; key is 'one_same' ... 'many_diff'. Cells start with a gray "?".
+  // on a phone the first column is narrow and the other two share the rest; text sizes are set in final pixels (divided by the teaching
+  // scale), so a cell's name fits its column in both modes
+  F.gridCols = (nar) => (nar ? { first: [0, 2.6], same: [2.6, 6.3], diff: [6.3, 10] } : { first: [0, 3], same: [3, 6.5], diff: [6.5, 10] });
+  F.gridBox = (nar) => (nar ? [0, 0.2, 10, 6.3] : [0, 0.2, 10, 5.8]);
   F.typeGrid = (ctx) => {
-    const f = fs(ctx, 15, 12), hf = fs(ctx, 14, 11);
-    const X = [0, 3, 6.5, 10], Y = { one: [3.33, 5], few: [1.67, 3.33], many: [0, 1.67] }, COL = { same: [3, 6.5], diff: [6.5, 10] };
-    const rules = [line([[0, 5], [10, 5]], { stroke: K.gray, width: 1.6 }), line([[3, 0], [3, 6]], { stroke: K.gray, width: 1.6 }), line([[6.5, 0], [6.5, 6]], { stroke: K.gray, width: 1.6 }),
+    const nar = !!ctx.narrow, ui = ctx.uiScale || 1;
+    const f = nar ? 12.5 / ui : 15, hf = nar ? 12 / ui : 14;
+    const G = F.gridCols(nar), Y = { one: [3.33, 5], few: [1.67, 3.33], many: [0, 1.67] }, COL = { same: G.same, diff: G.diff };
+    const rules = [line([[0, 5], [10, 5]], { stroke: K.gray, width: 1.6 }), line([[G.same[0], 0], [G.same[0], 6]], { stroke: K.gray, width: 1.6 }), line([[G.diff[0], 0], [G.diff[0], 6]], { stroke: K.gray, width: 1.6 }),
       line([[0, 3.33], [10, 3.33]], { stroke: K.gray, width: 1.6 }), line([[0, 1.67], [10, 1.67]], { stroke: K.gray, width: 1.6 }), line([[0, 0], [10, 0]], { stroke: K.gray, width: 1.6 })];
-    const heads = [words('Products:', [1.5, 5.5], { size: hf }), words('identical', [4.75, 5.5], { color: K.text, size: hf + 1 }), words('differentiated', [8.25, 5.5], { color: K.text, size: hf + 1 }),
-      words('Sellers:', [0.9, 4.17], { size: hf }), words('one', [2.2, 4.17], { color: K.text, size: hf + 1, align: 'center' }), words('a few', [2.2, 2.5], { color: K.text, size: hf + 1 }), words('many', [2.2, 0.83], { color: K.text, size: hf + 1 })];
+    const mid = (c) => (c[0] + c[1]) / 2, hy = nar ? 5.65 : 5.5;
+    const heads = nar
+      ? [...multi(['Products →', 'Sellers ↓'], [mid(G.first), hy], { size: 10.5 / ui }), words('identical', [mid(G.same), hy], { color: K.text, size: hf }), words('differentiated', [mid(G.diff), hy], { color: K.text, size: hf }),
+        words('one', [mid(G.first), 4.17], { color: K.text, size: hf + 1 / ui }), words('a few', [mid(G.first), 2.5], { color: K.text, size: hf + 1 / ui }), words('many', [mid(G.first), 0.83], { color: K.text, size: hf + 1 / ui })]
+      : [words('Products:', [1.5, 5.5], { size: hf }), words('identical', [4.75, 5.5], { color: K.text, size: hf + 1 }), words('differentiated', [8.25, 5.5], { color: K.text, size: hf + 1 }),
+        words('Sellers:', [0.9, 4.17], { size: hf }), words('one', [2.2, 4.17], { color: K.text, size: hf + 1, align: 'center' }), words('a few', [2.2, 2.5], { color: K.text, size: hf + 1 }), words('many', [2.2, 0.83], { color: K.text, size: hf + 1 })];
     const cells = {};
     for (const r of Object.keys(Y)) for (const c of Object.keys(COL)) {
       const key = `${r}_${c}`, cx = (COL[c][0] + COL[c][1]) / 2, cy = (Y[r][0] + Y[r][1]) / 2;
       const name = F.CELLS[key], na = key === 'one_diff';
-      const lines = name === 'Perfect competition' ? ['Perfect', 'competition'] : name === 'Monopolistic competition' ? ['Monopolistic', 'competition'] : [name];
+      const lines = name === 'Perfect competition' ? ['Perfect', 'competition'] : name === 'Monopolistic competition' ? ['Monopolistic', 'competition'] : na && nar ? ['not', 'applicable'] : [name];
       const q = words('?', [cx, cy], { size: f + 3 });
       const txt = multi(lines, [cx, cy], { color: na ? K.gray : K.text, size: f });
       const fillRect = box(COL[c][0] + 0.08, Y[r][0] + 0.08, COL[c][1] - 0.08, Y[r][1] - 0.08, { stroke: 'none', width: 0, fill: K.text, fillOpacity: na ? 0 : 0.1, z: 1 });
@@ -243,10 +281,13 @@
     const bowl = new Arc([7.4, 3.4], 1.5, 180, 360, { n: 30, stroke: K.text, width: 2.4, z: 4 });
     const rim = line([[5.9, 3.4], [8.9, 3.4]], { width: 2.4 });
     const flakes = [[6.8, 3.7], [7.4, 3.9], [8.0, 3.7], [7.1, 4.1], [7.7, 4.15]].map(([x, y]) => box(x, y, x + 0.25, y + 0.2, { stroke: K.text, width: 1.4 }));
-    const tW = words('wheat farming', [2.5, 1.0], { color: K.text, size: f }), tC = words('breakfast cereal making', [7.4, 1.0], { color: K.text, size: f });
-    const note = multi(['In a perfectly competitive market,', 'every buyer and seller is a price-taker.'], [5, 0.2], { size: fs(ctx, 14, 11) });
-    const R = { mobs: [fr, ...stalks, bowl, rim, ...flakes, tW, tC, ...note] };
-    R.show = () => AnimGroup([showList([fr, ...stalks, bowl, rim, ...flakes], 0.6, 0.02), FadeIn([tW, tC], { runTime: 0.8 })]);
+    const nar = ctx.narrow;
+    // on a phone each name takes two short lines under its drawing, and the gray note sits well below them
+    const tW = nar ? multi(['wheat', 'farming'], [2.5, 0.65], { color: K.text, size: f }) : [words('wheat farming', [2.5, 1.0], { color: K.text, size: f })];
+    const tC = nar ? multi(['breakfast', 'cereal making'], [7.4, 0.65], { color: K.text, size: f }) : [words('breakfast cereal making', [7.4, 1.0], { color: K.text, size: f })];
+    const note = multi(['In a perfectly competitive market,', 'every buyer and seller is a price-taker.'], [5, nar ? -1.0 : 0.2], { size: fs(ctx, 14, 11) });
+    const R = { mobs: [fr, ...stalks, bowl, rim, ...flakes, ...tW, ...tC, ...note], box: nar ? [0, -1.7, 10, 4.7] : [0, -0.2, 10, 4.7] };
+    R.show = () => AnimGroup([showList([fr, ...stalks, bowl, rim, ...flakes], 0.6, 0.02), FadeIn([...tW, ...tC], { runTime: 0.8 })]);
     R.showNote = () => FadeIn(note, { runTime: 0.8 });
     R.note = note;
     return R;
@@ -290,8 +331,8 @@
     const mines = [0.6, 1.8, 3.0].map((x) => line([[x, 0.9], [x, 1.5], [x + 0.2, 1.9], [x + 0.7, 1.9], [x + 0.9, 1.5], [x + 0.9, 0.9]], { width: 2 }));
     const posts = []; for (let y = 0.5; y <= 2.5; y += 0.4) posts.push(line([[4.55, y], [4.55, y + 0.25]], { stroke: K.gray, width: 4 }));
     const fenceLine = line([[4.55, 0.4], [4.55, 2.75]], { stroke: K.gray, width: 2 });
-    const rivals = [[6.3, 1.0], [7.7, 1.5], [6.8, 2.0], [8.5, 0.9]].map(([x, y]) => ring([x, y], 0.26, { stroke: K.text, width: 1.8, dash: '4 3' }));
-    const owner = words('the mines', [1.9, 0.5], { color: K.text, size: f }), tag = multi(['would-be', 'rivals'], [7.3, 0.3], { size: f });
+    const rivals = (ctx.narrow ? [[6.3, 1.4], [7.7, 1.9], [6.8, 2.3], [8.5, 1.3]] : [[6.3, 1.0], [7.7, 1.5], [6.8, 2.0], [8.5, 0.9]]).map(([x, y]) => ring([x, y], 0.26, { stroke: K.text, width: 1.8, dash: '4 3' }));
+    const owner = words('the mines', [1.9, 0.5], { color: K.text, size: f }), tag = ctx.narrow ? [words('would-be rivals', [7.3, 0.4], { size: f })] : multi(['would-be', 'rivals'], [7.3, 0.3], { size: f });
     const stop = F.arrow([6.0, 1.9], [4.95, 1.9], { head: 0.18 });
     const R = { mobs: [...mines, ...posts, fenceLine, ...rivals, owner, ...tag, ...stop.mobs] };
     R.show = () => AnimGroup([showList([...mines, fenceLine, ...posts], 0.6, 0.03), FadeIn([owner], { runTime: 0.6 }), Succession([E.Wait(0.5), fadeList(rivals, 0.5, 0.1), AnimGroup([stop.show(0.6), FadeIn(tag, { runTime: 0.6 })])])]);
@@ -322,13 +363,17 @@
     const half = (8.6 + 1) / 2;
     const two = [ring([half, cur(half)], 0.14, { stroke: K.text, width: 2.5, fill: K.text, z: 7 })];
     const hLine = line([[half, 0.9], [half, cur(half)]], { stroke: K.gray, width: 1.6, dash: '4 4' });
-    const tOne = words('one firm: all the output', [8.0, cur(8.6) + 0.55], { color: K.text, size: f }), tTwo = multi(['two firms: half', 'the output each'], [half, cur(half) + 0.65], { color: K.text, size: f });
-    const ax1 = words('cost of each unit', [1.9, 5.45], { size: f }), ax2 = words('output', [8.7, 0.55], { size: f });
+    const nar = ctx.narrow;
+    // on a phone both names sit above the curve (the second joined to its dot by a short gray line), clear of the stroke
+    const tOne = nar ? multi(['one firm:', 'all the output'], [8.1, 3.35], { color: K.text, size: f }) : [words('one firm: all the output', [8.0, cur(8.6) + 0.55], { color: K.text, size: f })];
+    const tTwo = nar ? multi(['two firms: half', 'the output each'], [5.4, 5.0], { color: K.text, size: f }) : multi(['two firms: half', 'the output each'], [half, cur(half) + 0.65], { color: K.text, size: f });
+    const lead = nar ? [line([[half, cur(half) + 0.2], [half, 4.25]], { stroke: K.gray, width: 1.6, dash: '4 4' })] : [];
+    const ax1 = words('cost of each unit', [1.9, nar ? 6.2 : 5.45], { size: f }), ax2 = words('output', [8.7, 0.55], { size: f });
     const icons = words('water · gas · electricity', [5.0, 0.15], { size: f });
-    const R = { mobs: [floor, side, curve, one, ...two, hLine, tOne, ...tTwo, ax1, ax2, icons] };
+    const R = { mobs: [floor, side, curve, one, ...two, hLine, ...tOne, ...tTwo, ...lead, ax1, ax2, icons], box: nar ? [0, -0.1, 10, 6.6] : [0, -0.1, 10, 5.8] };
     R.first = () => AnimGroup([Create(floor, { runTime: 0.5 }), Create(side, { runTime: 0.5 }), FadeIn([ax1, ax2], { runTime: 0.6 }), Succession([E.Wait(0.3), Create(curve, { runTime: 1.2 })])]);
     R.one = () => AnimGroup([FadeIn(one, { runTime: 0.6 }), FadeIn(tOne, { runTime: 0.6 })]);
-    R.two = () => AnimGroup([Create(hLine, { runTime: 0.5 }), FadeIn(two, { runTime: 0.6 }), FadeIn(tTwo, { runTime: 0.7 })]);
+    R.two = () => AnimGroup([Create(hLine, { runTime: 0.5 }), FadeIn(two, { runTime: 0.6 }), FadeIn([...tTwo, ...lead], { runTime: 0.7 })]);
     R.icons = () => FadeIn(icons, { runTime: 0.7 });
     return R;
   };
@@ -336,6 +381,19 @@
   // ================================================================== a chip with a fading lead, a patent document
   F.barriers2 = (ctx) => {
     const f = fs(ctx, 14, 11);
+    if (ctx.narrow) {   // the two cards one above the other; every name outside the drawings
+      const fa = box(0.2, 4.4, 9.8, 8.4, { stroke: K.gray, width: 2.2 }), fb = box(0.2, 0.1, 9.8, 3.9, { stroke: K.gray, width: 2.2 });
+      const chip = [box(1.0, 5.8, 2.2, 7.0, { width: 2 }), box(1.35, 6.15, 1.85, 6.65, { width: 1.5 }), ...[1.25, 1.6, 1.95].flatMap((x) => [line([[x, 5.8], [x, 5.5]], { width: 1.6 }), line([[x, 7.0], [x, 7.3]], { width: 1.6 })])];
+      const lead = F.arrow([3.1, 7.4], [4.8, 5.8], { head: 0.2 });
+      const tLead = multi(['technology', 'lead fades'], [7.4, 6.6], { size: f }), tChip = words('a chip maker', [1.9, 4.8], { color: K.text, size: f });
+      const doc = [box(1.0, 1.1, 2.7, 3.4, { width: 2 }), ...[1.9, 1.6, 1.3].map((y) => line([[1.25, y], [2.45, y]], { width: 1.5, stroke: K.gray }))];
+      const seal = [ring([2.2, 2.85], 0.32, { width: 2 }), ring([2.2, 2.85], 0.15, { width: 1.5 })];
+      const tPat = multi(['patent:', '16 to 20 years'], [6.6, 2.4], { color: K.text, size: f }), tDoc = words('the law', [1.85, 0.6], { color: K.text, size: f });
+      const R = { mobs: [fa, fb, ...chip, ...lead.mobs, ...tLead, tChip, ...doc, ...seal, ...tPat, tDoc], box: [0, 0, 10, 8.5] };
+      R.first = () => AnimGroup([Create(fa, { runTime: 0.6 }), showList(chip, 0.6, 0.04), FadeIn(tChip, { runTime: 0.6 }), Succession([E.Wait(0.5), lead.show(0.7), FadeIn(tLead, { runTime: 0.6 })])]);
+      R.second = () => AnimGroup([Create(fb, { runTime: 0.6 }), showList([...doc, ...seal], 0.6, 0.05), FadeIn([tDoc, ...tPat], { runTime: 0.8 })]);
+      return R;
+    }
     const fa = box(0.2, 0.9, 4.8, 4.9, { stroke: K.gray, width: 2.2 }), fb = box(5.2, 0.9, 9.8, 4.9, { stroke: K.gray, width: 2.2 });
     const chip = [box(1.3, 2.7, 2.5, 3.9, { width: 2 }), box(1.65, 3.05, 2.15, 3.55, { width: 1.5 }), ...[1.55, 1.9, 2.25].flatMap((x) => [line([[x, 3.9], [x, 4.2]], { width: 1.6 }), line([[x, 2.7], [x, 2.4]], { width: 1.6 })])];
     const lead = F.arrow([3.1, 3.7], [4.4, 2.2], { head: 0.2 });
@@ -351,14 +409,25 @@
 
   // ================================================================== a few sellers: planes, bananas, colas
   F.fewSellers = (ctx) => {
+    if (ctx.narrow) {   // three rows: the drawing on the left, its name on the right
+      const f = 11, ys = [5.8, 3.0, 0.2], w = 9.8, h = 2.4;
+      const frames = ys.map((y) => box(0.1, y, 0.1 + w, y + h, { stroke: K.gray, width: 2 }));
+      const planes = [F.plane(0.5, ys[0] + 1.2, 0.8), F.plane(2.2, ys[0] + 1.2, 0.8)];
+      const bunch = [F.banana(1.6, ys[1] + 1.75, 1.3), F.banana(1.85, ys[1] + 1.65, 1.3), F.banana(2.1, ys[1] + 1.55, 1.3)];
+      const cans = [F.can(1.0, ys[2] + 0.55, 1.2), F.can(2.5, ys[2] + 0.55, 1.2)];
+      const tags = [multi(['two or three', 'airlines'], [7.0, ys[0] + 1.2], { size: f }), multi(['3 firms ship 65% of', 'the world\'s banana', 'exports'], [7.0, ys[1] + 1.2], { size: f, color: K.text }), multi(['two cola', 'makers'], [7.0, ys[2] + 1.2], { size: f })];
+      const parts = [planes.flatMap((p) => p.mobs), bunch, cans.flatMap((c) => c.mobs)];
+      const R = { mobs: [...frames, ...parts.flat(), ...tags.flat()], parts, box: [0, 0, 10, 8.4] };
+      R.show = () => LaggedStart([0, 1, 2].map((i) => AnimGroup([Create(frames[i], { runTime: 0.7 }), showList(parts[i], 0.6, 0.04), FadeIn(tags[i], { runTime: 0.7 })])), { lagRatio: 0.4 });
+      return R;
+    }
     const f = fs(ctx, 13, 10.5), xs = [0.1, 3.45, 6.8], w = 3.1;
     const frames = xs.map((x) => box(x, 1.2, x + w, 4.7, { stroke: K.gray, width: 2 }));
-    const p1 = F.plane(0.4, 3.9, 0.7), p2 = F.plane(1.4, 2.6, 0.7);
-    const route = line([[0.4, 3.25], [0.5, 3.25]], { stroke: K.gray, width: 1 });
+    const p1 = F.plane(0.4, 3.9, 0.7), p2 = F.plane(1.7, 3.0, 0.7);
     const bunch = [F.banana(5.0, 3.6, 0.9), F.banana(5.2, 3.5, 0.9), F.banana(5.4, 3.4, 0.9)];
     const c1 = F.can(7.5, 2.2, 1.2), c2 = F.can(8.7, 2.2, 1.2);
-    const tags = [multi(['two or three', 'airlines'], [1.65, 1.95], { size: f }), multi(['3 firms:', '65% of', 'exports'], [5.0, 1.95], { size: f, color: K.text }), multi(['two cola', 'makers'], [8.35, 1.75], { size: f })];
-    const parts = [[...p1.mobs, ...p2.mobs, route], bunch, [...c1.mobs, ...c2.mobs]];
+    const tags = [multi(['two or three', 'airlines'], [1.65, 1.95], { size: f }), multi(['3 firms ship', '65% of the world\'s', 'banana exports'], [5.0, 1.95], { size: f, color: K.text }), multi(['two cola', 'makers'], [8.35, 1.75], { size: f })];
+    const parts = [[...p1.mobs, ...p2.mobs], bunch, [...c1.mobs, ...c2.mobs]];
     const R = { mobs: [...frames, ...parts.flat(), ...tags.flat()], parts };
     R.show = () => LaggedStart([0, 1, 2].map((i) => AnimGroup([Create(frames[i], { runTime: 0.7 }), showList(parts[i], 0.6, 0.04), FadeIn(tags[i], { runTime: 0.7 })])), { lagRatio: 0.4 });
     return R;
@@ -408,8 +477,8 @@
 
   // ================================================================== a mall food court with the only Chinese food stand
   F.foodCourt = (ctx) => {
-    const nar = ctx.narrow, f = nar ? 10 : 13, names = ['burgers', 'pizza', 'tacos', 'salads', 'subs', 'wraps', 'soup', 'coffee', 'bagels', 'chicken', 'deli', 'Chinese food'];
-    const cols = nar ? 4 : 6, pitch = nar ? 2.4 : 1.55, w = nar ? 2.0 : 1.3, rowY = nar ? [4.0, 2.6, 1.2] : [3.3, 1.2];
+    const nar = ctx.narrow, f = nar ? 10.5 : 13, names = ['burgers', 'pizza', 'tacos', 'salads', 'subs', 'wraps', 'soup', 'coffee', 'bagels', 'chicken', 'deli', 'Chinese food'];
+    const cols = nar ? 3 : 6, pitch = nar ? 3.2 : 1.55, w = nar ? 2.9 : 1.3, rowY = nar ? [5.3, 3.85, 2.4, 0.95] : [3.3, 1.2];
     const stands = [], tags = [], at = (i) => [0.3 + (i % cols) * pitch, rowY[Math.floor(i / cols)]];
     names.forEach((nm, i) => {
       const [x, y] = at(i), mine = i === names.length - 1;
@@ -420,7 +489,7 @@
     const ask = words('$15?', [mx, my - 0.5], { color: K.gray, size: fs(ctx, 22, 16), z: 9 });
     const meal = words('$4 burger meal', [bx + (nar ? 0.6 : 0.2), by + 1.55], { color: K.text, size: f + 1, z: 9 });
     const more = words('a bit more', [mx, my - 0.5], { color: K.text, size: fs(ctx, 17, 13), z: 9 });
-    const R = { mobs: [...stands, ...tags, ask, meal, more], stands, tags, ask, meal, more };
+    const R = { mobs: [...stands, ...tags, ask, meal, more], stands, tags, ask, meal, more, box: nar ? [0, 0.1, 10, 7.2] : [0, 0.2, 10, 5.0] };
     R.show = () => AnimGroup([showList(stands, 0.5, 0.02), FadeIn(tags, { runTime: 0.8 })]);
     R.price = () => Succession([FadeIn([ask, meal], { runTime: 0.6 }), E.Wait(0.6)]);
     R.bit = () => AnimGroup([FadeOut(ask, { runTime: 0.5 }), Succession([E.Wait(0.4), FadeIn(more, { runTime: 0.7 })])]);

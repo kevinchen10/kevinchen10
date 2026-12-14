@@ -24,6 +24,10 @@
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra);
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
+  // sketches that were redrawn for a phone fill more of the width: no extra side inset there (the nav zones stay clear already)
+  const camW = (ctx, box, extra, runTime = 1) => (ctx.narrow ? ctx.frame(box, { insets: extra, pad: pad(ctx), runTime }) : cam(ctx, box, extra, runTime));
+  const camNowW = (ctx, box, extra) => (ctx.narrow ? ctx.frameNow(box, { insets: extra, pad: pad(ctx) }) : camNow(ctx, box, extra));
+  const gbox = (ctx) => FIG.gridBox(ctx.narrow);
   const say = (ctx, a, b) => ctx.say(M(a), M(b));
   const now = (ctx, anim) => ctx.play(anim, { runTime: 0 });               // an instant finish (what a replay does)
   async function wipe(ctx, runTime = 0.5) {
@@ -91,7 +95,7 @@
   // ================================================================== markets differ: need, idea, do
   beat('many-markets', {
     learn: 'Markets differ a lot. In some, firms fight hard; in others rivals seem to hold back together; some have just one seller.',
-    teach: 'Compare the four kinds of market.',
+    teach: 'Compare the four markets on the cards.',
     ask: 'How do markets differ?',
     answer: 'In some markets many firms fight hard, in some a few rivals seem to hold back together, and in some there is only one seller.',
   }, async (ctx) => {
@@ -100,7 +104,7 @@
     await ctx.play(AnimGroup([S.hookW.hide(), FIG.fade(S.farms.mobs, 0.6)]));
     S.hookW = null;
     S.cards = FIG.cards(ctx);
-    await ctx.play(cam(ctx, BOX, {}, 0.5));
+    await ctx.play(camW(ctx, S.cards.box || BOX, {}, 0.5));
     await ctx.play(S.cards.show());
   });
 
@@ -114,7 +118,7 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.qs = FIG.questions(ctx);
-    camNow(ctx, BOX, {});
+    camNowW(ctx, S.qs.box || BOX, {});
     await ctx.play(S.qs.show());
   });
 
@@ -144,7 +148,7 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.g = FIG.typeGrid(ctx);
-    camNow(ctx, BOX, {});
+    camNowW(ctx, gbox(ctx), {});
     await ctx.play(S.g.show());
   });
 
@@ -207,7 +211,7 @@
     S.card = null; S.field = null;
     const wc = (S.wc = FIG.wheatCereal(ctx));
     const w = (S.pickW = options(ctx, WHEAT));
-    await ctx.play(cam(ctx, [0, -0.2, 10, 4.7], { bottom: w.inset().bottom }, 0.5));
+    await ctx.play(camW(ctx, wc.box, { bottom: w.inset().bottom }, 0.5));
     await ctx.play(wc.show());
     await ctx.play(wc.showNote());
     await ctx.play(w.show());
@@ -254,10 +258,10 @@
   });
 
   beat('free-entry', {
-    learn: 'Usually there\'s a third feature, free entry and exit: new firms can start up easily, and old ones can leave easily.',
+    learn: 'There\'s a third feature, free entry and exit: new firms can start up easily, and old ones can leave easily.',
     teach: 'Watch farms come and go freely.',
     ask: 'What are free entry and exit?',
-    answer: 'New firms can start up easily and old ones can leave easily. It usually comes with perfect competition.',
+    answer: 'New firms can start up easily and old ones can leave easily. It is a feature of perfect competition.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
@@ -270,7 +274,7 @@
   });
 
   beat('pc-cell', {
-    learn: 'Many firms, identical products, and usually free entry and exit: that\'s perfect competition. Its cell fills in.',
+    learn: 'Many firms, identical products, and free entry and exit: that\'s perfect competition. Its cell fills in.',
     teach: 'Watch the first cell fill.',
     ask: 'Which market structure has many firms, identical products and free entry and exit?',
     answer: 'Perfect competition. It is the grid\'s cell for many sellers and identical products.',
@@ -279,7 +283,7 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.field = null;
-    camNow(ctx, BOX, {});
+    camNowW(ctx, gbox(ctx), {});
     const g = await buildGrid(ctx, 'none');
     await ctx.wait(0.4);
     await ctx.play(g.fill('many_same'));
@@ -316,7 +320,7 @@
     await wipe(ctx, 0.6);
     S.mines = null;
     const c = (S.card = cardAt(ctx, 'monopolist', 'The one and only seller of a good with no close substitutes. Its industry is a monopoly.'));
-    camNow(ctx, BOX, c.inset());
+    camNowW(ctx, gbox(ctx), c.inset());
     const g = await buildGrid(ctx, 'pc');
     await ctx.play(c.show());
     await ctx.wait(0.4);
@@ -342,7 +346,7 @@
     await wipe(ctx, 0.4);
     S.card = null;
     const w = (S.pickW = options(ctx, NA));
-    camNow(ctx, BOX, { bottom: w.inset().bottom });
+    camNowW(ctx, gbox(ctx), { bottom: w.inset().bottom });
     const g = await buildGrid(ctx, 'mono');
     await ctx.play(w.show());
     await ctx.play(g.ring('one_diff', K.text));
@@ -408,7 +412,7 @@
     await wipe(ctx, 0.5);
     S.town = null;
     const n = (S.nat = FIG.natural(ctx));
-    camNow(ctx, [0, -0.1, 10, 5.8], {});
+    camNowW(ctx, n.box, {});
     await ctx.play(n.first());
     await ctx.play(n.one());
     await ctx.wait(0.3);
@@ -428,7 +432,7 @@
     await wipe(ctx, 0.5);
     S.nat = null;
     S.b2 = FIG.barriers2(ctx);
-    camNow(ctx, [0, 0.5, 10, 5.3], {});
+    camNowW(ctx, S.b2.box || [0, 0.5, 10, 5.3], {});
     await ctx.play(S.b2.first());
     await ctx.play(S.b2.second());
     await ctx.wait(0.4);
@@ -436,17 +440,17 @@
 
   // ================================================================== oligopoly, market power, concentration
   beat('few-sellers', {
-    learn: 'Some goods come from a few sellers: two or three airlines fly most routes; three firms ship 65% of the bananas. That\'s an oligopoly.',
+    learn: 'A few sellers: two or three airlines fly most routes; three firms ship 65% of the world\'s banana exports. That\'s an oligopoly.',
     teach: 'Meet markets with just a few sellers.',
     ask: 'What is an oligopoly?',
-    answer: 'A market with just a few sellers: two or three airlines on most routes, three firms shipping 65% of the world\'s bananas, a few cola makers.',
+    answer: 'A market with just a few sellers: two or three airlines on most routes, three firms shipping 65% of the world\'s banana exports, a few cola makers.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
     S.b2 = null;
     S.few = FIG.fewSellers(ctx);
-    camNow(ctx, [0, 0.9, 10, 5.0], {});
+    camNowW(ctx, S.few.box || [0, 0.9, 10, 5.0], {});
     await ctx.play(S.few.show());
     await ctx.wait(0.4);
   });
@@ -461,7 +465,7 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.few = null;
-    camNow(ctx, BOX, {});
+    camNowW(ctx, gbox(ctx), {});
     const g = await buildGrid(ctx, 'na');
     await ctx.wait(0.3);
     await ctx.play(AnimGroup([g.fill('few_same'), g.fill('few_diff')]));
@@ -514,7 +518,7 @@
 
   beat('count-misleads', {
     learn: 'Counting firms can mislead. The US has nearly 100 airlines, but most are small regional ones; a few big ones fly most travelers.',
-    teach: 'Compare small and big ones.',
+    teach: 'Compare the small and big airlines.',
     ask: 'Why can counting firms mislead?',
     answer: 'The US has nearly 100 airlines, but most are small regional ones; a handful of big airlines carry most travelers.',
   }, async (ctx) => {
@@ -591,8 +595,8 @@
     await wipe(ctx, 0.5);
     S.chips = null; S.eqs = null;
     const T = (S.T = MI.table(ctx.scene, { id: 'hhi', window: 3, place: 'center',
-      cols: [{ id: 'f', head: '\\text{Firm}' }, { id: 's', head: '\\text{Share}', fmt: (v) => `${v}\\%` }, { id: 'q', head: '\\text{Share}^2', fmt: (v) => MI.fmt(v, { kind: 'int' }), values: FIG.squares(FIG.HHI_SHARES) }],
-      rows: FIG.HHI_SHARES.map((v, i) => ({ id: `r${i}`, cells: { f: 'ABC'[i], s: v, q: null } })) }));
+      cols: [{ id: 'f', head: '\\text{Firm}' }, { id: 's', head: '\\text{Share}', fmt: (v) => `${v}\\%` }, { id: 'q', head: '\\text{Share}^2', fmt: (v) => MI.fmtTex(v, { kind: 'int' }), values: FIG.squares(FIG.HHI_SHARES) }],
+      rows: FIG.HHI_SHARES.map((v, i) => ({ id: `r${i}`, cells: { f: `\\text{${'ABC'[i]}}`, s: v, q: null } })) }));
     const w = (S.pickW = options(ctx, HHI, { layout: 'row' }));
     const q = (S.eqs = eqsUnder(ctx, T, { place: 'top', align: 'center' }));
     await ctx.play(cam(ctx, BOX, ins(T.inset(), { bottom: w.inset().bottom }), 0.4));
@@ -620,7 +624,7 @@
     await wipe(ctx, 0.5);
     S.T = null; S.eqs = null;
     const fc = (S.fc = FIG.foodCourt(ctx));
-    camNow(ctx, [0, 0.2, 10, 5.0], {});
+    camNowW(ctx, fc.box, {});
     await ctx.play(fc.show());
     await ctx.play(fc.price());
     await ctx.play(fc.bit());
@@ -663,7 +667,7 @@
     await wipe(ctx, 0.5);
     S.fc = null;
     const L = (S.list = listBeside(ctx, MC_ITEMS));
-    camNow(ctx, BOX, L.inset());
+    camNowW(ctx, gbox(ctx), L.inset());
     const g = await buildGrid(ctx, 'oli');
     await ctx.play(L.show({ lag: 0.5 }));
     await ctx.wait(0.4);
@@ -725,7 +729,7 @@
     await wipe(ctx, 0.4);
     S.sortW = null;
     const w = (S.sortW = W.sorter(ctx.scene, SORT2.map((c) => Object.assign({}, c)), BINS2, { size: ctx.narrow ? 14 : 16, counter: true }));
-    camNow(ctx, BOX, { bottom: w.inset().bottom });
+    camNowW(ctx, gbox(ctx), { bottom: w.inset().bottom });
     const gr = await buildGrid(ctx, 'all');
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: Object.assign({}, FIG.SORT2_KEY) });
@@ -782,23 +786,23 @@
     await ctx.wait(0.4);
     await ctx.play(FadeOut(ctx.scene.mobs.slice(), { runTime: 0.5 }));
     S.racks = null;
-    camNow(ctx, BOX, {});
+    camNowW(ctx, gbox(ctx), {});
     const g = await buildGrid(ctx, 'all');
-    await ctx.play(g.ring('one_same', K.gray));
-    await ctx.play(g.ring('many_diff', K.gray));
+    await ctx.play(g.ring('one_same', K.truth));
+    await ctx.play(g.ring('many_diff', K.truth));
   });
 
   // ================================================================== the opening question, answered
   const RES_SAY = {
-    no: 'Back to the farms. No: among thousands of growers, two farms growing less wouldn\'t move the price. Oligopolists watch their rivals.',
-    stop: 'No: among thousands of growers, pushing a neighbor to grow less wouldn\'t move the price. Oligopolists watch their rivals.',
-    deal: 'No: among thousands of growers, two farms agreeing to grow less wouldn\'t move the price. Oligopolists watch their rivals.',
+    no: 'Back to the farms. No: among thousands of farms, two growing less wouldn\'t move the market price. Oligopolists watch rivals.',
+    stop: 'No: among thousands of farms, pushing a neighbor to grow less wouldn\'t move the market price. Oligopolists watch rivals.',
+    deal: 'No: among thousands of farms, two agreeing to grow less wouldn\'t move the market price. Oligopolists watch rivals.',
   };
   beat('resolve', {
-    learn: 'Back to the farms. No: among thousands of growers, two farms growing less wouldn\'t move the price. Oligopolists watch their rivals.',
+    learn: 'Back to the farms. No: among thousands of farms, two growing less wouldn\'t move the market price. Oligopolists watch rivals.',
     teach: 'Compare your guess with the blue answer.',
     ask: 'Should one tomato farm try to get its neighbor to grow less?',
-    answer: 'No. Thousands of farms grow tomatoes, so two growing less would not move the price. Keeping a close eye on a few rivals is what sellers in an oligopoly do.',
+    answer: 'No. Thousands of farms grow tomatoes, so two growing less would not move the market price. Keeping a close eye on a few rivals is what sellers in an oligopoly do.',
   }, async (ctx) => {
     paint(ctx, [tPrice()]);
     say(ctx, RES_SAY[S.hook] || RES_SAY.no, 'Compare your guess with the blue answer.');
@@ -832,7 +836,7 @@
     await wipe(ctx, 0.5);
     S.field = null; S.hookW = null;
     const L = (S.keep = listBeside(ctx, KEEP, { size: ctx.narrow ? 13 : 17 }));
-    camNow(ctx, BOX, L.inset());
+    camNowW(ctx, gbox(ctx), L.inset());
     const g = await buildGrid(ctx, 'all');
     await ctx.play(L.show({ lag: 0.5 }));
     void g;
