@@ -1685,7 +1685,10 @@ follow, and readout rows recompute, so an instant rebuild draws the same picture
 
 ## 25. Kit for AP Microeconomics (src/micro.js, `window.MICRO`, loaded per lesson)
 
-A lesson lists `../../src/micro.js` in its `lesson.config.json` scripts before its own figures. The block below is the header comment of
+Not one of the shared scripts every lesson gets: a Microeconomics lesson lists `"../shared/src/micro.js"` first in both `scripts` and
+`guide.scripts` of its `lesson.config.json` (before its own figures), as Chapter 6 does for `ch6.js`; its Node tests `require` it from the
+lesson's `test/` folder as `require('../../shared/src/micro.js')`. (The kit's own fixture, `test/fixture-micro`, is built in a temporary folder
+beside a copy of the kit, so it lists `../../src/micro.js`; a real lesson never does.) The block below is the header comment of
 `src/micro.js`, which is the final API.
 
 ```
@@ -1695,8 +1698,9 @@ helpers (COLORS, fmt, fmtCol, fmtTex, smooth, production, costs, line, meet, low
 
 FINAL API
   Data units: q on the quantity axis, c (dollars) on the cost axis. World units, y up. A data point is [q, c] or a function
-  returning it. Every Anim's finish() sets the exact final state even if it was never played (instant replay, rebuilds); a hide()
-  made before its mobs are on stage still works. Every drawing object has mobs (an array) and show/hide/destroy; world objects have
+  returning it (a point with no number, such as the optimum above the curve, is hidden). Every Anim's finish() sets the exact final
+  state even if it was never played (instant replay, rebuilds); a hide() made before its mobs are on stage still works. Every drawing
+  object has mobs (an array) and show/hide/destroy (hide() takes everything the object owns); world objects have
   region(pad) -> [x0, y0, x1, y1] (world), HUD objects (table, cursor) have inset() -> { right } | { top } in px, for
   ctx.frame(region, { insets }). Only handles and the table's pager keys take pointer events. Colors follow the course: MC and MP
   gold, TC and ATC teal, VC and AVC lavender, FC and AFC periwinkle, P, MR, D, TR pink, axes gray, a guess yellow, the truth blue;
@@ -1707,70 +1711,101 @@ FINAL API
   MICRO.fmt(v, { kind 'money', sign false }) -> '$1,308' | '$81.60' | '−$14' | '+$36'; kinds: money (cents only when needed),
        cents (always two), int, num (plain number); halves round up in decimal. MICRO.fmtCol(values, kind) -> same-width strings.
   MICRO.fmtTex(v, o)                 fmt for KaTeX: '\$1{,}308'
-  MICRO.smooth(points, { slopes }) -> f(x)  monotone cubic through the points (no overshoot), with .from .to .knots .slopes .deriv;
-       slopes forces the slope at chosen knots. Throws on a repeated x.
+  MICRO.smooth(points, { slopes, quiet }) -> f(x)  monotone cubic through the points (no overshoot), with .from .to .knots .slopes
+       .deriv; slopes forces the slope at chosen knots (clamped to the monotone bound, with a console warning unless quiet).
+       Throws on a repeated x.
   MICRO.production({ L, Q }) -> { L, Q, rows, steps [{ from, to, at, dL, dQ, mp }], at('tp' | 'mp', l), curve(kind) }
+       TP passes through every row with the slope MP has there (MP continued along its end slopes), so the drawn TP's slope tracks the
+       drawn MP; the chord of TP over one unit step is that step's MP exactly. MP is defined from the first to the last midpoint.
   MICRO.costs(spec) -> S  spec: { q: [..], tc: [..] } | { q, fc, vc: [..] | (q) => number, mc?: (q) => number } |
        costs.fromProduction(P, { fc, wage }). S: { kind, fc, q, rows [{ q, fc, vc, tc, afc, avc, atc }], steps [{ from, to, at, dQ,
-       dTC, mc }], row(q), at(key, q) (fc vc tc afc avc atc mc; averages are defined for 0 < q, NaN outside), curve(key) -> { fn,
-       from, to }, min('atc' | 'avc' | 'mc') -> { q, value }, interiorMin(key) (null when the lowest point is an end),
-       qAtPrice(p) (profit-maximizing q on the rising part of MC: 0 below the lowest AVC, NaN above the last MC), breakEven() (=
-       min atc), shutDown() (= min avc), tr(p, q), profit(p, q) (profit(p, 0) = −FC) }.
-       A table's curves are smoothed so ATC = AVC + FC/q everywhere, MC crosses ATC and AVC at their lowest points, and VC, TC
-       pass through every row.
+       dTC, mc }], row(q), at(key, q) (fc vc tc afc avc atc mc; NaN where a curve is not defined: averages at 0 and below, MC outside
+       [first midpoint, last row] for a table), curve(key) -> { fn, from, to } (what is drawn: the averages from the first row above 0,
+       MC to the last row), min('atc' | 'avc' | 'mc') -> { q, value }, interiorMin(key) (null when the lowest point is an end),
+       qRising(p) (the q on MC's rising branch, from its lowest point to the last row, where MC = p; NaN below that point or above the
+       curve's top or for NaN), qAtPrice(p) (profit-maximizing q: 0 below the lowest AVC, else qRising(p); NaN for NaN), breakEven()
+       (= min atc), shutDown() (= min avc), tr(p, q), profit(p, q) (profit(p, 0) = −FC) }.
+       A table's curves are smoothed so ATC = AVC + FC/q everywhere, MC crosses ATC and AVC at their lowest points, VC and TC pass
+       through every row, and the slope of the drawn TC equals the drawn MC at every row (between rows it follows MC closely, about
+       6% of MC's top at worst; the two rows beside ATC's lowest row may be bent a little so that ATC does not wiggle). MC is
+       continued past its last midpoint along its end slope to the last row. Between 0 and the first row the averages are continued
+       along their tangent (S.at is defined there; the curves are drawn from the first row).
   MICRO.line([[q0, p0], [q1, p1]]) -> { at(q), q(p), slope };  MICRO.meet(f, g, [a, b]) -> q where f = g (throws without a crossing)
   MICRO.lowerEnvelope(fns, [q0, q1]) -> f(q) with f.which(q);  MICRO.industrySupply(S, n) -> { q(p), param(p) = [q(p), p], pFrom,
        pTo, t: [pFrom, pTo] } (a { param, t } curve source from the shut-down price up)
 
-  MICRO.axes(scene, { id 'ax', box [0, 0, 10, 6], q: [q0, q1], c: [c0, c1], qTicks { every, label 1 } | [values], cTicks, money true,
-       qTitle, cTitle (<= 32 chars, $KaTeX$ allowed), grid false, size 15 (13 under 700 px), color gray, z 2 }) -> ax
+  MICRO.axes(scene, { id 'ax', box [0, 0, 10, 6], q: [q0, q1], c: [c0, c1], qTicks { every, label 1 } | [values] (an empty array draws
+       no ticks and no numbers), cTicks (same), money true, qTitle, cTitle (<= 32 chars, $KaTeX$ allowed), cBreak false (a zigzag at
+       the foot of the cost axis, for a window that starts above $0), grid false, size 15 (13 under 700 px), color gray, z 2 }) -> ax
+    The corner "0" is drawn when both windows start at 0 and the quantity axis has numbers (qTicks: [] drops it).
     w(pt) / d(pt) (data <-> world; a function point stays a function), box(), window() -> { q, c }, region(pad 0.6), show({ runTime 1,
-    parts }), hide(), setWindow({ q, c, qTicks, cTicks }, { runTime 1.2 }) (everything drawn from data follows), moveTo(box, { runTime }),
-    qLabels(on) / qLabelsOn(), ticks() -> [{ axis, v, text, shown }], numSize(), mobs, children, destroy(),
-    curve(src, { schedule | production, color, width 3, from, to, label, labelAt, labelDir, dash, opacity, samples 160, z 5 }) -> C
-       src: a key ('mc'), a function (q) => c (give from/to), [[q, c]..] (smoothed), or { param: (t) => [q, c], t: [t0, t1] };
+    parts }), hide() (everything the axes own: curves, dots and guides too), setWindow({ q, c, qTicks, cTicks }, { runTime 1.2 })
+    (everything drawn from data follows), moveTo(box, { runTime }), qLabels(on) / qLabelsOn(), ticks() -> [{ axis, v, text, shown }],
+    numSize(), mobs, children, destroy(),
+    curve(src, { schedule | production, color, width 3, from, to, label, labelAt, labelDir, dash, opacity, samples 160, z 5, live }) -> C
+       src: a key ('mc' | 'tp' | 'mp'...), a function (q) => c (give from/to), [[q, c]..] (smoothed), or { param: (t) => [q, c], t: [t0, t1] };
+       live: true (a function source) re-samples every frame (120 samples) and may read lesson state; from / to may be functions; the
+       curve notices a change within a frame and stops sampling when hidden.
        C: show({ runTime 1.2 }), hide(), set({ color, opacity, width, dash }), flash(), at(q), point(q) (world function point),
-       morphTo(src, { runTime 1.2 }) (each sample tweens; afterwards the curve is the new source), mob, label, fn, mobs.
+       morphTo(src, { runTime 1.2, label }) (each sample tweens; afterwards the curve is the new source; with label the old label
+       cross-fades to the new one), mob, label, fn, mobs.
        Curves are clipped to the plot area and include the table rows, step midpoints and minima as exact sample points.
     dots(points, { color, r 5, names, nameDir }) -> { show({ lag }), hide(), dot(i), dots, names, point(i), mobs };
     point(id, pt, { name, color white, r, nameDir }); legs(p, q, { run: { color, label }, rise: { color, label } }) (a label may be
-       (values) => KaTeX); vline(q, { color gray, dash, label, to }), hline(c, { to }); brace(q, cLow, cHigh, { color, label, side });
-       marker(q, c, 'up' | 'down', { color, length }); spot(id, pt) (an invisible 2 px target data-spot="<id>" kept at the data point).
+       (values) => KaTeX); vline(q, { color gray, dash, label, to }), hline(c, { to }) (q / c may be functions, re-read every frame; a
+       label may be a function (value) => KaTeX, re-written when it changes); brace(q, cLow, cHigh, { color, label, side }) (q, cLow,
+       cHigh may be functions; label may be (q, cLow, cHigh) => KaTeX); marker(q, c, 'up' | 'down', { color, length });
+       spot(id, pt) (an invisible 2 px target data-spot="<id>" kept at the data point). [data-axis-break="<id>"] is the zigzag.
   MICRO.panels(scene, { totals (an axes to adopt or axes opts), units (axes opts, box always (0,0)-(10,6)), layout 'auto' | 'side' |
        'stack', insets }) -> { totals, units, layout, show({ runTime }), hide(), setQ([q0, q1], o), slot(name), region(pad), mobs }.
        'auto' is side when the free stage is at least as wide as tall (totals at (−12.4,0)-(−2.4,6)), else stack (totals at
        (0,7.6)-(10,13.6), its quantity numbers and title hidden).
   MICRO.table(scene, { id 'tbl', cols: [{ id, head, color, fmt, values }], rows: [{ id, cells }], marginal: [{ id, of, head, color gold,
-       values 'auto' | [..], fmt, sign }], window 4 (3 under 700 px), start, narrowCols, place 'auto' | 'right' | 'top' | 'center',
-       pager false, size, offset }) -> T  The first column is the quantity column. Under 700 px at most 3 columns show (a marginal
-       column counts), 3 rows, no cell off stage. null cells show a gray "?" until filled (from `values` or the value passed).
+       values 'auto' | [..], fmt, sign, perUnit true }], window 4 (3 under 700 px), start, narrowCols, place 'auto' | 'right' | 'top' |
+       'center', pager false, size, offset }) -> T  The first column is the quantity column. A marginal column is the change of its
+       `of` column between rows divided by the change of the quantity column (per unit, as S.steps), so uneven steps (wheat bushels 0,
+       19, 36) read $200 / 19 = $10.53; perUnit: false gives the raw difference (and a marginal of the quantity column itself is
+       always raw). At most 5 columns show on a laptop and 3 under 700 px, every drawn column counted, marginal ones too (narrowCols
+       names the ones to try first); 3 rows, no cell off stage. null cells show a gray "?" until filled (from `values` or the value passed).
        show({ runTime, lag }), hide(), scrollTo(rowId), window(), page(dir), highlight(rowId | null), highlighted(), fill(rowId, colId,
-       value?), fillCol(colId, { lag }), addCol(col), hideCol(colId), value(rowId, colId), text(rowId, colId), cols(), rows(),
+       value?), fillCol(colId, { lag }), addCol(col), hideCol(colId), value(rowId, colId), text(rowId, colId), cols() (data columns
+       showing), shown() (every drawn column, marginal ones included), rows(),
        arrows(marginalId) -> { show({ lag }), hide(), set(i, tex), flash(i), value(i), text(i) } (i = step index: the gap between
-       rows i and i + 1), drop(rowId, ax, { q, c, name, color }), dropAll(ax, { q, c, names, lag, color }), dropArrow(marginalId, i, ax),
-       dropped(colId) -> { dots, names, dot(i), mobs }, cell(rowId, colId) -> { x, y, w, h } (stage px), mark(rowId, colId) (blue frame),
-       strike(rowId, colId) -> Anim, rect(), region(pad), inset(), destroy(), mobs. DOM hooks: the frame has data-table="<id>", each
-       row an invisible 2 px target data-row="<rowId>" (data-table too); pager keys are [data-page="-1"] and [data-page="1"].
-  MICRO.cursor(target (ax | panels), { id 'q', q, range, snap 0 | number | 'table', schedule, guess false, color, marks [key | { fn,
-       color }], readout [{ id, tex, value: key | (q) => number, color, fmt }] (default fmt 'cents' for mc avc atc afc, else 'money'),
-       readoutPlace, compare [keyA, keyB], gap [keyHigh, keyLow, { color, label }], chord { key, run }, trend key, keyStep (data units) })
+       rows i and i + 1), drop(rowId, ax, { q, c, name, color }), dropAll(ax, { q, c, names, lag, color }), dropArrow(marginalId, i, ax)
+       (the marginal value at the step's midpoint; a production table's first column is the workers), dropped(colId) -> { dots, names,
+       dot(i), mobs }, cell(rowId, colId) -> { x, y, w, h } (stage px), mark(rowId, colId) (blue frame), strike(rowId, colId) -> Anim,
+       rect(), region(pad), inset(), destroy(), mobs (marks and strikes included). DOM hooks: the frame has data-table="<id>", each
+       row an invisible 2 px target data-row="<rowId>" (data-table too); pager keys are [data-page="-1"] and [data-page="1"] (44 px).
+  MICRO.cursor(target (ax | panels), { id 'q', q, range, snap 0 | number | 'table', schedule (an S or a production P), guess false,
+       color, marks [key | { fn, color }], readout [{ id, tex, value: key | (q) => number, color, fmt }] (default fmt 'cents' for mc avc
+       atc afc, 'num' for tp mp, else 'money'), readoutPlace, compare [A, B] (each a schedule key or { tex, fn: (q) => number, color }),
+       chip (q) => text (a gray-framed text chip, at most 32 characters, through the lesson's tint list; not with compare), gap [keyHigh,
+       keyLow, { color, label }], chord { key, run }, trend key, keyStep (data units) })
+    With a production schedule the keys 'tp' (totals panel) and 'mp' (per-unit panel) work in marks, readouts and chord; the handle's
+    aria-valuetext reads "L = 4.5, MPL 11" and the chord's rise is output units ("+11").
     -> cur: q(), setQ(q) (instant, silent), toQ(q, { runTime }) (a sweep, no events), handle (CH10.handle on the per-unit panel's
-    quantity axis), readout (CH10.readout or null), compareText(), on('change' | 'release', ({ q })), releases [{ q, moved }], lock(),
-    unlock(), locked, show(), hide(), region(pad), inset(), destroy(), mobs. The cursor is on stage as soon as it is made, like
-    CH10.handle; show() fades in the readout and anything hidden. [data-compare] is the chip's element.
+    quantity axis), readout (CH10.readout or null), compareText(), chipText(), chordRise(), on('change' | 'release', ({ q })),
+    releases [{ q, moved }], lock(), unlock(), locked, show(), hide(), region(pad), inset(), destroy(), mobs. The cursor is on stage as
+    soon as it is made, like CH10.handle; show() fades in the readout and anything hidden. [data-compare] / [data-chip] is the chip.
     Guess mode (the W widget contract, so ctx.ask(cur) works): draft (undefined until the first release), setDraft(q), onChange,
     judge(truth, tol) -> 'right' | 'wrong', reveal(truth, { tol, label, markWrong false, runTime 1 }) -> Anim (a blue line at the
     truth, a green check beside the handle within tol, no cross unless markWrong; the yellow line stays), judged(), truthMobs.
   MICRO.priceLine(target (ax | panels | firmMarket), { id 'p', p, color pink, label 'P = MR = D', drag false, snap 0.5, range, guess,
        schedule, hidden false, keyStep }) -> pl: p(), setP(p), toP(p, { runTime }), handle (null when static), on('change' | 'release',
-    ({ p })), releases, lock(), unlock(), optimum() (a data-point function (S.qAtPrice(p), p) for ax.dots / ax.point / ax.spot),
-    optimumQ(), mark('breakEven' | 'shutDown', { label, runTime }) -> Anim, markValue(kind), guess mode as the cursor (dollars),
-    show(), hide(), region(pad), destroy(), mobs. The handle sits on the dollar axis of the per-unit / firm panel.
+    ({ p })), releases, lock(), unlock(), optimum() (a data-point function (S.qAtPrice(p), p) for ax.dots / ax.point / ax.spot; above
+    the curve it has no Q and the dot hides), optimumQ(), mark('breakEven' | 'shutDown', { label, runTime }) -> Anim, markValue(kind),
+    guess mode as the cursor (dollars; the guessed line and its label are yellow, the truth blue; on a firmMarket both panels carry
+    the line, the handle sits on the firm panel's dollar axis), show(), hide(), region(pad), destroy(), mobs. The handle sits on the
+    dollar axis of the per-unit / firm panel; its aria-valuetext reads "P = $18, Q = 5" ("Q = n/a" above the curve).
   MICRO.profitRect(ax, { p: () => number, q: () => number, atc: (q) => number, label true, value true }) -> { show(), hide(), value()
        (signed (p − atc(q))·q), kind() -> 'profit' | 'loss' | 'break-even' | null (q = 0), mobs }  white only; live every frame.
+  MICRO.band(ax, { q: () => number, low: (q) => number, high: (q) => number, color periwinkle, opacity 0.15, outline 1.5, label null,
+       value null }) -> { show({ runTime 0.8 }), hide(), area() (= (high − low)·q), mobs, destroy() }  a rectangle from 0 to q between
+       low(q) and high(q), redrawn every frame; label (KaTeX) centered, value (a function, or true for area()) under it, by MICRO.fmt.
   MICRO.firmMarket(scene, { market: axes opts, firm: axes opts (box (0,0)-(10,6)), layout 'auto', insets }) -> { market, firm, layout,
        show(), hide(), region(pad), slot(name), priceLine(opts), mobs, destroy() }  side: market at (−12.4,0)-(−2.4,6); stack: at
-       (0,7.6)-(10,13.6). Both share the dollar window.
+       (0,7.6)-(10,13.6), where the firm's dollar title is dropped (it would sit under the market's quantity title). Both share the
+       dollar window.
 ```
 
 Notes for lesson builders:
@@ -1785,7 +1820,23 @@ Notes for lesson builders:
 - Readout rows default to dollars and cents for MC, AVC, ATC and AFC (`$27.00`) and whole dollars where possible for the totals; pass `fmt` to change.
 - A schedule's curves are smooth, but only the table rows and step midpoints are the course numbers; `S.at('mc', 3)` equals the marginal value
   exactly at a lowest point, between rows it is the smooth curve. Use `S.rows`, `S.steps` and `table.arrows(id).set(i, tex)` for the numbers in words.
-- `firmMarket` in the stacked layout puts the market's quantity numbers and title just above the firm panel, so leave the firm's dollar
-  title off in that layout. `panels` stacked hides the totals panel's quantity numbers because the two share one axis.
+- `firmMarket` in the stacked layout puts the market's quantity numbers and title just above the firm panel, so the firm's dollar title is
+  dropped automatically in that layout (the market's stays). `panels` stacked hides the totals panel's quantity numbers because the two share one axis.
+- Marginal columns are per unit: `table`'s `marginal` divides the change of its `of` column by the change of the first (quantity) column, so
+  the wheat farm's uneven bushels (0, 19, 36 ...) read $200 / 19 = $10.53 and `dropArrow` plots that at the step's midpoint. Pass `perUnit: false`
+  for the raw difference. Every drawn column counts toward the limit (5 on a laptop, 3 under 700 px), marginal ones too: with columns Q, TC, ATC and a
+  marginal MC of TC, a phone shows Q, TC and MC; name the ones you want first with `narrowCols`. `T.shown()` lists what is drawn.
+- Totals and marginals agree on screen: the drawn TC's slope equals the drawn MC at every table row and follows it closely between rows (the
+  loosest is the step where MC falls to its lowest point, within about 6% of MC's top), and the drawn TP's slope tracks MP the same way; the chord over
+  one step is exactly the step's MC or MP. MC is drawn to the last row (continued along its end slope past the last midpoint), so a cursor range up to the
+  last row reads a number; `S.qAtPrice(p)` is NaN above that curve's top, and above it `pl.optimum()` has no Q and its dot hides.
+- `S.qRising(p)` is `qAtPrice` without the shut-down clamp (the q on MC's rising branch; NaN below its lowest point), for a price below the lowest AVC.
+- `S.at('avc' | 'atc', q)` is defined between 0 and the first table row (continued along the tangent) although the curve is drawn from the first row.
+- `ax.hide()` hides everything the axes own, curves and marks included (like the other kits' `hide()`); hide the curves alone with `curve.hide()`.
+- A window that starts above $0 should say so: `cBreak: true` draws the zigzag at the foot of the cost axis; `cTicks: []` / `qTicks: []` draw no numbers
+  (and `qTicks: []` drops the corner 0). `ax.curve(fn, { live: true })` follows lesson state every frame; `curve.morphTo(src, { label })` renames as it morphs;
+  `vline` / `hline` / `brace` take functions for their positions and labels; `MICRO.band` is a live area between two curves; the cursor's `compare` takes
+  `{ tex, fn, color }` and `chip: (q) => text` makes a framed text chip; with a production schedule the cursor's marks, readouts and chord take `'tp'` and `'mp'`
+  (output units, not dollars; the handle reads "L = 4.5, MPL 11"). A guessed price line (`priceLine({ guess: true })`) is yellow, and on a `firmMarket` spans both panels.
 - Curve end labels (ATC and AVC near each other on a narrow screen) can touch; give one `labelAt` or `labelDir`.
 - Tests: `lessons/shared/test/micro.test.mjs` (Node) and `lessons/shared/test/micro-ui.test.mjs` (Chromium, drives `test/fixture-micro`).
