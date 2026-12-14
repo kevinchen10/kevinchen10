@@ -210,7 +210,7 @@
 
   beat('rect-formula', {
     learn: 'In symbols, profit = TR − TC. Per bushel that\'s P − ATC, so profit = (P − ATC) × Q: height times width.',
-    teach: 'Watch it become height × width.',
+    teach: 'Watch profit = height × width.',
     ask: 'What is the profit rectangle\'s formula?',
     answer: 'Profit = TR − TC. Per bushel that is P − ATC, so profit = (P − ATC) × Q: the rectangle\'s height times its width.',
   }, async (ctx) => {
