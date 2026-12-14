@@ -59,6 +59,10 @@ test('guide: the summary names the concepts and examples of this lesson, and nev
   for (const s of ['Voyager 1', 'Hipparchus', 'Apollo 11', 'opposite rays', 'linear pair', 'Vertical angles', 'straight angle', 'm∠', '4 × 3 ÷ 2 = 6']) assert.ok(text.includes(s), `lacks ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|\x73eeing, doing|exercise \d/i, 'never names the book or its exercises');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
+  assert.match(text, /ten frogs/, 'the follow-up puzzle: ten frogs');
+  assert.match(text, /five rows, each with four frogs/);
+  assert.match(text, /∠TUB from its name alone \(a told example\)/);
+  assert.doesNotMatch(text, /\(a teacher’s question\)/);
   assert.equal(await page.$$eval('#examples li', (e) => e.length), 5);
   await ctx.close();
 });

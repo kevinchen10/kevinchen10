@@ -536,8 +536,8 @@
   beat('names', {
     learn: 'The sign ∠ means “angle”. Name it ∠BAC or ∠CAB: a point on each side, vertex in the middle. ∠ABC would put the vertex at B.',
     teach: 'Naming an angle: the vertex in the middle.',
-    ask: 'Name the angle between the two beams with three letters, in two ways. With no figure at all: what is the vertex of ∠TUB, and what are its sides?',
-    answer: '∠BAC and ∠CAB: the vertex, A, is always the middle letter. ∠TUB has its vertex at U, the middle letter, and its sides are rays UT and UB.',
+    ask: 'Name the angle between the two beams with three letters, in two ways.',
+    answer: '∠BAC and ∠CAB: the vertex, A, is always the middle letter. Then tell one more example, with no figure at all: ∠TUB has its vertex at U, the middle letter, and its sides are rays UT and UB.',
   }, async (ctx) => {
     tints(ctx);
     ctx.say();

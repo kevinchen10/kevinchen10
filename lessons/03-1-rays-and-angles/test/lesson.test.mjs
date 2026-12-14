@@ -325,11 +325,13 @@ test('names and ba: rewritten names keep their letters (BAC to CAB to A; the que
   await ctx.close();
 });
 
-test('the vertex quiz on a bare name is gone (one practice beat only); its question lives on in the guide', async () => {
+test('the vertex quiz on a bare name is gone (one practice beat only); ∠TUB lives on in the guide as a told example', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
-  const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, ask: b.guide.ask })));
+  const g = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, ask: b.guide.ask, answer: b.guide.answer })));
   assert.ok(!g.some((b) => b.id === 'tub'));
-  assert.match(g.find((b) => b.id === 'names').ask, /∠TUB/);
+  const names = g.find((b) => b.id === 'names');
+  assert.doesNotMatch(names.ask, /TUB/, 'no question about ∠TUB');
+  assert.match(names.answer, /∠TUB has its vertex at U.*rays UT and UB/, 'told as an example');
   assert.equal(g.filter((b) => /^your-turn/.test(b.id)).length, 1);
   await ctx.close();
 });
