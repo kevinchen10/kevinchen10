@@ -1,4 +1,4 @@
-// The lesson's own numbers (pure, Node): the column's counts, R and ℓ, the pattern's areas, the fewest faces.
+// The lesson's own numbers (pure, Node): the column's counts, R and ℓ, the fewest faces.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -30,20 +30,8 @@ test('R is a pentagon of area about 6.09 in plane A; ℓ misses it at every lean
   assert.ok(lean >= 1 && lean <= FIG.RC.disk, 'the walkthrough lean counts as leaning and stays in the drag');
 });
 
-test('the pattern: six squares 9 long, lateral area 6s², a hexagon (3s²/2)√3, total 6s² + 3s²√3 ≈ 11.2 s²', () => {
-  const s = FIG.PAT.s;
-  assert.equal(FIG.PAT.squares.length, 6);
-  assert.ok(near(6 * s, 9));
-  // the hexagon stands on the plane z = 0 along its bottom side (vertices 4 and 5)
-  assert.ok(near(FIG.PAT.base[4][2], 0) && near(FIG.PAT.base[5][2], 0));
-  assert.ok(near(FIG.PAT.base[5][0] - FIG.PAT.base[4][0], s));
-  // the strip runs from -4.5 to 4.5 with the bottom square third from the left
-  assert.ok(near(FIG.PAT.base[4][0] - 2 * s, -4.5) && near(FIG.PAT.base[5][0] + 3 * s, 4.5));
-  assert.ok(near(FIG.hexArea(s), FIG.ngonArea(6, s)));
-  assert.ok(near(FIG.hexArea(1), 1.5 * Math.sqrt(3)));
-  assert.ok(near(FIG.lateralArea(1), 6));
-  assert.ok(near(FIG.totalPerS2, 6 + 3 * Math.sqrt(3)));
-  assert.equal(FIG.totalPerS2.toFixed(1), '11.2');
+test('the worked pattern of six squares and two hexagons is gone', () => {
+  for (const k of ['PAT', 'hexArea', 'lateralArea', 'totalArea', 'totalPerS2']) assert.equal(FIG[k], undefined, k);
 });
 
 test('your turn: a triangular prism and a solid of four triangles, 5 apart; the booth is 3 by 3 by 7', () => {

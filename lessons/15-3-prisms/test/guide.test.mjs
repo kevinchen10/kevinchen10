@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 37;
+const BEATS = 28;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -48,10 +48,10 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['Devils Postpile', '60 feet', '18', 'oblique pentagonal prism', 'right hexagonal prism', '6s²', '(3s²/2)√3', '6s² + 3s²√3 ≈ 11.2 s²',
-    'Ollie', 'Alice', '3n edges', 'Equilateral Triangle Area Corollary']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['Devils Postpile', '60 feet', '18', 'oblique pentagonal prism', 'right hexagonal prism',
+    'Ollie', 'Alice', '3n edges']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 10);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);
   await ctx.close();
 });
 

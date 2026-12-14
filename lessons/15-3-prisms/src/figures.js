@@ -1,6 +1,6 @@
 // Figures for "Prisms": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and the
 // lesson's own numbers: the rock columns, the two parallel planes with the pentagon R and the line ℓ, the cube, the match box
-// and its label, the pattern of six squares and two regular hexagons, Ollie and Alice's solids, and the booth of the teaser.
+// and its label, Ollie and Alice's solids, and the booth of the teaser.
 // Pure numbers are also exported for Node (module.exports) so the tests can pin them.
 (function (root) {
   const K = {
@@ -77,21 +77,6 @@
   // the label's panels are as wide as a side of the hexagon (a regular hexagon's side equals its radius)
   const labelStrip = { panels: 6, w: BOX.r, h: BOX.label[1] - BOX.label[0] };
 
-  // ---------------------------------------------------------------- the pattern: six squares and two regular hexagons
-  // A right hexagonal prism of side s lying on its bottom lateral face lat4 (in the plane z = 0); its bases stand in the
-  // planes y = Y0 and y = Y0 + s. Unfolded, the strip of squares runs from x = -4.5 to 4.5 with lat4 third from the left,
-  // and the hexagons hang from lat4's two other edges.
-  const PAT = { s: 1.5 };
-  PAT.cx = -0.75; PAT.y0 = -0.75; PAT.cz = PAT.s * Math.sqrt(3) / 2;
-  PAT.base = [0, 1, 2, 3, 4, 5].map((i) => [PAT.cx + PAT.s * Math.cos(60 * i * RAD), PAT.y0, PAT.cz + PAT.s * Math.sin(60 * i * RAD)]);
-  PAT.vec = [0, PAT.s, 0];
-  PAT.hinges = { lat3: ['lat4', 4, 10], lat2: ['lat3', 3, 9], lat5: ['lat4', 5, 11], lat0: ['lat5', 0, 6], lat1: ['lat0', 1, 7], base: ['lat4', 4, 5], top: ['lat4', 10, 11] };
-  PAT.squares = ['lat3', 'lat2', 'lat4', 'lat5', 'lat0', 'lat1'];
-  const hexArea = (s) => 6 * (s * s / 4) * Math.sqrt(3);        // six equilateral triangles of side s
-  const lateralArea = (s) => 6 * s * s;
-  const totalArea = (s) => lateralArea(s) + 2 * hexArea(s);    // 6s² + 3√3 s²
-  const totalPerS2 = totalArea(1);                             // ≈ 11.196
-
   // ---------------------------------------------------------------- your turn: the triangular prism and the four triangles
   const YT = { side: 2.5, h: 3, gap: 5 };
   YT.r = YT.side / Math.sqrt(3);
@@ -104,7 +89,7 @@
   const BOOTH = { corner: [-1.5, -1.5, 0], dims: [3, 3, 7], people: 22 };
 
   const FIG = { K, ngon, ngonArea, COL, COLUMNS, count, COL_EDGES, RC, areaR, vecOf, insidePoly, TRACE_PTS, RO, CUBE, BOX, labelStrip,
-    PAT, hexArea, lateralArea, totalArea, totalPerS2, YT, BOOTH };
+    YT, BOOTH };
   if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
   root.FIG = FIG;
 })(typeof window !== 'undefined' ? window : globalThis);

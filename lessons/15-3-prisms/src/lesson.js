@@ -37,7 +37,6 @@
     const q = pts.map((x) => v.project(P3(x)));
     return [Math.min(...q.map((a) => a[0])) - p, Math.min(...q.map((a) => a[1])) - p, Math.max(...q.map((a) => a[0])) + p, Math.max(...q.map((a) => a[1])) + p];
   };
-  const union = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
   const viewAs = (sp, o) => { const v = sp.view(); return CH15.view({ yaw: o.yaw, pitch: o.pitch, scale: v.scale, at: v.at }); };
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
@@ -623,168 +622,6 @@
     await ctx.play(AnimGroup([S.mbox.flashFace('base'), S.mbox.flashFace('top')]));
   });
 
-  // ================================================================== the pattern of six squares and two regular hexagons
-  const PAT = FIG.PAT;
-  // the folded prism is seen across its axis (the axis runs along y, away from the viewer at yaw 0)
-  const FOLD_VIEW = { yaw: -60, pitch: 25 };
-  const eqsOf = (ctx) => CH10.eqs(ctx.scene, { size: ctx.narrow ? 18 : 23, gap: ctx.narrow ? 6 : 10, width: 330, maxNarrow: 4 });
-  // the flat pattern seen from above and the folded solid seen from the side, in one frame
-  const patternBox = (sp) => {
-    // the flat pattern's box, taken once while it lies flat (later beats frame it while it is folded)
-    const flat = S.flatBox || (S.flatBox = boxOf(sp, S.patNet.pts3(), 0.5, viewAs(sp, { yaw: 0, pitch: 90 })));
-    const folded = boxOf(sp, S.patPrism.V3(), 0.8, viewAs(sp, FOLD_VIEW));
-    return union(flat, folded);
-  };
-  const squareSide = (k, i) => () => { const P = S.patNet.pts3s(k); return P[i]; };
-  beat('pattern', {
-    learn: 'This pattern has six squares, each with side $s$, and two regular hexagons. Cut out, it can be folded into a polyhedron.',
-    teach: 'Six squares with side s, two hexagons.',
-    ask: 'What is the pattern made of?',
-    answer: 'Six squares in a row, each with side s, and two regular hexagons hanging from the third square. Cut out, it folds into a polyhedron.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    ctx.say();
-    const sp = newSpace(ctx, { yaw: 0, pitch: 90 });
-    S.patPrism = sp.prism(PAT.base, PAT.vec, { hidden: 'dash' });
-    S.patNet = sp.net(S.patPrism, { root: 'lat4', hinges: PAT.hinges, view: { yaw: 0, pitch: 90 } });
-    S.patNet.setT(1);
-    const on = S.patNet.mobs.filter((m) => m.scene);
-    if (on.length) ctx.scene.remove(...on);
-    S.dimS = [sp.dim(squareSide('lat4', 0), squareSide('lat4', 1), 's'), sp.dim(squareSide('lat1', 1), squareSide('lat1', 2), 's')];
-    camNow(ctx, patternBox(sp));
-    await ctx.play(S.patNet.show({ runTime: 1.4, lag: 0.1 }));
-    await ctx.play(AnimGroup(S.dimS.map((d) => d.show({ runTime: 0.5 }))));
-  });
-
-  const FOLD_OPTS = [{ id: 'rhex', text: 'A right hexagonal prism' }, { id: 'ohex', text: 'An oblique hexagonal prism' }, { id: 'cube', text: 'A cube' }];
-  const FOLD_SAY = {
-    rhex: 'Yes. The hexagons become the bases and the squares the lateral faces, which meet the bases at right angles: a right prism.',
-    ohex: 'Square faces have right angles, so the lateral edges stand perpendicular to the bases: a right hexagonal prism.',
-    cube: 'A cube has six square faces and nothing else. Here the hexagons become the bases: a right hexagonal prism.',
-  };
-  beat('fold-q', {
-    learn: 'What polyhedron does the pattern fold into? Tap one of the three boxes below.',
-    teach: 'Tap one of the three boxes naming a solid.',
-    ask: 'What polyhedron does the pattern fold into?',
-    answer: 'A right hexagonal prism: the hexagons become its bases and the six squares its lateral faces; square corners make the lateral edges perpendicular to the bases.',
-  }, async (ctx) => {
-    ctx.say();
-    const sp = S.sp;
-    const w = (S.opts = options(ctx, FOLD_OPTS));
-    await ctx.play(cam(ctx, patternBox(sp), { bottom: w.inset().bottom }, 0.6));
-    const pulse = (m) => E.Succession([paint(m, K.light, 0.45, 0.4), E.Transform(m, { fillOpacity: 0 }, { runTime: 0.4 })]);
-    await ctx.play(AnimGroup([pulse(S.patNet.face('base')), pulse(S.patNet.face('top'))]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'rhex' });
-    ctx.say(FOLD_SAY[g] || FOLD_SAY.rhex, 'A right hexagonal prism.');
-    await ctx.play(w.reveal('rhex'));
-    // the hexagons turn teal (they become the bases) and the squares violet (the lateral faces), then it folds up
-    await ctx.play(AnimGroup([...S.dimS.map((d) => d.hide({ runTime: 0.3 })), paint(S.patNet.face('base'), K.teal, 0.3, 0.5), paint(S.patNet.face('top'), K.teal, 0.3, 0.5),
-      ...PAT.squares.map((k) => paint(S.patNet.face(k), K.peri, 0.25, 0.5))]));
-    const folded = boxOf(sp, S.patPrism.V3(), 0.8, viewAs(sp, FOLD_VIEW));
-    await ctx.play(AnimGroup([S.patNet.fold({ runTime: 2.4, view: FOLD_VIEW }), cam(ctx, folded, { bottom: w.inset().bottom }, 2.4)]));
-  });
-
-  const LAT_TEX = `\\text{lateral area} = ${col(K.peri, '6s^2')}`;
-  beat('lat-area', {
-    learn: 'Unfold it again. Its lateral faces are the six squares, each with area $s^2$, so its lateral area is $6s^2$.',
-    teach: 'Lateral area: $6s^2$.',
-    ask: 'What is the lateral area of the folded prism?',
-    answer: '6s²: its lateral faces are the six squares, and each has area s² (a square with side s).',
-  }, async (ctx) => {
-    ctx.say();
-    const sp = S.sp;
-    await ctx.play(S.opts.hide());
-    S.opts = null;
-    const q = (S.eq = eqsOf(ctx));
-    await ctx.play(cam(ctx, patternBox(sp), q.inset(), 0.6));
-    await ctx.play(S.patNet.unfold({ runTime: 2 }));
-    await ctx.play(AnimGroup(S.dimS.map((d) => d.show({ runTime: 0.4 }))));
-    await ctx.play(LaggedStart(PAT.squares.map((k) => paint(S.patNet.face(k), K.peri, 0.25, 0.4)), { lagRatio: 0.4 }));
-    await ctx.play(q.add(LAT_TEX, { id: 'lat-line' }).anim);
-  });
-
-  const hexP = (i) => () => S.patNet.pts3s('base')[i];
-  const hexC = () => { const Q = S.patNet.pts3s('base'); return [0, 1, 2].map((j) => Q.reduce((s, p) => s + p[j], 0) / Q.length); };
-  beat('hex-how', {
-    learn: 'Now one base. We know how to find a triangle’s area, but not a hexagon’s. How could we cut this hexagon into triangles?',
-    teach: 'Ask: how to cut it into triangles?',
-    ask: 'We can find the area of a triangle. How could a regular hexagon be cut into triangles?',
-    answer: 'With lines through its center, joining opposite corners: they cut it into six triangles, one under each side.',
-  }, async (ctx) => {
-    ctx.say();
-    const sp = S.sp;
-    await ctx.play(paint(S.patNet.face('base'), K.teal, 0.3));
-    S.hexC = sp.point(hexC, { size: 4 });
-    await ctx.play(S.hexC.show({ runTime: 0.4 }));
-  });
-
-  beat('hex-split', {
-    learn: 'Lines through the center cut it into six equilateral triangles, as in the lesson on regular polygons. Their sides match the squares’: $s$.',
-    teach: 'Six equilateral triangles, side s.',
-    ask: 'What do lines through its center cut a regular hexagon into?',
-    answer: 'Six equilateral triangles: as the lesson on regular polygons showed, each has a 60° angle between two equal radii, so it is equilateral. Its outer side is a side of the hexagon, which matches the squares’ side s.',
-  }, async (ctx) => {
-    ctx.say();
-    const sp = S.sp;
-    const P = hexP, C = hexC;
-    S.hexLines = [0, 1, 2].map((i) => sp.seg(P(i), P(i + 3), { color: K.muted, width: 1.5 }));
-    await ctx.play(LaggedStart(S.hexLines.map((l) => l.show({ runTime: 0.5 })), { lagRatio: 0.5 }));
-    const tris = [0, 1, 2, 3, 4, 5].map((i) => sp.poly([C, P(i), P((i + 1) % 6)], { color: K.muted, width: 1, fill: K.light, fillOpacity: 0.4 }));
-    await ctx.play(E.Succession(tris.map((t) => E.Succession([t.show({ runTime: 0.2 }), E.Wait(0.1), t.hide({ runTime: 0.2 })]))));
-    tris.forEach((t) => t.destroy());
-  });
-
-  const HEX0 = `\\text{one base} = ${col(K.teal, '6 \\cdot \\tfrac{s^2}{4}\\sqrt3')}`;
-  const HEX1 = `\\text{one base} = ${col(K.teal, '\\tfrac{3s^2}{2}\\sqrt3')}`;
-  beat('hex-area', {
-    learn: 'Each triangle has area $\\tfrac{s^2}{4}\\sqrt3$, by the Equilateral Triangle Area Corollary. So one base has 6 times that.',
-    teach: 'One base: $6 \\cdot \\tfrac{s^2}{4}\\sqrt3$.',
-    ask: 'What is the area of one hexagonal base?',
-    answer: 'Each equilateral triangle with side s has area (s²/4)√3 (the Equilateral Triangle Area Corollary), so the hexagon has 6 · (s²/4)√3.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(S.eq.add(HEX0, { id: 'hex-line' }).anim);
-  });
-
-  beat('hex-simplify', {
-    learn: 'Since $\\tfrac64 = \\tfrac32$, $6 \\cdot \\tfrac{s^2}{4}$ is $\\tfrac{3s^2}{2}$. So the area of one base is $\\tfrac{3s^2}{2}\\sqrt3$.',
-    teach: 'One base: $\\tfrac{3s^2}{2}\\sqrt3$.',
-    ask: 'How does 6 · (s²/4)√3 simplify?',
-    answer: '6/4 = 3/2, so 6 · (s²/4)√3 = (3s²/2)√3.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(S.eq.replace('hex-line', HEX1, { runTime: 1.2 }));
-  });
-
-  const TOT0 = '\\text{total area} = \\phantom{0}';
-  const TOT1 = `\\text{total area} = ${col(K.peri, '6s^2')} + 2 \\cdot ${col(K.teal, '\\tfrac{3s^2}{2}\\sqrt3')}`;
-  const TOT2 = `\\text{total area} = ${col(K.peri, '6s^2')} + ${col(K.teal, '3s^2\\sqrt3')}`;
-  beat('total', {
-    learn: 'For the total area, add the two hexagons to the six squares: $6s^2 + 2 \\cdot \\tfrac{3s^2}{2}\\sqrt3$.',
-    teach: 'Total area: the squares plus two hexagons.',
-    ask: 'How is the total area of the folded prism made up?',
-    answer: 'The lateral area plus the two bases: 6s² + 2 · (3s²/2)√3.',
-  }, async (ctx) => {
-    ctx.say();
-    const q = S.eq;
-    await ctx.play(paint(S.patNet.face('top'), K.teal, 0.3));
-    await ctx.play(q.add(TOT0, { id: 'tot' }).anim);
-    await ctx.play(q.replace('tot', TOT1, { extra: ['lat-line', 'hex-line'], runTime: 1.4 }));
-  });
-
-  beat('total-sum', {
-    learn: '$2 \\cdot \\tfrac32$ is 3, so the total area is $6s^2 + 3s^2\\sqrt3$: about 11.2 times the area $s^2$ of one square.',
-    teach: 'Total area: $6s^2 + 3s^2\\sqrt3$.',
-    ask: 'What is the total area of the folded prism?',
-    answer: '6s² + 3s²√3 (since 2 · 3/2 = 3), about 11.2 s².',
-  }, async (ctx) => {
-    ctx.say();
-    const q = S.eq;
-    await ctx.play(q.replace('tot', TOT2, { runTime: 1.2 }));
-    await ctx.play(q.note('\\approx 11.2\\,s^2', { id: 'tot-n', near: 'tot' }).anim);
-  });
-
   // ================================================================== your turn: the fewest faces
   const YT = FIG.YT;
   const ytPts = () => [...YT.prism.base, ...YT.prism.base.map((p) => v3.add(p, YT.prism.vec)), ...YT.pyramid.base, YT.pyramid.apex,
@@ -936,7 +773,6 @@
 
   root.LESSON = {
     title: 'Prisms', beats,
-    tint: [['R', K.teal], ['bases', K.teal, 'text'], ['base', K.teal, 'text'], ['lateral faces', K.peri, 'text'], ['lateral area', K.peri, 'text'],
-      ['6s^2', K.peri, 'tex'], ['\\tfrac{3s^2}{2}\\sqrt3', K.teal, 'tex'], ['3s^2\\sqrt3', K.teal, 'tex']],
+    tint: [['R', K.teal], ['bases', K.teal, 'text'], ['base', K.teal, 'text'], ['lateral faces', K.peri, 'text'], ['lateral area', K.peri, 'text']],
   };
 })(window);

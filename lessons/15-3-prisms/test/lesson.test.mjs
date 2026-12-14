@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 28;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -180,21 +180,16 @@ test('tilt: R and the top face both read 6.09; Continue opens only after ℓ sta
   await ctx.close();
 });
 
-test('the label and the pattern: a hexagon label is explained; the pattern folds into a right hexagonal prism; total 6s² + 3s²√3 ≈ 11.2 s²', async () => {
+test('the label: a hexagon label is explained; the worked pattern of squares and hexagons is gone, so the your-turn follows the definitions', async () => {
   const a = await guessWith(LAPTOP, 'label-q', 'hex');
   assert.match(await captionOf(a.page), /^The hexagons are the box’s bases, and the label doesn’t cover them/);
   await a.ctx.close();
-  const b = await guessWith(LAPTOP, 'fold-q', 'cube');
-  assert.match(await captionOf(b.page), /^A cube has six square faces and nothing else/);
-  await b.ctx.close();
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'total-sum')); await settle(page); await page.waitForTimeout(400);
-  assert.match(await captionOf(page), /is 3, so the total area is .*about 11\.2 times the area/);
-  const t = await readout(page);
-  assert.match(t, /lateralarea=6s2/);
-  assert.match(t, /onebase=23s2​?√?3|onebase=2\s*3s2/);
-  assert.match(t, /totalarea=6s2\+3s23/);
-  assert.match(t, /≈11\.2s2/);
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  for (const id of ['pattern', 'fold-q', 'lat-area', 'hex-how', 'hex-split', 'hex-area', 'hex-simplify', 'total', 'total-sum']) assert.ok(!ids.includes(id), `${id} is gone`);
+  assert.equal(ids[ids.indexOf('lateral-def') + 1], 'your-turn');
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
+  assert.doesNotMatch(all, /11\.2|six squares|3s²√3/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -220,8 +215,8 @@ test('first-timer order, the cards with their names, no confession, US spelling'
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
   const order = ['postpile', 'edges-q', 'column', 'par-edges', 'need', 'setup', 'slide-q', 'line-l', 'recipe', 'prism-def', 'tilt', 'bases', 'lateral-q',
-    'lateral-faces', 'lateral-edges', 'right-oblique', 'name-q', 'column-name', 'cube-prism', 'matches', 'label-q', 'lateral-def', 'pattern', 'fold-q',
-    'lat-area', 'hex-how', 'hex-split', 'hex-area', 'hex-simplify', 'total', 'total-sum', 'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
+    'lateral-faces', 'lateral-edges', 'right-oblique', 'name-q', 'column-name', 'cube-prism', 'matches', 'label-q', 'lateral-def',
+    'your-turn', 'your-turn-why', 'resolve', 'takeaway', 'teaser'];
   for (let i = 1; i < order.length; i++) before(order[i - 1], order[i]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
