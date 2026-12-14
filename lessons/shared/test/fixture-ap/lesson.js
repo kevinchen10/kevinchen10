@@ -136,5 +136,24 @@
     window.__t = { Q, arr };
   });
 
+  // AP.area: (2x + 3)(x + 4) as a rectangle, x drawn as 2.5
+  beat('area', async (ctx) => {
+    ctx.say('An area.', 'Look.');
+    ctx.frameNow([-2, -2, 10, 8.4]);
+    const TILE = [['2x^2', '8x'], ['3x', '12']];
+    const A = AP.area(ctx.scene, { at: [0, 0], across: [{ tex: '2x', len: 5 }, { tex: '3', len: 3 }], up: [{ tex: 'x', len: 2.5 }, { tex: '4', len: 4 }], tile: (i, j) => TILE[i][j] });
+    await ctx.play(A.show());
+    window.__t = { A };
+  });
+
+  // AP.area: √2 · (3 + 5), to merge into 8√2
+  beat('area-root', async (ctx) => {
+    ctx.say('Like roots.', 'Look.');
+    ctx.frameNow([-1.6, -1.6, 9.6, 3.2]);
+    const A = AP.area(ctx.scene, { up: [{ tex: '\\sqrt2', len: 1.414 }], across: [{ tex: '3', len: 3 }, { tex: '5', len: 5 }], tile: (i) => (i ? '5\\sqrt2' : '3\\sqrt2') });
+    await ctx.play(A.show());
+    window.__t = { A };
+  });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();
