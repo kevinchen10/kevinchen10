@@ -95,3 +95,18 @@ test('an unknown course is refused', () => {
   assert.throws(() => execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' }));
   assert.equal(existsSync(join(dir, 'index.html')), false);
 });
+
+test('a lesson with course "ap" gets src/ap.css after style.css; a Geometry lesson does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
+  cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', course: 'ap', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: null }));
+  execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const css = readFileSync(join(root, 'src/ap.css'), 'utf8').trim();
+  const style = readFileSync(join(root, 'src/style.css'), 'utf8').trim();
+  assert.ok(html.includes(css), 'ap.css is inlined');
+  assert.ok(html.indexOf(css) > html.indexOf(style), 'after style.css');
+  assert.ok(html.indexOf(css) < html.indexOf('</style>', html.indexOf(style)), 'in the same build-time style block');
+  buildFixture();
+  assert.ok(!readFileSync(join(root, 'test/fixture/index.html'), 'utf8').includes(css), 'not in a lesson without the course');
+});

@@ -1,0 +1,40 @@
+/* Algebra 2 & Precalculus course styles (src/ap-*.js). The build appends this file to the style block of lessons whose
+   lesson.config.json says "course": "ap" only, so Geometry's pages are unchanged. Nothing is injected at runtime. */
+
+/* AP.answer (ap-answer.js): the expression block in #labels. ap-answer.js sets only its place and size. */
+#labels .ap-ans { position: absolute; z-index: 2; left: 0; top: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  padding: 0 0 0 10px; background: #000; pointer-events: auto; color: #fff; font-family: var(--text-serif); font-size: 19px;
+  line-height: 1.3; white-space: normal; }
+#labels .ap-ans.ap-dock { padding: 6px 0 0; }
+#labels .ap-ans .ap-prompt { flex: 0 0 auto; }
+#labels .ap-ans .ap-ans-in { flex: 0 0 auto; box-sizing: border-box; width: 100%; height: 44px; padding: 0 10px; margin: 0;
+  font: 22px/1 var(--text-serif); color: #fff; background: #000; border: 1.3px solid #888888; border-radius: 0; outline: none;
+  caret-color: #fff; }
+#labels .ap-ans .ap-ans-in:focus { border-color: #fff; }
+#labels .ap-ans.done .ap-ans-in { border-color: #83c167; }
+#labels .ap-ans .ap-prev { flex: 0 0 auto; min-height: 1.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#labels .ap-ans .ap-prev .katex { font-size: 1.1em; }
+#labels .ap-ans .ap-prev.bad { color: #888888; font-size: 0.85em; white-space: normal; }
+#labels .ap-ans .ap-msg { flex: 0 0 auto; min-height: 1.3em; }
+#labels .ap-ans .ap-mark { font-weight: bold; }
+#labels .ap-ans .ap-mark.right { color: #83c167; }
+#labels .ap-ans .ap-mark.wrong { color: #fc6255; }
+#labels .ap-ans .ap-say { color: #fff; }
+#labels .ap-ans .ap-keys { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 44px; gap: 4px 6px; margin-top: auto; }
+#labels .ap-ans .ap-keys .k { --d: 4px; width: 100%; height: calc(100% - var(--d)); font: 20px/1 var(--text-serif); }
+#labels .ap-ans .ap-keys .k.ap-op { font-size: 25px; }
+#labels .ap-ans .ap-keys .k.ap-wide { grid-column: span 2; font-size: 18px; }
+#labels .ap-ans .ap-keys .k.ap-row { grid-column: 1 / -1; font-size: 17px; }
+#labels .ap-ans .ap-keys .k:disabled { --s: #888888; --t: #888888; cursor: default; }
+/* a phone held sideways: smaller type and keys, so the box, the preview and the keypad fit the panel's height */
+#labels .ap-ans.ap-side { font-size: 17px; gap: 6px; }
+#labels .ap-ans.ap-side .ap-ans-in { height: 40px; font-size: 20px; }
+#labels .ap-ans.ap-side .ap-keys { grid-auto-rows: 42px; }
+/* a phone held upright: docked at the bottom, compact */
+#labels .ap-ans.ap-dock { font-size: 16px; gap: 4px; }
+#labels .ap-ans.ap-dock .ap-ans-in { height: 36px; font-size: 18px; }
+#labels .ap-ans.ap-dock .ap-keys { grid-auto-rows: 38px; gap: 3px 4px; margin-top: 2px; }
+#labels .ap-ans.ap-dock .ap-keys .k { font-size: 17px; }
+#labels .ap-ans.ap-dock .ap-keys .k.ap-wide { font-size: 15px; }
+#labels .ap-ans.ap-teach { font-size: 22px; }

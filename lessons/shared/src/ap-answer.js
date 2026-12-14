@@ -1,5 +1,222 @@
-// AP graph kit (the expression answer and our keypad): adds to window.AP. Inlined only into lessons whose lesson.config.json says "course": "ap".
+// AP graph kit (the expression answer and our keypad): adds AP.answer to window.AP. Inlined only into lessons whose
+// lesson.config.json says "course": "ap". Uses AP.expr, AP.keepKeys (ap-plane.js), KaTeX and KEY (keys.js). Its CSS is in
+// src/ap.css.
+//
+// FINAL API
+//   AP.answer(ctx, { prompt, answer, lo, hi, hints: [[wrongText, hintText], …], fallback }) -> Promise<{ right: true, tries }>
+//     An HTML block (.ap-ans) in #labels: the prompt, a text box (.ap-ans-in, inputmode="none", so a phone shows no system
+//     keyboard; a laptop types into it as usual), a live KaTeX preview of what parses (or the parse message in gray), the
+//     message line (.ap-msg) and our keypad (.ap-keys) of KEY buttons, data-key = 7 8 9 4 5 6 1 2 3 0 . x ^ √ π ( ) / + − ± ⌫,
+//     plus Check (data-key="check", disabled until the box parses) and, in teaching mode, Show answer (data-key="show").
+//     √ types "√(", ± wraps the whole answer in −( … ) or takes that wrap off again, ⌫ deletes before the caret.
+//     Judging (Enter in the box, or Check): right if AP.expr.same(input, answer, { lo, hi }): a green ✓, the box locks and the
+//     promise resolves. Same as a hint's wrongText: a red ✗ and that hint in white. Anything else: a red ✗ and fallback.
+//     A box that does not parse is never judged. Keys typed in the box stay in it (AP.keepKeys): ←/→ move the caret,
+//     Space types a space, Enter judges; none of them reaches the player.
+//     The promise also carries, at once:
+//       insets: { right } (a laptop or a phone held sideways: a side panel at the stage's right, inside the edge zone) or
+//               { bottom } (a phone held upright: docked at the bottom, above the subtitle). Frame the figure with
+//               ctx.frameNow(region, { insets }) so it stays clear of the block.
+//       el (the block), fill(text, { judge }) (types text into the box; judge: true also judges it), lock().
+//     Rebuilding the beat (Back, a resize, an instant replay) after a right answer shows it right again, without waiting.
 (function (root) {
   const AP = root.AP || (root.AP = {});
-  if (typeof module !== 'undefined' && module.exports) module.exports = AP;
+  const MINUS = '−';
+  const KEYS = [
+    ['7', '8', '9', 'x', '^', '√'],
+    ['4', '5', '6', '(', ')', 'π'],
+    ['1', '2', '3', '+', '−', '/'],
+    ['0', '.', '±', '⌫', 'check'],
+  ];
+  const INSERT = { '√': '√(' };
+  const OPS = new Set(['+', '−', '±', '^', '.']); // glyphs the text face draws small
+  const LABEL = { check: 'Check', show: 'Show answer' };
+  const ARIA = { '⌫': 'Delete', '±': 'Negate the whole answer', '√': 'Square root', '^': 'Power', '−': 'Minus' };
+  const pretty = (s) => String(s).replace(/-/g, MINUS);
+
+  // "−(…)" whose outer parentheses match each other: the inside; otherwise null
+  function unwrapNeg(v) {
+    const m = /^\s*[−-]\s*\((.*)\)\s*$/.exec(v);
+    if (!m) return null;
+    let depth = 0;
+    for (const ch of m[1]) {
+      if (ch === '(') depth++;
+      else if (ch === ')' && --depth < 0) return null;
+    }
+    return depth === 0 ? m[1] : null;
+  }
+
+  // where the block goes: 'dock' (a phone held upright), 'side' (a phone held sideways: a coarse pointer in landscape; it
+  // lays the lesson out about 530 px tall, so a height test cannot tell it from a laptop) or 'panel' (a laptop)
+  function placeOf(size) {
+    if (size.h > size.w) return 'dock';
+    if (root.matchMedia && root.matchMedia('(pointer: coarse)').matches) return 'side';
+    return 'panel';
+  }
+
+  AP.answer = function (ctx, spec) {
+    const scene = ctx.scene;
+    const store = ctx.store || {};
+    const target = AP.expr.parse(spec.answer);
+    if (!target.ok) throw new Error(`AP.answer: the answer does not parse: ${spec.answer}`);
+    const range = { lo: spec.lo ?? -10, hi: spec.hi ?? 10 };
+    const hints = (spec.hints || []).map(([w, h]) => {
+      const p = AP.expr.parse(w);
+      if (!p.ok) throw new Error(`AP.answer: a hint's wrong answer does not parse: ${w}`);
+      return { ast: p.ast, text: h };
+    });
+
+    // ------------------------------------------------------------ the block
+    const place = placeOf(scene.size);
+    const el = document.createElement('div');
+    el.className = `ap-ans ap-${place}`;
+    if (ctx.mode === 'teach') el.classList.add('ap-teach');
+    const prompt = document.createElement('div');
+    prompt.className = 'ap-prompt';
+    prompt.textContent = spec.prompt || '';
+    const input = document.createElement('input');
+    input.className = 'ap-ans-in';
+    input.type = 'text';
+    for (const [k, v] of [['inputmode', 'none'], ['autocomplete', 'off'], ['autocapitalize', 'off'], ['autocorrect', 'off'], ['spellcheck', 'false'], ['aria-label', 'Your answer']]) input.setAttribute(k, v);
+    AP.keepKeys(input);
+    const prev = document.createElement('div');
+    prev.className = 'ap-prev';
+    const msg = document.createElement('div');
+    msg.className = 'ap-msg';
+    msg.setAttribute('aria-live', 'polite');
+    const keys = document.createElement('div');
+    keys.className = 'ap-keys';
+    const rows = KEYS.map((r) => r.slice());
+    if (ctx.mode === 'teach') rows.push(['show']);
+    const flat = rows.flat();
+    keys.innerHTML = flat.map((k) => KEY.html(LABEL[k] || k, k === 'check' ? 'ap-wide' : k === 'show' ? 'ap-row' : OPS.has(k) ? 'ap-op' : '')).join('');
+    const btn = {};
+    [...keys.children].forEach((b, i) => {
+      const k = flat[i];
+      b.dataset.key = k;
+      if (ARIA[k]) b.setAttribute('aria-label', ARIA[k]);
+      btn[k] = b;
+    });
+    el.append(prompt, input, prev, msg, keys);
+
+    // ------------------------------------------------------------ state
+    let tries = 0, locked = false, resolveP;
+    const promise = new Promise((r) => { resolveP = r; });
+    const parsed = () => (input.value.trim() ? AP.expr.parse(input.value) : null);
+
+    function render() {
+      const p = parsed();
+      prev.classList.toggle('bad', !!(p && !p.ok));
+      if (!p) prev.textContent = '';
+      else if (!p.ok) prev.textContent = p.msg;
+      else {
+        try { prev.innerHTML = root.katex.renderToString(`y = ${AP.expr.toTex(p.ast)}`, { throwOnError: false }); } catch (e) { prev.textContent = ''; }
+      }
+      btn.check.disabled = locked || !(p && p.ok);
+    }
+    function say(mark, text) {
+      msg.textContent = '';
+      if (!mark) return;
+      const m = document.createElement('span');
+      m.className = `ap-mark ${mark === '✓' ? 'right' : 'wrong'}`;
+      m.textContent = mark;
+      msg.append(m);
+      if (text) {
+        const s = document.createElement('span');
+        s.className = 'ap-say';
+        s.textContent = text;
+        msg.append(' ', s);
+      }
+    }
+    function lock() {
+      locked = true;
+      input.readOnly = true;
+      for (const k in btn) btn[k].disabled = true;
+      el.classList.add('done');
+    }
+    function judge() {
+      if (locked) return;
+      const p = parsed();
+      if (!p || !p.ok) return;
+      tries++;
+      if (AP.expr.same(p.ast, target.ast, range)) {
+        say('✓');
+        lock();
+        store.apAnswer = input.value;
+        resolveP({ right: true, tries });
+        return;
+      }
+      const h = hints.find((x) => AP.expr.same(p.ast, x.ast, range));
+      say('✗', h ? h.text : spec.fallback || '');
+    }
+    function setValue(v, caret) {
+      input.value = v;
+      const c = caret == null ? v.length : caret;
+      try { input.setSelectionRange(c, c); } catch (e) { /* not a text box yet */ }
+      say(null);
+      render();
+    }
+    function press(k) {
+      if (locked) return;
+      if (k === 'check') { judge(); return; }
+      if (k === 'show') { setValue(pretty(spec.answer)); judge(); return; }
+      const v = input.value;
+      let a = input.selectionStart ?? v.length;
+      const b = input.selectionEnd ?? v.length;
+      if (k === '±') {
+        const inner = unwrapNeg(v);
+        if (inner != null) setValue(inner);
+        else if (v.trim()) setValue(`${MINUS}(${v})`);
+        return;
+      }
+      if (k === '⌫') {
+        if (a === b) { if (a === 0) return; a -= 1; }
+        setValue(v.slice(0, a) + v.slice(b), a);
+        return;
+      }
+      const t = INSERT[k] || k;
+      setValue(v.slice(0, a) + t + v.slice(b), a + t.length);
+    }
+
+    input.addEventListener('input', () => { say(null); render(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); judge(); } });
+    // a key never takes the focus from the box, so a laptop's caret stays where it was
+    keys.addEventListener('pointerdown', (e) => { if (e.target.closest('.k')) e.preventDefault(); });
+    keys.addEventListener('click', (e) => {
+      const b = e.target.closest('.k');
+      if (b && !b.disabled) press(b.dataset.key);
+    });
+
+    // ------------------------------------------------------------ layout (inside the player's insets: never over the
+    // edge zones, the subtitle or the mode label)
+    const ins = scene.baseInsets || {};
+    const L = ins.left || 0, R = ins.right || 0, T = ins.top || 0, B = ins.bottom || 0;
+    const W = scene.size.w, H = scene.size.h, gap = 12;
+    let insets;
+    scene.labels.append(el);
+    if (place === 'dock') {
+      Object.assign(el.style, { left: L + 'px', width: (W - L - R) + 'px' });
+      const h = el.offsetHeight;
+      el.style.top = Math.max(T, H - B - h) + 'px';
+      insets = { bottom: h + gap };
+    } else {
+      const width = place === 'side' ? Math.round(W * 0.46) : Math.round(300 * (ctx.uiScale || 1));
+      Object.assign(el.style, { left: (W - R - width) + 'px', top: T + 'px', width: width + 'px', height: Math.max(0, H - T - B) + 'px' });
+      insets = { right: width + gap };
+    }
+    KEY.wire(keys);
+    render();
+
+    if (ctx.rebuilding && store.apAnswer !== undefined) {
+      setValue(store.apAnswer);
+      say('✓');
+      lock();
+      resolveP({ right: true, tries: 0 });
+    }
+
+    return Object.assign(promise, {
+      el, insets, lock,
+      fill(text, o = {}) { if (locked) return; setValue(text); if (o.judge) judge(); },
+    });
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

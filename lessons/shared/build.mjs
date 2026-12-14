@@ -42,10 +42,14 @@ const SHARED_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.
 
 const GUIDE_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.js', 'src/glyphs.js', 'src/keys.js', 'src/widgets.js', 'src/options.js', 'src/connect.js', 'src/proof.js', 'src/logic.js', 'src/numberline.js', 'src/angles.js', 'src/ch4.js', 'src/ch5.js', 'src/ch7.js', 'src/ch8.js', 'src/ch9.js', 'src/ch10.js', 'src/ch12.js', 'src/ch13.js', 'src/ch14.js', 'src/ch17.js', 'src/quote.js', 'src/guide-render.js'];
 
-// A course's own shared scripts, inlined right after ch17.js in the lesson and its guide. A lesson with no "course" gets
-// none, so Geometry's built pages stay exactly as they were.
+// A course's own shared scripts, inlined right after ch17.js in the lesson and its guide, and its own stylesheets, appended
+// to the lesson's style block after style.css. A lesson with no "course" gets none, so Geometry's built pages stay exactly
+// as they were.
 const COURSE_SCRIPTS = {
   ap: ['src/ap-expr.js', 'src/ap-plot.js', 'src/ap-plane.js', 'src/ap-answer.js'],
+};
+const COURSE_STYLES = {
+  ap: ['src/ap.css'],
 };
 function withCourse(list, course) {
   if (course == null) return list;
@@ -97,7 +101,8 @@ export function build(lessonDirArg) {
     ...lessonScripts(cfg.scripts),
     tag('src/main.js', readShared('src/main.js')),
   ].join('\n');
-  const css = `<style>\n${inlineKatexCss()}\n${newsreaderCss()}\n${readShared('src/style.css')}\n</style>`;
+  const courseCss = cfg.course == null ? '' : (COURSE_STYLES[cfg.course] || []).map((p) => `\n${readShared(p)}`).join('');
+  const css = `<style>\n${inlineKatexCss()}\n${newsreaderCss()}\n${readShared('src/style.css')}${courseCss}\n</style>`;
   const hasGuide = !!cfg.guide;
   let html = readShared('src/page.html')
     .replace(/<!--TITLE-->/g, () => esc(cfg.title))

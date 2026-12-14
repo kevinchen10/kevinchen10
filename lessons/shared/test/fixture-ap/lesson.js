@@ -47,5 +47,22 @@
     window.__t = { pl, C };
   });
 
+  // the expression answer: type a formula for the periwinkle curve y = 2 − √(x + 3); Continue opens when it is right
+  beat('answer', async (ctx) => {
+    ctx.say('Your turn.', 'Type the formula.');
+    const ans = AP.answer(ctx, {
+      prompt: 'Type a formula for this curve.', answer: '2-√(x+3)', lo: -3, hi: 10,
+      hints: [['2-√(x-3)', 'It starts at x = −3. What number inside makes √( ) zero there?'], ['2+√(x+3)', 'That one rises. This curve falls: what flips heights?']],
+      fallback: 'Find where it starts, (−3, 2), then ask which way it goes.',
+    });
+    ctx.frameNow([-4, -1, 3, 3], { insets: ans.insets });
+    const pl = AP.plane(ctx.scene);
+    const C = AP.curve(ctx.scene, (x) => 2 - Math.sqrt(x + 3), { color: '#8C93F5' });
+    window.__t = { ans, pl, C, result: null };
+    ans.then((r) => { window.__t.result = r; ctx.poke(); });
+    await ctx.explore({ done: () => !!(window.__t && window.__t.result && window.__t.result.right) });
+  });
+  beat('after', async (ctx) => { ctx.say('Next.', 'Next.'); });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();
