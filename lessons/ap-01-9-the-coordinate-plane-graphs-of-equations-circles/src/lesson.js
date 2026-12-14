@@ -58,10 +58,30 @@
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const TG = (p) => [p, K.gold], TL = (p) => [p, K.lav], TP = (p) => [p, K.pink], TB = (p) => [p, K.truth];
   // the column beside a figure (right on a laptop, above it on a phone), and the lines of a beat with no figure
-  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 3 }, o));
+  // equation lines; every line (a replace's new one too) goes on a black ground (class ap-eq), so the plane's grid lines and
+  // numbers never run through it. CH10.eqs takes no class, so a hidden HUD mob gives each line the class as it comes on stage.
+  const eqsOf = (ctx, o = {}) => {
+    const q = CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 3 }, o));
+    const g = E.Poly([[0, 0], [0, 0]], { space: 'hud', stroke: 'none', opacity: 0 });
+    g.addUpdater(() => {
+      for (const id of q.rows()) {
+        const l = q.line(id);
+        if (!l || l.cls) continue;
+        l.cls = 'ap-eq';
+        if (l.el) l.el.classList.add('ap-eq');
+      }
+    });
+    ctx.scene.add(g);
+    return q;
+  };
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
   // a card sits at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
   const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, c, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
+  // beside a figure: on a wide stage the card sits bottom right, under the equation column and as wide as it, so the figure keeps
+  // its size; on a phone it goes under the figure (the equation lines hold the top). cardIns is what the figure must keep clear.
+  const sideCard = (ctx, c) => (ctx.narrow ? cardOf(ctx, c, true)
+    : CH10.card(ctx.scene, c, { place: 'bottom', width: 300, offset: { x: () => (ctx.size.w - ctx.insets.left - ctx.insets.right - 300 * ctx.uiScale) / 2 - 8 * ctx.uiScale } }));
+  const cardIns = (ctx, card) => (ctx.narrow ? card.inset() : {});
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
@@ -292,7 +312,7 @@
     await ctx.play(AnimGroup([FadeIn(fill, { runTime: 0.7 }), Write(lab, { runTime: 0.5 })]));
     await ctx.wait(ctx.rebuilding ? 0 : 1.2);
     await ctx.play(FIG.fade([edge, fill, lab], 0.6));
-    const ln = hLine(ctx, -1, K.text), lab2 = wl('y = -1', [-4.5, -0.5], ls, K.text, { align: 'left', cls: 'ap-eq' });
+    const ln = hLine(ctx, -1, K.text), lab2 = wl('y = -1', [-4.5, -1], ls, K.text, { align: 'left', dy: 20 * ctx.uiScale, cls: 'ap-eq' });
     await ctx.play(Create(ln, { runTime: 0.8 }));
     await ctx.play(Write(lab2, { runTime: 0.5 }));
   });
@@ -328,7 +348,7 @@
   });
 
   // ================================================================== distance and midpoint
-  const CARD_DIST = { name: 'Distance Formula', text: 'The distance between $(x_1, y_1)$ and $(x_2, y_2)$ is ${\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}}$: the Pythagorean Theorem on the across and up gaps.' };
+  const CARD_DIST = { name: 'Distance Formula', text: 'The distance between ${(x_1, y_1)}$ and ${(x_2, y_2)}$ is ${\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}\\text{:}}$ the Pythagorean Theorem on the across and up gaps.' };
   beat('distance', {
     learn: 'Across 4, up 3: a right triangle. So the straight distance is √(4² + 3²) = 5. That\'s why Mia is 5 blocks away.',
     teach: 'Watch the two legs, then the straight line.',
@@ -357,8 +377,8 @@
     const five = wl('5', [3.55, 4.95], sz(ctx, 20, 16), K.truth);
     await ctx.play(AnimGroup([flyOut(ctx, S.eq, 'd', '5', five), toColor(s, K.truth, 0.8)]));
     await ctx.play(S.eq.note('\\text{on the streets: } 4 + 3 = 7 \\text{ blocks}', { id: 'n', near: 'd' }).anim);
-    const card = cardOf(ctx, CARD_DIST, true);
-    await ctx.play(AnimGroup([cam(ctx, WD.dist, ins(S.eq.inset(), card.inset()), 0.6), card.show()]));
+    const card = sideCard(ctx, CARD_DIST);
+    await ctx.play(AnimGroup([cam(ctx, WD.dist, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
   });
 
   const CLOSER = [{ id: 'P', text: 'P is closer' }, { id: 'Q', text: 'Q is closer' }, { id: 'same', text: 'They\'re equally far' }];
@@ -431,7 +451,7 @@
     await ctx.play(w.reveal('r'));
   });
 
-  const CARD_MID = { name: 'Midpoint Formula', text: 'The midpoint of the segment from $(x_1, y_1)$ to $(x_2, y_2)$ is ${\\left(\\dfrac{x_1 + x_2}{2}, \\dfrac{y_1 + y_2}{2}\\right)}$: average the x\'s and average the y\'s.' };
+  const CARD_MID = { name: 'Midpoint Formula', text: 'The midpoint of the segment from ${(x_1, y_1)}$ to ${(x_2, y_2)}$ is ${\\Big(\\dfrac{x_1 + x_2}{2}, \\dfrac{y_1 + y_2}{2}\\Big)\\text{:}}$ average the x\'s and average the y\'s.' };
   beat('midpoint', {
     learn: 'The midpoint averages the x\'s and averages the y\'s. Here it\'s (6, 6): the café is halfway between Mia and Leo.',
     teach: 'Read the card.',
@@ -448,14 +468,14 @@
     const xl = [2, 6, 10].map((x) => wl(`${x}`, [x, 0], ls, K.gold, { dy: -16 * u, cls: 'ap-eq' })), yl = [3, 6, 9].map((y) => wl(`${y}`, [0, y], ls, K.pink, { dx: 16 * u, align: 'left', cls: 'ap-eq' }));
     await ctx.play(AnimGroup([LaggedStart([...xt, ...yt].map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.15 }), Succession([E.Wait(0.3), LaggedStart([xl[0], xl[2], yl[0], yl[2]].map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.2 })])]));
     await ctx.play(S.eq.add('M', { id: 'm' }).anim);
-    await ctx.play(S.eq.replace('m', `M = \\left(\\dfrac{${gold('2')} + ${gold('10')}}{2},\\ \\dfrac{${pink('3')} + ${pink('9')}}{2}\\right)`, { key: [['M', 'M']], extra: [xl[0], xl[2], yl[0], yl[2]], runTime: 1.3 }));
+    await ctx.play(S.eq.replace('m', `M = \\Big(\\dfrac{${gold('2')} + ${gold('10')}}{2},\\ \\dfrac{${pink('3')} + ${pink('9')}}{2}\\Big)`, { key: [['M', 'M']], extra: [xl[0], xl[2], yl[0], yl[2]], runTime: 1.3 }));
     await ctx.play(S.eq.replace('m', blue('M = (6,\\ 6)'), { runTime: 1.1 }));
     await ctx.play(LaggedStart([xl[1], yl[1]].map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.4 }));
     // the midpoint lands on the café
     const cafe = cafeOf(ctx, K.truth), m6 = wl('(6, 6)', CITY.cafe, sz(ctx, 18, 15), K.truth, { align: 'right', dx: -12 * u, dy: -14 * u });
     await ctx.play(AnimGroup([flyOut(ctx, S.eq, 'm', '(6, 6)', m6), cafe.show(0.6)]));
-    const card = cardOf(ctx, CARD_MID, true);
-    await ctx.play(AnimGroup([cam(ctx, WD.mid, ins(S.eq.inset(), card.inset()), 0.6), card.show()]));
+    const card = sideCard(ctx, CARD_MID);
+    await ctx.play(AnimGroup([cam(ctx, WD.mid, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
   });
 
   // ================================================================== graphs of equations
@@ -484,7 +504,7 @@
     await ctx.play(w.reveal('r'));
     // (2, 1) lights blue; (1, 2) stays gray ((−2, −7) is below this part of the plane)
     const u = ctx.uiScale, ls = sz(ctx, 18, 15);
-    await ctx.play(AnimGroup([FadeIn(dot([1, 2], K.muted, 5), { runTime: 0.4 }), Write(wl('(1, 2)', [1, 2], ls, K.muted, { align: 'right', dx: -9 * u, dy: -12 * u }), { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([FadeIn(dot([1, 2], K.muted, 5), { runTime: 0.4 }), Write(wl('(1, 2)', [1, 2], ls, K.muted, { align: 'left', dx: 9 * u, dy: -12 * u }), { runTime: 0.4 })]));
     await ctx.play(AnimGroup([FadeIn(dot([2, 1], K.truth, 6), { runTime: 0.4 }), Write(wl('(2, 1)', [2, 1], ls, K.truth, { align: 'left', dx: 10 * u, dy: 4 * u }), { runTime: 0.5 })]));
   });
 
@@ -595,8 +615,8 @@
     await ctx.play(S.eq.add(ex(`y = 0^2 - 3 = ${blue('-3')}`), { id: 'b' }).anim);
     const yd = dot([0, -3], K.truth, 6), yl = wt('y-intercept', [0, -3], ls, K.pink, { dy: 18 * u, cls: 'ap-eq' });
     await ctx.play(AnimGroup([FadeIn(yd, { runTime: 0.4 }), Write(yl, { runTime: 0.5 })]));
-    const card = cardOf(ctx, CARD_INT, true);
-    await ctx.play(AnimGroup([cam(ctx, WD.par, ins(S.eq.inset(), card.inset()), 0.6), card.show()]));
+    const card = sideCard(ctx, CARD_INT);
+    await ctx.play(AnimGroup([cam(ctx, WD.par, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
   });
 
   // ================================================================== circles: every corner 5 from the café
@@ -672,7 +692,7 @@
   // the circle's equation with its center's numbers gold (across) and pink (up): (x − h)² + (y − k)² = rhs
   const sgn = (v) => (v < 0 ? '+' : '-');
   const circTex = (h, k, rhs) => ex(`(x ${sgn(h)} ${gold(Math.abs(h))})^2 + (y ${sgn(k)} ${pink(Math.abs(k))})^2 = ${rhs}`);
-  const CARD_CIRC = { name: 'Equation of a Circle', text: 'The circle with center $(h, k)$ and radius $r$ is ${(x - h)^2 + (y - k)^2 = r^2}$: every point at distance r from the center. Centered at the origin: ${x^2 + y^2 = r^2}$.' };
+  const CARD_CIRC = { name: 'Equation of a Circle', text: 'The circle with center ${(h, k)}$ and radius $r$ is ${(x - h)^2 + (y - k)^2 = r^2\\text{:}}$ every point at distance r from the center. Centered at the origin: ${x^2 + y^2 = r^2}$.' };
   beat('circle', {
     learn: 'All points 5 from the café form a circle. Squaring the Distance Formula gives its equation: (x − 6)² + (y − 6)² = 25.',
     teach: 'Watch the circle pass through your corners.',
@@ -691,8 +711,8 @@
     await ctx.play(AnimGroup([toColor(S.circ, K.text, 0.6), ...S.foundDots.map((d) => Indicate(d, { scale: 1.6, runTime: 0.6 }))]));
     await ctx.play(S.eq.add(ex(`\\sqrt{(x - ${gold('6')})^2 + (y - ${pink('6')})^2} = 5`), { id: 'c' }).anim);
     await ctx.play(S.eq.replace('c', circTex(6, 6, '25'), { runTime: 1.3 }));
-    const card = cardOf(ctx, { name: CARD_CIRC.name, text: ex(CARD_CIRC.text) }, true);
-    await ctx.play(AnimGroup([cam(ctx, WD.city, ins(S.eq.inset(), card.inset()), 0.6), card.show()]));
+    const card = sideCard(ctx, { name: CARD_CIRC.name, text: ex(CARD_CIRC.text) });
+    await ctx.play(AnimGroup([cam(ctx, WD.city, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
   });
 
   const CG = [{ id: 'r', text: '\\text{center } (3,\\ -2),\\ \\text{radius } 4', tex: true }, { id: 'w1', text: '\\text{center } (-3,\\ 2),\\ \\text{radius } 4', tex: true },
@@ -765,7 +785,7 @@
     const pq = seg(P, Q, K.text, { z: 6 });
     await ctx.play(AnimGroup([FadeIn([dot(P), dot(Q, K.lav)], { runTime: 0.4 }), Create(pq, { runTime: 0.8 }),
       Write(wl('P(1, 7)', P, ls, K.text, { align: 'left', dx: 10 * u }), { runTime: 0.4 }), Write(wl('Q(5, -1)', Q, ls, K.lav, { align: 'left', dx: 10 * u }), { runTime: 0.4 })]));
-    await ctx.play(S.eq.add(`\\left(\\dfrac{1 + 5}{2},\\ \\dfrac{7 + (-1)}{2}\\right) = ${blue('(3,\\ 3)')}`, { id: 'm' }).anim);
+    await ctx.play(S.eq.add(`\\Big(\\dfrac{1 + 5}{2},\\ \\dfrac{7 + (-1)}{2}\\Big) = ${blue('(3,\\ 3)')}`, { id: 'm' }).anim);
     await ctx.play(FadeIn(dot(c, K.truth, 6), { runTime: 0.5 }));
     const L = legs(ctx, c, P);
     const rad = seg(c, P, K.text, { z: 7 });
@@ -850,13 +870,27 @@
     await ctx.play(plane(ctx));
     await ctx.play(S.eq.add(ex('x^2 + y^2 + 8x - 2y + 8 = 0'), { id: 'a' }).anim);
     await ctx.play(S.eq.add(ex('x^2 + y^2 + 8x - 2y + 8 = 0'), { id: 'b', runTime: 0.4 }).anim);
-    await ctx.play(S.eq.replace('b', ex('(x^2 + 8x) + (y^2 - 2y) = -8'), { key: [['x^2', 'x^2'], ['8x', '8x'], ['y^2', 'y^2'], ['2y', '2y']], runTime: 1.4 }));
-    await ctx.play(S.eq.note('\\text{half of 8 is 4, squared 16; half of } {-2} \\text{ is } {-1} \\text{, squared 1}', { id: 'n', near: 'b' }).anim);
-    // 16 and 1 land on both sides at once, blue, then settle white
-    const done = (c) => ex(`(x^2 + 8x + ${c('16')}) + (y^2 - 2y + ${c('1')}) = -8 + ${c('16')} + ${c('1')}`);
-    await ctx.play(S.eq.replace('b', done(blue), { key: [['(x^2 + 8x', '(x^2 + 8x'], ['(y^2 - 2y', '(y^2 - 2y'], ['= -8', '= -8']], runTime: 1.4 }));
-    await ctx.wait(ctx.rebuilding ? 0 : 0.5);
-    await ctx.play(S.eq.replace('b', done((s) => s), { runTime: 0.6 }));
+    if (!ctx.narrow) {
+      await ctx.play(S.eq.replace('b', ex('(x^2 + 8x) + (y^2 - 2y) = -8'), { key: [['x^2', 'x^2'], ['8x', '8x'], ['y^2', 'y^2'], ['2y', '2y']], runTime: 1.4 }));
+      await ctx.play(S.eq.note('\\text{half of 8 is 4, squared 16; half of } {-2} \\text{ is } {-1} \\text{, squared 1}', { id: 'n', near: 'b' }).anim);
+      // 16 and 1 land on both sides at once, blue, then settle white
+      const done = (c) => ex(`(x^2 + 8x + ${c('16')}) + (y^2 - 2y + ${c('1')}) = -8 + ${c('16')} + ${c('1')}`);
+      await ctx.play(S.eq.replace('b', done(blue), { key: [['(x^2 + 8x', '(x^2 + 8x'], ['(y^2 - 2y', '(y^2 - 2y'], ['= -8', '= -8']], runTime: 1.4 }));
+      await ctx.wait(ctx.rebuilding ? 0 : 0.5);
+      await ctx.play(S.eq.replace('b', done((s) => s), { runTime: 0.6 }));
+    } else {
+      // a phone's column is narrow: the grouped equation takes two lines, its left side and then its right side
+      await ctx.play(S.eq.remove('a'));
+      await ctx.play(AnimGroup([S.eq.replace('b', ex('(x^2 + 8x) + (y^2 - 2y)'), { key: [['x^2', 'x^2'], ['8x', '8x'], ['y^2', 'y^2'], ['2y', '2y']], runTime: 1.4 }),
+        S.eq.add(ex('= -8'), { id: 'r', runTime: 0.6 }).anim]));
+      await ctx.play(S.eq.note('\\tfrac{8}{2} = 4,\\ 4^2 = 16;\\ \\tfrac{-2}{2} = -1,\\ (-1)^2 = 1', { id: 'n', near: 'r' }).anim);
+      const left = (c) => ex(`(x^2 + 8x + ${c('16')}) + (y^2 - 2y + ${c('1')})`), right = (c) => ex(`= -8 + ${c('16')} + ${c('1')}`);
+      await ctx.play(AnimGroup([S.eq.replace('b', left(blue), { key: [['(x^2 + 8x', '(x^2 + 8x'], ['(y^2 - 2y', '(y^2 - 2y']], runTime: 1.4 }),
+        S.eq.replace('r', right(blue), { key: [['= -8', '= -8']], runTime: 1.4 })]));
+      await ctx.wait(ctx.rebuilding ? 0 : 0.5);
+      await ctx.play(AnimGroup([S.eq.replace('b', left((s) => s), { runTime: 0.6 }), S.eq.replace('r', right((s) => s), { runTime: 0.6 })]));
+      await ctx.play(S.eq.remove('n'));
+    }
     await ctx.play(S.eq.add(circTex(-4, 1, '9'), { id: 'c' }).anim);
     const C0 = FIG.circles.comp;
     const circ = circleOf(C0.c, C0.r, K.truth);
@@ -891,8 +925,8 @@
     }
     await ctx.play(S.eq.add(ex('y = (-x)^2 - 3'), { id: 's' }).anim);
     await ctx.play(S.eq.replace('s', same(ex('y = x^2 - 3')), { runTime: 1.2 }));
-    const card = cardOf(ctx, CARD_SYM, true);
-    await ctx.play(AnimGroup([cam(ctx, WD.par, ins(S.eq.inset(), card.inset()), 0.6), card.show()]));
+    const card = sideCard(ctx, CARD_SYM);
+    await ctx.play(AnimGroup([cam(ctx, WD.par, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
   });
 
   const SYM = [{ id: 'xaxis', text: 'The x-axis' }, { id: 'yaxis', text: 'The y-axis' }, { id: 'origin', text: 'The origin' }];
@@ -1010,16 +1044,16 @@
     camNow(ctx, WD.yt, S.eq.inset());
     await ctx.play(plane(ctx));
     await ctx.play(S.eq.add(ex('x^2 + y^2 + 4x - 10y = 7'), { id: 'a' }).anim);
-    const C0 = FIG.circles.yt, u = ctx.uiScale;
-    // the tempting radius first: √7, dashed gray, too small
-    const small = circleOf(C0.c, Math.sqrt(7), K.muted, { dash: '6 5', width: 2 });
-    const sl = wl('\\sqrt{7}\\text{: too small}', [C0.c[0], C0.c[1] - Math.sqrt(7)], sz(ctx, 16, 13), K.muted, { dy: 14 * u, cls: 'ap-eq' });
-    await ctx.play(AnimGroup([FadeIn(dot(C0.c, K.text, 5), { runTime: 0.4 }), Create(small, { runTime: 1 }), Write(sl, { runTime: 0.5 })]));
     await ctx.play(S.eq.add(ex('x^2 + y^2 + 4x - 10y = 7'), { id: 'b', runTime: 0.4 }).anim);
     await ctx.play(S.eq.replace('b', ex(`(x^2 + 4x + ${blue('4')}) + (y^2 - 10y + ${blue('25')}) = 7 + ${blue('4')} + ${blue('25')}`), { key: [['x^2', 'x^2'], ['4x', '4x'], ['y^2', 'y^2'], ['10y', '10y'], ['= 7', '= 7']], runTime: 1.4 }));
     await ctx.play(S.eq.add(`${circTex(-2, 5, blue('36'))} \\quad ${gray(ex('= 6^2'))}`, { id: 'c' }).anim);
+    const C0 = FIG.circles.yt, u = ctx.uiScale;
     const circ = circleOf(C0.c, C0.r, K.truth);
-    await ctx.play(Create(circ, { runTime: 1.4 }));
+    await ctx.play(AnimGroup([FadeIn(dot(C0.c, K.truth, 6), { runTime: 0.4 }), Create(circ, { runTime: 1.4 })]));
+    // beside it the tempting radius √7: dashed gray, too small
+    const small = circleOf(C0.c, Math.sqrt(7), K.muted, { dash: '6 5', width: 2 });
+    const sl = wl('\\sqrt{7}\\text{: too small}', [C0.c[0], C0.c[1] - Math.sqrt(7)], sz(ctx, 16, 13), K.muted, { dy: 14 * u, cls: 'ap-eq' });
+    await ctx.play(AnimGroup([Create(small, { runTime: 1 }), Write(sl, { runTime: 0.5 })]));
   });
 
   // ================================================================== the hook resolved: twelve corners on a circle
@@ -1117,7 +1151,7 @@
     await ctx.play(AnimGroup([FadeIn(water, { runTime: 0.6 }), Create(surf, { runTime: 0.6 }), Create(lvl, { runTime: 0.4 }), Write(lvlL, { runTime: 0.4 }), S.ro.show()]));
     await ctx.wait(ctx.rebuilding ? 0 : 0.6);
     await ctx.play(anim(3, (t) => { S.t = PL.t0 + (PL.t1 - PL.t0) * t; }));
-    await ctx.play(Write(wl('t = 0\\text{: } ?', [PL.w + 0.6, -0.9], sz(ctx, 17, 14), K.muted, { align: 'center' }), { runTime: 0.6 }));
+    await ctx.play(Write(wl('t = 0\\text{: } ?', [PL.w + 0.6, 0], sz(ctx, 17, 14), K.muted, { align: 'center', dy: 24 * u }), { runTime: 0.6 }));
   });
 
   root.LESSON = { title: 'The Coordinate Plane; Graphs of Equations; Circles', beats, tint: [] };
