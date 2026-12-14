@@ -623,7 +623,7 @@
 
   beat('shadow-solve', {
     learn: 'Same sun, same angle: the triangles are similar, so height over shadow matches. h/36 = 5/4, and h = 45 feet.',
-    teach: 'Watch the small triangle grow onto the large one.',
+    teach: 'Watch the small triangle grow.',
     ask: 'Why is h/36 = 5/4?',
     answer: 'Parallel rays make the two right triangles similar, so their height-to-shadow ratios are equal; h = 36 · 5/4 = 45.',
   }, async (ctx) => {
@@ -716,7 +716,7 @@
 
   beat('mixture-solve', {
     learn: 'Juice before mixing equals juice after: 24 + x = 0.10(600 + x). So 0.90x = 36 and x = 40 gallons.',
-    teach: 'Watch each juice amount fly into the equation.',
+    teach: 'Watch the juice amounts move.',
     ask: 'What fact gives the mixture equation?',
     answer: 'The juice is conserved: 24 gal in the drink plus x gal added equals 10% of the 600 + x gal mixed; x = 40.',
   }, async (ctx) => {
