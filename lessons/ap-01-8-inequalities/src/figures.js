@@ -111,7 +111,7 @@
   // where the rows sit: wide stages put each row's name left of the span; narrow ones put it above its row, rows further apart
   F.chartGeo = (n, narrow) => {
     // on a phone each name sits over its row, so the rows are further apart (2.6 units, about 65 px at a phone's scale)
-    const rowY = Array.from({ length: n }, (_, k) => (narrow ? -3 - 2.6 * k : -1.5 - k));
+    const rowY = Array.from({ length: n }, (_, k) => (narrow ? -3.6 - 2.6 * k : -1.5 - k));
     const last = rowY[n - 1];
     const prodY = narrow ? last - 2.9 : last - 1.2;
     return { rowY, prodY, ruleY: last - (narrow ? 1.2 : 0.55), labelDy: narrow ? 1.15 : 0, cutTop: 0.3, cutBottom: prodY - 0.6, narrow };
