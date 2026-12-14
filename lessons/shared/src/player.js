@@ -544,6 +544,6 @@
   root.P = {
     Player, captionHTML, modeStore,
     tint: { captionHTML: tintedCaptionHTML, check: checkTint, compile: (list) => compileTint(new Map(list.map(checkTint).filter((c) => typeof c !== 'string' && !c.remove).map((c) => [c.pattern, c]))), tex: tintTex },
-    start(beats, scene, dom, mode) { const p = new Player(beats, scene, dom, mode); root.player = p; p.start(); return p; },
+    start(beats, scene, dom, mode) { const p = new Player(beats, scene, dom, mode); root.player = p; if (root.QSummary && root.LESSON_SUMMARY) p.summary = root.QSummary.mount(p); p.start(); return p; },
   };
 })(window);

@@ -23,6 +23,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { readAdsConfig, adsTxt, adPolicy, LEARN_HEADER_ADS, isLooser, loaderize } from './ads-build.mjs';
+import { nextLessons, nextAttrs } from './next-lesson.mjs';
 
 const HOME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const LESSONS = path.resolve(HOME, '..');
@@ -194,7 +195,7 @@ const linkHTML = n => {
   if (!Number.isInteger(n) || n < 0) throw new Error(`course.js: chapter number ${JSON.stringify(n)} is not a whole number`);
   return `<a id="quantl-home" href="../../#/learn/geometry/${n}" aria-label="QuantL: back to the lessons">QuantL</a>`;
 };
-const built = [], pages = [];
+const built = [], pages = [], NEXT = nextLessons(COURSE);
 for (const ch of COURSE.chapters) {
   for (const l of ch.lessons) {
     if (l.status !== 'ready') continue;
@@ -202,7 +203,7 @@ for (const ch of COURSE.chapters) {
     let html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
     if (!html.includes('<div id="app">') || !html.includes('</head>')) throw new Error(`${l.dir}/index.html: the player's page has changed shape; update the QuantL link in build-site.mjs`);
     if (!html.includes('</body>')) throw new Error(`${l.dir}/index.html: no </body>; update the turn card in build-site.mjs`);
-    html = html.replace('</head>', () => `${LINK_CSS}\n${TURN_HEAD}\n</head>`).replace('<div id="app">', () => `<div id="app">\n  ${linkHTML(ch.n)}`)
+    html = html.replace('</head>', () => `${LINK_CSS}\n${TURN_HEAD}\n</head>`).replace('<div id="app">', () => `<div id="app"${nextAttrs(NEXT.get(l.dir))}>\n  ${linkHTML(ch.n)}`)
       .replace('</body>', () => `${TURN_BODY}\n</body>`);
     fs.mkdirSync(path.join(OUT, 'learn', l.dir), { recursive: true });
     pages.push({ file: path.join(OUT, 'learn', l.dir, 'index.html'), html });
