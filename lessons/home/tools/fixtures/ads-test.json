@@ -1,1 +1,1 @@
-{ "publisher": "ca-pub-0000000000000000", "privacyEffective": "2026-12-14", "slots": { "home": "1111111111", "game": "2222222222", "guide": "3333333333" } }
+{ "publisher": "ca-pub-0000000000000000", "privacyEffective": "2026-12-14", "slots": { "home": "1111111111", "game": "2222222222", "guide": "3333333333", "gameRail": "4444444444", "gameStrip": "5555555555", "guideMid": "6666666666", "guideRail": "7777777777" } }

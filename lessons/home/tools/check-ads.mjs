@@ -50,6 +50,12 @@ const STUB = `(function () {
   for (var i = 0; i < q.length; i++) next();
   window.adsbygoogle = { push: next, requestNonPersonalizedAds: q.requestNonPersonalizedAds, length: 0 };
 })();`;
+// the privacy page says where ads show, the game included (the spec's extension)
+{
+  const priv = (await import('node:fs')).readFileSync(path.join(DIST, 'play/privacy.html'), 'utf8');
+  ok(priv.includes("The home page, the daily game and the teacher's guides show ads from Google") && !/the game never/i.test(priv) && /neither the home page nor the game shows any while a device is in Teach mode/.test(priv),
+    'privacy page: names the home, the game and the guides as showing ads; lessons never; none in Teach mode');
+}
 const GIF = Buffer.from('R0lGODlhAQABAAAAACwAAAAAAQABAAA=', 'base64');
 
 const browser = await chromium.launch();
@@ -97,8 +103,8 @@ async function open(url, opts = {}, ctxOpts = LAPTOP) {
 }
 const foreign = reqs => reqs.filter(u => !u.startsWith(BASE) && !/^(data|blob|about):/.test(u));
 const scriptLoads = reqs => reqs.filter(u => /adsbygoogle\.js/.test(u)).length;
-// the shown slots: [{name, top, left, bottom, w, h, filled, label}]
-const slots = page => page.evaluate(() => [...document.querySelectorAll('.qa-slot')].filter(s => s.offsetParent !== null && getComputedStyle(s).display !== 'none' && !s.hidden).map(s => {
+// the shown slots: [{name, top, left, bottom, w, h, filled, label}] (by getClientRects, not offsetParent: that is null for a fixed slot)
+const slots = page => page.evaluate(() => [...document.querySelectorAll('.qa-slot')].filter(s => s.getClientRects().length > 0 && getComputedStyle(s).display !== 'none' && !s.hidden).map(s => {
   const r = s.getBoundingClientRect(), f = s.querySelector('iframe');
   return { name: s.dataset.slot, top: r.top, left: r.left, bottom: r.bottom, w: r.width, h: r.height, filled: !!f, src: f ? f.src : '', label: (s.querySelector('.qa-label') || {}).textContent || '' };
 }));
@@ -183,6 +189,30 @@ try {
     ok(s.length === 1 && s[0].filled && s[0].w === 320 && (await stub(page)).length === 1, `an upright phone: a 320×100 slot below the card, reached by scrolling (${JSON.stringify(s)}, start lesson bottom ${ol})`);
     await ctx.close();
   }
+  // the course view (#/learn): the same slot, under "Open Geometry", the same ad as the chapter views (one request)
+  {
+    const { ctx, page, requests } = await open('#/learn');
+    const s = await slots(page);
+    const open_ = await page.evaluate(() => document.querySelector('.q-view .zm-open')?.getBoundingClientRect().bottom ?? NaN);
+    ok(s.length === 1 && s[0].name === 'chapter' && s[0].filled && s[0].w === 728 && s[0].top >= open_ + 39 && s[0].bottom <= await viewH(page) && JSON.stringify(await stub(page)) === JSON.stringify([{ slot: '1111111111', npa: 1 }]),
+      `course view: a filled 728×90 slot at least 40px under "Open Geometry", on screen (${JSON.stringify(s)}, button bottom ${open_})`);
+    await page.evaluate(() => { const f = document.querySelector('.qa-slot iframe'); if (f) f.__tag = 1; });
+    await page.evaluate(() => { location.hash = '#/learn/geometry/3'; }); await page.waitForTimeout(4500);
+    await page.evaluate(() => { location.hash = '#/learn'; }); await page.waitForTimeout(4500);
+    const same = await page.evaluate(() => { const f = document.querySelector('.qa-slot iframe'); return !!(f && f.__tag === 1); });
+    ok(same && (await stub(page)).length === 1 && scriptLoads(requests) === 1 && (await slots(page)).length === 1, 'course view → chapter 3 → course view: the same ad, one request');
+    await page.evaluate(() => window.QuantLAds && window.QuantLAds.mode('teach')); await page.waitForTimeout(300);
+    ok((await page.evaluate(() => document.querySelectorAll('.qa-slot').length)) === 0, 'Learn → Teach on the course view removes the slot');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('#/learn', {}, PHONE);
+    await page.evaluate(() => { const s = document.querySelector('.qa-slot'); if (s) s.scrollIntoView(); }); await page.waitForTimeout(600);
+    const s = await slots(page);
+    const open_ = await page.evaluate(() => document.querySelector('.q-view .zm-open')?.getBoundingClientRect().bottom ?? NaN);
+    ok(s.length === 1 && s[0].filled && s[0].w === 320 && s[0].top >= open_ + 39, `course view, upright phone: a 320×100 slot below "Open Geometry" (${JSON.stringify(s)}, button bottom ${open_})`);
+    await ctx.close();
+  }
 
   // Teach mode: nothing on the home; switching to Teach removes the slot
   {
@@ -197,16 +227,73 @@ try {
     await ctx.close();
   }
 
-  // the guides: after the guide; generic in Learn, personalized allowed in Teach; not printed
+  // the guides: after the guide, before the section heading nearest the middle, and a rail on wide screens;
+  // generic in Learn, personalized allowed in Teach; none printed
+  const GUIDE = 'learn/09-3-triangles/guide.html';
+  const midInfo = page => page.evaluate(() => {
+    const g = document.getElementById('guide'), m = document.querySelector('.qa-slot[data-slot="guideMid"]');
+    if (!g || !m) return null;
+    const secs = [...g.querySelectorAll(':scope > section')].slice(1);
+    const gr = g.getBoundingClientRect(), mid = gr.top + gr.height / 2;
+    const want = secs.reduce((b, s) => (Math.abs(s.getBoundingClientRect().top - mid) < Math.abs(b.getBoundingClientRect().top - mid) ? s : b), secs[0]);
+    const r = m.getBoundingClientRect(), ins = m.querySelector('ins');
+    return { parent: m.parentElement === g, before: m.nextElementSibling === want, id: want && want.id, w: ins ? parseInt(ins.style.width, 10) : 0, h: ins ? parseInt(ins.style.height, 10) : 0, gap: want.getBoundingClientRect().top - r.bottom };
+  });
+  const sortStub = st => JSON.stringify([...st].sort((a, b) => a.slot.localeCompare(b.slot)));
   for (const [mode, npa] of [['learn', 1], ['teach', 0]]) {
-    const { ctx, page } = await open('learn/09-3-triangles/guide.html', { mode, wait: 4500 });
+    const { ctx, page } = await open(GUIDE, { mode, wait: 4500 });
     const s = await slots(page), st = await stub(page);
-    const after = await page.evaluate(() => { const m = document.getElementById('guide'), s = document.querySelector('.qa-slot'); return !!(m && s && m.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING && s.getBoundingClientRect().top >= m.getBoundingClientRect().bottom); });
-    ok(s.length === 1 && s[0].filled && s[0].label === 'Advertisement' && after && JSON.stringify(st) === JSON.stringify([{ slot: '3333333333', npa }]), `guide, ${mode}: a filled slot after the guide, npa=${npa} (${JSON.stringify(st)})`);
+    const after = await page.evaluate(() => { const m = document.getElementById('guide'), s = document.querySelector('.qa-slot[data-slot="guide"]'); return !!(m && s && m.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING && s.getBoundingClientRect().top >= m.getBoundingClientRect().bottom); });
+    const names = s.map(x => x.name).sort().join(',');
+    ok(names === 'guide,guideMid' && s.every(x => x.filled && x.label === 'Advertisement') && after && sortStub(st) === JSON.stringify([{ slot: '3333333333', npa }, { slot: '6666666666', npa }]),
+      `guide, ${mode}: a filled slot after the guide and one in the middle, npa=${npa}, no rail at 1366 (${names}; ${JSON.stringify(st)})`);
+    const mi = await midInfo(page);
+    ok(!!mi && mi.parent && mi.before && mi.w === 728 && mi.h === 90 && mi.gap >= 24, `guide, ${mode}: the middle slot is 728×90, between sections, right before the one nearest the middle (${JSON.stringify(mi)})`);
     if (mode === 'learn') {
       await page.emulateMedia({ media: 'print' });
-      ok(await page.evaluate(() => getComputedStyle(document.querySelector('.qa-slot')).display === 'none'), 'guide, printed: no slot');
+      ok(await page.evaluate(() => [...document.querySelectorAll('.qa-slot')].every(e => getComputedStyle(e).display === 'none')), 'guide, printed: no slot');
     }
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(GUIDE, { wait: 4500 }, PHONE);
+    const mi = await midInfo(page);
+    ok(!!mi && mi.before && mi.w === 300 && mi.h === 250, `guide, phone: the middle slot is 300×250 (${JSON.stringify(mi)})`);
+    await ctx.close();
+  }
+  // the rail: fixed in the right margin, 160×600 from 1400 px, 300×600 from 1700 px; none narrower; one request across resizes
+  const railInfo = page => page.evaluate(() => {
+    const r = document.querySelector('.qa-slot[data-slot="guideRail"]'), g = document.getElementById('guide');
+    if (!r || getComputedStyle(r).display === 'none') return null;
+    const b = r.getBoundingClientRect(), gb = g.getBoundingClientRect(), ins = r.querySelector('ins');
+    return { w: ins ? parseInt(ins.style.width, 10) : 0, h: ins ? parseInt(ins.style.height, 10) : 0, clear: b.left >= gb.right + 8, inside: b.right <= innerWidth - 4 && b.bottom <= innerHeight, fixed: getComputedStyle(r).position === 'fixed', filled: !!r.querySelector('iframe') };
+  });
+  {
+    const { ctx, page, requests } = await open(GUIDE, { wait: 4500 }, { viewport: { width: 1400, height: 900 } });
+    const a = await railInfo(page);
+    await page.evaluate(() => window.scrollBy(0, 1500)); await page.waitForTimeout(300);
+    const a2 = await railInfo(page);
+    ok(!!a && a.w === 160 && a.h === 600 && a.clear && a.inside && a.fixed && a.filled && JSON.stringify(a) === JSON.stringify(a2), `guide at 1400×900: a 160×600 rail beside the column, staying put as the page scrolls (${JSON.stringify(a)})`);
+    await page.evaluate(() => { const f = document.querySelector('.qa-slot[data-slot="guideRail"] iframe'); if (f) f.__tag = 1; });
+    await page.setViewportSize({ width: 1399, height: 900 }); await page.waitForTimeout(800);
+    const none = await railInfo(page);
+    await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(800);
+    const back = await page.evaluate(() => { const f = document.querySelector('.qa-slot[data-slot="guideRail"] iframe'); return !!(f && f.__tag === 1); });
+    const rails = (await stub(page)).filter(x => x.slot === '7777777777').length;
+    ok(none === null && back && rails === 1 && scriptLoads(requests) === 1, `guide rail: gone at 1399, back at 1400 with the same ad, one request (${rails})`);
+    await page.emulateMedia({ media: 'print' });
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.qa-slot[data-slot="guideRail"]')).display === 'none'), 'guide rail, printed: none');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(GUIDE, { wait: 4500 }, { viewport: { width: 1700, height: 900 } });
+    const a = await railInfo(page);
+    ok(!!a && a.w === 300 && a.h === 600 && a.clear && a.inside && a.filled, `guide at 1700×900: a 300×600 rail (${JSON.stringify(a)})`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(GUIDE, { wait: 4500 }, { viewport: { width: 1399, height: 900 } });
+    ok((await railInfo(page)) === null && !(await stub(page)).some(x => x.slot === '7777777777'), 'guide at 1399×900: no rail, no rail request');
     await ctx.close();
   }
 
@@ -244,6 +331,115 @@ try {
     const left = await page.evaluate(() => !!document.querySelector('.qa-notice'));
     ok(through === 'passes' && !onChapter && !left, `the notice: clicks pass through it, none on a chapter view, gone on leaving the landing (${through}, chapter ${onChapter}, after leaving ${left})`);
     await ch.ctx.close(); await ctx.close();
+  }
+
+  /* ---------------- the game: a framed window with side rails (laptop) or a strip above it (phone) ---------------- */
+  {
+    const gameFrame = page => page.frames().find(f => /\/play\/game\.html/.test(f.url()));
+    const frameRect = page => page.evaluate(() => { const f = document.getElementById('qg-frame'); if (!f) return null; const r = f.getBoundingClientRect(); return { top: r.top, left: r.left, right: r.right, bottom: r.bottom, w: r.width, h: r.height }; });
+    const stripH = page => page.evaluate(() => { const s = document.querySelector('.qa-strip'); return s ? s.getBoundingClientRect().height : -1; });
+    const appClass = f => f.evaluate(() => (document.getElementById('app') || {}).className || '');
+    // plays today's game through: presses the primary button whenever it is enabled (rounds time out unanswered)
+    async function playThrough(f, ms = 330000) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        const s = await f.evaluate(() => { const a = document.getElementById('app'), b = document.getElementById('primary'); return { app: a ? a.className : '', off: !b || b.disabled }; });
+        if (/\bwith-you\b/.test(s.app)) return true;
+        if (!s.off) await f.click('#primary', { timeout: 3000 }).catch(() => {});
+        await sleep(1000);
+      }
+      return false;
+    }
+    for (const [vw, vh, rw] of [[1100, 700, 160], [1600, 900, 300]]) {
+      const { ctx, page, requests } = await open('play/', {}, { viewport: { width: vw, height: vh } });
+      const s = (await slots(page)).sort((a, b) => a.left - b.left), fr = await frameRect(page);
+      ok(s.length === 2 && s.every(x => x.name === 'gameRail' && x.w === rw && x.filled && x.label === 'Advertisement' && x.bottom <= vh && x.top >= 0)
+        && fr && fr.left >= s[0].left + rw + 16 && fr.right <= s[1].left - 16 && fr.top >= 0 && fr.bottom <= vh && fr.w >= vw - 2 * (rw + 64)
+        && scriptLoads(requests) === 1 && (await stub(page)).length === 2 && !!gameFrame(page),
+        `game ${vw}×${vh}: a ${rw}×600 rail each side, the game framed between them (${JSON.stringify(s.map(x => [x.left, x.top, x.w]))}, frame ${JSON.stringify(fr)})`);
+      await ctx.close();
+    }
+    for (const [vw, vh] of [[1099, 700], [1100, 659]]) {
+      const { ctx, page, requests } = await open('play/', {}, { viewport: { width: vw, height: vh } });
+      const fr = await frameRect(page);
+      ok((await slots(page)).length === 0 && scriptLoads(requests) === 0 && fr && fr.left === 0 && fr.top === 0 && fr.w === vw && fr.h === vh,
+        `game ${vw}×${vh}: no rails, no ad request, the game fills the window (${JSON.stringify(fr)})`);
+      await ctx.close();
+    }
+    // the phone strip at the start, folded in a round, back on the results; one ad for the visit
+    // and a laptop run beside it: the rails stay, never asked again
+    const phone = (async () => {
+      const { ctx, page, requests } = await open('play/', {}, PHONE);
+      const s0 = await slots(page), fr0 = await frameRect(page), f = gameFrame(page);
+      if (!f) { ok(false, 'game, phone: the shell frames play/game.html'); return ctx.close(); }
+      ok(s0.length === 1 && s0[0].name === 'gameStrip' && s0[0].w === 320 && s0[0].filled && fr0 && fr0.top >= s0[0].bottom + 40 && fr0.bottom <= UP.height + 1,
+        `game, phone, start screen: the 320×50 strip above the game, 40 px clear of it (${JSON.stringify(s0.map(x => [x.top, x.bottom, x.w]))}, frame ${JSON.stringify(fr0)})`);
+      await f.click('#primary');
+      await f.waitForFunction(() => !/home-mode/.test(document.getElementById('app').className), null, { timeout: 15000 }).catch(() => {});
+      await sleep(1000); // the fold
+      const inRound = await appClass(f), h = await stripH(page), fr1 = await frameRect(page);
+      ok(!/home-mode|with-you/.test(inRound) && h === 0 && fr1.top === 0 && fr1.h === UP.height, `game, phone, in a round: the strip folded to 0 px, the game takes the screen (${inRound}, ${h}, ${JSON.stringify(fr1)})`);
+      const done = await playThrough(f); await sleep(1500);
+      const s2 = await slots(page);
+      ok(done && s2.length === 1 && s2[0].name === 'gameStrip' && s2[0].filled && scriptLoads(requests) === 1 && (await stub(page)).length === 1,
+        `game, phone: the full game in the frame reaches the results, the same strip back (one request) (done ${done}, ${JSON.stringify(s2.map(x => x.name))}, pushes ${(await stub(page)).length})`);
+      await ctx.close();
+    })();
+    const laptop = (async () => {
+      const { ctx, page, requests } = await open('play/', {});
+      const f = gameFrame(page);
+      if (!f) { ok(false, 'game, laptop: the shell frames play/game.html'); return ctx.close(); }
+      const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
+      await f.evaluate(() => { window.__keys = []; document.addEventListener('keydown', e => window.__keys.push(e.key)); });
+      await page.keyboard.press('5');
+      const keys = await f.evaluate(() => window.__keys);
+      ok(focused === 'qg-frame' && keys.includes('5'), `game, laptop: the frame has the focus, keys reach the game (${focused}, ${JSON.stringify(keys)})`);
+      const done = await playThrough(f);
+      const s = await slots(page);
+      ok(done && s.length === 2 && s.every(x => x.filled) && scriptLoads(requests) === 1 && (await stub(page)).length === 2,
+        `game, laptop: the full game in the frame reaches the results, the rails stay, never asked again (done ${done}, pushes ${(await stub(page)).length})`);
+      await ctx.close();
+    })();
+    await Promise.all([phone, laptop]);
+    {
+      // "Learn" leaves the frame: the whole window goes to the home's Learn view
+      const { ctx, page } = await open('play/', {});
+      await (gameFrame(page) || page.mainFrame()).click('#quantl-learn', { timeout: 5000 }).catch(() => {});
+      await page.waitForURL(u => /#\/learn$/.test(String(u)), { timeout: 8000 }).catch(() => {});
+      ok(page.url() === BASE + '#/learn', `game: "Learn" opens the home in the top window (${page.url()})`);
+      await ctx.close();
+    }
+    {
+      const { ctx, page, requests } = await open('play/', { mode: 'teach' }, { viewport: { width: 1600, height: 900 } });
+      const fr = await frameRect(page);
+      ok((await slots(page)).length === 0 && scriptLoads(requests) === 0 && fr && fr.w === 1600 && fr.h === 900, `game, Teach: no ad request, the game fills the window (${JSON.stringify(fr)})`);
+      await ctx.close();
+    }
+    {
+      const { ctx, page, requests } = await open('play/game.html', {}, { viewport: { width: 1600, height: 900 } });
+      ok(foreign(requests).length === 0 && !requests.some(u => /\/ads\.js/.test(u)) && (await page.evaluate(() => document.querySelectorAll('.qa-slot, ins.adsbygoogle, iframe').length)) === 0
+        && /home-mode/.test(await appClass(page.mainFrame())), 'play/game.html alone: the game, with no ad code and no request to another host');
+      await ctx.close();
+    }
+    {
+      // old links with the game's own queries still land in the game
+      const { ctx, page } = await open('play/?teasers', {});
+      const f = gameFrame(page);
+      ok(!!f && /\/play\/game\.html\?teasers$/.test(f.url()), `play/?teasers: the frame opens game.html?teasers (${f && f.url()})`);
+      await ctx.close();
+    }
+    {
+      // headers: only play/game.html may be framed, and only by the site itself
+      const fs = await import('node:fs');
+      const rules = fs.readFileSync(path.join(DIST, '_headers'), 'utf8').split(/\n\n+/).map(b => b.split('\n').filter(l => l && !l.startsWith('#'))).filter(b => b.length)
+        .map(([p, ...h]) => [p.trim(), Object.fromEntries(h.map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }))]);
+      const eff = url => Object.assign({}, ...rules.filter(([p]) => p.endsWith('*') ? url.startsWith(p.slice(0, -1)) : url === p).map(([, h]) => h));
+      const g = eff('/play/game.html'), g2 = eff('/play/game');
+      const others = ['/', '/index.html', '/play/', '/play/index.html', '/play/privacy.html', '/play/terms', '/learn/09-3-triangles/', '/learn/09-3-triangles/guide.html', '/ads.js', '/play/assets/x.js'].map(u => [u, eff(u)]);
+      const bad = others.filter(([, h]) => h['X-Frame-Options'] !== 'DENY' || (h['Content-Security-Policy'] && !/frame-ancestors 'none'/.test(h['Content-Security-Policy']))).map(([u]) => u);
+      ok([g, g2].every(h => h['X-Frame-Options'] === 'SAMEORIGIN' && /frame-ancestors 'self'/.test(h['Content-Security-Policy'] || '') && !/googlesyndication|https:(?!\/\/)/.test(h['Content-Security-Policy']))
+        && bad.length === 0, `_headers: play/game.html framed by the site only (SAMEORIGIN, frame-ancestors 'self', no ad hosts); every other page DENY ${bad.length ? 'NOT: ' + bad.join(' ') : ''}`);
+    }
   }
 
   ok(problems.length === 0, `no CSP violations, page errors or console errors${problems.length ? ':\n        ' + problems.slice(0, 15).join('\n        ') : ''}`);

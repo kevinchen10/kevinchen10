@@ -1,10 +1,14 @@
 // QuantL's ad slots (docs/superpowers/specs/2026-12-13-ads-design.md). The build ships this file only when
 // lessons/home/site/ads.json names a publisher, with `window.QUANTL_ADS = {client, slots, privacyEffective}`
-// on its first line, and loads it on the home (data-page="home") and the teacher's guides (data-page="guide").
-//   - home: a slot under the chapter view's lesson card, and one under the Daily Math Game once today's game
+// on its first line, and loads it on the home (data-page="home"), the teacher's guides (data-page="guide") and the
+// daily game's shell (data-page="game").
+//   - home: a slot under the chapter view's lesson card (the same slot under the course view's "Open Geometry"), and one under the Daily Math Game once today's game
 //     is done. They live in their own layer in the stage, outside the views (the home rebuilds its views on
 //     every move, and moving an ad's frame would reload it), shown only where they fit. None in Teach mode.
-//   - guide: one slot after the guide, hidden when printed. Personalized only when the device is in Teach mode.
+//   - guide: a slot after the guide, one before the section nearest its middle, and a rail on wide screens;
+//     none printed. Personalized only when the device is in Teach mode.
+//   - game: the shell (play/index.html) frames the game (play/game.html). A rail each side on a laptop, a strip
+//     above the game on a phone, folded away while a round is played. None in Teach mode.
 // Google's script is requested when the first slot appears; each slot asks for one ad per page load.
 (function () {
   'use strict';
@@ -49,20 +53,162 @@
   }
 
   /* ---------------- the guides ---------------- */
+  // three slots: after the guide, before the section heading nearest the guide's middle, and a rail fixed in the
+  // right margin on wide screens (160×600 from 1400 px, 300×600 from 1700). None printed.
   if (PAGE === 'guide') {
     css(`.qa-slot{margin:48px auto 24px;text-align:left}
 .qa-slot .qa-label{font-size:13px;line-height:18px;letter-spacing:.04em;color:#666;margin-bottom:6px}
+.qa-slot[data-slot="guideMid"]{margin:40px 0}
+.qa-slot[data-slot="guideRail"]{position:fixed;top:24px;margin:0;z-index:5}
 @media print{.qa-slot{display:none!important}}`);
+    const personal = teach();
+    const main = () => document.getElementById('guide');
+    function middle() {
+      const g = main();
+      if (!g || !C.slots.guideMid) return;
+      const secs = [...g.querySelectorAll(':scope > section')].slice(1); // between sections, never before the first
+      if (!secs.length) return;
+      const gr = g.getBoundingClientRect(), mid = gr.top + gr.height / 2;
+      const at = secs.reduce((b, x) => (Math.abs(x.getBoundingClientRect().top - mid) < Math.abs(b.getBoundingClientRect().top - mid) ? x : b), secs[0]);
+      const el = document.createElement('div');
+      el.className = 'qa-slot'; el.dataset.slot = 'guideMid';
+      g.insertBefore(el, at);
+      const wide = g.clientWidth >= 800;
+      fill(el, C.slots.guideMid, wide ? 728 : 300, wide ? 90 : 250, personal);
+    }
+    // the rail: made the first time the window is wide and tall enough, then shown or hidden as it resizes
+    let rail = null;
+    const railSize = () => (innerWidth >= 1700 ? 300 : innerWidth >= 1400 ? 160 : 0);
+    function placeRail() {
+      if (dead || !C.slots.guideRail) return;
+      const g = main(), w = railSize();
+      const fits = g && w && innerHeight >= 600 + LABEL + 48;
+      if (!fits) { if (rail) rail.style.display = 'none'; return; }
+      if (!rail) {
+        rail = document.createElement('div');
+        rail.className = 'qa-slot'; rail.dataset.slot = 'guideRail';
+        rail.setAttribute('role', 'complementary'); rail.setAttribute('aria-label', 'Advertisement');
+        document.body.appendChild(rail);
+        fill(rail, C.slots.guideRail, w, 600, personal);
+        rail.dataset.w = w;
+      }
+      const rw = +rail.dataset.w, gr = g.getBoundingClientRect(), gutter = innerWidth - gr.right;
+      if (rw > gutter - 16) { rail.style.display = 'none'; return; } // at least 8 px clear on each side (made at 300, now too narrow for it)
+      rail.style.display = '';
+      rail.style.left = Math.round(gr.right + (gutter - rw) / 2) + 'px';
+    }
     const start = () => {
+      if (dead) return;
       const el = document.querySelector('.qa-slot[data-slot="guide"]');
-      if (!el || dead || !C.slots.guide) return;
-      const wide = (el.parentElement || document.body).clientWidth >= 800;
-      el.hidden = false;
-      fill(el, C.slots.guide, wide ? 728 : 300, wide ? 90 : 250, teach());
+      if (el && C.slots.guide) {
+        const wide = (el.parentElement || document.body).clientWidth >= 800;
+        el.hidden = false;
+        fill(el, C.slots.guide, wide ? 728 : 300, wide ? 90 : 250, personal);
+      }
+      middle();
+      placeRail();
+      addEventListener('resize', placeRail);
     };
     const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
     if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start));
     window.QuantLAds = { route() {}, mode() {} };
+    return;
+  }
+  /* ---------------- the game's shell ---------------- */
+  // At least 1100×660: a 160×600 rail each side (300×600 from 1600 px wide), the game's frame between them, black
+  // around. Under 760 px wide: a 320×50 strip above the frame on the start and results screens; while a round is
+  // played it folds to nothing and the game takes the screen. Each is asked for once per page load, when first
+  // shown, and stays (no new ad between rounds). Anywhere else, in Teach mode, or with the ad script blocked, the
+  // frame fills the window as the game alone would.
+  if (PAGE === 'game') {
+    const frame = document.getElementById('qg-frame');
+    if (!frame || teach()) return;
+    const M = 24, STRIP = 8 + LABEL + 50 + GAP; // the strip: its margin, label and ad, then 40 px (a divider halfway) above the game
+    css(`body.qg-rails #qg-frame{left:var(--qg-side);width:calc(100% - 2 * var(--qg-side));top:16px;height:calc(100% - 32px);outline:1px solid #262626}
+body.qg-strip #qg-frame{top:calc(${STRIP}px + env(safe-area-inset-top,0px));height:calc(100% - ${STRIP}px - env(safe-area-inset-top,0px))}
+#qg-frame{transition:top .25s ease,height .25s ease}
+.qa-slot{text-align:left}
+.qa-slot .qa-label{font-size:13px;line-height:18px;letter-spacing:.04em;color:#888;margin-bottom:6px}
+.qa-slot[data-slot="gameRail"]{position:fixed;z-index:2}
+.qa-strip{position:fixed;left:0;right:0;top:0;z-index:2;overflow:hidden;height:0;transition:height .25s ease;display:flex;justify-content:center;align-items:flex-start;box-sizing:border-box}
+body.qg-strip .qa-strip{height:calc(${STRIP}px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.qa-strip .qa-slot{margin-top:8px}
+.qa-strip::after{content:"";position:absolute;left:50%;width:320px;margin-left:-160px;bottom:${GAP / 2}px;height:1px;background:#333}
+.qa-strip .qa-slot{visibility:hidden;transition:visibility 0s .25s}
+body.qg-strip .qa-strip .qa-slot{visibility:visible;transition:none}`);
+    const rails = [];
+    let strip = null, stripSlot = null;
+    const railSize = () => (innerWidth >= 1600 ? 300 : 160);
+    // the start screen and the results show the strip; a round in play doesn't (and while the game loads: the start screen)
+    function between() {
+      try {
+        const a = frame.contentDocument && frame.contentDocument.getElementById('app');
+        return !a || /\b(home-mode|with-you)\b/.test(a.className);
+      } catch (e) { return true; }
+    }
+    function layout() {
+      const b = document.body;
+      let side = false, top = false;
+      if (!dead && C.slots.gameRail && innerWidth >= 1100 && innerHeight >= 660) {
+        if (!rails.length) {
+          const w = railSize();
+          for (const at of ['left', 'right']) {
+            const el = document.createElement('div');
+            el.className = 'qa-slot'; el.dataset.slot = 'gameRail'; el.dataset.side = at; el.dataset.w = w;
+            el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Advertisement');
+            b.appendChild(el);
+            rails.push(el);
+            fill(el, C.slots.gameRail, w, 600, false);
+          }
+        }
+        const rw = +rails[0].dataset.w;
+        side = !dead && rw <= railSize(); // made at 300 and now under 1600 px: too wide to leave the game its room
+        if (side) {
+          const t = Math.round((innerHeight - LABEL - 600) / 2) + 'px';
+          rails[0].style.left = M + 'px'; rails[1].style.left = (innerWidth - M - rw) + 'px';
+          for (const r of rails) r.style.top = t;
+          b.style.setProperty('--qg-side', (2 * M + rw) + 'px');
+        }
+      }
+      for (const r of rails) r.style.display = side ? '' : 'none';
+      if (!dead && !side && C.slots.gameStrip && innerWidth < 760) {
+        if (!strip) {
+          strip = document.createElement('div');
+          strip.className = 'qa-strip'; strip.setAttribute('role', 'complementary'); strip.setAttribute('aria-label', 'Advertisement');
+          stripSlot = document.createElement('div');
+          stripSlot.className = 'qa-slot'; stripSlot.dataset.slot = 'gameStrip';
+          strip.appendChild(stripSlot);
+          b.appendChild(strip);
+          fill(stripSlot, C.slots.gameStrip, 320, 50, false);
+        }
+        top = !dead && between();
+      }
+      if (strip) strip.style.display = !dead && innerWidth < 760 ? '' : 'none';
+      b.classList.toggle('qg-rails', side);
+      b.classList.toggle('qg-strip', top);
+      if (script && !script.dataset.qg) { script.dataset.qg = '1'; script.addEventListener('error', layout); }
+    }
+    // the game's screens: watch its document (again after each of its own page moves inside the frame)
+    let watching = null, raf = 0;
+    const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
+    function watch() {
+      let d = null;
+      try { d = frame.contentDocument; } catch (e) { return; }
+      if (!d || d === watching || !d.documentElement) return;
+      watching = d;
+      new MutationObserver(soon).observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      soon();
+    }
+    frame.addEventListener('load', watch);
+    watch();
+    addEventListener('resize', layout);
+    addEventListener('storage', e => {
+      if (e.key !== 'lesson-mode' || !teach()) return;
+      dead = true; // Teach: the ads go, and come back only on the next page load
+      for (const s of document.querySelectorAll('.qa-slot, .qa-strip')) s.remove();
+      layout();
+    });
+    layout();
     return;
   }
   if (PAGE !== 'home') return;
@@ -91,7 +237,7 @@
     n.className = 'qa-notice'; n.setAttribute('role', 'note');
     const seen = () => { store.set('qa-notice', C.privacyEffective); };
     const text = document.createElement('span');
-    text.append('QuantL now shows ads on the home page and teacher’s guides. ');
+    text.append('QuantL now shows ads on the home page, the daily game and teacher’s guides. ');
     const a = document.createElement('a');
     a.href = 'play/privacy.html'; a.textContent = 'See the privacy policy'; a.addEventListener('click', seen);
     text.append(a);
@@ -117,7 +263,7 @@
     const view = views[0];
     let anchor, bound;
     if (name === 'chapter') {
-      if (route.view !== 'chapter') return null;
+      if (route.view !== 'chapter' && route.view !== 'learn') return null; // the course view (#/learn) has the same panel
       const panel = view.querySelector('.zm-panel');
       if (!panel) return null;
       anchor = [...panel.children].reduce((b, c) => Math.max(b, c.getBoundingClientRect().bottom), panel.getBoundingClientRect().top);

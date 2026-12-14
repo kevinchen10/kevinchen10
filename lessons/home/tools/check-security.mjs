@@ -80,7 +80,10 @@ let ADS = { on: false };
 try { ADS = JSON.parse(fs.readFileSync(ADS_FILE, 'utf8')); } catch (e) { ADS = null; }
 ok(ADS !== null && typeof ADS.on === 'boolean', `ads: build summary present (dist/ads-build.json: ${ADS ? JSON.stringify(ADS) : 'missing or unreadable'})`);
 if (!ADS) ADS = { on: false };
-const isAdPage = rel => !!ADS.on && ((ADS.home && rel === 'index.html') || (ADS.guide && /^learn\/[^/]+\/guide\.html$/.test(rel)));
+const isAdPage = rel => !!ADS.on && ((ADS.home && rel === 'index.html') || (ADS.guide && /^learn\/[^/]+\/guide\.html$/.test(rel)) || (ADS.game && rel === 'play/index.html'));
+// with the game's ads on, play/index.html is a shell that frames the game, now play/game.html: the one page the site
+// itself may frame (frame-ancestors 'self', X-Frame-Options: SAMEORIGIN); every other page still can't be framed
+const FRAMED = rel => !!ADS.on && !!ADS.game && rel === 'play/game.html';
 const ADS_HOST = /^https:\/\/pagead2\.googlesyndication\.com\//;
 const cspText = dirs => dirs.map(d => d.join(' ')).join('; ');
 const sha256 = s => `'sha256-${crypto.createHash('sha256').update(s.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`;
@@ -104,7 +107,9 @@ const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/s
       if (/<script\b[^>]*\bsrc\s*=/i.test(html)) adBad.push(`${rel}: a <script src> that 'strict-dynamic' would block (the loader should insert it)`);
       for (const u of urlsOf(rel)) {
         const h = headersFor(u), hv = h['Content-Security-Policy'] || '';
-        if (rel === 'index.html' ? hv !== cspText(want.header) : !isLooser(Object.entries(parseCsp(hv)).map(([k, v]) => [k, ...v]), want.meta)) adBad.push(`_headers: ${u}: header CSP ${rel === 'index.html' ? 'is not the strict ad policy' : 'is not looser than the page\'s'}`);
+        const exact = rel === 'index.html' || rel === 'play/index.html';
+        if (exact ? hv !== cspText(want.header) : !isLooser(Object.entries(parseCsp(hv)).map(([k, v]) => [k, ...v]), want.meta)) adBad.push(`_headers: ${u}: header CSP ${exact ? 'is not the strict ad policy' : 'is not looser than the page\'s'}`);
+        if (h['X-Frame-Options'] !== 'DENY') adBad.push(`_headers: ${u} lacks X-Frame-Options: DENY`);
         if (JSON.stringify(Object.entries(h).sort()) !== JSON.stringify(Object.entries(vercelHeadersFor(u)).sort())) adBad.push(`vercel.json and _headers differ for ${u}`);
       }
       continue;
@@ -135,12 +140,12 @@ const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/s
         const same = Object.keys({ ...meta, ...hd }).every(k => k === 'script-src' || k === 'style-src-elem' || k === 'frame-ancestors'
           || (meta[k] || []).join(' ') === (hd[k] || []).join(' '));
         if (!same || !widened('script-src') || !widened('style-src-elem') || hd['frame-ancestors']?.join() !== "'none'") bad.push(`_headers: ${u} has no CSP, or not the page's own widened to 'unsafe-inline' plus frame-ancestors`);
-      } else if (h['Content-Security-Policy'] !== `${m[1].replace(/; upgrade-insecure-requests$/, '')}; frame-ancestors 'none'; upgrade-insecure-requests`) bad.push(`_headers: ${u} has no CSP, or not the page's own plus frame-ancestors`);
+      } else if (h['Content-Security-Policy'] !== `${m[1].replace(/; upgrade-insecure-requests$/, '')}; frame-ancestors ${FRAMED(rel) ? "'self'" : "'none'"}; upgrade-insecure-requests`) bad.push(`_headers: ${u} has no CSP, or not the page's own plus frame-ancestors`);
       if (JSON.stringify(Object.entries(h).sort()) !== JSON.stringify(Object.entries(v).sort())) bad.push(`vercel.json and _headers differ for ${u}`);
-      if (h['X-Frame-Options'] !== 'DENY' || !/max-age=0/.test(h['Cache-Control'] || '')) bad.push(`_headers: ${u} lacks X-Frame-Options or a short Cache-Control`);
+      if (h['X-Frame-Options'] !== (FRAMED(rel) ? 'SAMEORIGIN' : 'DENY') || !/max-age=0/.test(h['Cache-Control'] || '')) bad.push(`_headers: ${u} lacks X-Frame-Options or a short Cache-Control`);
     }
   }
-  ok(leak.length === 0, `ads: no ad code on lessons, the game or the legal pages${leak.length ? ': ' + leak.join(', ') : ''}`);
+  ok(leak.length === 0, `ads: no ad code on lessons, the game itself or the legal pages${leak.length ? ': ' + leak.join(', ') : ''}`);
   if (ADS.on) ok(adBad.length === 0, `ads: the ad pages (${PAGES.filter(isAdPage).length}) have the strict ad policy, no <script src>, and their header${adBad.length ? ':\n        ' + adBad.slice(0, 12).join('\n        ') : ''}`);
   ok(bad.length === 0, `${PAGES.length - PAGES.filter(isAdPage).length} pages: meta CSP first in <head>, strict, and the same as the header CSP in _headers and vercel.json (lessons and guides: widened, see SHARED_CSP)${bad.length ? ':\n        ' + bad.join('\n        ') : ''}`);
   // Cloudflare Pages reads at most 100 rules from _headers, each line at most 2,000 characters
@@ -223,7 +228,9 @@ try {
       try { await fn(); } catch (e) { note(`${e.message.split('\n')[0]}`); }
       ok(problems.length === before, `${label}${problems.length > before ? ':\n        ' + problems.slice(before).join('\n        ') : ''}`);
     };
-    const clickIf = async sel => { const l = page.locator(sel).first(); return !!(await l.count() && await l.isVisible() && await l.click({ timeout: 5000 }).then(() => true, () => false)); };
+    // the game's own document: the shell's frame when the game's ads are on, else the page itself
+    const G = () => (ADS.on && ADS.game && page.frames().find(f => /\/play\/game(\.html)?$/.test(new URL(f.url()).pathname))) || page;
+    const clickIf = async (sel, root = page) => { const l = root.locator(sel).first(); return !!(await l.count() && await l.isVisible() && await l.click({ timeout: 5000 }).then(() => true, () => false)); };
 
     // the home and its views; seeded progress so the progress bars (style attributes) and dots show
     await visit('home: views by click', async () => {
@@ -270,20 +277,20 @@ try {
     // the daily game: play a round or two, with the sound on
     await visit('game: play/ (a round played)', async () => {
       await page.goto(BASE + 'play/'); await wait(4000);
-      await page.waitForFunction(() => { const b = document.getElementById('primary'); return b && !b.disabled; }, null, { timeout: 30000 });
-      await page.click('#primary'); await wait(1500); // Start
-      await clickIf('#mute'); await wait(300); await clickIf('#mute');
-      const box = await page.locator('#stage').boundingBox();
+      await G().waitForFunction(() => { const b = document.getElementById('primary'); return b && !b.disabled; }, null, { timeout: 30000 });
+      await G().click('#primary'); await wait(1500); // Start
+      await clickIf('#mute', G()); await wait(300); await clickIf('#mute', G());
+      const box = await G().locator('#stage').boundingBox();
       let submitted = 0;
       for (let k = 0; k < 14 && submitted < 2; k++) {
-        const inp = page.locator('#controls input[type=text], #controls input:not([type])').first();
+        const inp = G().locator('#controls input[type=text], #controls input:not([type])').first();
         if (await inp.count() && await inp.isEditable()) await inp.fill('2');
-        for (const r of await page.locator('#controls input[type=range]').all()) await r.focus().then(() => page.keyboard.press('ArrowRight'));
+        for (const r of await G().locator('#controls input[type=range]').all()) await r.focus().then(() => page.keyboard.press('ArrowRight'));
         await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5); await page.mouse.down();
         await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45, { steps: 8 }); await page.mouse.up();
         await wait(800);
-        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled ? b.textContent.trim() : null; });
-        if (label) { if (/Submit/.test(label)) submitted++; await page.click('#primary'); }
+        const label = await G().evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled ? b.textContent.trim() : null; });
+        if (label) { if (/Submit/.test(label)) submitted++; await G().click('#primary'); }
         await wait(2200);
       }
       if (submitted < 1) note('could not submit an answer in the game');
@@ -293,12 +300,12 @@ try {
       const onReq = r => { if (/\/play\/music\/.+\.mp3$/.test(r.url())) music.push(r.url()); };
       page.on('request', onReq);
       await page.goto(BASE + 'play/?teasers'); await wait(3500);
-      await page.locator('#stage a').first().click({ timeout: 10000 }); await wait(3000);
-      const box = await page.locator('#stage').boundingBox();
+      await G().locator('#stage a').first().click({ timeout: 10000 }); await wait(3000);
+      const box = await G().locator('#stage').boundingBox();
       for (let k = 0; k < 4; k++) {
         await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await wait(1200);
-        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
-        if (label) { await page.click('#primary'); await wait(1800); }
+        const label = await G().evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
+        if (label) { await G().click('#primary'); await wait(1800); }
       }
       page.off('request', onReq);
       // the reason the game's policy has connect-src 'self'
@@ -308,11 +315,12 @@ try {
       await visit(`game: play/${q}`, async () => {
         await page.goto(BASE + 'play/' + q); await wait(4000);
         for (let k = 0; k < 3; k++) {
-          const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
-          if (label) { await page.click('#primary'); await wait(2500); }
+          const label = await G().evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
+          if (label) { await G().click('#primary'); await wait(2500); }
         }
       });
     }
+    if (ADS.on && ADS.game) await visit('game: play/game.html alone (the framed game, no ads)', async () => { await page.goto(BASE + 'play/game.html'); await wait(3000); });
     if (!pass.few) for (const f of ['privacy.html', 'terms.html', 'security.html']) await visit(`game: play/${f}`, async () => { await page.goto(BASE + 'play/' + f); await wait(800); });
 
     // every lesson: the chooser, a few beats in each mode, and the guide
@@ -358,12 +366,12 @@ try {
         where = 'framing';
         const fctx = await browser.newContext();
         await fctx.route(u => u.href.startsWith(BASE), async route => { const res = await route.fetch(); await route.fulfill({ response: res, headers: { ...res.headers(), ...headersFor(new URL(route.request().url()).pathname) } }); });
-        await fctx.route('http://framer.test/', route => route.fulfill({ contentType: 'text/html', body: `<iframe src="${BASE}"></iframe><iframe src="${BASE}play/"></iframe><iframe src="${BASE}learn/${LESSONS[0]}/"></iframe>` }));
+        await fctx.route('http://framer.test/', route => route.fulfill({ contentType: 'text/html', body: `<iframe src="${BASE}"></iframe><iframe src="${BASE}play/"></iframe><iframe src="${BASE}learn/${LESSONS[0]}/"></iframe><iframe src="${BASE}play/game.html"></iframe>` }));
         const fp = await fctx.newPage();
         await fp.goto('http://framer.test/'); await fp.waitForTimeout(3000);
         const loaded = [];
         for (const f of fp.frames().slice(1)) { const t = await f.evaluate(() => document.title).catch(() => null); if (t) loaded.push(`${f.url()} ("${t}")`); }
-        ok(fp.frames().length === 4 && loaded.length === 0, `another origin can't frame the home, the game or a lesson${loaded.length ? ': framed ' + loaded.join(', ') : ''}`);
+        ok(fp.frames().length === 5 && loaded.length === 0, `another origin can't frame the home, the game (play/ and play/game.html) or a lesson${loaded.length ? ': framed ' + loaded.join(', ') : ''}`);
         await fctx.close();
       }
     }

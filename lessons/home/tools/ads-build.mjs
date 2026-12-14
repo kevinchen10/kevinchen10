@@ -4,22 +4,25 @@ import crypto from 'node:crypto';
 
 /* ---------- the config: lessons/home/site/ads.json ---------- */
 const SLOT_NAMES = ['home', 'game', 'guide'];
+// added later (the spec's extension): a missing key reads as null, so a config written before them still works
+const LATER_SLOTS = ['gameRail', 'gameStrip', 'guideMid', 'guideRail'];
+const ALL_SLOTS = [...SLOT_NAMES, ...LATER_SLOTS];
 export function readAdsConfig(text) {
   const c = JSON.parse(text);
-  const keys = (o, want, what) => {
+  const keys = (o, want, what, optional = []) => {
     if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error(`ads config: ${what} must be an object`);
-    for (const k of Object.keys(o)) if (!want.includes(k)) throw new Error(`ads config: unknown key "${k}" in ${what}`);
+    for (const k of Object.keys(o)) if (!want.includes(k) && !optional.includes(k)) throw new Error(`ads config: unknown key "${k}" in ${what}`);
     for (const k of want) if (!(k in o)) throw new Error(`ads config: ${what} needs "${k}"`);
   };
   keys(c, ['publisher', 'privacyEffective', 'slots'], 'the config');
-  keys(c.slots, SLOT_NAMES, 'slots');
+  keys(c.slots, SLOT_NAMES, 'slots', LATER_SLOTS);
+  const slots = Object.fromEntries(ALL_SLOTS.map(k => [k, k in c.slots ? c.slots[k] : null]));
   if (c.publisher !== null && !/^ca-pub-\d{16}$/.test(c.publisher)) throw new Error('ads config: publisher must be null or "ca-pub-" and 16 digits');
-  for (const k of SLOT_NAMES) if (c.slots[k] !== null && !/^\d+$/.test(c.slots[k])) throw new Error(`ads config: slots.${k} must be null or digits`);
+  for (const k of ALL_SLOTS) if (slots[k] !== null && !(typeof slots[k] === 'string' && /^\d+$/.test(slots[k]))) throw new Error(`ads config: slots.${k} must be null or digits`);
   const d = c.privacyEffective;
   if (d !== null && !(typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d + 'T00:00:00Z')))) throw new Error('ads config: privacyEffective must be null or YYYY-MM-DD');
   if (c.publisher !== null && d === null) throw new Error('ads config: privacyEffective is needed once a publisher is set (the privacy page gets that date)');
-  const slots = { ...c.slots };
-  return { on: c.publisher !== null && SLOT_NAMES.some(k => slots[k] !== null), publisher: c.publisher, privacyEffective: d, slots };
+  return { on: c.publisher !== null && ALL_SLOTS.some(k => slots[k] !== null), publisher: c.publisher, privacyEffective: d, slots };
 }
 
 export const adsTxt = cfg => cfg.on ? `google.com, ${cfg.publisher.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n` : null;
