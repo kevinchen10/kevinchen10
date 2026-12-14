@@ -25,6 +25,9 @@
   // the world box of every sketch, and the part of it a phone frames
   F.BOX = [0, 0, 10, 6];
   F.MACHINE_BOX = [0, 0, 6.4, 5.4];
+  // the flow diagram and the Malthus sketch have a narrow layout (stacked, in a tall box) so a phone draws them big
+  F.NARROW_BOX = [0, 0, 6, 10];
+  F.boxOf = (ctx) => (ctx.narrow ? F.NARROW_BOX : F.BOX);
 
   const onStage = (list) => list.filter((m) => m && m.scene);
   F.fade = (list, runTime = 0.5) => { const l = onStage([...new Set([list].flat(Infinity))]); return l.length ? FadeOut(l, { runTime }) : E.Wait(0.01); };
@@ -99,9 +102,11 @@
       for (let i = 0; i < n; i++) {
         const cx = f.x0 + (i + 0.5) * W / n;
         mobs.push(...F.worker(cx, 1.45, { scale: 1.2 }).mobs);
-        labels.push(text(ctx, label, [cx, f.y0], { color: K.peri, size: size(ctx, 20, 16), dy: 18 * u }));
+        if (!(ctx.narrow && n >= 3)) labels.push(text(ctx, label, [cx, f.y0], { color: K.peri, size: size(ctx, 20, 16), dy: 18 * u }));
         if (i) mobs.push(Line([f.x0 + i * W / n, f.y0], [f.x0 + i * W / n, f.y1], { stroke: K.muted, width: 1.6, dash: '6 5', z: 5 }));
       }
+      // on a narrow screen three plots share one label under the field (three side by side would run together)
+      if (ctx.narrow && n >= 3) labels.push(text(ctx, label, [(f.x0 + f.x1) / 2, f.y0], { color: K.peri, size: 16, dy: 18 * u }));
       return { mobs, labels, all: [...mobs, ...labels] };
     };
     const g = [mk(1, '10 acres'), mk(2, '5 acres each'), mk(3, `3⅓ acres each`)];
@@ -121,28 +126,31 @@
 
   // ---------------------------------------------------------------- the inputs diagram: land and labor into the farm, wheat out
   F.flow = (ctx) => {
-    const u = px(ctx);
-    const tagBox = (y) => rect(0.55, y - 0.4, 2.85, y + 0.4, { width: 2 });
-    const landBox = tagBox(4.1), laborBox = tagBox(1.9);
-    const landT = text(ctx, 'land', [1.7, 4.1], { size: size(ctx, 22, 18) }), laborT = text(ctx, 'labor', [1.7, 1.9], { size: size(ctx, 22, 18) });
-    const farm = rect(4.6, 2.2, 6.8, 3.8, { stroke: K.text });
-    const farmT = text(ctx, 'the farm', [5.7, 3.0], { size: size(ctx, 20, 16) });
-    const a1 = arrow([3.95, 3.9], [4.5, 3.5]), a2 = arrow([3.95, 2.1], [4.5, 2.5]), a3 = arrow([6.9, 3.0], [8.1, 3.0]);
-    const wheat = text(ctx, 'wheat', [9.0, 3.0], { size: size(ctx, 22, 18) });
-    // the lock beside the land tag (closed, then open) and the plus and minus keys beside the labor tag
-    const lockBody = rect(3.1, 3.88, 3.55, 4.2, { width: 2, stroke: K.muted });
-    const shackle = new Arc([3.325, 4.2], 0.13, 0, 180, { stroke: K.muted, width: 2, z: 5 });
-    const openShackle = new Arc([3.5, 4.25], 0.13, 0, 180, { stroke: K.muted, width: 2, z: 5 });
-    const keyBox = (x) => rect(x, 1.65, x + 0.5, 2.15, { stroke: K.muted, width: 1.8 });
-    const plusB = keyBox(3.05), minusB = keyBox(3.7);
-    const plus = Poly([[3.15, 1.9], [3.45, 1.9], [3.3, 1.9], [3.3, 1.75], [3.3, 2.05]], { stroke: K.muted, width: 2, z: 6 });
-    const minus = Line([3.8, 1.9], [4.1, 1.9], { stroke: K.muted, width: 2, z: 6 });
+    const u = px(ctx), N = !!ctx.narrow;
+    // wide: land and labor tags left, the farm middle, wheat right. narrow: tags side by side on top, the farm below them, wheat under it
+    const tagBox = (x0, y) => rect(x0, y - 0.4, x0 + 2.3, y + 0.4, { width: 2 });
+    const landBox = N ? tagBox(0.3, 7.4) : rect(0.55, 3.7, 2.85, 4.5, { width: 2 }), laborBox = N ? tagBox(3.4, 7.4) : rect(0.55, 1.5, 2.85, 2.3, { width: 2 });
+    const landT = text(ctx, 'land', N ? [1.45, 7.4] : [1.7, 4.1], { size: size(ctx, 22, 18) }), laborT = text(ctx, 'labor', N ? [4.55, 7.4] : [1.7, 1.9], { size: size(ctx, 22, 18) });
+    const farm = N ? rect(1.7, 4.2, 4.3, 5.4, { stroke: K.text }) : rect(4.6, 2.2, 6.8, 3.8, { stroke: K.text });
+    const farmT = text(ctx, 'the farm', N ? [3.0, 4.8] : [5.7, 3.0], { size: size(ctx, 20, 16) });
+    const a1 = N ? arrow([1.9, 6.95], [2.6, 5.5]) : arrow([3.95, 3.9], [4.5, 3.5]), a2 = N ? arrow([4.1, 6.95], [3.4, 5.5]) : arrow([3.95, 2.1], [4.5, 2.5]);
+    const a3 = N ? arrow([3.0, 4.1], [3.0, 3.2]) : arrow([6.9, 3.0], [8.1, 3.0]);
+    const wheat = text(ctx, 'wheat', N ? [3.0, 2.7] : [9.0, 3.0], { size: size(ctx, 22, 18) });
+    // the lock beside the land tag (closed, then open) and the plus and minus keys beside the labor tag (narrow: under them)
+    const lockBody = N ? rect(0.55, 6.3, 1.0, 6.62, { width: 2, stroke: K.muted }) : rect(3.1, 3.88, 3.55, 4.2, { width: 2, stroke: K.muted });
+    const shackle = N ? new Arc([0.775, 6.62], 0.13, 0, 180, { stroke: K.muted, width: 2, z: 5 }) : new Arc([3.325, 4.2], 0.13, 0, 180, { stroke: K.muted, width: 2, z: 5 });
+    const openShackle = N ? new Arc([0.95, 6.67], 0.13, 0, 180, { stroke: K.muted, width: 2, z: 5 }) : new Arc([3.5, 4.25], 0.13, 0, 180, { stroke: K.muted, width: 2, z: 5 });
+    const kx = N ? 4.55 : 3.05, ky = N ? 6.15 : 1.65, kg = N ? 0.65 : 0.65;
+    const keyBox = (x) => rect(x, ky, x + 0.5, ky + 0.5, { stroke: K.muted, width: 1.8 });
+    const plusB = keyBox(kx), minusB = keyBox(kx + kg);
+    const plus = Poly([[kx + 0.1, ky + 0.25], [kx + 0.4, ky + 0.25], [kx + 0.25, ky + 0.25], [kx + 0.25, ky + 0.1], [kx + 0.25, ky + 0.4]], { stroke: K.muted, width: 2, z: 6 });
+    const minus = Line([kx + kg + 0.1, ky + 0.25], [kx + kg + 0.4, ky + 0.25], { stroke: K.muted, width: 2, z: 6 });
     // later: more land (a second field outline, dashed) and a timeline arrow
-    const more = rect(0.3, 5.0, 3.1, 5.7, { stroke: K.muted, dash: '6 5', width: 1.8 });
-    const moreT = text(ctx, 'more land', [1.7, 5.35], { color: K.muted, size: size(ctx, 18, 13) });
-    const line = arrow([2.0, 0.6], [8.2, 0.6], { stroke: K.muted, width: 2 });
-    const now = text(ctx, 'now', [1.0, 0.6], { color: K.muted, size: size(ctx, 18, 15) });
-    const later = text(ctx, 'later', [9.0, 0.6], { color: K.muted, size: size(ctx, 18, 15) });
+    const more = N ? rect(0.3, 8.5, 2.6, 9.3, { stroke: K.muted, dash: '6 5', width: 1.8 }) : rect(0.3, 5.0, 3.1, 5.7, { stroke: K.muted, dash: '6 5', width: 1.8 });
+    const moreT = text(ctx, 'more land', N ? [1.45, 8.9] : [1.7, 5.35], { color: K.muted, size: size(ctx, 18, 15) });
+    const line = N ? arrow([1.5, 0.8], [4.5, 0.8], { stroke: K.muted, width: 2 }) : arrow([2.0, 0.6], [8.2, 0.6], { stroke: K.muted, width: 2 });
+    const now = text(ctx, 'now', N ? [0.7, 0.8] : [1.0, 0.6], { color: K.muted, size: size(ctx, 18, 15) });
+    const later = text(ctx, 'later', N ? [5.3, 0.8] : [9.0, 0.6], { color: K.muted, size: size(ctx, 18, 15) });
     const FL = { landBox, laborBox, landT, laborT, farm, farmT, a1, a2, a3, wheat, lockBody, shackle, openShackle, plusB, minusB, plus, minus, more, moreT, line, now, later };
     FL.tags = [landBox, landT, laborBox, laborT];
     FL.base = [...FL.tags, farm, farmT, a1, a2, a3, wheat];
@@ -158,7 +166,7 @@
       LaggedStart([lockBody, shackle, plusB, minusB, plus, minus].map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.12 })]);
     // the lock opens and a second field outline appears dashed
     FL.showLater = () => Succession([Create(line, { runTime: 0.9 }), AnimGroup([Write(now, { runTime: 0.4 }), Write(later, { runTime: 0.4 })]),
-      AnimGroup([F.fade([lockBody, shackle], 0.5), Create(openShackle, { runTime: 0.01 }), Create(lockBody, { runTime: 0.01 })]),
+      F.fade([lockBody, shackle], 0.5), AnimGroup([Create(openShackle, { runTime: 0.4 }), Create(lockBody, { runTime: 0.4 })]),
       AnimGroup([Create(more, { runTime: 0.7 }), Write(moreT, { runTime: 0.5 })])]);
     return FL;
   };
@@ -187,22 +195,23 @@
   // ---------------------------------------------------------------- Malthus: fixed land, more and more people; then better farming
   // methods lift the curve (a small TP icon)
   F.malthus = (ctx) => {
-    const u = px(ctx);
-    const field = rect(0.6, 1.2, 4.2, 3.6, { fill: K.text, fillOpacity: 0.05 });
-    const fT = text(ctx, 'land: fixed', [2.4, 3.6], { color: K.peri, size: size(ctx, 19, 15), dy: -20 * u });
-    const year = text(ctx, '1798', [1.2, 5.2], { color: K.muted, size: size(ctx, 20, 16) });
+    const u = px(ctx), N = !!ctx.narrow;
+    // wide: the field and the people side by side, the TP icon above the row. narrow: stacked, the field on top, the people, then the icon
+    const field = N ? rect(0.4, 6.4, 5.6, 8.4, { fill: K.text, fillOpacity: 0.05 }) : rect(0.6, 1.2, 4.2, 3.6, { fill: K.text, fillOpacity: 0.05 });
+    const fT = text(ctx, 'land: fixed', N ? [3.0, 8.4] : [2.4, 3.6], { color: K.peri, size: size(ctx, 19, 15), dy: -20 * u });
+    const year = text(ctx, '1798', N ? [0.9, 9.5] : [1.2, 5.2], { color: K.muted, size: size(ctx, 20, 16) });
     // people: 3 standing in the field, a longer row growing beside it
-    const inField = [1.4, 2.4, 3.4].map((x) => F.worker(x, 1.5, { scale: 0.8 }));
+    const inField = (N ? [1.2, 3.0, 4.8] : [1.4, 2.4, 3.4]).map((x) => F.worker(x, N ? 6.6 : 1.5, { scale: 0.8 }));
     const row = [];
-    for (let i = 0; i < 6; i++) row.push(F.worker(5.0 + i * 0.78, 1.5, { scale: 0.8 }));
-    const rowT = text(ctx, 'more and more people', [7.3, 0.95], { color: K.muted, size: size(ctx, 18, 15), dy: 6 * u });
+    for (let i = 0; i < 6; i++) row.push(F.worker(N ? 0.9 + i * 0.84 : 5.0 + i * 0.78, N ? 4.5 : 1.5, { scale: 0.8 }));
+    const rowT = text(ctx, 'more and more people', N ? [3.0, 3.95] : [7.3, 0.95], { color: K.muted, size: size(ctx, 18, 15), dy: 6 * u });
     // the TP icon and its lifted copy
-    const base = MICRO.smooth([[5.2, 3.4], [6.2, 4.3], [7.2, 4.8], [8.2, 5.0], [9.2, 5.05]]);
-    const trace = (lift) => { const out = []; for (let i = 0; i <= 24; i++) { const x = 5.2 + 4 * i / 24; out.push([x, base(x) + lift]); } return out; };
+    const X0 = N ? 1.2 : 5.2, YB = N ? -2.3 : 0, base = MICRO.smooth([[X0, 3.4 + YB], [X0 + 1, 4.3 + YB], [X0 + 2, 4.8 + YB], [X0 + 3, 5.0 + YB], [X0 + 4, 5.05 + YB]]);
+    const trace = (lift) => { const out = []; for (let i = 0; i <= 24; i++) { const x = X0 + 4 * i / 24; out.push([x, base(x) + lift]); } return out; };
     const icon = Poly(trace(0), { stroke: K.text, width: 2.5, z: 5, strokeOpacity: 0.5 });
     const lifted = Poly(trace(0.55), { stroke: K.text, width: 2.5, z: 5 });
-    const up = arrow([4.6, 3.55], [4.6, 4.5], { stroke: K.muted });
-    const upT = text(ctx, 'better methods', [6.7, 3.0], { color: K.muted, size: size(ctx, 18, 14) });
+    const up = N ? arrow([0.65, 1.15], [0.65, 2.05], { stroke: K.muted }) : arrow([4.6, 3.55], [4.6, 4.5], { stroke: K.muted });
+    const upT = text(ctx, 'better methods', N ? [3.2, 0.5] : [6.7, 3.0], { color: K.muted, size: size(ctx, 18, 14) });
     const M = { field, fT, year, inField, row, rowT, icon, lifted, up, upT };
     M.scene1 = [field, fT, ...inField.flatMap((w) => w.mobs)];
     M.people = [...row.flatMap((w) => w.mobs), rowT, year];

@@ -21,8 +21,8 @@
   const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
   const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
-  // on a phone the figure keeps a little clear of the Back and Continue zones, so no name or number sits under an arrow
-  const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra);
+  // on a phone the figure keeps clear of the Back and Continue zones (a curve's end label sits right of its plot), so no name or number sits under an arrow
+  const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 40 }) : extra);
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
   const fadeOf = (mobs, runTime = 0.5) => FIG.fade(mobs, runTime);
@@ -126,7 +126,7 @@
     await wipe(ctx);
     ctx.say();
     S.fl = FIG.flow(ctx);
-    camNow(ctx, FIG.BOX);
+    camNow(ctx, FIG.boxOf(ctx));
     await ctx.play(S.fl.show());
   });
 
@@ -200,6 +200,18 @@
     await ctx.wait(1);
   });
 
+  // a row highlight that stops at the cells (the kit's runs across the marginal column too, and crosses its "+11")
+  const cellsHl = (ctx, T0, rowId, colIds) => {
+    const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', closed: true, stroke: '#FFFFFF', width: 1.5, fill: '#FFFFFF', fillOpacity: 0.1, z: 39, join: 'miter', cap: 'butt' });
+    m.addUpdater(() => {
+      const a = T0.cell(rowId, colIds[0]), b = T0.cell(rowId, colIds[colIds.length - 1]);
+      if (!a || !b) { m.pts = [[-999, -999], [-998, -999], [-998, -998]]; return; }
+      const x1 = b.x + b.w, y1 = a.y + a.h;
+      m.pts = [[a.x, a.y], [x1, a.y], [x1, y1], [a.x, y1]];
+    });
+    ctx.scene.add(m); ctx.scene.requestRender();
+    return m;
+  };
   const MPL_GEN = `${gold('\\mathrm{MPL}')} = \\dfrac{\\Delta Q}{\\Delta L}`;
   const MPL_NUM = `${gold('\\mathrm{MPL}')} = \\dfrac{75 - 64}{5 - 4} = ${gold('11')}`;
   beat('mp-name', {
@@ -212,6 +224,8 @@
     ctx.say();
     await ctx.play(S.mpW.hide());
     S.optB = 0;
+    S.tbl.highlight(null);
+    S.hlc = cellsHl(ctx, S.tbl, 'r5', ['l', 'q']);
     headOf(S.tbl).setContent('\\mathrm{MPL}');
     S.eqs = eqsOf(ctx, { place: 'top' });
     await ctx.play(S.eqs.add(MPL_GEN, { id: 'm' }).anim);
@@ -231,6 +245,7 @@
     ctx.say();
     for (let i = 0; i < 8; i++) S.arr.set(i, null);
     S.tbl.highlight(null);
+    if (S.hlc) { ctx.scene.remove(S.hlc); S.hlc = null; }
     await ctx.play(AnimGroup([S.eqs.remove('m'), S.tbl.scrollTo('r1', { runTime: 0.6 })]));
     await ctx.play(S.arr.show({ lag: 0.12 }));
     await ctx.play(S.tbl.scrollTo('r5', { runTime: 0.9 }));
@@ -303,34 +318,44 @@
     await ctx.play(AnimGroup([S.legs1.show({ runTime: 0.9 }), Write(S.run1, { runTime: 0.6 })]));
     await ctx.wait(0.8);
     await ctx.play(AnimGroup([S.legs1.hide(), fadeOf([S.run1], 0.4)]));
-    S.legs2 = S.tp.legs([7, 91], [8, 96], { run: { color: K.text, label: '1 worker' }, rise: { color: K.gold, label: '5' } });
-    await ctx.play(S.legs2.show({ runTime: 0.9 }));
+    // the labels are plain Text: the kit's run label is KaTeX (italic "1worker"), and its rise label would sit on the TP label
+    S.legs2 = S.tp.legs([7, 91], [8, 96], { run: { color: K.text }, rise: { color: K.gold } });
+    const u = ctx.uiScale;
+    S.run2 = Text('1 worker', { at: S.tp.w([7.5, 91]), size: sizeOf(ctx, 16, 13), color: K.text, dy: (ctx.narrow ? 30 : 16) * u, z: 22 });
+    // right of the leg at its foot: left of it sits on the curve, and higher up it meets the TP label
+    S.rise2 = Text('5', { at: S.tp.w([8, 90.5]), align: 'left', size: sizeOf(ctx, 17, 14), color: K.gold, dx: 8 * u, dy: (ctx.narrow ? 8 : 0) * u, z: 22 });
+    S.legs2.extra = [S.run2, S.rise2];
+    await ctx.play(AnimGroup([S.legs2.show({ runTime: 0.9 }), Write(S.run2, { runTime: 0.9 }), Write(S.rise2, { runTime: 0.9 })]));
   });
 
   // ================================================================== the marginal product curve, beside TP
   const UNITS_Q = 'Quantity of labor (workers)';
   beat('mp-curve', {
-    learn: 'Each MPL sits halfway between its two worker counts: the 5th worker\'s 11 at 4½. The MPL curve slopes down.',
+    learn: 'As with marginal cost, each MPL sits halfway between worker counts: the 5th worker\'s 11 at 4½. MPL slopes down.',
     teach: 'Watch each arrow drop to the graph.',
     ask: 'How is the MPL curve drawn?',
     answer: 'Each worker\'s MPL is plotted halfway between its two worker counts (the 5th worker\'s 11 at 4½). Joined, the points make the MPL curve, which slopes down.',
   }, async (ctx) => {
     paint(ctx, MPL_WORDS());
     ctx.say();
-    S.tbl = mkTable(ctx, { marginal: true });
+    // two panels on stage: the table is a 2-row strip at the top (plan part 1, panel rule), never beside them
+    S.tbl = mkTable(ctx, { marginal: true, opts: { window: 2, place: 'top' } });
     headOf(S.tbl).setContent('\\mathrm{MPL}');
     S.tbl.arrows('mp');
     const ti = S.tbl.inset();
     S.pan = MICRO.panels(ctx.scene, { totals: S.tp, units: unitsOpts(), insets: ti });
-    await ctx.play(AnimGroup([cam(ctx, S.pan.region(0.4), ti, 0.8), fadeOf([S.legs2.mobs], 0.4), S.tbl.show()]));
+    // S.tp has not moved to its slot yet, so frame the two slots (the units panel's padding on every side of both)
+    const ru = S.pan.units.region(0.4), su = S.pan.slot('units'), st = S.pan.slot('totals');
+    const both = [Math.min(ru[0], st[0] + ru[0] - su[0]), Math.min(ru[1], st[1] + ru[1] - su[1]), Math.max(ru[2], st[2] + ru[2] - su[2]), Math.max(ru[3], st[3] + ru[3] - su[3])];
+    S.pan.both = both;
+    await ctx.play(AnimGroup([cam(ctx, both, ti, 0.8), fadeOf([S.legs2.mobs, S.legs2.extra], 0.4), S.tbl.show()]));
     await ctx.play(S.tbl.arrows('mp').show({ lag: 0.05 }));
     await ctx.play(S.pan.show({ runTime: 1 }));
-    const dropA = (ids) => LaggedStart(ids.map((i) => S.tbl.dropArrow('mp', i, S.pan.units)), { lagRatio: 0.3 });
-    await ctx.play(dropA([0, 1, 2]));
-    await ctx.play(S.tbl.scrollTo('r5', { runTime: 0.5 }));
-    await ctx.play(dropA([3, 4, 5]));
-    await ctx.play(S.tbl.scrollTo('r8', { runTime: 0.5 }));
-    await ctx.play(dropA([6, 7]));
+    // the strip holds one step at a time: scroll to each pair of rows, then drop that step's arrow
+    for (let i = 0; i < 8; i++) {
+      await ctx.play(S.tbl.scrollTo('r' + (i + 1), { runTime: i ? 0.25 : 0.01 }));
+      await ctx.play(S.tbl.dropArrow('mp', i, S.pan.units));
+    }
     S.mpDots = S.tbl.dropped('marginal:mp');
     S.mpC = S.pan.units.curve('mp', { production: P10, label: '\\mathrm{MPL}', color: K.gold });
     await ctx.play(S.mpC.show({ runTime: 1.4 }));
@@ -453,7 +478,7 @@
   const LAND = [{ id: 'up', text: 'It shifts up' }, { id: 'down', text: 'It shifts down' }, { id: 'same', text: 'It stays the same' }];
   const LAND_SAY = {
     up: 'Right: with more land each worker grows more wheat, so the whole TP curve moves up.',
-    same: 'More land gives each worker more to farm, so every number of workers grows more wheat. TP moves up.',
+    same: 'More land gives each worker more to farm, so once any workers are hired, every number of them grows more wheat. TP moves up.',
     down: 'More land can only help each worker grow more wheat. The TP curve moves up, not down.',
   };
   beat('land-guess', {
@@ -478,10 +503,10 @@
   });
 
   beat('tp20', {
-    learn: 'With 20 acres, TP sits above the 10-acre curve at every number of workers, and so does MPL: each worker has more land to work.',
+    learn: 'With 20 acres, TP sits above the 10-acre curve once any workers are hired, and so does MPL: each worker has more land to work.',
     teach: 'Compare the new curves with the old.',
     ask: 'How do the 20-acre curves compare with the 10-acre ones?',
-    answer: 'Both are higher at every number of workers: with more land each worker grows more wheat and adds more.',
+    answer: 'Both are higher at every number of workers above zero: with more land each worker grows more wheat and adds more.',
   }, async (ctx) => {
     paint(ctx, MPL_WORDS());
     ctx.say();
@@ -521,7 +546,7 @@
     await wipe(ctx);
     ctx.say();
     S.ml = FIG.malthus(ctx);
-    camNow(ctx, FIG.BOX);
+    camNow(ctx, FIG.boxOf(ctx));
     await ctx.play(S.ml.show());
     await ctx.play(S.ml.showLift());
   });
@@ -529,7 +554,7 @@
   // ================================================================== your turn: the ice maker
   const ICE_ROWS = () => FIG.KW.map((k, i) => ({ id: 'k' + k, cells: { kw: k, ice: FIG.ICE[i] } }));
   const iceTable = (ctx, marginal) => MICRO.table(ctx.scene, Object.assign({
-    id: 'yt', window: 4, place: 'auto', pager: true, narrowCols: ['kw', 'ice'],
+    id: 'yt', window: 4, place: 'auto', pager: true, narrowCols: ['kw', 'ice'], start: ctx.narrow ? 2 : 1, // the last rows: the 2,800 and the +400
     cols: [{ id: 'kw', head: '\\text{kW}', fmt: 'int' }, { id: 'ice', head: '\\text{Ice (lb)}', fmt: 'int' }],
     rows: ICE_ROWS(),
   }, marginal ? { marginal: [{ id: 'mp', of: 'ice', head: '\\mathrm{MP}', color: K.gold, fmt: 'int', sign: true }] } : {}));
@@ -607,7 +632,7 @@
     w.setDraft(S.hook); w.lock();
     const ei = ins(S.eqs.inset(), { bottom: w.inset().bottom });
     camNow(ctx, S.tp.region(0.4), ei);
-    const g4 = S.tp.point('a4', [4, 64], { name: '64', nameDir: 'upleft' }), g8 = S.tp.point('a8', [8, 96], { name: '96', nameDir: 'upleft' });
+    const g4 = S.tp.point('a4', [4, 64], { name: '64', nameDir: 'upleft' }), g8 = S.tp.point('a8', [8, 96], { name: '96', nameDir: ctx.narrow ? 'downright' : 'upleft' });
     const guides = [S.tp.hline(64, { to: 4 }), S.tp.vline(4, { to: S.tpC }), S.tp.hline(96, { to: 8 }), S.tp.vline(8, { to: S.tpC })];
     await ctx.play(AnimGroup([S.tp.show({ runTime: 0.8 }), S.tpC.show({ runTime: 1 })]));
     await ctx.play(LaggedStart([...guides.map((g) => g.show({ runTime: 0.4 })), g4.show(), g8.show()], { lagRatio: 0.15 }));

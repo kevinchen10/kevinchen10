@@ -3,7 +3,8 @@
 // number of workers, the same on every stage).
 const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
 
-// The world box of the picture on stage in each beat (null where the stage holds only a table, a list or text).
+// The world box of the picture on stage in each beat (null where the stage holds only a table, a list or text). The flow and Malthus
+// sketches are drawn in a 6 by 10 box on a narrow stage; this 10 by 6 box then covers its lower part, which is all the check needs.
 const BOX = [[0, 0], [10, 6]];
 const MACHINE = [[0, 0], [6.4, 5.4]];
 const BOXES = {

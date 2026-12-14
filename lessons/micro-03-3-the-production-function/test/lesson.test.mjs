@@ -254,7 +254,7 @@ test('your turn: the 4th kilowatt adds 400 pounds; the tempting 700 gets a red c
   assert.match(await captionOf(a.page), /^700 is tempting: it's 2,800 ÷ 4, the average per kilowatt\./);
   await hasL(a.page, 'MP=4−32,800−2,400=400');
   const t = await lbl(a.page);
-  for (const s of ['+1,000', '+800', '+600']) assert.ok(t.some((x) => x.includes(s)), `${s} in ${t.join('|')}`);
+  for (const s of ['+800', '+600', '+400']) assert.ok(t.some((x) => x.includes(s)), `${s} in ${t.join('|')}`);
   await a.ctx.close();
   for (const [opt, re] of [['m2800', /^2,800 pounds is all the ice from 4 kilowatts/], ['m600', /^600 is what the 3rd kilowatt adds/]]) {
     const o = await guessWith(LAPTOP, 'your-turn', opt);
@@ -306,4 +306,53 @@ test('the table at the start shows workers and wheat only; the marginal arrows a
   for (const s of ['0', '19', '36', '51']) assert.ok(t.includes(s), `${s} in ${t.join('|')}`);
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+// fix round: both panels stay on stage at the end of mp-curve, and the ice table opens where the answer is
+const LAPTOP150 = { width: 1280, height: 630 };
+const PHONE_SLOTS = { stack: [[0, 7.6, 10, 13.6], [0, 0, 10, 6]], side: [[-12.4, 0, -2.4, 6], [0, 0, 10, 6]] };
+async function panelBoxes(page, vp) {
+  const slots = vp.width >= 700 ? PHONE_SLOTS.side : PHONE_SLOTS.stack;
+  return page.evaluate(([sl, w, h]) => {
+    const sc = window.scene;
+    const box = ([x0, y0, x1, y1]) => { const a = sc.cam.toScreen([x0, y0]), b = sc.cam.toScreen([x1, y1]); return { l: Math.min(a[0], b[0]), r: Math.max(a[0], b[0]), t: Math.min(a[1], b[1]), b: Math.max(a[1], b[1]) }; };
+    return { panels: sl.map(box), stage: { l: 0, t: 0, r: w, b: h } };
+  }, [slots, vp.width, vp.height]);
+}
+test('mp-curve: both panels are inside the visible stage and clear of the table, on every screen and in both modes', async () => {
+  for (const mode of ['learn', 'teach']) {
+    for (const vp of [LAPTOP, LAPTOP150, PHONE]) {
+      const { ctx, page, errors } = await open(vp, `?mode=${mode}`);
+      await at(page, 'mp-curve');
+      const { panels, stage } = await panelBoxes(page, vp);
+      const tbl = await page.evaluate(() => { const r = [...document.querySelectorAll('[data-table="tbl"]')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 40 && b.height > 40).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return r ? { l: r.left, r: r.right, t: r.top, b: r.bottom } : null; });
+      assert.ok(tbl, 'the table is on stage');
+      for (const [k, p] of panels.entries()) {
+        const where = `${mode} ${vp.width}x${vp.height} panel ${k}: ${JSON.stringify(p)} stage ${JSON.stringify(stage)}`;
+        assert.ok(p.l >= -1 && p.t >= -1 && p.r <= stage.r + 1 && p.b <= stage.b + 1, `off stage: ${where}`);
+        assert.ok(p.r - p.l >= 80 && p.b - p.t >= 60, `too small: ${where}`);
+        const overlap = Math.min(p.r, tbl.r) > Math.max(p.l, tbl.l) + 2 && Math.min(p.b, tbl.b) > Math.max(p.t, tbl.t) + 2;
+        assert.ok(!overlap, `under the table ${JSON.stringify(tbl)}: ${where}`);
+      }
+      assert.ok(tbl.b - tbl.t <= 130, `the table is a strip: ${JSON.stringify(tbl)}`);
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+  }
+});
+
+test('your-turn: the 2,800 row opens on screen; your-turn-why keeps the +400 arrow on screen with the equation', async () => {
+  for (const vp of [LAPTOP, LAPTOP150, PHONE]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    const rowOn = (id) => page.evaluate((r) => { const e = document.querySelector(`[data-row="${r}"]`); const b = e.getBoundingClientRect(); return getComputedStyle(e).opacity !== '0' && b.top > 0 && b.bottom < window.innerHeight; }, id);
+    await at(page, 'your-turn');
+    assert.ok(await rowOn('k4'), `${vp.width}: the 2,800 row is visible in your-turn`);
+    await at(page, 'your-turn-why');
+    assert.ok(await rowOn('k4'), `${vp.width}: the 2,800 row is visible in your-turn-why`);
+    const t = await lbl(page);
+    assert.ok(t.some((x) => x.includes('+400')), `${vp.width}: +400 in ${t.join('|')}`);
+    assert.ok(t.some((x) => x.includes('MP=4−32,800−2,400=400')), 'the equation is playing');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
