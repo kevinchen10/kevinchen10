@@ -157,17 +157,17 @@ try {
     ok(back.v === 1 && !back.covered && back.hash === '#/learn/geometry/1', `back from a lesson shows the chapter uncovered (${JSON.stringify(back)})`);
     await shot('8b-back-from-lesson');
 
-    // 6. the daily game, from the home and directly
+    // 6. the daily game, from the home and directly (with the game ads on, play/ is a shell and the game is in its #qg-frame)
     await page.goto(BASE); await settle(3000);
     await page.click('.zm-game');
     await page.waitForURL(BASE + 'play/', { timeout: 15000 });
     await settle(3500);
     await shot('9a-play');
-    ok(await page.evaluate(() => document.body.innerText.length > 0 || document.querySelector('canvas,svg') !== null), 'play/ shows the game');
+    ok(await page.evaluate(() => (() => { const f = document.getElementById('qg-frame'); const d = f && f.contentDocument ? f.contentDocument : document; return d.body.innerText.length > 0 || d.querySelector('canvas,svg') !== null; })()), 'play/ shows the game');
     for (const q of ['?teasers', '?more']) {
       await page.goto(BASE + 'play/' + q); await settle(3500);
       await shot(`9b-play-${q.slice(1)}`);
-      ok(await page.evaluate(() => document.body.innerText.length > 0 || document.querySelector('canvas,svg') !== null), `play/${q} shows the game`);
+      ok(await page.evaluate(() => (() => { const f = document.getElementById('qg-frame'); const d = f && f.contentDocument ? f.contentDocument : document; return d.body.innerText.length > 0 || d.querySelector('canvas,svg') !== null; })()), `play/${q} shows the game`);
     }
     await page.goto(BASE + 'play/terms.html'); await page.waitForTimeout(500);
 

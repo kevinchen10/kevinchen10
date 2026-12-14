@@ -593,8 +593,13 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
 
 ${ADS.on ? `Ads are **on** in this build (publisher \`${ADS.publisher}\`, from \`lessons/home/site/ads.json\` or \`--ads\`).
 
-- **Which pages:** ${[ADS_HOME && 'the home (\`index.html\`: the chapter view, and the landing view once the day\'s game is done; none in Teach mode)', ADS_GUIDE && 'every teacher\'s guide (\`learn/*/guide.html\`)'].filter(Boolean).join('; ')}. Lessons, the game and the legal pages
+- **Which pages:** ${[ADS_HOME && 'the home (\`index.html\`: the chapter and course views, and the landing view once the day\'s game is done; none in Teach mode)', ADS_GUIDE && 'every teacher\'s guide (\`learn/*/guide.html\`)', ADS_GAME && 'the daily game\'s shell (\`play/index.html\`; none in Teach mode)'].filter(Boolean).join('; ')}. Lessons, ${ADS_GAME ? 'the framed game itself (\`play/game.html\`)' : 'the game'} and the legal pages
   carry no ad code and make no request to another host. \`ads.txt\` at the root names the publisher.
+- **Ad units** (one AdSense display unit per slot ID in \`ads.json\`; a slot left \`null\` shows nothing):
+${[['home', 'the home\'s chapter and course views', '728×90, or 320×100 on a phone'], ['game', 'the home\'s landing view after the game', '728×90 or 320×100'],
+  ['guide', 'the end of each guide', '728×90, or 300×250 when narrow'], ['guideMid', 'the middle of each guide', '728×90, or 300×250 when narrow'],
+  ['guideRail', 'the guide\'s side rail', '160×600, or 300×600 from 1700 px'], ['gameRail', 'the game\'s two side rails, one ad each', '160×600, or 300×600 from 1600 px'],
+  ['gameStrip', 'the game\'s phone strip', '320×50']].map(([k, where, size]) => `  - \`${k}\`: ${where}; ${size}. ${ADS.slots[k] ? `Slot \`${ADS.slots[k]}\`.` : 'Off.'}`).join('\n')}
 - **Policy on an ad page:** \`script-src <hashes> 'strict-dynamic' 'unsafe-eval' 'unsafe-inline' https:;
   object-src 'none'; base-uri 'none'; form-action 'none'\` (the header adds \`frame-ancestors 'none'\`),
   with no \`default-src\`, so Google's script can load its own frames, images and styles. One hashed
@@ -611,9 +616,16 @@ ${ADS.on ? `Ads are **on** in this build (publisher \`${ADS.publisher}\`, from \
   build refuses to write a shared header that is not looser than every page under it.` : 'it isn\'t: guide ads are off, so the shared rule is unchanged.'}
 - **Ads are generic** (non-personalized) everywhere except a guide opened while the site is in Teach
   mode. The privacy policy (\`play/privacy.html\`) says so, with its effective date.
-
+${ADS_GAME ? `- **The game's frame:** \`play/index.html\` is a black shell that frames the game, now \`play/game.html\`
+  (AdSense doesn't allow ads inside a frame, so the ads sit in the shell, a top-level page). The shell has
+  the ad policy above. \`play/game.html\` keeps the game's own policy, with no ad hosts, and is the one page
+  that may be framed, by the site itself only: \`frame-ancestors 'self'\` and \`X-Frame-Options: SAMEORIGIN\`.
+  One header can't come from two rules, so \`X-Frame-Options\` moves off \`/*\` and onto every other rule as
+  \`DENY\` (so it is missing from the list of \`/*\` headers above). The shell sets the frame going itself,
+  so the game still works when \`ads.js\` is blocked; links that leave the game open in the whole window.
+` : ''}
 **The owner's launch check, on quantl.net with the real publisher ID:** open (1) the landing view after
-finishing today's game, (2) chapter 9, and (3) any teacher's guide. In each, a real ad should show
+finishing today's game, (2) chapter 9, (3) any teacher's guide${ADS_GAME ? ', and (4) the daily game on a laptop at least 1100 px wide and on a phone' : ''}. In each, a real ad should show
 under its "Advertisement" label, and the browser console should show no Content Security Policy
 errors. If the ads stay blank or the console reports CSP violations from Google's scripts, the next step
 is the nonce approach (a Cloudflare Pages Function that makes a nonce per response; spec
