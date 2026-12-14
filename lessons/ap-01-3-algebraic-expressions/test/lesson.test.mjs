@@ -159,10 +159,13 @@ test('laptop: "your-turn" locks Continue; the swapped signs get a cross and the 
   assert.match(await msg(), /✗[\s\S]*swap/);
   await type('6x^2+x-12');
   assert.equal(await nextLocked(page), true);
-  assert.match(await msg(), /Right value; now write it as a product/);
+  assert.match(await msg(), /Right value, but not fully factored/);
   assert.doesNotMatch(await msg(), /✗|✓/);
   await type('(6x-8)(x+1.5)');
-  assert.match(await msg(), /Right value; now give it exactly/);
+  assert.match(await msg(), /Right value, but use whole numbers, not decimals/);
+  assert.doesNotMatch(await msg(), /✗|✓/);
+  await type('(6x-8)(x+3/2)');
+  assert.match(await msg(), /Right value, but not fully factored/);
   assert.doesNotMatch(await msg(), /✗|✓/);
   await type('(3x-4)(2x+3)');
   await page.waitForFunction(() => document.getElementById('next').getAttribute('aria-disabled') !== 'true');
@@ -222,12 +225,12 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     assert.ok(await tinted(o.page, /=4x2\+20x\+25$/, BLUE), 'square-area: the square in blue');
     assert.match(await end('corner-cut'), /\(x\+3\)\(x−3\)=x2−9/);
     assert.match(await end('backwards'), /expand/);
-    assert.match(await end('common'), /5x2\+15x=5x\(x\+3\)/);
+    assert.match(await end('common'), /5x2\+15x=5x⋅x\+5x⋅3 \| =5x\(x\+3\)/);
     assert.match(await picked('pair-guess', '44'), /x2\+8x\+15=\(x\+3\)\(x\+5\)/);
-    assert.match(await end('tiles'), /x2\+8x\+15=\(x\+3\)\(x\+5\)/);
+    assert.match(await end('tiles'), /x2\+8x\+15=x2\+3x\+5x\+15 \| =\(x\+3\)\(x\+5\)/);
     await end('trial');
     assert.ok(await tinted(o.page, /^\(2x\+1\)\(x\+3\)/, BLUE), 'trial: the right candidate in blue');
-    assert.match(await end('special'), /9x2−16=\(3x−4\)\(3x\+4\)/);
+    assert.match(await end('special'), /9x2−16=\(3x\)2−42=\(3x−4\)\(3x\+4\)/);
     assert.match(await end('completely'), /=3x2\(x−2\)\(x\+2\)/);
     assert.match(await end('grouping'), /=\(x2\+3\)\(x\+2\)/);
     await end('your-turn-why');
@@ -238,3 +241,111 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await o.ctx.close();
   });
 }
+
+
+// ---------------------------------------------------------------- after the review: the working stays on screen
+const visible = (page, sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length && +(e.getAttribute('opacity') ?? 1) > 0 && getComputedStyle(e).opacity !== '0').length, sel);
+const PHONE = VIEWPORTS.phone360;
+const box = (r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+const meets = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+// a struck candidate: the gray strike ends before the gray note on its line begins
+async function strikeClear(page, lineRe) {
+  return page.evaluate((src) => {
+    const re = new RegExp(src);
+    const lab = [...document.querySelectorAll('.lbl')].find((e) => getComputedStyle(e).opacity !== '0' && re.test(e.textContent.replace(/[\s​⁠]+/g, '')));
+    const strikes = [...document.querySelectorAll('[data-ap="strike"]')].filter((e) => e.getClientRects().length);
+    if (!lab || !strikes.length) return { ok: false, why: `line ${!!lab}, strikes ${strikes.length}` };
+    const note = [...lab.querySelectorAll('*')].filter((x) => getComputedStyle(x).color === 'rgb(136, 136, 136)' && x.textContent.trim());
+    const left = Math.min(...note.map((x) => x.getBoundingClientRect().left));
+    const lr = lab.getBoundingClientRect();
+    const hit = strikes.map((e) => e.getBoundingClientRect()).filter((r) => r.top < lr.bottom && r.bottom > lr.top);
+    return { ok: hit.length === 1 && hit[0].right <= left + 0.5 && hit[0].width > 20, why: JSON.stringify({ left, strikes: hit.map((r) => [r.left, r.right]) }) };
+  }, lineRe.source);
+}
+
+for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone sideways', SIDE]]) {
+  test(`${name}: worked chains stay whole on screen (three lines at most), with their braces; strikes clear of the notes`, async () => {
+    const o = await open(vp);
+    const p = o.page, narrow = vp === PHONE;
+    const end = async (id) => { await goTo(p, await idx(p, id)); await settle(p); return labels(p); };
+    const has = (L, t, what) => assert.ok(L.includes(t), `${what}: no "${t}" in ${L.join(' | ')}`);
+    let L = await end('add');
+    has(L, '=3x3+3x2+2x+1', 'add');
+    if (!narrow) { has(L, '=(x3+2x3)+(4x2−x2)+(−3x+5x)+1', 'add'); assert.equal(await visible(p, '[data-ap="brace"]'), 3, 'add: the three braces stay'); }
+    L = await end('subtract');
+    has(L, '=−x3+5x2−8x+1', 'subtract');
+    if (!narrow) has(L, '=(x3−2x3)+(4x2+x2)+(−3x−5x)+1', 'subtract');
+    L = await end('foil');
+    has(L, '=2x2+8x+3x+12', 'foil'); has(L, '=2x2+11x+12', 'foil');
+    L = await end('square-area');
+    has(L, '(2x+5)2=(2x+5)(2x+5)', 'square-area'); has(L, '=4x2+10x+10x+25', 'square-area'); has(L, '=4x2+20x+25', 'square-area');
+    L = await end('common');
+    has(L, '5x2+15x=5x⋅x+5x⋅3', 'common'); has(L, '=5x(x+3)', 'common');
+    L = await end('tiles');
+    has(L, 'x2+8x+15=x2+3x+5x+15', 'tiles'); has(L, '=(x+3)(x+5)', 'tiles');
+    L = await end('trial');
+    const t1 = await strikeClear(p, /^\(2x\+3\)\(x\+1\)2x\+3x=5x$/);
+    assert.ok(t1.ok, `trial: ${t1.why}`);
+    L = await end('special');
+    if (narrow) { has(L, '9x2−16=(3x)2−42', 'special'); has(L, '=(3x−4)(3x+4)', 'special'); } else has(L, '9x2−16=(3x)2−42=(3x−4)(3x+4)', 'special');
+    assert.equal(await visible(p, '[data-ap="brace"]'), 2, 'special: the braces A and B stay');
+    L = await end('completely');
+    has(L, '=3x2(x2−4)=3x2(x−2)(x+2)', 'completely');
+    L = await end('grouping');
+    has(L, '=(x3+2x2)+(3x+6)', 'grouping'); has(L, '=x2(x+2)+3(x+2)=(x2+3)(x+2)', 'grouping');
+    L = await end('your-turn-why');
+    const t2 = await strikeClear(p, /^\(3x\+4\)\(2x−3\)−9x\+8x=−x$/);
+    assert.ok(t2.ok, `your-turn-why: ${t2.why}`);
+    L = await end('four-strips');
+    has(L, 'b2−(b−2x)2', 'four-strips'); has(L, '=(b−(b−2x))(b+(b−2x))', 'four-strips'); has(L, '=2x(2b−2x)=4x(b−x)', 'four-strips');
+    L = await end('resolve');
+    has(L, '502−402=(50−40)(50+40)', 'resolve'); has(L, '=10⋅90=900', 'resolve'); has(L, '4⋅5⋅45=900', 'resolve');
+    // every equation line reads at a fair size (the gray notes are the kit's smaller size)
+    const small = await p.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent) && getComputedStyle(e).color !== 'rgb(136, 136, 136)').map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15));
+    assert.deepEqual(small, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`${name}: "four-strips" puts each x(b − x) on its own strip or beside it, none in the inner square; "teaser" keeps the ? clear`, async () => {
+    const o = await at(vp, 'four-strips');
+    const r = await o.page.evaluate(() => {
+      const F = window.FIG, cam = window.scene.cam;
+      const sbox = (b) => { const a = cam.toScreen([b[0], b[1]]), c = cam.toScreen([b[2], b[3]]); return { l: Math.min(a[0], c[0]), r: Math.max(a[0], c[0]), t: Math.min(a[1], c[1]), b: Math.max(a[1], c[1]) }; };
+      const pieces = F.pinwheel().map((b, k) => sbox([b[0] + F.pinOut[k][0], b[1] + F.pinOut[k][1], b[2] + F.pinOut[k][0], b[3] + F.pinOut[k][1]]));
+      const labs = [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && e.textContent.replace(/[\s​⁠]+/g, '') === 'x(b−x)').map((e) => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom }; });
+      return { pieces, inner: sbox(F.inner()), labs, w: innerWidth, h: innerHeight, leaders: [...document.querySelectorAll('[data-ap="leader"]')].filter((e) => e.getClientRects().length).length };
+    });
+    assert.equal(r.labs.length, 4, JSON.stringify(r.labs));
+    const inside = (a, b) => a.l >= b.l - 0.5 && a.r <= b.r + 0.5 && a.t >= b.t - 0.5 && a.b <= b.b + 0.5;
+    for (const l of r.labs) {
+      assert.ok(!meets(l, r.inner), `a label in the inner square: ${JSON.stringify(l)}`);
+      assert.ok(l.l >= 0 && l.r <= r.w && l.t >= 0 && l.b <= r.h, 'a label off the stage');
+    }
+    // the two strips across hold their labels; the two standing ones have theirs beside them, on a short leader each
+    assert.ok(r.labs.some((l) => inside(l, r.pieces[0])) && r.labs.some((l) => inside(l, r.pieces[2])), JSON.stringify(r));
+    assert.equal(r.leaders, 2);
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) assert.ok(!meets(r.labs[i], r.labs[j]), 'two labels overlap');
+    for (const l of r.labs) for (const k of [1, 3]) assert.ok(!meets(l, r.pieces[k]), 'a label on a standing strip it does not fit');
+    // teaser: the ? sits right of the whole line, never on its )
+    await goTo(o.page, await idx(o.page, 'teaser')); await settle(o.page);
+    const q = await o.page.evaluate(() => {
+      const vis = [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && e.getClientRects().length);
+      const line = vis.find((e) => /x−3/.test(e.textContent)), mark = vis.find((e) => e.textContent.trim() === '?');
+      return line && mark ? { line: line.getBoundingClientRect().right, q: mark.getBoundingClientRect().left, w: innerWidth, qr: mark.getBoundingClientRect().right } : null;
+    });
+    assert.ok(q && q.q >= q.line + 4 && q.qr <= q.w, JSON.stringify(q));
+    const ans = await o.page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'teaser').guide.answer);
+    assert.match(ans, /canceled/); assert.doesNotMatch(ans, /cancelled/);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('phone upright: boxes that hold only a formula are drawn large', async () => {
+  const { ctx, page, errors } = await at(PHONE, 'square-guess');
+  const size = await page.evaluate(() => { const e = [...document.querySelectorAll('.lbl')].find((x) => x.textContent.replace(/\s+/g, '') === '2x2+20x+25'); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; });
+  assert.ok(size >= 19, `a formula box is ${size} px`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

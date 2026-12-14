@@ -20,8 +20,11 @@
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
   const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
   const begin = (ctx) => { S.nw = ctx.narrow; };
-  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit. Boxes
+  // that hold only a formula are drawn larger: a small exponent must read at a glance
+  // (on a phone a long formula drops to 17 px, so its box never breaks it over two lines)
+  const optSize = (ctx, items) => (!items.every((it) => it.tex) ? sz(ctx, 17, 15) : sz(ctx, 22, items.some((it) => it.text.length > 18) ? 17 : 20));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o));
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no label sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -60,6 +63,47 @@
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
   const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30 });
   const anim = (runTime, update, rateFunc = E.rate.linear) => new E.Anim({ runTime, rateFunc }, { update, finish: () => update(1) });
+  // A worked chain that stays on screen: each step writes "= new" after the line instead of replacing it, so the whole working
+  // is there at rest. The old last term morphs into the new one while a copy of it stays behind. wrapLine starts a new line
+  // "= new" under another (at most three lines in all), its glyphs flying from the line above; swap rewrites the last term in
+  // place. Marks (braces, arcs) on a line that a step rewrites leave with it; the beat shows them again on the new line.
+  const wrapLine = (eq, fromId, id, tex, o = {}) => Succession([
+    eq.add('\\,', { id, runTime: 0.01 }).anim,
+    eq.replace(id, tex, { extra: [fromId, ...(o.extra || [])], key: o.key || [], runTime: o.runTime ?? 1.2 }),
+  ]);
+  function chainOf(eq, id, ...first) {
+    const lines = [{ id, parts: first, cont: false }];
+    const texOf = (l) => (l.cont ? '= ' : '') + l.parts.join(' = ');
+    const headOf = (l) => ((l.cont ? '= ' : '') + l.parts.slice(0, -1).map((p) => `${p} = `).join('')).trim();
+    return {
+      add: (o = {}) => eq.add(texOf(lines[0]), Object.assign({}, o, { id })).anim,
+      step(tex, o = {}) {
+        const l = lines[lines.length - 1], rt = o.runTime ?? 1.2;
+        if (o.wrap) {
+          const nl = { id: o.wrap, parts: [tex], cont: true };
+          lines.push(nl);
+          return wrapLine(eq, l.id, o.wrap, texOf(nl), Object.assign({}, o, { runTime: rt }));
+        }
+        const last = l.parts[l.parts.length - 1], head = headOf(l);
+        l.parts = [...l.parts, tex];
+        const key = [...(head ? [[head, head]] : []), [null, `${last} =`], ...(o.key || [])];
+        return eq.replace(l.id, texOf(l), { key, extra: o.extra || [], runTime: rt });
+      },
+      swap(tex, o = {}) {
+        const l = lines[lines.length - 1], head = headOf(l);
+        l.parts = [...l.parts.slice(0, -1), tex];
+        return eq.replace(l.id, texOf(l), { key: [...(head ? [[head, head]] : []), ...(o.key || [])], extra: o.extra || [], runTime: o.runTime ?? 1.2 });
+      },
+    };
+  }
+  // a struck candidate: a gray slash across its own glyphs only, so the gray note after it on the line stays readable
+  // (eqs.strike crosses the whole line). It stays while the line does; the lines it is used on are never rewritten.
+  const strikeFrag = (ctx, eq, id, frag) => {
+    const g = eq.glyph(id, frag), u = ctx.uiScale;
+    const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: K.muted, width: 2.5, z: 41, attrs: { 'data-ap': 'strike' } });
+    m.addUpdater(() => { const r = g(), p = 5 * u; m.pts = [[r.x - p, r.y + r.h * 0.72], [r.x + r.w + p, r.y + r.h * 0.28]]; });
+    return Create(m, { runTime: 0.6 });
+  };
   // a guess's boxes under the lines of a beat with no figure
   async function ask(ctx, items, def, o) {
     const w = options(ctx, items, o);
@@ -205,6 +249,7 @@
   const probLines = (ctx, op) => (ctx.narrow
     ? Succession([S.eq.add(`(${P1})`, { id: 'a' }).anim, S.eq.add(`${op} (${P2})`, { id: 'a2' }).anim])
     : S.eq.add(`(${P1}) ${op} (${P2})`, { id: 'a' }).anim);
+  const BRACE_GAP = '\\rule{0pt}{1em}';
   beat('add', {
     learn: 'To add polynomials, gather like terms, the ones with the same power, and add their numbers: x³ + 2x³ = 3x³, 4x² − x² = 3x².',
     teach: 'Watch like terms slide together.',
@@ -224,7 +269,11 @@
     const br = [0, 1, 2].map((k) => AP.sym.brace(S.eq, 'b', ['(', k], [')', k], { label: ex(pw[k]), size: sz(ctx, 17, 14) }));
     await ctx.play(LaggedStart(br.map((b) => b.show()), { lagRatio: 0.3 }));
     await ctx.wait(0.4);
-    await ctx.play(S.eq.replace('b', `= ${blue('3x^{3} + 3x^{2} + 2x + 1')}`, { runTime: 1.2 }));
+    // three lines at most: on a laptop the sum goes under the gathered line and its braces; on a phone the two problem lines
+    // hold the top, so the sum takes the gathered line's place
+    const SUM = `= ${blue('3x^{3} + 3x^{2} + 2x + 1')}`;
+    // (a blank row keeps the braces' labels clear of the sum)
+    await ctx.play(ctx.narrow ? S.eq.replace('b', SUM, { runTime: 1.2 }) : Succession([S.eq.note(BRACE_GAP, { id: 'gap', runTime: 0.01 }).anim, wrapLine(S.eq, 'b', 'b2', SUM)]));
   });
 
   const SUB = [{ id: 'r', text: '-x^3 + 5x^2 - 8x + 1', tex: true }, { id: 'w', text: '-x^3 + 3x^2 + 2x + 1', tex: true }];
@@ -270,7 +319,9 @@
       S.eq.replace('b', `= ${P1} ${lav(ex('- 2x^3 + x^2 - 5x'))}`, { key: [['=', '=']], extra: PROB(ctx), runTime: 1.4 })]));
     await ctx.play(S.eq.replace('b', `= (${ex('x^3')} ${lav(ex('- 2x^3'))}) + (${ex('4x^2')} ${lav(ex('+ x^2'))}) + (-3x ${lav('- 5x')}) + 1`,
       { key: [['2x^3', '2x^3'], ['5x', '5x']], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('b', `= ${blue('-x^{3} + 5x^{2} - 8x + 1')}`, { runTime: 1.2 }));
+    // as in add: the difference under the gathered line on a laptop, in its place on a phone (three lines at most)
+    const DIFF_ = `= ${blue('-x^{3} + 5x^{2} - 8x + 1')}`;
+    await ctx.play(ctx.narrow ? S.eq.replace('b', DIFF_, { runTime: 1.2 }) : wrapLine(S.eq, 'b', 'b2', DIFF_));
   });
 
   // ================================================================== multiplying: the tiles of a rectangle
@@ -286,7 +337,9 @@
     paint(ctx, PROD_TINT());
     ctx.say();
     await wipe(ctx, 0.5);
-    S.eq = eqsOf(ctx);
+    // three equation lines and, in foil, a blank row under the arcs; a little lower than usual, so foil's arcs above the
+    // first line stay clear of the top bar
+    S.eq = eqsOf(ctx, { maxNarrow: 4, offset: { top: () => 40 * ctx.uiScale } });
     camNow(ctx, WD.product, S.eq.inset());
     S.A = areaOf(ctx, FIG.product);
     await ctx.play(S.A.show({ runTime: 1.6 }));
@@ -317,6 +370,7 @@
     await ctx.play(w.reveal('r'));
   });
 
+  const FOIL_GAP = '\\rule{0pt}{1.6em}';
   beat('foil', {
     learn: 'Each term of one factor times each term of the other: First, Outer, Inner, Last. FOIL is the four tiles, in order.',
     teach: 'Follow the arcs to the four tiles.',
@@ -334,11 +388,12 @@
       [['3', 0], ['x', 1], 'below', 0.5, 'I', [1, 0]], [['3', 0], ['4', 0], 'below', 0.3, 'L', [1, 1]],
     ].map(([a, b, sd, bend, lab, tl]) => ({ arc: AP.sym.arrow(S.eq, { id: 'p', frag: a[0], nth: a[1] }, { id: 'p', frag: b[0], nth: b[1] }, { side: sd, bend, label: `\\text{${lab}}` }), tl }));
     for (const { arc, tl } of arcs) await ctx.play(AnimGroup([arc.show(), glow(t(...tl).region(), t(...tl).label)]));
+    // the four arcs stay; a blank row keeps the two below the line clear of the sum
+    await ctx.play(S.eq.note(FOIL_GAP, { id: 'gap', runTime: 0.01 }).anim);
     await ctx.play(S.eq.add('=', { id: 'q', runTime: 0.3 }).anim);
-    await ctx.play(AnimGroup([...arcs.map((a) => a.arc.hide()),
-      S.eq.replace('q', ex('= 2x^2 + 8x + 3x + 12'), { key: [['=', '=']], extra: [t(0, 0).label, t(0, 1).label, t(1, 0).label, t(1, 1).label], runTime: 1.4 })]));
+    await ctx.play(S.eq.replace('q', ex('= 2x^2 + 8x + 3x + 12'), { key: [['=', '=']], extra: [t(0, 0).label, t(0, 1).label, t(1, 0).label, t(1, 1).label], runTime: 1.4 }));
     await ctx.play(AnimGroup([glow(t(0, 1).region(), t(0, 1).label), glow(t(1, 0).region(), t(1, 0).label)]));
-    await ctx.play(S.eq.replace('q', `= ${blue('2x^{2} + 11x + 12')}`, { runTime: 1.2 }));
+    await ctx.play(wrapLine(S.eq, 'q', 'q2', `= ${blue('2x^{2} + 11x + 12')}`));
   });
 
   // the explore: x is any number
@@ -434,11 +489,12 @@
     camNow(ctx, WD.square, ins(S.eq.inset(), card.inset()));
     const A = (S.A = areaOf(ctx, FIG.square)), t = (i, j) => A.tile(i, j);
     await ctx.play(A.show({ runTime: 1.4 }));
-    await ctx.play(S.eq.add(`${gold('(2x + 5')}${gold(')')}^{${vio('2')}}`, { id: 'p' }).anim);
-    await ctx.play(S.eq.add(`= ${gold('(2x + 5)')}${pink('(2x + 5)')}`, { id: 'q' }).anim);
+    const pc = chainOf(S.eq, 'p', `${gold('(2x + 5')}${gold(')')}^{${vio('2')}}`);
+    await ctx.play(pc.add());
+    await ctx.play(pc.step(`${gold('(2x + 5)')}${pink('(2x + 5)')}`, { runTime: 1 }));
     await ctx.play(AnimGroup([glow(t(1, 0).region(), t(1, 0).label), glow(t(0, 1).region(), t(0, 1).label)]));
-    await ctx.play(S.eq.replace('q', ex('= 4x^2 + 10x + 10x + 25'), { key: [['=', '=']], extra: [t(0, 0).label, t(1, 0).label, t(0, 1).label, t(1, 1).label], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('q', `= ${blue('4x^{2} + 20x + 25')}`, { runTime: 1.2 }));
+    await ctx.play(pc.step(ex('4x^2 + 10x + 10x + 25'), { wrap: 'q', extra: [t(0, 0).label, t(1, 0).label, t(0, 1).label, t(1, 1).label], runTime: 1.4 }));
+    await ctx.play(pc.step(blue('4x^{2} + 20x + 25'), { wrap: 'q2' }));
     await ctx.play(card.show());
   });
 
@@ -513,10 +569,10 @@
     camNow(ctx, WD.common, S.eq.inset());
     const A = (S.A = areaOf(ctx, FIG.common));
     await ctx.play(A.show({ runTime: 1.2 }));
-    await ctx.play(S.eq.add(ex('5x^2 + 15x'), { id: 'c' }).anim);
-    await ctx.play(S.eq.replace('c', `${pink('5x')} \\cdot x + ${pink('5x')} \\cdot 3`, { extra: [A.side('up', 0)], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('c', `${pink('5x')}${gold('(x + 3)')}`, { key: [['5x', '5x'], ['x', 'x'], ['3', '3']], extra: [A.side('across', 0), A.side('across', 1)], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('c', `${ex('5x^2 + 15x')} = ${pink('5x')}${gold('(x + 3)')}`, { key: [[null, '5x^2 + 15x =']], runTime: 1 }));
+    const cc = chainOf(S.eq, 'c', ex('5x^2 + 15x'));
+    await ctx.play(cc.add());
+    await ctx.play(cc.step(`${pink('5x')} \\cdot x + ${pink('5x')} \\cdot 3`, { extra: [A.side('up', 0)], runTime: 1.4 }));
+    await ctx.play(cc.step(`${pink('5x')}${gold('(x + 3)')}`, { wrap: 'c2', extra: [A.side('across', 0), A.side('across', 1)], runTime: 1.4 }));
   });
 
   const PAIR = [{ id: '35', text: '3 and 5' }, { id: '115', text: '1 and 15' }, { id: '44', text: '4 and 4' }];
@@ -564,19 +620,19 @@
     const all = [big, ...strips, ...units];
     await ctx.play(AnimGroup([LaggedStart(all.map((p) => FadeIn(p.m, { runTime: 0.4 })), { lagRatio: 0.04 }),
       Succession([E.Wait(0.6), LaggedStart(all.filter((p) => p.lab).map((p) => Write(p.lab, { runTime: 0.3 })), { lagRatio: 0.1 })])]));
-    await ctx.play(S.eq.add(ex('x^2 + 8x + 15'), { id: 't' }).anim);
+    const tc = chainOf(S.eq, 't', ex('x^2 + 8x + 15'));
+    await ctx.play(tc.add());
     const go = (p, runTime = 1) => slide(p.m, p.lab, p.t.from, p.t.to, p.t.turn, runTime);
     await ctx.play(go(big));
     // the eight strips part: three lie down under the x², five stand beside it
-    await ctx.play(AnimGroup([...strips.map((p) => go(p, 1.4)), S.eq.replace('t', ex('x^2 + 3x + 5x + 15'), { runTime: 1.4 })]));
+    await ctx.play(AnimGroup([...strips.map((p) => go(p, 1.4)), tc.step(ex('x^2 + 3x + 5x + 15'), { runTime: 1.4 })]));
     await ctx.play(LaggedStart(units.map((p) => go(p, 0.8)), { lagRatio: 0.06 }));
     await ctx.play(cam(ctx, WD.tilesEnd, S.eq.inset(), 1));
     const ls = sz(ctx, 18, 14);
     S.tA = T.across.map(([a, b, tex]) => wl(tex, [(a + b) / 2, 0], ls, K.gold, { dy: 14 * u }));
     S.tU = T.up.map(([a, b, tex]) => wl(tex, [0, (a + b) / 2], ls, K.pink, { align: 'right', dx: -9 * u }));
     await ctx.play(LaggedStart([...S.tA, ...S.tU].map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.3 }));
-    await ctx.play(S.eq.replace('t', `${pink('(x + 3)')}${gold('(x + 5)')}`, { extra: [...S.tA, ...S.tU], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('t', `${ex('x^2 + 8x + 15')} = ${pink('(x + 3)')}${gold('(x + 5)')}`, { key: [[null, 'x^2 + 8x + 15 =']], runTime: 1 }));
+    await ctx.play(tc.step(`${pink('(x + 3)')}${gold('(x + 5)')}`, { wrap: 't2', extra: [...S.tA, ...S.tU], runTime: 1.4 }));
   });
 
   beat('trial', {
@@ -598,7 +654,7 @@
       const i = AP.sym.arrow(S.eq, { id, frag: inner, nth: 0 }, { id, frag: 'x', nth: 1 }, { side: 'below', bend: 0.45 });
       await ctx.play(LaggedStart([o.show(), i.show()], { lagRatio: 0.6 }));
       await ctx.play(S.eq.replace(id, `${right ? blue(cand) : cand} \\quad ${gray(note)}`, { key: [[cand, cand]], runTime: 1 }));
-      if (!right) await ctx.play(S.eq.strike(id, { runTime: 0.6 }));
+      if (!right) await ctx.play(strikeFrag(ctx, S.eq, id, cand));
     };
     await tryOne('c1', '(2x + 3)(x + 1)', '1', '3', '2x + 3x = 5x', false);
     await tryOne('c2', '(2x + 1)(x + 3)', '3', '1', '6x + x = 7x', true);
@@ -621,7 +677,8 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    S.eq = topEqs(ctx);
+    // on a phone special goes on to a second line, under the braces of the first
+    S.eq = topEqs(ctx, ctx.narrow ? { gap: 44 } : {});
     await ctx.play(S.eq.add(ex('9x^2 - 16'), { id: 's' }).anim);
     const { g, w } = await ask(ctx, DIFF, 'r');
     S.dW = w;
@@ -640,13 +697,17 @@
     ctx.say();
     await ctx.play(S.dW.hide());
     const card = cardOf(ctx, CARD_SPF, true);
-    await ctx.play(S.eq.replace('s', ex('(3x)^2 - 4^2'), { key: [['3', '3'], ['x', 'x']], runTime: 1.2 }));
+    const sc = chainOf(S.eq, 's', ex('9x^2 - 16'));
+    await ctx.play(sc.step(ex('(3x)^2 - 4^2')));
+    // (3x) is the line's first parenthesis and the 4 of 4² its first 4, before and after the last step
     const ts = sz(ctx, 17, 14);
-    const bA = AP.sym.brace(S.eq, 's', ['(', 0], [')', 0], { color: K.muted, label: 'A = 3x', size: ts });
-    const bB = AP.sym.brace(S.eq, 's', ['4', 0], ['4', 0], { color: K.muted, label: 'B = 4', size: ts });
+    const braces = () => [AP.sym.brace(S.eq, 's', ['(', 0], [')', 0], { color: K.muted, label: 'A = 3x', size: ts }),
+      AP.sym.brace(S.eq, 's', ['4', 0], ['4', 0], { color: K.muted, label: 'B = 4', size: ts })];
+    const [bA, bB] = braces();
     await ctx.play(LaggedStart([bA.show(), bB.show()], { lagRatio: 0.5 }));
-    await ctx.play(S.eq.replace('s', '(3x - 4)(3x + 4)', { extra: [bA.label, bB.label], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('s', `${ex('9x^2 - 16')} = (3x - 4)(3x + 4)`, { key: [[null, '9x^2 - 16 =']], runTime: 1 }));
+    // one line on a laptop (the braces come back under the rewritten line); on a phone the factors go on a second line
+    await ctx.play(sc.step('(3x - 4)(3x + 4)', { wrap: ctx.narrow ? 's2' : undefined, extra: [bA.label, bB.label], runTime: 1.4 }));
+    if (!ctx.narrow) await ctx.play(AnimGroup(braces().map((b) => b.show())));
     await ctx.play(card.show());
   });
 
@@ -664,8 +725,9 @@
     await ctx.play(S.eq.add(ex('3x^4 - 12x^2'), { id: 'c' }).anim);
     await ctx.play(S.eq.add(ex('3x^4 - 12x^2'), { id: 'd', runTime: 0.4 }).anim);
     await ctx.play(S.eq.replace('d', `= ${pink(ex('3x^2'))}${gold(ex('(x^2 - 4)'))}`, { key: [['3x^2', '3x^2']], runTime: 1.4 }));
+    const dc = chainOf(S.eq, 'd', `= ${pink(ex('3x^2'))}${gold(ex('(x^2 - 4)'))}`);
     await ctx.play(S.eq.note(ex('x^2 - 4 = x^2 - 2^2'), { id: 'n', near: 'd' }).anim);
-    await ctx.play(S.eq.replace('d', `= ${pink(ex('3x^2'))}${gold('(x - 2)(x + 2)')}`, { key: [['3x^2', '3x^2']], runTime: 1.4 }));
+    await ctx.play(dc.step(`${pink(ex('3x^2'))}${gold('(x - 2)(x + 2)')}`, { key: [['3x^2', '3x^2']], runTime: 1.4 }));
   });
 
   beat('grouping', {
@@ -683,8 +745,10 @@
     await ctx.play(S.eq.add(G, { id: 'g' }).anim);
     await ctx.play(S.eq.add(G, { id: 'h', runTime: 0.4 }).anim);
     await ctx.play(S.eq.replace('h', `= (${ex('x^3 + 2x^2')}) + (3x + 6)`, { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('h', `= ${gold(ex('x^2'))}${pink('(x + 2)')} + ${gold('3')}${pink('(x + 2)')}`, { runTime: 1.4 }));
-    await ctx.play(S.eq.replace('h', `= ${gold(ex('(x^2 + 3)'))}${pink('(x + 2)')}`, { key: [['(x + 2)', '(x + 2)']], runTime: 1.4 }));
+    const H2 = `${gold(ex('x^2'))}${pink('(x + 2)')} + ${gold('3')}${pink('(x + 2)')}`;
+    const hc = chainOf(S.eq, 'h2', `= ${H2}`);
+    await ctx.play(wrapLine(S.eq, 'h', 'h2', `= ${H2}`, { runTime: 1.4 }));
+    await ctx.play(hc.step(`${gold(ex('(x^2 + 3)'))}${pink('(x + 2)')}`, { key: [['(x + 2)', '(x + 2)']], runTime: 1.4 }));
   });
 
   // ================================================================== your turn
@@ -701,7 +765,11 @@
     ctx.say();
     const ans = (S.ans = AP.answer(ctx, {
       prompt: 'Factor 6x² + x − 12.', answer: '(3x-4)(2x+3)', vars: ['x'], lo: -6, hi: 6, form: ['exact', 'factored'], preview: '',
-      formMsg: { factored: 'Right value; now write it as a product of factors.' },
+      // the form's own words fit no answer here: (6x − 8)(x + 1.5) has the right value but a decimal and a common factor 2
+      formMsg: {
+        exact: 'Right value, but use whole numbers, not decimals: two binomials like (ax + b)(cx + d).',
+        factored: 'Right value, but not fully factored: whole numbers, and no common factor left in either binomial.',
+      },
       keys: { drop: ['π', '√', '±'] },
       hints: [['(3x+4)(2x-3)', 'Close: that multiplies to 6x² − x − 12. The middle sign is flipped; swap the signs.']],
       fallback: 'Try factors (3x ± …)(2x ± …) whose last terms multiply to −12, and check the middle term.',
@@ -739,7 +807,7 @@
     const a1 = arcs('a', ['-3', 0], '4');
     await ctx.play(LaggedStart(a1.map((a) => a.show()), { lagRatio: 0.6 }));
     await ctx.play(S.eq.replace('a', `${W1} \\quad ${gray('-9x + 8x = -x')}`, { key: [[W1, W1]], runTime: 1 }));
-    await ctx.play(S.eq.strike('a', { runTime: 0.6 }));
+    await ctx.play(strikeFrag(ctx, S.eq, 'a', W1));
     await ctx.play(S.eq.add(W1, { id: 'b' }).anim);
     await ctx.play(S.eq.replace('b', R1, { runTime: 1.2 }));
     const a2 = arcs('b', ['3', 1], '-4');
@@ -759,7 +827,7 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = eqsOf(ctx);
-    camNow(ctx, WD.field, S.eq.inset());
+    camNow(ctx, WD.strips, S.eq.inset());
     fieldParts(ctx, true);
     const fill = stripFill();
     await ctx.play(AnimGroup([Create(S.fOut, { runTime: 0.8 }), FadeIn([S.fIn, ...fill], { runTime: 0.8 }),
@@ -767,18 +835,30 @@
     const ls = sz(ctx, 19, 15), c = FIG.center(FIG.inner());
     const inL = wl(lav(ex('(b - 2x)^2')), c, ls), allL = wl(ex('b^2'), [FS / 2, FS], ls, K.text, { dy: -14 * ctx.uiScale });
     await ctx.play(LaggedStart([Write(allL, { runTime: 0.5 }), Write(inL, { runTime: 0.5 })], { lagRatio: 0.6 }));
-    await ctx.play(S.eq.add(`${ex('b^2')} - ${lav(ex('(b - 2x)^2'))}`, { id: 'a' }).anim);
-    await ctx.play(AnimGroup([FIG.fade([inL, allL], 0.5), S.eq.replace('a', `(b - ${lav('(b - 2x)')})(b + ${lav('(b - 2x)')})`, { runTime: 1.4 })]));
-    await ctx.play(S.eq.replace('a', '2x(2b - 2x)', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('a', '4x(b - x)', { runTime: 1 }));
-    await ctx.play(S.eq.replace('a', `${ex('b^2')} - ${lav(ex('(b - 2x)^2'))} = 4x(b - x)`, { key: [['4x(b - x)', '4x(b - x)']], runTime: 1 }));
+    const ac = chainOf(S.eq, 'a', `${ex('b^2')} - ${lav(ex('(b - 2x)^2'))}`);
+    await ctx.play(ac.add());
+    await ctx.play(AnimGroup([FIG.fade([inL, allL], 0.5), ac.step(`(b - ${lav('(b - 2x)')})(b + ${lav('(b - 2x)')})`, { wrap: 'a2', runTime: 1.4 })]));
+    await ctx.play(ac.step('2x(2b - 2x)', { wrap: 'a3' }));
+    await ctx.play(ac.step('4x(b - x)', { runTime: 1 }));
     // the strip splits into four x-by-(b − x) pieces, which pull apart
-    const pins = FIG.pinwheel(), out = FIG.pinOut, pl = FIG.pinLabel();
+    const pins = FIG.pinwheel(), out = FIG.pinOut, pl = FIG.stripLabel();
     const pieces = pins.map((b) => rect(b, { width: 2, fill: K.text, fillOpacity: 0.2, z: 4 }));
-    const labs = pl.map((p) => wl('x(b - x)', p, sz(ctx, 16, 12), K.text));
+    // each label on its own piece, upright: the strips across hold theirs; a standing strip is too narrow, so its label sits
+    // just beyond its free end (the right one's below, the left one's above) on a short gray leader
+    const u = ctx.uiScale, ps = sz(ctx, 16, 12), gap = 16 * u;
+    const labs = pl.map((p, k) => {
+      if (k === 0 || k === 2) return wl('x(b - x)', p, ps, K.text);
+      return wl('x(b - x)', p, ps, K.text, { dy: k === 1 ? gap : -gap });
+    });
+    const leaders = [1, 3].map((k) => {
+      const e = pl[k], sgn = k === 1 ? -1 : 1, m = E.Line(e, e, { stroke: K.muted, width: 1.5, z: 6, attrs: { 'data-ap': 'leader' } });
+      m.addUpdater(() => { const a = FIG.pinEnd(k), d = px(ctx, gap - 8 * u); m.pts = [a, [a[0] + (e[0] - a[0]), a[1] + sgn * d]]; });
+      return m;
+    });
     await ctx.play(AnimGroup([FIG.fade([S.fAcross, S.fUp, S.fStripL], 0.4), Create(pieces, { runTime: 0.8 }), FIG.fade([...fill, S.fOut], 0.8)]));
     await ctx.play(AnimGroup([...pieces.map((m, k) => anim(1, (t) => { m.pts = FIG.pts(FIG.shift(pins[k], out[k][0] * t, out[k][1] * t)); }, E.rate.smooth)),
       LaggedStart(labs.map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.3 })]));
+    await ctx.play(AnimGroup(leaders.map((m) => Create(m, { runTime: 0.4 }))));
   });
 
   const RESOLVE_SAY = {
@@ -796,7 +876,7 @@
     await wipe(ctx, 0.5);
     paint(ctx, [TB('900')]);
     ctx.say();
-    S.eq = eqsOf(ctx);
+    S.eq = eqsOf(ctx, { maxNarrow: 4 }); // three equation lines and the corners note
     const w = (S.fW = options(ctx, FIELD));
     w.setDraft(S.fGuess); w.lock();
     camNow(ctx, WD.field, ins(S.eq.inset(), { bottom: w.inset().bottom }));
@@ -805,11 +885,11 @@
     const labs = FIG.pinLabel().map((p) => wl('5 \\cdot 45', p, sz(ctx, 16, 12), K.text));
     await ctx.play(AnimGroup([Create(S.fOut, { runTime: 0.8 }), FadeIn(S.fIn, { runTime: 0.6 }), Create(pins, { runTime: 0.8 }),
       Succession([E.Wait(0.4), LaggedStart([S.fAcross, S.fUp, S.fStripL, ...labs].map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.15 })])]));
-    await ctx.play(S.eq.add(ex('50^2 - 40^2'), { id: 'r' }).anim);
-    await ctx.play(S.eq.replace('r', '(50 - 40)(50 + 40)', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('r', '10 \\cdot 90', { runTime: 1 }));
-    await ctx.play(S.eq.replace('r', blue('900'), { runTime: 0.8 }));
-    await ctx.play(S.eq.replace('r', `${ex('50^2 - 40^2')} = ${blue('900')}`, { key: [['900', '900']], runTime: 1 }));
+    const rc = chainOf(S.eq, 'r', ex('50^2 - 40^2'));
+    await ctx.play(rc.add());
+    await ctx.play(rc.step('(50 - 40)(50 + 40)'));
+    await ctx.play(rc.step('10 \\cdot 90', { wrap: 'r2', runTime: 1 }));
+    await ctx.play(rc.step(blue('900'), { runTime: 0.8 }));
     await ctx.play(S.eq.add('4 \\cdot 5 \\cdot 45 = 900', { id: 's' }).anim);
     // four strips 5 by 50 would hold each corner twice
     const corners = FIG.corners().map((b) => rect(b, { stroke: K.muted, width: 2, fill: K.muted, fillOpacity: 0.55, z: 7 }));
@@ -844,18 +924,18 @@
     learn: 'Next: fractions with polynomials in them. When the top factors, can a factor on top cancel one below, and when can\'t it?',
     teach: 'Next: Rational Expressions',
     ask: 'What question does the next lesson start from?',
-    answer: 'Whether a common factor of a polynomial fraction\'s top and bottom can be cancelled, such as x − 3 in (x² − 9)/(x − 3), and what happens at x = 3.',
+    answer: 'Whether a common factor of a polynomial fraction\'s top and bottom can be canceled, such as x − 3 in (x² − 9)/(x − 3), and what happens at x = 3.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     await wipe(ctx);
     ctx.say();
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(`\\dfrac{${ex('x^2 - 9')}}{x - 3}`, { id: 't' }).anim);
-    await ctx.play(S.eq.replace('t', '\\dfrac{(x + 3)(x - 3)}{x - 3}', { key: [['x - 3', 'x - 3']], runTime: 1.4 }));
-    // a gray question mark beside the two x − 3 factors
-    const top = S.eq.glyph('t', 'x - 3', { nth: 0 }), bot = S.eq.glyph('t', 'x - 3', { nth: 1 });
-    const q = new Label('?', { space: 'hud', at: () => { const a = top(), b = bot(); return [Math.max(a.x + a.w, b.x + b.w) + 18 * ctx.uiScale, (a.y + a.h / 2 + b.y + b.h / 2) / 2]; }, size: ctx.narrow ? 30 : 38, color: K.muted, z: 20 });
+    const tc = chainOf(S.eq, 't', `\\dfrac{${ex('x^2 - 9')}}{x - 3}`);
+    await ctx.play(tc.add());
+    await ctx.play(tc.step('\\dfrac{(x + 3)(x - 3)}{x - 3}', { key: [['x - 3', 'x - 3']], runTime: 1.4 }));
+    // a gray question mark just right of the whole line, clear of its last parenthesis
+    const q = new Label('?', { space: 'hud', align: 'left', at: () => { const r = S.eq.rect('t'); return [r.x + r.w + 14 * ctx.uiScale, r.y + r.h / 2]; }, size: ctx.narrow ? 30 : 38, color: K.muted, z: 20 });
     await ctx.play(Write(q, { runTime: 0.6 }));
   });
 

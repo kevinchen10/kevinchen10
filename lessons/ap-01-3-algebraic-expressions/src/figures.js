@@ -75,6 +75,15 @@
     const s = F.field.side, w = F.field.strip;
     return [[(s - w) / 2, w + 3.4], [s - w - 7.5, (s - w) / 2], [(s + w) / 2, s - w - 3.4], [w + 7.5, (s + w) / 2]];
   };
+  // four-strips: where each moved piece's label goes. The two lying pieces hold theirs at their centers; a standing piece is too
+  // narrow for an upright label, so its label sits past its free end (the right one below, the left one above), set off a
+  // little sideways so it clears the lying piece's end
+  F.stripLabel = () => {
+    const s = F.field.side, w = F.field.strip, o = F.pinOut;
+    return [[(s - w) / 2 + o[0][0], w / 2 + o[0][1]], [s - w / 2 + o[1][0] + 2, 0], [(s + w) / 2 + o[2][0], s - w / 2 + o[2][1]], [w / 2 + o[3][0] - 2, s]];
+  };
+  // the free end of each standing piece once it has moved out (the right one's bottom, the left one's top): its label's leader
+  F.pinEnd = (k) => { const b = F.pinwheel()[k], o = F.pinOut[k]; return k === 1 ? [(b[0] + b[2]) / 2 + o[0], b[1] + o[1]] : [(b[0] + b[2]) / 2 + o[0], b[3] + o[1]]; };
   F.corners = () => { const s = F.field.side, w = F.field.strip; return [[0, 0, w, w], [s - w, 0, s, w], [s - w, s - w, s, s], [0, s - w, w, s]]; };
 
   // ---------------------------------------------------------------- the area pictures (1 unit = 1; x drawn at the value given)
@@ -140,6 +149,7 @@
   // ---------------------------------------------------------------- world boxes
   F.W = {
     field: [-9, -9, 58, 56],
+    strips: [-10, -11, 60, 60], // four-strips: room for the standing pieces' labels past their ends
     product: [-2, -2, 10, 8.4],
     anyx: [-2, -3, 13, 9],
     square: [-2, -2, 11, 11],
