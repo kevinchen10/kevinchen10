@@ -64,16 +64,11 @@
       R: 1.25, NOTES: ['circumcircle', 'cyclic quadrilateral', 'incircle'],
     },
     MAIN,
-    // △NWR: NY an altitude, WK a bisector of ∠W, OE the perpendicular bisector of WN (E its midpoint, O on WR, not a corner)
-    NWR: { N: [-0.5, 3], W: [-3.5, -2], R: [3.5, -2], Y: [-0.5, -2], E: [-2, 0.5], O: [13 / 6, -2], BOX: [-4.4, -2.8, 4.4, 3.6] },
     // the your turn: PE = 2, EO = 4 (EO = 2·PE); OR : RI = 1 : 3; then IA = 6·AP
     YT: { P: [-3, -2], O: [3, -2], I: [0.5, 3], BOX: [-4.0, -2.8, 4.0, 3.6] },
     // the teaser: a stick resting on a support at its midpoint, and a triangle cut from a board
     TEASE: { STICK: [[-2.6, 2.2], [2.6, 2.2]], A: [-2.3, -1.3], B: [2.5, -0.9], C: [-0.4, 1.0], BOX: [-3.4, -2.8, 3.4, 3.0] },
   };
-  const N = F.W.NWR;
-  const wn = F.dist(N.W, N.N), wr = F.dist(N.W, N.R);
-  N.K = F.lerp(N.N, N.R, wn / (wn + wr));                 // (1.318, 0.728): the bisector of ∠W cuts NR in the ratio WN : WR
   const Y = F.W.YT;
   Y.E = F.lerp(Y.P, Y.O, 1 / 3);                          // (−1, −2)
   Y.R = F.lerp(Y.O, Y.I, 1 / 4);                          // (2.375, −0.75)

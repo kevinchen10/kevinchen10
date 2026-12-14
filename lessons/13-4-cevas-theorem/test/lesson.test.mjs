@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 37;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -42,7 +42,7 @@ const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 120000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
 // the text as read on screen: KaTeX's hidden MathML copy is left out
-const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/[\s\u200B]+/g, ' ').trim(); }, sel);
+const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\u2060/g, '').replace(/[\s\u200B]+/g, ' ').trim(); }, sel); // the player puts a word joiner before punctuation after a formula
 // each world label's own text, one entry per label
 const labelTexts = (page) => page.evaluate(() => [...document.querySelectorAll('#labels > *')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/[\s\u200B]+/g, ' ').trim(); }));
 const screen = async (page) => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -69,7 +69,7 @@ async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
 }
-const OPT = { 'which-cevian': ['nywk', 'all'], 'hook-q': ['yes', 'cant'], 'proof-idea': ['sim', 'cong'], 'your-turn': ['n6', 'n5'] };
+const OPT = { 'hook-q': ['yes', 'cant'], 'proof-idea': ['sim', 'cong'], 'your-turn': ['n6', 'n5'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
   await page.locator(`[data-opt="${OPT[id][wrong ? 1 : 0]}"]`).click();
@@ -161,8 +161,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
-  const cases = [['which-cevian', 'all', /^A cevian must start at a corner\. NY and WK do; OE starts at O/], ['which-cevian', 'oe', /^A cevian must start at a corner/],
-    ['proof-idea', 'cong', /^Congruent triangles give equal lengths, not ratios/], ['proof-idea', 'pyth', /^The Pythagorean Theorem gives squares of lengths, not ratios/],
+  const cases = [['proof-idea', 'cong', /^Congruent triangles give equal lengths, not ratios/], ['proof-idea', 'pyth', /^The Pythagorean Theorem gives squares of lengths, not ratios/],
     ['your-turn', 'n5', /^5 comes from adding 2 and 3\. But Ceva’s Theorem multiplies the ratios/], ['your-turn', 'n16', /^That’s IA\s*AP\s*, upside down/],
     ['your-turn', 'n15', /^That divides 3 by 2\. Ceva’s Theorem multiplies/]];
   for (const vp of [LAPTOP, PHONE]) {
@@ -180,13 +179,15 @@ test('every wrong pick of every guess has its own reason, and each fits three li
   }
 });
 
-test('the held guess: saved at the six lengths, judged at the end by the product 4/2 · 2/3 · 3/4 = 1', async () => {
+test('the held guess: saved at the two triangles (miss and meet), judged at the end by measuring the drawing, 4/2 · 2/3 · 3/4 = 1', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'hook-q')); assert.equal(await settle(page), 'asking');
-  assert.match(await text(page, '#caption'), /^Here are only the six lengths: 4, 2, 2, 3, 3, 4/);
-  assert.match(await screen(page), /Yes, they meet.*No, they miss.*Can’t tell without drawing/);
+  assert.match(await text(page, '#caption'), /^In one triangle the cevians miss; in the other they meet\. Could the six pieces on the sides alone tell which is which\?/);
+  assert.match(await screen(page), /Yes, the lengths decide.*No, angles matter too.*Can’t tell without drawing/);
   const labs = await labelTexts(page);
-  for (const [s, k] of [['4', 2], ['2', 2], ['3', 2]]) assert.equal(labs.filter((x) => x === s).length, k, `two labels ${s} (${labs.join(' | ')})`);
+  assert.ok(labs.includes('they miss') && labs.includes('they meet'), `the two triangles are named (${labs.join(' | ')})`);
+  for (const s of ['4', '2', '3']) assert.ok(!labs.includes(s), `no made-up lengths before the guess (${labs.join(' | ')})`);
+  assert.equal(labs.filter((x) => x === 'A').length, 2, 'two triangles ABC');
   await page.locator('[data-opt="cant"]').click();
   await finishGuess(page);
   assert.match(await text(page, '#caption'), /^Saved\. Your guess waits in its box/);
@@ -194,7 +195,9 @@ test('the held guess: saved at the six lengths, judged at the end by the product
   assert.equal(await settle(page), 'done');
   await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => document.querySelectorAll('[data-opt]').length), 3);
-  assert.match(await text(page, '#caption'), /^The numbers decide it: 2\s*4\s*⋅\s*3\s*2\s*⋅\s*4\s*3\s*=\s*1, so by Ceva’s Theorem the cevians meet/);
+  assert.match(await text(page, '#caption'), /^The lengths decide it\. Measured where the cevians meet, the product is 1; where they missed, it was 1\.5/);
+  const labs2 = await labelTexts(page);
+  for (const [s, k] of [['4', 2], ['2', 2], ['3', 2]]) assert.equal(labs2.filter((x) => x === s).length, k, `two measured labels ${s} (${labs2.join(' | ')})`);
   const eq = await text(page, '#labels');
   assert.match(eq, /2\s*4\s*⋅\s*3\s*2\s*⋅\s*4\s*3/); assert.match(eq, /=\s*1/);
   assert.deepEqual(errors, []);
@@ -205,7 +208,7 @@ test('the held guess: saved at the six lengths, judged at the end by the product
   await finishGuess(b.page);
   await goTo(b.page, await idx(b.page, 'hook-resolved')); await settle(b.page);
   await b.page.waitForTimeout(300);
-  assert.match(await text(b.page, '#caption'), /^Right\. The product is 1, so the cevians meet/);
+  assert.match(await text(b.page, '#caption'), /^Right\. Measured where the cevians meet, the product is 1; where they missed, it was 1\.5/);
   await b.ctx.close();
 });
 
@@ -280,7 +283,7 @@ test('the lesson’s numbers on screen: ratios 2, 1, 0.75 and product 1.50; meet
 test('first-timer order: shown before asked, need and idea before each trick, words defined, no confession', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const order = ['euclid-known', 'ceva-new', 'cevian-word', 'which-cevian', 'six-pieces', 'meet-or-miss', 'hook-q', 'three-ratios', 'ratio-explore', 'ceva-card', 'two-ways',
+  const order = ['euclid-known', 'ceva-new', 'cevian-word', 'six-pieces', 'meet-or-miss', 'hook-q', 'three-ratios', 'ratio-explore', 'ceva-card', 'two-ways',
     'proof-need', 'proof-idea', 'parallels', 'd-and-e', 'sim-1', 'sim-2', 'sim-3', 'sim-4', 'multiply', 'cancel-left', 'cancel-right',
     'converse-need', 'converse-idea', 'two-products', 'divide', 'add-one', 'bc', 'means-extremes', 'same-length', 'same-point', 'hook-resolved', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
@@ -297,7 +300,7 @@ test('first-timer order: shown before asked, need and idea before each trick, wo
   assert.match(g['add-one'].learn, /^Each top lacks its bottom piece to make all of BC/, 'the purpose comes before the trick');
   for (const [id, name] of [['sim-1', 'A.A. Similarity Theorem'], ['ceva-card', 'Ceva’s Theorem'], ['means-extremes', 'Means-Extremes Property'], ['same-point', 'Ruler Postulate'], ['euclid-known', 'Euclid'], ['ceva-new', 'Giovanni Ceva']]) assert.ok(g[id].learn.includes(name), `${id} names ${name}`);
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['which-cevian', /NY and WK|OE is not/i], ['hook-q', /product|they meet/i], ['proof-idea', /similar/i], ['your-turn', /\b6\b|six times/i]]) {
+  for (const [id, re] of [['hook-q', /product|lengths decide/i], ['proof-idea', /similar/i], ['your-turn', /\b6\b|six times/i]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();
