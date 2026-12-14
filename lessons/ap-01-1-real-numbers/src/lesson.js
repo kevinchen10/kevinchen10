@@ -4,10 +4,10 @@
 // (highs) resets it, so replaying the beats up to any step always rebuilds the same picture.
 // Colors, for the whole lesson: white the first object (Alder's highs, S, the line, its points); lavender the second (Brook's
 // highs, T); gold distances along the line and the garden's across side (25, x, 25 + x); pink the garden's up side (12) and
-// the −1 hidden in −( … ); gray tick numbers, notes and cancelled tails. The learner's guess yellow, the truth blue; green and
+// the −1 hidden in −( … ); gray tick numbers, notes and canceled tails. The learner's guess yellow, the truth blue; green and
 // red only mean right and wrong.
 (function (root) {
-  const { Label, Text, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, TransformMatchingTex } = E;
+  const { Label, Text, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession, TransformMatchingTex } = E;
   const FIG = root.FIG, K = FIG.K, WD = FIG.W;
   const S = {};
   const beats = [];
@@ -18,8 +18,10 @@
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
   const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
   const begin = (ctx) => { S.nw = ctx.narrow; };
-  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit. Boxes
+  // that hold only a formula are larger (a formula's exponents and fractions are small at a word's size)
+  const optSize = (ctx, items) => (items.every((it) => it.tex) ? sz(ctx, 22, 20) : sz(ctx, 17, 15));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o));
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no number sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -68,6 +70,29 @@
     return TransformMatchingTex(from, to, { extra: o.extra || [], key: o.key || [], runTime: o.runTime ?? 1 });
   };
   const anim = (runTime, update) => new E.Anim({ runTime, rateFunc: E.rate.linear }, { update, finish: () => update(1) });
+  // The working stays on screen (D2: at most three lines). A chain's line grows step by step, "a" → "a = b" → "a = b = c": each
+  // step moves the last part into the new one while a copy of it stays behind, and the start of the line keeps still. With
+  // `wrap` (a new line id) the step starts a new line "= c" under the last one, its glyphs flying down from the line above.
+  function chainOf(eq, id, ...first) {
+    const lines = [{ id, parts: first, cont: false }];
+    const texOf = (l) => (l.cont ? '= ' : '') + l.parts.join(' = ');
+    return {
+      add: (o = {}) => eq.add(texOf(lines[0]), Object.assign({}, o, { id })).anim,
+      step(tex, o = {}) {
+        const l = lines[lines.length - 1], rt = o.runTime ?? 1.2;
+        if (o.wrap) {
+          const nl = { id: o.wrap, parts: [tex], cont: true };
+          lines.push(nl);
+          return Succession([eq.add('\\,', { id: o.wrap, runTime: 0.01 }).anim, eq.replace(o.wrap, texOf(nl), { extra: [l.id, ...(o.extra || [])], key: o.key || [], runTime: rt })]);
+        }
+        const last = l.parts[l.parts.length - 1];
+        const head = ((l.cont ? '= ' : '') + l.parts.slice(0, -1).map((p) => `${p} = `).join('')).trim();
+        l.parts = [...l.parts, tex];
+        const key = [...(head ? [[head, head]] : []), [null, `${last} =`], ...(o.key || [])];
+        return eq.replace(l.id, texOf(l), { key, extra: o.extra || [], runTime: rt });
+      },
+    };
+  }
 
   const CARD_REAL = { name: 'The real numbers', text: 'The natural numbers 1, 2, 3, … sit inside the integers, which sit inside the rational numbers: ratios $\\tfrac{m}{n}$ of integers, $n \\ne 0$. The irrational numbers fill the rest of the line. All of them together are the real numbers.' };
   const CARD_DIST = { name: 'The Distributive Property', text: 'For all real numbers $a$, $b$, $c$: $a(b + c) = ab + ac$. Multiplying a sum multiplies each of its terms.' };
@@ -211,10 +236,13 @@
     S.eq = eqsOf(ctx);
     await ctx.play(cam(ctx, WD.near0, S.eq.inset(), 0.8));
     await ctx.play(S.eq.add('\\tfrac{1}{2} = 0.5', { id: 'd1' }).anim);
-    await ctx.play(S.eq.add(`\\tfrac{2}{3} = 0.${FIG.repeating(2, 3, 6).slice(2)}\\ldots`, { id: 'd2', runTime: 1 }).anim);
-    await ctx.play(S.eq.replace('d2', '\\tfrac{2}{3} = 0.\\overline{6}', { runTime: 1 }));
-    await ctx.play(S.eq.add(`\\tfrac{9}{7} = ${FIG.repeating(9, 7, 12)}\\ldots`, { id: 'd3', runTime: 1.2 }).anim);
-    await ctx.play(S.eq.replace('d3', '\\tfrac{9}{7} = 1.\\overline{285714}', { runTime: 1 }));
+    // each decimal keeps its long form beside the barred one
+    const d2 = chainOf(S.eq, 'd2', '\\tfrac{2}{3}', `0.${FIG.repeating(2, 3, 6).slice(2)}\\ldots`);
+    await ctx.play(d2.add({ runTime: 1 }));
+    await ctx.play(d2.step('0.\\overline{6}', { key: [['0.', '0.'], ['6', '6']], runTime: 1 }));
+    const d3 = chainOf(S.eq, 'd3', '\\tfrac{9}{7}', `${FIG.repeating(9, 7, 12)}\\ldots`);
+    await ctx.play(d3.add({ runTime: 1.2 }));
+    await ctx.play(d3.step('1.\\overline{285714}', { key: [['1.285714', '1.285714']], runTime: 1 }));
   });
 
   const X_TEX = 'x = 2.1\\overline{36}';
@@ -236,8 +264,9 @@
     await ctx.play(S.eq.clear());
     const w = (S.rW = options(ctx, REPEAT));
     await ctx.play(cam(ctx, WD.near0, ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(S.eq.add(`x = ${FIG.repeating(47, 22, 7)}\\ldots`, { id: 'x', runTime: 1 }).anim);
-    await ctx.play(S.eq.replace('x', X_TEX, { runTime: 1 }));
+    const xc = chainOf(S.eq, 'x', 'x', `${FIG.repeating(47, 22, 7)}\\ldots`);
+    await ctx.play(xc.add({ runTime: 1 }));
+    await ctx.play(xc.step('2.1\\overline{36}', { key: [['2.136', '2.136']], runTime: 1 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'yes' });
     ctx.say(REPEAT_SAY[g] || REPEAT_SAY.yes, 'It is rational. Watch why.');
@@ -274,9 +303,11 @@
     paint(ctx);
     ctx.say();
     await ctx.play(AnimGroup([AP.sym.cancel(S.eq, 'k', [['.36', 0]]), AP.sym.cancel(S.eq, 't', [['.36', 0]])]));
-    await ctx.play(S.eq.merge(['k', 't'], '990x = 2115', { id: 'm', runTime: 1.2 }));
-    await ctx.play(S.eq.replace('m', 'x = \\dfrac{2115}{990}', { runTime: 1.2 }));
-    await ctx.play(AnimGroup([S.eq.replace('m', `x = ${blue('\\dfrac{47}{22}')}`, { runTime: 1 }), S.eq.note('\\div 45 \\text{ top and bottom}', { near: 'm' }).anim]));
+    // the definition makes room (D2: three lines); the two lines stay crossed out, and their difference is written under them
+    await ctx.play(AnimGroup([S.eq.remove('x'), Succession([S.eq.add('\\,', { id: 'm', runTime: 0.01 }).anim, S.eq.replace('m', '990x = 2115', { extra: ['k', 't'], runTime: 1.2 })])]));
+    const M1 = '990x = 2115,\\quad x = \\dfrac{2115}{990}';
+    await ctx.play(S.eq.replace('m', M1, { key: [[null, '990x = 2115,']], runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.eq.replace('m', `${M1} = ${blue('\\dfrac{47}{22}')}`, { key: [[M1, M1]], runTime: 1 }), S.eq.note('\\div 45 \\text{ top and bottom}', { near: 'm' }).anim]));
     // 47/22 lands on the line, a little right of 2
     S.q = S.L.point('q', 47 / 22, { color: K.truth, name: '47/22' });
     await ctx.play(S.q.show());
@@ -362,7 +393,8 @@
   // ================================================================== the Distributive Property: a garden made longer
   // (the garden's box keeps room below it for the width 25 + x, which sits a fixed number of px under the side labels)
   const gardenBox = (ctx, wide) => [-4, ctx.narrow ? -9 : -5.5, wide ? 48 : 36, 15];
-  const AREA_TEX = (i) => (i ? '12x' : '300\\text{ ft}^2');
+  // the new strip's tile has no label until the guess is in: "12x" would give away 300 + 12x
+  const AREA_TEX = (i) => (i ? '' : '300\\text{ ft}^2');
   beat('garden', {
     learn: 'A garden is 12 feet by 25 feet: 300 square feet. Its owner makes it x feet longer. Its area is now 12(25 + x).',
     teach: 'Watch the garden grow longer.',
@@ -407,7 +439,9 @@
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
     ctx.say(GARDEN_SAY[g] || GARDEN_SAY.r, 'The area is 300 + 12x.');
-    await ctx.play(w.reveal('r'));
+    const strip = S.A.tile(1, 0).label;
+    strip.setContent('12x');
+    await ctx.play(AnimGroup([w.reveal('r'), Write(strip, { runTime: 0.6 })]));
   });
 
   beat('distribute', {
@@ -422,12 +456,14 @@
     S.eq = eqsOf(ctx);
     const card = (S.card = cardOf(ctx, CARD_DIST, true));
     await ctx.play(AnimGroup([S.gW.hide(), cam(ctx, gardenBox(ctx, false), ins(S.eq.inset(), card.inset()), 0.6)]));
-    await ctx.play(S.eq.add(`${pink('12')}(${gold('25 + x')})`, { id: 'a' }).anim);
+    // three lines, each step under the last; the pink arcs stay on the first
+    const dc = chainOf(S.eq, 'a', `${pink('12')}(${gold('25 + x')})`);
+    await ctx.play(dc.add());
     const arcs = ['25', 'x'].map((t) => AP.sym.arrow(S.eq, { id: 'a', frag: '12' }, { id: 'a', frag: t }, { color: K.pink }));
     await ctx.play(LaggedStart(arcs.map((a) => a.show()), { lagRatio: 0.5 }));
-    await ctx.play(S.eq.replace('a', `${pink('12')} \\cdot ${gold('25')} + ${pink('12')}${gold('x')}`, { key: [['12', '12']], extra: [S.A.side('up', 0)], runTime: 1.2 }));
+    await ctx.play(dc.step(`${pink('12')} \\cdot ${gold('25')} + ${pink('12')}${gold('x')}`, { wrap: 'a2', extra: [S.A.side('up', 0)], runTime: 1.2 }));
     await ctx.play(LaggedStart([E.Indicate(S.A.tile(0, 0).label, { scale: 1.2, runTime: 0.7 }), E.Indicate(S.A.tile(1, 0).label, { scale: 1.3, runTime: 0.7 })], { lagRatio: 0.7 }));
-    await ctx.play(S.eq.replace('a', `300 + ${pink('12')}${gold('x')}`, { key: [['12 \\cdot 25', null], ['12', '12'], ['x', 'x']], extra: [S.A.tile(0, 0).label], runTime: 1.2 }));
+    await ctx.play(dc.step(`300 + ${pink('12')}${gold('x')}`, { wrap: 'a3', extra: [S.A.tile(0, 0).label], runTime: 1.2 }));
     await ctx.play(card.show());
   });
 
@@ -489,19 +525,18 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(`${pink('-')}(x - y + 4)`, { id: 'n' }).anim);
-    const arcs = ['x', 'y', '4'].map((t) => AP.sym.arrow(S.eq, { id: 'n', frag: '-' }, { id: 'n', frag: t }, { color: K.pink, bend: 0.3 }));
-    await ctx.play(LaggedStart(arcs.map((a) => a.show()), { lagRatio: 0.4 }));
-    await ctx.play(S.eq.replace('n', '-x + y - 4', { key: [['-', '-'], ['x', 'x'], ['y', 'y'], ['4', '4'], ['-', null], ['+', null], [null, '+'], [null, '-']], runTime: 1.2 }));
+    // each line keeps its start and every step; the pink arcs come back on the finished line
+    const nc = chainOf(S.eq, 'n', `${pink('-')}(x - y + 4)`);
+    await ctx.play(nc.add());
+    const arcsOn = () => ['x', 'y', '4'].map((t) => AP.sym.arrow(S.eq, { id: 'n', frag: '-' }, { id: 'n', frag: t }, { color: K.pink, bend: 0.3 }));
+    await ctx.play(LaggedStart(arcsOn().map((a) => a.show()), { lagRatio: 0.4 }));
+    await ctx.play(nc.step('-x + y - 4', { key: [['-', '-'], ['x', 'x'], ['y', 'y'], ['4', '4'], ['-', null], ['+', null], [null, '+'], [null, '-']], runTime: 1.2 }));
+    await ctx.play(LaggedStart(arcsOn().map((a) => a.show()), { lagRatio: 0.2 }));
     await ctx.wait(0.4);
-    await ctx.play(S.eq.add(`${pink('-')}(a - b)`, { id: 'ab' }).anim);
-    await ctx.play(S.eq.replace('ab', '-a + b', { key: [['-', '-'], ['a', 'a'], ['b', 'b'], ['-', null], [null, '+']], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('ab', 'b - a', { key: [['a', 'a'], ['b', 'b']], runTime: 1.2 }));
-    // each line ends as the whole equation: the start fades back in on the left, the result slides right
-    await ctx.play(AnimGroup([
-      S.eq.replace('n', `${pink('-')}(x - y + 4) = -x + y - 4`, { key: [[null, '-(x - y + 4) =']], runTime: 1 }),
-      S.eq.replace('ab', `${pink('-')}(a - b) = b - a`, { key: [[null, '-(a - b) =']], runTime: 1 }),
-    ]));
+    const ab = chainOf(S.eq, 'ab', `${pink('-')}(a - b)`);
+    await ctx.play(ab.add());
+    await ctx.play(ab.step('-a + b', { key: [['-', '-'], ['a', 'a'], ['b', 'b'], ['-', null], [null, '+']], runTime: 1.2 }));
+    await ctx.play(ab.step('b - a', { key: [['a', 'a'], ['b', 'b']], runTime: 1.2 }));
   });
 
   // ================================================================== order on the line
@@ -592,13 +627,36 @@
     S.L = AP.line(ctx.scene, { span: [-0.5, 1.5] });
     await ctx.play(S.L.show({ runTime: 0.8 }));
     S.u = S.L.interval('u', [0, 1], { open: [true, true], lift: pxLift(ctx, 40) });
-    await ctx.play(S.u.show({ runTime: 1 }));
+    // its name rides over the middle of the part of the bar on screen, so it stays in view through the zoom
+    const sc = ctx.scene;
+    const seen = () => { const c = sc.cam, a = Math.max(0, c.cx - c.ox / c.s), b = Math.min(1, c.cx + (sc.size.w - c.ox) / c.s); return (a + b) / 2; };
+    S.uL = wl('(0,\\ 1)', () => [seen(), +pxLift(ctx, 40)], sz(ctx, 20, 17), K.text, { dy: -24 * ctx.uiScale });
+    await ctx.play(AnimGroup([S.u.show({ runTime: 1 }), Write(S.uL, { runTime: 0.6 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'none' });
     ctx.say(SMALL_SAY[g] || SMALL_SAY.none, 'There is no smallest number in (0, 1).');
     await ctx.play(w.reveal('none'));
   });
 
+  // Zoom k shows 0 and 10^−(k+1) with the line's numbers well apart and none cut by the stage's edges. The line numbers itself
+  // (AP.line 'auto': the smallest step of 1, 2, 5 × 10ⁿ at least 56 px long), so the camera's scale picks the step: n steps fill
+  // the stage's width, about 95 px each (120 px on a stage under 540 px, with steps 2.5 times as long), and the stage's edges
+  // fall halfway between two numbers.
+  const zoomBox = (ctx, k) => {
+    const u = ctx.uiScale, W = ctx.size.w, wide = W / u >= 540;
+    const step = (wide ? 0.2 : 0.5) * 10 ** -(k + 1), target = wide ? 95 : 120;
+    let n = Math.max(3, 2 * Math.round((W / u / target - 1) / 2) + 1);
+    const each = (n_) => W / u / n_;
+    while (each(n) >= (wide ? 112 : 140)) n += 2;
+    while (n > 3 && each(n) < 60) n -= 2;
+    // on a narrow stage 0.4 of a step more shows, so the last label clears the Back and Continue zones at the edges
+    const s = W / ((wide ? n : n + 0.4) * step), c = wide ? 2 * step : step;
+    // the box the camera fits: as wide as the area left inside the insets and the pad at that scale, and short enough to bind
+    const i = E.mergeInsets(ctx.scene.baseInsets, side(ctx, {})), p = pad(ctx);
+    const bw = (W - i.left - i.right - 2 * p) / s, bh = (ctx.size.h - i.top - i.bottom - 2 * p) / s;
+    const cx = c + (i.left - i.right) / (2 * s), cy = 0.1 * bh;
+    return [cx - bw / 2, cy - 0.3 * bh, cx + bw / 2, cy + 0.3 * bh];
+  };
   beat('zoom', {
     learn: '0.1 is in. Zoom in: 0.01 is smaller, and in. Again: 0.001. Zoom forever and 0 stays hollow: there\'s always a smaller number.',
     teach: 'Watch the line zoom in toward 0.',
@@ -614,7 +672,7 @@
       const p = S.L.point(`z${k}`, 10 ** -(k + 1), { name: NAMES[k] });
       await ctx.play(p.show());
       await ctx.wait(0.3);
-      await ctx.play(cam(ctx, WD.zooms[k], {}, 1.2));
+      await ctx.play(cam(ctx, zoomBox(ctx, k), {}, 1.2));
     }
   });
 
@@ -719,10 +777,12 @@
     await ctx.play(AnimGroup([pp.show(), p4.show()]));
     S.back = backArrow(ctx, 4, Math.PI, '\\pi - 4 < 0');
     await ctx.play(S.back.show());
-    await ctx.play(S.eq.add('\\lvert \\pi - 4 \\rvert', { id: 'p' }).anim);
-    await ctx.play(S.eq.replace('p', `${pink('-')}(\\pi - 4)`, { key: [['\\lvert', '('], ['\\rvert', ')'], ['\\pi', '\\pi'], ['4', '4']], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('p', '4 - \\pi', { key: [['\\pi', '\\pi'], ['4', '4']], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('p', '\\lvert \\pi - 4 \\rvert = 4 - \\pi', { key: [[null, '\\lvert \\pi - 4 \\rvert =']], runTime: 1 }));
+    const pc = chainOf(S.eq, 'p', '\\lvert \\pi - 4 \\rvert');
+    await ctx.play(pc.add());
+    await ctx.play(pc.step(`${pink('-')}(\\pi - 4)`, { key: [['\\lvert', '('], ['\\rvert', ')'], ['\\pi', '\\pi'], ['4', '4']], runTime: 1.2 }));
+    // the distance from π to 4, gold under the line (the gray arrow keeps the space above)
+    const br = S.L.brace('g', Math.PI, 4, { side: 'below', label: gold('4 - \\pi'), gap: 30 });
+    await ctx.play(AnimGroup([br.show(), pc.step(gold('4 - \\pi'), { key: [['\\pi', '\\pi'], ['4', '4']], runTime: 1.2 })]));
   });
 
   beat('distance', {
@@ -744,16 +804,12 @@
     await ctx.play(AnimGroup([a.show(), b.show()]));
     const br = S.L.brace('d', -6, 3, { label: '9' });
     await ctx.play(br.show());
-    await ctx.play(S.eq.add('\\lvert 3 - (-6) \\rvert', { id: 'd1' }).anim);
-    await ctx.play(S.eq.replace('d1', '\\lvert 9 \\rvert', { runTime: 1 }));
-    await ctx.play(S.eq.replace('d1', gold('9'), { runTime: 0.8 }));
-    await ctx.play(S.eq.add('\\lvert -6 - 3 \\rvert', { id: 'd2' }).anim);
-    await ctx.play(S.eq.replace('d2', '\\lvert -9 \\rvert', { runTime: 1 }));
-    await ctx.play(S.eq.replace('d2', gold('9'), { runTime: 0.8 }));
-    await ctx.play(AnimGroup([
-      S.eq.replace('d1', `\\lvert 3 - (-6) \\rvert = ${gold('9')}`, { key: [[null, '\\lvert 3 - (-6) \\rvert =']], runTime: 1 }),
-      S.eq.replace('d2', `\\lvert -6 - 3 \\rvert = ${gold('9')}`, { key: [[null, '\\lvert -6 - 3 \\rvert =']], runTime: 1 }),
-    ]));
+    for (const [id, start, inner] of [['d1', '\\lvert 3 - (-6) \\rvert', '\\lvert 9 \\rvert'], ['d2', '\\lvert -6 - 3 \\rvert', '\\lvert -9 \\rvert']]) {
+      const dc = chainOf(S.eq, id, start);
+      await ctx.play(dc.add());
+      await ctx.play(dc.step(inner, { runTime: 1 }));
+      await ctx.play(dc.step(gold('9'), { runTime: 0.8 }));
+    }
     await ctx.play(card.show());
   });
 
@@ -805,12 +861,12 @@
     await ctx.play(AnimGroup([p5.show(), p3.show()]));
     S.back = backArrow(ctx, 3, r5, '\\sqrt{5} - 3 < 0');
     await ctx.play(S.back.show());
-    await ctx.play(S.eq.add('\\lvert \\sqrt{5} - 3 \\rvert', { id: 'y' }).anim);
-    await ctx.play(S.eq.replace('y', `${pink('-')}(\\sqrt{5} - 3)`, { key: [['\\lvert', '('], ['\\rvert', ')'], ['5', '5'], ['3', '3']], runTime: 1.2 }));
-    await ctx.play(fadeOf(S.back.mobs, 0.4));
-    const br = S.L.brace('g', r5, 3, { label: gold('3 - \\sqrt{5}'), gap: 34 });
-    await ctx.play(AnimGroup([br.show(), S.eq.replace('y', gold('3 - \\sqrt{5}'), { key: [['5', '5'], ['3', '3']], runTime: 1.2 })]));
-    await ctx.play(S.eq.replace('y', `\\lvert \\sqrt{5} - 3 \\rvert = ${gold('3 - \\sqrt{5}')}`, { key: [[null, '\\lvert \\sqrt{5} - 3 \\rvert =']], runTime: 1 }));
+    const yc = chainOf(S.eq, 'y', '\\lvert \\sqrt{5} - 3 \\rvert');
+    await ctx.play(yc.add());
+    await ctx.play(yc.step(`${pink('-')}(\\sqrt{5} - 3)`, { key: [['\\lvert', '('], ['\\rvert', ')'], ['5', '5'], ['3', '3']], runTime: 1.2 }));
+    // the gold distance goes under the line, so the gray arrow the direction names stays above it
+    const br = S.L.brace('g', r5, 3, { side: 'below', label: gold('3 - \\sqrt{5}'), gap: 30 });
+    await ctx.play(AnimGroup([br.show(), yc.step(gold('3 - \\sqrt{5}'), { key: [['5', '5'], ['3', '3']], runTime: 1.2 })]));
   });
 
   // ================================================================== the hook resolved: how close is a distance

@@ -231,3 +231,83 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- after the review
+// every visible label's text, spaces dropped (KaTeX writes |a| as ∣a∣, √ as a drawing with no text)
+const labels = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && e.getClientRects().length).map((e) => e.textContent.replace(/[\s​⁠]+/g, '')));
+// visible marks of a kind ([data-ap="arrow"], [data-ap="cancel"], …)
+const visible = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && +(e.getAttribute('opacity') ?? 1) > 0 && getComputedStyle(e).opacity !== '0').length, sel);
+const PHONE = VIEWPORTS.phone360;
+
+test('laptop: the garden\'s new strip has no label until the guess is in, then reads 12x', async () => {
+  const { ctx, page, errors } = await at(LAPTOP, 'garden');
+  const strip = () => page.evaluate(() => { const e = document.querySelector('[data-ap="area-label"][data-tile="1,0"]'); return e && getComputedStyle(e).opacity !== '0' ? e.textContent.replace(/[\s​⁠]+/g, '') : ''; });
+  assert.equal(await strip(), '', 'garden: the strip is unlabeled');
+  assert.ok(!(await labels(page)).includes('12x'), 'garden: no 12x anywhere');
+  await goTo(page, await idx(page, 'garden-guess')); await settle(page);
+  assert.equal(await strip(), '', 'garden-guess: unlabeled while the boxes wait');
+  await page.locator('[data-opt="w1"]').first().click();
+  await finishGuess(page);
+  assert.equal(await strip(), '12x', 'garden-guess: 12x after the pick');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone sideways', SIDE]]) {
+  test(`${name}: worked chains stay whole on screen, with their arcs, arrows and braces`, async () => {
+    const o = await open(vp);
+    const end = async (id) => { await goTo(o.page, await idx(o.page, id)); await settle(o.page); return labels(o.page); };
+    const has = (L, t, what) => assert.ok(L.includes(t), `${what}: no "${t}" in ${L.join(' | ')}`);
+    let L = await end('decimals');
+    // (KaTeX writes a fraction's denominator first)
+    has(L, '32=0.666666…=0.6', 'decimals'); has(L, '79=1.285714285714…=1.285714', 'decimals');
+    L = await end('subtract');
+    assert.ok(L.some((t) => /^990x=2115,x=(2115990|9902115)=(4722|2247)$/.test(t)), `subtract: ${L.join(' | ')}`);
+    assert.equal(await visible(o.page, '[data-ap="cancel"]'), 2, 'subtract: both tails stay crossed out');
+    L = await end('distribute');
+    has(L, '12(25+x)', 'distribute'); has(L, '=12⋅25+12x', 'distribute'); has(L, '=300+12x', 'distribute');
+    assert.equal(await visible(o.page, '[data-ap="arrow"]'), 2, 'distribute: the two pink arcs stay');
+    L = await end('negatives');
+    has(L, '−(x−y+4)=−x+y−4', 'negatives'); has(L, '−(a−b)=−a+b=b−a', 'negatives');
+    assert.equal(await visible(o.page, '[data-ap="arrow"]'), 3, 'negatives: the three pink arcs stay');
+    L = await end('abs-inside');
+    has(L, '∣π−4∣=−(π−4)=4−π', 'abs-inside'); has(L, 'π−4<0', 'abs-inside (the gray arrow\'s note)'); has(L, '4−π', 'abs-inside (the gold brace)');
+    assert.equal(await visible(o.page, '[data-ap="brace"][data-id="g"]'), 1, 'abs-inside: the gold brace');
+    L = await end('distance');
+    has(L, '∣3−(−6)∣=∣9∣=9', 'distance'); has(L, '∣−6−3∣=∣−9∣=9', 'distance');
+    L = await end('your-turn-why');
+    has(L, '∣5−3∣=−(5−3)=3−5', 'your-turn-why'); has(L, '5−3<0', 'your-turn-why (the gray arrow\'s note)'); has(L, '3−5', 'your-turn-why (the gold brace)');
+    assert.equal(await visible(o.page, '[data-ap="brace"][data-id="g"]'), 1, 'your-turn-why: the gold brace');
+    // the gray arrow named in the teach line: a gray path in the world, drawn
+    assert.ok(await o.page.evaluate(() => [...document.querySelectorAll('svg path')].some((p) => (p.getAttribute('stroke') || '').toLowerCase() === '#888888' && +(p.getAttribute('opacity') ?? 1) > 0 && getComputedStyle(p).opacity !== '0' && p.getBoundingClientRect().width > 10)), 'your-turn-why: the gray arrow stays');
+    // every equation line reads at a fair size (none shrunk to fit far below its column's size)
+    const small = await o.page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent)).map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15));
+    assert.deepEqual(small, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`${name}: (0, 1) is named; the deepest zoom numbers its line with room between, none cut by the edges`, async () => {
+    const o = await at(vp, 'smallest-guess');
+    assert.ok((await labels(o.page)).includes('(0,1)'), 'smallest-guess: (0, 1)');
+    await goTo(o.page, await idx(o.page, 'zoom')); await settle(o.page);
+    assert.ok((await labels(o.page)).includes('(0,1)'), 'zoom: (0, 1)');
+    const nums = await o.page.evaluate(() => [...document.querySelectorAll('[data-ap="line-num"]')].filter((t) => t.style.display !== 'none' && t.getClientRects().length && +(t.getAttribute('opacity') ?? 1) > 0 && t.textContent.trim())
+      .map((t) => { const r = t.getBoundingClientRect(); return { t: t.textContent, l: r.left, r: r.right }; }).sort((a, b) => a.l - b.l));
+    const W = await o.page.evaluate(() => innerWidth);
+    assert.ok(nums.length >= 3, JSON.stringify(nums));
+    assert.ok(nums.some((n) => n.t === '0.001') && nums.some((n) => n.t === '0'), JSON.stringify(nums.map((n) => n.t)));
+    for (const n of nums) assert.ok(n.l >= 0 && n.r <= W, `${n.t} runs off the stage (${n.l.toFixed(0)}–${n.r.toFixed(0)} of ${W})`);
+    for (let k = 1; k < nums.length; k++) assert.ok(nums[k].l - nums[k - 1].r >= 20, `${nums[k - 1].t} and ${nums[k].t} are ${(nums[k].l - nums[k - 1].r).toFixed(0)} px apart`);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('phone upright: boxes that hold only a formula are drawn large', async () => {
+  const { ctx, page, errors } = await at(PHONE, 'garden-guess');
+  const size = await page.evaluate(() => { const e = [...document.querySelectorAll('.lbl')].find((x) => x.textContent.replace(/\s+/g, '') === '300+12x'); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; });
+  assert.ok(size >= 19, `the box 300 + 12x is ${size} px`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -2,7 +2,7 @@
 // garden, the intervals and their intersection and union, and every world box the lesson frames. World units are
 // number-line units (feet in the garden and the teaser), y up. The quantity colors: white the first object (Alder, S, the
 // line and its points); lavender the second (Brook, T); gold distances along the line and the garden's across side; pink
-// the garden's up side and the −1 hidden in −( … ); blue the truth at its reveal; gray numbers, notes and cancelled tails.
+// the garden's up side and the −1 hidden in −( … ); blue the truth at its reveal; gray numbers, notes and canceled tails.
 (function (root) {
   const E = root.E || {};
   const K = {
