@@ -876,8 +876,8 @@
     "who": "Adam Smith (1723–1790)",
     "source": "The Wealth of Nations, Book I, chapter 2, 1776",
     "attributed": false,
-    "ask": "A tomato farm sells its tomatoes at $18 a bushel. If it grows them out of regard to its own interest, how does it decide how many bushels to grow?",
-    "answer": "It keeps adding bushels while each one adds more to revenue than to cost. The 5th bushel adds $16 of cost and the 6th adds $20, so at $18 it grows 5."
+    "ask": "A tomato farm sells its tomatoes at $\\char\"24 18$ a bushel. If it grows them out of regard to its own interest, how does it decide how many bushels to grow?",
+    "answer": "It keeps adding bushels while each one adds more to revenue than to cost. The 5th bushel adds $\\char\"24 16$ of cost and the 6th adds $\\char\"24 20$, so at $\\char\"24 18$ it grows 5."
   },
   "micro-03-3-the-production-function": {
     "text": "Population, when unchecked, increases in a geometrical ratio. Subsistence increases only in an arithmetical ratio.",
@@ -916,23 +916,23 @@
     "who": "Friedrich A. Hayek (1899–1992)",
     "source": "“The Use of Knowledge in Society”, American Economic Review, 1945",
     "attributed": false,
-    "ask": "One tomato farm among many can't change the market price of $18 a bushel. What does that price tell the farm?",
-    "answer": "How much to grow. The farm adds bushels while each costs less than $18 to grow, so the price alone tells it to grow 5."
+    "ask": "One tomato farm among many can't change the market price of $\\char\"24 18$ a bushel. What does that price tell the farm?",
+    "answer": "How much to grow. The farm adds bushels while each costs less than $\\char\"24 18$ to grow, so the price alone tells it to grow 5."
   },
   "micro-03-8-graphing-perfect-competition": {
     "text": "In commerce bygones are for ever bygones; and we are always starting clear at each moment, judging the values of things with a view to future utility.",
     "who": "William Stanley Jevons (1835–1882)",
     "source": "The Theory of Political Economy, chapter IV, 1871",
     "attributed": false,
-    "ask": "At $10 a bushel a tomato farm that grows 3 bushels loses $14. Its land and equipment cost $14 whatever it does. Should it keep growing?",
-    "answer": "Closing still costs the $14, a bygone. The $10 price just covers the cost of growing each bushel, so growing loses no more than closing."
+    "ask": "At $\\char\"24 10$ a bushel a tomato farm that grows 3 bushels loses $\\char\"24 14$. Its land and equipment cost $\\char\"24 14$ whatever it does. Should it keep growing?",
+    "answer": "Closing still costs the $\\char\"24 14$, a bygone. The $\\char\"24 10$ price just covers the cost of growing each bushel, so growing loses no more than closing."
   },
   "micro-03-9-long-run-outcomes-in-perfect-competition": {
     "text": "As a general rule, the shorter the period which we are considering, the greater must be the share of our attention which is given to the influence of demand on value; and the longer the period, the more important will be the influence of cost of production on value.",
     "who": "Alfred Marshall (1842–1924)",
     "source": "Principles of Economics, Book V, chapter III, 1890",
     "attributed": false,
-    "ask": "Tomatoes sell for $18 a bushel and farms make a profit. In the long run, what decides the price tomatoes settle at?",
-    "answer": "Cost. Profit draws new farms in, and the price falls until it equals the lowest average total cost, $14, where profit is zero."
+    "ask": "Tomatoes sell for $\\char\"24 18$ a bushel and farms make a profit. In the long run, what decides the price tomatoes settle at?",
+    "answer": "Cost. Profit draws new farms in, and the price falls until it equals the lowest average total cost, $\\char\"24 14$, where profit is zero."
   }
 }
