@@ -291,6 +291,41 @@ for (const vpName of ['phone', 'phone360']) for (const mode of ['learn', 'teach'
   });
 }
 
+// I4: the side panel (a laptop, a phone held sideways) stacks its keys right under the message, and its black ground runs to
+// the screen's right edge, so the curve does not come out again between the panel and the Continue arrow
+for (const vpName of ['laptop125', 'laptop100', 'phoneSide']) {
+  test(`layout (${vpName}): the side panel's keys sit under the message, and nothing of the curve shows right of the panel`, async () => {
+    const o = await open(vpName === 'laptop100' ? { width: 1366, height: 768 } : vpName);
+    const msgR = await rect(o.page, '.ap-ans .ap-msg');
+    const keysR = await rect(o.page, '.ap-keys');
+    assert.ok(keysR.y - (msgR.y + msgR.h) <= 16, `a ${Math.round(keysR.y - (msgR.y + msgR.h))} px gap between the message and the keys`);
+    const box = await rect(o.page, '.ap-ans');
+    const vw = await o.page.evaluate(() => innerWidth);
+    assert.ok(box.x + box.w >= vw - 0.5, `the panel ends at ${box.x + box.w}, short of the screen's edge ${vw}`);
+    const next = await rect(o.page, '#next');
+    for (const sel of ['.ap-keys', '.ap-ans-in', '.ap-prompt', '.ap-msg']) assert.ok(!overlap(await rect(o.page, sel), next), `${sel} under the Continue zone`);
+    // the strip right of the panel's keys, down to the subtitle: no periwinkle (the curve) and no gray number in it
+    const keysRight = keysR.x + keysR.w, top = box.y, bottom = box.y + box.h;
+    // (a phone held sideways lays the page out wider than its screen: the screenshot is scaled by width / innerWidth)
+    const png = await o.page.screenshot();
+    const seen = await o.page.evaluate(async ([b64, x0, y0, y1]) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const k = img.width / innerWidth, sx = Math.ceil((x0 + 1) * k), sy = Math.floor(y0 * k), sh = Math.floor((y1 - y0) * k);
+      const c = document.createElement('canvas'); c.width = img.width - sx; c.height = sh;
+      const g = c.getContext('2d'); g.drawImage(img, -sx, -sy);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let peri = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 140) < 40 && Math.abs(d[i + 1] - 147) < 40 && Math.abs(d[i + 2] - 245) < 30 && d[i + 2] - d[i] > 60) peri++;
+      return peri;
+    }, [png.toString('base64'), keysRight, top, bottom]);
+    assert.equal(seen, 0, `${seen} periwinkle pixels right of the panel`);
+    const nums = await o.page.evaluate((x0) => [...document.querySelectorAll('[data-ap="num"]')].filter((n) => { const r = n.getBoundingClientRect(); return n.style.display !== 'none' && r.width > 0 && r.left >= x0; }).map((n) => { const r = n.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === n ? n.textContent : null; }).filter(Boolean), keysRight);
+    assert.deepEqual(nums, [], 'numbers showing right of the panel');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
 for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360', 'laptop125']) {
   test(`layout (${vpName}): the keypad and box clear the zones and the framed world box [−4, −1, 3, 3] (Review Focus 4)`, async () => {
     const o = await open(vpName);
@@ -303,6 +338,8 @@ for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360', 'laptop125']) {
       assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= vw.w + 0.5 && r.y + r.h <= vw.h + 0.5, `${name} on screen: ${JSON.stringify(r)}`);
       assert.ok(!overlap(r, W), `${name} ${JSON.stringify(r)} covers the figure ${JSON.stringify(W)}`);
       for (const z of ['#next', '#back', '#caption']) {
+        // a side panel's black ground runs on under the Continue zone (the zone sits above it); its content may not
+        if (name === 'block' && z === '#next' && !vpName.startsWith('phone360')) continue;
         const zr = await rect(o.page, z);
         if (zr && zr.w && zr.h && (z !== '#caption' || (await o.page.evaluate(() => document.getElementById('caption').textContent.trim().length > 0)))) {
           const capInk = z === '#caption' ? await rect(o.page, '#caption .cap') : zr;

@@ -17,7 +17,8 @@
 //     and again on a keypad press, so typing and Enter always reach it; a right answer blurs it, so Enter, Space and → continue.
 //     On a coarse pointer (a phone) the box never takes the focus by itself.
 //     The promise also carries, at once:
-//       insets: { right } (a laptop or a phone held sideways: a side panel at the stage's right, inside the edge zone) or
+//       insets: { right } (a laptop or a phone held sideways: a side panel at the stage's right; its content stays left of the
+//               edge zone, its black ground runs on under the zone to the screen's edge; the keys sit right under the message) or
 //               { bottom } (a phone held upright: docked at the bottom, above the subtitle, anchored by its bottom; the
 //               message keeps room for a two-line hint). Frame the figure with
 //               ctx.frameNow(region, { insets }) so it stays clear of the block.
@@ -216,7 +217,9 @@
       insets = { bottom: h + gap };
     } else {
       const width = place === 'side' ? Math.round(W * 0.46) : Math.round(300 * (ctx.uiScale || 1));
-      Object.assign(el.style, { left: (W - R - width) + 'px', top: T + 'px', width: width + 'px', height: Math.max(0, H - T - B) + 'px' });
+      // the black ground runs on under the Continue zone to the screen's edge (the zone and its arrow sit above it), so the
+      // curve and the numbers do not come out again right of the panel; the content keeps clear of the zone
+      Object.assign(el.style, { left: (W - R - width) + 'px', top: T + 'px', width: (width + R) + 'px', paddingRight: R + 'px', height: Math.max(0, H - T - B) + 'px' });
       insets = { right: width + gap };
     }
     KEY.wire(keys);

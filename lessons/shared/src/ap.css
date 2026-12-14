@@ -21,7 +21,7 @@
 #labels .ap-ans .ap-mark.wrong { color: #fc6255; }
 #labels .ap-ans .ap-say { color: #fff; }
 #labels .ap-ans .ap-keys { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: 44px; gap: 4px 6px; margin-top: auto; }
+  grid-auto-rows: 44px; gap: 4px 6px; margin-top: 0; } /* right under the message: no dead gap above the keys */
 #labels .ap-ans .ap-keys .k { --d: 4px; width: 100%; height: calc(100% - var(--d)); font: 20px/1 var(--text-serif); }
 #labels .ap-ans .ap-keys .k.ap-op { font-size: 25px; }
 #labels .ap-ans .ap-keys .k.ap-wide { grid-column: span 2; font-size: 18px; }
