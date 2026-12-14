@@ -320,7 +320,7 @@ test('a takeaway beat states what to keep on screen, just before the teaser', as
   assert.equal(ORDER[ORDER.indexOf('takeaway') + 1], 'teaser');
   await at(page, 'takeaway');
   const t = await bodyText(page);
-  for (const s of ['every input can change', 'LRATC is the lowest ATC', 'Economies of scale', 'A sunk cost']) assert.ok(t.includes(s), `${s} in ${t}`);
+  for (const s of ['every input can change', 'LRATC is the lowest ATC at each output when the firm can choose its fixed cost too.', 'Economies of scale', 'A sunk cost']) assert.ok(t.includes(s), `${s} in ${t}`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -289,7 +289,7 @@
   };
   beat('cross-drag', {
     learn: `For small outputs ${AT(1)} is lower; for big ones, ${AT(2)}. Drag the yellow line to where the two curves cross.`,
-    teach: 'Drag the line to the crossing.',
+    teach: 'Drag the yellow line to where they cross.',
     ask: 'Where do ATC₁ and ATC₂ cross, and what does that mean?',
     answer: 'At about 4¼ cases (Q² = 18): below it the $108 kitchen is cheaper per case, above it the $216 kitchen.',
   }, async (ctx) => {
@@ -304,13 +304,13 @@
     const right = cur.judge(FIG.CROSS, 0.5) === 'right';
     paint(ctx, ATCS(1, 2));
     ctx.say(right ? CROSS_SAY.right : g >= 5.5 && g <= 6.5 ? CROSS_SAY.six : CROSS_SAY.other, 'They cross at about 4¼ cases.');
-    await ctx.play(cur.reveal(FIG.CROSS, { tol: 0.5, label: '\\text{about } 4\\tfrac{1}{4}' }));
+    await ctx.play(cur.reveal(FIG.CROSS, ctx.narrow ? { tol: 0.5 } : { tol: 0.5, label: '\\text{about } 4\\tfrac{1}{4}' }));
     await ctx.wait(1);
   });
 
   beat('best-of-two', {
     learn: 'If she can choose her kitchen, her cost per case follows whichever curve is lower: the white line.',
-    teach: 'Follow the white line across.',
+    teach: 'Follow the white line across the graph.',
     ask: 'What is her cost per case if she picks the better kitchen each time?',
     answer: 'The lower of the two curves: ATC₁ up to about 4¼ cases, then ATC₂. It is the white line, with a kink where they cross.',
   }, async (ctx) => {
@@ -324,7 +324,8 @@
     const cur = (S.sweep = MI.cursor(S.ax, { id: 'w', q: 1, range: [1, 10], snap: 0, color: K.lr, marks: [{ fn: lo, color: K.lr }],
       chip: (q) => (q <= FIG.CROSS ? '$108 kitchen cheaper' : '$216 kitchen cheaper') }));
     cur.lock();
-    await ctx.play(cam(ctx, S.ax.region(0.6), cur.inset(), 0.5));
+    // on a phone the chip rides in the top band instead of taking a column off the graph's width
+    await ctx.play(cam(ctx, S.ax.region(0.6), ctx.narrow ? { top: 34 * ctx.uiScale } : cur.inset(), 0.5));
     await ctx.play(cur.show());
     await ctx.play(cur.toQ(10, { runTime: 3 }));
     await ctx.wait(0.4);
@@ -332,7 +333,7 @@
 
   // ================================================================== many sizes of equipment: the long-run curve
   // the family's axes: the cost window starts above $0, so there are no dollar numbers and the axis carries a break mark
-  const famAxes = (ctx) => MI.axes(ctx.scene, { id: 'fam', box: [0, 0, 10, 6], q: FIG.FAM.q, c: FIG.FAM.c, qTicks: { every: 2, label: 2 }, cTicks: [], cBreak: true,
+  const famAxes = (ctx) => MI.axes(ctx.scene, { id: 'fam', box: [0, 0, 10, 6], q: FIG.FAM.q, c: FIG.FAM.c, qTicks: { every: 1, label: 3 }, cTicks: [], cBreak: true,
     qTitle: 'Quantity of salsa (cases)', cTitle: 'Cost per case (lower is cheaper)' });
   const famCurve = (k, o = {}) => S.fax.curve(FIG.atc(k), Object.assign({ from: 1, to: 12, color: K.atc, width: 3 }, o));
   const FAINT = { width: 2, opacity: 0.3 };
@@ -350,7 +351,7 @@
     S.fax = famAxes(ctx);
     S.fk = {};
     S.fk[6] = famCurve(6, { label: '\\mathrm{ATC}_6', labelAt: 11, labelDir: 160 });
-    S.tag = FIG.words('one kitchen size', PW([6, 292]), { size: sizeOf(ctx, 15, 12) });
+    S.tag = FIG.words('one kitchen size', PW([6, ctx.narrow ? 322 : 292]), { size: sizeOf(ctx, 15, 12), width: ctx.narrow ? 64 : undefined });
     camNow(ctx, S.fax.region(0.6), {});
     await ctx.play(S.fax.show({ runTime: 1 }));
     await ctx.play(S.fk[6].show({ runTime: 1.6 }));
@@ -413,16 +414,16 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    S.lr = S.fax.curve(FIG.lratc, { from: 1, to: 12, color: K.lr, width: 4, z: 8, label: '\\text{LRATC}', labelAt: 11.3, labelDir: 270 });
+    S.lr = S.fax.curve(FIG.lratc, { from: 1, to: 12, color: K.lr, width: 4, z: 8, label: '\\text{LRATC}', labelAt: ctx.narrow ? 11.6 : 11.3, labelDir: ctx.narrow ? 300 : 270 });
     await ctx.play(S.lr.show({ runTime: 2.2 }));
     await ctx.wait(0.4);
   });
 
   // ---------------------------------------------------------------- each short-run curve touches LRATC once
-  const NAMED = () => ({ A: S.fax.point('A', FIG.PT.A, { name: 'A', nameDir: 'up' }), C: S.fax.point('C', FIG.PT.C, { name: 'C', nameDir: 'down' }), X: S.fax.point('X', FIG.PT.X, { name: 'X', nameDir: 'down' }) });
+  const NAMED = () => ({ A: S.fax.point('A', FIG.PT.A, { name: 'A', nameDir: 'up' }), C: S.fax.point('C', FIG.PT.C, { name: 'C', nameDir: S.nw ? 'up' : 'down' }), X: S.fax.point('X', FIG.PT.X, { name: 'X', nameDir: 'down' }) });
   beat('touch', {
     learn: `Each short-run curve touches LRATC at one output: ${AT(3)} at A, ${AT(6)} at C, ${AT(9)} at X. Everywhere else it sits above.`,
-    teach: 'Find where each touches LRATC.',
+    teach: 'Find where each teal curve meets LRATC.',
     ask: 'Where does each short-run ATC curve touch LRATC?',
     answer: 'ATC₃ touches it at A (3 cases), ATC₆ at C (6 cases), ATC₉ at X (9 cases). Everywhere else each short-run curve lies above LRATC.',
   }, async (ctx) => {
@@ -516,7 +517,7 @@
     await ctx.play(FIG.fade([S.live.mobs, S.cur.mobs, S.counter], 0.5));
     S.fk[6].set({ opacity: 1, width: 3.5 });
     S.Cp = POINT('C6', FIG.PT.C, 'C', 'down');
-    S.tag6 = FIG.words('built for 6 cases', PW([8.6, 266]), { size: sizeOf(ctx, 15, 12) });
+    S.tag6 = FIG.words('built for 6 cases', PW([ctx.narrow ? 9.4 : 8.6, 266]), { size: sizeOf(ctx, 15, 12) });
     S.v3 = S.fax.vline(3);
     const g = (S.gB = CH8.pointGuess(ctx.scene, { id: 'b', bounds: [0.1, 0.1, 9.9, 5.9], label: 'Tap her cost per case at 3 cases' }));
     camNow(ctx, S.fax.region(0.6), {});
@@ -643,7 +644,7 @@
   };
   beat('econ-drag', {
     learn: 'While LRATC falls as output grows, the firm has economies of scale. Drag the yellow line to the output where they end.',
-    teach: 'Drag to where LRATC stops falling.',
+    teach: "Drag the yellow line to LRATC's bottom.",
     ask: 'Over what outputs does the firm have economies of scale?',
     answer: 'From 0 up to 6 cases, where LRATC falls; above 6, LRATC rises: diseconomies of scale.',
   }, async (ctx) => {
@@ -652,7 +653,7 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.fax = famAxes(ctx);
-    S.lr = S.fax.curve(FIG.lratc, { from: 1, to: 12, color: K.lr, width: 4, z: 8, label: '\\text{LRATC}', labelAt: 11.3, labelDir: 270 });
+    S.lr = S.fax.curve(FIG.lratc, { from: 1, to: 12, color: K.lr, width: 4, z: 8, label: '\\text{LRATC}', labelAt: ctx.narrow ? 11.6 : 11.3, labelDir: ctx.narrow ? 300 : 270 });
     S.Cd = S.fax.point('Cd', FIG.PT.C, {});
     const cur = (S.ecur = MI.cursor(S.fax, { id: 'e', q: 2, range: [1, 12], snap: 0.25, guess: true }));
     await ctx.play(cam(ctx, S.fax.region(0.6), cur.inset(), 0.5));
@@ -661,8 +662,8 @@
     const g = await ctx.ask(cur, { default: 6 });
     const right = cur.judge(6, 0.5) === 'right';
     ctx.say(right ? ECON_SAY.right : g < 5.5 ? ECON_SAY.low : ECON_SAY.high, 'LRATC falls until C, at 6 cases.');
-    S.Cn = S.fax.point('Cn', FIG.PT.C, { name: 'C', nameDir: 'down' });
-    await ctx.play(AnimGroup([cur.reveal(6, { tol: 0.5, label: '6' }), S.Cn.show()]));
+    S.Cn = S.fax.point('Cn', FIG.PT.C, { name: 'C', nameDir: ctx.narrow ? 'up' : 'down' });
+    await ctx.play(AnimGroup([cur.reveal(6, { tol: 0.5 }), S.Cn.show()]));
     await ctx.wait(1);
   });
 
@@ -676,8 +677,8 @@
     paint(ctx);
     ctx.say();
     await ctx.play(FIG.fade([S.ecur.mobs, S.ecur.truthMobs || []], 0.5));
-    const sp1 = FIG.span(S.fax, 1.3, 6, 5.0, 'economies of scale', { size: sizeOf(ctx, 16, 13) });
-    const sp2 = FIG.span(S.fax, 6, 12, 5.0, 'diseconomies of scale', { size: sizeOf(ctx, 16, 13) });
+    const sp1 = FIG.span(S.fax, 1.3, 6, 5.0, 'economies of scale', { size: sizeOf(ctx, 16, 12), at: ctx.narrow ? 4.9 : undefined, below: ctx.narrow });
+    const sp2 = FIG.span(S.fax, 6, 12, 5.0, 'diseconomies of scale', { size: sizeOf(ctx, 16, 12), at: ctx.narrow ? 9.25 : undefined });
     const sh = (p) => [p[0] + 0.35, p[1] + 0.35];
     const dn = FIG.arrow(sh(PW([2.2, FIG.lratc(2.2)])), sh(PW([3.3, FIG.lratc(3.3)])), { color: K.text, head: 0.22 });
     const up = FIG.arrow([PW([7.6, 0])[0], PW([7.6, FIG.lratc(7.6)])[1] + 0.45], [PW([10.2, 0])[0], PW([10.2, FIG.lratc(10.2)])[1] + 0.45], { color: K.text, head: 0.22 });
@@ -773,7 +774,7 @@
     const fs = sizeOf(ctx, 15, 12);
     S.car = FIG.car(0.5, 0.9, 1.2);
     S.tPads = FIG.words('brake pads: $250, paid', [1.9, 0.5], { size: fs, color: K.gray, width: sizeOf(ctx, 200, 120) });
-    S.tSys = FIG.words('whole brake system: $1,500', [2.6, 3.6], { size: fs, color: K.text, width: sizeOf(ctx, 260, 140) });
+    S.tSys = FIG.words('whole brake system: $1,500', [ctx.narrow ? 2.3 : 2.6, 3.6], { size: fs, color: K.text, width: sizeOf(ctx, 260, 140) });
   };
   beat('brakes', {
     learn: `One more idea about costs. You just paid ${D(250)} for new brake pads. Then you learn the whole brake system is bad: ${D(1500)} to fix.`,
@@ -809,7 +810,7 @@
     paint(ctx);
     ctx.say();
     S.car2 = FIG.car(5.6, 0.9, 1.0, { stroke: K.gray });
-    S.tSim = FIG.words('similar car: $1,600 more', [7.3, 3.2], { size: sizeOf(ctx, 15, 12), color: K.text, width: sizeOf(ctx, 220, 120) });
+    S.tSim = FIG.words('similar car: $1,600 more', [ctx.narrow ? 7.7 : 7.3, 3.2], { size: sizeOf(ctx, 15, 12), color: K.text, width: sizeOf(ctx, 220, 120) });
     const w = (S.pickW = options(ctx, PICKS2));
     await ctx.play(cam(ctx, [0, 0.2, 10, 4.6], { bottom: w.inset().bottom }, 0.5));
     await ctx.play(AnimGroup([LaggedStart(S.car2.mobs.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }), FadeIn([S.tSim], { runTime: 0.6 })]));
@@ -877,6 +878,7 @@
     paint(ctx, [tATC('ATC', 'text')]);
     ctx.say(TURN_SAY[g] || TURN_SAY.c2, M('Choice 2: about $1.30 a unit.'));
     await ctx.play(w.reveal('c2'));
+    if (ctx.narrow) T.hideCol('fc');   // a phone shows three columns: the answer column takes the fixed-cost column's place
     await ctx.play(T.fillCol('atc', { lag: 0.3 }));
     T.mark && T.mark('c2', 'atc');
     await ctx.wait(1);
@@ -918,7 +920,7 @@
     ctx.say(RES_SAY[S.hook] || RES_SAY.depends, 'Compare with the blue answer.');
     await wipe(ctx, 0.6);
     twoCurves(ctx);
-    const w = (S.hookW = options(ctx, HOOK, { markWrong: true }));
+    const w = (S.hookW = options(ctx, HOOK));
     if (S.hook !== undefined) w.setDraft(S.hook);
     w.lock();
     camNow(ctx, S.ax.region(0.6), { bottom: w.inset().bottom });
@@ -934,7 +936,7 @@
 
   const KEEP = [
     'In the long run every input can change, so a firm picks its fixed cost to suit the output it expects.',
-    'LRATC is the lowest ATC at each output once fixed cost is chosen. Each short-run ATC touches it once.',
+    'LRATC is the lowest ATC at each output when the firm can choose its fixed cost too. Each short-run ATC touches it once.',
     'Economies of scale: LRATC falls as output grows. Diseconomies of scale: it rises.',
     'A sunk cost is spent and can\'t come back: leave it out of decisions.'];
   beat('takeaway', {

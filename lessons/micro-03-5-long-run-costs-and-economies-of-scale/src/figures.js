@@ -89,7 +89,7 @@
     const cs = F.cases(5.9, y, 1, 3);
     const wide = ctx.narrow ? 74 : 132;
     const tagEq = words('equipment: $108 a day', [2.3, 3.55], { color: K.fc, size: fs, width: wide });
-    const tagNew = words('$216 a day?', [4.75, 3.55], { color: K.fc, size: fs, width: wide });
+    const tagNew = words('$216 a day?', [ctx.narrow ? 5.1 : 4.75, ctx.narrow ? 4.8 : 3.55], { color: K.fc, size: fs, width: wide });
     const tagWages = words('wages', [8.2, 3.55], { color: K.vc, size: fs });
     const base = [counter, ...m1.mobs, ...m2.mobs, ...ws.flatMap((w) => w.mobs), ...cs.mobs];
     const K0 = { mobs: [], counter, m1, m2, m3, ws, cs, tagEq, tagNew, tagWages };
@@ -155,8 +155,8 @@
     const base1 = line([[0.3, y1], [9.7, y1]], { stroke: K.gray }), base2 = line([[0.3, y2], [9.7, y2]], { stroke: K.gray });
     const one = F.unit(0.8, y1, 1), out1 = F.cases(0.8 + one.width + 0.4, y1, 1.2, 6);
     const two = F.unit(0.8, y2, 1, { copies: 2 }), out2 = F.cases(0.8 + two.width + 0.4, y2, 1.0, 14);
-    const lab1 = words('6 cases', [0.8 + one.width + 1.0, y1 - 0.4], { size: fs, color: K.text }), lab2 = words('14 cases', [0.8 + two.width + 1.2, y2 - 0.4], { size: fs, color: K.text });
-    const x2 = words('× 2 inputs', [3.0, 2.75], { size: fs }), more = words('more than × 2 output', [7.6, 3.1], { size: fs });
+    const lab1 = words('6 cases', ctx.narrow ? [6.3, y1 + 0.35] : [0.8 + one.width + 1.0, y1 - 0.4], { size: fs, color: K.text }), lab2 = words('14 cases', [0.8 + two.width + 1.2, y2 - 0.4], { size: fs, color: K.text });
+    const x2 = words('× 2 inputs', [3.0, 2.75], { size: fs }), more = words('more than × 2 output', [7.6, ctx.narrow ? 3.2 : 3.1], { size: fs });
     const R = { mobs: [base1, base2, ...one.mobs, ...out1.mobs, ...two.mobs, ...out2.mobs, lab1, lab2, x2, more] };
     R.first = () => AnimGroup([showList([base1, ...one.mobs], 0.6, 0.03), Succession([E.Wait(0.4), FadeIn([...out1.mobs, lab1], { runTime: 0.6 })])]);
     R.second = () => Succession([AnimGroup([showList([base2, ...two.mobs], 0.6, 0.02), FadeIn([x2], { runTime: 0.5 })]), FadeIn([...out2.mobs, lab2], { runTime: 0.6 }), FadeIn([more], { runTime: 0.5 })]);
@@ -168,9 +168,9 @@
   F.economies = (ctx) => {
     const fs = ctx.narrow ? 12 : 15, y = 1.4;
     const floor = line([[0.3, y], [9.7, y]], { stroke: K.gray });
-    const ws = [1.0, 2.2, 3.4].map((x) => F.worker(x, y, 1));
-    const chips = ['cut', 'mix', 'pack'].map((t, i) => words(t, [1.0 + 1.2 * i, 3.55], { size: fs, color: K.text }));
-    const ties = [1.0, 2.2, 3.4].map((x) => line([[x, 3.2], [x, 3.0]], { stroke: K.gray, width: 1.6 }));
+    const wx = [0.9, 2.3, 3.7], ws = wx.map((x) => F.worker(x, y, 1));
+    const chips = ['cut', 'mix', 'pack'].map((t, i) => words(t, [wx[i], 3.55], { size: fs, color: K.text }));
+    const ties = wx.map((x) => line([[x, 3.2], [x, 3.0]], { stroke: K.gray, width: 1.6 }));
     const f0 = 5.6;
     const plant = line([[f0, y], [f0, 3.4], [f0 + 0.9, 3.9], [f0 + 0.9, 3.4], [f0 + 1.8, 3.9], [f0 + 1.8, 3.4], [f0 + 2.7, 3.9], [f0 + 2.7, y]], { closed: false, stroke: K.text });
     const stack = line([[f0 + 3.1, y], [f0 + 3.1, 4.6], [f0 + 3.45, 4.6], [f0 + 3.45, y]], { stroke: K.text });
@@ -213,7 +213,7 @@
     const x0 = ax.w([q0, 0])[0], x1 = ax.w([q1, 0])[0], d = o.d ?? 0.22;
     const m = (x0 + x1) / 2;
     const br = line([[x0 + 0.06, y - d], [x0 + 0.06, y], [m - 0.12, y], [m, y + 0.14], [m + 0.12, y], [x1 - 0.06, y], [x1 - 0.06, y - d]], { stroke: K.gray, width: 2, z: 6 });
-    const lab = words(text, [m, y + 0.55], { color: K.text, size: o.size || 16, z: 8 });
+    const lab = words(text, [o.at === undefined ? m : ax.w([o.at, 0])[0], y + (o.below ? -0.65 : 0.55)], { color: K.text, size: o.size || 16, z: 8 });
     return { mobs: [br, lab], br, lab, show: () => AnimGroup([Create(br, { runTime: 0.8 }), Succession([E.Wait(0.4), FadeIn(lab, { runTime: 0.6 })])]) };
   };
 
