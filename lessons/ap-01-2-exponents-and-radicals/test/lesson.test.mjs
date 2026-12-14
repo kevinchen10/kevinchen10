@@ -116,7 +116,7 @@ for (const [pick, ok] of [['x2', true], ['x4', false]]) {
     assert.equal(m.wrong, 0, JSON.stringify(m));
     if (ok) assert.ok(m.right > 0, JSON.stringify(m)); else assert.equal(m.right, 0, JSON.stringify(m));
     assert.match(await caption(page), ok ? /^You picked 2 times: right/ : /^You picked 4 times/);
-    assert.ok(await tinted(page, /^s=60$/, 'rgb(88, 196, 221)'), 'the second car\'s 60 in blue');
+    assert.ok(await tinted(page, /=60$/, 'rgb(88, 196, 221)'), 'the second car\'s 60 in blue');
     assert.ok((await labels(page)).some((t) => /√30⋅30=30|30⋅30=30/.test(t)), 'the first car\'s line');
     assert.deepEqual(errors, []);
     await ctx.close();
@@ -226,3 +226,96 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await o.ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- after the review: the working stays on screen
+const visible = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && +(e.getAttribute('opacity') ?? 1) > 0 && getComputedStyle(e).opacity !== '0').length, sel);
+const PHONE = VIEWPORTS.phone360;
+// a guess beat played to its end: pick, Continue, the reveal
+async function endGuess(page, id, opt) {
+  await goTo(page, await idx(page, id)); await settle(page);
+  await page.locator(`[data-opt="${opt}"]`).first().click();
+  await finishGuess(page);
+}
+
+for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone sideways', SIDE]]) {
+  test(`${name}: worked chains stay whole on screen (at most three lines), with their braces, arcs and cancels`, async () => {
+    const o = await open(vp);
+    const p = o.page;
+    const end = async (id) => { await goTo(p, await idx(p, id)); await settle(p); return labels(p); };
+    // (KaTeX writes an exponent after its base, a fraction's denominator first, and √ as a drawing with no text)
+    const has = (L, t, what) => assert.ok(L.includes(t), `${what}: no "${t}" in ${L.join(' | ')}`);
+    const lines = async () => (await labels(p)).filter((t) => /=/.test(t)).length;
+    let L = await end('power');
+    has(L, '5⋅5⋅5=53', 'power'); has(L, '3factors', 'power (its brace)');
+    assert.equal(await visible(p, '[data-ap="brace"]'), 1, 'power: the brace stays');
+    await endGuess(p, 'sign-guess', 'diff'); L = await labels(p);
+    has(L, '(−2)4=(−2)(−2)(−2)(−2)=16', 'sign-guess'); has(L, '−24=−(2⋅2⋅2⋅2)=−16', 'sign-guess');
+    L = await end('product-why');
+    has(L, '23⋅24=(2⋅2⋅2)(2⋅2⋅2⋅2)', 'product-why'); has(L, '=2⋅2⋅2⋅2⋅2⋅2⋅2=27', 'product-why');
+    assert.equal(await visible(p, '[data-ap="brace"]'), 3, 'product-why: the braces 3, 4 and 7 stay');
+    assert.ok(await lines() <= 3, 'product-why: three lines at most');
+    L = await end('quotient');
+    assert.ok(L.some((t) => /^x3x8=/.test(t)), `quotient: ${L.join(' | ')}`); has(L, '=x5', 'quotient'); has(L, '8−3=5', 'quotient');
+    assert.equal(await visible(p, '[data-ap="cancel"]'), 6, 'quotient: the three pairs stay canceled');
+    await endGuess(p, 'power-guess', 'p12'); L = await labels(p);
+    has(L, '(x3)4=x3⋅x3⋅x3⋅x3=x12', 'power-guess');
+    L = await end('negative');
+    has(L, '34⋅3−4=34+(−4)=30=1', 'negative');
+    L = await end('square-it');
+    has(L, '(3a2b)(2ab3)2', 'square-it'); has(L, '=(3a2b)(22a2b6)', 'square-it'); has(L, '=(3a2b)(4a2b6)', 'square-it');
+    assert.equal(await visible(p, '[data-ap="arrow"]'), 3, 'square-it: the three violet arcs stay');
+    assert.ok(!L.some((t) => /LawsofExponents/.test(t)), 'square-it: no card shrunk to the corner');
+    await endGuess(p, 'group-guess', 'r'); L = await labels(p);
+    has(L, '(3a2b)(2ab3)2', 'group-guess'); has(L, '=12a4b7', 'group-guess');
+    assert.ok(L.some((t) => /^=3⋅4⋅a2a2⋅bb6$/.test(t)), `group-guess: ${L.join(' | ')}`);
+    assert.ok(await lines() <= 3, 'group-guess: three lines at most');
+    assert.ok(!L.some((t) => /LawsofExponents/.test(t)), 'group-guess: no card shrunk to the corner');
+    L = await end('cross-bar');
+    assert.ok(L.some((t) => /y−3.*=.*x2.*=.*5x3/.test(t) && (t.match(/=/g) || []).length === 2), `cross-bar: ${L.join(' | ')}`);
+    L = await end('sci');
+    has(L, '81,000,000,000,000=8.1×1013', 'sci'); has(L, '0.00000…000911=9.11×10−28', 'sci'); has(L, '27zeros', 'sci (its brace)');
+    await endGuess(p, 'sci-guess', 'r'); L = await labels(p);
+    has(L, '0.000047=4.7×10−5', 'sci-guess');
+    L = await end('confess');
+    has(L, '(−6)2=36=6=∣−6∣', 'confess');
+    L = await end('root-product');
+    has(L, '4⋅9=49=2⋅3=6', 'root-product');
+    L = await end('combine');
+    has(L, '18+50', 'combine'); has(L, '=9⋅2+25⋅2', 'combine'); has(L, '=92+252=32+52', 'combine');
+    assert.ok(!L.some((t) => /Propertiesofroots/.test(t)), 'combine: no card shrunk to the corner');
+    L = await end('combine-area');
+    has(L, '32+52=(3+5)2=82', 'combine-area');
+    L = await end('rationalize');
+    const eqs = (t) => (t.match(/=/g) || []).length;
+    if (vp === PHONE) assert.ok(L.some((t) => /⋅/.test(t) && eqs(t) === 1) && L.some((t) => /^=.*⋅.*=/.test(t) && eqs(t) === 2), `rationalize: ${L.join(' | ')}`); // two lines
+    else assert.ok(L.some((t) => /⋅/.test(t) && eqs(t) === 3), `rationalize: ${L.join(' | ')}`);
+    L = await end('your-turn-why');
+    has(L, '36+64=100=10', 'your-turn-why'); assert.ok(L.some((t) => /^36\+64=6\+8=14.?=10$/.test(t)), `your-turn-why: ${L.join(' | ')}`); // KaTeX draws ≠ as = with a slash assert.ok(L.includes('12+75=43+253=23+53=73') || L.includes('12+75=23+53=73'), `your-turn-why: ${L.join(' | ')}`); // shorter on a phone
+    // every equation line reads at a fair size
+    const small = await p.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent)).map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15));
+    assert.deepEqual(small, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('laptop: "resolve" keeps the second car\'s whole chain, s₂ = √(30 · 120) = … = 60', async () => {
+  const { ctx, page, errors } = await at(LAPTOP, 'skid-guess');
+  await page.locator('[data-opt="x2"]').first().click();
+  await finishGuess(page);
+  await goTo(page, await idx(page, 'resolve')); await settle(page);
+  const L = await labels(page);
+  assert.ok(L.includes('s1=30⋅30=30'), L.join(' | '));
+  assert.ok(L.includes('s2=30⋅120=4⋅30⋅30'), L.join(' | '));
+  assert.ok(L.includes('=4⋅30⋅30=2⋅30=60'), L.join(' | '));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('phone upright: boxes that hold only a formula are drawn large', async () => {
+  const { ctx, page, errors } = await at(PHONE, 'power-guess');
+  const size = await page.evaluate(() => { const e = [...document.querySelectorAll('.lbl')].find((x) => x.textContent.replace(/\s+/g, '') === 'x12'); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; });
+  assert.ok(size >= 19, `the box x¹² is ${size} px`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
