@@ -72,6 +72,9 @@ export function ukSpellings(text) {
 
 // ------------------------------------------------------------------ banned text
 export const BANNED = /\x6aacobs|\x68arold|exercise \d|page \d+/i;
+// The new micro- course adds its book's authors, publisher and numbering (written as \x escapes, like the names above).
+const MICRO_BANNED = new RegExp(BANNED.source + '|\\x6b\\x72\\x75\\x67\\x6d\\x61\\x6e|\\x6d\\x61\\x72\\x67\\x61\\x72\\x65\\x74 \\x72\\x61\\x79|\\x64\\x61\\x76\\x69\\x64 \\x61\\x6e\\x64\\x65\\x72\\x73\\x6f\\x6e|\\x72\\x6f\\x62\\x69\\x6e \\x77\\x65\\x6c\\x6c\\x73|\\x77\\x6f\\x72\\x74\\x68 \\x70\\x75\\x62\\x6c\\x69\\x73\\x68\\x65\\x72\\x73|\\b\\x62\\x66\\x77\\b|module \\d|table \\d+\\.\\d|figure \\d+\\.\\d|section \\d+', 'i');
+export const bannedFor = (dir) => (basename(String(dir)).startsWith('micro-') ? MICRO_BANNED : BANNED);
 
 // ------------------------------------------------------------------ vague directions
 const GENERIC = new Set(('the a an your my our their its this that these those one ones right correct best answer answers option options choice choices ' +
@@ -158,8 +161,9 @@ export async function lintLesson(dirArg, { brief } = {}) {
 
   // banned text: every string literal, not only the readable ones
   const seenBan = new Set();
+  const banned = bannedFor(dir);
   for (const s of allStrings(dir)) {
-    const m = s.text.match(BANNED);
+    const m = s.text.match(banned);
     if (!m) continue;
     const k = s.where + '|' + s.text;
     if (seenBan.has(k)) continue;

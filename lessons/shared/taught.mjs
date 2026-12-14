@@ -1,6 +1,6 @@
 // What the course has taught before a lesson, read from the earlier lessons' own text (nothing here is written by hand).
 // Usage: node lessons/shared/taught.mjs lessons/<dir> [--roots <lessonsDir>,<lessonsDir>]
-// Course order: 00-intro, then NN-M-name by chapter NN and lesson M. --roots adds other checkouts' lessons folders (a sibling
+// Course order: 00-intro, then NN-M-name by chapter NN and lesson M. A micro-NN-M-name lesson sees only earlier micro lessons (and a Geometry lesson never sees micro ones). --roots adds other checkouts' lessons folders (a sibling
 // worktree holding a chapter not merged yet); a folder name found twice is read from the first root (the lesson's own first).
 // For each earlier lesson: its tag and title, the terms it defined (*italic* words in learn captions), the named results it
 // introduced (postulates, theorems, properties, definitions named in its text), the math symbols it first used (TeX commands
@@ -12,10 +12,12 @@ import { lessonTexts, lessonTitle, scan, stripTex } from './lesson-text.mjs';
 
 export const courseKey = (name) => {
   if (name === '00-intro') return [0, 0];
-  const m = name.match(/^(\d{2})-(\d+)-[a-z0-9-]+$/);
+  const m = name.match(/^(?:micro-)?(\d{2})-(\d+)-[a-z0-9-]+$/);
   return m ? [+m[1], +m[2]] : null;
 };
-export const tagOf = (name) => { const k = courseKey(name); return !k ? name : name === '00-intro' ? 'intro' : `${k[0]}.${k[1]}`; };
+// which course a folder belongs to: the micro- course is its own sequence, never mixed with Geometry
+export const courseOf = (name) => (name.startsWith('micro-') ? 'micro' : 'geometry');
+export const tagOf = (name) => { const k = courseKey(name); return !k ? name : name === '00-intro' ? 'intro' : courseOf(name) === 'micro' ? `m${k[0]}.${k[1]}` : `${k[0]}.${k[1]}`; };
 const cmp = (a, b) => a[0] - b[0] || a[1] - b[1];
 
 // every lesson folder in the roots, deduped by folder name (first root wins), in course order
@@ -30,7 +32,7 @@ export function courseLessons(roots) {
       seen.set(name, dir);
     }
   }
-  return [...seen.entries()].map(([name, dir]) => ({ name, dir, key: courseKey(name) })).sort((a, b) => cmp(a.key, b.key));
+  return [...seen.entries()].map(([name, dir]) => ({ name, dir, key: courseKey(name), course: courseOf(name) })).sort((a, b) => cmp(a.key, b.key));
 }
 
 // ------------------------------------------------------------------ terms: *italic* words in learn captions
@@ -124,9 +126,10 @@ export function readLesson(dir) {
 export function taught(target, roots) {
   const name = basename(resolve(target));
   const key = courseKey(name);
-  if (!key) throw new Error(`${name} is not a lesson folder name (NN-M-name or 00-intro)`);
+  if (!key) throw new Error(`${name} is not a lesson folder name (NN-M-name, micro-NN-M-name or 00-intro)`);
   const all = courseLessons(roots);
-  const before = all.filter((l) => cmp(l.key, key) < 0);
+  const course = courseOf(name);
+  const before = all.filter((l) => l.course === course && cmp(l.key, key) < 0);
   const seen = { terms: new Set(), results: new Set(), symbols: new Set() };
   const lines = [];
   const firsts = (list, set, norm = (x) => x.toLowerCase()) => {
@@ -148,7 +151,7 @@ export function taught(target, roots) {
     if (symbols.length) lines.push(`  symbols: ${symbols.join(' ')}`);
     if (r.takeaway) lines.push(`  takeaway: ${r.takeaway.replace(/\s+/g, ' ')}`);
   }
-  const mates = all.filter((l) => l.key[0] === key[0] && l.name !== name && key[0] !== 0);
+  const mates = all.filter((l) => l.course === course && l.key[0] === key[0] && l.name !== name && key[0] !== 0);
   const mateText = mates.map((l) => `${tagOf(l.name)} ${lessonTitle(l.dir) || l.name}${cmp(l.key, key) > 0 ? ' (comes after this one)' : ''}`);
   lines.push(`Also in this chapter so far: ${mateText.length ? mateText.join('; ') : 'none'}`);
   return lines;

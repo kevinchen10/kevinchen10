@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { root } from './helpers.mjs';
-import { lintLesson, ukSpellings, vagueDirection, sharedRuns, gramsOf, briefWords } from '../lint.mjs';
+import { BANNED, bannedFor, lintLesson, ukSpellings, vagueDirection, sharedRuns, gramsOf, briefWords } from '../lint.mjs';
 
 const fx = (n) => join(root, 'test', 'fixtures', n);
 const brief = join(fx('lint-bad'), 'brief.txt');
@@ -70,4 +70,38 @@ test('the command prints one line per flag grouped by rule, and exits 1 only on 
   assert.ok(lines.filter((l) => !l.startsWith('  ')).every((l) => /^(lint |[a-zA-Z ]+ \((ERROR|warning), \d+\):$)/.test(l)));
   const clean = execFileSync('node', [join(root, 'lint.mjs'), fx('lint-clean')], { encoding: 'utf8' });
   assert.equal(clean.trim(), 'lint lint-clean: 0 errors, 0 warnings');
+});
+
+// bannedFor: micro- folders also ban the new course's book, authors and numbering. Strings are built from char codes here.
+const fcc = (...c) => String.fromCharCode(...c);
+const bookNames = [fcc(107,114,117,103,109,97,110), `${fcc(109,97,114,103,97,114,101,116)} ${fcc(114,97,121)}`, `${fcc(100,97,118,105,100)} ${fcc(97,110,100,101,114,115,111,110)}`,
+  `${fcc(114,111,98,105,110)} ${fcc(119,101,108,108,115)}`, `${fcc(119,111,114,116,104)} ${fcc(112,117,98,108,105,115,104,101,114,115)}`, fcc(98,102,119)];
+const microBan = bannedFor('lessons/micro-03-4-firm-costs');
+const geoBan = bannedFor('lessons/17-3-slope');
+
+test('bannedFor: Geometry folders get BANNED itself; micro folders get a wider pattern that keeps the Geometry names', () => {
+  assert.equal(geoBan, BANNED);
+  assert.equal(bannedFor('00-intro'), BANNED);
+  assert.notEqual(microBan, BANNED);
+  assert.ok(microBan.test(`${fcc(106,97,99,111,98,115)} says page 5`));
+  assert.ok(geoBan.test(`${fcc(72,97,114,111,108,100)}`) && geoBan.test('Exercise 4') && geoBan.test('page 12'));
+});
+
+test('bannedFor: micro folders flag the book names and numbering', () => {
+  for (const n of bookNames) {
+    assert.ok(microBan.test(`as ${n.toUpperCase()} argues`), n);
+    assert.ok(microBan.test(`as ${n} argues`), n);
+    assert.ok(!geoBan.test(`as ${n} argues`), `${n} is only banned in micro folders`);
+  }
+  assert.ok(!microBan.test(`a ${bookNames[5]}x or a${bookNames[5]}`), 'that short word is banned only as a whole word');
+  for (const t of ['module 55', 'Table 55.1', 'Figure 55.3', 'Section 10', 'Module 5']) assert.ok(microBan.test(t), t);
+});
+
+test('bannedFor: ordinary economics wording is not flagged', () => {
+  for (const t of ['marginal cost rises', 'the module of the cost table', 'a section of the graph', 'the table shows 5.1 units', 'a figure of speech']) assert.ok(!microBan.test(t), t);
+});
+
+test('bannedFor: a Geometry folder does not ban Module 5', () => {
+  assert.ok(!geoBan.test('Module 5'));
+  assert.ok(!geoBan.test('Table 5.1'));
 });

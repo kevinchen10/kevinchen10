@@ -3,8 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import { mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { root } from './helpers.mjs';
-import { resultsOf, termsOf, symbolsOf } from '../taught.mjs';
+import { resultsOf, termsOf, symbolsOf, taught } from '../taught.mjs';
 
 const course = join(root, 'test', 'fixtures', 'taught-course');
 const extra = join(root, 'test', 'fixtures', 'taught-extra');
@@ -40,4 +42,38 @@ test('the readers pick names, terms and symbols out of caption text', () => {
   assert.deepEqual(resultsOf('That is the *subtraction property*. The Addition Property of Equality too.'), ['Addition Property of Equality', 'subtraction property']);
   assert.deepEqual(termsOf('A *ray* is *not* a $a*b*$ *line segment*.'), ['ray', 'line segment']);
   assert.deepEqual(symbolsOf('\\angle A \\cong \\angle B, \\textcolor{red}{x} \\neq y', 'AB ∥ CD'), ['\\angle', '\\cong', '\\angle', '\\ne', '\\parallel']);
+});
+
+// micro- course: its own sequence, never mixed with Geometry
+const mixed = (names) => {
+  const dir = mkdtempSync(join(tmpdir(), 'taught-micro-'));
+  for (const n of names) cpSync(join(course, '01-1-first-steps'), join(dir, n), { recursive: true });
+  return dir;
+};
+const heads = (lines) => lines.filter((l) => /^(intro|m?\d+\.\d+) /.test(l)).map((l) => l.split(' ')[0]);
+
+test('a micro lesson lists only earlier micro lessons, in numeric order, never Geometry', () => {
+  const dir = mixed(['01-1-first-steps', '00-intro', 'micro-03-10-late', 'micro-03-2-b', 'micro-03-1-a', 'micro-03-9-c', 'micro-03-4-target']);
+  try {
+    assert.deepEqual(heads(taught(join(dir, 'micro-03-4-target'), [dir])), ['m3.1', 'm3.2']);
+    assert.deepEqual(heads(taught(join(dir, 'micro-03-10-late'), [dir])), ['m3.1', 'm3.2', 'm3.4', 'm3.9'], '10 sorts after 9');
+    const out = taught(join(dir, 'micro-03-4-target'), [dir]);
+    assert.match(out[0], /from 2 earlier lessons/);
+    assert.match(out[out.length - 1], /^Also in this chapter so far: .*m3\.10.*\(comes after this one\)/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a Geometry lesson is unchanged when micro folders exist', () => {
+  const plain = mixed(['00-intro', '01-1-first-steps', '01-2-angles']);
+  const withMicro = mixed(['00-intro', '01-1-first-steps', '01-2-angles', 'micro-03-1-a', 'micro-03-2-b']);
+  try {
+    assert.deepEqual(taught(join(withMicro, '01-2-angles'), [withMicro]), taught(join(plain, '01-2-angles'), [plain]));
+  } finally { rmSync(plain, { recursive: true, force: true }); rmSync(withMicro, { recursive: true, force: true }); }
+});
+
+test('names matching neither pattern still throw', () => {
+  const dir = mixed(['micro-03-1-a']);
+  try {
+    for (const bad of ['micro-3-1-a', 'micro-03-x-a', 'micro-03-1', 'macro-03-1-a', 'slope']) assert.throws(() => taught(join(dir, bad), [dir]), /not a lesson folder name/, bad);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
