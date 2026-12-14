@@ -17,7 +17,7 @@
     key: `${tag('cylinder')} ${formula('')} &nbsp;${tag('cone')} ${formula('<span class="s-frac"><span>1</span><span>3</span></span>')}`,
     keep: [
       'A <span class="c-pink">cone</span> is a pyramid built on a circular <span class="c-teal">base</span>, and a cylinder is a prism built on one. Each is right when its axis is perpendicular to its base, and then the axis is the <span class="c-gold">altitude</span>.',
-      `A cylinder holds ${V} = π${r}<sup>2</sup>${h}, the base’s area times the height; a cone with the same base and height holds a third of that, ⅓π${r}<sup>2</sup>${h}. Leaning changes neither: the leaning solid beside the upright cylinder with radius 3 and height 7 holds 63π too.`,
+      `A cylinder holds ${V} = π${r}<sup>2</sup>${h}, the base’s area times the height; a cone with the same base and height holds a third of that, ⅓π${r}<sup>2</sup>${h}.`,
       `${r} is squared: twice the radius makes a cone 4 times as big, twice the height only 2 times, and both 8 times.`,
       `A right cylinder’s <span class="c-peri">lateral surface</span> unrolls into a rectangle 2π${r} long and ${h} tall: <span class="c-peri">lateral area</span> 2π${r}${h}, total area 2π${r}${h} + 2π${r}<sup>2</sup>. In the hourglass each cone is only 3 tall, so the space is 24π − 2 · 4π = 16π.`,
     ],
@@ -55,7 +55,7 @@
       { svg: '<ellipse cx="31" cy="34" rx="14" ry="4" stroke="#5CD0B3"/><path d="M17 34 L31 5 L45 34"/><path d="M31 5 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'right cone', label: 'axis ⊥ base, axis = altitude', beat: 'right-q' },
       { svg: '<ellipse cx="22" cy="34" rx="14" ry="4" stroke="#5CD0B3"/><path d="M8 34 L48 5 L36 34"/><path d="M48 5 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'oblique cone', label: 'axis leans, altitude shorter', beat: 'cone-alt' },
       { svg: '<ellipse cx="31" cy="34" rx="12" ry="3.5" stroke="#5CD0B3"/><ellipse cx="31" cy="8" rx="12" ry="3.5" stroke="#5CD0B3"/><path d="M19 8 V34 M43 8 V34"/><path d="M31 8 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'right cylinder', label: 'axis ⊥ bases', beat: 'cyl-parts' },
-      { svg: '<ellipse cx="22" cy="34" rx="12" ry="3.5" stroke="#5CD0B3"/><ellipse cx="40" cy="8" rx="12" ry="3.5" stroke="#5CD0B3"/><path d="M10 34 L28 8 M34 34 L52 8"/><path d="M40 8 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'oblique cylinder', label: 'leans, same volume', beat: 'oblique-q' },
+      { svg: '<ellipse cx="22" cy="34" rx="12" ry="3.5" stroke="#5CD0B3"/><ellipse cx="40" cy="8" rx="12" ry="3.5" stroke="#5CD0B3"/><path d="M10 34 L28 8 M34 34 L52 8"/><path d="M40 8 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'oblique cylinder', label: 'axis leans', beat: 'cyl-parts' },
     ],
     parts: [
       { title: 'Does the street meet the horizon?', beat: 'magritte', still: 'street-q' },
@@ -71,7 +71,6 @@
       { beat: 'street-q', q: 'Do the street’s edges meet?', opts: { never: 'No, they never meet', far: 'Yes, far away at the horizon', roof: 'Yes, just like the roof’s sides' }, right: 'never', see: 'resolve' },
       { beat: 'right-q', q: 'Right cone: axis vs. altitude', opts: { same: 'They are the same segment', longer: 'The axis is longer', radius: 'The axis equals the radius' }, right: 'same' },
       { beat: 'sides-q', q: 'Prism with more and more sides', opts: { fills: 'It fills the cylinder more and more', same: 'It fills the same share', over: 'It grows past the cylinder' }, right: 'fills', see: 'many-sides' },
-      { beat: 'oblique-q', q: 'Volume of the leaning solid', opts: { v63: '63π', v21: '21π', cant: 'Can’t tell: it leans' }, right: 'v63' },
       { beat: 'double-q', q: 'Double a cone’s radius: its volume', opts: { x4: 'It becomes 4 times as big', x2: 'It doubles', x8: 'It becomes 8 times as big' }, right: 'x4' },
       { beat: 'unroll-q', q: 'Lateral surface, flattened', opts: { rect: 'A rectangle', circle: 'A circle', para: 'A slanted parallelogram' }, right: 'rect' },
       { beat: 'your-turn', q: 'Your turn: space around the cones', opts: { v16: '16π cubic inches', v8: '8π cubic inches', v20: '20π cubic inches' }, right: 'v16', see: 'your-turn-why' },

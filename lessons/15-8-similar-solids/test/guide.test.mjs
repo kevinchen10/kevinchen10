@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 35;
+const BEATS = 30;
 // the book guard: the author's names are built from char codes, so this file never spells them out
 const NAMES = [[106, 97, 99, 111, 98, 115], [104, 97, 114, 111, 108, 100]].map((c) => String.fromCharCode(...c));
 const BOOK_RE = new RegExp(`${NAMES.join('|')}|exercise \\d`, 'i');
@@ -53,8 +53,10 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['Gulliver', 'Lilliput', 'Similar Solids Area Theorem', 'Similar Solids Volume Theorem', '1,728', '144', '12³', '2 by 1 by 1.5', '4 by 2 by 3',
     '8lwh', '4(2lw + 2wh + 2lh)', '27', '64', '3.375', '24¢', '72¢', 'Galileo', 'Swift', 'Area Ratio Theorem', 'k = 1.5']) assert.ok(text.includes(s), `names ${s}`);
+  // the gray third cone (1.5, 2) and the bones were cut
+  assert.doesNotMatch(text, /\(1\.5, 2\)|gray cone|similar bones|weight 27|27 times the weight/i);
   assert.doesNotMatch(text, BOOK_RE);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();
 });
 

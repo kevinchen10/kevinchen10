@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 36;
+const BEATS = 35;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -153,13 +153,13 @@ test('the explorer: the held guess is saved, then judged at no-parallel; a wrong
   }
 });
 
-test('great circles: the cut circle shrinks from 3.00 to 2.40; the great circle route is the shorter, 4.35 against 4.81', async () => {
+test('great circles: the cut circle shrinks from 3.00 to 2.40; the two routes at latitude 40° are gone', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await goTo(page, await idx(page, 'small')); await settle(page); await page.waitForTimeout(300);
   assert.match(await readout(page), /radiusofthecutcircle=2\.40?$|radiusofthecutcircle=2\.40?\|/);
-  await goTo(page, await idx(page, 'straightest')); await settle(page); await page.waitForTimeout(300);
-  const r = await readout(page);
-  assert.match(r, /4\.81/); assert.match(r, /4\.35/);
+  assert.equal(await idx(page, 'straightest'), -1);
+  await goTo(page, await idx(page, 'dictionary')); await settle(page); await page.waitForTimeout(300);
+  assert.doesNotMatch(await readout(page), /route|4\.81|4\.35|radiusofthecutcircle/);
   await goTo(page, await idx(page, 'great-def')); await settle(page); await page.waitForTimeout(200);
   assert.ok((await bodyText(page)).includes('r = 3') || /r=3/.test(await readout(page)));
   assert.deepEqual(errors, []);

@@ -1,14 +1,13 @@
 // Figures for "Cylinders and Cones": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and
 // the lesson's own numbers: the stand-in for the painting (a tower with a cone roof, a street running to the horizon), plane A with
 // the circular region R and the point P, the cylinder swept along a line, the cylinder and cone with prisms and pyramids of more and
-// more sides inside, the upright and the leaning cylinder that share their cross sections, the cone whose radius and height are
-// doubled, the cylinder whose lateral surface is cut and flattened, and the hourglass of two cones in a cylinder. Pure numbers and
+// more sides inside, the cone whose radius and height are doubled, the cylinder whose lateral surface is cut and flattened, and the hourglass of two cones in a cylinder. Pure numbers and
 // the flattening's geometry are also exported for Node (module.exports) so the tests can pin them.
 (function (root) {
   const K = {
     text: '#FFFFFF', muted: '#888888', light: '#BBBBBB', dim: '#555555',
     pink: '#EE8FC6',   // volume: V, filled solids, the hourglass
-    teal: '#5CD0B3',   // a base, its area B, R, every cross section
+    teal: '#5CD0B3',   // a base, its area B, R
     gold: '#F0AC5F',   // the altitude and its length h
     peri: '#8C93F5',   // the lateral surface and the lateral area (called violet in words)
     lav: '#C08CE8',    // a radius and r
@@ -70,13 +69,6 @@
   SIDES.pyr = (n) => SIDES.B(n) * SIDES.h / 3;                                  // 1/3 Bh: 13.33 ... 20.88
   SIDES.cone = SIDES.cyl / 3;                                                   // 20.94
   SIDES.auto = [6, 8, 12, 24, 48];                                              // the cone's pyramids, stepped by the lesson
-
-  // ---------------------------------------------------------------- the upright cylinder and the leaning stack of disks
-  const PAIR = { r: 3, h: 7, upright: [-4.5, 0, 0], lean: [3, 0, 0], shear: [3, 0, 0], disks: 28, cut: 3.5, patch: { x: [-8.5, 10.5], y: [-4.2, 4.2] } };
-  PAIR.V = PAIR.r ** 2 * PAIR.h;                                                // 63: V = 63 pi
-  PAIR.wrongCone = PAIR.V / 3;                                                  // 21: a cone's third
-  PAIR.section = Math.PI * PAIR.r ** 2;                                         // every cross section, either solid
-  PAIR.sweep = [1.2, 5.8, PAIR.cut];
 
   // ---------------------------------------------------------------- doubling a cone's radius and height
   const DBL = { r0: 1.5, h0: 3, r: [1, 3.2], h: [2, 6.5], snapR: [1.5, 3], snapH: [3, 6], tol: 0.08 };
@@ -140,7 +132,7 @@
   // ---------------------------------------------------------------- the teaser: a ball 3 feet across
   const BALL = { r: 1.5 };
 
-  const FIG = { K, RAD, round, ngonArea, PAINT, CONE, CYL, SIDES, PAIR, DBL, UNR, YT, BALL };
+  const FIG = { K, RAD, round, ngonArea, PAINT, CONE, CYL, SIDES, DBL, UNR, YT, BALL };
   if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
   root.FIG = FIG;
 })(typeof window !== 'undefined' ? window : globalThis);

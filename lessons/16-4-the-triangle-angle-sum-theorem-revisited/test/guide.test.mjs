@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 39;
+const BEATS = 38;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -49,8 +49,10 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['Lobachevskian Angle Sum Theorem', 'Lobachevskian Quadrilateral Corollary', 'Lobachevskian Similarity Theorem', 'Gauss', 'Einstein', 'Obtuse Ollie',
-    'a few seconds', '60 to 110 km', '180.2°', '202.1°', '294.6°', 'less than 60°', 'scale model', 'BRIE', 'Semicircle Corollary', 'A.S.A.', 'S.A.S.']) assert.ok(text.includes(s), `names ${s}`);
+    'a few seconds', '60 to 110 km', '180.2°', '202.1°', '294.6°', 'scale model', 'BRIE', 'Semicircle Corollary', 'A.S.A.', 'S.A.S.']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
+  // the tapped equilateral question was cut from the lesson (a follow-up may still ask it)
+  assert.doesNotMatch(text, /The equilateral triangle|Equilateral Triangle Corollary fails/);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);
   await ctx.close();
 });

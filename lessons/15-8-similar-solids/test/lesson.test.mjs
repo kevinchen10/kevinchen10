@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 30;
 // the book guard: the author's names are built from char codes, so this file never spells them out
 const NAMES = [[106, 97, 99, 111, 98, 115], [104, 97, 114, 111, 108, 100]].map((c) => String.fromCharCode(...c));
 const BOOK_RE = new RegExp(`${NAMES.join('|')}|exercise \\d`, 'i');
@@ -69,7 +69,7 @@ async function guessWith(vp, id, opt) {
   return o;
 }
 // the caption as read on screen: KaTeX's hidden MathML copy left out
-const captionOf = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\u200b/g, '').trim(); });
+const captionOf = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\u200b\u2060]/g, '').trim(); });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/ /g, ' '));
 const red = (page) => page.evaluate(() => { const h = document.getElementById('hud').innerHTML; return h.toLowerCase().includes('#fc6255') || h.includes('rgb(252, 98, 85)'); });
 const readout = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\s​]/g, '').replace(/∘/g, '°'); }).join('|'));
@@ -239,13 +239,12 @@ test('the suit takes 12² = 144 times the cloth; 1,728 gets its own reason', asy
   await ctx.close();
 });
 
-test('the bones: 3² = 9 times as strong, 3³ = 27 times as heavy; the small skeleton copes better', async () => {
-  const { ctx, page, errors } = await guessWith(LAPTOP, 'heavy-q', 'same');
-  assert.match(await captionOf(page), /^Strength grows 9 times, but weight 27 times/);
+test('the cones: only the similar pair (1, 2) and (1.5, 3); no gray third cone', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'cones-sim')); await settle(page); await page.waitForTimeout(300);
   const t = await readout(page);
-  assert.match(t, /strength:k2=9/);
-  assert.match(t, /weight:k3=27/);
-  assert.match(await bodyText(page), /strength\s9,\sweight\s27/);
+  assert.match(t, /k=1\.5/);
+  assert.doesNotMatch(t, /≠/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -271,8 +270,8 @@ test('your turn: “the large can” gets its own explanation and a red cross; t
 test('first-timer order, one your turn, no confession, US spelling, and a takeaway just before the teaser', async () => {
   const { ctx, page, errors } = await open(PHONE, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
-  const order = ['gulliver', 'food-q', 'same-shape', 'cyl-q', 'similar-def', 'ratio-k', 'faces-sim', 'cones-sim', 'cones-not', 'double-need', 'double-q', 'double',
-    'double-b', 'grow', 'vol-thm', 'suit-need', 'area-q', 'area-net', 'area-b', 'area-factor', 'area-grow', 'area-thm', 'suit-q', 'bones', 'bones-strength', 'heavy', 'heavy-q', 'cans',
+  const order = ['gulliver', 'food-q', 'same-shape', 'cyl-q', 'similar-def', 'ratio-k', 'faces-sim', 'cones-sim', 'double-need', 'double-q', 'double',
+    'double-b', 'grow', 'vol-thm', 'suit-need', 'area-q', 'area-net', 'area-b', 'area-factor', 'area-grow', 'area-thm', 'suit-q', 'cans',
     'your-turn', 'your-turn-why', 'resolve', 'resolve-fill', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => [b.id, b.guide.learn || '']));

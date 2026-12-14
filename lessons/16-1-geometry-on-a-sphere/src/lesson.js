@@ -210,33 +210,6 @@
     await ctx.play(ro.flash('r'));
   });
 
-  beat('straightest', {
-    learn: 'Two routes from A to B: along a small circle, and along the great circle. The great circle’s is shorter, as a straight path is on flat ground.',
-    teach: 'Compare the two routes from A to B.',
-    ask: 'Which route from A to B is shorter: along the small circle or along the great circle?',
-    answer: 'The great circle’s: 4.35 against 4.81. Shortest routes on a sphere run along great circles, as straight paths do on a flat plane.',
-  }, async (ctx) => {
-    ctx.say();
-    const sp = S.sp, R = FIG.ROUTE;
-    await ctx.play(AnimGroup([S.ro.hide(), S.plane.hide(), S.l.hide(), S.lName.hide(), S.O.hide()]));
-    await ctx.play(cam(ctx, FIG.BOX, null, 0.6));
-    S.rA = sp.point(uid('A'), R.A, { name: 'A' });
-    S.rB = sp.point(uid('B'), R.B, { name: 'B' });
-    await ctx.play(AnimGroup([S.rA.show({ runTime: 0.4 }), S.rB.show({ runTime: 0.4 })]));
-    S.smallRoute = FIG.latArc(sp, R.lat, R.lon[0], R.lon[1], { color: K.peri, width: 2.5 });
-    S.greatRoute = sp.arc(uid('ab'), R.A, R.B, { color: K.gold, width: 2.5 });
-    const ro = (S.ro2 = readout(ctx, [
-      { id: 's', tex: '\\text{small circle route}', value: FIG.smallRouteLen(), dp: 2, color: K.peri },
-      { id: 'g', tex: '\\text{great circle route}', value: FIG.greatRouteLen(), dp: 2, color: K.gold, hidden: true },
-    ]));
-    await ctx.play(cam(ctx, FIG.BOX, ro.inset(), 0.5));
-    await ctx.play(Create(S.smallRoute, { runTime: 1.4 }));
-    await ctx.play(ro.show());
-    await ctx.play(S.greatRoute.show({ runTime: 1.4 }));
-    await ctx.play(ro.showRow('g'));
-    await ctx.play(ro.flash('g'));
-  });
-
   // ================================================================== sphere geometry
   const DICT_COLS = ['Euclidean geometry', 'sphere geometry'];
   const DICT_ROWS = [
@@ -253,12 +226,9 @@
   }, async (ctx) => {
     ctx.say();
     const tb = (S.table = makeTable(ctx));
-    await ctx.play(AnimGroup([S.ro2.hide(), fadeOf(S.smallRoute, 0.5), S.greatRoute.hide(), S.rA.hide(), S.rB.hide()]));
-    if (ctx.narrow) await ctx.play(sphereAway([]));
-    else {
-      await ctx.play(AnimGroup([S.l.show({ runTime: 0.6 }), S.lName.show({ runTime: 0.6 })]));
-      await ctx.play(cam(ctx, FIG.BOX, tb.inset(), 0.6));
-    }
+    await ctx.play(AnimGroup([S.ro.hide(), S.plane.hide(), S.O.hide()]));
+    if (ctx.narrow) await ctx.play(sphereAway([S.l, S.lName]));
+    else await ctx.play(cam(ctx, FIG.BOX, tb.inset(), 0.6));
     await ctx.play(tb.show({ lag: 0.4 }));
   });
 

@@ -715,46 +715,6 @@
     await moveOn(ctx);
   });
 
-  // ================================================================== when halving works
-  const HALVE = [{ id: 'origin', text: 'Only if the other end is (0,\u00A00)' }, { id: 'always', text: 'Yes, always' }, { id: 'never', text: 'No, never' }];
-  const HALVE_SAY = {
-    origin: 'Right: halving (4, −7) gives (2, −3.5), far from this segment. The midpoint is the average, $(3.5,\\ -6.5)$. Halving works only from (0, 0).',
-    always: 'Halving (4, −7) gives (2, −3.5), far from this segment. The midpoint is the average, $(3.5,\\ -6.5)$. Halving works only from (0, 0).',
-    never: 'It works when the other end is (0, 0): $\\frac{0 + 54}{2}$ is half of 54. Here halving gives (2, −3.5); the midpoint is $(3.5,\\ -6.5)$.',
-  };
-  beat('half-rule', {
-    learn: 'On the wire, the average 27 was half of 54. Does halving one end\'s coordinates always give the midpoint? Try (3, −6) to (4, −7): tap a box.',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'Does halving the coordinates of one end of a segment always give its midpoint? Test it on the segment from (3, −6) to (4, −7).',
-    answer: 'Only when the other end is the origin, where (0 + x₂)/2 is half of x₂. Halving (4, −7) gives (2, −3.5), far from the segment; the midpoint is the average, (3.5, −6.5).',
-  }, async (ctx) => {
-    begin(ctx);
-    paint(ctx, [TT('27'), TG('54')]);
-    await wipe(ctx, 0.5);
-    ctx.say();
-    S.hp = CH17.plane(ctx.scene, { x: WD.halfPlane.x, y: WD.halfPlane.y, ticks: { every: 1, label: 1 }, grid: { every: 1, opacity: 0.2 } });
-    const w = (S.halveW = options(ctx, HALVE));
-    camNow(ctx, WD.halfBox, { bottom: w.inset().bottom });
-    await ctx.play(S.hp.show({ runTime: 0.9 }));
-    const sz = ptSize(ctx);
-    S.hs = Line(WD.H1, WD.H2, { stroke: K.text, width: 2.5, z: 8 });
-    S.e1 = S.hp.point('h1', WD.H1, { name: '', coords: true, nameDeg: 180, r: 5, size: sz });
-    S.e2 = S.hp.point('h2', WD.H2, { name: '', coords: true, nameDeg: 0, r: 5, size: sz });
-    await ctx.play(AnimGroup([Create(S.hs, { runTime: 0.6 }), S.e1.show(), S.e2.show()]));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'origin' });
-    paint(ctx, [TT('(3.5,\\ -6.5)')]);
-    ctx.say(HALVE_SAY[g] || HALVE_SAY.origin, 'Halving works only when one end is (0, 0).');
-    await ctx.play(w.reveal('origin'));
-    S.hh = hollow(WD.Hhalf, K.muted);
-    S.hhL = new Label('\\text{half of } (4,\\ -7)', { at: WD.Hhalf, align: 'left', dx: 14 * ctx.uiScale, size: sizeOf(ctx, 16, 13), color: K.muted, z: 22 });
-    S.hm = solid(WD.Hmid, K.teal, { r: 6, z: 13 });
-    S.hmL = new Label(teal('(3.5,\\ -6.5)'), { at: WD.Hmid, align: 'right', dx: -12 * ctx.uiScale, dy: 18 * ctx.uiScale, size: sizeOf(ctx, 17, 14), color: K.teal, z: 22 });
-    await ctx.play(AnimGroup([FadeIn(S.hh, { runTime: 0.4 }), FadeIn(S.hhL, { runTime: 0.5 })]));
-    await ctx.play(AnimGroup([FadeIn(S.hm, { runTime: 0.4 }), Write(S.hmL, { runTime: 0.5 })]));
-    await ctx.wait(1);
-  });
-
   // ================================================================== your turn
   // on a phone the axis numbers would sit under C's name and the step labels; the points carry their coordinates
   // on a phone the box hugs the circle (the four boxes stand in a column below it), so the figure grows and the names clear its

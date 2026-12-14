@@ -16,11 +16,8 @@ test('prisms and pyramids with more sides close in on the cylinder and the cone 
   for (let i = 1; i < B.length; i++) assert.ok(B[i] > B[i - 1] && B[i] < Math.PI * 4);
 });
 
-test('the leaning cylinder: radius 3, altitude 7, V = 63π; the tempting cone answer 21π', () => {
-  assert.equal(FIG.PAIR.r, 3);
-  assert.equal(FIG.PAIR.h, 7);
-  assert.equal(FIG.PAIR.V, 63);
-  assert.equal(FIG.PAIR.wrongCone, 21);
+test('the leaning cylinder beside the upright one was cut', () => {
+  assert.equal(FIG.PAIR, undefined);
 });
 
 test('doubling a cone: 2.25π at the start; the height ×2, the radius ×4, both ×8', () => {

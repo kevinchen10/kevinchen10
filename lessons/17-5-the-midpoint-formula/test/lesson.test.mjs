@@ -18,7 +18,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 34;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -147,7 +147,7 @@ const hasL = async (page, s) => { const t = await lbl(page); assert.ok(t.some((x
 const at = async (page, id) => { await goTo(page, await idx(page, id)); await settle(page); await page.waitForTimeout(300); };
 const ORDER = ['quote', 'wire', 'coords', 'halfway-guess', 'need', 'one-d', 'equal', 'ruler', 'substitute', 'add-x', 'add-x1', 'divide', 'average',
   'confess', 'either-way', 'plane-need', 'feet', 'idea', 'around', 'drops', 'corr', 'aas-guess', 'um-vp', 'copy-down', 's-mid', 'same-y', 'card',
-  'any-seg', 'half-rule', 'your-turn', 'your-turn-why', 'back-wire', 'resolve', 'takeaway', 'teaser'];
+  'any-seg', 'your-turn', 'your-turn-why', 'back-wire', 'resolve', 'takeaway', 'teaser'];
 
 test('the wire: A(0, 0) and B(54, 45); the held guess is saved without a reveal', async () => {
   const { ctx, page, errors } = await guessWith(LAPTOP, 'halfway-guess', 'y');
@@ -229,15 +229,16 @@ test('any segment: three moves, one outside quadrant I, unlock; M stays halfway'
   await ctx.close();
 });
 
-test('halving one end: (3, −6) and (4, −7) have midpoint (3.5, −6.5), not (2, −3.5)', async () => {
-  for (const [opt, re] of [['always', /^Halving \(4, −7\) gives \(2, −3\.5\), far from this segment/], ['never', /^It works when the other end is \(0, 0\)/], ['origin', /^Right: halving \(4, −7\) gives \(2, −3\.5\)/]]) {
-    const o = await guessWith(LAPTOP, 'half-rule', opt);
-    assert.match(await captionOf(o.page), re);
-    assert.match(await captionOf(o.page), /3\.5,\s*−6\.5/);
-    await hasL(o.page, '(3.5,−6.5)');
-    await hasL(o.page, 'halfof(4,−7)');
-    await o.ctx.close();
-  }
+test('halving one end: the tapped (3, −6) to (4, −7) question is gone; the wire\'s remark about the origin stays', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  assert.equal(await idx(page, 'half-rule'), -1);
+  assert.equal(await idx(page, 'your-turn'), await idx(page, 'any-seg') + 1);
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
+  assert.doesNotMatch(all, /3, −6|4, −7|3\.5, −6\.5/);
+  const r = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'resolve').guide.answer);
+  assert.match(r, /only because the other end, A, is the origin/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('your turn: F(−3, 0); the tempting (3, −3) gets a red cross and its own explanation beat', async () => {
