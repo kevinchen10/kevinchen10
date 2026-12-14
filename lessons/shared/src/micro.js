@@ -160,7 +160,7 @@
       }
       let v = want;
       if (lo > hi) v = 0; else v = Math.min(hi, Math.max(lo, want));
-      if (Math.abs(v - want) > 1e-12 * Math.max(1, Math.abs(want))) console.warn(`MICRO.smooth: the slope ${want} at knot ${i} is past the monotone bound; using ${v}`);
+      if (!o.quiet && Math.abs(v - want) > 1e-12 * Math.max(1, Math.abs(want))) console.warn(`MICRO.smooth: the slope ${want} at knot ${i} is past the monotone bound; using ${v}`);
       m[i] = v;
     }
     const lo0 = x[0], hi0 = x[n - 1], tol = 1e-12 * Math.max(1, Math.abs(hi0 - lo0));
@@ -198,7 +198,13 @@
       const dL = L[i + 1] - L[i], dQ = Q[i + 1] - Q[i];
       P.steps.push({ from: L[i], to: L[i + 1], at: (L[i] + L[i + 1]) / 2, dL, dQ, mp: dQ / dL });
     }
-    const tp = smooth(P.rows.map((r) => [r.l, r.q])), mp = smooth(P.steps.map((s) => [s.at, s.mp]));
+    const mp = smooth(P.steps.map((s) => [s.at, s.mp]));
+    // TP leaves each row with the slope MP has there (MP continued along its end slopes past the first and last midpoints), so the
+    // drawn TP's slope tracks the drawn MP; the chord over a whole step is still exactly the step's MP
+    const mpAt = (l) => (l < mp.from ? mp(mp.from) + mp.deriv(mp.from) * (l - mp.from) : l > mp.to ? mp(mp.to) + mp.deriv(mp.to) * (l - mp.to) : mp(l));
+    const tpSlopes = {};
+    L.forEach((l, i) => { tpSlopes[i] = mpAt(l); });
+    const tp = smooth(P.rows.map((r) => [r.l, r.q]), { slopes: tpSlopes, quiet: true });
     const pick = (kind) => { if (kind === 'tp') return tp; if (kind === 'mp') return mp; return fail('production', `no curve "${kind}" (tp or mp)`); };
     P.at = (kind, l) => pick(kind)(l);
     P.curve = (kind) => { const f = pick(kind); return { fn: f, from: f.from, to: f.to }; };
@@ -277,33 +283,41 @@
       const ia = lowest(avcV), it = lowest(atcV), last = qs.length - 1;
       const slopes = {};
       const aInt = ia > 0 && ia < last, tInt = it > 0 && it < last;
-      if (aInt) slopes[ia] = 0;
-      if (tInt) slopes[it] = fc / (qs[it] * qs[it]);
       let aKnot = aInt, tKnot = tInt;
-      if (aInt && tInt && ia === it) { console.warn('MICRO.costs: AVC and ATC are lowest at the same row; MC goes through the ATC minimum only'); aKnot = false; delete slopes[ia]; slopes[it] = fc / (qs[it] * qs[it]); }
-      const pts = qs.map((v, i) => [v, avcV[i]]);
-      let avc = smooth(pts, { slopes });
-      // ATC = AVC + AFC can wiggle where it is nearly flat (a cubic AVC bulges between two slopes); the segments beside ATC's lowest
-      // row must slope down to it and up from it, so a neighbor's slope is bent until they do (AVC' linear across the segment)
-      if (tInt) {
-        const grid = (a, b) => { const out = []; for (let k = 0; k <= 80; k++) out.push(a + (b - a) * k / 80); return out; };
-        const slopeOf = (v) => avc.deriv(v) - fc / (v * v);
-        const leftBad = () => grid(qs[it - 1], qs[it]).some((v) => slopeOf(v) > 1e-9);
-        const rightBad = () => grid(qs[it], qs[it + 1]).some((v) => slopeOf(v) < -1e-9);
-        for (let round = 0; round < 3 && (leftBad() || rightBad()); round++) {
-          if (leftBad() && it - 1 !== ia) { const dd = (avcV[it] - avcV[it - 1]) / (qs[it] - qs[it - 1]); slopes[it - 1] = 2 * dd - avc.slopes[it]; avc = smooth(pts, { slopes }); }
-          if (rightBad() && it + 1 !== ia) { const dd = (avcV[it + 1] - avcV[it]) / (qs[it + 1] - qs[it]); slopes[it + 1] = 2 * dd - avc.slopes[it]; avc = smooth(pts, { slopes }); }
-        }
-      }
-      const a0 = avc(qs[0]), s0 = avc.deriv(qs[0]);
-      const avcExt = (v) => (v >= qs[0] ? avc(v) : Math.max(0, a0 + s0 * (v - qs[0])));
+      if (aInt && tInt && ia === it) { console.warn('MICRO.costs: AVC and ATC are lowest at the same row; MC goes through the ATC minimum only'); aKnot = false; }
+      // MC first (through the midpoints and the two minimum rows, continued along its end slope to the last row), then AVC's slope at
+      // every row is the one that makes the drawn TC's slope there equal MC: TC = FC + q AVC, so AVC' = (MC - AVC)/q. The two forced
+      // cases above (0 at AVC's lowest row, FC/q^2 at ATC's) are instances, because MC meets AVC and ATC there.
       const kn = S.steps.map((s) => [s.at, s.mc]);
       const addKnot = (qq, vv) => { const k = kn.findIndex((p) => Math.abs(p[0] - qq) < 1e-9); if (k >= 0) kn[k] = [qq, vv]; else kn.push([qq, vv]); };
       if (tKnot) addKnot(qs[it], atcV[it]);
       if (aKnot) addKnot(qs[ia], avcV[ia]);
       kn.sort((a, b) => a[0] - b[0]);
-      const mc = smooth(kn);
-      mcFrom = mc.from; mcTo = mc.to;
+      const mc0 = smooth(kn);
+      const mc = (v) => (v > mc0.to ? mc0(mc0.to) + mc0.deriv(mc0.to) * (v - mc0.to) : v < mc0.from ? mc0(mc0.from) + mc0.deriv(mc0.from) * (v - mc0.from) : mc0(v));
+      mcFrom = mc0.from; mcTo = qLast;
+      const pts = qs.map((v, i) => [v, avcV[i]]);
+      qs.forEach((v, i) => { slopes[i] = (mc(v) - avcV[i]) / v; });
+      let avc = smooth(pts, { slopes, quiet: true });
+      // ATC = AVC + AFC can wiggle where it is nearly flat (a cubic AVC bulges between two slopes); the segments beside ATC's lowest
+      // row must slope down to it and up from it. When one does not, the neighbor row's slope is bent from MC's toward the one that
+      // makes AVC' linear across the segment, by the least amount that removes the wiggle (the TC slope there then differs a little)
+      if (tInt) {
+        const grid = (a, b) => { const out = []; for (let k = 0; k <= 320; k++) out.push(a + (b - a) * k / 320); return out; };
+        const bad = (g, side) => { const slopeOf = (v) => g.deriv(v) - fc / (v * v); return side < 0 ? grid(qs[it - 1], qs[it]).some((v) => slopeOf(v) > 1e-9) : grid(qs[it], qs[it + 1]).some((v) => slopeOf(v) < -1e-9); };
+        for (const side of [-1, 1]) {
+          const k = it + side;
+          if (k === ia || !bad(avc, side)) continue;
+          const dd = side < 0 ? (avcV[it] - avcV[k]) / (qs[it] - qs[k]) : (avcV[k] - avcV[it]) / (qs[k] - qs[it]);
+          const s0 = slopes[k], s1 = 2 * dd - avc.slopes[it];
+          let lo = 0, hi = 1;
+          for (let i = 0; i < 40; i++) { const t = (lo + hi) / 2; if (bad(smooth(pts, { slopes: Object.assign({}, slopes, { [k]: s0 + (s1 - s0) * t }), quiet: true }), side)) lo = t; else hi = t; }
+          slopes[k] = s0 + (s1 - s0) * Math.min(1, hi + 0.1 * (1 - hi));
+          avc = smooth(pts, { slopes, quiet: true });
+        }
+      }
+      const a0 = avc(qs[0]), s0 = avc.deriv(qs[0]);
+      const avcExt = (v) => (v >= qs[0] ? avc(v) : Math.max(0, a0 + s0 * (v - qs[0])));
       fns = {
         fc: () => fc,
         vc: (v) => v * avcExt(v),
@@ -313,7 +327,7 @@
         atc: (v) => avcExt(v) + fc / v,
         mc: (v) => mc(v),
       };
-      S._smooth = { avc, mc };
+      S._smooth = { avc, mc: mc0 };
     } else {
       // the derivative of vc: central, and three-point one-sided at the two ends (so a cubic is exact everywhere)
       const mcFn = mcUser || ((v) => {
@@ -375,11 +389,13 @@
     S.shutDown = () => S.min('avc');
     S.tr = (p, v) => p * v;
     S.profit = (p, v) => (v === 0 ? -fc : (p - S.at('atc', v)) * v);
-    S.qAtPrice = (p) => {
-      if (p < S.min('avc').value - 1e-12) return 0;
+    // the q on the rising branch of the drawn MC (from its lowest point to the last row) where MC = p; NaN below that lowest point,
+    // above the curve's top, or for no price
+    S.qRising = (p) => {
+      if (typeof p !== 'number' || Number.isNaN(p)) return NaN;
       const lo = S.min('mc').q, hi = mcTo, mc = fns.mc;
       const g = (v) => mc(v) - p;
-      if (g(hi) < -1e-12) return NaN;
+      if (g(lo) > 1e-12 || g(hi) < -1e-12) return NaN;
       const N = 400;
       let a = null, b = null;
       for (let i = N; i >= 1; i--) {
@@ -389,6 +405,12 @@
       if (a === null) return lo;
       for (let k = 0; k < 100 && b - a > 1e-13; k++) { const c = (a + b) / 2; if (g(c) <= 0) a = c; else b = c; }
       return (a + b) / 2;
+    };
+    // the profit-maximizing output: 0 below the lowest AVC (the firm shuts down), else the rising branch of MC
+    S.qAtPrice = (p) => {
+      if (typeof p !== 'number' || Number.isNaN(p)) return NaN;
+      if (p < S.min('avc').value - 1e-12) return 0;
+      return S.qRising(p);
     };
     return S;
   }

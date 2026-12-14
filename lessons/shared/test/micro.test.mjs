@@ -149,10 +149,11 @@ test('MICRO.costs: the small salsa maker (VC = 12 Q squared)', () => {
   assert.equal(S.at('fc', 4), 108);
   // where the curves are not drawn
   assert.ok(Number.isNaN(S.at('atc', 0)) && Number.isNaN(S.at('avc', 0)) && Number.isNaN(S.at('afc', 0)));
-  assert.ok(Number.isNaN(S.at('mc', 0.4)) && Number.isNaN(S.at('mc', 9.6)) && !Number.isNaN(S.at('mc', 0.5)) && !Number.isNaN(S.at('mc', 9.5)));
+  assert.ok(Number.isNaN(S.at('mc', 0.4)) && Number.isNaN(S.at('mc', 10.1)) && !Number.isNaN(S.at('mc', 0.5)) && !Number.isNaN(S.at('mc', 9.5)));
+  close(S.at('mc', 10), 240, 1e-9, 'MC continues to the last row along its end slope');
   assert.ok(Number.isNaN(S.at('tc', 10.5)));
   assert.throws(() => S.at('zz', 1), /MICRO.costs/);
-  const c = S.curve('mc'); assert.deepEqual([c.from, c.to], [0.5, 9.5]); close(c.fn(5), 120, 1e-9);
+  const c = S.curve('mc'); assert.deepEqual([c.from, c.to], [0.5, 10]); close(c.fn(5), 120, 1e-9);
   assert.deepEqual([S.curve('atc').from, S.curve('atc').to], [1, 10]);
   assert.deepEqual([S.curve('tc').from, S.curve('tc').to], [0, 10]);
 });
@@ -189,6 +190,7 @@ test('MICRO.costs: the tomato farm, its minimums and the shut-down rule numbers'
   assert.equal(S.tr(18, 5), 90);
   close(S.profit(14, 0), -14, 1e-9, 'no output loses the fixed cost');
   assert.ok(Number.isNaN(S.qAtPrice(40)), 'above the last marginal cost the table says nothing');
+  assert.ok(Number.isNaN(S.qAtPrice(NaN)), 'no price, no output');
   // a firm at P = MC with profit: the profit rectangle height is P - ATC
   close(S.profit(16, S.qAtPrice(16)), (16 - S.at('atc', 4.5)) * 4.5, 1e-9);
 });
@@ -321,4 +323,87 @@ test('MICRO.industrySupply: n firms, from the shut-down price up', () => {
   const half = industrySupply(S, 50);
   close(half.q(18), 250, 1e-4);
   assert.throws(() => industrySupply(S, 0), /MICRO.industrySupply/);
+});
+
+// ---------------------------------------------------------------- the reviewer's fixes: MC is the slope of TC, MP of TP, MC reaches the last row
+const deriv = (f, x, a, b, h = 1e-5) => (f(Math.min(b, x + h)) - f(Math.max(a, x - h))) / (Math.min(b, x + h) - Math.max(a, x - h));
+
+test('MICRO.costs: the drawn MC is the slope of the drawn TC (exactly at every row, within 8% of the top of MC between rows)', () => {
+  const schedules = { tomato: TOMATO(), salsa: SALSA(), wheat: WHEAT(), pie: PIE(), real: REAL() };
+  for (const [name, S] of Object.entries(schedules)) {
+    const last = S.q[S.q.length - 1], from = S.curve('mc').from, to = S.curve('mc').to;
+    assert.equal(to, last, `${name}: MC is drawn to the last row`);
+    const tc = (q) => S.at('tc', q);
+    let top = 0;
+    for (let k = 0; k <= 400; k++) top = Math.max(top, S.at('mc', from + (to - from) * k / 400));
+    for (let k = 0; k <= 400; k++) {
+      const q = from + (to - from) * k / 400, d = deriv(tc, q, S.q[0], last), m = S.at('mc', q);
+      assert.ok(Math.abs(d - m) <= 0.08 * top, `${name}: TC' = ${d} but MC = ${m} at ${q}`);
+    }
+    // exactly where it matters most: at every table row the two agree
+    // (the two rows beside ATC's lowest row may be bent a little so that ATC does not wiggle there)
+    const ia = S.min('atc').q, qs = S.rows.map((r) => r.q), im = qs.indexOf(ia);
+    for (const r of S.rows) {
+      if (!(r.q >= from && r.q > 0)) continue;
+      const beside = S.kind === 'table' && Math.abs(qs.indexOf(r.q) - im) === 1;
+      close(deriv(tc, r.q, S.q[0], last, 1e-6), S.at('mc', r.q), beside ? 0.05 * top : 1e-4, `${name}: TC' at row ${r.q}`);
+    }
+  }
+  // the tomato farm in particular: from 3 bushels up the two curves are within five cents (the one step where MC falls to its
+  // lowest point is the loosest, about $1.60)
+  const T = TOMATO();
+  // K2 (part 4): qRising
+  close(T.qRising(6), 1.5, 1e-6); close(T.qRising(8), 2.5, 1e-6); close(T.qRising(10), 3, 1e-6); close(T.qRising(18), 5, 1e-6);
+  assert.ok(Number.isNaN(T.qRising(5)) && Number.isNaN(T.qRising(NaN)) && Number.isNaN(T.qRising(30)));
+  assert.equal(T.qAtPrice(8), 0);
+  for (let q = 3; q <= 7; q += 0.05) close(deriv((x) => T.at('tc', x), q, 0, 7), T.at('mc', q), 0.05, `tomato at ${q}`);
+  // the anti-goals still hold with the forced slopes: MC through the lowest points, ATC - AVC = AFC
+  close(T.at('mc', 3), T.at('avc', 3), 1e-9); close(T.at('mc', 4), T.at('atc', 4), 1e-9);
+  for (const q of [1.3, 2.6, 3.9, 6.1]) close(T.at('atc', q) - T.at('avc', q), 14 / q, 1e-9);
+});
+
+test('MICRO.costs: MC reaches the last row; qAtPrice follows it; averages between 0 and the first row are defined but not drawn', () => {
+  const S = TOMATO();
+  assert.deepEqual([S.curve('mc').from, S.curve('mc').to], [0.5, 7]);
+  for (const q of [6.6, 6.75, 7]) assert.ok(Number.isFinite(S.at('mc', q)), `MC at ${q}`);
+  close(S.at('mc', 6.5), 24, 1e-9); close(S.at('mc', 7), 26, 1e-6, 'continued along the end slope (4 a bushel)');
+  assert.ok(Number.isNaN(S.at('mc', 7.01)));
+  close(S.qAtPrice(25), 6.75, 1e-6); assert.ok(Number.isNaN(S.qAtPrice(26.5)));
+  assert.ok(Number.isNaN(S.qAtPrice(NaN)));
+  assert.ok(Number.isFinite(S.at('avc', 0.5)) && Number.isFinite(S.at('atc', 0.5)));
+  assert.equal(S.curve('avc').from, 1, 'the curve is drawn from the first row');
+  assert.ok(Number.isNaN(S.at('avc', 0)));
+  // a table that starts above 0: MC runs from the first midpoint to the last row
+  const V = costs({ q: [2, 3, 4, 5], fc: 10, vc: [10, 14, 20, 30] });
+  for (const q of [2.5, 3.3, 5]) assert.ok(Number.isFinite(V.at('mc', q)), `MC at ${q}`);
+  assert.ok(Number.isNaN(V.at('mc', 2.2)));
+});
+
+test('MICRO.production: the drawn TP leaves each row with the slope MP has there; the chord over a unit step is the MP', () => {
+  const tables = {
+    wheat: { L: range(0, 8), Q: [0, 19, 36, 51, 64, 75, 84, 91, 96] },
+    ice: { L: range(0, 4), Q: [0, 1000, 1800, 2400, 2800] },
+    bend: { L: range(0, 8), Q: [0, 6, 20, 44, 70, 90, 100, 104, 105] },
+  };
+  for (const [name, spec] of Object.entries(tables)) {
+    const P = production(spec), n = spec.L.length - 1;
+    for (let l = 0.5; l <= n - 0.5 + 1e-9; l += 0.5) {
+      // chord TP(l + 0.5) - TP(l - 0.5) at a half worker is the MP exactly; at a whole worker it is close to it
+      const chord = P.at('tp', l + 0.5) - P.at('tp', l - 0.5);
+      if (Number.isInteger(l - 0.5)) close(chord, P.at('mp', l), 1e-6, `${name}: chord at ${l}`);
+    }
+    for (let l = 0.5; l <= n - 0.5 + 1e-9; l += 0.01) {
+      const d = deriv((x) => P.at('tp', x), l, 0, n);
+      assert.ok(Math.abs(d - P.at('mp', l)) <= 0.12 * Math.max(...P.steps.map((s) => s.mp)), `${name}: TP' = ${d}, MP = ${P.at('mp', l)} at ${l}`);
+    }
+    for (let l = 0; l <= n; l++) close(P.at('tp', l), spec.Q[l], 1e-9, `${name}: TP through row ${l}`);
+    let prev = -Infinity;
+    for (let l = 0; l <= n + 1e-9; l += 0.01) { const y = P.at('tp', l); assert.ok(y >= prev - 1e-9, `${name}: TP never falls (${l})`); prev = y; }
+  }
+  // the lesson 3 numbers: the chord at every half worker (0.5 ... 7.5) is the MPL, and within 0.5 at whole workers (1 ... 7)
+  const W = production(tables.wheat);
+  for (let l = 0.5; l <= 7.5 + 1e-9; l += 1) close(W.at('tp', l + 0.5) - W.at('tp', l - 0.5), W.at('mp', l), 1e-6, `half worker ${l}`);
+  for (let l = 1; l <= 7; l++) assert.ok(Math.abs(W.at('tp', l + 0.5) - W.at('tp', l - 0.5) - W.at('mp', l)) <= 0.5, `whole worker ${l}`);
+  // where MP is straight (the wheat farm), TP is exactly the parabola through the rows
+  for (let l = 0; l <= 8; l += 0.37) close(W.at('tp', l), 20 * l - l * l / 1, 1e-9, `TP at ${l}`);
 });
