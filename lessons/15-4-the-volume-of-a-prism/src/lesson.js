@@ -257,24 +257,24 @@
   const partPts = () => boxPts([0, 0, 0], PA.dims);
   const partBox = (sp) => boxOf(sp, [...partPts(), [-0.5, 0, 0], [PA.dims[0] + 0.6, 0, 0]], 0.7);
   beat('not-whole', {
-    learn: 'Not every box splits into whole cubes. This rectangular solid is 2.5 by 2 by 1.5 feet: 4 whole cubes fit, and the rest are parts of cubes.',
+    learn: 'Not every box splits into whole cubes. This box is 20 by 10 by 15 cm: 2 whole cubes 10 cm on each edge fit, and the rest are half cubes.',
     teach: 'Not every box holds whole cubes.',
     ask: 'Does every rectangular solid split into whole unit cubes?',
-    answer: 'No. A box 2.5 by 2 by 1.5 feet holds 4 whole cubes; the rest of it is made of parts of cubes.',
+    answer: 'No. A box 20 by 10 by 15 cm, measured in cubes 10 cm on each edge, holds 2 whole cubes; the rest of it is made of half cubes.',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
     const sp = newSpace(ctx);
-    // the box, ruled into feet in gray and never filled itself; the whole cubes are a block of their own, filled bright
-    // pink, and the parts of cubes are two slabs filled very faintly, so the 4 whole cubes can be counted
+    // the box, ruled into 10-cm cubes in gray and never filled itself; the whole cubes are a block of their own, filled
+    // bright pink, and the half cubes are a slab filled very faintly, so the 2 whole cubes can be counted
     S.part = sp.cubes({ origin: [0, 0, 0], n: PA.dims, grid: K.muted, gridOpacity: 0.6 });
     S.whole = sp.cubes({ origin: [0, 0, 0], n: PA.wholeN, gridOpacity: 0.5 });
     S.rest = PA.rest.map(([c, d]) => sp.box(c, d, { names: false, color: K.muted, width: 1, fill: K.pink, fillOpacity: 0.08, hidden: 'hide' }));
     S.wholeLab = T(`${PA.whole} whole cubes`, topAt(ctx), { size: ctx.narrow ? 14 : 16, color: K.muted });
     S.partDims = [
-      sp.dim([0, 0, 0], [PA.dims[0], 0, 0], '2.5\\text{ ft}'),
-      sp.dim([PA.dims[0], 0, 0], [PA.dims[0], PA.dims[1], 0], '2\\text{ ft}'),
-      sp.dim([0, 0, 0], [0, 0, PA.dims[2]], '1.5\\text{ ft}'),
+      sp.dim([0, 0, 0], [PA.dims[0], 0, 0], `${PA.cm[0]}\\text{ cm}`),
+      sp.dim([PA.dims[0], 0, 0], [PA.dims[0], PA.dims[1], 0], `${PA.cm[1]}\\text{ cm}`),
+      sp.dim([0, 0, 0], [0, 0, PA.dims[2]], `${PA.cm[2]}\\text{ cm}`),
     ];
     camNow(ctx, partBox(sp), topIns(ctx));
     await ctx.play(S.part.show({ runTime: 1 }));
@@ -306,18 +306,18 @@
   });
 
   beat('box-calc', {
-    learn: 'For this box, $V = 2.5 \\cdot 2 \\cdot 1.5 = 7.5$ cubic feet: the 4 whole cubes, plus parts that add up to 3.5 more.',
-    teach: '$V = 2.5 \\cdot 2 \\cdot 1.5 = 7.5$ cubic feet.',
-    ask: 'What is the volume of the box 2.5 by 2 by 1.5 feet?',
-    answer: 'V = 2.5 · 2 · 1.5 = 7.5 cubic feet: the 4 whole cubes plus parts of cubes worth 3.5 more.',
+    learn: 'For this box, $V = 20 \\cdot 10 \\cdot 15 = 3{,}000$ cubic centimeters: 2 whole cubes of 1,000 each, plus 2 halves of 500.',
+    teach: '$V = 20 \\cdot 10 \\cdot 15 = 3{,}000$ cm³.',
+    ask: 'What is the volume of the box 20 by 10 by 15 cm?',
+    answer: 'V = 20 · 10 · 15 = 3,000 cubic centimeters: the 2 whole 10-cm cubes hold 1,000 each, and the 2 half cubes 500 each.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, q = S.eq;
     await ctx.play(S.card.hide());
     await ctx.play(cam(ctx, partBox(sp), q.inset(), 0.6));
     await ctx.play(q.add('\\phantom{V}', { id: 'calc', runTime: 0.2 }).anim);
-    // V and = come down from the line above; 2.5, 2 and 1.5 fly in from the box's labels
-    await ctx.play(q.replace('calc', `${col(K.pink, 'V')} = 2.5 \\cdot 2 \\cdot 1.5 = 7.5`, { extra: ['post', ...S.partDims.map((d) => d.label)], runTime: 1.4 }));
+    // V and = come down from the line above; 20, 10 and 15 fly in from the box's labels
+    await ctx.play(q.replace('calc', `${col(K.pink, 'V')} = ${PA.cm.join(' \\cdot ')} = 3{,}000`, { extra: ['post', ...S.partDims.map((d) => d.label)], runTime: 1.4 }));
   });
 
   beat('bh', {
@@ -574,10 +574,10 @@
     return sp;
   };
   beat('cav-need', {
-    learn: 'The left prism is a box: $V = B h$ gives its volume. The right one leans on a triangle, and no push makes it a box. Can we compare them?',
+    learn: 'Two prisms with their bases in one plane. The left one is a box: $V = B h$. The right one leans on a triangle; no push makes it a box.',
     teach: 'Goal: the leaning prism’s volume.',
     ask: 'Which of the two prisms’ volumes do we know, and why can’t we push one into the other as we did with the deck?',
-    answer: 'The left one is a box, so V = Bh gives its volume. The right one leans on a triangular base, so no push turns it into the box. We need the deck’s idea in a form that works for any two solids.',
+    answer: 'Their bases lie in one plane. The left one is a box, so V = Bh gives its volume. The right one leans on a triangular base, so no push turns it into the box. We need the deck’s idea in a form that works for any two solids.',
   }, async (ctx) => {
     await wipe(ctx);
     // from here on nothing pink is drawn: the word volume goes back to white
@@ -585,32 +585,23 @@
     ctx.say();
     const sp = twoWorld(ctx);
     camNow(ctx, twoBox(sp, true));
-    S.baseLabs = [
-      // under the front edge of each base, clear of the edges
-      sp.label([1.5, 0, 0], 'B = 9', { color: K.teal, size: 17, dir: -90, gap: 10 }),
-      sp.label([7, 0, 0], 'B = 9', { color: K.teal, size: 17, dir: -90, gap: 10 }),
-    ];
+    // the plane of the two bases, gray, under both prisms
+    S.basePlane = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: TW.patch.x, b: TW.patch.y });
+    await ctx.play(S.basePlane.show({ runTime: 0.6 }));
     await ctx.play(LaggedStart([S.sq.show({ runTime: 1 }), S.tri.show({ runTime: 1 })], { lagRatio: 0.5 }));
-    await ctx.play(LaggedStart(S.baseLabs.map((l) => l.show({ runTime: 0.4 })), { lagRatio: 0.5 }));
   });
 
   beat('cross-section', {
-    learn: 'A plane cuts a solid in a cross section, like one card of the deck. This gray plane cuts both prisms, each in a cross section of area 9.',
+    learn: 'A plane cuts a solid in a cross section, like one card of the deck. This gray plane, parallel to the bases’ plane, cuts both prisms.',
     teach: 'Cross section: where a plane cuts.',
     ask: 'What is a cross section of a solid?',
-    answer: 'The region where a plane cuts the solid, like one card of a deck. Here one plane, parallel to the bases, cuts both prisms in cross sections of area 9.',
+    answer: 'The region where a plane cuts the solid, like one card of a deck. Here one plane, parallel to the plane of the bases, cuts each prism in a cross section.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
-    await ctx.play(AnimGroup(S.baseLabs.map((l) => l.hide({ runTime: 0.4 }))));
     S.sl = sp.slicer({ solids: [S.sq, S.tri], z: TW.cut.min, patch: TW.patch });
-    S.secLabs = [
-      halo(sp.label(() => TW.sqCenter(S.sl.z()), '9', { color: K.teal, size: 19, gap: 0 })),
-      halo(sp.label(() => TW.triCenter(S.sl.z()), '9', { color: K.teal, size: 19, gap: 0 })),
-    ];
     await ctx.play(S.sl.show({ runTime: 0.8 }));
     await ctx.play(S.sl.toZ(TW.cut.start, { runTime: 1.4 }));
-    await ctx.play(LaggedStart(S.secLabs.map((l) => l.show({ runTime: 0.4 })), { lagRatio: 0.5 }));
   });
 
   const cutText = (st) => `low: ${st.low ? 'done' : 'not yet'} · high: ${st.high ? 'done' : 'not yet'}`;
@@ -618,7 +609,7 @@
     learn: 'Drag the white dot at the gray plane’s corner up and down. Compare the two areas shown at the top.',
     teach: 'Drag the white dot on the gray plane.',
     ask: 'As the cutting plane moves up and down, how do the areas of the two cross sections compare?',
-    answer: 'They stay equal, 9 and 9, at every height, though one is a square and the other a triangle.',
+    answer: 'They stay equal at every height, though one is a square and the other a triangle.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp, n = ctx.narrow;
@@ -645,7 +636,7 @@
       if (z >= TW.cut.highAt) ctx.store.high = true;
       ctx.store.z = z;
       S.counter.setContent(cutText(ctx.store));
-      if (done()) sayNow(ctx, 'At every height the two cross sections have the same area, 9, though one is a square and the other a triangle.', 'Equal areas at every height.');
+      if (done()) sayNow(ctx, 'At every height the two cross sections have the same area, though one is a square and the other a triangle.', 'Equal areas at every height.');
       ctx.poke();
     });
     if (ctx.rebuilding) {
@@ -683,7 +674,7 @@
     const g = await ctx.ask(w, { default: 'equal' });
     ctx.say(CAV_SAY[g] || CAV_SAY.equal, 'Equal slices, equal volumes.');
     await ctx.play(w.reveal('equal'));
-    await ctx.play(AnimGroup([S.sl.plane().hide({ runTime: 0.4 }), fadeOf([S.sl.section(0), S.sl.section(1), ...S.secLabs.map((l) => l.mobs)], 0.4)]));
+    await ctx.play(AnimGroup([S.sl.plane().hide({ runTime: 0.4 }), fadeOf([S.sl.section(0), S.sl.section(1)], 0.4)]));
     await ctx.play(S.sl.slabs(10, { runTime: 1.2 }));
   });
 
@@ -723,26 +714,25 @@
   });
 
   beat('box-match', {
-    learn: 'The box holds $V = 9 \\cdot 5 = 45$. Both prisms’ cross sections have area 9, so by Cavalieri’s Principle the leaning one holds 45 too.',
-    teach: 'Box: $V = 9 \\cdot 5 = 45$; the leaning one too.',
+    learn: 'The box holds $V = B h$. The cross sections match at every height, so by Cavalieri’s Principle the leaning prism holds $B h$ too.',
+    teach: 'The leaning one: $V = B h$ too.',
     ask: 'What is the volume of the leaning triangular prism, and why?',
-    answer: '45. The box beside it holds V = 9 · 5 = 45 (base area 9, height 5), and the two prisms have cross sections of equal area, 9, at every height, so by Cavalieri’s Principle their volumes are equal.',
+    answer: 'Bh, the same as the box’s. The box holds V = Bh, and the two prisms have cross sections of equal area at every height, so by Cavalieri’s Principle their volumes are equal.',
   }, async (ctx) => {
     ctx.say();
     const sp = S.sp;
     await ctx.play(AnimGroup(S.ghosts.map((g) => g.hide({ runTime: 0.4 }))));
-    // the box's base area, under its front edge, and its height along its front left edge (an altitude, since it stands upright)
-    S.bmB = sp.label([1.5, 0, 0], '9', { color: K.teal, size: 19, dir: -90, gap: 10 });
+    // the box's base area B, under its front edge, and its height h along its front left edge (an altitude, since it stands upright)
+    S.bmB = sp.label([1.5, 0, 0], 'B', { color: K.teal, size: 19, dir: -90, gap: 10 });
     S.bmH = sp.seg([0, 0, 0], [0, 0, TW.h], { color: K.gold, width: 3 });
-    S.bmHlab = halo(sp.label([0, 0, TW.h * 0.3], '5', { color: K.gold, size: 19, dir: 180, gap: 10 }));
-    S.triV = halo(sp.label(TW.triTop, 'V = 45', { color: K.pink, size: 19, dir: 90, gap: 10 }));
+    S.bmHlab = halo(sp.label([0, 0, TW.h * 0.3], 'h', { color: K.gold, size: 19, dir: 180, gap: 10 }));
+    S.triV = halo(sp.label(TW.triTop, `${col(K.pink, 'V')} = ${col(K.teal, 'B')} ${col(K.gold, 'h')}`, { color: K.pink, size: 19, dir: 90, gap: 10 }));
     const q = (S.eq = eqsOf(ctx));
     const line = q.add(VBH, { id: 'box' });
     await ctx.play(cam(ctx, twoBox(sp, true, triVRoom()), q.inset(), 0.8));
-    await ctx.play(AnimGroup([S.bmB.show({ runTime: 0.5 }), S.bmH.show({ runTime: 0.6 }), S.bmHlab.show({ runTime: 0.5 }), ...S.secLabs.map((l) => l.show({ runTime: 0.5 }))]));
+    await ctx.play(AnimGroup([S.bmB.show({ runTime: 0.5 }), S.bmH.show({ runTime: 0.6 }), S.bmHlab.show({ runTime: 0.5 })]));
     await ctx.play(line.anim);
-    // 9 flies in from the base's label, 5 from the height's
-    await ctx.play(q.replace('box', `${col(K.pink, 'V')} = 9 \\cdot 5 = 45`, { extra: [S.bmB.label, S.bmHlab.label], runTime: 1.2 }));
+    // then the leaning prism gets the same volume
     await ctx.play(S.triV.show({ runTime: 0.6 }));
   });
 

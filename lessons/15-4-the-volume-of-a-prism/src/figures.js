@@ -1,5 +1,5 @@
 // Figures for "The Volume of a Prism": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at
-// yaw 0) and the lesson's own numbers: the telephone booth and its cubic feet, the box that does not split into whole cubes,
+// yaw 0) and the lesson's own numbers: the telephone booth and its cubic feet, the box 20 by 10 by 15 cm that does not split into whole 10-cm cubes,
 // the leaning prism and its three segments, the deck of cards, the two prisms cut by one plane, the cube, the cubic foot of
 // the your-turn problem and the pyramid of the teaser. Pure numbers are also exported for Node (module.exports) so the tests
 // can pin them.
@@ -20,12 +20,15 @@
   BOOTH.share = BOOTH.V / BOOTH.people;                         // about 2.86 cubic feet each
 
   // ---------------------------------------------------------------- a box that does not split into whole cubes
-  const PART = { dims: [2.5, 2, 1.5] };
-  PART.whole = Math.floor(PART.dims[0]) * Math.floor(PART.dims[1]) * Math.floor(PART.dims[2]);   // 4 whole cubes
-  PART.V = PART.dims[0] * PART.dims[1] * PART.dims[2];                                            // 7.5
-  PART.wholeN = PART.dims.map((x) => Math.floor(x));                                              // the block of whole cubes, 2 by 2 by 1
-  // the parts of cubes: the slab beyond the whole cubes along x, and the slab above them ([corner, dims] each)
-  PART.rest = [[[2, 0, 0], [0.5, 2, 1.5]], [[0, 0, 1], [2, 2, 0.5]]];
+  // 20 by 10 by 15 cm, drawn in cubes 10 cm on each edge (one drawing unit is 10 cm): 2 whole cubes, and a top slab of halves
+  const PART = { cm: [20, 10, 15], unit: 10 };
+  PART.dims = PART.cm.map((x) => x / PART.unit);                                                   // 2 by 1 by 1.5
+  PART.wholeN = PART.dims.map((x) => Math.floor(x));                                              // the block of whole cubes, 2 by 1 by 1
+  PART.whole = PART.wholeN[0] * PART.wholeN[1] * PART.wholeN[2];                                  // 2 whole cubes
+  PART.V = PART.cm[0] * PART.cm[1] * PART.cm[2];                                                  // 3,000 cubic centimeters
+  PART.cube = PART.unit ** 3;                                                                     // 1,000 in each whole cube
+  // the parts of cubes: the slab above the whole cubes ([corner, dims]), 2 half cubes
+  PART.rest = [[[0, 0, 1], [2, 1, 0.5]]];
 
   // ---------------------------------------------------------------- the leaning prism: base 4 by 3, top slid by (2.5, 0, 5)
   // three segments run down the front face from its top left corner T: the lateral edge to (0, 0, 0), the altitude straight
@@ -52,8 +55,10 @@
   DECK.B = 12; DECK.V = DECK.n * DECK.card;                     // 60 = B h
 
   // ---------------------------------------------------------------- two prisms with equal cross sections
-  // left: a right prism on the square (0, 0)-(3, 3); right: an oblique prism on the right triangle with legs 3 and 6, its top
-  // slid by (1.5, 0.5, 5). Both bases have area 9, both altitudes are 5.
+  // two prisms with their bases in one plane, given with no measurements: only that every plane
+  // parallel to the bases' plane cuts them in cross sections of equal area. Drawn: left a right prism on the square
+  // (0, 0)-(3, 3); right an oblique prism on a right triangle, its top slid by (1.5, 0.5, 5); the readout of the drag
+  // measures the drawing (both areas 9).
   const TWO = {
     h: 5,
     square: [[0, 0, 0], [3, 0, 0], [3, 3, 0], [0, 3, 0]], squareVec: [0, 0, 5],
@@ -62,13 +67,9 @@
     cut: { min: 0.2, max: 4.8, start: 2.5, low: 0.8, high: 4.2, lowAt: 1.2, highAt: 3.8 },
   };
   TWO.area = 9;
-  TWO.V = TWO.area * TWO.h;                                     // 45 each
   const triArea = (P) => Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1])) / 2;
-  // the centers of the two cross sections at height z (where their area labels sit)
-  TWO.sqCenter = (z) => [1.5, 1.5, z];
   // the far corner of the triangular prism's top face, its highest point in the view (its volume's label sits above it)
   TWO.triTop = [5.5 + TWO.triVec[0], 6 + TWO.triVec[1], TWO.h];
-  TWO.triCenter = (z) => [(5.5 + 8.5 + 5.5) / 3 + TWO.triVec[0] * z / TWO.h, 2 + TWO.triVec[1] * z / TWO.h, z];
 
   // ---------------------------------------------------------------- the cube
   const CUBE = { corner: [0, 0, 0], e: 3 };

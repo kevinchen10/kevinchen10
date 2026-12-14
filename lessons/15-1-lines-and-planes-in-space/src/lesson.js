@@ -7,7 +7,7 @@
 // the walls' planes B, C and D. Points, the block, the railing and k white; the ground (plane A) and every other plane gray.
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
-  const { Line, Dot, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, MoveAlong } = E;
+  const { Line, Dot, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup } = E;
   const FIG = root.FIG, K = FIG.K, RAD = Math.PI / 180;
   const S = {};
   const beats = [];
@@ -94,30 +94,6 @@
     S.note = makeNote(ctx);
     await ctx.play(S.stairs.show());
     await ctx.play(FadeIn(S.note, { runTime: 0.6 }));
-  });
-
-  const STAIRS_OPTS = [{ id: 'no', text: 'No, it cannot be built' }, { id: 'yes', text: 'Yes, if it is built carefully' }, { id: 'round', text: 'Only if the loop is round' }];
-  beat('stairs-q', {
-    learn: 'Could a real staircase climb at every step, yet bring you back to the start? Tap a box below; we answer it at the end.',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'Could a real staircase climb at every step and still bring you back to where you began?',
-    answer: 'Held until the end: no. Every tread lies in a level plane, each step up reaches a higher one, and parallel planes never meet.',
-  }, async (ctx) => {
-    ctx.say();
-    const dot = new Dot(FIG.walkPath()[0], { r: 5, style: { fill: K.text, stroke: 'none', width: 0 }, z: 12 });
-    // the "?" sits just outside the loop, above-left of the first step
-    const m = ST.mid[0][0];
-    const q = new Label('?', { at: [m[0] - 0.5, m[1] + 1.1], size: 30, color: K.text, z: 12 });
-    S.walker = [dot, q];
-    await ctx.play(FadeIn(dot, { runTime: 0.3 }));
-    await ctx.play(MoveAlong(dot, FIG.walkPath(), { runTime: 5 }));
-    await ctx.play(FadeIn(q, { runTime: 0.4 }));
-    const w = (S.opts = options(ctx, STAIRS_OPTS));
-    await ctx.play(cam(ctx, ST.box, ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(w.show());
-    S.stairsGuess = await ctx.ask(w, { default: 'no' });
-    ctx.say('Your guess is saved. To settle it, we first need to see how lines and planes can sit in space.', 'Guess saved; it comes back at the end.');
-    await ctx.play(Indicate(q, { scale: 1.6, runTime: 1 }));
   });
 
   // ================================================================== into space: the block world
@@ -942,67 +918,6 @@
     await ctx.play(LaggedStart([...flat.map((m) => Create(m, { runTime: 0.5 })), ...marks.map((m) => Create(m, { runTime: 0.3 }))], { lagRatio: 0.4 }));
     await ctx.play(AnimGroup([S.wB.flash(), S.wD.flash()]));
     await ctx.play(S.corner.flash());
-  });
-
-  // ================================================================== the staircase again (hook resolved)
-  const RESOLVE_SAY = {
-    no: 'Right: it can’t be built. Each step’s flat top, its tread, lies in a level plane, parallel to the ground; each step up reaches a higher one.',
-    other: 'It can’t be built. Each step’s flat top, its tread, lies in a level plane, parallel to the ground; each step up reaches a higher one.',
-  };
-  beat('resolve', {
-    learn: 'It can’t be built. Each step’s flat top, its tread, lies in a level plane, parallel to the ground; each step up reaches a higher one.',
-    teach: 'Each step’s flat top lies in a level plane.',
-    ask: 'Back to the staircase: what do its treads tell us?',
-    answer: 'Each tread lies in a level plane, parallel to the ground, and every step up reaches a higher such plane.',
-  }, async (ctx) => {
-    await wipe(ctx);
-    const g = S.stairsGuess;
-    ctx.say(g === 'no' ? RESOLVE_SAY.no : RESOLVE_SAY.other, 'Each step’s flat top lies in a level plane.');
-    const w = (S.opts = options(ctx, STAIRS_OPTS));
-    w.setDraft(g); w.lock();
-    camNow(ctx, ST.box, ins(topIns(ctx), { bottom: w.inset().bottom }));
-    S.stairs = FIG.stairs(ctx);
-    S.note = makeNote(ctx);
-    await ctx.play(AnimGroup([S.stairs.show(1.6), FadeIn(S.note, { runTime: 0.5 }), w.show()]));
-    S.marks = FIG.treadMarks();
-    await ctx.play(LaggedStart(S.marks.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.25 }));
-  });
-
-  const LP = FIG.LOOP;
-  beat('resolve-climb', {
-    learn: 'Climb all the way around and you stand on a plane above your first. Parallel planes never meet, so you can’t be back where you began.',
-    teach: 'A real loop ends one level higher.',
-    ask: 'Why can’t a real staircase that climbs at every step bring you back to your start?',
-    answer: 'After one loop you stand on a tread in a plane above the first one; the two level planes are parallel and never meet, so you are not back where you began.',
-  }, async (ctx) => {
-    ctx.say();
-    const w = S.opts;
-    await ctx.play(fadeOf([S.stairs.mobs, S.marks, S.note], 0.5));
-    const sp = newSpace(ctx, { scale: LP.scale, at: LP.at, yaw: LP.view.yaw, pitch: LP.view.pitch });
-    const lo = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: [-LP.patch, LP.patch], b: [-LP.patch, LP.patch] });
-    const hi = sp.plane({ origin: [0, 0, LP.steps * LP.rise], u: [1, 0, 0], v: [0, 1, 0], a: [-LP.patch, LP.patch], b: [-LP.patch, LP.patch] });
-    const loop = FIG.loop(sp);
-    const box = boxOf(sp, [[-4, -4, 0], [4, -4, 0], [4, 4, 0], [-4, 4, 0], [-4, -4, 4.4], [4, 4, 4.4], [4, -4, 4.4], [-4, 4, 4.4]], 0.3);
-    await ctx.play(cam(ctx, box, { bottom: w.inset().bottom }, 0.8));
-    await ctx.play(LaggedStart(loop.objs.map((o) => o.show({ runTime: 0.3 })), { lagRatio: 0.12 }));
-    // the walker climbs every step and ends right above where it started
-    const path = FIG.loopWalk(), lens = [0];
-    for (let i = 1; i < path.length; i++) lens.push(lens[i - 1] + CH15.v3.dist(path[i - 1], path[i]));
-    const at3 = (s) => {
-      const L = s * lens[lens.length - 1];
-      let i = 1; while (i < lens.length - 1 && lens[i] < L) i++;
-      const t = (L - lens[i - 1]) / Math.max(1e-9, lens[i] - lens[i - 1]);
-      return CH15.v3.lerp(path[i - 1], path[i], Math.max(0, Math.min(1, t)));
-    };
-    S.walk = { s: 0 };
-    const start = sp.point(path[0], { color: K.text, size: 3 });
-    const dot = new Dot([0, 0], { r: 5.5, style: { fill: K.text, stroke: 'none', width: 0 }, z: 9 });
-    dot.addUpdater(() => { dot.p = sp.view().project(at3(S.walk.s)); });
-    await ctx.play(AnimGroup([start.show({ runTime: 0.3 }), FadeIn(dot, { runTime: 0.3 })]));
-    await ctx.play(E.tween(S.walk, { s: 1 }, { runTime: 5, rateFunc: E.rate.linear }));
-    const drop = sp.seg(path[path.length - 1], path[0], { color: K.muted, width: 1.5, dash: '5 4' });
-    await ctx.play(AnimGroup([lo.show({ runTime: 0.8 }), hi.show({ runTime: 0.8 }), drop.show({ runTime: 0.8 })]));
-    await ctx.play(w.reveal('no'));
   });
 
   // ================================================================== takeaway and teaser

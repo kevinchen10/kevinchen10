@@ -159,10 +159,16 @@ test('the booth: the held guess is saved, the booth fills with 63 cubes, and the
   await ctx.close();
 });
 
-test('the box 2.5 by 2 by 1.5: V = 7.5, and V = lwh becomes V = Bh', async () => {
+test('the box 20 by 10 by 15 cm: 2 whole 10-cm cubes, V = 3,000, and V = lwh becomes V = Bh', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await goTo(page, await idx(page, 'not-whole')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await captionOf(page), /20 by 10 by 15 cm/);
+  assert.match(await bodyText(page), /2 whole cubes/);
+  const r0 = await readout(page);
+  for (const s of ['20cm', '10cm', '15cm']) assert.ok(r0.includes(s), `${s} in ${r0}`);
   await goTo(page, await idx(page, 'box-calc')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await readout(page), /V=2\.5⋅2⋅1\.5=7\.5/);
+  assert.match(await readout(page), /V=20⋅10⋅15=3,000/);
+  assert.doesNotMatch(JSON.stringify(await page.evaluate(() => window.LESSON.beats.map((b) => b.guide))), /2\.5 by 2 by 1\.5|7\.5/);
   await goTo(page, await idx(page, 'bh')); await settle(page); await page.waitForTimeout(300);
   const t = await readout(page);
   assert.match(t, /B=lw/);
@@ -224,19 +230,26 @@ test('the cutting plane: both cross sections read 9 at every height; Continue op
   await dragSel(page, '[data-handle="cut"]', '[data-spot="high"]');
   assert.deepEqual(await r(), ['9', '9']);
   assert.equal(await nextLocked(page), false);
-  assert.match(await captionOf(page), /^At every height the two cross sections have the same area, 9/);
+  assert.match(await captionOf(page), /^At every height the two cross sections have the same area, though one is a square and the other a triangle/);
   assert.deepEqual(errors, []);
   await ctx.close();
   const b = await guessWith(LAPTOP, 'cav-q', 'cant');
   assert.match(await captionOf(b.page), /^We can, with the deck’s idea/);
   await b.ctx.close();
-  // the box beside the leaning prism: V = Bh becomes V = 9 · 5 = 45, and the leaning one holds 45 too
+  // the pair comes as the exercise gives it: no measurements, and no worked volume
   const c = await open(LAPTOP, '?mode=learn');
+  const all = await c.page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
+  assert.doesNotMatch(all, /45|B = 9|area 9|legs 3 and 6/);
+  for (const id of ['cav-need', 'cross-section']) {
+    await goTo(c.page, await idx(c.page, id)); await settle(c.page); await c.page.waitForTimeout(300);
+    assert.doesNotMatch(await readout(c.page), /B=9|(^|\|)9($|\|)/);
+  }
+  assert.match(await captionOf(c.page), /bases in one plane|parallel to the bases/);
   await goTo(c.page, await idx(c.page, 'box-match')); await settle(c.page); await c.page.waitForTimeout(300);
   const t = await readout(c.page);
-  assert.match(t, /V=9⋅5=45/);
-  assert.match(t, /V=45/);
-  assert.match(await captionOf(c.page), /Cavalieri’s Principle the leaning one holds 45 too/);
+  assert.doesNotMatch(t, /45|9⋅5/);
+  assert.match(t, /V=Bh/);
+  assert.match(await captionOf(c.page), /Cavalieri’s Principle the leaning prism holds/);
   assert.deepEqual(c.errors, []);
   await c.ctx.close();
 });

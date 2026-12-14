@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 35;
+const BEATS = 30;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -66,7 +66,7 @@ async function guessWith(vp, id, opt) {
   return o;
 }
 // the caption as read on screen: KaTeX's hidden MathML copy left out
-const captionOf = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\u200b/g, '').trim(); });
+const captionOf = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\u200b\u2060]/g, '').trim(); });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/ /g, ' '));
 const red = (page) => page.evaluate(() => { const h = document.getElementById('hud').innerHTML; return h.toLowerCase().includes('#fc6255') || h.includes('rgb(252, 98, 85)'); });
 const readout = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\s​]/g, '').replace(/∘/g, '°'); }).join('|'));
@@ -206,22 +206,13 @@ test('the lean: the cross section keeps its area 2.25 and V stays 12; Continue o
   await ctx.close();
 });
 
-test('the regular pyramid on 16 by 16: V = 1,280, PE = 17, lateral area 544', async () => {
-  const a = await guessWith(LAPTOP, 'example', 'v3840');
-  assert.match(await captionOf(a.page), /^256⋅15=3,840 is the box with the same base and height\. The pyramid holds a third of it: 1,280/);
-  assert.match(await readout(a.page), /V=31⋅256⋅15=1,280/);
-  await a.ctx.close();
-  const { ctx, page, errors } = await guessWith(LAPTOP, 'slant-q', 's23');
-  assert.match(await captionOf(page), /^15 \+ 8 adds the legs\. △POE is a right triangle, so PE2=152\+82=289 and PE = 17/);
-  const t = await readout(page);
-  assert.match(t, /PE2=152\+82=289/);
-  assert.match(t, /PE=17/);
-  await goTo(page, await idx(page, 'lateral-area')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await readout(page), /4⋅21⋅16⋅17/);
-  assert.match(await captionOf(page), /each is a triangle 16 wide and 17 high, so each has area ½ · 16 · 17\./);
-  await goTo(page, await idx(page, 'lateral-total')); await settle(page); await page.waitForTimeout(300);
-  assert.match(await readout(page), /4⋅136=544/);
-  assert.match(await captionOf(page), /½ · 16 · 17 = 136, so the four together make 4 · 136 = 544: the lateral area/);
+test('the worked regular pyramid on a square of side 16 is gone: after the lean comes the your-turn', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  for (const id of ['example', 'face-height', 'slant-q', 'lateral-area', 'lateral-total']) assert.ok(!ids.includes(id), `${id} is gone`);
+  assert.equal(ids[ids.indexOf('lean') + 1], 'your-turn');
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
+  assert.doesNotMatch(all, /1,280|544|PE = 17|side 16|sides 16/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -247,8 +238,8 @@ test('first-timer order, the cards with their names, no confession, US spelling'
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['pyramid', 'box-q', 'shapes', 'setup', 'recipe', 'pyr-def', 'base', 'lat-edges', 'faces-q', 'edges-q', 'alt-def', 'oblique-alt', 'regular',
-    'center-q', 'vol-need', 'pjkl', 'idea', 'prism-idea', 'cut-q', 'equal', 'third', 'thm', 'lean', 'example', 'face-height', 'slant-q', 'lateral-area',
-    'lateral-total', 'your-turn', 'your-turn-why', 'resolve', 'resolve-space', 'takeaway', 'teaser'];
+    'center-q', 'vol-need', 'pjkl', 'idea', 'prism-idea', 'cut-q', 'equal', 'third', 'thm', 'lean',
+    'your-turn', 'your-turn-why', 'resolve', 'resolve-space', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);

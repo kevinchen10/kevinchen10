@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 44);
+  assert.equal(rows.length, 40);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -47,8 +47,9 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['29° and 59°', '112° and 148°', '∡C = 68.1°', '∡CBD = 128.5°', '△ACM ≅ △PBM', '∡CBD = ∡CBP + ∡PBD', '(3x − 4)°', '(x + 40)°', 'x = 36', '∡JDE = 104°', '∡JDU = 76°', '∡U < 104°']) assert.ok(text.includes(s), `names ${s}`);
+  for (const s of ['29° and 59°', '112° and 148°', '∡C = 68.1°', '∡CBD = 128.5°', '△ACM ≅ △PBM', '∡CBD = ∡CBP + ∡PBD', 'proved the same way', '∡JDE = 104°', '∡JDU = 76°', '∡U < 104°']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
+  assert.doesNotMatch(text, /x = 36|3x − 4|BNQ|half turn about N/);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 10);
   await ctx.close();
 });

@@ -30,7 +30,7 @@
     keep: [
       'A prism is a polygonal region <span class="c-teal">R</span> slid along a line ℓ from one plane to a parallel plane. Every point of <span class="c-teal">R</span> traces a segment parallel to ℓ.',
       'Its two <span class="c-teal">bases</span> are congruent, and its <span class="c-peri">lateral faces</span> are parallelograms. It is right when its lateral edges are perpendicular to the bases, oblique when they lean, and it is named by its bases: the leaning one is an oblique pentagonal prism.',
-      '<span class="c-peri">Lateral area</span> adds up the lateral faces; total area adds both <span class="c-teal">bases</span> too. Six squares of side <i>s</i> and two regular hexagons give <span class="c-peri">6<i>s</i>²</span> + <span class="c-teal">3<i>s</i>²√3</span>, about 11.2<i>s</i>².',
+      '<span class="c-peri">Lateral area</span> adds up the lateral faces; total area adds both <span class="c-teal">bases</span> too.',
       'A prism has at least 5 faces: 2 triangle <span class="c-teal">bases</span> and 3 <span class="c-peri">lateral faces</span>. The six-sided rock column, a right hexagonal prism, has 18 edges.',
     ],
     hero: {
@@ -70,7 +70,6 @@
       { title: 'Bases and lateral faces', beat: 'tilt', still: 'lateral-edges' },
       { title: 'Right or oblique, and its name', beat: 'right-oblique', still: 'name-q' },
       { title: 'The label is the lateral area', beat: 'matches', still: 'lateral-def' },
-      { title: 'Total area of a hexagonal prism', beat: 'pattern', still: 'total-sum' },
       { title: 'Your turn: the fewest faces', beat: 'your-turn', still: 'your-turn-why' },
       { title: 'Back to the column: 18 edges', beat: 'resolve' },
     ],
@@ -80,7 +79,6 @@
       { beat: 'lateral-q', q: 'Shape of a leaning side face', opts: { para: 'A parallelogram', rect: 'A rectangle', trap: 'A trapezoid' }, right: 'para' },
       { beat: 'name-q', q: 'Full name of the leaning prism', opts: { obl5: 'An oblique pentagonal prism', right5: 'A right pentagonal prism', obl6: 'An oblique hexagonal prism' }, right: 'obl5' },
       { beat: 'label-q', q: 'The label, cut and laid flat', opts: { rect: 'One long rectangle', hex: 'A hexagon', six: 'Six separate pieces' }, right: 'rect' },
-      { beat: 'fold-q', q: 'What the pattern folds into', opts: { rhex: 'A right hexagonal prism', ohex: 'An oblique hexagonal prism', cube: 'A cube' }, right: 'rhex' },
       { beat: 'your-turn', q: 'Your turn: fewest faces of a prism', opts: { f5: '5', f4: '4', f6: '6' }, right: 'f5', see: 'your-turn-why' },
     ],
   };

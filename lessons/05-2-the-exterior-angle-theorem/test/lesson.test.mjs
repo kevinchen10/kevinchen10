@@ -39,7 +39,7 @@ const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b)
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
 const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 // the caption without KaTeX's hidden MathML copy, all white space removed (KaTeX spaces relations with margins, not spaces)
-const capS = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, '').replace(/∘/g, '°'); }); // KaTeX draws ^\circ as ∘
+const capS = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/[\s\u2060]+/g, '').replace(/∘/g, '°'); }); // KaTeX draws ^\circ as ∘
 // guide text without its $ signs and TeX commands, as a reader sees it
 const plain = (s) => s.replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-z]+ ?/g, '').replace(/[{}]/g, '');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
@@ -77,7 +77,7 @@ const labelsText = (page) => page.evaluate(() => [...document.querySelectorAll('
 test('every beat has a full guide: learn, teach, ask, answer; the title is the lesson name only', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
-  assert.equal(beats.length, 44);
+  assert.equal(beats.length, 40);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -149,7 +149,7 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 test('every after-guess caption fits, one pick at a time, on a laptop and a phone', async () => {
-  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], 'which-move': ['slide', 'fold', 'spin'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'other-guess': ['an', 'cb', 'cn'], 'your-turn': ['less', 'eq76', 'more'] };
+  const PICKS = { 'per-vertex': ['n1', 'n2', 'n3'], 'all-six': ['n3', 'n6', 'n9'], 'which-move': ['slide', 'fold', 'spin'], sas: ['sas', 'asa', 'sss'], 'whole-guess': ['whole', 'trans', 'three'], 'your-turn': ['less', 'eq76', 'more'] };
   for (const [vp, limit] of [[LAPTOP, 2], [PHONE, 3]]) {
     const o = await open(vp, '?mode=learn');
     for (const [id, ids] of Object.entries(PICKS)) {
@@ -291,14 +291,18 @@ test('the proof: S.A.S., then whole greater than its part, and a seven-step tabl
   await o.ctx.close();
 });
 
-test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76° are worked on screen, with no guess', async () => {
+test('triangle JUD: ∡JDE = 104° and ∡JDU = 76° are given on the figure; no "find x" step', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
-  await goTo(page, await idx(page, 'jud-x'));
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  assert.ok(!ids.includes('jud-x'), 'jud-x is gone');
+  assert.equal(ids[ids.indexOf('jud') + 1], 'your-turn');
+  await goTo(page, await idx(page, 'jud'));
   assert.equal(await settle(page), 'done');
   await page.waitForTimeout(200);
   const t = (await labelsText(page)).join('|');
-  for (const s of ['(3x−4)+(x+40)=180', '4x+36=180', 'x=36', '104°', '76°']) assert.ok(t.includes(s), `${s} in ${t}`);
-  assert.match(await capS(page), /linearpair/);
+  for (const s of ['104°', '76°']) assert.ok(t.includes(s), `${s} in ${t}`);
+  assert.doesNotMatch(t, /x/);
+  assert.doesNotMatch(JSON.stringify(await page.evaluate(() => window.LESSON.beats.map((b) => b.guide))), /3x|x = 36|x\+40|x \+ 40/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -328,12 +332,17 @@ test('first-timer order: each thing is shown before it is named or asked about',
   before('triangle', 'interior-exterior'); before('interior-exterior', 'exterior'); before('exterior', 'linear-pair'); before('linear-pair', 'definition');
   before('definition', 'per-vertex'); before('per-vertex', 'all-six'); before('all-six', 'remote'); before('remote', 'fly-c'); before('fly-c', 'theorem');
   before('theorem', 'proof-figure'); before('proof-figure', 'goal'); before('goal', 'which-move'); before('which-move', 'half-turn'); before('half-turn', 'midpoint'); before('midpoint', 'double'); before('vertical', 'sas'); before('sas', 'matching'); before('split', 'whole-guess'); before('proved', 'proof-table');
-  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'other-guess'); before('other-guess', 'other-copy'); before('other-copy', 'vertical-swap'); before('any-kind', 'reshape'); before('reshape', 'jud');
-  before('jud', 'jud-x'); before('jud-x', 'your-turn'); before('your-turn', 'your-turn-why');
+  before('proof-table', 'confess'); before('confess', 'other-half'); before('other-half', 'any-kind'); before('any-kind', 'reshape'); before('reshape', 'jud');
+  before('jud', 'your-turn'); before('your-turn', 'your-turn-why');
+  // the second proof is only stated, as the other half proved the same way
+  for (const id of ['other-guess', 'other-copy', 'vertical-swap']) assert.ok(!ids.includes(id), `${id} is gone`);
+  assert.equal(ids[ids.indexOf('other-half') + 1], 'any-kind');
   const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
   assert.doesNotMatch(all, /tap your answer|tap your guess|tap it\.|drag the marker\b/i);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
   assert.match(plain(g.confess.learn), /^I have to confess: we proved only half/);
+  assert.match(plain(g['other-half'].learn), /is proved the same way/);
+  assert.doesNotMatch(JSON.stringify(g), /BNQ|ANC|∡ABQ|half turn about N/);
   // "remote" and "exterior" are defined where they first appear
   assert.match(g.exterior.learn, /\*exterior\*/); assert.match(g.remote.learn, /Remote means far away/);
   // the answer to the held guess is not given before the guess
@@ -363,7 +372,7 @@ test('substitutions move symbols: after the morph, and after an instant replay, 
     const { ctx, page, errors } = await open(vp, '?mode=learn');
     const morphs = () => page.evaluate(() => document.querySelectorAll('.morph').length);
     const shown = async () => (await labelsText(page)).join('|');
-    for (const [id, want, gone] of [['proved', '∡CBD>∡C', ['∡CBD>∡CBP', '∡CBD=∡CBP+∡PBD']], ['vertical-swap', '∡CBD>∡A', ['∡ABE>∡A', '∡ABE>∡ABQ']]]) {
+    for (const [id, want, gone] of [['proved', '∡CBD>∡C', ['∡CBD>∡CBP', '∡CBD=∡CBP+∡PBD']], ['other-half', '∡CBD>∡A', ['∡CBD>∡A?']]]) {
       const i = await idx(page, id);
       // animated: the beat plays its morph to the end
       await page.evaluate((k) => { window.player.goTo(k); }, i);

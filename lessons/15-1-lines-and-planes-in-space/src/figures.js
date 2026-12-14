@@ -1,6 +1,5 @@
-// Figures for "Lines and Planes in Space": the colors, the worlds (3D coordinates, z up) and the two lesson-local drawings:
-// the stand-in for the impossible staircase (flat 2D line art, since a real solid cannot be impossible) and the real loop of
-// 16 steps (drawn in a CH15 space). Pure numbers are also exported for Node (module.exports) so the tests can pin them.
+// Figures for "Lines and Planes in Space": the colors, the worlds (3D coordinates, z up) and the lesson-local drawing:
+// the stand-in for the impossible staircase (flat 2D line art, since a real solid cannot be impossible). Pure numbers are also exported for Node (module.exports) so the tests can pin them.
 (function (root) {
   const RAD = Math.PI / 180;
   const K = {
@@ -54,13 +53,6 @@
     return { RISE, len, outer, inner, mid, corners, roof, box, d };
   })();
 
-  // the walker's path: along the middle of every tread, up every riser, back to the start
-  const walkPath = () => {
-    const out = [];
-    STAIRS.mid.forEach(([a, b], i) => { out.push([(a[0] * 0.75 + b[0] * 0.25), (a[1] * 0.75 + b[1] * 0.25)]); out.push([(a[0] * 0.25 + b[0] * 0.75), (a[1] * 0.25 + b[1] * 0.75)]); if (i === 15) out.push(STAIRS.mid[0][0].map((v, k) => (v * 0.75 + STAIRS.mid[0][1][k] * 0.25))); });
-    return out;
-  };
-
   // ---------------------------------------------------------------- the worlds (3D, z up; CH15 view yaw -30, pitch 20 unless given)
   const BLOCK = {
     scale: 0.55, at: [0, -1.2],
@@ -104,41 +96,10 @@
   const wallUp = (phi) => [0, -Math.cos(phi * RAD), Math.sin(phi * RAD)];
   // the angle at T between q (along +y) and the wall's line through T perpendicular to k: 180° - phi
   const angleQ = (phi) => 180 - phi;
-  // the real loop of 16 steps (resolve-climb): along the sides of the square [-3, 3]², each step rising 0.25
-  const LOOP = { half: 3, inner: 2.1, steps: 16, rise: 0.25, tread: 1.5, patch: 4, scale: 0.5, at: [0, -1.3], view: { yaw: -30, pitch: 24 } };
-  // a point at distance s along the square's perimeter (counterclockwise seen from above, starting at the front-left corner)
-  const onSquare = (s, h) => {
-    const side = 2 * h, t = ((s % (4 * side)) + 4 * side) % (4 * side), k = Math.floor(t / side), r = t - k * side;
-    return [[-h + r, -h], [h, -h + r], [h - r, h], [-h, h - r]][k];
-  };
-  // tread k: its four corners at height k * rise (outer edge from s to s + tread, inner edge the same arc of the smaller square)
-  const loopTread = (k) => {
-    const s0 = k * LOOP.tread, s1 = s0 + LOOP.tread, z = k * LOOP.rise, f = LOOP.inner / LOOP.half;
-    const o0 = onSquare(s0, LOOP.half), o1 = onSquare(s1, LOOP.half);
-    return [[o0[0], o0[1], z], [o1[0], o1[1], z], [o1[0] * f, o1[1] * f, z], [o0[0] * f, o0[1] * f, z]];
-  };
-  // the riser after tread k: the tread's far edge, from its height up to the next one's
-  const loopRiser = (k) => {
-    const t = loopTread(k), z1 = (k + 1) * LOOP.rise;
-    return [t[1], [t[1][0], t[1][1], z1], [t[2][0], t[2][1], z1], t[2]];
-  };
-  // the walker's path in 3D: the middle of each tread, then up the riser
-  const loopWalk = () => {
-    const out = [];
-    for (let k = 0; k <= LOOP.steps; k++) {
-      const t = loopTread(k), c = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]];
-      const e0 = c(t[0], t[3]), e1 = c(t[1], t[2]);
-      out.push([e0[0] * 0.5 + e1[0] * 0.5, e0[1] * 0.5 + e1[1] * 0.5, e0[2]]);
-      if (k === LOOP.steps) break;
-      out.push([e1[0] * 0.92 + e0[0] * 0.08, e1[1] * 0.92 + e0[1] * 0.08, e0[2]]);
-      out.push([e1[0] * 0.92 + e0[0] * 0.08, e1[1] * 0.92 + e0[1] * 0.08, e0[2] + LOOP.rise]);
-    }
-    return out;
-  };
   // the teaser: a closet 2 by 3 by 6 feet and skis 6 feet 10 inches long
   const TEASER = { closet: [2, 3, 6], ski: 6 + 10 / 12, scale: 0.55 };
 
-  const FIG = { K, STAIRS, walkPath, BLOCK, LINES, meetX, TILT, tiltMeet, FOOT, nDir, mDir, angleMN, HINGE, wallUp, angleQ, LOOP, onSquare, loopTread, loopRiser, loopWalk, TEASER };
+  const FIG = { K, STAIRS, BLOCK, LINES, meetX, TILT, tiltMeet, FOOT, nDir, mDir, angleMN, HINGE, wallUp, angleQ, TEASER };
   if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
 
   // ---------------------------------------------------------------- browser drawings
@@ -170,23 +131,6 @@
       mobs, roof, flights,
       show: (rt = 2.4) => LaggedStart([Create(roof, { runTime: 0.6 }), ...flights.map((f) => AnimGroup([...f.edges.map((m) => Create(m, { runTime: rt / 4 })), LaggedStart(f.rungs.map((m) => Create(m, { runTime: 0.25 })), { lagRatio: 0.3 })]))], { lagRatio: 0.85 }),
     };
-  };
-  // a short gray level stroke through the middle of each tread, standing for its plane
-  FIG.treadMarks = () => STAIRS.mid.map(([a, b], i) => {
-    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dd = STAIRS.d[Math.floor(i / 4)], L = STAIRS.len[Math.floor(i / 4)] * 0.75;
-    return Line([m[0] - dd[0] * L, m[1] - dd[1] * L], [m[0] + dd[0] * L, m[1] + dd[1] * L], { stroke: K.muted, width: 1.5, dash: '5 4', z: 7 });
-  });
-  // the real loop in a CH15 space: 17 treads (the last one directly above the first) and 16 risers, drawn back to front
-  FIG.loop = (sp) => {
-    const parts = [];
-    for (let k = 0; k <= LOOP.steps; k++) {
-      parts.push({ pts: loopTread(k), kind: 'tread', k });
-      if (k < LOOP.steps) parts.push({ pts: loopRiser(k), kind: 'riser', k });
-    }
-    const mean = (P) => P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length, s[2] + p[2] / P.length], [0, 0, 0]);
-    parts.sort((a, b) => sp.depth(mean(a.pts)) - sp.depth(mean(b.pts)));
-    const objs = parts.map((p) => sp.poly(p.pts, { color: K.text, width: 1.5, fill: '#000000', fillOpacity: p.kind === 'tread' ? 0.82 : 0.9 }));
-    return { objs, parts };
   };
   root.FIG = FIG;
 })(typeof window !== 'undefined' ? window : globalThis);

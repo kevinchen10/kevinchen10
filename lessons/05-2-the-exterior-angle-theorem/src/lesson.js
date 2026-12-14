@@ -9,11 +9,10 @@
   const FIG = root.FIG, K = FIG.K, X = root.EXT, SK = X.SKY, PF = X.PROOF;
   const { tc, lerp } = FIG;
   // Colors in the words: each angle named in a caption or direction takes the color its arc has on screen (matched as whole
-  // tokens, inside $...$ TeX). Points, sides and triangles are white on screen, so they stay white in the words; the
-  // expressions (3x − 4) and (x + 40) stay white too, so no caption carries more than three tinted quantities.
+  // tokens, inside $...$ TeX). Points, sides and triangles are white on screen, so they stay white in the words.
   const TINT = [
     ['\\angle 1', K.gold], ['\\measuredangle 1', K.gold], ['\\angle A', K.gold], ['\\measuredangle A', K.gold],
-    ['\\angle ABQ', K.gold], ['\\measuredangle ABQ', K.gold], ['\\angle U', K.gold], ['\\measuredangle U', K.gold],
+    ['\\angle U', K.gold], ['\\measuredangle U', K.gold],
     ['\\angle 2', K.pink], ['\\measuredangle 2', K.pink], ['\\angle CBD', K.pink], ['\\measuredangle CBD', K.pink],
     ['\\angle ABE', K.pink], ['\\measuredangle ABE', K.pink], ['\\angle JDE', K.pink], ['\\measuredangle JDE', K.pink],
     ['\\angle ABC', K.peri], ['\\measuredangle ABC', K.peri], ['\\angle JDU', K.peri], ['\\measuredangle JDU', K.peri],
@@ -552,8 +551,7 @@
 
   // ================================================================== the proof figure
   const PROOF_TOP = { x0: -5.5, x1: 6.5, y0: -0.6, y1: 5.4 };
-  const PROOF_ALL = { x0: -5.5, x1: 6.5, y0: -5.2, y1: 5.4 };
-  // a rewritten line changes in place (TransformMatchingTex), so the first half needs four rows and the second half three
+  // a rewritten line changes in place (TransformMatchingTex), so the first half needs four rows
   const NOTE_SLOTS = 4;
   // the notes: a column beside the figure on a wide stage, rows above it on a narrow one
   function notesFrame(ctx) {
@@ -926,115 +924,19 @@
     await ctx.play(AnimGroup([S.pf.a.flash(), S.pf.cbd.flash()]));
   });
 
-  // ================================================================== 30. other-half: the same trick about N
+  // ================================================================== 30. other-half: proved the same way
   beat('other-half', {
-    learn: 'Same trick for $\\angle A$: give the triangle a half turn about N, the midpoint of AB. A lands on B, carrying a copy of $\\angle A$.',
-    teach: 'Same trick: a half turn about N.',
-    ask: 'How do we copy ∠A to B?',
-    answer: 'With a half turn about N, the midpoint of AB (Midpoint Postulate): it sends A exactly onto B, so the copy of ∠A lands at B.',
+    learn: 'The other half, $\\measuredangle CBD > \\measuredangle A$, is proved the same way, so we don’t repeat it. With both halves, the theorem is proved.',
+    teach: 'The other half: proved the same way.',
+    ask: 'How is ∡CBD > ∡A proved?',
+    answer: 'The same way as ∡CBD > ∡C, so the lesson does not repeat it. With both halves, the Exterior Angle Theorem is proved.',
   }, async (ctx) => {
     ctx.say();
-    const t = S.tri, pf = S.pf;
-    // the first half's construction steps back; the figure grows downward
-    await ctx.play(AnimGroup([
-      hideAll(pf.M, pf.P, pf.AP, pf.BP, pf.t1, pf.t2, pf.vm, pf.cbp, pf.pbd),
-      cam(ctx, proofSpec(ctx, PROOF_ALL), { runTime: 1.2 }),
-    ]));
-    pf.N = t.point('N', PF.N, { nameDeg: 228 });
-    pf.u1 = [CH5.ticks(ctx.scene, PF.A, PF.N, 1, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.N, PF.B, 1, { len: tickLen(ctx) })];
-    await ctx.play(AnimGroup([pf.N.show(), ...pf.u1.map((k) => k.show())]));
-    const cp = (pf.copy2 = halfTurnCopy(ctx, [PF.A, PF.B, PF.C], PF.N, [PF.A, PF.B, PF.C], K.gold));
-    await ctx.play(FadeIn(cp.mobs, { runTime: 0.5 }));
-    await ctx.play(cp.turn);
-    // the gold wedge stays at B; the copy stays faint, showing where C landed
-    await ctx.play(fadeTo(cp.body, COPY_DIM));
-  });
-
-  // ================================================================== other-guess: predict the construction of Q
-  const LINE_ITEMS = [{ id: 'an', text: 'From A through N' }, { id: 'cb', text: 'From C through B' }, { id: 'cn', text: 'From C through N' }];
-  beat('other-guess', {
-    learn: 'C lands at a new point; call it Q. Which line builds Q, the way the line through M built P? Tap one of the three lines below.',
-    teach: 'Tap one of the three lines below.',
-    ask: 'Which line builds Q?',
-    answer: 'From C through N, on past N the same distance again: NQ = CN (Ruler Postulate), just as MP = AM. Join B to Q: △ANC ≅ △BNQ by S.A.S. (AN = NB, the vertical angles at N, CN = NQ).',
-  }, async (ctx) => {
-    ctx.say();
-    const t = S.tri, pf = S.pf;
-    const w = (S.opts = options(ctx, LINE_ITEMS));
-    // on a phone only one note row is in use here, so the tall figure takes the rest of the notes band
-    const spec = ctx.narrow ? Object.assign({}, PROOF_ALL, { topPx: 14, botPx: 24, ins: { top: lineH(ctx) + 8, bottom: w.inset().bottom }, maxS: 80 })
-      : proofSpec(ctx, PROOF_ALL, { bottom: w.inset().bottom });
-    await ctx.play(cam(ctx, spec, { runTime: 0.8 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'cn' });
-    const SAY = {
-      cn: 'Yes: C goes through N and as far again. Then join B to Q. S.A.S. again: AN = NB, the vertical angles at N, CN = NQ, so ${\\triangle ANC \\cong \\triangle BNQ}$.',
-      an: 'A and N both lie on AB, so that line never leaves it. C goes through N and as far again: NQ = CN. S.A.S. again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
-      cb: 'That line misses N, the center of the spin. C goes through N and as far again: NQ = CN. S.A.S. again: ${\\triangle ANC \\cong \\triangle BNQ}$.',
-    };
-    ctx.say(SAY[g], '${\\triangle ANC \\cong \\triangle BNQ}$ by S.A.S.');
-    await ctx.play(w.reveal('cn'));
-    pf.Q = t.point('Q', PF.Q, { nameDeg: -90 });
-    pf.CQ = t.seg('C', 'Q', { color: K.text, width: 2 });
-    pf.BQ = t.seg('B', 'Q', { color: K.text, width: 2 });
-    pf.u2 = [CH5.ticks(ctx.scene, PF.C, PF.N, 2, { len: tickLen(ctx), at: 0.35 }), CH5.ticks(ctx.scene, PF.N, PF.Q, 2, { len: tickLen(ctx) })];
-    await ctx.play(pf.CQ.show({ runTime: 1.2 }));
-    await ctx.play(AnimGroup([pf.Q.show(), FadeOut(live(pf.copy2.body), { runTime: 0.6 }), ...pf.u2.map((k) => k.show())]));
-    await ctx.play(pf.BQ.show({ runTime: 0.8 }));
-    // the vertical angles at N, marked as those at M were: double white arcs
-    const r = arcR(ctx, 0) - 6;
-    pf.vn = [t.markAt('N', 'A', 'C', { color: K.text, rpx: r, width: 2, fill: 0.1 }), t.markAt('N', 'B', 'Q', { color: K.text, rpx: r, width: 2, fill: 0.1 }),
-      t.markAt('N', 'A', 'C', { color: K.text, rpx: r + 5, width: 2 }), t.markAt('N', 'B', 'Q', { color: K.text, rpx: r + 5, width: 2 })];
-    await ctx.play(LaggedStart(pf.vn.map((a) => a.show()), { lagRatio: 0.3 }));
-    await ctx.play(AnimGroup([...pf.u1.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 })), ...pf.vn.map((a) => a.flash()), ...pf.u2.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 }))]));
-    await ctx.play(AnimGroup([triFlash([PF.A, PF.N, PF.C]), triFlash([PF.B, PF.N, PF.Q])]));
-  });
-
-  // ================================================================== 31. other-copy: the copy of ∠A lands inside ∠ABE
-  beat('other-copy', {
-    learn: 'This copy lands below AB, outside $\\angle CBD$. So extend CB past B to E: the copy sits inside $\\angle ABE$, the other exterior angle at B.',
-    teach: 'The copy of $\\angle A$ lands inside $\\angle ABE$.',
-    ask: 'Where does the copy of ∠A land, and what follows?',
-    answer: 'At B, as ∠ABQ, below AB: outside ∠CBD, but inside ∠ABE (CB extended past B to E). ∡ABQ = ∡A (corresponding parts); ∡ABE > ∡ABQ (whole greater than its part); so ∡ABE > ∡A.',
-  }, async (ctx) => {
-    ctx.say();
-    const t = S.tri, pf = S.pf;
-    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_ALL), { runTime: 0.8 })]));
-    S.opts = null;
-    pf.abq = t.markAt('B', 'A', 'Q', { color: K.gold, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
-    await ctx.play(AnimGroup([FadeOut(live(pf.copy2.wd), { runTime: 0.8 }), pf.abq.show()]));
-    pf.BE = t.extend('B', 'C', 3.5, { name: 'E', dash: '6 5', nameDeg: -10 });
-    pf.abe = t.markAt('B', 'A', 'E', { color: K.pink, rpx: arcR(ctx, 2), fill: 0.12, width: 2.5 });
-    // B's name steps out of the way of the new dashed side BE, into the gap between BE and BD
-    pf.Bname = pname(ctx, PF.B, 'B', -22, 32, { size: ctx.narrow ? 16 : 19 });
-    await ctx.play(AnimGroup([pf.BE.show(), fadeTo(t._vertex('B').nameMob, 0, 0.5), FadeIn(pf.Bname, { runTime: 0.6 })]));
-    await ctx.play(pf.abe.show());
-    await ctx.play(AnimGroup([pf.abe.flash(), pf.abq.flash()]));
-    await fadeAway(ctx, S.notes, 0.4);
-    S.notes = [];
-    const rows = [note(ctx, 0, `${gd(mA('ABQ'))} = ${gd(mA('A'))}`), note(ctx, 1, `${pk(mA('ABE'))} > ${gd(mA('ABQ'))}`)];
-    await ctx.play(writeRows(rows, 0.7));
-    // substitution: ABQ fades out of "∡ABE > ∡ABQ", and the A of "∡ABQ = ∡A" flies down into its place
-    await rewrite(ctx, 1, `${pk(mA('ABE'))} > ${gd(mA('A'))}`, { extra: [rows[0]], key: [['ABQ', null], [null, 'A']] });
-  });
-
-  // ================================================================== 32. vertical-swap
-  beat('vertical-swap', {
-    learn: 'Recall: the two exterior angles at B, $\\angle ABE$ and $\\angle CBD$, are vertical angles, so equal. Substitution: $\\measuredangle CBD > \\measuredangle A$ too.',
-    teach: 'Vertical angles: $\\measuredangle CBD > \\measuredangle A$ too.',
-    ask: 'Why does ∡ABE > ∡A give ∡CBD > ∡A?',
-    answer: '∠ABE and ∠CBD are vertical angles, so ∡ABE = ∡CBD; substitution turns ∡ABE > ∡A into ∡CBD > ∡A.',
-  }, async (ctx) => {
-    ctx.say();
-    const pf = S.pf;
-    await ctx.play(AnimGroup([flashLine(PF.A, PF.D), flashLine(PF.C, PF.E)]));
-    await ctx.play(AnimGroup([pf.abe.flash(), pf.cbd.flash()]));
-    const eq = note(ctx, 2, `${pk(mA('ABE'))} = ${pk(mA('CBD'))}`);
-    await ctx.play(Write(eq, { runTime: 0.9 }));
-    // substitution: ABE fades out of "∡ABE > ∡A", and CBD flies up from "∡ABE = ∡CBD" into its place
-    await rewrite(ctx, 1, `${pk(mA('CBD'))} > ${gd(mA('A'))}`, { extra: [eq], key: [['ABE', null], [null, 'CBD']] });
-    // the result pulses last, so the beat ends on it
-    await ctx.play(AnimGroup([Indicate(S.notes[1], { scale: 1.1, runTime: 0.9 }), pf.cbd.flash(), pf.a.flash()]));
+    // "∡CBD > ∡A ?" loses its question mark and takes its colors; under it, how it is known
+    await rewrite(ctx, 0, `${pk(mA('CBD'))} > ${gd(mA('A'))}`, { runTime: 1 });
+    const how = note(ctx, 1, '\\text{proved the same way}', { color: K.muted });
+    await ctx.play(Write(how, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.pf.a.flash(), S.pf.cbd.flash()]));
   });
 
   // ================================================================== one triangle of any kind, reshaped by dragging C
@@ -1159,26 +1061,24 @@
   // ================================================================== triangle JUD
   const JU = X.JUD;
   const judSpec = (ctx, ins) => ({ x0: -5.0, x1: 6.4, y0: -0.6, y1: 4.7, topPx: 20, botPx: 26, ins, maxS: 80 });
-  const JUD_LINES = () => [[
-    { tex: `(${pk('3x-4')}) + (${pr('x+40')}) = 180`, key: 'e1' },
-    { tex: '4x + 36 = 180', key: 'e2' },
-    { tex: bl('x = 36'), key: 'e3' },
-  ], [{ tex: `${gd(mA('U'))} < ${pk('104^{\\circ}')}`, key: 'u' }]];
+  const JUD_LINES = () => [[{ tex: `${gd(mA('U'))} < ${pk('104^{\\circ}')}`, key: 'u' }]];
   // a line of the worked equation as it reads before a substitution, in the size of the line it becomes and starting at its
   // left edge, so the symbols both lines share stay put
   const lineBefore = (to, tex) => new Label(tex, { space: 'hud', at: [to.at[0] - to.rowW / 2, to.at[1]], align: 'left', size: to.size, color: K.text, z: 30 });
 
   // ================================================================== 37. jud
   beat('jud', {
-    learn: 'Triangle JUD, with UD extended to E. The exterior angle $\\angle JDE$ measures $(3x - 4)^\\circ$; $\\angle JDU$, beside it, measures $(x + 40)^\\circ$.',
-    teach: '$\\measuredangle JDE = (3x-4)^\\circ$, $\\measuredangle JDU = (x+40)^\\circ$.',
+    learn: 'Triangle JUD, with UD extended to E. The exterior angle $\\angle JDE$ measures $104^\\circ$; $\\angle JDU$, beside it, measures $76^\\circ$.',
+    teach: '$\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.',
     ask: 'Which angle is exterior, and which interior angle forms a linear pair with it?',
-    answer: '∠JDE is exterior; ∠JDU forms the linear pair with it.',
+    answer: '∠JDE is exterior, 104°; ∠JDU forms the linear pair with it, 76° (104 + 76 = 180).',
   }, async (ctx) => {
     await wipe(ctx);
     ctx.say();
-    const plan = (S.judPlan = rowsPlan(ctx, JUD_LINES()));
+    const plan = rowsPlan(ctx, JUD_LINES());
     S.judIns = { top: plan.height };
+    // the line ∡U < 104° is made now and written in the your-turn
+    S.judRows = rowsMake(ctx, plan);
     camNow(ctx, judSpec(ctx, S.judIns));
     const st = (S.judSt = { t: X.DJ });
     const Jf = () => X.judAt(st.t).J;
@@ -1187,38 +1087,18 @@
     S.jj = {};
     S.jj.DE = t.extend('D', 'U', 3.5, { name: 'E', dash: null, nameDeg: -90 });
     const lsz = n ? 13 : 16, rr = n ? 20 : 34, lg = n ? 3 : 6;
-    S.jj.jde = t.markAt('D', 'E', 'J', { color: K.pink, rpx: rr, fill: 0.14, label: '(3x-4)^{\\circ}', size: lsz, labelGap: lg });
-    S.jj.jdu = t.markAt('D', 'J', 'U', { color: K.peri, rpx: rr, fill: 0.14, label: n ? '' : '(x+40)^{\\circ}', size: lsz, labelGap: lg });
-    // a phone has no room for (x + 40)° on the arc's bisector, next to side DJ: it sits inside the triangle, above the arc and
+    S.jj.jde = t.markAt('D', 'E', 'J', { color: K.pink, rpx: rr, fill: 0.14, label: '104^{\\circ}', size: lsz, labelGap: lg });
+    S.jj.jdu = t.markAt('D', 'J', 'U', { color: K.peri, rpx: rr, fill: 0.14, label: n ? '' : '76^{\\circ}', size: lsz, labelGap: lg });
+    // a phone has no room for 76° on the arc's bisector, next to side DJ: it sits inside the triangle, above the arc and
     // off the baseline, so it stays clear of the "?" that later marks ∠U. Teaching mode enlarges text but not the figure, so
     // both its gap and its size are in plain px (size divided by uiScale), or the label would reach side UJ.
     const JHD = 150, JGAP = 56;
-    S.jj.jduLab = n ? new Label('(x+40)^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP, dy: -Math.sin(JHD * Math.PI / 180) * JGAP, size: lsz / ctx.uiScale, color: K.peri, z: 26 }) : null;
+    S.jj.jduLab = n ? new Label('76^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP, dy: -Math.sin(JHD * Math.PI / 180) * JGAP, size: lsz / ctx.uiScale, color: K.peri, z: 26 }) : null;
     await ctx.play(t.show());
     await ctx.play(S.jj.DE.show());
     await ctx.play(S.jj.jde.show());
     await ctx.play(S.jj.jdu.show());
     if (S.jj.jduLab) await ctx.play(Write(S.jj.jduLab, { runTime: 0.6 }));
-  });
-
-  // ================================================================== jud-x: the linear pair, worked
-  beat('jud-x', {
-    learn: 'The two angles form a linear pair, so they add to 180°. That gives $4x + 36 = 180$, so $x = 36$: ${\\measuredangle JDE = 104^\\circ}$ and ${\\measuredangle JDU = 76^\\circ}$.',
-    teach: '$x = 36$: $\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.',
-    ask: 'Find x, ∡JDE and ∡JDU.',
-    answer: 'The two angles are a linear pair, so (3x − 4) + (x + 40) = 180: 4x + 36 = 180, x = 36. Then ∡JDE = 104° and ∡JDU = 76°.',
-  }, async (ctx) => {
-    ctx.say();
-    const rows = (S.judRows = rowsMake(ctx, S.judPlan));
-    // a linear pair adds to 180; then each angle's expression flies up from its arc into the place of the angle
-    const e1 = rows.by('e1')[0], pair = lineBefore(e1, `${pk(mA('JDE'))} + ${pr(mA('JDU'))} = 180`);
-    await ctx.play(AnimGroup([S.jj.jde.flash(), S.jj.jdu.flash()]));
-    await ctx.play(Write(pair, { runTime: 0.9 }));
-    await ctx.play(TransformMatchingTex(pair, e1, { runTime: 1.4, extra: [S.jj.jduLab || S.jj.jdu.parts.label, S.jj.jde.parts.label], key: [['+', '+']] }));
-    await ctx.play(writeRows(rows.filter((m) => m.key === 'e2' || m.key === 'e3'), 0.7));
-    S.jj.jde.set({ label: '104^{\\circ}' });
-    if (S.jj.jduLab) S.jj.jduLab.setContent('76^{\\circ}'); else S.jj.jdu.set({ label: '76^{\\circ}' });
-    await ctx.play(AnimGroup([S.jj.jde.flash(), S.jj.jdu.flash(), ...(S.jj.jduLab ? [Indicate(S.jj.jduLab, { scale: 1.25 })] : [])]));
   });
 
   // ================================================================== 39. your-turn
@@ -1265,16 +1145,16 @@
     await ctx.play(S.opts.hide());
     S.opts = null;
     const st = S.judSt;
-    await fadeAway(ctx, S.judRows.filter((m) => m.key !== 'u'), 0.5);
-    // live readouts in place of the worked equation
+    // live readouts above the line ∡U < 104°: the figure makes room for a second row of text
     S.jj.u.set({ label: '' });
     S.jj.jde.set({ label: '' }); S.jj.jdu.set({ label: '' });
     if (S.jj.jduLab) S.jj.jduLab.setContent('');
     S.jRead = readouts(ctx, [{ name: 'U', color: K.gold, val: () => X.judAt(st.t).U }, { name: 'JDE', color: K.pink, val: () => X.judAt(st.t).JDE }]);
-    // "∡U < 104°" moves up to sit just under the readouts (on a phone the worked equation took three rows above it)
+    // "∡U < 104°" moves down a row to sit just under the readouts
     const uRow = S.judRows.by('u'), uY = ctx.insets.top + 4 + 1.5 * lineH(ctx);
-    const rise = uRow.map((m) => { let y0 = m.at[1]; return new Anim({ runTime: 0.6 }, { begin: () => { y0 = m.at[1]; }, update: (a) => { m.at[1] = lerp(y0, uY, a); }, finish: () => { m.at[1] = uY; } }); });
-    await ctx.play(AnimGroup([LaggedStart(S.jRead.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.4 }), ...rise]));
+    const drop = uRow.map((m) => { let y0 = m.at[1]; return new Anim({ runTime: 0.6 }, { begin: () => { y0 = m.at[1]; }, update: (a) => { m.at[1] = lerp(y0, uY, a); }, finish: () => { m.at[1] = uY; } }); });
+    S.judIns = { top: 2 * lineH(ctx) + 8 };
+    await ctx.play(AnimGroup([cam(ctx, judSpec(ctx, S.judIns), { runTime: 0.6 }), LaggedStart(S.jRead.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.4 }), ...drop]));
     const slide = (to, runTime) => { let from = st.t; return new Anim({ runTime }, { begin: () => { from = st.t; }, update: (a) => { st.t = lerp(from, to, a); }, finish: () => { st.t = to; } }); };
     const ins = S.judIns;
     await ctx.play(slide(X.SLIDE[0], 2));

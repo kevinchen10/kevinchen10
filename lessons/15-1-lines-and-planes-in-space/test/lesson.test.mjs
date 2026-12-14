@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 30;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -137,18 +137,16 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
   }
 });
 
-test('the staircase: the held guess is saved, then judged at the end; a wrong pick is told it cannot be built', async () => {
-  for (const [opt, re] of [['yes', /^It can’t be built\. Each step’s flat top, its tread, lies in a level plane/], ['no', /^Right: it can’t be built\. Each step’s flat top, its tread/]]) {
-    const { ctx, page, errors } = await guessWith(LAPTOP, 'stairs-q', opt);
-    assert.match(await captionOf(page), /^Your guess is saved/);
-    await goTo(page, await idx(page, 'resolve')); await settle(page); await page.waitForTimeout(300);
-    assert.match(await captionOf(page), re);
-    assert.equal(await page.evaluate((o) => document.querySelector(`[data-opt="${o}"]`).getAttribute('aria-pressed') ?? 'x', opt) !== null, true);
-    await goTo(page, await idx(page, 'resolve-climb')); await settle(page); await page.waitForTimeout(300);
-    assert.match(await captionOf(page), /stand on a plane above your first\. Parallel planes never meet/);
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  }
+test('the staircase: shown as a drawing only, with no held question and no answer at the end', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+  for (const id of ['stairs-q', 'resolve', 'resolve-climb']) assert.ok(!ids.includes(id), `${id} is gone`);
+  const all = await page.evaluate(() => JSON.stringify(window.LESSON.beats.map((b) => b.guide)));
+  assert.doesNotMatch(all, /bring you back|tread|16 steps/i);
+  await goTo(page, await idx(page, 'stairs')); await settle(page); await page.waitForTimeout(300);
+  assert.match(await captionOf(page), /staircase/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });
 
 test('three lines over plane A: only the level line never meets it; the gentle line gets its own reason', async () => {
@@ -258,10 +256,10 @@ test('first-timer order and the four definitions with their names', async () => 
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const before = (a, b) => assert.ok(ids.indexOf(a) >= 0 && ids.indexOf(a) < ids.indexOf(b), `${a} comes before ${b}`);
-  before('stairs', 'stairs-q'); before('meet-q', 'tilt'); before('tilt', 'parallel-def'); before('no-angle', 'foot-q'); before('foot-q', 'spin');
+  before('stairs', 'space'); before('meet-q', 'tilt'); before('tilt', 'parallel-def'); before('no-angle', 'foot-q'); before('foot-q', 'spin');
   before('spin', 'perp-def'); before('perp-def', 'lean'); before('walls-q', 'par-planes-def'); before('meet-line', 'assume');
   before('perp-need', 'q-q'); before('q-q', 'q-perp'); before('q-perp', 'perp-planes-def'); before('hinge', 'oblique-def');
-  before('your-turn', 'your-turn-why'); before('your-turn-why', 'resolve'); before('resolve', 'resolve-climb');
+  before('your-turn', 'your-turn-why');
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   const all = JSON.stringify(g);
   assert.doesNotMatch(all, /tap your answer|tap it\./i);
@@ -281,7 +279,7 @@ test('a takeaway beat states what to keep on screen, just before the teaser; the
   const i = ids.indexOf('takeaway');
   assert.ok(i > 0, 'there is a takeaway beat');
   assert.equal(ids[i + 1], 'teaser');
-  assert.equal(ids[i - 1], 'resolve-climb');
+  assert.equal(ids[i - 1], 'your-turn-why');
   await goTo(page, i); await settle(page); await page.waitForTimeout(300);
   const t = await bodyText(page);
   for (const s of ['never meeting, for a line and a plane or for two planes', 'every line of the plane through the meeting point', 'Two planes that meet share a line', 'they meet, but are not perpendicular']) assert.ok(t.includes(s), s);

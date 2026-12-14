@@ -27,7 +27,6 @@
       'A pyramid joins every point of a polygonal region, its <span class="c-teal">base</span>, to one point P off its plane, the vertex. Its <span class="c-peri">lateral faces</span> are always triangles, whatever the base: a pyramid on a pentagon has 5 of them and 10 edges.',
       'The <span class="c-gold">altitude</span> drops from the vertex perpendicular to the base’s plane, and its length is the height <span class="c-gold"><i>h</i></span>, even when it lands outside the base. A regular pyramid has a regular base and equal lateral edges, and its altitude meets the base at its center.',
       'A prism splits into 3 pyramids of equal volume, so a pyramid holds a third of the prism with the same <span class="c-teal">base</span> and <span class="c-gold">height</span>: <span class="c-pink"><i>V</i></span> = ⅓<span class="c-teal"><i>B</i></span><span class="c-gold"><i>h</i></span>. The Great Pyramid fills one third of its box.',
-      'On a square of side 16 with altitude <span class="c-gold">15</span>: <span class="c-pink"><i>V</i></span> = ⅓ · <span class="c-teal">256</span> · <span class="c-gold">15</span> = <span class="c-pink">1,280</span>. Each face is 17 high (15² + 8² = 17²), so the <span class="c-peri">lateral area</span> is 4 · ½ · 16 · 17 = <span class="c-peri">544</span>.',
     ],
     hero: {
       viewBox: '0 0 470 300',
@@ -64,7 +63,6 @@
       { title: 'Altitude and regular pyramids', beat: 'alt-def' },
       { title: 'Three pyramids fill a prism', beat: 'vol-need', still: 'equal' },
       { title: 'Leaning keeps the volume', beat: 'lean' },
-      { title: 'Volume 1,280, lateral area 544', beat: 'example', still: 'lateral-total' },
       { title: 'Your turn: six pyramids in a cube', beat: 'your-turn', still: 'your-turn-why' },
       { title: 'Back to the box: one third', beat: 'resolve' },
     ],
@@ -74,8 +72,6 @@
       { beat: 'edges-q', q: 'Edges of a pyramid on a pentagon', opts: { e10: '10', e15: '15', e6: '6' }, right: 'e10' },
       { beat: 'center-q', q: 'Where a regular pyramid’s altitude lands', opts: { center: 'At the center of the base', corner: 'At a corner of the base', side: 'At the middle of one side' }, right: 'center' },
       { beat: 'cut-q', q: 'Pyramids it takes to fill the prism', opts: { p3: '3', p2: '2', p4: '4' }, right: 'p3' },
-      { beat: 'example', q: 'Volume: square base 16, altitude 15', opts: { v1280: '1,280', v3840: '3,840', v80: '80' }, right: 'v1280' },
-      { beat: 'slant-q', q: 'Length of PE', opts: { s17: '17', s23: '23', s15: '15' }, right: 's17' },
       { beat: 'your-turn', q: 'Your turn: one pyramid of the cube', opts: { v36: '36', v72: '72', v216: '216' }, right: 'v36', see: 'your-turn-why' },
     ],
   };
