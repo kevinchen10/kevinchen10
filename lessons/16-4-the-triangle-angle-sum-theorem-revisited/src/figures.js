@@ -1,7 +1,7 @@
 // Line art and world constants for "The Triangle Angle Sum Theorem Revisited" (window.FIG): the triangle of three mountain tops
-// (hook and resolve) with its light rays, the midsegment figure's numbers, the quadrilateral with its diagonal, the equilateral
-// triangle, the triangles whose old facts fail, the triangle EDA with its exterior angle, the triangle on the sphere, the two
-// similar triangles with the copy GEH, the semicircle of the your-turn, and the grid of the teaser. All drawings are new: white
+// (hook and resolve) with its light rays, the midsegment figure's numbers, the quadrilateral with its diagonal, the triangles
+// whose old facts fail, the triangle EDA with its exterior angle, the triangle on the sphere, the two similar triangles with the
+// copy GEH, the semicircle of the your-turn, and the grid of the teaser. All drawings are new: white
 // strokes for what the geometry uses, gray for helpers; the quantity colors are passed in by the lesson.
 (function (root) {
   const { Line, Dot, Label, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
@@ -58,12 +58,6 @@
     let n = [-(b[1] - a[1]), b[0] - a[0]];
     if (n[0] * (m[0] - c[0]) + n[1] * (m[1] - c[1]) < 0) n = [-n[0], -n[1]];
     return Math.atan2(n[1], n[0]) / RAD;
-  };
-  // one short stroke across an angle arc (AN.arc) at the middle of its sweep: "these angles are equal"
-  F.arcTick = (arc, o = {}) => {
-    const m = Line(arc.mid(0.72), arc.mid(1.28), { stroke: o.color || K.text, width: 2, z: 13 });
-    m.addUpdater(() => { m.pts = [arc.mid(0.72), arc.mid(1.28)]; });
-    return m;
   };
   // an angle mark at v from the direction of p to the direction of q, never drawn as a square (Lobachevskian figures are
   // pictures, not measurements), labeled with its number
@@ -127,10 +121,6 @@
   // ---------------------------------------------------------------- the quadrilateral and its diagonal
   F.QUAD = { A: [-2.4, 1.6], B: [-3, -1.8], C: [2.8, -1.8], D: [2.0, 1.9] };
   F.QUAD_BOX = [-3.6, -2.4, 3.4, 2.5];
-
-  // ---------------------------------------------------------------- the equilateral triangle
-  F.EQUI = [[-2, -1.5], [2, -1.5], [0, 1.96]];
-  F.EQUI_BOX = [-2.7, -2.1, 2.7, 2.5];
 
   // ---------------------------------------------------------------- the old facts that fail
   F.PAIR = [[[-4.6, -1.5], [-2.4, -1.5], [-3.7, 0.4]], [[-1.9, -1.5], [0.6, -1.5], [-0.6, 0.6]]];

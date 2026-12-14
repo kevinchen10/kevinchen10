@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 38;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -65,7 +65,8 @@ async function guessWith(vp, id, opt) {
   await pickOpt(o.page, opt);
   return o;
 }
-const captionOf = (page) => text(page, '#caption');
+// the player glues punctuation to a formula with a word joiner (U+2060); the captions are compared without it
+const captionOf = async (page) => (await text(page, '#caption')).replace(/\u2060/g, '');
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/ /g, ' '));
 const red = (page) => page.evaluate(() => { const h = document.getElementById('hud').innerHTML; return h.toLowerCase().includes('#fc6255') || h.includes('rgb(252, 98, 85)'); });
 const readout = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\s​]/g, '').replace(/∘/g, '°'); }).join('|'));
@@ -178,10 +179,10 @@ test('the wrong builds and the wrong angle each get their own reason', async () 
   await a.ctx.close();
   const b = await guessWith(LAPTOP, 'th3-pick', 'a6');
   assert.match(await captionOf(b.page), /^No: ∠6 lies in △AEG, the partner of △CEH/);
+  // the tapped equilateral question was cut: the facts that fail start with the pair of triangles
+  assert.equal(await idx(b.page, 'equi-q'), -1);
+  assert.equal(await idx(b.page, 'broken'), await idx(b.page, 'quad-done') + 1);
   await b.ctx.close();
-  const c = await guessWith(LAPTOP, 'equi-q', 'eq');
-  assert.match(await captionOf(c.page), /^60° is the Equilateral Triangle Corollary/);
-  await c.ctx.close();
   const d = await guessWith(LAPTOP, 'sim-q', 'yes');
   assert.match(await captionOf(d.page), /^Surprisingly, no\. In Lobachevskian geometry, similar triangles must be congruent/);
   assert.deepEqual(d.errors, []);

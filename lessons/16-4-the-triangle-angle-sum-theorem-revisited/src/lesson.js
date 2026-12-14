@@ -419,36 +419,6 @@
   });
 
   // ================================================================== old facts that fail
-  const EQUI_OPTS = [{ id: 'lt', text: 'Less than 60°' }, { id: 'eq', text: 'Exactly 60°' }, { id: 'gt', text: 'More than 60°' }];
-  const EQUI_SAY = {
-    lt: 'Yes. Its three angles are equal, as in any equilateral triangle, and they add to less than 180°, so each is less than 60°.',
-    eq: '60° is the Equilateral Triangle Corollary, which rests on a sum of exactly 180°. Here three equal angles add to less, so each is under 60°.',
-    gt: 'Three angles over 60° would add to more than 180°. Here the sum is under 180°, so each angle is under 60°.',
-  };
-  beat('equi-q', {
-    learn: 'In Lobachevskian geometry, how large is each angle of an equilateral triangle? Tap one of the three boxes below.',
-    teach: 'Tap one of the three angle sizes below.',
-    ask: 'In Lobachevskian geometry, how large is each angle of an equilateral triangle?',
-    answer: 'Less than 60°. An equilateral triangle is equiangular (proved without the Parallel Postulate), and its three equal angles add to less than 180°.',
-  }, async (ctx) => {
-    ctx.say();
-    await ctx.play(AnimGroup([cardAway(), S.eqs.clear()]));
-    await wipe(ctx, 0.5);
-    const P = FIG.EQUI, sc = ctx.scene;
-    S.eqt = CH10.poly(sc, [{ id: 'P', p: P[0] }, { id: 'Q', p: P[1] }, { id: 'R', p: P[2] }], { names: false, sides: { PQ: { ticks: 1 }, QR: { ticks: 1 }, RP: { ticks: 1 } }, z: 5 });
-    const w = (S.opts = options(ctx, EQUI_OPTS));
-    camNow(ctx, FIG.EQUI_BOX, { bottom: w.inset().bottom });
-    await ctx.play(S.eqt.show({ runTime: 1 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'lt' });
-    ctx.say(EQUI_SAY[g] || EQUI_SAY.lt, 'Each angle is less than 60°.');
-    S.eqMarks = ['P', 'Q', 'R'].map((v) => S.eqt.mark(v, { right: false, radius: 28 }));
-    S.eqTicks = S.eqMarks.map((m) => FIG.arcTick(m));
-    await ctx.play(AnimGroup([...S.eqMarks.map((m) => m.show({ runTime: 0.5 })), ...S.eqTicks.map((t) => Create(t, { runTime: 0.5 }))]));
-    await ctx.play(w.reveal('lt'));
-    await ctx.wait(1.5);
-  });
-
   // the pair of triangles with two pairs of equal angles, and a gray "?" on the third pair
   const brokenPair = (ctx) => {
     const sc = ctx.scene, out = [];
@@ -468,8 +438,8 @@
     answer: 'No. The Third Angles Corollary used sums of exactly 180°. Here each triangle’s sum is under 180° by an amount of its own, so the third angles need not match.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.eqt.mobs, S.eqMarks, S.eqTicks], 0.5)]));
-    ctx.scene.remove(...ctx.scene.mobs.slice());
+    await ctx.play(AnimGroup([cardAway(), S.eqs.clear()]));
+    await wipe(ctx, 0.5);
     S.pair = brokenPair(ctx);
     camNow(ctx, FIG.brokenBox(ctx, false));
     await ctx.play(LaggedStart(S.pair.map((x) => x.t.show({ runTime: 0.8 })), { lagRatio: 0.4 }));
