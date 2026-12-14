@@ -870,5 +870,13 @@
     "attributed": false,
     "ask": "In y = −2(x − 1)² + 3, which parts are Euler's constant quantities, and which part is the variable?",
     "answer": "x is the variable; −2, 1 and 3 are the constants. This lesson is about what each constant does to the graph."
+  },
+  "ap-01-1-real-numbers": {
+    "text": "God made the integers; all else is the work of man.",
+    "who": "Leopold Kronecker (1823–1891)",
+    "source": "said in a lecture in Berlin, 1886, as reported by Heinrich Weber in his memorial of Kronecker, 1893 (translated from the German)",
+    "attributed": true,
+    "ask": "Kronecker says the integers came ready-made. Which numbers in this lesson have to be built from them, and which can't be?",
+    "answer": "Fractions are built as ratios of two integers: those are the rational numbers. A length like √2 is no ratio of integers at all; such irrational numbers fill the rest of the real line."
   }
 }
