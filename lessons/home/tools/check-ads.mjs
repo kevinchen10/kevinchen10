@@ -50,6 +50,12 @@ const STUB = `(function () {
   for (var i = 0; i < q.length; i++) next();
   window.adsbygoogle = { push: next, requestNonPersonalizedAds: q.requestNonPersonalizedAds, length: 0 };
 })();`;
+// the privacy page says where ads show, the game included (the spec's extension)
+{
+  const priv = (await import('node:fs')).readFileSync(path.join(DIST, 'play/privacy.html'), 'utf8');
+  ok(priv.includes("The home page, the daily game and the teacher's guides show ads from Google") && !/the game never/i.test(priv) && /neither the home page nor the game shows any while a device is in Teach mode/.test(priv),
+    'privacy page: names the home, the game and the guides as showing ads; lessons never; none in Teach mode');
+}
 const GIF = Buffer.from('R0lGODlhAQABAAAAACwAAAAAAQABAAA=', 'base64');
 
 const browser = await chromium.launch();
@@ -181,6 +187,30 @@ try {
     await page.evaluate(() => { const s = document.querySelector('.qa-slot'); if (s) s.scrollIntoView(); }); await page.waitForTimeout(600);
     const s = await slots(page);
     ok(s.length === 1 && s[0].filled && s[0].w === 320 && (await stub(page)).length === 1, `an upright phone: a 320×100 slot below the card, reached by scrolling (${JSON.stringify(s)}, start lesson bottom ${ol})`);
+    await ctx.close();
+  }
+  // the course view (#/learn): the same slot, under "Open Geometry", the same ad as the chapter views (one request)
+  {
+    const { ctx, page, requests } = await open('#/learn');
+    const s = await slots(page);
+    const open_ = await page.evaluate(() => document.querySelector('.q-view .zm-open')?.getBoundingClientRect().bottom ?? NaN);
+    ok(s.length === 1 && s[0].name === 'chapter' && s[0].filled && s[0].w === 728 && s[0].top >= open_ + 39 && s[0].bottom <= await viewH(page) && JSON.stringify(await stub(page)) === JSON.stringify([{ slot: '1111111111', npa: 1 }]),
+      `course view: a filled 728×90 slot at least 40px under "Open Geometry", on screen (${JSON.stringify(s)}, button bottom ${open_})`);
+    await page.evaluate(() => { const f = document.querySelector('.qa-slot iframe'); if (f) f.__tag = 1; });
+    await page.evaluate(() => { location.hash = '#/learn/geometry/3'; }); await page.waitForTimeout(4500);
+    await page.evaluate(() => { location.hash = '#/learn'; }); await page.waitForTimeout(4500);
+    const same = await page.evaluate(() => { const f = document.querySelector('.qa-slot iframe'); return !!(f && f.__tag === 1); });
+    ok(same && (await stub(page)).length === 1 && scriptLoads(requests) === 1 && (await slots(page)).length === 1, 'course view → chapter 3 → course view: the same ad, one request');
+    await page.evaluate(() => window.QuantLAds && window.QuantLAds.mode('teach')); await page.waitForTimeout(300);
+    ok((await page.evaluate(() => document.querySelectorAll('.qa-slot').length)) === 0, 'Learn → Teach on the course view removes the slot');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('#/learn', {}, PHONE);
+    await page.evaluate(() => { const s = document.querySelector('.qa-slot'); if (s) s.scrollIntoView(); }); await page.waitForTimeout(600);
+    const s = await slots(page);
+    const open_ = await page.evaluate(() => document.querySelector('.q-view .zm-open')?.getBoundingClientRect().bottom ?? NaN);
+    ok(s.length === 1 && s[0].filled && s[0].w === 320 && s[0].top >= open_ + 39, `course view, upright phone: a 320×100 slot below "Open Geometry" (${JSON.stringify(s)}, button bottom ${open_})`);
     await ctx.close();
   }
 

@@ -17,7 +17,7 @@ test('readAdsConfig accepts the shipped config as off', () => {
   const c = readAdsConfig(SHIPPED);
   assert.equal(c.on, false);
   assert.equal(c.publisher, null);
-  assert.deepEqual(c.slots, { home: null, game: null, guide: null });
+  assert.deepEqual(c.slots, { home: null, game: null, guide: null, gameRail: null, gameStrip: null, guideMid: null, guideRail: null }, 'the four later slots read as null when missing');
 });
 
 test('readAdsConfig accepts the test fixture as on', () => {
@@ -25,7 +25,7 @@ test('readAdsConfig accepts the test fixture as on', () => {
   assert.equal(c.on, true);
   assert.equal(c.publisher, 'ca-pub-0000000000000000');
   assert.equal(c.privacyEffective, '2026-12-14');
-  assert.deepEqual(c.slots, { home: '1111111111', game: '2222222222', guide: '3333333333' });
+  assert.deepEqual(c.slots, { home: '1111111111', game: '2222222222', guide: '3333333333', gameRail: '4444444444', gameStrip: '5555555555', guideMid: '6666666666', guideRail: '7777777777' });
 });
 
 test('readAdsConfig rejects bad values', () => {
@@ -37,6 +37,8 @@ test('readAdsConfig rejects bad values', () => {
     { ...base, privacyEffective: '12/14/2026' },
     { ...base, auto: true },
     { ...base, slots: { ...base.slots, anchor: '1' } },
+    { ...base, slots: { ...base.slots, gameRail: '12a' } },
+    { ...base, slots: { ...base.slots, guideMid: 6666 } },
   ];
   for (const b of bad) assert.throws(() => readAdsConfig(JSON.stringify(b)), undefined, JSON.stringify(b));
   assert.throws(() => readAdsConfig('{'));

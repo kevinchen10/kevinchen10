@@ -36,7 +36,7 @@ const args = new Set(process.argv.slice(2));
 const adsArg = process.argv.indexOf('--ads');
 const ADS_CONFIG = adsArg > 0 ? path.resolve(process.argv[adsArg + 1] || '') : path.join(HOME, 'site/ads.json');
 const ADS = readAdsConfig(fs.readFileSync(ADS_CONFIG, 'utf8'));
-const ADS_HOME = ADS.on && !!(ADS.slots.home || ADS.slots.game), ADS_GUIDE = ADS.on && !!ADS.slots.guide;
+const ADS_HOME = ADS.on && !!(ADS.slots.home || ADS.slots.game), ADS_GUIDE = ADS.on && !!(ADS.slots.guide || ADS.slots.guideMid || ADS.slots.guideRail);
 const log = (...a) => console.log(...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -162,9 +162,9 @@ if (ADS.on) {
   const edits = [
     [/<p class="updated">Effective [^<]+<\/p>/, `<p class="updated">Effective ${when}</p>`],
     ['<p><strong>The short version.</strong> QuantL has no accounts, no ads, no tracking cookies and no analytics.</p>',
-      "<p><strong>The short version.</strong> QuantL has no accounts, no tracking cookies of its own and no analytics. The home page and the teacher's guides show ads from Google; the lessons and the game never do.</p>"],
+      "<p><strong>The short version.</strong> QuantL has no accounts, no tracking cookies of its own and no analytics. The home page, the daily game and the teacher's guides show ads from Google; the lessons never do.</p>"],
     ["<h2>4. What we don't do</h2>",
-      "<h2>4. Ads, and what we don't do</h2>\n      <p>The home page and the teacher's guides show ads from Google. The lessons and the game never show ads, and the home page shows none while a device is in Teach mode. Google chooses ads from the content of the page, not from your browsing, with one exception: on a teacher's guide opened in Teach mode, Google may personalize ads, but never for people it knows are under 18. Google may use cookies or similar storage to limit how often an ad repeats, to measure ads and to prevent fraud. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. Learn how Google uses information from sites that use its services at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>, and control personalized ads at <a href=\"https://adssettings.google.com\">adssettings.google.com</a>.</p>"],
+      "<h2>4. Ads, and what we don't do</h2>\n      <p>The home page, the daily game and the teacher's guides show ads from Google. The lessons never show ads, and neither the home page nor the game shows any while a device is in Teach mode. Google chooses ads from the content of the page, not from your browsing, with one exception: on a teacher's guide opened in Teach mode, Google may personalize ads, but never for people it knows are under 18. Google may use cookies or similar storage to limit how often an ad repeats, to measure ads and to prevent fraud. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. Learn how Google uses information from sites that use its services at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>, and control personalized ads at <a href=\"https://adssettings.google.com\">adssettings.google.com</a>.</p>"],
     ["<li>We don't use advertising, tracking cookies, third-party analytics or social-media trackers.</li>",
       "<li>We don't use tracking cookies of our own, analytics or social-media trackers.</li>"],
   ];

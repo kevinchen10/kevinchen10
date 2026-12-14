@@ -1,7 +1,7 @@
 // QuantL's ad slots (docs/superpowers/specs/2026-12-13-ads-design.md). The build ships this file only when
 // lessons/home/site/ads.json names a publisher, with `window.QUANTL_ADS = {client, slots, privacyEffective}`
 // on its first line, and loads it on the home (data-page="home") and the teacher's guides (data-page="guide").
-//   - home: a slot under the chapter view's lesson card, and one under the Daily Math Game once today's game
+//   - home: a slot under the chapter view's lesson card (the same slot under the course view's "Open Geometry"), and one under the Daily Math Game once today's game
 //     is done. They live in their own layer in the stage, outside the views (the home rebuilds its views on
 //     every move, and moving an ad's frame would reload it), shown only where they fit. None in Teach mode.
 //   - guide: one slot after the guide, hidden when printed. Personalized only when the device is in Teach mode.
@@ -91,7 +91,7 @@
     n.className = 'qa-notice'; n.setAttribute('role', 'note');
     const seen = () => { store.set('qa-notice', C.privacyEffective); };
     const text = document.createElement('span');
-    text.append('QuantL now shows ads on the home page and teacher’s guides. ');
+    text.append('QuantL now shows ads on the home page, the daily game and teacher’s guides. ');
     const a = document.createElement('a');
     a.href = 'play/privacy.html'; a.textContent = 'See the privacy policy'; a.addEventListener('click', seen);
     text.append(a);
@@ -117,7 +117,7 @@
     const view = views[0];
     let anchor, bound;
     if (name === 'chapter') {
-      if (route.view !== 'chapter') return null;
+      if (route.view !== 'chapter' && route.view !== 'learn') return null; // the course view (#/learn) has the same panel
       const panel = view.querySelector('.zm-panel');
       if (!panel) return null;
       anchor = [...panel.children].reduce((b, c) => Math.max(b, c.getBoundingClientRect().bottom), panel.getBoundingClientRect().top);
