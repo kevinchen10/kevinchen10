@@ -987,5 +987,573 @@
   }
   MICRO.panels = panels;
 
+  // ------------------------------------------------------------ table: the stepped table (a HUD object)
+  const fmtOf = (f) => (typeof f === 'function' ? f : (v) => MICRO.fmtTex(v, { kind: f || 'money' }));
+  const area = (scene) => { const b = scene.baseInsets || { top: 0, right: 0, bottom: 0, left: 0 }, S = scene.size; return { left: b.left, right: S.w - b.right, top: b.top, bottom: S.h - b.bottom, w: S.w - b.left - b.right }; };
+  const hudBox = (scene, r, pad = 0) => {
+    const a = scene.cam.toWorld([r.x, r.y + r.h]), b = scene.cam.toWorld([r.x + r.w, r.y]);
+    return [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad, Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad];
+  };
+  const offsetOf = (o) => (k) => { const v = o && o[k]; return (typeof v === 'function' ? v() : v) || 0; };
+  const rectRun = (r) => [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h], [r.x, r.y]];
+
+  function table(scene, opts = {}) {
+    const st = Object.assign({ id: 'tbl', window: 4, start: 0, place: 'auto', pager: false, size: null, offset: null, marginal: [] }, opts);
+    if (!Array.isArray(st.cols) || !st.cols.length || !Array.isArray(st.rows) || !st.rows.length) fail('table', 'needs cols and rows');
+    const narrow = () => scene.size.w < 700;
+    const off = offsetOf(st.offset);
+    const T = { id: st.id };
+    const num = (x) => typeof x === 'number';
+    // ---- state
+    const cols = [], margs = [];
+    const mkCol = (c, k) => {
+      if (String(plain(c.head)).length > 14) fail('table', `head "${plain(c.head)}" is more than 14 characters`);
+      const col = { id: c.id, head: c.head, color: c.color ?? WHITE, fmt: fmtOf(c.fmt), values: c.values || null, k, hidden: false, head_m: null, cells: [] };
+      return col;
+    };
+    const rows = st.rows.map((r) => ({ id: r.id, cells: r.cells || {} }));
+    const rowIx = (id) => { const i = rows.findIndex((r) => r.id === id); if (i < 0) fail('table', `no row "${id}"`); return i; };
+    const colOf = (id) => { const c = cols.find((x) => x.id === id); if (!c) fail('table', `no column "${id}"`); return c; };
+    const margOf = (id) => { const m = margs.find((x) => x.id === id); if (!m) fail('table', `no marginal column "${id}"`); return m; };
+    const cellText = (cell) => {
+      if (cell.v === null || cell.v === undefined) return '\\text{?}';
+      return num(cell.v) ? cell.col.fmt(cell.v) : String(cell.v);
+    };
+    const mkCells = (col, k) => {
+      rows.forEach((r, i) => {
+        const raw = r.cells[col.id];
+        const v = raw === undefined ? null : raw;
+        const cell = { row: r, i, col, v, alpha: 1, label: null, gray: false };
+        if (typeof v === 'string' && v.length > 10 && plain(v).length > 10) fail('table', `cell "${plain(v)}" is more than 10 characters`);
+        col.cells.push(cell);
+      });
+    };
+    st.cols.forEach((c) => { const col = mkCol(c, 1); cols.push(col); mkCells(col); });
+    const valueOfCell = (rowId, colId) => { const c = colOf(colId).cells[rowIx(rowId)]; return num(c.v) ? c.v : (c.col.values && num(c.col.values[c.i]) ? c.col.values[c.i] : NaN); };
+    const gapValues = (m) => {
+      if (Array.isArray(m.values)) return m.values;
+      const col = colOf(m.of), out = [];
+      for (let i = 1; i < rows.length; i++) { const a = col.cells[i - 1], b = col.cells[i]; const va = num(a.v) ? a.v : a.col.values && a.col.values[i - 1], vb = num(b.v) ? b.v : b.col.values && b.col.values[i]; out.push(num(va) && num(vb) ? vb - va : NaN); }
+      return out;
+    };
+    st.marginal.forEach((m) => {
+      const mg = { id: m.id, of: m.of, head: m.head ?? '', color: m.color ?? COLORS.mc, fmt: m.fmt || 'money', sign: m.sign !== false, values: m.values && m.values !== 'auto' ? m.values : null, shown: [], texts: [], pulse: [], labels: [], arrows: [] };
+      const vals = gapValues(Object.assign({ of: m.of }, { values: mg.values }));
+      for (let i = 0; i < rows.length - 1; i++) { mg.shown.push(0); mg.texts.push(null); mg.pulse.push(0); }
+      mg.vals = () => gapValues({ of: mg.of, values: mg.values });
+      margs.push(mg);
+    });
+    // each marginal is placed right of its `of` column; the column list is rebuilt from the data columns in order
+    const gapText = (m, i) => (m.texts[i] != null ? m.texts[i] : (() => { const v = m.vals()[i]; return Number.isFinite(v) ? MICRO.fmtTex(v, { kind: m.fmt, sign: m.sign }) : '\\text{?}'; })());
+    let first = clamp(st.start, 0, 1e9), windowN = () => Math.min(rows.length, narrow() ? Math.min(3, st.window) : st.window);
+    const sizePx = () => st.size ?? (narrow() ? 15 : 17);
+    let hl = null, version = 0, shownAll = false;
+
+    // ---- layout (memoized on everything it reads)
+    let lay = null, layKey = '';
+    const layout = () => {
+      const u = ui(scene), A = area(scene), sz = sizePx();
+      const key = [scene.size.w, scene.size.h, A.left, A.right, A.top, A.bottom, u, sz, first, version, windowN(), cols.map((c) => c.k + (c.hidden ? 'h' : '')).join(','), scene.cam.s].join('|');
+      if (key === layKey && lay) return lay;
+      const rowH = Math.round(sz * u * 1.95), pad = 11 * u, n = windowN();
+      let keep = null;
+      if (narrow()) {
+        const ids = st.narrowCols ? st.narrowCols.slice(0, 3) : cols.slice(0, 3).map((c) => c.id);
+        keep = new Set(ids);
+      }
+      const items = [];
+      let colCount = 0;
+      for (const c of cols) {
+        if (c.hidden && c.k <= 0) continue;
+        if (keep && !keep.has(c.id)) continue;
+        const heads = measureTex(c.head, sz * u).w, body = Math.max(0, ...c.cells.map((x) => measureTex(cellText(x), sz * u).w));
+        items.push({ kind: 'col', col: c, w: (Math.max(heads, body) + 2 * pad) * c.k }); colCount++;
+        for (const m of margs) if (m.of === c.id && (!narrow() || colCount < 3)) {
+          const body2 = Math.max(0, ...m.vals().map((_, i) => measureTex(gapText(m, i), sz * u).w));
+          items.push({ kind: 'marg', m, w: Math.max(measureTex(m.head || '\\mathrm{M}', sz * u).w, body2) + 2 * pad + 18 * u }); colCount++;
+        }
+      }
+      const W0 = items.reduce((s, it) => s + it.w, 0), H0 = rowH * (1 + n);
+      const where = st.place === 'auto' ? (scene.size.w >= 700 ? 'right' : 'top') : st.place;
+      let x0, y0;
+      if (where === 'right') { x0 = A.right - W0 - 10 * u + off('x'); y0 = A.top + 8 * u + off('top'); }
+      else if (where === 'center') { x0 = A.left + (A.w - W0) / 2 + off('x'); y0 = (A.top + A.bottom - H0) / 2 + off('top'); }
+      else { x0 = A.left + (A.w - W0) / 2 + off('x'); y0 = A.top + 6 * u + off('top'); }
+      let x = x0;
+      for (const it of items) { it.x0 = x; it.x1 = x + it.w; it.cx = x + it.w / 2; x += it.w; }
+      lay = { u, rowH, pad, n, items, x0, y0, w: W0, h: H0, where, sz, rowY: (i) => y0 + rowH * (1 + i - first), rowA: (i) => clamp(Math.min(i - first + 1, first + n - i), 0, 1), A };
+      layKey = key;
+      return lay;
+    };
+    const itemOf = (col) => layout().items.find((it) => it.col === col);
+    const visible = (col) => !!itemOf(col);
+
+    // ---- mobs
+    const z = 40;
+    const frame = runsMob({ space: 'hud', stroke: GRAY, width: 1.5, z, cap: 'butt' });
+    frame.addUpdater(() => {
+      const L = layout(), runs = [rectRun({ x: L.x0, y: L.y0, w: L.w, h: L.h }), [[L.x0, L.y0 + L.rowH], [L.x0 + L.w, L.y0 + L.rowH]]];
+      for (const it of L.items.slice(0, -1)) runs.push([[it.x1, L.y0], [it.x1, L.y0 + L.h]]);
+      frame.runs = runs;
+    });
+    const hudLabel = (content, o) => vlabel(content, Object.assign({ space: 'hud', z: z + 1, size: sizePx() }, o));
+    const headLabels = [];
+    const mkHead = (c) => {
+      const l = hudLabel(c.head, { at: () => { const it = itemOf(c); return it ? [it.cx, layout().y0 + layout().rowH / 2] : [-999, -999]; }, color: '#FFFFFF' });
+      l.addUpdater(() => { l.size = sizePx(); l.vis = visible(c) ? Math.min(1, c.k) : 0; });
+      headLabels.push(l); return l;
+    };
+    const cellLabel = (cell) => {
+      const l = hudLabel(cellText(cell), { align: 'right', at: () => { const it = itemOf(cell.col), L = layout(); return it ? [it.x1 - L.pad * it.col.k, L.rowY(cell.i) + L.rowH / 2] : [-999, -999]; } });
+      l.addUpdater(() => {
+        const c = cellText(cell); if (c !== l.content) l.setContent(c);
+        l.size = sizePx();
+        l.color = cell.v === null || cell.v === undefined ? GRAY : cell.col.color;
+        l.vis = visible(cell.col) ? cell.alpha * layout().rowA(cell.i) * Math.min(1, cell.col.k) : 0;
+      });
+      return l;
+    };
+    const heads = new Map(), cellMobs = [];
+    const buildCol = (c) => { heads.set(c, mkHead(c)); for (const cell of c.cells) { cell.label = cellLabel(cell); cellMobs.push(cell.label); } };
+    cols.forEach(buildCol);
+    // marginal columns: a head, a gold curved arrow and a value between each pair of rows
+    const margMobs = [];
+    const margHead = (m) => {
+      const l = hudLabel(m.head, { at: () => { const it = layout().items.find((x) => x.m === m); return it ? [it.cx, layout().y0 + layout().rowH / 2] : [-999, -999]; }, color: m.color });
+      l.addUpdater(() => { l.size = sizePx(); l.vis = layout().items.some((x) => x.m === m) ? 1 : 0; });
+      m.headMob = l; return l;
+    };
+    const margGap = (m, i) => {
+      const where = () => { const L = layout(), it = L.items.find((x) => x.m === m); return it ? { it, y: L.rowY(i + 1), L } : null; };
+      const lab = hudLabel(gapText(m, i), { align: 'right', color: m.color, at: () => { const w = where(); return w ? [w.it.x1 - w.L.pad, w.y] : [-999, -999]; } });
+      const arr = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: m.color, width: 1.8, z: z + 1, cap: 'round' });
+      const alphaOf = () => { const L = layout(); return Math.min(L.rowA(i), L.rowA(i + 1)) * m.shown[i]; };
+      lab.addUpdater(() => {
+        const t = gapText(m, i); if (t !== lab.content) lab.setContent(t);
+        lab.size = sizePx() * (1 + 0.25 * m.pulse[i]); lab.vis = alphaOf();
+      });
+      arr.addUpdater(() => {
+        const w = where(); if (!w) { arr.pts = [[-999, -999], [-998, -999]]; return; }
+        const { it, L } = w, x = it.x0 + 7 * L.u, y = w.y, h = L.rowH * 0.3, pts = [];
+        for (let k = 0; k <= 10; k++) { const t = k / 10, yy = y - h + 2 * h * t, bulge = Math.sin(Math.PI * t) * 7 * L.u; pts.push([x + bulge, yy]); }
+        const e = pts[pts.length - 1], d = 3.2 * L.u;
+        pts.push([e[0] - d * 0.2, e[1] - d * 1.5], e.slice(), [e[0] + d * 1.2, e[1] - d * 0.9]);
+        arr.pts = pts; arr.style.strokeOpacity = alphaOf();
+      });
+      m.labels[i] = lab; m.arrows[i] = arr;
+      return [lab, arr];
+    };
+    margs.forEach((m) => { margMobs.push(margHead(m)); for (let i = 0; i < rows.length - 1; i++) margMobs.push(...margGap(m, i)); });
+    // the highlight
+    let hlMob = null;
+    const hlFrame = () => {
+      if (hlMob) return hlMob;
+      hlMob = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', closed: true, stroke: WHITE, width: 1.5, fill: WHITE, fillOpacity: 0.1, z: z - 1, join: 'miter', cap: 'butt' });
+      hlMob.addUpdater(() => { const L = layout(); if (hl == null) { hlMob.pts = [[-999, -999], [-998, -999], [-998, -998]]; return; } const y = L.rowY(rowIx(hl)); hlMob.pts = rectPtsOf({ x: L.x0, y, w: L.w, h: L.rowH }); hlMob.style.strokeOpacity = L.rowA(rowIx(hl)); });
+      return hlMob;
+    };
+    const rectPtsOf = (r) => [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
+    // the pager keys
+    const pagerMobs = [];
+    if (st.pager) {
+      for (const dir of [-1, 1]) {
+        const at = () => { const L = layout(); return [L.x0 + L.w + 0, L.y0 + L.rowH * (1 + L.n) * (dir < 0 ? 0.28 : 0.72)]; };
+        const ring = new E.Dot([0, 0], { space: 'hud', r: 15, style: { fill: '#000000', stroke: GRAY, width: 1.5 }, z: z + 2 });
+        const hit = new E.Dot([0, 0], { space: 'hud', r: 18, style: { fill: '#000000', fillOpacity: 0, stroke: 'none' }, hit: 'all', z: z + 4, attrs: { 'data-page': String(dir), role: 'button', tabindex: 0, 'aria-label': dir < 0 ? 'Previous row' : 'Next row' } });
+        const arrow = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: GRAY, width: 2.2, z: z + 3 });
+        for (const m of [ring, hit]) m.addUpdater(() => { const L = layout(), p = at(); m.p = [L.x0 - 24 * L.u, p[1]]; });
+        arrow.addUpdater(() => { const L = layout(), p = at(), x = L.x0 - 24 * L.u, y = p[1], s = 5 * L.u; arrow.pts = [[x - s, y + dir * s * 0.45], [x, y - dir * s * 0.45], [x + s, y + dir * s * 0.45]]; });
+        pagerMobs.push(ring, arrow, hit);
+        if (!hit.el) hit.el = hit.createEl();
+        let down = false;
+        const press = () => { KEY.down([ring.el, arrow.el], 3); down = true; };
+        const lift = () => { if (down) { KEY.up([ring.el, arrow.el]); down = false; } };
+        const go = () => T.page(dir);
+        hit.el.addEventListener('pointerdown', (e) => { e.preventDefault(); press(); go(); });
+        for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) hit.el.addEventListener(ev, lift);
+        hit.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); go(); } });
+        hit.el.addEventListener('keyup', lift);
+      }
+    }
+    const pagerOnly = () => pagerMobs;
+    T.pagerMobs = pagerMobs;
+    const allMobs = () => [frame, ...heads.values(), ...cellMobs, ...margMobs, ...(hlMob ? [hlMob] : []), ...pagerMobs];
+    Object.defineProperty(T, 'mobs', { get: allMobs, enumerable: true });
+
+    // ---- showing
+    const colMobs = (c) => [heads.get(c), ...c.cells.map((x) => x.label)];
+    T.show = (so = {}) => lazy(scene, (so.runTime ?? 0.8) + 0.6, () => {
+      const lag = so.lag ?? 0.08, rt = so.runTime ?? 0.8;
+      shownAll = true;
+      const heads2 = cols.map((c) => heads.get(c)), rowsM = rows.map((r, i) => cols.map((c) => c.cells[i].label));
+      const cellAnims = rowsM.map((ms) => E.AnimGroup(ms.map((m) => E.FadeIn(m, { runTime: 0.3 }))));
+      const extra = [];
+      for (const m of margs) extra.push(E.FadeIn(m.headMob, { runTime: 0.3 }));
+      for (const m of pagerMobs) extra.push(E.FadeIn(m, { runTime: 0.3 }));
+      return E.Succession([E.AnimGroup([E.Create(frame, { runTime: rt }), ...heads2.map((h) => E.FadeIn(h, { runTime: rt * 0.6 })), ...extra]), E.LaggedStart(cellAnims, { lagRatio: lag, runTime: 0.3 + lag * rows.length })]);
+    });
+    T.hide = () => fadeOnStage(scene, () => allMobs(), 0.4);
+
+    // ---- window
+    const bump = () => { version++; scene.requestRender(); };
+    const firstFor = (id) => clamp(rowIx(id) - 1, 0, Math.max(0, rows.length - windowN()));
+    T.scrollTo = (id, so = {}) => {
+      let f0 = 0, f1 = 0;
+      return anim(scene, so.runTime ?? 0.6, { begin: () => { f0 = first; f1 = firstFor(id); }, update: (a) => { first = lerp(f0, f1, a); bump(); }, finish: () => { first = firstFor(id); bump(); } });
+    };
+    T.window = () => { const n = windowN(); const f = Math.round(first); return [rows[Math.min(f, rows.length - 1)].id, rows[Math.min(f + n - 1, rows.length - 1)].id]; };
+    T.page = (dir) => { first = clamp(Math.round(first) + dir, 0, Math.max(0, rows.length - windowN())); bump(); return T; };
+    T.highlight = (id) => {
+      if (id == null) { hl = null; if (hlMob && hlMob.scene) scene.remove(hlMob); bump(); return T; }
+      rowIx(id); hl = id; const m = hlFrame(); if (!m.scene) scene.add(m); bump(); return T;
+    };
+    T.highlighted = () => hl;
+
+    // ---- filling
+    const cellAnim = (cell, v, rt) => {
+      let was = 0;
+      return anim(scene, rt, { begin: () => { cell.v = v; cell.alpha = 0; was = 1; bump(); }, update: (a) => { cell.alpha = a; scene.requestRender(); }, finish: () => { cell.v = v; cell.alpha = 1; bump(); } });
+    };
+    const valueFor = (c, i, v) => (v !== undefined ? v : c.values ? c.values[i] : undefined);
+    T.fill = (rowId, colId, value, so = {}) => {
+      const c = colOf(colId), i = rowIx(rowId), v = valueFor(c, i, value);
+      if (v === undefined || v === null) fail('table', `fill("${rowId}", "${colId}") has no value (give one or set the column's values)`);
+      return cellAnim(c.cells[i], v, so.runTime ?? 0.5);
+    };
+    T.fillCol = (colId, so = {}) => {
+      const c = colOf(colId), lag = so.lag ?? 0.1;
+      const todo = c.cells.filter((x) => x.v === null || x.v === undefined);
+      return lazy(scene, 0.5 + lag * todo.length, () => E.LaggedStart(todo.map((x) => cellAnim(x, valueFor(c, x.i), 0.5)), { lagRatio: lag, runTime: 0.5 + lag * todo.length }));
+    };
+    T.addCol = (spec) => {
+      const col = mkCol(spec, 0); col.cells = []; mkCells(col); cols.push(col); buildCol(col);
+      return anim(scene, 0.6, {
+        begin: () => { col.k = 0; if (shownAll) scene.add(...colMobs(col)); bump(); },
+        update: (a) => { col.k = a; bump(); },
+        finish: () => { col.k = 1; if (shownAll && !heads.get(col).scene) scene.add(...colMobs(col)); bump(); },
+      });
+    };
+    T.hideCol = (colId) => { const c = colOf(colId); c.hidden = true; c.k = 0; bump(); return T; };
+    T.value = (rowId, colId) => { const c = colOf(colId).cells[rowIx(rowId)]; return c.v; };
+    T.text = (rowId, colId) => cellText(colOf(colId).cells[rowIx(rowId)]);
+    T.cols = () => cols.filter((c) => visible(c)).map((c) => c.id);
+
+    // ---- marginal arrows
+    T.arrows = (id) => {
+      const m = margOf(id), n = m.shown.length;
+      const A = {};
+      const mobsOf = () => [m.headMob, ...m.labels, ...m.arrows].filter(Boolean);
+      const gapAnims = (to, lag) => lazy(scene, 0.4 + lag * n, () => {
+        const ms = [...new Set([...m.labels, ...m.arrows])];
+        const g = m.labels.map((l, i) => anim(scene, 0.4, { begin: () => { for (const x of [l, m.arrows[i]]) if (!x.scene && to) scene.add(x); }, update: (a) => { m.shown[i] = lerp(to ? 0 : 1, to, a); scene.requestRender(); }, finish: () => { m.shown[i] = to; if (to) { for (const x of [l, m.arrows[i]]) if (!x.scene) scene.add(x); } scene.requestRender(); } }));
+        return E.LaggedStart(g, { lagRatio: lag, runTime: 0.4 + lag * n });
+      });
+      A.show = (so = {}) => gapAnims(1, so.lag ?? 0.12);
+      A.hide = () => gapAnims(0, 0.05);
+      A.set = (i, tex) => { m.texts[i] = tex; bump(); return A; };
+      A.flash = (i) => anim(scene, 0.8, { update: (a) => { m.pulse[i] = a; scene.requestRender(); }, finish: () => { m.pulse[i] = 0; scene.requestRender(); } }, { rateFunc: E.rate.thereAndBack });
+      A.value = (i) => m.vals()[i];
+      A.text = (i) => gapText(m, i);
+      A.mobs = mobsOf();
+      Object.defineProperty(A, 'mobs', { get: mobsOf });
+      return A;
+    };
+
+    // ---- cells as stage px
+    T.cell = (rowId, colId) => {
+      const L = layout(), c = colOf(colId), it = itemOf(c), i = rowIx(rowId);
+      if (!it) return null;
+      return { x: it.x0, y: L.rowY(i), w: it.w, h: L.rowH };
+    };
+    T.rows = () => rows.map((r) => r.id);
+    T.rect = () => { const L = layout(); return { x: L.x0, y: L.y0, w: L.w, h: L.h }; };
+    T.region = (pad = 0) => hudBox(scene, T.rect(), pad);
+    T.inset = () => {
+      const L = layout(), u = L.u, A = L.A;
+      if (L.where === 'right') return { right: A.right - L.x0 + 16 * u + (st.pager ? 30 * u : 0) };
+      return { top: L.y0 + L.h - A.top + 10 * u };
+    };
+    let marks = new Map();
+    T.mark = (rowId, colId) => {
+      const key = rowId + '/' + colId;
+      if (marks.has(key)) return T;
+      const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', closed: true, stroke: TRUTH, width: 2, z: z + 2, join: 'miter', cap: 'butt' });
+      m.addUpdater(() => { const r = T.cell(rowId, colId); if (!r) { m.pts = [[-999, -999], [-998, -999], [-998, -998]]; return; } const L = layout(); m.pts = rectPtsOf({ x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }); m.style.strokeOpacity = L.rowA(rowIx(rowId)); });
+      marks.set(key, m); scene.add(m); scene.requestRender();
+      return T;
+    };
+    let strikes = new Map();
+    T.strike = (rowId, colId, so = {}) => {
+      const key = rowId + '/' + colId;
+      let m = strikes.get(key);
+      if (!m) {
+        m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: GRAY, width: 2.5, z: z + 3 });
+        m.addUpdater(() => { const r = T.cell(rowId, colId); if (!r) return; const p = 5 * ui(scene); m.pts = [[r.x + p, r.y + r.h * 0.72], [r.x + r.w - p, r.y + r.h * 0.28]]; });
+        strikes.set(key, m);
+      }
+      return lazy(scene, so.runTime ?? 0.6, () => E.Create(m, { runTime: so.runTime ?? 0.6 }));
+    };
+
+    // ---- drops: the c-cell's text flies to a data point and shrinks into a dot that stays
+    const dropped = new Map();
+    const pointOf = (rowId, spec) => (typeof spec === 'number' ? spec : valueOfCell(rowId, spec));
+    const dropTo = (cellRectFn, text, color, ax, pt, name, store) => {
+      let fly = null, D = null, done = false, from = [0, 0];
+      const make = () => { D = ax.dots([pt], { color, names: name ? [name] : [] }); store(D); return D; };
+      const end = () => scene.cam.toScreen(ax.w(pt));
+      return anim(scene, 0.9, {
+        begin: () => {
+          const r = cellRectFn(); from = r ? [r.x + r.w - 8 * ui(scene), r.y + r.h / 2] : [scene.size.w / 2, scene.size.h / 2];
+          fly = vlabel(text, { space: 'hud', at: () => from, size: sizePx(), color, z: z + 5 });
+          scene.add(fly); if (!D) make();
+        },
+        update: (a) => { const e = end(), k = a * a * (3 - 2 * a); fly.at = [lerp(from[0], e[0], k), lerp(from[1], e[1], k)]; fly.scale = lerp(1, 0.35, k); fly.vis = 1 - Math.max(0, (a - 0.7) / 0.3); scene.requestRender(); },
+        finish: () => {
+          if (done) return; done = true;
+          if (fly && fly.scene) scene.remove(fly);
+          if (!D) make();
+          if (!D.dots[0].scene) scene.add(...D.mobs);
+          scene.requestRender();
+        },
+      });
+    };
+    const store = (key) => (D) => { if (!dropped.has(key)) dropped.set(key, []); dropped.get(key).push(D); };
+    T.drop = (rowId, ax, o = {}) => {
+      const qv = pointOf(rowId, o.q ?? cols[0].id), cv = pointOf(rowId, o.c);
+      if (!Number.isFinite(qv) || !Number.isFinite(cv)) fail('table', `drop("${rowId}") has no number for ${Number.isFinite(qv) ? 'c' : 'q'}`);
+      const col = colOf(o.c), color = o.color ?? col.color;
+      return dropTo(() => T.cell(rowId, o.c), cellText(col.cells[rowIx(rowId)]), color, ax, [qv, cv], o.name, store(o.c));
+    };
+    T.dropAll = (ax, o = {}) => {
+      const lag = o.lag ?? 0.15, ids = rows.map((r) => r.id).filter((id) => Number.isFinite(pointOf(id, o.q ?? cols[0].id)) && Number.isFinite(pointOf(id, o.c)));
+      return lazy(scene, 0.9 + lag * ids.length, () => E.LaggedStart(ids.map((id, k) => T.drop(id, ax, { q: o.q, c: o.c, color: o.color, name: o.names ? o.names[k] : undefined })), { lagRatio: lag, runTime: 0.9 + lag * ids.length }));
+    };
+    T.dropArrow = (marginalId, i, ax, o = {}) => {
+      const m = margOf(marginalId), qcol = colOf(m.of), colQ = cols[0], vals = m.vals();
+      const qa = valueOfCell(rows[i].id, colQ.id), qb = valueOfCell(rows[i + 1].id, colQ.id);
+      return dropTo(() => { const L = layout(), it = L.items.find((x) => x.m === m); if (!it) return null; return { x: it.x0, y: L.rowY(i + 1) - L.rowH / 2, w: it.w, h: L.rowH }; }, gapText(m, i), o.color ?? m.color, ax, [(qa + qb) / 2, vals[i]], null, store('marginal:' + marginalId));
+    };
+    T.dropped = (colId) => {
+      const list = dropped.get(colId) || [], D = {};
+      D.dots = list.flatMap((d) => d.dots); D.names = list.flatMap((d) => d.names);
+      Object.defineProperty(D, 'mobs', { get: () => list.flatMap((d) => d.mobs), enumerable: true });
+      D.dot = (i) => D.dots[i]; D.hide = () => fadeOnStage(scene, () => D.mobs, 0.4);
+      return D;
+    };
+    T.destroy = () => { scene.remove(...allMobs(), ...marks.values(), ...strikes.values()); };
+    return T;
+  }
+  MICRO.table = table;
+
+  // ------------------------------------------------------------ guess mode, shared by cursor and priceLine
+  // X gets draft / setDraft / judge / reveal / judged (the W widget contract); `cfg` says how to draw the truth.
+  const YELLOW_NOTE = 'the yellow line is the learner\'s guess';
+  function guessApi(scene, X, cfg) {
+    let draftVal, judgedState = null, truthMobs = [], glyph = null;
+    Object.defineProperty(X, 'draft', { get: () => draftVal, set: (v) => { draftVal = v; }, enumerable: true, configurable: true });
+    X.onChange = null;
+    const commit = (v) => { draftVal = v; if (X.onChange) X.onChange(v); };
+    cfg.handle.on('release', (ev) => { if (cfg.muted()) return; commit(cfg.valueOf(ev)); });
+    X.setDraft = (v) => {
+      if (v === undefined || v === null) return X;
+      cfg.place(v);
+      draftVal = cfg.current();
+      if (X.onChange) X.onChange(draftVal);
+      return X;
+    };
+    X.judge = (truth, tol = 0) => (draftVal !== undefined && Math.abs(draftVal - truth) <= tol + 1e-9 ? 'right' : 'wrong');
+    X.judged = () => judgedState;
+    X.reveal = (truth, ro = {}) => {
+      const tol = ro.tol ?? 0, rt = ro.runTime ?? 1;
+      return lazy(scene, rt + 0.6, () => {
+        truthMobs = cfg.truth(truth, ro);
+        glyph = null;
+        const verdict = draftVal === undefined ? null : X.judge(truth, tol);
+        const parts = [E.AnimGroup(truthMobs.filter((m) => !m.isLabel).map((m) => E.Create(m, { runTime: rt })))];
+        const labs = truthMobs.filter((m) => m.isLabel);
+        if (labs.length) parts.push(E.AnimGroup(labs.map((m) => E.Write(m, { runTime: 0.5 }))));
+        if (verdict === 'right' || (verdict === 'wrong' && ro.markWrong)) {
+          glyph = W.mark(cfg.current ? cfg.markAt() : [0, 0], verdict === 'right', { dx: 26 * ui(scene), dy: -24 * ui(scene), size: 22 });
+          glyph.addUpdater(() => { glyph.at = cfg.markAt(); });
+          parts.push(E.FadeIn(glyph, { runTime: 0.4 }));
+        }
+        const tail = anim(scene, 0.01, { finish: () => { judgedState = verdict; } });
+        return E.Succession([...parts, tail]);
+      });
+    };
+    Object.defineProperty(X, 'truthMobs', { get: () => [...truthMobs, glyph].filter(Boolean), enumerable: true });
+  }
+
+  // ------------------------------------------------------------ cursor: the quantity cursor
+  const KEY_COLOR = (k) => COLORS[k] ?? WHITE;
+  const PER_UNIT = new Set(['mc', 'avc', 'atc', 'afc']);
+  function cursor(target, opts = {}) {
+    const U = target.units || target, T0 = target.units ? target.totals : null, scene = U.scene;
+    if (!U || typeof U.w !== 'function') fail('cursor', 'target is an axes or a panels');
+    const st = Object.assign({ id: 'q', snap: 0, guess: false, marks: [], readout: [], readoutPlace: 'auto', compare: null, gap: null, chord: null, trend: null, keyStep: null, color: null }, opts);
+    const S = st.schedule || null;
+    const win0 = U.window();
+    const range = st.range || win0.q.slice();
+    const tableQs = () => { if (!S || !S.rows) fail('cursor', "snap: 'table' needs a schedule"); return S.rows.map((r) => (r.l !== undefined ? r.l : r.q)); };
+    const snapQ = (q) => {
+      q = clamp(q, range[0], range[1]);
+      if (st.snap === 'table') { const qs = tableQs(); q = qs.reduce((b, v) => (Math.abs(v - q) < Math.abs(b - q) ? v : b), qs[0]); }
+      else if (st.snap > 0) q = clamp(Math.round(q / st.snap) * st.snap, range[0], range[1]);
+      return Math.round(q * 1e9) / 1e9;
+    };
+    const valueAt = (k, q) => (typeof k === 'string' ? (S ? S.at(k, q) : NaN) : k.fn(q));
+    const axOf = (k, o) => (o && o.ax) || (typeof k === 'string' && TOTALS.has(k) && T0 ? T0 : U);
+    const cur = { id: st.id };
+    let q = snapQ(st.q ?? range[0]), muted = false;
+    const listeners = { change: [], release: [] };
+    // ---- the handle rides on the per-unit panel's quantity axis
+    const yAxis = () => U.box()[1];
+    const wx = (v) => U.w([v, U.window().c[0]])[0];
+    const stepData = () => st.keyStep ?? (st.snap === 'table' ? Math.min(...tableQs().slice(1).map((v, i) => v - tableQs()[i]).filter((d) => d > 0), 1e9) : st.snap > 0 ? st.snap : 0.1);
+    const proj = (p) => p;
+    proj.param = (p) => snapQ(U.d([p[0], yAxis()])[0]);
+    proj.at = (v) => [wx(v), yAxis()];
+    proj.tangent = () => [1, 0];
+    proj.away = () => -90;
+    proj.snapWorld = () => Math.abs(wx(range[0] + stepData()) - wx(range[0]));
+    const text = (v) => MICRO.fmt(v, { kind: 'num' }).replace('$', '');
+    const rowDefs = st.readout.map((r) => {
+      const src = r.value ?? r.id, kind = r.fmt ?? (typeof src === 'string' && PER_UNIT.has(src) ? 'cents' : 'money');
+      return { id: r.id, tex: r.tex ?? keyTex(r.id), color: r.color ?? (typeof src === 'string' ? KEY_COLOR(src) : WHITE), kind, src };
+    });
+    const rowNum = (r, v) => (typeof r.src === 'string' ? S.at(r.src, v) : r.src(v));
+    const rowTex = (r, v) => { const x = rowNum(r, v); return Number.isFinite(x) ? (typeof r.kind === 'function' ? r.kind(x) : MICRO.fmtTex(x, { kind: r.kind })) : '\\text{–}'; };
+    const rowPlain = (r, v) => { const x = rowNum(r, v); return Number.isFinite(x) ? (typeof r.kind === 'function' ? String(x) : MICRO.fmt(x, { kind: r.kind })) : 'n/a'; };
+    const vtext = (p) => { const v = proj.param(p); return [`Q = ${text(v)}`, ...rowDefs.filter((r) => r.id !== 'q').slice(0, 3).map((r) => `${plain(r.tex)} ${rowPlain(r, v)}`)].join(', '); };
+    const H = CH10.handle(scene, proj.at(q), { id: st.id, project: proj, value: (p) => proj.param(p), valueText: vtext, z: 20 });
+    cur.handle = H;
+    H.on('change', (ev) => { q = ev.value; if (muted) return; for (const f of listeners.change) f({ q }); });
+    H.on('release', (ev) => { if (muted) return; for (const f of listeners.release) f({ q: ev.value, moved: ev.moved }); });
+    // ---- the vertical line, on each panel
+    const lineColor = st.guess ? GUESS : st.color ?? WHITE;
+    const panelsList = T0 ? [U, T0] : [U];
+    const lines = panelsList.map((A) => {
+      const m = new E.PathMob([[0, 0], [1, 0]], { stroke: lineColor, width: 2, z: 6, cap: 'butt' });
+      m.addUpdater(() => { const w = A.window(), inside = q >= w.q[0] - 1e-9 && q <= w.q[1] + 1e-9; m.pts = [A.w([q, w.c[0]]), A.w([q, w.c[1]])]; m.style.strokeOpacity = inside ? 1 : 0; });
+      return m;
+    });
+    // ---- marks: a dot on each curve at q
+    const dots = st.marks.map((k) => {
+      const A = axOf(k, k), color = typeof k === 'string' ? KEY_COLOR(k) : k.color ?? WHITE;
+      const d = new E.Dot([0, 0], { r: 5, style: { fill: color, stroke: 'none' }, z: 9 });
+      d.addUpdater(() => { const v = valueAt(k, q); d.p = Number.isFinite(v) ? A.w([q, v]) : [-1e4, -1e4]; });
+      return d;
+    });
+    // ---- readout and the compare chip
+    const R = rowDefs.length ? CH10.readout(scene, rowDefs.map((r) => ({ id: r.id, tex: r.tex, color: r.color, value: () => rowTex(r, q) })), { place: st.readoutPlace, size: scene.size.w < 700 ? 17 : 20 }) : null;
+    cur.readout = R;
+    const cmpKeys = st.compare;
+    let chip = null;
+    const cmpSign = () => { const a = valueAt(cmpKeys[0], q), b = valueAt(cmpKeys[1], q), m = Math.max(Math.abs(a), Math.abs(b)); return !Number.isFinite(a) || !Number.isFinite(b) ? '?' : Math.abs(a - b) <= 0.005 * m ? '=' : a < b ? '<' : '>'; };
+    const nameOf = (k) => (typeof k === 'string' ? k.toUpperCase() : k.name || '');
+    if (cmpKeys) {
+      const tint = (k) => `{\\color{${KEY_COLOR(typeof k === 'string' ? k : '')}}\\mathrm{${nameOf(k)}}}`;
+      chip = vlabel('', { space: 'hud', size: scene.size.w < 700 ? 17 : 20, color: WHITE, z: 40, align: 'left', valign: 'top', attrs: { 'data-compare': st.id } });
+      chip.addUpdater(() => {
+        const c = `${tint(cmpKeys[0])}\\ ${cmpSign() === '<' ? '<' : cmpSign() === '>' ? '>' : cmpSign()}\\ ${tint(cmpKeys[1])}`;
+        if (c !== chip.content) chip.setContent(c);
+        chip.size = scene.size.w < 700 ? 17 : 20;
+        const u = ui(scene), m = measureTex(chip.content, chip.size * u), A = area(scene);
+        let x, y;
+        if (R) {
+          const rs = R.rows().map((id) => R.rect(id)), bot = Math.max(...rs.map((r) => r.y + r.h)), left = Math.min(...rs.map((r) => r.x));
+          const right = R.inset().right !== undefined;
+          y = bot + 10 * u; x = right ? left : A.left + (A.w - m.w) / 2;
+        } else { x = A.right - m.w - 12 * u; y = A.top + 8 * u; }
+        chip.at = [x, y];
+      });
+    }
+    cur.compareText = () => (cmpKeys ? `${nameOf(cmpKeys[0])} ${cmpSign()} ${nameOf(cmpKeys[1])}` : '');
+    // ---- a brace between two curves
+    let gap = null;
+    if (st.gap) {
+      const [hi, lo, go = {}] = st.gap, A = axOf(hi, null);
+      gap = A.brace(() => q, () => valueAt(lo, q), () => valueAt(hi, q), { color: go.color ?? WHITE, label: ' ' });
+      gap.label.addUpdater(() => { const d = valueAt(hi, q) - valueAt(lo, q), c = `${go.label ? go.label + '=' : ''}${Number.isFinite(d) ? MICRO.fmtTex(d, { kind: 'cents' }) : ''}`; if (c !== gap.label.content) gap.label.setContent(c); });
+    }
+    // ---- a chord of a totals curve, with its run and rise
+    let chord = null;
+    if (st.chord) {
+      const key = st.chord.key, run = st.chord.run ?? 1, A = axOf(key, null);
+      const pa = () => [q - run / 2, valueAt(key, q - run / 2)], pb = () => [q + run / 2, valueAt(key, q + run / 2)];
+      const legs = A.legs(pa, pb, { run: { color: GRAY, label: ({ run: r }) => MICRO.fmtTex(r, { kind: 'num' }).replace('\\$', '') }, rise: { color: KEY_COLOR(key), label: ({ rise }) => MICRO.fmtTex(rise, { kind: 'money', sign: true }) } });
+      const line = new E.PathMob([[0, 0], [1, 0]], { stroke: st.chord.color ?? WHITE, width: 2, z: 7, cap: 'round' });
+      line.addUpdater(() => { const a = A.w(pa()), b = A.w(pb()); line.pts = [[a[0] - (b[0] - a[0]) * 0.35, a[1] - (b[1] - a[1]) * 0.35], [b[0] + (b[0] - a[0]) * 0.35, b[1] + (b[1] - a[1]) * 0.35]]; });
+      chord = { legs, line, mobs: [...legs.mobs, line] };
+    }
+    // ---- a trend arrow at a curve's dot
+    let trend = null;
+    if (st.trend) {
+      const key = st.trend, A = axOf(key, null), color = KEY_COLOR(key);
+      const base = () => A.w([q, valueAt(key, q)]);
+      const dir = () => { const e = 1e-3 * (A.window().q[1] - A.window().q[0]), a = scene.cam.toScreen(A.w([q - e, valueAt(key, q - e)])), b = scene.cam.toScreen(A.w([q + e, valueAt(key, q + e)])); const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [dx / L, -dy / L]; };
+      const tip = () => { const b = base(), d = dir(), k = pxW(scene, 34); return [b[0] + d[0] * k, b[1] + d[1] * k]; };
+      const shaft = new E.PathMob([[0, 0], [1, 0]], { stroke: color, width: 2.5, z: 6, cap: 'round' });
+      shaft.addUpdater(() => { const b = base(), d = dir(), k = pxW(scene, 8); shaft.pts = [[b[0] + d[0] * k, b[1] + d[1] * k], tip()]; });
+      const head = W.chevron(tip, dir, { stroke: color, width: 2.5, z: 6, len: 9 });
+      trend = { mobs: [shaft, head] };
+    }
+    // ---- the mobs
+    const own2 = () => [...lines, ...dots, ...H.mobs, chip, gap && gap.mobs, chord && chord.mobs, trend && trend.mobs].flat().filter(Boolean);
+    Object.defineProperty(cur, 'mobs', { get: () => [...own2(), ...(R ? R.mobs : []), ...(cur.truthMobs || [])], enumerable: true });
+    scene.add(...lines, ...dots, ...[chip, ...(gap ? gap.mobs : []), ...(chord ? chord.mobs : []), ...(trend ? trend.mobs : [])].filter(Boolean));
+    // ---- state
+    cur.q = () => q;
+    cur.setQ = (v) => { muted = true; try { H.setDraft(proj.at(snapQ(v))); } finally { muted = false; } q = snapQ(v); scene.requestRender(); return cur; };
+    cur.toQ = (v, so = {}) => {
+      let q0 = 0, q1 = 0;
+      return anim(scene, so.runTime ?? 1.2, {
+        begin: () => { q0 = q; q1 = snapQ(v); },
+        update: (a) => { muted = true; try { H.setDraft(proj.at(lerp(q0, q1, a))); } finally { muted = false; } },
+        finish: () => { cur.setQ(snapQ(v)); },
+      });
+    };
+    cur.on = (kind, fn) => { if (!listeners[kind]) fail('cursor', `no event "${kind}"`); listeners[kind].push(fn); return cur; };
+    Object.defineProperty(cur, 'releases', { get: () => H.releases.map((r) => ({ q: r.value, moved: r.moved })), enumerable: true });
+    cur.lock = () => { H.lock(); return cur; };
+    cur.unlock = () => { H.unlock(); return cur; };
+    Object.defineProperty(cur, 'locked', { get: () => H.locked, enumerable: true });
+    cur.show = (so = {}) => lazy(scene, so.runTime ?? 0.6, () => {
+      const off = [...lines, ...dots, ...H.mobs, chip, ...(gap ? gap.mobs : []), ...(chord ? chord.mobs : []), ...(trend ? trend.mobs : [])].filter((m) => m && !m.scene);
+      return E.AnimGroup([off.length && E.FadeIn(off, { runTime: so.runTime ?? 0.6 }), R && E.FadeIn(R.mobs.filter((m) => !m.scene), { runTime: so.runTime ?? 0.6 })].filter(Boolean));
+    });
+    cur.hide = () => fadeOnStage(scene, () => cur.mobs, 0.4);
+    cur.region = (pad = 0.4) => { const a = lines.length ? lines.map((l) => l.pts).flat() : [H.p()]; const p = H.p(); const xs = [...a.map((v) => v[0]), p[0]], ys = [...a.map((v) => v[1]), p[1]]; return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad]; };
+    cur.inset = () => {
+      const a = R ? R.inset() : {};
+      if (chip) {
+        const u = ui(scene), m = measureTex(chip.content, chip.size * u);
+        if (a.top !== undefined) a.top += m.h + 10 * u; else if (a.right === undefined) a.right = m.w + 28 * u;
+      }
+      return a;
+    };
+    cur.destroy = () => { scene.remove(...cur.mobs); };
+    if (st.guess) {
+      guessApi(scene, cur, {
+        handle: H, muted: () => muted, valueOf: (ev) => ev.value, current: () => q,
+        place: (v) => cur.setQ(v), markAt: () => H.p(),
+        truth: (truth, ro) => {
+          const out = panelsList.map((A) => {
+            const m = new E.PathMob([[0, 0], [1, 0]], { stroke: TRUTH, width: 2.5, z: 5, cap: 'butt' });
+            m.addUpdater(() => { const w = A.window(); m.pts = [A.w([truth, w.c[0]]), A.w([truth, w.c[1]])]; });
+            return m;
+          });
+          if (ro.label) {
+            const l = placed(scene, ro.label, () => U.w([truth, U.window().c[1]]), 90, { size: 18, color: TRUTH, z: 9, gap: 8 });
+            l.isLabel = true; out.push(l);
+          }
+          return out;
+        },
+      });
+    }
+    return cur;
+  }
+  MICRO.cursor = cursor;
+
   root.MICRO = MICRO;
 })(typeof window !== 'undefined' ? window : globalThis);

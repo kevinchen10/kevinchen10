@@ -18,7 +18,7 @@ const MICRO = require('../src/micro.js');
 
 const close = (a, b, eps = 1e-6, msg = '') => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} is not ${b} (eps ${eps})`);
 const closeV = (p, q, eps = 1e-6, msg = '') => { assert.equal(p.length, q.length, msg); p.forEach((x, i) => close(x, q[i], eps, `${msg} [${i}]`)); };
-const BEAT = { family: 0, single: 1, scratch: 2 };
+const BEAT = { family: 0, single: 1, cursor: 2, table: 3, guess: 4, scratch: 5 };
 let browser, base;
 before(async () => {
   base = mkdtempSync(join(tmpdir(), 'micro-fixture-'));
@@ -178,7 +178,7 @@ test('MICRO.axes: setWindow and moveTo move everything drawn from data; finish()
   await h.ctx.close();
 });
 
-for (const beat of ['family', 'single']) {
+for (const beat of ['family', 'single', 'table']) {
   test(`MICRO instant replay: finish() on never-played animations gives the picture the played ones give (${beat})`, async () => {
     const h = await open('laptop125', { beat: BEAT.scratch });
     await h.ev(SNAP);
@@ -211,3 +211,197 @@ test('MICRO.axes: tick numbers that would touch are thinned, on a phone too', as
     await h.ctx.close();
   }
 });
+
+// ---------------------------------------------------------------- the table
+test('MICRO.table: the marginal column, the pager, fill, drop (never played, finish() only), and a window that scrolls', async () => {
+  const h = await open('laptop125', { beat: BEAT.table });
+  const r = await h.ev(() => {
+    const T = __t.T, S = __t.S;
+    const cell = (id, c) => T.text(id, c);
+    const out = { cols: T.cols(), win: T.window(), atc4: cell('r4', 'atc'), tc4: cell('r4', 'tc'), mc: __t.T.arrows('mc').text(2), mcv: __t.T.arrows('mc').value(2) };
+    const dots = T.dropped('tc').dots, dm = T.dropped('marginal:mc').dots;
+    const spot = (d) => { const e = d.el.getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; };
+    out.dot = dots.length && spot(dots[0]); out.dotWant = scene.cam.toScreen(__t.ax.w([4, 300]));
+    out.dm = dm.length && spot(dm[0]); out.dmWant = scene.cam.toScreen(__t.ax.w([2.5, 60]));
+    out.hl = T.highlighted();
+    out.rect = T.rect(); out.size = scene.size;
+    return out;
+  });
+  assert.deepEqual(r.cols, ['q', 'tc', 'atc']);
+  assert.equal(r.atc4, '\\$75.00');
+  assert.equal(r.tc4, '\\$300');
+  assert.equal(r.mc, '+\\$60');
+  close(r.mcv, 60);
+  assert.equal(r.hl, 'r4');
+  assert.ok(r.dot, 'a dot was dropped');
+  closeV(r.dot, r.dotWant, 0.5, 'dot at (4, 300)');
+  closeV(r.dm, r.dmWant, 0.5, 'marginal dot at (2.5, 60)');
+  assert.ok(r.rect.x + r.rect.w <= r.size.w && r.rect.y + r.rect.h <= r.size.h && r.rect.x >= 0 && r.rect.y >= 0, 'table on stage');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+for (const vp of ['laptop125', 'phone360']) {
+  test(`MICRO.table at ${vp}: row and column limits, cells on stage, pager keys scroll one row`, async () => {
+    const h = await open(vp, { beat: BEAT.table });
+    const r = await h.ev(() => {
+      const T = __t.T, S = scene.size;
+      const live = T.mobs.filter((m) => m.scene && m.el && m.content !== undefined && m.vis > 0 && m.style.opacity > 0.01);
+      const boxes = live.map((m) => { const b = m.el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, c: m.content }; }).filter((b) => b.w > 0);
+      const cells = [];
+      for (const id of T.rows()) for (const c of ['q', 'tc', 'atc']) { const rc = T.cell(id, c); if (rc) cells.push([id, c, rc]); }
+      return { cols: T.cols(), win: T.window(), boxes, S, rows: new Set(boxes.map((b) => Math.round(b.y / 4))).size, rect: T.rect() };
+    });
+    assert.ok(r.cols.length <= (vp === 'phone360' ? 3 : 4));
+    for (const b of r.boxes) assert.ok(b.x >= -1 && b.y >= -1 && b.x + b.w <= r.S.w + 1 && b.y + b.h <= r.S.h + 1, `${vp}: label ${b.c} on stage ${JSON.stringify(b)}`);
+    const nrows = await h.ev(() => { const T = __t.T; return T.rows().filter((id) => { const rc = T.cell(id, 'q'); return rc && rc.y >= T.rect().y + 1 && rc.y + rc.h <= T.rect().y + T.rect().h + 1; }).length; });
+    assert.ok(nrows <= (vp === 'phone360' ? 3 : 4), `${vp}: ${nrows} rows inside the frame`);
+    // pager: the keys exist and scroll one row
+    const before = r.win;
+    await h.ev(() => { document.querySelector('[data-page="1"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.querySelector('[data-page="1"]').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); });
+    await frames(h);
+    const after = await h.ev(() => __t.T.window());
+    assert.notDeepEqual(after, before, 'the window moved');
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+test('MICRO.table: drop(...) never played, then finish(), leaves a dot at the data point (4, 75)', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const f = __FIG.table(scene);
+    scene.frameNow(f.region);
+    f.steps[0]().finish(); f.steps[1]().finish();
+    const ax = f.objs.ax, T = f.objs.T;
+    const a = ax.window();
+    ax.setWindow({ c: [0, 150] }, { runTime: 0.01 }).finish();
+    T.drop('r4', ax, { q: 'q', c: 'atc' }).finish();
+    scene.render();
+    const d = T.dropped('atc').dots[0], e = d.el.getBoundingClientRect();
+    return { got: [e.x + e.width / 2, e.y + e.height / 2], want: scene.cam.toScreen(ax.w([4, 75])), n: T.dropped('atc').dots.length };
+  });
+  assert.equal(r.n, 1);
+  closeV(r.got, r.want, 0.5);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+// ---------------------------------------------------------------- the cursor
+for (const vp of ['laptop125', 'phone360']) {
+  test(`MICRO.cursor at ${vp}: snap 0.25, a drag to world x = 5.455 gives q = 6 and the readout AVC $27.00; keys step; aria`, async () => {
+    const h = await open(vp, { beat: BEAT.cursor });
+    await h.ev(() => { __t.cur.setQ(2); });
+    const from = await handleAt(h, 'q');
+    const to = await h.ev(() => scene.cam.toScreen([5.455, 0]));
+    await drag(h, from, to);
+    await frames(h);
+    const r = await h.ev(() => {
+      const c = __t.cur, chip = document.querySelector('[data-compare]'), el = document.querySelector('[data-handle="q"]');
+      return { q: c.q(), avc: c.readout.value('avc'), mc: c.readout.value('mc'), qv: c.readout.value('q'), cmp: c.compareText(), chip: chip && chip.textContent, role: el.getAttribute('role'), vt: el.getAttribute('aria-valuetext'), rel: c.releases };
+    });
+    assert.equal(r.q, 6);
+    assert.equal(r.avc, '\\$27.00');
+    assert.equal(r.mc, '\\$27.00');
+    assert.equal(r.qv, '6');
+    assert.equal(r.cmp, 'MC < ATC');
+    assert.ok(r.chip && /MC/.test(r.chip) && /ATC/.test(r.chip), `chip text ${r.chip}`);
+    assert.equal(r.role, 'slider');
+    assert.match(r.vt, /^Q = 6, AVC \$27\.00/);
+    assert.equal(r.rel.length, 1); assert.equal(r.rel[0].q, 6); assert.equal(r.rel[0].moved, true);
+    // arrow keys step by the snap (keyStep), Shift by five; a key up is a release
+    await h.ev(() => document.querySelector('[data-handle="q"]').focus());
+    await h.page.keyboard.press('ArrowRight');
+    assert.equal(await h.ev(() => __t.cur.q()), 6.25);
+    await h.page.keyboard.press('Shift+ArrowLeft');
+    assert.equal(await h.ev(() => __t.cur.q()), 5);
+    assert.equal(await h.ev(() => __t.cur.releases.length), 3);
+    // the dots follow: AVC dot is on the AVC curve at q = 5
+    const d = await h.ev(() => { const c = __t.cur, want = scene.cam.toScreen(__t.ax.w([5, __t.S.at('avc', 5)])); const dot = c.mobs.filter((m) => m.r === 5 && m.el); const near = dot.map((m) => { const b = m.el.getBoundingClientRect(); return Math.hypot(b.x + b.width / 2 - want[0], b.y + b.height / 2 - want[1]); }); return Math.min(...near); });
+    assert.ok(d < 1, `a mark dot sits on AVC at q = 5 (${d})`);
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+test('MICRO.cursor: setQ is silent, toQ sweeps without events, and finish() lands exactly', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const f = __FIG.cursor(scene);
+    scene.frameNow(f.region, { insets: f.inset() });
+    const ev = [];
+    f.objs.cur.on('change', (e) => ev.push(['c', e.q])).on('release', (e) => ev.push(['r', e.q]));
+    f.steps[0]().finish(); f.steps[4]().finish();
+    f.objs.cur.setQ(7.1);
+    const a = f.objs.cur.q();
+    f.objs.cur.toQ(3.3).finish();
+    return { a, b: f.objs.cur.q(), ev, h: f.objs.cur.handle.p(), want: f.objs.ax.w([3.25, 0]) };
+  });
+  assert.equal(r.a, 7);
+  assert.equal(r.b, 3.25);
+  assert.deepEqual(r.ev, []);
+  closeV(r.h, r.want, 1e-9);
+  await h.ctx.close();
+});
+
+// ---------------------------------------------------------------- guess mode
+for (const [guess, mark] of [[6, true], [4, false]]) {
+  test(`MICRO.cursor guess mode: Continue unlocks on the first release; reveal(6, { tol: 0.5 }) with q = ${guess} ${mark ? 'shows a check' : 'shows no mark'}`, async () => {
+    const h = await open('laptop125', { beat: BEAT.guess, state: 'asking' });
+    await h.ev(() => { window.__truth = 6; });
+    assert.equal(await h.ev(() => __t.cur.draft), undefined);
+    assert.equal(await h.locked(), true);
+    const from = await handleAt(h, 'q');
+    const to = await h.ev((g) => scene.cam.toScreen([g * 10 / 11, 0]), guess);
+    await drag(h, from, to);
+    await frames(h);
+    assert.equal(await h.locked(), false, 'Continue is open after a release');
+    assert.equal(await h.ev(() => __t.cur.draft), guess);
+    await h.next();
+    await h.page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 20000 });
+    const r = await h.ev(() => {
+      const c = __t.cur, glyphs = c.truthMobs.filter((m) => m.d !== undefined);
+      return { judged: c.judged(), glyphs: glyphs.length, stroke: glyphs.map((g) => g.style.stroke), truthLine: c.truthMobs.some((m) => m.style && m.style.stroke === '#58C4DD'), line: c.mobs.some((m) => m.style && m.style.stroke === '#FFFF00') };
+    });
+    assert.equal(r.judged, mark ? 'right' : 'wrong');
+    assert.equal(r.glyphs, mark ? 1 : 0, 'a check only for a right guess; never a cross without markWrong');
+    assert.ok(r.truthLine, 'a blue line at the truth');
+    assert.ok(r.line, 'the yellow guess line stays');
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+// ---------------------------------------------------------------- every kit object: events, colors, rebuilds
+for (const beat of ['family', 'single', 'cursor', 'table']) {
+  test(`MICRO (${beat}): nothing but handles and pager keys takes pointer events; no kit object is green or red; a rebuild repeats the picture`, async () => {
+    const h = await open('laptop125', { beat: BEAT[beat] });
+    const r = await h.ev(() => {
+      const bad = [], colors = [];
+      for (const id of ['world', 'hud', 'labels']) {
+        for (const el of document.getElementById(id).querySelectorAll('*')) {
+          if (el.closest('[data-handle],[data-page]')) continue;
+          if (getComputedStyle(el).pointerEvents !== 'none') bad.push(el.tagName + ' ' + (el.getAttribute('d') || el.textContent || '').slice(0, 20));
+          for (const a of ['stroke', 'fill']) { const v = (el.getAttribute(a) || '').toLowerCase(); if (v === '#83c167' || v === '#fc6255') colors.push(v); }
+          const c = (el.style && el.style.color || '').toLowerCase(); if (c === '#83c167' || c === '#fc6255' || c === 'rgb(131, 193, 103)' || c === 'rgb(252, 98, 85)') colors.push(c);
+        }
+      }
+      return { bad, colors, html: document.getElementById('labels').innerHTML.includes('83c167') };
+    });
+    assert.deepEqual(r.bad, []);
+    assert.deepEqual(r.colors, []);
+    await h.ev(SNAP);
+    const first = await h.ev(() => window.__snap());
+    const state1 = await h.ev(() => (window.__t.T ? { win: __t.T.window(), cols: __t.T.cols(), hl: __t.T.highlighted() } : window.__t.cur ? { q: __t.cur.q(), avc: __t.cur.readout.value('avc') } : {}));
+    await h.goto(BEAT[beat], 'done');
+    await h.ev(SNAP);
+    const again = await h.ev(() => window.__snap());
+    assert.equal(again, first, diffAt(first, again));
+    const state2 = await h.ev(() => (window.__t.T ? { win: __t.T.window(), cols: __t.T.cols(), hl: __t.T.highlighted() } : window.__t.cur ? { q: __t.cur.q(), avc: __t.cur.readout.value('avc') } : {}));
+    assert.deepEqual(state2, state1);
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}

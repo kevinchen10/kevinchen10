@@ -43,9 +43,54 @@
       steps: [() => ax.show(), () => mc.show(), () => avc.show(), () => atc.show(), () => dots.show(), () => M.show(), () => legs.show(), () => vl.show(), () => hl.show(), () => br.show(), () => mk.show()] };
   };
 
-  const played = async (ctx, f) => { ctx.frameNow(f.region); for (const s of f.steps) await ctx.play(s()); window.__t = f.objs; };
+
+  // an instant step: state set by finish(), so replay and play agree
+  const now = (scene, fn) => { const a = new E.Anim({ runTime: 0.01 }, { finish: fn }); a.scene = scene; return a; };
+
+  // the salsa table with a total-cost graph beside it: the marginal column, a filled column, drops, a scrolled window
+  FIG.table = (scene) => {
+    const S = salsa();
+    const ax = MICRO.axes(scene, { id: 'tx', box: [0, 0, 10, 6], q: [0, 10], c: [0, 1400], qTicks: { every: 1, label: 1 }, cTicks: { every: 200, label: 1 }, qTitle: 'Quantity (cases)', cTitle: 'Total cost ($)' });
+    const rows = S.rows.map((r, i) => ({ id: 'r' + r.q, cells: { q: r.q, tc: r.tc, atc: i === 0 ? '\\text{n/a}' : null } }));
+    const T = MICRO.table(scene, { id: 'tbl', window: 4, pager: true,
+      cols: [{ id: 'q', head: '\\mathrm{Q}', fmt: 'int' }, { id: 'tc', head: '\\mathrm{TC}', color: MICRO.COLORS.tc }, { id: 'atc', head: '\\mathrm{ATC}', color: MICRO.COLORS.atc, fmt: 'cents', values: S.rows.map((r) => (r.q ? r.atc : null)) }],
+      marginal: [{ id: 'mc', of: 'tc', head: '\\mathrm{MC}', color: MICRO.COLORS.mc }], rows });
+    return { objs: { S, ax, T }, region: [-3, -2, 13, 8],
+      steps: [() => ax.show(), () => T.show(), () => T.arrows('mc').show(), () => T.scrollTo('r5'), () => now(scene, () => T.highlight('r4')), () => T.fillCol('atc'), () => T.drop('r4', ax, { q: 'q', c: 'tc' }), () => T.dropArrow('mc', 2, ax), () => now(scene, () => T.mark('r3', 'tc'))] };
+  };
+
+
+  // the quantity cursor on the realistic curves: snap 0.25, marks, a readout, a chip, a gap brace and a trend arrow
+  const cursorFig = (scene, guess) => {
+    const S = realistic();
+    const ax = MICRO.axes(scene, { id: 'cx', box: [0, 0, 10, 6], q: [0, 11], c: [0, 120], qTicks: { every: 1, label: 1 }, cTicks: { every: 20, label: 1 }, qTitle: 'Quantity (units)', cTitle: 'Cost per unit ($)' });
+    const mc = ax.curve('mc', { schedule: S }), avc = ax.curve('avc', { schedule: S }), atc = ax.curve('atc', { schedule: S });
+    const cur = MICRO.cursor(ax, { id: 'q', q: 2, snap: 0.25, schedule: S, guess, marks: ['mc', 'avc', 'atc'],
+      readout: [{ id: 'q', tex: '\\mathrm{Q}', value: (q) => q, fmt: 'num' }, { id: 'avc' }, { id: 'mc' }], compare: ['mc', 'atc'], gap: guess ? null : ['atc', 'avc', { label: '\\mathrm{AFC}' }], trend: guess ? null : 'mc' });
+    ax.spot('p6', [6, 27]);
+    return { objs: { S, ax, mc, avc, atc, cur }, region: ax.region(0.4), inset: () => cur.inset(),
+      steps: [() => ax.show(), () => mc.show(), () => avc.show(), () => atc.show(), () => cur.show(), () => cur.toQ(4, { runTime: 0.5 })] };
+  };
+  FIG.cursor = (scene) => cursorFig(scene, false);
+
+  const played = async (ctx, f) => { ctx.frameNow(f.region, f.inset ? { insets: f.inset() } : undefined); for (const s of f.steps) await ctx.play(s()); window.__t = f.objs; };
   beat('family', async (ctx) => { ctx.say('The salsa maker.', 'Look.'); await played(ctx, FIG.family(ctx.scene)); });
   beat('single', async (ctx) => { ctx.say('The measured curves.', 'Look.'); await played(ctx, FIG.single(ctx.scene)); });
+
+  beat('cursor', async (ctx) => { ctx.say('The cursor.', 'Drag it.'); await played(ctx, FIG.cursor(ctx.scene)); });
+  beat('table', async (ctx) => { ctx.say('The table.', 'Look.'); await played(ctx, FIG.table(ctx.scene)); });
+
+  beat('guess', async (ctx) => {
+    ctx.say('Guess.', 'Guess where it is.');
+    const f = cursorFig(ctx.scene, true);
+    ctx.frameNow(f.region, { insets: f.inset() });
+    for (const st of f.steps.slice(0, 4)) await ctx.play(st());
+    await ctx.play(f.objs.cur.show());
+    window.__t = f.objs;
+    const v = await ctx.ask(f.objs.cur);
+    window.__ev.push(['ask', v]);
+    await ctx.play(f.objs.cur.reveal(window.__truth ?? 6, { tol: 0.5, label: 'Q' }));
+  });
 
   // an empty stage for the instant-replay and number tests
   beat('scratch', async (ctx) => { ctx.say('Scratch.', 'Scratch.'); ctx.frameNow([-6, -4, 6, 4]); });
