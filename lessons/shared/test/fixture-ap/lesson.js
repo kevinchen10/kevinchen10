@@ -155,5 +155,37 @@
     window.__t = { A };
   });
 
+  // typed answers with forms (AP.answer's vars, form, keys and ledger), no world figure: the expression asked about sits in the
+  // free area the block leaves
+  const typed = (id, tex, spec) => beat(id, async (ctx) => {
+    ctx.say('Your turn.', 'Type the answer, then press Check.');
+    const ans = AP.answer(ctx, spec);
+    const ins = E.mergeInsets(ctx.scene.baseInsets, ans.insets), sz = ctx.scene.size;
+    const at = [ins.left + (sz.w - ins.left - ins.right) / 2, ins.top + (sz.h - ins.top - ins.bottom) / 2];
+    const lab = new E.Label(tex, { space: 'hud', at, size: sz.w < 700 ? 30 : 40, attrs: { 'data-fx': 'expr' } });
+    ctx.scene.add(lab);
+    window.__t = { ans, result: null };
+    ans.then((r) => { window.__t.result = r; ctx.poke(); });
+    await ctx.explore({ done: () => !!(window.__t && window.__t.result && window.__t.result.right) });
+  });
+  typed('ans-abs', '\\lvert \\sqrt{5} - 3 \\rvert', {
+    prompt: 'Write |√5 − 3| without the absolute value bars.', answer: '3-√5', vars: [], form: ['exact', 'noAbs'],
+    keys: { drop: ['x', 'π', '±', '^'] },
+    hints: [['√5-3', 'That’s negative: √5 ≈ 2.24 is less than 3. Bars never give a negative.'], ['3+√5', 'That’s the distance from −√5 to 3. Which is bigger, √5 or 3?']],
+    fallback: 'Decide the sign of √5 − 3 first. If it’s negative, |a| = −a.',
+  });
+  typed('ans-root', '\\sqrt{12} + \\sqrt{75}', {
+    prompt: 'Write √12 + √75 in simplest radical form.', answer: '7√3', vars: [], form: ['exact', 'simplestRadical'],
+    keys: { drop: ['x'], add: ['|'] },
+    hints: [['√87', 'Roots don’t add like that: √12 + √75 isn’t √(12 + 75). Take the squares out first.']],
+    fallback: 'Find the biggest square factor under each root.',
+  });
+  typed('ans-fac', '6x^2 + x - 12', {
+    prompt: 'Factor 6x² + x − 12.', answer: '(3x-4)(2x+3)', lo: -6, hi: 6, form: ['exact', 'factored'], id: 'fac-ledger', preview: '',
+    formMsg: { factored: 'Right value; now write it as a product.' },
+    hints: [['(3x+4)(2x-3)', 'Check the middle term: that gives −9x + 8x = −x. Swap the signs.']],
+    fallback: 'Look for two factors of 6 · (−12) that add to 1.',
+  });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();

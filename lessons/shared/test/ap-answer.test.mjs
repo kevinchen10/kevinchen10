@@ -357,3 +357,177 @@ for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360', 'laptop125']) {
     await o.ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- answer forms, numbers only, keys and the ledger (Chapter 1)
+// beats "ans-abs" (|√5 − 3| without bars), "ans-root" (√12 + √75 in simplest radical form) and "ans-fac" (factor 6x² + x − 12)
+async function openTyped(vp, id, mode = 'learn') {
+  if (typeof vp === 'string') vp = VIEWPORTS[vp];
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.clear(); } catch (e) { /* ignore */ } });
+  await page.goto(pathToFileURL(join(dir, 'index.html')).href + `?mode=${mode}`);
+  await page.waitForFunction(() => window.player, null, { timeout: 60000 });
+  await page.waitForTimeout(600);
+  const i = await page.evaluate((k) => LESSON.beats.findIndex((b) => b.id === k), id);
+  assert.ok(i >= 0, id);
+  await page.evaluate((k) => { player.goTo(k); }, i);
+  await page.waitForFunction((k) => +document.body.dataset.beat === k && document.body.dataset.mode === 'exploring', i, { timeout: 20000 });
+  await page.waitForTimeout(200);
+  return { ctx, page, errors, touch: !!vp.hasTouch, i };
+}
+// type an answer (replacing what is there) and judge it with Check; returns { text, mark, markColor, sayColor }
+async function tryAnswer(o, text) {
+  await o.page.fill('.ap-ans-in', text);
+  await o.page.evaluate(() => document.querySelector('.ap-keys [data-key="check"]').click());
+  await o.page.waitForTimeout(60);
+  return o.page.evaluate(() => {
+    const m = document.querySelector('.ap-ans .ap-msg'), mark = m.querySelector('.ap-mark'), say = m.querySelector('.ap-say');
+    return { text: m.textContent.trim(), mark: mark ? mark.textContent : null, sayColor: say ? getComputedStyle(say).color : null };
+  });
+}
+const WHITE = 'rgb(255, 255, 255)';
+const formMsg = async (o, text, msgRe) => {
+  const r = await tryAnswer(o, text);
+  assert.equal(r.mark, null, `${text}: no mark`);
+  assert.match(r.text, msgRe, `${text}: the form message`);
+  assert.equal(r.sayColor, WHITE, `${text}: in white`);
+  assert.equal(await locked(o.page), true, `${text}: Continue stays locked`);
+  assert.equal(await o.page.evaluate(() => document.querySelector('.ap-ans-in').readOnly), false, `${text}: the box stays open`);
+};
+const hinted = async (o, text, hintRe) => {
+  const r = await tryAnswer(o, text);
+  assert.equal(r.mark, '✗', `${text}: a cross`);
+  assert.match(r.text, hintRe);
+  assert.equal(await locked(o.page), true);
+};
+const rightNow = async (o, text) => {
+  const r = await tryAnswer(o, text);
+  assert.equal(r.mark, '✓', `${text}: a check`);
+  await o.page.waitForFunction(() => window.__t.result);
+  assert.equal(await locked(o.page), false, 'Continue opens');
+};
+
+for (const vp of ['laptop125', 'phoneSide']) {
+  test(`forms (${vp}): |√5 − 3| with vars [] and forms exact, noAbs`, async () => {
+    const o = await openTyped(vp, 'ans-abs');
+    await hinted(o, '√5-3', /That’s negative/);
+    await formMsg(o, '|√5-3|', /^Right value; now write it without the absolute value bars\.$/);
+    await formMsg(o, '0.7639320225', /^Right value; now give it exactly, without decimals\.$/);
+    // x is not a letter of this answer: the parser's own message, in gray, and nothing judged
+    await o.page.fill('.ap-ans-in', 'x');
+    assert.match(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), /This answer has no “x” in it/);
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-prev'), 'rgb(136, 136, 136)');
+    assert.equal(await o.page.evaluate(() => document.querySelector('.ap-keys [data-key="check"]').disabled), true);
+    await o.page.focus('.ap-ans-in');
+    await o.page.keyboard.press('Enter');
+    assert.equal(await msg(o.page), '', 'not judged');
+    // a numbers-only answer's preview has no "y ="
+    await o.page.fill('.ap-ans-in', '3-√5');
+    assert.doesNotMatch(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), /y/);
+    await rightNow(o, '3-√5');
+    assert.deepEqual(await o.page.evaluate(() => window.__t.result), { right: true, tries: 4 });
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`forms (${vp}): √12 + √75 with forms exact, simplestRadical`, async () => {
+    const o = await openTyped(vp, 'ans-root');
+    await formMsg(o, '√147', /^Right value; now take every square out of the roots and combine like roots\.$/);
+    await formMsg(o, '2√3+5√3', /^Right value; now take every square out of the roots and combine like roots\.$/);
+    await hinted(o, '√87', /Roots don’t add like that/);
+    await rightNow(o, '7√3');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`forms (${vp}): factor 6x² + x − 12 with forms exact, factored (and a lesson's own form message)`, async () => {
+    const o = await openTyped(vp, 'ans-fac');
+    await formMsg(o, '6x^2+x-12', /^Right value; now write it as a product\.$/);
+    await hinted(o, '(3x+4)(2x-3)', /Swap the signs/);
+    await formMsg(o, '(6x-8)(x+1.5)', /^Right value; now give it exactly, without decimals\.$/);
+    // preview: '' writes no "y =" in front of an expression in x
+    await o.page.fill('.ap-ans-in', '(2x+3)(3x-4)');
+    assert.doesNotMatch(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), /y/);
+    await rightNow(o, '(2x+3)(3x-4)');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('keys: drop takes keys off the keypad, add puts new ones on it (before ⌫ and Check)', async () => {
+  const o = await openTyped('phoneSide', 'ans-abs');
+  const keys = () => o.page.evaluate(() => [...document.querySelectorAll('.ap-keys [data-key]')].map((k) => k.dataset.key));
+  const k1 = await keys();
+  for (const k of ['x', 'π', '±', '^']) assert.ok(!k1.includes(k), `no ${k}`);
+  assert.deepEqual(k1.slice(-2), ['⌫', 'check']);
+  await o.ctx.close();
+  const p = await openTyped('phoneSide', 'ans-root');
+  const k2 = await p.page.evaluate(() => [...document.querySelectorAll('.ap-keys [data-key]')].map((k) => k.dataset.key));
+  assert.ok(!k2.includes('x'));
+  assert.deepEqual(k2.slice(-3), ['|', '⌫', 'check']);
+  for (const k of ['|', '7', '√', '3', ')', '|']) await tapKey(p, k);
+  assert.equal(await p.page.evaluate(() => document.querySelector('.ap-ans-in').value), '|7√(3)|');
+  assert.deepEqual(p.errors, []);
+  await p.ctx.close();
+});
+
+test('ledger: the first judged try is recorded as the beat\'s guess: right, or tried (a parse problem is not a try)', async () => {
+  const o = await openTyped('laptop125', 'ans-abs');
+  await o.page.fill('.ap-ans-in', '3-');
+  await o.page.focus('.ap-ans-in');
+  await o.page.keyboard.press('Enter');
+  await rightNow(o, '3-√5');
+  assert.equal(await o.page.evaluate(() => player.guesses()['ans-abs']), 'right');
+  await o.ctx.close();
+  const p = await openTyped('laptop125', 'ans-abs');
+  await hinted(p, '3+√5', /distance/);
+  await rightNow(p, '3-√5');
+  assert.equal(await p.page.evaluate(() => player.guesses()['ans-abs']), 'tried');
+  await p.ctx.close();
+  // a right value in the wrong form is a try, and `id` names the record
+  const q = await openTyped('laptop125', 'ans-fac');
+  await formMsg(q, '6x^2+x-12', /product/);
+  await rightNow(q, '(3x-4)(2x+3)');
+  assert.equal(await q.page.evaluate(() => player.guesses()['fac-ledger']), 'tried');
+  assert.equal(await q.page.evaluate(() => player.guesses()['ans-fac']), undefined);
+  await q.ctx.close();
+});
+
+test('ledger: a resize after a wrong try keeps Continue locked until the answer is right', async () => {
+  const o = await openTyped('laptop125', 'ans-abs');
+  await hinted(o, '3+√5', /distance/);
+  await o.page.setViewportSize({ width: 1280, height: 630 });
+  await o.page.waitForTimeout(800);
+  assert.equal(await o.page.evaluate(() => document.body.dataset.mode), 'exploring', 'still the your turn');
+  assert.equal(await locked(o.page), true);
+  await rightNow(o, '3-√5');
+  assert.equal(await o.page.evaluate(() => player.guesses()['ans-abs']), 'tried');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360']) {
+  test(`layout (${vpName}), no world figure: the prompt and the lesson's line in the free area show in full; the keypad clears Back and Continue`, async () => {
+    const o = await openTyped(vpName, 'ans-root');
+    const vw = await o.page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    const on = (r) => r.x >= -0.5 && r.y >= -0.5 && r.x + r.w <= vw.w + 0.5 && r.y + r.h <= vw.h + 0.5;
+    const box = await rect(o.page, '.ap-ans');
+    const prompt = await rect(o.page, '.ap-prompt');
+    const line = await rect(o.page, '[data-fx="expr"]');
+    assert.ok(on(prompt) && on(line), `on screen: prompt ${JSON.stringify(prompt)}, line ${JSON.stringify(line)}`);
+    assert.ok(prompt.x >= box.x - 0.5 && prompt.y >= box.y - 0.5 && prompt.x + prompt.w <= box.x + box.w + 0.5 && prompt.y + prompt.h <= box.y + box.h + 0.5, 'the prompt is inside its block');
+    assert.ok(!overlap(line, box), `the line ${JSON.stringify(line)} is clear of the block ${JSON.stringify(box)}`);
+    for (const z of ['#back', '#next']) {
+      const zr = await rect(o.page, z);
+      for (const sel of ['.ap-keys', '.ap-ans-in', '.ap-prompt', '.ap-msg']) assert.ok(!overlap(await rect(o.page, sel), zr), `${sel} under ${z}`);
+      assert.ok(!overlap(line, zr), `the line under ${z}`);
+    }
+    const cap = await rect(o.page, '#caption .cap');
+    if (cap && cap.w) assert.ok(!overlap(line, cap), 'the line clear of the subtitle');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}

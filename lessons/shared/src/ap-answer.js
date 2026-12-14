@@ -3,14 +3,28 @@
 // src/ap.css.
 //
 // FINAL API
-//   AP.answer(ctx, { prompt, answer, lo, hi, hints: [[wrongText, hintText], …], fallback }) -> Promise<{ right: true, tries }>
+//   AP.answer(ctx, { prompt, answer, lo, hi, hints: [[wrongText, hintText], …], fallback, vars ['x'], form [], formMsg {},
+//                    keys { drop: [], add: [] }, id (the beat's id), preview ('y = ', or '' when vars is []) })
+//     -> Promise<{ right: true, tries }>
 //     An HTML block (.ap-ans) in #labels: the prompt, a text box (.ap-ans-in, inputmode="none", so a phone shows no system
 //     keyboard; a laptop types into it as usual), a live KaTeX preview of what parses (or the parse message in gray), the
 //     message line (.ap-msg) and our keypad (.ap-keys) of KEY buttons, data-key = 7 8 9 4 5 6 1 2 3 0 . x ^ √ π ( ) / + − ± ⌫,
 //     plus Check (data-key="check", disabled until the box parses) and, in teaching mode, Show answer (data-key="show").
 //     √ types "√(", ± wraps the whole answer in −( … ) or takes that wrap off again, ⌫ deletes before the caret.
-//     Judging (Enter in the box, or Check): right if AP.expr.same(input, answer, { lo, hi }): a green ✓, the box locks and the
-//     promise resolves. Same as a hint's wrongText: a red ✗ and that hint in white. Anything else: a red ✗ and fallback.
+//     vars: the letters the box accepts (the answer and the hints are read with them too); [] makes a numbers-only answer, where
+//     typing x gets the parser's own "This answer has no “x” in it". form: names of AP.form (ap-expr.js), all required; the
+//     answer itself must pass them (else AP.answer throws). formMsg: { name: text } replaces a form's "Right value; now …".
+//     keys: data-key values to take off the keypad (drop) or put on it (add, typed as they are, before ⌫ and Check).
+//     preview: the text in front of the live preview.
+//     Judging (Enter in the box, or Check): (1) a box that does not parse shows the parse message in gray and judges nothing;
+//     (2) AP.expr.same(input, answer, { lo, hi, v }) and every form passes: a green ✓, the box locks and the promise resolves;
+//     (3) the same value in a form that fails: that form's message in white (the first failing form, in `form` order), no mark,
+//     the box stays open; (4) the same as a hint's wrongText: a red ✗ and that hint in white; (5) anything else: a red ✗ and
+//     fallback.
+//     Ledger: the first judged try (2–5) is the guess the summary's ledger reads, player.guesses()[id]: 'right' when it was
+//     right, else 'tried'. It is written when the answer turns right (so a resize after a wrong try still rebuilds the beat
+//     with the box open and Continue locked); a lesson lists the beat in LESSON_SUMMARY.guesses with
+//     opts { right: '<the answer>', tried: 'another answer first' } and right: 'right'.
 //     A leading "y =" or "f(x) =" is allowed and ignored. A box that does not parse is never judged. Keys typed in the box stay in it (AP.keepKeys): ←/→ move the caret,
 //     Space types a space, Enter judges; none of them reaches the player.
 //     Focus, on a fine pointer (a laptop): the box takes the focus when the beat goes live (the player's mode turns "exploring")
@@ -33,6 +47,7 @@
     ['1', '2', '3', '+', '−', '/'],
     ['0', '.', '±', '⌫', 'check'],
   ];
+  const LAST = ['⌫', 'check']; // added keys go before these
   const INSERT = { '√': '√(' };
   const OPS = new Set(['+', '−', '±', '^', '.']); // glyphs the text face draws small
   const LABEL = { check: 'Check', show: 'Show answer' };
@@ -62,11 +77,17 @@
   AP.answer = function (ctx, spec) {
     const scene = ctx.scene;
     const store = ctx.store || {};
-    const target = AP.expr.parse(spec.answer);
+    const vars = spec.vars || ['x'], v = vars[0] || 'x';
+    const target = AP.expr.parse(spec.answer, { vars });
     if (!target.ok) throw new Error(`AP.answer: the answer does not parse: ${spec.answer}`);
-    const range = { lo: spec.lo ?? -10, hi: spec.hi ?? 10 };
+    const range = { lo: spec.lo ?? -10, hi: spec.hi ?? 10, v };
+    const forms = spec.form || [];
+    for (const f of forms) if (!AP.form.check(target.ast, f, { v }).ok) throw new Error(`AP.answer: the answer ${spec.answer} is not in the form "${f}"`);
+    const formMsg = spec.formMsg || {};
+    const ledgerId = spec.id ?? ctx.id;
+    const lead0 = spec.preview ?? (vars.length ? 'y = ' : '');
     const hints = (spec.hints || []).map(([w, h]) => {
-      const p = AP.expr.parse(w);
+      const p = AP.expr.parse(w, { vars });
       if (!p.ok) throw new Error(`AP.answer: a hint's wrong answer does not parse: ${w}`);
       return { ast: p.ast, text: h };
     });
@@ -91,9 +112,10 @@
     msg.setAttribute('aria-live', 'polite');
     const keys = document.createElement('div');
     keys.className = 'ap-keys';
-    const rows = KEYS.map((r) => r.slice());
-    if (ctx.mode === 'teach') rows.push(['show']);
-    const flat = rows.flat();
+    const drop = new Set((spec.keys && spec.keys.drop) || []), add = (spec.keys && spec.keys.add) || [];
+    const base = KEYS.flat().filter((k) => !drop.has(k));
+    const flat = [...base.filter((k) => !LAST.includes(k)), ...add.filter((k) => !base.includes(k)), ...base.filter((k) => LAST.includes(k))];
+    if (ctx.mode === 'teach') flat.push('show');
     keys.innerHTML = flat.map((k) => KEY.html(LABEL[k] || k, k === 'check' ? 'ap-wide' : k === 'show' ? 'ap-row' : OPS.has(k) ? 'ap-op' : '')).join('');
     const btn = {};
     [...keys.children].forEach((b, i) => {
@@ -111,7 +133,7 @@
     const LEAD = /^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i;
     const lead = () => (LEAD.exec(input.value) || [''])[0];
     const body = () => input.value.slice(lead().length);
-    const parsed = () => (body().trim() ? AP.expr.parse(body()) : null);
+    const parsed = () => (body().trim() ? AP.expr.parse(body(), { vars }) : null);
 
     function render() {
       const p = parsed();
@@ -119,23 +141,38 @@
       if (!p) prev.textContent = '';
       else if (!p.ok) prev.textContent = p.msg;
       else {
-        try { prev.innerHTML = root.katex.renderToString(`y = ${AP.expr.toTex(p.ast)}`, { throwOnError: false }); } catch (e) { prev.textContent = ''; }
+        try { prev.innerHTML = root.katex.renderToString(`${lead0}${AP.expr.toTex(p.ast)}`, { throwOnError: false }); } catch (e) { prev.textContent = ''; }
       }
       btn.check.disabled = locked || !(p && p.ok);
     }
+    // a mark (✓ or ✗) and its words; with no mark but words (a right value in the wrong form), the words alone, in white
     function say(mark, text) {
       msg.textContent = '';
-      if (!mark) return;
-      const m = document.createElement('span');
-      m.className = `ap-mark ${mark === '✓' ? 'right' : 'wrong'}`;
-      m.textContent = mark;
-      msg.append(m);
+      if (!mark && !text) return;
+      if (mark) {
+        const m = document.createElement('span');
+        m.className = `ap-mark ${mark === '✓' ? 'right' : 'wrong'}`;
+        m.textContent = mark;
+        msg.append(m);
+      }
       if (text) {
         const s = document.createElement('span');
         s.className = 'ap-say';
         s.textContent = text;
-        msg.append(' ', s);
+        if (mark) msg.append(' ');
+        msg.append(s);
       }
+    }
+    // the summary's ledger: the first judged try's verdict (kept in the beat's store, so a rebuild after a wrong try remembers
+    // it), written once the answer is right
+    const firstTry = (verdict) => { if (!store.apFirst) store.apFirst = verdict; };
+    function record() {
+      const P = root.player;
+      const guess = store.apFirst || 'right';
+      if (P && P.state) {
+        P.state[ledgerId] = Object.assign(P.state[ledgerId] || {}, { guess });
+        if (P.save) P.save();
+      } else if (ledgerId === ctx.id) store.guess = guess;
     }
     function lock() {
       locked = true;
@@ -154,12 +191,21 @@
       if (!p || !p.ok) return;
       tries++;
       if (AP.expr.same(p.ast, target.ast, range)) {
+        const bad = forms.map((f) => [f, AP.form.check(p.ast, f, { v })]).find(([, r]) => !r.ok);
+        if (bad) {
+          firstTry('tried');
+          say(null, formMsg[bad[0]] || bad[1].msg);
+          return;
+        }
+        firstTry('right');
         say('✓');
         lock();
         store.apAnswer = input.value;
+        record();
         resolveP({ right: true, tries });
         return;
       }
+      firstTry('tried');
       const h = hints.find((x) => AP.expr.same(p.ast, x.ast, range));
       say('✗', h ? h.text : spec.fallback || '');
     }
