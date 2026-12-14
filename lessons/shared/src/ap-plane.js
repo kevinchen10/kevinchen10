@@ -17,8 +17,9 @@
 //     numbers (gray, 13 px, 15 px from 700 px wide, x below the x-axis, y left of the y-axis, 0 never written) cover the visible
 //     world rectangle and re-space every frame: the step is AP.plot.niceStep(cam.s), so lines stay 48 to 120 px apart. They are on
 //     stage at once; show() fades them in. step() -> the grid step now.
+//     A y number in the top or bottom inset band (the mode label, the subtitle, the direction line) is not written.
 //     DOM: [data-ap="grid"] (one path, every line "M x y V y2" or "M x y H x2"), [data-ap="grid-int"], [data-ap="axes"],
-//     [data-ap="num"] (one span per number, in #labels).
+//     [data-ap="num"] (one SVG text per number, in the stage SVG with the grid: boxes, cards and panels drawn later cover them).
 //
 //   AP.curve(scene, base, { params { a 1, b 1, h 0, k 0 }, color '#FFFFFF', width 3, z 5, domain [x0, x1] | null, dash })
 //     -> C { mobs, set(params) (now), to(params, { runTime 1.2, rateFunc }) Anim (each param tweened from its value when the Anim
@@ -107,38 +108,44 @@
       createEl() { return E.svgEl('path', { 'data-ap': this.tag, 'stroke-linecap': 'butt', fill: 'none' }); }
       draw(scene) { this.el.setAttribute('d', this.make(scene) || 'M0 0'); this.applyStyle(this.el); this.el.setAttribute('fill', 'none'); }
     },
-    // the plane's numbers: one span each, in the labels layer
+    // the plane's numbers: one SVG text each, in the stage SVG with the grid, so option boxes, cards and the answer's panel
+    // (all drawn later) cover them, as they cover the grid and the curves
     Nums: class extends E.Mob {
       constructor(o) { super(o); this.pool = []; }
-      parentEl(scene) { return scene.labels; }
-      createEl() { const d = document.createElement('div'); d.className = 'ap-nums'; d.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none'; return d; }
+      createEl() { return E.svgEl('g', { 'data-ap': 'nums', 'pointer-events': 'none' }); }
       draw(scene) {
         const c = scene.cam, [x0, y0, x1, y1] = view(scene), step = AP.plot.niceStep(c.s);
         const ins = scene.baseInsets || {}, ui = scene.uiScale || 1;
         const size = (scene.size.w >= 700 ? 15 : 13) * ui;
+        const top = ins.top || 0, bottom = scene.size.h - (ins.bottom || 0);
         const O = c.toScreen([0, 0]);
-        // the x numbers ride under the x-axis, the y numbers left of the y-axis, both kept on the stage
-        const xRow = clamp(O[1] + 4 * ui, (ins.top || 0) + 2, scene.size.h - (ins.bottom || 0) - size * 1.3);
+        // the x numbers ride under the x-axis, the y numbers left of the y-axis, both kept on the stage; a y number in the
+        // top or bottom band (the mode label, the subtitle or the direction line) is not written
+        const xRow = clamp(O[1] + 4 * ui, top + 2, bottom - size * 1.3);
         const yCol = clamp(O[0] - 6 * ui, (ins.left || 0) + size * 2.5, scene.size.w - (ins.right || 0) - 4);
         const want = [];
-        for (const v of ticks(x0, x1, step)) if (v !== 0) want.push({ t: numText(v), x: c.toScreen([v, 0])[0], y: xRow, ax: -50, ay: 0 });
-        for (const v of ticks(y0, y1, step)) if (v !== 0) want.push({ t: numText(v), x: yCol, y: c.toScreen([0, v])[1], ax: -100, ay: -50 });
-        while (this.pool.length < want.length) {
-          const s = document.createElement('span');
-          s.setAttribute('data-ap', 'num');
-          s.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;line-height:1;font-family:var(--serif)';
-          this.el.appendChild(s); this.pool.push(s);
+        for (const v of ticks(x0, x1, step)) if (v !== 0) want.push({ t: numText(v), x: c.toScreen([v, 0])[0], y: xRow + size / 2, anchor: 'middle' });
+        for (const v of ticks(y0, y1, step)) {
+          const y = c.toScreen([0, v])[1];
+          if (v !== 0 && y - size / 2 >= top && y + size / 2 <= bottom) want.push({ t: numText(v), x: yCol, y, anchor: 'end' });
         }
-        this.pool.forEach((s, i) => {
+        while (this.pool.length < want.length) {
+          const t = E.svgEl('text', { 'data-ap': 'num', 'dominant-baseline': 'central' });
+          t.style.fontFamily = 'var(--serif)';
+          this.el.appendChild(t); this.pool.push(t);
+        }
+        this.pool.forEach((t, i) => {
           const w = want[i];
-          if (!w) { s.style.display = 'none'; return; }
-          s.style.display = '';
-          if (s.textContent !== w.t) s.textContent = w.t;
-          s.style.color = this.style.stroke;
-          s.style.fontSize = f2(size) + 'px';
-          s.style.transform = `translate(${f2(w.x)}px, ${f2(w.y)}px) translate(${w.ax}%, ${w.ay}%)`;
+          if (!w) { t.style.display = 'none'; return; }
+          t.style.display = '';
+          if (t.textContent !== w.t) t.textContent = w.t;
+          t.style.color = this.style.stroke;
+          t.setAttribute('fill', this.style.stroke);
+          t.setAttribute('font-size', f2(size));
+          t.setAttribute('text-anchor', w.anchor);
+          t.setAttribute('x', f2(w.x)); t.setAttribute('y', f2(w.y));
         });
-        this.el.style.opacity = this.style.opacity;
+        this.el.setAttribute('opacity', this.style.opacity);
       }
     },
     // a curve: several pieces in one path; a draw-on reveals them left to right

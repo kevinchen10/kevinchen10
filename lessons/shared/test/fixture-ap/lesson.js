@@ -74,5 +74,18 @@
     window.__t = { pl, pan, H };
   });
 
+  // option boxes and a card over the plane, with a two-line subtitle: the plane's numbers go under the boxes and the card, and
+  // never into the subtitle band
+  beat('boxes', async (ctx) => {
+    ctx.say('Boxes and a card over the plane, with a subtitle long enough to need two lines on the smaller screens.', 'Pick.');
+    ctx.frameNow([-5, -6, 5, 6]);
+    const pl = AP.plane(ctx.scene);
+    const w = W.options(ctx.scene, [{ id: 'a', text: 'Different curves' }, { id: 'b', text: 'The same curve' }], { layout: 'row' });
+    await ctx.play(w.show());
+    const card = CH10.card(ctx.scene, { name: 'A card', text: 'A card over the plane, two lines of text on a small screen.' }, { place: 'top' });
+    await ctx.play(card.show());
+    window.__t = { pl, w, card };
+  });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();

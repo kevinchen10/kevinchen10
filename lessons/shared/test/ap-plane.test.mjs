@@ -35,7 +35,7 @@ test('AP.formTex writes the simplest form, each part in the color of what it con
 });
 
 // ---------------------------------------------------------------- browser
-const BEAT = { plane: 0, tween: 1, input: 2, recip: 3, handle: 6 };
+const BEAT = { plane: 0, tween: 1, input: 2, recip: 3, handle: 6, boxes: 7 };
 const VPS = ['laptop125', 'phoneSide'];
 let browser, dir;
 before(async () => {
@@ -169,6 +169,30 @@ for (const vp of VPS) {
     await frames(o.page);
     assert.ok(Math.abs((await cam(o.page)).s / r0 - 1.2) < 1e-6, `after rebuilds: ×${((await cam(o.page)).s / r0).toFixed(4)}`);
     assert.equal(await beatIdx(o.page), BEAT.handle);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`AP.plane: the numbers are drawn under option boxes and cards, and never in the subtitle band (${vp})`, async () => {
+    const o = await open(vp, BEAT.boxes);
+    const r = await o.page.evaluate(() => {
+      const R = (e) => e.getBoundingClientRect();
+      const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const nums = [...document.querySelectorAll('[data-ap="num"]')].filter((e) => getComputedStyle(e).display !== 'none' && R(e).width > 0);
+      const covers = [...document.querySelectorAll('[data-opt]'), window.__t.card.mobs[0].el].map((e) => ({ e, r: R(e) }));
+      // a number is painted under a cover when both are in the stage SVG and the number comes first
+      const under = (n, c) => scene.svg.contains(n) && scene.svg.contains(c) && !!(n.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const met = [], over = [];
+      for (const n of nums) for (const c of covers) if (meet(R(n), c.r)) { met.push(n.textContent); if (!under(n, c.e)) over.push(`${n.textContent} over ${c.e.getAttribute('data-opt') || 'the card'}`); }
+      const cap = document.querySelector('#caption .cap'), cr = cap && R(cap);
+      const inBand = cr && cr.height ? nums.filter((n) => meet(R(n), cr)).map((n) => n.textContent) : [];
+      return { n: nums.length, met, over, inBand, capH: cr ? cr.height : 0 };
+    });
+    assert.ok(r.n > 4, `numbers shown: ${r.n}`);
+    assert.ok(r.met.length > 0, 'the fixture puts some numbers where the boxes or the card are');
+    assert.deepEqual(r.over, [], 'numbers drawn over a box or the card');
+    assert.ok(r.capH > 0, 'a subtitle is showing');
+    assert.deepEqual(r.inBand, [], 'numbers in the subtitle band');
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   });
