@@ -1,5 +1,5 @@
 {
   "title": "Euclid, the Surfer, and the Spotter",
-  "scripts": ["src/island.js", "src/figures.js", "src/lesson.js"],
+  "scripts": ["src/island.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/island.js", "src/lesson.js", "src/guide.js"] }
 }
