@@ -731,17 +731,18 @@
     await ctx.play(S.eq.add(ex('6x^2 + x - 12'), { id: 'p' }).anim);
     const W1 = '(3x + 4)(2x - 3)', R1 = '(3x - 4)(2x + 3)';
     await ctx.play(S.eq.add(W1, { id: 'a' }).anim);
+    // outer: 3x to the last number (the 3 of (2x + 3) is the second 3 of its line, after the one in 3x); inner: the 4 to 2x
     const arcs = (id, outer, inner) => [
-      AP.sym.arrow(S.eq, { id, frag: '3x', nth: 0 }, { id, frag: outer, nth: 0 }, { side: 'above', bend: 0.3 }),
+      AP.sym.arrow(S.eq, { id, frag: '3x', nth: 0 }, { id, frag: outer[0], nth: outer[1] }, { side: 'above', bend: 0.3 }),
       AP.sym.arrow(S.eq, { id, frag: inner, nth: 0 }, { id, frag: '2x', nth: 0 }, { side: 'below', bend: 0.45 }),
     ];
-    const a1 = arcs('a', '-3', '4');
+    const a1 = arcs('a', ['-3', 0], '4');
     await ctx.play(LaggedStart(a1.map((a) => a.show()), { lagRatio: 0.6 }));
     await ctx.play(S.eq.replace('a', `${W1} \\quad ${gray('-9x + 8x = -x')}`, { key: [[W1, W1]], runTime: 1 }));
     await ctx.play(S.eq.strike('a', { runTime: 0.6 }));
     await ctx.play(S.eq.add(W1, { id: 'b' }).anim);
     await ctx.play(S.eq.replace('b', R1, { runTime: 1.2 }));
-    const a2 = arcs('b', '3', '-4');
+    const a2 = arcs('b', ['3', 1], '-4');
     await ctx.play(LaggedStart(a2.map((a) => a.show()), { lagRatio: 0.6 }));
     await ctx.play(S.eq.replace('b', `${blue(R1)} \\quad ${gray('9x - 8x =')}\\ ${blue('x')}`, { key: [[R1, R1]], runTime: 1 }));
   });
