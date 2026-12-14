@@ -103,6 +103,24 @@
       steps: [() => FM.show(), () => d.show(), () => sup.show(), () => mc.show(), () => atc.show(), () => pl.show()] };
   };
 
+  // the later kit pieces on the tomato farm: a price line with a vline and a brace that follow it, the fixed-cost band, a live curve
+  // that reads a variable, a cursor with a text chip, and a curve that is renamed as it morphs
+  window.__live = { k: 1 };
+  FIG.extras = (scene) => {
+    const S = tomato();
+    const ax = MICRO.axes(scene, { id: 'xx', box: [0, 0, 10, 6], q: [0, 8], c: [0, 30], qTicks: { every: 1, label: 1 }, cTicks: { every: 5, label: 1 }, qTitle: 'Bushels', cTitle: 'Price and cost ($)' });
+    const mc = ax.curve('mc', { schedule: S }), avc = ax.curve('avc', { schedule: S }), atc = ax.curve('atc', { schedule: S });
+    const pl = MICRO.priceLine(ax, { p: 18, drag: true, snap: 0.5, schedule: S, range: [0, 28] });
+    const vl = ax.vline(() => pl.optimumQ(), { label: (q) => (Number.isFinite(q) ? `\\mathrm{Q}=${MICRO.fmt(q, { kind: 'num' })}` : ''), to: mc });
+    const br = ax.brace(() => (Number.isFinite(pl.optimumQ()) ? pl.optimumQ() : 0), () => S.at('atc', Math.max(1, pl.optimumQ() || 1)), () => pl.p(), { label: (q, lo, hi) => MICRO.fmtTex(hi - lo, { kind: 'cents' }), color: MICRO.COLORS.p });
+    const bd = MICRO.band(ax, { q: () => pl.optimumQ(), low: (q) => S.at('avc', q), high: (q) => S.at('atc', q), label: '\\mathrm{FC}', value: true });
+    const live = ax.curve((q) => window.__live.k * q, { live: true, from: 0, to: () => 4 + window.__live.k, color: '#FFFFFF', label: false });
+    const cur = MICRO.cursor(ax, { id: 'c', q: 2, snap: 0.5, range: [0, 7], schedule: S, marks: ['mc'], chip: (q) => (q < 4 ? q + ' bushels: add more' : q + ' bushels: stop') });
+    const dem = ax.curve((q) => 28 - 3 * q, { from: 0, to: 8, color: MICRO.COLORS.d, label: '\\mathrm{D}_1' });
+    return { objs: { S, ax, mc, avc, atc, pl, vl, br, bd, live, cur, dem }, region: ax.region(0.5), inset: () => cur.inset(),
+      steps: [() => ax.show(), () => mc.show(), () => avc.show(), () => atc.show(), () => pl.show(), () => vl.show(), () => br.show(), () => bd.show(), () => live.show(), () => cur.show(), () => dem.show(), () => dem.morphTo((q) => 34 - 3 * q, { label: '\\mathrm{D}_2' })] };
+  };
+
   const played = async (ctx, f) => { ctx.frameNow(f.region, f.inset ? { insets: f.inset() } : undefined); for (const s of f.steps) await ctx.play(s()); window.__t = f.objs; };
   beat('family', async (ctx) => { ctx.say('The salsa maker.', 'Look.'); await played(ctx, FIG.family(ctx.scene)); });
   beat('single', async (ctx) => { ctx.say('The measured curves.', 'Look.'); await played(ctx, FIG.single(ctx.scene)); });

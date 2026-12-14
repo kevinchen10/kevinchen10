@@ -4,8 +4,9 @@
 //
 // FINAL API
 //   Data units: q on the quantity axis, c (dollars) on the cost axis. World units, y up. A data point is [q, c] or a function
-//   returning it. Every Anim's finish() sets the exact final state even if it was never played (instant replay, rebuilds); a hide()
-//   made before its mobs are on stage still works. Every drawing object has mobs (an array) and show/hide/destroy; world objects have
+//   returning it (a point with no number, such as the optimum above the curve, is hidden). Every Anim's finish() sets the exact final
+//   state even if it was never played (instant replay, rebuilds); a hide() made before its mobs are on stage still works. Every drawing
+//   object has mobs (an array) and show/hide/destroy (hide() takes everything the object owns); world objects have
 //   region(pad) -> [x0, y0, x1, y1] (world), HUD objects (table, cursor) have inset() -> { right } | { top } in px, for
 //   ctx.frame(region, { insets }). Only handles and the table's pager keys take pointer events. Colors follow the course: MC and MP
 //   gold, TC and ATC teal, VC and AVC lavender, FC and AFC periwinkle, P, MR, D, TR pink, axes gray, a guess yellow, the truth blue;
@@ -16,70 +17,101 @@
 //   MICRO.fmt(v, { kind 'money', sign false }) -> '$1,308' | '$81.60' | '−$14' | '+$36'; kinds: money (cents only when needed),
 //        cents (always two), int, num (plain number); halves round up in decimal. MICRO.fmtCol(values, kind) -> same-width strings.
 //   MICRO.fmtTex(v, o)                 fmt for KaTeX: '\$1{,}308'
-//   MICRO.smooth(points, { slopes }) -> f(x)  monotone cubic through the points (no overshoot), with .from .to .knots .slopes .deriv;
-//        slopes forces the slope at chosen knots. Throws on a repeated x.
+//   MICRO.smooth(points, { slopes, quiet }) -> f(x)  monotone cubic through the points (no overshoot), with .from .to .knots .slopes
+//        .deriv; slopes forces the slope at chosen knots (clamped to the monotone bound, with a console warning unless quiet).
+//        Throws on a repeated x.
 //   MICRO.production({ L, Q }) -> { L, Q, rows, steps [{ from, to, at, dL, dQ, mp }], at('tp' | 'mp', l), curve(kind) }
+//        TP passes through every row with the slope MP has there (MP continued along its end slopes), so the drawn TP's slope tracks the
+//        drawn MP; the chord of TP over one unit step is that step's MP exactly. MP is defined from the first to the last midpoint.
 //   MICRO.costs(spec) -> S  spec: { q: [..], tc: [..] } | { q, fc, vc: [..] | (q) => number, mc?: (q) => number } |
 //        costs.fromProduction(P, { fc, wage }). S: { kind, fc, q, rows [{ q, fc, vc, tc, afc, avc, atc }], steps [{ from, to, at, dQ,
-//        dTC, mc }], row(q), at(key, q) (fc vc tc afc avc atc mc; averages are defined for 0 < q, NaN outside), curve(key) -> { fn,
-//        from, to }, min('atc' | 'avc' | 'mc') -> { q, value }, interiorMin(key) (null when the lowest point is an end),
-//        qAtPrice(p) (profit-maximizing q on the rising part of MC: 0 below the lowest AVC, NaN above the last MC), breakEven() (=
-//        min atc), shutDown() (= min avc), tr(p, q), profit(p, q) (profit(p, 0) = −FC) }.
-//        A table's curves are smoothed so ATC = AVC + FC/q everywhere, MC crosses ATC and AVC at their lowest points, and VC, TC
-//        pass through every row.
+//        dTC, mc }], row(q), at(key, q) (fc vc tc afc avc atc mc; NaN where a curve is not defined: averages at 0 and below, MC outside
+//        [first midpoint, last row] for a table), curve(key) -> { fn, from, to } (what is drawn: the averages from the first row above 0,
+//        MC to the last row), min('atc' | 'avc' | 'mc') -> { q, value }, interiorMin(key) (null when the lowest point is an end),
+//        qRising(p) (the q on MC's rising branch, from its lowest point to the last row, where MC = p; NaN below that point or above the
+//        curve's top or for NaN), qAtPrice(p) (profit-maximizing q: 0 below the lowest AVC, else qRising(p); NaN for NaN), breakEven()
+//        (= min atc), shutDown() (= min avc), tr(p, q), profit(p, q) (profit(p, 0) = −FC) }.
+//        A table's curves are smoothed so ATC = AVC + FC/q everywhere, MC crosses ATC and AVC at their lowest points, VC and TC pass
+//        through every row, and the slope of the drawn TC equals the drawn MC at every row (between rows it follows MC closely, about
+//        6% of MC's top at worst; the two rows beside ATC's lowest row may be bent a little so that ATC does not wiggle). MC is
+//        continued past its last midpoint along its end slope to the last row. Between 0 and the first row the averages are continued
+//        along their tangent (S.at is defined there; the curves are drawn from the first row).
 //   MICRO.line([[q0, p0], [q1, p1]]) -> { at(q), q(p), slope };  MICRO.meet(f, g, [a, b]) -> q where f = g (throws without a crossing)
 //   MICRO.lowerEnvelope(fns, [q0, q1]) -> f(q) with f.which(q);  MICRO.industrySupply(S, n) -> { q(p), param(p) = [q(p), p], pFrom,
 //        pTo, t: [pFrom, pTo] } (a { param, t } curve source from the shut-down price up)
 //
-//   MICRO.axes(scene, { id 'ax', box [0, 0, 10, 6], q: [q0, q1], c: [c0, c1], qTicks { every, label 1 } | [values], cTicks, money true,
-//        qTitle, cTitle (<= 32 chars, $KaTeX$ allowed), grid false, size 15 (13 under 700 px), color gray, z 2 }) -> ax
+//   MICRO.axes(scene, { id 'ax', box [0, 0, 10, 6], q: [q0, q1], c: [c0, c1], qTicks { every, label 1 } | [values] (an empty array draws
+//        no ticks and no numbers), cTicks (same), money true, qTitle, cTitle (<= 32 chars, $KaTeX$ allowed), cBreak false (a zigzag at
+//        the foot of the cost axis, for a window that starts above $0), grid false, size 15 (13 under 700 px), color gray, z 2 }) -> ax
+//     The corner "0" is drawn when both windows start at 0 and the quantity axis has numbers (qTicks: [] drops it).
 //     w(pt) / d(pt) (data <-> world; a function point stays a function), box(), window() -> { q, c }, region(pad 0.6), show({ runTime 1,
-//     parts }), hide(), setWindow({ q, c, qTicks, cTicks }, { runTime 1.2 }) (everything drawn from data follows), moveTo(box, { runTime }),
-//     qLabels(on) / qLabelsOn(), ticks() -> [{ axis, v, text, shown }], numSize(), mobs, children, destroy(),
-//     curve(src, { schedule | production, color, width 3, from, to, label, labelAt, labelDir, dash, opacity, samples 160, z 5 }) -> C
-//        src: a key ('mc'), a function (q) => c (give from/to), [[q, c]..] (smoothed), or { param: (t) => [q, c], t: [t0, t1] };
+//     parts }), hide() (everything the axes own: curves, dots and guides too), setWindow({ q, c, qTicks, cTicks }, { runTime 1.2 })
+//     (everything drawn from data follows), moveTo(box, { runTime }), qLabels(on) / qLabelsOn(), ticks() -> [{ axis, v, text, shown }],
+//     numSize(), mobs, children, destroy(),
+//     curve(src, { schedule | production, color, width 3, from, to, label, labelAt, labelDir, dash, opacity, samples 160, z 5, live }) -> C
+//        src: a key ('mc' | 'tp' | 'mp'...), a function (q) => c (give from/to), [[q, c]..] (smoothed), or { param: (t) => [q, c], t: [t0, t1] };
+//        live: true (a function source) re-samples every frame (120 samples) and may read lesson state; from / to may be functions; the
+//        curve notices a change within a frame and stops sampling when hidden.
 //        C: show({ runTime 1.2 }), hide(), set({ color, opacity, width, dash }), flash(), at(q), point(q) (world function point),
-//        morphTo(src, { runTime 1.2 }) (each sample tweens; afterwards the curve is the new source), mob, label, fn, mobs.
+//        morphTo(src, { runTime 1.2, label }) (each sample tweens; afterwards the curve is the new source; with label the old label
+//        cross-fades to the new one), mob, label, fn, mobs.
 //        Curves are clipped to the plot area and include the table rows, step midpoints and minima as exact sample points.
 //     dots(points, { color, r 5, names, nameDir }) -> { show({ lag }), hide(), dot(i), dots, names, point(i), mobs };
 //     point(id, pt, { name, color white, r, nameDir }); legs(p, q, { run: { color, label }, rise: { color, label } }) (a label may be
-//        (values) => KaTeX); vline(q, { color gray, dash, label, to }), hline(c, { to }); brace(q, cLow, cHigh, { color, label, side });
-//        marker(q, c, 'up' | 'down', { color, length }); spot(id, pt) (an invisible 2 px target data-spot="<id>" kept at the data point).
+//        (values) => KaTeX); vline(q, { color gray, dash, label, to }), hline(c, { to }) (q / c may be functions, re-read every frame; a
+//        label may be a function (value) => KaTeX, re-written when it changes); brace(q, cLow, cHigh, { color, label, side }) (q, cLow,
+//        cHigh may be functions; label may be (q, cLow, cHigh) => KaTeX); marker(q, c, 'up' | 'down', { color, length });
+//        spot(id, pt) (an invisible 2 px target data-spot="<id>" kept at the data point). [data-axis-break="<id>"] is the zigzag.
 //   MICRO.panels(scene, { totals (an axes to adopt or axes opts), units (axes opts, box always (0,0)-(10,6)), layout 'auto' | 'side' |
 //        'stack', insets }) -> { totals, units, layout, show({ runTime }), hide(), setQ([q0, q1], o), slot(name), region(pad), mobs }.
 //        'auto' is side when the free stage is at least as wide as tall (totals at (−12.4,0)-(−2.4,6)), else stack (totals at
 //        (0,7.6)-(10,13.6), its quantity numbers and title hidden).
 //   MICRO.table(scene, { id 'tbl', cols: [{ id, head, color, fmt, values }], rows: [{ id, cells }], marginal: [{ id, of, head, color gold,
-//        values 'auto' | [..], fmt, sign }], window 4 (3 under 700 px), start, narrowCols, place 'auto' | 'right' | 'top' | 'center',
-//        pager false, size, offset }) -> T  The first column is the quantity column. Under 700 px at most 3 columns show (a marginal
-//        column counts), 3 rows, no cell off stage. null cells show a gray "?" until filled (from `values` or the value passed).
+//        values 'auto' | [..], fmt, sign, perUnit true }], window 4 (3 under 700 px), start, narrowCols, place 'auto' | 'right' | 'top' |
+//        'center', pager false, size, offset }) -> T  The first column is the quantity column. A marginal column is the change of its
+//        `of` column between rows divided by the change of the quantity column (per unit, as S.steps), so uneven steps (wheat bushels 0,
+//        19, 36) read $200 / 19 = $10.53; perUnit: false gives the raw difference (and a marginal of the quantity column itself is
+//        always raw). At most 5 columns show on a laptop and 3 under 700 px, every drawn column counted, marginal ones too (narrowCols
+//        names the ones to try first); 3 rows, no cell off stage. null cells show a gray "?" until filled (from `values` or the value passed).
 //        show({ runTime, lag }), hide(), scrollTo(rowId), window(), page(dir), highlight(rowId | null), highlighted(), fill(rowId, colId,
-//        value?), fillCol(colId, { lag }), addCol(col), hideCol(colId), value(rowId, colId), text(rowId, colId), cols(), rows(),
+//        value?), fillCol(colId, { lag }), addCol(col), hideCol(colId), value(rowId, colId), text(rowId, colId), cols() (data columns
+//        showing), shown() (every drawn column, marginal ones included), rows(),
 //        arrows(marginalId) -> { show({ lag }), hide(), set(i, tex), flash(i), value(i), text(i) } (i = step index: the gap between
-//        rows i and i + 1), drop(rowId, ax, { q, c, name, color }), dropAll(ax, { q, c, names, lag, color }), dropArrow(marginalId, i, ax),
-//        dropped(colId) -> { dots, names, dot(i), mobs }, cell(rowId, colId) -> { x, y, w, h } (stage px), mark(rowId, colId) (blue frame),
-//        strike(rowId, colId) -> Anim, rect(), region(pad), inset(), destroy(), mobs. DOM hooks: the frame has data-table="<id>", each
-//        row an invisible 2 px target data-row="<rowId>" (data-table too); pager keys are [data-page="-1"] and [data-page="1"].
-//   MICRO.cursor(target (ax | panels), { id 'q', q, range, snap 0 | number | 'table', schedule, guess false, color, marks [key | { fn,
-//        color }], readout [{ id, tex, value: key | (q) => number, color, fmt }] (default fmt 'cents' for mc avc atc afc, else 'money'),
-//        readoutPlace, compare [keyA, keyB], gap [keyHigh, keyLow, { color, label }], chord { key, run }, trend key, keyStep (data units) })
+//        rows i and i + 1), drop(rowId, ax, { q, c, name, color }), dropAll(ax, { q, c, names, lag, color }), dropArrow(marginalId, i, ax)
+//        (the marginal value at the step's midpoint; a production table's first column is the workers), dropped(colId) -> { dots, names,
+//        dot(i), mobs }, cell(rowId, colId) -> { x, y, w, h } (stage px), mark(rowId, colId) (blue frame), strike(rowId, colId) -> Anim,
+//        rect(), region(pad), inset(), destroy(), mobs (marks and strikes included). DOM hooks: the frame has data-table="<id>", each
+//        row an invisible 2 px target data-row="<rowId>" (data-table too); pager keys are [data-page="-1"] and [data-page="1"] (44 px).
+//   MICRO.cursor(target (ax | panels), { id 'q', q, range, snap 0 | number | 'table', schedule (an S or a production P), guess false,
+//        color, marks [key | { fn, color }], readout [{ id, tex, value: key | (q) => number, color, fmt }] (default fmt 'cents' for mc avc
+//        atc afc, 'num' for tp mp, else 'money'), readoutPlace, compare [A, B] (each a schedule key or { tex, fn: (q) => number, color }),
+//        chip (q) => text (a gray-framed text chip, at most 32 characters, through the lesson's tint list; not with compare), gap [keyHigh,
+//        keyLow, { color, label }], chord { key, run }, trend key, keyStep (data units) })
+//     With a production schedule the keys 'tp' (totals panel) and 'mp' (per-unit panel) work in marks, readouts and chord; the handle's
+//     aria-valuetext reads "L = 4.5, MPL 11" and the chord's rise is output units ("+11").
 //     -> cur: q(), setQ(q) (instant, silent), toQ(q, { runTime }) (a sweep, no events), handle (CH10.handle on the per-unit panel's
-//     quantity axis), readout (CH10.readout or null), compareText(), on('change' | 'release', ({ q })), releases [{ q, moved }], lock(),
-//     unlock(), locked, show(), hide(), region(pad), inset(), destroy(), mobs. The cursor is on stage as soon as it is made, like
-//     CH10.handle; show() fades in the readout and anything hidden. [data-compare] is the chip's element.
+//     quantity axis), readout (CH10.readout or null), compareText(), chipText(), chordRise(), on('change' | 'release', ({ q })),
+//     releases [{ q, moved }], lock(), unlock(), locked, show(), hide(), region(pad), inset(), destroy(), mobs. The cursor is on stage as
+//     soon as it is made, like CH10.handle; show() fades in the readout and anything hidden. [data-compare] / [data-chip] is the chip.
 //     Guess mode (the W widget contract, so ctx.ask(cur) works): draft (undefined until the first release), setDraft(q), onChange,
 //     judge(truth, tol) -> 'right' | 'wrong', reveal(truth, { tol, label, markWrong false, runTime 1 }) -> Anim (a blue line at the
 //     truth, a green check beside the handle within tol, no cross unless markWrong; the yellow line stays), judged(), truthMobs.
 //   MICRO.priceLine(target (ax | panels | firmMarket), { id 'p', p, color pink, label 'P = MR = D', drag false, snap 0.5, range, guess,
 //        schedule, hidden false, keyStep }) -> pl: p(), setP(p), toP(p, { runTime }), handle (null when static), on('change' | 'release',
-//     ({ p })), releases, lock(), unlock(), optimum() (a data-point function (S.qAtPrice(p), p) for ax.dots / ax.point / ax.spot),
-//     optimumQ(), mark('breakEven' | 'shutDown', { label, runTime }) -> Anim, markValue(kind), guess mode as the cursor (dollars),
-//     show(), hide(), region(pad), destroy(), mobs. The handle sits on the dollar axis of the per-unit / firm panel.
+//     ({ p })), releases, lock(), unlock(), optimum() (a data-point function (S.qAtPrice(p), p) for ax.dots / ax.point / ax.spot; above
+//     the curve it has no Q and the dot hides), optimumQ(), mark('breakEven' | 'shutDown', { label, runTime }) -> Anim, markValue(kind),
+//     guess mode as the cursor (dollars; the guessed line and its label are yellow, the truth blue; on a firmMarket both panels carry
+//     the line, the handle sits on the firm panel's dollar axis), show(), hide(), region(pad), destroy(), mobs. The handle sits on the
+//     dollar axis of the per-unit / firm panel; its aria-valuetext reads "P = $18, Q = 5" ("Q = n/a" above the curve).
 //   MICRO.profitRect(ax, { p: () => number, q: () => number, atc: (q) => number, label true, value true }) -> { show(), hide(), value()
 //        (signed (p − atc(q))·q), kind() -> 'profit' | 'loss' | 'break-even' | null (q = 0), mobs }  white only; live every frame.
+//   MICRO.band(ax, { q: () => number, low: (q) => number, high: (q) => number, color periwinkle, opacity 0.15, outline 1.5, label null,
+//        value null }) -> { show({ runTime 0.8 }), hide(), area() (= (high − low)·q), mobs, destroy() }  a rectangle from 0 to q between
+//        low(q) and high(q), redrawn every frame; label (KaTeX) centered, value (a function, or true for area()) under it, by MICRO.fmt.
 //   MICRO.firmMarket(scene, { market: axes opts, firm: axes opts (box (0,0)-(10,6)), layout 'auto', insets }) -> { market, firm, layout,
 //        show(), hide(), region(pad), slot(name), priceLine(opts), mobs, destroy() }  side: market at (−12.4,0)-(−2.4,6); stack: at
-//        (0,7.6)-(10,13.6). Both share the dollar window.
+//        (0,7.6)-(10,13.6), where the firm's dollar title is dropped (it would sit under the market's quantity title). Both share the
+//        dollar window.
 (function (root) {
   const MICRO = {};
   const MINUS = '−';
@@ -572,6 +604,22 @@
       constructor(c, o) { super(c, o); this.vis = 1; }
       draw(sc) { super.draw(sc); this.el.style.opacity = this.style.opacity * this.vis; }
     },
+    // a gray-framed chip (the cursor's compare and chip): KaTeX, or plain text that goes through the lesson's tint list
+    Chip: class extends E.Label {
+      constructor(c, o) { super(c, o); this.vis = 1; }
+      createEl() {
+        const el = super.createEl();
+        Object.assign(el.style, { border: `1.5px solid ${GRAY}`, borderRadius: '8px', background: 'rgba(0,0,0,0.55)', whiteSpace: 'nowrap' });
+        return el;
+      }
+      render(el) {
+        el = el || this.el;
+        if (!this.isText) { super.render(el); return; }
+        el.innerHTML = chipHTML(this.content);
+        this.leaves = null;
+      }
+      draw(sc) { const u = (sc && sc.uiScale) || 1; this.el.style.padding = `${4 * u}px ${10 * u}px`; super.draw(sc); this.el.style.opacity = this.style.opacity * this.vis; }
+    },
     // words with $KaTeX$ between dollar signs (an axis title), revealed word by word
     Words: class extends E.Label {
       constructor(c, o) { super(c, Object.assign({}, o, { text: true })); this.vis = 1; }
@@ -593,6 +641,13 @@
     },
   });
   const wlabel = (c, o) => new (cls().Words)(c, o);
+  const chipMob = (c, o) => new (cls().Chip)(c, o);
+  // plain text with the lesson's tint list applied (a "$" is plain text here, never the start of a formula)
+  const chipHTML = (text) => {
+    const t = String(text).replace(/\$/g, '\uE000'), pl = window.player, tints = window.P && pl && pl.tintList ? pl.tintList() : [];
+    const html = window.P ? window.P.tint.captionHTML(t, tints) : t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return html.replace(/\uE000/g, '$');
+  };
   const runsMob = (o) => new (cls().Runs)(o);
   const vlabel = (c, o) => new (cls().VLabel)(c, o);
   // a label that sits `gap` px from a world point in a screen direction (degrees, y up), clear of its own size
@@ -630,7 +685,7 @@
   };
 
   function axes(scene, opts) {
-    const st = Object.assign({ id: 'ax', box: [0, 0, 10, 6], money: true, qTitle: '', cTitle: '', grid: false, size: null, color: GRAY, z: 2 }, opts || {});
+    const st = Object.assign({ id: 'ax', box: [0, 0, 10, 6], money: true, qTitle: '', cTitle: '', grid: false, cBreak: false, size: null, color: GRAY, z: 2 }, opts || {});
     if (!Array.isArray(st.q) || !Array.isArray(st.c)) fail('axes', 'needs q: [q0, q1] and c: [c0, c1]');
     if (!(st.q[1] > st.q[0]) || !(st.c[1] > st.c[0])) fail('axes', 'each window runs from a smaller to a larger number');
     for (const [k, t] of [['qTitle', st.qTitle], ['cTitle', st.cTitle]]) if (String(t).length > 32) fail('axes', `${k} is more than 32 characters`);
@@ -655,7 +710,17 @@
     // ---- axis lines, grid, ticks, numbers, titles
     const line = (a, b) => { const m = new E.PathMob([[0, 0], [1, 0]], { stroke: st.color, width: 2, z: st.z, cap: 'butt' }); m.addUpdater(() => { m.pts = [a(), b()]; }); return m; };
     const lineQ = line(() => [state.box[0], state.box[1]], () => [state.box[2], state.box[1]]);
-    const lineC = line(() => [state.box[0], state.box[1]], () => [state.box[0], state.box[3]]);
+    const BREAK = 19;                                                    // px: where the cost axis starts above the zigzag
+    const lineC = line(() => [state.box[0], state.box[1] + (st.cBreak ? pxW(scene, BREAK) : 0)], () => [state.box[0], state.box[3]]);
+    // an axis-break mark (cBreak): the foot of the cost axis zigzags, so a window that starts above $0 cannot pass for one that starts at 0
+    let brk = null;
+    if (st.cBreak) {
+      brk = new E.PathMob([[0, 0], [1, 0]], { stroke: st.color, width: 2, z: st.z, cap: 'round', join: 'round', attrs: { 'data-axis-break': st.id } });
+      brk.addUpdater(() => {
+        const o = [state.box[0], state.box[1]], up = (dy, dx = 0) => [o[0] + pxW(scene, dx), o[1] + pxW(scene, dy)];
+        brk.pts = [up(0), up(5), up(8, -5), up(13, 5), up(BREAK - 3, -5), up(BREAK)];
+      });
+    }
     let grid = null;
     if (st.grid) {
       const gs = Object.assign({ opacity: 0.15 }, st.grid === true ? {} : st.grid);
@@ -703,11 +768,11 @@
     const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     function thin() {
       const c = scene.cam, u = ui(scene);
-      const key = [c.cx, c.cy, c.s, c.ox, c.oy, u, numSize(), state.box.join(), state.q.join(), state.c.join(), pools.q.size, pools.c.size, document.fonts ? document.fonts.status : ''].join('|');
+      const key = [c.cx, c.cy, c.s, c.ox, c.oy, u, numSize(), state.box.join(), state.q.join(), state.c.join(), pools.q.size, pools.c.size, zero ? zeroOn() : '', document.fonts ? document.fonts.status : ''].join('|');
       if (key === thinKey) return thinned;
       thinKey = key; thinned = new Set();
       const kept = [];
-      if (zero) { const m = measureTex('0', numSize() * u), q = scene.cam.toScreen(mapPt([state.q[0], state.c[0]])); kept.push({ x: q[0] - 5 * u - m.w, y: q[1] + 5 * u, w: m.w, h: m.h }); }
+      if (zero && zeroOn()) { const m = measureTex('0', numSize() * u), q = scene.cam.toScreen(mapPt([state.q[0], state.c[0]])); kept.push({ x: q[0] - 5 * u - m.w, y: q[1] + 5 * u, w: m.w, h: m.h }); }
       for (const axis of ['q', 'c']) {
         const list = [...pools[axis].values()].filter((e) => e.num).sort((a, b) => a.v - b.v);
         for (const e of list) { const r = rectOf(e, u); if (kept.some((k) => hits(k, r))) thinned.add(e); else kept.push(r); }
@@ -715,9 +780,11 @@
       return thinned;
     }
     let zero = null;
+    // the corner "0" belongs to the quantity axis: it shows only while that axis has numbers (qTicks: [] draws none)
+    const zeroOn = () => !(state.specQ.list && !state.specQ.list.length);
     if (state.q[0] === 0 && state.c[0] === 0) {
       zero = vlabel('0', { at: () => mapPt([state.q[0], state.c[0]]), size: numSize() + 0, color: GRAY, z: st.z + 1 });
-      zero.addUpdater(() => { const m = measureTex('0', numSize() * ui(scene)), u = ui(scene); zero.size = numSize(); zero.dx = -(5 * u + m.w / 2); zero.dy = 5 * u + m.h / 2; });
+      zero.addUpdater(() => { const m = measureTex('0', numSize() * ui(scene)), u = ui(scene); zero.size = numSize(); zero.dx = -(5 * u + m.w / 2); zero.dy = 5 * u + m.h / 2; zero.vis = zeroOn() ? 1 : 0; });
     }
     const title = (text, place) => {
       if (!text) return null;
@@ -730,7 +797,7 @@
       off: (l, u) => [0, 6 * u + measureTex('0', numSize() * u).h + 8 * u], hideWhen: () => !state.qLab,
     });
     const cTitle = title(st.cTitle, { at: () => [state.q[0], state.c[1]], align: 'left', valign: 'bottom', off: (l, u) => [0, -8 * u] });
-    const own3 = () => [lineQ, lineC, grid, zero, qTitle, cTitle].filter(Boolean);
+    const own3 = () => [lineQ, lineC, brk, grid, zero, qTitle, cTitle].filter(Boolean);
     const poolMobs = () => [...pools.q.values(), ...pools.c.values()].flatMap((e) => [e.tick, e.num]).filter(Boolean);
     const myMobs = () => [...own3(), ...poolMobs()];
     Object.defineProperty(ax, 'mobs', { get: () => [...myMobs(), ...children.flatMap((c) => c.mobs || [])], enumerable: true });
@@ -746,7 +813,7 @@
       return lazy(scene, Math.max(0.01, total), () => {
         const steps = [];
         if (grid && has('axes')) steps.push(E.FadeIn(grid, { runTime: 0.4 }));
-        if (has('axes')) steps.push(E.AnimGroup([E.Create(lineQ, { runTime: rt }), E.Create(lineC, { runTime: rt })]));
+        if (has('axes')) steps.push(E.AnimGroup([E.Create(lineQ, { runTime: rt }), E.Create(lineC, { runTime: rt }), ...(brk ? [E.Create(brk, { runTime: rt })] : [])]));
         const entries = [...pools.q.values(), ...pools.c.values()];
         if (has('ticks') && entries.length) steps.push(E.LaggedStart(entries.map((e) => E.Create(e.tick, { runTime: 0.3 })), { lagRatio: 0.1 }));
         if (has('numbers')) { const ns = [...(zero ? [zero] : []), ...entries.map((e) => e.num).filter(Boolean)]; if (ns.length) steps.push(E.LaggedStart(ns.map((l) => E.Write(l, { runTime: 0.3 })), { lagRatio: 0.1 })); }
@@ -754,7 +821,8 @@
         return steps.length ? E.Succession(steps) : null;
       });
     };
-    ax.hide = () => fadeOnStage(scene, myMobs, 0.5);
+    // like every kit's hide(): everything the axes own, curves and marks included
+    ax.hide = () => fadeOnStage(scene, () => ax.mobs, 0.5);
     // ---- the numbers and the title of the quantity axis, on or off (a stacked pair of panels shows them once)
     ax.qLabels = (on) => { state.qLab = !!on; scene.requestRender(); return ax; };
     ax.qLabelsOn = () => state.qLab;
@@ -839,7 +907,7 @@
         for (let i = 0; i <= n; i++) { const p = S0.param(lerp(t0, t1, i / n)); out.push(p && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? p : null); }
         return out;
       }
-      const from = Math.max(S0.from, o.from ?? S0.from), to = Math.min(S0.to, o.to ?? S0.to);
+      const from = Math.max(S0.from, val(o.from) ?? S0.from), to = Math.min(S0.to, val(o.to) ?? S0.to);
       const xs = new Set();
       for (let i = 0; i <= n; i++) xs.add(clean(lerp(from, to, i / n)));
       for (const k of S0.knots || []) if (k >= from - 1e-12 && k <= to + 1e-12) xs.add(clean(k));
@@ -847,8 +915,10 @@
     };
     ax.curve = (src, o = {}) => {
       const key = typeof src === 'string' ? src : null;
-      const st2 = Object.assign({ width: 3, opacity: 1, samples: 160, z: 5, dash: null }, o);
-      let S0 = sourceOf(src, st2);
+      const live = !!o.live && typeof src === 'function';
+      const st2 = Object.assign({ width: 3, opacity: 1, samples: live ? 120 : 160, z: 5, dash: null }, o);
+      // live: a function curve re-sampled every frame, with from / to that may be functions too (it may read the lesson's state)
+      let S0 = live ? { fn: (q) => src(q), get from() { return Number(val(o.from ?? src.from)); }, get to() { return Number(val(o.to ?? src.to)); }, knots: [] } : sourceOf(src, st2);
       let morph = null;                                                   // { a, b, t } while morphTo runs
       const color = colorOf(key, st2);
       const C = {};
@@ -862,10 +932,18 @@
         const pts = dataPts().map((p) => (p ? mapPt(p) : null));
         mob.runs = clipRuns(pts, state.box);
       });
+      if (live) {
+        // a live curve notices a change in what its function reads, within a frame, even when nothing else asks for a render; the
+        // check stops when the curve leaves the stage (hide())
+        let polling = false, last = '';
+        const sig = () => { const f = S0.from, t = S0.to; let sg = f + '|' + t; for (let i = 0; i <= 16; i++) { const y = S0.fn(f + (t - f) * i / 16); sg += '|' + (Number.isFinite(y) ? Math.round(y * 1e6) : 'x'); } return sg; };
+        const poll = () => { if (!mob.scene) { polling = false; return; } const sg = sig(); if (sg !== last) { last = sg; scene.requestRender(); } requestAnimationFrame(poll); };
+        mob.addUpdater(() => { if (!polling) { polling = true; last = sig(); requestAnimationFrame(poll); } });
+      }
       const labelText = st2.label === false || st2.label === '' ? null : st2.label ?? (key ? keyTex(key) : null);
-      let label = null;
-      if (labelText) {
-        label = vlabel(labelText, { size: 18, color: st2.labelColor ?? color, z: st2.z + 1 });
+      let label = null, curColor = color;
+      const mkLabel = (text) => {
+        const label = vlabel(text, { size: 18, color: st2.labelColor ?? curColor, z: st2.z + 1 });
         const lastPt = () => { const rs = mob.runs; if (!rs.length) return null; const r = rs[rs.length - 1]; return r[r.length - 1]; };
         label.at = () => { if (st2.labelAt !== undefined && !S0.param) { const c = S0.fn(st2.labelAt); return Number.isFinite(c) ? mapPt([st2.labelAt, c]) : [0, 0]; } return lastPt() || [0, 0]; };
         label.addUpdater(() => {
@@ -884,8 +962,11 @@
           label.dx = ux * off; label.dy = -uy * off;
           label.vis = rs.length ? 1 : 0;
         });
-      }
-      C.mob = mob; C.label = label;
+        return label;
+      };
+      if (labelText) label = mkLabel(labelText);
+      C.mob = mob;
+      Object.defineProperty(C, 'label', { get: () => label, enumerable: true });
       Object.defineProperty(C, 'mobs', { get: () => [mob, label].filter(Boolean), enumerable: true });
       C.fn = (q) => (S0.fn ? S0.fn(q) : NaN);
       C.at = (q) => C.fn(q);
@@ -896,7 +977,7 @@
         const s = {};
         for (const k of ['color', 'opacity', 'width', 'dash']) if (p[k] !== undefined) s[k === 'color' ? 'stroke' : k] = k === 'dash' ? dashOf(p[k]) : p[k];
         mob.set(s);
-        if (p.color && label && st2.labelColor === undefined) label.color = p.color;
+        if (p.color) { curColor = p.color; if (label && st2.labelColor === undefined) label.color = p.color; }
         scene.requestRender();
         return C;
       };
@@ -905,10 +986,15 @@
         let base = 0;
         return anim(scene, 0.8, { begin: () => { base = w0(); }, update: (a) => { mob.style.width = base * (1 + 0.9 * a); }, finish: () => { mob.style.width = base; scene.requestRender(); } }, { rateFunc: E.rate.thereAndBack });
       };
-      // step 3: each sample tweens to the new source, which the curve is afterwards
+      // step 3: each sample tweens to the new source, which the curve is afterwards; with { label } the old label cross-fades to the new
       C.morphTo = (newSrc, mo = {}) => {
-        const rt = mo.runTime ?? 1.2;
-        let next = null;
+        const rt = mo.runTime ?? 1.2, newText = mo.label === undefined || mo.label === false ? null : mo.label;
+        let next = null, ghost = null, ghostMade = false;
+        const setLabelText = (text) => {
+          if (text == null) return;
+          if (label) { label.setContent(text); label.style.opacity = 1; }
+          else { label = mkLabel(text); if (mob.scene) scene.add(label); }
+        };
         return anim(scene, rt, {
           begin: () => {
             next = sourceOf(newSrc, Object.assign({}, st2, mo));
@@ -916,9 +1002,25 @@
             const n = Math.max(a.length, b.length);
             const res = (pts) => (pts.length === n ? pts : Array.from({ length: n }, (_, i) => pts[Math.round(i * (pts.length - 1) / (n - 1))]));
             morph = { a: res(a), b: res(b), t: 0 };
+            if (newText != null) {
+              ghostMade = true;
+              ghost = mkLabel(newText);
+              ghost.style.opacity = 0;
+              if (mob.scene) scene.add(ghost);
+              if (label) label.style.opacity = 1;
+            }
           },
-          update: (t) => { if (morph) morph.t = t; },
-          finish: () => { if (!next) next = sourceOf(newSrc, Object.assign({}, st2, mo)); S0 = next; morph = null; scene.requestRender(); },
+          update: (t) => {
+            if (morph) morph.t = t;
+            if (ghost) { ghost.style.opacity = t; if (label) label.style.opacity = 1 - t; }
+          },
+          finish: () => {
+            if (!next) next = sourceOf(newSrc, Object.assign({}, st2, mo));
+            S0 = next; morph = null;
+            if (ghostMade && ghost) { if (ghost.scene) scene.remove(ghost); ghost = null; }
+            setLabelText(newText);
+            scene.requestRender();
+          },
         });
       };
       children.push(C);
@@ -930,13 +1032,13 @@
       const D = {};
       const dots = points.map((p, i) => {
         const d = new E.Dot([0, 0], { r: o.r ?? 5, style: { fill: o.color ?? WHITE, stroke: 'none' }, z: o.z ?? 7 });
-        d.addUpdater(() => { d.p = mapPt(point(p)); });
+        d.addUpdater(() => { const w = mapPt(point(p)); d.p = Number.isFinite(w[0]) && Number.isFinite(w[1]) ? w : [-1e4, -1e4]; });
         return d;
       });
       const names = (o.names || []).map((nm, i) => {
         if (nm == null || nm === '') return null;
         const dir = Array.isArray(o.nameDir) ? o.nameDir[i] : o.nameDir;
-        return placed(scene, /^[A-Za-z0-9]+$/.test(nm) ? `\\mathrm{${nm}}` : nm, () => mapPt(point(points[i])), dirDeg(dir), { size: 19, color: o.nameColor ?? WHITE, z: (o.z ?? 7) + 1, gap: 7 });
+        return placed(scene, /^[A-Za-z0-9]+$/.test(nm) ? `\\mathrm{${nm}}` : nm, () => { const w = mapPt(point(points[i])); return Number.isFinite(w[0]) && Number.isFinite(w[1]) ? w : [-1e4, -1e4]; }, dirDeg(dir), { size: 19, color: o.nameColor ?? WHITE, z: (o.z ?? 7) + 1, gap: 7 });
       });
       D.dots = dots; D.names = names;
       Object.defineProperty(D, 'mobs', { get: () => [...dots, ...names.filter(Boolean)], enumerable: true });
@@ -991,7 +1093,9 @@
       let lab = null;
       if (o.label) {
         const at = () => m.pts[1];
-        lab = placed(scene, o.label, at, kind === 'v' ? 90 : 0, { size: 17, color: o.labelColor ?? o.color ?? WHITE, z: 8, gap: 7 });
+        lab = placed(scene, typeof o.label === 'function' ? '' : o.label, at, kind === 'v' ? 90 : 0, { size: 17, color: o.labelColor ?? o.color ?? WHITE, z: 8, gap: 7 });
+        // a function label is called with the line's current value and returns KaTeX; it is re-written when it changes
+        if (typeof o.label === 'function') lab.addUpdater(() => { const t = o.label(val()); if (typeof t === 'string' && t !== lab.content) lab.setContent(t); });
       }
       G2.mob = m; G2.label = lab;
       Object.defineProperty(G2, 'mobs', { get: () => [m, lab].filter(Boolean), enumerable: true });
@@ -1021,7 +1125,9 @@
       });
       let lab = null;
       if (o.label) {
-        lab = placed(scene, o.label, () => { const xq = rd(q), a = mapPt([xq, rd(cLow)]), b = mapPt([xq, rd(cHigh)]); return [a[0] + sg * pxW(scene, 5 + 12), (a[1] + b[1]) / 2]; }, side === 'left' ? 180 : 0, { size: 17, color: o.labelColor ?? o.color ?? WHITE, z: 8, gap: 4 });
+        lab = placed(scene, typeof o.label === 'function' ? '' : o.label, () => { const xq = rd(q), a = mapPt([xq, rd(cLow)]), b = mapPt([xq, rd(cHigh)]); return [a[0] + sg * pxW(scene, 5 + 12), (a[1] + b[1]) / 2]; }, side === 'left' ? 180 : 0, { size: 17, color: o.labelColor ?? o.color ?? WHITE, z: 8, gap: 4 });
+        // a function label is called with (q, cLow, cHigh) and returns KaTeX; it is re-written when it changes
+        if (typeof o.label === 'function') lab.addUpdater(() => { const t = o.label(rd(q), rd(cLow), rd(cHigh)); if (typeof t === 'string' && t !== lab.content) lab.setContent(t); });
       }
       B.mob = m; B.label = lab;
       Object.defineProperty(B, 'mobs', { get: () => [m, lab].filter(Boolean), enumerable: true });
@@ -1046,7 +1152,7 @@
     // an invisible 2 px target at a data point, for the tests and the checker to aim at
     ax.spot = (id, p) => {
       const m = new E.Dot([0, 0], { r: 2, style: { fill: '#000000', fillOpacity: 0, stroke: 'none', width: 0 }, z: 30, attrs: { 'data-spot': id, 'aria-hidden': 'true' } });
-      m.addUpdater(() => { m.p = mapPt(point(p)); });
+      m.addUpdater(() => { const w = mapPt(point(p)); m.p = Number.isFinite(w[0]) && Number.isFinite(w[1]) ? w : [-1e4, -1e4]; });
       scene.add(m);
       children.push({ mobs: [m] });
       return m;
@@ -1133,17 +1239,22 @@
     };
     st.cols.forEach((c) => { const col = mkCol(c, 1); cols.push(col); mkCells(col); });
     const valueOfCell = (rowId, colId) => { const c = colOf(colId).cells[rowIx(rowId)]; return num(c.v) ? c.v : (c.col.values && num(c.col.values[c.i]) ? c.col.values[c.i] : NaN); };
+    // the gap values of a marginal column: the change of its `of` column from one row to the next, divided by the change of the first
+    // (quantity) column (steps of more than one unit are per unit, as in S.steps), unless perUnit is false or `of` is the first column
     const gapValues = (m) => {
       if (Array.isArray(m.values)) return m.values;
-      const col = colOf(m.of), out = [];
-      for (let i = 1; i < rows.length; i++) { const a = col.cells[i - 1], b = col.cells[i]; const va = num(a.v) ? a.v : a.col.values && a.col.values[i - 1], vb = num(b.v) ? b.v : b.col.values && b.col.values[i]; out.push(num(va) && num(vb) ? vb - va : NaN); }
+      const col = colOf(m.of), qcol = cols[0], out = [];
+      const at = (c, i) => { const x = c.cells[i]; return num(x.v) ? x.v : x.col.values && num(x.col.values[i]) ? x.col.values[i] : NaN; };
+      for (let i = 1; i < rows.length; i++) {
+        const d = at(col, i) - at(col, i - 1), dq = at(qcol, i) - at(qcol, i - 1);
+        out.push(m.perUnit === false || col === qcol ? d : dq > 0 ? d / dq : NaN);
+      }
       return out;
     };
     st.marginal.forEach((m) => {
-      const mg = { id: m.id, of: m.of, head: m.head ?? '', color: m.color ?? COLORS.mc, fmt: m.fmt || 'money', sign: m.sign !== false, values: m.values && m.values !== 'auto' ? m.values : null, shown: [], texts: [], pulse: [], labels: [], arrows: [] };
-      const vals = gapValues(Object.assign({ of: m.of }, { values: mg.values }));
+      const mg = { id: m.id, of: m.of, head: m.head ?? '', color: m.color ?? COLORS.mc, fmt: m.fmt || 'money', sign: m.sign !== false, values: m.values && m.values !== 'auto' ? m.values : null, perUnit: m.perUnit !== false, shown: [], texts: [], pulse: [], labels: [], arrows: [] };
       for (let i = 0; i < rows.length - 1; i++) { mg.shown.push(0); mg.texts.push(null); mg.pulse.push(0); }
-      mg.vals = () => gapValues({ of: mg.of, values: mg.values });
+      mg.vals = () => gapValues(mg);
       margs.push(mg);
     });
     // each marginal is placed right of its `of` column; the column list is rebuilt from the data columns in order
@@ -1159,19 +1270,18 @@
       const key = [scene.size.w, scene.size.h, A.left, A.right, A.top, A.bottom, u, sz, first, version, windowN(), cols.map((c) => c.k + (c.hidden ? 'h' : '')).join(','), scene.cam.s].join('|');
       if (key === layKey && lay) return lay;
       const rowH = Math.round(sz * u * 1.95), pad = 11 * u, n = windowN();
-      let keep = null;
-      if (narrow()) {
-        const ids = st.narrowCols ? st.narrowCols.slice(0, 3) : cols.slice(0, 3).map((c) => c.id);
-        keep = new Set(ids);
-      }
+      // every drawn column counts, marginal ones too: at most 5 on a laptop and 3 under 700 px (narrowCols names the ones to try first)
+      const cap = narrow() ? 3 : 5;
+      const keep = narrow() && st.narrowCols ? new Set(st.narrowCols) : null;
       const items = [];
       let colCount = 0;
       for (const c of cols) {
         if (c.hidden && c.k <= 0) continue;
         if (keep && !keep.has(c.id)) continue;
+        if (colCount >= cap) continue;
         const heads = measureTex(c.head, sz * u).w, body = Math.max(0, ...c.cells.map((x) => measureTex(cellText(x), sz * u).w));
         items.push({ kind: 'col', col: c, w: (Math.max(heads, body) + 2 * pad) * c.k }); colCount++;
-        for (const m of margs) if (m.of === c.id && (!narrow() || colCount < 3)) {
+        for (const m of margs) if (m.of === c.id && colCount < cap) {
           const body2 = Math.max(0, ...m.vals().map((_, i) => measureTex(gapText(m, i), sz * u).w));
           items.push({ kind: 'marg', m, w: Math.max(measureTex(m.head || '\\mathrm{M}', sz * u).w, body2) + 2 * pad + 18 * u }); colCount++;
         }
@@ -1268,7 +1378,7 @@
       for (const dir of [-1, 1]) {
         const at = () => { const L = layout(); return [L.x0 + L.w + 0, L.y0 + L.rowH * (1 + L.n) * (dir < 0 ? 0.28 : 0.72)]; };
         const ring = new E.Dot([0, 0], { space: 'hud', r: 15, style: { fill: '#000000', stroke: GRAY, width: 1.5 }, z: z + 2 });
-        const hit = new E.Dot([0, 0], { space: 'hud', r: 18, style: { fill: '#000000', fillOpacity: 0, stroke: 'none' }, hit: 'all', z: z + 4, attrs: { 'data-page': String(dir), role: 'button', tabindex: 0, 'aria-label': dir < 0 ? 'Previous row' : 'Next row' } });
+        const hit = new E.Dot([0, 0], { space: 'hud', r: 22, style: { fill: '#000000', fillOpacity: 0, stroke: 'none' }, hit: 'all', z: z + 4, attrs: { 'data-page': String(dir), role: 'button', tabindex: 0, 'aria-label': dir < 0 ? 'Previous row' : 'Next row' } });
         const arrow = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: GRAY, width: 2.2, z: z + 3 });
         for (const m of [ring, hit]) m.addUpdater(() => { const L = layout(), p = at(); m.p = [L.x0 - 24 * L.u, p[1]]; });
         arrow.addUpdater(() => { const L = layout(), p = at(), x = L.x0 - 24 * L.u, y = p[1], s = 5 * L.u; arrow.pts = [[x - s, y + dir * s * 0.45], [x, y - dir * s * 0.45], [x + s, y + dir * s * 0.45]]; });
@@ -1285,8 +1395,9 @@
       }
     }
     const pagerOnly = () => pagerMobs;
+    const marks = new Map(), strikes = new Map();
     T.pagerMobs = pagerMobs;
-    const allMobs = () => [frame, ...heads.values(), ...cellMobs, ...rowHooks, ...margMobs, ...(hlMob ? [hlMob] : []), ...pagerMobs];
+    const allMobs = () => [frame, ...heads.values(), ...cellMobs, ...rowHooks, ...margMobs, ...(hlMob ? [hlMob] : []), ...pagerMobs, ...marks.values(), ...strikes.values()];
     Object.defineProperty(T, 'mobs', { get: allMobs, enumerable: true });
 
     // ---- showing
@@ -1346,6 +1457,8 @@
     T.value = (rowId, colId) => { const c = colOf(colId).cells[rowIx(rowId)]; return c.v; };
     T.text = (rowId, colId) => cellText(colOf(colId).cells[rowIx(rowId)]);
     T.cols = () => cols.filter((c) => visible(c)).map((c) => c.id);
+    // every drawn column in order, marginal ones included: the headers on stage
+    T.shown = () => layout().items.map((it) => (it.col ? it.col.id : it.m.id));
 
     // ---- marginal arrows
     T.arrows = (id) => {
@@ -1382,7 +1495,6 @@
       if (L.where === 'right') return { right: A.right - L.x0 + 16 * u + (st.pager ? 30 * u : 0) };
       return { top: L.y0 + L.h - A.top + 10 * u };
     };
-    let marks = new Map();
     T.mark = (rowId, colId) => {
       const key = rowId + '/' + colId;
       if (marks.has(key)) return T;
@@ -1391,7 +1503,6 @@
       marks.set(key, m); scene.add(m); scene.requestRender();
       return T;
     };
-    let strikes = new Map();
     T.strike = (rowId, colId, so = {}) => {
       const key = rowId + '/' + colId;
       let m = strikes.get(key);
@@ -1449,7 +1560,7 @@
       D.dot = (i) => D.dots[i]; D.hide = () => fadeOnStage(scene, () => D.mobs, 0.4);
       return D;
     };
-    T.destroy = () => { scene.remove(...allMobs(), ...marks.values(), ...strikes.values()); };
+    T.destroy = () => { scene.remove(...allMobs()); };
     return T;
   }
   MICRO.table = table;
@@ -1496,11 +1607,15 @@
   // ------------------------------------------------------------ cursor: the quantity cursor
   const KEY_COLOR = (k) => COLORS[k] ?? WHITE;
   const PER_UNIT = new Set(['mc', 'avc', 'atc', 'afc']);
+  const UNITS = new Set(['tp', 'mp']);                                   // a production schedule's keys read in output units, not dollars
   function cursor(target, opts = {}) {
     const U = target.units || target, T0 = target.units ? target.totals : null, scene = U.scene;
     if (!U || typeof U.w !== 'function') fail('cursor', 'target is an axes or a panels');
-    const st = Object.assign({ id: 'q', snap: 0, guess: false, marks: [], readout: [], readoutPlace: 'auto', compare: null, gap: null, chord: null, trend: null, keyStep: null, color: null }, opts);
+    const st = Object.assign({ id: 'q', snap: 0, guess: false, marks: [], readout: [], readoutPlace: 'auto', compare: null, chip: null, gap: null, chord: null, trend: null, keyStep: null, color: null }, opts);
     const S = st.schedule || null;
+    if (st.compare && st.chip) fail('cursor', 'compare and chip cannot be used together');
+    if (st.chip && typeof st.chip !== 'function') fail('cursor', 'chip is a function (q) => text');
+    const prod = !!(S && S.L !== undefined);                             // a production schedule: L, TP and MP in output units
     const win0 = U.window();
     const range = st.range || win0.q.slice();
     const tableQs = () => { if (!S || !S.rows) fail('cursor', "snap: 'table' needs a schedule"); return S.rows.map((r) => (r.l !== undefined ? r.l : r.q)); };
@@ -1525,15 +1640,15 @@
     proj.tangent = () => [1, 0];
     proj.away = () => -90;
     proj.snapWorld = () => Math.abs(wx(range[0] + stepData()) - wx(range[0]));
-    const text = (v) => MICRO.fmt(v, { kind: 'num' }).replace('$', '');
+    const text = (v) => MICRO.fmt(v, { kind: 'num' }).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
     const rowDefs = st.readout.map((r) => {
-      const src = r.value ?? r.id, kind = r.fmt ?? (typeof src === 'string' && PER_UNIT.has(src) ? 'cents' : 'money');
+      const src = r.value ?? r.id, kind = r.fmt ?? (typeof src === 'string' && UNITS.has(src) ? 'num' : typeof src === 'string' && PER_UNIT.has(src) ? 'cents' : 'money');
       return { id: r.id, tex: r.tex ?? keyTex(r.id), color: r.color ?? (typeof src === 'string' ? KEY_COLOR(src) : WHITE), kind, src };
     });
     const rowNum = (r, v) => (typeof r.src === 'string' ? S.at(r.src, v) : r.src(v));
     const rowTex = (r, v) => { const x = rowNum(r, v); return Number.isFinite(x) ? (typeof r.kind === 'function' ? r.kind(x) : MICRO.fmtTex(x, { kind: r.kind })) : '\\text{–}'; };
     const rowPlain = (r, v) => { const x = rowNum(r, v); return Number.isFinite(x) ? (typeof r.kind === 'function' ? String(x) : MICRO.fmt(x, { kind: r.kind })) : 'n/a'; };
-    const vtext = (p) => { const v = proj.param(p); return [`Q = ${text(v)}`, ...rowDefs.filter((r) => r.id !== 'q').slice(0, 3).map((r) => `${plain(r.tex)} ${rowPlain(r, v)}`)].join(', '); };
+    const vtext = (p) => { const v = proj.param(p); return [`${prod ? 'L' : 'Q'} = ${text(v)}`, ...rowDefs.filter((r) => r.id !== 'q').slice(0, 3).map((r) => `${plain(r.tex)} ${rowPlain(r, v)}`)].join(', '); };
     const H = CH10.handle(scene, proj.at(q), { id: st.id, project: proj, value: (p) => proj.param(p), valueText: vtext, z: 20 });
     cur.handle = H;
     H.on('change', (ev) => { q = ev.value; if (muted) return; for (const f of listeners.change) f({ q }); });
@@ -1559,15 +1674,26 @@
     const cmpKeys = st.compare;
     let chip = null;
     const cmpSign = () => { const a = valueAt(cmpKeys[0], q), b = valueAt(cmpKeys[1], q), m = Math.max(Math.abs(a), Math.abs(b)); return !Number.isFinite(a) || !Number.isFinite(b) ? '?' : Math.abs(a - b) <= 0.005 * m ? '=' : a < b ? '<' : '>'; };
-    const nameOf = (k) => (typeof k === 'string' ? k.toUpperCase() : k.name || '');
-    if (cmpKeys) {
-      const tint = (k) => `{\\color{${KEY_COLOR(typeof k === 'string' ? k : '')}}\\mathrm{${nameOf(k)}}}`;
-      chip = vlabel('', { space: 'hud', size: scene.size.w < 700 ? 17 : 20, color: WHITE, z: 40, align: 'left', valign: 'top', attrs: { 'data-compare': st.id } });
+    // a name is a key ('mc') or { tex, fn, color } (a number that is not on the schedule)
+    const nameOf = (k) => (typeof k === 'string' ? k.toUpperCase() : plain(k.tex ?? k.name ?? ''));
+    const texOf = (k) => (typeof k === 'string' ? `\\mathrm{${k.toUpperCase()}}` : k.tex ?? `\\mathrm{${plain(k.name ?? '')}}`);
+    const colorOfKey = (k) => (typeof k === 'string' ? KEY_COLOR(k) : k.color ?? WHITE);
+    if (cmpKeys) for (const k of cmpKeys) if (typeof k !== 'string' && typeof k.fn !== 'function') fail('cursor', 'a compare entry is a schedule key or { tex, fn, color }');
+    const chipSize = () => (scene.size.w < 700 ? 17 : 20);
+    let chipWarned = false;
+    const chipText = () => {
+      let t = String(st.chip(q) ?? '');
+      if (t.length > 32) { if (!chipWarned) { chipWarned = true; console.error(`MICRO.cursor: the chip text "${t}" is more than 32 characters`); } t = t.slice(0, 31) + '…'; }
+      return t;
+    };
+    if (cmpKeys || st.chip) {
+      const tint = (k) => `{\\color{${colorOfKey(k)}}${texOf(k)}}`;
+      chip = chipMob('', { space: 'hud', size: chipSize(), color: WHITE, z: 40, align: 'left', valign: 'top', text: !!st.chip, attrs: { [st.chip ? 'data-chip' : 'data-compare']: st.id } });
       chip.addUpdater(() => {
-        const c = `${tint(cmpKeys[0])}\\ ${cmpSign() === '<' ? '<' : cmpSign() === '>' ? '>' : cmpSign()}\\ ${tint(cmpKeys[1])}`;
+        const c = st.chip ? chipText() : `${tint(cmpKeys[0])}\\ ${cmpSign()}\\ ${tint(cmpKeys[1])}`;
         if (c !== chip.content) chip.setContent(c);
-        chip.size = scene.size.w < 700 ? 17 : 20;
-        const u = ui(scene), m = measureTex(chip.content, chip.size * u), A = area(scene);
+        chip.size = chipSize();
+        const u = ui(scene), m = chipBox(), A = area(scene);
         let x, y;
         if (R) {
           const rs = R.rows().map((id) => R.rect(id)), bot = Math.max(...rs.map((r) => r.y + r.h)), left = Math.min(...rs.map((r) => r.x));
@@ -1577,6 +1703,12 @@
         chip.at = [x, y];
       });
     }
+    // the chip's size on stage, frame and padding included
+    const chipBox = () => {
+      const u = ui(scene), m = st.chip ? W.measure(chip.content, { size: chip.size * u }) : measureTex(chip.content, chip.size * u);
+      return { w: m.w + 20 * u + 3 * u, h: m.h + 8 * u + 3 * u };
+    };
+    cur.chipText = () => (st.chip ? chipText() : '');
     cur.compareText = () => (cmpKeys ? `${nameOf(cmpKeys[0])} ${cmpSign()} ${nameOf(cmpKeys[1])}` : '');
     // ---- a brace between two curves
     let gap = null;
@@ -1590,10 +1722,11 @@
     if (st.chord) {
       const key = st.chord.key, run = st.chord.run ?? 1, A = axOf(key, null);
       const pa = () => [q - run / 2, valueAt(key, q - run / 2)], pb = () => [q + run / 2, valueAt(key, q + run / 2)];
-      const legs = A.legs(pa, pb, { run: { color: GRAY, label: ({ run: r }) => MICRO.fmtTex(r, { kind: 'num' }).replace('\\$', '') }, rise: { color: KEY_COLOR(key), label: ({ rise }) => MICRO.fmtTex(rise, { kind: 'money', sign: true }) } });
+      const legs = A.legs(pa, pb, { run: { color: GRAY, label: ({ run: r }) => MICRO.fmtTex(r, { kind: 'num' }).replace('\\$', '') }, rise: { color: KEY_COLOR(key), label: ({ rise }) => MICRO.fmtTex(rise, { kind: UNITS.has(key) ? 'num' : 'money', sign: true }) } });
       const line = new E.PathMob([[0, 0], [1, 0]], { stroke: st.chord.color ?? WHITE, width: 2, z: 7, cap: 'round' });
       line.addUpdater(() => { const a = A.w(pa()), b = A.w(pb()); line.pts = [[a[0] - (b[0] - a[0]) * 0.35, a[1] - (b[1] - a[1]) * 0.35], [b[0] + (b[0] - a[0]) * 0.35, b[1] + (b[1] - a[1]) * 0.35]]; });
       chord = { legs, line, mobs: [...legs.mobs, line] };
+      cur.chordRise = () => valueAt(key, q + run / 2) - valueAt(key, q - run / 2);
     }
     // ---- a trend arrow at a curve's dot
     let trend = null;
@@ -1636,7 +1769,7 @@
     cur.inset = () => {
       const a = R ? R.inset() : {};
       if (chip) {
-        const u = ui(scene), m = measureTex(chip.content, chip.size * u);
+        const u = ui(scene), m = chipBox();
         if (a.top !== undefined) a.top += m.h + 10 * u; else if (a.right === undefined) a.right = m.w + 28 * u;
       }
       return a;
@@ -1679,12 +1812,14 @@
     const listeners = { change: [], release: [] };
     const hasHandle = st.drag || st.guess;
     // ---- the lines (one per panel), the label on the primary panel
+    // a guessed price line is the guess yellow (the truth, when revealed, is blue); otherwise the price color
+    const lineColor = st.guess ? GUESS : st.color;
     const lines = axs.map((A) => {
-      const m = new E.PathMob([[0, 0], [1, 0]], { stroke: st.color, width: 2.5, z: 6, cap: 'butt' });
+      const m = new E.PathMob([[0, 0], [1, 0]], { stroke: lineColor, width: 2.5, z: 6, cap: 'butt' });
       m.addUpdater(() => { const w = A.window(); m.pts = [A.w([w.q[0], p]), A.w([w.q[1], p])]; m.style.strokeOpacity = p >= w.c[0] && p <= w.c[1] ? 1 : 0; });
       return m;
     });
-    const label = st.label === false ? null : placed(scene, st.label, () => { const w = P0.window(); return P0.w([w.q[1], p]); }, 90, { size: 18, color: st.color, z: 9, gap: 8 });
+    const label = st.label === false ? null : placed(scene, st.label, () => { const w = P0.window(); return P0.w([w.q[1], p]); }, 90, { size: 18, color: lineColor, z: 9, gap: 8 });
     if (label) label.align = 'right';
     // ---- the handle rides on the dollar axis
     let H = null;
@@ -1695,12 +1830,13 @@
     proj.away = () => 180;
     proj.snapWorld = () => Math.abs(P0.w([0, range[0] + (st.keyStep ?? (st.snap > 0 ? st.snap : 1))])[1] - P0.w([0, range[0]])[1]);
     if (hasHandle) {
-      H = CH10.handle(scene, proj.at(p), { id: st.id, project: proj, value: (pt) => proj.param(pt), valueText: (pt) => `P = ${MICRO.fmt(proj.param(pt), { kind: 'money' })}${S ? `, Q = ${MICRO.fmt(S.qAtPrice(proj.param(pt)), { kind: 'num' }).replace('$', '')}` : ''}`, z: 20 });
+      H = CH10.handle(scene, proj.at(p), { id: st.id, project: proj, value: (pt) => proj.param(pt), valueText: (pt) => { const v = S ? S.qAtPrice(proj.param(pt)) : NaN; return `P = ${MICRO.fmt(proj.param(pt), { kind: 'money' })}${S ? `, Q = ${Number.isFinite(v) ? MICRO.fmt(v, { kind: 'num' }) : 'n/a'}` : ''}`; }, z: 20 });
       H.on('change', (ev) => { p = ev.value; if (muted) return; for (const f of listeners.change) f({ p }); });
       H.on('release', (ev) => { if (muted) return; for (const f of listeners.release) f({ p: ev.value, moved: ev.moved }); });
       pl.handle = H;
     } else pl.handle = null;
-    pl.optimum = () => { if (!S) fail('priceLine', 'optimum() needs a schedule'); return () => [Number.isFinite(S.qAtPrice(p)) ? S.qAtPrice(p) : 0, p]; };
+    // (Q, P) as a data-point function; where the price is above the curve there is no Q, and a dot or spot on it is hidden
+    pl.optimum = () => { if (!S) fail('priceLine', 'optimum() needs a schedule'); return () => [S.qAtPrice(p), p]; };
     pl.optimumQ = () => (S ? S.qAtPrice(p) : NaN);
     // ---- break-even and shut-down marks
     const markSet = new Map();
@@ -1809,6 +1945,41 @@
   }
   MICRO.profitRect = profitRect;
 
+  // ------------------------------------------------------------ band: a live area between two curves
+  // MICRO.band(ax, { q: () => number, low: (q) => number, high: (q) => number, color '#8C93F5', opacity 0.15, outline 1.5, label null,
+  //   value null }) -> { show({ runTime }), hide(), area(), mobs, destroy() }: a rectangle from quantity 0 to q between low(q) and
+  //   high(q), redrawn every frame; its label (KaTeX) is centered with value() (a number, formatted by MICRO.fmt; true = area()) under it.
+  function band(ax, o = {}) {
+    const scene = ax.scene, st = Object.assign({ color: COLORS.fc, opacity: 0.15, outline: 1.5, label: null, value: null }, o);
+    if (typeof st.low !== 'function' || typeof st.high !== 'function') fail('band', 'needs low: (q) => number and high: (q) => number');
+    const B = {};
+    const qOf = () => Number(val(st.q));
+    const read = () => { const q = qOf(), lo = st.low(q), hi = st.high(q); return { q, lo, hi, ok: q > 0 && Number.isFinite(lo) && Number.isFinite(hi) }; };
+    B.area = () => { const r = read(); return Number.isFinite(r.q) && Number.isFinite(r.lo) && Number.isFinite(r.hi) ? (r.hi - r.lo) * r.q : NaN; };
+    const rect = new E.PathMob([[0, 0], [1, 0]], { stroke: st.color, width: st.outline || 0, fill: st.color, fillOpacity: st.opacity, closed: true, z: 3, join: 'miter', cap: 'butt' });
+    rect.addUpdater(() => {
+      const r = read();
+      if (!r.ok) { rect.pts = [[-1e4, -1e4], [-1e4, -1e4 + 1], [-1e4 + 1, -1e4]]; rect.style.strokeOpacity = 0; rect.style.fillOpacity = 0; return; }
+      rect.pts = [ax.w([0, r.lo]), ax.w([r.q, r.lo]), ax.w([r.q, r.hi]), ax.w([0, r.hi])];
+      rect.style.strokeOpacity = st.outline ? 1 : 0; rect.style.fillOpacity = st.opacity;
+    });
+    const center = () => { const r = read(); return r.ok ? ax.w([r.q / 2, (r.lo + r.hi) / 2]) : [-1e4, -1e4]; };
+    const name = st.label ? vlabel(st.label, { at: center, size: 16, color: st.color, z: 9 }) : null;
+    const num = st.value ? vlabel('', { at: center, size: 16, color: WHITE, z: 9 }) : null;
+    if (name) name.addUpdater(() => { name.dy = (num ? -11 : 0) * ui(scene); name.vis = read().ok ? 1 : 0; });
+    if (num) num.addUpdater(() => {
+      const v = st.value === true ? B.area() : Number(val(st.value)), c = Number.isFinite(v) ? MICRO.fmtTex(v, { kind: 'money' }) : '';
+      if (c !== num.content) num.setContent(c);
+      num.dy = (name ? 11 : 0) * ui(scene); num.vis = read().ok ? 1 : 0;
+    });
+    B.mobs = [rect, name, num].filter(Boolean);
+    B.show = (so = {}) => lazy(scene, so.runTime ?? 0.8, () => E.AnimGroup(B.mobs.filter((m) => !m.scene).map((m) => E.FadeIn(m, { runTime: so.runTime ?? 0.8 }))));
+    B.hide = () => fadeOnStage(scene, () => B.mobs, 0.4);
+    B.destroy = () => scene.remove(...B.mobs);
+    return B;
+  }
+  MICRO.band = band;
+
   // ------------------------------------------------------------ firmMarket
   function firmMarket(scene, opts = {}) {
     const st = Object.assign({ layout: 'auto' }, opts);
@@ -1821,7 +1992,8 @@
     const SLOT = layout === 'side' ? { market: [-12.4, 0, -2.4, 6], firm: [0, 0, 10, 6] } : { market: [0, 7.6, 10, 13.6], firm: [0, 0, 10, 6] };
     const c = st.market.c || st.firm.c;
     const market = axes(scene, Object.assign({ id: 'market', c }, st.market, { box: SLOT.market }));
-    const firm = axes(scene, Object.assign({ id: 'firm', c }, st.firm, { box: SLOT.firm }));
+    // stacked, the firm panel's dollar title would sit right under the market's quantity title, so it is dropped (the market's stays)
+    const firm = axes(scene, Object.assign({ id: 'firm', c }, st.firm, { box: SLOT.firm }, layout === 'stack' ? { cTitle: '' } : {}));
     const F = { layout, market, firm };
     Object.defineProperty(F, 'mobs', { get: () => [...market.mobs, ...firm.mobs], enumerable: true });
     F.slot = (name) => { if (!SLOT[name]) fail('firmMarket', `no slot "${name}" (market or firm)`); return SLOT[name].slice(); };

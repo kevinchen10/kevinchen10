@@ -254,6 +254,15 @@ for (const vp of ['laptop125', 'phone360']) {
       return { cols: T.cols(), win: T.window(), boxes, S, rows: new Set(boxes.map((b) => Math.round(b.y / 4))).size, rect: T.rect() };
     });
     assert.ok(r.cols.length <= (vp === 'phone360' ? 3 : 4));
+    // the headers actually drawn (the marginal column's head counts): 3 at most on a phone, never more than 5
+    const heads = await h.ev(() => {
+      const T = __t.T, R = T.rect(), rowH = T.cell(T.window()[0], 'q').h, shown = T.shown(), so = document.getElementById('stage').getBoundingClientRect();
+      const drawn = T.mobs.filter((m) => m.scene && m.el && m.content !== undefined && m.vis > 0 && m.style.opacity > 0.01)
+        .filter((m) => { const b = m.el.getBoundingClientRect(), cy = b.y - so.y + b.height / 2; return b.width > 0 && cy >= R.y - 2 && cy <= R.y + rowH + 2; });
+      return { shown, drawn: drawn.length, texts: drawn.map((m) => m.content) };
+    });
+    if (vp === 'phone360') { assert.deepEqual(heads.shown, ['q', 'tc', 'mc']); assert.equal(heads.drawn, 3, `headers drawn ${heads.texts}`); }
+    else { assert.deepEqual(heads.shown, ['q', 'tc', 'mc', 'atc']); assert.equal(heads.drawn, 4, `headers drawn ${heads.texts}`); }
     for (const b of r.boxes) assert.ok(b.x >= -1 && b.y >= -1 && b.x + b.w <= r.S.w + 1 && b.y + b.h <= r.S.h + 1, `${vp}: label ${b.c} on stage ${JSON.stringify(b)}`);
     const nrows = await h.ev(() => { const T = __t.T; return T.rows().filter((id) => { const rc = T.cell(id, 'q'); return rc && rc.y >= T.rect().y + 1 && rc.y + rc.h <= T.rect().y + T.rect().h + 1; }).length; });
     assert.ok(nrows <= (vp === 'phone360' ? 3 : 4), `${vp}: ${nrows} rows inside the frame`);
@@ -319,6 +328,7 @@ for (const vp of ['laptop125', 'phone360']) {
     assert.equal(await h.ev(() => __t.cur.q()), 5);
     assert.equal(await h.ev(() => __t.cur.releases.length), 3);
     // the dots follow: AVC dot is on the AVC curve at q = 5
+    await frames(h);
     const d = await h.ev(() => { const c = __t.cur, want = scene.cam.toScreen(__t.ax.w([5, __t.S.at('avc', 5)])); const dot = c.mobs.filter((m) => m.r === 5 && m.el); const near = dot.map((m) => { const b = m.el.getBoundingClientRect(); return Math.hypot(b.x + b.width / 2 - want[0], b.y + b.height / 2 - want[1]); }); return Math.min(...near); });
     assert.ok(d < 1, `a mark dot sits on AVC at q = 5 (${d})`);
     assert.deepEqual(h.errors, []);
@@ -513,3 +523,373 @@ for (const [vp, layout] of [['laptop125', 'side'], ['phone360', 'stack']]) {
     await h.ctx.close();
   });
 }
+
+// ================================================================ the fixes and additions after the first review
+// a tomato-farm axes on the scratch stage, built inside the page: `scene.clear()` first
+const TOMATO_AX = `(() => { scene.clear(); const S = __tomato(), ax = MICRO.axes(scene, { id: 'tt', box: [0, 0, 10, 6], q: [0, 8], c: [0, 30], qTicks: { every: 1, label: 1 }, cTicks: { every: 5, label: 1 }, qTitle: 'Bushels', cTitle: 'Dollars' }); scene.frameNow(ax.region(0.5)); ax.show().finish(); return { S, ax }; })()`;
+
+test('MICRO.cursor: MC reaches the last row, so a cursor at q = 7 on the tomato table reads MC and its dot stays on the curve', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev((mk) => {
+    const { S, ax } = eval(mk);
+    const mc = ax.curve('mc', { schedule: S }); mc.show().finish();
+    const cur = MICRO.cursor(ax, { q: 6, snap: 0.5, range: [0, 7], schedule: S, marks: ['mc'], readout: [{ id: 'q', tex: '\\mathrm{Q}', value: (q) => q, fmt: 'num' }, { id: 'mc' }] });
+    cur.show().finish();
+    cur.setQ(7); scene.render();
+    const dot = cur.mobs.find((m) => m.r === 5 && m.p), run = mc.mob.runs.flat();
+    const vt = document.querySelector('[data-handle="q"]').getAttribute('aria-valuetext');
+    return { mc: cur.readout.value('mc'), q: cur.readout.value('q'), dot: dot.p, want: ax.w([7, S.at('mc', 7)]), end: run[run.length - 1], vt, top: S.at('mc', 7) };
+  }, TOMATO_AX);
+  assert.equal(r.q, '7'); assert.equal(r.mc, '\\$26.00'); close(r.top, 26, 1e-6);
+  closeV(r.dot, r.want, 1e-9, 'the MC dot is on the curve at q = 7'); closeV(r.end, r.want, 1e-9, 'the curve reaches q = 7');
+  assert.match(r.vt, /^Q = 7, /);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.table: a marginal column is per unit by default (the wheat farm: $200 / 19 bushels), perUnit: false is the raw difference, and dropArrow plots at the step midpoint', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const ax = MICRO.axes(scene, { id: 'wx', box: [0, 0, 10, 6], q: [0, 60], c: [0, 24], qTicks: { every: 10, label: 1 }, cTicks: { every: 4, label: 1 } });
+    scene.frameNow([-3, -2, 13, 8]); ax.show().finish();
+    const qs = [0, 19, 36, 51], tcs = [400, 600, 800, 1000];
+    const T = MICRO.table(scene, { id: 'wt', cols: [{ id: 'q', head: '\\mathrm{Q}', fmt: 'int' }, { id: 'tc', head: '\\mathrm{TC}', color: MICRO.COLORS.tc }],
+      marginal: [{ id: 'mc', of: 'tc', head: '\\mathrm{MC}' }, { id: 'raw', of: 'tc', head: '\\Delta', perUnit: false }], rows: qs.map((q, i) => ({ id: 'r' + i, cells: { q, tc: tcs[i] } })) });
+    T.show().finish(); T.arrows('mc').show().finish();
+    T.dropArrow('mc', 0, ax).finish(); T.dropArrow('mc', 2, ax).finish(); scene.render();
+    const d = T.dropped('marginal:mc').dots.map((x) => x.p);
+    // a production table (workers first): the marginal column of output per worker, dropped at the step's own midpoint
+    const PT = MICRO.table(scene, { id: 'pt', cols: [{ id: 'l', head: '\\mathrm{L}', fmt: 'int' }, { id: 'q', head: '\\mathrm{Q}', fmt: 'int' }], marginal: [{ id: 'mp', of: 'q', head: '\\mathrm{MP}', fmt: 'int' }],
+      rows: [0, 1, 2, 3].map((l) => ({ id: 'l' + l, cells: { l, q: [0, 19, 36, 51][l] } })) });
+    const ax2 = MICRO.axes(scene, { id: 'wp', box: [0, 0, 10, 6], q: [0, 4], c: [0, 24], money: false });
+    PT.dropArrow('mp', 1, ax2).finish(); scene.render();
+    return { v: T.arrows('mc').value(0), v2: T.arrows('mc').value(2), t: T.arrows('mc').text(0), raw: T.arrows('raw').value(0), rawT: T.arrows('raw').text(0), d, want: [ax.w([9.5, 200 / 19]), ax.w([43.5, 200 / 15])],
+      mp: PT.arrows('mp').value(1), p: PT.dropped('marginal:mp').dots[0].p, pwant: ax2.w([1.5, 17]) };
+  });
+  close(r.v, 200 / 19, 1e-9); close(r.v2, 200 / 15, 1e-9);
+  assert.equal(r.t, '+\\$10.53');
+  close(r.raw, 200, 1e-9); assert.equal(r.rawT, '+\\$200');
+  closeV(r.d[0], r.want[0], 1e-9, 'the first drop is at (9.5, $10.53)'); closeV(r.d[1], r.want[1], 1e-9, 'the third is at (43.5, $13.33)');
+  close(r.mp, 17, 1e-9); closeV(r.p, r.pwant, 1e-9, 'MP dropped at the step midpoint 1.5');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.priceLine: a guessed line is the guess yellow (label too), a price line is pink, and the truth is blue', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev((mk) => {
+    const { S, ax } = eval(mk);
+    const g = MICRO.priceLine(ax, { id: 'g', p: 10, guess: true, schedule: S, range: [0, 28] });
+    g.show().finish(); g.setDraft(14); g.reveal(14, { tol: 0.5, label: '\\$14' }).finish(); scene.render();
+    const colors = (pl) => ({ lines: pl.mobs.filter((m) => m.pts && m.style.stroke).map((m) => m.style.stroke), label: pl.mobs.find((m) => m.content !== undefined && m.color).color });
+    const gc = colors(g), truth = g.truthMobs.filter((m) => m.pts).map((m) => m.style.stroke);
+    const p = MICRO.priceLine(ax, { id: 'pp', p: 12, schedule: S }); p.show().finish();
+    return { gc, truth, pc: colors(p) };
+  }, TOMATO_AX);
+  assert.equal(r.gc.lines[0], '#FFFF00', `guess lines ${r.gc.lines}`);
+  assert.equal(r.gc.label, '#FFFF00');
+  assert.deepEqual(r.truth, ['#58C4DD']);
+  assert.ok(r.pc.lines.length >= 1 && r.pc.lines[0] === '#EE8FC6' && r.pc.label === '#EE8FC6');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.priceLine: a price above the curve has no output (the dot hides, the readout says so), never Q = 0 or an empty "Q = "', async () => {
+  const h = await open('laptop125', { beat: BEAT.price });
+  await h.ev(() => __t.pl.setP(18));
+  await frames(h);
+  const ok = await h.ev(() => document.querySelector('[data-handle="p"]').getAttribute('aria-valuetext'));
+  assert.match(ok, /^P = \$18, Q = 5$/);
+  const r = await h.ev(() => {
+    __t.pl.setP(28);
+    scene.render();
+    const q = __t.pl.optimum()()[0], dot = __t.opt.dots[0].p, spot = [...document.querySelectorAll('[data-spot="opt"]')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y]; });
+    return { q, p: __t.pl.optimumQ(), dot, spot, vt: document.querySelector('[data-handle="p"]').getAttribute('aria-valuetext'), kind: __t.pr.kind() };
+  });
+  assert.ok(Number.isNaN(r.q) && Number.isNaN(r.p));
+  assert.ok(r.dot[0] < -1000 && r.dot[1] < -1000, `the optimum dot is hidden ${r.dot}`);
+  assert.ok(r.spot.every((s) => s[0] < -100 || s[1] < -100), 'the spot is hidden too');
+  assert.match(r.vt, /^P = \$28, Q = n\/a$/);
+  assert.equal(r.kind, null);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+for (const [vp, layout] of [['laptop125', 'side'], ['phone360', 'stack']]) {
+  test(`MICRO.firmMarket at ${vp} (${layout}): a guessed price line spans both panels in yellow, the handle drags on the firm's dollar axis, reveal draws blue across both; the stacked firm has no dollar title`, async () => {
+    const h = await open(vp, { beat: BEAT.scratch });
+    await h.ev((lay) => {
+      scene.clear();
+      const S = __tomato();
+      const FM = MICRO.firmMarket(scene, { layout: lay, market: { q: [0, 800], c: [0, 24], qTicks: { every: 200, label: 1 }, cTicks: { every: 4, label: 1 }, qTitle: 'Bushels', cTitle: 'Price ($)' }, firm: { q: [0, 8], qTicks: { every: 1, label: 1 }, qTitle: 'Bushels', cTitle: 'Dollars' } });
+      scene.frameNow(FM.region(0.4)); FM.show().finish();
+      const pl = FM.priceLine({ p: 18, guess: true, schedule: S, range: [0, 24] });
+      pl.show().finish();
+      window.__fm = { FM, pl, S };
+    }, layout);
+    await frames(h);
+    const from = await handleAt(h, 'p');
+    const to = await h.ev(() => scene.cam.toScreen([0, 3.5]));
+    await drag(h, from, [from[0], to[1]]);
+    await frames(h);
+    const r = await h.ev(() => {
+      const { FM, pl } = window.__fm;
+      const yellow = pl.mobs.filter((m) => m.pts && m.style.stroke === '#FFFF00').length;
+      pl.reveal(14, { tol: 0.5 }).finish(); scene.render();
+      const titles = (ax) => ax.mobs.filter((m) => m.content !== undefined && /Dollars|Price/.test(String(m.content)) && m.vis > 0).length;
+      return { draft: pl.draft, layout: FM.layout, yellow, blue: pl.truthMobs.filter((m) => m.pts && m.style.stroke === '#58C4DD').length, firmTitle: titles(FM.firm), marketTitle: titles(FM.market) };
+    });
+    assert.equal(r.layout, layout);
+    close(r.draft, 14, 1e-9); assert.equal(r.yellow, 2, 'one yellow line per panel'); assert.equal(r.blue, 2, 'the truth is drawn across both panels');
+    assert.equal(r.marketTitle, 1); assert.equal(r.firmTitle, layout === 'stack' ? 0 : 1, 'the stacked firm panel drops its dollar title');
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+test('MICRO.cursor: compare takes { tex, fn, color } and reads "MR > MC", "MR = MC", "MR < MC"; chip: (q) => text is a framed text chip that follows toQ and the tint list', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev((mk) => {
+    const { S, ax } = eval(mk);
+    const cur = MICRO.cursor(ax, { id: 'm', q: 3, snap: 0.5, range: [0, 7], schedule: S, compare: [{ tex: '\\mathrm{MR}', fn: () => 18, color: '#EE8FC6' }, 'mc'] });
+    cur.show().finish();
+    const out = { cmp: [] };
+    for (const q of [3, 5, 6.5]) { cur.setQ(q); scene.render(); out.cmp.push([cur.compareText(), document.querySelector('[data-compare]').textContent.replace(/[\s​]/g, '')]); }
+    out.pink = document.querySelector('[data-compare]').innerHTML.includes('rgb(238, 143, 198)') || document.querySelector('[data-compare]').innerHTML.toLowerCase().includes('#ee8fc6');
+    out.border = getComputedStyle(document.querySelector('[data-compare]')).borderTopWidth;
+    cur.destroy();
+    // chip
+    const c2 = MICRO.cursor(ax, { id: 'k', q: 3, snap: 0.5, range: [0, 7], schedule: S, chip: (q) => (q < 4 ? '$' + (q * 6) + ' stays cheaper' : 'stop at ' + q) });
+    c2.show().finish(); scene.render();
+    const el = () => document.querySelector('[data-chip]');
+    out.chip = [el().textContent, c2.chipText()];
+    const a = c2.toQ(5, { runTime: 1 }); a.begin(scene); a.update(0.5); scene.render(); out.mid = el().textContent;
+    a.finish(); scene.render(); out.end = el().textContent;
+    out.borderChip = getComputedStyle(el()).borderTopWidth;
+    window.player.addTint([['stop', '#F0AC5F']]); c2.setQ(6); scene.render();
+    out.tint = el().innerHTML.includes('class="tint"');
+    window.player.resetTint();
+    out.both = (() => { try { MICRO.cursor(ax, { compare: ['mc', 'atc'], chip: () => 'x', schedule: S }); return 'no error'; } catch (e) { return e.message; } })();
+    return out;
+  }, TOMATO_AX);
+  assert.deepEqual(r.cmp.map((x) => x[0]), ['MR > MC', 'MR = MC', 'MR < MC']);
+  for (const [t, dom] of r.cmp) { assert.ok(dom.includes('MR') && dom.includes('MC'), dom); assert.ok(dom.includes(t.includes('>') ? '>' : t.includes('<') ? '<' : '='), dom); }
+  assert.ok(r.pink, 'MR is in its own color'); assert.ok(parseFloat(r.border) >= 1, 'a gray frame');
+  assert.deepEqual(r.chip, ['$18 stays cheaper', '$18 stays cheaper']);
+  assert.equal(r.mid, 'stop at 4'); assert.equal(r.end, 'stop at 5'); assert.ok(parseFloat(r.borderChip) >= 1);
+  assert.ok(r.tint, 'the lesson tint list reaches the chip');
+  assert.match(r.both, /compare and chip/);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.cursor with a production schedule: tp and mp marks, readouts in output units, the chord over one worker and "L = 4.5, MPL 11"', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const P = MICRO.production({ L: [0, 1, 2, 3, 4, 5, 6, 7, 8], Q: [0, 19, 36, 51, 64, 75, 84, 91, 96] });
+    const PN = MICRO.panels(scene, { layout: 'side', totals: { q: [0, 8], c: [0, 100], money: false, qTicks: { every: 1, label: 1 }, cTicks: { every: 20, label: 1 } }, units: { q: [0, 8], c: [0, 20], money: false, qTicks: { every: 1, label: 1 }, cTicks: { every: 5, label: 1 } } });
+    scene.frameNow(PN.region(0.4));
+    PN.show().finish();
+    const tp = PN.totals.curve('tp', { production: P }), mp = PN.units.curve('mp', { production: P }); tp.show().finish(); mp.show().finish();
+    const cur = MICRO.cursor(PN, { id: 'l', q: 4.5, snap: 0.5, schedule: P, marks: ['tp', 'mp'], readout: [{ id: 'q', tex: 'L', value: (l) => l, fmt: 'num' }, { id: 'mp', tex: '\\mathrm{MPL}' }], chord: { key: 'tp', run: 1 } });
+    cur.show().finish(); scene.render();
+    const dots = cur.mobs.filter((m) => m.r === 5 && m.p).map((m) => m.p);
+    return { vt: document.querySelector('[data-handle="l"]').getAttribute('aria-valuetext'), mp: cur.readout.value('mp'), rise: cur.chordRise(), labels: cur.mobs.filter((m) => m.content !== undefined).map((m) => String(m.content)),
+      dots, want: [PN.totals.w([4.5, P.at('tp', 4.5)]), PN.units.w([4.5, 11])], mpAt: P.at('mp', 4.5) };
+  });
+  assert.equal(r.vt, 'L = 4.5, MPL 11');
+  assert.equal(r.mp, '11'); close(r.rise, 11, 1e-9); close(r.mpAt, 11, 1e-9);
+  assert.ok(r.labels.includes('+11'), `the chord's rise reads +11 (${r.labels})`);
+  assert.ok(r.dots.some((d) => Math.hypot(d[0] - r.want[0][0], d[1] - r.want[0][1]) < 1e-9), 'tp mark on the totals panel');
+  assert.ok(r.dots.some((d) => Math.hypot(d[0] - r.want[1][0], d[1] - r.want[1][1]) < 1e-9), 'mp mark at (4.5, 11) on the per-unit panel');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.axes: curve(fn, { live: true }) re-samples every frame (from and to may be functions), and replays to the same polyline', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev((mk) => {
+    const { ax } = eval(mk);
+    window.__v = 1;
+    const make = () => ax.curve((q) => window.__v * q, { live: true, from: 0, to: () => 3 + window.__v, color: '#FFFFFF', label: false });
+    const c = make(); c.show().finish(); scene.render();
+    const last = () => { const run = c.mob.runs.flat(); return run[run.length - 1]; };
+    const a = last(), n = c.mob.runs.flat().length;
+    window.__v = 2;
+    return { a, n, want1: ax.w([4, 4]), want2: ax.w([5, 10]) };
+  }, TOMATO_AX);
+  closeV(r.a, r.want1, 1e-9, 'the curve runs from 0 to 3 + v with y = v q');
+  assert.equal(r.n, 121, 'samples default to 120');
+  // no render was asked for: the live curve notices the change by itself, within a frame or two
+  await frames(h); await frames(h);
+  const after = await h.ev(() => { const c = __tomato; const m = scene.mobs.find((x) => x.runs && x.runs.length && x.style.stroke === '#FFFFFF'); const run = m.runs.flat(); return run[run.length - 1]; });
+  closeV(after, r.want2, 1e-9, 'the new shape is drawn without any other render request');
+  // replay: finish() on a never-played curve gives the same polyline as a played one
+  const rep = await h.ev((mk) => {
+    const { ax } = eval(mk);
+    window.__v = 2;
+    const c = ax.curve((q) => window.__v * q, { live: true, from: 0, to: 5, color: '#FFFFFF', label: false });
+    const pts = () => JSON.stringify(c.mob.runs);
+    c.show().finish(); scene.render(); const a = pts();
+    c.hide().finish(); scene.render();
+    c.show().finish(); scene.render();
+    return { a, b: pts(), onStage: !!c.mob.scene };
+  }, TOMATO_AX);
+  assert.equal(rep.a, rep.b); assert.ok(rep.onStage);
+  // hide() stops the sampling: a hidden curve is off the stage, so no frame reads its function
+  const hid = await h.ev((mk) => {
+    const { ax } = eval(mk);
+    let calls = 0;
+    const c = ax.curve((q) => { calls++; return q; }, { live: true, from: 0, to: 4, label: false });
+    c.show().finish(); scene.render();
+    c.hide().finish();
+    const n = calls;
+    return new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => res({ n, after: calls, on: !!c.mob.scene })))));
+  }, TOMATO_AX);
+  assert.equal(hid.on, false); assert.equal(hid.after, hid.n, 'nothing samples a hidden live curve');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.axes: cTicks: [] and qTicks: [] draw no numbers and no corner 0 (cost-only empty keeps the quantity 0), a window above $0 maps to the axis line, cBreak draws the zigzag', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const mk = (id, o) => { const ax = MICRO.axes(scene, Object.assign({ id, box: [0, 0, 10, 6] }, o)); ax.show().finish(); return ax; };
+    const nums = (ax) => ax.mobs.filter((m) => m.content !== undefined && m.scene);
+    const zero = (ax) => nums(ax).filter((m) => m.content === '0').map((m) => m.vis);
+    const a = mk('a', { q: [0, 8], c: [260, 380], qTicks: { every: 1, label: 1 }, cTicks: [], qTitle: 'Bushels', cTitle: 'Cost' });
+    const b = mk('b', { q: [0, 8], c: [0, 30], qTicks: [], cTicks: [], qTitle: 'Bushels', cTitle: 'Cost' });
+    const c = mk('c', { q: [0, 8], c: [0, 30], qTicks: { every: 1, label: 1 }, cTicks: [] });
+    const d = mk('d', { q: [0, 8], c: [200, 380], qTicks: { every: 2, label: 1 }, cTicks: { every: 60, label: 1 }, cBreak: true });
+    scene.render();
+    const brk = d.mobs.find((m) => m.attrs && m.attrs['data-axis-break']);
+    const lineC = d.mobs.find((m) => m.pts && m.pts.length === 2 && m.pts[0][0] === 0 && m.pts[1][0] === 0 && m.pts[1][1] === 6);
+    const res = {
+      a: { ticks: a.ticks().filter((t) => t.axis === 'c').length, dollars: nums(a).filter((m) => /\\\$/.test(String(m.content))).length, titles: nums(a).filter((m) => /Cost|Bushels/.test(String(m.content))).length, w: a.w([3, 260]), zero: zero(a) },
+      b: { ticks: b.ticks().length, labels: nums(b).filter((m) => m.vis > 0 && /^[\\$0-9{,}.]+$/.test(String(m.content))).length, titles: nums(b).filter((m) => /Cost|Bushels/.test(String(m.content))).length, zero: zero(b) },
+      c: { zero: zero(c), cticks: c.ticks().filter((t) => t.axis === 'c').length },
+      brk: brk ? { n: brk.pts.length, first: brk.pts[0], last: brk.pts[brk.pts.length - 1], lineFrom: lineC && lineC.pts[0], el: !!document.querySelector('[data-axis-break="d"]') } : null,
+    };
+    scene.clear();
+    const e = mk('e', { q: [0, 8], c: [200, 380], qTicks: { every: 2, label: 1 }, cTicks: { every: 60, label: 1 } });
+    scene.render();
+    res.none = !!e.mobs.find((m) => m.attrs && m.attrs['data-axis-break']);
+    return res;
+  });
+  assert.equal(r.a.ticks, 0); assert.equal(r.a.dollars, 0); assert.equal(r.a.titles, 2); closeV(r.a.w, [3 * 10 / 8, 0]); assert.deepEqual(r.a.zero, [], 'a window above 0 has no corner 0');
+  assert.equal(r.b.ticks, 0); assert.equal(r.b.labels, 0, 'no numbers at all'); assert.equal(r.b.titles, 2); assert.deepEqual(r.b.zero, [0], 'the corner 0 is hidden when the quantity axis has no numbers');
+  assert.deepEqual(r.c.zero, [1], 'the quantity axis keeps its 0'); assert.equal(r.c.cticks, 0);
+  assert.ok(r.brk && r.brk.n >= 5 && r.brk.el, 'a zigzag at the foot of the cost axis'); closeV(r.brk.first, [0, 0], 1e-9); closeV(r.brk.lineFrom, r.brk.last, 1e-9, 'the axis line continues from the end of the zigzag');
+  assert.equal(r.none, false, 'no break mark unless asked');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.axes: vline, hline and brace follow function values and function labels; ax.hide() hides everything the axes own', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const f = __FIG.extras(scene); scene.frameNow(f.region, { insets: f.inset() });
+    for (let i = 0; i <= 8; i++) f.steps[i]().finish();
+    const { ax, pl, vl, br, bd } = f.objs;
+    const out = {};
+    pl.setP(14); scene.render();
+    out.vx = [scene.cam.toScreen(vl.mob.pts[0])[0], scene.cam.toScreen(ax.w([4, 0]))[0]];
+    out.vlab = vl.label.content; out.brlab = br.label.content;
+    pl.setP(18); scene.render();
+    out.vx2 = [scene.cam.toScreen(vl.mob.pts[0])[0], scene.cam.toScreen(ax.w([5, 0]))[0]];
+    out.vlab2 = vl.label.content; out.brlab2 = br.label.content;
+    out.band = bd.area();
+    ax.hide().finish(); scene.render();
+    out.left = ax.mobs.filter((m) => m.scene).length;
+    return out;
+  });
+  close(r.vx[0], r.vx[1], 1e-6, 'the vline sits at Q = 4 after setP(14)'); close(r.vx2[0], r.vx2[1], 1e-6, 'and at Q = 5 after setP(18)');
+  assert.equal(r.vlab, '\\mathrm{Q}=4'); assert.equal(r.vlab2, '\\mathrm{Q}=5');
+  assert.equal(r.brlab, '\\$0.00'); assert.equal(r.brlab2, '\\$3.60');
+  close(r.band, 14, 1e-9);
+  assert.equal(r.left, 0, 'hide() takes the curves, the lines and the marks with it');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.band: the fixed-cost band between AVC and ATC is $14 at 2.5, 3 and 4.5 bushels, drawn as the rectangle with its label and value', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev((mk) => {
+    const { S, ax } = eval(mk);
+    let qv = 2.5;
+    const bd = MICRO.band(ax, { q: () => qv, low: (q) => S.at('avc', q), high: (q) => S.at('atc', q), label: '\\mathrm{FC}', value: () => bd.area() });
+    const areas = [2.5, 3, 4.5].map((q) => { qv = q; return bd.area(); });
+    bd.show().finish(); qv = 3; scene.render();
+    const rect = bd.mobs[0];
+    const out = { areas, pts: rect.pts, want: [ax.w([0, S.at('avc', 3)]), ax.w([3, S.at('avc', 3)]), ax.w([3, S.at('atc', 3)]), ax.w([0, S.at('atc', 3)])], labels: bd.mobs.filter((m) => m.content !== undefined).map((m) => m.content), fill: rect.style.fill, op: rect.style.fillOpacity };
+    qv = 0; scene.render(); out.none = [bd.mobs[0].style.fillOpacity, bd.area()];
+    qv = 4.5; scene.render(); out.moved = rect.pts[1];
+    out.movedWant = ax.w([4.5, S.at('avc', 4.5)]);
+    return out;
+  }, TOMATO_AX);
+  r.areas.forEach((a) => close(a, 14, 1e-9));
+  r.pts.forEach((p, i) => closeV(p, r.want[i], 1e-9));
+  assert.deepEqual(r.labels, ['\\mathrm{FC}', '\\$14']);
+  assert.equal(r.fill, '#8C93F5'); close(r.op, 0.15, 1e-12);
+  assert.equal(r.none[0], 0);
+  closeV(r.moved, r.movedWant, 1e-9, 'redrawn every frame');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.axes curve.morphTo(src, { label }): the old label cross-fades to the new one, and finish() leaves the new label (never played too)', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev((mk) => {
+    const { ax } = eval(mk);
+    const c = ax.curve((q) => 28 - 3 * q, { from: 0, to: 8, color: MICRO.COLORS.d, label: '\\mathrm{D}_1' });
+    c.show().finish(); scene.render();
+    const lbls = () => [...document.querySelectorAll('#labels .lbl')].filter((e) => /^D[12]$/.test(e.textContent.replace(/[\s\u200b]/g, ''))).length;
+    const a = c.morphTo((q) => 34 - 3 * q, { label: '\\mathrm{D}_2' });
+    a.begin(scene); a.update(0.5); scene.render();
+    const mid = { n: lbls(), old: c.label.style.opacity };
+    a.finish(); scene.render();
+    const out = { mid, content: c.label.content, n: lbls(), op: c.label.style.opacity, y0: c.fn(0), end: c.mob.runs.flat()[0] };
+    const b = c.morphTo((q) => 40 - 3 * q, { label: '\\mathrm{D}_3' }); b.finish(); scene.render();
+    out.third = c.label.content; out.y1 = c.fn(0);
+    const plain = c.morphTo((q) => 20 - 3 * q); plain.finish(); out.kept = c.label.content;
+    return out;
+  }, TOMATO_AX);
+  assert.equal(r.mid.n, 2, 'both labels on stage halfway'); close(r.mid.old, 0.5, 1e-9);
+  assert.equal(r.content, '\\mathrm{D}_2'); assert.equal(r.n, 1); assert.equal(r.op, 1); close(r.y0, 34, 1e-12);
+  assert.equal(r.third, '\\mathrm{D}_3'); close(r.y1, 40, 1e-12);
+  assert.equal(r.kept, '\\mathrm{D}_3', 'no label option leaves the label alone');
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO.table: hide() and destroy() take the marks and strikes along; the pager keys are 44 px targets', async () => {
+  const h = await open('phone360', { beat: BEAT.table });
+  const r = await h.ev(() => {
+    const T = __t.T;
+    T.mark('r2', 'tc'); T.strike('r2', 'atc').finish(); scene.render();
+    const hit = document.querySelector('[data-page="1"]').getBoundingClientRect();
+    const before = T.mobs.filter((m) => m.scene).length;
+    T.hide().finish(); scene.render();
+    const left = T.mobs.filter((m) => m.scene).length;
+    return { before, left, w: hit.width, h: hit.height, marks: T.mobs.length };
+  });
+  assert.ok(r.before > 10 && r.marks > 0);
+  assert.equal(r.left, 0, 'nothing of the table stays on stage after hide()');
+  assert.ok(r.w >= 43.5 && r.h >= 43.5, `pager hit target ${r.w} x ${r.h}`);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+test('MICRO instant replay: finish() on never-played animations gives the picture the played ones give (extras: live curve, band, brace, chip, renamed morph)', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  await h.ev(SNAP);
+  const [a, b] = await h.ev(() => { window.__live.k = 1; return __replay('extras'); });
+  assert.ok(a.length > 1000);
+  assert.equal(b, a, diffAt(a, b));
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
