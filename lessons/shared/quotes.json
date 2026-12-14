@@ -862,5 +862,13 @@
     "attributed": true,
     "ask": "Which two sciences joined company in a coordinate proof, and what does each bring?",
     "answer": "Algebra and geometry: the figure supplies the shape and algebra supplies exact calculation, so a computation can prove a fact about a figure."
+  },
+  "ap-02-6-transformations-of-functions": {
+    "text": "A function of a variable quantity is an analytic expression composed in any way whatsoever of the variable quantity and numbers or constant quantities.",
+    "who": "Leonhard Euler (1707–1783)",
+    "source": "Introduction to Analysis of the Infinite, Book I, Chapter 1, §4, 1748 (trans. John D. Blanton)",
+    "attributed": false,
+    "ask": "In y = −2(x − 1)² + 3, which parts are Euler's constant quantities, and which part is the variable?",
+    "answer": "x is the variable; −2, 1 and 3 are the constants. This lesson is about what each constant does to the graph."
   }
 }

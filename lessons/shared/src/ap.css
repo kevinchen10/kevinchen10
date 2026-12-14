@@ -38,3 +38,6 @@
 #labels .ap-ans.ap-dock .ap-keys .k { font-size: 17px; }
 #labels .ap-ans.ap-dock .ap-keys .k.ap-wide { font-size: 15px; }
 #labels .ap-ans.ap-teach { font-size: 22px; }
+
+/* An equation written on the plane (a Label with class ap-eq): a black ground, so grid lines and numbers never run through it */
+#labels .lbl.ap-eq { background: #000; padding: 2px 8px 4px; margin: -2px -8px 0; }
