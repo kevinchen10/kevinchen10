@@ -2,7 +2,7 @@
 // is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its own guide
 // {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat
 // (gulliver) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors by quantity: teal the ratio k of corresponding dimensions (and a bone's cross section); pink volume V (copies of box A,
+// Colors by quantity: teal the ratio k of corresponding dimensions; pink volume V (copies of box A,
 // food); violet surface area (faces, cloth); lavender a radius r; gold a height h. Edges, points and names white; the ground and
 // hidden edges gray. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -77,7 +77,6 @@
     L.createEl = () => set(make());
     return lab;
   };
-  const lab2 = (tex, at, color = K.text, size = 20) => new E.Label(tex, { at, size, color, z: 12 });
   const FACES = ['bottom', 'top', 'front', 'back', 'left', 'right'];
   // every face of a box filled with one color (null clears them)
   const paintBox = (ph, color, opacity = 0.25, runTime = 0.6) => AnimGroup(FACES.map((f) => ph.fillFace(f, color, { opacity, runTime })));
@@ -330,18 +329,6 @@
     await ctx.play(S.cones[0].show());
     await ctx.play(S.cones[1].show());
     await ctx.play(q.add(`${col(K.gold, '\\tfrac{3}{2}')} = ${col(K.lav, '\\tfrac{1.5}{1}')} = ${cK} = 1.5`, { id: 'c' }).anim);
-  });
-
-  beat('cones-not', {
-    learn: 'This gray cone has the big one’s radius but the small one’s height. Its ratios to the small cone, 1.5 and 1, differ: not similar.',
-    teach: 'Different ratios: not similar.',
-    ask: 'A third cone has radius 1.5 and height 2. Is it similar to the cone with radius 1 and height 2?',
-    answer: 'No: its radius is 1.5 times the small cone’s but its height only 1 times. The ratios differ, so the shapes differ. (It isn’t similar to the cone 1.5 by 3 either.)',
-  }, async (ctx) => {
-    ctx.say();
-    const g = (S.cone3 = coneOf(S.sp, 2, { color: K.muted }));
-    await ctx.play(g.show());
-    await ctx.play(S.eq.add(`${col(K.gold, '\\tfrac{2}{2} = 1')} \\ne ${col(K.lav, '\\tfrac{1.5}{1}')}`, { id: 'n' }).anim);
   });
 
   // ================================================================== volumes: copies of A inside B
@@ -704,91 +691,6 @@
     await ctx.play(q.replace('c', `${cK}^2 = 144`, { runTime: 1.2 }));
   });
 
-  // ================================================================== the bones (worked example): strength by area, weight by volume
-  const BN = FIG.BONE;
-  const boneBox = () => {
-    const s1 = BN.size(1), s3 = BN.size(BN.k);
-    return [-s3.w / 2 - 0.3, BN.big[1] - s3.h / 2 - 0.9, s3.w / 2 + 0.3, BN.small[1] + s1.h / 2 + 0.9];
-  };
-  function bonesOf() {
-    const g = {};
-    g.small = E.Poly(BN.outline(BN.small, 1), { closed: true, stroke: K.text, width: 2, z: 6 });
-    g.big = E.Poly(BN.outline(BN.big, BN.k), { closed: true, stroke: K.text, width: 2, z: 6 });
-    const sec = (c, s) => E.Poly(BN.section(c, s), { closed: true, stroke: K.teal, width: 2, fill: K.teal, fillOpacity: 0.45, z: 7 });
-    g.secS = sec(BN.small, 1); g.secB = sec(BN.big, BN.k);
-    g.k = lab2(`${cK} = 3`, [BN.size(1).w / 2 + 1.2, BN.small[1]], K.text, 20);
-    return g;
-  }
-  beat('bones', {
-    learn: 'Two similar bones, the second 3 times as long. A bone’s strength is proportional to the area of its cross section, the teal slice.',
-    teach: 'Two similar bones, ${k = 3}$.',
-    ask: 'Two similar bones, the second 3 times as long. What is a bone’s strength proportional to?',
-    answer: 'To the area of its cross section, the slice straight across the bone.',
-  }, async (ctx) => {
-    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
-    await wipe(ctx);
-    ctx.tint(AREA_TINT.map(([p]) => [p, null]));
-    ctx.say();
-    const g = (S.bones = bonesOf());
-    camNow(ctx, boneBox());
-    await ctx.play(E.Create(g.small, { runTime: 0.9 }));
-    await ctx.play(AnimGroup([E.Create(g.big, { runTime: 1.2 }), E.Write(g.k, { runTime: 0.5 })]));
-    await ctx.play(AnimGroup([FadeIn(g.secS, { runTime: 0.5 }), FadeIn(g.secB, { runTime: 0.5 })]));
-  });
-
-  beat('bones-strength', {
-    learn: 'The slices are similar shapes, every length 3 times as long, so the big one has ${k^2 = 3^2 = 9}$ times the area: 9 times the strength.',
-    teach: 'Strength: ${3^2 = 9}$ times.',
-    ask: 'How many times as strong as the small bone is the big one?',
-    answer: '9 times: the two cross sections are similar shapes with every length 3 times as long, so, as for similar polygons, the big one’s area is k² = 3² = 9 times the small one’s, and strength is proportional to that area.',
-  }, async (ctx) => {
-    ctx.say();
-    const q = (S.eq = eqsOf(ctx, { maxNarrow: 2 }));
-    await ctx.play(cam(ctx, boneBox(), q.inset(), 0.6));
-    await ctx.play(AnimGroup([E.Indicate(S.bones.secS, { scale: 1.3, runTime: 0.8 }), E.Indicate(S.bones.secB, { scale: 1.1, runTime: 0.8 })]));
-    await ctx.play(q.add(`\\text{strength: } ${cK}^2 = 3^2`, { id: 's' }).anim);
-    await ctx.play(q.replace('s', `\\text{strength: } ${cK}^2 = 9`, { runTime: 1.2 }));
-  });
-
-  beat('heavy', {
-    learn: 'The bones’ two animals have the same shape, and weight is proportional to volume: the big one is ${k^3 = 3^3 = 27}$ times as heavy.',
-    teach: 'Weight: ${3^3 = 27}$ times.',
-    ask: 'The animals are similar too, and weight is proportional to volume. How many times as heavy is the big animal?',
-    answer: '27 times: the volumes of similar solids are in the ratio k³ = 3³ = 27.',
-  }, async (ctx) => {
-    ctx.say();
-    const q = S.eq;
-    await ctx.play(q.add(`\\text{weight: } ${cK}^3 = 3^3`, { id: 'w' }).anim);
-    await ctx.play(q.replace('w', `\\text{weight: } ${cK}^3 = 27`, { runTime: 1.2 }));
-  });
-
-  const HEAVY_OPTS = [{ id: 'small', text: 'The small animal’s' }, { id: 'big', text: 'The big animal’s' }, { id: 'same', text: 'Both equally well' }];
-  const HEAVY_SAY = {
-    small: 'Yes. The big bones are 9 times as strong but carry 27 times the weight: only a third as much strength for each pound.',
-    big: 'Its bones are stronger, 9 times, but they carry 27 times the weight. For each pound, the small one’s are 3 times as strong.',
-    same: 'Strength grows 9 times, but weight 27 times. The bigger skeleton has only a third as much strength for each pound.',
-  };
-  beat('heavy-q', {
-    learn: '9 times the strength, 27 times the weight. Which skeleton better supports its animal’s weight? Tap the small, the big or both below.',
-    teach: 'Tap the small, the big or both below.',
-    ask: 'The big bone is 9 times as strong, but its animal is 27 times as heavy. Which skeleton better supports its own weight?',
-    answer: 'The small animal’s: the big bones carry 27 times the weight with 9 times the strength, a third as much strength per pound. That is why big animals need much thicker bones.',
-  }, async (ctx) => {
-    ctx.say();
-    const g = S.bones;
-    const w = (S.opts = options(ctx, HEAVY_OPTS));
-    await ctx.play(cam(ctx, boneBox(), ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(w.show());
-    const pick = await ctx.ask(w, { default: 'small' });
-    ctx.say(HEAVY_SAY[pick] || HEAVY_SAY.small, 'Weight outgrows strength: 27 against 9.');
-    await ctx.play(w.reveal('small'));
-    const s1 = BN.size(1), s3 = BN.size(BN.k);
-    g.tagS = lab2('\\text{strength 1, weight 1}', [0, BN.small[1] + s1.h / 2 + 0.45], K.muted, 16);
-    g.tagB = lab2('\\text{strength 9, weight 27}', [0, BN.big[1] - s3.h / 2 - 0.45], K.muted, 16);
-    await ctx.play(AnimGroup([E.Write(g.tagS, { runTime: 0.5 }), E.Write(g.tagB, { runTime: 0.5 })]));
-    await ctx.play(E.Indicate(g.tagB, { scale: 1.2, runTime: 1 }));
-  });
-
   // ================================================================== your turn: the two cans of dog food
   const CN2 = FIG.CAN;
   const canC = (c) => [c.x, 0, 0];
@@ -816,6 +718,7 @@
     if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
     if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
     await wipe(ctx);
+    ctx.tint(AREA_TINT.map(([p]) => [p, null]));
     ctx.say();
     const sp = newSpace(ctx, { pitch: 16 });
     const g = (S.cans = cansOf(sp));

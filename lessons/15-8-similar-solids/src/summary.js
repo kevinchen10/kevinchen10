@@ -39,7 +39,7 @@
     keep: [
       `Similar solids have the same shape: every dimension of one is the matching dimension of the other times one number, the ratio ${k}. Box B (4 by 2 by 3) is box A (2 by 1 by 1.5) with ${k} = 2. All spheres are similar; cylinders and cones only when height and radius share one ratio.`,
       `${V('Volumes')} are in the ratio ${k}<sup>3</sup>: B holds 2 · 2 · 2 = 8 copies of A, and growing B to ${k} = 3 or 4 fills it with 27 or 64.`,
-      `${SA('Surface areas')} are in the ratio ${k}<sup>2</sup>: each face of B is twice as long and twice as wide, so it covers 4 of A’s matching faces. Bones 3 times as long are 9 times as strong but carry 27 times the weight.`,
+      `${SA('Surface areas')} are in the ratio ${k}<sup>2</sup>: each face of B is twice as long and twice as wide, so it covers 4 of A’s matching faces.`,
       `Gulliver, 12 times as tall, eats like 12<sup>3</sup> = 1,728 Lilliputians, yet his suit takes only 12<sup>2</sup> = 144 times the cloth. The 12 in can holds 1.5<sup>3</sup> ≈ 3.4 times the 8 in can’s food for 3 times the price: the better buy.`,
     ],
     hero: {
@@ -77,10 +77,9 @@
       { title: 'Gulliver’s food', beat: 'gulliver', still: 'food-q' },
       { title: 'Same shape, any size', beat: 'same-shape', still: 'cyl-q' },
       { title: 'One ratio k for every dimension', beat: 'similar-def', still: 'ratio-k' },
-      { title: 'Similar cones, and one that isn’t', beat: 'cones-sim', still: 'cones-not' },
+      { title: 'Similar cones: one ratio', beat: 'cones-sim' },
       { title: '8 copies of A: volumes by k³', beat: 'double-need', still: 'double-q' },
       { title: 'The suit: surface areas by k²', beat: 'suit-need', still: 'area-b' },
-      { title: 'Strong bones, heavy bodies', beat: 'bones', still: 'heavy' },
       { title: 'Your turn: the better can', beat: 'cans', still: 'your-turn-why' },
     ],
     guesses: [
@@ -89,7 +88,6 @@
       { beat: 'double-q', q: 'Copies of A that fill B', opts: { c2: '2 copies', c4: '4 copies', c8: '8 copies' }, right: 'c8' },
       { beat: 'area-q', q: 'B’s surface area, times A’s', opts: { a2: '2 times', a4: '4 times', a8: '8 times' }, right: 'a4' },
       { beat: 'suit-q', q: 'Cloth for Gulliver’s suit, times', opts: { c12: '12 times', c144: '144 times', c1728: '1,728 times' }, right: 'c144' },
-      { beat: 'heavy-q', q: 'Which skeleton bears its weight better?', opts: { small: 'The small animal’s', big: 'The big animal’s', same: 'Both equally well' }, right: 'small' },
       { beat: 'your-turn', q: 'Your turn: the better buy', opts: { large: 'The large can', colossal: 'The colossal can', same: 'Equally good buys' }, right: 'colossal', see: 'your-turn-why' },
     ],
   };

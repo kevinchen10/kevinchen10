@@ -1,12 +1,12 @@
 // Figures for "Similar Solids": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and the
 // lesson's own numbers: Gulliver and a Lilliputian as plain block figures 12 to 1, two spheres, a thin and a wide cylinder,
-// boxes A (2 by 1 by 1.5) and B (twice as big), three cones, box A grown k = 1 to 4 times, two similar bones (the second 3 times
-// as long) and two similar cans of dog food (8 and 12 inches tall, 24 and 72 cents).
+// boxes A (2 by 1 by 1.5) and B (twice as big), two similar cones, box A grown k = 1 to 4 times and two similar cans of dog
+// food (8 and 12 inches tall, 24 and 72 cents).
 // Pure numbers and helpers are also exported for Node (module.exports) so the tests can pin them.
 (function (root) {
   const K = {
     text: '#FFFFFF', muted: '#888888', light: '#BBBBBB', dim: '#555555',
-    teal: '#5CD0B3',   // the ratio k of corresponding dimensions; a bone's cross section
+    teal: '#5CD0B3',   // the ratio k of corresponding dimensions
     pink: '#EE8FC6',   // volume V: copies of box A, food in a can
     peri: '#8C93F5',   // surface area: faces, cloth (called violet in words)
     lav: '#C08CE8',    // a radius r
@@ -53,8 +53,8 @@
   BOX.copies = BOX.k ** 3;                               // 8 copies of A fill B
   BOX.netShift = 3;                                      // B slides right before the nets open, so the two nets stay apart
 
-  // ---------------------------------------------------------------- cones: (r, h) = (1, 2) and (1.5, 3) are similar; (1.5, 2) is not
-  const CONE = { list: [{ r: 1, h: 2, x: 0 }, { r: 1.5, h: 3, x: 3.6 }, { r: 1.5, h: 2, x: 7.6 }] };
+  // ---------------------------------------------------------------- cones: (r, h) = (1, 2) and (1.5, 3) are similar
+  const CONE = { list: [{ r: 1, h: 2, x: 0 }, { r: 1.5, h: 3, x: 3.6 }] };
   CONE.ratio = (i, j) => ({ r: CONE.list[j].r / CONE.list[i].r, h: CONE.list[j].h / CONE.list[i].h });
   CONE.similar = (i, j) => { const q = CONE.ratio(i, j); return Math.abs(q.r - q.h) < 1e-9; };
 
@@ -63,30 +63,6 @@
   GROW.copies = (k) => k ** 3;                            // 1, 8, 27, 64
   GROW.faces = (k) => k ** 2;                             // 1, 4, 9, 16 of A's faces on each face
   GROW.dims = (k) => times(BOX.A, k);
-
-  // ---------------------------------------------------------------- the bones: the second 3 times as long; strength 9, weight 27
-  const BONE = { k: 3, L: 1, a: 0.2, R: 0.32, d: 0.22, small: [0, 2.7], big: [0, 0] };
-  BONE.strength = BONE.k ** 2;                            // 9: strength is proportional to the cross section's area
-  BONE.weight = BONE.k ** 3;                              // 27: weight is proportional to volume
-  BONE.perPound = BONE.strength / BONE.weight;            // 1/3
-  // a bone's outline, lying along x, centered at c, scaled by s: a shaft of half-width a with two round knobs (radius R,
-  // centers L along and d to each side) at each end; counterclockwise, starting at the left end of the lower shaft edge
-  BONE.outline = (c, s = 1, n = 24) => {
-    const { L, a, R, d } = BONE, out = [];
-    const xs = L - Math.sqrt(R * R - (a - d) ** 2);       // where a shaft edge meets a knob
-    const nn = Math.sqrt(R * R - d * d);                  // where two knobs meet, past the knob centers
-    const arc = (cx, cy, t0, t1) => { t1 = t0 + (((t1 - t0) % 360) + 360) % 360; /* always counterclockwise */ for (let i = 0; i <= n; i++) { const t = (t0 + (t1 - t0) * i / n) * RAD; out.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); } };
-    const deg = (y, x) => Math.atan2(y, x) / RAD;
-    out.push([-xs, -a]);
-    const s1 = deg(-a + d, xs - L), e1 = deg(d, nn); arc(L, -d, s1, e1 + 360);
-    const s2 = deg(-d, nn), e2 = deg(a - d, xs - L); arc(L, d, s2, e2);
-    const s3 = deg(a - d, -xs + L), e3 = deg(-d, -nn) + 360; arc(-L, d, s3, e3);
-    const s4 = deg(d, -nn), e4 = deg(-a + d, -xs + L) + 360; arc(-L, -d, s4, e4);
-    return out.map(([x, y]) => [c[0] + s * x, c[1] + s * y]);
-  };
-  BONE.size = (s = 1) => ({ w: 2 * (BONE.L + BONE.R) * s, h: 2 * (BONE.d + BONE.R) * s });
-  // the cross section across the middle of the shaft: a thin upright ellipse, as a slice seen at a slant
-  BONE.section = (c, s = 1, n = 40) => [...Array(n).keys()].map((i) => { const t = 2 * Math.PI * i / n; return [c[0] + 0.45 * BONE.a * s * Math.cos(t), c[1] + BONE.a * s * Math.sin(t)]; });
 
   // ---------------------------------------------------------------- the cans: similar, 8 and 12 inches tall, 24 and 72 cents
   const CAN = { large: { h: 8, r: 3, price: 24, x: 0 }, colossal: { h: 12, r: 4.5, price: 72, x: 9.5 } };
@@ -101,7 +77,7 @@
   TEASE.normal = [0, Math.sin(TEASE.tilt * RAD), Math.cos(TEASE.tilt * RAD)];
   TEASE.meet = [[TEASE.r, 0, 0], [-TEASE.r, 0, 0]];      // where the equator and the tilted circle cross
 
-  const FIG = { K, RAD, round, boxArea, boxVol, times, GUL, SPH, CYL, BOX, CONE, GROW, BONE, CAN, TEASE };
+  const FIG = { K, RAD, round, boxArea, boxVol, times, GUL, SPH, CYL, BOX, CONE, GROW, CAN, TEASE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
   root.FIG = FIG;
 })(typeof window !== 'undefined' ? window : globalThis);
