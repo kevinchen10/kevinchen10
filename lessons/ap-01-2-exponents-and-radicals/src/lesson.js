@@ -229,7 +229,7 @@
   };
   const P34 = () => `${ex('2^3')} \\cdot ${lav('2')}^{${vio('4')}}`;
   beat('product-guess', {
-    learn: 'Multiply two powers of the same base: 2³ · 2⁴ = ?',
+    learn: 'Multiply two powers of the same base. What is 2³ · 2⁴?',
     teach: 'Tap one of the three boxes below.',
     ask: 'What is 2³ · 2⁴?',
     answer: '2⁷: three 2s times four more 2s is seven 2s.',
@@ -417,6 +417,7 @@
     await ctx.play(w.reveal('r'));
     await ctx.play(S.eq.replace('s', `3 \\cdot ${lav('4')} \\cdot ${ex('a^2')}${lav(ex('a^2'))} \\cdot b\\,${lav(ex('b^6'))}`, { runTime: 1.4 }));
     await ctx.play(S.eq.replace('s', blue('12a^{4}b^{7}'), { runTime: 1.2 }));
+    await ctx.play(S.eq.replace('s', `${ex(SQ)}${lav(ex('(2ab^3)'))}^{${vio('2')}} = ${blue('12a^{4}b^{7}')}`, { key: [['12', '12']], runTime: 1 }));
   });
 
   beat('cross-bar', {
@@ -495,7 +496,7 @@
   const TINY = '0.00000\\ldots000911';
   const TINY_DIGITS = [['0', 0], ...range(1, 8).map((k) => ['0', k]), ['9', 0], ['1', 0], ['1', 1]];
   beat('sci', {
-    learn: 'The star Sirius is about 81,000,000,000,000 km away: move the point 13 places and that\'s 8.1 × 10¹³. Tiny numbers get negative exponents.',
+    learn: 'Sirius is about 81,000,000,000,000 km away: the point hops 13 places, giving 8.1 × 10¹³. Tiny numbers get negative exponents.',
     teach: 'Count the hops of the decimal point.',
     ask: 'How do you write 81,000,000,000,000 and 0.000…000911 (27 zeros) in scientific notation?',
     answer: '8.1 × 10¹³ (the point moves 13 places left) and 9.11 × 10⁻²⁸ (it moves 28 places right): a number from 1 to 10 times a power of 10.',
@@ -600,7 +601,7 @@
     ctx.say(ROOTQ_SAY[g] || ROOTQ_SAY.f4, '⁴√(−16) is not a real number.');
     await ctx.play(w.reveal('f4'));
     await ctx.play(S.eq.add(ex('2^4 = 16, \\quad (-2)^4 = 16'), { id: 'f' }).anim);
-    await ctx.play(S.eq.note('\\text{no real number to the 4th power is } -16', { near: 'f' }).anim);
+    await ctx.play(S.eq.note('\\text{no real number to the 4th power is } {-16}', { near: 'f' }).anim);
   });
 
   beat('undo', {
@@ -660,7 +661,7 @@
     await ctx.play(S.L.show({ runTime: 0.8 }));
     const pm = S.L.point('m6', -6), pp = S.L.point('p6', 6);
     await ctx.play(AnimGroup([pm.show(), pp.show()]));
-    S.n36 = wl('36', [0, 3.1], sz(ctx, 22, 17), K.text);
+    S.n36 = wl('36', [0, 2.75], sz(ctx, 22, 17), K.text, { dy: -13 * ctx.uiScale });
     S.arrows = [-6, 6].map((c) => FIG.arrow([c * 0.97, 0.25], [Math.sign(c) * 0.55, 2.75]));
     await ctx.play(AnimGroup([...S.arrows.map((a) => a.show(0.8)), Write(S.n36, { runTime: 0.6 })]));
     await ctx.play(S.eq.add(ex('\\sqrt{a^2} = a'), { id: 'rule' }).anim);
@@ -880,7 +881,15 @@
     S.first = Text('first car: 30 ft, 30 mi/h', { at: [-10, FIG.lanes.h + px(ctx, 16)], align: 'left', size: sz(ctx, 16, 12), color: K.muted, z: 20 });
     S.carS = makeCar(FIG.lanes.B, () => S.d);
     await ctx.play(AnimGroup([FadeIn(S.road, { runTime: 0.5 }), FadeIn(S.carS.mobs, { runTime: 0.5 }), Write(S.first, { runTime: 0.6 })]));
-    S.h = CH10.handle(ctx.scene, [S.d, y], { id: 'd', project: CH10.onSegment([x0, y], [x1, y], { snapT: snap / (x1 - x0) }), valueText: (p) => `skid ${Math.round(p[0])} feet` });
+    // the track snaps every 10 ft, and within 14 px of 120 or 270 it pulls onto the stop: on an upright phone 10 ft is about
+    // 5 px, too fine for a finger
+    const seg = CH10.onSegment([x0, y], [x1, y], { snapT: snap / (x1 - x0) }), magnet = px(ctx, 14);
+    const param = (p) => {
+      const t = seg.param(p), d = x0 + t * (x1 - x0), hit = STOPS.find((c) => Math.abs(c - d) <= magnet);
+      return hit === undefined ? t : (hit - x0) / (x1 - x0);
+    };
+    const track = Object.assign((p) => seg.at(param(p)), seg, { t: param, param });
+    S.h = CH10.handle(ctx.scene, [S.d, y], { id: 'd', project: track, valueText: (p) => `skid ${Math.round(p[0])} feet` });
     S.h.on('change', (ev) => { S.d = ev.p[0]; });
     S.h.on('release', () => {
       S.d = Math.round(S.h.p()[0]);
@@ -987,7 +996,7 @@
     ctx.scene.add(...S.strip);
     await ctx.play(FadeIn(S.mower, { runTime: 0.3 }));
     await ctx.play(anim(3, (t) => { S.mow = 4 * t; }, E.rate.smooth));
-    S.q = wl('?', [s / 2, s - FIG.field.strip / 2], sz(ctx, 26, 20), K.text);
+    S.q = wl('?', [s / 2, s - FIG.field.strip / 2], sz(ctx, 20, 15), K.text);
     await ctx.play(AnimGroup([FIG.fade([S.mower], 0.4), Write(S.q, { runTime: 0.5 })]));
   });
 
