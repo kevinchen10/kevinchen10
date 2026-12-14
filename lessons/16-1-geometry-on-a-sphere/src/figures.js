@@ -1,7 +1,7 @@
 // Line art and world constants for "Geometry on a Sphere" (window.FIG): the sphere's points by latitude and longitude, a small
-// flat sketch of a line with one parallel through a point, an arc of a small circle drawn as a live polyline, a gray bracket that
-// joins two points, a strike line across words of a card, and the teaser's closed book. All drawings are new: white strokes for
-// what the geometry uses, gray for helpers; the quantity colors are passed in by the lesson.
+// flat sketch of a line with one parallel through a point, a gray bracket that joins two points, a strike line across words of
+// a card, and the teaser's closed book. All drawings are new: white strokes for what the geometry uses, gray for helpers; the
+// quantity colors are passed in by the lesson.
 (function (root) {
   const { Line, Poly, Dot, Label, Create, Write, FadeIn, AnimGroup, LaggedStart } = E;
   const K = {
@@ -22,7 +22,6 @@
   F.NORTH = [0, 0, 1];                     // the pole of ℓ, the equator
   F.P = ll(52, 20);                        // the point off ℓ, clear above ℓ's back half in the view
   F.WALK0 = ll(0, 0);                      // where the walker starts
-  F.ROUTE = { A: ll(40, -60), B: ll(40, 60), lat: 40, lon: [-60, 60] };
   F.TWO = { A: ll(10, -50), B: ll(30, 40) };
   // the polar pair: A at the left rim, B on the great circle through A with pole POLAR_N, A' at the right rim
   F.POLAR_N = [0, 0.5, Math.sqrt(3) / 2];
@@ -37,10 +36,6 @@ F.ANGLE_POLE = CH16.pole(F.ANGLE_AT, [0, 0, 1]); // m: the line through that poi
   F.TRI = { A: -30, B: 30, X: 60, bFrom: -20, bTo: 50, near: 0, far: 45, wide: 45 };
   F.SWING = { from: -55, to: 75, end: 40 }; // the longitudes where the swung line through the pole meets ℓ (never edge-on at the end)
   F.RESOLVE = { through: [ll(40, 20), ll(0, -50)], cross: ll(0, -50) };
-
-  // the route along latitude 40 from A to B, and the great circle's route (world units, radius 3)
-  F.smallRouteLen = () => F.R * Math.cos(F.ROUTE.lat * RAD) * (F.ROUTE.lon[1] - F.ROUTE.lon[0]) * RAD;
-  F.greatRouteLen = () => F.R * CH16.arc(F.ROUTE.A, F.ROUTE.B);
 
   // ---------------------------------------------------------------- labels
   // a label with a thin black halo, so it stays readable over lines
@@ -94,13 +89,6 @@ F.ANGLE_POLE = CH16.pole(F.ANGLE_AT, [0, 0, 1]); // m: the line through that poi
   };
 
   // ---------------------------------------------------------------- live curves on the sphere
-  // an arc of the small circle at latitude `lat` from longitude lon0 to lon1, as a live polyline (every point on the near half)
-  F.latArc = (sp, lat, lon0, lon1, o = {}) => {
-    const n = 60, pts = () => { const out = []; for (let i = 0; i <= n; i++) out.push(sp.at(ll(lat, lon0 + (lon1 - lon0) * i / n))()); return out; };
-    const m = Poly(pts(), { stroke: o.color || K.text, width: o.width || 2, z: o.z || 6 });
-    m.addUpdater(() => { m.pts = pts(); });
-    return m;
-  };
   // a gray bracket that joins two points on the sphere's rim (world points or functions) around the outside of the sphere,
   // under it, so it never crosses the center: short hooks at each point and an arc `gap` world units outside the rim
   F.cradle = (o, a, b, gap = 0.3) => {

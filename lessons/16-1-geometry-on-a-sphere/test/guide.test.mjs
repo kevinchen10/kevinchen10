@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 36;
+const BEATS = 35;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -49,8 +49,10 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['great circle', 'small circle', 'polar points', 'Parallel Postulate', 'Intersecting Planes Postulate', 'non-Euclidean', 'pole',
-    '4.81', '4.35', '2.4', 'r = 3', '2πr', '240°', '270°', '180° + ∡P', 'Riemann', '1854', '1733']) assert.ok(text.includes(s), `names ${s}`);
+    '2.4', 'r = 3', '2πr', '240°', '270°', '180° + ∡P', 'Riemann', '1854', '1733']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
+  // the two routes from A to B at latitude 40° were cut
+  assert.doesNotMatch(text, /4\.81|4\.35|latitude 40/);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
   await ctx.close();
 });
