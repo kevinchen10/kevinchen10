@@ -1,2 +1,2 @@
-{ "title": "Rotations", "scripts": ["src/figures.js", "src/lesson.js"],
+{ "title": "Rotations", "scripts": ["src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] } }
