@@ -27,7 +27,7 @@
       'A line and a plane, or two planes, are parallel iff they never meet. Only the level line above plane A never meets it, and the block’s front wall ' + peri('plane B') + ' and back wall ' + peri('plane C') + ' are parallel.',
       `${ell} is perpendicular to plane A when it meets the plane at P and makes a right angle with every line of the plane through P, like ${lav('n')} wherever it turns. The leaning line ${m} makes a right angle with only one of them: it is oblique to the plane.`,
       `Two planes that meet share a whole line, like the floor and the front wall along <i>k</i>. They are perpendicular when one holds a line perpendicular to the other: the floor holds ${q}, and ${q} ⊥ ${peri('plane B')}.`,
-      `Flat-page rules can fail in space: the walls ${peri('plane B')} and ${peri('plane D')} both stand perpendicular to the floor, yet meet at the corner. And a staircase can’t climb at every step and loop back: each tread lies in a level plane, and parallel planes never meet.`,
+      `Flat-page rules can fail in space: the walls ${peri('plane B')} and ${peri('plane D')} both stand perpendicular to the floor, yet meet at the corner.`,
     ],
     hero: {
       viewBox: '0 0 470 300',
@@ -63,10 +63,8 @@
       { title: 'Parallel planes, and planes that meet', beat: 'walls', still: 'meet-line' },
       { title: 'Perpendicular and oblique planes', beat: 'perp-need', still: 'perp-planes-def' },
       { title: 'Your turn: two walls on one floor', beat: 'your-turn', still: 'your-turn-why' },
-      { title: 'Why the staircase can’t be built', beat: 'resolve', still: 'resolve-climb' },
     ],
     guesses: [
-      { beat: 'stairs-q', q: 'Could the looping staircase be built?', opts: { no: 'No, it cannot be built', yes: 'Yes, if it is built carefully', round: 'Only if the loop is round' }, right: 'no', see: 'resolve-climb' },
       { beat: 'meet-q', q: 'Which line never meets plane A?', opts: { level: 'level line', gentle: 'gentle line', steep: 'steep line' }, right: 'level' },
       { beat: 'foot-q', q: 'Which lines must ℓ make right angles with?', opts: { foot: 'The lines in plane A through P', every: 'Every line in plane A', rim: 'The edges of the drawn rectangle' }, right: 'foot', see: 'perp-def' },
       { beat: 'walls-q', q: 'Which face’s plane never meets plane B?', opts: { back: 'The back wall', roof: 'The roof', side: 'The right side wall' }, right: 'back' },

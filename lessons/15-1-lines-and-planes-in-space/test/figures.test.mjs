@@ -1,5 +1,5 @@
 // The lesson's own numbers (pure, Node): the three lines over plane A, the tilting line, the angles of ℓ and m with n,
-// the hinged wall, the staircase stand-in that closes, and the real loop that ends one level higher.
+// the hinged wall, and the staircase stand-in that closes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -75,11 +75,8 @@ test('the staircase stand-in closes: 16 treads, 12 risers, back at the start', (
   for (let i = 0; i < 16; i++) if (i % 4 < 3) { assert.ok(near(o[i + 1][0][0], o[i][1][0])); assert.ok(near(o[i + 1][0][1] - o[i][1][1], FIG.STAIRS.RISE)); }
 });
 
-test('the real loop: 16 steps of 0.25 end 4 units above the first tread, right over it', () => {
-  const a = FIG.loopTread(0), b = FIG.loopTread(16);
-  for (let k = 0; k < 4; k++) { assert.ok(near(a[k][0], b[k][0])); assert.ok(near(a[k][1], b[k][1])); assert.ok(near(b[k][2] - a[k][2], 4)); }
-  const w = FIG.loopWalk();
-  assert.ok(near(w[0][0], w[w.length - 1][0]) && near(w[0][1], w[w.length - 1][1]) && near(w[w.length - 1][2] - w[0][2], 4));
+test('the real-loop figures of the old staircase answer are gone', () => {
+  for (const k of ['LOOP', 'loopTread', 'loopRiser', 'loopWalk', 'walkPath']) assert.equal(FIG[k], undefined, k);
 });
 
 test('the teaser: skis 6 feet 10 inches, a closet 6 feet high', () => {
