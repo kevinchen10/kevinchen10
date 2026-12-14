@@ -26,7 +26,6 @@
   // ---------------------------------------------------------------- the proof figure
   EXT.PROOF = {
     A: [-4.5, 0], B: [1.5, 0], D: [5.5, 0], C: [-2, 4.4], M: [-0.25, 2.2], P: [4, 4.4],
-    N: [-1.5, 0], Q: [-1, -4.4], E: [3.68, -2.74],
   };
   EXT.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   // the point past m on ray pm with m in the middle: the "go on the same distance again" step
@@ -34,11 +33,11 @@
   // a half turn about m
   EXT.halfTurn = (p, m) => [2 * m[0] - p[0], 2 * m[1] - p[1]];
   EXT.proofAngles = () => {
-    const { A, B, C, D, M, P, E, Q } = EXT.PROOF;
+    const { A, B, C, D, M, P } = EXT.PROOF;
     return {
       C: EXT.angleAt(C, A, B), A: EXT.angleAt(A, B, C), ABC: EXT.angleAt(B, A, C),
       CBD: EXT.angleAt(B, C, D), CBP: EXT.angleAt(B, C, P), PBD: EXT.angleAt(B, P, D),
-      AMC: EXT.angleAt(M, A, C), PMB: EXT.angleAt(M, P, B), ABE: EXT.angleAt(B, A, E), ABQ: EXT.angleAt(B, A, Q),
+      AMC: EXT.angleAt(M, A, C), PMB: EXT.angleAt(M, P, B),
     };
   };
 
@@ -55,10 +54,7 @@
 
   // ---------------------------------------------------------------- triangle JUD
   EXT.JUD = { U: [-4, 0], D: [2, 0], E: [5.5, 0], J: [0.98, 4.08] };
-  // (3x − 4) + (x + 40) = 180: a linear pair
-  EXT.judX = () => (180 - (-4) - 40) / (3 + 1);
-  EXT.jde = (x) => 3 * x - 4;
-  EXT.jdu = (x) => x + 40;
+  // ∡JDE = 104° and ∡JDU = 76°: a linear pair
   // J slid t units from D along ray DJ: the angle at U changes, the exterior angle at D does not
   EXT.judAt = (t) => {
     const { U, D, E, J } = EXT.JUD, L = Math.hypot(J[0] - D[0], J[1] - D[1]);

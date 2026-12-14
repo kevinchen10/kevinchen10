@@ -24,11 +24,11 @@ test('the watchers: ∡2 beats ∡1 and ∡C everywhere along the path, far out 
 });
 
 test('the proof figure: M is the midpoint of CB, MP = AM, and the angles match', () => {
-  const { A, B, C, M, P, N, Q } = EXT.PROOF;
+  const { C, B, A, M, P } = EXT.PROOF;
   assert.deepEqual(EXT.mid(C, B), M);
   assert.deepEqual(EXT.double(A, M), P);
-  assert.deepEqual(EXT.mid(A, B), N);
-  assert.deepEqual(EXT.double(C, N), Q);
+  // the second proof (about the midpoint of AB) is only stated, not drawn
+  assert.equal(EXT.PROOF.N, undefined); assert.equal(EXT.PROOF.Q, undefined);
   // the half turn about M takes C to B and A to P
   assert.deepEqual(EXT.halfTurn(C, M), B);
   assert.deepEqual(EXT.halfTurn(A, M), P);
@@ -36,16 +36,11 @@ test('the proof figure: M is the midpoint of CB, MP = AM, and the angles match',
   near(g.C, 68.1); near(g.CBP, 68.1); near(g.A, 60.4); near(g.PBD, 60.4);
   near(g.ABC, 51.5); near(g.CBD, 128.5); near(g.AMC, 78.9); near(g.PMB, 78.9);
   near(g.CBD, g.CBP + g.PBD, 1e-9);
-  near(g.ABE, g.CBD, 0.05); near(g.ABQ, g.A, 1e-9);
   assert.ok(g.CBD > g.C && g.CBD > g.A);
 });
 
-test('triangle JUD: x = 36, ∡JDE = 104°, ∡JDU = 76°, and ∡U stays under 104° as J slides', () => {
-  const x = EXT.judX();
-  assert.equal(x, 36);
-  assert.equal(EXT.jde(x), 104);
-  assert.equal(EXT.jdu(x), 76);
-  assert.equal(EXT.jde(22), EXT.jdu(22)); // the tempting x = 22 makes them equal
+test('triangle JUD: ∡JDE = 104°, ∡JDU = 76°, and ∡U stays under 104° as J slides; no x is left to find', () => {
+  assert.equal(EXT.judX, undefined);
   const at = EXT.judAt(EXT.DJ);
   near(at.JDE, 104, 0.05); near(at.JDU, 76, 0.05); near(at.U, 39.3);
   for (let t = EXT.SLIDE[0]; t <= EXT.SLIDE[1]; t += 0.2) {

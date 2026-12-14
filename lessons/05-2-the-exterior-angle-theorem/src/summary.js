@@ -36,8 +36,8 @@
     keep: [
       `An <span class="c-pink">exterior angle</span> makes a linear pair with an angle of the triangle, so the two add to 180°. A triangle has six, two at each corner, and the two at one corner are equal: they are vertical angles.`,
       `The Exterior Angle Theorem: an <span class="c-pink">exterior angle</span> is larger than both of its remote interior angles, the angles at the two far corners (${mA('A', 'gold')} and ${mA('C', 'teal')} for ${mA('CBD', 'pink')}).`,
-      `Why: a half turn about M, the midpoint of CB, copies ${mA('C', 'teal')} to ${mA('CBP', 'teal')} inside ${mA('CBD', 'pink')} (S.A.S.), and a whole is greater than its part. A half turn about the midpoint of AB does the same for ${mA('A', 'gold')}.`,
-      `It gives a limit, not a size. In triangle JUD, (3<i>x</i>&nbsp;−&nbsp;4)&nbsp;+&nbsp;(<i>x</i>&nbsp;+&nbsp;40)&nbsp;=&nbsp;180 gives <i>x</i>&nbsp;=&nbsp;36, so ${mA('JDE', 'pink')}&nbsp;=&nbsp;104°, and all we know is ${mA('U', 'gold')}&nbsp;&lt;&nbsp;104°.`,
+      `Why: a half turn about M, the midpoint of CB, copies ${mA('C', 'teal')} to ${mA('CBP', 'teal')} inside ${mA('CBD', 'pink')} (S.A.S.), and a whole is greater than its part. The other half, for ${mA('A', 'gold')}, is proved the same way.`,
+      `It gives a limit, not a size. In triangle JUD, ${mA('JDE', 'pink')}&nbsp;=&nbsp;104°, and all we know is ${mA('U', 'gold')}&nbsp;&lt;&nbsp;104°.`,
     ],
     hero: {
       viewBox: '0 0 470 300',
@@ -75,7 +75,7 @@
       { title: 'Remote interior angles', beat: 'remote' },
       { title: 'A copy of ∠C by a half turn', beat: 'proof-figure', still: 'join' },
       { title: 'Proving ∡CBD > ∡C', beat: 'vertical', still: 'proof-table' },
-      { title: 'The other half: ∡A', beat: 'confess', still: 'vertical-swap' },
+      { title: 'The other half: ∡A', beat: 'confess', still: 'other-half' },
       { title: 'Acute, right or obtuse', beat: 'any-kind', still: 'reshape' },
       { title: 'Your turn: triangle JUD', beat: 'jud', still: 'your-turn-why' },
     ],
@@ -86,7 +86,6 @@
       { beat: 'which-move', q: 'Move that carries ∠C to B', opts: { slide: 'Slide it across', fold: 'Fold it over', spin: 'Spin the triangle half a turn' }, right: 'spin' },
       { beat: 'sas', q: 'Rule for △ACM ≅ △PBM', opts: { sas: 'S.A.S.', asa: 'A.S.A.', sss: 'S.S.S.' }, right: 'sas' },
       { beat: 'whole-guess', q: 'Why ∡CBD > ∡CBP', opts: { whole: 'Whole greater than its part', trans: 'Transitive', three: 'Three possibilities' }, right: 'whole' },
-      { beat: 'other-guess', q: 'The line that builds Q', opts: { an: 'From A through N', cb: 'From C through B', cn: 'From C through N' }, right: 'cn' },
       { beat: 'your-turn', q: 'Your turn: what about ∠U?', opts: { less: '∡U &lt; 104°', eq76: '∡U = 76°', more: '∡U &gt; 104°' }, right: 'less', see: 'your-turn-why' },
     ],
   };
