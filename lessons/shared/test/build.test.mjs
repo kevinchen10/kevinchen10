@@ -61,7 +61,7 @@ test('a lesson with course "ap" inlines the AP scripts after ch17.js', () => {
   assert.ok(html.indexOf(expr) > html.indexOf(ch17First), 'after ch17.js');
   const order = [...html.matchAll(/<script>\/\* ([^ ]+) \*\//g)].map((m) => m[1].replace(/^.*\//, ''));
   const i = order.indexOf('ch17.js');
-  assert.deepEqual(order.slice(i, i + 6), ['ch17.js', 'ap-expr.js', 'ap-plot.js', 'ap-plane.js', 'ap-answer.js', 'quote.js']);
+  assert.deepEqual(order.slice(i, i + 7), ['ch17.js', 'ap-expr.js', 'ap-plot.js', 'ap-plane.js', 'ap-line.js', 'ap-answer.js', 'quote.js']);
 });
 
 test('a lesson with course "ap" gets the AP scripts in its guide too', (t) => {
@@ -73,7 +73,7 @@ test('a lesson with course "ap" gets the AP scripts in its guide too', (t) => {
   const g = readFileSync(join(dir, 'guide.html'), 'utf8');
   const order = [...g.matchAll(/<script>\/\* ([^ ]+) \*\//g)].map((m) => m[1].replace(/^.*\//, ''));
   const i = order.indexOf('ch17.js');
-  assert.deepEqual(order.slice(i, i + 5), ['ch17.js', 'ap-expr.js', 'ap-plot.js', 'ap-plane.js', 'ap-answer.js']);
+  assert.deepEqual(order.slice(i, i + 6), ['ch17.js', 'ap-expr.js', 'ap-plot.js', 'ap-plane.js', 'ap-line.js', 'ap-answer.js']);
 });
 
 test('a Geometry lesson does not get the AP scripts', () => {

@@ -87,5 +87,30 @@
     window.__t = { pl, w, card };
   });
 
+  // the real line (AP.line), zoomed toward 0 by the tests: the interval (0, 1) lifted, both ends hollow
+  beat('line-zoom', async (ctx) => {
+    ctx.say('The real line.', 'Look.');
+    ctx.frameNow([-0.4, -1, 1.4, 1.6]);
+    const L = AP.line(ctx.scene, { span: [-0.5, 1.5] });
+    await ctx.play(L.show());
+    const iv = L.interval('u', [0, 1], { open: [true, true], lift: 0.3 });
+    await ctx.play(iv.show());
+    window.__t = { L, iv };
+  });
+
+  // intervals, a point and a brace on the line [−3, 8]: S = (−1, 4] lifted 1.2, T = [2, ∞) lavender lifted 2.2
+  beat('line-iv', async (ctx) => {
+    ctx.say('Two intervals.', 'Look.');
+    ctx.frameNow([-3.6, -1.4, 8.6, 3.2]);
+    const L = AP.line(ctx.scene, { span: [-3, 8] });
+    await ctx.play(L.show());
+    const S = L.interval('S', [-1, 4], { open: [true, false], lift: 1.2 });
+    const T = L.interval('T', [2, Infinity], { color: '#C08CE8', lift: 2.2 });
+    const P = L.point('p', 6, { name: 'p' });
+    const B = L.brace('d', 0, 6, { side: 'below', label: '6' });
+    await ctx.play(S.show(), T.show(), P.show(), B.show());
+    window.__t = { L, S, T, P, B, to: null };
+  });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();
