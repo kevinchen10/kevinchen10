@@ -9,7 +9,7 @@
 (function (root) {
   const { Label, Text, PathMob, Dot, Arc, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Transform, Wait } = E;
   const FIG = root.FIG, K = FIG.K;
-  const { FLAKES, HEX, TRI, QUAD, FAMILY, MORPH, PENT, NEED, YT, TEASER } = FIG;
+  const { FLAKES, HEX, TRI, QUAD, FAMILY, MORPH, PENT, YT, TEASER } = FIG;
   const P = PENT.P;
   const S = {};
   let HELD = {};
@@ -421,39 +421,18 @@
     await ctx.play(AnimGroup([FadeIn(S.pent.dots, { runTime: 0.4 }), ...S.pent.ng.parts('name').map((m) => Write(m, { runTime: 0.5 }))]));
   });
 
-  const NL_ = (ctx) => (ctx.narrow ? NEED.narrow : NEED.wide);
-  beat('three-corners', {
-    learn: 'Any three corners have a circle through them: the Circumcircle Theorem. But other corners can miss it, like this rhombus’s fourth corner.',
-    teach: 'Three corners fit; a fourth may not.',
-    ask: 'Why is it not enough to draw a circle through three of the corners?',
-    answer: 'Some circle passes through any three corners (any triangle is cyclic), but the other corners need not lie on it: a rhombus that is not a square has a fourth corner off the circle through the other three.',
-  }, async (ctx) => {
-    ctx.say();
-    const L = NL_(ctx);
-    await ctx.play(frame(ctx, L.box, {}, 0.9));
-    const rh = L.rh, cc = NEED.circle(rh);
-    S.rh = poly(rh, { stroke: K.muted, width: 1.8, z: 5 });
-    S.rhDots = rh.map((p) => new Dot(p, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 6 }));
-    S.rhCircle = new Arc(cc.c, cc.r, 0, 360, { n: 120, stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
-    await ctx.play(AnimGroup([Create(S.rh, { runTime: 0.8 }), FadeIn(S.rhDots, { runTime: 0.4 })]));
-    await ctx.play(Create(S.rhCircle, { runTime: 1 }));
-    await ctx.play(Indicate(S.rhDots[2], { scale: 2.4, runTime: 0.9 }));
-  });
-
   const ID_SAY = {
     od: 'Yes. A circle is every point one radius from its center, so if OD = OA, then D is on the circle.',
     right: 'A right angle at D would not put D on the circle. What does: D exactly one radius from O, that is, OD = OA.',
     look: 'A drawing can be off by a hair. What settles it: a circle is every point one radius from O, so we need OD = OA.',
   };
   beat('idea', {
-    learn: 'Here is the circle through A, B and C, with center O. How could we show that D lies on it too? Tap a box below.',
+    learn: 'Any three corners lie on a circle (the Circumcircle Theorem): here A, B and C, center O. How could we show that D does too?',
     teach: 'Tap a plan for putting D on the circle.',
     ask: 'The circle through A, B and C has center O. How could we show that D lies on it too?',
     answer: 'Show that OD equals the radius OA: a circle is the set of points one radius from its center, so OD = OA puts D on the circle.',
   }, async (ctx) => {
     ctx.say();
-    await ctx.play(AnimGroup([fadeAll([S.rh, ...S.rhDots, S.rhCircle], 0.5), frame(ctx, pb(ctx), {}, 0.8)]));
-    S.rh = null; S.rhDots = null; S.rhCircle = null;
     S.circle = new Arc([0, 0], PENT.r, 162, 522, { n: 180, stroke: K.white, width: 1.5, z: 2 });
     S.O = point(ctx, P.O, 'O', 342, { gap: 21 });
     await ctx.play(Create(S.circle, { runTime: 1.2 }));

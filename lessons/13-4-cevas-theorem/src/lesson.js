@@ -96,7 +96,6 @@
     m.addUpdater(() => { m.pts = pts.map(at0); });
     return m;
   }
-  const rightMark = (ctx, v, p, q, color = K.white) => AN.arc(ctx.scene, v, p, q, { right: true, rpx: ctx.narrow ? 10 : 12, color, width: 1.8, label: '', z: 13 });
   // an angle mark of n nested arcs at v between the directions to p and q; a thin angle (under THIN degrees) gets bigger
   // arcs, or its nested arcs would read as a tiny "="
   const THIN = 27;
@@ -105,7 +104,6 @@
     const r0 = rpx || (angleAt(v, p, q) < THIN ? (ctx.narrow ? 36 : 44) : (ctx.narrow ? 18 : 22));
     return Array.from({ length: n }, (_, i) => AN.arc(ctx.scene, v, p, q, { rpx: r0 + 5 * i, color: K.white, width: 1.8, label: '', z: 13, right: false }));
   };
-  const ticks = (ctx, p, q, n = 1, at = 0.5) => CH5.ticks(ctx.scene, p, q, n, { color: K.white, len: 10, at, z: 14 });
   const glabel = (ctx, tex, at, o = {}) => new Label(tex, Object.assign({ at, size: ctx.narrow ? 16 : 19, color: K.white, z: 18 }, o));
   const words = (ctx, s, at, color = K.muted, o = {}) => E.Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color, z: 18 }, o));
   const qmark = (ctx, at, color = K.muted, size) => new Label('?', { at, size: size || (ctx.narrow ? 20 : 24), color, z: 18 });
@@ -248,56 +246,14 @@
     }
   });
 
-  // ================================================================== which segments are cevians?
-  const N = WD.NWR;
-  const WHICH_ITEMS = [{ id: 'nywk', text: 'NY and WK' }, { id: 'all', text: 'All three' }, { id: 'oe', text: 'Only OE' }];
-  const WHICH_SAY = {
-    nywk: 'Right. NY and WK each run from a corner to the side across from it. OE starts at O, which is not a corner.',
-    other: 'A cevian must start at a corner. NY and WK do; OE starts at O on side WR, which is not a corner, so it isn’t one.',
-  };
-  beat('which-cevian', {
-    learn: 'In △NWR, NY looks like an altitude, WK bisects $\\angle W$, and OE is the perpendicular bisector of WN. Which of them are cevians?',
-    teach: 'Tap one of the three answer boxes below.',
-    ask: 'In △NWR, NY looks like an altitude, WK bisects ∠W and OE is the perpendicular bisector of WN. Which of them are cevians?',
-    answer: 'NY and WK: each runs from a corner to a point on the side across from it. OE is not a cevian, because it starts at O on side WR, not at a corner.',
-  }, async (ctx) => {
-    ctx.say();
-    await wipe(ctx, 0.6);
-    for (const k of ['cor', 'sides', 'pieces', 'feet', 'cev', 'gap', 'meet']) S[k] = null;
-    camNow(ctx, N.BOX);
-    const tri = [segMob(N.N, N.W, K.white, lw(ctx)), segMob(N.W, N.R, K.white, lw(ctx)), segMob(N.R, N.N, K.white, lw(ctx))];
-    const P = { N: ptMob(ctx, N.N, 'N', { dir: 90 }), W: ptMob(ctx, N.W, 'W', { dir: 215 }), R: ptMob(ctx, N.R, 'R', { dir: -35 }) };
-    await ctx.play(AnimGroup([LaggedStart(tri.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }), ...Object.values(P).map((p) => p.show())]));
-    const small = { r: 3.5, size: ctx.narrow ? 15 : 17 };
-    const segs = { NY: segMob(N.N, N.Y), WK: segMob(N.W, N.K), OE: segMob(N.O, N.E) };
-    const pts = { Y: ptMob(ctx, N.Y, 'Y', Object.assign({ dir: -90 }, small)), K: ptMob(ctx, N.K, 'K', Object.assign({ dir: 90 }, small)),
-      O: ptMob(ctx, N.O, 'O', Object.assign({ dir: -90 }, small)), E: ptMob(ctx, N.E, 'E', Object.assign({ dir: 150 }, small)) };
-    await ctx.play(AnimGroup([Create(segs.NY, { runTime: 0.6 }), pts.Y.show(), rightMark(ctx, N.Y, N.N, N.R).show()]));
-    await ctx.play(AnimGroup([Create(segs.WK, { runTime: 0.6 }), pts.K.show(), ...amark(ctx, N.W, N.R, N.K).map((m) => m.show()), ...amark(ctx, N.W, N.K, N.N).map((m) => m.show())]));
-    await ctx.play(AnimGroup([Create(segs.OE, { runTime: 0.6 }), pts.O.show(), pts.E.show(), rightMark(ctx, N.E, N.O, N.N).show(), ticks(ctx, N.W, N.E).show(), ticks(ctx, N.E, N.N).show()]));
-    const w = (S.whichW = options(ctx, WHICH_ITEMS));
-    await ctx.play(group([cam(ctx, N.BOX, w.inset(), 0.7), w.show()]));
-    const g = await ctx.ask(w, { default: 'nywk' });
-    say(ctx, g === 'nywk' ? WHICH_SAY.nywk : WHICH_SAY.other, 'Compare your pick with the blue answer.');
-    await ctx.play(w.reveal('nywk'));
-    await ctx.wait(1.2); // a moment with the answer before Continue
-  });
-
   // ================================================================== six pieces; meeting and missing
   beat('six-pieces', {
-    learn: 'Back to △ABC. Its three cevians cut the sides into six pieces. Going around from A: AX and XB, then BY and YC, then CZ and ZA.',
+    learn: 'The three cevians cut the sides of △ABC into six pieces. Going around from A: AX and XB, then BY and YC, then CZ and ZA.',
     teach: 'Follow the colors around the triangle.',
     ask: 'Into which six pieces do the cevians AY, BZ and CX cut the sides of △ABC?',
     answer: 'Going around from A: AX and XB on side AB, BY and YC on side BC, CZ and ZA on side CA. Each piece runs from a corner or a foot to the next one around the triangle.',
   }, async (ctx) => {
     ctx.say();
-    await wipe(ctx, 0.6);
-    S.whichW = null;
-    camNow(ctx, mBox(ctx));
-    setFeet(M.MISS);
-    mainFig(ctx);
-    await ctx.play(AnimGroup([sidesShow(0.4), ...Object.values(S.cor).map((c) => c.show()), ...Object.values(S.cev).map((m) => FadeIn(m, { runTime: 0.6 })),
-      ...Object.values(S.feet).map((f) => f.show())]));
     await ctx.play(LaggedStart(PIECES.map((k) => Create(S.pieces[k], { runTime: 0.5 })), { lagRatio: 0.6 }));
   });
 
@@ -317,7 +273,7 @@
     await ctx.play(Indicate(S.meet, { scale: 2, runTime: 0.8 }));
   });
 
-  // ================================================================== the hook: six lengths, held guess
+  // ================================================================== the hook: two triangles, the cevians missing in one and meeting in the other
   const LENS = { AX: ['A', 'X', '4'], XB: ['X', 'B', '2'], BY: ['B', 'Y', '2'], YC: ['Y', 'C', '3'], CZ: ['C', 'Z', '3'], ZA: ['Z', 'A', '4'] };
   const ptOf = (k) => (k === 'X' ? S.pX : k === 'Y' ? S.pY : k === 'Z' ? S.pZ : M[k]);
   const lenOff = (ctx) => (ctx.narrow ? 0.5 : 0.42);
@@ -326,24 +282,52 @@
     for (const [k, [p, q, v]] of Object.entries(LENS)) out[k] = glabel(ctx, v, besideAt(ptOf(p), ptOf(q), G, lenOff(ctx)));
     return out;
   }
-  const HOOK_ITEMS = [{ id: 'yes', text: 'Yes, they meet' }, { id: 'no', text: 'No, they miss' }, { id: 'cant', text: 'Can’t tell without drawing' }];
+  // a still copy of △ABC moved by `off`, with the cevians for the ratios r: the six colored pieces, the corners and feet
+  // named, the cevians, and the gray gap between them when they miss
+  // side by side on a wide stage; stacked on a phone, where the smaller figure needs the gray notes further under BC
+  const TWIN = { WIDE: { off: [-7.2, 0], BOX: [-11.0, -3.4, 3.6, 4.4], noteDy: 1.15 }, NARROW: { off: [0, 9.0], BOX: [-3.4, -4.1, 3.2, 13.3], noteDy: 1.75 } };
+  const twinLayout = (ctx) => (ctx.narrow ? TWIN.NARROW : TWIN.WIDE);
+  function twinFig(ctx, r, off) {
+    const sh = (p) => [p[0] + off[0], p[1] + off[1]];
+    const T = { A: sh(M.A), B: sh(M.B), C: sh(M.C) }, f = FIG.feet(T, r), g = sh(G);
+    const pw = ctx.narrow ? 3.5 : 4.5, st = {};
+    st.pieces = [[T.A, f.X, K.gold], [f.X, T.B, K.gold], [T.B, f.Y, K.pink], [f.Y, T.C, K.pink], [T.C, f.Z, K.lav], [f.Z, T.A, K.lav]].map(([p, q, c]) => segMob(p, q, c, pw, 10));
+    st.cev = [segMob(T.A, f.Y, K.white, lw(ctx), 8), segMob(T.B, f.Z, K.white, lw(ctx), 8), segMob(T.C, f.X, K.white, lw(ctx), 8)];
+    st.pts = [...['A', 'B', 'C'].map((k) => ptMob(ctx, T[k], k, { dir: heading(g, T[k]) })), ...['X', 'Y', 'Z'].map((k) => ptMob(ctx, f[k], k, { dir: SIDE_OUT[k] }))];
+    const gap = FIG.gapOf(T, f.X, f.Y, f.Z);
+    st.gap = new PathMob(gap.pts, { closed: true, stroke: 'none', width: 0, z: 6, style: { fill: K.muted, fillOpacity: 0.55 } });
+    st.note = words(ctx, 'they miss', [off[0], T.B[1] - twinLayout(ctx).noteDy]);
+    st.mobs = [...st.pieces, ...st.cev, ...st.pts.flatMap((p) => p.mobs), st.gap, st.note];
+    st.show = () => E.Succession([
+      AnimGroup([LaggedStart(st.pieces.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.3 }), ...st.pts.map((p) => p.show(0.5))]),
+      AnimGroup([...st.cev.map((m) => Create(m, { runTime: 0.6 })), FadeIn(st.gap, { runTime: 0.6 }), Write(st.note, { runTime: 0.6 })]),
+    ]);
+    return st;
+  }
+  const HOOK_ITEMS = [{ id: 'yes', text: 'Yes, the lengths decide' }, { id: 'no', text: 'No, angles matter too' }, { id: 'cant', text: 'Can’t tell without drawing' }];
   const hookOptions = (ctx) => options(ctx, HOOK_ITEMS);
   beat('hook-q', {
-    learn: 'Here are only the six lengths: 4, 2, 2, 3, 3, 4, going around from A. Without drawing them, would the three cevians meet at one point?',
+    learn: 'In one triangle the cevians miss; in the other they meet. Could the six pieces on the sides alone tell which is which?',
     teach: 'Tap one of the three answer boxes below.',
-    ask: 'The six pieces are AX = 4, XB = 2, BY = 2, YC = 3, CZ = 3, ZA = 4. Without drawing them, would the cevians AY, BZ and CX meet at one point?',
-    answer: 'Held until the end of the lesson: yes. The product of the three ratios is 4/2 · 2/3 · 3/4 = 1, so by Ceva’s Theorem they meet.',
+    ask: 'In one triangle the three cevians miss; in the other they meet at one point. Could the six pieces on the sides alone tell which is which?',
+    answer: 'Held until the end of the lesson: yes. By Ceva’s Theorem the cevians meet exactly when AX/XB · BY/YC · CZ/ZA = 1. Measured, the drawing where they meet gives 4/2 · 2/3 · 3/4 = 1; the one where they miss gives 1.5.',
   }, async (ctx) => {
     ctx.say();
     await ctx.play(fadeAnim([Object.values(S.cev), S.gap, S.meet], 0.5));
     kill(Object.values(S.cev), S.gap, S.meet);
     await ctx.play(feetTween(M.HOOK, 1));
-    S.lens = lenLabels(ctx);
-    await ctx.play(LaggedStart(Object.values(S.lens).map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.5 }));
+    const L = twinLayout(ctx);
+    S.twin = twinFig(ctx, M.MISS, L.off);
+    S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
+    S.meetNote = words(ctx, 'they meet', [0, M.B[1] - L.noteDy]);
+    await ctx.play(cam(ctx, L.BOX, {}, 1));
+    await ctx.play(S.twin.show());
+    ctx.scene.add(S.meet);
+    await ctx.play(AnimGroup([...Object.values(S.cev).map((m) => Create(m, { runTime: 0.6 })), FadeIn(S.meet, { runTime: 0.6 }), Write(S.meetNote, { runTime: 0.6 })]));
     const w = (S.hookW = hookOptions(ctx));
-    await ctx.play(group([cam(ctx, mBox(ctx), w.inset(), 0.7), w.show()]));
+    await ctx.play(group([cam(ctx, L.BOX, w.inset(), 0.7), w.show()]));
     S.hookPick = await ctx.ask(w, { default: 'yes' });
-    say(ctx, 'Saved. Your guess waits in its box. By the end, you’ll be able to tell from the numbers alone.', 'Your guess is saved for later.');
+    say(ctx, 'Saved. Your guess waits in its box. By the end, you’ll be able to tell from the six lengths alone.', 'Your guess is saved for later.');
     await ctx.wait(1.5);
   });
 
@@ -363,8 +347,9 @@
   }, async (ctx) => {
     ctx.say();
     const w = S.hookW; S.hookW = null;
-    await ctx.play(group([w && w.hide(), fadeAnim(Object.values(S.lens), 0.5)]));
-    S.lens = null;
+    const gone = [S.twin && S.twin.mobs, S.meetNote, Object.values(S.cev), S.meet];
+    await ctx.play(group([w && w.hide(), fadeAnim(gone, 0.5), cam(ctx, mBox(ctx), {}, 0.8)]));
+    kill(gone); S.twin = null; S.meetNote = null;
     S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
     await ctx.play(feetTween(M.MISS, 0.8));
     ctx.scene.add(S.gap, S.meet);
@@ -779,21 +764,22 @@
 
   // ================================================================== the hook resolved
   const HOOK_SAY = {
-    yes: 'Right. The product is 1, so the cevians meet, and the drawing agrees.',
-    other: 'The numbers decide it: $\\tfrac42 \\cdot \\tfrac23 \\cdot \\tfrac34 = 1$, so by Ceva’s Theorem the cevians meet.',
+    yes: 'Right. Measured where the cevians meet, the product is 1; where they missed, it was 1.5. The lengths decide.',
+    other: 'The lengths decide it. Measured where the cevians meet, the product is 1; where they missed, it was 1.5.',
   };
   beat('hook-resolved', {
-    learn: 'Back to 4, 2, 2, 3, 3, 4. The product is ${\\tfrac42 \\cdot \\tfrac23 \\cdot \\tfrac34 = 1}$, so by Ceva’s Theorem the cevians meet. No drawing needed.',
+    learn: 'Now measure the drawing where the cevians meet: 4, 2, 2, 3, 3, 4, going around from A. The product is ${\\tfrac42 \\cdot \\tfrac23 \\cdot \\tfrac34 = 1}$, as Ceva’s Theorem says.',
     teach: 'Compare your guess with the answer.',
-    ask: 'Do the cevians with AX = 4, XB = 2, BY = 2, YC = 3, CZ = 3, ZA = 4 meet? (The guess from the start is judged here.)',
-    answer: 'Yes. AX/XB · BY/YC · CZ/ZA = 4/2 · 2/3 · 3/4 = 1, so by Ceva’s Theorem the cevians meet; the drawing then confirms it.',
+    ask: 'Can the six pieces alone tell whether three cevians meet? (The guess from the start is judged here.)',
+    answer: 'Yes. Measuring the drawing where the cevians meet gives AX = 4, XB = 2, BY = 2, YC = 3, CZ = 3, ZA = 4, and 4/2 · 2/3 · 3/4 = 1; where they missed (BY = YC = 2.5) the product was 1.5. By Ceva’s Theorem the product alone decides.',
   }, async (ctx) => {
     ctx.tint([['\\tfrac42', K.gold], ['\\tfrac23', K.pink], ['\\tfrac34', K.lav]]);
     ctx.say();
     const Q = S.eqs; S.eqs = null;
-    const gone = [Q && Q.mobs, S.bcLab, Object.values(S.cev), S.P && S.P.mobs];
+    const gone = [Q && Q.mobs, S.bcLab];
     await ctx.play(fadeAnim(gone, 0.6));
-    kill(gone); S.bcLab = null; S.P = null;
+    kill(gone); S.bcLab = null;
+    // the drawing where the cevians meet at P stays; its six pieces are measured
     S.lens = lenLabels(ctx);
     const w = (S.hookW = hookOptions(ctx));
     w.setDraft(S.hookPick || 'yes');
@@ -804,10 +790,6 @@
     const L = S.lens;
     // the numbers fly in from their labels, and "= 1" writes on the same row
     await ctx.play(E2.morph('h', `${gold('\\dfrac{4}{2}')}\\cdot${pink('\\dfrac{2}{3}')}\\cdot${lav('\\dfrac{3}{4}')} = 1`, { extra: [L.AX, L.XB, L.BY, L.YC, L.CZ, L.ZA], runTime: 1.4 }));
-    S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
-    await ctx.play(LaggedStart(['A', 'B', 'C'].map((k) => Create(S.cev[k], { runTime: 0.6 })), { lagRatio: 0.5 }));
-    S.P = ptMob(ctx, fP, 'P', { dir: P_DIR, z: 19 });
-    await ctx.play(S.P.show());
     say(ctx, S.hookPick === 'yes' ? HOOK_SAY.yes : HOOK_SAY.other, 'Compare your guess with the blue answer.');
     await ctx.play(w.reveal('yes'));
   });

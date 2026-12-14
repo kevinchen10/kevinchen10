@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 38;
+const BEATS = 36;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -42,9 +42,8 @@ const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 120000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
 // the text as read on screen: KaTeX's hidden MathML copy is left out
-const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }, sel);
+const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\u2060/g, '').replace(/\s+/g, ' ').trim(); }, sel); // the player puts a word joiner before punctuation after a formula
 // each world label's own text, one entry per label
-const labelTexts = (page) => page.evaluate(() => [...document.querySelectorAll('#labels > *')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }));
 const screen = async (page) => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
 const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
@@ -72,7 +71,7 @@ async function explore(page, id) {
   if (!EXPLORE[id]) throw new Error(`no explore for ${id}`);
   for (const [a, b] of EXPLORE[id]) await dragWorld(page, a, b);
 }
-const OPT = { 'hook-q': ['yes', 'some'], 'four-guess': ['some', 'always'], 'sum-guess': ['same', 'wobbles'], 'proof-idea': ['insc', 'radii'], zeus: ['n95', 'n190'], 'your-turn': ['no', 'yesc'] };
+const OPT = { 'hook-q': ['some', 'yes'], 'four-guess': ['some', 'always'], 'sum-guess': ['same', 'wobbles'], 'proof-idea': ['insc', 'radii'], 'your-turn': ['no', 'yesc'] };
 async function answer(page, id, wrong) {
   if (!OPT[id]) throw new Error(`no answer for ${id}`);
   await page.locator(`[data-opt="${OPT[id][wrong ? 1 : 0]}"]`).click();
@@ -154,7 +153,6 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 test('every wrong pick of every guess has its own reason, and each fits three lines on a phone', async () => {
   const cases = [['four-guess', 'always', /^Sometimes\. Three of the corners already fix the circle/], ['four-guess', 'never', /^Sometimes\. Three of the corners/],
     ['proof-idea', 'radii', /^That doesn’t give the size of an angle on the circle/], ['proof-idea', 'tan', /^That doesn’t give the size/],
-    ['zeus', 'n190', /^190° is the whole arc EUS/], ['zeus', 'n65', /not just arc US\. Half of 190° is 95°/], ['zeus', 'n85', /^That’s the angle across from Z/],
     ['your-turn', 'yesc', /^∠E and ∠C share the side EC, so they aren’t opposite/], ['your-turn', 'yess', /^Equal sides aren’t the test/]];
   for (const vp of [LAPTOP, PHONE]) {
     const { ctx, page, errors } = await open(vp, '?mode=learn');
@@ -188,8 +186,10 @@ test('held guesses: the stance guess is judged at the end, the sum guess after t
   await goTo(page, await idx(page, 'pose-resolved')); await settle(page);
   await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => document.body.dataset.beatId), 'pose-resolved');
-  assert.match(await text(page, '#caption'), /^Yes, for anyone standing evenly/);
+  assert.match(await text(page, '#caption'), /^It depends on whether the quadrilateral of your hands and feet is cyclic/);
+  assert.doesNotMatch(await text(page, '#caption'), /\byes\b/i, 'no firm yes');
   assert.equal(await page.evaluate(() => document.querySelectorAll('[data-opt]').length), 3);
+  assert.match(await screen(page), /Yes, for anyone.*It depends.*No/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -215,7 +215,7 @@ test('your turn: the tempting “∡E + ∡C = 180°” gets its own explanation
   await b.ctx.close();
 });
 
-test('the lesson’s numbers on screen: 95° and 85° summing to 180°, the free drag’s sums, ZEUS’s 60°, 130°, 95°, 85°, and the proof lines', async () => {
+test('the lesson’s numbers on screen: 95° and 85° summing to 180°, the free drag’s sums and the proof lines', async () => {
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   const at = async (id) => { await goTo(page, await idx(page, id)); const m = await settle(page); await page.waitForTimeout(300); return m; };
   assert.equal(await at('slide-d'), 'exploring');
@@ -242,12 +242,6 @@ test('the lesson’s numbers on screen: 95° and 85° summing to 180°, the free
   await at('whole');
   const w = await text(page, '#labels');
   assert.match(w, /∡\s*A\s*\+\s*∡\s*C\s*=\s*2\s*1[\s​]*\(\s*360∘\s*\)/); assert.match(w, /∡\s*A\s*\+\s*∡\s*C\s*=\s*180∘/);
-  assert.equal(await at('zeus'), 'asking');
-  const z = await labelTexts(page);
-  assert.ok(z.includes('60∘') && z.includes('130∘'), `labels 60° and 130° (${z.join(' | ')})`);
-  await at('zeus-u');
-  const u = await text(page, '#labels');
-  assert.match(u, /95∘\s*\+\s*∡\s*U\s*=\s*180∘/); assert.match(u, /∡\s*U\s*=\s*180∘\s*−\s*95∘\s*=\s*85∘/);
   await at('indirect-eq');
   assert.match(await text(page, '#labels'), /∡\s*AEC\s*=\s*∡\s*D/);
   await at('confess');
@@ -262,7 +256,7 @@ test('first-timer order: shown before asked, need and idea before each proof, wo
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['vitruvian', 'pose', 'hook-q', 'four-guess', 'drag-d', 'cyclic-quad', 'opposite', 'sum-guess', 'slide-d', 'both-pairs', 'proof-need', 'proof-idea',
-    'arc-a', 'arc-c', 'add', 'factor', 'whole', 'zeus', 'zeus-u', 'converse-q', 'free-d', 'indirect-need', 'indirect-idea', 'indirect-e', 'indirect-eq', 'contradiction', 'confess',
+    'arc-a', 'arc-c', 'add', 'factor', 'whole', 'converse-q', 'free-d', 'indirect-need', 'indirect-idea', 'indirect-e', 'indirect-eq', 'contradiction', 'confess',
     'card', 'mars-need', 'mars', 'mars-base', 'mars-swap', 'pose-resolved', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => Object.fromEntries(window.LESSON.beats.map((b) => [b.id, b.guide])));
@@ -277,8 +271,8 @@ test('first-timer order: shown before asked, need and idea before each proof, wo
   assert.match(g['indirect-idea'].learn, /\?$/, 'the stand-in point is posed as a question before E is drawn');
   assert.match(g.vitruvian.learn, /Leonardo da Vinci/);
   // nothing before a guess gives its answer away
-  for (const [id, re] of [['hook-q', /isosceles trapezoid|for anyone/i], ['four-guess', /sometimes/i], ['sum-guess', /180|stays the same/i], ['proof-idea', /inscribed/i],
-    ['zeus', /95/], ['your-turn', /224|not cyclic/i]]) {
+  for (const [id, re] of [['hook-q', /depends/i], ['four-guess', /sometimes/i], ['sum-guess', /180|stays the same/i], ['proof-idea', /inscribed/i],
+    ['your-turn', /224|not cyclic/i]]) {
     for (const p of ids.slice(Math.max(1, ids.indexOf(id) - 2), ids.indexOf(id))) assert.doesNotMatch(g[p].learn, re, `${p} gives ${id} away`);
   }
   await ctx.close();

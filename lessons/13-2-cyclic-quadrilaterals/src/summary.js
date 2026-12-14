@@ -47,17 +47,15 @@
       { title: 'Four corners, one circle?', beat: 'four-guess', still: 'cyclic-quad' },
       { title: 'Opposite angles add to 180°', beat: 'opposite', still: 'slide-d' },
       { title: 'Why: half of 360°', beat: 'proof-need', still: 'whole' },
-      { title: 'From arcs to angles in ZEUS', beat: 'zeus', still: 'zeus-u' },
       { title: 'The converse, by contradiction', beat: 'converse-q', still: 'contradiction' },
       { title: 'Isosceles trapezoids are cyclic', beat: 'mars-need', still: 'mars-swap' },
       { title: 'Your turn: rhombus ECHO', beat: 'your-turn', still: 'your-turn-why' },
     ],
     guesses: [
-      { beat: 'hook-q', q: 'Your hands and feet on one circle?', opts: { yes: 'Yes, for anyone', some: 'Only for some people', no: 'No' }, right: 'yes', see: 'pose-resolved' },
+      { beat: 'hook-q', q: 'Your hands and feet on one circle?', opts: { yes: 'Yes, for anyone', some: 'It depends', no: 'No' }, right: 'some', see: 'pose-resolved' },
       { beat: 'four-guess', q: 'Do four corners always share a circle?', opts: { always: 'Always', some: 'Sometimes', never: 'Never' }, right: 'some', see: 'drag-d' },
       { beat: 'sum-guess', q: '∡A + ∡C as D slides along the circle', opts: { grows: 'It keeps growing', wobbles: 'It changes, up and down', same: 'It stays the same' }, right: 'same', see: 'slide-d' },
       { beat: 'proof-idea', q: 'The fact that sizes an angle on a circle', opts: { insc: 'An inscribed angle is half its arc', radii: 'All radii are equal', tan: 'A tangent is ⊥ to the radius' }, right: 'insc', see: 'arc-a' },
-      { beat: 'zeus', q: 'ZEUS: ∡Z from arcs of 60° and 130°', opts: { n95: '95°', n190: '190°', n65: '65°', n85: '85°' }, right: 'n95' },
       { beat: 'your-turn', q: 'Your turn: is rhombus ECHO cyclic?', opts: { no: 'No: ∡E + ∡H = 224°', yesc: 'Yes: ∡E + ∡C = 180°', yess: 'Yes: all four sides are equal' }, right: 'no', see: 'your-turn-why' },
     ],
   };

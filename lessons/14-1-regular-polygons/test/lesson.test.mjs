@@ -19,7 +19,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 39;
+const BEATS = 38;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -277,7 +277,7 @@ test('first-timer order: shown before asked, words defined where they first appe
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['flakes', 'hexagon', 'circle-q', 'sides-angles', 'convex', 'regular', 'triangles', 'four-q', 'rectangle', 'family', 'more-sides',
-    'need', 'three-corners', 'idea', 'two-triangles', 'circle-abc', 'isosceles', 'subtract', 'three-four', 'sas', 'od', 'e-too', 'theorem', 'center-radius', 'apothem',
+    'need', 'idea', 'two-triangles', 'circle-abc', 'isosceles', 'subtract', 'three-four', 'sas', 'od', 'e-too', 'theorem', 'center-radius', 'apothem',
     'apothem-q', 'central', 'central-equal', 'central-q', 'central-n', 'central-rule', 'your-turn', 'your-turn-why', 'resolve', 'resolve-side',
     'side-radius', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
@@ -295,7 +295,10 @@ test('first-timer order: shown before asked, words defined where they first appe
   assert.match(g.apothem.learn, /\*apothem\* \(say AP-uh-thum\)/);
   assert.match(g.central.learn, /\*central angle\*/);
   // the snowflakes are stand-in drawings: the screen names the original
-  assert.match(await page.evaluate(() => window.FIG.FLAKES.note), /Wilson Bentley/);
+  assert.match(await page.evaluate(() => window.FIG.FLAKES.note), /a farmer-meteorologist in Vermont/);
+  assert.doesNotMatch(await page.evaluate(() => window.FIG.FLAKES.note + JSON.stringify(window.LESSON.beats.map((b) => b.guide))), /Bentley/, 'the photographer is not named');
+  assert.match(g.idea.learn, /Circumcircle Theorem/, 'the idea beat says why a circle passes through three corners');
+  assert.doesNotMatch(JSON.stringify(g), /fourth corner/, 'no rhombus counterexample in the proof');
   assert.match(g.flakes.learn, /yet they share a shape\.$/, 'the hook poses its question');
   // nothing before a guess gives its answer away
   for (const [id, re] of [['circle-q', /one circle passes/i], ['sides-angles', /120|equal sides/i], ['four-q', /rhombus|60°/], ['idea', /OD = OA/],

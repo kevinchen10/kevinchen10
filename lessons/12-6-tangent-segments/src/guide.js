@@ -89,7 +89,7 @@
       teaser: 'A gray circle for the earth with two gray dots, Los Angeles and New York; a straight gray tunnel draws between them; a second tunnel crosses it at a gray point P.',
     },
     background: [
-      'A total eclipse never lasts more than about seven and a half minutes at one place. When the moon is farther from the earth, the tip of its shadow cone falls short of the earth, and an annular eclipse, a ring of sun around the moon, is seen instead.',
+      'At any one place a total eclipse lasts about seven minutes at the most. When the moon is farther from the earth, the tip of its shadow cone falls short of the earth, and an annular eclipse, a ring of sun around the moon, is seen instead.',
       'The word “tangent” for the ratio was introduced in 1583 by the Danish mathematician Thomas Fincke, after this very segment: on a circle of radius 1, the tangent of the center angle is the length of a tangent segment.',
       'The figure PAOB, with two tangent segments and two radii, has two pairs of equal sides next to each other: it is a kite, and PO bisects the angle at P (the congruent triangles give it).',
       'The your turn’s answer is the same for every position of F on the arc between D and E: the perimeter of △ABC always equals AD + AE.',

@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 37);
+  assert.equal(rows.length, 36);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -52,6 +52,8 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.doesNotMatch(text.replace(/Planes, Book I\b/g, ''), /\bbook\b/i, 'the guide never mentions the book'); // the quote's source names Archimedes' own Book I
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
+  assert.doesNotMatch(text, /NWR|which-cevian/, 'the cut cevian check is gone');
+  assert.match(text, /they miss/); assert.match(text, /measur/i);
   await ctx.close();
 });
 

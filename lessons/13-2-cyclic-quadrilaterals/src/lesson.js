@@ -4,8 +4,8 @@
 // how to get it. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
 // S holds what later beats reuse; the first real beat (vitruvian) resets it, so replaying the beats up to any step
 // always rebuilds the same picture.
-// Colors, one per quantity: gold the first angle of the opposite pair in focus (∠A; ∠B in the converse; ∠Z, ∠M, ∠E),
-// pink the angle opposite it (∠C; ∠D; ∠U, ∠R, ∠H), teal the arc the gold angle intercepts (arc DCB, arc EUS), lavender
+// Colors, one per quantity: gold the first angle of the opposite pair in focus (∠A; ∠B in the converse; ∠M, ∠E),
+// pink the angle opposite it (∠C; ∠D; ∠R, ∠H), teal the arc the gold angle intercepts (arc DCB), lavender
 // the arc the pink angle intercepts (arc BAD), periwinkle ∠AEC in the indirect proof. Circles, quadrilaterals, points,
 // names and equal-angle marks white; the stick figure, the square and helpers gray. The learner's guess yellow, the
 // truth blue; green and red only mean right and wrong.
@@ -158,18 +158,18 @@
     await ctx.play(LaggedStart(S.stanceQuad.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
   });
 
-  const HOOK_ITEMS = [{ id: 'yes', text: 'Yes, for anyone' }, { id: 'some', text: 'Only for some people' }, { id: 'no', text: 'No' }];
+  const HOOK_ITEMS = [{ id: 'yes', text: 'Yes, for anyone' }, { id: 'some', text: 'It depends' }, { id: 'no', text: 'No' }];
   const hookOptions = (ctx) => options(ctx, HOOK_ITEMS, S.note ? { insets: S.note.inset } : {}); // the boxes sit above the gray note
   beat('hook-q', {
     learn: 'The four dots are the corners of a quadrilateral. If you stood this way, would your own hands and feet touch one circle too? Guess now.',
     teach: 'Tap one of the three answer boxes below.',
     ask: 'If you stood in the second position, would your own hands and feet touch one circle too?',
-    answer: 'Held until the end of the lesson: yes, for anyone standing evenly, because the hands and feet then make an isosceles trapezoid, and every isosceles trapezoid is cyclic.',
+    answer: 'Held until the end of the lesson: it depends on whether the quadrilateral of the hands and feet is cyclic, that is, whether one pair of its opposite angles adds to 180°.',
   }, async (ctx) => {
     ctx.say();
     const w = (S.hookW = hookOptions(ctx));
     await ctx.play(group([cam(ctx, ST.BOX, merge(S.note.inset, w.inset()), 0.7), w.show()]));
-    S.hookPick = await ctx.ask(w, { default: 'yes' });
+    S.hookPick = await ctx.ask(w, { default: 'some' });
     say(ctx, 'Saved. Your guess waits in its box until the end of the lesson.', 'Your guess is saved for later.');
     await ctx.wait(1.5);
   });
@@ -508,72 +508,6 @@
     await ctx.play(S.eqs.write('l2', `${L_SUM} = 180^\\circ`, 1));
   });
 
-  // ================================================================== ZEUS
-  const Z = FIG.ZEUS;
-  const fZ = (k) => () => Z[k];
-  const ZEUS_ITEMS = [{ id: 'n95', text: '95°' }, { id: 'n190', text: '190°' }, { id: 'n65', text: '65°' }, { id: 'n85', text: '85°' }];
-  const ZEUS_SAY = {
-    n95: 'Right. $\\angle Z$ intercepts arc EUS, which is 60° + 130° = 190°, and an inscribed angle is half its arc: 95°.',
-    n190: '190° is the whole arc EUS. $\\angle Z$ is an inscribed angle, so it is half of that: 95°.',
-    n65: '$\\angle Z$ intercepts all of arc EUS, 60° + 130° = 190°, not just arc US. Half of 190° is 95°.',
-    n85: 'That’s the angle across from Z. $\\angle Z$ intercepts arc EUS, 60° + 130° = 190°, so it measures 95°.',
-  };
-  const ZEUS_TINT = [['\\angle Z', K.gold, 'tex'], ['\\measuredangle Z', K.gold, 'tex'], ['\\angle U', K.pink, 'tex'], ['\\measuredangle U', K.pink, 'tex'], ['EUS', K.teal]];
-  beat('zeus', {
-    learn: 'ZEUS is a cyclic quadrilateral. Arc EU measures 60° and arc US measures 130°. What is $\\measuredangle Z$?',
-    teach: 'Tap one of the four angle boxes below.',
-    ask: 'ZEUS is cyclic; arc EU = 60° and arc US = 130°. What is ∡Z?',
-    answer: '95°. ∠Z intercepts arc EUS = 60° + 130° = 190°, and an inscribed angle is half of its arc. 190° forgets to halve; 65° halves only arc US; 85° is ∡U.',
-  }, async (ctx) => {
-    ctx.tint(ZEUS_TINT);
-    ctx.say();
-    await wipe(ctx, 0.6);
-    S.mk = null; S.eqs = null; S.P = null;
-    camNow(ctx, WD.ZEUS.BOX);
-    S.circ = CH13.circle(ctx.scene, { c: M.O, r: M.R, color: K.white, width: lw(ctx), z: 4 });
-    const order = ['Z', 'E', 'U', 'S'];
-    S.zP = Object.fromEntries(order.map((k) => [k, ptMob(ctx, fZ(k), k, { dir: heading(M.O, Z[k]) })]));
-    S.zSides = order.map((k, i) => segMob(fZ(k), fZ(order[(i + 1) % 4]), K.white, lw(ctx)));
-    await ctx.play(S.circ.show({ runTime: 1 }));
-    await ctx.play(AnimGroup([...order.map((k) => S.zP[k].show()), LaggedStart(S.zSides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 })]));
-    S.z60 = glabel(ctx, '60^\\circ', polar(M.O, 3.7, 310));
-    S.z130 = glabel(ctx, '130^\\circ', polar(M.O, 3.75, 45));
-    await ctx.play(AnimGroup([Write(S.z60, { runTime: 0.6 }), Write(S.z130, { runTime: 0.6 })]));
-    S.zMk = mark(ctx, fZ('Z'), fZ('E'), fZ('S'), K.gold);
-    S.zQ = qmark(ctx, () => S.zMk.mid(2.4), K.gold);
-    await ctx.play(S.zMk.show());
-    await ctx.play(FadeIn(S.zQ, { runTime: 0.5 }));
-    const w = (S.zW = options(ctx, ZEUS_ITEMS, { layout: 'row' }));
-    await ctx.play(group([cam(ctx, WD.ZEUS.BOX, w.inset(), 0.7), w.show()]));
-    const g = await ctx.ask(w, { default: 'n95' });
-    say(ctx, ZEUS_SAY[g] || ZEUS_SAY.n95, 'Compare your pick with the blue answer.');
-    await ctx.play(w.reveal('n95'));
-    S.zArc = FIG.arc(M.O, M.R, () => WD.ZEUS.deg.E, () => WD.ZEUS.deg.S + 360, { color: K.teal, width: ctx.narrow ? 4 : 5, z: 6 });
-    S.z95 = glabel(ctx, '95^\\circ', () => S.zMk.mid(2.5), { color: K.truth });
-    await ctx.play(Create(S.zArc, { runTime: 0.9 }));
-    await ctx.play(AnimGroup([FadeOut(S.zQ, { runTime: 0.4 }), Write(S.z95, { runTime: 0.5 })]));
-    S.zQ = null;
-    await ctx.wait(1.0); // a moment with the answer before Continue
-  });
-
-  beat('zeus-u', {
-    learn: 'ZEUS is cyclic, so its opposite angles $\\angle Z$ and $\\angle U$ are supplementary. Put in $\\measuredangle Z = 95^\\circ$ and solve.',
-    teach: 'Watch 95° move into the equation.',
-    ask: 'Using ∡Z = 95°, what is ∡U, and why?',
-    answer: '85°. ZEUS is cyclic, so its opposite angles are supplementary: ∡Z + ∡U = 180°, so ∡U = 180° − 95° = 85°.',
-  }, async (ctx) => {
-    ctx.say();
-    const w = S.zW; S.zW = null;
-    const Q = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 290 }));
-    await ctx.play(group([w && w.hide(), cam(ctx, WD.ZEUS.BOX, Q.inset(), 0.7)]));
-    S.uMk = mark(ctx, fZ('U'), fZ('S'), fZ('E'), K.pink);
-    await ctx.play(S.uMk.show());
-    await ctx.play(Q.write('l1', `${gold(ang('Z'))} + ${pink(ang('U'))} = 180^\\circ`, 0));
-    await ctx.wait(0.3);
-    await ctx.play(Q.morph('l1', `${gold('95^\\circ')} + ${pink(ang('U'))} = 180^\\circ`, { extra: [S.z95], key: [[ang('Z'), null]], runTime: 1.2 }));
-    await ctx.play(Q.write('l2', `${pink(ang('U'))} = 180^\\circ - 95^\\circ = 85^\\circ`, 1));
-  });
-
   // ================================================================== the converse
   const CONV_TINT = [['\\angle B', K.gold, 'tex'], ['\\measuredangle B', K.gold, 'tex'], ['\\angle D', K.pink, 'tex'], ['\\measuredangle D', K.pink, 'tex']];
   beat('converse-q', {
@@ -582,7 +516,7 @@
     ask: 'What is the converse of “in a cyclic quadrilateral, opposite angles are supplementary”?',
     answer: 'If one pair of opposite angles adds to 180°, then the four corners lie on one circle. Whether that is true is checked next.',
   }, async (ctx) => {
-    ctx.tint([...ZEUS_TINT.map(([p]) => [p, null]), ...CONV_TINT]);
+    ctx.tint(CONV_TINT);
     ctx.say();
     await wipe(ctx, 0.6);
     S.eqs = null;
@@ -822,14 +756,14 @@
 
   // ================================================================== the hook resolved
   const HOOK_SAY = {
-    yes: 'Right. Any even stance gives an isosceles trapezoid, and every isosceles trapezoid is cyclic.',
-    other: 'Yes, for anyone standing evenly: the hands and feet make an isosceles trapezoid, and every isosceles trapezoid is cyclic.',
+    some: 'Right. It depends on whether the quadrilateral of your hands and feet is cyclic: do a pair of its opposite angles add to 180°?',
+    other: 'It depends on whether the quadrilateral of your hands and feet is cyclic: do a pair of its opposite angles add to 180°?',
   };
   beat('pose-resolved', {
-    learn: 'Standing evenly, your hands are level and your feet are level, both pairs centered on you: an isosceles trapezoid. Compare your guess.',
+    learn: 'Back to the opening question: would your own hands and feet touch one circle? Compare your guess.',
     teach: 'Compare your guess with the answer.',
     ask: 'Would your own hands and feet touch one circle in the second position? (The guess from the start is judged here.)',
-    answer: 'Yes, for anyone standing evenly: the hands are level, the feet are level and both pairs are centered on the body, so they make an isosceles trapezoid, and every isosceles trapezoid is cyclic. Any even stance works.',
+    answer: 'It depends on whether the quadrilateral whose corners are the hands and feet is cyclic: by the Cyclic Quadrilateral Theorem, whether a pair of its opposite angles adds to 180°.',
   }, async (ctx) => {
     ctx.tint(MARS_TINT.map(([p]) => [p, null]));
     ctx.say();
@@ -837,7 +771,7 @@
     S.eqs = null; S.mMk = null;
     const n = (S.note = FIG.note(ctx, NOTE));
     const w = (S.hookW = hookOptions(ctx));
-    w.setDraft(S.hookPick || 'yes');
+    w.setDraft(S.hookPick || 'some');
     w.lock();
     camNow(ctx, ST.BOX, merge(n.inset, w.inset()));
     S.fig = FIG.stick(ctx, ST.TWO);
@@ -847,10 +781,8 @@
     await ctx.play(LaggedStart(S.stanceQuad.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
     await ctx.play(S.stanceCirc.show({ runTime: 1.2 }));
     await ctx.play(w.show());
-    await ctx.play(w.reveal('yes'));
-    say(ctx, S.hookPick === 'yes' ? HOOK_SAY.yes : HOOK_SAY.other, 'Yes: hands and feet share one circle.');
-    await ctx.play(S.fig.to(ST.THREE, 1.8));
-    await ctx.play(S.fig.to(ST.TWO, 1.4));
+    await ctx.play(w.reveal('some'));
+    say(ctx, S.hookPick === 'some' ? HOOK_SAY.some : HOOK_SAY.other, 'It depends: is their quadrilateral cyclic?');
   });
 
   // ================================================================== your turn: rhombus ECHO

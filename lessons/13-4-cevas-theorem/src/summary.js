@@ -1,7 +1,7 @@
-// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the hook of the lesson: △ABC with
-// its six pieces 4, 2, 2, 3, 3, 4 colored by side (AB gold, BC pink, CA lavender), the three ratios read going around,
-// their product 4/2 · 2/3 · 3/4 = 1 in teal, and only then the three cevians, which meet at P. The six names of the
-// ratios fly into the theorem.
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the hook resolved: the drawing of
+// △ABC whose three cevians meet at P, its sides colored by side (AB gold, BC pink, CA lavender), then its six pieces
+// measured, 4, 2, 2, 3, 3, 4, the three ratios read going around, and their product 4/2 · 2/3 · 3/4 = 1 in teal. The six
+// names of the ratios fly into the theorem.
 (function () {
   // the lesson's world (figures.js MAIN): B (−2.5, −2), C (2.5, −2), A (−1.3, 3.879); the feet of the hook's cevians
   const s = 42, ox = 160, oy = 272;
@@ -39,8 +39,8 @@
   window.LESSON_SUMMARY = {
     key: `${sf('AX', 'XB', 'c-gold')} · ${sf('BY', 'YC', 'c-pink')} · ${sf('CZ', 'ZA', 'c-lav')} = <span class="c-teal">1</span>`,
     keep: [
-      'A <b>cevian</b> runs from a corner of a triangle to a point on the side across. In △NWR, NY and WK are cevians; OE is not, since O is not a corner.',
-      'Read the ratios going around: <span class="c-gold">AX/XB</span>, <span class="c-pink">BY/YC</span>, <span class="c-lav">CZ/ZA</span>. The three cevians meet exactly when their product is <span class="c-teal">1</span>, so pieces 4, 2, 2, 3, 3, 4 meet: <span class="c-gold">4/2</span> · <span class="c-pink">2/3</span> · <span class="c-lav">3/4</span> = 1.',
+      'A <b>cevian</b> runs from a corner of a triangle to a point on the side across. Three cevians may miss each other, leaving a small triangle between them, or meet at one point.',
+      'Read the ratios going around: <span class="c-gold">AX/XB</span>, <span class="c-pink">BY/YC</span>, <span class="c-lav">CZ/ZA</span>. The three cevians meet exactly when their product is <span class="c-teal">1</span>. Measured where they meet, the pieces are 4, 2, 2, 3, 3, 4: <span class="c-gold">4/2</span> · <span class="c-pink">2/3</span> · <span class="c-lav">3/4</span> = 1.',
       'The proof goes both ways. Lines through B and C parallel to AY make four pairs of similar triangles whose lengths cancel; for the converse, the cevian AY′ through P lands on Y itself.',
       'Ratios multiply; they don’t add. In △POI, <span class="c-gold">1/2</span> · <span class="c-pink">1/3</span> · <span class="c-lav">IA/AP</span> = 1 gives IA = 6 · AP, not 5 · AP.',
     ],
@@ -62,28 +62,27 @@
         <text data-a="one" x="444" y="${r2 + 8}" fill="${TEAL}">= 1</text>
         <circle data-a="P" cx="${P[0]}" cy="${P[1]}" r="5.5" fill="${W}"/>${txt('P', [P[0] - 12, P[1] - 9], 'P', W, ' font-size="16"')}`,
       steps: [
-        ['ab', 'draw', 0, 420], ['corner', 'pop', 0, 300], ['cornerL', 'fade', 100, 300], ['lenAB', 'fade', 300, 300],
-        ['bc', 'draw', 380, 420], ['lenBC', 'fade', 680, 300],
-        ['ca', 'draw', 760, 420], ['lenCA', 'fade', 1060, 300], ['foot', 'pop', 420, 300], ['footL', 'fade', 520, 300],
-        ['r1', 'fade', 1200, 300], ['r2', 'fade', 1330, 300], ['r3', 'fade', 1460, 300],
-        ['eq', 'fade', 1650, 250], ['n1', 'fade', 1700, 300], ['n2', 'fade', 1800, 300], ['n3', 'fade', 1900, 300], ['one', 'pop', 2100, 350],
-        ['cev', 'draw', 2250, 550], ['P', 'pop', 2700, 300],
+        ['ab', 'draw', 0, 420], ['corner', 'pop', 0, 300], ['cornerL', 'fade', 100, 300],
+        ['bc', 'draw', 300, 400], ['ca', 'draw', 600, 400], ['foot', 'pop', 350, 300], ['footL', 'fade', 450, 300],
+        ['cev', 'draw', 900, 500], ['P', 'pop', 1350, 250],
+        ['lenAB', 'fade', 1550, 250], ['lenBC', 'fade', 1680, 250], ['lenCA', 'fade', 1810, 250],
+        ['r1', 'fade', 2000, 250], ['r2', 'fade', 2100, 250], ['r3', 'fade', 2200, 250],
+        ['eq', 'fade', 2350, 200], ['n1', 'fade', 2400, 250], ['n2', 'fade', 2480, 250], ['n3', 'fade', 2560, 250], ['one', 'pop', 2700, 280],
       ],
       end: 3000,
     },
     parts: [
       { title: 'A new theorem in the 1600s', beat: 'euclid-known', still: 'ceva-new' },
-      { title: 'What a cevian is', beat: 'cevian-word', still: 'which-cevian' },
-      { title: 'Meet or miss?', beat: 'six-pieces', still: 'meet-or-miss' },
+      { title: 'What a cevian is', beat: 'cevian-word' },
+      { title: 'Meet or miss?', beat: 'six-pieces', still: 'hook-q' },
       { title: 'Three ratios, one product', beat: 'three-ratios', still: 'ceva-card' },
       { title: 'If they meet, the product is 1', beat: 'two-ways', still: 'sim-4' },
       { title: 'If the product is 1, they meet', beat: 'converse-need', still: 'two-products' },
-      { title: '4, 2, 2, 3, 3, 4 answered', beat: 'hook-resolved' },
+      { title: 'Measuring the drawing', beat: 'hook-resolved' },
       { title: 'Your turn', beat: 'your-turn', still: 'your-turn-why' },
     ],
     guesses: [
-      { beat: 'which-cevian', q: 'Which of NY, WK and OE are cevians?', opts: { nywk: 'NY and WK', all: 'All three', oe: 'Only OE' }, right: 'nywk' },
-      { beat: 'hook-q', q: 'Pieces 4, 2, 2, 3, 3, 4: do cevians meet?', opts: { yes: 'Yes, they meet', no: 'No, they miss', cant: 'Can’t tell without drawing' }, right: 'yes', see: 'hook-resolved' },
+      { beat: 'hook-q', q: 'Can six pieces tell meet from miss?', opts: { yes: 'Yes, the lengths decide', no: 'No, angles matter too', cant: 'Can’t tell without drawing' }, right: 'yes', see: 'hook-resolved' },
       { beat: 'proof-idea', q: 'Tool that ties lengths by equal ratios', opts: { sim: 'Similar triangles', cong: 'Congruent triangles', pyth: 'The Pythagorean Theorem' }, right: 'sim' },
       { beat: 'your-turn', q: 'Your turn: IA is how many times AP?', opts: { n5: '5', n6: '6', n16: '1/6', n15: '1.5' }, right: 'n6', see: 'your-turn-why' },
     ],
