@@ -1,0 +1,97 @@
+// Teacher's guide for "Long-Run Outcomes in Perfect Competition": the summary content lives here; the script table is read from
+// window.LESSON, so it cannot drift from the lesson. Money is written plainly and typeset as KaTeX by M (a line with two plain
+// dollar amounts would otherwise read as a formula).
+(function () {
+  const M = (s) => String(s).replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)/g, (_, n) => `$\\char"24 ${n.replace(/,/g, '{,}')}$`);
+  const deep = (v) => (typeof v === 'string' ? M(v) : Array.isArray(v) ? v.map(deep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v);
+  const summary = deep({
+    overview: {
+      bigIdea: 'With a fixed number of farms, industry supply is the farms\' supply curves added up, and the market price can sit above or below the lowest ATC. Given time, profit draws new farms in and losses push farms out, shifting supply until the price equals the lowest ATC: zero economic profit, each farm at the bottom of its ATC. So a rise in demand raises the price only for a while. The long-run supply curve is flat at $14 here, and the long-run outcome is productively efficient (P = lowest ATC) and allocatively efficient (P = MC).',
+      time: 'About 21 minutes in teaching mode, with a minute for each of the five predictions and the drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Short run versus long run; adding up supply; short-run equilibrium', beats: ['run-lengths', 'one-farm-supply', 'hundred-guess', 'industry-supply', 'market-eq'],
+        how: 'In the short run the farm count is fixed; in the long run farms can enter or leave. One farm grows nothing below $10, then 4 bushels at $14 and 5 at $18. With 100 identical farms, industry supply adds them up at each price: 300 bushels at $10, 400 at $14, 500 at $18. Market demand meets it at 500 bushels and $18, a short-run market equilibrium.' },
+      { name: 'Entry and the long-run equilibrium', beats: ['firm-profit', 'entry-guess', 'shift-guess', 'stop-guess', 'stepper', 'lr-eq', 'firm-shrinks'],
+        how: 'At $18 each farm makes $18 of profit. Free entry and exit is a defining feature of perfect competition, so farms with the same costs join and S shifts right: at 167 farms the price is $16 (about 750 bushels, profit $8 each), at 250 farms it is $14 (1,000 bushels, profit zero). Entry stops at the lowest ATC. That is a long-run market equilibrium: P = MC = lowest ATC. Each farm is smaller (4 bushels, not 5) but the industry is bigger.' },
+      { name: 'A demand increase, short run and long run; the long-run supply curve', beats: ['back-to-hook', 'demand-shift', 'entry-again', 'lrs', 'resolve', 'flatter', 'cost-slopes'],
+        how: 'From rest at $14 with 1,000 bushels, demand shifts right. With the farms fixed the price jumps along S to $18 (1,250 bushels) and each farm grows 5 bushels at a profit. New farms enter until the price is back to $14 and the industry grows 1,750 bushels: all 750 extra bushels come from new farms. The line through the two long-run points is the long-run supply curve, flat at $14. It is flatter than short-run supply, so quantity responds more to price, because farms can enter and leave. It rises if an input is scarce and falls if growth makes inputs cheaper.' },
+      { name: 'What the long run delivers; a real market', beats: ['same-mc', 'min-atc', 'efficient', 'grapes'],
+        how: 'Every farm faces the same price, so every farm\'s MC is the same. With zero profit each farm sits at the bottom of its ATC, so the industry produces at the lowest possible total cost: productively efficient, P = lowest ATC. Every buyer willing to pay the $14 it costs gets tomatoes: allocatively efficient, P = MC. Wine grapes followed the path: prices rose about 50%, growers profited, new growers came, output nearly doubled, prices fell.' },
+      { name: 'Practice', beats: ['your-turn', 'your-turn-why'],
+        how: 'A competitive egg market rests in long-run equilibrium with a flat long-run supply curve, then demand falls. The price dips, farms lose money and some leave, S shifts left until the price is back at the lowest ATC. In the long run the price returns to its old level.' },
+    ],
+    examples: [
+      { name: 'The tomato market (hook and resolve)', beats: ['demand-up', 'hook-guess', 'back-to-hook', 'demand-shift', 'entry-again', 'resolve'],
+        onScreen: 'Our sketch of a grocery shelf of tomato crates with a pink price tag and more shoppers arriving; later the market and one farm side by side (stacked on a phone), with market demand and supply, the pink price line across both, the farm\'s MC and ATC and its profit rectangle.',
+        predict: 'What happens to the price over the following years after demand jumps (held until the end).',
+        reveal: 'The price jumps from $14 to $18, then new farms bring it back to $14; output goes from 1,000 to 1,250 to 1,750 bushels, and the 750 extra bushels all come from new farms.' },
+      { name: '100, 167 and 250 farms', beats: ['hundred-guess', 'industry-supply', 'entry-guess', 'shift-guess', 'stop-guess', 'stepper'],
+        onScreen: 'Copies of the farm\'s dots flying over to build the industry curve; farm outlines waiting to enter; a yellow price line to drag; then Fewer farms and More farms buttons with a readout of the farms, price, industry output, each farm\'s output and profit.',
+        predict: 'How many bushels 100 farms grow at $18; what entry does; how S moves; where entry stops.',
+        reveal: '500 bushels; new farms enter; S shifts right; entry stops at $14. The stepper shows $18 and 500 bushels, $16 and about 750 bushels, $14 and 1,000 bushels.' },
+      { name: 'The three long-run supply curves and the grapes', beats: ['lrs', 'flatter', 'cost-slopes', 'grapes'],
+        onScreen: 'A dashed gold line at $14 across the market; three small graphs (flat, rising, falling) labeled farms and bakeries, beachfront hotels, electric cars; a grape cluster with three gray tags.',
+        predict: 'None: students match each industry to its curve.',
+        reveal: 'Flat when inputs are easy to get, rising when an input is scarce, falling when growth makes inputs cheaper; grape prices rose about 50%, output nearly doubled, prices fell.' },
+      { name: 'The egg industry', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'An egg carton with a gray tag "demand falls", then a schematic market with no numbers: a dashed supply line at the lowest ATC, S and D crossing on it.',
+        predict: 'Where the price settles in the long run after demand falls.',
+        reveal: 'Back at its old level: the price dips below the lowest ATC, farms lose money and leave, S shifts left until the price is back on the long-run line.' },
+    ],
+    mistakes: [
+      { wrong: 'Shifting demand when firms enter.',
+        say: 'Entry moves supply. Demand moves only if buyers\' wants change, as in the opening story.' },
+      { wrong: 'Thinking existing firms grow when the industry grows.',
+        say: 'Each existing farm ends up back at the bottom of its ATC, 4 bushels. The extra output comes from new farms.' },
+      { wrong: 'Expecting economic profit to persist in perfect competition.',
+        say: 'With free entry it is competed away. Accounting profit can stay positive: zero economic profit is a normal profit.' },
+      { wrong: 'Drawing the long-run supply curve steeper than short-run supply.',
+        say: 'It is always flatter, because firms can enter and leave. Here it is perfectly flat.' },
+      { wrong: 'Taking a lower price after demand falls as the long-run result.',
+        say: 'In a constant-cost industry the price dips, then exit shifts supply left until the price is back at the lowest ATC (the your turn).' },
+    ],
+    screens: {
+      'demand-up': 'Our sketch of a grocery shelf with seven crates of tomatoes, a pink tag "$14" and two shopper outlines. Three more shoppers walk in and the tag changes to "$18".',
+      'hook-guess': 'The shelf stays, with a gray note "a few years later?". Three boxes in a row: It falls back toward where it was; It stays high; It keeps climbing. After the tap the pick stays yellow; nothing is revealed (judged in the step that answers it, resolve).',
+      'run-lengths': 'Two rows of five farm outlines. The upper row, under the words "short run: the farms are fixed", has gray padlocks; the lower row, under "long run: farms can enter or leave", loses one farm while a dashed one arrives.',
+      'one-farm-supply': 'A graph of one farm (quantity of tomatoes in bushels, price and cost per bushel in dollars): gold MC and teal ATC with A and C marked, a thick gold supply curve (the dollar axis up to $10, then up MC from A), point E at 5 bushels and $18, and gray dashed lines from C and E to the axes.',
+      'hundred-guess': 'The farm graph with a gray tag "× 100 farms". Three boxes: 500 bushels; 5 bushels; 1,800 bushels. After the tap the right box gets a blue frame.',
+      'industry-supply': 'The market graph (industry output in bushels, price per bushel in dollars) appears beside the farm (above it on a phone). Copies of the farm\'s dots at $10, $14 and $18 fly across to 300, 400 and 500 bushels and the gold curve S draws through them. The line "Q industry = 100 × q" becomes "500 = 100 × 5".',
+      'market-eq': 'A white demand curve D crosses S; the crossing E₁ at 500 bushels and $18 is named, with a gray dashed line to the dollar axis.',
+      'firm-profit': 'A pink line at $18 runs across both graphs; the farm\'s output point E lights up and the white profit rectangle between the price and ATC fills in, labeled profit $18.',
+      'entry-guess': 'Four gray farm outlines wait at the corner of the market graph. Three boxes: New farms start growing tomatoes; Nothing: the 100 farms keep it; Some farms leave.',
+      'shift-guess': 'The outlines turn white and move in. Three boxes: S shifts right: more at each price; S shifts left: less at each price; S stays put; only the price moves.',
+      'stop-guess': 'The pink line is replaced by a yellow one at $18 across both graphs, with a handle on the farm\'s dollar axis. After the drag a blue line marks $14 on both graphs.',
+      stepper: 'The pink line returns at $18. Two keys below the figure: Fewer farms and More farms (one is gray at each end), a readout (farms, price, industry, each farm, profit) and a gray counter "167 farms ○ 250 farms ○". Each press moves S, the price line, the market dot, the farm\'s output dot and the profit rectangle together.',
+      'lr-eq': 'The readout and keys go. E₃ and C flash. The profit rectangle is a flat white line labeled break-even. A line of algebra, "P = MC", grows into "P = MC = lowest ATC" and then "= $14".',
+      'firm-shrinks': 'Gray ghost dots on the farm (5 and 4.5 bushels) and on the market (about 750), with gray notes "5 → 4.5 → 4" and "500 → ≈ 750 → 1,000".',
+      'back-to-hook': 'The ghosts go. E₃ is renamed X (market) and C is renamed X (farm), with a gray note "250 farms".',
+      'demand-shift': 'Demand D slides right to D₂, leaving D₁ as a gray ghost. The pink line rises to $18 along S₃; Y (market, 1,250 bushels) and Y (farm, 5 bushels) are named and the profit rectangle returns.',
+      'entry-again': 'S₃ shifts right to S₄ while the price line falls back to $14; Z (1,750 bushels) is named; the farm slides back to 4 bushels and the rectangle closes to a line.',
+      lrs: 'A dashed gold line at $14 across the market, labeled LRS, through X and Z.',
+      resolve: 'The three boxes of the opening question return with the saved pick; "It falls back toward where it was" is framed blue. A white bracket on the market\'s quantity axis from 1,000 to 1,750 is labeled "+750: all from new farms".',
+      flatter: 'The market keeps S₃ (steep) beside the flat LRS, with a gray note "short run: steep; long run: flatter".',
+      'cost-slopes': 'Three small graphs in a row (in a column on a phone), each with a dashed gold LRS: flat (farms, bakeries), rising (beachfront hotels), falling (electric cars).',
+      'same-mc': 'The farm graph at $14 with C marked; three small farm outlines beside it (above it on a phone), each tagged gold "MC = $14".',
+      'min-atc': 'C flashes and a gray note "zero profit, bottom of ATC" appears; the caption names it productively efficient.',
+      efficient: 'The market graph alone: demand, S₃ and the point X at 1,000 bushels and $14, with a gray note "every buyer who\'ll pay $14 gets tomatoes"; the caption names it allocatively efficient.',
+      grapes: 'Our outline of a cluster of grapes with three gray tags (stacked under it on a phone): prices up about 50%; output nearly doubled; prices fell.',
+      'your-turn': 'An egg carton with a gray tag "demand falls" and a down arrow. Three boxes: Back at its old price; Lower than before, for good; Higher than before (a red cross marks a wrong pick).',
+      'your-turn-why': 'A schematic market with no numbers: a dashed gold line "LRS = lowest ATC", S and D crossing on it. D slides left and the crossing drops below the line (gray note "farms lose money"); S slides left until the crossing is back on the line (gray note "fewer farms").',
+      takeaway: 'A numbered list of four points to keep.',
+      teaser: 'A grid of farm outlines fades away and one market stall appears with a gray tag "no rivals".',
+    },
+    background: [
+      'The 167-farm stage gives 167 × 4.5 = 751.5 bushels, "750, rounded" in the book; solving supply against demand exactly gives $15.99. The lesson shows $16 and "about 750", so the stepper is locked to the book\'s stage prices.',
+      'The demand-increase scene uses our D₂ (P = 28 − 0.008Q), because the book\'s figure gives no quantities. S₃ meets it at $18 and 1,250 bushels; the return to $14 needs 437.5 farms, a number the lesson never shows.',
+      'The module\'s review question on entry and exit (teacher material): a cheaper technology that lowers fixed cost, or a lasting rise in demand, brings entry; a lasting rise in wages or in a key input\'s price brings exit. Entry or exit stops when profit is back to zero.',
+      'Increasing-cost industries (a scarce input such as beachfront land) have a rising long-run supply curve; decreasing-cost industries (inputs that get cheaper as the industry grows, like batteries for electric cars) a falling one. Either way it is flatter than short-run supply.',
+      'Profits in this lesson are figured at whole bushels from the cost table, so a farm at $16 makes $8 (4 bushels) rather than a value read off the curves.',
+      'This is the end of the unit. Monopoly, next, is the other end of the market-structure range: one seller and no entry, so profit can last.',
+    ],
+  });
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();

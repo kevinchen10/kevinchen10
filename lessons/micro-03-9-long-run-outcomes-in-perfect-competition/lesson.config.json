@@ -1,0 +1,3 @@
+{ "title": "Long-Run Outcomes in Perfect Competition",
+  "scripts": ["../shared/src/micro.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
+  "guide": { "scripts": ["../shared/src/micro.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
