@@ -894,5 +894,13 @@
     "attributed": false,
     "ask": "In 6x² + x − 12, which term is al-Khwarizmi's square, which his root, and which his simple number?",
     "answer": "6x² is the square term, x the root term (x is the 'root' whose square is x²), and −12 the simple number. Sorting terms by their power is how we add, multiply and factor polynomials."
+  },
+  "ap-01-5-equations": {
+    "text": "To leave no problem unsolved.",
+    "who": "François Viète (1540–1603)",
+    "source": "In artem analyticem isagoge (Introduction to the Analytic Art), 1591, its closing words, “nullum non problema solvere” (English as in the translation printed in Jacob Klein, Greek Mathematical Thought and the Origin of Algebra, 1968)",
+    "attributed": false,
+    "ask": "Viète wrote equations with letters for the known numbers, like ax² + bx + c = 0. How does that help to leave no problem unsolved?",
+    "answer": "Solving the lettered equation once solves every equation of that shape at once. Completing the square on ax² + bx + c = 0 gives the quadratic formula, which solves every quadratic equation."
   }
 }
