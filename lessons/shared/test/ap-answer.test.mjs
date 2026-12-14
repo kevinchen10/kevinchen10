@@ -700,3 +700,116 @@ test('AP.answer refuses a kind it does not know, and an equation answer that doe
   assert.match(await err({ answer: '3+4i', kind: 'equation', complex: true }), /complex/);
   await o.ctx.close();
 });
+
+// ---------------------------------------------------------------- intervals (1.8, 1.11): beats "ans-iv" (x² ≥ x + 12) and
+// "ans-iv3" (x³ − 2x² − x ≤ −2)
+const ENDS = /^✗ Right ends; now check which ends belong: \[ or \] includes an end, \( or \) leaves it out\.$/;
+for (const vp of ['laptop125', 'phoneSide', 'phone360']) {
+  test(`interval (${vp}): a hint, the ends message, a parse problem, then the pieces swapped are right`, async () => {
+    const o = await openTyped(vp, 'ans-iv');
+    await hinted(o, '[4,∞)', /x = −5 works too/);
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-say'), WHITE, 'the hint is white');
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-mark'), 'rgb(252, 98, 85)', 'a red cross');
+    const r = await tryAnswer(o, '(−∞,−3)∪(4,∞)');
+    assert.equal(r.mark, '✗');
+    assert.match(r.text, ENDS);
+    // ∞ with a bracket: the message in gray, no mark, nothing judged
+    const p = await tryAnswer(o, '[4,∞]');
+    assert.equal(p.mark, null);
+    assert.equal(p.text, '');
+    assert.equal(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), '∞ always takes a parenthesis: write ∞) or (−∞.');
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-prev'), 'rgb(136, 136, 136)');
+    assert.equal(await locked(o.page), true);
+    // while it does not parse the preview shows what is typed; once it does, x ∈ and the set
+    await o.page.fill('.ap-ans-in', '[4,');
+    assert.equal(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), '[4,');
+    await o.page.fill('.ap-ans-in', '[4,∞)∪(−∞,−3]');
+    assert.match(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev .katex-mathml').textContent), /^x∈\[4,\s*∞\)∪\(−∞,\s*−3\]/);
+    await rightNow(o, '[4,∞)∪(−∞,−3]');
+    assert.equal(await o.page.evaluate(() => player.guesses()['ans-iv']), 'tried');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('interval: right at the first try records right; teaching mode\'s Show answer fills and judges', async () => {
+  const o = await openTyped('laptop125', 'ans-iv');
+  await rightNow(o, '(-∞,-3]∪[4,∞)');
+  assert.equal(await o.page.evaluate(() => player.guesses()['ans-iv']), 'right');
+  await o.ctx.close();
+  const t = await openTyped('laptop125', 'ans-iv', 'teach');
+  await t.page.click('.ap-keys [data-key="show"]');
+  await t.page.waitForFunction(() => window.__t.result);
+  assert.equal(await value(t.page), '(−∞,−3]∪[4,∞)');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
+});
+
+test('interval (laptop): - types −, i types ∞ (inf and infinity too), u and U type ∪; Enter judges', async () => {
+  const o = await openTyped('laptop125', 'ans-iv');
+  await o.page.focus('.ap-ans-in');
+  await o.page.keyboard.type('(-i,-3]u[4,inf');
+  assert.equal(await value(o.page), '(−∞,−3]∪[4,∞');
+  await o.page.keyboard.type(')');
+  await o.page.keyboard.press('Enter');
+  await o.page.waitForFunction(() => window.__t.result);
+  await o.ctx.close();
+  const p = await openTyped('laptop125', 'ans-iv');
+  await p.page.focus('.ap-ans-in');
+  await p.page.keyboard.type('(-infinity,-3]U[4,infinity)');
+  assert.equal(await value(p.page), '(−∞,−3]∪[4,∞)');
+  assert.deepEqual(p.errors, []);
+  await p.ctx.close();
+});
+
+for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360']) {
+  test(`interval (${vpName}): the keypad's keys, in order; the answer by the keys; every key on screen, clear of the zones and the subtitle`, async () => {
+    const o = await openTyped(vpName, 'ans-iv');
+    const keys = await o.page.evaluate(() => [...document.querySelectorAll('.ap-keys [data-key]')].map((k) => k.dataset.key));
+    assert.deepEqual(keys, ['(', '[', ')', ']', ',', '∞', '∪', '−', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '/', '√', '⌫', 'check']);
+    const vw = await o.page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    const cap = await rect(o.page, '#caption .cap');
+    const zones = [await rect(o.page, '#back'), await rect(o.page, '#next')];
+    const all = await o.page.evaluate(() => [...document.querySelectorAll('.ap-keys .k')].map((k) => { const r = k.getBoundingClientRect(); return { key: k.dataset.key, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+    for (const r of all) {
+      assert.ok(r.x >= -0.5 && r.y >= -0.5 && r.x + r.w <= vw.w + 0.5 && r.y + r.h <= vw.h + 0.5, `key ${r.key} on screen: ${JSON.stringify(r)}`);
+      for (const z of zones) assert.ok(!overlap(r, z), `key ${r.key} under a zone`);
+      if (cap && cap.w) assert.ok(!overlap(r, cap), `key ${r.key} under the subtitle`);
+    }
+    for (const k of ['(', '−', '∞', ',', '−', '3', ']', '∪', '[', '4', ',', '∞', ')']) await tapKey(o, k);
+    assert.equal(await value(o.page), '(−∞,−3]∪[4,∞)');
+    await tapKey(o, 'check');
+    await o.page.waitForFunction(() => window.__t.result);
+    assert.match(await msg(o.page), /✓/);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('interval: the √ key types √( inside an end', async () => {
+  const o = await openTyped('phoneSide', 'ans-iv');
+  for (const k of ['[', '√', '2', ')', ',', '3', ')']) await tapKey(o, k);
+  assert.equal(await value(o.page), '[√(2),3)');
+  assert.match(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev annotation').textContent), /^x \\in \[\\sqrt\{2\},\\ 3\)$/);
+  await o.ctx.close();
+});
+
+test('interval (1.11): (−∞, −1] ∪ [1, 2]; [−1, 2] gets its hint and a red cross', async () => {
+  const o = await openTyped('laptop125', 'ans-iv3');
+  await hinted(o, '[−1,2]', /Test x = 0/);
+  assert.equal(await colorOf(o.page, '.ap-ans .ap-mark'), 'rgb(252, 98, 85)');
+  const r = await tryAnswer(o, '(−∞,−1)∪(1,2)');
+  assert.match(r.text, ENDS);
+  await rightNow(o, '(−∞,−1]∪[1,2]');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+test('interval: AP.answer throws on forms, and on an answer or a hint that does not parse', async () => {
+  const o = await openTyped('laptop125', 'ans-abs');
+  const err = (spec) => o.page.evaluate((sp) => { try { AP.answer({ scene: scene, id: 'x' }, sp); return null; } catch (e) { return e.message; } }, spec);
+  assert.match(await err({ kind: 'interval', answer: '[1,2]', form: ['exact'] }), /form/);
+  assert.match(await err({ kind: 'interval', answer: '[1,∞]' }), /does not parse/);
+  assert.match(await err({ kind: 'interval', answer: '[1,2]', hints: [['(1,', 'x']] }), /does not parse/);
+  await o.ctx.close();
+});

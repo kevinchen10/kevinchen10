@@ -207,6 +207,19 @@
       ['y=-2/3x+1', 'Right slope, but check (3, 1): this line gives y = −1 at x = 3.']],
     fallback: 'Find the slope of 3x − 2y = 8, take its negative reciprocal, then use the point (3, 1).',
   });
+  typed('ans-iv', 'x^2 \\ge x + 12', {
+    prompt: 'Solve x² ≥ x + 12. Write the answer in interval notation.', answer: '(-∞,-3]∪[4,∞)', kind: 'interval',
+    hints: [['[4,∞)', 'x = −5 works too: 25 ≥ 7. Look at the left side of the line.'],
+      ['[-3,4]', 'That’s where (x + 3)(x − 4) is negative. ≥ asks where it’s positive or 0.']],
+    fallback: 'Move everything to one side, factor, and test one number in each piece of the line.',
+  });
+  typed('ans-iv3', 'x^3 - 2x^2 - x \\le -2', {
+    prompt: 'Solve x³ − 2x² − x ≤ −2. Type the solution as intervals.', answer: '(−∞,−1]∪[1,2]', kind: 'interval', form: [],
+    hints: [['[−1,2]', 'Test x = 0: 0 ≤ −2 is false. A cubic isn’t a U: between −1 and 1 this one is above the axis.'],
+      ['[1,2]', 'That stretch is right, but left of −1 the cubic is below the axis too: it rises from far below.'],
+      ['[−1,1]∪[2,∞)', 'Those are the stretches on or above the axis (≥ 0). We want on or below.']],
+    fallback: 'Move −2 across: x³ − 2x² − x + 2 ≤ 0. Sketch the cubic through −1, 1 and 2; keep where it’s on or below the axis.',
+  });
 
   window.LESSON = { title: 'AP Fixture', beats };
 })();

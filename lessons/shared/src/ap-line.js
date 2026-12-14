@@ -1,6 +1,6 @@
-// AP graph kit (the real line): adds AP.line and AP.intervalTex to window.AP. Inlined only into lessons whose lesson.config.json
-// says "course": "ap". Uses E (engine.js), W.chevron (widgets.js) and AP.plot.niceStep (ap-plot.js). AP.intervalTex is pure and
-// also loads in Node (module.exports is AP).
+// AP graph kit (the real line): adds AP.line, AP.intervalTex and AP.ivset to window.AP. Inlined only into lessons whose
+// lesson.config.json says "course": "ap". Uses E (engine.js), W.chevron (widgets.js), AP.plot.niceStep (ap-plot.js) and, for
+// AP.ivset, AP.expr (ap-expr.js). AP.intervalTex and AP.ivset are pure and also load in Node (module.exports is AP).
 //
 // FINAL API
 //   World units are line units: the number c sits at the world point [c, y]. Every method that animates returns an engine Anim
@@ -10,6 +10,22 @@
 //
 //   AP.intervalTex([a, b], [openA = false, openB = false]) -> KaTeX: '(−1,\ 4]', '[2,\ \infty)', '(−\infty,\ 6]'. True minus
 //     signs, ",\ " between the ends; an infinite end is always written with a parenthesis, whatever its flag.
+//
+//   AP.ivset (pure; uses AP.expr): typed intervals and unions of them, for AP.answer's interval kind. A set is a list of pieces
+//   { a, b, openA, openB } (ends numbers or ±Infinity).
+//     parse(text) -> { ok: true, set } | { ok: false, msg }: piece (∪ piece)*, piece = ( or [, end, comma, end, ) or ]; an end is
+//       ∞, −∞ (-∞, +∞) or a number expression (AP.expr.parse with vars [], so 2/3, −1, √2, √(2), 0.5), whose own KaTeX the
+//       piece keeps (texA, texB). Spaces are ignored; U, u and ∪ are union; inf and infinity are ∞; an end may hold balanced
+//       parentheses (a piece closes at the first ) or ] back at depth 0). Messages: "∞ always takes a parenthesis: write ∞) or
+//       (−∞." | "Write each interval as two ends in brackets, like [2, 5) or (−∞, 3]." (also unbalanced parentheses) | "The
+//       left end must be smaller than the right end." (a > b, or a = b with an open end; [a, a] is one point) | "Join two
+//       intervals with ∪." | an end's own parse message ("Something is missing after “+”") | "Each end must be a number or ∞.".
+//     norm(set) -> set: sorted by left end; overlapping pieces, and pieces that share an end either includes, merged; an
+//       infinite end open.
+//     same(A, B) -> boolean: equal after norm (ends within 1e-9·max(1, |end|), the same open flags). A and B may be texts.
+//     endsOnly(A, B) -> boolean: after norm the same pieces and ends, but some open flag differs.
+//     tex(set) -> KaTeX: each piece as AP.intervalTex writes it (typed ends as typed: [\frac{2}{3},\ \sqrt{2})), joined by
+//       ' \cup '.
 //
 //   AP.line(scene, { y 0, span: [c0, c1] (required: the drawn part of the line; numbers outside it are not drawn),
 //                    numbers true, ticks 'auto' | { every, label = every }, color '#FFFFFF', numColor '#888888',
@@ -57,6 +73,95 @@
     const left = open[0] || !Number.isFinite(a) ? '(' : '[';
     const right = open[1] || !Number.isFinite(b) ? ')' : ']';
     return `${left}${endTex(a)},\\ ${endTex(b)}${right}`;
+  };
+
+  // ------------------------------------------------------------ AP.ivset (pure): typed intervals and unions of them
+  const IV_MSG = {
+    inf: '∞ always takes a parenthesis: write ∞) or (−∞.',
+    brackets: 'Write each interval as two ends in brackets, like [2, 5) or (−∞, 3].',
+    order: 'The left end must be smaller than the right end.',
+    cup: 'Join two intervals with ∪.',
+  };
+  const ivNear = (a, b) => a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)));
+  // one end: ±∞, or a number expression (its own KaTeX kept for the preview)
+  function ivEnd(s) {
+    if (s === '∞' || s === '+∞') return { v: Infinity, tex: '\\infty' };
+    if (s === '−∞' || s === '-∞') return { v: -Infinity, tex: `${MINUS}\\infty` };
+    const p = AP.expr.parse(s, { vars: [] });
+    if (!p.ok) return { msg: p.msg };
+    const v = AP.expr.evaluate(p.ast);
+    if (!Number.isFinite(v)) return { msg: 'Each end must be a number or ∞.' };
+    return { v, tex: AP.expr.toTex(p.ast) };
+  }
+  function ivParse(text) {
+    const t = String(text).replace(/\s+/g, '').replace(/infinity|inf/gi, '∞').replace(/[uU]/g, '∪').replace(/-/g, MINUS);
+    const fail = (k) => ({ ok: false, msg: IV_MSG[k] || k });
+    const set = [];
+    let i = 0;
+    for (;;) {
+      if (t[i] !== '(' && t[i] !== '[') return fail('brackets');
+      const openA = t[i] === '(';
+      let depth = 0, j = i + 1, close = -1;
+      const commas = [];
+      for (; j < t.length; j++) {
+        const c = t[j];
+        if (c === '(') depth++;
+        else if (c === ')' && depth > 0) depth--;
+        else if ((c === ')' || c === ']') && depth === 0) { close = j; break; }
+        else if (c === ',' && depth === 0) commas.push(j);
+      }
+      if (close < 0 || commas.length !== 1) return fail('brackets');
+      const A = ivEnd(t.slice(i + 1, commas[0])), B = ivEnd(t.slice(commas[0] + 1, close));
+      if (A.msg) return fail(t.slice(i + 1, commas[0]) ? A.msg : 'brackets');
+      if (B.msg) return fail(t.slice(commas[0] + 1, close) ? B.msg : 'brackets');
+      const openB = t[close] === ')';
+      if ((A.v === -Infinity && !openA) || (B.v === Infinity && !openB)) return fail('inf');
+      if (A.v > B.v || (A.v === B.v && (openA || openB)) || A.v === Infinity || B.v === -Infinity) return fail('order');
+      set.push({ a: A.v, b: B.v, openA, openB, texA: A.tex, texB: B.tex });
+      i = close + 1;
+      if (i >= t.length) return { ok: true, set };
+      if (t[i] === '∪') { i++; continue; }
+      return fail(t[i] === '(' || t[i] === '[' ? 'cup' : 'brackets');
+    }
+  }
+  // sorted by left end, overlapping or touching pieces merged, infinite ends open
+  function ivNorm(set) {
+    const ps = set.map((p) => ({ a: p.a, b: p.b, openA: p.openA || p.a === -Infinity, openB: p.openB || p.b === Infinity }))
+      .sort((p, q) => (ivNear(p.a, q.a) ? (p.openA === q.openA ? 0 : p.openA ? 1 : -1) : p.a - q.a));
+    const out = [];
+    for (const q of ps) {
+      const p = out[out.length - 1];
+      if (p && ((q.a < p.b && !ivNear(q.a, p.b)) || (ivNear(q.a, p.b) && (!p.openB || !q.openA)))) {
+        if (ivNear(q.b, p.b)) p.openB = p.openB && q.openB;
+        else if (q.b > p.b) { p.b = q.b; p.openB = q.openB; }
+        if (ivNear(q.a, p.a)) p.openA = p.openA && q.openA;
+      } else out.push(Object.assign({}, q));
+    }
+    return out;
+  }
+  const ivSet = (x) => (typeof x === 'string' ? (ivParse(x).set || null) : x);
+  function ivCompare(A, B, flags) {
+    A = ivSet(A); B = ivSet(B);
+    if (!A || !B) return false;
+    const a = ivNorm(A), b = ivNorm(B);
+    if (a.length !== b.length) return false;
+    let same = true;
+    for (let k = 0; k < a.length; k++) {
+      if (!ivNear(a[k].a, b[k].a) || !ivNear(a[k].b, b[k].b)) return false;
+      if (a[k].openA !== b[k].openA || a[k].openB !== b[k].openB) same = false;
+    }
+    return flags ? !same : same;
+  }
+  const ivBr = (open, inf, left) => (open || inf ? (left ? '(' : ')') : left ? '[' : ']');
+  AP.ivset = {
+    parse: ivParse,
+    norm: ivNorm,
+    same: (A, B) => ivCompare(A, B, false),
+    endsOnly: (A, B) => ivCompare(A, B, true),
+    // each piece as AP.intervalTex writes it; an end typed as an expression keeps its own KaTeX (2/3 as a fraction)
+    tex: (set) => set.map((p) => (p.texA != null && p.texB != null
+      ? `${ivBr(p.openA, p.a === -Infinity, true)}${p.texA},\\ ${p.texB}${ivBr(p.openB, p.b === Infinity, false)}`
+      : AP.intervalTex([p.a, p.b], [p.openA, p.openB]))).join(' \\cup '),
   };
 
   // ------------------------------------------------------------ browser parts (called only in the browser)

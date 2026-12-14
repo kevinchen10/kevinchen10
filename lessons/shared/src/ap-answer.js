@@ -5,7 +5,7 @@
 // FINAL API
 //   AP.answer(ctx, { prompt, answer, lo, hi, hints: [[wrongText, hintText], …], fallback, vars ['x'], form [], formMsg {},
 //                    keys { drop: [], add: [] }, id (the beat's id), preview ('y = ', or '' when vars is []), complex (false),
-//                    kind ('expression') })
+//                    kind ('expression'), endsMsg (interval kind) })
 //     -> Promise<{ right: true, tries }>
 //     An HTML block (.ap-ans) in #labels: the prompt, a text box (.ap-ans-in, inputmode="none", so a phone shows no system
 //     keyboard; a laptop types into it as usual), a live KaTeX preview of what parses (or the parse message in gray), the
@@ -25,6 +25,14 @@
 //     by AP.expr.sameEq on [lo, hi]² (in place of AP.expr.same); every form must pass on both sides; preview defaults to ''
 //     and shows the whole equation; nothing is stripped from the front; ± negates what follows the = sign. The keypad gets y
 //     and = only from keys: { add: ['y', '='] }. An unknown kind throws, and so does complex: true with 'equation'.
+//     kind 'interval': an interval or a union of them, read by AP.ivset.parse (ap-line.js) and compared by AP.ivset.same; vars,
+//     lo and hi are not used and a form throws. Its keypad is ( [ ) ] , ∞ ∪ − 0–9 . / √ then ⌫ and Check (keys.drop and
+//     keys.add as usual); a laptop types the characters, and - types −, i types ∞ (inf and infinity too), u or U types ∪.
+//     The preview is "x ∈ " and AP.ivset.tex once the box parses, the text as typed before that. Check works as soon as
+//     something is typed; judging: (1) a box that does not parse shows its message in gray (in the preview line) and judges
+//     nothing; (2) the same set: ✓; (3) the same as a hint: ✗ and the hint; (4) the same ends, some in or out wrongly (AP.ivset.
+//     endsOnly): ✗ and endsMsg, default "Right ends; now check which ends belong: [ or ] includes an end, ( or ) leaves it
+//     out."; (5) ✗ and fallback. The ledger, Show answer and the layout as for expressions.
 //     Judging (Enter in the box, or Check): (1) a box that does not parse shows the parse message in gray and judges nothing;
 //     (2) AP.expr.same(input, answer, { lo, hi, v }) (AP.cx.same for a complex answer) and every form passes: a green ✓, the box locks and the promise resolves;
 //     (3) the same value in a form that fails: that form's message in white (the first failing form, in `form` order), no mark,
@@ -57,11 +65,16 @@
     ['0', '.', '±', '⌫', 'check'],
   ];
   const LAST = ['⌫', 'check']; // added keys go before these
-  const KINDS = ['expression', 'expr', 'equation'];
+  const KINDS = ['expression', 'expr', 'equation', 'interval'];
+  // the interval keypad, in order (then ⌫ and Check)
+  const IV_KEYS = ['(', '[', ')', ']', ',', '∞', '∪', '−', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '/', '√', '⌫', 'check'];
+  // a laptop's keys in an interval box: - types −, i types ∞ (and the rest of "inf" or "infinity" is swallowed), u and U type ∪
+  const IV_TYPE = { '-': '−', i: '∞', I: '∞', u: '∪', U: '∪' };
+  const ENDS_MSG = 'Right ends; now check which ends belong: [ or ] includes an end, ( or ) leaves it out.';
   const INSERT = { '√': '√(' };
   const OPS = new Set(['+', '−', '±', '^', '.']); // glyphs the text face draws small
   const LABEL = { check: 'Check', show: 'Show answer' };
-  const ARIA = { '⌫': 'Delete', '±': 'Negate the whole answer', '√': 'Square root', '^': 'Power', '−': 'Minus' };
+  const ARIA = { '⌫': 'Delete', '±': 'Negate the whole answer', '√': 'Square root', '^': 'Power', '−': 'Minus', '∞': 'Infinity', '∪': 'Union' };
   const pretty = (s) => String(s).replace(/-/g, MINUS);
 
   // "−(…)" whose outer parentheses match each other: the inside; otherwise null
@@ -89,14 +102,21 @@
     const store = ctx.store || {};
     // the kind of answer: how the box is read (parse), compared (same), checked for forms (sides) and previewed (tex)
     const kind = spec.kind ?? 'expression';
-    if (!KINDS.includes(kind)) throw new Error(`AP.answer: unknown kind "${kind}" (known: expression, equation)`);
-    const eq = kind === 'equation';
+    if (!KINDS.includes(kind)) throw new Error(`AP.answer: unknown kind "${kind}" (known: expression, equation, interval)`);
+    const eq = kind === 'equation', iv = kind === 'interval';
     // a complex answer is a number: i is the imaginary unit, no letters, the real and imaginary parts compared
     const complex = !!spec.complex;
-    if (complex && eq) throw new Error('AP.answer: complex: true goes with the expression kind only');
+    if (complex && (eq || iv)) throw new Error('AP.answer: complex: true goes with the expression kind only');
+    if (iv && (spec.form || []).length) throw new Error('AP.answer: an interval answer takes no form');
     const vars = complex ? [] : spec.vars || (eq ? ['x', 'y'] : ['x']), v = vars[0] || 'x';
     const range = { lo: spec.lo ?? -10, hi: spec.hi ?? 10, v };
-    const K = eq ? {
+    const K = iv ? {
+      parse: (text) => AP.ivset.parse(text),
+      same: (p, q) => AP.ivset.same(p.set, q.set),
+      ends: (p, q) => AP.ivset.endsOnly(p.set, q.set),
+      sides: () => [],
+      tex: (p) => `x \\in ${AP.ivset.tex(p.set)}`,
+    } : eq ? {
       parse: (text) => AP.expr.parseEq(text, { vars }),
       same: (p, q) => AP.expr.sameEq(p, q, { lo: range.lo, hi: range.hi, vars }),
       sides: (p) => [p.left, p.right],
@@ -116,7 +136,7 @@
     if (bad0) throw new Error(`AP.answer: the answer ${spec.answer} is not in the form "${bad0[0]}"`);
     const formMsg = spec.formMsg || {};
     const ledgerId = spec.id ?? ctx.id;
-    const lead0 = spec.preview ?? (vars.length && !eq ? 'y = ' : '');
+    const lead0 = spec.preview ?? (vars.length && !eq && !iv ? 'y = ' : '');
     const hints = (spec.hints || []).map(([w, h]) => {
       const p = K.parse(w);
       if (!p.ok) throw new Error(`AP.answer: a hint's wrong answer does not parse: ${w}`);
@@ -144,7 +164,7 @@
     const keys = document.createElement('div');
     keys.className = 'ap-keys';
     const drop = new Set((spec.keys && spec.keys.drop) || []), add = (spec.keys && spec.keys.add) || [];
-    const base = KEYS.flat().filter((k) => !drop.has(k));
+    const base = (iv ? IV_KEYS : KEYS.flat()).filter((k) => !drop.has(k));
     const flat = [...base.filter((k) => !LAST.includes(k)), ...add.filter((k) => !base.includes(k)), ...base.filter((k) => LAST.includes(k))];
     if (ctx.mode === 'teach') flat.push('show');
     keys.innerHTML = flat.map((k) => KEY.html(LABEL[k] || k, k === 'check' ? 'ap-wide' : k === 'show' ? 'ap-row' : OPS.has(k) ? 'ap-op' : '')).join('');
@@ -164,18 +184,19 @@
     // (an equation is read whole: its left side is part of it; ± negates its right side)
     const LEAD = eq ? /^[^=]*=\s*/ : /^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i;
     const lead = () => (LEAD.exec(input.value) || [''])[0];
-    const body = () => (eq ? input.value : input.value.slice(lead().length));
+    const body = () => (eq || iv ? input.value : input.value.slice(lead().length));
     const parsed = () => (body().trim() ? K.parse(body()) : null);
 
     function render() {
       const p = parsed();
       prev.classList.toggle('bad', !!(p && !p.ok));
       if (!p) prev.textContent = '';
-      else if (!p.ok) prev.textContent = p.msg;
+      // (an interval being typed shows as typed: its parse message waits for Check)
+      else if (!p.ok) prev.textContent = iv ? body() : p.msg;
       else {
         try { prev.innerHTML = root.katex.renderToString(`${lead0}${K.tex(p)}`, { throwOnError: false }); } catch (e) { prev.textContent = ''; }
       }
-      btn.check.disabled = locked || !(p && p.ok);
+      btn.check.disabled = locked || !(p && (p.ok || iv));
     }
     // a mark (✓ or ✗) and its words; with no mark but words (a right value in the wrong form), the words alone, in white
     function say(mark, text) {
@@ -220,6 +241,7 @@
     function judge() {
       if (locked) return;
       const p = parsed();
+      if (p && !p.ok && iv) { prev.textContent = p.msg; return; }
       if (!p || !p.ok) return;
       tries++;
       if (K.same(p, target)) {
@@ -239,6 +261,7 @@
       }
       firstTry('tried');
       const h = hints.find((x) => K.same(p, x.p));
+      if (!h && K.ends && K.ends(p, target)) { say('✗', spec.endsMsg || ENDS_MSG); return; }
       say('✗', h ? h.text : spec.fallback || '');
     }
     function setValue(v, caret) {
@@ -272,12 +295,20 @@
     }
 
     input.addEventListener('input', () => { say(null); render(); });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); judge(); } });
+    let spell = 0; // how much of "infinity" an interval box has seen since i typed ∞
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); judge(); return; }
+      if (!iv || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (spell > 0 && spell < 8 && e.key.toLowerCase() === 'infinity'[spell]) { e.preventDefault(); spell++; return; }
+      spell = 0;
+      const t = IV_TYPE[e.key];
+      if (t) { e.preventDefault(); press(t); if (t === '∞') spell = 1; }
+    });
     // a key never takes the focus from the box, so a laptop's caret stays where it was
     keys.addEventListener('pointerdown', (e) => { if (e.target.closest('.k')) e.preventDefault(); });
     keys.addEventListener('click', (e) => {
       const b = e.target.closest('.k');
-      if (b && !b.disabled) { grab(); press(b.dataset.key); }
+      if (b && !b.disabled) { spell = 0; grab(); press(b.dataset.key); }
     });
 
     // ------------------------------------------------------------ layout (inside the player's insets: never over the

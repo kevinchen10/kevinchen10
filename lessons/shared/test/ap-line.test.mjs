@@ -195,3 +195,78 @@ test('AP.line: a rebuild of the beat draws the same numbers and dots as the firs
   assert.deepEqual(o.errors, []);
   await o.ctx.close();
 });
+
+// ---------------------------------------------------------------- AP.ivset (1.8, 1.11): typed intervals and unions (Node)
+const IV = (s) => {
+  const r = AP.ivset.parse(s);
+  assert.equal(r.ok, true, `${s} parses: ${r.msg || ''}`);
+  return r.set;
+};
+const piece = (p) => ({ a: p.a, b: p.b, openA: p.openA, openB: p.openB });
+const MSG_INF = '∞ always takes a parenthesis: write ∞) or (−∞.';
+const MSG_BR = 'Write each interval as two ends in brackets, like [2, 5) or (−∞, 3].';
+const MSG_ORDER = 'The left end must be smaller than the right end.';
+const MSG_CUP = 'Join two intervals with ∪.';
+
+test('AP.ivset.parse reads pieces joined by ∪ (needs-g3 table)', () => {
+  assert.deepEqual(IV('(−∞,−3]∪[4,∞)').map(piece), [{ a: -Infinity, b: -3, openA: true, openB: false }, { a: 4, b: Infinity, openA: false, openB: true }]);
+  for (const s of ['[2/3, √2)', '[2/3, √(2))']) {
+    const [p] = IV(s);
+    assert.ok(Math.abs(p.a - 2 / 3) < 1e-12 && Math.abs(p.b - Math.SQRT2) < 1e-12, s);
+    assert.equal(p.openA, false);
+    assert.equal(p.openB, true);
+  }
+  assert.deepEqual(IV('(-inf, -3] U [4, inf)').map(piece), IV('(−∞,−3]∪[4,∞)').map(piece));
+  assert.deepEqual(IV('(-infinity,2)u[3, +∞)').map(piece), [{ a: -Infinity, b: 2, openA: true, openB: true }, { a: 3, b: Infinity, openA: false, openB: true }]);
+  assert.deepEqual(IV(' [ 0.5 , 1 ] ').map(piece), [{ a: 0.5, b: 1, openA: false, openB: false }]);
+  assert.deepEqual(IV('[2,2]').map(piece), [{ a: 2, b: 2, openA: false, openB: false }], 'a single point');
+});
+
+test('AP.ivset.parse says what is wrong (needs-g3 table)', () => {
+  const bad = (s) => { const r = AP.ivset.parse(s); assert.equal(r.ok, false, s); return r.msg; };
+  assert.equal(bad('[4, ∞]'), MSG_INF);
+  assert.equal(bad('[−∞, 4)'), MSG_INF);
+  assert.equal(bad('4, ∞)'), MSG_BR);
+  assert.equal(bad('[√(2, 3)'), MSG_BR);
+  assert.equal(bad('[1, 2, 3]'), MSG_BR);
+  assert.equal(bad('(1 2)'), MSG_BR);
+  assert.equal(bad('(5, 2)'), MSG_ORDER);
+  assert.equal(bad('(2, 2]'), MSG_ORDER);
+  assert.equal(bad('(1,2)(3,4)'), MSG_CUP);
+  assert.equal(bad('(1,2)∪'), MSG_BR);
+  assert.equal(bad(''), MSG_BR);
+  // an end that is not a number: the expression parser's own message
+  assert.equal(bad('[2+, 3)'), 'Something is missing after “+”');
+});
+
+const ivSame = (a, b) => AP.ivset.same(IV(a), IV(b));
+test('AP.ivset.same: the same set of numbers, however the pieces are written', () => {
+  assert.equal(ivSame('[1, 2) ∪ [2, 3]', '[1, 3]'), true);
+  assert.equal(ivSame('(0, 2) ∪ (2, 5)', '(0, 5)'), false);
+  assert.equal(ivSame('(−∞, −3] ∪ [4, ∞)', '[4, ∞) ∪ (−∞, −3]'), true);
+  assert.equal(ivSame('[1, 3] ∪ [2, 5)', '[1, 5)'), true, 'overlapping pieces merge');
+  assert.equal(ivSame('(1, 3) ∪ [1, 2]', '[1, 3)'), true, 'the same left end: closed wins');
+  assert.equal(ivSame('[1/2, 1]', '[0.5, 1]'), true);
+  assert.equal(ivSame('[2,2] ∪ (2, 3)', '[2, 3)'), true);
+  assert.equal(ivSame('[2,2]', '(2, 3)'), false);
+  assert.equal(ivSame('(1, 2)', '(1, 2]'), false);
+});
+
+test('AP.ivset.endsOnly: the same ends, but an end in or out differs', () => {
+  assert.equal(AP.ivset.endsOnly(IV('(−∞, −3) ∪ (4, ∞)'), IV('(−∞, −3] ∪ [4, ∞)')), true);
+  assert.equal(AP.ivset.endsOnly(IV('(−∞, −3] ∪ [4, ∞)'), IV('(−∞, −3] ∪ [4, ∞)')), false, 'the same set');
+  assert.equal(AP.ivset.endsOnly(IV('(−∞, −3) ∪ (5, ∞)'), IV('(−∞, −3] ∪ [4, ∞)')), false, 'another end');
+  assert.equal(AP.ivset.endsOnly(IV('[−3, 4]'), IV('(−∞, −3] ∪ [4, ∞)')), false);
+});
+
+test('AP.ivset.norm sorts and merges; an infinite end is open', () => {
+  assert.deepEqual(AP.ivset.norm(IV('[4, 5] ∪ [1, 2)')).map(piece), [{ a: 1, b: 2, openA: false, openB: true }, { a: 4, b: 5, openA: false, openB: false }]);
+  assert.deepEqual(AP.ivset.norm([{ a: -Infinity, b: 0, openA: false, openB: false }]).map(piece), [{ a: -Infinity, b: 0, openA: true, openB: false }]);
+});
+
+test('AP.ivset.tex writes each piece as AP.intervalTex does, joined by ∪', () => {
+  assert.equal(AP.ivset.tex(IV('(−∞,−3]∪[4,∞)')), '(−\\infty,\\ −3] \\cup [4,\\ \\infty)');
+  assert.equal(AP.ivset.tex(IV('(-1, 4]')), AP.intervalTex([-1, 4], [true, false]));
+  // the ends as typed: 2/3 stays a fraction, √2 a root
+  assert.equal(AP.ivset.tex(IV('[2/3, √2)')), '[\\frac{2}{3},\\ \\sqrt{2})');
+});
