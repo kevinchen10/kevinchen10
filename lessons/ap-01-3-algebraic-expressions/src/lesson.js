@@ -61,8 +61,8 @@
   const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30 });
   const anim = (runTime, update, rateFunc = E.rate.linear) => new E.Anim({ runTime, rateFunc }, { update, finish: () => update(1) });
   // a guess's boxes under the lines of a beat with no figure
-  async function ask(ctx, items, def) {
-    const w = options(ctx, items);
+  async function ask(ctx, items, def, o) {
+    const w = options(ctx, items, o);
     await ctx.play(w.show());
     return { w, g: await ctx.ask(w, { default: def }) };
   }
@@ -83,8 +83,9 @@
   const SIDES = (A) => [A.side('across', 0), A.side('across', 1), A.side('up', 0), A.side('up', 1)].filter(Boolean);
 
   const CARD_POLY = { name: 'Polynomial', text: ex('A sum of terms $a x^k$, each $k$ a whole number. Its degree is the highest power of $x$ with a nonzero coefficient.') };
-  const CARD_SPP = { name: 'Special Product Formulas', text: ex('$(A + B)^2 = A^2 + 2AB + B^2$, $(A - B)^2 = A^2 - 2AB + B^2$, $(A + B)(A - B) = A^2 - B^2$.') };
-  const CARD_SPF = { name: 'Special Factoring Formulas', text: ex('$A^2 - B^2 = (A - B)(A + B)$, $A^2 \\pm 2AB + B^2 = (A \\pm B)^2$. Any expression may stand in for $A$ and $B$.') };
+  // each formula is one group with its comma inside, so a narrow card breaks lines only between formulas
+  const CARD_SPP = { name: 'Special Product Formulas', text: ex('${(A + B)^2 = A^2 + 2AB + B^2},$ ${(A - B)^2 = A^2 - 2AB + B^2},$ and ${(A + B)(A - B) = A^2 - B^2}.$') };
+  const CARD_SPF = { name: 'Special Factoring Formulas', text: ex('${A^2 - B^2 = (A - B)(A + B)}$ and ${A^2 \\pm 2AB + B^2 = (A \\pm B)^2}.$ Any expression may stand in for $A$ and $B$.') };
 
   // ================================================================== the hook: a strip mowed round a square field
   const FS = FIG.field.side, FW = FIG.field.strip;
@@ -198,6 +199,12 @@
 
   // ================================================================== adding and subtracting
   const P1 = ex('x^3 + 4x^2 - 3x + 1'), P2 = lav(ex('2x^3 - x^2 + 5x'));
+  // the two polynomials and the sign between them: one line 'a', or on a narrow stage two ('a', then 'a2' from the sign on), so
+  // they keep a readable size; the working line 'b' takes its terms from them
+  const PROB = (ctx) => (ctx.narrow ? ['a', 'a2'] : ['a']);
+  const probLines = (ctx, op) => (ctx.narrow
+    ? Succession([S.eq.add(`(${P1})`, { id: 'a' }).anim, S.eq.add(`${op} (${P2})`, { id: 'a2' }).anim])
+    : S.eq.add(`(${P1}) ${op} (${P2})`, { id: 'a' }).anim);
   beat('add', {
     learn: 'To add polynomials, gather like terms, the ones with the same power, and add their numbers: x³ + 2x³ = 3x³, 4x² − x² = 3x².',
     teach: 'Watch like terms slide together.',
@@ -209,10 +216,10 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(`(${P1}) + (${P2})`, { id: 'a' }).anim);
-    await ctx.play(S.eq.add(`(${P1}) + (${P2})`, { id: 'b', runTime: 0.4 }).anim);
+    await ctx.play(probLines(ctx, '+'));
+    await ctx.play(S.eq.add('=', { id: 'b', runTime: 0.3 }).anim);
     await ctx.play(S.eq.replace('b', `= (${ex('x^3')} + ${lav(ex('2x^3'))}) + (${ex('4x^2')} ${lav(ex('- x^2'))}) + (-3x + ${lav('5x')}) + 1`,
-      { key: [['2x^3', '2x^3'], ['-x^2', '-x^2'], ['5x', '5x']], runTime: 1.4 }));
+      { key: [['=', '=']], extra: PROB(ctx), runTime: 1.4 }));
     const pw = ['x^3', 'x^2', 'x'];
     const br = [0, 1, 2].map((k) => AP.sym.brace(S.eq, 'b', ['(', k], [')', k], { label: ex(pw[k]), size: sz(ctx, 17, 14) }));
     await ctx.play(LaggedStart(br.map((b) => b.show()), { lagRatio: 0.3 }));
@@ -236,8 +243,9 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(`(${P1}) - (${P2})`, { id: 'a' }).anim);
-    const { w, g } = await ask(ctx, SUB, 'r');
+    await ctx.play(probLines(ctx, '-'));
+    // the two long boxes stack on a phone
+    const { w, g } = await ask(ctx, SUB, 'r', { layout: 'auto' });
     S.subW = w;
     ctx.say(SUB_SAY[g] || SUB_SAY.r, 'Every sign of the second one flips.');
     await ctx.play(w.reveal('r'));
@@ -253,11 +261,13 @@
     paint(ctx, [TL('2x³ − x² + 5x')]);
     ctx.say();
     await ctx.play(S.subW.hide());
-    const arcs = [['2x^3', 0], ['x^2', 1], ['5x', 0]].map(([f, n], k) => AP.sym.arrow(S.eq, { id: 'a', frag: '-', nth: 1 }, { id: 'a', frag: f, nth: n }, { bend: 0.3 + 0.12 * k }));
+    // the minus is the second one of line a, or the first of line a2 on a narrow stage
+    const L2 = ctx.narrow ? 'a2' : 'a', mn = ctx.narrow ? 0 : 1, nx = ctx.narrow ? 0 : 1;
+    const arcs = [['2x^3', 0], ['x^2', nx], ['5x', 0]].map(([f, n], k) => AP.sym.arrow(S.eq, { id: L2, frag: '-', nth: mn }, { id: L2, frag: f, nth: n }, { bend: 0.3 + 0.12 * k }));
     await ctx.play(LaggedStart(arcs.map((a) => a.show()), { lagRatio: 0.4 }));
-    await ctx.play(S.eq.add(`(${P1}) - (${P2})`, { id: 'b', runTime: 0.4 }).anim);
+    await ctx.play(S.eq.add('=', { id: 'b', runTime: 0.3 }).anim);
     await ctx.play(AnimGroup([...arcs.map((a) => a.hide()),
-      S.eq.replace('b', `= ${P1} ${lav(ex('- 2x^3 + x^2 - 5x'))}`, { key: [['2x^3', '2x^3'], ['x^2', 'x^2'], ['5x', '5x']], runTime: 1.4 })]));
+      S.eq.replace('b', `= ${P1} ${lav(ex('- 2x^3 + x^2 - 5x'))}`, { key: [['=', '=']], extra: PROB(ctx), runTime: 1.4 })]));
     await ctx.play(S.eq.replace('b', `= (${ex('x^3')} ${lav(ex('- 2x^3'))}) + (${ex('4x^2')} ${lav(ex('+ x^2'))}) + (-3x ${lav('- 5x')}) + 1`,
       { key: [['2x^3', '2x^3'], ['5x', '5x']], runTime: 1.4 }));
     await ctx.play(S.eq.replace('b', `= ${blue('-x^{3} + 5x^{2} - 8x + 1')}`, { runTime: 1.2 }));
@@ -424,7 +434,7 @@
     camNow(ctx, WD.square, ins(S.eq.inset(), card.inset()));
     const A = (S.A = areaOf(ctx, FIG.square)), t = (i, j) => A.tile(i, j);
     await ctx.play(A.show({ runTime: 1.4 }));
-    await ctx.play(S.eq.add(`${gold('(2x + 5)')}^{${vio('2')}}`, { id: 'p' }).anim);
+    await ctx.play(S.eq.add(`${gold('(2x + 5')}${gold(')')}^{${vio('2')}}`, { id: 'p' }).anim);
     await ctx.play(S.eq.add(`= ${gold('(2x + 5)')}${pink('(2x + 5)')}`, { id: 'q' }).anim);
     await ctx.play(AnimGroup([glow(t(1, 0).region(), t(1, 0).label), glow(t(0, 1).region(), t(0, 1).label)]));
     await ctx.play(S.eq.replace('q', ex('= 4x^2 + 10x + 10x + 25'), { key: [['=', '=']], extra: [t(0, 0).label, t(1, 0).label, t(0, 1).label, t(1, 1).label], runTime: 1.4 }));
@@ -765,7 +775,7 @@
     const pins = FIG.pinwheel(), out = FIG.pinOut, pl = FIG.pinLabel();
     const pieces = pins.map((b) => rect(b, { width: 2, fill: K.text, fillOpacity: 0.2, z: 4 }));
     const labs = pl.map((p) => wl('x(b - x)', p, sz(ctx, 16, 12), K.text));
-    await ctx.play(AnimGroup([FIG.fade([S.fAcross, S.fUp, S.fStripL], 0.4), Create(pieces, { runTime: 0.8 }), FIG.fade(fill, 0.8)]));
+    await ctx.play(AnimGroup([FIG.fade([S.fAcross, S.fUp, S.fStripL], 0.4), Create(pieces, { runTime: 0.8 }), FIG.fade([...fill, S.fOut], 0.8)]));
     await ctx.play(AnimGroup([...pieces.map((m, k) => anim(1, (t) => { m.pts = FIG.pts(FIG.shift(pins[k], out[k][0] * t, out[k][1] * t)); }, E.rate.smooth)),
       LaggedStart(labs.map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.3 })]));
   });
