@@ -1,2 +1,2 @@
-{ "title": "Prisms", "scripts": ["../shared/src/ch15.js", "src/figures.js", "src/lesson.js"],
+{ "title": "Prisms", "scripts": ["../shared/src/ch15.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["../shared/src/ch15.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
