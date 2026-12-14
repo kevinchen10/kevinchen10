@@ -241,14 +241,20 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
   test(`${name}: worked chains stay whole on screen (at most three lines), with their braces, arcs and cancels`, async () => {
     const o = await open(vp);
     const p = o.page;
-    const end = async (id) => { await goTo(p, await idx(p, id)); await settle(p); return labels(p); };
+    // every equation line of every beat reads at a fair size (the gray notes are the kit's smaller size)
+    const small = [];
+    const rest = async (id) => {
+      small.push(...(await p.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent) && getComputedStyle(e).color !== 'rgb(136, 136, 136)').map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15))).map((x) => [id, ...x]));
+      return labels(p);
+    };
+    const end = async (id) => { await goTo(p, await idx(p, id)); await settle(p); return rest(id); };
     // (KaTeX writes an exponent after its base, a fraction's denominator first, and √ as a drawing with no text)
     const has = (L, t, what) => assert.ok(L.includes(t), `${what}: no "${t}" in ${L.join(' | ')}`);
     const lines = async () => (await labels(p)).filter((t) => /=/.test(t)).length;
     let L = await end('power');
     has(L, '5⋅5⋅5=53', 'power'); has(L, '3factors', 'power (its brace)');
     assert.equal(await visible(p, '[data-ap="brace"]'), 1, 'power: the brace stays');
-    await endGuess(p, 'sign-guess', 'diff'); L = await labels(p);
+    await endGuess(p, 'sign-guess', 'diff'); L = await rest('sign-guess');
     has(L, '(−2)4=(−2)(−2)(−2)(−2)=16', 'sign-guess'); has(L, '−24=−(2⋅2⋅2⋅2)=−16', 'sign-guess');
     L = await end('product-why');
     has(L, '23⋅24=(2⋅2⋅2)(2⋅2⋅2⋅2)', 'product-why'); has(L, '=2⋅2⋅2⋅2⋅2⋅2⋅2=27', 'product-why');
@@ -257,7 +263,7 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     L = await end('quotient');
     assert.ok(L.some((t) => /^x3x8=/.test(t)), `quotient: ${L.join(' | ')}`); has(L, '=x5', 'quotient'); has(L, '8−3=5', 'quotient');
     assert.equal(await visible(p, '[data-ap="cancel"]'), 6, 'quotient: the three pairs stay canceled');
-    await endGuess(p, 'power-guess', 'p12'); L = await labels(p);
+    await endGuess(p, 'power-guess', 'p12'); L = await rest('power-guess');
     has(L, '(x3)4=x3⋅x3⋅x3⋅x3=x12', 'power-guess');
     L = await end('negative');
     has(L, '34⋅3−4=34+(−4)=30=1', 'negative');
@@ -265,7 +271,7 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     has(L, '(3a2b)(2ab3)2', 'square-it'); has(L, '=(3a2b)(22a2b6)', 'square-it'); has(L, '=(3a2b)(4a2b6)', 'square-it');
     assert.equal(await visible(p, '[data-ap="arrow"]'), 3, 'square-it: the three violet arcs stay');
     assert.ok(!L.some((t) => /LawsofExponents/.test(t)), 'square-it: no card shrunk to the corner');
-    await endGuess(p, 'group-guess', 'r'); L = await labels(p);
+    await endGuess(p, 'group-guess', 'r'); L = await rest('group-guess');
     has(L, '(3a2b)(2ab3)2', 'group-guess'); has(L, '=12a4b7', 'group-guess');
     assert.ok(L.some((t) => /^=3⋅4⋅a2a2⋅bb6$/.test(t)), `group-guess: ${L.join(' | ')}`);
     assert.ok(await lines() <= 3, 'group-guess: three lines at most');
@@ -274,7 +280,7 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     assert.ok(L.some((t) => /y−3.*=.*x2.*=.*5x3/.test(t) && (t.match(/=/g) || []).length === 2), `cross-bar: ${L.join(' | ')}`);
     L = await end('sci');
     has(L, '81,000,000,000,000=8.1×1013', 'sci'); has(L, '0.00000…000911=9.11×10−28', 'sci'); has(L, '27zeros', 'sci (its brace)');
-    await endGuess(p, 'sci-guess', 'r'); L = await labels(p);
+    await endGuess(p, 'sci-guess', 'r'); L = await rest('sci-guess');
     has(L, '0.000047=4.7×10−5', 'sci-guess');
     L = await end('confess');
     has(L, '(−6)2=36=6=∣−6∣', 'confess');
@@ -290,9 +296,8 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     if (vp === PHONE) assert.ok(L.some((t) => /⋅/.test(t) && eqs(t) === 1) && L.some((t) => /^=.*⋅.*=/.test(t) && eqs(t) === 2), `rationalize: ${L.join(' | ')}`); // two lines
     else assert.ok(L.some((t) => /⋅/.test(t) && eqs(t) === 3), `rationalize: ${L.join(' | ')}`);
     L = await end('your-turn-why');
-    has(L, '36+64=100=10', 'your-turn-why'); assert.ok(L.some((t) => /^36\+64=6\+8=14.?=10$/.test(t)), `your-turn-why: ${L.join(' | ')}`); // KaTeX draws ≠ as = with a slash assert.ok(L.includes('12+75=43+253=23+53=73') || L.includes('12+75=23+53=73'), `your-turn-why: ${L.join(' | ')}`); // shorter on a phone
-    // every equation line reads at a fair size
-    const small = await p.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent)).map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15));
+    has(L, '36+64=100=10', 'your-turn-why'); assert.ok(L.some((t) => /^36\+64=6\+8=14.?=10$/.test(t)), `your-turn-why: ${L.join(' | ')}`); // KaTeX draws ≠ as = with a slash
+    assert.ok(L.includes('12+75=43+253=23+53=73') || L.includes('12+75=23+53=73'), `your-turn-why: ${L.join(' | ')}`); // shorter on a phone
     assert.deepEqual(small, []);
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
