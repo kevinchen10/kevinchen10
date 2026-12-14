@@ -166,3 +166,52 @@ test('AP.form.check factored: a product of factors that cannot be factored furth
 test('AP.form.check refuses a form it does not know', () => {
   assert.throws(() => AP.form.check(Pv('x'), 'tidy'), /unknown form/);
 });
+
+// ---------------------------------------------------------------- oneFraction (1.4): one top over one bottom, nothing to cancel
+test('AP.form.check oneFraction: one fraction of polynomials with no common factor (needs-g1 table)', () => {
+  for (const s of ['(3x-5)/((x+1)(x-3))', '(3x-5)/(x^2-2x-3)', '-(5-3x)/((x+1)(x-3))', '(2(x-3)+(x+1))/((x+1)(x-3))',
+    '2(x+3)/(x+5)', 'x/(x-2)', 'x+3', '7'])
+    assert.equal(ok(s, 'oneFraction'), true, s);
+  for (const s of ['2/(x+1)+1/(x-3)', '(x^2-9)/(x-3)', '(x^2+2x)/(x^2-4)', '(3x-5)(x+2)/((x+1)(x-3)(x+2))', '√x/(x-4)'])
+    assert.equal(ok(s, 'oneFraction'), false, s);
+});
+
+test('AP.form.check oneFraction: a compound fraction or a product of fractions is not one fraction', () => {
+  for (const s of ['(3x-5)/(x+1)/(x-3)', '(1/(x+1))/(x-3)', '2/(x+1)·1/(x-3)', '(x/(x+1))^2', '(x+1)^-1', '1/(x+1)+0'])
+    assert.equal(ok(s, 'oneFraction'), false, s);
+  // numbers may sit anywhere: a number in a bottom, a fraction of numbers as a coefficient
+  for (const s of ['(3x-5)/2', '(1/2)x', 'x/2+1', '3/5x+1', '(x/2)/(x+1)', '1/(2x+2)'])
+    assert.equal(ok(s, 'oneFraction'), true, s);
+});
+
+test('AP.form.check oneFraction: a common number factor counts too', () => {
+  assert.equal(ok('(6x-10)/(2(x+1)(x-3))', 'oneFraction'), false);
+  assert.equal(ok('(4x-6)/2', 'oneFraction'), false);
+  assert.equal(ok('(4x-6)/3', 'oneFraction'), true);
+  assert.equal(ok('(2x+1)/(4x+3)', 'oneFraction'), true);
+});
+
+test('AP.form.check oneFraction: the message says what is missing, naming the common factor', () => {
+  assert.equal(form('2/(x+1)+1/(x-3)', 'oneFraction').msg, 'Right value; now write it as one fraction, a single top over a single bottom.');
+  assert.equal(form('(3x-5)/(x+1)/(x-3)', 'oneFraction').msg, 'Right value; now write it as one fraction, a single top over a single bottom.');
+  assert.equal(form('√x/(x-4)', 'oneFraction').msg, 'Right value; now write it as one fraction, a single top over a single bottom.');
+  assert.equal(form('(x^2-9)/(x-3)', 'oneFraction').msg, 'Right value; now cancel the common factor x − 3 from the top and the bottom.');
+  assert.equal(form('(x^2-9)/(3-x)', 'oneFraction').msg, 'Right value; now cancel the common factor x − 3 from the top and the bottom.');
+  assert.equal(form('(x^2+2x)/(x^2-4)', 'oneFraction').msg, 'Right value; now cancel the common factor x + 2 from the top and the bottom.');
+  assert.equal(form('(2x^2+x)/(4x^2-1)', 'oneFraction').msg, 'Right value; now cancel the common factor 2x + 1 from the top and the bottom.');
+  assert.equal(form('(x+1)^2(x-2)/((x+1)^2(x+5))', 'oneFraction').msg, 'Right value; now cancel the common factor x² + 2x + 1 from the top and the bottom.');
+  assert.equal(form('(6x-10)/(2(x+1)(x-3))', 'oneFraction').msg, 'Right value; now cancel the common factor 2 from the top and the bottom.');
+  assert.equal(form('(6x-10)/(2x+4)', 'oneFraction').msg, 'Right value; now cancel the common factor 2 from the top and the bottom.');
+  assert.equal(form('(2x^2+2x)/(4x+4)', 'oneFraction').msg, 'Right value; now cancel the common factor 2x + 2 from the top and the bottom.');
+  assert.equal(AP.form.check(Pv('(t^2-1)/(t+1)', ['t']), 'oneFraction', { v: 't' }).msg, 'Right value; now cancel the common factor t + 1 from the top and the bottom.');
+  assert.deepEqual(form('(3x-5)/(x^2-2x-3)', 'oneFraction'), { ok: true, msg: '' });
+});
+
+test('AP.form.check oneFraction never throws', () => {
+  for (const s of ['x/0', '0/(x+1)', '1/(x-x)', 'sin(x)/x', '|x|/(x+1)', '2^x/(x+1)', 'x^9/(x+1)', '(x^2+1)/(x^4-1)'])
+    assert.doesNotThrow(() => form(s, 'oneFraction'), s);
+  assert.equal(ok('x/0', 'oneFraction'), false);
+  assert.equal(ok('1/(x-x)', 'oneFraction'), false);
+  assert.equal(ok('(x^2+1)/(x^4-1)', 'oneFraction'), false);
+  assert.equal(form('(x^2+1)/(x^4-1)', 'oneFraction').msg, 'Right value; now cancel the common factor x² + 1 from the top and the bottom.');
+});

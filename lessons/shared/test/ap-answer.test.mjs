@@ -531,3 +531,17 @@ for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360']) {
     await o.ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- one fraction (1.4): beat "ans-frac", 2/(x + 1) + 1/(x − 3)
+for (const vp of ['laptop125', 'phoneSide']) {
+  test(`forms (${vp}): 2/(x + 1) + 1/(x − 3) as one fraction, with forms exact, oneFraction`, async () => {
+    const o = await openTyped(vp, 'ans-frac');
+    await formMsg(o, '2/(x+1)+1/(x-3)', /^Right value; now write it as one fraction, a single top over a single bottom\.$/);
+    await formMsg(o, '(3x^2-14x+15)/((x+1)(x-3)^2)', /^Right value; now cancel the common factor x − 3 from the top and the bottom\.$/);
+    await hinted(o, '3/(2x-2)', /adds the tops and adds the bottoms/);
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-mark'), 'rgb(252, 98, 85)', 'a red cross');
+    await rightNow(o, '(3x-5)/(x^2-2x-3)');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}

@@ -23,7 +23,7 @@
 //     expression at v = 0.5, −1.7 and 2.3 (within 1e-9 + 1e-9·|value|). Trailing zeros are dropped (the zero polynomial is
 //     [0]). It never throws.
 //   AP.form.check(ast, name, { v: 'x' }) -> { ok, msg }: does the answer have the form `name`? msg is '' when ok, else the
-//     default "Right value; now …" text (AP.answer shows it in white). Names:
+//     "Right value; now …" text (AP.answer shows it in white); oneFraction's depends on what is missing. Names:
 //     'exact'           no number typed with a decimal point.
 //     'noAbs'           no absolute value (|…| or abs).
 //     'simplestRadical' every √ of a whole number (a constant inside that evaluates to one) has no square factor > 1; no √ in
@@ -33,6 +33,14 @@
 //                       sum. Every factor is a constant, or G or G^n with G a polynomial in v with whole-number coefficients:
 //                       a monomial (3x, x²), or one whose coefficients have no common factor > 1 and, at degree 2 or 3, no
 //                       rational root. (Degree 4 and up: only the common-factor check.)
+//     'oneFraction'     after a leading minus, one fraction T/B (or T alone, B = 1) whose top T and bottom B have no division by
+//                       anything with a letter in it (so no fraction in a sum, no compound fraction, no product of fractions)
+//                       and are polynomials in v (AP.poly.coeffs, degree ≤ 12; B not 0), with no common factor: their
+//                       polynomial GCD (Euclid in floating point, each remainder scaled to a largest |coefficient| of 1,
+//                       coefficients under 1e-9 dropped) is a constant, and when both have whole-number coefficients those
+//                       coefficients share no whole-number factor > 1. Its message says what is missing: "… write it as one
+//                       fraction, a single top over a single bottom." or "… cancel the common factor x − 3 from the top and
+//                       the bottom." (the factor named when it has small whole-number coefficients and degree ≤ 4).
 //     An unknown name throws.
 (function (root) {
   const AP = root.AP || (root.AP = {});
@@ -283,6 +291,7 @@
     noAbs: 'Right value; now write it without the absolute value bars.',
     simplestRadical: 'Right value; now take every square out of the roots and combine like roots.',
     factored: 'Right value; now write it as a product of factors that can’t be factored further.',
+    oneFraction: 'Right value; now write it as one fraction, a single top over a single bottom.',
   };
   const some = (n, pred) => !!n && (pred(n) || (n.a ? some(n.a, pred) : false) || (n.b ? some(n.b, pred) : false));
   const hasVar = (n) => some(n, (m) => m.t === 'var');
@@ -349,18 +358,76 @@
       return irreducible(intPow(f) ? f.a : f, v);
     });
   }
+  // oneFraction: polynomials as coefficient arrays (lowest power first), their greatest common divisor in floating point
+  const trimP = (p) => { const q = p.slice(); while (q.length > 1 && q[q.length - 1] === 0) q.pop(); return q; };
+  const zeroP = (p) => p.every((c) => c === 0);
+  // scaled so the largest |coefficient| is 1, and coefficients under 1e-9 of it dropped
+  const unitP = (p) => { const m = Math.max(...p.map(Math.abs)); return m ? trimP(p.map((c) => (Math.abs(c / m) < 1e-9 ? 0 : c / m))) : [0]; };
+  function modP(a, b) {
+    const r = a.slice(), db = b.length - 1, lb = b[db];
+    for (let i = r.length - 1; i >= db; i--) { const f = r[i] / lb; for (let j = 0; j <= db; j++) r[i - db + j] -= f * b[j]; r[i] = 0; }
+    return trimP(r.slice(0, Math.max(db, 1)).map((c) => (Math.abs(c) < 1e-9 ? 0 : c)));
+  }
+  function gcdP(a, b) {
+    a = unitP(a); b = unitP(b);
+    while (!zeroP(b)) { const r = modP(a, b); a = b; b = zeroP(r) ? [0] : unitP(r); }
+    return a;
+  }
+  // a common factor as words: a whole number, or a polynomial with small whole-number coefficients (x − 3, 2x + 1, x² + 1)
+  const SUP = { 2: '²', 3: '³', 4: '⁴' };
+  function factorWords(content, g, v) {
+    if (g.length < 2) return content > 1 ? String(content) : '';
+    if (g.length > 5) return '';
+    let cs = null;
+    for (let m = 1; m <= 12 && !cs; m++) {
+      const t = g.map((c) => (c / g[g.length - 1]) * m);
+      if (t.every((c) => Math.abs(c - Math.round(c)) < 1e-6)) cs = t.map((c) => Math.round(c) || 0);
+    }
+    if (!cs) return '';
+    const k = cs.reduce((acc, c) => gcd(acc, c), 0);
+    cs = cs.map((c) => (c / k) * content);
+    let out = '';
+    for (let d = cs.length - 1; d >= 0; d--) {
+      const c = cs[d];
+      if (!c) continue;
+      const a = Math.abs(c), mono = d === 0 ? String(a) : `${a === 1 ? '' : a}${v}${d > 1 ? SUP[d] : ''}`;
+      out += out ? ` ${c < 0 ? MINUS : '+'} ${mono}` : `${c < 0 ? MINUS : ''}${mono}`;
+    }
+    return out;
+  }
+  // a division whose bottom has the variable in it: what makes a fraction a fraction
+  const hasFrac = (n) => some(n, (m) => m.t === 'op' && m.op === '/' && hasVar(m.b));
+  const ONE_MSG = 'Right value; now write it as one fraction, a single top over a single bottom.';
+  function oneFraction(ast, v) {
+    let e = ast;
+    while (e.t === 'neg') e = e.a;
+    const [top, bottom] = e.t === 'op' && e.op === '/' ? [e.a, e.b] : [e, null];
+    if (hasFrac(top) || (bottom && hasFrac(bottom))) return ONE_MSG;
+    const N = coeffs(top, v, { maxDeg: 12 }), D = bottom ? coeffs(bottom, v, { maxDeg: 12 }) : [1];
+    if (!N || !D || zeroP(D)) return ONE_MSG;
+    const g = gcdP(N, D);
+    // a whole number both share, when both have whole-number coefficients
+    const content = [...N, ...D].every(Number.isInteger) ? [...N, ...D].reduce((acc, c) => gcd(acc, c), 0) : 1;
+    if (g.length < 2 && content <= 1) return true;
+    const words = factorWords(content, g, v);
+    return words ? `Right value; now cancel the common factor ${words} from the top and the bottom.` : 'Right value; now cancel the factor that the top and the bottom share.';
+  }
   const FORMS = {
     exact: (ast) => !some(ast, (m) => m.t === 'num' && m.dec),
     noAbs: (ast) => !some(ast, (m) => m.t === 'fn' && m.f === 'abs'),
     simplestRadical,
     factored,
+    oneFraction,
   };
+  // a form returns true (ok), false (not ok: its default message) or a string (not ok: that message, which says exactly
+  // what is missing)
   function check(ast, name, o = {}) {
     const f = FORMS[name];
     if (!f) throw new Error(`AP.form.check: unknown form "${name}" (known: ${Object.keys(FORMS).join(', ')})`);
-    let ok = false;
-    try { ok = !!f(ast, o.v || 'x'); } catch (e) { ok = false; }
-    return { ok, msg: ok ? '' : FORM_MSG[name] };
+    let r = false;
+    try { r = f(ast, o.v || 'x'); } catch (e) { r = false; }
+    if (r === true) return { ok: true, msg: '' };
+    return { ok: false, msg: typeof r === 'string' ? r : FORM_MSG[name] };
   }
 
   AP.expr = { parse, evaluate, same, toTex };

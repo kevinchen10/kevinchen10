@@ -186,6 +186,12 @@
     hints: [['(3x+4)(2x-3)', 'Check the middle term: that gives −9x + 8x = −x. Swap the signs.']],
     fallback: 'Look for two factors of 6 · (−12) that add to 1.',
   });
+  typed('ans-frac', '\\dfrac{2}{x + 1} + \\dfrac{1}{x - 3}', {
+    prompt: 'Write 2/(x + 1) + 1/(x − 3) as one fraction.', answer: '(3x-5)/((x+1)(x-3))', lo: -6, hi: 6, form: ['exact', 'oneFraction'],
+    preview: '', keys: { drop: ['π', '√', '±'] },
+    hints: [['3/(2x-2)', 'That adds the tops and adds the bottoms. Rewrite both over (x + 1)(x − 3) first, then add the tops.']],
+    fallback: 'Use the LCD (x + 1)(x − 3): the tops become 2(x − 3) and x + 1. Add them over it.',
+  });
 
   window.LESSON = { title: 'AP Fixture', beats };
 })();
