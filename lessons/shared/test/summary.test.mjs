@@ -65,7 +65,7 @@ test('opens by itself when the last step ends, with the intro, and shows the gue
   assert.equal(s.title, 'Fixture Summary Lesson');
   assert.equal(s.cards, 4);
   assert.deepEqual(s.chips, ['qs-chip wrong'], 'one wrong guess, on the card of its part');
-  assert.ok(s.ledger); assert.equal(s.mine, 'Box b'); assert.equal(s.truth, 'Box a');
+  assert.ok(s.ledger); assert.equal(s.mine, 'The square made of four straws'); assert.equal(s.truth, 'The triangle made of three straws');
   assert.equal(s.focus, 'qs-close', 'focus moves to the way back');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -95,6 +95,25 @@ test('the next lesson: a card at the end when the site names one, none when it d
   assert.equal(await b.page.evaluate(() => !!document.querySelector('.qs-next')), false);
   assert.deepEqual(a.errors.concat(b.errors), []);
   await b.ctx.close();
+});
+
+test('the guesses ledger fits a phone: long questions and answers wrap inside the summary', async () => {
+  for (const vp of [VIEWPORTS.phone, VIEWPORTS.phone360, VIEWPORTS.laptop125]) {
+    const { ctx, page, errors } = await open(vp, 'learn');
+    await toEnd(page); await shown(page);
+    await page.evaluate(() => document.querySelector('.qs-body').click());
+    await page.evaluate(() => document.querySelector('.qs-ledger').scrollIntoView());
+    const r = await page.evaluate(() => {
+      const box = document.querySelector('.qs-body').getBoundingClientRect();
+      const cells = [...document.querySelectorAll('.qs-ledger td, .qs-ledger button')].filter((c) => c.getBoundingClientRect().width > 0);
+      const out = cells.filter((c) => { const b = c.getBoundingClientRect(); return b.right > box.right - 8 + 0.5 || b.left < box.left - 0.5 || c.scrollWidth > c.clientWidth + 1; }).map((c) => c.className || c.tagName);
+      return { out, q: document.querySelector('.qs-ledger .q').getBoundingClientRect().width, w: box.width };
+    });
+    assert.deepEqual(r.out, [], `${vp.width}: ledger cells outside the summary or cut off`);
+    assert.ok(r.q >= Math.min(260, r.w * 0.6), `${vp.width}: the question has room to read (${Math.round(r.q)} px of ${Math.round(r.w)})`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });
 
 test('Teach mode: the same summary without guesses', async () => {

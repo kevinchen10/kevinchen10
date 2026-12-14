@@ -9,5 +9,5 @@ window.LESSON_SUMMARY = {
   },
   strip: [{ svg: '<path d="M6 36 L56 6"/>', value: 'up', label: 'uphill', beat: 'three' }, { svg: '<path d="M6 6 L56 36"/>', value: 'down', label: 'downhill', beat: 'four' }],
   parts: [{ title: 'Part one', beat: 'one' }, { title: 'Pick a box', beat: 'two' }, { title: 'Part three', beat: 'three', still: 'four' }, { title: 'Part four', beat: 'four' }],
-  guesses: [{ beat: 'two', q: 'Which box?', opts: { a: 'Box a', b: 'Box b' }, right: 'a' }],
+  guesses: [{ beat: 'two', q: 'Which straw frame keeps its shape when you push on a corner?', opts: { a: 'The triangle made of three straws', b: 'The square made of four straws' }, right: 'a' }],
 };

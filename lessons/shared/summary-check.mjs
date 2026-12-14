@@ -90,6 +90,8 @@ for (const [name, vp] of Object.entries(SIZES)) for (const mode of ['learn', 'te
         if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) res.push(`${bs[i].className}|${bs[j].className}`);
       }
       const clipped = [...document.querySelectorAll('#summary .qs-key, #summary .qs-keep li, #summary .qs-card b')].filter((e) => e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.slice(0, 30));
+      const box = document.querySelector('.qs-body').getBoundingClientRect();
+      for (const c of document.querySelectorAll('#summary .qs-ledger td, #summary .qs-next')) { const r = c.getBoundingClientRect(); if (r.width && (r.right > box.right - 8 + 0.5 || c.scrollWidth > c.clientWidth + 1)) clipped.push(c.textContent.trim().slice(0, 30)); }
       return { res, clipped };
     });
     for (const x of o.res) note(`${where} (scrolled ${f}): buttons overlap: ${x}`);
