@@ -429,6 +429,16 @@ try {
       await ctx.close();
     }
     {
+      // the game's own links (a teaser, Practice, the archive) move the frame, not the whole window
+      const { ctx, page } = await open('play/?teasers', {});
+      const f = gameFrame(page);
+      if (f) { await f.locator('#stage a').first().click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(3000); }
+      const g = gameFrame(page), shell = await page.evaluate(() => !!document.getElementById('qg-frame'));
+      ok(shell && /\/play\/$/.test(new URL(page.url()).pathname) && !!g && /\/play\/game\.html\?teaser=/.test(g.url()),
+        `play/?teasers: a teaser opens in the frame, the shell stays (top ${page.url()}, frame ${g && g.url()})`);
+      await ctx.close();
+    }
+    {
       // headers: only play/game.html may be framed, and only by the site itself
       const fs = await import('node:fs');
       const rules = fs.readFileSync(path.join(DIST, '_headers'), 'utf8').split(/\n\n+/).map(b => b.split('\n').filter(l => l && !l.startsWith('#'))).filter(b => b.length)
@@ -439,6 +449,11 @@ try {
       const bad = others.filter(([, h]) => h['X-Frame-Options'] !== 'DENY' || (h['Content-Security-Policy'] && !/frame-ancestors 'none'/.test(h['Content-Security-Policy']))).map(([u]) => u);
       ok([g, g2].every(h => h['X-Frame-Options'] === 'SAMEORIGIN' && /frame-ancestors 'self'/.test(h['Content-Security-Policy'] || '') && !/googlesyndication|https:(?!\/\/)/.test(h['Content-Security-Policy']))
         && bad.length === 0, `_headers: play/game.html framed by the site only (SAMEORIGIN, frame-ancestors 'self', no ad hosts); every other page DENY ${bad.length ? 'NOT: ' + bad.join(' ') : ''}`);
+      // an unknown address: with X-Frame-Options off /*, the hosts must not fall back to the home (with its ads) there,
+      // so a root 404.html, with no ad code, answers it
+      const nf = fs.existsSync(path.join(DIST, '404.html')) ? fs.readFileSync(path.join(DIST, '404.html'), 'utf8') : '';
+      ok(/href="\/"/.test(nf) && !/ads\.js|adsbygoogle|googlesyndication|<iframe/.test(nf) && eff('/404.html')['X-Frame-Options'] === 'DENY',
+        `404.html: unknown addresses get a page with no ads and a link home, not the home (${nf ? 'present' : 'missing'})`);
     }
   }
 

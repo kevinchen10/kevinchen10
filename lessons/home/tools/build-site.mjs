@@ -148,9 +148,13 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
       k.addEventListener('click', function () { ${ADS_GAME ? 'top.location.href = new URL(LEARN, location.href).href' : 'location.href = LEARN'}; });
       row.parentNode.insertBefore(k, row.nextSibling);
     }${ADS_GAME ? `
-    // in the shell's frame, links that leave the game (the legal pages) open in the whole window
+    // in the shell's frame, links that leave the game open in the whole window; the game's own links
+    // (a teaser, Practice, the archive: play/game.html?..) stay in the frame, so the shell and its ads stay
     var links = document.querySelectorAll('a[href]:not([target])');
-    for (var i = 0; i < links.length; i++) links[i].target = '_top';` : ''}
+    for (var i = 0; i < links.length; i++) {
+      var p = new URL(links[i].href, location.href).pathname;
+      if (p.slice(-15) !== '/play/game.html' && p.slice(-10) !== '/play/game') links[i].target = '_top';
+    }` : ''}
   };
   new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
   add();
@@ -194,6 +198,34 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 </html>
 `;
     fs.writeFileSync(file, shell);
+    // X-Frame-Options leaves /* (see the header rules), and an address no file matches gets only /*'s headers.
+    // Without a root 404.html, Cloudflare Pages answers such an address with the home, ads and all, which
+    // any site could then frame. So unknown addresses get this page: no ads, no scripts, a link home.
+    fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0e">
+<title>Page not found · QuantL</title>
+${icon}
+<style>
+html,body{margin:0;min-height:100%;background:#0e0e0e;color:#ddd;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:32rem;margin:0 auto;padding:22vh 16px 0;text-align:center}
+h1{font-size:1.6rem;font-weight:600;color:#fff;margin:0 0 .5rem}
+a{color:#58C4DD}
+</style>
+</head>
+<body>
+<main>
+<h1>This page isn't here.</h1>
+<p>The address may be mistyped, or the page has moved.</p>
+<p><a href="/">Go to QuantL</a></p>
+</main>
+</body>
+</html>
+`);
   }
 }
 
@@ -369,11 +401,12 @@ const PAGE_TYPES = {
   // the game in the shell's frame (ads on): the game's policy, framed by the site itself only
   framedGame: { styleAttr: true, img: ['data:'], connect: ["'self'"], framedBy: "'self'" },
   gameShell: {},
+  notFound: { img: ['data:'] },
   legal: { font: ["'self'"], img: ['data:'] },
   lesson: { styleAttr: true, font: ['data:'] },
   guide: { styleAttr: true, font: ['data:'] },
 };
-const pageType = rel => rel === 'index.html' ? 'home' : rel === 'play/index.html' ? (ADS_GAME ? 'gameShell' : 'game')
+const pageType = rel => rel === 'index.html' ? 'home' : rel === '404.html' && ADS_GAME ? 'notFound' : rel === 'play/index.html' ? (ADS_GAME ? 'gameShell' : 'game')
   : rel === 'play/game.html' && ADS_GAME ? 'framedGame' : rel.startsWith('play/') ? 'legal'
   : /^learn\/[^/]+\/index\.html$/.test(rel) ? 'lesson' : /^learn\/[^/]+\/guide\.html$/.test(rel) ? 'guide' : null;
 // the policy as a list of directives; `header` adds what only a header can carry
@@ -621,7 +654,9 @@ ${ADS_GAME ? `- **The game's frame:** \`play/index.html\` is a black shell that 
   the ad policy above. \`play/game.html\` keeps the game's own policy, with no ad hosts, and is the one page
   that may be framed, by the site itself only: \`frame-ancestors 'self'\` and \`X-Frame-Options: SAMEORIGIN\`.
   One header can't come from two rules, so \`X-Frame-Options\` moves off \`/*\` and onto every other rule as
-  \`DENY\` (so it is missing from the list of \`/*\` headers above). The shell sets the frame going itself,
+  \`DENY\` (so it is missing from the list of \`/*\` headers above). An address no file matches gets only \`/*\`'s headers,
+  so the build adds a root \`404.html\` (no ads, no scripts, a link home): without it, Cloudflare Pages would
+  answer such an address with the home and its ads, with nothing to stop another site framing it. The shell sets the frame going itself,
   so the game still works when \`ads.js\` is blocked; links that leave the game open in the whole window.
 ` : ''}
 **The owner's launch check, on quantl.net with the real publisher ID:** open (1) the landing view after
