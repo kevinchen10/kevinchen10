@@ -77,3 +77,11 @@ test('summary: QSummary.validate finds no problem with the lesson summary', asyn
   assert.equal(ids.length, BEATS);
   assert.equal(w.window.QSummary.validate(w.window.LESSON_SUMMARY, ids).join(" | "), "");
 });
+
+test('guide: the general form is read in the order the graph moves: squeeze by b, then move by h, then stretch by a, then lift by k', async () => {
+  const { ctx, page } = await open();
+  const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
+  await ctx.close();
+  assert.match(text, /y = a·f\(b\(x − h\)\) \+ k\. As moves of the graph: squeeze by b, then move by h, then stretch or flip by a, then lift by k\./);
+  assert.doesNotMatch(text, /moves x by h, squeezes by b/, 'the old order (move, then squeeze) puts x²’s vertex at 0.5 for b = 2, h = 1');
+});

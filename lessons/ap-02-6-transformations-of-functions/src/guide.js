@@ -97,7 +97,7 @@
       teaser: 'The curves y = x² and y = √x in white, and y = x² + √x in lavender rising out of both.',
     },
     background: [
-      'The general form adds one more number: y = a·f(b(x − h)) + k. Read from the inside out, it moves x by h, squeezes by b, then stretches by a and lifts by k. The trap is f(bx − h): f(2x − 2) is f(2(x − 1)), a move 1 to the right, not 2.',
+      'The general form adds one more number: y = a·f(b(x − h)) + k. As moves of the graph: squeeze by b, then move by h, then stretch or flip by a, then lift by k. The trap is f(bx − h): f(2x − 2) is f(2(x − 1)), a move 1 to the right, not 2.',
       'A vertical stretch by a and a horizontal squeeze by b can look alike. For y = x² they are the same curve: (2x)² = 4x². For √x, √(4x) = 2√x. For most curves they differ.',
       'An odd function defined at 0 passes through the origin, because f(0) = −f(0) forces f(0) = 0. The sum of two even functions is even and of two odd ones is odd; the product of two odd functions is even.',
       'Every function defined on an interval symmetric about 0 is the sum of an even part and an odd part: (f(x) + f(−x))/2 and (f(x) − f(−x))/2. For h(x) = x² + 2x they are x² and 2x.',
