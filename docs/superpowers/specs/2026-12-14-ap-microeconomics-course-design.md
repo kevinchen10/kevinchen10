@@ -234,8 +234,8 @@ decide once that work has merged. Nothing about it is built here.
 
 ## How the course gets built
 
-Who does what (the owner's instruction): **Opus, at high effort, orchestrates, plans and reviews; Sonnet subagents
-write the code**, both the kit and the lessons, and the fixes.
+Who does what (the owner's instruction): **Opus at high effort orchestrates and plans; Opus at medium effort
+reviews; Sonnet subagents write the code**, both the kit and the lessons, and the fixes.
 
 1. **Chapter plan.** One plan, `docs/superpowers/specs/<date>-micro-unit-3-lessons-plan.md`, written by an Opus
    planning agent that reads all nine briefs. It follows the process doc: per lesson, the examples traced to brief lines,
@@ -273,18 +273,18 @@ write the code**, both the kit and the lessons, and the fixes.
 - **The pilot is lesson 4, *Firm Costs*, not lesson 3 as I first said.** It uses the riskiest part of the kit: seven
   curves from one schedule, MC crossing the minimums, two linked panels. Lesson 3 would test only one curve and its
   marginal.
-- Opus reviewers review; the owner named Sonnet for code and Opus for orchestration and planning, and review is
-  closer to planning.
 - No home or course-listing change in this work.
 
-## For the owner to decide
+## Decided by the owner
 
-- **How the pilot shows MC crossing AVC at its lowest point.** The salsa maker's numbers in the book give a U-shaped
+- **How the pilot shows MC crossing AVC at its lowest point (the owner chose the measured book figure).** The salsa maker's numbers in the book give a U-shaped
   ATC that MC crosses at its minimum, but their AVC rises in a straight line from the start and has no lowest point.
   The book shows the "realistic" curves (MC dipping, then rising; AVC U-shaped) only as an unnumbered figure.
-  Recommended: the salsa numbers build every curve and show MC meeting ATC at its minimum. Then the book's realistic
+  The salsa numbers build every curve and show MC meeting ATC at its minimum. Then the book's realistic
   figure is drawn with numbers measured off it (the process doc's "measurements on figures the book doesn't measure")
-  and the learner drags along it to see MC meet AVC at its minimum. *(Pending the owner's answer.)*
+  and the learner drags along it to see MC meet AVC at its minimum. The measured numbers are listed under "Not in the book" in the chapter plan, so
+  they stay visible and traceable.
+- **Reviewers are Opus at medium effort** (owner's instruction). Planning is Opus at high effort; code is Sonnet.
 
 ## Left to the builder
 
