@@ -35,7 +35,7 @@ test('AP.formTex writes the simplest form, each part in the color of what it con
 });
 
 // ---------------------------------------------------------------- browser
-const BEAT = { plane: 0, tween: 1, input: 2, recip: 3 };
+const BEAT = { plane: 0, tween: 1, input: 2, recip: 3, handle: 6 };
 const VPS = ['laptop125', 'phoneSide'];
 let browser, dir;
 before(async () => {
@@ -139,6 +139,36 @@ for (const vp of VPS) {
     for (let i = 0; i < 6; i++) await o.page.mouse.wheel(0, 2000);
     await frames(o.page);
     assert.ok(Math.abs((await cam(o.page)).s - 4) < 1e-9, `clamped at ${(await cam(o.page)).s}`);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`AP.pan: a wheel (or a touchpad pinch, ctrl+wheel) over a drag handle zooms the plane, never the page (${vp})`, async () => {
+    const o = await open(vp, BEAT.handle);
+    const at = await client(o.page, [1, 2]);
+    const top = await o.page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && e.getAttribute('data-pan') === null && e.tagName; }, at);
+    assert.ok(top, 'the handle, not the pan rect, is under the cursor');
+    await o.page.evaluate(() => { window.__wheel = []; window.addEventListener('wheel', (e) => window.__wheel.push(e.defaultPrevented)); });
+    const s0 = (await cam(o.page)).s;
+    await o.page.mouse.move(at[0], at[1]);
+    await o.page.mouse.wheel(0, -100);
+    await frames(o.page);
+    const s1 = (await cam(o.page)).s;
+    assert.ok(Math.abs(s1 / s0 - 1.2) < 1e-6, `zoomed ×${(s1 / s0).toFixed(4)}`);
+    await o.page.keyboard.down('Control');
+    await o.page.mouse.wheel(0, 100);
+    await o.page.keyboard.up('Control');
+    await frames(o.page);
+    assert.deepEqual(await o.page.evaluate(() => window.__wheel), [true, true], 'both wheels prevented: the browser never zooms the page');
+    assert.ok(Math.abs((await cam(o.page)).s - s0) < 1e-6, 'the pinch zoomed back out');
+    // the stage SVG outlives the beat: after two rebuilds one wheel still zooms ×1.2 once, not once per rebuild
+    await goto(o.page, BEAT.handle);
+    await goto(o.page, BEAT.handle);
+    const r0 = (await cam(o.page)).s;
+    await o.page.mouse.wheel(0, -100);
+    await frames(o.page);
+    assert.ok(Math.abs((await cam(o.page)).s / r0 - 1.2) < 1e-6, `after rebuilds: ×${((await cam(o.page)).s / r0).toFixed(4)}`);
+    assert.equal(await beatIdx(o.page), BEAT.handle);
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   });

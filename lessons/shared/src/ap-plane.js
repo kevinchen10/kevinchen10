@@ -29,8 +29,8 @@
 //     corner). Broken at asymptotes and domain edges, never bridged. DOM: [data-ap="curve"].
 //
 //   AP.pan(scene, { home [x0, y0, x1, y1], minUnit 8, maxUnit 400, insets, pad }) -> { el, reset() Anim, off() }
-//     The stage pans and zooms: drag (mouse or one finger) pans; the wheel zooms about the cursor (deltaY 100 = ×1.2); a pinch
-//     zooms about the fingers' midpoint. el is a transparent rect under everything on the plane, with tabindex 0, data-pan and
+//     The stage pans and zooms: drag (mouse or one finger) pans; the wheel anywhere on the stage SVG (over a handle or a box too)
+//     zooms about the cursor (deltaY 100 = ×1.2); a pinch zooms about the fingers' midpoint. el is a transparent rect under everything on the plane, with tabindex 0, data-pan and
 //     aria-label "Plane: drag to move, wheel or pinch to zoom"; while it has the focus (Tab, never a click), ← → ↑ ↓ pan 10% of
 //     the view, + (or =) and - zoom ×1.25 about the view's center and 0 resets. Those keys, wheel and touch events are
 //     preventDefault'ed: no page scroll, no browser zoom, and the player (which skips prevented keys) never changes the beat.
@@ -289,11 +289,16 @@
     listen('pointerup', up); listen('pointercancel', up); listen('lostpointercapture', up);
     // a click never takes the focus (Space and → keep moving the lesson on); Tab does
     listen('mousedown', (e) => e.preventDefault());
-    listen('wheel', (e) => {
+    // the wheel is caught on the whole stage, so a wheel (or a touchpad pinch, which is ctrl+wheel) over a drag handle, a curve
+    // or a box on the plane zooms the plane, never the browser's page; the listener drops itself once a rebuild took the rect
+    const wheel = (e) => {
+      if (!el.isConnected) { scene.svg.removeEventListener('wheel', wheel); return; }
+      if (!on) return;
       e.preventDefault();
       const k = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
       zoomAbout(local(e), Math.pow(1.2, -e.deltaY * k / 100));
-    }, { passive: false });
+    };
+    scene.svg.addEventListener('wheel', wheel, { passive: false });
     listen('touchstart', (e) => e.preventDefault(), { passive: false });
     listen('touchmove', (e) => e.preventDefault(), { passive: false });
     const P = { el };
@@ -315,7 +320,7 @@
     });
     listen('focus', () => { if (el.matches(':focus-visible')) mob.set({ stroke: GRAY, width: 2 }); });
     el.addEventListener('blur', () => mob.set({ stroke: 'none', width: 0 }));
-    P.off = () => { on = false; pts.clear(); mob.set({ hit: false }); el.setAttribute('tabindex', -1); };
+    P.off = () => { on = false; pts.clear(); scene.svg.removeEventListener('wheel', wheel); mob.set({ hit: false }); el.setAttribute('tabindex', -1); };
     return P;
   };
 

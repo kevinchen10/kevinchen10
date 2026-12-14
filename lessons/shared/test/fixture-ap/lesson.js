@@ -64,5 +64,15 @@
   });
   beat('after', async (ctx) => { ctx.say('Next.', 'Next.'); });
 
+  // a drag handle on the plane (as the lessons' explores have): the wheel over its hit circle still zooms the plane
+  beat('handle', async (ctx) => {
+    ctx.say('Drag.', 'Drag.');
+    ctx.frameNow(HOME);
+    const pl = AP.plane(ctx.scene);
+    const pan = AP.pan(ctx.scene, { home: HOME, minUnit: 4 });
+    const H = CH10.handle(ctx.scene, [1, 2], { id: 'fx' });
+    window.__t = { pl, pan, H };
+  });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();
