@@ -19,9 +19,9 @@
     ],
     hero: {
       viewBox: '0 0 470 300',
-      svg: `<path data-a="grid" d="${grid}" stroke="#888888" stroke-width="1" stroke-opacity="0.6" fill="none" style="opacity:0"/>
-        <g data-a="cafe" style="opacity:0"><path d="M${cx - 6.3} ${cy - 6.3} L${cx - 4.6} ${cy + 6.7} H${cx + 4.6} L${cx + 6.3} ${cy - 6.3}" stroke="#FFFFFF" stroke-width="2" fill="#000000"/><path d="M${cx + 6} ${cy - 3} a3.2 3.2 0 0 1 0 6.4" stroke="#FFFFFF" stroke-width="2" fill="none"/></g>
-        ${corners.map(([x, y], k) => `<circle data-a="c${k}" cx="${px(x)}" cy="${py(y)}" r="5.5" fill="#58C4DD" style="opacity:0"/>`).join('')}
+      svg: `<path data-a="grid" d="${grid}" stroke="#888888" stroke-width="1" stroke-opacity="0.6" fill="none"/>
+        <g data-a="cafe"><path d="M${cx - 6.3} ${cy - 6.3} L${cx - 4.6} ${cy + 6.7} H${cx + 4.6} L${cx + 6.3} ${cy - 6.3}" stroke="#FFFFFF" stroke-width="2" fill="#000000"/><path d="M${cx + 6} ${cy - 3} a3.2 3.2 0 0 1 0 6.4" stroke="#FFFFFF" stroke-width="2" fill="none"/></g>
+        ${corners.map(([x, y], k) => `<circle data-a="c${k}" cx="${px(x)}" cy="${py(y)}" r="5.5" fill="#58C4DD"/>`).join('')}
         <circle data-a="circle" pathLength="1" cx="${cx}" cy="${cy}" r="${5 * s}" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>`,
       steps: [['grid', 'fade', 0, 400], ['cafe', 'fade', 300, 300],
         ...corners.map((c, k) => [`c${k}`, 'pop', 650 + k * 95, 220]),

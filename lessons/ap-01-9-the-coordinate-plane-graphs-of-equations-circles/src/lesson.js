@@ -185,7 +185,7 @@
   // ================================================================== the hook: a café on a street grid
   beat('city', {
     learn: 'Streets and avenues form a grid one block apart. Mia lives at 2nd Street and 3rd Avenue, exactly 5 blocks from the café in a straight line.',
-    teach: 'Find Mia\'s home, Leo\'s home and the café.',
+    teach: 'Find the two homes and the café.',
     ask: 'Where are the café and the two homes?',
     answer: 'The café is at 6th St & 6th Ave; Mia\'s home at 2nd St & 3rd Ave, 5 blocks from the café in a straight line; Leo\'s at 10th St & 9th Ave.',
   }, async (ctx) => {
@@ -230,7 +230,7 @@
   const ROMAN = [['I', [4, 5]], ['II', [-4, 5]], ['III', [-4, -4]], ['IV', [4, -4]]];
   beat('plane', {
     learn: 'Number streets across and avenues up from 0: each corner gets an address (x, y). Run the lines on past 0: the coordinate plane.',
-    teach: 'Watch the city become the coordinate plane.',
+    teach: 'Watch the streets become axes.',
     ask: 'What do the two numbers of (2, 3) tell you?',
     answer: 'x = 2 is how far across from the y-axis, y = 3 how far up from the x-axis. The axes split the plane into four quadrants, I to IV.',
   }, async (ctx) => {
