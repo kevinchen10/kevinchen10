@@ -245,15 +245,28 @@ ol.qs-keep li { margin: 0 0 9px; }
 .qs-chips { display: flex; gap: 4px; padding: 0 3px; min-height: 18px; }
 .qs-chip { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; color: #000; }
 .qs-chip.right { background: #83C167; } .qs-chip.wrong { background: #FC6255; }
-.qs-lower { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 40px; margin-top: 28px; }
+.qs-lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px; }
+.qs-lower > [data-a="ledger"] { max-width: 900px; }
 .qs-ledger { width: 100%; border-collapse: collapse; font-size: 16px; }
 .qs-ledger td { padding: 6px; border-top: 1px solid #262626; vertical-align: middle; }
 .qs-ledger .q { color: #dddddd; }
-.qs-ledger .g { color: #FFFF00; white-space: nowrap; }
-.qs-ledger .t { color: #58C4DD; white-space: nowrap; }
+.qs-ledger .g { color: #FFFF00; max-width: 16em; }
+.qs-ledger .t { color: #58C4DD; max-width: 16em; }
 .qs-ledger .m { width: 1.4em; text-align: center; }
 .qs .ok { color: #83C167; } .qs .no { color: #FC6255; }
 .qs-ledger button { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 15px; white-space: nowrap; min-height: 32px; }
+/* narrow screens: a row stacks, the question on its own line, then the answers, "See why" beside them */
+@media (max-width: 700px) {
+  .qs-ledger, .qs-ledger tbody { display: block; }
+  .qs-ledger tr { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; grid-template-areas: "m q q" "m g go" "m t t"; column-gap: 8px; border-top: 1px solid #262626; padding: 8px 0; }
+  .qs-ledger td { display: block; border-top: 0; padding: 2px 0; max-width: none; }
+  .qs-ledger td.m { grid-area: m; width: auto; }
+  .qs-ledger td.q { grid-area: q; }
+  .qs-ledger td.g { grid-area: g; align-self: center; }
+  .qs-ledger td.t { grid-area: t; }
+  .qs-ledger td.t:empty { display: none; }
+  .qs-ledger td:last-child { grid-area: go; align-self: center; }
+}
 .qs-score { font-size: 16px; color: #dddddd; margin: 0 0 6px; }
 .qs-next { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 16px; }
 .qs-next a { border: 1px solid #FFFFFF; border-radius: 999px; padding: 8px 18px; min-height: 42px; display: inline-flex; align-items: center; color: #FFFFFF; text-decoration: none; }
