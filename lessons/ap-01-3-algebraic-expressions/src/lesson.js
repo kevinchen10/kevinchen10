@@ -942,8 +942,10 @@
     const tc = chainOf(S.eq, 't', `\\dfrac{${ex('x^2 - 9')}}{x - 3}`);
     await ctx.play(tc.add());
     await ctx.play(tc.step('\\dfrac{(x + 3)(x - 3)}{x - 3}', { key: [['x - 3', 'x - 3']], runTime: 1.4 }));
-    // a gray question mark just right of the whole line, clear of its last parenthesis
-    const q = new Label('?', { space: 'hud', align: 'left', at: () => { const r = S.eq.rect('t'); return [r.x + r.w + 14 * ctx.uiScale, r.y + r.h / 2]; }, size: ctx.narrow ? 30 : 38, color: K.muted, z: 20 });
+    // a gray question mark just right of the whole line, clear of its last parenthesis; on a phone the right of the line is
+    // the Continue zone, so it goes centered under the line
+    const at = () => { const r = S.eq.rect('t'); return ctx.narrow ? [r.x + r.w / 2, r.y + r.h + 26 * ctx.uiScale] : [r.x + r.w + 14 * ctx.uiScale, r.y + r.h / 2]; };
+    const q = new Label('?', { space: 'hud', align: ctx.narrow ? 'center' : 'left', at, size: ctx.narrow ? 30 : 38, color: K.muted, z: 20 });
     await ctx.play(Write(q, { runTime: 0.6 }));
   });
 

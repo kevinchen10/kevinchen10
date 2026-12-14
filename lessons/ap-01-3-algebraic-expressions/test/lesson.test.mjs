@@ -336,9 +336,13 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     const q = await o.page.evaluate(() => {
       const vis = [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && e.getClientRects().length);
       const line = vis.find((e) => /x−3/.test(e.textContent)), mark = vis.find((e) => e.textContent.trim() === '?');
-      return line && mark ? { line: line.getBoundingClientRect().right, q: mark.getBoundingClientRect().left, w: innerWidth, qr: mark.getBoundingClientRect().right } : null;
+      if (!line || !mark) return null;
+      const nx = document.getElementById('next').getBoundingClientRect(), m = mark.getBoundingClientRect(), l = line.getBoundingClientRect();
+      const hit = (a, b, pad) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
+      return { onLine: hit(m, l, 4), inNext: hit(m, nx, 0), inside: m.left >= 0 && m.right <= innerWidth, right: m.left >= l.right, w: innerWidth };
     });
-    assert.ok(q && q.q >= q.line + 4 && q.qr <= q.w, JSON.stringify(q));
+    // right of the line on a laptop; under it on an upright phone, where the right of the line is the Continue zone
+    assert.ok(q && !q.onLine && !q.inNext && q.inside && q.right === (vp !== PHONE), JSON.stringify(q));
     const ans = await o.page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'teaser').guide.answer);
     assert.match(ans, /canceled/); assert.doesNotMatch(ans, /cancelled/);
     assert.deepEqual(o.errors, []);

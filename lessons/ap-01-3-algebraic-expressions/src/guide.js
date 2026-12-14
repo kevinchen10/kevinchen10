@@ -98,7 +98,7 @@
       'four-strips': 'The field again, its sides now b and the strip x; b² and the lavender (b − 2x)² fly into b² − (b − 2x)²; under it = (b − (b − 2x))(b + (b − 2x)), then = 2x(2b − 2x) = 4x(b − x): three lines. The strip splits into four pieces that pull apart, each labeled x(b − x), upright: the two lying pieces carry theirs, the two standing ones have theirs past their free ends on short gray leaders.',
       resolve: 'The field with its four pieces labeled 5 · 45; beside it 50² − 40² = (50 − 40)(50 + 40), going on under it = 10 · 90 = 900 in blue; 4 · 5 · 45 = 900; the four corners fill gray with the note 4 · 25 = 100; the three boxes return with the saved pick, "900 square feet" framed blue.',
       takeaway: 'A numbered list of the three points to keep: like terms, multiplying term by term with the special products, and factoring backward.',
-      teaser: '(x² − 9)/(x − 3) writes, and goes on = (x + 3)(x − 3)/(x − 3); a gray question mark just right of the line.',
+      teaser: '(x² − 9)/(x − 3) writes, and goes on = (x + 3)(x − 3)/(x − 3); a gray question mark just right of the line (on an upright phone, centered under it).',
     },
     background: [
       'Multiplying a binomial by a trinomial: (2x + 1)(x² − 3x + 5) = 2x³ − 5x² + 7x + 5, by distributing 2x and then 1, or in a table that lines up like terms. (Our numbers; use your own.)',
