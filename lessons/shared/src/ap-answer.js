@@ -18,7 +18,8 @@
 //     On a coarse pointer (a phone) the box never takes the focus by itself.
 //     The promise also carries, at once:
 //       insets: { right } (a laptop or a phone held sideways: a side panel at the stage's right, inside the edge zone) or
-//               { bottom } (a phone held upright: docked at the bottom, above the subtitle). Frame the figure with
+//               { bottom } (a phone held upright: docked at the bottom, above the subtitle, anchored by its bottom; the
+//               message keeps room for a two-line hint). Frame the figure with
 //               ctx.frameNow(region, { insets }) so it stays clear of the block.
 //       el (the block), fill(text, { judge }) (types text into the box; judge: true also judges it), lock().
 //     Rebuilding the beat (Back, a resize, an instant replay) after a right answer shows it right again, without waiting.
@@ -208,9 +209,10 @@
     let insets;
     scene.labels.append(el);
     if (place === 'dock') {
-      Object.assign(el.style, { left: L + 'px', width: (W - L - R) + 'px' });
+      // anchored by its bottom, just above the subtitle: a hint longer than the two lines the message keeps grows the block
+      // up over the figure, never down under the subtitle or off the screen
+      Object.assign(el.style, { left: L + 'px', width: (W - L - R) + 'px', top: 'auto', bottom: B + 'px' });
       const h = el.offsetHeight;
-      el.style.top = Math.max(T, H - B - h) + 'px';
       insets = { bottom: h + gap };
     } else {
       const width = place === 'side' ? Math.round(W * 0.46) : Math.round(300 * (ctx.uiScale || 1));

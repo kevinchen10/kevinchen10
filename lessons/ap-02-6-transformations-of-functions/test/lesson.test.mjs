@@ -162,6 +162,32 @@ test('laptop: "your-turn" locks Continue; typing keeps the beat; a typed right a
   await ctx.close();
 });
 
+// I2: an upright phone, the real subtitle: a wrong answer's two-line hint must not push the keypad under the subtitle (learning)
+// or off the screen (teaching, where Show answer is the last row)
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): "your-turn" after a two-line hint keeps every key on screen and clear of the subtitle`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    await goTo(o.page, await idx(o.page, 'your-turn'));
+    await settle(o.page);
+    for (const k of ['2', '−', '√', 'x', '−', '3', ')', 'check']) await o.page.tap(`.ap-keys [data-key="${k}"]`);
+    await o.page.waitForTimeout(150);
+    const r = await o.page.evaluate((m) => {
+      const say = document.querySelector('.ap-ans .ap-say');
+      const band = m === 'teach' ? document.getElementById('direction') : document.querySelector('#caption .cap');
+      const b = band && band.textContent.trim() ? band.getBoundingClientRect() : null;
+      const keys = [...document.querySelectorAll('.ap-keys .k')].map((k) => { const q = k.getBoundingClientRect(); return { key: k.dataset.key, top: q.top, bottom: q.bottom, left: q.left, right: q.right }; });
+      return { lines: say ? say.getClientRects().length : 0, vh: innerHeight, band: b && { top: b.top, bottom: b.bottom, left: b.left, right: b.right }, keys };
+    }, mode);
+    assert.ok(r.lines >= 2, `the hint wraps (${r.lines})`);
+    for (const k of r.keys) {
+      assert.ok(k.top >= 0 && k.bottom <= r.vh + 0.5, `key ${k.key} off screen: ${k.top}..${k.bottom} of ${r.vh}`);
+      if (r.band) assert.ok(k.bottom <= r.band.top + 0.5 || k.top >= r.band.bottom || k.right <= r.band.left || k.left >= r.band.right, `key ${k.key} (${k.top}..${k.bottom}) under the ${mode === 'teach' ? 'direction line' : 'subtitle'} (${r.band.top}..${r.band.bottom})`);
+    }
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
 test('phone sideways: "your-turn" by the keypad: 2 − √ x + 3 ) and Check', async () => {
   const { ctx, page, errors } = await at(SIDE, 'your-turn');
   assert.equal(await nextLocked(page), true);

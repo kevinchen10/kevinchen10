@@ -263,6 +263,34 @@ test('teaching mode: Show answer fills the box and judges it', async () => {
   await l.ctx.close();
 });
 
+// I2: on an upright phone a wrong answer's hint wraps to two lines; the docked block must keep its keys on screen, clear of the
+// subtitle (learning) or the direction line (teaching), and still clear of the framed figure
+for (const vpName of ['phone', 'phone360']) for (const mode of ['learn', 'teach']) {
+  test(`layout (${vpName}, ${mode}): after a two-line hint the keypad stays on screen, clear of the subtitle and the figure`, async () => {
+    const o = await open(vpName, mode);
+    for (const k of ['2', '−', '√', 'x', '−', '3', ')', 'check']) await tapKey(o, k);
+    assert.match(await msg(o.page), /✗ It starts at x = −3/);
+    const lines = await o.page.evaluate(() => { const m = document.querySelector('.ap-ans .ap-say'); return m.getClientRects().length; });
+    assert.ok(lines >= 2, `the hint wraps (${lines} line)`);
+    const W = await o.page.evaluate(() => { const r = scene.svg.getBoundingClientRect(), a = scene.cam.toScreen([-4, 3]), b = scene.cam.toScreen([3, -1]); return { x: r.x + a[0], y: r.y + a[1], w: b[0] - a[0], h: b[1] - a[1] }; });
+    const vh = await o.page.evaluate(() => innerHeight);
+    const band = await o.page.evaluate((m) => {
+      const e = m === 'teach' ? document.getElementById('direction') : document.querySelector('#caption .cap') || document.getElementById('caption');
+      if (!e || !e.textContent.trim()) return null;
+      const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height };
+    }, mode);
+    const keys = await o.page.evaluate(() => [...document.querySelectorAll('.ap-keys .k')].map((k) => { const r = k.getBoundingClientRect(); return { key: k.dataset.key, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+    for (const r of keys) {
+      assert.ok(r.y >= 0 && r.y + r.h <= vh + 0.5, `key ${r.key} off screen: ${JSON.stringify(r)} (screen ${vh} px tall)`);
+      if (band) assert.ok(!overlap(r, band), `key ${r.key} ${JSON.stringify(r)} under the ${mode === 'teach' ? 'direction line' : 'subtitle'} ${JSON.stringify(band)}`);
+    }
+    const box = await rect(o.page, '.ap-ans');
+    assert.ok(!overlap(box, W), `the block ${JSON.stringify(box)} covers the figure ${JSON.stringify(W)}`);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
 for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360', 'laptop125']) {
   test(`layout (${vpName}): the keypad and box clear the zones and the framed world box [−4, −1, 3, 3] (Review Focus 4)`, async () => {
     const o = await open(vpName);

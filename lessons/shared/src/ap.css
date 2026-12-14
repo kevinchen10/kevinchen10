@@ -34,6 +34,7 @@
 /* a phone held upright: docked at the bottom, compact */
 #labels .ap-ans.ap-dock { font-size: 16px; gap: 4px; }
 #labels .ap-ans.ap-dock .ap-ans-in { height: 36px; font-size: 18px; }
+#labels .ap-ans.ap-dock .ap-msg { min-height: 2.6em; } /* two lines: a wrong answer's hint, without moving the keys */
 #labels .ap-ans.ap-dock .ap-keys { grid-auto-rows: 38px; gap: 3px 4px; margin-top: 2px; }
 #labels .ap-ans.ap-dock .ap-keys .k { font-size: 17px; }
 #labels .ap-ans.ap-dock .ap-keys .k.ap-wide { font-size: 15px; }

@@ -24,6 +24,20 @@ const BOXES = {
 // the keypad, key by key, then Check
 const keys = (list) => async (h) => { for (const k of [...list, 'check']) await h.clickSel(`.ap-keys [data-key="${k}"]`); };
 
+// every key of the answer's keypad on screen and clear of the subtitle (learning) or the direction line (teaching): []
+// when they are, else what is wrong
+const keypadClear = (page) => page.evaluate(() => {
+  const out = [], vh = innerHeight;
+  const bands = [document.querySelector('#caption .cap'), document.getElementById('direction')]
+    .filter((e) => e && e.textContent.trim() && e.getClientRects().length).map((e) => [e.id || 'subtitle', e.getBoundingClientRect()]);
+  for (const k of document.querySelectorAll('.ap-keys .k')) {
+    const r = k.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > vh + 0.5) out.push(`key ${k.dataset.key} off the screen (${Math.round(r.top)}..${Math.round(r.bottom)} of ${vh})`);
+    for (const [name, b] of bands) if (r.bottom > b.top + 0.5 && r.top < b.bottom && r.right > b.left && r.left < b.right) out.push(`key ${k.dataset.key} under the ${name === 'direction' ? 'direction line' : 'subtitle'}`);
+  }
+  return [...new Set(out)];
+});
+
 async function drags(h, steps, label) {
   for (let k = 0; k < steps.length; k++) {
     await h.drag(steps[k][0], steps[k][1]);
@@ -54,13 +68,16 @@ export default {
     'order-guess': pick('diff', 'same'),
     'your-turn': {
       right: keys(['2', '−', '√', 'x', '+', '3', ')']),
-      // a wrong try first (x, then Check: a cross and the fallback hint), then the right one; check.mjs needs Continue open
-      // at the end of an explore's act, so the wrong path ends right
+      // a wrong try first (2 − √(x − 3), then Check: a cross and its hint, two lines on an upright phone), then the right one;
+      // check.mjs needs Continue open at the end of an explore's act, so the wrong path ends right
       wrong: async (h) => {
-        await keys(['x'])(h);
+        const slip = ['2', '−', '√', 'x', '−', '3', ')'];
+        await keys(slip)(h);
         if (!(await h.locked())) h.problem('your-turn: Continue opened after a wrong answer');
         if (!/✗/.test(await h.screenText())) h.problem('your-turn: no cross after a wrong answer');
-        await h.clickSel('.ap-keys [data-key="⌫"]');
+        for (const p of await keypadClear(h.page)) h.problem(`your-turn: after the hint, ${p}`);
+        const n = await h.page.evaluate(() => document.querySelector('.ap-ans-in').value.length); // √ types two characters, "√("
+        for (let i = 0; i < n; i++) await h.clickSel('.ap-keys [data-key="⌫"]');
         await keys(['2', '−', '√', 'x', '+', '3', ')'])(h);
       },
     },
