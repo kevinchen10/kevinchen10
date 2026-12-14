@@ -54,6 +54,14 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   await ctx.close();
 });
 
+test('guide: the background gives the eclipse length as about seven minutes at most', async () => {
+  const { ctx, page } = await open();
+  const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
+  assert.match(text, /about seven minutes at the most/);
+  assert.doesNotMatch(text, /seven and a half/);
+  await ctx.close();
+});
+
 test('guide: step numbers point at real steps and ascend; no external links', async () => {
   const { ctx, page } = await open();
   const n = await page.evaluate(() => window.LESSON.beats.length);
