@@ -1,2 +1,2 @@
-{ "title": "The Volume of a Prism", "scripts": ["../shared/src/ch15.js", "src/figures.js", "src/lesson.js"],
+{ "title": "The Volume of a Prism", "scripts": ["../shared/src/ch15.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["../shared/src/ch15.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
