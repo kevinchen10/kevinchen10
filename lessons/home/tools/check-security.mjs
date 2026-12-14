@@ -229,7 +229,13 @@ try {
       ok(problems.length === before, `${label}${problems.length > before ? ':\n        ' + problems.slice(before).join('\n        ') : ''}`);
     };
     // the game's own document: the shell's frame when the game's ads are on, else the page itself
-    const G = () => (ADS.on && ADS.game && page.frames().find(f => /\/play\/game(\.html)?$/.test(new URL(f.url()).pathname))) || page;
+    // (the frame only: a top-level play/game.html would mean the game had left the shell)
+    const G = () => {
+      if (!(ADS.on && ADS.game)) return page;
+      const f = page.frames().find(f => f.parentFrame() && /\/play\/game(\.html)?$/.test(new URL(f.url()).pathname));
+      if (!f) throw new Error(`the game is not in the shell's frame (top ${page.url()})`);
+      return f;
+    };
     const clickIf = async (sel, root = page) => { const l = root.locator(sel).first(); return !!(await l.count() && await l.isVisible() && await l.click({ timeout: 5000 }).then(() => true, () => false)); };
 
     // the home and its views; seeded progress so the progress bars (style attributes) and dots show
