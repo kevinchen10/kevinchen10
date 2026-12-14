@@ -276,7 +276,7 @@
     return { all: [face, ...seen, ...hidden, l, h, w], show: () => LaggedStart([Create(face, { runTime: 0.8 }), Create(seen, { runTime: 0.6 }), Create(hidden, { runTime: 0.6 }), Write(l, { runTime: 0.4 }), Write(h, { runTime: 0.4 }), Write(w, { runTime: 0.4 })], { lagRatio: 0.3 }) };
   }
   beat('solve-for', {
-    learn: 'A formula is an equation too. To solve A = 2lw + 2wh + 2lh for h, treat the other letters as numbers: gather the h terms, factor h out, divide.',
+    learn: 'A formula is an equation too. Solve A = 2lw + 2wh + 2lh for h like any equation: gather the h terms, factor h out, divide.',
     teach: 'Watch h come out as a common factor.',
     ask: 'Solve A = 2lw + 2wh + 2lh for h.',
     answer: 'h = (A − 2lw)/(2w + 2l): subtract 2lw, factor h out of 2wh + 2lh, then divide by 2w + 2l.',
@@ -410,7 +410,7 @@
   });
 
   beat('complete-area', {
-    learn: 'x² + 10x is a square with two 5x strips and its corner missing. The corner is 5 by 5: add 25 and you have (x + 5)².',
+    learn: 'x² + 10x is a square with two 5x strips and its corner missing. The corner is 5 by 5: add 25 and you have (x\u00a0+\u00a05)².',
     teach: 'Watch the missing corner fill in.',
     ask: 'Why is the number to add the square of half the coefficient of x?',
     answer: 'Split bx into two strips b/2 wide along a side of x²; the square they nearly make is missing a (b/2)-by-(b/2) corner, so adding (b/2)² completes (x + b/2)².',
