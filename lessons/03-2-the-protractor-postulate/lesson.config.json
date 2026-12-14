@@ -1,2 +1,2 @@
-{ "title": "The Protractor Postulate", "scripts": ["src/landing.js", "src/figures.js", "src/lesson.js"],
+{ "title": "The Protractor Postulate", "scripts": ["src/landing.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/landing.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
