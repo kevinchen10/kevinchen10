@@ -882,7 +882,9 @@
     await ctx.play(FIG.fade(S.h4.mobs, 0.3));
     const w = options(ctx, COUNT);
     w.setDraft(S.cGuess); w.lock();
-    await ctx.play(cam(ctx, WD.whole, ins(S.eq.inset(), { bottom: w.inset().bottom }), 1.8));
+    // on a phone the window opens further left, so the pair's reading clears the Back zone at the left edge
+    const box = ctx.narrow ? [-4, WD.whole[1], WD.whole[2], WD.whole[3]] : WD.whole;
+    await ctx.play(cam(ctx, box, ins(S.eq.inset(), { bottom: w.inset().bottom }), 1.8));
     const s = X.hook.sols;
     S.sd = s.map((x) => dot([x, 0], K.truth, 6, 'sol'));
     // the pair at the origin reads above the axis, left of the y-axis, where no graph runs
