@@ -59,7 +59,7 @@
       Poly([[8.5, 0.9], [8.5, 1.9], [9.1, 1.9], [9.1, 0.9]], { stroke: K.text, width: 2, z: 4 })];
     const shopName = new E.Label('\\text{grocery chain}', { at: [8.8, 0.45], size: sz, color: K.muted, z: 22 });
     const arrows = [[5.5, 3.2, 7.5, 2.9], [5.5, 2.2, 7.5, 2.1], [5.5, 1.2, 7.5, 1.4]].map(([x0, y0, x1, y1]) => arrow([x0, y0], [x1, y1], K.muted));
-    const tag = new E.Label('\\mathrm{\\$18\\ a\\ bushel}', { at: [6.45, 5.0], size: sz + 1, color: K.pink, z: 22 });
+    const tag = new E.Label('\\mathrm{\\$18\\ a\\ bushel}', { at: [6.45, ctx.narrow ? 5.6 : 5.0], size: sz + 1, color: K.pink, z: 22 });
     const A = { farms, shop, shopName, arrows, tag };
     A.parts = { farms: farms.flat(), shop: [...shop, shopName], arrows: arrows.flat(), tag: [tag] };
     A.mobs = [...A.parts.farms, ...A.parts.shop, ...A.parts.arrows, tag];
@@ -74,8 +74,9 @@
 
   // the hook question: a gray arrow runs down from the price tag to a gray "?"
   F.slide = (ctx) => {
-    const a = arrow([6.45, 4.65], [6.45, 4.1], K.muted, 2);
-    const q = new E.Label('?', { at: [6.45, 3.75], size: ctx.narrow ? 20 : 24, color: K.muted, z: 22 });
+    // on a phone the tag's words are taller than the world gap, so the arrow starts lower and the mark is bigger
+    const a = ctx.narrow ? arrow([6.45, 5.0], [6.45, 4.58], K.muted, 2) : arrow([6.45, 4.65], [6.45, 4.1], K.muted, 2);
+    const q = new E.Label('?', { at: [6.45, ctx.narrow ? 3.98 : 3.75], size: ctx.narrow ? 28 : 24, color: K.muted, z: 22 });
     return { mobs: [...a, q], show: () => AnimGroup([...a.map((m) => Create(m, { runTime: 0.6 })), FadeIn(q, { runTime: 0.6 })]) };
   };
 
@@ -91,25 +92,38 @@
       dots.push(d);
     }
     const ring = new Arc([lit.p[0], lit.p[1]], 0.2, 0, 360, { stroke: K.text, width: 2, z: 6 });
-    const same = new E.Label('\\text{same tomatoes}', { at: [5, 5.55], size: sz + 1, color: K.text, z: 22 });
+    const same = new E.Label('\\text{same tomatoes}', { at: [ctx.narrow ? 5 : 2.6, ctx.narrow ? 5.4 : 5.55], size: sz + 1, color: K.text, z: 22 });
+    const free = new E.Label('\\text{free to start or quit}', { at: [ctx.narrow ? 5 : 7.2, ctx.narrow ? 6.5 : 5.55], size: sz + 1, color: K.text, z: 22 });
     const one = new E.Label('\\text{one of hundreds}', { at: [lit.p[0], 0.72], size: sz + 1, color: K.text, z: 22 });
-    const A = { dots, lit, ring, same, one };
-    A.mobs = [...dots, ring, same, one];
-    A.show = () => Succession([LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.01, runTime: 1.6 }), AnimGroup([Create(ring, { runTime: 0.6 }), FadeIn(same, { runTime: 0.6 }), FadeIn(one, { runTime: 0.6 })])]);
+    const A = { dots, lit, ring, same, free, one };
+    A.mobs = [...dots, ring, same, free, one];
+    A.show = () => Succession([LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.01, runTime: 1.6 }), AnimGroup([Create(ring, { runTime: 0.6 }), FadeIn(same, { runTime: 0.6 }), FadeIn(free, { runTime: 0.6 }), FadeIn(one, { runTime: 0.6 })])]);
     return A;
+  };
+
+  // a boxed tag over the farm, its box sized from the label's own width (px, so it holds the words at every screen and mode); the stem
+  // runs down to the farm. A strike line can cross the words.
+  F.tag = (ctx, tex, color, at, stemTo) => {
+    const sz = ctx.narrow ? 16 : 20, u = ctx.uiScale || 1;
+    const lab = new E.Label(tex, { at, size: sz, color, z: 22 });
+    const m = root.W.measure(tex, { tex: true, size: sz * u });
+    const hw = m.w / 2 + 12 * u, hh = m.h / 2 + 7 * u;
+    const box = root.W.rectMob([0, 0, 1, 1], { stroke: color, width: 2, z: 6 });
+    box.addUpdater(() => { const [x, y] = lab.point(); box.pts = [[x - hw, y - hh], [x + hw, y - hh], [x + hw, y + hh], [x - hw, y + hh]]; });
+    const stem = new E.PathMob([[0, 0], [0, 1]], { space: 'hud', stroke: color, width: 1.6, z: 6, cap: 'butt' });
+    stem.addUpdater((mob, scene) => { const [x, y] = lab.point(), y1 = scene.cam.toScreen(stemTo)[1]; stem.pts = [[x, y + hh], [x, Math.max(y + hh, y1)]]; });
+    const strike = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: K.muted, width: 2.4, z: 23, cap: 'butt' });
+    strike.addUpdater(() => { const [x, y] = lab.point(); strike.pts = [[x - hw + 6 * u, y], [x + hw - 6 * u, y]]; });
+    return { lab, box, stem, strike, mobs: [lab, box, stem] };
   };
 
   // one farm with a price tag over it (the "$19?" and "$17?" asks); sits where the firm's graph will go
   F.askFarm = (ctx) => {
-    const sz = ctx.narrow ? 16 : 20;
     const farm = farmAt(3.3, 0.45, 2.0);
-    const tagBox = Poly([[3.0, 3.3], [6.4, 3.3], [6.4, 4.3], [3.0, 4.3]], { closed: true, stroke: K.guess, width: 2, z: 6 });
-    const tagLine = Line([4.7, 3.3], [4.7, 2.85], { stroke: K.guess, width: 1.6, z: 6 });
-    const tag = new E.Label('\\text{asks }\\$19\\,?', { at: [4.7, 3.8], size: sz, color: K.guess, z: 22 });
-    const strike = Line([3.2, 3.8], [6.2, 3.8], { stroke: K.muted, width: 2.4, z: 23 });
-    const A = { farm, tagBox, tagLine, tag, strike };
-    A.mobs = [...farm, tagBox, tagLine, tag];
-    A.show = () => Succession([AnimGroup(farm.map((m) => Create(m, { runTime: 0.7 }))), AnimGroup([Create(tagBox, { runTime: 0.5 }), Create(tagLine, { runTime: 0.4 }), FadeIn(tag, { runTime: 0.5 })])]);
+    const t = F.tag(ctx, '\\text{asks }\\$19\\,?', K.guess, [4.7, 4.3], [4.7, 2.5]);
+    const A = { farm, tag: t.lab, tagBox: t.box, tagLine: t.stem, t };
+    A.mobs = [...farm, ...t.mobs];
+    A.show = () => Succession([AnimGroup(farm.map((m) => Create(m, { runTime: 0.7 }))), AnimGroup([FadeIn(t.box, { runTime: 0.5 }), FadeIn(t.stem, { runTime: 0.4 }), FadeIn(t.lab, { runTime: 0.5 })])]);
     return A;
   };
 

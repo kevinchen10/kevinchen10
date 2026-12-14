@@ -4,7 +4,7 @@
   window.LESSON_SUMMARY = {
     key: `<span class="c-pink">P</span> = <span class="c-pink">MR</span> = <span class="c-gold">MC</span><br><span style="font-size:.72em">Profit per unit = <span class="c-pink">P</span> − <span class="c-teal">ATC</span></span>`,
     keep: [
-      'A price taker’s demand is flat at the market price, so <span class="c-pink">P</span> = <span class="c-pink">MR</span>.',
+      'Many small sellers of identical goods, free to enter and exit, are price takers: demand is flat at the market price, so <span class="c-pink">P</span> = <span class="c-pink">MR</span>.',
       'It produces where <span class="c-pink">P</span> = <span class="c-gold">MC</span>, as <span class="c-gold">MC</span> rises through the price.',
       'It profits when <span class="c-pink">P</span> &gt; <span class="c-teal">ATC</span>; profit runs out at the bottom of <span class="c-teal">ATC</span>.',
     ],

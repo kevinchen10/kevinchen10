@@ -11,7 +11,7 @@
   const S = {};
   const beats = [];
   // a caption's "$" pairs open and close a formula, so each dollar amount is set as a one-symbol formula: $18 becomes $\char"24 18$
-  const dl = (s) => (typeof s === 'string' ? s.replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)/g, (m, n) => `$\\char"24 ${n}$`) : s);
+  const dl = (s) => (typeof s === 'string' ? s.replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)/g, (m, n) => `$\\char"24 ${n.replace(/,/g, '{,}')}$`) : s);
   const say = (ctx, a, b) => ctx.say(dl(a), dl(b));
   const beat = (id, guide, run) => beats.push({ id, guide: Object.fromEntries(Object.entries(guide).map(([k, v]) => [k, dl(v)])), run });
   beats.push(root.Q.beat()); // the opening quote
@@ -51,7 +51,7 @@
     if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
   }
   const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 1 }, o));
-  const cardOf = (ctx, c, o = {}) => CH10.card(ctx.scene, c, Object.assign({ place: ctx.narrow ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 }, o));
+  const cardOf = (ctx, c, o = {}) => CH10.card(ctx.scene, c, Object.assign({ place: ctx.narrow ? 'top' : 'bottom', width: ctx.narrow ? Math.min(560, Math.floor(ctx.size.w / ctx.uiScale) - 24) : 640 }, o));
   const lab = (s, at, o = {}) => new Label(s, Object.assign({ at, size: 16, color: K.muted, z: 22 }, o));
   const txt = (ctx, s, at, o = {}) => new Label(s, Object.assign({ at, size: sizeOf(ctx, 16, 13), color: K.muted, z: 22 }, o));
   // an instant version of an object's show(): the exact final state, nothing animated
@@ -103,11 +103,12 @@
     S.S = SCH;
     S.ax = firmAxes(ctx);
     S.mc = S.ax.curve('mc', { schedule: SCH });
-    S.pl = priceLine(ctx, o.short ? { p: o.p ?? 18, label: '\\mathrm{P}' } : { p: o.p ?? 18 });
-    S.plLab = o.short ? null : priceLab(ctx, false);
+    // the line is named 'P' here (the long name crosses MC once MC is drawn); on a phone the name sits above the line's left end
+    S.pl = priceLine(ctx, { p: o.p ?? 18, label: ctx.narrow ? false : '\\mathrm{P}' });
+    S.plLab = priceLab(ctx, false);
     const list = [S.ax.show({ runTime: rt }), S.mc.show({ runTime: rt }), S.pl.show({ runTime: rt })];
     if (S.plLab) list.push(FadeIn(S.plLab, { runTime: rt }));
-    if (o.atc) { S.atc = S.ax.curve('atc', { schedule: SCH, labelAt: 1.6, labelDir: 0 }); list.push(S.atc.show({ runTime: rt })); }
+    if (o.atc) { S.atc = S.ax.curve('atc', Object.assign({ schedule: SCH }, ctx.narrow ? {} : { labelAt: 1.6, labelDir: 0 })); list.push(S.atc.show({ runTime: rt })); }
     if (o.E) { S.E = eAt(); list.push(S.E.show()); }
     if (o.C) { S.C = S.ax.point('C', [4, 14], { name: 'C', nameDir: 'down' }); list.push(S.C.show()); }
     if (o.instant) now(...list);
@@ -127,7 +128,7 @@
     paint(ctx);
     ctx.say();
     S.farms = FIG.farms(ctx);
-    camNow(ctx, [-0.3, 0.1, 10.3, 5.5]);
+    camNow(ctx, [-0.3, 0.1, 10.3, ctx.narrow ? 6.2 : 5.5]);
     await ctx.play(S.farms.show());
   });
 
@@ -142,8 +143,8 @@
     paint(ctx);
     ctx.say();
     S.slide = FIG.slide(ctx);
-    const w = (S.hookW = options(ctx, HOOK, { layout: 'row' }));
-    await ctx.play(cam(ctx, [-0.3, 0.1, 10.3, 5.5], { bottom: w.inset().bottom }, 0.6));
+    const w = (S.hookW = options(ctx, HOOK, { layout: ctx.narrow ? 'column' : 'row' }));
+    await ctx.play(cam(ctx, [-0.3, 0.1, 10.3, ctx.narrow ? 6.2 : 5.5], { bottom: w.inset().bottom }, 0.6));
     await ctx.play(AnimGroup([w.show(), S.slide.show()]));
     S.hook = await ctx.ask(w, { default: 'p14' });
     say(ctx, 'Saved. We\'ll find the exact price on the farm\'s own graph, and check your guess at the end.', 'Guess saved for the end.');
@@ -151,22 +152,38 @@
   });
 
   beat('one-of-many', {
-    learn: 'Each farm sells a tiny share, and buyers can\'t tell its tomatoes from the rest. As you saw with market types, that makes it a price taker.',
+    learn: 'Each farm sells a tiny share of identical tomatoes: a price taker. Farms can also start or quit freely. Together: perfect competition.',
     teach: 'Notice how small one farm\'s share is.',
     ask: 'How big is one farm\'s share of the market, and what does that make it?',
-    answer: 'Tiny: one farm among hundreds, with tomatoes identical to the rest. Many small sellers of a standardized product make each one a price taker.',
+    answer: 'Tiny: one farm among hundreds, selling tomatoes identical to the rest, so it is a price taker. Farms can also start or quit freely. Together: perfect competition.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
     await wipe(ctx, 0.6);
     ctx.say();
     S.dots = FIG.dots(ctx);
-    camNow(ctx, [-0.3, 0.2, 10.3, 5.9]);
+    camNow(ctx, [-0.3, 0.2, 10.3, ctx.narrow ? 7.0 : 5.9]);
     await ctx.play(S.dots.show());
   });
 
   // ================================================================== the market: demand, supply, the price
   const mkt = () => S.fm.market;
+  // the market and the farm's graph together. Side by side on a wide screen (the kit's layout). On a phone they stack with our own
+  // wider gap, so the market's quantity title and the farm's dollar title each have a row of their own (the kit's stack drops the farm's
+  // title and lets the market's land on the farm's top rows); both get a taller dollar window ($0 to $30) so the farm's labels stay low.
+  function pairOf(ctx) {
+    if (!ctx.narrow) return M.firmMarket(ctx.scene, { market: FIG.MARKET, firm: FIG.FIRM });
+    const mk = Object.assign({}, FIG.MARKET, { c: [0, 40] }), fm = Object.assign({}, FIG.FIRM, { c: [0, 30], cTicks: [6, 12, 18] });
+    const market = M.axes(ctx.scene, Object.assign({ id: 'market' }, mk, { box: [0, 11.6, 10, 18.6] }));
+    const firm = M.axes(ctx.scene, Object.assign({ id: 'firm' }, fm, { box: [0, 0, 10, 6] }));
+    const F = { layout: 'stack', market, firm };
+    Object.defineProperty(F, 'mobs', { get: () => [...market.mobs, ...firm.mobs], enumerable: true });
+    F.show = (so = {}) => AnimGroup([market.show(so), firm.show(so)]);
+    F.hide = () => AnimGroup([market.hide(), firm.hide()]);
+    F.region = (pad = 0.6) => { const a = market.region(pad), b = firm.region(pad); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; };
+    F.priceLine = (o) => M.priceLine(F, o);
+    return F;
+  }
   beat('market-d', {
     learn: 'First, all buyers together. The market demand curve D shows how many bushels buyers want at each price: more when tomatoes are cheaper.',
     teach: 'Read the market\'s demand curve D.',
@@ -177,14 +194,18 @@
     paint(ctx);
     await wipe(ctx, 0.6);
     ctx.say();
-    // on a phone the market sits above the farm's graph and its quantity title overlaps the farm's top rows, so both panels get a taller
-    // dollar window ($0 to $30) and the farm's labels stay below the title
-    S.fm = M.firmMarket(ctx.scene, ctx.narrow ? { market: Object.assign({}, FIG.MARKET, { c: [0, 30] }), firm: Object.assign({}, FIG.FIRM, { c: [0, 30], cTicks: [6, 12, 18] }) } : { market: FIG.MARKET, firm: FIG.FIRM });
+    // on a phone the market sits above the farm's graph (see pairOf)
+    S.fm = pairOf(ctx);
     S.Dl = FIG.D();
     S.dC = mkt().curve((q) => S.Dl.at(q), { from: 1, to: 9, color: K.text, label: '\\mathrm{D}' });
-    S.dDots = mkt().dots([[3, S.Dl.at(3)], [7.6, S.Dl.at(7.6)]], { color: K.text });
-    S.dTags = [txt(ctx, '\\substack{\\text{pricey:}\\\\\\text{fewer bushels}}', mkt().w([3, S.Dl.at(3)]), { dx: 6 * ctx.uiScale, dy: -30 * ctx.uiScale, align: 'right' }),
-      txt(ctx, '\\substack{\\text{cheap:}\\\\\\text{more bushels}}', mkt().w([7.6, S.Dl.at(7.6)]), { dx: 6 * ctx.uiScale, dy: 28 * ctx.uiScale, align: 'right' })];
+    // each tag is two labels (size 14 or more). Wide: the pricey tag sits above-right of its dot and the cheap one below-left. On a phone
+    // the picture is small, so the pricey dot moves left and its tag starts at the axis, above the line.
+    const pq = ctx.narrow ? 1.8 : 3, sz = sizeOf(ctx, 16, 14), u = ctx.uiScale, h = sz * 1.3 * u;
+    const tg = (a, b, at, dx, dyA, dyB, align) => [a, b].map((t, k) => new Label(`\\text{${t}}`, { at, dx, dy: k ? dyB : dyA, size: sz, color: K.muted, align, z: 22 }));
+    S.dTags = [...(ctx.narrow ? tg('pricey:', 'fewer bushels', mkt().w([0.3, S.Dl.at(pq)]), 0, -1.9 * h, -0.8 * h, 'left')
+      : tg('pricey:', 'fewer bushels', mkt().w([pq, S.Dl.at(pq)]), 10 * u, -1.9 * h, -0.8 * h, 'left')),
+      ...tg('cheap:', 'more bushels', mkt().w([7.6, S.Dl.at(7.6)]), 6 * u, 0.7 * h, 1.75 * h, 'right')];
+    S.dDots = mkt().dots([[pq, S.Dl.at(pq)], [7.6, S.Dl.at(7.6)]], { color: K.text });
     camNow(ctx, S.fm.market.region(0.6), {});
     await ctx.play(S.fm.market.show({ runTime: 0.9 }));
     await ctx.play(S.dC.show({ runTime: 1.2 }));
@@ -248,14 +269,11 @@
     paint(ctx);
     await dropW(ctx);
     ctx.say();
-    S.ask17 = txt(ctx, '\\text{asks }\\$17\\,?', [4.7, 3.8], { size: sizeOf(ctx, 20, 16) });
-    const box = E.Poly([[3.0, 3.3], [6.4, 3.3], [6.4, 4.3], [3.0, 4.3]], { closed: true, stroke: K.muted, width: 2, z: 6 });
-    const stem = Line([4.7, 3.3], [4.7, 2.85], { stroke: K.muted, width: 1.6, z: 6 });
-    const strike = Line([3.2, 3.8], [6.2, 3.8], { stroke: K.muted, width: 2.4, z: 23 });
-    S.ask17m = [box, stem, S.ask17, strike];
-    await ctx.play(FadeOut([S.ask.tag, S.ask.tagBox, S.ask.tagLine], { runTime: 0.4 }));
-    await ctx.play(AnimGroup([Create(box, { runTime: 0.5 }), Create(stem, { runTime: 0.4 }), FadeIn(S.ask17, { runTime: 0.5 })]));
-    await ctx.play(Create(strike, { runTime: 0.6 }));
+    S.ask17 = FIG.tag(ctx, '\\text{asks }\\$17\\,?', K.muted, [4.7, 4.3], [4.7, 2.5]);
+    S.ask17m = [...S.ask17.mobs, S.ask17.strike];
+    await ctx.play(FadeOut(S.ask.t.mobs, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([FadeIn(S.ask17.box, { runTime: 0.5 }), FadeIn(S.ask17.stem, { runTime: 0.4 }), FadeIn(S.ask17.lab, { runTime: 0.5 })]));
+    await ctx.play(FadeIn(S.ask17.strike, { runTime: 0.6 }));
   });
 
   beat('firm-demand', {
@@ -332,6 +350,7 @@
     ctx.say();
     await ctx.play(fadeOf([S.avg], 0.4));
     if (S.plLab) S.plLab.setContent('\\mathrm{P}');
+    else { const pm = S.pl.mobs.find((m) => m.setContent); if (pm) pm.setContent('\\mathrm{P}'); }
     S.tbl = stepTable(ctx, 0, { window: ctx.narrow ? 3 : 4, pager: true });
     S.fixed = aboveTable(S.tbl, ctx, '$14 fixed', 'tc', { color: K.violet });
     await ctx.play(cam(ctx, S.ax.region(0.6), S.tbl.inset(), 0.6));
@@ -395,7 +414,7 @@
   // ================================================================== P = MC: the rule, and the rising crossing
   const L_PMC1 = `${pink('\\mathrm{MR}')} = ${gold('\\mathrm{MC}')}`;
   const L_PMC2 = `${pink('\\mathrm{P}')} = ${gold('\\mathrm{MC}')}`;
-  const PMC = { name: 'Price-taking firm\'s optimal output rule', text: 'A price taker maximizes profit by producing where the market price equals marginal cost: P = MC.' };
+  const PMC = { name: 'Price taker\'s output rule', text: 'A price taker maximizes profit by producing where the market price equals marginal cost: P = MC.' };
   beat('pmc-rule', {
     learn: 'Every firm stops where MR = MC. A price taker\'s MR is the price, so its rule is simpler: produce where P = MC.',
     teach: 'Watch MR turn into P.',
@@ -425,17 +444,19 @@
     ctx.say();
     await ctx.play(fadeOf([...S.eqs.mobs, ...S.card.mobs], 0.5));
     S.sw = M.cursor(S.ax, { id: 'sw', q: 0.5, snap: 0, range: [0.5, 6.5], schedule: SCH, marks: ['mc'] });
-    S.gains = SCH.steps.map((st, i) => new Label(M.fmtTex(18 - st.mc, { kind: 'money', sign: true }), { at: S.ax.w([st.at, ctx.narrow ? (i % 2 ? 4.8 : 3) : 2]), size: sizeOf(ctx, 17, 12), color: 18 - st.mc > 0 ? K.text : K.muted, z: 22 }));
+    S.gains = SCH.steps.map((st, i) => new Label(M.fmtTex(18 - st.mc, { kind: 'money', sign: true }), { at: S.ax.w([st.at, ctx.narrow ? (i % 2 ? 2 : 4) : 2]), size: sizeOf(ctx, 17, ctx.uiScale > 1 ? 12 : 14), color: 18 - st.mc > 0 ? K.text : K.muted, z: 22 }));
     await ctx.play(cam(ctx, S.ax.region(0.6), S.sw.inset(), 0.6));
     await ctx.play(S.sw.show());
     for (let i = 0; i < S.gains.length; i++) {
       await ctx.play(S.sw.toQ(SCH.steps[i].at, { runTime: 0.45 }));
       await ctx.play(FadeIn(S.gains[i], { runTime: 0.25 }));
     }
-        S.sw.lock();
+    S.sw.lock();
+    await ctx.play(S.sw.hide());
   });
 
-  const TWO = { name: 'Two questions', text: '1. Grow at all? Not answered yet. 2. How much? Where P = MC. Answered.' };
+  // each question starts its own line, and "P = MC" is one unbreakable piece (a left-aligned formula array keeps the rows apart)
+  const TWO = { name: 'Two questions', text: '$\\begin{array}{l}\\text{1. Grow at all?}\\\\ \\text{Not answered yet.}\\\\[0.7em] \\text{2. How much?}\\\\ \\text{Where }\\mathrm{P} = \\mathrm{MC}\\text{. Answered.}\\end{array}$' };
   beat('two-steps', {
     learn: 'P = MC answers how much to grow. But first comes an either-or question: should the farm grow at all? Start with when it makes a profit.',
     teach: 'Ask the first question: grow at all?',
@@ -508,13 +529,15 @@
       if (k > 0 && k % vis === 0) await ctx.play(S.t2.scrollTo('r' + (k + 1)));
       await ctx.play(S.t2.drop('r' + (k + 1), S.ax, { c: 'atc' }));
     }
-    S.atc = S.ax.curve('atc', { schedule: SCH, labelAt: 1.6, labelDir: 0 });
+    S.atc = S.ax.curve('atc', Object.assign({ schedule: SCH }, ctx.narrow ? {} : { labelAt: 1.6, labelDir: 0 }));
     await ctx.play(S.atc.show({ runTime: 1.2 }));
     await ctx.play(fadeOf([...S.t2.mobs, ...S.t2.dropped('atc').mobs], 0.5));
     S.C = S.ax.point('C', [4, 14], { name: 'C', nameDir: 'down' });
-    S.minTag = txt(ctx, '\\text{minimum-cost output}', S.ax.w([4.6, 7]), {});
+    // below and right of C, under both curves (on a phone in two short rows so it stays inside the axes)
+    S.minTag = ctx.narrow ? [txt(ctx, '\\text{minimum-cost}', S.ax.w([4.6, 9.8]), { align: 'left', size: 14 }), txt(ctx, '\\text{output}', S.ax.w([4.6, 5.9]), { align: 'left', size: 14 })]
+      : [txt(ctx, '\\text{minimum-cost output}', S.ax.w([4.4, 8.6]), { align: 'left' })];
     await ctx.play(cam(ctx, S.ax.region(0.6), {}, 0.5));
-    await ctx.play(AnimGroup([S.C.show(), FadeIn(S.minTag, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([S.C.show(), ...S.minTag.map((t) => FadeIn(t, { runTime: 0.6 }))]));
     await ctx.play(S.mc.flash());
   });
 
@@ -583,7 +606,9 @@
     ctx.say();
     await dropW(ctx);
     await ctx.play(fadeOf([...S.eqs.mobs, ...S.br.mobs, ...S.E.mobs, ...S.Z.mobs, S.zTag, S.zQ, S.C.mobs, S.pl.mobs, S.plLab], 0.5));
-    S.pd = M.priceLine(S.ax, { id: 'p', p: 18, drag: true, range: [12, 24], snap: 0.25, schedule: SCH, label: '\\mathrm{P}' });
+    S.pd = M.priceLine(S.ax, { id: 'p', p: 18, drag: true, range: [12, 24], snap: 0.25, schedule: SCH, label: ctx.narrow ? false : '\\mathrm{P}' });
+    // on a phone the kit's label (right end) meets MC, so the name rides above the line's left end
+    S.pdLab = ctx.narrow ? new Label('\\mathrm{P}', { at: () => S.ax.w([0.15, S.pd.p()]), dy: -13 * ctx.uiScale, size: 14, color: K.pink, align: 'left', z: 22 }) : null;
     const q = () => S.pd.optimumQ(), atc = () => SCH.at('atc', q()), gap = () => S.pd.p() - atc();
     S.vl = S.ax.vline(() => q(), { to: () => S.pd.p() });
     S.dm = S.ax.point('dm', S.pd.optimum(), { color: K.text });
@@ -599,7 +624,7 @@
     const txtC = () => PD_KEYS.map(label).join('   ');
     S.counter = T(txtC(), counterAt(ctx), { size: ctx.narrow ? 13 : 16, color: K.muted });
     await ctx.play(cam(ctx, S.ax.region(0.6), ins(S.ro.inset(), counterIns(ctx)), 0.6));
-    await ctx.play(AnimGroup([S.pd.show({ runTime: 0.6 }), S.vl.show({ runTime: 0.6 }), S.dm.show(), S.da.show(), S.brL.show({ runTime: 0.6 }), S.ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([S.pd.show({ runTime: 0.6 }), ...(S.pdLab ? [FadeIn(S.pdLab, { runTime: 0.5 })] : []), S.vl.show({ runTime: 0.6 }), S.dm.show(), S.da.show(), S.brL.show({ runTime: 0.6 }), S.ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
     const done = () => PD_KEYS.every((k) => S.seen[k]);
     let told = false;
     const update = () => {
@@ -659,14 +684,17 @@
     paint(ctx);
     ctx.say();
     await ctx.play(fadeOf([...S.card.mobs, ...S.vl.mobs, ...S.dm.mobs, ...S.da.mobs, ...S.brL.mobs], 0.5));
-    const w = (S.hookW = options(ctx, HOOK, { place: 'top', layout: 'row' }));
+    const w = (S.hookW = options(ctx, HOOK, { place: 'top', layout: 'row', size: ctx.narrow ? 12 : 17 }));
     w.setDraft(S.hook); w.lock();
     const topPx = () => Math.round(Math.max(...HOOK.map((h) => { const r = w.rect(h.id); return r.y + r.h; })) + 14 * ctx.uiScale);
     await ctx.play(cam(ctx, S.ax.region(0.6), { top: topPx() }, 0.6));
     await ctx.play(w.show());
     await ctx.play(S.pd.toP(14, { runTime: 1.4 }));
     S.cLine = S.ax.hline(14, { to: 4 });
-    await ctx.play(S.cLine.show({ runTime: 0.6 }));
+    // C and a line at 4 bushels come back, so the caption's "4 bushels" has something on screen
+    S.C2 = S.ax.point('C2', [4, 14], { name: 'C', nameDir: 'down' });
+    S.cV = S.ax.vline(4, { to: 14 });
+    await ctx.play(AnimGroup([S.cLine.show({ runTime: 0.6 }), S.cV.show({ runTime: 0.6 }), S.C2.show()]));
     say(ctx, RESOLVE_SAY[S.hook] || RESOLVE_SAY.p14, 'Compare your guess with the blue answer.');
     await ctx.play(w.reveal('p14'));
   });
@@ -688,7 +716,9 @@
     S.mcY = S.ax.curve('mc', { schedule: S.Y });
     S.atcY = S.ax.curve('atc', { schedule: S.Y });
     S.plY = M.priceLine(S.ax, { id: 'pt', p: 7, label: false });
-    S.plYL = new Label('\\mathrm{MR} = \\mathrm{P} = \\mathrm{D}', { at: S.ax.w([7.4, 7]), dy: 16 * ctx.uiScale, size: sizeOf(ctx, 17, 12), color: K.pink, align: 'right', z: 22 });
+    // on a phone the full name would sit under the check mark, so the line is named P above its left end, like the farm's graph
+    S.plYL = ctx.narrow ? new Label('\\mathrm{P}', { at: S.ax.w([0.15, 7]), dy: -13 * ctx.uiScale, size: 14, color: K.pink, align: 'left', z: 22 })
+      : new Label('\\mathrm{MR} = \\mathrm{P} = \\mathrm{D}', { at: S.ax.w([7.4, 7]), dy: 16 * ctx.uiScale, size: 17, color: K.pink, align: 'right', z: 22 });
     S.cur = M.cursor(S.ax, { id: 'q', guess: true, q: 6.5, snap: 0.25, range: [0.5, 7], schedule: S.Y, marks: ['mc'] });
     await ctx.play(cam(ctx, S.ax.region(0.6), S.cur.inset(), 0.6));
     await ctx.play(S.ax.show({ runTime: 0.8 }));
@@ -704,7 +734,7 @@
   });
 
   beat('your-turn-why', {
-    learn: 'At 1 unit MC is falling. Every unit up to 4 costs under $7, so each adds profit. Stop where MC climbs past $7.',
+    learn: 'At 1 unit MC is falling. Every unit from there up to 4 costs under $7, so each adds profit. Stop where MC climbs past $7.',
     teach: 'Follow MC through both crossings.',
     ask: 'Why is the first place MC meets $7 the wrong output?',
     answer: 'There MC is falling: the next unit costs less than $7, so making it adds profit. Every unit up to 4 costs under $7; at 4, MC climbs to $7, and past it each unit costs more than it brings in.',

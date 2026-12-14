@@ -172,8 +172,10 @@ test('the market: D and S are named, they meet at $18; asking $19 sells none; $1
   const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
   await at(page, 'market-d');
   await hasL(page, 'D');
-  await hasL(page, 'pricey:fewerbushels');
-  await hasL(page, 'cheap:morebushels');
+  await hasL(page, 'pricey:');
+  await hasL(page, 'fewerbushels');
+  await hasL(page, 'cheap:');
+  await hasL(page, 'morebushels');
   await at(page, 'market-s');
   await hasL(page, 'S');
   await hasL(page, '$18');
@@ -204,7 +206,7 @@ test('the farm\'s flat demand: three names on one line; MR = P moves in; the rul
   for (const s of ['+$16', '+$20', '+$24']) await hasL(page, s);
   await at(page, 'pmc-rule');
   await hasL(page, 'P=MC');
-  assert.match(await bodyText(page), /Price-taking firm's optimal output rule/);
+  assert.match(await bodyText(page), /Price taker's output rule/);
   assert.match(await bodyText(page), /A price taker maximizes profit by producing where the market price equals marginal cost: P = MC\./);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -233,8 +235,10 @@ test('rises-through: each bushel\'s net gain is written; two-steps and economic 
   await at(page, 'rises-through');
   for (const s of ['+$2', '+$12', '+$10', '+$6', '−$2', '−$6']) await hasL(page, s);
   await at(page, 'two-steps');
-  assert.match(await bodyText(page), /1\. Grow at all\?/);
-  assert.match(await bodyText(page), /2\. How much\? Where P = MC\./);
+  await hasL(page, '1.Growatall?');
+  await hasL(page, 'Notansweredyet.');
+  await hasL(page, '2.Howmuch?');
+  await hasL(page, 'WhereP=MC.Answered.');
   await at(page, 'econ-profit');
   assert.match(await bodyText(page), /economic profit/i);
   assert.deepEqual(errors, []);
@@ -318,7 +322,7 @@ test('your turn at $7: 4 units is right; the first crossing gets its own words, 
   { const { ctx } = await run(7.0, /^The best output is where MC rises through the \$7 line: 4 units, the blue line\./, false); await ctx.close(); }
   const { ctx, page } = await run(1.0, /^MC does touch \$7 there, but on its way down\. Next beat: why that's the wrong crossing\./, false);
   await at(page, 'your-turn-why');
-  assert.match(await captionOf(page), /^At 1 unit MC is falling\. Every unit up to 4 costs under \$7, so each adds profit\./);
+  assert.match(await captionOf(page), /^At 1 unit MC is falling\. Every unit from there up to 4 costs under \$7, so each adds profit\./);
   await at(page, 'your-turn-even');
   assert.match(await captionOf(page), /^And at 4 units, ATC is \$7 too: the price just equals ATC\. So this firm breaks even, with zero economic profit\./);
   await hasL(page, 'P=ATC');
@@ -353,4 +357,236 @@ test('on a phone the graph beats keep the handles on screen and nothing scrolls 
   }
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+// ---------------------------------------------------------------- the review fixes (geometry on stage, read from the page)
+const PHONE_T = PHONE;
+// every visible label's rect (a KaTeX label by its formula), with its plain text
+const labelRects = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => {
+  const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+  const k = e.querySelector('.katex-html') || e.querySelector('.katex') || e;
+  const r = k.getBoundingClientRect();
+  return { t: c.textContent.replace(/[\s\u200b\u2060]/g, ''), l: r.left, r: r.right, top: r.top, b: r.bottom, fs: parseFloat(getComputedStyle(e.querySelector('.katex') || e).fontSize) };
+}));
+const labelOf = async (page, s, exact) => { const all = (await labelRects(page)).filter((x) => (exact ? x.t === s : x.t.includes(s))); assert.ok(all.length, `no label "${s}"`); return all[0]; };
+const meet = (a, b, g = 0) => a.l < b.r + g && b.l < a.r + g && a.top < b.b + g && b.top < a.b + g;
+// points along every path of one color (a curve's stroke), in screen px
+const strokePts = (page, color) => page.evaluate((col) => {
+  const out = [];
+  for (const p of document.querySelectorAll('path')) {
+    if ((p.getAttribute('stroke') || '').toLowerCase() !== col.toLowerCase() || !p.getTotalLength) continue;
+    const L = p.getTotalLength(), m = p.getScreenCTM();
+    for (let d = 0; d <= L; d += 2) { const q = p.getPointAtLength(d); out.push([m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]); }
+  }
+  return out;
+}, color);
+const colorOf = (page, key) => page.evaluate((k) => window.MICRO.COLORS[k], key);
+const crosses = (pts, r) => pts.some(([x, y]) => x > r.l && x < r.r && y > r.top && y < r.b);
+const inView = (r, vp) => r.left >= -0.5 && r.right <= vp.width + 0.5;
+const optRects = (page) => page.evaluate(() => [...document.querySelectorAll('[data-opt]')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.opt, left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }));
+// the words of one stage label, by the line each sits on
+const wordLines = (page, sub) => page.evaluate((s) => {
+  const host = [...document.querySelectorAll('.lbl')].filter((e) => e.textContent.replace(/[\s\u200b\u2060]/g, '').includes(s)).pop();
+  const out = [];
+  const w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.parentElement.closest('.katex-mathml')) continue;
+    const re = /\S+/g; let m;
+    while ((m = re.exec(n.textContent))) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const r = g.getBoundingClientRect(); if (r.width) out.push({ w: m[0], top: Math.round(r.top) }); }
+  }
+  return out;
+}, sub);
+
+test('M1: in teaching mode on a phone the three option boxes sit inside the screen', async () => {
+  const { ctx, page, errors } = await open(PHONE_T, '?mode=teach');
+  for (const id of ['hook-guess', 'resolve']) {
+    await at(page, id);
+    const rs = await optRects(page);
+    assert.ok(rs.length >= 3, `${id}: options on stage`);
+    for (const r of rs) assert.ok(r.left >= 0 && r.right <= PHONE_T.width, `${id}: ${r.id} spans ${Math.round(r.left)}-${Math.round(r.right)}`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('M2: the optimal-output card and its title stay inside the screen and inside the frame, both modes, on a phone', async () => {
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page, errors } = await open(PHONE_T, '?mode=' + mode);
+    await at(page, 'pmc-rule');
+    const box = await page.evaluate(() => {
+      const host = [...document.querySelectorAll('.lbl')].filter((e) => /output rule/.test(e.textContent)).pop();
+      const spans = [...host.querySelectorAll('span')].filter((s) => s.children.length === 0 && s.textContent.trim());
+      const rs = spans.map((s) => s.getBoundingClientRect());
+      const t = { l: Math.min(...rs.map((r) => r.left)), r: Math.max(...rs.map((r) => r.right)) };
+      const frames = [...document.querySelectorAll('path')].map((p) => p.getBoundingClientRect()).filter((r) => r.width > 150 && r.height > 60 && r.left < t.l && r.top < host.getBoundingClientRect().top + 4);
+      frames.sort((a, b) => a.width * a.height - b.width * b.height);
+      const f = frames[0];
+      return { t, f: f ? { l: f.left, r: f.right } : null };
+    });
+    assert.ok(box.f, `${mode}: the card frame is on stage`);
+    assert.ok(box.f.l >= 0 && box.f.r <= PHONE_T.width, `${mode}: the card spans ${box.f.l}-${box.f.r}`);
+    assert.ok(box.t.l >= box.f.l && box.t.r <= box.f.r, `${mode}: the title ${box.t.l}-${box.t.r} runs past the frame ${box.f.l}-${box.f.r}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('M3: on a phone the market title, the farm sketch tags and the firm axis titles do not collide; the tags hold their words', async () => {
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page, errors } = await open(PHONE_T, '?mode=' + mode);
+    await at(page, 'firm-demand');
+    const title = await labelOf(page, 'Quantityoftomatoes(allfarms)');
+    for (const s of ['nonesoldabove']) assert.ok(!meet(title, await labelOf(page, s)), `${mode}: the market title meets ${s}`);
+    assert.ok(!meet(title, await labelOf(page, 'D', true)), `${mode}: the market title meets D`);
+    const ct = await labelOf(page, 'Price,costperbushel($)');
+    assert.ok(!meet(title, ct), `${mode}: the market title meets the farm's dollar title`);
+    for (const id of ['ask-19', 'ask-17']) {
+      await at(page, id);
+      const t2 = await labelOf(page, 'Quantityoftomatoes(allfarms)');
+      const tag = await labelOf(page, id === 'ask-19' ? 'asks$19' : 'asks$17');
+      assert.ok(!meet(t2, tag), `${mode} ${id}: the market title meets the tag`);
+      const fr = await page.evaluate(({ l, r, top, b }) => [...document.querySelectorAll('path')].map((p) => p.getBoundingClientRect()).filter((x) => x.left <= l && x.right >= r && x.top <= top && x.bottom >= b && x.width < 300).length, tag);
+      assert.ok(fr >= 1, `${mode} ${id}: the tag text is wider than its box`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('M4: the sweep stops short of the last gain and the gains clear the MC trough and the price ticks', async () => {
+  for (const [vp, mode] of [[LAPTOP, 'learn'], [PHONE_T, 'learn'], [PHONE_T, 'teach']]) {
+    const { ctx, page, errors } = await open(vp, '?mode=' + mode);
+    await at(page, 'rises-through');
+    const gold = await strokePts(page, await colorOf(page, 'mc'));
+    const gains = (await labelRects(page)).filter((x) => /^[+−]\$\d+$/.test(x.t));
+    assert.equal(gains.length, 7);
+    for (const g of gains) assert.ok(!crosses(gold, g), `${vp.width} ${mode}: the gain ${g.t} sits on MC`);
+    const last = gains[gains.length - 1];
+    const handle = await page.evaluate(() => { const r = document.querySelector('[data-handle="sw"]'); const b = r && r.getBoundingClientRect(); return b && { l: b.left, r: b.right, top: b.top, b: b.bottom }; });
+    if (handle) assert.ok(!meet(handle, last, -2), `${vp.width} ${mode}: the sweep sits on ${last.t}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('m1 m2: your-turn-why says every unit up to 4 costs under $7; resolve shows C and a line at 4 bushels', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'your-turn-why');
+  assert.match(await captionOf(page), /Every unit from there up to 4 costs under \$7/);
+  await at(page, 'resolve');
+  await hasL(page, 'C');
+  const sx = await page.evaluate(() => window.scene.cam.toScreen([16 / 3, 3])[0]);
+  const found = await page.evaluate((x) => [...document.querySelectorAll('path')].some((p) => { const r = p.getBoundingClientRect(); return r.width < 2 && r.height > 20 && Math.abs((r.left + r.right) / 2 - x) < 3; }), sx);
+  assert.ok(found, 'a vertical line stands at 4 bushels');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('m3: the market tags are two labels each, size 14 or more, no stacked formula', async () => {
+  for (const vp of [LAPTOP, PHONE_T]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await at(page, 'market-d');
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.lbl .mtable, .lbl .vlist-t2').length), 0, 'no stacked array');
+    for (const s of ['pricey:', 'fewerbushels', 'cheap:', 'morebushels']) assert.ok((await labelOf(page, s, true)).fs >= 14 - 0.01, `${vp.width}: ${s} is small`);
+    const rs = [];
+    for (const s of ['pricey:', 'fewerbushels', 'cheap:', 'morebushels', 'Quantityoftomatoes(allfarms)', 'Pricepe'.slice(0, 5)]) rs.push([s, (await labelRects(page)).find((x) => x.t.startsWith(s))]);
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (rs[i][1] && rs[j][1]) assert.ok(!meet(rs[i][1], rs[j][1]), `${vp.width}: ${rs[i][0]} meets ${rs[j][0]}`);
+    for (const [s, r] of rs.slice(0, 4)) assert.ok(r.l >= 0 && r.r <= vp.width, `${vp.width}: ${s} runs off screen`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('m4: the labels stay off each other and off the curves', async () => {
+  for (const vp of [LAPTOP, PHONE_T]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await at(page, 'atc-curve');
+    const mc = await strokePts(page, await colorOf(page, 'mc')), atc = await strokePts(page, await colorOf(page, 'tc'));
+    for (const m of (await labelRects(page)).filter((x) => x.t.startsWith('minimum-cost') || x.t === 'output')) assert.ok(!crosses(mc, m) && !crosses(atc, m), `${vp.width}: ${m.t} sits on a curve`);
+    await ctx.close();
+  }
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page } = await open(LAPTOP, '?mode=' + mode);
+    await at(page, 'profit-guess');
+    const atcL = await labelOf(page, 'ATC', true), e = await labelOf(page, 'E', true);
+    assert.ok(!meet(atcL, e, 1), `${mode}: ATC runs into E`);
+    const pm = (await labelRects(page)).find((x) => x.t === 'P=MR=D');
+    if (pm) assert.ok(!crosses(await strokePts(page, await colorOf(page, 'mc')), pm), `${mode}: P = MR = D crosses MC`);
+    await ctx.close();
+  }
+  for (const mode of ['learn', 'teach']) {
+    const { ctx, page } = await open(PHONE_T, '?mode=' + mode);
+    for (const id of ['price-drag', 'rule-card']) {
+      await at(page, id);
+      const mcL = await labelOf(page, 'MC', true);
+      for (const p of (await labelRects(page)).filter((x) => x.t === 'P' || x.t.startsWith('P=')) ) assert.ok(!meet(p, mcL, 1), `${mode} ${id}: ${p.t} sits on MC`);
+    }
+    await ctx.close();
+  }
+  for (const vp of [LAPTOP, PHONE_T]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    await at(page, 'your-turn');
+    await dragWorld(page, [8.667, 0], [5.333, 0]);
+    await finishGuess(page);
+    const eq = vp === LAPTOP ? await labelOf(page, 'MR=P=D') : await labelOf(page, 'P', true);
+    const marks = (await labelRects(page)).filter((x) => x.t === '✓');
+    for (const m of marks) assert.ok(!meet(eq, m), `${vp.width}: MR = P = D sits under the check`);
+    const ck = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && /✓|✔/.test(e.textContent)).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, top: r.top, b: r.bottom }; }));
+    for (const m of ck) assert.ok(!meet(eq, m), `${vp.width}: MR = P = D sits under the check mark`);
+    await ctx.close();
+  }
+});
+
+test('m5: on a phone the hook arrow stays clear of the price tag and the question mark is readable', async () => {
+  const { ctx, page, errors } = await open(PHONE_T, '?mode=learn');
+  await at(page, 'hook-guess');
+  const tag = await labelOf(page, 'bushel');
+  const gray = await strokePts(page, '#888888');
+  const near = gray.filter(([x, y]) => x > tag.l - 2 && x < tag.r + 2 && y > tag.top - 2 && y < tag.b + 2);
+  assert.equal(near.length, 0, 'the arrow crosses the price tag');
+  assert.ok((await labelOf(page, '?', true)).fs >= 26, 'the question mark is tiny');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('m6: the two questions each sit on their own line and "P = MC" never splits', async () => {
+  for (const [vp, mode] of [[PHONE_T, 'learn'], [PHONE_T, 'teach'], [LAPTOP, 'learn']]) {
+    const { ctx, page } = await open(vp, '?mode=' + mode);
+    await at(page, 'two-steps');
+    const ws = await wordLines(page, 'Growatall');
+    const top = (w) => ws.find((x) => x.w === w || x.w.startsWith(w)).top;
+    assert.notEqual(top('1.'), top('2.'), `${mode}: both questions share a line`);
+    const mc = ws.filter((x) => ['P', '=', 'MC.', 'MC'].includes(x.w) && x.top >= top('2.'));
+    assert.ok(mc.length >= 3 && Math.max(...mc.map((x) => x.top)) - Math.min(...mc.map((x) => x.top)) <= 4, `${mode}: P = MC wraps ${JSON.stringify(mc)}`);
+    await ctx.close();
+  }
+});
+
+test('m7 N1: the guide states free entry and exit as part of perfect competition; the third condition is on screen', async () => {
+  const g = readFileSync(join(here, 'src', 'guide.js'), 'utf8');
+  assert.doesNotMatch(g, /some textbooks/);
+  assert.match(g, /free entry and exit/i);
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'one-of-many');
+  assert.match(await captionOf(page), /Each farm sells a tiny share of identical tomatoes: a price taker\. Farms can also start or quit freely\. Together: perfect competition\./);
+  assert.ok((await lines(page, '#caption')) <= 2);
+  await hasL(page, 'freetostartorquit');
+  const answer = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'one-of-many').guide.answer);
+  assert.match(answer, /free|start|quit|enter|exit/i);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  const { ctx: c2, page: p2 } = await open(PHONE_T, '?mode=learn');
+  await at(p2, 'one-of-many');
+  assert.ok((await lines(p2, '#caption')) <= 3);
+  await hasL(p2, 'freetostartorquit');
+  await c2.close();
+});
+
+test('N2: dl writes thousands with {,} in the lesson and in the guide', () => {
+  for (const f of ['lesson.js', 'guide.js']) {
+    const src = readFileSync(join(here, 'src', f), 'utf8');
+    const line = src.split('\n').find((l) => l.trim().startsWith('const dl ='));
+    const dl = new Function(line.replace(/^\s*const dl =/, 'return ').replace(/;\s*$/, ''))();
+    assert.equal(dl('$1,000 and $18 and $2,500.50'), '$\\char"24 1{,}000$ and $\\char"24 18$ and $\\char"24 2{,}500.50$', f);
+  }
 });

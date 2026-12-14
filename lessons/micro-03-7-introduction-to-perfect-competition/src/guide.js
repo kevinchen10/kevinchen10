@@ -2,7 +2,7 @@
 // the script table is read from window.LESSON, so it cannot drift from the lesson.
 (function () {
   // a dollar amount on its own would pair with the next one as math, so each is written as one symbol
-  const dl = (s) => (typeof s === 'string' ? s.replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)/g, (m, n) => `$\\char"24 ${n}$`) : s);
+  const dl = (s) => (typeof s === 'string' ? s.replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)/g, (m, n) => `$\\char"24 ${n.replace(/,/g, '{,}')}$`) : s);
   const deep = (v) => (Array.isArray(v) ? v.map(deep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : dl(v));
   const summary = deep({
     overview: {
@@ -11,7 +11,7 @@
     },
     concepts: [
       { name: 'Price takers and the market price', beats: ['farms', 'hook-guess', 'one-of-many', 'market-d', 'market-s'],
-        how: 'Many farms each sell a tiny share of the same organic tomatoes to the same grocery chains, so no farm can move the price: each is a price taker. The market demand curve D (slopes down) and the supply curve S (all farms together, slopes up) meet at the market price, $18. Many small price-taking sellers, a standardized product, and no barriers to entry or exit are the features of perfect competition (some textbooks call free entry and exit "usual"; it is a feature in the AP framework).' },
+        how: 'Many farms each sell a tiny share of the same organic tomatoes to the same grocery chains, so no farm can move the price: each is a price taker. The market demand curve D (slopes down) and the supply curve S (all farms together, slopes up) meet at the market price, $18. Many small sellers, a standardized product, and free entry and exit are the features of perfect competition. Price taking follows from the first two: a tiny share of identical tomatoes. Free entry and exit means farms can start or quit freely.' },
       { name: 'The farm\'s flat demand: P = MR = D', beats: ['ask-19', 'ask-17', 'firm-demand', 'mr-equals-p', 'three-names'],
         how: 'A farm that asks $19 sells nothing, because buyers get identical tomatoes at $18 elsewhere; asking $17 only gives up $1 on every bushel it can already sell at $18. So the demand it faces is flat at $18: perfectly elastic. Each extra bushel adds exactly $18 to revenue, so MR = P, and revenue per bushel (average revenue) is $18 too: P = MR = D.' },
       { name: 'P = MC and the rising crossing', beats: ['cost-table', 'mc-curve', 'q-guess', 'pmc-rule', 'rises-through'],
@@ -23,7 +23,7 @@
     ],
     examples: [
       { name: 'Many farms, one price (hook)', beats: ['farms', 'hook-guess', 'one-of-many', 'market-d', 'market-s'],
-        onScreen: 'Our outline sketch of identical small farms selling to a grocery chain at a pink "$18 a bushel", then a dot field with one farm lit, then the market\'s demand and supply lines meeting at $18.',
+        onScreen: 'Our outline sketch of identical small farms selling to a grocery chain at a pink "$18 a bushel", then a dot field with one farm lit and three white tags (one of hundreds, same tomatoes, free to start or quit), then the market\'s demand and supply lines meeting at $18.',
         predict: 'How low the price can slide before the farm\'s profit is gone: $16, $14 or $10 (held until the end).',
         reveal: 'At $14, ATC\'s lowest point; the saved pick returns beside the blue answer in the last third of the lesson.' },
       { name: 'One farm asks $19', beats: ['ask-19', 'ask-17', 'firm-demand'],
@@ -58,7 +58,7 @@
     screens: {
       'farms': 'Our outline sketch: twelve identical small farms with a crate each, three gray arrows to a grocery chain, and a pink tag "$18 a bushel".',
       'hook-guess': 'A gray arrow runs down from the price tag to a "?". Three boxes: $16 a bushel, $14 a bushel, $10 a bushel. After the tap the pick stays yellow; nothing is revealed.',
-      'one-of-many': 'The farms turn into a field of gray dots with one lit white, tagged "same tomatoes" and "one of hundreds".',
+      'one-of-many': 'The farms turn into a field of gray dots with one lit white, tagged "same tomatoes", "one of hundreds" and "free to start or quit".',
       'market-d': 'A market graph with no numbers on the quantity axis: a white demand line D falling to the right, two dots tagged "pricey: fewer bushels" and "cheap: more bushels".',
       'market-s': 'A gold supply line S rising to the right, a white dot where it meets D, and a dashed gray line to a pink $18 on the price axis.',
       'ask-19': 'One farm with a yellow tag "asks $19?" beside the market. Three boxes: it sells no bushels at all; a few fewer; just as many.',
