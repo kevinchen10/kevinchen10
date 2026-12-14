@@ -1,5 +1,5 @@
 {
   "title": "Indirect Proof",
-  "scripts": ["src/puzzles.js", "src/figures.js", "src/lesson.js"],
+  "scripts": ["src/puzzles.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/puzzles.js", "src/figures.js", "src/lesson.js", "src/guide.js"] }
 }
