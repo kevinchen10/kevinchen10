@@ -504,7 +504,8 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
 
 - \`script-src\`: the home loads its scripts from files (\`'self'\`); lessons and guides load the code they
   share from \`core/shared/\` (\`'self'\`) and keep their own inline, allowed by hash; the game is a single
-  file whose inline scripts are allowed by hash. No page needs \`'unsafe-inline'\` or \`'unsafe-eval'\`.
+  file whose inline scripts are allowed by hash. No page needs \`'unsafe-inline'\` or \`'unsafe-eval'\`,
+  except the pages with ads (see Ads below), where those two are fallbacks a modern browser ignores.
 - \`style-src-elem\`: inline \`<style>\` elements by hash, including the one layouts/zoom.js adds at run
   time; the KaTeX stylesheet lessons and guides share (\`core/shared/\`) and the legal pages' stylesheet
   file (\`'self'\`).
@@ -536,6 +537,38 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
   so an inline script still runs only if its hash is listed. A scanner that reads only the headers
   will report \`'unsafe-inline'\` for those pages.
 - A URL that matches no page rule still gets the \`/*\` headers and the page's meta CSP.
+
+## Ads
+
+${ADS.on ? `Ads are **on** in this build (publisher \`${ADS.publisher}\`, from \`lessons/home/site/ads.json\` or \`--ads\`).
+
+- **Which pages:** ${[ADS_HOME && 'the home (\`index.html\`: the chapter view, and the landing view once the day\'s game is done; none in Teach mode)', ADS_GUIDE && 'every teacher\'s guide (\`learn/*/guide.html\`)'].filter(Boolean).join('; ')}. Lessons, the game and the legal pages
+  carry no ad code and make no request to another host. \`ads.txt\` at the root names the publisher.
+- **Policy on an ad page:** \`script-src <hashes> 'strict-dynamic' 'unsafe-eval' 'unsafe-inline' https:;
+  object-src 'none'; base-uri 'none'; form-action 'none'\` (the header adds \`frame-ancestors 'none'\`),
+  with no \`default-src\`, so Google's script can load its own frames, images and styles. One hashed
+  inline loader inserts the page's scripts in order; \`'strict-dynamic'\` passes trust from it to them and
+  on to what Google's script loads. A browser that understands \`'strict-dynamic'\` ignores
+  \`'unsafe-inline'\` and \`https:\`; they are there only for older ones.
+- **Why hashes, not a nonce:** Google's own instructions name a nonce, which needs a server to make a
+  new one for every response. This site is static, so the loader's hash stands in for the nonce. If
+  Google's script ever fails under it, the ads go blank and the pages still work.
+- **Why \`/learn/*\` is looser than its pages:** ${ADS_GUIDE ? `the lessons and guides share one header rule (see Host notes), and a
+  guide's script-src now needs \`'unsafe-eval'\` and \`https:\`, so the shared header is
+  \`${cspText(LEARN_HEADER_ADS)}\`. Each page's meta CSP is
+  the tight one, and a browser enforces both, so a lesson still allows only what its meta tag lists. The
+  build refuses to write a shared header that is not looser than every page under it.` : 'it isn\'t: guide ads are off, so the shared rule is unchanged.'}
+- **Ads are generic** (non-personalized) everywhere except a guide opened while the site is in Teach
+  mode. The privacy policy (\`play/privacy.html\`) says so, with its effective date.
+
+**The owner's launch check, on quantl.net with the real publisher ID:** open (1) the landing view after
+finishing today's game, (2) chapter 9, and (3) any teacher's guide. In each, a real ad should show
+under its "Advertisement" label, and the browser console should show no Content Security Policy
+errors. If the ads stay blank or the console reports CSP violations from Google's scripts, the next step
+is the nonce approach (a Cloudflare Pages Function that makes a nonce per response; spec
+\`docs/superpowers/specs/2026-12-13-ads-design.md\`, approach 2).` : `Ads are **off** in this build: \`lessons/home/site/ads.json\` has no publisher, so no page carries ad code
+and every policy above is as tight as it was. To turn ads on, set the publisher and slot IDs there (or
+build with \`--ads <file>\`); this section then describes the ad pages, their policy and the launch check.`}
 `);
 log(`security: CSP for ${cspPages.length} pages; wrote _headers (${rules.length} rules), vercel.json, ${path.relative(process.cwd(), NOTES)}`);
 
