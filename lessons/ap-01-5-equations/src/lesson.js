@@ -52,7 +52,10 @@
   const TG = (p) => [p, K.gold], TL = (p) => [p, K.lav], TP = (p) => [p, K.pink], TB = (p) => [p, K.truth];
   // the column beside a figure (right on a laptop, above it on a phone), and the lines of a beat with no figure
   const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 3 }, o));
-  const topEqs = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ place: 'top', align: 'center', size: ctx.narrow ? 24 : 30, gap: ctx.narrow ? 8 : 12, offset: { top: () => 0.22 * ctx.size.h } }, o));
+  const topEqs = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ place: 'top', align: 'center', size: ctx.narrow ? 24 : 30, gap: ctx.narrow ? 8 : 12, offset: { top: () => (S.lift ?? 0.22) * ctx.size.h } }, o));
+  // a card at the bottom needs the room: the lines rise (S.lift, a fraction of the stage height; eqStart puts them back)
+  const LIFT = (ctx) => (ctx.narrow ? 0.1 : 0.02);
+  const liftTo = (v, runTime = 0.6) => { const a = S.lift ?? 0.22; return anim(runTime, (k) => { S.lift = a + (v - a) * k; }, E.rate.smooth); };
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
   // a card sits at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
   const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, c, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
@@ -70,7 +73,7 @@
 
   // ---------------------------------------------------------------- equation lines: at most three on screen (D2)
   // S.rows lists the lines on screen, oldest first; S.src keeps each line's text, so a step can start from a copy of it
-  const eqStart = (eq) => { S.eq = eq; S.rows = []; S.src = {}; return eq; };
+  const eqStart = (eq) => { S.lift = null; S.eq = eq; S.rows = []; S.src = {}; return eq; };
   // a fourth line takes the oldest one's place: it leaves while the new one writes
   const drop = () => (S.rows.length >= 3 ? [S.eq.remove(S.rows.shift())] : []);
   const put = (id, content, o = {}) => {
@@ -95,29 +98,30 @@
     });
   };
 
-  const CARD_EQ = { name: 'Properties of Equality', text: '$A = B$ has the same solutions as $A + C = B + C$, and, when $C \\ne 0$, as $CA = CB$. Adding the same quantity to both sides, or multiplying both by the same nonzero quantity, gives an equivalent equation.' };
+  const CARD_EQ = { name: 'Properties of Equality', text: '${A = B}$ has the same solutions as ${A + C = B + C},$ and, when ${C \\ne 0},$ as ${CA = CB}.$ Adding the same quantity to both sides, or multiplying both by the same nonzero quantity, gives an equivalent equation.' };
   const CARD_ZERO = { name: 'Zero-Product Property', text: '$AB = 0$ exactly when $A = 0$ or $B = 0$. Get 0 alone on one side, factor, and set each factor equal to 0.' };
   // each formula is one group, so a narrow card breaks lines only between formulas
-  const CARD_CTS = { name: 'Completing the Square', text: ex('To make ${x^2 + bx}$ a perfect square, add ${\\left(\\dfrac{b}{2}\\right)^2},$ the square of half the coefficient of $x$: ${x^2 + bx + \\left(\\dfrac{b}{2}\\right)^2 = \\left(x + \\dfrac{b}{2}\\right)^2}.$') };
+  const CARD_CTS = { name: 'Completing the Square', text: ex('To make ${x^2 + bx}$ a perfect square, add ${\\Bigl(\\dfrac{b}{2}\\Bigr)^2},$ the square of half the coefficient of $x$: ${x^2 + bx + \\Bigl(\\dfrac{b}{2}\\Bigr)^2 = \\Bigl(x + \\dfrac{b}{2}\\Bigr)^2}.$') };
   const CARD_QF = { name: 'The Quadratic Formula', text: ex('The solutions of ${ax^2 + bx + c = 0},$ where $a \\ne 0$, are ${x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}}.$') };
   const CARD_D = { name: 'The Discriminant', text: ex('For ${ax^2 + bx + c = 0},$ ${D = b^2 - 4ac}.$ If $D > 0$ there are two real solutions, if $D = 0$ exactly one, and if $D < 0$ none.') };
 
   // ================================================================== the sky: the arrow, the ruler, the bow and the time line
   const H_EQ = `${pink('h')} = -16${gold('t')}^{${vio('2')}} + 160${gold('t')}`;
   const HOOK_TINT = () => [TP('h'), TG('t')];
-  // the ground, the height ruler (ticks every 50 ft, gray labels every 100 ft, "ft" above them) and the bow at its foot
+  // the ground, the height ruler (ticks every 50 ft, gray labels every 100 ft, "ft" above them; o.top cuts it short) and the bow
   function skyParts(ctx, o = {}) {
-    const u = ctx.uiScale, ls = sz(ctx, 15, 13), R = FIG.ruler, Y = FIG.sky;
+    const u = ctx.uiScale, ls = sz(ctx, 15, 13), R = FIG.ruler, Y = FIG.sky, top = o.top ?? R.y1;
     const P = {};
     P.ground = E.Line(Y.ground[0], Y.ground[1], { stroke: K.muted, width: 2, z: 3 });
-    P.ruler = E.Line([R.x, R.y0], [R.x, R.y1], { stroke: K.text, width: 2, z: 4 });
-    P.ticks = Y.ticks.map((y) => {
+    P.ruler = E.Line([R.x, R.y0], [R.x, top], { stroke: K.text, width: 2, z: 4 });
+    P.ticks = Y.ticks.filter((y) => y <= top).map((y) => {
       const m = E.Line([R.x, y], [R.x, y], { stroke: K.text, width: 2, z: 4 });
       m.addUpdater(() => { m.pts = [[R.x - px(ctx, 8), y], [R.x, y]]; });
       return m;
     });
-    P.labels = Y.labels.map((l) => wl(String(l.ft), [R.x, l.y], ls, K.muted, { align: 'right', dx: -14 * u }));
-    P.ft = wl('\\text{ft}', [R.x, R.y1], ls, K.muted, { align: 'right', dx: -14 * u, dy: -1.5 * ls * u });
+    P.labels = Y.labels.filter((l) => l.y <= top).map((l) => wl(String(l.ft), [R.x, l.y], ls, K.muted, { align: 'right', dx: -14 * u }));
+    // a short ruler (o.top, in world units) keeps its labels clear of the buttons when the camera shows little sky
+    P.ft = wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'right', dx: -14 * u, dy: -1.5 * ls * u });
     P.bow = [E.Poly(Y.bow.limb, { closed: false, stroke: K.text, width: 2, z: 5 }), E.Line(Y.bow.string[0], Y.bow.string[1], { stroke: K.text, width: 1, z: 5 })];
     P.note = o.note ? wl('\\text{no air resistance}', Y.note, sz(ctx, 14, 12), K.muted, { dy: 6 * u }) : null;
     P.all = [P.ground, P.ruler, ...P.ticks, ...P.labels, P.ft, ...P.bow, P.note].filter(Boolean);
@@ -133,7 +137,11 @@
     const hd = E.Poly([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: c, width: 1, fill: c, fillOpacity: 1, z });
     const f1 = E.Line([0, 0], [0, 1], { stroke: c, width: 2, z }), f2 = E.Line([0, 0], [0, 1], { stroke: c, width: 2, z });
     const mobs = [sh, hd, f1, f2];
-    const upd = () => { const { tip, d } = state(), a = FIG.arrow(tip, d); sh.pts = a.shaft; hd.pts = a.head; f1.pts = a.fletch[0]; f2.pts = a.fletch[1]; };
+    // o.fade: the world height above which the arrow fades out (it leaves a short ruler's top instead of crossing the lines)
+    const upd = () => {
+      const { tip, d } = state(), a = FIG.arrow(tip, d); sh.pts = a.shaft; hd.pts = a.head; f1.pts = a.fletch[0]; f2.pts = a.fletch[1];
+      if (o.fade !== undefined && tip[1] > o.fade - 0.8) { const k = Math.max(0, (o.fade - tip[1]) / 0.8); for (const m of mobs) m.style.opacity = k; }
+    };
     upd();
     for (const m of mobs) { m.addUpdater(upd); if (o.opacity !== undefined) m.style.opacity = o.opacity; }
     return { mobs };
@@ -160,10 +168,10 @@
     ctx.say();
     eqStart(eqsOf(ctx));
     camNow(ctx, WD.arrow, S.eq.inset());
-    const P = skyParts(ctx, { note: !ctx.narrow });
+    const P = skyParts(ctx, { note: !ctx.narrow, top: 2.5 });
     await ctx.play(P.show());
     S.t = 0;
-    const A = arrowMob(flightOf);
+    const A = arrowMob(flightOf, { fade: 3.2 });
     await ctx.play(FadeIn(A.mobs, { runTime: 0.4 }));
     await ctx.play(anim(1.6, (k) => { S.t = 2 * k; }));
     await ctx.play(put('h', H_EQ));
@@ -244,13 +252,17 @@
     ctx.say();
     await ctx.play(S.linW.hide());
     const card = cardOf(ctx, CARD_EQ, true);
+    await ctx.play(liftTo(LIFT(ctx)));
     await next(ctx, 'b', 'a', `5x - 7 ${gray('+ 7')} = 2x + 8 ${gray('+ 7')}`, { key: [['5x - 7', '5x - 7'], ['= 2x + 8', '= 2x + 8']] });
     await ctx.play(morph('b', '5x = 2x + 15', { runTime: 1.2 }));
     await next(ctx, 'c', 'b', '5x - 2x = 15', { key: [['5x', '5x'], ['2x', '2x'], ['15', '15']], runTime: 1.3 });
     await ctx.play(morph('c', '3x = 15', { runTime: 1 }));
     await ctx.play(morph('c', 'x = \\dfrac{15}{3}', { key: [['3', '3'], ['x', 'x'], ['15', '15']], runTime: 1.2 }));
     await ctx.play(morph('c', blue('x = 5'), { runTime: 1 }));
-    await ctx.play(morph('b', gray('\\text{check: } 5 \\cdot 5 - 7 = 18 = 2 \\cdot 5 + 8'), { runTime: 1.2 }));
+    // the working line leaves; the check writes under the answer
+    S.rows.splice(S.rows.indexOf('b'), 1);
+    await ctx.play(S.eq.remove('b'));
+    await ctx.play(put('d', gray('\\text{check: } 5 \\cdot 5 - 7 = 18 = 2 \\cdot 5 + 8'), { runTime: 1 }));
     await ctx.play(card.show());
   });
 
@@ -297,7 +309,7 @@
     eqStart(eqsOf(ctx));
     const card = cardOf(ctx, CARD_ZERO, true);
     camNow(ctx, WD.land, ins(S.eq.inset(), card.inset()));
-    const P = skyParts(ctx), T = timeLine(ctx);
+    const P = skyParts(ctx, { top: 3 }), T = timeLine(ctx);
     S.t = 10;
     const A = arrowMob(flightOf);
     await ctx.play(AnimGroup([P.show(), T.show(), Succession([E.Wait(0.8), FadeIn(A.mobs, { runTime: 0.4 })])]));
@@ -310,7 +322,9 @@
     await ctx.play(morph('c', 't = 0 \\text{ or } t - 10 = 0', { runTime: 1.3 }));
     await ctx.play(morph('c', `${gold('t = 0')} \\text{ or } ${gold('t = 10')}`, { runTime: 1 }));
     const L = T.L;
-    const p0 = L.point('t0', 0, { color: K.gold, name: '\\text{launch}' }), p10 = L.point('t10', 10, { color: K.gold, name: '\\text{lands}' });
+    // a phone has no room above the time line for the names (the ground and the bow sit there); the tick numbers say it
+    const nm = (t) => (ctx.narrow ? {} : { name: `\\text{${t}}` });
+    const p0 = L.point('t0', 0, Object.assign({ color: K.gold }, nm('launch'))), p10 = L.point('t10', 10, Object.assign({ color: K.gold }, nm('lands')));
     for (const p of [p0, p10]) if (p.mobs[1]) { p.mobs[1].color = K.muted; p.mobs[1].size = sz(ctx, 15, 13); }
     await ctx.play(AnimGroup([p0.show(), fly(ctx, S.eq.glyph('c', '10'), [10, FIG.sky.timeY], '10', K.gold), Succession([E.Wait(0.6), p10.show()])]));
     await ctx.play(card.show());
@@ -449,7 +463,7 @@
   });
 
   // ================================================================== the quadratic formula
-  const HALF = '\\left(\\dfrac{b}{2a}\\right)^2';
+  const HALF = '\\Bigl(\\dfrac{b}{2a}\\Bigr)^2';
   beat('formula', {
     learn: 'Complete the square once on ax² + bx + c = 0, with letters, and you solve every quadratic at once: the quadratic formula.',
     teach: 'Read the card.',
@@ -462,10 +476,11 @@
     await wipe(ctx, 0.5);
     eqStart(topEqs(ctx, { size: sz(ctx, 26, 20), gap: sz(ctx, 10, 8) }));
     const card = cardOf(ctx, CARD_QF, true);
+    S.lift = LIFT(ctx);
     await ctx.play(put('a', ex('ax^2 + bx + c = 0')));
     await next(ctx, 'b', 'a', ex('x^2 + \\dfrac{b}{a}x = -\\dfrac{c}{a}'), { runTime: 1.3 });
     await next(ctx, 'c', 'b', `${ex('x^2 + \\dfrac{b}{a}x')} ${gray(`+ ${HALF}`)} = -\\dfrac{c}{a} ${gray(`+ ${HALF}`)}`, { key: [['x^2 + \\dfrac{b}{a}x', 'x^2 + \\dfrac{b}{a}x'], ['= -\\dfrac{c}{a}', '= -\\dfrac{c}{a}']], runTime: 1.2 });
-    await ctx.play(morph('c', ex('\\left(x + \\dfrac{b}{2a}\\right)^2 = \\dfrac{b^2 - 4ac}{4a^2}'), { runTime: 1.4 }));
+    await ctx.play(morph('c', ex('\\Bigl(x + \\dfrac{b}{2a}\\Bigr)^2 = \\dfrac{b^2 - 4ac}{4a^2}'), { runTime: 1.4 }));
     await next(ctx, 'd', 'c', ex('x + \\dfrac{b}{2a} = \\pm\\dfrac{\\sqrt{b^2 - 4ac}}{2a}'), { runTime: 1.4 });
     await next(ctx, 'e', 'd', blue(ex('x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}')), { runTime: 1.4 });
     await ctx.play(card.show());
@@ -513,7 +528,7 @@
     await ctx.play(morph('b', ex('x = \\dfrac{-(-3) \\pm \\sqrt{(-3)^2 - 4(2)(-4)}}{2(2)}'), { key: [['x =', 'x =']], extra: tags.map((b) => b.label), runTime: 1.4 }));
     await ctx.play(morph('b', 'x = \\dfrac{3 \\pm \\sqrt{9 + 32}}{4}', { runTime: 1.2 }));
     await ctx.play(morph('b', blue('x = \\dfrac{3 \\pm \\sqrt{41}}{4}'), { runTime: 1 }));
-    await ctx.play(put('c', gray('\\approx 2.35 \\text{ or } -0.85'), { runTime: 0.6 }));
+    await ctx.play(put('c', gray('\\approx 2.35 \\text{ or } {-0.85}'), { runTime: 0.6 }));
   });
 
   // ================================================================== the discriminant
@@ -552,9 +567,12 @@
     await wipe(ctx, 0.5);
     eqStart(topEqs(ctx, { size: sz(ctx, 28, 22) }));
     const card = cardOf(ctx, CARD_D, true);
+    S.lift = LIFT(ctx);
     for (const [id, eq, note] of [['a', 'x^2 - 3x + 1 = 0', 'D = 9 - 4 = 5 > 0\\text{: two}'], ['b', '9x^2 + 12x + 4 = 0', 'D = 144 - 144 = 0\\text{: one}'], ['c', 'x^2 + 2x + 5 = 0', 'D = 4 - 20 = -16 < 0\\text{: none}']]) {
       await ctx.play(put(id, ex(eq), { runTime: 0.7 }));
-      await ctx.play(morph(id, `${ex(eq)} \\quad ${gray(note)}`, { key: [[ex(eq), ex(eq)]], runTime: 0.9 }));
+      // on a phone each note goes under its equation (one line each would shrink to fit the width)
+      const both = ctx.narrow ? `\\begin{array}{c} ${ex(eq)} \\\\ ${gray(note)} \\end{array}` : `${ex(eq)} \\quad ${gray(note)}`;
+      await ctx.play(morph(id, both, { key: [[ex(eq), ex(eq)]], runTime: 0.9 }));
     }
     await ctx.play(card.show());
   });
@@ -577,11 +595,14 @@
     camNow(ctx, WD.sky, S.eq.inset());
     const P = skyParts(ctx), T = timeLine(ctx), u = ctx.uiScale, y = FIG.twiceFt / FT, G = FIG.sky.ghosts;
     await ctx.play(AnimGroup([P.show(), T.show()]));
-    const bar = barAt(y), lab = wl('256\\text{ ft}', [FIG.ruler.x, y], sz(ctx, 16, 13), K.pink, { align: 'right', dx: -14 * u });
+    const bar = barAt(y), lab = wl('256\\text{ ft}', [FIG.sky.bar[0], y], sz(ctx, 16, 13), K.pink, { align: 'right', dx: -6 * u });
     // the 200 and 300 labels make room: the bar's label sits between them
     const up = arrowMob(() => ({ tip: [G.up, y], d: [0, 1] }), { opacity: 0.5 }), down = arrowMob(() => ({ tip: [G.down, y], d: [0, -1] }), { opacity: 0.5 });
     const tu = wl('\\text{going up}', [G.up, y - 1], sz(ctx, 14, 12), K.muted, { align: 'left', dx: -4 * u, dy: 12 * u });
     const td = wl('\\text{coming down}', [G.down, y + 1], sz(ctx, 14, 12), K.muted, { align: 'left', dx: -4 * u, dy: -12 * u });
+    // on a phone the 300 label would touch "256 ft": it steps aside
+    const l300 = P.labels.find((m) => m.content === '300');
+    if (ctx.narrow && l300) await ctx.play(E.FadeOut(l300, { runTime: 0.3 }));
     await ctx.play(LaggedStart([Create(bar, { runTime: 0.5 }), Write(lab, { runTime: 0.5 }), FadeIn(up.mobs, { runTime: 0.5 }), Write(tu, { runTime: 0.4 }), FadeIn(down.mobs, { runTime: 0.5 }), Write(td, { runTime: 0.4 })], { lagRatio: 0.4 }));
     const T_ = gold('t');
     await ctx.play(put('a', `${pink('256')} = -16${T_}^{${vio('2')}} + 160${T_}`));
@@ -669,7 +690,7 @@
     ctx.say();
     await wipe(ctx, 0.5);
     // the tall fractions take a size down, and the lines keep room for a note under the first
-    eqStart(topEqs(ctx, { size: sz(ctx, 26, 20), gap: sz(ctx, 26, 22) }));
+    eqStart(topEqs(ctx, { size: sz(ctx, 26, 20), gap: sz(ctx, 40, 40) }));
     await ctx.play(put('a', ex(FRAC)));
     await ctx.play(put('b', gray('\\times\\, (x - 3)(x + 3)'), { runTime: 0.6 }));
     await ctx.play(morph('b', 'x(x + 3) - (x - 3) = 6', { runTime: 1.3 }));
@@ -701,7 +722,7 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(S.exW.hide());
+    await ctx.play(AnimGroup([S.exW.hide(), liftTo(LIFT(ctx))]));
     await ctx.play(morph('c', `${gray('x = -3')} \\text{ or } ${blue('x = 1')}`, { runTime: 1 }));
     await ctx.play(AP.sym.cancel(S.eq, 'c', [['x = -3', 0]]));
     await ctx.play(morph('b', gray('x = 1:\\ -\\dfrac{1}{2} - \\dfrac{1}{4} = -\\dfrac{3}{4} = \\dfrac{6}{-8}'), { runTime: 1.3 }));
@@ -871,7 +892,7 @@
   // ================================================================== takeaway and teaser
   const KEEP = [
     'Solve by equivalent steps: add the same thing to both sides, or multiply by the same nonzero thing.',
-    'A quadratic: get 0 on one side, then factor, complete the square or use the formula. b² − 4ac says how many solutions.',
+    'A quadratic: get 0 on one side, then factor, complete the square or use the formula. b²\u00a0−\u00a04ac says how many solutions.',
     'After multiplying by an expression in x, or squaring, check every answer in the original equation.',
   ];
   beat('takeaway', {
