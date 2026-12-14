@@ -37,6 +37,8 @@ const adsArg = process.argv.indexOf('--ads');
 const ADS_CONFIG = adsArg > 0 ? path.resolve(process.argv[adsArg + 1] || '') : path.join(HOME, 'site/ads.json');
 const ADS = readAdsConfig(fs.readFileSync(ADS_CONFIG, 'utf8'));
 const ADS_HOME = ADS.on && !!(ADS.slots.home || ADS.slots.game), ADS_GUIDE = ADS.on && !!(ADS.slots.guide || ADS.slots.guideMid || ADS.slots.guideRail);
+// the game's ads put it in a frame: play/index.html becomes a shell around play/game.html (see below)
+const ADS_GAME = ADS.on && !!(ADS.slots.gameRail || ADS.slots.gameStrip);
 const log = (...a) => console.log(...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -101,7 +103,7 @@ if (ADS.on) {
   fs.writeFileSync(path.join(OUT, 'ads.js'), `window.QUANTL_ADS = ${JSON.stringify(conf)};\n` + fs.readFileSync(path.join(HOME, 'site/ads.js'), 'utf8'));
 }
 if (ADS_HOME) fs.writeFileSync(path.join(OUT, 'index.html'), loaderize(page, { adsSrc: 'ads.js', adsAttrs: { 'data-page': 'home' }, adsBefore: 'site.js' }).html);
-fs.writeFileSync(path.join(OUT, '..', 'ads-build.json'), JSON.stringify(ADS.on ? { on: true, home: ADS_HOME, guide: ADS_GUIDE } : { on: false }) + '\n');
+fs.writeFileSync(path.join(OUT, '..', 'ads-build.json'), JSON.stringify(ADS.on ? { on: true, home: ADS_HOME, guide: ADS_GUIDE, game: ADS_GAME } : { on: false }) + '\n');
 
 // the daily game, exactly as built
 if (!fs.existsSync(path.join(HOME, 'play/index.html'))) throw new Error('lessons/home/play/ has no index.html: copy the built game there');
@@ -134,7 +136,7 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
     var b = document.querySelector('header.hud .brand');
     if (b && !document.getElementById('quantl-learn')) {
       var a = document.createElement('a');
-      a.id = 'quantl-learn'; a.href = LEARN; a.textContent = 'Learn';
+      a.id = 'quantl-learn'; a.href = LEARN; a.textContent = 'Learn';${ADS_GAME ? "\n      a.target = '_top';" : ''}
       a.setAttribute('aria-label', 'Learn: the QuantL lessons');
       b.appendChild(a);
     }
@@ -143,15 +145,56 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
       var k = document.createElement('button');
       k.id = 'quantl-learn-btn'; k.type = 'button'; k.className = 'ghost'; k.textContent = 'Learn';
       k.setAttribute('aria-label', 'Learn: the QuantL lessons');
-      k.addEventListener('click', function () { location.href = LEARN; });
+      k.addEventListener('click', function () { ${ADS_GAME ? 'top.location.href = new URL(LEARN, location.href).href' : 'location.href = LEARN'}; });
       row.parentNode.insertBefore(k, row.nextSibling);
-    }
+    }${ADS_GAME ? `
+    // in the shell's frame, links that leave the game (the legal pages) open in the whole window
+    var links = document.querySelectorAll('a[href]:not([target])');
+    for (var i = 0; i < links.length; i++) links[i].target = '_top';` : ''}
   };
   new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
   add();
 })();</script>`;
   html = html.replace('</head>', () => `${css}\n</head>`).replace('</body>', () => `${js}\n</body>`);
   fs.writeFileSync(file, html);
+  if (ADS_GAME) {
+    // The game's ads (docs/superpowers/specs/2026-12-13-ads-design.md, "How the game gets its window"): the game
+    // moves to play/game.html as it is, and play/index.html becomes a black shell that frames it, with the
+    // ads beside it (ads.js, data-page="game"). The shell's own script sets the frame going even when ads.js
+    // is blocked: the game's queries (?teasers, ?play=..) pass through, the frame gets the keys, and the
+    // address follows the game's own moves so a reload lands where the player was.
+    fs.renameSync(file, path.join(OUT, 'play/game.html'));
+    const title = (html.match(/<title>[^<]*<\/title>/) || [])[0], icon = (html.match(/<link rel="icon"[^>]*>/) || [])[0];
+    if (!title || !icon) throw new Error('play/index.html: no <title> or icon to copy into the game shell');
+    const shell = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${title}
+${icon}
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#qg-frame{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#000}
+</style>
+</head>
+<body>
+<iframe id="qg-frame" title="${title.replace(/<\/?title>/g, '')}"></iframe>
+<script>(function () {
+  var f = document.getElementById('qg-frame');
+  f.src = 'game.html' + location.search + location.hash;
+  f.addEventListener('load', function () {
+    try { f.contentWindow.focus(); var l = f.contentWindow.location; history.replaceState(null, '', './' + l.search + l.hash); } catch (e) { /* not the game */ }
+  });
+  var s = document.createElement('script');
+  s.setAttribute('data-page', 'game'); s.async = false; s.src = '../ads.js';
+  document.body.appendChild(s);
+})();</script>
+</body>
+</html>
+`;
+    fs.writeFileSync(file, shell);
+  }
 }
 
 // The privacy page (the game's, copied as built) says "no ads". With ads on, its wording is changed here.
@@ -323,14 +366,18 @@ function zoomCss() {
 const PAGE_TYPES = {
   home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
   game: { styleAttr: true, img: ['data:'], connect: ["'self'"] },
+  // the game in the shell's frame (ads on): the game's policy, framed by the site itself only
+  framedGame: { styleAttr: true, img: ['data:'], connect: ["'self'"], framedBy: "'self'" },
+  gameShell: {},
   legal: { font: ["'self'"], img: ['data:'] },
   lesson: { styleAttr: true, font: ['data:'] },
   guide: { styleAttr: true, font: ['data:'] },
 };
-const pageType = rel => rel === 'index.html' ? 'home' : rel === 'play/index.html' ? 'game' : rel.startsWith('play/') ? 'legal'
+const pageType = rel => rel === 'index.html' ? 'home' : rel === 'play/index.html' ? (ADS_GAME ? 'gameShell' : 'game')
+  : rel === 'play/game.html' && ADS_GAME ? 'framedGame' : rel.startsWith('play/') ? 'legal'
   : /^learn\/[^/]+\/index\.html$/.test(rel) ? 'lesson' : /^learn\/[^/]+\/guide\.html$/.test(rel) ? 'guide' : null;
 // the policy as a list of directives; `header` adds what only a header can carry
-const isAdType = type => (type === 'home' && ADS_HOME) || (type === 'guide' && ADS_GUIDE);
+const isAdType = type => (type === 'home' && ADS_HOME) || (type === 'guide' && ADS_GUIDE) || type === 'gameShell';
 function policy(type, html) {
   const t = PAGE_TYPES[type], b = inlineBlocks(html);
   if (isAdType(type)) return adPolicy(uniq(b.scripts.map(sha256)));
@@ -346,7 +393,7 @@ function policy(type, html) {
   } else if (styles.length) d.push(['style-src', ...styles]);
   for (const k of ['font', 'img', 'connect', 'media']) if (t[k]) d.push([`${k}-src`, ...t[k]]);
   d.push(['base-uri', "'none'"], ['form-action', "'none'"], ['object-src', "'none'"]);
-  return { meta: [...d, ['upgrade-insecure-requests']], header: [...d, ['frame-ancestors', "'none'"], ['upgrade-insecure-requests']] };
+  return { meta: [...d, ['upgrade-insecure-requests']], header: [...d, ['frame-ancestors', t.framedBy || "'none'"], ['upgrade-insecure-requests']] };
 }
 const cspText = dirs => dirs.map(d => d.join(' ')).join('; ');
 const htmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? htmlFiles(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []);
@@ -370,7 +417,11 @@ const SECURITY = {
 // may match one path and set the same header: Netlify and Cloudflare join such values with commas,
 // which for a CSP would enforce both policies at once. So the CSPs and cache lifetimes go on
 // separate, exact paths, and only the headers every file shares go on /*.
-const rules = [['/*', SECURITY]];
+// With the game framed (ADS_GAME), play/game.html alone takes X-Frame-Options: SAMEORIGIN, and one header can't
+// come from two rules: so X-Frame-Options moves off /* onto every other rule, as DENY.
+const { 'X-Frame-Options': _xfo, ...SECURITY_REST } = SECURITY;
+const xfo = v => (ADS_GAME ? { 'X-Frame-Options': v } : {});
+const rules = [['/*', ADS_GAME ? SECURITY_REST : SECURITY]];
 const cspPages = [];
 // Cloudflare Pages reads at most 100 rules, and a rule per page would need two for each of the 216 lessons
 // and guides. So those share one rule, /learn/*: each page's own policy with its script and style-element
@@ -411,13 +462,13 @@ for (const file of htmlFiles(OUT).sort()) {
     sharedCsp.set(SHARED_RULE[type], text);
     continue;
   }
-  const headers = { 'Content-Security-Policy': cspText(p.header), 'Cache-Control': HTML_CACHE };
+  const headers = { 'Content-Security-Policy': cspText(p.header), 'Cache-Control': HTML_CACHE, ...xfo(type === 'framedGame' ? 'SAMEORIGIN' : 'DENY') };
   // the URLs the page is served at: hosts differ on index.html and on dropping .html (Cloudflare
   // Pages redirects foo.html to foo and dir/index.html to dir/)
   const urls = rel.endsWith('index.html') ? ['/' + rel.slice(0, -'index.html'.length), '/' + rel] : ['/' + rel, '/' + rel.slice(0, -'.html'.length)];
   for (const u of urls) rules.push([u, headers]);
 }
-for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': csp, 'Cache-Control': HTML_CACHE }]);
+for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': csp, 'Cache-Control': HTML_CACHE, ...xfo('DENY') }]);
 // caching: the game's assets carry content hashes; everything else keeps its name across changes
 const cacheRules = [
   ['/play/assets/*', 'public, max-age=31536000, immutable'],
@@ -426,7 +477,7 @@ const cacheRules = [
   // plain names that change with the pages: always revalidate, so a page never runs older code
   ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*', ...(ADS.on ? ['/ads.js', '/ads.txt'] : [])].map(p => [p, HTML_CACHE]),
 ];
-for (const [p, v] of cacheRules) rules.push([p, { 'Cache-Control': v }]);
+for (const [p, v] of cacheRules) rules.push([p, { 'Cache-Control': v, ...xfo('DENY') }]);
 // no rule may set a header another matching rule sets (see above)
 const matches = (rule, url) => rule.endsWith('*') ? url.startsWith(rule.slice(0, -1)) : url === rule;
 for (const [a, ha] of rules) for (const [b, hb] of rules) {
