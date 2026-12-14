@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { chromium, VIEWPORTS, noHScroll } from './test/helpers.mjs';
 import { BANNED, ukSpellings } from './lint.mjs';
+import { keyInSource } from './summary-keys.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), dir = resolve(args.find((a) => !a.startsWith('--')) || '');
@@ -26,7 +27,7 @@ const ctx = { window: {} }; ctx.window.window = ctx.window;
 vm.runInNewContext(readFileSync(join(dir, 'src/summary.js'), 'utf8'), ctx);
 const d = ctx.window.LESSON_SUMMARY || {};
 const src = readdirSync(join(dir, 'src')).filter((f) => f.endsWith('.js') && !f.startsWith('summary')).map((f) => readFileSync(join(dir, 'src', f), 'utf8')).join('\n');
-for (const g of d.guesses || []) for (const k of Object.keys(g.opts || {})) if (!src.includes(`'${k}'`) && !src.includes(`"${k}"`) && !src.includes(`\`${k}\``)) note(`guesses: option key "${k}" of "${g.beat}" is not in the lesson's source`);
+for (const g of d.guesses || []) for (const k of Object.keys(g.opts || {})) if (!keyInSource(k, src)) note(`guesses: option key "${k}" of "${g.beat}" is not in the lesson's source`);
 const words = [d.key, ...(d.keep || []), ...(d.parts || []).map((p) => p.title), ...(d.strip || []).flatMap((s) => [s.value, s.label]), ...(d.guesses || []).flatMap((g) => [g.q, ...Object.values(g.opts || {})]), d.hero && d.hero.svg].filter(Boolean).map((s) => String(s).replace(/<[^>]+>/g, ' '));
 for (const w of words) {
   const m = w.match(BANNED); if (m) note(`banned text "${m[0]}" in "${w.slice(0, 80)}"`);

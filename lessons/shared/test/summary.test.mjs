@@ -32,6 +32,9 @@ test('validate: names each problem', () => {
   assert.match(v({ parts: [{ title: 'x', beat: 'one' }, { title: 'y', beat: 'nope' }, { title: 'z', beat: 'three' }, { title: 'w', beat: 'four' }] }), /"nope"/);
   assert.match(v({ parts: [{ title: 'x', beat: 'two' }, { title: 'y', beat: 'one' }, { title: 'z', beat: 'three' }, { title: 'w', beat: 'four' }] }), /out of lesson order|first step after the quote/);
   assert.match(v({ guesses: [{ beat: 'two', q: 'q', opts: { a: 'A' }, right: 'z' }] }), /right key "z"/);
+  assert.equal(v({ guesses: [{ beat: 'two', q: 'q', opts: { a: 'A', b: 'B' }, right: ['a', 'b'] }] }), '', 'a beat where more than one answer is right');
+  assert.match(v({ guesses: [{ beat: 'two', q: 'q', opts: { a: 'A', b: 'B' }, right: ['a', 'z'] }] }), /right key "z"/);
+  assert.match(v({ guesses: [{ beat: 'two', q: 'q', opts: { a: 'A' }, right: [] }] }), /right key/);
   assert.match(v({ key: '<span class="c-red">x</span>' }), /unknown color class c-red/);
   assert.match(v({ key: '<span data-fly="nowhere">x</span>' }), /data-fly="nowhere"/);
   assert.match(v({ hero: Object.assign({}, d.hero, { steps: [['missing', 'draw', 0, 100]] }) }), /no element data-a="missing"/);
@@ -51,6 +54,18 @@ async function open(vp, mode, init) {
 const toEnd = (page, guess = 'b') => page.evaluate((g) => { const p = window.player; if (g) p.state.two = Object.assign(p.state.two || {}, { guess: g }); p.goTo(p.beats.length - 1); }, guess);
 const shown = (page) => page.waitForFunction(() => { const s = document.getElementById('summary'); return s && !s.hidden; }, null, { timeout: 8000 });
 const running = (page) => page.evaluate(() => document.getElementById('summary').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+
+test('a beat where more than one answer is right: any of them counts as right in the ledger and the chips', async () => {
+  const { ctx, page, errors } = await open(VIEWPORTS.laptop125, 'learn');
+  await page.evaluate(() => { window.LESSON_SUMMARY.guesses[0].right = ['a', 'b']; });
+  await toEnd(page); await shown(page);
+  const s = await page.evaluate(() => ({ chips: [...document.querySelectorAll('.qs-chip')].map((c) => c.className), score: document.querySelector('.qs-score').textContent, truth: document.querySelector('.qs-ledger .t').textContent }));
+  assert.deepEqual(s.chips, ['qs-chip right']);
+  assert.match(s.score, /^1 of 1 right/);
+  assert.equal(s.truth, '');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
 
 test('opens by itself when the last step ends, with the intro, and shows the guess in Learn mode', async () => {
   const { ctx, page, errors } = await open(VIEWPORTS.laptop125, 'learn');

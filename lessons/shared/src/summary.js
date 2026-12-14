@@ -51,7 +51,12 @@
     else for (const g of d.guesses) {
       if (!g || !has(g.beat)) { out.push(`guesses: ${JSON.stringify(g && g.beat)} is not a beat id`); continue; }
       if (!g.q || !g.opts || typeof g.opts !== 'object' || !Object.keys(g.opts).length) out.push(`guesses: "${g.beat}" needs q and opts`);
-      else if (!Object.prototype.hasOwnProperty.call(g.opts, g.right)) out.push(`guesses: "${g.beat}" right key ${JSON.stringify(g.right)} is not one of its opts`);
+      else {
+        // right: one key, or a list when more than one answer is right
+        const rights = Array.isArray(g.right) ? g.right : [g.right];
+        if (!rights.length) out.push(`guesses: "${g.beat}" right key: none given`);
+        for (const r of rights) if (!Object.prototype.hasOwnProperty.call(g.opts, r)) out.push(`guesses: "${g.beat}" right key ${JSON.stringify(r)} is not one of its opts`);
+      }
       if (g.see !== undefined && !has(g.see)) out.push(`guesses: "${g.beat}" see ${JSON.stringify(g.see)} is not a beat id`);
     }
     const all = [d.key, ...(d.keep || [])].join(' ');
@@ -109,7 +114,7 @@
 
     // ---------------------------------------------------------------- the page
     const partOf = (beatId) => { const i = at(beatId); let k = 0; d.parts.forEach((p, j) => { if (at(p.beat) <= i) k = j; }); return k; };
-    const rows = () => { const g = player.guesses(); return d.guesses.map((x) => ({ ...x, see: x.see || x.beat, mine: g[x.beat], ok: g[x.beat] === x.right, part: partOf(x.beat) })).map((x) => ({ ...x, has: x.mine !== undefined })); };
+    const rows = () => { const g = player.guesses(); return d.guesses.map((x) => ({ ...x, see: x.see || x.beat, mine: g[x.beat], ok: (Array.isArray(x.right) ? x.right : [x.right]).includes(g[x.beat]), part: partOf(x.beat) })).map((x) => ({ ...x, has: x.mine !== undefined })); };
     const chips = (k, rs) => learn() ? rs.filter((r) => r.part === k && r.has).map((r) => `<span class="qs-chip ${r.ok ? 'right' : 'wrong'}" title="${esc(r.q)}">${r.ok ? '✓' : '✗'}</span>`).join('') : '';
     function ledger(rs) {
       if (!learn() || !d.guesses.length) return '';
@@ -117,7 +122,7 @@
       if (!done.length) return '<div data-a="ledger"><h3>Your guesses</h3><p class="qs-sub">No guesses saved yet. They show up here as you answer them in the lesson.</p></div>';
       return `<div data-a="ledger"><h3>Your guesses</h3><p class="qs-score">${done.filter((r) => r.ok).length} of ${done.length} right the first time</p><table class="qs-ledger"><tbody>${rs.map((r) => `<tr>
         <td class="m">${!r.has ? '' : r.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'}</td><td class="q">${esc(r.q)}</td>
-        <td class="g">${!r.has ? '<span class="qs-muted">skipped</span>' : (r.opts[r.mine] !== undefined ? r.opts[r.mine] : '?')}</td><td class="t">${r.ok ? '' : r.opts[r.right]}</td>
+        <td class="g">${!r.has ? '<span class="qs-muted">skipped</span>' : (r.opts[r.mine] !== undefined ? r.opts[r.mine] : '?')}</td><td class="t">${r.ok ? '' : (Array.isArray(r.right) ? r.right : [r.right]).map((k) => r.opts[k]).join(' or ')}</td>
         <td><button type="button" data-go="${esc(r.see)}">See why</button></td></tr>`).join('')}</tbody></table></div>`;
     }
     function render() {
