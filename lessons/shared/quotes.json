@@ -862,5 +862,77 @@
     "attributed": true,
     "ask": "Which two sciences joined company in a coordinate proof, and what does each bring?",
     "answer": "Algebra and geometry: the figure supplies the shape and algebra supplies exact calculation, so a computation can prove a fact about a figure."
+  },
+  "micro-03-1-defining-profit": {
+    "text": "The cost of a thing is the amount of what I will call life which is required to be exchanged for it, immediately or in the long run.",
+    "who": "Henry David Thoreau (1817–1862)",
+    "source": "Walden; or, Life in the Woods, “Economy”, 1854",
+    "attributed": false,
+    "ask": "You could take a job right after high school or go to college. By Thoreau's measure, what does a year of college cost besides tuition?",
+    "answer": "The year itself: the pay you would have earned at the job. That money is never paid out, but it is given up, so it is a real cost."
+  },
+  "micro-03-2-profit-maximization": {
+    "text": "It is not from the benevolence of the butcher, the brewer, or the baker, that we expect our dinner, but from their regard to their own interest.",
+    "who": "Adam Smith (1723–1790)",
+    "source": "The Wealth of Nations, Book I, chapter 2, 1776",
+    "attributed": false,
+    "ask": "A tomato farm sells its tomatoes at $18 a bushel. If it grows them out of regard to its own interest, how does it decide how many bushels to grow?",
+    "answer": "It keeps adding bushels while each one adds more to revenue than to cost. The 5th bushel adds $16 of cost and the 6th adds $20, so at $18 it grows 5."
+  },
+  "micro-03-3-the-production-function": {
+    "text": "Population, when unchecked, increases in a geometrical ratio. Subsistence increases only in an arithmetical ratio.",
+    "who": "Thomas Robert Malthus (1766–1834)",
+    "source": "An Essay on the Principle of Population, chapter 1, 1798",
+    "attributed": false,
+    "ask": "A wheat farm has 10 acres and keeps hiring. Its workers add 19 bushels, then 17, then 15. Why did Malthus fear food would fall behind?",
+    "answer": "Land is fixed. Each new worker on the same land adds fewer bushels than the one before, so output grows more slowly than the number of people."
+  },
+  "micro-03-4-firm-costs": {
+    "text": "One man draws out the wire, another straights it, a third cuts it, a fourth points it, a fifth grinds it at the top for receiving the head.",
+    "who": "Adam Smith (1723–1790)",
+    "source": "The Wealth of Nations, Book I, chapter 1, 1776",
+    "attributed": false,
+    "ask": "In Smith's pin workshop each worker does one step. In a small salsa kitchen, why might the first few added workers make each extra case cheaper?",
+    "answer": "With more hands, each worker can stick to a few tasks and get quick at them. So at first each extra case costs less, before crowding makes it cost more."
+  },
+  "micro-03-5-long-run-costs-and-economies-of-scale": {
+    "text": "Any customer can have a car painted any colour that he wants so long as it is black.",
+    "who": "Henry Ford (1863–1947)",
+    "source": "My Life and Work (with Samuel Crowther), 1922",
+    "attributed": false,
+    "ask": "Ford built one model, in one color, by the million. What happens to a firm's average cost when it grows that big?",
+    "answer": "Up to a point it falls: big equipment and a long run of identical work spread costs over far more units. That fall is economies of scale."
+  },
+  "micro-03-6-introduction-to-market-structure": {
+    "text": "The price of monopoly is upon every occasion the highest which can be got. The natural price, or the price of free competition, on the contrary, is the lowest which can be taken, not upon every occasion indeed, but for any considerable time together.",
+    "who": "Adam Smith (1723–1790)",
+    "source": "The Wealth of Nations, Book I, chapter 7, 1776",
+    "attributed": false,
+    "ask": "Smith puts a single seller and a crowd of sellers at opposite ends. Which one charges the highest price, and which the lowest?",
+    "answer": "The single seller, a monopoly, charges the highest price buyers will pay. Many sellers competing push the price as low as it can stay over time."
+  },
+  "micro-03-7-introduction-to-perfect-competition": {
+    "text": "We must look at the price system as such a mechanism for communicating information if we want to understand its real function.",
+    "who": "Friedrich A. Hayek (1899–1992)",
+    "source": "“The Use of Knowledge in Society”, American Economic Review, 1945",
+    "attributed": false,
+    "ask": "One tomato farm among many can't change the market price of $18 a bushel. What does that price tell the farm?",
+    "answer": "How much to grow. The farm adds bushels while each costs less than $18 to grow, so the price alone tells it to grow 5."
+  },
+  "micro-03-8-graphing-perfect-competition": {
+    "text": "In commerce bygones are for ever bygones; and we are always starting clear at each moment, judging the values of things with a view to future utility.",
+    "who": "William Stanley Jevons (1835–1882)",
+    "source": "The Theory of Political Economy, chapter IV, 1871",
+    "attributed": false,
+    "ask": "At $10 a bushel a tomato farm that grows 3 bushels loses $14. Its land and equipment cost $14 whatever it does. Should it keep growing?",
+    "answer": "Closing still costs the $14, a bygone. The $10 price just covers the cost of growing each bushel, so growing loses no more than closing."
+  },
+  "micro-03-9-long-run-outcomes-in-perfect-competition": {
+    "text": "As a general rule, the shorter the period which we are considering, the greater must be the share of our attention which is given to the influence of demand on value; and the longer the period, the more important will be the influence of cost of production on value.",
+    "who": "Alfred Marshall (1842–1924)",
+    "source": "Principles of Economics, Book V, chapter III, 1890",
+    "attributed": false,
+    "ask": "Tomatoes sell for $18 a bushel and farms make a profit. In the long run, what decides the price tomatoes settle at?",
+    "answer": "Cost. Profit draws new farms in, and the price falls until it equals the lowest average total cost, $14, where profit is zero."
   }
 }
